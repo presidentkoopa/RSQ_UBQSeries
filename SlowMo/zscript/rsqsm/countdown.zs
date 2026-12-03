@@ -39,8 +39,8 @@ class RSQSM_Countdown : StaticEventHandler
 	ui double lastT;
 	ui int lastStart;
 
-	static clearscope double UCv(String n, double d) { let c = CVar.GetCVar(n, players[consoleplayer]); return c ? c.GetFloat() : d; }
-	static clearscope double SCv(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static clearscope double UCv(String n, double d) { let c = RSQSM_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : d; }
+	static clearscope double SCv(String n, double d) { let c = RSQSM_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static clearscope bool Enabled() { return UCv("rsqsm_cdbar", 1) != 0; }
 	// WHICH SLOWS SHOW THE BAR (owner 11-06 07:00): with Adrenaline off, every slow motion, his own too (the key, the wrist
 	// cross and its burst, the Wheel, a shootdodge, the cigarette, a shove, a parry or block,
@@ -102,7 +102,7 @@ class RSQSM_Countdown : StaticEventHandler
 		if (h <= 0)
 		{
 			// the meter's own formula (Miniboss hud.zs MeterRect), with its Meter Size when RSQ Miniboss is loaded
-			let ms = CVar.GetCVar("rsqmb_bf_hud_size", players[consoleplayer]);
+			let ms = RSQSM_CvKeep.Get("rsqmb_bf_hud_size", players[consoleplayer]);
 			double size = ms ? ms.GetFloat() : UCv("rsqsm_cdbar_size", 1.5);
 			h = sbw * 8.0 / 120.0 * ROWK * (clamp(size, 0.5, 2.5) + 0.3) / 1.5;
 		}

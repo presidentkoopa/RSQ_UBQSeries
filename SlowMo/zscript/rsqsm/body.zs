@@ -38,7 +38,7 @@ class RSQSM_Body : EventHandler
 
 	static RSQSM_Body Get() { return RSQSM_Body(EventHandler.Find("RSQSM_Body")); }
 
-	static bool Dev() { let dv = CVar.FindCVar("developer"); return dv && dv.GetInt() >= 1; }
+	static bool Dev() { let dv = RSQSM_CvKeep.Find("developer"); return dv && dv.GetInt() >= 1; }
 
 	// ---- shared tests ------------------------------------------------------------------------------
 	// A slowed enemy bullet: one of this mod's rounds, or a fast small missile (Brutal Doom fires its
@@ -197,15 +197,15 @@ class RSQSM_Body : EventHandler
 		// switches it off; the lines below switch it back on if slow motion is running.
 		if (!drainSeen) { drainSeen = true; drainOn = false; PPShader.SetEnabled("RSQSM_Drain", false); }
 		double amt = 0;
-		let cv = CVar.GetCVar("rsqsm_drain", me);
-		let yv = CVar.FindCVar("rsm_yield");
+		let cv = RSQSM_CvKeep.Get("rsqsm_drain", me);
+		let yv = RSQSM_CvKeep.Find("rsm_yield");
 		bool stood = clock && clock.rival && (!yv || yv.GetBool());
 		bool matrix = RSQSM_Clock.MatrixOn();	// MATRIX (Gun Bonsai VR): the full drain while slowed, while the Colour Drain row is on
 		if (cv && cv.GetBool() && clock && !stood)
 		{
 			double depth = clamp(clock.curDepth > 0 ? clock.curDepth : 0.25, 0.05, 0.95);	// Deeper's, under the patch
 			double k = clamp((1.0 - clock.scale) / max(1.0 - depth, 0.05), 0.0, 1.0);
-			let ac = CVar.GetCVar("rsqsm_drain_amt", me);
+			let ac = RSQSM_CvKeep.Get("rsqsm_drain_amt", me);
 			double a = clamp(ac ? ac.GetFloat() : 0.35, 0.0, 1.0);
 			if (matrix) a = max(a, 0.85);
 			amt = a * k;

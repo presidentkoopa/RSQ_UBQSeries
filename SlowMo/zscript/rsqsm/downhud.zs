@@ -71,15 +71,15 @@ class RSQSM_DownHud ui
 	void EyeMap()
 	{
 		double sw = Screen.GetWidth(), shh = Screen.GetHeight();
-		let vm = CVar.FindCVar("vr_mode");
+		let vm = RSQSM_CvKeep.Find("vr_mode");
 		if (!vm || vm.GetInt() == 0)
 		{
 			// a flat screen: the view is the screen
 			ptx = sw * 0.5 / EYE_TAN; pty = ptx; gx = sw * 0.5; gy = shh * 0.5;
 			return;
 		}
-		let hs = CVar.FindCVar("vr_hud_scale");
-		let hr = CVar.FindCVar("vr_hud_rotate");
+		let hs = RSQSM_CvKeep.Find("vr_hud_scale");
+		let hr = RSQSM_CvKeep.Find("vr_hud_rotate");
 		double scale = hs ? max(0.05, hs.GetFloat()) : 0.4;
 		double ps = level.pixelstretch > 0 ? level.pixelstretch : 1.2;
 		ptx = sw * 0.5 / scale;
@@ -648,7 +648,7 @@ class RSQSM_DownHud ui
 		EyeMap();
 		eq = 2 * EYE_TAN / VIEW_MW * ptx * (VIEW_MW * 0.5 / MW) * PanelSize();
 		eqy = 2 * EYE_TAN / VIEW_MW * pty * (VIEW_MW * 0.5 / MW) * PanelSize();
-		let cv = CVar.GetCVar("rsqsm_down_marker", players[pn]);
+		let cv = RSQSM_CvKeep.Get("rsqsm_down_marker", players[pn]);
 		eStyle = cv ? clamp(cv.GetInt(), 0, 3) : 2;
 	}
 	// one edge arrow round the gaze (EdgeSetup first): direction a (degrees, 0 right, 90 up), its momentum frame fr, its

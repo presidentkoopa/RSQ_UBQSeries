@@ -185,7 +185,7 @@ class RSQSM_Round : Actor
 			if (nearD[i] > 64) continue;
 			// It has passed this player's head.
 			passed[i] = true;
-			let dv = CVar.FindCVar("developer"); if (dv && dv.GetInt() >= 1) Console.Printf("RSQ_SlowMo: round passed player %d at %.0f units", i, nearD[i]);
+			let dv = RSQSM_CvKeep.Find("developer"); if (dv && dv.GetInt() >= 1) Console.Printf("RSQ_SlowMo: round passed player %d at %.0f units", i, nearD[i]);
 			int pick = (int(flown) + i) % 4;
 			if (nearD[i] < 22) A_StartSound(pick % 2 ? "rsqsm/crack2" : "rsqsm/crack1", CHAN_AUTO, 0, 1.0, ATTN_STATIC);
 			else A_StartSound(String.Format("rsqsm/whiz%d", pick + 1), CHAN_AUTO, 0, 1.0, ATTN_STATIC);

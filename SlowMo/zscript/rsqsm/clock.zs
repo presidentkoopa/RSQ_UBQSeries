@@ -130,12 +130,12 @@ class RSQSM_Clock : EventHandler
 	// ---- settings ----------------------------------------------------------------
 	static double Cv(String n, double d)
 	{
-		let c = CVar.GetCVar(n);
+		let c = RSQSM_CvKeep.Get(n);
 		return c ? c.GetFloat() : d;
 	}
 	static double CvP(String n, PlayerInfo p, double d)
 	{
-		let c = p ? CVar.GetCVar(n, p) : null;
+		let c = p ? RSQSM_CvKeep.Get(n, p) : null;
 		return c ? c.GetFloat() : d;
 	}
 	static double CvLocal(String n, double d)
@@ -538,7 +538,7 @@ class RSQSM_Clock : EventHandler
 	}
 
 	static bool Loaded(Name cn) { class<Object> c = cn; return c != null; }
-	static bool OptOn(Name n) { let c = CVar.FindCVar(n); return c && c.GetInt() != 0; }
+	static bool OptOn(Name n) { let c = RSQSM_CvKeep.Find(n); return c && c.GetInt() != 0; }
 	static bool HoldsKind(int who, Name cn)
 	{
 		if (who < 0) return false;
@@ -562,7 +562,7 @@ class RSQSM_Clock : EventHandler
 	{
 		if (!Loaded('RS_ScoreHandler')) return false;
 		if (ms == 600 && dp == 35) return true;
-		let c = CVar.FindCVar("rsm_ramp_in");
+		let c = RSQSM_CvKeep.Find("rsm_ramp_in");
 		return dp == 5 && ms == 115 + int(clamp(c ? c.GetFloat() : 0.0, 0.0, 1.0) * 1000);
 	}
 	// the Gun Bonsai VR patch's three perks that pulse (up_melee.zs Adrenaline, up_suite.zs Showdown, Time Dilation)
@@ -572,7 +572,7 @@ class RSQSM_Clock : EventHandler
 		for (int lv = 1; lv <= 20; lv++)
 			if (ms == min(300 + 150 * lv, 1500) && dp == max(60 - 5 * lv, 30)) return true;
 		if (dp == 45 && (ms == 450 || ms == 600 || ms == 750)) return true;
-		let c = CVar.FindCVar("rsm_depth");
+		let c = RSQSM_CvKeep.Find("rsm_depth");
 		return (ms == 400 || ms == 550 || ms == 700) && dp == int(clamp(c ? c.GetFloat() : 0.25, 0.05, 0.95) * 100);
 	}
 
@@ -584,10 +584,10 @@ class RSQSM_Clock : EventHandler
 	{
 		int w = MinibossWindow();
 		if (w <= 0 || ms > 5000) return false;
-		let c = CVar.FindCVar("rsqmb_slow_depth");
+		let c = RSQSM_CvKeep.Find("rsqmb_slow_depth");
 		int mdp = c ? c.GetInt() : -1;
 		if (mdp > 0) mdp = clamp(mdp, 5, 95);
-		else { let r = CVar.FindCVar("rsm_depth"); mdp = int(clamp(r ? r.GetFloat() : 0.25, 0.05, 0.95) * 100); }
+		else { let r = RSQSM_CvKeep.Find("rsm_depth"); mdp = int(clamp(r ? r.GetFloat() : 0.25, 0.05, 0.95) * 100); }
 		if (dp != mdp) return false;
 		int want = min(5000, w * 1000 / TICRATE);
 		return ms >= want - 20 && ms <= want + MB_LATE * 1000 / TICRATE + 1;
@@ -1168,7 +1168,7 @@ class RSQSM_Clock : EventHandler
 	private void SlowMe()
 	{
 		bool momentum = true;
-		let mc = CVar.FindCVar("vr_momentum");
+		let mc = RSQSM_CvKeep.Find("vr_momentum");
 		if (mc) momentum = mc.GetInt() != 0;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
@@ -1289,7 +1289,7 @@ class RSQSM_Clock : EventHandler
 
 	static void Dev(String s)
 	{
-		let dv = CVar.FindCVar("developer");
+		let dv = RSQSM_CvKeep.Find("developer");
 		if (dv && dv.GetInt() >= 1) Console.Printf("%s", s);
 	}
 	// ---- every tic ---------------------------------------------------------------------
@@ -2459,7 +2459,7 @@ class RSQSM_Clock : EventHandler
 		Vector3 d = mid - head;
 		double ahead = (d.xy dot fwd) / 34.0;
 		double up = d.z * 1.2 / 34.0;
-		let sch = CVar.FindCVar("vr_control_scheme");
+		let sch = RSQSM_CvKeep.Find("vr_control_scheme");
 		double across = ((a.x - b.x) * sin(pmo.angle) - (a.y - b.y) * cos(pmo.angle)) / 34.0;   // main right of off, metres
 		if (sch && sch.GetInt() >= 10) across = -across;
 		bool pose = together < CvP("rsqsm_gesture_gap", p, 0.16) && across <= -CROSS_M
@@ -2495,11 +2495,11 @@ class RSQSM_Buzz : Actor
 	static void Start(Actor who, int hand, double strength, int tics)
 	{
 		if (!who || !who.player || who.player != players[consoleplayer]) return;
-		let cv = CVar.GetCVar("rsqsm_haptics", who.player);
+		let cv = RSQSM_CvKeep.Get("rsqsm_haptics", who.player);
 		if (cv && !cv.GetBool()) return;
 		let q = RSQSM_Buzz(Actor.Spawn("RSQSM_Buzz", who.pos));
 		if (!q) return;
-		let sch = CVar.FindCVar("vr_control_scheme");
+		let sch = RSQSM_CvKeep.Find("vr_control_scheme");
 		bool lefty = sch && sch.GetInt() >= 10;
 		q.feels = who;
 		q.left = (hand == 1) != lefty;
@@ -2712,7 +2712,7 @@ class RSQSM_Service : Service
 		if (request ~== "down.redmap")
 		{
 			if (!playeringame[consoleplayer] || !d.IsDown(consoleplayer)) return 0;
-			let cv = CVar.GetCVar("rsqsm_down_redmap", players[consoleplayer]);
+			let cv = RSQSM_CvKeep.Get("rsqsm_down_redmap", players[consoleplayer]);
 			return (!cv || cv.GetBool()) ? 1 : 0;
 		}
 		if (request ~== "down.left") return d.Left(n);

@@ -275,7 +275,7 @@ extend class RSQSM_Down
 	static clearscope int DdzMode() { int s = int(Cv("rsqsm_down_ddz", 1)); return s == 1 ? 12 : (s == 2 ? 11 : 0); }
 	private void DdzTick(int cp)
 	{
-		let m = CVar.FindCVar("ddz_mode");
+		let m = RSQSM_CvKeep.Find("ddz_mode");
 		if (!m) return;
 		int want = 0;
 		if (!multiplayer && IsDown(cp) && players[cp].mo && players[cp].mo.health > 0) want = DdzMode();
@@ -288,7 +288,7 @@ extend class RSQSM_Down
 			int orig = gd ? gd.GetInt("ddz.original") : -1;
 			if (orig >= 0) ddzHeld = orig;
 			ddzOn = true;
-			let sv = CVar.FindCVar("rsqsm_ddz_saved");
+			let sv = RSQSM_CvKeep.Find("rsqsm_ddz_saved");
 			if (sv) sv.SetInt(ddzHeld);
 			if (ddzHeld != want) m.SetInt(want);
 			Log(String.Format("DarkDoomZ: its mode %d kept, set to %d (%s) while DOWN", ddzHeld, want, want == 12 ? "DarkDoom Black" : "DarkDoom Classic"));
@@ -299,17 +299,17 @@ extend class RSQSM_Down
 	{
 		if (!ddzOn) return;
 		ddzOn = false;
-		let m = CVar.FindCVar("ddz_mode");
+		let m = RSQSM_CvKeep.Find("ddz_mode");
 		if (m) m.SetInt(ddzHeld);
-		let sv = CVar.FindCVar("rsqsm_ddz_saved");
+		let sv = RSQSM_CvKeep.Find("rsqsm_ddz_saved");
 		if (sv) sv.SetInt(-9999);
 		Log(String.Format("DarkDoomZ: its own mode %d back (%s)", ddzHeld, why));
 	}
 	private void DdzRecover()
 	{
 		ddzOn = false;
-		let m = CVar.FindCVar("ddz_mode");
-		let sv = CVar.FindCVar("rsqsm_ddz_saved");
+		let m = RSQSM_CvKeep.Find("ddz_mode");
+		let sv = RSQSM_CvKeep.Find("rsqsm_ddz_saved");
 		if (!m || !sv || sv.GetInt() == -9999) return;
 		int v = sv.GetInt();
 		if (v < 0 || v > 12) v = 2;      // never trust a value outside DarkDoomZ's modes (2: its default)

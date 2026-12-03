@@ -206,11 +206,11 @@ class RSQSM_Down : EventHandler
 	}
 
 	static RSQSM_Down Get() { return RSQSM_Down(EventHandler.Find("RSQSM_Down")); }
-	static clearscope double Cv(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static clearscope double Cv(String n, double d) { let c = RSQSM_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static clearscope double CvP(String n, int pn, double d)
 	{
 		if (pn < 0 || pn >= MAXPLAYERS || !playeringame[pn]) return Cv(n, d);
-		let c = CVar.GetCVar(n, players[pn]);
+		let c = RSQSM_CvKeep.Get(n, players[pn]);
 		return c ? c.GetFloat() : d;
 	}
 	static bool On() { return Cv("rsqsm_down", 0) != 0; }
@@ -275,18 +275,18 @@ class RSQSM_Down : EventHandler
 	{
 		// THE TIME ROWS' NEW DEFAULTS (owner 11-12 04:22: 0.5 and 0.25 s): a config saved under the old ones (1 / 0.5 / 2 /
 		// 10 s) still holds them, so once per config the four rows are set to the new defaults; after that they are his.
-		let mc = CVar.FindCVar("rsqsm_down_cfg");
+		let mc = RSQSM_CvKeep.Find("rsqsm_down_cfg");
 		if (mc && mc.GetInt() < 1)
 		{
 			static const String ROW[] = { "rsqsm_down_t_small", "rsqsm_down_t_soul", "rsqsm_down_t_big", "rsqsm_down_t_boss" };
 			static const double VAL[] = { 0.25, 0.25, 0.5, 0.5 };
-			for (int i = 0; i < 4; i++) { let c = CVar.FindCVar(ROW[i]); if (c) c.SetFloat(VAL[i]); }
+			for (int i = 0; i < 4; i++) { let c = RSQSM_CvKeep.Find(ROW[i]); if (c) c.SetFloat(VAL[i]); }
 			mc.SetInt(1);
 		}
 		if (mc && mc.GetInt() < 2)
 		{
 			// the dive's new Leap (16): a saved 12, the old default, is moved once
-			let lc = CVar.FindCVar("rsqsm_dodge_leap");
+			let lc = RSQSM_CvKeep.Find("rsqsm_dodge_leap");
 			if (lc && lc.GetFloat() == 12) lc.SetFloat(16);
 			mc.SetInt(2);
 		}
@@ -1501,7 +1501,7 @@ class RSQSM_Down : EventHandler
 		let vr = it.Next();
 		if (!vr) return;
 		String key = String.Format("down%d", n);
-		if (on) { let c = CVar.FindCVar("rsqsm_down_music"); if (!c || c.GetBool()) vr.GetInt("scene.push", key, DOWN_SCENE_PRIO, n + 1, null, 'rsqvr/music/down'); }
+		if (on) { let c = RSQSM_CvKeep.Find("rsqsm_down_music"); if (!c || c.GetBool()) vr.GetInt("scene.push", key, DOWN_SCENE_PRIO, n + 1, null, 'rsqvr/music/down'); }
 		else vr.GetInt("scene.pop", key);
 	}
 
