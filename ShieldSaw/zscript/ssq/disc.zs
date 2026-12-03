@@ -657,10 +657,10 @@ class SSQ_Disc : Actor
 		class<Inventory> ct = tk, cr = tr;
 		// LegenDoom 3.0 (full) with "Legendary Monsters: Disabled" (LD_legendarymonsters 0) gives a legendary no health
 		// and no transform (LEGENDMON.acs LDMonsterInit): no refill to count. LegenDoom Lite 4.2 has no such cvar (unchanged)
-		let ldon = CVar.FindCVar('LD_legendarymonsters');
+		let ldon = SSQ_CvKeep.Find('LD_legendarymonsters');
 		if (ct && v.FindInventory(ct) && !(cr && v.FindInventory(cr)) && !(ldon && ldon.GetInt() == 0))
 		{
-			let cv = CVar.FindCVar(v.bBoss ? 'LD_legendaryhealthboss' : 'LD_legendaryhealth');
+			let cv = SSQ_CvKeep.Find(v.bBoss ? 'LD_legendaryhealthboss' : 'LD_legendaryhealth');
 			int pct = cv ? cv.GetInt() : 300;
 			// a miniboss RSQ Miniboss made legendary with its "LegenDoom: Best Health" on got the HIGHER of the two:
 			// RSQMB_Service "bossfor" "ldhealth", by name (nothing links; without RSQ Miniboss, bBoss alone)
@@ -669,7 +669,7 @@ class SSQ_Disc : Actor
 			if (!v.bBoss && wc && v.FindInventory(wc))
 			{
 				let sv = SSQ_Lookup.Find("RSQMB_Service").Next();
-				if (sv && sv.GetInt("bossfor", "ldhealth", 0, 0, v) == 1) { let cb = CVar.FindCVar('LD_legendaryhealthboss'); pct = max(pct, cb ? cb.GetInt() : 200); }
+				if (sv && sv.GetInt("bossfor", "ldhealth", 0, 0, v) == 1) { let cb = SSQ_CvKeep.Find('LD_legendaryhealthboss'); pct = max(pct, cb ? cb.GetInt() : 200); }
 			}
 			sh += v.SpawnHealth() * (pct / 100);      // the ACS's own integer arithmetic
 		}

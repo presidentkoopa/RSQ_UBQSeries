@@ -94,22 +94,22 @@ class SSQ_Handler : EventHandler
 
 	static clearscope double SV(Name n, double def)
 	{
-		let cv = CVar.FindCVar(n);
+		let cv = SSQ_CvKeep.Find(n);
 		return cv ? cv.GetFloat() : def;
 	}
 	static clearscope int SVI(Name n, int def)
 	{
-		let cv = CVar.FindCVar(n);
+		let cv = SSQ_CvKeep.Find(n);
 		return cv ? cv.GetInt() : def;
 	}
 	static clearscope double UV(PlayerInfo p, Name n, double def)
 	{
-		let cv = CVar.GetCVar(n, p);
+		let cv = SSQ_CvKeep.Get(n, p);
 		return cv ? cv.GetFloat() : def;
 	}
 	static clearscope int UVI(PlayerInfo p, Name n, int def)
 	{
-		let cv = CVar.GetCVar(n, p);
+		let cv = SSQ_CvKeep.Get(n, p);
 		return cv ? cv.GetInt() : def;
 	}
 	// cm -> map units
@@ -124,7 +124,7 @@ class SSQ_Handler : EventHandler
 	// from the sender's pose; before any pose has arrived the local cvar stands in.
 	static clearscope bool LocalLeftHanded()
 	{
-		let cv = CVar.FindCVar('vr_control_scheme');
+		let cv = SSQ_CvKeep.Find('vr_control_scheme');
 		return cv && cv.GetInt() >= 10;
 	}
 	static clearscope bool LeftHanded(PlayerInfo p)
@@ -197,7 +197,7 @@ class SSQ_Handler : EventHandler
 			// THE TRACKING SPACE TURNED (snap, smooth, a teleport's facing): SSQ_TurnKeeper, the rig's rule (11-03). The
 			// controller yaws reach the script 0, 1 or 2 tics after the pawn's angle (measured on the rig).
 			if (!kTurns) { kTurns = new('SSQ_TurnKeeper'); kTurns.Prime(kLastA, kLastH0, kLastH1); }
-			let sn = CVar.FindCVar('vr_snapTurn');
+			let sn = SSQ_CvKeep.Find('vr_snapTurn');
 			kYaw += kTurns.Step(a, h0, h1, mo.AttackPitch, mo.OffhandPitch, Level.maptime, sn ? sn.GetFloat() : 45.0);
 			kLastA = a; kLastH0 = h0; kLastH1 = h1;
 			// 2026-11-27 (owner: "it does not live anywhere by default"): Body Turns With Hands and Body Catches Up are gone
@@ -341,19 +341,19 @@ class SSQ_Handler : EventHandler
 	// turn come down to the plate itself, from whatever an older config saved.
 	static void Migrate()
 	{
-		let ver = CVar.FindCVar('ssq_cfgver');
+		let ver = SSQ_CvKeep.Find('ssq_cfgver');
 		if (!ver || ver.GetInt() >= 6) return;
 		if (ver.GetInt() < 5)
 		{
 			MigrateTo4(ver);
 			// 5 (2026-11-10, owner, design/KEYBINDS_PLAN.md): the Lock key is gone; locking is "hold the trigger", like the whip
 			// and the saber: Lock On With moves to Hold the Trigger (2) whatever was saved (Use stays a choice on the menu)
-			let li = CVar.FindCVar('ssq_lock_input'); if (li) li.SetInt(2);
+			let li = SSQ_CvKeep.Find('ssq_lock_input'); if (li) li.SetInt(2);
 			ver.SetInt(5);
 		}
 		// 6 (2026-11-22, owner: "all the throwing isn't smooth ... it takes too much effort"): the series' one throw feel
 		// (pose.zs SSQ_Fling): Throw Hand Speed 2.5 -> 1.5 m/s, only off the old default (a value chosen is kept)
-		let tm = CVar.FindCVar('ssq_throw_arm'); if (tm && abs(tm.GetFloat() - 2.5) < 0.001) tm.SetFloat(SSQ_Fling.MIN_MPS);
+		let tm = SSQ_CvKeep.Find('ssq_throw_arm'); if (tm && abs(tm.GetFloat() - 2.5) < 0.001) tm.SetFloat(SSQ_Fling.MIN_MPS);
 		ver.SetInt(6);
 	}
 	static void MigrateTo4(CVar ver)
@@ -362,24 +362,24 @@ class SSQ_Handler : EventHandler
 		int from = ver.GetInt();
 		// 4 (2026-11-03 18:56, "Stick turns + recenter"): the body never guesses a turn from the head or hands, so
 		// "Body Turns With Head and Hands" goes off (it was on from 11-03 13:00) whatever was saved
-		let bh = CVar.FindCVar('ssq_body_hands'); if (bh) bh.SetInt(0);
+		let bh = SSQ_CvKeep.Find('ssq_body_hands'); if (bh) bh.SetInt(0);
 		if (from >= 3) { ver.SetInt(4); return; }
 		if (from < 2)
 		{
 			// 2 (2026-10-31, owner: "it sends the projectile directly back to the attacker"): turned shots glance off the
 			// plate and follow your swing, unless an older config chose something other than the old default
-			let am = CVar.FindCVar('ssq_deflect_aim'); if (am && am.GetInt() == 1) am.SetInt(3);
+			let am = SSQ_CvKeep.Find('ssq_deflect_aim'); if (am && am.GetInt() == 1) am.SetInt(3);
 			if (from < 1)
 			{
-				let pad = CVar.FindCVar('ssq_sweep_pad'); if (pad) pad.SetFloat(0.0);
-				let th = CVar.FindCVar('ssq_plate_thick'); if (th) th.SetFloat(4.0);
-				let ld = CVar.FindCVar('ssq_sweep_lead'); if (ld) ld.SetFloat(1.0);
+				let pad = SSQ_CvKeep.Find('ssq_sweep_pad'); if (pad) pad.SetFloat(0.0);
+				let th = SSQ_CvKeep.Find('ssq_plate_thick'); if (th) th.SetFloat(4.0);
+				let ld = SSQ_CvKeep.Find('ssq_sweep_lead'); if (ld) ld.SetFloat(1.0);
 			}
 		}
 		// 3 (2026-11-02, owner: "cannot reach small of back or neck"): the back spots are room centimetres on the body
 		// now, with far larger grabs; whatever an older config saved under the old meaning goes back to the new defaults
 		static const Name spots[] = { 'ssq_back_fwd', 'ssq_back_up', 'ssq_back_reach', 'ssq_neck_fwd', 'ssq_neck_up', 'ssq_neck_reach' };
-		for (int k = 0; k < 6; k++) { let cv = CVar.FindCVar(spots[k]); if (cv) cv.ResetToDefault(); }
+		for (int k = 0; k < 6; k++) { let cv = SSQ_CvKeep.Find(spots[k]); if (cv) cv.ResetToDefault(); }
 		ver.SetInt(4);
 	}
 
@@ -1447,7 +1447,7 @@ class SSQ_Handler : EventHandler
 	// the blade lie over the plate's face (within its rim) and within ssq_brace_gap of the front.
 	static double SaberAlong(double sz, double mx, double mz)
 	{
-		let wsc = CVar.FindCVar('vr_weaponScale');
+		let wsc = SSQ_CvKeep.Find('vr_weaponScale');
 		double k = 1.6080 * sz * (wsc ? wsc.GetFloat() : 1.0);
 		return SSQ_Hand.VU() * 0.01 * ((5.0 - 8.0 + k * mz) * sin(50.0) - (30.0 - 29.0 - k * mx) * cos(50.0));
 	}
@@ -1467,7 +1467,7 @@ class SSQ_Handler : EventHandler
 		if (!(cn.Left(5) ~== "UBQS_") || cn ~== "UBQS_ForceHand") return false;
 		let svc = SSQ_Lookup.Find("UBQS_SaberService").Next();
 		if (svc && svc.GetInt("saber.lit", "", 0, 0, mo) != 1) return false;
-		let szc = CVar.GetCVar('ubqs_size', p);
+		let szc = SSQ_CvKeep.Get('ubqs_size', p);
 		double sz = szc ? clamp(szc.GetFloat(), 0.7, 1.3) : 1.0;
 		Vector3 hand = mo.AttackPos;
 		Vector3 F = SSQ_Hand.MainDir(mo, 0, 0);

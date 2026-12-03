@@ -36,7 +36,7 @@ class SSQ_OffFlick : EventHandler
 			if (!playeringame[n] || !players[n].mo) continue;
 			let mo = players[n].mo;
 			let p = mo.player;
-			let fc = CVar.GetCVar("rsq_flick", p);
+			let fc = SSQ_CvKeep.Get("rsq_flick", p);
 			bool on = p.playerstate == PST_LIVE && mo.health > 0 && mo.OverrideAttackPosDir
 				&& (p.OffhandWeapon && p.OffhandWeapon.GetClassName() == 'SSQ_ShieldSaw') && IsGun(p.ReadyWeapon) && (!fc || fc.GetInt() != 0);
 			if (!on) { count[n] = 0; armed[n] = false; continue; }
