@@ -1,0 +1,79 @@
+version "4.14"
+class RSQB_Bench : EventHandler
+{
+	transient CVar cv;
+	transient CVar cvs[8];
+	transient Map<Name, int> mi;
+	double cached; int cTic;
+	override void WorldTick()
+	{
+		if (level.maptime != 100) return;
+		let p = players[consoleplayer];
+		int N = 20000;
+		double s = 0, t;
+		t = MSTimeF(); for (int i = 0; i < N; i++) { } double base = MSTimeF() - t;
+		t = MSTimeF(); for (int i = 0; i < N; i++) { let c = CVar.GetCVar("rsqb_test", p); s += c ? c.GetFloat() : 1; } Console.Printf("RSQB GetCVar(n,p)+GetFloat %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { let c = CVar.FindCVar("rsqb_test"); s += c ? c.GetFloat() : 1; } Console.Printf("RSQB FindCVar+GetFloat %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { let c = CVar.GetCVar("rsqb_srv", p); s += c ? c.GetFloat() : 1; } Console.Printf("RSQB GetCVar(server)+GetFloat %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		cv = CVar.GetCVar("rsqb_test", p);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { s += cv ? cv.GetFloat() : 1; } Console.Printf("RSQB cached ptr GetFloat %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { if (cTic != level.maptime + 1) { cTic = level.maptime + 1; cached = cv.GetFloat(); } s += cached; } Console.Printf("RSQB per-tic value %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { String n = String.Format("rsqtr_r%d_f", i & 7); } Console.Printf("RSQB String.Format %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { let h = EventHandler.Find("RSQB_Bench"); } Console.Printf("RSQB EventHandler.Find %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { s += Fn(i); } Console.Printf("RSQB static fn call %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { s += MSTimeF(); } Console.Printf("RSQB MSTimeF %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { let it = ThinkerIterator.Create("RSQB_None"); } Console.Printf("RSQB ThinkerIterator.Create %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		t = MSTimeF(); for (int i = 0; i < N; i++) { s += p.mo.CountInv("Clip"); } Console.Printf("RSQB CountInv %.3f us", (MSTimeF() - t - base) * 1000 / N);
+		static const String NM[] = { "rsqtr_r3_f", "rsqgb_kr_life", "rsqls_on", "rsqff_fl_clip_f", "rsqsm_wakes", "vr_weaponScale", "rsqgn_ceilfit", "sv_infiniteammo" };
+		for (int k = 0; k < NM.Size(); k++)
+		{
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let c = CVar.GetCVar(NM[k], p); s += c ? c.GetFloat() : 1; } double a1 = (MSTimeF() - t) * 1000 / 2000;
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let c = CVar.FindCVar(NM[k]); s += c ? c.GetFloat() : 1; } double a2 = (MSTimeF() - t) * 1000 / 2000;
+			let cc = CVar.GetCVar(NM[k], p);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { s += cc ? cc.GetFloat() : 1; } double a3 = (MSTimeF() - t) * 1000 / 2000;
+			Console.Printf("RSQB %s: GetCVar %.3f FindCVar %.3f cachedptr %.3f us", NM[k], a1, a2, a3);
+		}
+		{
+			Name nm = 'rsqtr_r3_f';
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let c = CVar.GetCVar('rsqtr_r3_f', p); s += c ? c.GetFloat() : 1; } Console.Printf("RSQB GetCVar(Name const) %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let c = CVar.GetCVar(nm, p); s += c ? c.GetFloat() : 1; } Console.Printf("RSQB GetCVar(Name var) %.3f", (MSTimeF() - t) * 1000 / 2000);
+			String sn = "rsqtr_r3_f";
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let c = CVar.GetCVar(sn, p); s += c ? c.GetFloat() : 1; } Console.Printf("RSQB GetCVar(String var) %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { s += SNum("rsqtr_r3_f", p, 1); } Console.Printf("RSQB helper(String) %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { s += NNum('rsqtr_r3_f', p, 1); } Console.Printf("RSQB helper(Name) %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { s += NNum("rsqtr_r3_f", p, 1); } Console.Printf("RSQB helper(Name) from string literal %.3f", (MSTimeF() - t) * 1000 / 2000);
+			mi.Insert('rsqtr_r3_f', 3); cvs[3] = CVar.GetCVar('rsqtr_r3_f', p);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { int k = mi.GetIfExists('rsqtr_r3_f'); s += cvs[k].GetFloat(); } Console.Printf("RSQB map idx + fixed arr ptr %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { String f = String.Format("rsqtr_r%d_f", 3); } Console.Printf("RSQB Format %.3f", (MSTimeF() - t) * 1000 / 2000);
+		}
+		{
+			let st = RSQB_Store(Service.Find("RSQB_Store"));
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let q = RSQB_Store(Service.Find("RSQB_Store")); } Console.Printf("RSQB Service.Find(str const) %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let q = RSQB_Store(Service.Find('RSQB_Store')); } Console.Printf("RSQB Service.Find(name const) %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { s += RSQB_Store.Upm(); } Console.Printf("RSQB store Upm %.3f", (MSTimeF() - t) * 1000 / 2000);
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { let c = CVar.FindCVar("vr_vunits_per_meter"); s += c ? c.GetFloat() : 34; } Console.Printf("RSQB FindCVar Upm %.3f", (MSTimeF() - t) * 1000 / 2000);
+			st.arr.Push(CVar.FindCVar("vr_vunits_per_meter"));
+			t = MSTimeF(); for (int i = 0; i < 2000; i++) { s += st.arr[0].GetFloat(); } Console.Printf("RSQB Array<CVar> %.3f", (MSTimeF() - t) * 1000 / 2000);
+		}
+		Console.Printf("RSQB empty loop %.3f us/iter; %f", base * 1000 / N, s);
+	}
+	static double Fn(int i) { return i; }
+	static double SNum(String n, PlayerInfo p, double d) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : d; }
+	static double NNum(Name n, PlayerInfo p, double d) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : d; }
+}
+class RSQB_None : Thinker {}
+
+class RSQB_Store : Service
+{
+	transient CVar cvUpm;
+	Array<CVar> arr;
+	static clearscope double Upm()
+	{
+		let st = RSQB_Store(Service.Find("RSQB_Store"));
+		CVar c = null;
+		if (st) { if (!st.cvUpm) st.cvUpm = CVar.FindCVar("vr_vunits_per_meter"); c = st.cvUpm; }
+		else c = CVar.FindCVar("vr_vunits_per_meter");
+		double v = c ? c.GetFloat() : 34.0;
+		return v > 0 ? v : 34.0;
+	}
+}

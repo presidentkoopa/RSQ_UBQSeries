@@ -1,0 +1,46 @@
+version "4.14"
+// TEST ONLY: counts CVar lookups by name per call site (cvcount.py rewrites the call sites to RSQCvc.G / F)
+class RSQCvcStore : Service
+{
+	Map<String, int> idx;
+	Array<String> keys;
+	Array<int> n;
+	int fromTic;
+}
+class RSQCvc
+{
+	static clearscope void Count(String site)
+	{
+		let s = RSQCvcStore(Service.Find("RSQCvcStore"));
+		if (!s) return;
+		bool ok; int i;
+		[i, ok] = s.idx.CheckValue(site);
+		if (!ok) { i = s.keys.Size(); s.idx.Insert(site, i); s.keys.Push(site); s.n.Push(0); }
+		s.n[i]++;
+	}
+	static clearscope CVar G(String site, Name nm, PlayerInfo p = null) { Count(site); return CVar.GetCVar(nm, p); }
+	static clearscope CVar F(String site, Name nm) { Count(site); return CVar.FindCVar(nm); }
+	static clearscope StaticEventHandler EH(String site, class<StaticEventHandler> t) { Count(site); return EventHandler.Find(t); }
+	static clearscope StaticEventHandler SEH(String site, class<StaticEventHandler> t) { Count(site); return StaticEventHandler.Find(t); }
+	static clearscope ThinkerIterator TI(String site, class<Object> t = "Actor", int statnum = Thinker.MAX_STATNUM + 1) { Count(site); return ThinkerIterator.Create(t, statnum); }
+}
+class RSQCvcDump : StaticEventHandler
+{
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let s = RSQCvcStore(Service.Find("RSQCvcStore"));
+		if (!s) return;
+		if (e.Name == "cvc_reset") { for (int i = 0; i < s.n.Size(); i++) s.n[i] = 0; s.fromTic = level.maptime; }
+	}
+	override void WorldTick()
+	{
+		if (level.maptime == 0 || level.maptime % 350) return;
+		let s = RSQCvcStore(Service.Find("RSQCvcStore"));
+		if (!s) return;
+		int tics = max(1, level.maptime - s.fromTic);
+		int tot = 0;
+		for (int i = 0; i < s.n.Size(); i++) tot += s.n[i];
+		Console.Printf("RSQCVC ==== t%d over %d tics: %d lookups, %.1f a tic", level.maptime, tics, tot, tot / double(tics));
+		for (int i = 0; i < s.n.Size(); i++) if (s.n[i] >= tics / 10) Console.Printf("RSQCVC %8.2f %s", s.n[i] / double(tics), s.keys[i]);
+	}
+}

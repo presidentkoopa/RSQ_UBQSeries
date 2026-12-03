@@ -1,0 +1,36 @@
+version "4.14"
+// TEST ONLY: old-vs-new comparator for the per-tic pass (tick_cmp.py). Any scope may count (the counts live in a service).
+// Prints every 350 tics: per check, calls compared and mismatches; the first 40 mismatches as they happen.
+class RSQChkStore : Service
+{
+	Map<String, int> idx;
+	Array<String> keys;
+	Array<int> n, bad;
+	int shown;
+}
+class RSQChk
+{
+	static clearscope void Check(String k, bool same, String what = "")
+	{
+		let s = RSQChkStore(Service.Find("RSQChkStore"));
+		if (!s) return;
+		bool ok; int i;
+		[i, ok] = s.idx.CheckValue(k);
+		if (!ok) { i = s.keys.Size(); s.idx.Insert(k, i); s.keys.Push(k); s.n.Push(0); s.bad.Push(0); }
+		s.n[i]++;
+		if (!same) { s.bad[i]++; if (s.shown < 40) { s.shown++; Console.Printf("RSQCHK MISMATCH %s %s", k, what); } }
+	}
+}
+class RSQChkDump : StaticEventHandler
+{
+	override void WorldTick()
+	{
+		if (level.maptime == 0 || level.maptime % 350) return;
+		let s = RSQChkStore(Service.Find("RSQChkStore"));
+		if (!s) return;
+		int tot = 0, totBad = 0;
+		for (int i = 0; i < s.n.Size(); i++) { tot += s.n[i]; totBad += s.bad[i]; }
+		Console.Printf("RSQCHK ==== t%d %s: %d compared, %d mismatches", level.maptime, level.MapName, tot, totBad);
+		for (int i = 0; i < s.keys.Size(); i++) Console.Printf("RSQCHK %-28s compared %9d mismatches %d", s.keys[i], s.n[i], s.bad[i]);
+	}
+}

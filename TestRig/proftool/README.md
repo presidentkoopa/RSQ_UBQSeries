@@ -150,6 +150,49 @@ before the missile test), RSQ_Roster.CheckReplacement 1.0-1.3 (rsq_mg_replaces_m
 same two fixes would take ~4 us a spawn. Merging a mod's several spawn handlers into one would save the dispatch (~0.1-0.25
 us each, 42 series hooks) but changes the order handlers run in: the owner's call.
 
+## Per-tic hooks, 2026-12-03 (cloud session, Linux rig)
+
+The census wave fight (spawn/census_zscript.txt, 100 monsters, gunner and rockets, every series pk3 but the BDXMTiers and
+Gun Bonsai VR, BD22 VR Reloaded) and an idle map (doom2 MAP15, standing still), every hook timed (instrument.py), tools in
+`tick/` (their paths are the cloud box's: work dir /home/claude/work_tick, rig copy with a fresh ini per run).
+
+**What it found.** A setting read by name (CVar.FindCVar / GetCVar) costs 0.3-0.9 us on the interpreted engine with the
+full load order (tick/bench_zscript.txt; 2,000 calls of each; a kept object's GetFloat 0.07 us), and the series made
+**1,618 of them a tic** in the fight (tick/cvcount.py + cvcount_probe: every call site counted): RSQTR_Body.Upm 242 a tic,
+Grenade's CeilFit.Mode 154, the kill-reward bits 478 (every bit, every tic), the rig's Flag/Num 236, its Settings 56 a tic
+each building the name with String.Format (0.25 ms a tic alone, paid by FnF's first TorchAt: that was RSQFF_Shown's 0.3).
+EventHandler.Find: 355 a tic (tick/itcount.py), 0.46 us each.
+
+**What changed (behaviour-identical):**
+- tools/cvkeep (new generator, like tools/lookup): `<P>_CvKeep.Find(n)` / `.Get(n, p)` answer the object FindCVar /
+  GetCVar would, looked up once and kept, its value read at every ask; never a missing name or a string cvar (the only kind
+  `unset` can delete); a player's objects dropped when his pawn changes. `.Handler(c)` answers EventHandler.Find(c), kept
+  for the tic. Routed through it: every hand-written CVar lookup and EventHandler.Find in Tactical Rig, Distance Grab, FnF,
+  Grapple, Grenade, Gun Cards, Laser Sight, Melee, ShieldSaw, SlowMo, VisualRewards (generated copies untouched).
+- Tactical Rig: instance code reads settings through CvC (the console player's objects kept per pawn); the places' setting
+  names built once; RegionLive worked out once a place inside the rig's own tic (RegionLiveNow).
+- VisualRewards: each kill-reward bit keeps its two settings' objects (life, Bits Fly to Me).
+- Lookups by name in the fight: 1,618 -> 118 a tic (what is left: Miniboss 24, SlowMo's Cv with no player 16, Wheel 9,
+  Gun Cards' generated gestcopy 12, small ones).
+
+**Proof:** tick/tick_cmp.py puts the old answer beside every kept one (a fresh lookup by name: the same object and value;
+the rig's places and BodyScale against the old code; every RegionLive hit against RegionLiveNow; every kept handler against
+EventHandler.Find), counted by chk_probe (any scope). tick/cmp_runs.sh: the fight with 16 settings flipped twice
+(rig places, reach, eye height, rings, kill-reward life and reach, ceiling fit, beam, cards, vr_vunits_per_meter,
+vr_control_scheme, wakes, Distance Grab off/on, Show Flare), and the idle map with the same flips, a save, a map change and
+a load: **3,352,696 comparisons, 0 mismatches** (round 1 without Handler/RegionLive: 2,845,336, 0 mismatches).
+
+**Result** (instrumented, two runs each at the same machine load, ms/tic): fight script total 10.24 -> 9.19, the series'
+own hooks 7.65 -> 6.67; idle 5.31 -> 4.50 (series 4.21 -> 3.43). Rig 0.97 -> 0.71 (idle 0.94 -> 0.66), FnF Shown 0.33 ->
+0.08, kill-reward bits 0.83 -> 0.56, CeilWatch 0.44 -> 0.36, FnF Handler 0.14 -> 0.10, ShieldSaw 0.10 -> 0.07, Melee Club
+(idle) 0.11 -> 0.05. SlowMo's Clock varies with how long slow motion runs in each fight (1.3-1.4 either way).
+
+**Left (real work, or the owner's call):** SlowMo's Process while slow motion runs (0.9-1.3 ms a tic in this fight: every
+slowed actor every tic), the rig's DrawMarkers (0.3: every place drawn every tic) and the ghost's Show Me mask (0.08 a tic
+for a menu that reads it), Laser Sight's per-hand trace (0.25), Gun Cards' card draw (0.25), CeilWatch fitting every
+mod's explosions (0.36), the damage numbers (0.31); Miniboss's settings by name (24 a tic) and RSQMB_Handler (0.18), not
+touched (another lane).
+
 ## The tool
 
 `instrument.py in.pk3 out.pk3` wraps every `override void <Hook>(...)` (WorldTick, WorldThingSpawned, WorldThingDied,
