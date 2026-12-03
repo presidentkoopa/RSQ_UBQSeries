@@ -65,6 +65,10 @@ class champion_PinkController : champion_BaseController
 		actor mo;
 		while(mo = Actor(think.Next()))
 			{
+			// 2026-12-03: raising a corpse can end the champion mid-walk (its A_DamageSelf below, or the raised monster
+			// killing it): the next Distance2D read a null champion and stopped the game with a script error (rig)
+			if (!champion)
+				return;
             if(	mo.Distance2D(champion) < (champion.radius * radfactor) && 
 				mo.bISMONSTER && mo.Health < 1 							&& 
 				mo.FindState("Raise")									&&
