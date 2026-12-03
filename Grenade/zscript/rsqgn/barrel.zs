@@ -224,25 +224,25 @@ class RSQGN_NeonSpike : RSQGN_Barrel
 // already standing keep their class (ours fall back to the stock death when Barrels is off, see Death above).
 class RSQGN_BarrelSwap : StaticEventHandler
 {
-	static bool On()          { let c = CVar.FindCVar("rsqgn_barrel_on"); return !c || c.GetBool(); }
-	static bool ReplacesBD()  { let c = CVar.FindCVar("rsqgn_barrel_replace_bd"); return c && c.GetBool(); }
+	static bool On()          { let c = RSQGN_CvKeep.Find("rsqgn_barrel_on"); return !c || c.GetBool(); }
+	static bool ReplacesBD()  { let c = RSQGN_CvKeep.Find("rsqgn_barrel_replace_bd"); return c && c.GetBool(); }
 	static bool BDBarrel()
 	{
 		String n = "ExplosiveBarrel1";
 		class<Actor> c = n;
 		return c != null;
 	}
-	static int Kind()         { let c = CVar.FindCVar("rsqgn_barrel_kind"); return c ? c.GetInt() : 0; }
-	static double Debris()    { let c = CVar.FindCVar("rsqgn_barrel_debris"); return c ? clamp(c.GetFloat(), 0.0, 1.0) : 1.0; }
-	static int Cap()          { let c = CVar.FindCVar("rsqgn_barrel_cap"); return c ? clamp(c.GetInt(), 50, 4000) : 600; }
+	static int Kind()         { let c = RSQGN_CvKeep.Find("rsqgn_barrel_kind"); return c ? c.GetInt() : 0; }
+	static double Debris()    { let c = RSQGN_CvKeep.Find("rsqgn_barrel_debris"); return c ? clamp(c.GetFloat(), 0.0, 1.0) : 1.0; }
+	static int Cap()          { let c = RSQGN_CvKeep.Find("rsqgn_barrel_cap"); return c ? clamp(c.GetInt(), 50, 4000) : 600; }
 
 	// SETTINGS GENERATION 1 (owner 11-10): Replace Brutal Doom's Barrels turns on once on a machine that ran an older build
 	// (the config keeps every value, so the new default alone would never reach it)
 	override void OnRegister()
 	{
-		let v = CVar.FindCVar("rsqgn_cfgver");
+		let v = RSQGN_CvKeep.Find("rsqgn_cfgver");
 		if (!v || v.GetInt() >= 1) return;
-		let r = CVar.FindCVar("rsqgn_barrel_replace_bd");
+		let r = RSQGN_CvKeep.Find("rsqgn_barrel_replace_bd");
 		if (r) r.SetBool(true);
 		v.SetInt(1);
 	}
@@ -251,7 +251,7 @@ class RSQGN_BarrelSwap : StaticEventHandler
 	// (explosions.zs Begin) and is put back to Random here, so the row never shows a value it no longer lists
 	override void WorldLoaded(WorldEvent e)
 	{
-		let k = CVar.FindCVar("rsqgn_barrel_kind");
+		let k = RSQGN_CvKeep.Find("rsqgn_barrel_kind");
 		if (k && k.GetInt() == 10) k.SetInt(0);
 	}
 

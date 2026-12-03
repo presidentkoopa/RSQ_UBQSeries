@@ -51,7 +51,7 @@ class RSQGN_Thrown : Actor
 	// make it bigger") x vr_vunits_per_meter, never past SHOT_R
 	static double ShotR()
 	{
-		let c = CVar.FindCVar("rsqgn_shot_r");
+		let c = RSQGN_CvKeep.Find("rsqgn_shot_r");
 		double m = clamp(c ? c.GetFloat() : 0.35, 0.10, 0.35);
 		return min(m * RSQGN_Geo.Vu(), SHOT_R);
 	}
@@ -217,7 +217,7 @@ class RSQGN_Thrown : Actor
 	void QuickSlow()
 	{
 		if (!target || !target.player || target.PlayerNumber() != consoleplayer) return;
-		let d = CVar.FindCVar("rsm_depth");
+		let d = RSQGN_CvKeep.Find("rsm_depth");
 		EventHandler.SendNetworkEvent("rsm_pulse", RSQGN_Handler.QUICK_SLOW_MS, int(clamp(d ? d.GetFloat() : 0.25, 0.05, 0.95) * 100));
 		EventHandler.SendNetworkEvent("rsqgn_quickslowmo");
 	}
@@ -230,7 +230,7 @@ class RSQGN_Thrown : Actor
 		brightUntil = age + tics;
 		if (target && target.player && target.PlayerNumber() == consoleplayer && RSQGN_Handler.PFlag(target.player, "rsqgn_skeet_window", true))
 		{
-			let d = CVar.FindCVar("rsm_depth");
+			let d = RSQGN_CvKeep.Find("rsm_depth");
 			EventHandler.SendNetworkEvent("rsm_pulse", tics * 1000 / TICRATE, int(clamp(d ? d.GetFloat() : 0.25, 0.05, 0.95) * 100));
 			EventHandler.SendNetworkEvent("rsqgn_skeetslowmo");   // RSQ SlowMo: this pulse is the Skeet Window (by name)
 		}

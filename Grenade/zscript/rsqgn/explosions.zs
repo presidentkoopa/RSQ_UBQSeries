@@ -31,18 +31,18 @@ class RSQGN_Fx play
 {
 	const LIGHT_CAP = 8;   // explosion lights alive at once, at most (past it a new blast goes without: owner, "optimized")
 
-	static bool B(String n, bool d) { let c = CVar.FindCVar(n); return c ? c.GetBool() : d; }
-	static int N(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
+	static bool B(String n, bool d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetBool() : d; }
+	static int N(String n, int d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetInt() : d; }
 
 	// Grenade Explosion: 1 New (this file), 0 Original (blast.zs, the UAC Survival Pack's)
 	static bool NewGrenade() { return N("rsqgn_blast_style", 1) != 0; }
 	// Explosion Colour: 0 Normal, 1 Room Complement, 2 Kill Colour, 3 Grenade Kind
 	static int ColourMode() { return clamp(N("rsqgn_fx_colour", 0), 0, 3); }
 	// Barrel Explosion Size and Barrel Blast Radius (owner 11-12 01:22), both multipliers
-	static double BarrelSize() { let c = CVar.FindCVar("rsqgn_barrel_size"); return c ? clamp(c.GetFloat(), 0.5, 4.0) : 2.0; }
+	static double BarrelSize() { let c = RSQGN_CvKeep.Find("rsqgn_barrel_size"); return c ? clamp(c.GetFloat(), 0.5, 4.0) : 2.0; }
 	// Mega Explosion Size (owner 2026-11-27): the chain's mega blast, scaled down as a whole
-	static double MegaSize() { let c = CVar.FindCVar("rsqgn_mega_size"); return c ? clamp(c.GetFloat(), 0.25, 1.5) : 0.6; }
-	static double BarrelReach() { let c = CVar.FindCVar("rsqgn_barrel_radius"); return c ? clamp(c.GetFloat(), 1.0, 3.0) : 1.5; }
+	static double MegaSize() { let c = RSQGN_CvKeep.Find("rsqgn_mega_size"); return c ? clamp(c.GetFloat(), 0.25, 1.5) : 0.6; }
+	static double BarrelReach() { let c = RSQGN_CvKeep.Find("rsqgn_barrel_radius"); return c ? clamp(c.GetFloat(), 1.0, 3.0) : 1.5; }
 	// Explosion Lights: 0 Off, 1 Simple (one flash), 2 Full (stepped)
 	static int Lights() { return clamp(N("rsqgn_fx_lights", 2), 0, 2); }
 	// a context's row, under the Contexts master switch
@@ -54,13 +54,13 @@ class RSQGN_Fx play
 	// the Kinetic sound: a barrel's (Barrel Sound, default Kinetic) or a grenade's (Grenade Sound, default Kinetic)
 	static bool Kinetic(bool barrel)
 	{
-		let c = CVar.FindCVar(barrel ? "rsqgn_barrel_sound" : "rsqgn_grenade_sound");
+		let c = RSQGN_CvKeep.Find(barrel ? "rsqgn_barrel_sound" : "rsqgn_grenade_sound");
 		if (!c) return true;
 		return barrel ? c.GetInt() == 2 : c.GetInt() == 0;
 	}
 
 	// Chain Mega Every / Chain Mushroom Every (0: never)
-	static int ChainEvery(Name cv, int def) { let c = CVar.FindCVar(cv); return c ? max(0, c.GetInt()) : def; }
+	static int ChainEvery(Name cv, int def) { let c = RSQGN_CvKeep.Find(cv); return c ? max(0, c.GetInt()) : def; }
 
 	// THE BLAST RADIUS DOWN A CHAIN (owner 11-10: "the radius of damage for the 3rd 4th and 5th explosion would be
 	// larger"): stock 128 for the first two, then 160, 192 and 224 from the fifth on (Chain Escalation; the damage stays
@@ -190,7 +190,7 @@ class RSQGN_CeilFit play
 	}
 
 	// Explosions Under the Ceiling (rsqgn_ceilfit): 0 Off, 1 this pack's explosions, 2 every mod's (the default)
-	static int Mode() { let c = CVar.FindCVar('rsqgn_ceilfit'); return c ? c.GetInt() : 2; }
+	static int Mode() { let c = RSQGN_CvKeep.Find('rsqgn_ceilfit'); return c ? c.GetInt() : 2; }
 
 	// p and sy as they would be drawn -> the z and y scale that keep the frame under the ceiling at p
 	static double, double Fit(Actor a, Vector3 p, double sy)
@@ -452,7 +452,7 @@ class RSQGN_Boom : Actor
 	{
 		// the two layered blasts (EoS layers two: the second low and pitched down) and the distant one on its own channel
 		Sound nearSnd = "rsqgn/barrel/near";
-		let sc = CVar.FindCVar("rsqgn_barrel_sound");
+		let sc = RSQGN_CvKeep.Find("rsqgn_barrel_sound");
 		int sm = sc ? sc.GetInt() : 2;
 		if (sm == 1) nearSnd = "rsqgn/barrel/test";        // owner 11-09 test candidate
 		else if (sm == 2) nearSnd = "rsqgn/k/boom";        // Kinetic (owner 11-10): his boom, then pops on the child bursts

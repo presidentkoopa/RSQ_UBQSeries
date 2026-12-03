@@ -17,7 +17,7 @@ class RSQGN_Scatter : EventHandler
 	{
 		if (e.IsSaveGame || e.IsReopen) return;
 		if (!RSQGN_Handler.Active()) return;
-		let on = CVar.FindCVar("rsqgn_scatter");
+		let on = RSQGN_CvKeep.Find("rsqgn_scatter");
 		if (on && !on.GetBool()) return;
 		int capS, capP, winS, winP, sv;
 		[capS, capP, winS, winP, sv] = Plan();

@@ -62,19 +62,19 @@ class RSQGN_Slow play
 	{
 		double w = WorldScale();
 		if (w >= 0.9999) return 1.0;
-		let own = CVar.FindCVar("rsqsm_slow_own");	// RSQ SlowMo's "your own missiles slow too" off: a grenade is yours
+		let own = RSQGN_CvKeep.Find("rsqsm_slow_own");	// RSQ SlowMo's "your own missiles slow too" off: a grenade is yours
 		if (own && !own.GetBool()) return 1.0;
-		let f = CVar.FindCVar("rsqgn_slowmo_fast");
+		let f = RSQGN_CvKeep.Find("rsqgn_slowmo_fast");
 		if (!f || !f.GetBool()) return w;
-		let k = CVar.FindCVar("rsqgn_slowmo_speed");
+		let k = RSQGN_CvKeep.Find("rsqgn_slowmo_speed");
 		return w + (1.0 - w) * clamp(k ? k.GetFloat() : 0.5, 0.0, 1.0);
 	}
 	// "Shoot Thrown Grenades" (rsqgn_shoot, on), and "Only in Slow Motion" (rsqgn_shoot_slowmo, off)
 	static bool CanShoot()
 	{
-		let c = CVar.FindCVar("rsqgn_shoot");
+		let c = RSQGN_CvKeep.Find("rsqgn_shoot");
 		if (c && !c.GetBool()) return false;
-		let o = CVar.FindCVar("rsqgn_shoot_slowmo");
+		let o = RSQGN_CvKeep.Find("rsqgn_shoot_slowmo");
 		return !(o && o.GetBool()) || Slowed();
 	}
 }
@@ -291,7 +291,7 @@ class RSQGN_RSQDownJoin : Service
 		if (request != "down.revive") return 0;
 		let pmo = PlayerPawn(objectArg);
 		if (!pmo || !pmo.player) return 0;
-		let dc = CVar.FindCVar("rsqsm_debug");     // RSQ SlowMo's debug log
+		let dc = RSQGN_CvKeep.Find("rsqsm_debug");     // RSQ SlowMo's debug log
 		bool msg = dc && dc.GetBool();
 		String an = "RSQGN_Ammo";
 		if (!RSQGN_Handler.Active())

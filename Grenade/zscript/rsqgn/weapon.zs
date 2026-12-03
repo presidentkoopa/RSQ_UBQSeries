@@ -147,7 +147,7 @@ class RSQGN_Buzzer : Actor
 		if (!who || !who.player || who.player != players[consoleplayer]) return;
 		let q = RSQGN_Buzzer(Actor.Spawn("RSQGN_Buzzer", who.pos));
 		if (!q) return;
-		let cv = CVar.FindCVar("vr_control_scheme");
+		let cv = RSQGN_CvKeep.Find("vr_control_scheme");
 		bool lefty = cv && cv.GetInt() >= 10;
 		q.feels = who;
 		q.left = (hand == 1) != lefty;

@@ -31,7 +31,7 @@ class RSQGN_Kind play
 	{
 		if (k == FRAG) return true;
 		if (k <= 0 || k >= COUNT) return false;
-		let c = CVar.FindCVar("rsqgn_kinds_free");
+		let c = RSQGN_CvKeep.Find("rsqgn_kinds_free");
 		if (c && c.GetInt() == 0) return false;
 		if (!RSQGN_Upg.On()) return true;
 		return RSQGN_Upg.Lv(who, Node(k)) >= 1;
@@ -319,7 +319,7 @@ class RSQGN_FireRule play
 {
 	static bool SelfBurns()
 	{
-		let c = CVar.FindCVar("rsqgn_fire_self");
+		let c = RSQGN_CvKeep.Find("rsqgn_fire_self");
 		int v = c ? c.GetInt() : 0;
 		if (v == 1) return true;
 		if (v == 2) return false;

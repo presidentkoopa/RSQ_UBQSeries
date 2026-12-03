@@ -57,7 +57,7 @@ class RSQGN_Geo play
 
 	static double Vu()
 	{
-		let cv = CVar.FindCVar("vr_vunits_per_meter");
+		let cv = RSQGN_CvKeep.Find("vr_vunits_per_meter");
 		double v = cv ? cv.GetFloat() : 34;
 		return v > 0 ? v : 34;
 	}
@@ -103,10 +103,10 @@ class RSQGN_Geo play
 		let p = pmo.player;
 		double vz = p ? p.viewz : pmo.pos.z + pmo.height * 0.9;
 		double hy = pmo.HmdPosition.y;
-		let cb = CVar.FindCVar("vr_crouch_use_button");
+		let cb = RSQGN_CvKeep.Find("vr_crouch_use_button");
 		if (p && hy > 0.3 && (!cb || cb.GetBool()))
 		{
-			let ha = CVar.FindCVar("vr_height_adjust");
+			let ha = RSQGN_CvKeep.Find("vr_height_adjust");
 			vz += (hy + (ha ? ha.GetFloat() : 0)) * Vu() / Ps(pmo) - StandEyeHeight(pmo);
 		}
 		return (pmo.pos.x, pmo.pos.y, vz);
@@ -324,17 +324,17 @@ class RSQGN_Handler : EventHandler
 	// BD22 VR Reloaded. BD22 VR reads the same cvar by name and stands ITS grenade down (CVARINFO.txt says the handshake).
 	static bool ReplacesBD()
 	{
-		let cv = CVar.FindCVar("rsqgn_replace_bd");
+		let cv = RSQGN_CvKeep.Find("rsqgn_replace_bd");
 		if (cv && cv.GetBool()) return true;
 		// BD22 VR's own "Use RSQ Grenade Instead" row (rsg_rsq_nade) means the same thing from its side
-		let bd = CVar.FindCVar("rsg_rsq_nade");
+		let bd = RSQGN_CvKeep.Find("rsg_rsq_nade");
 		return bd && bd.GetBool();
 	}
 
 	static bool Active()
 	{
 		if (BDVR() && !ReplacesBD()) return false;
-		let cv = CVar.FindCVar("rsqgn_on");
+		let cv = RSQGN_CvKeep.Find("rsqgn_on");
 		return !cv || cv.GetBool();
 	}
 
@@ -352,9 +352,9 @@ class RSQGN_Handler : EventHandler
 	}
 	static bool Live() { return Active() || Held(); }
 
-	static bool PFlag(PlayerInfo p, String n, bool d) { let c = CVar.GetCVar(n, p); return c ? c.GetBool() : d; }
-	static double PNum(PlayerInfo p, String n, double d) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : d; }
-	static double SNum(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static bool PFlag(PlayerInfo p, String n, bool d) { let c = RSQGN_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static double PNum(PlayerInfo p, String n, double d) { let c = RSQGN_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static double SNum(String n, double d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Debug(PlayerInfo p) { return PFlag(p, "rsqgn_debug", false); }
 
 	// SHORT FUSE (Gun Bonsai VR patch): the Fuse row less 0.5 s a level, never under half a second
@@ -407,9 +407,9 @@ class RSQGN_Handler : EventHandler
 	// default: a value the player chose is kept.
 	override void OnRegister()
 	{
-		let v = CVar.FindCVar("rsqgn_feel");
+		let v = RSQGN_CvKeep.Find("rsqgn_feel");
 		if (!v || v.GetInt() >= 1) return;
-		let sw = CVar.FindCVar("rsqgn_throw_min");
+		let sw = RSQGN_CvKeep.Find("rsqgn_throw_min");
 		if (sw && abs(sw.GetFloat() - 2.5) < 0.001) sw.SetFloat(RSQGN_Fling.MIN_MPS);
 		v.SetInt(1);
 	}
