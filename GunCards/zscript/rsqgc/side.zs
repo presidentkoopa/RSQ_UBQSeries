@@ -250,7 +250,7 @@ class RSQGC_SideCard play
 		}
 		if (g != "") SRight(textRow, g, gren > 0 ? C_ORANGE : C_DARK);
 	}
-	static int ci(string n, int f) { let c = CVar.FindCVar(n); return c ? c.GetInt() : f; }
+	static int ci(string n, int f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetInt() : f; }
 
 	// WEAPON CONDITION (cnd.zs, off by default): "CND", a bar of 5 in the band's colour, the number right; on the next
 	// small line (row -1) or on the row given. Nothing while Weapon Condition or Condition on Card is off.

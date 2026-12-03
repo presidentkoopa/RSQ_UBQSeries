@@ -37,7 +37,7 @@ class RSQGC_Cnd play
 {
 	enum EProfile { P_WORKHORSE, P_BRUISER, P_PRECISION, P_OVERHEAT, P_VOLATILE }
 
-	static clearscope int CI(Name n, int f) { let c = CVar.FindCVar(n); return c ? c.GetInt() : f; }
+	static clearscope int CI(Name n, int f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetInt() : f; }
 	static clearscope bool On() { return CI('rsqgc_cnd', 0) != 0; }
 	static clearscope bool LogOn() { return CI('rsqgc_cnd_log', 0) != 0; }
 
@@ -431,7 +431,7 @@ class RSQGC_CndHandler : EventHandler
 		bool doMf = mf > 0 && (force == 2 || frandom[RSQGCCnd](0, 1) < mf);
 		bool doBk = !doMf && bk > 0 && (force == 1 || frandom[RSQGCCnd](0, 1) < bk);
 		if (!doMf && !doBk) return;
-		if (force) CVar.FindCVar('rsqgc_cnd_force').SetInt(0);
+		if (force) RSQGC_CvKeep.Find('rsqgc_cnd_force').SetInt(0);
 		hurtTic[k] = level.maptime;
 		bool over = prof == RSQGC_Cnd.P_OVERHEAT;
 		int hp = doMf ? (over ? random[RSQGCCnd](8, 20) : random[RSQGCCnd](4, 12)) : random[RSQGCCnd](1, 5);
@@ -465,7 +465,7 @@ class RSQGC_CndHandler : EventHandler
 	// DamageFactor for the backfire's damage type (p_interaction: DamageMobj, the player branch)
 	static double PlayerFactor(Actor mo)
 	{
-		let dfp = CVar.FindCVar('sv_damagefactorplayer');
+		let dfp = RSQGC_CvKeep.Find('sv_damagefactorplayer');
 		double f = G_SkillPropertyFloat(SKILLP_DamageFactor) * (dfp ? dfp.GetFloat() : 1.0);
 		f *= mo.ApplyDamageFactor('RSQBackfire', 1000) / 1000.0;
 		return max(f, 0.01);
@@ -639,7 +639,7 @@ class RSQGC_CndHandler : EventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (!(e.Name ~== "rsqgc_cnd_set") && !(e.Name ~== "rsqgc_cnd_hit")) return;
-		let ch = CVar.FindCVar('sv_cheats');
+		let ch = RSQGC_CvKeep.Find('sv_cheats');
 		if (e.IsManual && (!ch || !ch.GetBool())) { Console.Printf("rsqgc: %s needs sv_cheats 1", e.Name); return; }
 		if (e.Player < 0 || !playeringame[e.Player] || !players[e.Player].mo) return;
 		let p = players[e.Player];

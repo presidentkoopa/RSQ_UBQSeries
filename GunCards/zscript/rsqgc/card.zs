@@ -115,12 +115,12 @@ class RSQGC_GunCard : EventHandler
 	override void OnRegister() { Migrate(); }
 	static void Migrate()
 	{
-		let ver = CVar.FindCVar("rsqgc_cfgver");
+		let ver = RSQGC_CvKeep.Find("rsqgc_cfgver");
 		if (!ver || ver.GetInt() >= CFG_VERSION) return;
 		int from = ver.GetInt();
 		if (from < 1)
 		{
-			let lg = CVar.FindCVar("rsqgc_linger");
+			let lg = RSQGC_CvKeep.Find("rsqgc_linger");
 			if (lg && lg.GetInt() == 35) lg.SetInt(70);
 		}
 		ver.SetInt(CFG_VERSION);
@@ -333,7 +333,7 @@ class RSQGC_GunCard : EventHandler
 		return cn == 'Melee_Attacks' || cn == 'RSQ_Hands' || w is 'Fist';
 	}
 
-	static double cv(string n, double f) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : f; }
+	static double cv(string n, double f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetFloat() : f; }
 	// CARDS ALIVE (owner 2026-11-11 23:56: "IF we could give them life like our RSQ bars I would want that as a toggle,
 	// default on"; 11-12 00:44, his pick: the animated look). Cards Alive (rsqgc_alive, on): every card breathes -- its
 	// opacity eases between 82% and 100% of Card Opacity once every 2 s, the off hand's card half a beat behind the main
@@ -345,12 +345,12 @@ class RSQGC_GunCard : EventHandler
 	{
 		if (ci("rsqgc_look", 1) == 0) return 1.0;     // Solid: solid once faded in (the fade alone moves its alpha, GC10)
 		double a = cv("rsqgc_alpha", 0.85);
-		let c = CVar.FindCVar("rsqgc_alive");
+		let c = RSQGC_CvKeep.Find("rsqgc_alive");
 		if (c && !c.GetBool()) return a;
 		double ph = (level.maptime % 70) * (360.0 / 70.0) + (hand ? 180.0 : 0.0);
 		return a * (0.91 + 0.09 * sin(ph));
 	}
-	static int ci(string n, int f) { let c = CVar.FindCVar(n); return c ? c.GetInt() : f; }
+	static int ci(string n, int f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetInt() : f; }
 
 	// ---- what the card says ----------------------------------------------------------------------------
 	// BD22 VR'S REAL MAGAZINES (its counters.zs RealTick and GunAmmo, read by name; owner 11-10: a card for every weapon of
@@ -368,7 +368,7 @@ class RSQGC_GunCard : EventHandler
 		class<Inventory> mag, lent;
 		[mag, lent] = MagClasses(w);
 		if (!mag || !lent) return -1, 0, 0, 0;
-		let rr = CVar.GetCVar("rsr_reload", pmo.player), ns = CVar.GetCVar("rsq_reload_nonstd", pmo.player);
+		let rr = RSQGC_CvKeep.Get("rsr_reload", pmo.player), ns = RSQGC_CvKeep.Get("rsq_reload_nonstd", pmo.player);
 		bool on = rr && rr.GetInt() == 1 && (!ns || ns.GetInt() != 0) && pmo.player.PlayInVR && pmo.OverrideAttackPosDir;
 		if (!on) return 0, 0, 0, 0;
 		let d = GetDefaultByType(mag);
@@ -717,7 +717,7 @@ class RSQGC_GunCard : EventHandler
 	// "R" / "L" as the player knows the hands (physical: a left-handed player's main hand is "L")
 	static string HandTag(int hand)
 	{
-		let c = CVar.FindCVar("vr_control_scheme");
+		let c = RSQGC_CvKeep.Find("vr_control_scheme");
 		bool rightHanded = !c || c.GetInt() < 10;
 		return (hand == 0) == rightHanded ? "R" : "L";
 	}
@@ -857,7 +857,7 @@ class RSQGC_GunCard : EventHandler
 		// right hand, its left side for a left hand. (2026-11-27: until now the left hand's sideways part had the wrong
 		// sign, r0 * cos(roll) for both hands, right only at a full 90 degree turn: with the left hand's gun upright it
 		// took the inside of that wrist for the back.)
-		let cs = CVar.FindCVar("vr_control_scheme");
+		let cs = RSQGC_CvKeep.Find("vr_control_scheme");
 		bool left = (hand == 0) == (cs && cs.GetInt() >= 10);
 		double rl = Actor.Normalize180(hand == 1 ? pmo.OffhandRoll : pmo.AttackRoll);
 		Vector3 n = r0 * cos(rl) - u0 * sin(rl);

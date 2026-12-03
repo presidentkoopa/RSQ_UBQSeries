@@ -33,7 +33,7 @@ class RSQGC_Spots
 
 	static clearscope String Store()
 	{
-		let c = CVar.FindCVar("rsqgc_spots");
+		let c = RSQGC_CvKeep.Find("rsqgc_spots");
 		return c ? c.GetString() : "";
 	}
 
@@ -82,7 +82,7 @@ class RSQGC_Spots
 		[from, sd, up, inCm] = Find(cls);
 		return sd, up, inCm;
 	}
-	static clearscope double Num(String n) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : 0; }
+	static clearscope double Num(String n) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetFloat() : 0; }
 
 	// the store without this class
 	static clearscope String Without(String s, String cls)
@@ -99,7 +99,7 @@ class RSQGC_Spots
 	static clearscope void Save(String cls, double sd, double up, double inCm)
 	{
 		if (cls == "") return;
-		let c = CVar.FindCVar("rsqgc_spots");
+		let c = RSQGC_CvKeep.Find("rsqgc_spots");
 		if (!c) return;
 		String s = Without(c.GetString(), cls);
 		if (s == "") s = ";";
@@ -116,7 +116,7 @@ class RSQGC_Spots
 
 	static clearscope void Forget(String cls)
 	{
-		let c = CVar.FindCVar("rsqgc_spots");
+		let c = RSQGC_CvKeep.Find("rsqgc_spots");
 		if (!c || cls == "") return;
 		String s = Without(c.GetString(), cls);
 		if (s == ";") s = "";
@@ -126,15 +126,15 @@ class RSQGC_Spots
 
 	static clearscope void ForgetAll()
 	{
-		let c = CVar.FindCVar("rsqgc_spots");
+		let c = RSQGC_CvKeep.Find("rsqgc_spots");
 		if (c) c.SetString("");
 		if (Dbg()) Console.Printf("rsqgc: every saved spot reset");
 	}
 
-	static clearscope bool Dbg() { let c = CVar.FindCVar("rsqgc_debug_log"); return c && c.GetInt() > 0; }
+	static clearscope bool Dbg() { let c = RSQGC_CvKeep.Find("rsqgc_debug_log"); return c && c.GetInt() > 0; }
 
 	// the hand the Advanced rows edit (Edit Spot For): 0 main, 1 off
-	static clearscope int EditHand() { let c = CVar.FindCVar("rsqgc_spot_hand"); return (c && c.GetInt() == 1) ? 1 : 0; }
+	static clearscope int EditHand() { let c = RSQGC_CvKeep.Find("rsqgc_spot_hand"); return (c && c.GetInt() == 1) ? 1 : 0; }
 
 	// the gun in that hand (null: no gun with a small card)
 	static clearscope Weapon EditGun()

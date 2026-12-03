@@ -56,7 +56,7 @@ class RSQGC_Look play
 	// The plate: the Wheel's (wr_ring_art 1: the status bar's stone) when it is loaded, else Ermac's.
 	static string Plate(bool strip)
 	{
-		let c = CVar.FindCVar("wr_ring_art");
+		let c = RSQGC_CvKeep.Find("wr_ring_art");
 		bool sbar = c && c.GetInt() == 1;
 		if (strip) return sbar ? "GCSTONE" : "GCESTONE";
 		return sbar ? "GCPLATE" : "GCEPLATE";
@@ -74,8 +74,8 @@ class RSQGC_LookState play
 
 	void Refresh()
 	{
-		let pc = CVar.FindCVar('wr_palette');
-		let fc = CVar.FindCVar('wr_fontset');
+		let pc = RSQGC_CvKeep.Find('wr_palette');
+		let fc = RSQGC_CvKeep.Find('wr_fontset');
 		string pn = pc ? pc.GetString() : "Standard";
 		string fn = fc ? fc.GetString() : "";
 		if (mBuilt && pn ~== mPalName && fn ~== mFontName) return;

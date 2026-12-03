@@ -11,5 +11,5 @@ class OptionMenuItemRSQGCOtherOption : OptionMenuItemOption
 		return self;
 	}
 
-	override bool IsGrayed() { return !CVar.FindCVar(mAction) || Super.IsGrayed(); }
+	override bool IsGrayed() { return !RSQGC_CvKeep.Find(mAction) || Super.IsGrayed(); }
 }
