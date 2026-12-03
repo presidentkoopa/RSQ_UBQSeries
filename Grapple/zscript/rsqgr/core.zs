@@ -134,7 +134,7 @@ class RSQGR_Core : EventHandler
 	Array<int> recKick, recSpike, recBy;
 	transient RSQGR_Tracer tracer;
 
-	static RSQGR_Core Get() { return RSQGR_Core(EventHandler.Find("RSQGR_Core")); }
+	static RSQGR_Core Get() { return RSQGR_Core(RSQGR_CvKeep.Handler("RSQGR_Core")); }
 
 	override void WorldLoaded(WorldEvent e)
 	{

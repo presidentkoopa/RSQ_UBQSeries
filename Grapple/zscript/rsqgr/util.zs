@@ -99,7 +99,7 @@ class RSQGR_Util
 		if (Opt("rsqgr_bore", 1) == 0) return false;
 		Name rn = 'RSQ_Muzzle';
 		class<StaticEventHandler> k = rn;
-		return k && EventHandler.Find(k) != null;   // as RSQ LaserSight asks (bdbore.zs Active)
+		return k && RSQGR_CvKeep.Handler(k) != null;   // as RSQ LaserSight asks (bdbore.zs Active)
 	}
 	static play Vector3 FireDir(PlayerPawn pmo)
 	{
