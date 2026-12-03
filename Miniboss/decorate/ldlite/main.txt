@@ -473,13 +473,11 @@ ACTOR LDLegendaryMonsterVisualEffectMaker : RSLDL_LDCustomFunction
     TNT1 A 0 A_JumpIfInventory ("champion_GoldToken", 		1, "GoldEffects")
 	
   StandardEffects:
-    TNT1 A 0 A_JumpIfInventory ("LDLegendaryMonsterVisualEffectAlternator", 1, "Pickup2")
-    TNT1 A 0 A_GiveInventory ("LDLegendaryMonsterVisualEffectAlternator", 1)
-    TNT1 A 0 A_SpawnItemEx ("LDLegendaryMonsterVisualEffectStandard", -1,0,0, 0,0,0, 0, SXF_NOCHECKPOSITION | SXF_TRANSFERSPRITEFRAME |  SXF_TRANSFERSCALE | SXF_TRANSFERALPHA)
+    TNT1 A 0 A_JumpIf (RSQLDL_Alt(), "Pickup2")   // his alternator item, as a field (RSQ: ldlite.zs RSQLDL_Alt)
+    TNT1 A 0 RSQLDL_GhostStd()   // his A_SpawnItemEx ("LDLegendaryMonsterVisualEffectStandard", ...), skipped where Light hides it (RSQ: ldlite.zs)
 	TNT1 AAA 0 A_SpawnParticle ("Red", SPF_FULLBRIGHT | SPF_RELPOS, random(5,35), random(1,5), 0, frandom(-(radius*1.1),(radius*1.1)),frandom(-(radius*1.1),(radius*1.1)), frandom(0,(height*1.1)), 0,0,frandom(0.05,1.8), 0,0,0.25, 0.8, -1)
     Stop
   Pickup2:
-    TNT1 A 0 A_TakeInventory ("LDLegendaryMonsterVisualEffectAlternator", 1)
     TNT1 A 0 A_SpawnItemEx ("LDLegendaryMonsterVisualEffectStandard2", -1,0,0, 0,0,0, 0, SXF_NOCHECKPOSITION | SXF_TRANSFERSPRITEFRAME |  SXF_TRANSFERSCALE | SXF_TRANSFERALPHA)
 	TNT1 AAA 0 A_SpawnParticle ("Black", SPF_FULLBRIGHT | SPF_RELPOS, random(5,35), random(1,5), 0, frandom(-(radius*1.1),(radius*1.1)),frandom(-(radius*1.1),(radius*1.1)), frandom(0,(height*1.1)), 0,0,frandom(0.05,1.8), 0,0,0.25, 0.8, -1)
     Stop

@@ -181,6 +181,9 @@ class RSQMB_Kiosk : Actor
 	Array<int> pSprA, pSprB, pSprC;      // the SOTN shimmer's three shades (gold), pSprB 0 none; pSprC -3: blink with pSprB
 	Array<int> pShow;                    // the tic a part first shows (the card's rows come in one by one), 0 at once
 	Array<double> pA;                    // base alpha
+	Array<int> pL;                       // the counter's line a G_NOTE part belongs to (NoteLine), -1 any other
+	int curLine;                         // the line the parts made now belong to (Note sets it; -1 otherwise)
+	String noteLineSig[NOTE_LINES];      // what each line was built from (Note)
 	double gS[G_NUM];                    // each group's pop scale
 	double gCX[G_NUM], gCZ[G_NUM];       // its middle (what it scales about)
 	double gAlpha[G_NUM];
@@ -447,6 +450,7 @@ class RSQMB_Kiosk : Actor
 		pG.Push(g); pSprA.Push(sprB != "" ? sa : 0); pSprB.Push(sprB != "" ? GetSpriteIndex(sprB) : 0); pSprC.Push(0);
 		pShow.Push(0);
 		pA.Push(alpha);
+		pL.Push(curLine);
 		dirty = true;
 		return p;
 	}
@@ -458,9 +462,21 @@ class RSQMB_Kiosk : Actor
 			if (pG[i] != g) continue;
 			if (parts[i]) parts[i].Destroy();
 			parts.Delete(i); pX.Delete(i); pZ.Delete(i); pD.Delete(i); pS.Delete(i); pSY.Delete(i); pG.Delete(i);
-			pSprA.Delete(i); pSprB.Delete(i); pSprC.Delete(i); pShow.Delete(i); pA.Delete(i);
+			pSprA.Delete(i); pSprB.Delete(i); pSprC.Delete(i); pShow.Delete(i); pA.Delete(i); pL.Delete(i);
 		}
 		if (g >= G_OFF0 && g <= G_OFF4) gun[g - G_OFF0] = null;
+	}
+
+	// one line of the counter's words (G_NOTE) only
+	void ClearLine(int ln)
+	{
+		for (int i = parts.Size() - 1; i >= 0; i--)
+		{
+			if (pG[i] != G_NOTE || pL[i] != ln) continue;
+			if (parts[i]) parts[i].Destroy();
+			parts.Delete(i); pX.Delete(i); pZ.Delete(i); pD.Delete(i); pS.Delete(i); pSY.Delete(i); pG.Delete(i);
+			pSprA.Delete(i); pSprB.Delete(i); pSprC.Delete(i); pShow.Delete(i); pA.Delete(i); pL.Delete(i);
+		}
 	}
 
 	// A LINE OF SOTN LETTERS (the owner's word sheet, tools/gen_kiosk.py), one sprite a letter, neighbours sharing one
@@ -558,8 +574,21 @@ class RSQMB_Kiosk : Actor
 	}
 
 	// the words on the counter's front: how to buy, LUCKY, and your gold and lives
+	// ONLY THE LINE THAT CHANGED IS REBUILT (performance, owner 2026-12-03; DECISIONS_2026-11-27 #54). The counter's words
+	// were one group, all ~60 letters destroyed and spawned again whenever anything in it changed (a kill's gold while
+	// the kiosk is in view, a hand passing over LUCKY). Now each line keeps what it was built from and only a line whose
+	// words, colour or look changed is rebuilt, with the same Part and Text calls in the same places: the same sprites
+	// where they were. noteSig "" (opening, closing, a purchase, LUCKY, a repair) still rebuilds every line.
+	enum ENoteLine { NL_HOW, NL_LUCKY, NL_REPAIR, NL_L2, NL_GOLD, NOTE_LINES }
 	void Note()
 	{
+		if (pL.Size() != parts.Size())
+		{
+			// a kiosk from a save made before the lines: every part is put back as "no line", and every line is rebuilt
+			pL.Clear();
+			for (int i = 0; i < parts.Size(); i++) pL.Push(-1);
+			noteSig = "";
+		}
 		bool any = false;
 		for (int i = 0; i < sold.Size(); i++) if (!sold[i] && !OfferShut(i)) any = true;
 		String l1 = gunBought ? "ONE WEAPON PER KIOSK" : (!any ? "SOLD OUT" : (open ? "POINT AT AN OFFER, TRIGGER TO BUY" : "STAND STILL HERE TO SHOP"));
@@ -574,34 +603,60 @@ class RSQMB_Kiosk : Actor
 		String sig = String.Format("%s|%s|%s|%d|%d|%d|%d|%d|%d|%d", l1, l2, l3, open, luckyArmed, hover[0] == B_LUCKY || hover[1] == B_LUCKY, worn, rprice,
 			hover[0] == B_REPAIR || hover[1] == B_REPAIR, gold >= rprice);
 		if (sig == noteSig) return;
+		// Kiosk Line Rebuild off (rsqmb_trim_kiosk): every line again on any change, as before
+		if (noteSig == "" || !rsqmb_trim_kiosk)
+		{
+			// everything again: the whole group, and every line's record
+			Clear(G_NOTE);
+			for (int k = 0; k < NOTE_LINES; k++) noteLineSig[k] = "#none#";
+		}
 		noteSig = sig;
-		Clear(G_NOTE);
 		double tk = K / RSQMB_KioskFont.TEX;
-		Text(G_NOTE, l1, any ? "W" : "Y", 0, 0, CT - 5, 0.8, SMALLK * 0.7);
-		// THE LUCKY BUTTON (point at it and pull the trigger, then pull it on an offer; or alt fire straight on an offer)
-		if (open && any && !luckyUsed && !big)
+		// each line: what it is built from, then rebuilt only when that changed
+		bool luckyOn = open && any && !luckyUsed && !big;
+		bool lit = luckyArmed || hover[0] == B_LUCKY || hover[1] == B_LUCKY;
+		bool rl = hover[0] == B_REPAIR || hover[1] == B_REPAIR;
+		bool goldRow = gold >= 0 && open && any;
+		String ls[NOTE_LINES];
+		ls[NL_HOW] = String.Format("%s|%d", l1, any);
+		ls[NL_LUCKY] = luckyOn ? String.Format("on|%d", lit) : "off";
+		ls[NL_REPAIR] = (open && worn > 0) ? String.Format("on|%d|%d|%d", rl, rprice, gold >= rprice) : "off";
+		ls[NL_L2] = String.Format("%s|%d|%d", l2, big, luckyUsed);
+		ls[NL_GOLD] = goldRow ? String.Format("row|%d|%d", gold, max(0, lives)) : String.Format("line|%s", l3);
+		for (int ln = 0; ln < NOTE_LINES; ln++)
 		{
-			bool lit = luckyArmed || hover[0] == B_LUCKY || hover[1] == B_LUCKY;
-			Part(G_NOTE, "KQPP", lit ? 4 : 1, 0, LZ(LUCKY_Y), 0.6, tk * 1.6, tk * 2.2);
-			Text(G_NOTE, "LUCKY", "Y", 1, 0, LZ(LUCKY_Y), 1.0, BIGK * 0.8);
+			if (ls[ln] == noteLineSig[ln]) continue;
+			noteLineSig[ln] = ls[ln];
+			ClearLine(ln);
+			curLine = ln;
+			if (ln == NL_HOW) Text(G_NOTE, l1, any ? "W" : "Y", 0, 0, CT - 5, 0.8, SMALLK * 0.7);
+			// THE LUCKY BUTTON (point at it and pull the trigger, then pull it on an offer; or alt fire straight on an offer)
+			else if (ln == NL_LUCKY && luckyOn)
+			{
+				Part(G_NOTE, "KQPP", lit ? 4 : 1, 0, LZ(LUCKY_Y), 0.6, tk * 1.6, tk * 2.2);
+				Text(G_NOTE, "LUCKY", "Y", 1, 0, LZ(LUCKY_Y), 1.0, BIGK * 0.8);
+			}
+			// THE REPAIR BUTTON (Weapon Condition): left of LUCKY; its price under the word, red when the bank is short
+			else if (ln == NL_REPAIR && open && worn > 0)
+			{
+				Part(G_NOTE, "KQPP", rl ? 4 : 0, REPAIR_X, LZ(LUCKY_Y), 0.6, tk * 1.3, tk * 2.2);
+				Text(G_NOTE, "REPAIR", "W", 0, REPAIR_X, LZ(LUCKY_Y) + 1.8, 1.0, SMALLK * 1.3);
+				Text(G_NOTE, String.Format("%d G", rprice), gold >= rprice ? "Y" : "R", 0, REPAIR_X, LZ(LUCKY_Y) - 2.2, 1.0, SMALLK * 1.15);
+			}
+			else if (ln == NL_L2 && l2 != "") Text(G_NOTE, l2, big ? "O" : (luckyUsed ? "D" : "C"), 0, 0, CT - 17.8, 0.8, SMALLK * 0.6);   // just under LUCKY (the strip is below)
+			// your gold and lives: open with offers left, on the button row right of LUCKY (the comparison strip has the
+			// counter's bottom); else under the LUCKY line, as before
+			else if (ln == NL_GOLD)
+			{
+				if (goldRow)
+				{
+					Text(G_NOTE, String.Format("GOLD %d G", gold), "Y", 0, GOLD_X, LZ(LUCKY_Y) + 1.7, 1.0, SMALLK * 0.85, 0, 0, true);
+					Text(G_NOTE, String.Format("LIVES %d", max(0, lives)), "Y", 0, GOLD_X, LZ(LUCKY_Y) - 1.9, 1.0, SMALLK * 0.85, 0, 0, true);
+				}
+				else if (l3 != "") Text(G_NOTE, l3, "Y", 0, 0, CT - 25, 0.8, SMALLK * 0.8, 0, 0, true);
+			}
+			curLine = -1;
 		}
-		// THE REPAIR BUTTON (Weapon Condition): left of LUCKY; its price under the word, red when the bank is short
-		if (open && worn > 0)
-		{
-			bool rl = hover[0] == B_REPAIR || hover[1] == B_REPAIR;
-			Part(G_NOTE, "KQPP", rl ? 4 : 0, REPAIR_X, LZ(LUCKY_Y), 0.6, tk * 1.3, tk * 2.2);
-			Text(G_NOTE, "REPAIR", "W", 0, REPAIR_X, LZ(LUCKY_Y) + 1.8, 1.0, SMALLK * 1.3);
-			Text(G_NOTE, String.Format("%d G", rprice), gold >= rprice ? "Y" : "R", 0, REPAIR_X, LZ(LUCKY_Y) - 2.2, 1.0, SMALLK * 1.15);
-		}
-		if (l2 != "") Text(G_NOTE, l2, big ? "O" : (luckyUsed ? "D" : "C"), 0, 0, CT - 17.8, 0.8, SMALLK * 0.6);   // just under LUCKY (the strip is below)
-		// your gold and lives: open with offers left, on the button row right of LUCKY (the comparison strip has the
-		// counter's bottom); else under the LUCKY line, as before
-		if (gold >= 0 && open && any)
-		{
-			Text(G_NOTE, String.Format("GOLD %d G", gold), "Y", 0, GOLD_X, LZ(LUCKY_Y) + 1.7, 1.0, SMALLK * 0.85, 0, 0, true);
-			Text(G_NOTE, String.Format("LIVES %d", max(0, lives)), "Y", 0, GOLD_X, LZ(LUCKY_Y) - 1.9, 1.0, SMALLK * 0.85, 0, 0, true);
-		}
-		else if (l3 != "") Text(G_NOTE, l3, "Y", 0, 0, CT - 25, 0.8, SMALLK * 0.8, 0, 0, true);
 		gCX[G_NOTE] = 0; gCZ[G_NOTE] = CT - 14;
 	}
 

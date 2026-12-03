@@ -95,7 +95,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Test and Debug | (page) | The meter, arrival, fight, rank, big attack, finisher, Big Boss, kiosk and Champions numbers, and the logs. |
 | Reset All | (button) | Puts every RSQ Boss setting back to its default. |
 
-<details><summary>RSQ Boss: Test And Debug (195 rows)</summary>
+<details><summary>RSQ Boss: Test And Debug (202 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -307,6 +307,14 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Ghost | 6 (0 to 10) | Ghost: phases in and out of reality. |
 | Airborne | 8 (0 to 10) | Airborne: floats at will. |
 | Hybrid | 7 (0 to 10) | Hybrid: has a second Champion effect. |
+| **Performance** | | |
+| Pentagram Every Other Tic | On | LegenDoom Lite's pentagram is drawn every other tic, each mote held two; off: every tic. |
+| Kiosk Line Rebuild | On | The kiosk rebuilds only the counter line that changed; off: all its words. |
+| Skip Hidden Afterimages | On | LegenDoom Lite's afterimages that Boss Effects Light hides are not made at all; off: made, then hidden. |
+| Afterimage Alternator Field | On | LegenDoom Lite's afterimage alternator is kept on the monster; off: an item given and taken. |
+| Pooled Trail Beads | On | The thrall trails' beads are pooled VisualThinkers; off: actors moved every tic. |
+| Midas Skips Gold | On | The Gold Champion's touch skips monsters already gold; off: given to them too. |
+| Creep Stays Put | On | A Champion's flat creep is not moved while it lies on the floor; off: moved every tic. |
 | **Logs** | | |
 | Kiosk Log | Off | Console lines for the kiosk: drops, purchases, refusals and the gold earned. |
 | Debug Log | Off | Console lines for every rule as it fires. |

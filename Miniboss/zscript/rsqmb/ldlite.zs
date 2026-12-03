@@ -72,6 +72,40 @@ class RSQMB_LDLFn : CustomInventory
 		if (p) { p.rad = diam; p.col = (r << 16) | (g << 8) | b; }
 	}
 	action void RSQLDL_HDCurser(int m, int d) {}   // his LDLite_HDCurser: Hideous Destructor only (its NecroGhost), not ported
+	// HIS AFTERIMAGE ALTERNATOR, A FIELD (performance, owner 2026-12-03; DECISIONS_2026-11-27 #56; tools/gen_ldlite.py writes
+	// the call). He kept "which shade next" as an item on the monster: JumpIfInventory, then Give (a spawn) or Take, every
+	// tic of an evolved legendary. The monster's RSQMB_LDLMon holds it now: the answer is "had it" and it flips, as before.
+	// A monster without one (made legendary some other way): his item, as before.
+	action bool RSQLDL_Alt()
+	{
+		// Afterimage Alternator Field off (rsqmb_trim_alternator): his item, as before
+		let mon = rsqmb_trim_alternator ? RSQMB_LDLMon(self.FindInventory("RSQMB_LDLMon")) : null;
+		if (!mon)
+		{
+			bool had = self.CountInv("LDLegendaryMonsterVisualEffectAlternator") > 0;
+			if (had) self.TakeInventory("LDLegendaryMonsterVisualEffectAlternator", 1);
+			else self.GiveInventory("LDLegendaryMonsterVisualEffectAlternator", 1);
+			return had;
+		}
+		if (self.CountInv("LDLegendaryMonsterVisualEffectAlternator") > 0)
+		{
+			// a save from before: its item becomes the field
+			self.TakeInventory("LDLegendaryMonsterVisualEffectAlternator", 1);
+			mon.altHad = true;
+		}
+		bool had = mon.altHad;
+		mon.altHad = !had;
+		return had;
+	}
+	// HIS RED AFTERIMAGE, NOT MADE WHERE IT WOULD BE HIDDEN (performance, owner 2026-12-03; DECISIONS_2026-11-27 #55). With
+	// Boss Effects on Light, RSQMB_Handler.WorldThingSpawned (handler.zs) hides this ghost and ends it the tic it spawns in
+	// every tic whose bit 1 is set. In those tics it is not made at all; the engine's one spawn roll it took is still
+	// taken. Every other tic, and on Full: his spawn, unchanged. Nothing seen changes.
+	action void RSQLDL_GhostStd()
+	{
+		if (rsqmb_trim_ghosts && (level.maptime & 2) != 0 && RSQMB_Handler.FxLight()) { random[SpawnActor](0, 255); return; }   // Skip Hidden Afterimages (rsqmb_trim_ghosts)
+		self.A_SpawnItemEx("LDLegendaryMonsterVisualEffectStandard", -1,0,0, 0,0,0, 0, SXF_NOCHECKPOSITION | SXF_TRANSFERSPRITEFRAME | SXF_TRANSFERSCALE | SXF_TRANSFERALPHA);
+	}
 }
 // his LDMaxHax's base (the choosers and the loot): the compat checks
 class RSQMB_LDLHax : Actor
@@ -86,6 +120,7 @@ class RSQMB_LDLMon : Inventory
 {
 	int spawnHp, realHp;
 	bool started, evolved, ended;
+	bool altHad;   // his LDLegendaryMonsterVisualEffectAlternator (RSQMB_LDLFn.RSQLDL_Alt)
 	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; +INVENTORY.UNCLEARABLE; }
 
 	void Start()
@@ -210,15 +245,25 @@ class RSQMB_LDLPenta : Actor
 	bool fading;
 	Default { +NOINTERACTION; +NOBLOCKMAP; +NOGRAVITY; +NOTIMEFREEZE; RenderStyle "None"; }
 	override void PostBeginPlay() { super.PostBeginPlay(); alpha = 1; }
+	// (performance, owner 2026-12-03; DECISIONS_2026-11-27 #53, "every other tic with double particle life") he drew all
+	// ~700 points every tic, each shown one tic (its fade step 1.0 ends it at the next particle pass). Now they are drawn
+	// every other tic and each is shown two tics at its alpha (life 2, no fade): the same points, sizes, colour and
+	// brightness on screen at every moment, half the particle calls. The fade in and out still steps every tic, so it
+	// lasts as long; the alpha a mote shows is the one of the tic it was drawn.
+	// Pentagram Every Other Tic off (rsqmb_trim_pentagram): his every tic, each mote one tic, as before
+	bool held;
 	void Pt(double x, double y)
 	{
 		// (17.3 has no absolute-position flag: without SPF_RELPOS the offsets are world axes from this actor)
-		A_SpawnParticle(col, SPF_FULLBRIGHT, random[rsqldl](5, 7), random[rsqldl](1, 3), 0, x - pos.x, y - pos.y, 0,
-			0, 0, 0, 0, 0, 0, alpha / 255.0, 1.0);
+		if (held)
+			A_SpawnParticle(col, SPF_FULLBRIGHT, 2, random[rsqldl](1, 3), 0, x - pos.x, y - pos.y, 0,
+				0, 0, 0, 0, 0, 0, alpha / 255.0, 0);
+		else
+			A_SpawnParticle(col, SPF_FULLBRIGHT, random[rsqldl](5, 7), random[rsqldl](1, 3), 0, x - pos.x, y - pos.y, 0,
+				0, 0, 0, 0, 0, 0, alpha / 255.0, 1.0);
 	}
-	override void Tick()
+	void Draw()
 	{
-		if (rad <= 0) { Destroy(); return; }
 		for (int k = 360; k > 0; k--) Pt(pos.x + cos(k) * rad, pos.y + sin(k) * rad);
 		double px[5], py[5];
 		for (int k = 5; k > 0; k--) { px[k - 1] = pos.x + cos(72.0 * k) * rad; py[k - 1] = pos.y + sin(72.0 * k) * rad; }
@@ -230,6 +275,13 @@ class RSQMB_LDLPenta : Actor
 			for (int l = n; l > 0; l--) Pt(px[p1] + l * cos(vec), py[p1] + l * sin(vec));
 			p1 = p2; p2 = (p1 + 2) % 5;
 		}
+	}
+	int drawn;
+	override void Tick()
+	{
+		if (rad <= 0) { Destroy(); return; }
+		held = rsqmb_trim_pentagram;
+		if (!held || !(drawn++ & 1)) Draw();
 		if (!fading) { alpha += 20; if (alpha > 255) { alpha = 255; fading = true; } }
 		else { alpha -= 2; if (alpha < 2) { Destroy(); return; } }
 	}

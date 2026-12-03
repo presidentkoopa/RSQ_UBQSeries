@@ -124,7 +124,9 @@ class champion_CreepBase : actor
 			SetStateLabel("Disappear"); 
 			}
 			
-		if(bFLATSPRITE)
+		// (performance, owner 2026-12-03; DECISIONS_2026-11-27 #49) Creep Stays Put (rsqmb_trim_creep, on): not moved when it
+		// is already there (SetOrigin unlinks and relinks it every tic); off: every tic, as Mikk-'s
+		if(bFLATSPRITE && (!rsqmb_trim_creep || pos.z != floorz+1))
 			SetOrigin((pos.x,pos.y,floorz+1),true);
 		}
 	states

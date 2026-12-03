@@ -267,3 +267,13 @@ server int champion_weight_balloon		= 8;
 server int champion_weight_Hybrid		= 7;
 
 server noarchive int champion_debug_forced		= -1;
+
+// ---- Performance trims (owner 2026-12-03, TestRig/proftool/DECISIONS_2026-11-27.md #49, #51, #53-#57). Each one on by
+// default; off, that effect is exactly as it was. None changes damage, timing or what a monster does; none is seen.
+server bool rsqmb_trim_pentagram = true;   // LegenDoom Lite's pentagram: drawn every other tic, each mote shown two tics
+server bool rsqmb_trim_kiosk = true;       // the kiosk rebuilds only the counter line that changed
+server bool rsqmb_trim_ghosts = true;      // LegenDoom Lite's red afterimage not made in the tics Boss Effects Light hides it
+server bool rsqmb_trim_alternator = true;  // LegenDoom Lite's afterimage alternator as a field, not an item given and taken
+server bool rsqmb_trim_beads = true;       // the thrall trails' beads as pooled VisualThinkers, not actors warped each tic
+server bool rsqmb_trim_midas = true;       // the Gold Champion's touch skips monsters already gold (it did nothing to them)
+server bool rsqmb_trim_creep = true;       // a Champion's flat creep is not moved when it already lies on the floor

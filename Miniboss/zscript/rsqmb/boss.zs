@@ -535,7 +535,8 @@ class RSQMB_Boss : Thinker
 	const FX_RING_LIGHT = 12;
 	const FX_SPIN = 3.0;   // mbos_invulnspinspeed's default
 	Array<Actor>  fxMark;  // a thrall's marker (RSQMB_ThrallFx), null for one dead when they were made
-	Array<Actor>  fxTrail; // thrall i's trail at i x TrailN() .. (RSQMB_ThrallTrailFx)
+	Array<Actor>  fxTrail; // thrall i's trail at i x TrailN() .. (RSQMB_ThrallTrailFx), with Pooled Trail Beads off
+	Array<RSQMB_Bead> fxBead; // the same, as pooled VisualThinkers (fx.zs RSQMB_Bead), with Pooled Trail Beads on (the default)
 	Array<bool>   fxDead;  // its link has exploded (the original's thralldead)
 	Array<Actor>  fxRing;  // the ring while lit (RSQMB_InvulnFx)
 	Array<double> fxAng;
@@ -551,13 +552,26 @@ class RSQMB_Boss : Thinker
 	int TrailN() const { return fxN > 0 ? fxN : FX_TRAIL; }
 
 	static void FxShow(Actor f, bool hide) { if (f) f.bInvisible = hide; }
+	static void BeadShow(RSQMB_Bead b, bool hide, RSQMB_BeadPool bp) { if (b && bp) { b.hidden = hide; b.Look(bp); } }
+	// the handler's bead pool (fx.zs)
+	static RSQMB_BeadPool BeadPool()
+	{
+		let h = RSQMB_Handler.Get();
+		return h ? h.Beads() : null;
+	}
+	RSQMB_Bead BeadAt(int n) { return n < fxBead.Size() ? fxBead[n] : null; }
+	Actor TrailAt(int n) { return n < fxTrail.Size() ? fxTrail[n] : null; }
 
 	private void FxMake(bool hide)
 	{
 		fxMade = true;
 		if ((int(fxCol) & 0xFFFFFF) == 0) fxCol = RSQMB_Handler.RandomFxColour();   // a save from before: its colour now
-		fxMark.Clear(); fxTrail.Clear(); fxDead.Clear();
+		fxMark.Clear(); fxTrail.Clear(); fxDead.Clear(); fxBead.Clear();
 		fxN = RSQMB_Handler.FxLight() ? FX_TRAIL_LIGHT : FX_TRAIL;
+		// POOLED TRAIL BEADS (performance, owner 2026-12-03; DECISIONS_2026-11-27 #57; rsqmb_trim_beads, on): the beads as
+		// VisualThinkers from the handler's pool, drawn as the actors were (fx.zs RSQMB_Bead); off: the actors, as before.
+		// Chosen as the fight's pieces are made.
+		let bp = rsqmb_trim_beads ? BeadPool() : null;
 		fxLastX.Clear(); fxLastY.Clear(); fxLastZ.Clear(); fxLastH.Clear();
 		int tn = TrailN();
 		for (int i = 0; i < thr.Size(); i++)
@@ -570,6 +584,11 @@ class RSQMB_Boss : Thinker
 			fxDead.Push(!live);
 			for (int j = 0; j < tn; j++)
 			{
+				if (bp)
+				{
+					fxBead.Push(live ? bp.Take(mb.pos + (0, 0, mb.height / 2), fxCol, hide) : null);
+					continue;
+				}
 				Actor f = live ? Actor.Spawn("RSQMB_ThrallTrailFx", mb.pos + (0, 0, mb.height / 2), NO_REPLACE) : null;
 				if (f) { f.SetShade(fxCol); FxShow(f, hide); }
 				fxTrail.Push(f);
@@ -585,8 +604,10 @@ class RSQMB_Boss : Thinker
 		int tn = TrailN();
 		for (int j = 0; j < tn; j++)
 		{
-			let f = fxTrail[i * tn + j];
+			let f = TrailAt(i * tn + j);
 			if (f) f.SetStateLabel(lb);
+			let b = BeadAt(i * tn + j);
+			if (b) { b.boomT0 = (lb == "Explode") ? level.maptime : 0; b.Look(BeadPool()); }   // APBX A-E, then nothing
 		}
 	}
 
@@ -623,11 +644,13 @@ class RSQMB_Boss : Thinker
 	{
 		bool hide = h && !h.fxOn;
 		if (!fxMade) FxMake(hide);
+		let bp = fxBead.Size() ? BeadPool() : null;
 		if (hide != fxHidden)
 		{
 			fxHidden = hide;
 			for (int i = 0; i < fxMark.Size(); i++) FxShow(fxMark[i], hide);
 			for (int i = 0; i < fxTrail.Size(); i++) FxShow(fxTrail[i], hide);
+			for (int i = 0; i < fxBead.Size(); i++) BeadShow(fxBead[i], hide, bp);
 			for (int i = 0; i < fxRing.Size(); i++) FxShow(fxRing[i], hide);
 		}
 		// THE LINKS (the original's thrall loop, in its order)
@@ -637,7 +660,16 @@ class RSQMB_Boss : Thinker
 		while (fxLastX.Size() < fxMark.Size()) { fxLastX.Push(1e9); fxLastY.Push(1e9); fxLastZ.Push(1e9); fxLastH.Push(-1); }
 		for (int i = 0; i < thr.Size() && i < fxMark.Size(); i++)
 		{
-			if (fxTrail.Size() < (i + 1) * tn) break;
+			if (fxTrail.Size() < (i + 1) * tn && fxBead.Size() < (i + 1) * tn) break;
+			// the beads of a bursting link step through APBX as the actors' Explode state did; still ones end their move
+			if (bp)
+				for (int j = 0; j < tn; j++)
+				{
+					let b = fxBead[i * tn + j];
+					if (!b) continue;
+					b.Settle();
+					if (b.boomT0 > 0 && level.maptime - b.boomT0 <= 25) b.Look(bp);
+				}
 			let t = thr[i];
 			if (!t || t.bDestroyed)
 			{
@@ -657,8 +689,10 @@ class RSQMB_Boss : Thinker
 				Vector3 d = (t.pos - mb.pos) / double(tn);
 				for (int j = 0; j < tn; j++)
 				{
-					let f = fxTrail[i * tn + j];
+					let f = TrailAt(i * tn + j);
 					if (f) f.Warp(mb, d.x * j, d.y * j, d.z * j + mb.height / 2, 0, WARPF_NOCHECKPOSITION | WARPF_INTERPOLATE | WARPF_ABSOLUTEOFFSET);
+					let b = BeadAt(i * tn + j);
+					if (b) b.MoveTo(mb.pos + (d.x * j, d.y * j, d.z * j + mb.height / 2));   // the actor's Warp: absolute offsets, interpolated
 				}
 			}
 			if (!fxDead[i] && t.health <= 0) { fxDead[i] = true; FxLinkState(i, "Explode"); }
@@ -666,9 +700,12 @@ class RSQMB_Boss : Thinker
 			{
 				for (int j = 0; j < tn; j++)
 				{
-					let f = fxTrail[i * tn + j];
+					let f = TrailAt(i * tn + j);
 					if (f && !fxSpTrail) fxSpTrail = f.FindState("Spawn");
 					FxRespawn(f, fxSpTrail);
+					// a bead is always on that first Spawn frame (APLS A), a raised link's too
+					let b = BeadAt(i * tn + j);
+					if (b && b.boomT0 > 0) { b.boomT0 = 0; b.Look(bp); }
 				}
 				if (m && !fxSpMark) fxSpMark = m.FindState("Spawn");
 				FxRespawn(m, fxSpMark);
@@ -704,8 +741,20 @@ class RSQMB_Boss : Thinker
 				if (burst) f.SetStateLabel("ExplodeDestroy");
 				else if (quiet || f.tics == -1) f.Destroy();   // a spent explosion (TNT1 held) or the fight called off
 			}
+			// the beads: as the actors (a living link bursts, then they go back to the pool; a spent or called-off one goes
+			// back now; one still bursting finishes first: the handler runs it on, fx.zs BeadAfter)
+			let h = RSQMB_Handler.Get();
+			for (int j = 0; j < tn; j++)
+			{
+				let b = BeadAt(i * tn + j);
+				if (!b) continue;
+				if (burst) { b.boomT0 = level.maptime; b.Look(BeadPool()); }
+				if (!h) b.Destroy();
+				else if (quiet) h.Beads().Give(b);
+				else h.BeadAfter(b);
+			}
 		}
-		fxMark.Clear(); fxTrail.Clear(); fxDead.Clear();
+		fxMark.Clear(); fxTrail.Clear(); fxDead.Clear(); fxBead.Clear();
 		if (quiet) { for (int k = 0; k < fxRing.Size(); k++) if (fxRing[k]) fxRing[k].Destroy(); fxRing.Clear(); fxAng.Clear(); }
 		else FxRingOff();
 	}

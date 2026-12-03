@@ -543,6 +543,23 @@ OptionMenu "RSQMB_Test"
 	// tip: Hybrid: has a second Champion effect.
 	ScaleSlider "Hybrid", "champion_weight_Hybrid", 0, 10, 1, "Never Spawn"
 	StaticText " "
+	StaticText "Performance", 1
+	// tip: LegenDoom Lite's pentagram is drawn every other tic, each mote held two; off: every tic.
+	Option "Pentagram Every Other Tic", "rsqmb_trim_pentagram", "OnOff"
+	// tip: The kiosk rebuilds only the counter line that changed; off: all its words.
+	Option "Kiosk Line Rebuild", "rsqmb_trim_kiosk", "OnOff"
+	// tip: LegenDoom Lite's afterimages that Boss Effects Light hides are not made at all; off: made, then hidden.
+	Option "Skip Hidden Afterimages", "rsqmb_trim_ghosts", "OnOff"
+	// tip: LegenDoom Lite's afterimage alternator is kept on the monster; off: an item given and taken.
+	Option "Afterimage Alternator Field", "rsqmb_trim_alternator", "OnOff"
+	// tip: The thrall trails' beads are pooled VisualThinkers; off: actors moved every tic.
+	Option "Pooled Trail Beads", "rsqmb_trim_beads", "OnOff"
+	// tip: The Gold Champion's touch skips monsters already gold; off: given to them too.
+	Option "Midas Skips Gold", "rsqmb_trim_midas", "OnOff"
+	// tip: A Champion's flat creep is not moved while it lies on the floor; off: moved every tic.
+	Option "Creep Stays Put", "rsqmb_trim_creep", "OnOff"
+
+	StaticText " "
 	StaticText "Logs", 1
 	// tip: Console lines for the kiosk: drops, purchases, refusals and the gold earned.
 	Option "Kiosk Log", "rsqmb_kiosk_log", "OnOff"

@@ -120,7 +120,7 @@ class RSQMB_Handler : EventHandler
 		if (!liveTic) { liveTic = true; ExKeepLoad(); RageLegacy(); }   // bigboss.zs: a death's reload (a new map start or a savegame load); a save from before greed went
 		HoldTiers();                     // fight.zs: nothing in a fight changes colour or body (owner 2026-11-17)
 		ExKeepTick();                    // bigboss.zs: the Big Boss bar given back after a death's reload
-		if ((bosses.Size() || arrPhase || (fxp && fxp.shots.Size())) && fxOn && UseSprites()) FxEnsureDriver();
+		if (((bosses.Size() || arrPhase || (fxp && fxp.shots.Size())) && fxOn && UseSprites()) || beadBoom.Size()) FxEnsureDriver();   // beadBoom: fx.zs, a finished fight's bead bursts
 		if (debug) { double dt = MSTimeF() - t0; costMs += dt; costTics++; }
 	}
 

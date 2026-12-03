@@ -47,11 +47,36 @@ class champion_GoldController : champion_BaseController
 		midas = "champion_MidasTouch2";
 		}
 	
+	// MIDAS SKIPS THE GOLD (performance, owner 2026-12-03; DECISIONS_2026-11-27 #51). Midas Skips Gold (rsqmb_trim_midas, on):
+	// the touch goes on the same tics, to the same monsters, by A_RadiusGive's own rules (RGF_MONSTERS, not the Heart, living,
+	// in sight, within radius x radfactor, measured to their middle), except one already gold, where the touch did nothing
+	// (its Use returns on champion_GoldToken): no item is made for it (the engine's spawn roll it took is still taken).
+	// Off: A_RadiusGive, as Mikk-'s.
+	void champion_Midas()
+		{
+		double dist = champion.Radius * radfactor;
+		double mid = champion.pos.z + champion.height * 0.5;
+		let it = BlockThingsIterator.CreateFromPos(champion.pos.x, champion.pos.y, mid - dist, mid + dist, dist, false);   // A_RadiusGive's own iterator arguments
+		class<Actor> heart = "champion_Heart";
+		while (it.Next())
+			{
+			let t = it.thing;
+			if (!t || t == champion || t.bMissile || t.player || !t.bIsMonster || t.health <= 0) continue;
+			if (heart && t.GetClass() == heart) continue;
+			Vector3 d = champion.Vec3To(t) + (0, 0, t.height * 0.5);
+			if (d dot d > dist * dist) continue;
+			if (!t.CheckSight(champion, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
+			if (t.CountInv("champion_GoldToken")) { random[SpawnActor](0, 255); continue; }   // gold already: the touch would do nothing
+			t.GiveInventory(midas, 1);
+			}
+		}
+
 	override void champion_TickEffect()
 		{
 		if(!random(0,1))
 			{
-			champion.A_RadiusGive(midas, champion.Radius*radfactor,RGF_MONSTERS|RGF_EXFILTER, filter:"champion_Heart");
+			if (rsqmb_trim_midas) champion_Midas();
+			else champion.A_RadiusGive(midas, champion.Radius*radfactor,RGF_MONSTERS|RGF_EXFILTER, filter:"champion_Heart");
 			champion.A_SpawnItemEx("champion_Sparkle",	xofs:champion.radius,
 														zofs:frandom(0,champion.height),
 														angle:random(0,359),

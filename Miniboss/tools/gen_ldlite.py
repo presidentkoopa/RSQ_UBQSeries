@@ -24,6 +24,17 @@ def deco(t):
     t = re.sub(r'\s+Light\s*\(\s*"LDMonsterGlow\w+"\s*\)', '', t)        # the afterimages' lights: one on the monster now
     t = t.replace('"effects/legendaryenemyboss"', '"rsqmb/ldl/boss"')
     t = t.replace('#include "actors/', '#include "decorate/ldlite/')
+    # (performance, owner 2026-12-03; DECISIONS_2026-11-27 #56) his afterimage alternator, an inventory item given and taken
+    # on the monster every other tic (a spawn each time it is given), is a field on the monster's RSQMB_LDLMon now:
+    # RSQLDL_Alt() answers "had it" and flips it, as JumpIfInventory + Give / Take did (ldlite.zs)
+    t = t.replace('    TNT1 A 0 A_JumpIfInventory ("LDLegendaryMonsterVisualEffectAlternator", 1, "Pickup2")\n'
+                  '    TNT1 A 0 A_GiveInventory ("LDLegendaryMonsterVisualEffectAlternator", 1)\n',
+                  '    TNT1 A 0 A_JumpIf (RSQLDL_Alt(), "Pickup2")   // his alternator item, as a field (RSQ: ldlite.zs RSQLDL_Alt)\n')
+    t = t.replace('    TNT1 A 0 A_TakeInventory ("LDLegendaryMonsterVisualEffectAlternator", 1)\n', '')
+    # (#55) his red afterimage, which RSQ Boss's Boss Effects Light ends at once two tics in four (handler.zs): not made
+    # in those tics at all (RSQLDL_GhostStd: the same spawn otherwise)
+    t = t.replace('    TNT1 A 0 A_SpawnItemEx ("LDLegendaryMonsterVisualEffectStandard", -1,0,0, 0,0,0, 0, SXF_NOCHECKPOSITION | SXF_TRANSFERSPRITEFRAME |  SXF_TRANSFERSCALE | SXF_TRANSFERALPHA)\n',
+                  '    TNT1 A 0 RSQLDL_GhostStd()   // his A_SpawnItemEx ("LDLegendaryMonsterVisualEffectStandard", ...), skipped where Light hides it (RSQ: ldlite.zs)\n')
     left = re.findall(r'(CallACS|ACS_\w+)\s*\(\s*"[^"]*"', t)
     assert not left, left
     return t
@@ -57,7 +68,7 @@ def privatise(t):
     if al: t += '\n// his names, kept (aliases of the private parents above)\n' + ''.join('ACTOR %s : RSLDL_%s {}\n' % (n, n) for n in al)
     return t
 for k, t in files.items(): wr(k, hdr + privatise(t))
-wr('DECORATE', '// RSQ Miniboss: Yholl\'s LegenDoom Lite (stands down while LegenDoom is loaded: zscript/rsqmb/ldlite.zs)\n#include "decorate/ldlite/main.txt"\n')
+wr('DECORATE.txt', '// RSQ Miniboss: Yholl\'s LegenDoom Lite (stands down while LegenDoom is loaded: zscript/rsqmb/ldlite.zs)\n#include "decorate/ldlite/main.txt"\n')
 # cvars, menu, language
 c = re.sub(r'\bLD_(\w+)', cv, rd('CVARINFO'))
 c = '// ---- Yholl\'s LegenDoom Lite (his CVARINFO, LD_ -> rsqmb_ldl_) ----\nserver bool rsqmb_ldl = true;   // LegenDoom Lite built in (stands down while LegenDoom is loaded)\n' + c
@@ -69,7 +80,10 @@ for a, b in (('"LegenDoomLite"', '"RSQMB_LDLite"'), ('"LDLYhollMods"', '"RSQMB_L
              ('"DoomRLA"', '"RSQMB_LDLDoomRLA"'), ('"FinalDoomer"', '"RSQMB_LDLFinalDoomer"')):
     m = m.replace(a, b)
 for ov in re.findall(r'OptionValue\s+"(\w+)"', m): m = re.sub(r'"%s"' % ov, '"RSQMB_LDL_%s"' % ov, m)
-m = '// ---- Yholl\'s LegenDoom Lite (his MENUDEF; ids RSQMB_LDL*, cvars rsqmb_ldl_*) ----\nAddOptionMenu "OptionsMenu"\n{\n\tSubMenu "LegenDoom Lite (RSQ Boss)", "RSQMB_LDLite"\n}\n' + m
+# (owner 2026-11-24: "why do i have a menu for legendoomlite?"): no Options entry of its own, a row on RSQ Boss's page;
+# his page's title says whose it is
+m = m.replace('Title "LEGENDOOMLITE OPTIONS"', 'Title "RSQ BOSS: LEGENDOOM LITE"')
+m = '// ---- Yholl\'s LegenDoom Lite (his MENUDEF; ids RSQMB_LDL*, cvars rsqmb_ldl_*) ----\n// (owner 2026-11-24: "why do i have a menu for legendoomlite?"): no entry of its own in Options; it is a row on RSQ Boss\'s page.\n' + m
 l = re.sub(r'\bLD_MENU_', 'RSQMB_LDL_MENU_', rd('LANGUAGE.menu'))
 l = re.sub(r'\bLD_(healthtier|bosshealthtier)', r'rsqmb_ldl_\1', l)
 wr('LANGUAGE.ldlite', l)

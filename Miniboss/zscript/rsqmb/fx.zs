@@ -123,6 +123,95 @@ class RSQMB_Fx : VisualThinker
 	}
 }
 
+// THE TRAIL BEADS, POOLED (performance, owner 2026-12-03; DECISIONS_2026-11-27 #57: "trail beads as pooled VisualThinkers
+// (as fx.zs does)"). Each link's beads were RSQMB_ThrallTrailFx actors (15 a thrall on Light, 30 on Full), warped every
+// tic the Boss or the thrall moved: 100 to 200 warps a tic in a fight. They are VisualThinkers now, out of the world and
+// never ticked, kept in a pool and handed back when a fight ends. Drawn as the actors were: the same sprite (the actor
+// was set back to APLS A every tic, so that is what showed), AddStencil in the set piece's colour, alpha 0.3, scale 1,
+// full bright; its thrall dead, APBX A-E five tics each, then nothing; the same places (the Boss + (thrall - Boss) x j / n,
+// half the Boss's height up), interpolated as the warped actors were.
+class RSQMB_Bead : VisualThinker
+{
+	const STAT_BEAD = 27;   // below STAT_FIRST_THINKING (32): never ticked (fx.zs RSQMB_Fx 29, ldlite.zs maker 28)
+	const BEAD_ALPHA = 0.3;
+	int key;                // -1 free in the pool, 1 in use
+	int boomT0;             // the tic its burst began (APBX A-E, 5 tics a frame), 0 none
+	bool boomGone;          // after its burst it goes back to the pool (the original's ExplodeDestroy)
+	bool hidden;            // Effects off (the actor's bInvisible)
+	bool justMoved;         // moved last tic: Prev catches up this tic
+
+	void MoveTo(Vector3 p) { Prev = Pos; Pos = p; UpdateSector(); justMoved = true; }
+	void PlaceAt(Vector3 p) { Prev = p; Pos = p; UpdateSector(); justMoved = false; }
+	void Settle() { if (justMoved) { Prev = Pos; justMoved = false; } }
+	void Show(TextureID t) { if (Texture != t) { Texture = t; UpdateSpriteInfo(); } }
+	// what it shows now: its sprite, or nothing (hidden, its burst over)
+	void Look(RSQMB_BeadPool bp)
+	{
+		int fr = 0;
+		bool gone = false;
+		if (boomT0 > 0)
+		{
+			int age = level.maptime - boomT0;
+			if (age >= 25) gone = true;
+			else fr = 1 + age / 5;
+		}
+		if (!gone) Show(bp.tex[fr]);
+		double a = (hidden || gone) ? 0.0 : BEAD_ALPHA;
+		if (Alpha != a) Alpha = a;
+	}
+}
+
+class RSQMB_BeadPool play
+{
+	Array<RSQMB_Bead> free;
+	Array<TextureID> tex;   // APLS A, then APBX A-E
+	bool made, adopted;
+
+	void Make()
+	{
+		made = true;
+		tex.Clear();
+		tex.Push(TexMan.CheckForTexture("APLSA0", TexMan.Type_Sprite));
+		String f = "ABCDE";
+		for (int i = 0; i < 5; i++) tex.Push(TexMan.CheckForTexture("APBX" .. f.Mid(i, 1) .. "0", TexMan.Type_Sprite));
+	}
+
+	// after a load the free beads are taken back (the pool is transient; the beads in use are held by their Boss)
+	void Adopt()
+	{
+		adopted = true;
+		let it = ThinkerIterator.Create("RSQMB_Bead", RSQMB_Bead.STAT_BEAD);
+		RSQMB_Bead b;
+		while (b = RSQMB_Bead(it.Next())) if (b.key < 0) { b.Alpha = 0; free.Push(b); }
+	}
+
+	RSQMB_Bead Take(Vector3 at, Color col, bool hide)
+	{
+		if (!made) Make();
+		if (!adopted) Adopt();
+		RSQMB_Bead b;
+		while (free.Size() && !b) { b = free[free.Size() - 1]; free.Pop(); if (b && b.bDestroyed) b = null; }
+		if (!b)
+		{
+			b = RSQMB_Bead(VisualThinker.Spawn("RSQMB_Bead", tex[0], at, (0, 0, 0), RSQMB_Bead.BEAD_ALPHA, SPF_FULLBRIGHT, 0, (1, 1), (0, 0), STYLE_AddStencil));
+			if (!b) return null;
+			b.ChangeStatNum(RSQMB_Bead.STAT_BEAD);
+		}
+		b.key = 1; b.boomT0 = 0; b.boomGone = false; b.hidden = hide;
+		b.scolor = col;
+		b.PlaceAt(at);
+		b.Look(self);
+		return b;
+	}
+
+	void Give(RSQMB_Bead b)
+	{
+		if (!b || b.bDestroyed) return;
+		b.key = -1; b.Alpha = 0; b.boomT0 = 0; b.boomGone = false;
+		free.Push(b);
+	}
+}
+
 // Placed after the actors (STAT_DEFAULT 100) have moved, like VisualRewards' DnDriver.
 class RSQMB_FxDriver : Thinker
 {
@@ -237,6 +326,22 @@ extend class RSQMB_Handler
 {
 	transient RSQMB_FxPool fxp;
 	transient RSQMB_FxDriver fxDriver;
+	transient RSQMB_BeadPool beadPool;
+	Array<RSQMB_Bead> beadBoom;          // beads handed back mid-burst by a fight that ended: their burst runs on here
+
+	RSQMB_BeadPool Beads()
+	{
+		if (!beadPool) beadPool = new("RSQMB_BeadPool");
+		if (!beadPool.made) beadPool.Make();
+		return beadPool;
+	}
+	// a fight's bead after the fight: its burst plays out, then it goes back to the pool
+	void BeadAfter(RSQMB_Bead b)
+	{
+		if (!b) return;
+		if (b.boomT0 > 0 && level.maptime - b.boomT0 < 25) { b.boomGone = true; beadBoom.Push(b); FxEnsureDriver(); }
+		else Beads().Give(b);
+	}
 	transient int fxShown, fxWrites, fxSpawned, fxPeak;
 
 	// Sprites, or the particle fallback (an IWAD sprite missing).
@@ -282,6 +387,15 @@ extend class RSQMB_Handler
 
 	private void FxStep2()
 	{
+		// the beads of fights that ended, bursting where they were (the original's ExplodeDestroy)
+		for (int k = beadBoom.Size() - 1; k >= 0; k--)
+		{
+			let b = beadBoom[k];
+			if (!b || b.bDestroyed) { beadBoom.Delete(k); continue; }
+			b.Settle();
+			if (level.maptime - b.boomT0 >= 25) { beadBoom.Delete(k); Beads().Give(b); continue; }
+			b.Look(Beads());
+		}
 		if (!fxp || !fxp.made || !fxp.ok) return;
 		if (!fxp.adopted) fxp.Adopt();
 		if (level.isFrozen()) return;
