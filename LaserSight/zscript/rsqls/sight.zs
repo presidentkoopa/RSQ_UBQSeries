@@ -226,7 +226,7 @@ class RSQLS_Sight : EventHandler
 
 	static bool, Vector3, Vector3 BeamLine(int h)
 	{
-		let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight"));
+		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
 		h &= 1;
 		if (!me || !((me.beamMask >> h) & 1)) return false, (0, 0, 0), (0, 0, 0);
 		return true, me.lineAt[h], me.lineDir[h];
@@ -234,14 +234,14 @@ class RSQLS_Sight : EventHandler
 	// the line that hand's dot was traced on last tic (its muzzle, unit direction): "laser.dot". Not with a grenade arc.
 	static bool, Vector3, Vector3 DotLine(int h)
 	{
-		let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight"));
+		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
 		h &= 1;
 		if (!me || !me.dotOn[h] || !((me.liveMask >> h) & 1)) return false, (0, 0, 0), (0, 0, 0);
 		return true, me.dotAt[h], me.dotDir[h];
 	}
 	static int BeamHands()
 	{
-		let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight"));
+		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
 		return me ? me.beamMask : 0;
 	}
 	// ---- THE GUN BONSAI VR PATCH'S LEVELS (GBOVR_TREES.md 4.8), the console player's, once a second ------------------
@@ -264,16 +264,16 @@ class RSQLS_Sight : EventHandler
 		gbLock = svc ? max(0, svc.GetInt("plevel", "TargetLock", 0, 0, pmo)) : 0;
 		gbHead = svc ? max(0, svc.GetInt("plevel", "HeadshotReaction", 0, 0, pmo)) : 0;
 	}
-	static clearscope bool Lock(PlayerInfo p)    { let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight")); return (!me || !me.gbOn || me.gbLock >= 1) && RSQLS_Hand.Flag("rsqls_lock", p, true); }
-	static clearscope bool Recolor(PlayerInfo p) { let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight")); return (!me || !me.gbOn || me.gbLock >= 2) && RSQLS_Hand.Flag("rsqls_target_recolor", p, false); }
-	static clearscope bool Head(PlayerInfo p)    { let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight")); return (!me || !me.gbOn || me.gbHead >= 1) && RSQLS_Hand.Flag("rsqls_head", p, false); }
+	static clearscope bool Lock(PlayerInfo p)    { let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight")); return (!me || !me.gbOn || me.gbLock >= 1) && RSQLS_Hand.Flag("rsqls_lock", p, true); }
+	static clearscope bool Recolor(PlayerInfo p) { let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight")); return (!me || !me.gbOn || me.gbLock >= 2) && RSQLS_Hand.Flag("rsqls_target_recolor", p, false); }
+	static clearscope bool Head(PlayerInfo p)    { let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight")); return (!me || !me.gbOn || me.gbHead >= 1) && RSQLS_Hand.Flag("rsqls_head", p, false); }
 	// HEADSHOT REACTION 2: the monster each hand's dot sat on the head of, and when. REMA port: local state (the console
 	// player's laser) feeding damage -- fine on QuestZDoom, which has no netplay (owner 11-02).
 	Actor dotHead[2];
 	int headTic[2];
 	static int HeadOn(Actor target)
 	{
-		let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight"));
+		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
 		if (!me || !target || !me.gbOn || me.gbHead < 2 || !playeringame[consoleplayer] || !Head(players[consoleplayer])) return 0;   // the Headshot Reaction row too
 		for (int h = 0; h < 2; h++) if (me.dotHead[h] == target && level.maptime - me.headTic[h] <= 1) return 1;
 		return 0;
@@ -326,7 +326,7 @@ class RSQLS_Sight : EventHandler
 
 	static int LiveHands()
 	{
-		let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight"));
+		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
 		return me ? me.liveMask : 0;
 	}
 
@@ -1572,7 +1572,7 @@ class RSQLS_SightService : Service
 			return (gbHere && RSQLS_Lookup.Find("RSQTR_RigService").Next()) ? 1 : 0;
 		if (!(request ~== "menu.locked")) return -1;
 		if (!gbHere || !RSQLS_Lookup.Find("RSQTR_RigService").Next()) return 0;
-		let me = RSQLS_Sight(EventHandler.Find("RSQLS_Sight"));
+		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
 		if (gamestate != GS_LEVEL || !me) return 1;
 		if (!me.gbOn) return 0;
 		if (stringArg ~== "TargetLock") return me.gbLock < 1 ? 1 : 0;
