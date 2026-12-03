@@ -126,6 +126,8 @@ class RSQGO_Manager : EventHandler
 		[c, has] = data.byName.CheckValue(rn);
 		if (!has)
 		{
+			// Monster Rounds (rounds.zs): Brutal Doom's bullets fly as rounds; 2 = a bullet kind left as BD's this tic
+			if (RdTake(e, rn) > 0) return;
 			// phase 4 (deaths.zs): death-group launchers and wall-blood missiles
 			Class<Actor> dc = RSQGO_Deaths.Lookup(self, rn);
 			if (dc) { e.Replacement = dc; return; }
@@ -312,6 +314,7 @@ class RSQGO_Manager : EventHandler
 		if (dt != "") Console.Printf("%s", dt);
 		String fx = FxDebugText();	// RSQ FX (fx.zs): impacts, marks
 		if (fx != "") Console.Printf("%s", fx);
+		Console.Printf("%s", RdDebug());	// Monster Rounds (rounds.zs)
 		statTake.Clear();
 		statTakeAll = statParticles = statAvoided = statSpots = statQueued = statCulled = 0;
 		statMs = 0;

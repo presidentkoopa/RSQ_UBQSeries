@@ -64,4 +64,10 @@ server int    rsqgo_fx_marks        = 512;    // bullet holes kept at once (BD k
 server bool   rsqgo_fx_decor        = true;   // Decorations: taken over (Off = BD's own actors)
 server int    rsqgo_fx_decor_dist   = 4096;   // Decoration Distance: farther than this (map units) from every player's eye a decoration's flares, sparks and flames are not made; 0 no limit
 
+// ---- Monster Rounds (zscript/rsqgo/rounds.zs; Gore/README.md "Monster Rounds"). Server: they decide actors.
+server bool   rsqgo_rounds          = true;   // Monster Rounds: BD's monster bullets fly on one trace a tic; BD's own bullet takes each one back for the hit (Off = BD's own the whole way)
+server int    rsqgo_rounds_near     = 448;    // within this of a player (map units) a bullet is BD's own, so ShieldSaw, Melee and Distance Grab see it spawn (their reaches are under 400)
+server bool   rsqgo_rounds_hitscans = true;   // Hitscans Become Rounds: a monster's hitscan flies as a visible round, NoMoreHitscans' way (Off = instant, as the engine)
+server int    rsqgo_rounds_hitscan_speed = 80; // their speed, units a tic (NoMoreHitscans' default 80; BD's own monster bullets fly 50)
+
 server noarchive bool rsqgo_debug   = false;  // console lines from the manager

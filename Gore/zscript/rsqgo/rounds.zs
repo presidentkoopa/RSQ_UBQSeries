@@ -1,0 +1,428 @@
+// RSQ Optimization -- MONSTER ROUNDS (rsqgo_rounds, rsqgo_rounds_hitscans). Gore/README.md "Monster Rounds".
+//
+// WHAT IT TAKES. Brutal Doom's and XMVE's monsters do not fire hitscans: their bullets are real projectiles, BD's
+// Tracer family (FastProjectile, radius 2, 50 to 100 units a tic). FastProjectile.Tick moves one in steps smaller than
+// its radius, so a BD bullet makes 32 to 64 TryMove calls a tic, in script, on Quest's interpreter. A ROUND is a
+// stand-in that flies the same line with ONE wall trace and ONE blockmap look a tic, and gives the shot back to Brutal
+// Doom's own bullet the tic before anything could stop it. The hit itself is always BD's: the real bullet is spawned
+// where the round is, with its velocity, shooter and pointers, and the engine moves it the last stretch, so what it
+// hits, its damage, blood, puff, decal and death states are exactly Brutal Doom's.
+//
+// WHEN IT GIVES THE SHOT BACK (HandBack), before moving each tic:
+//   - the wall trace along this tic's flight (plus a margin) meets a wall, a floor, a ceiling, the sky or a portal
+//     (lines that block projectiles count as walls: ML_BLOCKEVERYTHING, ML_BLOCKPROJECTILE);
+//   - the flight's box, grown by the bullet's own size, touches any SOLID or SHOOTABLE thing but its shooter
+//     (BlockThingsIterator over the blocks the flight crosses; a thing it would pass through, a ghost, a species it
+//     ignores, still hands back: early is always safe, the real bullet decides);
+//   - it would cross a line a projectile triggers by crossing (SPAC_PCross / SPAC_AnyCross with a special; most maps
+//     have none, so this is an empty list);
+//   - it would come within rsqgo_rounds_near of a player. Everything the series does to a monster's bullet near you
+//     (ShieldSaw's sweep, Melee's swat and Hadouken, Distance Grab) learns of a bullet when it is SPAWNED, so near you
+//     it is Brutal Doom's bullet, born in time for them (their reaches are all under 400);
+//   - slow motion is on anywhere (RSQSM_Service "scale" under 1000), or the switch went off: RSQ SlowMo slows Brutal
+//     Doom's bullets itself, so it gets them.
+//
+// THE FIRST TIC. MonsterTracer's Spawn state adds ThrustThingZ(0, random(-8, 8), 0, 1) (vel.z += r / 4) at the end of
+// its first tic (MarineTracer's two shotgun kinds: 9); a round does the same at the same moment, and a bullet handed
+// back after it starts at Spawn2 so the thrust is never doubled.
+//
+// HITSCANS (rsqgo_rounds_hitscans). The few monster hitscans left (BD's vanilla-variant monsters' A_PosAttack and
+// friends, other mods' A_CustomBulletAttack) become rounds that fly at rsqgo_rounds_hitscan_speed, as Agent_Ash and
+// jekyllgrim's NoMoreHitscans (MIT) does (WorldHitscanPreFired returning true cancels the trace). Where a round would
+// hit, the shooter fires the SAME hitscan again, unchanged (angle, pitch, offsets, damage, type, puff, range): every
+// puff, decal, blood spray and damage rule is the engine's own, and every handler that reads monster hitscans
+// (ShieldSaw's guard, Melee's swat, Score) sees an ordinary hitscan from the shooter. Step off its line before it
+// arrives and you are not on it when it fires. Not converted: melee (LAF_ISMELEEATTACK, or a reach of 128 or less), a
+// player's shots, test traces (no damage, LAF_NOINTERACT), absolute-position attacks, and anything while the world is
+// slowed (RSQ SlowMo's own dodgeable rounds take those).
+//
+// Taken over by NAME (BD and XMVE are never linked; ZScript compiles first): only the Tracer kinds whose Spawn and
+// Spawn2 states are plain TRAC A frames, checked against brutal22test6 Tracers.dec and XMVE METracers.txt. Kinds that
+// spawn trails or play sounds in flight (MastermindTracer, ZombieSniperProjectile) or change flags mid-flight
+// (MonsterRiot*) stay Brutal Doom's. The look is BD's MODELDEF for the class (MODELDEF.rounds).
+
+class RSQGO_Round : Actor
+{
+	// the kind of round (RSQGO_Manager.RD_*): which Brutal Doom bullet it stands in for
+	Class<Actor> bd;            // Brutal Doom's own bullet, spawned at the hand-back (null: a converted hitscan)
+	int age;                    // tics flown
+	int jitter;                 // MonsterTracer's first-tic ThrustThingZ range (8 or 9), 0 none
+	// a converted hitscan: the original attack, fired again by its shooter where the round would hit
+	int hsDmg, hsFlags;
+	double hsAngle, hsPitch, hsDist, hsZ, hsFwd, hsSide;
+	Name hsType;
+	Class<Actor> hsPuff;
+	double hsFlown;
+	transient RSQGO_Manager mgr;
+
+	Default
+	{
+		// BD's Tracer: radius 2, height 2, RenderStyle Add, alpha 0.9, scale 0.15, +FORCEXYBILLBOARD (Tracers.dec)
+		Radius 2;
+		Height 2;
+		RenderStyle "Add";
+		Alpha 0.9;
+		Scale 0.15;
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOCLIP
+		+DROPOFF
+		+NOTELEPORT
+		+FORCEXYBILLBOARD
+		+RANDOMIZE
+		+DONTSPLASH
+		+NOTONAUTOMAP
+	}
+	States
+	{
+	Spawn:
+		TRAC A 1 BRIGHT;
+		Loop;
+	}
+
+	override void BeginPlay()
+	{
+		Super.BeginPlay();
+		// CheckReplacement named the Brutal Doom bullet this spawn replaces, in the same call (RSQGO_Manager.RdTake)
+		mgr = RSQGO_Manager.RdGet();
+		if (mgr && mgr.rdPending)
+		{
+			bd = mgr.rdPending;
+			jitter = mgr.rdPendingJitter;
+			mgr.rdPending = null;
+		}
+	}
+
+	override void Tick()
+	{
+		if (IsFrozen()) return;
+		ClearInterpolation();
+		if (!mgr) mgr = RSQGO_Manager.RdGet();
+		Vector3 v = vel;
+		double len = v.Length();
+		if (!mgr || !mgr.RdLive(bd == null) || len < 0.001) { HandBack(); return; }
+		if (bd && mgr.RdNearPlayer(pos + v)) { HandBack(); return; }
+		if (mgr.RdBlocked(self, v, len)) { HandBack(); return; }
+		if (!bd)
+		{
+			hsFlown += len;
+			if (hsFlown > hsDist) { Destroy(); return; }    // out of the hitscan's range: it would have hit nothing
+		}
+		SetOrigin(pos + v, true);
+		age++;
+		// MonsterTracer: the end of its first tic is TNT1 A 0 ThrustThingZ(0, random(-8, 8), 0, 1)
+		if (jitter > 0 && age == 1) vel.z += random(-jitter, jitter) / 4.0;
+	}
+
+	// Brutal Doom's bullet takes over here, this tic; a converted hitscan is fired by its shooter
+	void HandBack()
+	{
+		if (bd)
+		{
+			let m = Actor.Spawn(bd, pos, NO_REPLACE);
+			if (m)
+			{
+				m.target = target;
+				m.tracer = tracer;
+				m.master = master;
+				m.bFRIENDLY = bFRIENDLY;
+				m.FriendPlayer = FriendPlayer;
+				m.angle = angle;
+				m.pitch = pitch;
+				m.roll = roll;
+				m.vel = vel;
+				m.Prev = Prev;
+				// the first-tic thrust is done: go on from Spawn2 as BD's bullet would be by now
+				if (jitter > 0 && age >= 1)
+				{
+					State s2 = m.FindState("Spawn2");
+					if (s2) m.SetState(s2);
+				}
+				if (mgr)
+				{
+					mgr.rdStatBack++;
+					if (age < 3) mgr.rdWinWasted++;  // under 3 tics flown it saved less than its own spawn cost (RdTake)
+				}
+			}
+		}
+		else if (target && mgr && hsFlown <= hsDist)
+		{
+			mgr.rdRefire = true;
+			target.LineAttack(hsAngle, hsDist, hsPitch, hsDmg, hsType, hsPuff, hsFlags, offsetz: hsZ, offsetforward: hsFwd, offsetside: hsSide);
+			mgr.rdRefire = false;
+			mgr.rdStatFired++;
+		}
+		Destroy();
+	}
+}
+
+// BD's MODELDEF draws its tracers as Tracer.md3 (MODELDEF.rounds): the common size, and MarineStrongTracer's smaller one.
+// MarineShotgunTracer, QuadTracer and QuadSingeTracer have no model in BD and draw their TRAC sprite: RSQGO_Round.
+class RSQGO_RoundM  : RSQGO_Round {}
+class RSQGO_RoundMS : RSQGO_Round {}
+
+// one reused wall trace for every round (geometry only; things are looked up in the blockmap)
+class RSQGO_RoundTrace : LineTracer
+{
+	override ETraceStatus TraceCallback() { return TRACE_Stop; }
+}
+
+extend class RSQGO_Manager
+{
+	enum ERdKind { RD_NONE, RD_MODEL, RD_MODEL_SMALL, RD_SPRITE };
+
+	// the Brutal Doom bullet the round being spawned stands in for (CheckReplacement -> RSQGO_Round.BeginPlay, one call)
+	transient Class<Actor> rdPending;
+	transient int rdPendingJitter;
+	transient bool rdRefire;                // a converted hitscan being fired again: let it through
+	transient Map<Name, int> rdKinds;       // BD class name -> kind | jitter << 8
+	transient bool rdBuilt;
+	transient int rdTic, rdVal;             // once a tic: bit 1 rounds on, bit 2 hitscans on, bit 4 slowed
+	transient Service rdSlow;
+	transient bool rdSlowLooked;
+	transient RSQGO_RoundTrace rdTrace;
+	transient Array<Line> rdCross;          // lines a projectile triggers by crossing
+	transient bool rdCrossBuilt;
+	transient double rdNear;
+	transient Vector3 rdEye[MAXPLAYERS];
+	transient bool rdEyeOn[MAXPLAYERS];
+	transient int rdStatTaken, rdStatBack, rdStatFired, rdStatHs, rdStatLeft;
+	// THINNING. A round costs one spawn more than Brutal Doom's bullet alone (its own, then BD's at the hand-back) and
+	// saves about 14 us for every tic it flies (rig, 2026-12-03: 0.003 against 0.017 ms a tic), so one handed back in
+	// under 3 tics -- fired near a player, or at something close -- costs more than it saved. CheckReplacement cannot see
+	// where a bullet is fired from, so the rounds keep the score: every 35 tics, if most rounds taken in the last window
+	// went back that soon (a close fight), only every 8th bullet is taken in the next one (enough to notice when the
+	// fight moves away again).
+	transient int rdWinTic, rdWinTaken, rdWinWasted, rdThin, rdSeq;
+
+	static RSQGO_Manager RdGet() { return RSQGO_Manager(EventHandler.Find("RSQGO_Manager")); }
+
+	// The kinds, checked against brutal22test6 Tracers.dec and XMVE METracers.txt (2026-12-03). A name not loaded is
+	// skipped; a jitter kind whose class has no Spawn2 (another mod's same-named class) is skipped too.
+	private void RdBuild()
+	{
+		rdBuilt = true;
+		static const Name names[] = {
+			'MonsterTracer', 'ZombieManTracer', 'ZombieManTracer_SlaughterFest', 'ShotgunguyTracer',
+			'ShotgunguyTracer_SlaughterFest', 'MonsterMinigunTracer', 'MonsterMinigunTracer_SlaughterFest', 'MarineTracer',
+			'MarineStrongTracer', 'MarineShotgunTracer', 'QuadTracer', 'QuadSingeTracer' };
+		static const int kinds[] = {
+			RD_MODEL, RD_MODEL, RD_MODEL, RD_MODEL,
+			RD_MODEL, RD_MODEL, RD_MODEL, RD_MODEL,
+			RD_MODEL_SMALL, RD_SPRITE, RD_SPRITE, RD_SPRITE };
+		static const int jitters[] = { 8, 8, 8, 8, 8, 0, 0, 0, 9, 9, 8, 8 };
+		for (int i = 0; i < names.Size(); i++)
+		{
+			Class<Actor> c = names[i];
+			if (!c) continue;
+			if (jitters[i] > 0 && !GetDefaultByType(c).FindState("Spawn2")) continue;
+			rdKinds.Insert(names[i], kinds[i] | (jitters[i] << 8));
+		}
+	}
+
+	// CheckReplacement's ask: 0 not a round kind; 1 taken (e.Replacement set); 2 a round kind left as Brutal Doom's now
+	int RdTake(ReplaceEvent e, Name rn)
+	{
+		if (!rdBuilt) RdBuild();
+		int k;
+		bool has;
+		[k, has] = rdKinds.CheckValue(rn);
+		if (!has) return 0;
+		if ((RdSwitches() & 5) != 1) return 2;   // rounds off, or the world slowed
+		if (level.maptime >= rdWinTic)
+		{
+			rdThin = (rdWinTaken >= 4 && rdWinWasted * 2 > rdWinTaken) ? 8 : 1;
+			rdWinTic = level.maptime + 35;
+			rdWinTaken = rdWinWasted = 0;
+		}
+		if (rdThin > 1 && (rdSeq++ % rdThin) != 0) { rdStatLeft++; return 2; }
+		rdWinTaken++;
+		switch (k & 0xFF)
+		{
+			case RD_MODEL:       e.Replacement = 'RSQGO_RoundM'; break;
+			case RD_MODEL_SMALL: e.Replacement = 'RSQGO_RoundMS'; break;
+			default:             e.Replacement = 'RSQGO_Round'; break;
+		}
+		rdPending = e.Replacee;
+		rdPendingJitter = k >> 8;
+		rdStatTaken++;
+		return 1;
+	}
+
+	int RdSwitches()
+	{
+		if (rdTic != level.maptime + 1)
+		{
+			rdTic = level.maptime + 1;
+			rdVal = (rsqgo_rounds ? 1 : 0) | (rsqgo_rounds_hitscans ? 2 : 0) | (RdSlowed() ? 4 : 0);
+			rdNear = max(0, rsqgo_rounds_near);
+			for (int i = 0; i < MAXPLAYERS; i++)
+			{
+				rdEyeOn[i] = playeringame[i] && players[i].mo;
+				if (rdEyeOn[i]) rdEye[i] = players[i].mo.pos + (0, 0, players[i].mo.height * 0.5);
+			}
+		}
+		return rdVal;
+	}
+
+	// RSQ SlowMo slows Brutal Doom's bullets itself and turns hitscans into its own rounds: while anything is slowed,
+	// both are left to it. Asked once a tic, by service name (SlowMo is a separate pk3).
+	private bool RdSlowed()
+	{
+		if (!rdSlowLooked)
+		{
+			rdSlowLooked = true;
+			let it = ServiceIterator.Find("RSQSM_Service");
+			rdSlow = it.Next();
+		}
+		return rdSlow && rdSlow.GetInt("scale") < 1000;
+	}
+
+	// a round goes on flying this tic: its own switch on and nothing slowed
+	bool RdLive(bool hitscan)
+	{
+		int s = RdSwitches();
+		if (s & 4) return false;
+		return hitscan ? (s & 2) != 0 : (s & 1) != 0;
+	}
+
+	bool RdNearPlayer(Vector3 at)
+	{
+		double n2 = rdNear * rdNear;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!rdEyeOn[i]) continue;
+			Vector3 d = at - rdEye[i];
+			if (d dot d < n2) return true;
+		}
+		return false;
+	}
+
+	// Could anything stop this round within this tic's flight? Early is safe (BD's bullet decides); late is not.
+	bool RdBlocked(RSQGO_Round r, Vector3 v, double len)
+	{
+		// ---- walls, floors, ceilings, sky, portals: one trace from the bullet's middle, a few units past the flight
+		if (!rdTrace) rdTrace = new("RSQGO_RoundTrace");
+		Vector3 dir = v / len;
+		Vector3 mid = r.pos + (0, 0, r.height * 0.5);
+		if (rdTrace.Trace(mid, r.CurSector, dir, len + r.radius * 2 + 2, TRACE_HitSky | TRACE_ReportPortals,
+			Line.ML_BLOCKEVERYTHING | Line.ML_BLOCKPROJECTILE, true)) return true;
+		// the bullet's own height above and below its middle: a floor or ceiling it would graze this tic
+		double zlo = min(r.pos.z, r.pos.z + v.z), zhi = max(r.pos.z, r.pos.z + v.z) + r.height;
+		if (zlo <= r.floorz + 1 || zhi >= r.ceilingz - 1) return true;
+
+		// ---- things: the flight's box grown by the bullet's size, over the blocks it crosses
+		Vector3 c = r.pos + v * 0.5;
+		double reach = max(abs(v.x), abs(v.y)) * 0.5 + r.radius + 4;
+		let it = BlockThingsIterator.CreateFromPos(c.x, c.y, r.pos.z, r.height, reach, false);
+		Vector3 ext = v + dir * 2;
+		while (it.Next())
+		{
+			Actor t = it.thing;
+			if (!t || t == r || t == r.target) continue;
+			if (!t.bSOLID && !t.bSHOOTABLE) continue;
+			double gr = t.radius + r.radius + 1;
+			if (RdSegBox(r.pos, ext, t.pos - (gr, gr, r.height + 1), t.pos + (gr, gr, t.height + 1))) return true;
+		}
+
+		// ---- lines a projectile sets off by crossing
+		if (!rdCrossBuilt) RdBuildCross();
+		Vector3 to = r.pos + ext;
+		for (int i = 0; i < rdCross.Size(); i++)
+			if (RdCrosses(r.pos.xy, to.xy, rdCross[i])) return true;
+		return false;
+	}
+
+	// segment p .. p + d against an axis-aligned box (slab test)
+	static bool RdSegBox(Vector3 p, Vector3 d, Vector3 lo, Vector3 hi)
+	{
+		double t0 = 0, t1 = 1;
+		for (int a = 0; a < 3; a++)
+		{
+			double pa = a == 0 ? p.x : (a == 1 ? p.y : p.z);
+			double da = a == 0 ? d.x : (a == 1 ? d.y : d.z);
+			double la = a == 0 ? lo.x : (a == 1 ? lo.y : lo.z);
+			double ha = a == 0 ? hi.x : (a == 1 ? hi.y : hi.z);
+			if (abs(da) < 1e-9)
+			{
+				if (pa < la || pa > ha) return false;
+				continue;
+			}
+			double ta = (la - pa) / da, tb = (ha - pa) / da;
+			if (ta > tb) { double s = ta; ta = tb; tb = s; }
+			t0 = max(t0, ta);
+			t1 = min(t1, tb);
+			if (t0 > t1) return false;
+		}
+		return true;
+	}
+
+	private void RdBuildCross()
+	{
+		rdCrossBuilt = true;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special != 0 && (l.activation & (SPAC_PCross | SPAC_AnyCross))) rdCross.Push(l);
+		}
+	}
+
+	static bool RdCrosses(Vector2 a, Vector2 b, Line l)
+	{
+		Vector2 p = l.v1.p, q = l.v2.p;
+		Vector2 r = b - a, s = q - p;
+		double den = r.x * s.y - r.y * s.x;
+		if (abs(den) < 1e-9) return false;
+		Vector2 ap = p - a;
+		double t = (ap.x * s.y - ap.y * s.x) / den;
+		double u = (ap.x * r.y - ap.y * r.x) / den;
+		return t >= -0.01 && t <= 1.01 && u >= -0.01 && u <= 1.01;
+	}
+
+	// ---- a monster's hitscan becomes a round (NoMoreHitscans' way; see the top of this file)
+	override bool WorldHitscanPreFired(WorldEvent e)
+	{
+		if (rdRefire) return false;                         // our own refire of a round's hitscan
+		Actor t = e.Thing;
+		if (!t || t.player || !IsOn()) return false;
+		if ((RdSwitches() & 6) != 2) return false;          // hitscans off, or slowed (RSQ SlowMo's rounds)
+		if ((e.AttackLineFlags & LAF_ISMELEEATTACK) || e.AttackDistance <= 128) return false;
+		if (e.Damage <= 0 || (e.AttackLineFlags & (LAF_NOINTERACT | LAF_ABSPOSITION | LAF_ABSOFFSET))) return false;
+
+		double a = e.AttackAngle, p = e.AttackPitch;
+		Vector3 dir = (cos(p) * cos(a), cos(p) * sin(a), -sin(p));
+		// where P_LineAttack starts: shootz = Center() - Floorclip + 8 (non-player AttackOffset) + sz, or the feet + sz
+		Vector3 from = t.pos;
+		if (e.AttackLineFlags & LAF_OVERRIDEZ) from.z = t.pos.z + e.AttackZ;
+		else from.z = t.pos.z + t.height * 0.5 - t.Floorclip + 8 + e.AttackZ;
+		from.xy += (cos(a), sin(a)) * e.AttackOffsetForward + (cos(a - 90), sin(a - 90)) * e.AttackOffsetSide;
+
+		rdPending = null;
+		let r = RSQGO_Round(Actor.Spawn("RSQGO_RoundM", from - (0, 0, 1)));
+		if (!r) return false;
+		r.bd = null;
+		r.mgr = self;
+		r.target = t;
+		r.angle = a;
+		r.pitch = p;
+		r.vel = dir * clamp(rsqgo_rounds_hitscan_speed, 10, 400);
+		r.hsAngle = a;
+		r.hsPitch = p;
+		r.hsDist = e.AttackDistance;
+		r.hsDmg = e.Damage;
+		r.hsType = e.DamageType;
+		r.hsPuff = e.AttackPuffType;
+		r.hsFlags = e.AttackLineFlags;
+		r.hsZ = e.AttackZ;
+		r.hsFwd = e.AttackOffsetForward;
+		r.hsSide = e.AttackOffsetSide;
+		rdStatHs++;
+		return true;
+	}
+
+	String RdDebug()
+	{
+		return String.Format("Monster Rounds: %d taken, %d back to BD, %d left to BD (close fight, thinning 1 in %d), hitscans %d (refired %d)",
+			rdStatTaken, rdStatBack, rdStatLeft, max(1, rdThin), rdStatHs, rdStatFired);
+	}
+}

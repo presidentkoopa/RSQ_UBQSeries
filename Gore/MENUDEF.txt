@@ -44,6 +44,10 @@ OptionMenu "RSQGO_Options"
 	Option "Bullet Impacts", "rsqgo_fx_impacts", "OnOff"
 	// tip: The flares, sparks, smoke and torch flames of the map's decorations exist only where a player could see them; Off is Brutal Doom's own.
 	Option "Decorations", "rsqgo_fx_decor", "OnOff"
+	// tip: Monster bullets fly on one trace a tic and Brutal Doom's own bullet takes over just before each hit, so every hit is Brutal Doom's; Off is Brutal Doom's own the whole way.
+	Option "Monster Rounds", "rsqgo_rounds", "OnOff"
+	// tip: A monster's hitscan flies as a visible round you can step away from, as in NoMoreHitscans; Off fires it instantly, as the engine does.
+	Option "Hitscans Become Rounds", "rsqgo_rounds_hitscans", "OnOff"
 	// tip: Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard).
 	Option "Platform", "rsqgo_platform", "RSQGO_Platform"
 	StaticText " "
@@ -114,6 +118,12 @@ OptionMenu "RSQGO_Test"
 	StaticText "Decorations", 1
 	// tip: Farther than this from every player a decoration's flares, sparks and flames are not made (0: no limit).
 	Slider "Decoration Distance", "rsqgo_fx_decor_dist", 0, 16384, 256, 0
+	StaticText " "
+	StaticText "Monster Rounds", 1
+	// tip: Within this distance of a player a monster bullet is Brutal Doom's own, so the shield, fists and Distance Grab can catch it.
+	Slider "Hand Back Distance", "rsqgo_rounds_near", 0, 2048, 32, 0
+	// tip: How fast a monster's hitscan flies once it is a round (units a tic).
+	Slider "Hitscan Round Speed", "rsqgo_rounds_hitscan_speed", 20, 200, 5, 0
 	StaticText " "
 	StaticText "Debug", 1
 	// tip: A console line every 10 seconds: takeovers by class, particles, Brutal Doom spawns avoided.

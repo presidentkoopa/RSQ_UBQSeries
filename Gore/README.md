@@ -51,11 +51,13 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Screen Blood | On | Blood splashes on your view when you stand by a hit. |
 | Bullet Impacts | On | Bullet hits on walls, floors and ceilings play Brutal Doom's sparks, smoke and bullet holes at a fraction of the cost; Off is Brutal Doom's own. |
 | Decorations | On | The flares, sparks, smoke and torch flames of the map's decorations exist only where a player could see them; Off is Brutal Doom's own. |
+| Monster Rounds | On | Monster bullets fly on one trace a tic and Brutal Doom's own bullet takes over just before each hit, so every hit is Brutal Doom's; Off is Brutal Doom's own the whole way. |
+| Hitscans Become Rounds | On | A monster's hitscan flies as a visible round you can step away from, as in NoMoreHitscans; Off fires it instantly, as the engine does. |
 | Platform | PC | Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard). |
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
 | Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
 
-<details><summary>RSQ Optimization: Test And Debug (25 rows)</summary>
+<details><summary>RSQ Optimization: Test And Debug (27 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -89,6 +91,9 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | **Decorations** | | |
 | Decoration Distance | 4096 (0 to 16384) | Farther than this from every player a decoration's flares, sparks and flames are not made (0: no limit). |
 | **Debug** | | |
+| **Monster Rounds** | | |
+| Hand Back Distance | 448 (0 to 2048) | Within this distance of a player a monster bullet is Brutal Doom's own, so the shield, fists and Distance Grab can catch it. |
+| Hitscan Round Speed | 80 (20 to 200) | How fast a monster's hitscan flies once it is a round (units a tic). |
 | Debug Log | Off | A console line every 10 seconds: takeovers by class, particles, Brutal Doom spawns avoided. |
 
 </details>
@@ -130,6 +135,32 @@ MAP01 70 -> 0 and 43 -> 35; MAP15 167 -> 11 and 394 -> 230; MAP20 56 -> 4 and 25
 
 **Next.** Phase 3: fire, smoke, explosions and trails.
 
+## Monster Rounds
+
+Brutal Doom's and XMVE's monsters already fire real bullets: projectiles of BD's Tracer family (50 to 100 units a
+tic). The engine moves each one in steps smaller than its 2-unit radius, 32 to 64 collision checks a tic, in script.
+A round flies the same line with one wall trace and one blockmap look a tic, and gives the shot back to Brutal Doom's
+own bullet the tic before anything could stop it: the real bullet is spawned where the round is, with its speed,
+shooter and pointers, and the engine flies it the last stretch. What it hits, its damage, blood, puff and decal are
+Brutal Doom's.
+
+- Near a player (Hand Back Distance, 448 units) a bullet is always Brutal Doom's own, so the shield, the fists and
+  Distance Grab see it as before. In slow motion every bullet is Brutal Doom's own (RSQ SlowMo slows them itself).
+- A round handed back within 3 tics costs more than it saves (it is one spawn more), so in a close fight, where most
+  are, only every 8th bullet is taken until the fight moves away.
+- Taken: MonsterTracer, ZombieManTracer, ShotgunguyTracer, MonsterMinigunTracer (and their SlaughterFest kinds),
+  MarineTracer, MarineStrongTracer, MarineShotgunTracer, XMVE's QuadTracer and QuadSingeTracer. Left as Brutal Doom's:
+  the kinds that spawn trails or play sounds in flight (MastermindTracer, ZombieSniperProjectile) or change flags in
+  flight (MonsterRiot).
+- **Hitscans Become Rounds:** the monster hitscans left (BD's vanilla-variant monsters, other mods'
+  A_CustomBulletAttack) fly as rounds at Hitscan Round Speed (80), the way NoMoreHitscans does it. Where a round would
+  hit, its shooter fires the same hitscan again, so puffs, decals, blood and damage are the engine's, and the shield
+  and the fists see an ordinary hitscan. Step off its line before it arrives and it misses. Melee and players' shots are
+  never converted.
+
+On the test rig (4 BD minigun bullets a tic across the arena): a bullet in flight costs 0.003 ms a tic instead of
+0.017 ms, and the stream 1.9 ms instead of 7.7 ms over 280 tics.
+
 ## Works with
 
 | Mod | What changes |
@@ -162,6 +193,8 @@ MAP01 70 -> 0 and 43 -> 35; MAP15 167 -> 11 and 394 -> 230; MAP20 56 -> 4 and 25
 - **XV117** (XMVE Monster Expansion): its gore, deaths and head and leg helpers, read from its DECORATE.
 - **presidentkoopa:** the series, the design and its choices (Blood Level Normal, the budgets, Gore on once the
   side-by-side check passed).
+- **Agent_Ash and jekyllgrim** (NoMoreHitscans, MIT): turning a monster's hitscan into a projectile with
+  WorldHitscanPreFired, flown on a trace. Monster Rounds is written fresh on that idea, not copied.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
 ---
