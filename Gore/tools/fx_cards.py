@@ -27,6 +27,12 @@ The EXCLUSIVE children (spawned by the roots and nothing else in BD: DECORATE or
 taken over by name (RSQGO_K_<class>), so nothing of the family is left behind. Shared children (YellowFlareSmall,
 RedFlare: torches and explosions spawn them too) are simulated only when a root spawns them; elsewhere they stay BD's.
 
+PHASE 2 (decorations) and PHASE 3 (combat) add by-name cards too: decoration cards (fx_decor.zs) and combat cards --
+BD's fire, smoke, explosion debris and trails that fly clear of their spawner (gen_fx.py phase3: the rig-proven ones of
+the candidates). A combat card is a drop card flown exactly as the engine moves BD's actor (fx_exact.zs) and never
+thinned (category C_EXACT); a loop is written out pass after pass (unrolled_loop) or, with BD's random way out, played
+with a life drawn from BD's own odds (exit_loop). Every track shows BD's own sprite lumps by name (bd_lumps).
+
 Deterministic: cards in discovery order, textures in first-use order, floats with fixed precision.
 """
 import os
@@ -235,9 +241,12 @@ def classify(world, k, models, lightinfo, claimed, g):
     return 'card', None
 
 
-def make(world, g, pk3, models, lightinfo):
-    if 'cards' in STATE and STATE.get('pk3') == pk3:
+def make(world, g, pk3, models, lightinfo, combat=None):
+    """Every card. combat: the phase 3 classes to take over (gen_fx: the rig-proven ones of combat_candidates)."""
+    ckey = tuple(sorted(combat or ()))
+    if 'cards' in STATE and STATE.get('pk3') == pk3 and STATE.get('combat_key') == ckey:
         return STATE['cards']
+    combat = set(ckey)
     roots = STATE.get('roots') or roots_of(world)
     gore = gen_fx.gore_claims()
     score = gen_gore_score()
@@ -259,17 +268,27 @@ def make(world, g, pk3, models, lightinfo):
     kind = {k: classify(world, k, models, lightinfo, claimed, g) for k in reach}
     marks = {k: v[1] for k, v in kind.items() if v[0] == 'mark'}
     # phase 2: what decorations (and pickups) spawn
-    decor, dleft = decor_candidates(world, g, models, lightinfo, claimed, roots)
+    decor, dleft, dbases = decor_candidates(world, g, models, lightinfo, claimed, roots)
     STATE['decor_left'] = dleft
-    # child cards: start with every 'card' class, drop the ones the drop simulator refuses, to a fixed point
+    STATE['decor_bases'] = dbases
+    # phase 3: the combat classes asked for, classified the same way
+    cleft = {}
+    for k in sorted(combat):
+        kk = classify(world, k, models, lightinfo, claimed, g)
+        if kk[0] != 'card':
+            cleft[k] = kk[1] if kk[0] != 'mark' else 'a bullet-mark-like model'
+    STATE['combat_left'] = cleft
+    # child cards: start with every 'card' class, drop the ones the drop simulator refuses, to a fixed point. A
+    # decoration class that is also a combat card gets its tracks too (in a fight it plays them; fx_decor.zs)
     cand = [k for k in reach if kind[k][0] == 'card']
+    cand += [k for k in sorted(combat) if k not in cleft and k not in cand]
     left = {}
     for _ in range(12):
         index = {k: i for i, k in enumerate(cand)}
         out, drop = [], []
         looks.__init__(sprites, src)
         for k in cand:
-            c, why = build_child(world, k, index, looks)
+            c, why = build_child(world, k, index, looks, k in combat)
             if c is None:
                 drop.append((k, why))
                 continue
@@ -284,7 +303,8 @@ def make(world, g, pk3, models, lightinfo):
     for k, why in left.items():
         if k in kind:
             kind[k] = ('actor', why)
-        pass
+        if k in combat:
+            cleft[k] = why
     # the roots
     rcards, rleft = [], []
     for k in roots:
@@ -293,8 +313,9 @@ def make(world, g, pk3, models, lightinfo):
             rleft.append((world.cls[k].name, why))
             continue
         rcards.append(rc)
-    # keep only the child cards a root or a decoration can reach (through child cards), renumbered; rebuild the looks
+    # keep only the child cards a root or a combat card can reach (through child cards), renumbered; rebuild the looks
     used, todo = set(), [kd['card'] for c in rcards for b in c['branches'] for kd in b['kids']]
+    todo += [index[k] for k in combat if k in index]
     while todo:
         i = todo.pop()
         if i in used or i < 0:
@@ -306,7 +327,7 @@ def make(world, g, pk3, models, lightinfo):
         kind[k] = ('unused', 'not reached from a root through child cards')
     index = {k: i for i, k in enumerate(keep)}
     looks.__init__(sprites, src)
-    children = [build_child(world, k, index, looks)[0] for k in keep]
+    children = [build_child(world, k, index, looks, k in combat)[0] for k in keep]
     rcards = []
     for k in roots:
         rc, why = root_card(world, k, index, kind, marks, looks, invs)
@@ -323,19 +344,41 @@ def make(world, g, pk3, models, lightinfo):
             children.append(c)
     for c in children:
         c['decor'] = decor.get(c['key'], (None, None))[0]
-    # taken over by name: the roots, the child cards only the roots spawn (directly), and every decoration card
+        c['combat'] = c['key'] in combat and c['key'] not in cleft
+    # exact: a combat card and every card it can start (through its children) plays every track, unthinned (emit.zs
+    # Accept: C_EXACT); RSQ Gore's distance density is for blood, never for BD's own fire and smoke
+    index = {c['key']: i for i, c in enumerate(children)}
+    ex, todo = set(), [index[c['key']] for c in children if c['combat']]
+    while todo:
+        i = todo.pop()
+        if i in ex:
+            continue
+        ex.add(i)
+        todo += [kd['card'] for kd in children[i]['kids'] if kd['card'] >= 0]
+    for i, c in enumerate(children):
+        c['exact'] = i in ex
+    # taken over by name: the roots, the child cards only the roots spawn (directly), every decoration card and every
+    # combat card
     STATE['byname'] = {c['key'] for c in children if g.spawners.get(c['key']) and g.spawners[c['key']] <= set(roots)}
-    STATE['byname'] |= {c['key'] for c in children if c['decor']}
+    STATE['byname'] |= {c['key'] for c in children if c['decor'] or c['combat']}
     STATE['decor'] = decor
-    STATE.update({'cards': (children, rcards, rleft, kind, marks, looks, ftypes, invs), 'pk3': pk3})
+    STATE.update({'cards': (children, rcards, rleft, kind, marks, looks, ftypes, invs), 'pk3': pk3, 'combat_key': ckey})
     return STATE['cards']
 
 
-def build_child(world, k, index, looks):
-    """A child card (RSQ Gore's drop card), or (None, why it stays BD's actor)."""
+def build_child(world, k, index, looks, combat=False):
+    """A child card (RSQ Gore's drop card), or (None, why it stays BD's actor). combat: a phase 3 card, whose loop
+    with a random way out (TinyBurningPiece) becomes one track that leaves after BD's number of passes (exit_loop)."""
     c, why = cards.drop_card(world, k, index, looks, 'fx')
     if c is None:
         return None, why
+    if combat:
+        ex, why = exit_loop(world, k, c, looks)
+        if why:
+            return None, why
+        if ex:
+            c['variants'] = [ex] + [v for v in c['variants'] if v.get('wet')]
+            c['life'] = ex['life']
     if c['land']['spot']:
         return None, 'leaves a BD actor where it lands (%s)' % c['land']['spot']
     if c['gives']:
@@ -346,6 +389,117 @@ def build_child(world, k, index, looks):
     c['key'], c['name'] = k, world.cls[k].name
     c['cat'] = 2 if re.search(r'smoke|smok|cloud|dust|mist', c['name'], re.I) else 1
     return c, None
+
+
+# ------------------------------------------------------------------ phase 3: combat
+def exit_loop(world, k, c, looks):
+    """(track, None) for a Spawn loop whose only way out is a random A_Jump at the end of each pass (BD's
+    TinyBurningPiece: CFCF A-Z 1, A_Jump(24, "StopBurning"), Loop; StopBurning plays and stops). (None, None) when the
+    class is no such loop; (None, why) when it loops in a way no track can follow.
+
+    BD's timing (cards.explore): the spawn state loses its first tick, so the FIRST pass is one tic short (B..Z, 25
+    tics) and every later pass is whole (A..Z, 26). The jump is tried at the end of each pass, out with chance/256:
+    after n passes (n >= 1, geometric) the tail starts at T1 + P * (n - 1) and the actor ends tail tics later. The
+    track holds the three parts one after another: [first pass | tail | one whole pass]; 'exit' = (chance, T1, P, tail)
+    tells the VisualThinker (emit.zs RSQGO_VT.ShowAt) how to play them, and emit.zs EmitVar draws n from BD's odds."""
+    paths = cards.explore(world, k, 'Spawn', cards.Ctx())
+    ends = sorted(p['end'][0] for p in paths)
+    if 'loop' not in ends:
+        return None, None
+    if ends == ['loop']:
+        return unrolled_loop(world, k, c, looks, paths[0])
+    if ends != ['loop', 'stop']:
+        return None, 'its Spawn loops (%s): no track follows it' % '/'.join(ends)
+    if c['kids']:
+        return None, 'its loop spawns'
+    lp = [p for p in paths if p['end'][0] == 'loop'][0]
+    sp = [p for p in paths if p['end'][0] == 'stop'][0]
+    if lp['end'][1] - lp['end'][2] != 0:
+        return None, 'its loop goes back to a state after its first'
+    # the body must show the same each pass: no action in its states but the closing A_Jump
+    jumps = []
+    for st in lp['steps']:
+        act = (world.cls[st[0]].states.S[st[1]]['action'] or '').strip()
+        if not act:
+            continue
+        if re.match(r'(?i)^a_jump\s*\(\s*\d+\s*,\s*"?\w+"?\s*\)$', act):
+            jumps.append(act)
+            continue
+        return None, 'its loop body acts (%s): a pass may differ from the last' % act
+    m = re.match(r'(?i)^a_jump\s*\(\s*(\d+)', jumps[-1]) if len(jumps) == 1 else None
+    if not m:
+        return None, 'its loop has %d random ways out' % len(jumps)
+    chance = int(m.group(1))
+    if chance <= 0 or chance >= 256 or abs(sp['w'] - chance / 256.0) > 1e-6:
+        return None, 'its way out is weighted %.4f (A_Jump %d)' % (sp['w'], chance)
+    trans = c.get('trans', '')
+    vs = cards.variant_of(looks, trans, cards.timeline(world, k, sp))
+    t1 = lp['end'][1]                       # the first pass, one tic short
+    if not vs or vs['start'] != 0 or vs['life'] <= t1:
+        return None, 'its way out shows nothing after the first pass'
+    tail = vs['life'] - t1
+    # one whole pass: the loop's states with their full tics (no first-tick loss)
+    steps, t = [], 0
+    for st in lp['steps']:
+        s = world.cls[st[0]].states.S[st[1]]
+        tics = s['tics']
+        if tics[0] != tics[1] or tics[0] < 0:
+            return None, 'random or endless tics in its loop'
+        steps.append((st[0], st[1], t, tics, False, None, True))
+        t += tics[0]
+    per = t
+    vw = cards.variant_of(looks, trans, cards.timeline(world, k, {'w': 1.0, 'steps': steps, 'end': ('stop', per)}))
+    if not vw or vw['start'] != 0 or per <= 0:
+        return None, 'a whole pass shows nothing'
+    kf = [x for x in vs['kf'] if x[0] < t1 + tail]
+    # pad the whole pass to its full length: a hidden stretch at its end shows as hidden
+    kf += [(t1 + tail + x[0],) + tuple(x[1:]) for x in vw['kf']]
+    if vw['life'] < per:
+        kf.append((t1 + tail + vw['life'], -1, 0.0, 0.0, 0.0, False))
+    v = {'start': 0, 'life': t1 + tail + per, 'kf': kf, 'loop_from': 0, 'loop_per': 0, 'w': 1.0,
+         'exit': (chance, t1, per, tail)}
+    return v, None
+
+
+def unrolled_loop(world, k, c, looks, lp):
+    """(track, None) for a Spawn that loops with no way out: written out pass after pass, each with its actions
+    (BD's ExplosionParticle: SPKO B 2 A_FadeOut(0.04), Loop -- each pass fades it more, and A_FadeOut removes it at
+    alpha 0), so the track ends where BD's actor is removed. A loop that never removes itself is played only by a
+    missile (it ends where it meets a floor or a wall: emit.zs Process), to the cap. (None, why) otherwise."""
+    if c['kids']:
+        return None, 'its loop spawns'
+    t_end, per0 = lp['end'][1], lp['end'][2]
+    body = [st for st in lp['steps'] if st[2] >= t_end - per0]
+    if not body:
+        return None, 'an empty loop'
+    steps = list(lp['steps'])
+    t = t_end
+    while t <= cards.LIFE_CAP + 64:
+        for st in body:
+            s = world.cls[st[0]].states.S[st[1]]
+            tics = s['tics']
+            if tics[0] != tics[1] or tics[0] < 0:
+                return None, 'random or endless tics in its loop'
+            steps.append((st[0], st[1], t, tics, False, None, False))
+            t += tics[0]
+        if t == t_end:
+            return None, 'a loop of 0-tic states'
+    tl = cards.timeline(world, k, {'w': 1.0, 'steps': steps, 'end': ('stop', t)})
+    fl = world.flags(k)
+    if not tl['removed']:
+        if not (c['missile'] and not c['noclip'] and not c['nointeraction']):
+            return None, 'loops forever (it is no missile that ends where it lands)'
+        tl['end_t'] = min(tl['end_t'], cards.LIFE_CAP)
+    # (its `waterlevel > 1` test is BD's under-water branch: the card's wet tracks, picked by the water it spawns in)
+    ev = [e for e in tl['events'] if e[0] != 'water']
+    if ev:
+        return None, 'its loop does something (%s)' % ev[0][0]
+    v = cards.variant_of(looks, c.get('trans', ''), tl)
+    if not v:
+        return None, 'its loop shows nothing'
+    v['w'] = 1.0
+    v['loop_from'] = v['loop_per'] = 0
+    return v, None
 
 
 # ------------------------------------------------------------------ phase 2: decorations
@@ -408,13 +562,17 @@ def decor_candidates(world, g, models, lightinfo, claimed, roots):
     """{key: (kind, note)} of the classes decorations and pickups spawn that RSQ FX culls: 'oneshot' (a child that
     ends: BD's own actor, made only where some player could see it) or 'persist' (a still child that loops forever: an
     emitter keeps BD's own actor there only while some player could see it). And {key: why} for those left to BD.
-    Why BD's actors and not tracks: fx_decor.zs's header (rig 2026-12-03)."""
+    Why BD's actors and not tracks: fx_decor.zs's header (rig 2026-12-03). Third: {key: [the decoration classes that
+    spawn it]}."""
     bases = [k for k in world.order if is_decor_base(world, g, k)]
     cands = []
+    by = {}
     for b in bases:
         for c in sorted(idle_spawns(world, g, b)):
-            if c in world.cls and c not in cands and c not in roots and not world.cls[c].replaces:
-                cands.append(c)
+            if c in world.cls and c not in roots and not world.cls[c].replaces:
+                by.setdefault(c, set()).add(world.cls[b].name)
+                if c not in cands:
+                    cands.append(c)
     out, left = {}, {}
     for k in cands:
         kk = classify(world, k, models, lightinfo, claimed, g)
@@ -463,7 +621,9 @@ def decor_candidates(world, g, models, lightinfo, claimed, roots):
             out[k] = ('oneshot', note)
         else:
             left[k] = 'its Spawn ends %s (neither a plain loop nor a stop)' % '/'.join(sorted(ends))
-    return out, left
+    # the decorations that spawn each one: only their children are culled by sight; the same class from anything else
+    # (a rocket's smoke, a fight's flare) is never culled (fx_decor.zs RunDecor: the child's target is its spawner)
+    return out, left, {k: sorted(by[k], key=str.lower) for k in out}
 
 
 def phase2_claims():
@@ -588,6 +748,18 @@ def bake_name(n):
     return 'RSQFX' + s
 
 
+def bd_lumps(looks, root):
+    """Every frame a track shows is BD's own sprite lump, by name (fx.zs FxTex: the sprite namespace, the last pack
+    that has it -- exactly what BD's actor shows). No copy of ours: a cut copy (graphics/rsqfx until phase 3) filtered
+    its edges against a different border than BD's lump and drew a fire a shade paler (rig, 2026-12-03). The old
+    folder is removed."""
+    folder = os.path.join(root, BAKE_DIR)
+    if os.path.isdir(folder):
+        import shutil
+        shutil.rmtree(folder)
+    return {key: key[0] for key in looks.texlist}
+
+
 def write_bakes(looks, root):
     """Every frame a track shows: BD's own frame, untranslated, cut to its opaque box with its offsets kept (as RSQ
     Gore's cards.write_bakes). The folder is ours: stale files are removed."""
@@ -633,11 +805,13 @@ def rr(r):
 def write_zscript(children, rcards, marks, looks, plan, ftypes, invs, path, bdn, excl):
     L = []
     w = L.append
-    w('// RSQ FX phase 1 cards (bullet impacts) -- GENERATED by Gore/tools/gen_fx.py (fx_cards.py) from %s. Never hand-edit.' % bdn)
+    w('// RSQ FX cards (phase 1 bullet impacts, 2 decorations, 3 combat) -- GENERATED by Gore/tools/gen_fx.py (fx_cards.py) from %s. Never hand-edit.' % bdn)
     w('//')
     w('// 1. Classes: RSQGO_K_<BD class> for each root (RicoChet ...) and each child card only the roots spawn: RSQ Gore\'s')
     w('//    manager takes them over by name (RSQGO_Data.byName), behind rsqgo_fx_impacts. RSQFX_Mark* are the bullet marks.')
     w('//    Phase 2: RSQGO_K_<class> : RSQFX_DecorCard for what decorations and pickups spawn, behind rsqgo_fx_decor.')
+    w('//    Phase 3: RSQGO_K_<class> : RSQFX_Card for BD\'s fire, smoke and trails in a fight (FxCardInfo group 3, behind')
+    w('//    rsqgo_fx_combat; category C_EXACT: every track plays, flown by fx_exact.zs), rig-proven per tic.')
     w('// 2. RSQGO_Data.BuildFx(): the cards, appended after RSQ Gore\'s own (texture and card numbers are offsets from')
     w('//    t0 / c0, where Gore\'s end). Child cards are RSQ Gore drop cards (Process plays them); roots are impact cards')
     w('//    (fx.zs RunImpact): per branch (air / floor / a liquid floor type) BD\'s odds, its track, child cards, marks,')
@@ -671,7 +845,7 @@ def write_zscript(children, rcards, marks, looks, plan, ftypes, invs, path, bdn,
     w('\t\tint c0 = cName.Size();')
     w('\t\tint t0 = tTex.Size();')
     for key in looks.texlist:
-        w('\t\tAddTex(%s);   // %s' % (zstr(plan[key]), key[0]))
+        w('\t\tFxTex(%s);' % zstr(plan[key]))
     for ty, (tex, inv) in enumerate(ftypes):
         w('\t\tFxFloorTex(%s, %d);   // %s' % (zstr(tex), [x.lower() for x in invs].index(inv.lower()), inv))
     for k, mp in sorted(marks.items(), key=lambda kv: kv[1]['kind']):
@@ -681,13 +855,18 @@ def write_zscript(children, rcards, marks, looks, plan, ftypes, invs, path, bdn,
     for i, c in enumerate(allc):
         land = c.get('land', {'spot': '', 'sound': '', 'splash': [], 'wallsplash': []})
         w('\t\t// %d %s' % (i, c['name']))
-        w('\t\tAddCard(%d, %d, %s, %s, %s, %s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s, %s, %s);' % (
-            c['kind'], c.get('cat', 0), zstr(c['name']), f(c['speed']), f(c['grav']), 'true' if c['missile'] else 'false',
+        w('\t\tAddCard(%d, %s, %s, %s, %s, %s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s, %s, %s);' % (
+            c['kind'], 'C_EXACT' if c.get('exact') else str(c.get('cat', 0)), zstr(c['name']), f(c['speed']), f(c['grav']), 'true' if c['missile'] else 'false',
             'true' if c['noclip'] else 'false', c['style'], zstr(c['decal']), zstr(land['spot']), c.get('life', 1),
             zstr(land['sound']), f(c['radius']), 'true' if c.get('stopmove') else 'false',
             'true' if c['nointeraction'] else 'false', c['bmask'], f(c['wallbf']), f(c['bf']), f(c['mass'])))
-        # its switch (1 bullet impacts, 2 decorations) and, for a decoration card, how it plays (1 one-shot, 2 a loop)
-        w('\t\tFxCardInfo(%d, %d);' % (2 if c.get('decor') else 1, {'oneshot': 1, 'persist': 2}.get(c.get('decor'), 0)))
+        # its switch (1 bullet impacts, 2 decorations, 3 combat), for a decoration card how it plays (1 one-shot, 2 a
+        # loop), and flags (1: exact, every track unthinned; 2: a combat card, its tracks play in a fight)
+        w('\t\tFxCardInfo(%d, %d, %d);' % (2 if c.get('decor') else (3 if c.get('combat') else 1),
+                                          {'oneshot': 1, 'persist': 2}.get(c.get('decor'), 0),
+                                          (1 if c.get('exact') else 0) | (2 if c.get('combat') else 0)))
+        for b in STATE.get('decor_bases', {}).get(c['key'], []) if c.get('decor') else []:
+            w('\t\tFxDecorBase(%s);' % zstr(b))
         if c['kind'] == K_IMPACT:
             w('\t\tFxRoot();')
             for b in c['branches']:
@@ -711,6 +890,9 @@ def write_zscript(children, rcards, marks, looks, plan, ftypes, invs, path, bdn,
             continue
         for v in c['variants']:
             w('\t\tAddVar(%s%s);' % (cards.vargs(v), ', true' if v.get('wet') else ''))
+            if v.get('exit'):
+                w('\t\tFxVarExit(%d, %d, %d, %d);   // BD\'s random way out of its loop: A_Jump(%d) each pass' % (
+                    v['exit'] + (v['exit'][0],)))
             kf_lines(w, v)
         for v in land['splash']:
             w('\t\tAddSplash(%s, %d);' % (cards.vargs(v), v.get('grp', -1)))
@@ -781,7 +963,7 @@ def write_modeldef(marks, models, path, bdn):
 
 
 def write_summary(children, rcards, rleft, kind, marks, looks, ftypes, invs, excl, path, bdn, world):
-    L = ['RSQ FX phase 1 cards (bullet impacts) -- GENERATED by Gore/tools/gen_fx.py (fx_cards.py) from %s. Never hand-edit.' % bdn, '']
+    L = ['RSQ FX cards (phase 1 bullet impacts, 2 decorations, 3 combat) -- GENERATED by Gore/tools/gen_fx.py (fx_cards.py) from %s. Never hand-edit.' % bdn, '']
     L.append('== Roots (taken over by name): %d' % len(rcards))
     for c in rcards:
         L.append('  %s' % c['name'])
@@ -828,25 +1010,40 @@ def write_summary(children, rcards, rleft, kind, marks, looks, ftypes, invs, exc
     for k, why in sorted(STATE.get('decor_left', {}).items(), key=lambda kv: world.cls[kv[0]].name.lower()):
         L.append('  %-28s %s' % (world.cls[k].name, why))
     L.append('')
+    L.append('== Phase 3: BD\'s fire, smoke, explosion flares and trails in a fight, taken over by name (behind '
+             'rsqgo_fx_combat): tracks, exact flight (fx_exact.zs), rig-proven per tic (tools/fx_combat_proof.txt)')
+    for c in children:
+        if c.get('combat'):
+            ex = [v['exit'] for v in c['variants'] if v.get('exit')]
+            L.append('  %-28s %s; %d track(s), life %d%s%s' % (
+                c['name'], 'a decoration class too (sight culled only from a decoration)' if c.get('decor') else 'by name',
+                len([v for v in c['variants'] if not v.get('wet')]), c['life'],
+                ('; random way out: A_Jump(%d) after each pass (first %d, then %d tics), tail %d' % ex[0]) if ex else '',
+                ('; kids ' + ', '.join(k['cls'] for k in c['kids'])) if c['kids'] else ''))
+    L.append('== Phase 3: candidates the simulator cannot play (they stay BD\'s)')
+    for k, why in sorted(STATE.get('combat_refused', {}).items(), key=lambda kv: world.cls[kv[0]].name.lower()):
+        L.append('  %-28s %s' % (world.cls[k].name, why))
+    L.append('')
     L.append('== BD\'s floor types (SPLASH.acs BDCheckFloorType, in order): %s' % (
         '; '.join('%s=%s' % x for x in ftypes) or 'NOT FOUND'))
-    L.append('== Baked frames: %d (graphics/rsqfx); sprite frames not found: %s' % (
+    L.append('== Frames: %d of BD\'s own sprite lumps; sprite frames not found: %s' % (
         len(looks.texlist), ', '.join(sorted(looks.missing)) or 'none'))
     with open(path, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(L) + '\n')
 
 
 def write_phase1(world, g, rows, pk3, models, lightinfo, root):
-    children, rcards, rleft, kind, marks, looks, ftypes, invs = make(world, g, pk3, models, lightinfo)
+    children, rcards, rleft, kind, marks, looks, ftypes, invs = make(world, g, pk3, models, lightinfo,
+                                                                     set(STATE.get('combat_key', ())))
     excl = set(STATE.get('byname', ()))
     number_jobs(rcards)
     bdn = gen_fx.pack_names(pk3)
     for rel in (ZS_OUT, SUMMARY_OUT):
         os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
-    plan = write_bakes(looks, root)
+    plan = bd_lumps(looks, root)
     write_zscript(children, rcards, marks, looks, plan, ftypes, invs, os.path.join(root, ZS_OUT), bdn, excl)
     write_modeldef(marks, models, os.path.join(root, MODELDEF_OUT), bdn)
     write_summary(children, rcards, rleft, kind, marks, looks, ftypes, invs, excl, os.path.join(root, SUMMARY_OUT), bdn,
                   world)
-    return [os.path.join(root, ZS_OUT), os.path.join(root, BAKE_DIR), os.path.join(root, MODELDEF_OUT),
+    return [os.path.join(root, ZS_OUT), os.path.join(root, MODELDEF_OUT),
             os.path.join(root, SUMMARY_OUT)]

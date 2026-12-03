@@ -44,6 +44,8 @@ OptionMenu "RSQGO_Options"
 	Option "Bullet Impacts", "rsqgo_fx_impacts", "OnOff"
 	// tip: The flares, sparks, smoke and torch flames of the map's decorations exist only where a player could see them; Off is Brutal Doom's own.
 	Option "Decorations", "rsqgo_fx_decor", "OnOff"
+	// tip: The flame trails, sparks, smoke and debris of a fight that fly clear of what spawns them play as light visual effects with the same look, never culled; Off is Brutal Doom's own.
+	Option "Fire And Smoke", "rsqgo_fx_combat", "OnOff"
 	// tip: Monster bullets fly on one trace a tic and Brutal Doom's own bullet takes over just before each hit, so every hit is Brutal Doom's; Off is Brutal Doom's own the whole way.
 	Option "Monster Rounds", "rsqgo_rounds", "OnOff"
 	// tip: A monster's hitscan flies as a visible round you can step away from, as in NoMoreHitscans; Off fires it instantly, as the engine does.

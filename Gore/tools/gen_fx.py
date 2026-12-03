@@ -11,7 +11,7 @@ after it (its decorations replace BD's and spawn their own flames). Writes (neve
     Gore/generated/fx_takeover_summary.txt  counts per family / category / phase, what stays an actor and why, lights,
                                             the classes RSQ Gore and RSQ Score already claim (never claimed here)
     Gore/zscript/rsqgo/fx_cards.zs          phase 1 cards (fx_cards.py)
-    Gore/graphics/rsqfx/RSQFXnnn.png        phase 1: every frame a track shows, cut from BD's own sprite (colour never baked)
+    (no frames of ours: a track shows BD's own sprite lump by name, fx.zs FxTex; graphics/rsqfx is gone since phase 3)
     Gore/MODELDEF.fx                        phase 1: BD's bullet-hole model blocks, renamed to our mark classes
     Gore/generated/fx_cards_summary.txt     phase 1: what each card does, what is left to BD and why
 
@@ -37,6 +37,7 @@ exact-name takeover set (Score/zscript/rsscore/head.zs FROM[]). Those are listed
 
 Deterministic: rows sorted by family, category, then class name (case-insensitive).
 """
+import functools
 import os
 import re
 import sys
@@ -167,9 +168,25 @@ def acs_text(pk3):
 
 
 # ------------------------------------------------------------------ claims of the other mods
+ROUNDS_ZS = os.path.join(GORE, 'zscript', 'rsqgo', 'rounds.zs')
+
+
+@functools.lru_cache(maxsize=None)
+def rounds_claims():
+    """BD's tracer bullets Monster Rounds takes over (Gore/zscript/rsqgo/rounds.zs RdBuild's names[]), lower case:
+    RSQ FX never claims them."""
+    try:
+        t = open(ROUNDS_ZS, encoding='utf-8').read()
+    except OSError:
+        return set()
+    m = re.search(r'names\[\]\s*=\s*\{([^}]*)\}', t)
+    return {x.lower() for x in re.findall(r"'(\w+)'", m.group(1))} if m else set()
+
+
 def gore_claims():
-    """Every class RSQ Gore's own generated table lists (any phase, any owner), lower case."""
-    out = set()
+    """Every class RSQ Gore's own generated table lists (any phase, any owner), and Monster Rounds' tracer bullets
+    (rounds_claims), lower case."""
+    out = set(rounds_claims())
     try:
         with open(GORE_TABLE, encoding='utf-8') as fh:
             for ln in fh:
@@ -349,9 +366,44 @@ def stays_reason(world, g, k, models):
             if not ACS_OK.match(m.group(1)):
                 why.append('ACS (%s)' % m.group(1))
                 break
+    if k in puff_set(world):
+        why.append('a hitscan puff (%s)' % puff_set(world)[k])
     if k in models:
         why.append('drawn by a MODELDEF model')
     return '; '.join(why) or None
+
+
+PUFF_CALLS = re.compile(r'\b(A_FireBullets|A_CustomBulletAttack|A_RailAttack|A_CustomRailgun|A_CustomPunch|A_LineAttack|'
+                        r'A_Saw|A_BulletAttack|A_FireProjectile|LineAttack|A_CustomComboAttack)\s*\(([^)]*(?:\([^)]*\)[^)]*)*)\)', re.I)
+PUFF_FLAGS = ('puffonactors', 'alwayspuff', 'puffgetsowner')     # (BD sets BLOODLESSIMPACT on plain effects too)
+_PUFFS = {}
+
+
+def puff_set(world):
+    """{key: why} of every class an attack uses as its puff (named in a hitscan / rail / punch / saw call) or flagged as
+    one: the engine's attack spawns it and reads it (damage type, flags), so it must stay BD's own class."""
+    if id(world) in _PUFFS:
+        return _PUFFS[id(world)]
+    out = {}
+    low = {world.cls[k].name.lower(): k for k in world.order}
+    for k in world.order:
+        st = world.cls[k].states
+        if st is None:
+            continue
+        for s in st.S:
+            for m in PUFF_CALLS.finditer(s.get('action') or ''):
+                for q in re.findall(r'"([^"]+)"', m.group(2)):
+                    kk = low.get(q.lower())
+                    if kk is not None:
+                        out.setdefault(kk, 'named in %s' % m.group(1))
+    for k in world.order:
+        fl = world.flags(k)
+        for f in PUFF_FLAGS:
+            if fl.get(f):
+                out.setdefault(k, '+%s' % f.upper())
+                break
+    _PUFFS[id(world)] = out
+    return out
 
 
 def damage_of(world, k):
@@ -381,8 +433,17 @@ def read_damage(world, pk3):
         body = t[m.end():j]
         sb = re.search(r'(?i)\bstates\b', body)
         props = body[:sb.start()] if sb else body
-        dm = re.search(r'(?im)^\s*damage\s+\(?\s*(\d+)', props)
-        a._damage = int(dm.group(1)) if dm else None
+        # Damage N, or an expression: BD writes Damage (random(40, 40)); any expression but a plain 0 deals damage
+        dm = re.search(r'(?im)^\s*damage\s+([^\n;]+)', props)
+        if not dm:
+            a._damage = None
+            continue
+        v = dm.group(1).strip()
+        if re.match(r'^\d+$', v):
+            a._damage = int(v)
+        else:
+            nums = [int(x) for x in re.findall(r'\d+', v)]
+            a._damage = max(nums) if nums else 1
 
 
 def lights_of(world, g, k, objects, lights):
@@ -449,7 +510,8 @@ def build(pk3):
             continue
         a = world.cls[k]
         if k in gore or k in score:
-            skipped.append((a.name, fam[k], 'RSQ Score' if k in score else 'RSQ Gore'))
+            skipped.append((a.name, fam[k], 'RSQ Score' if k in score else (
+                'Monster Rounds' if k in rounds_claims() else 'RSQ Gore')))
             continue
         stays = stays_reason(world, g, k, models)
         lt = lights_of(world, g, k, objects, lights)
@@ -506,7 +568,121 @@ def build(pk3):
     forder = {f: i for i, f in enumerate(FAMILIES)}
     corder = {c: i for i, c in enumerate(CATEGORIES)}
     rows.sort(key=lambda r: (forder[r['family']], corder[r['category']], r['class'].lower()))
+    phase3(world, g, rows, pk3, models, (lights, objects))
     return world, g, rows, skipped, models, (lights, objects)
+
+
+# ------------------------------------------------------------------ phase 3: combat (fire, smoke, explosions, trails)
+PROOF = os.path.join(GORE, 'tools', 'fx_combat_proof.txt')
+
+
+def read_proof(path=PROOF):
+    """{class name lower: (result, evidence)} from the rig proof (Gore/tools/fx_combat_proof.txt, written by
+    tools/fx_combat_proof.py from rig runs: a class is taken over only with result 'pass')."""
+    out = {}
+    if os.path.isfile(path):
+        for ln in open(path, encoding='utf-8'):
+            if ln.startswith('#') or not ln.strip():
+                continue
+            f = ln.rstrip('\n').split('\t')
+            if len(f) >= 3:
+                out[f[0].lower()] = (f[1], f[2])
+    return out
+
+
+def combat_candidates(world, g, rows):
+    """The classes phase 3 may take over: every phase 3 row (fire, smoke, explosions, trails, flares, sparks) that
+    nothing keeps BD's (no play flag, damage, inventory, ACS, model, puff, shown light), and every phase 2 decoration
+    class that something other than a decoration spawns too (a rocket's ExplosionSmoke, a fight's RedFlare)."""
+    import fx_cards
+    dec = fx_cards.STATE.get('decor_bases', {})
+    low = {world.cls[k].name.lower(): k for k in world.order}
+    out = []
+    for r in rows:
+        k = r['key']
+        if r['phase'] == '3' and r['owner'] == 'fx' and r['plan'] == 'phase 3':
+            out.append(k)
+        elif r['plan'].startswith('phase 2: taken over by name') and k in dec:
+            bases = {low.get(b.lower()) for b in dec[k]}
+            if set(g.spawners.get(k, ())) - bases:
+                out.append(k)
+    return out
+
+
+def stays_in_place(world, g, k):
+    """Why class k would stand where its spawner stands (inside the rocket, fireball or explosion that spawns it), or
+    None when it flies clear: every spawn call gives it a velocity (A_SpawnItemEx's, or A_CustomMissile /
+    A_SpawnProjectile with a Speed), or it falls. A VisualThinker inside another sprite or model is drawn hidden (rig,
+    2026-12-03: a rocket's RocketFlare, a lamp's LensFlareAlt), so such a class stays BD's."""
+    import fx_cards
+    fl = world.flags(k)
+    if not (fl.get('nogravity') or fl.get('nointeraction')) and cards.fnum(world.pval(k, 'gravity'), 1.0) > 0:
+        return None
+    speed = cards.fnum(world.pval(k, 'speed'), 0.0)
+    for b in sorted(g.spawners.get(k, ())):
+        if b not in world.cls:
+            return 'spawned by %s' % b
+        for func, args in fx_cards.spawn_calls(world, g, b, k):
+            if func in ('a_custommissile', 'a_spawnprojectile', 'a_firecustommissile'):
+                if speed == 0:
+                    return '%s spawns it with no speed (Speed 0)' % world.cls[b].name
+            elif func == 'a_spawnitemex':
+                v = [cards.rng(x) for x in (args + [''] * 8)[3:6]]
+                if all(x == (0.0, 0.0) for x in v):
+                    return '%s spawns it with no velocity' % world.cls[b].name
+            else:
+                return '%s spawns it in place (%s)' % (world.cls[b].name, func)
+    return None
+
+
+def phase3(world, g, rows, pk3, models, lightinfo):
+    """Phase 3 cards (fx_cards.make with the proven combat set) and the rows' plans."""
+    import fx_cards
+    cands = combat_candidates(world, g, rows)
+    # what never flies clear of its spawner stays BD's (the rule for phase 3: only effects that leave their source)
+    inplace = {k: stays_in_place(world, g, k) for k in cands}
+    inplace = {k: v for k, v in inplace.items() if v}
+    cands = [k for k in cands if k not in inplace]
+    proof = read_proof()
+    if os.environ.get('RSQFX_PROVE_ALL') == '1':        # a rig test build: every candidate (fx_combat_proof.py)
+        take = set(cands)
+    else:
+        take = {k for k in cands if proof.get(world.cls[k].name.lower(), ('', ''))[0] == 'pass'}
+    # every candidate the simulator can play (what fx_combat_proof.py tests), then the cards with the ones taken
+    fx_cards.make(world, g, pk3, models, lightinfo, set(cands))
+    playable = {c['key'] for c in fx_cards.STATE['cards'][0] if c.get('combat')}
+    refused = dict(fx_cards.STATE.get('combat_left', {}))
+    fx_cards.make(world, g, pk3, models, lightinfo, take & playable)
+    fx_cards.STATE['combat_playable'] = playable
+    fx_cards.STATE['combat_refused'] = refused
+    taken = {c['key'] for c in fx_cards.STATE['cards'][0] if c.get('combat')}
+    for r in rows:
+        k = r['key']
+        if k in inplace:
+            note = ('stays BD\'s (it stays where its spawner is, inside its sprite or model, where a VisualThinker is '
+                    'drawn hidden: %s)' % inplace[k])
+            if r['phase'] == '3':
+                r['plan'] = 'phase 3: ' + note
+                r['owner'] = 'bd'
+            else:
+                r['plan'] += '; in a fight (not from a decoration): BD\'s own actor, never culled'
+            continue
+        if k not in cands:
+            continue
+        pr = proof.get(r['class'].lower())
+        if k in taken:
+            note = 'taken over by name; a VisualThinker track, rig-proven (%s)' % (pr[1] if pr else 'test build')
+        elif k in refused:
+            note = 'stays BD\'s (%s)' % refused[k]
+        elif pr and pr[0] != 'pass':
+            note = 'stays BD\'s (rig: %s)' % pr[1]
+        else:
+            note = 'stays BD\'s (not rig-checked)'
+        if r['phase'] == '3':
+            r['plan'] = 'phase 3: ' + note
+            r['owner'] = 'fx' if k in taken else 'bd'
+        else:
+            r['plan'] += '; in a fight (not from a decoration): ' + ('phase 3 track' if k in taken else 'BD\'s own actor, never culled')
 
 
 # Doom 2's decoration things (the classes BD's decorations replace by `replaces`): any thing that is not a monster,

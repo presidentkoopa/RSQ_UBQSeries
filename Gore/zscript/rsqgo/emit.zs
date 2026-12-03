@@ -287,6 +287,12 @@ extend class RSQGO_Manager
 		bool flies = d.cMissile[c] && !d.cNoclip[c] && !d.cNoInter[c] &&
 			(!pure || draw || d.cDropKids[c] || (d.cVarN[c] == 0 && d.cDecal[c] != ""));
 		double sink = water ? -WATER_SINK * clamp(d.cMass[c], 1, 4000) / 100 : 0;
+		// RSQ FX's exact cards fly as the engine moves BD's actor (fx_exact.zs)
+		if (flies && !water && d.cCat[c] == RSQGO_Data.C_EXACT)
+		{
+			ProcessExact(c, src, p0, v0, ang, delay, depth, g, v, draw, pure, uw);
+			return;
+		}
 		Vector3 ps = p0;
 		Vector3 vs = v0;
 		int tS = 0;                 // the tick this segment starts from ps / vs (after a bounce: the tick after it)
@@ -837,7 +843,9 @@ extend class RSQGO_Manager
 		let d = data;
 		int start = d.vStart[v];
 		int t1 = max(tS, start);
-		int tEnd = start + d.vLife[v];
+		// a loop with BD's random way out (RSQ FX): its life drawn from BD's odds (fx.zs FxExitLife)
+		int x = d.FxExit(v);
+		int tEnd = start + (x >= 0 ? FxExitLife(x) : d.vLife[v]);
 		if (tE >= 0) tEnd = min(tEnd, tE);
 		if (tEnd <= t1) return;
 		int first = t1 - start + skip;
@@ -906,9 +914,12 @@ extend class RSQGO_Manager
 		if (!own) tr = ClassTrans(c);
 		int k0 = d.vKf0[v];
 		if (d.vKfN[v] <= 0) return;
+		// RSQ FX's exact cards (BD's own fire and smoke in a fight, fx.zs C_EXACT) show exactly where BD's actor would:
+		// no near cut, no draw-order nudge, at rest on the floor itself
+		bool exact = d.cCat[c] == RSQGO_Data.C_EXACT;
 		// Never in the viewer's face (cosmetic, per machine): nothing spawns within NEAR_CUT of this machine's eye.
 		CosmeticFrame();
-		if (camOk && (p - camPos).Length() < NEAR_CUT)
+		if (!exact && camOk && (p - camPos).Length() < NEAR_CUT)
 		{
 			statCulled++;
 			return;
@@ -917,7 +928,7 @@ extend class RSQGO_Manager
 		// spawned on it each tic, hide it): the newer actor wins the tie. Our VisualThinkers all go to the engine's
 		// translucent list, sorted by distance, where float drift decides a tie. So each generation stands a hair
 		// nearer along this machine's line of sight (0.05 units a generation: no visible shift, cosmetic only).
-		if (camOk && vtDepth > 0)
+		if (!exact && camOk && vtDepth > 0)
 		{
 			Vector3 dc = camPos - p;
 			double dl = dc.Length();
@@ -930,6 +941,7 @@ extend class RSQGO_Manager
 		// a non-missile (SuperGore) and a NOCLIP missile come to rest on the floor; only a non-missile slides to a stop
 		bool rest = (!d.cMissile[c] || d.cNoclip[c]) && !d.cNoInter[c];
 		vt.StartTrack(d, v, life, first, g, rest, !d.cMissile[c], water, sink, water ? WaterFriction(p) : 1);
+		vt.exactRest = exact;
 		int left = life - first;
 		if (ring.Size() == RING_SIZE && left > 0)
 		{
@@ -944,6 +956,9 @@ extend class RSQGO_Manager
 	bool Accept(Vector3 p, int cat, bool puff)
 	{
 		CosmeticFrame();
+		// RSQ FX's exact cards (BD's own fire, smoke and trails in a fight: fx.zs C_EXACT) play every track; their top
+		// card already checked the room (fx.zs FxRoom) or it would have been BD's actor
+		if (cat == RSQGO_Data.C_EXACT) return true;
 		if (live >= capNow) { statCulled++; return false; }
 		if (puff) return true;
 		double f = densNow;
@@ -1170,6 +1185,9 @@ extend class RSQGO_Manager
 class RSQGO_VT : VisualThinker
 {
 	int trk, age, life, kf, kfFirst, kfEnd, shown, loopFrom, loopPer;
+	int exT1, exPer, exTail;            // RSQ FX: a loop with BD's random way out (fx.zs FxVarExit), exPer 0: none
+	bool exactRest;                     // RSQ FX exact: lands as BD's actor does (p_mobj.cpp P_ZMovement: within 2
+	                                    // units, set on floorz), not a unit above it
 	double grav, sink, wfric;
 	bool rest, slide, water, onFloor;
 	transient RSQGO_Data d;
@@ -1194,6 +1212,14 @@ class RSQGO_VT : VisualThinker
 		shown = -1;
 		loopFrom = d.vLoopFrom[v];
 		loopPer = d.vLoopPer[v];
+		int x = d.FxExit(v);
+		exPer = 0;
+		if (x >= 0)
+		{
+			exT1 = d.fxExT1[x];
+			exPer = d.fxExPer[x];
+			exTail = d.fxExTail[x];
+		}
 		age = first - 1;
 		ShowAt(age);
 	}
@@ -1207,6 +1233,12 @@ class RSQGO_VT : VisualThinker
 			return;
 		}
 		if (loopPer > 0 && t >= loopFrom + loopPer) t = loopFrom + (t - loopFrom) % loopPer;
+		// the track is [first pass | tail | one whole pass] (fx_cards.py exit_loop); the tail starts life - tail
+		if (exPer > 0 && t >= exT1)
+		{
+			int tOut = life - exTail;
+			t = t >= tOut ? exT1 + (t - tOut) : exT1 + exTail + (t - exT1) % exPer;
+		}
 		if (t < d.fTic[kf]) kf = kfFirst;
 		while (kf + 1 < kfEnd && d.fTic[kf + 1] <= t) kf++;
 		if (kf == shown) return;
@@ -1249,7 +1281,9 @@ class RSQGO_VT : VisualThinker
 		ShowAt(age);
 		// the engine's order for an actor: xy friction on the floor (P_XYMovement, not for a missile), the move, then
 		// gravity (p_mobj.cpp); the same as cards.py's track timing
-		if (onFloor && slide)
+		// (RSQ FX exact: the engine's order, the move first and the floor friction after it: p_mobj.cpp P_XYMovement)
+		bool fricAfter = exactRest && onFloor && slide;
+		if (onFloor && slide && !exactRest)
 		{
 			if (abs(Vel.X) < 1. / 16 && abs(Vel.Y) < 1. / 16) { Vel.X = 0; Vel.Y = 0; }
 			else
@@ -1262,6 +1296,18 @@ class RSQGO_VT : VisualThinker
 			}
 		}
 		Super.Tick();
+		if (fricAfter)
+		{
+			if (abs(Vel.X) < 1. / 16 && abs(Vel.Y) < 1. / 16) { Vel.X = 0; Vel.Y = 0; }
+			else
+			{
+				double fr = 0.90625;
+				double mf;
+				if (CurSector) { [fr, mf] = CurSector.GetFriction(Sector.floor); }
+				Vel.X *= fr;
+				Vel.Y *= fr;
+			}
+		}
 		if (water)
 		{
 			Vel.Z = RSQGO_Manager.SinkStep(Pos.Z, Vel.Z, FloorHere(), sink) * wfric;
@@ -1273,7 +1319,7 @@ class RSQGO_VT : VisualThinker
 				double fz = FloorHere();
 				if (Pos.Z <= fz + RSQGO_Manager.STEP_FLOOR)
 				{
-					Pos.Z = fz + 1;
+					Pos.Z = fz + (exactRest ? 0 : 1);
 					if (Vel.Z < 0) Vel.Z = 0;
 					onFloor = true;
 				}

@@ -76,7 +76,7 @@ README.md zscript graphics`). Load it after Brutal Doom 22 and XMVE. Without BD 
 ## RSQ FX (Brutal Doom's non-gore effects), added 2026-12-03
 
 RSQ FX lives inside RSQ Optimization (one pk3, one manager): `zscript/rsqgo/fx.zs` (runtime, hand-written),
-`zscript/rsqgo/fx_cards.zs`, `graphics/rsqfx/`, `MODELDEF.fx` (generated). Its classes are `RSQFX_*` and
+`zscript/rsqgo/fx_cards.zs`, `MODELDEF.fx` (generated; tracks show BD's own sprite lumps by name, no copies). Its classes are `RSQFX_*` and
 `RSQGO_K_<BD class>` (the same naming as Gore's cards); its cvars `rsqgo_fx_*`.
 
 | Phase | Content | Status |
@@ -84,7 +84,7 @@ RSQ FX lives inside RSQ Optimization (one pk3, one manager): `zscript/rsqgo/fx.z
 | 0 | Generator, table, lint for the three families (impacts, decorations, fire/smoke/explosions/trails) | **built** |
 | 1 | Bullet impacts: RicoChet (and RicoChet50Call) replayed; bullet holes; BD's floor-type ACS as a texture test | **built**, rig-tested |
 | 2 | Map decorations (torches, candles, lamp posts, burning barrels), culled by sight and distance | **built**, rig-tested (BD's own actors in sight; `zscript/rsqgo/fx_decor.zs`) |
-| 3 | Fire, smoke, explosions, trails | not started |
+| 3 | Fire, smoke, explosions, trails that fly clear of their spawner: tracks, exact flight, never culled | **built**, rig-proven per class (`tools/fx_combat_proof.txt`; `zscript/rsqgo/fx_exact.zs`) |
 
 Tools (only BD's pk3 is needed; doom2.wad beside it is read for Doom-format patches):
 
@@ -100,6 +100,14 @@ python3 -I Gore/tools/fx_lint.py         <the same packs>   # gore_lint.py runs 
   `generated/fx_takeover_summary.txt`. It never claims a class RSQ Gore's own table or RSQ Score's set claims. Through
   **fx_cards.py** it writes phase 1: the roots' branches per floor context with BD's odds, child cards (Gore's drop
   simulator), bullet marks, BD-actor jobs (BD's own spawn calls, generated as ZScript), BD's floor-type list.
+- **Phase 3's rig proof** (`tools/fxproof/`, test only, never packed): `fx_proof.py list` takes every candidate the
+  generator can play (`RSQFX_PROVE_ALL=1`: a test build with all of them), `run <tag> 0|1` spawns each in five cases
+  (still, flying, rising, into the floor, into a wall; reps enough for its random branches) on `rigfx.wad` once as BD's
+  actor and once as our card and prints what is drawn every tic, `cmp` compares (position, frame, mirror, scale, alpha,
+  style, bright; random classes as sets of outcomes), `life_run.sh` samples 2000 lifetimes a side of each loop with a
+  random way out (Kolmogorov-Smirnov against each other and against BD's law), `proof` writes
+  `tools/fx_combat_proof.txt`. gen_fx.py takes over only the classes with result `pass` (fx_lint checks it).
+  `pic.py` takes side-by-side pictures paused on the same tic.
 - **fx_track_report.py** writes `generated/fx_track_report.txt`. **fx_lint.py** fails when the table is stale or claims
   a Gore or Score class, a by-name class shows a GLDEFS-lit frame, a baked frame is missing or unused, a hook into Gore
   is gone, or the cvars / menu rows disagree.

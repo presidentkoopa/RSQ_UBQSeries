@@ -16,6 +16,10 @@
 // clear line (one line trace; the answer kept per 64-unit cell for FX_SEEN_TICS). Every player's eye, never this
 // machine's camera alone: these are actors, so every machine must make the same ones.
 //
+// ONLY A DECORATION'S OWN CHILDREN: the same class spawned by anything else (a rocket's smoke, a fight's flare) is
+// never culled (phase 3, 2026-12-03): the card's target is its spawner (A_SpawnItemEx / A_SpawnItem set it), and only
+// a decoration that spawns that class in its idle states (fx_cards.zs FxDecorBase) counts.
+//
 // WHY BD'S OWN ACTORS AND NOT VISUALTHINKERS. Nearly everything a decoration spawns sits inside the decoration's own
 // sprite or voxel. The rig (2026-12-03, BD vs VisualThinker replays side by side) showed a VisualThinker there drawn
 // partly or wholly hidden by it (a lamp's half-transparent sprite is drawn after every VisualThinker; a torch's voxel
@@ -83,9 +87,23 @@ extend class RSQGO_Manager
 	}
 
 	// A decoration card (RSQFX_DecorCard.PostBeginPlay): a loop becomes an emitter; a one-shot becomes BD's own actor
-	// if some player could see it.
+	// if some player could see it. Only what a decoration spawns: the same class from anything else (a rocket's smoke,
+	// a fight's flare; phase 3's decision: no sight culling in a fight) is never culled -- a combat card plays its
+	// tracks (rsqgo_fx_combat, with room in the budget), anything else is BD's own actor.
 	void RunDecor(RSQGO_Card a, int c)
 	{
+		if (!data.FxFromDecor(c, a.target) || !FxDecorOn())
+		{
+			fxStatFight++;
+			if (FxCombatOn() && (data.FxFlags(c) & RSQGO_Data.FXF_COMBAT) && FxRoom())
+			{
+				a.cardNo = c;
+				RunActor(a);
+				fxStatCombat++;
+			}
+			else FxSpawnBD(a, c);
+			return;
+		}
 		fxStatDecor++;
 		if (data.FxDecorKind(c) == 2)
 		{
@@ -98,15 +116,7 @@ extend class RSQGO_Manager
 		}
 		if (!FxSeenAny(a.pos)) return;
 		fxStatDecorShown++;
-		let b = Actor.Spawn(data.cBDCls[c], a.pos, NO_REPLACE);
-		if (!b) return;
-		b.angle = a.angle;
-		b.pitch = a.pitch;
-		b.vel = a.vel;
-		b.target = a.target;
-		b.master = a.master;
-		b.tracer = a.tracer;
-		b.Translation = a.Translation;
+		FxSpawnBD(a, c);
 	}
 
 	// Once a tic: a few emitters are looked at; one in sight gets BD's actor back, one out of sight for FX_SHOW_HOLD
@@ -146,10 +156,10 @@ extend class RSQGO_Manager
 	{
 		int shown = 0;
 		for (int i = 0; i < emActor.Size(); i++) if (emActor[i]) shown++;
-		if (!fxStatDecor && !emCard.Size()) return "";
-		String t = String.Format("\cfRSQ FX decor\c- %d spawns taken | %d BD actors made (in sight) | %d loop emitters, %d with their actor | %d sight traces",
-			fxStatDecor, fxStatDecorShown, emCard.Size(), shown, fxStatTraces);
-		fxStatDecor = fxStatDecorShown = fxStatTraces = 0;
+		if (!fxStatDecor && !emCard.Size() && !fxStatFight) return "";
+		String t = String.Format("\cfRSQ FX decor\c- %d spawns taken | %d BD actors made (in sight) | %d loop emitters, %d with their actor | %d sight traces | %d not from a decoration (never culled)",
+			fxStatDecor, fxStatDecorShown, emCard.Size(), shown, fxStatTraces, fxStatFight);
+		fxStatDecor = fxStatDecorShown = fxStatTraces = fxStatFight = 0;
 		return t;
 	}
 }

@@ -29,15 +29,396 @@ SandDustSmall (child card, spawn)
    (shows nothing here)
 slimeParticleXFAster (child card, spawn)
    BD 1.00  OURS 1.00  start   0 life  36 scale 1.200>1.200 alpha 0.800>0.800 --
-TinyBurningPiece3 (child card, spawn)
-   BD 0.09  OURS 0.09  start   0 life  31 scale 1.131>0.447 alpha 0.900>0.900 -B
-   BD 0.91  OURS 0.91  start   0 life 350 scale 1.131>1.131 alpha 0.900>0.900 -B
+TinyBurningPiece3 (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 0.09  OURS --    start   0 life  31 scale 0.400>0.200 alpha 0.900>0.900 -B
+   BD 0.91  OURS --    start   0 life 350 scale 0.400>0.400 alpha 0.900>0.900 -B
+EXPLOSIONBUBULZ (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   9 scale 0.500>0.500 alpha 1.000>1.000 --
 WaterParticleXHitBullet (child card, spawn)
    BD 1.00  OURS 1.00  start   1 life  22 scale 0.600>0.600 alpha 0.500>0.500 --
 WaterRicochet (child card, spawn)
    BD 1.00  OURS 1.00  start   0 life   5 scale 0.500>0.500 alpha 0.400>0.000 --
 YellowFlareSmall (child card, spawn)
    BD 1.00  OURS 1.00  start   0 life   2 scale 0.300>0.300 alpha 0.400>0.400 -B
+100SmallFireFocusSpawnerz (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+AutoCannonTracerTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.800>0.800 alpha 0.900>0.900 -B
+BallGettingReadyGreen (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   5 scale 1.600>1.600 alpha 1.000>1.000 -B
+BarrelExplosionSmokeColumn (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 1.00  OURS 1.00  start   0 life 476 scale 1.131>0.283 alpha 0.700>0.700 --
+BDECFoliageParticleLeaf (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 1.00  OURS 1.00  start   0 life 350 scale 0.900>0.900 alpha 1.000>1.000 --
+BDExplosionparticles3 (child card, spawn)
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.548>0.548 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.600>0.600 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.748>0.748 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.849>0.849 alpha 1.000>1.000 MB
+BDExplosionparticles4 (child card, spawn)
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.548>0.548 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.600>0.600 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.748>0.748 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life  24 scale 0.849>0.849 alpha 1.000>1.000 MB
+BDExplosionparticlesBig (child card, spawn)
+   BD 0.25  OURS 0.25  start   0 life  22 scale 0.800>0.800 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life  22 scale 1.000>1.000 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  22 scale 1.000>1.000 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life  22 scale 1.200>1.200 alpha 1.000>1.000 MB
+BDExplosionparticlesSmall (child card, spawn)
+   BD 0.25  OURS 0.25  start   0 life  10 scale 0.300>0.300 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  10 scale 0.400>0.400 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  10 scale 0.400>0.400 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life  10 scale 0.500>0.500 alpha 1.000>1.000 MB
+BFGExtraParticle (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD --    OURS 1.00  start   0 life  21 scale 0.140>0.140 alpha 1.000>0.000 -B
+   BD 1.00  OURS --    start   0 life 350 scale 0.140>0.140 alpha 1.000>1.000 -B
+BFGSuperParticle (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 1.00  OURS --    start   0 life 350 scale 0.160>0.160 alpha 1.000>1.000 -B
+   BD --    OURS 1.00  start   0 life  99 scale 0.160>0.160 alpha 1.000>0.020 -B
+BFGTrailParticle (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 1.00  OURS --    start   0 life 350 scale 0.200>0.200 alpha 1.000>1.000 -B
+   BD --    OURS 1.00  start   0 life  99 scale 0.200>0.200 alpha 1.000>0.020 -B
+BigBlackSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  52 scale 1.241>1.241 alpha 0.800>0.800 --
+BigBlackSmokeLarger (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  78 scale 3.400>3.400 alpha 0.800>0.800 --
+BigBlackSmokePillar2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life 103 scale 1.800>1.800 alpha 0.500>0.500 M-
+BigNeoSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life 122 scale 1.400>1.400 alpha 0.200>0.118 --
+BigSmokes (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life 111 scale 2.000>2.000 alpha 0.100>0.100 --
+BlueFlameTrails (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   6 scale 0.500>0.500 alpha 1.000>1.000 -B
+BlueFlare22 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.800>0.800 alpha 0.400>0.400 -B
+BlueFlareMedium3 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.700>0.700 alpha 0.300>0.300 -B
+BlueLensFlareAltSmallZZ (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.400>0.400 alpha 0.400>0.400 -B
+BlueLiquidParticleXNoMove (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  24 scale 1.800>1.800 alpha 0.600>0.600 --
+BrownCloud (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  78 scale 3.464>3.464 alpha 1.000>1.000 M-
+   BD 0.50  OURS 0.50  start   0 life  78 scale 3.500>3.500 alpha 1.000>1.000 --
+BrownCloudShort (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  52 scale 1.000>1.000 alpha 1.000>1.000 --
+   BD 0.50  OURS 0.50  start   0 life  52 scale 1.118>1.118 alpha 1.000>1.000 M-
+BrownCloudSmall (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  52 scale 1.000>1.000 alpha 1.000>1.000 --
+   BD 0.50  OURS 0.50  start   0 life  52 scale 1.118>1.118 alpha 1.000>1.000 M-
+BrownCloudSmallLong (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  52 scale 1.000>1.000 alpha 1.000>1.000 --
+   BD 0.50  OURS 0.50  start   0 life  52 scale 1.118>1.118 alpha 1.000>1.000 M-
+CasingSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  11 scale 0.070>0.070 alpha 0.390>0.290 --
+CoolandNewFlameTrails (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   2 scale 0.300>0.300 alpha 1.000>1.000 -B
+CoolandNewFlameTrailsLong (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  14 scale 0.600>0.600 alpha 1.000>1.000 -B
+CoolandNewFlameTrailsLongAlpha (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  14 scale 0.600>0.600 alpha 0.500>0.500 -B
+CrashSparks (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   7 scale 0.050>0.050 alpha 1.000>0.000 -B
+CyberballTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 0.900>0.900 alpha 1.000>1.000 --
+DoxGrenadeSmokeTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life  31 scale 0.300>0.300 alpha 0.300>0.300 --
+ExplosionAirBurstEffect (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   8 scale 1.000>1.000 alpha 0.530>0.040 -B
+ExplosionAirBurstEffectGreen (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  10 scale 1.000>1.000 alpha 0.550>0.100 -B
+ExplosionAirBurstEffectSmall (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   8 scale 0.800>0.800 alpha 0.530>0.040 -B
+ExplosionFire (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   9 scale 1.000>1.000 alpha 1.000>1.000 -B
+ExplosionParticle (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 1.00  OURS --    start   0 life 350 scale 0.800>0.800 alpha 1.000>1.000 -B
+   BD --    OURS 1.00  start   0 life  49 scale 0.800>0.800 alpha 1.000>0.040 -B
+ExplosionParticle2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  63 scale 0.100>0.100 alpha 1.000>0.040 -B
+ExplosionParticleVeryFast (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  53 scale 0.200>0.200 alpha 1.000>0.020 -B
+ExplosionParticleVerySlow (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  53 scale 0.030>0.030 alpha 1.000>0.020 -B
+ExplosionShrapnel (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   6 scale 1.000>1.000 alpha 1.000>1.000 -B
+ExplosionSimpleSmokeColumn (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 1.00  OURS 1.00  start   0 life 476 scale 0.949>0.283 alpha 0.400>0.400 --
+ExplosionSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  92 scale 1.200>1.200 alpha 0.060>0.010 --
+ExplosionSmokeFast22 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  92 scale 0.800>0.800 alpha 0.060>0.010 --
+ExplosionSmokeHD (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  52 scale 2.000>2.000 alpha 0.400>0.400 --
+   BD 0.50  OURS 0.50  start   0 life  52 scale 2.236>2.236 alpha 0.400>0.400 M-
+ExplosionSmokeHDLarge (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  85 scale 5.000>5.000 alpha 0.400>0.400 --
+   BD 0.50  OURS 0.50  start   0 life  85 scale 5.477>5.477 alpha 0.400>0.400 M-
+ExplSmokeParticle (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  51 scale 1.600>1.600 alpha 1.000>1.000 --
+ExtremeBulletPuff2 (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+ExtremeBulletPuff2DM (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+fATSOFireBallTrail1 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 1.000>1.000 alpha 1.000>1.000 -B
+fatsoFireBallTrail2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.800>0.800 alpha 0.600>0.600 -B
+fatsoFireBallTrail3 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.700>0.700 alpha 0.600>0.600 -B
+fatsoFireBallTrail4 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.600>0.600 alpha 0.500>0.500 -B
+FireballExplosionFlames (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  13 scale 0.800>0.800 alpha 1.000>1.000 -B
+FireballExplosionFlamesMedium (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  15 scale 1.100>1.100 alpha 1.000>1.000 -B
+FireballFlare (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.300>0.300 alpha 0.600>0.600 -B
+FireFightFlare (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   4 scale 0.400>0.400 alpha 0.400>0.400 -B
+FlamethrowerFireTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  21 scale 0.200>0.200 alpha 0.900>0.900 -B
+FlamethrowerFireTrailFake (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  24 scale 0.150>1.250 alpha 0.900>0.900 -B
+FlamethrowerFireTrailLarge (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  21 scale 1.000>1.000 alpha 0.900>0.900 -B
+FlamethrowerFireTrailMedium (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  21 scale 0.400>0.400 alpha 0.900>0.900 -B
+FlameTrails (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life  24 scale 0.500>0.500 alpha 1.000>1.000 -B
+GreenExplosionFire (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  21 scale 2.000>2.000 alpha 1.000>1.000 -B
+GreenExplosionFireSmall (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  21 scale 0.600>0.600 alpha 1.000>1.000 -B
+GreenFlameTrails (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   6 scale 0.500>0.500 alpha 1.000>1.000 -B
+GreenFlameTrailsbIG (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  32 scale 0.500>0.500 alpha 1.000>1.000 -B
+GreenFlare3 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 0.800>0.800 alpha 0.400>0.400 -B
+GreenFlareSmall2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.300>0.300 alpha 0.150>0.150 -B
+GreenFlareSmall22 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.440>0.440 alpha 0.400>0.400 -B
+GreenLensFlareAltSmallZZ (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.400>0.400 alpha 0.400>0.400 -B
+GunBarrelSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  19 scale 0.134>0.134 alpha 0.110>0.030 --
+HeavyExplosionSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life 130 scale 1.200>1.200 alpha 0.060>0.010 --
+HeavyMachinegunProjectileTracerTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.900>0.900 -B
+HeavyMachinegunProjectileTracerTrail10 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.450>0.450 -B
+HeavyMachinegunProjectileTracerTrail11 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.400>0.400 -B
+HeavyMachinegunProjectileTracerTrail12 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.350>0.350 -B
+HeavyMachinegunProjectileTracerTrail13 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.300>0.300 -B
+HeavyMachinegunProjectileTracerTrail14 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.250>0.250 -B
+HeavyMachinegunProjectileTracerTrail15 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.200>0.200 -B
+HeavyMachinegunProjectileTracerTrail16 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.150>0.150 -B
+HeavyMachinegunProjectileTracerTrail17 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.100>0.100 -B
+HeavyMachinegunProjectileTracerTrail18 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.050>0.050 -B
+HeavyMachinegunProjectileTracerTrail7 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.600>0.600 -B
+HeavyMachinegunProjectileTracerTrail8 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.550>0.550 -B
+HeavyMachinegunProjectileTracerTrail9 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 2.000>2.000 alpha 0.500>0.500 -B
+heavyplasmaProjectileTracerTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 1.000>1.000 alpha 0.900>0.900 -B
+heavyplasmaProjectileTracerTrail13 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 1.000>1.000 alpha 0.300>0.300 -B
+heavyplasmaProjectileTracerTrail14 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 1.000>1.000 alpha 0.250>0.250 -B
+heavyplasmaProjectileTracerTrail15 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 1.000>1.000 alpha 0.200>0.200 -B
+heavyplasmaProjectileTracerTrail16 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 1.000>1.000 alpha 0.150>0.150 -B
+heavyplasmaProjectileTracerTrail17 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 1.000>1.000 alpha 0.100>0.100 -B
+heavyplasmaProjectileTracerTrail18 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 1.000>1.000 alpha 0.050>0.050 -B
+HellKnightFireBallTrail1 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 1.000>1.000 alpha 1.000>1.000 -B
+HellKnightFireBallTrail2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.800>0.800 alpha 1.000>1.000 -B
+HellKnightFireBallTrail3 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.600>0.600 alpha 1.000>1.000 -B
+HitPuffTracerDM (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+ImBallGettingReady (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.500>0.500 alpha 1.000>1.000 -B
+ImBallGettingReadyNoLight (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.500>0.500 alpha 1.000>1.000 -B
+ImpFireBallTrail1 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 1.000>1.000 alpha 1.000>1.000 -B
+ImpFireBallTrail2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.800>0.800 alpha 0.300>0.300 -B
+ImpFireBallTrail3 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.700>0.700 alpha 0.300>0.300 -B
+ImpFireBallTrail4 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   1 scale 0.600>0.600 alpha 0.300>0.300 -B
+ItemFlareBlue (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   4 scale 0.283>0.283 alpha 0.700>0.700 -B
+ItemFlareRed (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   4 scale 0.283>0.283 alpha 0.700>0.700 -B
+ItemFlareYellow (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   4 scale 0.283>0.283 alpha 0.700>0.700 -B
+KnightBallExplosionparticles (child card, spawn)
+   BD 0.25  OURS 0.25  start   0 life  22 scale 0.500>0.500 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life  22 scale 0.500>0.500 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life  22 scale 0.550>0.550 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life  22 scale 0.600>0.600 alpha 1.000>1.000 -B
+LensFlareAltLong (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   9 scale 0.849>0.849 alpha 0.500>0.500 -B
+LensFlareAltLonger (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  20 scale 0.849>0.849 alpha 0.500>0.500 -B
+MastermindTracerTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.900>0.900 -B
+MastermindTracerTrail10 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.450>0.450 -B
+MastermindTracerTrail11 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.400>0.400 -B
+MastermindTracerTrail12 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.350>0.350 -B
+MastermindTracerTrail13 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.300>0.300 -B
+MastermindTracerTrail14 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.250>0.250 -B
+MastermindTracerTrail15 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.200>0.200 -B
+MastermindTracerTrail16 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.150>0.150 -B
+MastermindTracerTrail17 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.100>0.100 -B
+MastermindTracerTrail18 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.050>0.050 -B
+MastermindTracerTrail2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.850>0.850 -B
+MastermindTracerTrail3 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.800>0.800 -B
+MastermindTracerTrail4 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.750>0.750 -B
+MastermindTracerTrail5 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.700>0.700 -B
+MastermindTracerTrail6 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.650>0.650 -B
+MastermindTracerTrail7 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.600>0.600 -B
+MastermindTracerTrail8 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.550>0.550 -B
+MastermindTracerTrail9 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.520>0.520 alpha 0.500>0.500 -B
+MechMinigunPuff (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+MechMinigunPuffDM (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+MediumBlackSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  52 scale 0.300>0.300 alpha 0.800>0.800 --
+MeleeSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  25 scale 0.250>0.250 alpha 0.150>0.150 --
+MicroSmokeColumn (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life 251 scale 0.200>0.060 alpha 0.200>0.200 --
+MiniGunBulletPuff (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+MiniGunBulletPuffDM (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+NuclearFlamesBig (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life 103 scale 9.200>9.200 alpha 1.000>1.000 -B
+OldschoolRocketSmokeTrail2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life  30 scale 0.300>0.300 alpha 0.700>0.700 --
+OldschoolRocketSmokeTrail2Bigger (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  40 scale 0.550>0.550 alpha 0.700>0.700 --
+PlasmaHitFogNew (child card, spawn)
+   BD 0.25  OURS 0.25  start   0 life   7 scale 0.200>0.200 alpha 1.000>1.000 MB
+   BD 0.25  OURS 0.25  start   0 life   7 scale 0.300>0.300 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life   7 scale 0.400>0.400 alpha 1.000>1.000 -B
+   BD 0.25  OURS 0.25  start   0 life   7 scale 0.600>0.600 alpha 1.000>1.000 MB
+RailgunFlameTrails (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  15 scale 0.400>0.400 alpha 0.990>0.990 -B
+RailgunTracerTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.200>0.200 alpha 0.900>0.900 -B
+RealFlameTrailsMedium (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  26 scale 1.900>1.900 alpha 1.000>1.000 -B
+RealFlameTrailsSmall (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  13 scale 0.800>0.800 alpha 1.000>1.000 -B
+RealisticFireSparks1Blue (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  32 scale 1.000>1.000 alpha 1.000>1.000 MB
+RealisticFireSparks1Green (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  32 scale 1.000>1.000 alpha 1.000>1.000 MB
+RedFlare3 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   3 scale 0.800>0.800 alpha 0.400>0.400 -B
+RedFlareBig (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 1.800>1.800 alpha 0.400>0.400 -B
+RedFlareLarge1X (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 2.000>2.000 alpha 0.400>0.400 -B
+RedFlareSmall22 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.300>0.300 alpha 0.400>0.400 -B
+revopuff (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+revopuffDM (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+SandCloud (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  78 scale 3.464>3.464 alpha 1.000>1.000 M-
+   BD 0.50  OURS 0.50  start   0 life  78 scale 3.500>3.500 alpha 1.000>1.000 --
+SandCloudFootstep (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  26 scale 0.900>0.900 alpha 1.000>1.000 --
+   BD 0.50  OURS 0.50  start   0 life  26 scale 0.949>0.949 alpha 1.000>1.000 M-
+SandCloudShort (child card, spawn)
+   BD 0.50  OURS 0.50  start   0 life  26 scale 3.464>3.464 alpha 1.000>1.000 M-
+   BD 0.50  OURS 0.50  start   0 life  26 scale 3.500>3.500 alpha 1.000>1.000 --
+ShotgunParticles (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life  24 scale 0.100>0.100 alpha 0.880>0.020 -B
+ShotgunParticles2 (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life  24 scale 0.100>0.100 alpha 0.880>0.020 -B
+ShotSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  22 scale 0.600>0.600 alpha 0.059>0.038 --
+Shrapnel (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  68 scale 0.020>0.020 alpha 1.000>1.000 --
+SilentHitPuff (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+SilentHitPuffDM (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+SmallBlueFlameTrails (child card, spawn)
+   BD 1.00  OURS 1.00  start   1 life   6 scale 0.300>0.300 alpha 1.000>1.000 -B
+SmallGreenFlameTrails (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   6 scale 0.300>0.300 alpha 1.000>1.000 -B
+SmokeSpawner11 (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   (shows nothing here)
+SparkFlare_BD2 (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD --    OURS 1.00  start   0 life  10 scale 1.000>1.000 alpha 0.900>0.000 -B
+SparkXNoModel (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   7 scale 0.050>0.050 alpha 1.000>0.000 -B
+TinyBurningPiece (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 0.09  OURS --    start   0 life  31 scale 0.900>0.300 alpha 0.900>0.900 -B
+   BD 0.91  OURS --    start   0 life 350 scale 0.900>0.900 alpha 0.900>0.900 -B
+TinyBurningPiece2 (combat card, a loop: proven on the rig per tic, see tools/fx_combat_proof.txt; not counted here)
+   BD 0.09  OURS --    start   0 life  31 scale 0.600>0.000 alpha 0.900>0.900 -B
+   BD 0.91  OURS --    start   0 life 350 scale 0.600>0.600 alpha 0.900>0.900 -B
+TireSmoke (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life  87 scale 2.000>2.000 alpha 0.400>0.400 --
+UnmakerLaserTrail (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   1 scale 0.150>0.150 alpha 0.900>0.900 -B
+WhiteFlareSmall (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   4 scale 0.300>0.300 alpha 0.050>0.050 -B
+YellowFlareLarge1X (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 2.000>2.000 alpha 0.400>0.400 -B
+YellowFlareMedium (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.400>0.400 alpha 0.400>0.400 -B
+YellowFlareSmall22 (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   2 scale 0.300>0.300 alpha 0.400>0.400 -B
+YellowLensFlareAlt (child card, spawn)
+   BD 1.00  OURS 1.00  start   0 life   4 scale 0.693>0.693 alpha 0.500>0.500 -B
 RedFlareVerySmall (decoration: BD's own actor, made only in sight; nothing replayed)
 BlueFlareSmallItem (decoration: BD's own actor, made only in sight; nothing replayed)
 GreenFlareMedium (decoration: BD's own actor, made only in sight; nothing replayed)
@@ -46,13 +427,9 @@ TechLamp1Flare (decoration: BD's own actor, made only in sight; nothing replayed
 TechLamp2Flare (decoration: BD's own actor, made only in sight; nothing replayed)
 PlasmaSmoke (decoration: BD's own actor, made only in sight; nothing replayed)
 Column1Flare (decoration: BD's own actor, made only in sight; nothing replayed)
-BrownCloudSmall (decoration: BD's own actor, made only in sight; nothing replayed)
-BigBlackSmokeLarger (decoration: BD's own actor, made only in sight; nothing replayed)
 RidiculousNeoSmoke (decoration: BD's own actor, made only in sight; nothing replayed)
-BigNeoSmoke (decoration: BD's own actor, made only in sight; nothing replayed)
 HugeNeoSmoke (decoration: BD's own actor, made only in sight; nothing replayed)
 ExplosionFlamesGiant (decoration: BD's own actor, made only in sight; nothing replayed)
-ExplosionSmoke (decoration: BD's own actor, made only in sight; nothing replayed)
 SmallExplosionFlames (decoration: BD's own actor, made only in sight; nothing replayed)
 RedFlareSmall (decoration: BD's own actor, made only in sight; nothing replayed)
 SmallFlameTrails (decoration: BD's own actor, made only in sight; nothing replayed)

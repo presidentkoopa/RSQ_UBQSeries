@@ -463,8 +463,19 @@ def explore(world, key, label, ctx, limit=4000):
 
 # ------------------------------------------------------------------ what a path shows and does
 def base_scale(world, key):
-    s = fnum(world.pval(key, 'scale'), 1.0)
-    return fnum(world.pval(key, 'xscale'), s), fnum(world.pval(key, 'yscale'), s)
+    """The class's (xscale, yscale): the nearest class in the chain that sets an axis wins, `Scale` setting both (a
+    child's Scale 0.9 overrides its parent's XScale 1.6: BD's TinyBurningPiece under BarrelExplosionSmokeColumn)."""
+    x = y = None
+    for k in world.chain(key):
+        p = world.cls[k].props
+        s = p.get('scale')
+        if x is None:
+            x = p.get('xscale', s)
+        if y is None:
+            y = p.get('yscale', s)
+        if x is not None and y is not None:
+            break
+    return fnum(x, 1.0), fnum(y, 1.0)
 
 
 def timeline(world, key, path, seed=None):

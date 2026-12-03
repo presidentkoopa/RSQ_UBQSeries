@@ -88,18 +88,76 @@ extend class RSQGO_Data
 	Array<double> mtBF;
 
 	// ---- the generated half (fx_cards.zs BuildFx) calls these
-	// per RSQ FX card (index c - fxC0): its group (1 bullet impacts, 2 decorations) and, for a decoration card, how it
-	// plays (1 one-shot where it spawns, while in sight; 2 a still loop an emitter shows while in sight)
+	// per RSQ FX card (index c - fxC0): its group (1 bullet impacts, 2 decorations, 3 combat), for a decoration card how
+	// it plays (1 one-shot where it spawns, while in sight; 2 a still loop an emitter shows while in sight) and flags
+	// (FXF_EXACT: every track plays, never thinned -- cCat C_EXACT; FXF_COMBAT: its tracks play in a fight)
+	const C_EXACT = 9;              // a card category (beside ECat): emit.zs Accept takes every track of it
+	enum EFxFlags { FXF_EXACT = 1, FXF_COMBAT = 2 }
 	Array<int> cFxGroup;
 	Array<int> cFxDecor;
+	Array<int> cFxFlags;
+	Map<String, bool> fxDecorFrom;  // "<card> <class lower>": a decoration whose idle spawn of the card is sight culled
+	// BD's random way out of a loop (TinyBurningPiece), per track (vW index): chance of 256, first pass, pass, tail tics
+	Map<int, int> fxExitOf;         // track -> index into the four below
+	Array<int> fxExChance;
+	Array<int> fxExT1;
+	Array<int> fxExPer;
+	Array<int> fxExTail;
 
-	private void FxCardInfo(int group, int decor)
+	// A track's frame: BD's own sprite lump (fx_cards.py bd_lumps), as BD's actor finds it
+	private void FxTex(String lump)
+	{
+		TextureID t = TexMan.CheckForTexture(lump, TexMan.Type_Sprite);
+		if (!t.IsValid()) t = TexMan.CheckForTexture(lump, TexMan.Type_Any);
+		tTex.Push(t);
+	}
+
+	private void FxCardInfo(int group, int decor, int flags = 0)
 	{
 		cFxGroup.Push(group);
 		cFxDecor.Push(decor);
+		cFxFlags.Push(flags);
+	}
+
+	private void FxDecorBase(String cls)
+	{
+		fxDecorFrom.Insert(String.Format("%d %s", cName.Size() - 1, cls.MakeLower()), true);
+	}
+
+	private void FxVarExit(int chance, int t1, int per, int tail)
+	{
+		fxExitOf.Insert(vW.Size() - 1, fxExChance.Size());
+		fxExChance.Push(chance);
+		fxExT1.Push(t1);
+		fxExPer.Push(per);
+		fxExTail.Push(tail);
 	}
 
 	int FxDecorKind(int c) { return (c >= fxC0 && c - fxC0 < cFxDecor.Size()) ? cFxDecor[c - fxC0] : 0; }
+	int FxGroup(int c) { return (c >= fxC0 && c - fxC0 < cFxGroup.Size()) ? cFxGroup[c - fxC0] : 0; }
+	int FxFlags(int c) { return (c >= fxC0 && c - fxC0 < cFxFlags.Size()) ? cFxFlags[c - fxC0] : 0; }
+
+	// Was this decoration card spawned by one of the decorations that spawn it idle? A_SpawnItemEx and A_SpawnItem set
+	// the child's target to its spawner (p_actionfunctions.cpp InitSpawnedItem: "set the target to the originator"; a
+	// missile hands on its own shooter instead): anything else -- a rocket's smoke, a fight's flare, ACS -- is not.
+	bool FxFromDecor(int c, Actor spawner)
+	{
+		if (!spawner) return false;
+		bool has;
+		bool v;
+		String n = spawner.GetClassName();
+		[v, has] = fxDecorFrom.CheckValue(String.Format("%d %s", c, n.MakeLower()));
+		return has;
+	}
+
+	// The exit index of track v, or -1.
+	int FxExit(int v)
+	{
+		bool has;
+		int i;
+		[i, has] = fxExitOf.CheckValue(v);
+		return has ? i : -1;
+	}
 
 	private void FxFloorTex(String tex, int type)
 	{
@@ -201,29 +259,73 @@ extend class RSQGO_Manager
 	RSQFX_Probe fxProbe;            // the floor / ceiling probe (parked; moved with SetOrigin)
 
 	transient int fxOnTic, fxOnVal;
-	transient int fxStatImpacts, fxStatMarks, fxStatJobs, fxStatAvoided;
+	transient int fxStatImpacts, fxStatMarks, fxStatJobs, fxStatAvoided, fxStatCombat, fxStatFull, fxStatFight;
 
-	// RSQ FX's switches, read once a tic (CheckReplacement runs on every spawn): bit 1 bullet impacts, bit 2 decorations
+	// RSQ FX's switches, read once a tic (CheckReplacement runs on every spawn): bit 1 bullet impacts, bit 2
+	// decorations, bit 4 combat (fire, smoke, explosions, trails)
 	int FxSwitches()
 	{
 		if (fxOnTic != level.maptime + 1)
 		{
 			fxOnTic = level.maptime + 1;
-			fxOnVal = (rsqgo_fx_impacts ? 1 : 0) | (rsqgo_fx_decor ? 2 : 0);
+			fxOnVal = (rsqgo_fx_impacts ? 1 : 0) | (rsqgo_fx_decor ? 2 : 0) | (rsqgo_fx_combat ? 4 : 0);
 		}
 		return fxOnVal;
 	}
 
 	bool FxImpactsOn() { return (FxSwitches() & 1) != 0; }
+	bool FxDecorOn() { return (FxSwitches() & 2) != 0; }
+	bool FxCombatOn() { return (FxSwitches() & 4) != 0; }
 
 	// The one gate for RSQ FX's classes in CheckReplacement: card c is RSQ Gore's own, or an RSQ FX card whose
-	// group's switch is on (data.cFxGroup: 1 bullet impacts, 2 decorations). A new group adds its bit to FxSwitches.
+	// group's switch is on (data.cFxGroup: 1 bullet impacts, 2 decorations, 3 combat). A decoration class that is a
+	// combat card too is taken while either switch is on (fx_decor.zs RunDecor picks by its spawner). A new group adds
+	// its bit to FxSwitches.
 	bool FxAllows(int c)
 	{
 		if (c < data.fxC0) return true;
 		int i = c - data.fxC0;
 		int g = i < data.cFxGroup.Size() ? data.cFxGroup[i] : 1;
-		return (FxSwitches() & (g >= 2 ? 2 : 1)) != 0;
+		int sw = FxSwitches();
+		if (g == 3) return (sw & 4) != 0;
+		if (g == 2) return (sw & 2) != 0 || ((sw & 4) != 0 && (data.cFxFlags[i] & RSQGO_Data.FXF_COMBAT));
+		return (sw & 1) != 0;
+	}
+
+	// Room for a combat card's tracks: under half of the live budget (emit.zs PartCap), so RSQ Gore's blood always keeps
+	// the other half. Without room the card makes BD's own actor instead: nothing BD shows is ever dropped.
+	bool FxRoom()
+	{
+		CosmeticFrame();
+		return live < capNow / 2;
+	}
+
+	// The passes of a loop with BD's random way out (fx_cards.py exit_loop): after each pass it leaves with
+	// chance/256 (A_Jump: random() < chance), so n >= 1 passes come with odds (1-p)^(n-1) p -- drawn here per pass, the
+	// same law, from this machine's cosmetic RNG. The life: the first pass, n-1 whole ones, the tail.
+	int FxExitLife(int x)
+	{
+		let d = data;
+		int n = 1;
+		double p = d.fxExChance[x] / 256.0;
+		while (n < 100000 && Rand01() >= p) n++;
+		return d.fxExT1[x] + d.fxExPer[x] * (n - 1) + d.fxExTail[x];
+	}
+
+	// BD's own actor for card c, in place of the card actor a (its spawner's pointers, angle, velocity, translation).
+	Actor FxSpawnBD(RSQGO_Card a, int c)
+	{
+		if (!a || c < 0 || c >= data.cBDCls.Size() || !data.cBDCls[c]) return null;
+		let b = Actor.Spawn(data.cBDCls[c], a.pos, NO_REPLACE);
+		if (!b) return null;
+		b.angle = a.angle;
+		b.pitch = a.pitch;
+		b.vel = a.vel;
+		b.target = a.target;
+		b.master = a.master;
+		b.tracer = a.tracer;
+		if (a.Translation) b.Translation = a.Translation;
+		return b;
 	}
 
 	// ================================================================ a RicoChet
@@ -493,6 +595,13 @@ extend class RSQGO_Manager
 			t = String.Format("\cfRSQ FX\c- %d impacts | %d BD spawns avoided | %d marks placed, %d kept | %d BD actors by job",
 				fxStatImpacts, fxStatAvoided, fxStatMarks, fxMk.Size(), fxStatJobs);
 		fxStatImpacts = fxStatAvoided = fxStatMarks = fxStatJobs = 0;
+		if (fxStatCombat || fxStatFull)
+		{
+			String ct = String.Format("\cfRSQ FX combat\c- %d fire / smoke / trail spawns played as tracks | %d made as BD's actors (no room in the budget)",
+				fxStatCombat, fxStatFull);
+			t = t == "" ? ct : t .. "\n" .. ct;
+		}
+		fxStatCombat = fxStatFull = 0;
 		String dt = FxDecorDebugText();
 		if (dt != "") t = t == "" ? dt : t .. "\n" .. dt;
 		return t;
@@ -514,6 +623,15 @@ class RSQFX_Card : RSQGO_Card
 			int c;
 			[c, has] = m.data.byName.CheckValue(n);
 			cardNo = has ? c : -1;
+			// a combat card with no room left in the live budget: BD's own actor, so nothing is ever missing
+			if (has && m.data.FxGroup(c) == 3 && !m.FxRoom())
+			{
+				m.FxSpawnBD(self, c);
+				m.fxStatFull++;
+				Destroy();
+				return;
+			}
+			if (has && m.data.FxGroup(c) == 3) m.fxStatCombat++;
 		}
 		Super.PostBeginPlay();
 	}

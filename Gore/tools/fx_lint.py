@@ -11,16 +11,19 @@ THE TABLE (Gore/generated/fx_takeover_table.txt) against the pk3 (read-only):
   - it parses: the header, one column per COLS, a known family and category;
   - every class still exists in BD; no class twice; NO class RSQ Gore's own table or RSQ Score's takeover set claims;
   - every phase 1 row is the RicoChet family; a phase 1 class is never "stays actor".
-CURRENT: gen_fx.py run now into a scratch folder gives the same table, summary, fx_cards.zs, MODELDEF.fx, card summary
-  and baked frames (graphics/rsqfx), byte for byte (else: regenerate).
+CURRENT: gen_fx.py run now into a scratch folder gives the same table, summary, fx_cards.zs, MODELDEF.fx and card
+  summary, byte for byte (else: regenerate).
 PHASE 1 (bullet impacts):
   - every class fx_cards.zs takes over by name (RSQGO_K_<class>) is a phase 1 row, is not one of RSQ Gore's own cards
     (cards.zs), and shows no frame that carries a GLDEFS light (a VisualThinker has no light: it would go dark);
-  - every AddTex names a baked frame of ours, no baked name is also a lump name in BD, every baked frame is used;
+  - every FxTex names a sprite lump in the packs (a track shows BD's own frame; no copy of ours since phase 3);
   - MODELDEF.fx names only mark classes fx_cards.zs defines;
   - the hooks into RSQ Gore are there (data.zs BuildFx / FxPost, manager.zs FxAllows / FxTick, emit.zs RunImpact),
     zscript.txt includes fx.zs and fx_cards.zs, build.sh packs MODELDEF.fx;
   - CVARINFO declares the switch and the cap with their defaults, MENUDEF has a row for each.
+PHASE 3 (combat): every class fx_cards.zs gives a combat card (FxCardInfo flag 2) is a row whose plan says taken over
+  (phase 3, or a phase 2 decoration class in a fight) and has result 'pass' in Gore/tools/fx_combat_proof.txt (the
+  rig's per-tic proof); every such row has a combat card; no Monster Rounds tracer is in the table.
 """
 import os
 import re
@@ -37,7 +40,8 @@ import gen_gore  # noqa: E402
 
 GORE = gen_fx.GORE
 REQUIRED = {'rsqgo_fx_impacts': ('server', 'bool', 'true'), 'rsqgo_fx_marks': ('server', 'int', '512'),
-            'rsqgo_fx_decor': ('server', 'bool', 'true'), 'rsqgo_fx_decor_dist': ('server', 'int', '4096')}
+            'rsqgo_fx_decor': ('server', 'bool', 'true'), 'rsqgo_fx_decor_dist': ('server', 'int', '4096'),
+            'rsqgo_fx_combat': ('server', 'bool', 'true')}
 OUTS = ('generated/fx_takeover_table.txt', 'generated/fx_takeover_summary.txt', fx_cards.ZS_OUT, fx_cards.MODELDEF_OUT,
         fx_cards.SUMMARY_OUT)
 
@@ -66,7 +70,7 @@ def check(bd, bad, note):
     if not lines or lines[0] != gen_fx.HEAD:
         bad('fx: table header is not %s' % gen_fx.HEAD)
         return
-    seen, phase1, phase2 = set(), set(), set()
+    seen, phase1, phase2, phase3 = set(), set(), set(), set()
     for ln in lines[1:]:
         c = ln.split('\t')
         if len(c) != len(gen_fx.COLS):
@@ -91,6 +95,8 @@ def check(bd, bad, note):
                 bad('fx: phase 1 class %s is "stays actor"' % r['class'])
         if r['plan'].startswith('phase 2: taken over by name'):
             phase2.add(k)
+        if r['plan'].startswith('phase 3: taken over by name') or 'in a fight (not from a decoration): phase 3 track' in r['plan']:
+            phase3.add(k)
     note('fx: table %d rows, %d phase 1, %d taken over in phase 2' % (len(seen), len(phase1), len(phase2)))
     # ---- current
     tmp = tempfile.mkdtemp(prefix='rsqfx_lint_')
@@ -109,17 +115,8 @@ def check(bd, bad, note):
             with open(a, 'rb') as fa, open(b, 'rb') as fb:
                 if fa.read().replace(b'\r\n', b'\n') != fb.read().replace(b'\r\n', b'\n'):
                     bad('fx: %s is stale (regenerate with gen_fx.py)' % rel)
-        ours, fresh = os.path.join(GORE, fx_cards.BAKE_DIR), os.path.join(tmp, fx_cards.BAKE_DIR)
-        have = set(os.listdir(ours)) if os.path.isdir(ours) else set()
-        want = set(os.listdir(fresh)) if os.path.isdir(fresh) else set()
-        if have != want:
-            bad('fx: %s differs from a fresh bake (%d missing, %d extra)' % (fx_cards.BAKE_DIR, len(want - have),
-                                                                              len(have - want)))
-        for fn in sorted(have & want):
-            with open(os.path.join(ours, fn), 'rb') as fa, open(os.path.join(fresh, fn), 'rb') as fb:
-                if fa.read() != fb.read():
-                    bad('fx: baked frame %s is stale' % fn)
-                    break
+        if os.path.isdir(os.path.join(GORE, fx_cards.BAKE_DIR)):
+            bad('fx: %s still exists (tracks show BD\'s own lumps since phase 3: remove it)' % fx_cards.BAKE_DIR)
     except StopIteration:
         pass
     finally:
@@ -134,8 +131,8 @@ def check(bd, bad, note):
     decor = {x.lower() for x in re.findall(r'^class\s+RSQGO_K_(\w+)\s*:\s*RSQFX_DecorCard', zs, re.M)}
     for n in named:
         k = n.lower()
-        if k not in phase1 and k not in decor:
-            bad('fx: %s is taken over by name but is not a phase 1 table class' % n)
+        if k not in phase1 and k not in decor and k not in phase3:
+            bad('fx: %s is taken over by name but is not a phase 1, 2 or 3 table class' % n)
         if k in decor and k not in phase2:
             bad('fx: %s is a decoration card but not a phase 2 table row owned by RSQ FX' % n)
         if k in goreks:
@@ -145,18 +142,14 @@ def check(bd, bad, note):
     for n in re.findall(r'^\t\t// \d+ (\w+)$', zs, re.M):
         if gen_fx.light_shown(gen_fx.lights_of(world, g, n.lower(), li[1], li[0])):
             bad('fx: card %s shows a frame with a GLDEFS light (a track would lose it)' % n)
-    tex = re.findall(r'AddTex\("([^"]+)"\)', zs)
-    baked = {fn.split('.')[0].upper() for fn in os.listdir(os.path.join(GORE, fx_cards.BAKE_DIR))} \
-        if os.path.isdir(os.path.join(GORE, fx_cards.BAKE_DIR)) else set()
+    tex = re.findall(r'FxTex\("([^"]+)"\)', zs)
     theirs = {n.split('/')[-1].split('.')[0].upper() for path, _ in packs for n in zipfile.ZipFile(path).namelist()
               if not n.endswith('/')}
     for n in tex:
-        if n.upper() not in baked:
-            bad('fx: AddTex("%s") has no baked frame' % n)
-        if n.upper() in theirs:
-            bad('fx: baked name %s is also a lump in BD' % n)
-    if baked - {n.upper() for n in tex}:
-        bad('fx: %d baked frames no track uses' % len(baked - {n.upper() for n in tex}))
+        if n.upper() not in theirs:
+            bad('fx: FxTex("%s") is no lump in the packs' % n)
+    if 'AddTex(' in zs:
+        bad('fx: fx_cards.zs still names baked frames (AddTex)')
     md = read(os.path.join(GORE, fx_cards.MODELDEF_OUT)) or ''
     marks = set(re.findall(r'^class\s+(RSQFX_Mark\w+)\s*:', zs, re.M))
     for m in re.findall(r'(?im)^\s*model\s+(\w+)\s*\{', md):
@@ -166,11 +159,35 @@ def check(bd, bad, note):
         bad('fx: phase 2 row %s has no decoration card in fx_cards.zs' % k)
     note('fx: %d classes by name (%d decoration cards), %d textures, %d mark classes' % (len(named), len(decor), len(tex),
                                                                                     len(marks)))
+    # ---- phase 3: the combat cards against the table and the rig proof
+    combat = set()
+    cur = None
+    for ln in zs.split('\n'):
+        m = re.match(r'^\t\t// \d+ (\w+)$', ln)
+        if m:
+            cur = m.group(1).lower()
+        m = re.match(r'^\t\tFxCardInfo\((\d+), (\d+), (\d+)\);', ln)
+        if m and cur and int(m.group(3)) & 2:
+            combat.add(cur)
+    proof = gen_fx.read_proof()
+    for k in sorted(combat):
+        if k not in phase3:
+            bad('fx: %s has a combat card but its table row does not say phase 3' % k)
+        if proof.get(k, ('', ''))[0] != 'pass':
+            bad('fx: %s has a combat card but no passing rig proof in tools/fx_combat_proof.txt' % k)
+    for k in sorted(phase3 - combat):
+        bad('fx: %s is phase 3 in the table but has no combat card' % k)
+    for k in sorted(gen_fx.rounds_claims() & seen):
+        bad('fx: %s is Monster Rounds\' tracer, never an RSQ FX row' % k)
+    note('fx: %d combat cards (phase 3), %d rig-proven classes in the proof file' % (
+        len(combat), sum(1 for v in proof.values() if v[0] == 'pass')))
     hooks = (('zscript/rsqgo/data.zs', 'BuildFx();'), ('zscript/rsqgo/data.zs', 'FxPost();'),
              ('zscript/rsqgo/manager.zs', 'FxAllows(c)'), ('zscript/rsqgo/manager.zs', 'FxTick();'),
              ('zscript/rsqgo/emit.zs', 'RunImpact(a, c);'), ('zscript.txt', '#include "zscript/rsqgo/fx.zs"'),
              ('zscript.txt', '#include "zscript/rsqgo/fx_cards.zs"'), ('zscript.txt', '#include "zscript/rsqgo/fx_decor.zs"'),
-             ('zscript/rsqgo/fx.zs', 'FxDecorTick();'), ('build.sh', 'MODELDEF.fx'))
+             ('zscript/rsqgo/fx.zs', 'FxDecorTick();'), ('build.sh', 'MODELDEF.fx'),
+             ('zscript.txt', '#include "zscript/rsqgo/fx_exact.zs"'), ('zscript/rsqgo/emit.zs', 'ProcessExact('),
+             ('zscript/rsqgo/emit.zs', 'cat == RSQGO_Data.C_EXACT'), ('zscript/rsqgo/emit.zs', 'FxExitLife(x)'))
     for f, h in hooks:
         if h not in (read(os.path.join(GORE, f)) or ''):
             bad('fx: %s lacks %s' % (f, h))

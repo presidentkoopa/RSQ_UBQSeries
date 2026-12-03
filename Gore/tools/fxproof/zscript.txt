@@ -1,0 +1,302 @@
+version "4.14"
+// TEST ONLY: RSQ FX phase 3 proof. Spawns every class of the lump pflist.txt in fixed cases and prints, every tic, what
+// is drawn: BD's actors (sprite frame, scale, alpha, style, bright) and RSQ Gore's VisualThinkers (texture, scale,
+// alpha, style, bright, labelled with their card's BD class). Run once with rsqgo_fx_combat 0 (BD's own) and once
+// with 1 (our tracks); fx_proof.py compares.
+//   pflist.txt lines: <class> <reps> <speed>      (or "LIFE <class> <n>": n on the floor, lifetimes only)
+class RSQT_FxProof : EventHandler
+{
+	Array<String> cls; Array<int> reps; Array<double> spd; Array<int> bStart; Array<Actor> pre;
+	Array<String> lifeCls; Array<int> lifeN;	// "B" lines split the list into batches (the first line is "B")
+	int on, batch, batchT, nBatch, lifeMode;
+	Array<Thinker> kA; Array<int> kId; Array<int> kBorn;	// known actors (thinker list order) and their ids
+	Array<Thinker> kV; Array<int> kVId; Array<int> kVBorn;	// known VisualThinkers
+	int nextId;
+	Map<int, String> trkName;
+
+	const BATCH_TICS = 390;
+	const LIFE_TICS = 2400;
+
+	// record before RSQ Gore's manager spawns this tic's queued tracks (they tick later this tic): what the last tic left
+	override void OnRegister() { SetOrder(-100000); }
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name == "pf_go") { Load(); on = 1; batch = -1; batchT = level.maptime; viaActor = e.Args[0]; }
+		else if (e.Name == "pf_pic") Pic();
+	}
+
+	// pictures: the player stands at (0, -600) facing north; pfpic.txt lines "<class> x y z vx vy vz" are spawned at once
+	void Pic()
+	{
+		let mo = players[consoleplayer].mo;
+		mo.SetOrigin((0, -600, 0), false);
+		mo.angle = 90;
+		mo.pitch = 0;
+		int l = Wads.CheckNumForFullName("pfpic.txt");
+		if (l < 0) { Console.Printf("PF NOPIC"); return; }
+		Array<String> lines;
+		String txt = Wads.ReadLump(l);
+		txt.Split(lines, "\n");
+		int n = 0;
+		for (int i = 0; i < lines.Size(); i++)
+		{
+			Array<String> f;
+			lines[i].Split(f, " ", TOK_SKIPEMPTY);
+			if (f.Size() < 7) continue;
+			Class<Actor> c = f[0];
+			if (!c) { Console.Printf("PF NOCLASS %s", f[0]); continue; }
+			let a = Actor.Spawn(c, (f[1].ToDouble(), f[2].ToDouble(), f[3].ToDouble()), ALLOW_REPLACE);
+			if (a)
+			{
+				a.vel = (f[4].ToDouble(), f[5].ToDouble(), f[6].ToDouble());
+				if (a.vel.xy.Length() > 0) a.angle = atan2(a.vel.y, a.vel.x);
+				n++;
+			}
+		}
+		Console.Printf("PF PIC %d", n);
+		picT = level.maptime;
+	}
+	int picT;
+	int viaActor;           // 1: each class is spawned by an actor in its own tick (as BD's spawners do), not here
+
+	void Load()
+	{
+		int l = Wads.CheckNumForFullName("pflist.txt");
+		if (l < 0) { Console.Printf("PF NOLIST"); return; }
+		String t = Wads.ReadLump(l);
+		Array<String> lines;
+		t.Split(lines, "\n");
+		for (int i = 0; i < lines.Size(); i++)
+		{
+			Array<String> f;
+			lines[i].Split(f, " ", TOK_SKIPEMPTY);
+			if (f.Size() >= 1 && f[0] == "B") { bStart.Push(cls.Size()); continue; }
+			if (f.Size() < 3) continue;
+			if (f[0] == "LIFE") { lifeCls.Push(f[1]); lifeN.Push(f[2].ToInt()); continue; }
+			cls.Push(f[0]); reps.Push(f[1].ToInt()); spd.Push(f[2].ToDouble());
+		}
+		bStart.Push(cls.Size());
+		nBatch = bStart.Size() - 1;
+		let ai = ThinkerIterator.Create('Actor');
+		Actor a;
+		while (a = Actor(ai.Next())) pre.Push(a);
+		Console.Printf("PF LOADED %d classes, %d batches, %d life classes", cls.Size(), nBatch, lifeCls.Size());
+		// the VisualThinkers' card names (RSQ Gore's data): every track of a card, flight, splashes and puffs
+		let m = RSQGO_Manager.Get();
+		if (m && m.data)
+		{
+			let d = m.data;
+			for (int c = 0; c < d.cName.Size(); c++)
+			{
+				for (int v = d.cVar0[c]; v < d.cVar0[c] + d.cVarN[c]; v++) trkName.Insert(v, d.cName[c]);
+				for (int v = d.cSpl0[c]; v < d.cSpl0[c] + d.cSplN[c]; v++) trkName.Insert(v, d.cName[c]);
+				for (int v = d.cWSpl0[c]; v < d.cWSpl0[c] + d.cWSplN[c]; v++) trkName.Insert(v, d.cName[c]);
+				for (int v = d.cPuff0[c]; v < d.cPuff0[c] + d.cPuffN[c]; v++) trkName.Insert(v, d.cName[c]);
+			}
+		}
+	}
+
+	override void WorldTick()
+	{
+		if (picT > 0) Console.Printf("PF PICT %d", level.maptime - picT);
+		if (!on) return;
+		Record();
+		int now = level.maptime;
+		if (lifeMode)
+		{
+			if (now - batchT >= LIFE_TICS) { Console.Printf("PF END"); on = 0; }
+			return;
+		}
+		if (batch < 0 || now - batchT >= BATCH_TICS)
+		{
+			Clear();
+			batch++;
+			batchT = now;
+			if (batch >= nBatch)
+			{
+				if (lifeCls.Size()) { lifeMode = 1; SpawnLife(); return; }
+				Console.Printf("PF END");
+				on = 0;
+				return;
+			}
+			SpawnBatch(batch);
+		}
+	}
+
+	// slot s on the grid (cases 0-3) or along the north wall (case 4)
+	Vector3 Origin(int s, bool wall)
+	{
+		if (wall) return (-1900 + (s % 96) * 40, 2048 - 40 - (s / 96) * 0, 64);
+		return (-1800 + (s % 23) * 160, -1500 + (s / 23) * 150, 64);
+	}
+
+	void Put(String cn, int cs, int rep, Vector3 p, Vector3 v)
+	{
+		Class<Actor> c = cn;
+		if (!c) { Console.Printf("PF NOCLASS %s", cn); return; }
+		if (viaActor)
+		{
+			let sp = RSQT_Spawner(Actor.Spawn('RSQT_Spawner', p, NO_REPLACE));
+			if (sp) { sp.what = c; sp.v = v; }
+		}
+		else
+		{
+			let a = Actor.Spawn(c, p, ALLOW_REPLACE);
+			if (a)
+			{
+				a.vel = v;
+				a.angle = (v.xy.Length() > 0) ? atan2(v.y, v.x) : 0;
+			}
+		}
+		Console.Printf("PFO %d %s %d %d %.2f %.2f %.2f %.3f %.3f %.3f", batch, cn, cs, rep, p.x, p.y, p.z, v.x, v.y, v.z);
+	}
+
+	void SpawnBatch(int b)
+	{
+		int slot = 0, wslot = 0;
+		for (int i = bStart[b]; i < bStart[b + 1]; i++)
+		{
+			double s = max(spd[i], 4);
+			for (int r = 0; r < reps[i]; r++)
+			{
+				Put(cls[i], 0, r, Origin(slot++, false), (0, 0, 0));
+				Put(cls[i], 1, r, Origin(slot++, false), (s, 0, 0));
+				Put(cls[i], 2, r, Origin(slot++, false), (0.7 * s, 0.3 * s, 4));
+				Vector3 o = Origin(slot++, false);
+				Put(cls[i], 3, r, (o.x, o.y, 24), (2, 0, -6));
+				Put(cls[i], 4, r, Origin(wslot++, true), (0, s, 0));
+			}
+		}
+	}
+
+	void SpawnLife()
+	{
+		int slot = 0;
+		for (int i = 0; i < lifeCls.Size(); i++)
+		{
+			Class<Actor> c = lifeCls[i];
+			for (int k = 0; k < lifeN[i]; k++)
+			{
+				Vector3 p = (-1900 + (slot % 120) * 32, -1900 + (slot / 120) * 32, 1);
+				slot++;
+				if (c) Actor.Spawn(c, p, ALLOW_REPLACE);
+			}
+		}
+		Console.Printf("PF LIFE %d", slot);
+	}
+
+	bool Skip(Actor a)
+	{
+		return a.player || a is 'Inventory' || a is 'RSQGO_Card' || a is 'RSQT_Spawner' || a is 'RSQFX_Mark' || a is 'RSQFX_Probe' || pre.Find(a) < pre.Size();
+	}
+
+	// every actor and VisualThinker drawn this tic (after last tic's thinking): a line each, ids kept by list order
+	// (a new thinker goes to the end of its list, so the known ones come in the same order)
+	Array<String> kNm; Array<String> kVNm;
+	void Record()
+	{
+		int now = level.maptime - batchT;
+		let it = ThinkerIterator.Create('Actor');
+		Array<Thinker> nA; Array<int> nId; Array<int> nBorn; Array<String> nNm;
+		int j = 0;
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (Skip(a)) continue;
+			int id = -1, born = now;
+			int j0 = j;
+			while (j < kA.Size() && kA[j] != a) j++;
+			if (j < kA.Size())
+			{
+				id = kId[j]; born = kBorn[j];
+				for (int q = j0; q < j; q++) Died("A", kNm[q], now - kBorn[q]);
+				j++;
+			}
+			else { id = nextId++; j = j0; }
+			nA.Push(a); nId.Push(id); nBorn.Push(born); nNm.Push(a.GetClassName());
+			if (lifeMode) continue;
+			TextureID tx; bool flip; Vector2 sc;
+			[tx, flip, sc] = a.CurState.GetSpriteTexture(0);
+			String tn = TexMan.GetName(tx);
+			// a frame the sprite does not have is not drawn (spritedef_t::GetSpriteFrame: frame >= numframes); the
+			// script call reads past it into the next sprite's frames (EXP3 X -> EXP4A0): its letter gives it away
+			bool hidden = tn.Left(4) == "TNT1" || a.bInvisible || a.GetRenderStyle() == STYLE_None ||
+				tn.Mid(4, 1) != String.Format("%c", 65 + a.frame);
+			Console.Printf("PF %d A %d %s %.2f %.2f %.2f %s %d %.3f %.3f %.3f %d %d", now, id, a.GetClassName(),
+				a.pos.x, a.pos.y, a.pos.z, hidden ? "-" : tn, (flip != (a.scale.x < 0)) ? 1 : 0, abs(a.scale.x), a.scale.y,
+				a.alpha, a.GetRenderStyle(), a.CurState.bFullbright ? 1 : 0);
+		}
+		for (int q = j; q < kA.Size(); q++) Died("A", kNm[q], now - kBorn[q]);
+		kA.Move(nA); kId.Move(nId); kBorn.Move(nBorn); kNm.Move(nNm);
+		let vt = ThinkerIterator.Create('RSQGO_VT');
+		Array<Thinker> nV; Array<int> nVId; Array<int> nVBorn; Array<String> nVNm;
+		j = 0;
+		RSQGO_VT v;
+		while (v = RSQGO_VT(vt.Next()))
+		{
+			int id = -1, born = now;
+			int j0 = j;
+			while (j < kV.Size() && kV[j] != v) j++;
+			if (j < kV.Size())
+			{
+				id = kVId[j]; born = kVBorn[j];
+				for (int q = j0; q < j; q++) Died("V", kVNm[q], now - kVBorn[q]);
+				j++;
+			}
+			else { id = nextId++; j = j0; }
+			String nm = trkName.GetIfExists(v.trk);
+			nV.Push(v); nVId.Push(id); nVBorn.Push(born); nVNm.Push(nm);
+			if (lifeMode) continue;
+			bool hidden = v.Alpha <= 0;
+			Console.Printf("PF %d V %d %s %.2f %.2f %.2f %s %d %.3f %.3f %.3f %d %d", now, id, nm, v.Pos.x, v.Pos.y, v.Pos.z,
+				hidden ? "-" : TexMan.GetName(v.Texture), v.bXFlip ? 1 : 0, v.Scale.x, v.Scale.y, v.Alpha, v.GetRenderStyle(),
+				(v.Flags & SPF_FULLBRIGHT) ? 1 : 0);
+		}
+		for (int q = j; q < kV.Size(); q++) Died("V", kVNm[q], now - kVBorn[q]);
+		kV.Move(nV); kVId.Move(nVId); kVBorn.Move(nVBorn); kVNm.Move(nVNm);
+	}
+
+	void Died(String k, String nm, int life)
+	{
+		if (lifeMode) Console.Printf("PFL %s %s %d", k, nm, life);
+	}
+
+	void Clear()
+	{
+		let it = ThinkerIterator.Create('Actor');
+		Actor a;
+		while (a = Actor(it.Next())) if (!Skip(a) && !(a is 'RSQGO_Manager')) a.Destroy();
+		let vt = ThinkerIterator.Create('RSQGO_VT');
+		Thinker v;
+		while (v = vt.Next()) v.Destroy();
+		Console.Printf("PF BATCH %d", batch + 1);
+	}
+}
+
+// does the renderer draw a frame the sprite lacks (EXP3 has no X: the script call reads EXP4A0)?
+class RSQT_MissingFrame : Actor { Default { +NOGRAVITY +NOINTERACTION +BRIGHT } States { Spawn: EXP3 X -1; Stop; } }
+class RSQT_BleedFrame : Actor { Default { +NOGRAVITY +NOINTERACTION +BRIGHT } States { Spawn: EXP4 A -1; Stop; } }
+class RSQT_HaveFrame : Actor { Default { +NOGRAVITY +NOINTERACTION +BRIGHT } States { Spawn: EXP3 W -1; Stop; } }
+
+// spawns its class in its own first tick (the actor phase), then goes: the timing of a BD spawner's A_SpawnItemEx
+class RSQT_Spawner : Actor
+{
+	Class<Actor> what;
+	Vector3 v;
+	Default { +NOINTERACTION +NOGRAVITY RenderStyle "None"; }
+	States { Spawn: TNT1 A 1; Stop; }
+	override void Tick()
+	{
+		if (what)
+		{
+			let a = Actor.Spawn(what, pos, ALLOW_REPLACE);
+			if (a)
+			{
+				a.vel = v;
+				a.angle = (v.xy.Length() > 0) ? atan2(v.y, v.x) : 0;
+			}
+		}
+		Destroy();
+	}
+}

@@ -121,7 +121,15 @@ def main(argv):
                 w('%s (decoration: BD\'s own actor, made only in sight; nothing replayed)' % name)
                 continue
             kind = 'child card'
-            diffs += compare(w, '%s (%s, spawn)' % (name, kind), track_report.bd_tracks(world, key, 'Spawn', sprites), ours)
+            bdt = track_report.bd_tracks(world, key, 'Spawn', sprites)
+            fm = re.search(r'FxCardInfo\((\d+), (\d+), (\d+)\);', text)
+            if fm and int(fm.group(3)) & 2 and (not bdt or any(b[2] >= cards.LIFE_CAP for b in bdt)):
+                # BD's simulation stops a loop at the cap; ours is written out (it fades away) or leaves after BD's
+                # number of passes: the rig's per-tic proof (tools/fx_combat_proof.txt) is its look check
+                compare(lambda x: w(x.replace('  <<', '')), '%s (combat card, a loop: proven on the rig per tic, see '
+                        'tools/fx_combat_proof.txt; not counted here)' % name, bdt, ours)
+                continue
+            diffs += compare(w, '%s (%s, spawn)' % (name, kind), bdt, ours)
     w('')
     w('== %d difference(s)' % diffs)
     out = os.path.join(gen_gore.GORE, 'generated', 'fx_track_report.txt')

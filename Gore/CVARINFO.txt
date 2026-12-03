@@ -63,6 +63,9 @@ server int    rsqgo_fx_marks        = 512;    // bullet holes kept at once (BD k
 // Phase 2: what decorations and pickups spawn for show (flares, sparks, smoke, torch flames), drawn only in sight.
 server bool   rsqgo_fx_decor        = true;   // Decorations: taken over (Off = BD's own actors)
 server int    rsqgo_fx_decor_dist   = 4096;   // Decoration Distance: farther than this (map units) from every player's eye a decoration's flares, sparks and flames are not made; 0 no limit
+// Phase 3: BD's flame trails, sparks, smoke and debris in a fight that fly clear of their spawner, played as tracks
+// (rig-proven per class: tools/fx_combat_proof.txt; never culled by sight).
+server bool   rsqgo_fx_combat       = true;   // Fire And Smoke: taken over (Off = BD's own actors)
 
 // ---- Monster Rounds (zscript/rsqgo/rounds.zs; Gore/README.md "Monster Rounds"). Server: they decide actors.
 server bool   rsqgo_rounds          = true;   // Monster Rounds: BD's monster bullets fly on one trace a tic; BD's own bullet takes each one back for the hit (Off = BD's own the whole way)
