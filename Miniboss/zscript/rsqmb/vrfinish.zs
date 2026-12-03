@@ -45,7 +45,7 @@ class RSQMB_VRFin : EventHandler
 	Array<String> fnWhy;
 	bool debug;
 
-	static RSQMB_VRFin Get() { return RSQMB_VRFin(EventHandler.Find("RSQMB_VRFin")); }
+	static RSQMB_VRFin Get() { return RSQMB_VRFin(RSQMB_CvKeep.Handler("RSQMB_VRFin")); }
 	static clearscope int CI(Name n, int d) { return RSQMB_Handler.CI(n, d); }
 	static bool On() { return CI('rsqmb_vrfin', 1) != 0; }
 	static bool GuardOn() { return On() && CI('rsqmb_vrfin_guard', 1) != 0; }

@@ -15,7 +15,7 @@ class champion_Token : Inventory
 		{
 		super.AttachToOwner(other);
 		
-		let hand = champion_Handler(EventHandler.Find("champion_Handler"));
+		let hand = champion_Handler(RSQMB_CvKeep.Handler("champion_Handler"));
 		
 		if(hand)
 			{

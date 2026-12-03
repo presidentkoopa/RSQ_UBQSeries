@@ -138,7 +138,7 @@ extend class RSQMB_Handler
 	// its plate and its middle). Without the layer registered, here as before.
 	ui void CardDraw(RenderEvent e)
 	{
-		if (EventHandler.Find("RSQMB_CardLayer")) return;
+		if (RSQMB_CvKeep.Handler("RSQMB_CardLayer")) return;
 		CardDrawNow(e);
 	}
 	ui void CardDrawNow(RenderEvent e)
@@ -329,7 +329,7 @@ class RSQMB_CardLayer : EventHandler
 	{
 		if (gamestate != GS_LEVEL || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
 		if (screenblocks > 11 || automapactive || menuactive != Menu.Off) return;
-		let h = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let h = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (h) h.CardDrawNow(e);
 	}
 }

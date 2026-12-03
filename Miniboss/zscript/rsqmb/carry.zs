@@ -74,7 +74,7 @@ class RSQMB_SwapCatch : EventHandler
 		if (h && h.tfMon.Size()) h.HoldOnDestroy(a);
 	}
 
-	static RSQMB_SwapCatch Get() { return RSQMB_SwapCatch(EventHandler.Find("RSQMB_SwapCatch")); }
+	static RSQMB_SwapCatch Get() { return RSQMB_SwapCatch(RSQMB_CvKeep.Handler("RSQMB_SwapCatch")); }
 }
 
 extend class RSQMB_Handler
@@ -168,7 +168,7 @@ extend class RSQMB_Handler
 		info.AttachToOwner(a);
 		String hn = "champion_Handler";
 		class<StaticEventHandler> hc = hn;
-		let ch = hc ? EventHandler.Find(hc) : null;   // (EventHandler.Find: StaticEventHandler.Find sees only static ones; rig mbkeep2)
+		let ch = hc ? RSQMB_CvKeep.Handler(hc) : null;   // (EventHandler.Find: StaticEventHandler.Find sees only static ones; rig mbkeep2)
 		if (!ch) return 0;
 		// Champions skips a not-yet-transformed legendary under its Dormant option: it rises in a few tics (boss.zs Reborn)
 		let tc = InvClass("LDLegendaryMonsterTransformed");

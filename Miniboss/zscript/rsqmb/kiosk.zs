@@ -215,8 +215,8 @@ class RSQMB_Kiosk : Actor
 	}
 	States { Spawn: TNT1 A -1; Stop; }
 
-	static clearscope double CF(Name n, double fb) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : fb; }
-	static clearscope int CIK(Name n, int fb) { let c = CVar.FindCVar(n); return c ? c.GetInt() : fb; }
+	static clearscope double CF(Name n, double fb) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
+	static clearscope int CIK(Name n, int fb) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : fb; }
 	static clearscope bool LogOn() { return CIK('rsqmb_kiosk_log', 0) != 0 || CIK('rsqmb_debug', 0) != 0; }
 
 	// (performance, 2026-11-27) RSQMB_Lookup, not the engine's ServiceIterator.Find: the same matches in the same order
@@ -1087,7 +1087,7 @@ class RSQMB_Kiosk : Actor
 		if (!customer) { if (open) Close("no one near"); return; }
 		// NEVER MID-FIGHT (the header's rule; MB14, 2026-11-16): while a Boss fight lands or runs it does not open, and an open
 		// kiosk folds away (a hand pointed at an offer would take that trigger from the gun)
-		let fh = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let fh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (fh && fh.BfBusy())
 		{
 			if (open) Close("a Boss fight is on");
@@ -1302,7 +1302,7 @@ class RSQMB_Kiosk : Actor
 	// for the input handler (ui): which offer each hand points at, while open
 	void Publish()
 	{
-		let h = RSQMB_KioskInput(EventHandler.Find("RSQMB_KioskInput"));
+		let h = RSQMB_KioskInput(RSQMB_CvKeep.Handler("RSQMB_KioskInput"));
 		if (!h) return;
 		if (open && customer && customer.PlayerNumber() == consoleplayer)
 		{
@@ -1450,7 +1450,7 @@ class RSQMB_Kiosk : Actor
 			return;
 		}
 		// the life spent here is not a lost Boss fight (tierup.zs LossTick)
-		let mh = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let mh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (mh) mh.kioskLifeTic = level.maptime;
 		int left = bk.GetInt("life.spend", "kiosk LUCKY", 0, 0, customer);
 		if (left < 0) return;

@@ -32,14 +32,14 @@ class RSQMB_LDL play
 {
 	static bool LegenDoomHere()
 	{
-		if (CVar.FindCVar("LD_legendarymonsters")) return true;
+		if (RSQMB_CvKeep.Find("LD_legendarymonsters")) return true;
 		String n = "LDPistol";
 		class<Actor> c = n;
 		return c != null;
 	}
-	static bool On() { let c = CVar.FindCVar("rsqmb_ldl"); return !c || c.GetBool(); }
-	static int CI(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
-	static double CF(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static bool On() { let c = RSQMB_CvKeep.Find("rsqmb_ldl"); return !c || c.GetBool(); }
+	static int CI(String n, int d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static double CF(String n, double d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Has(String n) { class<Actor> c = n; return c != null; }
 	// another mod's item, by name (Hideous Destructor's, when it is loaded)
 	static void GiveBy(Actor o, String n, int amt) { class<Inventory> c = n; if (c) o.GiveInventory(c, amt); }
@@ -327,7 +327,7 @@ class RSQMB_LDLHandler : EventHandler
 			"LDLegendaryMonsterChooserUV", "LDLegendaryMonsterChooserNightmare", "LDLegendaryMonsterChooserNightmare",
 			"LDLegendaryMonsterChooserNightmare", "LDLegendaryMonsterChooserNightmare" };
 		int skill = G_SkillPropertyInt(SKILLP_ACSReturn);
-		let dr = CVar.FindCVar("DRLA_is_monsters_loaded");
+		let dr = RSQMB_CvKeep.Find("DRLA_is_monsters_loaded");
 		if (dr && dr.GetInt() && skill == 7) skill = 2;
 		skill = clamp(skill, 0, CH.Size() - 1);
 		class<Actor> c = CH[skill];

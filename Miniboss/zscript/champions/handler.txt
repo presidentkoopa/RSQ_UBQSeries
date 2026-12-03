@@ -672,23 +672,23 @@ class champion_Handler : EventHandler
 		{
 		if(e.Name == 'champions_reset_championweight')
 			{
-			CVar.GetCVar("champion_weight_DarkRed").ResetToDefault();
-			CVar.GetCVar("champion_weight_Red").ResetToDefault();
-			CVar.GetCVar("champion_weight_Yellow").ResetToDefault();
-			CVar.GetCVar("champion_weight_Orange").ResetToDefault();
-			CVar.GetCVar("champion_weight_DarkGreen").ResetToDefault();
-			CVar.GetCVar("champion_weight_Green").ResetToDefault();
-			CVar.GetCVar("champion_weight_Cyan").ResetToDefault();
-			CVar.GetCVar("champion_weight_Blue").ResetToDefault();
-			CVar.GetCVar("champion_weight_Indigo").ResetToDefault();
-			CVar.GetCVar("champion_weight_Violet").ResetToDefault();
-			CVar.GetCVar("champion_weight_Pink").ResetToDefault();
-			CVar.GetCVar("champion_weight_Black").ResetToDefault();
-			CVar.GetCVar("champion_weight_Grey").ResetToDefault();
-			CVar.GetCVar("champion_weight_White").ResetToDefault();
-			CVar.GetCVar("champion_weight_Bronze").ResetToDefault();
-			CVar.GetCVar("champion_weight_Silver").ResetToDefault();
-			CVar.GetCVar("champion_weight_Gold").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_DarkRed").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Red").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Yellow").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Orange").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_DarkGreen").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Green").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Cyan").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Blue").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Indigo").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Violet").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Pink").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Black").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Grey").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_White").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Bronze").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Silver").ResetToDefault();
+			RSQMB_CvKeep.Get("champion_weight_Gold").ResetToDefault();
 			}
 		}
 	}

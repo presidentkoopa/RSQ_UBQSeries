@@ -73,7 +73,7 @@ class RSQMB_Service : Service
 
 	override int GetIntData(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		let h = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let h = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (!h) return -1;
 		let a = Actor(objectArg);
 		let b = BossOf(a);
@@ -121,8 +121,8 @@ class RSQMB_Service : Service
 		}
 		// rank.zs: the Rank 0-100 (-1 not started or Rank off), the director's intensity x1000, 1 while it relaxes
 		if (request ~== "rank") return RSQMB_Handler.RankOn() ? int(RSQMB_Handler.RankNow()) : -1;
-		if (request ~== "director") { let dh = RSQMB_Handler(EventHandler.Find("RSQMB_Handler")); return dh ? int(dh.drInt * 1000) : 0; }
-		if (request ~== "director.relax") { let dh = RSQMB_Handler(EventHandler.Find("RSQMB_Handler")); return (dh && dh.DirRelaxing()) ? 1 : 0; }
+		if (request ~== "director") { let dh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); return dh ? int(dh.drInt * 1000) : 0; }
+		if (request ~== "director.relax") { let dh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); return (dh && dh.DirRelaxing()) ? 1 : 0; }
 		if (request ~== "bossfights") return RSQMB_Handler.BfOn() ? 1 : 0;
 		// fightcard.up (intArg the hand): 1 while the Start Fight card is shown on the inside of that hand's wrist with its face
 		// to your eyes (the off hand only; this machine's console player; bossfight.zs WristCard). RSQ Gun Cards fades its
@@ -152,7 +152,7 @@ class RSQMB_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		// LIVES FEED RANK (owner 2026-11-23 09:32): RSQ Score sends "rank.life", intArg 1 a Score life earned, 0 one lost (play)
-		if (request ~== "rank.life") { let rh = RSQMB_Handler(EventHandler.Find("RSQMB_Handler")); if (rh) rh.RankLife(intArg != 0); return RSQMB_Handler.RankOn() ? int(RSQMB_Handler.RankNow()) : -1; }
+		if (request ~== "rank.life") { let rh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); if (rh) rh.RankLife(intArg != 0); return RSQMB_Handler.RankOn() ? int(RSQMB_Handler.RankNow()) : -1; }
 		return GetIntData(request, stringArg, intArg, doubleArg, objectArg, nameArg);
 	}
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
@@ -182,7 +182,7 @@ class RSQMB_Service : Service
 
 	override Object GetObjectData(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		let h = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let h = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (!h) return null;
 		if (request ~== "boss")
 		{

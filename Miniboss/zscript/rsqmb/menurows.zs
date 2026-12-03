@@ -50,7 +50,7 @@ class OptionMenuItemRSQMBGraveRadius : OptionMenuItemSlider
 
 	override bool IsGrayed()
 	{
-		let on = CVar.FindCVar("rsqmb_bf_graves"), md = CVar.FindCVar("rsqmb_bf_graves_mode");
+		let on = RSQMB_CvKeep.Find("rsqmb_bf_graves"), md = RSQMB_CvKeep.Find("rsqmb_bf_graves_mode");
 		if (on && !on.GetBool()) return true;
 		int m = md ? md.GetInt() : 0;
 		return m != 1 && m != 3;

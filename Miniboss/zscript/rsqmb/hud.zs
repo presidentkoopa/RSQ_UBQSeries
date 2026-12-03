@@ -30,7 +30,7 @@ extend class RSQMB_Handler
 	static clearscope double UCv(String n, double d)
 	{
 		if (consoleplayer < 0 || !playeringame[consoleplayer]) return d;
-		let c = CVar.GetCVar(n, players[consoleplayer]);
+		let c = RSQMB_CvKeep.Get(n, players[consoleplayer]);
 		return c ? c.GetFloat() : d;
 	}
 	// HIDDEN WHILE A BOSSFIGHT RUNS (owner 11-05): from the arrival through the landing until its miniboss is dead or done,
@@ -38,7 +38,7 @@ extend class RSQMB_Handler
 	static ui bool MeterShown()
 	{
 		if (!BfOn() || UCv("rsqmb_bf_hud", 1) == 0) return false;
-		let hd = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let hd = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		return !(hd && (hd.arrPhase != 0 || (hd.bfBoss && !hd.bfBoss.done)));
 	}
 
@@ -149,7 +149,7 @@ extend class RSQMB_Handler
 	}
 	static ui String WaitLine()
 	{
-		let hd = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let hd = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (!hd || hd.bfWhy == "" || hd.arrPhase != 0 || (hd.bfBoss && !hd.bfBoss.done)) return "";
 		if (consoleplayer < 0 || !playeringame[consoleplayer] || !players[consoleplayer].mo) return "";
 		let m = RSQMB_Meter(players[consoleplayer].mo.FindInventory("RSQMB_Meter"));
@@ -377,7 +377,7 @@ extend class RSQMB_Handler
 	// ============================================================================
 	const REFILL = 20;      // tics a lost life's refill takes (bossbar.zs)
 
-	static ui RSQMB_Handler HD() { return RSQMB_Handler(EventHandler.Find("RSQMB_Handler")); }
+	static ui RSQMB_Handler HD() { return RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); }
 
 	// whose bar is drawn once nothing is landing: the called-in miniboss being fought (the classic pick's nearest-miniboss
 	// branch went with it, 2026-11-12)

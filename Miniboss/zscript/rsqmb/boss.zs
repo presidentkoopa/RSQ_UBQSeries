@@ -72,7 +72,7 @@ class RSQMB_Boss : Thinker
 		if (!a || a.health <= 2 || risen.Find(a) < risen.Size()) return;
 		if (a.CountInv("LDLegendaryMonsterToken") <= 0) return;
 		if (a.CountInv("LDLegendaryMonsterTransformed") > 0) { risen.Push(a); risenHp.Push(0); return; }
-		let lm = CVar.FindCVar("LD_legendarymonsters");
+		let lm = RSQMB_CvKeep.Find("LD_legendarymonsters");
 		if (lm && lm.GetInt() != 1) return;   // no LegenDoom (no such cvar): the built-in LegenDoom Lite (ldlite.zs), which always rises at half
 		risen.Push(a);
 		// LegenDoom raises it once its health is at or under half of what LegenDoom gave it. Taken to 2 (it cannot be hurt
@@ -127,7 +127,7 @@ class RSQMB_Boss : Thinker
 	private void RebornStep()
 	{
 		int now = level.maptime;
-		let lm = CVar.FindCVar("LD_legendarymonsters");
+		let lm = RSQMB_CvKeep.Find("LD_legendarymonsters");
 		bool ldRises = RSQMB_Handler.Loaded("LDLegendaryMonsterToken") && (!lm || lm.GetInt() == 1);
 		for (int k = rbMon.Size() - 1; k >= 0; k--)
 		{

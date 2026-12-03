@@ -31,7 +31,7 @@ class RSQMB_Power : Inventory
 
 	static double ColourMult()
 	{
-		let c = CVar.FindCVar('rsq_mon_worldtier');
+		let c = RSQMB_CvKeep.Find('rsq_mon_worldtier');
 		if (!c) return 1.0;
 		int t = clamp(c.GetInt(), 1, 10);
 		return 1.0 + clamp(RSQMB_Handler.CF('rsqmb_power_step', 0.10), 0.0, 0.5) * (t - 1);
@@ -92,7 +92,7 @@ class RSQMB_PowerHandler : EventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		// test (console): netevent rsqmb_comeback -- the comeback as a REVIVE would give it
-		if (e.Name ~== "rsqmb_comeback" && CVar.FindCVar('sv_cheats') && CVar.FindCVar('sv_cheats').GetBool()) RSQMB_Power.Comeback(e.Player, "test");
+		if (e.Name ~== "rsqmb_comeback" && RSQMB_CvKeep.Find('sv_cheats') && RSQMB_CvKeep.Find('sv_cheats').GetBool()) RSQMB_Power.Comeback(e.Player, "test");
 	}
 }
 

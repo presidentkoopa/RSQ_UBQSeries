@@ -142,7 +142,7 @@ class champion_BaseController : thinker
 			{
 			let info = champion_PersistentInfo(champion.FindInventory("champion_PersistentInfo"));
 					
-			let hand = champion_Handler(EventHandler.Find("champion_Handler"));
+			let hand = champion_Handler(RSQMB_CvKeep.Handler("champion_Handler"));
 			int pick = 0;
 			if(champion && hand && info)
 				{
@@ -168,7 +168,7 @@ class champion_BaseController : thinker
 			{
 			let info = champion_PersistentInfo(champion.FindInventory("champion_PersistentInfo"));
 					
-			let hand = champion_Handler(EventHandler.Find("champion_Handler"));
+			let hand = champion_Handler(RSQMB_CvKeep.Handler("champion_Handler"));
 			if(champion && hand && info)
 				{
 				if(champion && hand.champion_WeightedMutations.Size() > 0)

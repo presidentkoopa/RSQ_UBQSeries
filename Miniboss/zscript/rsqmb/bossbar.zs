@@ -158,15 +158,15 @@ extend class RSQMB_Handler
 	{
 		double sw = Screen.GetWidth(), shh = Screen.GetHeight();
 		double ptx, pty, gx, gy;
-		let vm = CVar.FindCVar("vr_mode");
+		let vm = RSQMB_CvKeep.Find("vr_mode");
 		if (!vm || vm.GetInt() == 0)
 		{
 			ptx = sw * 0.5 / BB_EYE_TAN; pty = ptx; gx = sw * 0.5; gy = shh * 0.5;
 		}
 		else
 		{
-			let hs = CVar.FindCVar("vr_hud_scale");
-			let hr = CVar.FindCVar("vr_hud_rotate");
+			let hs = RSQMB_CvKeep.Find("vr_hud_scale");
+			let hr = RSQMB_CvKeep.Find("vr_hud_rotate");
 			double scale = hs ? max(0.05, hs.GetFloat()) : 0.4;
 			double ps = level.pixelstretch > 0 ? level.pixelstretch : 1.2;
 			ptx = sw * 0.5 / scale;

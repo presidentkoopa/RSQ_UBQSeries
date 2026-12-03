@@ -1,6 +1,7 @@
 version "4.14"
 
 #include "zscript/rsqmb/lookup.zs"   // RSQMB_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
+#include "zscript/rsqmb/cvkeep.zs"   // RSQMB_CvKeep: settings by name, each cvar object looked up once and kept (tools/cvkeep)
 #include "zscript/rsqmb/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/rsqmb/menurows.zs" // two rows of its own: Slow Depth ("SlowMo's" at 0), Graves Radius (greyed but for the radius modes)
 // RSQ_Miniboss -- the Radiant Silvergun Quest series' set-piece miniboss, for stock QuestZDoom 17.3 (ZScript and
@@ -188,7 +189,7 @@ class champion_static
 	
 	static int champion_ReturnCVAR(name c)
 		{
-		cvar cv = CVar.FindCVar(c);
+		cvar cv = RSQMB_CvKeep.Find(c);
 		if(cv)
 			{
 			return cv.GetInt();
@@ -198,7 +199,7 @@ class champion_static
 		
 	static double champion_ReturnCVARFloat(name c)
 		{
-		cvar cv = CVar.FindCVar(c);
+		cvar cv = RSQMB_CvKeep.Find(c);
 		if(cv)
 			{
 			return cv.GetFloat();

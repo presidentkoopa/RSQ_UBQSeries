@@ -505,7 +505,7 @@ extend class RSQMB_Handler
 	const WC_GAZE_MAX = 45.0;     // Gun Cards' GAZE_MAX
 	const WC_TWOHAND_NEAR = 16.0; // Gun Cards' TWOHAND_NEAR
 	const WC_TWOHAND_OFF = 8.0;   // Gun Cards' TWOHAND_OFF
-	static int WcCvar(String n, int f) { let c = CVar.FindCVar(n); return c ? c.GetInt() : f; }
+	static int WcCvar(String n, int f) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : f; }
 	// Gun Cards' TwoHanding: the off hand steadying the gun (the engine says so, or it lies on the gun's line near the grip)
 	static bool TwoHanding(PlayerInfo p, PlayerPawn pmo)
 	{
@@ -624,7 +624,7 @@ extend class RSQMB_Handler
 
 	void WristCard(PlayerPawn p, RSQMB_Meter m)
 	{
-		let wc = CVar.GetCVar('rsqmb_wristcard', p.player);
+		let wc = RSQMB_CvKeep.Get('rsqmb_wristcard', p.player);
 		int now = level.maptime;
 		// usable: the meter full, nothing running or on its way, and not already called from this card; or a Big Boss due and
 		// not yet called from it (then the card is the Big Boss's: BIG (skull) BOSS!, black and red, RSQMBWC2: bigboss.zs).
@@ -1562,8 +1562,8 @@ extend class RSQMB_Handler
 	const CHAMP_LEAD = 3;
 	static void ChampForce(bool on)
 	{
-		let oc = CVar.FindCVar("champion_OverrideChance");
-		let keep = CVar.FindCVar("rsqmb_champ_was");
+		let oc = RSQMB_CvKeep.Find("champion_OverrideChance");
+		let keep = RSQMB_CvKeep.Find("rsqmb_champ_was");
 		if (!oc || !keep) return;
 		if (on)
 		{

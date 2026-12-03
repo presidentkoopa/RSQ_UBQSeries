@@ -37,14 +37,14 @@ class RSQMB_Handler : EventHandler
 	transient bool   svcChecked;
 	transient Service smSvc, scoreSvc;
 
-	static RSQMB_Handler Get() { return RSQMB_Handler(EventHandler.Find("RSQMB_Handler")); }
+	static RSQMB_Handler Get() { return RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); }
 
-	static clearscope int CI(Name n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
-	static clearscope double CF(Name n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static clearscope int CI(Name n, int d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static clearscope double CF(Name n, double d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static double CLocal(Name n, double d)
 	{
 		if (!playeringame[consoleplayer]) return d;
-		let c = CVar.GetCVar(n, players[consoleplayer]);
+		let c = RSQMB_CvKeep.Get(n, players[consoleplayer]);
 		return c ? c.GetFloat() : d;
 	}
 	static clearscope bool Has(Actor a, String n)

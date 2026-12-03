@@ -58,9 +58,9 @@ extend class RSQMB_Handler
 	// RSQ Monsters' world tier cvar, or null when it is absent or its ladder is switched off (then nothing happens)
 	static CVar TuWorld()
 	{
-		let on = CVar.FindCVar('rsq_mon_bdtier');
+		let on = RSQMB_CvKeep.Find('rsq_mon_bdtier');
 		if (on && !on.GetBool()) return null;
-		return CVar.FindCVar('rsq_mon_worldtier');
+		return RSQMB_CvKeep.Find('rsq_mon_worldtier');
 	}
 
 	// BossDied (handler.zs), after the payoff

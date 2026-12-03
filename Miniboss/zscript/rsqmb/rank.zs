@@ -97,7 +97,7 @@ extend class RSQMB_Handler
 
 	static clearscope bool RankOn() { return CI('rsqmb_rank_on', 1) != 0; }
 	static clearscope bool DirOn() { return CI('rsqmb_dir', 1) != 0; }
-	static clearscope double RankNow() { let c = CVar.FindCVar('rsqmb_rank'); return c ? c.GetFloat() : -1; }
+	static clearscope double RankNow() { let c = RSQMB_CvKeep.Find('rsqmb_rank'); return c ? c.GetFloat() : -1; }
 	// Rank as 0..1, for whatever reads it (the wind-up's timing); the World Tier's place on 1..13 when Rank is off
 	static double RankFrac()
 	{
@@ -154,7 +154,7 @@ extend class RSQMB_Handler
 	const CEIL_TOP = 10;
 	const CEIL_WINDOW = 3;
 	const RANK_BOSS_STEP = 4.0;
-	static bool CeilOn() { let c = CVar.FindCVar('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
+	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
 	static int, int MapStep()
 	{
@@ -215,7 +215,7 @@ extend class RSQMB_Handler
 
 	void RankSet(double r, String why)
 	{
-		let c = CVar.FindCVar('rsqmb_rank');
+		let c = RSQMB_CvKeep.Find('rsqmb_rank');
 		if (!c) return;
 		double was = RankCur();
 		r = clamp(r, 0.0, 100.0);
@@ -486,11 +486,11 @@ class RSQMB_RankNewGame : StaticEventHandler
 	override void NewGame()
 	{
 		if (!RSQMB_Handler.RankOn()) return;
-		let st = CVar.FindCVar('rsqmb_rank_start');
+		let st = RSQMB_CvKeep.Find('rsqmb_rank_start');
 		double r = clamp(st ? st.GetFloat() : 0.0, 0.0, 100.0);
-		let rc = CVar.FindCVar('rsqmb_rank');
+		let rc = RSQMB_CvKeep.Find('rsqmb_rank');
 		if (rc) rc.SetFloat(r);
-		let wt = CVar.FindCVar('rsq_mon_worldtier');
+		let wt = RSQMB_CvKeep.Find('rsq_mon_worldtier');
 		if (wt) wt.SetInt(RSQMB_Handler.TierOfRank(r));
 		if (RSQMB_Handler.CI('rsqmb_debug', 0)) Console.Printf("RSQMB rank: a new game starts at Rank %.0f (Monster Tier %d)", r, RSQMB_Handler.TierOfRank(r));
 	}
