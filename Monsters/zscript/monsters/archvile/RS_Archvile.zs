@@ -627,23 +627,27 @@ class RS_AbyssVile : Actor   // CH Archviles.txt:1286
 	See:
 		DGRD BBCC 3 A_VileChase;
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62)); }
 		DGRD DDEE 3 A_VileChase;
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359)); }
 		Loop;
 	See2:
 		DGRD BB 2 A_VileChase;
 		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyssVile",-2,0,random(5,24),0,0,0,0,0,128);
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
 		DGRD CC 2 A_VileChase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359)); }
 		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyssVile",-2,0,random(5,24),0,0,0,0,0,128);
 		DGRD DD 2 A_VileChase;
 		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyssVile",-2,0,random(5,24));
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
 		DGRD EE 2 A_VileChase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,62),1,0,2,random(-359,359)); }
 		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyssVile",-2,0,random(5,24),0,0,0,0,0,128);
 		TNT1 A 0 A_CheckSight("See");
 		Loop;

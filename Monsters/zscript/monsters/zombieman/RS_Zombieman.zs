@@ -847,11 +847,13 @@ class RS_AbyssZombie2 : Actor   // CH Zombies.txt:695
 		Loop;
 	See:
 		ABTR AAB 2 A_Chase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
 		ABTR B 1 A_FastChase;
 		ABTR CCD 2 A_Chase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
 		ABTR D 1 A_FastChase;
 		Loop;

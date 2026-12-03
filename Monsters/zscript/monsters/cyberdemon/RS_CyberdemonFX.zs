@@ -2018,7 +2018,8 @@ class RS_VolcanoBall2 : Actor   // CH CYBIES.txt:3803
 	States
 	{
 	Spawn:
-		BAL3 AB 2 Bright A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2);
+		BAL3 A 2 Bright A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2);   // CH: smoke on A and B; Volcano Smoke (rsq_mon_trim_volcano, 2026-12-03 #39): on A only
+		BAL3 B 2 Bright { if (!rsq_mon_trim_volcano) A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2); }
 		BAL2 A 0 A_SeekerMissile(4,8);
 		Loop;
 	Death:
@@ -2056,7 +2057,8 @@ class RS_VolcanoBall3 : Actor   // CH CYBIES.txt:3839
 	States
 	{
 	Spawn:
-		BAL3 AB 2 Bright A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2);
+		BAL3 A 2 Bright A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2);   // CH: smoke on A and B; Volcano Smoke (rsq_mon_trim_volcano, 2026-12-03 #39): on A only
+		BAL3 B 2 Bright { if (!rsq_mon_trim_volcano) A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2); }
 		Loop;
 	Death:
 		BAL3 CDE 4 Bright A_Explode(random(12,45),108);
@@ -2090,7 +2092,8 @@ class RS_VolcanoBall1 : Actor   // CH CYBIES.txt:3873
 	States
 	{
 	Spawn:
-		BAL3 AB 2 Bright A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2);
+		BAL3 A 2 Bright A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2);   // CH: smoke on A and B; Volcano Smoke (rsq_mon_trim_volcano, 2026-12-03 #39): on A only
+		BAL3 B 2 Bright { if (!rsq_mon_trim_volcano) A_SpawnItemEx("RS_RedSmoke",0,0,0,0,0,0,0,2); }
 		Loop;
 	Death:
 		BAL3 CDE 4 Bright A_Explode(random(5,10),88);
@@ -2294,6 +2297,168 @@ class RS_SmithGhost2 : Actor   // CH CYBIES.txt:4530
 	}
 }
 
+// ============================================================================
+// THE PENTAGRAM'S FIRES, ONE DAMAGE ACTOR A LINE (performance, owner 2026-12-03; DECISIONS_2026-11-27 #40: "penta fires
+// one damage actor per line"). CH's pentagram is ten lines; each line dropped a fire actor every tic, fifteen to a line,
+// each burning for 87 tics (RS_PentaFire, ReactionTime 2) or 282 (RS_PentaFire2, ReactionTime 7) and blasting every
+// three: 150 actors for one cast. Now each line drops its fires into ONE RS_PentaFireLine, which runs every fire's states
+// exactly as the engine ran the fire actor (the same tics, the first state's action skipped at spawn, the countdown, the
+// death), blasts with A_Explode at each fire's spot when that fire would have (the same damage, radius, flags, damage
+// type and source: it is the fire's own class, moved there for the blast), and draws each fire as a VisualThinker with
+// the fire's own frames, style, alpha and brightness. The same damage where the same fires were; 10 actors a cast, not
+// 150. Pentagram Fires (rsq_mon_trim_penta, Test and Debug) off: CH's fire actors, as before. It slows with RSQ SlowMo's clock ("scale") as the fire actors' states did. (CH's "weapons/onfire" each loop is in
+// no CH SNDINFO and was silent: not played.)
+// ============================================================================
+class RS_PentaLineBase : Actor
+{
+	RS_PentaFireLine fires;
+
+	void PentaDrop(class<Actor> fireCls)
+	{
+		// Pentagram Fires off (Test and Debug): CH's own fire actor, as before
+		if (!rsq_mon_trim_penta) { A_SpawnItem(fireCls, 0, 0); return; }
+		if (!fires)
+		{
+			fires = RS_PentaFireLine(Spawn("RS_PentaFireLine", pos, NO_REPLACE));
+			if (!fires) return;
+			fires.Setup(self, fireCls);
+		}
+		// where A_SpawnItem(fire, 0, 0) put it: on the line, its floor clip and bob as A_SpawnItem took them
+		fires.Add(Vec3Angle(0, angle, -Floorclip + GetBobOffset()));
+	}
+}
+
+class RS_PentaFireVT : VisualThinker
+{
+	void Show(TextureID t) { Texture = t; UpdateSpriteInfo(); }
+	void Place(Vector3 p) { Pos = p; Prev = p; UpdateSector(); }
+}
+
+class RS_PentaFireLine : RS_PentaFire
+{
+	const VT_STAT = 26;      // under STAT_FIRST_THINKING (32): drawn, never ticked (Miniboss's pools use 28-29)
+	// the fire's states in order: Spawn A1 (blast), A2 (its silent sound), B-M 3 each (blast), A0 (countdown, Loop);
+	// Death N O P 3 each (blast)
+	static const int ST_TICS[] = { 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 3 };
+	const ST_COUNT = 14;
+	const ST_DEATH = 15;
+	const ST_END = 18;
+
+	Array<double> fX, fY, fZ, fLeft;
+	Array<int> fSt, fReact, fBorn;
+	Array<RS_PentaFireVT> fVT;
+	Actor line;
+	int react0, deathDmg, alive;
+	transient Array<TextureID> fireTex;
+	transient bool smLooked;
+	transient Service smSvc;
+
+	void Setup(Actor ln, class<Actor> fireCls)
+	{
+		line = ln;
+		let d = GetDefaultByType(fireCls);
+		react0 = d.ReactionTime;
+		DamageType = d.DamageType;
+		deathDmg = (fireCls.GetClassName() == 'RS_PentaFire2') ? 1 : 2;   // RS_PentaFire's Death blasts 2, RS_PentaFire2's 1
+		// its owner, as A_SpawnItem set the fire's (the first non-missile up the line's chain), master as SXF_SETMASTER
+		Actor o = ln;
+		while (o && (o.bMissile || o.default.bMissile)) o = o.target;
+		target = o ? o : ln;
+		master = target;
+		bInvisible = true;
+	}
+
+	TextureID Tex(int st)
+	{
+		if (fireTex.Size() == 0)
+			for (int i = 0; i < ST_END; i++) { String fr = "AABCDEFGHIJKLMANOP"; fireTex.Push(TexMan.CheckForTexture("CFCF" .. fr.Mid(i, 1) .. "0", TexMan.Type_Sprite)); }
+		return fireTex[st];
+	}
+
+	void Add(Vector3 at)
+	{
+		fX.Push(at.x); fY.Push(at.y); fZ.Push(at.z);
+		fSt.Push(0); fLeft.Push(ST_TICS[0]); fReact.Push(react0); fBorn.Push(level.maptime);   // its Spawn state entered; that state's action not run
+		let v = RS_PentaFireVT(VisualThinker.Spawn("RS_PentaFireVT", Tex(0), at, (0, 0, 0), Alpha, SPF_FULLBRIGHT, 0, Scale, (0, 0), STYLE_Add));
+		if (v) { v.ChangeStatNum(VT_STAT); v.Place(at); }
+		fVT.Push(v);
+		alive++;
+		// a fire thinks in the tic it is dropped (a fresh actor runs its first tic at the end of the same tic): here at once
+		Step(fX.Size() - 1, WorldScale());
+	}
+
+	// the fire's blast where it stands (this actor carries the fire's class, flags, damage type and owner)
+	void Blast(int i, int dmg)
+	{
+		SetOrigin((fX[i], fY[i], fZ[i]), false);
+		A_Explode(dmg, 32, XF_HURTSOURCE);
+	}
+
+	// a state entered: the engine's SetState for the fire (0-tic states run on)
+	void Enter(int i, int st)
+	{
+		while (true)
+		{
+			fSt[i] = st;
+			if (st >= ST_END) { if (fVT[i]) { fVT[i].Destroy(); fVT[i] = null; } alive--; return; }
+			fLeft[i] += ST_TICS[st];
+			if (fVT[i]) fVT[i].Show(Tex(st));
+			if (st == ST_COUNT)
+			{
+				// A_CountDown: the fire's death once its count runs out (ExplodeMissile: Death, its tics as they are)
+				if (--fReact[i] <= 0) st = ST_DEATH;
+				else st = 0;
+				continue;
+			}
+			if (st == 0 || (st >= 2 && st <= 13)) Blast(i, 1);
+			else if (st >= ST_DEATH) Blast(i, deathDmg);
+			return;
+		}
+	}
+
+	void Step(int i, double dt)
+	{
+		if (fSt[i] >= ST_END) return;
+		fLeft[i] -= dt;
+		while (fLeft[i] <= 0 && fSt[i] < ST_END) Enter(i, fSt[i] == ST_DEATH + 2 ? ST_END : fSt[i] + 1);
+	}
+
+	// RSQ SlowMo's world speed (1 = full): the fire actors' states were stretched by it
+	double WorldScale()
+	{
+		if (!smLooked) { smLooked = true; smSvc = RSQMN_Lookup.Find("RSQSM_Service").Next(); }
+		if (!smSvc) return 1.0;
+		int s = smSvc.GetInt("scale", "", 0, 0, self);
+		if (s <= 0 || s >= 1000) return 1.0;
+		return max(s / 1000.0, 0.05);
+	}
+
+	override void PostBeginPlay() { Super.PostBeginPlay(); bInvisible = true; }
+
+	override void Tick()
+	{
+		// no motion and no states of its own: it only runs its fires
+		if (IsFrozen()) return;
+		int n = fX.Size();
+		if (n > 0)
+		{
+			double dt = WorldScale();
+			for (int i = 0; i < n; i++)
+			{
+				// a fire dropped this tic has had its first tic already (Add)
+				if (fSt[i] < ST_END && fBorn[i] != level.maptime) Step(i, dt);
+			}
+		}
+		if (alive <= 0 && (!line || line.bDestroyed)) Destroy();
+	}
+
+	override void OnDestroy()
+	{
+		for (int i = 0; i < fVT.Size(); i++) if (fVT[i]) fVT[i].Destroy();
+		Super.OnDestroy();
+	}
+}
+
 class RS_PentaLine1 : Actor   // CH CYBIES.txt:4549
 {
 	Default
@@ -2318,7 +2483,7 @@ class RS_PentaLine1 : Actor   // CH CYBIES.txt:4549
 	}
 }
 
-class RS_PentaLine2 : Actor   // CH CYBIES.txt:4570
+class RS_PentaLine2 : RS_PentaLineBase   // CH CYBIES.txt:4570
 {
 	Default
 	{
@@ -2334,7 +2499,7 @@ class RS_PentaLine2 : Actor   // CH CYBIES.txt:4570
 	States
 	{
 	Spawn:
-		TNT1 AAAAAAAAAAAAAAAA 1 A_SpawnItem("RS_PentaFire",0,0);
+		TNT1 AAAAAAAAAAAAAAAA 1 PentaDrop("RS_PentaFire");   // CH: A_SpawnItem("PentaFire"); one RS_PentaFireLine for all of this line's fires
 		Stop;
 	}
 }
@@ -2449,7 +2614,7 @@ class RS_PentaLine3 : Actor   // CH CYBIES.txt:4663
 	}
 }
 
-class RS_PentaLine4 : Actor   // CH CYBIES.txt:4684
+class RS_PentaLine4 : RS_PentaLineBase   // CH CYBIES.txt:4684
 {
 	Default
 	{
@@ -2465,7 +2630,7 @@ class RS_PentaLine4 : Actor   // CH CYBIES.txt:4684
 	States
 	{
 	Spawn:
-		TNT1 AAAAAAAAAAAAAAAA 1 A_SpawnItem("RS_PentaFire2",0,0);
+		TNT1 AAAAAAAAAAAAAAAA 1 PentaDrop("RS_PentaFire2");   // CH: A_SpawnItem("PentaFire2"); one RS_PentaFireLine for all of this line's fires
 		Stop;
 	}
 }
@@ -2523,7 +2688,7 @@ class RS_STracer : Actor   // CH CYBIES.txt:4728
 	{
 	Spawn:
 		TNT1 A 1 Bright A_CStaffMissileSlither;
-		TNT1 A 0 A_SpawnItem("RS_STracerPuff",0,0);
+		TNT1 A 0 { if (!rsq_mon_trim_stracer || !(GetAge() & 1)) A_SpawnItem("RS_STracerPuff",0,0); }   // CH: a puff a tic; Tracer Puffs (rsq_mon_trim_stracer, 2026-12-03 #39): every other tic
 		Loop;
 	Death:
 		FTRA K 4 Bright;

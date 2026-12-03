@@ -2730,7 +2730,7 @@ class RS_STracerWhiteSP : Actor   // CH MASTERMINDS.txt:4805
 	{
 	Spawn:
 		TNT1 A 1 Bright A_CStaffMissileSlither();
-		TNT1 A 0 A_SpawnItem("RS_STracerPuffSP",0,0);
+		TNT1 A 0 { if (!rsq_mon_trim_stracer || !(GetAge() & 1)) A_SpawnItem("RS_STracerPuffSP",0,0); }   // CH: a puff a tic; Tracer Puffs (rsq_mon_trim_stracer, 2026-12-03 #39): every other tic
 		Loop;
 	Death:
 		FTRA K 4 Bright;

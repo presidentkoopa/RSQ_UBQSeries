@@ -2025,12 +2025,47 @@ class RS_BVileCloud2 : Actor   // CH Archviles.txt:3993
 	}
 }
 
+// THE EYES' MOTES WITHOUT THE DUMMIES (performance, owner 2026-12-03; DECISIONS_2026-11-27 #38). Each eye dropped an
+// RS_BvileDummy every tic, an actor that only puffed two purple particles where it was dropped, one at once and one a
+// tic later, and went. Now the eye puffs both itself: this tic's mote where it is, and the second mote of the tic
+// before where it was then. The same particles (colour, size, life, drift, alpha) in the same places, with as many
+// random rolls (taken as the eye moves, not later in the tic when the dummies thought); the engine's spawn roll each
+// dummy took is still taken. No actor a tic per eye.
+class RS_BVileEyeBase : Actor
+{
+	Vector3 motePrev;
+	bool moteHas;
+
+	void Mote(double dx, double dy, double dz)
+	{
+		A_SpawnParticle("Purple",SPF_FULLBRIGHT|SPF_RELATIVE,50,5,0,dx,dy,dz,frandom(0.01,0.02),frandom(0.01,0.02),frandom(0.01,0.02),0,0,0.0,0.98,-1);
+	}
+
+	// where RS_BvileDummy was dropped (A_SpawnItemEx 0,0,1): here, a unit up
+	void Motes()
+	{
+		// Black Vile Eyes off (rsq_mon_trim_vileeyes, Test and Debug): CH's dummy, as before
+		if (!rsq_mon_trim_vileeyes) { moteHas = false; A_SpawnItemEx("RS_BvileDummy",0,0,1,0,0,0,0); return; }
+		random[SpawnActor](0, 255);   // the dummy's own spawn roll (its float-bob phase), so the engine's spawn stream is unchanged
+		if (moteHas)
+		{
+			// the last dummy's second mote, where it was (the offsets in this eye's frame, as SPF_RELATIVE turns them)
+			Vector3 d = level.Vec3Diff(pos, motePrev);
+			double c = cos(angle), s = sin(angle);
+			Mote(d.x * c + d.y * s, d.x * s - d.y * c, d.z - GetBobOffset());
+		}
+		Mote(0, 0, 1 - Floorclip);   // the new dummy's first mote, at once (A_SpawnParticle adds the bob itself)
+		motePrev = pos + (0, 0, 1 - Floorclip + GetBobOffset());
+		moteHas = true;
+	}
+}
+
 class RS_EyeIseeViles : Inventory   // CH Archviles.txt:4019
 {
 	Default { Inventory.MaxAmount 1; }
 }
 
-class RS_BVileEye : Actor   // CH Archviles.txt:4021
+class RS_BVileEye : RS_BVileEyeBase   // CH Archviles.txt:4021
 {
 	Default
 	{
@@ -2052,9 +2087,9 @@ class RS_BVileEye : Actor   // CH Archviles.txt:4021
 		Goto Live;
 	Live:
 		BFE1 C 1 Bright A_Warp(AAPTR_TARGET,9,5,60,0,WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE|WARPF_COPYVELOCITY);
-		BFE1 B 0 A_SpawnItemEx("RS_BvileDummy",0,0,1,0,0,0,0);
+		BFE1 B 0 Motes();   // CH: A_SpawnItemEx("BvileDummy",0,0,1) (RS_BVileEyeBase)
 		BFE1 B 1 Bright A_Warp(AAPTR_TARGET,9,5,60,0,WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE|WARPF_COPYVELOCITY);
-		BFE1 B 0 A_SpawnItemEx("RS_BvileDummy",0,0,1,0,0,0,0);
+		BFE1 B 0 Motes();   // CH: A_SpawnItemEx("BvileDummy",0,0,1) (RS_BVileEyeBase)
 		BFE1 B 0 A_JumpIfInventory("RS_EyeIseeViles",1,"Death");
 		Loop;
 	Death:
@@ -2063,7 +2098,7 @@ class RS_BVileEye : Actor   // CH Archviles.txt:4021
 	}
 }
 
-class RS_BVileEye2 : Actor   // CH Archviles.txt:4051
+class RS_BVileEye2 : RS_BVileEyeBase   // CH Archviles.txt:4051
 {
 	Default
 	{
@@ -2085,9 +2120,9 @@ class RS_BVileEye2 : Actor   // CH Archviles.txt:4051
 		Goto Live;
 	Live:
 		BFE1 C 1 Bright A_Warp(AAPTR_TARGET,9,-5,60,0,WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE|WARPF_COPYVELOCITY);
-		BFE1 B 0 A_SpawnItemEx("RS_BvileDummy",0,0,1,0,0,0,0);
+		BFE1 B 0 Motes();   // CH: A_SpawnItemEx("BvileDummy",0,0,1) (RS_BVileEyeBase)
 		BFE1 B 1 Bright A_Warp(AAPTR_TARGET,9,-5,60,0,WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE|WARPF_COPYVELOCITY);
-		BFE1 B 0 A_SpawnItemEx("RS_BvileDummy",0,0,1,0,0,0,0);
+		BFE1 B 0 Motes();   // CH: A_SpawnItemEx("BvileDummy",0,0,1) (RS_BVileEyeBase)
 		BFE1 B 0 A_JumpIfInventory("RS_EyeIseeViles",1,"Death");
 		Loop;
 	Death:

@@ -656,21 +656,23 @@ class RS_AbyssCybie2 : Actor   // CH CYBIES.txt:1112
 		RERM A 3 A_Chase;
 		TNT1 A 0 A_SpawnItemEx("RS_AbyssCybieDecoFlame",random(-16,16),random(-16,16),random(42,66),random(1,2),0,random(1,9),random(-359,359));
 		RERM A 4 A_Chase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359));
+		TNT1 AAA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		RERM B 4 A_Chase;
 		TNT1 A 0 A_SpawnItemEx("RS_AbyssCybieDecoFlame",random(-16,16),random(-16,16),random(42,66),random(1,2),0,random(1,9),random(-359,359));
 		RERM B 4 A_Chase;
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359)); }
 		RERM C 1 A_PlaySound("AbyCyb/step",0);
 		RERM C 3 A_Chase;
 		TNT1 A 0 A_SpawnItemEx("RS_AbyssCybieDecoFlame",random(-16,16),random(-16,16),random(42,66),random(1,2),0,random(1,9),random(-359,359));
 		RERM C 4 A_Chase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359));
+		TNT1 AAA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		RERM D 4 A_Chase;
 		TNT1 A 0 A_SpawnItemEx("RS_AbyssCybieDecoFlame",random(-16,16),random(-16,16),random(42,66),random(1,2),0,random(1,9),random(-359,359));
 		RERM D 4 A_Chase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(12,76),random(1,6),0,random(1,3),random(-359,359)); }
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
 		Loop;
 	Splash:

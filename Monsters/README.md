@@ -101,7 +101,7 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Test and Debug | (page) | Every other setting: monster diagnostics, spawn caps, ColorfulHell's own switches and logs. |
 | Reset All | (button) | Puts every RSQ Monsters setting back to its default. |
 
-<details><summary>RSQ Monsters: Test And Debug (63 rows)</summary>
+<details><summary>RSQ Monsters: Test And Debug (70 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -170,6 +170,14 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Black Lost Soul Boss | Queen Bee | Which body the Black Lost Soul boss has. |
 | White Mastermind Boss | Armed | Which body the White Mastermind boss has: heavily armed, everlasting, or either. |
 | Normal Rocket Damage | On | The Cyberdemon's rocket deals normal damage instead of its own damage type. |
+| **Performance** | | |
+| Pentagram Fires | On | The Cyberdemon pentagram's fires run from one actor a line (the same blasts); off: an actor for every fire. |
+| Black Vile Eyes | On | The Black Arch-vile's eyes puff their purple motes themselves; off: a helper actor every tic. |
+| Tracer Puffs | On | Floor tracers leave a fire puff every other tic; off: every tic. |
+| Volcano Smoke | On | Volcano balls leave smoke every 4 tics; off: every 2. |
+| Frost Wing Feathers | On | The Cyan Baron's wings shed half their feathers each step, in turn; off: all of them. |
+| Abyss Walk Splashes | On | Walking Abyss monsters splash once or twice a walk cycle; off: every step. |
+| Tentacle Dirt Once | On | A hidden Deep Tentacle throws its dirt once; off: every 10 tics while it waits. |
 | **Logs** | | |
 | Tier Log | Off | Logs the colour ladder's work, for the rig. |
 | Painted Art Log | Off | Logs what the painted art draws and its time a tic. |

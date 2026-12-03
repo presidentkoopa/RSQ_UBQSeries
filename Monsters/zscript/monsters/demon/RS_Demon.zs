@@ -739,34 +739,34 @@ class RS_AbyssDemon2 : Actor
 		Loop;
 	See:
 		HDOG AAAA 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG BBBB 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG CCCC 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG DDDD 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG EEEE 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG FFFF 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		Loop;
 	See2:
 		TNT1 A 0 A_JumpIf(user_hidd >= 1,"Rehide");
 		HDOG AAAA 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG BBBB 1 A_Chase;
 		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyssBubbleDemon",random(-8,8),random(-8,8),random(5,32),0,0,0,0,SXF_NOCHECKPOSITION,216);
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG CCCC 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG DDDD 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyssBubbleDemon",random(-8,8),random(-8,8),random(5,32),0,0,0,0,SXF_NOCHECKPOSITION,216);
 		HDOG EEEE 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		HDOG FFFF 1 A_Chase;
-		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyssBubbleDemon",random(-8,8),random(-8,8),random(5,32),0,0,0,0,SXF_NOCHECKPOSITION,216);
 		Loop;
 	Rehide:

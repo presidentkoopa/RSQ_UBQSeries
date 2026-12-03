@@ -408,21 +408,23 @@ class RS_CyanBaron2 : Actor   // CH Barons.txt:397
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH12"); }
 		Loop;
 	See:
+		// Frost Wing Feathers (rsq_mon_trim_frostwing, 2026-12-03 #39): the 12 and 28 pairs on one step, the 20 and 36 pairs on
+		// the next (a feather lives about three steps, so the whole wing still shows); off: all eight each step, as CH
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-12,42,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,12,42,8,0,2,-45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-20,56,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,20,56,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-20,56,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,20,56,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-28,56,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,28,56,8,0,2,-45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-36,68,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,36,68,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-36,68,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,36,68,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		LOHS AABB 2 A_Chase();
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-12,42,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,12,42,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-12,42,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,12,42,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-20,56,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,20,56,8,0,2,-45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-28,56,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,28,56,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-28,56,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,28,56,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-36,68,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,36,68,8,0,2,-45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH12"); }
@@ -432,23 +434,25 @@ class RS_CyanBaron2 : Actor   // CH Barons.txt:397
 		LOHS A 0 A_Jump(32,"DashBack");
 		Loop;
 	Dodger:
+		// Frost Wing Feathers (rsq_mon_trim_frostwing, 2026-12-03 #39): the 12 and 28 pairs on one step, the 20 and 36 pairs on
+		// the next (a feather lives about three steps, so the whole wing still shows); off: all eight each step, as CH
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-12,42,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,12,42,8,0,2,-45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-20,56,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,20,56,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-20,56,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,20,56,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-28,56,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,28,56,8,0,2,-45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-36,68,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,36,68,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-36,68,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,36,68,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		LOHS AABB 2 A_FastChase();
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH12"); }
 		LOHS A 0 A_Jump(64,"See");
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-12,42,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,12,42,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-12,42,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,12,42,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-20,56,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,20,56,8,0,2,-45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-28,56,8,0,2,45,SXF_NOCHECKPOSITION);
-		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,28,56,8,0,2,-45,SXF_NOCHECKPOSITION);
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,-28,56,8,0,2,45,SXF_NOCHECKPOSITION); }
+		TNT1 A 0 { if (!rsq_mon_trim_frostwing) A_SpawnItemEx("RS_FrostWingBaron",-1,28,56,8,0,2,-45,SXF_NOCHECKPOSITION); }
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,-36,68,8,0,2,45,SXF_NOCHECKPOSITION);
 		TNT1 A 0 A_SpawnItemEx("RS_FrostWingBaron",-1,36,68,8,0,2,-45,SXF_NOCHECKPOSITION);
 		LOHS CCDD 2 A_FastChase();
@@ -2350,7 +2354,11 @@ class RS_DeepTentacle : Actor   // CH Barons.txt:4061
 		TNT1 R 0 A_SpawnItemEx("RS_Drt2",0,0,0,5,0,3,random(0,360),128);
 		TNT1 R 0 A_SpawnItemEx("RS_Drt1",0,0,0,5,0,3,random(0,360),128);
 		TNT1 R 0 A_SpawnItemEx("RS_Drt3",0,0,0,5,0,3,random(0,360),128);
+	// Tentacle Dirt Once (rsq_mon_trim_dirt, 2026-12-03 #41): the dirt is thrown once, as it surfaces; CH threw it again every
+	// 10 tics it waited (6 tries a time), a fountain over a hidden tentacle until it saw you. Off: back to Spawn, as CH
+	SpawnWait:
 		TNT1 A 10 A_Look();
+		TNT1 A 0 A_JumpIf(!rsq_mon_trim_dirt, "Spawn");
 		Loop;
 	See:
 		TEN1 ABCD 4;

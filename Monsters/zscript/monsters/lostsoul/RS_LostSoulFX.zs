@@ -1453,7 +1453,7 @@ class RS_STracerBlue : Actor   // CH Barons.txt:2434
 	{
 	Spawn:
 		TNT1 A 1 Bright A_CStaffMissileSlither;
-		TNT1 A 0 A_SpawnItem("RS_STracerPuffBlue",0,0);
+		TNT1 A 0 { if (!rsq_mon_trim_stracer || !(GetAge() & 1)) A_SpawnItem("RS_STracerPuffBlue",0,0); }   // CH: a puff a tic; Tracer Puffs (rsq_mon_trim_stracer, 2026-12-03 #39): every other tic
 		TNT1 A 0 A_Jump(24,"Death");
 		Loop;
 	Death:

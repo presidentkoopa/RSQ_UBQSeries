@@ -122,3 +122,12 @@ server bool rs_mon_dbg_hostile = false;
 // 4 Baron 5 Lost Soul 6 Pain Elemental 7 Cyberdemon 8 Spider Mastermind 9 Demon 10 Cacodemon 11 Hell Knight
 // 12 Arachnotron 13 Imp 14 Shotgunner 15 Spectre 16 Zombieman.
 server int rsq_mon_dbg_family = 0;
+// ---- Performance trims (owner 2026-12-03, TestRig/proftool/DECISIONS_2026-11-27.md #38, #39, #40, #41, #43). Each one on
+// by default; off, that effect is exactly as Colourful Hell made it. None changes damage, timing or what a monster does.
+server bool rsq_mon_trim_penta = true;      // the pentagram's fires: one actor a line runs the fires (the same blasts), drawn as VisualThinkers
+server bool rsq_mon_trim_vileeyes = true;   // the Black Arch-vile's eyes puff their motes themselves (no dummy actor a tic)
+server bool rsq_mon_trim_stracer = true;    // the floor tracers' fire puffs: one every other tic
+server bool rsq_mon_trim_volcano = true;    // the volcano balls' smoke: one every 4 tics, not 2
+server bool rsq_mon_trim_frostwing = true;  // the Cyan Baron's wing feathers: half of them each step, in turn
+server bool rsq_mon_trim_splash = true;     // the walking Abyss monsters' splashes: 1 or 2 a walk cycle
+server bool rsq_mon_trim_dirt = true;       // the hidden Deep Tentacle throws its dirt once, not every 10 tics it waits

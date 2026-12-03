@@ -507,12 +507,14 @@ class RS_AbyssRevenant2 : Actor   // CH Revenants.txt:586
 		Loop;
 	See:
 		RKEL AAB 1 A_Chase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }
 		RKEL BCC 1 A_Chase;
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 AAA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
 		RKEL DDE 1 A_Chase;
-		TNT1 AAA 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));
+		TNT1 A 0 A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32));   // Abyss Walk Splashes (rsq_mon_trim_splash, 2026-12-03 #43): 1-2 a walk cycle; off: all, as CH
+		TNT1 AA 0 { if (!rsq_mon_trim_splash) A_SpawnItemEx("RS_SplashAbyss",random(-8,8),random(-8,8),random(5,32)); }
 		RKEL EFF 1 A_Chase;
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH9"); }
 		Loop;
