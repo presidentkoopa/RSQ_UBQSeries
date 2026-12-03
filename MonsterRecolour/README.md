@@ -9,16 +9,6 @@ death) in all twelve colours; the other families are being painted on this branc
 
 **rig only, not headset-confirmed.** Nothing here has been seen in the owner's headset.
 
-**Status (owner's words, relayed by the main session 2026-11-13):**
-- **The art style is approved for every BD22 and XMVE monster** (11-13 18:01: "The new art you have is lovely lets use
-  that, i approve for the bd and xmve series").
-- **The Zombieman, Shotgunner and Chaingunner families are approved as baked** (commits 2ef01fbe2b and f7f1a74ca2;
-  11-13 19:19: "i approve."), with the choices written in their family files: the black and gray uniforms keep their
-  gray (only the skin takes the colour), bloodstains stay red.
-- **Later** (11-13 19:20: "the grey guys could use some blood, it's fine, we'll come back to it in some later update i
-  guess but the rest look amazing"): the gray-uniformed men, BD22 ShotgunGuy and SMGGuy, XMVE's QSG, Rocket, Riot and
-  Pyro sergeants, and ZSpecOps. Their uniforms keep their gray today; to be revisited with per-frame masks or a human
-  painter.
 
 **Since 2026-11-13 (integration) this folder holds the ART and its tools only.** The code that draws it is RSQ Monsters'
 (`Monsters/zscript/monsters/RS_BDArt.zs`; see "How it works" below and `Monsters/README.md`), and the art ships as one
@@ -38,9 +28,6 @@ are gone; `rsrc_on` / `rsrc_debug` are now RSQ Monsters' `rsq_mon_art` / `rsq_mo
 
 <a name="the-art-recoloured-per-part-not-tinted-2026-11-13-replaces-the-first-bake"></a><img src="../design/readme_art/heads/monsterrecolour/the-art-recoloured-per-part-not-tinted-2026-11-13-replaces-t.gif" alt="The art: recoloured per part, not tinted (2026-11-13, replaces the first bake)" height="44">
 
-The owner (11-13): "i thought we agreed to step away from a flat tinting?" The first bake ran the approved tint recipes
-over each pixel, so every recoloured pixel went through one hue: a flat tint in a PNG. The art in `rsrecolour/` is now
-painted by `Monsters/tools/recolour/paint.py` with each colour's own palettes (`ramps.py`):
 
 - **Parts.** Each pixel's nearest Doom palette index says which part it is: skin (the brown ramp 64-79 and its darkest
   and lightest neighbours), horn (spikes, claws and teeth: the grays 80-111). Everything else keeps its own pixels: eyes,
