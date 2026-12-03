@@ -159,7 +159,7 @@ class RSQLS_Head play
 		Name bn = 'csh_Brain';
 		class<Actor> b = bn;
 		if (!b) return false;
-		let cv = CVar.FindCVar('csh_headshot_enabled');
+		let cv = RSQLS_CvKeep.Find('csh_headshot_enabled');
 		return cv && cv.GetBool();
 	}
 

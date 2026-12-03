@@ -181,8 +181,8 @@ class RSQLS_Sight : EventHandler
 	static clearscope void M8FGiveBack(PlayerInfo p)
 	{
 		if (!p || !M8FLoaded()) return;
-		let sw = CVar.GetCVar("m8f_wm_ShowLaserSight", p);
-		let was = CVar.GetCVar("rsqls_m8f_was", p);
+		let sw = RSQLS_CvKeep.Get("m8f_wm_ShowLaserSight", p);
+		let was = RSQLS_CvKeep.Get("rsqls_m8f_was", p);
 		if (!sw || !was || was.GetInt() < 0) return;
 		sw.SetInt(was.GetInt());
 		was.SetInt(-1);
@@ -193,11 +193,11 @@ class RSQLS_Sight : EventHandler
 		let p = players[consoleplayer];
 		if (menuactive != Menu.Off || gamestate != GS_LEVEL) { M8FGiveBack(p); return; }
 		// back in play: hold it again now, before M8F's next WorldTick (ours may run after it)
-		let on = CVar.GetCVar("rsqls_on", p);
+		let on = RSQLS_CvKeep.Get("rsqls_on", p);
 		if (!on || on.GetBool())
 		{
-			let sw = CVar.GetCVar("m8f_wm_ShowLaserSight", p);
-			let was = CVar.GetCVar("rsqls_m8f_was", p);
+			let sw = RSQLS_CvKeep.Get("m8f_wm_ShowLaserSight", p);
+			let was = RSQLS_CvKeep.Get("rsqls_m8f_was", p);
 			if (sw && was && sw.GetInt() != 0) { was.SetInt(sw.GetInt()); sw.SetInt(0); }
 		}
 	}
@@ -210,8 +210,8 @@ class RSQLS_Sight : EventHandler
 			m8fState = hc ? 1 : -1;
 		}
 		if (m8fState < 0) return;
-		let sw = CVar.GetCVar("m8f_wm_ShowLaserSight", p);
-		let was = CVar.GetCVar("rsqls_m8f_was", p);
+		let sw = RSQLS_CvKeep.Get("m8f_wm_ShowLaserSight", p);
+		let was = RSQLS_CvKeep.Get("rsqls_m8f_was", p);
 		if (!sw || !was) return;
 		if (oursOn)
 		{
@@ -714,7 +714,7 @@ class RSQLS_Sight : EventHandler
 		Vector3 beamAt, beamDir;   // the beam's own line (the mesh's muzzle and barrel), kept for BeamLine
 		if (pi >= 0)
 		{
-			let wsc = CVar.FindCVar("vr_weaponScale");
+			let wsc = RSQLS_CvKeep.Find("vr_weaponScale");
 			double ws = wsc ? wsc.GetFloat() : 1.0;
 			muzzle = RSQLS_Hand.HudPoint(pmo, h, RSQLS_Beams.Offset(pi) + RSQLS_Beams.Muzzle(pi) * ws);
 			dir = RSQLS_Hand.HudDir(pmo, h, RSQLS_Beams.Barrel(pi));
@@ -840,7 +840,7 @@ class RSQLS_Sight : EventHandler
 		{
 			Vector3 rd = end - muzzle;
 			double vu = RSQLS_Hand.Upm();
-			let vc = CVar.FindCVar("vr_vunits_per_meter");
+			let vc = RSQLS_CvKeep.Find("vr_vunits_per_meter");
 			if (vc) vu = vc.GetFloat();
 			double roomM = (rd.x, rd.y, rd.z * RSQLS_Hand.Ps()).Length() / vu;
 			rangeM[h] = (hit && !sky) ? roomM : 0;
@@ -933,7 +933,7 @@ class RSQLS_Sight : EventHandler
 		bool beamOn = false;
 		if (wantBeam && row >= 0)
 		{
-			let wsc = CVar.FindCVar("vr_weaponScale");
+			let wsc = RSQLS_CvKeep.Find("vr_weaponScale");
 			double ws = wsc ? wsc.GetFloat() : 1.0;
 			double fadeCm = clamp(RSQLS_Hand.Num("rsqls_beam_len", p, 3.0), 0.5, RSQLS_Muzzles.FADE_MAX / 100.0) * 100.0;
 			int k = RSQLS_Beams.Length(hitCm, fadeCm, ws);

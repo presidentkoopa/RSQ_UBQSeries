@@ -14,14 +14,14 @@ class OptionMenuItemRSQLSColorIf : OptionMenuItemColorPicker
 		return self;
 	}
 
-	static bool On(Name n, bool d) { let cv = CVar.FindCVar(n); return cv ? cv.GetBool() : d; }
+	static bool On(Name n, bool d) { let cv = RSQLS_CvKeep.Find(n); return cv ? cv.GetBool() : d; }
 
 	override bool IsGrayed()
 	{
 		if (Super.IsGrayed()) return true;
 		if (mRule ~== "dot")
 		{
-			let cv = CVar.FindCVar('rsqls_color_mode');
+			let cv = RSQLS_CvKeep.Find('rsqls_color_mode');
 			return !cv || cv.GetInt() != 2;
 		}
 		if (mRule ~== "target")

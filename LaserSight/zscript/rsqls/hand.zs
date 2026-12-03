@@ -19,7 +19,7 @@ class RSQLS_Hand
 	// Read live (Quest teardown 00 1.2a): map units per metre is vr_vunits_per_meter (34), the stretch the level's (1.2).
 	static clearscope double Upm()
 	{
-		let c = CVar.FindCVar("vr_vunits_per_meter");
+		let c = RSQLS_CvKeep.Find("vr_vunits_per_meter");
 		double v = c ? c.GetFloat() : 34.0;
 		return v > 0 ? v : 34.0;
 	}
@@ -87,7 +87,7 @@ class RSQLS_Hand
 	static bool Mirrored(PlayerPawn pmo, int h)
 	{
 		Weapon w = (h == 0) ? pmo.player.ReadyWeapon : pmo.player.OffhandWeapon;
-		let cs = CVar.FindCVar("vr_control_scheme");
+		let cs = RSQLS_CvKeep.Find("vr_control_scheme");
 		bool rightHanded = !cs || cs.GetInt() < 10;
 		int idx = (h == 1) ? (rightHanded ? 0 : 1) : (rightHanded ? 1 : 0);
 		return idx == 0 && !(w && w.bNoAutoReverse);
@@ -110,7 +110,7 @@ class RSQLS_Hand
 	static Vector3 RoomToMap(Vector3 r)
 	{
 		double vu = Upm();
-		let c = CVar.FindCVar("vr_vunits_per_meter");
+		let c = RSQLS_CvKeep.Find("vr_vunits_per_meter");
 		if (c) vu = c.GetFloat();
 		return (vu * r.x, -vu * r.z, vu * r.y / Ps());
 	}
@@ -132,7 +132,7 @@ class RSQLS_Hand
 		return l > 0 ? m / l : Dir(pmo, h);
 	}
 
-	static double Num(String n, PlayerInfo p, double d) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : d; }
-	static bool   Flag(String n, PlayerInfo p, bool d)  { let c = CVar.GetCVar(n, p); return c ? c.GetBool() : d; }
-	static int    Opt(String n, PlayerInfo p, int d)    { let c = CVar.GetCVar(n, p); return c ? c.GetInt() : d; }
+	static double Num(String n, PlayerInfo p, double d) { let c = RSQLS_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static bool   Flag(String n, PlayerInfo p, bool d)  { let c = RSQLS_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static int    Opt(String n, PlayerInfo p, int d)    { let c = RSQLS_CvKeep.Get(n, p); return c ? c.GetInt() : d; }
 }
