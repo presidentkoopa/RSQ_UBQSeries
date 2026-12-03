@@ -188,7 +188,7 @@ class RS_RosterHandler : EventHandler
 			case 11: cv = 'rs_ch_abyss'; break;
 		}
 		if (cv == 'None') return false;
-		let c = CVar.FindCVar(cv);
+		let c = RSQMN_CvKeep.Find(cv);
 		return c && c.GetInt() == 1;
 	}
 
@@ -313,7 +313,7 @@ class RS_RosterHandler : EventHandler
 		Name proj = (fam < 0) ? CHProjectile(rn) : 'None';
 		if (fam < 0 && proj == 'None') return;   // not a class any set touches
 
-		if (!cvMonSet) cvMonSet = CVar.FindCVar("rsq_monster_set");
+		if (!cvMonSet) cvMonSet = RSQMN_CvKeep.Find("rsq_monster_set");
 		int set = cvMonSet ? cvMonSet.GetInt() : SET_CH;
 
 		if (set == SET_BD22)
@@ -352,7 +352,7 @@ class RS_RosterHandler : EventHandler
 		Class<Actor> dial = CHDial(fam);
 		if (!dial) return;
 
-		if (!cvEnable) cvEnable = CVar.FindCVar("rs_roster_enable");
+		if (!cvEnable) cvEnable = RSQMN_CvKeep.Find("rs_roster_enable");
 		int cap = (cvEnable && cvEnable.GetBool()) ? FamilyCap(fam) : TIER_MAX;
 		if (cap < TIER_MAX)
 		{
@@ -425,9 +425,9 @@ class RS_RosterHandler : EventHandler
 	{
 		int id = RosterIdOf(ladderFam);
 		if (id < 0) return false;
-		let en = CVar.FindCVar('rs_roster_enable');
+		let en = RSQMN_CvKeep.Find('rs_roster_enable');
 		if (en && !en.GetBool()) return true;
-		let cv = CVar.FindCVar(FamilyCVar(id));
+		let cv = RSQMN_CvKeep.Find(FamilyCVar(id));
 		return cv && cv.GetInt() >= TIER_MAX;
 	}
 
@@ -438,7 +438,7 @@ class RS_RosterHandler : EventHandler
 
 	private int FamilyCap(int fam)
 	{
-		let cv = CVar.FindCVar(FamilyCVar(fam));
+		let cv = RSQMN_CvKeep.Find(FamilyCVar(fam));
 		return cv ? clamp(cv.GetInt(), 1, TIER_MAX) : 1;
 	}
 }

@@ -40,7 +40,7 @@ class RS_BDHue : Inventory
 
 	override void DetachFromOwner()
 	{
-		let c = CVar.FindCVar('rsq_mon_art_debug');
+		let c = RSQMN_CvKeep.Find('rsq_mon_art_debug');
 		if (c && c.GetBool() && owner && !owner.bDestroyed) Console.Printf("RSART t%d hue %d taken off a living %s", level.maptime, col, owner.GetClassName());
 		Super.DetachFromOwner();
 	}
@@ -161,8 +161,8 @@ class RS_BDArt : Thinker
 		TextureID none; none.SetNull(); d.lArt.Push(none); d.lAng.Push(1e9);
 	}
 
-	bool On() { if (!cvOn) cvOn = CVar.FindCVar('rsq_mon_art'); return !cvOn || cvOn.GetBool(); }
-	bool Debug() { if (!cvDebug) cvDebug = CVar.FindCVar('rsq_mon_art_debug'); return cvDebug && cvDebug.GetBool(); }
+	bool On() { if (!cvOn) cvOn = RSQMN_CvKeep.Find('rsq_mon_art'); return !cvOn || cvOn.GetBool(); }
+	bool Debug() { if (!cvDebug) cvDebug = RSQMN_CvKeep.Find('rsq_mon_art_debug'); return cvDebug && cvDebug.GetBool(); }
 
 	int TintOf(int col)
 	{

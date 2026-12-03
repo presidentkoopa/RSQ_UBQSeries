@@ -68,7 +68,7 @@ class RS_DiagHandler : EventHandler
 
 	static clearscope int Family()
 	{
-		let cv = CVar.FindCVar('rsq_mon_dbg_family');
+		let cv = RSQMN_CvKeep.Find('rsq_mon_dbg_family');
 		return cv ? clamp(cv.GetInt(), 0, RS_TierLadder.FamilyCount() - 1) : 0;
 	}
 
@@ -115,7 +115,7 @@ class RS_DiagHandler : EventHandler
 		mo.angle = pmo.angle + 180;
 		let mk = RS_DiagMark(mo.GiveInventoryType('RS_DiagMark'));
 		if (mk) mk.row = row;
-		let cv = CVar.FindCVar('rs_mon_dbg_hostile');
+		let cv = RSQMN_CvKeep.Find('rs_mon_dbg_hostile');
 		if (!(cv && cv.GetBool())) mo.Deactivate(pmo);
 		Console.Printf("RSDIAG spawned %s %s (%s)", RowCode(row), mo.GetClassName(), mo.GetTag());
 		return mo;
@@ -133,7 +133,7 @@ class RS_DiagHandler : EventHandler
 
 	static void Fix(Name n, int lo, int hi, int to)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQMN_CvKeep.Find(n);
 		if (c && c.GetInt() >= lo && c.GetInt() <= hi) c.SetInt(to);
 	}
 

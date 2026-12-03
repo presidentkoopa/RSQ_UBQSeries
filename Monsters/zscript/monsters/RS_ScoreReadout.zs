@@ -144,7 +144,7 @@ class RS_ScoreReadout play
 
 	static int Gate(Name cv)
 	{
-		let c = CVar.FindCVar(cv);
+		let c = RSQMN_CvKeep.Find(cv);
 		return c ? c.GetInt() : 1;
 	}
 

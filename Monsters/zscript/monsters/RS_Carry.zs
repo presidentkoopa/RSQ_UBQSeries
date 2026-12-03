@@ -48,10 +48,10 @@
 
 class RS_Carry play
 {
-	static bool Debug() { let c = CVar.FindCVar('rsq_mon_bdtier_debug'); return c && c.GetBool(); }
+	static bool Debug() { let c = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug'); return c && c.GetBool(); }
 	static clearscope class<Inventory> Inv(String n) { class<Inventory> c = n; return c; }
 	static clearscope bool Has(Actor a, String n) { let c = Inv(n); return a && c && a.FindInventory(c); }
-	static int CVI(Name n, int def) { let c = CVar.FindCVar(n); return c ? c.GetInt() : def; }
+	static int CVI(Name n, int def) { let c = RSQMN_CvKeep.Find(n); return c ? c.GetInt() : def; }
 
 	// LegenDoom's LD_legendarymonsters: 0 a legendary is only marked, 1 it rises at half health (healed, boosted), 2 it is
 	// transformed at once
@@ -87,7 +87,7 @@ class RS_Carry play
 	static void Take(Actor mo, Actor a, double frac)
 	{
 		if (!mo || !a) return;
-		let first = RS_CarryFirst(EventHandler.Find("RS_CarryFirst"));
+		let first = RS_CarryFirst(RSQMN_CvKeep.Handler("RS_CarryFirst"));
 		if (!first) return;
 		// swapped inside its own spawn event (the world tier at map load, RS_RetierHandler): Champions and Universal Entropy
 		// rolled it this very moment, so the new body is simply rolled by them in its turn, as any new monster is
@@ -270,7 +270,7 @@ class RS_CarryFirst : EventHandler
 			{
 				String hn = "champion_Handler";
 				class<StaticEventHandler> hc = hn;
-				let ch = hc ? EventHandler.Find(hc) : null;
+				let ch = hc ? RSQMN_CvKeep.Handler(hc) : null;
 				if (ch)
 				{
 					// Champions' revive builds the controllers from the record; it skips a champion held dormant for LegenDoom,
@@ -296,7 +296,7 @@ class RS_CarryLast : EventHandler
 {
 	override void OnRegister() { SetOrder(1100); }
 
-	static RS_CarryLast Get() { return RS_CarryLast(EventHandler.Find("RS_CarryLast")); }
+	static RS_CarryLast Get() { return RS_CarryLast(RSQMN_CvKeep.Handler("RS_CarryLast")); }
 
 	// ---- Champions' tints, by name (champions/trnslate.txt); a translation id is the same int for the whole game ----------
 	static const Name CHAMP_TINTS[] = { 'champion_darkred', 'champion_red', 'champion_orange', 'champion_yellow',
@@ -339,7 +339,7 @@ class RS_CarryLast : EventHandler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let a = e.Thing;
-		if (!firstH) firstH = RS_CarryFirst(EventHandler.Find("RS_CarryFirst"));
+		if (!firstH) firstH = RS_CarryFirst(RSQMN_CvKeep.Handler("RS_CarryFirst"));
 		let first = firstH;
 		if (first) first.inSpawn = null;
 		if (!a || a.bDestroyed || !a.bISMONSTER || a.player) return;

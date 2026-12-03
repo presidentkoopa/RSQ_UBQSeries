@@ -39,7 +39,7 @@ class RS_Zom play   // play scope: SetTier touches inventories from PostBeginPla
 	// CH's ACS gates were one-line cvar reads (source/CHSett.acs). Same here.
 	static int CV(Name cvname, int def)
 	{
-		let cv = CVar.FindCVar(cvname);
+		let cv = RSQMN_CvKeep.Find(cvname);
 		return cv ? cv.GetInt() : def;
 	}
 

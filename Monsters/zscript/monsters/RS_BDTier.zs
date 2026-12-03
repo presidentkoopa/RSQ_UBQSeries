@@ -298,7 +298,7 @@ class RS_BDKit : Inventory
 		// the tier gem (Colourful Hell's colour-blind aid, Tier Icons Above Monsters), once a second
 		if ((age % 35) == 17)
 		{
-			let cv = CVar.FindCVar('rs_ch_colorblind');
+			let cv = RSQMN_CvKeep.Find('rs_ch_colorblind');
 			if (cv && cv.GetInt() == 1)
 			{
 				class<Actor> g = GemName(Tier());
@@ -437,13 +437,13 @@ class RS_BDKit : Inventory
 				Actor.Spawn("TeleportFog", o.pos, ALLOW_REPLACE);
 				o.angle = o.AngleTo(tg);
 				o.vel = (0, 0, 0);
-				let dc = CVar.FindCVar('rsq_mon_bdtier_debug');
+				let dc = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug');
 				if (dc && dc.GetBool()) Console.Printf("BDTIER: %s blinked %d units, try %d", o.GetClassName(), int((o.pos - old).Length()), i);
 				return;
 			}
 		}
 		o.SetOrigin(old, false);
-		let dc = CVar.FindCVar('rsq_mon_bdtier_debug');
+		let dc = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug');
 		if (dc && dc.GetBool()) Console.Printf("BDTIER: %s found no room to blink", o.GetClassName());
 	}
 
@@ -675,13 +675,13 @@ class RS_BDTierHandler : EventHandler
 	private Array<Actor> risers;
 	private Array<int>   riseTic;
 
-	bool On()       { if (!cvOn) cvOn = CVar.FindCVar('rsq_mon_bdtier'); return !cvOn || cvOn.GetBool(); }
+	bool On()       { if (!cvOn) cvOn = RSQMN_CvKeep.Find('rsq_mon_bdtier'); return !cvOn || cvOn.GetBool(); }
 	// THE WORLD TOPS OUT AT RED, TIER 10 (owner 2026-11-25: "we need to cap that at like tier 10 or something ... it can't be white, it'll
 	// take forever"): the World Tier, as Rank or the menu sets it, is at most WORLD_TOP; a Boss's own colour steps (one up from
 	// the world, its act-ups) and a Big Boss's EX tiers still go past it
 	const WORLD_TOP = 10;
-	int  WorldTier(){ if (!cvWorld) cvWorld = CVar.FindCVar('rsq_mon_worldtier'); return cvWorld ? clamp(cvWorld.GetInt(), 1, WORLD_TOP) : 1; }
-	bool Debug()    { if (!cvDebug) cvDebug = CVar.FindCVar('rsq_mon_bdtier_debug'); return cvDebug && cvDebug.GetBool(); }
+	int  WorldTier(){ if (!cvWorld) cvWorld = RSQMN_CvKeep.Find('rsq_mon_worldtier'); return cvWorld ? clamp(cvWorld.GetInt(), 1, WORLD_TOP) : 1; }
+	bool Debug()    { if (!cvDebug) cvDebug = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug'); return cvDebug && cvDebug.GetBool(); }
 
 	private void BuildRows()
 	{
@@ -749,7 +749,7 @@ class RS_BDTierHandler : EventHandler
 	// up (its own monsters, chosen while it loads, read the setting)
 	static int MapWorld()
 	{
-		let h = RS_BDTierHandler(EventHandler.Find("RS_BDTierHandler"));
+		let h = RS_BDTierHandler(RSQMN_CvKeep.Handler("RS_BDTierHandler"));
 		return (h && h.inited) ? max(1, h.lastWorld) : -1;
 	}
 
@@ -1066,7 +1066,7 @@ class RS_BDTierHandler : EventHandler
 	private void LogOnce(Actor a, int c, String why)
 	{
 		Name cn = a.GetClassName();
-		let every = CVar.FindCVar('rsq_mon_art_debug');
+		let every = RSQMN_CvKeep.Find('rsq_mon_art_debug');
 		if (logged.CheckKey(cn) && !(every && every.GetBool())) return;
 		logged.Insert(cn, 1);
 		Console.Printf("BDCARRY t%d %s -> %s (%s)", level.maptime, cn, c ? RS_BDArt.COLOUR[c] : "none", why);

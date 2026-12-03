@@ -755,13 +755,13 @@ class RS_TierLadder
 			case 11: cv = 'rs_ch_abyss'; break;
 		}
 		if (cv == 'None') return false;
-		let c = CVar.FindCVar(cv);
+		let c = RSQMN_CvKeep.Find(cv);
 		return c && c.GetInt() == 1;
 	}
 
 	static bool BossOff(int t)
 	{
-		let c = CVar.FindCVar(t == 13 ? 'rs_ch_whiteboss' : 'rs_ch_blackboss');
+		let c = RSQMN_CvKeep.Find(t == 13 ? 'rs_ch_whiteboss' : 'rs_ch_blackboss');
 		return (t == 12 || t == 13) && c && c.GetInt() != 1;
 	}
 
@@ -901,13 +901,13 @@ class RS_Retier play
 	// 2026-11-27): the same answers, without the ladder scan on every monster spawn and every "tier" ask
 	static int FamilyOfAny(String n)
 	{
-		let h = RS_RetierHandler(EventHandler.Find("RS_RetierHandler"));
+		let h = RS_RetierHandler(RSQMN_CvKeep.Handler("RS_RetierHandler"));
 		return h ? h.AnyFam(n) : RS_TierLadder.FamilyOfAny(n);
 	}
 
 	static int TierOfAny(String n)
 	{
-		let h = RS_RetierHandler(EventHandler.Find("RS_RetierHandler"));
+		let h = RS_RetierHandler(RSQMN_CvKeep.Handler("RS_RetierHandler"));
 		return h ? h.AnyTier(n) : RS_TierLadder.TierOfAny(n);
 	}
 
@@ -1026,7 +1026,7 @@ class RS_Retier play
 	// Read by Swap.
 	static bool FullHealth(bool instant)
 	{
-		let cv = CVar.FindCVar("rsq_mon_retier_health");
+		let cv = RSQMN_CvKeep.Find("rsq_mon_retier_health");
 		int mode = cv ? cv.GetInt() : 1;
 		return mode >= 2 || (mode == 1 && instant);
 	}
@@ -1068,9 +1068,9 @@ class RS_Retier play
 		// then the follow's step on top (rig: a kit spawned at 17 in a 18 -> 17 change ended at 16)
 		int m = RS_BDTierHandler.MapWorld();
 		if (m > 0) return m;
-		let on = CVar.FindCVar('rsq_mon_bdtier');
+		let on = RSQMN_CvKeep.Find('rsq_mon_bdtier');
 		if (on && !on.GetBool()) return 1;
-		let w = CVar.FindCVar('rsq_mon_worldtier');
+		let w = RSQMN_CvKeep.Find('rsq_mon_worldtier');
 		return w ? clamp(w.GetInt(), 1, 10) : 1;   // (owner 2026-11-27 15:11, F1) Red at most, as RS_BDTier.zs's kits and follow (was 40)
 	}
 
@@ -1351,7 +1351,7 @@ class RS_RetierHandler : EventHandler
 		a.bNOICEDEATH = true;
 		// (owner 2026-11-27, F2) the family that asked for this body: a raised pick's, noted by RS_RosterHandler.CheckReplacement
 		// with its place past White (a gate's is marked by the gate itself, before this event: RS_AbyssSpectre)
-		let rh = RS_RosterHandler(EventHandler.Find("RS_RosterHandler"));
+		let rh = RS_RosterHandler(RSQMN_CvKeep.Handler("RS_RosterHandler"));
 		int nf = -1;
 		int noted = (rh && a.health > 0 && !a.bFRIENDLY) ? rh.TakeRung(a.GetClass(), nf) : 0;
 		RS_Retier.MarkFamily(a, nf);

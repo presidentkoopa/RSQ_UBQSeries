@@ -180,7 +180,7 @@ class RS_TravelBeam : Actor
 
 		// the speed: No More Hitscans' tracer speed, so a beam flies like the bullets beside it
 		double spd = 80;
-		let cv = CVar.FindCVar("nmh_projspeed");
+		let cv = RSQMN_CvKeep.Find("nmh_projspeed");
 		if (cv && cv.GetFloat() > 0) spd = cv.GetFloat();
 		b.Speed = spd;
 		b.vel = dir * spd;   // before its first tic, so RSQ SlowMo (WorldThingSpawned) finds its full speed and scales it
