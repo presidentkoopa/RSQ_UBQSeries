@@ -126,7 +126,7 @@ class RSQDG_Near : EventHandler
 
 	private ui void Refresh(String cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
-		let cv = CVar.GetCVar(cvn, me);
+		let cv = RSQDG_CvKeep.Get(cvn, me);
 		String s = cv ? cv.GetString() : def;
 		if (s == from) return;
 		from = s;

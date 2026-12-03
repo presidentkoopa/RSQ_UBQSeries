@@ -375,7 +375,7 @@ class RSQDG_Reach
 		if (gr.punchSeen[hand] != level.maptime)
 		{
 			gr.punchSeen[hand] = level.maptime;
-			let cv = CVar.FindCVar("rsqml_punch_min_speed");
+			let cv = RSQDG_CvKeep.Find("rsqml_punch_min_speed");
 			double need = cv ? cv.GetFloat() : 2.0;
 			if (need <= 0) need = 2.0;
 			double mps = Metres(aim.PalmVelocity(hand)) * TICRATE;
@@ -518,26 +518,26 @@ class RSQDG_Reach
 	// which is a desync the moment it is used in play scope.
 	static double Num(String n, PlayerInfo p, double d)
 	{
-		let c = CVar.GetCVar(n, p);
+		let c = RSQDG_CvKeep.Get(n, p);
 		return c ? c.GetFloat() : d;
 	}
 
 	// a server cvar of another mod, by name: nonzero = on (absent = off)
 	static bool SVOn(String n)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQDG_CvKeep.Find(n);
 		return c && c.GetInt() != 0;
 	}
 
 	static bool Flag(String n, PlayerInfo p, bool d)
 	{
-		let c = CVar.GetCVar(n, p);
+		let c = RSQDG_CvKeep.Get(n, p);
 		return c ? c.GetBool() : d;
 	}
 
 	static int Opt(String n, PlayerInfo p, int d)
 	{
-		let c = CVar.GetCVar(n, p);
+		let c = RSQDG_CvKeep.Get(n, p);
 		return c ? c.GetInt() : d;
 	}
 }

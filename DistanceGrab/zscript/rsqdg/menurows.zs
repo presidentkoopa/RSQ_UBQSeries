@@ -10,8 +10,8 @@ class OptionMenuItemRSQDGDuck : OptionMenuItemOption
 	}
 	override bool IsGrayed()
 	{
-		let fm = CVar.FindCVar("rsqdg_flight_mode");
-		let lk = CVar.FindCVar("rsqdg_lockon");
+		let fm = RSQDG_CvKeep.Find("rsqdg_flight_mode");
+		let lk = RSQDG_CvKeep.Find("rsqdg_lockon");
 		return (!fm || fm.GetInt() == 2) && (lk && !lk.GetBool());
 	}
 }

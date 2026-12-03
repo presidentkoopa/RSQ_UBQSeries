@@ -308,7 +308,7 @@ class RSQDG_Feel : EventHandler
 	private bool RumbleOn(PlayerInfo p)
 	{
 		if (!RSQDG_Reach.Flag("rsqdg_rumble", p, true)) return false;
-		let cap = CVar.FindCVar("cl_capfps");
+		let cap = RSQDG_CvKeep.Find("cl_capfps");
 		return !(cap && cap.GetBool());
 	}
 
@@ -344,7 +344,7 @@ class RSQDG_Feel : EventHandler
 		}
 		rumbleSpot.SetOrigin(pmo.Pos, false);
 
-		let cs = CVar.FindCVar("vr_control_scheme");
+		let cs = RSQDG_CvKeep.Find("vr_control_scheme");
 		bool leftHanded = cs && cs.GetInt() >= 10;
 		double right = leftHanded ? amp1 : amp0;
 		double left  = leftHanded ? amp0 : amp1;

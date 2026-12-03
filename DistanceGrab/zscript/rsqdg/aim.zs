@@ -429,27 +429,27 @@ class RSQDG_Aim : EventHandler
 	// 1 (2026-10-31, owner: "smoother, quicker arc / travel time, rotating, some life"): a quicker, higher, turning pull.
 	static void Migrate()
 	{
-		let ver = CVar.FindCVar("rsqdg_cfgver");
+		let ver = RSQDG_CvKeep.Find("rsqdg_cfgver");
 		if (!ver) return;
 		CVar c;
 		if (ver.GetInt() < 1)
 		{
-			c = CVar.FindCVar("rsqdg_path_speed"); if (c) c.SetFloat(22.0);
-			c = CVar.FindCVar("rsqdg_path_tmax");  if (c) c.SetFloat(40.0);
-			c = CVar.FindCVar("rsqdg_path_arc");   if (c) c.SetFloat(0.25);
-			c = CVar.FindCVar("rsqdg_tumble");     if (c) c.SetFloat(1.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_speed"); if (c) c.SetFloat(22.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_tmax");  if (c) c.SetFloat(40.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_arc");   if (c) c.SetFloat(0.25);
+			c = RSQDG_CvKeep.Find("rsqdg_tumble");     if (c) c.SetFloat(1.0);
 			ver.SetInt(1);
 		}
 		// 2 (2026-10-31, owner: "barrels blow on impact"): the barrel goes off by how hard it was THROWN, 4 m/s.
 		if (ver.GetInt() < 2)
 		{
-			c = CVar.FindCVar("rsqdg_throw_explode"); if (c) c.SetFloat(4.0);
+			c = RSQDG_CvKeep.Find("rsqdg_throw_explode"); if (c) c.SetFloat(4.0);
 			ver.SetInt(2);
 		}
 		// 3 (2026-10-31, owner: "i don't want to grab corpses"): corpses off.
 		if (ver.GetInt() < 3)
 		{
-			c = CVar.FindCVar("rsqdg_corpses"); if (c) c.SetBool(false);
+			c = RSQDG_CvKeep.Find("rsqdg_corpses"); if (c) c.SetBool(false);
 			ver.SetInt(3);
 		}
 	}

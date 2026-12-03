@@ -339,7 +339,7 @@ class RSQDG_MassTable : StaticEventHandler
 			{
 				// One MASSDEF may cover several sets; a line naming a class this
 				// load order lacks is normal. Said only to someone looking.
-				let dev = CVar.FindCVar("developer");
+				let dev = RSQDG_CvKeep.Find("developer");
 				if (dev && dev.GetInt() >= 1)
 					Console.Printf("[RSQDG] %s:%d names no class: %s",
 						Wads.GetLumpFullName(lump), n + 1, tok[1]);
