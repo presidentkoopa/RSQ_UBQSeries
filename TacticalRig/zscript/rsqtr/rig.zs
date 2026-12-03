@@ -233,7 +233,7 @@ class RSQTR_Rig : EventHandler
 	ui String keysMainFrom, keysOffFrom;
 	ui bool keyState[2];
 
-	static RSQTR_Rig Get() { return RSQTR_Rig(EventHandler.Find("RSQTR_Rig")); }
+	static RSQTR_Rig Get() { return RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig")); }
 
 	// ---- THE GUN BONSAI VR PATCH'S LEVELS (GBOVR_TREES.md 4.8), asked by name once a second per player ----------------
 	// Without the patch Gb is -1 and every row works as before. With it, Smoker lengthens the smoke's slow motion and makes
@@ -1558,7 +1558,7 @@ class RSQTR_Rig : EventHandler
 			class<StaticEventHandler> hc = hn;
 			let c1 = RSQTR_CvKeep.Find("rsg_rsq_nade"), c2 = RSQTR_CvKeep.Find("rsqgn_replace_bd");
 			bool yield = (c1 && c1.GetInt() != 0) || (c2 && c2.GetInt() != 0);
-			if (rc && hc && yield && (EventHandler.Find(hc) || StaticEventHandler.Find(hc))) return rn;
+			if (rc && hc && yield && (RSQTR_CvKeep.Handler(hc) || StaticEventHandler.Find(hc))) return rn;
 		}
 		String wn = GRENADE_WEAPON;
 		class<Weapon> wc = wn;
@@ -2732,6 +2732,7 @@ class RSQTR_Rig : EventHandler
 		// standing every other mod's grip down with it.
 		bool on = pmo.health > 0 && FlagC("rsqtr_on", p, true) && pmo.OverrideAttackPosDir;
 		rigLive = on;
+		if (on) RegionLiveOpen(pmo);        // RegionLive: each place's answer once, from here to the end of this tic's loop
 		RSQTR_Ghost.Avail(self, pmo, on);   // what How To Play's Show Me can play now (ghost.zs)
 		// (bugfix 2026-11-27: the hands' places are forgotten while the rig is off -- dead, out of VR, Tactical Rig off -- so
 		// "rig.busy" / "rig.region" stop saying a hand is in a holster and Distance Grab, the flares and Melee work again)
@@ -2919,6 +2920,7 @@ class RSQTR_Rig : EventHandler
 		if (!ghost) ghost = new("RSQTR_Ghost");
 		ghost.Tick(self, pmo, p);      // the holster tip's ghost hand (ghost.zs), after the rings
 		nadeTicOn = false;
+		rlOn = false;
 	}
 
 	// ---- SHOULDER GRACE (Report rec 10): on the Quest a hand reaching behind the head can leave the headset cameras' view,
@@ -3358,7 +3360,28 @@ class RSQTR_Rig : EventHandler
 
 	// A region another mod has claimed right now answers here (RSQTR_Hooks.Claimed,
 	// hooks.zs); a claimed region is not ours to act on.
+	// ONCE A PLACE A RIG TIC (performance, 2026-12-03): the hand loop, DrawMarkers, the clutter pass and the ghost's Avail
+	// asked every place's answer again, about 40 a tic. Inside the rig's own tic (WorldTick, from the ghost's Avail to the
+	// end of the loop, NadeW's nadeTicOn window inside it) nothing it reads can change: its settings are written only by the
+	// menu and the console, between tics (no script sets them); the classes it tests are fixed once loaded; NadeW answers
+	// the pack's grenade weapon, which nothing in that stretch changes (it is kept from nadeTicOn on); Claimed answers
+	// false. So inside the window each place's answer for the console player's pawn is worked out once (RegionLiveNow) and
+	// handed out again; outside it, and for any other pawn, it is worked out every time as before.
+	private transient bool rlOn;
+	private transient PlayerPawn rlPmo;
+	private transient int rlVal[RSQTR_Region.N];     // 0 not asked yet this window, 1 live, 2 not
+	private void RegionLiveOpen(PlayerPawn pmo)
+	{
+		rlOn = true; rlPmo = pmo;
+		for (int i = 0; i < RSQTR_Region.N; i++) rlVal[i] = 0;
+	}
 	bool RegionLive(PlayerPawn pmo, int r)
+	{
+		if (!rlOn || pmo != rlPmo || r < 0 || r >= RSQTR_Region.N) return RegionLiveNow(pmo, r);
+		if (rlVal[r] == 0) rlVal[r] = RegionLiveNow(pmo, r) ? 1 : 2;
+		return rlVal[r] == 1;
+	}
+	bool RegionLiveNow(PlayerPawn pmo, int r)
 	{
 		if (IsSaberRegion(r)) { if (!SaberLoaded()) return false; }
 		else if (IsGrenadeRegion(r)) { if (NadeW() == "" || !FlagC("rsqtr_grenades", pmo.player, true)) return false; }   // (NadeW: HasGrenadeWeapon, once a rig tic)
@@ -3801,7 +3824,7 @@ class RSQTR_Rig : EventHandler
 		// with Keys Open Doors on, a key carried and the keys on the ring
 		if (r == RSQTR_Region.KEYRING)
 		{
-			let kr = RSQTR_Keyring(EventHandler.Find("RSQTR_Keyring"));
+			let kr = RSQTR_Keyring(RSQTR_CvKeep.Handler("RSQTR_Keyring"));
 			return RegionLive(pmo, r) && FlagC("rsqtr_key_doors", p, false) && HasKeys(pmo) && (!kr || kr.keysIn == 0);
 		}
 		if (!RegionLive(pmo, r)) return false;

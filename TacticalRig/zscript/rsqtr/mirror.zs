@@ -255,7 +255,7 @@ class RSQTR_Mirror : EventHandler
 		v.wk = (uHi - uLo) > 1.0 ? (top - bottom) / (uHi - uLo) : 0.4;
 		double front = fHi + WEB_FRONT_M * upm;
 		v.wO = c + v.wUp * (top - v.wk * uHi) - v.wN * (v.wk * front);
-		v.Update(pmo, rig, RSQTR_Torso(EventHandler.Find("RSQTR_Torso")));
+		v.Update(pmo, rig, RSQTR_Torso(RSQTR_CvKeep.Handler("RSQTR_Torso")));
 		webTic = gametic;
 		String ans = String.Format("%.3f", v.wk * (front - (fLo - WEB_BACK_M * upm)));
 		for (int r = 0; r < RSQTR_Region.N; r++)
@@ -297,7 +297,7 @@ class RSQTR_Mirror : EventHandler
 				anchored = true;
 			}
 		}
-		let tor = RSQTR_Torso(EventHandler.Find("RSQTR_Torso"));
+		let tor = RSQTR_Torso(RSQTR_CvKeep.Handler("RSQTR_Torso"));
 		for (int i = 0; i < 2; i++)
 		{
 			// view 0: the front only; 1: the back only; 2: both, front left, back right

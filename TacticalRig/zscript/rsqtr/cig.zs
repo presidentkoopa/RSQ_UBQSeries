@@ -157,7 +157,7 @@ class RSQTR_Cig : EventHandler
 	private transient int zoneIn, zoneLeft;  // tics in the zone; the tic it last left it
 	private transient int zoneLeftDwell;     // how long it had been in before it left
 
-	static RSQTR_Cig Get() { return RSQTR_Cig(EventHandler.Find("RSQTR_Cig")); }
+	static RSQTR_Cig Get() { return RSQTR_Cig(RSQTR_CvKeep.Handler("RSQTR_Cig")); }
 
 	// The pocket's count lives on the player (RSQTR_CigPack), because an EventHandler is
 	// rebuilt on every map and its fields would not carry the count to the next level.

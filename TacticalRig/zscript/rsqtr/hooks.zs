@@ -302,7 +302,7 @@ class RSQTR_RigService : Service
 		// the copy by place index, s 1 when the copy shows that place's item), or "" when the mirror cannot be shown.
 		if (request == "mirror.web")
 		{
-			let mh = RSQTR_Mirror(EventHandler.Find("RSQTR_Mirror"));
+			let mh = RSQTR_Mirror(RSQTR_CvKeep.Handler("RSQTR_Mirror"));
 			if (!mh) return "";
 			return mh.WebShow(stringArg, intArg != 0);
 		}

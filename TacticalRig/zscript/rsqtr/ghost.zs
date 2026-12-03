@@ -203,13 +203,13 @@ class RSQTR_Ghost play
 	// asked from the menu (ui, hooks.zs): what the rig cached last tic, for the console player
 	clearscope static bool CanDemo(String name)
 	{
-		let rig = RSQTR_Rig(EventHandler.Find("RSQTR_Rig"));
+		let rig = RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig"));
 		int d = DemoIndex(name);
 		return rig && rig.ghost && rig.ghost.liveNow && d >= 0 && (rig.ghost.mask & (1 << d)) != 0;
 	}
 	clearscope static bool CanLight(String place)
 	{
-		let rig = RSQTR_Rig(EventHandler.Find("RSQTR_Rig"));
+		let rig = RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig"));
 		return rig && rig.ghost && rig.ghost.liveNow && PlaceIndex(place) >= 0;
 	}
 
