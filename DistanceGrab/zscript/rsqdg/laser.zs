@@ -255,7 +255,7 @@ class RSQDG_Laser : EventHandler
 
 	static RSQDG_Laser Get()
 	{
-		return RSQDG_Laser(EventHandler.Find("RSQDG_Laser"));
+		return RSQDG_Laser(RSQDG_CvKeep.Handler("RSQDG_Laser"));
 	}
 
 	override void OnRegister()

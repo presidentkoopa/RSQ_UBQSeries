@@ -47,7 +47,7 @@ class RSQDG_Grab : EventHandler
 
 	static RSQDG_Grab Get()
 	{
-		return RSQDG_Grab(EventHandler.Find("RSQDG_Grab"));
+		return RSQDG_Grab(RSQDG_CvKeep.Handler("RSQDG_Grab"));
 	}
 
 	// TWO-HANDING (reach.zs TwoHanding): the tic each player's stand-down ends, and BD22 VR's two-hand

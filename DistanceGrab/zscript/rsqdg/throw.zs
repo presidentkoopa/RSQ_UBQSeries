@@ -282,7 +282,7 @@ class RSQDG_Throw : EventHandler
 
 	static RSQDG_Throw Get()
 	{
-		return RSQDG_Throw(EventHandler.Find("RSQDG_Throw"));
+		return RSQDG_Throw(RSQDG_CvKeep.Handler("RSQDG_Throw"));
 	}
 
 	bool Watching(Actor a) const

@@ -24,7 +24,7 @@ class RSQDG_Aim : EventHandler
 	// unfalsifiable from inside the game.
 	static RSQDG_Aim Get()
 	{
-		return RSQDG_Aim(EventHandler.Find("RSQDG_Aim"));
+		return RSQDG_Aim(RSQDG_CvKeep.Handler("RSQDG_Aim"));
 	}
 
 	Actor TargetFor(int hand) const

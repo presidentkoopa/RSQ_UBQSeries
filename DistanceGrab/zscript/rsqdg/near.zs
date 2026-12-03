@@ -42,7 +42,7 @@ class RSQDG_Near : EventHandler
 	private transient ui Array<int> keysMain, keysOff;
 	private transient ui String keysMainFrom, keysOffFrom;
 
-	static RSQDG_Near Get() { return RSQDG_Near(EventHandler.Find("RSQDG_Near")); }
+	static RSQDG_Near Get() { return RSQDG_Near(RSQDG_CvKeep.Handler("RSQDG_Near")); }
 
 	// The grab and the door ask these.
 	static bool IsGripDown(int h)

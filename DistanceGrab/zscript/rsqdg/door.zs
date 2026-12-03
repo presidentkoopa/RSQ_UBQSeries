@@ -69,7 +69,7 @@ class RSQDG_Door : EventHandler
 	// (grab.zs asks). The console player's hand only, as every hand read is.
 	bool Touching(int h) const { return (h == 0 || h == 1) && onFace[h]; }
 
-	static RSQDG_Door Get() { return RSQDG_Door(EventHandler.Find("RSQDG_Door")); }
+	static RSQDG_Door Get() { return RSQDG_Door(RSQDG_CvKeep.Handler("RSQDG_Door")); }
 	bool Holding(int h) const { return (h == 0 || h == 1) && held[h] >= 0; }
 
 	// OnRegister also runs when a save is loaded, AFTER the synced fields are read

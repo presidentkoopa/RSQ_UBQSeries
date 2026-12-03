@@ -119,7 +119,7 @@ class RSQDG_Hold : EventHandler
 
 	static RSQDG_Hold Get()
 	{
-		return RSQDG_Hold(EventHandler.Find("RSQDG_Hold"));
+		return RSQDG_Hold(RSQDG_CvKeep.Handler("RSQDG_Hold"));
 	}
 
 	bool HandIsFull(int hand) const

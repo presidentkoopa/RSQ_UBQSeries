@@ -292,7 +292,7 @@ class RSQDG_Feel : EventHandler
 
 	static RSQDG_Feel Get()
 	{
-		return RSQDG_Feel(EventHandler.Find("RSQDG_Feel"));
+		return RSQDG_Feel(RSQDG_CvKeep.Handler("RSQDG_Feel"));
 	}
 
 	// ---- haptics -----------------------------------------------------------

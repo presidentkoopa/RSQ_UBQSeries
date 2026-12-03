@@ -118,7 +118,7 @@ class RSQDG_Flight : EventHandler
 
 	static RSQDG_Flight Get()
 	{
-		return RSQDG_Flight(EventHandler.Find("RSQDG_Flight"));
+		return RSQDG_Flight(RSQDG_CvKeep.Handler("RSQDG_Flight"));
 	}
 
 	bool Flying(int hand) const

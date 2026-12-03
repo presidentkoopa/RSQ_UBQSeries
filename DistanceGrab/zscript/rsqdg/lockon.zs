@@ -49,7 +49,7 @@ class RSQDG_LockOn : EventHandler
 
 	static RSQDG_LockOn Get()
 	{
-		return RSQDG_LockOn(EventHandler.Find("RSQDG_LockOn"));
+		return RSQDG_LockOn(RSQDG_CvKeep.Handler("RSQDG_LockOn"));
 	}
 
 	static bool On(PlayerInfo p)
