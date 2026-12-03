@@ -1,20 +1,25 @@
-<p align="center"><img src="../design/readme_art/mods/gore_title.gif" alt="RSQ Gore"></p>
+<p align="center"><img src="../design/readme_art/mods/gore_title.gif" alt="RSQ Optimization"></p>
 
-# RSQ Gore
+# RSQ Optimization
 
-Brutal Doom 22's and XMVE's gore, just as brutal, at a fraction of the cost. RSQ Gore takes their gore over by name as
-it spawns, without editing either mod, and every hit and death still plays with Brutal Doom's own sprites, sounds and
-decals. Blood sprays, mist and jets are replayed by light visual effects instead of actors; the blood that stays is kept
-but never ticks; meat and limbs fly as Brutal Doom's do, then rest, the oldest recycled past a cap; a death's whole
-spray is replayed in one call; and XMVE's head and leg hit targets become one sensor each in RSQ Score. In a
-100-monster fight on the test rig it ran at 71-75 fps where Brutal Doom's own gore ran at 46-56. It is on by default.
+Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization (formerly RSQ Gore; renamed
+2026-12-03) takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays
+them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light
+visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do,
+then rest, the oldest recycled past a cap; a death's whole spray is replayed in one call; and XMVE's head and leg hit
+targets become one sensor each in RSQ Score. Bullet impacts: the ricochet, its smoke and flares and its bullet holes
+(RSQ FX, below). In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at
+46-56. Every part is on by default and has its own switch.
+
+**Updating from RSQ Gore:** take `RSQ_Gore.pk3` out of your load order; `RSQ_Optimization.pk3` replaces it (both
+together define every class twice and the game will not start). Your settings carry over: their names did not change.
 
 <a name="how-to-play"></a>
 ## How to play
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Shoot a Brutal Doom or XMVE monster | Brutal Doom's hit blood plays: its sound, its spray, its mist and arterial jets, drawn from Brutal Doom's own frames by visual effects that are not actors. A drop that lands leaves Brutal Doom's floor spot where and when it would have; one that hits a wall paints Brutal Doom's decal | Brutal Doom 22; RSQ Gore: On (default) |
+| Shoot a Brutal Doom or XMVE monster | Brutal Doom's hit blood plays: its sound, its spray, its mist and arterial jets, drawn from Brutal Doom's own frames by visual effects that are not actors. A drop that lands leaves Brutal Doom's floor spot where and when it would have; one that hits a wall paints Brutal Doom's decal | Brutal Doom 22; Gore Takeover: On (default) |
 | Stand by a hit | Brutal Doom's blood splashes on your view | Screen Blood: On (default) |
 | Kill one | Its death plays as Brutal Doom's or XMVE's does, its whole spray replayed in one call. Its meat and limbs fly and land as Brutal Doom's, still shootable and kickable, then rest; past the cap the oldest go | Gore: All (default); Some keeps every second piece, None none |
 | Let blood land on the floor or ceiling | Brutal Doom's spots, pools and ceiling spots stay, never ticking, still carried by lifts. A spot inside or near one of its colour grows it instead of adding another. Past the cap the oldest go | Blood That Stays: All (default); Merge Spots: On (default) |
@@ -22,7 +27,7 @@ spray is replayed in one call; and XMVE's head and leg hit targets become one se
 | Walk through blood | Bloody boots, as Brutal Doom gives them: to the player the spot saw first | Smear Everyone: Off (default); On gives them to every player who walks through |
 | Shoot an XMVE monster's head or legs | RSQ Score judges the hit with one head sensor and one leg sensor on the monster instead of XMVE's helper actors | RSQ Score; XMVE Hit Sensors: On (default) |
 | Shoot a wall, floor or ceiling | Brutal Doom's bullet impact plays: its sound, its sparks, smoke and flares on its tics, and its bullet hole where Brutal Doom's would land, for as long. On water, nukage, slime, blood, lava, grass and sand its splashes play. Drawn by visual effects that are not actors; see [RSQ FX](#rsq-fx) | Brutal Doom 22; Bullet Impacts: On (default) |
-| Turn RSQ Gore off | Brutal Doom's own gore runs exactly as before: the pk3 changes nothing | RSQ Gore: Off |
+| Turn Gore Takeover off | Brutal Doom's own gore runs exactly as before | Gore Takeover: Off |
 
 ## Keys
 
@@ -33,11 +38,11 @@ This mod has no keys.
 ## Options
 
 <!-- GEN:options -->
-Options > Radiant Silvergun Options > RSQ Gore
+Options > Radiant Silvergun Options > RSQ Optimization
 
 | Option | Default | What it does |
 |---|---|---|
-| RSQ Gore | On | RSQ Gore takes Brutal Doom's blood over with the same look at a fraction of the cost; Off is Brutal Doom's own gore. |
+| Gore Takeover | On | Takes Brutal Doom's blood and gore over with the same look at a fraction of the cost; Off is Brutal Doom's own gore. |
 | Gore | All | A death's meat and limbs: All every piece, Some every second one, None none. |
 | Spray And Mist | All | Blood sprays, mist and jets on your screen only: All is Brutal Doom's look, Some half, None a puff and one drop a hit. |
 | Blood That Stays | All | Floor blood left where drops land: All keeps every spot, Some fewer, None lets each fade after a few seconds. |
@@ -46,9 +51,9 @@ Options > Radiant Silvergun Options > RSQ Gore
 | Bullet Impacts | On | Bullet hits on walls, floors and ceilings play Brutal Doom's sparks, smoke and bullet holes at a fraction of the cost; Off is Brutal Doom's own. |
 | Platform | PC | Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard). |
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
-| Reset All | (button) | Puts every RSQ Gore setting back to its default. |
+| Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
 
-<details><summary>RSQ Gore: Test And Debug (24 rows)</summary>
+<details><summary>RSQ Optimization: Test And Debug (24 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -88,7 +93,7 @@ Options > Radiant Silvergun Options > RSQ Gore
 <a name="rsq-fx"></a>
 ## RSQ FX
 
-RSQ FX is the part of RSQ Gore that takes over Brutal Doom's NON-gore visual spam the same way: by name as it spawns,
+RSQ FX is the part of RSQ Optimization that takes over Brutal Doom's NON-gore visual spam the same way: by name as it spawns,
 replayed from Brutal Doom's own states and frames, without editing Brutal Doom. Three families are mapped
 ([generated/fx_takeover_table.txt](generated/fx_takeover_table.txt), one row per class, with what stays an actor and
 why): bullet impacts, map decorations (torches, candles, lamps, barrels) and fire, smoke, explosions and trails.
@@ -114,7 +119,7 @@ difference between Brutal Doom's simulated actors and the replayed effects. Numb
 
 | Mod | What changes |
 |---|---|
-| Brutal Doom 22 (brutal22test6) | Its gore classes, and its bullet impacts (RSQ FX), are taken over by name as they spawn (`RSQGO_Manager.CheckReplacement`); none of its files are edited. Without it RSQ Gore does nothing |
+| Brutal Doom 22 (brutal22test6) | Its gore classes, and its bullet impacts (RSQ FX), are taken over by name as they spawn (`RSQGO_Manager.CheckReplacement`); none of its files are edited. Without it RSQ Optimization does nothing |
 | XMVE Monster Expansion | Its gore and death classes are taken over the same way |
 | RSQ Score | Its head bloods and hitboxes are never touched. XMVE's head and leg helpers become Score's sensors (Score's XMVE Hit Sensors row) |
 
@@ -122,10 +127,10 @@ difference between Brutal Doom's simulated actors and the replayed effects. Numb
 
 - Load it after Brutal Doom 22 and XMVE.
 - RSQ FX: Brutal Doom's ricochet sparks are 3D models, which only an actor can draw, so they stay Brutal Doom's own
-  (1 to 6 a hit). Its random picks use the same odds as Brutal Doom's in a different order, as RSQ Gore's blood does.
+  (1 to 6 a hit). Its random picks use the same odds as Brutal Doom's in a different order, as the gore's blood does.
 - 13 of Brutal Doom's hit-blood classes stay Brutal Doom's own: the metal and bone "bloods", the player's bloods and the
   md3 water spots.
-- Brutal Doom's own Blood Level option never reaches the blood on this setup, so RSQ Gore has its own (Test and Debug,
+- Brutal Doom's own Blood Level option never reaches the blood on this setup, so RSQ Optimization has its own (Test and Debug,
   default Normal: Brutal Doom's level 2).
 - Spray And Mist, Screen Blood, Ceiling Drips and the particle shares are your screen only; everything else is the same
   for every player.
@@ -136,7 +141,7 @@ difference between Brutal Doom's simulated actors and the replayed effects. Numb
 
 ## Credits
 
-- **Sergeant Mark IV** (Brutal Doom 22, brutal22test6): the gore itself. Every frame RSQ Gore ships is cut from Brutal
+- **Sergeant Mark IV** (Brutal Doom 22, brutal22test6): the gore itself. Every frame RSQ Optimization ships is cut from Brutal
   Doom's own, and it plays Brutal Doom's sounds, decals and translations; the hit blood, spots, chunks and deaths are
   read from Brutal Doom's DECORATE.
 - **XV117** (XMVE Monster Expansion): its gore, deaths and head and leg helpers, read from its DECORATE.

@@ -18,7 +18,7 @@ def sub1(text, old, new):
     return text.replace(old, new)
 
 EDITS = {
- 'RSQ_Gore.pk3': {'zscript/rsqgo/manager.zs': [
+ 'RSQ_Optimization.pk3': {'zscript/rsqgo/manager.zs': [
    ('wrap', 'class RSQGO_Manager', 'override void CheckReplacement(ReplaceEvent e)', 'RSQCMP_CR',
     'bool cmpOn = e.Replacee && IsOn() && Ready(); Class<Actor> cmpWant = cmpOn ? CmpOld(e.Replacee) : null; Class<Actor> cmpR0 = e.Replacement;',
     'RSQCmp.Check("Gore.CR", e.Replacement == (cmpWant ? cmpWant : cmpR0), e.Replacee ? e.Replacee.GetClassName() : \'None\', cmpWant != null);'),

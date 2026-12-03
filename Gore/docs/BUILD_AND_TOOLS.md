@@ -1,4 +1,4 @@
-# RSQ Gore: phases, tools and build
+# RSQ Optimization (formerly RSQ Gore): phases, tools and build
 
 Moved from the README (2026-11-27). Written at phase 1; phases 2 to 5 are built since (see the commit log).
 
@@ -70,12 +70,12 @@ python -I Gore/tools/gore_lint.py <1.00_brutal22test6.pk3> <1.3-XMVE_MonsterExpa
 
 ## Build
 
-`sh Gore/build.sh` packs `RSQ_Gore.pk3` from an explicit list (`zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt
+`sh Gore/build.sh` packs `RSQ_Optimization.pk3` (formerly `RSQ_Gore.pk3`) from an explicit list (`zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt
 README.md zscript graphics`). Load it after Brutal Doom 22 and XMVE. Without BD it stays inert.
 
 ## RSQ FX (Brutal Doom's non-gore effects), added 2026-12-03
 
-RSQ FX lives inside RSQ Gore (one pk3, one manager): `zscript/rsqgo/fx.zs` (runtime, hand-written),
+RSQ FX lives inside RSQ Optimization (one pk3, one manager): `zscript/rsqgo/fx.zs` (runtime, hand-written),
 `zscript/rsqgo/fx_cards.zs`, `graphics/rsqfx/`, `MODELDEF.fx` (generated). Its classes are `RSQFX_*` and
 `RSQGO_K_<BD class>` (the same naming as Gore's cards); its cvars `rsqgo_fx_*`.
 

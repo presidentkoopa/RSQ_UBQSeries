@@ -1,4 +1,4 @@
-// RSQ Gore options (design/GORE_SYSTEM_DESIGN.md section 6, design/MENU_STANDARD.md): ONE page with the choices a
+// RSQ Optimization options (formerly RSQ Gore, renamed by the owner 2026-12-03) (design/GORE_SYSTEM_DESIGN.md section 6, design/MENU_STANDARD.md): ONE page with the choices a
 // player makes, ONE "Test and Debug" page with the levels, budgets and the debug log; Reset All at the foot covers both
 // (RSQGOResetAll reads the rows). What each setting does is in CVARINFO's comments.
 
@@ -20,15 +20,15 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	Submenu "RSQ Gore", "RSQGO_Options"
+	Submenu "RSQ Optimization", "RSQGO_Options"
 }
 // ----------------------------------------------------------------------------------------------------
 
 OptionMenu "RSQGO_Options"
 {
-	Title "RSQ GORE"
-	// tip: RSQ Gore takes Brutal Doom's blood over with the same look at a fraction of the cost; Off is Brutal Doom's own gore.
-	Option "RSQ Gore", "rsqgo_on", "OnOff"
+	Title "RSQ OPTIMIZATION"
+	// tip: Takes Brutal Doom's blood and gore over with the same look at a fraction of the cost; Off is Brutal Doom's own gore.
+	Option "Gore Takeover", "rsqgo_on", "OnOff"
 	StaticText " "
 	// tip: A death's meat and limbs: All every piece, Some every second one, None none.
 	Option "Gore", "rsqgo_amount", "RSQGO_Amount"
@@ -47,14 +47,14 @@ OptionMenu "RSQGO_Options"
 	StaticText " "
 	// tip: Blood level, particle budgets, the frame-time guard, residue budgets and the debug log.
 	Submenu "Test and Debug", "RSQGO_Test"
-	// tip: Puts every RSQ Gore setting back to its default.
-	RSQGOResetAll "Reset All", "Reset all RSQ Gore settings?"
+	// tip: Puts every RSQ Optimization setting back to its default.
+	RSQGOResetAll "Reset All", "Reset all RSQ Optimization settings?"
 }
 
 // ---- Test and Debug -------------------------------------------------------------------------------
 OptionMenu "RSQGO_Test"
 {
-	Title "RSQ GORE: TEST AND DEBUG"
+	Title "RSQ OPTIMIZATION: TEST AND DEBUG"
 	StaticText "Blood", 1
 	// tip: Brutal Doom's blood level a hit plays: Normal is its level 2 (today's look); Lots, Extreme and Comical add its extras.
 	Option "Blood Level", "rsqgo_spray_level", "RSQGO_Level"
