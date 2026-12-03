@@ -1,0 +1,107 @@
+version "4.14"
+// TEST ONLY: a monster wave and a census of what spawns and what lives, by class
+class RSQT_Census : EventHandler
+{
+	Array<Name> sn; Array<int> sc;		// spawns by class (window)
+	Array<Name> ln; Array<int> lpk, lth;	// live peak by class, thinking (not NOINTERACTION/no tic) peak
+	int on, gun, rock, startT, waveLeft, total, peakAll, peakThink;
+	static const Name MON[] = { 'ZombieMan', 'ShotgunGuy', 'ChaingunGuy', 'DoomImp', 'DoomImp', 'Demon', 'Cacodemon', 'HellKnight', 'Revenant', 'Fatso', 'Arachnotron', 'BaronOfHell', 'LostSoul', 'DoomImp', 'ZombieMan', 'ShotgunGuy' };
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name == "cs_wave") { waveLeft = e.Args[0]; }
+		else if (e.Name == "cs_on") { on = 1; startT = level.maptime; sn.Clear(); sc.Clear(); total = 0; }
+		else if (e.Name == "cs_gun") gun = e.Args[0];
+		else if (e.Name == "cs_rock") rock = e.Args[0];
+		else if (e.Name == "cs_dump") Dump();
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!on || !e.Thing) return;
+		Name n = e.Thing.GetClassName();
+		int i = sn.Find(n);
+		if (i == sn.Size()) { sn.Push(n); sc.Push(0); }
+		sc[i]++; total++;
+	}
+	override void WorldTick()
+	{
+		let mo = players[consoleplayer].mo;
+		if (waveLeft > 0 && mo && level.maptime % 3 == 0)	// a monster every 3 tics, on a ring 400-460 out
+		{
+			double a = random[cs](0, 359);
+			double r = frandom[cs](380, 460);
+			Vector3 p = (mo.pos.x + cos(a) * r, mo.pos.y + sin(a) * r, 0);
+			p.x = clamp(p.x, -480, 480); p.y = clamp(p.y, -480, 480);
+			class<Actor> c = MON[waveLeft % MON.Size()];
+			let s = level.PointInSector(p.xy); p.z = s.floorplane.ZAtPoint(p.xy);
+			let m = Actor.Spawn(c, p, ALLOW_REPLACE);
+			if (m) { m.target = mo; m.angle = m.AngleTo(mo); if (!m.TestMobjLocation()) m.Destroy(); else waveLeft--; }
+		}
+		if (gun > 0 && mo && level.maptime % 2 == 0)	// the gunner: one 15-damage bullet from the player at a random live monster in sight
+		{
+			Array<Actor> mons;
+			let gi = ThinkerIterator.Create('Actor');
+			Actor g;
+			while (g = Actor(gi.Next())) if (g.bIsMonster && g.health > 0 && mo.CheckSight(g)) mons.Push(g);
+			if (mons.Size())
+			{
+				let v = mons[random[cs](0, mons.Size() - 1)];
+				double ang = mo.AngleTo(v);
+				double pit = -atan2(v.pos.z + v.height * 0.6 - (mo.pos.z + mo.height * 0.75), mo.Distance2D(v));
+				mo.LineAttack(ang + frandom[cs](-1, 1), 4096, pit, 15, 'Bullet', 'BulletPuff', LAF_NORANDOMPUFFZ);
+			}
+		}
+		if (rock > 0 && mo && level.maptime % 20 == 0)	// a rocket from the player at a random live monster
+		{
+			Array<Actor> mons;
+			let ri = ThinkerIterator.Create('Actor');
+			Actor g;
+			while (g = Actor(ri.Next())) if (g.bIsMonster && g.health > 0 && mo.CheckSight(g)) mons.Push(g);
+			if (mons.Size())
+			{
+				let v = mons[random[cs](0, mons.Size() - 1)];
+				let r = mo.SpawnMissileAngle('Rocket', mo.AngleTo(v), 0);
+				if (r) { r.SetZ(mo.pos.z + 32); r.Vel3DFromAngle(r.Speed, mo.AngleTo(v), -atan2(v.pos.z + v.height / 2 - r.pos.z, mo.Distance2D(v))); }
+			}
+		}
+		if (!on || level.maptime % 35) return;
+		Array<Name> cn; Array<int> cc, ct;
+		int all = 0, th = 0;
+		let it = ThinkerIterator.Create('Actor');
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			all++;
+			bool thinking = !a.bNoInteraction || a.tics != -1;
+			if (a.tics == -1 && !a.bMissile && a.vel == (0, 0, 0)) thinking = false;	// frozen in a -1 state: cheap
+			if (thinking) th++;
+			Name n = a.GetClassName();
+			int i = cn.Find(n);
+			if (i == cn.Size()) { cn.Push(n); cc.Push(0); ct.Push(0); }
+			cc[i]++; if (thinking) ct[i]++;
+		}
+		peakAll = max(peakAll, all); peakThink = max(peakThink, th);
+		for (int i = 0; i < cn.Size(); i++)
+		{
+			int j = ln.Find(cn[i]);
+			if (j == ln.Size()) { ln.Push(cn[i]); lpk.Push(0); lth.Push(0); }
+			lpk[j] = max(lpk[j], cc[i]); lth[j] = max(lth[j], ct[i]);
+		}
+		int monsters = 0;
+		let mi = ThinkerIterator.Create('Actor');
+		while (a = Actor(mi.Next())) if (a.bIsMonster && a.health > 0) monsters++;
+		Console.Printf("CSUS t%d actors %d thinking %d alive-monsters %d spawns/s(window) %.0f", level.maptime, all, th, monsters, total * 35.0 / max(1, level.maptime - startT));
+	}
+	void Dump()
+	{
+		double secs = (level.maptime - startT) / 35.0;
+		Console.Printf("CSUS DUMP %.1f s, %d spawns, %.0f/s; peak actors %d, peak thinking %d", secs, total, total / secs, peakAll, peakThink);
+		for (int i = 0; i < sn.Size(); i++) Console.Printf("CSUS SPAWN %s %.1f", sn[i], sc[i] / secs);
+		for (int i = 0; i < ln.Size(); i++) Console.Printf("CSUS LIVE %s %d %d", ln[i], lpk[i], lth[i]);
+	}
+}
+// TEST ONLY: an empty spawn hook, to measure the instrumentation's own per-call cost
+class RSQT_Null : EventHandler
+{
+	override void WorldThingSpawned(WorldEvent e) {}
+}

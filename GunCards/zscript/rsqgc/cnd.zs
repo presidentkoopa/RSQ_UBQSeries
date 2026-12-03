@@ -345,9 +345,10 @@ class RSQGC_CndHandler : EventHandler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let c = e.Thing;
-		if (!c || !c.bMissile || !RSQGC_Cnd.On()) return;
+		if (!c || !c.bMissile) return;
+		// (performance 2026-12-03: a player's missile before the setting, read by name: most missiles are the monsters')
 		let mo = PlayerPawn(c.target);
-		if (!mo || !mo.player) return;
+		if (!mo || !mo.player || !RSQGC_Cnd.On()) return;
 		Prune();
 		// fired: born at a hand (BD22 VR Reloaded's muzzle.zs Born test) whose trigger is down
 		int pn = mo.PlayerNumber();

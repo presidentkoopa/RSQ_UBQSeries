@@ -1,0 +1,1 @@
+GameInfo { AddEventHandlers = "RSQT_Census", "RSQT_Null" }

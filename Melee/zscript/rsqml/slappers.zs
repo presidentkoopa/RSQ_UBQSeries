@@ -43,10 +43,12 @@ class RSQML_Slappers : StaticEventHandler
 
 	override void CheckReplacement(ReplaceEvent e)
 	{
-		if (!On() || e.IsFinal) return;
+		if (e.IsFinal) return;
 		// the class that will really spawn, after every replacement so far
 		Class<Actor> c = e.Replacement ? e.Replacement : e.Replacee;
-		if (!IsGun(c)) return;
+		// (performance 2026-12-03: the class first, the setting after -- the setting by name was ~1.4 us on every spawn
+		// in the game, and nearly nothing spawned is a weapon; IsGun reads only the class)
+		if (!IsGun(c) || !On()) return;
 		e.Replacement = "RSQ_NoPickup";
 		e.IsFinal = true;
 	}

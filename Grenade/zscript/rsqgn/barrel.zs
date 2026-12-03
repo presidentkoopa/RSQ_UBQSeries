@@ -257,9 +257,11 @@ class RSQGN_BarrelSwap : StaticEventHandler
 
 	override void CheckReplacement(ReplaceEvent e)
 	{
-		if (!e.Replacee || e.IsFinal || !On()) return;
+		if (!e.Replacee || e.IsFinal) return;
 		Name rn = e.Replacee.GetClassName();
+		// (performance 2026-12-03: the two names before the setting, read by name, ~1 us on every spawn in the game)
 		if (rn != 'ExplosiveBarrel' && rn != 'ExplosiveBarrel1') return;
+		if (!On()) return;
 		if (BDBarrel() && !ReplacesBD()) return;   // stand down: Brutal Doom's barrels stay Brutal Doom's
 		e.Replacement = "RSQGN_Barrel";
 	}

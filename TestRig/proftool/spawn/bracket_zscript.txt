@@ -1,0 +1,40 @@
+version "4.14"
+// TEST ONLY: brackets the whole WorldThingSpawned / CheckReplacement / WorldThingDestroyed handler chains (uninstrumented).
+// RSQBR_First is the first static handler (lowest order); RSQBR_Last the last ordinary one. Per call of the chain:
+// MSTimeF() at the first, MSTimeF() at the last; the difference is every other handler's hook for that event,
+// the engine's dispatch included. Prints every 350 tics:  RSQBR <event> <calls> <ms> <ms/tic> <us/call>
+class RSQBR_First : StaticEventHandler
+{
+	double ws, cr, wd;
+	Actor wsT, wdT;
+	Class<Actor> crT;
+	int crDepth;
+	override void OnRegister() { SetOrder(-2147483000); }
+	override void WorldThingSpawned(WorldEvent e) { wsT = e.Thing; ws = MSTimeF(); }
+	override void WorldThingDestroyed(WorldEvent e) { wdT = e.Thing; wd = MSTimeF(); }
+	override void CheckReplacement(ReplaceEvent e) { crT = e.Replacee; cr = MSTimeF(); }
+}
+class RSQBR_Last : EventHandler
+{
+	RSQBR_First f;
+	double wsMs, crMs, wdMs;
+	int wsN, crN, wdN, from;
+	override void OnRegister() { SetOrder(2147483000); }
+	override void WorldLoaded(WorldEvent e) { f = RSQBR_First(StaticEventHandler.Find("RSQBR_First")); }
+	override void WorldThingSpawned(WorldEvent e) { double now = MSTimeF(); if (f && f.ws > 0 && f.wsT == e.Thing) { wsMs += now - f.ws; wsN++; f.ws = 0; } }
+	override void WorldThingDestroyed(WorldEvent e) { double now = MSTimeF(); if (f && f.wd > 0 && f.wdT == e.Thing) { wdMs += now - f.wd; wdN++; f.wd = 0; } }
+	override void CheckReplacement(ReplaceEvent e) { double now = MSTimeF(); if (f && f.cr > 0 && f.crT == e.Replacee) { crMs += now - f.cr; crN++; f.cr = 0; } }
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name == "rsqprof_reset") { wsMs = crMs = wdMs = 0; wsN = crN = wdN = 0; from = level.maptime; }
+	}
+	override void WorldTick()
+	{
+		if (level.maptime == 0 || level.maptime % 350) return;
+		int tics = max(1, level.maptime - from);
+		Console.Printf("RSQBR t%d over %d tics", level.maptime, tics);
+		Console.Printf("RSQBR WorldThingSpawned %d %.2f %.4f %.3f", wsN, wsMs, wsMs / tics, wsN ? wsMs * 1000 / wsN : 0.);
+		Console.Printf("RSQBR CheckReplacement %d %.2f %.4f %.3f", crN, crMs, crMs / tics, crN ? crMs * 1000 / crN : 0.);
+		Console.Printf("RSQBR WorldThingDestroyed %d %.2f %.4f %.3f", wdN, wdMs, wdMs / tics, wdN ? wdMs * 1000 / wdN : 0.);
+	}
+}

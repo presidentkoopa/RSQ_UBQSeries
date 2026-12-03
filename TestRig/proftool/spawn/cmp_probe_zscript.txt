@@ -1,0 +1,30 @@
+version "4.14"
+// TEST ONLY: old-vs-new decision comparator (cmp_inject.py). Prints every 350 tics, per changed hook: calls compared,
+// mismatches, and how many of them the old code acted on (a takeover, a push, a watch).
+class RSQCmp : StaticEventHandler
+{
+	Map<String, int> n, bad, hits;
+	Array<String> keys;
+	int shown;
+	static void Check(String k, bool same, Name what = 'None', bool hit = false)
+	{
+		let h = RSQCmp(StaticEventHandler.Find("RSQCmp"));
+		if (!h) return;
+		bool has; int v;
+		[v, has] = h.n.CheckValue(k);
+		if (!has) { h.keys.Push(k); h.bad.Insert(k, 0); }
+		h.n.Insert(k, v + 1);
+		if (hit) h.hits.Insert(k, h.hits.GetIfExists(k) + 1);
+		if (!same)
+		{
+			h.bad.Insert(k, h.bad.Get(k) + 1);
+			if (h.shown < 40) { h.shown++; Console.Printf("RSQCMP MISMATCH %s t%d %s", k, level.maptime, what); }
+		}
+	}
+	override void WorldTick()
+	{
+		if (level.maptime == 0 || level.maptime % 350) return;
+		Console.Printf("RSQCMP ==== t%d", level.maptime);
+		for (int i = 0; i < keys.Size(); i++) Console.Printf("RSQCMP %s compared %d mismatches %d (old decision acted: %d)", keys[i], n.Get(keys[i]), bad.Get(keys[i]), hits.GetIfExists(keys[i]));
+	}
+}

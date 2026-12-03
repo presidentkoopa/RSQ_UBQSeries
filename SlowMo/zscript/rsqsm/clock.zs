@@ -1601,7 +1601,9 @@ class RSQSM_Clock : EventHandler
 		}
 		if (spDown) return;
 		if (spCC && e.Thing.bMISSILE) WatchCloseCall(e.Thing);
-		if (spBlast) WatchBlast(e.Thing);
+		// (performance 2026-12-03: the class before WatchBlast's two settings, read by name, ~1.3 us on every spawn; only a
+		// grenade's class is ever watched, and WatchBlast tests the same class again)
+		if (spBlast && BlastKind(e.Thing) != 0) WatchBlast(e.Thing);
 		if (Active()) { Refresh(); Consider(e.Thing, true); }
 	}
 

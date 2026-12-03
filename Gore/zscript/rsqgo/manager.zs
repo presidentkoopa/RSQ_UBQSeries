@@ -111,24 +111,32 @@ class RSQGO_Manager : EventHandler
 	override void WorldLoaded(WorldEvent e) { res = RSQGO_ResidueRings.Get(false); }
 
 	// ---------------------------------------------------------------- the takeover
+	// A CLASS NONE OF THE FOUR TABLES TAKES IS KNOWN AFTER ITS FIRST ASK (performance 2026-12-03: ~87% of the asks in a
+	// fight, each walking all four tables, ~2.7 us; now one map read). The four tables are built once from fixed cards and
+	// never change, so "none of them takes it" is a fact about the class name; a class one of them takes still goes the
+	// full way every time (the hits keep their counters). Transient: empty after a load, refilled on the first asks.
+	transient Map<Name, int> notOurs;
 	override void CheckReplacement(ReplaceEvent e)
 	{
 		if (!e.Replacee || !IsOn() || !Ready()) return;
+		Name rn = e.Replacee.GetClassName();
+		if (notOurs.CheckKey(rn)) return;
 		int c;
 		bool has;
-		[c, has] = data.byName.CheckValue(e.Replacee.GetClassName());
+		[c, has] = data.byName.CheckValue(rn);
 		if (!has)
 		{
 			// phase 4 (deaths.zs): death-group launchers and wall-blood missiles
-			Class<Actor> dc = RSQGO_Deaths.Lookup(self, e.Replacee.GetClassName());
+			Class<Actor> dc = RSQGO_Deaths.Lookup(self, rn);
 			if (dc) { e.Replacement = dc; return; }
 			// phase 3 (chunks.zs): meat, guts, limbs, heads, halves, casings
-			Class<Actor> gc = RSQGO_Gibs.Lookup(self, e.Replacee.GetClassName());
+			Class<Actor> gc = RSQGO_Gibs.Lookup(self, rn);
 			if (gc) { e.Replacement = gc; return; }
 			// not a phase 1 class: phase 2's residue takeover (spots, pools, drips, smearers)
 			if (!res) res = RSQGO_ResidueRings.Get(true);
 			Class<Actor> rc = res ? res.TakeOver(e.Replacee) : null;
 			if (rc) e.Replacement = rc;
+			else if (res) notOurs.Insert(rn, 1);
 			return;
 		}
 		e.Replacement = data.cCls[c];

@@ -6660,9 +6660,26 @@ class UBQS_Bridge : EventHandler
 		}
 	}
 
+	// WHICH OF THEIR SABERS A CLASS COULD BE, BY ITS NAME, KEPT PER NAME (performance 2026-12-03: every spawn in the game
+	// is asked here; the setting and four case-blind name tests each time were ~1.6 us; now one map read, and the setting
+	// only for the four names IsTheirs knows). TheirKind is what IsTheirs tests by name; IsTheirs still decides, the same.
+	enum ETheirKind { TK_UNKNOWN, TK_NONE, TK_NAMED }
+	private transient Map<Name, int> kindByName;
+	private int TheirKind(class<Actor> c)
+	{
+		Name cn = c.GetClassName();
+		int k = kindByName.GetIfExists(cn);
+		if (k == TK_UNKNOWN)
+		{
+			String n = cn;
+			k = (n ~== "Lightsaber" || n ~== "SWSP_Saber" || n ~== "DSweap" || n ~== "Chainsaw") ? TK_NAMED : TK_NONE;
+			kindByName.Insert(cn, k);
+		}
+		return k;
+	}
 	override void CheckReplacement(ReplaceEvent e)
 	{
-		if (!On() || e.IsFinal || !e.Replacee) return;
+		if (e.IsFinal || !e.Replacee || TheirKind(e.Replacee) == TK_NONE || !On()) return;
 		if (IsTheirs(e.Replacee)) { e.Replacement = "UBQS_Saber"; e.IsFinal = true; }
 	}
 
@@ -7406,10 +7423,24 @@ class UBQS_Memory : EventHandler
 		return false;
 	}
 
+	// IsClaw, kept per class (performance 2026-12-03: it walks the spawn states into a new list for every missile born,
+	// ~2 us). Its answer reads only the missile's spawn state and speed, so a missile whose two are its class's own
+	// shares one answer with every such missile of that class; any other is worked out afresh, as before.
+	private transient Map<Name, int> clawBy;	// 1 claw, 2 not (for the class's own spawn state and speed)
+	private bool ClawKnown(Actor mo)
+	{
+		let d = GetDefaultByType(mo.GetClass());
+		if (mo.SpawnState != d.SpawnState || mo.Speed != d.Speed) return IsClaw(mo);
+		Name cn = mo.GetClassName();
+		int k = clawBy.GetIfExists(cn);
+		if (k == 0) { k = IsClaw(mo) ? 1 : 2; clawBy.Insert(cn, k); }
+		return k == 1;
+	}
+
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		// a claw is not in flight: it is melee, decided on contact by the attacker's own line (ModifyDamage)
-		if (e.Thing && e.Thing.bMissile && !(e.Thing is "UBQS_Thrown") && !IsClaw(e.Thing)) missiles.Push(e.Thing);
+		if (e.Thing && e.Thing.bMissile && !(e.Thing is "UBQS_Thrown") && !ClawKnown(e.Thing)) missiles.Push(e.Thing);
 		let inv = Inventory(e.Thing);
 		if (!inv || inv.Owner || !inv.bDropped) return;
 		for (int k = 0; k < yanked.Size(); k++)

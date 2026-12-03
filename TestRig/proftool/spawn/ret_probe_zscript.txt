@@ -1,0 +1,25 @@
+version "4.14"
+// TEST ONLY: counts hook exits (instrument_ret.py). Prints every 350 tics: RSQRET <count> <Class.Hook:line>
+class RSQRet : StaticEventHandler
+{
+	Map<String, int> n;
+	Map<String, double> ms;
+	Array<String> keys;
+	static void Hit(String k, double t)
+	{
+		let h = RSQRet(StaticEventHandler.Find("RSQRet"));
+		if (!h) return;
+		bool has; int v;
+		[v, has] = h.n.CheckValue(k);
+		if (!has) h.keys.Push(k);
+		h.n.Insert(k, v + 1);
+		h.ms.Insert(k, h.ms.GetIfExists(k) + t);
+	}
+	override void NetworkProcess(ConsoleEvent e) {}
+	override void WorldTick()
+	{
+		if (level.maptime == 0 || level.maptime % 350) return;
+		Console.Printf("RSQRET ==== t%d", level.maptime);
+		for (int i = 0; i < keys.Size(); i++) Console.Printf("RSQRET %d %.3f %s", n.Get(keys[i]), ms.Get(keys[i]) * 1000.0 / max(1, n.Get(keys[i])), keys[i]);
+	}
+}

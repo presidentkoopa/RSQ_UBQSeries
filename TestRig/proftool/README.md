@@ -101,6 +101,55 @@ the owner's PC, QZD 17.3 rig build:
 - **Result, both passes, back to back:** original 5.78 / 6.16 ms/tic -> **4.38 / 3.74**. Frame time with lights on
   12.0-12.6 -> 10.4 ms.
 
+## Spawn hooks, 2026-12-03 (cloud session, Linux rig)
+
+Every actor spawned runs every loaded handler's WorldThingSpawned, and most spawns run every CheckReplacement first. The
+wave fight (spawn/census_zscript.txt: 100 monsters on TestRig/maps/rig01.wad, a scripted gunner and rockets; BD22 +
+voxels + BD22 VR Reloaded + every series pk3 but the BDXMTiers and Gun Bonsai VR) makes 1,100-1,400 spawns a second.
+
+**How it was measured** (spawn/; run_fight.sh, cmp_runs.sh and build_cmpset.sh carry the cloud box's paths): `bracket_zscript.txt` (load it first, as its own pk3) times the WHOLE chain with nothing
+instrumented: a static handler ordered first stamps MSTimeF(), an ordinary handler ordered last reads it, so every hook in
+between and the engine's dispatch are counted. `instrument_ret.py` times each hook per way out (`RSQRET <count> <us>
+<Class.Hook:line>`), so a hook's cheap early return and its real work are told apart. The rig's engine has no JIT (the
+interpreter, as on the Quest). Chain per spawn: BD22 alone 0.8 us; + BD22 VR Reloaded 6.3 us; + the series 36.8 us.
+
+**Why no shared router:** the engine calls every handler whose override is not empty, for every spawn
+(src/events.cpp, isEmpty), and ZScript cannot register or unregister a handler at run time; a mod that must also work
+alone keeps its own override, so a router could not take the dispatch away, only the work inside the hooks, which each
+hook can drop by itself. Dispatch measured on its own (spawn/bench_gen.py, 40 extra handlers): about 0.1 us a handler a
+spawn with the caches warm.
+
+**What was changed (behaviour-identical):** the class test before the setting read by name, or the answer kept per
+class name, in the hooks that cost the most while doing nothing:
+
+| Hook | Was (us/call) | Now | How |
+|---|---|---|---|
+| RSQGO_Manager.CheckReplacement (Gore) | 2.73 on a class no table takes (87% of calls) | 0.74 | "none of the four tables takes it" kept per class name (the tables are fixed) |
+| UBQS_Bridge.CheckReplacement (Saber) | 1.60 | 0.46 | which names IsTheirs knows, per class name; ubqs_on read only for those |
+| RSQML_Slappers.CheckReplacement (Melee) | 1.46 | 0.53 | IsGun (the class) before rsqml_slappers (by name) |
+| RSQGN_BarrelSwap.CheckReplacement (Grenade) | 1.14 | 0.17 | the two barrel names before rsqgn_barrel_on |
+| RSQGN_BDLaunchers.WorldThingSpawned (Grenade) | 1.13 | 0.33 | the sixteen names before rsqgn_bd_launchers |
+| UBQS_Memory.WorldThingSpawned (Saber) | 0.79 (IsClaw per missile ~2 us) | 0.35 | IsClaw per class while the missile has its class's spawn state and speed |
+| RSQGC_CndHandler.WorldThingSpawned (Gun Cards) | 0.47 | 0.12 / 0.80 player missile | a player's missile before rsqgc_cnd |
+| RS_ScoreHead.CheckReplacement (Score) | 0.67 | 0.59 | the row per class name instead of 16 compares |
+| RSQSM_Clock.WorldThingSpawned (SlowMo) | 1.3 us more with a grenade trigger on | - | the grenade class before WatchBlast's two settings |
+
+**Proof:** spawn/cmp_inject.py puts the OLD code's decision beside the new code in the built pk3s (spawn/cmp_probe_zscript.txt
+counts). Two fights, defaults and every setting involved flipped twice mid-fight, with barrels, BD's sword, chainsaws,
+grenades and launcher shots summoned: 907,263 comparisons, 0 mismatches (the old code acted on 53,169 of them: takeovers,
+pushes, watches).
+
+**Result** (four fights each, bracket): the chain 1.21 -> 0.98 ms/tic (WorldThingSpawned 0.78 -> 0.70, CheckReplacement
+0.43 -> 0.28); per spawn 36.8 -> 29.5 us; the series' share 0.94 -> 0.71 ms/tic.
+
+**Left as it is (real work, or not ours here):** CeilWatch fitting an explosion (5.9 us, 25% of spawns), SlowMo's Consider
+while slow motion runs (1.5-1.8 us every spawn), Monsters' BDTier Carry (1.1-1.3), Distance Grab's missile list prune and
+Grenade's missile list (2-3 us per missile). BD22 VR Reloaded (another repo): RSQ_NoSniper.CheckReplacement 1.8-2.3 us
+(rsq_extra_weapons by name and the `gone` loop for every class), RSQ_Ballistics.WorldThingSpawned 1.0-1.2 (FxLevel()
+before the missile test), RSQ_Roster.CheckReplacement 1.0-1.3 (rsq_mg_replaces_mg42 by name before the name test): the
+same two fixes would take ~4 us a spawn. Merging a mod's several spawn handlers into one would save the dispatch (~0.1-0.25
+us each, 42 series hooks) but changes the order handlers run in: the owner's call.
+
 ## The tool
 
 `instrument.py in.pk3 out.pk3` wraps every `override void <Hook>(...)` (WorldTick, WorldThingSpawned, WorldThingDied,

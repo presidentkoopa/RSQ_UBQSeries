@@ -185,13 +185,19 @@ class RS_ScoreHead : EventHandler
 	{
 		if (!e.Replacee || !On()) return;
 		Classes();
-		for (int i = 0; i < repFromC.Size(); i++)
+		// (performance 2026-12-03: the row a class matches is kept per class, so a class that is none of the sixteen costs
+		// one map read, not sixteen compares; the rows never change once Classes() made them)
+		Name rn = e.Replacee.GetClassName();
+		int row = repBy.GetIfExists(rn);
+		if (row == 0)
 		{
-			if (e.Replacee != repFromC[i]) continue;
-			e.Replacement = repTo[i];
-			return;
+			row = -1;
+			for (int i = 0; i < repFromC.Size(); i++) if (e.Replacee == repFromC[i]) { row = i + 1; break; }
+			repBy.Insert(rn, row);
 		}
+		if (row > 0) e.Replacement = repTo[row - 1];
 	}
+	transient Map<Name, int> repBy;		// a class's row + 1 in repFromC, -1 none (0 not asked yet)
 
 	// ---------------------------------------------------------------- the family of a monster (cached per class)
 	Array< class<Actor> > famCls;

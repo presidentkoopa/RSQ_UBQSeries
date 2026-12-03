@@ -40,9 +40,13 @@ class RSQGN_BDLaunchers : EventHandler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let a = e.thing;
-		if (!a || !On()) return;
-		if (IsShot(a.GetClassName())) { shots.Push(a); return; }
-		if (!IsLook(a)) return;
+		if (!a) return;
+		// (performance 2026-12-03: the names before the setting, read by name, ~1 us on every spawn in the game; nearly
+		// nothing spawned is one of these sixteen classes)
+		bool shot = IsShot(a.GetClassName());
+		if (!shot && !IsLook(a)) return;
+		if (!On()) return;
+		if (shot) { shots.Push(a); return; }
 		// one of our tracked shots going off here: our blast, once
 		for (int i = shots.Size() - 1; i >= 0; i--)
 		{

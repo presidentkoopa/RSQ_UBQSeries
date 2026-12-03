@@ -1,0 +1,1 @@
+GameInfo { AddEventHandlers = "RSQBR_First", "RSQBR_Last" }
