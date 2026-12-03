@@ -103,7 +103,7 @@ class RSQGC_GunCard : EventHandler
 	transient Array<int> mLum;
 	transient RSQGC_LookState mLook;   // look.zs
 
-	static RSQGC_GunCard Get() { return RSQGC_GunCard(EventHandler.Find("RSQGC_GunCard")); }
+	static RSQGC_GunCard Get() { return RSQGC_GunCard(RSQGC_CvKeep.Handler("RSQGC_GunCard")); }
 
 	// SETTINGS GENERATIONS, each once (rsqgc_cfgver; FindCVar, the values the config saves), the way the series does it
 	// (RSQ Wheel's CFG_VERSION / wr_cfgver, ShieldSaw's ssq_cfgver): a saved setting outlives a changed default, so a

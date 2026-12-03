@@ -288,7 +288,7 @@ class RSQGC_CndHandler : EventHandler
 	int firedTic[MAXPLAYERS * 2], hurtTic[MAXPLAYERS * 2], trigTic[MAXPLAYERS * 2];
 	double rateAcc[MAXPLAYERS * 2];
 
-	static RSQGC_CndHandler Get() { return RSQGC_CndHandler(EventHandler.Find("RSQGC_CndHandler")); }
+	static RSQGC_CndHandler Get() { return RSQGC_CndHandler(RSQGC_CvKeep.Handler("RSQGC_CndHandler")); }
 
 	static bool MeleeType(Name dt)
 	{

@@ -58,7 +58,7 @@ class RSQGC_BB : EventHandler
 	Array<RSQGC_BBRec>    mList;
 	int mNextId, mOrder;
 
-	static RSQGC_BB Get() { return RSQGC_BB(EventHandler.Find("RSQGC_BB")); }
+	static RSQGC_BB Get() { return RSQGC_BB(RSQGC_CvKeep.Handler("RSQGC_BB")); }
 	private RSQGC_BBRec rec(int id)
 	{
 		if (id <= 0 || !mRecs.CheckKey(id)) return null;
