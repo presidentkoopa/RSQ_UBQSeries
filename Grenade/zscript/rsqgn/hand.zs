@@ -310,7 +310,7 @@ class RSQGN_Handler : EventHandler
 		return thrownLive.Size() > 0;
 	}
 
-	static RSQGN_Handler Get() { return RSQGN_Handler(EventHandler.Find("RSQGN_Handler")); }
+	static RSQGN_Handler Get() { return RSQGN_Handler(RSQGN_CvKeep.Handler("RSQGN_Handler")); }
 
 	// Brutal Doom VR Reloaded is loaded: its own grenade does everything and this pack does nothing
 	static bool BDVR()

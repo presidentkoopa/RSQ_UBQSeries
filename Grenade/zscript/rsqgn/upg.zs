@@ -123,7 +123,7 @@ class RSQGN_Service : Service
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (!(request ~== "menu.locked")) return 0;
-		let h = RSQGN_Handler(EventHandler.Find("RSQGN_Handler"));
+		let h = RSQGN_Handler(RSQGN_CvKeep.Handler("RSQGN_Handler"));
 		if (!h || !players[consoleplayer].mo) return 1;
 		if (stringArg ~== "KindsFree") return h.menuKinds >= 1 ? 0 : 1;
 		if (stringArg ~== "SkeetWindow") return h.menuSkeet >= 1 ? 0 : 1;

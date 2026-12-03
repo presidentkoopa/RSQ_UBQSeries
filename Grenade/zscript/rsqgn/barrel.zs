@@ -279,7 +279,7 @@ class RSQGN_BarrelBook : EventHandler
 	Array<RSQGN_Boom> booms;       // the blasts still running (each takes itself out when it ends)
 	transient Array<int> sprIdx;  // SPR(i) -> sprite number (GetSpriteIndex searches every sprite: done once)
 
-	static RSQGN_BarrelBook Get() { return RSQGN_BarrelBook(EventHandler.Find("RSQGN_BarrelBook")); }
+	static RSQGN_BarrelBook Get() { return RSQGN_BarrelBook(RSQGN_CvKeep.Handler("RSQGN_BarrelBook")); }
 
 	int Spr(int i)
 	{
