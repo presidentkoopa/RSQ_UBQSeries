@@ -93,8 +93,8 @@ class RSQML_Shove : StaticEventHandler
 
 	static RSQML_Shove Get() { return RSQML_Shove(StaticEventHandler.Find("RSQML_Shove")); }
 
-	static clearscope double Num(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
-	static clearscope int Opt(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
+	static clearscope double Num(String n, double d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope int Opt(String n, int d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetInt() : d; }
 	static int Dbg() { return RSQML.Debug(); }
 
 	override void OnRegister() { bdq = BD22QLoaded(); clubOn = RSQML_Club.On(); fearPn = -1; }
@@ -473,7 +473,7 @@ class RSQML_Shove : StaticEventHandler
 	// KickAttack of yours within RING tics of your main-hand shove = its butt strike.
 	static bool BDButtPossible(PlayerPawn pmo)
 	{
-		let cb = CVar.FindCVar("rsq_butt");
+		let cb = RSQML_CvKeep.Find("rsq_butt");
 		if (!cb || cb.GetInt() == 0) return false;
 		let w = pmo.player ? pmo.player.ReadyWeapon : null;
 		if (!w) return false;

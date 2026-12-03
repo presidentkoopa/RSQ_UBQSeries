@@ -115,7 +115,7 @@ class RSQML_HandLook play
 
 	static bool UseFbx(PlayerInfo p)
 	{
-		let c = CVar.GetCVar("rsqml_hands_model", p);
+		let c = RSQML_CvKeep.Get("rsqml_hands_model", p);
 		int m = c ? c.GetInt() : 0;
 		if (m == 1) return false;
 		if (m == 2) return true;
@@ -149,7 +149,7 @@ class RSQML_HandLook play
 		int tone = 0;
 		if (fbx && !multiplayer)
 		{
-			let c = CVar.GetCVar("rsq_hand_tone", pmo.player);
+			let c = RSQML_CvKeep.Get("rsq_hand_tone", pmo.player);
 			tone = c ? clamp(c.GetInt(), 0, 17) : 0;
 			if (tone > 0 && Wads.CheckNumForFullName(String.Format("models/rsq/fbx/tones/fbx_hand_t%02d.png", tone)) < 0) tone = 0;
 		}
@@ -527,7 +527,7 @@ class RSQML_Gloves : StaticEventHandler
 		// 2026-11-13 (owner: "GET THE MELEE INTO RSQ MELEE"): with BD22 VR Reloaded 2.0.4u and later that punch is RSQ
 		// Melee's own port (club.zs RSQML_BDPunch, its VR Punching row rsqml_bd_punch); an older one still punches itself
 		if (RSQML_Club.On()) return RSQML_Club.UserI(pmo, 'rsqml_bd_punch', 0) != 0;
-		let c = CVar.GetCVar("rsq_punch", pmo.player);
+		let c = RSQML_CvKeep.Get("rsq_punch", pmo.player);
 		return c && c.GetInt() != 0;
 	}
 
@@ -1392,7 +1392,7 @@ class RSQML_Gloves : StaticEventHandler
 		double fwd = path.xy dot (cos(pmo.angle), sin(pmo.angle));
 		return fwd + max(path.z, 0.0) > 0.15 * len;
 	}
-	static bool LeftHanded() { let cv = CVar.FindCVar('vr_control_scheme'); return cv && cv.GetInt() >= 10; }
+	static bool LeftHanded() { let cv = RSQML_CvKeep.Find('vr_control_scheme'); return cv && cv.GetInt() >= 10; }
 
 	// A swing that ended without touching anything breaks a One-Two.
 	void Whiff(PlayerPawn pmo, int h)

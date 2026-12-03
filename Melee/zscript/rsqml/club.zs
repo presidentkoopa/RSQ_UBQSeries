@@ -76,7 +76,7 @@ class RSQML_ClubSync : StaticEventHandler
 		EventHandler.SendNetworkEvent("RSQML_cs", a, b, yw);
 	}
 
-	static ui bool OpenVR() { let c = CVar.FindCVar('vr_mode'); return c && c.GetInt() == 10; }
+	static ui bool OpenVR() { let c = RSQML_CvKeep.Find('vr_mode'); return c && c.GetInt() == 10; }
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
@@ -290,12 +290,12 @@ class RSQML_Club : StaticEventHandler
 
 	static clearscope int UserI(PlayerPawn mo, Name n, int def)
 	{
-		let cv = mo && mo.player ? CVar.GetCVar(n, mo.player) : CVar.FindCVar(n);
+		let cv = mo && mo.player ? RSQML_CvKeep.Get(n, mo.player) : RSQML_CvKeep.Find(n);
 		return cv ? cv.GetInt() : def;
 	}
 	static clearscope double UserF(PlayerPawn mo, Name n, double def)
 	{
-		let cv = mo && mo.player ? CVar.GetCVar(n, mo.player) : CVar.FindCVar(n);
+		let cv = mo && mo.player ? RSQML_CvKeep.Get(n, mo.player) : RSQML_CvKeep.Find(n);
 		return cv ? cv.GetFloat() : def;
 	}
 
@@ -331,7 +331,7 @@ class RSQML_Club : StaticEventHandler
 	// THE OWNER'S BD22 VR SETTINGS, carried over once (the first map with both packs loaded). User cvars: this machine's.
 	static void Migrate()
 	{
-		let flag = CVar.FindCVar("rsqml_club_migrated");
+		let flag = RSQML_CvKeep.Find("rsqml_club_migrated");
 		if (!flag || flag.GetInt() != 0) return;
 		String said = "";
 		// rsq_butt IS NOT CARRIED OVER (2026-11-16, owner: the butt strike on by default). BD22 VR Reloaded's rsq_butt is 0
@@ -350,14 +350,14 @@ class RSQML_Club : StaticEventHandler
 	}
 	static String CopyI(String from, String to)
 	{
-		let a = CVar.FindCVar(from), b = CVar.FindCVar(to);
+		let a = RSQML_CvKeep.Find(from), b = RSQML_CvKeep.Find(to);
 		if (!a || !b) return "";
 		b.SetInt(a.GetInt());
 		return String.Format(" %s=%d", to, a.GetInt());
 	}
 	static String CopyF(String from, String to)
 	{
-		let a = CVar.FindCVar(from), b = CVar.FindCVar(to);
+		let a = RSQML_CvKeep.Find(from), b = RSQML_CvKeep.Find(to);
 		if (!a || !b) return "";
 		b.SetFloat(a.GetFloat());
 		return String.Format(" %s=%.2f", to, a.GetFloat());
@@ -413,7 +413,7 @@ class RSQML_Club : StaticEventHandler
 		double ps = mo.Level.pixelstretch;
 		if (ps <= 0) ps = 1.2;
 		int btn = ((p.cmd.buttons & BT_ATTACK) != 0 ? 1 : 0) | ((p.cmd.buttons & BT_ALTATTACK) != 0 ? 2 : 0);
-		let cv = CVar.FindCVar('vr_control_scheme');
+		let cv = RSQML_CvKeep.Find('vr_control_scheme');
 		int lh = (cv && cv.GetInt() >= 10) ? 2 : 0;
 		Send(mo, RSQML_ClubVR.HandPos(mo), RSQML_ClubVR.HandDir(mo, 0, 0, ps), RSQML_ClubVR.HandDir(mo, 90, 0, ps), btn, RSQML_ClubPose.MAIN | lh);
 		Send(mo, RSQML_ClubVR.OffPos(mo), RSQML_ClubVR.OffDir(mo, 0, 0, ps), RSQML_ClubVR.OffDir(mo, 90, 0, ps), btn, RSQML_ClubPose.OFF | lh);
@@ -610,7 +610,7 @@ class RSQML_ClubHand play
 		return false;
 	}
 
-	static double CVarF(Name n, double def) { let cv = CVar.FindCVar(n); return cv ? cv.GetFloat() : def; }
+	static double CVarF(Name n, double def) { let cv = RSQML_CvKeep.Find(n); return cv ? cv.GetFloat() : def; }
 
 	// the hand out of the pose history, with the body pose recorded WITH that sample (melee.zs Frame)
 	bool Frame(PlayerPawn mo)
@@ -1029,7 +1029,7 @@ class RSQML_BDPunch play
 	void Tick(PlayerPawn mo, Vector3 hand, bool on)
 	{
 		if (!on) { count = 0; ready = false; return; }
-		let cv = CVar.FindCVar('vr_vunits_per_meter');
+		let cv = RSQML_CvKeep.Find('vr_vunits_per_meter');
 		double vu = cv ? cv.GetFloat() : 34;
 		if (vu <= 0) vu = 34;
 		Vector3 d = hand - RSQML_ClubSync.Body(mo);

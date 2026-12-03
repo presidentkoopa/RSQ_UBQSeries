@@ -26,7 +26,7 @@ class RSQML_Spark : Actor
 		Actor a = Actor.Spawn(cls, at, NO_REPLACE);
 		if (a)
 		{
-			CVar cv = CVar.FindCVar("rsqml_spark_size");
+			CVar cv = RSQML_CvKeep.Find("rsqml_spark_size");
 			double k = cv ? clamp(cv.GetFloat(), 0.25, 3.0) : 1.0;
 			a.Scale *= k * size;
 		}
@@ -230,9 +230,9 @@ class RSQML_Impact play
 	const WORD_GAP = 14;     // tics between two impact words of one player
 	enum EImpact { IM_FIST, IM_UPPER, IM_STRIKE }
 
-	static bool Arcade() { let c = CVar.FindCVar("rsqml_impact"); return !c || c.GetInt() != 0; }
-	static bool Words(Actor who) { let c = (who && who.player) ? CVar.GetCVar("rsqml_impact_words", who.player) : null; return !c || c.GetBool(); }
-	static bool HitStop() { let c = CVar.FindCVar("rsqml_hitstop"); return !c || c.GetBool(); }
+	static bool Arcade() { let c = RSQML_CvKeep.Find("rsqml_impact"); return !c || c.GetInt() != 0; }
+	static bool Words(Actor who) { let c = (who && who.player) ? RSQML_CvKeep.Get("rsqml_impact_words", who.player) : null; return !c || c.GetBool(); }
+	static bool HitStop() { let c = RSQML_CvKeep.Find("rsqml_hitstop"); return !c || c.GetBool(); }
 
 	// power 0..1 (the swing's share of a hard one), counter: it was winding up, kill: the blow killed it
 	static void Hit(Actor who, Actor victim, Vector3 at, double power, int kind, bool counter = false, bool kill = false)

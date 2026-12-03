@@ -23,14 +23,14 @@
 class RSQML play
 {
 	// ---- settings ------------------------------------------------------------------------------------------
-	static clearscope double SV(String n, double fb) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : fb; }
-	static clearscope int SVI(String n, int fb) { let c = CVar.FindCVar(n); return c ? c.GetInt() : fb; }
+	static clearscope double SV(String n, double fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
+	static clearscope int SVI(String n, int fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetInt() : fb; }
 	static int Debug() { return SVI("rsqml_debug", 0); }
 
 	static clearscope double UnitsPerMetre()
 	{
 		if (multiplayer) return 34.0;
-		let c = CVar.FindCVar("vr_vunits_per_meter");
+		let c = RSQML_CvKeep.Find("vr_vunits_per_meter");
 		double u = c ? c.GetFloat() : 34.0;
 		return u < 1.0 ? 34.0 : u;
 	}
@@ -296,9 +296,9 @@ class RSQML_Hands play
 	static Vector3 EyePos(PlayerPawn pmo)
 	{
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
-		let adj = CVar.FindCVar("vr_height_adjust");
+		let adj = RSQML_CvKeep.Find("vr_height_adjust");
 		double hmdH = (pmo.HmdPosition.y + (adj ? adj.GetFloat() : 0)) * u / ps;
-		let cb = CVar.FindCVar("vr_crouch_use_button");
+		let cb = RSQML_CvKeep.Find("vr_crouch_use_button");
 		double h = (cb && cb.GetBool()) ? RSQML.StandEyeHeight(pmo) : hmdH;
 		return (pmo.Pos.x, pmo.Pos.y, pmo.player.viewz + hmdH - h);
 	}
@@ -349,7 +349,7 @@ class RSQ_Buzz : Actor
 	{
 		if (!who || !who.player) return;
 		bool lefty = false;
-		if (!multiplayer) { let cs = CVar.FindCVar("vr_control_scheme"); lefty = cs && cs.GetInt() >= 10; }
+		if (!multiplayer) { let cs = RSQML_CvKeep.Find("vr_control_scheme"); lefty = cs && cs.GetInt() >= 10; }
 		let q = RSQ_Buzz(Actor.Spawn("RSQ_Buzz", who.pos));
 		if (!q) return;
 		q.feels = who;

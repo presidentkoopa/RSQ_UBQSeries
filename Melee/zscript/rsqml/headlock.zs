@@ -53,8 +53,8 @@ class RSQML_Headlock : StaticEventHandler
 
 	static RSQML_Headlock Get() { return RSQML_Headlock(StaticEventHandler.Find("RSQML_Headlock")); }
 
-	static clearscope double Num(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
-	static clearscope bool Flag(String n, bool d) { let c = CVar.FindCVar(n); return c ? c.GetBool() : d; }
+	static clearscope double Num(String n, double d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope bool Flag(String n, bool d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetBool() : d; }
 
 	// the player's off hand is holding someone (that hand grips: it neither punches nor returns fireballs)
 	bool HoldsAny(int n) { return n >= 0 && n < MAXPLAYERS && collar[n] != null; }
@@ -79,7 +79,7 @@ class RSQML_Headlock : StaticEventHandler
 	override bool InputProcess(InputEvent e)
 	{
 		if (e.Type != InputEvent.Type_KeyDown && e.Type != InputEvent.Type_KeyUp) return false;
-		let cv = CVar.GetCVar("rsqml_keys_off", players[consoleplayer]);
+		let cv = RSQML_CvKeep.Get("rsqml_keys_off", players[consoleplayer]);
 		String s = cv ? cv.GetString() : "443 436";
 		if (s != keysFrom)
 		{
