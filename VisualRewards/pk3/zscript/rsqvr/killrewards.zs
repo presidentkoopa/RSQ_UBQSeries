@@ -98,9 +98,9 @@ class RSQ_KRHandler : EventHandler
 	// a BD Cyberdemon also burst its NewCybersHitBox, 1000 bits rolled): the one list the bars and numbers use too,
 	// rsqvr/helpers.zs. By name: no BD, no effect.
 
-	static int SVI(String n, int fb) { let c = CVar.FindCVar(n); return c ? c.GetInt() : fb; }
-	static double SV(String n, double fb) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : fb; }
-	static bool SVB(String n, bool fb) { let c = CVar.FindCVar(n); return c ? c.GetBool() : fb; }
+	static int SVI(String n, int fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetInt() : fb; }
+	static double SV(String n, double fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
+	static bool SVB(String n, bool fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetBool() : fb; }
 
 	// BITS FLY TO ME: the reach in metres is the Bits Fly to Me row alone, 0 = off (2026-11-27: the Magnet node that could
 	// raise it is removed, findings F4, owner: "Remove it"). The pawn is kept so every caller stays as it was.
@@ -204,7 +204,7 @@ class RSQ_KRHandler : EventHandler
 	// Champions' own test (handler.txt champion_LegendoomCheck): LegenDoom mode and dormant, LegenDoom loaded
 	static bool ChampDormantMode()
 	{
-		let c1 = CVar.FindCVar("champion_Legendoom"), c2 = CVar.FindCVar("champion_Dormant");
+		let c1 = RSQTHP_CvKeep.Find("champion_Legendoom"), c2 = RSQTHP_CvKeep.Find("champion_Dormant");
 		if (!c1 || !c2 || c1.GetInt() == 0 || c2.GetInt() == 0) return false;
 		return Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1;
 	}
@@ -238,19 +238,19 @@ class RSQ_KRHandler : EventHandler
 	//   never picked a bit up), moved only from the old default 0; the damage numbers' OVERKILL word off by default.
 	static void Migrate()
 	{
-		let ver = CVar.FindCVar("rsqvr_cfgver");
+		let ver = RSQTHP_CvKeep.Find("rsqvr_cfgver");
 		if (!ver) return;
 		if (ver.GetInt() < 1)
 		{
-			let c = CVar.FindCVar("rsqgb_kr_magnet"); if (c && c.GetFloat() <= 0) c.SetFloat(2.0);
-			c = CVar.FindCVar("rsqthp_dmg_overkill"); if (c) c.SetBool(false);
+			let c = RSQTHP_CvKeep.Find("rsqgb_kr_magnet"); if (c && c.GetFloat() <= 0) c.SetFloat(2.0);
+			c = RSQTHP_CvKeep.Find("rsqthp_dmg_overkill"); if (c) c.SetBool(false);
 			ver.SetInt(1);
 		}
 		// 2 (owner 2026-11-24 23:16: "i've asked for THREAT to be taken off of our boosted dormant legendary champions but
 		//   they're still there"): the THREAT! word over a risen legendary off (rsqvr_ldword); its HP bar tells it
 		if (ver.GetInt() < 2)
 		{
-			let c = CVar.FindCVar("rsqvr_ldword"); if (c) c.SetBool(false);
+			let c = RSQTHP_CvKeep.Find("rsqvr_ldword"); if (c) c.SetBool(false);
 			ver.SetInt(2);
 		}
 	}
@@ -281,7 +281,7 @@ class RSQ_KRHandler : EventHandler
 		int gkind = GoldKind(a);
 		goldOK = RSQ_KRGoldBit.EveryKill() || gkind > 0;
 		// LEGENDARY ECONOMY (BD22 VR Reloaded's rsq_ld_economy, by name; absent: on): off, no gold at all
-		let econ = CVar.FindCVar("rsq_ld_economy");
+		let econ = RSQTHP_CvKeep.Find("rsq_ld_economy");
 		bool econOff = econ && !econ.GetBool();
 		if (econOff) { goldOK = false; gkind = 0; }
 		int mult = boss ? max(0, SVI("rsqgb_kr_boss", 3)) : 1;
@@ -749,6 +749,15 @@ mixin class RSQ_KRBit
 		else A_SetRenderStyle(vanAlpha, vanStyle);
 	}
 
+	// the settings' cvar objects, kept per bit (BitTick's note); transient: looked up again after a load
+	transient CVar cvLife, cvMagnet;
+	// RSQ_KRHandler.MagnetM (it takes a pawn and does not use it) with its setting through the kept object
+	double MagnetC()
+	{
+		if (!cvMagnet) cvMagnet = RSQTHP_CvKeep.Find("rsqgb_kr_magnet");
+		return max(0.0, cvMagnet ? cvMagnet.GetFloat() : 2.0);
+	}
+
 	void BitTick()
 	{
 		// a bit already picked up (owned, or no longer SPECIAL: its last tic in the world, HoldAndDestroy) neither times out
@@ -760,7 +769,12 @@ mixin class RSQ_KRBit
 		if (bankGiven) return;
 		if (bankFor > 0 && !Owner) { BankTick(); return; }
 		if (Owner || !bSpecial) return;
-		int life = RSQ_KRHandler.SVI("rsqgb_kr_life", 7);
+		// (performance, 2026-12-03: the two settings below were looked up by name every tic of every bit on the floor, 0.5-0.9
+		// us each on the interpreted engine, a few hundred bits in a fight. FindCVar answers the engine's one cvar object for a
+		// name, the same object for the whole session, so each bit looks it up once and reads its value every tic as before:
+		// RSQ_KRHandler.SVI's answer, read at the same moment. A name with no cvar is asked again every time.)
+		if (!cvLife) cvLife = RSQTHP_CvKeep.Find("rsqgb_kr_life");
+		int life = cvLife ? cvLife.GetInt() : 7;
 		// GOLD STAYS LONGER (owner 2026-11-25: "maybe gold bits can last a little bit longer than other bits"): Gold Bits Vanish
 		// After (rsqvr_gold_life, 20 s); bits that never vanish keep never vanishing
 		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, RSQ_KRHandler.SVI("rsqvr_gold_life", 20));
@@ -773,7 +787,7 @@ mixin class RSQ_KRBit
 		for (int p = 0; p < MAXPLAYERS; ++p)
 		{
 			if (!playeringame[p] || !players[p].mo || players[p].mo.health <= 0) continue;
-			double reach = RSQ_KRHandler.MagnetM(players[p].mo) * 34.0;
+			double reach = MagnetC() * 34.0;
 			if (reach <= 0) continue;
 			double d = Distance3D(players[p].mo);
 			if (d < reach && d < bd) { best = players[p].mo; bd = d; }
@@ -998,7 +1012,7 @@ class RSQ_KRGoldBit : Inventory
 	// 2026-11-22. (2026-11-27, F8: the dead kind-3 branch, a map boss at twice a Boss, is deleted.)
 	static int FountainCount(Actor a, bool boss, int gkind = 0)
 	{
-		let econ = CVar.FindCVar("rsq_ld_economy");   // Legendary Economy off (BD22 VR Reloaded, by name): no fountain
+		let econ = RSQTHP_CvKeep.Find("rsq_ld_economy");   // Legendary Economy off (BD22 VR Reloaded, by name): no fountain
 		if (econ && !econ.GetBool()) return 0;
 		if (!a || !RSQ_KRHandler.SVB("rsqvr_gold", true) || !Bank()) return 0;
 		int n;

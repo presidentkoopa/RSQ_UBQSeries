@@ -72,7 +72,7 @@ class RSQVR_LDWord : EventHandler
 	Array<Actor> shown; Array<int> shownT;
 	private void ShownTick()
 	{
-		let c = CVar.FindCVar("rsqvr_ldword_secs");
+		let c = RSQTHP_CvKeep.Find("rsqvr_ldword_secs");
 		int tics = int((c ? c.GetFloat() : 3.0) * TICRATE);
 		for (int i = shown.Size() - 1; i >= 0; i--)
 		{

@@ -244,7 +244,7 @@ extend class RSQVR_FxHandler
 		// this player's Reward Words In the World, a LEVEL UP!, REVIVE!, REVENGE! or 1UP sign also queues one toast for him
 		// (banners.zs RewardToast; never for a label)
 		if (!label) { let bn = RSQVR_Banners.Get(); if (bn) bn.RewardToast(txt, pn); }
-		let dc = CVar.FindCVar("rsqsm_debug");
+		let dc = RSQTHP_CvKeep.Find("rsqsm_debug");
 		String famS = fam;
 		if (dc && dc.GetBool())
 			Console.Printf("RSQ VisualRewards: world word %s (%s, kind %d, hand %d, player %d) from %.0f %.0f %.0f%s", txt, famS, kind, hand, pn,
@@ -295,7 +295,7 @@ extend class RSQVR_FxHandler
 	static Vector3 HandAt(PlayerPawn pmo, int hand, double f, double u)
 	{
 		if (!pmo) return (0, 0, 0);
-		let vc = CVar.FindCVar("vr_vunits_per_meter");
+		let vc = RSQTHP_CvKeep.Find("vr_vunits_per_meter");
 		double vu = vc ? vc.GetFloat() : 34.0;
 		if (vu <= 0) vu = 34.0;
 		double ps = pmo.Level.pixelstretch;
@@ -359,7 +359,7 @@ extend class RSQVR_FxHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (!(e.Name ~== "rsqvr_wwtest")) return;
-		let ch = CVar.FindCVar("sv_cheats");
+		let ch = RSQTHP_CvKeep.Find("sv_cheats");
 		if (!ch || !ch.GetBool()) return;
 		if (e.Player < 0 || !playeringame[e.Player] || !players[e.Player].mo) return;
 		let mo = players[e.Player].mo;

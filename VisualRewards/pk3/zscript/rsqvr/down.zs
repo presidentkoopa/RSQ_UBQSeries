@@ -50,7 +50,7 @@ class RSQVR_RSQDownJoin : Service
 			// up or waiting for this player (RSQ SlowMo asks for it just before it says "down.up"), no REVIVE word on the
 			// band; banners off or absent: the word, as before
 			let bn = RSQVR_Banners.Get();
-			let bc = CVar.GetCVar("rsqvr_banners", players[consoleplayer]);     // Banners off (this machine's own row): the word
+			let bc = RSQTHP_CvKeep.Get("rsqvr_banners", players[consoleplayer]);     // Banners off (this machine's own row): the word
 			if (bn && (!bc || bc.GetBool()))
 				for (int i = 0; i < bn.list.Size(); i++)
 				{

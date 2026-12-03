@@ -174,7 +174,7 @@ class RSQVR_Beam : Actor
 	{
 		int k = KindOf(kindName);
 		if (k == 0 || !m || m.bDestroyed || m.health <= 0) return 0;
-		let cv = CVar.FindCVar('rsqvr_beams');
+		let cv = RSQTHP_CvKeep.Find('rsqvr_beams');
 		if (cv && !cv.GetBool()) return 0;
 		let h = RSQVR_FxHandler.Get();
 		if (!h) return 0;
@@ -192,7 +192,7 @@ class RSQVR_Beam : Actor
 		if (size <= 0) size = 1.0;
 		sz = clamp(size * max(m.Height, 16.0) / IMP_H, 0.3, 6.0);
 		dark = RSQVR_FxHandler.IsDark(rgb);
-		let fxl = CVar.FindCVar('rsqmb_bossfx');
+		let fxl = RSQTHP_CvKeep.Find('rsqmb_bossfx');
 		lite = fxl && fxl.GetInt() == 0;
 		reveal = RevealOf(k);
 		total = LengthOf(k);

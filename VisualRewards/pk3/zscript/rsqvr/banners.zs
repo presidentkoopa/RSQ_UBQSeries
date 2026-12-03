@@ -221,7 +221,7 @@ class RSQVR_Banners : EventHandler
 		b.sirens++;
 		int pn = consoleplayer;
 		if (pn < 0 || pn >= MAXPLAYERS || !playeringame[pn] || !players[pn].mo || (b.pn >= 0 && b.pn != pn)) return;
-		let c = CVar.GetCVar("rsqvr_banners", players[pn]);
+		let c = RSQTHP_CvKeep.Get("rsqvr_banners", players[pn]);
 		if (c && !c.GetBool()) return;
 		players[pn].mo.A_StartSound("rsqvr/siren", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NONE);
 	}
@@ -353,7 +353,7 @@ class RSQVR_Banners : EventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (!(e.Name ~== "rsqvr_bntest") && e.Name.Left(13) != "rsqvr_banner:") return;
-		let ch = CVar.FindCVar("sv_cheats");
+		let ch = RSQTHP_CvKeep.Find("sv_cheats");
 		if (!ch || !ch.GetBool()) return;
 		if (e.Player < 0 || !playeringame[e.Player] || !players[e.Player].mo) return;
 		let mo = players[e.Player].mo;
@@ -449,24 +449,24 @@ class RSQVR_Banners : EventHandler
 	ui double curT;
 	ui double gx, gy, m, eptx, epty;      // the gaze on the screen, screen px a mockup px
 
-	static ui bool On() { let c = CVar.GetCVar("rsqvr_banners", players[consoleplayer]); return !c || c.GetBool(); }
-	static ui bool ToastsOn() { let c = CVar.GetCVar("rsqvr_toasts", players[consoleplayer]); return !c || c.GetBool(); }
+	static ui bool On() { let c = RSQTHP_CvKeep.Get("rsqvr_banners", players[consoleplayer]); return !c || c.GetBool(); }
+	static ui bool ToastsOn() { let c = RSQTHP_CvKeep.Get("rsqvr_toasts", players[consoleplayer]); return !c || c.GetBool(); }
 	static ui double SizeK()
 	{
-		let c = CVar.GetCVar("rsqvr_banner_size", players[consoleplayer]);
+		let c = RSQTHP_CvKeep.Get("rsqvr_banner_size", players[consoleplayer]);
 		return clamp(c ? c.GetFloat() : 1.0, 0.4, 3.0);
 	}
 	// the HUD in the eye (SlowMo downhud.zs EyeMap, QuestZDoom's getHUDProjection): screen px a unit of tangent, the gaze
 	ui void EyeMap()
 	{
 		double sw = Screen.GetWidth(), shh = Screen.GetHeight();
-		let vm = CVar.FindCVar("vr_mode");
+		let vm = RSQTHP_CvKeep.Find("vr_mode");
 		double ptx;
 		if (!vm || vm.GetInt() == 0) { ptx = sw * 0.5 / EYE_TAN; gx = sw * 0.5; gy = shh * 0.5; }
 		else
 		{
-			let hs = CVar.FindCVar("vr_hud_scale");
-			let hr = CVar.FindCVar("vr_hud_rotate");
+			let hs = RSQTHP_CvKeep.Find("vr_hud_scale");
+			let hr = RSQTHP_CvKeep.Find("vr_hud_rotate");
 			double scale = hs ? max(0.05, hs.GetFloat()) : 0.4;
 			double ps = level.pixelstretch > 0 ? level.pixelstretch : 1.2;
 			ptx = sw * 0.5 / scale;
@@ -476,7 +476,7 @@ class RSQVR_Banners : EventHandler
 		}
 		m = MOCK_TAN * ptx * SizeK();
 		eptx = ptx;
-		epty = (!vm || vm.GetInt() == 0) ? ptx : Screen.GetHeight() * 0.5 / ((CVar.FindCVar("vr_hud_scale") ? max(0.05, CVar.FindCVar("vr_hud_scale").GetFloat()) : 0.4) * (level.pixelstretch > 0 ? level.pixelstretch : 1.2));
+		epty = (!vm || vm.GetInt() == 0) ? ptx : Screen.GetHeight() * 0.5 / ((RSQTHP_CvKeep.Find("vr_hud_scale") ? max(0.05, RSQTHP_CvKeep.Find("vr_hud_scale").GetFloat()) : 0.4) * (level.pixelstretch > 0 ? level.pixelstretch : 1.2));
 	}
 
 	static ui double PopK(double t, double dur = POP)

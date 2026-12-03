@@ -244,22 +244,22 @@ class RSQTHP_Handler : EventHandler
 	private void FindCVars()
 	{
 		cvFound = true;
-		cOn = CVar.FindCVar('rsqthp_on');
-		cScheme = CVar.FindCVar('rsqthp_scheme');
-		cScale = CVar.FindCVar('rsqthp_scale');
-		cFar = CVar.FindCVar('rsqthp_far');
-		cOffset = CVar.FindCVar('rsqthp_offset');
-		cBright = CVar.FindCVar('rsqthp_bright');
-		cStealth = CVar.FindCVar('rsqthp_stealth');
-		cOver = CVar.FindCVar('rsqthp_overheal');
-		cMark = CVar.FindCVar('rsqthp_markers');
-		cTierIcons = CVar.FindCVar('rsqthp_tiericons');
-		cAim = CVar.FindCVar('rsqthp_aimed');
-		cChunk = CVar.FindCVar('rsqthp_chunk');
-		cAlly = CVar.FindCVar('rsqthp_ally');
-		cNear = CVar.FindCVar('rsqthp_nearest');
-		cLimit = CVar.FindCVar('rsqthp_limit');
-		cLimitD = CVar.FindCVar('rsqthp_limitdist');
+		cOn = RSQTHP_CvKeep.Find('rsqthp_on');
+		cScheme = RSQTHP_CvKeep.Find('rsqthp_scheme');
+		cScale = RSQTHP_CvKeep.Find('rsqthp_scale');
+		cFar = RSQTHP_CvKeep.Find('rsqthp_far');
+		cOffset = RSQTHP_CvKeep.Find('rsqthp_offset');
+		cBright = RSQTHP_CvKeep.Find('rsqthp_bright');
+		cStealth = RSQTHP_CvKeep.Find('rsqthp_stealth');
+		cOver = RSQTHP_CvKeep.Find('rsqthp_overheal');
+		cMark = RSQTHP_CvKeep.Find('rsqthp_markers');
+		cTierIcons = RSQTHP_CvKeep.Find('rsqthp_tiericons');
+		cAim = RSQTHP_CvKeep.Find('rsqthp_aimed');
+		cChunk = RSQTHP_CvKeep.Find('rsqthp_chunk');
+		cAlly = RSQTHP_CvKeep.Find('rsqthp_ally');
+		cNear = RSQTHP_CvKeep.Find('rsqthp_nearest');
+		cLimit = RSQTHP_CvKeep.Find('rsqthp_limit');
+		cLimitD = RSQTHP_CvKeep.Find('rsqthp_limitdist');
 	}
 
 	private void FindSprites()
@@ -302,10 +302,10 @@ class RSQTHP_Handler : EventHandler
 		champChecked = true;
 		String cn = "champion_PersistentInfo";
 		champInfo = cn;
-		cChIcons = CVar.FindCVar('champion_Icons');
-		cChScale = CVar.FindCVar('champion_IconScale');
-		cChDormant = CVar.FindCVar('champion_Dormant');
-		cChLD = CVar.FindCVar('champion_Legendoom');
+		cChIcons = RSQTHP_CvKeep.Find('champion_Icons');
+		cChScale = RSQTHP_CvKeep.Find('champion_IconScale');
+		cChDormant = RSQTHP_CvKeep.Find('champion_Dormant');
+		cChLD = RSQTHP_CvKeep.Find('champion_Legendoom');
 		ldLoaded = Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1;
 		String t1 = "LDLegendaryMonsterToken", t2 = "LDLegendaryMonsterTransformed";
 		ldToken = t1; ldTransformed = t2;

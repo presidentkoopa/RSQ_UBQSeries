@@ -367,16 +367,16 @@ class RSQTHP_DamNumHandler : EventHandler
 		bandCol = CvI('rsqthp_lvl_bandcol', 3);
 		textCol = CvI('rsqthp_lvl_textcol', 3);
 		tagCol = CvI('rsqthp_lvl_tagcol', 3);
-		let cf = CVar.FindCVar('rsqthp_far');
+		let cf = RSQTHP_CvKeep.Find('rsqthp_far');
 		far = cf ? max(1.0, cf.GetFloat()) : 2.0;
 		// SIZES (owner's headset, 11-03 18:28-18:29: "they are fuckin huge", "super tiny stuff", "the text is also really, really
 		// damn big"): a hit's digits 2.5 map units tall at Number Size 1 (7 cm: 1.4 degrees at 3 m, 0.53 at 8 m, 0.21 at 20 m),
 		// never more than 1.8 degrees however near; words 0.42 of that at Word Size 1. On the wrist a gain lands at RSQ Gun
 		// Cards' small digits (0.7 x rsqgc_world_scale, read by name; 0.98 at its default 1.4).
-		numSize = clamp(CVar.FindCVar('rsqthp_dn_size') ? CVar.FindCVar('rsqthp_dn_size').GetFloat() : 1.0, 0.25, 4.0);
-		wordSize = clamp(CVar.FindCVar('rsqthp_dn_wordsize') ? CVar.FindCVar('rsqthp_dn_wordsize').GetFloat() : 1.0, 0.25, 4.0);
+		numSize = clamp(RSQTHP_CvKeep.Find('rsqthp_dn_size') ? RSQTHP_CvKeep.Find('rsqthp_dn_size').GetFloat() : 1.0, 0.25, 4.0);
+		wordSize = clamp(RSQTHP_CvKeep.Find('rsqthp_dn_wordsize') ? RSQTHP_CvKeep.Find('rsqthp_dn_wordsize').GetFloat() : 1.0, 0.25, 4.0);
 		hitH = 2.5 * numSize;
-		let gcs = CVar.FindCVar('rsqgc_world_scale');
+		let gcs = RSQTHP_CvKeep.Find('rsqgc_world_scale');
 		landH = 0.7 * (gcs ? clamp(gcs.GetFloat(), 0.3, 4.0) : 1.4);
 	}
 
@@ -877,7 +877,7 @@ class RSQTHP_DamNumHandler : EventHandler
 		n.fam = TIME_COL;
 		n.size = 1.35;
 		madeDown++;
-		let dc = CVar.FindCVar("rsqsm_debug");
+		let dc = RSQTHP_CvKeep.Find("rsqsm_debug");
 		if (dc && dc.GetBool()) Console.Printf("RSQ VisualRewards: DOWN time \"%s\" (colour %d) at %.0f %.0f %.0f over %s", n.label, n.fam, p.x, p.y, p.z, mon.GetClassName());
 	}
 	// one word at a time: a word asked while another DOWN word is still on the
@@ -907,7 +907,7 @@ class RSQTHP_DamNumHandler : EventHandler
 		n.size = size;
 		n.dur = int(BANNER_DUR * size);
 		madeBanners++;
-		let dc = CVar.FindCVar("rsqsm_debug");
+		let dc = RSQTHP_CvKeep.Find("rsqsm_debug");
 		if (dc && dc.GetBool()) Console.Printf("RSQ VisualRewards: DOWN word %s (colour %d, size x%.2f, %d tics) on the band", word, col, size, n.dur);
 	}
 
@@ -1214,7 +1214,7 @@ class RSQTHP_DamNumHandler : EventHandler
 				up = bar.Pos.z - bar.who.Pos.z;
 				barHalf = 56 * bar.Scale.X + (bar.stat != null ? 26 * sy : 0) + 2.5;
 			}
-			else if (n.who) { up = RSQTHP_Bar.TopOf(n.who) * 1.15 + 6; let cs = CVar.FindCVar('rsqthp_scale'); sy = cs ? cs.GetFloat() : 0.3; }
+			else if (n.who) { up = RSQTHP_Bar.TopOf(n.who) * 1.15 + 6; let cs = RSQTHP_CvKeep.Find('rsqthp_scale'); sy = cs ? cs.GetFloat() : 0.3; }
 			base = hitH / H;        // no growth with range (headset 11-03): the total 1.2x a hit, the combo a word
 			double grw = 1.0 + 0.06 * min(n.hits, 5);
 			double ab = n.t - n.bumpT;

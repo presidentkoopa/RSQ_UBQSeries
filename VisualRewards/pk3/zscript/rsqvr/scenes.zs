@@ -46,12 +46,12 @@ class RSQVR_Scenes : EventHandler
 
 	static RSQVR_Scenes Get() { return RSQVR_Scenes(EventHandler.Find("RSQVR_Scenes")); }
 
-	static double CF(Name n, double def) { let c = CVar.GetCVar(n, players[consoleplayer]); return c ? c.GetFloat() : def; }
+	static double CF(Name n, double def) { let c = RSQTHP_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : def; }
 	static double Step() { return 1.0 / max(1.0, CF('rsqvr_scene_fade', 2.0) * TICRATE); }
 
 	static bool MusicOn()
 	{
-		let c = CVar.GetCVar('rsqvr_scene_music', players[consoleplayer]);
+		let c = RSQTHP_CvKeep.Get('rsqvr_scene_music', players[consoleplayer]);
 		return !c || c.GetBool();
 	}
 
@@ -187,5 +187,5 @@ class RSQVR_Scenes : EventHandler
 		if (musSet <= 0 || abs(want - (musSet - 1)) > 0.0001 || (hold && top > 0)) { SetMusicVolume(want); musSet = want + 1; }
 	}
 
-	static void Dbg(String s) { let c = CVar.FindCVar('rsqvr_scene_debug'); if (c && c.GetBool()) Console.Printf("RSQVR %s", s); }
+	static void Dbg(String s) { let c = RSQTHP_CvKeep.Find('rsqvr_scene_debug'); if (c && c.GetBool()) Console.Printf("RSQVR %s", s); }
 }

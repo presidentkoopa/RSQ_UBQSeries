@@ -510,7 +510,7 @@ class RSQVR_FxHandler : EventHandler
 		ldDropOn = !c || c.GetBool();
 		c = CVar.GetCvar('rsqvr_wordfont', players[consoleplayer]);
 		wfont = WfPick(c ? c.GetInt() : WF_SMALL);
-		let cf = CVar.FindCVar('rsqthp_far');
+		let cf = RSQTHP_CvKeep.Find('rsqthp_far');
 		far = cf ? max(1.0, cf.GetFloat()) : 2.0;
 	}
 
