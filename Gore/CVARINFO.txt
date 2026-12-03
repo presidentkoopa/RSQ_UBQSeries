@@ -56,4 +56,9 @@ user   int    rsqgo_part_none       = 5;
 user   bool   rsqgo_guard_pc        = false;
 user   bool   rsqgo_guard_quest     = true;
 
+// ---- RSQ FX (Brutal Doom's non-gore visual spam; Gore/README.md "RSQ FX"). Phase 1: bullet impacts.
+// Server: the takeover decides which actors exist (bullet marks, BD's splash actors), so every machine must agree.
+server bool   rsqgo_fx_impacts      = true;   // Bullet Impacts: BD's RicoChet replayed from its own states (Off = BD's own)
+server int    rsqgo_fx_marks        = 512;    // bullet holes kept at once (BD keeps each 2000 tics, no cap); past it the oldest goes
+
 server noarchive bool rsqgo_debug   = false;  // console lines from the manager

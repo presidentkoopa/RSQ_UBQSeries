@@ -47,6 +47,11 @@ extend class RSQGO_Manager
 			RunHit(RSQGO_HitBlood(a), c);
 			return;
 		}
+		if (data.cKind[c] == RSQGO_Data.K_IMPACT)
+		{
+			RunImpact(a, c);        // RSQ FX (fx.zs): a RicoChet
+			return;
+		}
 		// BD's drops test waterlevel > 1 and go to Splash (an Underblood) instead
 		if (a.waterlevel > 1 && HasPath(c, RSQGO_Data.P_WATER))
 		{
@@ -1108,6 +1113,10 @@ extend class RSQGO_Manager
 					double sink = jAng[r];
 					vtDepth = jDep[r];
 					SpawnVT(jA[r], jB[r], p, (jVX[r], jVY[r], jVZ[r]), jAcc[r], jLife[r], jI[r], sink < 0, sink);
+				}
+				else if (kind == J_SOUND && jB[r] < 0)
+				{
+					S_StartSoundAt(p, data.sName[-1 - jB[r]], CHAN_BODY);    // RSQ FX: BD's sound on its tic, every one
 				}
 				else if (kind == J_SOUND)
 				{

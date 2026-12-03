@@ -72,3 +72,39 @@ python -I Gore/tools/gore_lint.py <1.00_brutal22test6.pk3> <1.3-XMVE_MonsterExpa
 
 `sh Gore/build.sh` packs `RSQ_Gore.pk3` from an explicit list (`zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt
 README.md zscript graphics`). Load it after Brutal Doom 22 and XMVE. Without BD it stays inert.
+
+## RSQ FX (Brutal Doom's non-gore effects), added 2026-12-03
+
+RSQ FX lives inside RSQ Gore (one pk3, one manager): `zscript/rsqgo/fx.zs` (runtime, hand-written),
+`zscript/rsqgo/fx_cards.zs`, `graphics/rsqfx/`, `MODELDEF.fx` (generated). Its classes are `RSQFX_*` and
+`RSQGO_K_<BD class>` (the same naming as Gore's cards); its cvars `rsqgo_fx_*`.
+
+| Phase | Content | Status |
+|---|---|---|
+| 0 | Generator, table, lint for the three families (impacts, decorations, fire/smoke/explosions/trails) | **built** |
+| 1 | Bullet impacts: RicoChet (and RicoChet50Call) replayed; bullet holes; BD's floor-type ACS as a texture test | **built**, rig-tested |
+| 2 | Map decorations (torches, candles, lamp posts, burning barrels), culled by sight and distance | not started |
+| 3 | Fire, smoke, explosions, trails | not started |
+
+Tools (only BD's pk3 is needed; doom2.wad beside it is read for Doom-format patches):
+
+```
+python3 -I Gore/tools/gen_fx.py          <brutal22test6.pk3>   # table, summary, phase 1 cards, frames, MODELDEF.fx
+python3 -I Gore/tools/fx_track_report.py <brutal22test6.pk3>   # look check: BD's simulated actors vs our tracks
+python3 -I Gore/tools/fx_lint.py         <brutal22test6.pk3>   # also run by gore_lint.py
+```
+
+- **gen_fx.py** reads BD's DECORATE (Gore's `decorate.py`), GLDEFS, MODELDEF and ACS and writes
+  `generated/fx_takeover_table.txt` (one row per class of the three families: family, category, phase, owner, what it
+  spawns, its GLDEFS lights on frames it shows, why it must stay an actor, who spawns it, the plan) and
+  `generated/fx_takeover_summary.txt`. It never claims a class RSQ Gore's own table or RSQ Score's set claims. Through
+  **fx_cards.py** it writes phase 1: the roots' branches per floor context with BD's odds, child cards (Gore's drop
+  simulator), bullet marks, BD-actor jobs (BD's own spawn calls, generated as ZScript), BD's floor-type list.
+- **fx_track_report.py** writes `generated/fx_track_report.txt`. **fx_lint.py** fails when the table is stale or claims
+  a Gore or Score class, a by-name class shows a GLDEFS-lit frame, a baked frame is missing or unused, a hook into Gore
+  is gone, or the cvars / menu rows disagree.
+
+Phase 1 on the rig (2026-12-03, QZD 17.3, BD22 + VR Reloaded build, rig01): see the commit message and the RSQ FX
+section of the README for the numbers. Engine facts measured for it: a falling actor moves, then gets gravity (an actor
+spawned at rest 100 units up is still at 100 after its first tick, with vel.z -1); BD's floor detector dies on its first
+floor contact (BounceFactor 0.01); a detector over a player or monster stops on it and leaves no hole.

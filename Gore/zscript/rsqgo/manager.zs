@@ -139,6 +139,7 @@ class RSQGO_Manager : EventHandler
 			else if (res) notOurs.Insert(rn, 1);
 			return;
 		}
+		if (!FxAllows(c)) return;     // RSQ FX's cards (fx.zs): behind their own switch (rsqgo_fx_impacts)
 		e.Replacement = data.cCls[c];
 		if (rsqgo_debug)
 		{
@@ -151,6 +152,7 @@ class RSQGO_Manager : EventHandler
 	// ---------------------------------------------------------------- every tic
 	override void WorldTick()
 	{
+		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save
 		double t0 = rsqgo_debug ? MSTimeF() : 0;
@@ -308,6 +310,8 @@ class RSQGO_Manager : EventHandler
 		if (gt != "") Console.Printf("%s", gt);
 		String dt = RSQGO_Deaths.DebugText(self);	// phase 4: recipes, traces
 		if (dt != "") Console.Printf("%s", dt);
+		String fx = FxDebugText();	// RSQ FX (fx.zs): impacts, marks
+		if (fx != "") Console.Printf("%s", fx);
 		statTake.Clear();
 		statTakeAll = statParticles = statAvoided = statSpots = statQueued = statCulled = 0;
 		statMs = 0;

@@ -18,6 +18,7 @@ GORE'S OWN FILES:
     sub menu is "Test and Debug" (design/MENU_STANDARD.md);
   - every rsqgo_ name the ZScript uses is declared; MAPINFO's handlers are ZScript classes; build.sh's include list exists
     and packs the generated pk3 content.
+RSQ FX (Brutal Doom's non-gore effects): fx_lint.py's checks (its table, its generated files, its hooks).
 PHASE 1 (the cards, written by gen_gore.py through cards.py):
   - zscript/rsqgo/cards.zs, TEXTURES.txt, ANIMDEFS.txt and generated/cards_summary.txt are current (regenerated in a
     temporary folder and compared byte for byte);
@@ -42,6 +43,7 @@ import gen_gore  # noqa: E402
 import cards as cardsmod  # noqa: E402
 import chunk_lint  # noqa: E402  (phase 3)
 import death_lint  # noqa: E402  (phase 4)
+import fx_lint  # noqa: E402  (RSQ FX: Brutal Doom's non-gore effects)
 
 GORE = gen_gore.GORE
 TABLE = os.path.join(GORE, 'generated', 'takeover_table.txt')
@@ -64,6 +66,7 @@ REQUIRED = {
     'rsqgo_part_all': ('user', 'int', '50'), 'rsqgo_part_some': ('user', 'int', '25'), 'rsqgo_part_quest': ('user', 'int', '25'),
     'rsqgo_guard_pc': ('user', 'bool', 'false'), 'rsqgo_guard_quest': ('user', 'bool', 'true'),
 }
+REQUIRED.update(fx_lint.REQUIRED)       # RSQ FX's switch and cap
 CVAR_RE = re.compile(r'^\s*((?:(?:server|user|nosave|noarchive|cheat|latch|unsafe)\s+)*)(int|float|bool|string|color)\s+'
                      r'(\w+)\s*(?:=\s*([^;]*))?;', re.I)
 
@@ -484,6 +487,7 @@ def main(argv):
     check_zs_traps()
     chunk_lint.check(argv[1], argv[2], bad, notes.append, strict=True)
     death_lint.check(argv[1], argv[2], bad, notes.append, strict=True)
+    fx_lint.check(argv[1], bad, notes.append)
     check_name_vs_cvar()
     check_enum_vs_field()
     for n in notes:

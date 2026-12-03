@@ -40,6 +40,8 @@ OptionMenu "RSQGO_Options"
 	Option "Ceiling Drips", "rsqgo_drips", "OnOff"
 	// tip: Blood splashes on your view when you stand by a hit.
 	Option "Screen Blood", "rsqgo_screen", "OnOff"
+	// tip: Bullet hits on walls, floors and ceilings play Brutal Doom's sparks, smoke and bullet holes at a fraction of the cost; Off is Brutal Doom's own.
+	Option "Bullet Impacts", "rsqgo_fx_impacts", "OnOff"
 	// tip: Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard).
 	Option "Platform", "rsqgo_platform", "RSQGO_Platform"
 	StaticText " "
@@ -102,6 +104,10 @@ OptionMenu "RSQGO_Test"
 	Slider "Meat Some", "rsqgo_meat_some", 0, 512, 16, 0
 	// tip: Landed meat and limbs kept, Quest.
 	Slider "Meat Quest", "rsqgo_meat_quest", 0, 512, 16, 0
+	StaticText " "
+	StaticText "Bullet Impacts", 1
+	// tip: Bullet holes kept at once; past it the oldest goes (Brutal Doom keeps each for about a minute, with no cap).
+	Slider "Bullet Holes Kept", "rsqgo_fx_marks", 0, 4096, 64, 0
 	StaticText " "
 	StaticText "Debug", 1
 	// tip: A console line every 10 seconds: takeovers by class, particles, Brutal Doom spawns avoided.

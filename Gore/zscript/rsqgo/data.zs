@@ -144,6 +144,8 @@ class RSQGO_Data play
 	{
 		BuildTex();
 		BuildCards();
+		fxC0 = cName.Size();
+		BuildFx();              // RSQ FX (fx_cards.zs): its cards come after RSQ Gore's own
 		for (int c = 0; c < cName.Size(); c++)
 		{
 			String cn = "RSQGO_K_" .. cName[c];
@@ -193,6 +195,7 @@ class RSQGO_Data play
 		ok = bd != null;
 		n = "HasCutingWeapon";     invSaw = n;          // BD's spelling
 		n = "SlaughterCounter";    invSlaughter = n;
+		FxPost();               // RSQ FX (fx.zs): which card is which root
 	}
 
 	private bool PureSelf(int c)
