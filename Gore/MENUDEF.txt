@@ -42,6 +42,8 @@ OptionMenu "RSQGO_Options"
 	Option "Screen Blood", "rsqgo_screen", "OnOff"
 	// tip: Bullet hits on walls, floors and ceilings play Brutal Doom's sparks, smoke and bullet holes at a fraction of the cost; Off is Brutal Doom's own.
 	Option "Bullet Impacts", "rsqgo_fx_impacts", "OnOff"
+	// tip: The flares, sparks, smoke and torch flames of the map's decorations exist only where a player could see them; Off is Brutal Doom's own.
+	Option "Decorations", "rsqgo_fx_decor", "OnOff"
 	// tip: Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard).
 	Option "Platform", "rsqgo_platform", "RSQGO_Platform"
 	StaticText " "
@@ -108,6 +110,10 @@ OptionMenu "RSQGO_Test"
 	StaticText "Bullet Impacts", 1
 	// tip: Bullet holes kept at once; past it the oldest goes (Brutal Doom keeps each for about a minute, with no cap).
 	Slider "Bullet Holes Kept", "rsqgo_fx_marks", 0, 4096, 64, 0
+	StaticText " "
+	StaticText "Decorations", 1
+	// tip: Farther than this from every player a decoration's flares, sparks and flames are not made (0: no limit).
+	Slider "Decoration Distance", "rsqgo_fx_decor_dist", 0, 16384, 256, 0
 	StaticText " "
 	StaticText "Debug", 1
 	// tip: A console line every 10 seconds: takeovers by class, particles, Brutal Doom spawns avoided.

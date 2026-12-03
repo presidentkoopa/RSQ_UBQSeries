@@ -60,5 +60,8 @@ user   bool   rsqgo_guard_quest     = true;
 // Server: the takeover decides which actors exist (bullet marks, BD's splash actors), so every machine must agree.
 server bool   rsqgo_fx_impacts      = true;   // Bullet Impacts: BD's RicoChet replayed from its own states (Off = BD's own)
 server int    rsqgo_fx_marks        = 512;    // bullet holes kept at once (BD keeps each 2000 tics, no cap); past it the oldest goes
+// Phase 2: what decorations and pickups spawn for show (flares, sparks, smoke, torch flames), drawn only in sight.
+server bool   rsqgo_fx_decor        = true;   // Decorations: taken over (Off = BD's own actors)
+server int    rsqgo_fx_decor_dist   = 4096;   // Decoration Distance: farther than this (map units) from every player's eye a decoration's flares, sparks and flames are not made; 0 no limit
 
 server noarchive bool rsqgo_debug   = false;  // console lines from the manager

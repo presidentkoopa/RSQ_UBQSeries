@@ -83,15 +83,15 @@ RSQ FX lives inside RSQ Optimization (one pk3, one manager): `zscript/rsqgo/fx.z
 |---|---|---|
 | 0 | Generator, table, lint for the three families (impacts, decorations, fire/smoke/explosions/trails) | **built** |
 | 1 | Bullet impacts: RicoChet (and RicoChet50Call) replayed; bullet holes; BD's floor-type ACS as a texture test | **built**, rig-tested |
-| 2 | Map decorations (torches, candles, lamp posts, burning barrels), culled by sight and distance | not started |
+| 2 | Map decorations (torches, candles, lamp posts, burning barrels), culled by sight and distance | **built**, rig-tested (BD's own actors in sight; `zscript/rsqgo/fx_decor.zs`) |
 | 3 | Fire, smoke, explosions, trails | not started |
 
 Tools (only BD's pk3 is needed; doom2.wad beside it is read for Doom-format patches):
 
 ```
-python3 -I Gore/tools/gen_fx.py          <brutal22test6.pk3>   # table, summary, phase 1 cards, frames, MODELDEF.fx
-python3 -I Gore/tools/fx_track_report.py <brutal22test6.pk3>   # look check: BD's simulated actors vs our tracks
-python3 -I Gore/tools/fx_lint.py         <brutal22test6.pk3>   # also run by gore_lint.py
+python3 -I Gore/tools/gen_fx.py          <brutal22test6.pk3> <BD_VoxelPack.pk3> <BD22 VR pk3>   # the load order
+python3 -I Gore/tools/fx_track_report.py <the same packs>   # look check: BD's simulated actors vs our tracks
+python3 -I Gore/tools/fx_lint.py         <the same packs>   # gore_lint.py runs it: RSQ_FX_PACKS=<vox>:<vr>
 ```
 
 - **gen_fx.py** reads BD's DECORATE (Gore's `decorate.py`), GLDEFS, MODELDEF and ACS and writes

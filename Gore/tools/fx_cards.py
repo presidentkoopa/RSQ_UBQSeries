@@ -243,41 +243,36 @@ def make(world, g, pk3, models, lightinfo):
     score = gen_gore_score()
     claimed = {k: 'RSQ Gore' for k in gore}
     claimed.update({k: 'RSQ Score' for k in score})
-    sprites = cards.load_sprites([(pk3, 'BD')])
+    packs = gen_fx.pack_list(pk3)
+    sprites = cards.load_sprites(packs)
     # a Doom-format patch (not a PNG) is read through the IWAD's PLAYPAL: doom2.wad beside the pk3 (RSQ_GAMEDATA)
-    wad = os.path.join(os.path.dirname(os.path.abspath(pk3)), 'doom2.wad')
-    src = cards.SpriteSource([(pk3, 'BD')], wad if os.path.isfile(wad) else None)
+    wad = os.path.join(os.path.dirname(os.path.abspath(packs[0][0])), 'doom2.wad')
+    src = cards.SpriteSource(packs, wad if os.path.isfile(wad) else None)
     looks = cards.Looks(sprites, src)
     ftypes = floor_types(pk3)
     invs = []
     for _, inv in ftypes:
         if inv.lower() not in [x.lower() for x in invs]:
             invs.append(inv)
-    # every class the roots reach, classified once
+    # phase 1: every class the roots reach, classified once
     reach = [k for k in g.spawn_closure(roots) if k not in roots]
     kind = {k: classify(world, k, models, lightinfo, claimed, g) for k in reach}
     marks = {k: v[1] for k, v in kind.items() if v[0] == 'mark'}
+    # phase 2: what decorations (and pickups) spawn
+    decor, dleft = decor_candidates(world, g, models, lightinfo, claimed, roots)
+    STATE['decor_left'] = dleft
     # child cards: start with every 'card' class, drop the ones the drop simulator refuses, to a fixed point
     cand = [k for k in reach if kind[k][0] == 'card']
     left = {}
-    for _ in range(8):
+    for _ in range(12):
         index = {k: i for i, k in enumerate(cand)}
         out, drop = [], []
         looks.__init__(sprites, src)
         for k in cand:
-            c, why = cards.drop_card(world, k, index, looks, 'fx')
+            c, why = build_child(world, k, index, looks)
             if c is None:
                 drop.append((k, why))
                 continue
-            if c['land']['spot']:
-                drop.append((k, 'leaves a BD actor where it lands (%s)' % c['land']['spot']))
-                continue
-            if c['gives']:
-                drop.append((k, 'gives %s' % c['gives'][0]['cls']))
-                continue
-            c['key'], c['name'] = k, world.cls[k].name
-            fl = world.flags(k)
-            c['cat'] = 2 if re.search(r'smoke|smok|cloud|dust|mist', c['name'], re.I) else 1
             out.append(c)
         for k, why in drop:
             left[k] = why
@@ -287,7 +282,9 @@ def make(world, g, pk3, models, lightinfo):
     children = out
     index = {c['key']: i for i, c in enumerate(children)}
     for k, why in left.items():
-        kind[k] = ('actor', why)
+        if k in kind:
+            kind[k] = ('actor', why)
+        pass
     # the roots
     rcards, rleft = [], []
     for k in roots:
@@ -296,7 +293,7 @@ def make(world, g, pk3, models, lightinfo):
             rleft.append((world.cls[k].name, why))
             continue
         rcards.append(rc)
-    # keep only the child cards a root can reach (through child cards), renumbered; then rebuild their tracks' looks
+    # keep only the child cards a root or a decoration can reach (through child cards), renumbered; rebuild the looks
     used, todo = set(), [kd['card'] for c in rcards for b in c['branches'] for kd in b['kids']]
     while todo:
         i = todo.pop()
@@ -304,27 +301,173 @@ def make(world, g, pk3, models, lightinfo):
             continue
         used.add(i)
         todo += [kd['card'] for kd in children[i]['kids'] if kd['card'] >= 0]
-    if len(used) != len(children):
-        keep = [k for i, c in enumerate(children) if i in used for k in [c['key']]]
-        for k in [c['key'] for i, c in enumerate(children) if i not in used]:
-            kind[k] = ('unused', 'not reached from a root through child cards')
-        index = {k: i for i, k in enumerate(keep)}
-        looks.__init__(sprites, src)
-        children = []
-        for k in keep:
-            c, why = cards.drop_card(world, k, index, looks, 'fx')
-            c['key'], c['name'] = k, world.cls[k].name
-            c['cat'] = 2 if re.search(r'smoke|smok|cloud|dust|mist', c['name'], re.I) else 1
+    keep = [c['key'] for i, c in enumerate(children) if i in used]
+    for k in [c['key'] for i, c in enumerate(children) if i not in used]:
+        kind[k] = ('unused', 'not reached from a root through child cards')
+    index = {k: i for i, k in enumerate(keep)}
+    looks.__init__(sprites, src)
+    children = [build_child(world, k, index, looks)[0] for k in keep]
+    rcards = []
+    for k in roots:
+        rc, why = root_card(world, k, index, kind, marks, looks, invs)
+        if rc is not None:
+            rcards.append(rc)
+    # phase 2: a decoration card is BD's own class made in sight (fx_decor.zs): it needs no tracks; a phase 1 child card
+    # of the same class keeps its tracks (RicoChet replays it) and is marked as a decoration card too
+    have = {c['key'] for c in children}
+    for k in decor:
+        if k not in have:
+            c = dict(cards.common_props(world, k))
+            c.update({'key': k, 'name': world.cls[k].name, 'kind': 0, 'cat': 1, 'variants': [], 'kids': [], 'life': 1,
+                      'land': {'spot': '', 'splash': [], 'sound': '', 'floorkids': [], 'wallkids': [], 'wallsplash': []}})
             children.append(c)
-        rcards = []
-        for k in roots:
-            rc, why = root_card(world, k, index, kind, marks, looks, invs)
-            if rc is not None:
-                rcards.append(rc)
-    # taken over by name: the roots, and the child cards only the roots spawn (directly)
+    for c in children:
+        c['decor'] = decor.get(c['key'], (None, None))[0]
+    # taken over by name: the roots, the child cards only the roots spawn (directly), and every decoration card
     STATE['byname'] = {c['key'] for c in children if g.spawners.get(c['key']) and g.spawners[c['key']] <= set(roots)}
+    STATE['byname'] |= {c['key'] for c in children if c['decor']}
+    STATE['decor'] = decor
     STATE.update({'cards': (children, rcards, rleft, kind, marks, looks, ftypes, invs), 'pk3': pk3})
     return STATE['cards']
+
+
+def build_child(world, k, index, looks):
+    """A child card (RSQ Gore's drop card), or (None, why it stays BD's actor)."""
+    c, why = cards.drop_card(world, k, index, looks, 'fx')
+    if c is None:
+        return None, why
+    if c['land']['spot']:
+        return None, 'leaves a BD actor where it lands (%s)' % c['land']['spot']
+    if c['gives']:
+        return None, 'gives %s' % c['gives'][0]['cls']
+    for p in cards.explore(world, k, 'Spawn', cards.Ctx()):
+        if any(e[0] == 'sound' for e in cards.timeline(world, k, p)['events']):
+            return None, 'plays a sound (a child card plays none)'
+    c['key'], c['name'] = k, world.cls[k].name
+    c['cat'] = 2 if re.search(r'smoke|smok|cloud|dust|mist', c['name'], re.I) else 1
+    return c, None
+
+
+# ------------------------------------------------------------------ phase 2: decorations
+WEAPONISH = {'weapon', 'playerpawn', 'custominventory', 'powerup', 'weaponpiece', 'weaponholder'}
+
+
+def is_decor_base(world, g, k):
+    """A map decoration (BD's decoration files, its map enhancements, a class that replaces a Doom decoration, a later
+    pack's replacement) or a pickup lying on the map (not a weapon, not a script item)."""
+    a = world.cls[k]
+    short, src = a.source.split(':', 1)
+    src = src.lower()
+    dec = src.startswith(gen_fx.DECOR_FILES) or k in g.acs or \
+        (a.replaces and a.replaces.lower() in gen_fx.DOOM_THINGS) or (short != 'BD' and a.replaces)
+    eng = (world.engine_parent(k) or '').lower()
+    item = eng in gen_fx.INV_ENGINE and eng not in WEAPONISH
+    return dec or item
+
+
+def idle_spawns(world, g, base):
+    """What base spawns from its Spawn sequence (its idle life on the map; not its Death, Pain or use states)."""
+    out = set()
+    for d, i in g.reach_states(base, only='spawn'):
+        for m in decorate.SPAWN_RE.finditer(world.cls[d].states.S[i]['action']):
+            out.add(m.group(2).lower())
+    return out
+
+
+def spawn_calls(world, g, base, child):
+    """Every call in base's reachable states that spawns child: [(func, args)]."""
+    out = []
+    for d, i in g.reach_states(base):
+        for name, args in cards.calls_in(world.cls[d].states.S[i]['action']):
+            if name.lower() in [f.lower() for f in decorate.SPAWN_FUNCS] and args and cards.unq(args[0]).lower() == child:
+                out.append((name.lower(), args[1:]))
+    return out
+
+
+def solid_redundant(world, g, k):
+    """k is SOLID only because it inherits its spawner's flags, and every spawner is a SOLID thing that spawns it at
+    its own place (no offset) with a box at least as big: its box adds nothing to the spawner's. None, or why not."""
+    sp = g.spawners.get(k, set())
+    if not sp or '(acs)' in sp:
+        return 'spawned by ACS or by nothing'
+    r, h = cards.fnum(world.pval(k, 'radius'), 20.0), cards.fnum(world.pval(k, 'height'), 16.0)
+    for b in sorted(sp):
+        if b not in world.cls:
+            return 'spawned by %s' % b
+        bf = world.flags(b)
+        if not bf.get('solid') or cards.fnum(world.pval(b, 'radius'), 20.0) < r or cards.fnum(world.pval(b, 'height'), 16.0) < h:
+            return 'its spawner %s is not a SOLID thing at least as big' % world.cls[b].name
+        for func, args in spawn_calls(world, g, b, k):
+            a = [cards.rng(x) for x in (args + [''] * 8)[:3]]
+            if func not in ('a_spawnitemex', 'a_spawnitem') or None in a or any(x != (0.0, 0.0) for x in a):
+                return '%s spawns it away from its own place (%s)' % (world.cls[b].name, ', '.join(args[:3]))
+    return None
+
+
+def decor_candidates(world, g, models, lightinfo, claimed, roots):
+    """{key: (kind, note)} of the classes decorations and pickups spawn that RSQ FX culls: 'oneshot' (a child that
+    ends: BD's own actor, made only where some player could see it) or 'persist' (a still child that loops forever: an
+    emitter keeps BD's own actor there only while some player could see it). And {key: why} for those left to BD.
+    Why BD's actors and not tracks: fx_decor.zs's header (rig 2026-12-03)."""
+    bases = [k for k in world.order if is_decor_base(world, g, k)]
+    cands = []
+    for b in bases:
+        for c in sorted(idle_spawns(world, g, b)):
+            if c in world.cls and c not in cands and c not in roots and not world.cls[c].replaces:
+                cands.append(c)
+    out, left = {}, {}
+    for k in cands:
+        kk = classify(world, k, models, lightinfo, claimed, g)
+        note = None
+        if kk[0] == 'actor' and kk[1] == '+SOLID':
+            why = solid_redundant(world, g, k)
+            if why:
+                left[k] = '+SOLID (%s)' % why
+                continue
+            note = 'SOLID only as its spawner is, at the spawner\'s own place: its box adds nothing'
+        elif kk[0] != 'card':
+            left[k] = kk[1] if kk[0] != 'mark' else 'a bullet-mark-like model'
+            continue
+        paths = cards.explore(world, k, 'Spawn', cards.Ctx())
+        if not paths:
+            left[k] = 'no Spawn state'
+            continue
+        ends = {p['end'][0] for p in paths}
+        evs = [e for p in paths for e in cards.timeline(world, k, p)['events']]
+        if any(e[0] in ('spawn', 'give', 'acs', 'tinv', 'quake') for e in evs):
+            left[k] = 'spawns or does something itself (phase 2 plays only children that just show)'
+            continue
+        if not any(cards.timeline(world, k, p)['frames'] for p in paths):
+            left[k] = 'shows nothing (no frame in any pack)'
+            continue
+        if ends == {'loop'}:
+            if any(e[0] in ('spawn', 'sound', 'give', 'acs') for e in evs):
+                left[k] = 'loops forever and spawns or plays something itself'
+                continue
+            fl = world.flags(k)
+            still = cards.fnum(world.pval(k, 'speed'), 0.0) == 0.0
+            for b in sorted(g.spawners.get(k, ())):
+                for func, args in spawn_calls(world, g, b, k):
+                    a = [cards.rng(x) for x in (args + [''] * 8)[:6]]
+                    if func not in ('a_spawnitemex', 'a_spawnitem') or None in a:
+                        still = False
+                    elif func == 'a_spawnitemex' and any(x != (0.0, 0.0) for x in a[3:6]):
+                        still = False
+                    elif not (fl.get('nogravity') or fl.get('nointeraction')) and a[2] != (0.0, 0.0):
+                        still = False
+            if not still:
+                left[k] = 'loops forever but moves (a looping emitter shows a still track)'
+                continue
+            out[k] = ('persist', note)
+        elif ends == {'stop'}:
+            out[k] = ('oneshot', note)
+        else:
+            left[k] = 'its Spawn ends %s (neither a plain loop nor a stop)' % '/'.join(sorted(ends))
+    return out, left
+
+
+def phase2_claims():
+    return {k: v for k, v in STATE.get('decor', {}).items()}
 
 
 def gen_gore_score():
@@ -494,6 +637,7 @@ def write_zscript(children, rcards, marks, looks, plan, ftypes, invs, path, bdn,
     w('//')
     w('// 1. Classes: RSQGO_K_<BD class> for each root (RicoChet ...) and each child card only the roots spawn: RSQ Gore\'s')
     w('//    manager takes them over by name (RSQGO_Data.byName), behind rsqgo_fx_impacts. RSQFX_Mark* are the bullet marks.')
+    w('//    Phase 2: RSQGO_K_<class> : RSQFX_DecorCard for what decorations and pickups spawn, behind rsqgo_fx_decor.')
     w('// 2. RSQGO_Data.BuildFx(): the cards, appended after RSQ Gore\'s own (texture and card numbers are offsets from')
     w('//    t0 / c0, where Gore\'s end). Child cards are RSQ Gore drop cards (Process plays them); roots are impact cards')
     w('//    (fx.zs RunImpact): per branch (air / floor / a liquid floor type) BD\'s odds, its track, child cards, marks,')
@@ -507,7 +651,8 @@ def write_zscript(children, rcards, marks, looks, plan, ftypes, invs, path, bdn,
         if c['key'] not in names:
             continue
         props = ['Speed %s;' % f(c['speed']), 'Radius %s;' % f(c['radius']), 'Height %s;' % f(c['height'])]
-        w('class RSQGO_K_%s : RSQFX_Card { Default { %s } }' % (c['name'], ' '.join(props)))
+        w('class RSQGO_K_%s : %s { Default { %s } }' % (c['name'], 'RSQFX_DecorCard' if c.get('decor') else 'RSQFX_Card',
+                                                       ' '.join(props)))
     for k, mp in sorted(marks.items(), key=lambda kv: kv[1]['kind']):
         props = ['Radius %s;' % f(mp['radius']), 'Height %s;' % f(mp['height']), 'Scale %s;' % f(mp['scale']),
                  'Alpha %s;' % f(mp['alpha']), 'RenderStyle %s;' % zstr(mp['style'].capitalize())]
@@ -541,6 +686,8 @@ def write_zscript(children, rcards, marks, looks, plan, ftypes, invs, path, bdn,
             'true' if c['noclip'] else 'false', c['style'], zstr(c['decal']), zstr(land['spot']), c.get('life', 1),
             zstr(land['sound']), f(c['radius']), 'true' if c.get('stopmove') else 'false',
             'true' if c['nointeraction'] else 'false', c['bmask'], f(c['wallbf']), f(c['bf']), f(c['mass'])))
+        # its switch (1 bullet impacts, 2 decorations) and, for a decoration card, how it plays (1 one-shot, 2 a loop)
+        w('\t\tFxCardInfo(%d, %d);' % (2 if c.get('decor') else 1, {'oneshot': 1, 'persist': 2}.get(c.get('decor'), 0)))
         if c['kind'] == K_IMPACT:
             w('\t\tFxRoot();')
             for b in c['branches']:
@@ -671,6 +818,16 @@ def write_summary(children, rcards, rleft, kind, marks, looks, ftypes, invs, exc
         if v[0] in ('actor', 'wet', 'unused'):
             L.append('  %-28s %s' % (world.cls[k].name, v[1]))
     L.append('')
+    L.append('== Phase 2: what decorations and pickups spawn, taken over by name (behind rsqgo_fx_decor): sight culled')
+    for c in children:
+        if c.get('decor'):
+            note = STATE.get('decor', {}).get(c['key'], (None, None))[1]
+            L.append('  %-28s %s%s' % (c['name'], {'persist': 'a loop: an emitter keeps BD\'s actor while a player could see it'}.get(
+                c['decor'], 'one-shot: BD\'s actor, made only where a player could see it'), ('; ' + note) if note else ''))
+    L.append('== Phase 2: what decorations and pickups spawn that stays BD\'s')
+    for k, why in sorted(STATE.get('decor_left', {}).items(), key=lambda kv: world.cls[kv[0]].name.lower()):
+        L.append('  %-28s %s' % (world.cls[k].name, why))
+    L.append('')
     L.append('== BD\'s floor types (SPLASH.acs BDCheckFloorType, in order): %s' % (
         '; '.join('%s=%s' % x for x in ftypes) or 'NOT FOUND'))
     L.append('== Baked frames: %d (graphics/rsqfx); sprite frames not found: %s' % (
@@ -683,7 +840,7 @@ def write_phase1(world, g, rows, pk3, models, lightinfo, root):
     children, rcards, rleft, kind, marks, looks, ftypes, invs = make(world, g, pk3, models, lightinfo)
     excl = set(STATE.get('byname', ()))
     number_jobs(rcards)
-    bdn = os.path.basename(pk3)
+    bdn = gen_fx.pack_names(pk3)
     for rel in (ZS_OUT, SUMMARY_OUT):
         os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
     plan = write_bakes(looks, root)

@@ -487,7 +487,7 @@ def main(argv):
     check_zs_traps()
     chunk_lint.check(argv[1], argv[2], bad, notes.append, strict=True)
     death_lint.check(argv[1], argv[2], bad, notes.append, strict=True)
-    fx_lint.check(argv[1], bad, notes.append)
+    fx_lint.check(tuple([argv[1]] + [p for p in os.environ.get('RSQ_FX_PACKS', '').split(':') if p]), bad, notes.append)
     check_name_vs_cvar()
     check_enum_vs_field()
     for n in notes:

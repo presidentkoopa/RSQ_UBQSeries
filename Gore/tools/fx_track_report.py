@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """fx_track_report.py -- RSQ FX's look check: what BD's actor shows, tic by tic, beside what RSQ FX will play.
 
-    python3 -I Gore/tools/fx_track_report.py <brutal22test6.pk3>
+    python3 -I Gore/tools/fx_track_report.py <brutal22test6.pk3> [<BD_VoxelPack.pk3> [<BD22 VR pk3>]]
 
 As Gore/tools/track_report.py, for RSQ FX's phase 1 cards (Gore/zscript/rsqgo/fx_cards.zs). BD's side is simulated
 afresh from BD's DECORATE (cards.explore / cards.timeline, every random branch with its odds); OURS is read back from the
 generated fx_cards.zs, i.e. exactly what the VisualThinkers will play:
   * a ROOT (RicoChet ...), per context: in the air (A_CheckFloor false), on a plain floor, on each of BD's liquid /
     grass / sand floors (the item BD's floor-type script gives): BD's branches vs our FxBranch + FxTrack;
-  * a CHILD CARD: its Spawn tracks (AddVar) vs BD's Spawn branches.
+  * a CHILD CARD (phase 1's, and phase 2's decoration one-shots and loops): its Spawn tracks (AddVar) vs BD's.
 Columns: odds, start tic, life (tics), scale first>last, alpha first>last, M = mirrored at the start, B = a Bright frame.
 Every difference is marked "<<" and counted. Writes Gore/generated/fx_track_report.txt; read-only on everything else.
 """
@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cards  # noqa: E402
 import decorate  # noqa: E402
 import fx_cards  # noqa: E402
+import gen_fx  # noqa: E402
 import gen_gore  # noqa: E402
 import track_report  # noqa: E402
 
@@ -70,12 +71,13 @@ def compare(w, label, bdt, ours):
 
 
 def main(argv):
-    if len(argv) != 2:
+    if len(argv) not in (2, 3, 4):
         print(__doc__.strip().split('\n\n')[1])
         return 2
-    pk3 = argv[1]
-    world = decorate.World([(pk3, 'BD')])
-    sprites = cards.load_sprites([(pk3, 'BD')])
+    pk3 = tuple(argv[1:])
+    packs = gen_fx.pack_list(pk3)
+    world = decorate.World(packs)
+    sprites = cards.load_sprites(packs)
     zs = open(os.path.join(gen_gore.GORE, fx_cards.ZS_OUT), encoding='utf-8').read()
     invs = []
     for _, inv in fx_cards.floor_types(pk3):
@@ -115,7 +117,11 @@ def main(argv):
                 tr = parse_track(hp[1:3], kfs)
                 if tr:
                     ours.append((float(hp[0]), tr))
-            diffs += compare(w, '%s (child card, spawn)' % name, track_report.bd_tracks(world, key, 'Spawn', sprites), ours)
+            if 'FxCardInfo(2,' in text and 'AddVar(' not in text:
+                w('%s (decoration: BD\'s own actor, made only in sight; nothing replayed)' % name)
+                continue
+            kind = 'child card'
+            diffs += compare(w, '%s (%s, spawn)' % (name, kind), track_report.bd_tracks(world, key, 'Spawn', sprites), ours)
     w('')
     w('== %d difference(s)' % diffs)
     out = os.path.join(gen_gore.GORE, 'generated', 'fx_track_report.txt')

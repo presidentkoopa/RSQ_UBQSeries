@@ -88,6 +88,19 @@ extend class RSQGO_Data
 	Array<double> mtBF;
 
 	// ---- the generated half (fx_cards.zs BuildFx) calls these
+	// per RSQ FX card (index c - fxC0): its group (1 bullet impacts, 2 decorations) and, for a decoration card, how it
+	// plays (1 one-shot where it spawns, while in sight; 2 a still loop an emitter shows while in sight)
+	Array<int> cFxGroup;
+	Array<int> cFxDecor;
+
+	private void FxCardInfo(int group, int decor)
+	{
+		cFxGroup.Push(group);
+		cFxDecor.Push(decor);
+	}
+
+	int FxDecorKind(int c) { return (c >= fxC0 && c - fxC0 < cFxDecor.Size()) ? cFxDecor[c - fxC0] : 0; }
+
 	private void FxFloorTex(String tex, int type)
 	{
 		// as a map's sectors and BD's ACS resolve it: a textures/ lump of BD's (SLIME01, GRASS1 ...) overrides the IWAD flat
@@ -190,23 +203,27 @@ extend class RSQGO_Manager
 	transient int fxOnTic, fxOnVal;
 	transient int fxStatImpacts, fxStatMarks, fxStatJobs, fxStatAvoided;
 
-	// rsqgo_fx_impacts, read once a tic (CheckReplacement runs on every spawn)
-	bool FxImpactsOn()
+	// RSQ FX's switches, read once a tic (CheckReplacement runs on every spawn): bit 1 bullet impacts, bit 2 decorations
+	int FxSwitches()
 	{
 		if (fxOnTic != level.maptime + 1)
 		{
 			fxOnTic = level.maptime + 1;
-			fxOnVal = rsqgo_fx_impacts ? 1 : 0;
+			fxOnVal = (rsqgo_fx_impacts ? 1 : 0) | (rsqgo_fx_decor ? 2 : 0);
 		}
-		return fxOnVal != 0;
+		return fxOnVal;
 	}
 
-	// The one gate for RSQ FX's classes in CheckReplacement: card c is RSQ Gore's own, or an RSQ FX card whose switch
-	// is on. (A later RSQ FX group adds its switch here.)
+	bool FxImpactsOn() { return (FxSwitches() & 1) != 0; }
+
+	// The one gate for RSQ FX's classes in CheckReplacement: card c is RSQ Gore's own, or an RSQ FX card whose
+	// group's switch is on (data.cFxGroup: 1 bullet impacts, 2 decorations). A new group adds its bit to FxSwitches.
 	bool FxAllows(int c)
 	{
 		if (c < data.fxC0) return true;
-		return FxImpactsOn();
+		int i = c - data.fxC0;
+		int g = i < data.cFxGroup.Size() ? data.cFxGroup[i] : 1;
+		return (FxSwitches() & (g >= 2 ? 2 : 1)) != 0;
 	}
 
 	// ================================================================ a RicoChet
@@ -445,6 +462,7 @@ extend class RSQGO_Manager
 	// Once a tic, before RSQ Gore's own work: marks that show now, marks that go now.
 	void FxTick()
 	{
+		FxDecorTick();              // phase 2 (fx_decor.zs): the loop emitters in and out of sight
 		int now = level.maptime;
 		if (!fxMk.Size() || now < fxMkNext) return;
 		int next = int.Max;
@@ -470,10 +488,13 @@ extend class RSQGO_Manager
 
 	String FxDebugText()
 	{
-		if (!fxStatImpacts && !fxMk.Size()) return "";
-		String t = String.Format("\cfRSQ FX\c- %d impacts | %d BD spawns avoided | %d marks placed, %d kept | %d BD actors by job",
-			fxStatImpacts, fxStatAvoided, fxStatMarks, fxMk.Size(), fxStatJobs);
+		String t = "";
+		if (fxStatImpacts || fxMk.Size())
+			t = String.Format("\cfRSQ FX\c- %d impacts | %d BD spawns avoided | %d marks placed, %d kept | %d BD actors by job",
+				fxStatImpacts, fxStatAvoided, fxStatMarks, fxMk.Size(), fxStatJobs);
 		fxStatImpacts = fxStatAvoided = fxStatMarks = fxStatJobs = 0;
+		String dt = FxDecorDebugText();
+		if (dt != "") t = t == "" ? dt : t .. "\n" .. dt;
 		return t;
 	}
 }

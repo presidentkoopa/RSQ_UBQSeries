@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """fx_lint.py -- RSQ FX's lint (inside RSQ Gore). Exits 1 on any problem, 0 when clean. gore_lint.py runs it too.
 
-    python3 -I Gore/tools/fx_lint.py <brutal22test6.pk3>
+    python3 -I Gore/tools/fx_lint.py <brutal22test6.pk3> [<BD_VoxelPack.pk3> [<BD22 VR pk3>]]
+
+The packs are the generator's (gen_fx.py): the table's header names them. gore_lint.py passes BD's pk3 and the extra
+packs in RSQ_FX_PACKS (paths, ':'-separated); with fewer packs than the table names, the staleness checks are skipped
+(a note says so).
 
 THE TABLE (Gore/generated/fx_takeover_table.txt) against the pk3 (read-only):
   - it parses: the header, one column per COLS, a known family and category;
@@ -32,7 +36,8 @@ import gen_fx  # noqa: E402
 import gen_gore  # noqa: E402
 
 GORE = gen_fx.GORE
-REQUIRED = {'rsqgo_fx_impacts': ('server', 'bool', 'true'), 'rsqgo_fx_marks': ('server', 'int', '512')}
+REQUIRED = {'rsqgo_fx_impacts': ('server', 'bool', 'true'), 'rsqgo_fx_marks': ('server', 'int', '512'),
+            'rsqgo_fx_decor': ('server', 'bool', 'true'), 'rsqgo_fx_decor_dist': ('server', 'int', '4096')}
 OUTS = ('generated/fx_takeover_table.txt', 'generated/fx_takeover_summary.txt', fx_cards.ZS_OUT, fx_cards.MODELDEF_OUT,
         fx_cards.SUMMARY_OUT)
 
@@ -52,13 +57,16 @@ def check(bd, bad, note):
     if t is None:
         bad('fx: no generated/fx_takeover_table.txt (run gen_fx.py)')
         return
-    world = decorate.World([(bd, 'BD')])
+    packs = gen_fx.pack_list(bd)
+    world = decorate.World(packs)
+    named_packs = re.search(r'from (.*?)\. Never', t.split('\n', 1)[0])
+    full = named_packs is None or named_packs.group(1) == gen_fx.pack_names(bd)
     gore, score = gen_fx.gore_claims(), gen_gore.score_set()
     lines = [ln for ln in t.split('\n') if ln and not ln.startswith('#')]
     if not lines or lines[0] != gen_fx.HEAD:
         bad('fx: table header is not %s' % gen_fx.HEAD)
         return
-    seen, phase1 = set(), set()
+    seen, phase1, phase2 = set(), set(), set()
     for ln in lines[1:]:
         c = ln.split('\t')
         if len(c) != len(gen_fx.COLS):
@@ -81,10 +89,17 @@ def check(bd, bad, note):
             phase1.add(k)
             if r['category'] == 'stays actor':
                 bad('fx: phase 1 class %s is "stays actor"' % r['class'])
-    note('fx: table %d rows, %d phase 1' % (len(seen), len(phase1)))
+        if r['plan'].startswith('phase 2: taken over by name'):
+            phase2.add(k)
+    note('fx: table %d rows, %d phase 1, %d taken over in phase 2' % (len(seen), len(phase1), len(phase2)))
     # ---- current
     tmp = tempfile.mkdtemp(prefix='rsqfx_lint_')
+    if not full:
+        note('fx: the table was generated from %s; given %s: staleness not checked' % (
+            named_packs.group(1), gen_fx.pack_names(bd)))
     try:
+        if not full:
+            raise StopIteration
         gen_fx.generate(bd, root=tmp)
         for rel in OUTS:
             a, b = os.path.join(tmp, rel), os.path.join(GORE, rel)
@@ -105,6 +120,8 @@ def check(bd, bad, note):
                 if fa.read() != fb.read():
                     bad('fx: baked frame %s is stale' % fn)
                     break
+    except StopIteration:
+        pass
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     # ---- phase 1
@@ -114,10 +131,13 @@ def check(bd, bad, note):
     g = gen_fx.Graph(world, bd)
     li = gen_fx.gldefs(bd)
     named = re.findall(r'^class\s+RSQGO_K_(\w+)\s*:', zs, re.M)
+    decor = {x.lower() for x in re.findall(r'^class\s+RSQGO_K_(\w+)\s*:\s*RSQFX_DecorCard', zs, re.M)}
     for n in named:
         k = n.lower()
-        if k not in phase1:
+        if k not in phase1 and k not in decor:
             bad('fx: %s is taken over by name but is not a phase 1 table class' % n)
+        if k in decor and k not in phase2:
+            bad('fx: %s is a decoration card but not a phase 2 table row owned by RSQ FX' % n)
         if k in goreks:
             bad('fx: %s is one of RSQ Gore\'s own cards too' % n)
         if gen_fx.light_shown(gen_fx.lights_of(world, g, k, li[1], li[0])):
@@ -128,7 +148,8 @@ def check(bd, bad, note):
     tex = re.findall(r'AddTex\("([^"]+)"\)', zs)
     baked = {fn.split('.')[0].upper() for fn in os.listdir(os.path.join(GORE, fx_cards.BAKE_DIR))} \
         if os.path.isdir(os.path.join(GORE, fx_cards.BAKE_DIR)) else set()
-    theirs = {n.split('/')[-1].split('.')[0].upper() for n in zipfile.ZipFile(bd).namelist() if not n.endswith('/')}
+    theirs = {n.split('/')[-1].split('.')[0].upper() for path, _ in packs for n in zipfile.ZipFile(path).namelist()
+              if not n.endswith('/')}
     for n in tex:
         if n.upper() not in baked:
             bad('fx: AddTex("%s") has no baked frame' % n)
@@ -141,11 +162,15 @@ def check(bd, bad, note):
     for m in re.findall(r'(?im)^\s*model\s+(\w+)\s*\{', md):
         if m not in marks:
             bad('fx: MODELDEF.fx names %s, which fx_cards.zs does not define' % m)
-    note('fx: %d classes by name, %d textures, %d mark classes' % (len(named), len(tex), len(marks)))
+    for k in sorted(phase2 - decor):
+        bad('fx: phase 2 row %s has no decoration card in fx_cards.zs' % k)
+    note('fx: %d classes by name (%d decoration cards), %d textures, %d mark classes' % (len(named), len(decor), len(tex),
+                                                                                    len(marks)))
     hooks = (('zscript/rsqgo/data.zs', 'BuildFx();'), ('zscript/rsqgo/data.zs', 'FxPost();'),
              ('zscript/rsqgo/manager.zs', 'FxAllows(c)'), ('zscript/rsqgo/manager.zs', 'FxTick();'),
              ('zscript/rsqgo/emit.zs', 'RunImpact(a, c);'), ('zscript.txt', '#include "zscript/rsqgo/fx.zs"'),
-             ('zscript.txt', '#include "zscript/rsqgo/fx_cards.zs"'), ('build.sh', 'MODELDEF.fx'))
+             ('zscript.txt', '#include "zscript/rsqgo/fx_cards.zs"'), ('zscript.txt', '#include "zscript/rsqgo/fx_decor.zs"'),
+             ('zscript/rsqgo/fx.zs', 'FxDecorTick();'), ('build.sh', 'MODELDEF.fx'))
     for f, h in hooks:
         if h not in (read(os.path.join(GORE, f)) or ''):
             bad('fx: %s lacks %s' % (f, h))
@@ -162,11 +187,11 @@ def check(bd, bad, note):
 
 
 def main(argv):
-    if len(argv) != 2:
+    if len(argv) not in (2, 3, 4):
         print(__doc__.strip().split('\n\n')[1])
         return 2
     problems, notes = [], []
-    check(argv[1], problems.append, notes.append)
+    check(tuple(argv[1:]), problems.append, notes.append)
     for n in notes:
         print('note: ' + n)
     for p in problems:

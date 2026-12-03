@@ -27,6 +27,7 @@ together define every class twice and the game will not start). Your settings ca
 | Walk through blood | Bloody boots, as Brutal Doom gives them: to the player the spot saw first | Smear Everyone: Off (default); On gives them to every player who walks through |
 | Shoot an XMVE monster's head or legs | RSQ Score judges the hit with one head sensor and one leg sensor on the monster instead of XMVE's helper actors | RSQ Score; XMVE Hit Sensors: On (default) |
 | Shoot a wall, floor or ceiling | Brutal Doom's bullet impact plays: its sound, its sparks, smoke and flares on its tics, and its bullet hole where Brutal Doom's would land, for as long. On water, nukage, slime, blood, lava, grass and sand its splashes play. Drawn by visual effects that are not actors; see [RSQ FX](#rsq-fx) | Brutal Doom 22; Bullet Impacts: On (default) |
+| Walk the map | The flares, sparks, smoke and torch flames of its decorations are Brutal Doom's own wherever a player could see them; out of sight they are not made at all | Decorations: On (default) |
 | Turn Gore Takeover off | Brutal Doom's own gore runs exactly as before | Gore Takeover: Off |
 
 ## Keys
@@ -49,11 +50,12 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Ceiling Drips | On | Blood drips from ceiling splats. |
 | Screen Blood | On | Blood splashes on your view when you stand by a hit. |
 | Bullet Impacts | On | Bullet hits on walls, floors and ceilings play Brutal Doom's sparks, smoke and bullet holes at a fraction of the cost; Off is Brutal Doom's own. |
+| Decorations | On | The flares, sparks, smoke and torch flames of the map's decorations exist only where a player could see them; Off is Brutal Doom's own. |
 | Platform | PC | Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard). |
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
 | Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
 
-<details><summary>RSQ Optimization: Test And Debug (24 rows)</summary>
+<details><summary>RSQ Optimization: Test And Debug (25 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -84,6 +86,8 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Meat Quest | 64 (0 to 512) | Landed meat and limbs kept, Quest. |
 | **Bullet Impacts** | | |
 | Bullet Holes Kept | 512 (0 to 4096) | Bullet holes kept at once; past it the oldest goes (Brutal Doom keeps each for about a minute, with no cap). |
+| **Decorations** | | |
+| Decoration Distance | 4096 (0 to 16384) | Farther than this from every player a decoration's flares, sparks and flames are not made (0: no limit). |
 | **Debug** | | |
 | Debug Log | Off | A console line every 10 seconds: takeovers by class, particles, Brutal Doom spawns avoided. |
 
@@ -113,7 +117,18 @@ On the test rig (64 shots at walls, floor and ceiling) the bullet holes landed a
 Brutal Doom's, every one; the look check ([generated/fx_track_report.txt](generated/fx_track_report.txt)) shows no
 difference between Brutal Doom's simulated actors and the replayed effects. Numbers: [docs/BUILD_AND_TOOLS.md](docs/BUILD_AND_TOOLS.md).
 
-**Next.** Phase 2: map decorations, culled by sight and distance. Phase 3: fire, smoke, explosions and trails.
+**Phase 2, map decorations (built).** Brutal Doom's decorations stay its own actors (they are solid, shootable and
+lit), but what they spawn for show is taken over by name and made only where a player could see it: the lamp posts'
+flares, the burning tires' and barrels' flares, sparks, smoke and fires, the candles' flames, a pickup's flare (made
+again and again, now only in sight), and the torches' flames, cores and balls (alive forever, now only while in sight,
+kept 1 second after). In sight they are Brutal Doom's own actors, so they look exactly as before: the rig showed that
+a replayed effect inside a lamp's, a torch's or a tire's own sprite is drawn partly hidden by it. Sight is every
+player's eye: nearer than Decoration Distance and either close or with a clear line.
+
+On the test rig, idle with no fight (doom2 with Brutal Doom 22 VR, spawns per second and thinking actors at peak):
+MAP01 70 -> 0 and 43 -> 35; MAP15 167 -> 11 and 394 -> 230; MAP20 56 -> 4 and 254 -> 150.
+
+**Next.** Phase 3: fire, smoke, explosions and trails.
 
 ## Works with
 

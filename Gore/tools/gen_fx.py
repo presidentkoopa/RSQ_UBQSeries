@@ -2,9 +2,10 @@
 """gen_fx.py -- RSQ FX (inside RSQ Gore): the takeover table of Brutal Doom 22's NON-gore visual spam, generated from
 BD's own DECORATE, GLDEFS, MODELDEF and ACS, plus the phase 1 output (bullet impacts) through fx_cards.py.
 
-    python3 -I Gore/tools/gen_fx.py <brutal22test6.pk3>
+    python3 -I Gore/tools/gen_fx.py <brutal22test6.pk3> [<BD_VoxelPack.pk3> [<BD22 VR pk3>]]
 
-Reads the pk3 straight from its zip (read-only). Writes (never hand-edit any of them):
+Reads the pk3s straight from their zips (read-only), in load order: Brutal Doom 22, then the voxel pack the owner loads
+after it (its decorations replace BD's and spawn their own flames). Writes (never hand-edit any of them):
 
     Gore/generated/fx_takeover_table.txt    one row per class of the three families, tab-separated
     Gore/generated/fx_takeover_summary.txt  counts per family / category / phase, what stays an actor and why, lights,
@@ -97,12 +98,30 @@ COLS = ('class', 'family', 'category', 'phase', 'owner', 'parent', 'source', 're
 
 
 # ------------------------------------------------------------------ BD's other lumps
+SHORTS = ('BD', 'VOX', 'P3', 'P4')
+
+
+def packs_of(pk3):
+    """The pk3 paths, in load order: one path, or a tuple of them."""
+    return list(pk3) if isinstance(pk3, (tuple, list)) else [pk3]
+
+
+def pack_list(pk3):
+    """[(path, short name)] for decorate.World and cards (BD, VOX, ...)."""
+    return [(p, SHORTS[i]) for i, p in enumerate(packs_of(pk3))]
+
+
+def pack_names(pk3):
+    return ' + '.join(os.path.basename(p) for p in packs_of(pk3))
+
+
 def lumps(pk3, pred):
-    z = zipfile.ZipFile(pk3)
     out = []
-    for n in sorted(z.namelist()):
-        if not n.endswith('/') and pred(n):
-            out.append((n, z.read(n).decode('latin-1')))
+    for path in packs_of(pk3):
+        z = zipfile.ZipFile(path)
+        for n in sorted(z.namelist()):
+            if not n.endswith('/') and pred(n):
+                out.append((n, z.read(n).decode('latin-1')))
     return out
 
 
@@ -187,16 +206,17 @@ class Graph:
         for c in self.acs:
             self.spawners.setdefault(c, set()).add('(acs)')
 
-    def reach_states(self, k):
+    def reach_states(self, k, only=None):
         """Every (definer, state index) class k can be in: from each of its labels (own, then inherited, nearest
         definition wins), following fall-through, loop, goto and every jump target (a quoted label looked up on k
         itself, or a state offset)."""
-        if k in self.reach:
+        if only is None and k in self.reach:
             return self.reach[k]
         w = self.w
         labels = []
         for d in self.state_owners(k):
-            labels += [lb for lb in w.cls[d].states.order if lb not in labels and ENTRY.match(lb)]
+            labels += [lb for lb in w.cls[d].states.order if lb not in labels and
+                       (ENTRY.match(lb) if only is None else lb == only)]
         todo, seen = [], set()
         for lb in labels:
             r = w.find_label(k, lb)
@@ -240,6 +260,8 @@ class Graph:
                                 todo.append((d, i + int(a)))
                     elif args and re.match(r'^\d+$', args[-1].strip()):
                         todo.append((d, i + int(args[-1])))
+        if only is not None:
+            return sorted(seen)
         self.reach[k] = sorted(seen)
         return self.reach[k]
 
@@ -344,14 +366,14 @@ def damage_of(world, k):
 
 def read_damage(world, pk3):
     """Damage N of every class (decorate.py keeps no Damage): parsed from the DECORATE source text of each class."""
-    z = zipfile.ZipFile(pk3)
+    zs = {short: zipfile.ZipFile(path) for path, short in pack_list(pk3)}
     cache = {}
     for k in world.order:
         a = world.cls[k]
-        path = a.source.split(':', 1)[1]
-        if path not in cache:
-            cache[path] = decorate.strip_comments(z.read(path).decode('latin-1'))
-        t = cache[path]
+        short, path = a.source.split(':', 1)
+        if a.source not in cache:
+            cache[a.source] = decorate.strip_comments(zs[short].read(path).decode('latin-1'))
+        t = cache[a.source]
         m = re.search(r'(?im)^\s*actor\s+' + re.escape(a.name) + r'\b[^{]*\{', t)
         if not m:
             continue
@@ -391,7 +413,7 @@ def category_by_name(world, k):
 
 
 def build(pk3):
-    world = decorate.World([(pk3, 'BD')])
+    world = decorate.World(pack_list(pk3))
     read_damage(world, pk3)
     g = Graph(world, pk3)
     models = modeldef_blocks(pk3)
@@ -400,6 +422,8 @@ def build(pk3):
     import fx_cards
     ph1 = fx_cards.phase1_claims(world, g)      # key -> 'root' | 'exclusive child' (the RicoChet family, phase 1)
     fx_cards.make(world, g, pk3, models, (lights, objects))
+    ph2 = fx_cards.phase2_claims()                # key -> (oneshot | persist, note): phase 2, decorations
+    d2left = fx_cards.STATE.get('decor_left', {})
     fam = {}
     # impacts
     imp_roots = [k for k in world.order if k in IMPACT_ROOTS]
@@ -410,7 +434,8 @@ def build(pk3):
     for k in world.order:
         a = world.cls[k]
         src = a.source.split(':', 1)[1].lower()
-        if src.startswith(DECOR_FILES) or k in g.acs or (a.replaces and a.replaces.lower() in DOOM_THINGS):
+        if src.startswith(DECOR_FILES) or k in g.acs or (a.replaces and a.replaces.lower() in DOOM_THINGS) or \
+                (not a.source.startswith('BD:') and a.replaces):
             dec_roots.append(k)
     for k in g.closure(dec_roots):
         fam.setdefault(k, 'decorations')
@@ -440,7 +465,7 @@ def build(pk3):
             elif fam[k] == 'decorations' and g.spawns.get(k) and (a.replaces or k in g.acs or
                                                                   a.source.lower().split(':', 1)[1].startswith(DECOR_FILES)):
                 cat, why = 'decoration emitter', 'a decoration that spawns (%s)' % why
-        if stays and k not in ph1:
+        if stays and k not in ph1 and k not in ph2:
             why = '%s; %s' % (cat, why)
             cat = 'stays actor'
         fl = world.flags(k)
@@ -454,6 +479,13 @@ def build(pk3):
                           (', ...' if len(sps) > 4 else '')) if sps else '-'
         if k in ph1:
             plan = fx_cards.plan_of(k)
+        elif k in ph2:
+            plan = 'phase 2: taken over by name; %s%s' % (
+                {'persist': 'a loop: an emitter keeps BD\'s own actor while a player could see it'}.get(
+                    ph2[k][0], 'one-shot: BD\'s own actor, made only where a player could see it'),
+                ('; ' + ph2[k][1]) if ph2[k][1] else '')
+        elif k in d2left:
+            plan = 'phase 2: stays BD\'s (%s)' % d2left[k]
         elif cat == 'stays actor':
             plan = 'left to BD (affects play or needs an actor)'
         elif light_shown(lt):
@@ -465,7 +497,7 @@ def build(pk3):
             parent += ' (engine)'
         rows.append({
             'class': a.name, 'key': k, 'family': fam[k], 'category': cat,
-            'phase': '1' if k in ph1 else str(PHASE_OF[cat]),
+            'phase': '1' if k in ph1 else ('2' if k in ph2 else str(PHASE_OF[cat])),
             'owner': 'bd' if cat == 'stays actor' or 'stays BD' in plan or 'BD\'s actor' in plan else 'fx',
             'parent': parent, 'source': a.source, 'replaces': a.replaces or '-', 'flags': ' '.join(flags) or '-',
             'spawn_shape': sp['shape'], 'spawn_spawns': gen_gore.fmt_spawns(sp, world),
@@ -498,7 +530,7 @@ def write_table(rows, pk3, path=None):
     p = path or os.path.join(OUT, 'fx_takeover_table.txt')
     with open(p, 'w', encoding='utf-8', newline='\n') as f:
         f.write('# RSQ FX takeover table -- GENERATED by Gore/tools/gen_fx.py from %s. Never hand-edit.\n'
-                % os.path.basename(pk3))
+                % pack_names(pk3))
         f.write('# One row per class of the three families (impacts, decorations, fx), tab-separated. owner: fx = RSQ FX\n')
         f.write('#   takes it over in `phase`, bd = it stays BD\'s actor (`stays` says why). Never a class RSQ Gore or RSQ Score claims.\n')
         f.write('# spawn_shape / spawn_spawns / death_spawns: as Gore/generated/takeover_table.txt (fall-through path only).\n')
@@ -515,7 +547,7 @@ def write_summary(world, rows, skipped, pk3, lightinfo, path=None):
     L = []
     w = L.append
     lights, objects = lightinfo
-    w('RSQ FX takeover summary -- GENERATED by Gore/tools/gen_fx.py from %s. Never hand-edit.' % os.path.basename(pk3))
+    w('RSQ FX takeover summary -- GENERATED by Gore/tools/gen_fx.py from %s. Never hand-edit.' % pack_names(pk3))
     w('Classes read: %d. Table rows: %d. Skipped (claimed by RSQ Gore or RSQ Score): %d.' % (
         len(world.cls), len(rows), len(skipped)))
     w('')
@@ -592,13 +624,14 @@ def generate(pk3, root=GORE):
 
 
 def main(argv):
-    if len(argv) != 2:
+    if len(argv) not in (2, 3, 4):
         print(__doc__.strip().split('\n\n')[1])
         return 2
-    if not os.path.isfile(argv[1]):
-        print('gen_fx: no such pk3: ' + argv[1])
-        return 2
-    out, rows = generate(argv[1])
+    for p in argv[1:]:
+        if not os.path.isfile(p):
+            print('gen_fx: no such pk3: ' + p)
+            return 2
+    out, rows = generate(tuple(argv[1:]))
     for p in out:
         print('wrote %s' % os.path.relpath(p, os.path.dirname(GORE)))
     print('%d rows' % len(rows))
