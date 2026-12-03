@@ -68,7 +68,7 @@ class RSQTR_Ghost play
 	int litPlace, litUntil;        // Show On My Body: PLACES index, lit while level.maptime < litUntil
 	int demoMesh;                  // as meshState, for Show Me (kept apart so the tip's own first look is unchanged)
 
-	static bool Done() { let c = CVar.FindCVar("rsqtr_tip_holster"); return !c || c.GetBool(); }
+	static bool Done() { let c = RSQTR_CvKeep.Find("rsqtr_tip_holster"); return !c || c.GetBool(); }
 	static bool Dbg(PlayerInfo p) { return RSQTR_Rig.Flag("rsqtr_messages", p, false); }
 
 	// ---- the console player's tic (RSQTR_Rig.WorldTick, after DrawMarkers) ----------------------------------------------
@@ -429,7 +429,7 @@ class RSQTR_Ghost play
 			String now = rig.lastPut[n * RSQTR_Region.N + r];
 			String old = r < was.Size() ? was[r] : "";
 			if (now == "" || now ~== old) continue;
-			CVar.FindCVar("rsqtr_tip_holster").SetBool(true);
+			RSQTR_CvKeep.Find("rsqtr_tip_holster").SetBool(true);
 			if (Dbg(pmo.player))
 				Console.Printf("T_GHOST t%d stop: holstered by hand (%s hand): %s into %s; rsqtr_tip_holster set, the tip never shows again",
 					level.maptime, h ? "off" : "main", now, RSQTR_Region.NAMES[r]);
@@ -476,7 +476,7 @@ class RSQTR_GhostHand : RSQTR_Marker
 		}
 		Vector3 sc = (-1, 1, 1), ofs = (0, -24, -10);
 		// the left controller's model is mirrored: the main hand is the left one when left-handed (Pose, above)
-		let cu = CVar.FindCVar("vr_vunits_per_meter"), cw = CVar.FindCVar("vr_weaponScale");
+		let cu = RSQTR_CvKeep.Find("vr_vunits_per_meter"), cw = RSQTR_CvKeep.Find("vr_weaponScale");
 		double cm = (cu ? cu.GetFloat() : 34.0) * 0.01;
 		double k = cm * (cw ? cw.GetFloat() : 1.0);
 		Vector3 R = RSQTR_HeldShow.Turn(ya, pi, ro, (1, 0, 0)), U = RSQTR_HeldShow.Turn(ya, pi, ro, (0, 1, 0)), B = RSQTR_HeldShow.Turn(ya, pi, ro, (0, 0, 1));

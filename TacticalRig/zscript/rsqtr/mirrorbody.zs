@@ -215,7 +215,7 @@ class RSQTR_HeldShow : Actor
 		let w = off ? p.OffhandWeapon : p.ReadyWeapon;
 		bool rev = (off != RSQTR_Body.LeftHanded()) && (!w || !w.bNoAutoReverse);
 
-		let cu = CVar.FindCVar("vr_vunits_per_meter"), cw = CVar.FindCVar("vr_weaponScale");
+		let cu = RSQTR_CvKeep.Find("vr_vunits_per_meter"), cw = RSQTR_CvKeep.Find("vr_weaponScale");
 		double cm = (cu ? cu.GetFloat() : 34.0) * 0.01;    // map units per HUD model unit
 		double k = cm * (cw ? cw.GetFloat() : 1.0);
 
@@ -245,5 +245,5 @@ class RSQTR_HeldShow : Actor
 		bINVISIBLE = false;
 	}
 
-	static double CVarF(String n) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : 0; }
+	static double CVarF(String n) { let c = RSQTR_CvKeep.Find(n); return c ? c.GetFloat() : 0; }
 }

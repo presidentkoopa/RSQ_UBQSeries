@@ -55,7 +55,7 @@ class RSQTR_Fit
 	// A class named in rsqtr_icon_flip (space-separated, any case) is shown turned round.
 	static bool Listed(String c, PlayerInfo p)
 	{
-		let cv = CVar.GetCVar("rsqtr_icon_flip", p);
+		let cv = RSQTR_CvKeep.Get("rsqtr_icon_flip", p);
 		if (!cv) return false;
 		String l = " " .. cv.GetString().MakeLower() .. " ";
 		String n = " " .. c.MakeLower() .. " ";

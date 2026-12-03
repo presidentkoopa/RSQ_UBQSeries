@@ -325,7 +325,7 @@ class RSQTR_RSQDownJoin : Service
 		let pmo = PlayerPawn(objectArg);
 		if (!pmo || !pmo.player) return 0;
 		let p = pmo.player;
-		let dc = CVar.FindCVar("rsqsm_debug");     // RSQ SlowMo's debug log
+		let dc = RSQTR_CvKeep.Find("rsqsm_debug");     // RSQ SlowMo's debug log
 		bool msg = dc && dc.GetBool();
 		if (!RSQTR_Rig.Flag("rsqtr_cig", p, false))
 		{

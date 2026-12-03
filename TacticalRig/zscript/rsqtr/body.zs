@@ -52,7 +52,7 @@ class RSQTR_Body play
 	// out of reach the moment either is changed.
 	static clearscope double Upm()
 	{
-		let c = CVar.FindCVar("vr_vunits_per_meter");
+		let c = RSQTR_CvKeep.Find("vr_vunits_per_meter");
 		double v = c ? c.GetFloat() : 34.0;
 		return v > 0 ? v : 34.0;
 	}
@@ -91,7 +91,7 @@ class RSQTR_Body play
 		if (level.maptime < settleUntil) { yaw = a; turns.Prime(a, h0, h1); return; }
 		// The tracking space turned (snap, smooth, or a teleport's new facing): the body turns with it, exactly
 		// (RSQTR_TurnKeeper, 11-03). Never paused: a snap while looking down at a holster still carries the holsters round.
-		let sn = CVar.FindCVar("vr_snapTurn");
+		let sn = RSQTR_CvKeep.Find("vr_snapTurn");
 		yaw += turns.Step(a, h0, h1, pmo.AttackPitch, pmo.OffhandPitch, level.maptime, sn ? sn.GetFloat() : 45.0);
 		let p = pmo.player;
 		double down = RSQTR_Rig.Num("rsqtr_body_down", p, 25.0);
@@ -279,7 +279,7 @@ class RSQTR_Body play
 
 	void UpdateSeat(PlayerPawn pmo)
 	{
-		let c = CVar.FindCVar("rsqtr_seated");
+		let c = RSQTR_CvKeep.Find("rsqtr_seated");
 		double h = pmo.HmdPosition.y;
 		// this mod's own Seated row (rsqtr_seated) decides
 		seatOn = c && c.GetBool() && h > 0.3;     // no headset height read: the standing rule
@@ -301,14 +301,14 @@ class RSQTR_Body play
 	{
 		let p = pmo.player;
 		if (!p) return pmo.pos.z;
-		let cb = CVar.FindCVar("vr_crouch_use_button");
+		let cb = RSQTR_CvKeep.Find("vr_crouch_use_button");
 		if (!cb || cb.GetBool()) return p.viewz - StandEyeHeight(pmo);
 		return p.viewz - EyeUnits(pmo, pmo.HmdPosition.y);
 	}
 
 	static double EyeUnits(PlayerPawn pmo, double metres)
 	{
-		let ha = CVar.FindCVar("vr_height_adjust");
+		let ha = RSQTR_CvKeep.Find("vr_height_adjust");
 		return (metres + (ha ? ha.GetFloat() : 0)) * Upm() / Ps();
 	}
 
@@ -368,7 +368,7 @@ class RSQTR_Body play
 	// A local cvar, read only for local feedback (rumble), never for the playsim.
 	static bool LeftHanded()
 	{
-		let cv = CVar.FindCVar("vr_control_scheme");
+		let cv = RSQTR_CvKeep.Find("vr_control_scheme");
 		return cv && cv.GetInt() >= 10;
 	}
 
@@ -796,7 +796,7 @@ class RSQTR_Buzzer : Actor
 	static void Start(Actor who, int hand, double strength, int tics, int after = 0)
 	{
 		if (!who || !who.player || who.player != players[consoleplayer]) return;
-		let cv = CVar.GetCVar("rsqtr_haptics", who.player);
+		let cv = RSQTR_CvKeep.Get("rsqtr_haptics", who.player);
 		if (cv && !cv.GetBool()) return;
 		let q = RSQTR_Buzzer(Actor.Spawn("RSQTR_Buzzer", who.pos));
 		if (!q) return;

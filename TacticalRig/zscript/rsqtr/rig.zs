@@ -284,9 +284,55 @@ class RSQTR_Rig : EventHandler
 	bool HandBusy(int h) const { return (h == 0 || h == 1) && hoverR[h] >= 0; }
 
 	// ---- settings ----------------------------------------------------------------
-	static double Num(String n, PlayerInfo p, double d) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : d; }
-	static int Opt(String n, PlayerInfo p, int d) { let c = CVar.GetCVar(n, p); return c ? c.GetInt() : d; }
-	static bool Flag(String n, PlayerInfo p, bool d) { let c = CVar.GetCVar(n, p); return c ? c.GetBool() : d; }
+	static double Num(String n, PlayerInfo p, double d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static int Opt(String n, PlayerInfo p, int d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetInt() : d; }
+	static bool Flag(String n, PlayerInfo p, bool d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+
+	// THE SETTINGS' CVAR OBJECTS, KEPT (performance, 2026-12-03). A setting read by name (CVar.GetCVar) cost 0.5-0.9 us on the
+	// interpreted engine with the series' load order (Linux rig, 2026-12-03: the name is looked up among every cvar each
+	// time), and the rig read about 300 by name a tic, 56 of them first building the name with String.Format (Settings below:
+	// 0.25 ms a tic in a fight on its own). The object GetCVar answers for a name and a player is the same object every time
+	// while that player's pawn lives: a server setting is the engine's one cvar for the session, a user setting that player's
+	// own userinfo copy (written in place when the setting changes; carried over on a respawn, which brings a new pawn).
+	// So, for the CONSOLE PLAYER only, the object is looked up once and kept, and its value is still read at every ask, as
+	// before: the same value at the same moment. Kept per pawn (a new pawn: everything is looked up afresh); a name with no
+	// cvar is never kept (asked by name again every time), nor is a string cvar (a cvar made at the console with `set` is a
+	// string cvar, the only kind `unset` can delete: a kept object is never deleted under us); transient (after a load, looked
+	// up again). Any other player, or no pawn: by name, exactly as Flag / Num / Opt. Instance code of the rig uses FlagC /
+	// NumC / OptC; the statics go through RSQTR_CvKeep (tools/cvkeep), the same rule kept in a service.
+	const CV_MAX = 192;
+	private transient Map<Name, int> cvIdx;
+	private transient CVar cvPtr[CV_MAX];
+	private transient int cvN;
+	private transient Actor cvMo;
+	CVar CvC(Name n, PlayerInfo p)
+	{
+		if (!p || p != players[consoleplayer] || !p.mo) return CVar.GetCVar(n, p);
+		if (cvMo != p.mo) { cvIdx.Clear(); cvN = 0; cvMo = p.mo; }
+		bool ok; int i;
+		[i, ok] = cvIdx.CheckValue(n);
+		if (ok) return cvPtr[i];
+		let c = CVar.GetCVar(n, p);
+		if (c && cvN < CV_MAX && c.GetRealType() != CVar.CVAR_String) { cvIdx.Insert(n, cvN); cvPtr[cvN] = c; cvN++; }
+		return c;
+	}
+	double NumC(Name n, PlayerInfo p, double d) { let c = CvC(n, p); return c ? c.GetFloat() : d; }
+	int OptC(Name n, PlayerInfo p, int d) { let c = CvC(n, p); return c ? c.GetInt() : d; }
+	bool FlagC(Name n, PlayerInfo p, bool d) { let c = CvC(n, p); return c ? c.GetBool() : d; }
+	// the places' setting names ("rsqtr_r%d_f" / "_l" / "_u" / "_rad"), built once instead of every tic
+	private transient Name nmF[RSQTR_Region.N], nmL[RSQTR_Region.N], nmU[RSQTR_Region.N], nmR[RSQTR_Region.N];
+	private transient bool nmOk;
+	private void RegionNames()
+	{
+		nmOk = true;
+		for (int r = 0; r < RSQTR_Region.N; r++)
+		{
+			nmF[r] = String.Format("rsqtr_r%d_f", r);
+			nmL[r] = String.Format("rsqtr_r%d_l", r);
+			nmU[r] = String.Format("rsqtr_r%d_u", r);
+			nmR[r] = String.Format("rsqtr_r%d_rad", r);
+		}
+	}
 
 	// THE PLACES' SETTINGS, READ ONCE A TIC (the runtime audit, 10-27: building "rsqtr_r%d_f" names
 	// and looking each up, 11 places x 2 hands x several loops every tic, made the rig the suite's
@@ -299,14 +345,15 @@ class RSQTR_Rig : EventHandler
 		int who = p ? p.mo.PlayerNumber() : -1;
 		if (cOk && cTic == level.maptime && cWho == who) return;
 		cOk = true; cTic = level.maptime; cWho = who;
-		double reach = Num("rsqtr_reach", p, 1.0) * BodyScale(p);
+		double reach = NumC('rsqtr_reach', p, 1.0) * BodyScaleC(p);
+		if (!nmOk) RegionNames();
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			if (RSQTR_Region.Retired(r)) { cF[r] = 0; cL[r] = 0; cU[r] = 0; cR[r] = 0; continue; }
-			cF[r] = Num(String.Format("rsqtr_r%d_f", r), p, RSQTR_Region.DF[r]);
-			cL[r] = Num(String.Format("rsqtr_r%d_l", r), p, RSQTR_Region.DL[r]);
-			cU[r] = Num(String.Format("rsqtr_r%d_u", r), p, RSQTR_Region.DU[r]);
-			cR[r] = Num(String.Format("rsqtr_r%d_rad", r), p, RSQTR_Region.DR[r]) * reach;
+			cF[r] = NumC(nmF[r], p, RSQTR_Region.DF[r]);
+			cL[r] = NumC(nmL[r], p, RSQTR_Region.DL[r]);
+			cU[r] = NumC(nmU[r], p, RSQTR_Region.DU[r]);
+			cR[r] = NumC(nmR[r], p, RSQTR_Region.DR[r]) * reach;
 		}
 		SeatedDefaults(p);
 		// the keyring's "left" is toward the off hand (RSQTR_Region.DL's note)
@@ -324,8 +371,8 @@ class RSQTR_Rig : EventHandler
 	private transient String seatSaid;
 	private void SeatedDefaults(PlayerInfo p)
 	{
-		bool seatedProf = Opt("rsqtr_profile_active", p, 1) >= 3;
-		bool dbg = p && p == players[consoleplayer] && Flag("rsqtr_messages", p, false);
+		bool seatedProf = OptC("rsqtr_profile_active", p, 1) >= 3;
+		bool dbg = p && p == players[consoleplayer] && FlagC("rsqtr_messages", p, false);
 		String moved = "", kept = "";
 		if (seatedProf)
 		{
@@ -341,7 +388,7 @@ class RSQTR_Rig : EventHandler
 			}
 		}
 		if (!dbg) return;
-		String said = seatedProf ? String.Format("profile %d: seated defaults (f l u, x%.2f):%s; kept as moved by hand:%s", Opt("rsqtr_profile_active", p, 1),
+		String said = seatedProf ? String.Format("profile %d: seated defaults (f l u, x%.2f):%s; kept as moved by hand:%s", OptC("rsqtr_profile_active", p, 1),
 			BodyScale(p), moved == "" ? " none" : moved, kept == "" ? " none" : kept) : "standing profile: standing defaults";
 		if (said == seatSaid || (seatSaid == "" && !seatedProf)) return;
 		seatSaid = said;
@@ -374,7 +421,7 @@ class RSQTR_Rig : EventHandler
 	Vector3 DownLift(PlayerPawn pmo, Vector3 at)
 	{
 		if (!pmo || !pmo.player || pmo.ViewHeight >= pmo.Default.ViewHeight * 0.95) return at;
-		if (!Flag("rsqtr_down_lift", pmo.player, true)) return at;
+		if (!FlagC("rsqtr_down_lift", pmo.player, true)) return at;
 		double low = 0;
 		for (int i = 0; i < RSQTR_Region.N; i++) if (!RSQTR_Region.Retired(i) && cU[i] < low) low = cU[i];
 		if (low >= 0) return at;
@@ -408,7 +455,7 @@ class RSQTR_Rig : EventHandler
 		double want = 0;
 		Vector3 base = (0, 0, 0);
 		double dm = -1;
-		if (Flag("rsqtr_pouch_reach", p, true) && RegionLive(pmo, RSQTR_Region.POUCH) && !Flag("rsqtr_edit", p, false))
+		if (FlagC("rsqtr_pouch_reach", p, true) && RegionLive(pmo, RSQTR_Region.POUCH) && !FlagC("rsqtr_edit", p, false))
 		{
 			double keep = pouchShift;
 			pouchShift = 0;
@@ -430,7 +477,7 @@ class RSQTR_Rig : EventHandler
 		double step = len3m(pmo) * POUCH_REACH_STEP;
 		if (pouchShift < want) pouchShift = min(want, pouchShift + step);
 		else if (pouchShift > want) pouchShift = max(want, pouchShift - step);
-		if (Flag("rsqtr_messages", p, false) && abs(pouchShift - pouchSaidShift) > 0.0001)
+		if (FlagC("rsqtr_messages", p, false) && abs(pouchShift - pouchSaidShift) > 0.0001)
 		{
 			pouchSaidShift = pouchShift;
 			double f, l, u;
@@ -459,10 +506,16 @@ class RSQTR_Rig : EventHandler
 		double eye = Num("rsqtr_eye_m", p, 0);
 		return eye > 0.8 ? clamp(eye / REF_EYE, 0.7, 1.3) : 1.0;
 	}
+	// the same, the setting through the kept cvar (CvC)
+	double BodyScaleC(PlayerInfo p)
+	{
+		double eye = NumC('rsqtr_eye_m', p, 0);
+		return eye > 0.8 ? clamp(eye / REF_EYE, 0.7, 1.3) : 1.0;
+	}
 
 	Vector3 BodyPoint(PlayerPawn pmo, double f, double l, double u)
 	{
-		double k = BodyScale(pmo.player);
+		double k = BodyScaleC(pmo.player);
 		f *= k; l *= k; u *= k;
 		if (body && body.primed) return body.At(pmo, f, l, u);
 		RSQTR_Body tmp = new("RSQTR_Body");
@@ -496,7 +549,7 @@ class RSQTR_Rig : EventHandler
 		let p = pmo.player;
 		Settings(p);
 		int fr = RSQTR_Region.FLARE;
-		bool seatedProf = Opt("rsqtr_profile_active", p, 1) >= 3;
+		bool seatedProf = OptC("rsqtr_profile_active", p, 1) >= 3;
 		double df = seatedProf ? RSQTR_Region.STORCH_F : RSQTR_Region.TORCH_F;
 		double dl = seatedProf ? RSQTR_Region.STORCH_L : RSQTR_Region.TORCH_L;
 		double du = seatedProf ? RSQTR_Region.STORCH_U : RSQTR_Region.TORCH_U;
@@ -578,8 +631,8 @@ class RSQTR_Rig : EventHandler
 	// The saber's own switches (server cvars, read by name): a second saber at all, and not "one only".
 	static bool SecondSaberAllowed()
 	{
-		let d = CVar.FindCVar("ubqs_dual");
-		let m = CVar.FindCVar("ubqs_dual_mode");
+		let d = RSQTR_CvKeep.Find("ubqs_dual");
+		let m = RSQTR_CvKeep.Find("ubqs_dual_mode");
 		return (!d || d.GetBool()) && (!m || m.GetInt() != 0);
 	}
 
@@ -626,7 +679,7 @@ class RSQTR_Rig : EventHandler
 	static bool FlareHolsterOn(PlayerInfo p)
 	{
 		if (!Flag("rsqtr_flare_holster", p, true) || !FlareLoaded()) return false;
-		let c = CVar.FindCVar("rsqff_on");
+		let c = RSQTR_CvKeep.Find("rsqff_on");
 		return !c || c.GetBool();
 	}
 	// a whip that stays out of the gun holsters: the holster is on for its owner
@@ -644,7 +697,7 @@ class RSQTR_Rig : EventHandler
 		let p = pmo.player;
 		if (w && p.ReadyWeapon == w) return 0;
 		if (w && p.OffhandWeapon == w) return 1;
-		let cv = CVar.GetCVar("rsqwp_whip_hand", p);
+		let cv = RSQTR_CvKeep.Get("rsqwp_whip_hand", p);
 		return (cv && cv.GetInt() == 1) ? 1 : 0;
 	}
 	static bool WhipInHand(PlayerPawn pmo)
@@ -700,7 +753,7 @@ class RSQTR_Rig : EventHandler
 	static Weapon EmptyHand(PlayerPawn pmo)
 	{
 		String want = "";
-		let cv = CVar.GetCVar("rsqtr_empty", pmo.player);
+		let cv = RSQTR_CvKeep.Get("rsqtr_empty", pmo.player);
 		if (cv) want = cv.GetString();
 		if (want != "")
 		{
@@ -747,7 +800,7 @@ class RSQTR_Rig : EventHandler
 
 	private ui void Refresh(String cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
-		let cv = CVar.GetCVar(cvn, me);
+		let cv = RSQTR_CvKeep.Get(cvn, me);
 		String s = cv ? cv.GetString() : def;
 		if (s == from) return;
 		from = s;
@@ -785,7 +838,7 @@ class RSQTR_Rig : EventHandler
 				double eye = pmo.HmdPosition.y;
 				if (eye > 0.8 && eye < 2.3)
 				{
-					CVar.FindCVar("rsqtr_eye_m").SetFloat(eye);     // this machine's own setting (GetCVar with a player is that player's copy)
+					RSQTR_CvKeep.Find("rsqtr_eye_m").SetFloat(eye);     // this machine's own setting (GetCVar with a player is that player's copy)
 					pmo.A_Print(String.Format("Tactical Rig: eye height %.2f m (rig scaled %.0f%%)", eye, 100 * clamp(eye / REF_EYE, 0.7, 1.3)), 0);
 				}
 				else pmo.A_Print("Tactical Rig: stand up straight and try again (no headset height read)", 0);
@@ -827,7 +880,7 @@ class RSQTR_Rig : EventHandler
 	private void Profile(Actor who, int k, bool save)
 	{
 		if (k < 1 || k > 4) return;
-		let pc = CVar.FindCVar(String.Format("rsqtr_profile%d", k));
+		let pc = RSQTR_CvKeep.Find(String.Format("rsqtr_profile%d", k));
 		if (!pc) return;
 		if (save)
 		{
@@ -837,11 +890,11 @@ class RSQTR_Rig : EventHandler
 				if (r) txt = txt .. "|";
 				if (RSQTR_Region.Retired(r)) continue;
 				txt = txt .. String.Format("%.3f,%.3f,%.3f,%.3f",
-					CVar.FindCVar(String.Format("rsqtr_r%d_f", r)).GetFloat(), CVar.FindCVar(String.Format("rsqtr_r%d_l", r)).GetFloat(),
-					CVar.FindCVar(String.Format("rsqtr_r%d_u", r)).GetFloat(), CVar.FindCVar(String.Format("rsqtr_r%d_rad", r)).GetFloat());
+					RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_f", r)).GetFloat(), RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_l", r)).GetFloat(),
+					RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r)).GetFloat(), RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_rad", r)).GetFloat());
 			}
 			pc.SetString(txt);
-			CVar.FindCVar("rsqtr_profile_active").SetInt(k);
+			RSQTR_CvKeep.Find("rsqtr_profile_active").SetInt(k);
 			if (who) who.A_Print(String.Format("Tactical Rig: holsters saved to %s", ProfileName(k)), 0);
 			return;
 		}
@@ -860,16 +913,16 @@ class RSQTR_Rig : EventHandler
 				if (r == RSQTR_Region.KEYRING)
 				{
 					static const String KR[] = { "f", "l", "u", "rad" };
-					for (int j = 0; j < 4; j++) CVar.FindCVar(String.Format("rsqtr_r%d_%s", r, KR[j])).ResetToDefault();
+					for (int j = 0; j < 4; j++) RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_%s", r, KR[j])).ResetToDefault();
 				}
 				continue;
 			}
-			CVar.FindCVar(String.Format("rsqtr_r%d_f", r)).SetFloat(f[0].ToDouble());
-			CVar.FindCVar(String.Format("rsqtr_r%d_l", r)).SetFloat(f[1].ToDouble());
-			CVar.FindCVar(String.Format("rsqtr_r%d_u", r)).SetFloat(f[2].ToDouble());
-			CVar.FindCVar(String.Format("rsqtr_r%d_rad", r)).SetFloat(f[3].ToDouble());
+			RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_f", r)).SetFloat(f[0].ToDouble());
+			RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_l", r)).SetFloat(f[1].ToDouble());
+			RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r)).SetFloat(f[2].ToDouble());
+			RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_rad", r)).SetFloat(f[3].ToDouble());
 		}
-		CVar.FindCVar("rsqtr_profile_active").SetInt(k);
+		RSQTR_CvKeep.Find("rsqtr_profile_active").SetInt(k);
 		if (who) who.A_Print(String.Format("Tactical Rig: holsters loaded from %s", ProfileName(k)), 0);
 	}
 
@@ -950,7 +1003,7 @@ class RSQTR_Rig : EventHandler
 		String owner = r == RSQTR_Hooks.ShieldHolster(pmo) ? "SSQ_ShieldSaw" : lockCls[pmo.PlayerNumber() * RSQTR_Region.N + r];
 		if (owner == "") owner = Content(pmo, r);
 		ShowRule(pmo, r, RULE_REFUSE, owner);
-		if (Flag("rsqtr_messages", pmo.player, false))
+		if (FlagC("rsqtr_messages", pmo.player, false))
 			Console.Printf("T_ASSIGN t%d: %s may not go into %s (assigned to %s, holding %s)", level.maptime, cls, RSQTR_Region.NAMES[r],
 				lockCls[pmo.PlayerNumber() * RSQTR_Region.N + r], Content(pmo, r));
 	}
@@ -972,7 +1025,7 @@ class RSQTR_Rig : EventHandler
 		if (!pmo || pmo.player != players[consoleplayer]) return;
 		RSQTR_Buzzer.Refuse(pmo, h);
 		pmo.A_StartSound("*usefail", CHAN_AUTO, CHANF_LOCAL, 0.8);
-		if (Flag("rsqtr_messages", pmo.player, false)) Console.Printf("T_REFUSE t%d hand %d: double pulse and *usefail", level.maptime, h);
+		if (FlagC("rsqtr_messages", pmo.player, false)) Console.Printf("T_REFUSE t%d hand %d: double pulse and *usefail", level.maptime, h);
 	}
 	// The gun the hand holds would be refused at gun holster r (Holster / HolsterOff's own tests, run where the press is
 	// made): its class, or "" when it may go in.
@@ -1100,7 +1153,7 @@ class RSQTR_Rig : EventHandler
 				for (int k = 0; k < RSQTR_Region.N; k++)
 				{
 					if (!HandsBack(lockCls[n * RSQTR_Region.N + k])) continue;
-					if (Flag("rsqtr_messages", players[n], false))
+					if (FlagC("rsqtr_messages", players[n], false))
 						Console.Printf("T_AXE t%d: no axes left: %s is unassigned (it was the axe's)", level.maptime, RSQTR_Region.NAMES[k]);
 					if (n == consoleplayer && IsGunRegion(k)) ShowRule(pmo, k, RULE_FREE, lockCls[n * RSQTR_Region.N + k]);
 					lockCls[n * RSQTR_Region.N + k] = "";
@@ -1123,7 +1176,7 @@ class RSQTR_Rig : EventHandler
 		String x = IsGunRegion(r) ? lockCls[pmo.PlayerNumber() * RSQTR_Region.N + r] : "";
 		if (!HandsBack(x)) x = "";
 		if (x != "") ShowRule(pmo, r, RULE_REFUSE, x);
-		if (Flag("rsqtr_messages", pmo.player, false))
+		if (FlagC("rsqtr_messages", pmo.player, false))
 		{
 			if (x != "")
 			{
@@ -1166,7 +1219,7 @@ class RSQTR_Rig : EventHandler
 	{
 		if (!pmo || pmo.player != players[consoleplayer] || r < 0 || r >= RSQTR_Region.N) return;
 		ruleTic[r] = level.maptime + 1; ruleKind[r] = kind; ruleCls[r] = cls;
-		if (Flag("rsqtr_messages", pmo.player, false))
+		if (FlagC("rsqtr_messages", pmo.player, false))
 			Console.Printf("T_RULE t%d %s at %s, picture %s", level.maptime, kind == RULE_ASSIGN ? "assign (bright)" : kind == RULE_REFUSE ? "refuse (red)" : "free (white)",
 				RSQTR_Region.NAMES[r], cls == "" ? "(none)" : cls);
 	}
@@ -1306,7 +1359,7 @@ class RSQTR_Rig : EventHandler
 		streakTo = home;
 		streakFrom = RSQTR_Body.Hand(pmo, h & 1);
 		streakLast = streakFrom;
-		if (Flag("rsqtr_messages", pmo.player, false))
+		if (FlagC("rsqtr_messages", pmo.player, false))
 			Console.Printf("T_STREAK t%d from the %s hand (%.0f %.0f %.0f) to %s", level.maptime, h ? "off" : "main", streakFrom.x, streakFrom.y, streakFrom.z, RSQTR_Region.NAMES[home]);
 	}
 	private void StreakTick(PlayerPawn pmo)
@@ -1333,7 +1386,7 @@ class RSQTR_Rig : EventHandler
 			level.SpawnParticle(pp);
 		}
 		streakLast = head;
-		if (age == STREAK_TICS && Flag("rsqtr_messages", pmo.player, false))
+		if (age == STREAK_TICS && FlagC("rsqtr_messages", pmo.player, false))
 			Console.Printf("T_STREAK t%d arrived at %s (%.0f %.0f %.0f)", level.maptime, RSQTR_Region.NAMES[streakTo], to.x, to.y, to.z);
 	}
 
@@ -1354,7 +1407,7 @@ class RSQTR_Rig : EventHandler
 			bool ok = r == RSQTR_Hooks.SawSlot(pmo);
 			if (ok) { sawMount[pmo.PlayerNumber()] = true; pmo.A_StartSound("rsqtr/holster", CHAN_AUTO, CHANF_LOCAL, 0.8); }
 			else RefuseFeel(pmo, 0);
-			if (Flag("rsqtr_messages", pmo.player, false))
+			if (FlagC("rsqtr_messages", pmo.player, false))
 				Console.Printf("T_ASSIGN t%d: web: the ShieldSaw %s %s", level.maptime, ok ? "is mounted on" : "refused, it mounts only on the off shoulder, not", RSQTR_Region.NAMES[r]);
 			return;
 		}
@@ -1363,14 +1416,14 @@ class RSQTR_Rig : EventHandler
 		if (!w || IsSaber(w) || RSQTR_Cig.IsProp(w) || HomeWhip(w) || w == EmptyHand(pmo)) return;
 		if (OwnHome(cls))
 		{
-			if (Flag("rsqtr_messages", pmo.player, false)) Console.Printf("T_ASSIGN t%d: web: %s refused, it has its own home", level.maptime, cls);
+			if (FlagC("rsqtr_messages", pmo.player, false)) Console.Printf("T_ASSIGN t%d: web: %s refused, it has its own home", level.maptime, cls);
 			RefuseFeel(pmo, 0);
 			return;
 		}
 		let p = pmo.player;
 		if (r == RSQTR_Hooks.ShieldHolster(pmo))
 		{
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_ASSIGN t%d: web: %s refused, %s is the ShieldSaw's", level.maptime, cls, RSQTR_Region.NAMES[r]);
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_ASSIGN t%d: web: %s refused, %s is the ShieldSaw's", level.maptime, cls, RSQTR_Region.NAMES[r]);
 			return;
 		}
 		int n = pmo.PlayerNumber();
@@ -1386,7 +1439,7 @@ class RSQTR_Rig : EventHandler
 		bool inOff = p.OffhandWeapon && MainOf(p.OffhandWeapon.GetClassName()) ~== cls;
 		if (!inMain && !inOff) { lastPut[base + r] = cls; lastPair[base + r] = false; }
 		pmo.A_StartSound("rsqtr/holster", CHAN_AUTO, CHANF_LOCAL, 0.8);
-		if (Flag("rsqtr_messages", p, false))
+		if (FlagC("rsqtr_messages", p, false))
 			Console.Printf("T_ASSIGN t%d: web: %s assigned to %s%s%s", level.maptime, cls, RSQTR_Region.NAMES[r],
 				(inMain || inOff) ? String.Format(", kept in the %s hand (it goes there when you holster it)", inMain ? "main" : "off") : " and holstered there",
 				(was != "" && !(was ~== cls)) ? String.Format(" (%s loses it)", was) : "");
@@ -1406,7 +1459,7 @@ class RSQTR_Rig : EventHandler
 			if (r < 0) continue;
 			int k = n * RSQTR_Region.N + r;
 			if (lockCls[k] == "" && lastPut[k] == "") continue;
-			if (Flag("rsqtr_messages", players[n], false))
+			if (FlagC("rsqtr_messages", players[n], false))
 				Console.Printf("T_ASSIGN t%d: %s is the ShieldSaw's: %s loses it", level.maptime, RSQTR_Region.NAMES[r], lockCls[k] != "" ? lockCls[k] : lastPut[k]);
 			lockCls[k] = ""; lastPut[k] = ""; lastPair[k] = false;
 		}
@@ -1419,7 +1472,7 @@ class RSQTR_Rig : EventHandler
 		if (cls ~== "SSQ_ShieldSaw")
 		{
 			sawMount[pmo.PlayerNumber()] = false;
-			if (Flag("rsqtr_messages", pmo.player, false)) Console.Printf("T_ASSIGN t%d: web: the ShieldSaw is no longer mounted", level.maptime);
+			if (FlagC("rsqtr_messages", pmo.player, false)) Console.Printf("T_ASSIGN t%d: web: the ShieldSaw is no longer mounted", level.maptime);
 			return;
 		}
 		int base = pmo.PlayerNumber() * RSQTR_Region.N;
@@ -1428,7 +1481,7 @@ class RSQTR_Rig : EventHandler
 			if (lockCls[base + k] ~== cls) lockCls[base + k] = "";
 			if (IsGunRegion(k) && lastPut[base + k] ~== cls) { lastPut[base + k] = ""; lastPair[base + k] = false; }
 		}
-		if (Flag("rsqtr_messages", pmo.player, false)) Console.Printf("T_ASSIGN t%d: %s: %s cleared (no holster)", level.maptime, byHand ? "by hand" : "web", cls);
+		if (FlagC("rsqtr_messages", pmo.player, false)) Console.Printf("T_ASSIGN t%d: %s: %s cleared (no holster)", level.maptime, byHand ? "by hand" : "web", cls);
 	}
 	// A LOCKED GUN GOES HOME. The hand holding gun cls at gun holster r, cls locked to holster home (not r): cls goes into
 	// home, and r's gun (if any) comes out to that hand as a draw. A gun someone put in home meanwhile goes into r, so no
@@ -1447,7 +1500,7 @@ class RSQTR_Rig : EventHandler
 		lastPut[base + home] = cls; lastPair[base + home] = false;
 		lastPut[base + r] = (atHome != "" && !(atHome ~== cls)) ? atHome : "";
 		lastPair[base + r] = false;
-		if (Flag("rsqtr_messages", pmo.player, false))
+		if (FlagC("rsqtr_messages", pmo.player, false))
 			Console.Printf("T_LOCK t%d: %s is locked to %s: it goes there, not to %s%s", level.maptime, cls, RSQTR_Region.NAMES[home], RSQTR_Region.NAMES[r],
 				outW ? String.Format(" (%s comes out)", outW.GetClassName()) : "");
 		return outW;
@@ -1503,7 +1556,7 @@ class RSQTR_Rig : EventHandler
 			class<Weapon> rc = rn;
 			String hn = "RSQGN_Handler";
 			class<StaticEventHandler> hc = hn;
-			let c1 = CVar.FindCVar("rsg_rsq_nade"), c2 = CVar.FindCVar("rsqgn_replace_bd");
+			let c1 = RSQTR_CvKeep.Find("rsg_rsq_nade"), c2 = RSQTR_CvKeep.Find("rsqgn_replace_bd");
 			bool yield = (c1 && c1.GetInt() != 0) || (c2 && c2.GetInt() != 0);
 			if (rc && hc && yield && (EventHandler.Find(hc) || StaticEventHandler.Find(hc))) return rn;
 		}
@@ -1592,7 +1645,7 @@ class RSQTR_Rig : EventHandler
 		p.PendingWeapon = w;
 		drawTic[n * 2] = level.maptime + 1;
 		drawClass[n * 2] = w.GetClassName();
-		pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);	if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG grenade out t%d (had %s, %d grenades)", level.maptime, nadePrev[n], Grenades(pmo));
+		pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);	if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG grenade out t%d (had %s, %d grenades)", level.maptime, nadePrev[n], Grenades(pmo));
 	}
 
 	// THROW THE GUN AWAY (owner 2026-10-31): grip with the hand swinging fast (rsqtr_throw_speed m/s), outside every
@@ -1629,14 +1682,14 @@ class RSQTR_Rig : EventHandler
 					{
 						lockCls[n * RSQTR_Region.N + k] = "";
 						ShowRule(pmo, k, RULE_FREE, main);
-						if (Flag("rsqtr_messages", p, false)) Console.Printf("T_THROWN t%d: %s thrown: %s is free", level.maptime, main, RSQTR_Region.NAMES[k]);
+						if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_THROWN t%d: %s thrown: %s is free", level.maptime, main, RSQTR_Region.NAMES[k]);
 					}
 		}
 		// the hand goes empty first, so the engine is not left holding a gun that is gone
 		if (h == 0) { let empty = EmptyHand(pmo); if (empty && empty != w) p.PendingWeapon = empty; }
 		else EmptyOff(pmo);
 		Inventory thrown = pmo.DropInventory(w, 1);
-		if (Flag("rsqtr_debug_throw", p, false)) Console.Printf("T_THROWN t%d %s", level.maptime, cls);
+		if (FlagC("rsqtr_debug_throw", p, false)) Console.Printf("T_THROWN t%d %s", level.maptime, cls);
 		if (!thrown)
 		{
 			// a pack that will not let it drop: the same gun as a pickup that gives no ammo, the hand's copy taken
@@ -1655,7 +1708,7 @@ class RSQTR_Rig : EventHandler
 			ArmThrown(thrown, n, home);
 		}
 		pmo.A_StartSound("rsqtr/radial", CHAN_AUTO, 0, 0.9);
-		if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG threw %s t%d from (%.0f %.0f %.0f) at %.1f a tic -> %s", cls, level.maptime, throwAt[n].x, throwAt[n].y, throwAt[n].z, throwVel[n].Length(), thrown ? thrown.GetClassName() : 'nothing');
+		if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG threw %s t%d from (%.0f %.0f %.0f) at %.1f a tic -> %s", cls, level.maptime, throwAt[n].x, throwAt[n].y, throwAt[n].z, throwVel[n].Length(), thrown ? thrown.GetClassName() : 'nothing');
 	}
 
 	// ---- A THROWN GUN HITS (owner's pick 16, 2026-10-31) -----------------------------------------------------
@@ -1686,12 +1739,12 @@ class RSQTR_Rig : EventHandler
 	// public for a probe (as RSQ Melee's Deliver is): a gun that is flying, armed to hit as a thrown one
 	void ArmThrown(Actor g, int n, int home = -1)
 	{
-		if (!Flag("rsqtr_throw_hurt", players[n], true)) return;
+		if (!FlagC("rsqtr_throw_hurt", players[n], true)) return;
 		if (thrownGun.Size() >= 16) DropThrown(0);
 		double w = GunWeight(g);
 		thrownGun.Push(g); thrownBy.Push(n); thrownUntil.Push(level.maptime + 70); thrownW.Push(w); thrownFrom.Push(home);
 		thrownPX.Push(g.pos.x); thrownPY.Push(g.pos.y); thrownPZ.Push(g.pos.z);
-		if (Flag("rsqtr_debug_throw", players[n], false)) Console.Printf("T_ARMED t%d %s weight %.2f (sprite) speed %.1f a tic", level.maptime, g.GetClassName(), w, g.vel.Length());
+		if (FlagC("rsqtr_debug_throw", players[n], false)) Console.Printf("T_ARMED t%d %s weight %.2f (sprite) speed %.1f a tic", level.maptime, g.GetClassName(), w, g.vel.Length());
 	}
 
 	private void DropThrown(int k)
@@ -1736,7 +1789,7 @@ class RSQTR_Rig : EventHandler
 			// GUN TOSS (Gun Bonsai VR): the hit x1.5, 2.0, 2.5 and a stagger 10 tics a level longer
 			int toss = max(Gb(players[n], 'GunToss'), 0);
 			double tk = toss >= 3 ? 2.5 : toss == 2 ? 2.0 : toss == 1 ? 1.5 : 1.0;
-			int dmg = int(clamp(spd * spd * w * 0.2 * Num("rsqtr_throw_damage", players[n], 1.0) * tk, 1, 60 * tk));
+			int dmg = int(clamp(spd * spd * w * 0.2 * NumC("rsqtr_throw_damage", players[n], 1.0) * tk, 1, 60 * tk));
 			int hp = hit.health;
 			hit.DamageMobj(g, thrower, dmg, 'Melee');
 			if (toss > 0 && hit) { let sc = RSQTR_Lookup.Find("RS_ScoreService").Next(); if (sc) sc.GetInt("touch", "gun.toss", n, 0, hit); }
@@ -1747,7 +1800,7 @@ class RSQTR_Rig : EventHandler
 				double mk = clamp(100.0 / max(hit.Mass, 1.0), 0.05, 2.0);
 				if (!hit.bDontThrust && hit.Mass < 0x7FFFFFFF) hit.Thrust(clamp(spd * w * 0.5, 1.0, 10.0) * mk, atan2(d.y, d.x));
 			}
-			if (Flag("rsqtr_debug_throw", players[n], false))
+			if (FlagC("rsqtr_debug_throw", players[n], false))
 				Console.Printf("T_HIT t%d %s hit %s at %.1f a tic, weight %.2f: dmg %d (hp %d -> %d)", level.maptime, g.GetClassName(), hit ? hit.GetClassName() : 'gone', spd, w, dmg, hp, hit ? hit.health : 0);
 			g.A_StartSound("rsqtr/gunhit", CHAN_AUTO, 0, 0.8);
 			// BOOMERANG GUN (Gun Bonsai VR): it flies back -- to the holster it came from (2: to your hand)
@@ -1768,7 +1821,7 @@ class RSQTR_Rig : EventHandler
 		if (!g) return;
 		g.bNoGravity = true;
 		retGun.Push(g); retBy.Push(n); retFrom.Push(home); retLv.Push(lv); retUntil.Push(level.maptime + 70);
-		if (Flag("rsqtr_debug_throw", players[n], false)) Console.Printf("T_BOOMERANG t%d %s comes back (level %d, from holster %d)", level.maptime, g.GetClassName(), lv, home);
+		if (FlagC("rsqtr_debug_throw", players[n], false)) Console.Printf("T_BOOMERANG t%d %s comes back (level %d, from holster %d)", level.maptime, g.GetClassName(), lv, home);
 	}
 	private void ReturnTick()
 	{
@@ -1809,7 +1862,7 @@ class RSQTR_Rig : EventHandler
 			for (int k = 0; r < 0 && k < RSQTR_Region.N; k++)
 				if (IsGunRegion(k) && k != shield && Content(pmo, k) == "" && MayEnter(pmo, cls, k)) r = k;
 			if (r >= 0) lastPut[n * RSQTR_Region.N + r] = cls;
-			if (Flag("rsqtr_debug_throw", p, false))
+			if (FlagC("rsqtr_debug_throw", p, false))
 				Console.Printf("T_BOOMERANG_HOME t%d %s: assigned %s, filed at the throw %s, ShieldSaw shoulder %s -> %s", level.maptime, cls,
 					mine >= 0 ? RSQTR_Region.NAMES[mine] : "none", home >= 0 ? RSQTR_Region.NAMES[home] : "none",
 					shield >= 0 ? RSQTR_Region.NAMES[shield] : "none", r >= 0 ? RSQTR_Region.NAMES[r] : "no free holster (kept unholstered)");
@@ -1817,7 +1870,7 @@ class RSQTR_Rig : EventHandler
 		let sc = RSQTR_Lookup.Find("RS_ScoreService").Next();
 		if (sc) sc.GetInt("touch", "boomerang.gun", n, 0, pmo);
 		pmo.A_StartSound("rsqtr/radial", CHAN_AUTO, 0, 0.7);
-		if (Flag("rsqtr_debug_throw", p, false)) Console.Printf("T_BOOMERANG t%d %s back %s", level.maptime, cls, lv >= 2 ? "in the hand" : "in a holster");
+		if (FlagC("rsqtr_debug_throw", p, false)) Console.Printf("T_BOOMERANG t%d %s back %s", level.maptime, cls, lv >= 2 ? "in the hand" : "in a holster");
 	}
 
 	// The gun in gun holster r for player n: what was put there, while you still own it. A whip filed in a gun holster
@@ -1886,7 +1939,7 @@ class RSQTR_Rig : EventHandler
 			let pmo = players[n].mo;
 			let p = players[n];
 			bool alive = pmo.health > 0;
-			bool dbg = Flag("rsqtr_messages", p, false);
+			bool dbg = FlagC("rsqtr_messages", p, false);
 			bool settled = p.PendingWeapon == WP_NOCHANGE && offNext[n] == "";
 			int shield = RSQTR_Hooks.ShieldHolster(pmo);
 			for (int r = 0; r < RSQTR_Region.N; r++)
@@ -1935,7 +1988,7 @@ class RSQTR_Rig : EventHandler
 		int n = pmo.PlayerNumber();
 		let w = WhipOf(pmo);
 		if (!w || !WhipHolsterOn(p)) return;
-		bool dbg = Flag("rsqtr_messages", p, false);
+		bool dbg = FlagC("rsqtr_messages", p, false);
 		if (!draw)
 		{
 			if (h == 0 && p.ReadyWeapon == w)
@@ -2026,7 +2079,7 @@ class RSQTR_Rig : EventHandler
 		if (!takes && !toWheel && !takeOver && lockHome < 0 && !MayEnter(pmo, cls, r)) { Refused(pmo, 1, cls, r); return; }
 		if (takeOver)
 		{
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_TAKEOVER t%d off hand: %s takes over %s from %s", level.maptime, cls, RSQTR_Region.NAMES[r], lockCls[n * RSQTR_Region.N + r]);
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_TAKEOVER t%d off hand: %s takes over %s from %s", level.maptime, cls, RSQTR_Region.NAMES[r], lockCls[n * RSQTR_Region.N + r]);
 			ShowRule(pmo, r, RULE_ASSIGN, cls);
 		}
 		String offCn0 = w.GetClassName();
@@ -2037,7 +2090,7 @@ class RSQTR_Rig : EventHandler
 			ShowRule(pmo, r, RULE_ASSIGN, cls);
 			Assign(n, cls, r, false);
 			lockHome = r;
-			if (Flag("rsqtr_messages", p, false))
+			if (FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_SWAP t%d off hand, Takes That Holster: %s goes into %s (now %s's; it was %s's), %s comes to the %s hand",
 					level.maptime, cls, RSQTR_Region.NAMES[r], cls, was == "" ? "nobody" : was, swapW.GetClassName(), dual0 ? "main (both copies went in)" : "off");
 		}
@@ -2064,7 +2117,7 @@ class RSQTR_Rig : EventHandler
 			}
 			pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);
 			pmo.A_StartSound("rsqtr/holster", CHAN_AUTO, CHANF_LOCAL, 0.8);
-			if (Flag("rsqtr_messages", p, false))
+			if (FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_SWAP t%d off hand, Into the Wheel: %s leaves the hand (carried, no holster), %s comes out of %s to the %s hand; %s",
 					level.maptime, offCn0, swapW.GetClassName(), RSQTR_Region.NAMES[r], dual0 ? "main (dual copy: both leave)" : "off", HolsterList(pmo));
 			return;
@@ -2110,7 +2163,7 @@ class RSQTR_Rig : EventHandler
 				if (empty && empty != p.ReadyWeapon) p.PendingWeapon = empty;
 			}
 			pmo.A_StartSound("rsqtr/holster", CHAN_AUTO, CHANF_LOCAL, 0.8);
-			if (Flag("rsqtr_messages", p, false))
+			if (FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_DUAL t%d: off-hand %s at %s: %s home to %s%s; hands before %s; main -> %s, off -> %s; %s",
 					level.maptime, w.GetClassName(), RSQTR_Region.NAMES[r], cls, RSQTR_Region.NAMES[lockHome],
 					fresh ? " (was unassigned: assigned there now)" : "", before,
@@ -2177,7 +2230,7 @@ class RSQTR_Rig : EventHandler
 			w = HomeGun(pmo, r, 1);
 			if (!w) return;
 			c = w.GetClassName();
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_HOME t%d off hand at the empty %s: %s's own holster gives it from the Wheel -> %s", level.maptime, RSQTR_Region.NAMES[r], lockCls[pmo.PlayerNumber() * RSQTR_Region.N + r], c);
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_HOME t%d off hand at the empty %s: %s's own holster gives it from the Wheel -> %s", level.maptime, RSQTR_Region.NAMES[r], lockCls[pmo.PlayerNumber() * RSQTR_Region.N + r], c);
 		}
 		else
 		{
@@ -2269,9 +2322,9 @@ class RSQTR_Rig : EventHandler
 	// this machine: is a watch check up, and was Use pressed?
 	private void WatchMove(PlayerPawn pmo, PlayerInfo p, bool useEdge)
 	{
-		if (!Flag("rsqtr_watch_move", p, false)) { watchTic[0] = 0; watchTic[1] = 0; return; }
+		if (!FlagC("rsqtr_watch_move", p, false)) { watchTic[0] = 0; watchTic[1] = 0; return; }
 		for (int h = 0; h < 2; h++) if (GestureInspect(pmo, h) >= 2) watchTic[h] = level.maptime + 1;
-		if (!useEdge || Flag("rsqtr_edit", p, false)) return;
+		if (!useEdge || FlagC("rsqtr_edit", p, false)) return;
 		if (hoverR[0] >= 0 || hoverR[1] >= 0) return;          // a hand in a holster: Use is the holster's
 		int h = -1;
 		for (int k = 0; k < 2 && h < 0; k++)
@@ -2286,14 +2339,14 @@ class RSQTR_Rig : EventHandler
 		// gun stays; otherwise (no Miniboss, the meter not full) the press is ours as before.
 		if (BossfightCallReady(pmo))
 		{
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG watch move hand %d t%d: skipped, the press calls the miniboss fight in (RSQ Miniboss)", h, level.maptime);
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG watch move hand %d t%d: skipped, the press calls the miniboss fight in (RSQ Miniboss)", h, level.maptime);
 			watchTic[0] = 0; watchTic[1] = 0;
 			return;
 		}
 		if (!CanWatchMove(pmo, h))
 		{
 			RSQTR_Buzzer.Start(pmo, h, 0.12, 2);
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG watch move hand %d t%d: refused (%s / %s)", h, level.maptime,
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG watch move hand %d t%d: refused (%s / %s)", h, level.maptime,
 				p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none', p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'none');
 			return;
 		}
@@ -2308,7 +2361,7 @@ class RSQTR_Rig : EventHandler
 	{
 		let p = pmo.player;
 		int n = pmo.PlayerNumber();
-		if (!Flag("rsqtr_watch_move", p, false) || !CanWatchMove(pmo, h)) return;
+		if (!FlagC("rsqtr_watch_move", p, false) || !CanWatchMove(pmo, h)) return;
 		let mainW = p.ReadyWeapon, offW = p.OffhandWeapon;
 		bool swap = HandKind(pmo, 1 - h) == 1;
 		String toOff;
@@ -2331,7 +2384,7 @@ class RSQTR_Rig : EventHandler
 		// into the off hand once the main hand has switched (TickPairs flips a gun to an off-hand weapon there)
 		if (toOff != "") QueueOff(n, toOff);
 		pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);
-		if (Flag("rsqtr_messages", p, false))
+		if (FlagC("rsqtr_messages", p, false))
 			Console.Printf("T_RIG watch move hand %d t%d: %s -> main, %s -> off", h, level.maptime,
 				p.PendingWeapon ? p.PendingWeapon.GetClassName() : 'none', toOff == "" ? "(nothing)" : toOff);
 	}
@@ -2365,7 +2418,7 @@ class RSQTR_Rig : EventHandler
 				}
 				if (sc && pmo.FindInventory(sc))
 				{
-					if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG holster t%d: %s (Brutal Doom's two-gun weapon) goes in as one %s", level.maptime, cls, single);
+					if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG holster t%d: %s (Brutal Doom's two-gun weapon) goes in as one %s", level.maptime, cls, single);
 					cls = single;
 				}
 			}
@@ -2383,7 +2436,7 @@ class RSQTR_Rig : EventHandler
 		if (!takes && !toWheel && !takeOver && lockHome < 0 && IsGunRegion(r) && HoldsGun(pmo) && !MayEnter(pmo, cls, r)) { Refused(pmo, 0, cls, r); return; }
 		if (takeOver)
 		{
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_TAKEOVER t%d main hand: %s takes over %s from %s", level.maptime, cls, RSQTR_Region.NAMES[r], lockCls[n * RSQTR_Region.N + r]);
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_TAKEOVER t%d main hand: %s takes over %s from %s", level.maptime, cls, RSQTR_Region.NAMES[r], lockCls[n * RSQTR_Region.N + r]);
 			ShowRule(pmo, r, RULE_ASSIGN, cls);
 		}
 		if (takes)
@@ -2393,7 +2446,7 @@ class RSQTR_Rig : EventHandler
 			ShowRule(pmo, r, RULE_ASSIGN, cls);
 			Assign(n, cls, r, false);
 			lockHome = r;
-			if (Flag("rsqtr_messages", p, false))
+			if (FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_SWAP t%d main hand, Takes That Holster: %s goes into %s (now %s's; it was %s's), %s comes to the main hand",
 					level.maptime, cls, RSQTR_Region.NAMES[r], cls, was == "" ? "nobody" : was, swapW.GetClassName());
 		}
@@ -2407,7 +2460,7 @@ class RSQTR_Rig : EventHandler
 			drawClass[n * 2] = swapW.GetClassName();
 			pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);
 			pmo.A_StartSound("rsqtr/holster", CHAN_AUTO, CHANF_LOCAL, 0.8);
-			if (Flag("rsqtr_messages", p, false))
+			if (FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_SWAP t%d main hand, Into the Wheel: %s leaves the hand (carried, no holster), %s comes out of %s; %s",
 					level.maptime, cls, swapW.GetClassName(), RSQTR_Region.NAMES[r], HolsterList(pmo));
 			return;
@@ -2494,7 +2547,7 @@ class RSQTR_Rig : EventHandler
 				// THE GUN'S OWN HOLSTER GIVES IT BACK (HomeGun): its gun from the Wheel
 				home = HomeGun(pmo, r, 0);
 				if (!home) return;
-				if (Flag("rsqtr_messages", p, false)) Console.Printf("T_HOME t%d main hand at the empty %s: %s's own holster gives it from the Wheel -> %s", level.maptime, RSQTR_Region.NAMES[r], lockCls[slot], home.GetClassName());
+				if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_HOME t%d main hand at the empty %s: %s's own holster gives it from the Wheel -> %s", level.maptime, RSQTR_Region.NAMES[r], lockCls[slot], home.GetClassName());
 			}
 			else { wc = c; wname = c; }
 		}
@@ -2622,7 +2675,7 @@ class RSQTR_Rig : EventHandler
 				if (!offHeldSaid[n])
 				{
 					offHeldSaid[n] = true;
-					if (n == consoleplayer && Flag("rsqtr_messages", p, false))
+					if (n == consoleplayer && FlagC("rsqtr_messages", p, false))
 						p.mo.A_Print("Off hand is steadying the gun: the draw waits for the grip", 0);
 				}
 				continue;
@@ -2677,7 +2730,7 @@ class RSQTR_Rig : EventHandler
 		// NOT IN VR, NO RIG (Quest teardown, apply/06 1.9): without OverrideAttackPosDir the hand fields are not the
 		// controllers -- both collapse to one point -- and a hand "in" a holster there held the rig busy for good,
 		// standing every other mod's grip down with it.
-		bool on = pmo.health > 0 && Flag("rsqtr_on", p, true) && pmo.OverrideAttackPosDir;
+		bool on = pmo.health > 0 && FlagC("rsqtr_on", p, true) && pmo.OverrideAttackPosDir;
 		rigLive = on;
 		RSQTR_Ghost.Avail(self, pmo, on);   // what How To Play's Show Me can play now (ghost.zs)
 		// (bugfix 2026-11-27: the hands' places are forgotten while the rig is off -- dead, out of VR, Tactical Rig off -- so
@@ -2690,9 +2743,9 @@ class RSQTR_Rig : EventHandler
 		bool useDown = (p.cmd.buttons & BT_USE) != 0;
 		bool useEdge = useDown && !useWas;
 		// WHILE THE CIGARETTE IS OUT, USE IS ITS (cig.zs): no holster, no watch move on a Use press
-		bool usePress = Flag("rsqtr_use", p, true) && !RSQTR_Cig.IsOut(n);
-		bool gripOk = Flag("rsqtr_grip", p, true);
-		bool editing = Flag("rsqtr_edit", p, false);
+		bool usePress = FlagC("rsqtr_use", p, true) && !RSQTR_Cig.IsOut(n);
+		bool gripOk = FlagC("rsqtr_grip", p, true);
+		bool editing = FlagC("rsqtr_edit", p, false);
 
 		// WORKED OUT ONCE FOR BOTH HANDS (performance, 2026-11-27): the hand loop asked every place's RegionLive and RegionAt
 		// for each hand (each a body point and up to a dozen cvar and class lookups), and HoldsGun / HandKind, which walk the
@@ -2763,7 +2816,7 @@ class RSQTR_Rig : EventHandler
 			String inList = "";
 			if (nIn >= 2)
 				for (int k = 0; k < nIn; k++) inList = inList .. String.Format(" %s(%.3f%s)", RSQTR_Region.NAMES[ovI[k]], ovD[k], ovP[k] ? ",preferred" : "");
-			if (nIn >= 2 && inList != overlapSaid[h] && Flag("rsqtr_messages", p, false))
+			if (nIn >= 2 && inList != overlapSaid[h] && FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_OVERLAP t%d %s hand (%s) inside%s -> %s (nearest centre %s)", level.maptime, h ? "off" : "main",
 					kind == 1 ? "a gun" : kind == 0 ? "empty" : "other", inList, RSQTR_Region.NAMES[r], RSQTR_Region.NAMES[nearR]);
 			overlapSaid[h] = nIn >= 2 ? inList : "";
@@ -2798,15 +2851,15 @@ class RSQTR_Rig : EventHandler
 			// tic, when the arm is already slowing. Turned back to where you face now; the run is added on top.
 			double handMs; Vector3 handV;
 			[handMs, handV] = SwingPeak(pmo, h, hp);
-			if (h == 0 && Flag("rsqtr_debug_throw", p, false)) Console.Printf("T_SWING t%d hand %.1f %.1f %.1f pawn %.1f %.1f peak %.2f grip %d", level.maptime, hp.x, hp.y, hp.z, pmo.Pos.x, pmo.Pos.y, handMs, gripOk && gripDown[n * 2 + h]);
+			if (h == 0 && FlagC("rsqtr_debug_throw", p, false)) Console.Printf("T_SWING t%d hand %.1f %.1f %.1f pawn %.1f %.1f peak %.2f grip %d", level.maptime, hp.x, hp.y, hp.z, pmo.Pos.x, pmo.Pos.y, handMs, gripOk && gripDown[n * 2 + h]);
 			// (a main-hand grip at the mouth with an unlit cigarette in it is the cigarette's pull, cig.zs, never a throw; nor is
 			// a main-hand press at the cigarette pocket, which takes one: 4fb3b1ca9's throw on Use threw the gun in the hand
 			// there, rig 11-03, T_THROWN on the same tic as the take)
 			// THE MAIN HAND THROWS ON USE TOO (owner, 11-03: its grip is the gun's own, so the swing-and-grip throw was the off
 			// hand's in practice): a Use press with the same fast swing, outside every holster (rsqtr_throw_use). The off hand
 			// throws on its grip as before. Use while the cigarette is out is the cigarette's (usePress is false then).
-			bool throwPress = (gripNow && !pressWas[h]) || (h == 0 && useEdge && usePress && Flag("rsqtr_throw_use", p, true));
-			if (throwPress && r < 0 && Flag("rsqtr_throw", p, true) && handMs >= Num("rsqtr_throw_speed", p, 2.5) && handMs < 20
+			bool throwPress = (gripNow && !pressWas[h]) || (h == 0 && useEdge && usePress && FlagC("rsqtr_throw_use", p, true));
+			if (throwPress && r < 0 && FlagC("rsqtr_throw", p, true) && handMs >= NumC("rsqtr_throw_speed", p, 2.5) && handMs < 20
 				&& (h == 0 ? gunIn0 : gunIn1) && !(h == 0 && (RSQTR_Cig.PullAtMouth(pmo) || RSQTR_Cig.AtPocket(pmo))))
 			{
 				Vector3 tv = handV * 1.6 + pmo.Vel;   // a throw carries on a little faster than the hand, and with you
@@ -2844,14 +2897,14 @@ class RSQTR_Rig : EventHandler
 
 			// A hand passing through a region does not act on it: the press counts once
 			// the hand has been there rsqtr_dwell tics (a press a moment early waits).
-			int dwell = Opt("rsqtr_dwell", p, 3);
+			int dwell = OptC("rsqtr_dwell", p, 3);
 			// QUICK SWAP (owner 2026-10-31): a gun in the hand at a full holster acts at once, no wait (a swap, or a refusal)
-			if (r >= 0 && IsGunRegion(r) && Flag("rsqtr_quickswap", p, true) && Content(pmo, r) != ""
+			if (r >= 0 && IsGunRegion(r) && FlagC("rsqtr_quickswap", p, true) && Content(pmo, r) != ""
 				&& (h == 0 ? gunIn0 : gunIn1)) dwell = 0;
 			if (edge && r < 0) ShoulderGrace(pmo, p, h, hp);
 			if (edge && r >= 0) pendPress[h] = true;
 			if (!pressNow) pendPress[h] = false;
-			if (pendPress[h] && r >= 0 && hoverT[h] >= dwell && shHeldIn[h] && Flag("rsqtr_messages", p, false))
+			if (pendPress[h] && r >= 0 && hoverT[h] >= dwell && shHeldIn[h] && FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_SHOULDER t%d %s hand: press at %s accepted on the stale hand's last fresh place (stale %d tics)", level.maptime, h ? "off" : "main", RSQTR_Region.NAMES[r], shStaleN[h]);
 			if (pendPress[h] && r >= 0 && hoverT[h] >= dwell) { pendPress[h] = false; Press(pmo, p, h, r, hp); }
 		}
@@ -2886,12 +2939,12 @@ class RSQTR_Rig : EventHandler
 		int sr = shLastR[h];
 		int ago = level.maptime - shLastTic[h];
 		if ((sr != 4 && sr != 5) || ago < 0 || ago > SH_GRACE) return;
-		int dwell = Opt("rsqtr_dwell", p, 3);
-		if (IsGunRegion(sr) && Flag("rsqtr_quickswap", p, true) && Content(pmo, sr) != ""
+		int dwell = OptC("rsqtr_dwell", p, 3);
+		if (IsGunRegion(sr) && FlagC("rsqtr_quickswap", p, true) && Content(pmo, sr) != ""
 			&& (h == 0 ? HoldsGun(pmo) : OffHoldsGun(pmo))) dwell = 0;
 		if (shLastT[h] < dwell) return;
 		shLastR[h] = -1;
-		if (Flag("rsqtr_messages", p, false))
+		if (FlagC("rsqtr_messages", p, false))
 			Console.Printf("T_SHOULDER t%d %s hand: press %d tics after leaving %s accepted (hand now %.2f m from its centre, radius %.2f, stale %d tics)",
 				level.maptime, h ? "off" : "main", ago, RSQTR_Region.NAMES[sr], RSQTR_Body.RoomMetres(hp, RegionAt(pmo, sr)), RegionRadius(p, sr), shStaleN[h]);
 		Press(pmo, p, h, sr, hp);
@@ -2941,10 +2994,10 @@ class RSQTR_Rig : EventHandler
 	private void AutoHeight(PlayerPawn pmo, PlayerInfo p)
 	{
 		if (heightDone) return;
-		let ec = CVar.FindCVar("rsqtr_eye_m");
+		let ec = RSQTR_CvKeep.Find("rsqtr_eye_m");
 		if (!ec || ec.GetFloat() != 0) { heightDone = true; return; }
-		bool seated = Flag("rsqtr_seated", p, false);
-		if (Opt("rsqtr_profile_active", p, 1) > 2 || seated) { stillFor = 0; return; }
+		bool seated = FlagC("rsqtr_seated", p, false);
+		if (OptC("rsqtr_profile_active", p, 1) > 2 || seated) { stillFor = 0; return; }
 		Vector3 hmd = pmo.HmdPosition;
 		if (hmd.y <= 0.8 || hmd.y >= 2.3) { stillFor = 0; return; }     // the range Measure My Height accepts
 		if (stillFor == 0 || (hmd - stillAt).Length() > STILL_M) { stillAt = hmd; stillFor = 1; return; }
@@ -2961,9 +3014,9 @@ class RSQTR_Rig : EventHandler
 	private void RecentreTip(PlayerPawn pmo, PlayerInfo p)
 	{
 		if (tipDone) return;
-		let tc = CVar.FindCVar("rsqtr_tip_recentre");
+		let tc = RSQTR_CvKeep.Find("rsqtr_tip_recentre");
 		if (!tc || tc.GetBool()) { tipDone = true; return; }
-		if (level.maptime < TIP_TIC || !Flag("rsqtr_recenter_hands", p, true)) return;
+		if (level.maptime < TIP_TIC || !FlagC("rsqtr_recenter_hands", p, true)) return;
 		tipDone = true;
 		tc.SetBool(true);
 		pmo.A_Print("Holsters in the wrong place? Bring both hands to your chest.", 5);
@@ -3025,7 +3078,7 @@ class RSQTR_Rig : EventHandler
 			for (int i = 0; i < RSQTR_Region.N; i++) { stgUntil[i] = 0; stgLast[i] = 0; }
 			StruggleReset(0); StruggleReset(1);
 		}
-		bool dbg = Flag("rsqtr_messages", p, false);
+		bool dbg = FlagC("rsqtr_messages", p, false);
 		if (editing) { StruggleReset(h); stgPressed[h] = false; return; }
 		// TWO-HANDING IS NO MISS (owner 2026-11-09 17:52: seated, right-handed, two-handing a rifle with the support hand near
 		// the shoulders, "Grip inside the ring" printed in firefights): while the engine steadies the gun with the off hand
@@ -3089,7 +3142,7 @@ class RSQTR_Rig : EventHandler
 	// a press (grip or Use) inside a place: that hand's count starts again
 	private void StrugglePress(PlayerInfo p, int h)
 	{
-		if (!stgPressed[h] && stgT[h * STRUGGLE_N] > 0 && Flag("rsqtr_messages", p, false))
+		if (!stgPressed[h] && stgT[h * STRUGGLE_N] > 0 && FlagC("rsqtr_messages", p, false))
 			Console.Printf("T_STRUGGLE t%d %s hand pressed inside %s: count reset", level.maptime, h ? "off" : "main", RSQTR_Region.NAMES[max(stgR[h], 0)]);
 		stgPressed[h] = true;
 		int r = stgR[h];
@@ -3107,16 +3160,16 @@ class RSQTR_Rig : EventHandler
 	private void SeatedTip(PlayerPawn pmo, PlayerInfo p)
 	{
 		if (seatTipDone) return;
-		let tc = CVar.FindCVar("rsqtr_tip_seated");
+		let tc = RSQTR_CvKeep.Find("rsqtr_tip_seated");
 		if (!tc || tc.GetBool()) { seatTipDone = true; return; }
-		let rc = CVar.FindCVar("rsqtr_tip_recentre");
-		if (rc && !rc.GetBool() && Flag("rsqtr_recenter_hands", p, true)) recentreDue = true;   // shown (or to be shown) this run
-		if (Opt("rsqtr_profile_active", p, 1) < 3) return;
+		let rc = RSQTR_CvKeep.Find("rsqtr_tip_recentre");
+		if (rc && !rc.GetBool() && FlagC("rsqtr_recenter_hands", p, true)) recentreDue = true;   // shown (or to be shown) this run
+		if (OptC("rsqtr_profile_active", p, 1) < 3) return;
 		if (recentreDue && level.maptime >= TIP_TIC - 175 && level.maptime < TIP_TIC + 175) return;
 		seatTipDone = true;
 		tc.SetBool(true);
 		pmo.A_Print("Seated: your hip and belt spots sit higher and forward.", 5);
-		if (Flag("rsqtr_messages", p, false)) Console.Printf("T_SEATED t%d: the seated note shown (once ever), profile %d", level.maptime, Opt("rsqtr_profile_active", p, 1));
+		if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_SEATED t%d: the seated note shown (once ever), profile %d", level.maptime, OptC("rsqtr_profile_active", p, 1));
 	}
 
 	// ---- RECENTER (the owner's choice, 11-03 18:56: "Stick turns + recenter") ---------------------------------------
@@ -3161,7 +3214,7 @@ class RSQTR_Rig : EventHandler
 		bool near = body && body.primed && abs(Actor.DeltaAngle(body.yaw, pmo.angle)) < REC_NEAR;
 		bool busy = (near && (hoverR[0] >= 0 || hoverR[1] >= 0)) || gripDown[n * 2] || gripDown[n * 2 + 1]
 			|| (bt & (BT_USE | BT_ATTACK | BT_ALTATTACK | BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) != 0;
-		if (busy || recDone || !Flag("rsqtr_recenter_hands", p, true)) { recFor = 0; return; }
+		if (busy || recDone || !FlagC("rsqtr_recenter_hands", p, true)) { recFor = 0; return; }
 		if (++recFor < REC_HOLD) return;
 		recFor = 0;
 		recDone = true;
@@ -3178,7 +3231,7 @@ class RSQTR_Rig : EventHandler
 		pmo.A_StartSound("switches/normbutn", CHAN_AUTO, CHANF_LOCAL, 0.3);
 		RSQTR_Buzzer.Start(pmo, 0, 0.3, 3);
 		RSQTR_Buzzer.Start(pmo, 1, 0.3, 3);
-		if (Flag("rsqtr_messages", pmo.player, false) && !Toast(pmo, "info", "Torso recentered")) pmo.A_Print("Torso recentered", 0);
+		if (FlagC("rsqtr_messages", pmo.player, false) && !Toast(pmo, "info", "Torso recentered")) pmo.A_Print("Torso recentered", 0);
 	}
 
 	// a respawn: the new pawn's torso faces where its head does
@@ -3194,7 +3247,7 @@ class RSQTR_Rig : EventHandler
 	{
 		// settings version 2 (10-27): the saber has two holsters of its own, so it no longer
 		// also hangs on the hips. (2026-11-27, owner: "Remove the row": Saber on Hip is retired, so nothing is set here.)
-		let ver = CVar.FindCVar("rsqtr_cfgver");
+		let ver = RSQTR_CvKeep.Find("rsqtr_cfgver");
 		if (ver && ver.GetInt() < 2) ver.SetInt(2);
 		// settings version 3 (10-27, the simple rig): the body's turn rule becomes 35 degrees
 		// held 1 s with a slow ease (it was 25 at once: "everything moves around")
@@ -3204,20 +3257,20 @@ class RSQTR_Rig : EventHandler
 		// off hand for a pair any more: rsqtr_pairs 0 (it was 2).
 		if (ver && ver.GetInt() < 4)
 		{
-			let pr = CVar.FindCVar("rsqtr_pairs");
+			let pr = RSQTR_CvKeep.Find("rsqtr_pairs");
 			if (pr) pr.SetInt(0);
 			if (ver.GetInt() >= 3) ver.SetInt(4);
 		}
 		if (ver && ver.GetInt() < 3)
 		{
-			let bt3 = CVar.FindCVar("rsqtr_body_turn"), bs3 = CVar.FindCVar("rsqtr_body_secs");
+			let bt3 = RSQTR_CvKeep.Find("rsqtr_body_turn"), bs3 = RSQTR_CvKeep.Find("rsqtr_body_secs");
 			if (bt3) bt3.SetFloat(35);
 			if (bs3) bs3.SetFloat(1);
 			ver.SetInt(4);
 		}
 		// the body's turn rule was 60 degrees held 2 s until 10-27 (the regions stood in the
 		// room while he turned); still at those, it moves to the new 25 / 0
-		let bt = CVar.FindCVar("rsqtr_body_turn"), bs = CVar.FindCVar("rsqtr_body_secs");
+		let bt = RSQTR_CvKeep.Find("rsqtr_body_turn"), bs = RSQTR_CvKeep.Find("rsqtr_body_secs");
 		if (bt && bs && abs(bt.GetFloat() - 60) < 0.01 && abs(bs.GetFloat() - 2) < 0.01) { bt.SetFloat(25); bs.SetFloat(0); }
 		// settings version 5 (10-31): the chest holsters' first height (-0.38) sat on the cigarette pocket;
 		// still there, they move to -0.46
@@ -3225,7 +3278,7 @@ class RSQTR_Rig : EventHandler
 		{
 			for (int r = 6; r <= 7; r++)
 			{
-				let u = CVar.FindCVar(String.Format("rsqtr_r%d_u", r));
+				let u = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r));
 				if (u && abs(u.GetFloat() + 0.38) < 0.001) u.SetFloat(-0.46);
 			}
 			ver.SetInt(5);
@@ -3234,7 +3287,7 @@ class RSQTR_Rig : EventHandler
 		// hands, so "Torso Turns With Head and Hands" goes off (it was on from 11-03 13:00) whatever was saved
 		if (ver && ver.GetInt() < 6)
 		{
-			let bh = CVar.FindCVar("rsqtr_body_hands");
+			let bh = RSQTR_CvKeep.Find("rsqtr_body_hands");
 			if (bh) bh.SetBool(false);
 			ver.SetInt(6);
 		}
@@ -3242,9 +3295,9 @@ class RSQTR_Rig : EventHandler
 		// (0.045 -> 0.10, re-placed 0.16/0.13/-0.61 -> 0.20/0.14/-0.62); each moves only while still at its old default
 		if (ver && ver.GetInt() < 7)
 		{
-			let wr = CVar.FindCVar("rsqtr_r11_rad");
+			let wr = RSQTR_CvKeep.Find("rsqtr_r11_rad");
 			if (wr && abs(wr.GetFloat() - 0.09) < 0.001) wr.SetFloat(RSQTR_Region.DR[RSQTR_Region.WHIP]);
-			let pf = CVar.FindCVar("rsqtr_r13_f"), pl = CVar.FindCVar("rsqtr_r13_l"), pu = CVar.FindCVar("rsqtr_r13_u"), pr = CVar.FindCVar("rsqtr_r13_rad");
+			let pf = RSQTR_CvKeep.Find("rsqtr_r13_f"), pl = RSQTR_CvKeep.Find("rsqtr_r13_l"), pu = RSQTR_CvKeep.Find("rsqtr_r13_u"), pr = RSQTR_CvKeep.Find("rsqtr_r13_rad");
 			int k = RSQTR_Region.POUCH;
 			if (pf && pl && pu && abs(pf.GetFloat() - 0.16) < 0.001 && abs(pl.GetFloat() - 0.13) < 0.001 && abs(pu.GetFloat() + 0.61) < 0.001)
 			{
@@ -3257,7 +3310,7 @@ class RSQTR_Rig : EventHandler
 		// with it"): gun throwing goes off, whatever was saved (its rows came back to the menu later, off by default)
 		if (ver && ver.GetInt() < 8)
 		{
-			let th = CVar.FindCVar("rsqtr_throw"), tu = CVar.FindCVar("rsqtr_throw_use");
+			let th = RSQTR_CvKeep.Find("rsqtr_throw"), tu = RSQTR_CvKeep.Find("rsqtr_throw_use");
 			if (th) th.SetBool(false);
 			if (tu) tu.SetBool(false);
 			ver.SetInt(8);
@@ -3266,7 +3319,7 @@ class RSQTR_Rig : EventHandler
 		// default (6 s) moves to 15
 		if (ver && ver.GetInt() < 9)
 		{
-			let cs = CVar.FindCVar("rsqtr_cig_secs");
+			let cs = RSQTR_CvKeep.Find("rsqtr_cig_secs");
 			if (cs && abs(cs.GetFloat() - 6) < 0.01) cs.SetFloat(15);
 			ver.SetInt(9);
 		}
@@ -3276,7 +3329,7 @@ class RSQTR_Rig : EventHandler
 		{
 			for (int r = 6; r <= 7; r++)
 			{
-				let rd = CVar.FindCVar(String.Format("rsqtr_r%d_rad", r));
+				let rd = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_rad", r));
 				if (rd && (abs(rd.GetFloat() - 0.11) < 0.001 || abs(rd.GetFloat() - 0.08) < 0.001)) rd.SetFloat(RSQTR_Region.DR[r]);
 			}
 			ver.SetInt(10);
@@ -3290,16 +3343,16 @@ class RSQTR_Rig : EventHandler
 		BodyOffsets(pmo, editAt, f, l, u);
 		if (r == RSQTR_Region.KEYRING && RSQTR_Body.LayoutLeft()) l = -l;     // its "left" is toward the off hand
 		if ((r == RSQTR_Region.WHIP && !RSQTR_Body.LeftHanded()) || ((r == RSQTR_Region.FLARE || r == RSQTR_Region.POUCH) && RSQTR_Body.LeftHanded())) l = -l;   // toward a hand
-		CVar.FindCVar(String.Format("rsqtr_r%d_f", r)).SetFloat(f);
-		CVar.FindCVar(String.Format("rsqtr_r%d_l", r)).SetFloat(l);
-		CVar.FindCVar(String.Format("rsqtr_r%d_u", r)).SetFloat(u);
+		RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_f", r)).SetFloat(f);
+		RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_l", r)).SetFloat(l);
+		RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r)).SetFloat(u);
 		pmo.A_Print(String.Format("%s: %.2f forward, %.2f left, %.2f up", RSQTR_Region.NAMES[r], f, l, u), 0);
 		editHand = -1; editRegion = -1;
 	}
 
 	static bool CVarOn(String name)
 	{
-		let cv = CVar.FindCVar(name);
+		let cv = RSQTR_CvKeep.Find(name);
 		return cv && cv.GetBool();
 	}
 
@@ -3308,8 +3361,8 @@ class RSQTR_Rig : EventHandler
 	bool RegionLive(PlayerPawn pmo, int r)
 	{
 		if (IsSaberRegion(r)) { if (!SaberLoaded()) return false; }
-		else if (IsGrenadeRegion(r)) { if (NadeW() == "" || !Flag("rsqtr_grenades", pmo.player, true)) return false; }   // (NadeW: HasGrenadeWeapon, once a rig tic)
-		else if (r == RSQTR_Region.KEYRING) { if (!Flag("rsqtr_keyring", pmo.player, true)) return false; }
+		else if (IsGrenadeRegion(r)) { if (NadeW() == "" || !FlagC("rsqtr_grenades", pmo.player, true)) return false; }   // (NadeW: HasGrenadeWeapon, once a rig tic)
+		else if (r == RSQTR_Region.KEYRING) { if (!FlagC("rsqtr_keyring", pmo.player, true)) return false; }
 		else if (r == RSQTR_Region.WHIP) { if (!WhipHolsterOn(pmo.player)) return false; }
 		else if (r == RSQTR_Region.FLARE) { if (!FlareHolsterOn(pmo.player)) return false; }
 		else if (r == RSQTR_Region.POUCH) { if (!PouchOn(pmo.player)) return false; }
@@ -3326,7 +3379,7 @@ class RSQTR_Rig : EventHandler
 
 	private void Press(PlayerPawn pmo, PlayerInfo p, int h, int r, Vector3 hp)
 	{
-		if (Flag("rsqtr_messages", p, false))
+		if (FlagC("rsqtr_messages", p, false))
 			Console.Printf("T_PRESS t%d %s hand at %s: main %s, off %s; holding %s, assigned %s; swap mode %s", level.maptime, h ? "off" : "main", RSQTR_Region.NAMES[r],
 				p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none', p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'none',
 				Content(pmo, r) == "" ? "-" : Content(pmo, r), IsGunRegion(r) && lockCls[pmo.PlayerNumber() * RSQTR_Region.N + r] != "" ? lockCls[pmo.PlayerNumber() * RSQTR_Region.N + r] : "-",
@@ -3348,7 +3401,7 @@ class RSQTR_Rig : EventHandler
 			// Reloaded takes its grenade itself); the hand grenade is not handed out
 			if (LauncherLoading(pmo, h))
 			{
-				if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: grenade spot left to the open under-barrel launcher (%s hand)", level.maptime, h ? "off" : "main");
+				if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: grenade spot left to the open under-barrel launcher (%s hand)", level.maptime, h ? "off" : "main");
 				return;
 			}
 			String nw = NadeWeapon();
@@ -3357,7 +3410,7 @@ class RSQTR_Rig : EventHandler
 			else
 			{
 				RefuseFeel(pmo, h);
-				if (Flag("rsqtr_messages", p, false) && !Toast(pmo, "ammo", "Grenades: none")) pmo.A_Print("Grenades: none", 0);
+				if (FlagC("rsqtr_messages", p, false) && !Toast(pmo, "ammo", "Grenades: none")) pmo.A_Print("Grenades: none", 0);
 			}
 			return;
 		}
@@ -3367,7 +3420,7 @@ class RSQTR_Rig : EventHandler
 		if (h == 1 && FlareAsk("flare.phase", pmo) == 2)
 		{
 			RefuseFeel(pmo, h);
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: %s refused, a lit flare is in the off hand", level.maptime, RSQTR_Region.NAMES[r]);
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: %s refused, a lit flare is in the off hand", level.maptime, RSQTR_Region.NAMES[r]);
 			return;
 		}
 		// THE MOUNTED SHIELDSAW (owner 2026-11-27: "we can optionally mount it on the offhand shoulder"): the OFF hand's GRIP
@@ -3382,7 +3435,7 @@ class RSQTR_Rig : EventHandler
 			if (ss == 2) { RefuseFeel(pmo, h); return; }
 			EventHandler.SendNetworkEvent("ssq-draw");
 			StoreDrawFeel(pmo, h, ss == 0);
-			if (Flag("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: off hand grip at %s: the ShieldSaw %s (ssq-draw sent)", level.maptime, RSQTR_Region.NAMES[r], ss == 0 ? "is drawn" : "is put back");
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: off hand grip at %s: the ShieldSaw %s (ssq-draw sent)", level.maptime, RSQTR_Region.NAMES[r], ss == 0 ? "is drawn" : "is put back");
 			return;
 		}
 		// THE SHIELDSAW'S SHOULDER (owner 11-07 10:31, hooks.zs ShieldHolster): a gun put there by hand is refused, a dull tick
@@ -3518,7 +3571,7 @@ class RSQTR_Rig : EventHandler
 		{
 			RefuseFeel(pmo, h);
 			String nh = String.Format("%s: nothing here", RSQTR_Region.NAMES[r]);
-			if (Flag("rsqtr_messages", p, false) && !Toast(pmo, "info", nh)) pmo.A_Print(nh, 0);
+			if (FlagC("rsqtr_messages", p, false) && !Toast(pmo, "info", nh)) pmo.A_Print(nh, 0);
 			return;
 		}
 		// a saber spot lists one saber at most (Owned): draw it
@@ -3531,7 +3584,7 @@ class RSQTR_Rig : EventHandler
 	private void WhipPress(PlayerPawn pmo, PlayerInfo p, int h)
 	{
 		let w = WhipOf(pmo);
-		bool dbg = Flag("rsqtr_messages", p, false);
+		bool dbg = FlagC("rsqtr_messages", p, false);
 		if (!w || h != WhipHand(pmo))
 		{
 			RefuseFeel(pmo, h);
@@ -3547,7 +3600,7 @@ class RSQTR_Rig : EventHandler
 	// (FnF's take); an unlit flare goes back (FnF's back); a lit one cannot go in (refused; FnF's own grip rule acts).
 	private void FlarePress(PlayerPawn pmo, PlayerInfo p, int h)
 	{
-		bool dbg = Flag("rsqtr_messages", p, false);
+		bool dbg = FlagC("rsqtr_messages", p, false);
 		int ph = FlareAsk("flare.phase", pmo);
 		if (h != 1 || ph < 0 || ph == 2)
 		{
@@ -3566,7 +3619,7 @@ class RSQTR_Rig : EventHandler
 		{
 			RefuseFeel(pmo, h);
 			// obeys Messages like the other short lines (2026-11-16, owner: "Hide with Messages off"); the refusal buzz stays
-			if (Flag("rsqtr_messages", p, false) && !Toast(pmo, "ammo", "No flares left")) pmo.A_Print("No flares left", 1);
+			if (FlagC("rsqtr_messages", p, false) && !Toast(pmo, "ammo", "No flares left")) pmo.A_Print("No flares left", 1);
 			return;
 		}
 		EventHandler.SendNetworkEvent("rsqff_take");
@@ -3631,7 +3684,7 @@ class RSQTR_Rig : EventHandler
 		double f = (pw && q && !q.bINVISIBLE) ? AmmoFrac(pw) : -1;
 		int step = f >= 0 ? ArcStep(f) : 0;
 		bool show = f >= 0 && step > 0 && (q.frame == 0 || q.frame == 1);
-		if (Flag("rsqtr_messages", p, false))
+		if (FlagC("rsqtr_messages", p, false))
 		{
 			int lg = f >= 0 ? step + 1 : 0;
 			if (lg != ammoArcLog[r])
@@ -3749,7 +3802,7 @@ class RSQTR_Rig : EventHandler
 		if (r == RSQTR_Region.KEYRING)
 		{
 			let kr = RSQTR_Keyring(EventHandler.Find("RSQTR_Keyring"));
-			return RegionLive(pmo, r) && Flag("rsqtr_key_doors", p, false) && HasKeys(pmo) && (!kr || kr.keysIn == 0);
+			return RegionLive(pmo, r) && FlagC("rsqtr_key_doors", p, false) && HasKeys(pmo) && (!kr || kr.keysIn == 0);
 		}
 		if (!RegionLive(pmo, r)) return false;
 		// with the cigarette out a press at a place that is no gun holster only ends the cigarette
@@ -3815,7 +3868,7 @@ class RSQTR_Rig : EventHandler
 	// Once a tic, before any ring is drawn: what each hand can act on, and the nearest of those to each hand.
 	private void ClutterPass(PlayerPawn pmo, PlayerInfo p)
 	{
-		ringFilter = !Flag("rsqtr_edit", p, false);
+		ringFilter = !FlagC("rsqtr_edit", p, false);
 		// FnF's pocket and clip, as FnF publishes them (DrawFnFMarkers draws them from here)
 		let svc = RSQTR_Lookup.Find("RSQFF_Service").Next();
 		double by = BodyYaw(pmo);
@@ -3831,9 +3884,9 @@ class RSQTR_Rig : EventHandler
 			fnfRad[k] = rr;
 		}
 		let cig = RSQTR_Cig.Get();
-		bool cigOn = cig && Flag("rsqtr_cig", p, false);
+		bool cigOn = cig && FlagC("rsqtr_cig", p, false);
 		int n = pmo.PlayerNumber();
-		bool dbg = Flag("rsqtr_messages", p, false);
+		bool dbg = FlagC("rsqtr_messages", p, false);
 		// WHAT EACH HAND CAN ACT ON IS WORKED OUT ONLY WHEN IT CAN HAVE CHANGED (performance, 2026-11-27: measured on the rig in
 		// a fight with the full load order, this pass was 2.7 ms of the Rig's 4.3 ms a tic -- HandActs runs every holster rule
 		// for both hands at every place). Its answers depend on what the hands hold, what the holsters hold, the counts and
@@ -3943,7 +3996,7 @@ class RSQTR_Rig : EventHandler
 		int mode = RingMode(p);
 		for (int r = 0; r < RSQTR_Region.N; r++) if (!RSQTR_Region.Retired(r)) drawAt[r] = RegionAt(pmo, r);
 		ClutterPass(pmo, p);
-		bool icons = Flag("rsqtr_icons", p, true);
+		bool icons = FlagC("rsqtr_icons", p, true);
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			if (RSQTR_Region.Retired(r)) continue;
@@ -3986,7 +4039,7 @@ class RSQTR_Rig : EventHandler
 					// purple or yellow for profiles 1-4, green with a hand inside. Not by colour
 					// alone: a sphere with a hand in it is also brighter and a size larger.
 					double s = rad * RSQTR_Body.Upm() * (inside ? 1.15 : 1.0);   // the wireframe sphere has radius 1.0
-					m.frame = MarkerFrame(inside, Opt("rsqtr_profile_active", p, 1), !IsGunRegion(r));
+					m.frame = MarkerFrame(inside, OptC("rsqtr_profile_active", p, 1), !IsGunRegion(r));
 					if (ringFlash)
 					{
 						s *= 1.0 + 0.25 * rf;
@@ -4008,7 +4061,7 @@ class RSQTR_Rig : EventHandler
 			// clutter filter (ringFilter) hid its ring, and the light went with it: a hand near an empty spot saw nothing,
 			// never the red. The grenade spot's light follows the hand's nearness alone (the ring's own alpha unfiltered).
 			double la = (nades >= 0 && live) ? max(a, RingAlpha(pmo, mode, r, at, rad, inMask, false)) : a;
-			if ((pw || nades >= 0) && la > 0.01 && Flag("rsqtr_ammo_light", p, true) && (nades >= 0 || AmmoState(pw) >= 0))
+			if ((pw || nades >= 0) && la > 0.01 && FlagC("rsqtr_ammo_light", p, true) && (nades >= 0 || AmmoState(pw) >= 0))
 			{
 				int st = nades >= 0 ? (nades >= 2 ? 0 : (nades == 1 ? 1 : 2)) : AmmoState(pw);
 				if (!pip[r]) pip[r] = Actor.Spawn("RSQTR_AmmoPip", at);
@@ -4024,7 +4077,7 @@ class RSQTR_Rig : EventHandler
 					// the grenade, which are almost straight above it.
 					Vector3 pat = at;
 					if (nades >= 0 && nadeShow && !nadeShow.bINVISIBLE)
-						pat.z += NADE_M * Num("rsqtr_icon_scale", p, 1.0) * 0.5 * RSQTR_Body.Upm() / RSQTR_Body.Ps() + ps;
+						pat.z += NADE_M * NumC("rsqtr_icon_scale", p, 1.0) * 0.5 * RSQTR_Body.Upm() / RSQTR_Body.Ps() + ps;
 					q.SetOrigin(pat, true);
 					q.Scale = (ps, ps);
 					q.bINVISIBLE = false;
@@ -4078,7 +4131,7 @@ class RSQTR_Rig : EventHandler
 				fitAt = put != "" ? fitT.Find(put) : -1;
 				if (put != "" && fitAt < 0) put = "";
 				// SHOW SABERS (owner 11-04 menu pass): RSQ Saber's own row (ubqs_show, by name; on without it) decides
-				if (!Flag("ubqs_show", p, true)) put = "";
+				if (!FlagC("ubqs_show", p, true)) put = "";
 			}
 			if (r == RSQTR_Region.WHIP || r == RSQTR_Region.FLARE) { DrawStowed(pmo, p, r, at, live); continue; }
 			if (r == RSQTR_Region.POUCH) { DrawPouch(pmo, p, at, live); continue; }
@@ -4088,15 +4141,15 @@ class RSQTR_Rig : EventHandler
 				let ic = RSQTR_Icon(icon[r]);
 				if (ic)
 				{
-					double sc = Num("rsqtr_icon_scale", p, 1.0);
+					double sc = NumC("rsqtr_icon_scale", p, 1.0);
 					bool backside = r == 4 || r == 5;
 					// One size on the body (a pistol's), longer on the back: the butt shows
 					// over the shoulder at the edge of your view.
-					double metres = sc * (backside ? Num("rsqtr_icon_back_m", p, 0.70) : Num("rsqtr_icon_m", p, 0.25));
+					double metres = sc * (backside ? NumC("rsqtr_icon_back_m", p, 0.70) : NumC("rsqtr_icon_m", p, 0.25));
 					ic.Wear(put, 0.28 * sc, 1.0);     // solid (11-05: at 0.85 Translucent the gun showed its own inside faces)
 					double by = (body && body.primed) ? body.yaw : pmo.angle;
 					ic.Place(ShowAt(at, r, by, metres));
-					Hang(ic, r, by + Num("rsqtr_icon_turn", p, 0), metres, 0.28 * sc, fitAt);
+					Hang(ic, r, by + NumC("rsqtr_icon_turn", p, 0), metres, 0.28 * sc, fitAt);
 				}
 			}
 			else if (icon[r]) icon[r].bINVISIBLE = true;
@@ -4139,7 +4192,7 @@ class RSQTR_Rig : EventHandler
 						m.Alpha = clamp(a, 0.0, 1.0);
 						double s = min(rad, gunMax) * RSQTR_Body.Upm() * (inside ? 1.15 : 1.0);
 						m.Scale = (s, s);
-						m.frame = MarkerFrame(inside, Opt("rsqtr_profile_active", p, 1), true);
+						m.frame = MarkerFrame(inside, OptC("rsqtr_profile_active", p, 1), true);
 					}
 				}
 			}
@@ -4165,7 +4218,7 @@ class RSQTR_Rig : EventHandler
 		bool whip = r == RSQTR_Region.WHIP;
 		// SHOW WHIP / SHOW FLARE (owner 11-04 menu pass): the item's own mod's row decides (RSQ Whip's rsqwp_show, RSQ FnF's
 		// rsqff_show_flare, read by name; on when that mod has no such row). The rig's old Show ... in Holster rows are gone.
-		bool want = live && Flag(whip ? "rsqwp_show" : "rsqff_show_flare", p, true);
+		bool want = live && FlagC(whip ? "rsqwp_show" : "rsqff_show_flare", p, true);
 		if (want) want = whip ? (WhipOf(pmo) && !WhipInHand(pmo)) : FlareAsk("flare.count", pmo) > 0;
 		String cn = whip ? "RSQWP_Stowed" : "RSQFF_Stowed";
 		class<Actor> c = cn;
@@ -4180,7 +4233,7 @@ class RSQTR_Rig : EventHandler
 		if (!a) return;
 		double by = (body && body.primed) ? body.yaw : pmo.angle;
 		double side = (whip != RSQTR_Body.LeftHanded()) ? -1 : 1;     // +1 the body's left side, -1 its right
-		double sc = Num("rsqtr_icon_scale", p, 1.0);
+		double sc = NumC("rsqtr_icon_scale", p, 1.0);
 		a.SetOrigin(at, true);
 		a.Scale = (sc, sc);
 		if (whip) { a.angle = by; a.pitch = 0; a.roll = -side * STOW_WHIP_ROLL; }
@@ -4206,7 +4259,7 @@ class RSQTR_Rig : EventHandler
 	private void DrawPouch(PlayerPawn pmo, PlayerInfo p, Vector3 at, bool live)
 	{
 		int r = RSQTR_Region.POUCH;
-		if (!live || !Flag("rsqtr_pouch_show", p, true))
+		if (!live || !FlagC("rsqtr_pouch_show", p, true))
 		{
 			if (icon[r]) icon[r].bINVISIBLE = true;
 			if (pip[r]) pip[r].bINVISIBLE = true;
@@ -4265,7 +4318,7 @@ class RSQTR_Rig : EventHandler
 	private void DrawNade(PlayerPawn pmo, PlayerInfo p, Vector3 at, bool live, int nades)
 	{
 		int cnt = live ? nades : 0;
-		if (cnt <= 0 || NadeInHandOf(p, NadeW()) || !Flag("rsqtr_nade_show", p, true))
+		if (cnt <= 0 || NadeInHandOf(p, NadeW()) || !FlagC("rsqtr_nade_show", p, true))
 		{
 			if (nadeShow) nadeShow.bINVISIBLE = true;
 			return;
@@ -4274,7 +4327,7 @@ class RSQTR_Rig : EventHandler
 		let g = RSQTR_NadeShow(nadeShow);
 		if (!g) return;
 		double by = (body && body.primed) ? body.yaw : pmo.angle;
-		g.Show(at, by, NADE_M * Num("rsqtr_icon_scale", p, 1.0), NadeAmmoOf(NadeW()));
+		g.Show(at, by, NADE_M * NumC("rsqtr_icon_scale", p, 1.0), NadeAmmoOf(NadeW()));
 	}
 
 	// HOW A STORED GUN HANGS, the way it is worn (the owner's reference pictures, 10-27:
@@ -4355,7 +4408,7 @@ class RSQTR_Rig : EventHandler
 		int k = GunSlot(r);
 		if (k < 0) return;
 		int st = pw ? AmmoState(pw) : -1;
-		if (!pw || st < 0 || a <= 0.01 || !Flag("rsqtr_ammo_count", p, false)) { HideAmmo(k); return; }
+		if (!pw || st < 0 || a <= 0.01 || !FlagC("rsqtr_ammo_count", p, false)) { HideAmmo(k); return; }
 		bool mag = pw.Ammo2 && pw.Ammo2 != pw.Ammo1;
 		int rounds = clamp(mag ? pw.Ammo2.Amount : pw.Ammo1.Amount, 0, 999);
 		static const int RGB[] = { 0x9CF09C, 0xFFC850, 0xFF5A5A };
@@ -4420,7 +4473,7 @@ class RSQTR_Rig : EventHandler
 		if (!L || !L.have) return;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
-			if (playeringame[n] && !Flag("rsqtr_keep", players[n], true)) continue;
+			if (playeringame[n] && !FlagC("rsqtr_keep", players[n], true)) continue;
 			for (int r = 0; r < RSQTR_Region.N; r++)
 			{
 				int k = n * RSQTR_Region.N + r;

@@ -293,10 +293,10 @@ class RSQTR_Cig : EventHandler
 	// (cm): (-ws*my, ws*mz - 10, -ws*mx - 24) + (0, 5, 30), x mirrored on the off hand (GetWeaponTransform).
 	static Vector3 HandPoint(PlayerPawn pmo, int h, double mx, double my, double mz)
 	{
-		let wsv = CVar.FindCVar("vr_weaponScale");
+		let wsv = RSQTR_CvKeep.Find("vr_weaponScale");
 		double ws = wsv ? wsv.GetFloat() : 1.02;
 		Vector3 v = (-ws * my, ws * mz - 10 + 5, -ws * mx - 24 + 30) * 0.01;
-		let cs = CVar.FindCVar("vr_control_scheme");
+		let cs = RSQTR_CvKeep.Find("vr_control_scheme");
 		bool rightHanded = !cs || cs.GetInt() < 10;
 		int idx = (h == 1) ? (rightHanded ? 0 : 1) : (rightHanded ? 1 : 0);
 		Weapon w = h == 0 ? pmo.player.ReadyWeapon : pmo.player.OffhandWeapon;

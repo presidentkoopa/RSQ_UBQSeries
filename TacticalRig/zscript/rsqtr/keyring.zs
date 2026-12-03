@@ -210,7 +210,7 @@ class RSQTR_Keyring : EventHandler
 			double rise = hand.z - liftZ0;
 			if (liftDG)
 			{
-				let gc = CVar.FindCVar("rsqdg_door_gain");
+				let gc = RSQTR_CvKeep.Find("rsqdg_door_gain");
 				double target = liftCeil0 + rise * (gc ? gc.GetFloat() : 2.5);
 				if (abs(target - liftSent) >= 0.25)
 				{
