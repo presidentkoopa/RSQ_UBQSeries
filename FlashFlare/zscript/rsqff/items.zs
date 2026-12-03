@@ -94,7 +94,7 @@ class RSQFF_Held : Weapon
 		if (!psp || player.OffhandWeapon != invoker) return;
 		int n = player.mo.PlayerNumber();
 		bool lit = RSQFF_Handler.IsLit(n);
-		let hc = CVar.GetCVar("rsqff_hand", player);
+		let hc = RSQFF_CvKeep.Get("rsqff_hand", player);
 		bool hand = !hc || hc.GetBool();
 		psp.Frame = (hand ? 0 : 2) + (lit ? 1 : 0);
 		let em = player.FindPSprite(EMBER);

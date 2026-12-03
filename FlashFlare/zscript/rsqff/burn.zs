@@ -33,8 +33,8 @@ class RSQFF_Burner : Actor
 
 	Default { +NOBLOCKMAP +DONTSPLASH +NOTELEPORT }
 
-	static double SNum(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
-	static bool SFlag(String n, bool d) { let c = CVar.FindCVar(n); return c ? c.GetBool() : d; }
+	static double SNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool SFlag(String n, bool d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetBool() : d; }
 
 	void Ignite(int burn, int sputter)
 	{

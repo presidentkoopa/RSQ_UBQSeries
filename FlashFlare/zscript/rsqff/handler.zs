@@ -143,10 +143,10 @@ class RSQFF_Handler : EventHandler
 
 	static RSQFF_Handler Get() { return RSQFF_Handler(EventHandler.Find("RSQFF_Handler")); }
 
-	static bool On() { let c = CVar.FindCVar("rsqff_on"); return !c || c.GetBool(); }
-	static bool PFlag(PlayerInfo p, String n, bool d) { let c = CVar.GetCVar(n, p); return c ? c.GetBool() : d; }
-	static double PNum(PlayerInfo p, String n, double d) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : d; }
-	static double SNum(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static bool On() { let c = RSQFF_CvKeep.Find("rsqff_on"); return !c || c.GetBool(); }
+	static bool PFlag(PlayerInfo p, String n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static double PNum(PlayerInfo p, String n, double d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static double SNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Debug(PlayerInfo p) { return p && PFlag(p, "rsqff_debug", false); }
 
 	static bool IsLit(int n)
@@ -180,7 +180,7 @@ class RSQFF_Handler : EventHandler
 			}
 		}
 		let me = players[consoleplayer];
-		let cv = CVar.GetCVar("rsqff_keys_off", me);
+		let cv = RSQFF_CvKeep.Get("rsqff_keys_off", me);
 		String s = cv ? cv.GetString() : "443 436";
 		if (s != keysFrom)
 		{
@@ -788,23 +788,23 @@ class RSQFF_Handler : EventHandler
 	{
 		if (migrated) return;
 		migrated = true;
-		let ver = CVar.FindCVar("rsqff_cfgver");
+		let ver = RSQFF_CvKeep.Find("rsqff_cfgver");
 		if (!ver || ver.GetInt() >= CFG_VERSION) return;
 		if (ver.GetInt() < 1)
 		{
-			let st = CVar.FindCVar("rsqff_start");
+			let st = RSQFF_CvKeep.Find("rsqff_start");
 			if (st && st.GetInt() == 4) st.SetInt(2);
 		}
 		if (ver.GetInt() < 2)
 		{
-			let th = CVar.FindCVar("rsqff_throw");
+			let th = RSQFF_CvKeep.Find("rsqff_throw");
 			if (th && abs(th.GetFloat() - 1.25) < 0.001) th.SetFloat(1.0);
-			let li = CVar.FindCVar("rsqff_lift");
+			let li = RSQFF_CvKeep.Find("rsqff_lift");
 			if (li && abs(li.GetFloat() - 0.25) < 0.001) li.SetFloat(0.35);
 		}
 		if (ver.GetInt() < 3)
 		{
-			let fc = CVar.FindCVar("rsqff_fl_color");
+			let fc = RSQFF_CvKeep.Find("rsqff_fl_color");
 			if (fc)
 			{
 				int was = fc.GetInt(), to = RSQFF_Torches.Nearest(was);
@@ -813,12 +813,12 @@ class RSQFF_Handler : EventHandler
 		}
 		if (ver.GetInt() < 4)
 		{
-			let cr = CVar.FindCVar("rsqff_fl_clip_r");
+			let cr = RSQFF_CvKeep.Find("rsqff_fl_clip_r");
 			if (cr && abs(cr.GetFloat() - 0.12) < 0.001) cr.SetFloat(0.08);
 		}
 		if (ver.GetInt() < 5)
 		{
-			let sw = CVar.FindCVar("rsqff_throw_min");
+			let sw = RSQFF_CvKeep.Find("rsqff_throw_min");
 			if (sw && abs(sw.GetFloat() - 2.0) < 0.001) sw.SetFloat(RSQFF_Fling.MIN_MPS);
 		}
 		ver.SetInt(CFG_VERSION);

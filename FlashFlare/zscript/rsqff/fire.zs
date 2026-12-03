@@ -60,11 +60,11 @@ class RSQFF_Fire play
 	{
 		if (!t || !t.bISMONSTER || t.player || t.Health <= 0 || !t.bSHOOTABLE || !BrutalDoom() || !Kind(t)) return false;
 		if (!Boosted(t)) return true;
-		double pct = clamp(CVar.FindCVar("rsqff_boost_pct") ? CVar.FindCVar("rsqff_boost_pct").GetInt() : 25, 0, 100);
+		double pct = clamp(RSQFF_CvKeep.Find("rsqff_boost_pct") ? RSQFF_CvKeep.Find("rsqff_boost_pct").GetInt() : 25, 0, 100);
 		return t.Health < max(1, t.SpawnHealth()) * pct / 100.0;
 	}
 
-	static bool Debug() { let p = players[consoleplayer]; let c = p ? CVar.GetCVar("rsqff_debug", p) : null; return c && c.GetBool(); }
+	static bool Debug() { let p = players[consoleplayer]; let c = p ? RSQFF_CvKeep.Get("rsqff_debug", p) : null; return c && c.GetBool(); }
 
 	// the flare struck t: its little damage (dmg) and, with Brutal Doom, the burn
 	static void Hit(Actor flare, Actor t, Actor src, bool dmg, bool burning)

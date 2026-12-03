@@ -72,7 +72,7 @@ class RSQFF_Torch : Weapon
 		if (!player || !player.mo) return;
 		let psp = player.FindPSprite(PSP_OFFHANDWEAPON);
 		if (!psp || player.OffhandWeapon != invoker) return;
-		let hc = CVar.GetCVar("rsqff_hand", player);
+		let hc = RSQFF_CvKeep.Get("rsqff_hand", player);
 		bool hand = !hc || hc.GetBool();
 		psp.Frame = hand ? 0 : 2;
 		int n = player.mo.PlayerNumber();
@@ -229,11 +229,11 @@ class RSQFF_Torches : EventHandler
 	private transient double myBodyYaw;
 
 	static RSQFF_Torches Get() { return RSQFF_Torches(EventHandler.Find("RSQFF_Torches")); }
-	static bool FlOn() { let c = CVar.FindCVar("rsqff_fl_on"); return !c || c.GetBool(); }
-	static int SInt(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
-	static double SFloat(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
-	static double LNum(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
-	static bool Debug(PlayerInfo p) { let c = CVar.GetCVar("rsqff_debug", p); return c && c.GetBool(); }
+	static bool FlOn() { let c = RSQFF_CvKeep.Find("rsqff_fl_on"); return !c || c.GetBool(); }
+	static int SInt(String n, int d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static double SFloat(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static double LNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool Debug(PlayerInfo p) { let c = RSQFF_CvKeep.Get("rsqff_debug", p); return c && c.GetBool(); }
 
 	static bool IsOn(int n)
 	{

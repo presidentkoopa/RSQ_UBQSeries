@@ -34,7 +34,7 @@ class RSQFF_Geo play
 
 	static double Vu()
 	{
-		let cv = CVar.FindCVar("vr_vunits_per_meter");
+		let cv = RSQFF_CvKeep.Find("vr_vunits_per_meter");
 		double v = cv ? cv.GetFloat() : 34;
 		return v > 0 ? v : 34;
 	}
@@ -48,10 +48,10 @@ class RSQFF_Geo play
 		let p = pmo.player;
 		double vz = p ? p.viewz : pmo.pos.z + pmo.height * 0.9;
 		double hy = pmo.HmdPosition.y;
-		let cb = CVar.FindCVar("vr_crouch_use_button");
+		let cb = RSQFF_CvKeep.Find("vr_crouch_use_button");
 		if (p && hy > 0.3 && (!cb || cb.GetBool()))
 		{
-			let ha = CVar.FindCVar("vr_height_adjust");
+			let ha = RSQFF_CvKeep.Find("vr_height_adjust");
 			vz += (hy + (ha ? ha.GetFloat() : 0)) * Vu() / Ps(pmo) - StandEyeHeight(pmo);
 		}
 		return (pmo.pos.x, pmo.pos.y, vz);
@@ -69,7 +69,7 @@ class RSQFF_Geo play
 
 	static bool LeftHanded()
 	{
-		let cs = CVar.FindCVar("vr_control_scheme");
+		let cs = RSQFF_CvKeep.Find("vr_control_scheme");
 		return cs && cs.GetInt() >= 10;
 	}
 
@@ -81,9 +81,9 @@ class RSQFF_Geo play
 	static Vector3 Pocket(PlayerPawn pmo, double bodyYaw)
 	{
 		let p = pmo.player;
-		double f = CVar.GetCVar("rsqff_pocket_f", p) ? CVar.GetCVar("rsqff_pocket_f", p).GetFloat() : 0.12;
-		double l = CVar.GetCVar("rsqff_pocket_l", p) ? CVar.GetCVar("rsqff_pocket_l", p).GetFloat() : 0.15;
-		double u = CVar.GetCVar("rsqff_pocket_u", p) ? CVar.GetCVar("rsqff_pocket_u", p).GetFloat() : -0.28;
+		double f = RSQFF_CvKeep.Get("rsqff_pocket_f", p) ? RSQFF_CvKeep.Get("rsqff_pocket_f", p).GetFloat() : 0.12;
+		double l = RSQFF_CvKeep.Get("rsqff_pocket_l", p) ? RSQFF_CvKeep.Get("rsqff_pocket_l", p).GetFloat() : 0.15;
+		double u = RSQFF_CvKeep.Get("rsqff_pocket_u", p) ? RSQFF_CvKeep.Get("rsqff_pocket_u", p).GetFloat() : -0.28;
 		// toward the main hand: the right for a right-handed player (a negative "left")
 		double left = LeftHanded() ? l : -l;
 		Vector3 neck = FromEyes(pmo, -0.10, 0.10);
@@ -142,7 +142,7 @@ class RSQFF_Geo play
 	// transform (RSQ Tactical Rig RSQTR_Cig.HandPoint, unchanged but for the hand: always the off hand here).
 	static Vector3 HandPoint(PlayerPawn pmo, int h, double mx, double my, double mz)
 	{
-		let wsv = CVar.FindCVar("vr_weaponScale");
+		let wsv = RSQFF_CvKeep.Find("vr_weaponScale");
 		double ws = wsv ? wsv.GetFloat() : 1.02;
 		Vector3 v = (-ws * my, ws * mz - 10 + 5, -ws * mx - 24 + 30) * 0.01;
 		bool rightHanded = !LeftHanded();

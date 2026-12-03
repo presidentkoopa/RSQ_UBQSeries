@@ -48,13 +48,13 @@ class RSQFF_DdzType play
 class RSQFF_DdzLight play
 {
 	// Light Style row: 0 FnF's own beam, 1 DarkDoomZ's
-	static bool On() { let c = CVar.FindCVar("rsqff_fl_style"); return c && c.GetInt() == 1; }
-	static bool Spill() { let c = CVar.FindCVar("rsqff_fl_ddz_spill"); return !c || c.GetBool(); }
+	static bool On() { let c = RSQFF_CvKeep.Find("rsqff_fl_style"); return c && c.GetInt() == 1; }
+	static bool Spill() { let c = RSQFF_CvKeep.Find("rsqff_fl_ddz_spill"); return !c || c.GetBool(); }
 
 	static RSQFF_DdzType Get()
 	{
 		let t = new("RSQFF_DdzType");
-		let c = CVar.FindCVar("rsqff_fl_ddz_type");
+		let c = RSQFF_CvKeep.Find("rsqff_fl_ddz_type");
 		int k = c ? clamp(c.GetInt(), 0, 3) : 1;
 		switch (k)
 		{

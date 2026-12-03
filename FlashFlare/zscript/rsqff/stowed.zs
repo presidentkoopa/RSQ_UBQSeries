@@ -13,8 +13,8 @@ class RSQFF_Shown : EventHandler
 	Actor flare[MAXPLAYERS];
 	Actor torch[MAXPLAYERS];
 
-	static bool UFlag(PlayerInfo p, String n, bool d) { let c = CVar.GetCVar(n, p); return c ? c.GetBool() : d; }
-	static bool SFlag(String n, bool d) { let c = CVar.FindCVar(n); return c ? c.GetBool() : d; }
+	static bool UFlag(PlayerInfo p, String n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static bool SFlag(String n, bool d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetBool() : d; }
 
 	// RSQ Tactical Rig's flare holster holds (and draws) the flares for this player: the rig's own answer ("flare.home", owner
 	// 11-11, RSQFF_Geo.RigFlareHome: the pocket is off then), else, from a rig too old to answer, its flare holster row
