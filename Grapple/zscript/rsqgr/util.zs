@@ -17,23 +17,23 @@ class RSQGR_Util
 	// 0 AttackPos. The air spike reads both hands either way.
 	static clearscope int HookCtrl(PlayerPawn pmo)
 	{
-		let c = (pmo && pmo.player) ? CVar.GetCVar("rsqgr_hand", pmo.player) : null;
+		let c = (pmo && pmo.player) ? RSQGR_CvKeep.Get("rsqgr_hand", pmo.player) : null;
 		return (c && c.GetInt() == 1) ? 0 : OFF;
 	}
 	static clearscope Vector3 HookRaw(PlayerPawn pmo) { return HookCtrl(pmo) == 0 ? pmo.AttackPos : pmo.OffhandPos; }
 
-	static clearscope double Num(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
-	static clearscope int Opt(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
-	static clearscope bool Flag(String n, bool d) { let c = CVar.FindCVar(n); return c ? c.GetBool() : d; }
+	static clearscope double Num(String n, double d) { let c = RSQGR_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope int Opt(String n, int d) { let c = RSQGR_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static clearscope bool Flag(String n, bool d) { let c = RSQGR_CvKeep.Find(n); return c ? c.GetBool() : d; }
 	static clearscope bool Debug() { return Opt("rsqgr_debug", 0) >= 1; }
 	static clearscope double Range() { return clamp(Num("rsqgr_range", 780), 64, 8192); }
 	// AIM TRIM (owner 2026-11-23, "it fires slightly off to the right"): degrees the claw's line is turned from the hook hand's,
 	// your own (user cvars): yaw + left / - right, pitch + up / - down; none while two-handing (the claw goes where you look)
-	static clearscope double AimTrimYaw(PlayerPawn pmo) { if (TwoHanding(pmo)) return 0; let c = (pmo && pmo.player) ? CVar.GetCVar("rsqgr_aim_yaw", pmo.player) : null; return c ? clamp(c.GetFloat(), -15, 15) : 0; }
-	static clearscope double AimTrimPitch(PlayerPawn pmo) { if (TwoHanding(pmo)) return 0; let c = (pmo && pmo.player) ? CVar.GetCVar("rsqgr_aim_pitch", pmo.player) : null; return c ? clamp(c.GetFloat(), -15, 15) : 0; }
+	static clearscope double AimTrimYaw(PlayerPawn pmo) { if (TwoHanding(pmo)) return 0; let c = (pmo && pmo.player) ? RSQGR_CvKeep.Get("rsqgr_aim_yaw", pmo.player) : null; return c ? clamp(c.GetFloat(), -15, 15) : 0; }
+	static clearscope double AimTrimPitch(PlayerPawn pmo) { if (TwoHanding(pmo)) return 0; let c = (pmo && pmo.player) ? RSQGR_CvKeep.Get("rsqgr_aim_pitch", pmo.player) : null; return c ? clamp(c.GetFloat(), -15, 15) : 0; }
 
 	// map units in a metre (the engine's VR scale; the series' gesture readers use the same)
-	static clearscope double UPM() { let c = CVar.FindCVar("vr_vunits_per_meter"); double u = c ? c.GetFloat() : 34.0; return u > 1.0 ? u : 34.0; }
+	static clearscope double UPM() { let c = RSQGR_CvKeep.Find("vr_vunits_per_meter"); double u = c ? c.GetFloat() : 34.0; return u > 1.0 ? u : 34.0; }
 	// a height in metres, in map units (the room is squashed by pixelstretch vertically)
 	static clearscope double MetresUp(double m) { return m * UPM() / PIXELSTRETCH; }
 	// a map-space vector in room metres
