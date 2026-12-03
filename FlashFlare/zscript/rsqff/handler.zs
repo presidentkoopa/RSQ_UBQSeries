@@ -141,7 +141,7 @@ class RSQFF_Handler : EventHandler
 	private ui bool keyState;
 	private ui bool trigKeyState;     // the +oh_attack key as this machine last sent it
 
-	static RSQFF_Handler Get() { return RSQFF_Handler(EventHandler.Find("RSQFF_Handler")); }
+	static RSQFF_Handler Get() { return RSQFF_Handler(RSQFF_CvKeep.Handler("RSQFF_Handler")); }
 
 	static bool On() { let c = RSQFF_CvKeep.Find("rsqff_on"); return !c || c.GetBool(); }
 	static bool PFlag(PlayerInfo p, String n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
@@ -1000,7 +1000,7 @@ class OptionMenuItemRSQFFRigSlider : OptionMenuItemSlider
 	override bool IsGrayed()
 	{
 		if (Super.IsGrayed()) return true;
-		let h = RSQFF_Handler(EventHandler.Find("RSQFF_Handler"));
+		let h = RSQFF_Handler(RSQFF_CvKeep.Handler("RSQFF_Handler"));
 		if (!h) return false;
 		return mWhich == 1 ? h.menuRigPocket : (mWhich == 2 ? h.menuRigClip : false);
 	}

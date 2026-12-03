@@ -30,7 +30,7 @@ class RSQFF_Shown : EventHandler
 
 	override void WorldTick()
 	{
-		let hd = RSQFF_Handler(EventHandler.Find("RSQFF_Handler"));
+		let hd = RSQFF_Handler(RSQFF_CvKeep.Handler("RSQFF_Handler"));
 		let th = RSQFF_Torches.Get();
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{

@@ -228,7 +228,7 @@ class RSQFF_Torches : EventHandler
 	private transient int waitUntil, offKeySeen;
 	private transient double myBodyYaw;
 
-	static RSQFF_Torches Get() { return RSQFF_Torches(EventHandler.Find("RSQFF_Torches")); }
+	static RSQFF_Torches Get() { return RSQFF_Torches(RSQFF_CvKeep.Handler("RSQFF_Torches")); }
 	static bool FlOn() { let c = RSQFF_CvKeep.Find("rsqff_fl_on"); return !c || c.GetBool(); }
 	static int SInt(String n, int d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetInt() : d; }
 	static double SFloat(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
