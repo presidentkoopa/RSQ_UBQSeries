@@ -118,7 +118,7 @@ class SSQ_ScoreService : Service
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (!(request ~== "menu.locked")) return 0;
-		let h = SSQ_Handler(EventHandler.Find("SSQ_Handler"));
+		let h = SSQ_Handler(SSQ_CvKeep.Handler("SSQ_Handler"));
 		if (!h || !players[consoleplayer].mo) return 1;
 		static const String U[] = { "BackPlate", "ShieldWall", "BashHitStop" };
 		for (int i = 0; i < 3; i++)

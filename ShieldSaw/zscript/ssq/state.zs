@@ -90,7 +90,7 @@ class SSQ_Handler : EventHandler
 
 
 	// ---- lookups -------------------------------------------------------------------
-	static clearscope SSQ_Handler Get() { return SSQ_Handler(EventHandler.Find('SSQ_Handler')); }
+	static clearscope SSQ_Handler Get() { return SSQ_Handler(SSQ_CvKeep.Handler('SSQ_Handler')); }
 
 	static clearscope double SV(Name n, double def)
 	{
