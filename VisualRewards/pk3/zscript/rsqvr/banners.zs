@@ -60,7 +60,7 @@ class RSQVR_Banners : EventHandler
 	const TOAST_HOLD = 52;        // tics a toast holds after its pop (~1.5 s)
 	const TOAST_MAX = 3;          // on screen at once; a fourth pushes the oldest out
 
-	static clearscope RSQVR_Banners Get() { return RSQVR_Banners(EventHandler.Find("RSQVR_Banners")); }
+	static clearscope RSQVR_Banners Get() { return RSQVR_Banners(RSQTHP_CvKeep.Handler("RSQVR_Banners")); }
 
 	// =================================================================================================================
 	// THE REQUEST (RSQVR_Service "banner"): "<MOMENT>|<kind:value>|..." for objectArg's player (null: everyone)

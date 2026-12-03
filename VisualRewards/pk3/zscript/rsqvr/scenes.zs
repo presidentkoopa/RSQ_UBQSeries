@@ -44,7 +44,7 @@ class RSQVR_Scenes : EventHandler
 	transient int holdAt;         // the next check (0 after a load: at once)
 	transient Actor tEar;         // the pawn the tracks are playing on
 
-	static RSQVR_Scenes Get() { return RSQVR_Scenes(EventHandler.Find("RSQVR_Scenes")); }
+	static RSQVR_Scenes Get() { return RSQVR_Scenes(RSQTHP_CvKeep.Handler("RSQVR_Scenes")); }
 
 	static double CF(Name n, double def) { let c = RSQTHP_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : def; }
 	static double Step() { return 1.0 / max(1.0, CF('rsqvr_scene_fade', 2.0) * TICRATE); }

@@ -91,11 +91,11 @@ class RSQVR_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "loaded") return 1;
-		if (request == "kr.loaded") return RSQ_KRHandler(EventHandler.Find("RSQ_KRHandler")) ? 1 : 0;
+		if (request == "kr.loaded") return RSQ_KRHandler(RSQTHP_CvKeep.Handler("RSQ_KRHandler")) ? 1 : 0;
 		if (request == "kr.on") return RSQ_KRHandler.SVB("rsqgb_kr_enabled", true) ? 1 : 0;
 		if (request == "helper") return RSQVR_Helpers.IsHelper(Actor(objectArg)) ? 1 : 0;
 		if (request == "kr.battery") return RSQ_KRBatteryBit.Burst(Actor(objectArg), clamp(intArg, 0, 32));
-		if (request == "burst.ammo") { let kr = RSQ_KRHandler(EventHandler.Find("RSQ_KRHandler")); return kr ? kr.AmmoBurst(Actor(objectArg), clamp(intArg, 0, 1000)) : 0; }
+		if (request == "burst.ammo") { let kr = RSQ_KRHandler(RSQTHP_CvKeep.Handler("RSQ_KRHandler")); return kr ? kr.AmmoBurst(Actor(objectArg), clamp(intArg, 0, 1000)) : 0; }
 		if (request == "scene.push" || request == "scene.pop")
 		{
 			let sc = RSQVR_Scenes.Get();

@@ -114,7 +114,7 @@ class RSQTHP_DamNumHandler : EventHandler
 	// measuring (the rig probe reads these)
 	int made, madeTotals, madeKills, madeHeads, madeOver, madeGains, peakGlyphs, stolen, madeBanners, madeTags, clamped;
 
-	static RSQTHP_DamNumHandler Get() { return RSQTHP_DamNumHandler(EventHandler.Find("RSQTHP_DamNumHandler")); }
+	static RSQTHP_DamNumHandler Get() { return RSQTHP_DamNumHandler(RSQTHP_CvKeep.Handler("RSQTHP_DamNumHandler")); }
 
 	// ===================================================================================================================
 	// WHO GETS A NUMBER (unchanged from the fold)

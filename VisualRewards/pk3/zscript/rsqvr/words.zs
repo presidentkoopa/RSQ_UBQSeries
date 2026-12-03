@@ -122,7 +122,7 @@ class RSQVR_FxHandler : EventHandler
 	transient bool wordsOn, popsOn, ldWordOn, ldDropOn;
 	transient double wordSize, far;          // wordSize: Word Size x Monster Word Size, this tic (ReadSettings)
 
-	static RSQVR_FxHandler Get() { return RSQVR_FxHandler(EventHandler.Find("RSQVR_FxHandler")); }
+	static RSQVR_FxHandler Get() { return RSQVR_FxHandler(RSQTHP_CvKeep.Handler("RSQVR_FxHandler")); }
 
 	// =================================================================================================================
 	// COLOUR (shared with the beams)
@@ -630,7 +630,7 @@ class RSQVR_FxHandler : EventHandler
 	double BarTopOf(Actor who)
 	{
 		if (!who) return -1e9;
-		let h = RSQTHP_Handler(EventHandler.Find("RSQTHP_Handler"));
+		let h = RSQTHP_Handler(RSQTHP_CvKeep.Handler("RSQTHP_Handler"));
 		if (!h) return -1e9;
 		for (int i = 0; i < h.bars.Size(); i++)
 		{

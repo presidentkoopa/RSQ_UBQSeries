@@ -16,6 +16,12 @@
 //   Get with no player, or a player with no pawn: CVar.GetCVar(n, p) as before, nothing kept. A player's kept objects are
 //   dropped when his pawn is not the one they were looked up with (a respawn, a new game, a load, a player who left).
 //
+// EVENT HANDLERS TOO: RSQTHP_CvKeep.Handler(c) where EventHandler.Find(c) was (0.46 us a Find with the series loaded; ~350 a tic
+// in a fight). Within one tic the answer cannot change (handlers are registered when a level starts and only go with it;
+// a level starts or is loaded between tics), so the answer is kept for the tic it was found in. A level change destroys
+// the old level's handlers, and a destroyed object reads back as null, so even a load landing on the same tic number finds
+// afresh. A not-found answer is asked again every time.
+//
 // THE STORE IS A SERVICE (the one kind of script object the engine keeps for the whole session in every scope, as
 // RSQTHP_Lookup's store); its class name contains no service name anything in the load order asks for.
 class RSQTHP_CvKeep : Service
@@ -25,6 +31,23 @@ class RSQTHP_CvKeep : Service
 	private Map<Name, int> uIdx;          // Get: name -> column; a player's object at column * MAXPLAYERS + player
 	private Array<CVar> uCv;
 	private Actor uMo[MAXPLAYERS];        // the pawn each player's kept objects were looked up with
+	private Map<Name, int> hIdx;          // Handler: class name -> slot
+	private Array<StaticEventHandler> hObj;
+	private Array<int> hTic;              // the tic each was found in
+
+	static clearscope StaticEventHandler Handler(class<StaticEventHandler> c)
+	{
+		let k = RSQTHP_CvKeep(Service.Find("RSQTHP_CvKeep"));
+		if (!k || !c) return EventHandler.Find(c);
+		Name n = c.GetClassName();
+		bool ok; int i;
+		[i, ok] = k.hIdx.CheckValue(n);
+		if (ok && k.hObj[i] && k.hTic[i] == level.maptime) return k.hObj[i];
+		let h = EventHandler.Find(c);
+		if (!ok) { i = k.hObj.Size(); k.hIdx.Insert(n, i); k.hObj.Push(h); k.hTic.Push(level.maptime); }
+		else { k.hObj[i] = h; k.hTic[i] = level.maptime; }
+		return h;
+	}
 
 	static clearscope CVar Find(Name n)
 	{

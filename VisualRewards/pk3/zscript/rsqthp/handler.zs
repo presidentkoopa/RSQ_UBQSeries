@@ -228,7 +228,7 @@ class RSQTHP_Handler : EventHandler
 	// measuring (rsqthp_debug-free: the test harness reads these)
 	int spawnedBars;
 
-	static RSQTHP_Handler Get() { return RSQTHP_Handler(EventHandler.Find("RSQTHP_Handler")); }
+	static RSQTHP_Handler Get() { return RSQTHP_Handler(RSQTHP_CvKeep.Handler("RSQTHP_Handler")); }
 
 	// The words' handler (rsqvr/words.zs), for every bar's ceiling check (bar.zs UNDER THE CEILING): found once and kept, not
 	// looked up by every bar every tic. Both are this level's own handlers, made and dropped with it, so the one found is the
@@ -237,7 +237,7 @@ class RSQTHP_Handler : EventHandler
 	transient RSQVR_FxHandler fxH;
 	RSQVR_FxHandler Fx()
 	{
-		if (!fxH) fxH = RSQVR_FxHandler(EventHandler.Find("RSQVR_FxHandler"));
+		if (!fxH) fxH = RSQVR_FxHandler(RSQTHP_CvKeep.Handler("RSQVR_FxHandler"));
 		return fxH;
 	}
 
