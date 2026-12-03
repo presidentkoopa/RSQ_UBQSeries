@@ -36,7 +36,7 @@ class RSQSM_Body : EventHandler
 	private transient int sentLX, sentLY;
 	private transient ui bool drainOn, drainSeen;
 
-	static RSQSM_Body Get() { return RSQSM_Body(EventHandler.Find("RSQSM_Body")); }
+	static RSQSM_Body Get() { return RSQSM_Body(RSQSM_CvKeep.Handler("RSQSM_Body")); }
 
 	static bool Dev() { let dv = RSQSM_CvKeep.Find("developer"); return dv && dv.GetInt() >= 1; }
 
@@ -189,7 +189,7 @@ class RSQSM_Body : EventHandler
 	override void RenderOverlay(RenderEvent e)
 	{
 		let me = players[consoleplayer];
-		let clock = RSQSM_Clock(EventHandler.Find("RSQSM_Clock"));
+		let clock = RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock"));
 		// THE PASS IS THE RENDERER'S, NOT THE LEVEL'S: PPShader's switch outlives this handler (one global
 		// list, gl_postprocessshader.cpp:43). A level change, a load or a death's restart mid slow motion
 		// made a new handler that thought it was off and never turned it off: the colours stayed drained

@@ -35,7 +35,7 @@ class RSQSM_Arrows : EventHandler
 	transient bool gSet;
 	transient ui RSQSM_DownHud hud;
 
-	static RSQSM_Arrows Get() { return RSQSM_Arrows(EventHandler.Find("RSQSM_Arrows")); }
+	static RSQSM_Arrows Get() { return RSQSM_Arrows(RSQSM_CvKeep.Handler("RSQSM_Arrows")); }
 
 	// ---- the service (synced play code) -------------------------------------------------------------------------------
 	// arrow.add: a new arrow, or the same key on the same actor recoloured / resized in place. 1 done, 0 no living actor
@@ -123,7 +123,7 @@ class RSQSM_Arrows : EventHandler
 		if (arrows.Size() == 0 || gamestate != GS_LEVEL || screenblocks > 11 || automapactive || menuactive != Menu.Off) return;   // not over a menu (owner 11-11)
 		int cp = consoleplayer;
 		if (!playeringame[cp] || !players[cp].mo) return;
-		let d = RSQSM_Down(EventHandler.Find("RSQSM_Down"));
+		let d = RSQSM_Down(RSQSM_CvKeep.Handler("RSQSM_Down"));
 		if (d && d.IsDown(cp)) return;      // DOWN's own arrows have the ring to themselves
 		if (!hud) hud = new("RSQSM_DownHud");
 		hud.EdgeSetup(cp);

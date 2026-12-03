@@ -113,7 +113,7 @@ class RSQSM_ReverbLate : Thinker
 	int echo;   // 0 the one that ticks every tic; 1 or 2 a one-tic ECHO (see WHEN above), gone after its tick
 	override void Tick()
 	{
-		let h = RSQSM_Reverb(EventHandler.Find("RSQSM_Reverb"));
+		let h = RSQSM_Reverb(RSQSM_CvKeep.Handler("RSQSM_Reverb"));
 		if (h) h.Hold(echo);
 		if (echo > 0) Destroy();
 	}

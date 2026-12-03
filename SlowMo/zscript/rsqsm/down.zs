@@ -205,7 +205,7 @@ class RSQSM_Down : EventHandler
 		hud.Draw(self, e);
 	}
 
-	static RSQSM_Down Get() { return RSQSM_Down(EventHandler.Find("RSQSM_Down")); }
+	static RSQSM_Down Get() { return RSQSM_Down(RSQSM_CvKeep.Handler("RSQSM_Down")); }
 	static clearscope double Cv(String n, double d) { let c = RSQSM_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static clearscope double CvP(String n, int pn, double d)
 	{
@@ -982,7 +982,7 @@ class RSQSM_Down : EventHandler
 		}
 		return s;
 	}
-	static bool ChampionsOn() { Name hn = "champion_Handler"; class<StaticEventHandler> hc = hn; return hc && EventHandler.Find(hc) != null; }
+	static bool ChampionsOn() { Name hn = "champion_Handler"; class<StaticEventHandler> hc = hn; return hc && RSQSM_CvKeep.Handler(hc) != null; }
 	static bool IsChampion(Actor m) { if (!m) return false; Name pn = "champion_PersistentInfo"; class<Inventory> pc = pn; return pc && m.FindInventory(pc); }
 	private Actor Candidate(int i, class<Actor> c)
 	{

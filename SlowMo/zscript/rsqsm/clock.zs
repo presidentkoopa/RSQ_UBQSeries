@@ -125,7 +125,7 @@ class RSQSM_Clock : EventHandler
 
 	const MAXSCAN = 4000;
 
-	static RSQSM_Clock Get() { return RSQSM_Clock(EventHandler.Find("RSQSM_Clock")); }
+	static RSQSM_Clock Get() { return RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock")); }
 
 	// ---- settings ----------------------------------------------------------------
 	static double Cv(String n, double d)
@@ -226,7 +226,7 @@ class RSQSM_Clock : EventHandler
 	// themselves are drawn the same either way (round.zs)
 	static clearscope bool MatrixOn()
 	{
-		let c = RSQSM_Clock(EventHandler.Find("RSQSM_Clock"));
+		let c = RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock"));
 		return c && c.GbMax('Matrix') >= 1;
 	}
 	// Slow Motion Length, real seconds (1..30)
@@ -2648,7 +2648,7 @@ class RSQSM_Service : Service
 		// bottom third, 2 the middle, 3 the top). BD22 VR Reloaded's LegenDoom drops ask at its death (owner 11-12 14:11).
 		if (request ~== "down.target")
 		{
-			let dn = RSQSM_Down(EventHandler.Find("RSQSM_Down"));
+			let dn = RSQSM_Down(RSQSM_CvKeep.Handler("RSQSM_Down"));
 			let who = Actor(objectArg);
 			if (!dn || !who) return 0;
 			for (int i = 0; i < dn.tMon.Size(); i++)
@@ -2705,7 +2705,7 @@ class RSQSM_Service : Service
 	}
 	static clearscope int DownAsk(String request, int n, Object o = null)
 	{
-		let d = RSQSM_Down(EventHandler.Find("RSQSM_Down"));
+		let d = RSQSM_Down(RSQSM_CvKeep.Handler("RSQSM_Down"));
 		if (!d) return -1;
 		if (request ~== "down" || request ~== "down.hold") return d.IsDown(n) ? 1 : 0;
 		if (request ~== "down.any") return d.AnyOn() ? 1 : 0;
@@ -2743,7 +2743,7 @@ class RSQSM_Service : Service
 	// slot while its row is on (RSQ Score moves its combo rows below it, by name), -1 when the bar is switched off.
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		let c = RSQSM_Clock(EventHandler.Find("RSQSM_Clock"));
+		let c = RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock"));
 		if (request ~== "countdown") return (c && c.cdOn) ? int(ceil(c.cdLeft)) : -1;
 		if (request.Left(4) ~== "down") return DownAsk(request, intArg, objectArg);
 		if (request ~== "countdown.bottom")
@@ -2779,7 +2779,7 @@ class RSQSM_ClawDodge : Inventory
 		let c = RSQSM_Clock.Get();
 		if (!c || c.scale > 0.95 || c.Gb(pmo.PlayerNumber(), 'LeanDodge') < 2 || !RSQSM_Clock.LeanOn(pmo.PlayerNumber())) return;
 		if (pmo.Distance2D(source) > source.radius + pmo.radius + 72) return;
-		let b = RSQSM_Body(EventHandler.Find("RSQSM_Body"));
+		let b = RSQSM_Body(RSQSM_CvKeep.Handler("RSQSM_Body"));
 		if (!b) return;
 		int n = pmo.PlayerNumber();
 		Vector2 leanV = (b.leanX[n], b.leanY[n]);

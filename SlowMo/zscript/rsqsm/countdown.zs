@@ -141,7 +141,7 @@ class RSQSM_Countdown : StaticEventHandler
 		double cx, y, h;
 		[cx, y, h] = Slot();
 		double bot = y + h * (1.0 + (GLASS - 1.0) * 0.5);
-		let clock = RSQSM_Clock(EventHandler.Find("RSQSM_Clock"));
+		let clock = RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock"));
 		bool cd = clock && Enabled() && ShowsFor(clock) && (clock.cdOn || CauseShown() != "");
 		if (cd) bot = y + h * ROW2 + h * (1.0 + (GLASS - 1.0) * 0.5) + h * (CAUSE_GAP + CAUSE_H);
 		return int(ceil(bot));
@@ -159,7 +159,7 @@ class RSQSM_Countdown : StaticEventHandler
 	static ui String CauseShown()
 	{
 		if (!Enabled()) return "";
-		let clock = RSQSM_Clock(EventHandler.Find("RSQSM_Clock"));
+		let clock = RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock"));
 		if (!clock || !ShowsFor(clock)) return "";
 		if (clock.cdOn) return CauseOf(clock);
 		double age = level.maptime - clock.cdEndTic;
@@ -301,7 +301,7 @@ class RSQSM_Countdown : StaticEventHandler
 	{
 		if (gamestate != GS_LEVEL || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
 		if (screenblocks > 11 || automapactive || menuactive != Menu.Off) return;   // nothing over a menu (owner 11-11)
-		let clock = RSQSM_Clock(EventHandler.Find("RSQSM_Clock"));
+		let clock = RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock"));
 		if (!clock || (clock.rival && SCv("rsm_yield", 1) != 0)) return;
 		if (!AnyOn()) return;
 		double t = level.maptime + e.FracTic;
