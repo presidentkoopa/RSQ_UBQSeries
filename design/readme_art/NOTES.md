@@ -52,3 +52,13 @@ screen, the watch card and the small card, two sabers, the lasers, the top of th
 `make_readme_screens.py`, BD22 VR Reloaded's reload renders, and the two keys pictures (`make_keys_art.py`: the buttons
 of each hand, and where on your body). The keys pictures and the front page's Keys table carry the same lines: change
 them together.
+
+## The front page (2026-12-04)
+
+Put in the order of the ModDB page (BD VR Reloaded 3.0 + RSQ Arcade 2.0), with the owner's words from it. Kept at the
+top: the title banner, the one-line intro and the contents grid; the grid's Gore cell now reads Optimization (the
+folder is still `Gore/`). Then: what it is and the download links, In short, Controls (the full button tables folded
+into a details block), The mods one by one in the ModDB's order (each: its divider, its title, a Main Page link, the
+owner's paragraph, the pictures the old front page had), Load order and install (the ModDB's example order), then the
+old page's reference parts as they were (the pk3s, What needs what, It's all connected, Options), the owner's notes,
+and Credits. Removed: Where it stands (the 2026-11-27 audit note). `RSQ_Gore.pk3` added to the old names to take out.
