@@ -7,8 +7,10 @@ Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimiza
 them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light
 visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do,
 then rest, the oldest recycled past a cap; a death's whole spray is replayed in one call; and XMVE's head and leg hit
-targets become one sensor each in RSQ Score. Bullet impacts: the ricochet, its smoke and flares and its bullet holes
-(RSQ FX, below). In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at
+targets become one sensor each in RSQ Score. The rest of Brutal Doom's effects (RSQ FX, below): bullet impacts, the
+flares, sparks and flames of map decorations (made only in sight), and a fight's flame trails, sparks, smoke and
+debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hit (Monster Rounds, below), and monster
+hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at
 46-56. Every part is on by default and has its own switch.
 
 **Updating from RSQ Gore:** take `RSQ_Gore.pk3` out of your load order; `RSQ_Optimization.pk3` replaces it (both
@@ -29,6 +31,8 @@ together define every class twice and the game will not start). Your settings ca
 | Shoot a wall, floor or ceiling | Brutal Doom's bullet impact plays: its sound, its sparks, smoke and flares on its tics, and its bullet hole where Brutal Doom's would land, for as long. On water, nukage, slime, blood, lava, grass and sand its splashes play. Drawn by visual effects that are not actors; see [RSQ FX](#rsq-fx) | Brutal Doom 22; Bullet Impacts: On (default) |
 | Walk the map | The flares, sparks, smoke and torch flames of its decorations are Brutal Doom's own wherever a player could see them; out of sight they are not made at all | Decorations: On (default) |
 | Fight with fire, rockets and plasma | Brutal Doom's flame trails, sparks, smoke, explosion debris and fireball trails that fly clear of what spawned them play on Brutal Doom's tics from its own frames, flown as the engine flies them, by visual effects that are not actors; flares that sit on a rocket or an explosion stay Brutal Doom's own. Nothing is culled by sight | Fire And Smoke: On (default) |
+| Get shot at by Brutal Doom's or XMVE's monsters | Their bullets look and hit as Brutal Doom's: far from you they fly on one trace a tic, and Brutal Doom's own bullet takes over before each hit and near you; see [Monster Rounds](#monster-rounds) | Monster Rounds: On (default) |
+| Get shot at by a monster with a hitscan (BD's vanilla-variant monsters, other mods) | The shot flies as a visible round; step off its line before it arrives and it misses. Where it lands, its shooter fires the same hitscan, so its damage, puff and blood are the engine's | Hitscans Become Rounds: On (default) |
 | Turn Gore Takeover off | Brutal Doom's own gore runs exactly as before | Gore Takeover: Off |
 
 ## Keys
@@ -167,6 +171,7 @@ engine's alpha test, so the soft edge of a filtered frame shows a few pixels Bru
 
 **Next.** What is left to Brutal Doom stays so unless the rig can prove a replay identical.
 
+<a name="monster-rounds"></a>
 ## Monster Rounds
 
 Brutal Doom's and XMVE's monsters already fire real bullets: projectiles of BD's Tracer family (50 to 100 units a
@@ -197,8 +202,10 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
 
 | Mod | What changes |
 |---|---|
-| Brutal Doom 22 (brutal22test6) | Its gore classes, and its bullet impacts (RSQ FX), are taken over by name as they spawn (`RSQGO_Manager.CheckReplacement`); none of its files are edited. Without it RSQ Optimization does nothing |
-| XMVE Monster Expansion | Its gore and death classes are taken over the same way |
+| Brutal Doom 22 (brutal22test6) | Its gore classes, its effects (RSQ FX) and its monsters' bullets (Monster Rounds) are taken over by name as they spawn (`RSQGO_Manager.CheckReplacement`); none of its files are edited. Without it RSQ Optimization does nothing |
+| XMVE Monster Expansion | Its gore and death classes, and its QuadTracer and QuadSingeTracer bullets, are taken over the same way |
+| RSQ SlowMo | While anything is slowed, monster bullets stay Brutal Doom's own and monster hitscans are left to SlowMo's own dodgeable rounds |
+| RSQ ShieldSaw, Melee, Distance Grab | Near a player every monster bullet is Brutal Doom's own, spawned in time for them to block, swat or grab it; converted hitscans are fired again as ordinary hitscans, which they see as before |
 | RSQ Score | Its head bloods and hitboxes are never touched. XMVE's head and leg helpers become Score's sensors (Score's XMVE Hit Sensors row) |
 
 ## Limits
@@ -230,4 +237,4 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
 ---
-Written from the code at main 2796bbc88, 2026-11-27 (phases 1 to 5 built).
+Written from the code at main 592424b3a, 2026-12-03 (gore phases 1 to 5, RSQ FX phases 1 to 3 and Monster Rounds built).
