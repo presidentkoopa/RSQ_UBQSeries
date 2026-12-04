@@ -59,6 +59,7 @@ Put in the order of the ModDB page (BD VR Reloaded 3.0 + RSQ Arcade 2.0), with t
 top: the title banner, the one-line intro and the contents grid; the grid's Gore cell now reads Optimization (the
 folder is still `Gore/`). Then: what it is and the download links, In short, Controls (the full button tables folded
 into a details block), The mods one by one in the ModDB's order (each: its divider, its title, a Main Page link, the
-owner's paragraph, the pictures the old front page had), Load order and install (the ModDB's example order), then the
+owner's paragraph, and his ModDB screenshot for it, linked from media.moddb.com: the old front page's rig pictures
+and clips are gone from here and stay on each mod's own page), Load order and install (the ModDB's example order), then the
 old page's reference parts as they were (the pk3s, What needs what, It's all connected, Options), the owner's notes,
 and Credits. Removed: Where it stands (the 2026-11-27 audit note). `RSQ_Gore.pk3` added to the old names to take out.
