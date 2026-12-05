@@ -5805,7 +5805,8 @@ class wr_Rig : EventHandler
 		String n = w.GetClassName();
 		if (n.Left(8) ~== "RSQ_Off_") n = n.Mid(8);
 		String pre = n.Left(6);
-		return pre ~== "RSQWS_" || pre ~== "RSQGW_";
+		if (n.Left(10) ~== "RSQBW_Off_") n = n.Mid(10);
+		return pre ~== "RSQWS_" || pre ~== "RSQGW_" || n.Left(6) ~== "RSQBW_";	// + RSQ Brutal Wolf VR (its magazine is Ammo2, RSQBW_MagCount)
 	}
 
 	// Ammo2 as a magazine: a second pile, no alt fire to spend it, and a

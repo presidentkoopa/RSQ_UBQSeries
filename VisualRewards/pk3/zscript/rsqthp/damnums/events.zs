@@ -506,6 +506,7 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (inf && inf != src && n ~== "BFGBall" && g ~== "BFG9K") return 'BFG';   // GNRC's BFG fires Doom's own ball
 		if (inf && inf != src && !(inf is 'BulletPuff')) return 'None';
 		if (g ~== "Riotgun" || g ~== "Coachgun" || g ~== "DoubleSG") return 'Shotgun';
+		if (g ~== "TrenchGun" || g ~== "Auto5" || g ~== "M30" || g ~== "AA12") return 'Shotgun';	// RSQ Brutal Wolf VR's
 		return 'None';
 	}
 	// a weapon set's gun without its prefix (and an off-hand copy as its gun), "" for any other weapon
@@ -516,6 +517,8 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (n.Left(8) ~== "RSQ_Off_") n = n.Mid(8);
 		String pre = n.Left(6);
 		if (pre ~== "RSQWS_" || pre ~== "RSQGW_") return n.Mid(6);
+		if (n.Left(10) ~== "RSQBW_Off_") return n.Mid(10);	// RSQ Brutal Wolf VR
+		if (n.Left(6) ~== "RSQBW_") return n.Mid(6);
 		return "";
 	}
 

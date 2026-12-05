@@ -95,6 +95,7 @@ class RS_Rows play
 		String s = "";
 		if (w) s = w.GetClassName();
 		if (s.Left(8) ~== "RSQ_Off_") s = s.Mid(8);
+		if (s.Left(10) ~== "RSQBW_Off_") s = "RSQBW_" .. s.Mid(10);	// RSQ Brutal Wolf VR's off-hand copies
 		return s;
 	}
 	// THE WEAPON SETS' GUNS AS THE GUN THEY PLAY (2026-12-05): the rows below that pay one gun more or less name BD22's or
@@ -103,7 +104,7 @@ class RS_Rows play
 	// BFG9000; any other gun is itself. By name: nothing of a set is linked.
 	static String Role(String g)
 	{
-		if (g ~== "RSQWS_Coachgun" || g ~== "RSQGW_DoubleSG") return "SSG";
+		if (g ~== "RSQWS_Coachgun" || g ~== "RSQGW_DoubleSG" || g ~== "RSQBW_M30") return "SSG";	// + Brutal Wolf's M30 Drilling
 		if (g ~== "RSQWS_TITAN" || g ~== "RSQGW_BFG9K") return "BFG9000";
 		return g;
 	}

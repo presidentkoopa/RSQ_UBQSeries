@@ -293,6 +293,11 @@ class RSQDG_Policy : StaticEventHandler
 		Rule('RSQWS_LargeSawFuel',  true, 'Ammo', "saw fuel (WoS Reloaded)", 0.6);
 		Rule('RSQWS_SmallSawFuel',  true, 'Ammo', "saw fuel (WoS Reloaded)", 0.6);
 		Rule('RSQGW_ActualAmmoBox', true, 'Ammo', "ammunition (GNRC Reloaded)", 0.6);
+		// Brutal Wolfenstein II's grenade and axe pickups (actors/Weapons/Ammo.dec: CustomInventory spawners that give
+		// the grenades / axes), played with RSQ Brutal Wolf VR. Not loaded = skipped.
+		Rule('BWGrenadeSpawner',    true, 'Ammo', "grenades (Brutal Wolfenstein)", 0.6);
+		Rule('BWGrenade3Spawner',   true, 'Ammo', "grenades (Brutal Wolfenstein)", 0.6);
+		Rule('BWAxeSpawner',        true, 'Ammo', "throwing axes (Brutal Wolfenstein)", 0.6);
 
 		// Health and armour, the real ones -- the bonuses have their own rule above.
 		Rule('Health', true, 'Health', "a health item", 0.6);
