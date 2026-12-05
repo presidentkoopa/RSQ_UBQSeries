@@ -282,6 +282,10 @@ class RSQGC_GunCard : EventHandler
 		if (!g) { gn = "RSQGN_Ammo"; g = gn; }
 		// 2026-11-16 (WoS review item 7): the weapon sets' own quick frag (the basics' RSQB_GN_Ammo; the basics stand down for
 		// RSQ Grenade, so RSQ Grenade's own count comes first)
+		// 2026-12-05: each weapon set's own grenade now (WoS_Reloaded 1.0.1 WOSB_GN_Ammo, GNRC_Reloaded 0.9.3 GNRCB_GN_Ammo);
+		// RSQB_GN_Ammo for the sets' older builds
+		if (!g) { gn = "WOSB_GN_Ammo"; g = gn; }
+		if (!g) { gn = "GNRCB_GN_Ammo"; g = gn; }
 		if (!g) { gn = "RSQB_GN_Ammo"; g = gn; }
 		if (!g) return -1;
 		let it = pmo.FindInventory(g);
