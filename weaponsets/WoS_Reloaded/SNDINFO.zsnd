@@ -1,0 +1,196 @@
+// WoS_Reloaded 0.9.1 (owner 2026-12-05 04:49: "our Bwolf weapons and gnrc weapons itself should cover all the needed weapon sounds
+// for WoS and GNRC, the 1911 in particular is awful"). Every gun sound WoS plays, from Brutal Wolfenstein's guns (the RS VR Weapons
+// copies, sounds/bwolf) and GNRC (Led's Generic Weapon Mod, GNRC_Reloaded's pack). Read after SNDINFO.wos (lump order), so these
+// names win; WoS's own files stay in the pack, unplayed. BrutalWolf: Beretta = Walther P38, 1911 = Colt 1911, MP40 = MP40,
+// Maschine Rifle = StG 44, the dry click. GNRC: Riot Gun, Coach Gun (its double barrel), Rotary Cannon (its minigun), Saturn V
+// (its rocket launcher), Nova Rifle (its plasma rifle), Titan (its BFG), Motorsaw (its chainsaw).
+// A name WoS defined is defined again here directly (or as $random): never $alias over a WoS $random, which keeps
+// its random list.
+
+rsqws_snd/bw_p38_fire        "sounds/rsqws_snd/bw/bw_p38_fire.ogg"
+weapons/beretta/fire         "sounds/rsqws_snd/bw/bw_p38_fire.ogg"
+rsqws_snd/bw_p38_reload1     "sounds/rsqws_snd/bw/bw_p38_reload1.wav"
+weapons/beretta/magdrop      "sounds/rsqws_snd/bw/bw_p38_reload1.wav"
+rsqws_snd/bw_p38_reload2     "sounds/rsqws_snd/bw/bw_p38_reload2.ogg"
+rsqws/beretta/in             "sounds/rsqws_snd/bw/bw_p38_reload2.ogg"
+rsqws_snd/bw_p38_reload3     "sounds/rsqws_snd/bw/bw_p38_reload3.ogg"
+weapons/beretta/snap         "sounds/rsqws_snd/bw/bw_p38_reload3.ogg"
+rsqws_snd/bw_1911_fire       "sounds/rsqws_snd/bw/bw_1911_fire.ogg"
+weapons/1911/fire            "sounds/rsqws_snd/bw/bw_1911_fire.ogg"
+rsqws/1911/fire              "sounds/rsqws_snd/bw/bw_1911_fire.ogg"
+rsqws_snd/bw_1911_reload1    "sounds/rsqws_snd/bw/bw_1911_reload1.ogg"
+weapons/1911/reload          "sounds/rsqws_snd/bw/bw_1911_reload1.ogg"
+rsqws_snd/bw_1911_reload2    "sounds/rsqws_snd/bw/bw_1911_reload2.ogg"
+weapons/1911/snap            "sounds/rsqws_snd/bw/bw_1911_reload2.ogg"
+rsqws_snd/bw_1911_reload3    "sounds/rsqws_snd/bw/bw_1911_reload3.ogg"
+weapons/1911/slide           "sounds/rsqws_snd/bw/bw_1911_reload3.ogg"
+rsqws_snd/bw_mp40_fire       "sounds/rsqws_snd/bw/bw_mp40_fire.ogg"
+weapons/MP40/fire            "sounds/rsqws_snd/bw/bw_mp40_fire.ogg"
+rsqws_snd/bw_mp40_reload1    "sounds/rsqws_snd/bw/bw_mp40_reload1.ogg"
+rsqws/mp40/out               "sounds/rsqws_snd/bw/bw_mp40_reload1.ogg"
+rsqws_snd/bw_mp40_reload2    "sounds/rsqws_snd/bw/bw_mp40_reload2.ogg"
+weapons/MP40/reload          "sounds/rsqws_snd/bw/bw_mp40_reload2.ogg"
+rsqws_snd/bw_mp40_reload3    "sounds/rsqws_snd/bw/bw_mp40_reload3.ogg"
+weapons/MP40/cock            "sounds/rsqws_snd/bw/bw_mp40_reload3.ogg"
+rsqws_snd/bw_stg44_fire      "sounds/rsqws_snd/bw/bw_stg44_fire.ogg"
+weapons/rifle/fire           "sounds/rsqws_snd/bw/bw_stg44_fire.ogg"
+rsqws_snd/bw_stg44_reload1   "sounds/rsqws_snd/bw/bw_stg44_reload1.ogg"
+weapons/rifle/out            "sounds/rsqws_snd/bw/bw_stg44_reload1.ogg"
+rsqws_snd/bw_stg44_reload2   "sounds/rsqws_snd/bw/bw_stg44_reload2.ogg"
+weapons/rifle/in             "sounds/rsqws_snd/bw/bw_stg44_reload2.ogg"
+rsqws_snd/bw_stg44_reload3   "sounds/rsqws_snd/bw/bw_stg44_reload3.ogg"
+weapons/rifle/bolt           "sounds/rsqws_snd/bw/bw_stg44_reload3.ogg"
+rsqws_snd/bw_stg44_raise     "sounds/rsqws_snd/bw/bw_stg44_raise.ogg"
+weapons/rifle/up             "sounds/rsqws_snd/bw/bw_stg44_raise.ogg"
+rsqws_snd/gn_rslap           "sounds/rsqws_snd/gnrc/gn_rslap.ogg"
+weapons/rifle/slap           "sounds/rsqws_snd/gnrc/gn_rslap.ogg"
+rsqws_snd/gn_rfire1          "sounds/rsqws_snd/gnrc/gn_rfire1.ogg"
+rsqws_snd/gn_rfire2          "sounds/rsqws_snd/gnrc/gn_rfire2.ogg"
+rsqws_snd/gn_rfire3          "sounds/rsqws_snd/gnrc/gn_rfire3.ogg"
+$random weapons/riotgun/fire      { rsqws_snd/gn_rfire1 rsqws_snd/gn_rfire2 rsqws_snd/gn_rfire3 }
+rsqws_snd/gn_sgs1            "sounds/rsqws_snd/gnrc/gn_sgs1.ogg"
+rsqws_snd/gn_sgs2            "sounds/rsqws_snd/gnrc/gn_sgs2.ogg"
+rsqws_snd/gn_sgs3            "sounds/rsqws_snd/gnrc/gn_sgs3.ogg"
+$random weapons/riotgun/load      { rsqws_snd/gn_sgs1 rsqws_snd/gn_sgs2 rsqws_snd/gn_sgs3 }
+rsqws_snd/gn_rckbck          "sounds/rsqws_snd/gnrc/gn_rckbck.ogg"
+weapons/riotgun/pumpback     "sounds/rsqws_snd/gnrc/gn_rckbck.ogg"
+rsqws_snd/gn_rckfwd          "sounds/rsqws_snd/gnrc/gn_rckfwd.ogg"
+weapons/riotgun/pumpforth    "sounds/rsqws_snd/gnrc/gn_rckfwd.ogg"
+rsqws_snd/gn_rselct          "sounds/rsqws_snd/gnrc/gn_rselct.ogg"
+weapons/riotgun/raise        "sounds/rsqws_snd/gnrc/gn_rselct.ogg"
+rsqws_snd/gn_single1         "sounds/rsqws_snd/gnrc/gn_single1.ogg"
+rsqws_snd/gn_single2         "sounds/rsqws_snd/gnrc/gn_single2.ogg"
+$random weapons/singleR           { rsqws_snd/gn_single1 rsqws_snd/gn_single2 }
+$random weapons/singleL           { rsqws_snd/gn_single1 rsqws_snd/gn_single2 }
+rsqws_snd/gn_double1         "sounds/rsqws_snd/gnrc/gn_double1.ogg"
+rsqws_snd/gn_double2         "sounds/rsqws_snd/gnrc/gn_double2.ogg"
+$random weapons/kapow             { rsqws_snd/gn_double1 rsqws_snd/gn_double2 }
+rsqws_snd/gn_dbopn           "sounds/rsqws_snd/gnrc/gn_dbopn.ogg"
+weapons/shellslinger/open    "sounds/rsqws_snd/gnrc/gn_dbopn.ogg"
+rsqws_snd/gn_dblod           "sounds/rsqws_snd/gnrc/gn_dblod.ogg"
+weapons/shellslinger/load    "sounds/rsqws_snd/gnrc/gn_dblod.ogg"
+rsqws_snd/gn_dbcls           "sounds/rsqws_snd/gnrc/gn_dbcls.ogg"
+weapons/shellslinger/close   "sounds/rsqws_snd/gnrc/gn_dbcls.ogg"
+rsqws_snd/gn_mgstrt          "sounds/rsqws_snd/gnrc/gn_mgstrt.ogg"
+weapons/chaingun/start       "sounds/rsqws_snd/gnrc/gn_mgstrt.ogg"
+rsqws_snd/gn_mgspin          "sounds/rsqws_snd/gnrc/gn_mgspin.ogg"
+weapons/chaingun/spin        "sounds/rsqws_snd/gnrc/gn_mgspin.ogg"
+rsqws_snd/gn_mgstop          "sounds/rsqws_snd/gnrc/gn_mgstop.ogg"
+weapons/chaingun/stop        "sounds/rsqws_snd/gnrc/gn_mgstop.ogg"
+rsqws_snd/gn_mgchain         "sounds/rsqws_snd/gnrc/gn_mgchain.ogg"
+weapons/chaingun/feed        "sounds/rsqws_snd/gnrc/gn_mgchain.ogg"
+rsqws_snd/gn_mgequp          "sounds/rsqws_snd/gnrc/gn_mgequp.ogg"
+weapon/minigun               "sounds/rsqws_snd/gnrc/gn_mgequp.ogg"
+rsqws_snd/gn_rlfire          "sounds/rsqws_snd/gnrc/gn_rlfire.ogg"
+weapons/launcher/fire        "sounds/rsqws_snd/gnrc/gn_rlfire.ogg"
+rsqws_snd/gn_rlcout          "sounds/rsqws_snd/gnrc/gn_rlcout.ogg"
+weapons/launcher/up          "sounds/rsqws_snd/gnrc/gn_rlcout.ogg"
+rsqws_snd/gn_rlcin           "sounds/rsqws_snd/gnrc/gn_rlcin.ogg"
+weapons/launcher/load        "sounds/rsqws_snd/gnrc/gn_rlcin.ogg"
+rsqws_snd/gn_plfire1         "sounds/rsqws_snd/gnrc/gn_plfire1.ogg"
+rsqws_snd/gn_plfire2         "sounds/rsqws_snd/gnrc/gn_plfire2.ogg"
+rsqws_snd/gn_plfire3         "sounds/rsqws_snd/gnrc/gn_plfire3.ogg"
+$random weapons/plasmagun/fire    { rsqws_snd/gn_plfire1 rsqws_snd/gn_plfire2 rsqws_snd/gn_plfire3 }
+rsqws_snd/gn_plchrg          "sounds/rsqws_snd/gnrc/gn_plchrg.ogg"
+weapons/plasmagun/charge     "sounds/rsqws_snd/gnrc/gn_plchrg.ogg"
+rsqws_snd/gn_plbeep          "sounds/rsqws_snd/gnrc/gn_plbeep.ogg"
+weapons/plasmagun/beep       "sounds/rsqws_snd/gnrc/gn_plbeep.ogg"
+rsqws_snd/gn_plsusnd         "sounds/rsqws_snd/gnrc/gn_plsusnd.ogg"
+weapons/plasmagun/upsound    "sounds/rsqws_snd/gnrc/gn_plsusnd.ogg"
+rsqws_snd/gn_plcout          "sounds/rsqws_snd/gnrc/gn_plcout.ogg"
+weapons/plasmagun/reload     "sounds/rsqws_snd/gnrc/gn_plcout.ogg"
+rsqws/nova/out               "sounds/rsqws_snd/gnrc/gn_plcout.ogg"
+rsqws_snd/gn_plcin           "sounds/rsqws_snd/gnrc/gn_plcin.ogg"
+rsqws/nova/in                "sounds/rsqws_snd/gnrc/gn_plcin.ogg"
+rsqws_snd/gn_bfgfire         "sounds/rsqws_snd/gnrc/gn_bfgfire.ogg"
+weapons/bfg/fire             "sounds/rsqws_snd/gnrc/gn_bfgfire.ogg"
+rsqws_snd/gn_bfgchrg         "sounds/rsqws_snd/gnrc/gn_bfgchrg.ogg"
+weapons/bfg/start            "sounds/rsqws_snd/gnrc/gn_bfgchrg.ogg"
+rsqws_snd/gn_bfgochg         "sounds/rsqws_snd/gnrc/gn_bfgochg.ogg"
+weapons/bfg/classic          "sounds/rsqws_snd/gnrc/gn_bfgochg.ogg"
+rsqws_snd/gn_bfgcout         "sounds/rsqws_snd/gnrc/gn_bfgcout.ogg"
+weapons/bfg/reload           "sounds/rsqws_snd/gnrc/gn_bfgcout.ogg"
+rsqws/titan/out              "sounds/rsqws_snd/gnrc/gn_bfgcout.ogg"
+rsqws_snd/gn_bfgcls          "sounds/rsqws_snd/gnrc/gn_bfgcls.ogg"
+rsqws/titan/in               "sounds/rsqws_snd/gnrc/gn_bfgcls.ogg"
+rsqws_snd/gn_bfgpu           "sounds/rsqws_snd/gnrc/gn_bfgpu.ogg"
+weapons/bfg/pickup           "sounds/rsqws_snd/gnrc/gn_bfgpu.ogg"
+rsqws_snd/gn_cstrt           "sounds/rsqws_snd/gnrc/gn_cstrt.ogg"
+weapons/chainsaw/start       "sounds/rsqws_snd/gnrc/gn_cstrt.ogg"
+rsqws_snd/gn_csidle          "sounds/rsqws_snd/gnrc/gn_csidle.ogg"
+weapons/chainsaw/idle        "sounds/rsqws_snd/gnrc/gn_csidle.ogg"
+rsqws_snd/gn_cslow           "sounds/rsqws_snd/gnrc/gn_cslow.ogg"
+weapons/chainsaw/lower       "sounds/rsqws_snd/gnrc/gn_cslow.ogg"
+rsqws_snd/gn_cstop           "sounds/rsqws_snd/gnrc/gn_cstop.ogg"
+weapons/chainsaw/stop        "sounds/rsqws_snd/gnrc/gn_cstop.ogg"
+rsqws_snd/gn_csloop          "sounds/rsqws_snd/gnrc/gn_csloop.ogg"
+weapons/chainsaw/loop        "sounds/rsqws_snd/gnrc/gn_csloop.ogg"
+rsqws_snd/gn_cswal1          "sounds/rsqws_snd/gnrc/gn_cswal1.ogg"
+rsqws_snd/gn_cswal2          "sounds/rsqws_snd/gnrc/gn_cswal2.ogg"
+rsqws_snd/gn_cswal3          "sounds/rsqws_snd/gnrc/gn_cswal3.ogg"
+$random weapons/chainsaw/hitwall  { rsqws_snd/gn_cswal1 rsqws_snd/gn_cswal2 rsqws_snd/gn_cswal3 }
+rsqws_snd/bw_dry             "sounds/rsqws_snd/bw/bw_dry.ogg"
+RSQWS/dry                    "sounds/rsqws_snd/bw/bw_dry.ogg"
+Weapon/Empty                 "sounds/rsqws_snd/bw/bw_dry.ogg"
+
+// volumes: GNRC's own where it sets one, else full (WoS's $volume lines on these names would otherwise carry over)
+$volume weapons/beretta/fire       1.0
+$volume weapons/beretta/magdrop    1.0
+$volume rsqws/beretta/in           1.0
+$volume weapons/beretta/snap       1.0
+$volume weapons/1911/fire          1.0
+$volume rsqws/1911/fire            1.0
+$volume weapons/1911/reload        1.0
+$volume weapons/1911/snap          1.0
+$volume weapons/1911/slide         1.0
+$volume weapons/MP40/fire          1.0
+$volume rsqws/mp40/out             1.0
+$volume weapons/MP40/reload        1.0
+$volume weapons/MP40/cock          1.0
+$volume weapons/rifle/fire         1.0
+$volume weapons/rifle/out          1.0
+$volume weapons/rifle/in           1.0
+$volume weapons/rifle/bolt         1.0
+$volume weapons/rifle/up           1.0
+$volume weapons/rifle/slap         1.0
+$volume weapons/riotgun/fire       1.0
+$volume weapons/riotgun/load       0.45
+$volume weapons/riotgun/pumpback   0.875
+$volume weapons/riotgun/pumpforth  0.875
+$volume weapons/riotgun/raise      1.0
+$volume weapons/singleR            1.0
+$volume weapons/singleL            1.0
+$volume weapons/kapow              1.0
+$volume weapons/shellslinger/open  1.0
+$volume weapons/shellslinger/load  1.0
+$volume weapons/shellslinger/close 1.0
+$volume weapons/chaingun/start     1.0
+$volume weapons/chaingun/spin      1.0
+$volume weapons/chaingun/stop      1.0
+$volume weapons/chaingun/feed      1.0
+$volume weapon/minigun             1.0
+$volume weapons/launcher/fire      1.0
+$volume weapons/launcher/up        1.0
+$volume weapons/launcher/load      1.0
+$volume weapons/plasmagun/fire     1.0
+$volume weapons/plasmagun/charge   1.0
+$volume weapons/plasmagun/beep     1.0
+$volume weapons/plasmagun/upsound  1.0
+$volume weapons/plasmagun/reload   1.0
+$volume rsqws/nova/out             1.0
+$volume rsqws/nova/in              1.0
+$volume weapons/bfg/fire           1.0
+$volume weapons/bfg/start          1.0
+$volume weapons/bfg/classic        1.0
+$volume weapons/bfg/reload         1.0
+$volume rsqws/titan/out            1.0
+$volume rsqws/titan/in             1.0
+$volume weapons/bfg/pickup         1.0
+$volume weapons/chainsaw/start     1.0
+$volume weapons/chainsaw/idle      0.6
+$volume weapons/chainsaw/lower     1.0
+$volume weapons/chainsaw/stop      1.0
+$volume weapons/chainsaw/loop      0.6
+$volume weapons/chainsaw/hitwall   1.0
+$volume RSQWS/dry                  1.0
+$volume Weapon/Empty               1.0

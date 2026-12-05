@@ -79,7 +79,7 @@ OptionValue "RSQ_HandTone"
 }
 OptionMenu "RSQ_Options"
 {
-	Title "WEAPONS OF SATURN VR 0.9"
+	Title "WEAPONS OF SATURN VR 0.9.1"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
 	// tip: Recolours the VR hands.
@@ -218,7 +218,8 @@ OptionMenu "RSQ_VoxelOptions"
 OptionMenu "RSQ_DualOptions"
 {
 	Title "DUAL WIELD"
-	Option "Start With Two Pistols", "rsq_dual_start", "OnOff"
+	// tip: You start with your class's two guns, one in each hand (one pistol class: a pistol in each hand).
+	Option "Start With Both Guns", "rsq_dual_start", "OnOff"
 	Option "Handgun", "rsq_dual_0", "OnOff"
 	Option "1911", "rsq_dual_1", "OnOff"
 	Option "MP40", "rsq_dual_2", "OnOff"

@@ -694,8 +694,7 @@ class RSR_Guns abstract
 
 	clearscope static String SndOut(int i)
 	{
-		if (!RSQWS_FX.Enhanced())	// this pack: Weapon Effects = OG -> WoS's own reload sounds
-		{
+		{	// this pack (0.9.1): every gun's own reload sounds, at every Ballistics (src/SNDINFO.zsnd: BrutalWolf / GNRC)
 			String og = RSQWS_OGSnd.Get(i, 0);
 			if (og != "-")
 				return og;
@@ -727,8 +726,7 @@ class RSR_Guns abstract
 
 	clearscope static String SndIn(int i)
 	{
-		if (!RSQWS_FX.Enhanced())	// this pack: Weapon Effects = OG -> WoS's own reload sounds
-		{
+		{	// this pack (0.9.1): every gun's own reload sounds, at every Ballistics (src/SNDINFO.zsnd: BrutalWolf / GNRC)
 			String og = RSQWS_OGSnd.Get(i, 1);
 			if (og != "-")
 				return og;
@@ -760,8 +758,7 @@ class RSR_Guns abstract
 
 	clearscope static String SndBack(int i)
 	{
-		if (!RSQWS_FX.Enhanced())	// this pack: Weapon Effects = OG -> WoS's own reload sounds
-		{
+		{	// this pack (0.9.1): every gun's own reload sounds, at every Ballistics (src/SNDINFO.zsnd: BrutalWolf / GNRC)
 			String og = RSQWS_OGSnd.Get(i, 2);
 			if (og != "-")
 				return og;
@@ -793,8 +790,7 @@ class RSR_Guns abstract
 
 	clearscope static String SndFwd(int i)
 	{
-		if (!RSQWS_FX.Enhanced())	// this pack: Weapon Effects = OG -> WoS's own reload sounds
-		{
+		{	// this pack (0.9.1): every gun's own reload sounds, at every Ballistics (src/SNDINFO.zsnd: BrutalWolf / GNRC)
 			String og = RSQWS_OGSnd.Get(i, 3);
 			if (og != "-")
 				return og;
@@ -826,8 +822,7 @@ class RSR_Guns abstract
 
 	clearscope static String SndLand(int i)
 	{
-		if (!RSQWS_FX.Enhanced())	// this pack: Weapon Effects = OG -> WoS's own reload sounds
-		{
+		{	// this pack (0.9.1): every gun's own reload sounds, at every Ballistics (src/SNDINFO.zsnd: BrutalWolf / GNRC)
 			String og = RSQWS_OGSnd.Get(i, 4);
 			if (og != "-")
 				return og;

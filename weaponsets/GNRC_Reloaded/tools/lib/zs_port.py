@@ -16,7 +16,17 @@ def alias(t):
     t = re.sub(r"\b([A-Za-z_]\w*(?:\.\w+)*)\.GetClassName\(\) == '(%s)'" % G, r"RSQ_Alias.Exact(\1) == '\2'", t)
     t = t.replace('Name n = w.GetClassName();', 'Name n = RSQ_Alias.Exact(w);')
     return t
-def read(rel): return open(os.path.join(BD, 'zscript', rel), encoding='latin-1').read()
+# FILES TAKEN FROM AN EARLIER BD22 VR REVISION (2026-12-05). shotfx.zs: BD22 VR 2.0.6d (ad70653, Dec 3) made the True
+# Bullets dots and the impact puffs VisualThinkers; in the headset they draw wrong (owner: "it looks like I fire two
+# projectiles and neither comes from the barrel"; the BD22 VR session's own finding). 2.0.6d changed only this file and
+# nothing after it touched it, so the 2.0.6c copy (c80a993: the dots and puffs as actors) is the fixed one.
+PIN_REV = {'rsq/shotfx.zs': 'c80a993'}
+def read(rel):
+    if rel in PIN_REV:
+        import subprocess
+        root = os.path.dirname(BD)
+        return subprocess.check_output(['git', '-C', root, 'show', '%s:src/zscript/%s' % (PIN_REV[rel], rel)]).decode('latin-1')
+    return open(os.path.join(BD, 'zscript', rel), encoding='latin-1').read()
 def port(outdir, patches):
     """patches: {rel: [(old, new, count_expected or None)]} applied after the alias pass. Every edit must hit."""
     errs = []

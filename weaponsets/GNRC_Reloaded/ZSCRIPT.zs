@@ -1,5 +1,5 @@
 version "4.14"
-// GNRC_Reloaded 0.9: Led's Generic Weapon Mod rebuilt in ZScript for VR, on BD22 VR's meshes, hands and reload (RS_Brutal22WeaponsQ)
+// GNRC_Reloaded 0.9.1: Led's Generic Weapon Mod rebuilt in ZScript for VR, on BD22 VR's meshes, hands and reload (RS_Brutal22WeaponsQ)
 #include "zscript/gnrc/ammo.zs"
 #include "zscript/gnrc/gnrc_actors.gen.zs"
 #include "zscript/gnrc/gun.zs"

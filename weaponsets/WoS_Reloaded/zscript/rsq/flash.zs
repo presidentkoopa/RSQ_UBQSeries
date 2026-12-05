@@ -95,6 +95,7 @@ class RSQ_FlashHandler : EventHandler
 	// is. It costs the half metre between the pawn and the muzzle, on an echo.
 	static void Tail(PlayerPawn mo, String sin, String sex, double vol)
 	{
+		return;	// this pack (owner 2026-12-05): every gun's own recording (BrutalWolf / GNRC) carries its room already; RS Ballistics' tail on top was a second echo
 		if (!mo || vol <= 0 || sin == "")
 			return;
 		Vector3 at = RSVR_VRHand.InVR(mo) ? RSVR_VRHand.HandPos(mo) : mo.pos;

@@ -115,90 +115,6 @@ class RSQ_DakkaPuff : Actor
 	}
 }
 
-// 2.0.6d (owner 2026-12-03, "optimize the HELL out of it"): the dot and the puff are drawn by VisualThinkers, not actors.
-// In a 100-monster fight with the rifle firing they were 214 + 17 actor spawns a second (the dots alone a third of every
-// spawn in the fight), each one through every mod's spawn hook, the blockmap-free actor list and a full actor tick. A
-// VisualThinker is drawn by the engine's sprite path exactly as an actor's sprite (hw_sprites.cpp: the texture's sprite
-// rectangle times Scale, XY-billboarded as +FORCEXYBILLBOARD, lit by its sector unless full-bright, the same render style),
-// so the look is the actor's, frame for frame. RSQ_DakkaDot / RSQ_DakkaPuff stay defined (a save made before this still
-// loads them) and are no longer spawned.
-//
-// WHAT THE ACTORS SHOWED, recorded on the rig (tools: the dot probe, 2026-12-03), and what these repeat tic for tic:
-//  - THE DOT: its Spawn state's action never ran (an actor's first state action is not called by Actor.Spawn), so Dakka's
-//    alphaScalar (a0) never reached it: every dot began at its defaults, Scale 0.5 and Alpha 0.5, and its Fade state took 0.1
-//    from both each tic, its spawn tic included: drawn at 0.4, 0.3, 0.2, 0.1, then 0.0 (invisible) for a frame, then gone.
-//    That is kept as it was (the look the owner has); a0 is still stored, unused, as before.
-//  - THE PUFF: ticked in its spawn tic too: RSDP A bright for 3 frames, B bright for 4, C for 2, D for 2, Translucent 0.5.
-// A VisualThinker spawned during a tic is ticked in that tic as an actor is (the engine ticks fresh thinkers of a list not yet
-// run, and the VisualThinker list runs after the actors'), so each Tick below is the actor's tick.
-class RSQ_DakkaDotVT : VisualThinker
-{
-	double a0;	// Dakka's alphaScalar, 0..1 (unused, as on the actor: see above)
-
-	static RSQ_DakkaDotVT Make(Vector3 at, double a)
-	{
-		let d = RSQ_DakkaDotVT(VisualThinker.Spawn('RSQ_DakkaDotVT', TexMan.CheckForTexture("RSDPA0", TexMan.Type_Sprite), at,
-			(0, 0, 0), 0.5, SPF_FULLBRIGHT, 0, (0.5, 0.5), (0, 0), STYLE_Add));
-		if (d)
-			d.a0 = a;
-		return d;
-	}
-
-	override void Tick()
-	{
-		if (IsFrozen())
-			return;
-		// the actor's Fade state, the same two subtractions in the same order: A_SetScale(scale.x - 0.1), A_FadeOut(0.1)
-		// (which removes it once alpha <= 0), then "if (scale.x <= 0) Destroy()"
-		Scale = (Scale.X - 0.1, Scale.X - 0.1);
-		Alpha -= 0.1;
-		if (Alpha <= 0 || Scale.X <= 0)
-		{
-			Destroy();
-			return;
-		}
-	}
-
-	override void OnDestroy()
-	{
-		RSQ_ShotFX.Count(-1, 0);
-		Super.OnDestroy();
-	}
-}
-
-// DakkaPuff's sprite run as the actor showed it: A 4 bright, B 4 bright, C 2, D 2 (ticked in its spawn tic, so A shows 3 frames)
-class RSQ_DakkaPuffVT : VisualThinker
-{
-	int k;
-
-	static RSQ_DakkaPuffVT Make(Vector3 at)
-	{
-		return RSQ_DakkaPuffVT(VisualThinker.Spawn('RSQ_DakkaPuffVT', TexMan.CheckForTexture("RSDPA0", TexMan.Type_Sprite), at,
-			(0, 0, 0), 0.5, SPF_FULLBRIGHT, 0, (1, 1), (0, 0), STYLE_Translucent));
-	}
-
-	override void Tick()
-	{
-		if (IsFrozen())
-			return;
-		k++;
-		if (k >= 12)
-		{
-			Destroy();
-			return;
-		}
-		if (k == 4)
-			Texture = TexMan.CheckForTexture("RSDPB0", TexMan.Type_Sprite);
-		else if (k == 8)
-		{
-			Texture = TexMan.CheckForTexture("RSDPC0", TexMan.Type_Sprite);
-			Flags = 0;	// C and D are not Bright: lit by the sector, as the actor
-		}
-		else if (k == 10)
-			Texture = TexMan.CheckForTexture("RSDPD0", TexMan.Type_Sprite);
-	}
-}
-
 // One tracer being revealed, muzzle to hit, at Dakka's 256 units a tic.
 class RSQ_DakkaLine : Thinker
 {
@@ -280,8 +196,10 @@ class RSQ_ShotFX : EventHandler
 	{
 		if (!h || h.dots >= MAX_DOTS)
 			return;
-		if (!RSQ_DakkaDotVT.Make(at, clamp(a, 0.0, 1.0)))	// 2.0.6d: a VisualThinker, not an actor (see RSQ_DakkaDotVT)
+		let d = RSQ_DakkaDot(Actor.Spawn('RSQ_DakkaDot', at));
+		if (!d)
 			return;
+		d.a0 = clamp(a, 0.0, 1.0);
 		h.dots++;
 	}
 
@@ -378,7 +296,7 @@ class RSQ_ShotFX : EventHandler
 			return;	// into the sky: nothing to spark off
 		Vector3 back = from - at;
 		double ang = VectorAngle(back.x, back.y);
-		RSQ_DakkaPuffVT.Make(at);	// 2.0.6d: a VisualThinker, not an actor (see RSQ_DakkaPuffVT)
+		Actor.Spawn('RSQ_DakkaPuff', at);
 		if (at.z - fz < 8)
 		{	// FloorHit
 			Spark('RSQ_DakkaSpark', at, ang, 0, frandom[rsqdk](10.0, 16.0), frandom[rsqdk](-5.0, 5.0), frandom[rsqdk](2.5, 10.0));

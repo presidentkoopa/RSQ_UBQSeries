@@ -26,7 +26,7 @@ GNRC = os.path.join(INP, 'gnrc') if INP else '/home/claude/src/gnrc'
 VOX = os.path.join(INP, 'vox') if INP else '/home/claude/src/vox'
 CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('/home/claude/rs_combatfx/sounds', '/home/claude/rs_ballistics/sounds/rsb')
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'GNRC_Reloaded', '0.9'	# owner 2026-11-16 03:51: the next release is 0.8
+NAME, VERSION = 'GNRC_Reloaded', '0.9.1'	# owner 2026-11-16 03:51: the next release is 0.8
 
 # ------------------------------------------------------------------------------------------------ the guns (PLAN.md)
 # class -> the BD22 gun whose mesh / tables it uses
@@ -349,6 +349,9 @@ def main(want_pk3):
             # CustomInventory with no Pickup and no Use state, and CustomInventory.TryPickup refuses one (stateprovider.zs),
             # so GiveInventory gave nothing and the layers were never set. It is put in the inventory directly instead.
             ("\t\t\tmo.GiveInventory('RSQ_HotdGate', 1);", "\t\t\tlet gi = Inventory(Actor.Spawn('RSQ_HotdGate'));\t// this pack: see tools/build.py (GiveInventory cannot give it)\n\t\t\tif (gi)\n\t\t\t\tgi.AttachToOwner(mo);", 1)],
+        'rsq/flash.zs': [
+            ("\tstatic void Tail(PlayerPawn mo, String sin, String sex, double vol)\n\t{\n", "\tstatic void Tail(PlayerPawn mo, String sin, String sex, double vol)\n\t{\n\t\treturn;\t// this pack (owner 2026-12-05): every gun's own recording (BrutalWolf / GNRC) carries its room already; RS Ballistics' tail on top was a second echo\n", 1),
+        ],
         'rsq/dualhands.zs': [("Name cn = w ? w.GetClassName() : 'None';", "Name cn = w ? RSQ_Alias.BD(w) : 'None';", 1)],
         # Ballistics: BD22 VR's own gates, unchanged. Stock = GNRC's own look and sounds; Low / Max = RS Ballistics
         # BD22 VR 2.0.5c on: flash, rounds, impacts and casings all ask RSQ_Muzzle.HandGunName for a hand's gun by its

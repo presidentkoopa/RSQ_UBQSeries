@@ -1,4 +1,4 @@
-# Weapons of Saturn Reloaded (WoS Reloaded) 0.9
+# Weapons of Saturn Reloaded (WoS Reloaded) 0.9.1
 
 Lippeth's Weapons of Saturn, rebuilt for VR in QuestZDoom 17.3. Twelve guns you hold in your hands, reload with your
 hands and fire from the muzzle you see. It sits between vanilla Doom and Brutal Doom: the guns hit a bit harder and do
@@ -14,7 +14,7 @@ Status: tested on the QuestZDoom 17.3 Linux rig (rig only, not headset-confirmed
 
 1. Doom II (or another IWAD)
 2. your maps and monster mods
-3. **WoS_Reloaded_0.9.pk3**
+3. **WoS_Reloaded_0.9.1.pk3**
 4. anything that should load after weapons (HUDs, effects). Load only one weapon mod.
 
 On a new game you pick a start: Pistol + Shotgun, Pistol + 1911, or Shotgun + MP40.
@@ -68,6 +68,10 @@ Shotgun Side Port, Dual Reload Gesture, Instant Switch, Recoil (off), Rocket Loc
 ammo pickups as voxels or as the mod's own sprites) and a Test and Debug page with the sliders. A held trigger fires the
 Coach Gun and the Riot Gun once. The Quick Kick lands even while the gun reloads.
 
+New in 0.9.1: every gun sounds like a Brutal Wolfenstein or GNRC gun (shots, reloads by hand or by button, the dry click),
+with no second echo on top at Ballistics Low / Max. Each start begins with its two guns, one in each hand (Pistol + 1911:
+the Beretta and the 1911); with another mod's player class, a Beretta in each hand. Dual Wield -> Start With Both Guns turns it off.
+
 Accessibility: if RSQ Accessibility is loaded, its Photosensitive Mode makes the charge glow dimmer and slower to fade,
 and its Rumble Strength / Rumble Backup apply to the set's rumble.
 
@@ -82,4 +86,5 @@ the set's).
 
 Weapons of Saturn by Lippeth and everyone in CREDITS.txt. The VR systems, gun meshes and hands come from BD22 VR
 Reloaded (presidentkoopa); the 1911 from RS ModelSwapper's BrutalWolf card; pickups from Voxels of Saturn and the BD22
-voxel pack.
+voxel pack. Sounds (0.9.1): the guns' shots and reloads are Brutal Wolfenstein's (ZioMcCall; the RS VR Weapons copies: Walther P38, Colt
+1911, MP40, StG 44) and Led's Generic Weapon Mod's (GNRC: the shotguns, minigun, rocket launcher, plasma rifle, BFG, chainsaw).

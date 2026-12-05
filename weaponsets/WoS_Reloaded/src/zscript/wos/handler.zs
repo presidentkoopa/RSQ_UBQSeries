@@ -5,10 +5,13 @@
 //     are always there. Its own guns and items are left alone. Once a life (a token that travels with the inventory
 //     and goes with it on a pistol start). The guns load themselves on first pickup (RSQWS_Gun.AttachToOwner);
 //   - BD22 VR's held-trigger fix on every player (RSQWS_TriggerHeld below; RSQWS_Gun.semiHeld);
-//   - Start With Two Pistols (rsq_dual_start, on): at the start of a life the off hand takes the second Beretta (the
-//     option did nothing in 0.8: BD22 VR's own-both rule gave the copy and the off hand started empty); off, the second
-//     Beretta is carried but not raised, and the Dual key raises it. When the main hand switches to another weapon the
-//     second Beretta is put away by itself; the Dual key brings it back.
+//   - Start With Both Guns (rsq_dual_start, on; owner 2026-12-05 04:44: "why do i start with offhand copy if i pick
+//     something like pistol and 1911, instead of starting with pistol and 1911"): a start begins with its two guns, one
+//     in each hand -- Pistol + Shotgun: the Beretta and the Riot Gun; Pistol + 1911: the Beretta and the 1911; Shotgun +
+//     MP40: the Riot Gun and the MP40 -- the second as its off-hand version (BD22 VR's rule: owning a gun is owning both
+//     versions). Another mod's class: a Beretta in each hand. Off: the main gun only. The fists stay one switch away in
+//     either hand. When the main hand leaves a gun whose second copy is in the off hand, that copy is put away by itself;
+//     the Dual key brings it back.
 // Logs (rsq_switch_log 1, the pack's debug log): "RSQWS kit", "RSQWS start", "RSQWS stow".
 
 class RSQWS_KitGiven : Inventory { Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; +INVENTORY.QUIET } }
@@ -33,9 +36,11 @@ class RSQWS_TriggerHeld : Inventory
 
 class RSQWS_Handler : EventHandler
 {
-	int dualBy[MAXPLAYERS];		// Start With Two Pistols: the off hand takes the second Beretta by this tic (0: not wanted)
+	int dualBy[MAXPLAYERS];		// Start With Both Guns: the off hand takes its gun by this tic (0: not wanted)
+	Name startMain[MAXPLAYERS], startOff[MAXPLAYERS];	// this start's two guns (startOff: the main class; its off-hand version goes in)
 	Weapon mainPrev[MAXPLAYERS];	// the main hand's weapon last tic (the second Beretta is stowed when it changes)
 	bool stowWant[MAXPLAYERS];
+	Weapon stowOf[MAXPLAYERS];	// the off-hand copy waiting to be put away
 
 	static bool Logs(PlayerPawn mo)
 	{
@@ -54,9 +59,17 @@ class RSQWS_Handler : EventHandler
 		if (!mo || mo.CountInv('RSQWS_KitGiven') > 0)
 			return;
 		mo.GiveInventory('RSQWS_KitGiven', 1);
-		dualBy[n] = level.maptime + 105;	// a start: the two pistols, once the Beretta is up (WorldTick)
+		dualBy[n] = level.maptime + 105;	// a start: the two guns, once the main one is up (WorldTick)
+		startMain[n] = 'RSQWS_Beretta';
+		startOff[n] = 'RSQWS_Beretta';
+		if (mo is 'RSQWS_PistolShotgunPlayer')		startOff[n] = 'RSQWS_Riotgun';
+		else if (mo is 'RSQWS_Pistol1911Player')	startOff[n] = 'RSQWS_1911';
+		else if (mo is 'RSQWS_ShotgunMP40Player')	{ startMain[n] = 'RSQWS_Riotgun'; startOff[n] = 'RSQWS_MP40'; }
 		if (mo is 'RSQWS_StartBase')
-			return;		// this pack's own classes: their StartItems are the kit
+		{
+			mo.A_SelectWeapon(startMain[n]);	// this pack's own classes: their StartItems are the kit; the main gun up first
+			return;
+		}
 		let p = mo.player;
 		bool swapped = false;
 		// Doom's guns this pack replaces become this pack's (the exact Doom class only: a mod's own guns stay)
@@ -106,38 +119,48 @@ class RSQWS_Handler : EventHandler
 			let p = mo.player;
 			if (mo.CountInv('RSQWS_TriggerHeld') <= 0)
 				mo.GiveInventory('RSQWS_TriggerHeld', 1);
-			// Start With Two Pistols: the second Beretta into the off hand, as the Dual key does (RSQ_Dual.Toggle)
+			// Start With Both Guns: the start's second gun, as its off-hand version, into the off hand (as the Dual key raises one)
 			if (dualBy[n] > 0)
 			{
-				let cp = mo.FindInventory('RSQ_Off_RSQWS_Beretta');
-				if (level.maptime > dualBy[n] || RSQ.PlayerInt(mo, 'rsq_dual_start', 1) == 0 || RSQ.PlayerInt(mo, 'rsq_dual_0', 1) == 0
-					|| p.OffhandWeapon is 'RSQ_Off_RSQWS_Beretta')
+				Name offName = Name("RSQ_Off_" .. startOff[n]);
+				class<Inventory> oc = offName;
+				let cp = oc ? Weapon(mo.FindInventory(oc)) : null;
+				class<Inventory> mc = startMain[n];
+				bool sameGun = startOff[n] == startMain[n];
+				if (level.maptime > dualBy[n] || RSQ.PlayerInt(mo, 'rsq_dual_start', 1) == 0
+					|| sameGun && RSQ.PlayerInt(mo, 'rsq_dual_0', 1) == 0 || (cp && p.OffhandWeapon == cp))
 					dualBy[n] = 0;
-				else if (cp && p.ReadyWeapon is 'RSQWS_Beretta' && !p.ReadyWeapon.bOffhandWeapon && (p.WeaponState & WF_WEAPONREADY)
+				else if (cp && mc && p.ReadyWeapon is mc && !p.ReadyWeapon.bOffhandWeapon && (p.WeaponState & WF_WEAPONREADY)
 					&& p.PendingWeapon == WP_NOCHANGE && (!p.OffhandWeapon || p.OffhandWeapon is 'RSQ_Hands'))
 				{
-					RSQ_Dual.Toggle(mo);
+					cp.bOffhandWeapon = true;
+					p.PendingWeapon = cp;
 					dualBy[n] = 0;
 					if (Logs(mo))
-						Console.Printf("RSQWS start t%d: Start With Two Pistols: the second Beretta into the off hand", level.maptime);
+						Console.Printf("RSQWS start t%d: Start With Both Guns: %s in the main hand, %s into the off hand", level.maptime, startMain[n], offName);
 				}
 			}
-			// the second Beretta is stowed when the main hand switches away from the Beretta; the Dual key (RSQ_Dual.Toggle)
-			// is the same move, done once the switch has finished
+			// a second copy of the main gun is stowed when the main hand switches away from that gun (a different gun in the off
+			// hand stays); the Dual key (RSQ_Dual.Toggle) is the same move, done once the switch has finished
 			let rw = p.ReadyWeapon;
-			if (rw != mainPrev[n] && mainPrev[n] && rw && !(rw is 'RSQWS_Beretta' && !rw.bOffhandWeapon) && p.OffhandWeapon is 'RSQ_Off_RSQWS_Beretta')
+			let ow = p.OffhandWeapon;
+			if (rw != mainPrev[n] && mainPrev[n] && rw && ow && ow.GetClassName() == Name("RSQ_Off_" .. mainPrev[n].GetClassName())
+				&& rw.GetClass() != mainPrev[n].GetClass())
+			{
 				stowWant[n] = true;
+				stowOf[n] = ow;
+			}
 			mainPrev[n] = rw;
 			if (stowWant[n])
 			{
-				if (!(p.OffhandWeapon is 'RSQ_Off_RSQWS_Beretta') || (rw is 'RSQWS_Beretta' && !rw.bOffhandWeapon))
+				if (p.OffhandWeapon != stowOf[n] || (rw && Name("RSQ_Off_" .. rw.GetClassName()) == stowOf[n].GetClassName()))
 					stowWant[n] = false;
 				else if (p.PendingWeapon == WP_NOCHANGE && mo.health > 0)
 				{
 					RSQ_Dual.Toggle(mo);
 					stowWant[n] = false;
 					if (Logs(mo))
-						Console.Printf("RSQWS stow t%d: the main hand took %s: the second Beretta put away", level.maptime, rw ? rw.GetClassName() : 'none');
+						Console.Printf("RSQWS stow t%d: the main hand took %s: its old gun's second copy put away", level.maptime, rw ? rw.GetClassName() : 'none');
 				}
 			}
 		}

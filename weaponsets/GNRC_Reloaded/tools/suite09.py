@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 RIG = os.environ.get('RSQ_RIG') or os.path.join(os.path.dirname(ROOT), 'rigws')	# weaponsets/rigws: this repo's tools/rig, on doom2.wad
 sys.path.insert(0, RIG); sys.path.insert(0, HERE)
 import rig
+os.environ['QZ_SNDLOG'] = '1'	# the engine's sound log (QZSND lines): the tail check reads it
 from build import pack
 PRE = 'RSQGW'; KICK = 'rsqgw_kick'; PISTOL = PRE + '_Beretta'; PUMP = PRE + '_Riotgun'; DBL = PRE + '_DoubleSG'
 RH = 'qz_rhand "0.25 1.3 -0.3 0 0 0"'; LH = 'qz_lhand "-0.25 1.3 -0.3 0 0 0"'; LAWAY = 'qz_lhand "-0.45 0.9 0.0 0 0 0"'
@@ -31,6 +32,7 @@ def script():
     s += mark('KICKBUSY') + 'netevent probe_ammo; wait 2; netevent probe_spawn:DoomImp 60; wait 5; netevent probe_empty 0; wait 2; +reload; wait 4; -reload; wait 6; netevent %s; wait 40; kill monsters; wait 100; ' % KICK
     s += mark('VOXOFF') + 'netevent probe_spawn:%s 120; wait 5; set rsq_vox_weapons 0; wait 45; ' % PUMP
     s += mark('VOXON') + 'set rsq_vox_weapons 1; wait 45; '
+    s += mark('TAIL') + 'set rsq_ballistics 2; give %s; wait 2; use %s; wait 70; give ammo; +attack; wait 2; -attack; wait 40; set rsq_ballistics 1; ' % (PISTOL, PISTOL)
     s += mark('END') + 'wait 5; quit'
     return s
 def sections(t):
@@ -75,6 +77,10 @@ def main():
     n_off = [int(m.group(1)) for l in off for m in [re.search(r': (\d+) pickups drawn as sprites', l)]]
     n_on = [int(m.group(1)) for l in on for m in [re.search(r': (\d+) pickups drawn as sprites', l)]]
     res('Voxels: Weapons off draws the weapon pickup as its sprite, on as its voxel', n_off and n_off[-1] >= 1 and n_on and n_on[-1] == 0, 'off %s, on %s' % (n_off, n_on))
+    T = S.get('TAIL', [])
+    fire = [l for l in T if l.startswith('QZSND') and ('/fire' in l)]
+    tails = [l for l in T if l.startswith('QZSND') and 'rsb/tail' in l]
+    res('Ballistics Max: the gun\'s own shot plays, and no RS Ballistics tail on top', fire and not tails, '%d fire, %d tail sounds' % (len(fire), len(tails)))
     ok = all(r[1] for r in R)
     rep = ['# %s 0.9 checks (tools/suite09.py)' % os.path.basename(ROOT), '', 'ALL PASSED.' if ok else 'NOT PASSED.', '', '| check | result | read |', '|---|---|---|']
     rep += ['| %s | %s | %s |' % (n, 'PASS' if o else 'FAIL', w) for n, o, w in R]

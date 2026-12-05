@@ -1,5 +1,12 @@
 # GNRC_Reloaded handoff
 
+## 2026-12-05 later: 0.9.1 (owner's headset test of WoS_Reloaded 0.9). Rig only, not headset-confirmed
+- rsq/shotfx.zs ported from BD22 VR 2.0.6c (c80a993): 2.0.6d's VisualThinker dots and puffs draw wrong in the headset
+  (owner on WoS: "two projectiles and neither comes from the barrel"); tools/lib/zs_port.py PIN_REV.
+- RS Ballistics' room tail off (rsq/flash.zs Tail): GNRC's shots carry their own room; the tail was a second echo.
+- suite09: Ballistics Max plays the gun's shot and no tail (QZSND).
+Result: suite.py PASSED, suite09 PASSED (True Bullets dots pinned to BD22 VR 2.0.6c: no VisualThinker in the pk3; tail off; BrutalWolf/GNRC sounds). pk3 sha256 90a5b0fb6ad51fe3…
+
 ## 2026-12-05: 0.9 (owner: "make these weaponsets the best they can be for VR, and try to tie them into the larger RSQ UBQS";
 BD22 VR's rows, all asked; "we will never, ever load these with bd, or each other")
 Rig only, not headset-confirmed. Built on BD22 VR Reloaded 2.0.6e (df27062); the basics stay pinned (their own revision,

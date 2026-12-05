@@ -1,5 +1,27 @@
 # HANDOFF (latest first)
 
+## 2026-12-05 later: 0.9.1 (owner's headset test of 0.9, 04:44 / 04:49 / 05:06). Rig only, not headset-confirmed
+- "it looks like I fire two projectiles and neither comes from the barrel" (the pistols): BD22 VR 2.0.6d (ad70653) made the
+  True Bullets dots and impact puffs VisualThinkers, and those draw wrong in the headset (found by the BD22 VR session;
+  this set took 2.0.6d with the 2.0.6e re-sync). rsq/shotfx.zs is now ported from 2.0.6c (c80a993: dots and puffs as
+  actors), tools/lib/zs_port.py PIN_REV. 2.0.6d changed only that file.
+- Sounds (owner: "our Bwolf weapons and gnrc weapons itself should cover all the needed weapon sounds ... the 1911 in
+  particular is awful"): src/SNDINFO.zsnd (read after SNDINFO.wos, so its names win) points every gun sound WoS plays at
+  Brutal Wolfenstein's (the RS VR Weapons copies, sounds/bwolf: Beretta = Walther P38, 1911 = Colt 1911, MP40 = MP40,
+  Maschine Rifle = StG 44, the dry click) or GNRC's (Riot Gun, Coach Gun, Rotary Cannon, Saturn V, Nova Rifle, Titan,
+  Motorsaw); 65 files in src/sounds/rsqws_snd. The hand reload plays the gun's own reload sounds at every Ballistics
+  (RSQWS_OGSnd, no Stock gate). FOUND: the 1911 already played Brutal Wolfenstein's own 1911 at Ballistics Low / Max --
+  under RS Ballistics' room tail, a second 2.5 s echo on a 2.2 s shot that carries its own. The tail is off
+  (rsq/flash.zs Tail returns at once), in GNRC_Reloaded too.
+- Starts (owner: "why do i start with offhand copy if i pick something like pistol and 1911, instead of starting with pistol
+  and 1911"): Start With Both Guns (rsq_dual_start): each class starts with its two guns, one in each hand (Pistol +
+  Shotgun: Beretta + Riot Gun; Pistol + 1911: Beretta + 1911; Shotgun + MP40: Riot Gun + MP40); another mod's class, a
+  Beretta in each hand. The fists are one switch away in either hand. Answer to his question: a gun's off-hand version
+  is yours as soon as the gun is (BD22 VR's off-hand rule, owner 11-06); no second pickup needed.
+- Suites: suite09 checks the start (Pistol + 1911) and that Ballistics Max plays the gun's shot with no tail (the engine's
+  QZSND log); the basics run starts with the off hand empty (WS_PRESET rsq_dual_start=0).
+Result: suite.py PASSED, suite09 PASSED (True Bullets dots pinned to BD22 VR 2.0.6c: no VisualThinker in the pk3; tail off; BrutalWolf/GNRC sounds). pk3 sha256 5bd866f6f54d3671…
+
 ## 2026-12-05: 0.9 (owner: "make these weaponsets the best they can be for VR, and try to tie them into the larger RSQ UBQS";
 BD22 VR's rows, all asked; "we will never, ever load these with bd, or each other")
 Rig only, not headset-confirmed. Built on BD22 VR Reloaded 2.0.6e (df27062); the basics stay pinned (their own revision,

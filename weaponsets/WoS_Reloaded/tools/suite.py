@@ -274,7 +274,7 @@ def main():
         results[cls] = check(cls, g, t)
         bad = [r for r in results[cls] if not r[1]]
         print('%-20s %s' % (cls, 'PASS' if not bad else 'FAIL: ' + ', '.join(r[0] for r in bad)), flush=True)
-    os.environ.pop('WS_PRESET', None)	# the basics check Start With Two Pistols at its default
+    os.environ['WS_PRESET'] = 'rsq_dual_start=0'	# 0.9.1: the basics begin with the off hand empty (Start With Both Guns would put the class's second gun there)
     if not only:
         for key, extra in (('BASICS', []), ('BASICS_WITH_SERIES', [os.path.join(SERIES, f) for f in ('RSQ_Grenade.pk3', 'RSQ_Melee.pk3', 'RSQ_DistanceGrab.pk3')])):
             rig.run('suite_' + key, [pk, probe] + extra, basics_script(), secs=600)

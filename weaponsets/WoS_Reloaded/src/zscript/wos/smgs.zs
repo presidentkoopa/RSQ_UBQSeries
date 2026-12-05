@@ -57,7 +57,7 @@ class RSQWS_MP40 : RSQWS_Gun
 		TNT1 A 1 Bright A_Light1;
 		Goto LightDone;
 	StockReload:
-		MP4R A 0 A_StartSound("weapons/beretta/magdrop", 6);
+		MP4R A 0 A_StartSound("rsqws/mp40/out", 6);	// its own (BrutalWolf's MP40), not the Beretta's
 		MP4R ABCDEFGHIJKLMN 1;
 		MP4R N 0 { invoker.FillMag(); A_StartSound("weapons/MP40/reload", 5); }
 		MP4R OPQRSTUVWXY 1;
