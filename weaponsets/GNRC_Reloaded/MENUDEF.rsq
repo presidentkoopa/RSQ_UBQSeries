@@ -79,7 +79,8 @@ OptionValue "RSQ_HandTone"
 }
 OptionMenu "RSQ_Options"
 {
-	Title "GNRC RELOADED VR 0.9.2"
+	Class "GNRCB_SeriesMenu"	// rows that need an RSQ mod show only when it is loaded (src/zscript/*/seriesmenu.zs)
+	Title "GNRC RELOADED VR 0.9.3"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
 	// tip: Recolours the VR hands.
@@ -115,7 +116,7 @@ OptionMenu "RSQ_Options"
 	// tip: Shot effects and sounds; Stock is the mod's own.
 	Option "Ballistics", "rsq_ballistics", "RSQ_Ballistics"
 	// tip: A real jab, hook or uppercut with a free fist lands a hit.
-	Option "VR Punching", "rsqb_punch", "OnOff"
+	Option "VR Punching", "gnrcb_punch", "OnOff"
 	// tip: Weapons change at once, with no raise or lower.
 	Option "Instant Switch", "rsq_instant_switch", "OnOff"
 	StaticText " "
@@ -130,8 +131,6 @@ OptionMenu "RSQ_Options"
 	Option "Vanilla Damage", "rsqgw_vanilla_damage", "OnOff"
 	// tip: The pump shotgun's pellet spread: the mod's own or tighter.
 	Option "Pump Spread", "rsq_pump_spread", "RSQ_PumpSpread"
-	// tip: Firing kicks the gun in your hand; the aim never moves.
-	Option "Recoil", "rsqgw_recoil", "OnOff"
 	StaticText " "
 	StaticText "Bullets", 1
 	// tip: Two-hand steadying also tightens shotgun pellet patterns.
@@ -141,17 +140,17 @@ OptionMenu "RSQ_Options"
 	StaticText " "
 	StaticText "Grenades", 1
 	// tip: The hand grenade: pull the pin, throw it with your arm.
-	Option "VR Throwing", "rsqb_gn_on", "OnOff"
+	Option "VR Throwing", "gnrcb_gn_on", "OnOff"
 	// tip: The Quick Grenade key throws one without drawing it.
-	Option "Quick Grenade", "rsqb_gn_quick", "OnOff"
+	Option "Quick Grenade", "gnrcb_gn_quick", "OnOff"
 	// tip: Hold a grenade at your mouth with the trigger to pull the pin with your teeth.
-	Option "Pin With Teeth", "rsqb_gn_face", "OnOff"
+	Option "Pin With Teeth", "gnrcb_gn_face", "OnOff"
 	// tip: A shot passing near a thrown grenade sets it off.
-	Option "Shoot Grenades", "rsqb_gn_shoot", "OnOff"
+	Option "Shoot Grenades", "gnrcb_gn_shoot", "OnOff"
 	// tip: Thrown grenades can be shot only while slow motion is on (RSQ SlowMo).
-	Option "Slow Motion Only", "rsqb_gn_shoot_slowmo", "OnOff"
+	Option "Slow Motion Only", "gnrcb_gn_shoot_slowmo", "OnOff"
 	// tip: In slow motion a thrown grenade moves faster than the world (RSQ SlowMo).
-	Option "Slow Motion Boost", "rsqb_gn_slowmo_fast", "OnOff"
+	Option "Slow Motion Boost", "gnrcb_gn_slowmo_fast", "OnOff"
 	StaticText " "
 	StaticText "Casings", 1
 	// tip: Spent casings are drawn as 3D models.
@@ -167,6 +166,7 @@ OptionMenu "RSQ_Options"
 }
 OptionMenu "RSR_Debug"
 {
+	Class "GNRCB_SeriesMenu"	// rows that need an RSQ mod show only when it is loaded (src/zscript/*/seriesmenu.zs)
 	Title "TEST AND DEBUG"
 	StaticText "Reloading", 1
 	// tip: Scales how close the hand must be for each reload step; higher is easier.
@@ -182,15 +182,15 @@ OptionMenu "RSR_Debug"
 	StaticText " "
 	StaticText "Grenades", 1
 	// tip: How close to your mouth the grenade must be to pull the pin (metres).
-	Slider "Mouth Reach (m)", "rsqb_gn_mouth_r", 0.05, 0.30, 0.01, 2
+	Slider "Mouth Reach (m)", "gnrcb_gn_mouth_r", 0.05, 0.30, 0.01, 2
 	// tip: How far the grenade must leave your mouth before the teeth can pull again (metres).
-	Slider "Teeth Rearm (m)", "rsqb_gn_face_far", 0.30, 1.50, 0.01, 2
+	Slider "Teeth Rearm (m)", "gnrcb_gn_face_far", 0.30, 1.50, 0.01, 2
 	// tip: How long the grenade must stay at your mouth (tics).
-	Slider "Teeth Hold (tics)", "rsqb_gn_face_hold", 2, 40, 1, 0
+	Slider "Teeth Hold (tics)", "gnrcb_gn_face_hold", 2, 40, 1, 0
 	// tip: How close a shot must pass to set off a thrown grenade (metres).
-	Slider "Shot Reach (m)", "rsqb_gn_shot_r", 0.10, 0.35, 0.01, 2
+	Slider "Shot Reach (m)", "gnrcb_gn_shot_r", 0.10, 0.35, 0.01, 2
 	// tip: How far a grenade's speed in slow motion goes towards real speed.
-	Slider "Slow Motion Speed", "rsqb_gn_slowmo_speed", 0.0, 1.0, 0.05, 2
+	Slider "Slow Motion Speed", "gnrcb_gn_slowmo_speed", 0.0, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Casings", 1
 	// tip: The size of the spent casing models.

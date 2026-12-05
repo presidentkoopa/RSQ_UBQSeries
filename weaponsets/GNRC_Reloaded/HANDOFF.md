@@ -1,5 +1,20 @@
 # GNRC_Reloaded handoff
 
+## 0.9.3 (2026-12-05, owner 06:40)
+- Recoil out of the set: rsq/recoil.zs, RSQ_Recoil, its row and rsqgw_recoil.
+- Minigun: each shot plays weapons/minig/fire (MGFIRE); MGSPIN was a motor whir. Double SG hand reload: GNRC dbsg shell and
+  close (rsb_guns row 1), not Doom 2's sshot* / SSG/Lever1. Underbarrel: GrenadeLauncher/* = GNRC dbsg lumps, not dsdb*.
+- Lone-gun gesture, the self-hit fix and the dropped magazine's rounds back to the reserve: as WoS_Reloaded 1.0.1
+  (tools/lib/gesture.py, gun.zs MagBack).
+- Own grenade (owner 06:52: "make it its own fucking grenade ... don't call it rsq"): the basics (grenade, door lift, punch
+  switch) leave the build as GNRCB_ / gnrcb_ (tools/lib/ownname.py, the last pass over the tree): classes, cvars, events, key section,
+  zscript folder, lumps. The frag carries RSQ Grenade's own detonation (blast.zs: flames, embers, shrapnel, smoke, flare),
+  not Doom's explosion. Frag only. Stand-downs for the real RSQ Grenade / Distance Grab unchanged (found by their names).
+- Menu (owner 06:53: "if rsq is loaded then we see more options but otherwise not"): the pages' class GNRCB_SeriesMenu drops rows
+  that need an RSQ mod when it is absent: the grenade's slow-motion rows (RSQ SlowMo, RSQSM_Service). The rest match BD22 VR's.
+- Not done here: RSQ Gun Cards still looks for RSQB_GN_Ammo by name (its grenade count on the card); it needs the new name.
+- Result: suite.py PASSED, suite09 PASSED (sounds, one-gun and off-hand-alone gesture, no self-hit, dropped magazine to reserve, Dual button). pk3 sha256 272612b3dc6a88cc…; rig only, not headset-confirmed.
+
 ## 0.9.2 (2026-12-05)
 - BD22's Dual button: +user3 gives StartDualWield (handler.zs WorldTick), as WoS_Reloaded 1.0; suite09 checks it.
 - Result: suite.py PASSED, suite09 PASSED (+user3 read from RSQ Switch's log: in the rig an off-hand gun never plays its lower, a swap waits 96 frames; both sets). pk3 sha256 04e4dbe1eda2ea38…; rig only.

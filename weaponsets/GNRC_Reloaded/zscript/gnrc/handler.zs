@@ -201,7 +201,7 @@ class RSQGW_Handler : EventHandler
 }
 
 // AN EXPLOSION OF THIS PACK (the rocket, the rifle's grenade; item 9): GNRC's Radius_Quake shook the view. Here the
-// blast is felt in the hands instead, as the basics' grenade does it (RSQB_GN_Buzzer: a controller buzz scaled by RSQ
+// blast is felt in the hands instead, as the basics' grenade does it (GNRCB_GN_Buzzer: a controller buzz scaled by RSQ
 // Accessibility's Rumble Strength, asking its Rumble Backup by name when that is on). Both controllers, for the console
 // player inside the quake's tremor radius (Radius_Quake's units of 64), stronger closer. The view never moves.
 class RSQGW_Blast play
@@ -218,8 +218,8 @@ class RSQGW_Blast play
 		if (d >= r)
 			return;
 		double s = clamp(intensity / 3.0 * (1.0 - d / r), 0.15, 1.0);
-		RSQB_GN_Buzzer.Start(pmo, 0, s, tics);
-		RSQB_GN_Buzzer.Start(pmo, 1, s, tics);
+		GNRCB_GN_Buzzer.Start(pmo, 0, s, tics);
+		GNRCB_GN_Buzzer.Start(pmo, 1, s, tics);
 		if (RSQGW_Handler.Logs(pmo))
 			Console.Printf("RSQGW blast t%d: %s at %.0f units: both hands buzz %.2f for %d tics, no quake", src.Level.maptime, src.GetClassName(), d, s, tics);
 	}

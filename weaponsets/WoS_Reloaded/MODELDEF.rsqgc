@@ -14066,7 +14066,7 @@ Model RSQ_Off_RSQWS_Coachgun
 	FrameIndex QJ42 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "panel_t.md3"
@@ -14130,7 +14130,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QPT2 R 0 53
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "panel_s.md3"
@@ -14194,7 +14194,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QPS2 R 0 53
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "label_q.md3"
@@ -14210,7 +14210,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QLW2 B 0 5
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "reload_q.md3"
@@ -14226,7 +14226,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QRW2 B 0 5
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big0_q.md3"
@@ -14302,7 +14302,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH02 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big1_q.md3"
@@ -14378,7 +14378,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH12 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big2_q.md3"
@@ -14454,7 +14454,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH22 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big3_q.md3"
@@ -14530,7 +14530,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH32 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big4_q.md3"
@@ -14606,7 +14606,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH42 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small0_q.md3"
@@ -14649,7 +14649,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS02 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small1_q.md3"
@@ -14692,7 +14692,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS12 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small2_q.md3"
@@ -14735,7 +14735,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS22 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small3_q.md3"
@@ -14778,7 +14778,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS32 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small4_q.md3"
@@ -14821,7 +14821,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS42 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "label_p.md3"
@@ -14837,7 +14837,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QLW2 D 0 5
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "reload_p.md3"
@@ -14853,7 +14853,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QRW2 D 0 5
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big0_p.md3"
@@ -14929,7 +14929,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH02 V 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big1_p.md3"
@@ -15005,7 +15005,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH12 V 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big2_p.md3"
@@ -15081,7 +15081,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH22 V 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big3_p.md3"
@@ -15157,7 +15157,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH32 V 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big4_p.md3"
@@ -15233,7 +15233,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QH42 V 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small0_p.md3"
@@ -15276,7 +15276,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS02 V 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small1_p.md3"
@@ -15319,7 +15319,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS12 V 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small2_p.md3"
@@ -15362,7 +15362,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS22 V 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small3_p.md3"
@@ -15405,7 +15405,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS32 V 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small4_p.md3"
@@ -15448,7 +15448,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QS42 V 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "label_e.md3"
@@ -15464,7 +15464,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QLW2 F 0 5
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "reload_e.md3"
@@ -15480,7 +15480,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QRW2 F 0 5
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big0_e.md3"
@@ -15556,7 +15556,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QO02 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big1_e.md3"
@@ -15632,7 +15632,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QO12 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big2_e.md3"
@@ -15708,7 +15708,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QO22 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big3_e.md3"
@@ -15784,7 +15784,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QO32 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "big4_e.md3"
@@ -15860,7 +15860,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QO42 K 0 65
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small0_e.md3"
@@ -15903,7 +15903,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QJ02 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small1_e.md3"
@@ -15946,7 +15946,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QJ12 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small2_e.md3"
@@ -15989,7 +15989,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QJ22 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small3_e.md3"
@@ -16032,7 +16032,7 @@ Model RSQB_GN_Grenade
 	FrameIndex QJ32 K 0 32
 }
 
-Model RSQB_GN_Grenade
+Model WOSB_GN_Grenade
 {
 	Path "models/rsqws/gcmc"
 	Model 0 "small4_e.md3"

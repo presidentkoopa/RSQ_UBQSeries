@@ -19,6 +19,8 @@ os.environ['QZ_SNDLOG'] = '1'	# the engine's sound log (QZSND lines): the tail c
 # each run (a run that drew Shotgun + MP40 has no Beretta at the start). The checks are written for Pistol + Shotgun.
 os.environ['WS_PLAYERCLASS'] = 'Pistol + 1911'	# 0.9.1: Start With Both Guns puts the 1911 in the off hand
 from build import pack
+KN = 'RSQWS_Knuckles'
+MG = 'RSQWS_Minigun'
 PRE = 'RSQWS'; KICK = 'rsqws_kick'; PISTOL = PRE + '_Beretta'; PUMP = PRE + '_Riotgun'; DBL = PRE + '_Coachgun'
 RH = 'qz_rhand "0.25 1.3 -0.3 0 0 0"'; LH = 'qz_lhand "-0.25 1.3 -0.3 0 0 0"'; LAWAY = 'qz_lhand "-0.45 0.9 0.0 0 0 0"'
 def mark(m): return 'echo MARK_%s; ' % m
@@ -41,6 +43,15 @@ def script():
     s += 'give %s; wait 2; use %s; wait 160; ' % (PISTOL, PISTOL)	# the rig: an off-hand switch can take 96 frames to settle (RSQ switch "left to the engine"); a press during it is lost
     s += mark('USER3A') + '+user3; wait 3; -user3; wait 150; netevent probe_ammo; wait 2; '
     s += mark('USER3B') + '+user3; wait 3; -user3; wait 150; netevent probe_ammo; wait 2; '
+    # owner 2026-12-05 06:40: the off hand emptied first (the Dual button), then a lone gun
+    s += 'netevent rsq_dual; wait 200; set rsr_reload 1; ' + RH + '; wait 10; '
+    s += mark('LONEG') + 'netevent probe_empty 3; wait 2; netevent probe_ammo; wait 2; qz_rhand "0.25 1.3 -0.3 -70 0 0"; wait 10; +attack; wait 3; -attack; wait 300; ' + RH + '; wait 10; netevent probe_ammo; wait 2; '
+    s += mark('SELFHIT') + 'set rsq_reload_gesture 1; wait 2; qz_rhand "0.25 1.3 -0.3 -89 0 0"; wait 10; +attack; wait 3; -attack; wait 40; +attack; wait 3; -attack; wait 40; ' + RH + '; wait 10; set rsq_reload_gesture 0; '
+    # owner 07:15: an off-hand gun with no gun in the main hand: pointed down, its trigger reloads it (Dual Reload Gesture off too)
+    s += 'set rsq_flick 0; give %s; wait 2; use %s; wait 90; give RSQ_Off_%s; wait 2; netevent probe_offhand:RSQ_Off_%s; wait 200; ' % (KN, KN, PISTOL, PISTOL)
+    s += mark('OFFLONE') + 'netevent probe_empty_off 2; wait 2; netevent probe_ammo; wait 2; qz_lhand "-0.25 1.3 -0.3 -70 0 0"; wait 10; qz_ltrigger 1; wait 3; qz_ltrigger 0; wait 250; ' + LH + '; wait 10; netevent probe_ammo; wait 2; set rsq_flick 1; netevent probe_offhand:RSQ_Hands; wait 200; '	# the off hand empty again for the magazine check
+    s += 'give %s; wait 2; use %s; wait 80; give ammo; take RSQWS_Nato 100; wait 2; ' % (MG, MG)	# room in the reserve for the magazine's rounds
+    s += mark('MAGBACK') + 'netevent probe_empty 60; wait 2; netevent probe_ammo; wait 2; +reload; wait 4; -reload; wait 40; netevent probe_ammo; wait 2; '
     s += mark('END') + 'wait 5; quit'
     return s
 def sections(t):
@@ -92,11 +103,32 @@ def main():
     # each press starts RSQ_Dual's swap, read from RSQ Switch's own log of the off hand's switch (rsq_switch_log): press 1 puts
     # the off-hand copy away, press 2 raises it from the fist. Not the hand readout: in the rig an off-hand gun never plays its
     # lower, so a swap waits 96 frames for RSQ Switch and the readout lags a press behind (BASICS.log shows the same since 0.9.1)
+    # each press starts RSQ_Dual's swap (RSQ Switch's own log of the off hand's switch, rsq_switch_log), and the two go opposite
+    # ways: one puts the off-hand gun away, the other raises it from the fist. Which comes first is the off hand's state at the
+    # press (in the rig an off-hand gun never plays its lower, so a swap waits 96 frames and the readout lags)
     U1 = [l for l in S.get('USER3A', []) if l.startswith('RSQ switch') and '(off hand)' in l]
     U2 = [l for l in S.get('USER3B', []) if l.startswith('RSQ switch') and '(off hand)' in l]
-    res('Dual button (+user3, BD22\'s): press 1 puts the off-hand gun away, press 2 raises it from the fist',
-        any(re.search(r'\(off hand\): RSQ_Off_%s ->' % PISTOL, l) for l in U1) and any(re.search(r'\(off hand\): rsq_hands ->', l, re.I) for l in U2),
+    put = lambda U: any(re.search(r'\(off hand\): RSQ_Off_%s ->' % PISTOL, l) for l in U)
+    raise_ = lambda U: any(re.search(r'\(off hand\): rsq_hands ->', l, re.I) for l in U)
+    res('Dual button (+user3, BD22\'s): each press swaps the off hand, the two presses opposite ways (away / raised)',
+        U1 and U2 and (put(U1) and raise_(U2) or raise_(U1) and put(U2)),
         'press 1: %s / press 2: %s' % ([l[13:70] for l in U1][:1], [l[13:70] for l in U2][:1]))
+    L = S.get('LONEG', []); a = ammo(L)
+    res('Reload Gesture, one gun: pointed down, its trigger reloads it, fires nothing, hurts no one',
+        any('alone reloads' in l for l in L) and len(a) == 2 and a[0] == 3 and a[1] > 3 and shots(L) == 0 and not any(l.startswith('PDMG') for l in L),
+        'loaded %s, shots %d, %s' % (a, shots(L), [l for l in L if 'off-screen' in l][:1]))
+    H = S.get('SELFHIT', [])
+    res('a round fired straight down does not hit the player who fired it', shots(H) >= 1 and not any(l.startswith('PDMG') for l in H),
+        'shots %d, self hits %d' % (shots(H), sum(1 for l in H if l.startswith('PDMG'))))
+    M = [l for l in S.get('MAGBACK', []) if re.match(r'AMMO t\d+ main %s ' % MG, l)]
+    nums = [[int(x) for x in re.findall(r'=(-?\d+)', l)] for l in M]
+    res('the minigun\'s dropped magazine: count to 0, its rounds back to the reserve', len(nums) == 2 and nums[1][1] == 0 and nums[1][0] - nums[0][0] == nums[0][1] - nums[1][1] and nums[0][1] > 0,
+        'reserve, loaded: %s' % nums)
+    O = S.get('OFFLONE', [])
+    offn = [int(m.group(1)) for l in O for m in [re.match(r'AMMO t\d+ off RSQ_Off_\S+ \S+=-?\d+ \S+=(-?\d+)', l)] if m]
+    res('Reload Gesture, an off-hand gun with no gun in the main hand (Dual Reload Gesture off): pointed down, its trigger reloads it',
+        any(re.search(r'off-screen t\d+: \S+ hand 1 reloads', l) for l in O) and len(offn) == 2 and offn[0] == 2 and offn[1] > 2 and not any(l.startswith('PDMG') for l in O),
+        'off loaded %s, %s' % (offn, [l[:70] for l in O if 'off-screen' in l or 'PROBE offhand' in l][:2]))
     ok = all(r[1] for r in R)
     rep = ['# %s 0.9 checks (tools/suite09.py)' % os.path.basename(ROOT), '', 'ALL PASSED.' if ok else 'NOT PASSED.', '', '| check | result | read |', '|---|---|---|']
     rep += ['| %s | %s | %s |' % (n, 'PASS' if o else 'FAIL', w) for n, o, w in R]

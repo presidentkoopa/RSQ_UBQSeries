@@ -27,6 +27,13 @@ def read(rel):
         root = os.path.dirname(BD)
         return subprocess.check_output(['git', '-C', root, 'show', '%s:src/zscript/%s' % (PIN_REV[rel], rel)]).decode('latin-1')
     return open(os.path.join(BD, 'zscript', rel), encoding='latin-1').read()
+def upstream(t, old, new):
+    """True when BD22 VR's file already has this patch's change: every code line the patch adds (comments stripped) is there."""
+    code = lambda l: l.split('//')[0].split('/*')[0].strip()
+    olds = set(code(l) for l in old.splitlines())
+    added = [code(l) for l in new.splitlines() if code(l) and code(l) not in olds]
+    have = set(code(l) for l in t.splitlines())
+    return bool(added) and all(a in have for a in added)
 def port(outdir, patches):
     """patches: {rel: [(old, new, count_expected or None)]} applied after the alias pass. Every edit must hit."""
     errs = []
@@ -35,6 +42,7 @@ def port(outdir, patches):
         for old, new, cnt in patches.get(rel, []):
             if isinstance(old, str):
                 n = t.count(old)
+                if n == 0 and upstream(t, old, new): continue	# BD22 VR already carries this change (2026-12-05: 2.0.6f took two of ours)
                 if n == 0 or (cnt and n != cnt): errs.append('zs_port: %s: %r hits %d (want %s)' % (rel, old[:90], n, cnt)); continue
                 t = t.replace(old, new)
             else:

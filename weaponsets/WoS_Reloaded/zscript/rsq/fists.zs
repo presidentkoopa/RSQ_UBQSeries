@@ -129,7 +129,7 @@ class RSQ_Fists : EventHandler
 				mo.GiveInventory('RSQ_NoTrigPunch', 1);
 			// 2.0.4u: with RSQ Melee loaded the VR punch is RSQ Melee's (its port, its VR Punching row; rsvr/yield.zs)
 			bool vr = RSVR_VRHand.InVR(mo) && p.playerstate == PST_LIVE && mo.health > 0
-				&& RSQ.PlayerInt(mo, 'rsqb_punch', 1) != 0 && !RSVR_MeleeYield.Punch(mo);
+				&& RSQ.PlayerInt(mo, 'wosb_punch', 1) != 0 && !RSVR_MeleeYield.Punch(mo);
 			bool mainFist = vr && p.ReadyWeapon && fw && p.ReadyWeapon == fw;
 			bool offFist = vr && p.OffhandWeapon is 'RSQ_Hands' && RSQ_Hands.OffFist(mo);
 			mainH[n].handIdx = 0;
@@ -221,9 +221,9 @@ class RSQ_FistHand play
 		}
 		if (speed < thr)
 			return;
-		if (RSQB_Punch.HandOnDoor(mo, handIdx))
+		if (WOSB_Punch.HandOnDoor(mo, handIdx))
 			return;	// the weapon sets: a hand on a door is lifting it, not punching
-		int kind = RSQB_Punch.Kind(v / speed, FORWARD);	// the weapon sets: 1 jab, 2 hook, 3 uppercut, 0 none
+		int kind = WOSB_Punch.Kind(v / speed, FORWARD);	// the weapon sets: 1 jab, 2 hook, 3 uppercut, 0 none
 		if (kind == 0 || lf < (kind == 1 ? FRONT : FRONT * 0.5) * vu)
 			return;
 		// 2026-10-23: fx is a RING -- the live samples are at head, head-1, ... modulo HIST,
@@ -246,12 +246,12 @@ class RSQ_FistHand play
 		Vector3 dir = (v.x * c - v.y * s, v.x * s + v.y * c, v.z) / speed;	// back to the world
 
 		// the weapon sets: an uppercut into a barrel kicks it up and away (no damage), as RSQ Melee's
-		if (kind == 3 && RSQB_Punch.KickBarrel(mo, hand, dir, speed * 35. / vu))
+		if (kind == 3 && WOSB_Punch.KickBarrel(mo, hand, dir, speed * 35. / vu))
 		{
 			RSQ_Fists.PunchUse(mo, hand, dir);
 			return;
 		}
-		Name sn = mo.CountInv('PowerStrength') > 0 ? 'RSQB_PunchBerserk' : 'RSQB_Punch';
+		Name sn = mo.CountInv('PowerStrength') > 0 ? 'WOSB_PunchBerserk' : 'WOSB_Punch';
 		class<Actor> sc = RSQ_Fists.Cls(sn);
 		if (!sc)
 			return;
@@ -266,7 +266,7 @@ class RSQ_FistHand play
 		RSQ_Fists.PunchUse(mo, hand, dir);
 		mo.A_StartSound("Melee/Swing", CHAN_AUTO, CHANF_OVERLAP);
 		if (RSQ.PlayerInt(mo, 'rsq_switch_log', 0) > 0)
-			Console.Printf("RSQB punch t%d: %s, hand %d", mo.Level.maptime, kind == 1 ? "jab" : kind == 2 ? "hook" : "uppercut", handIdx);
+			Console.Printf("WOSB punch t%d: %s, hand %d", mo.Level.maptime, kind == 1 ? "jab" : kind == 2 ? "hook" : "uppercut", handIdx);
 	}
 }
 

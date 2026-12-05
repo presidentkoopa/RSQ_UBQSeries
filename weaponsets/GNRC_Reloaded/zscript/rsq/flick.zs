@@ -147,9 +147,9 @@ class RSQ_Flick : EventHandler
 			bool base = RSVR_VRHand.InVR(mo) && alive && mo.CountInv('IsPlayingAsPurist') == 0;
 			bool live = base && RSQ.PlayerInt(mo, 'rsq_flick', 1) != 0;
 			bool offGun = IsGun(p.OffhandWeapon);
-			bool hotd = (live || (base && !offGun)) && Style(mo) == 0;
+			bool hotd = (live || (base && (!offGun || !IsGun(p.ReadyWeapon)))) && Style(mo) == 0;	// this pack: + an off-hand gun alone
 			GateLayer(mo, hotd);
-			bool on = live && offGun;	// 1.21: a gun in the off hand gestures, whatever the main hand holds
+			bool on = (live || base && !IsGun(p.ReadyWeapon)) && offGun;	// this pack: an off-hand gun alone gestures too	// 1.21: a gun in the off hand gestures, whatever the main hand holds
 			// 2026-10-23: with ONE rifle the whole flick was off, so "flick down to reload both
 			// barrels" (1.30) only ever worked while dual wielding -- and a lone rifle is the
 			// common case. A single rifle now flicks for its LAUNCHER ONLY: the magazine stays
@@ -168,8 +168,10 @@ class RSQ_Flick : EventHandler
 				// the main gun gestures only when the off hand has a gun too (one gun alone: VR reload)
 				bool run = on && (h != 0 || IsGun(p.ReadyWeapon)) || h == 0 && (loneSSG || offItem);
 				bool m203Only = !run && h == 0 && loneM203;	// a lone rifle: the launcher only
-				role[n][h] = run ? 1 : (m203Only ? 2 : 0);
-				if (!run && !m203Only)
+				// this pack (owner 2026-12-05: a lone gun reloads on the gesture): any lone main gun, House of the Dead style (role 3)
+				bool lone = !run && h == 0 && base && !offGun && IsGun(p.ReadyWeapon) && Style(mo) == 0;
+				role[n][h] = run ? 1 : (lone ? 3 : (m203Only ? 2 : 0));
+				if (role[n][h] == 0)
 				{
 					count[n][h] = 0;
 					armed[n][h] = false;
@@ -222,7 +224,9 @@ class RSQ_Flick : EventHandler
 		let g = mo.FindInventory('RSQ_HotdGate');
 		if (!g)
 		{
-			let gi = Inventory(Actor.Spawn('RSQ_HotdGate'));	// this pack: see tools/build.py (GiveInventory cannot give it)
+			// 2.0.6f (owner 2026-12-05: "does not work in bd22 at all"): a CustomInventory with no Pickup / Use state cannot be
+			// given by GiveInventory, so the gate never existed and the gesture never stopped a shot. Spawned and attached instead
+			let gi = Inventory(Actor.Spawn('RSQ_HotdGate'));
 			if (gi)
 				gi.AttachToOwner(mo);
 			g = mo.FindInventory('RSQ_HotdGate');
@@ -288,6 +292,40 @@ class RSQ_Flick : EventHandler
 			}
 			if (!late)
 				pressLeft[n][h]--;
+			if (role[n][h] == 3)
+			{
+				// this pack: a lone main gun. A hand reload under way: finished for you. A rifle's empty launcher: loaded (the
+				// press holds, firing nothing, as role 2). Else the gun into its reload, which the hand reload finishes by itself.
+				let rs = RSR_ReloadHandler.StateOf(mo);
+				if (rs && rs.phase != RSR.IDLE && rs.weap == w)
+				{
+					rs.autoDone = true;
+					pressLeft[n][h] = 0;
+					continue;
+				}
+				if (!(p.WeaponState & ready))
+					continue;
+				pressLeft[n][h] = 0;
+				if (RSM.IsAnyRifle(w) && RSM.FlickLoad(mo, false))
+				{
+					let hs3 = GetDefaultByType('RSQ_HotdStates').FindState("Hold");
+					if (hs3)
+					{
+						p.SetPsprite(layer, hs3, false, w);
+						holding[n][h] = true;
+					}
+					if (CVar.GetCVar('rsq_switch_log', p).GetInt() > 0)
+						Console.Printf("RSQ off-screen t%d: %s alone loaded its launcher", level.maptime, w.GetClassName());
+					continue;
+				}
+				if (Reload(p, h))
+				{
+					autoWatch[n] = BUTTON_TICS;	// the hand reload this starts finishes by itself (Button)
+					if (CVar.GetCVar('rsq_switch_log', p).GetInt() > 0)
+						Console.Printf("RSQ off-screen t%d: %s alone reloads", level.maptime, w.GetClassName());
+				}
+				continue;
+			}
 			if (role[n][h] == 2)
 			{
 				// a lone rifle: its launcher, when it needs a round and one is carried; else the shot goes as always

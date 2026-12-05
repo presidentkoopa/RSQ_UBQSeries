@@ -64,7 +64,7 @@ class RSQWS_Knuckles : Fist replaces Fist
 			return false;
 		if (Object.FindClass("RSQML_Gloves") != null)
 			return true;
-		return RSQ.PlayerInt(mo, 'rsqb_punch', 1) != 0;
+		return RSQ.PlayerInt(mo, 'wosb_punch', 1) != 0;
 	}
 	// the trigger's punch: the basics' punch numbers (Doom's: 2 x 1-10, berserk x10), 64 units, WoS's own puff and sounds
 	action void RSQWS_TriggerPunch()
@@ -118,7 +118,7 @@ class RSQWS_Motorsaw : RSQWS_Gun replaces Chainsaw
 		}
 		A_AlertMonsters();
 		if ((level.maptime - invoker.revUntil) % 4 == 0)
-			RSQB_GN_Buzzer.Start(self, 0, 0.55, 4);
+			WOSB_GN_Buzzer.Start(self, 0, 0.55, 4);
 		if (cut && CountInv("RSVR_SawVR") <= 0)	// out of VR: WoS's saw, twice the damage
 			A_CustomPunch(2 * random(1, 10), true, CPF_PULLIN, "RSQWS_ChainsawPuffSpawner", 96, 0, 0, null, "saw/flesh");
 		return ResolveState(null);

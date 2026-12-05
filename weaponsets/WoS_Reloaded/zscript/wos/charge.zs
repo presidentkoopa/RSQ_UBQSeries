@@ -5,7 +5,7 @@
 //     and a point light, both growing steadily from a spark to full size as the charge fills;
 //   - a buzz (sounds/rsqws/chargehum.wav, made by tools/make_chargehum.py) whose pitch and volume rise with it, played at
 //     the muzzle;
-//   - the gun hand's controller buzzing harder as it fills, through the set's own rumble (RSQB_GN_Buzzer: the series'
+//   - the gun hand's controller buzzing harder as it fills, through the set's own rumble (WOSB_GN_Buzzer: the series'
 //     tiny local quake, RSQ_Accessibility's Rumble Strength and Rumble Backup by name).
 // The glow only ever grows while charging and fades out over a few tics after the shot, so it never flashes; with
 // RSQ_Accessibility's Photosensitive Mode (rsqa_photosafe, by name) it is dimmer and fades out slower still.
@@ -156,7 +156,7 @@ class RSQWS_ChargeGlow : Actor
 			A_SoundVolume(HUM, 0.25 + 0.75 * k);
 			// the gun hand feels it: a pulse every 4 tics, stronger as it fills (the set's own rumble path)
 			if (age % 4 == 1)
-				RSQB_GN_Buzzer.Start(shooter, shooter.player.OffhandWeapon == gun ? 1 : 0, 0.15 + 0.7 * k, 4);
+				WOSB_GN_Buzzer.Start(shooter, shooter.player.OffhandWeapon == gun ? 1 : 0, 0.15 + 0.7 * k, 4);
 		}
 		double dim = photo ? 0.6 : 1.0;
 		A_SetScale(0.03 + (maxScale - 0.03) * k);

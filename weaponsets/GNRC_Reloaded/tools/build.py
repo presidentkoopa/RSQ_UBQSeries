@@ -19,14 +19,14 @@ sys.path.insert(0, os.path.join(HERE, 'lib'))
 import mdl, zs_port, basics, voxtwin, guncards
 BD = mdl.BD
 # BD22 VR scripts this pack carries beyond the earlier port's set: the contact saw (as WoS_Reloaded)
-zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/yield.zs', 'rsvr/melee.zs', 'rsq/fists.zs', 'rsq/switch.zs', 'rsq/recoil.zs', 'rsvr_lookup.zs']	# yield.zs: BD22 VR 2.0.4u (melee.zs and fists.zs ask it); switch.zs / recoil.zs: owner 2026-11-16 item 10	# + the basics' punches (tools/lib/basics.py)
+zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/yield.zs', 'rsvr/melee.zs', 'rsq/fists.zs', 'rsq/switch.zs', 'rsvr_lookup.zs']	# yield.zs: BD22 VR 2.0.4u (melee.zs and fists.zs ask it); switch.zs / recoil.zs: owner 2026-11-16 item 10	# + the basics' punches (tools/lib/basics.py)
 # the third-party inputs; RSQGW_INPUTS=<dir> takes them from tools/inputs_from_pack.py's copy (gnrc, vox, cfx, rsbs)
 INP = os.environ.get('RSQGW_INPUTS')
 GNRC = os.path.join(INP, 'gnrc') if INP else '/home/claude/src/gnrc'
 VOX = os.path.join(INP, 'vox') if INP else '/home/claude/src/vox'
 CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('/home/claude/rs_combatfx/sounds', '/home/claude/rs_ballistics/sounds/rsb')
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'GNRC_Reloaded', '0.9.2'	# owner 2026-11-16 03:51: the next release is 0.8
+NAME, VERSION = 'GNRC_Reloaded', '0.9.3'	# owner 2026-11-16 03:51: the next release is 0.8
 
 # ------------------------------------------------------------------------------------------------ the guns (PLAN.md)
 # class -> the BD22 gun whose mesh / tables it uses
@@ -329,7 +329,10 @@ def main(want_pk3):
                 ('Reserve', '"Shell"'), ('Cap', '8'), ('SndBack', '"weapons/riotgun/bck"'), ('SndFwd', '"weapons/riotgun/fwd"'), ('SndShell', '"weapons/riotgun/load"'))
         note('pump row 1 RSQGW_Riotgun: tube RSQGW_ShotgunMag (8), reserve Shell, GNRC pump sounds')
     if 'RSQGW_DoubleSG' in present:     # the break-open table's row 1 (the SSG mesh)
-        BRK = (('Loaded', '"RSQGW_DBSGMag"'), ('Reserve', '"Shell"'), ('Unloaded', '""'), ('ReloadToken', '""'), ('SndOpen', '"weapons/dbsg/opn"'))
+        BRK = (('Loaded', '"RSQGW_DBSGMag"'), ('Reserve', '"Shell"'), ('Unloaded', '""'), ('ReloadToken', '""'), ('SndOpen', '"weapons/dbsg/opn"'),
+               # 0.9.3 (owner 2026-12-05: "is the ssg missing sounds too?" -- it was: Doom 2's stock sshot* lumps and BD22's SSG/Lever1,
+               # not in this pack): GNRC's own double barrel, one open, the shell, one close
+               ('SndOpen2', '""'), ('SndLoad', '"weapons/dbsg/load"'), ('SndClose', '"weapons/dbsg/cls"'), ('SndClose2', '""'))
         note('break-open row 1 RSQGW_DoubleSG: loaded RSQGW_DBSGMag, reserve Shell')
     patches = {
         # the Assault Rifle has no underbarrel (its alt is the burst switch): BD22 VR's launcher module never takes it
@@ -374,6 +377,9 @@ def main(want_pk3):
         ("Launch(mo, 'SawDamageHorizontal',", "Launch(mo, 'RSQGW_SawCut',", 1),
         ("\t\t\t\tAxePool(mo, n);", "\t\t\t\t{}\t// (this pack has no axe: BD22 VR 2.0.4r's AxePool(mo, n) is not run)", 1)]
     patches['rsq/fists.zs'] = basics.fist_patches(FISTS)
+    import gesture	# owner 2026-12-05: the gesture for a lone gun, and a round pointed down no longer hits its shooter (tools/lib/gesture.py)
+    for k, v in gesture.PATCHES.items():
+        patches[k] = patches.get(k, []) + v
     # BD22 VR's recoil.zs (owner 2026-11-16 item 10), as BD22 VR has it today: its tables by BD22's class names (RSQ_Alias),
     # its own switch here (rsqgw_recoil, off: BD22 VR took its handler and its menu row out in 1.99, so it runs nowhere
     # there today). It tilts only the drawn gun; the aim and the camera are never touched.
@@ -381,8 +387,7 @@ def main(want_pk3):
     # so a gun on its way to the OFF hand (the Dual key, Start With Two Pistols) dropped the main gun and left it
     # half-lowered (rig s1 2026-11-16: "RSQGW_Beretta -> None: 96 deselect frames", then no switch worked)
     # (BD22 VR 2.0.5 on: switch.zs itself tells the hand a pending weapon is for; the two edits 0.8 made here are upstream)
-    patches['rsq/recoil.zs'] = [("\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", "\t\tlet da = Find(RSQ_Alias.BD(w));\t// this pack: the BD22 gun it stands for\n\t\tif (da)\n\t\t\treturn da;\n\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", 1),
-        ("return RSQ.PlayerInt(mo, 'rsq_recoil', 1) != 0;", "return RSQ.PlayerInt(mo, 'rsqgw_recoil', 0) != 0;\t// this pack: Gun Recoil (Visible), off", 1)]
+    # 1.0 / 0.9.3 (owner 2026-12-05 06:40: "remove recoil across the board"): BD22 VR's recoil.zs, its handler and its row are out
     zs_port.port(TREE, patches)
     # the basics (owner 2026-11-13): the grenade, the door lift, the punch's parts (tools/lib/basics.py)
     BASICS = basics.common(TREE) + basics.door(TREE)
@@ -425,7 +430,7 @@ def main(want_pk3):
        + ''.join('#include "%s"\n' % i for i in inc))
 
     # 5. lumps
-    H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_Recoil', 'RSQ_HandTone',
+    H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_HandTone',
          'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
          'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQGW_KickKey', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door', 'RSQGW_Handler', 'RSQ_Switch']
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQGW_Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
@@ -437,7 +442,7 @@ def main(want_pk3):
     wr('KEYCONF.rsq', 'addkeysection "GNRC Reloaded VR" rsqgwvr\naddmenukey "Quick Kick" rsqgw_kickkey\nalias rsqgw_kickkey "netevent rsqgw_kick"\n'
        'addmenukey "Dual Wield" rsq_dualkey\nalias rsq_dualkey "netevent rsq_dual"\n')
     wr('RSQTRFIT.gnrc', rsqtrfit(twins))
-    wr('SNDINFO.rsr', rd(os.path.join(BD, 'SNDINFO.rsr')) + "\n// the underbarrel launcher's sounds (BD22's names, Doom 2's own lumps)\nGrenadeLauncher/Open\tdsdbopn\nGrenadeLauncher/Close\tdsdbcls\nGrenadeLauncher/Load\tdsdbload\nWeapon/Empty\tdsswtchn\n"
+    wr('SNDINFO.rsr', rd(os.path.join(BD, 'SNDINFO.rsr')) + "\n// the underbarrel launcher's sounds (BD22's names, Doom 2's own lumps)\nGrenadeLauncher/Open\tdbopn\nGrenadeLauncher/Close\tdbcls\nGrenadeLauncher/Load\tdblod\n$volume GrenadeLauncher/Open 1.0\n$volume GrenadeLauncher/Close 1.0\n$volume GrenadeLauncher/Load 1.0\n$random GrenadeLauncher/Casing { DSSHELL1 DSSHELL2 DSSHELL3 }\n$volume GrenadeLauncher/Casing 0.6\nWeapon/Empty\tdsswtchn\n"
        "\n// tools/build.py: a trigger on an empty gun (RSQGW_Gun.RSQGW_Empty): Doom 2's own click\nRSQGW/dry\tdsswtchn\n// GNRC's SNDINFO names a file its pack never had (mgempt): the minigun running dry mid-burst was silent\nweapons/minig/empty\tdsswtchn\n")
     cptree(os.path.join(BD, 'sounds/rsr'), 'sounds/rsr')
     cptree(os.path.join(BD, 'sounds/rsb'), 'sounds/rsb')
@@ -492,6 +497,10 @@ def main(want_pk3):
         if (sp, fr) in have or not re.match(r'^[A-Z0-9_]{4}$', sp) or not fr.isalpha(): continue
         p = os.path.join(TREE, 'sprites/rsqblank', '%s%s0.png' % (sp, fr)); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(png); made += 1
     note('model-only frames given a transparent image: %d' % made)
+
+    # 6b. owner 2026-12-05: the basics are this set's own, not RSQ's (tools/lib/ownname.py)
+    import ownname
+    ownname.run(TREE, 'GNRCB', note)
 
     # 7. the tree's fingerprint (the suite records which tree it passed), the report, and the pk3 only on a pass
     h = hashlib.sha256()

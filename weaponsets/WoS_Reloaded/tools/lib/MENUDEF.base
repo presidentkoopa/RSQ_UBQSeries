@@ -79,7 +79,8 @@ OptionValue "RSQ_HandTone"
 }
 OptionMenu "RSQ_Options"
 {
-	Title "WEAPONS OF SATURN VR 1.0"
+	Class "WOSB_SeriesMenu"	// rows that need an RSQ mod show only when it is loaded (src/zscript/*/seriesmenu.zs)
+	Title "WEAPONS OF SATURN VR 1.0.1"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
 	// tip: Recolours the VR hands.
@@ -134,8 +135,6 @@ OptionMenu "RSQ_Options"
 	Option "Butt Strike", "rsqws_butt", "OnOff"
 	// tip: The pump shotgun's pellet spread: the mod's own or tighter.
 	Option "Pump Spread", "rsq_pump_spread", "RSQ_PumpSpread"
-	// tip: Firing kicks the gun in your hand; the aim never moves.
-	Option "Recoil", "rsqws_recoil", "OnOff"
 	StaticText " "
 	StaticText "Bullets", 1
 	// tip: Two-hand steadying also tightens shotgun pellet patterns.
@@ -171,6 +170,7 @@ OptionMenu "RSQ_Options"
 }
 OptionMenu "RSR_Debug"
 {
+	Class "WOSB_SeriesMenu"	// rows that need an RSQ mod show only when it is loaded (src/zscript/*/seriesmenu.zs)
 	Title "TEST AND DEBUG"
 	StaticText "Reloading", 1
 	// tip: Scales how close the hand must be for each reload step; higher is easier.

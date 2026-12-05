@@ -1,5 +1,23 @@
 # HANDOFF (latest first)
 
+## 1.0.1 (2026-12-05, owner 06:40)
+- Recoil out of the set (owner: "remove recoil across the board"): rsq/recoil.zs, RSQ_Recoil, its row and rsqws_recoil.
+- Lone gun: Reload Gesture (Point Off-Screen + Trigger) reloads it (rsq/flick.zs role 3, tools/lib/gesture.py; owner chose it
+  over 2.0.5h's hand-reload-only); a hand reload under way is finished; a rifle's empty launcher first.
+- Self-hit: a True Bullets round pointed down delivered its hit from inside the shooter's box (rig: 6-12 Hitscan, source the
+  player). The shooter is unshootable for that one LineAttack (rsq/playerrounds.zs Arrive / Hit).
+- Dropped magazine: RSR_Out's MagBack returns its rounds to the reserve, a chambered round stays (owner: "Back to reserve").
+- Off hand with two guns: works on the rig (the off 1911 reloaded 2 -> 8, no shot); not reproduced. The off-screen test is
+  against the view: looking down at the off gun while pointing it down does not count as off-screen.
+- Own grenade (owner 06:52: "make it its own fucking grenade ... don't call it rsq"): the basics (grenade, door lift, punch
+  switch) leave the build as WOSB_ / wosb_ (tools/lib/ownname.py, the last pass over the tree): classes, cvars, events, key section,
+  zscript folder, lumps. The frag carries RSQ Grenade's own detonation (blast.zs: flames, embers, shrapnel, smoke, flare),
+  not Doom's explosion. Frag only. Stand-downs for the real RSQ Grenade / Distance Grab unchanged (found by their names).
+- Menu (owner 06:53: "if rsq is loaded then we see more options but otherwise not"): the pages' class WOSB_SeriesMenu drops rows
+  that need an RSQ mod when it is absent: the grenade's slow-motion rows (RSQ SlowMo, RSQSM_Service). The rest match BD22 VR's.
+- Not done here: RSQ Gun Cards still looks for RSQB_GN_Ammo by name (its grenade count on the card); it needs the new name.
+- Result: suite.py PASSED, suite09 PASSED (sounds, one-gun and off-hand-alone gesture, no self-hit, dropped magazine to reserve, Dual button). pk3 sha256 706a2137e565da28…; rig only, not headset-confirmed.
+
 ## 1.0 (2026-12-05, owner 06:02: "wos chaingun no fire sound. ssg no shell insert or flick close sound. rifle underbarrel missing all reload sequence sounds ... it needs a DUAL button like in BD22")
 - Rig sound log (QZSND, the three guns on 0.9.1) first: the Rotary Cannon's burst played only "spin" = GNRC's MGSPIN, a motor whir
   (mean -30 dB, peak -14.5); the Coach Gun's hand reload (BD22 VR rsb_guns row 1) played Doom 2's weapons/sshoto/sshotl/sshotc and

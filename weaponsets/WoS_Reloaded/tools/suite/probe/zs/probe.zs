@@ -55,7 +55,7 @@ class RSPROBE_H : EventHandler
 		if (cn == 'RSQ_Debris' || cn == 'RSQ_ImpactLight' || cn == 'RSQ_Flash')
 			Console.Printf("PROBE t%d bfx %s", level.maptime, cn);
 		String cs = cn;
-		if (cs.Left(5) == "RSQB_" || cs.Left(6) == "RSQGN_")
+		if (cs.Left(5) == "WOSB_" || cs.Left(6) == "RSQGN_")
 			Console.Printf("PROBE t%d basic %s", level.maptime, cn);
 		if (cn == 'RSQGN_HandBlast' || cn == 'RSQ_M203Fallback')
 			Console.Printf("PROBE t%d blast %s", level.maptime, cn);
@@ -64,6 +64,8 @@ class RSPROBE_H : EventHandler
 	{
 		if (e.Thing && !e.Thing.player)
 			Console.Printf("DMG t%d %s by %s %d", level.maptime, e.Thing.GetClassName(), e.Inflictor ? "" .. e.Inflictor.GetClassName() : "none", e.Damage);
+		else if (e.Thing && e.Thing.player)	// a player hurt (by his own shot, a ricochet, a blast)
+			Console.Printf("PDMG t%d %s by %s (source %s) %d %s", level.maptime, e.Thing.GetClassName(), e.Inflictor ? "" .. e.Inflictor.GetClassName() : "none", e.DamageSource ? "" .. e.DamageSource.GetClassName() : "none", e.Damage, e.DamageType);
 	}
 	override void NetworkProcess(ConsoleEvent e)
 	{
@@ -85,6 +87,12 @@ class RSPROBE_H : EventHandler
 					w.Ammo1 ? "" .. w.Ammo1.GetClassName() : "-", w.Ammo1 ? w.Ammo1.Amount : -1,
 					w.Ammo2 ? "" .. w.Ammo2.GetClassName() : "-", w.Ammo2 ? w.Ammo2.Amount : -1);
 			}
+			return;
+		}
+		if (e.Name ~== "probe_empty_off")	// the off-hand gun's loaded rounds to Args[0]
+		{
+			let w = players[consoleplayer].OffhandWeapon;
+			if (w && w.Ammo2) w.Ammo2.Amount = e.Args[0];
 			return;
 		}
 		if (e.Name ~== "probe_empty")	// the main gun's loaded rounds to Args[0] (0: empty)
@@ -109,7 +117,7 @@ class RSPROBE_H : EventHandler
 			for (int i = 0; i < Level.Lines.Size(); i++)
 			{
 				Line l = Level.Lines[i];
-				if (!l.backsector || !RSQB_DG_Door.IsDoorSpecial(l.special) || l.args[0] != 0) continue;
+				if (!l.backsector || !WOSB_DG_Door.IsDoorSpecial(l.special) || l.args[0] != 0) continue;
 				double d = (mo.pos.xy - (l.v1.p + l.delta * 0.5)).Length();
 				if (d < bd) { bd = d; best = l; }
 			}
@@ -127,12 +135,12 @@ class RSPROBE_H : EventHandler
 		if (e.Name ~== "probe_blasttest")	// the basic grenade's blast (part 0) 64 units ahead, a barrel Args[0] units past it
 		{
 			Vector3 at = mo.Vec3Angle(64, mo.angle, 0);
-			let g = Actor.Spawn('RSQB_GN_Thrown', at + (0, 0, 8), NO_REPLACE);
+			let g = Actor.Spawn('WOSB_GN_Thrown', at + (0, 0, 8), NO_REPLACE);
 			let b = Actor.Spawn('ExplosiveBarrel', mo.Vec3Angle(64 + e.Args[0], mo.angle, 0), NO_REPLACE);
 			if (!g || !b) { Console.Printf("BLASTTEST no spawn"); return; }
 			g.target = mo;
 			Console.Printf("BLASTTEST barrel at %.0f from the blast, health %d", g.Distance3D(b), b.health);
-			RSQB_GN_Thrown.Blast(g, mo, 0, 1.0);
+			WOSB_GN_Thrown.Blast(g, mo, 0, 1.0);
 			Console.Printf("BLASTTEST after: barrel health %d", b.health);
 			g.Destroy();
 			return;
@@ -145,6 +153,16 @@ class RSPROBE_H : EventHandler
 			double c2 = l.delta dot l.delta;
 			double tt = clamp(((hp.xy - l.v1.p) dot l.delta) / c2, 0.0, 1.0);
 			Console.Printf("CEIL t%d %.1f hand-to-door %.1f", level.maptime, l.backsector.ceilingplane.ZAtPoint(mid), (hp.xy - (l.v1.p + l.delta * tt)).Length());
+			return;
+		}
+		if (e.Name.Left(14) ~== "probe_offhand:")	// probe_offhand:<off-hand copy>: into the off hand, as the sets' own start does
+		{
+			Name n = e.Name.Mid(14);
+			class<Inventory> c = n;
+			let w = c ? Weapon(mo.FindInventory(c)) : null;
+			if (!w) { Console.Printf("PROBE offhand %s: not carried", n); return; }
+			w.bOffhandWeapon = true;
+			players[consoleplayer].PendingWeapon = w;
 			return;
 		}
 		if (e.Name.Left(12) ~== "probe_spawn:")	// probe_spawn:<class> with Args[0] = map units straight ahead

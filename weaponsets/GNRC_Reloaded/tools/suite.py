@@ -136,6 +136,12 @@ def shots(lines, want=None):
 def check(cls, g, t):
     S = sections(t); R = []
     def res(name, ok, why): R.append((name, bool(ok), why))
+    # 0.9.3 (owner 2026-12-05: "gnrc minigun is missing sounds? is the ssg missing sounds too?"): from the engine's sound log
+    def snd(secs): return [l.split()[2] for k in secs for l in S.get(k, []) if l.startswith('QZSND ')]
+    if cls == 'RSQGW_Minigun':
+        f = snd(['FIRE', 'FIREHS']); res('sound: each shot plays its gunshot (weapons/minig/fire)', 'weapons/minig/fire' in f, '%d fire sounds' % f.count('weapons/minig/fire'))
+    if cls == 'RSQGW_DoubleSG':
+        h = snd(['HAND']); res('sound: the hand reload plays the shell and the close (GNRC), not Doom\'s SSG', 'weapons/dbsg/load' in h and 'weapons/dbsg/cls' in h and not any(x.startswith('weapons/sshot') for x in h), ' '.join(x for x in h if 'dbsg' in x or 'sshot' in x))
     errs = [l for l in t.splitlines() if re.search(r'Script error|VM abort|aborted|FATAL', l)]
     res('no script error / VM abort', not errs, '; '.join(e.strip()[:120] for e in errs[:3]) or 'none')
     pk = [l for l in S.get('PICKUP', []) if l.startswith('PICKUP')]
@@ -211,8 +217,8 @@ FISTS, PISTOL = 'RSQGW_Knuckle', 'RSQGW_Beretta'
 SERIES = os.path.join(os.path.dirname(ROOT), '..', 'pk3')
 def jab(h, x): return 'qz_%shand "%s 1.3 -0.3 0 0 0"; wait 1; qz_%shand "%s 1.3 -0.55 0 0 0"; wait 1; qz_%shand "%s 1.3 -0.75 0 0 0"; wait 10; qz_%shand "%s 1.3 -0.1 0 0 0"; wait 20; ' % (h, x, h, x, h, x, h, x)
 def basics_script():
-    s = 'god; notarget; set rsq_switch_log 1; set rsqb_punch 1; qz_rhand "0.25 1.3 -0.1 0 0 0"; qz_lhand "-0.25 1.3 -0.1 0 0 0"; wait 40; netevent probe_ammo; wait 2; netevent rsq_dual; wait 30; '	# the two-pistol start checked, the off Beretta put away (the off hand's basics need it empty)
-    s += mark('NADE') + 'netevent rsqb_gn_quick; wait 20; netevent rsqgn_quick; wait 140; '
+    s = 'god; notarget; set rsq_switch_log 1; set gnrcb_punch 1; qz_rhand "0.25 1.3 -0.1 0 0 0"; qz_lhand "-0.25 1.3 -0.1 0 0 0"; wait 40; netevent probe_ammo; wait 2; netevent rsq_dual; wait 30; '	# the two-pistol start checked, the off Beretta put away (the off hand's basics need it empty)
+    s += mark('NADE') + 'netevent gnrcb_gn_quick; wait 20; netevent rsqgn_quick; wait 140; '
     s += mark('BARREL2') + 'netevent probe_blasttest 175; wait 5; '
     s += mark('PUNCH') + 'give %s; wait 2; use %s; wait 40; netevent probe_spawn:DoomImp 44; wait 10; ' % (FISTS, FISTS) + jab('r', '0.25')
     s += mark('HOOK') + 'qz_rhand "0.45 1.3 -0.45 0 0 0"; wait 1; qz_rhand "0.45 1.3 -0.45 0 0 0"; wait 25; qz_rhand "0.25 1.3 -0.45 0 0 0"; wait 1; qz_rhand "0.0 1.3 -0.45 0 0 0"; wait 1; qz_rhand "-0.25 1.3 -0.45 0 0 0"; wait 10; qz_rhand "0.25 1.3 -0.1 0 0 0"; wait 20; '
@@ -227,37 +233,38 @@ def basics_check(t, series):
     errs = [l for l in t.splitlines() if re.search(r'Script error|VM abort|aborted|FATAL', l)]
     res('no script error / VM abort', not errs, '; '.join(e.strip()[:120] for e in errs[:3]) or 'none')
     N = S.get('NADE', [])
-    ours = [l for l in N if 'basic RSQB_GN_Thrown' in l]; boom = [l for l in t.splitlines() if 'basic RSQB_GN_DoomBoom' in l]; theirs = [l for l in N if 'basic RSQGN_Thrown' in l]
-    P = [l for l in t.splitlines() if l.startswith('RSQB punch')]
+    ours = [l for l in N if 'basic GNRCB_GN_Thrown' in l]; boom = [l for l in t.splitlines() if 'basic GNRCB_GN_DoomBoom' in l]; theirs = [l for l in N if 'basic RSQGN_Thrown' in l]
+    P = [l for l in t.splitlines() if l.startswith('GNRCB punch')]
     if not series:
         two = [l for l in S.get('START', []) if re.match(r'AMMO t\d+ off RSQ_Off_RSQGW_Beretta ', l)]
         res('Start With Two Pistols (0.8, on by default): the second Beretta in the off hand at the start', two, two[0].strip() if two else 'off hand empty at the start')
         res('quick grenade: thrown, goes off in Doom\'s explosion', ours and boom, '%d thrown, %d Doom explosions' % (len(ours), len(boom)))
         b = [l for l in S.get('BARREL2', []) if l.startswith('BLASTTEST')]
         h = [int(m.group(1)) for l in b for m in [re.search(r'health (-?\d+)', l)] if m]
-        dm = [int(m.group(1)) for l in S.get('BARREL2', []) for m in [re.match(r'DMG t\d+ ExplosiveBarrel by RSQB_GN_Thrown (\d+)', l)] if m]
+        dm = [int(m.group(1)) for l in S.get('BARREL2', []) for m in [re.match(r'DMG t\d+ ExplosiveBarrel by GNRCB_GN_Thrown (\d+)', l)] if m]
         res('barrels take the blast twice', len(h) == 2 and dm and h[0] - h[1] == 2 * dm[0], 'barrel health %s, one hit %s' % (' -> '.join(map(str, h)), dm[:1]))
         for sec, kind, hand in (('PUNCH', 'jab', 0), ('HOOK', 'hook', 0), ('OFFJAB', 'jab', 1)):
-            pl = [l for l in S.get(sec, []) if l.startswith('RSQB punch') and ('%s, hand %d' % (kind, hand)) in l]
+            pl = [l for l in S.get(sec, []) if l.startswith('GNRCB punch') and ('%s, hand %d' % (kind, hand)) in l]
             res('%s, %s hand' % (kind, 'main' if hand == 0 else 'off'), pl, pl[0].strip() if pl else 'no %s thrown' % kind)
-        dmg = [l for l in S.get('PUNCH', []) if re.match(r'DMG t\d+ DoomImp by RSQB_Punch', l, re.I)]
-        res('a jab lands on a monster', dmg, dmg[0].strip() if dmg else 'no damage by RSQB_Punch')
-        up = [l for l in S.get('UPPER', []) if l.startswith('RSQB uppercut kicks')]
+        dmg = [l for l in S.get('PUNCH', []) if re.match(r'DMG t\d+ DoomImp by GNRCB_Punch', l, re.I)]
+        res('a jab lands on a monster', dmg, dmg[0].strip() if dmg else 'no damage by GNRCB_Punch')
+        up = [l for l in S.get('UPPER', []) if l.startswith('GNRCB uppercut kicks')]
         res('uppercut kicks a barrel up and away, no damage', up and 'health 20' in up[0], up[0].strip() if up else 'no kick')
-        wh = [l for l in S.get('WHIP', []) if re.match(r'DMG t\d+ DoomImp by rsqb_punch', l, re.I)]
+        wh = [l for l in S.get('WHIP', []) if re.match(r'DMG t\d+ DoomImp by gnrcb_punch', l, re.I)]
         res('pistol whip lands', wh, wh[0].strip() if wh else 'no whip damage')
         c = [float(m.group(1)) for l in S.get('DOOR', []) for m in [re.match(r'CEIL t\d+ (-?[\d.]+)', l)] if m]
-        v = [l for l in S.get('DOOR', []) if 'basic RSQB_DG_DoorVoice' in l]
+        v = [l for l in S.get('DOOR', []) if 'basic GNRCB_DG_DoorVoice' in l]
         res('a door lifted by hand (the palm against it)', len(c) == 3 and c[0] < c[1] < c[2] and v, 'ceiling %s%s' % (' -> '.join('%.1f' % x for x in c), '' if v else ', not the basics\' lift'))
     else:
         res('with RSQ Grenade: the basic grenade stands down, RSQ Grenade throws', not ours and theirs, 'basic %d, RSQ Grenade %d' % (len(ours), len(theirs)))
         res('with RSQ Melee: the basic punches stand down', not P, '%d basic punches' % len(P))
-        v = [l for l in S.get('DOOR', []) if 'basic RSQB_DG_DoorVoice' in l]
+        v = [l for l in S.get('DOOR', []) if 'basic GNRCB_DG_DoorVoice' in l]
         c = [float(m.group(1)) for l in S.get('DOOR', []) for m in [re.match(r'CEIL t\d+ (-?[\d.]+)', l)] if m]
         res('with Distance Grab: the basic door lift stands down, Distance Grab lifts it', not v and len(c) == 3 and c[0] < c[2], 'basic voice %d, ceiling %s' % (len(v), ' -> '.join('%.1f' % x for x in c)))
     return R
 
 def main():
+    os.environ['QZ_SNDLOG'] = '1'	# 0.9.3: the engine's sound log, for the sound checks in check()
     only = sys.argv[1:]
     basics_only = only == ['--basics']	# the basics again; the weapons' results kept from out/suite.json (same tree only)
     if basics_only: only = []

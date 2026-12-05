@@ -1465,9 +1465,9 @@ class RSVR_Hand play
 			// already land (zscript/rsq/fists.zs), so its gore decides the result.
 			if (k == PISTOL || k == REVOLVER)
 			{
-				Launch(mo, mo.CountInv('PowerStrength') > 0 ? 'RSQB_PunchBerserk' : 'RSQB_Punch', p, dir);	// this pack: the basics' strike
+				Launch(mo, mo.CountInv('PowerStrength') > 0 ? 'GNRCB_PunchBerserk' : 'GNRCB_Punch', p, dir);	// this pack: the basics' strike
 				if (power >= 2.0)
-					Launch(mo, 'RSQB_Punch', p, dir);
+					Launch(mo, 'GNRCB_Punch', p, dir);
 			}
 			else
 			{

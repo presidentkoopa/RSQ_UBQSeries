@@ -1,6 +1,6 @@
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_title.gif" alt="GNRC Reloaded VR"></p>
 
-# GNRC Reloaded VR 0.9.2
+# GNRC Reloaded VR 0.9.3
 
 Led's Generic Weapon Mod rebuilt for VR on QuestZDoom 17.3: Doom's ten weapons with their hands, real hand reloading
 (magazines, a pump, a break-open double-barrel), dual wield and 3D guns, for your own modlist. It is a **vanilla+**
@@ -11,7 +11,7 @@ BFG, and it plays with Doom's own monsters or whatever monster mod you load.
 mod in your list sets its own, that class's Doom start weapons become GNRC's and every gun still comes loaded. The
 RSQ UBQ Series mods are optional extras (see the end).
 
-Load order: `doom2.wad` -> your monster mod (optional) -> `GNRC_Reloaded_0.9.2.pk3` -> anything else.
+Load order: `doom2.wad` -> your monster mod (optional) -> `GNRC_Reloaded_0.9.3.pk3` -> anything else.
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
@@ -29,7 +29,7 @@ Load order: `doom2.wad` -> your monster mod (optional) -> `GNRC_Reloaded_0.9.2.p
 | 5 | Rocket Launcher | 5-rocket magazine | none | magazine by hand |
 | 6 | Plasma Rifle | bolts | a charged rail (20 cells) from the barrel | cell by hand |
 | 7 | BFG 9000 | Doom's BFG ball for 40 cells | none | none (fires from the cells you carry) |
-| 0 | Quick grenade | a frag with Doom's explosion | | |
+| 0 | Hand grenade | the set's own frag: bounces, fuse, a full fireball of flames, embers, shrapnel and smoke | | |
 
 - **One shot per pull** on both shotguns: holding the trigger never fires again or breaks the double-barrel open.
 - **An empty gun clicks.** With rounds to load, a pull starts the reload instead.
@@ -81,6 +81,14 @@ New in 0.9.1: no second echo on top of GNRC's own shots at Ballistics Low / Max 
 recordings carry their room).
 
 New in 0.9.2: BD22's Dual button (+user3) works here, as the Dual Wield key does.
+
+New in 0.9.3: no recoil anywhere (the Recoil row is gone). Pointed down, a lone gun's trigger reloads it (Reload Gesture,
+Point Off-Screen), as two guns already did, and a shot fired down at your feet no longer hits you. A dropped magazine's
+rounds go back to your reserve (the count shows 0, or 1 with a round chambered). The minigun plays its gunshot and the double
+barrel its shell and close (GNRC's own recordings; they were a motor whir and Doom 2's SSG sounds).
+The set's own hand grenade (slot 0, its Quick Grenade key): a frag only, with its full detonation (flames, embers,
+shrapnel, smoke columns, the flare). Its settings sit in this set's own menu. Rows that only do anything with an RSQ series
+mod (the grenade's slow-motion rows, for RSQ SlowMo) show only when that mod is loaded.
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 

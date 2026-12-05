@@ -1,4 +1,4 @@
-# Weapons of Saturn Reloaded (WoS Reloaded) 1.0
+# Weapons of Saturn Reloaded (WoS Reloaded) 1.0.1
 
 Lippeth's Weapons of Saturn, rebuilt for VR in QuestZDoom 17.3. Twelve guns you hold in your hands, reload with your
 hands and fire from the muzzle you see. It sits between vanilla Doom and Brutal Doom: the guns hit a bit harder and do
@@ -14,7 +14,7 @@ Status: tested on the QuestZDoom 17.3 Linux rig (rig only, not headset-confirmed
 
 1. Doom II (or another IWAD)
 2. your maps and monster mods
-3. **WoS_Reloaded_1.0.pk3**
+3. **WoS_Reloaded_1.0.1.pk3**
 4. anything that should load after weapons (HUDs, effects). Load only one weapon mod.
 
 On a new game you pick a start: Pistol + Shotgun, Pistol + 1911, or Shotgun + MP40.
@@ -76,6 +76,13 @@ New in 1.0: the Rotary Cannon's burst plays its gunshot (GNRC's minigun), the Co
 flick close, and the Maschine Rifle's underbarrel its open, load and close (all GNRC recordings; they were Doom 2's own
 SSG sounds or missing). BD22's Dual button (+user3) works here: a controller button bound for BD22 VR swaps the off hand
 the same way.
+
+New in 1.0.1: no recoil anywhere (the Recoil row is gone). Pointed down, a lone gun's trigger reloads it (Reload Gesture,
+Point Off-Screen), as two guns already did, and a shot fired down at your feet no longer hits you. A dropped magazine's
+rounds go back to your reserve (the count shows 0, or 1 with a round chambered).
+The set's own hand grenade (slot 0, its Quick Grenade key): a frag only, with its full detonation (flames, embers,
+shrapnel, smoke columns, the flare). Its settings sit in this set's own menu. Rows that only do anything with an RSQ series
+mod (the grenade's slow-motion rows, for RSQ SlowMo) show only when that mod is loaded.
 
 Accessibility: if RSQ Accessibility is loaded, its Photosensitive Mode makes the charge glow dimmer and slower to fade,
 and its Rumble Strength / Rumble Backup apply to the set's rumble.

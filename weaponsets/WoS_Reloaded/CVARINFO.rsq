@@ -1,8 +1,8 @@
 // RS VR hands and real reload (from BD22 VR, RS_Brutal22WeaponsQ). Options: RSQ_Options in MENUDEF.rsq.
 user bool rsq_hands = true;			// VR hands on the controllers
 user int rsq_hand_tone = 0;			// Hand Skin Tone: 0 as drawn, 1..17 (zscript/rsq/handtone.zs)
-user int rsq_punch = 0;				// BD22 VR's VR Punching (not read here: the basics read rsqb_punch)
-user int rsqb_punch = 1;			// the basics' punches: jab, hook, uppercut with either free fist (fists.zs; RSQ Melee loaded: its own)
+user int rsq_punch = 0;				// BD22 VR's VR Punching (not read here: the basics read wosb_punch)
+user int wosb_punch = 1;			// the basics' punches: jab, hook, uppercut with either free fist (fists.zs; RSQ Melee loaded: its own)
 user int rsr_reload = 1;			// Reloading: 1 VR (by hand), 0 Stock (the gun's own reload, on the reload button), as BD22 VR
 user int rsr_grab_with = 0;			// Grab ammo with: 0 off trigger, 1 off grip, 2 Use key
 user string rsr_grip_keys = "443 436";
@@ -41,7 +41,6 @@ user int rsq_hud_ammo = 0;			// HUD Ammo: 0 Both (magazine + reserve), 1 Reserve
 user bool rsq_vox_weapons = true;	// Voxels: weapon pickups as voxels; off = the mod's own sprites (the pack's own voxels.zs)
 user bool rsq_vox_ammo = true;		// Voxels: ammo pickups as voxels
 user bool rsq_instant_switch = true;	// Instant Switch (BD22 VR's rsq/switch.zs, its default: on)
-user bool rsqws_recoil = false;		// Recoil: BD22 VR's rsq/recoil.zs, the drawn gun tilts, the aim never moves (off, as GNRC_Reloaded)
 user bool rsa_rl_lock = true;		// Rocket Lock-On: the Saturn V's alt fire locks up to three enemies (rsq/rlock.zs)
 user float rsa_rl_lock_cone = 10.0;	// degrees off the barrel a lock is taken
 user int rsq_scope2_railgun = 1;	// Nova Rifle Scope: 0 Dot, 1 3x (rsq/scope.zs, rsq/scope_real.zs)

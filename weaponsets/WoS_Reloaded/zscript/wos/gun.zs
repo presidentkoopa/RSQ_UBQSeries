@@ -176,6 +176,20 @@ class RSQWS_Gun : Weapon abstract
 		return Ammo2.Amount < Ammo2.MaxAmount && (Ammo1.Amount > 0 || sv_infiniteammo || (Owner && Owner.FindInventory('PowerInfiniteAmmo', true)));
 	}
 	// the reserve into the gun up to Cap: the same for the stock reload, the hand reload and the flick
+	// owner 2026-12-05 ("why do neither minigun ammo count to zero when we drop mag?" -> "Back to reserve"): the magazine
+	// let go by the hand reload takes its rounds back to the reserve, as BD22 VR's guns do (rsr/vreload.zs: "the set's own
+	// counts take its rounds back to the reserve (a chambered round stays)"). The count shows 0, or 1 with a round chambered;
+	// nothing is lost (a reserve already full keeps what fits). FillMag then fills the new one (Cap: 30 + 1 when chambered).
+	void MagBack()
+	{
+		if (!Ammo2 || !Ammo1 || !Owner) return;
+		int keep = chambered && Ammo2.Amount > 0 ? 1 : 0;
+		int back = Ammo2.Amount - keep;
+		if (back <= 0) return;
+		Ammo2.Amount = keep;
+		Ammo1.Amount = min(Ammo1.Amount + back, Ammo1.MaxAmount);
+	}
+
 	void FillMag()
 	{
 		if (!Ammo2 || !Ammo1 || !Owner) return;
@@ -265,7 +279,7 @@ class RSQWS_Gun : Weapon abstract
 		if (invoker.chargeTics == full)
 		{
 			A_StartSound("weapons/plasmagun/beep", CHAN_AUTO);
-			RSQB_GN_Buzzer.Start(self, off ? 1 : 0, 1.0, 6);
+			WOSB_GN_Buzzer.Start(self, off ? 1 : 0, 1.0, 6);
 		}
 		if (held || (off && invoker.chargeTics < full))
 			return ResolveState(null);	// still charging (or waiting, full)
@@ -313,6 +327,7 @@ class RSQWS_Gun : Weapon abstract
 			A_TakeInventory("RSR_Charge", 1);
 			if (invoker.racks && invoker.Loaded() <= 0)
 				A_GiveInventory("RSR_Charge", 1);	// ran dry: the hand racks it after the magazine is home
+			invoker.MagBack();	// its rounds back to the reserve, a chambered one stays (owner 2026-12-05)
 			A_GiveInventory("RSR_MagOut", 1);	// the magazine drops out
 		}
 	RSR_Wait:	// the gun as the script shows it; the script runs every tic

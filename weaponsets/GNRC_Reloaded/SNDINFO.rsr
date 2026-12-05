@@ -16,9 +16,14 @@ rsr/bigdrop2   sounds/rsr/rqs00018.ogg	//
 rsr/bigdrop3   sounds/rsr/rqs00019.ogg	// 
 
 // the underbarrel launcher's sounds (BD22's names, Doom 2's own lumps)
-GrenadeLauncher/Open	dsdbopn
-GrenadeLauncher/Close	dsdbcls
-GrenadeLauncher/Load	dsdbload
+GrenadeLauncher/Open	dbopn
+GrenadeLauncher/Close	dbcls
+GrenadeLauncher/Load	dblod
+$volume GrenadeLauncher/Open 1.0
+$volume GrenadeLauncher/Close 1.0
+$volume GrenadeLauncher/Load 1.0
+$random GrenadeLauncher/Casing { DSSHELL1 DSSHELL2 DSSHELL3 }
+$volume GrenadeLauncher/Casing 0.6
 Weapon/Empty	dsswtchn
 
 // tools/build.py: a trigger on an empty gun (RSQGW_Gun.RSQGW_Empty): Doom 2's own click

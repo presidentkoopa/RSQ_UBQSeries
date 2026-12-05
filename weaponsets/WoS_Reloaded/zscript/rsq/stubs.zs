@@ -11,7 +11,7 @@ class FiredMGGrenade : RSVR_Token {}	// ...a spent case in it
 
 // BD22 VR's grenade (RSG_Handler) is not carried. NOT under its name: RSQ Grenade stands down when a class of that name
 // exists (hand.zs BDVR), so the placeholder has its own (vreload.zs is patched to ask it, build.py)
-class RSQB_GrenadeLink abstract
+class WOSB_GrenadeLink abstract
 {
 	clearscope static bool WantsGrab(int n) { return false; }
 }

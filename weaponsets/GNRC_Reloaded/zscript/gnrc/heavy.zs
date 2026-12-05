@@ -28,7 +28,7 @@ class RSQGW_Minigun : RSQGW_Gun replaces Chaingun
 		if (!invoker.TakeRound())
 			return false;
 		A_GunFlash();
-		A_StartSound("weapons/minig/spin", 6);
+		A_StartSound("weapons/minig/fire", 6);	// 0.9.3 (owner 2026-12-05: "gnrc minigun is missing sounds?"): its firing recording (MGFIRE); MGSPIN is the motor whir (mean -30 dB)
 		A_FireBullets(5, 5, 1, 5, "BulletPuff", 0);
 		A_AlertMonsters();
 		A_FireProjectile('RSQGW_ChaingunCasingSpawner', 0, false, -10, -8);

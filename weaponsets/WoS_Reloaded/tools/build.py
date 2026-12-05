@@ -28,7 +28,7 @@ import mdl, zs_port, basics, voxtwin, guncards
 BD = mdl.BD
 # BD22 VR scripts this pack carries beyond the earlier port's set: the contact saw (owner: "Port BD22 VR's contact saw")
 # and the rocket lock-on (SPEC: the Saturn V's alt fire)
-zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/melee.zs', 'rsq/rlock.zs', 'rsq/fists.zs', 'rsvr/yield.zs', 'rsvr_lookup.zs', 'rsq/switch.zs', 'rsq/recoil.zs']	# + the basics' punches (tools/lib/basics.py)
+zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/melee.zs', 'rsq/rlock.zs', 'rsq/fists.zs', 'rsvr/yield.zs', 'rsvr_lookup.zs', 'rsq/switch.zs']	# + the basics' punches (tools/lib/basics.py)
 # the third-party inputs; RSQWS_INPUTS=<dir> takes them from tools/inputs_from_pack.py's copy (saturn, vox, cfx, rsbs,
 # rsb_models), GNRC_Reloaded's way, on a machine without the folders below
 INP = os.environ.get('RSQWS_INPUTS')
@@ -40,7 +40,7 @@ CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('
 CASE45 = os.path.join(INP, 'rsb_models/casings/casing_45.md3') if INP else '/home/claude/rs_ballistics/models/casings/casing_45.md3'
 GRENADE = '/home/claude/presidentkoopa/rsq_ubqseries/Grenade/models/rsqgn'
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'WoS_Reloaded', '1.0'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
+NAME, VERSION = 'WoS_Reloaded', '1.0.1'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
 
 # ------------------------------------------------------------------------------------------------ the guns (SPEC.md)
 # class -> the BD22 gun whose mesh / tables it uses (SPEC "Meshes"); the 1911 is BrutalPistol's tables with its own mesh + row 19
@@ -451,10 +451,12 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     patches['rsq/casemodels.zs'] = [("\tstatic Name Holder(Name gun, Name casing)\n\t{\n",
         "\tstatic Name Holder(Name gun, Name casing)\n\t{\n\t\tif (gun == 'RSQWS_1911')\t// this pack: RS Ballistics' .45 (src/zscript/wos/case45.zs)\n\t\t\treturn 'RSQ_Case45';\n", 1)]
     patches['rsq/fists.zs'] = basics.fist_patches(FISTS)
+    import gesture	# owner 2026-12-05: the gesture for a lone gun, and a round pointed down no longer hits its shooter (tools/lib/gesture.py)
+    for k, v in gesture.PATCHES.items():
+        patches[k] = patches.get(k, []) + v
     # BD22 VR's recoil.zs, as GNRC_Reloaded 0.8 carries it: its tables by BD22's class names (RSQ_Alias), its own switch
     # here (rsqws_recoil, off). It tilts only the drawn gun; the aim and the camera are never touched.
-    patches['rsq/recoil.zs'] = [("\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", "\t\tlet da = Find(RSQ_Alias.BD(w));\t// this pack: the BD22 gun it stands for\n\t\tif (da)\n\t\t\treturn da;\n\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", 1),
-        ("return RSQ.PlayerInt(mo, 'rsq_recoil', 1) != 0;", "return RSQ.PlayerInt(mo, 'rsqws_recoil', 0) != 0;\t// this pack: Gun Recoil (Visible), off", 1)]
+    # 1.0 / 0.9.3 (owner 2026-12-05 06:40: "remove recoil across the board"): BD22 VR's recoil.zs, its handler and its row are out
     zs_port.port(TREE, patches)
     # the basics (owner 2026-11-13): the grenade, the door lift, the punch's parts (tools/lib/basics.py)
     BASICS = basics.common(TREE) + basics.door(TREE)
@@ -506,7 +508,7 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     # 5. lumps
     H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_HandTone',
          'RSQ_Start', 'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
-         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Recoil', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door',
+         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door',
          'RSQWS_Handler', 'RSQ_Switch']	# LAST, as GNRC_Reloaded and BD22 VR have them: ahead of RSQ_Fists and the basics, the instant switch put a
          # gun raised into the off hand (the Dual key) straight back (rig 2026-12-05: off hand copy at t112, the empty hand again at t114)
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQWS_PistolShotgunPlayer", "RSQWS_Pistol1911Player", "RSQWS_ShotgunMP40Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
@@ -578,6 +580,10 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
         if (sp, fr) in have or not re.match(r'^[A-Z0-9_]{4}$', sp) or not fr.isalpha(): continue
         p = os.path.join(TREE, 'sprites/rsqblank', '%s%s0.png' % (sp, fr)); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(png); made += 1
     note('model-only frames given a transparent image: %d' % made)
+
+    # 6b. owner 2026-12-05: the basics are this set's own, not RSQ's (tools/lib/ownname.py)
+    import ownname
+    ownname.run(TREE, 'WOSB', note)
 
     # 7. the tree's fingerprint (the suite records which tree it passed), the report, and the pk3 only on a pass
     h = hashlib.sha256()

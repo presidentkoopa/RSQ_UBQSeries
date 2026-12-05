@@ -143,7 +143,7 @@ class RSQWS_Minigun : RSQWS_Gun
 			return ResolveState("SpinDown");
 		}
 		if (invoker.spinLeft % 4 == 0)
-			RSQB_GN_Buzzer.Start(self, 1, 0.3, 4);	// the off hand on the turning barrels
+			WOSB_GN_Buzzer.Start(self, 1, 0.3, 4);	// the off hand on the turning barrels
 		A_WeaponReady(WRF_NOFIRE | WRF_NOBOB);
 		return ResolveState(null);
 	}
