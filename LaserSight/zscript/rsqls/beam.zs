@@ -55,6 +55,7 @@ class RSQLS_Beams : StaticEventHandler
 	private Array<int> sprIdx;       // the rods' sprite indices
 	private Array<int> haloIdx;      // the halo rods' sprite indices (Laser: PC VR)
 	private Array<int> setIdx;       // the weapon sets' own rods' sprite indices (sets.zs)
+	private Array<int> bwIdx;        // RSQ Brutal Wolf VR's rods' sprite indices (rsqbw.zs)
 	private Array<String> fKey;      // Find's answers by class name (a set gun resolved through RSQLS_Sets)
 	private Array<int> fVal;
 	private State beamState;
@@ -109,6 +110,27 @@ class RSQLS_Beams : StaticEventHandler
 			}
 			ccount.Push(rkeys.Size() - cfirst[cfirst.Size() - 1]);
 		}
+		// RSQ BRUTAL WOLF VR'S GUNS (rsqbw.zs, tools/gen_rsqbw.py: their own meshes, their own placements): rows of
+		// their own, their placements numbered after sets.zs's
+		int nb = np + NSets();
+		for (int i = 0; i + 3 < RSQLS_RSQBW.CLASSES.Size(); i += 4)
+		{
+			if (RSQLS_RSQBW.CLASSES[i] == "") continue;
+			cname.Push(RSQLS_RSQBW.CLASSES[i]);
+			cplace.Push(nb + RSQLS_RSQBW.CLASSES[i + 1].ToInt());
+			cmirror.Push(RSQLS_RSQBW.CLASSES[i + 2].ToInt());
+			cfirst.Push(rkeys.Size());
+			Array<String> codes;
+			RSQLS_RSQBW.CLASSES[i + 3].Split(codes, " ", TOK_SKIPEMPTY);
+			for (int k = 0; k < codes.Size(); k++)
+			{
+				int si = Actor.GetSpriteIndex(codes[k].Left(4));
+				if (si >= 0) rkeys.Push(si * 64 + codes[k].Mid(4).ToInt());
+			}
+			ccount.Push(rkeys.Size() - cfirst[cfirst.Size() - 1]);
+		}
+		for (int i = 0; i < RSQLS_RSQBW.SPRITES.Size(); i++)
+			bwIdx.Push(Actor.GetSpriteIndex(RSQLS_RSQBW.SPRITES[i]));
 		for (int i = 0; i < RSQLS_Sets.SPRITES.Size(); i++)
 			setIdx.Push(Actor.GetSpriteIndex(RSQLS_Sets.SPRITES[i]));
 		for (int i = 0; i < RSQLS_Muzzles.SPRITES.Size(); i++)
@@ -172,11 +194,17 @@ class RSQLS_Beams : StaticEventHandler
 
 	// Placement numbers (tools/gen_beams.py): turning point, muzzle from it, barrel, layer y. Past muzzles.zs's own: the
 	// weapon sets' own placements (sets.zs, tools/gen_sets.py).
+	// Past those: RSQ Brutal Wolf VR's (rsqbw.zs, tools/gen_rsqbw.py).
 	static double P(int pi, int j)
 	{
 		int np = RSQLS_Muzzles.PLACE.Size() / 10;
-		return (pi < np) ? RSQLS_Muzzles.PLACE[pi * 10 + j] : RSQLS_Sets.PLACE[(pi - np) * 10 + j];
+		if (pi < np) return RSQLS_Muzzles.PLACE[pi * 10 + j];
+		int ns = NSets();
+		if (pi < np + ns) return RSQLS_Sets.PLACE[(pi - np) * 10 + j];
+		return RSQLS_RSQBW.PLACE[(pi - np - ns) * 10 + j];
 	}
+	// sets.zs's real placements (its PLACE holds one placeholder row when it has none)
+	static int NSets() { return (RSQLS_Sets.SPRITES[0] == "TNT1") ? 0 : RSQLS_Sets.PLACE.Size() / 10; }
 	static Vector3 Offset(int pi) { return (P(pi, 0), P(pi, 1), P(pi, 2)); }
 	static Vector3 Muzzle(int pi) { return (P(pi, 3), P(pi, 4), P(pi, 5)); }
 	static Vector3 Barrel(int pi) { return (P(pi, 6), P(pi, 7), P(pi, 8)); }
@@ -253,7 +281,13 @@ class RSQLS_Beams : StaticEventHandler
 		int np = RSQLS_Muzzles.PLACE.Size() / 10;
 		int g = pi * RSQLS_Muzzles.NLEN + k;
 		int si;
-		if (pi >= np)
+		int ns = NSets();
+		if (pi >= np + ns)
+		{	// RSQ Brutal Wolf VR's rods (LW..): numbered from their own first sprite; no halo made for them
+			int gb = (pi - np - ns) * RSQLS_Muzzles.NLEN + k;
+			si = (!halo && gb / 26 < bwIdx.Size()) ? bwIdx[gb / 26] : -1;
+		}
+		else if (pi >= np)
 		{	// a weapon set's own rods (LY..): numbered from their own first sprite; no halo was ever made for them
 			int gs = (pi - np) * RSQLS_Muzzles.NLEN + k;
 			si = (!halo && gs / 26 < setIdx.Size()) ? setIdx[gs / 26] : -1;
