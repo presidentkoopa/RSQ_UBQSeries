@@ -1,42 +1,62 @@
-# Weapon sets: what is next (owner's answers, 2026-12-05 04:35)
+# Weapon sets: handoff and what is next (2026-12-05 09:30)
 
-Both sets are 0.9 on main (rig only, not headset-confirmed). Each set's HANDOFF.md has what 0.9 changed and how to rebuild.
-This file is the work list the owner approved after 0.9, in his order of answers. Tick items here as they land.
+Current builds, all rig only, nothing headset-confirmed:
+- **WoS_Reloaded 1.0.1**: weaponsets/WoS_Reloaded/WoS_Reloaded_1.0.1.pk3
+- **GNRC_Reloaded 0.9.3**: weaponsets/GNRC_Reloaded/GNRC_Reloaded_0.9.3.pk3
+- **BD22 VR Reloaded 3.0.4.2** (was 2.0.6f, renamed by the owner): RSQ_BD_VR_Reloaded repo, pk3/03_BD22_VR-Reloaded_3.0.4.2.pk3
 
-## Decided by the owner
-1. **BD22 VR Reloaded: fix both dead rows there** (repo presidentkoopa/RSQ_BD_VR_Reloaded, its main).
-   - Reload Gesture "Point Down, Shoot": `RSQ_HotdGate` (zscript/rsq/flick.zs) is a CustomInventory with no Pickup and no
-     Use state; CustomInventory.TryPickup refuses it, so `mo.GiveInventory('RSQ_HotdGate', 1)` gives nothing and
-     GateLayer never sets the layers. The sets' fix (tools/build.py, flick.zs patch): spawn it and AttachToOwner.
-   - Recoil: `RSQ_Recoil` (zscript/rsq/recoil.zs) is in no MAPINFO; add it to MAPINFO.rsvr's AddEventHandlers.
-   - Rig check needs brutal22test6: the owner allowed copying `1.00_brutal22test6.pk3` from E:\DOOMWork (and the voxel
-     pack is this repo's pk3/02_BD22_VoxelPack.pk3 in BD22 VR's repo). BD22 VR's own rules and version bump apply.
-2. **GNRC: drop the one-pistol rule** (tools/build.py's dual.zs patch of GrantBoth, "Start With Two Pistols off, one pistol
-   until a second is picked up"). Off then means: the second pistol is carried, not raised; the Dual key raises it (as WoS).
-   Update RSQGW_Handler's header comment and README; suite + suite09 again.
-3. **Basics up to date**: tools/lib/basics.py PIN (GNRC b08e49d204, WoS 5d5bab8ad0) -> today's Grenade / DistanceGrab
-   (`RSQGW_BASICS_REV=live` / `RSQWS_BASICS_REV=live` to try). A later Grenade (de6ae75ec9: barrels at SlowMo's speed)
-   needs classes the basics do not carry: port or stub them, then move the pin to the new revision.
-4. **Rig-prove the untested rows** (add to tools/suite09.py, both sets): SSG Two Shells (rsr_ssg_pair), Shotgun Side Port
-   (rsr_sideport), the Dot scope (WoS, rsq_scope2_railgun 0), Gun Cards' off-hand card actually drawn (load RSQ_GunCards,
-   rsqgc_debug_log), the sound fixes (the rig's QZSND sound log: chainsaw loop stops in Deselect, Rotary Cannon spin
-   loop, minig/empty, ricochet, rifle/deselect).
-5. **The door-lift check** ("a door lifted by hand", both sets, alone and with Distance Grab): fails the same on the 0.8
-   pk3s on this rig; find why (design/rigtest_2026-11-16_gnrc/DOOR_CHECK.txt has the earlier look) and make it gating again.
-6. **RSQ Wheel's data sheet** reads both sets' guns (Wheel/zscript/wheel/wr_stats.zs, wr_q_shim.zs about 886-895:
-   BUGFIX_REVIEW_2026-11-16.md section D "no reader for the GNRC or WoS weapon sets").
-7. **WoS open sounds**: propose, the owner approves each: the dry click (Doom 2's dsswtchn today), Enhanced fire sounds
-   (none mapped), the 1911's recoil-follow rows (borrowed from BrutalPistol).
+Direct downloads (a "raw" link starts the file; a tree/blob link is a web page, and saving one gives an HTML file with a
+.pk3 name, which is what the owner hit at 08:19):
+- https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/weaponsets/WoS_Reloaded/WoS_Reloaded_1.0.1.pk3
+- https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/weaponsets/GNRC_Reloaded/GNRC_Reloaded_0.9.3.pk3
+- https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/raw/main/pk3/03_BD22_VR-Reloaded_3.0.4.2.pk3
+
+Each set's HANDOFF.md has the full entry per version (what changed, the rig results, the pk3's sha256).
+
+## Done today (owner's words in each set's HANDOFF.md)
+- 0.9.1: True Bullets dots pinned to BD22 VR 2.0.6c (2.0.6d's VisualThinkers drew as stray projectiles); RS Ballistics'
+  tail off (a second echo); every WoS gun on BrutalWolf / GNRC recordings; WoS "Start With Both Guns".
+- WoS 1.0 / GNRC 0.9.2: WoS Rotary Cannon gunshot, Coach Gun shell and flick close, rifle underbarrel reload sounds (were a
+  motor whir, Doom 2's SSG lumps, or missing); BD22's Dual button (+user3) in both sets.
+- WoS 1.0.1 / GNRC 0.9.3: recoil out of both sets entirely (owner: "I do NOT want IT ANYWHERE" -- in the weapon sets); each
+  set's own grenade (the basics renamed WOSB_ / GNRCB_ by tools/lib/ownname.py, frag only, with the frag's own blast.zs
+  detonation); menu rows that need an RSQ mod show only when it is loaded (*_SeriesMenu: the slow-motion rows); the Reload
+  Gesture for a lone main gun and for an off-hand gun with no main gun (tools/lib/gesture.py); a True Bullets round pointed
+  down no longer hits its shooter; a dropped magazine's rounds go back to the reserve (gun.zs MagBack); GNRC minigun
+  gunshot, Double SG shell and close, underbarrel sounds.
+- BD22 VR 3.0.4.2: the gesture's gate is spawned and attached (GiveInventory never gave it, so the gesture never stopped a
+  shot), and the self-hit fix. Rig before/after on 2.0.6e vs 3.0.4.2 is in its CHANGELOG.
+- Series: Gun Cards finds the sets' new grenade names; the integration agent's ties (Wheel, Gun Cards, Visual Rewards,
+  Distance Grab, Score rows) are in 8cd79b312; pk3/ is current for every mod with a source folder.
+
+## Open
+1. **Offered, the owner has not answered**: (a) every README link to the sets (front page and folder pages) as the direct
+   download links above; (b) a copy of both set pk3s in the series repo's pk3/ folder.
+2. **BD22 VR: the off-hand Rifle lets one round out** on the tic its gesture reloads (no damage). The sets' off-hand copies
+   do not. Rig script: /home/claude/work/bd22t/run.py (brutal22test6 from E:\DOOMWork, the voxel pack from BD22's pk3/).
+3. **BD22 VR: a lone gun's gesture** (the sets have it, tools/lib/gesture.py role 3); asked the owner, no answer yet.
+4. **Off hand in the headset**: the owner says the off-hand gesture failed with a gun in each hand; the rig shows it works.
+   Lead: the gesture is measured against the view (60 degrees below where you look), so looking down at the off gun while
+   pointing it down never counts. "Point Down Angle" (Test and Debug) lowers it. Needs the owner's next headset test.
+5. **The rig's off-hand lower**: an off-hand gun never plays its lower on the rig, so every off-hand swap waits 96 frames
+   for RSQ Switch ("left to the engine") and the hand readout lags. Both sets, older logs too. Not seen in a headset.
+6. From the 0.9 list, still open: GNRC's one-pistol rule; the basics' pin to today's Grenade / Distance Grab (the rename
+   pass and blast.zs now ride on top of the pin); the untested rows (SSG Two Shells, Shotgun Side Port, the Dot scope, Gun
+   Cards' off-hand card drawn); the door-lift check (known-flaky, not gating); WoS open sounds (dry click is BrutalWolf's
+   now; Enhanced fire sounds; the 1911's recoil-follow rows are gone with recoil).
 
 ## Only the owner
-- A headset pass on both 0.9 pk3s: Point Down, Shoot reload; one shot per pull on the Coach Gun / Riot Gun / both GNRC
-  shotguns; the Nova Rifle's Dot scope; Voxels off (the pickups as sprites); Start With Two Pistols; the Quick Kick mid-reload.
-- What 1.0 means for each set (0.9 was named so because nothing is headset-confirmed).
+- A headset pass on WoS 1.0.1 / GNRC 0.9.3 / BD22 3.0.4.2: point-down reload with one gun, two guns and the off gun alone;
+  no self-hit pointing down; the dropped magazine's count; the grenade's blast; the three sound fixes; the Dual button.
 
-## Working facts (2026-12-05)
-- Build inputs come back out of the committed pack: `python3 tools/inputs_from_pack.py <dir>`; BD22 VR checkout by
-  RSQWS_BD / RSQGW_BD22VR; the rig is weaponsets/rigws/rig.py (WS_IWAD=<doom2.wad>); one batch per set:
-  build, compile_check, suite.py, suite09.py, build --pk3. Run the two sets side by side with WS_RIGBIN / WS_RUNS apart.
-- Owner, on testing: batch the checks; one suite at the end, not one thing at a time.
-- The sets are never loaded with Brutal Doom or with each other (owner 03:16).
-- Not load-checked: RSQ_GunBonsaiVR.pk3's HUD tie fix (Gun Bonsai is not on the rig).
+## Working facts
+- One batch per set: /home/claude/work/final.sh <WoS_Reloaded|GNRC_Reloaded> = build, compile_check, suite.py,
+  suite09.py, build --pk3 (the build refuses the pk3 without a passing suite.json). Run both sets side by side (WS_RIGBIN /
+  WS_RUNS apart). Rig: weaponsets/rigws/rig.py, WS_IWAD=<doom2.wad>. Build inputs: `python3 tools/inputs_from_pack.py <dir>`.
+- The sets build from BD22 VR's working copy (RSQWS_BD / RSQGW_BD22VR); tools/lib/zs_port.py skips a set patch whose change
+  BD22 already carries (3.0.4.2 took the gate and self-hit fixes), and pins rsq/shotfx.zs to 2.0.6c (PIN_REV).
+- Owner, on testing: batch the checks, one suite at the end; never one thing at a time.
+- Owner: stay inside the weapon sets unless he says otherwise ("why are you searching non-weapon sets").
+- The sets are never loaded with Brutal Doom or with each other.
+- Suite timing notes: an off-hand switch can take 96 frames on the rig, so suite09 waits 160-250 tics around off-hand
+  steps and reads RSQ Switch's log, not the hand readout; a full gun does not reload (probe_empty first).
