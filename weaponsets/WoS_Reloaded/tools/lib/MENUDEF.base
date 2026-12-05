@@ -79,7 +79,7 @@ OptionValue "RSQ_HandTone"
 }
 OptionMenu "RSQ_Options"
 {
-	Title "WEAPONS OF SATURN VR 0.9.1"
+	Title "WEAPONS OF SATURN VR 1.0"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
 	// tip: Recolours the VR hands.

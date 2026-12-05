@@ -1,6 +1,6 @@
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_title.gif" alt="WoS Reloaded"></p>
 
-# Weapons of Saturn Reloaded (WoS Reloaded) 0.9.1
+# Weapons of Saturn Reloaded (WoS Reloaded) 1.0
 
 Lippeth's Weapons of Saturn, rebuilt for VR in QuestZDoom 17.3. Twelve guns you hold in your hands, reload with your
 hands and fire from the muzzle you see. It sits between vanilla Doom and Brutal Doom: the guns hit a bit harder and do
@@ -18,7 +18,7 @@ Status: tested on the QuestZDoom 17.3 Linux rig (rig only, not headset-confirmed
 
 1. Doom II (or another IWAD)
 2. your maps and monster mods
-3. **WoS_Reloaded_0.9.1.pk3**
+3. **WoS_Reloaded_1.0.pk3**
 4. anything that should load after weapons (HUDs, effects). Load only one weapon mod.
 
 On a new game you pick a start: Pistol + Shotgun, Pistol + 1911, or Shotgun + MP40.
@@ -59,8 +59,8 @@ each.
   them. The barrels turn and the next trigger pull fires at once, with no spin-up. The trigger alone still works.
 - **Punches**: jab, hook and uppercut with either free fist (an uppercut flips a barrel). **Pistol whip** with either
   pistol. **Lift a door** by pressing your palm to it and lifting.
-- **Quick Grenade** (slot 0 or its key), **Quick Kick** key, **Dual Wield** key (pistols, MP40, rifle; more in Dual
-  Options).
+- **Quick Grenade** (slot 0 or its key), **Quick Kick** key, **Dual Wield** key or BD22's Dual button
+  (+user3) (pistols, MP40, rifle; more in Dual Options).
 
 Out of VR every gun works with its normal fire, alt fire and reload buttons.
 
@@ -81,6 +81,11 @@ Coach Gun and the Riot Gun once. The Quick Kick lands even while the gun reloads
 New in 0.9.1: every gun sounds like a Brutal Wolfenstein or GNRC gun (shots, reloads by hand or by button, the dry click),
 with no second echo on top at Ballistics Low / Max. Each start begins with its two guns, one in each hand (Pistol + 1911:
 the Beretta and the 1911); with another mod's player class, a Beretta in each hand. Dual Wield -> Start With Both Guns turns it off.
+
+New in 1.0: the Rotary Cannon's burst plays its gunshot (GNRC's minigun), the Coach Gun's hand reload its shell and its
+flick close, and the Maschine Rifle's underbarrel its open, load and close (all GNRC recordings; they were Doom 2's own
+SSG sounds or missing). BD22's Dual button (+user3) works here: a controller button bound for BD22 VR swaps the off hand
+the same way.
 
 Accessibility: if RSQ Accessibility is loaded, its Photosensitive Mode makes the charge glow dimmer and slower to fade,
 and its Rumble Strength / Rumble Backup apply to the set's rumble.

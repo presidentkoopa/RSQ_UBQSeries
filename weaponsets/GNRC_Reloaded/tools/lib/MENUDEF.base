@@ -79,7 +79,7 @@ OptionValue "RSQ_HandTone"
 }
 OptionMenu "RSQ_Options"
 {
-	Title "GNRC RELOADED VR 0.9.1"
+	Title "GNRC RELOADED VR 0.9.2"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
 	// tip: Recolours the VR hands.

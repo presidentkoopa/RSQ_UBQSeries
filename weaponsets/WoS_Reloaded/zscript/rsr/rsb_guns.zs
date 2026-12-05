@@ -690,7 +690,7 @@ class RSB_Guns abstract
 	{
 		switch (i)
 		{
-		case 1:	return "weapons/sshoto";
+		case 1:	return "";
 		case 2:	return "";
 		case 3:	return "";
 		case 4:	return "";
@@ -709,7 +709,7 @@ class RSB_Guns abstract
 	{
 		switch (i)
 		{
-		case 1:	return "weapons/sshotl";
+		case 1:	return "weapons/shellslinger/load";
 		case 2:	return "GrenadeLauncher/Load";
 		case 3:	return "Shotgun/Reload";
 		case 4:	return "weapons/sshotl";
@@ -728,7 +728,7 @@ class RSB_Guns abstract
 	{
 		switch (i)
 		{
-		case 1:	return "weapons/sshotc";
+		case 1:	return "weapons/shellslinger/close";
 		case 2:	return "GrenadeLauncher/Close";
 		case 3:	return "Revolver/Close";
 		case 4:	return "weapons/sshotc";
@@ -747,7 +747,7 @@ class RSB_Guns abstract
 	{
 		switch (i)
 		{
-		case 1:	return "SSG/Lever1";
+		case 1:	return "";
 		case 2:	return "";
 		case 3:	return "";
 		case 4:	return "";

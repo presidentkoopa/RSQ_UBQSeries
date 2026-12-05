@@ -36,6 +36,11 @@ def script():
     s += mark('VOXOFF') + 'netevent probe_spawn:%s 120; wait 5; set rsq_vox_weapons 0; wait 45; ' % PUMP
     s += mark('VOXON') + 'set rsq_vox_weapons 1; wait 45; '
     s += mark('TAIL') + 'set rsq_ballistics 2; give %s; wait 2; use %s; wait 70; give ammo; +attack; wait 2; -attack; wait 40; set rsq_ballistics 1; ' % (PISTOL, PISTOL)
+    # 1.0: BD22's Dual button (+user3): press 1 empties the off hand (a gun's off-hand version there goes back to the fist),
+    # press 2 raises the main gun's off-hand version
+    s += 'give %s; wait 2; use %s; wait 160; ' % (PISTOL, PISTOL)	# the rig: an off-hand switch can take 96 frames to settle (RSQ switch "left to the engine"); a press during it is lost
+    s += mark('USER3A') + '+user3; wait 3; -user3; wait 150; netevent probe_ammo; wait 2; '
+    s += mark('USER3B') + '+user3; wait 3; -user3; wait 150; netevent probe_ammo; wait 2; '
     s += mark('END') + 'wait 5; quit'
     return s
 def sections(t):
@@ -74,7 +79,7 @@ def main():
         '%s; first line t%s, hit t%s' % (dmg[0][:60] if dmg else 'no hit on the imp', st[0] if st else '?', kt[0] if kt else '?'))
     G = S.get('GESTURE', []); a = ammo(G)
     res('Start With Both Guns: Pistol + 1911 starts with the Beretta in the main hand and the 1911 in the off hand', any(re.match(r'AMMO t\d+ main %s ' % PISTOL, l) for l in G) and any(re.match(r'AMMO t\d+ off RSQ_Off_RSQWS_1911 ', l) for l in G), 'see the log')
-    res('Reload Gesture (Point Down, Shoot): the trigger reloads the gun and fires nothing', len(a) == 2 and a[0] == 3 and a[1] > 3 and shots(G) == 0 and any(re.match(r'AMMO t\d+ off RSQ_Off_', l) for l in G)	# a gun in the off hand (0.9.1: the class's second gun),
+    res('Reload Gesture (Point Down, Shoot): the trigger reloads the gun and fires nothing', len(a) == 2 and a[0] == 3 and a[1] > 3 and shots(G) == 0 and any(re.match(r'AMMO t\d+ off RSQ_Off_', l) for l in G),	# a gun in the off hand (0.9.1: the class's second gun)
         'loaded %s, shots %d' % (a, shots(G)))
     off = [l for l in S.get('VOXOFF', []) if 'RSQ vox' in l]; on = [l for l in S.get('VOXON', []) if 'RSQ vox' in l]
     n_off = [int(m.group(1)) for l in off for m in [re.search(r': (\d+) pickups drawn as sprites', l)]]
@@ -84,6 +89,14 @@ def main():
     fire = [l for l in T if l.startswith('QZSND') and ('/fire' in l)]
     tails = [l for l in T if l.startswith('QZSND') and 'rsb/tail' in l]
     res('Ballistics Max: the gun\'s own shot plays, and no RS Ballistics tail on top', fire and not tails, '%d fire, %d tail sounds' % (len(fire), len(tails)))
+    # each press starts RSQ_Dual's swap, read from RSQ Switch's own log of the off hand's switch (rsq_switch_log): press 1 puts
+    # the off-hand copy away, press 2 raises it from the fist. Not the hand readout: in the rig an off-hand gun never plays its
+    # lower, so a swap waits 96 frames for RSQ Switch and the readout lags a press behind (BASICS.log shows the same since 0.9.1)
+    U1 = [l for l in S.get('USER3A', []) if l.startswith('RSQ switch') and '(off hand)' in l]
+    U2 = [l for l in S.get('USER3B', []) if l.startswith('RSQ switch') and '(off hand)' in l]
+    res('Dual button (+user3, BD22\'s): press 1 puts the off-hand gun away, press 2 raises it from the fist',
+        any(re.search(r'\(off hand\): RSQ_Off_%s ->' % PISTOL, l) for l in U1) and any(re.search(r'\(off hand\): rsq_hands ->', l, re.I) for l in U2),
+        'press 1: %s / press 2: %s' % ([l[13:70] for l in U1][:1], [l[13:70] for l in U2][:1]))
     ok = all(r[1] for r in R)
     rep = ['# %s 0.9 checks (tools/suite09.py)' % os.path.basename(ROOT), '', 'ALL PASSED.' if ok else 'NOT PASSED.', '', '| check | result | read |', '|---|---|---|']
     rep += ['| %s | %s | %s |' % (n, 'PASS' if o else 'FAIL', w) for n, o, w in R]

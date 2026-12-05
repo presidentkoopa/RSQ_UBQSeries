@@ -119,6 +119,12 @@ class RSQWS_Handler : EventHandler
 			let p = mo.player;
 			if (mo.CountInv('RSQWS_TriggerHeld') <= 0)
 				mo.GiveInventory('RSQWS_TriggerHeld', 1);
+			// 1.0 (owner 2026-12-05: "it needs a DUAL button like in BD22"): BD22's Dual button is +user3 (its guns gave StartDualWield,
+			// which RSQ_Dual turns into the swap: the gun's off-hand version into the off hand, or the off hand back to the fist). These
+			// guns don't, so +user3 gives it here: a controller button bound for BD22 VR works the same in this set. The Dual Wield
+			// key (KEYCONF, netevent rsq_dual) does the same.
+			if ((p.cmd.buttons & BT_USER3) && !(p.oldbuttons & BT_USER3))
+				mo.GiveInventory('StartDualWield', 1);
 			// Start With Both Guns: the start's second gun, as its off-hand version, into the off hand (as the Dual key raises one)
 			if (dualBy[n] > 0)
 			{

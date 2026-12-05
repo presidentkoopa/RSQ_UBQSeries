@@ -1,5 +1,17 @@
 # HANDOFF (latest first)
 
+## 1.0 (2026-12-05, owner 06:02: "wos chaingun no fire sound. ssg no shell insert or flick close sound. rifle underbarrel missing all reload sequence sounds ... it needs a DUAL button like in BD22")
+- Rig sound log (QZSND, the three guns on 0.9.1) first: the Rotary Cannon's burst played only "spin" = GNRC's MGSPIN, a motor whir
+  (mean -30 dB, peak -14.5); the Coach Gun's hand reload (BD22 VR rsb_guns row 1) played Doom 2's weapons/sshoto/sshotl/sshotc and
+  SSG/Lever1 (no such sound here); the underbarrel's GrenadeLauncher/Open/Load/Close were Doom 2's dsdb* lumps.
+- Fixes: the burst plays weapons/chaingun/fire = GNRC MGFIRE (heavy.zs Hold); rsb_guns row 1: one open, load and close = GNRC dbsg
+  (SndOpen2 / SndClose2 empty); GrenadeLauncher/* = GNRC dbsg, Casing = GNRC shell casings (SNDINFO.zsnd).
+- The RSQ Grenade (frag only) was already in (basics, slot 0 / Quick Grenade key; rsqb_gn_kinds_free 0): no change.
+- BD22's Dual button: +user3 gives StartDualWield (handler.zs WorldTick), RSQ_Dual's own swap; the Dual Wield key unchanged.
+- Checks: suite.py gates the three sounds (QZSND) per gun; suite09 the +user3 swap (press 1 off hand empty, press 2 the gun's off copy).
+  suite09's gesture line had a syntax slip from 0.9.1's edit (comment before a comma): fixed.
+- Result: suite.py PASSED (with the three sound checks), suite09 PASSED (with +user3). pk3 sha256 d8b1798869371dae…; rig only, not headset-confirmed.
+
 ## 2026-12-05 later: 0.9.1 (owner's headset test of 0.9, 04:44 / 04:49 / 05:06). Rig only, not headset-confirmed
 - "it looks like I fire two projectiles and neither comes from the barrel" (the pistols): BD22 VR 2.0.6d (ad70653) made the
   True Bullets dots and impact puffs VisualThinkers, and those draw wrong in the headset (found by the BD22 VR session;

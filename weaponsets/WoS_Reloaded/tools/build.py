@@ -40,7 +40,7 @@ CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('
 CASE45 = os.path.join(INP, 'rsb_models/casings/casing_45.md3') if INP else '/home/claude/rs_ballistics/models/casings/casing_45.md3'
 GRENADE = '/home/claude/presidentkoopa/rsq_ubqseries/Grenade/models/rsqgn'
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'WoS_Reloaded', '0.9.1'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
+NAME, VERSION = 'WoS_Reloaded', '1.0'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
 
 # ------------------------------------------------------------------------------------------------ the guns (SPEC.md)
 # class -> the BD22 gun whose mesh / tables it uses (SPEC "Meshes"); the 1911 is BrutalPistol's tables with its own mesh + row 19
@@ -386,7 +386,10 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
                 ('Reserve', '"Shell"'), ('Cap', '9'), ('SndBack', '"weapons/riotgun/pumpback"'), ('SndFwd', '"weapons/riotgun/pumpforth"'), ('SndShell', '"weapons/riotgun/load"'))
         note('pump row 1 RSQWS_Riotgun: tube RSQWS_LoadedShell (9), reserve Shell, WoS pump sounds')
     if 'RSQWS_Coachgun' in present:     # the break-open table's row 1 (the SSG mesh)
-        BRK = (('Loaded', '"RSQWS_LoadedShells"'), ('Reserve', '"Shell"'), ('Unloaded', '""'), ('ReloadToken', '""'), ('SndOpen', '"weapons/shellslinger/open"'))
+        BRK = (('Loaded', '"RSQWS_LoadedShells"'), ('Reserve', '"Shell"'), ('Unloaded', '""'), ('ReloadToken', '""'), ('SndOpen', '"weapons/shellslinger/open"'),
+               # 1.0 (owner 2026-12-05: "ssg no shell insert or flick close sound"): the Coach Gun's own (GNRC's double barrel) shell and
+               # close, not Doom's stock SSG lumps or BD22's SSG/Lever1 (not in this pack); one open, one close
+               ('SndOpen2', '""'), ('SndLoad', '"weapons/shellslinger/load"'), ('SndClose', '"weapons/shellslinger/close"'), ('SndClose2', '""'))
         note('break-open row 1 RSQWS_Coachgun: loaded RSQWS_LoadedShells, reserve Shell')
     patches = {
         'rsr/rsr_m203.zs': [("Name n = cv && cv.GetInt() == 1 ? 'GrenadeAmmo' : 'AmmoRocket';", "Name n = cv && cv.GetInt() == 1 ? 'GrenadeAmmo' : 'RocketAmmo';\t// this pack: RSQ Grenade's grenades (below), or rockets", 1),

@@ -1,5 +1,5 @@
 version "4.14"
-// WoS_Reloaded 0.9.1: Weapons of Saturn rebuilt in ZScript for VR, on BD22 VR's meshes, hands and reload (RS_Brutal22WeaponsQ)
+// WoS_Reloaded 1.0: Weapons of Saturn rebuilt in ZScript for VR, on BD22 VR's meshes, hands and reload (RS_Brutal22WeaponsQ)
 #include "zscript/wos/case45.zs"
 #include "zscript/wos/charge.zs"
 #include "zscript/wos/gun.zs"

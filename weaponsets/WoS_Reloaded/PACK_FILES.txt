@@ -1402,6 +1402,7 @@ sounds/rsqws_snd/gnrc/gn_double1.ogg
 sounds/rsqws_snd/gnrc/gn_double2.ogg
 sounds/rsqws_snd/gnrc/gn_mgchain.ogg
 sounds/rsqws_snd/gnrc/gn_mgequp.ogg
+sounds/rsqws_snd/gnrc/gn_mgfire.ogg
 sounds/rsqws_snd/gnrc/gn_mgspin.ogg
 sounds/rsqws_snd/gnrc/gn_mgstop.ogg
 sounds/rsqws_snd/gnrc/gn_mgstrt.ogg
@@ -1426,6 +1427,9 @@ sounds/rsqws_snd/gnrc/gn_rslap.ogg
 sounds/rsqws_snd/gnrc/gn_sgs1.ogg
 sounds/rsqws_snd/gnrc/gn_sgs2.ogg
 sounds/rsqws_snd/gnrc/gn_sgs3.ogg
+sounds/rsqws_snd/gnrc/gn_shell1.ogg
+sounds/rsqws_snd/gnrc/gn_shell2.ogg
+sounds/rsqws_snd/gnrc/gn_shell3.ogg
 sounds/rsqws_snd/gnrc/gn_single1.ogg
 sounds/rsqws_snd/gnrc/gn_single2.ogg
 sounds/rsr/MGCHAIN.ogg

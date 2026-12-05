@@ -112,6 +112,10 @@ class RSQGW_Handler : EventHandler
 				continue;
 			let mo = players[n].mo;
 			let p = mo.player;
+			// 1.0 (owner 2026-12-05, WoS: "it needs a DUAL button like in BD22"; here too): BD22's Dual button is +user3 (its guns gave
+			// StartDualWield, which RSQ_Dual turns into the swap). These guns don't, so +user3 gives it here. The Dual Wield key does the same.
+			if ((p.cmd.buttons & BT_USER3) && !(p.oldbuttons & BT_USER3))
+				mo.GiveInventory('StartDualWield', 1);
 			if (mo.CountInv('RSQGW_TriggerHeld') <= 0)
 				mo.GiveInventory('RSQGW_TriggerHeld', 1);
 			bool trig = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;

@@ -1,6 +1,6 @@
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_title.gif" alt="GNRC Reloaded VR"></p>
 
-# GNRC Reloaded VR 0.9.1
+# GNRC Reloaded VR 0.9.2
 
 Led's Generic Weapon Mod rebuilt for VR on QuestZDoom 17.3: Doom's ten weapons with their hands, real hand reloading
 (magazines, a pump, a break-open double-barrel), dual wield and 3D guns, for your own modlist. It is a **vanilla+**
@@ -11,7 +11,7 @@ BFG, and it plays with Doom's own monsters or whatever monster mod you load.
 mod in your list sets its own, that class's Doom start weapons become GNRC's and every gun still comes loaded. The
 RSQ UBQ Series mods are optional extras (see the end).
 
-Load order: `doom2.wad` -> your monster mod (optional) -> `GNRC_Reloaded_0.9.1.pk3` -> anything else.
+Load order: `doom2.wad` -> your monster mod (optional) -> `GNRC_Reloaded_0.9.2.pk3` -> anything else.
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
@@ -37,8 +37,8 @@ Load order: `doom2.wad` -> your monster mod (optional) -> `GNRC_Reloaded_0.9.1.p
 - **Explosions are felt in your hands**, never as a shaking view.
 - **Every gun comes loaded** the first time you pick it up.
 - **You start with two pistols**, one in each hand (Start With Two Pistols; off: one pistol until you find a second).
-  Switch the main hand to another weapon and the second pistol is put away by itself; the **Dual Wield** key brings it
-  back.
+  Switch the main hand to another weapon and the second pistol is put away by itself; the **Dual Wield** key (or BD22's
+  Dual button, +user3) brings it back.
 - The basics: punches (jab, hook, uppercut; an uppercut kicks a barrel away), a pistol whip, lifting a door by hand, the
   quick grenade on slot 0 and a Quick Kick key.
 
@@ -79,6 +79,8 @@ page with the sliders. The Quick Kick lands even while the gun reloads.
 
 New in 0.9.1: no second echo on top of GNRC's own shots at Ballistics Low / Max (RS Ballistics' room tail is off: GNRC's
 recordings carry their room).
+
+New in 0.9.2: BD22's Dual button (+user3) works here, as the Dual Wield key does.
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 

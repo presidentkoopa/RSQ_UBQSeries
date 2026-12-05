@@ -194,3 +194,26 @@ $volume weapons/chainsaw/loop      0.6
 $volume weapons/chainsaw/hitwall   1.0
 $volume RSQWS/dry                  1.0
 $volume Weapon/Empty               1.0
+
+// 1.0 (owner 2026-12-05: "rifle underbarrel missing all reload sequence sounds"): the Maschine Rifle's underbarrel (BD22 VR's
+// rsr_m203.zs) named BD22's GrenadeLauncher/* sounds, which were Doom 2's own SSG lumps; now GNRC's break-open recordings
+// (the tube swings open like a break action), the spent shell GNRC's shell casing.
+rsqws_snd/gl_open            "sounds/rsqws_snd/gnrc/gn_dbopn.ogg"
+GrenadeLauncher/Open         "sounds/rsqws_snd/gnrc/gn_dbopn.ogg"
+GrenadeLauncher/Load         "sounds/rsqws_snd/gnrc/gn_dblod.ogg"
+GrenadeLauncher/Close        "sounds/rsqws_snd/gnrc/gn_dbcls.ogg"
+rsqws_snd/gn_shell1          "sounds/rsqws_snd/gnrc/gn_shell1.ogg"
+rsqws_snd/gn_shell2          "sounds/rsqws_snd/gnrc/gn_shell2.ogg"
+rsqws_snd/gn_shell3          "sounds/rsqws_snd/gnrc/gn_shell3.ogg"
+$random GrenadeLauncher/Casing    { rsqws_snd/gn_shell1 rsqws_snd/gn_shell2 rsqws_snd/gn_shell3 }
+$volume GrenadeLauncher/Open  1.0
+$volume GrenadeLauncher/Load  1.0
+$volume GrenadeLauncher/Close 1.0
+$volume GrenadeLauncher/Casing 0.6
+
+// 1.0 (owner 2026-12-05: "wos chaingun no fire sound"): GNRC's MGSPIN, mapped to the Rotary Cannon's "spin" above, is its motor
+// whir (mean -30 dB), not a shot; the burst now plays "weapons/chaingun/fire", GNRC's MGFIRE (its minigun's firing recording).
+// The whir stays as the spin (the off hand's pre-spin loop, the alt fire's barrel).
+rsqws_snd/gn_mgfire          "sounds/rsqws_snd/gnrc/gn_mgfire.ogg"
+weapons/chaingun/fire        "sounds/rsqws_snd/gnrc/gn_mgfire.ogg"
+$volume weapons/chaingun/fire 0.8

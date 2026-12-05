@@ -26,7 +26,7 @@ GNRC = os.path.join(INP, 'gnrc') if INP else '/home/claude/src/gnrc'
 VOX = os.path.join(INP, 'vox') if INP else '/home/claude/src/vox'
 CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('/home/claude/rs_combatfx/sounds', '/home/claude/rs_ballistics/sounds/rsb')
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'GNRC_Reloaded', '0.9.1'	# owner 2026-11-16 03:51: the next release is 0.8
+NAME, VERSION = 'GNRC_Reloaded', '0.9.2'	# owner 2026-11-16 03:51: the next release is 0.8
 
 # ------------------------------------------------------------------------------------------------ the guns (PLAN.md)
 # class -> the BD22 gun whose mesh / tables it uses

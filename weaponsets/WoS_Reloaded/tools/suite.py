@@ -135,6 +135,15 @@ def shots(lines, want=None):
 def check(cls, g, t):
     S = sections(t); R = []
     def res(name, ok, why): R.append((name, bool(ok), why))
+    # 1.0 (owner 2026-12-05): the sounds he found missing, from the engine's sound log (QZSND, main() below); a name with no
+    # file in the pack never reaches the log, and the Doom 2 SSG lumps (sshot*, GrenadeLauncher's old dsdb*) are gone from these paths
+    def snd(secs): return [l.split()[2] for k in secs for l in S.get(k, []) if l.startswith('QZSND ')]
+    if cls == 'RSQWS_Minigun':
+        f = snd(['FIRE', 'FIREHS']); res('sound: the burst plays its gunshot (weapons/chaingun/fire)', 'weapons/chaingun/fire' in f, '%d fire sounds' % f.count('weapons/chaingun/fire'))
+    if cls == 'RSQWS_Coachgun':
+        h = snd(['HAND']); res('sound: the hand reload plays the shell and the flick close (GNRC), not Doom\'s SSG', 'weapons/shellslinger/load' in h and 'weapons/shellslinger/close' in h and not any(x.startswith('weapons/sshot') for x in h), ' '.join(x for x in h if 'shell' in x or 'sshot' in x))
+    if g['alt'] == 'm203':
+        a_ = snd(['ALT']); res('sound: the underbarrel reload plays open, load, close', all('GrenadeLauncher/' + k in a_ for k in ('Open', 'Load', 'Close')), ' '.join(x for x in a_ if x.startswith('GrenadeLauncher')))
     errs = [l for l in t.splitlines() if re.search(r'Script error|VM abort|aborted|FATAL', l)]
     res('no script error / VM abort', not errs, '; '.join(e.strip()[:120] for e in errs[:3]) or 'none')
     pk = [l for l in S.get('PICKUP', []) if l.startswith('PICKUP')]
@@ -250,6 +259,7 @@ def basics_check(t, series):
     return R
 
 def main():
+    os.environ['QZ_SNDLOG'] = '1'	# 1.0: the engine's sound log, for the sound checks in check()
     only = sys.argv[1:]
     basics_only = only == ['--basics']	# the basics again; the weapons' results kept from out/suite.json (same tree only)
     if basics_only: only = []

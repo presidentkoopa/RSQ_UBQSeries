@@ -1,5 +1,9 @@
 # GNRC_Reloaded handoff
 
+## 0.9.2 (2026-12-05)
+- BD22's Dual button: +user3 gives StartDualWield (handler.zs WorldTick), as WoS_Reloaded 1.0; suite09 checks it.
+- Result: suite.py PASSED, suite09 PASSED (+user3 read from RSQ Switch's log: in the rig an off-hand gun never plays its lower, a swap waits 96 frames; both sets). pk3 sha256 04e4dbe1eda2ea38…; rig only.
+
 ## 2026-12-05 later: 0.9.1 (owner's headset test of WoS_Reloaded 0.9). Rig only, not headset-confirmed
 - rsq/shotfx.zs ported from BD22 VR 2.0.6c (c80a993): 2.0.6d's VisualThinker dots and puffs draw wrong in the headset
   (owner on WoS: "two projectiles and neither comes from the barrel"); tools/lib/zs_port.py PIN_REV.

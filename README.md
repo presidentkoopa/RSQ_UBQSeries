@@ -55,7 +55,7 @@ with nearly two dozen modular aspects of itself.
 
 <a name="in-short"></a><img src="design/readme_art/h_in_short.gif" alt="In short" height="44">
 
-An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 0.9.1 version of [LED GNRC Weapon Set VR Reloaded](weaponsets/GNRC_Reloaded/) for those who prefer a less Brutal Experience.
+An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 0.9.2 version of [LED GNRC Weapon Set VR Reloaded](weaponsets/GNRC_Reloaded/) for those who prefer a less Brutal Experience.
 
 All of Brutal Doom's monsters, as well as the community-developed XMVE add-on, have been colored and tiered in a way which allows them to present a larger or smaller challenge depending on how you play.
 
@@ -603,8 +603,8 @@ monsters and maps, and picks up the Series mods it knows when they are loaded. L
 
 | pk3 | What it is |
 |---|---|
-| [GNRC_Reloaded_0.9.1.pk3](weaponsets/GNRC_Reloaded/) | **GNRC Reloaded VR 0.9.1:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
-| [WoS_Reloaded_0.9.1.pk3](weaponsets/WoS_Reloaded/) | **Weapons of Saturn Reloaded 0.9.1:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
+| [GNRC_Reloaded_0.9.2.pk3](weaponsets/GNRC_Reloaded/) | **GNRC Reloaded VR 0.9.2:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
+| [WoS_Reloaded_1.0.pk3](weaponsets/WoS_Reloaded/) | **Weapons of Saturn Reloaded 1.0:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
 
 <p align="center"><img src="design/readme_art/mods/front_divider.png" alt=""></p>
 

@@ -206,7 +206,7 @@ class RSQWS_Minigun : RSQWS_Gun
 		CHAE A 0
 		{
 			A_AlertMonsters();
-			A_StartSound("weapons/chaingun/spin", 7);
+			A_StartSound("weapons/chaingun/fire", 7);	// 1.0 (owner 2026-12-05: "wos chaingun no fire sound"): the burst's gunshot (GNRC's MGFIRE); "spin" is now the motor whir only
 			return RSQWS_Belt();
 		}
 		CHAF A 1 { A_GunFlash(); A_FireBullets(3, 2, -1, invoker.tracerTurn ? 1 : 5, "RSQWS_AltPuff3", 0); }
