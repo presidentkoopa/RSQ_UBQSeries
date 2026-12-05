@@ -148,7 +148,7 @@ class RSQ_ScopeTable abstract
 	// The gun's own AltFire state must then only swallow the press (Sniper.dec, Railgun.dec).
 	clearscope static bool AltToggle(int i)
 	{
-		static const bool v[] = { false, false, false };	// this pack: always on, alt fire is the gun's own
+		static const bool v[] = { false, false, false };	// this pack: alt fire is the gun's own (the Nova Ball), never the scope's switch
 		return i > 0 && i < v.Size() ? v[i] : false;
 	}
 

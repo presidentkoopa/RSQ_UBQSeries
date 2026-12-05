@@ -135,6 +135,10 @@ class RSQ_ShotgunWasEmpty : RSVR_Token {}
 class RSQ_AmmoHud : EventHandler
 {
 	ui double u, ox, oy, sw, sh;
+	// looked up once, not every frame (the font, the three pictures, whether GBOVR is loaded)
+	ui bool cached, otherHud;
+	ui Font bigFont;
+	ui TextureID texFace, texMedi, texArm;
 
 	ui static bool Other()	// GBOVR (its HUD dispatcher) is loaded: it draws this row
 	{
@@ -180,7 +184,7 @@ class RSQ_AmmoHud : EventHandler
 		Inventory a1 = wpn.Ammo1, a2 = wpn.Ammo2;
 		if (a1 && a2 && a1 != a2)
 		{
-			Inventory m = a1.MaxAmount <= a2.MaxAmount ? a1 : a2;
+			Inventory m = a1.MaxAmount < a2.MaxAmount ? a1 : a2;	// a tie: Ammo2, this pack's magazine (GNRC's minigun: belt 150, reserve 150 read swapped)
 			Inventory r = m == a1 ? a2 : a1;
 			mag = m.Amount; reserve = r.Amount;
 			icon = r.Icon.IsValid() ? r.Icon : m.Icon;
@@ -202,12 +206,24 @@ class RSQ_AmmoHud : EventHandler
 		if (automapactive || consoleplayer < 0 || consoleplayer >= MAXPLAYERS || !playeringame[consoleplayer])
 			return;
 		let p = players[consoleplayer];
-		if (!p.mo || Other())
+		if (!cached)
+		{
+			cached = true;
+			otherHud = Other();
+			bigFont = Font.GetFont("HUDFONT_DOOM");
+			if (!bigFont) bigFont = BigFont;
+			texFace = TexMan.CheckForTexture("STFST01", TexMan.Type_Any);
+			texMedi = TexMan.CheckForTexture("MEDIA0", TexMan.Type_Any);
+			texArm = TexMan.CheckForTexture("ARM1A0", TexMan.Type_Any);
+		}
+		if (!p.mo || otherHud)
 			return;
 		HudFrame();
 		double W = sw / u, H = sh / u;
-		Font big = Font.GetFont("HUDFONT_DOOM");
-		if (!big) big = BigFont;
+		Font big = bigFont;
+		// HUD Ammo (rsq_hud_ammo, BD22 VR's row): 0 Both (magazine + reserve), 1 Reserve only
+		let hudammo = CVar.GetCVar('rsq_hud_ammo', p);
+		bool reserveOnly = hudammo && hudammo.GetInt() == 1;
 		// Remove HUD Ammo (rsq_hud_noammo, BD22 VR Reloaded 2.0.4x's option; RSQ Gun Cards shows them on the cards): no counts
 		let noammo = CVar.GetCVar('rsq_hud_noammo', p);
 		for (int s = 0; s <= 1 && !(noammo && noammo.GetBool()); s++)
@@ -222,29 +238,29 @@ class RSQ_AmmoHud : EventHandler
 			{
 				double x = 39;
 				double rw = Digits(big, 16, String.Format("%d", reserve), x, H - 78, Font.CR_GOLD, 0, 0.75);
-				if (mag >= 0) Digits(big, 16, String.Format("%d", mag), x + rw + 6, H - 78, mc, 0);
+				if (mag >= 0 && !reserveOnly) Digits(big, 16, String.Format("%d", mag), x + rw + 6, H - 78, mc, 0);
 				Picture(icon, x + rw / 2 - 13, H - 52, 26, 32);
 			}
 			else
 			{
 				double xr = W - 39;
 				double rw = Digits(big, 16, String.Format("%d", reserve), xr, H - 78, Font.CR_GOLD, 2, 0.75);
-				if (mag >= 0) Digits(big, 16, String.Format("%d", mag), xr - rw - 6, H - 78, mc, 2);
+				if (mag >= 0 && !reserveOnly) Digits(big, 16, String.Format("%d", mag), xr - rw - 6, H - 78, mc, 2);
 				Picture(icon, xr - rw / 2 - 13, H - 52, 26, 32);
 			}
 		}
 		// centre: health | face | armour
 		double cx = W / 2;
-		TextureID face = StatusBar ? StatusBar.GetMugshot(5) : TexMan.CheckForTexture("STFST01", TexMan.Type_Any);
+		TextureID face = StatusBar ? StatusBar.GetMugshot(5) : texFace;
 		Picture(face, cx - 17, H - 36, 34, 32);
 		let nohp = CVar.GetCVar('rsq_hud_nohp', p);
 		if (nohp && nohp.GetBool()) return;
 		double hw = Digits(big, 24, String.Format("%d", p.mo.health), cx - 26, H - 33, Font.CR_UNTRANSLATED, 2);
-		Picture(TexMan.CheckForTexture("MEDIA0", TexMan.Type_Any), cx - 26 - hw - 38, H - 34, 32, 29);
+		Picture(texMedi, cx - 26 - hw - 38, H - 34, 32, 29);
 		let ba = BasicArmor(p.mo.FindInventory("BasicArmor"));
 		if (ba && ba.Amount > 0)
 		{
-			TextureID arm = ba.Icon.IsValid() ? ba.Icon : TexMan.CheckForTexture("ARM1A0", TexMan.Type_Any);
+			TextureID arm = ba.Icon.IsValid() ? ba.Icon : texArm;
 			Picture(arm, cx + 26, H - 34, 34, 29);
 			Digits(big, 24, String.Format("%d", ba.Amount), cx + 66, H - 33, Font.CR_UNTRANSLATED, 0);
 		}

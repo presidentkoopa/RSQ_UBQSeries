@@ -366,6 +366,17 @@ class RSQGW_BFG9K : RSQGW_Gun replaces BFG9000
 		BFGN JGHIJ 1;
 		BFGN KLMNKLMN 1;
 		BFGN OPQR 1;
+		BFGA A 0
+		{
+			// the cells are checked again as the shot goes: the charge is 23 tics, and an off-hand plasma rifle's reload
+			// can take cells in that time (it fired on whatever was left, for less than its 40)
+			if (!invoker.HasCells())
+			{
+				A_StartSound("RSQGW/dry", CHAN_AUTO);
+				return ResolveState("DryWait");
+			}
+			return ResolveState(null);
+		}
 		BFGA A 1 Bright
 		{
 			if (!(sv_infiniteammo || FindInventory('PowerInfiniteAmmo', true)))

@@ -23,3 +23,5 @@ Weapon/Empty	dsswtchn
 
 // tools/build.py: a trigger on an empty gun (RSQGW_Gun.RSQGW_Empty): Doom 2's own click
 RSQGW/dry	dsswtchn
+// GNRC's SNDINFO names a file its pack never had (mgempt): the minigun running dry mid-burst was silent
+weapons/minig/empty	dsswtchn

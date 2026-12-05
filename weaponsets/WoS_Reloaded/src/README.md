@@ -1,4 +1,4 @@
-# Weapons of Saturn Reloaded (WoS Reloaded) 0.8
+# Weapons of Saturn Reloaded (WoS Reloaded) 0.9
 
 Lippeth's Weapons of Saturn, rebuilt for VR in QuestZDoom 17.3. Twelve guns you hold in your hands, reload with your
 hands and fire from the muzzle you see. It sits between vanilla Doom and Brutal Doom: the guns hit a bit harder and do
@@ -14,7 +14,7 @@ Status: tested on the QuestZDoom 17.3 Linux rig (rig only, not headset-confirmed
 
 1. Doom II (or another IWAD)
 2. your maps and monster mods
-3. **WoS_Reloaded_0.8.pk3**
+3. **WoS_Reloaded_0.9.pk3**
 4. anything that should load after weapons (HUDs, effects). Load only one weapon mod.
 
 On a new game you pick a start: Pistol + Shotgun, Pistol + 1911, or Shotgun + MP40.
@@ -61,6 +61,12 @@ Out of VR every gun works with its normal fire, alt fire and reload buttons.
 Options menu > Weapons of Saturn VR. Among them: VR Hands and skin tone, Punches, Reloading (VR / Stock / Flick), where
 new magazines come from, Butt Strike, Ballistics (Stock = Weapons of Saturn's own look and sound; Low / Max = flashes,
 echoes, impacts), True Bullets, Remove HUD Health and Armor, Remove HUD Ammo, Real Casing Models, Dual Options.
+
+New in 0.9 (BD22 VR's own rows, on the same page layout): Reload Gesture (Point Down, Shoot or Flick Down), SSG Two Shells,
+Shotgun Side Port, Dual Reload Gesture, Instant Switch, Recoil (off), Rocket Lock-On, Nova Rifle Scope (Dot / 3x), HUD Ammo
+(Both / Reserve), the grenade's rows (VR Throwing, Quick Grenade, Pin With Teeth, Shoot Grenades), a Voxels page (weapon and
+ammo pickups as voxels or as the mod's own sprites) and a Test and Debug page with the sliders. A held trigger fires the
+Coach Gun and the Riot Gun once. The Quick Kick lands even while the gun reloads.
 
 Accessibility: if RSQ Accessibility is loaded, its Photosensitive Mode makes the charge glow dimmer and slower to fade,
 and its Rumble Strength / Rumble Backup apply to the set's rumble.

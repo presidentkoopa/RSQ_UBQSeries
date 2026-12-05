@@ -10,7 +10,7 @@
 // (1.16) and so is reloading (1.17 flick).
 class RSQ_Dual : EventHandler
 {
-	const MAXGUNS = 12;		// RSQ_DualTable.COUNT
+	const MAXGUNS = 14;		// RSQ_DualTable.COUNT (2.0.5e: 13, the Minigun; 2.0.6c: 14, the Flamethrower)
 	bool had[MAXPLAYERS][MAXGUNS];	// owned the gun last tic (a pickup now is a second one)
 	bool forcedNoAuto[MAXPLAYERS];	// 1.21: NoAutoReload is ours while two guns are out
 
@@ -161,6 +161,17 @@ class RSQ_Dual : EventHandler
 		int x = a.Ammo2.Amount, y = b.Ammo2.Amount;
 		a.Ammo2.Amount = min(y, a.Ammo2.MaxAmount);
 		b.Ammo2.Amount = min(x, b.Ammo2.MaxAmount);
+		// 2.0.5u: a pump Shotgun's spent shell in the chamber goes with its rounds (each hand has its own token)
+		if (a.Owner && (RSQ_Alias.BD(a) == 'Shot_Gun') && (RSQ_Alias.BD(b) == 'Shot_Gun'))
+		{
+			class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmpty';	// this pack: one token (its pump guns')
+			if (m && o)
+			{
+				int cm = a.Owner.CountInv(m), co = a.Owner.CountInv(o);
+				a.Owner.SetInventory(m, co);
+				a.Owner.SetInventory(o, cm);
+			}
+		}
 	}
 
 	static Weapon EmptyHandOf(PlayerPawn mo, bool off)

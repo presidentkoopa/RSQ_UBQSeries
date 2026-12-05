@@ -32,3 +32,16 @@ server int rsq_ballistics_cfg = 1;
 server bool sv_rsq_true_bullets = true;	// True Bullets: flying rounds; off = the mod's own hitscan
 server float sv_rsq_round_speed = 80.0;	// True Bullet Speed, map units a tic
 user float rsq_round_speed = 1.0;
+// 0.9 (2026-12-05): BD22 VR 2.0.6e's rows taken up here (each read by the ported script named)
+user int rsq_reload_gesture = 0;	// Reload Gesture: 0 Point Down, Shoot (off-screen + that hand's trigger), 1 Flick Down (rsq/flick.zs)
+user float rsq_offscreen_deg = 60;	// Point Down Angle, degrees under where you look (40..85) (rsq/flick.zs)
+user int rsr_ssg_pair = 1;			// SSG Two Shells: both barrels empty, one insert loads two (rsr/rsr_break.zs)
+user int rsr_sideport = 1;			// Shotgun Side Port: the pump gun also loads through its ejection port (rsr/rsr_pump.zs)
+user int rsq_hud_ammo = 0;			// HUD Ammo: 0 Both (magazine + reserve), 1 Reserve (this pack's HUD, rsq/stubs.zs)
+user bool rsq_vox_weapons = true;	// Voxels: weapon pickups as voxels; off = the mod's own sprites (the pack's own voxels.zs)
+user bool rsq_vox_ammo = true;		// Voxels: ammo pickups as voxels
+user bool rsq_instant_switch = true;	// Instant Switch (BD22 VR's rsq/switch.zs, its default: on)
+user bool rsqws_recoil = false;		// Recoil: BD22 VR's rsq/recoil.zs, the drawn gun tilts, the aim never moves (off, as GNRC_Reloaded)
+user bool rsa_rl_lock = true;		// Rocket Lock-On: the Saturn V's alt fire locks up to three enemies (rsq/rlock.zs)
+user float rsa_rl_lock_cone = 10.0;	// degrees off the barrel a lock is taken
+user int rsq_scope2_railgun = 1;	// Nova Rifle Scope: 0 Dot, 1 3x (rsq/scope.zs, rsq/scope_real.zs)

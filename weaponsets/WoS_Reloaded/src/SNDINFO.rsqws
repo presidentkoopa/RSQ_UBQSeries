@@ -1,3 +1,9 @@
 // RSQ_WeaponsOfSaturn own sounds (src/, hand-written)
 // the Nova Ball's and the Hyper Nova's charge buzz (tools/make_chargehum.py; zscript/wos/charge.zs raises its pitch and volume)
 rsqws/chargehum	"sounds/rsqws/chargehum.wav"
+// 0.9: names WoS's actors play that had no sound behind them (silent in 0.8)
+// the ricochet sparks (og_actors.gen.zs RSQWS_RicochetSparks; WoS's whiz / impact files are not in its pack): RS Ballistics' ricochets, already carried
+$random RSQWS_Ricochet { rsb/ricochet1 rsb/ricochet2 rsb/ricochet3 rsb/ricochet4 rsb/ricochet5 rsb/ricochet6 rsb/ricochet7 rsb/ricochet8 rsb/ricochet9 rsb/ricochet10 }
+$alias ricochet RSQWS_Ricochet
+// the Maschine Rifle put away (smgs.zs Deselect): its own raise sound
+$alias weapons/rifle/deselect weapons/rifle/up

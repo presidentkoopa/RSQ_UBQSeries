@@ -295,7 +295,7 @@ class RSQ_ScopeReal : EventHandler
 		//           and the objective's own cap, never the world. A 1x picture through the
 		//           glass IS the see-through lens, at the same one-extra-render cost.
 		let cv = CVar.GetCVar(RSQ_ScopeTable.ModeCVar(i), mo.player);
-		double mag = RSQ_ScopeTable.Mag(i);	// this pack: always the real 3x
+		double mag = (cv && cv.GetInt() == 1) ? RSQ_ScopeTable.Mag(i) : 1.0;
 
 		// the gun changed under us: take the swap off the one that had it
 		if (w != lastWeapon || i != lastIndex)

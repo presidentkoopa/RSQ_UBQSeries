@@ -36,3 +36,11 @@ server bool rsqgw_rifle_gl = false;		// Rifle Underbarrel Launcher: off = not dr
 user bool rsq_instant_switch = true;		// Instant Weapon Switch (BD22 VR's switch.zs, its default: on)
 user bool rsqgw_recoil = false;			// Gun Recoil (Visible): BD22 VR's recoil.zs, the drawn gun tilts, the aim never moves (off, as BD22 VR has it today)
 user bool rsq_hud_noammo = false;		// Remove HUD Ammo (BD22 VR Reloaded's name; RSQ Gun Cards' page has the row too): no ammo counts on this pack's HUD
+// 0.9 (2026-12-05): BD22 VR 2.0.6e's rows taken up here (each read by the ported script named)
+user int rsq_reload_gesture = 0;	// Reload Gesture: 0 Point Down, Shoot (off-screen + that hand's trigger), 1 Flick Down (rsq/flick.zs)
+user float rsq_offscreen_deg = 60;	// Point Down Angle, degrees under where you look (40..85) (rsq/flick.zs)
+user int rsr_ssg_pair = 1;			// SSG Two Shells: both barrels empty, one insert loads two (rsr/rsr_break.zs)
+user int rsr_sideport = 1;			// Shotgun Side Port: the pump gun also loads through its ejection port (rsr/rsr_pump.zs)
+user int rsq_hud_ammo = 0;			// HUD Ammo: 0 Both (magazine + reserve), 1 Reserve (this pack's HUD, rsq/stubs.zs)
+user bool rsq_vox_weapons = true;	// Voxels: weapon pickups as voxels; off = the mod's own sprites (the pack's own voxels.zs)
+user bool rsq_vox_ammo = true;		// Voxels: ammo pickups as voxels

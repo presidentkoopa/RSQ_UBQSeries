@@ -53,7 +53,7 @@ class RSQUI_Hand ui
 		Inventory a1 = wpn.Ammo1, a2 = wpn.Ammo2;
 		if (a1 && a2 && a1 != a2)
 		{
-			Inventory m = a1.MaxAmount <= a2.MaxAmount ? a1 : a2;
+			Inventory m = a1.MaxAmount < a2.MaxAmount ? a1 : a2;	// a tie: Ammo2, the magazine in BD22 VR and the weapon sets (GNRC's minigun: belt 150, reserve 150 read swapped; 2026-12-05)
 			Inventory r = m == a1 ? a2 : a1;
 			mag = m.Amount; reserve = r.Amount;
 			ammoIcon = r.Icon.IsValid() ? r.Icon : m.Icon;

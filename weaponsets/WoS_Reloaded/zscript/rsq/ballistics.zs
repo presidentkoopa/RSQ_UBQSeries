@@ -54,14 +54,16 @@ class RSQ_Ballistics : EventHandler
 
 	override void WorldThingSpawned(WorldEvent e)
 	{
-		if (!On())
-			return;
+		// 2.0.6e (performance): the missile test before the setting. Both are plain reads and the setting is read by name
+		// (~1 us on the rig); most spawns are not a player's missile, so they now leave on flags alone. Same answer.
 		let a = e.Thing;
 		if (!a || !a.bMISSILE || a.bNOINTERACTION || !a.target || !a.target.player)
 			return;
+		if (!On())
+			return;
 		if (liveTracers >= CapTracers() || a.GetMissileDamage(0, 1) <= 0)
 			return;
-		if (IsMelee(a) || MeleeHeld(a.target) || a.DamageType == 'Trample')	// 1.11: BD22's footsteps are damaging missiles too
+		if (IsMelee(a) || MeleeHand(a.target, RSQ_Muzzle.MissileOff(a)) || a.DamageType == 'Trample')	// 1.11: BD22's footsteps are damaging missiles too; 2.0.5c: the hand that fired it
 			return;					// no trails on fists, kicks, axe, chainsaw, sword (owner, 2026-10-16)
 		RSQ_Tracer.Attach(a, self);
 	}
@@ -79,7 +81,7 @@ class RSQ_Ballistics : EventHandler
 	{
 		if (!a || !a.bMISSILE || a.bNOINTERACTION || !a.target || !a.target.player)
 			return false;
-		if (a is 'RSVR_Buzz' || a.DamageType == 'Trample' || IsMelee(a) || MeleeHeld(a.target))
+		if (a is 'RSVR_Buzz' || a.DamageType == 'Trample' || IsMelee(a) || MeleeHand(a.target, RSQ_Muzzle.MissileOff(a)))
 			return false;
 		return a.GetMissileDamage(0, 1) > 0;
 	}
@@ -111,11 +113,37 @@ class RSQ_Ballistics : EventHandler
 		return w.bMELEEWEAPON || n == 'Melee_Attacks' || n == 'BrutalAxe' || n == 'Chain_saw' || n == 'DSweap';
 	}
 
+	// 2.0.5c (owner 2026-11-17, dual wield: "i only see bullets and shit from one gun"): the same test for ONE hand's weapon.
+	// A gun in the off hand fires while fists or an axe are in the main hand, and its shots are shots: MeleeHeld (the main
+	// hand) took their tracers, trails and flash away. The off hand's own melee weapons (the off axe, RSQ_Hands) count.
+	static bool MeleeHand(Actor who, bool off)
+	{
+		if (!off)
+			return MeleeHeld(who);
+		if (!who || !who.player || !who.player.OffhandWeapon)
+			return false;
+		let w = who.player.OffhandWeapon;
+		Name n = RSQ_Alias.Exact(w);
+		return w.bMELEEWEAPON || w is 'RSQ_Hands' || RSQ_Alias.BD(w) == 'BrutalAxe' || n == 'Melee_Attacks' || n == 'Chain_saw' || n == 'DSweap';
+	}
+
 	// a hitscan shot (e.AttackPos: where it started, e.DamagePosition: where it
 	// ended); look at the last few units of it to see what it hit
 	override void WorldHitscanFired(WorldEvent e)
 	{
-		if (!On() || !e.Thing || MeleeHeld(e.Thing))
+		bool off = (e.AttackLineFlags & LAF_ISOFFHAND) != 0;	// 2.0.5c: the hand that fired it (a True Bullets round's delivery has neither)
+		// 2.0.5n (owner 11-24: "Fix it"): a True Bullets round delivering its hitscan is not a player, so its impact had no
+		// gun: every gun threw the same chips, with no ricochet and no light. The round knows its shooter and its hand
+		// (load check 2.0.5n: RSQ_PlayerRound lives in ZSCRIPT.rsx, compiled after this lump, so it is found by name and its
+		// hand read from special2, which the round sets beside offHand)
+		Actor who = e.Thing;
+		bool rnd = IsRound(e.Thing);
+		if (rnd)
+		{
+			who = e.Thing.target;
+			off = e.Thing.special2 != 0;
+		}
+		if (!On() || !who || MeleeHand(who, off))
 			return;
 		Vector3 d = e.DamagePosition - e.AttackPos;
 		double len = d.Length();
@@ -124,13 +152,22 @@ class RSQ_Ballistics : EventHandler
 		d /= len;
 		// 1.97 F6: the round itself, muzzle to where the shot actually landed.
 		// Same event as the impact below, so the two cannot disagree about it.
-		if (e.Thing.player && e.Thing.player.ReadyWeapon)
-			RSQ_Bullet.Fire(e.Thing, e.AttackPos, e.DamagePosition,
-				RSQ_Alias.BD(e.Thing.player.ReadyWeapon));
-		Impact(e.Thing, e.DamagePosition - d * min(12, len), d, 24);
+		// 2.0.5c: the round and its impact are the gun of the hand that fired (an off-hand copy reads as its gun), not the
+		// main hand's for both
+		Name hg = RSQ_Muzzle.HandGunName(who, off);
+		if (hg != 'None' && !rnd)	// 2.0.5n: a True Bullets round is its own round in flight; only the impact is new
+			RSQ_Bullet.Fire(who, e.AttackPos, e.DamagePosition, hg);
+		Impact(who, e.DamagePosition - d * min(12, len), d, 24, off);
 	}
 
-	void Impact(Actor tracer, Vector3 from, Vector3 dir, double dist)
+	static bool IsRound(Actor a)
+	{
+		if (!a) return false;
+		for (class<Object> c = a.GetClass(); c; c = c.GetParentClass()) if (c.GetClassName() == 'RSQ_PlayerRound') return true;
+		return false;
+	}
+
+	void Impact(Actor tracer, Vector3 from, Vector3 dir, double dist, bool off = false)
 	{
 		if (!tracer)
 			return;
@@ -171,9 +208,7 @@ class RSQ_Ballistics : EventHandler
 		// NB the parameter is named `tracer` but RSQ_Tracer passes the SHOOTER:
 		// h.Impact(shooter, lastPos, ...). Going through .target here finds nothing on a
 		// player and every gun silently weighed 1.0.
-		Name gun = 'None';
-		if (tracer && tracer.player && tracer.player.ReadyWeapon)
-			gun = RSQ_Alias.BD(tracer.player.ReadyWeapon);
+		Name gun = RSQ_Muzzle.HandGunName(tracer, off);	// 2.0.5c: the hand that fired (off: the off hand's gun)
 		Name sname = surf.Of(t.HitTexture, flat);
 		Vector3 hp = t.HitLocation + n * 2;
 		// 1.97 F6: the sound, the ricochet and the light, which the pack had none of
@@ -328,12 +363,17 @@ class RSQ_Tracer : Thinker
 	Vector3 lastVel;
 	Color col;
 	int age;
+	bool off;		// 2.0.5e: fired by the off hand (RSQ_Muzzle.MissileOff), so its landing is that hand's gun's
 
 	static void Attach(Actor m, RSQ_Ballistics h)
 	{
 		let t = new('RSQ_Tracer');
 		t.missile = m;
 		t.shooter = m.target;
+		// 2.0.5e (owner 2026-11-22: "in slow motion, firing both hands shows our ballistic effects only on the main hand"):
+		// the hand that fired it, read now, on the missile's first think, while it is still where it was born (MissileOff
+		// measures that); the landing below used the main hand's gun for every round
+		t.off = RSQ_Muzzle.MissileOff(m);
 		t.h = h;
 		t.lastPos = m.pos;
 		t.lastVel = m.vel;
@@ -373,7 +413,7 @@ class RSQ_Tracer : Thinker
 			h.liveTracers = max(0, h.liveTracers - 1);
 			double sp = lastVel.Length();
 			if (age < 350 && sp > 0 && shooter && RSQ_Ballistics.On())
-				h.Impact(shooter, lastPos, lastVel / sp, sp * 2 + 16);
+				h.Impact(shooter, lastPos, lastVel / sp, sp * 2 + 16, off);	// 2.0.5e: that hand's gun (its sound, ricochet, light and chips)
 		}
 		Destroy();
 	}

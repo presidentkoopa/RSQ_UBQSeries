@@ -24,22 +24,23 @@ do not carry). Unset, each falls back to the repo / folder it always read."""
 import glob, hashlib, json, os, re, shutil, struct, sys, zipfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, 'lib'))
-import mdl, zs_port, basics
+import mdl, zs_port, basics, voxtwin, guncards
 BD = mdl.BD
 # BD22 VR scripts this pack carries beyond the earlier port's set: the contact saw (owner: "Port BD22 VR's contact saw")
 # and the rocket lock-on (SPEC: the Saturn V's alt fire)
-zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/melee.zs', 'rsq/rlock.zs', 'rsq/fists.zs']	# + the basics' punches (tools/lib/basics.py)
+zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/melee.zs', 'rsq/rlock.zs', 'rsq/fists.zs', 'rsvr/yield.zs', 'rsvr_lookup.zs', 'rsq/switch.zs', 'rsq/recoil.zs']	# + the basics' punches (tools/lib/basics.py)
 # the third-party inputs; RSQWS_INPUTS=<dir> takes them from tools/inputs_from_pack.py's copy (saturn, vox, cfx, rsbs,
 # rsb_models), GNRC_Reloaded's way, on a machine without the folders below
 INP = os.environ.get('RSQWS_INPUTS')
 WOS = os.path.join(INP, 'saturn') if INP else '/home/claude/src/saturn'
 VOX = os.path.join(INP, 'vox') if INP else '/home/claude/src/wosvox'
-MS1911 = '/home/claude/presidentkoopa/rs_modelswapper/cards/brutalwolf/1911'
+MS1911 = os.environ.get('RSQWS_MS1911') or '/home/claude/presidentkoopa/rs_modelswapper/cards/brutalwolf/1911'
+if not os.path.isdir(MS1911): MS1911 = os.path.join(ROOT, 'models', 'rsqws', '1911')	# no RS ModelSwapper checkout: the pack's own committed copy of the card's three files (copied unchanged)
 CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('/home/claude/rs_combatfx/sounds', '/home/claude/rs_ballistics/sounds/rsb')
 CASE45 = os.path.join(INP, 'rsb_models/casings/casing_45.md3') if INP else '/home/claude/rs_ballistics/models/casings/casing_45.md3'
 GRENADE = '/home/claude/presidentkoopa/rsq_ubqseries/Grenade/models/rsqgn'
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'WoS_Reloaded', '0.8'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
+NAME, VERSION = 'WoS_Reloaded', '0.9'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
 
 # ------------------------------------------------------------------------------------------------ the guns (SPEC.md)
 # class -> the BD22 gun whose mesh / tables it uses (SPEC "Meshes"); the 1911 is BrutalPistol's tables with its own mesh + row 19
@@ -61,6 +62,10 @@ BDCOPY = {'BrutalPistol': 'RSQ_Off_BrutalPistol', 'MP40': 'RSQ_Off_MP40', 'Rifle
           'Shot_Gun': 'RSQ_Off_Shot_Gun', 'SSG': 'RSQ_Off_SSG'}
 PICKUPS = {'RQWP', 'COLP', 'CSAW', 'MPIC', 'SHAT', 'DBBL', 'RIFL', 'MNIG', 'LAWN', 'PLAS', 'DEBF'}	# world sprites (voxels), not HUD frames
 FISTS = 'RSQWS_Knuckles'
+# BD22 guns this pack does not have (as GNRC_Reloaded 0.8's trim): their reload parts' blocks and every file only they name.
+# Kept: the Boot (the quick kick's frames), MP40, Nuker, RailGun (this pack's guns).
+DROP = ['AssaultShotgun', 'BrutalSMG', 'Flamethrower2', 'HellishMissile', 'HitlersBuzzsaw', 'M32', 'M79', 'Machinegun',
+        'Revolver', 'Sidewinder', 'Unmaker', 'XM21', 'Plasma_Gun']
 HELPERS = ['RSQ_GunSide', 'RSQ_Hands', 'RSR_GunParts', 'RSR_DroppedMag', 'RSP_DroppedShell', 'RSM_SpentCase', 'RSB_GunParts', 'RSB_Round', 'RSQ_Debris', 'RSQ_Bullet']
 
 REPORT = []
@@ -243,7 +248,8 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     alias = {g: GUNS[g] for g in present}
     malias = dict(alias)
     for d in D: malias['RSQ_Off_' + d[0]] = BDCOPY[GUNS[d[0]]]
-    lumps, files, keyed, sprites, miss = mdl.build(malias, HELPERS)
+    lumps, files, keyed, sprites, miss, ndrop = mdl.build(malias, HELPERS, DROP)
+    note('BD22 meshes of guns this pack does not have, left out: %d model blocks (%s)' % (ndrop, ', '.join(DROP)))
     if miss: raise SystemExit('model files missing: %s' % miss[:5])
     row19 = json.load(open(os.path.join(HERE, 'row_1911.json')))
     if 'RSQWS_1911' in present:
@@ -383,32 +389,40 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
         BRK = (('Loaded', '"RSQWS_LoadedShells"'), ('Reserve', '"Shell"'), ('Unloaded', '""'), ('ReloadToken', '""'), ('SndOpen', '"weapons/shellslinger/open"'))
         note('break-open row 1 RSQWS_Coachgun: loaded RSQWS_LoadedShells, reserve Shell')
     patches = {
-        'rsr/rsr_m203.zs': [("Name n = cv && cv.GetInt() == 1 ? 'GrenadeAmmo' : 'AmmoRocket';\n\t\tclass<Inventory> c = n;",
-            "Name n = cv && cv.GetInt() == 1 ? 'RSQGN_Ammo' : 'RocketAmmo';\t// this pack: RSQ Grenade's grenades, or rockets\n\t\tclass<Inventory> c = n;\n\t\tif (!c)\n\t\t\tc = 'RocketAmmo';\t// RSQ Grenade is not loaded: rockets", 1)],
-        'rsq/dual.zs': [("Name n = RSQ_Alias.Exact(w);", "Name n = w.GetClassName();", 2), ("off ? 'RSQ_Hands' : 'Melee_Attacks'", "off ? 'RSQ_Hands' : '%s'" % FISTS, 1),
+        'rsr/rsr_m203.zs': [("Name n = cv && cv.GetInt() == 1 ? 'GrenadeAmmo' : 'AmmoRocket';", "Name n = cv && cv.GetInt() == 1 ? 'GrenadeAmmo' : 'RocketAmmo';\t// this pack: RSQ Grenade's grenades (below), or rockets", 1),
+            ("if (n == 'GrenadeAmmo' && RSG_Handler.StandDown())", "if (n == 'GrenadeAmmo')\t// this pack: BD22 VR's own grenade (RSG) is not here", 1),
+            ("\t\tclass<Inventory> c = n;\n\t\treturn c;\n\t}\n\n\t// 2.0.5d", "\t\tif (n == 'GrenadeAmmo')\n\t\t\tn = 'RocketAmmo';\t// RSQ Grenade is not loaded: rockets\n\t\tclass<Inventory> c = n;\n\t\treturn c;\n\t}\n\n\t// 2.0.5d", 1),
+            ("return rc && RSG_Handler.StandDown();", "return false;\t// this pack: the launcher's plain round only (BD22 VR 2.0.5d's kinds need its DECORATE round and model card)", 1)],
+        'rsq/dual.zs': [("Name n = RSQ_Alias.Exact(w);", "Name n = w.GetClassName();", 2),
+            ("class<Inventory> m = 'ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmptyOff';", "class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmpty';\t// this pack: one token (its pump guns')", 1), ("off ? 'RSQ_Hands' : 'Melee_Attacks'", "off ? 'RSQ_Hands' : '%s'" % FISTS, 1),
+# (GNRC_Reloaded's one-pistol patch of GrantBoth is NOT taken here: with it a second Beretta already in the inventory was
+            # put straight back when the Dual key raised it after any "give ammo" / backpack, rig 2026-12-05. Start With Two
+            # Pistols here: on, RSQWS_Handler raises the second Beretta at the start; off, it is carried and the Dual key raises it)
             (re.compile(r"^(\t+)Silvergun\(mo, n\);", re.M), r"\1// (this pack has no Silvergun: BD22 VR's Silvergun(mo, n) is not called)", 1)],
+        'rsq/flick.zs': [("mo.CountInv('Reloading') > 0", "false\t/* this pack: no gun uses BD22's Reloading token */", None),
+            # Reload Gesture = Point Down, Shoot never ran (rig 2026-12-05: no gate layer, the gun fired): the gate is a
+            # CustomInventory with no Pickup and no Use state, and CustomInventory.TryPickup refuses one (stateprovider.zs),
+            # so GiveInventory gave nothing and the layers were never set. It is put in the inventory directly instead.
+            ("\t\t\tmo.GiveInventory('RSQ_HotdGate', 1);", "\t\t\tlet gi = Inventory(Actor.Spawn('RSQ_HotdGate'));\t// this pack: see tools/build.py (GiveInventory cannot give it)\n\t\t\tif (gi)\n\t\t\t\tgi.AttachToOwner(mo);", 1)],
         'rsq/dualhands.zs': [("Name cn = w ? w.GetClassName() : 'None';", "Name cn = w ? RSQ_Alias.BD(w) : 'None';", 1)],
         # the live scope (owner: "port live scope, always on"): 3x real, never the dot, no alt-fire toggle
-        'rsq/scope.zs': [("static const bool v[] = { false, true, true };", "static const bool v[] = { false, false, false };\t// this pack: always on, alt fire is the gun's own", 1)],
-        'rsq/scope_real.zs': [("double mag = (cv && cv.GetInt() == 1) ? RSQ_ScopeTable.Mag(i) : 1.0;", "double mag = RSQ_ScopeTable.Mag(i);\t// this pack: always the real 3x", 1)],
-        'rsq/hands.zs': [("if (sci > 0 && RSQ.PlayerInt(mo, RSQ_ScopeTable.ModeCVar(sci), 0) != 0)", "if (sci > 0)\t// this pack: the real scope always, never the dot", 1)],
+        'rsq/scope.zs': [("static const bool v[] = { false, true, true };", "static const bool v[] = { false, false, false };\t// this pack: alt fire is the gun's own (the Nova Ball), never the scope's switch", 1)],
+        # (0.9: Nova Rifle Scope, Dot / 3x, is BD22 VR's own row rsq_scope2_railgun, 3x by default: scope_real.zs and hands.zs unpatched)
         # Ballistics (owner: one option, not a second "Weapon Effects"): BD22 VR's own gates, unchanged. Stock = WoS's own
         # look and sounds; Low / Max = RS Ballistics (flash, tail, crack, impacts) on True Bullets or hitscan alike.
-        'rsq/ballistics.zs': [("e.Thing.player.ReadyWeapon.GetClassName()", "RSQ_Alias.BD(e.Thing.player.ReadyWeapon)", 1),
-            ("tracer.player.ReadyWeapon.GetClassName()", "RSQ_Alias.BD(tracer.player.ReadyWeapon)", 1)],
-        'rsq/flash.zs': [("String n = w.GetClassName();", 'String n = RSQ_Alias.BD(w);\n\t\tif (w is \'RSQWS_1911\')\t// this pack: the 1911 has its own row\n\t\t\tn = "RSQWS_1911";', 1),
+        'rsq/flash.zs': [("Name n = RSQ_Muzzle.HandGunName(mo, off);", "Name n = RSQ_Muzzle.HandGunExact(mo, off);\t// this pack: the 1911 has its own row", 1),
             ('\t\tcls.Push("Unmaker");', '\t\t// this pack (owner 2026-11-16 03:30): the Nova Rifle and the Titan get a muzzle light in their rounds\' own colours\n\t\t// (the Nova Rifle\'s plasma light, the Titan\'s orange), and the 1911 its own .45 flash and the heavier pistol tail\n\t\t// (RS Ballistics\' pistol_mag set, already in the pack) instead of the 9 mm pistol\'s\n\t\tcls.Push("RailGun"); rad.Push(220); col.Push(0x8080FF); len.Push(2); tin.Push(""); tex.Push(""); tvol.Push(1.00);\t// the Nova Rifle\n\t\tcls.Push("NukeLauncher"); rad.Push(420); col.Push(0xFF9940); len.Push(4); tin.Push(""); tex.Push(""); tvol.Push(1.00);\t// the Titan\n\t\tcls.Push("RSQWS_1911"); rad.Push(250); col.Push(0xFFD49A); len.Push(2); tin.Push("rsb/tail/pistol_mag/ext"); tex.Push("rsb/tail/pistol_mag/ext"); tvol.Push(0.85);\t// the 1911 (.45)\n' + '\t\tcls.Push("Unmaker");', 1)],
         # rsq/flick.zs: BD22 VR's, unchanged but for the alias (owner: "just diff your flick reload against bd as bd works"):
         # it reloads a gun in each hand, a lone SSG (the Coach Gun) and a lone rifle's underbarrel. No 'Reloading = Flick' mode.
         'rsq/casings.zs': [(re.compile(r"Name n = c\.GetClassName\(\);"), "Name n = c.GetClassName();\n\t\t// this pack: WoS's casings under the names BD22 VR's tables know\n\t\tif (n == 'RSQWS_9mmCasing' || n == 'RSQWS_45Casing') n = 'PistolCasing';\n\t\telse if (n == 'RSQWS_RifleCasing' || n == 'RSQWS_ChaingunCasing') n = 'EmptyBrass';\n\t\telse if (n == 'RSQWS_ShotgunCasing') n = 'ShotgunCasing';", 1),
-            ("mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'None'", "RSQ_Alias.BD(mo.player.ReadyWeapon)", 2),
             ("return t ? PlayerPawn(t.target) : null;", "if (t && PlayerPawn(t.target))\n\t\t\treturn PlayerPawn(t.target);\n\t\treturn multiplayer ? null : players[consoleplayer].mo;\t// this pack: WoS's casings do not always carry their shooter", 1)],
         'rsr/vreload.zs': [("RSG_Handler.WantsGrab(consoleplayer)", "RSQB_GrenadeLink.WantsGrab(consoleplayer)", 1), ("PlayerInt(mo.player, 'rsr_rig_pouch', 1) == 0", "PlayerInt(mo.player, 'rsr_pouch', 0) != 2\t/* this pack: New magazine from = Tactical Rig's pouch */", 1),
             ('return i >= 1 && i < h.Size() ? h[i] : "RsrHold";', 'if (i == 19) i = 2;\t// this pack: row 19 is held as the pistol is\n\t\treturn i >= 1 && i < h.Size() ? h[i] : "RsrHold";', 1)],
     }
     if 'RSQWS_1911' in present:
         m19, c19 = row19['Muzzle'], row19['CasingPort']
-        patches['rsq/muzzle.zs'] = [("\t\tif (RSQ_Alias.BD(w) == 'BrutalPistol')\treturn",
+        patches['rsq/muzzle.zs'] = [("\t\tint i = off ? RSQ_Dual.CopyIndex(w) : -1;\n\t\treturn i >= 0 ? RSQ_DualTable.Gun(i) : w.GetClassName();\n\t}",
+            "\t\treturn RSQ_Alias.BD(w);\t// this pack: BD22's name for the gun (RSQ_Alias), in either hand\n\t}\n\t// this pack: the same, but the 1911 by its own name (its flash row, its .45 casing)\n\tstatic Name HandGunExact(Actor who, bool off)\n\t{\n\t\tlet w = who && who.player ? (off ? who.player.OffhandWeapon : who.player.ReadyWeapon) : null;\n\t\tif (w is 'RSQWS_1911')\n\t\t\treturn 'RSQWS_1911';\n\t\treturn HandGunName(who, off);\n\t}", 1), ("\t\tif (RSQ_Alias.BD(w) == 'BrutalPistol')\treturn",
             "\t\tif (w is 'RSQWS_1911')\treturn (%.2f, %.2f, %.2f);\t// this pack: the 1911's own muzzle at its seat (tools/row_1911.py)\n\t\tif (RSQ_Alias.BD(w) == 'BrutalPistol')\treturn" % tuple(m19), 1)]
         patches['rsq/casings.zs'].append(("\t\tif (RSQ_Alias.BD(w) == 'BrutalPistol')\t\treturn",
             "\t\tif (w is 'RSQWS_1911')\t\treturn (%.1f, %.1f, %.1f);\t// this pack: the 1911's ejection port at its seat (tools/row_1911.py)\n\t\tif (RSQ_Alias.BD(w) == 'BrutalPistol')\t\treturn" % tuple(c19), 1))
@@ -421,18 +435,21 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
         ("Launch(mo, mo.CountInv('PowerStrength') > 0 ? 'MeleeStrike1Berserked' : 'MeleeStrikeNormal', p, dir);", "Launch(mo, mo.CountInv('PowerStrength') > 0 ? 'RSQB_PunchBerserk' : 'RSQB_Punch', p, dir);\t// this pack: the basics' strike", 1),
         ("Launch(mo, 'MeleeStrikeNormal', p, dir);", "Launch(mo, 'RSQB_Punch', p, dir);", 1),
         ("Launch(mo, 'SawDamageHorizontal',", "Launch(mo, 'RSQWS_SawCut',", 1),
-        ("RSQ_Alias.Exact(a) == 'BrutalAxe'", "a.GetClassName() == 'BrutalAxe'", 1)] + MELEE_0333
+        ("\t\t\t\tAxePool(mo, n);", "\t\t\t\t{}\t// (this pack has no axe: BD22 VR 2.0.4r's AxePool(mo, n) is not run)", 1)] + MELEE_0333
 
     patches['rsq/rlock.zs'] = [
-        ("let c = CVar.GetCVar('rsa_rl_lock', p);\n\t\t\tbool on = c && c.GetBool() &&", "bool on = true &&\t// this pack: the Saturn V's alt fire is always the lock-on (SPEC)\n\t\t\t\t", 1),
         ("\n\t\t\t\t&& !RSA_Handler.AltDown(mo);", ";\t// (no LegenDoom mode here)", 1),
         ("!(r is 'Rocket2')", "!(r is 'RSQWS_SaturnRocket')", 1)]
     # the 1911's brass: RS Ballistics' .45 (owner), lent when the 1911 throws it
-    patches['rsq/casings.zs'].append(("bool lent = RSQ_CaseModels.Lend(c, RSQ_Alias.BD(mo.player.ReadyWeapon), n);",
-        "bool lent = RSQ_CaseModels.Lend(c, mo.player.ReadyWeapon is 'RSQWS_1911' ? Name('RSQWS_1911') : RSQ_Alias.BD(mo.player.ReadyWeapon), n);\t// this pack: the 1911's own .45", 1))
+    patches['rsq/casings.zs'].append(("bool lent = RSQ_CaseModels.Lend(c, gn, n);",
+        "bool lent = RSQ_CaseModels.Lend(c, RSQ_Muzzle.HandGunExact(mo, OffCase(mo, c)), n);\t// this pack: the 1911's own .45", 1))
     patches['rsq/casemodels.zs'] = [("\tstatic Name Holder(Name gun, Name casing)\n\t{\n",
         "\tstatic Name Holder(Name gun, Name casing)\n\t{\n\t\tif (gun == 'RSQWS_1911')\t// this pack: RS Ballistics' .45 (src/zscript/wos/case45.zs)\n\t\t\treturn 'RSQ_Case45';\n", 1)]
     patches['rsq/fists.zs'] = basics.fist_patches(FISTS)
+    # BD22 VR's recoil.zs, as GNRC_Reloaded 0.8 carries it: its tables by BD22's class names (RSQ_Alias), its own switch
+    # here (rsqws_recoil, off). It tilts only the drawn gun; the aim and the camera are never touched.
+    patches['rsq/recoil.zs'] = [("\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", "\t\tlet da = Find(RSQ_Alias.BD(w));\t// this pack: the BD22 gun it stands for\n\t\tif (da)\n\t\t\treturn da;\n\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", 1),
+        ("return RSQ.PlayerInt(mo, 'rsq_recoil', 1) != 0;", "return RSQ.PlayerInt(mo, 'rsqws_recoil', 0) != 0;\t// this pack: Gun Recoil (Visible), off", 1)]
     zs_port.port(TREE, patches)
     # the basics (owner 2026-11-13): the grenade, the door lift, the punch's parts (tools/lib/basics.py)
     BASICS = basics.common(TREE) + basics.door(TREE)
@@ -465,21 +482,32 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
           ['\t\t"%s" A 0;' % s for s in sorted(sprites)] + ['\t\tStop;', '\t}', '}', '']
     wr('zscript/rsq/alias.zs', '\n'.join(al))
     cp(os.path.join(HERE, 'lib/stubs.zs'), 'zscript/rsq/stubs.zs')
+    # the Voxels page (0.9): each voxel pickup's plain twin sprite and the handler that wears it (lib/voxtwin.py, lib/voxpick.zs)
+    vtx, vzs, vn = voxtwin.twins(TREE)
+    wr('TEXTURES.rsqvox', vtx); wr('zscript/rsq/voxtwin.gen.zs', vzs); cp(os.path.join(HERE, 'lib/voxpick.zs'), 'zscript/rsq/voxpick.zs')
+    # RSQ Gun Cards' small card on the off-hand copies and the basics' grenade (lib/guncards.py; no Gun Cards: nothing drawn)
+    gcls = ['RSQ_Off_' + d[0] for d in D] + ['RSQB_GN_Grenade']
+    gmd, goff, gzs, gn_ = guncards.carry(TREE, gcls, 'rsqws')
+    wr('MODELDEF.rsqgc', gmd); wr('RSQGCOFF.wos', goff); wr('zscript/rsq/gcsprites.zs', gzs)
+    note('RSQ Gun Cards small card (off hand): %d classes, %d model files' % (len(gcls), gn_))
+    note('Voxels page: %d voxel-bound frames given a plain twin sprite (TEXTURES.rsqvox)' % vn)
     cp(os.path.join(HERE, 'lib/stubs_melee.zs'), 'zscript/rsq/stubs_melee.zs')
     wr('zscript/rsq/dualtable.zs', dualtable(D))
     own = sorted(os.path.relpath(p, os.path.join(ROOT, 'src')) for p in glob.glob(os.path.join(ROOT, 'src/zscript/**/*.zs'), recursive=True))
-    inc = own + ['zscript/wos/dual.gen.zs', 'zscript/wos/ogsnd.gen.zs', 'zscript/rsq/alias.zs', 'zscript/rsq/stubs.zs', 'zscript/rsq/stubs_melee.zs', 'zscript/rsq/dualtable.zs'] + ['zscript/' + f for f in zs_port.FILES] + BASICS
+    inc = own + ['zscript/wos/dual.gen.zs', 'zscript/wos/ogsnd.gen.zs', 'zscript/rsq/alias.zs', 'zscript/rsq/stubs.zs', 'zscript/rsq/stubs_melee.zs', 'zscript/rsq/dualtable.zs', 'zscript/rsq/voxtwin.gen.zs', 'zscript/rsq/voxpick.zs', 'zscript/rsq/gcsprites.zs'] + ['zscript/' + f for f in zs_port.FILES] + BASICS
     wr('ZSCRIPT.zs', 'version "4.14"\n// %s %s: Weapons of Saturn rebuilt in ZScript for VR, on BD22 VR\'s meshes, hands and reload (RS_Brutal22WeaponsQ)\n' % (NAME, VERSION)
        + ''.join('#include "%s"\n' % i for i in inc))
 
     # 5. lumps
     H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_HandTone',
          'RSQ_Start', 'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
-         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door']
+         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Recoil', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door',
+         'RSQWS_Handler', 'RSQ_Switch']	# LAST, as GNRC_Reloaded and BD22 VR have them: ahead of RSQ_Fists and the basics, the instant switch put a
+         # gun raised into the off hand (the Dual key) straight back (rig 2026-12-05: off hand copy at t112, the empty hand again at t114)
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQWS_PistolShotgunPlayer", "RSQWS_Pistol1911Player", "RSQWS_ShotgunMP40Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
     dc = ['user bool rsq_dual_start = true;\t// Start With Two Pistols'] + ['user bool rsq_dual_%d = %s;\t// dual %s' % (k, 'true' if d[5] else 'false', d[4]) for k, d in enumerate(D)]
     wr('CVARINFO.rsq', rd(os.path.join(HERE, 'lib/CVARINFO.base')) + '\n'.join(dc) + '\n')
-    dm = ['', 'OptionMenu "RSQ_DualOptions"', '{', '\tTitle "DUAL OPTIONS"', '\tOption "Start With Two Pistols", "rsq_dual_start", "OnOff"'] + \
+    dm = ['', 'OptionMenu "RSQ_DualOptions"', '{', '\tTitle "DUAL WIELD"', '\tOption "Start With Two Pistols", "rsq_dual_start", "OnOff"'] + \
          ['\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[4], k) for k, d in enumerate(D)] + ['}', '']
     wr('MENUDEF.rsq', rd(os.path.join(HERE, 'lib/MENUDEF.base')) + '\n'.join(dm))
     wr('KEYCONF.rsq', 'addkeysection "Weapons of Saturn VR" rsqwsvr\naddmenukey "Quick Kick" rsqws_kickkey\nalias rsqws_kickkey "netevent rsqws_kick"\n'
@@ -537,6 +565,7 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
             if len(b0) >= 8: have.add((b0[:4], b0[6]))
     need = set()
     for mp in glob.glob(os.path.join(TREE, 'MODELDEF*')):
+        if os.path.basename(mp) == 'MODELDEF.rsqgc': continue	# RSQ Gun Cards' small card: its sprites must have no graphics (no sprite frames; gen_modelcard.py)
         for m in re.finditer(r'(?im)^\s*FrameIndex\s+"?(\S{4})"?\s+"?(\S)"?\s', rd(mp)): need.add((m.group(1).upper(), m.group(2).upper()))
     for c in present: need |= frames_of(C, c)
     made = 0

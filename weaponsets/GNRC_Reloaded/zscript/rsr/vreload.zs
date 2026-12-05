@@ -100,7 +100,10 @@ class RSR abstract
 	{
 		if (!mo || !mo.player || PlayerInt(mo.player, 'rsr_pouch', 0) != 2	/* this pack: New magazine from = Tactical Rig's pouch */)
 			return -1;
-		let it = ServiceIterator.Find("RSQTR_RigService");
+		// the remembered lookup (rsvr_lookup.zs), same matches in the same order: RSP_Handler.WorldTick asks this every
+		// tic a pump gun is up and has room (its feedOK), so the engine's walk of every service was paid each tic
+		// (performance, 2026-11-27)
+		let it = RSVR_Lookup.Find("RSQTR_RigService");
 		Service s;
 		while (s = it.Next())
 			return s.GetInt("pouch.at", "", 1, 0, mo);
@@ -154,6 +157,28 @@ class RSR abstract
 		return ph >= 0 && ph < n.Size() ? n[ph] : "?";
 	}
 
+	// A SPRITE NAME'S INDEX, REMEMBERED (performance, 2026-11-27). Actor.GetSpriteIndex compares the name with every
+	// sprite name loaded, one at a time (src/gamedata/info.cpp GetSpriteIndex), and remembers only the very last name
+	// asked. The reload layers (here, rsr_pump.zs, rsr_m203.zs, rsr_break.zs) ask two or three different names a tic
+	// while a part is drawn or a slide is locked back, so nearly every ask walked the whole list, which BD22 makes
+	// thousands long. Sprite names are only added while the game loads (DECORATE and ZScript states, DeHackEd: every
+	// GetSpriteIndex(..., true) caller in the engine), so a name's index never changes for the session: asked once,
+	// kept. Same index as the engine's own answer, -1 for an unknown name included. The store is RSR_ReloadHandler's,
+	// transient (a savegame may be loaded under another load order, where the indices differ).
+	play static int Spr(Name n)
+	{
+		let h = RSR_ReloadHandler.Get();
+		if (!h)
+			return Actor.GetSpriteIndex(n);
+		int k = h.sprNames.Find(n);
+		if (k < h.sprNames.Size())
+			return h.sprIds[k];
+		int id = Actor.GetSpriteIndex(n);
+		h.sprNames.Push(n);
+		h.sprIds.Push(id);
+		return id;
+	}
+
 	// a layer the reload owns: shown with a sprite and frame of the gun's own model
 	// (MODELDEF.rsr), or gone (st null)
 	play static void SetPart(PlayerInfo p, int id, Actor caller, bool show, Name spr, int frame)
@@ -179,7 +204,7 @@ class RSR abstract
 			psp.y = WEAPONTOP;
 			psp.oldy = WEAPONTOP;
 		}
-		psp.Sprite = Actor.GetSpriteIndex(spr);
+		psp.Sprite = RSR.Spr(spr);
 		psp.Frame = frame;
 	}
 
@@ -190,7 +215,7 @@ class RSR abstract
 		s.Split(w, " ", TOK_SKIPEMPTY);
 		if (w.Size() < 2)
 			return false;
-		spr = Actor.GetSpriteIndex(w[0]);
+		spr = RSR.Spr(w[0]);
 		fr = w[1].ByteAt(0) - 65;
 		return true;
 	}
@@ -201,7 +226,7 @@ class RSR abstract
 		RSR_Guns.ReadySprites(gun).Split(list, " ", TOK_SKIPEMPTY);
 		for (int k = 0; k + 1 < list.Size(); k += 2)
 		{
-			if (psp.Sprite == Actor.GetSpriteIndex(list[k]) && psp.Frame == list[k + 1].ByteAt(0) - 65)
+			if (psp.Sprite == RSR.Spr(list[k]) && psp.Frame == list[k + 1].ByteAt(0) - 65)
 				return true;
 		}
 		return false;
@@ -223,6 +248,7 @@ class RSR_State play
 	// the grab (RSR.GripCanGrab; synchronised: rsr_grip network events from
 	// RSR_ReloadHandler.InputProcess, and usercmd buttons)
 	bool netGrip;			// the off grip's key is down
+	bool doorGrip;			// 2.0.5n: the off grip's key is down, whatever Grab Ammo With says (rsvr/door.zs: Lift Doors)
 	bool netUse;			// 1.17 (rsr_use_grab): the Use key, taken over while a reload has the hand, grabs
 	bool gripFree;			// ...and its press could not start steadying (latched at the press)
 	int netPresses;			// grip presses that grab
@@ -232,6 +258,9 @@ class RSR_State play
 	Weapon resumeWeap;		// 2.0.2: the ready weapon the resume check last looked at (RSR_ReloadHandler.Resume)
 	bool resumeDone;		// ...and whether it has been checked since it was selected
 	int resumeTries, resumeTic;	// ...tries so far (a select animation can eat the token: Rifle SelectAnimation), last try
+	// 2.0.5e THE RELOAD BUTTON (rsq/flick.zs RSQ_Flick.ButtonHand; owner 2026-11-22: "as long as the button press is
+	// guaranteed to work"): this reload finishes by itself, the hand's steps done for it (AutoStep)
+	bool autoDone;
 
 	// what is drawn (ui interpolates prev -> cur with ticfrac)
 	double d, dPrev;		// the magazine at the well: cm out of home along the axis
@@ -377,7 +406,7 @@ class RSR_State play
 		if (RSR.PlayerInt(mo.player, 'rsr_pouch', 0) == 1)
 		{
 			Vector3 op = RSVR_VRHand.OffPos(mo);
-			double below = (mo.player.viewz - op.z) * ps * 100.0 / vu;
+			double below = (RSVR_VRHand.EyeZ(mo, vu, ps) - op.z) * ps * 100.0 / vu;	// 2.0.5n: from the headset
 			if (below < RSR.POUCH_LOW)
 				return false;
 		}
@@ -407,6 +436,7 @@ class RSR_State play
 		m.vel = mo.vel + (0, 0, -1.5);
 		m.BounceSound = RSR_Guns.SndLand(gun);
 		m.target = mo;
+		m.noAmmo = RSR_Guns.SprWorld(gun) == 'RQCW';	// 2.0.5i: the chaingun's box says NO AMMO when it lands
 	}
 
 	void Buzz(PlayerPawn mo)
@@ -431,6 +461,7 @@ class RSR_State play
 		usedPresses = netPresses;
 		gripPrev = Grip(mo);		// a grip already held is not a new grab
 		lastTick = mo.Level.maptime;
+		autoDone = false;
 		SetPhase(mo, RSR.EMPTY);
 	}
 
@@ -472,6 +503,11 @@ class RSR_State play
 		bool press = (g && !gripPrev) || netPresses != usedPresses && !RSVR_VRHand.Steadied(mo);
 		usedPresses = netPresses;
 		int i = gun;
+		if (autoDone && AutoStep(mo))
+		{
+			gripPrev = g;
+			return;
+		}
 		switch (phase)
 		{
 		case RSR.DROP:
@@ -678,6 +714,49 @@ class RSR_State play
 		lockedGrab = false;
 		netGrip = false;
 		netUse = false;		// F11: a release lost in a menu must not latch the grab
+		autoDone = false;
+	}
+
+	// 2.0.5e THE RELOAD BUTTON: with autoDone, the reload does the hand's steps itself, AUTO_GAP tics apart, at the
+	// gun's own sounds: the old magazine falls as it always does (DROP), then the new one goes home (the magazine in the
+	// hand, or one from the pouch: the set's own fill loop takes the rounds, RSR_Seated), then the handle racks when the
+	// set's rule wants it (RSR_Done). True when it took this tic.
+	const AUTO_GAP = 6;
+	bool AutoStep(PlayerPawn mo)
+	{
+		int i = gun;
+		int t = mo.Level.maptime - phaseTic;
+		switch (phase)
+		{
+		case RSR.EMPTY:
+		case RSR.CARRY:
+		case RSR.INSERT:
+			if (t < AUTO_GAP)
+				return true;
+			d = dPrev = 0;
+			wellShown = handShown = false;
+			PlaySnd(mo, RSR_Guns.SndIn(i));
+			Buzz(mo);
+			mo.GiveInventory('RSR_Seated', 1);
+			SetPhase(mo, RSR.SEATED);
+			return true;
+		case RSR.CHARGE:
+		case RSR.PULL:
+		case RSR.RELEASED:
+			if (t < AUTO_GAP)
+				return true;
+			pull = pullPrev = 0;
+			lockedGrab = false;
+			slideLock = false;
+			racked = true;
+			PlaySnd(mo, RSR_Guns.SndBack(i));
+			PlaySnd(mo, RSR_Guns.SndFwd(i));
+			Buzz(mo);
+			mo.GiveInventory('RSR_Done', 1);
+			SetPhase(mo, RSR.DONE);
+			return true;
+		}
+		return false;		// DROP (the magazine falls on its own), SEATED and DONE (the weapon's turn)
 	}
 
 	// after the psprites have ticked (RSR_ReloadHandler.WorldTick): what the gun and the layers show
@@ -715,14 +794,14 @@ class RSR_State play
 			{
 				if (phase >= RSR.DROP && phase <= RSR.INSERT)
 				{
-					psp.Sprite = Actor.GetSpriteIndex(gs);		// the gun without its magazine
+					psp.Sprite = RSR.Spr(gs);		// the gun without its magazine
 					psp.Frame = slideLock ? 2 : 0;				// (and without its slide: locked back)
 				}
 				else if (phase == RSR.PULL || phase == RSR.RELEASED)
 				{
 					if (RSR_Guns.HandleLayers(i))
 					{
-						psp.Sprite = Actor.GetSpriteIndex(gs);	// without the handle: it is on its own layers
+						psp.Sprite = RSR.Spr(gs);	// without the handle: it is on its own layers
 						psp.Frame = 1;
 					}
 					else
@@ -730,7 +809,7 @@ class RSR_State play
 						int f = RSR_Guns.HandleFrame(i, pull);	// the gun's own frames with the bolt back
 						if (f > 0)
 						{
-							psp.Sprite = Actor.GetSpriteIndex(gs);
+							psp.Sprite = RSR.Spr(gs);
 							psp.Frame = f;
 						}
 						else
@@ -739,7 +818,7 @@ class RSR_State play
 				}
 				else if (slideLock)
 				{
-					psp.Sprite = Actor.GetSpriteIndex(gs);		// slide locked back: on its own layer
+					psp.Sprite = RSR.Spr(gs);		// slide locked back: on its own layer
 					psp.Frame = 1;
 				}
 				else
@@ -748,7 +827,7 @@ class RSR_State play
 			else if (!active && slideLock && RSR.IsReadyFrame(psp, i))
 			{
 				class<Inventory> nm = RSR_Guns.NoMag(i);
-				psp.Sprite = Actor.GetSpriteIndex(gs);
+				psp.Sprite = RSR.Spr(gs);
 				psp.Frame = nm && mo.CountInv(nm) > 0 ? 2 : 1;	// no slide (and no magazine if it is out)
 			}
 			else if (!active && RSR_Guns.NoMag(i) != "")
@@ -758,7 +837,7 @@ class RSR_State play
 				class<Inventory> nm = RSR_Guns.NoMag(i);
 				if (nm && mo.CountInv(nm) > 0 && RSR.IsReadyFrame(psp, i))
 				{
-					psp.Sprite = Actor.GetSpriteIndex(gs);
+					psp.Sprite = RSR.Spr(gs);
 					psp.Frame = 0;
 				}
 			}
@@ -788,7 +867,7 @@ class RSR_State play
 		RSR_Guns.ReadySprites(i).Split(list, " ", TOK_SKIPEMPTY);
 		if (list.Size() < 2)
 			return;
-		psp.Sprite = Actor.GetSpriteIndex(list[0]);
+		psp.Sprite = RSR.Spr(list[0]);
 		psp.Frame = list[1].ByteAt(0) - 65;
 	}
 }
@@ -912,6 +991,21 @@ class RSR_PartStates : Weapon
 // the gun's own magazine, dropped: the same mesh and surface, at world scale (MODELDEF.rsr)
 class RSR_DroppedMag : Actor
 {
+	bool noAmmo;	// 2.0.5i (owner 2026-11-23 09:11: "it needs to say NO AMMO ... dark red is fine"): the chaingun's spent box
+
+	// landed: NO AMMO on its top (a flat label that stays with it and fades with it)
+	void Label()
+	{
+		if (!noAmmo)
+			return;
+		let l = Actor.Spawn('RSR_MagLabel', pos + (cos(angle), sin(angle), 0) * RSR_MagLabel.ALONG + (0, 0, RSR_MagLabel.UP));
+		if (l)
+		{
+			l.angle = angle;
+			l.master = self;
+		}
+	}
+
 	Default
 	{
 		Radius 2;
@@ -939,10 +1033,50 @@ class RSR_DroppedMag : Actor
 		"####" "#" 1;
 		Loop;
 	Death:
-		"####" "#" 0 { pitch = 0; roll = 90; }
+		"####" "#" 0 { pitch = 0; roll = 0; }   // 2.0.5s: it lands upright, NO AMMO on its sides as the flare box's FLARE (MODELDEF.rsr)
 		"####" "#" 350;
 		"####" "#" 1 A_FadeOut(0.05);
 		Wait;
+	}
+}
+
+// 2.0.5i: NO AMMO, two lines, lying on the chaingun's spent box (sprites/RSRNA0.png), following it and fading with it
+class RSR_MagLabel : Actor
+{
+	const UP = 3.4;		// map units over the box's origin: its top as it lies (rig mag4)
+	const ALONG = 3.0;	// ...and along its length: the md3's origin is at one end as it lies (rig mag4)
+	Default
+	{
+		Radius 1;
+		Height 1;
+		Scale 0.105;
+		RenderStyle "Translucent";
+		Alpha 1.0;
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+FLATSPRITE
+		+DONTSPLASH
+		+NOTONAUTOMAP
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (bDestroyed)
+			return;
+		if (!master)
+		{
+			Destroy();
+			return;
+		}
+		SetOrigin(master.pos + (cos(master.angle), sin(master.angle), 0) * ALONG + (0, 0, UP), true);
+		alpha = master.alpha;
+	}
+	States
+	{
+	Spawn:
+		RSRN A -1;
+		Stop;
 	}
 }
 
@@ -954,6 +1088,8 @@ class RSR_ReloadHandler : EventHandler
 	ui bool eaten[512];
 	ui bool useEaten[512];	// the Use press was SWALLOWED (the door must not get it)
 	ui bool useSent[512];	// ...and, separately, whether rsr_use was sent, so the release always is
+	transient Array<Name> sprNames;	// RSR.Spr: sprite names asked so far (performance, 2026-11-27)
+	transient Array<int> sprIds;	// ...and the engine's index for each
 
 	clearscope static RSR_ReloadHandler Get()
 	{
@@ -1212,6 +1348,14 @@ class RSR_ReloadHandler : EventHandler
 		}
 		if (e.Name != "rsr_grip")
 			return;
+		// 2.0.5n (owner 11-24: "do both"): Lift Doors takes the off grip whatever Grab Ammo With is set to. The door read
+		// netGrip, which is only kept with Grab Ammo With on the grip, so on the default (trigger) the grip never took a door
+		if (e.Player >= 0 && e.Player < MAXPLAYERS && playeringame[e.Player])
+		{
+			if (!st[e.Player])
+				st[e.Player] = new('RSR_State');
+			st[e.Player].doorGrip = e.Args[0] != 0;
+		}
 		// 1.15 (owner): the grip kept starting the engine's two-hand steadying when reaching for a
 		// shell near the gun, so it grabs only when "Grab ammo with" is set to the grip (1.17).
 		if (e.Player < 0 || e.Player >= MAXPLAYERS || RSR.GrabWith(players[e.Player]) != 1)

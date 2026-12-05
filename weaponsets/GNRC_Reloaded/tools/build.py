@@ -16,17 +16,17 @@ What goes in:
 import glob, hashlib, json, os, re, shutil, struct, sys, zipfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, 'lib'))
-import mdl, zs_port, basics
+import mdl, zs_port, basics, voxtwin, guncards
 BD = mdl.BD
 # BD22 VR scripts this pack carries beyond the earlier port's set: the contact saw (as WoS_Reloaded)
-zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/yield.zs', 'rsvr/melee.zs', 'rsq/fists.zs', 'rsq/switch.zs', 'rsq/recoil.zs']	# yield.zs: BD22 VR 2.0.4u (melee.zs and fists.zs ask it); switch.zs / recoil.zs: owner 2026-11-16 item 10	# + the basics' punches (tools/lib/basics.py)
+zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/yield.zs', 'rsvr/melee.zs', 'rsq/fists.zs', 'rsq/switch.zs', 'rsq/recoil.zs', 'rsvr_lookup.zs']	# yield.zs: BD22 VR 2.0.4u (melee.zs and fists.zs ask it); switch.zs / recoil.zs: owner 2026-11-16 item 10	# + the basics' punches (tools/lib/basics.py)
 # the third-party inputs; RSQGW_INPUTS=<dir> takes them from tools/inputs_from_pack.py's copy (gnrc, vox, cfx, rsbs)
 INP = os.environ.get('RSQGW_INPUTS')
 GNRC = os.path.join(INP, 'gnrc') if INP else '/home/claude/src/gnrc'
 VOX = os.path.join(INP, 'vox') if INP else '/home/claude/src/vox'
 CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('/home/claude/rs_combatfx/sounds', '/home/claude/rs_ballistics/sounds/rsb')
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'GNRC_Reloaded', '0.8'	# owner 2026-11-16 03:51: the next release is 0.8
+NAME, VERSION = 'GNRC_Reloaded', '0.9'	# owner 2026-11-16 03:51: the next release is 0.8
 
 # ------------------------------------------------------------------------------------------------ the guns (PLAN.md)
 # class -> the BD22 gun whose mesh / tables it uses
@@ -333,24 +333,30 @@ def main(want_pk3):
         note('break-open row 1 RSQGW_DoubleSG: loaded RSQGW_DBSGMag, reserve Shell')
     patches = {
         # the Assault Rifle has no underbarrel (its alt is the burst switch): BD22 VR's launcher module never takes it
-        'rsr/rsr_m203.zs': [("return w && RSQ_Alias.Exact(w) == 'Rifle';", "return false;\t// this pack: the Assault Rifle has no underbarrel", 1),
+        'rsr/rsr_m203.zs': [("RSG_Handler.StandDown()", "true\t/* this pack: BD22 VR's own grenade (RSG) is not here */", 2), ("return w && RSQ_Alias.Exact(w) == 'Rifle';", "return false;\t// this pack: the Assault Rifle has no underbarrel", 1),
             ("if (n == 'Rifle') return 1;", "// this pack: the Assault Rifle has no underbarrel (BD22 VR: if (n == 'Rifle') return 1;)", 1),
             ("return w && (RSQ_Alias.Exact(w) == 'Rifle' || RSQ_Alias.Exact(w) == 'RSQ_Off_Rifle');", "return false;\t// this pack: the Assault Rifle has no underbarrel", 1)],
         'rsq/dual.zs': [("Name n = RSQ_Alias.Exact(w);", "Name n = w.GetClassName();", 2),
+            ("class<Inventory> m = 'ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmptyOff';", "class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmpty';\t// this pack: one token (its pump guns')", 1),
             # owner 2026-11-16 03:51 (B): Start With Two Pistols stays the default and its row turns it off. On, the second
             # Beretta is in the off hand at the start (RSQGW_Handler); off, a new game starts with ONE pistol: the off-hand
             # Beretta is not granted with the first (BD22 VR's own-both rule) until a second one is picked up (GiveCopy below)
             ("\t\t\tbool own = Have(mo, RSQ_DualTable.Gun(i)) != null;\t// the gun itself (not BD22's Purist subclass)",
              "\t\t\tbool own = Have(mo, RSQ_DualTable.Gun(i)) != null;\t// the gun itself (not BD22's Purist subclass)\n\t\t\tif (own && i == 0 && RSQ.PlayerInt(mo, 'rsq_dual_start', 1) == 0)\n\t\t\t\town = false;\t// this pack: Start With Two Pistols off, one pistol until a second is picked up", 1), ("off ? 'RSQ_Hands' : 'Melee_Attacks'", "off ? 'RSQ_Hands' : '%s'" % FISTS, 1),
             (re.compile(r"^(\t+)Silvergun\(mo, n\);", re.M), r"\1// (this pack has no Silvergun: BD22 VR's Silvergun(mo, n) is not called)", 1)],
+        'rsq/flick.zs': [("mo.CountInv('Reloading') > 0", "false\t/* this pack: no gun uses BD22's Reloading token */", None),
+            # Reload Gesture = Point Down, Shoot never ran (rig 2026-12-05: no gate layer, the gun fired): the gate is a
+            # CustomInventory with no Pickup and no Use state, and CustomInventory.TryPickup refuses one (stateprovider.zs),
+            # so GiveInventory gave nothing and the layers were never set. It is put in the inventory directly instead.
+            ("\t\t\tmo.GiveInventory('RSQ_HotdGate', 1);", "\t\t\tlet gi = Inventory(Actor.Spawn('RSQ_HotdGate'));\t// this pack: see tools/build.py (GiveInventory cannot give it)\n\t\t\tif (gi)\n\t\t\t\tgi.AttachToOwner(mo);", 1)],
         'rsq/dualhands.zs': [("Name cn = w ? w.GetClassName() : 'None';", "Name cn = w ? RSQ_Alias.BD(w) : 'None';", 1)],
         # Ballistics: BD22 VR's own gates, unchanged. Stock = GNRC's own look and sounds; Low / Max = RS Ballistics
-        'rsq/ballistics.zs': [("e.Thing.player.ReadyWeapon.GetClassName()", "RSQ_Alias.BD(e.Thing.player.ReadyWeapon)", 1),
-            ("tracer.player.ReadyWeapon.GetClassName()", "RSQ_Alias.BD(tracer.player.ReadyWeapon)", 1)],
-        'rsq/flash.zs': [("String n = w.GetClassName();", "String n = RSQ_Alias.BD(w);", 1)],
+        # BD22 VR 2.0.5c on: flash, rounds, impacts and casings all ask RSQ_Muzzle.HandGunName for a hand's gun by its
+        # table name; here that is the BD22 gun each of this pack's guns stands for (an off-hand copy reads as its gun)
+        'rsq/muzzle.zs': [("\t\tint i = off ? RSQ_Dual.CopyIndex(w) : -1;\n\t\treturn i >= 0 ? RSQ_DualTable.Gun(i) : w.GetClassName();",
+            "\t\treturn RSQ_Alias.BD(w);\t// this pack: BD22's name for the gun (RSQ_Alias), in either hand", 1)],
         # rsq/flick.zs: BD22 VR's, unchanged but for the alias: it reloads a gun in each hand and a lone SSG
         'rsq/casings.zs': [(re.compile(r"Name n = c\.GetClassName\(\);"), "Name n = c.GetClassName();\n\t\t// this pack: GNRC's casings under the names BD22 VR's tables know\n\t\tif (n == 'RSQGW_9mmCasing') n = 'PistolCasing';\n\t\telse if (n == 'RSQGW_RifleCasing' || n == 'RSQGW_ChaingunCasing') n = 'EmptyBrass';\n\t\telse if (n == 'RSQGW_ShotgunCasing') n = 'ShotgunCasing';", 1),
-            ("mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'None'", "RSQ_Alias.BD(mo.player.ReadyWeapon)", 2),
             ("return t ? PlayerPawn(t.target) : null;", "if (t && PlayerPawn(t.target))\n\t\t\treturn PlayerPawn(t.target);\n\t\treturn multiplayer ? null : players[consoleplayer].mo;\t// this pack: GNRC's casings do not always carry their shooter", 1)],
         'rsr/vreload.zs': [("RSG_Handler.WantsGrab(consoleplayer)", "RSQB_GrenadeLink.WantsGrab(consoleplayer)", 1), ("PlayerInt(mo.player, 'rsr_rig_pouch', 1) == 0", "PlayerInt(mo.player, 'rsr_pouch', 0) != 2\t/* this pack: New magazine from = Tactical Rig's pouch */", 1)],
     }
@@ -371,11 +377,8 @@ def main(want_pk3):
     # BD22 VR's switch.zs (item 10), main hand only as it says, made so: it read ANY pending weapon as the main hand's,
     # so a gun on its way to the OFF hand (the Dual key, Start With Two Pistols) dropped the main gun and left it
     # half-lowered (rig s1 2026-11-16: "RSQGW_Beretta -> None: 96 deselect frames", then no switch worked)
-    patches['rsq/switch.zs'] = [("&& p.PendingWeapon != WP_NOCHANGE && !(p.WeaponState & WF_WEAPONSWITCHOK);",
-        "&& p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon && !p.PendingWeapon.bOffhandWeapon && !(p.WeaponState & WF_WEAPONSWITCHOK);\t// this pack: the main hand's switch only", 1),
-        ("bool canDrop = !dropped && !raised && p.ReadyWeapon && p.PendingWeapon != WP_NOCHANGE",
-         "bool canDrop = !dropped && !raised && p.ReadyWeapon && p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon && !p.PendingWeapon.bOffhandWeapon", 1)]
-    patches['rsq/recoil.zs'] = [("Find(w.GetClassName())", "Find(RSQ_Alias.BD(w))", 2),
+    # (BD22 VR 2.0.5 on: switch.zs itself tells the hand a pending weapon is for; the two edits 0.8 made here are upstream)
+    patches['rsq/recoil.zs'] = [("\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", "\t\tlet da = Find(RSQ_Alias.BD(w));\t// this pack: the BD22 gun it stands for\n\t\tif (da)\n\t\t\treturn da;\n\t\tclass<Object> c = w.GetClass();\n\t\twhile (c)", 1),
         ("return RSQ.PlayerInt(mo, 'rsq_recoil', 1) != 0;", "return RSQ.PlayerInt(mo, 'rsqgw_recoil', 0) != 0;\t// this pack: Gun Recoil (Visible), off", 1)]
     zs_port.port(TREE, patches)
     # the basics (owner 2026-11-13): the grenade, the door lift, the punch's parts (tools/lib/basics.py)
@@ -402,28 +405,37 @@ def main(want_pk3):
           ['\t\t"%s" A 0;' % s for s in sorted(sprites)] + ['\t\tStop;', '\t}', '}', '']
     wr('zscript/rsq/alias.zs', '\n'.join(al))
     cp(os.path.join(HERE, 'lib/stubs.zs'), 'zscript/rsq/stubs.zs')
+    # the Voxels page (0.9): each voxel pickup's plain twin sprite and the handler that wears it (lib/voxtwin.py, lib/voxpick.zs)
+    vtx, vzs, vn = voxtwin.twins(TREE)
+    wr('TEXTURES.rsqvox', vtx); wr('zscript/rsq/voxtwin.gen.zs', vzs); cp(os.path.join(HERE, 'lib/voxpick.zs'), 'zscript/rsq/voxpick.zs')
+    # RSQ Gun Cards' small card on the off-hand copies and the basics' grenade (lib/guncards.py; no Gun Cards: nothing drawn)
+    gcls = ['RSQ_Off_' + d[0] for d in D] + ['RSQB_GN_Grenade']
+    gmd, goff, gzs, gn_ = guncards.carry(TREE, gcls, 'rsqgw')
+    wr('MODELDEF.rsqgc', gmd); wr('RSQGCOFF.gnrc', goff); wr('zscript/rsq/gcsprites.zs', gzs)
+    note('RSQ Gun Cards small card (off hand): %d classes, %d model files' % (len(gcls), gn_))
+    note('Voxels page: %d voxel-bound frames given a plain twin sprite (TEXTURES.rsqvox)' % vn)
     cp(os.path.join(HERE, 'lib/stubs_melee.zs'), 'zscript/rsq/stubs_melee.zs')
     wr('zscript/rsq/dualtable.zs', dualtable(D))
     own = sorted(os.path.relpath(p, os.path.join(ROOT, 'src')) for p in glob.glob(os.path.join(ROOT, 'src/zscript/**/*.zs'), recursive=True))
-    inc = own + ['zscript/gnrc/gltwin.gen.zs', 'zscript/gnrc/dual.gen.zs', 'zscript/gnrc/ogsnd.gen.zs', 'zscript/rsq/alias.zs', 'zscript/rsq/stubs.zs', 'zscript/rsq/stubs_melee.zs', 'zscript/rsq/dualtable.zs'] + ['zscript/' + f for f in zs_port.FILES] + BASICS
+    inc = own + ['zscript/gnrc/gltwin.gen.zs', 'zscript/gnrc/dual.gen.zs', 'zscript/gnrc/ogsnd.gen.zs', 'zscript/rsq/alias.zs', 'zscript/rsq/stubs.zs', 'zscript/rsq/stubs_melee.zs', 'zscript/rsq/dualtable.zs', 'zscript/rsq/voxtwin.gen.zs', 'zscript/rsq/voxpick.zs', 'zscript/rsq/gcsprites.zs'] + ['zscript/' + f for f in zs_port.FILES] + BASICS
     wr('ZSCRIPT.zs', 'version "4.14"\n// %s %s: Led\'s Generic Weapon Mod rebuilt in ZScript for VR, on BD22 VR\'s meshes, hands and reload (RS_Brutal22WeaponsQ)\n' % (NAME, VERSION)
        + ''.join('#include "%s"\n' % i for i in inc))
 
     # 5. lumps
     H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_Recoil', 'RSQ_HandTone',
          'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
-         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_ScopeReal', 'RSQGW_KickKey', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door', 'RSQGW_Handler', 'RSQ_Switch']
+         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQGW_KickKey', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door', 'RSQGW_Handler', 'RSQ_Switch']
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQGW_Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
     dc = ['user bool rsq_dual_start = true;\t// Start With Two Pistols'] + ['user bool rsq_dual_%d = %s;\t// dual %s' % (k, 'true' if d[5] else 'false', d[4]) for k, d in enumerate(D)]
     wr('CVARINFO.rsq', rd(os.path.join(HERE, 'lib/CVARINFO.base')) + '\n'.join(dc) + '\n')
-    dm = ['', 'OptionMenu "RSQ_DualOptions"', '{', '\tTitle "DUAL OPTIONS"', '\tOption "Start With Two Pistols", "rsq_dual_start", "OnOff"'] + \
+    dm = ['', 'OptionMenu "RSQ_DualOptions"', '{', '\tTitle "DUAL WIELD"', '\tOption "Start With Two Pistols", "rsq_dual_start", "OnOff"'] + \
          ['\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[4], k) for k, d in enumerate(D)] + ['}', '']
     wr('MENUDEF.rsq', rd(os.path.join(HERE, 'lib/MENUDEF.base')) + '\n'.join(dm))
     wr('KEYCONF.rsq', 'addkeysection "GNRC Reloaded VR" rsqgwvr\naddmenukey "Quick Kick" rsqgw_kickkey\nalias rsqgw_kickkey "netevent rsqgw_kick"\n'
        'addmenukey "Dual Wield" rsq_dualkey\nalias rsq_dualkey "netevent rsq_dual"\n')
     wr('RSQTRFIT.gnrc', rsqtrfit(twins))
     wr('SNDINFO.rsr', rd(os.path.join(BD, 'SNDINFO.rsr')) + "\n// the underbarrel launcher's sounds (BD22's names, Doom 2's own lumps)\nGrenadeLauncher/Open\tdsdbopn\nGrenadeLauncher/Close\tdsdbcls\nGrenadeLauncher/Load\tdsdbload\nWeapon/Empty\tdsswtchn\n"
-       "\n// tools/build.py: a trigger on an empty gun (RSQGW_Gun.RSQGW_Empty): Doom 2's own click\nRSQGW/dry\tdsswtchn\n")
+       "\n// tools/build.py: a trigger on an empty gun (RSQGW_Gun.RSQGW_Empty): Doom 2's own click\nRSQGW/dry\tdsswtchn\n// GNRC's SNDINFO names a file its pack never had (mgempt): the minigun running dry mid-burst was silent\nweapons/minig/empty\tdsswtchn\n")
     cptree(os.path.join(BD, 'sounds/rsr'), 'sounds/rsr')
     cptree(os.path.join(BD, 'sounds/rsb'), 'sounds/rsb')
     for f in ('SURFACES.rsq', 'ANIMDEFS.rsq'): cp(os.path.join(BD, f), f)
@@ -469,6 +481,7 @@ def main(want_pk3):
     for m in re.finditer(r'(?im)^\s*sprite\s+"?(\w{4})(\w)\w"?', rd(os.path.join(TREE, 'TEXTURES.gnrc'))): have.add((m.group(1).upper(), m.group(2).upper()))	# GNRC's TEXTURES sprites
     need = set()
     for mp in glob.glob(os.path.join(TREE, 'MODELDEF*')):
+        if os.path.basename(mp) == 'MODELDEF.rsqgc': continue	# RSQ Gun Cards' small card: its sprites must have no graphics (no sprite frames; gen_modelcard.py)
         for m in re.finditer(r'(?im)^\s*FrameIndex\s+"?(\S{4})"?\s+"?(\S)"?\s', rd(mp)): need.add((m.group(1).upper(), m.group(2).upper()))
     for c in present: need |= frames_of(C, c)
     made = 0

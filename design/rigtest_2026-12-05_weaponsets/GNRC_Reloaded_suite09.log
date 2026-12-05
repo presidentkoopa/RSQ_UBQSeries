@@ -1,0 +1,234 @@
+Log started: 2026-12-05 04:05:07
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /home/claude/work/gamedata/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /tmp/tmppnmbvq72/set.pk3, 4086 lumps
+adding /tmp/tmppnmbvq72/probe.pk3, 6 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1245:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1245:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1245:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1246:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1246:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1246:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1247:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1247:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1247:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1248:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1248:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1248:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1251:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1251:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "set.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1251:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "set.pk3:zscript/gnrc/heavy.zs" line 291:
+Bad hex number: no
+Script warning, "set.pk3:zscript/gnrc/heavy.zs" line 291:
+Bad hex number: no
+17 warnings while parsing scripts
+script parsing took 254.29 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+Invulnerability ON
+No Target ON
+PROBE t0 ready RSQGW_Beretta off none
+STATE t0 RSQGW_Beretta Select
+PROBE t0 basic RSQB_GN_Grenade
+PROBE t0 basic RSQB_GN_Ammo
+PROBE t0 basic RSQB_GN_Ammo
+PROBE t0 basic RSQB_GN_Ammo
+PROBE t0 basic RSQB_GN_Pack
+RSQGW start t14: Start With Two Pistols: the second Beretta into the off hand
+RSQ switch t14 (off hand): RSQ_Off_RSQGW_Beretta -> None: 96 deselect frames, the old weapon never lowered; left to the engine
+STATE t14 RSQGW_Beretta Ready
+MARK_GESTURE
+SPAWNED t174 gone
+AMMO t174 main RSQGW_Beretta RSQGW_PistolAmmo=200 RSQGW_PistolMag=3
+AMMO t174 off RSQ_Off_RSQGW_Beretta RSQGW_PistolAmmo=200 RSQGW_PistolMagOff=11
+rsr t186: reload refused (gun 2, off hand RSQ_Off_RSQGW_Beretta)
+RSQ flick t186: RSQGW_Beretta hand 0 flick reload (off hand RSQ_Off_RSQGW_Beretta)
+RSQ off-screen t186: RSQGW_Beretta hand 0 reloads
+STATE t186 RSQGW_Beretta StockReload
+STATE t215 RSQGW_Beretta Ready
+SPAWNED t444 gone
+AMMO t444 main RSQGW_Beretta RSQGW_PistolAmmo=192 RSQGW_PistolMag=11
+AMMO t444 off RSQ_Off_RSQGW_Beretta RSQGW_PistolAmmo=192 RSQGW_PistolMagOff=11
+RSQ offhand rule t446: Double-Barrel Shotgun picked up: its off-hand version comes with it
+RSQGW stow t446: the main hand took RSQGW_DoubleSG: the second Beretta put away
+RSQ switch t446 (main hand): RSQGW_DoubleSG -> RSQGW_DoubleSG: 0 deselect frames, ready after 0 select frames (not ready yet: left to the engine)
+RSQ switch t446 (off hand): rsq_hands -> None: 96 deselect frames, the old weapon never lowered; left to the engine
+PROBE t446 ready RSQGW_DoubleSG off rsq_hands
+MARK_HELDDBL
+SPAWNED t518 gone
+AMMO t518 main RSQGW_DoubleSG Shell=50 RSQGW_DBSGMag=2
+AMMO t518 off rsq_hands -=-1 -=-1
+PROBE t520 hitscan
+PROBE t520 hitscan
+PROBE t520 hitscan
+PROBE t520 hitscan
+PROBE t520 hitscan
+PROBE t520 hitscan
+PROBE t520 hitscan
+PROBE t520 hitscan
+PROBE t520 hitscan
+STATE t520 RSQGW_DoubleSG Fire
+STATE t526 RSQGW_DoubleSG Ready
+SPAWNED t620 gone
+AMMO t620 main RSQGW_DoubleSG Shell=50 RSQGW_DBSGMag=1
+AMMO t620 off rsq_hands -=-1 -=-1
+RSQ offhand rule t622: Riot Shotgun picked up: its off-hand version comes with it
+RSQ switch t622 (main hand): RSQGW_Riotgun -> RSQGW_Riotgun: 0 deselect frames, ready after 0 select frames (not ready yet: left to the engine)
+PROBE t622 ready RSQGW_Riotgun off rsq_hands
+MARK_HELDPUMP
+SPAWNED t694 gone
+AMMO t694 main RSQGW_Riotgun Shell=50 RSQGW_ShotgunMag=8
+AMMO t694 off rsq_hands -=-1 -=-1
+PROBE t696 hitscan
+PROBE t696 hitscan
+PROBE t696 hitscan
+PROBE t696 hitscan
+PROBE t696 hitscan
+PROBE t696 hitscan
+PROBE t696 hitscan
+STATE t696 RSQGW_Riotgun Fire
+PROBE t707 missile RSQGW_ShotgunCasingSpawner
+PROBE t708 missile RSQGW_ShotgunCasing
+PROBE t708 missile RSQGW_CasingSmokes
+PROBE t709 missile RSQGW_CasingSmokes
+PROBE t710 missile RSQGW_CasingSmokes
+PROBE t711 missile RSQGW_CasingSmokes
+PROBE t712 missile RSQGW_CasingSmokes
+PROBE t713 missile RSQGW_CasingSmokes
+PROBE t714 missile RSQGW_CasingSmokes
+PROBE t715 missile RSQGW_CasingSmokes
+STATE t716 RSQGW_Riotgun Ready
+PROBE t716 missile RSQGW_CasingSmokes
+PROBE t717 missile RSQGW_CasingSmokes
+PROBE t718 missile RSQGW_CasingSmokes
+PROBE t719 missile RSQGW_CasingSmokes
+PROBE t720 missile RSQGW_CasingSmokes
+PROBE t721 missile RSQGW_CasingSmokes
+PROBE t722 missile RSQGW_CasingSmokes
+PROBE t723 missile RSQGW_CasingSmokes
+PROBE t724 missile RSQGW_CasingSmokes
+SPAWNED t877 gone
+AMMO t877 main RSQGW_Riotgun Shell=50 RSQGW_ShotgunMag=7
+AMMO t877 off rsq_hands -=-1 -=-1
+PROBE t878 hitscan
+PROBE t878 hitscan
+PROBE t878 hitscan
+PROBE t878 hitscan
+PROBE t878 hitscan
+PROBE t878 hitscan
+PROBE t878 hitscan
+STATE t878 RSQGW_Riotgun Fire
+PROBE t889 missile RSQGW_ShotgunCasingSpawner
+PROBE t890 missile RSQGW_ShotgunCasing
+PROBE t890 missile RSQGW_CasingSmokes
+PROBE t891 missile RSQGW_CasingSmokes
+PROBE t892 missile RSQGW_CasingSmokes
+PROBE t893 missile RSQGW_CasingSmokes
+PROBE t894 missile RSQGW_CasingSmokes
+PROBE t895 missile RSQGW_CasingSmokes
+PROBE t896 missile RSQGW_CasingSmokes
+PROBE t897 missile RSQGW_CasingSmokes
+STATE t898 RSQGW_Riotgun Ready
+PROBE t898 missile RSQGW_CasingSmokes
+PROBE t899 missile RSQGW_CasingSmokes
+PROBE t900 missile RSQGW_CasingSmokes
+PROBE t901 missile RSQGW_CasingSmokes
+PROBE t902 missile RSQGW_CasingSmokes
+PROBE t903 missile RSQGW_CasingSmokes
+PROBE t904 missile RSQGW_CasingSmokes
+PROBE t905 missile RSQGW_CasingSmokes
+PROBE t906 missile RSQGW_CasingSmokes
+RSQ switch t943 (main hand): RSQGW_Beretta -> RSQGW_Beretta: 0 deselect frames, ready after 0 select frames (not ready yet: left to the engine)
+PROBE t943 ready RSQGW_Beretta off rsq_hands
+MARK_KICKBUSY
+SPAWNED t1013 gone
+AMMO t1013 main RSQGW_Beretta RSQGW_PistolAmmo=200 RSQGW_PistolMag=11
+AMMO t1013 off rsq_hands -=-1 -=-1
+PROBE spawned DoomImp at 60 sight 1 pos -96 844 56 player -96 784 56 angle 90 monster 1 shootable 1 health 60
+rsr t1022: reload refused (gun 2, off hand rsq_hands)
+RSQ reload button t1022: RSQGW_Beretta alone in the main hand: left to the hand reload
+STATE t1022 RSQGW_Beretta StockReload
+DMG t1037 DoomImp by RSQGW_KickPuff 28
+PROBE t1037 hitscan
+STATE t1051 RSQGW_Beretta Ready
+DMG t1072 DoomImp by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 DoomImp by none 1000000
+DMG t1072 DoomImp by none 1000000
+DMG t1072 DoomImp by none 1000000
+DMG t1072 Zombieman by none 1000000
+DMG t1072 DoomImp by none 1000000
+DMG t1072 DoomImp by none 1000000
+DMG t1072 DoomImp by none 1000000
+DMG t1072 DoomImp by none 1000000
+20 monsters killed
+MARK_VOXOFF
+PROBE spawned RSQGW_Riotgun at 120 sight 1 pos -96 904 56 player -96 784 56 angle 90 monster 0 shootable 0 health 1000
+RSQ vox t1177: weapons sprites, ammo voxels: 2 pickups drawn as sprites
+MARK_VOXON
+RSQ vox t1222: weapons voxels, ammo voxels: 0 pickups drawn as sprites
+MARK_END

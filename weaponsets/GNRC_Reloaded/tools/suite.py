@@ -18,7 +18,7 @@ and everywhere: no script error, no VM abort."""
 import json, os, re, shutil, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree'); LOGS = os.path.join(OUT, 'suite')
-RIG = os.environ.get('RSQ_RIG', '/home/claude/presidentkoopa/rsq_meshturbator/rig')
+RIG = os.environ.get('RSQ_RIG') or os.path.join(os.path.dirname(ROOT), 'rigws')	# weaponsets/rigws: this repo's tools/rig (QuestZDoom 17.3), on doom2.wad
 sys.path.insert(0, RIG); sys.path.insert(0, HERE)
 import rig
 from build import pack
@@ -62,7 +62,7 @@ def script(cls, g):
     # rsq_ballistics 0 were found there); logs on
     # Start With Two Pistols off here (0.8: on, the off hand holds the second Beretta from the start, and the Dual key
     # below would put it away instead of taking this gun's copy); the BASICS run checks the two-pistol start itself
-    s = 'set rsa_sg_slug 1; set rsm_ammo 1; set rsq_ballistics 1; set rsq_switch_log 1; set rsq_dual_start 0; '
+    s = 'set rsa_sg_slug 1; set rsm_ammo 1; set rsq_ballistics 1; set rsq_switch_log 1; set rsq_reload_gesture 1; set rsq_dual_start 0; '
     s += 'set rsr_debug 1; god; notarget; give ammo; %s; %s; wait 40; ' % (RH, LH)
     s += mark('PICKUP') + 'take %s; wait 5; netevent probe:%s; wait 5; ' % (cls, cls)
     s += mark('RAISE') + 'give %s; wait 2; use %s; wait 70; netevent probe_ammo; wait 2; ' % (cls, cls)
@@ -276,17 +276,19 @@ def main():
     for cls, g in G.items():
         if only and cls not in only or basics_only: continue
         name = 'suite_' + cls
+        os.environ['WS_PRESET'] = 'rsq_dual_start=0'	# from tic 0: on (the default) the second pistol is in the off hand by tic 14, before the script's own set
         rig.run(name, [pk] + EXTRA + [probe], script(cls, g), secs=900)
-        src = os.path.join(RIG, 'runs', name + '.log')
+        src = os.path.join(getattr(rig, 'RUNS', os.path.join(RIG, 'runs')), name + '.log')
         t = open(src, errors='replace').read() if os.path.exists(src) else ''
         shutil.copyfile(src, os.path.join(LOGS, cls + '.log')) if os.path.exists(src) else None
         results[cls] = check(cls, g, t)
         bad = [r for r in results[cls] if not r[1]]
         print('%-20s %s' % (cls, 'PASS' if not bad else 'FAIL: ' + ', '.join(r[0] for r in bad)), flush=True)
+    os.environ.pop('WS_PRESET', None)	# the basics check Start With Two Pistols at its default
     if not only:
         for key, extra in (('BASICS', []), ('BASICS_WITH_SERIES', [os.path.join(SERIES, f) for f in ('RSQ_Grenade.pk3', 'RSQ_Melee.pk3', 'RSQ_DistanceGrab.pk3')])):
             rig.run('suite_' + key, [pk] + EXTRA + [probe] + extra, basics_script(), secs=600)
-            src = os.path.join(RIG, 'runs', 'suite_' + key + '.log')
+            src = os.path.join(getattr(rig, 'RUNS', os.path.join(RIG, 'runs')), 'suite_' + key + '.log')
             t = open(src, errors='replace').read() if os.path.exists(src) else ''
             if os.path.exists(src): shutil.copyfile(src, os.path.join(LOGS, key + '.log'))
             results[key] = basics_check(t, bool(extra))

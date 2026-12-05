@@ -1,5 +1,59 @@
 # GNRC_Reloaded handoff
 
+## 2026-12-05: 0.9 (owner: "make these weaponsets the best they can be for VR, and try to tie them into the larger RSQ UBQS";
+BD22 VR's rows, all asked; "we will never, ever load these with bd, or each other")
+Rig only, not headset-confirmed. Built on BD22 VR Reloaded 2.0.6e (df27062); the basics stay pinned (their own revision,
+tools/lib/basics.py PIN). Rig: this repo's tools/rig through weaponsets/rigws/rig.py, on Doom II (doom2.wad, never committed).
+
+Rebuild on a machine without the third-party inputs:
+    python3 tools/inputs_from_pack.py <inp>
+    RSQGW_INPUTS=<inp> RSQGW_BD22VR=<BD22 VR Reloaded checkout> WS_IWAD=<doom2.wad> python3 tools/build.py
+    python3 tools/compile_check.py out/tree ; python3 tools/suite.py ; python3 tools/suite09.py ; python3 tools/build.py --pk3
+(the repo needs enough history for the basics' pinned revision: a shallow clone must fetch deeper first.)
+
+Fixed from the 2026-12-05 code read of 0.8:
+- The chainsaw's running-chain loop (CHAN_WEAPON) stops in Deselect: put away or dropped by a dying player mid-cut it ran on.
+- The Quick Kick works while the gun is busy: a token the gun does not take within 2 tics is the leg's own hit, from the
+  player (RSQGW_Kicking.Leg; same numbers). It used to wait for the reload to end and land then.
+- The HUD's magazine / reserve read: a tie in MaxAmount is Ammo2 (stubs.zs ReadAmmo). GNRC's minigun (belt 150, reserve
+  150) read swapped. The same line in Gun Bonsai VR's HUD (GunBonsaiOffhandVR/rsq/ui/data.zs; its pk3 entry replaced, NOT
+  load-checked: Gun Bonsai is not on the rig).
+- The HUD looks its font, pictures and "is GBOVR loaded" up once, not every frame.
+- The BFG checks its 40 cells again as the shot goes (the charge is 23 tics; an off-hand plasma reload could take cells).
+- weapons/minig/empty has a sound (GNRC's SNDINFO names a file its pack never had): the minigun running dry was silent.
+
+Taken from BD22 VR 2.0.6e (owner 2026-12-05: every row asked; "verify these features work in code before copying"):
+- Reload Gesture (rsq_reload_gesture: Point Down, Shoot / Flick Down), Point Down Angle, SSG Two Shells (rsr_ssg_pair),
+  Shotgun Side Port (rsr_sideport), Dual Reload Gesture (rsq_flick as a row), HUD Ammo Both / Reserve (rsq_hud_ammo, this
+  pack's HUD), the grenade's rows (rsqb_gn_on / quick / face / shoot / shoot_slowmo / slowmo_fast and their sliders), a
+  Voxels page, the menu to BD22 VR's 11-24 standard (sections, short labels, a tip line a row, Test and Debug).
+- FOUND, Reload Gesture: Point Down, Shoot never ran (the gun fired). Its gate is a CustomInventory with no Pickup and no
+  Use state, which CustomInventory.TryPickup refuses, so GiveInventory gave nothing and the gate's layers were never set.
+  Here it is spawned and attached directly (build.py's flick.zs patch); suite09 shows the reload and no shot. BD22 VR's
+  own rsq/flick.zs is the same code: not changed there, told to the owner.
+- FOUND, Recoil: BD22 VR 2.0.6e's own Recoil row is dead (RSQ_Recoil is in no MAPINFO of its pk3). Here it is registered.
+- Voxels page (rsq_vox_weapons, rsq_vox_ammo): each voxel-bound pickup frame has a plain twin sprite (TEXTURES.rsqvox, one
+  patch = the original lump, tools/lib/voxtwin.py); RSQ_VoxPickups wears it while the row is off (tools/lib/voxpick.zs).
+- With the re-sync come BD22 VR's own changes since 2.0.4: per-hand flash / rounds / casings (RSQ_Muzzle.HandGunName),
+  the remembered service lookup (rsvr_lookup.zs), Weapon Condition's spread hook (muzzle.zs "cnd.spread").
+
+Series:
+- RSQ Gun Cards' small card on the off-hand copies and the basics' grenade: MODELDEF.rsqgc, RSQGCOFF, models/rsqgw/gcmc,
+  zscript/rsq/gcsprites.zs, re-keyed from RSQ Grenade's generated copy (tools/lib/guncards.py). Rebuild after
+  GunCards/tools/gen_modelcard.py is rerun. NOT shown on the rig (Gun Cards was not loaded in a run).
+- RSQ Score: both sets' guns and rounds are in its gun table (Score/zscript/rsscore/tools.zs GunClassOf / GunClassOfMissile:
+  pistol, shotgun, rifle, explosive, energy); its pk3 entry replaced and load-checked. They were plain "gun".
+- The rig: weaponsets/rigws/rig.py resets the engine's config before every run (one run's cvars were the next run's start
+  values: the 0.8 "Start With Two Pistols" check failed on that alone).
+
+Suite (this tree): tree c8908fbe8ddd4d37: tools/suite.py ALL PASSED (every weapon; the basics alone and with RSQ Grenade / Melee / Distance Grab; the two
+door-lift checks known-flaky, not gating, as on the 0.8 pk3) and tools/suite09.py ALL PASSED (held trigger, kick while reloading,
+Start With Two Pistols, Reload Gesture, Voxels). GNRC_Reloaded_0.9.pk3, 34089418 bytes, sha256 7ab359adc50c092565288733e245762f0151582f8e1ec7d59d94dcbee23ced0c. It loads with 21 Series pk3s (all of pk3/ but the
+tiers, Gun Bonsai VR and Miniboss, which need their base mods) with no script error; Gun Cards reads this pack's RSQGCOFF.
+Evidence: design/rigtest_2026-12-05_weaponsets/ (the 0.8 pk3's suite on the same rig is there too, as the baseline).
+Not shown: anything in the headset; sounds heard (the rig is muted); the Gun Cards card; SSG Two Shells and the Side Port
+by a robot hand (the hand-reload counts pass with both on); the Dot scope; the minigun's sound fixes.
+
 ## 2026-11-16 0.8 (owner's list 03:44 "all of it", 03:51 answers, version 0.8). Rig only, not headset-confirmed
 Standalone first (owner 03:45): every item works on doom2 + GNRC alone; Series hooks are by name and optional.
 Evidence: design/rigtest_2026-11-16_gnrc/ (filtered logs and frames). README.md (this folder) is the player's page.

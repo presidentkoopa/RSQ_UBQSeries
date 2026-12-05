@@ -57,6 +57,7 @@ class RSQWS_Minigun : RSQWS_Gun
 	int spinLeft;
 	Vector3 prevOffRel;
 	bool havePrevOff;
+	int spinTic;		// the last tic SpinUpdate ran (it does not run while the gun fires)
 	const SPIN_REACH = 9.0;		// map units (about 26 cm) from the barrels
 	const SPIN_LINGER = 20;
 	const SWIPE = 2.5;			// map units a tic (about 2.6 m/s) for a swipe
@@ -88,6 +89,15 @@ class RSQWS_Minigun : RSQWS_Gun
 		let mo = PlayerPawn(Owner);
 		if (!mo || !mo.player)
 			return;
+		// not run last tic (the gun was firing, winding down or away): the hand's old place and what was left of the spin
+		// are stale. They used to count: after a burst with the off hand on the barrels, the first ready tic read the hand's
+		// whole move since before the burst as a swipe and the barrels spun up again by themselves.
+		if (level.maptime - spinTic > 1)
+		{
+			havePrevOff = false;
+			spinLeft = 0;
+		}
+		spinTic = level.maptime;
 		Vector3 rel = mo.OffhandPos - mo.pos;
 		double moved = havePrevOff ? (rel - prevOffRel).Length() : 0;
 		prevOffRel = rel;
@@ -147,7 +157,9 @@ class RSQWS_Minigun : RSQWS_Gun
 	SelectLoop:
 		CHAE A 1 A_Raise;
 		Loop;
-	Deselect:
+	Deselect:	// the off hand's spin loop (channel 7) stops with the gun: switched away or dropped by a dying player in PreSpin, it ran on
+		CHAE A 0 { A_StopSound(7); invoker.spinLeft = 0; }
+	DeselectLoop:
 		CHAE A 1 A_Lower;
 		Loop;
 	Ready:

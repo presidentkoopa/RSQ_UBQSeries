@@ -19,19 +19,21 @@ def alias(t):
 def read(rel): return open(os.path.join(BD, 'zscript', rel), encoding='latin-1').read()
 def port(outdir, patches):
     """patches: {rel: [(old, new, count_expected or None)]} applied after the alias pass. Every edit must hit."""
+    errs = []
     for rel in FILES:
         t = alias(read(rel))
         for old, new, cnt in patches.get(rel, []):
             if isinstance(old, str):
                 n = t.count(old)
-                if n == 0 or (cnt and n != cnt): raise SystemExit('zs_port: %s: %r hits %d (want %s)' % (rel, old[:60], n, cnt))
+                if n == 0 or (cnt and n != cnt): errs.append('zs_port: %s: %r hits %d (want %s)' % (rel, old[:90], n, cnt)); continue
                 t = t.replace(old, new)
             else:
                 t, n = old.subn(new, t)
-                if n == 0 or (cnt and n != cnt): raise SystemExit('zs_port: %s: /%s/ hits %d (want %s)' % (rel, old.pattern[:60], n, cnt))
+                if n == 0 or (cnt and n != cnt): errs.append('zs_port: %s: /%s/ hits %d (want %s)' % (rel, old.pattern[:90], n, cnt))
         p = os.path.join(outdir, 'zscript', rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'w', encoding='latin-1').write(t)
+    if errs: raise SystemExit('\n'.join(errs))
 if __name__ == '__main__':
     import collections
     left = collections.Counter()

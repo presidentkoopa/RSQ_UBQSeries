@@ -567,6 +567,16 @@ class RSP_State play
 
 	bool CanTakeShell(PlayerPawn mo, bool quiet = false)
 	{
+		// 2.0.5n (owner 11-24: "Refuse the shell"): a full gun takes no shell. It used to take one, sound and buzz as if it
+		// loaded, and change nothing. Shells already credited and waiting (RSP_ShellIn) count
+		let fw = mo.player ? mo.player.ReadyWeapon : null;
+		if (fw && fw.Ammo2 && fw.Ammo2 != fw.Ammo1 && fw.Ammo2.MaxAmount > 0
+			&& fw.Ammo2.Amount + mo.CountInv('RSP_ShellIn') >= fw.Ammo2.MaxAmount)
+		{
+			if (!quiet)
+				Log(mo, "the gun is full: no shell taken");
+			return false;
+		}
 		class<Inventory> rc = RSP_Guns.Reserve(gun);
 		if (rc && mo.CountInv(rc) <= 0)
 		{
@@ -587,7 +597,7 @@ class RSP_State play
 		if (RSR.PlayerInt(mo.player, 'rsr_pouch', 0) == 1)
 		{
 			Vector3 op = RSVR_VRHand.OffPos(mo);
-			double below = (mo.player.viewz - op.z) * geo.ps * 100.0 / geo.vu;
+			double below = (RSVR_VRHand.EyeZ(mo, geo.vu, geo.ps) - op.z) * geo.ps * 100.0 / geo.vu;	// 2.0.5n: from the headset
 			if (below < RSP.POUCH_LOW)
 				return false;
 		}
@@ -907,15 +917,31 @@ class RSP_State play
 
 	// ---- drawing (after the psprites tick) ------------------------------------------------------
 
+	// InWait's wait states, found once per gun class (performance, 2026-11-27): Draw asks every tic the gun waits for
+	// the hand (after each shot until the pump is worked), and each ask split the label list and looked up every label
+	// by string. A label's state depends only on the class (p_states.cpp: GetClass()->FindStateByString) and the class
+	// table never changes after loading, so the same states compare the same way. Transient: rebuilt, never saved.
+	transient class<Object> waitCls;
+	transient int waitGun;
+	transient Array<State> waitStates;
+
 	bool InWait(PSprite psp, Weapon w, int i)
 	{
 		if (!psp.CurState)
 			return false;
-		Array<String> list;
-		RSP_Guns.WaitLabels(i).Split(list, " ", TOK_SKIPEMPTY);
-		for (int k = 0; k < list.Size(); k++)
+		if (w.GetClass() != waitCls || i != waitGun)
 		{
-			if (psp.CurState == w.FindStateByString(list[k], true))
+			waitCls = w.GetClass();
+			waitGun = i;
+			waitStates.Clear();
+			Array<String> list;
+			RSP_Guns.WaitLabels(i).Split(list, " ", TOK_SKIPEMPTY);
+			for (int k = 0; k < list.Size(); k++)
+				waitStates.Push(w.FindStateByString(list[k], true));
+		}
+		for (int k = 0; k < waitStates.Size(); k++)
+		{
+			if (psp.CurState == waitStates[k])
 				return true;
 		}
 		return false;
@@ -933,7 +959,7 @@ class RSP_State play
 		{
 			if (shown)
 			{
-				psp.Sprite = Actor.GetSpriteIndex(RSP_Guns.SprGun(i));	// the gun without its pump
+				psp.Sprite = RSR.Spr(RSP_Guns.SprGun(i));	// the gun without its pump
 				psp.Frame = 0;
 			}
 			else

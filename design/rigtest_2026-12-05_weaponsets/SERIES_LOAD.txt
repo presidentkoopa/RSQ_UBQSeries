@@ -1,0 +1,4 @@
+wos with 21 series pk3s: reached MAP01 | error lines 0 [] | ["rsqgc: off-hand guns with a small card (their packs' RSQGCOFF): 9"]
+   series: Controls DistanceGrab FnF GlowInTheDark Grapple Graveyard Grenade GunCards LaserSight Melee Monsters Optimization PlayLog Saber Score ShieldSaw SlowMo TacticalRig VisualRewards Wheel Whip
+gnrc with 21 series pk3s: reached MAP01 | error lines 0 [] | ["rsqgc: off-hand guns with a small card (their packs' RSQGCOFF): 7"]
+   series: Controls DistanceGrab FnF GlowInTheDark Grapple Graveyard Grenade GunCards LaserSight Melee Monsters Optimization PlayLog Saber Score ShieldSaw SlowMo TacticalRig VisualRewards Wheel Whip

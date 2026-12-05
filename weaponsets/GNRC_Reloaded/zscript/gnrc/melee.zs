@@ -77,8 +77,8 @@ class RSQGW_ModChainsaw : RSQGW_Gun replaces Chainsaw
 	SelectLoop:
 		SAWG A 1 A_Raise;
 		Loop;
-	Deselect:
-		SAWG A 0 { A_StopSound(CHAN_BODY); A_StartSound("weapons/chainsaw/lower", CHAN_BODY); }
+	Deselect:	// the running chain's loop too (CHAN_WEAPON): put away or dropped by a dying player mid-cut, it ran on for good
+		SAWG A 0 { A_StopSound(CHAN_WEAPON); A_StopSound(CHAN_BODY); A_StartSound("weapons/chainsaw/lower", CHAN_BODY); }
 	DeselectLoop:
 		SAWG A 1 A_Lower;
 		Loop;

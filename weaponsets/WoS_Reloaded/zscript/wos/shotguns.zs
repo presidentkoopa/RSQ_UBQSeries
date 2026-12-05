@@ -67,10 +67,13 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 	Fire:
 		SHTN A 0
 		{
+			if (invoker.semiHeld)
+				return ResolveState("SemiWait");	// one shot per pull
 			if (CountInv("RSQ_ShotgunWasEmpty") > 0)
 				return ResolveState("RSP_P2");		// loaded from empty and not pumped yet
 			if (!invoker.TakeRound())
 				return RSQWS_Empty();
+			invoker.semiHeld = true;
 			return ResolveState(null);
 		}
 		SHTA B 1 Bright
@@ -108,6 +111,8 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 	AltFire:
 		SHTN A 0
 		{
+			if (invoker.semiHeld)
+				return ResolveState("SemiWait");
 			if (CountInv("RSQ_ShotgunWasEmpty") > 0)
 				return ResolveState("RSP_P2");
 			let c = CVar.GetCVar('rsa_sg_slug', player);
@@ -115,6 +120,7 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 				return ResolveState("Ready");
 			if (!invoker.TakeRound())
 				return RSQWS_Empty();
+			invoker.semiHeld = true;
 			return ResolveState(null);
 		}
 		SHTA B 1 Bright
@@ -332,9 +338,12 @@ class RSQWS_Coachgun : RSQWS_Gun replaces SuperShotgun
 	Fire:
 		SHT2 A 0
 		{
+			if (invoker.semiHeld)
+				return ResolveState("SemiWait");	// one barrel per pull
 			bool both = invoker.Loaded() >= 2;
 			if (!invoker.TakeRound())
 				return RSQWS_Empty();
+			invoker.semiHeld = true;
 			A_StartSound(both ? "weapons/singleR" : "weapons/singleL", both ? 6 : 5);
 			return ResolveState(null);
 		}
@@ -345,9 +354,12 @@ class RSQWS_Coachgun : RSQWS_Gun replaces SuperShotgun
 	AltFire:
 		SHT2 A 0
 		{
+			if (invoker.semiHeld)
+				return ResolveState("SemiWait");
 			if (invoker.Loaded() < 2)
 				return ResolveState("Fire");
 			invoker.TakeRound(2);
+			invoker.semiHeld = true;
 			invoker.bothTic = level.maptime + 1;	// point blank, a kill is a gib (RSQWS_PointBlank)
 			A_StartSound("weapons/kapow", 5);
 			return ResolveState(null);

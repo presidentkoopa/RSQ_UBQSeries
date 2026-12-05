@@ -212,6 +212,18 @@ class RS_Tool play
 	static String GunClassOf(String weapon)
 	{
 		if (weapon.Left(8) ~== "RSQ_Off_") weapon = weapon.Mid(8);   // the off-hand twins are subclasses named RSQ_Off_<Gun>
+		// the weapon sets (weaponsets/: WoS_Reloaded RSQWS_, GNRC_Reloaded RSQGW_; 2026-12-05): their guns by class, so the
+		// gun rows read with them as they do with BD22 VR's and vanilla's (they were plain "gun")
+		if (weapon.Left(6) ~== "RSQWS_" || weapon.Left(6) ~== "RSQGW_")
+		{
+			String g = weapon.Mid(6);
+			if (g ~== "Beretta" || g ~== "1911") return "gun.pistol";
+			if (g ~== "Riotgun" || g ~== "Coachgun" || g ~== "DoubleSG") return "gun.shotgun";
+			if (g ~== "MP40" || g ~== "MachineRifle" || g ~== "ARifle" || g ~== "Minigun") return "gun.rifle";
+			if (g ~== "SaturnV" || g ~== "Rlauncher") return "gun.explosive";
+			if (g ~== "NovaRifle" || g ~== "TITAN" || g ~== "PlasRifle" || g ~== "BFG9K") return "gun.energy";
+			return "";
+		}
 		if (weapon ~== "BrutalPistol" || weapon ~== "BrutalRevolver" || weapon ~== "Revolver" || weapon ~== "Pistol") return "gun.pistol";
 		if (weapon ~== "Shot_Gun" || weapon ~== "SSG" || weapon ~== "AssaultShotgun" || weapon ~== "Shotgun" || weapon ~== "SuperShotgun") return "gun.shotgun";
 		if (weapon ~== "Rifle" || weapon ~== "Machinegun" || weapon ~== "BrutalSMG" || weapon ~== "MiniGun" || weapon ~== "Sniper" || weapon ~== "Chaingun") return "gun.rifle";
@@ -225,6 +237,15 @@ class RS_Tool play
 	// the missiles that name their gun on their own
 	static String GunClassOfMissile(String icn)
 	{
+		// the weapon sets' own rounds (2026-12-05)
+		if (icn.Left(6) ~== "RSQWS_" || icn.Left(6) ~== "RSQGW_")
+		{
+			String m = icn.Mid(6);
+			if (m ~== "SaturnRocket" || m ~== "SaturnTracer" || m ~== "Rocket2" || m ~== "Grenade2") return "gun.explosive";
+			if (m ~== "Plasma" || m ~== "PlasmaShot" || m ~== "NovaBall" || m ~== "Nova" || m ~== "HyperNova" || m ~== "RotaryPlasma") return "gun.energy";
+			return "";
+		}
+		if (icn ~== "RSQ_M203Grenade") return "gun.explosive";   // the Maschine Rifle's underbarrel round (WoS_Reloaded)
 		if (icn.Left(6) ~== "Rocket" || icn ~== "VanillaCyberRocket" || icn ~== "ShortGrenade" || icn ~== "GrenadeMissile" || icn.Left(7) ~== "Nuclear" || icn ~== "SpawnedExplosionNuke") return "gun.explosive";
 		if (icn.Left(10) ~== "PlasmaBall" || icn.Left(3) ~== "BFG" || icn.Left(7) ~== "Railgun" || icn.Left(7) ~== "Unmaker") return "gun.energy";
 		if (icn.Left(12) ~== "Flamethrower" || icn.Left(7) ~== "Burning") return "gun.fire";

@@ -80,8 +80,8 @@ class RSQ_RocketLock : EventHandler
 			let p = players[n];
 			let mo = p.mo;
 			let w = p.ReadyWeapon;
-			bool on = true &&	// this pack: the Saturn V's alt fire is always the lock-on (SPEC)
-				 w && RSQ_Alias.BD(w) == 'Rocket_Launcher' && p.playerstate == PST_LIVE && mo.health > 0;	// (no LegenDoom mode here)	// LD mode (round 3): a Seeker rocket launcher's lock-on stands down
+			let c = CVar.GetCVar('rsa_rl_lock', p);
+			bool on = c && c.GetBool() && w && RSQ_Alias.BD(w) == 'Rocket_Launcher' && p.playerstate == PST_LIVE && mo.health > 0;	// (no LegenDoom mode here)	// LD mode (round 3): a Seeker rocket launcher's lock-on stands down
 			if (!on)
 			{
 				if (locks[n].Size() || salvo[n].Size())
@@ -164,6 +164,9 @@ class RSQ_RocketLock : EventHandler
 		int seen = 0;
 		double nearAng = 999;
 		String nearWhat = "";
+		// (performance, 2026-11-27) nearWhat is only ever printed by the log below, and building it cost a String.Format and
+		// a CheckSight for every monster nearer the line than the last one; it is built only when that log can print
+		bool logs = Logs(mo.player) && Level.maptime % 10 == 0;
 		let it = BlockThingsIterator.CreateFromPos(from.x, from.y, from.z - RANGE, RANGE * 2.0, RANGE, false);
 		while (it.Next())
 		{
@@ -181,7 +184,8 @@ class RSQ_RocketLock : EventHandler
 			if (ang < nearAng)
 			{
 				nearAng = ang;
-				nearWhat = String.Format("%s %.0f units sight %d", t.GetClassName(), dist, mo.CheckSight(t, SF_IGNOREVISIBILITY));
+				if (logs)
+					nearWhat = String.Format("%s %.0f units sight %d", t.GetClassName(), dist, mo.CheckSight(t, SF_IGNOREVISIBILITY));
 			}
 			if (ang >= bestAng || !mo.CheckSight(t, SF_IGNOREVISIBILITY))
 				continue;
@@ -190,7 +194,7 @@ class RSQ_RocketLock : EventHandler
 		}
 		if (!best)
 		{
-			if (Logs(mo.player) && Level.maptime % 10 == 0)
+			if (logs)
 				Console.Printf("RSQ rlock t%d: holding, nothing within %.0f deg: %d monsters in range, nearest %.0f deg off (%s)", Level.maptime, cone, seen, nearAng, nearWhat);
 			return;
 		}

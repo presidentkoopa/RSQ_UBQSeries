@@ -7,7 +7,52 @@
 // (Chambered: one in the chamber, so an empty gun fills to one less) and whether the hand racks it after empty
 // (Racks). Pump, break-open and the underbarrel are in their own subclasses (pump.zs, breakopen.zs, m203.zs).
 
-class RSQWS_Kicking : Inventory { Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; } }
+// The Quick Kick's token. A gun in its ready loop takes it the tic it is given and runs its own kick (DoKick). A gun
+// that is busy (a reload, a shot, a charge) cannot: the key used to wait for it, so a kick pressed during a hand reload
+// landed seconds later, when the reload ended (SPEC: "BD's quick kick, usable any time"). Now, not taken within WAIT tics, the leg kicks by itself (the same hit,
+// from the player; the gun goes on with what it was doing): the kick works any time a gun is up.
+class RSQWS_Kicking : Inventory
+{
+	const WAIT = 2;		// tics the gun has to take it
+	const WIND = 3;		// the swing before the hit, as DoKick's
+	int age;
+	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; }
+
+	// the leg's hit, from the player: RSQWS_KickMix.RSQWS_KickHit's numbers (2 x 5-15, berserk x10, 96 units, 112 in the air)
+	static void Leg(PlayerPawn mo)
+	{
+		if (!mo || !mo.player || mo.health <= 0)
+			return;
+		int dmg = 2 * random(5, 15);
+		if (mo.FindInventory('PowerStrength', true)) dmg *= 10;
+		bool air = !mo.player.onground && mo.vel.z != 0;
+		double range = air ? 112 : 96;
+		FTranslatedLineTarget t;
+		double pitch = mo.AimLineAttack(mo.angle, range, t, 0., ALF_CHECK3D);
+		class<Actor> puff = 'RSQWS_FootPuff';	// WoS's own (its damage type and thud)
+		mo.LineAttack(mo.angle, range, pitch, dmg, GetDefaultByType(puff).DamageType, puff, LAF_ISMELEEATTACK, t);
+		mo.A_RadiusThrust(5000, 64, RTF_NOIMPACTDAMAGE | RTF_NOTMISSILE);
+	}
+
+	override void DoEffect()
+	{
+		Super.DoEffect();
+		let mo = PlayerPawn(Owner);
+		if (!mo || !mo.player || mo.health <= 0)
+		{
+			Destroy();
+			return;
+		}
+		age++;
+		if (age == WAIT + 1)
+			mo.A_StartSound("weapons/foot/swing", CHAN_AUTO);
+		if (age >= WAIT + 1 + WIND)
+		{
+			Leg(mo);
+			Destroy();
+		}
+	}
+}
 
 // BD's quick kick (a key, any time a WoS weapon is up), shared by the guns and the Knuckles (a Fist: RSQ Melee punches
 // with it), so it is a mixin, not a base class.
@@ -65,6 +110,7 @@ class RSQWS_Gun : Weapon abstract
 	bool chambered;		// a round in the chamber: empty, the magazine takes one less (WoS's 10 / 11)
 	bool racks;			// emptied, the hand reload ends with the slide / bolt / handle (RSR_Charge)
 	bool semiOption;	// "Pistol Semi Auto" (rsa_pistol_semi) applies to this gun
+	bool semiHeld;		// fired this pull: no shot from this hand until its trigger is let go (SemiWait)
 	property Chambered: chambered;
 	property Racks: racks;
 	property SemiOption: semiOption;
@@ -84,6 +130,36 @@ class RSQWS_Gun : Weapon abstract
 		RSQWS_Gun.Chambered true;
 		RSQWS_Gun.Racks false;
 		RSQWS_Gun.SemiOption false;
+	}
+
+	// ---------------------------------------------------------------- loaded on first pickup (as GNRC_Reloaded 0.8, item 7)
+	// WoS's player classes load every magazine with StartItems, so a gun picked up with another mod's player class came
+	// empty. The gun loads itself the first time this player gets it: its magazine (Ammo2) did not exist in the inventory
+	// yet (with this pack's own classes it always does, so nothing changes there). The off-hand copies are loaded by the
+	// dual script (RSQ_Dual.GiveCopy).
+	override void AttachToOwner(Actor other)
+	{
+		bool had = other != null && AmmoType2 != null && other.FindInventory(AmmoType2) != null;
+		Super.AttachToOwner(other);
+		String cn = GetClassName();
+		if (had || !Ammo2 || bOffhandWeapon || cn.Left(8) == "RSQ_Off_")
+			return;
+		Ammo2.Amount = max(Ammo2.Amount, Cap());
+	}
+
+	// ---------------------------------------------------------------- one shot per pull (as GNRC_Reloaded 0.8, item 4)
+	// QuestZDoom 17.3 drops +WEAPON.NOAUTOFIRE (RSQWS_TriggerHeld, handler.zs, puts the main hand right): a held trigger
+	// fired the Coach Gun's second barrel and then broke it open, and fired the Riot Gun again after every pump. A gun
+	// that fires once per pull marks the pull (semiHeld); its Fire / AltFire go to SemiWait while that hand's trigger is
+	// still held. Let go, the mark goes (DoEffect runs in the pawn's Tick, ahead of the weapons).
+	override void DoEffect()
+	{
+		Super.DoEffect();
+		if (!semiHeld || !Owner || !Owner.player)
+			return;
+		int held = bOffhandWeapon ? (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK) : (BT_ATTACK | BT_ALTATTACK);
+		if (!(Owner.player.cmd.buttons & held))
+			semiHeld = false;
 	}
 
 	// ---------------------------------------------------------------- ammo
@@ -269,6 +345,15 @@ class RSQWS_Gun : Weapon abstract
 				// get invalid state Ready from actor RSQWS_Gun"): after a dry click the gun hung, out of its states, for good.
 		"####" "#" 8;
 		"####" "#" 0 A_Jump(256, "Ready");
+	SemiWait:	// one shot per pull: the trigger is still held from the last one
+		"####" "#" 1
+		{
+			if (!invoker.semiHeld)
+				return ResolveState("Ready");
+			A_WeaponReady(WRF_NOFIRE | WRF_NOBOB);
+			return ResolveState(null);
+		}
+		Loop;
 
 	}
 }

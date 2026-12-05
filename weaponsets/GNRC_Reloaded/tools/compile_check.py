@@ -1,7 +1,7 @@
 """Pack a pk3 tree and load it once on the QZD 17.3 rig: prints every script error with its message.
 usage: compile_check.py <tree dir> [extra pk3 ...]   (a compile check, not a test: nothing here says anything works)"""
 import sys, os, re, zipfile, tempfile
-RIG = os.environ.get('RSQ_RIG', '/home/claude/presidentkoopa/rsq_meshturbator/rig')
+RIG = os.environ.get('RSQ_RIG') or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'rigws')	# weaponsets/rigws: this repo's tools/rig (QuestZDoom 17.3), on doom2.wad
 sys.path.insert(0, RIG)
 import rig
 tree = sys.argv[1]

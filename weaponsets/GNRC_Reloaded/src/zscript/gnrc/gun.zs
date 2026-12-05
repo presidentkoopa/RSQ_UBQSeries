@@ -8,7 +8,51 @@
 // Ammo: Ammo1 = the reserve, Ammo2 = the rounds in the gun (GNRC has them the other way round; the numbers are GNRC's).
 // No ACS, none of Led's options (owner): GNRC's ACS option reads are their defaults.
 
-class RSQGW_Kicking : Inventory { Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; } }
+// The Quick Kick's token. A gun in its ready loop takes it the tic it is given and runs its own kick (DoKick). A gun
+// that is busy (a reload, a shot, a charge) cannot: the key used to wait for it, so a kick pressed during a hand reload
+// landed seconds later, when the reload ended. Now, not taken within WAIT tics, the leg kicks by itself (the same hit,
+// from the player; the gun goes on with what it was doing): the kick works any time a gun is up.
+class RSQGW_Kicking : Inventory
+{
+	const WAIT = 2;		// tics the gun has to take it
+	const WIND = 3;		// the swing before the hit, as DoKick's
+	int age;
+	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; }
+
+	// the leg's hit, from the player: RSQGW_KickMix.RSQGW_KickHit's numbers (2 x 5-15, berserk x10, 96 units, 112 in the air)
+	static void Leg(PlayerPawn mo)
+	{
+		if (!mo || !mo.player || mo.health <= 0)
+			return;
+		int dmg = 2 * random(5, 15);
+		if (mo.FindInventory('PowerStrength', true)) dmg *= 10;
+		bool air = !mo.player.onground && mo.vel.z != 0;
+		double range = air ? 112 : 96;
+		FTranslatedLineTarget t;
+		double pitch = mo.AimLineAttack(mo.angle, range, t, 0., ALF_CHECK3D);
+		mo.LineAttack(mo.angle, range, pitch, dmg, 'Melee', 'RSQGW_KickPuff', LAF_ISMELEEATTACK, t);
+		mo.A_RadiusThrust(5000, 64, RTF_NOIMPACTDAMAGE | RTF_NOTMISSILE);
+	}
+
+	override void DoEffect()
+	{
+		Super.DoEffect();
+		let mo = PlayerPawn(Owner);
+		if (!mo || !mo.player || mo.health <= 0)
+		{
+			Destroy();
+			return;
+		}
+		age++;
+		if (age == WAIT + 1)
+			mo.A_StartSound("swing", CHAN_AUTO);
+		if (age >= WAIT + 1 + WIND)
+		{
+			Leg(mo);
+			Destroy();
+		}
+	}
+}
 
 // the quick kick, shared by the guns and the fists (a Fist: RSQ Melee punches with it), so it is a mixin. The kick is
 // the leg's: the gun stays as it is in the hand (no kick frames in VR). WoS_Reloaded's kick numbers (2*random(5,15),

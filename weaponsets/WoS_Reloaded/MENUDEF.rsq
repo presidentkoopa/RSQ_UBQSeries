@@ -1,30 +1,28 @@
-// RS VR hands and real reload (zscript/rsq, zscript/rsr), in BD22 VR's menu style: a list of options, no help text.
+// Weapons of Saturn VR options, to BD22 VR's menu standard (owner 2026-11-24, taken up here 2026-12-05): BD22's own style. Short
+// labels, On / Off, no prose on the page. The main page holds the choices a player makes; sliders and debug switches are
+// on "Test and Debug" (RSR_Debug). Each row has one "// tip:" line above it (for a later tooltip pass).
 // Only options that do something in this build are listed.
 AddOptionMenu "OptionsMenu"
 {
 	Submenu "Weapons of Saturn VR", "RSQ_Options"
 }
-
-OptionValue "RSR_ReloadMode"
+OptionValue "RSQ_ReloadGesture"
 {
-	1, "VR"
-	0, "Stock"
+	0, "Point Down, Shoot"
+	1, "Flick Down"
 }
-
 OptionValue "RSR_GrabWith"
 {
-	0, "Off-hand trigger"
-	1, "Off-hand grip"
-	2, "Use key"
+	0, "Trigger"
+	1, "Grip"
+	2, "Use Key"
 }
-
 OptionValue "RSR_Pouch"
 {
-	0, "Anywhere, 20 cm from the gun"
-	1, "Low, 40 cm below the eyes"
-	2, "Tactical Rig's pouch"
+	0, "Anywhere"
+	1, "Low"
+	2, "Rig Pouch"
 }
-
 OptionValue "RSR_ShellCredit"
 {
 	1, "1"
@@ -32,89 +30,194 @@ OptionValue "RSR_ShellCredit"
 	3, "3"
 	4, "4"
 }
-
 OptionValue "RSQ_Ballistics"
 {
-	0, "Stock (WoS)"
+	0, "Stock"
 	1, "Low"
 	2, "Max"
 }
-
 OptionValue "RSQ_PumpSpread"
 {
 	0, "Stock"
 	1, "Enhanced"
 }
-
+OptionValue "RSQ_HudAmmo"
+{
+	0, "Both"
+	1, "Reserve"
+}
+OptionValue "RSQ_ScopeMode"
+{
+	0, "Dot"
+	1, "3x"
+}
 OptionValue "RSM_Ammo"
 {
-	1, "RSQ Grenades"
 	0, "Rockets"
+	1, "Grenades"
 }
-
 OptionValue "RSQ_HandTone"
 {
-	0, "As drawn"
+	0, "As Drawn"
 	1, "Porcelain"
 	2, "Fair"
 	3, "Light"
 	4, "Olive"
 	5, "Tan"
-	6, "Medium brown"
+	6, "Medium Brown"
 	7, "Brown"
-	8, "Dark brown"
-	9, "Deep brown"
+	8, "Dark Brown"
+	9, "Deep Brown"
 	10, "Ebony"
-	11, "Undead grey"
+	11, "Undead Grey"
 	12, "Green"
 	13, "Blue"
 	14, "Purple"
-	15, "Demon red"
+	15, "Demon Red"
 	16, "Gold"
-	17, "Black glove"
+	17, "Black Glove"
 }
-
 OptionMenu "RSQ_Options"
 {
-	Title "WEAPONS OF SATURN VR 0.8"
+	Title "WEAPONS OF SATURN VR 0.9"
+	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
+	// tip: Recolours the VR hands.
 	Option "Hand Skin Tone", "rsq_hand_tone", "RSQ_HandTone"
-	Option "Punches (jab, hook, uppercut)", "rsqb_punch", "OnOff"
-	Option "Reloading", "rsr_reload", "RSR_ReloadMode"
-	Option "Grab ammo with", "rsr_grab_with", "RSR_GrabWith"
-	Option "New magazine from", "rsr_pouch", "RSR_Pouch"
-	Option "Shotgun Shells Per Insert", "rsr_shell_credit", "RSR_ShellCredit"
-	Slider "Reload assist", "rsr_assist", 0.5, 3.0, 0.1
-	Option "Pistol Semi Auto", "rsa_pistol_semi", "OnOff"
-	Option "Butt Strike", "rsqws_butt", "OnOff"
-	Option "Pump Shotgun Spread", "rsq_pump_spread", "RSQ_PumpSpread"
-	Option "Shotgun Slugshot Alt Fire", "rsa_sg_slug", "OnOff"
-	Option "Rifle Underbarrel Ammo", "rsm_ammo", "RSM_Ammo"
-	Option "Ballistics", "rsq_ballistics", "RSQ_Ballistics"
-	Option "True Bullets", "sv_rsq_true_bullets", "OnOff"
-	Slider "True Bullet Speed", "sv_rsq_round_speed", 20, 900, 10, 0
-	Slider "Two-Hand Spread", "sv_rsq_twohand_spread", 0.0, 1.0, 0.05, 2
-	Option "Two-Hand Tightens Shotguns", "sv_rsq_twohand_shotguns", "OnOff"
-	Option "Two-Hand Grip (engine)", "vr_two_handed_weapons", "OnOff"
-	Submenu "Dual Options", "RSQ_DualOptions"
-	Option "Remove HUD Health and Armor", "rsq_hud_nohp", "OnOff"
+	// tip: Shows the magazine and the reserve on the HUD, or the reserve only.
+	Option "HUD Ammo", "rsq_hud_ammo", "RSQ_HudAmmo"
+	// tip: Takes the ammo counts off the HUD.
 	Option "Remove HUD Ammo", "rsq_hud_noammo", "OnOff"
-	Option "Real Casing Models", "rsq_casing_models", "OnOff"
-	Slider "Casing Size", "rsq_casing_size", 0.5, 2.5, 0.1, 1
+	// tip: Takes health and armour off the HUD; the face stays.
+	Option "Remove HUD Health", "rsq_hud_nohp", "OnOff"
 	StaticText " "
-	Submenu "Reload: tuning and debug", "RSR_Debug"
+	StaticText "Reloading", 1
+	// tip: Reload by hand in VR; Off uses the gun's own reload on the reload button.
+	Option "VR Reloading", "rsr_reload", "OnOff"
+	// tip: Point the gun down and pull its trigger to reload, or flick it down (the old way).
+	Option "Reload Gesture", "rsq_reload_gesture", "RSQ_ReloadGesture"
+	// tip: Which button the off hand uses to take hold of ammo.
+	Option "Grab Ammo With", "rsr_grab_with", "RSR_GrabWith"
+	// tip: Where a new magazine is taken from: anywhere near the gun, low by the belt, or RSQ Tactical Rig's pouch.
+	Option "Magazine From", "rsr_pouch", "RSR_Pouch"
+	// tip: How many shells one insert loads into a shotgun.
+	Option "Shells Per Insert", "rsr_shell_credit", "RSR_ShellCredit"
+	// tip: With both barrels empty, the double barrel takes two shells at once.
+	Option "SSG Two Shells", "rsr_ssg_pair", "OnOff"
+	// tip: The pump shotgun also takes shells through its ejection port.
+	Option "Shotgun Side Port", "rsr_sideport", "OnOff"
+	// tip: With a gun in each hand, a reload gesture reloads that gun.
+	Option "Dual Reload Gesture", "rsq_flick", "OnOff"
+	StaticText " "
+	StaticText "Combat", 1
+	// tip: Shots fly as real rounds; Off uses the mod's own instant hitscan.
+	Option "True Bullets", "sv_rsq_true_bullets", "OnOff"
+	// tip: Shot effects and sounds; Stock is the mod's own.
+	Option "Ballistics", "rsq_ballistics", "RSQ_Ballistics"
+	// tip: A real jab, hook or uppercut with a free fist lands a hit.
+	Option "VR Punching", "rsqb_punch", "OnOff"
+	// tip: Weapons change at once, with no raise or lower.
+	Option "Instant Switch", "rsq_instant_switch", "OnOff"
+	StaticText " "
+	StaticText "Weapons", 1
+	// tip: The pistols fire one shot per trigger pull.
+	Option "Pistol Semi Auto", "rsa_pistol_semi", "OnOff"
+	// tip: The Riot Gun's alt fire shoots a slug.
+	Option "Shotgun Slug", "rsa_sg_slug", "OnOff"
+	// tip: The Saturn V's alt fire locks on to up to three enemies.
+	Option "Rocket Lock-On", "rsa_rl_lock", "OnOff"
+	// tip: What a hand-loaded round for the Maschine Rifle's launcher costs.
+	Option "Rifle Grenade Ammo", "rsm_ammo", "RSM_Ammo"
+	// tip: The Nova Rifle's sight: a dot or the 3x scope.
+	Option "Nova Rifle Scope", "rsq_scope2_railgun", "RSQ_ScopeMode"
+	// tip: Both hands on a long gun: drive the stock forward to strike.
+	Option "Butt Strike", "rsqws_butt", "OnOff"
+	// tip: The pump shotgun's pellet spread: the mod's own or tighter.
+	Option "Pump Spread", "rsq_pump_spread", "RSQ_PumpSpread"
+	// tip: Firing kicks the gun in your hand; the aim never moves.
+	Option "Recoil", "rsqws_recoil", "OnOff"
+	StaticText " "
+	StaticText "Bullets", 1
+	// tip: Two-hand steadying also tightens shotgun pellet patterns.
+	Option "Two-Hand Shotguns", "sv_rsq_twohand_shotguns", "OnOff"
+	// tip: QuestZDoom's own two-handed grip switch (the same one as in VR Options).
+	Option "Two-Hand Grip", "vr_two_handed_weapons", "OnOff"
+	StaticText " "
+	StaticText "Grenades", 1
+	// tip: The hand grenade: pull the pin, throw it with your arm.
+	Option "VR Throwing", "rsqb_gn_on", "OnOff"
+	// tip: The Quick Grenade key throws one without drawing it.
+	Option "Quick Grenade", "rsqb_gn_quick", "OnOff"
+	// tip: Hold a grenade at your mouth with the trigger to pull the pin with your teeth.
+	Option "Pin With Teeth", "rsqb_gn_face", "OnOff"
+	// tip: A shot passing near a thrown grenade sets it off.
+	Option "Shoot Grenades", "rsqb_gn_shoot", "OnOff"
+	// tip: Thrown grenades can be shot only while slow motion is on (RSQ SlowMo).
+	Option "Slow Motion Only", "rsqb_gn_shoot_slowmo", "OnOff"
+	// tip: In slow motion a thrown grenade moves faster than the world (RSQ SlowMo).
+	Option "Slow Motion Boost", "rsqb_gn_slowmo_fast", "OnOff"
+	StaticText " "
+	StaticText "Casings", 1
+	// tip: Spent casings are drawn as 3D models.
+	Option "Casing Models", "rsq_casing_models", "OnOff"
+	StaticText " "
+	// tip: Which guns you can hold one of in each hand.
+	Submenu "Dual Wield", "RSQ_DualOptions"
+	// tip: Which pickups are drawn as voxels.
+	Submenu "Voxels", "RSQ_VoxelOptions"
+	StaticText " "
+	// tip: The fine-tuning sliders and the debug switches.
+	Submenu "Test and Debug", "RSR_Debug"
 }
-
 OptionMenu "RSR_Debug"
 {
-	Title "RELOAD: TUNING AND DEBUG"
-	Option "Show the capture zones", "rsr_assist_debug", "OnOff"
-	Option "Print each reload step", "rsr_debug", "OnOff"
+	Title "TEST AND DEBUG"
+	StaticText "Reloading", 1
+	// tip: Scales how close the hand must be for each reload step; higher is easier.
+	Slider "Reload Assist", "rsr_assist", 0.5, 3.0, 0.1
+	// tip: How far below your view a gun must point to count as off-screen (degrees).
+	Slider "Point Down Angle", "rsq_offscreen_deg", 40, 85, 1, 0
+	StaticText " "
+	StaticText "Bullets", 1
+	// tip: How fast true bullets fly (map units a tic; 80 is the standard).
+	Slider "True Bullet Speed", "sv_rsq_round_speed", 20, 900, 10, 0
+	// tip: Spread is multiplied by this while the off hand steadies the gun; 1 is the mod's own.
+	Slider "Two-Hand Spread", "sv_rsq_twohand_spread", 0.0, 1.0, 0.05, 2
+	StaticText " "
+	StaticText "Grenades", 1
+	// tip: How close to your mouth the grenade must be to pull the pin (metres).
+	Slider "Mouth Reach (m)", "rsqb_gn_mouth_r", 0.05, 0.30, 0.01, 2
+	// tip: How far the grenade must leave your mouth before the teeth can pull again (metres).
+	Slider "Teeth Rearm (m)", "rsqb_gn_face_far", 0.30, 1.50, 0.01, 2
+	// tip: How long the grenade must stay at your mouth (tics).
+	Slider "Teeth Hold (tics)", "rsqb_gn_face_hold", 2, 40, 1, 0
+	// tip: How close a shot must pass to set off a thrown grenade (metres).
+	Slider "Shot Reach (m)", "rsqb_gn_shot_r", 0.10, 0.35, 0.01, 2
+	// tip: How far a grenade's speed in slow motion goes towards real speed.
+	Slider "Slow Motion Speed", "rsqb_gn_slowmo_speed", 0.0, 1.0, 0.05, 2
+	StaticText " "
+	StaticText "Casings", 1
+	// tip: The size of the spent casing models.
+	Slider "Casing Size", "rsq_casing_size", 0.5, 2.5, 0.1, 1
+	StaticText " "
+	StaticText "Debug", 1
+	// tip: Shows the zones the hand must reach during a reload.
+	Option "Show Capture Zones", "rsr_assist_debug", "OnOff"
+	// tip: Prints each reload step and every key code to the console.
+	Option "Print Reload Steps", "rsr_debug", "OnOff"
+}
+OptionMenu "RSQ_VoxelOptions"
+{
+	Title "VOXELS"
+	// tip: Weapon pickups are drawn as voxels; Off draws the mod's own sprites.
+	Option "Weapons", "rsq_vox_weapons", "OnOff"
+	// tip: Ammo pickups are drawn as voxels; Off draws the mod's own sprites.
+	Option "Ammo", "rsq_vox_ammo", "OnOff"
 }
 
 OptionMenu "RSQ_DualOptions"
 {
-	Title "DUAL OPTIONS"
+	Title "DUAL WIELD"
 	Option "Start With Two Pistols", "rsq_dual_start", "OnOff"
 	Option "Handgun", "rsq_dual_0", "OnOff"
 	Option "1911", "rsq_dual_1", "OnOff"

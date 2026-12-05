@@ -239,7 +239,7 @@ class RSB abstract
 			psp.y = WEAPONTOP;
 			psp.oldy = WEAPONTOP;
 		}
-		psp.Sprite = Actor.GetSpriteIndex(spr);
+		psp.Sprite = RSR.Spr(spr);
 		psp.Frame = frame;
 	}
 }
@@ -360,7 +360,7 @@ class RSB_State play
 
 	void Buzz(PlayerPawn mo)
 	{
-		mo.SpawnPlayerMissile('RSVR_Buzz', mo.angle, noautoaim: true, aimflags: ALF_ISOFFHAND);
+		RSVR_Hand.Buzz(mo, true);	// 2.0.4t: through RSQ Accessibility's Rumble Backup when it is on (melee.zs)
 	}
 
 	// ---- input
@@ -507,7 +507,7 @@ class RSB_State play
 		if (RSB.PlayerInt(mo.player, 'rsr_pouch', 0) == 1)
 		{
 			Vector3 op = RSVR_VRHand.OffPos(mo);
-			double below = (mo.player.viewz - op.z) * ps * 100.0 / vu;
+			double below = (RSVR_VRHand.EyeZ(mo, vu, ps) - op.z) * ps * 100.0 / vu;	// 2.0.5n: from the headset
 			if (below < RSB.POUCH_LOW)
 				return false;
 		}
@@ -1096,7 +1096,7 @@ class RSB_State play
 		if (active && psp && psp.CurState == w.FindState("RSB_Wait"))
 		{
 			// the gun without its hinged part and rounds: they are on their own layers
-			psp.Sprite = Actor.GetSpriteIndex(RSB_Guns.SprGun(gun));
+			psp.Sprite = RSR.Spr(RSB_Guns.SprGun(gun));
 			psp.Frame = 0;
 		}
 		let parts = RSB_GunParts(mo.FindInventory('RSB_GunParts'));
