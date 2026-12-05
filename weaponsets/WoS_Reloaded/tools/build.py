@@ -606,6 +606,7 @@ def to_folder():
         p = os.path.join(ROOT, rel)
         if rel and os.path.isfile(p): os.remove(p)
     for rel in new:
+        if rel == 'README.md' and os.path.exists(os.path.join(ROOT, rel)): continue	# the folder's README is the repo's page (title art, anchors); the pack's plain one is src/README.md
         p = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(p), exist_ok=True); shutil.copyfile(os.path.join(TREE, rel), p)
     open(man, 'w').write('\n'.join(new) + '\n')
     print('pack files in the set folder:', len(new))
