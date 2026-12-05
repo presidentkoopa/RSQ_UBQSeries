@@ -97,6 +97,16 @@ class RS_Rows play
 		if (s.Left(8) ~== "RSQ_Off_") s = s.Mid(8);
 		return s;
 	}
+	// THE WEAPON SETS' GUNS AS THE GUN THEY PLAY (2026-12-05): the rows below that pay one gun more or less name BD22's or
+	// Doom's class. The double barrels (WoS Reloaded's RSQWS_Coachgun, GNRC Reloaded's RSQGW_DoubleSG, and their RSQ_Off_
+	// copies, as Gun gives them) play as BD22's SSG, the two BFGs (WoS's RSQWS_TITAN, GNRC's RSQGW_BFG9K) as Doom's
+	// BFG9000; any other gun is itself. By name: nothing of a set is linked.
+	static String Role(String g)
+	{
+		if (g ~== "RSQWS_Coachgun" || g ~== "RSQGW_DoubleSG") return "SSG";
+		if (g ~== "RSQWS_TITAN" || g ~== "RSQGW_BFG9K") return "BFG9000";
+		return g;
+	}
 	// one blow from full: the victim's health before the killing blow was its spawn health or more
 	static bool OneBlow(RS_ScoreEvent ev) { return ev.healthBefore >= ev.victimSpawnHealth && ev.victimSpawnHealth > 0; }
 	// the shot's line against the head's facing, degrees (No-Look's math)
@@ -363,7 +373,7 @@ class RS_Row_MultiKill : RS_ScoreBonus
 	static double Per(RS_ScoreEvent ev, String tool)
 	{
 		String pre = RS_Tool.Prefix(tool);
-		String g = RS_Rows.Gun(ev);
+		String g = RS_Rows.Role(RS_Rows.Gun(ev));
 		if (pre == "grenade") return 0.2;
 		if (tool == "gun.shotgun") return g ~== "SSG" ? 0.35 : 0.3;
 		if (tool == "gun.rifle") return g ~== "Sniper" ? 0.5 : 0.15;

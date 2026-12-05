@@ -5793,18 +5793,33 @@ class wr_Rig : EventHandler
 		return w != null && w.FindState('AltFire') != null;
 	}
 
+	// RSQ (2026-12-05): THE WEAPON SETS' GUNS (WoS Reloaded RSQWS_, GNRC Reloaded RSQGW_, and their RSQ_Off_ copies) are
+	// magazine guns WITH an alt fire. Each keeps its loaded rounds in Ammo2, a magazine class of its own (WoS
+	// og_actors.gen.zs RSQWS_9mm / _Magazine / _LoadedShell..., GNRC ammo.zs RSQGW_PistolMag / _RifleMag...), refilled from
+	// Ammo1, and its alt fire (a kick, the charge shot, the lock-on, the M203, a mode switch) never has a pile of its own:
+	// the alt-fire test above read every one of them as a second-ammo gun, the reserve as "loaded". By class name, so the
+	// ring loads without a set.
+	clearscope static bool setGun(Weapon w)
+	{
+		if (w == null) return false;
+		String n = w.GetClassName();
+		if (n.Left(8) ~== "RSQ_Off_") n = n.Mid(8);
+		String pre = n.Left(6);
+		return pre ~== "RSQWS_" || pre ~== "RSQGW_";
+	}
+
 	// Ammo2 as a magazine: a second pile, no alt fire to spend it, and a
 	// capacity meaningfully smaller than the reserve it is drawn from.
 	private static bool hasMagazine(Weapon w)
 	{
 		if (w == null || w.Ammo2 == null || w.Ammo2 == w.Ammo1) return false;
-		if (hasAltFire(w)) return false;
+		if (hasAltFire(w) && !setGun(w)) return false;
 		return true;
 	}
 
 	private static bool hasSecondAmmo(Weapon w)
 	{
-		return w != null && w.Ammo2 != null && w.Ammo2 != w.Ammo1 && hasAltFire(w);
+		return w != null && w.Ammo2 != null && w.Ammo2 != w.Ammo1 && hasAltFire(w) && !setGun(w);
 	}
 
 	// What the bezel reads. "24" normally, "24|3" when alt fire has its own

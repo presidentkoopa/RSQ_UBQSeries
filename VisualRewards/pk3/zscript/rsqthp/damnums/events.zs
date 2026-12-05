@@ -157,8 +157,10 @@ class RSQTHP_DamNumHandler : EventHandler
 		int ovr = killed ? e.Damage - before : 0;           // how far past zero the killing hit went
 		bool head = IsHead(e);
 		bool crit = CritOn(a);
-		int ti = types.Find(e.DamageType);
-		if (ti == types.Size()) types.Push(e.DamageType);
+		Name ct = e.DamageType;                              // the type that colours it (a weapon set's hit: SetGunType)
+		if (ct == 'None' || ct == 'Normal') { Name st = SetGunType(e.Inflictor, e.DamageSource); if (st != 'None') ct = st; }
+		int ti = types.Find(ct);
+		if (ti == types.Size()) types.Push(ct);
 		int i = rsqthp_dmg_spray ? who.Size() : who.Find(a);
 		if (i == who.Size())
 		{
@@ -476,6 +478,45 @@ class RSQTHP_DamNumHandler : EventHandler
 			return 10;
 		}
 		return 0;                                       // bullets and the rest: white
+	}
+
+	// THE WEAPON SETS' HITS (WoS Reloaded RSQWS_, GNRC Reloaded RSQGW_; 2026-12-05). Their guns deal no damage type of their
+	// own (every puff, rocket and plasma ball is 'None'; only WoS's Nova splash says BFGSplash), so by damage type every
+	// hit read as a bullet. A hit with no type is named, for its colour only, by its round (the sets' rockets, grenades,
+	// plasma and Novas, by class name: WoS og_actors.gen.zs / heavy.zs, GNRC heavy.zs / rifle.zs) or, for a hitscan (its
+	// puff) or a hit with no inflictor, by the set gun in the shooter's hand: the riot guns and double barrels fire shells.
+	// By name: nothing of a set is linked, and without one nothing matches ('None' back).
+	static Name SetGunType(Actor inf, Actor src)
+	{
+		String n = "";
+		if (inf) n = inf.GetClassName();                     // a Name converts to a String on assignment
+		String pre = n.Left(6);
+		if (pre ~== "RSQWS_" || pre ~== "RSQGW_" || n ~== "RSQ_M203Grenade")
+		{
+			String m = n.Mid(6);
+			if (m ~== "SaturnRocket" || m ~== "SaturnTracer" || m ~== "Rocket2" || m ~== "Grenade2" || n ~== "RSQ_M203Grenade") return 'Explosive';
+			if (m ~== "Plasma" || m ~== "PlasmaShot" || m ~== "NovaBall" || m ~== "RotaryPlasma") return 'Plasma';
+			if (m ~== "Nova" || m ~== "HyperNova") return 'BFG';
+		}
+		let pmo = PlayerPawn(src);
+		if (!pmo || !pmo.player) return 'None';
+		String g = SetGunName(pmo.player.ReadyWeapon);
+		if (g == "") g = SetGunName(pmo.player.OffhandWeapon);
+		if (g == "") return 'None';
+		if (inf && inf != src && n ~== "BFGBall" && g ~== "BFG9K") return 'BFG';   // GNRC's BFG fires Doom's own ball
+		if (inf && inf != src && !(inf is 'BulletPuff')) return 'None';
+		if (g ~== "Riotgun" || g ~== "Coachgun" || g ~== "DoubleSG") return 'Shotgun';
+		return 'None';
+	}
+	// a weapon set's gun without its prefix (and an off-hand copy as its gun), "" for any other weapon
+	static String SetGunName(Weapon w)
+	{
+		if (!w) return "";
+		String n = w.GetClassName();
+		if (n.Left(8) ~== "RSQ_Off_") n = n.Mid(8);
+		String pre = n.Left(6);
+		if (pre ~== "RSQWS_" || pre ~== "RSQGW_") return n.Mid(6);
+		return "";
 	}
 
 	static int StrengthFam(double share)

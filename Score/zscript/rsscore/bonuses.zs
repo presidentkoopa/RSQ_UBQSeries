@@ -221,6 +221,11 @@ class RS_Bonus_Scrapping : RS_ScoreBonus
 			return (dt == "Scrap") ? MULT : 0.0;
 		}
 
+		// the weapon sets' double barrels (WoS Reloaded's Coach Gun, GNRC Reloaded's Double Shotgun: RS_Rows.Role; 2026-12-05)
+		// deal no damage type of their own: a kill with one inside the SSG barrel blast's range (300 units, SSG.dec) pays
+		// as BD22 VR's does
+		if (RS_Rows.Role(RS_Rows.Gun(ev)) ~== "SSG" && ev.edgeDistance <= 300) return COACH;
+
 		let tr = ev.tracker;
 		if (!tr) { return 0.0; }
 

@@ -344,7 +344,8 @@ class wr_StatEvents : EventHandler
 		// the numerator through the three-part test (Ammo1) and the denominator
 		// through this one (Ammo2) -- printing nonsense like "MAG 187 / 12":
 		// 187 rounds over a capacity of 12 grenades. Audit finding #33.
-		if (w.Ammo2 != null && w.Ammo1 != w.Ammo2 && !wr_Rig.hasAltFire(w)
+		// (the weapon sets' guns are magazine guns with an alt fire: wr_Rig.setGun, 2026-12-05)
+		if (w.Ammo2 != null && w.Ammo1 != w.Ammo2 && (!wr_Rig.hasAltFire(w) || wr_Rig.setGun(w))
 		    && a2 > s.magHigh) s.magHigh = a2;
 
 		if (!s.seenAmmo)

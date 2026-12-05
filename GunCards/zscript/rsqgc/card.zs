@@ -471,13 +471,16 @@ class RSQGC_GunCard : EventHandler
 	// name. These guns can only be told by name (exactly these classes: PuristRifle is a Rifle with no launcher, Rifle.dec).
 	// The Machinegun outside BD22 VR's hand loading (no RSM_VR token) is Brutal Doom's own: it fires when it has a rocket
 	// (its Ammo2) and the last round fired has been replaced (no FiredMGGrenade; Machinegun.dec AltFire).
+	// WoS Reloaded's Machine Rifle (2026-12-05) carries BD22 VR's launcher module under the same two tokens (its
+	// zscript/wos/smgs.zs AltFire takes RFGLoaded; rsr/rsr_m203.zs gives RFGLoaded / RSM_LoadedOff by hand), so it and its
+	// off-hand copy count the same way; told by name, nothing of the set is linked.
 	// Answers -1 for a weapon with no launcher (or in Purist play, where the Rifle's does nothing), else the rounds in it.
 	static int Launcher(Weapon w, int hand)
 	{
 		if (!w || !w.Owner) return -1;
 		Name cn = w.GetClassName();
 		bool mg = cn == 'Machinegun';
-		if (!mg && cn != 'Rifle' && cn != 'RSQ_Off_Rifle') return -1;
+		if (!mg && cn != 'Rifle' && cn != 'RSQ_Off_Rifle' && cn != 'RSQWS_MachineRifle' && cn != 'RSQ_Off_RSQWS_MachineRifle') return -1;
 		String tn = hand == 1 ? "RSM_LoadedOff" : "RFGLoaded";
 		class<Inventory> tok = tn;
 		if (!tok) return -1;

@@ -282,6 +282,18 @@ class RSQDG_Policy : StaticEventHandler
 		// not loaded is skipped, so this line costs nothing without BD.
 		Rule('BDWeaponSpawner', true, 'Weapons', "a weapon (Brutal Doom)", 2.0);
 
+		// THE WEAPON SETS' AMMO PICKUPS ARE NOT AMMO (2026-12-05). WoS Reloaded and GNRC Reloaded drop some of their ammo as
+		// `CustomInventory` pickups that GIVE the ammo (WoS og_actors.gen.zs: RSQWS_StrayMag gives Clip, RSQWS_BoxofAmmo
+		// four kinds, the two saw-fuel cans RSQWS_SawFuel; GNRC gnrc_actors.gen.zs: RSQGW_ActualAmmoBox), spawned by the
+		// sets' RandomSpawners, so they neither inherit nor replace Doom's ammo. Without these lines they pulled through the
+		// catch-all, above the ammo's weight and ignoring the Ammo switch. Their powerups replace Doom's (StandsFor finds
+		// them) and their own ammo classes are Ammo. A class that is not loaded is skipped.
+		Rule('RSQWS_StrayMag',      true, 'Ammo', "ammunition (WoS Reloaded)", 0.6);
+		Rule('RSQWS_BoxofAmmo',     true, 'Ammo', "ammunition (WoS Reloaded)", 0.6);
+		Rule('RSQWS_LargeSawFuel',  true, 'Ammo', "saw fuel (WoS Reloaded)", 0.6);
+		Rule('RSQWS_SmallSawFuel',  true, 'Ammo', "saw fuel (WoS Reloaded)", 0.6);
+		Rule('RSQGW_ActualAmmoBox', true, 'Ammo', "ammunition (GNRC Reloaded)", 0.6);
+
 		// Health and armour, the real ones -- the bonuses have their own rule above.
 		Rule('Health', true, 'Health', "a health item", 0.6);
 		Rule('Armor',  true, 'Armor', "armour", 0.6);

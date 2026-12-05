@@ -245,6 +245,14 @@ static play int, int, int Magazine(Weapon w)
 		[pm, pmCur, pmMax] = wr_CompatPandemonia.MagazineOf(w);
 		if (pm && pmMax > 0) return SRC_DECLARED, pmCur, pmMax;
 
+		// RSQ (2026-12-05, BUGFIX_REVIEW_2026-11-16 D: "no reader for the GNRC or WoS weapon sets"): the weapon sets' guns
+		// (wr_Rig.setGun) keep their magazine in an Ammo2 class of their own whose MaxAmount IS the magazine (WoS
+		// og_actors.gen.zs, GNRC ammo.zs; no headroom: the guns load to it), and WoS's Extended Mags raise the carried
+		// item's own MaxAmount (RSQWS_9mm 11 -> 16, RSQWS_Magazine 31 -> 41), so the carried item is read (a gun on the
+		// floor has no Ammo2 yet: the readers below).
+		if (wr_Rig.setGun(w) && w.Ammo2 && w.Ammo2 != w.Ammo1 && w.Ammo2.MaxAmount > 0)
+			return SRC_DECLARED, w.Ammo2.Amount, w.Ammo2.MaxAmount;
+
 		bool got; int cap2;
 		[got, cap2] = wr_StatTracker.MagazineOf(w);
 		if (got) return SRC_OBSERVED, -1, cap2;
