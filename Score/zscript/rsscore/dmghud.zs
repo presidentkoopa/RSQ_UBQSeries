@@ -2,24 +2,23 @@
 // THE DMG READOUT (owner 2026-12-07, board A of the HUD mockup: "centred above the mugshot"). Two small lines just above
 // the status bar's Doomguy face:
 //
-//   DMG X1.25        "DMG " in Score's white and the multiplier in Score's gold, RSQ Score's small font (RSSCFN2)
-//   [====|-----] 22%  the crit bar: Score's own bar art (SCOREBG1 empty, SCOREBR1 fill), half Score's bar wide, the fill
-//                    tinted cyan (Score's crit colour), a white tick at the starting chance, full at the cap; the chance
-//                    itself at its right end in the same cyan (owner 10:06 addition)
+//   DMG: X1.25       "DMG: " in Score's white and the multiplier in Score's gold, RSQ Score's small font (RSSCFN2)
+//   CRIT: 22%        "CRIT: " in white and the crit chance in cyan (Score's crit colour). Numbers only, no bar (owner
+//                    10:37: "just DMG: and CRIT: ... we have bars at the top, just do number readout")
 //
 // WHAT THE NUMBER IS: the total damage multiplier of the gun in the player's main hand now, read BY NAME from two mods that
 // may each be absent:
 //   RSQ Miniboss's power (RSQMB_Service "power", permille: the colour's x the comeback's; power.zs). Absent: x1.
 //   BD22 VR Reloaded's legendary colour bonus of the gun in hand (RSLDP_Service "ld_scale", the gun's class: "" none,
 //   "0.54" = +54%; ld_scale.zs). Absent, or no legendary on that gun: nothing. The two multiply (as ld_scale.zs says).
-// Score's own crit is a chance, not a multiplier: it is the bar, not part of the number.
+// Score's own crit is a chance, not a multiplier: it is its own line, not part of the number.
 //
 // THE STATES:
 //   NORMAL    as above.
-//   CHAIN     the fill brightens toward pale cyan as the chance climbs from its start to the cap; at the cap the % is bright.
+//   CHAIN     the chance climbs as kills chain and head shots land; at the cap it is bright.
 //   COMEBACK  while Miniboss's comeback lasts (RSQMB_Service "power.comeback", tics left) the number is bright gold, and
-//             it jumps (a pop that settles in a third of a second) when the comeback starts.
-//   RESET     when Crit Boost puts the chance back (tracker critResetTic) the bar and the % flash red, then fade back.
+//             it pops (growing right and up from its own corner, settling in a third of a second) when the comeback starts.
+//   RESET     when Crit Boost puts the chance back (tracker critResetTic) the % flashes red, then fades back.
 //
 // WHERE: centred on the face's x, its bottom just above the face, wherever the face is drawn (FaceSpot): BD22 VR
 // Reloaded's VR Row (bd_sbartype 6, its bottomhud.zs Frame), RSQ Gun Bonsai VR's bottom row (its skin_a_hud.zs
@@ -30,16 +29,13 @@
 // Drawn in Score's virtual space (hud.zs Layout), so its size follows Score's Size like the rest of Score's HUD.
 //
 // Hidden with Score's HUD (rs_score_hide, a menu, the automap: hud.zs RenderOverlay draws it), while the player is dead
-// (the face's row is gone), and by its own rows: Damage Readout (rs_score_dmg), Crit Bar (rs_score_dmg_crit: bar and %).
+// (the face's row is gone), and by its own rows: Damage Readout (rs_score_dmg), Crit Readout (rs_score_dmg_crit: the CRIT: line).
 // UI SCOPE: reads only, writes nothing. Rig only, not headset-confirmed.
 // ============================================================================
 
 class RS_ScoreDmgReadout ui
 {
-	const BAR_W = 60.0;          // half Score's bar (hud.zs BARWIDTH 120), Score's virtual units
-	const BAR_H = 6.0;           // SCOREBG1 / SCOREBR1's own height
 	const GAP = 2.0;             // between the two lines, and above the face
-	const PCT_GAP = 3.0;         // the bar's right end to the %
 	const JUMP = 12;             // tics the comeback's jump takes to settle
 	const RESET_HOLD = 0.3;      // seconds the reset's red holds, then fades over RESET_FADE
 	const RESET_FADE = 0.45;
@@ -92,15 +88,13 @@ class RS_ScoreDmgReadout ui
 		if (cap <= 0.0) critOn = false;
 		String pct = String.Format("%d%%", int(c * 100 + 0.5));
 
-		// ---- the size of it, Score's virtual units
-		String label = "DMG ";
-		String num = String.Format("X%.2f", mult);
-		double lineW = fnt.StringWidth(label .. num);
+		// ---- two numbers, no bars (owner 10:37: "just DMG: and CRIT:, ... we have bars at the top, just do number readout")
+		String dl = "DMG: ", dn = String.Format("X%.2f", mult);
+		String cl = "CRIT: ";
 		double fh = fnt.GetHeight();
-		double pctW = critOn ? fnt.StringWidth(pct) : 0.0;
-		double rowW = critOn ? BAR_W + PCT_GAP + pctW : 0.0;
-		double totalH = fh + (critOn ? GAP + BAR_H : 0.0);
-		double totalW = max(lineW, rowW);
+		double dW = fnt.StringWidth(dl .. dn), cW = critOn ? fnt.StringWidth(cl .. pct) : 0.0;
+		double totalW = max(dW, cW);
+		double totalH = fh + (critOn ? GAP + fh : 0.0);
 
 		// ---- where: centred on the face, its bottom just above it; else bottom centre. Kept in the safe area.
 		double fx, ftop;
@@ -114,89 +108,37 @@ class RS_ScoreDmgReadout ui
 		bottom = max(bottom, st + totalH);
 		double top = bottom - totalH;
 
-		// ---- line 1: DMG X1.25 (the number bright gold while the comeback lasts, and it jumps as it starts)
-		double x = cx - lineW * 0.5;
-		Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), x, top, label,
+		// ---- line 1: DMG: X1.25 (bright gold while the comeback lasts; it pops as it starts, growing right and up from its
+		// own corner so it never covers the label)
+		double x = cx - dW * 0.5;
+		Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), x, top, dl,
 			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
-		double nx = x + fnt.StringWidth(label), nw = fnt.StringWidth(num);
+		double nx = x + fnt.StringWidth(dl);
 		double jage = level.maptime - jumpTic;
 		double pop = (jumpTic > 0 && jage >= 0 && jage < JUMP) ? 1.0 - jage / JUMP : 0.0;
-		double k = 1.0 + 0.6 * pop * pop;
+		double k = 1.0 + 0.35 * pop * pop;
 		Screen.DrawText(fnt, Font.FindFontColor(comeback > 0 ? "RSScore_GoldBright" : "RSScore_Gold"),
-			nx + nw * 0.5 - nw * k * 0.5, top + fh * 0.5 - fh * k * 0.5 - 2.0 * pop, num,
+			nx, top + fh - fh * k, dn,
 			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true, DTA_ScaleX, k, DTA_ScaleY, k);
 
 		if (!critOn) return;
 
-		// ---- line 2: the crit bar and the %
-		double bl = cx - rowW * 0.5;
-		double by = bottom - BAR_H;
-		double frac = clamp(c / cap, 0.0, 1.0);
-		double climb = cap > base ? clamp((c - base) / (cap - base), 0.0, 1.0) : 1.0;
+		// ---- line 2: CRIT: 22% (cyan; bright at the cap; red on a reset, fading back)
 		double red = RedFlash(tr.critResetTic);
 		bool atCap = c >= cap - 0.0005;
-
-		// the empty bar, then the fill cropped to the chance (DTA_WindowRightF in the art's own texels, as hud.zs DrawClipped:
-		// a clip rect or Screen.Dim does not reach the projected VR HUD)
-		Bar("SCOREBG1", bl, by, 1.0, 1.0, 0, 0);
-		int fill = Mix(Color(255, 64, 224, 240), Color(255, 160, 250, 255), climb);   // CHAIN: paler as it climbs
-		Bar("SCOREBR1", bl, by, frac, 1.0, fill, 0);
-		// RESET: the whole bar red, fading back
-		if (red > 0.0)
-		{
-			Bar("SCOREBG1", bl, by, 1.0, red, Color(255, 255, 70, 50), 0);
-			Bar("SCOREBR1", bl, by, frac, red, Color(255, 255, 70, 50), 0);
-		}
-		// the tick at the starting chance: one texel column of the fill art, white, a unit taller than the bar each side
-		if (base > 0.0 && base < cap)
-			Bar("SCOREBR1", bl, by, base / cap, 0.85, 0, 0xFFFFFF, true);
-
-		// the %, the bar's cyan; bright at the cap; red with the bar on a reset
-		double py = by + BAR_H * 0.5 - fh * 0.5;
-		String pc = atCap ? "RSScore_CritMax" : "RSScore_Crit";
-		Screen.DrawText(fnt, Font.FindFontColor(pc), bl + BAR_W + PCT_GAP, py, pct,
+		double y2 = top + fh + GAP;
+		double x2 = cx - cW * 0.5;
+		Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), x2, y2, cl,
+			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
+		double px = x2 + fnt.StringWidth(cl);
+		Screen.DrawText(fnt, Font.FindFontColor(atCap ? "RSScore_CritMax" : "RSScore_Crit"), px, y2, pct,
 			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
 		if (red > 0.0)
-			Screen.DrawText(fnt, Font.FindFontColor("RSScore_CritReset"), bl + BAR_W + PCT_GAP, py, pct,
+			Screen.DrawText(fnt, Font.FindFontColor("RSScore_CritReset"), px, y2, pct,
 				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true, DTA_Alpha, red);
 	}
 
-	// ---- the bar art, BAR_W x BAR_H at (x, y), cropped to [0, frac] of its width. tint: desaturated then multiplied
-	// (0: drawn as it is); fill: a solid colour through the art's shape (the tick). tick: only one texel column at frac.
 	double curVw, curVh;
-	private void Bar(String texName, double x, double y, double frac, double alpha, int tint, int fill, bool tick = false)
-	{
-		if (frac <= 0.0 || alpha <= 0.0) return;
-		TextureID tex = TexMan.CheckForTexture(texName, TexMan.Type_Any);
-		if (!tex.IsValid()) return;
-		Vector2 ts = TexMan.GetScaledSize(tex);
-		if (ts.x <= 0) return;
-		double vw = curVw, vh = curVh;
-		double wl = 0.0, wr = clamp(frac, 0.0, 1.0) * ts.x;
-		double dy = y, dh = BAR_H;
-		if (tick)
-		{
-			wl = clamp(wr - 1.0, 0.0, ts.x - 2.0);
-			wr = wl + 2.0;
-			dy -= 1.0; dh += 2.0;
-		}
-		if (wr <= wl) return;
-		if (fill)
-			Screen.DrawTexture(tex, false, x, dy,
-				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
-				DTA_DestWidthF, BAR_W, DTA_DestHeightF, dh, DTA_Alpha, alpha,
-				DTA_WindowLeftF, wl, DTA_WindowRightF, wr, DTA_FillColor, fill);
-		else if (tint)
-			Screen.DrawTexture(tex, false, x, dy,
-				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
-				DTA_DestWidthF, BAR_W, DTA_DestHeightF, dh, DTA_Alpha, alpha,
-				DTA_WindowLeftF, wl, DTA_WindowRightF, wr, DTA_Desaturate, 255, DTA_Color, tint);
-		else
-			Screen.DrawTexture(tex, false, x, dy,
-				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
-				DTA_DestWidthF, BAR_W, DTA_DestHeightF, dh, DTA_Alpha, alpha,
-				DTA_WindowLeftF, wl, DTA_WindowRightF, wr);
-	}
 
 	// ---- the face: its centre x and its top, screen pixels; false when no face is known (FaceSpot's own notes above)
 	static double, double, bool FaceSpot(int pln, double W, double H)
@@ -275,10 +217,6 @@ class RS_ScoreDmgReadout ui
 		return r > 0 ? r : 0.0;
 	}
 
-	static Color Mix(Color a, Color b, double t)
-	{
-		return Color(255, int(a.r + (b.r - a.r) * t), int(a.g + (b.g - a.g) * t), int(a.b + (b.b - a.b) * t));
-	}
 	static double SF(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
 	static bool Bool(int pln, String n, bool d) { let c = CVar.GetCVar(n, players[pln]); return c ? c.GetBool() : d; }
 }

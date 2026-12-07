@@ -113,7 +113,7 @@ user int  rs_score_cfgver       = 0;
 // (wrist.zs). VR only.
 user bool rs_score_wrist        = false;
 // THE DMG READOUT (owner 2026-12-07, dmghud.zs): the gun in hand's damage multiplier over the status bar's face, on; its
-// crit bar and crit chance %, on. What one person sees, so user, as the rest of Score's HUD.
+// CRIT: line (the crit chance %), on. What one person sees, so user, as the rest of Score's HUD.
 user bool rs_score_dmg          = true;
 user bool rs_score_dmg_crit     = true;
 

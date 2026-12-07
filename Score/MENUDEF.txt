@@ -125,8 +125,8 @@ OptionMenu "RSQSC_Options"
 	Option "Wrist Score", "rs_score_wrist", "OnOff"
 	// tip: DMG and the gun in your hand's damage multiplier, just above the status bar's face.
 	Option "Damage Readout", "rs_score_dmg", "OnOff"
-	// tip: Under the damage readout, your crit chance: a cyan bar, full at the cap, and the chance in percent.
-	Option "Crit Bar", "rs_score_dmg_crit", "OnOff", "rs_score_dmg"
+	// tip: Under the damage readout, CRIT: and your crit chance in percent.
+	Option "Crit Readout", "rs_score_dmg_crit", "OnOff", "rs_score_dmg"
 	StaticText " "
 	StaticText "Rewards", 1
 	// tip: Shows the bar that fills toward the next reward.
