@@ -1,16 +1,21 @@
 // RS_Score settings.
+// SCOPE: settings are `nosave` (owner 2026-12-07: options reverted on every load). A `server` cvar is game state: a
+// savegame carries its value and loading the save put it back, so a menu change was undone by the next load, a death's
+// reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
+// it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
+// No Score state lives in a cvar: the score, the lives and the gold bank are on each player's tracker and come back from the save.
 //
-// WHAT IS SERVER AND WHAT IS USER, and it is not arbitrary. A `server` cvar changes
-// what the GAME does, so it has to be the same for everyone or two machines score
-// differently -- that is GZDoom's word for "the host decides". A `user` cvar changes
+// WHAT IS THE HOST'S AND WHAT IS USER, and it is not arbitrary. A `nosave` (was `server`) cvar
+// changes what the GAME does, so it has to be the same for everyone or two machines score
+// differently -- the host decides. A `user` cvar changes
 // what ONE PERSON SEES, so it is theirs. Putting a scoring number in the user column
 // would be a desync waiting for a co-op session.
 
 // ---- the map's reward threshold ----
-server int  rs_score_monstermin      = 140;
-server int  rs_score_monstermax      = 800;
-server int  rs_score_monsterscalar   = 50;
-server int  rs_score_interval        = 5000;
+nosave int  rs_score_monstermin      = 140;
+nosave int  rs_score_monstermax      = 800;
+nosave int  rs_score_monsterscalar   = 50;
+nosave int  rs_score_interval        = 5000;
 
 // What crossing the threshold pays out.
 //   0  ammo regen first, then a life, alternating
@@ -22,7 +27,7 @@ server int  rs_score_interval        = 5000;
 // 3 by decision, not by inheritance: the lives reward is the one we want and the
 // ammo one is not. The regen path stays in the code because modes 0-2 still use it,
 // and because turning a reward off is a cvar, not a deletion.
-server int  rs_score_rewardtypes     = 3;
+nosave int  rs_score_rewardtypes     = 3;
 
 // What the score does on a map change. The original's four modes.
 //   0  wipe everything                      <- the original's default (ours until 2026-11-27)
@@ -32,7 +37,7 @@ server int  rs_score_rewardtypes     = 3;
 // 2026-11-27: THE DEFAULT IS 2, the menu's "Plus Rewards" (owner, asked what a new map does to Score lives: "Keep lives
 // and total"). It was 0, the original's, which set the lives to 0 on every new map, the starting life of a new game
 // included. A saved 0 is moved to 2 once (rs_score_cfgver 4, hud.zs Migrate); Nothing can be chosen again after that.
-server int  rs_score_startmode       = 2;
+nosave int  rs_score_startmode       = 2;
 
 // How much base a monster pays if it was NOT on the map when it loaded -- spawned by
 // a script, raised by an Arch-vile, a Lost Soul thrown by a Pain Elemental.
@@ -40,46 +45,46 @@ server int  rs_score_startmode       = 2;
 // 100 IS INERT AND IS THE DEFAULT, because the original has no such rule: it paid
 // full for all of them, which makes an Arch-vile an endless score fountain. Lower
 // this and the scores stop matching the original, deliberately.
-server int  rs_score_farmpercent     = 100;
-server int  rs_score_start_lives    = 1;      // a new game starts with this many Score lives (owner 2026-11-23)
-server float rs_score_rank_top      = 2.0;    // Rank's multiplier at Rank 100 (x1 at 0, straight line between; owner 2026-11-23: x2). 1 = off
+nosave int  rs_score_farmpercent     = 100;
+nosave int  rs_score_start_lives    = 1;      // a new game starts with this many Score lives (owner 2026-11-23)
+nosave float rs_score_rank_top      = 2.0;    // Rank's multiplier at Rank 100 (x1 at 0, straight line between; owner 2026-11-23: x2). 1 = off
 
 // Percentage of each ammo type's maximum handed back over one 20-second regen
 // burst. Not the original's numbers: it regenerated a hardcoded list of its own eight
 // ammo classes at fixed rates, which does nothing for any other weapon set.
-server int  rs_score_regenpercent    = 40;
+nosave int  rs_score_regenpercent    = 40;
 
 // Multiplier ceilings, as a percentage. 0 is off, and off is the default, so out
 // of the box the arithmetic is unchanged.
-server int  rs_score_cap_efficiency  = 0;
-server int  rs_score_cap_style       = 0;
-server int  rs_score_cap_daring      = 0;
-server int  rs_score_cap_melee       = 0;   // the Quest series' fourth family (melee.zs)
-server int  rs_score_cap_counter     = 0;   // the fifth, Counterplay (11-03): defence turned into a kill
+nosave int  rs_score_cap_efficiency  = 0;
+nosave int  rs_score_cap_style       = 0;
+nosave int  rs_score_cap_daring      = 0;
+nosave int  rs_score_cap_melee       = 0;   // the Quest series' fourth family (melee.zs)
+nosave int  rs_score_cap_counter     = 0;   // the fifth, Counterplay (11-03): defence turned into a kill
 // (the total cap, rs_score_cap_total in the original, is rs_score_cap_kill below)
 // THE TOTAL CAP IS ON, at 300 (the Quest series' choice, not the original's 0): the bonuses on one
 // kill add at most three times its base. With the series' families there are some forty bonuses that
 // can stack on one kill, and with Gun Bonsai's score-to-XP on, every point is weapon XP. 300 never
 // trims any single bonus (the largest, Swan Song, is 3.0); it stops a pile-up. 0 turns it off.
-// A NEW NAME FOR THE ORIGINAL'S rs_score_cap_total, on purpose: a server cvar is archived, so every
+// A NEW NAME FOR THE ORIGINAL'S rs_score_cap_total, on purpose: a server cvar was archived, so every
 // install that ran the old version holds rs_score_cap_total=0 and would never see a new default.
-server int  rs_score_cap_kill        = 300;
+nosave int  rs_score_cap_kill        = 300;
 
 // A big moment (a Fatality, a Perfect Riposte, Swan Song...) asks RSQ_SlowMo for a short pulse of
 // slow motion (netevent rsm_pulse; nothing happens without SlowMo). The cooldown, in seconds, keeps a
 // spree from being one long slow motion.
-server bool rs_score_slowmo          = true;
-server int  rs_score_slowmo_cooldown = 6;
+nosave bool rs_score_slowmo          = true;
+nosave int  rs_score_slowmo_cooldown = 6;
 
 // Slow motion multiplies style (Bullet Time, physical.zs): a kill in slow motion pays this percent of
 // what its bonuses paid in every family but Efficiency. A plain kill in slow motion pays nothing more.
-server int  rs_score_slowstyle       = 50;
+nosave int  rs_score_slowstyle       = 50;
 
 // HIT-STOP ON BIG KILLS (owner's pick 57, off): a big kill stops the world for a beat -- an RSQ_SlowMo pulse at
 // 5 % held 115 ms past SlowMo's ease-in (handler.zs BigMomentPulse). Nothing without SlowMo.
-server bool rs_score_hitstop         = false;
+nosave bool rs_score_hitstop         = false;
 
-server noarchive bool rs_score_debug = false;
+nosave noarchive bool rs_score_debug = false;
 
 // ---- what one person sees ----
 user bool rs_score_hide         = false;
@@ -109,29 +114,29 @@ user int  rs_score_cfgver       = 0;
 user bool rs_score_wrist        = false;
 
 // ---- RSQ Monsters' roster rows (11-09, rows_roster.zs): one switch per row, on. "I want a big tree to prune":
-// a row off pays nothing; the switches are the pruning before any row is deleted. Server: they change what a kill pays.
-server bool rs_score_rr_green = true;
-server bool rs_score_rr_blue = true;
-server bool rs_score_rr_cyan = true;
-server bool rs_score_rr_purple = true;
-server bool rs_score_rr_yellow = true;
-server bool rs_score_rr_fireblu = true;
-server bool rs_score_rr_abyss = true;
-server bool rs_score_rr_brown = true;
-server bool rs_score_rr_gray = true;
-server bool rs_score_rr_red = true;
-server bool rs_score_rr_black = true;
-server bool rs_score_rr_white = true;
-server bool rs_score_rr_ex = true;
-server bool rs_score_rr_rarity = true;
-server bool rs_score_rr_spectrum = true;
-server bool rs_score_rr_chain = true;
-server bool rs_score_rr_keepchange = true;
-server bool rs_score_rr_freshpaint = true;
-server bool rs_score_rr_upset = true;
-server bool rs_score_rr_tierslayer = true;
+// a row off pays nothing; the switches are the pruning before any row is deleted. The host's (nosave): they change what a kill pays.
+nosave bool rs_score_rr_green = true;
+nosave bool rs_score_rr_blue = true;
+nosave bool rs_score_rr_cyan = true;
+nosave bool rs_score_rr_purple = true;
+nosave bool rs_score_rr_yellow = true;
+nosave bool rs_score_rr_fireblu = true;
+nosave bool rs_score_rr_abyss = true;
+nosave bool rs_score_rr_brown = true;
+nosave bool rs_score_rr_gray = true;
+nosave bool rs_score_rr_red = true;
+nosave bool rs_score_rr_black = true;
+nosave bool rs_score_rr_white = true;
+nosave bool rs_score_rr_ex = true;
+nosave bool rs_score_rr_rarity = true;
+nosave bool rs_score_rr_spectrum = true;
+nosave bool rs_score_rr_chain = true;
+nosave bool rs_score_rr_keepchange = true;
+nosave bool rs_score_rr_freshpaint = true;
+nosave bool rs_score_rr_upset = true;
+nosave bool rs_score_rr_tierslayer = true;
 
-// ---- [11-09] THE HEAD-SHOT CHECK (head.zs, design/HEADSHOT_SOLUTION.md). Server: every machine judges the same.
+// ---- [11-09] THE HEAD-SHOT CHECK (head.zs, design/HEADSHOT_SOLUTION.md). The host's (nosave): every machine judges the same.
 //   (rs_score_hs, the old switch between Brutal Doom's own check and ours, is gone: the check is always ours, 11-09;
 //   nothing read it, bugfix SC13 2026-11-16. Head = the family's own head fraction of the monster's current height.)
 //   rs_score_hs_bonus     head-shot damage for every monster (BD's +30 Head / the blow again on its hitbox types)
@@ -139,29 +144,29 @@ server bool rs_score_rr_tierslayer = true;
 //                         the top of the body counts as the head too (the unknown fraction below)
 //   rs_score_hs_unknown   head fraction for a monster of no known family, percent of its height from the feet
 //   rs_score_hs_log       one console line per judged blow (Test and Debug)
-server bool rs_score_hs_bonus = true;
-server bool rs_score_hs_headless = true;
-server int  rs_score_hs_unknown = 80;
-server noarchive bool rs_score_hs_log = false;
+nosave bool rs_score_hs_bonus = true;
+nosave bool rs_score_hs_headless = true;
+nosave int  rs_score_hs_unknown = 80;
+nosave noarchive bool rs_score_hs_log = false;
 //   rs_score_hs_sensors   XMVE's head/leg helper actors become one head and one leg sensor per monster (hitsensor.zs); off = XMVE's own
-server bool rs_score_hs_sensors = true;
+nosave bool rs_score_hs_sensors = true;
 
 // ---- [11-16] GOLD, the Boss kiosk's bank (gold.zs, design/KIOSK.md)
 //   rs_score_gold_log   one console line per deposit and spend, and the gold earned on each map as it ends (Test and Debug)
 //   (rs_score_gold_keep cut 2026-11-17: a savegame load restores the server cvars, so it could not carry the bank through one;
 //   gold.zs RS_ScoreGoldKeep)
-server bool rs_score_gold_log = false;
+nosave bool rs_score_gold_log = false;
 // ---- [11-22] SKILL GOLD (gold.zs RS_ScoreSkillGold; owner 2026-11-22: "Skill moments pay a small gold bonus"), into the bank
 //   rs_score_gold_skill        Skill Gold: every skill bonus on or off
 //   rs_score_gold_chain        gold for every rs_score_gold_chain_every kills of one kill chain (Spree); 0 off
 //   rs_score_gold_chain_every  how many kills of one chain each pays for
 //   rs_score_gold_combo        gold for a big combo (a named combo of 3+ steps, 5 tools in one chain, or 4 mods); 0 off
 //   rs_score_gold_boss         gold for a clean Boss kill (no life lost from the fight's start); a Big Boss pays twice; 0 off
-server bool rs_score_gold_skill = true;
-server int  rs_score_gold_chain = 10;
-server int  rs_score_gold_chain_every = 10;
-server int  rs_score_gold_combo = 10;
-server int  rs_score_gold_boss = 50;
+nosave bool rs_score_gold_skill = true;
+nosave int  rs_score_gold_chain = 10;
+nosave int  rs_score_gold_chain_every = 10;
+nosave int  rs_score_gold_combo = 10;
+nosave int  rs_score_gold_boss = 50;
 
 // ---- [11-17] CRITICAL HITS (crit.zs): ONE HYBRID SYSTEM. A crit is RandomCrits' (cyber_c001) coloured random crit shot,
 // and it lands as Mikk-'s Critical Shots (mk-crits) crit (CREDITS.md). Random only (owner 11-17): mk's timing trigger,
@@ -178,14 +183,14 @@ server int  rs_score_gold_boss = 50;
 //   rs_score_crit_sound          csh_critical_sound         the sound (RSQSC_CritSounds: 0 none, 1 Megaman ZX Clash ...)
 //   rs_score_crit_vol            csh_critical_vol           its volume
 //   rs_score_crit_effect         csh_critical_effect        the visual FX (RSQSC_CritFX: 0 none, 3 Sharp Blue Flash ...)
-server bool  rs_score_crit_enabled       = true;
-server float rs_score_crit_random_chance = 0.15;
-server int   rs_score_crit_colour        = 4;
-server float rs_score_crit_factor        = 2.0;
-server float rs_score_crit_factor_r      = 2.0;
-server int   rs_score_crit_sound         = 1;
-server float rs_score_crit_vol           = 1.0;
-server int   rs_score_crit_effect        = 3;
+nosave bool  rs_score_crit_enabled       = true;
+nosave float rs_score_crit_random_chance = 0.15;
+nosave int   rs_score_crit_colour        = 4;
+nosave float rs_score_crit_factor        = 2.0;
+nosave float rs_score_crit_factor_r      = 2.0;
+nosave int   rs_score_crit_sound         = 1;
+nosave float rs_score_crit_vol           = 1.0;
+nosave int   rs_score_crit_effect        = 3;
 
 // Bonus Font (owner 2026-11-24 23:07): the breakdown rows' letters: 0 Score Small (RSSCFN2), 1 SOTN (fonts/RSSCSOTN, RSQ VisualRewards' SOTN word letters).
 // No menu row yet: on the rig (11-24) the SOTN letters at a row's size (3 pixels wide) did not read. Test only.
