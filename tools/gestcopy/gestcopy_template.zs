@@ -455,7 +455,10 @@ class @P@_GCopy : StaticEventHandler
 	int Pulse(int pn, int h)       { if (!Asked(pn) || h < 0 || h > 1) return 0; return pulState[h]; }
 @END@
 @IF PAIR@
-	// ---- QUIET: on RSQ Grapple's rope or with RSQ Wheel open, no two-hand events -------------
+	// ---- QUIET: in an RSQ Grapple move or with RSQ Wheel open, no two-hand events -------------
+	// RSQ Grapple 2.0 has no rope and answers only "g2." names (its service.zs): "g2.mode" above 0 is a move under way
+	// (the fly-to, the spike, the snap onto a ledge) and "g2.air" 1 an air kick-chain, whose both-hands-down swing is
+	// the Grapple's air spike (2026-12-07; "climbing", "swinging" and "reeling" answered -1 since the rework).
 	static Service FindSvc(String n) { let it = ServiceIterator.Find(n); return it.Next(); }
 	bool Quiet(PlayerPawn pmo)
 	{
@@ -465,8 +468,8 @@ class @P@_GCopy : StaticEventHandler
 			if (!svcWheel) svcWheel = FindSvc("wr_RigService");
 			svcLook = gametic + TICRATE;
 		}
-		bool why = (svcGrapple && (svcGrapple.GetInt("climbing", "", 0, 0, pmo) == 1 || svcGrapple.GetInt("swinging", "", 0, 0, pmo) == 1
-			|| svcGrapple.GetInt("reeling", "", 0, 0, pmo) == 1)) || (svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1);
+		bool why = (svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1))
+			|| (svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1);
 		if (why) quietTill = gametic + RING;
 		return gametic < quietTill;
 	}

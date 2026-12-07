@@ -18,7 +18,7 @@
 // that runs the same everywhere.
 //
 // THE PARTS
-//   RSQGN_Fx      the settings (CVARINFO.txt: rsqgn_blast_style, rsqgn_fx_*, rsqgn_ctx*, rsqgn_chain_*, rsqgn_crowd_*)
+//   RSQGN_Fx      the settings (CVARINFO.txt: rsqgn_blast_style, rsqgn_fx_*, rsqgn_ctx*, rsqgn_chain_*, rsqgn_ctx_crowd)
 //   RSQGN_Tint    Explosion Colour: the tint names (TRNSLATE.txt, generated) and colours
 //   RSQGN_Boom    the director
 //   RSQGN_ScorchMark   the wall scorch's decal shooter
@@ -550,8 +550,8 @@ class RSQGN_Boom : Actor
 		{
 			// #10 NEON CRESCENT IS THE SPIKE'S ONLY (owner 2026-11-13 00:1x, design/PLANNED_PROJECTS.md "Grapple 2.0": "Neon
 			// Crescent, spike only"): out of the barrels' random rotation and the Explosion row's picks. The rotation is the
-			// first five (#5 .. #9: ROTATION); a saved pick of 10 from an older build reads as Random (and is reset once,
-			// barrel.zs RSQGN_BarrelSwap.OnRegister). It plays only for RSQ Grenade's service "g2.neon" (RSQGN_NeonSpike,
+			// first five (#5 .. #9: ROTATION); a saved pick of 10 from an older build reads as Random (and is put back to Random at each map start,
+			// barrel.zs RSQGN_BarrelSwap.WorldLoaded). It plays only for RSQ Grenade's service "g2.neon" (RSQGN_NeonSpike,
 			// forced by the barrel's rsqgnForce).
 			int choice = RSQGN_BarrelSwap.Kind();
 			let fb = RSQGN_Barrel(from);

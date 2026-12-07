@@ -17,7 +17,7 @@
 //   depth     0..1, how deep the pulse goes
 //   liquid    0 liquids keep their own colour, 1 their colour leans toward the profile, 2 the profile's colour
 //   ddz mode, ddz preset   the DarkDoomZ pairing (its Mode and Preset values; mode 0 = DarkDoomZ off)
-//   note      shown under the profile row
+//   note      a note on the profile (not drawn: the menu shows its name only)
 
 class RSQGD_Profiles
 {

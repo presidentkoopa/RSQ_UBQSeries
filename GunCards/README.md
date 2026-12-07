@@ -70,7 +70,7 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 
 | Option | Default | What it does |
 |---|---|---|
-| Show Cards | Always | When the small card on the gun shows: never, always, when you look at the gun, on the inspect gesture or on reload. |
+| Show Cards | Always | When the small card on the gun shows: never, always, when you look at the gun, on the watch check (with Watch Card off: on, the watch card takes the check) or on reload. |
 | Watch Card | On Check | The full card flat on the back of the wrist: off, when you check your watch, or always. |
 | Watch Shows | Weapon | What the watch card shows with a gun in hand: the Weapon card, the Status card or both on one card. |
 | **Look** | | |
@@ -83,9 +83,9 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | Hide HUD Health |  | Removes health and armor from the status bar, since the cards show them. |
 | Hide HUD Ammo |  | Removes the ammo count from the status bar, since the cards show it. |
 | **Gameplay** | | |
-| Weapon Condition | Off | Big hits wear the guns in your hands; worn guns lose accuracy and damage, under 30 they turn wild and can backfire, and steel bits and the Boss kiosk repair them. |
+| Weapon Condition | Off | Big hits wear the guns in your hands; worn guns hit weaker, fire slower and (with BD22 VR) spread wider, can backfire under 60, and under 30 turn wild; steel bits and the Boss kiosk repair them. |
 | Test and Debug | (page) | Every other setting: card details, placement, condition tuning and test logs. |
-| Reset All | (button) | Puts every RSQ Gun Cards setting back to its default. |
+| Reset All | (button) | Puts every RSQ Gun Cards setting back to its default. Saved card spots are kept. |
 
 <details><summary>RSQ Gun Cards: Test And Debug (43 rows)</summary>
 

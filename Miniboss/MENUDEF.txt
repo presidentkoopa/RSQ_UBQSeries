@@ -93,9 +93,9 @@ OptionMenu "RSQMB_Options"
 	Slider "Comeback Damage", "rsqmb_comeback_mult", 1, 3, 0.1, 1
 	// tip: How long the comeback damage lasts, in seconds (0: none).
 	Slider "Comeback Seconds", "rsqmb_comeback_secs", 0, 30, 1, 0
-	// tip: Every so often a Boss winds up a big attack with weak points; break them all in time for BREAK!.
+	// tip: Every so often a Boss winds up a big attack with weak points; break them all in time for CRITICAL!.
 	Option "Telegraphed Attack", "rsqmb_tell", "OnOff"
-	// tip: A melee strike on a staggered thrall or a Boss in BREAK! finishes it for health, armour and Score.
+	// tip: A melee strike on a staggered thrall or a Boss in CRITICAL! finishes it for health, armour and Score.
 	Option "Melee Finishers", "rsqmb_fin", "OnOff"
 	StaticText " "
 	StaticText "Boss Traits", 1
@@ -116,8 +116,9 @@ OptionMenu "RSQMB_Options"
 	// tip: A Boss won drops a kiosk of legendary weapons to buy with gold.
 	Option "Boss Kiosk", "rsqmb_kiosk", "OnOff"
 	StaticText " "
-	// tip: Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded (the row then
-	// reads "Off: LegenDoom" and opens nothing: none of its settings would do anything; menurows.zs RSQMBLDLiteLink).
+	// tip: Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded.
+	// (With LegenDoom loaded the row reads "Off: LegenDoom" and opens nothing: none of its settings would do anything;
+	// menurows.zs RSQMBLDLiteLink.)
 	RSQMBLDLiteLink "LegenDoom Lite", "RSQMB_LDLite"
 	// tip: The meter, arrival, fight, rank, big attack, finisher, Big Boss, kiosk and Champions numbers, and the logs.
 	Submenu "Test and Debug", "RSQMB_Test"
@@ -261,7 +262,7 @@ OptionMenu "RSQMB_Test"
 	Option "Red Room", "rsqmb_tell_red", "OnOff", "rsqmb_tell"
 	// tip: Which big attack a Boss uses: by its kind, or one for all.
 	Option "Boss Big Attack", "rsqmb_tell_attack", "RSQMB_TellAttack", "rsqmb_tell"
-	// tip: BREAK! staggers the Boss's living thralls too, so they can be finished.
+	// tip: CRITICAL! staggers the Boss's living thralls too, so they can be finished.
 	Option "Break Staggers Thralls", "rsqmb_break_thralls", "OnOff", "rsqmb_tell"
 	// tip: Seconds between wind-ups at the lowest Rank.
 	Slider "Windup Low Rank (s)", "rsqmb_tell_slow", 3, 60, 1, 0
@@ -283,21 +284,21 @@ OptionMenu "RSQMB_Test"
 	Slider "Weak Point Health", "rsqmb_wp_hp", 10, 2000, 10, 0
 	// tip: A Big Boss's weak point's health.
 	Slider "Big Boss Point Health", "rsqmb_wp_hp_big", 10, 2000, 10, 0
-	// tip: Seconds a Boss staggers in BREAK!.
+	// tip: Seconds a Boss staggers in CRITICAL!.
 	Slider "Break Length (s)", "rsqmb_break_secs", 0.5, 10, 0.5, 1
-	// tip: The damage multiplier a Boss takes in BREAK!.
+	// tip: The damage multiplier a Boss takes in CRITICAL!.
 	Slider "Break Damage (x)", "rsqmb_break_mult", 1, 10, 0.5, 1
-	// tip: Seconds a Big Boss staggers in BREAK!.
+	// tip: Seconds a Big Boss staggers in CRITICAL!.
 	Slider "Big Boss Break (s)", "rsqmb_break_secs_big", 0.5, 10, 0.5, 1
-	// tip: The damage multiplier a Big Boss takes in BREAK!.
+	// tip: The damage multiplier a Big Boss takes in CRITICAL!.
 	Slider "Big Boss Break (x)", "rsqmb_break_mult_big", 1, 10, 0.5, 1
 	// tip: Health dropped for each weak point broken in a fight with no thralls.
 	Slider "Point Drop Health", "rsqmb_wp_drop_health", 0, 100, 5, 0
 	// tip: Armour dropped for each weak point broken in a fight with no thralls.
 	Slider "Point Drop Armour", "rsqmb_wp_drop_armor", 0, 100, 5, 0
-	// tip: Health dropped for a full BREAK! in a fight with no thralls.
+	// tip: Health dropped for a full CRITICAL! in a fight with no thralls.
 	Slider "Break Drop Health", "rsqmb_break_drop_health", 0, 200, 5, 0
-	// tip: Armour dropped for a full BREAK! in a fight with no thralls.
+	// tip: Armour dropped for a full CRITICAL! in a fight with no thralls.
 	Slider "Break Drop Armour", "rsqmb_break_drop_armor", 0, 200, 5, 0
 	StaticText " "
 	StaticText "Boss Traits", 1
@@ -365,7 +366,7 @@ OptionMenu "RSQMB_Test"
 	Slider "VR Finisher Score", "rsqmb_vrfin_score", 0, 2000, 25, 0
 	// tip: Seconds of slow motion for every finisher (0: none).
 	Slider "Finisher Slow (s)", "rsqmb_fin_slow", 0, 5, 0.25, 2
-	// tip: Seconds of slow motion for a Boss finished in BREAK!.
+	// tip: Seconds of slow motion for a Boss finished in CRITICAL!.
 	Slider "Boss Finisher Slow (s)", "rsqmb_fin_slow_boss", 0, 5, 0.25, 2
 	// tip: Health a finisher gives (a Boss's twice).
 	Slider "Finisher Health", "rsqmb_fin_health", 0, 200, 5, 0
@@ -457,7 +458,7 @@ OptionMenu "RSQMB_Test"
 	Option "Mapwide Roar", "rsqmb_boss_roar", "OnOff"
 	StaticText " "
 	StaticText "Champions", 1
-	// tip: The chance a monster is a Champion (changes take effect on the next map).
+	// tip: The chance a monster is a Champion (read at each spawn; the type weights take effect on the next map).
 	ScaleSlider "Champion Chance", "champion_OverrideChance", -1, 256, 1, "Never Spawn", "Difficulty Based"
 	// tip: The chance a Champion gets a mutation.
 	ScaleSlider "Mutation Chance", "champion_Mutations", 0, 256, 1, "Never Spawn"

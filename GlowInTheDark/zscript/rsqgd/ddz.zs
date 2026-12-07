@@ -26,6 +26,10 @@ class RSQGD_DDZ_Handler : EventHandler {
 			while (effect = Lighting (it.Next ())) { effect.Destroy (); }
 		}
 
+		// RSQ (2026-12-07, FINDINGS 2026-11-27 GITD F2): the base is the map's OWN light. A saved game never comes here
+		// (a level handler from the save gets no WorldLoaded: rig wlprobe 2026-12-07), but a hub map you come back to
+		// may, with its sectors already darkened: keep the base it already holds, or the next change darkens it twice.
+		if ((e.IsSaveGame || e.IsReopen) && BaseLightLevels.Size() == Level.Sectors.Size()) { ChangeLighting(); return; }
 		BaseLightLevels.Clear();
 		for(int i = 0; i < Level.Sectors.Size(); i++) {
 			BaseLightlevels.Push(Level.Sectors[i].LightLevel);

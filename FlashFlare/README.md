@@ -74,7 +74,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Light It By | Either | Light a flare with a sharp flick down, with that hand's trigger, or either. |
 | Burn Time (s) | 60 (10 to 180) | Seconds a flare burns. |
 | Show Flare | On | A flare you carry hangs at your pocket. |
-| Show Hand | On | Draws the hand holding the flare. |
+| Show Hand | On | Draws the hand holding the flare or the flashlight. |
 | Start With | 2 (0 to 24) | Flares you start a game with, and after dying. |
 | Boxes in Levels | On | Boxes of six flares lie beside a map's items. |
 | **Flashlight** | | |

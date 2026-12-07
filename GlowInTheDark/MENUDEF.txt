@@ -100,7 +100,7 @@ OptionMenu "RSQGD_Options"
 	RSQGDProfile "Profile", "rsqgd_profile"
 	// THE FOUR COLOUR ROWS ON THIS PAGE (owner 2026-11-24 23:36: "why aren't they on the main gitd page? i specifically
 	// asked about these")
-	// tip: Switches to a different named profile now (its own colours, pulse and look).
+	// tip: Switches to a different named profile now (its own colours, pulse and look); on Custom or Random Profile, new colours only.
 	Command "Shuffle Profile", "netevent rsqgd_shuffle"
 	// tip: Makes up a whole new look now (colours, pulse, strength) and switches Profile to Custom.
 	Command "Randomize Look", "netevent rsqgd_randomize"

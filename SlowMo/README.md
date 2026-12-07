@@ -10,7 +10,7 @@ The world slows down while you, your hands and your guns stay at full speed. Cro
 | Do this | What happens | Needs |
 |---|---|---|
 | Cross your hands in front of your face: main hand at least 3 cm over on the off hand's side, hands within 16 cm of each other, 12 to 60 cm ahead of your eyes, between 40 cm below and 15 cm above eye level. Hold it for 12 tics (a third of a second) | Slow motion turns on and stays on. Do it again and it turns off. A sound plays and both hands rumble. The hands must come apart before the next cross counts, and 20 tics must pass | Wrist Cross: On (default) |
-| Press Slow motion on/off (no key is bound until you bind one) | The same on and off as the wrist cross | Slow Motion Key trigger: On (default) |
+| Press the Slow Motion key (no key is bound until you bind one) | The same on and off as the wrist cross | Slow Motion Key trigger: On (default) |
 | Start slow motion with less than 25 adrenaline | Nothing starts. A short low buzz in the main hand and the "oof" sound | Adrenaline: On (default), To Start 25 |
 | Keep slow motion held on | The adrenaline meter drains. A full meter lasts 10 seconds. At zero slow motion ends, with the same lift sound and rumble in both hands as ending it yourself | Adrenaline: On (default) |
 | Kill a monster, let an enemy round pass your head, or take damage | The meter gains 12, 4, or half the damage taken. Nothing is gained while slow motion is held on or a dive is in the air. A chime plays when it reaches full | Adrenaline: On (default) |
@@ -53,7 +53,7 @@ Options > Customize Controls > RSQ SlowMo
 
 | Key | Default bind | Command |
 |---|---|---|
-| Slow motion on/off | none | `rsqsm_toggle` |
+| Slow Motion | none | `rsqsm_toggle` |
 | Crisis Dive | none | `rsqsm_dodge` |
 <!-- /GEN:keys -->
 
@@ -70,7 +70,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Crisis Dive Air Time | 1.5 (1 to 3) | How many times longer the dive stays in the air than at 1. It lands just as far. |
 | World Speed | 0.25 (0.05 to 0.95) | How slow the world goes (0.25 is a quarter speed). |
 | **Slow Motion** | | |
-| Adrenaline | On | Your held slow motion spends an adrenaline meter you fill with kills and near misses. |
+| Adrenaline | On | Your held slow motion spends an adrenaline meter you fill with kills, near misses and the damage you take. |
 | Dodgeable Bullets | On | Enemy bullets become slow rounds you can see and dodge. |
 | Slow Me Too | On | Your own walking, jumping and falling slow with the world (head and hands never). |
 | Wrist Cross | On | Cross your wrists in front of your face to start or end slow motion. |

@@ -103,9 +103,10 @@ user float rsqdg_jump_m = 1.0;
 user int   rsqdg_lock_dwell = 0;
 
 // ---- the tell ------------------------------------------------------------
-// A hand holding a melee weapon (a saber, a chainsaw, a fist) or another mod's
-// hand system (RS_ShieldSawQ, the QuestSaber's Force hand) does not reach: a
-// swing is full of the palm-out flick this mod listens for.
+// A hand holding a melee weapon (a chainsaw) or another mod's hand system
+// (RS_ShieldSawQ, the QuestSaber's Force hand) does not reach: a swing is full of the
+// palm-out flick this mod listens for. A saber's hand (lit or not), a bare fist and
+// BD22 VR's axe do reach; a swing at punch speed stands any hand down for 0.75 s.
 user bool  rsqdg_yield    = true;
 // TWO-HANDING BY WHERE THE OFF HAND IS (reach.zs TwoHandRaw, 11-02 second pass): with a gun in the main hand, the off
 // controller IN FRONT of the gun hand (5 to 70 cm along the barrel) and within this many metres of the barrel line is on

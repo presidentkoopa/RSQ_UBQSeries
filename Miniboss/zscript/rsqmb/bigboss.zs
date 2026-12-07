@@ -7,7 +7,8 @@
 //   THE BAR       the Big Boss bar ("EX bar"), on the player (RSQMB_Meter.exFill 0..1000: it rides the save and every map
 //                 change, as RSQ Score's gold bank does, and is kept through a death's reload: RSQMB_ExKeep below).
 //                 +25% (EX_STEP) for every Boss won (tierup.zs TierUpOnKill: the BOSSWIN moment, a called-in fight's Boss
-//                 killed by a player). A Big Boss won adds nothing. Drawn beside the Boss meter (hud.zs DrawExBar):
+//                 killed by a player), and for a Boss fight lost too (tierup.zs, "a Boss lost"). A Big Boss won or lost adds
+//                 nothing. (The thralls in the owner's words above went 2026-11-23: a Big Boss comes alone, bigfix.zs.) Drawn beside the Boss meter (hud.zs DrawExBar):
 //                 black with a red edge (owner 11-16 09:5x).
 //   FULL          a Big Boss is due (exReady). THE SAME RULES AS A BOSS (owner 11-16 09:5x: "both, same rules. on a timer
 //                 or we call"): the player calls it in as he calls a Boss (Use on the Start Fight card on the inside of the

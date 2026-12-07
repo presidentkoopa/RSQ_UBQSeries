@@ -1,6 +1,6 @@
 // RSQ Grenade -- WHAT LEAVES THE HAND. A projectile with the velocity the throw gave it; Doom does the falling, the
-// floors and the walls. The flight numbers are RS_Grenade's (the owner's): gravity 0.27 (Doom's gravity is about 2.7x
-// a real one, and a throw leaves at what the arm did), floor bounce 0.5, wall bounce 0.25, ground drag 0.82, a lazy
+// floors and the walls. The flight numbers were RS_Grenade's (the owner's): gravity 0.27 (0.35 since 2026-11-24, the Gravity
+// row rsqgn_grav: hand.zs Throw sets it), floor bounce 0.5, wall bounce 0.25, ground drag 0.82, a lazy
 // tumble that settles flat on the floor. Unlike RS_Grenade it also bounces off monsters (the UAC Survival Pack's
 // J_ThrownGrenade does, +ALLOWBOUNCEONACTORS), so only the fuse sets it off.
 //
@@ -44,9 +44,10 @@ class RSQGN_Thrown : Actor
 	// SHOOT THROWN GRENADES (owner 11-03 19:43): a player's shot or projectile within SHOT_R of it sets it off on the
 	// spot, once it is SHOT_GRACE tics out of the hand. SHOT_R 12 map units = 0.35 m round its centre at 34 units a
 	// metre: the grenade itself is 3 units (9 cm), so a near miss in VR still counts. SHOT_GRACE 6 tics = 0.17 s: at the
-	// slowest throw (2.5 m/s) it is 0.43 m out of the hand by then, so a gun fired from the other hand beside it, or the
+	// slowest throw (a 2.2 m/s hand, Throw Speed; it leaves at twice that at Throw Strength 0.5) it is about 0.75 m out
+	// of the hand by then, so a gun fired from the other hand beside it, or the
 	// throwing hand's own swing, cannot set it off as it leaves.
-	const SHOT_R = 12.0;		// the largest reach (0.35 m); "Shot Grenade Reach" (rsqgn_shot_r) can only tighten it
+	const SHOT_R = 12.0;		// the largest reach (0.35 m); "Shot Reach (m)" (rsqgn_shot_r) can only tighten it
 	// the reach in map units: rsqgn_shot_r metres (0.10 to 0.35, owner 11-03 20:30: "let me tighten it some but I won't
 	// make it bigger") x vr_vunits_per_meter, never past SHOT_R
 	static double ShotR()

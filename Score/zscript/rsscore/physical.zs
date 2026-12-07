@@ -341,6 +341,19 @@ class RS_PhysicalNotes : Inventory
 		if (k && k.player && !k.FindInventory("RS_PhysicalNotes")) k.GiveInventory("RS_PhysicalNotes", 1);
 	}
 
+	// A NEW MAP (handler.zs ScoreReset, beside the tracker's NewMap): this token travels with the player, but every tic
+	// it keeps is a map tic and the new map's clock starts at 0, so "how long ago" would read negative and pass every
+	// window (FINDINGS 2026-11-27 Score F11: Powder Keg counting the last map's keg kills, a Two Guns or Hot Swap on
+	// the first kill of a map). All of them start clean.
+	void NewMap()
+	{
+		for (int i = 0; i < RING; i++) ringTic[i] = -1;
+		lastVictim = null; lastFlags = 0; lastTic = 0;
+		kegKills = 0; kegTic = 0;
+		lastKillTic = 0; lastKillWeapon = "";
+		lastShotHand = 0; lastShotTic = 0;
+	}
+
 	override void DoEffect()
 	{
 		Super.DoEffect();
@@ -466,8 +479,8 @@ class RS_Bonus_Skeet : RS_PhysicalBonus
 	}
 }
 
-// Quick Draw: killed with the weapon you just drew from a Tactical Rig holster, within a
-// second of it being ready (the window counts from the draw, and includes the raise).
+// Quick Draw: killed with the weapon you just drew from a Tactical Rig holster, within 42 tics
+// (1.2 s) of the draw: about a second once it is ready (the window counts from the draw, and includes the raise).
 class RS_Bonus_QuickDraw : RS_PhysicalBonus
 {
 	const MULT = 0.35;

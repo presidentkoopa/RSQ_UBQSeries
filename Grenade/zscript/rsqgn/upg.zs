@@ -69,7 +69,7 @@ class RSQGN_Slow play
 		let k = RSQGN_CvKeep.Find("rsqgn_slowmo_speed");
 		return w + (1.0 - w) * clamp(k ? k.GetFloat() : 0.5, 0.0, 1.0);
 	}
-	// "Shoot Thrown Grenades" (rsqgn_shoot, on), and "Only in Slow Motion" (rsqgn_shoot_slowmo, off)
+	// "Shoot Grenades" (rsqgn_shoot, on), and "Only in Slow Motion" (rsqgn_shoot_slowmo, off)
 	static bool CanShoot()
 	{
 		let c = RSQGN_CvKeep.Find("rsqgn_shoot");
@@ -217,7 +217,7 @@ class RSQGN_Service : Service
 		// we load it into the launcher"; BD22 VR Reloaded 2.0.5d, its rsr/rsr_m203.zs, asks these by name):
 		// "kind.next" intArg player, doubleArg the hand (0 main, 1 off) -> the grenade taken from RSQ Tactical Rig's grenade
 		// spot for the launcher is cycled by that hand's alt trigger with the SAME rules as the grenade in the hand (the alt
-		// trigger's cycle, hand.zs "rsqgn_kind": Alt Fire Cycles Grenade Types, Owns, never with a spoon flown) and it is the
+		// trigger's cycle, hand.zs "rsqgn_kind": Alt Fire Changes Type, Owns, never with a spoon flown) and it is the
 		// SAME choice: the player's kind changes. Answers the kind now (the same one when nothing cycled), -1 no player.
 		if (request == "kind.next")
 		{

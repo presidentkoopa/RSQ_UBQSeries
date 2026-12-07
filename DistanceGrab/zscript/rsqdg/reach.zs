@@ -126,7 +126,9 @@ class RSQDG_Reach
 	// the rig, with RSQ_Saber in the right hand, the grab locked and
 	// pulled a barrel off an ordinary roll-and-flick. So a hand stands down while
 	// it holds:
-	//   - a MELEE weapon (the saber, a chainsaw, a fist): swung, never pointed;
+	//   - a MELEE weapon (a chainsaw): swung, never pointed (a saber, lit
+	//     or not, a bare fist and BD22 VR's axe reach: BusyWhyNow; a swing at punch speed
+	//     stands any hand down for 0.75 s);
 	//   - a hand the tactical rig is using (RSQ_TacticalRig answers "rig.busy");
 	//   - another mod's hand system, found BY NAME AT RUN TIME so nothing links
 	//     against it and an absent mod is just a string that never matches --
@@ -193,32 +195,27 @@ class RSQDG_Reach
 		// RSQ_TacticalRig: a hand reaching into a holster or its radial, or holding a
 		// door, the cigarette or the Zippo, is the rig's. Asked by service name, so an
 		// absent rig gives no answer.
-		let rit = RSQDG_Lookup.Find("RSQTR_RigService");
-		Service rs;
-		while (rs = rit.Next())
-			if (rs.GetInt("rig.busy", "", hand, 0, p.mo) == 1) return "the Tactical Rig is using this hand";
+		// A hand already carrying something keeps its palm gate here too, as with two-handing above: passing
+		// through a holster on the way must not drop or throw what it carries (FINDINGS 2026-11-27 DG F2).
+		let hdr = RSQDG_Hold.Get();
+		if (!hdr || !hdr.HandIsFull(hand))
+		{
+			let rit = RSQDG_Lookup.Find("RSQTR_RigService");
+			Service rs;
+			while (rs = rit.Next())
+				if (rs.GetInt("rig.busy", "", hand, 0, p.mo) == 1) return "the Tactical Rig is using this hand";
+		}
 		Weapon w = (hand == 0) ? p.ReadyWeapon : p.OffhandWeapon;
 		if (!w) return "";
 		// GetClassName can come back lower-cased (seen in the rig), so compare lower-cased.
 		String n = w.GetClassName();
 		n = n.MakeLower();
-		// BY EVIDENCE, NOT BY NAME ALONE (G1). RSQ_Saber answers "saber.lit"
-		// through its UBQS_SaberService: 0 means a hilt with the blade switched off, which
-		// is not being swung, so that hand may reach. Asked by service name, so an absent
-		// or older saber gives no answer and the hand stays busy as before. (The psprite
-		// frame was the first idea and does not work: with the world saber on, the
-		// default, the layer is blanked to frame 18 whatever the blade does -- rig, 10-26.)
-		if (n.IndexOf("ubqs_saber") == 0)
-		{
-			let it = RSQDG_Lookup.Find("UBQS_SaberService");
-			Service sv;
-			while (sv = it.Next())
-				if (sv.GetInt("saber.lit", "", hand, 0, p.mo) == 0) return "";
-			// RSQ (owner 2026-11-24: "the saber needs to be able to distancegrab, right now it cannot"): a lit saber's
-			// hand reaches too, as BD22 VR's axe hand does; a swing still stands it down (the punch-speed rule above,
-			// 0.75 s after the hand moves at punch speed), which is what kept a roll-and-flick from pulling a barrel.
-			return "";
-		}
+		// A SABER'S HAND REACHES, lit or not (owner 2026-11-24: "the saber needs to be able to distancegrab, right now
+		// it cannot"), as BD22 VR's axe hand does; a swing still stands it down (the punch-speed rule above, 0.75 s
+		// after the hand moves at punch speed), which is what kept a roll-and-flick from pulling a barrel. (Until 11-24
+		// only a dark hilt reached, asked through UBQS_SaberService "saber.lit"; the question no longer changes the
+		// answer, so it is no longer asked.)
+		if (n.IndexOf("ubqs_saber") == 0) return "";
 		// THE BARE HAND IS AN EMPTY HAND, not a melee weapon to swing (the owner, 10-27: "I don't see
 		// distance grabbing working at all"): Brutal Doom's fists (Melee_Attacks, +MELEEWEAPON) are
 		// what the main hand holds once its gun is holstered, and the vanilla Fist the same. They reach.

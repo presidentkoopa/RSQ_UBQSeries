@@ -57,7 +57,7 @@ Options > Radiant Silvergun Options > RSQ Grapple
 
 | Option | Default | What it does |
 |---|---|---|
-| Aim Assist | On | In the air, the hook snaps to the valid target nearest your hook hand's line. |
+| Aim Assist | On | After a kick and a double jump, the hook snaps to the marked monster nearest your aim. |
 | Double Jump Always | On | One double jump in any jump or fall until you land, with no slow motion. |
 | Ledge: Floor Tops Count | On | Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it. |
 | **Controls** | | |

@@ -98,7 +98,7 @@ nosave float  rsqmb_kiosk_repair_per = 1.0;   // REPAIR (with RSQ Gun Cards' Wea
 nosave int    rsqmb_kiosk_repair_min = 10;    // REPAIR: the least a repair costs
 nosave int    rsqmb_kiosk_choices  = 3;      // Kiosk Choices (owner 2026-12-07 08:46): how many different guns a kiosk offers, one effect each (1 to 3; a Big Boss's five at 3)
 // THE BIG BOSS (owner 2026-11-16 08:40; bigboss.zs, design/BIG_BOSS.md): the Big Boss bar beside the Boss meter fills 25% for
-// every Boss won; full, an EX-tier monster of RSQ Monsters comes with thralls (the Boss fight's machinery: called in, or by
+// every Boss fight won or lost (tierup.zs); full, an EX-tier monster of RSQ Monsters comes, alone since 11-23 (the Boss fight's machinery: called in, or by
 // itself after Arrives By Itself), and its kiosk has five offers, all Epic.
 nosave bool   rsqmb_ex             = true;   // Big Boss: the Big Boss bar and its fight (off: no bar, nothing fills, no Big Boss)
 // THE BIG BOSS FIX (design/BOSS_REWORK.md 9, owner 2026-11-23; bigfix.zs). Code only, not run. A Big Boss comes alone (no thralls).
@@ -136,12 +136,12 @@ nosave int    rsqmb_dir_hold       = 6;      // at most this many seconds it hol
 nosave int    rsqmb_dir_relax      = 20;     // seconds of relax after a fight: no meter fill, monsters fire less from range
 
 // THE TELEGRAPHED ATTACK (design/BOSS_REWORK.md 3; telegraph.zs; code only, not run 2026-11-23): every N s a Boss winds up its
-// big attack (it roars, the room goes red, weak points with our crosshairs); break them all in the wind-up: BREAK!, it
+// big attack (it roars, the room goes red, weak points with our crosshairs); break them all in the wind-up: CRITICAL! (it was BREAK! until owner 11-24), it
 // staggers and takes extra damage; miss: the attack fires (visible, dodgeable). N 20 s at World Tier 1 to 10 s at 13 (owner
-// 2026-11-22 23:2x "20 s at low rank, down to 10 s at high rank"; World Tier stands in for Rank until Rank is built).
-nosave bool   rsqmb_tell            = true;   // Telegraphed Attack (off: no wind-ups, no weak points, no BREAK!)
-nosave float  rsqmb_tell_slow       = 20.0;   // N at the lowest World Tier (1), seconds
-nosave float  rsqmb_tell_fast       = 10.0;   // N at the top World Tier (13), seconds
+// 2026-11-22 23:2x "20 s at low rank, down to 10 s at high rank"; Rank is built since 11-23: telegraph.zs Interval reads Rank, the World Tier only with Rank off).
+nosave bool   rsqmb_tell            = true;   // Telegraphed Attack (off: no wind-ups, no weak points, no CRITICAL!)
+nosave float  rsqmb_tell_slow       = 20.0;   // N at the lowest Rank (0; the World Tier 1 with Rank off), seconds
+nosave float  rsqmb_tell_fast       = 10.0;   // N at the top Rank (100; the World Tier 13 with Rank off), seconds
 nosave float  rsqmb_tell_windup     = 3.0;    // the wind-up: seconds to break every weak point
 nosave float  rsqmb_tell_act_sooner = 0.15;   // each act (life) after the first: N x (1 - this x (act - 1)), at least 0.3 N
 nosave float  rsqmb_tell_act_harder = 0.25;   // ...and its attack x (1 + this x (act - 1))
@@ -153,14 +153,14 @@ nosave bool   rsqmb_tell_red        = true;   // Red Room: the room's glow, a re
 nosave int    rsqmb_wp_hp           = 40;     // health of a Boss's weak point (any player attack). 2026-11-27 (owner: fights drag, the
                                                 //   crosshairs need less HP): 40, was 150 as rsqmb_wp_health (renamed so a saved 150 does not hold it)
 nosave int    rsqmb_wp_hp_big       = 60;     // ...of a Big Boss's (was 200 as rsqmb_wp_health_big)
-nosave float  rsqmb_break_secs      = 3.0;    // BREAK!: a Boss staggers this long...
+nosave float  rsqmb_break_secs      = 3.0;    // CRITICAL!: a Boss staggers this long...
 nosave float  rsqmb_break_mult      = 2.0;    // ...taking x this damage
 nosave float  rsqmb_break_secs_big  = 4.0;    // a Big Boss: 4 s (owner 2026-11-23 03:58, decided)
 nosave float  rsqmb_break_mult_big  = 3.0;    // ...x3 (owner 2026-11-23 03:58, decided: "Big Boss BREAK! is x3 damage for 4 s")
-nosave bool   rsqmb_break_thralls   = true;   // BREAK! staggers the Boss's living thralls for as long (they can be finished)
+nosave bool   rsqmb_break_thralls   = true;   // CRITICAL! staggers the Boss's living thralls for as long (they can be finished)
 nosave int    rsqmb_wp_drop_health  = 10;     // a fight with no thralls (a Big Boss's, BOSS_REWORK.md 9.1): each weak point broken drops this health...
 nosave int    rsqmb_wp_drop_armor   = 10;     // ...and this armour (bits of 5 on the floor)
-nosave int    rsqmb_break_drop_health = 40;   // ...and a full BREAK! this health...
+nosave int    rsqmb_break_drop_health = 40;   // ...and a full CRITICAL! this health...
 nosave int    rsqmb_break_drop_armor  = 25;   // ...and this armour
 // BOSS TRAITS (owner 2026-11-25; traits.zs; code only, not run): a normal Boss (never a Big Boss) rolls ONE trait and shows
 // its one word: SUMMONER!, CHARGER!, SHIELDED!, SPLITTER!
@@ -210,9 +210,9 @@ nosave bool   rsqmb_vrfin_guard     = true;   // BD22's fatality / stealth kill 
 nosave int    rsqmb_vrfin_maxhp     = 1000;   // monsters over this spawn health are not finished
 nosave int    rsqmb_vrfin_score     = 100;    // Score's Finisher row, each
 nosave float  rsqmb_fin_slow        = 1.0;    // every finisher: this many seconds of RSQ SlowMo's slow (0 none)
-nosave float  rsqmb_fin_slow_boss   = 2.0;    // ...the Boss finished in BREAK!: this long
+nosave float  rsqmb_fin_slow_boss   = 2.0;    // ...the Boss finished in CRITICAL!: this long
 // THE MELEE FINISHERS (design/BOSS_REWORK.md 4; finisher.zs; code only, not run 2026-11-23): a melee strike on a staggered
-// thrall or on a Boss in BREAK!: health and armour straight to you, a Score pop. Which melee: owner 2026-11-23 03:58, decided:
+// thrall or on a Boss in CRITICAL!: health and armour straight to you, a Score pop. Which melee: owner 2026-11-23 03:58, decided:
 // "ALL of punch/kick/headlock (RSQ Melee + BD22 kick), Saber, ShieldSaw and Whip".
 nosave bool   rsqmb_fin             = true;   // Melee Finishers
 nosave bool   rsqmb_fin_fists       = true;   // punches, kicks, the headlock combo (RSQ Melee; BD22's punch and kick; RSQ Grapple's kick)

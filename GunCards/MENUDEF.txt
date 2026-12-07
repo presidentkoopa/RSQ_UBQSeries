@@ -26,7 +26,7 @@ AddOptionMenu "RSQ_RSOptions"
 OptionMenu "RSQGC_Options"
 {
 	Title "RSQ GUN CARDS"
-	// tip: When the small card on the gun shows: never, always, when you look at the gun, on the inspect gesture or on reload.
+	// tip: When the small card on the gun shows: never, always, when you look at the gun, on the watch check (with Watch Card off: on, the watch card takes the check) or on reload.
 	Option "Show Cards", "rsqgc_card", "RSQGC_Show"
 	// tip: The full card flat on the back of the wrist: off, when you check your watch, or always.
 	Option "Watch Card", "rsqgc_watch", "RSQGC_WatchModes"
@@ -52,12 +52,12 @@ OptionMenu "RSQGC_Options"
 	RSQGCOtherOption "Hide HUD Ammo", "rsq_hud_noammo", "OnOff"   // owner 2026-11-13; the cvar is BD22 VR Reloaded's (2.0.4x+, its status bar)
 	StaticText " "
 	StaticText "Gameplay", 1
-	// tip: Big hits wear the guns in your hands; worn guns lose accuracy and damage, under 30 they turn wild and can backfire, and steel bits and the Boss kiosk repair them.
+	// tip: Big hits wear the guns in your hands; worn guns hit weaker, fire slower and (with BD22 VR) spread wider, can backfire under 60, and under 30 turn wild; steel bits and the Boss kiosk repair them.
 	Option "Weapon Condition", "rsqgc_cnd", "OnOff"
 	StaticText " "
 	// tip: Every other setting: card details, placement, condition tuning and test logs.
 	Submenu "Test and Debug", "RSQGC_Test"
-	// tip: Puts every RSQ Gun Cards setting back to its default.
+	// tip: Puts every RSQ Gun Cards setting back to its default. Saved card spots are kept.
 	RSQGCResetAll "Reset All", "Reset all RSQ Gun Cards settings?", "rsqgc_cnd_force"   // + the test cvar with no row (GC14)
 }
 

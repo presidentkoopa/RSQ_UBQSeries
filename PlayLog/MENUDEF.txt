@@ -13,14 +13,8 @@ OptionMenu "RSQPL_Menu"
 	// tip: Stops writing the log file.
 	SafeCommand "Stop Log File", "logfile"
 	StaticText " "
-	// tip: Starting and stopping the log file rsqplay.txt.
-	Submenu "Test and Debug", "RSQPL_Test"
 	// tip: Puts every RSQ Play Log setting back to its default.
 	SafeCommand "Reset All", "resetcvar rsqpl_on", "Reset all RSQ Play Log settings?"
 }
 
-OptionMenu "RSQPL_Test"
-{
-	Title "RSQ PLAY LOG: TEST AND DEBUG"
-	StaticText " "
-}
+// (Its Test and Debug page held nothing and went 2026-12-07: Start and Stop Log File are on this page.)

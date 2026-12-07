@@ -1,4 +1,5 @@
-// RSQ Grenade -- sounds. Every one is the UAC Survival Pack's (JohnnyDoom; SOUNDS/grenade), renamed to QG* lumps so
+// RSQ Grenade -- sounds. The grenade's own are the UAC Survival Pack's (JohnnyDoom; SOUNDS/grenade); the effects
+// further down are RS Ballistics', RS Combat FX's and the Kinetic set's, each named on its line. All are renamed to QG* lumps so
 // no other mod's sounds are replaced. Volumes and roll-off are the pack's (SNDINFO.grenade).
 rsqgn/pin       QGPIN       // DSGRPIN  -- the pack's pin pull (weapons/grnpullpin); also its pickup sound
 rsqgn/toss      QGTOSS      // DSGRTOSS -- the pack's throw (weapons/grntoss)

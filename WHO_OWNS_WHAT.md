@@ -15,8 +15,8 @@ gains features when another is loaded.
 |---|---|
 | Reading the hands (watch check, thrust, pull, punch kind, shove, braced, still) | Gestures (answers only; acts on nothing) |
 | Punch damage and hit feel, SuperPunchOut's boxing gloves, Slappers Only, Start With Gloves | RSQ Melee |
-| Guard, Heavy Hands, Hadouken, Wall Splat: the moves | RSQ Melee (with Gun Bonsai VR: only once its upgrade is learned; without it: a Melee row each, off) |
-| Guard, Heavy Hands, Hadouken, Wall Splat and the other glove upgrades: offering, levels, numbers | Gun Bonsai VR addon (same class names, so saves keep them) |
+| Guard, Heavy Hands, Hadouken, Wall Splat: the moves | RSQ Melee (a Melee row each; since 2026-11-25 Gun Bonsai VR unlocks nothing, so the rows decide with it loaded too) |
+| Guard, Heavy Hands, Hadouken, Wall Splat and the other glove upgrades: offering, levels, numbers | Nobody since 2026-11-25 (owner: "i just want GunBonsai OffhandVR, we don't want to add anything to it"): Gun Bonsai VR's trees are gone |
 | Gun-butt shove (reads its own swing; stands down for BD22 VR's own), slow-mo after a shove, F.E.A.R. Effect | RSQ Melee |
 | Sending a barrel at a monster: a punch (the uppercut), the gun-butt shove, the pistol whip, the butt strike, a throw from the hand; the trigger paints the target | RSQ Melee (owner 11-27: "i feel like melee should have throwing barrels"; one barrel launch for all of them, barrelfly.zs). Picking a barrel up and carrying it is Distance Grab's: it hands the throw to Melee by name (`RSQML_Service` "barrel.throw") when Melee is loaded and keeps its own throw without it. How a barrel goes off is Grenade's (below) |
 | Headlock (off hand holds a monster, Human Shield, the headlock throw) | RSQ Melee (the thrown monster flies through Distance Grab's throw when it is loaded) |
@@ -24,6 +24,7 @@ gains features when another is loaded.
 | Doors by hand, palm switches | Distance Grab |
 | Moving a gun between hands | Tactical Rig (holster with one hand, draw with the other) |
 | Saber, ShieldSaw, Whip, Grapple melee | their own mods |
+| The Force (Push; Pull of monsters and of pickups, which fly to you and are taken; Grip, which carries and flings a monster; the Force jump) | Saber (its own; Distance Grab's pull and carry are the empty hand's) |
 
 ## Body and gear
 
@@ -31,7 +32,7 @@ gains features when another is loaded.
 |---|---|
 | Holsters (guns, sabers, grenade spot), keyring, gun throw, cigarette | Tactical Rig |
 | The hand grenade on plain Doom (pin by ring or teeth, throw by hand, cook, red fuse, grenades scattered per map); stands down for Brutal Doom VR's own grenade | Grenade (own pk3, owner-approved 11-01) |
-| Barrels: how a barrel goes off (the lit blink, six explosions at random, their sounds); Doom's barrel gameplay kept; stands down for Brutal Doom's barrels unless Replace Brutal Doom's Barrels | Grenade (owner 11-09: "part of grenade?"; no new mod) |
+| Barrels: how a barrel goes off (the lit blink, five explosions at random, their sounds; its reach, Barrel Blast Radius x1.5 by default); Doom's barrel damage kept; stands down for Brutal Doom's barrels unless Replace Brutal Doom's Barrels | Grenade (owner 11-09: "part of grenade?"; no new mod) |
 | Explosions' look, barrels and grenades: the new grenade blast (Original selectable), Explosion Colour (Normal / Room Complement / Kill Colour / Grenade Kind), the explosion light, the room's contexts (wall, low ceiling, open sky, water, liquid floors, chain, crowd gib) | Grenade (owner 11-09; explosions.zs). The look only: the slow motion of a barrel's or grenade's blast stays SlowMo's (Barrel Multi-Kill, Chain Reaction, Barrel Near You, Grenade Blast); Glow In The Dark's glow and Monsters' tiers are read by name |
 | Second saber's draw and stow | Tactical Rig holster + Saber (its dual on/off) |
 | Weapon picking by wheel | Wheel |
@@ -44,7 +45,13 @@ gains features when another is loaded.
 |---|---|---|
 | Time slowing (`rsm_pulse`, `slowmo.active`) | SlowMo | Saber, ShieldSaw, Rig cigarette, Melee (shove slow-mo, F.E.A.R. window), Score, Miniboss, Wheel |
 | Scoring, combos, awards (counts what the others do; does no melee itself) | Score | Melee (F.E.A.R. Effect award; the Headlock's "grab.hold" touch), Miniboss |
-| Upgrade levels and their numbers (`RSQ_MeleeUpgradeService`) | Gun Bonsai VR addon | Melee, Saber, ShieldSaw, Distance Grab, Grapple, Wheel, Gun Cards |
+| Head shots (the head-shot test and its damage, Heads on Demons, Cacos and Spiders) | Score (head.zs) | any mod by name: `RS_ScoreService` "headshot", "head.at" |
+| Critical hits (the crit chance as a tracked stat, the crit roll and its damage) | Score (crit.zs, critboost.zs) | `RS_ScoreService` "crit.chance" by name |
+| Score lives and the revival (the hold at 1 health, the refill, the revival blast) | Score (handler.zs, revive.zs) | Miniboss (Score sends it "rank.life"; its LUCKY asks "life.spend") |
+| The life crate (a Score life as a pickup) | Score (lifecrate.zs) | Miniboss (the win's 1UP crate, tierup.zs) |
+| Gold, the bank the Boss kiosk spends (`RS_ScoreService` "gold.add", "gold.spend", "gold") | Score (gold.zs) | Visual Rewards (gold bits deposit), Miniboss (the kiosk spends), Gun Cards (GOLD n) |
+| The Glossary (every bonus and combo, what it pays and needs; the How To Play's Score tab) | Score (glossary.zs, tools/gen_glossary.py) | Score's own menu row |
+| Upgrade levels and their numbers (`RSQ_MeleeUpgradeService`; since 2026-11-25 "loaded" and every level answer 0; XP credit, "claim", "credit.*", "stagger", "knockdown", "is.melee" and "weapon.level/xp" still answer) | Gun Bonsai VR addon | Melee, Saber, ShieldSaw, Whip, Grenade, Wheel, Gun Cards |
 | The last punch, the Guard, which mod takes an off-grip press (`RSQML_Service`) | Melee | Gun Bonsai VR (glove upgrades), Distance Grab |
 | Monster markers | VisualRewards (the HP bars) | reads the others |
 | Weapon condition (design/WEAPON_CONDITION.md: every gun's condition, big-hit wear, the curve, damage on hit, backfire / misfire; `RSQGC_Service "cnd.*"`) | Gun Cards (cnd.zs) | VisualRewards (steel bits), Miniboss (the kiosk's REPAIR), BD22 VR Reloaded (its spread) |

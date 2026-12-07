@@ -3,7 +3,8 @@
 // Launched from the synced hand velocity (every machine computes the same launch from the
 // same pose history), spinning in the plane the wrist gave it (UseActorRoll), it visits up to
 // ssq_locks targets painted while you held the shield (state.zs: the rings), then comes home
-// along the breadcrumbs it dropped on the way out -- never through a wall -- and either
+// along the breadcrumbs it dropped on the way out -- not through a wall, until Return Patience runs out and it
+// goes through (ssq_home_patience) -- and either
 // lands in the hand that is waiting for it (a catch), or goes to the shoulder it is mounted on, or away
 // (2026-11-27, owner: "it does not live anywhere by default").
 //

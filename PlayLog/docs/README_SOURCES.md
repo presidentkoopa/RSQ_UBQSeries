@@ -42,5 +42,5 @@ that does the thing, not the start of its function.
 | L6 | Over 30 m/s in a tic skipped | G:86 | RSQPL_Log.WorldTick |
 | L7 | A kill only when the monster's target was you | G:141 | RSQPL_Log.WorldThingDied |
 | L8 | mapStart and deaths are reset before the saved-game test | G:55, G:56, G:58 | RSQPL_Log.WorldLoaded |
-| L9 | The page is added to the main Options menu; the Test and Debug page holds one blank line | MENUDEF.txt:1, MENUDEF.txt:3, MENUDEF.txt:25 | MENUDEF |
+| L9 | The page is added to the main Options menu (it has no Test and Debug page since 2026-12-07) | MENUDEF.txt:1, MENUDEF.txt:3 | MENUDEF |
 | L10 | No KEYCONF | zscript.txt:6, zscript.txt:7, MAPINFO.txt:4 | (the mod's lumps: no KEYCONF) |

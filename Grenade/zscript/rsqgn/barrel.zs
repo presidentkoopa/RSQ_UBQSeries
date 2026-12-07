@@ -5,11 +5,12 @@
 // IT LIVES IN RSQ GRENADE (the owner's no-new-mods rule, WHO_OWNS_WHAT.md line 9): this pack already owns the blast
 // code (blast.zs), the Brutal Doom stand-down / replace handshake (hand.zs Active, ReplacesBD) and explosion sounds.
 //
-// WHAT CHANGES AND WHAT DOES NOT. Only the LOOK and the SOUND of a barrel going off. RSQGN_Barrel SUBCLASSES
+// WHAT CHANGES AND WHAT DOES NOT. The LOOK and the SOUND of a barrel going off, and (since owner 11-12) its REACH:
+// Barrel Blast Radius (rsqgn_barrel_radius, x1.5 by default: 192 map units a lone barrel, more down a chain). RSQGN_Barrel SUBCLASSES
 // ExplosiveBarrel, so every mod that finds barrels by walking the parent chain to ExplosiveBarrel keeps finding it
 // (RSQ Melee gloves.zs:634-642 IsBarrel, RSQ SlowMo clock.zs:1523-1543 BarrelClass, RSQ Distance Grab policy.zs /
 // mass.zs). It keeps the stock barrel's health (20), size, flags, obituary and its A_Explode (128 damage over 128,
-// +OLDRADIUSDMG) ON THE SAME TIC after death as stock (BEXP A, B, C at 5 tics each: the blast 15 tics after it dies),
+// +OLDRADIUSDMG; its radius times Barrel Blast Radius) ON THE SAME TIC after death as stock (BEXP A, B, C at 5 tics each: the blast 15 tics after it dies),
 // so chain reactions run at the stock pace. The 15 tics are spent as End of Starchild's barrel death spends them (its
 // structure only; none of its art ships): the barrel stands 5 tics, then blinks lit / unlit 5 x 2 tics (lit = the
 // stock BAR1 sprite, fullbright, through the RSQGN_BarrelHot translation, TRNSLATE.txt; a translation also colours
@@ -23,7 +24,8 @@
 // frame, scale, alpha, offset), the embers (RSQGN_BarrelEmber), the bouncing debris (RSQGN_BarrelDebris), the banded
 // floor light and the clatter.
 //
-// NOTHING HERE TOUCHES GAMEPLAY OR NETPLAY SYNC. The damage is the barrel's own stock A_Explode. Every effect actor is
+// NOTHING HERE TOUCHES NETPLAY SYNC, and gameplay only through Barrel Blast Radius. The damage is the barrel's own stock
+// A_Explode (128 at the centre), over that radius. Every effect actor is
 // play-scope and +NOBLOCKMAP / +THRUACTORS (no blocking, no damage, not shootable); its random numbers come from a
 // NAMED generator (random[RSQGNBarrel]) so the game's own RNG sequence is never drawn from; every setting it reads is a
 // SERVER cvar, so every machine in a netgame spawns the same effects (a user cvar here would let two machines' play

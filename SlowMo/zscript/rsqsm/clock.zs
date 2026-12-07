@@ -376,8 +376,10 @@ class RSQSM_Clock : EventHandler
 		else if (e.Name ~== "rsqml_fear") { if (e.Player >= 0 && e.Player < MAXPLAYERS) fearTic[e.Player] = level.maptime; }
 		// RSQ Tactical Rig's cigarette names its pulse the same way (cig.zs, sent with its rsm_pulse on the same tic): that
 		// pulse is the smoke, whatever its length (0.99a bug 43: Gun Bonsai VR's Smoker lengthens it, so length can't tell)
-		else if (e.Name ~== "rsqgn_skeetslowmo") { if (e.Player >= 0 && e.Player < MAXPLAYERS) skeetTic[e.Player] = level.maptime; }
-		else if (e.Name ~== "rsqgn_quickslowmo") { if (e.Player >= 0 && e.Player < MAXPLAYERS) quickTic[e.Player] = level.maptime; }
+		// (the weapon sets' copies of RSQ Grenade send the same marks under their own prefix, WoS_Reloaded's wosb_gn_ and
+		// GNRC_Reloaded's gnrcb_gn_: gn_thrown.zs; FINDINGS 2026-11-27 SlowMo F4)
+		else if (e.Name ~== "rsqgn_skeetslowmo" || e.Name ~== "wosb_gn_skeetslowmo" || e.Name ~== "gnrcb_gn_skeetslowmo") { if (e.Player >= 0 && e.Player < MAXPLAYERS) skeetTic[e.Player] = level.maptime; }
+		else if (e.Name ~== "rsqgn_quickslowmo" || e.Name ~== "wosb_gn_quickslowmo" || e.Name ~== "gnrcb_gn_quickslowmo") { if (e.Player >= 0 && e.Player < MAXPLAYERS) quickTic[e.Player] = level.maptime; }
 		else if (e.Name ~== "ubqs_remoteslowmo") { if (e.Player >= 0 && e.Player < MAXPLAYERS) remoteTic[e.Player] = level.maptime; }
 		else if (e.Name ~== "rsqtr_cigslowmo") { if (e.Player >= 0 && e.Player < MAXPLAYERS) { smokeTic[e.Player] = level.maptime; smokeFree[e.Player] = e.Args[2]; } }
 		else if (e.Name ~== "rsqsm_start" || e.Name.Left(12) ~== "rsqsm_start:")
@@ -437,6 +439,11 @@ class RSQSM_Clock : EventHandler
 			// RSQ SABER and RSQ SHIELDSAW send at 35 %: the parry and the block at 500 ms, a block under Gun Bonsai's Shield
 			// Wall at its own length (750 / 1000 / 1250), the Saber's Force Speed at its seconds (3 s and up). Until 11-09
 			// only exactly 500 ms was recognised: the rest fell to Other Mods (automatic, cooldown, the wrong switch).
+			// Score's and Gun Bonsai VR's pulses FIRST (FINDINGS 2026-11-27 SlowMo F3: with a saber or the ShieldSaw in hand,
+			// Score's big moment, 600 ms at 35%, went to the saber's Force Speed or the shield's block below). Their shapes
+			// are their own exact lengths and depths (IsScorePulse, IsBonsaiPulse), none of the saber's or the shield's.
+			if (IsScorePulse(ms, dp)) { Trigger("score", CAT_SCORE, ms, depth, true, who); continue; }
+			if (IsBonsaiPulse(ms, dp)) { Trigger("gunbonsai", CAT_GBVR, ms, depth, true, who); continue; }
 			if (dp == 35 && ms != 500)
 			{
 				int pb2 = ParryOrBlock(okWho ? who : -1, true);
@@ -455,10 +462,9 @@ class RSQSM_Clock : EventHandler
 					Trigger("parry.or.block", CAT_PARRY, ms, depth, false, who); continue;
 				}
 			}
-			// C10 (11-16): Score's and Gun Bonsai VR's pulses first, and a Boss window takes only a pulse with the Boss's own
-			// shape (IsMinibossPulse). Before, ANY pulse during a window was the Boss's: its label, its switch, cut at its end.
-			if (IsScorePulse(ms, dp)) { Trigger("score", CAT_SCORE, ms, depth, true, who); continue; }
-			if (IsBonsaiPulse(ms, dp)) { Trigger("gunbonsai", CAT_GBVR, ms, depth, true, who); continue; }
+			// C10 (11-16): a Boss window takes only a pulse with the Boss's own shape (IsMinibossPulse). Before, ANY pulse
+			// during a window was the Boss's: its label, its switch, cut at its end. (Score's and Gun Bonsai VR's are tested
+			// above, before the saber's and the shield's.)
 			if (IsMinibossPulse(ms, dp)) { Trigger("miniboss", CAT_MINIBOSS, ms, depth, true, who); continue; }
 			Trigger("othermod", CAT_OTHER, ms, depth, true, who);
 		}
@@ -759,7 +765,7 @@ class RSQSM_Clock : EventHandler
 		static const String keys[] = { "grenade", "overunder", "reload", "closecall", "miniboss", "score", "gunbonsai", "othermod",
 			"smoke", "melee.shove", "saber.parry", "shieldsaw.block", "parry.or.block", "wristcross.burst", "bossfight", "heavyhit",
 			"key", "wristcross", "wheel", "shootdodge", "barrel.lockon", "barrel.multikill", "barrel.chain", "barrel.near",
-			"down.up", "life.used", "life.up" };
+			"down.up", "life.used", "life.up", "grenade.quick", "grenade.skeet", "saber.remote", "saber.forcespeed" };
 		// PLAYER-FACING "BOSS" (BANNERS_AND_HUD.md 1, owner 2026-11-16: "player-facing it should be called Boss"): the miniboss
 		// window and its landing read BOSS / BOSS INCOMING; the keys (and every cvar and class) keep "miniboss". REVIVE, -1UP
 		// and 1UP (11-16): the slow motion getting up from DOWN, a Score life spent, a Score life earned pays ("-1UP" in
@@ -767,7 +773,7 @@ class RSQSM_Clock : EventHandler
 		static const String words[] = { "GRENADE BLAST", "OVER-UNDER BLAST", "RELOAD", "CLOSE CALL", "BOSS", "SCORE", "GUN BONSAI", "OTHER MOD",
 			"CIGARETTE", "SHOVE", "PARRY", "BLOCK", "PARRY", "BURST", "BOSS INCOMING", "HEAVY HIT",
 			"SLOW MOTION", "WRIST CROSS", "WHEEL", "CRISIS DIVE", "LOCKED BARREL", "BARREL MULTI-KILL", "CHAIN REACTION", "BARREL BLAST",
-			"REVIVE", "-1UP", "1UP" };
+			"REVIVE", "-1UP", "1UP", "QUICK GRENADE", "SKEET", "TRAINING REMOTE", "FORCE SPEED" };
 		for (int i = 0; i < keys.Size(); i++) if (src ~== keys[i]) return words[i];
 		String w = src;
 		w.Replace(".", " ");
@@ -1120,9 +1126,11 @@ class RSQSM_Clock : EventHandler
 			}
 			if (!pend) continue;
 			if (StoodDown()) { Log("shootdodge", "refused: stood down (another slow-motion mod)"); continue; }
-			if (!CatOn(CAT_DODGE, n)) { Log("shootdodge", "refused: its switch is off (Shootdodge)"); continue; }
+			if (!CatOn(CAT_DODGE, n)) { Log("shootdodge", "refused: its switch is off (Crisis Dive)"); continue; }
 			if (pmo.health <= 0 || !p.onground || p.crouchfactor < 0.75 || pmo.waterlevel >= 2 || !level.IsJumpingAllowed())
 			{
+				// the same refusal cue as a dive refused for adrenaline (FINDINGS 2026-11-27 SlowMo F2: it said nothing)
+				if (pmo.health > 0) { RSQSM_Buzz.Start(pmo, 0, 0.25, 3); pmo.A_StartSound("*usefail", CHAN_AUTO, CHANF_LOCAL, 0.6); }
 				Log("shootdodge", "refused: not standing on the ground (or no jumping here)");
 				continue;
 			}

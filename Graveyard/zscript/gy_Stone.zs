@@ -255,7 +255,7 @@ class gy_Stone : Actor
   // THE POP (check 11-16 GY1: the old curve multiplied the 35% overshoot by an ease-out still below 1 while the sine was
   // large, and peaked at 1.0009; the README promises "a bounce of up to 35% past full"; owner 11-16: bring it back). From
   // MIN_SCALE (never 0: NEW-GY1, the first tic drew at scale 0) it eases out up to POP_PEAK at POP_UP of the way, then
-  // settles to full size in a damped swing: a dip just under full (about 4%) and back to exactly 1 at the end, no jump.
+  // settles to full size in a damped swing: a dip just under full (about 6%) and back to exactly 1 at the end, no jump.
   const POP_PEAK = 1.35;
   const POP_UP   = 0.35;
   static

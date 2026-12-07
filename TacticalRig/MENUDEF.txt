@@ -102,7 +102,7 @@ OptionMenu "RSQTR_Test"
 	Option "Grip Holsters", "rsqtr_grip", "OnOff"
 	// tip: The Use button draws and holsters guns too.
 	Option "Use Holsters", "rsqtr_use", "OnOff"
-	// tip: A gun in your hand at a full holster swaps or refuses at once, with no press delay.
+	// tip: A gun in your hand at a full holster swaps at once, with no press delay.
 	Option "Quick Swap", "rsqtr_quickswap", "OnOff"
 	// tip: Your gun at another gun's holster: that gun comes to your hand and yours goes into the wheel or takes that holster.
 	Option "Swap At Holster", "rsqtr_swap", "RSQTR_Swap"
@@ -114,7 +114,7 @@ OptionMenu "RSQTR_Test"
 	Option "Hang From Neck", "rsqtr_neck", "OnOff"
 	// tip: The controllers buzz on holster actions.
 	Option "Haptics", "rsqtr_haptics", "OnOff"
-	// tip: Prints the rig's messages on screen.
+	// tip: The rig's short messages on screen, and its debug lines in the console.
 	Option "Messages", "rsqtr_messages", "OnOff"
 	StaticText " "
 	StaticText "Spots", "gold"

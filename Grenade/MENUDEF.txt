@@ -1,6 +1,6 @@
 // RSQ Grenade options, the series' menu (MENU_PASS_BRIEF.md, owner 11-04): ONE page with every option under short headers,
-// On/Off first; ONE sub menu, "Test and Debug", with the numbers and the debug log. No help text; CVARINFO.txt says what
-// each does. RSQGNGbOption rows (RSQGN_Service "menu.locked", upg.zs), with RSQ Gun Bonsai VR loaded: Skeet Slow-Mo greys
+// On/Off first; ONE sub menu, "Test and Debug", with the numbers and the debug log. Each row's help text is the "// tip:"
+// line above it; CVARINFO.txt says more. RSQGNGbOption rows (RSQGN_Service "menu.locked", upg.zs), with RSQ Gun Bonsai VR loaded: Skeet Slow-Mo greys
 // until Skeet Window is learned; Grenade Types greys until a grenade kind is learned (then All Types = the kinds you have
 // learned, Frag Only = the frag alone: kinds.zs Owns; owner 11-04 "Row can still turn it off"). Reset All (RSQGNResetAll) resets every row on both pages.
 // ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
@@ -84,7 +84,7 @@ OptionMenu "RSQGN_Test"
 	Slider "Fuse (s)", "rsqgn_fuse", 0.5, 10.0, 0.25, 2
 	// tip: Let go faster than this and it is thrown; slower and only the spoon flies.
 	Slider "Throw Speed (m/s)", "rsqgn_throw_min", 1.0, 6.0, 0.25, 2
-	// tip: How much of the hand's speed the grenade leaves with.
+	// tip: How much of the hand's speed the grenade leaves with: 0.5 (the default) is twice the hand's speed.
 	Slider "Throw Strength", "rsqgn_strength", 0.25, 4.0, 0.05, 2
 	// tip: This much of the throw's ground speed is added upward.
 	Slider "Arc", "rsqgn_arc", 0.0, 1.5, 0.05, 2

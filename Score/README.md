@@ -476,7 +476,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Critical Hits | On | Random coloured critical shots that land a critical hit. |
 | Crit Boost | On | Kill chains and head shots in a row raise your crit chance; a heavy hit, going DOWN or losing a life puts it back. |
 | Glossary | (page) | What each bonus and combo is, what it is worth and what it needs. |
-| Test and Debug | (page) | The score's position and look, the reward numbers, bonus caps, gold amounts, crit tuning, the roster bonuses and the logs. |
+| Test and Debug | (page) | The score's position and look, the reward numbers, bonus caps, crit tuning, the roster bonuses and the logs. |
 | Reset All | (button) | Puts every RSQ Score setting back to its default. |
 
 <details><summary>RSQ Score: Test And Debug (63 rows)</summary>
@@ -605,7 +605,7 @@ Score links to no other mod. It finds each one by a service, class or setting na
 - Monsters never land a critical hit on you: only a player's blow is looked at.
 - Crit Boost never raises the crit chance past Boost Cap and never lowers it below Crit Chance: a chance already at the cap (a high Crit Chance, or another mod's `crit.chance.set`) is not raised, and a chance another mod set below Crit Chance is not put back. Head shots are counted from Score's own head-shot verdicts, so a monster Score does not judge gives none.
 - A head shot needs a bullet's puff or a missile: an explosion, a punch, a thrown body, and a monster that is knocked down or crouching (Brutal Doom's tokens) are never a head shot.
-- Score gives no gold of its own: its Skill Gold is switched off in code. Gold comes in only when another mod asks `gold.add`, and is shown by other mods.
+- Score gives no gold of its own (its Skill Gold was switched off, then taken out). Gold comes in only when another mod asks `gold.add`, and is shown by other mods.
 - The Glossary reads no mouse wheel and no drag: a pointer can pick only the 9 rows shown and the six tabs. Its words come from a generated file, not from the bonuses as they run.
 - Wrist Score shows only in VR.
 - Two names are used twice, by a bonus row and by a named combo: Bouncer, Riot Control.

@@ -74,8 +74,8 @@ user bool wr_walls = true;
 // closes it and puts the last pick's hand back on the gun it held before (0 turns that off).
 user int  wr_hold_tics = 9;
 
-// RSQ: the look, by name -- a palette from a WRPALS lump and a font set from a WRFONTS lump (see
-// those lumps and zscript/wheel/wr_q_look.zs). Any pk3 can add its own.
+// RSQ: the look, by name -- a palette from a WRPALS lump (see it and zscript/wheel/wr_q_look.zs). Any pk3 can add its
+// own. (The font set is fixed to Score since owner 11-18; wr_fontset below stays so old configs load, and is not read.)
 user string wr_palette = "Standard";
 
 // RSQ: each card's tick on landing is shaped by the gun's weight (its slot): 0 is REMA's one tick

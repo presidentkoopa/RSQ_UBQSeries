@@ -1,5 +1,5 @@
-// The colour table and the beam table (static, rebuilt each session), the learner, and the sight. Visuals only; registration order against other mods does not
-// matter, because nothing here writes anything another mod reads.
+// The colour table and the beam table (static, rebuilt each session), the learner, and the sight. Visuals; registration order against other mods does not
+// matter: what other mods read from it (its services, M8F's laser switch it holds at 0) is not ordered by tic.
 GameInfo
 {
 	AddEventHandlers = "RSQLS_ColorTable", "RSQLS_Beams", "RSQLS_Learn", "RSQLS_Sight"

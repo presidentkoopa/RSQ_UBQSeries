@@ -78,9 +78,9 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Laser Colour | ff 20 10 | The laser's colour (the main hand's, or the only one when Colour Mode is Single). |
 | **Targets** | | |
 | Target Lock | On | The dot reacts when it is on a live hostile monster. |
-| Headshot Reaction | Off | The dot changes when it is on a monster's head. |
+| Headshot Reaction | Off | The dot and the beam change when the dot is on a monster's head. |
 | **Extras** | | |
-| Grenade Arc | On | A thrown weapon such as a grenade shows its arc once it has been thrown once. |
+| Grenade Arc | On | A gun that lobs its shot, such as a grenade launcher, shows its arc once it has fired once. |
 | Show Range | Off | Shows the range to what the laser hits, by the gun or at the dot. |
 | Test and Debug | (page) | Every other setting: colours, when it shows, tuning numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Laser Sight setting back to its default. |
@@ -93,7 +93,7 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Beam Sparkle | Off | The Quest beam's outer shell sparkles gently. |
 | Dot Only on Enemies | Off | The dot shows only on a live hostile monster. |
 | Dot Glow | Both | The dot's glow: bloom, a real light, or both. |
-| Dot Reacts to Surface | On | The dot swims on water, slime and lava and glints on metal. |
+| Dot Reacts to Surface | On | The dot swims on liquids (water, slime, lava, nukage, blood) and glints on metal. |
 | Infrared Only | Off | The laser is visible only through light amplification goggles. |
 | Beam Fade Length | 3 (0.5 to 6) | How many metres the beam takes to fade to nothing. |
 | Beam Brightness | 0.8 (0.1 to 1) | The beam's brightness at the muzzle. |
@@ -105,12 +105,12 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Dot Range Limit | 0 (0 to 8192) | No dot beyond this distance; 0 is as far as the trace range. |
 | Dot Lead (tics) | 0 (0 to 2) | How many tics ahead of the hand the dot is drawn. |
 | **When It Shows** | | |
-| Show on Melee | Off | Shows the laser on a fist, chainsaw, saber, shield or empty hand too. |
+| Show on Melee | Off | Shows the dot (no beam) on a fist, chainsaw, saber or shield too; an empty hand shows nothing. |
 | Only When Ready | Off | Hides the laser while switching or reloading. |
 | Aim Down Off (deg) | 55 (0 to 90) | Turns the laser off while the gun points down past this many degrees; 0 never. |
 | Follow BD Shots | On | The dot follows Brutal Doom's shots, down the gun's bore. |
 | **Targets** | | |
-| Colour on Target | Off | The dot turns the target colour on a hostile. |
+| Colour on Target | Off | The dot and the beam turn the target colour on a hostile. |
 | Target Colour | ff e0 20 | The colour the dot turns on a target. |
 | Headshot Colour | ff ff ff | The colour the dot turns on a head. |
 | Headshot Pulse | On | The dot pulses on a head. |

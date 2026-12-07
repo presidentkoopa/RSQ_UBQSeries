@@ -162,8 +162,8 @@ class RSQDG_Grab : EventHandler
 	}
 
 	// EVERY STAND-DOWN SAYS WHY. A palm turned out on a hand that may not reach (two-handing, punch speed,
-	// gloves, the rig, a lit saber, a melee weapon ...): the refusal log (rsqdg_trace) says the reason when it
-	// changes. And a LASTING reason (the hand holds something: a lit saber, a melee weapon, another mod's hand,
+	// gloves, the rig, a melee weapon ...): the refusal log (rsqdg_trace) says the reason when it
+	// changes. And a LASTING reason (the hand holds something: a melee weapon, another mod's hand,
 	// the gloves, the rig) is said ON SCREEN once the palm has been held out on it for half a second -- a
 	// deliberate reach, not a swing passing through the pose -- and then not again for ten seconds. The
 	// passing ones (two-handing, the punch-speed moment) stay in the log only: they end by themselves.

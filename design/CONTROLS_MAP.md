@@ -53,7 +53,7 @@ RSQ Distance Grab has no keys any more (its KEYCONF.txt is gone, 2026-11-27).
 | Grapple | Fire Hook | `+rsqgr_hook` | none | right stick click (Enter) |
 | Grenade | Quick Grenade | `rsqgn_quickthrow` | none | not in the layout; `+user1` (RG + right stick up) does the same (`Grenade/zscript/rsqgn/hand.zs:750`) |
 | ShieldSaw | Draw / Put Back | `ssq_draw` | none | pad x (Pad_X) |
-| SlowMo | Slow motion on/off | `rsqsm_toggle` | none | left stick click (Space) |
+| SlowMo | Slow Motion | `rsqsm_toggle` | none | left stick click (Space) |
 | SlowMo | Crisis Dive | `rsqsm_dodge` | none | RG + left stick click (Home) |
 | Tactical Rig | Recenter Torso | `rsqtr_recenter` | none | pad b (Pad_B) |
 | Glow In The Dark | Randomize Look (a menu Command row, `GlowInTheDark/MENUDEF.txt:126`) | `netevent rsqgd_randomize` | none | pad b 2x (the first press runs Recenter Torso) |

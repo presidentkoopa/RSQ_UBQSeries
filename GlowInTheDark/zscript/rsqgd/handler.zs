@@ -85,7 +85,6 @@ class RSQGD_Handler : EventHandler
 	double combo; int comboN, comboTic; Array<int> lastSerial;
 	Array<String> gbWeap; Array<int> gbLvl; // per player*2 + hand
 	bool darkened; int ddzSaved, restoreAt;
-	int keysMask;
 	int testMb, testSm;
 
 	// ---- settings cached once a second (a cvar lookup per plane would cost more than the glow) ----
@@ -292,7 +291,7 @@ class RSQGD_Handler : EventHandler
 
 	// (SequenceBusy, the per-machine form, was cut 2026-11-16: unused since SequenceBusySynced below)
 	// THE SAME ANSWER ON EVERY MACHINE (rig/README follow-up 2026-11-09, owner: "fix color drift"): the Randomize Colours
-	// key is a network event, so whether it re-rolls must not depend on anything one machine sees alone. dnMix is the
+	// button (a menu command; no key since 11-10) is a network event, so whether it re-rolls must not depend on anything one machine sees alone. dnMix is the
 	// console player's own red map (RSQ SlowMo answers "down.redmap" per machine), so a re-roll could happen on some
 	// machines and not others and the colours (and the seed) drift apart. Here DOWN counts when ANY player is down
 	// (SlowMo's "down.any", synced play state); the miniboss tint and a timed tint are synced already.
@@ -836,7 +835,7 @@ class RSQGD_Handler : EventHandler
 		for (int b = b0; b <= b1; b++) for (int k = wbStart[b]; k < wbStart[b + 1]; k++) WriteSector(wbItems[k]);
 	}
 
-	// ---- network events: the menu's Shuffle Profile Now, the Randomize Colours key and the test triggers ---------------------------------
+	// ---- network events: the menu's Shuffle Profile Now, the Randomize Colours button and the test triggers ---------------------------------
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (!ready) return;
@@ -865,7 +864,7 @@ class RSQGD_Handler : EventHandler
 			return;
 		}
 		if (e.Name ~== "rsqgd_randomize") { RandomizeLook(); return; }
-		// RANDOMIZE COLOURS KEY (owner 2026-11-09 08:44: "GITD needs a keybind to randomize current colors, but stands down
+		// RANDOMIZE COLOURS, a menu button (it was a key; owner 2026-11-09 08:44: "GITD needs a keybind to randomize current colors, but stands down
 		// in favor of this sequence and maybe others"): new colours now (the same re-roll a death or level-up makes, the
 		// profile kept), unless a sequence owns the glow: a miniboss's tint (RSQ Miniboss), DOWN's red map (RSQ SlowMo), or
 		// another mod's timed tint (service "event.tint"). Then it does nothing and says so.

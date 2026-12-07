@@ -9,13 +9,12 @@
 // ---- THE GLOVES AND THE PUNCH (gloves.zs, slappers.zs) -- server settings, as they were ------------------------
 // Slappers Only: on puts the boxing gloves on both hands at once and puts your guns away (gun pickups vanish); off gives them back.
 nosave bool  rsqml_slappers = false;
-// Start With Melee Hands: 1 puts Melee's hands in your inventory at each level start (not raised: BD22's start weapon and BD22 VR's off hand stay; owner 11-11).
-nosave int   rsqml_gloves = 0;
+// (Start With Melee Hands, rsqml_gloves, went 2026-12-07: unread since the owner's 2026-11-24 "I ONLY NEED ONE SET OF HANDS")
 // Melee Hands: 0 Auto (BD22 VR's FBX hand when RSQ's BD22 VR weapons mod is loaded, else Ermac's), 1 Ermac, 2 FBX.
 user int     rsqml_hands_model = 0;
 // Boxing Gloves: Melee's hands wear SuperPunchOut's boxing gloves. Slappers Only wears them too.
 nosave bool  rsqml_boxing = false;
-// Punch With Brutal Doom's Fists (11-09): on, a hand holding Brutal Doom's fists (Melee_Attacks, or anything made from it
+// Brutal Doom Fists (11-09): on, a hand holding Brutal Doom's fists (Melee_Attacks, or anything made from it
 // or put in its place) or BD22 VR's free off fist punches with Melee's punch reader (jab, hook, uppercut, read by RSQ
 // Score); off, Melee leaves those fists alone and Brutal Doom punches as it ships. Does nothing without Brutal Doom.
 nosave bool  rsqml_bdfists = true;
@@ -33,7 +32,7 @@ nosave float rsqml_punch_lift_cap = 3.0;   // no launch (uppercut, Launcher, Jug
 nosave float rsqml_punch_pad = 4.0;
 // Brutal Doom's own punch is 10 (MeleeStrikeNormal); a full-speed glove doubles it.
 nosave float rsqml_punch_damage = 10.0;
-// Uppercut Kicks Barrels (owner, BUGS_1.0 item 22): an uppercut into a barrel does no damage and lifts it up and away on a
+// Uppercut Barrels (owner, BUGS_1.0 item 22): an uppercut into a barrel does no damage and lifts it up and away on a
 // forward arc, Brutal Doom's kick (gloves.zs KickBarrel). Off: a barrel is not a punch target, as before.
 nosave bool  rsqml_barrel_launch = true;   // Barrel Launch (owner 11-12): an uppercut or a gun-butt shove into a barrel sends it, fast and tumbling, to the monster that hand's held trigger painted (2026-11-27; it was the nearest monster) (barrelfly.zs)
 nosave bool  rsqml_barrel_slowmo = true;   // Barrel Launch Slow-Mo: RSQ SlowMo slows the world until the barrel goes off, 3 s at most
@@ -51,10 +50,11 @@ nosave bool  rsqml_groundpound = false; // both fists swung down together: a sho
 nosave bool  rsqml_clearout = false;    // both palms thrust forward together: everything in front shoved back (Melee reads both hands itself, gestcopy.zs)
 
 // ---- THE GUN-BUTT SHOVE (shove.zs) -- user settings, as they were in RSQ Gestures --------------------------------
-// The main hand's shove with a gun in it hits (BD22 VR Reloaded's butt strike, ported, read at the hand). With BD22 VR
+// The main hand's shove with a gun in it knocks back and staggers, no damage (BD22 VR Reloaded's butt strike's reader,
+// ported, read at the hand; no damage since owner 2026-11-25). With BD22 VR
 // Reloaded loaded its guns are the club's (club.zs, below), measured on the gun models; this shove leaves them to it.
 user bool    rsqml_shove = true;
-user float   rsqml_shove_mps = 3.6;     // the shove must average this to hit (BD22 VR Reloaded's butt strike was BUTT_SWING 3.6; BD22 VR now uses rsq_butt_speed, 2.4)
+user float   rsqml_shove_mps = 3.6;     // the shove must average this to land (BD22 VR Reloaded's butt strike was BUTT_SWING 3.6; BD22 VR now uses rsq_butt_speed, 2.4)
 // A landed butt shove (ours, or BD22 VR Reloaded's own when it is loaded) asks RSQ SlowMo for a short pulse
 // (rsm_pulse <ms> 35). While that slow motion lasts: the F.E.A.R. Effect.
 user bool    rsqml_shove_slowmo = true;
@@ -71,7 +71,7 @@ nosave bool  rsqml_fear_mist = true;
 // ---- THE GUN AS A CLUB AND BD22 VR'S VR PUNCH (club.zs) -- user settings, moved from BD22 VR Reloaded 2026-11-13 ----
 // They act only with BD22 VR Reloaded 2.0.4u or later loaded (its guns, its fists); that pack's own rows of the same
 // names act only without RSQ Melee. On the first map with both loaded, that pack's values are copied here once.
-user int     rsqml_butt = 1;            // Two-Handed Butt Strike (BD22 VR's rsq_butt): both hands on a long gun, drive the stock forward. ON by default since 2026-11-16 (owner: "ideally it is on by default")
+user int     rsqml_butt = 1;            // Butt Strike (BD22 VR's rsq_butt): both hands on a long gun, drive the stock forward. ON by default since 2026-11-16 (owner: "ideally it is on by default")
 user float   rsqml_butt_speed = 2.4;    // m/s at the stock a butt strike needs (BD22 VR's rsq_butt_speed)
 user float   rsqml_butt_fwd = 0.5;      // of the stock's speed that must point forward (BD22 VR's rsvr_butt_fwd)
 user bool    rsqml_pistol_whip = true;  // Pistol Whip (BD22 VR's rsq_pistol_whip): swing a pistol or revolver into something, either hand
@@ -94,10 +94,10 @@ user float   rsqml_headlock_weight = 30.0;   // %: a thrown monster counts as th
 user string  rsqml_keys_off = "443 436";     // the off grip's key codes (as RSQ Distance Grab and the Tactical Rig read them)
 
 user float   rsqml_spark_size = 1.0;        // hit and guard sparks: x this (1.0 = about a monster's head)
-nosave int    rsqml_impact = 1;              // Melee Impact (owner 2026-11-23, "impactful and arcade-y"): 0 Classic (the spark alone), 1 Arcade (bursts, shards, hit-stop, words: sparks.zs RSQML_Impact)
+nosave int    rsqml_impact = 1;              // Impact Style (owner 2026-11-23, "impactful and arcade-y"): 0 Classic (the spark alone), 1 Arcade (bursts, shards, hit-stop, words: sparks.zs RSQML_Impact)
 user bool     rsqml_impact_words = true;     // Impact Words: POW! BAM! WHAM! SMASH! COUNTER! FATALITY! over a hard blow (RSQ VisualRewards' world words)
-nosave bool   rsqml_hitstop = true;
-nosave bool   rsqml_headlock_combo = true;   // Headlock Combo (owner 2026-11-23): three blows on the monster you hold, x1 x1.5 x2.5; the third sends it flying, bowling over what it meets (headlock.zs)          // Hit-Stop: a hard blow holds the monster 2 to 5 tics before the knock throws it
+nosave bool   rsqml_hitstop = true;          // Hit-Stop: a hard blow holds the monster 4 or 5 tics (by its power) before the knock throws it
+nosave bool   rsqml_headlock_combo = true;   // Headlock Combo (owner 2026-11-23): three blows on the monster you hold, x1 x1.5 x2.5; the third sends it flying, bowling over what it meets (headlock.zs)
 
 // ---- debug --------------------------------------------------------------------------------------------------------
 user int     rsqml_debug = 0;                // 1: each decision to the console (punch, guard, shove, headlock); 2: also each F.E.A.R. hit

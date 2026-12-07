@@ -30,7 +30,7 @@
 //
 // STANDS DOWN with Brutal Doom VR Reloaded (its RSG_Handler, looked up by a String at run time: a quoted class name
 // is resolved when the script compiles and would break this pack without Brutal Doom): then nothing here runs, and
-// BD22 VR's own grenade does everything -- unless Replace Brutal Doom's Grenade (rsqgn_replace_bd) is on: then this
+// BD22 VR's own grenade does everything -- unless Replace BD Grenade (rsqgn_replace_bd) is on: then this
 // pack runs, and BD22 VR stands its own grenade down on reading that cvar by name (Active, ReplacesBD).
 
 class RSQGN_Geo play
@@ -146,10 +146,10 @@ class RSQGN_Geo play
 //   GAIN 4.0      what leaves the hand is 4x the hand's peak at Throw Strength 1.0 (it was 1x here and in FnF, 1.37x on
 //                 the disc): a VR arm swings at a fraction of a real throw's speed and has no body behind it.
 //   CAP 30 m/s    the most the arm's part can give (a Doom rocket is 20.6 m/s), so a hard swing is strong, not absurd.
-//   FROM 1.5 m/s  a let-go slower than this is not a throw (it was 2.5 here and on the disc, 2.0 in FnF): a modest flick
-//                 counts.
-//   GRAVITY 0.5   of Doom's, for what falls (it was 0.27 here and in FnF, a long hang): a flick of 3.5 m/s now lands
-//                 about 9 m out in under 0.7 s, a hard 6 m/s throw about 22 m (with this pack's Arc, 0.35).
+//   FROM 2.2 m/s  a let-go slower than this is not a throw (MIN_MPS; 1.5 from 11-22, 2.2 since 11-25; it was 2.5 here
+//                 and on the disc, 2.0 in FnF).
+//   GRAVITY 0.5   of Doom's, the shared default; THIS pack's grenade falls at its own Gravity row (rsqgn_grav, 0.35 since
+//                 11-24, a baseball's fall), with Throw Strength 0.5 (twice the hand's peak) and Arc 0 (the hand is the arc).
 class RSQGN_Fling
 {
 	const GAIN = 4.0;
@@ -252,7 +252,7 @@ class RSQGN_Handler : EventHandler
 	Vector3 throwAt[MAXPLAYERS], throwVel[MAXPLAYERS];
 
 	// ---- the console player's hands (local) ----
-	private transient bool ringHeld, grabPrev, trigPrev, faceReady, altPrev, squeezePrev, standNoted;
+	private transient bool ringHeld, grabPrev, faceReady, altPrev, squeezePrev, standNoted;
 	private transient int faceTic, faceMiss, lastHand, waitUntil;
 	private transient bool waitArmed, waitSpoon;
 	private transient bool wasSame;
@@ -312,7 +312,8 @@ class RSQGN_Handler : EventHandler
 
 	static RSQGN_Handler Get() { return RSQGN_Handler(RSQGN_CvKeep.Handler("RSQGN_Handler")); }
 
-	// Brutal Doom VR Reloaded is loaded: its own grenade does everything and this pack does nothing
+	// Brutal Doom VR Reloaded is loaded (its own grenade stands down while Replace BD Grenade, rsqgn_replace_bd, is on: the
+	// default since 11-16; with it off its grenade does everything and this pack does nothing: Active)
 	static bool BDVR()
 	{
 		String n = "RSG_Handler";
@@ -341,7 +342,7 @@ class RSQGN_Handler : EventHandler
 	// A GRENADE IN A HAND ALWAYS WORKS (owner 2026-11-09 17:41, PC VR with BD22 VR Reloaded: "there is no way to throw
 	// grenades. I have it in hand, I pull pin ... and I can't throw it"). Standing down for BD22 VR used to switch the
 	// WHOLE handling off -- the ring, the spoon, the throw (WorldTick and NetworkProcess returned at once) -- while a
-	// grenade already carried (from a run with Replace Brutal Doom's Grenade on, a save, a pickup) still went into the
+	// grenade already carried (from a run with Replace BD Grenade on, a save, a pickup) still went into the
 	// hand from slot 9: a dead grenade nothing could throw. Standing down now only means no grenades are handed out
 	// (Equip) and BD22 VR's grenade stays; a player holding this one gets its full handling.
 	static bool Held()
@@ -425,7 +426,7 @@ class RSQGN_Handler : EventHandler
 	override void PlayerRespawned(PlayerEvent e) { Equip(e.PlayerNumber); }
 
 	// The grenade and a few to start with (rsqgn_start, 3), once: a player who has it already (carried from the last
-	// map) gets nothing. Never with Brutal Doom VR loaded.
+	// map) gets nothing. With Brutal Doom VR loaded, only while Replace BD Grenade is on (the default).
 	void Equip(int n)
 	{
 		if (!Active() || n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
@@ -577,8 +578,8 @@ class RSQGN_Handler : EventHandler
 	}
 
 	// SHOOT THROWN GRENADES (owner 11-03 19:43; before it, only the Gun Bonsai VR patch's Skeet node, GBOVR_TREES.md
-	// 4.5 Style): your own shot passing within RSQGN_Thrown.ShotR() (Shot Grenade Reach, 0.35 m = 12 units at most) of a thrown grenade, once it is
-	// SHOT_GRACE tics out of the hand, sets it off there (in the air: a skeet). "Shoot Thrown Grenades" off: only the
+	// 4.5 Style): your own shot passing within RSQGN_Thrown.ShotR() (Shot Reach (m), 0.35 m = 12 units at most) of a thrown grenade, once it is
+	// SHOT_GRACE tics out of the hand, sets it off there (in the air: a skeet). "Shoot Grenades" off: only the
 	// Skeet node does, in the air, as before. Melee (a reach of 128 units or less) never does. Only the shooter's
 	// machine knows where VR hands point (the engine writes the pose for the camera player alone), so it tests the ray
 	// of the hand that fired and sends the grenade's serial; every machine sets off the same one (rsqgn_skeet). The shot
@@ -690,7 +691,7 @@ class RSQGN_Handler : EventHandler
 		if (e.Name == "rsqgn_skeet")
 		{
 			// the thrown grenade the shooter's machine saw, by its serial (validated: still live, and this player's own
-			// unless Shoot Thrown Grenades is on)
+			// unless Shoot Grenades is on)
 			let it = ThinkerIterator.Create("RSQGN_Thrown");
 			RSQGN_Thrown g;
 			bool any = RSQGN_Slow.CanShoot();
@@ -930,11 +931,11 @@ class RSQGN_Handler : EventHandler
 		if (!RSQGN_Geo.InVR(pmo)) return;
 		Sample(pmo);
 		int h = HandOf(p);
-		if (h < 0 || pmo.health <= 0) { ringHeld = false; trigPrev = false; squeezePrev = false; faceTic = 0; lastHand = -1; return; }
+		if (h < 0 || pmo.health <= 0) { ringHeld = false; squeezePrev = false; faceTic = 0; lastHand = -1; return; }
 		if (!Active() && !standNoted && Debug(p))
 		{
 			standNoted = true;
-			Console.Printf("RSQGN t%d: standing down for Brutal Doom VR (Replace Brutal Doom's Grenade off), but this grenade is in your hand: it works", level.maptime);
+			Console.Printf("RSQGN t%d: standing down for Brutal Doom VR (Replace BD Grenade off), but this grenade is in your hand: it works", level.maptime);
 		}
 		if (h != lastHand) { ringHeld = false; faceTic = 0; faceMiss = 0; faceReady = true; lastHand = h; }
 		int o = 1 - h;
@@ -943,9 +944,8 @@ class RSQGN_Handler : EventHandler
 		bool grab = (btn & (o == 0 ? BT_ATTACK : BT_OFFHANDATTACK)) != 0;
 		bool grabPress = grab && !grabPrev;
 		grabPrev = grab;
-		trigPrev = trig;
 		// THE KINDS: the holding hand's alt trigger cycles the kinds you own (Gun Bonsai VR patch) or, without the patch,
-		// every kind (rsqgn_kinds_free, kinds.zs Owns), until the spoon flies. "Alt Fire Cycles Grenade Types"
+		// every kind (rsqgn_kinds_free, kinds.zs Owns), until the spoon flies. "Alt Fire Changes Type"
 		// (rsqgn_kind_alt) off: the alt trigger cycles nothing. At your mouth with the pin in, the alt trigger is the
 		// teeth's squeeze instead (below), so it cycles nothing there.
 		bool alt = (btn & (h == 0 ? BT_ALTATTACK : BT_OFFHANDALTATTACK)) != 0;
@@ -969,7 +969,7 @@ class RSQGN_Handler : EventHandler
 			int nk = RSQGN_Kind.Next(pmo, kind[n]);
 			if (cyc && !biting && nk != kind[n]) Send("rsqgn_kind");
 			else if (Debug(p))
-				Console.Printf("RSQGN alt t%d: no cycle (%s)", level.maptime, !cyc ? "Alt Fire Cycles Grenade Types is off" : biting ? "at the mouth: the teeth's squeeze" : "no other kind owned");
+				Console.Printf("RSQGN alt t%d: no cycle (%s)", level.maptime, !cyc ? "Alt Fire Changes Type is off" : biting ? "at the mouth: the teeth's squeeze" : "no other kind owned");
 		}
 		if (!grab) ringHeld = false;
 		if (level.maptime < waitUntil && armed[n] == waitArmed && spoon[n] == waitSpoon) return;

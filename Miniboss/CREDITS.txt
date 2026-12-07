@@ -20,7 +20,8 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
       The set-piece design: thralls as boosted legendary champions, the inherited powers.
       The miniboss fight (2026-11-05): called in, never picked at level load; the meter fed by style, kill chains, Gun
       Bonsai XP and time; the watch check + Use call-in; arrival in view at a distance in slow motion; what
-      arrives scaling with progress; the payoff (a gun or power-up, extra bits, the miniboss fight's score row); legendary
+      arrives scaling with progress; the payoff (then a gun or power-up, extra bits, the miniboss fight's score row; the
+      Boss kiosk since 2026-11-16); legendary
       weapons only from miniboss fights with LegenDoom + Champions.
       The fight reworked (2026-11-09, design/MINIBOSS_REWORK.md): the staggered arrival on arrival beams, Boosted
       Legendary Champions, the 1.25x miniboss, the HUD bar stack, "Target!", powers lost with their thrall, no thralls
@@ -37,9 +38,10 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
       (BFE1, APBX) and the ring of fire (FIRE), in one random colour a miniboss as the original's. (Its BAL2
       life orbs are not drawn: the Boss bar's lives stand in for them.)
   Written for this pack
-      All other code (zscript/rsqmb), including the pooled VisualThinker drawing of the other bursts. No
-      sprites or sounds are shipped: the sprites are the IWAD's, by name, and the cues use the IWAD's own
-      sounds by name (weapons/bfgx, imp/shotx, misc/teleport, misc/chat, misc/p_pkup). The arrival's teleport fog (without
+      All other code (zscript/rsqmb), including the pooled VisualThinker drawing of the other bursts. The
+      sprites and sounds this code itself uses are the IWAD's, by name (the built-in Champions and LegenDoom Lite ship
+      their own, credited with them; sprites/kiosk, sprites/wristcard and sprites/rsqmb ship with this pack), and the
+      cues use the IWAD's own sounds by name (weapons/bfgx, imp/shotx, misc/teleport, misc/chat, misc/p_pkup). The arrival's teleport fog (without
       RSQ VisualRewards' beams) is the original's BFE1 / APBX art. Engine particles stand in for those bursts
       only if an IWAD sprite can't be found.
   The HUD (graphics/)
@@ -54,7 +56,7 @@ NOT SHIPPED, ONLY RECOGNISED BY NAME (nothing links)
   "arrow.clear"), RSQ VisualRewards (RSQVR_Service "beam", "word.hold", "word.clear"), RSQ Monsters
   (RSQMN_RosterService "tier", "tier.next", "tier.ago", "retier"), RSQ_Score
   (RS_ScoreService "award", "kill.serial", "kill.style", "score", "hud.cx"), RSQ Glow In The Dark (RSQGD_Service
-  "event.tint", "event.wave", "event.reroll"), RSQ Gun Bonsai VR (RSQGB_Service "xp", "player.level"), RSQ Gun Cards (the pulse
+  "event.tint", "event.wave", "event.reroll"), RSQ Gun Bonsai VR (RSQGB_Service "level", "xp", "xp.next"), RSQ Gun Cards (the pulse
   check: RSQGC_GCopyService; gestcopy.zs is this mod's own copy of that reader, tools/gestcopy).
   QuestZDoom: Emawind and Team Beef.
 

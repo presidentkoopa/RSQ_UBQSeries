@@ -426,7 +426,8 @@ class RSQGC_CndHandler : EventHandler
 			Console.Printf("RSQGC cnd t%d: shot %s hand %s (%s) cnd %d %s: acc x%.2f dmg x%.2f rate x%.2f pellets x%.1f+%d bk %.3f mf %.3f",
 				level.maptime, hand ? "off" : "main", gun, what, c, RSQGC_Cnd.ProfileName(prof), acc, dmg, rate, pMul, pAdd, bk, mf);
 		if (level.maptime - hurtTic[k] < 35 && hurtTic[k] > 0) return;
-		// test: rsqgc_cnd_force 1 forces a backfire, 2 a misfire on the next shot that can have one (sv_cheats)
+		// test: rsqgc_cnd_force 1 forces a backfire, 2 a misfire on the next shot that can have one (no sv_cheats test: a
+		// server setting with no menu row, read and cleared here)
 		int force = RSQGC_Cnd.CI('rsqgc_cnd_force', 0);
 		bool doMf = mf > 0 && (force == 2 || frandom[RSQGCCnd](0, 1) < mf);
 		bool doBk = !doMf && bk > 0 && (force == 1 || frandom[RSQGCCnd](0, 1) < bk);
@@ -666,7 +667,7 @@ class RSQGC_CndHandler : EventHandler
 // -1) while Weapon Condition is off.
 //   GetInt "cnd.on"         1 while Weapon Condition is on
 //   GetInt "cnd.get"        objectArg a weapon (in someone's inventory): its condition 0-100, -1 off / not a gun
-//   GetInt "cnd.pellets"    objectArg a weapon: pellets to ADD to a spread shot (the curve's pAdd; 0 above 30)
+//   GetInt "cnd.pellets"    objectArg a weapon: pellets to ADD to a spread shot (the curve's pAdd; 0 from 30 up, from 50 up for a Bruiser)
 //   GetInt "cnd.repair"     (play) intArg n, objectArg the player's pawn, stringArg why (the log): +n to each gun in his hands;
 //                           returns how many guns it raised (RSQ VisualRewards' steel bit)
 //   GetInt "cnd.worn"       objectArg the pawn: the condition points missing over every gun he carries (the kiosk's price)

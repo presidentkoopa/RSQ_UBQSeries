@@ -295,7 +295,8 @@ class gy_Bones play
 // and XMVE's replacements and every monster would be a skeleton from the start. WITH THE BONES BRIDGE ON, this static handler
 // (static: it must see the map's own things spawn) hands each of those spawns back to the replacement the packs loaded before
 // LoB made: the last class defined before LoB that replaces the same thing (Actor.GetReplacee, classes in load order), so
-// Brutal Doom's and XMVE's monsters stay and only rise as undead when they die. Bridge off: LoB as it ships. LoB loaded
+// Brutal Doom's and XMVE's monsters stay and only rise as undead when they die. Bridge off: LoB's own spawns as it ships
+// (its own raisers still take Rise Chance and Random Delay at their death, LobDied, bridge on or off). LoB loaded
 // before Brutal Doom: nothing to hand back (its spawners already lost), the bridge still works.
 class gy_BonesReplacer : StaticEventHandler
 {

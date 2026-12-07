@@ -30,8 +30,8 @@
 // quads cropped from the source (DTA_SrcY / DTA_SrcHeight), tinted white swatches and thick lines; no clip rectangle.
 // Not drawn over any menu, on the automap, or with the HUD off (screenblocks > 11), like the gauges.
 //
-// OFF SWITCHES (user rows on the RSQ Gun Bonsai VR page): LegenDoom: Pickup Card (rsqgb_ld_card; off: LegenDoom's own
-// pickup screen comes back) and LegenDoom: Gauge Row (rsqgb_ld_row; off: no row). LegenDoom's buff row at the top of the view
+// OFF SWITCHES (user rows on the RSQ Gun Bonsai VR More Settings page): LegenDoom Card (rsqgb_ld_card; off: LegenDoom's
+// own pickup screen comes back) and LegenDoom Gauge Row (rsqgb_ld_row; off: no row). LegenDoom's buff row at the top of the view
 // stays as LegenDoom draws it either way: its HudMessages carry no id (LEGENDPLY.acs LDPlayerLoop, id 0), so nothing can take
 // them off without taking every other mod's id-less messages too (an open item for the owner, README Status).
 //

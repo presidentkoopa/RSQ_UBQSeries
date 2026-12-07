@@ -4,14 +4,14 @@
 // reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
 // it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
 
-nosave bool   rsqgr_aim_assist = true;   // Aim Assist: in the air, the hook snaps to the valid target nearest the off hand's line, inside a 10-degree cone
+nosave bool   rsqgr_aim_assist = true;   // Aim Assist: after a kick-off's double jump, the hook snaps to the monster it marked nearest the hook hand's line, inside a 10-degree cone (only marked monsters: owner 2026-11-13)
 // rsqgr_air_kick, rsqgr_yank_pick and rsqgr_scorpion (Air Kick, Yank Picks, Scorpion Pull) are deleted: nothing read them since the owner's 2026-11-24 "no more yank, no more pull monsters to me" (owner 2026-11-27: "their unused code is deleted")
 nosave float  rsqgr_range      = 780;    // reach in map units (jpalomo's hook: 780, about 23 m)
 user int      rsqgr_hand       = 0;      // Hook Hand (C7, owner 2026-11-16 "Let me pick the hand"): 0 Off Hand (as it always was), 1 Main Hand; your own choice (user)
 nosave int    rsqgr_debug      = 0;      // 1: every bite, kick, slow-motion ask and event to the console (T_G2 lines)
 user bool     rsqgr_aim_dot    = true;   // Aim Dot (owner 2026-11-23, "it fires slightly off to the right"): while the hook is ready, a small dot where the claw would bite (cyan the world, gold a monster)
-user float    rsqgr_aim_yaw    = 0;      // Aim Trim Left/Right: degrees the claw's line turns from the hook hand's, + left, - right (-15..15)
-user float    rsqgr_aim_pitch  = 0;      // Aim Trim Up/Down: degrees, + up, - down (-15..15)
+user float    rsqgr_aim_yaw    = 0;      // Aim Trim Sideways: degrees the claw's line turns from the hook hand's, + left, - right (-15..15)
+user float    rsqgr_aim_pitch  = 0;      // Aim Trim Vertical: degrees, + up, - down (-15..15)
 user bool     rsqgr_fireline   = true;   // the claw rides the firing line: the line a gun in the hook hand fires (the engine's, its roll included)
 user bool     rsqgr_bore       = true;   // ...with Brutal Doom VR's bore (3.85 left, 3.36 up), as its guns and RSQ LaserSight's lasers
 nosave bool   rsqgr_apex_hover = false;  // the apex hover (2026-11-23), off since the owner's 2026-11-24 "im not sure we should hover": at the top of a kick-off or double jump a slow was asked so you hung there. No menu row

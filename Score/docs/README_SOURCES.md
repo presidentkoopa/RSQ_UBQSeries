@@ -482,7 +482,7 @@ Each named combo is one line of the two tables. The words of the legend above th
 | L13 | Monsters never crit | crit.zs:111 | RS_ScoreCritBrain.ModifyDamage |
 | L20 | Crit Boost's cap and floor; head shots from Score's verdicts | critboost.zs:66, critboost.zs:88, head.zs:405 | RS_ScoreCritBoost.Raise; Reset; RS_ScoreHead.WorldThingDamaged |
 | L14 | What is never a head shot | head.zs:282, head.zs:294 | RS_ScoreHead.Judge; VerdictAt |
-| L15 | Skill Gold off | gold.zs:172, gold.zs:177 | RS_ScoreSkillGold.Enabled; Pay |
+| L15 | Score gives no gold | gold.zs header | RS_ScoreGold.Add is called only by the "gold.add" request |
 | L16 | Glossary pointer and text | glossary.zs:158, glossary.zs:173, glossary_data.zs:1 | RSQSC_GlossaryMenu.MouseEvent; glossary_data.zs |
 | L17 | VR only | wrist.zs:83 | RS_ScoreWrist.Show |
 | L18 | Two names used twice | rows.zs:198, combos.zs:73, rows.zs:1180, combos.zs:122 | RS_Row_* DisplayName; RS_ComboTable.Add |

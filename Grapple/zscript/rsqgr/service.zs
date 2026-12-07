@@ -48,12 +48,21 @@
 //                                           (g2.chain read just before is its length)
 // GONE with the pull-to-you (never sent now): getoverhere, getoverhere.land, airpull, airhold, air.drop, pick.yank,
 // pick.kick, scorpion.hold, scorpion.yank, scorpion.timeout.
-// Anything else: -1 (GetInt) or "" (GetString) -- including every request name of the old RSQ Grapple (hooked, swinging,
+// "hook.dealing" (an old name, kept for RSQ Gun Bonsai VR): 1 while this player's kick deals its damage (core.zs KickDamage).
+// Anything else: -1 (GetInt) or "" (GetString) -- including every other request name of the old RSQ Grapple (hooked, swinging,
 // climbing, xp.*, ...), so a mod still asking those reads "no grapple".
 class RSQGR_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		// the one old name still answered: is this player's kick dealing the damage now (core.zs KickDamage)? RSQ Gun
+		// Bonsai VR asks it to pay the kick to the player pool, not the gun in the hand.
+		if (request == "hook.dealing")
+		{
+			let k = RSQGR_Core.Get();
+			let kp = PlayerPawn(objectArg);
+			return (k && kp && kp.player && k.dealingPn == kp.PlayerNumber() + 1) ? 1 : 0;
+		}
 		if (request.Left(3) != "g2.") return -1;
 		let c = RSQGR_Core.Get();
 		if (!c) return -1;

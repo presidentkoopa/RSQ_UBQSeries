@@ -254,9 +254,6 @@ class RSQGC_GunCard : EventHandler
 		return k < mKillW.Size() ? mKillN[k] : 0;
 	}
 
-	// GC4 Brutal Doom's GRENADE count (GrenadeAmmo, brutal22test6 actors/MISC/Ammo.dec: the hand grenades; the mines
-	// are another pile and are NOT shown, owner). Without Brutal Doom's, RSQ Grenade's own (RSQGN_Ammo, 11-01) when that
-	// pk3 is loaded. -1 when neither exists.
 	// THE BOSS KIOSK'S GOLD (design/KIOSK.md; owner 2026-11-16 06:30: "on the off-hand watch card"): RSQ Score's bank, asked by
 	// name (RS_ScoreService "gold"); -1 on the main hand, or without RSQ Score
 	static int Gold(PlayerPawn pmo, int hand)
@@ -268,6 +265,9 @@ class RSQGC_GunCard : EventHandler
 		return -1;
 	}
 
+	// GC4 Brutal Doom's GRENADE count (GrenadeAmmo, brutal22test6 actors/MISC/Ammo.dec: the hand grenades; the mines
+	// are another pile and are NOT shown, owner). Without Brutal Doom's, RSQ Grenade's own (RSQGN_Ammo, 11-01) when that
+	// pk3 is loaded. -1 when neither exists.
 	static int Grenades(PlayerPawn pmo)
 	{
 		// a String first: a quoted class name is resolved when the script compiles, and without Brutal
@@ -344,7 +344,6 @@ class RSQGC_GunCard : EventHandler
 	// hand's, as the SlowMo bars' edge breathes. Every card takes its opacity from here (the hand-drawn cards, the watch
 	// and status cards, the cards in the world), so they breathe together. A slow ease, never a flash. Off: steady.
 	// Seen only where the Material shows opacity (Glass, Glow, No Background); a Solid card stays solid.
-	// CODE ONLY, NOT COMPILED OR SHOWN (owner 11-12 01:19: no rig runs).
 	static double CardAlpha(int hand)
 	{
 		if (ci("rsqgc_look", 1) == 0) return 1.0;     // Solid: solid once faded in (the fade alone moves its alpha, GC10)
@@ -465,6 +464,8 @@ class RSQGC_GunCard : EventHandler
 		if (!w) return 1;
 		if (w.AmmoUse1 > 1) return w.AmmoUse1;
 		if (IsA(w, 'BrutalRevolver')) return 3;
+		if (IsA(w, 'RailGun')) return 10;          // BD22 VR's RailGun loads a round from 10 cells (Railgun.dec InsertBullets) and
+		                                           // declares no AmmoUse1, as the Revolver (2026-12-07; found 11-27, not changed then)
 		return 1;
 	}
 	// THE RIFLE'S LAUNCHER ROUND (owner 2026-11-27: "Fix all three"; it was on no card). BD22 VR Reloaded's Rifle, its
@@ -1485,12 +1486,6 @@ class RSQGC_GunCard : EventHandler
 			if (font == 2) Put(p, base + k, McGlyph(base + k, pk + 3, k, g), owner, alpha, trans);
 			else Put(p, base + k, McGlyph(base + k, pk, k, font * RSQGC_MC.GLYPHS + g), owner, alpha, trans);
 		}
-	}
-
-	private static State Nth(State s, int n)
-	{
-		for (int i = 0; i < n && s; i++) s = s.NextState;
-		return s;
 	}
 
 	private void Put(PlayerInfo p, int id, State s, Actor owner, double alpha, int trans)

@@ -1,4 +1,4 @@
-// THE TORSO (optional, off by default: rsqtr_vest).
+// THE TORSO (optional, ON by default since 2026-11-16: rsqtr_vest).
 //
 // A torso worn on the rig's body frame, so the holsters sit on something you can
 // see and each stored gun hangs on it. Quake's Grunt (id Software), cut into a torso by

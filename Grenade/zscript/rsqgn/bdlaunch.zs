@@ -5,7 +5,7 @@
 // rest only draw (flares, flames, smoke, particles, shockwaves). Here, by class name (nothing links; without Brutal Doom
 // nothing matches): when one of those shots goes off, our blast (explosions.zs, the grenade's) plays where it went off
 // and the drawing-only actors its explosion spawns there are removed. Brutal Doom's damage, sounds, quake, craters and
-// scorch stay as they are. Option: Explosions > Brutal Doom's Launchers (rsqgn_bd_launchers, on).
+// scorch stay as they are. Option: Explosions > BD Launchers (rsqgn_bd_launchers, on).
 // Rockets play the approved rocket blast (renders/rocket; flip.zs: floor within 24 units of the floor, else air; a wall
 // hit plays the air one), grenades the grenade's.
 // =====================================================================================================================

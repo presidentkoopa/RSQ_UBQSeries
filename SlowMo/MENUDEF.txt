@@ -41,7 +41,7 @@ OptionMenu "RSQSM_Options"
 	Slider "World Speed", "rsm_depth", 0.05, 0.95, 0.05, 2
 	StaticText " "
 	StaticText "Slow Motion", 1
-	// tip: Your held slow motion spends an adrenaline meter you fill with kills and near misses.
+	// tip: Your held slow motion spends an adrenaline meter you fill with kills, near misses and the damage you take.
 	Option "Adrenaline", "rsqsm_adrenaline", "OnOff"
 	// tip: Enemy bullets become slow rounds you can see and dodge.
 	Option "Dodgeable Bullets", "rsqsm_rounds", "OnOff"

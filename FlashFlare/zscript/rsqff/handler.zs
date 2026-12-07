@@ -9,7 +9,7 @@
 //   3. HOLD it up to light the way. Its light follows the burning end you see.
 //   4. THROW, AS RSQ GRENADE THROWS (owner 11-05 05:14: "still cannot throw flare, needs to throw like grenade does"):
 //      the flare hand's TRIGGER is your hold on it. Squeeze it (the squeeze that lit it counts), swing, and LET GO while
-//      the hand moves faster than rsqff_throw_min (1.5 m/s): it leaves along the hand's own motion at 4x its peak speed, at
+//      the hand moves faster than rsqff_throw_min (2.2 m/s since 2026-11-25): it leaves along the hand's own motion at 4x its peak speed, at
 //      most 30 m/s (the series' one throw feel since 2026-11-22: RSQFF_Fling below, the same in RSQ Grenade and RSQ
 //      ShieldSaw), tumbles, bounces and lies burning. Let go with the hand still:
 //      it stays in your hand. The grip does nothing to a lit flare (owner 11-06: "Trigger only"): no throw, no drop.
@@ -39,7 +39,7 @@
 //                 straight up, a sideways flick): the fastest of all. The throw goes the way that window went.
 //   GAIN 4.0      what leaves the hand is 4x the hand's peak at Throw Strength 1.0 (it was 1x here and in Grenade).
 //   CAP 30 m/s    the most the arm's part can give (a Doom rocket is 20.6 m/s).
-//   FROM 1.5 m/s  a let-go slower than this is not a throw (it was 2.0 here, 2.5 in Grenade and on the disc).
+//   FROM 2.2 m/s  a let-go slower than this is not a throw (MIN_MPS; 1.5 from 11-22, 2.0 here before, 2.5 in Grenade and on the disc).
 //   GRAVITY 0.5   of Doom's for the flare in the air (burn.zs RSQFF_Burner; it was 0.27, a long hang).
 class RSQFF_Fling
 {
@@ -180,6 +180,10 @@ class RSQFF_Handler : EventHandler
 			}
 		}
 		let me = players[consoleplayer];
+		// WHICH NUMBER IS MY GRIP (FINDINGS 2026-11-27 FnF F9): with Debug Log on, every key going down prints its code,
+		// so the number for Off Grip Keys can be read off the console
+		let dbgCv = RSQFF_CvKeep.Get("rsqff_debug", me);
+		if (e.Type == InputEvent.Type_KeyDown && dbgCv && dbgCv.GetBool()) Console.Printf("RSQFF key down: code %d (Off Grip Keys holds the off grip's codes)", e.KeyScan);
 		let cv = RSQFF_CvKeep.Get("rsqff_keys_off", me);
 		String s = cv ? cv.GetString() : "443 436";
 		if (s != keysFrom)
@@ -198,10 +202,13 @@ class RSQFF_Handler : EventHandler
 		return false;
 	}
 
-	// a menu opened with the trigger key down never sees its key-up: let it go here, so the hold is never stuck
+	// a menu opened with the trigger key down never sees its key-up: let it go here, so the hold is never stuck. The grip
+	// the same (FINDINGS 2026-11-27 FnF F10: its key-up lost to a menu left keyState down, and the next grip press was
+	// dropped as a repeat).
 	override void UiTick()
 	{
 		if (trigKeyState && menuactive != Menu.Off) { trigKeyState = false; EventHandler.SendNetworkEvent("rsqff_tkey", 0); }
+		if (keyState && menuactive != Menu.Off) { keyState = false; EventHandler.SendNetworkEvent("rsqff_grip", 0); }
 	}
 
 	// ================================================================ events (every machine)
@@ -387,7 +394,7 @@ class RSQFF_Handler : EventHandler
 		// across the chest, near the gun hand) latches it on the grip's rising edge (QuestZDoom VrInputDefault.cpp) and
 		// hides whatever the off hand holds until the grip is let go (hw_weapon.cpp); an off-hand weapon raised meanwhile
 		// can arrive invisible (RSQ Tactical Rig's finding). So the flare comes up the tic the grip lets go. FF4 (11-16): it
-		// waits as long as the grip is held, up to TAKE_WAIT (was 2 s, then dropped without a word); past that a low double
+		// waits as long as the grip is held, up to TAKE_WAIT (was 2 s, then dropped without a word); past that a low
 		// buzz on the off hand says the take was let go.
 		if (takeWant[n] > 0)
 		{
@@ -537,8 +544,8 @@ class RSQFF_Handler : EventHandler
 			return;
 		}
 
-		double ms; Vector3 v;
-		[ms, v] = Peak(pmo, 1);
+		double ms, msAll; Vector3 v, vAll;
+		[ms, v, msAll, vAll] = Peak(pmo, 1);
 
 		if (phase[n] == PH_UNLIT)
 		{
@@ -560,12 +567,14 @@ class RSQFF_Handler : EventHandler
 			if (strikeAt > 0 && level.maptime >= strikeAt) { strikeAt = 0; Send("rsqff_light", 0); Wait(4); ClearSamples(); return; }
 			if (by_ != 1 && level.maptime - takeTic[n] > 8 && strikeAt <= 0 && level.maptime >= strikeQuiet)
 			{
-				// the strike: the fastest recent swing mostly DOWN and fast enough
-				double down = -v.z * RSQFF_Geo.Ps(pmo) / RSQFF_Geo.Vu() * TICRATE;
+				// the strike: the fastest recent swing of ALL mostly DOWN and fast enough. Not Peak's "ahead" window: that
+				// rule is the throw's, and a flick straight down has almost no motion across the ground, so a slow window
+				// that drifted forward was tested in its place and the strike was missed (FINDINGS 2026-11-27 FnF F1).
+				double down = -vAll.z * RSQFF_Geo.Ps(pmo) / RSQFF_Geo.Vu() * TICRATE;
 				double need = clamp(PNum(p, "rsqff_strike", 1.4), 0.5, 6.0);
-				if (down >= need && down >= 0.6 * ms)
+				if (down >= need && down >= 0.6 * msAll)
 				{
-					if (dbg) Console.Printf("RSQFF strike t%d: %.2f m/s down (%.2f m/s in all, needs %.2f down)%s", level.maptime, down, ms, need, rig ? ", lit in a moment unless it was a reach to a holster" : "");
+					if (dbg) Console.Printf("RSQFF strike t%d: %.2f m/s down (%.2f m/s in all, needs %.2f down)%s", level.maptime, down, msAll, need, rig ? ", lit in a moment unless it was a reach to a holster" : "");
 					if (rig && RigHasHand(pmo)) { strikeQuiet = level.maptime + WIN; if (dbg) Console.Printf("RSQFF strike t%d: not a strike, the hand is in a Tactical Rig place", level.maptime); }
 					else if (rig) strikeAt = level.maptime + STRIKE_HOLD;
 					else { Send("rsqff_light", 0); Wait(4); ClearSamples(); }
@@ -730,7 +739,8 @@ class RSQFF_Handler : EventHandler
 	// a wind-up faster than the throw is never what leaves the hand; with none such (a lob straight up, a sideways flick)
 	// the fastest of all, as before. The samples are in the tracking frame: turned by frameYaw into the world, then read
 	// against where the body faces.
-	private double, Vector3 Peak(PlayerPawn pmo, int h)
+	// Also returns the fastest window of all, whatever its way (the strike's: a flick down is not a throw).
+	private double, Vector3, double, Vector3 Peak(PlayerPawn pmo, int h)
 	{
 		Vector3 best = (0, 0, 0), bestAny = (0, 0, 0);
 		double bestM = 0, bestAnyM = 0;
@@ -747,7 +757,8 @@ class RSQFF_Handler : EventHandler
 		}
 		if (bestM <= 0) { bestM = bestAnyM; best = bestAny; }
 		Vector2 w = Actor.RotateVector(best.xy, frameYaw);
-		return bestM * TICRATE, (w.x, w.y, best.z);
+		Vector2 wa = Actor.RotateVector(bestAny.xy, frameYaw);
+		return bestM * TICRATE, (w.x, w.y, best.z), bestAnyM * TICRATE, (wa.x, wa.y, bestAny.z);
 	}
 
 	// ================================================================ start, pocket, boxes
@@ -781,7 +792,9 @@ class RSQFF_Handler : EventHandler
 	//     (rsqff_fl_clip_r; a saved 0.12 is the old default). The clip's place itself is the rig's now (RSQFF_Geo.RigTorch),
 	//     so no saved place needs moving; without the rig it stays where it was.
 	//   5 (owner 2026-11-22: "all the throwing isn't smooth ... it takes too much effort"): the series' one throw feel
-	//     (RSQFF_Fling): Throw Speed 2.0 -> 1.5 m/s. Throw Strength stays 1.0, now the new feel's 1.0.
+	//     (RSQFF_Fling): Throw Speed 2.0 -> the new default (1.5 then, MIN_MPS 2.2 since 11-25). Throw Strength stays 1.0.
+	//     Since 11-25 the setting is rsqff_throw_min (it was rsqff_swing); the old name is no longer declared, so its saved
+	//     value cannot be read and this step only moves a 2.0 chosen under the new name.
 	const CFG_VERSION = 5;
 	private transient bool migrated;
 	private void Migrate()

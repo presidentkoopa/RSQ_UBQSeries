@@ -1,4 +1,4 @@
-// RSQ VisualRewards -- LEGENDARY over a LegenDoom legendary once it rises (the LegenDoom HUD, direction D: owner 11-11 15:30,
+// RSQ VisualRewards -- THREAT! (it was LEGENDARY; the word is LD_WORD below) over a LegenDoom legendary once it rises (the LegenDoom HUD, direction D: owner 11-11 15:30,
 // design/mockups/legendoom_hud/README.md "Owner's decision").
 //
 //   "No words over a legendary monster until it rises. When it rises (half health), the word is LEGENDARY, with LegenDoom's
@@ -14,7 +14,7 @@
 //
 // LOOK: the SOTN style A word (two tones, the dark box) in LegenDoom's Epic gold, top 240,150,20 / bottom 255,236,120, as
 // make_mockups.py draws it; held over the monster until it dies (rsqvr/words.zs "word.hold", its sotn look).
-// OFF: the LegenDoom: LEGENDARY Word row (rsqvr_ldword, user): nothing is drawn, as LegenDoom itself draws nothing there.
+// OFF: the Threat Word row (rsqvr_ldword, user; off by default): nothing is drawn, as LegenDoom itself draws nothing there.
 // The word is made in play on every machine whatever the row says; the row only hides it on that player's screen.
 class RSQVR_LDWord : EventHandler
 {
@@ -64,7 +64,7 @@ class RSQVR_LDWord : EventHandler
 
 	// THE WORD IS A MOMENT, NOT A SIGN (owner 11-12 00:46: "it's redundant to say anything but we can't leave it how it
 	// is"; 11-11 23:56: "the font and presentation is lovely tho and I want it ... it is large with a large hp bar"): the
-	// word shows when the legendary rises and fades after LEGENDARY Word Seconds (rsqvr_ldword_secs, 3); from then on the
+	// word shows when the legendary rises and fades after Threat Word (s) (rsqvr_ldword_secs, 3); from then on the
 	// monster is told by its HP bar alone (its overheal strip and pips). 0 = held for its whole life, as before.
 	// THE WORD (owner 11-12 01:05: "i like what you did with legendary but lets change it to \"Threat!\""): THREAT!, in the
 	// same look and colours. Was LEGENDARY (11-11 15:30). The settings keep their rsqvr_ldword names.
@@ -223,7 +223,7 @@ class RSQVR_LDWord : EventHandler
 			drops.Delete(i); dropW1.Delete(i); dropW2.Delete(i); dropRar.Delete(i); dropOn.Delete(i);
 		}
 	}
-	const DROP_NEAR = 48.0;     // map units: about 1.7 m
+	const DROP_NEAR = 48.0;     // map units: about 1.4 m (34 units a metre)
 	const DROP_FAR = 60.0;
 	Array<int> dropRar, dropOn;
 

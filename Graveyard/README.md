@@ -60,7 +60,7 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 | Candle Flicker | On | The grave light flickers like a candle. |
 | Living Stones | On | Each stone's light and tint breathe slowly. |
 | **Bones** | | |
-| Bones Bridge | On | A Brutal Doom or XMVE monster's Legion of Bones undead rises from its corpse. |
+| Bones Bridge | On | A dead monster's Legion of Bones undead rises from its corpse (Doom's own, Brutal Doom's or XMVE's). |
 | Rise Chance | 15 (0 to 100) | The share of corpses that rise, rolled once at the death; a corpse that loses stays dead. |
 | **Controls** | | |
 | Remove Map Gravestones | (button) | Removes every gravestone on this map. |

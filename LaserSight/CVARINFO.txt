@@ -11,7 +11,7 @@ user   int   rsqls_m8f_was      = -1;     // QuestZDoom's own laser (M8F): its s
 nosave bool  rsqls_main         = true;   // per hand on/off (the menu; no keys: owner 11-10)
 nosave bool  rsqls_off          = true;
 nosave bool  rsqls_pointer      = true;   // the dot where it lands
-nosave bool  rsqls_show_melee   = false;  // show on a fist, chainsaw, saber, shield or empty hand
+nosave bool  rsqls_show_melee   = false;  // the dot (no beam) on a fist, chainsaw, saber or shield (an empty hand shows nothing)
 nosave bool  rsqls_ready_only   = false;  // hide while switching/reloading
 user float  rsqls_lower_deg    = 55.0;   // off while the gun points down past this many degrees (0 = never); a switch hides it whatever this says
 nosave float rsqls_spot_size    = 1.0;
@@ -32,10 +32,10 @@ nosave float rsqls_lead         = 0.0;    // tics the SPOT is drawn ahead of the
 
 // ---- target lock -----------------------------------------------------------------
 nosave bool  rsqls_lock          = true;  // react to a live hostile
-nosave float rsqls_lock_tighten  = 0.0;   // the dot shrinks onto it by this share
+nosave float rsqls_lock_tighten  = 0.0;   // Lock Tighten: the locked dot (1.25x, pulsing) shrinks by this share; below normal size only above 0.2
 nosave float rsqls_lock_rate     = 2.2;   // pulse, Hz
 nosave float rsqls_range         = 2048.0;// how far the trace looks, map units (~60 m)
-user bool   rsqls_surface      = true;  // the dot swims on water/slime/lava, glints on metal
+user bool   rsqls_surface      = true;  // the dot swims on liquids (water, slime, lava, nukage, blood, falls), glints on metal (doors, supports, plates, pipes too)
 user bool   rsqls_bd_bore      = true;  // with Brutal Doom VR 2.0: the dot follows its shots (its muzzle, down its bore)
 nosave float rsqls_dot_range     = 0.0;   // no dot beyond this; 0 = as far as the range
 nosave bool  rsqls_target_recolor= false; // turn the target colour on a hostile
@@ -70,10 +70,8 @@ nosave color rsqls_col_head      = "ff ff ff";
 nosave bool  rsqls_head_pulse    = true;
 nosave float rsqls_head_pulse_hz = 4.0;
 
-// ---- feedback ------------------------------------------------------------------------
-
 // ---- phase 3: learned from each gun, the pack's muzzles, the range readout ----
-nosave bool  rsqls_arc          = true;    // a thrown weapon (grenades) shows its arc, once it has fired once
+nosave bool  rsqls_arc          = true;    // a gun that lobs its shot (a grenade launcher) shows its arc, once it has fired once (the hand grenade is not measured: no arc)
 nosave bool  rsqls_arc_beam     = true;    // the beam as well as the arc's dots, bent along the arc (owner 11-06; it was straight). ON by default (owner 11-06 06:59)
 user   bool  rsqls_beam_sparkle = false;   // Beam Sparkle (owner 11-07, built 11-10): the Quest beam's outer shell sparkles gently; off
 nosave bool  rsqls_dot_enemy    = false;   // Dot Only on Enemies (owner 11-06): the dot shows only on a live hostile monster

@@ -88,7 +88,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Barrel Launch | On | An uppercut or a gun butt shove sends a barrel tumbling at the monster you point at with that hand's trigger held. |
 | Impact Style | Arcade | Classic shows the hit spark alone; Arcade adds bursts, shards, hit stop and words. |
 | **Moves** | | |
-| Gun Butt Shove | On | A shove with a gun in your main hand hits like a butt strike. |
+| Gun Butt Shove | On | A shove with a gun in your main hand knocks a monster back and staggers it (no damage). |
 | Headlock | On | Your off hand's grip holds a living monster. |
 | Human Shield | Off | A held monster stays held as long as you grip, turned away from you as a shield (a Gun Bonsai upgrade when it is loaded). |
 | Guard | Off | Both fists up at your face soak a blow from in front (a Gun Bonsai upgrade when it is loaded). |

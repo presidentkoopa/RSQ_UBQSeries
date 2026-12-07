@@ -825,12 +825,8 @@ class wr_Rig : EventHandler
 		// last pick's hand goes back to the gun it held before (wr_doubletap).
 		if (e.Name ~== "wr_press")       { if (blockOpen && !mOpen) return; pressWheel(e.Args[0] != 0); return; }
 
-		// MODELSWAPPER MODEL CYCLE. Applies to whatever weapon is actually
-		// in that hand right now, wheel open or not -- there is no reason
-		// to require the ring up just to swap a mesh, and every other bind
-		// in this handler already works regardless of mOpen.
-		if (e.Name ~== "wr_ms_cycle_main") { wr_CompatModelSwapper.Cycle(0, 1); return; }
-		if (e.Name ~== "wr_ms_cycle_off")  { wr_CompatModelSwapper.Cycle(1, 1); return; }
+		// (the ModelSwapper model cycle's two events, wr_ms_cycle_main / _off, went 2026-12-07 with their console
+		// commands: RS_ModelSwapper is gone and its support parked)
 
 
 		if (e.Name ~== "wr_drag")
@@ -1852,36 +1848,11 @@ class wr_Rig : EventHandler
 		return liTookBar;
 	}
 
+	// (sharedAmmoRow, the "SAME AMMO AS" row, went 2026-12-07: nothing called it since the row went, owner 11-24)
+
 	// RSQ: THE SERIES, ASKED BY NAME -- each row only when that mod is loaded and has an answer.
 	//   RSQ TacticalRig     where this gun is holstered (RSQTR_RigService "rig.holster")
 	//   RSQ Gun Bonsai VR   its Gun Bonsai level, progress and upgrades (WR_Bonsai, wr_q_bonsai.zs)
-	// RSQ WH2 (owner's QoL pick): the other guns you carry that draw on this gun's ammo (the same Ammo1 pile).
-	// Two names and a count, to keep the row one short line.
-	private void sharedAmmoRow(Weapon w)
-	{
-		let pmo = players[consoleplayer].mo;
-		if (!pmo || !w || !w.Ammo1) return;
-		Array<string> names;
-		for (let it = pmo.Inv; it; it = it.Inv)
-		{
-			let o = Weapon(it);
-			if (!o || o == w || o == w.SisterWeapon || o.bPowered_Up || o.Ammo1 != w.Ammo1) continue;
-			// a gun the player can't select (an off-hand placeholder, a hidden helper) isn't a gun that shares the ammo
-			bool inSlot; int sl, ix;
-			[inSlot, sl, ix] = players[consoleplayer].weapons.LocateWeapon(o.GetClass());
-			if (!inSlot) continue;
-			string tg = o.GetTag();
-			tg = tg.MakeUpper();
-			// RSQ (owner 2026-11-24: "what is shares super sho.?"): the whole name, never cut mid-word
-			if (names.Find(tg) != names.Size()) continue;
-			names.Push(tg);
-		}
-		if (names.Size() == 0) return;
-		string row = "SAME AMMO AS " .. names[0];
-		if (names.Size() > 1) row = row .. String.Format(" +%d", names.Size() - 1);
-		sheetRow(row, SHEET_DIM);
-	}
-
 	private void seriesRows(Weapon w)
 	{
 		let pmo = players[consoleplayer].mo;

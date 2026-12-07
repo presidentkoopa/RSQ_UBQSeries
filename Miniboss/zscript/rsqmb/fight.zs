@@ -373,8 +373,9 @@ extend class RSQMB_Handler
 	// old MeatGrinder (2) and Mixed (3) values read as ColorfulHell)
 	static int SetOfMenu(int v) { return (v >= 1 && v <= 3) ? 3 : 0; }
 
-	// THE COLOUR BONUS (owner 2026-11-11 14:07-14:12, reworked 14:51-14:55: climb the STRENGTH order). With RSQ Gun
-	// Bonsai VR loaded (RSQGB_Service, by name), at the arrival tic, once, on top of the start colours above (unchanged):
+	// GONE (see "THE COLOURS: THE WORLD TIER ONLY" below; kept as history): THE COLOUR BONUS (owner 2026-11-11 14:07-14:12,
+	// reworked 14:51-14:55: climb the STRENGTH order). With RSQ Gun Bonsai VR loaded (RSQGB_Service, by name), at the
+	// arrival tic, once, on top of the start colours above (unchanged):
 	//   the miniboss  +1 tier a Gun Bonsai VR PLAYER level ("player.level"), all the way to Black (12, its boss roll may
 	//                 come out EX the way RSQ Monsters rolls it: "set.class.ex") and White (13, the Shotgunner's and the
 	//                 Lost Soul's EX colour);

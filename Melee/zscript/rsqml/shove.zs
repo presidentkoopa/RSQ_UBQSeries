@@ -15,11 +15,12 @@
 //     reach  BUTT_REACH 60 map units ahead along the way the swing moves, padded BUTT_PAD 12 (melee.zs:178-179: BD22's
 //            own kick envelope, KickAttack Speed 30 x 2 tics + Radius 12); each body struck once per shove, and only
 //            with a clear line from the hand (melee.zs Sweep / Clear)
-//     blow   what it lands is BD22's KickAttack (melee.zs:851), here as plain damage: brutal22test6 Melee.dec:1727
-//            KickAttack Damage 14, DamageType Kick; SuperKickAttack Damage 62 under the Berserk (:1841)
+//     blow   NONE since 2026-11-25 (owner: "gun butt shove isn't supposed to do damage it is supposed to knock back and
+//            trigger context slow mo"): ShoveHit pushes and staggers. (It was BD22's KickAttack as plain damage, 14, and
+//            62 under the Berserk: brutal22test6 Melee.dec:1727, :1841.)
 //     knock  the engine's own damage kickback (inflictor = you, so straight away from you), PLUS what Brutal Doom's
 //            monsters do on a Kick (their Pain.Kick: A_FaceTarget, ThrustThing(angle + 180, back), ThrustThingZ up/4).
-//            A Brutal Doom monster has that state and does it itself; a vanilla one gets the same numbers (KnockOf).
+//            A Brutal Doom monster is sent to that state (ShoveHit); a vanilla one gets the same numbers (KnockOf).
 //     sound  the swing: Brutal Doom's Melee/SwingStrong (melee.zs:661), or stock Doom's skeleton/swing without it; a
 //            hit: the owner's rsqml/buttshove (2026-11-16; until then Brutal Doom's Kick/flesh, or Doom's *fist)
 //     wait   12 tics before the next (melee.zs:663 whooshWait)
@@ -56,8 +57,6 @@ class RSQML_Shove : StaticEventHandler
 	const BUTT_REACH = 60.0;
 	const BUTT_PAD = 12.0;
 	const BUTT_WAIT = 12;
-	const BUTT_DMG = 14;
-	const BUTT_DMG_ZERK = 62;
 	const BUTT_ALERT = 200.0;
 	const PULSE_DEPTH = 35;   // % world speed: RSQ Score's PULSE_DEPTH, which ShieldSaw's perfect block also asks
 
@@ -120,7 +119,10 @@ class RSQML_Shove : StaticEventHandler
 		return false;
 	}
 
-	bool Wanted() { return bdq ? Opt("rsqml_shove_slowmo", 1) != 0 : Opt("rsqml_shove", 1) != 0; }
+	// the hand reader runs for the shove (Gun Butt Shove; with BD22 VR, only its slow-mo watch: Shove Slow Mo) AND for the
+	// barrel launch, which has its own row (FINDINGS 2026-11-27 Melee F6: with BD22 VR, Shove Slow Mo off stopped the
+	// barrel launch and Gun Butt Shove did not)
+	bool Wanted() { return (bdq ? Opt("rsqml_shove_slowmo", 1) != 0 : Opt("rsqml_shove", 1) != 0) || Opt("rsqml_barrel_launch", 1) != 0; }
 
 	void Reset() { pTravel = 0; pTics = 0; pStale = 0; pDir = (0, 0, 0); }
 
@@ -176,8 +178,9 @@ class RSQML_Shove : StaticEventHandler
 		Swing(pmo);
 	}
 
-	// QUIET (Gestures' GE1): on RSQ Grapple's rope (climbing, swinging, reeling) or with RSQ Wheel's ring open, and RING
-	// tics after, nothing is a swing. Asked by name; neither mod is touched.
+	// QUIET (Gestures' GE1): in an RSQ Grapple move (its "g2.mode" above 0: the fly-to, the spike, the ledge snap) or
+	// air kick-chain ("g2.air" 1), or with RSQ Wheel's ring open, and RING tics after, nothing is a swing. Asked by name;
+	// neither mod is touched. (2026-12-07: the Grapple 2.0 has no rope; "climbing", "swinging" and "reeling" answered -1.)
 	bool Quiet(PlayerPawn pmo)
 	{
 		if (gametic >= svcLook)
@@ -186,8 +189,8 @@ class RSQML_Shove : StaticEventHandler
 			if (!svcWheel) svcWheel = RSQML.Svc("wr_RigService");
 			svcLook = gametic + TICRATE;
 		}
-		bool q = (svcGrapple && (svcGrapple.GetInt("climbing", "", 0, 0, pmo) == 1 || svcGrapple.GetInt("swinging", "", 0, 0, pmo) == 1
-			|| svcGrapple.GetInt("reeling", "", 0, 0, pmo) == 1)) || (svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1);
+		bool q = (svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1))
+			|| (svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1);
 		if (q) quietTill = gametic + RING;
 		return gametic < quietTill;
 	}
@@ -438,7 +441,10 @@ class RSQML_Shove : StaticEventHandler
 		Knock(pmo, t);
 		if (!t.bNOPAIN && !t.bBOSS)
 		{
-			let ps = t.FindState("Pain");
+			// a Brutal Doom monster's own Pain.Kick when it has one (its A_FaceTarget and thrust: the knock KnockOf gives a
+			// vanilla monster; FINDINGS 2026-11-27 Melee F5: it got the plain Pain and the base push only), else Pain
+			State ps = t.FindStateByString("Pain.Kick", true);
+			if (!ps) ps = t.FindState("Pain");
 			if (ps) { t.target = pmo; t.SetState(ps); }
 		}
 	}

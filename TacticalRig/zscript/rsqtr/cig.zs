@@ -1,4 +1,4 @@
-// ERMAC'S CIGARETTE (optional tribute, off by default: rsqtr_cig). THE RITUAL (the owner, 2026-11-02 / 11-03, final):
+// ERMAC'S CIGARETTE (optional tribute, ON by default since 2026-11-16: rsqtr_cig). THE RITUAL (the owner, 2026-11-02 / 11-03, final):
 //
 //   0. "Cigarettes" on. Grip at the pocket on your left chest (right chest left-handed) with the MAIN hand: the
 //      cigarette is in that hand (RSQTR_CigWeapon) and the Zippo in the off hand (RSQTR_ZippoWeapon). Main grip at the

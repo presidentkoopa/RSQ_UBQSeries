@@ -78,11 +78,11 @@ OptionMenu "RSQLS_Options"
 	StaticText "Targets", 1
 	// tip: The dot reacts when it is on a live hostile monster.
 	RSQLSGbOption "Target Lock", "rsqls_lock", "OnOff", "RSQLS_SightService", "TargetLock"
-	// tip: The dot changes when it is on a monster's head.
+	// tip: The dot and the beam change when the dot is on a monster's head.
 	RSQLSGbOption "Headshot Reaction", "rsqls_head", "OnOff", "RSQLS_SightService", "Headshot"
 	StaticText " "
 	StaticText "Extras", 1
-	// tip: A thrown weapon such as a grenade shows its arc once it has been thrown once.
+	// tip: A gun that lobs its shot, such as a grenade launcher, shows its arc once it has fired once.
 	Option "Grenade Arc", "rsqls_arc", "OnOff"
 	// tip: Shows the range to what the laser hits, by the gun or at the dot.
 	Option "Show Range", "rsqls_readout", "RSQLS_Readout"
@@ -104,7 +104,7 @@ OptionMenu "RSQLS_Test"
 	Option "Dot Only on Enemies", "rsqls_dot_enemy", "OnOff", "rsqls_pointer"
 	// tip: The dot's glow: bloom, a real light, or both.
 	Option "Dot Glow", "rsqls_glow", "RSQLS_Glow", "rsqls_pointer"
-	// tip: The dot swims on water, slime and lava and glints on metal.
+	// tip: The dot swims on liquids (water, slime, lava, nukage, blood) and glints on metal.
 	Option "Dot Reacts to Surface", "rsqls_surface", "OnOff", "rsqls_pointer"
 	// tip: The laser is visible only through light amplification goggles.
 	Option "Infrared Only", "rsqls_ir", "OnOff"
@@ -128,7 +128,7 @@ OptionMenu "RSQLS_Test"
 	Slider "Dot Lead (tics)", "rsqls_lead", 0.0, 2.0, 0.1, 1
 	StaticText " "
 	StaticText "When It Shows", 1
-	// tip: Shows the laser on a fist, chainsaw, saber, shield or empty hand too.
+	// tip: Shows the dot (no beam) on a fist, chainsaw, saber or shield too; an empty hand shows nothing.
 	Option "Show on Melee", "rsqls_show_melee", "OnOff"
 	// tip: Hides the laser while switching or reloading.
 	Option "Only When Ready", "rsqls_ready_only", "OnOff"
@@ -138,7 +138,7 @@ OptionMenu "RSQLS_Test"
 	Option "Follow BD Shots", "rsqls_bd_bore", "OnOff"
 	StaticText " "
 	StaticText "Targets", 1
-	// tip: The dot turns the target colour on a hostile.
+	// tip: The dot and the beam turn the target colour on a hostile.
 	RSQLSGbOption "Colour on Target", "rsqls_target_recolor", "OnOff", "RSQLS_SightService", "TargetColour", "rsqls_lock"
 	// tip: The colour the dot turns on a target.
 	RSQLSColorIf "Target Colour", "rsqls_col_target", "target"

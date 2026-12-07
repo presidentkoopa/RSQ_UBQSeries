@@ -358,7 +358,7 @@ class RSQTHP_Bar : Actor
 		SyncParts();
 	}
 
-	// 0 nothing, 1 frozen (freezetics counting: a hit-stop), 2 held (RSQ DistanceGrab's Headlock or human shield:
+	// 0 nothing, 1 frozen (freezetics counting: a hit-stop), 2 held (a hold, RSQ Melee's headlock or human shield:
 	// near.zs sets freezetics = 2 every tic before the thinkers run, so the count seen here stands still, and it
 	// borrows NOGRAVITY and FORCEINFIGHTING for the hold -- read against the class defaults, so a flyer that has
 	// NOGRAVITY of its own still needs the other). Read from the monster alone: nothing links to DistanceGrab.

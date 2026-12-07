@@ -83,8 +83,8 @@
 //   same as a Baron, and the payout for fighting close does not scale with the monster's health, which the ordinary
 //   burst already does.
 //   A Boss's thrall (owner 2026-11-12: "no red bits drop") throws its extra armour only, unless Fight: Thralls Drop
-//   Extra Health is on (off by default: the owner's word stands until he marks section 4 up; on gives section 4 as
-//   written, where the fight's kills are mostly thralls).
+//   Extra Health is on (ON by default since 2026-11-23: the owner left bits to us; it gives section 4 as written,
+//   where the fight's kills are mostly thralls).
 //   The fight is read by name, nothing links: RSQMB_Service "bossfight" with no monster (1 while a Boss fight is landing
 //   or its Boss lives; a Big Boss fight is one too, "bigboss"). A fight that ran within the last two tics still counts,
 //   so the Boss's own killing blow (RSQ Miniboss closes the fight in its WorldThingDamaged, before this WorldThingDied) does.

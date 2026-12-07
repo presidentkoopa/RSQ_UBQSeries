@@ -66,7 +66,7 @@
 // monster itself, so no mod is asked and nothing links (bar.zs, StatusOf):
 //   frozen   its freezetics is counting: a hit-stop (Saber, ShieldSaw, Whip, DistanceGrab, the rig's thrown gun all
 //            set it; Quest teardown surveys/01_MELEE 3.6, 10_TIME 2.4)
-//   held     RSQ DistanceGrab's Headlock or human shield (teardown apply/04 1; its near.zs): it re-asserts
+//   held     a hold: the headlock or human shield (RSQ Melee's) (teardown apply/04 1; its near.zs): it re-asserts
 //            freezetics every tic (so the count stands still instead of counting down) and borrows the monster's
 //            NOGRAVITY and FORCEINFIGHTING for the hold. A hit-stop does neither.
 //

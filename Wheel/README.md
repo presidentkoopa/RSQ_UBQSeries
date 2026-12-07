@@ -118,7 +118,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Hover Light | On | The hovered card lights the room with one light. |
 | Background Stars | 0 (0 to 200) | How many quiet stars twinkle behind the ring. |
 | **Data Sheet** | | |
-| Weapon Stats | On | The data sheet shows the weapon's stats. |
+| Condition and Fire Mode | On | The data sheet shows the gun's condition (with RSQ Gun Cards' Weapon Condition) and its fire mode. |
 | Track Kills and Accuracy | On | Counts kills and accuracy per weapon as you play. |
 | Level Kills | Off | Adds a row with this level's kills and accuracy. |
 | Gun Bonsai Rows | On | Shows each gun's Gun Bonsai level and upgrades on the sheet. |
@@ -166,7 +166,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Inspect Rest (tics) | 18 (0 to 70) | Tics you must point at a gun on the floor before its card shows. |
 | Wrist Card Hold (tics) | 8 (2 to 30) | Tics the wrist card pose must be held. |
 | Wrist Card Size | 0.6 (0.5 to 2) | Size of the wrist card. |
-| Palette by Name | "Standard" | A palette or font set added by another pk3, typed by its name. |
+| Palette by Name | "Standard" | A palette added by another pk3, typed by its name. |
 | Debug Log | Off | Prints diagnostics to the console when the wheel opens. |
 
 </details>

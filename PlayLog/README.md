@@ -40,7 +40,6 @@ Options > Radiant Silvergun Options > RSQ Play Log
 | Record Play Log | Off | Writes how you really play (swings, kills, hurts, deaths, maps) to the console for tuning; it changes nothing in the game. |
 | Start Log File | (button) | Starts writing the console to rsqplay.txt in the game's own folder; starting it again starts the file over. |
 | Stop Log File | (button) | Stops writing the log file. |
-| Test and Debug | (page) | Starting and stopping the log file rsqplay.txt. |
 | Reset All | (button) | Puts every RSQ Play Log setting back to its default. |
 <!-- /GEN:options -->
 
@@ -62,8 +61,7 @@ This mod answers no service of its own.
 - Out of VR (no hand positions) there are no `SWING` or `WRIST` lines. None while you are dead either.
 - A hand that moves more than 30 m/s in one tic is skipped (a teleport or a frame gap).
 - A kill counts only when the monster's target was you.
-- After a saved game is loaded, `END` counts the seconds and deaths from the load, not from the map's start.
-- Its page is "RSQ Play Log" in the main Options menu, not under Radiant Silvergun Options. Its Test and Debug page is empty.
+- Its page is "RSQ Play Log" in the main Options menu, not under Radiant Silvergun Options.
 - There is no key.
 
 ## Credits

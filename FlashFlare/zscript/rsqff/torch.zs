@@ -34,9 +34,9 @@
 //
 // THE OTHER MODS, BY NAME:
 //   RSQ Tactical Rig: the clip hangs where the rig says, beside its flare holster ("torch.x/y/z", owner 11-11), else on its
-//     body ("body.yaw"); while the off hand is in one of its places the grip is the rig's. A holster of the rig's can
-//     take and put back the flashlight with the network events "rsqff_fl_take" / "rsqff_fl_back", and ask "torch.phase"
-//     (RSQFF_TorchService, below), as its flare holster does with the flare.
+//     body ("body.yaw"); while the off hand is in one of its places the grip is the rig's. A holster of the rig's could
+//     take and put back the flashlight with the network events "rsqff_fl_take" / "rsqff_fl_back" (no mod sends them today:
+//     only this mod's own grip at the clip), and ask "torch.phase" (RSQFF_TorchService, below).
 //   RSQ Glow In The Dark: carries DarkDoomZ (Caligari87) without its own flashlight, so this is the only flashlight; its
 //     Beam Look row can borrow DarkDoomZ's beam (ddzlight.zs). (The old stand-down of a second, DarkDoomZ flashlight was
 //     removed 2026-11-09.)
@@ -220,6 +220,7 @@ class RSQFF_Torches : EventHandler
 	double hitDist[MAXPLAYERS];       // map units along the beam to what it meets (0: nothing in reach)
 	Vector3 hitPos[MAXPLAYERS], hitNorm[MAXPLAYERS];
 	int traceAt[MAXPLAYERS];
+	int takeWant[MAXPLAYERS];         // a take asked for while the engine steadies the gun (level.maptime + 1), as the flare's (handler.zs)
 	int offKeyTic[MAXPLAYERS];        // when a key bound to +oh_attack last went down with the flashlight out (InputProcess)
 	int lightsPeak;
 
@@ -316,7 +317,7 @@ class RSQFF_Torches : EventHandler
 		if (!pmo) return;
 		if (e.Name == "rsqff_grip") { gripDown[n] = e.Args[0] != 0; return; }
 		if (e.Name == "rsqff_fl_key") { offKeyTic[n] = level.maptime; return; }
-		if (e.Name == "rsqff_fl_take") { Take(pmo, n); return; }
+		if (e.Name == "rsqff_fl_take") { takeWant[n] = level.maptime + 1; return; }   // Keep takes it once the steadying lets go
 		if (e.Name == "rsqff_fl_back") { Back(pmo, n); return; }
 		if (e.Name == "rsqff_fl_toggle") { SetOn(pmo, n, phase[n] != T_ON); return; }
 	}
@@ -450,6 +451,20 @@ class RSQFF_Torches : EventHandler
 	private void Keep(PlayerPawn pmo, int n)
 	{
 		let p = pmo.player;
+		// THE TAKE WAITS FOR THE ENGINE'S TWO-HAND STEADYING, as the flare's does (handler.zs Keep, its reason written out
+		// there): an off-hand weapon raised while the engine steadies the gun can arrive invisible, and without the Tactical
+		// Rig the clip is on the chest, near the gun hand (FINDINGS 2026-11-27 FnF F4). Up to the flare's TAKE_WAIT, then
+		// a low buzz on the off hand says the take was let go.
+		if (takeWant[n] > 0)
+		{
+			if ((p.WeaponState & WF_TWOHANDSTABILIZED) == 0) { takeWant[n] = 0; Take(pmo, n); }
+			else if (level.maptime - takeWant[n] > RSQFF_Handler.TAKE_WAIT)
+			{
+				takeWant[n] = 0;
+				RSQFF_Buzzer.Start(pmo, 1, 0.5, 6);
+				if (Debug(p)) Console.Printf("RSQFF torch take t%d: let go (the grip held the gun steady for %d s)", level.maptime, RSQFF_Handler.TAKE_WAIT / TICRATE);
+			}
+		}
 		bool inHand = p.OffhandWeapon is "RSQFF_Torch";
 		if (phase[n] == T_NONE)
 		{
@@ -750,9 +765,9 @@ class RSQFF_Torches : EventHandler
 
 	// THE CLIP: on the chest, on the OFF hand's own side (the flare pocket's mirror), hung from the neck and turned by the
 	// body's yaw, as the pocket is (RSQFF_Geo.Pocket)
-	// TODO NETPLAY (owner 2026-11-09 20:23: "mark netplay bug for later fix"): the clip offsets are read with LNum, this
-	// machine's user cvars, not the pawn's own player's (Pocket uses CVar.GetCVar(n, p)). In a netgame every other player's
-	// flashlight clip is drawn at YOUR offsets (stowed.zs) and RSQFF_Service "clip.*" answers with yours. Visual only.
+	// NETPLAY (owner 2026-11-09 20:23: "mark netplay bug for later fix"; fixed 2026-12-07, FINDINGS 2026-11-27 FnF F11): the
+	// clip offsets are the pawn's own player's user cvars, as the pocket's (RSQFF_Geo.Pocket), not this machine's: every
+	// other player's clip is drawn at HIS offsets (stowed.zs) and RSQFF_Service "clip.*" answers with his.
 	// MOVED BESIDE THE FLARE HOLSTER (owner 11-11 15:19): with RSQ Tactical Rig on, the rig's place for it, a hand's width
 	// behind the rig's flare holster (RSQFF_Geo.RigTorch); it used to hang here on the left chest, on the rig's cigarette
 	// pocket (centres 0.037 m apart, the zones overlapping by 0.163 m). Without the rig, this pack's own place below.
@@ -762,9 +777,11 @@ class RSQFF_Torches : EventHandler
 		bool rigSays; Vector3 rigAt;
 		[rigSays, rigAt] = RSQFF_Geo.RigTorch(pmo);
 		if (rigSays) return rigAt;
-		double f = LNum("rsqff_fl_clip_f", 0.10);
-		double l = LNum("rsqff_fl_clip_l", 0.17);
-		double u = LNum("rsqff_fl_clip_u", -0.22);
+		let pp = pmo.player;
+		let cf = RSQFF_CvKeep.Get("rsqff_fl_clip_f", pp), cl = RSQFF_CvKeep.Get("rsqff_fl_clip_l", pp), cu = RSQFF_CvKeep.Get("rsqff_fl_clip_u", pp);
+		double f = cf ? cf.GetFloat() : 0.10;
+		double l = cl ? cl.GetFloat() : 0.17;
+		double u = cu ? cu.GetFloat() : -0.22;
 		double left = RSQFF_Geo.LeftHanded() ? -l : l;      // toward the off hand: the left for a right-handed player
 		Vector3 neck = RSQFF_Geo.FromEyes(pmo, -0.10, 0.10);
 		double vu = RSQFF_Geo.Vu();

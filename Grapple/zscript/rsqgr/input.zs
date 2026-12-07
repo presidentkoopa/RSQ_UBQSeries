@@ -101,8 +101,8 @@ class RSQGR_Input : EventHandler
 }
 
 // THE AIM DOT (owner 2026-11-23: "grapple does not fire forward it fires slightly off to the right?"). The claw flies
-// exactly along the hook hand's controller (its yaw and pitch: util.zs HandYaw / HandPitch, the same angles the
-// engine aims a gun in that hand by), but a bare hand shows no barrel, so where the drawn hand seems to point and
+// along the hook hand's line: its controller (its yaw and pitch: util.zs HandYaw / HandPitch, the same angles the
+// engine aims a gun in that hand by), or with Firing Line on (the default) the line a gun in that hand fires, but a bare hand shows no barrel, so where the drawn hand seems to point and
 // where the controller points can differ by a few degrees. While the hook is ready, a small dot sits where the claw
 // would bite (the claw's own tracer, its reach), so the aim is seen, not guessed; Aim Trim turns the claw's line (and
 // the dot) left or right and up or down if the hand still reads off. Your own machine only (a client effect).

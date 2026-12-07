@@ -257,52 +257,28 @@ class RSQM play
 	}
 }
 
-// ---- THE SERVICE the saber and the ShieldSaw ask, by name -----------------------------------
-//   "loaded"       1 (the patch is here and Unlock RSQ Features is on; 0 while it is off: see below)
-//   "present"      1 (the patch is here, whatever Unlock RSQ Features says)
-//   "level"        stringArg = the upgrade's short name (e.g. "Momentum"); objectArg = a Weapon
-//                  (that weapon's record) or a pawn (the best level on anything carried). >= 0.
-//   "credit.push"  objectArg = a Weapon: damage the player's own body deals until "credit.pop"
-//                  is paid to that weapon (the ShieldSaw's bash and grind). intArg = type hint.
-//   "credit.pop"
-//   "plevel"       stringArg = a PLAYER upgrade's short name, objectArg = the pawn. >= 0. (RSQ VisualRewards' Kill Rewards
-//                  reads the Kill Rewards path this way: BitScavenger, RichBits, Magnet, LuckyKill.)
-//   "kr.luckyfx"   Lucky Kill's burst, thump and Score touch (objectArg the body, intArg the player, doubleArg the level);
-//   GetString "kr.lucky"  why a kill was lucky, "" for none (objectArg the body, intArg the tic it died). Both for
-//                  RSQ VisualRewards, which owns Kill Rewards since 2026-11-03.
-//   "claim"        objectArg = an actor whose master is a Weapon: pays it (and its puffs) to it.
-//   "ram"          objectArg = a monster the ShieldSaw just bashed, intArg = player number,
-//                  doubleArg = how hard: Battering Ram turns it into a missile, if learned.
-//   "stagger"      objectArg = a monster, intArg = tics: held in its pain frame that long (RSQ_Dazed,
-//                  the one Executioner reads). RSQ_Grapple's hook upgrades and RSQ Melee's Wall Splat ask it. 1 done, 0 not.
-//   "knockdown"    objectArg = a monster (no boss), intArg = seconds: down for that count (RSQ_Dazed.KnockDown, the one
-//                  Knockdown uses). RSQ Melee's Ground Pound asks it. 1 done, 0 not.
-//   "is.melee"     stringArg = a weapon class name, objectArg = the pawn: 1 when Gun Bonsai's type inference calls a
-//                  weapon of that class this player has used melee (WeaponInfo.IsMelee, honouring BONSAIRC). RSQ Melee's
-//                  Slappers Only and Guard ask it.
-//   GetDouble "upgrade.num"  stringArg = "<move>.<number>", intArg = the level, doubleArg = the move's own measure:
-//                  the numbers of the moves RSQ Melee does for these upgrades (HeavyHands.freeze (punch power) /
-//                  .knock, Hadouken.mult / .speed, WallSplat.damage (slam speed, map units a tic) / .reel, Guard.soak /
-//                  .break; the Fists tree, up_fists.zs: Uppercut.lift, Launcher.lift / .stagger, Meteor.damage (fall
-//                  speed), GroundPound.radius / .damage / .speed, ClearOut.range / .damage / .push / .stagger). The
-//                  formulas live in the upgrade classes.
-//
-// UNLOCK RSQ FEATURES (owner 2026-11-22: "we need a on / off option at the top for it disabling mod features ... i still
-// load it because of the ui stuff and levelling but unlocking RSQ features should be disabled for now"): the server setting
-// rsqgb_unlock_rsq, the first row of this patch's page, OFF by default. THIS SERVICE IS THE ONE PLACE IT ACTS: while it is
-// off,
-//   "loaded"                                   0 (play, ui and data: GetInt, GetIntUI, GetIntData), so every RSQ mod that
-//                                              asks "is Gun Bonsai VR here?" before it gates a feature acts exactly as it does
-//                                              without Gun Bonsai VR (its own menu rows, all of RSQ Grenade's kinds, the
-//                                              whip's Catch Edges and Lasso rows, no greyed rows, no "GunBonsaiOVR detected"
-//                                              line);
-//   "level" "plevel" "unlocked" "punlocked"    0 (nothing learned), for a caller that never asks "loaded".
-// "present" is 1 whatever the setting: the plumbing that pays XP and is no unlock ("claim", "credit.push" / "credit.pop",
-// "stagger", "knockdown", "freeze", "whip.mark", "is.melee", "kr.*", "upgrade.num", "head.mps", "weapon.level" /
-// "weapon.xp") keeps answering, so the gloves, the saber, the ShieldSaw, the whip and the grenade still level up. On (1):
-// every answer is as before this setting. The same switch keeps the patch's RSQ nodes out of Gun Bonsai's upgrade pool
-// (stock.zs RSQ_StockHandler) and stops a learned node switching another mod's row on (up_gloves.zs LearnRows); a node a
-// save already learned stays in its bag, so turning it on again gives back exactly what was learned.
+// ---- THE SERVICE the other RSQ mods ask, by name (rewritten to the code 2026-12-07) -----------------------------------
+// Since 2026-11-25 (owner: "i just want GunBonsai OffhandVR, we don't want to add anything to it") nothing here unlocks
+// or gates another mod's features (Unlocks() below is false; the "Unlock RSQ Features" setting and the patch's upgrade
+// trees are gone). What it answers:
+//   "loaded"       0 (play, ui and data): every RSQ mod that asks "is Gun Bonsai VR here?" before it gates a feature acts
+//                  exactly as it does without Gun Bonsai VR
+//   "present"      1: the patch is here
+//   "level" "plevel" "unlocked" "punlocked"   0 (nothing learned)
+//   "weapon.level" / "weapon.xp"   objectArg = a Weapon: its record's level / XP (RSQ Wheel's watch card)
+//   "claim"        objectArg = an actor whose master is a Weapon: pays it (and its puffs) to it
+//   "credit.push"  objectArg = a Weapon: damage the player's own body deals until "credit.pop" is paid to that weapon (the
+//   "credit.pop"   ShieldSaw's bash and grind, the whip). intArg = type hint
+//   "stagger"      objectArg = a monster, intArg = tics: held in its pain frame that long (RSQ_Dazed). 1 done, 0 not
+//   "freeze"       objectArg = a monster: frozen (RSQ_Dazed)
+//   "knockdown"    objectArg = a monster (no boss), intArg = seconds: down for that count (RSQ_Dazed.KnockDown). 1 done
+//   "whip.mark"    objectArg = a monster: the whip's mark
+//   "is.melee"     stringArg = a weapon class name, objectArg = the pawn: 1 when Gun Bonsai's type inference calls a weapon
+//                  of that class this player has used melee (WeaponInfo.IsMelee, honouring BONSAIRC)
+//   "kr.luckyfx"   and GetString "kr.lucky": Lucky Kill's burst and its reason (no mod asks them since RSQ VisualRewards'
+//                  Lucky Kill went, 2026-11-27)
+//   GetDouble "force.start"   the Force's unlearned baseline (rsq_force_start); "upgrade.num" 0 (the trees are gone)
+// Anything else: 0 ("ram" and "head.mps" have no branch).
 class RSQ_MeleeUpgradeService : Service
 {
 	// 2026-11-25 (owner: "i just want GunBonsai OffhandVR, we don't want to add anything to it"): nothing of this patch

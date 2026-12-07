@@ -240,6 +240,11 @@ class TFLV_WeaponInfo : Object play {
   }
 
   void Fanfare() {
+    // RSQ PATCH (2026-12-07, FINDINGS 2026-11-27 GBVR F1): XP is paid to every record in the credit list, and a record's
+    // gun may no longer be in the player's inventory (dropped, thrown, taken): wpn or its owner is then null and every
+    // line below stopped the game (VM abort). The XP stays on the record; the level waits until the gun is held again
+    // and the info key opens it (Gun Bonsai's own pending-level path).
+    if (!wpn || !wpn.owner) return;
     EventHandler.SendNetworkEvent("bonsai-level-up", 1, self.level+1);
     let flash = TFLV_Settings.levelup_flash();
     if (flash) {
@@ -274,6 +279,7 @@ class TFLV_WeaponInfo : Object play {
 
   bool StartLevelUp() {
     if (XP < maxXP) return false;
+    if (!wpn || !wpn.owner) return false;   // RSQ PATCH: the gun is not held (Fanfare's note)
 
     let giver = TFLV_WeaponUpgradeGiver(wpn.owner.GiveInventoryType("TFLV_WeaponUpgradeGiver"));
     giver.wielded = self;
@@ -285,7 +291,7 @@ class TFLV_WeaponInfo : Object play {
   void RejectLevelUp() {
     // Don't adjust maxXP -- they didn't gain a level.
     XP -= maxXP;
-    wpn.owner.A_Log(StringTable.Localize("$TFLV_MSG_LEVELUP_REJECTED"), true);
+    if (wpn && wpn.owner) wpn.owner.A_Log(StringTable.Localize("$TFLV_MSG_LEVELUP_REJECTED"), true);   // RSQ PATCH (Fanfare's note)
     if (XP >= maxXP) Fanfare();
     return;
   }

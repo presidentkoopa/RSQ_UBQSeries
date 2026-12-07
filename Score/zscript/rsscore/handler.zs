@@ -288,6 +288,8 @@ class RS_ScoreHandler : EventHandler
 		// every tic the tracker keeps is a map tic, and a new map's clock starts again at 0: all of them start clean
 		// (tracker.zs NewMap: the HUD's glows, slow motion's cooldown, Spree, the breakdown, the chains, Rainbow)
 		tr.NewMap(mode >= 2);
+		let pn = RS_PhysicalNotes.Of(mo);   // physical.zs: its map tics too (Powder Keg, Hot Swap, Two Guns)
+		if (pn) pn.NewMap();
 
 		if (mode == 3) { return; }
 
@@ -905,8 +907,6 @@ class RS_ScoreHandler : EventHandler
 		// THE ROW IS "Boss" (BOSS_ROW; owner, 2026-11-16: player-facing text says Boss, never Miniboss). The labels RSQ
 		// Miniboss sends are unchanged ("Miniboss Called"; the older "Miniboss") and are taken here, with "Boss" and
 		// "Boss Called", and paid to that row: a label PayLabel cannot find goes to the Base row.
-		// SKILL GOLD (gold.zs, owner 2026-11-22): the called-in Boss won; a clean win (no life lost in the fight) pays gold
-		if (label ~== "Miniboss Called" || label ~== "Boss Called") RS_ScoreSkillGold.BossWon(who);
 		double mult = 0;
 		if (label ~== "Miniboss" || label ~== BOSS_ROW) { mult = 1.0; label = BOSS_ROW; }
 		// the called-in Boss: ONE row, "Boss", at 3x (owner 11-10: "one reward"; was 1x + Bossfight 2x)
@@ -1081,7 +1081,7 @@ class RS_ScoreHandler : EventHandler
 		// Draw2D(true) per eye): two full-eye blended passes per eye for 26 tics, 52 with a life, and the 0.6 test tint
 		// covered the rig's eye at ~0.9. The reward now lights Score's own bar and life pips instead (hud.zs
 		// RewardGlow / DrawLives, off rewardTic and lifeCueTic): a few small HUD quads. The whole-view tint is still
-		// there as an option, off ("Reward Screen Flash", rs_score_rewardflash, under the Screen Flash switch).
+		// there as an option, off ("Reward Tint", rs_score_rewardflash, under the Screen Flash switch).
 		if (tr.owner)
 		{
 			tr.owner.A_StartSound("rsscore/pointreward", CHAN_VOICE, CHANF_LOCAL, 1.0, ATTN_NONE);
@@ -1393,7 +1393,6 @@ class RS_ScoreHandler : EventHandler
 					tr.diedSpent = true;
 					tr.extraLives -= 1;
 					RankLife(false);   // lives feed Rank
-					tr.goldLivesLost++;   // SKILL GOLD (gold.zs): not a clean Boss kill
 					RS_ScoreCritBoost.Reset(mo, tr, "a Score life lost (died through the hold)");
 					if (tr.extraLives <= 0)
 					{
@@ -1434,7 +1433,6 @@ class RS_ScoreHandler : EventHandler
 
 				tr.extraLives -= 1;
 				RankLife(false);          // lives feed Rank
-				tr.goldLivesLost++;       // SKILL GOLD (gold.zs): not a clean Boss kill
 				RS_ScoreCritBoost.Reset(mo, tr, "a Score life lost");   // Crit Boost (critboost.zs)
 				tr.reviveTic = level.maptime;
 				// THE REVIVAL (owner 11-05: "the score, it fires off a column of fire like in the original when we use a
@@ -1445,7 +1443,7 @@ class RS_ScoreHandler : EventHandler
 				// flames each spawning a sprite a tic. "Revival Fire" (rs_score_revivefire, on) turns the fire off;
 				// the blast and the guard stay, they are the revival.
 				// THE WHOLE-VIEW TINT is off by default, like the reward's (396300e8e: a blend is two full-eye passes
-				// per eye in VR): "Revival Screen Flash" (rs_score_reviveflash), under Screen Flash.
+				// per eye in VR): "Revival Tint" (rs_score_reviveflash), under Screen Flash.
 				mo.A_StartSound("rsscore/revive", CHAN_VOICE, CHANF_LOCAL, 1.0, ATTN_NONE);
 				RS_ScoreReviveFire.Begin(mo, ReviveFire(mo));
 				mo.GiveInventory("RS_ScoreReviveGuard", 1);
@@ -1463,7 +1461,7 @@ class RS_ScoreHandler : EventHandler
 				if (mags > 0) chips = chips .. "|mags:";
 				Banner(chips, mo);
 				// owner 2026-11-25: "we need our mags refilled and a message down there saying so in the same style" (the
-				// low toast, as Skill Gold's "+10 GOLD: 10 KILL CHAIN")
+				// low toast, RSQ VisualRewards' "toast")
 				if (mags > 0) Toast("mags|MAGS REFILLED", mo);
 
 				if (DebugOn())

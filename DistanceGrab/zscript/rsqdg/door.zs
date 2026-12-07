@@ -231,7 +231,7 @@ class RSQDG_Door : EventHandler
 				{
 					// sent even before the grab is confirmed: events arrive in order, and
 					// the release only acts on the door this player holds
-					EventHandler.SendNetworkEvent("rsqdg_doorrel", held[h], Flicked(h) ? 1 : 0);
+					EventHandler.SendNetworkEvent("rsqdg_doorrel", held[h], Flicked(h) ? 1 : 0, h);   // the hand rides along: held[h] is -1 by the time it is run
 					held[h] = -1;
 				}
 				else if (!mine)
@@ -371,7 +371,7 @@ class RSQDG_Door : EventHandler
 		}
 		if (e.Name == "rsqdg_doorgrab") Grab(n, pmo, l);
 		else if (e.Name == "rsqdg_doorlift") { if (dLine[n] == li) dTarget[n] = e.Args[1] / 8.0; }
-		else if (e.Name == "rsqdg_doorrel") { if (dLine[n] == li) Release(n, pmo, l, e.Args[1] != 0); }
+		else if (e.Name == "rsqdg_doorrel") { if (dLine[n] == li) Release(n, pmo, l, e.Args[1] != 0, e.Args[2] == 1 ? 1 : 0); }
 	}
 
 	private void Grab(int n, PlayerPawn pmo, Line l)
@@ -415,7 +415,7 @@ class RSQDG_Door : EventHandler
 		return sec.ceilingdata == null;
 	}
 
-	private void Release(int n, PlayerPawn pmo, Line l, bool flick = false)
+	private void Release(int n, PlayerPawn pmo, Line l, bool flick = false, int hand = 0)
 	{
 		dLine[n] = -1;
 		Hush(n);
@@ -430,7 +430,7 @@ class RSQDG_Door : EventHandler
 			// The door's own special finishes it: it opens the rest of the way at its
 			// own speed, waits, and closes as it always did.
 			l.Activate(pmo, 0, SPAC_Use);
-			if (n == consoleplayer) Feel(held[1] == l.Index() ? 1 : 0, RSQDG_Feel.PRI_CATCH);   // the hand that held it (was always 0)
+			if (n == consoleplayer) Feel(hand, RSQDG_Feel.PRI_CATCH);   // the hand that held it (sent with the release: held[] is cleared the tic it is sent)
 		}
 		else if (cur > dFloor[n] + 0.5)
 		{

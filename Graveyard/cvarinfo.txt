@@ -24,7 +24,7 @@ user int   gy_living_mode   = 0;     // 0 Uniform, 1 Wave (by distance), 2 Chaos
 user noarchive int gy_living_debug = 0; // TEST ONLY: log the breathing colour and each stone's pop scale (not in the menu; Reset All's extra)
 
 // --- RSQ Edition (2026-11-06, owner): the Bones, with Legion of Bones loaded (zscript/rsqgy/bones.zs) ---
-nosave bool gy_bones         = true;  // Bones Bridge: a Brutal Doom / XMVE monster's Legion of Bones undead rises from its corpse (ON: owner 2026-11-16; nothing without Legion of Bones)
+nosave bool gy_bones         = true;  // Bones Bridge: a dead monster's (Doom's own, Brutal Doom's or XMVE's) Legion of Bones undead rises from its corpse (ON: owner 2026-11-16; nothing without Legion of Bones)
 nosave int  gy_bones_block   = 0;     // What Stops a Rise: 0 Something On It (LoB's rule: the wait starts again), 1 Nothing
 nosave int  gy_bones_chance  = 15;    // Rise Chance (owner 2026-11-18: "it should be not guaranteed", 50; owner 2026-11-27: "i just need it
                                       // to be not all the time", 15): % of corpses that rise, the bridge's and Legion of Bones' own;

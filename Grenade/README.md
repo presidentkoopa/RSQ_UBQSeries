@@ -104,7 +104,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | **Throw** | | |
 | Fuse (s) | 3 (0.5 to 10) | Seconds from the spoon flying off to the blast. |
 | Throw Speed (m/s) | 2.2 (1 to 6) | Let go faster than this and it is thrown; slower and only the spoon flies. |
-| Throw Strength | 0.5 (0.25 to 4) | How much of the hand's speed the grenade leaves with. |
+| Throw Strength | 0.5 (0.25 to 4) | How much of the hand's speed the grenade leaves with: 0.5 (the default) is twice the hand's speed. |
 | Arc | 0 (0 to 1.5) | This much of the throw's ground speed is added upward. |
 | **Flight** | | |
 | Gravity | 0.35 (0.05 to 1) | The thrown grenade's gravity (1 is Doom's). |

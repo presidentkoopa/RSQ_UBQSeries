@@ -205,7 +205,7 @@ class RSQUI_A_StatusMenu : RSQUI_StatusMenu
 		// block was drawn, a gun that carries a LegenDoom power shows it -- a rule in its rarity colour, LEGENDARY POWER,
 		// the power's name (LegenDoom's own title) in that colour and the rarity word. Read through the LegenDoom HUD's
 		// own readers (legendoom.zs: the slot BD22 VR's LD mode answers, the powers the player holds). A gun with no
-		// power, or no LegenDoom: nothing is drawn. CODE ONLY, NOT COMPILED OR SHOWN (owner 11-12 01:19: no rig runs).
+		// power, or no LegenDoom: nothing is drawn. Compiles (in the built pk3); not yet seen in the headset.
 		if (!SHOW_BOND && hd.valid && hd.wpn)
 		{
 			let ld = RSQGB_LDHud(StaticEventHandler.Find("RSQGB_LDHud"));

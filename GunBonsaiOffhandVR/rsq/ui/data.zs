@@ -79,10 +79,6 @@ class RSQUI_Data ui
 	bool pready;
 	TFLV_Upgrade_UpgradeBag pbag;
 
-	// RS Score (absent = no score line)
-	bool haveScore;
-	int score, progress, lives, rewards;
-
 	int health, armor;
 	TextureID armorIcon;
 
@@ -107,7 +103,6 @@ class RSQUI_Data ui
 			pready = pxp >= pmax;
 			pbag = stats.upgrades;
 		}
-		ReadScore();
 		let mo = players[consoleplayer].mo;
 		health = mo ? mo.health : 0;
 		armor = 0;
@@ -120,28 +115,7 @@ class RSQUI_Data ui
 		return stats != null;
 	}
 
-	// RS Score's service, looked up once (and again now and then while it is missing)
-	Service scoreSvc;
-	int scoreLook;
-
-	void ReadScore()
-	{
-		haveScore = false;
-		if (!scoreSvc && scoreLook-- <= 0)
-		{
-			scoreLook = 70;
-			let it = ServiceIterator.Find("RS_ScoreService");
-			scoreSvc = it ? it.Next() : null;
-		}
-		if (!scoreSvc) return;
-		let mo = players[consoleplayer].mo;
-		score = scoreSvc.GetIntUI("score", "", 0, 0, mo);
-		if (score < 0) return;
-		haveScore = true;
-		progress = scoreSvc.GetIntUI("progress", "", 0, 0, mo);
-		lives = scoreSvc.GetIntUI("lives", "", 0, 0, mo);
-		rewards = scoreSvc.GetIntUI("rewards", "", 0, 0, mo);
-	}
+	// (ReadScore, four RS Score numbers asked on every HUD frame and drawn nowhere, went 2026-12-07)
 
 	static bool ScoreServiceLoaded()
 	{

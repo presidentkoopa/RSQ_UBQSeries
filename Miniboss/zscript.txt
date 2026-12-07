@@ -42,8 +42,8 @@ version "4.14"
 #include "zscript/rsqmb/mapchain.zs"     // THE WAD'S OWN MAP ORDER (2026-12-07): where a map stands in its set, for Rank's ceiling
 #include "zscript/rsqmb/finisher.zs"     // THE MELEE FINISHERS (design/BOSS_REWORK.md 4): a melee strike on a staggered thrall or a Boss in BREAK!
 
-// ---- Mikk-'s mk_champions (2021-03-09), brought into RSQ Miniboss intact, owner 2026-11-23: "bring it into rsq
-// minibosses"). Its own include list, unchanged; its files are zscript/champions/, its art sprites/champions/. ----
+// ---- Mikk-'s mk_champions (2021-03-09), brought into RSQ Miniboss intact but for four null checks
+// marked "RSQ (2026-11-23)", owner 2026-11-23: "bring it into rsq minibosses"). Its own include list, unchanged; its files are zscript/champions/, its art sprites/champions/. ----
 #include "zscript/champions/handler.txt"
 #include "zscript/champions/baseclass.txt"
 #include "zscript/champions/extrafx.txt"

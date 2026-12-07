@@ -1,8 +1,9 @@
 version "4.14"
 
 // RSQ_Grenade -- the Radiant Silvergun Quest series' VR hand grenade, for stock QuestZDoom 17.3 (ZScript and lumps
-// only, no engine changes). Its own grenade on plain Doom 2; stands down for Brutal Doom VR Reloaded's (hand.zs).
-// Also the series' barrels (barrel.zs): the stock barrel's gameplay, six new explosions; and every explosion's look
+// only, no engine changes). Its own grenade on plain Doom 2, and on Brutal Doom VR Reloaded in place of its grenade while Replace BD
+// Grenade is on (the default since 11-16; off, it stands down for BD's: hand.zs).
+// Also the series' barrels (barrel.zs): the stock barrel's damage over a wider reach (Barrel Blast Radius), five new explosions; and every explosion's look
 // (explosions.zs: the new grenade blast, the room's contexts, Explosion Colour, the explosion light).
 #include "zscript/rsqgn/lookup.zs"   // RSQGN_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
 #include "zscript/rsqgn/cvkeep.zs"   // RSQGN_CvKeep: settings by name, each cvar object looked up once and kept (tools/cvkeep)

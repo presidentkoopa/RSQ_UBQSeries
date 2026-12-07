@@ -499,9 +499,7 @@ class RSQDG_Flight : EventHandler
 	// two-hand latch is on (WF_TWOHANDSTABILIZED): an off-hand weapon raised while latched arrives
 	// invisible and dead (player.zs, p_pspr.cpp, hw_weapon.cpp -- the rig's TickPairs note). The latch
 	// is let go with the grip, so the gun arrives on release. A queued gun that is no longer yours is dropped.
-	const OFF_WAIT = 70;                    // (unused since 11-06: the raise no longer waits for the main hand)
 	private Weapon offNext[MAXPLAYERS];
-	private int    offWait[MAXPLAYERS];
 
 	// A short line on screen for a deliberate refusal or a weapon that could not go where it was grabbed.
 	// Once, not every tic a refused catch is retried: the same line again only after two seconds.
@@ -738,7 +736,6 @@ class RSQDG_Flight : EventHandler
 			// the pickup's auto-switch would take it into the MAIN hand: cancel that
 			if (p.PendingWeapon == w) p.PendingWeapon = WP_NOCHANGE;
 			offNext[n] = w;
-			offWait[n] = OFF_WAIT;
 			if (dbg) Console.Printf("[RSQDG] hand 1 caught %s: into the off hand", w.GetClassName());
 			return;
 		}
@@ -785,7 +782,7 @@ class RSQDG_Flight : EventHandler
 			if (p.WeaponState & WF_TWOHANDSTABILIZED) continue;           // the latch: wait, however long
 			// NO LONGER WAITS FOR THE MAIN HAND, AND NEVER GIVES UP (owner 11-06, BUGS_1.0 item 16: "it needs to auto
 			// equip everytime"). It went through PendingWeapon, the main hand's own switch slot, so it waited for any
-			// main-hand switch to finish and gave up after OFF_WAIT tics (the gun was never equipped), and anything else
+			// main-hand switch to finish and gave up after 70 tics (the gun was never equipped), and anything else
 			// that set PendingWeapon in between took the slot from it. Now it is raised into the off hand at once, as
 			// the engine's off-hand BringUpWeapon does it (RSQ FnF / Tactical Rig RaiseOff, copied): the main hand's
 			// switch goes on untouched.

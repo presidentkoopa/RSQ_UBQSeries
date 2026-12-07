@@ -74,7 +74,7 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 | **HUD** | | |
 | GBOVR Menus and HUD | On | The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own. |
 | Ammo and Health Row | On | Shows the ammo and health row at the bottom of the HUD. |
-| Gauge Size | 1.5 (0.5 to 2) | The size of the ammo and health row. |
+| Row Size | 1.5 (0.5 to 2) | The size of the ammo and health row. |
 | Dual HUD | On | Draws a HUD for each hand instead of a single one. |
 | Single HUD Follows | Main Hand | With Dual HUD off, which hand the single HUD follows: main, off, or the last to earn XP. |
 | Main HUD Colour Cycle | On | The main hand's HUD cycles its colours. |
@@ -150,7 +150,7 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 - Pressing the info key again while the STATUS screen is open only works from a keyboard key that is one letter or digit. Both weapons are on the screen anyway; use menu up and down.
 - The gauges, the ammo and health row and the LegenDoom card and row are not drawn over any menu, on the automap, or with the HUD off (screen size above 11).
 - A waiting level does not change the gauge's colours while that hand's Colour Cycle is on (default): the gauge cycles all the time.
-- Gauge Size sizes the ammo and health row only. The XP gauges follow Gun Bonsai's own HUD size.
+- Row Size sizes the ammo and health row only. The XP gauges follow Gun Bonsai's own HUD size.
 - The position sliders move a gauge only with Dual HUD on; with it off the one gauge is placed by Gun Bonsai's own HUD settings.
 - When a shot cannot be tied to a weapon and both hands hold one, the weapon is guessed. `bonsai-hands` counts how often.
 - Up to 96 shots and blasts are remembered at once, each for at most a minute; when more are alive the oldest is forgotten and its hits are guessed.

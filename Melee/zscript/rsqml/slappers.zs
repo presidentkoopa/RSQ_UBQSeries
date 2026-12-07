@@ -13,7 +13,7 @@
 //        -- and the gun that was in your main hand goes back into it. The gloves stay in your
 //        inventory. Gun pickups the toggle removed from the current level do not come back.
 //
-// Outside it, rsqml_gloves 1 (Start With Melee Hands) hands you the gloves at the start of each level (default 0: never).
+// (Start With Melee Hands, rsqml_gloves, is gone: owner 2026-11-24, "I ONLY NEED ONE SET OF HANDS".)
 class RSQ_NoPickup : Actor
 {
 	// what a gun pickup becomes: nothing, gone on its first tic
@@ -103,7 +103,7 @@ class RSQML_Slappers : StaticEventHandler
 	{
 		bool slap = On();
 		// ONE SET OF HANDS (owner 2026-11-24: "I ONLY NEED ONE SET OF HANDS"): Melee's own hands are no longer handed out
-		// beside Brutal Doom's fist (Start With Melee Hands, rsqml_gloves, is gone from the menu and not read). The punch
+		// beside Brutal Doom's fist (Start With Melee Hands, rsqml_gloves, is gone). The punch
 		// reader works on any fist. Melee's hands now come only as the boxing gloves (Boxing Gloves, Slappers Only).
 		bool gloves = slap || RSQML.SVI("rsqml_boxing", 0) != 0;
 		// THE TOGGLE FLIPPED (a nosave cvar, read once a tic): act now, not at the next level

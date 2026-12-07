@@ -485,6 +485,9 @@ class OptionMenuItemRSQGCResetAll : OptionMenuItemSafeCommand
 			let ob = OptionMenuItemOptionBase(it);
 			String cls = it.GetClassName();
 			cls = cls.MakeLower();
+			// a row for ANOTHER pack's setting (Gun Cards' <P>OtherOption: BD22 VR Reloaded's HUD switches) is not this
+			// mod's to reset (2026-12-07, FINDINGS 2026-11-27 Gun Cards F9)
+			if (cls.IndexOf("otheroption") >= 0) continue;
 			if (ob && cls.IndexOf("preset") >= 0)
 			{
 				// a preset row: each choice is "cvar value cvar value ..."

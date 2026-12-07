@@ -2,8 +2,8 @@
 // RS_ScoreBonus -- the extension point, and the registry that collects them.
 //
 // THE RULE THIS FILE EXISTS TO ENFORCE: a bonus ships from the mod that owns the
-// fact it measures. RS_Score must never contain a list of every bonus in the
-// fleet. ShieldSaw's "parried" bonus needs ShieldSaw's state; the reload pack's
+// fact it measures. (In practice the series' rows all live in Score now and SeedOwn
+// below names every one of Score's own; the rule still stands for another mod's rows.) ShieldSaw's "parried" bonus needs ShieldSaw's state; the reload pack's
 // "tactical" bonus needs the reload pack's state; neither is any of this pack's
 // business. A fixed array of bonuses means adding one edits four files, which is
 // exactly the shape we are avoiding.

@@ -2,8 +2,8 @@
 // THE ROSTER ROWS (owner 2026-11-09, design/SCORE_EXPANSION.md B and C): what was killed, from RSQ Monsters' roster --
 // the 13-colour RSQ ladder (ColorfulHell's colour tiers), the EX boss forms, the CH spawn dial and the tier-change
 // flash (MeatGrinder's rows, Gang War and Mixed Bag went with MeatGrinder, 11-10). "I want a big tree to prune": every row is
-// built, and every row has its own on/off switch (server cvar rs_score_rr_*, on by default; Score's page, "Monster
-// Roster Rows"), so pruning is a menu choice before it is a deletion.
+// built, and every row has its own on/off switch (server cvar rs_score_rr_*, on by default; Score's Test and Debug
+// page, "Roster Tiers" and "Roster Bonuses"), so pruning is a menu choice before it is a deletion.
 //
 // NOTHING HERE LINKS TO RSQ MONSTERS. Every fact is one question to its service, by name (RS_Svc.MONSTERS,
 // "RSQMN_RosterService", Monsters/zscript/monsters/RS_ScoreReadout.zs). Without RSQ Monsters nobody answers (-1) and

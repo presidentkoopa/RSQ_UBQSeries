@@ -103,7 +103,6 @@ extend class RSQGD_Handler
 				lnIdx.Push(l); lnKind.Push(kind); lnLock.Push(lock);
 			}
 		}
-		keysMask = -1;
 		for (int k = 0; k < lnIdx.Size(); k++) PaintLine(k, 1.0);
 		RefreshLights();
 	}
@@ -118,7 +117,7 @@ extend class RSQGD_Handler
 		{
 			int kind = lnKind[k];
 			if (kind != TH_LOCKED && kind != TH_EXIT) continue;
-			bool have = kind == TH_LOCKED && (keysMask & (1 << (k & 31))) && HaveKey(lnLock[k]);
+			bool have = kind == TH_LOCKED && HaveKey(lnLock[k]);
 			double rate = have ? 50 : 18;
 			double w = 0.5 + 0.5 * sin(t * rate / 60.0 * 360 + k * 37);
 			PaintLine(k, (have ? 1.6 : 0.7) + (have ? 0.8 : 0.5) * w);
@@ -134,7 +133,7 @@ extend class RSQGD_Handler
 
 	void CheckKeysHeld()
 	{
-		keysMask = -1;                       // HaveKey is asked per pulse (no mask is kept)
+		// HaveKey is asked per pulse (no mask is kept; the old keysMask was always -1 and went 2026-12-07)
 	}
 
 	// ---- keys and pickups ----

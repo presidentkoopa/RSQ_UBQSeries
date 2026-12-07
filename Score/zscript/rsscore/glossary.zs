@@ -163,10 +163,24 @@ class RSQSC_GlossaryMenu : ListMenu
 				if (t != mTab) SetTab(t);
 				return true;
 			}
+			// the scroll bar's track (drawn at LISTX + LISTW - 9, 5 wide; a little wider to hit): a click above
+			// the thumb pages up, below it pages down, so a pointer alone reaches the whole list
+			if (mShown.Size() > LISTROWS && x >= LISTX + LISTW - 14 && x < LISTX + LISTW && y >= LISTY && y < LISTY + LISTROWS * ROWH)
+			{
+				double bh = LISTROWS * ROWH;
+				double th = max(12.0, bh * LISTROWS / mShown.Size());
+				double tyb = LISTY + (bh - th) * mTop / double(mShown.Size() - LISTROWS);
+				if (y < tyb) Move(-LISTROWS, false);
+				else if (y >= tyb + th) Move(LISTROWS, false);
+				return true;
+			}
 			if (x >= LISTX && x < LISTX + LISTW && y >= LISTY && y < LISTY + LISTROWS * ROWH)
 			{
 				int r = mTop + int((y - LISTY) / ROWH);
 				if (r < mShown.Size() && r != mSel) { mSel = r; MenuSound("menu/cursor"); }
+				// a click on the top or bottom row shown scrolls the list by one when there is more that way
+				if (r == mTop && mTop > 0) mTop--;
+				else if (r == mTop + LISTROWS - 1 && mTop + LISTROWS < mShown.Size()) mTop++;
 				return true;
 			}
 		}

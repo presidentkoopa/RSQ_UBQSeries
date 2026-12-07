@@ -59,7 +59,7 @@
 // THE ARCADE GOLD BANNERS AND THE INVULNERABILITY BAR (2026-11-16, design/BANNERS_AND_HUD.md; rsqvr/banners.zs, invbar.zs):
 //   GetInt "banner"      (play) stringArg "<MOMENT>|<kind:value>|...", objectArg the player's pawn (null: every player):
 //                        queues that banner on that player's HUD (after any of his still showing). Returns 1 (0: an
-//                        unknown moment, or four already waiting). MOMENT: REVIVE (headline REVIVE), LIFEUSED (-1UP),
+//                        unknown moment, or five already waiting: banners.zs QUEUE). MOMENT: REVIVE (headline REVIVE), LIFEUSED (-1UP),
 //                        BOSSWIN (BOSS DEFEATED!), BOSSLOSS (BOSS WINS!, red), LIFEUP (+1UP: the badge floats up into RSQ
 //                        Score's lives). Chips, in the order given, two to a row:
 //                          health:<n>      +n HEALTH (green)          armor:<n>     +n ARMOR (blue)

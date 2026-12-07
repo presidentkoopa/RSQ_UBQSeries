@@ -16,7 +16,7 @@ nothing verbose), `design/PRESENTATION_GUIDE.md`.
   `Score/tools/gen_glossary.py` from README.md + `combo.zs` / `combos.zs`). A `ListMenu` class: title, a row of tabs, a
   list on the left, the detail on the right, text at 1.6 for VR, Up/Down/Left/Right/Page keys, mouse clicks for a
   pointer. Its font (Score Small) is **capitals only, ASCII 32-96**. The rig can press its keys through
-  `rsqsc_glossary_key` (Score/CVARINFO.txt: 1 up .. 6 page up), because the rig cannot send menu keys.
+  `rs_score_glosstest` (Score/CVARINFO.txt: 1 up .. 6 page up), because the rig cannot send menu keys.
 - **Score owns the help screen**: `Score/MENUDEF.txt` defines `ListMenu "ReadThisMenu" { Class "RSQSC_GlossaryMenu" }`;
   a descriptor of that name wins over the engine's ReadThisMenu class (F1 / Read This!). Only one mod can do this.
 - **The series' shared menu template** (`tools/rsmenu/rsmenu_template.zs`, copied into every mod under its own prefix

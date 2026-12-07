@@ -32,7 +32,7 @@ OptionMenu "RSQFF_Options"
 	Slider "Burn Time (s)", "rsqff_burn", 10, 180, 5, 0
 	// tip: A flare you carry hangs at your pocket.
 	Option "Show Flare", "rsqff_show_flare", "OnOff"
-	// tip: Draws the hand holding the flare.
+	// tip: Draws the hand holding the flare or the flashlight.
 	Option "Show Hand", "rsqff_hand", "OnOff"
 	// tip: Flares you start a game with, and after dying.
 	Slider "Start With", "rsqff_start", 0, 24, 1, 0

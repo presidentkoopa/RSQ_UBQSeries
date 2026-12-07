@@ -1,11 +1,11 @@
 // RSQ Saber options, the series' menu (MENU_PASS_BRIEF.md, owner 11-04): ONE page with every option, short Title Case
 // rows under short headers, On/Off first, sliders only where the number matters to play; ONE sub menu, "Test and Debug",
-// with the raw numbers and the debug view. No help text, no presets. Rows behind a Gun Bonsai VR upgrade are UBQSGbOption
+// with the raw numbers and the debug view. Each row's help text is the "// tip:" line above it; no presets. Rows behind a Gun Bonsai VR upgrade are UBQSGbOption
 // rows: with RSQ Gun Bonsai VR loaded they grey while the upgrade is not learned, asked of UBQS_SaberService
 // "menu.locked" (zscript.txt); learned, the row still decides (owner 11-04: Off is off; Hit-Stop and Lock-On Targets cap
 // the upgrade's tics and locks). Turned Shots Go greys whenever Gun Bonsai VR is loaded: the Deflect nodes decide there
 // ("PatchDecides"). Reset All (UBQSResetAll) resets every row on both
-// pages. Defaults are unchanged except Show Sabers (new, On).
+// pages.
 
 // ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
 // UNCHANGED, AND IT MUST STAY UNCHANGED. The series' one Options entry. Every series pk3 carries this
@@ -118,6 +118,8 @@ OptionValue "UBQS_Diag"
 	0, "Off"
 	1, "Blade Line"
 	2, "Glow Readout"
+	3, "Block Log"
+	4, "Force Hand Log"
 }
 
 OptionMenu "UBQS_Options"

@@ -108,9 +108,11 @@ class RSPProbe : EventHandler
 		if (t == 335) { Hit(m, p, 5, 'Melee'); Touch("hit.heavy", m); Touch("juggle", m); Touch("crit", m); }
 		if (t == 340) Hit(m, p, 200, 'Hitscan');
 
-		// 10. the hook's Zip Kick: a 'Melee' blow named zip.kick after it: the hook's, not a punch
-		if (t == 370) { Scene(10, "zip kick kill", "NO Brawler, NO Knockdown; chain hook.zip"); Spawned(); }
-		if (t == 375) { Touch("zip.kick", m); Hit(m, p, 200, 'Melee'); }
+		// 10. the saber's blade-lock "clash" is a tag (2026-12-07; it was Zip Kick, gone 11-27): a punch, the clash on it,
+		// then a gun kill: Clash Break pays, and the clash is no tool of its own (no 3-Tool, no "clash" step)
+		if (t == 370) { Scene(10, "punch, clash tag, gun kill", "Clash Break; chain punch>gun (no clash step)"); Spawned(); }
+		if (t == 375) { Hit(m, p, 5, 'Melee'); Touch("clash", m); }
+		if (t == 380) Hit(m, p, 200, 'Hitscan');
 
 		// 11. gun classes and Switcharoo: a pistol hit, then a shotgun kill, real hitscans
 		if (t == 400) { Scene(11, "pistol hit, then shotgun kill", "Switcharoo 0.150; chain gun.pistol>gun.shotgun (one action: no chain pay)"); Spawned("DoomImp"); Pending("Pistol"); }

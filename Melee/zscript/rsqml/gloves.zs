@@ -407,7 +407,7 @@ class RSQML_Gloves : StaticEventHandler
 	//   Doom's Fist and anything made from it (plain Doom 2)
 	//   Brutal Doom's fists, Melee_Attacks (brutal22test6 actors/Weapons/Melee.dec: "Replaces Fist", not a subclass), and
 	//     since 11-09 anything made from it or put in its place (IsBDFistClass); these and RSQ_Hands below only while
-	//     Punch With Brutal Doom's Fists is on (rsqml_bdfists, on)
+	//     Brutal Doom Fists is on (rsqml_bdfists, on)
 	//   BD22 VR's off hand, RSQ_Hands, while it is BD22 VR's free fist: its free-hand layer (2200, hands.zs
 	//     RSQ_Layers.FREEHAND) on its "AmmoH" state, the closed hand -- BD22 VR's own OffFist() test, read off the psprite
 	//     because its freeFist field cannot be read without linking. Not while it supports a gun, reloads or is hidden.
@@ -427,7 +427,7 @@ class RSQML_Gloves : StaticEventHandler
 		if (!w) return true;
 		String n = w.GetClassName();
 		if (RSQML.IsGloveName(n) || w is "Fist") return true;
-		// BRUTAL DOOM'S FISTS (and BD22 VR's free off fist): only while Punch With Brutal Doom's Fists is on (11-09)
+		// BRUTAL DOOM'S FISTS (and BD22 VR's free off fist): only while Brutal Doom Fists is on (11-09)
 		Class<Actor> wc = w.GetClass();   // as IsBarrel takes it
 		if (IsBDFistClass(wc)) return BDFistsOn();
 		if (n ~== "RSQ_Hands")
@@ -450,7 +450,7 @@ class RSQML_Gloves : StaticEventHandler
 	// swing: Brutal Doom has none for it) and leaves Brutal Doom's button punch exactly as it is (it stays Brutal Doom's
 	// own blow, which RSQ Score reads as a plain punch). BD22 VR Reloaded's No Trigger Punch (on by default,
 	// fists.zs:252-297) already stops that button punch in VR. BD22 VR's own VR Punching: BD22Punches below.
-	// Punch With Brutal Doom's Fists (rsqml_bdfists, on) switches this: off, Melee leaves Brutal Doom's fists and BD22 VR's
+	// Brutal Doom Fists (rsqml_bdfists, on) switches this: off, Melee leaves Brutal Doom's fists and BD22 VR's
 	// free off fist alone (no punch reader, swat, Hadouken or bullet catch on them), and Brutal Doom punches as it ships.
 	static bool BDFistsOn() { return RSQML.SVI("rsqml_bdfists", 1) != 0; }
 	// Melee_Attacks, anything made from it, or a weapon another mod puts in its place ("replaces Melee_Attacks"), followed
@@ -1263,7 +1263,7 @@ class RSQML_Gloves : StaticEventHandler
 	// way the palm was moving across its flight (or away from your middle if the palm moved along it), a quarter of its
 	// old way kept so it flies on past you, at its own speed. It is yours now (it hurts what it hits, never you). The
 	// Special spark, stock Doom's revenant slap (DSSKEPCH) and a knock in that hand. Not a Gun Bonsai upgrade: a base
-	// move, with its own row (Open-Palm Swat, on).
+	// move, with its own row (Palm Swat, on).
 	// SWAT BACK (GBOVR_TREES.md 4.1 D, a Gun Bonsai VR glove node after Guard): a glove that has it sends the swatted
 	// missile at its shooter instead of aside, at RSQ_Upgrade_SwatBack.Mult, paid to that glove. Public so a probe can test
 	// it without hands (as Deliver).
@@ -1478,8 +1478,7 @@ class RSQML_Gloves : StaticEventHandler
 		// THE HEADLOCK'S THREE-HIT COMBO (owner 2026-11-23; headlock.zs ComboStep): x1, x1.5, x2.5, the third sends it flying
 		int combo = hlk ? hlk.ComboStep(pn, victim) : 0;
 		if (combo > 0) dmg = int(dmg * RSQML_Headlock.ComboMult(combo));
-		// THE BERSERK PACK (owner, 2026-11-02, GBOVR_TREES.md 4.1 F): x5 while you hold it (Doom's own fist is x10; the
-		// shove already reads it, shove.zs BUTT_DMG_ZERK). Before this a Berserk punch did the same 10 to 20.
+		// THE BERSERK PACK (owner, 2026-11-02, GBOVR_TREES.md 4.1 F): x5 while you hold it (Doom's own fist is x10). Before this a Berserk punch did the same 10 to 20.
 		// (any PowerStrength: Gun Bonsai VR's Berserk Meter gives a timed one, a subclass)
 		bool zerk = pmo.FindInventory("PowerStrength", true) != null;
 		if (zerk) dmg *= 5;

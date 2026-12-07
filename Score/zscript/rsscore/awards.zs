@@ -106,7 +106,7 @@ class RS_ScoreService : Service
 		//   "givelife"  intArg how many (0 or less: 1), objectArg the player's pawn -> the lives now held, -1 no score
 		// Added the way an earned life is (CheckRewards: extraLives += 1, no cap; LIVES_MAX only caps the pips drawn), with
 		// an earned life's cue: the bar lit blue, then the life sound and the pips' pop (RunRewardCue, next tic). No
-		// whole-view tint unless "Reward Screen Flash" is on. Play scope only.
+		// whole-view tint unless "Reward Tint" (rs_score_rewardflash) is on. Play scope only.
 		if (request == "givelife")
 		{
 			let pawn = Actor(objectArg);

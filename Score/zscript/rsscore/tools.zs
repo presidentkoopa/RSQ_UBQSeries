@@ -56,6 +56,7 @@ class RS_Tool play
 			// RSQ Melee
 			"hit.heavy", "hit.body", "juggle", "punch.uppercut", "launch", "meteor", "wall", "shield.human",
 			"bullet.punch", "butt.knockdown", "catch", "guard",
+			"headlock.combo",   // Melee headlock.zs: the Headlock's third blow, a fact about it, not a tool
 			// Gun Bonsai VR (every tree)
 			// (fist.finisher, fist.explosive, shatter and arc went 2026-11-27 with K.O., Blast Radius, Shatter and Live
 			// Wire: no mod sends them; owner: "Remove, keep Chain Gang")
@@ -64,6 +65,7 @@ class RS_Tool play
 			"boomerang", "slow.burn",
 			// QuestSaber
 			"stab.lunge", "impale", "crossguard", "barrage", "return.sender", "force.speed",
+			"clash",            // the blade-lock shockwave's stagger (zscript.txt ClashWave); Clash Break reads this tag
 			// RSQ ShieldSaw
 			"cleave.saw", "spartan", "buzz.return", "rev.block", "charge", "dash.bash", "slam.saw", "reflect.saw",
 			"backplate",

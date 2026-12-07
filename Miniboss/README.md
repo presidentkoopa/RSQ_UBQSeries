@@ -118,12 +118,12 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Difficulty | On | Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it. |
-| Rank Ceiling | On | The map sets how high Rank can go: Common on the first map up to Red on the second-to-last, counted in the WAD's own map order (its MAPINFO's next maps, one file a set; secret maps at the map that leads to them); your play moves it in the three colours under (the Rank, Starting Rank and Monster Tier you set stay as set). |
+| Rank Ceiling | On | The map sets how high Rank can go: Common on the first map up to Red on the second-to-last, counted in the WAD's own map order; your play moves it in the three colours under. What you set yourself stays. |
 | Your Damage a Colour | 0.1 (0 to 0.3) | Your damage goes up this much for each colour the monsters are above Common. |
 | Comeback Damage | 1.5 (1 to 3) | A REVENGE or a REVIVE multiplies your damage by this for a few seconds. |
 | Comeback Seconds | 10 (0 to 30) | How long the comeback damage lasts, in seconds (0: none). |
-| Telegraphed Attack | On | Every so often a Boss winds up a big attack with weak points; break them all in time for BREAK!. |
-| Melee Finishers | On | A melee strike on a staggered thrall or a Boss in BREAK! finishes it for health, armour and Score. |
+| Telegraphed Attack | On | Every so often a Boss winds up a big attack with weak points; break them all in time for CRITICAL!. |
+| Melee Finishers | On | A melee strike on a staggered thrall or a Boss in CRITICAL! finishes it for health, armour and Score. |
 | **Boss Traits** | | |
 | Boss Traits | On | Each Boss (not a Big Boss) comes with one trait, named under its bar. |
 | Summoner | On | It casts and green rings mark where its fodder lands; hurt it during the cast and fewer land. |
@@ -133,11 +133,11 @@ Options > Radiant Silvergun Options > RSQ Boss
 | **Big Boss** | | |
 | Big Boss | On | A bar that fills a quarter for every Boss you beat; full, a Big Boss comes. |
 | Boss Kiosk | On | A Boss won drops a kiosk of legendary weapons to buy with gold. |
-| LegenDoom Lite | (page) | Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded. |
+| LegenDoom Lite |  | Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded. |
 | Test and Debug | (page) | The meter, arrival, fight, rank, big attack, finisher, Big Boss, kiosk and Champions numbers, and the logs. |
 | Reset All | (button) | Puts every RSQ Boss setting back to its default. |
 
-<details><summary>RSQ Boss: Test And Debug (202 rows)</summary>
+<details><summary>RSQ Boss: Test And Debug (203 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -197,7 +197,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Fresh Thralls Each Life | 1 (0 to 6) | Fresh thralls a Boss brings each life. |
 | **Rank and Director** | | |
 | Show Rank | On | "RANK nn" in its colour under the Boss meter; it flashes as Rank moves and reads MAX at the map's top. |
-| Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a colour for a perfect clear of a map; 0.25 the old pace). |
+| Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a colour for a perfect clear of a map). |
 | Rank | -1 (-1 to 100) | The Rank itself (-1: starts from the Monster Tier). |
 | Starting Rank | 0 (0 to 100) | The Rank a new game starts at. |
 | Rank Up per Life | 4 (0 to 24) | Rank gained for a Score life earned. |
@@ -208,7 +208,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | **Big Attack** | | |
 | Red Room | On | The room glows red, with a red light on the Boss, while it winds up. |
 | Boss Big Attack | By Kind | Which big attack a Boss uses: by its kind, or one for all. |
-| Break Staggers Thralls | On | BREAK! staggers the Boss's living thralls too, so they can be finished. |
+| Break Staggers Thralls | On | CRITICAL! staggers the Boss's living thralls too, so they can be finished. |
 | Windup Low Rank (s) | 20 (3 to 60) | Seconds between wind-ups at the lowest Rank. |
 | Windup Top Rank (s) | 10 (3 to 60) | Seconds between wind-ups at the top Rank. |
 | Windup Length (s) | 3 (1 to 8) | Seconds to break every weak point. |
@@ -219,14 +219,14 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Big Boss Attack (x) | 1.5 (0.5 to 5) | A Big Boss's big attack multiplier. |
 | Weak Point Health | 40 (10 to 2000) | A Boss's weak point's health. |
 | Big Boss Point Health | 60 (10 to 2000) | A Big Boss's weak point's health. |
-| Break Length (s) | 3 (0.5 to 10) | Seconds a Boss staggers in BREAK!. |
-| Break Damage (x) | 2 (1 to 10) | The damage multiplier a Boss takes in BREAK!. |
-| Big Boss Break (s) | 4 (0.5 to 10) | Seconds a Big Boss staggers in BREAK!. |
-| Big Boss Break (x) | 3 (1 to 10) | The damage multiplier a Big Boss takes in BREAK!. |
+| Break Length (s) | 3 (0.5 to 10) | Seconds a Boss staggers in CRITICAL!. |
+| Break Damage (x) | 2 (1 to 10) | The damage multiplier a Boss takes in CRITICAL!. |
+| Big Boss Break (s) | 4 (0.5 to 10) | Seconds a Big Boss staggers in CRITICAL!. |
+| Big Boss Break (x) | 3 (1 to 10) | The damage multiplier a Big Boss takes in CRITICAL!. |
 | Point Drop Health | 10 (0 to 100) | Health dropped for each weak point broken in a fight with no thralls. |
 | Point Drop Armour | 10 (0 to 100) | Armour dropped for each weak point broken in a fight with no thralls. |
-| Break Drop Health | 40 (0 to 200) | Health dropped for a full BREAK! in a fight with no thralls. |
-| Break Drop Armour | 25 (0 to 200) | Armour dropped for a full BREAK! in a fight with no thralls. |
+| Break Drop Health | 40 (0 to 200) | Health dropped for a full CRITICAL! in a fight with no thralls. |
+| Break Drop Armour | 25 (0 to 200) | Armour dropped for a full CRITICAL! in a fight with no thralls. |
 | **Boss Traits** | | |
 | Summon Every (s) | 15 (3 to 60) | Seconds between a Summoner's casts. |
 | Summon Cast (s) | 1.5 (1 to 5) | Seconds the rings show before the fodder lands. |
@@ -260,7 +260,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Finisher Most Health | 1000 (100 to 10000) | Monsters over this spawn health are not finished. |
 | VR Finisher Score | 100 (0 to 2000) | Score points for each VR finisher. |
 | Finisher Slow (s) | 1 (0 to 5) | Seconds of slow motion for every finisher (0: none). |
-| Boss Finisher Slow (s) | 2 (0 to 5) | Seconds of slow motion for a Boss finished in BREAK!. |
+| Boss Finisher Slow (s) | 2 (0 to 5) | Seconds of slow motion for a Boss finished in CRITICAL!. |
 | Finisher Health | 25 (0 to 200) | Health a finisher gives (a Boss's twice). |
 | Finisher Armour | 15 (0 to 200) | Armour a finisher gives (a Boss's twice). |
 | Finisher Score | 250 (0 to 5000) | Score points a finisher gives (a Boss's twice). |
@@ -306,7 +306,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | No Morph | Off | It can't be morphed. |
 | Mapwide Roar | Off | Its sight and death sounds at full volume across the map. |
 | **Champions** | | |
-| Champion Chance | -1 (-1 to 256) | The chance a monster is a Champion (changes take effect on the next map). |
+| Champion Chance | -1 (-1 to 256) | The chance a monster is a Champion (read at each spawn; the type weights take effect on the next map). |
 | Mutation Chance | 16 (0 to 256) | The chance a Champion gets a mutation. |
 | Item Bundles | On | Champions drop item bundles. |
 | Health Bonus Style | Food | Champions' health bonuses as Doom's or as food items. |
@@ -398,9 +398,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Tier 3 Health % | 7000 |  |
 | Boss Tier 4 Health % | 12500 |  |
 | Boss Tier 5 Health % | 25000 |  |
-| **Access to other compatible menus through here** | | |
-| Yholl Mod Options | (page) |  |
-| Other Mod Options | (page) |  |
+| Yholl Mod Options |  |  |
+| Other Mod Options |  |  |
 
 </details>
 
@@ -408,8 +407,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 
 | Option | Default | What it does |
 |---|---|---|
-| DRLA Options | (page) |  |
-| Final Doomer Options | (page) |  |
+| DRLA Options |  |  |
+| Final Doomer Options |  |  |
 
 </details>
 
@@ -417,8 +416,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 
 | Option | Default | What it does |
 |---|---|---|
-| Colourful Hell | (page) |  |
-| Shades of Doom | (page) |  |
+| Colourful Hell |  |  |
+| Shades of Doom |  |  |
 
 </details>
 <!-- /GEN:options -->
@@ -470,6 +469,8 @@ The full list is in **CREDITS.txt**.
 - **Joshua Hard** (*Dynamic Enemy Reinforcements* v3, MIT): the idea of landing reinforcements on the map's own
   monster start spots (none of its code).
 - **coldcite** (*Top HP Bars*): the bar art, via RSQ VisualRewards.
+- **Mikk-** (*mk_champions*, 2021-03-09): the Champions, built in (with its own art credits: game-icons.net, Yuyu3, Edmund McMillen / Nicalis, Freedoom's authors, Amuscaria, Dazz); the list in CREDITS.txt.
+- **Yholl** (*LegenDoom Lite*), with Kyle873, Marrub, Edward850 and TerminusEst13: LegenDoom Lite, built in; the list in CREDITS.ldlite.
 - **id Software:** the sprites, sounds and small-font X, read from the IWAD (not shipped).
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 

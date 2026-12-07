@@ -215,11 +215,11 @@ class RSQML_Dizzy : RSQML_Spark
 //   any blow             shards: hot particles flying out from the hit, more and faster the harder it was
 //   a mid or hard blow   a kiddolink burst under the spark (impact 1 a jab or hook, impact 3 an uppercut or strike),
 //                        bigger and longer the harder it was; a counter, impact 2 in red
-//   a hard blow, a kill  impact 5 big, a HIT-STOP (the monster holds for 2 to 5 tics, then the knock throws it: the
+//   a hard blow, a kill  impact 5 big, a HIT-STOP (the monster holds for 4 or 5 tics by the blow's power, then the knock throws it: the
 //                        fighting-game freeze), and an arcade word over it as a SOTN world sign: POW!, BAM!, WHAM!,
 //                        SMASH!; COUNTER! on a counter, FATALITY! on a punch that kills (was K.O.!, owner 2026-11-23 09:13) (at most one word a player every
 //                        WORD_GAP tics). RSQ VisualRewards draws the word, asked by name: without it, no word.
-// Melee Impact (rsqml_impact: Classic = the spark alone, Arcade = this, the default), Impact Words (On), Hit-Stop (On).
+// Impact Style (rsqml_impact: Classic = the spark alone, Arcade = this, the default), Impact Words (On), Hit-Stop (On).
 // Used by the punches (gloves.zs) and the pistol whip and butt strike (club.zs).
 class RSQML_WordClock : Inventory
 {

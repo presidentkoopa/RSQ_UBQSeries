@@ -27,7 +27,7 @@ AddOptionMenu "RSQ_RSOptions"
 OptionMenu "RSQGR_Options"
 {
 	Title "RSQ GRAPPLE"
-	// tip: In the air, the hook snaps to the valid target nearest your hook hand's line.
+	// tip: After a kick and a double jump, the hook snaps to the marked monster nearest your aim.
 	Option "Aim Assist", "rsqgr_aim_assist", "OnOff"
 	// tip: One double jump in any jump or fall until you land, with no slow motion.
 	Option "Double Jump Always", "rsqgr_dj_always", "OnOff"

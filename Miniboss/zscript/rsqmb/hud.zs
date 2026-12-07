@@ -14,7 +14,7 @@
 // while it fills, gold when full; a band of light sweeps through it and its end breathes, as on the gauges. At its left the
 // crowned skull (RSQMBSK0 dim, RSQMBSK1 lit: original pixel art) fills from the jaw up with the meter. FULL, it comes
 // alive: the band runs gold, the fill and the skull swell with a slow beat, and a glint crosses the bar every few seconds.
-// No words on the bar; when a due Bossfight has to wait, one small line under it: "No Miniboss: " and the reason (bfWhy).
+// No words on the bar; when a due Bossfight has to wait, one small line under it: "No Boss: " and the reason (bfWhy).
 // HIDDEN while a Bossfight runs (owner 11-05), from its arrival until its miniboss is dead or done: it shows only while it
 // fills, when full, and full and waiting with its line. While a Bossfight runs the miniboss bar is drawn instead, where Be
 // Quick or Be Dead is (bossbar.zs; the old HUD stack under Score was cut 2026-11-12).
@@ -135,7 +135,7 @@ extend class RSQMB_Handler
 		return int(ceil(bot));
 	}
 
-	// THE WAIT LINE (owner 11-05: "below it we can say No Miniboss: Low Health / No Room"): bfWhy (bossfight.zs Guard /
+	// THE WAIT LINE (owner 11-05: "below it we can say No Miniboss: Low Health / No Room"; the words say "No Boss: " now): bfWhy (bossfight.zs Guard /
 	// TryArrive, already in his words) while a due Bossfight waits; "" otherwise
 	const WAIT_GAP = 0.15;   // under the skull, x the bar's thickness
 	const WAIT_H = 0.8;      // its letters' height, x the bar's thickness
@@ -220,7 +220,7 @@ extend class RSQMB_Handler
 			BarIcon("RSQMBSK0", "RSQMBSK1", x, y, h, hudShown, full, hi, t);
 		}
 
-		// ---- words: one small line under the meter while a due Bossfight waits ("No Miniboss: Low Health"); none on it ----
+		// ---- words: one small line under the meter while a due Bossfight waits ("No Boss: Low Health"); none on it ----
 		String why = WaitLine();
 		int lineRgb = -1;
 		if (why == "") { why = RankLine(); if (why != "") lineRgb = RSQMB_Handler.RankLineRgb(RSQMB_Handler.RankNow()); }   // rankshow.zs: its colour, flashing white as it moves

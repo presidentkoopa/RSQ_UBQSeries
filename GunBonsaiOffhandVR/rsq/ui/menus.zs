@@ -1,6 +1,6 @@
 // THE SCREENS' MENUS, SHARED (10-27): what every skin's status and level-up screens do; the skins
 // only draw. Controls are a thumbstick and one button (VR) or the keyboard:
-//   level-up   left/right (or up/down) move between the cards, Enter picks, 1-9 pick directly,
+//   level-up   left/right (or up/down) move between the cards, Enter picks, 1-4 pick directly (the four cards of the page shown),
 //              Back refuses the level (Gun Bonsai's own rule: it costs the level's XP)
 //   status     up/down walk the list (main gun, its abilities, off-hand gun, its abilities, the
 //              player's upgrades); on an ability left/right change its level and Enter toggles it;

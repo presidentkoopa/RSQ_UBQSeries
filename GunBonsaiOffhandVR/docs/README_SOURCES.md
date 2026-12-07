@@ -149,7 +149,7 @@ its untouched files do (the upgrade givers, its settings, its KEYCONF and its de
 | L8 | The second press is matched as a typed character against a one-character key name; both guns are drawn | M:273, M:283, AM:117 | IsInfoKey; RSQUI_A_StatusMenu.Drawer |
 | L9 | Nothing over a menu, the automap or with screenblocks above 11 | E:119, E:120, E:122, DI:126, DI:127, L:387 | ShouldDrawHUD; RSQUI_Handler.RenderOverlay; RSQGB_LDHud.RenderOverlay |
 | L10 | The frame and bars use the same cycle whether or not a level waits, while the cycle is on | H:434, H:441, H:442 | DrawHUD |
-| L11 | Gauge Size (`rsq_ui_hud_scale`) is read only in the bottom row's frame; the gauges take Gun Bonsai's own HUD settings | menudef.rsq:63, DR:71, AH:25, H:102 | MENUDEF; RSQUI_Pen.HudFrame; DrawHud; CalibrateForHand |
+| L11 | Row Size (`rsq_ui_hud_scale`) is read only in the bottom row's frame; the gauges take Gun Bonsai's own HUD settings | menudef.rsq:63, DR:71, AH:25, H:102 | MENUDEF; RSQUI_Pen.HudFrame; DrawHud; CalibrateForHand |
 | L12 | The per-hand anchors are read only for a hand's gauge; the single gauge uses Gun Bonsai's settings | H:107, H:111, H:81 | CalibrateForHand; Draw |
 | L13 | The guess, and its counters in the hands dump | P:1098, P:1103, P:1106, DB:95 | ResolveSpawn; ShowHandsConsole |
 | L14 | 96 records, the oldest dropped; a minute at most | P:209, P:210, P:713, P:715, P:816 | PushProvenance; PruneProvenance |

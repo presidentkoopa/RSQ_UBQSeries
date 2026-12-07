@@ -1,5 +1,5 @@
 // RSQ Gun Bonsai VR -- the patch's options: a front page under Radiant Silvergun Options with the choices a player makes
-// (the series' menu standard, design/MENU_STANDARD.md, 2026-11-24), everything else on Test and Debug, Reset All (the
+// (the series' menu standard, design/MENU_STANDARD.md, 2026-11-24), everything else on More Settings, Reset All (the
 // series' RSQGBVResetAll). Each row's "// tip:" says what it does.
 // Gun Bonsai VR's own page shows no gating line (MENU_PASS_BRIEF.md). Gun Bonsai's own menu stays where
 // Gun Bonsai puts it; the patch adds a way here at its bottom. (Slappers Only, Start With Gloves and the punch
@@ -65,7 +65,7 @@ OptionMenu "RSQ_MeleeOptions"
 	// sizes the Ammo and Health Row only (draw.zs HudFrame); Gun Bonsai's XP
 	// gauges keep Gun Bonsai's own HUD size (bonsai_hud_size, its own menu)
 	// tip: The size of the ammo and health row.
-	Slider "Gauge Size", "rsq_ui_hud_scale", 0.5, 2.0, 0.05, 2
+	Slider "Row Size", "rsq_ui_hud_scale", 0.5, 2.0, 0.05, 2
 	// tip: Draws a HUD for each hand instead of a single one.
 	Option "Dual HUD", "bonsai_vr_dual_hud", "OnOff"
 	// greyed rows (QZD 17.3 graycheck, its last number the value that greys, as FlashFlare's rows): Single HUD Follows

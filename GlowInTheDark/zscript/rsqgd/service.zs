@@ -11,7 +11,7 @@
 //   planes         1 when floor and ceiling glow is on
 //   liquids        1 when liquids glow
 //   liquid         intArg = sector index: 1 if its floor or ceiling is a liquid, else 0 (intArg < 0: how many)
-//   darkdoomz      1 when DarkDoomZ is loaded (found by its handler's name), else 0
+//   darkdoomz      always 1: DarkDoomZ is built in (ddz.zs)
 //   profile        the profile showing now (its row; Random Profile answers the row it drew)
 //   GetString("profile") its name
 //

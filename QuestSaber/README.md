@@ -171,9 +171,10 @@ Options > Radiant Silvergun Options > RSQ Saber
 - Force Grip takes no boss and nothing over mass 600; Push and Pull do not move a monster that cannot be thrust.
 - A monster of mass 0x7FFFFFFF (how some mods mark one that cannot be moved) is cut, pushed and pulled for damage but never moved.
 - The Force jump works only with a saber in a hand or the Force hand in the off hand.
-- The training remote is not a monster: it cannot be locked on, and Your Aim's help onto the nearest monster never picks it.
+- The training remote is not a monster: it cannot be locked on. Your Aim's help picks it as it picks the nearest monster.
 - Without RSQ Tactical Rig there is no holster: the sabers drawn at the hip are a picture, and the second saber is put away only by +user3.
 - The sabers stay in their own hand and can't be moved to the other hand.
+- In a net game another player's blade does nothing on your machine: the blade reads the hand pose, which only that player's own machine has. Play it alone.
 - The blade comes in five lengths and no others: 54, 65, 76, 88 and 99 cm.
 - The whole saber drawn as a world model (`ubqs_world_saber`) has no menu row; it is used by itself only for the off hand under a two-hand grip.
 - With the off hand gripping the main hand's weapon (the engine's two-hand grip), the second saber's fire is read only while the main hand holds a saber.

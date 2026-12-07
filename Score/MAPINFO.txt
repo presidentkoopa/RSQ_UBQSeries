@@ -1,4 +1,4 @@
-// Three handlers, on purpose.
+// The first three handlers below, on purpose (the blocks after them add Score's other handlers, each with its reason):
 //
 //   RS_ScoreRegistry is static: the bonus list is decided by which mods are loaded
 //     and cannot change mid-session, so it is built once and outlives the map.

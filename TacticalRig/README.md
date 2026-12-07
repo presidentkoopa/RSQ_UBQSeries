@@ -126,13 +126,13 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | **Holsters** | | |
 | Grip Holsters | On | The grip buttons draw and holster guns. |
 | Use Holsters | On | The Use button draws and holsters guns too. |
-| Quick Swap | On | A gun in your hand at a full holster swaps or refuses at once, with no press delay. |
+| Quick Swap | On | A gun in your hand at a full holster swaps at once, with no press delay. |
 | Swap At Holster | To Wheel | Your gun at another gun's holster: that gun comes to your hand and yours goes into the wheel or takes that holster. |
 | Keep Between Levels | On | What each holster holds is kept from level to level. |
 | Move Gun at Watch | Off | Use during the watch check moves that hand's gun to the other hand. |
 | Hang From Neck | On | The holsters hang from your neck, so a nod does not slide them. |
 | Haptics | On | The controllers buzz on holster actions. |
-| Messages | Off | Prints the rig's messages on screen. |
+| Messages | Off | The rig's short messages on screen, and its debug lines in the console. |
 | **Spots** | | |
 | Show Grenade | On | A grenade hangs at the grenade spot while you have one. |
 | Whip Holster | On | The whip has its own holster on your main hand's hip. |

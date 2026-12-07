@@ -45,17 +45,7 @@ OptionString "wr_Palettes"
 	"Tech",     "Tech"
 }
 
-OptionString "wr_FontSets"
-{
-	"Score",     "RSQ Score's font"
-	"Combo",     "RSQ Score's combo font"
-	"JFO",       "JFO"
-	"StatusBar", "Status bar numerals"
-	"SmallGold", "Small gold numerals"
-	"SmallGrey", "Small grey numerals"
-	"DoomFont",  "DoomFont only"
-	"Ermac",     "Ermac's digits"
-}
+// (OptionString "wr_FontSets" went 2026-12-07: no row used it; the font set is fixed to Score, wr_q_look.zs)
 
 OptionValue "wr_RingArt"
 {
@@ -243,8 +233,8 @@ OptionMenu wr_Test
 	Slider "Background Stars",          "wr_stars",        0, 200, 10, 0
 	StaticText " "
 	StaticText "Data Sheet", 1
-	// tip: The data sheet shows the weapon's stats.
-	Option "Weapon Stats",              "wr_sheet_stats",  "OnOff"
+	// tip: The data sheet shows the gun's condition (with RSQ Gun Cards' Weapon Condition) and its fire mode.
+	Option "Condition and Fire Mode",   "wr_sheet_stats",  "OnOff"
 	// tip: Counts kills and accuracy per weapon as you play.
 	Option "Track Kills and Accuracy",  "wr_stats_track",  "OnOff"
 	// tip: Adds a row with this level's kills and accuracy.
@@ -271,8 +261,6 @@ OptionMenu wr_Test
 	// Option "Final Doomer Set",          "wr_fd_compat",    "OnOff"
 	// Option "MetaDoom Demon Keys",       "wr_meta_compat",  "OnOff"
 	// Option "ModelSwapper",              "wr_ms_compat",    "OnOff"
-	// Control "ModelSwapper: Main Hand",  "wr_ms_cycle_main"
-	// Control "ModelSwapper: Off Hand",   "wr_ms_cycle_off"
 	// Option "Lithium",                   "wr_lith_compat",  "OnOff"
 	// Option "Lithium RPG Stats",         "wr_lith_acs",     "OnOff"
 	StaticText " "
@@ -352,7 +340,7 @@ OptionMenu wr_Test
 	Slider "Wrist Card Hold (tics)",    "wr_watch_dwell",  2, 30, 1, 0
 	// tip: Size of the wrist card.
 	Slider "Wrist Card Size",           "wr_watch_scale",  0.5, 2.0, 0.1, 1
-	// tip: A palette or font set added by another pk3, typed by its name.
+	// tip: A palette added by another pk3, typed by its name.
 	TextField "Palette by Name",        "wr_palette"
 	StaticText " "
 	// tip: Prints diagnostics to the console when the wheel opens.

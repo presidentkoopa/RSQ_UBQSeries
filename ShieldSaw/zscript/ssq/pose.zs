@@ -153,7 +153,8 @@ class SSQ_Pose play
 //   GAIN 4.0      what leaves the hand is 4x the hand's peak with Throw Speed and Disc Weight at their defaults (1.6 and
 //                 5 kg: the disc left at 1.37x before, so most throws left at the 12 u/tic floor).
 //   CAP 30 m/s    the most the arm's part can give at launch (the rev bonus rides on top; Disc Top Speed is the wind-up's).
-//   FROM 1.5 m/s  a let-go slower than this is not a throw (ssq_throw_arm; it was 2.5, 2.0 in FnF).
+//   FROM 2.2 m/s  a swing slower than this is not a throw (ssq_throw_arm, MIN_MPS; 1.5 from 11-22, 2.2 since 11-25; it
+//                 was 2.5, 2.0 in FnF).
 //   GRAVITY       none: the disc is a flying saw that homes, a design that needs none. (0.5 of Doom's in Grenade and FnF.)
 class SSQ_Fling
 {

@@ -13,7 +13,9 @@
 
 class RSQGC_WorldCard play
 {
-	const ROWS = 7;
+	const ROWS = 10;      // was 7, and lines past the seventh were dropped without a word (FINDINGS 2026-11-27 GC F6: Both
+	                      // with the keys, GOLD, LAUNCHER and CND passed 7; the key lines fold to "+N" past the room left);
+	                      // the plate grows with the rows used
 	int hand;
 	bool full;
 	bool live;          // its quads exist

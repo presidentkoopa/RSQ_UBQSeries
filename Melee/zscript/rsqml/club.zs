@@ -20,7 +20,8 @@
 //
 // WHAT RSQ MELEE ADDS ON TOP (not feel): the blow is named the shove for RSQ Score first ("shove", as the gun-butt shove
 // is), a landed butt strike asks RSQ SlowMo for the shove's slow-mo pulse (rsqml_shove_slowmo, opening the F.E.A.R.
-// window), and Gun Bonsai VR's Pistol Whip / Rifle Butt read the KickAttack's damage as they did (shove.zs).
+// window). (Gun Bonsai VR's Pistol Whip / Rifle Butt read the KickAttack's damage; since 2026-11-25 Gun Bonsai VR unlocks
+// nothing, so no upgrade reads it.)
 //
 // THE SETTINGS were BD22 VR Reloaded's user rows. On the first map with both packs loaded their values are copied into
 // RSQ Melee's own (Migrate, once: rsqml_club_migrated), so what the owner tuned carries over.
@@ -335,7 +336,7 @@ class RSQML_Club : StaticEventHandler
 		if (!flag || flag.GetInt() != 0) return;
 		String said = "";
 		// rsq_butt IS NOT CARRIED OVER (2026-11-16, owner: the butt strike on by default). BD22 VR Reloaded's rsq_butt is 0
-		// unless the player turned it on, so copying it switched Two-Handed Butt Strike off on the first map for everyone
+		// unless the player turned it on, so copying it switched Butt Strike off on the first map for everyone
 		// who had never touched it. Its speed and forward share below still carry.
 		said = said .. CopyF("rsq_butt_speed", "rsqml_butt_speed");
 		said = said .. CopyF("rsvr_butt_fwd", "rsqml_butt_fwd");
@@ -546,7 +547,7 @@ class RSQML_ClubHand play
 
 	static bool IsButt(int k) { return k >= RIFLEBUTT && k <= MG42BUTT; }
 
-	// WHAT THE MAIN HAND SWINGS (melee.zs KindOf, its gun kinds): the butt strike with Two-Handed Butt Strike on, the
+	// WHAT THE MAIN HAND SWINGS (melee.zs KindOf, its gun kinds): the butt strike with Butt Strike on, the
 	// pistol whip with Pistol Whip on
 	static int KindOf(PlayerPawn mo)
 	{

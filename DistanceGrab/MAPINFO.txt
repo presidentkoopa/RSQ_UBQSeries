@@ -15,13 +15,16 @@
 // So: measurement first, decisions second, motion last. Anything that reads a
 // pose must be registered before anything that acts on one.
 //
-// The three roles, and they must stay in this order:
+// The roles, in the order of the list below (it is the truth; this comment follows it):
 //
+//   RSQDG_HandSync  first: the series' shared hand offsets (handsync.zs), before anything reads one.
 //   RSQDG_Policy, RSQDG_MassTable
 //                TABLES. Static handlers: what may be pulled and what it
 //                weighs, rebuilt each session, never saved, never ticking.
+//   RSQDG_Voxels TABLE. Which sprites draw as voxels (voxel.zs), read once a session.
 //   RSQDG_Aim    MEASUREMENT. Runs the cone, publishes each hand's target and
 //                whether the pose is trustworthy. Touches nothing.
+//   RSQDG_LockOn right after Aim: takes the cone's item pick away from a hand on a monster before Grab reads it.
 //   RSQDG_Grab   DECISION. Reads the published target, owns the lock and the
 //                lease, and decides on release whether to launch.
 //   RSQDG_Flight MOTION. Owns the object in the air -- its velocity, its
@@ -37,10 +40,12 @@
 //                object where it is THIS tic. Told about every event
 //                directly by the handler it happened in, so a catch tick is
 //                sent the same tic as the catch.
+//   RSQDG_Tell   DRAWING. Reads what the others decided THIS tic and lights
+//                the object (glow twin and/or colour). After every decider, so it is never a tic behind.
 //   RSQDG_Laser  DRAWING. The beam, dot and reach cone -- three model actors
 //                per hand. Reads everything, writes nothing but its own.
-//   RSQDG_Tell   DRAWING. Reads what the others decided THIS tic and lights
-//                the object (glow twin and/or colour). Last, so it is never a tic behind.
+//   RSQDG_Door, RSQDG_Near  the doors and the walk-up grip: last; they act on lines and
+//                on things within arm's reach, not on what the reach above is doing.
 //
 // Putting Tell before Grab would make every colour change lag the thing it
 // describes by one tic; putting Grab before Aim would make the lock act on last

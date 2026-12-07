@@ -48,7 +48,7 @@ OptionMenu "RSQML_Options"
 	Option "Impact Style", "rsqml_impact", "RSQML_ImpactStyle"
 	StaticText " "
 	StaticText "Moves", "Gold"
-	// tip: A shove with a gun in your main hand hits like a butt strike.
+	// tip: A shove with a gun in your main hand knocks a monster back and staggers it (no damage).
 	Option "Gun Butt Shove", "rsqml_shove", "OnOff"
 	// tip: Your off hand's grip holds a living monster.
 	Option "Headlock", "rsqml_headlock", "OnOff"

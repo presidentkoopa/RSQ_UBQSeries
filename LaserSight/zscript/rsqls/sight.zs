@@ -24,8 +24,10 @@
 // beam and dot separately, per weapon slot, cycling, target and headshot reactions -- IR,
 // visible only through the light amplification goggles, and the fade length.
 //
-// Visuals only. Nothing here changes damage, aim, or the playsim of any other mod -- it
-// cannot break a weapon, only draw on top of it.
+// Visuals, nearly only. It draws on top of a weapon and cannot break one. What it writes outside itself: QuestZDoom's
+// own laser switch (M8F's m8f_wm_ShowLaserSight, held at 0 while this mod draws: M8FQuiet), and the answers of its two
+// services, which other mods read (the Wheel points along "laser.beam" / "laser.line"; "head.on" was meant to feed
+// head-shot damage through Gun Bonsai VR's Headshot Reaction, which can no longer switch on).
 
 class RSQLS_Spot : Actor
 {
@@ -148,12 +150,20 @@ class RSQLS_Sight : EventHandler
 	// beam up through its reload.
 	const KEEP_AFTER_FIRE = 35;
 	transient int lastFireTic[2];
-	bool Busy(PlayerInfo p, int h)
+	// the triggers, noted EVERY tic (WorldTick): Busy runs only on a frame no measurement names, so a shot pressed and
+	// let go while the gun still showed measured frames was never seen and the beam blinked off at the next unmeasured
+	// one (FINDINGS 2026-11-27 LaserSight F5)
+	void NoteTriggers(PlayerInfo p)
 	{
-		if (!p) return false;
+		if (!p) return;
 		int b = p.cmd.buttons;
 		if (b & (BT_ATTACK | BT_ALTATTACK)) lastFireTic[0] = level.maptime;
 		if (b & (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) lastFireTic[1] = level.maptime;
+	}
+	bool Busy(PlayerInfo p, int h)
+	{
+		if (!p) return false;
+		NoteTriggers(p);
 		if (h == 0 && p.PendingWeapon != WP_NOCHANGE) return true;
 		return level.maptime - lastFireTic[h & 1] > KEEP_AFTER_FIRE;
 	}
@@ -389,8 +399,6 @@ class RSQLS_Sight : EventHandler
 	private Weapon heldGun[2];
 	private Weapon dbgGun[2];        // Debug Log: the gun last reported, per hand
 
-	// Toggle edge detection, for the haptic tick.
-
 	// ---- placement helpers ----------------------------------------------------
 
 	private Actor Ensure(Actor a, Class<Actor> cls)
@@ -522,7 +530,7 @@ class RSQLS_Sight : EventHandler
 		// of the hand (a switch, a holster), draws no laser. 0 = always on.
 		double lower = RSQLS_Hand.Num("rsqls_lower_deg", p, 55.0);
 		if (lower > 0 && p.mo && RSQLS_Hand.Pitch(p.mo, h) < -lower) return false;
-		// a switch hides it whatever that row says (check 11-16 LS8: the row is "Off When Aimed Down"; at 0 the dot
+		// a switch hides it whatever that row says (check 11-16 LS8: the row is "Aim Down Off (deg)"; at 0 the dot
 		// stayed through a switch while the beam hid)
 		if (h == 0 && p.PendingWeapon != WP_NOCHANGE) return false;
 		if (RSQLS_Hand.Flag("rsqls_ready_only", p, false))
@@ -625,6 +633,7 @@ class RSQLS_Sight : EventHandler
 		let p = players[consoleplayer];
 		if (!p || !p.mo) return;
 		let pmo = p.mo;
+		NoteTriggers(p);
 		GbRefresh(pmo);
 
 
@@ -1019,7 +1028,8 @@ class RSQLS_Sight : EventHandler
 		double sc = RSQLS_Hand.Num("rsqls_spot_size", p, 1.0) * (0.03 + dist / 2000.0);
 		if (hostile && Lock(p))
 		{
-			// TARGET LOCK: it TIGHTENS onto the target and bites at the pulse rate.
+			// TARGET LOCK: it pulses on the target at the pulse rate, a quarter bigger at the default; Lock Tighten
+			// (rsqls_lock_tighten, 0) shrinks that, and below normal size only above 0.2.
 			double tighten = clamp(RSQLS_Hand.Num("rsqls_lock_tighten", p, 0.0), 0.0, 0.9);
 			double hz = RSQLS_Hand.Num("rsqls_lock_rate", p, 2.2);
 			sc *= (1.0 - tighten) * (1.25 + 0.12 * sin(level.maptime * hz * 360.0 / TICRATE));
@@ -1561,8 +1571,8 @@ class RSQLS_SightService : Service
 	// patch rules that row (gbOn: the patch AND RSQ Tactical Rig, which offers the nodes; GbRefresh) and the console player
 	// has not learned it: Target Lock 1, Target Lock 2, Headshot Reaction 1 (Lock / Recolor / Head above). Else 0.
 	// Not in a game: 1 when the patch and the Rig are loaded (nothing is learned yet), else 0.
-	// GetIntUI("menu.gated") -> 1 when this load gates any row (the patch AND the Rig), else 0: the page's GbLine shows
-	// only then (owner 11-04: with the patch but no Rig nothing here is gated, so no line).
+	// GetIntUI("menu.gated") -> 1 when this load gates any row (the patch AND the Rig), else 0 (meant for a GbLine on the page;
+	// the page has none: no mod asks it).
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		// the patch counts only while it says "loaded" (its Unlock RSQ Features on, owner 2026-11-22)

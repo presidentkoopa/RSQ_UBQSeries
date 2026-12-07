@@ -141,7 +141,16 @@ class RSQPL_Log : EventHandler
 		if (!t.bISMONSTER) return;
 		let pmo = players[consoleplayer].mo;
 		if (!pmo || t.target != pmo) return;   // a monster's killer is its target when the kill was yours
-		string with = e.Inflictor && e.Inflictor != pmo ? e.Inflictor.GetClassName() : (pmo.player.ReadyWeapon ? pmo.player.ReadyWeapon.GetClassName() : 'nothing');
+		// the pawn itself as the inflictor names no hand (a shot whose puff is not the inflictor, a melee blow): both
+		// hands' weapons are written, so an off-hand kill is not put on the main hand's gun (FINDINGS 2026-11-27 PlayLog F6)
+		string with;
+		if (e.Inflictor && e.Inflictor != pmo) with = e.Inflictor.GetClassName();
+		else
+		{
+			let mw = pmo.player.ReadyWeapon, ow = pmo.player.OffhandWeapon;
+			with = mw ? mw.GetClassName() : 'nothing';
+			if (ow && ow != mw) with = String.Format("main %s / off %s", with, ow.GetClassName());
+		}
 		string means = t.DamageTypeReceived;
 		if (means == "" || means ~== "None") means = "normal";
 		Console.Printf("RSQLOG t%d KILL %s (%d health) with %s at %.1f m, %s", level.maptime, t.GetClassName(), t.SpawnHealth(),

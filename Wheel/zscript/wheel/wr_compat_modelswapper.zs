@@ -76,6 +76,8 @@ class wr_CompatModelSwapper
 
 	static play bool, string, int, int, string StateOf(int hand)
 	{
+		// the park and its own switch first (FINDINGS 2026-11-27 Wheel F14: the service was asked before them)
+		if (!active()) return false, "", 0, 0, "";
 		let svc = msService();
 		if (svc)
 		{

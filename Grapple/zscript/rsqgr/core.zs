@@ -68,7 +68,7 @@ class RSQGR_Core : EventHandler
 	// jump (which also has context slowmo)"): the kick-off and the double jump launch you at full speed (the fling), but at
 	// the top of the arc the fling lets go, so you hang in the world's slow motion with it (RSQ SlowMo's Slow Me Too), and a
 	// slow is asked there (g2.slow) so there is one to hang in: the moment to time the next jump or press. Kick-Off Apex Slow
-	// (rsqgr_apex_slow, On).
+	// (rsqgr_apex_hover since 11-24, Off, no menu row: the owner, "im not sure we should hover").
 	const APEX_TICS = 35;          // the kick-off's apex: 1 s
 	const DJ_APEX_TICS = 25;       // the double jump's apex: 0.7 s
 	const MARK_MAX = 5;
@@ -923,6 +923,17 @@ class RSQGR_Core : EventHandler
 	// THE KICK (arriving at a monster): 30 damage, knocked back, staggered, the yellow cross, KICK!, slow motion on
 	// contact; then the kick-off. A guarded miniboss: the blow goes through RSQ Miniboss's own guard (no damage, its GUARD
 	// shakes), no knockback, no stagger, no slow motion, no chain link -- and you bounce off it all the same.
+	// THE KICK'S BRACKET (2026-12-07, FINDINGS 2026-11-27 Gun Bonsai VR F3): while the kick's DamageMobj runs, the service
+	// answers "hook.dealing" 1 for this player, so RSQ Gun Bonsai VR pays its XP to the player pool and not to whatever gun
+	// is in the hand (the kick's inflictor is the player himself). pn + 1; 0 none. Transient: only ever set inside a call.
+	transient int dealingPn;
+	void KickDamage(int pn, PlayerPawn pmo, Actor v)
+	{
+		dealingPn = pn + 1;
+		v.DamageMobj(pmo, pmo, KICK_DAMAGE, 'Melee', DMG_THRUSTLESS);
+		dealingPn = 0;
+	}
+
 	void Kick(int pn, PlayerPawn pmo, Actor v)
 	{
 		victim[pn] = null;
@@ -935,7 +946,7 @@ class RSQGR_Core : EventHandler
 		if (guarded)
 		{
 			int hp = v.health;
-			v.DamageMobj(pmo, pmo, KICK_DAMAGE, 'Melee', DMG_THRUSTLESS);
+			KickDamage(pn, pmo, v);
 			Log(pn, String.Format("GUARD: %s is guarded (RSQ Miniboss): health %d -> %d, bounce", v.GetClassName(), hp, v ? v.health : -1));
 			Event(pn, "guard", v);
 			KickOff(pn, pmo, v);
@@ -947,7 +958,7 @@ class RSQGR_Core : EventHandler
 		lastKick[pn] = level.maptime;
 		int hp = v.health;
 		String vn = v.GetClassName();
-		v.DamageMobj(pmo, pmo, KICK_DAMAGE, 'Melee', DMG_THRUSTLESS);
+		KickDamage(pn, pmo, v);
 		bool killed = !v || v.health <= 0;
 		if (v && !killed)
 		{
@@ -1331,6 +1342,7 @@ class RSQGR_Core : EventHandler
 			if ((b & BT_JUMP) && !(prevButtons[pn] & BT_JUMP))
 			{
 				djReady[pn] = false;
+				djUsed[pn] = true;         // the kick-off's double jump is the one until you land (FINDINGS 2026-11-27 Grapple F6: kick, jump, jump gave two)
 				double h = clamp(pmo.ceilingz - (pmo.Pos.z + pmo.Height) - 2, 0.0, RSQGR_Util.MetresUp(DJ_UP_M));
 				FullSpeed(pmo);
 				pmo.player.keepmomentum = true;
