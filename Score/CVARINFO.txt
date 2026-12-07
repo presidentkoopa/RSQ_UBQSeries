@@ -15,7 +15,7 @@
 nosave int  rs_score_monstermin      = 140;
 nosave int  rs_score_monstermax      = 800;
 nosave int  rs_score_monsterscalar   = 50;
-nosave int  rs_score_interval        = 5000;
+nosave int  rs_score_interval        = 10000;   // owner 2026-12-07 10:53: "score to 10000" (was 5000): the bar's least size and its step
 
 // What crossing the threshold pays out.
 //   0  ammo regen first, then a life, alternating

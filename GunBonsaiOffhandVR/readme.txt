@@ -194,7 +194,7 @@ WHO EARNS THE XP
   a bullet it sent back           the ShieldSaw (its helper is claimed and made the player's)
   gloves                          the glove that landed
   a Distance Grab throw, and the  NO gun: the player pool. Every bonsai_base_level_cost of it
-  blast of a barrel it set off    (1200) is one player XP, what a gun's level-up is worth
+  blast of a barrel it set off    (now rsq_gb_level_cost, 2000) is one player XP, what a gun's level-up is worth
   Tactical Rig draws              the drawn gun, as any shot (the rig deals no damage itself)
   the grappling hook's own blows  NO gun: the player pool, as damage (bite and tear, a thrown
   (RSQ_Grapple)                   monster's landing and what it strikes, the whip, a slam); and

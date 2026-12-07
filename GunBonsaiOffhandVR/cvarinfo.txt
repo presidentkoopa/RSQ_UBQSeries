@@ -78,3 +78,8 @@ nosave bool rsq_ui_bottom = true;
 // What the skins changed in other mods' user cvars, to put back on skin 0 (-1 = nothing saved).
 nosave int rsq_ui_saved_scorehide = -1;
 nosave int rsq_ui_saved_sbartype = -1;
+
+// XP PER LEVEL (owner 2026-12-07 10:53: "gbovr to 2000"): the base cost of a gun level (level n costs this x n, Gun Bonsai's own
+// rule and its melee / wimpy / explosive / BFG multipliers) and of each player level's pool share. Gun Bonsai's own
+// bonsai_base_level_cost (1200) is a server cvar a savegame restores, so this patch keeps its own, nosave; 0 = use Gun Bonsai's.
+nosave int rsq_gb_level_cost = 2000;

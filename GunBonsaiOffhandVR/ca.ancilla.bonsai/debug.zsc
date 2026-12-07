@@ -106,7 +106,7 @@ class TFLV_Debug : Object play {
     // VR PATCH (suite): XP no gun earned (Distance Grab throws and the blasts
     // they set off), and the player XP / level it has become.
     console.printf("  pooled hits %d, pool %.1f / %d, player xp %d level %d",
-      stats.provPooled, stats.poolXP, bonsai_base_level_cost, stats.XP, stats.level);
+      stats.provPooled, stats.poolXP, TFLV_WeaponInfo.RSQ_LevelCost(), stats.XP, stats.level);
   }
 
   static void AddAllUpgrades(TFLV_GunBonsaiService service, int player) {

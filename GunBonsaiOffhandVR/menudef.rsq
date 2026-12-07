@@ -51,6 +51,11 @@ OptionValue "RSQ_HudMirror"
 OptionMenu "RSQ_MeleeOptions"
 {
 	Title "RSQ GUN BONSAI VR"
+	StaticText "Levels", 1
+	// owner 2026-12-07 10:53: 2000 (Gun Bonsai's own is 1200); 0 uses Gun Bonsai's
+	// tip: XP a gun needs for level 1; level 2 costs twice this, level 3 three times. 0 uses Gun Bonsai's own (1200).
+	Slider "XP per Level", "rsq_gb_level_cost", 0, 10000, 100, 0
+	StaticText " "
 	StaticText "HUD", 1
 	// On: the Mockup's screens, bottom row and breathing XP bars; Off: Gun Bonsai's own (rsq/ui/skin.zs)
 	// tip: The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own.

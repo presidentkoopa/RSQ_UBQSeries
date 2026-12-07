@@ -931,7 +931,7 @@ class TFLV_PerPlayerStats : Object play {
   void AddPoolXP(double xp) {
     if (xp <= 0) return;
     poolXP += xp;
-    double cost = max(1, bonsai_base_level_cost);
+    double cost = max(1, TFLV_WeaponInfo.RSQ_LevelCost());
     while (poolXP >= cost) {
       poolXP -= cost;
       AddPlayerXP(1);

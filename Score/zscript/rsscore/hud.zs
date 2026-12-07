@@ -60,7 +60,7 @@ class RS_ScoreHUD : EventHandler
 	static ui void Migrate()
 	{
 		let ver = CVar.FindCVar("rs_score_cfgver");
-		if (!ver || ver.GetInt() >= 4) return;
+		if (!ver || ver.GetInt() >= 5) return;
 		int from = ver.GetInt();
 		let x = CVar.FindCVar("rs_score_x");
 		if (from < 1 && x && x.GetInt() == 85) x.SetInt(50);
@@ -77,7 +77,11 @@ class RS_ScoreHUD : EventHandler
 		// kept, and Nothing chosen after this stays. (A server setting: the engine applies the change on the next tic.)
 		let sm = CVar.FindCVar("rs_score_startmode");
 		if (from < 4 && sm && sm.GetInt() == 0) sm.SetInt(2);
-		ver.SetInt(4);
+		// Version 5 (owner 2026-12-07 10:53: "score to 10000"): Round To (rs_score_interval) 5000, the old default, becomes
+		// 10000; any other saved value is kept. On most maps the bar is this floor: a Score life every 10000 points.
+		let iv = CVar.FindCVar("rs_score_interval");
+		if (from < 5 && iv && iv.GetInt() == 5000) iv.SetInt(10000);
+		ver.SetInt(5);
 	}
 
 	override void RenderOverlay(RenderEvent e)

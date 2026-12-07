@@ -218,7 +218,7 @@ class RS_ScoreHandler : EventHandler
 		int monMin   = CvarInt("rs_score_monstermin",    140);
 		int monMax   = CvarInt("rs_score_monstermax",    800);
 		int scalar   = CvarInt("rs_score_monsterscalar",  50);
-		int interval = max(CvarInt("rs_score_interval", 5000), 1);
+		int interval = max(CvarInt("rs_score_interval", 10000), 1);
 
 		double mult = (scalar / 100.0) * clamp(totalMonsters, monMin, monMax);
 		int    pts  = int(round(avg * mult));

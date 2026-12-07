@@ -26,7 +26,7 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill in a way a row below names | That row's bonus is added: a share of the base. All the bonuses of one kill together add at most 3 x base. Each shows on its own row under the bar for 35 tics, growing while it is still shown | Kill Bonus Cap (default 300); Bonus Time (default 35) |
 | Kill a monster that was not on the map by its first tic (raised, or spawned later) | Raised Monster Pay percent of its base: 100 by default, so the same as any kill | Raised Monster Pay (%) (default 100) |
 | Let the level kill a monster with no blow of yours (a crusher, a floor) | Nothing |  |
-| Fill the reward bar | A Score life. The reward sound plays and the bar lights; 24 tics later the life sound plays and the faces pop. The bar's length is the map's average monster health x half its monster count (counted as 140 to 800), rounded to 5000 | Reward: Life Only (default); Reward Bar: On (default) |
+| Fill the reward bar | A Score life. The reward sound plays and the bar lights; 24 tics later the life sound plays and the faces pop. The bar's length is the map's average monster health x half its monster count (counted as 140 to 800), rounded to 10000 and never under it: on most maps a Score life every 10000 points | Reward: Life Only (default); Reward Bar: On (default) |
 | Start a new game | You hold 1 Score life | Starting Lives (default 1) |
 | Take a hit that would have killed you while you hold a Score life | You are held at 1 health, then set to full health, and one life is spent: the revive sound, a blast round you (384 damage over 256 units, not to you), a ring of fire, no damage at all for 95 tics, invulnerable for 5 s, and both held guns' magazines filled | Revival Fire: On (default) for the fire |
 | Die anyway while holding lives (a telefrag, forced damage) | One life is lost; the others are kept |  |
@@ -504,7 +504,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Target Size (%) | 50 (10 to 200) | The reward target's size against the map's monsters, in percent. |
 | Fewest Monsters | 140 (0 to 500) | The target counts at least this many monsters. |
 | Most Monsters | 800 (100 to 2000) | The target counts at most this many monsters. |
-| Round To | 5000 (1000 to 20000) | The target is rounded to this many points. |
+| Round To | 10000 (1000 to 20000) | The target is rounded to this many points. |
 | Ammo Refill (%) | 40 (0 to 400) | The percent of each ammo's maximum an ammo reward hands back. |
 | Raised Monster Pay (%) | 100 (0 to 100) | What a monster not on the map at its start (raised, spawned) pays, in percent. |
 | Top Rank Multiplier | 2 (1 to 5) | The Rank multiplier at Rank 100 (1 is off). |

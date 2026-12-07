@@ -36,7 +36,7 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | Look at the bottom of the view | Each hand's ammo on that hand's side (the reserve, and the magazine too when the weapon has two ammo pools), Doom's face in the middle, health to its left and armour to its right | GBOVR Menus and HUD: On (default); Ammo and Health Row: On (default) |
 | Pick up a LegenDoom weapon power | A card shows for about 3 seconds (105 tics) under the gauges: the power's name flashing between two looks every 10 tics, its rarity and the gun it is on, LegenDoom's description and icon. LegenDoom's own pickup screen is taken off while the card is up. The card then folds, in 14 tics, into the row under that gun's gauge | LegenDoom; LegenDoom Card: On (default) |
 | Hold a gun that carries a LegenDoom power | A row under that hand's gauge: the power's icon and name in its rarity colour. While the power's timed buff runs, a line under the name drains, and Murderous shows X3. The STATUS screen shows the same power as LEGENDARY POWER under that weapon's upgrades | LegenDoom; LegenDoom Gauge Row: On (default) |
-| Kill with something no weapon owns: an object thrown with RSQ Distance Grab or the blast it set off, or a thrown gun that has no record | The XP goes to a player pool. Every time the pool reaches Gun Bonsai's base level cost you gain 1 player XP | RSQ Distance Grab, or RSQ Tactical Rig for the thrown gun |
+| Kill with something no weapon owns: an object thrown with RSQ Distance Grab or the blast it set off, or a thrown gun that has no record | The XP goes to a player pool. Every time the pool reaches the XP per Level (2000) you gain 1 player XP | RSQ Distance Grab, or RSQ Tactical Rig for the thrown gun |
 | Throw a gun you have held at a monster (RSQ Tactical Rig) | The hit pays that gun's own record | RSQ Tactical Rig |
 | Hurt a monster with the Force (RSQ Saber) | The Force hand's record is paid; without a Force hand, the main saber's. The Force hand is never picked by the hand guess above | RSQ Saber |
 | Hold Brutal Doom 22 VR's axe in either hand, or both | Both hands' axes are one record: one level, one XP, one set of upgrades. It is kept when every axe is thrown | BD22 VR Reloaded |
@@ -65,10 +65,12 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 |---|---|---|
 | RSQ Gun Bonsai VR | (page) |  |
 
-<details><summary>RSQ Gun Bonsai VR (9 rows)</summary>
+<details><summary>RSQ Gun Bonsai VR (10 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Levels** | | |
+| XP per Level | 2000 (0 to 10000) | XP a gun needs for level 1; level 2 costs twice this, level 3 three times. 0 uses Gun Bonsai's own (1200). |
 | **HUD** | | |
 | GBOVR Menus and HUD | On | The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own. |
 | Ammo and Health Row | On | Shows the ammo and health row at the bottom of the HUD. |
