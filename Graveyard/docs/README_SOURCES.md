@@ -67,7 +67,7 @@ start of its function.
 |---|---|---|---|
 | L1 | Alone no spawn at the death; the stone comes with the next map load; Score's is spawned at once | E:141, E:107, E:309 | gy_EventHandler.worldThingDied; worldTick; gy_RSQService.GetInt |
 | L2 | Three `nosave` string settings hold the store, read and written whole | cvarinfo.txt:1, cvarinfo.txt:2, cvarinfo.txt:3, S:29, S:30, S:31, S:212, S:213, S:214 | gy_Storage.of; write |
-| L3 | 100 a map, an older store cut to it at map start; no cap across maps; the store parsed whole at map start, each death, each Score life | S:69, S:29, E:47, E:133, E:306 | gy_Storage.trimThisMap; of |
+| L3 | 100 a map, an older store cut to it at map start; 2000 across all maps (gy_total_cap, oldest first, 2026-12-07); the store parsed whole at map start, each death, each Score life | S:69, S:29, E:47, E:133, E:306 | gy_Storage.trimThisMap; of |
 | L4 | Records are matched by the map's checksum | S:38, S:40, S:149 | gy_Storage.Next; registerDeath |
 | L5 | Not solid (no SOLID flag), radius 16, height 1; Used is its only action | T:25, T:27, T:28, T:133 | gy_Stone Default; Used |
 | L6 | The candle only inside the cull distance of the nearest player | T:283, cvarinfo.txt:16 | gy_Stone.updateLight |

@@ -62,12 +62,22 @@ class gy_Storage
   // RSQ Edition (owner 2026-11-16, check GY11): AT MOST MAP_CAP STONES A MAP. The store is three ini strings that every
   // map start and every death parse whole, and m8f's kept every death forever. Past the cap the oldest stones of this map
   // go (lowest index first: indices are given in order and kept in order); their keys are left in droppedKeys for the
-  // caller (play) to take their stones off the map now (gy_Stone.removeKeyed). Other maps' stones are not touched.
-  // Returns how many went.
+  // caller (play) to take their stones off the map now (gy_Stone.removeKeyed).
   // (owner 2026-11-27: 100, was 200. A map past about 110 stones crashed the engine at load, rig check round 2 GY finding 1;
   // the spawn events are also spread over tics now, gy_EventHandler.sendPending)
+  // AND AT MOST gy_total_cap STONES ACROSS ALL MAPS (owner 2026-12-07: 2000, performance on Quest; 0 no limit): past it the
+  // oldest stones of any map go, oldest first, after this map's own cap. Returns how many went.
   const MAP_CAP = 100;
+  const TOTAL_CAP = 2000;
   Array<String> droppedKeys;
+
+  static
+  int totalCap()
+  {
+    let c = CVar.FindCVar("gy_total_cap");
+    return c ? max(c.GetInt(), 0) : TOTAL_CAP;
+  }
+
   private
   int trimThisMap()
   {
@@ -81,22 +91,27 @@ class gy_Storage
       if (h == "") { return 0; }   // not the dense 0..n-1 the store keeps: leave it be
       if (h == checksum) { ++onMap; }
     }
-    int drop = onMap - MAP_CAP;
-    if (drop <= 0) { return 0; }
+    int mapDrop = max(onMap - MAP_CAP, 0);
+    int cap = totalCap();
+    int totalDrop = cap > 0 ? max(n - mapDrop - cap, 0) : 0;
+    if (mapDrop <= 0 && totalDrop <= 0) { return 0; }
 
     droppedKeys.Clear();
     Dictionary newHashes     = Dictionary.Create();
     Dictionary newLocations  = Dictionary.Create();
     Dictionary newObituaries = Dictionary.Create();
-    int index = 0, dropped = 0;
+    int index = 0, mapDropped = 0, totalDropped = 0;
     for (int i = 0; i < n; i++)
     {
       String k = String.Format("%d", i);
       String h = _hashes.At(k);
-      if (dropped < drop && h == checksum)
+      bool here = h == checksum;
+      bool drop = false;
+      if (here && mapDropped < mapDrop) { drop = true; ++mapDropped; }
+      else if (totalDropped < totalDrop) { drop = true; ++totalDropped; }
+      if (drop)
       {
-        droppedKeys.Push(keyOf(recordAt(k)));
-        ++dropped;
+        if (here) { droppedKeys.Push(keyOf(recordAt(k))); }   // only this map's stones stand in the world now
         continue;
       }
       String s = String.Format("%d", index);
@@ -109,9 +124,12 @@ class gy_Storage
     _locations  = newLocations;
     _obituaries = newObituaries;
     let dc = CVar.FindCVar("gy_bones_debug");
-    if (dc && dc.GetInt() != 0) { Console.Printf("RSQ Graveyard: this map's store was %d stones, the cap is %d: the oldest %d removed", onMap, MAP_CAP, dropped); }
-    return dropped;
+    if (dc && dc.GetInt() != 0) { Console.Printf("RSQ Graveyard: the store was %d stones (%d on this map; caps %d a map, %d in all): the oldest %d of this map and %d across all maps removed", n, onMap, MAP_CAP, cap, mapDropped, totalDropped); }
+    return mapDropped + totalDropped;
   }
+
+  // how many stones the store holds in all (the rig's check of the total cap)
+  int countAll() { return getNewIndex(); }
 
   // (2026-11-27) at map start: a store saved past the cap (200 before 2026-11-27) is cut to it, the oldest first, and
   // written. Returns how many went. The caller reads the store again after this (the iterator is over the old one).

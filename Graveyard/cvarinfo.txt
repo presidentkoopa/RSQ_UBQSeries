@@ -4,6 +4,8 @@
 nosave string gy_hashes = "";
 nosave string gy_locations = "";
 nosave string gy_obituaries = "";
+// At most this many stones across all maps (owner 2026-12-07: performance on Quest); past it the oldest go first. 0 no limit.
+nosave int gy_total_cap = 2000;
 
 // --- gravestone animation ---
 user bool  gy_anim_enabled  = true;

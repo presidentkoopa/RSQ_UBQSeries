@@ -104,7 +104,7 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 
 - Playing alone, your own death's stone is not there when you die: it stands from the next time the map is loaded. A Score life's gold stone is the one that stands at once.
 - The stones are kept in three settings (`gy_hashes`, `gy_locations`, `gy_obituaries`) on each machine, never in a saved game: they last across saves, new games and sessions, and loading an earlier save does not take a later death's stone away.
-- At most 100 stones a map (a store kept past that by an older build is cut to 100 when the map starts). There is no limit on how many maps have stones, and all three settings are read whole at every map start, every death and every Score life.
+- At most 100 stones a map (a store kept past that by an older build is cut to 100 when the map starts), and at most 2000 across all maps (the console setting `gy_total_cap`; 0 no limit): past it the oldest stones of any map go first, at a death and when a map starts. All three settings are read whole at every map start, every death and every Score life.
 - A map is known by its checksum: if the map file changes, its stones are not shown on it.
 - A stone is not solid: you walk through it. Use is the only thing that does anything at one.
 - A candle exists only within Light Cull Distance (default 640) of the nearest player.
