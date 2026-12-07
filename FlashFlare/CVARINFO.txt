@@ -1,21 +1,25 @@
 // RSQ FlashFlare -- settings. What each does (the menu carries no notes). Server: what the flares do for everyone (light,
 // burn, ammo). User: how YOUR hands are read and where your pocket is.
-server bool   rsqff_on          = true;   // the flares (the pocket, the boxes, Show Flare); the flashlight has its own switch, rsqff_fl_on
-server int    rsqff_radius      = 140;    // the light's radius, map units
-server int    rsqff_cap         = 3;      // at most this many lit flares give light at once; the oldest goes dark
-server int    rsqff_flicker     = 4;      // tics between flicker steps: the light's size and colour change this often
-server bool   rsqff_subdued     = false;  // Subdued: double radius, half brightness (the soft look)
-server int    rsqff_burn        = 60;     // seconds a flare burns (saegiru's burned 180)
-server bool   rsqff_sparks      = true;   // sparks off the burning end
-server bool   rsqff_smoke       = false;  // a thin smoke trail
-server bool   rsqff_sound       = true;   // every FnF sound: the strike, the burning crackle (a playing one stops), the burn-out, the bounce, the pocket and clip take, the flashlight click (FF1, 11-16)
-server bool   rsqff_shootout    = false;  // Shoot Out Flares (owner 11-06, BUGS_1.0 item 11): a dropped or thrown flare is put out by a shot
-server int    rsqff_boost_pct   = 25;     // Boosted monsters ignite below N% health (owner 11-06, item 4): LegenDoom legendaries / Champions champions burn only below this share of their normal health (Brutal Doom only)
-server int    rsqff_start       = 2;      // flares you start a game with (and after dying)
-server bool   rsqff_scatter     = true;   // boxes of 6 lie beside a map's items (saegiru's / the UAC Survival Pack's way)
-server int    rsqff_boxes       = 2;      // ...at most this many boxes a map
-server bool   rsqff_pocket      = false;  // the pocket is topped up to rsqff_pocket_n at each new level
-server int    rsqff_pocket_n    = 4;      // ...to this many
+// SCOPE: settings are `nosave`, not `server` (owner 2026-12-07: options reverted on every load). A savegame carries a
+// server cvar and loading it (a death's reload too) put the saved value back over the menu's. nosave is still the
+// host's setting, synced to every machine, read the same way (CVar.FindCVar) and kept in the config (its own section,
+// so a value set under the old scope starts once from its default). Kept server: none (rsqff_cfgver is a user cvar).
+nosave bool   rsqff_on          = true;   // the flares (the pocket, the boxes, Show Flare); the flashlight has its own switch, rsqff_fl_on
+nosave int    rsqff_radius      = 140;    // the light's radius, map units
+nosave int    rsqff_cap         = 3;      // at most this many lit flares give light at once; the oldest goes dark
+nosave int    rsqff_flicker     = 4;      // tics between flicker steps: the light's size and colour change this often
+nosave bool   rsqff_subdued     = false;  // Subdued: double radius, half brightness (the soft look)
+nosave int    rsqff_burn        = 60;     // seconds a flare burns (saegiru's burned 180)
+nosave bool   rsqff_sparks      = true;   // sparks off the burning end
+nosave bool   rsqff_smoke       = false;  // a thin smoke trail
+nosave bool   rsqff_sound       = true;   // every FnF sound: the strike, the burning crackle (a playing one stops), the burn-out, the bounce, the pocket and clip take, the flashlight click (FF1, 11-16)
+nosave bool   rsqff_shootout    = false;  // Shoot Out Flares (owner 11-06, BUGS_1.0 item 11): a dropped or thrown flare is put out by a shot
+nosave int    rsqff_boost_pct   = 25;     // Boosted monsters ignite below N% health (owner 11-06, item 4): LegenDoom legendaries / Champions champions burn only below this share of their normal health (Brutal Doom only)
+nosave int    rsqff_start       = 2;      // flares you start a game with (and after dying)
+nosave bool   rsqff_scatter     = true;   // boxes of 6 lie beside a map's items (saegiru's / the UAC Survival Pack's way)
+nosave int    rsqff_boxes       = 2;      // ...at most this many boxes a map
+nosave bool   rsqff_pocket      = false;  // the pocket is topped up to rsqff_pocket_n at each new level
+nosave int    rsqff_pocket_n    = 4;      // ...to this many
 user   int    rsqff_light_by    = 2;      // 0 strike (a sharp flick down of the flare hand), 1 that hand's trigger, 2 either
 user   float  rsqff_strike      = 1.4;    // m/s downward the flick must reach to strike it
 user   float  rsqff_throw_min   = 2.2;    // m/s: let go of the trigger with the hand moving faster than this and a lit flare is thrown. 2.2 since 2026-11-25 (renamed from rsqff_swing: ONE THROW's middle ground); 1.5 from 2026-11-22 (the series' one throw feel, handler.zs RSQFF_Fling; cfgver 5); 2.0 before
@@ -30,19 +34,19 @@ user   float  rsqff_pocket_u    = -0.28;  // m: ...under the eyes
 user   float  rsqff_pocket_r    = 0.11;   // m: how near the off hand must be to take or put back
 user   string rsqff_keys_off    = "443 436"; // the off-hand grip's key codes (QuestZDoom: 443, or 436 while the main grip shifts)
 user   bool   rsqff_debug       = false;  // RSQFF lines in the console / log (the lights, the hands)
-server bool   rsqff_fl_on       = true;   // the flashlight (on the clip, taken by the off hand)
-server int    rsqff_fl_size     = 1;      // Beam Size: 0 Narrow (6/14 deg), 1 Medium (10/22), 2 Wide (16/32)
-server int    rsqff_fl_color    = 20;     // Beam Colour (owner 11-06: six): 20 Warm White, 0 White, 21 Pink, 22 Cyan, 23 Amber, 24 Violet (RSQ Miniboss's PALETTE), 98 Random of the six (each switch-on)
-server int    rsqff_fl_quality  = 0;      // Beam Quality: 0 Quest (range 448, one-layer cone, trace every 2nd tic), 1 PCVR (640, two layers, dust), 2 High (896, more dust)
-server float  rsqff_fl_cone_m   = 4.0;    // Beam Length (m): the visible cone fades out over this (the light reaches the whole range)
-server bool   rsqff_fl_hot      = false;  // Beam Hotspot: the soft sprite where the beam lands (off: the spot light alone shows it)
-server int    rsqff_fl_style    = 0;      // Light Style: 0 FnF (Beam Size / Colour / Quality), 1 DarkDoomZ (its flashlight's types and spill light, rewritten from our lens: ddzlight.zs, zlib)
-server int    rsqff_fl_ddz_type = 1;      // DarkDoomZ Type: 0 Incandescent, 1 Halogen (DarkDoomZ's default), 2 LED, 3 Red Filter
-server bool   rsqff_fl_ddz_spill = true;  // DarkDoomZ Spill Light: on, its Fancy quality (a beam light plus a spill light); off, its Simple (one light)
-server bool   rsqff_fl_cone     = true;   // Show Cone: the visible tapered cone (and its dust); off, the light alone
-server int    rsqff_fl_batt     = 3;      // Battery (min): minutes of light from full, Ermac's default 3; 0 = never drains (battery.zs)
-server bool   rsqff_fl_batt_inf = false;  // Battery Never Drains (owner 11-06): no drain, no meter
-server bool   rsqff_fl_bits     = false;  // Bones Drop Battery Bits (owner 11-06): Legion of Bones kills drop RSQ VisualRewards battery bits (8%; legendary / champion 3), each +15%
+nosave bool   rsqff_fl_on       = true;   // the flashlight (on the clip, taken by the off hand)
+nosave int    rsqff_fl_size     = 1;      // Beam Size: 0 Narrow (6/14 deg), 1 Medium (10/22), 2 Wide (16/32)
+nosave int    rsqff_fl_color    = 20;     // Beam Colour (owner 11-06: six): 20 Warm White, 0 White, 21 Pink, 22 Cyan, 23 Amber, 24 Violet (RSQ Miniboss's PALETTE), 98 Random of the six (each switch-on)
+nosave int    rsqff_fl_quality  = 0;      // Beam Quality: 0 Quest (range 448, one-layer cone, trace every 2nd tic), 1 PCVR (640, two layers, dust), 2 High (896, more dust)
+nosave float  rsqff_fl_cone_m   = 4.0;    // Beam Length (m): the visible cone fades out over this (the light reaches the whole range)
+nosave bool   rsqff_fl_hot      = false;  // Beam Hotspot: the soft sprite where the beam lands (off: the spot light alone shows it)
+nosave int    rsqff_fl_style    = 0;      // Light Style: 0 FnF (Beam Size / Colour / Quality), 1 DarkDoomZ (its flashlight's types and spill light, rewritten from our lens: ddzlight.zs, zlib)
+nosave int    rsqff_fl_ddz_type = 1;      // DarkDoomZ Type: 0 Incandescent, 1 Halogen (DarkDoomZ's default), 2 LED, 3 Red Filter
+nosave bool   rsqff_fl_ddz_spill = true;  // DarkDoomZ Spill Light: on, its Fancy quality (a beam light plus a spill light); off, its Simple (one light)
+nosave bool   rsqff_fl_cone     = true;   // Show Cone: the visible tapered cone (and its dust); off, the light alone
+nosave int    rsqff_fl_batt     = 3;      // Battery (min): minutes of light from full, Ermac's default 3; 0 = never drains (battery.zs)
+nosave bool   rsqff_fl_batt_inf = false;  // Battery Never Drains (owner 11-06): no drain, no meter
+nosave bool   rsqff_fl_bits     = false;  // Bones Drop Battery Bits (owner 11-06): Legion of Bones kills drop RSQ VisualRewards battery bits (8%; legendary / champion 3), each +15%
 user   float  rsqff_fl_clip_f   = 0.10;   // m: the flashlight clip, forward of the chest line (body frame); with RSQ Tactical Rig on, the rig places the clip behind its flare holster and these three are not used (owner 11-11)
 user   float  rsqff_fl_clip_l   = 0.17;   // m: ...toward your OFF hand's side (the flare pocket's mirror)
 user   float  rsqff_fl_clip_u   = -0.22;  // m: ...under the eyes
