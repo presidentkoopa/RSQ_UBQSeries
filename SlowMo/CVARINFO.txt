@@ -1,29 +1,34 @@
 // RSQ_SlowMo settings. SERVER settings change everyone's world (the host's);
 // USER settings are yours. Same names as RS_SlowMo where they mean the same.
+// SCOPE: settings are `nosave`, not `server` (owner 2026-12-07: options reverted on every load). A savegame carries a
+// server cvar and loading it (a death's reload too) put the saved value back over the menu's. nosave is still the
+// host's setting, synced to every machine, read the same way (CVar.FindCVar) and kept in the config (its own section,
+// so a value set under the old scope starts once from its default). rsqsm_down_cfg and rsqsm_ddz_saved go nosave with what they
+// version and shadow (down.zs WorldLoaded; downlook.zs DdzLoaded puts DarkDoomZ's mode back after a load). Kept server: none.
 
 // ---- the world's (RS_SlowMo's names)
-server float rsm_depth        = 0.25;   // how slow: 0.05 near-freeze .. 0.95; 0.25 quarter speed (the World Speed slider; every trigger without its own)
-server float rsm_ramp_in      = 0.15;   // seconds to slow down over
-server float rsm_ramp_out     = 0.40;   // seconds to come back over
-server bool  rsm_yield        = true;   // stand down if Xortts' BTX (or RS_SlowMo) is loaded
+nosave float rsm_depth        = 0.25;   // how slow: 0.05 near-freeze .. 0.95; 0.25 quarter speed (the World Speed slider; every trigger without its own)
+nosave float rsm_ramp_in      = 0.15;   // seconds to slow down over
+nosave float rsm_ramp_out     = 0.40;   // seconds to come back over
+nosave bool  rsm_yield        = true;   // stand down if Xortts' BTX (or RS_SlowMo) is loaded
 
 // ---- yours
 user float rsm_sound_follow   = 1.0;    // how far slowed things' sounds drop in pitch
 
 // ---- the world's, this mod's
-server float rsqsm_radius       = 3000;  // map units around a player that slow
-server bool  rsqsm_slow_own     = true;  // Slow My Shots (owner 11-09): your own projectiles slow too: anything you fire that flies: rockets, plasma, projectile bullets (hitscan is instant). Never while DOWN, nor while smoking at full speed (RSQ Tactical Rig)
-server bool  rsqsm_rounds       = true;  // enemy hitscans become dodgeable rounds
-server float rsqsm_round_speed  = 14;    // a round's speed at the set depth, map units per tic (14 = about 14 m/s)
-server bool  rsqsm_trails       = true;  // your shots leave a fading trail
-server bool  rsqsm_wakes        = true;  // slowed missiles leave a wake
-server bool  rsqsm_adrenaline   = true;  // the held slow motion costs adrenaline (on by default, owner 11-16: "Turn it on")
-server float rsqsm_adr_min      = 25;    // needed to start it
-server float rsqsm_adr_secs     = 10;    // a full meter lasts this long
-server float rsqsm_length       = 6;     // Slow Motion Length: with Adrenaline off, your held slow motion lets go after this many real seconds (1-30)
-server float rsqsm_adr_kill     = 12;    // earned per kill
-server float rsqsm_adr_near     = 4;     // earned per near miss
-server bool  rsqsm_adr_keep     = true;  // the meter carries over to the next level
+nosave float rsqsm_radius       = 3000;  // map units around a player that slow
+nosave bool  rsqsm_slow_own     = true;  // Slow My Shots (owner 11-09): your own projectiles slow too: anything you fire that flies: rockets, plasma, projectile bullets (hitscan is instant). Never while DOWN, nor while smoking at full speed (RSQ Tactical Rig)
+nosave bool  rsqsm_rounds       = true;  // enemy hitscans become dodgeable rounds
+nosave float rsqsm_round_speed  = 14;    // a round's speed at the set depth, map units per tic (14 = about 14 m/s)
+nosave bool  rsqsm_trails       = true;  // your shots leave a fading trail
+nosave bool  rsqsm_wakes        = true;  // slowed missiles leave a wake
+nosave bool  rsqsm_adrenaline   = true;  // the held slow motion costs adrenaline (on by default, owner 11-16: "Turn it on")
+nosave float rsqsm_adr_min      = 25;    // needed to start it
+nosave float rsqsm_adr_secs     = 10;    // a full meter lasts this long
+nosave float rsqsm_length       = 6;     // Slow Motion Length: with Adrenaline off, your held slow motion lets go after this many real seconds (1-30)
+nosave float rsqsm_adr_kill     = 12;    // earned per kill
+nosave float rsqsm_adr_near     = 4;     // earned per near miss
+nosave bool  rsqsm_adr_keep     = true;  // the meter carries over to the next level
 
 // ---- yours, this mod's
 user bool  rsqsm_gesture        = true;  // cross your wrists in front of your face to toggle
@@ -37,12 +42,12 @@ user int   rsqsm_reload_hand    = 0;     // Reload Hands (owner 11-09): 0 Either
 user bool  rsqsm_haptics        = true;
 
 // ---- the owner's picks from the Quest teardown (2026-10-31): the body in slow motion (body.zs, smooth.zs)
-server bool  rsqsm_lean         = true;  // 26: leaning out of a slowed round's path makes it miss (10_TIME §4.6)
-server float rsqsm_lean_m       = 0.06;  // the head must be this far off its running baseline, metres
-server float rsqsm_lean_secs    = 2.0;   // the baseline follows the head over this long (a held lean stops counting)
-server bool  rsqsm_smooth       = true;  // 27: nearby walkers move a little every tic, not a step ~3 times a second (apply/05 §4)
-server float rsqsm_smooth_range = 1024;  // map units from a player
-server int   rsqsm_smooth_max   = 12;    // the nearest this many walkers
+nosave bool  rsqsm_lean         = true;  // 26: leaning out of a slowed round's path makes it miss (10_TIME §4.6)
+nosave float rsqsm_lean_m       = 0.06;  // the head must be this far off its running baseline, metres
+nosave float rsqsm_lean_secs    = 2.0;   // the baseline follows the head over this long (a held lean stops counting)
+nosave bool  rsqsm_smooth       = true;  // 27: nearby walkers move a little every tic, not a step ~3 times a second (apply/05 §4)
+nosave float rsqsm_smooth_range = 1024;  // map units from a player
+nosave int   rsqsm_smooth_max   = 12;    // the nearest this many walkers
 user bool    rsqsm_drain        = false; // 28: colours drain while time is slowed (a post-process pass)
 user float   rsqsm_drain_amt    = 0.35;  // how much colour goes at full depth, 0..1
 // the countdown bar (owner 2026-11-03 19:06; 11-05 03:55 "use our new slowdown timer bar for all slowmo"; countdown.zs):
@@ -56,25 +61,25 @@ user int     rsqsm_cdbar_color  = 15;    // Bar Colour: the series palette (RSQS
 user bool    rsqsm_storebar     = true;  // Stored Slow-Mo Bar: the adrenaline meter (with Adrenaline on): fills as you earn, drains as you spend
 
 // ---- the owner's QoL round (2026-10-31): options, off by default
-server bool  rsqsm_closecall    = false; // SM2: a rocket or fireball about to hit you up close sets off a short slow-mo pulse (automatic)
-server int   rsqsm_closecall_ms = 700;   // how long that pulse holds, ms (it eases in and out on the clock's own ramps)
+nosave bool  rsqsm_closecall    = false; // SM2: a rocket or fireball about to hit you up close sets off a short slow-mo pulse (automatic)
+nosave int   rsqsm_closecall_ms = 700;   // how long that pulse holds, ms (it eases in and out on the clock's own ramps)
 user bool    rsqsm_gesture_burst = false; // SM7: the wrist cross starts a 4 s slow-mo burst instead of toggling
 
 // ---- automatic triggers (owner 2026-11-02: "it's firing all the fuckin time"; clock.zs Trigger) -------
 // A deliberate start (the key, the wrist cross, the Wheel, Melee's shove, the cigarette, a perfect parry or
 // block, another mod's named door without the automatic flag) is never refused for time.
-server int   rsqsm_auto_cooldown = 25;   // seconds after an automatic pulse ends before the next automatic one may start (0 = none)
-server bool  rsqsm_auto_other    = true; // Triggers page "Other / Unknown Mods": an rsm_pulse no rule below recognises, and the named door (rsqsm_start, RSQSM_Service "start")
-server bool  rsqsm_auto_miniboss = true; // RSQ Miniboss's slow window (it re-asks each second: one window counts once)
-server bool  rsqsm_debug         = false; // log every trigger to the console: its name, the tic, what happened
+nosave int   rsqsm_auto_cooldown = 25;   // seconds after an automatic pulse ends before the next automatic one may start (0 = none)
+nosave bool  rsqsm_auto_other    = true; // Triggers page "Other / Unknown Mods": an rsm_pulse no rule below recognises, and the named door (rsqsm_start, RSQSM_Service "start")
+nosave bool  rsqsm_auto_miniboss = true; // RSQ Miniboss's slow window (it re-asks each second: one window counts once)
+nosave bool  rsqsm_debug         = false; // log every trigger to the console: its name, the tic, what happened
 
 // ---- shootdodge and "slow me too" (owner 2026-11-03: Xortts' Bullet Time X's model; clock.zs Dodges / SlowMe) -----
-server float rsqsm_dodge_depth   = 0.10;  // the world's speed through a shootdodge (0.05-0.95)
-server float rsqsm_dodge_lift    = 3;     // Dive Lift (owner 11-12): upward speed added to the jump: a higher, longer arc
-server float rsqsm_dodge_burst   = 8;     // Dive Burst: extra speed at the start that bleeds off in 8 tics
-server float rsqsm_dodge_leap    = 16;    // the leap's thrust the way the stick points, map units a tic (0 = the jump alone)
-server float rsqsm_dodge_me      = 0.5;   // Shootdodge Hang: how much of the world's slowing YOUR dive takes (1 = as slow as the world: a jump hangs 10x at 10%)
-server float rsqsm_dodge_air     = 1.5;   // Crisis Dive Air Time (owner 11-27): times the dive's time in the air, same distance (1-3; 1 = the dive before 11-27; clock.zs DiveAir)
+nosave float rsqsm_dodge_depth   = 0.10;  // the world's speed through a shootdodge (0.05-0.95)
+nosave float rsqsm_dodge_lift    = 3;     // Dive Lift (owner 11-12): upward speed added to the jump: a higher, longer arc
+nosave float rsqsm_dodge_burst   = 8;     // Dive Burst: extra speed at the start that bleeds off in 8 tics
+nosave float rsqsm_dodge_leap    = 16;    // the leap's thrust the way the stick points, map units a tic (0 = the jump alone)
+nosave float rsqsm_dodge_me      = 0.5;   // Shootdodge Hang: how much of the world's slowing YOUR dive takes (1 = as slow as the world: a jump hangs 10x at 10%)
+nosave float rsqsm_dodge_air     = 1.5;   // Crisis Dive Air Time (owner 11-27): times the dive's time in the air, same distance (1-3; 1 = the dive before 11-27; clock.zs DiveAir)
 user bool    rsqsm_me            = true;  // Slow Me Too: your own walking, jumping and falling slow with the world (head and hands never)
 user float   rsqsm_me_ratio      = 1.0;   // how much of the world's slowing you take: 1 as slow as the world, 0.5 half, 0 none
 
@@ -85,61 +90,61 @@ user bool    rsqsm_trig_key      = true; // your bound Slow Motion key
 user bool    rsqsm_trig_dodge    = true; // your bound Shootdodge key (clock.zs Dodges)
 user bool    rsqsm_trig_burst    = true; // the wrist cross's 4 s burst (with Wrist Cross = 4 s Burst)
 user bool    rsqsm_trig_wheel    = true; // RSQ Wheel opening (rsm_on)
-server bool  rsqsm_trig_shove    = true; // RSQ Melee's gun butt shove
-server bool  rsqsm_trig_smoke    = true; // RSQ Tactical Rig's cigarette
-server bool  rsqsm_trig_parry    = true; // RSQ Saber's perfect parry
-server bool  rsqsm_trig_block    = true; // RSQ ShieldSaw's perfect block
-server bool  rsqsm_trig_remote   = true; // RSQ Saber's training remote: a short slow on each deflect, a longer one when it goes down (owner 11-10)
-server bool  rsqsm_trig_quicknade = true; // RSQ Grenade's Quick Grenade: a throw from its quick key slows the world so you can shoot it in the air (owner 11-10)
-server bool  rsqsm_trig_score    = true; // RSQ Score's big moment and hit-stop (automatic)
-server bool  rsqsm_trig_gbvr     = true; // Gun Bonsai VR patch's Adrenaline, Showdown and Time Dilation perks (automatic)
+nosave bool  rsqsm_trig_shove    = true; // RSQ Melee's gun butt shove
+nosave bool  rsqsm_trig_smoke    = true; // RSQ Tactical Rig's cigarette
+nosave bool  rsqsm_trig_parry    = true; // RSQ Saber's perfect parry
+nosave bool  rsqsm_trig_block    = true; // RSQ ShieldSaw's perfect block
+nosave bool  rsqsm_trig_remote   = true; // RSQ Saber's training remote: a short slow on each deflect, a longer one when it goes down (owner 11-10)
+nosave bool  rsqsm_trig_quicknade = true; // RSQ Grenade's Quick Grenade: a throw from its quick key slows the world so you can shoot it in the air (owner 11-10)
+nosave bool  rsqsm_trig_score    = true; // RSQ Score's big moment and hit-stop (automatic)
+nosave bool  rsqsm_trig_gbvr     = true; // Gun Bonsai VR patch's Adrenaline, Showdown and Time Dilation perks (automatic)
 
 // ---- more automatic triggers (owner 2026-11-06, BUGS_1.0 #10; clock.zs Blasts): off by default ---------
-server bool  rsqsm_trig_grenade  = false; // a grenade's blast (Brutal Doom's hand grenade, RSQ Grenade's)
-server bool  rsqsm_trig_ou       = false; // the blast of BD22 VR's over-under 40 mm (Rifle, Machinegun secondary fire)
-server int   rsqsm_lowhp_at      = 25;    // Low Health At: the health line for Reload When = Low Health
-server int   rsqsm_blast_ms      = 3000;  // Blast Time (ms): a blast's slow motion (owner 11-06: 3 s, was 1000 ms)
+nosave bool  rsqsm_trig_grenade  = false; // a grenade's blast (Brutal Doom's hand grenade, RSQ Grenade's)
+nosave bool  rsqsm_trig_ou       = false; // the blast of BD22 VR's over-under 40 mm (Rifle, Machinegun secondary fire)
+nosave int   rsqsm_lowhp_at      = 25;    // Low Health At: the health line for Reload When = Low Health
+nosave int   rsqsm_blast_ms      = 3000;  // Blast Time (ms): a blast's slow motion (owner 11-06: 3 s, was 1000 ms)
 
 // ---- BARREL CUES (owner 2026-11-07, design/SLOWMO_BARRELS.md; clock.zs BarrelCues): automatic triggers, ON -----------
-server bool  rsqsm_trig_barrel_lock  = true; // Locked Barrel: a locked barrel throw or uppercut lands on its locked monster and goes off (RSQ Distance Grab, by name)
-server bool  rsqsm_trig_barrel_multi = true; // Barrel Multi-Kill: one barrel's blast kills 2 or more monsters
-server bool  rsqsm_trig_barrel_chain = true; // Chain Reaction: a barrel's blast sets off another barrel
-server bool  rsqsm_trig_barrel_near  = true; // Barrel Near You: any barrel goes off within 2 m of you
-server bool  rsqsm_trig_grappleslam  = true; // Grapple-Slam: Grapple 2.0's air spike lands (RSQSM_Service "g2.slam"): Barrel Near You's slow motion
+nosave bool  rsqsm_trig_barrel_lock  = true; // Locked Barrel: a locked barrel throw or uppercut lands on its locked monster and goes off (RSQ Distance Grab, by name)
+nosave bool  rsqsm_trig_barrel_multi = true; // Barrel Multi-Kill: one barrel's blast kills 2 or more monsters
+nosave bool  rsqsm_trig_barrel_chain = true; // Chain Reaction: a barrel's blast sets off another barrel
+nosave bool  rsqsm_trig_barrel_near  = true; // Barrel Near You: any barrel goes off within 2 m of you
+nosave bool  rsqsm_trig_grappleslam  = true; // Grapple-Slam: Grapple 2.0's air spike lands (RSQSM_Service "g2.slam"): Barrel Near You's slow motion
 // (owner 11-06: the Low Health trigger is removed: rsqsm_trig_lowhp and rsqsm_lowhp_ms are gone)
 
 // ---- HEAVY HIT SLOWDOWN (owner 2026-11-06, approved spec; clock.zs HeavyHits): an automatic trigger, ON -----------
-server bool  rsqsm_trig_heavy    = true;  // Heavy Hit Slowdown: a heavy hit from a legendary, champion, boss, big demon, miniboss or thrall
-server int   rsqsm_heavy_pct     = 75;    // Heavy Hit Size (% of max health): what one tic's damage must add up to
-server bool  rsqsm_heavy_vile    = true;  // Arch-Vile Blast: an Arch-Vile's flame attack (any heavy hit of it)
-server bool  rsqsm_heavy_blasted = true;  // Blasted Off Your Feet: the hit throws you up (vertical speed up by 10+ units a tic)
-server bool  rsqsm_heavy_behind  = true;  // Hit From Behind: the attacker over 60 degrees off where your head faces
-server bool  rsqsm_heavy_armour  = true;  // Armour Broken: the hit takes your last armour
-server int   rsqsm_heavy_cool    = 3;     // its cooldown: 0 Once per 20 s, 1 Once per 60 s, 2 Use Shared, 3 No Limit
+nosave bool  rsqsm_trig_heavy    = true;  // Heavy Hit Slowdown: a heavy hit from a legendary, champion, boss, big demon, miniboss or thrall
+nosave int   rsqsm_heavy_pct     = 75;    // Heavy Hit Size (% of max health): what one tic's damage must add up to
+nosave bool  rsqsm_heavy_vile    = true;  // Arch-Vile Blast: an Arch-Vile's flame attack (any heavy hit of it)
+nosave bool  rsqsm_heavy_blasted = true;  // Blasted Off Your Feet: the hit throws you up (vertical speed up by 10+ units a tic)
+nosave bool  rsqsm_heavy_behind  = true;  // Hit From Behind: the attacker over 60 degrees off where your head faces
+nosave bool  rsqsm_heavy_armour  = true;  // Armour Broken: the hit takes your last armour
+nosave int   rsqsm_heavy_cool    = 3;     // its cooldown: 0 Once per 20 s, 1 Once per 60 s, 2 Use Shared, 3 No Limit
 
 // ---- DOWN v3 (owner-approved 2026-11-07, design/NEAR_DEATH.md; down.zs, plate.zs): the doc's numbers are the defaults -----
-server bool  rsqsm_down_reverb   = true;  // LiveReverb Only When Down (owner 11-11): with LiveReverb loaded and DOWN on, its reverb is held off until you are DOWN (reverb.zs)
-server bool  rsqsm_down_music    = true;  // DOWN Music (owner 11-09): the owner's "red alert" loop while you are DOWN (RSQ VisualRewards' scene music)
-server bool  rsqsm_down          = true;  // DOWN (on by default, owner 11-16: "Turn it on"; was off, 11-07): a monster's killing hit holds you at 1 HP; kill your targets to get up
-server float rsqsm_down_clock    = 9;     // Clock (s, real time): DEATH IN starts here and never goes above it
-server float rsqsm_down_step     = 3;     // (unused since 11-11: the bar is the clock, its steps thirds of the Clock; kept so a saved config still loads)
-server float rsqsm_down_drain    = 0.25;  // Slowest Clock Drain: bought time pours in, the clock still drains at this speed at best
+nosave bool  rsqsm_down_reverb   = true;  // LiveReverb Only When Down (owner 11-11): with LiveReverb loaded and DOWN on, its reverb is held off until you are DOWN (reverb.zs)
+nosave bool  rsqsm_down_music    = true;  // DOWN Music (owner 11-09): the owner's "red alert" loop while you are DOWN (RSQ VisualRewards' scene music)
+nosave bool  rsqsm_down          = true;  // DOWN (on by default, owner 11-16: "Turn it on"; was off, 11-07): a monster's killing hit holds you at 1 HP; kill your targets to get up
+nosave float rsqsm_down_clock    = 9;     // Clock (s, real time): DEATH IN starts here and never goes above it
+nosave float rsqsm_down_step     = 3;     // (unused since 11-11: the bar is the clock, its steps thirds of the Clock; kept so a saved config still loads)
+nosave float rsqsm_down_drain    = 0.25;  // Slowest Clock Drain: bought time pours in, the clock still drains at this speed at best
 // (owner 11-12 04:17 / 04:22: the others are worth "+0.5 sec" or "+0.25 sec": small ones and Lost Souls 0.25, anything above 0.5)
-server int   rsqsm_down_cfg      = 0;     // 1 once the Time rows saved under the old defaults (1 / 0.5 / 2 / 10 s) have been moved to these (down.zs WorldLoaded)
-server float rsqsm_down_t_small  = 0.25;     // Time: a whole humanoid / Imp / Pinky's worth of damage buys this (s)
-server float rsqsm_down_t_soul   = 0.25;   // Time: a whole Lost Soul
-server float rsqsm_down_t_big    = 0.5;     // Time: a whole monster above them
-server float rsqsm_down_t_boss   = 0.5;    // Time: a whole Cyberdemon / Spider Mastermind
-server float rsqsm_down_inv_top  = 5;     // Invulnerable after getting up, by the bar step: top / middle / bottom (s)
-server float rsqsm_down_inv_mid  = 3;
-server float rsqsm_down_inv_low  = 1;
-server float rsqsm_down_slow_top = 3;     // Slow motion after getting up: top / middle / bottom (s)
-server float rsqsm_down_slow_mid = 1.5;
-server float rsqsm_down_slow_low = 5;
-server int   rsqsm_down_split_top = 100;  // No bits bank: armour % (of 100) by tier (health: 100 / 66 / 33 % by the DOWN count since 11-16)
-server int   rsqsm_down_split_mid = 66;
-server int   rsqsm_down_split_low = 33;
-server int   rsqsm_down_bank_armor = 250; // the bank pays armour up to this
+nosave int   rsqsm_down_cfg      = 0;     // 1 once the Time rows saved under the old defaults (1 / 0.5 / 2 / 10 s) have been moved to these (down.zs WorldLoaded)
+nosave float rsqsm_down_t_small  = 0.25;     // Time: a whole humanoid / Imp / Pinky's worth of damage buys this (s)
+nosave float rsqsm_down_t_soul   = 0.25;   // Time: a whole Lost Soul
+nosave float rsqsm_down_t_big    = 0.5;     // Time: a whole monster above them
+nosave float rsqsm_down_t_boss   = 0.5;    // Time: a whole Cyberdemon / Spider Mastermind
+nosave float rsqsm_down_inv_top  = 5;     // Invulnerable after getting up, by the bar step: top / middle / bottom (s)
+nosave float rsqsm_down_inv_mid  = 3;
+nosave float rsqsm_down_inv_low  = 1;
+nosave float rsqsm_down_slow_top = 3;     // Slow motion after getting up: top / middle / bottom (s)
+nosave float rsqsm_down_slow_mid = 1.5;
+nosave float rsqsm_down_slow_low = 5;
+nosave int   rsqsm_down_split_top = 100;  // No bits bank: armour % (of 100) by tier (health: 100 / 66 / 33 % by the DOWN count since 11-16)
+nosave int   rsqsm_down_split_mid = 66;
+nosave int   rsqsm_down_split_low = 33;
+nosave int   rsqsm_down_bank_armor = 250; // the bank pays armour up to this
 user int     rsqsm_down_marker   = 2;     // Turn Marker: 0 Framed Triangle, 1 Framed Fat Arrow, 2 Triple Chevron, 3 Triangle With Afterimages
 user bool    rsqsm_down_redmap   = true;  // Red Map: RSQ Glow In The Dark turns the map deep blood red while you are DOWN
 user bool    rsqsm_down_kneel    = false; // Lower View When Down: OFF by default (owner 11-13: "stop lowering the player view, it's easier just to stay
@@ -152,9 +157,9 @@ user float   rsqsm_down_bw_fade  = 1.0;   // Fade (s): how long the grey takes t
 user int     rsqsm_down_fog      = 0;     // Fog Colour (owner 11-09 19:13): 0 Blood Red .. 5 Bone White, 6 Random, 7 Complementary to GITD
 user float   rsqsm_down_bw_red   = 0.6;   // Fog Tint Strength: 0 plain grey .. 1 the Fog Colour deep over the grey
 user int     rsqsm_down_bw_room  = 1;     // Targets' Room in Colour: 0 Off, 1 Small Rooms, 2 Always
-server int   rsqsm_down_ddz      = 1;     // DarkDoomZ When Down: 0 Off, 1 DarkDoom Black, 2 DarkDoom Classic (single player)
-server int   rsqsm_ddz_saved     = -9999; // DarkDoomZ's own mode while DOWN holds it (put back after a quit mid-DOWN)
-server bool  rsqsm_down_slowfall = true;  // Slow Fall: you go down in slow motion (~1 s), the view easing down
+nosave int   rsqsm_down_ddz      = 1;     // DarkDoomZ When Down: 0 Off, 1 DarkDoom Black, 2 DarkDoom Classic (single player)
+nosave int   rsqsm_ddz_saved     = -9999; // DarkDoomZ's own mode while DOWN holds it (put back after a quit mid-DOWN)
+nosave bool  rsqsm_down_slowfall = true;  // Slow Fall: you go down in slow motion (~1 s), the view easing down
 user int     rsqsm_down_entry    = 0;     // Death In Entrance: 0 Middle Then Sink, 1 Bottom Only, 2 Slam Up
 user float   rsqsm_down_entry_size = 1.6; // Entrance Size (owner 11-09 18:53): the panel's size in the middle, x its resting size (Middle Then Sink)
 user bool    rsqsm_down_audio    = true;  // Sounds: a heavy hit and ringing as you go down, a heartbeat, a relief when you get up

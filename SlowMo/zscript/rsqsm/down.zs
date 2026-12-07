@@ -357,9 +357,14 @@ class RSQSM_Down : EventHandler
 	}
 
 	// ---- every tic ----------------------------------------------------------------------------------------------------
+	// a save loaded: DarkDoomZ's own mode put right before DOWN's look runs (downlook.zs DdzLoaded). On the first tic, as
+	// RSQSM_Body does: QZD 17.3 sends a loaded EventHandler no WorldLoaded (rig s1_ddzp, 2026-12-07), and this transient
+	// is false after every load; on a new map it finds nothing held (WorldLoaded's DdzRecover ran)
+	private transient bool ddzLoadSeen;
 	override void WorldTick()
 	{
 		if (gone) return;
+		if (!ddzLoadSeen) { ddzLoadSeen = true; DdzLoaded(); }
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			if (!playeringame[n] || !players[n].mo) continue;

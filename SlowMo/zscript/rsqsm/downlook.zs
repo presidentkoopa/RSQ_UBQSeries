@@ -305,6 +305,27 @@ extend class RSQSM_Down
 		if (sv) sv.SetInt(-9999);
 		Log(String.Format("DarkDoomZ: its own mode %d back (%s)", ddzHeld, why));
 	}
+	// A SAVE LOADED, on its first tic (2026-12-07, settings nosave: owner, options reverted on every load). rsqsm_ddz_saved is nosave, so it
+	// still says what was held the moment before the load; ddzOn / ddzHeld come from the save. A load must never leave
+	// DarkDoom Black behind (a save made while up, loaded while DOWN) nor lose the player's own mode, whichever scope
+	// ddz_mode has (a savegame carries it while it is a server cvar). So the player's own mode goes back here and DOWN's
+	// next tic takes it again if the save is DOWN: held before the load -> rsqsm_ddz_saved; else held in the save with
+	// the mode still reading one of ours -> the save's ddzHeld; else the mode as it reads.
+	void DdzLoaded()
+	{
+		let m = RSQSM_CvKeep.Find("ddz_mode");
+		let sv = RSQSM_CvKeep.Find("rsqsm_ddz_saved");
+		bool savedOn = ddzOn;
+		ddzOn = false;
+		if (!m || !sv) return;
+		int cur = m.GetInt(), own = cur;
+		if (sv.GetInt() != -9999) own = sv.GetInt();
+		else if (savedOn && (cur == 11 || cur == 12)) own = ddzHeld;
+		if (own < 0 || own > 12) own = 2;      // never trust a value outside DarkDoomZ's modes (2: its default)
+		sv.SetInt(-9999);
+		if (own != cur) m.SetInt(own);
+		if (own != cur || savedOn) Log(String.Format("DarkDoomZ: a save loaded: its own mode %d back (was %d)", own, cur));
+	}
 	private void DdzRecover()
 	{
 		ddzOn = false;
