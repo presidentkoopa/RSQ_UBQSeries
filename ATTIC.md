@@ -35,16 +35,16 @@ Read with `git show b73d810dc4:<path>`.
   Verdicts, re-checked against the code 2026-12-07:
   - F1: built 2026-11-27 (flight.zs:599 AMMO FULL)
   - F2: fixed 15c7e4ae42: a carrying hand skips the Rig's "rig.busy" (reach.zs BusyWhyNow)
-  - F3: needs the owner: Catch Window is still 4 tics; proposal: default 12 with a settings step
+  - F3: done 2026-12-07 lane B: Catch Window default 12 tics; a saved 4 moves to 12 once (aim.zs Migrate generation 4)
   - F4: fixed 15c7e4ae42: the release event carries the hand, the commit tick goes to it (door.zs Release)
-  - F5: needs the owner: Distance Grab off still leaves Use / palm doors and palm switches (door.zs:165); proposal: the off switch stops doors too (Fix A)
+  - F5: done 2026-12-07 lane B: Distance Grab off stops Use / palm / grip doors and palm switches too (door.zs WorldTick)
   - F6, F7, F8, F10: built 2026-11-27: the Grab Keys are gone (KEYCONF removed)
   - F9: not real now: RSQ Accessibility (its Reach button) is removed
   - F11: fixed 15c7e4ae42: saber / fist comments and the dead "saber.lit" loop (reach.zs, grab.zs, CVARINFO)
   - F12: fixed 15c7e4ae42: MAPINFO's role list follows the handler list; tell.zs note
   - F13: fixed 15c7e4ae42: Distance Grab out of WHO_OWNS_WHAT's upgrade-levels row
   - F14: fixed 15c7e4ae42: OFF_WAIT / offWait deleted
-  - F15: needs the owner: Grip Takes Door still counts the palm-armed reach (door.zs:182); proposal: the grip row reads the grip key only
+  - F15: done 2026-12-07 lane B: Grip Takes Door reads the grip key only (door.zs)
   - F16: settled by rig 15c7e4ae42: a level handler gets no WorldLoaded on a save load (door.zs is right; the five IsSaveGame tests never run)
 - `DistanceGrab/docs/HANDOFF_2026-10-26.md` (306 lines, last changed 2026-10-28): a dated lane handoff; the code has moved past it (owner 2026-12-07: sweep the mod folders' stale docs)
 - `FlashFlare/docs/FINDINGS_2026-11-27.md` (141 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
@@ -85,7 +85,7 @@ Read with `git show b73d810dc4:<path>`.
   Verdicts, re-checked against the code 2026-12-07:
   - F1: already fixed: photoSafe and every RSQA read are gone (gy_Stone.zs)
   - F2: needs the owner: a Remove button still clears every machine's store in a net game; proposal: only the presser's machine clears its store
-  - F3: needs the owner: no cap across maps; proposal: a total cap (2000 stones, oldest first)
+  - F3: done 2026-12-07 lane B: at most gy_total_cap (nosave, 2000) stones across all maps, oldest first (gy_Storage.trimThisMap)
   - F4: not real now: the README was rewritten from the code
   - F5, F6, F7, F8: fixed 15c7e4ae42 (the bridge note, the plan's button name, the Bones Bridge tip, 6%)
 - `Grenade/docs/FINDINGS_2026-11-27.md` (185 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
@@ -152,14 +152,15 @@ Read with `git show b73d810dc4:<path>`.
 - `Melee/docs/FINDINGS_2026-11-27.md` (192 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
   Verdicts, re-checked against the code 2026-12-07:
   - F1, F7: built 2026-11-27 (the tap is gone; the barrel launch waits for the shove's speed)
-  - F2: needs the owner: Boxing Gloves on acts next map; proposal: equip at once
-  - F3: needs the owner: Guard / Ground Pound / Clear Out need the gloves; proposal: any fist for the last two
+  - F2: done 2026-12-07 lane B: Boxing Gloves turned on in the menu gives and raises the gloves at once (slappers.zs)
+  - F3: done 2026-12-07 lane B: Ground Pound and Clear Out take any fist (twohand.zs FistIn / FistLevel); Guard stays the gloves'
   - F4, F11: not real now: Gun Bonsai VR unlocks nothing (no upgrade reads it, no row greys)
   - F5: fixed 15c7e4ae42: a BD monster goes to its Pain.Kick on a shove
   - F6: fixed 15c7e4ae42: the hand reader also runs for Barrel Launch
-  - F8: needs the owner: Shove Speed 3.6 against BD22 VR's 2.4; proposal: 3.0
-  - F9: needs the owner: Melee Opens Switches; proposal: rename it to what it switches, or make the punch and shove read it
-  - F10, F12: needs the owner: Hand Model hardly reachable; the gloves' slot 1 (rig test first)
+  - F8: done 2026-12-07 lane B: Shove Speed default 3.0 (Melee has no settings-generation cvar, so a saved 3.6 stays)
+  - F9: done 2026-12-07 lane B: the punch and the gun butt shove read Melee Opens Switches (core.zs UseLineAlong)
+  - F10: done 2026-12-07 lane B: the Hand Model row removed (the setting and the looks stay)
+  - F12: needs the owner: the gloves' slot 1 (rig test first)
   - F13: not real now: the tap is gone and Accessibility removed
   - F14, F15, F16, F17: fixed 15c7e4ae42 (hit-stop 4 or 5 tics; no-damage shove words and constants; rsqml_gloves gone; CVARINFO uses the menu's names)
 - `Miniboss/docs/FINDINGS_2026-11-27.md` (236 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
@@ -181,7 +182,7 @@ Read with `git show b73d810dc4:<path>`.
   - F4: answered: keep
   - F5, S4: not real now: the drop settings are gone from CVARINFO and MENUDEF
   - F6: built 2026-11-27 (RS_MonEvents and the Bad Itch gone; the Void Orb hooked up, RS_Mastermind.zs:2208)
-  - F7: needs the owner: the painted art follows one player's view; proposal: say it in the README's Limits
+  - F7: done 2026-12-07 lane B: README Limits line
   - S1: built 2026-11-27 (Tags, RS_Zombieman.zs:244 and the two others); S2: regenerated (RSQ_MonsterMenu.zs matches the template); S3: fixed (comments); S5: intended (README line 271)
 - `PlayLog/docs/FINDINGS_2026-11-27.md` (74 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
   Verdicts, re-checked against the code 2026-12-07:
@@ -197,13 +198,15 @@ Read with `git show b73d810dc4:<path>`.
   - F3: fixed 15c7e4ae42: a saber not in its hand ignores the off trigger (GrippedInput)
   - F5: fixed 15c7e4ae42: Your Aim's help picks the training remote
   - F6: not real now: the wrist twist no longer lights a blade
-  - F7: needs the owner: the douse code and two events remain; proposal: delete them
-  - F8, F9, F10: needs the owner (hip draw without the Rig; rows off take nothing away; rows that need another mod)
+  - F7: done 2026-12-07 lane B: Flick, doused, the ubqs_ignite / ubqs_blade2 events and the dousing branches deleted
+  - F8: done 2026-12-07 lane B: without the Rig a hand's grip at its own hip saber draws it (ubqs_hip.zs)
+  - F9: done 2026-12-07 lane B: Sabers / Dual Sabers / The Force off take their items away (UBQS_Bridge.TakeAway)
+  - F10: needs the owner (rows that need another mod)
   - F11: fixed 15c7e4ae42: WHO_OWNS_WHAT row for the Force
   - F12: fixed 15c7e4ae42: the header and README Limits say a net game's other blades do nothing here
   - F13: not real now: the README was rewritten from the code
-  - F14: fixed in part 15c7e4ae42 (the net-play header); the other comment fixes are left listed
-  - F15: needs the owner: dead code (merged, Lob, GlowDots, undefined ubqs_doppler / ubqs_dual); the world saber is kept on purpose
+  - F14: fixed in part 15c7e4ae42; the rest done 2026-12-07 lane B (header, KEYCONF, throw / block / spin-plane / Dual key comments, CVARINFO row notes)
+  - F15: done 2026-12-07 lane B: merged, Lob, GlowDots and the ubqs_doppler / ubqs_dual reads deleted; the world saber is kept on purpose
   - F16: fixed 15c7e4ae42: header lines and Debug View's five values; Lock On Targets 1-5 against 8 is for the owner
 - `Score/BONUS_IDEAS.md` (77 lines, last changed 2026-11-03): a backlog that calls itself superseded by ideas/NAMING_SHEET.csv (owner 2026-12-07: sweep the mod folders' stale docs)
 - `Score/docs/FINDINGS_2026-11-27.md` (245 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
@@ -241,18 +244,20 @@ Read with `git show b73d810dc4:<path>`.
   - F2: fixed 15c7e4ae42: a refused dive buzzes and says oof
   - F3: fixed 15c7e4ae42: Score's and Gun Bonsai VR's pulses are tested first; rig: 600 ms 35% with a saber is "score" (was saber.forcespeed)
   - F4: fixed 15c7e4ae42: wosb_gn_ / gnrcb_gn_ marks read; rig: "grenade.quick" (was othermod)
-  - F5, F6, F7, F8: needs the owner (cues for every pulse; the DOWN count without Score; switches for four ways in; Bar Size under Miniboss)
+  - F5, F8: needs the owner (cues for every pulse; Bar Size under Miniboss)
+  - F6: done 2026-12-07 lane B: without RSQ Score the DOWN count goes back to 0 at each new map (down.zs)
+  - F7: done 2026-12-07 lane B: switches for the Saber's Force Speed (rsqsm_trig_forcespeed) and Score's new-life slow motion (rsqsm_trig_life), default on
   - F9: fixed 15c7e4ae42: the key is "Slow Motion" (the plan's); How To Play regenerated
   - F10, F11: not real now: the README follows the code
   - Small ones: fixed in part 15c7e4ae42 (cause words, Crisis Dive in the log, the Adrenaline tip); the header numbers and leftovers are left listed
 - `TacticalRig/docs/FINDINGS_2026-11-27.md` (140 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
   Verdicts, re-checked against the code 2026-12-07:
   - F1, F2, F3, F6: built 2026-11-27 (no FreeTick left in rig.zs)
-  - F4: needs the owner: Reset All keeps the profile in use (resetting the index alone would mismatch the layout)
+  - F4: done 2026-12-07 lane B: Reset All resets the profile in use too (Standing A, with the standing places); the saved profiles are kept
   - F5: fixed 15c7e4ae42: Quick Swap tip and notes
   - F7, F8: not real now: Boomerang Gun never acts (Gun Bonsai VR's "plevel" answers 0)
   - F9, F10: not real (README from code)
-  - F11: needs the owner: the gun list and lastLock leftovers; proposal: delete them
+  - F11: done 2026-12-07 lane B: the gun list (known) and lastLock deleted
   - Small ones: fixed in part 15c7e4ae42 (cigarette and torso on by default, Messages tip)
 - `TacticalRig/docs/HANDOFF_2026-10-26.md` (383 lines, last changed 2026-10-31): a dated lane handoff; the code has moved past it (owner 2026-12-07: sweep the mod folders' stale docs)
 - `VisualRewards/docs/FINDINGS_2026-11-27.md` (227 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)

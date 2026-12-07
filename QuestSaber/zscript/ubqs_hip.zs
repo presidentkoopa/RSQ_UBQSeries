@@ -83,7 +83,10 @@ class UBQS_HipShow : EventHandler
 		if (hand == (0, 0, 0)) return;   // no pose for this hand
 		Vector3 d = level.Vec3Diff(SpotOf(pmo, k), hand);
 		double u = Upm();
-		if ((d.x * d.x + d.y * d.y + (d.z * Ps()) * (d.z * Ps())) > (REACH_M * u) * (REACH_M * u)) return;
+		double m = sqrt(d.x * d.x + d.y * d.y + (d.z * Ps()) * (d.z * Ps())) / u;
+		let dg = CVar.GetCVar("ubqs_diag", players[n]);
+		if (dg && dg.GetInt() != 0) Console.Printf("UBQS hip t%d: %s hand pressed %.2f m from its saber's spot (reach %.2f)", level.maptime, k ? "off" : "main", m, REACH_M);
+		if (m > REACH_M) return;
 		if (k == 0)
 		{
 			if (players[n].ReadyWeapon == w || players[n].PendingWeapon == w) return;
