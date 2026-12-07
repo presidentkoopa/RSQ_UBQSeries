@@ -10,7 +10,7 @@
 
 // ---- THE MENU (every cvar here has a row on the page or on Test and Debug, except ubqs_world_saber) ------------------
 nosave bool  ubqs_on            = true;   // the saber at all
-nosave int   ubqs_dual_mode     = 2;      // "Start With Dual Sabers": 2 On (the second saber is the off hand's
+nosave int   ubqs_dual_mode     = 2;      // "Dual Sabers": 2 On (the second saber is the off hand's
                                           // weapon; RSQ Tactical Rig's holster puts it away and draws
                                           // it), 0 Off (one saber). 1 was the old Dual key mode, RETIRED
                                           // 11-01 with the key: a saved 1 reads as 2 and the host
@@ -53,6 +53,9 @@ nosave int   ubqs_hitstop       = 0;      // (owner's pick 2, 2026-10-31; off by
 nosave bool  ubqs_parry_slowmo  = false;  // (owner's pick 5; off by default) a perfect parry asks RSQ SlowMo
                                           // for half a second of slow motion (rsm_pulse 500 35); nothing
                                           // happens without SlowMo
+// the grips by key code for drawing a saber from the hip without RSQ Tactical Rig (ubqs_hip.zs; the Rig's defaults)
+nosave string ubqs_keys_main    = "446";
+nosave string ubqs_keys_off     = "443 436";
 user  bool   ubqs_show          = true;   // Show Sabers (owner 11-04): each saber you own and do not hold is drawn in its RSQ
                                           // Tactical Rig holster (the rig reads this by name); without the rig at the same hip
                                           // spot, drawn by this mod (zscript/ubqs_hip.zs)
@@ -68,7 +71,7 @@ user  int    ubqs_alt           = 1;      // (worklist #14, menu row 11-01) the 
 // ---- ON TEST AND DEBUG (and ubqs_world_saber, which has no row) ------------------------------------------
 
 nosave bool  ubqs_start         = true;   // begin holding one. false = it exists, you pick it up.
-                                          // "Sabers Off" covers the common case, so this is not a row
+                                          // (the row Start With Saber, on the main page)
 user  bool   ubqs_world_saber   = false;  // the whole saber drawn in the world as one actor. SETTLED,
                                           // AND KEPT: the blades become world sabers when they CROSS
                                           // to deflect, which is the entire point of the path, and the
@@ -106,6 +109,6 @@ user  int    ubqs_haptics       = 1;      // controller buzz at all. The cut and
 user  int    ubqs_lefty         = -1;     // which controller the rumble goes to: -1 follow the engine's
                                           // handedness (it reads vr_control_scheme in single player),
                                           // 0 right-handed, 1 left-handed. The engine already answers
-                                          // this, which is why it is not a row
+                                          // this; the row is Rumble Hand (Test and Debug)
 user  int    ubqs_remote_level  = 2;      // the training remote's starting level
 user  int    ubqs_diag          = 0;      // 1 blade-line dots, 2 glow telemetry (log + overlay)

@@ -55,15 +55,16 @@ A lightsaber for your own hands: it cuts what your real swing passes it through,
 | Let the round's 30 seconds run out, hold no saber for more than 10 tics, or press Training Remote again | The training is over and the remote leaves. On the clock or with no saber: TRAINING OVER with your rounds, best streak and points. On the button: "Training remote dismissed" | |
 | Press Training Remote with no saber in a hand | "Training remote: draw your saber first" | |
 | Walk over another saber mod's saber on the map (Wardust's Lightsaber, SWSP_Saber, Brutal Doom's sword, Xim's Star Wars Doom chainsaw) | It is this saber. One you already carry is swapped for this saber too | Sabers: On (default); Sword Becomes Saber: On (default) for Brutal Doom's sword |
-| Look down at your hip while a saber you own is not in a hand | It is drawn hanging there, 21 cm to its side and 84 cm under the eyes: the main saber on the main hand's side, the second on the other. It cannot be taken from there | Show Sabers: On (default); RSQ Tactical Rig not loaded |
+| Look down at your hip while a saber you own is not in a hand | It is drawn hanging there, 21 cm to its side and 84 cm under the eyes: the main saber on the main hand's side, the second on the other | Show Sabers: On (default); RSQ Tactical Rig not loaded |
+| Without RSQ Tactical Rig, press a hand's grip with the hand within 15 cm of its own saber at the hip (the main hand may press Use instead) | The main hand draws the main saber, the off hand the second saber, with a soft click | Show Sabers: On (default); RSQ Tactical Rig not loaded |
 | Press alt fire on the main saber's hand | The main saber's second blade lights or goes dark, once a press | Force Push on Alt: Off (default On) |
-| Press alt fire on either saber's hand | That saber's second blade lights or goes dark; no Push, Pull, Grip or Force jump, and no Force hand is handed out | The Force: Off (default On) |
+| Press alt fire on either saber's hand | That saber's second blade lights or goes dark; no Push, Pull, Grip or Force jump, no Force hand is handed out, and one in the off hand is taken away within 5 tics | The Force: Off (default On) |
 | Turn a missile with the blade | It goes back at whoever fired it, or straight off the blade as a mirror | Turned Shots Go: At Shooter, or Mirrored (default Your Aim) |
 | Cut a monster | It freezes for 3, 4 or 6 tics | Hit Stop: Light, Medium or Heavy (default Off) |
 | Parry | Half a second of slow motion | Parry Slow Motion: On (default Off); RSQ SlowMo |
-| Start a game | One saber only: the bare Force hand comes into the empty off hand while the saber is in the main hand. A second saber you already hold is not taken away | Dual Sabers: Off (default On) |
+| Turn Dual Sabers off | One saber only: the second saber is taken away within 5 tics, and the bare Force hand comes into the empty off hand while the saber is in the main hand | Dual Sabers: Off (default On) |
 | Start a game | You are not given the saber. You have it once you pick up another mod's saber | Start With Saber: Off (default On) |
-| Start a game | Nothing is given or swapped and bullets are not stopped at the muzzle. A saber you already carry still cuts, blocks and throws | Sabers: Off (default On) |
+| Turn Sabers off | Both sabers, the Force and the Force hand are taken away within 5 tics (a thrown saber once it is back); the main hand takes your next best weapon. Nothing is given or swapped and bullets are not stopped at the muzzle | Sabers: Off (default On) |
 | Hold jump with a saber out | An ordinary jump | Force Jump: Off (default On) |
 | Hold any weapon in the main hand with the off hand empty | The bare Force hand comes into the off hand whatever the main hand holds | Force Only With Saber: Off (default On); Dual Sabers: Off, or the second saber put away |
 
@@ -161,7 +162,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 
 - There are no keys. KEYCONF adds the saber to slot 1 and one alias, `ubqs_remote_toggle`, which is the menu's Training Remote button.
 - Buttons read: each saber hand's fire and alt fire, jump, and Brutal Doom's +user3. No grip key, Use button or stick is read; the engine's two-hand grip flag is.
-- Nothing a player can press turns the blade off: the saber is lit whenever it is in a hand. `ubqs_ignite` and `ubqs_blade2` are still answered, but only a typed `netevent` reaches them.
+- Nothing turns the blade off: the saber is lit whenever it is in a hand.
 - No wrist twist lights a second blade. A second blade shows on a thrown saber, and from alt fire with Force Push on Alt off (or The Force off).
 - The second saber's alt fire is never the second blade while The Force is on: it is held for the Force gestures.
 - Holding a hand's fire never throws: the throw is the let-go. With nothing marked, a throw that is not toward where you look does nothing.
@@ -172,7 +173,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 - A monster of mass 0x7FFFFFFF (how some mods mark one that cannot be moved) is cut, pushed and pulled for damage but never moved.
 - The Force jump works only with a saber in a hand or the Force hand in the off hand.
 - The training remote is not a monster: it cannot be locked on. Your Aim's help picks it as it picks the nearest monster.
-- Without RSQ Tactical Rig there is no holster: the sabers drawn at the hip are a picture, and the second saber is put away only by +user3.
+- Without RSQ Tactical Rig there is no holster: a saber is drawn from the hip by its hand's grip, but put away only by weapon slot 1 or the Wheel (the main saber) or +user3 (the second saber).
 - The sabers stay in their own hand and can't be moved to the other hand.
 - In a net game another player's blade does nothing on your machine: the blade reads the hand pose, which only that player's own machine has. Play it alone.
 - The blade comes in five lengths and no others: 54, 65, 76, 88 and 99 cm.

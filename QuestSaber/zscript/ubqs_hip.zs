@@ -13,8 +13,15 @@
 //   the fit: the saber's own pickup mesh (UBSP frame N, the Rig's "wear" frame; MODELDEF.hip) at 0.25 m long
 //     (rsqtr_icon_m's default; the hilt is squat 0.84 so the Rig caps it there), mesh length 42.07 map units, the
 //     correcting turn yaw 180 / pitch 50.2, its middle (0.01, -17.96, -4.99) put on the spot; translucent 0.85, bright
+//
+// DRAWN FROM THE HIP WITHOUT THE RIG (owner 2026-12-07): a hand's grip pressed within REACH_M of its own saber's spot
+// draws it -- the main hand the main saber (into the main hand, as weapon slot 1 does; Use counts for the main hand too,
+// as the Rig's own main-hand press), the off hand the second saber (ubqs_dual_out's path, UBQS_Bridge.SetDual). Only a
+// saber shown there is drawn. With the Rig loaded the Rig's holsters do this and nothing here reads a press.
+// The grips are read by key code as the Rig reads them (ubqs_keys_main / ubqs_keys_off, the Rig's defaults).
 class UBQS_HipShow : EventHandler
 {
+	const REACH_M = 0.15;              // metres from the spot a grip press draws it
 	const SPOT_F = 0.02;
 	const SPOT_L = 0.21;
 	const SPOT_U = -0.84;
@@ -31,6 +38,10 @@ class UBQS_HipShow : EventHandler
 	const NECK_DOWN = 0.10;
 
 	Actor shown[MAXPLAYERS * 2];      // 0 main saber, 1 second saber
+	bool gripDown[MAXPLAYERS * 2], pressWas[MAXPLAYERS * 2];
+	private ui bool keyState[2];
+	private ui Array<int> keysMain, keysOff;
+	private ui String keysMainFrom, keysOffFrom;
 
 	static bool RigLoaded() { return UBQS_Lookup.Find("RSQTR_RigService").Next() != null; }
 	static bool LeftHanded() { let cv = CVar.FindCVar("vr_control_scheme"); return cv && cv.GetInt() >= 10; }
@@ -40,9 +51,8 @@ class UBQS_HipShow : EventHandler
 	override void WorldTick()
 	{
 		bool rig = RigLoaded();
-		let d = CVar.FindCVar("ubqs_dual");
 		let m = CVar.FindCVar("ubqs_dual_mode");
-		bool dualOk = (!d || d.GetBool()) && (!m || m.GetInt() != 0);
+		bool dualOk = !m || m.GetInt() != 0;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			PlayerPawn pmo = (!rig && playeringame[n] && players[n].mo) ? PlayerPawn(players[n].mo) : null;
@@ -54,10 +64,87 @@ class UBQS_HipShow : EventHandler
 				bool want = w && !w.bPOWERED_UP && w.Amount > 0 && (k == 0 || dualOk)
 					&& w != players[n].ReadyWeapon && w != players[n].OffhandWeapon;
 				int i = n * 2 + k;
-				if (!want) { if (shown[i]) shown[i].bINVISIBLE = true; continue; }
+				if (!want) { if (shown[i]) shown[i].bINVISIBLE = true; pressWas[i] = false; continue; }
 				shown[i] = Hang(shown[i], pmo, k);
+				DrawTick(n, pmo, k, w);
 			}
 		}
+	}
+
+	// the hand of saber k (the main saber's is the main hand) pressed at its spot: drawn
+	void DrawTick(int n, PlayerPawn pmo, int k, Weapon w)
+	{
+		int i = n * 2 + k;
+		bool press = gripDown[i] || (k == 0 && (players[n].cmd.buttons & BT_USE));
+		bool edge = press && !pressWas[i];
+		pressWas[i] = press;
+		if (!edge) return;
+		Vector3 hand = k == 0 ? pmo.AttackPos : pmo.OffhandPos;
+		if (hand == (0, 0, 0)) return;   // no pose for this hand
+		Vector3 d = level.Vec3Diff(SpotOf(pmo, k), hand);
+		double u = Upm();
+		if ((d.x * d.x + d.y * d.y + (d.z * Ps()) * (d.z * Ps())) > (REACH_M * u) * (REACH_M * u)) return;
+		if (k == 0)
+		{
+			if (players[n].ReadyWeapon == w || players[n].PendingWeapon == w) return;
+			players[n].PendingWeapon = w;
+			if (!players[n].ReadyWeapon) pmo.BringUpWeapon();
+		}
+		else
+		{
+			let b = UBQS_Bridge(EventHandler.Find("UBQS_Bridge"));
+			if (b) b.SetDual(n, true);
+		}
+		pmo.A_StartSound("ubqs/catch", CHAN_AUTO, 0, 0.6);
+	}
+
+	// ---- the grips, by key code (the Rig's way: QuestZDoom sends the off grip as 443, or 436 with the main grip held
+	// as a shift; the main grip is 446 only with vr_secondary_button_mappings off, so Use draws with the main hand too)
+	override bool InputProcess(InputEvent e)
+	{
+		if (e.Type != InputEvent.Type_KeyDown && e.Type != InputEvent.Type_KeyUp) return false;
+		Refresh("ubqs_keys_main", "446", keysMain, keysMainFrom);
+		Refresh("ubqs_keys_off", "443 436", keysOff, keysOffFrom);
+		bool down = e.Type == InputEvent.Type_KeyDown;
+		for (int h = 0; h < 2; h++)
+		{
+			bool mine = h == 0 ? keysMain.Find(e.KeyScan) < keysMain.Size() : keysOff.Find(e.KeyScan) < keysOff.Size();
+			if (!mine || keyState[h] == down) continue;
+			keyState[h] = down;
+			EventHandler.SendNetworkEvent("ubqs_hipgrip", h, down ? 1 : 0);
+		}
+		return false;   // never eaten
+	}
+	private ui void Refresh(String cvn, String def, out Array<int> keys, out String from)
+	{
+		let cv = CVar.FindCVar(cvn);
+		String s = cv ? cv.GetString() : def;
+		if (s == from) return;
+		from = s;
+		keys.Clear();
+		Array<String> w;
+		s.Split(w, " ", TOK_SKIPEMPTY);
+		for (int i = 0; i < w.Size(); i++) keys.Push(w[i].ToInt());
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name != "ubqs_hipgrip") return;
+		int n = e.Player, h = e.Args[0];
+		if (n < 0 || n >= MAXPLAYERS || (h != 0 && h != 1)) return;
+		gripDown[n * 2 + h] = e.Args[1] != 0;
+	}
+
+	// the spot saber k hangs at (Hang's `at`, before the mesh's middle is put on it)
+	Vector3 SpotOf(PlayerPawn pmo, int k)
+	{
+		bool leftSide = (k == 0) == LeftHanded();
+		double u = Upm();
+		double side = leftSide ? SPOT_L : -SPOT_L;
+		double c = cos(pmo.angle), s = sin(pmo.angle);
+		double pt = clamp(pmo.pitch, -89, 89);
+		double nf = (NECK_BACK * (1 - cos(pt)) - NECK_DOWN * sin(pt)) * u;
+		Vector3 head = (pmo.pos.x, pmo.pos.y, pmo.player ? pmo.player.viewz : pmo.pos.z + pmo.height * 0.9);
+		return head + (c * nf, s * nf, 0) + ((c * SPOT_F - s * side) * u, (s * SPOT_F + c * side) * u, SPOT_U * u / Ps());
 	}
 
 	// the main saber on the main hand's side: the body's right for a right-handed scheme (the Rig's SaberHome)
