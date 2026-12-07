@@ -88,6 +88,7 @@ server int    rsqmb_kiosk_price_epic     = 900;   // an Epic
 server bool   rsqmb_kiosk_log      = false;  // Kiosk Log: the drop, opening, every purchase, LUCKY and refusal, and the gold earned since the last Boss win
 server float  rsqmb_kiosk_repair_per = 1.0;   // REPAIR (with RSQ Gun Cards' Weapon Condition): gold a missing condition point, over every gun carried
 server int    rsqmb_kiosk_repair_min = 10;    // REPAIR: the least a repair costs
+server int    rsqmb_kiosk_choices  = 3;      // Kiosk Choices (owner 2026-12-07, "one weapon per kiosk"): a kiosk is one gun of yours; this many effects for it (1 to 3; a Big Boss's five at 3)
 // THE BIG BOSS (owner 2026-11-16 08:40; bigboss.zs, design/BIG_BOSS.md): the Big Boss bar beside the Boss meter fills 25% for
 // every Boss won; full, an EX-tier monster of RSQ Monsters comes with thralls (the Boss fight's machinery: called in, or by
 // itself after Arrives By Itself), and its kiosk has five offers, all Epic.

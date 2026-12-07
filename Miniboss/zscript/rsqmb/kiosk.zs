@@ -19,6 +19,11 @@
 //                 Fewer guns than offers: a second, different effect on a gun you have; still too few: fewer offers.
 //                 The Big Boss's five Epic offers follow the same rule (EpicRoll). No gun of yours rolls one: no kiosk,
 //                 the Boss's own drop as before.
+//                 ONE GUN A KIOSK, ANY BRUTAL DOOM WEAPON (owner 2026-12-07: "ensure the kiosk is capable of offering all
+//                 brutaldoom weapon types. one weapon per kiosk."): with a BD22 VR Reloaded that names guns, the above is
+//                 replaced by OneGunRoll: one of the 30 BD22 / BD22 VR weapon types you carry, its offers different
+//                 effects for that gun (Kiosk Choices), the gun shown the gun handed over. One legendary per weapon:
+//                 a gun of yours without one is picked first; an offer whose gun has one is not sold (GunHeld).
 //   NO SIGN       (owner 2026-11-23) the sign over the counter is gone; the whole kiosk shrinks from the floor to fit under a
 //                 low ceiling (FitScale).
 //   OPENING       the player within Kiosk Range (3 m) who has stood still Kiosk Wait (2 s): the offers, prices and the
@@ -151,6 +156,16 @@ class RSQMB_Kiosk : Actor
 	}
 	// ONE WEAPON A KIOSK (owner 2026-11-27: "one weapon purchase per kiosk"): an offer not bought, at a kiosk where one was
 	bool OfferShut(int i) { return gunBought && i >= 0 && i < sold.Size() && !sold[i]; }
+	// ONE LEGENDARY PER WEAPON (BD22 VR, coordinator 2026-12-07): the offer's gun already has a legendary of its own, so BD22
+	// VR would leave the bought one lying; a gun-naming BD22 VR only ("guns.v"), from its "yours" (rarity or effect set)
+	bool GunHeld(int i)
+	{
+		let lg = Legend();
+		if (!lg || !customer || i < 0 || i >= offer.Size() || lg.GetInt("guns.v", "", 0, 0, null) < 1) return false;
+		String y = lg.GetString("yours", offer[i], 0, 0, customer);
+		Array<String> f; y.Split(f, "|");
+		return f.Size() >= 2 && (f[0].ToInt() >= 0 || f[1] != "");
+	}
 	// THE HIGHEST RARITY LUCKY RAISES TO here (Lucky's own cap): Epic (3), a Boss kiosk's Rare (2; owner 2026-11-25). The card
 	// invites LUCKY only on an offer under it (owner 2026-11-27, F3: "Don't offer it there")
 	int LuckyTop() { return big ? 3 : 2; }
@@ -360,6 +375,7 @@ class RSQMB_Kiosk : Actor
 	// (as many as it takes); still too few, fewer offers. Up to eight rolls; "" when no gun of his rolled one.
 	static String OwnedRoll(Service lg, int t, Actor who)
 	{
+		if (lg.GetInt("guns.v", "", 0, 0, null) >= 1) return OneGunRoll(lg, t, who, false);
 		Array<String> got, spare;
 		Array<int> slots;
 		for (int tries = 0; tries < 8 && got.Size() < BOSS_OFFERS; tries++)
@@ -388,6 +404,50 @@ class RSQMB_Kiosk : Actor
 		return res;
 	}
 
+	// ONE WEAPON A KIOSK, ANY BRUTAL DOOM WEAPON (owner 2026-12-07: "ensure the kiosk is capable of offering all brutaldoom
+	// weapon types. one weapon per kiosk."). With a BD22 VR Reloaded that names guns ("guns.v"), a kiosk is ONE GUN: one of
+	// the weapon types the buyer carries ("guns": every BD22 / BD22 VR weapon type, its Purist / Dual / off-hand copies
+	// read as it; owner 2026-11-22, only guns you have), picked at random, each type as likely as the next. Its offers are
+	// different legendary effects for that one gun, so the kiosk is where you choose the effect your gun gets (owner
+	// 2026-11-22, "the point of it was to allow the player to choose a kind of LD effect for a current weapon"); as many as
+	// Kiosk Choices (rsqmb_kiosk_choices, 3; 1 = the gun with one effect), a Big Boss's five at 3 and up, every one Epic.
+	// The one-purchase rule is unchanged (gunBought). A gun whose slot has no effect the LD mode carries is passed over for
+	// another of his; none at all: "" (no kiosk, the Boss's own drop as before). Before this, a kiosk showed up to three
+	// offers on three of LegenDoom's nine slots, each drawn as that slot's one stand-in gun (8 of BD22's 30 guns, melee
+	// never), and the gun handed over was another of the slot picked at random.
+	static int Choices(bool big)
+	{
+		int n = clamp(CIK('rsqmb_kiosk_choices', 3), 1, BOSS_OFFERS);
+		return big && n >= BOSS_OFFERS ? BIG_OFFERS : n;
+	}
+	// ONE LEGENDARY PER WEAPON (BD22 VR's rule, kept for now, coordinator 2026-12-07): a gun with a legendary of its own
+	// cannot take a bought one, so the gun is picked from his guns WITHOUT one first ("guns" "free"); only when every gun
+	// he carries has one is it picked from all of them, and then the purchase is refused before any gold is taken (GunHeld)
+	static String OneGunRoll(Service lg, int t, Actor who, bool big)
+	{
+		String gl = "", res = "", gun = "";
+		for (int pass = 0; pass < 2 && res == ""; pass++)
+		{
+			gl = lg.GetString("guns", pass == 0 ? "free" : "", 0, 0, who);
+			Array<String> guns; gl.Split(guns, "|");
+			for (int i = guns.Size() - 1; i >= 0; i--) if (guns[i] == "") guns.Delete(i);
+			while (guns.Size() > 0 && res == "")
+			{
+				int k = random[rsqmbkiosk](0, guns.Size() - 1);
+				gun = guns[k];
+				guns.Delete(k);
+				res = lg.GetString(big ? "roll.gun.epic" : "roll.gun", gun, Choices(big), big ? max(t, 5) : t, null);
+			}
+		}
+		if (LogOn())
+		{
+			Array<String> o; if (res != "") res.Split(o, ";");
+			Console.Printf("RSQMB kiosk: ONE GUN (%s): %d offer(s)%s on the %s, picked from the guns he carries (%s): %s", big ? "a Big Boss's" : "a Boss's", o.Size(),
+				big ? ", every one Epic," : "", res != "" ? gun : "-", gl, res != "" ? res : "none (no gun of his has an effect the LD mode carries)");
+		}
+		return res;
+	}
+
 	// THE BIG BOSS'S OFFERS (bigboss.zs; owner 11-16 08:40: "a guarenteed legendary kiosk with all epic or legendary loot"):
 	// three legendaries, every one EPIC (LegenDoom's top rarity: every one is a legendary weapon already), on three different
 	// guns. BD22 VR Reloaded rolls them as for a Boss ("roll", six at a time on six guns), and each is raised a step at a
@@ -396,6 +456,7 @@ class RSQMB_Kiosk : Actor
 	// ONLY GUNS THE BUYER HAS (owner 2026-11-22): an offer on a gun he does not carry is passed over before it is raised.
 	static String EpicRoll(Service lg, int t, Actor who)
 	{
+		if (lg.GetInt("guns.v", "", 0, 0, null) >= 1) return OneGunRoll(lg, t, who, true);
 		Array<String> got, spare;
 		Array<int> slots;
 		for (int tries = 0; tries < 10 && got.Size() < BIG_OFFERS; tries++)
@@ -695,6 +756,9 @@ class RSQMB_Kiosk : Actor
 			{
 				let d = GetDefaultByType(gc);
 				if (d.SpawnState) { gp.sprite = d.SpawnState.sprite; gp.frame = d.SpawnState.frame; }
+				// a weapon with nothing to show (BD22's fists, Melee_Attacks, has no pickup sprite; 2026-12-07 every BD22
+				// weapon can be offered): Doom's berserk pack stands in for it on the counter
+				if (!d.SpawnState || gp.sprite == GetSpriteIndex("TNT1")) { gp.sprite = GetSpriteIndex("PSTR"); gp.frame = 0; }
 				pS[pS.Size() - 1] = d.scale.x * gk;
 				pSY[pSY.Size() - 1] = d.scale.y * gk;
 				gun[i] = gp;
@@ -761,6 +825,7 @@ class RSQMB_Kiosk : Actor
 		bool canRaise = r < LuckyTop();
 		if (sold[i]) { bl = "SOLD"; bc = "D"; }
 		else if (OfferShut(i)) { bl = "ONE WEAPON PER KIOSK"; bc = "D"; }     // a weapon was bought here (2026-11-27)
+		else if (GunHeld(i)) { bl = "THIS GUN HAS A LEGENDARY ALREADY"; bc = "R"; }   // one legendary per weapon (2026-12-07)
 		else if (luckyArmed) { bl = canRaise ? "LUCKY: TRIGGER, 1 LIFE = +1 RARITY" : RarName(r) .. ": LUCKY CANNOT RAISE IT"; bc = canRaise ? "C" : "D"; }
 		else if (gold >= price[i]) { bl = String.Format("%d G   PULL TRIGGER TO BUY", price[i]); bc = "Y"; }
 		else { bl = String.Format("%d G   NEED %d G MORE", price[i], price[i] - gold); bc = "R"; }
@@ -1398,6 +1463,15 @@ class RSQMB_Kiosk : Actor
 				lg.GetString("gun", offer[i], 0, 0, null), RarName(rarity[i]));
 			return;
 		}
+		// ONE LEGENDARY PER WEAPON (2026-12-07): refused before any gold is taken, as a purchase the bank is short for
+		if (GunHeld(i))
+		{
+			A_StartSound("misc/keytry", CHAN_AUTO, 0, 0.9);
+			Toast("THIS GUN HAS A LEGENDARY ALREADY");
+			if (LogOn()) Console.Printf("RSQMB kiosk t%d: refused offer %d (%s %s): that gun has a legendary of its own", level.maptime, i,
+				lg.GetString("gun", offer[i], 0, 0, null), RarName(rarity[i]));
+			return;
+		}
 		int bank = bk.GetInt("gold", "", 0, 0, customer);
 		if (bank < price[i])
 		{
@@ -1433,6 +1507,7 @@ class RSQMB_Kiosk : Actor
 		String why = "";
 		if (sold[i]) why = "sold";
 		else if (OfferShut(i)) why = "a weapon was already bought at this kiosk";     // one weapon a kiosk (2026-11-27)
+		else if (GunHeld(i)) why = "that gun has a legendary of its own";     // one legendary per weapon (2026-12-07)
 		else if (luckyUsed) why = "LUCKY already used at this kiosk";
 		else if (rarity[i] >= 3) why = "already Epic";
 		else if (!big && rarity[i] >= 2) why = "a Boss kiosk's offers stop at Rare";   // owner 2026-11-25: orange is the Big Boss's
@@ -1446,6 +1521,7 @@ class RSQMB_Kiosk : Actor
 			A_StartSound("misc/keytry", CHAN_AUTO, 0, 0.9);
 			if (why == "no Score life to spend") Toast("LUCKY NEEDS A LIFE");
 			else if (OfferShut(i)) Toast("ONE WEAPON PER KIOSK");
+			else if (GunHeld(i)) Toast("THIS GUN HAS A LEGENDARY ALREADY");
 			if (LogOn()) Console.Printf("RSQMB kiosk t%d: LUCKY refused on offer %d: %s", level.maptime, i, why);
 			return;
 		}
