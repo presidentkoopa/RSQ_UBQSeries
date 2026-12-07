@@ -37,9 +37,22 @@ class RSQML_Slappers : StaticEventHandler
 	int equipStage[MAXPLAYERS], equipTic[MAXPLAYERS];     // putting the gloves on both hands
 	int restoreStage[MAXPLAYERS], restoreTic[MAXPLAYERS]; // giving the main gun back its hand
 	String restoreOff[MAXPLAYERS];
-	bool wasOn, seen;
-	// a save loaded (a static handler is never saved): read the toggle afresh, so a load is never a flip
-	override void WorldLoaded(WorldEvent e) { seen = false; for (int i = 0; i < MAXPLAYERS; i++) { equipStage[i] = 0; restoreStage[i] = 0; } }
+	bool wasOn, seen, loaded;
+	// a map begun: read the toggle afresh, so a new map is never a flip (a static handler is never saved)
+	// A SAVE LOADED (2026-12-07): rsqml_slappers is nosave now (owner: options reverted on every load), so a load no longer
+	// puts back the toggle the save was made with. What the save holds is read instead (SaveSlapped: guns in the stash), as
+	// if it were the toggle before: Slappers Only turned off since -> the guns come back; turned on -> the gloves go on.
+	override void WorldLoaded(WorldEvent e) { seen = false; loaded = e.IsSaveGame; for (int i = 0; i < MAXPLAYERS; i++) { equipStage[i] = 0; restoreStage[i] = 0; } }
+	static bool SaveSlapped()
+	{
+		for (int pn = 0; pn < MAXPLAYERS; pn++)
+		{
+			if (!playeringame[pn] || !players[pn].mo) continue;
+			let s = RSQ_SlapperStash(players[pn].mo.FindInventory("RSQ_SlapperStash"));
+			if (s && (s.guns.Size() > 0 || s.offGun != "")) return true;
+		}
+		return false;
+	}
 
 	override void CheckReplacement(ReplaceEvent e)
 	{
@@ -93,7 +106,8 @@ class RSQML_Slappers : StaticEventHandler
 		// beside Brutal Doom's fist (Start With Melee Hands, rsqml_gloves, is gone from the menu and not read). The punch
 		// reader works on any fist. Melee's hands now come only as the boxing gloves (Boxing Gloves, Slappers Only).
 		bool gloves = slap || RSQML.SVI("rsqml_boxing", 0) != 0;
-		// THE TOGGLE FLIPPED (a server cvar, read once a tic): act now, not at the next level
+		// THE TOGGLE FLIPPED (a nosave cvar, read once a tic): act now, not at the next level
+		if (loaded) { loaded = false; wasOn = SaveSlapped(); seen = true; }
 		bool flipOn = seen && slap && !wasOn;
 		bool flipOff = seen && !slap && wasOn;
 		wasOn = slap; seen = true;
