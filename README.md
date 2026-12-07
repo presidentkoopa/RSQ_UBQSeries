@@ -47,7 +47,7 @@ with nearly two dozen modular aspects of itself.
 |---|---|
 | **Download the whole pack** | [BD VR Reloaded 3.0 + RSQ Arcade 2.0 on ModDB](https://www.moddb.com/mods/brutal-doom/downloads/bd-vr-reloaded-30-rsq-arcade-20) (about 207 MB) |
 | **Individual and newest pk3s** | [`pk3/`](pk3/) |
-| **Changelog** | [BD22 VR Weapons 2.0.4.h to now](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md) |
+| **Changelog** | [RSQ series](CHANGELOG.md) &middot; [BD22 VR Weapons 2.0.4.h to now](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md) |
 
 > **Updated 2026-12-04.** Creation of RSQ Optimization, a series-wide and BD and XMVE optimization pass for big performance increases! Nearly all of RSQ, BD and XMVE hit with new rendering tricks! ALL PK3S updated!! **RSQ Gore is RETIRED in favor of RSQ Optimization.**
 

@@ -1,0 +1,49 @@
+# RSQ UBQ Series changelog
+
+Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
+
+## 2026-12-07
+
+Released with BD22 VR Reloaded 3.0.5.3.
+
+- ONE STANDARD THROW for everything you throw: grenades, flares, the ShieldSaw disc, the saber, Distance Grab
+  objects, barrels, the headlock, Tactical Rig guns, BD22's axe and grenade. The same swing does the same thing
+  everywhere: your hand's speed x3 (less for heavy things), up to 30 m/s; under 2.2 m/s nothing is thrown; walking
+  or turning never throws. The saber keeps its own fast throw. The per-mod throw sliders are gone.
+- Settings survive loading a save, in every mod.
+- 118 smaller fixes across 20 mods: every open item from the 11-27 code reads re-checked against the code.
+- RSQ Optimization on by default; enemy tracers no longer hang in the air or stick in walls.
+- RSQ Score: DMG: and CRIT: above the face. DMG: is your gun's total damage multiplier (tier colour, Comeback, its
+  legendary); CRIT: is your crit chance. Crit Boost: kill chains and head shots raise crit chance from 15% up to 40%;
+  a heavy hit, going DOWN or losing a Score life drops it back. A Score life every 10,000 points.
+- RSQ Miniboss (Boss): the kiosk, Rank that follows your WAD's own map order, your damage +10% a tier colour.
+- RSQ Gun Bonsai VR: 2,000 XP a gun level (XP per Level in its options); sabers, gloves, whip and ShieldSaw count
+  as melee (half the XP a level); a faster gauge while a level-up waits.
+- RSQ Grapple: every bite flings you like the original jp_grapple; a quick snap onto a ledge when the fling brings you
+  to its lip.
+- RSQ Gun Cards: a crash (division by zero) fixed.
+- RSQ Distance Grab: a pulled thing waits 1/3 s at your palm; off also stops door opening; only grip grabs doors.
+- RSQ Melee: Boxing Gloves go on at once; either fist for Ground Pound and Clear Out; Shove Speed 3.0; a hand
+  carrying something no longer punches it.
+- RSQ Saber: draw from the hip without Tactical Rig; turning a saber row off takes that item away.
+- RSQ SlowMo: thrown flares slow too; switches for the saber's Force Speed and Score's new-life slow.
+- RSQ Graveyard: at most 2,000 tombstones across all maps.
+- Dead options and code removed across the series.
+- RSQ VisualRewards: toasts sit higher, clear of DMG: / CRIT:.
+- RSQ Controls: F1 How To Play's BOSS tab opens on a guide: tiers, your damage, minibosses, big bosses, gold, the kiosk.
+
+BD22 VR Reloaded 3.0.5.3, released with it:
+
+- Crash fixed: Brutal Doom's burning zombie (XMVE troopers killed by fire) looped forever and took the game down.
+- The axe and grenade use the series' standard throw.
+- LegenDoom built in: every gun carries its own legendary. A Boss kiosk offers three different guns you carry, each
+  with its own legendary; buy one and the kiosk closes. It never gives a weapon.
+- All 180 LegenDoom effects checked on BD22 VR's guns: 30 fixed, 18 reworked for VR. Plasmatic works on the Grenade
+  Launcher and Devastator; Choked no longer crashes the Assault Shotgun or shotgun Revolver; the bullet effects work
+  on rockets, plasma, the BFG, fists and the chainsaw; the flame guns, the VR axe and Dragonslayer take their effects.
+- New effects: Harvesting (kills charge shards that launch on your next hit) and Flipping (toss a coin with your off
+  hand, shoot it to ricochet for double damage).
+- Legendary guns hit harder as the tier colour climbs: +3% a colour, x rarity (Common +27% to Epic +54% at Red).
+- Quartermaster no longer drops; Energetic only on the BFG 9000; projectile effects never roll on the RailGun.
+- Enemy brass no longer comes out of your gun; your brass is right with RSQ Optimization loaded.
+- Settings survive loading a save.
