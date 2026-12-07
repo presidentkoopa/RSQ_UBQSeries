@@ -163,7 +163,7 @@ def main():
         if s not in defined: bad(f'sound {s} not in SNDINFO')
     # cvars
     cvi = open(os.path.join(GREN, 'CVARINFO.txt')).read()
-    declared = set(re.findall(r'^\s*(?:server|user)\s+\w+\s+(\w+)', cvi, re.M))
+    declared = set(re.findall(r'^\s*(?:server|user|nosave)\s+(?:noarchive\s+)?\w+\s+(\w+)', cvi, re.M))   # nosave: settings since 2026-12-07
     for c in re.findall(r'FindCVar\("([^"]+)"\)', src):
         if c not in declared: bad(f'cvar {c} read but not declared')
     menu = open(os.path.join(GREN, 'MENUDEF.txt')).read()
