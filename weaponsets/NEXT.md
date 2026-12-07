@@ -3,13 +3,13 @@
 Current builds, all rig only, nothing headset-confirmed:
 - **WoS_Reloaded 1.0.1**: weaponsets/WoS_Reloaded/WoS_Reloaded_1.0.1.pk3
 - **GNRC_Reloaded 0.9.3**: weaponsets/GNRC_Reloaded/GNRC_Reloaded_0.9.3.pk3
-- **BD22 VR Reloaded 3.0.4.2** (was 2.0.6f, renamed by the owner): RSQ_BD_VR_Reloaded repo, pk3/03_BD22_VR-Reloaded_3.0.4.2.pk3
+- **BD22 VR Reloaded 3.0.4.3** (3.0.4.2 was 2.0.6f, renamed by the owner; 3.0.4.3 put True Bullets back as before any optimisation): RSQ_BD_VR_Reloaded repo, pk3/03_BD22_VR-Reloaded_3.0.4.3.pk3
 
 Direct downloads (a "raw" link starts the file; a tree/blob link is a web page, and saving one gives an HTML file with a
 .pk3 name, which is what the owner hit at 08:19):
 - https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/weaponsets/WoS_Reloaded/WoS_Reloaded_1.0.1.pk3
 - https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/weaponsets/GNRC_Reloaded/GNRC_Reloaded_0.9.3.pk3
-- https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/raw/main/pk3/03_BD22_VR-Reloaded_3.0.4.2.pk3
+- https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/raw/main/pk3/03_BD22_VR-Reloaded_3.0.4.3.pk3
 
 Each set's HANDOFF.md has the full entry per version (what changed, the rig results, the pk3's sha256).
 
