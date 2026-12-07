@@ -872,8 +872,21 @@ class RSQGC_GunCard : EventHandler
 		Vector3 to = (pmo.pos.xy, pmo.player.viewz) - ((hand == 1) ? pmo.OffhandPos : pmo.AttackPos);
 		to.z *= level.pixelstretch;
 		double d = to.Length();
-		return d > 0.01 ? (n dot to) / d : 1.0;
+		// (owner 2026-12-07: "VM execution aborted: division by zero" here, PCVR. `d > 0.01` let a NaN hand pose through
+		// to the divide, and the PC JIT takes a NaN divisor for zero: RealAbove)
+		return RealAbove(d, 0.01) ? (n dot to) / d : 1.0;
 	}
+	// ---- A DIVISOR THAT IS A REAL NUMBER (owner 2026-12-07: "VM execution aborted: division by zero. Called from
+	// RSQGC_GunCard.FaceDot", QuestZDoom 17.3 PCVR) -------------------------------------------------------------------
+	// A hand pose can reach ZScript as NaN: the engine copies the controller's pose into AttackPos / OffhandPos every frame
+	// with no check (gl_openvr.cpp, hw_openxrdevice.cpp), and the rig puts a NaN pose straight through to FaceDot. NaN slips
+	// past the usual guards, because the compiler builds `d > eps` as !(d <= eps) and `d >= eps` as !(d < eps) (codegen.cpp
+	// FxCompareRel), both TRUE for NaN, while `if (d < eps) return` is false for NaN and falls through. The interpreter
+	// (Quest) then divides by NaN quietly; the x86-64 JIT (PC, vm_jit on by default) checks a divisor with ucomisd + je
+	// (jit_math.cpp EmitDIVF_RR), and an unordered compare sets ZF, so a NaN divisor aborts as "division by zero".
+	// `eps < v` and `eps <= v` are compiled as they read and are false for NaN in both. Keep them this way round.
+	static bool RealAbove(double v, double eps) { return eps < v; }      // v > eps, and never for NaN
+	static bool RealAtLeast(double v, double eps) { return eps <= v; }   // v >= eps, and never for NaN
 
 	// ---- which way the hand is drawn ---------------------------------------------------------------------
 	// hand 0 main, 1 off. The physical left hand is mirrored unless its gun says NoAutoReverse.
@@ -1330,7 +1343,9 @@ class RSQGC_GunCard : EventHandler
 		v /= d;
 		Vector3 sUp = (0, 0, 1) - v * v.z;
 		double l = sUp.Length();
-		if (l < 0.05) return mRot[hand];   // looking straight down the line: keep what it was
+		// looking straight down the line: keep what it was. (2026-12-07: `l < 0.05` let a NaN pose through to the divide
+		// below, the same JIT abort as FaceDot's; RealAtLeast)
+		if (!RealAtLeast(l, 0.05)) return mRot[hand];
 		double k = (up dot sUp) / l;
 		if (k > 0.15) mRot[hand] = 1;
 		else if (k < -0.15) mRot[hand] = 0;
