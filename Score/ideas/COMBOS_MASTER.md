@@ -2,7 +2,7 @@
 
 Proposals only. Nothing here is built, measured or approved; every name is a placeholder for the owner to rename,
 and every pay is a starting number for the rig, then the headset. Written 2026-11-03 by the combo pass, read only,
-from `Score/ideas/A_*.md`, `B_*.md`, `C_*.md`, `D_*.md`, `Score/README.md` (the combo system) and
+from `Score/ideas/A_*.md`, `B_*.md`, `C_*.md`, `D_*.md` (in the attic since 2026-12-07: ATTIC.md), `Score/README.md` (the combo system) and
 `Score/zscript/rsscore/combo.zs` (the ledger, `RS_ComboSeed.Combos`, `RS_Combo.Match`, `RS_Bonus_Chain`).
 The owner fills in names and cuts in `NAMING_SHEET.csv` (one row per item, every lane's single bonuses too).
 

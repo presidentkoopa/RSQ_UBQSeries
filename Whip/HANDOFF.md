@@ -312,9 +312,9 @@ Not changed: Assist's throw reach (`Throw`: 1.1x the length, ~2 m, not in the de
   (z 72, 37 above the hand) became core's rope; stepped off the lip, you swung out to x 560 and back onto the ledge
   (fell 17, not 512). A still player on the ground is stopped dead by QZD, so the probe put you just past the lip.
 
-### The Gun Bonsai VR Whip tree (GBOVR_TREES.md 4.4), built the same day
+### The Gun Bonsai VR Whip tree (GBOVR_TREES.md 4.4, in the attic: ATTIC.md), built the same day
 `whip.zs` GbRefresh / Gb / Unlock (the levels by name once a second, -1 without the patch); `core.zs` Carry, CapSpeed,
-Comfort and Tarzan; `weapon.zs` the lasso. Probed headless (`fp_wt*`), numbers in GBOVR_TREES.md 4.4 BUILT. Fields
+Comfort and Tarzan; `weapon.zs` the lasso. Probed headless (`fp_wt*`), numbers in GBOVR_TREES.md 4.4 BUILT (attic). Fields
 renamed for ZScript's case-blind names: Bola's tied monsters are `tied[]`, not `bola[]`. Not run: a real swing, Mantle
 2 (a swing up to a lip), Lasso 2's longer hold in a real throw. Found on the way, not changed: a fetched pickup flies on
 an arc meant to land on you, and an item is picked up only when the player moves into it (QZD); in the probe the

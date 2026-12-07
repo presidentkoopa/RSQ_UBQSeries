@@ -276,7 +276,7 @@ name and stands down without it. Every mod still loads alone.
 - Touches: Gun Bonsai VR (numbers), FnF (does the work).
 - Rewards / risks: gives the "Indiana Jones" build its own tree.
 - Cost: M.
-- Worry: player-pool dilution (GBOVR_TREES 3.13); shown as a group, or behind an unlock.
+- Worry: player-pool dilution (GBOVR_TREES 3.13, in the attic: ATTIC.md); shown as a group, or behind an unlock.
 
 ## 3. Top 3
 

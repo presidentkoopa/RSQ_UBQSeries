@@ -29,7 +29,7 @@ any read of these mods should use inventory or class checks, or events. Field re
   The latest GitHub release is 1.7.0 (https://github.com/marrub--/Lithium/releases), and the forum thread title
   reads "Lithium 1.7.0 (Oct. 28, 2025)" (https://forum.zdoom.org/viewtopic.php?p=1228973). Engine: the author wrote
   that Beta 2 needed GZDoom 4.9's Canvas API (same forum page). The repo records that canvas textures draw black in
-  VR on QZD 17.3 (`VisualRewards/ideas/A_damage_numbers_arcade.md:54`). **[inference]** Whether Lithium 1.7.0 runs on
+  VR on QZD 17.3 (`VisualRewards/ideas/A_damage_numbers_arcade.md:54`, in the attic: `git show b73d810dc4:VisualRewards/ideas/A_damage_numbers_arcade.md`). **[inference]** Whether Lithium 1.7.0 runs on
   QZD 17.3 at all is unknown and doubtful.
 - **Arcade-like, from the release notes (GitHub releases page):**
   - "Monsters will scale to your level" (1.5.3); monsters can level up (1.6); the cap is level 150.

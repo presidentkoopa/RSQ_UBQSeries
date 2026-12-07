@@ -219,7 +219,7 @@ room**, and under the depot rule it is "compiled, not re-verified" until it has 
 ## 10. Open gaps found while reading
 
 - ShieldSaw answers no "how many are ringed". The Grapple sends Score no `touch`, so `kill.chain` sees no `hook.*`
-  (`Score/docs/FINDINGS_2026-11-27.md:31`). The Grapple lesson must ask `RSQGR_Service`, not Score.
+  (`Score/docs/FINDINGS_2026-11-27.md:31`, in the attic: `git show b73d810dc4:Score/docs/FINDINGS_2026-11-27.md`). The Grapple lesson must ask `RSQGR_Service`, not Score.
 - The world words' limit on how many can show at once has not been measured. Show only the title of the alcove nearest
   the player's hand.
 - Glow In The Dark's wall glow on cells whose floors move has not been seen.

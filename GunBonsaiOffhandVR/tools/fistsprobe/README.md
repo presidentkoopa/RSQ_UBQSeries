@@ -1,6 +1,6 @@
 # fistsprobe (TEST ONLY, never ships)
 
-The probe that gated the Fists tree headless on 2026-11-02 (GBOVR_TREES.md 4.1, "BUILT" notes). It grants Gun Bonsai
+The probe that gated the Fists tree headless on 2026-11-02 (GBOVR_TREES.md 4.1, "BUILT" notes; in the attic: ATTIC.md). It grants Gun Bonsai
 VR nodes as a level-up would, prints which nodes each glove (or the player) would be offered, lands punches through RSQ
 Melee's own `Deliver` / `Swat` / `ReturnFire` (public for probes), drives the hands through Melee's `RSQML_Sim`, presses
 the Headlock grip with Melee's `rsqml_hgrip`, and sends the gesture reader's `rsqg_pair` as it would (RSQ Accessibility's
