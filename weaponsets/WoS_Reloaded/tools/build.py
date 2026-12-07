@@ -28,7 +28,7 @@ import mdl, zs_port, basics, voxtwin, guncards
 BD = mdl.BD
 # BD22 VR scripts this pack carries beyond the earlier port's set: the contact saw (owner: "Port BD22 VR's contact saw")
 # and the rocket lock-on (SPEC: the Saturn V's alt fire)
-zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/melee.zs', 'rsq/rlock.zs', 'rsq/fists.zs', 'rsvr/yield.zs', 'rsvr_lookup.zs', 'rsq/switch.zs']	# + the basics' punches (tools/lib/basics.py)
+zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/throw.zs', 'rsvr/melee.zs', 'rsq/rlock.zs', 'rsq/fists.zs', 'rsvr/yield.zs', 'rsvr_lookup.zs', 'rsq/switch.zs']	# + the basics' punches (tools/lib/basics.py)
 # the third-party inputs; RSQWS_INPUTS=<dir> takes them from tools/inputs_from_pack.py's copy (saturn, vox, cfx, rsbs,
 # rsb_models), GNRC_Reloaded's way, on a machine without the folders below
 INP = os.environ.get('RSQWS_INPUTS')
@@ -508,7 +508,7 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     # 5. lumps
     H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_HandTone',
          'RSQ_Start', 'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
-         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door',
+         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Fists', 'RSQB_GN_ThrowSampler', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door',
          'RSQWS_Handler', 'RSQ_Switch']	# LAST, as GNRC_Reloaded and BD22 VR have them: ahead of RSQ_Fists and the basics, the instant switch put a
          # gun raised into the off hand (the Dual key) straight back (rig 2026-12-05: off hand copy at t112, the empty hand again at t114)
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQWS_PistolShotgunPlayer", "RSQWS_Pistol1911Player", "RSQWS_ShotgunMP40Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))

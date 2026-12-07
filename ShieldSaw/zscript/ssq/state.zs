@@ -354,7 +354,7 @@ class SSQ_Handler : EventHandler
 			ver.SetInt(5);
 		}
 		// 6 (2026-11-22, owner: "all the throwing isn't smooth ... it takes too much effort"): the series' one throw feel
-		// (pose.zs SSQ_Fling): Throw Hand Speed 2.5 -> 1.5 m/s, only off the old default (a value chosen is kept)
+		// (pose.zs SSQ_Fling, gone: ONE STANDARD THROW): Throw Hand Speed 2.5 -> 1.5 m/s, only off the old default (a value chosen is kept)
 		// (its row went with ONE STANDARD THROW, 2026-12-07: the line is SSQ_Throw.MIN_MPS)
 		ver.SetInt(6);
 	}

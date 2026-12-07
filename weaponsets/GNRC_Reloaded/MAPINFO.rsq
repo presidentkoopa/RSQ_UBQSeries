@@ -1,5 +1,5 @@
 gameinfo
 {
 	PlayerClasses = "RSQGW_Player"
-	AddEventHandlers = "RSVR_HandSync", "RSQ_PoseHandler", "RSVR_MeleeHandler", "RSQ_Handler", "RSR_ReloadHandler", "RSB_Handler", "RSP_Handler", "RSK_M203Handler", "RSQ_Muzzle", "RSQ_HandTone", "RSA_Casings", "RSQ_AmmoHud", "RSQ_Flick", "RSQ_Ballistics", "RSQ_FlashHandler", "RSQ_PlayerRounds", "RSQ_ShotFX", "RSQ_Dual", "RSQ_DualHands", "RSQ_DualKey", "RSQ_VoxPickups", "RSQ_ScopeReal", "RSQGW_KickKey", "RSQ_Fists", "GNRCB_GN_Handler", "GNRCB_GN_Scatter", "GNRCB_DG_Door", "RSQGW_Handler", "RSQ_Switch"
+	AddEventHandlers = "RSVR_HandSync", "RSQ_PoseHandler", "RSVR_MeleeHandler", "RSQ_Handler", "RSR_ReloadHandler", "RSB_Handler", "RSP_Handler", "RSK_M203Handler", "RSQ_Muzzle", "RSQ_HandTone", "RSA_Casings", "RSQ_AmmoHud", "RSQ_Flick", "RSQ_Ballistics", "RSQ_FlashHandler", "RSQ_PlayerRounds", "RSQ_ShotFX", "RSQ_Dual", "RSQ_DualHands", "RSQ_DualKey", "RSQ_VoxPickups", "RSQ_ScopeReal", "RSQGW_KickKey", "RSQ_Fists", "GNRCB_GN_ThrowSampler", "GNRCB_GN_Handler", "GNRCB_GN_Scatter", "GNRCB_DG_Door", "RSQGW_Handler", "RSQ_Switch"
 }

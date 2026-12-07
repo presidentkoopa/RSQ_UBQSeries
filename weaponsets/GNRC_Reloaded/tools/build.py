@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(HERE, 'lib'))
 import mdl, zs_port, basics, voxtwin, guncards
 BD = mdl.BD
 # BD22 VR scripts this pack carries beyond the earlier port's set: the contact saw (as WoS_Reloaded)
-zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/yield.zs', 'rsvr/melee.zs', 'rsq/fists.zs', 'rsq/switch.zs', 'rsvr_lookup.zs']	# yield.zs: BD22 VR 2.0.4u (melee.zs and fists.zs ask it); switch.zs / recoil.zs: owner 2026-11-16 item 10	# + the basics' punches (tools/lib/basics.py)
+zs_port.FILES = zs_port.FILES + ['rsq/pose.zs', 'rsvr/yield.zs', 'rsvr/throw.zs', 'rsvr/melee.zs', 'rsq/fists.zs', 'rsq/switch.zs', 'rsvr_lookup.zs']	# yield.zs: BD22 VR 2.0.4u (melee.zs and fists.zs ask it); switch.zs / recoil.zs: owner 2026-11-16 item 10	# + the basics' punches (tools/lib/basics.py)
 # the third-party inputs; RSQGW_INPUTS=<dir> takes them from tools/inputs_from_pack.py's copy (gnrc, vox, cfx, rsbs)
 INP = os.environ.get('RSQGW_INPUTS')
 GNRC = os.path.join(INP, 'gnrc') if INP else '/home/claude/src/gnrc'
@@ -432,7 +432,7 @@ def main(want_pk3):
     # 5. lumps
     H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_HandTone',
          'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
-         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQGW_KickKey', 'RSQ_Fists', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door', 'RSQGW_Handler', 'RSQ_Switch']
+         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQGW_KickKey', 'RSQ_Fists', 'RSQB_GN_ThrowSampler', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door', 'RSQGW_Handler', 'RSQ_Switch']
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQGW_Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
     dc = ['user bool rsq_dual_start = true;\t// Start With Two Pistols'] + ['user bool rsq_dual_%d = %s;\t// dual %s' % (k, 'true' if d[5] else 'false', d[4]) for k, d in enumerate(D)]
     wr('CVARINFO.rsq', rd(os.path.join(HERE, 'lib/CVARINFO.base')) + '\n'.join(dc) + '\n')

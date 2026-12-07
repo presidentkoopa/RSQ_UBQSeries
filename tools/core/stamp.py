@@ -10,9 +10,9 @@ alone.
 Masters:
   tools/handsync/handsync_template.zs  the frame-to-tic hand correction, a whole file per mod
   tools/core/throw_template.zs         ONE STANDARD THROW (owner 2026-12-07): the measurement, the speed rule, the too-slow
-                                       rule and the aim assist, a whole file per throwing mod (BD22 VR's copy too)
-  tools/core/fling_template.zs         the older ONE THROW constants, the class block <P>_Fling inside a mod's own file, for
-                                       the mods not yet moved onto throw_template.zs (it goes when the last one has moved)
+                                       rule and the aim assist, a whole file per throwing mod (BD22 VR's copy and the weapon
+                                       sets' grenade too). It grew out of fling_template.zs (the <P>_Fling constants class,
+                                       gone 2026-12-07 when the last mod moved onto it).
   tools/gestcopy                       the gesture readers, checked by their own generator (gen_gestcopy.py --check)
 Plus the values that once lived in other code and must agree with ONE THROW's MIN_MPS if they come back: the saber's
 throw-speed row (QuestSaber CVARINFO) and BD22 VR's RSVR_Hand.THROW_MIN (both gone with ONE STANDARD THROW).
@@ -39,10 +39,6 @@ HANDSYNC_COPIES = [
     ('PlayLog/zscript/rsqpl/handsync.zs', 'RSQPL'),
 ]
 
-FLING = os.path.join(HUB, 'tools', 'core', 'fling_template.zs')
-FLING_COPIES = [
-]
-
 # ONE STANDARD THROW: (path in this repo, class prefix), a whole file each
 THROW = os.path.join(HUB, 'tools', 'core', 'throw_template.zs')
 THROW_COPIES = [
@@ -53,6 +49,9 @@ THROW_COPIES = [
     ('DistanceGrab/zscript/rsqdg/throwcore.zs', 'RSQDGT'),	# RSQDGT: RSQDG_Throw is Distance Grab's own impact watcher
     ('Melee/zscript/rsqml/throw.zs', 'RSQML'),
     ('TacticalRig/zscript/rsqtr/throw.zs', 'RSQTR'),
+    # the weapon sets' basic grenade (written by their tools/lib/basics.py with a GENERATED line on top, then renamed)
+    ('weaponsets/WoS_Reloaded/zscript/wosb/gn_throw.zs', 'WOSB_GN'),
+    ('weaponsets/GNRC_Reloaded/zscript/gnrcb/gn_throw.zs', 'GNRCB_GN'),
 ]
 # and in BD22 VR Reloaded's repo (path in that repo, prefix)
 BD22_THROW_COPIES = [
@@ -87,17 +86,6 @@ def write(p, s):
         f.write(s)
 
 
-def fling_block(prefix):
-    t = read(FLING)
-    t = t[t.index('class @P@_Fling'):]
-    return t.replace('@P@', prefix).rstrip('\n')
-
-
-def class_span(text, cls):
-    m = re.search(r'^class ' + re.escape(cls) + r'\b.*?^}', text, re.S | re.M)
-    return (m.start(), m.end()) if m else None
-
-
 def min_mps():
     m = re.search(r'const MIN_MPS = ([0-9.]+);', read(THROW))
     return float(m.group(1))
@@ -118,30 +106,29 @@ def main():
         if not os.path.exists(path) or read(path) != want:
             if check: bad.append(rel + ' (hand sync)')
             else: write(path, want); print('wrote', rel)
-    for rel, p in FLING_COPIES:
-        path = os.path.join(HUB, rel)
-        if not os.path.exists(path):
-            continue
-        text = read(path)
-        span = class_span(text, p + '_Fling')
-        if not span:
-            bad.append(rel + ' (no %s_Fling)' % p); continue
-        want = text[:span[0]] + fling_block(p) + text[span[1]:]
-        if text != want:
-            if check: bad.append(rel + ' (one throw)')
-            else: write(path, want); print('wrote', rel)
     for root, copies, what in ((HUB, THROW_COPIES, ''), (BD22, BD22_THROW_COPIES, 'BD22 VR ')):
         if not root:
             continue
         for rel, p in copies:
             path = os.path.join(root, rel)
             want = throw_file(p)
-            if not os.path.exists(path) or read(path) != want:
+            have = read(path) if os.path.exists(path) else None
+            if have is not None and have.startswith('// GENERATED') and have.split('\n', 1)[-1] == want:
+                want = have		# a generator's copy: its GENERATED line, then the master exactly
+            if have != want:
                 if check: bad.append(what + rel + ' (one standard throw)')
-                else: write(path, want); print('wrote', what + rel)
-            # its sampler is a static event handler: without it in the mod's MAPINFO every reading is 0 (no throw ever)
-            mods = rel.split('/')[0] if root == HUB else 'src'
-            folder = os.path.join(root, mods)
+                else:
+                    head = have.split('\n', 1)[0] + '\n' if have and have.startswith('// GENERATED') else ''
+                    write(path, head + want); print('wrote', what + rel)
+            # its sampler is a static event handler: without it in the mod's MAPINFO every reading is 0 (no throw ever).
+            # The mod's folder: the nearest folder up from the copy that holds a MAPINFO lump.
+            folder = os.path.dirname(path)
+            if not os.path.isdir(folder):
+                continue
+            while folder.startswith(root) and folder != root and not any(f.upper().startswith('MAPINFO') for f in os.listdir(folder)):
+                folder = os.path.dirname(folder)
+            if root != HUB and not any(f.upper().startswith('MAPINFO') for f in os.listdir(folder)):
+                folder = os.path.join(root, 'src')
             infos = [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.upper().startswith('MAPINFO')] if os.path.isdir(folder) else []
             if not any(os.path.exists(f) and (p + '_ThrowSampler') in read(f) for f in infos):
                 bad.append(what + rel + ': %s_ThrowSampler is not in its MAPINFO AddEventHandlers' % p)

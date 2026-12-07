@@ -1,5 +1,20 @@
 # GNRC_Reloaded handoff
 
+## 0.9.3, grenade on ONE STANDARD THROW (2026-12-07)
+- The basic grenade's throw is the RSQ series' one standard throw (owner-approved 2026-12-07), as RSQ Grenade's: the hand
+  read against the body with late poses skipped, the fastest 2-tic burst of the last 8 tics; under 2.2 m/s it cooks;
+  thrown at 3x the hand (x 31/30.4 for its 0.4 kg), at most 30 m/s, 70% the arm and 30% where the hand points, no steeper
+  than 40 degrees, the run on top, 0.35 of Doom's gravity; a monster within 12 degrees of the throw turns its heading. The
+  old copy threw at 1x the hand from 2.5 m/s, plus a lift of 0.35, falling at 0.27.
+- tools/lib/basics.py: the grenade stays pinned (PIN unchanged); standard_throw() patches the pinned hand.zs onto the core
+  and throw_file() writes zscript/gnrcb/gn_throw.zs from the repo's tools/core/throw_template.zs (its sampler
+  GNRCB_GN_ThrowSampler is in build.py's handler list, so MAPINFO.rsq). Rows gone: gnrcb_gn_swing, _throw, _lift, _gravity.
+- Taken from the rebuilt tree: zscript/gnrcb/gn_hand.zs, gn_throw.zs, ZSCRIPT.zs (its include), MAPINFO.rsq, CVARINFO.gnrcbgn;
+  the pk3's entries replaced in place (as the casing fix did). tools/build.py also lists BD22 VR's rsvr/throw.zs for the
+  next full rebuild (BD22 VR 3.0.5.3's melee.zs needs it); this pack's melee.zs is unchanged for now.
+- Rig (tools/throwrig wosnade / gnrcnade): a 4.0 m/s swing reads 4.00 and leaves at 12.24 m/s (RSQ Grenade's own numbers),
+  2.0 m/s cooks, 5.5 m/s 20 degrees up reads 5.50. No suite run (the guns are unchanged).
+
 ## 0.9.3 (2026-12-05, owner 06:40)
 - Recoil out of the set: rsq/recoil.zs, RSQ_Recoil, its row and rsqgw_recoil.
 - Minigun: each shot plays weapons/minig/fire (MGFIRE); MGSPIN was a motor whir. Double SG hand reload: GNRC dbsg shell and

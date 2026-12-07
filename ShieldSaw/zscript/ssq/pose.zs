@@ -113,7 +113,7 @@ class SSQ_Pose play
 	// Sample / Peak), RSQ Saber's (ThrowPeak) and BD22 VR's axe: the last 7 samples (5 windows; it was 8), and over a
 	// metre in two tics is a pose jump, not an arm.
 	//
-	// THE ONE THROW FEEL (owner 2026-11-22, SSQ_Fling.Ahead): the fastest window that goes AWAY from you wins, judged in
+	// THE ONE THROW FEEL (owner 2026-11-22; the throw itself is SSQ_Throw now): the fastest window that goes AWAY from you wins, judged in
 	// the body's own frame (Rel: x ahead, y to the left), so a wind-up or a backhand faster than the throw is never what
 	// leaves the hand; with none such the fastest of all, as before (the release's own forward test still decides).
 	// `from`: a window that starts before this tic is not read (FlickTick: a swing made while throws were held off)

@@ -79,6 +79,13 @@ T = {
                     once=['vr_secondary_button_mappings 0', 'set rsqtr_throw 1', 'set rsqtr_debug_throw 1', 'set rsqtr_messages 1', 'wait 5'],
                     each=['give Pistol', 'give Clip 20', 'use Pistol', 'wait 40'],
                     read=None, wait=130),
+    # the weapon sets' grenade (weaponsets/, tools/lib/basics.py: RSQ Grenade's own code under the set's own names)
+    'wosnade': dict(pk3=[os.path.join(REPO, 'weaponsets', 'WoS_Reloaded', 'WoS_Reloaded_1.0.1.pk3')], hand=0, btn=1, cls='wosb_gn_thrown',
+                    once=['give WOSB_GN_Grenade', 'give WOSB_GN_Ammo 8', 'wait 2', 'use WOSB_GN_Grenade', 'wait 70'],
+                    each=['give WOSB_GN_Ammo 2', 'netevent tpr_send:wosb_gn_pin 0', 'wait 6'], read=None, wait=170),
+    'gnrcnade': dict(pk3=[os.path.join(REPO, 'weaponsets', 'GNRC_Reloaded', 'GNRC_Reloaded_0.9.3.pk3')], hand=0, btn=1, cls='gnrcb_gn_thrown',
+                    once=['give GNRCB_GN_Grenade', 'give GNRCB_GN_Ammo 8', 'wait 2', 'use GNRCB_GN_Grenade', 'wait 70'],
+                    each=['give GNRCB_GN_Ammo 2', 'netevent tpr_send:gnrcb_gn_pin 0', 'wait 6'], read=None, wait=170),
     'bdaxe':   dict(pre=BDPRE, pk3=[bd22_pk3], hand=0, btn=1, cls='throwedaxe',
                     once=['set rsr_debug 1', 'give BrutalAxe', 'wait 2', 'use BrutalAxe', 'wait 90'],
                     each=['give RSVR_Axes 3', 'give BrutalAxe', 'use BrutalAxe', 'wait 50'],

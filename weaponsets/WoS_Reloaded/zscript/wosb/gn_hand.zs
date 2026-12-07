@@ -173,10 +173,8 @@ class WOSB_GN_Handler : EventHandler
 	private transient bool ringHeld, grabPrev, trigPrev, faceReady, altPrev, squeezePrev, standNoted;
 	private transient int faceTic, faceMiss, lastHand, waitUntil;
 	private transient bool waitArmed, waitSpoon;
-	private transient bool wasSame;
-	private transient Vector3 relHist[2 * WIN];	// the hand in the body's frame, a tic each (Sample)
-	private transient bool relOk[2 * WIN];
-	private transient int histAt[2];
+	private transient WOSB_GN_ThrowRelease rel;	// a let-go waiting (at most a tic) for its pose (ONE STANDARD THROW)
+	private transient bool relSpoon;			// the spoon was already off when it was let go
 
 	// SHOOT THROWN GRENADES: the live missiles that are not this mod's own (projectiles are not in the blockmap, so a
 	// grenade cannot find them by area); pruned each tic, kept only while a thrown grenade exists to be shot
@@ -733,7 +731,7 @@ class WOSB_GN_Handler : EventHandler
 		g.kind = WOSB_GN_Kind.Owns(pmo, kind[n]) ? kind[n] : WOSB_GN_Kind.FRAG;	// THE KINDS
 		if (g.kind == WOSB_GN_Kind.FLASH) g.bBright = true;
 		int fa = WOSB_GN_Upg.Lv(pmo, "FlatArc"), bo = WOSB_GN_Upg.Lv(pmo, "Bounce");
-		g.Gravity = clamp(SNum("wosb_gn_gravity", 0.27) * (fa > 0 ? WOSB_GN_Upg.Num("FlatArc.gravity", fa, 1.0) : 1.0), 0.05, 1.0);	// FLAT ARC
+		g.Gravity = WOSB_GN_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's
 		g.BounceFactor = clamp(SNum("wosb_gn_bounce", 0.5), 0.0, 0.9);
 		g.WallBounceFactor = clamp(SNum("wosb_gn_wallbounce", 0.25) + (bo > 0 ? WOSB_GN_Upg.Num("Bounce.wall", bo, 0) : 0), 0.0, 0.9);	// BOUNCE
 		pmo.A_StartSound("rsqgn/toss", CHAN_WEAPON, CHANF_OVERLAP);
@@ -766,7 +764,6 @@ class WOSB_GN_Handler : EventHandler
 		let p = pmo.player;
 		int n = consoleplayer;
 		if (!WOSB_GN_Geo.InVR(pmo)) return;
-		Sample(pmo);
 		int h = HandOf(p);
 		if (h < 0 || pmo.health <= 0) { ringHeld = false; trigPrev = false; squeezePrev = false; faceTic = 0; lastHand = -1; return; }
 		if (!Active() && !standNoted && Debug(p))
@@ -798,6 +795,13 @@ class WOSB_GN_Handler : EventHandler
 		bool squeeze = trig || alt;
 		bool squeezeUp = !squeeze && squeezePrev;
 		squeezePrev = squeeze;
+		// A LET-GO IS READ WHEN ITS POSE HAS COME (ONE STANDARD THROW: on its tic, or the next when that tic's pose was late)
+		if (rel && rel.pending)
+		{
+			if (!rel.Due(pmo)) return;
+			Released(pmo, n, h, Debug(p));
+			return;
+		}
 		double mouth = MouthDist(pmo, h);
 		bool faceOn = PFlag(p, "wosb_gn_face", true);
 		bool biting = faceOn && !armed[n] && mouth <= MouthReach(p);
@@ -851,31 +855,40 @@ class WOSB_GN_Handler : EventHandler
 				return;
 			}
 			if (dbg && squeeze && level.maptime % 3 == 0)
-			{
-				double ms; Vector3 v;
-				[ms, v] = Peak(pmo, h);
-				Console.Printf("RSQGN squeeze t%d: hand %d trigger %d alt %d, swing %.2f m/s", level.maptime, h, trig, alt, ms);
-			}
-			if (squeezeUp)
-			{
-				double ms; Vector3 v;
-				[ms, v] = Peak(pmo, h);
-				double need = PNum(p, "wosb_gn_swing", 2.5);
-				if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, need);
-				if (ms >= need) SendThrow(pmo, h, ms, v);
-				else Send("wosb_gn_cook", int(ms * 100));
-				Wait(n);
-			}
+				Console.Printf("RSQGN squeeze t%d: hand %d trigger %d alt %d, swing %.2f m/s", level.maptime, h, trig, alt, WOSB_GN_Throw.Speed(pmo, h));
+			if (squeezeUp) LetGo(pmo, n, h, dbg);
 			return;
 		}
-		if (squeezeUp)
+		if (squeezeUp) LetGo(pmo, n, h, dbg);
+	}
+
+	// the squeeze let go: read now, or on the next tic when this tic's pose came late (WOSB_GN_ThrowRelease)
+	private void LetGo(PlayerPawn pmo, int n, int h, bool dbg)
+	{
+		if (!rel) rel = new("WOSB_GN_ThrowRelease");
+		relSpoon = spoon[n];
+		rel.Begin(pmo, h);
+		if (rel.Due(pmo)) Released(pmo, n, h, dbg);
+	}
+
+	// ONE STANDARD THROW's too-slow rule: under MIN_MPS the spoon flies and it cooks in the hand; a grenade already
+	// cooking is thrown at any speed
+	private void Released(PlayerPawn pmo, int n, int h, bool dbg)
+	{
+		double ms; Vector3 v; bool ahead, fresh;
+		[ms, v, ahead, fresh] = WOSB_GN_Throw.Read(pmo, h);
+		if (relSpoon)
 		{
-			double ms; Vector3 v;
-			[ms, v] = Peak(pmo, h);
 			if (dbg) Console.Printf("RSQGN release t%d (cooking): swing %.2f m/s, thrown", level.maptime, ms);
 			SendThrow(pmo, h, ms, v);
-			Wait(n);
 		}
+		else
+		{
+			if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, WOSB_GN_Throw.MIN_MPS);
+			if (ms >= WOSB_GN_Throw.MIN_MPS) SendThrow(pmo, h, ms, v);
+			else { Send("wosb_gn_cook", int(ms * 100)); WOSB_GN_Throw.Log(pmo, h, "cooks", ms, 0); }
+		}
+		Wait(n);
 	}
 
 	// THE TEETH (RS_Grenade's face route): the grenade squeezed and held at your mouth for a run of tics (12).
@@ -931,77 +944,25 @@ class WOSB_GN_Handler : EventHandler
 		}
 	}
 
-	// what leaves the hand for a hand velocity v (map units a tic): the strength, the lift, the run you were in.
-	// STRONG ARM and FLAT ARC (Gun Bonsai VR patch): the strength and the lift, read on the thrower's machine and sent
-	// with the throw like everything else in it.
-	static Vector3 LaunchVel(PlayerPawn pmo, Vector3 v)
+	// WHAT LEAVES THE HAND (ONE STANDARD THROW): along the throw's line (70% the arm, 30% where the hand points), at the
+	// hand's speed x 3 x the weight factor (NADE_KG), at most 30 m/s, the run on top, no steeper than 40 degrees, falling
+	// at 0.35 of Doom's gravity (Throw); a monster within 12 degrees of the line turns its heading
+	const NADE_KG = 0.4;
+	static Vector3 LaunchVel(PlayerPawn pmo, int h, double ms, Vector3 v, Vector3 at)
 	{
-		let p = pmo.player;
-		int sa = WOSB_GN_Upg.Lv(pmo, "StrongArm"), fa = WOSB_GN_Upg.Lv(pmo, "FlatArc");
-		Vector3 tv = v * PNum(p, "wosb_gn_throw", 1.0) * (sa > 0 ? WOSB_GN_Upg.Num("StrongArm.mult", sa, 1.0) : 1.0);
-		tv.z += tv.xy.Length() * PNum(p, "wosb_gn_lift", 0.35) * (fa > 0 ? WOSB_GN_Upg.Num("FlatArc.lift", fa, 1.0) : 1.0);
-		return tv + pmo.Vel;
+		Vector3 line = WOSB_GN_Throw.Line(pmo, h, v);
+		Vector3 tv = WOSB_GN_Throw.LaunchVel(pmo, line, WOSB_GN_Throw.LeaveMps(ms, NADE_KG), true);
+		return WOSB_GN_Throw.Bend(pmo, tv, at, WOSB_GN_Throw.Cone(pmo, at, line));
 	}
 
 	private void SendThrow(PlayerPawn pmo, int h, double ms, Vector3 v)
 	{
-		let p = pmo.player;
 		Vector3 at = WOSB_GN_Geo.Pos(pmo, h) + WOSB_GN_Geo.FromHand(pmo, h, (NADE_F, NADE_L, NADE_U));
-		// RS_Grenade's flight: the hand's own velocity (times a trim), and a lift of a fraction of its speed across the
-		// ground, so a hard throw arcs more than a gentle one; and the run you were in carries on with it
-		Vector3 tv = LaunchVel(pmo, v);
+		Vector3 tv = LaunchVel(pmo, h, ms, v, at);
+		WOSB_GN_Throw.Log(pmo, h, "thrown", ms, WOSB_GN_Throw.Mps(pmo, tv - pmo.vel));
 		Send("wosb_gn_at", int(at.x * 8), int(at.y * 8), int(at.z * 8));
 		Send("wosb_gn_v", int(tv.x * 100), int(tv.y * 100), int(tv.z * 100));
 		Send("wosb_gn_throw", int(ms * 100));
-	}
-
-	// THE HAND'S SPEED (2026-11-09, owner on PC VR: no throw ever left the hand). It was RSQ Distance Grab's sampler: the
-	// tracking space's yaw INFERRED from tic to tic (a pawn turn that both hands' yaws followed was a stick turn, one
-	// they did not was a head turn), and every head turn faster than 0.5 degrees a tic BLINDED it for two tics, with
-	// every tic whose hand position repeated counted as no motion. A real throw turns the head and the body with the
-	// arm and twists the wrist, so the hand yaws never "follow": the throw's own tics were blinded, the peak read low,
-	// the release cooked instead of throwing, and a cooked throw left with the little speed that was left. The throws
-	// that do work for him measure it plainly -- BD22 VR Reloaded's grenade (rsg/grenade.zs Swing: the hand in the
-	// BODY's frame, the pawn's yaw) and RSQ ShieldSaw's disc (pose.zs Rel / VelAt / ThrowVel: the same, over a 2-tic
-	// window) -- and so does this now: each tic the hand relative to the pawn, turned by the pawn's own yaw. Kept: a
-	// collapsed pose (a menu or a save writes both hands to one point) and a jump over a metre in two tics are no motion.
-	private void Sample(PlayerPawn pmo)
-	{
-		bool same = pmo.AttackPos == pmo.OffhandPos && pmo.AttackAngle == pmo.OffhandAngle && pmo.AttackPitch == pmo.OffhandPitch;
-		bool collapsed = same && !wasSame;
-		wasSame = same;
-		double c = cos(pmo.angle), sn = sin(pmo.angle);
-		for (int h = 0; h < 2; h++)
-		{
-			Vector3 off = WOSB_GN_Geo.Pos(pmo, h) - pmo.Pos;
-			int k = h * WIN + histAt[h];
-			relHist[k] = (off.x * c + off.y * sn, off.y * c - off.x * sn, off.z);
-			relOk[k] = !same && !collapsed;
-			histAt[h] = (histAt[h] + 1) % WIN;
-		}
-	}
-
-	// where hand h's sample `back` tics ago (0: this tic) sits in relHist / relOk (an index: a Vector3 handed back
-	// through a multiple return is the kind of thing QZD 17.3's VM has dropped before -- ShieldSaw pose.zs)
-	private int Hist(int h, int back) { return h * WIN + (histAt[h] - 1 - back + 2 * WIN) % WIN; }
-
-	// The fastest 2-tic window of hand h over the last WIN tics: real m/s (the vertical squash taken out), and that
-	// velocity in map units a tic, turned back into the world by the pawn's yaw now.
-	private double, Vector3 Peak(PlayerPawn pmo, int h)
-	{
-		Vector3 best = (0, 0, 0);
-		double bestM = 0;
-		for (int i = 0; i + 2 < WIN; i++)
-		{
-			int ka = Hist(h, i), kb = Hist(h, i + 2);
-			if (!relOk[ka] || !relOk[kb]) continue;
-			Vector3 v = (relHist[ka] - relHist[kb]) * 0.5;
-			double m = WOSB_GN_Geo.Metres(pmo, v);
-			if (m >= 0.5) continue;			// over a metre in two tics: a pose jump, not an arm
-			if (m > bestM) { bestM = m; best = v; }
-		}
-		double c = cos(pmo.angle), sn = sin(pmo.angle);
-		return bestM * TICRATE, (best.x * c - best.y * sn, best.x * sn + best.y * c, best.z);
 	}
 }
 
