@@ -272,6 +272,7 @@ Each colour of each family is its own monster: its name and spawn health, from t
 - Only a ColorfulHell monster's railgun travels; a Brutal Doom or XMVE railgun is its mod's own.
 - Colourful Hell Plus's attacks that blacken your screen do nothing here (the owner's rule: no darkening). Colourful Hell's own bonus and ambush events are kept, but nothing starts them (as in Colourful Hell).
 - A Boss fight's monsters never change tier while the fight is on: What Is It still works, One Tier Up says it keeps its tier.
+- Painted Colour Art picks each monster's painted frame for one player's view: the rotation and mirroring are worked out from where the player at this machine stands.
 - Test and Debug's logs print to the console and the screen.
 - There are no keys: every control is a menu row (and the console events above).
 
