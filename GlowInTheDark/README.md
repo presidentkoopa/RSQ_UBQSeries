@@ -43,6 +43,7 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Walk room to room | Each room's floor colour is pulled half way to its neighbours' | Blend Rooms: On (default Off) |
 | Look at health and armour (and ammo and weapons) lying in the map | Drawn at full brightness too | Keys and Pickups: Plus Health or Plus Ammo (default Keys) |
 | Look at the largest pools, or the most important items | A real light over each (as many as the row says), coloured like it | Lights Over Pools above 0 (default 0); Lights on Items above 0 (default 0) |
+| Start a map with Variety at Experimental (this experimental build's default) | Each room's colour follows its textures (brick, wood and stone warm; tech and computer panels cyan; marble and flesh deep red and purple; metal steel blue; grass and rock green), eased toward one colour scheme for the map; the other rooms take the scheme's colours. Rooms pulse in different ways (the profile's own most often; Shimmer, Sweep, Sparkle and Neon Buzz among them, all gentle). Rooms under the sky take the sky's colour. The whole palette sways slowly round the colour wheel (90 degrees over 6 minutes), held while a Boss tint or another sequence owns the glow. Decoration only: nothing in it says anything about the fight | Variety: Experimental; or Variety: My Settings and the five rows under it (each default Off); Drift Minutes, Drift Range |
 | Turn Glow In The Dark off | The map's own glow and light come back: no darkness, no lit walls, items normal | Glow In The Dark: Off |
 
 ## Keys
@@ -76,10 +77,17 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Switches and Exits | On | Switches, exits, locked doors and teleporter pads glow. |
 | Keys and Pickups | Keys | Keys and pickups are drawn bright: keys and powerups, plus health and armour, plus ammo and weapons. |
 | Boss Tint | On | While a miniboss lives, the map turns its colour and throbs. |
+| **Variety (Experimental)** | | |
+| Variety | Experimental | Off: the look as before. Experimental: rooms coloured by their textures in one scheme, a slow drift, mixed pulses, sky tint. My Settings: the rows below. |
+| Room Colours | Random | Each room's colour: at random (as before), from its wall and floor textures, or its texture's hue in the profile's mood. |
+| Colour Harmony | Off | One colour scheme per map, re-rolled with the colours: analogous, complementary, triad, split, mono, or one at random. |
+| Ambient Drift | Off | The whole palette's hue sways slowly, like a day and night cycle. |
+| Mixed Pulses | Off | Rooms get different pulse shapes, most often the profile's own. |
+| Sky Tint | Off | Rooms under the sky take the sky's colour. |
 | Test and Debug | (page) | Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log. |
 | Reset All | (button) | Puts every RSQ Glow In The Dark setting back to its default. |
 
-<details><summary>RSQ Glow In The Dark: Test And Debug (52 rows)</summary>
+<details><summary>RSQ Glow In The Dark: Test And Debug (54 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -117,13 +125,16 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Ceiling Green | 135 (0 to 255) | The fixed ceiling colour's green. |
 | Ceiling Blue | 135 (0 to 255) | The fixed ceiling colour's blue. |
 | Custom Strength | 1 (0.1 to 2) | The custom profile's glow strength. |
-| Pulse | Steady | How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift or ripple. |
+| Pulse | Steady | How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift, ripple, shimmer, sweep, sparkle or neon buzz. |
 | Custom Liquids | Own Colour | The custom profile's liquids: their own colour, blended, or the room's colour. |
 | Colour Wander | 0 (0 to 1) | How far the custom colours wander. |
 | Floor Balance | 1 (0 to 2) | The custom floor glow's balance. |
 | Ceiling Balance | 1 (0 to 2) | The custom ceiling glow's balance. |
-| Pulse Speed (/min) | 10 (1 to 90) | Pulses per minute; Hue Drift turns at most 6 a minute. |
+| Pulse Speed (/min) | 10 (1 to 90) | Pulses per minute; Hue Drift turns at most 6 a minute, and the four new shapes keep to their own gentle limits. |
 | Pulse Depth | 0.3 (0 to 1) | How deep the pulse goes. |
+| **Variety** | | |
+| Drift Minutes | 6 (1 to 30) | Minutes for one slow sway of the Ambient Drift. |
+| Drift Range | 90 (30 to 360) | How far the Ambient Drift sways round the colour wheel, in degrees; 360 turns all the way. |
 | **Darkness (DarkDoomZ)** | | |
 | Pair Darkness to Profile |  | Sets the darkness mode and level to the chosen profile's pairing. |
 | Pre Gain | 0 (-255 to 255) | Adjusts the initial light level. |

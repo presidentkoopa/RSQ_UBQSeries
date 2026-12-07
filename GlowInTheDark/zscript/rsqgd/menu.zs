@@ -169,3 +169,29 @@ class OptionMenuItemRSQGDCColor : OptionMenuItemColorPicker
 	override bool IsGrayed() { return Super.IsGrayed() || (mCond && mCond.Holds()); }
 	override bool Selectable() { return !IsGrayed(); }
 }
+
+// ---- A VARIETY ROW (variety.zs, EXPERIMENTAL 2026-12-07) ----------------------------------------------------------------
+// Variety: Experimental shows the value Experimental uses (mExp), greyed; Off greys it with its own value; My Settings
+// (rsqgd_variety 2) makes it a plain option row on its own cvar.
+class OptionMenuItemRSQGDVOption : OptionMenuItemOption
+{
+	int mExp;
+	OptionMenuItemRSQGDVOption Init(String label, Name command, Name values, int expVal)
+	{
+		Super.Init(label, command, values);
+		mExp = expVal;
+		return self;
+	}
+	static int Variety() { let c = CVar.FindCVar("rsqgd_variety"); return c ? c.GetInt() : 1; }
+	override int GetSelection()
+	{
+		if (Variety() == 1)
+		{
+			int cnt = OptionValues.GetCount(mValues);
+			for (int i = 0; i < cnt; i++) if (int(OptionValues.GetValue(mValues, i)) == mExp) return i;
+		}
+		return Super.GetSelection();
+	}
+	override bool IsGrayed() { return Super.IsGrayed() || Variety() != 2; }
+	override bool Selectable() { return !IsGrayed(); }
+}

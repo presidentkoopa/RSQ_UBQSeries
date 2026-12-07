@@ -73,6 +73,32 @@ OptionValue "RSQGD_Shape"
 	3, "Candle"
 	4, "Hue Drift"
 	5, "Ripple"
+	6, "Shimmer"      // 6..9: Variety's new shapes (zscript/rsqgd/variety.zs), held to its harshness guard
+	7, "Sweep"
+	8, "Sparkle"
+	9, "Neon Buzz"
+}
+OptionValue "RSQGD_Variety"
+{
+	0, "Off"
+	1, "Experimental"
+	2, "My Settings"
+}
+OptionValue "RSQGD_RoomCol"
+{
+	0, "Random"
+	1, "By Texture"
+	2, "Mixed"
+}
+OptionValue "RSQGD_Harmony"
+{
+	0, "Off"
+	1, "Analogous"
+	2, "Complementary"
+	3, "Triad"
+	4, "Split"
+	5, "Mono"
+	6, "Random Scheme"
 }
 OptionValue "RSQGD_CLiquid"
 {
@@ -133,6 +159,22 @@ OptionMenu "RSQGD_Options"
 	Option "Keys and Pickups", "rsqgd_items", "RSQGD_Items"
 	// tip: While a miniboss lives, the map turns its colour and throbs.
 	Option "Boss Tint", "rsqgd_mb", "OnOff"
+	StaticText " "
+	// VARIETY (EXPERIMENTAL build, owner 2026-12-07): decoration only. The five rows show what Experimental uses and are
+	// greyed unless Variety is My Settings (menu.zs RSQGDVOption).
+	StaticText "Variety (Experimental)", 1
+	// tip: Off: the look as before. Experimental: rooms coloured by their textures in one scheme, a slow drift, mixed pulses, sky tint. My Settings: the rows below.
+	Option "Variety", "rsqgd_variety", "RSQGD_Variety"
+	// tip: Each room's colour: at random (as before), from its wall and floor textures, or its texture's hue in the profile's mood.
+	RSQGDVOption "Room Colours", "rsqgd_roomcol", "RSQGD_RoomCol", 2
+	// tip: One colour scheme per map, re-rolled with the colours: analogous, complementary, triad, split, mono, or one at random.
+	RSQGDVOption "Colour Harmony", "rsqgd_harmony", "RSQGD_Harmony", 6
+	// tip: The whole palette's hue sways slowly, like a day and night cycle.
+	RSQGDVOption "Ambient Drift", "rsqgd_drift", "OnOff", 1
+	// tip: Rooms get different pulse shapes, most often the profile's own.
+	RSQGDVOption "Mixed Pulses", "rsqgd_mixpulse", "OnOff", 1
+	// tip: Rooms under the sky take the sky's colour.
+	RSQGDVOption "Sky Tint", "rsqgd_skytint", "OnOff", 1
 	StaticText " "
 	// tip: Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log.
 	Submenu "Test and Debug", "RSQGD_Test"
@@ -213,7 +255,7 @@ OptionMenu "RSQGD_Test"
 	RSQGDCSlider "Ceiling Blue", "rsqgd_ceil_b", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_ceil_mode!=1"
 	// tip: The custom profile's glow strength.
 	RSQGDCSlider "Custom Strength", "rsqgd_c_strength", 0.1, 2.0, 0.05, 2, "rsqgd_profile!=0"
-	// tip: How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift or ripple.
+	// tip: How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift, ripple, shimmer, sweep, sparkle or neon buzz.
 	RSQGDCOption "Pulse", "rsqgd_c_shape", "RSQGD_Shape", "rsqgd_profile!=0"
 	// tip: The custom profile's liquids: their own colour, blended, or the room's colour.
 	RSQGDCOption "Custom Liquids", "rsqgd_c_liquid", "RSQGD_CLiquid", "rsqgd_profile!=0"
@@ -224,10 +266,16 @@ OptionMenu "RSQGD_Test"
 	// tip: The custom ceiling glow's balance.
 	RSQGDCSlider "Ceiling Balance", "rsqgd_c_ceil_gain", 0, 2, 0.1, 1, "rsqgd_profile!=0"
 	// (Hue Drift turns at most 6 a minute whatever this says: nothing flashes, GD9)
-	// tip: Pulses per minute; Hue Drift turns at most 6 a minute.
+	// tip: Pulses per minute; Hue Drift turns at most 6 a minute, and the four new shapes keep to their own gentle limits.
 	RSQGDCSlider "Pulse Speed (/min)", "rsqgd_c_rate", 1, 90, 1, 0, "rsqgd_profile!=0|rsqgd_c_shape==0"
 	// tip: How deep the pulse goes.
 	RSQGDCSlider "Pulse Depth", "rsqgd_c_depth", 0, 1, 0.05, 2, "rsqgd_profile!=0|rsqgd_c_shape==0"
+	StaticText " "
+	StaticText "Variety", 1
+	// tip: Minutes for one slow sway of the Ambient Drift.
+	RSQGDCSlider "Drift Minutes", "rsqgd_drift_min", 1, 30, 1, 0, "rsqgd_variety==0"
+	// tip: How far the Ambient Drift sways round the colour wheel, in degrees; 360 turns all the way.
+	RSQGDCSlider "Drift Range", "rsqgd_drift_range", 30, 360, 30, 0, "rsqgd_variety==0"
 	StaticText " "
 	StaticText "Darkness (DarkDoomZ)", 1
 	// tip: Sets the darkness mode and level to the chosen profile's pairing.

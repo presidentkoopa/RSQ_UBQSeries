@@ -101,6 +101,7 @@ class RSQGD_Handler : EventHandler
 		cThings = B("rsqgd_things", true); cDark = B("rsqgd_darkboost", true); cSplash = B("rsqgd_splash", true);
 		cOwn = I("rsqgd_liquid_own", 1); cHeight = I("rsqgd_height", 64); cBudget = max(16, I("rsqgd_budget", 128));
 		cStrength = F("rsqgd_strength", 1.0);
+		VarietySettings();
 	}
 
 	// ---- counters (debug line) ----
@@ -122,7 +123,8 @@ class RSQGD_Handler : EventHandler
 			"rsqgd_c_floor_mode", "rsqgd_c_ceil_mode", "rsqgd_c_palette", "rsqgd_c_jitter", "rsqgd_c_strength",
 			"rsqgd_c_floor_gain", "rsqgd_c_ceil_gain", "rsqgd_c_shape", "rsqgd_c_rate", "rsqgd_c_depth",
 			"rsqgd_c_liquid", "rsqgd_hazards", "rsqgd_secrets", "rsqgd_things", "rsqgd_things_doors",
-			"rsqgd_things_strength", "rsqgd_reroll", "rsqgd_seed", "rsqgd_items", "rsqgd_guess" };
+			"rsqgd_things_strength", "rsqgd_reroll", "rsqgd_seed", "rsqgd_items", "rsqgd_guess",
+			"rsqgd_variety", "rsqgd_roomcol", "rsqgd_harmony", "rsqgd_drift", "rsqgd_mixpulse", "rsqgd_skytint" };   // variety.zs
 		String s = "";
 		for (int i = 0; i < NAMES.Size(); i++)
 		{
@@ -259,12 +261,14 @@ class RSQGD_Handler : EventHandler
 		deathsSeen = ses ? ses.deaths : 0;
 		lastRollTic = 0;
 		live = true;
+		VarietyMapStart();
 		CacheSettings();
 		RestoreDarkDoomZ();
 		RebuildLook();
 		ScanThings();
 		SpawnLiquidLights();
 		ready = true;
+		VarietyLog();
 		for (int i = 0; i < n; i++) WriteSector(i);
 		sig = Settings();
 		lightSig = LightSample();
@@ -330,13 +334,18 @@ class RSQGD_Handler : EventHandler
 		int gb = I("rsqgd_groupby", 0);
 		bool byTag = gb == 1 || (gb == 0 && (p == 2 || p == 0));
 		int n = group.Size();
+		PickScheme();                              // VARIETY (variety.zs): the map's harmony scheme, from the seed
+		bool vary = fam.Size() == n && (vRoom > 0 || vScheme > 0 || vSky);
 		for (int i = 0; i < n; i++)
 		{
 			int key = byTag ? group[i] : i + 100000;
 			base0[i] = PickColour(look.floorAny, look.floorPal, key, 1);
 			base1[i] = PickColour(look.ceilAny, look.ceilPal, key, 2);
+			if (vary) VarietyColour(i, key);       // texture families, harmony, sky tint
 		}
+		AssignShapes();                            // each room's pulse (the look's own unless Mixed Pulses)
 		if (B("rsqgd_blend", false)) BlendNeighbours();
+		DriftAll();                                // the drift's turned copies (variety.zs)
 	}
 
 	int PickColour(bool any, Array<int> pal, int key, int plane)
@@ -395,6 +404,7 @@ class RSQGD_Handler : EventHandler
 		bool liquidsOn = cLiquids;
 		bool living = cLiving;
 		int b = ceil ? base1[i] : base0[i];
+		if (driftOn) b = ceil ? dbase1[i] : dbase0[i];   // AMBIENT DRIFT: the base turned by the rolling slice (variety.zs)
 		int c = -2;
 		double k = 1, hh = look.height;
 
@@ -466,14 +476,15 @@ class RSQGD_Handler : EventHandler
 				k *= look.strength * (ceil ? look.ceilGain : look.floorGain);
 				// rate = turns per minute; NOTHING FLASHES (GD9, 2026-11-16): the drift at most 6 turns a minute (36 degrees a
 				// second, the most Randomize Current Look gives it), whatever Pulse Speed says (it allows 90: 540 a second)
-				if (look.shape == 4) c = RotHue(c, t * clamp(look.rate, 0.0, HUE_MAX) * 6.0);
-				else if (look.shape > 0)
+				// each room's own shape (variety.zs AssignShapes: the look's, unless Mixed Pulses), the old six exactly as before
+				int sh = shp[i];
+				if (sh == 4) c = RotHue(c, t * clamp(srate[i], 0.0, HUE_MAX) * 6.0);
+				else if (sh > 0)
 				{
-					double x = t * look.rate / 60.0 + (hsh[i] & 255) / 1024.0;
-					if (look.shape == 5) x = t * look.rate / 60.0 - cdist[i] / 1024.0;
-					double w = Wave01(look.shape == 5 ? 1 : look.shape, x);
-					k *= 1 - look.depth + look.depth * w;
-					hh *= 1 - look.depth * 0.3 + look.depth * 0.3 * w;
+					double km, hm;
+					ShapeMul(sh, t, srate[i], sdepth[i], hsh[i], cdist[i], km, hm);
+					k *= km;
+					hh *= hm;
 				}
 			}
 		}
@@ -573,9 +584,16 @@ class RSQGD_Handler : EventHandler
 		if (c != last1[i] || hi != lastH1[i]) { s.SetGlowColor(Sector.ceiling, c); s.SetGlowHeight(Sector.ceiling, h); last1[i] = c; lastH1[i] = hi; writes++; }
 	}
 
+	// a reaction is running (anything in Animating but the rooms' own pulses)
+	bool Reacting()
+	{
+		return mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
+			|| lfEnd + LF_SETTLE > Level.maptime - 2;
+	}
+
 	bool Animating()
 	{
-		return (look && look.shape > 0) || mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
+		return anyShape || mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
 			|| lfEnd + LF_SETTLE > Level.maptime - 2;
 		// (Secret Rooms Shimmer no longer keeps the whole map animating, GD16: its rooms are written with the other
 		// specials, WorldTick)
@@ -625,12 +643,23 @@ class RSQGD_Handler : EventHandler
 		if (tintUntil == now || lfEnd + LF_SETTLE == now) dirty = true;
 
 		bool anim = Animating();
+		// MIXED PULSES (variety.zs): when only some rooms pulse and no reaction is running, a still room near the players
+		// needs no rewrite every tic (its drift comes with the drift's own slice, a change to show with the sweep below, which
+		// skips them too unless something is to show). With one shape for the whole map (Variety off) no room is skipped:
+		// every room pulses, or a reaction is on.
+		bool still = anim && !Reacting();
 		// one budget per tic: two thirds to the rooms near the players (cycling), the rest to the map
 		int left = cBudget;
 		if (anim && nearSet.Size() > 0)
 		{
 			int m = min(nearSet.Size(), cBudget * 2 / 3);
-			for (int k = 0; k < m; k++) { nearCursor = (nearCursor + 1) % nearSet.Size(); WriteSector(nearSet[nearCursor]); }
+			for (int k = 0; k < m; k++)
+			{
+				nearCursor = (nearCursor + 1) % nearSet.Size();
+				int i = nearSet[nearCursor];
+				if (still && shp[i] == 0) continue;
+				WriteSector(i);
+			}
 			left -= m;
 		}
 		// (living liquids only while GITD and Liquids Glow are on, GD16; a switch turned off is written once by Second's dirty)
@@ -643,6 +672,7 @@ class RSQGD_Handler : EventHandler
 			if (flareUntil[i] <= now) flares.Delete(k);
 		}
 		if (waveOn) WaveTick();
+		DriftTick();                               // AMBIENT DRIFT (variety.zs): a rolling slice, when it is on
 		if (dirty || anim)
 		{
 			// still map, a change to show: the whole budget; while something moves, the near rooms carry it and
@@ -650,7 +680,7 @@ class RSQGD_Handler : EventHandler
 			int n = group.Size(), budget = anim ? clamp(n / 16, 8, max(8, left)) : cBudget;
 			for (int k = 0; k < budget && n > 0; k++)
 			{
-				WriteSector(cursor);
+				if (!still || dirty || shp[cursor] != 0) WriteSector(cursor);
 				cursor++;
 				if (cursor >= n) { cursor = 0; if (!anim) { dirty = false; break; } }
 			}
@@ -659,6 +689,7 @@ class RSQGD_Handler : EventHandler
 		writesTic = writes - writesTic;
 		msTic = MSTimeF() - t0;
 		msPeak = max(msPeak, msTic);
+		msSum += msTic; msN++;
 	}
 
 	// a setting moved: the look rebuilt and the map to be written again (Second, once a second; SwitchNow at once)
@@ -717,9 +748,22 @@ class RSQGD_Handler : EventHandler
 		if (I("rsqgd_reroll", 1) == 4 && mins > 0 && Level.maptime - lastRollTic >= mins * 60 * 35) Reroll();
 		CheckKeysHeld();
 		ItemLightsSecond();
+		driftHeld = SequenceBusySynced();         // the drift's clock stops while a sequence owns the glow (variety.zs)
 		if (I("rsqgd_debug", 0) >= 2)
-			Console.Printf("[RSQGD] tic %d: %.3f ms (peak %.3f), %d writes so far this tic, %d total, near %d, lights %d, mb %.2f sm %.2f combo %.2f wave %d profile %s",
-				Level.maptime, msTic, msPeak, writes - writesTic, writes, nearSet.Size(), LiveLights(), mbMix, smMix, combo, waveOn, look.title);
+		{
+			Console.Printf("[RSQGD] tic %d: %.3f ms (peak %.3f, avg %.4f over %d tics), %d writes so far this tic, %d total, near %d, lights %d, mb %.2f sm %.2f combo %.2f wave %d profile %s, drift %.2f deg%s",
+				Level.maptime, msTic, msPeak, msN ? msSum / msN : 0., msN, writes - writesTic, writes, nearSet.Size(), LiveLights(), mbMix, smMix, combo, waveOn, look.title, driftDeg, driftHeld ? " (held)" : "");
+			// the room under each player and its written glow, for the shapes and the drift over time
+			for (int p = 0; p < MAXPLAYERS; p++)
+			{
+				if (!playeringame[p] || !players[p].mo || !players[p].mo.CurSector) continue;
+				let s = players[p].mo.CurSector;
+				int i = s.Index();
+				if (i < shp.Size()) Console.Printf("[RSQGD]  player %d sector %d (%s) shape %d: floor %06X h %.0f ceil %06X h %.0f", p, i, FamName(fam[i]), shp[i],
+					int(s.GetGlowColor(Sector.floor)) & 0xFFFFFF, s.GetGlowHeight(Sector.floor), int(s.GetGlowColor(Sector.ceiling)) & 0xFFFFFF, s.GetGlowHeight(Sector.ceiling));
+			}
+		}
+		msSum = 0; msN = 0;
 	}
 
 	// every plane's liquid kind again (Guess Liquids by Name changed), and the hazard floors that depend on it
@@ -747,6 +791,8 @@ class RSQGD_Handler : EventHandler
 	// a savegame came back: re-roll on a death if that is the setting, and re-write the map once
 	void AfterLoad()
 	{
+		// a save from before Variety (variety.zs) has no per-room tables: worked out now, before anything is written
+		if (fam.Size() != group.Size() || shp.Size() != group.Size()) { VarietyMapStart(); CacheSettings(); RebuildLook(); }
 		let ses = RSQGD_Session(StaticEventHandler.Find("RSQGD_Session"));
 		if (I("rsqgd_reroll", 1) == 2 && ses && ses.deaths != deathsSeen) { deathsSeen = ses.deaths; Reroll(); }
 		for (int i = 0; i < last0.Size(); i++) { last0[i] = NOWRITE; last1[i] = NOWRITE; }
@@ -893,6 +939,7 @@ class RSQGD_Handler : EventHandler
 		else if (e.Name ~== "rsqgd_test_slowmo") testSm = e.Args[0];
 		else if (e.Name ~== "rsqgd_test_flare" && mo) Flare(mo.CurSector.Index(), 0xC0C0C0, 35);
 		else if (e.Name ~== "rsqgd_test_reroll") Reroll();
+		else if (e.Name ~== "rsqgd_test_shapes") TestShapes();    // variety.zs: each shape at its harshest, against the guard
 	}
 
 	// RANDOMIZE CURRENT LOOK (owner 1.0 #23, 11-06: "a truly random option"): not one of the named profiles (that is
@@ -910,13 +957,13 @@ class RSQGD_Handler : EventHandler
 		SetF("rsqgd_c_strength", frandom[RSQGDLook](0.8, 1.6));
 		SetF("rsqgd_c_floor_gain", frandom[RSQGDLook](0.3, 1.5));
 		SetF("rsqgd_c_ceil_gain", frandom[RSQGDLook](0.3, 1.5));
-		int shape = random[RSQGDLook](0, 5);
+		// the four new shapes (variety.zs) are drawn only while Variety is on, so with it Off nothing changes
+		int shape = random[RSQGDLook](0, I("rsqgd_variety", 1) > 0 ? SH_COUNT - 1 : 5);
 		SetI("rsqgd_c_shape", shape);
-		// each pulse shape's rate within the named profiles' own range for it (cycles a minute)
-		static const int RLO[] = { 0, 3, 40, 20, 1, 5 };
-		static const int RHI[] = { 0, 30, 60, 90, 6, 20 };
-		SetF("rsqgd_c_rate", shape == 0 ? 10.0 : double(random[RSQGDLook](RLO[shape], RHI[shape])));
-		SetF("rsqgd_c_depth", shape == 0 ? 0.3 : frandom[RSQGDLook](0.2, 0.6));
+		// each pulse shape's rate within the named profiles' own range for it (cycles a minute; variety.zs RateLo/RateHi,
+		// the new shapes' within their guard), the depth within the guard's
+		SetF("rsqgd_c_rate", shape == 0 ? 10.0 : double(random[RSQGDLook](int(RateLo(shape)), int(RateHi(shape)))));
+		SetF("rsqgd_c_depth", shape == 0 ? 0.3 : frandom[RSQGDLook](0.2, min(0.6, DepthMax(shape))));
 		SetI("rsqgd_c_liquid", random[RSQGDLook](0, 2));
 		SetI("rsqgd_profile", 0);
 		// the cvars written here are read back from the next tics on: the new look is built then (WorldTick)

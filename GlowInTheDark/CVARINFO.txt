@@ -77,3 +77,15 @@ nosave int rsqgd_light_style = 1;        // our lights: 0 Normal, 1 Subdued (dou
 nosave int rsqgd_ddz_mode_saved = -9999; // DarkDoomZ's own mode while another mod's drop darkness held it at Black (put back after)
 nosave int rsqgd_ddz_saved = -9999;      // DarkDoomZ's post-gain while a big moment darkened the map (put back after)
 user int rsqgd_debug = 0;                // 1: a line per map; 2: + a line per second (ms per tic, writes, lights)
+
+// ---- VARIETY (EXPERIMENTAL, branch gitd-variety, owner 2026-12-07; zscript/rsqgd/variety.zs). Scope nosave (owner
+// 2026-12-07: settings must survive loads). Decoration only: nothing here shows gameplay. ----
+nosave int rsqgd_variety = 1;            // 0 Off (the look as before), 1 Experimental (this build's default: the set in
+                                         //   variety.zs VarietySettings), 2 My Settings (the five rows below)
+nosave int rsqgd_roomcol = 0;            // Room Colours: 0 Random (as before), 1 By Texture, 2 Mixed (texture hue, profile's mood)
+nosave int rsqgd_harmony = 0;            // Colour Harmony: 0 Off, 1 Analogous, 2 Complementary, 3 Triad, 4 Split, 5 Mono, 6 Random
+nosave bool rsqgd_drift = false;         // Ambient Drift: the whole palette's hue sways slowly
+nosave int rsqgd_drift_min = 6;          //   minutes for one sway (or one turn)
+nosave int rsqgd_drift_range = 90;       //   degrees of hue it sways across (360: a full turn)
+nosave bool rsqgd_mixpulse = false;      // Mixed Pulses: rooms get different pulse shapes, weighted to the profile's own
+nosave bool rsqgd_skytint = false;       // Sky Tint: sky-ceiling rooms take the sky's colour
