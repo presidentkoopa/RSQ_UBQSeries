@@ -97,22 +97,20 @@ OptionMenu "RSQMB_LDLite"
 	NumberField "Boss Tier 3 Health %", "rsqmb_ldl_bosshealthtier3", 100, 50000, 100 // Default is 7000
 	NumberField "Boss Tier 4 Health %", "rsqmb_ldl_bosshealthtier4", 100, 50000, 100 // Default is 12500
 	NumberField "Boss Tier 5 Health %", "rsqmb_ldl_bosshealthtier5", 100, 50000, 100 // Default is 25000
-	StaticText 	""
-	StaticText 	"Access to other compatible menus through here", 1
-	SubMenu "Yholl Mod Options",		"RSQMB_LDLYholl"
-	SubMenu "Other Mod Options",		"RSQMB_LDLOther"
+	RSQMBLinkIf "Yholl Mod Options",		"RSQMB_LDLYholl"
+	RSQMBLinkIf "Other Mod Options",		"RSQMB_LDLOther"
 }
 
 OptionMenu "RSQMB_LDLYholl"
 {
 	Title "Other Yholl-made Mod menus"
-	SubMenu "DRLA Options",				"RSQMB_LDLDoomRLA"
-	SubMenu "Final Doomer Options",		"RSQMB_LDLFinalDoomer"
+	RSQMBLinkIf "DRLA Options",				"DoomRLA"
+	RSQMBLinkIf "Final Doomer Options",		"FinalDoomer"
 }
 
 OptionMenu "RSQMB_LDLOther"
 {
 	Title "All other compatible Mod menus"
-	SubMenu "Colourful Hell",		"Colourful Hell"
-	SubMenu "Shades of Doom",		"CyanMenu"
+	RSQMBLinkIf "Colourful Hell",		"Colourful Hell"
+	RSQMBLinkIf "Shades of Doom",		"CyanMenu"
 }

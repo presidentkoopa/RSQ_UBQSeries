@@ -291,12 +291,14 @@ class RSQMB_LDLPenta : Actor
 class RSQMB_LDLHandler : EventHandler
 {
 	int initAt, nextAt;
+	bool standDown;   // LegenDoom itself is loaded: nothing here runs
 	override void WorldLoaded(WorldEvent e)
 	{
-		initAt = 0; nextAt = 0;
+		initAt = 0; nextAt = 0; standDown = false;
 		if (!RSQMB_LDL.On()) return;
 		if (RSQMB_LDL.LegenDoomHere())
 		{
+			standDown = true;
 			if (RSQMB_LDL.CI("rsqmb_ldl_legendarydebug", 0) || RSQMB_LDL.CI("rsqmb_debug", 0)) Console.Printf("RSQMB LegenDoom Lite: LegenDoom is loaded, standing down");
 			return;
 		}
@@ -320,6 +322,10 @@ class RSQMB_LDLHandler : EventHandler
 				nextAt = now + 35 * max(1, RSQMB_LDL.CI("rsqmb_ldl_legendarynightimer", 60));
 			}
 		}
+		// LEGENDARIES OVER TIME TURNED ON MID-MAP (2026-12-07, owner: "why don't the options work?"): his timer was set only
+		// as the map began, so the row did nothing until the next map. Asked once a second while no timer runs.
+		if (nextAt == 0 && initAt == 0 && !standDown && now % 35 == 17 && RSQMB_LDL.On() && RSQMB_LDL.CI("rsqmb_ldl_legendarynightmare", 0))
+			nextAt = now + 35 * max(1, RSQMB_LDL.CI("rsqmb_ldl_legendarynightimer", 60));
 	}
 	void Choose()
 	{

@@ -49,6 +49,11 @@ class champion_CHExtra : EventHandler
 		{
 		ch_extra = champion_Static.champion_ReturnCVAR("champion_CHextra");
 		}
+	// RSQ (2026-12-07): read again once a second, so Colourblind Icons changed mid-map (or after a load) holds now
+	override void WorldTick()
+		{
+		if (level.maptime % TICRATE == 1) ch_extra = champion_Static.champion_ReturnCVAR("champion_CHextra");
+		}
 
 	override void WorldThingSpawned(WorldEvent e)
 		{
@@ -257,11 +262,47 @@ class champion_Handler : EventHandler
 	
 	int mutationchance;
 	
+	// RSQ (2026-12-07, owner: "why don't the options work?"): Mikk read his options once, when the map began
+	// (WorldLoaded), so a row changed in the menu did nothing until the next map; and after a savegame load (QZD runs
+	// no WorldLoaded for a handler saved with the level) not even then. Now they are read again once a second
+	// (champion_ReadOptions): a Champion that spawns after a change gets it, and Particles, Item Bundles, Icon Size and
+	// Icon Alpha reach the Champions already alive. The weights are rebuilt only when one has changed. What a Champion
+	// was made with at its spawn (its colour, its icon, its mutation) stays.
+	int optSig;   // champion_WeightSig() at the last build
 	override void WorldLoaded(WorldEvent e)
 		{
-		champion_BuildWeightedArray();
-		champion_BuildMutationArray();
-		
+		champion_ReadOptions(true);
+		}
+
+	override void WorldTick()
+		{
+		if (level.maptime % TICRATE == 1) champion_ReadOptions(false);
+		}
+
+	// the weights and the forced type, folded into one number that changes when any of them does
+	int champion_WeightSig()
+		{
+		int sig = champion_static.champion_ReturnCVAR("champion_debug_forced") + 1;
+		for (int i = 0; i < champion_WeightVars_Colours.Size(); i++) sig = sig * 31 + champion_Static.champion_ReturnCVAR(champion_WeightVars_Colours[i]);
+		for (int i = 0; i < champion_WeightVars_Mutations.Size(); i++) sig = sig * 31 + champion_Static.champion_ReturnCVAR(champion_WeightVars_Mutations[i]);
+		return sig;
+		}
+
+	void champion_ReadOptions(bool first)
+		{
+		int sig = champion_WeightSig();
+		if (first || sig != optSig)
+			{
+			optSig = sig;
+			// cleared first: built again on a hub map or a second WorldLoaded, his arrays only grew
+			champion_WeightedColours.Clear();
+			champion_WeightedMutations.Clear();
+			champion_BuildWeightedArray();
+			champion_BuildMutationArray();
+			}
+		bool wasParticles = particles, wasBundles = bundles;
+		double wasScale = icon_scale, wasAlpha = icon_alpha;
+
 		colours 		= champion_Static.champion_ReturnCVAR("champion_Colours");
 		icons 			= champion_Static.champion_ReturnCVAR("champion_Icons");
 		particles 		= champion_Static.champion_ReturnCVAR("champion_Particles");
@@ -279,12 +320,38 @@ class champion_Handler : EventHandler
 			ld_boost	= champion_Static.champion_ReturnCVAR("champion_Booster");
 			ld_additive = champion_Static.champion_ReturnCVAR("LD_legendarynightmare");
 			}
+		else
+			{
+			// RSQ (2026-12-07): read again now, so LegenDoom Champions turned off mid-map stops what it started
+			legend = ld_dormant = ld_boost = ld_additive = false;
+			}
 		
 		icon_scale	= champion_Static.champion_ReturnCVARFloat("champion_IconScale");
 		icon_alpha	= champion_Static.champion_ReturnCVARFloat("champion_IconAlpha");
 		
 		ice_trans 	= champion_Static.champion_ReturnCVARFloat("champion_IceColour") ? "champion_Ice" : "Ice";
 		
+		
+		if (first) return;
+		if (particles != wasParticles || bundles != wasBundles)
+			{
+			let it = ThinkerIterator.Create("champion_BaseController", Thinker.STAT_DEFAULT);
+			champion_BaseController c;
+			while (c = champion_BaseController(it.Next())) { c.particles = particles; c.bundles = bundles; c.icon_scale = icon_scale; c.icon_alpha = icon_alpha; }
+			}
+		if (icon_scale != wasScale || icon_alpha != wasAlpha)
+			{
+			// his icon: 0.75 x Icon Size, a Hybrid's two x0.75 again (champion_Icon.PostBeginPlay); VisualRewards hides it
+			// with bINVISIBLE, left as it is
+			let it = ThinkerIterator.Create("champion_Icon");
+			champion_Icon ic;
+			while (ic = champion_Icon(it.Next()))
+				{
+				double sc = 0.75 * icon_scale * ((ic.primary || ic.secondary) ? 0.75 : 1.0);
+				ic.scale = (sc, sc);
+				ic.alpha = icon_alpha;
+				}
+			}
 		}
 		
 	override void PlayerEntered(playerEvent e)

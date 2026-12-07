@@ -1,66 +1,73 @@
 // RSQ_Miniboss settings. What each does (the menu carries no notes):
-server bool   rsqmb_enabled       = true;   // BOSSFIGHTS: the meter fills and a called-in miniboss fight arrives (bossfight.zs)
-server float  rsqmb_bf_speed      = 1.0;    // Meter Speed: x on everything that fills the meter
-server bool   rsqmb_bf_callin     = true;   // Call It In: Use on the gold Start Fight card calls a full meter's Bossfight in; the watch check does not (2026-11-27, owner: "disable use on watch check so we ONLY use on Start Fight (if call it in is on)") (off: it only comes by itself)
-server int    rsqmb_bf_auto       = 60;     // seconds after the meter filled that it comes by itself (0: only when called)
-server int    rsqmb_bf_first      = 60;     // never in a map's first seconds
-server int    rsqmb_bf_cooldown   = 90;     // seconds after one began before the next may come
-server int    rsqmb_bf_cap1       = 1;      // most Bossfights a map (owner 2026-11-25: "limit minibosses to one per map?"; renamed from rsqmb_bf_cap, 2, so a saved 2 does not hold)
-server int    rsqmb_bf_minhp      = 40;     // it waits while your health is under this
-server int    rsqmb_bf_busy       = 3;      // it waits while more awake monsters than this are after you within 1536
-server bool   rsqmb_bf_ignore     = false;  // Ignore Spawn Restrictions (owner 11-06): a due Bossfight comes regardless of Too Early, Low Health, Near Exit, Too Busy and No Room (bossfight.zs Guard / PlanArrival)
-server float  rsqmb_bf_near       = 384;    // the arrival spot: at least this far from you (map units; 32 = 1 m)
-server float  rsqmb_bf_far        = 1024;   // and at most this far
-server float  rsqmb_bf_exit       = 768;    // it waits within this of an exit line
-server float  rsqmb_bf_slow       = 4.0;    // seconds of RSQ SlowMo for the landing (0: none; at most 5). 4 since the staggered arrival (2026-11-09: the thralls one by one, then the miniboss, all inside it)
-server float  rsqmb_bf_style      = 0.25;   // meter points a RSQ Score style point
-server float  rsqmb_bf_xp         = 0.2;    // meter points a Gun Bonsai XP point
-server int    rsqmb_bf_from       = 2;      // Bossfight Meter Fills From: 0 Score (style), 1 Gun Bonsai (XP), 2 Both; kills, chains and time always (owner 11-05)
+// SCOPE nosave, NOT server (2026-12-07, owner: "why don't the options work?"). A server cvar is game state: a savegame
+// carries its value and loading the save puts it back (rig l6_savecv: Thralls set to 7 in the menu, a save made at 5
+// loaded, Thralls read 5 again). So a setting changed in the menu was undone by the next load, a death's reload included.
+// nosave keeps the menu's value through every load and is still written to the config (rig l6_nosave), and play code
+// reads it as before (CVar.FindCVar). Kept server: game state and the rows other lanes own (rsqmb_rank*, the kiosk's,
+// rsqmb_tierup, rsqmb_ex_force). The config keeps a nosave cvar in its own section, so a value saved under the old
+// scope is not carried over: each changed setting starts once from its default.
+nosave bool   rsqmb_enabled       = true;   // BOSSFIGHTS: the meter fills and a called-in miniboss fight arrives (bossfight.zs)
+nosave float  rsqmb_bf_speed      = 1.0;    // Meter Speed: x on everything that fills the meter
+nosave bool   rsqmb_bf_callin     = true;   // Call It In: Use on the gold Start Fight card calls a full meter's Bossfight in; the watch check does not (2026-11-27, owner: "disable use on watch check so we ONLY use on Start Fight (if call it in is on)") (off: it only comes by itself)
+nosave int    rsqmb_bf_auto       = 60;     // seconds after the meter filled that it comes by itself (0: only when called)
+nosave int    rsqmb_bf_first      = 60;     // never in a map's first seconds
+nosave int    rsqmb_bf_cooldown   = 90;     // seconds after one began before the next may come
+nosave int    rsqmb_bf_cap1       = 1;      // most Bossfights a map (owner 2026-11-25: "limit minibosses to one per map?"; renamed from rsqmb_bf_cap, 2, so a saved 2 does not hold)
+nosave int    rsqmb_bf_minhp      = 40;     // it waits while your health is under this
+nosave int    rsqmb_bf_busy       = 3;      // it waits while more awake monsters than this are after you within 1536
+nosave bool   rsqmb_bf_ignore     = false;  // Ignore Spawn Restrictions (owner 11-06): a due Bossfight comes regardless of Too Early, Low Health, Near Exit, Too Busy and No Room (bossfight.zs Guard / PlanArrival)
+nosave float  rsqmb_bf_near       = 384;    // the arrival spot: at least this far from you (map units; 32 = 1 m)
+nosave float  rsqmb_bf_far        = 1024;   // and at most this far
+nosave float  rsqmb_bf_exit       = 768;    // it waits within this of an exit line
+nosave float  rsqmb_bf_slow       = 4.0;    // seconds of RSQ SlowMo for the landing (0: none; at most 5). 4 since the staggered arrival (2026-11-09: the thralls one by one, then the miniboss, all inside it)
+nosave float  rsqmb_bf_style      = 0.25;   // meter points a RSQ Score style point
+nosave float  rsqmb_bf_xp         = 0.2;    // meter points a Gun Bonsai XP point
+nosave int    rsqmb_bf_from       = 2;      // Bossfight Meter Fills From: 0 Score (style), 1 Gun Bonsai (XP), 2 Both; kills, chains and time always (owner 11-05)
 // (rsqmb_bf_tier_from and rsqmb_bf_tier_score, unused since 2026-11-16 when the world tier took over a fight's tier, cut 2026-11-16)
-server bool   rsqmb_bf_graves     = false;  // Graves Rise (owner 11-06): with Legion of Bones + RSQ Graveyards, a Bossfight calling in wakes the tombstones (bossfight.zs Graves)
-server int    rsqmb_bf_graves_chance = 30;  // Graves Rise Chance (owner 2026-11-27: "i need these rising graves to be random ... not all the time"): % of fights that land with Graves Rise on that wake them, rolled at each landing, no tell
-server int    rsqmb_bf_graves_mode = 0;     // Graves Rise Mode (owner 11-10): 0 One Per Stone (map), 1 One Per Stone (radius), 2 Thralls Per Stone (map), 3 Thralls Per Stone (radius)
-server float  rsqmb_bf_graves_radius = 1024; // ...that radius, map units (32 = 1 m)
+nosave bool   rsqmb_bf_graves     = false;  // Graves Rise (owner 11-06): with Legion of Bones + RSQ Graveyards, a Bossfight calling in wakes the tombstones (bossfight.zs Graves)
+nosave int    rsqmb_bf_graves_chance = 30;  // Graves Rise Chance (owner 2026-11-27: "i need these rising graves to be random ... not all the time"): % of fights that land with Graves Rise on that wake them, rolled at each landing, no tell
+nosave int    rsqmb_bf_graves_mode = 0;     // Graves Rise Mode (owner 11-10): 0 One Per Stone (map), 1 One Per Stone (radius), 2 Thralls Per Stone (map), 3 Thralls Per Stone (radius)
+nosave float  rsqmb_bf_graves_radius = 1024; // ...that radius, map units (32 = 1 m)
 user   bool   rsqmb_bf_hud        = true;   // the meter on the HUD
 user   float  rsqmb_bf_hud_size   = 1.5;    // its size
-server int    rsqmb_thralls       = 3;      // thralls per miniboss (1-8)
+nosave int    rsqmb_thralls       = 3;      // thralls per miniboss (1-8)
 // CUT 2026-11-12 (owner): the classic pick at level load and its rsqmb_classic, rsqmb_per_map, rsqmb_map_chance, rsqmb_radius.
-server bool   rsqmb_legend_thralls = true;  // with LegenDoom: every thrall is made legendary (owner 11-10); off: a Bossfight's thralls get the plain health boost
-server bool   rsqmb_inherit       = true;   // the miniboss inherits its thralls' powers
-server int    rsqmb_inherit_max   = 5;      // most distinct powers inherited (legendary not counted)
-server int    rsqmb_lives         = 3;      // lives in all (3 = it dies on the third)
+nosave bool   rsqmb_legend_thralls = true;  // with LegenDoom: every thrall is made legendary (owner 11-10); off: a Bossfight's thralls get the plain health boost
+nosave bool   rsqmb_inherit       = true;   // the miniboss inherits its thralls' powers
+nosave int    rsqmb_inherit_cap   = 5;      // most distinct powers inherited (legendary not counted). Was rsqmb_inherit_max, whose old default 4 was read as 5 so a saved 4 would not hold, which made the menu's 4 do nothing; renamed instead (2026-12-07), as rsqmb_bf_cap1 was
+nosave int    rsqmb_lives         = 3;      // lives in all (3 = it dies on the third)
 // THE FIGHT (fight.zs; owner 2026-11-17: living thralls cut the Boss's damage, the original's rule). Gone 2026-11-09:
 // rsqmb_shield, rsqmb_invuln_bonus, rsqmb_revive, rsqmb_slow, rsqmb_slow_chain, rsqmb_slow_max. Gone 2026-11-17 (owner):
 // rsqmb_tier_mapwide and rsqmb_tier_life (the shield segments' windows and their tier-ups; nothing in a fight changes colour),
 // rsqmb_greed and rsqmb_rage_speed (the greed rule), rsqmb_fx_density and rsqmb_fx_range (the original's art is drawn whole).
-server float  rsqmb_invuln        = 5.0;    // seconds invulnerable after a lost life (the original's FIRE ring)
-server int    rsqmb_slow_depth    = -1;     // world speed % of the landing's slow motion when Landing At Slowest is off; -1 = RSQ_SlowMo's own (rsm_depth)
-server bool   rsqmb_bf_slowest    = true;   // Landing At Slowest (owner 11-09): the landing slow-mo at SlowMo's slowest (0.05), not Slow Depth
-server bool   rsqmb_bf_dark       = true;   // Landing In The Dark (owner 11-09): RSQ Glow In The Dark holds DarkDoomZ at DarkDoom Black through the landing
-server bool   rsqmb_bf_music      = true;   // Bossfight Music (2026-11-09): the owner's track over the fight (RSQ VisualRewards' scene music; its Scene Music row turns it off per player)
-server bool   rsqmb_score         = true;   // push awards to RSQ_Score
+nosave float  rsqmb_invuln        = 5.0;    // seconds invulnerable after a lost life (the original's FIRE ring)
+nosave int    rsqmb_slow_depth    = -1;     // world speed % of the landing's slow motion when Landing At Slowest is off; -1 = RSQ_SlowMo's own (rsm_depth)
+nosave bool   rsqmb_bf_slowest    = true;   // Landing At Slowest (owner 11-09): the landing slow-mo at SlowMo's slowest (0.05), not Slow Depth
+nosave bool   rsqmb_bf_dark       = true;   // Landing In The Dark (owner 11-09): RSQ Glow In The Dark holds DarkDoomZ at DarkDoom Black through the landing
+nosave bool   rsqmb_bf_music      = true;   // Bossfight Music (2026-11-09): the owner's track over the fight (RSQ VisualRewards' scene music; its Scene Music row turns it off per player)
+nosave bool   rsqmb_score         = true;   // push awards to RSQ_Score
 server bool   rsqmb_tierup        = true;   // the Boss fight's colour step: a Boss won is one colour up, a Boss lost one down (tierup.zs; with Rank on, from Rank's colour). No menu row since 2026-11-24 (owner: "it seems pointless"): it is how Rank moves on a Boss, not a rule of its own
 // THE ARRIVAL, AROUND YOU (design/BOSS_REWORK.md 2, 2026-11-23; arrival2.zs). Code only, not run.
-server int    rsqmb_arrival       = 1;      // Arrival: 1 Around You (the thralls land round you, at your sides and behind, each spot marked first, each live at once; only the Boss has a short invulnerable landing), 0 Classic (every one in front, held and invulnerable through a 5 s charge, as before)
-server float  rsqmb_arr_stage     = 3.0;    // Around You: seconds of the stage turn (the landing's slow motion and dark; owner 2026-11-22 23:2x: "around 3 s, slow motion kept"; at most 5). Classic keeps Landing Slow Motion (rsqmb_bf_slow)
-server float  rsqmb_arr_ring_min  = 400;    // Around You: the thralls' ring round you, nearest (map units; 400-700: owner 2026-11-23 03:58)
-server float  rsqmb_arr_ring_max  = 700;    // ...farthest
-server float  rsqmb_arr_front     = 60;     // Around You: no thrall within this many degrees either side of where you face (they come at your sides and behind)
-server float  rsqmb_arr_step_min  = 0.5;    // Around You: seconds between one thrall's landing and the next, at least (section 2: 0.5-1 s)
-server float  rsqmb_arr_step_max  = 1.0;    // ...at most
-server float  rsqmb_arr_mark      = 0.75;   // Around You: seconds a thrall's landing spot is marked (its crosshair flying together on it, a sound from there) before it lands
-server float  rsqmb_arr_bossinv   = 1.5;    // Around You: seconds the Boss stays invulnerable and still once it has landed (the only one that does)
+nosave int    rsqmb_arrival       = 1;      // Arrival: 1 Around You (the thralls land round you, at your sides and behind, each spot marked first, each live at once; only the Boss has a short invulnerable landing), 0 Classic (every one in front, held and invulnerable through a 5 s charge, as before)
+nosave float  rsqmb_arr_stage     = 3.0;    // Around You: seconds of the stage turn (the landing's slow motion and dark; owner 2026-11-22 23:2x: "around 3 s, slow motion kept"; at most 5). Classic keeps Landing Slow Motion (rsqmb_bf_slow)
+nosave float  rsqmb_arr_ring_min  = 400;    // Around You: the thralls' ring round you, nearest (map units; 400-700: owner 2026-11-23 03:58)
+nosave float  rsqmb_arr_ring_max  = 700;    // ...farthest
+nosave float  rsqmb_arr_front     = 60;     // Around You: no thrall within this many degrees either side of where you face (they come at your sides and behind)
+nosave float  rsqmb_arr_step_min  = 0.5;    // Around You: seconds between one thrall's landing and the next, at least (section 2: 0.5-1 s)
+nosave float  rsqmb_arr_step_max  = 1.0;    // ...at most
+nosave float  rsqmb_arr_mark      = 0.75;   // Around You: seconds a thrall's landing spot is marked (its crosshair flying together on it, a sound from there) before it lands
+nosave float  rsqmb_arr_bossinv   = 1.5;    // Around You: seconds the Boss stays invulnerable and still once it has landed (the only one that does)
 // CAMPING IS PRESSURED (design/BOSS_REWORK.md 4, 2026-11-23; camp.zs). Code only, not run.
-server bool   rsqmb_camp          = true;   // Camping Pressure: while a fight is on, staying put sends the nearest living thrall straight at you (with its roar from where it is)
-server float  rsqmb_camp_secs     = 8;      // ...after this many seconds within the radius (2-60)
-server float  rsqmb_camp_radius   = 128;    // ...of one spot, map units (32 = 1 m; 32-1024)
+nosave bool   rsqmb_camp          = true;   // Camping Pressure: while a fight is on, staying put sends the nearest living thrall straight at you (with its roar from where it is)
+nosave float  rsqmb_camp_secs     = 8;      // ...after this many seconds within the radius (2-60)
+nosave float  rsqmb_camp_radius   = 128;    // ...of one spot, map units (32 = 1 m; 32-1024)
 // COUNTS AS A BOSS (owner 2026-11-03): a miniboss never gets the engine's BOSS flag; it counts as a boss only here.
-server bool   rsqmb_boss_rewards   = true;  // RSQ VisualRewards' Kill Rewards: the boss fountain (x rsqgb_kr_boss) and always drops
-server bool   rsqmb_boss_ldhealth  = true;  // made legendary by Miniboss: the HIGHER of LegenDoom's boss and normal legendary health
-server bool   rsqmb_boss_roar      = false; // its sight and death sounds at full volume across the map (FULLVOLSEE / FULLVOLDEATH)
-server bool   rsqmb_boss_nomorph   = false; // can't be morphed (DONTMORPH)
-server bool   rsqmb_boss_noyank    = true;  // RSQ Grapple's and RSQ Whip's yank / throw refuse it (the line pulls you to it, as a boss)
-server bool   rsqmb_boss_noheadlock = true; // RSQ Melee's headlock refuses it
+nosave bool   rsqmb_boss_rewards   = true;  // RSQ VisualRewards' Kill Rewards: the boss fountain (x rsqgb_kr_boss) and always drops
+nosave bool   rsqmb_boss_ldhealth  = true;  // made legendary by Miniboss: the HIGHER of LegenDoom's boss and normal legendary health
+nosave bool   rsqmb_boss_roar      = false; // its sight and death sounds at full volume across the map (FULLVOLSEE / FULLVOLDEATH)
+nosave bool   rsqmb_boss_nomorph   = false; // can't be morphed (DONTMORPH)
+nosave bool   rsqmb_boss_noyank    = true;  // RSQ Grapple's and RSQ Whip's yank / throw refuse it (the line pulls you to it, as a boss)
+nosave bool   rsqmb_boss_noheadlock = true; // RSQ Melee's headlock refuses it
 user   bool   rsqmb_fx            = true;   // the original Minibosses!' art: the thrall links and markers, the FIRE ring, the bursts (off: hidden)
 // BOSS EFFECTS (owner 2026-11-22: "the arrival of the miniboss and its thralls, the legendoom lighting effect and some of the
 // miniboss visuals are a hit on my pc ... i like the sprites and the lights but maybe i dont need so many of them"): 0 Light
@@ -71,11 +78,11 @@ user   bool   rsqmb_fx            = true;   // the original Minibosses!' art: th
 // fallback bursts, and LegenDoom's legendary after-images (a ghost and its flicker light spawned every tic on every
 // transformed legendary: LegenDoom's own, not editable) cut to two tics in four, every legendary's. A server setting: what
 // is spawned is the same on every machine.
-server int    rsqmb_bossfx        = 0;
-server noarchive bool rsqmb_debug = false;  // console lines for every rule as it fires
+nosave int    rsqmb_bossfx        = 0;
+nosave noarchive bool rsqmb_debug = false;  // console lines for every rule as it fires
 server noarchive string rsqmb_ex_force = "";   // TEST: the Big Boss class to call (empty: the usual pick)
 user bool     rsqmb_wristcard     = true;   // Start Fight Card (owner 11-12; inside the off-hand wrist from 11-15, "like looking at pulse"): always shown when you turn the inside of the off wrist to your eyes, grey until the fight can be called (and always with Call It In off, 2026-11-27), gold then; Use on the gold card calls the fight in
-server int     rsqmb_champ_was     = -2;     // Champions' own Override Chance while an arrival forces it to 256 (bossfight.zs ChampForce); -2: not held
+nosave int    rsqmb_champ_was     = -2;     // Champions' own Override Chance while an arrival forces it to 256 (bossfight.zs ChampForce); -2: not held. nosave as champion_OverrideChance is, so the two never part over a load (handler.zs ChampGuard)
 // THE BOSS KIOSK (design/KIOSK.md, owner 2026-11-16; kiosk.zs): a Boss win drops it in place of its one legendary weapon
 // (with BD22 VR Reloaded and LegenDoom, and RSQ Score's gold); three legendaries priced in gold, LUCKY for a Score life.
 server bool   rsqmb_kiosk          = true;   // Boss Kiosk
@@ -92,189 +99,189 @@ server int    rsqmb_kiosk_choices  = 3;      // Kiosk Choices (owner 2026-12-07,
 // THE BIG BOSS (owner 2026-11-16 08:40; bigboss.zs, design/BIG_BOSS.md): the Big Boss bar beside the Boss meter fills 25% for
 // every Boss won; full, an EX-tier monster of RSQ Monsters comes with thralls (the Boss fight's machinery: called in, or by
 // itself after Arrives By Itself), and its kiosk has five offers, all Epic.
-server bool   rsqmb_ex             = true;   // Big Boss: the Big Boss bar and its fight (off: no bar, nothing fills, no Big Boss)
+nosave bool   rsqmb_ex             = true;   // Big Boss: the Big Boss bar and its fight (off: no bar, nothing fills, no Big Boss)
 // THE BIG BOSS FIX (design/BOSS_REWORK.md 9, owner 2026-11-23; bigfix.zs). Code only, not run. A Big Boss comes alone (no thralls).
-server float  rsqmb_big_ttk       = 60;     // Big Boss Time to Kill: seconds of your own recent damage each life's health is worth (owner 2026-11-23 03:58: 60 s per life; 30-180); never under its spawn health x 0.5
-server float  rsqmb_big_actinv    = 2.0;    // Big Boss Act Change: seconds invulnerable after it loses a life (a Boss: rsqmb_invuln)
-server float  rsqmb_big_dpswin    = 180;    // your damage per second is measured over this many seconds of fighting (time you are dealing damage; 30-900)
-server float  rsqmb_big_dpsmin    = 10;     // under this many seconds of fighting measured: too little to judge, a life is the monster's spawn health (1-120)
+nosave float  rsqmb_big_ttk       = 60;     // Big Boss Time to Kill: seconds of your own recent damage each life's health is worth (owner 2026-11-23 03:58: 60 s per life; 30-180); never under its spawn health x 0.5
+nosave float  rsqmb_big_actinv    = 2.0;    // Big Boss Act Change: seconds invulnerable after it loses a life (a Boss: rsqmb_invuln)
+nosave float  rsqmb_big_dpswin    = 180;    // your damage per second is measured over this many seconds of fighting (time you are dealing damage; 30-900)
+nosave float  rsqmb_big_dpsmin    = 10;     // under this many seconds of fighting measured: too little to judge, a life is the monster's spawn health (1-120)
 // (rsqmb_ex_keep cut 2026-11-16: a savegame load restores the server cvars, so it could not carry the bar through one; bigboss.zs RSQMB_ExKeep)
 // RANK AND THE DIRECTOR (design/BOSS_REWORK.md 1, Phase C; rank.zs, 2026-11-23). Rank 0-100 is the game's difficulty and
 // writes RSQ Monsters' World Tier (every 8 points a colour). Off: the World Tier alone, as before.
 server bool   rsqmb_rank_on        = true;   // Difficulty: Rank (on) or World Tier (off)
 server bool   rsqmb_rank_ceiling   = true;   // Rank Ceiling (owner 2026-11-25): the map sets how high Rank may go, Common on the first to Red (tier 10) on the second-to-last; play moves it in a window of three colours under (rank.zs)
-server float  rsqmb_power_step     = 0.10;   // Your Damage a Colour (owner 2026-11-25): every player's damage + this for each colour of the World Tier above Common (power.zs)
-server float  rsqmb_comeback_mult  = 1.5;    // Comeback Damage: a REVENGE or a REVIVE multiplies your damage by this...
-server float  rsqmb_comeback_secs  = 10;     // ...for this many seconds (0: none)
+nosave float  rsqmb_power_step     = 0.10;   // Your Damage a Colour (owner 2026-11-25): every player's damage + this for each colour of the World Tier above Common (power.zs)
+nosave float  rsqmb_comeback_mult  = 1.5;    // Comeback Damage: a REVENGE or a REVIVE multiplies your damage by this...
+nosave float  rsqmb_comeback_secs  = 10;     // ...for this many seconds (0: none)
 server float  rsqmb_rank           = -1.0;   // the Rank itself (a savegame holds it; -1: starts from the World Tier as it stands)
 server float  rsqmb_rank_start     = 0.0;    // a new game starts at this Rank (and its World Tier colour): rank.zs RSQMB_RankNewGame
 server float  rsqmb_rank_life_won  = 4.0;    // a Score life earned: Rank + this (half a colour)
 server float  rsqmb_rank_life_lost = 8.0;    // a Score life lost: Rank - this (a colour)
 // TOUGHER BOSS FIGHTS (owner 2026-11-23 09:13, picked "Boss life by time"; bigfix.zs)
-server bool   rsqmb_boss_ttk_on    = true;   // a Boss's life lasts about rsqmb_boss_ttk of the players' own damage (never under its own health)
-server float  rsqmb_boss_ttk       = 20.0;   // ...seconds a life
-server float  rsqmb_thrall_hp      = 1.5;    // thralls' health x this at Rank 0...
-server float  rsqmb_thrall_hp_top  = 2.0;    // ...rising to x this at Rank 100
-server bool   rsqmb_boss_actup     = true;   // a Boss steps up each life: a colour up (bar, glow, light), faster, fresh thralls
-server float  rsqmb_boss_act_speed = 0.15;   // ...+this share of its speed each life
-server int    rsqmb_boss_act_thralls = 1;    // ...this many fresh thralls each life
+nosave bool   rsqmb_boss_ttk_on    = true;   // a Boss's life lasts about rsqmb_boss_ttk of the players' own damage (never under its own health)
+nosave float  rsqmb_boss_ttk       = 20.0;   // ...seconds a life
+nosave float  rsqmb_thrall_hp      = 1.5;    // thralls' health x this at Rank 0...
+nosave float  rsqmb_thrall_hp_top  = 2.0;    // ...rising to x this at Rank 100
+nosave bool   rsqmb_boss_actup     = true;   // a Boss steps up each life: a colour up (bar, glow, light), faster, fresh thralls
+nosave float  rsqmb_boss_act_speed = 0.15;   // ...+this share of its speed each life
+nosave int    rsqmb_boss_act_thralls = 1;    // ...this many fresh thralls each life
 server float  rsqmb_rank_speed     = 1.0;    // how fast play moves it (a Boss won or lost is always one colour); 1: a perfect map's kills are a colour (rank.zs RANK_MAP_KILLS, 2026-12-07)
 user   bool   rsqmb_rank_hud       = true;   // "RANK nn" in its colour under the Boss meter
-server bool   rsqmb_dir            = true;   // the director: holds a called fight while it is hot, sooner when coasting, relax after
-server int    rsqmb_dir_hold       = 6;      // at most this many seconds it holds a fight (never a Start Fight card call)
-server int    rsqmb_dir_relax      = 20;     // seconds of relax after a fight: no meter fill, monsters fire less from range
+nosave bool   rsqmb_dir            = true;   // the director: holds a called fight while it is hot, sooner when coasting, relax after
+nosave int    rsqmb_dir_hold       = 6;      // at most this many seconds it holds a fight (never a Start Fight card call)
+nosave int    rsqmb_dir_relax      = 20;     // seconds of relax after a fight: no meter fill, monsters fire less from range
 
 // THE TELEGRAPHED ATTACK (design/BOSS_REWORK.md 3; telegraph.zs; code only, not run 2026-11-23): every N s a Boss winds up its
 // big attack (it roars, the room goes red, weak points with our crosshairs); break them all in the wind-up: BREAK!, it
 // staggers and takes extra damage; miss: the attack fires (visible, dodgeable). N 20 s at World Tier 1 to 10 s at 13 (owner
 // 2026-11-22 23:2x "20 s at low rank, down to 10 s at high rank"; World Tier stands in for Rank until Rank is built).
-server bool   rsqmb_tell            = true;   // Telegraphed Attack (off: no wind-ups, no weak points, no BREAK!)
-server float  rsqmb_tell_slow       = 20.0;   // N at the lowest World Tier (1), seconds
-server float  rsqmb_tell_fast       = 10.0;   // N at the top World Tier (13), seconds
-server float  rsqmb_tell_windup     = 3.0;    // the wind-up: seconds to break every weak point
-server float  rsqmb_tell_act_sooner = 0.15;   // each act (life) after the first: N x (1 - this x (act - 1)), at least 0.3 N
-server float  rsqmb_tell_act_harder = 0.25;   // ...and its attack x (1 + this x (act - 1))
-server float  rsqmb_tell_dmg        = 15.0;   // one hit of a big attack at World Tier 1
-server float  rsqmb_tell_dmg_tier   = 0.06;   // +this x the hit for each World Tier above 1
-server float  rsqmb_tell_dmg_big    = 1.5;    // a Big Boss's big attack x this
-server int    rsqmb_tell_attack     = 0;      // a Boss's big attack: 0 by its kind (a gunner the beam; heavy or no missile the ring; else the fan), 1 Fan, 2 Ring, 3 Beam
-server bool   rsqmb_tell_red        = true;   // Red Room: the room's glow, a red light on the Boss and a short red fade on your view while it winds up
-server int    rsqmb_wp_hp           = 40;     // health of a Boss's weak point (any player attack). 2026-11-27 (owner: fights drag, the
+nosave bool   rsqmb_tell            = true;   // Telegraphed Attack (off: no wind-ups, no weak points, no BREAK!)
+nosave float  rsqmb_tell_slow       = 20.0;   // N at the lowest World Tier (1), seconds
+nosave float  rsqmb_tell_fast       = 10.0;   // N at the top World Tier (13), seconds
+nosave float  rsqmb_tell_windup     = 3.0;    // the wind-up: seconds to break every weak point
+nosave float  rsqmb_tell_act_sooner = 0.15;   // each act (life) after the first: N x (1 - this x (act - 1)), at least 0.3 N
+nosave float  rsqmb_tell_act_harder = 0.25;   // ...and its attack x (1 + this x (act - 1))
+nosave float  rsqmb_tell_dmg        = 15.0;   // one hit of a big attack at World Tier 1
+nosave float  rsqmb_tell_dmg_tier   = 0.06;   // +this x the hit for each World Tier above 1
+nosave float  rsqmb_tell_dmg_big    = 1.5;    // a Big Boss's big attack x this
+nosave int    rsqmb_tell_attack     = 0;      // a Boss's big attack: 0 by its kind (a gunner the beam; heavy or no missile the ring; else the fan), 1 Fan, 2 Ring, 3 Beam
+nosave bool   rsqmb_tell_red        = true;   // Red Room: the room's glow, a red light on the Boss and a short red fade on your view while it winds up
+nosave int    rsqmb_wp_hp           = 40;     // health of a Boss's weak point (any player attack). 2026-11-27 (owner: fights drag, the
                                                 //   crosshairs need less HP): 40, was 150 as rsqmb_wp_health (renamed so a saved 150 does not hold it)
-server int    rsqmb_wp_hp_big       = 60;     // ...of a Big Boss's (was 200 as rsqmb_wp_health_big)
-server float  rsqmb_break_secs      = 3.0;    // BREAK!: a Boss staggers this long...
-server float  rsqmb_break_mult      = 2.0;    // ...taking x this damage
-server float  rsqmb_break_secs_big  = 4.0;    // a Big Boss: 4 s (owner 2026-11-23 03:58, decided)
-server float  rsqmb_break_mult_big  = 3.0;    // ...x3 (owner 2026-11-23 03:58, decided: "Big Boss BREAK! is x3 damage for 4 s")
-server bool   rsqmb_break_thralls   = true;   // BREAK! staggers the Boss's living thralls for as long (they can be finished)
-server int    rsqmb_wp_drop_health  = 10;     // a fight with no thralls (a Big Boss's, BOSS_REWORK.md 9.1): each weak point broken drops this health...
-server int    rsqmb_wp_drop_armor   = 10;     // ...and this armour (bits of 5 on the floor)
-server int    rsqmb_break_drop_health = 40;   // ...and a full BREAK! this health...
-server int    rsqmb_break_drop_armor  = 25;   // ...and this armour
+nosave int    rsqmb_wp_hp_big       = 60;     // ...of a Big Boss's (was 200 as rsqmb_wp_health_big)
+nosave float  rsqmb_break_secs      = 3.0;    // BREAK!: a Boss staggers this long...
+nosave float  rsqmb_break_mult      = 2.0;    // ...taking x this damage
+nosave float  rsqmb_break_secs_big  = 4.0;    // a Big Boss: 4 s (owner 2026-11-23 03:58, decided)
+nosave float  rsqmb_break_mult_big  = 3.0;    // ...x3 (owner 2026-11-23 03:58, decided: "Big Boss BREAK! is x3 damage for 4 s")
+nosave bool   rsqmb_break_thralls   = true;   // BREAK! staggers the Boss's living thralls for as long (they can be finished)
+nosave int    rsqmb_wp_drop_health  = 10;     // a fight with no thralls (a Big Boss's, BOSS_REWORK.md 9.1): each weak point broken drops this health...
+nosave int    rsqmb_wp_drop_armor   = 10;     // ...and this armour (bits of 5 on the floor)
+nosave int    rsqmb_break_drop_health = 40;   // ...and a full BREAK! this health...
+nosave int    rsqmb_break_drop_armor  = 25;   // ...and this armour
 // BOSS TRAITS (owner 2026-11-25; traits.zs; code only, not run): a normal Boss (never a Big Boss) rolls ONE trait and shows
 // its one word: SUMMONER!, CHARGER!, SHIELDED!, SPLITTER!
-server bool   rsqmb_traits              = true;   // Boss Traits (off: no trait)
-server bool   rsqmb_trait_summoner      = true;   // ...SUMMONER! may be rolled
-server bool   rsqmb_trait_charger       = true;   // ...CHARGER! may be rolled
-server bool   rsqmb_trait_shielded      = true;   // ...SHIELDED! may be rolled
-server bool   rsqmb_trait_splitter      = true;   // ...SPLITTER! may be rolled
-server float  rsqmb_trait_sum_secs      = 15.0;   // SUMMONER: seconds between casts
-server float  rsqmb_trait_sum_cast      = 1.5;    // ...the cast: the rings show this long before the fodder lands (at least 1)
-server int    rsqmb_trait_sum_min       = 2;      // ...fodder a cast, at least...
-server int    rsqmb_trait_sum_max       = 3;      // ...and at most
-server int    rsqmb_trait_sum_cap       = 6;      // ...never more of its fodder alive than this
-server float  rsqmb_trait_sum_cut       = 10.0;   // ...every this % of its life's health dealt during the cast takes one ring away
-server float  rsqmb_trait_chg_secs      = 10.0;   // CHARGER: seconds between charges
-server float  rsqmb_trait_chg_wind      = 1.2;    // ...the wind-up (two stamps and the line), seconds (at least 1)
-server float  rsqmb_trait_chg_speed     = 26.0;   // ...the rush, map units a tic
-server float  rsqmb_trait_chg_dmg       = 20.0;   // ...a hit's damage at World Tier 1 (+rsqmb_tell_dmg_tier a tier)
-server float  rsqmb_trait_chg_push      = 20.0;   // ...a hit's knockback
-server float  rsqmb_trait_chg_stun      = 2.0;    // ...missed: stunned this many seconds...
-server float  rsqmb_trait_chg_stun_mult = 1.5;    // ...taking x this damage
-server float  rsqmb_trait_chg_sooner    = 0.5;    // ...after a hit the next charge waits x this
-server float  rsqmb_trait_shd_arc       = 90.0;   // SHIELDED: a blow within this many degrees of where it faces is blocked
-server int    rsqmb_trait_shd_points    = 3;      // ...WEAK! points on the shell's rim
-server int    rsqmb_trait_shd_wp_hp     = 120;    // ...each point's health
-server float  rsqmb_trait_spl_scale     = 0.7;    // SPLITTER: each split scales both halves by this
-server float  rsqmb_trait_spl_dmg       = 0.75;   // ...a half's damage x this
-server float  rsqmb_trait_spl_warn      = 15.0;   // ...SPLITTING! once its life's health left is under this % (or 1 s of your damage)
+nosave bool   rsqmb_traits              = true;   // Boss Traits (off: no trait)
+nosave bool   rsqmb_trait_summoner      = true;   // ...SUMMONER! may be rolled
+nosave bool   rsqmb_trait_charger       = true;   // ...CHARGER! may be rolled
+nosave bool   rsqmb_trait_shielded      = true;   // ...SHIELDED! may be rolled
+nosave bool   rsqmb_trait_splitter      = true;   // ...SPLITTER! may be rolled
+nosave float  rsqmb_trait_sum_secs      = 15.0;   // SUMMONER: seconds between casts
+nosave float  rsqmb_trait_sum_cast      = 1.5;    // ...the cast: the rings show this long before the fodder lands (at least 1)
+nosave int    rsqmb_trait_sum_min       = 2;      // ...fodder a cast, at least...
+nosave int    rsqmb_trait_sum_max       = 3;      // ...and at most
+nosave int    rsqmb_trait_sum_cap       = 6;      // ...never more of its fodder alive than this
+nosave float  rsqmb_trait_sum_cut       = 10.0;   // ...every this % of its life's health dealt during the cast takes one ring away
+nosave float  rsqmb_trait_chg_secs      = 10.0;   // CHARGER: seconds between charges
+nosave float  rsqmb_trait_chg_wind      = 1.2;    // ...the wind-up (two stamps and the line), seconds (at least 1)
+nosave float  rsqmb_trait_chg_speed     = 26.0;   // ...the rush, map units a tic
+nosave float  rsqmb_trait_chg_dmg       = 20.0;   // ...a hit's damage at World Tier 1 (+rsqmb_tell_dmg_tier a tier)
+nosave float  rsqmb_trait_chg_push      = 20.0;   // ...a hit's knockback
+nosave float  rsqmb_trait_chg_stun      = 2.0;    // ...missed: stunned this many seconds...
+nosave float  rsqmb_trait_chg_stun_mult = 1.5;    // ...taking x this damage
+nosave float  rsqmb_trait_chg_sooner    = 0.5;    // ...after a hit the next charge waits x this
+nosave float  rsqmb_trait_shd_arc       = 90.0;   // SHIELDED: a blow within this many degrees of where it faces is blocked
+nosave int    rsqmb_trait_shd_points    = 3;      // ...WEAK! points on the shell's rim
+nosave int    rsqmb_trait_shd_wp_hp     = 120;    // ...each point's health
+nosave float  rsqmb_trait_spl_scale     = 0.7;    // SPLITTER: each split scales both halves by this
+nosave float  rsqmb_trait_spl_dmg       = 0.75;   // ...a half's damage x this
+nosave float  rsqmb_trait_spl_warn      = 15.0;   // ...SPLITTING! once its life's health left is under this % (or 1 s of your damage)
 // THE BIG BOSSES' OWN PARTS OF EXPOSED! (design/BIG_BOSS.md 11-15; bigacts.zs; code only, not run 2026-11-23)
-server bool   rsqmb_big_summons     = true;   // a Big Boss summons its own as it winds up (portals, BACKUP, SQUIRES!, BURP BLOBS!, the Shrines)
-server int    rsqmb_big_summon_n    = 2;      // ...this many (+1 each later act; Benellus' Shrines are always two)
-server int    rsqmb_big_summon_max  = 6;      // ...never more than this of its summons alive
-server bool   rsqmb_big_guard       = true;   // GUARD after EXPOSED!: the shield, its summons the wave
-server float  rsqmb_big_guard_secs  = 20.0;   // ...the shield drops after this at the latest (owner 2026-11-23: 20 s)
-server bool   rsqmb_big_bodies      = true;   // the Black Knight's lives are his bodies (wraith, shadow); each Big Boss's life its own phase
-server bool   rsqmb_big_card        = true;   // the Big Boss arrival card (WEAK POINT, the name plate) before it drops in
-server float  rsqmb_big_card_secs   = 3.3;    // ...how long it shows (the landing waits as long)
-server bool   rsqmb_ss_penta        = true;   // the Obsidian Tyrant's third life (Supersmith) plants pentagrams to heal
-server float  rsqmb_ss_penta_secs   = 15.0;   // ...one every this many seconds between wind-ups
-server int    rsqmb_ss_penta_hp     = 400;    // ...each with this health (shoot it down)
-server int    rsqmb_ss_count        = 3;      // ...CRITICAL TARGET!'s countdown (s)
-server float  rsqmb_ss_heal_pct     = 4.0;    // ...it heals this % of its life a second standing on it
-server float  rsqmb_ss_plus_speed   = 1.35;   // SUPERSMITH+ (the countdown ran out): this much faster until its next EXPOSED!
+nosave bool   rsqmb_big_summons     = true;   // a Big Boss summons its own as it winds up (portals, BACKUP, SQUIRES!, BURP BLOBS!, the Shrines)
+nosave int    rsqmb_big_summon_n    = 2;      // ...this many (+1 each later act; Benellus' Shrines are always two)
+nosave int    rsqmb_big_summon_max  = 6;      // ...never more than this of its summons alive
+nosave bool   rsqmb_big_guard       = true;   // GUARD after EXPOSED!: the shield, its summons the wave
+nosave float  rsqmb_big_guard_secs  = 20.0;   // ...the shield drops after this at the latest (owner 2026-11-23: 20 s)
+nosave bool   rsqmb_big_bodies      = true;   // the Black Knight's lives are his bodies (wraith, shadow); each Big Boss's life its own phase
+nosave bool   rsqmb_big_card        = true;   // the Big Boss arrival card (WEAK POINT, the name plate) before it drops in
+nosave float  rsqmb_big_card_secs   = 3.3;    // ...how long it shows (the landing waits as long)
+nosave bool   rsqmb_ss_penta        = true;   // the Obsidian Tyrant's third life (Supersmith) plants pentagrams to heal
+nosave float  rsqmb_ss_penta_secs   = 15.0;   // ...one every this many seconds between wind-ups
+nosave int    rsqmb_ss_penta_hp     = 400;    // ...each with this health (shoot it down)
+nosave int    rsqmb_ss_count        = 3;      // ...CRITICAL TARGET!'s countdown (s)
+nosave float  rsqmb_ss_heal_pct     = 4.0;    // ...it heals this % of its life a second standing on it
+nosave float  rsqmb_ss_plus_speed   = 1.35;   // SUPERSMITH+ (the countdown ran out): this much faster until its next EXPOSED!
 // THE VR FINISHER (vrfinish.zs; owner 2026-11-23: "VR finisher"; code only, not run)
-server bool   rsqmb_vrfin           = true;   // a melee strike on a staggered monster finishes it, anywhere
-server bool   rsqmb_vrfin_guard     = true;   // BD22's fatality / stealth kill / execution scenes never start (the body is gibbed instead)
-server int    rsqmb_vrfin_maxhp     = 1000;   // monsters over this spawn health are not finished
-server int    rsqmb_vrfin_score     = 100;    // Score's Finisher row, each
-server float  rsqmb_fin_slow        = 1.0;    // every finisher: this many seconds of RSQ SlowMo's slow (0 none)
-server float  rsqmb_fin_slow_boss   = 2.0;    // ...the Boss finished in BREAK!: this long
+nosave bool   rsqmb_vrfin           = true;   // a melee strike on a staggered monster finishes it, anywhere
+nosave bool   rsqmb_vrfin_guard     = true;   // BD22's fatality / stealth kill / execution scenes never start (the body is gibbed instead)
+nosave int    rsqmb_vrfin_maxhp     = 1000;   // monsters over this spawn health are not finished
+nosave int    rsqmb_vrfin_score     = 100;    // Score's Finisher row, each
+nosave float  rsqmb_fin_slow        = 1.0;    // every finisher: this many seconds of RSQ SlowMo's slow (0 none)
+nosave float  rsqmb_fin_slow_boss   = 2.0;    // ...the Boss finished in BREAK!: this long
 // THE MELEE FINISHERS (design/BOSS_REWORK.md 4; finisher.zs; code only, not run 2026-11-23): a melee strike on a staggered
 // thrall or on a Boss in BREAK!: health and armour straight to you, a Score pop. Which melee: owner 2026-11-23 03:58, decided:
 // "ALL of punch/kick/headlock (RSQ Melee + BD22 kick), Saber, ShieldSaw and Whip".
-server bool   rsqmb_fin             = true;   // Melee Finishers
-server bool   rsqmb_fin_fists       = true;   // punches, kicks, the headlock combo (RSQ Melee; BD22's punch and kick; RSQ Grapple's kick)
-server bool   rsqmb_fin_saber       = true;   // RSQ Saber
-server bool   rsqmb_fin_shieldsaw   = true;   // RSQ ShieldSaw (the grind, the disc)
-server bool   rsqmb_fin_whip        = true;   // RSQ Whip
-server bool   rsqmb_fin_blades      = true;   // BD22's axe, chainsaw and sword
-server float  rsqmb_fin_reach       = 2.5;    // a Saw / Cut blow counts as BD22's blade within this many metres past the target's edge
-server int    rsqmb_fin_health      = 25;     // a finisher's health (the Boss's x2)
-server int    rsqmb_fin_armor       = 15;     // ...armour (the Boss's x2)
-server int    rsqmb_fin_score       = 250;    // ...RSQ Score points (the Boss's x2; Score's Base row)
-server bool   rsqmb_fin_kill        = true;   // a thrall finished dies
-server float  rsqmb_thrall_stagger_hp   = 25.0; // a thrall staggers once when a blow takes it under this % of the most health it had (0: never)
-server float  rsqmb_thrall_stagger_secs = 2.0;  // ...for this long
+nosave bool   rsqmb_fin             = true;   // Melee Finishers
+nosave bool   rsqmb_fin_fists       = true;   // punches, kicks, the headlock combo (RSQ Melee; BD22's punch and kick; RSQ Grapple's kick)
+nosave bool   rsqmb_fin_saber       = true;   // RSQ Saber
+nosave bool   rsqmb_fin_shieldsaw   = true;   // RSQ ShieldSaw (the grind, the disc)
+nosave bool   rsqmb_fin_whip        = true;   // RSQ Whip
+nosave bool   rsqmb_fin_blades      = true;   // BD22's axe, chainsaw and sword
+nosave float  rsqmb_fin_reach       = 2.5;    // a Saw / Cut blow counts as BD22's blade within this many metres past the target's edge
+nosave int    rsqmb_fin_health      = 25;     // a finisher's health (the Boss's x2)
+nosave int    rsqmb_fin_armor       = 15;     // ...armour (the Boss's x2)
+nosave int    rsqmb_fin_score       = 250;    // ...RSQ Score points (the Boss's x2; Score's Base row)
+nosave bool   rsqmb_fin_kill        = true;   // a thrall finished dies
+nosave float  rsqmb_thrall_stagger_hp   = 25.0; // a thrall staggers once when a blow takes it under this % of the most health it had (0: never)
+nosave float  rsqmb_thrall_stagger_secs = 2.0;  // ...for this long
 
 // ---- Mikk-'s mk_champions (cvarinfo.txt, unchanged) ----
-server int 		champion_Debug 	 		= 0;
-server int 		champion_Colours		= 1;
-server int		champion_MissileColours	= 0;
-server int		champion_BloodColours	= 1;
-server int 		champion_Particles		= 1;
-server int 		champion_IceColour		= 1;
-server int 		champion_Icons			= 1;
-server float	champion_IconScale		= 0.2;
-server float	champion_IconAlpha		= 0.75;
-server int 		champion_Bundles		= 1;
-server bool		champion_HealthFoods	= true;
-server int 		champion_legendoom		= 0;
-server int 		champion_dormant		= 0;
-server int 		champion_booster		= 1;
-server int 		champion_CHextra		= 0;
-server bool		champion_FlatSprites	= true;
-server bool 	champion_ProjectileCreep= false;
-server bool		champion_friendlies		= false;
+nosave int 		champion_Debug 	 		= 0;
+nosave int 		champion_Colours		= 1;
+nosave int		champion_MissileColours	= 0;
+nosave int		champion_BloodColours	= 1;
+nosave int 		champion_Particles		= 1;
+nosave int 		champion_IceColour		= 1;
+nosave int 		champion_Icons			= 1;
+nosave float	champion_IconScale		= 0.2;
+nosave float	champion_IconAlpha		= 0.75;
+nosave int 		champion_Bundles		= 1;
+nosave bool		champion_HealthFoods	= true;
+nosave int 		champion_legendoom		= 0;
+nosave int 		champion_dormant		= 0;
+nosave int 		champion_booster		= 1;
+nosave int 		champion_CHextra		= 0;
+nosave bool		champion_FlatSprites	= true;
+nosave bool 	champion_ProjectileCreep= false;
+nosave bool		champion_friendlies		= false;
 
 // Champion control
-server int champion_OverrideChance 		= -1;
+nosave int champion_OverrideChance 		= -1;
 
-server int champion_weight_DarkRed		= 10;
-server int champion_weight_Red			= 10;
-server int champion_weight_Yellow		= 10;
-server int champion_weight_Orange		= 10;
-server int champion_weight_DarkGreen	= 10;
-server int champion_weight_Green		= 10;
-server int champion_weight_Cyan			= 10;
-server int champion_weight_Blue			= 10;
-server int champion_weight_Indigo		= 10;
-server int champion_weight_Violet		= 10;
-server int champion_weight_Pink			= 10;
-server int champion_weight_Black		= 10;
-server int champion_weight_Grey			= 10;
-server int champion_weight_White		= 10;
-server int champion_weight_Bronze		= 3;
-server int champion_weight_Silver		= 2;
-server int champion_weight_Gold			= 1;
+nosave int champion_weight_DarkRed		= 10;
+nosave int champion_weight_Red			= 10;
+nosave int champion_weight_Yellow		= 10;
+nosave int champion_weight_Orange		= 10;
+nosave int champion_weight_DarkGreen	= 10;
+nosave int champion_weight_Green		= 10;
+nosave int champion_weight_Cyan			= 10;
+nosave int champion_weight_Blue			= 10;
+nosave int champion_weight_Indigo		= 10;
+nosave int champion_weight_Violet		= 10;
+nosave int champion_weight_Pink			= 10;
+nosave int champion_weight_Black		= 10;
+nosave int champion_weight_Grey			= 10;
+nosave int champion_weight_White		= 10;
+nosave int champion_weight_Bronze		= 3;
+nosave int champion_weight_Silver		= 2;
+nosave int champion_weight_Gold			= 1;
 
 // Mutation control
-server int champion_Mutations			= 16;
+nosave int champion_Mutations			= 16;
 
-server int champion_weight_Titan		= 2;
-server int champion_weight_Undying		= 1;
-server int champion_weight_Ghost		= 6;
-server int champion_weight_balloon		= 8;
-server int champion_weight_Hybrid		= 7;
+nosave int champion_weight_Titan		= 2;
+nosave int champion_weight_Undying		= 1;
+nosave int champion_weight_Ghost		= 6;
+nosave int champion_weight_balloon		= 8;
+nosave int champion_weight_Hybrid		= 7;
 
-server noarchive int champion_debug_forced		= -1;
+nosave noarchive int champion_debug_forced		= -1;
 
 // ---- Performance trims (owner 2026-12-03, TestRig/proftool/DECISIONS_2026-11-27.md #49, #51, #53-#57). Each one on by
 // default; off, that effect is exactly as it was. None changes damage, timing or what a monster does; none is seen.
-server bool rsqmb_trim_pentagram = true;   // LegenDoom Lite's pentagram: drawn every other tic, each mote shown two tics
+nosave bool rsqmb_trim_pentagram = true;   // LegenDoom Lite's pentagram: drawn every other tic, each mote shown two tics
 server bool rsqmb_trim_kiosk = true;       // the kiosk rebuilds only the counter line that changed
-server bool rsqmb_trim_ghosts = true;      // LegenDoom Lite's red afterimage not made in the tics Boss Effects Light hides it
-server bool rsqmb_trim_alternator = true;  // LegenDoom Lite's afterimage alternator as a field, not an item given and taken
-server bool rsqmb_trim_beads = true;       // the thrall trails' beads as pooled VisualThinkers, not actors warped each tic
-server bool rsqmb_trim_midas = true;       // the Gold Champion's touch skips monsters already gold (it did nothing to them)
-server bool rsqmb_trim_creep = true;       // a Champion's flat creep is not moved when it already lies on the floor
+nosave bool rsqmb_trim_ghosts = true;      // LegenDoom Lite's red afterimage not made in the tics Boss Effects Light hides it
+nosave bool rsqmb_trim_alternator = true;  // LegenDoom Lite's afterimage alternator as a field, not an item given and taken
+nosave bool rsqmb_trim_beads = true;       // the thrall trails' beads as pooled VisualThinkers, not actors warped each tic
+nosave bool rsqmb_trim_midas = true;       // the Gold Champion's touch skips monsters already gold (it did nothing to them)
+nosave bool rsqmb_trim_creep = true;       // a Champion's flat creep is not moved when it already lies on the floor

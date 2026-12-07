@@ -123,6 +123,9 @@ class RSQMB_VRFin : EventHandler
 	override void WorldTick()
 	{
 		int now = level.maptime;
+		// Debug Log, again every tic (2026-12-07): read only as the map began (WorldLoaded), it ignored the row until the next
+		// map, and after a load (QZD runs no WorldLoaded for a handler saved with the level) kept the saved game's value
+		debug = CI('rsqmb_debug', 0) != 0;
 		// every player carries the guard
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{

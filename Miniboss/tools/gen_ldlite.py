@@ -71,14 +71,20 @@ for k, t in files.items(): wr(k, hdr + privatise(t))
 wr('DECORATE.txt', '// RSQ Miniboss: Yholl\'s LegenDoom Lite (stands down while LegenDoom is loaded: zscript/rsqmb/ldlite.zs)\n#include "decorate/ldlite/main.txt"\n')
 # cvars, menu, language
 c = re.sub(r'\bLD_(\w+)', cv, rd('CVARINFO'))
-c = '// ---- Yholl\'s LegenDoom Lite (his CVARINFO, LD_ -> rsqmb_ldl_) ----\nserver bool rsqmb_ldl = true;   // LegenDoom Lite built in (stands down while LegenDoom is loaded)\n' + c
+# nosave, not his server (2026-12-07, CVARINFO.txt's note: a server cvar comes back from a savegame, so a load undid the menu)
+c = re.sub(r'^server(\s)', r'nosave\1', c, flags=re.M)
+c = '// ---- Yholl\'s LegenDoom Lite (his CVARINFO, LD_ -> rsqmb_ldl_; nosave, not server: CVARINFO.txt) ----\nnosave bool rsqmb_ldl = true;   // LegenDoom Lite built in (stands down while LegenDoom is loaded)\n' + c
 m = rd('MENUDEF')
 m = re.sub(r'OptionMenu\s+"OptionsMenu"\s*\{.*?\n\}\s*\n', '', m, count=1, flags=re.S)     # his copy of the whole Options menu: not kept
 m = re.sub(r'\bLD_(\w+)', cv, m)
 m = re.sub(r'"\$LD_MENU_', '"$RSQMB_LDL_MENU_', m)
-for a, b in (('"LegenDoomLite"', '"RSQMB_LDLite"'), ('"LDLYhollMods"', '"RSQMB_LDLYholl"'), ('"LDLOtherMods"', '"RSQMB_LDLOther"'),
-             ('"DoomRLA"', '"RSQMB_LDLDoomRLA"'), ('"FinalDoomer"', '"RSQMB_LDLFinalDoomer"')):
+for a, b in (('"LegenDoomLite"', '"RSQMB_LDLite"'), ('"LDLYhollMods"', '"RSQMB_LDLYholl"'), ('"LDLOtherMods"', '"RSQMB_LDLOther"')):
     m = m.replace(a, b)
+# HIS LINKS TO OTHER MODS' PAGES (2026-12-07, owner: "why don't the options work?"): DoomRLA and FinalDoomer are those mods' own
+# menus, so they keep their names (renamed to RSQMB_LDL* they opened nothing, ever); every link is an RSQMBLinkIf row, which
+# takes itself off the page when the menu it opens is not loaded (menurows.zs), and his line announcing them goes
+m = re.sub(r'(?m)^(\s*)SubMenu(\s+"[^"]*",\s*"(?:RSQMB_LDLYholl|RSQMB_LDLOther|DoomRLA|FinalDoomer|Colourful Hell|CyanMenu)")', r'\1RSQMBLinkIf\2', m)
+m = re.sub(r'(?m)^\s*StaticText\s*""\s*\n\s*StaticText\s*"Access to other compatible menus through here", 1\s*\n', '', m)
 for ov in re.findall(r'OptionValue\s+"(\w+)"', m): m = re.sub(r'"%s"' % ov, '"RSQMB_LDL_%s"' % ov, m)
 # (owner 2026-11-24: "why do i have a menu for legendoomlite?"): no Options entry of its own, a row on RSQ Boss's page;
 # his page's title says whose it is

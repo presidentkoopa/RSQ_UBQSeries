@@ -73,6 +73,19 @@ class RSQMB_Handler : EventHandler
 		fxOn       = CLocal('rsqmb_fx', 1) != 0;
 	}
 
+	// CHAMPIONS' OVERRIDE CHANCE AND THE ARRIVAL KEPT TOGETHER OVER A LOAD (2026-12-07). champion_OverrideChance and
+	// rsqmb_champ_was are nosave now (CVARINFO.txt: a menu setting survives a load), while arrPhase is saved with this
+	// handler. A load taken mid-arrival, or a load made while one ran, could part them: 256 kept with no arrival on (every
+	// monster after it a Champion), or an arrival going on without it. Held exactly while an arrival is on.
+	// One kept-cvar read a tic; ChampForce only when they disagree.
+	void ChampGuard()
+	{
+		let keep = RSQMB_CvKeep.Find("rsqmb_champ_was");
+		if (!keep) return;
+		bool held = keep.GetInt() != -2;
+		if (held != (arrPhase != 0)) ChampForce(arrPhase != 0);
+	}
+
 	private void FindServices()
 	{
 		svcChecked = true;
@@ -107,6 +120,7 @@ class RSQMB_Handler : EventHandler
 	override void WorldTick()
 	{
 		Refresh();
+		ChampGuard();
 		double t0 = debug ? MSTimeF() : 0;
 		Tick2();
 		BfTick();
@@ -213,7 +227,7 @@ class RSQMB_Handler : EventHandler
 	//            Every other colour or mutation: +50% toughness (damage taken / toughness), at most x2.
 	//   LegenDoom Lite: legendary status (LDLegendaryMonsterToken; Transformed at half health). Any
 	//   legendary thrall makes the miniboss legendary too (LegenDoom Lite's own guaranteed pickup).
-	// STACKING: the same colour twice counts once; at most rsqmb_inherit_max distinct powers, taken in
+	// STACKING: the same colour twice counts once; at most rsqmb_inherit_cap distinct powers, taken in
 	// thrall order (best first); legendary is not counted against the cap.
 	static const String COLOURS[] = {
 		"DarkRed", "Red", "Orange", "Yellow", "DarkGreen", "Green", "Cyan", "Blue", "Indigo", "Violet",
@@ -243,9 +257,10 @@ class RSQMB_Handler : EventHandler
 		return lifeBonus;
 	}
 
-	// FIVE POWERS (owner 11-12 14:24: "at most five different powers"): Power Cap's default is 5; a saved 4, the old
-	// default, reads as 5 (a saved value outlives a new default)
-	static clearscope int PowerCap() { int c = clamp(CI('rsqmb_inherit_max', 5), 0, 12); return c == 4 ? 5 : c; }
+	// FIVE POWERS (owner 11-12 14:24: "at most five different powers"): Power Cap's default is 5. The old default 4 lives
+	// on in configs as rsqmb_inherit_max; the cvar is rsqmb_inherit_cap now (2026-12-07), so every value the menu sets,
+	// 4 included, is the cap (before, 4 was read as 5 to drop the stale saved 4, and the menu's 4 did nothing)
+	static clearscope int PowerCap() { return clamp(CI('rsqmb_inherit_cap', 5), 0, 12); }
 	int Inherit(RSQMB_Boss b, bool anyLegend)
 	{
 		if (!CI('rsqmb_inherit', 1)) return 0;
