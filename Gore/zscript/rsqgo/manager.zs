@@ -108,6 +108,18 @@ class RSQGO_Manager : EventHandler
 		return cvOn && cvOn.GetBool();
 	}
 
+	// once per install: an ini saved before 2026-11-27 18:37 holds rsqgo_on = false, the old default (CVARINFO rsqgo_cfgver)
+	override void OnRegister()
+	{
+		let ver = CVar.FindCVar("rsqgo_cfgver");
+		if (ver && ver.GetInt() < 1)
+		{
+			let on = CVar.FindCVar("rsqgo_on");
+			if (on) on.SetBool(true);
+			ver.SetInt(1);
+		}
+	}
+
 	override void WorldLoaded(WorldEvent e) { res = RSQGO_ResidueRings.Get(false); }
 
 	// ---------------------------------------------------------------- the takeover

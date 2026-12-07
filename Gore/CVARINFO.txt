@@ -12,6 +12,10 @@
 // as before: the
 // takeover (CheckReplacement) reads it on every spawn, so it can be flipped mid-game from the console or the menu.
 server bool   rsqgo_on              = true;   // RSQ Gore (owner 2026-11-27: install with Gore ON once the comparison passed)
+// Settings version (no menu row; Reset All leaves it). rsqgo_on shipped OFF until 2026-11-27 18:37 (9da13297a), and an
+// archived cvar keeps the value saved in the ini, so a player who installed RSQ Gore before then still had it off
+// (owner 2026-12-07: "rsq optimize isn't switched on by default"). Below 1, the manager turns rsqgo_on on once and sets 1.
+server int    rsqgo_cfgver          = 0;
 
 // ---- the front page (section 6)
 server int    rsqgo_amount          = 2;      // Gore: All / Some (every second chunk of a death) / None (death recipes, chunks, limbs; deaths.zs ChunkOk, chunks.zs Budget)

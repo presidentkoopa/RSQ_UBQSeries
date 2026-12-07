@@ -90,6 +90,14 @@ class RSQGO_Round : Actor
 			bd = mgr.rdPending;
 			jitter = mgr.rdPendingJitter;
 			mgr.rdPending = null;
+			// fix (owner 2026-12-07: "every time an enemy fires a vertical tracer appears on them, or gets stuck in a wall
+			// until i walk into it"): the engine sizes a missile's velocity by the SPAWNED actor's Speed, not the class it
+			// asked for (QZD 17.3 p_mobj.cpp P_SpawnMissileXYZ: th = Spawn(type, ALLOW_REPLACE); speed = th->Speed), and
+			// that is the path of A_CustomMissile with no aim flags, which nearly every BD and XMVE monster uses. A round's
+			// Speed was Actor's 0: the bullet left at speed 0, the round handed it straight back, and BD's bullet sat at the
+			// muzzle (its first-tic ThrustThingZ pushing it straight up or down) until something walked into it. BeginPlay
+			// runs inside Spawn, before that read, so the round takes BD's own speed here.
+			if (bd) Speed = GetDefaultByType(bd).Speed;
 		}
 	}
 
