@@ -427,7 +427,7 @@ OptionMenu "RSQMB_Test"
 	Slider "Kiosk Range (m)", "rsqmb_kiosk_range", 1.0, 6.0, 0.5, 1
 	// tip: Seconds you stand still before it opens.
 	Slider "Kiosk Wait (s)", "rsqmb_kiosk_wait", 0.5, 5.0, 0.5, 1
-	// tip: A kiosk is one gun of yours: this many effects to choose from for it (a Big Boss's five at 3).
+	// tip: How many different guns a kiosk offers, each with its own legendary effect (a Big Boss's five at 3).
 	Slider "Kiosk Choices", "rsqmb_kiosk_choices", 1, 3, 1, 0
 	// tip: The gold a Common offer costs.
 	Slider "Common Price (Gold)", "rsqmb_kiosk_price_common", 0, 2000, 10, 0
