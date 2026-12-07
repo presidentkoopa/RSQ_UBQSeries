@@ -3,7 +3,7 @@
 // carries its value and loading the save puts it back (rig l6_savecv: Thralls set to 7 in the menu, a save made at 5
 // loaded, Thralls read 5 again). So a setting changed in the menu was undone by the next load, a death's reload included.
 // nosave keeps the menu's value through every load and is still written to the config (rig l6_nosave), and play code
-// reads it as before (CVar.FindCVar). Kept server: game state and the rows other lanes own (rsqmb_rank*, the kiosk's,
+// reads it as before (CVar.FindCVar). Kept server: game state and the rows other lanes own (rsqmb_rank itself, the kiosk's,
 // rsqmb_tierup, rsqmb_ex_force). The config keeps a nosave cvar in its own section, so a value saved under the old
 // scope is not carried over: each changed setting starts once from its default.
 nosave bool   rsqmb_enabled       = true;   // BOSSFIGHTS: the meter fills and a called-in miniboss fight arrives (bossfight.zs)
@@ -108,15 +108,18 @@ nosave float  rsqmb_big_dpsmin    = 10;     // under this many seconds of fighti
 // (rsqmb_ex_keep cut 2026-11-16: a savegame load restores the server cvars, so it could not carry the bar through one; bigboss.zs RSQMB_ExKeep)
 // RANK AND THE DIRECTOR (design/BOSS_REWORK.md 1, Phase C; rank.zs, 2026-11-23). Rank 0-100 is the game's difficulty and
 // writes RSQ Monsters' World Tier (every 8 points a colour). Off: the World Tier alone, as before.
-server bool   rsqmb_rank_on        = true;   // Difficulty: Rank (on) or World Tier (off)
-server bool   rsqmb_rank_ceiling   = true;   // Rank Ceiling (owner 2026-11-25): the map sets how high Rank may go, Common on the first to Red (tier 10) on the second-to-last; play moves it in a window of three colours under (rank.zs)
+nosave bool   rsqmb_rank_on        = true;   // Difficulty: Rank (on) or World Tier (off)
+nosave bool   rsqmb_rank_ceiling   = true;   // Rank Ceiling (owner 2026-11-25): the map sets how high Rank may go, Common on the first to Red (tier 10) on the second-to-last of its set, read from the WAD's own map order (mapchain.zs, 2026-12-07); play moves it in a window of three colours under (rank.zs)
 nosave float  rsqmb_power_step     = 0.10;   // Your Damage a Colour (owner 2026-11-25): every player's damage + this for each colour of the World Tier above Common (power.zs)
 nosave float  rsqmb_comeback_mult  = 1.5;    // Comeback Damage: a REVENGE or a REVIVE multiplies your damage by this...
 nosave float  rsqmb_comeback_secs  = 10;     // ...for this many seconds (0: none)
+// (2026-12-07, lane L5) Rank's SETTINGS are nosave like the rest (L6's ef481d4be: a load put a server cvar back to the
+// value it was saved with, so Rank Speed / Rank Ceiling / Rank Difficulty changed in the menu came undone at the next
+// reload, a death's too). Rank ITSELF stays server: it is game state, and a savegame must bring back its own Rank.
 server float  rsqmb_rank           = -1.0;   // the Rank itself (a savegame holds it; -1: starts from the World Tier as it stands)
-server float  rsqmb_rank_start     = 0.0;    // a new game starts at this Rank (and its World Tier colour): rank.zs RSQMB_RankNewGame
-server float  rsqmb_rank_life_won  = 4.0;    // a Score life earned: Rank + this (half a colour)
-server float  rsqmb_rank_life_lost = 8.0;    // a Score life lost: Rank - this (a colour)
+nosave float  rsqmb_rank_start     = 0.0;    // a new game starts at this Rank (and its World Tier colour): rank.zs RSQMB_RankNewGame
+nosave float  rsqmb_rank_life_won  = 4.0;    // a Score life earned: Rank + this (half a colour)
+nosave float  rsqmb_rank_life_lost = 8.0;    // a Score life lost: Rank - this (a colour)
 // TOUGHER BOSS FIGHTS (owner 2026-11-23 09:13, picked "Boss life by time"; bigfix.zs)
 nosave bool   rsqmb_boss_ttk_on    = true;   // a Boss's life lasts about rsqmb_boss_ttk of the players' own damage (never under its own health)
 nosave float  rsqmb_boss_ttk       = 20.0;   // ...seconds a life
@@ -125,7 +128,7 @@ nosave float  rsqmb_thrall_hp_top  = 2.0;    // ...rising to x this at Rank 100
 nosave bool   rsqmb_boss_actup     = true;   // a Boss steps up each life: a colour up (bar, glow, light), faster, fresh thralls
 nosave float  rsqmb_boss_act_speed = 0.15;   // ...+this share of its speed each life
 nosave int    rsqmb_boss_act_thralls = 1;    // ...this many fresh thralls each life
-server float  rsqmb_rank_speed     = 1.0;    // how fast play moves it (a Boss won or lost is always one colour); 1: a perfect map's kills are a colour (rank.zs RANK_MAP_KILLS, 2026-12-07)
+nosave float  rsqmb_rank_speed     = 1.0;    // how fast play moves it (a Boss won or lost is always one colour); 1: a perfect map's kills are a colour (rank.zs RANK_MAP_KILLS, 2026-12-07)
 user   bool   rsqmb_rank_hud       = true;   // "RANK nn" in its colour under the Boss meter
 nosave bool   rsqmb_dir            = true;   // the director: holds a called fight while it is hot, sooner when coasting, relax after
 nosave int    rsqmb_dir_hold       = 6;      // at most this many seconds it holds a fight (never a Start Fight card call)

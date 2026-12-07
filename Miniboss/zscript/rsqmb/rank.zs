@@ -210,16 +210,36 @@ extend class RSQMB_Handler
 	// where inside the window under it: the CEILING is a colour from Common on the first map to CEIL_TOP (10, Red) on the
 	// second-to-last, evenly; Rank is held between the start of the colour WINDOW - 1 below it and the top of the ceiling's own
 	// colour (RankSet, RankTick). A Boss win is RANK_BOSS_STEP more Rank, a loss as much less (RankToTier), never a whole colour.
-	// Where the map is: MAPxx of 30 (MAP31 / MAP32, the secret levels, sit at MAP15); ExMy of 8 a episode, over the episodes the
-	// game has (E4M1 there: four; M9, the secret level, sits at M4). Any other name: no ceiling, Rank as before. Rank Ceiling
-	// (rsqmb_rank_ceiling, on). Rig only, not headset-confirmed.
+	// WHERE THE MAP IS (2026-12-07, owner: "what if our mapset is X maps and not Y maps ... can the mod scan the wad"): read
+	// from the WAD's own map order, NextMap by NextMap, one file a set (mapchain.zs RSQMB_MapOrder), so a 7-map set tops out
+	// on its map 6 and a 40-map set on its map 39; secret maps stand where the map that leads to them stands; ExMy episodes
+	// are one game in episode order. Only a map on no chain (a looping hub) falls back to the old guesses from its name:
+	// MAPxx of 30 (MAP31 / MAP32 at MAP15); ExMy of 8 a episode over the episodes the game has (M9 at M4); a name ending in two
+	// digits, map NN of its prefix's set. Any other name: no ceiling, Rank as before. Rank Ceiling (rsqmb_rank_ceiling, on).
+	// Rig only, not headset-confirmed.
 	const CEIL_TOP = 10;
 	const CEIL_WINDOW = 3;
 	const RANK_BOSS_STEP = 4.0;
 	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
+	// A SET OF ONE OR TWO MAPS HAS NO CLIMB (2026-12-07): -1, no ceiling (the old name rules gave a 2-map set Red's window,
+	// and a lone map in the WAD's order would have been lifted into it at once)
 	static int, int MapStep()
 	{
+		int i, n;
+		[i, n] = MapStepAny();
+		return n >= 3 ? i : -1, n;
+	}
+	static int, int MapStepAny()
+	{
+		let mo = RSQMB_MapOrder.Get();
+		if (mo)
+		{
+			int ci, cn;
+			[ci, cn] = mo.Where(level.MapName);
+			if (ci >= 0) return ci, cn;
+		}
+		// no chain places it: the old rules by name
 		String n = level.MapName.MakeUpper();
 		if (n.Left(3) == "MAP" && n.Length() == 5)
 		{
@@ -268,6 +288,10 @@ extend class RSQMB_Handler
 	{
 		int i, n;
 		[i, n] = MapStep();
+		return CeilTierOf(i, n);
+	}
+	static clearscope int CeilTierOf(int i, int n)
+	{
 		if (i < 0 || n < 3) return CEIL_TOP;
 		double p = clamp(i / double(n - 2), 0.0, 1.0);
 		return clamp(1 + int(round((CEIL_TOP - 1) * p)), 1, CEIL_TOP);
@@ -401,6 +425,13 @@ extend class RSQMB_Handler
 		if (!rkMapLifted)
 		{
 			rkMapLifted = true;
+			if (debug)
+			{
+				int mi, mc; [mi, mc] = MapStepAny();
+				String src = (RSQMB_MapOrder.Get() && RSQMB_MapOrder.Get().Where(level.MapName) >= 0) ? "the WAD's map order" : "by its name";
+				if (MapStep() < 0) Console.Printf("RSQMB rank: map %s, %d of %d (%s): no ceiling here", level.MapName, mi + 1, mc, src);
+				else Console.Printf("RSQMB rank: map %s is %d of %d in its set (%s), ceiling %s, window from %s", level.MapName, mi + 1, mc, src, TierText(CeilTier()), TierText(TierOfRank(RankFloor())));
+			}
 			if (CeilOn() && r < RankFloor()) RankSet(RankFloor(), String.Format("the map's window (%s up to %s)", TierText(TierOfRank(RankFloor())), TierText(CeilTier())), false);
 		}
 		// players: DOWN (SlowMo). A Score life is Score's own "rank.life" (RankLife), never counted here (2026-11-27)
