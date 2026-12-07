@@ -147,8 +147,6 @@ OptionMenu "RSQML_Test"
 	Slider "Heaviest", "rsqml_headlock_mass", 50, 1000, 50, 0
 	// tip: How long a monster stays held before it breaks free.
 	Slider "Hold Time (s)", "rsqml_headlock_secs", 1, 10, 0.5, 1
-	// tip: Swinging the off hand past this speed throws the held monster (0 is never).
-	Slider "Throw At (m/s)", "rsqml_headlock_throw", 0.0, 8.0, 0.25, 2
 	// tip: A thrown monster counts as this share of its weight.
 	Slider "Throw Weight (%)", "rsqml_headlock_weight", 10, 100, 5, 0
 	// tip: The off grip's key codes, as Distance Grab and the Tactical Rig read them.

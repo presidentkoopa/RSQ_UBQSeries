@@ -14,6 +14,7 @@ version "4.14"
 // hand held at READY, the button let go at s 33: walking or turning must throw nothing).
 // LATE (tpr_go arg 3 bit 1): every third pose is the one before it again (a pose that came late), from s 0 on.
 // GRIP PRESS (tpr_btn 4): no hold; the grip is pressed at s 33 and let go 6 tics later (RSQ Tactical Rig throws on a press).
+// GRIP THROUGH (tpr_btn 5): the grip held to s 60 (RSQ Melee's Headlock throws at the swing's peak, no release).
 //
 // LOGS (one line each, grep T_):
 //   T_GO     the swing's settings and the player's start
@@ -183,6 +184,7 @@ class TPR_Probe : EventHandler
 		if (btn == 1 || btn == 3) CVar.FindCVar(trg).SetFloat(bt);
 		if (btn == 2 || btn == 3) CVar.FindCVar(grp).SetFloat(bt);
 		if (btn == 4) CVar.FindCVar(grp).SetFloat(s >= 33 && s < 39 ? 1 : (s >= 68 ? -1 : 0));
+		if (btn == 5) CVar.FindCVar(grp).SetFloat(s < 60 ? 1 : (s >= 68 ? -1 : 0));	// held through the swing (a hold that throws at its peak)
 		Vector3 hf = hand == 1 ? pmo.OffhandPos : pmo.AttackPos;
 		if (s >= 18 && s <= 40)
 		{

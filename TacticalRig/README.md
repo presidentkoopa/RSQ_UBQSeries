@@ -69,7 +69,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze the main grip at the keyring, hold it, and touch the keys to a locked door | The keys are in that hand while the grip is held. The door is used through the game's own lock check: it opens if you have the key | Keys Open Doors: On (default Off); a key carried |
 | Hold the off grip at the keyring, bring the keys within 25 cm of a locked door and press the off hand's fire | The door is used the same way. The off hand's weapon does not fire while it holds the keys | Keys Open Doors: On (default Off) |
 | Holding the keys in the off hand at a locked door, hold the off hand's alt fire and raise the hand 12 cm | The door is used. With RSQ Distance Grab the door lifts with your hand instead | Keys Open Doors: On (default Off) |
-| Press a grip with that hand swinging at 2.5 metres a second or more, outside every place | The gun in that hand is thrown and lands as a pickup. Its holster is freed, and the hand goes to its fist | Throw Guns: On (default Off); main grip: Secondary Button Mappings Off (engine) |
+| Press a grip with that hand swinging at 2.2 metres a second or more (the series' one throw: its fastest 2 tics of the last 8), outside every place | The gun in that hand is thrown at 3 times the hand's speed less a little for its weight (at most 30 m/s), along the arm bent a little toward where the hand points, no steeper than 40 degrees, your own movement added, falling at 0.35 of Doom's gravity; a monster you can see within 12 degrees of the throw turns its heading. It lands as a pickup. Its holster is freed, and the hand goes to its fist | Throw Guns: On (default Off); main grip: Secondary Button Mappings Off (engine) |
 | Press Use with the main hand swinging that fast, outside every place | The main hand's gun is thrown the same way | Throw Guns: On and Throw With Use: On (both default Off) |
 | Hit a monster with a thrown gun within 2 seconds of the throw | It is hurt by the gun's size and speed (1 to 60), flinches, freezes for 3 tics and is shoved. The gun drops off it | Throw Guns: On (default Off); Thrown Guns Hurt: On (default) |
 | Put any gun into another gun's full holster | That holster's gun comes to your hand and your gun goes in: the holster is now your gun's, and the other gun has none | Swap At Holster: Take Holster (default To Wheel) |
@@ -120,7 +120,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Test and Debug | (page) | Opens the rarer switches, holster profiles, positions, numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Tactical Rig setting on both pages back to its default, the profile in use too (Standing A). |
 
-<details><summary>RSQ Tactical Rig: Test And Debug (126 rows)</summary>
+<details><summary>RSQ Tactical Rig: Test And Debug (125 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -155,7 +155,6 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | **Gun Throwing** | | |
 | Throw With Use | Off | Your main hand also throws on a Use press with a fast swing. |
 | Thrown Guns Hurt | On | A thrown gun that hits a monster hurts and staggers it. |
-| Throw Speed (m/s) | 2.5 (1 to 5) | How fast your hand must swing to throw. |
 | Thrown Gun Damage | 1 (0 to 4) | Damage of a thrown gun's hit, as a multiple. |
 | **Body** | | |
 | Helmet | On | A helmet on your head with the marine torso, seen only in mirrors. |

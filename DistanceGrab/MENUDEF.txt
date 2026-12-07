@@ -63,8 +63,6 @@ OptionMenu "RSQDG_Options"
 	Option "Flight Path", "rsqdg_flight_mode", "RSQDG_FlightMode"
 	// tip: A caught pickup is used at once (a gun equipped, a medikit healing you); off carries it instead.
 	Option "Use On Catch", "rsqdg_catch_takes", "OnOff"
-	// tip: How hard your throws are.
-	Slider "Throw Strength", "rsqdg_throw_scale", 0.25, 4.0, 0.25, 2
 	// tip: Carrying heavy things slows you down.
 	Option "Heavy Slows You", "rsqdg_burden", "OnOff"
 	// tip: A held corpse or barrel stops shots and fireballs (a barrel goes off when hit).
@@ -243,20 +241,12 @@ OptionMenu "RSQDG_Test"
 	Slider "Two Hand Lift", "rsqdg_two_hand", 1.0, 4.0, 0.25, 2
 	StaticText " "
 	StaticText "Throw", 1
-	// tip: Multiplies the speed of a throw.
-	Slider "Throw Boost", "rsqdg_throw_boost", 1.0, 5.0, 0.25, 2
-	// tip: A throw within this angle of a monster bends to hit it (0 is off).
-	Slider "Throw Aim Assist (deg)", "rsqdg_throw_assist", 0, 30, 1, 0
 	// tip: How fast a thrown thing turns in the air.
 	Slider "Throw Spin", "rsqdg_throw_spin", 0.0, 3.0, 0.25, 2
-	// tip: Share of Doom's gravity a thrown thing falls at.
-	Slider "Throw Gravity", "rsqdg_air_gravity", 0.1, 1.0, 0.01, 2
 	// tip: Sideways wobble of light fluttering things in the air.
 	Slider "Flutter", "rsqdg_air_flutter", 0.0, 2.0, 0.05, 2
 	// tip: How long the air holds something that never lands.
 	Slider "Air Time Limit (tics)", "rsqdg_air_maxtics", 140, 4200, 70, 0
-	// tip: Your arm's weight; heavier things leave your hand slower.
-	Slider "Arm Weight (kg)", "rsqdg_arm_kg", 5, 100, 5, 0
 	// tip: Energy of a thrown thing per point of damage it does.
 	Slider "Impact Damage", "rsqdg_throw_j", 2, 60, 1, 0
 	// tip: Below this speed nothing counts as an impact.

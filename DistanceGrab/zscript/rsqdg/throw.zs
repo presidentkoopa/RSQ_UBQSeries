@@ -95,7 +95,7 @@ class RSQDG_Throw : EventHandler
 	// things, all WorldHands' numbers:
 	//
 	//   GRAVITY ADDED BACK, NOT TURNED DOWN. Doom's gravity is ~4 g for a thrown
-	//   thing; rsqdg_air_gravity 0.27 is real gravity. Each tic the part not wanted
+	//   thing; ONE STANDARD THROW's 0.35 of Doom's (it was rsqdg_air_gravity, 0.27, real gravity). Each tic the part not wanted
 	//   is ADDED BACK -- Vel.z += GetGravity() * (1 - 0.27) -- under the engine's
 	//   own conditions (AActor::FallAndSink: above floorz + 2, not NOGRAVITY, not in
 	//   water). Nothing on the actor is changed, so losing this list (a save, a
@@ -151,13 +151,13 @@ class RSQDG_Throw : EventHandler
 	{
 		let th = Get();
 		if (!th || !th.InAir(a)) return 1.0;
-		return clamp(RSQDG_Reach.Num("rsqdg_air_gravity", players[consoleplayer], 0.27), 0.0, 1.0);
+		return RSQDGT_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's (it was Throw Gravity, 0.27)
 	}
 
 	private void TickAir()
 	{
 		let p = players[consoleplayer];
-		double gscale  = clamp(RSQDG_Reach.Num("rsqdg_air_gravity", p, 0.27), 0.0, 1.0);
+		double gscale  = RSQDGT_Throw.FALL_GRAVITY;	// ONE STANDARD THROW (it was Throw Gravity, 0.27)
 		double flutter = RSQDG_Reach.Num("rsqdg_air_flutter", p, 0.35);
 		int maxTics    = int(RSQDG_Reach.Num("rsqdg_air_maxtics", p, 1400));
 		let hold = RSQDG_Hold.Get();
@@ -918,14 +918,18 @@ class RSQDG_ThrowService : Service play
 		let p = players[n];
 		let pmo = p.mo;
 		Vector3 hand = a.Vel;
-		Vector3 v = hand * RSQDG_Reach.Num("rsqdg_throw_scale", p, 1.0);
 		double realKg = RSQDG_Mass.Kg(a);
 		double kg = realKg * clamp(pct, 1.0, 100.0) / 100.0;
-		double armKg = max(1.0, RSQDG_Reach.Num("rsqdg_arm_kg", p, 30.0));
-		v *= armKg / (armKg + kg);
-		v *= max(0.0, RSQDG_Reach.Num("rsqdg_throw_boost", p, 2.5));
+		double armKg = RSQDGT_Throw.KG_ARM;
+		// ONE STANDARD THROW (owner 2026-12-07): the hand's speed Melee read x 3 x 31/(30 + the counted kilograms), at most
+		// 30 m/s, along the arm's motion bent 30% toward where the off hand points, the run on top; the 12-degree cone
+		// bends its heading. (It was the hand x Throw Strength x 30/(30 + kg) x Throw Boost 2.5.)
+		double handMps = RSQDGT_Throw.Mps(pmo, hand);
+		Vector3 line = RSQDGT_Throw.Line(pmo, 1, hand);
 		Vector3 body = pmo.Vel;
-		v = RSQDG_Hold.Assist(p, a, v) + body;
+		Vector3 v = RSQDGT_Throw.LaunchVel(pmo, line, RSQDGT_Throw.LeaveMps(handMps, kg), true);
+		v = RSQDG_Hold.Assist(p, a, v - body) + body;
+		RSQDGT_Throw.Log(pmo, 1, "headlock thrown", handMps, RSQDG_Reach.Metres(v - body) * TICRATE);
 		a.Vel = v;
 		double mps = RSQDG_Reach.Metres(v - body) * TICRATE;
 		if (RSQDG_Reach.Flag("rsqdg_debug", p, false))

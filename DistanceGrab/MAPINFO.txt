@@ -18,6 +18,7 @@
 // The roles, in the order of the list below (it is the truth; this comment follows it):
 //
 //   RSQDG_HandSync  first: the series' shared hand offsets (handsync.zs), before anything reads one.
+//   RSQDGT_ThrowSampler  with it: ONE STANDARD THROW's hand record (throwcore.zs; it also looks on the first read of a tic).
 //   RSQDG_Policy, RSQDG_MassTable
 //                TABLES. Static handlers: what may be pulled and what it
 //                weighs, rebuilt each session, never saved, never ticking.
@@ -58,5 +59,5 @@
 
 GameInfo
 {
-	AddEventHandlers = "RSQDG_HandSync", "RSQDG_Policy", "RSQDG_MassTable", "RSQDG_Voxels", "RSQDG_Aim", "RSQDG_LockOn", "RSQDG_Grab", "RSQDG_Flight", "RSQDG_Hold", "RSQDG_Throw", "RSQDG_Feel", "RSQDG_Tell", "RSQDG_Laser", "RSQDG_Door", "RSQDG_Near"
+	AddEventHandlers = "RSQDG_HandSync", "RSQDGT_ThrowSampler", "RSQDG_Policy", "RSQDG_MassTable", "RSQDG_Voxels", "RSQDG_Aim", "RSQDG_LockOn", "RSQDG_Grab", "RSQDG_Flight", "RSQDG_Hold", "RSQDG_Throw", "RSQDG_Feel", "RSQDG_Tell", "RSQDG_Laser", "RSQDG_Door", "RSQDG_Near"
 }

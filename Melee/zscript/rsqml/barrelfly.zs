@@ -34,6 +34,8 @@ class RSQML_FlyingBarrel : Actor
 	const SLOW_MS = 3000;
 
 	class<Actor> cls;
+	bool thrown;			// a hand throw's (Launch speed): no lean, its own arc
+	double fallRate;		// its fall a tic (GRAV; a hand throw's FALL_GRAVITY)
 	PlayerPawn by;
 	Actor aim;
 	int born;
@@ -55,18 +57,28 @@ class RSQML_FlyingBarrel : Actor
 
 	// barrel b, hit by pmo's hand (0 main, 1 off) toward dir (map units, used when that hand has painted no monster).
 	// False: not launched. (2026-11-27: Nearest(), "the nearest living monster the barrel sees", is gone.)
-	static bool Launch(PlayerPawn pmo, Actor b, Vector3 dir, String how, int hand)
+	// speed: a hand THROW's own speed (map units a tic; ONE STANDARD THROW, 2026-12-07: "hand-thrown barrel follows the
+	// arm"): it flies the way and as fast as it was thrown, falling at 0.35 of Doom's gravity, and painted it is given an arc
+	// onto the monster at that speed (it does not lean after it). 0: a punch, a shove or a whip, at SPEED as before.
+	static bool Launch(PlayerPawn pmo, Actor b, Vector3 dir, String how, int hand, double speed = 0)
 	{
 		if (!pmo || !b || b.health <= 0) return false;
 		Actor t = RSQML_Gloves.Painted(pmo, hand);
 		let f = RSQML_FlyingBarrel(Actor.Spawn("RSQML_FlyingBarrel", b.pos + (0, 0, 12), NO_REPLACE));
 		if (!f) return false;
-		f.cls = b.GetClass(); f.by = pmo; f.aim = t; f.born = level.maptime;
+		f.cls = b.GetClass(); f.by = pmo; f.aim = t; f.born = level.maptime; f.fallRate = GRAV;
 		f.sprite = b.sprite; f.frame = b.frame; f.scale = b.scale; f.Translation = b.Translation;
 		f.A_SetSize(b.radius, b.height);
 		f.angle = b.angle;
 		Vector3 from = f.pos;
-		if (t)
+		if (speed > 0)
+		{
+			f.thrown = true;
+			f.fallRate = RSQML_Throw.FALL_GRAVITY;
+			if (t) f.vel = RSQML_Throw.ArcOnto(pmo, from, t.pos + (0, 0, t.height * 0.5), speed, f.fallRate);
+			else f.vel = (dir.Length() > 0.0001 ? dir.Unit() : (cos(pmo.angle), sin(pmo.angle), 0)) * speed;
+		}
+		else if (t)
 		{
 			Vector3 to = t.pos + (0, 0, t.height * 0.5) - from;
 			double d = max(1.0, to.xy.Length());
@@ -113,13 +125,13 @@ class RSQML_FlyingBarrel : Actor
 		if (isFrozen()) return;
 		if (!by || !cls) { Destroy(); return; }
 		// it leans after its monster (the speed along the floor kept)
-		if (aim && aim.health > 0)
+		if (aim && aim.health > 0 && !thrown)
 		{
 			Vector2 to = aim.pos.xy - pos.xy;
 			double d = to.Length(), sp = vel.xy.Length();
 			if (d > 1 && sp > 0.5) { Vector2 w = vel.xy * 0.7 + to / d * sp * 0.3; if (w.Length() > 0.01) vel.xy = w.Unit() * sp; }
 		}
-		vel.z -= GRAV;
+		vel.z -= fallRate;
 		double len = vel.Length();
 		FLineTraceData lt;
 		if (len > 0.01 && LineTrace(VectorAngle(vel.x, vel.y), len + radius, -atan2(vel.z, max(0.001, vel.xy.Length())), TRF_THRUACTORS, height * 0.5, 0, 0, lt)

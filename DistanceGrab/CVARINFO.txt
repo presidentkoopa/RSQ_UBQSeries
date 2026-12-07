@@ -181,13 +181,10 @@ user bool rsqdg_catch_takes = true;
 //
 // Scales the differenced palm velocity. There is no native hand velocity on
 // this engine, so the peak of a short window is differenced from the pose.
-user float rsqdg_throw_scale = 1.0;
-user float rsqdg_throw_boost = 2.5;    // the throw's speed is multiplied by this (after weight divides it): chuck a barrel
 user float rsqdg_throw_stun  = 20.0;   // damage from a thrown thing that knocks a monster into its pain and shoves it
 user float rsqdg_throw_spin  = 1.0;    // how fast a thrown thing turns in the air (0 = none)
 user bool  rsqdg_trail       = true;   // a faint trail behind a pulled thing
 user bool  rsqdg_dust        = true;   // a hard landing kicks up dust
-user float rsqdg_throw_assist = 12.0;  // degrees: a throw within this of a monster bends to hit it (0 = off)
 user bool  rsqdg_lockon = true;        // Barrel Lock-On (owner 11-07, ON): a free palm locks a monster; barrels thrown or uppercut (RSQ Melee) go to it
 user bool  rsqdg_swing        = true;   // a held thing swung into a monster hits it (by its weight and the swing's speed)
 user float rsqdg_swing_mps    = 3.0;    // m/s of the held thing's own travel below which a swing is not a hit
@@ -198,7 +195,6 @@ user bool  rsqdg_body_shield = true;   // a held corpse or barrel stops shots an
 
 // THE ARM HAS MASS TOO. Let go and the object keeps arm/(arm+kg) of the hand's
 // speed: a keycard leaves at hand speed, a 60 kg barrel at a third of it.
-user float rsqdg_arm_kg      = 30.0;
 
 // THE IMPACT (throw.zs). Kinetic energy over this many joules is one point of
 // damage: a thrown shotgun at 12 m/s ~17, a barrel at 5 m/s ~50.
@@ -302,7 +298,6 @@ nosave float rsqdg_spin       = 1.0;    // turns about its own up across a pull,
 // a half turn snaps 180 degrees on the catch (invisible on a barrel). 0 off.
 nosave float rsqdg_tumble     = 1.0;   // (was 0.5: a whole turn lands the way it left)
 // Everything that leaves a hand, thrown or set down (rs_flight.zs RS_Flight):
-nosave float rsqdg_air_gravity = 0.27;  // fraction of Doom's gravity it falls at; 0.27 is real gravity, 1 is Doom's
 nosave float rsqdg_air_flutter = 0.35;  // units/tic of sideways wobble a MASSDEF `flutter` thing gets
 nosave int   rsqdg_air_maxtics = 1400;  // world tics before the air lets go of something that never lands
 // The carry (rs_held.zs):

@@ -11,6 +11,7 @@ version "4.14"
 //
 // Decisions and their reasoning: docs/DECISIONS.md
 
+#include "zscript/rsqdg/throwcore.zs"   // RSQDGT_Throw: ONE STANDARD THROW (tools/core/throw_template.zs, stamped by tools/core/stamp.py; RSQDGT, as RSQDG_Throw is the impact watcher)
 #include "zscript/rsqdg/reach.zs"
 #include "zscript/rsqdg/handsync.zs" // RSQDG_HandSync: the hands where the last frame put them, carried to the body now (tools/handsync)
 #include "zscript/rsqdg/policy.zs"

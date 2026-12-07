@@ -311,6 +311,7 @@ class RSQDG_Hold : EventHandler
 	{
 		held[hand] = null;
 		palmWait[hand] = 0;
+		lateAt[hand] = 0;
 		SwingForget(hand);
 		two[hand] = false;
 		turnOn[hand] = false;
@@ -333,40 +334,44 @@ class RSQDG_Hold : EventHandler
 		Actor a = held[hand];
 		if (!a) return;
 
-		// THE THROW. Hand velocity differenced from the palm, in the tracking
-		// frame, peak of the last ~200 ms (aim.zs) -- there is no native hand
-		// velocity on this engine.
-		//
-		// A BAD POSE THROWS NOTHING. The collapse to the body position would
-		// otherwise read as the hardest throw of the session.
-		Vector3 v = (0, 0, 0);
+		// ONE STANDARD THROW (owner 2026-12-07). A let-go on a tic whose pose came late waits one tic for it (lateAt).
+		if (canThrow && p.mo && lateAt[hand] == 0 && !RSQDGT_Throw.Fresh(p.mo, hand)) { lateAt[hand] = level.maptime; return; }
+		lateAt[hand] = 0;
+		// THE READING: the series' one (RSQDGT_Throw.Read: the fastest 2-tic burst of the last 8 tics against the body). A BAD
+		// POSE THROWS NOTHING: the collapse to the body position would otherwise read as the hardest throw of the session.
+		double ms = 0;
+		Vector3 hv = (0, 0, 0);
 		let aim = RSQDG_Aim.Get();
-		if (canThrow && aim && aim.PoseGood() && !frozen[hand])
-			v = aim.ThrowVelocity(hand, p.mo ? p.mo.Angle : 0) * RSQDG_Reach.Num("rsqdg_throw_scale", p, 1.0);   // the forward stroke's peak (D40)
-
-		// THE ARM HAS MASS TOO (rs_throw.zs's model). A throw is your arm and
-		// the object moving together; let go and the object keeps the share
-		// of that motion that was its own -- arm/(arm+kg). With the arm at
-		// 30 kg a keycard leaves at your hand's speed and a 60 kg barrel at a
-		// third of it: a heave, not a flick. Weight shows in the throw with no
-		// rule written for any object.
-		double kg = EffKg(hand, a, p);
-		double arm = max(1.0, RSQDG_Reach.Num("rsqdg_arm_kg", p, 30.0));
-		v *= arm / (arm + kg);
-		// THE THROWING BOOST (owner 2026-10-31: "let me have a throwing boost so I can chuck a barrel a reasonable
-		// distance"): a VR arm swings at a fraction of a real throw's speed and has none of the body behind it, so
-		// the release is multiplied -- weight still divides it first, so a barrel still goes shorter than a clip.
-		v *= max(0.0, RSQDG_Reach.Num("rsqdg_throw_boost", p, 2.5));
-
-		// THE ARM'S PART IS MEASURED AGAINST THE BODY (aim.zs), so walking is
-		// not a throw. But a real throw thrown while running carries the run:
-		// so the body's own velocity is added back ONLY when the arm actually
-		// threw. Half a metre a second is the line between a throw and a
-		// gentle set-down.
-		bool thrown = RSQDG_Reach.Metres(v) * TICRATE > 0.5;
+		if (canThrow && aim && aim.PoseGood() && !frozen[hand] && p.mo)
+		{
+			bool ahead, fresh;
+			[ms, hv, ahead, fresh] = RSQDGT_Throw.Read(p.mo, hand);
+		}
+		// PAINTED (the Barrel Lock-On, lockon.zs): a release with the arm at 1 m/s or more toward the lock throws, however
+		// slow. Else it is a throw at MIN_MPS (2.2 m/s) or more; slower, it is SET DOWN with only the hand's own motion.
+		bool painted = false;
+		let lo0 = RSQDG_LockOn.Get();
+		if (lo0 && p.mo && RSQDG_LockOn.On(p) && RSQDG_LockOn.IsBarrel(a))
+		{
+			bool have; Actor lt; Vector3 la;
+			[have, lt, la] = lo0.Target();
+			if (have) painted = RSQDGT_Throw.TowardMark(ms, hv, level.Vec3Diff(a.Pos, la));
+		}
+		bool thrown = canThrow && p.mo && (ms >= RSQDGT_Throw.MIN_MPS || painted);
+		// THE SPEED RULE: the hand's speed x 3 x the weight factor 31/(30 + kg) (EffKg: two hands carry half), at most
+		// 30 m/s, along 70% the arm's motion and 30% where the hand points, no steeper than 40 degrees, the run on top.
+		// (It was the hand x 30/(30 + kg) x Throw Boost 2.5 x Throw Strength, uncapped, along the arm alone.)
+		Vector3 v = hv;
 		Vector3 body = (0, 0, 0);
-		if (thrown && p.mo) body = p.mo.Vel;
-		v += body;
+		Vector3 line = (0, 0, 0);
+		double kg = EffKg(hand, a, p);
+		if (thrown)
+		{
+			line = RSQDGT_Throw.Line(p.mo, hand, hv);
+			v = RSQDGT_Throw.LaunchVel(p.mo, line, RSQDGT_Throw.LeaveMps(ms, kg), true);
+			body = p.mo.Vel;
+		}
+		RSQDGT_Throw.Log(p.mo, hand, thrown ? "thrown" : "set down", ms, RSQDG_Reach.Metres(v - body) * TICRATE);
 
 		// A thrown pickup stays uncollectable for a moment, or walking after
 		// your own throw picks it straight back up on the same tic.
@@ -379,11 +384,21 @@ class RSQDG_Hold : EventHandler
 		// lets go as on any throw: everything borrowed was put back just above, the carry is forgotten, the throw's
 		// whoosh plays (from you: the barrel actor is gone) and "hold.throw" is told, with no thing. Without RSQ Melee,
 		// with its Barrel Launch off, or for anything that is not a barrel: our own throw below, unchanged.
-		if (thrown && p.mo)
+		// PAINTED BY RSQ MELEE'S TRIGGER (ONE STANDARD THROW: a painted release throws with the arm at 1 m/s or more toward
+		// the mark): a let-go too slow for a throw is still offered to Melee, for its painted monster only ("toward": Melee
+		// checks the arm's way against the mark), along the arm at the standard's speed
+		bool meleePaint = !thrown && canThrow && p.mo && ms >= RSQDGT_Throw.MARK_MPS;
+		if (meleePaint)
+		{
+			line = RSQDGT_Throw.Line(p.mo, hand, hv);
+			v = RSQDGT_Throw.LaunchVel(p.mo, line, RSQDGT_Throw.LeaveMps(ms, kg), true);
+			body = p.mo.Vel;
+		}
+		if ((thrown || meleePaint) && p.mo)
 		{
 			double heftM = RSQDG_Mass.Heft(a);
 			String nameM = a.GetClassName();
-			if (MeleeThrow(hand, a, p, v - body))
+			if (MeleeThrow(hand, a, p, v - body, meleePaint))
 			{
 				double mpsM = RSQDG_Reach.Metres(v - body) * TICRATE;
 				RSQDG_Feel.Whoosh(p.mo, p, mpsM, heftM);
@@ -395,6 +410,7 @@ class RSQDG_Hold : EventHandler
 				return;
 			}
 		}
+		if (meleePaint) { v = hv; body = (0, 0, 0); }	// Melee did not take it: set down after all
 		// BARREL LOCK-ON (lockon.zs): a barrel thrown with a lock goes to the locked monster, steered in flight, at the
 		// swing's speed across the ground (at least the lob that reaches); the body's run is not added (it must land).
 		// Anything else, or no lock: the aim assist.
@@ -406,7 +422,7 @@ class RSQDG_Hold : EventHandler
 			Vector3 va = v - body;
 			if (lo) { [sent, lv] = lo.Send(p, a, va.xy.Length(), false); }
 			if (sent) { v = lv; body = (0, 0, 0); }
-			else v = Assist(p, a, v - body) + body;
+			else v = Assist(p, a, v - body) + body;	// nothing painted: the standard's cone bends the heading
 		}
 		a.Vel = v;
 
@@ -419,11 +435,11 @@ class RSQDG_Hold : EventHandler
 		if (thrown) RSQDG_Feel.Whoosh(a, p, mps, RSQDG_Mass.Heft(a));
 
 		if (RSQDG_Reach.Flag("rsqdg_debug", p, false))
-			Console.Printf("[RSQDG] t%d hand %d released %s at %.1f m/s (%s; arm %.1f, body %.1f; hand 2-tic %.1f, 1-tic peak %.1f), heading %.0f deg off your facing, %.0f deg up",
+			Console.Printf("[RSQDG] t%d hand %d released %s at %.1f m/s (%s; arm %.1f, body %.1f; hand %.1f, 1-tic peak %.1f), heading %.0f deg off your facing, %.0f deg up",
 				level.maptime, hand, a.GetClassName(), RSQDG_Reach.Metres(v) * TICRATE,
 				thrown ? "thrown" : "dropped",
 				RSQDG_Reach.Metres(v - body) * TICRATE, RSQDG_Reach.Metres(body) * TICRATE,
-				aim ? RSQDG_Reach.Metres(aim.PalmVelocity(hand)) * TICRATE : 0, aim ? aim.PeakOneTicMps(hand) : 0,
+				ms, aim ? aim.PeakOneTicMps(hand) : 0,
 				v.xy.Length() > 0.01 && p.mo ? abs(Actor.DeltaAngle(p.mo.Angle, VectorAngle(v.x, v.y))) : 0,
 				atan2(v.z * RSQDG_Reach.PIXELSTRETCH, max(0.01, v.xy.Length())));
 
@@ -450,7 +466,7 @@ class RSQDG_Hold : EventHandler
 	// RULE CHOSEN HERE (his words do not decide it): while our own Barrel Lock-On holds a lock for this barrel, Melee is
 	// asked for a PAINTED throw only ("painted"); with nothing painted it answers 0 and the barrel goes to the lock as
 	// before. The same order as Melee's punched barrel: the trigger's paint, then the lock, then the way it went.
-	private bool MeleeThrow(int hand, Actor a, PlayerInfo p, Vector3 way)
+	private bool MeleeThrow(int hand, Actor a, PlayerInfo p, Vector3 way, bool towardOnly = false)
 	{
 		if (!a || !p || !p.mo || !a.bSHOOTABLE || a.Health <= 0 || a.bISMONSTER) return false;
 		let it = RSQDG_Lookup.Find("RSQML_Service");
@@ -463,7 +479,9 @@ class RSQDG_Hold : EventHandler
 		int yaw = int(round(VectorAngle(d.x, d.y))) % 360;
 		if (yaw < 0) yaw += 360;
 		int pit = clamp(int(round(asin(clamp(d.z, -1, 1)))), -90, 90) + 90;
-		return s.GetInt("barrel.throw", haveLock ? "painted" : "", p.mo.PlayerNumber() * 2 + hand, yaw * 1000 + pit, a) == 1;
+		// the throw's own speed goes with it (" v=", map units a tic): a hand-thrown barrel follows the arm (ONE STANDARD THROW)
+		String ask = String.Format("%s v=%.3f", towardOnly ? "painted toward" : haveLock ? "painted" : "", way.Length());
+		return s.GetInt("barrel.throw", ask, p.mo.PlayerNumber() * 2 + hand, yaw * 1000 + pit, a) == 1;
 	}
 
 	// ---- THE PALM'S LET-GO WAITS FOR THE STROKE (owner 2026-11-22: "distance grabbing barrels they seem like they come
@@ -487,6 +505,7 @@ class RSQDG_Hold : EventHandler
 	const PALM_STROKE_MPS = 1.0;    // a forward stroke worth waiting for, m/s of the hand
 	const PALM_STILL_MPS = 0.5;     // Release's own line between a throw and a set-down
 	private int palmWait[2];        // tics the palm's let-go has waited for the stroke (0: none waiting)
+	private int lateAt[2];          // a let-go whose pose came late: the tic it was asked (Release reads it the tic after)
 	private double palmStroke[2];   // the fastest forward speed of the hand seen since the wrist turned, m/s
 
 	void LetGoPalm(int hand, PlayerInfo p)
@@ -622,6 +641,8 @@ class RSQDG_Hold : EventHandler
 			}
 			frozen[h] = false;
 
+			// A LET-GO WHOSE POSE CAME LATE (ONE STANDARD THROW): read one tic on
+			if (lateAt[h] > 0 && level.maptime > lateAt[h]) { Release(h, p); continue; }
 			// THE PALM'S LET-GO, WAITING FOR THE STROKE (LetGoPalm): the palm back out or the grip taking it keeps it held
 			if (palmWait[h] > 0)
 			{
@@ -843,43 +864,16 @@ class RSQDG_Hold : EventHandler
 		return abs(op.z - mid) <= a.Height * 0.5 + pad / RSQDG_Reach.PIXELSTRETCH;
 	}
 
-	// THROW AIM ASSIST (owner 2026-10-31, picked): a throw within rsqdg_throw_assist degrees of a monster you can see
-	// is turned onto it, and lobbed so the arc comes down on its middle at the speed you threw (the air's real
-	// gravity, throw.zs). The speed across the ground is yours; only the heading and the lob are corrected, the lob
-	// by no more than 0.6 of that speed either way.
-	// Static, and so callable for a thing no hand holds: RSQ Melee's Headlock throw (throw.zs HeadlockThrow) bends its monster the same way.
+	// THROW AIM ASSIST (ONE STANDARD THROW, owner 2026-12-07; it was a 12-degree cone that also re-lobbed the throw onto the
+	// monster): a monster you can see within 12 degrees of the throw's line turns its HEADING only (its speed and its
+	// height kept). Static, and so callable for a thing no hand holds: RSQ Melee's Headlock throw (throw.zs HeadlockThrow).
 	static Vector3 Assist(PlayerInfo p, Actor a, Vector3 v)
 	{
-		double cone = RSQDG_Reach.Num("rsqdg_throw_assist", p, 12.0);
-		double hs = v.xy.Length();
-		if (cone <= 0 || hs < 0.5 || !p.mo) return v;
-		double heading = VectorAngle(v.x, v.y);
-		Actor best = null;
-		double bestOff = cone;
-		let it = BlockThingsIterator.Create(a, 1200);
-		while (it.Next())
-		{
-			Actor t = it.thing;
-			if (!t || t == a || t == p.mo || !t.bISMONSTER || t.Health <= 0 || !t.bSHOOTABLE || t.bFRIENDLY || RSQDG_Throw.Helper(t)) continue;
-			Vector2 d = t.Pos.xy - a.Pos.xy;
-			double dl = d.Length();
-			if (dl < 32 || dl > 1200) continue;
-			double off = abs(Actor.DeltaAngle(heading, VectorAngle(d.x, d.y)));
-			if (off >= bestOff || !p.mo.CheckSight(t, SF_IGNOREVISIBILITY)) continue;
-			best = t;
-			bestOff = off;
-		}
-		if (!best) return v;
-		Vector2 d = best.Pos.xy - a.Pos.xy;
-		double dl = d.Length();
-		Vector2 nh = d / dl * hs;
-		double tt = dl / hs;
-		double g = a.GetGravity() * clamp(RSQDG_Reach.Num("rsqdg_air_gravity", p, 0.27), 0.0, 1.0);
-		double dz = (best.Pos.z + best.Height * 0.5) - (a.Pos.z + a.Height * 0.5);
-		double vz = clamp(dz / tt + 0.5 * g * tt, v.z - hs * 0.6, v.z + hs * 0.6);
-		if (RSQDG_Reach.Flag("rsqdg_debug", p, false))
-			Console.Printf("[RSQDG] throw assist: onto %s, %.1f deg off, %.0f units", best.GetClassName(), bestOff, dl);
-		return (nh.x, nh.y, vz);
+		if (!p || !p.mo || !a || v.xy.Length() < 0.5) return v;
+		Vector3 from = a.Pos + (0, 0, a.Height * 0.5);
+		Actor best = RSQDGT_Throw.Cone(p.mo, from, RSQDGT_Throw.RealDir(a, v));
+		if (best && RSQDG_Reach.Flag("rsqdg_debug", p, false)) Console.Printf("[RSQDG] throw assist: onto %s", best.GetClassName());
+		return RSQDGT_Throw.Bend(p.mo, v, from, best);
 	}
 
 	// What can be a shield: a corpse, a barrel, a body of a thing -- not a pickup, not a living monster.

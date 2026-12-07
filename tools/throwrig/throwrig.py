@@ -62,15 +62,19 @@ T = {
     'dgrab':   dict(pk3=['RSQ_DistanceGrab.pk3'], hand=1, btn=2, cls='barrel',
                     once=['set rsqdg_debug 1', 'set tpr_spawncls ExplosiveBarrel', 'wait 5'],
                     each=['netevent tpr_spawn 18 7', 'wait 6'],
-                    read=r'hand 2-tic ([0-9.]+)', wait=150),
+                    read=r'released \S+ at [0-9.]+ m/s \(\w+(?: \w+)?; arm [0-9.]+, body [0-9.]+; hand (?:2-tic )?([0-9.]+)', wait=150),
     'mlbarrel': dict(pk3=['RSQ_DistanceGrab.pk3', 'RSQ_Melee.pk3'], hand=1, btn=2, cls='barrel',
                     once=['set rsqdg_debug 1', 'set rsqml_debug 1', 'set tpr_spawncls ExplosiveBarrel', 'wait 5'],
                     each=['netevent tpr_spawn 18 7', 'wait 6'],
                     read=r'threw \S+ at ([0-9.]+) m/s: handed to RSQ Melee', wait=150),
+    'headlock': dict(pk3=['RSQ_Melee.pk3'], hand=1, btn=5, cls='zombieman',
+                    once=['set rsqml_debug 1', 'set tpr_spawncls ZombieMan', 'wait 5'],
+                    each=['netevent tpr_spawn 30 7', 'wait 6'],
+                    read=r'RSQML headlock: tossed \S+ at [0-9.]+ m/s \(counted as [0-9.]+ kg of its [0-9.]+; hand ([0-9.]+)', wait=150),
     'tacgun':  dict(pk3=['RSQ_TacticalRig.pk3'], hand=0, btn=4, cls='',
                     once=['vr_secondary_button_mappings 0', 'set rsqtr_throw 1', 'set rsqtr_debug_throw 1', 'set rsqtr_messages 1', 'wait 5'],
                     each=['give Pistol', 'give Clip 20', 'use Pistol', 'wait 40'],
-                    read=r'T_SWING t\d+ .* peak ([0-9.]+) grip 1', wait=130),
+                    read=None, wait=130),
     'bdaxe':   dict(pre=BDPRE, pk3=[bd22_pk3], hand=0, btn=1, cls='throwedaxe',
                     once=['set rsr_debug 1', 'give BrutalAxe', 'wait 2', 'use BrutalAxe', 'wait 90'],
                     each=['give RSVR_Axes 3', 'give BrutalAxe', 'use BrutalAxe', 'wait 50'],
@@ -156,7 +160,7 @@ def parse(log, t):
         m = re.search(r'TCASE (\d+) (\w+) (\d+) (\d+) (\d+)', ln)
         if m and 'netevent' not in ln and not ln.startswith('echo'):
             cur = dict(kind=m.group(2), peak=int(m.group(3)) / 100.0, dir=int(m.group(4)), late=int(m.group(5)), read=None, core=None,
-                       leave=None, lraw=None, elev=None, head=None, dist=None, why=None, cls=None, none=False, turned=None, a0=None)
+                       leave=None, lraw=None, elev=None, head=None, dist=None, why=None, cls=None, none=False, turned=None, a0=None, what='')
             rows.append(cur)
             continue
         if not cur:
@@ -164,9 +168,9 @@ def parse(log, t):
         m = re.search(t['read'], ln) if t.get('read') else None
         if m and cur['read'] is None:
             cur['read'] = float(m.group(1))
-        m = re.search(r'RSQTHROW .*read ([0-9.]+)', ln)
+        m = re.search(r'RSQTHROW \S+ t\d+ hand \d (.+?) read ([0-9.]+)', ln)
         if m and cur['core'] is None:
-            cur['core'] = float(m.group(1))
+            cur['core'] = float(m.group(2)); cur['what'] = m.group(1)
         m = re.search(r'T_GO .* ang ([-0-9.]+)', ln)
         if m:
             cur['a0'] = float(m.group(1))
@@ -191,7 +195,7 @@ def fmt(rows, name):
         out.append('%-9s %-6s %5.2f %4s | %s %s | %s %s %s | %s %-7s%s' % (
             name, r['kind'], r['peak'], ('fwd', 'up20', 'side30')[r['dir']], f(r['read']), f(r['core']), f(r['leave']),
             f(r['elev'], '%5.1f'), f(r['head'], '%6.1f'), f(r['dist']), 'NOTHING' if r['none'] else (r['why'] or '?'),
-            '' if r['turned'] in (None, 0.0) else '  (turned %.0f)' % r['turned']))
+            ('' if r['turned'] in (None, 0.0) else '  (turned %.0f)' % r['turned']) + ('  [%s]' % r['what'] if r['what'] else '')))
     return '\n'.join(out)
 
 
@@ -202,7 +206,7 @@ def main():
     hz = int(a[a.index('--hz') + 1]) if '--hz' in a else 72
     which = a[a.index('--set') + 1] if '--set' in a else 'A'
     tag = a[a.index('--tag') + 1] if '--tag' in a else None
-    pk3dir = a[a.index('--pk3dir') + 1] if '--pk3dir' in a else os.path.join(REPO, 'pk3')
+    pk3dir = a[a.index('--pk3dir') + 1] if '--pk3dir' in a else (os.environ.get('TPR_PK3DIR') or ('/tmp/tpr_basepk3' if os.path.isdir('/tmp/tpr_basepk3') else os.path.join(REPO, 'pk3')))
     names = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--hz', '--set', '--tag', '--pk3dir'))]
     os.makedirs(os.environ['WS_RUNS'], exist_ok=True)
     work = '/tmp/tpr_work'; os.makedirs(work, exist_ok=True)

@@ -11,7 +11,7 @@
 //           Throw Into (the throw hits harder; Melee's own toss bends onto a monster), Chokehold (a held monster is
 //           hurt every second), Headlock Uppercut (gloves.zs: an uppercut on the monster you hold launches it).
 //   THROW   swing the off hand hard while it holds one and it is thrown (the owner's pick 23): across the ground,
-//           within 60 degrees of where you face, past rsqml_headlock_throw m/s and then slowing (its peak passed, as a
+//           within 60 degrees of where you face, past the series' 2.2 m/s (ONE STANDARD THROW) and at its peak (as a
 //           real throw lets go). It counts as rsqml_headlock_weight % of its weight. With RSQ Distance Grab loaded the
 //           thrown monster is handed to its throw code (RSQDG_ThrowService "headlock.throw": its strength, weight and
 //           boost settings, aim assist, the flight and the impact, exactly as before the move). Without it, a simple
@@ -41,6 +41,8 @@ class RSQML_Headlock : StaticEventHandler
 	Vector3 cPalm[MAXPLAYERS], cBody[MAXPLAYERS];
 	bool cHave[MAXPLAYERS];
 	double cPeak[MAXPLAYERS];
+	int cSince[MAXPLAYERS];		// when the throw's reading passed MIN_MPS (ThrowSwing)
+	const PEAK_LONGEST = 6;		// tics past MIN_MPS at most before a still-rising swing throws
 	const VWIN = 6;
 	Vector3 armRing[VWIN];
 	int armAt, armN;
@@ -452,17 +454,18 @@ class RSQML_Headlock : StaticEventHandler
 				return true;
 			}
 		}
-		double need = Num("rsqml_headlock_throw", 3.0);
-		if (need <= 0) return false;
-		double nowMps = RSQML.Metres(arm) * TICRATE;
-		Vector2 face = (cos(pmo.Angle), sin(pmo.Angle));
-		double across = arm.xy.Length();
-		if (!(across > 0.001 && (arm.xy dot face) > 0.5 * across)) nowMps = 0;
-		cPeak[n] = max(cPeak[n] * 0.85, nowMps);
-		if (cPeak[n] < need || nowMps >= cPeak[n] * 0.6) return false;
-		cPeak[n] = 0;
-
-		Vector3 hand = PalmVel();
+		// ONE STANDARD THROW (owner 2026-12-07: "headlock throw at 2.2"): the off hand's reading is the series' one
+		// (RSQML_Throw.Read), and the throw goes at the stroke's peak: once it reads MIN_MPS (2.2 m/s) or more AHEAD (across
+		// the ground within 60 degrees of where you face), on the first fresh tic the reading stops rising, or PEAK_LONGEST
+		// tics on. It was its own 1-tic reading past rsqml_headlock_throw (3 m/s) and then under 60% of its peak.
+		double ms; Vector3 hand; bool ahead, fresh;
+		[ms, hand, ahead, fresh] = RSQML_Throw.Read(pmo, 1);
+		if (ms < RSQML_Throw.MIN_MPS || !ahead) { cPeak[n] = 0; cSince[n] = 0; return false; }
+		if (cSince[n] <= 0) cSince[n] = level.maptime;
+		bool rising = ms > cPeak[n] * 1.01 || !fresh;
+		cPeak[n] = max(cPeak[n], ms);
+		if (rising && level.maptime - cSince[n] < PEAK_LONGEST) return false;
+		cPeak[n] = 0; cSince[n] = 0;
 		double pct = clamp(Num("rsqml_headlock_weight", 30.0), 1.0, 100.0);
 		EndCollar(n);
 		// let go of the freeze NOW, not in two tics: a frozen actor's Tick returns before it moves
@@ -481,22 +484,23 @@ class RSQML_Headlock : StaticEventHandler
 		if (tiLv > 0) RSQML_ThrownInto.Mark(a, pmo, RSQML.Num("ThrowInto.mult", tiLv, 0, 1.25));
 		if (dg && dg.GetInt("headlock.throw", "", n, pct, a) == 1)
 		{
-			if (RSQML.Debug() > 0) Console.Printf("RSQML headlock: threw %s through Distance Grab (hand %.1f m/s)", a.GetClassName(), RSQML.Metres(hand) * TICRATE);
+			if (RSQML.Debug() > 0) Console.Printf("RSQML headlock: threw %s through Distance Grab (hand %.1f m/s)", a.GetClassName(), ms);
 			return true;
 		}
-		// WITHOUT IT, MELEE'S OWN TOSS, with Distance Grab's default numbers (its CVARINFO): strength 1.0
-		// (rsqdg_throw_scale), the arm 30 kg (rsqdg_arm_kg), boost 2.5 (rsqdg_throw_boost); the monster's kilograms
-		// are its Doom Mass (Distance Grab's mass.zs falls back to it for a monster). Same blow as before the move: the
-		// impact counts the weight that gives the full-weight throw's energy.
+		// WITHOUT IT, MELEE'S OWN TOSS by ONE STANDARD THROW: the hand's speed x 3 x 31/(30 + the counted kilograms), at
+		// most 30 m/s, along the arm bent 30% toward where the off hand points, the run on top; the 12-degree cone bends its
+		// heading. The monster's kilograms are its Doom Mass (Distance Grab's mass.zs falls back to it for a monster). Same
+		// blow as before: the impact counts the weight that gives the full-weight throw's energy.
 		double realKg = max(1.0, a.Mass);
 		double kg = realKg * pct / 100.0;
-		double armKg = 30.0;
-		Vector3 v = hand * (armKg / (armKg + kg)) * 2.5 + pmo.Vel;
+		double armKg = RSQML_Throw.KG_ARM;
+		Vector3 line = RSQML_Throw.Line(pmo, 1, hand);
+		Vector3 v = RSQML_Throw.LaunchVel(pmo, line, RSQML_Throw.LeaveMps(ms, kg), true);
+		Vector3 from = a.pos + (0, 0, a.height * 0.5);
+		v = RSQML_Throw.Bend(pmo, v, from, RSQML_Throw.Cone(pmo, from, line));
 		a.Vel = v;
+		RSQML_Throw.Log(pmo, 1, "headlock tossed", ms, RSQML_Throw.Mps(pmo, v - pmo.Vel));
 		double hitKg = realKg * ((armKg + kg) / (armKg + realKg)) ** 2;
-		// THROW INTO without Distance Grab (whose own aim assist does this there): bent up to BEND degrees onto the nearest
-		// monster ahead of the throw
-		if (tiLv > 0) a.Vel = BendOntoFoe(pmo, a, a.Vel);
 		RSQML_Tossed.Arm(a, pmo, max(1.0, hitKg));
 		a.A_StartSound("skeleton/swing", CHAN_AUTO, CHANF_OVERLAP, 0.8);
 		RSQ_Buzz.Start(pmo, 1, 0.6, 5);

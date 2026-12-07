@@ -1,0 +1,397 @@
+// RSQTR_Throw -- ONE STANDARD THROW, the series' single source for everything thrown (owner approved 2026-12-07, before the
+// release). tools/core/stamp.py writes this WHOLE file into every throwing mod under the mod's prefix (as it writes the
+// hand sync); do not edit a copy. Every mod still loads and plays alone: nothing here asks for another pk3.
+//
+// ONE MEASUREMENT (RSQTR_ThrowSampler, RSQTR_Throw.Read):
+//   * Every tic each hand is recorded against the body -- ahead, to the left, up, the vertical squash taken out -- with the
+//     tic it was seen on. The engine writes a hand only when it draws a frame, so a hand field that did not change since the
+//     last tic is a LATE (repeated) pose: it is skipped, never counted as a still hand.
+//   * The throw is the fastest 2-tic burst of the last WINDOW (8) tics, preferring bursts within 60 degrees of ahead
+//     across the ground (a wind-up faster than the throw never leaves the hand). Speed = the distance between two real
+//     samples divided by the REAL tics between them (a late pose inside a fixed "2 tics" read 3 tics of motion as 2: up to
+//     1.5x over the hand).
+//   * Released on a tic whose pose is late: the reading waits at most LATE_WAIT (1) tic for the pose (RSQTR_ThrowRelease).
+//   * Direction: ARM_SHARE (70%) the arm's motion, the rest where the hand points (Aim).
+// ONE SPEED RULE (LeaveMps): the hand's speed x GAIN (3) x the weight factor KG_ARM+1 / (KG_ARM + kg) (1 at 1 kg), held
+//   under CAP_MPS (30 m/s), plus the player's own run (LaunchVel). Flying weapons may carry their own cap (the saber keeps
+//   its fast top speed, SABER_CAP: owner's exception). The Force fling is the Force: no weight factor (kg <= 0).
+// ONE TOO-SLOW RULE: under MIN_MPS (2.2 m/s) it is not a throw. What can stay in the hand stays (saber, axe, disc, flare,
+//   gun); a grenade cooks; a Distance Grab object is set down with only the hand's own motion; paint is kept PAINT_KEEP.
+// ONE AIM ASSIST:
+//   * painted: it throws when the arm moves MARK_MPS (1 m/s) or more within 60 degrees toward the mark (TowardMark),
+//     leaves halfway between the throw's line and the mark (Halfway), and curves in at TURN_DEG (9) a tic (Turn); a falling
+//     thing is given an arc onto the mark instead (ArcOnto);
+//   * nothing painted: a CONE_DEG (12) cone round the throw's line bends its HEADING only (Cone + Bend);
+//   * the speed is always the player's; the search is local (the blockmap round the hand, CONE_RANGE), never the whole map.
+// PER OBJECT, only where the physics differ: falling things FALL_GRAVITY (0.35 of Doom's), steepest FALL_MAX_UP (40
+//   degrees), no added lift; flying weapons no gravity and a least flight speed (DISC_MIN, SABER_MIN map units a tic).
+// RIG: with the throw rig's probe loaded (tools/throwrig, its cvar tpr_on), Log prints one RSQTHROW line a throw.
+class RSQTR_Throw play
+{
+	const MIN_MPS = 2.2;		// under this the hand is not throwing
+	const GAIN = 3.0;			// the leave speed is the hand's x GAIN x the weight factor
+	const KG_ARM = 30.0;		// the weight factor (KG_ARM + 1) / (KG_ARM + kg): 1 at 1 kg, 0.5 at 32 kg
+	const CAP_MPS = 30.0;		// the arm's part of a leave speed never passes this
+	const WINDOW = 8;			// tics read back for the throw's burst
+	const BURST = 2;			// a burst: two samples at least this many tics apart
+	const BURST_MAX = 4;		// and at most this many (more late poses than that between them: not one burst)
+	const LATE_WAIT = 1;		// a release on a late pose waits this many tics for the pose, at most
+	const AHEAD_COS = 0.5;		// "away from the body": within 60 degrees of ahead across the ground
+	const JUMP_M = 0.5;			// a pose more than this many metres from the last in one tic is a jump (a menu, a teleport)
+	const ARM_SHARE = 0.7;		// the throw's line: this much the arm's motion, the rest where the hand points
+	const MARK_MPS = 1.0;		// a painted throw: the arm at this speed or more ...
+	const MARK_COS = 0.5;		// ... within 60 degrees toward the mark
+	const TURN_DEG = 9.0;		// a homing throw turns toward its mark at most this much a tic
+	const CONE_DEG = 12.0;		// nothing painted: a monster this close to the throw's line bends its heading
+	const CONE_RANGE = 1200.0;	// how far (map units) that cone looks, through the blockmap round the hand
+	const PAINT_KEEP = 105;		// a too-slow release keeps the paint this many tics (3 s)
+	const FALL_GRAVITY = 0.35;	// falling things: this much of Doom's gravity
+	const FALL_MAX_UP = 40.0;	// and they leave no steeper than this (a hard overhand goes out, not into the ceiling)
+	const DISC_MIN = 12.0;		// the ShieldSaw disc flies at least this fast (map units a tic)
+	const SABER_MIN = 14.0;		// the saber too
+	const SABER_CAP = 44.0;		// the saber's own top speed (map units a tic, about 45 m/s): the owner's exception
+
+	// ---- units: map units a tic <-> real m/s. Across the ground a map unit is 1 / vu metres; up and down the engine's
+	// vertical squash (pixelstretch) makes it ps / vu.
+	clearscope static double Vu() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34.0; return v > 0 ? v : 34.0; }
+	clearscope static double Ps(Actor a) { double p = a ? a.Level.pixelstretch : 1.2; return p > 0.1 ? p : 1.2; }
+	// a map velocity (units a tic) in real m/s
+	clearscope static double Mps(Actor a, Vector3 v) { return (v.x, v.y, v.z * Ps(a)).Length() / Vu() * TICRATE; }
+
+	// ---- THE MEASUREMENT -------------------------------------------------------------------------------------------
+	// The fastest burst of hand h (0 main, 1 off) in the last WINDOW tics. Returns: real m/s, its velocity in the WORLD
+	// (map units a tic, as a thing would fly it), whether it went ahead, and whether this tic's pose was a fresh one.
+	static double, Vector3, bool, bool Read(PlayerPawn pmo, int h)
+	{
+		let s = RSQTR_ThrowSampler.Get();
+		if (!s || !pmo || !pmo.player) return 0, (0, 0, 0), false, false;
+		s.Look(pmo);
+		double m; Vector3 v; bool ahead, fresh;
+		[m, v, ahead, fresh] = s.Burst(pmo, h);
+		return m, v, ahead, fresh;
+	}
+
+	// the speed only (m/s), for a mod that asks "is this hand throwing now?" without a release (the disc's flick)
+	static double Speed(PlayerPawn pmo, int h)
+	{
+		double m; Vector3 v; bool ahead, fresh;
+		[m, v, ahead, fresh] = Read(pmo, h);
+		return m;
+	}
+
+	// the fastest burst of the last WINDOW tics whatever its way (not a throw's reading: a strike, a flick down), real m/s
+	// and its world map velocity
+	static double, Vector3 Fastest(PlayerPawn pmo, int h)
+	{
+		let s = RSQTR_ThrowSampler.Get();
+		if (!s || !pmo || !pmo.player) return 0, (0, 0, 0);
+		s.Look(pmo);
+		double m; Vector3 v;
+		[m, v] = s.FastestAny(pmo, h);
+		return m, v;
+	}
+
+	// this tic's pose of hand h is a new one (not late)
+	static bool Fresh(PlayerPawn pmo, int h)
+	{
+		let s = RSQTR_ThrowSampler.Get();
+		if (!s || !pmo) return true;
+		s.Look(pmo);
+		return s.FreshNow(pmo, h);
+	}
+
+	// forget hand h's history (a thing put into the hand: its draw is no throw)
+	static void Forget(PlayerPawn pmo, int h)
+	{
+		let s = RSQTR_ThrowSampler.Get();
+		if (s && pmo) s.Clear(pmo.PlayerNumber(), h);
+	}
+
+	// where hand h points, a unit vector in real space: the engine's own aim of that controller (AttackDir / OffhandDir,
+	// as its shots leave; the raw AttackAngle is 90 degrees off and its pitch the other way up), the squash taken out
+	static Vector3 Aim(PlayerPawn pmo, int h)
+	{
+		Vector3 ap;
+		if (!pmo.OverrideAttackPosDir) ap = (pmo.angle, pmo.pitch, 0);
+		else ap = h == 0 ? pmo.AttackDir(pmo, pmo.angle, pmo.pitch) : pmo.OffhandDir(pmo, pmo.angle, pmo.pitch);
+		double cp = cos(ap.y);
+		Vector3 v = (cp * cos(ap.x), cp * sin(ap.x), -sin(ap.y) * Ps(pmo));
+		double l = v.Length();
+		return l > 0.000001 ? v / l : (cos(pmo.angle), sin(pmo.angle), 0);
+	}
+
+	// a map velocity's direction in real space (the vertical squash taken out), unit
+	clearscope static Vector3 RealDir(Actor a, Vector3 v)
+	{
+		Vector3 r = (v.x, v.y, v.z * Ps(a));
+		double l = r.Length();
+		return l > 0.000001 ? r / l : (0, 0, 0);
+	}
+
+	// THE THROW'S LINE (real space, unit): ARM_SHARE the arm's motion (armVel: a map velocity), the rest where hand h points
+	static Vector3 Line(PlayerPawn pmo, int h, Vector3 armVel)
+	{
+		Vector3 arm = RealDir(pmo, armVel), aim = Aim(pmo, h);
+		if (arm.Length() < 0.5) return aim;
+		Vector3 d = arm * ARM_SHARE + aim * (1.0 - ARM_SHARE);
+		return d.Length() > 0.000001 ? d.Unit() : arm;
+	}
+
+	// ---- THE SPEED RULE --------------------------------------------------------------------------------------------
+	// the leave speed (real m/s) for a hand at handMps throwing kg kilograms; kg <= 0: no weight factor (the Force);
+	// cap: that thing's own cap in m/s (0 = CAP_MPS)
+	clearscope static double LeaveMps(double handMps, double kg, double cap = 0)
+	{
+		if (handMps <= 0) return 0;
+		double f = kg > 0 ? (KG_ARM + 1.0) / (KG_ARM + kg) : 1.0;
+		return min(handMps * GAIN * f, cap > 0 ? cap : CAP_MPS);
+	}
+
+	// a real m/s along a real-space unit line, as a map velocity (units a tic); falling: laid down to FALL_MAX_UP at most.
+	// The player's run is added (the speed is always the player's).
+	static Vector3 LaunchVel(PlayerPawn pmo, Vector3 line, double mps, bool falling)
+	{
+		Vector3 d = line;
+		if (falling)
+		{
+			double flat = d.xy.Length();
+			if (d.z > flat * tan(FALL_MAX_UP))
+			{
+				Vector2 h = flat > 0.000001 ? d.xy / flat : (cos(pmo.angle), sin(pmo.angle));
+				d = (h * cos(FALL_MAX_UP), sin(FALL_MAX_UP));
+			}
+		}
+		double u = mps * Vu() / TICRATE;
+		return (d.x * u, d.y * u, d.z * u / Ps(pmo)) + pmo.vel;
+	}
+
+	// ---- THE AIM ASSIST ---------------------------------------------------------------------------------------------
+	// a painted release throws when the hand moves MARK_MPS or more, within 60 degrees toward the mark (any lengths, one frame)
+	clearscope static bool TowardMark(double handMps, Vector3 hand, Vector3 toMark)
+	{
+		double a = hand.Length(), b = toMark.Length();
+		if (handMps < MARK_MPS || a < 0.000001 || b < 0.000001) return false;
+		return (hand / a) dot (toMark / b) >= MARK_COS;
+	}
+
+	// a painted throw leaves halfway between the throw's line and the mark (both any length)
+	clearscope static Vector3 Halfway(Vector3 line, Vector3 toMark)
+	{
+		double a = line.Length(), b = toMark.Length();
+		if (a < 0.000001) return b > 0.000001 ? toMark / b : (0, 0, 0);
+		if (b < 0.000001) return line / a;
+		Vector3 v = line / a + toMark / b;
+		return v.Length() > 0.000001 ? v.Unit() : toMark / b;
+	}
+
+	// a homing throw's heading this tic: dir turned toward want by at most TURN_DEG (both unit); closer than near map
+	// units it goes straight there (no orbiting a target it is about to hit)
+	clearscope static Vector3 Turn(Vector3 dir, Vector3 want, double dist, double near)
+	{
+		if (dist <= near) return want;
+		double c = clamp(dir dot want, -1.0, 1.0);
+		double ang = acos(c);
+		if (ang <= TURN_DEG) return want;
+		double k = TURN_DEG / ang;
+		Vector3 v = dir * (1.0 - k) + want * k;
+		return v.Length() > 0.000001 ? v.Unit() : want;
+	}
+
+	// a falling thing's arc onto a mark: the map velocity at speed (units a tic) from `from` that comes down on `to` under
+	// grav (units a tic a tic), the low arc; past its reach, the farthest arc (45 degrees, laid down to FALL_MAX_UP)
+	static Vector3 ArcOnto(Actor a, Vector3 from, Vector3 to, double speed, double grav)
+	{
+		Vector3 d = a.Level.Vec3Diff(from, to);
+		double x = d.xy.Length(), y = d.z;
+		Vector2 h = x > 0.000001 ? d.xy / x : (cos(a.angle), sin(a.angle));
+		double v2 = speed * speed, g = max(grav, 0.0001);
+		double disc = v2 * v2 - g * (g * x * x + 2 * y * v2);
+		double ang = 45;
+		if (disc >= 0 && x > 0.000001) ang = atan((v2 - sqrt(disc)) / (g * x));
+		ang = min(ang, FALL_MAX_UP);
+		return (h * speed * cos(ang), speed * sin(ang));
+	}
+
+	// NOTHING PAINTED: the live monster nearest the throw's line within CONE_DEG, seen from `from` (local: the blockmap
+	// round it out to CONE_RANGE). line: a real-space unit. null when none.
+	static Actor Cone(PlayerPawn pmo, Vector3 from, Vector3 line)
+	{
+		Vector3 dm = (line.x, line.y, line.z / Ps(pmo));
+		if (dm.Length() < 0.000001) return null;
+		dm = dm.Unit();
+		let it = BlockThingsIterator.CreateFromPos(from.x, from.y, from.z, 0, CONE_RANGE, false);
+		Actor best = null;
+		double bestC = cos(CONE_DEG);
+		while (it.Next())
+		{
+			let m = it.thing;
+			if (!m || !m.bISMONSTER || !m.bSHOOTABLE || m.health <= 0 || m.bFRIENDLY || m == pmo) continue;
+			Vector3 to = pmo.Level.Vec3Diff(from, m.pos + (0, 0, m.height * 0.5));
+			double l = to.Length();
+			if (l < 1 || l > CONE_RANGE) continue;
+			double c = (to / l) dot dm;
+			if (c < bestC) continue;
+			if (!pmo.CheckSight(m, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
+			best = m; bestC = c;
+		}
+		return best;
+	}
+
+	// bend a map velocity's HEADING onto `target` (its height and its speed kept)
+	static Vector3 Bend(PlayerPawn pmo, Vector3 vel, Vector3 from, Actor target)
+	{
+		if (!target) return vel;
+		Vector2 to = pmo.Level.Vec2Diff(from.xy, target.pos.xy);
+		double flat = vel.xy.Length();
+		if (to.Length() < 0.000001 || flat < 0.000001) return vel;
+		Vector2 h = to.Unit() * flat;
+		return (h.x, h.y, vel.z);
+	}
+
+	// ---- the rig's log: one line a release, only with the throw rig's probe loaded (tools/throwrig)
+	static void Log(PlayerPawn pmo, int h, String what, double readMps, double leaveMps)
+	{
+		if (!CVar.FindCVar("tpr_on")) return;
+		Console.Printf("RSQTHROW RSQTR t%d hand %d %s read %.2f leave %.2f", pmo ? pmo.Level.maptime : 0, h, what, readMps, leaveMps);
+	}
+}
+
+// A RELEASE THAT MAY WAIT FOR ITS POSE: Begin on the tic the hand lets go; Due is true that tic when its pose is fresh, else
+// on the next (LATE_WAIT). One per hand that can throw.
+class RSQTR_ThrowRelease play
+{
+	int at, hand;
+	bool pending;
+	void Begin(PlayerPawn pmo, int h) { at = pmo.Level.maptime; hand = h; pending = true; }
+	void Cancel() { pending = false; }
+	bool Due(PlayerPawn pmo)
+	{
+		if (!pending || !pmo) return false;
+		if (pmo.Level.maptime >= at + RSQTR_Throw.LATE_WAIT || RSQTR_Throw.Fresh(pmo, hand)) { pending = false; return true; }
+		return false;
+	}
+}
+
+// THE SAMPLER: both hands of every player, every tic, against the body, with the tic each pose was seen on. Read through
+// RSQTR_Throw. A look is made once a tic, before anything moves the pawn (WorldTick runs before the thinkers; an earlier
+// reader in the same tic makes it then, also before them), so the pawn still stands where the frame that wrote the hand
+// drew it.
+class RSQTR_ThrowSampler : StaticEventHandler
+{
+	const N = 12;						// samples kept a hand (more than WINDOW + LATE_WAIT + BURST_MAX)
+	double sx[MAXPLAYERS * 2 * N], sy[MAXPLAYERS * 2 * N], sz[MAXPLAYERS * 2 * N];
+	int st[MAXPLAYERS * 2 * N];			// maptime + 1 the sample was seen (0: none)
+	int head[MAXPLAYERS * 2];			// the newest sample's slot
+	Vector3 raw[MAXPLAYERS * 2];		// the hand field at the last look
+	int seen[MAXPLAYERS];				// maptime + 1 of the last look
+	PlayerPawn who[MAXPLAYERS];
+
+	static RSQTR_ThrowSampler Get() { return RSQTR_ThrowSampler(StaticEventHandler.Find("RSQTR_ThrowSampler")); }
+
+	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; Clear(i, 0); Clear(i, 1); } }
+
+	override void WorldTick()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo)
+				Look(players[i].mo);
+	}
+
+	void Clear(int i, int h)
+	{
+		if (i < 0 || i >= MAXPLAYERS) return;
+		int b = (i * 2 + h) * N;
+		for (int k = 0; k < N; k++) st[b + k] = 0;
+	}
+
+	void Look(PlayerPawn mo)
+	{
+		if (!mo || !mo.player) return;
+		int i = mo.PlayerNumber();
+		if (i < 0 || i >= MAXPLAYERS) return;
+		int now = mo.Level.maptime + 1;
+		if (seen[i] == now && who[i] == mo) return;
+		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); }
+		seen[i] = now; who[i] = mo;
+		// both hands on one point: a menu or a save wrote them, not a controller
+		bool collapsed = mo.AttackPos == mo.OffhandPos;
+		double c = cos(mo.angle), s = sin(mo.angle), ps = RSQTR_Throw.Ps(mo), vu = RSQTR_Throw.Vu();
+		for (int h = 0; h < 2; h++)
+		{
+			int hi = i * 2 + h;
+			Vector3 f = h == 0 ? mo.AttackPos : mo.OffhandPos;
+			if (collapsed) { Clear(i, h); raw[hi] = f; continue; }
+			if (f == raw[hi]) continue;			// no frame wrote it since the last look: a late pose, skipped
+			raw[hi] = f;
+			Vector3 o = f - (mo.pos.x, mo.pos.y, mo.player.viewz);
+			Vector3 b = (o.x * c + o.y * s, o.y * c - o.x * s, o.z * ps);	// ahead, left, up (real scale)
+			int base = hi * N, k = head[hi];
+			if (st[base + k] > 0 && (b - (sx[base + k], sy[base + k], sz[base + k])).Length() / vu > RSQTR_Throw.JUMP_M * (now - st[base + k]))
+				Clear(i, h);					// a jump, not an arm: start again from here
+			k = (k + 1) % N;
+			head[hi] = k;
+			sx[base + k] = b.x; sy[base + k] = b.y; sz[base + k] = b.z; st[base + k] = now;
+		}
+	}
+
+	bool FreshNow(PlayerPawn mo, int h)
+	{
+		int i = mo.PlayerNumber();
+		if (i < 0 || i >= MAXPLAYERS) return true;
+		int hi = i * 2 + h;
+		return st[hi * N + head[hi]] == mo.Level.maptime + 1;
+	}
+
+	double, Vector3, bool, bool Burst(PlayerPawn mo, int h)
+	{
+		double m; Vector3 v; bool a, f;
+		[m, v, a, f] = Scan(mo, h, true);
+		return m, v, a, f;
+	}
+	double, Vector3 FastestAny(PlayerPawn mo, int h)
+	{
+		double m; Vector3 v; bool a, f;
+		[m, v, a, f] = Scan(mo, h, false);
+		return m, v;
+	}
+
+	// preferAhead: the fastest burst that went ahead, else the fastest of all; otherwise the fastest of all
+	double, Vector3, bool, bool Scan(PlayerPawn mo, int h, bool preferAhead)
+	{
+		int i = mo.PlayerNumber();
+		if (i < 0 || i >= MAXPLAYERS || h < 0 || h > 1) return 0, (0, 0, 0), false, false;
+		int hi = i * 2 + h, base = hi * N;
+		int now = mo.Level.maptime + 1;
+		double vu = RSQTR_Throw.Vu();
+		double bestM = 0, anyM = 0;
+		Vector3 best = (0, 0, 0), any = (0, 0, 0);
+		// newest first: each sample b against the newest older sample at least BURST tics before it
+		for (int nb = 0; nb < N; nb++)
+		{
+			int kb = (head[hi] - nb + N) % N;
+			int tb = st[base + kb];
+			if (tb <= 0 || now - tb > RSQTR_Throw.WINDOW) break;
+			for (int na = nb + 1; na < N; na++)
+			{
+				int ka = (head[hi] - na + N) % N;
+				int ta = st[base + ka];
+				if (ta <= 0 || ta >= tb || now - ta > RSQTR_Throw.WINDOW) break;
+				int dt = tb - ta;
+				if (dt < RSQTR_Throw.BURST) continue;
+				if (dt > RSQTR_Throw.BURST_MAX) break;
+				Vector3 v = ((sx[base + kb] - sx[base + ka]), (sy[base + kb] - sy[base + ka]), (sz[base + kb] - sz[base + ka])) / dt;
+				double m = v.Length() / vu * TICRATE;
+				if (m > anyM) { anyM = m; any = v; }
+				double fl = v.xy.Length();
+				if (m > bestM && fl > 0.000001 && v.x >= RSQTR_Throw.AHEAD_COS * fl) { bestM = m; best = v; }
+				break;
+			}
+		}
+		bool ahead = bestM > 0 && (preferAhead || bestM >= anyM);
+		if (!preferAhead || bestM <= 0) { bestM = anyM; best = any; }
+		// back into the world: the body's yaw now, and the vertical squash put back for a map velocity
+		double c = cos(mo.angle), s = sin(mo.angle);
+		Vector3 w = (best.x * c - best.y * s, best.x * s + best.y * c, best.z / RSQTR_Throw.Ps(mo));
+		return bestM, w, ahead, st[base + head[hi]] == now;
+	}
+}

@@ -50,6 +50,9 @@ THROW_COPIES = [
     ('FlashFlare/zscript/rsqff/throw.zs', 'RSQFF'),
     ('ShieldSaw/zscript/ssq/throw.zs', 'SSQ'),
     ('QuestSaber/zscript/ubqs_throw.zs', 'UBQS'),
+    ('DistanceGrab/zscript/rsqdg/throwcore.zs', 'RSQDGT'),	# RSQDGT: RSQDG_Throw is Distance Grab's own impact watcher
+    ('Melee/zscript/rsqml/throw.zs', 'RSQML'),
+    ('TacticalRig/zscript/rsqtr/throw.zs', 'RSQTR'),
 ]
 # and in BD22 VR Reloaded's repo (path in that repo, prefix)
 BD22_THROW_COPIES = [

@@ -158,8 +158,6 @@ OptionMenu "RSQTR_Test"
 	Option "Throw With Use", "rsqtr_throw_use", "OnOff", "rsqtr_throw"
 	// tip: A thrown gun that hits a monster hurts and staggers it.
 	Option "Thrown Guns Hurt", "rsqtr_throw_hurt", "OnOff", "rsqtr_throw"
-	// tip: How fast your hand must swing to throw.
-	Slider "Throw Speed (m/s)", "rsqtr_throw_speed", 1.0, 5.0, 0.25, 2, "rsqtr_throw"
 	// tip: Damage of a thrown gun's hit, as a multiple.
 	Slider "Thrown Gun Damage", "rsqtr_throw_damage", 0.0, 4.0, 0.1, 1, "rsqtr_throw"
 	StaticText " "

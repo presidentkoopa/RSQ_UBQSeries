@@ -46,7 +46,8 @@
 // barrels and pistol-whip-to-launch-barrels??"), asked by RSQ Distance Grab as a carried barrel is thrown (its hold.zs):
 //   GetInt "barrel.throw"     objectArg = the barrel, intArg = player number x 2 + hand (0 main, 1 off), doubleArg = the
 //                             throw's direction packed as the shove packs its own (shove.zs: yaw in whole degrees x 1000
-//                             + pitch + 90), stringArg "" or "painted". With Barrel Launch on and the thing a barrel
+//                             + pitch + 90), stringArg "" or "painted", and " v=<u/tic>" the throw's speed (a hand
+//                             throw follows the arm, ONE STANDARD THROW). With Barrel Launch on and the thing a barrel
 //                             (gloves.zs IsBarrel) it is launched as a punched one is (barrelfly.zs Launch): to the
 //                             monster that hand's trigger has painted, else along that direction. 1 launched (the barrel
 //                             actor is gone: the flying one took its place), 0 not (the asker throws it itself).
@@ -141,11 +142,22 @@ class RSQML_Service : Service
 			if (RSQML.SVI("rsqml_barrel_launch", 1) == 0 || !RSQML_Gloves.IsBarrel(b)) return 0;
 			let pmo = players[pn].mo;
 			if (pmo.health <= 0) return 0;
-			if (stringArg ~== "painted" && !RSQML_Gloves.Painted(pmo, h)) return 0;
+			// stringArg: "painted" and/or " v=<map units a tic>", the throw's own speed (ONE STANDARD THROW, 2026-12-07:
+			// a hand-thrown barrel follows the arm; an asker without it gets the old fixed speed)
+			if (stringArg.IndexOf("painted") >= 0 && !RSQML_Gloves.Painted(pmo, h)) return 0;
+			double sp = 0;
+			int vi = stringArg.IndexOf("v=");
+			if (vi >= 0) sp = stringArg.Mid(vi + 2).ToDouble();
 			int pk = int(doubleArg);
 			double yaw = pk / 1000, pit = (pk % 1000) - 90;
 			Vector3 d = (cos(yaw) * cos(pit), sin(yaw) * cos(pit), sin(pit));
-			return RSQML_FlyingBarrel.Launch(pmo, b, d, "throw", h) ? 1 : 0;
+			// "toward": a let-go under 2.2 m/s, thrown only when the arm went toward the painted monster (ONE STANDARD THROW)
+			if (stringArg.IndexOf("toward") >= 0)
+			{
+				let pt = RSQML_Gloves.Painted(pmo, h);
+				if (!pt || !RSQML_Throw.TowardMark(RSQML_Throw.MARK_MPS, d, pt.pos + (0, 0, pt.height * 0.5) - b.pos)) return 0;
+			}
+			return RSQML_FlyingBarrel.Launch(pmo, b, d, "throw", h, sp) ? 1 : 0;
 		}
 		if (request == "dizzy")
 		{

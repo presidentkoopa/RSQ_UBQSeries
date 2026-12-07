@@ -7,6 +7,7 @@ version "4.14"
 #include "zscript/rsqml/lookup.zs"   // RSQML_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
 #include "zscript/rsqml/cvkeep.zs"   // RSQML_CvKeep: settings by name, each cvar object looked up once and kept (tools/cvkeep)
 #include "zscript/rsqml/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
+#include "zscript/rsqml/throw.zs"   // ONE STANDARD THROW (tools/core/throw_template.zs, stamped by tools/core/stamp.py)
 #include "zscript/rsqml/handsync.zs" // RSQML_HandSync: the hands where the last frame put them, carried to the body now (tools/handsync)
 #include "zscript/rsqml/core.zs"
 #include "zscript/rsqml/service.zs"

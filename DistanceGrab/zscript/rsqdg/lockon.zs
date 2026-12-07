@@ -315,7 +315,7 @@ class RSQDG_LockOn : EventHandler
 
 	private static double GravityOf(PlayerInfo p, Actor a)
 	{
-		return a.GetGravity() * clamp(RSQDG_Reach.Num("rsqdg_air_gravity", p, 0.27), 0.0, 1.0);
+		return a.GetGravity() * RSQDGT_Throw.FALL_GRAVITY;	// ONE STANDARD THROW (it was Throw Gravity, 0.27)
 	}
 
 	// UNDER THE CEILINGS ON THE WAY (a window's or a door's top): an arc whose top would meet a lower ceiling between

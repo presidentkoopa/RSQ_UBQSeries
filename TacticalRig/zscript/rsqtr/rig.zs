@@ -180,39 +180,9 @@ class RSQTR_Rig : EventHandler
 	private transient int  hoverR[2];          // region each hand is in, -1 none
 	private transient bool pressWas[2];
 	private transient bool useWas;
-	private transient Vector3 relHand[12];    // per hand, the last six body-relative hand positions (newest first)
-	private transient int relN[2];
+	private transient int pressLate[2];       // a throw press whose pose came late: the tic it was pressed (read the tic after)
 	private transient Vector3 rawHand[2];
 
-	// The fastest 2-tic window of the last six body-relative samples: room m/s, and that velocity (map units a tic)
-	// turned into the frame the player faces now.
-	private double, Vector3 SwingPeak(PlayerPawn pmo, int h, Vector3 hp)
-	{
-		Vector3 d = level.Vec3Diff(pmo.Pos, hp);
-		double c = cos(pmo.Angle), sn = sin(pmo.Angle);
-		Vector3 rel = (d.x * c + d.y * sn, d.y * c - d.x * sn, d.z);
-		// A STALE HAND IS NOT A SAMPLE: the hand fields are written when a frame is drawn, so a tic with no new frame
-		// repeats the last hand while the pawn has moved on -- read as the hand jerking back by the walk (rig, walking).
-		bool stale = hp == rawHand[h];
-		rawHand[h] = hp;
-		if (!stale)
-		{
-			for (int k = 5; k > 0; k--) relHand[h * 6 + k] = relHand[h * 6 + k - 1];
-			relHand[h * 6] = rel;
-			if (relN[h] < 6) relN[h]++;
-		}
-		double best = 0; Vector3 bv = (0, 0, 0);
-		for (int k = 0; k + 2 < relN[h]; k++)
-		{
-			Vector3 v = (relHand[h * 6 + k] - relHand[h * 6 + k + 2]) / 2.0;
-			// ACROSS THE GROUND ONLY: the view height eases after a step down a stair, and the hand eases with it --
-			// a vertical "swing" the arm never made (rig: walking down the start room's steps read 2.6 m/s). A throw
-			// goes out from you; its speed is counted across the ground, its velocity keeps the lift.
-			double ms = v.xy.Length() / RSQTR_Body.Upm() * TICRATE;
-			if (ms > best) { best = ms; bv = v; }
-		}
-		return best, (bv.x * c - bv.y * sn, bv.x * sn + bv.y * c, bv.z);
-	}
 	transient Actor marker[RSQTR_Region.N];   // read by the mirror (mirror.zs)
 	transient Actor fnfMark[2];               // RSQ FlashFlare's flare pocket and flashlight clip (DrawFnFMarkers), read by the mirror too
 	transient Actor icon[RSQTR_Region.N];
@@ -1648,7 +1618,7 @@ class RSQTR_Rig : EventHandler
 		pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);	if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG grenade out t%d (had %s, %d grenades)", level.maptime, nadePrev[n], Grenades(pmo));
 	}
 
-	// THROW THE GUN AWAY (owner 2026-10-31): grip with the hand swinging fast (rsqtr_throw_speed m/s), outside every
+	// THROW THE GUN AWAY (owner 2026-10-31): grip with the hand swinging fast (the series' 2.2 m/s, ONE STANDARD THROW), outside every
 	// holster, and the gun in that hand leaves it: it flies from the hand with the hand's speed and lands as a pickup
 	// you can take again. The hand is empty after. Its holster (if it had one) forgets it.
 	Vector3 throwAt[MAXPLAYERS], throwVel[MAXPLAYERS];
@@ -1704,6 +1674,7 @@ class RSQTR_Rig : EventHandler
 		{
 			thrown.SetOrigin(throwAt[n], false);
 			thrown.vel = throwVel[n];
+			thrown.Gravity = RSQTR_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's (DropThrown puts it back)
 			thrown.angle = atan2(throwVel[n].y, throwVel[n].x);
 			ArmThrown(thrown, n, home);
 		}
@@ -1726,6 +1697,7 @@ class RSQTR_Rig : EventHandler
 	Array<int>    thrownBy, thrownUntil, thrownFrom;
 	Array<double> thrownW, thrownPX, thrownPY, thrownPZ;
 
+	const GUN_KG = 3.0;	// a gun's weight for the speed rule (31/33 of the hand's x 3: about a shotgun)
 	static double GunWeight(Actor g)
 	{
 		if (!g || !g.curstate) return 1.0;
@@ -1749,6 +1721,7 @@ class RSQTR_Rig : EventHandler
 
 	private void DropThrown(int k)
 	{
+		if (thrownGun[k]) thrownGun[k].Gravity = thrownGun[k].Default.Gravity;	// its own fall again, lying where it landed
 		thrownGun.Delete(k); thrownBy.Delete(k); thrownUntil.Delete(k); thrownW.Delete(k); thrownPX.Delete(k); thrownPY.Delete(k); thrownPZ.Delete(k);
 		if (k < thrownFrom.Size()) thrownFrom.Delete(k);
 	}
@@ -2845,13 +2818,13 @@ class RSQTR_Rig : EventHandler
 			bool pressNow = gripNow || (usePress && useDown && h == 0);   // Use (A) is the MAIN hand's alone (owner 2026-11-27 19:20: "a is on mainhand"); the off hand uses its grip
 			bool edge = pressNow && !pressWas[h] && (gripNow || useEdge);
 			if (edge && r >= 0) StrugglePress(p, h);
-			// THROW THE GUN: the grip pressed (not Use) with the hand swinging fast, outside every holster
-			// THE ARM'S OWN SWING, NOT THE BODY'S (Quest teardown 00 1.3 / gotcha 6; the ShieldSaw's pose.zs fix): the
-			// hand differenced in the body's frame -- relative to the pawn, turned back by its yaw -- so walking, running
-			// and snap turns are no swing, and the throw is the FASTEST 2-tic window of the last six, not the release
-			// tic, when the arm is already slowing. Turned back to where you face now; the run is added on top.
-			double handMs; Vector3 handV;
-			[handMs, handV] = SwingPeak(pmo, h, hp);
+			// THROW THE GUN: the grip pressed (not Use) with the hand swinging fast, outside every holster.
+			// ONE STANDARD THROW (owner 2026-12-07): the hand's reading is the series' one (RSQTR_Throw.Read: the fastest 2-tic
+			// burst of the last 8 tics against the body, late poses skipped; it was this file's own 6-sample window across
+			// the ground, read over a fixed 2 tics), and a press on a tic whose pose came late is read the tic after.
+			double handMs; Vector3 handV; bool handAhead, handFresh;
+			[handMs, handV, handAhead, handFresh] = RSQTR_Throw.Read(pmo, h);
+			rawHand[h] = hp;	// (the shoulder grace above reads last tic's: kept here as the old SwingPeak kept it)
 			if (h == 0 && FlagC("rsqtr_debug_throw", p, false)) Console.Printf("T_SWING t%d hand %.1f %.1f %.1f pawn %.1f %.1f peak %.2f grip %d", level.maptime, hp.x, hp.y, hp.z, pmo.Pos.x, pmo.Pos.y, handMs, gripOk && gripDown[n * 2 + h]);
 			// (a main-hand grip at the mouth with an unlit cigarette in it is the cigarette's pull, cig.zs, never a throw; nor is
 			// a main-hand press at the cigarette pocket, which takes one: 4fb3b1ca9's throw on Use threw the gun in the hand
@@ -2860,10 +2833,18 @@ class RSQTR_Rig : EventHandler
 			// hand's in practice): a Use press with the same fast swing, outside every holster (rsqtr_throw_use). The off hand
 			// throws on its grip as before. Use while the cigarette is out is the cigarette's (usePress is false then).
 			bool throwPress = (gripNow && !pressWas[h]) || (h == 0 && useEdge && usePress && FlagC("rsqtr_throw_use", p, true));
-			if (throwPress && r < 0 && FlagC("rsqtr_throw", p, true) && handMs >= NumC("rsqtr_throw_speed", p, 2.5) && handMs < 20
+			if (pressLate[h] > 0 && level.maptime > pressLate[h]) { throwPress = true; pressLate[h] = 0; }
+			else if (throwPress && !handFresh && pressLate[h] == 0 && FlagC("rsqtr_throw", p, true)) { pressLate[h] = level.maptime; throwPress = false; }
+			if (throwPress && r < 0 && FlagC("rsqtr_throw", p, true) && handMs >= RSQTR_Throw.MIN_MPS
 				&& (h == 0 ? gunIn0 : gunIn1) && !(h == 0 && (RSQTR_Cig.PullAtMouth(pmo) || RSQTR_Cig.AtPocket(pmo))))
 			{
-				Vector3 tv = handV * 1.6 + pmo.Vel;   // a throw carries on a little faster than the hand, and with you
+				// the series' speed rule: the hand x 3 x 31/(30 + GUN_KG), at most 30 m/s, along 70% the arm and 30% where the
+				// hand points, no steeper than 40 degrees, the run on top; a monster within 12 degrees turns its heading
+				// (it was the hand x 1.6 + the run, uncapped)
+				Vector3 line = RSQTR_Throw.Line(pmo, h, handV);
+				Vector3 tv = RSQTR_Throw.LaunchVel(pmo, line, RSQTR_Throw.LeaveMps(handMs, GUN_KG), true);
+				tv = RSQTR_Throw.Bend(pmo, tv, hp, RSQTR_Throw.Cone(pmo, hp, line));
+				RSQTR_Throw.Log(pmo, h, "thrown", handMs, RSQTR_Throw.Mps(pmo, tv - pmo.vel));
 				EventHandler.SendNetworkEvent("rsqtr_throwat", int(hp.x * 8), int(hp.y * 8), int(hp.z * 8));
 				EventHandler.SendNetworkEvent("rsqtr_throwv", int(tv.x * 100), int(tv.y * 100), int(tv.z * 100));
 				EventHandler.SendNetworkEvent("rsqtr_throw", h);

@@ -758,6 +758,9 @@ class RSQML_Gloves : StaticEventHandler
 	// does nothing, as before.
 	bool KickBarrel(PlayerPawn pmo, Weapon g, int h, RSQ_PunchHand st, double avg, double gr)
 	{
+		// A HAND THAT CARRIES SOMETHING DOES NOT PUNCH IT (2026-12-07, the throw rig: a barrel carried by RSQ Distance Grab
+		// and swung to throw was uppercut out of the hand, straight up, before the release): its throw is the throw
+		if (Carrying(pmo, h)) return false;
 		Actor b = Contact(pmo, st.prevHand, st.hand, gr, true);
 		if (!b) return false;
 		Vector2 toB = b.pos.xy - pmo.pos.xy;

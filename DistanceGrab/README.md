@@ -23,14 +23,14 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 | Catch a gun you already have with its ammo full, ammo you are already full of, or a health or armour pickup you cannot use | It is not taken. AMMO FULL, HEALTH FULL or ARMOR FULL is shown, the hand gets a soft buzz, and the thing is put at your feet. Caught by the off hand, the gun you already own is raised in the off hand | Use On Catch: On (default) |
 | Catch a barrel, or any other pickup the game would not take (not a gun, ammo, health or armour) | It is carried: it floats about 30 cm ahead of that hand and follows it on a spring, lagging and hanging lower the heavier it is, and it tips with your wrist | Tip With Wrist: On (default); Hold Distance (default 0.30 m) |
 | Carry something heavy | You move slower: a 60 kg barrel leaves you at two thirds of your speed | Heavy Slows You: On (default); Half Speed Mass (default 120 kg) |
-| Roll the palm back while the carrying hand is still | The thing is set down: it drops where it is | |
-| Swing the carrying arm away from you and roll the palm back | Thrown, with a whoosh. The hand holds on until the forward stroke peaks (at most 9 tics), then the thing leaves at the stroke's fastest speed times arm / (arm + its weight) times 2.5: a clip at about 2.5 times your hand's speed, a 60 kg barrel at about 0.8 times | Throw Strength (default 1); Throw Boost (default 2.5); Arm Weight (default 30 kg) |
-| Throw within 12 degrees of a monster you can see, up to 1200 units away | The throw bends onto the monster and is lobbed to come down on its middle | Throw Aim Assist (default 12) |
+| Roll the palm back while the carrying hand is still, or moving under 2.2 m/s | The thing is set down: it leaves with only the hand's own motion | |
+| Swing the carrying arm away from you and roll the palm back | Thrown, with a whoosh, by the series' one throw. The hand holds on until the forward stroke peaks (at most 9 tics); a hand at 2.2 m/s or more (its fastest 2 tics of the last 8) throws the thing at 3 times that speed times 31 / (30 + its weight in kg), at most 30 m/s, along the arm bent a little toward where the hand points, no steeper than 40 degrees, your own movement added: a clip at about 3 times your hand's speed, a 60 kg barrel at about 1 time | |
+| Throw within 12 degrees of a monster you can see, up to 1200 units away | The throw's heading turns onto the monster (its speed and height kept) | |
 | Hit a monster with a thrown thing | Damage by weight and speed: half its kilograms times its speed squared, one point for every 15 joules, nothing under 3 m/s. 20 damage or more puts the monster in pain and shoves it | Impact Damage (default 15); Min Impact Speed (default 3 m/s); Stagger From (default 20) |
 | Throw a barrel at 4 m/s or more (Distance Grab's own throw: RSQ Melee not loaded, or its Barrel Launch off) | It goes off where it first hits or lands, and the kills are yours | Barrel Blast (default 4 m/s) |
-| Throw a carried barrel with RSQ Melee loaded | The throw is Melee's. The hand lets go as on any throw (the whoosh, the tick, "hold.throw" told), and Melee launches the barrel as it launches a punched one: to the monster that hand's trigger has painted, or with none painted the way it was thrown. Throw Strength, Throw Boost, the aim assist, Barrel Blast and the impact rule do not apply to it. A barrel set down is set down as before | RSQ Melee with its Barrel Launch: On (default) |
+| Throw a carried barrel with RSQ Melee loaded | The throw is Melee's. The hand lets go as on any throw (the whoosh, the tick, "hold.throw" told), and Melee launches it the way and as fast as it was thrown: to the monster that hand's trigger has painted (also when the arm moved at 1 m/s or more toward it), or with none painted the way it was thrown. The aim assist, Barrel Blast and the impact rule do not apply to it. A barrel set down is set down as before | RSQ Melee with its Barrel Launch: On (default) |
 | Put a palm within 30 cm of a pickup, a gun, a barrel or a flare and press that hand's grip | Walk-up grab. A pickup is picked up (a gun into that hand); a barrel is carried and the grip now holds it. A gun, health or armour you cannot use is left where it is, with the same AMMO FULL, HEALTH FULL or ARMOR FULL | Walk Up Grab: On (default); Walk Up Reach (default 0.30 m) |
-| Let go of the grip while it holds a carried thing | A still hand sets it down. A moving hand throws it, by the same rule as the palm's throw | |
+| Let go of the grip while it holds a carried thing | A hand under 2.2 m/s sets it down. A faster hand throws it, by the same rule as the palm's throw | |
 | Press the grip while the hand carries a thing the palm caught, or keep the grip squeezed as a pulled thing arrives | The grip takes the carry over: the palm no longer matters, and the thing stays in the hand until the grip is let go | |
 | Lay the other palm on a carried thing (within its body plus 25 cm), that hand carrying nothing | Both hands carry it: a thud, it sits between the two hands and handles as if half as heavy, so it follows faster, sags less and throws harder | Two Hand Lift (default 2) |
 | Swing a carried thing into a monster at 3 m/s or more | It hits, by the same weight and speed rule as a throw: once per swing for each monster, up to 4, with a thud and a tick in the hand | Swing Hits: On (default); Swing Hits From (default 3 m/s) |
@@ -80,7 +80,6 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | **Pull and Throw** | | |
 | Flight Path | Arc | How a pulled thing flies to you: Steer homes on your palm, Lob throws it in a lob, Arc follows a smooth arc. |
 | Use On Catch | On | A caught pickup is used at once (a gun equipped, a medikit healing you); off carries it instead. |
-| Throw Strength | 1 (0.25 to 4) | How hard your throws are. |
 | Heavy Slows You | On | Carrying heavy things slows you down. |
 | Body Shield | On | A held corpse or barrel stops shots and fireballs (a barrel goes off when hit). |
 | Barrel Lock On | On | A free palm locks onto a monster, and barrels you throw or uppercut fly to it. |
@@ -90,7 +89,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Test and Debug | (page) | Opens the tuning numbers, the rarer switches and the debug logs. |
 | Reset All | (button) | Puts every RSQ Distance Grab setting on both pages back to its default. |
 
-<details><summary>RSQ Distance Grab: Test And Debug (94 rows)</summary>
+<details><summary>RSQ Distance Grab: Test And Debug (90 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -172,13 +171,9 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Heavy Sag | 1 (0 to 2) | How low heavy things hang and dip when swung (0 is off). |
 | Two Hand Lift | 2 (1 to 4) | Your other palm on a held thing makes it handle this many times lighter. |
 | **Throw** | | |
-| Throw Boost | 2.5 (1 to 5) | Multiplies the speed of a throw. |
-| Throw Aim Assist (deg) | 12 (0 to 30) | A throw within this angle of a monster bends to hit it (0 is off). |
 | Throw Spin | 1 (0 to 3) | How fast a thrown thing turns in the air. |
-| Throw Gravity | 0.27 (0.1 to 1) | Share of Doom's gravity a thrown thing falls at. |
 | Flutter | 0.35 (0 to 2) | Sideways wobble of light fluttering things in the air. |
 | Air Time Limit (tics) | 1400 (140 to 4200) | How long the air holds something that never lands. |
-| Arm Weight (kg) | 30 (5 to 100) | Your arm's weight; heavier things leave your hand slower. |
 | Impact Damage | 15 (2 to 60) | Energy of a thrown thing per point of damage it does. |
 | Min Impact Speed (m/s) | 3 (0 to 10) | Below this speed nothing counts as an impact. |
 | Stagger From (damage) | 20 (5 to 100) | Damage from a thrown thing that staggers a monster. |
@@ -207,7 +202,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 
 | Mod | What changes |
 |---|---|
-| RSQ Melee | A living monster is never Distance Grab's: the off hand's Headlock is Melee's. Distance Grab asks Melee whether its Headlock takes the off grip and leaves the press to it if so; Melee asks back how near Distance Grab's nearest thing is. A monster thrown out of the Headlock flies through Distance Grab's throw (strength, weight, boost, aim assist, impact). Melee's uppercut sends a barrel to the Barrel Lock-On's monster. A carried barrel that is thrown is offered to Melee (`RSQML_Service` "barrel.throw"): Melee launches it and Distance Grab only lets go; with a Barrel Lock-On lock held, only when that hand's trigger has painted a monster. Melee asks "hold.full" so a carrying hand can paint. An idle hand in Melee's Boxing Gloves or Slappers Only never reaches, and the punch speed that stands a hand down is Melee's Punch Min Speed |
+| RSQ Melee | A living monster is never Distance Grab's: the off hand's Headlock is Melee's. Distance Grab asks Melee whether its Headlock takes the off grip and leaves the press to it if so; Melee asks back how near Distance Grab's nearest thing is. A monster thrown out of the Headlock flies through Distance Grab's throw (the series' one throw by its counted weight, the aim assist, the impact). Melee's uppercut sends a barrel to the Barrel Lock-On's monster. A carried barrel that is thrown is offered to Melee (`RSQML_Service` "barrel.throw"): Melee launches it and Distance Grab only lets go; with a Barrel Lock-On lock held, only when that hand's trigger has painted a monster. Melee asks "hold.full" so a carrying hand can paint. An idle hand in Melee's Boxing Gloves or Slappers Only never reaches, and the punch speed that stands a hand down is Melee's Punch Min Speed |
 | RSQ Tactical Rig | A hand the Rig says is busy ("rig.busy") does not reach. A hand inside one of the Rig's regions ("rig.region") does not walk-up grab, start a door hold or flip a switch. The Rig can ask RSQDG_DoorService whether a hand holds a door |
 | RSQ Saber | A saber's hand reaches, lit or not; a swing stands it down for 0.75 seconds like a punch. Its other hand weapons (class names starting UBQS_ that are not the saber) do not reach. A caught saber is not moved between hands. A saber in the main hand does not count as two-handing by where the off hand is |
 | RSQ ShieldSaw | A hand holding the ShieldSaw does not reach (Not With Melee). A caught ShieldSaw is not moved between hands |

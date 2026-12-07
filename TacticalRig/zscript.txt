@@ -7,6 +7,7 @@ version "4.14"
 // a torso and helmet, a mirror, and Ermac's cigarette. Stock QuestZDoom 17.3 (ZScript 4.14).
 // Built on Ermac's idea (his Virtual Tactical Vest for Doom VR); new code.
 
+#include "zscript/rsqtr/throw.zs"   // ONE STANDARD THROW (tools/core/throw_template.zs, stamped by tools/core/stamp.py)
 #include "zscript/rsqtr/handsync.zs"   // RSQTR_HandSync: the hands where the last frame put them, carried to the body now (tools/handsync)
 #include "zscript/rsqtr/gestcopy.zs"   // RSQTR_GCopy: the watch check without RSQ Gun Cards (tools/gestcopy)
 #include "zscript/rsqtr/body.zs"
