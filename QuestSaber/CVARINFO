@@ -86,9 +86,7 @@ user  int    ubqs_deflect_aim   = 1;      // where a turned shot goes: 1 where y
 nosave float ubqs_deflect_lead  = 3.0;    // tics of a shot's own path the blade is tested against. 3
                                           // turns shots two tics early, including ones that would have
                                           // missed; only the headset can say whether that reads psychic
-user  float  ubqs_throw_min     = 2.2;    // ONE THROW (owner 11-10; 2026-11-25 the series' 2.2 m/s, tools/core: "a middleground ... without breaking my wrist or shoulder"): m/s the hand must reach to throw with nothing painted. Was ubqs_throw_mps 1.5 and ubqs_throw_ms 2.5 (renamed each time so an old saved value cannot hold)
-                                          // one threshold (RSQ Grenade's rsqgn_swing, ShieldSaw's ssq_throw_ms, BD22
-                                          // VR's axe). Replaces ubqs_throw_min (1.5 map units a tic, ~1.5 m/s)
+// (ubqs_throw_min, Throw Speed, is gone: ONE STANDARD THROW's 2.2 m/s decides, 2026-12-07)
 nosave int   ubqs_force         = 1;      // the Force at all: push, pull, choke, jump
 nosave int   ubqs_force_jump    = 1;      // it changes how you move, so it is worth being able to stop
 nosave bool  ubqs_force_saber   = true;   // (owner, 11-03 17:44) "Force Only With the Saber": the bare Force hand is in the off

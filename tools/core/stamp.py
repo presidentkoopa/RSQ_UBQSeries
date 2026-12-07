@@ -41,7 +41,6 @@ HANDSYNC_COPIES = [
 
 FLING = os.path.join(HUB, 'tools', 'core', 'fling_template.zs')
 FLING_COPIES = [
-    ('QuestSaber/zscript/ubqs_fling.zs', 'UBQS'),
 ]
 
 # ONE STANDARD THROW: (path in this repo, class prefix), a whole file each
@@ -50,6 +49,7 @@ THROW_COPIES = [
     ('Grenade/zscript/rsqgn/throw.zs', 'RSQGN'),
     ('FlashFlare/zscript/rsqff/throw.zs', 'RSQFF'),
     ('ShieldSaw/zscript/ssq/throw.zs', 'SSQ'),
+    ('QuestSaber/zscript/ubqs_throw.zs', 'UBQS'),
 ]
 # and in BD22 VR Reloaded's repo (path in that repo, prefix)
 BD22_THROW_COPIES = [
@@ -147,10 +147,10 @@ def main():
         else: print('shared core: ' + msg)
     mps = min_mps()
     saber = os.path.join(HUB, SABER_CVARINFO)
-    if os.path.exists(saber):
+    if os.path.exists(saber):	# (the row went with ONE STANDARD THROW: a saber with it again must agree)
         m = re.search(re.escape(SABER_CVAR) + r'\s*=\s*([0-9.]+)', read(saber))
-        if not m or abs(float(m.group(1)) - mps) > 1e-6:
-            bad.append('%s: %s is %s, ONE THROW is %s' % (SABER_CVARINFO, SABER_CVAR, m.group(1) if m else 'missing', mps))
+        if m and abs(float(m.group(1)) - mps) > 1e-6:
+            bad.append('%s: %s is %s, ONE THROW is %s' % (SABER_CVARINFO, SABER_CVAR, m.group(1), mps))
     if BD22_HAND and os.path.exists(BD22_HAND):
         m = re.search(r'const THROW_MIN = ([0-9.]+);', read(BD22_HAND))
         if not m or abs(float(m.group(1)) - mps) > 1e-6:

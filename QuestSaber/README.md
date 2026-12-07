@@ -29,10 +29,10 @@ A lightsaber for your own hands: it cuts what your real swing passes it through,
 | Bring your two lit blades within 3.5 units of each other (not hilt against hilt) | A clash: a crack, a white starburst, sparks, the buzz knocks twice. Held together they lock: a looping snarl, a flickering light and a buzz every other tic, until they are apart for more than 4 tics | A saber in each hand |
 | Hold the two blades crossed while something attacks from within 100 degrees of where your body faces | The cross guard: an attack whose line crosses either blade (within 1.5 units) does no damage | A saber in each hand; Block Width (default 1.5) |
 | Hold a saber hand's fire and point that hand at monsters | Lock on: every 3 tics the monster nearest the hand's line (within 14 degrees, within 1536 units, in sight) gets a lock mark, a diamond ring in the blade's colour, with a short buzz; up to 5 | Lock On Targets (default 5) |
-| Let go of fire with monsters marked, the arm moving at 1.0 m/s or more toward the first mark (within 60 degrees) | The saber is thrown. It flies to each marked monster in turn, curving in at up to 9 degrees a tic on the first, cutting them, then comes home | |
-| Let go of fire with monsters marked and the hand still or moving away | Nothing is thrown. The marks stay 35 tics; press fire again in that time and they are picked back up | |
-| Hold fire, swing, and let go with nothing marked, the hand at 2.2 m/s or more (its fastest 2 tics of the last 7) and within about 57 degrees of where you look | The saber is thrown along the arm's motion, steadied toward where the hand points: 14 units a tic at 2.2 m/s up to 44 at 5 m/s, out 410 to 819 units, then home | Throw Speed (default 2.2 m/s) |
-| Let go of fire with nothing marked and the hand slower than that, or not toward where you look | Nothing | Throw Speed (default 2.2 m/s) |
+| Let go of fire with monsters marked, the arm moving at 1.0 m/s or more toward the first mark (within 60 degrees) | The saber is thrown. It leaves halfway between the arm's line and the first mark and flies to each marked monster in turn, curving in at up to 9 degrees a tic on the first, cutting them, then comes home | |
+| Let go of fire with monsters marked and the hand still or moving away | Nothing is thrown. The marks stay 3 seconds; press fire again in that time and they are picked back up | |
+| Hold fire, swing, and let go with nothing marked, the hand at 2.2 m/s or more (the series' one throw: its fastest 2 tics of the last 8) and within about 57 degrees of where you look | The saber is thrown along the arm's motion, bent a little toward where the hand points: 14 units a tic at 2.2 m/s up to 44 at 5 m/s (the saber keeps its own top speed), out 410 to 819 units, then home. A monster you can see within 12 degrees of the throw turns its heading onto it | |
+| Let go of fire with nothing marked and the hand slower than that, or not toward where you look | Nothing: the saber stays in the hand | |
 | Throw with the wrist upright, or turned on its side | Upright it spins end over end; on its side it spins flat like a disc | |
 | Watch the thrown saber | Its second blade lights as it leaves. It cuts every monster within a blade's length for 1.5 times Damage (45), each at most every 10 tics, turns missiles it meets, and scorches walls. A wall ends a free throw; a marked throw passes through walls | Damage (default 30) |
 | Wait for the thrown saber | It flies to that hand at 30 units a tic, through walls if it must, and is caught within 26 units with the blade lit. After 12 seconds out it heads home whatever it was doing | |
@@ -43,7 +43,7 @@ A lightsaber for your own hands: it cuts what your real swing passes it through,
 | Hold alt fire on the second saber's hand and thrust that hand at 2 units a tic or more (about 2.1 m/s) within about 57 degrees of where you look | Force Push, half way between the thrust and where you look. One gesture a hold: let go of the button before the next | The Force: On (default); Gesture Sharpness (default 2.0); Gesture Straightness (default 0.55) |
 | Hold that alt fire and yank the hand back toward you as fast | Force Pull: monsters within 768 units and 30 degrees (half way between where the hand points and where you look) are yanked toward you and lifted, pickups there fly to you and are taken, and your thrown sabers come home | The Force: On (default) |
 | Hold that alt fire with the hand still (under 1.5 units a tic) for 8 tics, pointing within 12 degrees of a monster | Force Grip: it rises, hangs where the hand points and follows it, and takes 18 damage a second with a choking loop. Not bosses, nothing heavier than mass 600, nothing past 1024 units. A dim outline on a monster shows what a grip would take, whenever that hand points at one | The Force: On (default) |
-| Let go of that alt fire while a monster is gripped | It is dropped. With the hand moving it is flung at 3.5 times the hand's speed (40 units a tic at most), and when it stops dead it takes 3 times its speed as damage | |
+| Let go of that alt fire while a monster is gripped | It is dropped. With the hand at 2.2 m/s or more it is flung by the series' one throw with no weight in it: 3 times the hand's speed (30 m/s at most), along the arm's motion bent a little toward where the hand points, your own movement added; slower, it goes with the hand's own motion. When it stops dead it takes 3 times its speed as damage | |
 | Hold fire or alt fire on the bare Force hand and thrust, yank or hold still | The same Push, Pull and Grip | The bare Force hand in the off hand |
 | With the saber in the main hand and a fist in the off hand (Doom's Fist, BD22 VR's RSQ_Hands, RSQ Melee's glove), hold the off hand's alt fire and thrust, yank or hold still | The same Push, Pull and Grip. The fist's own fire still punches | The Force: On (default) |
 | Fight with a second blade lit | It cuts, blocks, turns shots and burns walls from the pommel end as the first blade does | |
@@ -99,7 +99,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Test and Debug | (page) | Second saber and blade details, cut and Force choices, raw numbers and the debug view. |
 | Reset All | (button) | Puts every RSQ Saber setting back to its default. |
 
-<details><summary>RSQ Saber: Test And Debug (26 rows)</summary>
+<details><summary>RSQ Saber: Test And Debug (25 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -125,7 +125,6 @@ Options > Radiant Silvergun Options > RSQ Saber
 | **Blade** | | |
 | Block Width | 1.5 (0.5 to 6) | How far off a blade's line a shot or blade still counts as blocked. |
 | Shot Lookahead (tics) | 3 (1 to 6) | Tics of a shot's path the blade is tested against. |
-| Throw Speed (m/s) | 2.2 (1 to 6) | How fast your hand must move to throw the saber with nothing locked. |
 | Swing Hum Boost | 1.1 (0 to 3) | How much louder the hum gets on a hard swing (0 steady). |
 | **Force Gestures** | | |
 | Gesture Sharpness | 2 (0.5 to 6) | How sharp a push or pull gesture must be. |
