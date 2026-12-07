@@ -37,7 +37,7 @@ with nearly two dozen modular aspects of itself.
 </tr>
 </table>
 
-<p align="center"><a href="#in-short"><b>In short</b></a> &middot; <a href="#keys"><b>Controls</b></a> &middot; <a href="#the-mods"><b>The mods</b></a> &middot; <a href="#load-order-and-install">Load order and install</a> &middot; <a href="#the-pk3s-list">The pk3s</a> &middot; <a href="#what-needs-what">What needs what</a> &middot; <a href="#its-all-connected">It's all connected</a> &middot; <a href="#radiant-silvergun-options">Options</a> &middot; <a href="#notes">Notes from PK</a> &middot; <a href="#credits">Credits</a></p>
+<p align="center"><a href="#in-short"><b>In short</b></a> &middot; <a href="#keys"><b>Controls</b></a> &middot; <a href="#the-mods"><b>The mods</b></a> &middot; <a href="#load-order-and-install">Load order and install</a> &middot; <a href="#the-pk3s-list">The pk3s</a> &middot; <a href="#status">Status</a> &middot; <a href="#what-needs-what">What needs what</a> &middot; <a href="#its-all-connected">It's all connected</a> &middot; <a href="#radiant-silvergun-options">Options</a> &middot; <a href="#notes">Notes from PK</a> &middot; <a href="#credits">Credits</a></p>
 
 **Brutal Doom VR Weapons 3.0 and Radiant Silvergun 2.0: Doom Arcade Edition.** Built for and tested on [QuestZDoom v17.3](https://github.com/emawind84/QuestZDoom/releases/download/qzd17.3/qzdoom-17-3-Windows-64bit.zip) on PCVR via VDXR and SteamVR.
 
@@ -163,6 +163,9 @@ Every key is on its mod's page and in Customize Controls. The two RSQoopaControl
 <a name="the-mods"></a><img src="design/readme_art/h_the_mods.gif" alt="The mods" height="44">
 
 [Individual (and the most recent) pk3s can be found here.](pk3/)
+
+<p align="center"><img src="design/readme_art/cards/series_map.png" alt="The series map: every RSQ pk3 by group with one line on what it does. Controls and body: Controls, Tactical Rig. Hands: Saber, ShieldSaw, Melee, Whip, Grenade, FnF. Reach: Grapple, Distance Grab, Laser Sight. Game: SlowMo, Score, Miniboss, Visual Rewards, Gun Cards, Wheel, Glow In The Dark, Gun Bonsai VR, Monsters, Graveyard, Optimization, PlayLog. Weapon packs, load one: BD22 VR Reloaded, WoS Reloaded 1.0.1, GNRC Reloaded 0.9.3, Brutal Wolf VR (test)" width="900"></p>
+<p align="center"><sub>Every pk3 in the series, grouped as in <a href="#the-pk3s-list">The pk3s</a>. Only Gun Bonsai VR needs another mod. Drawn by <code>design/readme_art/make_weaponset_art.py</code>.</sub></p>
 
 <a name="bd22-vr-reloaded"></a>
 ### BD22 VR Reloaded 3.0
@@ -598,13 +601,22 @@ Brutal Doom's and XMVE's monsters on the colour ladder, loaded after RSQ Monster
 
 ### The weapon sets
 
-Two more VR weapon sets live in [weaponsets/](weaponsets/). Each is one pk3 that stands alone on Doom II with your own
+More VR weapon sets live in [weaponsets/](weaponsets/). Each is one pk3 that stands alone on Doom II with your own
 monsters and maps, and picks up the Series mods it knows when they are loaded. Load only one weapon mod.
 
 | pk3 | What it is |
 |---|---|
 | [GNRC_Reloaded_0.9.3.pk3](weaponsets/GNRC_Reloaded/) | **GNRC Reloaded VR 0.9.3:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
 | [WoS_Reloaded_1.0.1.pk3](weaponsets/WoS_Reloaded/) | **Weapons of Saturn Reloaded 1.0.1:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
+| [RSQBW-test27.pk3](weaponsets/BrutalWolf_VR/) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. Not headset-confirmed. |
+
+<a name="status"></a><img src="design/readme_art/heads/front/status.gif" alt="Status" height="44">
+
+<p align="center"><img src="design/readme_art/cards/status_board.png" alt="Status board: each RSQ pk3 and both weapon sets with the date of its last commit and its size. Every pk3 was built from its code as it is now. WoS Reloaded 1.0.1 and GNRC Reloaded 0.9.3: rig suites passed 2026-12-05, not headset-confirmed" width="900"></p>
+
+Read from git on 2026-12-07 by `design/readme_art/make_weaponset_art.py`: the date is each pk3's last commit, and green
+means no code in its folder changed after it. Every pk3 here was built from its code as it is now. The two weapon sets
+passed their rig suites on 2026-12-05 and have not been checked in a headset yet.
 
 <p align="center"><img src="design/readme_art/mods/front_divider.png" alt=""></p>
 

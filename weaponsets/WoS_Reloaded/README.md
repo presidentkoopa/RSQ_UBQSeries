@@ -1,116 +1,207 @@
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_title.gif" alt="WoS Reloaded"></p>
 
-# Weapons of Saturn Reloaded (WoS Reloaded) 1.0.1
+# Weapons of Saturn VR Reloaded 1.0.1
 
-Lippeth's Weapons of Saturn, rebuilt for VR in QuestZDoom 17.3. Twelve guns you hold in your hands, reload with your
-hands and fire from the muzzle you see. It sits between vanilla Doom and Brutal Doom: the guns hit a bit harder and do
-more than vanilla's, with no Brutal Doom gore.
+Lippeth's Weapons of Saturn, rebuilt in ZScript for VR on QuestZDoom 17.3. You hold every gun in your hands. You
+reload with your hands. The shot comes out of the muzzle you see. It sits between vanilla Doom and Brutal Doom: the guns
+hit a bit harder and do more than vanilla's, with no Brutal Doom gore.
 
-**It stands on its own.** Load it on Doom II (or Doom / Freedoom) with your own monster mods, maps and add-ons. It needs
-no other mod. If you also use the RSQ UBQ Series, the Series mods it knows about are picked up automatically (list at
-the end); none of them is needed.
+**It stands alone.** Load it on Doom II (or Doom, or Freedoom) with your own maps and monster mods. It needs no other
+mod. The RSQ UBQ Series mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)).
 
-Status: tested on the QuestZDoom 17.3 Linux rig (rig only, not headset-confirmed).
+**Download:** [WoS_Reloaded_1.0.1.pk3](WoS_Reloaded_1.0.1.pk3) (37 MB). Built for QuestZDoom 17.3. No engine changes,
+no ACS.
+
+<p align="center"><img src="../../design/readme_art/cards/wos_armoury.png" alt="Every weapon in the set: Knuckles and Chain Saw in slot 1, Beretta, 1911 and MP40 in slot 2, Riot Gun and Coach Gun in slot 3, Maschine Rifle and Rotary Cannon in slot 4, Saturn V in 5, Nova Rifle in 6, Titan in 7, the Frag in 0, each framed by how it reloads" width="100%"></p>
+
+<p align="center"><sub>Drawn from the set's own meshes (<code>models/</code>, placed by its MODELDEF at each gun's Ready
+frame) by <code>design/readme_art/make_weaponset_art.py</code>. A drawing, not a game screenshot.</sub></p>
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
-<a name="load-order"></a><img src="../../design/readme_art/heads/wos_reloaded/load-order.gif" alt="Load order" height="44">
+<a name="install"></a><img src="../../design/readme_art/heads/wos_reloaded/install.gif" alt="Install" height="44">
 
-1. Doom II (or another IWAD)
-2. your maps and monster mods
-3. **WoS_Reloaded_1.0.1.pk3**
-4. anything that should load after weapons (HUDs, effects). Load only one weapon mod.
+```
+doom2.wad  ->  your maps and monster mods  ->  WoS_Reloaded_1.0.1.pk3  ->  HUDs, effects, RSQ series pk3s
+```
 
-On a new game you pick a start: Pistol + Shotgun, Pistol + 1911, or Shotgun + MP40.
+- **Load only one weapon mod.** Not with Brutal Doom, not with GNRC Reloaded.
+- **Pick a start** on a new game (the player class): **Pistol + Shotgun**, **Pistol + 1911** or **Shotgun + MP40**
+  (`MAPINFO.rsq`, `zscript/wos/players.zs`). You start with both guns, one in each hand.
+- **Another mod's player class works too.** Doom's guns in its start kit become this set's (Pistol -> Beretta, Fist ->
+  Knuckles). You get the Knuckles and a Beretta in each hand (`zscript/wos/handler.zs`).
+- **Every gun comes loaded** the first time you pick it up (`zscript/wos/gun.zs` AttachToOwner).
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="the-guns"></a><img src="../../design/readme_art/heads/wos_reloaded/the-guns.gif" alt="The guns" height="44">
 
-| Slot | Gun | Fire | Alt fire |
-|---|---|---|---|
-| 1 | Knuckles | punch with your arms (VR); with Punches off or out of VR, the trigger punches | - |
-| 1 | Chain Saw | run the chain, cut whatever the bar touches | **rev burst**: one second of revved chain, double cutting damage, then a two-second rest |
-| 2 | Beretta / 1911 / MP40 | semi or full auto | - |
-| 3 | Riot Gun | pump shotgun | slug |
-| 3 | Coach Gun | one barrel | both barrels; **at point blank a kill blows the monster apart** (its own gib death) |
-| 4 | Maschine Rifle | full auto | underbarrel grenade launcher, loaded by hand |
-| 4 | Rotary Cannon | spins up, then fires | spins up, then fires plasma bolts |
-| 5 | Saturn V | rocket | hold to lock on up to three targets, let go to fire the salvo |
-| 6 | Nova Rifle | plasma stream (live 3x scope) | **hold to charge, let go**: the Nova Ball |
-| 7 | Titan | Nova | **hold to charge, let go**: the Hyper Nova |
+Numbers from the code: `zscript/wos/*.zs` for fire, `og_actors.gen.zs` for magazine sizes. "10 + 1" means ten in the
+magazine and one in the chamber.
 
-The Chaingun's spots in a map (and the Chaingunner's drop) give the Rotary Cannon or the Maschine Rifle, half the time
-each.
+| Slot | Gun | Fire | Alt fire | Holds |
+|---|---|---|---|---|
+| 1 | **Knuckles** | free: you punch with your arms. With VR Punching off, or out of VR, the trigger punches | free | - |
+| 1 | **Chain Saw** | runs the chain; in VR the bar cuts whatever it touches | **rev burst**: one second of revved chain at double cut damage, then two seconds' rest | - |
+| 2 | **Beretta** | fires while held (Pistol Semi Auto: one per pull) | - | 10 + 1 |
+| 2 | **1911** | .45, three times the Beretta's damage a round | - | 7 + 1 |
+| 2 | **MP40** | full auto only, about 525 rounds a minute (open bolt: a tap is one shot) | - | 32 |
+| 3 | **Riot Gun** | 7 pellets, pump after every shot | **slug**: all seven pellets' damage in one round | 9 shells |
+| 3 | **Coach Gun** | one barrel | both barrels; **a point-blank kill blows the monster apart** | 2 shells |
+| 4 | **Maschine Rifle** | full auto | **underbarrel grenade launcher**, loaded by hand | 30 + 1 |
+| 4 | **Rotary Cannon** | spins up, then fires in bursts | spins up, then fires plasma bolts | 120-round belt |
+| 5 | **Saturn V** | a rocket with a spray of tracers | **hold** to lock on up to three targets, **let go** to fire the salvo | 12 rockets |
+| 6 | **Nova Rifle** | plasma bolts, live 3x scope | **hold to charge, let go**: the Nova Ball (5 cells) | 60 cells |
+| 7 | **Titan** | a Nova (5 cells) | **hold to charge, let go**: the Hyper Nova (40 cells) | 160 cells |
+| 0 | **Frag** | the set's own hand grenade ([below](#the-grenade)) | - | 8 (16 with a backpack) |
+
+- **The Chaingun's spots** (and the Chaingunner's drop) give the Rotary Cannon or the Maschine Rifle, half the time each
+  (`heavy.zs` RSQWS_ChaingunSpot).
+- **One shot per pull** on the Riot Gun and the Coach Gun: a held trigger never fires again (`gun.zs` semiHeld).
+- **An empty gun** starts its reload on a trigger pull if you have rounds. Otherwise it clicks.
+- **No recoil and no screen kick.** WoS's view kick moved your head in VR, so it is gone.
+- The guns wear BD22 VR Reloaded's meshes and hands (`zscript/rsq/alias.zs`); the 1911 is the BrutalWolf 1911.
+
+<p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
+
+<a name="reloading"></a><img src="../../design/readme_art/heads/wos_reloaded/reloading.gif" alt="Reloading" height="44">
+
+**By hand, in VR** (VR Reloading, on). BD22 VR Reloaded's own reload, the same moves for each kind of gun
+(`zscript/rsr/`):
+
+| How | Guns |
+|---|---|
+| **Magazine:** drop it, take a new one with the off hand, push it home; rack it if you ran dry | Beretta, 1911, MP40, Maschine Rifle, Saturn V, Nova Rifle, Titan |
+| **Ammo box:** a new belt box over the off hand | Rotary Cannon |
+| **Pump:** shells into the tube one at a time (or through the side port), then pump | Riot Gun |
+| **Break-open:** open it, shells in, snap it shut | Coach Gun |
+| **Underbarrel:** off trigger unlatches, slide the tube open, a round in, pull it shut | Maschine Rifle's launcher |
+
+- **The off trigger takes hold of ammo** (Grab Ammo With). **A new magazine comes from anywhere near the gun**, or low
+  by the belt, or only from RSQ Tactical Rig's pouch (Magazine From).
+- **A dropped magazine's rounds go back to your reserve.** The count shows 0, or 1 with a round chambered.
+- **The Reload Gesture** (Point Down, Shoot): point the gun down, past 60 degrees below where you look, and pull its
+  trigger. That gun reloads instead of firing. It works with one gun or two. The angle is measured against your view,
+  so a gun pointed down while you look down at it is still "on screen" (Point Down Angle, Test and Debug, lowers it).
+  The old wrist flick is the other choice.
+- **The Reload button** reloads each hand that holds a gun, in one press, whatever the pose.
+- **A shot fired down at your feet never hits you.**
+- **Out of VR, or with VR Reloading off,** each gun runs its own WoS reload on the reload button.
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="in-vr"></a><img src="../../design/readme_art/heads/wos_reloaded/in-vr.gif" alt="In VR" height="44">
 
-- **Reload by hand**: drop the magazine, take a new one with the off hand and push it in; pump and break-open shotguns
-  are worked by hand, shells one at a time. Reloading can be set to Stock or Flick in the options.
-- **Two hands on the gun** (off grip near it) steadies it.
-- **Charged shots** (Nova Ball, Hyper Nova): hold alt fire. A glow grows at the muzzle, a buzz rises and the gun hand
-  rumbles harder; a beep and one hard pulse say it is full. Let go to fire. Let go before it is full and nothing is
-  fired or spent. The shot needs its full cells (5 or 40): with fewer in the magazine the gun reloads, or clicks dry.
-- **Butt strike**: both hands on a long gun (Maschine Rifle, MP40, Riot Gun, Coach Gun), drive the stock forward. It
-  smacks what it meets (a kick's damage), with a short rest between strikes. Option: Butt Strike.
-- **Rotary Cannon, spun by hand**: put the off hand on the barrels and hold its trigger, or swipe the off hand past
-  them. The barrels turn and the next trigger pull fires at once, with no spin-up. The trigger alone still works.
-- **Punches**: jab, hook and uppercut with either free fist (an uppercut flips a barrel). **Pistol whip** with either
-  pistol. **Lift a door** by pressing your palm to it and lifting.
-- **Quick Grenade** (slot 0 or its key), **Quick Kick** key, **Dual Wield** key or BD22's Dual button
-  (+user3) (pistols, MP40, rifle; more in Dual Options).
+- **Two hands on a gun** (off hand near it) steadies it. With Two-Hand Shotguns on, it tightens the pellets too.
+- **Charged shots** (Nova Ball, Hyper Nova): hold alt fire. A glow grows at the muzzle, a buzz rises, the hand rumbles
+  harder. A beep and one hard pulse say it is full. Let go to fire. Let go early and nothing is fired or spent. The
+  shot needs its full cells; with fewer, the gun reloads or clicks.
+- **Butt strike:** both hands on a long gun (Maschine Rifle, MP40, Riot Gun, Coach Gun), drive the stock forward. It
+  hits with a kick's damage, then rests a moment.
+- **Rotary Cannon, spun by hand:** put the off hand on the barrels and hold its trigger, or swipe past them. The
+  barrels turn, and the next trigger pull fires at once with no spin-up.
+- **Punches:** jab, hook and uppercut with either free fist. An uppercut flips a barrel. **Pistol whip** with a pistol.
+- **Lift a door** with your palm on it.
+- **Quick Kick** on its key, any time a gun is up, even mid-reload. Ground kick, or air kick when you jump.
+- **Dual wield:** the **Dual Wield** key, or BD22's Dual button (+user3), puts the held gun's second copy in the off
+  hand, or gives the hand back. Beretta, 1911, MP40 and Maschine Rifle are on; Nova Rifle, Riot Gun and Coach Gun can
+  be switched on (Dual Wield page). When the main hand switches away, the second copy is put away by itself.
 
-Out of VR every gun works with its normal fire, alt fire and reload buttons.
+<a name="the-grenade"></a>**The grenade** is the set's own (`zscript/wosb/`, the Frag only): pull the pin with the
+other hand or your teeth, cook it, throw it with your arm. You start with 3 and carry up to 8 (16 with a backpack). Maps get a few extra
+grenades scattered beside their items. Shoot a thrown grenade and it goes off. Its blast is RSQ Grenade's: flames,
+embers, shrapnel, smoke columns and a flare. With RSQ_Grenade.pk3 loaded, this one stands down for it.
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="options"></a><img src="../../design/readme_art/heads/wos_reloaded/options.gif" alt="Options" height="44">
 
-Options menu > Weapons of Saturn VR. Among them: VR Hands and skin tone, Punches, Reloading (VR / Stock / Flick), where
-new magazines come from, Butt Strike, Ballistics (Stock = Weapons of Saturn's own look and sound; Low / Max = flashes,
-echoes, impacts), True Bullets, Remove HUD Health and Armor, Remove HUD Ammo, Real Casing Models, Dual Options.
+**Options > Weapons of Saturn VR** (`MENUDEF.rsq`; defaults from `CVARINFO.rsq` and `CVARINFO.wosbgn`). BD22 VR
+Reloaded's page layout: short rows, On / Off.
 
-New in 0.9 (BD22 VR's own rows, on the same page layout): Reload Gesture (Point Down, Shoot or Flick Down), SSG Two Shells,
-Shotgun Side Port, Dual Reload Gesture, Instant Switch, Recoil (off), Rocket Lock-On, Nova Rifle Scope (Dot / 3x), HUD Ammo
-(Both / Reserve), the grenade's rows (VR Throwing, Quick Grenade, Pin With Teeth, Shoot Grenades), a Voxels page (weapon and
-ammo pickups as voxels or as the mod's own sprites) and a Test and Debug page with the sliders. A held trigger fires the
-Coach Gun and the Riot Gun once. The Quick Kick lands even while the gun reloads.
+| Section | Row | Default | What it does |
+|---|---|---|---|
+| | VR Hands | On | your hands on the controllers |
+| | Hand Skin Tone | As Drawn | 17 tones |
+| | HUD Ammo | Both | magazine and reserve, or reserve only |
+| | Remove HUD Ammo / Remove HUD Health | Off | for players who read them elsewhere |
+| Reloading | VR Reloading | On | by hand; Off uses each gun's own reload |
+| | Reload Gesture | Point Down, Shoot | or Flick Down |
+| | Grab Ammo With | Trigger | or Grip, or the Use key |
+| | Magazine From | Anywhere | or Low, or Rig Pouch |
+| | Shells Per Insert | 1 | 1 to 4 |
+| | SSG Two Shells | On | both barrels empty: one insert loads two |
+| | Shotgun Side Port | On | the Riot Gun also loads through its ejection port |
+| | Dual Reload Gesture | On | with a gun in each hand, the gesture reloads that gun |
+| Combat | True Bullets | On | rounds you can see fly; Off is WoS's hitscan |
+| | Ballistics | Low | Stock (WoS's own look and sound), Low or Max |
+| | VR Punching | On | fists land hits |
+| | Instant Switch | On | no lower and raise on a switch |
+| Weapons | Pistol Semi Auto | Off | one shot per pull |
+| | Shotgun Slug | On | the Riot Gun's alt fire |
+| | Rocket Lock-On | On | the Saturn V's alt fire |
+| | Rifle Grenade Ammo | Grenades | RSQ Grenade's grenades when that mod is loaded, else rockets |
+| | Nova Rifle Scope | 3x | or a Dot |
+| | Butt Strike | On | |
+| | Pump Spread | Stock | or Enhanced (tighter, same pellets) |
+| Bullets | Two-Hand Shotguns | Off | steadying tightens pellets |
+| | Two-Hand Grip | (QuestZDoom's) | the engine's own switch |
+| Grenades | VR Throwing, Quick Grenade, Pin With Teeth, Shoot Grenades | On | |
+| | Slow Motion Only, Slow Motion Boost | Off | shown only with RSQ SlowMo loaded |
+| Casings | Casing Models | On | 3D casings |
 
-New in 0.9.1: every gun sounds like a Brutal Wolfenstein or GNRC gun (shots, reloads by hand or by button, the dry click),
-with no second echo on top at Ballistics Low / Max. Each start begins with its two guns, one in each hand (Pistol + 1911:
-the Beretta and the 1911); with another mod's player class, a Beretta in each hand. Dual Wield -> Start With Both Guns turns it off.
-
-New in 1.0: the Rotary Cannon's burst plays its gunshot (GNRC's minigun), the Coach Gun's hand reload its shell and its
-flick close, and the Maschine Rifle's underbarrel its open, load and close (all GNRC recordings; they were Doom 2's own
-SSG sounds or missing). BD22's Dual button (+user3) works here: a controller button bound for BD22 VR swaps the off hand
-the same way.
-
-New in 1.0.1: no recoil anywhere (the Recoil row is gone). Pointed down, a lone gun's trigger reloads it (Reload Gesture,
-Point Off-Screen), as two guns already did, and a shot fired down at your feet no longer hits you. A dropped magazine's
-rounds go back to your reserve (the count shows 0, or 1 with a round chambered).
-The set's own hand grenade (slot 0, its Quick Grenade key): a frag only, with its full detonation (flames, embers,
-shrapnel, smoke columns, the flare). Its settings sit in this set's own menu. Rows that only do anything with an RSQ series
-mod (the grenade's slow-motion rows, for RSQ SlowMo) show only when that mod is loaded.
-
-Accessibility: if RSQ Accessibility is loaded, its Photosensitive Mode makes the charge glow dimmer and slower to fade,
-and its Rumble Strength / Rumble Backup apply to the set's rumble.
+Sub-pages: **Dual Wield** (Start With Both Guns, and which guns pair up), **Voxels** (weapon and ammo pickups as voxels,
+both on) and **Test and Debug** (Reload Assist, Point Down Angle, True Bullet Speed, Two-Hand Spread, the grenade's
+reach sliders, Casing Size, and two debug switches).
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
-<a name="works-with-all-optional"></a><img src="../../design/readme_art/heads/wos_reloaded/works-with-all-optional.gif" alt="Works with (all optional)">
+<a name="keys"></a><img src="../../design/readme_art/heads/wos_reloaded/keys.gif" alt="Keys" height="44">
 
-RSQ Melee (its punches replace the set's), RSQ Grenade (its grenade replaces the set's frag and feeds the underbarrel),
-RSQ Distance Grab (its door lift replaces the set's), RSQ Tactical Rig (holstered guns drawn on your body, ammo
-pouch), RSQ Gun Cards (status and gun cards; its Remove HUD Ammo works here), RSQ Accessibility, GBOVR (its HUD replaces
-the set's).
+**Options > Customize Controls** (`KEYCONF.rsq`, `KEYCONF.wosbgn`):
+
+- **Weapons of Saturn VR:** Quick Kick, Dual Wield.
+- **Grenade:** Quick Grenade (throws one without drawing it).
+- BD22's Dual button (+user3) works as the Dual Wield key.
+
+<p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
+
+<a name="with-the-rsq-series"></a><img src="../../design/readme_art/heads/wos_reloaded/with-the-rsq-series.gif" alt="With the RSQ series" height="44">
+
+All optional. Each is found by name at run time; without it nothing happens and nothing breaks.
+
+| Mod | What changes |
+|---|---|
+| RSQ Melee | its punches replace the set's (the Knuckles are a Fist, so Melee punches with them) |
+| RSQ Grenade | its grenade replaces the set's Frag, and can feed the Maschine Rifle's launcher |
+| RSQ Distance Grab | its door lift replaces the set's; it pulls the set's ammo pickups |
+| RSQ Tactical Rig | holstered guns on your body; its pouch can be the only magazine source |
+| RSQ Gun Cards | the wrist card reads the set's guns and grenades; Weapon Condition widens the spread |
+| RSQ Wheel | knows the set's guns and reads their magazines |
+| RSQ Score | the set's guns score by class (the Coach Gun plays as the SSG, the Titan as the BFG) |
+| RSQ Visual Rewards | damage numbers name the set's guns |
+| RSQ Laser Sight | a beam from each gun's muzzle |
+| RSQ SlowMo | the grenade's slow-motion rows |
+| RSQ Gun Bonsai VR | its HUD replaces the set's ammo and health row |
+
+<p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
+
+<a name="status"></a><img src="../../design/readme_art/heads/wos_reloaded/status.gif" alt="Status" height="44">
+
+Version 1.0.1, built 2026-12-05. `tools/suite.py` and `tools/suite09.py` passed on the QuestZDoom 17.3 Linux rig
+(`HANDOFF.md`). **Rig only: not headset-confirmed.** Open items are in [`../NEXT.md`](../NEXT.md).
+
+Build it yourself: `python3 tools/build.py`, `python3 tools/compile_check.py out/tree`, `python3 tools/suite.py`,
+then `python3 tools/build.py --pk3`. The build refuses a pk3 without a passing suite.
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="credits"></a><img src="../../design/readme_art/heads/wos_reloaded/credits.gif" alt="Credits" height="44">
 
-Weapons of Saturn by Lippeth and everyone in CREDITS.txt. The VR systems, gun meshes and hands come from BD22 VR
-Reloaded (presidentkoopa); the 1911 from RS ModelSwapper's BrutalWolf card; pickups from Voxels of Saturn and the BD22
-voxel pack. Sounds (0.9.1): the guns' shots and reloads are Brutal Wolfenstein's (ZioMcCall; the RS VR Weapons copies: Walther P38, Colt
-1911, MP40, StG 44) and Led's Generic Weapon Mod's (GNRC: the shotguns, minigun, rocket launcher, plasma rifle, BFG, chainsaw).
+- **Weapons of Saturn** by Lippeth, and everyone in [`CREDITS.txt`](CREDITS.txt).
+- **BD22 VR Reloaded** (presidentkoopa): the VR systems, the gun meshes, the hands, the reloads.
+- **The 1911:** RS ModelSwapper's BrutalWolf card. **Pickups:** Voxels of Saturn and the BD22 voxel pack.
+- **Sounds:** Brutal Wolfenstein's (ZioMcCall; Walther P38, Colt 1911, MP40, StG 44) and Led's Generic Weapon Mod's
+  (shotguns, minigun, rocket launcher, plasma rifle, BFG, chainsaw).
+- **ijon's Dakka:** code in the bullet effects ([`LICENSE_Dakka_WTFPL.txt`](LICENSE_Dakka_WTFPL.txt)).
+- Coded by agentic Claude, directed by presidentkoopa.

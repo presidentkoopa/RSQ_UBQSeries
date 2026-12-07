@@ -63,3 +63,13 @@ owner's paragraph, and his ModDB screenshot for it, linked from media.moddb.com:
 and clips are gone from here and stay on each mod's own page), Load order and install (the ModDB's example order), then the
 old page's reference parts as they were (the pk3s, What needs what, It's all connected, Options), the owner's notes,
 and Credits. Removed: Where it stands (the 2026-11-27 audit note). `RSQ_Gore.pk3` added to the old names to take out.
+
+## The weapon sets' cards, the series map and the status board (2026-12-07)
+
+    python3 design/readme_art/make_weaponset_art.py <repo>     # cards/: wos_armoury, gnrc_armoury, series_map, status_board
+
+`md3shot.py` draws each gun from its set's own meshes: the MODELDEF block that has the gun's Ready frame, its MD3 at
+that frame, flat-shaded, coloured from its skin (a surface on `rsr_clear.png` is left out, as the engine leaves it).
+`arcade.py` is a copy of the series' README kit (boxes and labels); card titles use `readme_art_lib.py`'s lettering.
+The status board reads git: each pk3's last commit, and whether any code in its folder changed after it. Run it again
+after a pk3 is rebuilt. The weapon set pages' headings were made by `apply_readme_art.py` (those two pages only).

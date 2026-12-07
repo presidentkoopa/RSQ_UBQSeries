@@ -1,118 +1,216 @@
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_title.gif" alt="GNRC Reloaded VR"></p>
 
-# GNRC Reloaded VR 0.9.3
+# LED GNRC Weapon Set VR Reloaded 0.9.3
 
-Led's Generic Weapon Mod rebuilt for VR on QuestZDoom 17.3: Doom's ten weapons with their hands, real hand reloading
-(magazines, a pump, a break-open double-barrel), dual wield and 3D guns, for your own modlist. It is a **vanilla+**
-weapon set: Doom's slots, Doom's ammo (shells, rockets, cells; bullets become GNRC's 9 mm and rifle rounds), Doom's
-BFG, and it plays with Doom's own monsters or whatever monster mod you load.
+Led's Generic Weapon Mod, rebuilt in ZScript for VR on QuestZDoom 17.3. Doom's weapons with real hands: magazines, a
+pump, a break-open double barrel, all reloaded by hand. Dual wield. 3D guns. It is **vanilla+**: Doom's slots, Doom's
+shells, rockets and cells, Doom's BFG, and it plays with Doom's monsters or any monster mod you load.
 
-**It stands alone.** It needs Doom 2 (or Doom / Freedoom) and nothing else. It works with any player class: if another
-mod in your list sets its own, that class's Doom start weapons become GNRC's and every gun still comes loaded. The
-RSQ UBQ Series mods are optional extras (see the end).
+**It stands alone.** Doom II (or Doom, or Freedoom) and nothing else. The RSQ UBQ Series mods are optional; the ones
+it knows are picked up by name ([below](#with-the-rsq-series)).
 
-Load order: `doom2.wad` -> your monster mod (optional) -> `GNRC_Reloaded_0.9.3.pk3` -> anything else.
+**Download:** [GNRC_Reloaded_0.9.3.pk3](GNRC_Reloaded_0.9.3.pk3) (33 MB). Built for QuestZDoom 17.3. No engine
+changes, no ACS.
+
+<p align="center"><img src="../../design/readme_art/cards/gnrc_armoury.png" alt="Every weapon in the set: Brass Knuckle and Chainsaw in slot 1, Beretta and Assault Rifle in slot 2, Riot Shotgun and Double-Barrel in slot 3, Minigun in 4, Rocket Launcher in 5, Plasma Rifle in 6, BFG 9000 in 7, the Frag in 0, each framed by how it reloads" width="100%"></p>
+
+<p align="center"><sub>Drawn from the set's own meshes (<code>models/</code>, placed by its MODELDEF at each gun's Ready
+frame; the rifle without its launcher, as the default draws it) by <code>design/readme_art/make_weaponset_art.py</code>.
+A drawing, not a game screenshot.</sub></p>
+
+<p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
+
+<a name="install"></a><img src="../../design/readme_art/heads/gnrc_reloaded/install.gif" alt="Install" height="44">
+
+```
+doom2.wad  ->  your monster mod (optional)  ->  GNRC_Reloaded_0.9.3.pk3  ->  HUDs, effects, RSQ series pk3s
+```
+
+- **Load only one weapon mod.** Not with Brutal Doom, not with WoS Reloaded.
+- **Any player class works.** GNRC's own class starts with the Beretta, the Brass Knuckle and 50 rounds of 9 mm
+  (`zscript/gnrc/ammo.zs`). With another mod's class, Doom's guns in its kit become GNRC's, Doom's bullets become 9 mm,
+  and you get the same kit (`zscript/gnrc/handler.zs`).
+- **You start with two pistols,** one in each hand (Start With Two Pistols, on).
+- **Every gun comes loaded** the first time you pick it up.
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="the-guns"></a><img src="../../design/readme_art/heads/gnrc_reloaded/the-guns.gif" alt="The guns" height="44">
 
-| Slot | Gun | Fire | Alt fire | Reload |
-|---|---|---|---|---|
-| 1 | Brass Knuckle | free (your melee mod or the punches below) | free | none |
-| 1 | Chainsaw | runs the chain; in VR the bar cuts whatever it touches | none | none |
-| 2 | Beretta (pistol) | 10 + 1, about 6 shots a second held | 3-round burst | magazine by hand |
-| 2 | Assault Rifle (drops from zombiemen and clip boxes) | full auto or 3-round burst | switches the mode | magazine by hand |
-| 3 | Riot Shotgun | 7 pellets, one shot per pull | slug | pump and shells by hand |
-| 3 | Double-Barrel Shotgun | one barrel per pull | both barrels | break it open by hand |
-| 4 | Minigun | spins up, 2 rounds every 4 tics | none | ammo box by hand |
-| 5 | Rocket Launcher | 5-rocket magazine | none | magazine by hand |
-| 6 | Plasma Rifle | bolts | a charged rail (20 cells) from the barrel | cell by hand |
-| 7 | BFG 9000 | Doom's BFG ball for 40 cells | none | none (fires from the cells you carry) |
-| 0 | Hand grenade | the set's own frag: bounces, fuse, a full fireball of flames, embers, shrapnel and smoke | | |
+Numbers from the code (`zscript/gnrc/*.zs`, magazines in `ammo.zs`). "10 + 1" means ten in the magazine and one in the
+chamber. These are Led's numbers; **Vanilla Damage** switches to Doom's ([Options](#options)).
 
-- **One shot per pull** on both shotguns: holding the trigger never fires again or breaks the double-barrel open.
-- **An empty gun clicks.** With rounds to load, a pull starts the reload instead.
-- **The rifle's two modes have two clicks**: a high one for the 3-round burst, a low one for full auto.
-- **Explosions are felt in your hands**, never as a shaking view.
-- **Every gun comes loaded** the first time you pick it up.
-- **You start with two pistols**, one in each hand (Start With Two Pistols; off: one pistol until you find a second).
-  Switch the main hand to another weapon and the second pistol is put away by itself; the **Dual Wield** key (or BD22's
-  Dual button, +user3) brings it back.
-- The basics: punches (jab, hook, uppercut; an uppercut kicks a barrel away), a pistol whip, lifting a door by hand, the
-  quick grenade on slot 0 and a Quick Kick key.
+| Slot | Gun | Fire | Alt fire | Holds |
+|---|---|---|---|---|
+| 1 | **Brass Knuckle** | free: your punches (the set's or RSQ Melee's) | free | - |
+| 1 | **Chainsaw** | runs the chain; in VR the bar cuts whatever it touches | - | - |
+| 2 | **Beretta** | one shot, about 6 a second held | 3-round burst | 10 + 1 |
+| 2 | **Assault Rifle** | full auto, or a 3-round burst per pull | switches the mode (a low click: auto; a high click: burst) | 30 + 1 |
+| 3 | **Riot Shotgun** | 7 pellets, one shot per pull, then pump | **slug**: all seven pellets' damage in one round | 8 shells |
+| 3 | **Double-Barrel** | one barrel per pull | both barrels | 2 shells |
+| 4 | **Minigun** | spins up, 2 rounds every 4 tics | - | 150-round belt |
+| 5 | **Rocket Launcher** | Doom's rocket hit, faster flight | - | 5 rockets |
+| 6 | **Plasma Rifle** | bolts | a charged rail (20 cells, 250-350 damage) from the barrel | 60 cells |
+| 7 | **BFG 9000** | a 23-tic charge, then Doom's BFG ball (40 cells) | - | no magazine: fires from your cells |
+| 0 | **Frag** | the set's own hand grenade ([below](#the-grenade)) | - | 8 (16 with a backpack) |
+
+- **The Assault Rifle** replaces nothing. It turns up now and then in place of a clip, and more often in place of a
+  box of bullets (`gnrc_actors.gen.zs`).
+- **Rifle Launcher** (off): on, the rifle wears its underbarrel launcher. Put the off hand on the handguard and pull
+  the **off trigger**: it launches a grenade for one rocket, one a second.
+- **One shot per pull** on both shotguns: a held trigger never fires again or breaks the double barrel open.
+- **An empty gun** starts its reload on a trigger pull if you have rounds. Otherwise it clicks.
+- **No recoil and no screen kick.** **Explosions are felt in your hands**, never as a shaking view (`handler.zs`
+  RSQGW_Blast).
+- The guns wear BD22 VR Reloaded's meshes and hands (`zscript/rsq/alias.zs`).
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
-<a name="options-options---gnrc-reloaded-vr"></a><img src="../../design/readme_art/heads/gnrc_reloaded/options-options---gnrc-reloaded-vr.gif" alt="Options (Options -> GNRC Reloaded VR)" height="44">
+<a name="reloading"></a><img src="../../design/readme_art/heads/gnrc_reloaded/reloading.gif" alt="Reloading" height="44">
 
-- **Vanilla Damage** (off): off, Led's numbers. On, each gun deals Doom's own damage, and fires at Doom's rate where
-  that is how Doom balances it:
+**By hand, in VR** (VR Reloading, on). BD22 VR Reloaded's own reload (`zscript/rsr/`):
 
-  | Gun | Led's (off) | Vanilla Damage (on) |
-  |---|---|---|
-  | Pistol | 7 a bullet, a shot every 6 tics | 5 a bullet, every 14 tics (the burst stays a burst, 5 a bullet) |
-  | Assault Rifle | 7 a round, every 4 tics | 5 a round (the chaingun's), every 4 tics |
-  | Riot Shotgun | 7 pellets of 6; slug 42 | 7 pellets of 5; slug 35 |
-  | Double-Barrel | one barrel 9 pellets of 6, both 20 of 6 | one barrel 10 of 5, both 20 of 5 (Doom's super shotgun) |
-  | Minigun | 2 rounds of 5 every 4 tics | 1 round of 5 every 4 tics (Doom's chaingun) |
-  | Rocket Launcher | Doom's rocket hit (20 x 1-8, 128 blast), flies at 45, every 8 tics | the same rocket, flies at 20, every 20 tics |
-  | Plasma Rifle | 8 a bolt, every 4 tics | 5 a bolt, every 3 tics; the rail keeps Led's numbers |
-  | Chainsaw | Led's saw, about 144 a second | Doom's, about 96 a second |
-  | BFG | Doom's BFG ball | unchanged |
+| How | Guns |
+|---|---|
+| **Magazine:** drop it, take a new one with the off hand, push it home; rack it if you ran dry | Beretta, Assault Rifle, Rocket Launcher, Plasma Rifle (a cell) |
+| **Ammo box:** a new belt box over the off hand | Minigun |
+| **Pump:** shells into the tube one at a time (or through the side port), then pump | Riot Shotgun |
+| **Break-open:** open it, shells in, snap it shut | Double-Barrel |
+| **No reload** | BFG 9000, Chainsaw, Brass Knuckle |
 
-  (Bullet, pellet and bolt damage is rolled the way Doom rolls it: x 1-3, plasma x 1-8.)
-- **Rifle Underbarrel Launcher** (off): off, the rifle is drawn without its grenade launcher. On, it is drawn, and with
-  your off hand on the handguard (the engine's Two-Hand Grip) the **off-hand trigger** launches a grenade for one
-  rocket, one a second.
-- **Instant Weapon Switch** (on): no lowering and raising when you switch (in VR a lowered gun tips down).
-- **Gun Recoil (Visible)** (off): the drawn gun kicks up; your aim and the view never move.
-- **Remove HUD Ammo**, **Remove HUD Health and Armor** (off): for players who read them elsewhere.
-- Reloading (VR by hand, or Stock), Grab ammo with, New magazine from, Shotgun Shells Per Insert, Reload assist,
-  Pistol Semi Auto, Pump Shotgun Spread, Shotgun Slugshot Alt Fire, Ballistics (Stock = GNRC's own look and sounds),
-  True Bullets, Two-Hand Spread, Two-Hand Grip, Dual Options (which guns can be held two at once), hands and casings.
+- **The off trigger takes hold of ammo** (Grab Ammo With). **A new magazine comes from anywhere near the gun**, or low
+  by the belt, or only from RSQ Tactical Rig's pouch (Magazine From).
+- **A dropped magazine's rounds go back to your reserve.** The count shows 0, or 1 with a round chambered.
+- **The Reload Gesture** (Point Down, Shoot): point the gun down, past 60 degrees below where you look, and pull its
+  trigger. That gun reloads instead of firing. It works with one gun or two. The angle is measured against your view,
+  so a gun pointed down while you look down at it is still "on screen" (Point Down Angle, Test and Debug, lowers it).
+  The old wrist flick is the other choice.
+- **The Reload button** reloads each hand that holds a gun, in one press, whatever the pose.
+- **A shot fired down at your feet never hits you.**
+- **Out of VR, or with VR Reloading off,** each gun runs GNRC's own reload on the reload button.
 
-New in 0.9 (BD22 VR's own rows, on the same page layout): Reload Gesture (Point Down, Shoot or Flick Down), SSG Two Shells,
-Shotgun Side Port, Dual Reload Gesture, HUD Ammo (Both / Reserve), the grenade's rows (VR Throwing, Quick Grenade, Pin With
-Teeth, Shoot Grenades), a Voxels page (weapon and ammo pickups as voxels or as the mod's own sprites) and a Test and Debug
-page with the sliders. The Quick Kick lands even while the gun reloads.
+<p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
-New in 0.9.1: no second echo on top of GNRC's own shots at Ballistics Low / Max (RS Ballistics' room tail is off: GNRC's
-recordings carry their room).
+<a name="in-vr"></a><img src="../../design/readme_art/heads/gnrc_reloaded/in-vr.gif" alt="In VR" height="44">
 
-New in 0.9.2: BD22's Dual button (+user3) works here, as the Dual Wield key does.
+- **Two hands on a gun** (off hand near it) steadies it. With Two-Hand Shotguns on, it tightens the pellets too.
+- **Punches:** jab, hook and uppercut with either free fist. An uppercut kicks a barrel away. **Pistol whip** with
+  the Beretta.
+- **Lift a door** with your palm on it.
+- **Quick Kick** on its key, any time a gun is up, even mid-reload.
+- **Dual wield:** the **Dual Wield** key, or BD22's Dual button (+user3), puts the held gun's second copy in the off
+  hand, or gives the hand back. Pistol and Assault Rifle are on; Plasma Rifle, Riot Shotgun and Double-Barrel can be
+  switched on (Dual Wield page). Switch the main hand to another weapon and the second pistol is put away by itself.
 
-New in 0.9.3: no recoil anywhere (the Recoil row is gone). Pointed down, a lone gun's trigger reloads it (Reload Gesture,
-Point Off-Screen), as two guns already did, and a shot fired down at your feet no longer hits you. A dropped magazine's
-rounds go back to your reserve (the count shows 0, or 1 with a round chambered). The minigun plays its gunshot and the double
-barrel its shell and close (GNRC's own recordings; they were a motor whir and Doom 2's SSG sounds).
-The set's own hand grenade (slot 0, its Quick Grenade key): a frag only, with its full detonation (flames, embers,
-shrapnel, smoke columns, the flare). Its settings sit in this set's own menu. Rows that only do anything with an RSQ series
-mod (the grenade's slow-motion rows, for RSQ SlowMo) show only when that mod is loaded.
+<a name="the-grenade"></a>**The grenade** is the set's own (`zscript/gnrcb/`, the Frag only): pull the pin with the
+other hand or your teeth, cook it, throw it with your arm. You start with 3 and carry up to 8 (16 with a backpack).
+Maps get a few extra grenades scattered beside their items. Shoot a thrown grenade and it goes off. Its blast is RSQ
+Grenade's: flames, embers, shrapnel, smoke columns and a flare. With RSQ_Grenade.pk3 loaded, this one stands down
+for it.
+
+<p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../../design/readme_art/heads/gnrc_reloaded/options.gif" alt="Options" height="44">
+
+**Options > GNRC Reloaded VR** (`MENUDEF.rsq`; defaults from `CVARINFO.rsq` and `CVARINFO.gnrcbgn`). BD22 VR
+Reloaded's page layout: short rows, On / Off.
+
+| Section | Row | Default | What it does |
+|---|---|---|---|
+| | VR Hands | On | your hands on the controllers |
+| | Hand Skin Tone | As Drawn | 17 tones |
+| | HUD Ammo | Both | magazine and reserve, or reserve only |
+| | Remove HUD Ammo / Remove HUD Health | Off | for players who read them elsewhere |
+| Reloading | VR Reloading | On | by hand; Off uses each gun's own reload |
+| | Reload Gesture | Point Down, Shoot | or Flick Down |
+| | Grab Ammo With | Trigger | or Grip, or the Use key |
+| | Magazine From | Anywhere | or Low, or Rig Pouch |
+| | Shells Per Insert | 1 | 1 to 4 |
+| | SSG Two Shells | On | both barrels empty: one insert loads two |
+| | Shotgun Side Port | On | the Riot Shotgun also loads through its ejection port |
+| | Dual Reload Gesture | On | with a gun in each hand, the gesture reloads that gun |
+| Combat | True Bullets | On | rounds you can see fly; Off is GNRC's hitscan |
+| | Ballistics | Low | Stock (GNRC's own look and sound), Low or Max |
+| | VR Punching | On | fists land hits |
+| | Instant Switch | On | no lower and raise on a switch |
+| Weapons | Pistol Semi Auto | Off | one shot per pull |
+| | Shotgun Slug | On | the Riot Shotgun's alt fire |
+| | Rifle Launcher | Off | the rifle's underbarrel launcher |
+| | Vanilla Damage | Off | Doom's damage and rates (table below) |
+| | Pump Spread | Stock | or Enhanced (tighter, same pellets) |
+| Bullets | Two-Hand Shotguns | Off | steadying tightens pellets |
+| | Two-Hand Grip | (QuestZDoom's) | the engine's own switch |
+| Grenades | VR Throwing, Quick Grenade, Pin With Teeth, Shoot Grenades | On | |
+| | Slow Motion Only, Slow Motion Boost | Off | shown only with RSQ SlowMo loaded |
+| Casings | Casing Models | On | 3D casings |
+
+Sub-pages: **Dual Wield** (Start With Two Pistols, and which guns pair up), **Voxels** (weapon and ammo pickups as
+voxels, both on) and **Test and Debug** (Reload Assist, Point Down Angle, True Bullet Speed, Two-Hand Spread, the
+grenade's reach sliders, Casing Size, and two debug switches).
+
+**Vanilla Damage** (`rsqgw_vanilla_damage`): each gun deals Doom's own damage, and fires at Doom's rate where that is
+how Doom balances it. Bullet, pellet and bolt damage is rolled the way Doom rolls it (x 1-3, plasma x 1-8).
+
+| Gun | Led's (off) | Vanilla Damage (on) |
+|---|---|---|
+| Pistol | 7 a bullet, a shot every 6 tics | 5 a bullet, every 14 tics (the burst stays, at 5) |
+| Assault Rifle | 7 a round, every 4 tics | 5 a round, every 4 tics |
+| Riot Shotgun | 7 pellets of 6; slug 42 | 7 pellets of 5; slug 35 |
+| Double-Barrel | one barrel 9 pellets of 6, both 20 of 6 | one barrel 10 of 5, both 20 of 5 |
+| Minigun | 2 rounds of 5 every 4 tics | 1 round of 5 every 4 tics |
+| Rocket Launcher | flies at 45, every 8 tics | flies at 20, every 20 tics (same hit) |
+| Plasma Rifle | 8 a bolt, every 4 tics | 5 a bolt, every 3 tics; the rail keeps Led's numbers |
+| Chainsaw | about 144 a second | about 96 a second |
+| BFG 9000 | Doom's BFG ball | unchanged |
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="keys"></a><img src="../../design/readme_art/heads/gnrc_reloaded/keys.gif" alt="Keys" height="44">
 
-Options -> Customize Controls -> **GNRC Reloaded VR**: Quick Kick, Dual Wield (a gun in each hand, or the hands back).
-The quick grenade has its own key in the Grenade section.
+**Options > Customize Controls** (`KEYCONF.rsq`, `KEYCONF.gnrcbgn`):
+
+- **GNRC Reloaded VR:** Quick Kick, Dual Wield.
+- **Grenade:** Quick Grenade (throws one without drawing it).
+- BD22's Dual button (+user3) works as the Dual Wield key.
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
-<a name="with-the-rsq-ubq-series-optional"></a><img src="../../design/readme_art/heads/gnrc_reloaded/with-the-rsq-ubq-series-optional.gif" alt="With the RSQ UBQ Series (optional)">
+<a name="with-the-rsq-series"></a><img src="../../design/readme_art/heads/gnrc_reloaded/with-the-rsq-series.gif" alt="With the RSQ series" height="44">
 
-Each of these does something only when its mod is loaded, found by name:
-- **RSQ Tactical Rig**: holstered guns are drawn on your body.
-- **RSQ Gun Cards**: the rifle's fire mode on the watch card.
-- **RSQ Accessibility**: every buzz this pack makes goes through its Rumble Strength and Rumble Backup.
-- **RSQ Grenade, RSQ Melee, RSQ Distance Grab**: the quick grenade, the punches and the door lift stand down for them.
+All optional. Each is found by name at run time; without it nothing happens and nothing breaks.
+
+| Mod | What changes |
+|---|---|
+| RSQ Melee | its punches replace the set's (the Brass Knuckle is a Fist, so Melee punches with it) |
+| RSQ Grenade | its grenade replaces the set's Frag |
+| RSQ Distance Grab | its door lift replaces the set's; it pulls the set's ammo boxes |
+| RSQ Tactical Rig | holstered guns on your body; its pouch can be the only magazine source |
+| RSQ Gun Cards | the rifle's fire mode and the set's grenades on the watch card; Weapon Condition widens the spread |
+| RSQ Wheel | knows the set's guns and reads their magazines |
+| RSQ Score | the set's guns score by class (the Double-Barrel plays as the SSG, the BFG as Doom's) |
+| RSQ Visual Rewards | damage numbers name the set's guns |
+| RSQ Laser Sight | a beam from each gun's muzzle |
+| RSQ SlowMo | the grenade's slow-motion rows |
+| RSQ Gun Bonsai VR | its HUD replaces the set's ammo and health row |
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="status"></a><img src="../../design/readme_art/heads/gnrc_reloaded/status.gif" alt="Status" height="44">
 
-Every item above was run on the QuestZDoom 17.3 Linux rig (logs and frames). **Rig only, not headset-confirmed.**
-Sounds were checked by the engine's sound log, not heard.
+Version 0.9.3, built 2026-12-05. `tools/suite.py` and `tools/suite09.py` passed on the QuestZDoom 17.3 Linux rig
+(`HANDOFF.md`). **Rig only: not headset-confirmed.** Sounds were checked in the engine's sound log, not heard. Open
+items are in [`../NEXT.md`](../NEXT.md).
 
-Credits: CREDITS_GNRC.txt (Led's Generic Weapon Mod and its sources), BD22 VR Reloaded (RS_Brutal22WeaponsQ) for the
-meshes, hands and reload systems, the GNRC voxel pack.
+Build it yourself: `python3 tools/gen_gnrc.py`, `python3 tools/build.py`, `python3 tools/compile_check.py out/tree`,
+`python3 tools/suite.py`, then `python3 tools/build.py --pk3`. The build refuses a pk3 without a passing suite.
+
+<p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../../design/readme_art/heads/gnrc_reloaded/credits.gif" alt="Credits" height="44">
+
+- **Led's Generic Weapon Mod** (LedIris) and everyone in [`CREDITS_GNRC.txt`](CREDITS_GNRC.txt), Weapons of Saturn's
+  resources among them.
+- **BD22 VR Reloaded** (presidentkoopa): the VR systems, the gun meshes, the hands, the reloads.
+- **Pickups:** the GNRC voxel pack.
+- **ijon's Dakka:** code in the bullet effects ([`LICENSE_Dakka_WTFPL.txt`](LICENSE_Dakka_WTFPL.txt)).
+- Coded by agentic Claude, directed by presidentkoopa.
