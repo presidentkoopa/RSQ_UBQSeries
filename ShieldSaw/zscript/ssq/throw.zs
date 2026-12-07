@@ -9,7 +9,8 @@
 //   * The throw is the fastest 2-tic burst of the last WINDOW (8) tics, preferring bursts within 60 degrees of ahead
 //     across the ground (a wind-up faster than the throw never leaves the hand). Speed = the distance between two real
 //     samples divided by the REAL tics between them (a late pose inside a fixed "2 tics" read 3 tics of motion as 2: up to
-//     1.5x over the hand).
+//     1.5x over the hand). A burst that starts on a pose after a gap counts no faster than its neighbours allow (Scan):
+//     a late pose that looks fresh cannot make a spike.
 //   * Released on a tic whose pose is late: the reading waits at most LATE_WAIT (1) tic for the pose (SSQ_ThrowRelease).
 //   * Direction: ARM_SHARE (70%) the arm's motion, the rest where the hand points (Aim).
 // ONE SPEED RULE (LeaveMps): the hand's speed x GAIN (3) x the weight factor KG_ARM+1 / (KG_ARM + kg) (1 at 1 kg), held
@@ -355,7 +356,14 @@ class SSQ_ThrowSampler : StaticEventHandler
 		return m, v;
 	}
 
-	// preferAhead: the fastest burst that went ahead, else the fastest of all; otherwise the fastest of all
+	// preferAhead: the fastest burst that went ahead, else the fastest of all; otherwise the fastest of all.
+	// A BURST FROM A POSE THAT MAY HAVE COME LATE IS HELD TO ITS NEIGHBOURS (the rig, 2026-12-07: ShieldSaw at 30 frames a
+	// second with the late copy read a 4.0 m/s swing as 5.44). A late pose right after a tic with no frame cannot be told
+	// from a fresh one: it looks new, but it may be a tic older than its tic says, so a burst that starts on it can read 3
+	// tics of motion as 2 (1.5x). Such a burst (its older sample came after a gap) counts no faster than NEIGHBOUR_SLACK
+	// times the faster of its two neighbours (the bursts one sample newer and one older); every other burst counts as it
+	// is, so a run with no gaps (a frame every tic) reads exactly as before.
+	const NEIGHBOUR_SLACK = 1.05;	// (1.1 let a 2.0 m/s swing read 2.2 at 30 frames a second with the late copy: thrown)
 	double, Vector3, bool, bool Scan(PlayerPawn mo, int h, bool preferAhead)
 	{
 		int i = mo.PlayerNumber();
@@ -363,9 +371,8 @@ class SSQ_ThrowSampler : StaticEventHandler
 		int hi = i * 2 + h, base = hi * N;
 		int now = mo.Level.maptime + 1;
 		double vu = SSQ_Throw.Vu();
-		double bestM = 0, anyM = 0;
-		Vector3 best = (0, 0, 0), any = (0, 0, 0);
-		// newest first: each sample b against the newest older sample at least BURST tics before it
+		// the bursts, newest first: each sample b against the newest older sample at least BURST tics before it
+		Array<double> bm; Array<double> bx; Array<double> by; Array<double> bz; Array<bool> ba; Array<bool> bg;
 		for (int nb = 0; nb < N; nb++)
 		{
 			int kb = (head[hi] - nb + N) % N;
@@ -380,12 +387,35 @@ class SSQ_ThrowSampler : StaticEventHandler
 				if (dt < SSQ_Throw.BURST) continue;
 				if (dt > SSQ_Throw.BURST_MAX) break;
 				Vector3 v = ((sx[base + kb] - sx[base + ka]), (sy[base + kb] - sy[base + ka]), (sz[base + kb] - sz[base + ka])) / dt;
-				double m = v.Length() / vu * TICRATE;
-				if (m > anyM) { anyM = m; any = v; }
 				double fl = v.xy.Length();
-				if (m > bestM && fl > 0.000001 && v.x >= SSQ_Throw.AHEAD_COS * fl) { bestM = m; best = v; }
+				bm.Push(v.Length() / vu * TICRATE); bx.Push(v.x); by.Push(v.y); bz.Push(v.z);
+				ba.Push(fl > 0.000001 && v.x >= SSQ_Throw.AHEAD_COS * fl);
+				// its older sample came after a gap (the sample before it more than a tic older): it may be a late pose
+				int kp = (head[hi] - na - 1 + N) % N;
+				int tp = na + 1 < N ? st[base + kp] : 0;
+				bg.Push(tp > 0 && tp < ta && ta - tp > 1);
 				break;
 			}
+		}
+		double bestM = 0, anyM = 0;
+		Vector3 best = (0, 0, 0), any = (0, 0, 0);
+		int n = bm.Size();
+		for (int k = 0; k < n; k++)
+		{
+			// a burst from a pose that may be late, held to the faster of its neighbours (k - 1 newer, k + 1 older)
+			double m = bm[k];
+			if (bg[k] && n > 1)
+			{
+				double nbM = 0;
+				if (k > 0) nbM = bm[k - 1];
+				if (k + 1 < n) nbM = max(nbM, bm[k + 1]);
+				m = min(m, nbM * NEIGHBOUR_SLACK);
+			}
+			Vector3 v = (bx[k], by[k], bz[k]);
+			double l = v.Length();
+			if (l > 0.000001) v = v / l * (m * vu / TICRATE);
+			if (m > anyM) { anyM = m; any = v; }
+			if (m > bestM && ba[k]) { bestM = m; best = v; }
 		}
 		bool ahead = bestM > 0 && (preferAhead || bestM >= anyM);
 		if (!preferAhead || bestM <= 0) { bestM = anyM; best = any; }

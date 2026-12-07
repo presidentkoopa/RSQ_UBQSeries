@@ -5,10 +5,13 @@ debug line, or the shared core's RSQTHROW line), the speed it left at, and where
 
     python3 tools/throwrig/throwrig.py <thrower> [<thrower> ...] [--hz 72] [--set A|B|all] [--tag name] [--pk3dir DIR]
     python3 tools/throwrig/throwrig.py --list
+  throwers: core (the shared core alone), grenade, flare, disc, saber, dgrab, mlbarrel (DG + Melee), headlock, tacgun,
+            bdaxe, bdnade (BD22 VR on brutal22test6)
 
   --set A    at the given qz_hz: 4 peaks x 3 lines standing, walking and turning (3.0, 4.0 and no swing), the late copy
   --set B    the clean and the late copy straight ahead, 4 peaks (run it at --hz 30)
-  --pk3dir   where the series' pk3s are (default this repo's pk3/); BD22 VR's from $RSQ_BD22 (default ../rsq_bd_vr_reloaded)
+  --pk3dir   where the series' pk3s are (default $TPR_PK3DIR, else this repo's pk3/); BD22 VR's newest pk3/03_* from $RSQ_BD22
+             (default ../rsq_bd_vr_reloaded), or the file $TPR_BD22PK3 (a build not yet in pk3/)
 Env: WS_IWAD (doom2.wad), RSQ_GAMEDATA (brutal22test6.pk3 for BD22 VR), RIG_LOCK (flock file, default /home/claude/rig.lock
 when it exists). Logs: tools/throwrig/runs/<tag>.log; the table: tools/throwrig/runs/<tag>.txt.
 
@@ -36,6 +39,7 @@ PRE = ['wait 20', 'god', 'notarget', 'vr_control_scheme 0', 'vr_snapTurn 45', 'c
 # the debug line that carries the hand speed the mod read (regex, group 1 = m/s), tics to wait after a swing
 BDPRE = [os.path.join(GAMEDATA, '1.00_brutal22test6.pk3'), os.path.join(BD22, 'pk3', '02_BD22_VoxelPack.pk3')]
 def bd22_pk3():
+    if os.environ.get('TPR_BD22PK3'): return os.environ['TPR_BD22PK3']   # a build not yet in pk3/
     d = os.path.join(BD22, 'pk3')
     v = sorted(f for f in os.listdir(d) if f.startswith('03_BD22_VR-Reloaded_')) if os.path.isdir(d) else []
     return os.path.join(d, v[-1]) if v else os.path.join(d, '03_BD22_VR-Reloaded.pk3')
@@ -206,7 +210,7 @@ def main():
     hz = int(a[a.index('--hz') + 1]) if '--hz' in a else 72
     which = a[a.index('--set') + 1] if '--set' in a else 'A'
     tag = a[a.index('--tag') + 1] if '--tag' in a else None
-    pk3dir = a[a.index('--pk3dir') + 1] if '--pk3dir' in a else (os.environ.get('TPR_PK3DIR') or ('/tmp/tpr_basepk3' if os.path.isdir('/tmp/tpr_basepk3') else os.path.join(REPO, 'pk3')))
+    pk3dir = a[a.index('--pk3dir') + 1] if '--pk3dir' in a else (os.environ.get('TPR_PK3DIR') or os.path.join(REPO, 'pk3'))
     names = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--hz', '--set', '--tag', '--pk3dir'))]
     os.makedirs(os.environ['WS_RUNS'], exist_ok=True)
     work = '/tmp/tpr_work'; os.makedirs(work, exist_ok=True)

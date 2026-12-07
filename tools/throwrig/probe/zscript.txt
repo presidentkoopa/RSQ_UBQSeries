@@ -116,6 +116,19 @@ class TPR_Probe : EventHandler
 			while (a = Actor(it.Next())) if (!a.player && !(a is "Inventory" && Inventory(a).owner) && Wanted(a)) kill.Push(a);
 			for (int i = 0; i < kill.Size(); i++) if (kill[i]) kill[i].Destroy();
 		}
+		else if (e.Name.Left(10) == "tpr_count:")
+		{
+			// how many of each named class are in the map ("tpr_count:A,B"), and the first one's class and state
+			Array<String> f; e.Name.Mid(10).Split(f, ",");
+			for (int i = 0; i < f.Size(); i++)
+			{
+				int n = 0; Actor first = null;
+				let it = ThinkerIterator.Create("Actor");
+				Actor a;
+				while (a = Actor(it.Next())) if (a.GetClassName() == f[i] || (a.GetReplacee(a.GetClass()) && a.GetReplacee(a.GetClass()).GetClassName() == f[i] && a.GetClassName() != f[i])) { n++; if (!first) first = a; }
+				Console.Printf("T_COUNT t%d %s %d%s", level.maptime, f[i], n, first ? String.Format(" (first: %s, health %d, tics %d)", first.GetClassName(), first.health, first.tics) : "");
+			}
+		}
 		else if (e.Name == "tpr_where")
 			Console.Printf("T_WHERE t%d at (%.0f %.0f %.0f) ang %.1f", level.maptime, pmo.pos.x, pmo.pos.y, pmo.pos.z, pmo.angle);
 	}

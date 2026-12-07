@@ -14,8 +14,8 @@ Masters:
   tools/core/fling_template.zs         the older ONE THROW constants, the class block <P>_Fling inside a mod's own file, for
                                        the mods not yet moved onto throw_template.zs (it goes when the last one has moved)
   tools/gestcopy                       the gesture readers, checked by their own generator (gen_gestcopy.py --check)
-Plus the values that live in other code and must agree with ONE THROW's MIN_MPS: the saber's throw-speed default
-(QuestSaber CVARINFO) and BD22 VR's RSVR_Hand.THROW_MIN.
+Plus the values that once lived in other code and must agree with ONE THROW's MIN_MPS if they come back: the saber's
+throw-speed row (QuestSaber CVARINFO) and BD22 VR's RSVR_Hand.THROW_MIN (both gone with ONE STANDARD THROW).
 
 BD22 VR Reloaded lives in its own repo. It is found at $RSQ_BD22, else beside this repo as rsq_bd_vr_reloaded or
 RSQ_BD_VR_Reloaded. Not found: its copies are NOT CHECKED, and this says so (it used to look only for ../wt_bd and skip
@@ -56,6 +56,7 @@ THROW_COPIES = [
 ]
 # and in BD22 VR Reloaded's repo (path in that repo, prefix)
 BD22_THROW_COPIES = [
+    ('src/zscript/rsvr/throw.zs', 'RSVR'),
 ]
 
 SABER_CVARINFO = 'QuestSaber/CVARINFO'
@@ -139,9 +140,9 @@ def main():
                 if check: bad.append(what + rel + ' (one standard throw)')
                 else: write(path, want); print('wrote', what + rel)
             # its sampler is a static event handler: without it in the mod's MAPINFO every reading is 0 (no throw ever)
-            mods = rel.split('/')[0] if root == HUB else ''
-            infos = [os.path.join(root, mods, f) for f in ('MAPINFO.txt', 'MAPINFO', 'mapinfo.txt')] + \
-                    [os.path.join(root, 'src', f) for f in ('MAPINFO.txt', 'MAPINFO', 'mapinfo.txt')]
+            mods = rel.split('/')[0] if root == HUB else 'src'
+            folder = os.path.join(root, mods)
+            infos = [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.upper().startswith('MAPINFO')] if os.path.isdir(folder) else []
             if not any(os.path.exists(f) and (p + '_ThrowSampler') in read(f) for f in infos):
                 bad.append(what + rel + ': %s_ThrowSampler is not in its MAPINFO AddEventHandlers' % p)
     if not BD22:
@@ -154,10 +155,10 @@ def main():
         m = re.search(re.escape(SABER_CVAR) + r'\s*=\s*([0-9.]+)', read(saber))
         if m and abs(float(m.group(1)) - mps) > 1e-6:
             bad.append('%s: %s is %s, ONE THROW is %s' % (SABER_CVARINFO, SABER_CVAR, m.group(1), mps))
-    if BD22_HAND and os.path.exists(BD22_HAND):
+    if BD22_HAND and os.path.exists(BD22_HAND):	# (its own THROW_MIN went with ONE STANDARD THROW: one that comes back must agree)
         m = re.search(r'const THROW_MIN = ([0-9.]+);', read(BD22_HAND))
-        if not m or abs(float(m.group(1)) - mps) > 1e-6:
-            bad.append('BD22 VR melee.zs: THROW_MIN is %s, ONE THROW is %s' % (m.group(1) if m else 'missing', mps))
+        if m and abs(float(m.group(1)) - mps) > 1e-6:
+            bad.append('BD22 VR melee.zs: THROW_MIN is %s, ONE THROW is %s' % (m.group(1), mps))
     gest = os.path.join(HUB, 'tools', 'gestcopy', 'gen_gestcopy.py')
     if check and os.path.exists(gest):
         r = subprocess.run([sys.executable, gest, '--check'], capture_output=True, text=True)
