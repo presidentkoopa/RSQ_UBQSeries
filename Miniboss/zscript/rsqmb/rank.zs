@@ -25,6 +25,9 @@
 //   NO DRIFT        nothing moves it in a quiet stretch (no monster after you), so a long walk neither punishes nor rewards.
 //                   (Section 1 said "drifts toward where the player is playing": read here as "only play moves it".)
 //   x Rank Speed    (rsqmb_rank_speed) scales every rise and fall from play; a Boss's colour step is always one colour.
+//   THE WINDOW      (Rank Ceiling, below) bounds what PLAY does; what the player sets (Rank, Starting Rank, the Monster Tier
+//                   slider) stays as set (2026-12-07, RankPlayClamp). A map's kills share RANK_MAP_KILLS (a colour at Speed
+//                   1). Shown: rankshow.zs (the HUD line's flash and MAX, RANK UP! / RANK DOWN on a new colour).
 //   ALSO DRIVEN     the wind-up's timing (telegraph.zs Interval: 20 s at Rank 0 to 10 s at Rank 100, a straight line,
 //                   in place of the World Tier's 13 steps); which monster type the Boss is (PlanArrival: Rank LEANS, the
 //                   owner's pick: it sets where on the map's roster the pick centres, and a wide random spread lets any
@@ -75,9 +78,17 @@ extend class RSQMB_Handler
 	// Now a map's kills share RANK_MAP_KILLS between them (level.total_monsters, which counts what a spawn adjuster or a
 	// script adds), a full chain doubling a kill's share; and calm combat gives at most RANK_MAP_CALM a map. A perfect clear
 	// of any map is about 2-4 points, half a colour; the colour steps come from Bosses. Losses are as before.
-	const RANK_MAP_KILLS = 2.0;
-	const RANK_MAP_CALM = 1.0;
+	// RAISED 2026-12-07 (owner: "how do we rank up? i don't see it a lot in game"): 2 points a map was set on 11-24, the day
+	// BEFORE the map's ceiling (11-25) took over the pace. Since then the map decides how high Rank may go, and play was
+	// meant to decide where inside the window of four colours under it -- but a whole map's kills were worth 2 points (rig
+	// l5_base: 20 kills on MAP01, Rank 0 -> 2.5, "RANK 2"), so play never moved it a colour and the HUD number crept. Now a
+	// perfect clear is one colour (RANK_BAND) at Rank Speed 1, up to two with chains; the ceiling still stops it where the
+	// map says, so the owner's 11-24 "rank 24 halfway through the first map" cannot come back (MAP01's ceiling is Common).
+	// Rank Speed scales it: 0.25 is the old 2 points a map, 4 is four colours.
+	const RANK_MAP_KILLS = 8.0;
+	const RANK_MAP_CALM = 2.0;
 	transient int rkMapKey;
+	transient bool rkMapLifted;     // this map's lift to the window's floor is done (transient: a new map or a load does it again)
 	transient double rkMapCalm;
 	transient int rkHurtAt;         // the last tic a player was hurt
 	transient Array<int> rkHitAt;   // recent damage to players: tic, amount (pairs), for heavy damage
@@ -113,15 +124,66 @@ extend class RSQMB_Handler
 	}
 	static clearscope int TierOfRank(double r) { return clamp(1 + int(floor(clamp(r, 0.0, 100.0) / RANK_BAND)), 1, TOP_TIER); }
 
-	// A SERVER CVAR WRITE LANDS A TIC LATER (rig 2026-11-23 rk2: four kills in one tic added once), so what this side last
-	// wrote is kept and read back for RANK_SHADOW tics
-	const RANK_SHADOW = 4;
-	// the World Tier as this side last saw or wrote it: a different value is someone else's (the World Tier slider, a
-	// Boss's colour step), and Rank follows it (owner 2026-11-24: "adjusting the tier slider does nothing")
+	// A SERVER CVAR WRITE LANDS LATER (rig 2026-11-23 rk2: four kills in one tic added once), and not always one tic later:
+	// rig l5_osc2 (2026-12-07) saw Rank's World Tier write land 12 tics after it was made, so the old fixed 4-tic read-back
+	// (RANK_SHADOW) ran out first, RankTick read the old colour as "someone else set it", put Rank back to that colour's
+	// middle and wrote it again: the map flickered Purple, Cyan, Purple, Cyan and Rank jumped 34 -> 28 -> 36. Now each write
+	// is PENDING until the cvar reads it back: while the cvar still shows the value from before the write (or one of this
+	// side's own earlier writes on the way), this side's last value is the answer; a value that is none of those is someone
+	// else's (the Rank slider, a console set) and wins at once; RANK_PEND_MAX tics without landing gives up (never seen).
+	const RANK_PEND_MAX = 70;
+	// the World Tier as this side last saw or wrote it: a different value is someone else's (the World Tier slider), and
+	// Rank follows it (owner 2026-11-24: "adjusting the tier slider does nothing")
 	transient int rkTierSeen;
 	transient double rkShadow;
-	transient int rkShadowAt;
-	double RankCur() { return (rkShadowAt > 0 && gametic - rkShadowAt <= RANK_SHADOW) ? rkShadow : RankNow(); }
+	transient int rkShadowAt;           // the tic of the last pending Rank write (0: none pending)
+	transient Array<double> rkShadowKnown;   // the value before the first pending write, then every pending write
+	transient int rkTierAt;             // the same for the World Tier (rank.zs and tierup.zs writes; 0: none pending)
+	transient Array<int> rkTierKnown;
+	double RankCur()
+	{
+		double c = RankNow();
+		if (rkShadowAt <= 0) return c;
+		if (abs(c - rkShadow) < 0.0005 || gametic - rkShadowAt > RANK_PEND_MAX) { rkShadowAt = 0; return c; }   // landed
+		for (int i = 0; i < rkShadowKnown.Size(); i++) if (abs(c - rkShadowKnown[i]) < 0.0005) return rkShadow;   // on its way
+		rkShadowAt = 0;   // someone else's value: it wins
+		return c;
+	}
+	// a World Tier write by this mod (RankTick, tierup.zs through RankToTier): pending until the cvar shows it
+	void RankTierWrote(int t)
+	{
+		let wc = TuWorld();
+		if (!wc) return;
+		if (rkTierAt <= 0) { rkTierKnown.Clear(); rkTierKnown.Push(wc.GetInt()); }
+		rkTierKnown.Push(t);
+		rkTierAt = gametic;
+		rkTierSeen = t;
+	}
+	// 1: a write of ours is still on its way (wait); 0: none pending (the cvar's value is settled)
+	bool RankTierPending(int cur)
+	{
+		if (rkTierAt <= 0) return false;
+		int last = rkTierKnown.Size() ? rkTierKnown[rkTierKnown.Size() - 1] : cur;
+		if (cur == last || gametic - rkTierAt > RANK_PEND_MAX) { rkTierAt = 0; return false; }
+		if (rkTierKnown.Find(cur) < rkTierKnown.Size()) return true;
+		rkTierAt = 0;   // someone else's value
+		return false;
+	}
+
+	// THE CEILING LIMITS PLAY, NOT THE PLAYER (2026-12-07, owner: "how do we rank up? i don't see it a lot in game and the
+	// option for it doesn't work"). Before, RankSet and RankTick clamped EVERY Rank into the map's window, every 7 tics: the
+	// Rank slider (rig l5_base: set 50 on MAP01, back to 6.99 seven tics later), Starting Rank (any start over 6 on a first
+	// map) and RSQ Monsters' Monster Tier slider (set Yellow on MAP01: Rank and the World Tier were put straight back to
+	// Common) all did nothing. Now the window only bounds what PLAY does: a rise never takes Rank over the ceiling (nor
+	// higher, when a setting already put it over), a fall never under the floor (nor lower, when it is already under), and a
+	// new map lifts Rank to its floor once (RankTick). What the player sets stays.
+	double RankPlayClamp(double was, double r)
+	{
+		if (!CeilOn() || was < 0) return r;
+		if (r > was) return min(r, max(was, RankCeil()));
+		if (r < was) return max(r, min(was, RankFloor()));
+		return r;
+	}
 	// the colour a Boss won (+1) or lost (-1) goes to: with Rank on, one colour from RANK's colour, but a win never lowers the
 	// colour the map stands at and a loss never raises it (rig rk3: Rank fell two colours during a fight, the win stepped up
 	// from there and the map went DOWN a colour after a win); off, the World Tier +- 1 as before
@@ -131,7 +193,7 @@ extend class RSQMB_Handler
 		if (RankOn() && RankCur() >= 0 && CeilOn())
 		{
 			// the ceiling (above): the colour Rank will stand at after the step, inside the map's window
-			t = TierOfRank(clamp(RankCur() + dir * RANK_BOSS_STEP, RankFloor(), RankCeil()));
+			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + dir * RANK_BOSS_STEP), 0.0, 100.0));
 			return dir > 0 ? max(t, was) : min(t, was);
 		}
 		if (RankOn() && RankCur() >= 0)
@@ -213,17 +275,23 @@ extend class RSQMB_Handler
 	static double RankCeil() { return CeilTier() * RANK_BAND - RANK_HYS - 0.01; }
 	static double RankFloor() { return max(0, (CeilTier() - CEIL_WINDOW - 1) * RANK_BAND); }
 
-	void RankSet(double r, String why)
+	// fromPlay: a move from play (kills, calm, hurt, DOWN, a death, a Score life, a Boss's step), held by the map's window
+	// (RankPlayClamp); not play: a value the player or the World Tier set, kept as it is
+	void RankSet(double r, String why, bool fromPlay = true)
 	{
 		let c = RSQMB_CvKeep.Find('rsqmb_rank');
 		if (!c) return;
 		double was = RankCur();
 		r = clamp(r, 0.0, 100.0);
-		if (CeilOn()) r = clamp(r, RankFloor(), RankCeil());
+		double want = r;
+		if (fromPlay) r = RankPlayClamp(was, r);
+		if (fromPlay && want > r + 0.0001) RankAtTop(r);   // rankshow.zs: "TOP RANK FOR THIS MAP", once a map
 		if (abs(r - was) < 0.0001) return;
+		if (rkShadowAt <= 0) { rkShadowKnown.Clear(); rkShadowKnown.Push(c.GetFloat()); }
 		c.SetFloat(r);
+		rkShadowKnown.Push(r);
 		rkShadow = r; rkShadowAt = gametic;
-		if (debug) Console.Printf("RSQMB rank %.2f -> %.2f (%s), colour %s", was, r, why, TierText(TierOfRank(r)));
+		if (debug) Console.Printf("RSQMB rank t%d %.2f -> %.2f (%s), colour %s", level.maptime, was, r, why, TierText(TierOfRank(r)));
 	}
 	// a Score life earned (+rsqmb_rank_life_won, 4: half a colour) or lost (-rsqmb_rank_life_lost, 8: a colour), RSQ Score
 	void RankLife(bool won)
@@ -243,6 +311,10 @@ extend class RSQMB_Handler
 	// tierup.zs: a Boss won or lost moved the World Tier one colour; Rank goes with it (into that colour, just past its edge)
 	void RankToTier(int t, bool up)
 	{
+		// tierup.zs writes the World Tier to t right after this (or leaves it, when t is the colour it stands at): that is
+		// this mod's own write, not someone else's, so RankTick must not take it as the slider and move Rank to the middle of
+		// t's colour (it did: the Boss's +RANK_BOSS_STEP was overwritten whenever the colour changed)
+		RankTierWrote(t);
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
@@ -319,12 +391,18 @@ extend class RSQMB_Handler
 		{
 			// first tic with Rank on: start from the World Tier as it stands, the middle of its colour
 			int w = wc ? clamp(wc.GetInt(), 1, TOP_TIER) : 1;
-			RankSet((w - 1) * RANK_BAND + RANK_BAND * 0.5, String.Format("Rank starts at Monster Tier %s", TierText(w)));
+			RankSet((w - 1) * RANK_BAND + RANK_BAND * 0.5, String.Format("Rank starts at Monster Tier %s", TierText(w)), false);
 			return;
 		}
+		RankShowTick(r);   // rankshow.zs: the HUD line's flash when the whole number moves, the map's-top flag
 		if (now % 7 != 3) return;
-		// a new map moves the window: Rank is brought into it (RankSet clamps)
-		if (CeilOn() && (r < RankFloor() || r > RankCeil())) RankSet(r, String.Format("the map's window (%s up to %s)", TierText(TierOfRank(RankFloor())), TierText(CeilTier())));
+		// a new map moves the window up: Rank is lifted to its floor, once a map (never pulled down: a Rank over the ceiling
+		// was set by the player, and stays; RankPlayClamp)
+		if (!rkMapLifted)
+		{
+			rkMapLifted = true;
+			if (CeilOn() && r < RankFloor()) RankSet(RankFloor(), String.Format("the map's window (%s up to %s)", TierText(TierOfRank(RankFloor())), TierText(CeilTier())), false);
+		}
 		// players: DOWN (SlowMo). A Score life is Score's own "rank.life" (RankLife), never counted here (2026-11-27)
 		if (!svcChecked) FindServices();
 		let sm = smSvc;   // handler.zs FindServices
@@ -348,7 +426,7 @@ extend class RSQMB_Handler
 				rkCalmFrom = now;
 				int mk = level.totaltime - level.maptime + 1;
 				if (rkMapKey != mk) { rkMapKey = mk; rkMapCalm = 0; }
-				double give = min(RANK_CALM * 0.5, RANK_MAP_CALM - rkMapCalm);
+				double give = min(RANK_CALM, RANK_MAP_CALM - rkMapCalm);
 				if (give > 0) { rkMapCalm += give; RankAdd(give, String.Format("%d s in combat unhurt (%.1f of %.1f this map)", RANK_CALM_SECS, rkMapCalm, RANK_MAP_CALM)); }
 			}
 		}
@@ -358,13 +436,14 @@ extend class RSQMB_Handler
 		// a Boss's win or loss is about to move the colour (tierup.zs): it writes it, not this
 		if (tuAt.Size() || tdAt.Size()) return;
 		int cur = clamp(wc.GetInt(), 1, TOP_TIER);
+		if (RankTierPending(wc.GetInt())) return;   // a write of ours is on its way: wait for it (RankTierWrote)
 		if (rkTierSeen == 0) rkTierSeen = cur;
 		else if (cur != rkTierSeen)
 		{
 			// set from outside (the slider, a Boss won or lost): Rank goes to the middle of that colour, so the two agree
 			rkTierSeen = cur;
 			rkPendTier = 0;
-			RankSet((cur - 1) * RANK_BAND + RANK_BAND * 0.5, String.Format("Monster Tier set to %s", TierText(cur)));
+			RankSet((cur - 1) * RANK_BAND + RANK_BAND * 0.5, String.Format("Monster Tier set to %s", TierText(cur)), false);
 			return;
 		}
 		r = RankCur();
@@ -373,10 +452,11 @@ extend class RSQMB_Handler
 		else if (r < (cur - 1) * RANK_BAND - RANK_HYS) want = TierOfRank(r);
 		if (want == cur) { rkPendTier = 0; return; }
 		if (busy) { if (rkPendTier != want && debug) Console.Printf("RSQMB rank: colour %s waits for the fight to end", TierText(want)); rkPendTier = want; return; }
+		RankTierWrote(want);   // pending until the cvar shows it (rkTierSeen = want)
 		wc.SetInt(want);
-		rkTierSeen = want;
 		rkPendTier = 0;
-		if (debug) Console.Printf("RSQMB rank %.2f: Monster Tier %s -> %s", r, TierText(cur), TierText(want));
+		RankShowColour(cur, want);   // rankshow.zs: RANK UP! / RANK DOWN in the world and a toast (VisualRewards, by name)
+		if (debug) Console.Printf("RSQMB rank t%d %.2f: Monster Tier %s -> %s", now, r, TierText(cur), TierText(want));
 	}
 
 

@@ -85,7 +85,7 @@ OptionMenu "RSQMB_Options"
 	Option "Arrival", "rsqmb_arrival", "RSQMB_Arrival"
 	// tip: Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it.
 	Option "Rank Difficulty", "rsqmb_rank_on", "OnOff"
-	// tip: The map sets how high Rank can go: Common on the first map up to Red on the second-to-last; your play moves it in the three colours under.
+	// tip: The map sets how high Rank can go: Common on the first map up to Red on the second-to-last; your play moves it in the three colours under. What you set yourself stays.
 	Option "Rank Ceiling", "rsqmb_rank_ceiling", "OnOff", "rsqmb_rank_on"
 	// tip: Your damage goes up this much for each colour the monsters are above Common.
 	Slider "Your Damage a Colour", "rsqmb_power_step", 0, 0.3, 0.02, 2
@@ -236,9 +236,9 @@ OptionMenu "RSQMB_Test"
 	Slider "Fresh Thralls Each Life", "rsqmb_boss_act_thralls", 0, 6, 1, 0
 	StaticText " "
 	StaticText "Rank and Director", 1
-	// tip: "RANK nn" in its colour under the Boss meter.
+	// tip: "RANK nn" in its colour under the Boss meter; it flashes as Rank moves and reads MAX at the map's top.
 	Option "Show Rank", "rsqmb_rank_hud", "OnOff"
-	// tip: How fast play moves Rank.
+	// tip: How fast play moves Rank (1: about a colour for a perfect clear of a map).
 	Slider "Rank Speed", "rsqmb_rank_speed", 0, 4, 0.25, 2, "rsqmb_rank_on"
 	// tip: The Rank itself (-1: starts from the Monster Tier).
 	Slider "Rank", "rsqmb_rank", -1, 100, 1, 0

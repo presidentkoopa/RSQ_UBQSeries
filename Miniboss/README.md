@@ -43,7 +43,7 @@ A Boss fight you earn and call in. Killing, chaining kills and moving through th
 | Beat a Big Boss | As a Boss win, and its kiosk has five Epic offers, no LUCKY | |
 | Get a REVENGE or a REVIVE | Your damage x1.5 for 10 s; DAMAGE UP | RSQ SlowMo's DOWN |
 | Deal any damage | Your damage is +10% for each world tier colour above Common (x1.9 at Red) | Your Damage a Colour (default 0.1); RSQ Monsters |
-| Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 8, once); every 8 points is the next world tier colour, inside a window the map sets (Common on the first map up to Red on the second-to-last). RANK nn under the meter | Rank Difficulty and Rank Ceiling: On (default); RSQ Monsters |
+| Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 8, once); every 8 points is the next world tier colour, inside a window the map sets for play (Common on the first map up to Red on the second-to-last; what you set yourself stays). A perfect clear of a map is about one colour at Rank Speed 1. RANK nn under the meter flashes as it moves (+ / -) and reads MAX at the map's top (a toast says so once a map); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty and Rank Ceiling: On (default); RSQ Monsters |
 | Hit a melee strike on a knocked-down or dazed monster outside a Boss fight | VR Finisher: it is gibbed, BD22's two fatality bonus items drop, 100 Score points, a 1 s slow. Not over 1000 spawn health, not a boss | VR Finisher: On (default); BD22 (knocked down) or Gun Bonsai VR (dazed) |
 | Do a BD22 fatality, stealth kill or execution | No scene: the monster's body is gibbed where it stood and the finisher is paid | No BD22 Fatalities: On (default); Brutal Doom 22 |
 | Bring a legendary monster (3x health) under half its health | It transforms: full health again, a stat boost and x2 damage; killed, it drops loot by its health | LegenDoom Lite (stands down while LegenDoom is loaded) |
@@ -76,7 +76,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Difficulty | On | Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it. |
-| Rank Ceiling | On | The map sets how high Rank can go: Common on the first map up to Red on the second-to-last; your play moves it in the three colours under. |
+| Rank Ceiling | On | The map sets how high Rank can go: Common on the first map up to Red on the second-to-last; your play moves it in the three colours under (the Rank, Starting Rank and Monster Tier you set stay as set). |
 | Your Damage a Colour | 0.1 (0 to 0.3) | Your damage goes up this much for each colour the monsters are above Common. |
 | Comeback Damage | 1.5 (1 to 3) | A REVENGE or a REVIVE multiplies your damage by this for a few seconds. |
 | Comeback Seconds | 10 (0 to 30) | How long the comeback damage lasts, in seconds (0: none). |
@@ -154,8 +154,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Each Life Faster By | 0.15 (0 to 1) | The share of speed a Boss gains each life. |
 | Fresh Thralls Each Life | 1 (0 to 6) | Fresh thralls a Boss brings each life. |
 | **Rank and Director** | | |
-| Show Rank | On | "RANK nn" in its colour under the Boss meter. |
-| Rank Speed | 1 (0 to 4) | How fast play moves Rank. |
+| Show Rank | On | "RANK nn" in its colour under the Boss meter; it flashes as Rank moves and reads MAX at the map's top. |
+| Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a colour for a perfect clear of a map; 0.25 the old pace). |
 | Rank | -1 (-1 to 100) | The Rank itself (-1: starts from the Monster Tier). |
 | Starting Rank | 0 (0 to 100) | The Rank a new game starts at. |
 | Rank Up per Life | 4 (0 to 24) | Rank gained for a Score life earned. |

@@ -145,7 +145,7 @@ extend class RSQMB_Handler
 	{
 		if (!RSQMB_Handler.RankOn() || UCv("rsqmb_rank_hud", 1) == 0) return "";
 		double r = RSQMB_Handler.RankNow();
-		return r >= 0 ? String.Format("RANK %d", int(r)) : "";
+		return r >= 0 ? RSQMB_Handler.RankLineText(r) : "";   // rankshow.zs: "RANK nn", "MAX" at the map's top, "+"/"-" as it moves
 	}
 	static ui String WaitLine()
 	{
@@ -223,7 +223,7 @@ extend class RSQMB_Handler
 		// ---- words: one small line under the meter while a due Bossfight waits ("No Miniboss: Low Health"); none on it ----
 		String why = WaitLine();
 		int lineRgb = -1;
-		if (why == "") { why = RankLine(); if (why != "") lineRgb = RSQMB_Handler.RankRGB(RSQMB_Handler.TierOfRank(RSQMB_Handler.RankNow())); }
+		if (why == "") { why = RankLine(); if (why != "") lineRgb = RSQMB_Handler.RankLineRgb(RSQMB_Handler.RankNow()); }   // rankshow.zs: its colour, flashing white as it moves
 		if (why != "")
 		{
 			double kx, ky, ks;
