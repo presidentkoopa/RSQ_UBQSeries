@@ -39,6 +39,7 @@ class RSA_Casings : EventHandler
 	// fires SSGCaseSpawner: it is a BUCKSHOT revolver and its red hull is right.
 	static double Size(Name gun, Name casing)
 	{
+		casing = RSQ_CaseModels.BDCasing(casing);	// owner 2026-12-07: Optimization's RSQGO_G_ copy is BD22's casing
 		if (gun == 'BrutalPistol' && casing == 'PistolCasing')
 			return 0.1051;	// 1.97: 9x19, casing_9mm.md3
 		if (gun == 'BrutalSMG' && casing == 'PistolCasing')
@@ -108,9 +109,16 @@ class RSA_Casings : EventHandler
 		if (n == 'RSQGW_9mmCasing') n = 'PistolCasing';
 		else if (n == 'RSQGW_RifleCasing' || n == 'RSQGW_ChaingunCasing') n = 'EmptyBrass';
 		else if (n == 'RSQGW_ShotgunCasing') n = 'ShotgunCasing';
+		// fix (owner 2026-12-07: casings with RSQ Optimization on): Optimization replaces BD22's casings with
+		// RSQGO_G_ copies, and this filter knew only BD22's names, so with it loaded no brass reached the port, the
+		// mesh or the size. Its four copies pass too, and are read under BD22's name from here on
+		// (RSQ_CaseModels.BDCasing). Name compares first: this runs for every actor spawned.
 		if (n != 'PistolCasing' && n != 'EmptyBrass' && n != 'ShotgunCasing'
-			&& n != 'MGLinks')
+			&& n != 'MGLinks'
+			&& n != 'RSQGO_G_PistolCasing' && n != 'RSQGO_G_EmptyBrass' && n != 'RSQGO_G_ShotgunCasing'
+			&& n != 'RSQGO_G_MGLinks')
 			return;
+		n = RSQ_CaseModels.BDCasing(n);
 		let mo = Shooter(c);
 		if (!mo || !mo.player)
 			return;

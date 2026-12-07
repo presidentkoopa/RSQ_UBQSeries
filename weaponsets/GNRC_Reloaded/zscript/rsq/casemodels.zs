@@ -68,9 +68,26 @@ class RSQ_Hull12ga : Actor
 
 class RSQ_CaseModels abstract play
 {
+	// fix (owner 2026-12-07: casings with RSQ Optimization on): Optimization's CheckReplacement swaps BD22's casings
+	// for its own copies (PistolCasing -> RSQGO_G_PistolCasing, EmptyBrass -> RSQGO_G_EmptyBrass, ...), same sprites,
+	// same frames, so every table here keyed on BD22's names missed them: no port, no real mesh, no real size. Strip
+	// the copy's prefix (case-insensitive) and the copy reads as BD22's own. The lend still works on the copy, because
+	// A_ChangeModel resolves (holder class, the actor's live sprite, its live frame) and the copy flies BD22's C4S*.
+	clearscope static Name BDCasing(Name n)
+	{
+		String s = n;
+		if (s.Length() > 8 && s.Left(8).MakeLower() == "rsqgo_g_")
+		{
+			Name b = s.Mid(8);
+			return b;
+		}
+		return n;
+	}
+
 	// which mesh this gun's brass really is. '' = none, and BD22's own sprite is left alone.
 	static Name Holder(Name gun, Name casing)
 	{
+		casing = BDCasing(casing);	// owner 2026-12-07: Optimization's RSQGO_G_ copy is BD22's casing (BDCasing)
 		if (gun == 'BrutalPistol' && casing == 'PistolCasing')
 			return 'RSQ_Case9mm';
 		if (gun == 'BrutalSMG' && casing == 'PistolCasing')
