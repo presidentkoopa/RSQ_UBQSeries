@@ -1,30 +1,34 @@
-// RSQ Top HP Bars. Server cvars, like the rest of the series (single-player VR; the bars are play-scope
+// RSQ Top HP Bars. The host's cvars (nosave, below), like the rest of the series (single-player VR; the bars are play-scope
 // actors, so every machine must see the same values). Defaults are coldcite's (size 0.3, height 0.1, not full bright, stealth followed).
-server bool   rsqthp_on       = true;   // bars on/off
-server int    rsqthp_scheme   = 0;      // 0 Classic (coldcite's A), 1 Red (coldcite's B), 2 Protanopia, 3 Deuteranopia,
+// SCOPE: settings are `nosave` (owner 2026-12-07: options reverted on every load). A `server` cvar is game state: a
+// savegame carries its value and loading the save put it back, so a menu change was undone by the next load, a death's
+// reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
+// it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
+nosave bool   rsqthp_on       = true;   // bars on/off
+nosave int    rsqthp_scheme   = 0;      // 0 Classic (coldcite's A), 1 Red (coldcite's B), 2 Protanopia, 3 Deuteranopia,
                                       // 4 Tritanopia, 5 High Contrast, 6 Cyan / Lavender / Orange, 7 Random (11-03)
-server float  rsqthp_scale    = 0.3;    // bar size (coldcite's Scale)
-server float  rsqthp_far      = 2.0;    // size multiplier reached at range: 1 = off; grows from 256 to 1024 units
-server float  rsqthp_offset   = 0.1;    // height above the sprite, as a fraction of its height (coldcite's)
-server bool   rsqthp_bright   = false;  // ignore sector light (High Contrast always does)
-server bool   rsqthp_stealth  = true;   // follow the monster's translucency (coldcite's Allow Stealth)
-server bool   rsqthp_overheal = true;   // strip above the bar for health over spawn health
-server bool   rsqthp_markers  = true;   // hooked / stunned / locked / gripped icons from the series' mods, and the frozen /
+nosave float  rsqthp_scale    = 0.3;    // bar size (coldcite's Scale)
+nosave float  rsqthp_far      = 2.0;    // size multiplier reached at range: 1 = off; grows from 256 to 1024 units
+nosave float  rsqthp_offset   = 0.1;    // height above the sprite, as a fraction of its height (coldcite's)
+nosave bool   rsqthp_bright   = false;  // ignore sector light (High Contrast always does)
+nosave bool   rsqthp_stealth  = true;   // follow the monster's translucency (coldcite's Allow Stealth)
+nosave bool   rsqthp_overheal = true;   // strip above the bar for health over spawn health
+nosave bool   rsqthp_markers  = true;   // hooked / stunned / locked / gripped icons from the series' mods, and the frozen /
                                       // held icon right of the bar (owner's picks 36, 37: on with the markers)
-server bool   rsqthp_tiericons = true;   // (owner 11-10) the tier gem (RSQ Monsters) and the Champion icon beside the bar; Champions' own icon hidden
-server bool   rsqthp_aimed    = false;  // Aimed Only (owner's pick 35, an option): a bar only over the monster a hand's gun
+nosave bool   rsqthp_tiericons = true;   // (owner 11-10) the tier gem (RSQ Monsters) and the Champion icon beside the bar; Champions' own icon hidden
+nosave bool   rsqthp_aimed    = false;  // Aimed Only (owner's pick 35, an option): a bar only over the monster a hand's gun
                                       // points at (and half a second after the aim leaves it)
 // QoL round (owner's picks, 2026-10-31). HP6-HP9 are always on (bar.zs); these four are options, off by default:
-server bool   rsqthp_chunk    = false;  // HP1 Damage Chunk: what your hit took off stays lit half a second, then drains
-server bool   rsqthp_ally     = false;  // HP2 Ally Colour: friendly monsters (allies, Brutal Doom's marines) get a blue bar
-server bool   rsqthp_nearest  = false;  // HP3 Nearest 24: only the 24 bars nearest you are drawn
-server bool   rsqthp_limit    = false;  // HP4 Distance Limit: no bars farther than rsqthp_limitdist
-server float  rsqthp_limitdist = 1536;  // HP4: that distance, map units (Tuning)
+nosave bool   rsqthp_chunk    = false;  // HP1 Damage Chunk: what your hit took off stays lit half a second, then drains
+nosave bool   rsqthp_ally     = false;  // HP2 Ally Colour: friendly monsters (allies, Brutal Doom's marines) get a blue bar
+nosave bool   rsqthp_nearest  = false;  // HP3 Nearest 24: only the 24 bars nearest you are drawn
+nosave bool   rsqthp_limit    = false;  // HP4 Distance Limit: no bars farther than rsqthp_limitdist
+nosave float  rsqthp_limitdist = 1536;  // HP4: that distance, map units (Tuning)
 // Damage Numbers (owner, 2026-11-03): damnums by Xaser Acheron folded in. Its own cvars, renamed, same scopes and defaults
 // (dam_enabled, dam_shootable, dam_spray are server; dam_fontclass, dam_translation, dam_physics, dam_usetypes are user).
-server bool   rsqthp_dmg         = true;   // Damage Numbers on/off (dam_enabled)
-server bool   rsqthp_dmg_all     = false;  // Numbers For: 0 monsters only, 1 all shootable things (dam_shootable; never your own body)
-server bool   rsqthp_dmg_spray   = false;  // Shotgun Spray: one number per hit instead of one per target per tic (dam_spray)
+nosave bool   rsqthp_dmg         = true;   // Damage Numbers on/off (dam_enabled)
+nosave bool   rsqthp_dmg_all     = false;  // Numbers For: 0 monsters only, 1 all shootable things (dam_shootable; never your own body)
+nosave bool   rsqthp_dmg_spray   = false;  // Shotgun Spray: one number per hit instead of one per target per tic (dam_spray)
 user   string rsqthp_dmg_colour  = "RSQTHP_DamDefault";        // Number Colour: only with Hit Colours = damnums' (rsqthp_dn_hitcol -3); Default = the font's (dam_translation)
 user   int    rsqthp_dmg_physics = 0;      // Number Motion, when Pop and Settle is off: 0 Toss, 1 Float (dam_physics)
 user   bool   rsqthp_dmg_types   = true;   // Damage Type Colours: only with Hit Colours = damnums' (rsqthp_dn_hitcol -3): fire orange, plasma cyan, ... (dam_usetypes)
@@ -66,60 +70,60 @@ user   int    rsqthp_lvl_tagcol   = 3;     // Weapon Tag Border colour (one stea
 // ---- Kill Rewards (zscript/rsqvr/killrewards.zs; SoM's Universal Kill Rewards v1.0) ----
 // Moved here from RSQ Gun Bonsai VR on 2026-11-03 under the SAME names (rsqgb_kr_*), so the owner's saved settings carry over.
 // Monsters burst into bits of health, armour and ammo when they die. On by default (the owner: bits from the start).
-server bool  rsqgb_kr_enabled   = true;
-server int   rsqgb_kr_mode      = 0;     // 0 By Health (spawn health / ratio; the owner's default, 2026-11-03 10:16), 1 Range (min..max)
-server int   rsqgb_kr_amount    = 1;     // Bits per Kill: 0 Few (1 per 20 health), 1 Standard (per 10), 2 Many (per 5), 3 Custom
-server int   rsqgb_kr_hp_ratio  = 10;    // Custom: health per bit (SoM's som_kr_hp_ratio)
-server int   rsqgb_kr_boss      = 3;     // Boss Fountain: x bits for a BOSS (SoM's som_kr_boss_mult)
-server int   rsqgb_kr_mix       = 4;     // What Drops: 0 Even, 1 Mostly Health, 2 Mostly Armour, 3 Mostly Ammo, 4 Custom
-server int   rsqgb_kr_ratio_health = 15; // Custom weights (SoM's som_kr_*_ratio; the owner's 15 / 20 / 65)
-server int   rsqgb_kr_ratio_armor  = 20;
-server int   rsqgb_kr_ratio_ammo   = 65;
-server int   rsqgb_kr_chance    = 50;    // % each bit drops; a boss always drops (SoM's som_kr_per; the owner's 50)
-server int   rsqgb_kr_vanish    = 0;     // Bits Vanish As (owner 11-06): 0 Blink Out (fullbright flashes, faster and faster, then gone), 1 Fade Out (about a second)
-server int   rsqgb_kr_life      = 7;     // Bits Vanish After: seconds, 0 = never (SoM's ticks x multiplier; the owner's 35 x 7 = 7 s)
-server int   rsqgb_kr_ammo_give = 0;     // Ammo Bits Give: 0 the guns in your hands (main and off hand each get their own; owner 2026-11-24), 1 any gun carried. Was rsqgb_kr_ammo_mode 1 (renamed so an old saved 1 does not keep it)
-server bool  rsqgb_kr_ammotype1 = true;  // which of a gun's two ammo types count (clip mods: SoM's readme)
-server bool  rsqgb_kr_ammotype2 = false;
-server bool  rsqvr_kr_other     = true;  // Ammo for Other Guns (owner 2026-11-27: "a new kind of bit, a different shade of green ... these new green bits give ammo for other guns in your inventory"): one ammo roll in three drops the teal bit, 5 rounds for each ammo type of the guns you carry but hold in neither hand (all in hand: as the ammo bit); killrewards.zs
-server float rsqgb_kr_magnet    = 2.0;   // Bits Fly to Me: metres, 0 = off; the reach is this row alone (2026-11-27: Gun Bonsai VR's Magnet node, which could raise it, is removed, owner: "Remove it"); 2 m by default (owner 11-04: a VR player standing still picks bits up)
-server noarchive bool rsqgb_kr_debug = false;   // Debug Log: one console line a kill (what burst into how many bits)
-server int   rsqgb_kr_min       = 1;     // Range mode (SoM's som_kr_min / max / rnd)
-server int   rsqgb_kr_max       = 3;
-server bool  rsqgb_kr_rnd       = true;
+nosave bool  rsqgb_kr_enabled   = true;
+nosave int   rsqgb_kr_mode      = 0;     // 0 By Health (spawn health / ratio; the owner's default, 2026-11-03 10:16), 1 Range (min..max)
+nosave int   rsqgb_kr_amount    = 1;     // Bits per Kill: 0 Few (1 per 20 health), 1 Standard (per 10), 2 Many (per 5), 3 Custom
+nosave int   rsqgb_kr_hp_ratio  = 10;    // Custom: health per bit (SoM's som_kr_hp_ratio)
+nosave int   rsqgb_kr_boss      = 3;     // Boss Fountain: x bits for a BOSS (SoM's som_kr_boss_mult)
+nosave int   rsqgb_kr_mix       = 4;     // What Drops: 0 Even, 1 Mostly Health, 2 Mostly Armour, 3 Mostly Ammo, 4 Custom
+nosave int   rsqgb_kr_ratio_health = 15; // Custom weights (SoM's som_kr_*_ratio; the owner's 15 / 20 / 65)
+nosave int   rsqgb_kr_ratio_armor  = 20;
+nosave int   rsqgb_kr_ratio_ammo   = 65;
+nosave int   rsqgb_kr_chance    = 50;    // % each bit drops; a boss always drops (SoM's som_kr_per; the owner's 50)
+nosave int   rsqgb_kr_vanish    = 0;     // Bits Vanish As (owner 11-06): 0 Blink Out (fullbright flashes, faster and faster, then gone), 1 Fade Out (about a second)
+nosave int   rsqgb_kr_life      = 7;     // Bits Vanish After: seconds, 0 = never (SoM's ticks x multiplier; the owner's 35 x 7 = 7 s)
+nosave int   rsqgb_kr_ammo_give = 0;     // Ammo Bits Give: 0 the guns in your hands (main and off hand each get their own; owner 2026-11-24), 1 any gun carried. Was rsqgb_kr_ammo_mode 1 (renamed so an old saved 1 does not keep it)
+nosave bool  rsqgb_kr_ammotype1 = true;  // which of a gun's two ammo types count (clip mods: SoM's readme)
+nosave bool  rsqgb_kr_ammotype2 = false;
+nosave bool  rsqvr_kr_other     = true;  // Ammo for Other Guns (owner 2026-11-27: "a new kind of bit, a different shade of green ... these new green bits give ammo for other guns in your inventory"): one ammo roll in three drops the teal bit, 5 rounds for each ammo type of the guns you carry but hold in neither hand (all in hand: as the ammo bit); killrewards.zs
+nosave float rsqgb_kr_magnet    = 2.0;   // Bits Fly to Me: metres, 0 = off; the reach is this row alone (2026-11-27: Gun Bonsai VR's Magnet node, which could raise it, is removed, owner: "Remove it"); 2 m by default (owner 11-04: a VR player standing still picks bits up)
+nosave noarchive bool rsqgb_kr_debug = false;   // Debug Log: one console line a kill (what burst into how many bits)
+nosave int   rsqgb_kr_min       = 1;     // Range mode (SoM's som_kr_min / max / rnd)
+nosave int   rsqgb_kr_max       = 3;
+nosave bool  rsqgb_kr_rnd       = true;
 // FIGHT KILL REWARDS (design/BOSS_REWORK.md section 4, 2026-11-23; killrewards.zs): while an RSQ Miniboss Boss or Big Boss
 // fight runs, a close or quick kill throws extra health and armour bits on top (no RSQ Miniboss: never)
-server bool  rsqvr_fkr           = true;  // Fight Kill Rewards
-server int   rsqvr_fkr_range     = 256;   // Fight: Close Kill (units): a kill this close to you counts; 0 = no close kills
-server float rsqvr_fkr_chain     = 2.0;   // Fight: Quick Kill (s): a kill this soon after your last counts; 0 = no quick kills
-server int   rsqvr_fkr_health    = 2;     // Fight: Extra Health Bits
-server int   rsqvr_fkr_armor     = 2;     // Fight: Extra Armour Bits
-server bool  rsqvr_fkr_thrallhp  = true;  // Fight: Thralls Drop Extra Health (on, 2026-11-23: the owner left bits to us, "you're free to handle bits however you feel"; aggression refills health in a fight, section 4. Off: a thrall's extra bits are armour only, as 11-12 "no red bits drop")
+nosave bool  rsqvr_fkr           = true;  // Fight Kill Rewards
+nosave int   rsqvr_fkr_range     = 256;   // Fight: Close Kill (units): a kill this close to you counts; 0 = no close kills
+nosave float rsqvr_fkr_chain     = 2.0;   // Fight: Quick Kill (s): a kill this soon after your last counts; 0 = no quick kills
+nosave int   rsqvr_fkr_health    = 2;     // Fight: Extra Health Bits
+nosave int   rsqvr_fkr_armor     = 2;     // Fight: Extra Armour Bits
+nosave bool  rsqvr_fkr_thrallhp  = true;  // Fight: Thralls Drop Extra Health (on, 2026-11-23: the owner left bits to us, "you're free to handle bits however you feel"; aggression refills health in a fight, section 4. Off: a thrall's extra bits are armour only, as 11-12 "no red bits drop")
 // GOLD BITS (design/KIOSK.md, 2026-11-16): the Boss kiosk's gold, banked in RSQ Score (no Score: no gold bits)
-server bool  rsqvr_gold          = true;  // Gold Bits
-server int   rsqvr_gold_from     = 0;     // Gold From (owner 2026-11-22; 2026-11-25 three sources): 0 Special Kills Only (a Big Boss, a Boss, a champion LegenDoom made legendary; never a Boss's thrall), 1 Every Kill (the old way)
-server int   rsqvr_gold_share    = 25;    // Gold Share: % of a kill's bits that are gold in place of health / armour / ammo
-server int   rsqvr_gold_value    = 5;     // Gold per Bit
-server int   rsqvr_gold_fountain = 20;    // Boss Gold Fountain: gold bits a Boss throws on top of its bits
-server int   rsqvr_gold_champion = 6;     // Champion Gold Fountain: gold bits a legendary champion throws on top (only a champion LegenDoom made legendary drops gold since 2026-11-25)
-server int   rsqvr_gold_bigboss  = 180;   // Big Boss Gold Fountain (owner 2026-11-25: "the big boss can leave a lot"; 180 the same night: one Epic offer, 900 gold at 5 a bit)
-server int   rsqvr_gold_life     = 20;    // Gold Bits Vanish After: seconds (owner 2026-11-25: gold lasts longer than other bits; never less than Bits Vanish After)
-server bool  rsqvr_gold_log      = false; // Gold Log: a line for every kill that threw gold and every gold bit picked up
+nosave bool  rsqvr_gold          = true;  // Gold Bits
+nosave int   rsqvr_gold_from     = 0;     // Gold From (owner 2026-11-22; 2026-11-25 three sources): 0 Special Kills Only (a Big Boss, a Boss, a champion LegenDoom made legendary; never a Boss's thrall), 1 Every Kill (the old way)
+nosave int   rsqvr_gold_share    = 25;    // Gold Share: % of a kill's bits that are gold in place of health / armour / ammo
+nosave int   rsqvr_gold_value    = 5;     // Gold per Bit
+nosave int   rsqvr_gold_fountain = 20;    // Boss Gold Fountain: gold bits a Boss throws on top of its bits
+nosave int   rsqvr_gold_champion = 6;     // Champion Gold Fountain: gold bits a legendary champion throws on top (only a champion LegenDoom made legendary drops gold since 2026-11-25)
+nosave int   rsqvr_gold_bigboss  = 180;   // Big Boss Gold Fountain (owner 2026-11-25: "the big boss can leave a lot"; 180 the same night: one Epic offer, 900 gold at 5 a bit)
+nosave int   rsqvr_gold_life     = 20;    // Gold Bits Vanish After: seconds (owner 2026-11-25: gold lasts longer than other bits; never less than Bits Vanish After)
+nosave bool  rsqvr_gold_log      = false; // Gold Log: a line for every kill that threw gold and every gold bit picked up
 // STEEL BITS (design/WEAPON_CONDITION.md, 2026-11-16): repair the guns in your hands, through RSQ Gun Cards' Weapon Condition
 // (no Gun Cards, or Weapon Condition off: no steel bits)
-server bool  rsqvr_steel         = true;  // Steel Bits
-server int   rsqvr_steel_share   = 15;    // Steel Share: % of a kill's bits (not already gold) that are steel in place of health / armour / ammo
-server int   rsqvr_steel_value   = 1;     // Condition per Steel Bit: added to each gun in your hands
-server bool  rsqvr_steel_log     = false; // Steel Log: a line for every kill that threw steel and every steel bit picked up
+nosave bool  rsqvr_steel         = true;  // Steel Bits
+nosave int   rsqvr_steel_share   = 15;    // Steel Share: % of a kill's bits (not already gold) that are steel in place of health / armour / ammo
+nosave int   rsqvr_steel_value   = 1;     // Condition per Steel Bit: added to each gun in your hands
+nosave bool  rsqvr_steel_log     = false; // Steel Log: a line for every kill that threw steel and every steel bit picked up
 user   int    rsqvr_cfgver = 0;            // settings generation (not a setting): each fix to old settings runs once (killrewards.zs Migrate)
 
 // ---- Arrivals and Words (2026-11-09: rsqvr/beams.zs, rsqvr/words.zs; asked for by RSQ Miniboss through RSQVR_Service) ----
-server bool rsqvr_beams = true;   // Arrival Beams: monsters another mod brings in arrive on a beam (off: "beam" answers 0 and they just appear)
+nosave bool rsqvr_beams = true;   // Arrival Beams: monsters another mod brings in arrive on a beam (off: "beam" answers 0 and they just appear)
 user   int  rsqvr_rewardwords = 0;   // Reward Words (owner 2026-11-17): REVENGE!, REVIVE!, LEVEL UP!, 1UP: 0 In the World (signs in the 3D world and, since 2026-11-27, a toast low in the view, owner: "i want them in world but i want them at the bottom of the hud as well"; their HUD banners off), 1 On the HUD (as before), 2 Both (rsqvr/worldwords.zs; banners.zs RewardToast)
 user   bool rsqvr_words = true;   // Monster Words: words another mod puts over a monster (GUARD!, TARGET!), in RS Score's font
 user   int  rsqvr_wordfont = 0;   // Word Font (owner 11-16): the words' letters: 0 Score Small, 1 SOTN, 2 JFO, 3 Score Big (until 11-16), 4 Doom small (rsqvr/words.zs)
 user   float rsqvr_monword_size = 1.0;   // Monster Word Size (owner 11-17): scales every word over a monster (THREAT!, TARGET!, GUARD!, KICK!, a LegenDoom drop's name), 0.25..2.0; 1.0 = the size before it (rsqvr/words.zs ReadSettings)
-server bool rsqvr_scene_debug = false;   // log the scene music (test)
+nosave bool rsqvr_scene_debug = false;   // log the scene music (test)
 user   bool rsqvr_scene_music = true;   // Scene Music: a scene's own track (a Bossfight's) crossfades over the level music
 user   float rsqvr_scene_volume = 1.0;   // Scene Music Volume: the scene track's loudness (the level music under it fades to silent whatever this is)
 user   float rsqvr_scene_fade = 2.0;     // Scene Crossfade (s): how long a scene track takes to come in or go
