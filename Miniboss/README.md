@@ -440,7 +440,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | RSQ ShieldSaw | Asks "bossfor" "ldhealth" (a Boss's legendary health). Its grind and disc count for finishers |
 | RSQ Saber, RSQ Whip | Their damage types count for finishers |
 | RSQ Graveyards with Legion of Bones | Graves Rise ("bones.graves"), at a fight whose Graves Rise Chance roll wins; its stones beat with the waiting meter ("stones.pulse") |
-| Services this mod answers | RSQMB_Service: miniboss, thrall, wasboss, lives, invulnerable, shield, living, legendary, colour, bossfight, tier, bigboss, ex, ex.ready, rank, director, director.relax, bossfights, fightcard.up, meter, meter.ready, bossfor (rewards, yank, headlock, ldhealth), rank.life; ui: meter.bottom, meter.x, meter.w, meter.h; objects: boss, thrall, fight.target; strings: powers, bigname; always 0: enraged, greed, window, segments, shielded, callin. RSQMB_GCopyService: reader, inspect, inspect.tics, inspect.any, pulse, pose.why |
+| Services this mod answers | RSQMB_Service: miniboss, thrall, wasboss, lives, invulnerable, shield, living, legendary, colour, bossfight, tier, bigboss, ex, ex.ready, rank, director, director.relax, bossfights, fightcard.up, meter, meter.ready, bossfor (rewards, yank, headlock, ldhealth), rank.life, power, power.colour, power.comeback (a player's damage multiplier now in thousandths, its colour part, the comeback's tics left; RSQ Score's DMG readout reads them); ui: meter.bottom, meter.x, meter.w, meter.h; objects: boss, thrall, fight.target; strings: powers, bigname; always 0: enraged, greed, window, segments, shielded, callin. RSQMB_GCopyService: reader, inspect, inspect.tics, inspect.any, pulse, pose.why |
 
 ## Limits
 

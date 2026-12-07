@@ -49,6 +49,11 @@
 //                 its left edge, width and thickness (the skull is 1.6 x the thickness, 0.3 x it left of the bar); -1 off.
 //                 RSQ SlowMo's countdown row under it takes these (owner 11-05: the meter and the countdown always line
 //                 up, whatever Meter Size and Bar Size are set to: same icon size, same bar left edge and width)
+//   power         YOUR DAMAGE (power.zs RSQMB_Power): the damage multiplier the player's hits get now, permille (1000 = x1):
+//                 the colour's (x (1 + rsqmb_power_step x (World Tier - 1))) times the comeback's while it lasts. objectArg
+//                 the player's pawn (none: the console player's). Every scope; RSQ Score's DMG readout reads it (owner 2026-12-07)
+//   power.colour  the colour's part alone, permille
+//   power.comeback  the comeback's tics left (0 none)
 // GetObject("boss", "", 0, 0, thrall) -> the thrall's miniboss; ("boss", "", n) -> the n-th miniboss.
 // GetObject("thrall", "", n, 0, miniboss) -> its n-th thrall (dead or alive), null past the end.
 // GetObject("fight.target", "", 0, 0, player) -> RSQ SlowMo DOWN's target in a miniboss fight (design/
@@ -118,6 +123,15 @@ class RSQMB_Service : Service
 			let m = p ? RSQMB_Meter(p.FindInventory("RSQMB_Meter")) : null;
 			if (request ~== "ex.ready") return (m && m.exReady) ? 1 : 0;
 			return m ? int(m.exFill) : -1;
+		}
+		// power.zs: the player's damage multiplier now (permille), the colour's part, the comeback's tics left
+		if (request ~== "power" || request ~== "power.colour" || request ~== "power.comeback")
+		{
+			Actor p = a;
+			if (!p && consoleplayer >= 0 && consoleplayer < MAXPLAYERS && playeringame[consoleplayer]) p = players[consoleplayer].mo;
+			if (request ~== "power.colour") return int(round(RSQMB_Power.ColourMult() * 1000));
+			if (request ~== "power.comeback") return RSQMB_Power.ComebackLeft(p);
+			return int(round(RSQMB_Power.MultOf(p) * 1000));
 		}
 		// rank.zs: the Rank 0-100 (-1 not started or Rank off), the director's intensity x1000, 1 while it relaxes
 		if (request ~== "rank") return RSQMB_Handler.RankOn() ? int(RSQMB_Handler.RankNow()) : -1;

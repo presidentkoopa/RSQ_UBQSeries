@@ -53,6 +53,7 @@ class RS_ScoreHUD : EventHandler
 	const ROW_STEP    = 13;
 
 	ui bool migrated;
+	ui RS_ScoreDmgReadout dmg;   // the DMG readout over the status bar's face (dmghud.zs, owner 2026-12-07)
 
 	// Saved settings outlive a changed default, so a saved Across is moved once (rs_score_cfgver), as Gun Bonsai VR does.
 	// Version 1 (owner 11-11): Across 85 (the old default, the line over the main hand gauge's weapon name) becomes 50.
@@ -122,6 +123,11 @@ class RS_ScoreHUD : EventHandler
 		DrawScoreLine(tr, handler, pln, vw, vh, centerX, centerY, max(flashAlpha, glow));
 		DrawBar(tr, handler, pln, vw, vh, centerX, centerY, flashAlpha, glow);
 		DrawLives(tr, vw, vh, centerX, centerY);
+
+		// THE DMG READOUT (dmghud.zs): the gun in hand's damage multiplier and the crit bar, above the status bar's face; in
+		// this HUD's virtual space and under its hiding (rs_score_hide, menus, the automap)
+		if (!dmg) dmg = RS_ScoreDmgReadout.Make();
+		dmg.Draw(tr, pln, vw, vh);
 
 		if (!hideBonuses) { DrawBreakdown(tr, handler, pln, vw, vh, centerX, centerY); }
 	}

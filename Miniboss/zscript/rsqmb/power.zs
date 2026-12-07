@@ -29,7 +29,7 @@ class RSQMB_Power : Inventory
 		+INVENTORY.PERSISTENTPOWER
 	}
 
-	static double ColourMult()
+	clearscope static double ColourMult()
 	{
 		let c = RSQMB_CvKeep.Find('rsq_mon_worldtier');
 		if (!c) return 1.0;
@@ -37,11 +37,24 @@ class RSQMB_Power : Inventory
 		return 1.0 + clamp(RSQMB_Handler.CF('rsqmb_power_step', 0.10), 0.0, 0.5) * (t - 1);
 	}
 
-	double Mult()
+	clearscope double Mult() const
 	{
 		double m = ColourMult();
 		if (comebackUntil > level.maptime) m *= clamp(RSQMB_Handler.CF('rsqmb_comeback_mult', 1.5), 1.0, 4.0);
 		return m;
+	}
+
+	// FOR A HUD (RSQ Score's DMG readout, owner 2026-12-07), any scope: the damage a player's hits get now, and the comeback's
+	// tics left. A pawn without the token (not given yet, or dead) deals x1: nothing scales his hits.
+	clearscope static double MultOf(Actor pmo)
+	{
+		let pw = pmo ? RSQMB_Power(pmo.FindInventory('RSQMB_Power')) : null;
+		return pw ? pw.Mult() : 1.0;
+	}
+	clearscope static int ComebackLeft(Actor pmo)
+	{
+		let pw = pmo ? RSQMB_Power(pmo.FindInventory('RSQMB_Power')) : null;
+		return pw ? max(0, pw.comebackUntil - level.maptime) : 0;
 	}
 
 	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)

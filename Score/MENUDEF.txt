@@ -123,6 +123,10 @@ OptionMenu "RSQSC_Options"
 	Slider "Size", "rs_score_scale", 50, 200, 5, 0
 	// tip: The running total in small gold digits above the off-hand controller (VR only).
 	Option "Wrist Score", "rs_score_wrist", "OnOff"
+	// tip: DMG and the gun in your hand's damage multiplier, just above the status bar's face.
+	Option "Damage Readout", "rs_score_dmg", "OnOff"
+	// tip: Under the damage readout, your crit chance: a cyan bar, full at the cap, and the chance in percent.
+	Option "Crit Bar", "rs_score_dmg_crit", "OnOff", "rs_score_dmg"
 	StaticText " "
 	StaticText "Rewards", 1
 	// tip: Shows the bar that fills toward the next reward.
@@ -250,7 +254,7 @@ OptionMenu "RSQSC_Test"
 	Option "Crit Effect", "rs_score_crit_effect", "RSQSC_CritFX", "rs_score_crit_enabled"
 	// tip: Each kill that keeps a kill chain going adds this much crit chance (0.01 is 1 in 100).
 	Slider "Chain Kill Boost", "rs_score_crit_boost_chain", 0.0, 0.10, 0.005, 3, "rs_score_crit_boost"
-	// tip: Each head shot after the first in a row adds this much crit chance. A body shot ends the row.
+	// tip: Each head shot in a row, the first included, adds this much crit chance. A body shot ends the row.
 	Slider "Head Shot Boost", "rs_score_crit_boost_head", 0.0, 0.10, 0.005, 3, "rs_score_crit_boost"
 	// tip: The boosts never raise the crit chance past this.
 	Slider "Boost Cap", "rs_score_crit_boost_cap", 0.01, 1.00, 0.01, 2, "rs_score_crit_boost"

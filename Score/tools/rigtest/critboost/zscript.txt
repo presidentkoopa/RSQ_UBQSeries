@@ -53,18 +53,18 @@ class RSCBProbe : EventHandler
 			if (t == 22 + k * 10 && m) m.DamageMobj(p, p, 500, 'Hitscan');
 		}
 		if (t == 75) Show("AFTER 5-KILL CHAIN (expect 190)");
-		// 2. head shots in a row on a frozen Baron
+		// 2. head shots in a row on a frozen Baron: each adds 0.02, the first included (owner 2026-12-07 10:12)
 		if (t == 80) { b = Spawn1("BaronOfHell", 160); b.health = 100000; Say(String.Format("baron at dist %.0f z %.0f h %.0f, player z %.0f angle %.0f", p.Distance2D(b), b.pos.z, b.height, p.pos.z, p.angle)); }
 		if (t == 90 || t == 95 || t == 100 || t == 105) ShootAt(b, 0.99, 3);
-		if (t == 108) Show("AFTER 4 HEAD SHOTS IN A ROW (expect 250, run 4)");
+		if (t == 108) Show("AFTER 4 HEAD SHOTS IN A ROW (expect 270: +20 each, the first included; run 4)");
 		if (t == 110) ShootAt(b, 0.35, 3);
 		if (t == 115) ShootAt(b, 0.99, 3);
-		if (t == 118) Show("BODY SHOT, THEN 1 HEAD (expect 250, run 1)");
+		if (t == 118) Show("BODY SHOT, THEN 1 HEAD (expect 290, run 1)");
 		if (t == 120) ShootAt(b, 0.99, 3);
-		if (t == 122) Show("2nd HEAD IN THE NEW ROW (expect 270, run 2)");
+		if (t == 122) Show("2nd HEAD IN THE NEW ROW (expect 310, run 2)");
 		// 3. a light hit (30 of 100) keeps it; 25 more inside 3 s is a heavy hit (55%): back to 150
 		if (t == 130) p.DamageMobj(null, null, 30, 'None');
-		if (t == 132) Show("AFTER A 30 HIT (expect 270)");
+		if (t == 132) Show("AFTER A 30 HIT (expect 310)");
 		if (t == 140) p.DamageMobj(null, null, 25, 'None');
 		if (t == 142) Show("AFTER 25 MORE IN 3 S, HEAVY (expect 150)");
 		if (t == 145) { p.GiveBody(100); }
@@ -82,7 +82,7 @@ class RSCBProbe : EventHandler
 		if (t == 215) Show("AFTER A KILLING HIT CAUGHT BY A SCORE LIFE (expect 150)");
 		// 6. climb again with head shots, then RSQ SlowMo's DOWN (a monster's killing hit)
 		if (t == 230 || t == 235 || t == 240) ShootAt(b, 0.99, 3);
-		if (t == 245) Show("3 HEADS AGAIN (expect 190)");
+		if (t == 245) Show("3 HEADS AGAIN (expect 210)");
 		if (t == 420) { let imp = Spawn1("DoomImp", 64); if (imp) p.DamageMobj(imp, imp, 1000, 'None'); }
 		if (t == 430) Show("AFTER A MONSTER'S KILLING HIT (DOWN with SlowMo: expect 150)");
 		if (t == 470) { Show("END"); Say("DONE"); }

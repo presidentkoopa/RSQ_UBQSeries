@@ -13,8 +13,8 @@
 //     rs_score_crit_boost_chain (0.01). The kill that starts a chain adds nothing: only kills IN a chain.
 //     (combo.zs's Combo Chain is the tools that struck ONE monster, not kills one after another: not read here.)
 //   - HEAD SHOTS IN A ROW: Score's own verdict on each of the player's aimed blows (head.zs WorldThingDamaged: a puff or
-//     a missile, not an explosion, not a melee hitscan). A head shot after a head shot adds rs_score_crit_boost_head
-//     (0.02); the first of a run adds nothing. A body or leg blow ends the run. One volley is one shot: a shotgun's
+//     a missile, not an explosion, not a melee hitscan). Every head shot of a run adds rs_score_crit_boost_head
+//     (0.02), the first included (owner 2026-12-07 10:12; it was from the second). A body or leg blow ends the run. One volley is one shot: a shotgun's
 //     pellets landing in one tic count one head shot if any of them was a head, and break the run only if none was. A shot
 //     that hits nothing does not end the run (it is never judged). With the head-shot check off nothing is judged.
 //   - At most rs_score_crit_boost_cap (0.40). A chance already at or over the cap (a high Random Crit Chance, a mod's
@@ -125,7 +125,8 @@ class RS_ScoreCritBoost play
 		if (tr.critHeadTic == now && tr.critHeadRun > 0) return;   // one volley, one head shot
 		tr.critHeadTic = now;
 		tr.critHeadRun++;
-		if (tr.critHeadRun >= 2) Raise(src, rs_score_crit_boost_head, String.Format("head shot %d in a row", tr.critHeadRun));
+		// every head shot of the run raises it, the first included (owner 2026-12-07 10:12); kill chains still from the second
+		Raise(src, rs_score_crit_boost_head, String.Format("head shot %d in a row", tr.critHeadRun));
 	}
 
 	// the player took damage (handler.zs WorldThingDamaged): a heavy hit puts it back

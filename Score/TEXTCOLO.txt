@@ -69,3 +69,29 @@ RSScore_Counter
 	#301040 #482060 0  24
 	#B070D0 #E0A0FF 25 255
 }
+
+// THE DMG READOUT (dmghud.zs, owner 2026-12-07). The multiplier bright gold while RSQ Miniboss's comeback lasts.
+RSScore_GoldBright
+{
+	#806830 #A08840 0  24
+	#FFE060 #FFF0A8 25 255
+}
+
+// The crit chance % at the crit bar's end: the bar's cyan; bright at the cap; red on a reset.
+RSScore_Crit
+{
+	#103840 #185058 0  24
+	#30B0C0 #40E0F0 25 255
+}
+
+RSScore_CritMax
+{
+	#407080 #6098A8 0  24
+	#B0F4FF #F0FFFF 25 255
+}
+
+RSScore_CritReset
+{
+	#401008 #602010 0  24
+	#D03828 #FF4632 25 255
+}
