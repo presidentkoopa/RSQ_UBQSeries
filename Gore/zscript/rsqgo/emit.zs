@@ -35,6 +35,7 @@ extend class RSQGO_Manager
 	transient Array<bool> jUw;          // J_TRAIL: the parent is under water
 	transient Array<int> jDep;          // J_TRAIL: the children's depth. J_EMIT: the track's generation (vtDepth)
 	transient int vtDepth;              // the generation of the track about to spawn (0 a hit blood, its children 1...)
+	transient Sector gravSec;           // J_TRAIL: the drop's own sector, for Grav (its src is only the console player)
 
 	// ================================================================ actors
 	void RunActor(RSQGO_Card a)
@@ -607,7 +608,7 @@ extend class RSQGO_Manager
 	// Gravity as the engine applies it to the actor (GetGravity: level gravity x sector gravity x Gravity / 800).
 	double Grav(int c, Actor src)
 	{
-		double sg = (src && src.CurSector) ? src.CurSector.gravity : 1.0;
+		double sg = gravSec ? gravSec.gravity : (src && src.CurSector) ? src.CurSector.gravity : 1.0;
 		return data.cGrav[c] * level.gravity * sg * 0.00125;
 	}
 
@@ -1154,7 +1155,11 @@ extend class RSQGO_Manager
 					{
 						KidAt(k, PosAt(p, (jVX[r], jVY[r], jVZ[r]), jAcc[r], tic + jOff[r]), jAng[r], false);
 						statAvoided++;
+						// fix (owner 2026-12-07: code triage): tracer is only the console player, standing in as a live src;
+						// the drop falls with its OWN sector's gravity, not the player's (Grav reads gravSec while it is set)
+						gravSec = level.PointInSector(kidPos.xy);
 						Process(jB[r], tracer, kidPos, kidVel, kidAng, 0, jDep[r], jUw[r]);
+						gravSec = null;
 					}
 					jI[r]++;
 					if (jI[r] < jCount[r] && (tEnd < 0 || tic + iv < tEnd))

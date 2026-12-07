@@ -120,7 +120,38 @@ class RSQGO_Manager : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e) { res = RSQGO_ResidueRings.Get(false); }
+	// fix (owner 2026-12-07: the first-blood hitch): the four takeover tables are transient and are built on the first
+	// CheckReplacement that needs them -- 55 ms on the rig desktop (data 18.9, deaths 34.3, residue 1.8, gibs 0.3), far
+	// longer on Quest -- which must never be the first blood of a fight. Prebuild() builds them all while the level is
+	// still loading, and only where they will be used: Brutal Doom loaded (Brutal_Blood, looked up by NAME: ZScript
+	// compiles before DECORATE) and rsqgo_on. Two calls: WorldLoaded (a new level), and the first WorldTick after any
+	// load, because on QZD 17.3 the manager restored from a save gets no WorldLoaded (rig 2026-12-07: only the new
+	// level's call arrived) while the load has cleared every transient table. On the rig the
+	// map's own things (a new level) and the restored inventory (a load) already ask CheckReplacement before either call,
+	// so there Prebuild() finds everything built (0.01 ms); it is the guarantee for a level or a save where nothing
+	// asks first. The lazy paths stay as the fallback (rsqgo_on switched on mid-level). The residue thinker is created
+	// here too: CheckReplacement's first miss creates it anyway (Get(true)), and a save keeps it.
+	transient bool prebuilt;
+	void Prebuild()
+	{
+		prebuilt = true;
+		if (!IsOn()) return;
+		String bn = "Brutal_Blood";       // a String, not a literal: a literal would be resolved at compile time
+		Class<Actor> bd = bn;
+		if (!bd) return;
+		Ready();
+		RSQGO_Deaths.Of(self).Ready();
+		let g = RSQGO_Gibs.Of(self);
+		if (!g.built) g.Build();
+		if (!res) res = RSQGO_ResidueRings.Get(true);
+		if (res) res.Ready();
+	}
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		res = RSQGO_ResidueRings.Get(false);
+		Prebuild();
+	}
 
 	// ---------------------------------------------------------------- the takeover
 	// A CLASS NONE OF THE FOUR TABLES TAKES IS KNOWN AFTER ITS FIRST ASK (performance 2026-12-03: ~87% of the asks in a
@@ -166,6 +197,7 @@ class RSQGO_Manager : EventHandler
 	// ---------------------------------------------------------------- every tic
 	override void WorldTick()
 	{
+		if (!prebuilt) Prebuild();  // the first tic after a load (see Prebuild)
 		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save

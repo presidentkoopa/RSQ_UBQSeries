@@ -29,7 +29,8 @@
 // HITSCANS (rsqgo_rounds_hitscans). The few monster hitscans left (BD's vanilla-variant monsters' A_PosAttack and
 // friends, other mods' A_CustomBulletAttack) become rounds that fly at rsqgo_rounds_hitscan_speed, as Agent_Ash and
 // jekyllgrim's NoMoreHitscans (MIT) does (WorldHitscanPreFired returning true cancels the trace). Where a round would
-// hit, the shooter fires the SAME hitscan again, unchanged (angle, pitch, offsets, damage, type, puff, range): every
+// hit, the shooter fires the SAME hitscan again, unchanged (start point, angle, pitch, damage, type, puff, range; the start
+// is the original one, absolute, even if the shooter has moved since): every
 // puff, decal, blood spray and damage rule is the engine's own, and every handler that reads monster hitscans
 // (ShieldSaw's guard, Melee's swat, Score) sees an ordinary hitscan from the shooter. Step off its line before it
 // arrives and you are not on it when it fires. Not converted: melee (LAF_ISMELEEATTACK, or a reach of 128 or less), a
@@ -50,6 +51,7 @@ class RSQGO_Round : Actor
 	// a converted hitscan: the original attack, fired again by its shooter where the round would hit
 	int hsDmg, hsFlags;
 	double hsAngle, hsPitch, hsDist, hsZ, hsFwd, hsSide;
+	Vector3 hsFrom;             // where the original trace started (absolute): the refire starts there, not where the shooter is now
 	Name hsType;
 	Class<Actor> hsPuff;
 	double hsFlown;
@@ -156,7 +158,12 @@ class RSQGO_Round : Actor
 		else if (target && mgr && hsFlown <= hsDist)
 		{
 			mgr.rdRefire = true;
-			target.LineAttack(hsAngle, hsDist, hsPitch, hsDmg, hsType, hsPuff, hsFlags, offsetz: hsZ, offsetforward: hsFwd, offsetside: hsSide);
+			// fix (owner 2026-12-07: a monster's converted hitscan came from wherever it had walked to by the time the round
+			// arrived): fired again from the ORIGINAL start point, absolutely (LAF_ABSPOSITION: offsetz / offsetforward /
+			// offsetside are z / x / y, as RSQ_PlayerRound's refire in BD22 VR), on the original angle and pitch. The start
+			// point already holds AttackZ and LAF_OVERRIDEZ (WorldHitscanPreFired), so that flag goes, as BD22 VR's does.
+			target.LineAttack(hsAngle, hsDist, hsPitch, hsDmg, hsType, hsPuff, (hsFlags & ~LAF_OVERRIDEZ) | LAF_ABSPOSITION, null,
+				hsFrom.z, hsFrom.x, hsFrom.y);
 			mgr.rdRefire = false;
 			mgr.rdStatFired++;
 		}
@@ -424,6 +431,7 @@ extend class RSQGO_Manager
 		r.hsZ = e.AttackZ;
 		r.hsFwd = e.AttackOffsetForward;
 		r.hsSide = e.AttackOffsetSide;
+		r.hsFrom = from;        // the refire's absolute start (HandBack): the shooter may have moved by then
 		rdStatHs++;
 		return true;
 	}
