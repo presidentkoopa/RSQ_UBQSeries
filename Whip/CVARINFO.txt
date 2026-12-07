@@ -1,91 +1,95 @@
 // RSQ_Whip settings: the host's (server) unless marked user (the player's own).
 // 2026-11-27 (owner: "i want to tone this thing down"): the whip has two moves (zscript/rsqwp/lash.zs) and their numbers are
 // constants there. Every setting of what went is kept below, marked RETIRED, so an old config still loads quietly.
+// SCOPE: settings are `nosave`, not `server` (owner 2026-12-07: options reverted on every load). A savegame carries a
+// server cvar and loading it (a death's reload too) put the saved value back over the menu's. nosave is still the
+// host's setting, synced to every machine, read the same way (CVar.FindCVar) and kept in the config (its own section,
+// so a value set under the old scope starts once from its default). The test-only ones are nosave noarchive. Kept server: none (tools/gen_reset.py reads nosave).
 
-server bool   rsqwp_on            = true;   // Whip: the master switch (the whip weapon, and nobody is given it while off)
-server int    rsqwp_style         = 1;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server int    rsqwp_whip_mode     = 0;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server int    rsqwp_whip_aim      = 1;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_whip_crack    = 20;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_whip_assist   = 40;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server int    rsqwp_whip_damage   = 12;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_hardcrit = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_stunhold = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_lockwhip      = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_wrap     = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_pull     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_stun     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_rope_jump     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_lock_goldcrack = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_rope_fire     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_snag     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_whip_above    = 16;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_swing         = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_target_reach  = 20;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_first    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_swing_ohfire  = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_swing_beamwins = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_swing_offfree  = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_swing_grip     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_swing_jump     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_swing_jumplift = 10;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_swing_jumppush = 8;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_swing_assist   = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_swing_assistlift = 8;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_swing_assistspeed = 10;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_lines    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_fetch    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_leash    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_indy          = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_weapon   = true;   // every player carries the whip weapon (slot 1)
+nosave bool   rsqwp_on            = true;   // Whip: the master switch (the whip weapon, and nobody is given it while off)
+nosave int    rsqwp_style         = 1;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave int    rsqwp_whip_mode     = 0;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave int    rsqwp_whip_aim      = 1;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_whip_crack    = 20;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_whip_assist   = 40;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave int    rsqwp_whip_damage   = 12;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_hardcrit = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_stunhold = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_lockwhip      = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_wrap     = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_pull     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_stun     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_rope_jump     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_lock_goldcrack = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_rope_fire     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_snag     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_whip_above    = 16;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_swing         = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_target_reach  = 20;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_first    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_swing_ohfire  = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_swing_beamwins = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_swing_offfree  = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_swing_grip     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_swing_jump     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_swing_jumplift = 10;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_swing_jumppush = 8;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_swing_assist   = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_swing_assistlift = 8;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_swing_assistspeed = 10;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_lines    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_fetch    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_leash    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_indy          = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_weapon   = true;   // every player carries the whip weapon (slot 1)
 user   int    rsqwp_whip_hand     = 0;      // Whip In: 0 the main hand, 1 the off hand (one whip, in that hand)
 user   int    rsqwp_hand_handle   = 1;      // Hand on the Handle (owner 11-03): the whip weapon drawn as BD22 VR's FBX hand (its magazine hold) round the handle; 0 the handle alone
 user   bool   rsqwp_show          = true;   // Show Whip (owner 11-04): the whip, while you own it and hold it in neither hand, hangs coiled at the main-hand hip: drawn by the Rig at its whip holster when the Rig is loaded (it reads this by name), else by Whip itself (hip.zs) at the same spot
-server noarchive bool rsqwp_handtest = false; // test only: the world handle drawn beside the hand's (to line them up on the rig)
-server float  rsqwp_whip_light    = 400;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_whip_heavy    = 1000;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_lasso    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server noarchive int rsqwp_lasso_test = 0;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_lasso_reach   = 0.30;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave noarchive bool rsqwp_handtest = false; // test only: the world handle drawn beside the hand's (to line them up on the rig)
+nosave float  rsqwp_whip_light    = 400;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_whip_heavy    = 1000;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_lasso    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave noarchive int rsqwp_lasso_test = 0;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_lasso_reach   = 0.30;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 user   string rsqwp_keys_main     = "446";   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 user   string rsqwp_keys_off      = "443 436";   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_whip_hardcrack = 43;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_crackknock = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_flail    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_fireball = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_hitstop  = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_marklock = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_whip_yankgrace = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server int    rsqwp_whip_fireball_knock = 0;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_whip_hardcrack = 43;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_crackknock = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_flail    = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_fireball = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_hitstop  = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_marklock = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_yankgrace = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave int    rsqwp_whip_fireball_knock = 0;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 // the thong's physics (11-02, on the MIT reference whip: whip.zs)
-server float  rsqwp_whip_bend     = 1.0;    // bend stiffness, x the reference whip's leather (1 = the reference)
-server float  rsqwp_whip_bend_damp = 1.0;   // bend damping, x the reference whip's (1 = the reference, the default)
-server float  rsqwp_whip_drag     = 1.0;    // air drag on the thong: share of its speed lost a second (1 = it settles in about a second)
-server float  rsqwp_whip_smooth   = 0.8;    // hand smoothing: the handle follows the hand this many tics behind on a steady motion (0 = raw)
+nosave float  rsqwp_whip_bend     = 1.0;    // bend stiffness, x the reference whip's leather (1 = the reference)
+nosave float  rsqwp_whip_bend_damp = 1.0;   // bend damping, x the reference whip's (1 = the reference, the default)
+nosave float  rsqwp_whip_drag     = 1.0;    // air drag on the thong: share of its speed lost a second (1 = it settles in about a second)
+nosave float  rsqwp_whip_smooth   = 0.8;    // hand smoothing: the handle follows the hand this many tics behind on a steady motion (0 = raw)
 
-server float  rsqwp_reel_climb    = 3;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_min_len       = 32;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_max_speed     = 30;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_pump          = 0.25;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_arm_pump      = 0.12;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_drag          = 0.002;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_rope_friction = 0.025;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_attach        = 0.6;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_hop           = 6;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_mantle        = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_carry         = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_rope_width    = 1.0;    // the thong's thickness (radius, map units)
-server int    rsqwp_rope_segs     = 12;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_reel_climb    = 3;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_min_len       = 32;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_max_speed     = 30;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_pump          = 0.25;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_arm_pump      = 0.12;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_drag          = 0.002;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_rope_friction = 0.025;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_attach        = 0.6;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_hop           = 6;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_mantle        = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_carry         = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_rope_width    = 1.0;    // the thong's thickness (radius, map units)
+nosave int    rsqwp_rope_segs     = 12;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 
-server int    rsqwp_climb           = 1;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_climb_free_only = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_grab_reach      = 16;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_climb_cap       = 8;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_grab_dg         = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server bool   rsqwp_touch           = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave int    rsqwp_climb           = 1;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_climb_free_only = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_grab_reach      = 16;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_climb_cap       = 8;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_grab_dg         = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_touch           = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 
-server float  rsqwp_slide_speed   = 10;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_slide_gap     = 16;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-server float  rsqwp_retract_speed = 64;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_slide_speed   = 10;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_slide_gap     = 16;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave float  rsqwp_retract_speed = 64;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 
-server int    rsqwp_debug         = 0;      // 1: log events (T_WPW lines), 2: every tic (turns, mends), 3: cost (T_WPWMS)
+nosave int    rsqwp_debug         = 0;      // 1: log events (T_WPW lines), 2: every tic (turns, mends), 3: cost (T_WPWMS)
