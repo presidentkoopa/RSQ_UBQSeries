@@ -1056,9 +1056,18 @@ class RSQVR_Banners : EventHandler
 		for (int i = 0; i < toasts.Size(); i++)
 			if (toasts[i] && Mine(toasts[i]) && t >= toasts[i].t0 && t - toasts[i].t0 <= toasts[i].endAt) count++;
 		if (count == 0) return;
-		double y = gy + 200 * m;
+		// owner 2026-12-07 10:40 ("move them up some"): 160 under the gaze (was 200), and the lowest toast always clear of RSQ
+		// Score's DMG readout over the face (RS_ScoreService "hud.dmg.top", screen px; -1 when it is not drawn)
+		double y = gy + 160 * m;
 		if (bnBottom > 0) y = max(y, bnBottom + 40 * u);
-		y = min(y, H * (1 - f) - 30 * u - (count - 1) * 50 * u);
+		double floorY = H * (1 - f);
+		let ss = RSQTHP_Lookup.Find("RS_ScoreService").Next();
+		if (ss)
+		{
+			int dt = ss.GetIntUI("hud.dmg.top", "", 0, 0, null);
+			if (dt > 0) floorY = min(floorY, dt - 6 * u);
+		}
+		y = min(y, floorY - 30 * u - (count - 1) * 50 * u);
 		int row = 0;
 		for (int i = 0; i < toasts.Size(); i++)
 		{

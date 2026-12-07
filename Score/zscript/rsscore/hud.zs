@@ -162,7 +162,7 @@ class RS_ScoreHUD : EventHandler
 	}
 
 	// FOR ANOTHER HUD, in screen pixels (RS_ScoreService GetIntUI): "hud.cx" the display's centre, "hud.bar.bottom" the bar's
-	// bottom edge (its bracket, 8 tall, centred 13 under the centre), "hud.bar.w" the bar's width. DTA_KeepRatio maps the
+	// bottom edge (its bracket, 8 tall, centred 13 under the centre), "hud.bar.w" the bar's width, "hud.dmg.top" the DMG readout's top while it shows. DTA_KeepRatio maps the
 	// virtual space straight onto the screen (v_draw.cpp VirtualToRealCoords with handleaspect off), so it is a plain scale.
 	static ui int LayoutPx(String request)
 	{
@@ -174,6 +174,14 @@ class RS_ScoreHUD : EventHandler
 		if (request == "hud.cx") return int(cx * W / vw);
 		if (request == "hud.bar.bottom") return int(ceil((cy + 17) * H / vh));
 		if (request == "hud.bar.w") return int(BARWIDTH * W / vw);
+		// "hud.dmg.top": the DMG readout's top edge while it shows (dmghud.zs), -1 when it is not drawn; VisualRewards keeps
+		// its toasts above it (owner 2026-12-07 10:40: "move them up some")
+		if (request == "hud.dmg.top")
+		{
+			let hd = RS_ScoreHUD(EventHandler.Find("RS_ScoreHUD"));
+			if (hd && hd.dmg && gametic - hd.dmg.drawnTic <= 2) return hd.dmg.topPx;
+			return -1;
+		}
 		return -1;
 	}
 

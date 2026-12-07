@@ -41,6 +41,7 @@ class RS_ScoreDmgReadout ui
 	const RESET_FADE = 0.45;
 
 	int lastComeback, jumpTic;
+	int topPx, drawnTic;      // where it was last drawn (its top, screen px) and when: RS_ScoreService "hud.dmg.top"
 
 	static RS_ScoreDmgReadout Make() { return new("RS_ScoreDmgReadout"); }
 
@@ -107,6 +108,8 @@ class RS_ScoreDmgReadout ui
 		cx = clamp(cx, sl + totalW * 0.5, max(sl + totalW * 0.5, sr - totalW * 0.5));
 		bottom = max(bottom, st + totalH);
 		double top = bottom - totalH;
+		topPx = int(floor(top * H / vh));
+		drawnTic = gametic;
 
 		// ---- line 1: DMG: X1.25 (bright gold while the comeback lasts; it pops as it starts, growing right and up from its
 		// own corner so it never covers the label)
