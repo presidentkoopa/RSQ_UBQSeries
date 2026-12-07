@@ -1,8 +1,11 @@
+// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and
+// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is
+// still kept in the config (its own section, so each starts once from its default). None kept server.
 // RSQ_Gore settings. Design: design/GORE_SYSTEM_DESIGN.md section 6 (rows and budgets) and section 8 (the owner's
 // answers, 2026-11-27). What each does (the menu carries no notes):
 //
 // SERVER OR USER is the design's two tiers (section 2.1). Anything that decides an ACTOR (how much gore spawns, what
-// stays on the map, the platform preset) is `server`: the host decides and every machine agrees, or a co-op game
+// stays on the map, the platform preset) was `server` (nosave since 2026-12-07, above): the host decides and every machine agrees, or a co-op game
 // desyncs. Anything that only changes particles, VisualThinkers or decals on one screen is `user`.
 //
 // All / Some / None rows: 0 None, 1 Some, 2 All.
@@ -11,46 +14,48 @@
 // ON BY DEFAULT (owner 2026-11-27, after phases 1-4 matched BD in the in-engine galleries). Off = BD's own gore, exactly
 // as before: the
 // takeover (CheckReplacement) reads it on every spawn, so it can be flipped mid-game from the console or the menu.
-server bool   rsqgo_on              = true;   // RSQ Gore (owner 2026-11-27: install with Gore ON once the comparison passed)
+nosave bool   rsqgo_on              = true;   // RSQ Gore (owner 2026-11-27: install with Gore ON once the comparison passed)
 // Settings version (no menu row; Reset All leaves it). rsqgo_on shipped OFF until 2026-11-27 18:37 (9da13297a), and an
 // archived cvar keeps the value saved in the ini, so a player who installed RSQ Gore before then still had it off
 // (owner 2026-12-07: "rsq optimize isn't switched on by default"). Below 1, the manager turns rsqgo_on on once and sets 1.
-server int    rsqgo_cfgver          = 0;
+// nosave like rsqgo_on (2026-12-07): still kept in the config, so it runs once per install, and a savegame can no longer
+// put a 0 back. Under the new scope both start once from their defaults (0 and on): the one run that follows changes nothing.
+nosave int    rsqgo_cfgver          = 0;
 
 // ---- the front page (section 6)
-server int    rsqgo_amount          = 2;      // Gore: All / Some (every second chunk of a death) / None (death recipes, chunks, limbs; deaths.zs ChunkOk, chunks.zs Budget)
+nosave int    rsqgo_amount          = 2;      // Gore: All / Some (every second chunk of a death) / None (death recipes, chunks, limbs; deaths.zs ChunkOk, chunks.zs Budget)
 user   int    rsqgo_fx              = 2;      // Spray And Mist: All / Some (half) / None (the puff and one drop a hit); this screen only
-server int    rsqgo_residue         = 2;      // Blood That Stays: All / Some / None (phase 1: the floor spots our drops leave; rings in phase 2)
+nosave int    rsqgo_residue         = 2;      // Blood That Stays: All / Some / None (phase 1: the floor spots our drops leave; rings in phase 2)
 user   bool   rsqgo_drips           = true;   // Ceiling Drips (residue.zs DripsOn)
 user   bool   rsqgo_screen          = true;   // Screen Blood: BD's BloodSplasher splashes for THIS player (userinfo: the host reads each player's own)
-server int    rsqgo_platform        = 0;      // Platform: 0 PC, 1 Quest (picks the budget column below)
+nosave int    rsqgo_platform        = 0;      // Platform: 0 PC, 1 Quest (picks the budget column below)
 
 // ---- budgets (Test and Debug). Starting numbers from section 6, defaults from the owner's answers (Q2, Q3, Q5).
 // _all = PC at All, _some = PC at Some, _quest = Quest at All (Q3: "about a third" of PC; the design's Quest column).
 // Quest at Some is not set by the design: phase 2 derives it as _quest x _some / _all. None is 0 (puffs only).
 // Residue is never timed out (Q3): when a ring is full its OLDEST entry is recycled.
-server int    rsqgo_fly_all         = 192;    // live flying chunks
-server int    rsqgo_fly_some        = 96;
-server int    rsqgo_fly_quest       = 96;
-server int    rsqgo_floor_all       = 512;    // floor spots and pools kept (Q3: 512 on PC)
-server int    rsqgo_floor_some      = 192;
-server int    rsqgo_floor_quest     = 160;
-server int    rsqgo_floor_none_fade = 10;     // at None, a floor spot fades out after this many seconds
-server int    rsqgo_ceil_all        = 128;    // ceiling spots kept (Q3: 128 on PC)
-server int    rsqgo_ceil_some       = 48;
-server int    rsqgo_ceil_quest      = 48;
-server int    rsqgo_meat_all        = 160;    // landed meat and limbs kept (Q3: 160 on PC)
-server int    rsqgo_meat_some       = 64;
-server int    rsqgo_meat_quest      = 64;
-server bool   rsqgo_merge           = true;   // phase 2: nearby floor spots merge into one
-server bool   rsqgo_smear_all       = false;  // phase 2: boot smears for every player, not the first one seen
+nosave int    rsqgo_fly_all         = 192;    // live flying chunks
+nosave int    rsqgo_fly_some        = 96;
+nosave int    rsqgo_fly_quest       = 96;
+nosave int    rsqgo_floor_all       = 512;    // floor spots and pools kept (Q3: 512 on PC)
+nosave int    rsqgo_floor_some      = 192;
+nosave int    rsqgo_floor_quest     = 160;
+nosave int    rsqgo_floor_none_fade = 10;     // at None, a floor spot fades out after this many seconds
+nosave int    rsqgo_ceil_all        = 128;    // ceiling spots kept (Q3: 128 on PC)
+nosave int    rsqgo_ceil_some       = 48;
+nosave int    rsqgo_ceil_quest      = 48;
+nosave int    rsqgo_meat_all        = 160;    // landed meat and limbs kept (Q3: 160 on PC)
+nosave int    rsqgo_meat_some       = 64;
+nosave int    rsqgo_meat_quest      = 64;
+nosave bool   rsqgo_merge           = true;   // phase 2: nearby floor spots merge into one
+nosave bool   rsqgo_smear_all       = false;  // phase 2: boot smears for every player, not the first one seen
 // Blood Level: the Brutal Doom blood intensity a hit plays (BD_CheckBloodIntensity): 0-1 Low (LowBlood), 2 Normal (no
 // state change), 3 Lots, 4 Extreme, 5 Comical (BD's LotsOfBlood, AbsurdBlood and AnimuGore extras). BD's own option is
 // ignored on the owner's setup: with isrunningzandronum 1 the script reads BDCVarInfo[PlayerNumber()] from the blood, a
 // non-player (index -1, which reads 0), so BD plays LOW on every hit (Options.acs:430-446); the 2026-11-27 in-engine
 // gallery agrees. Owner 2026-11-27, told that: default Normal (2), more blood per hit than BD plays today, on purpose.
 // Server, because levels 3-5 also throw wall blood and meat (actors).
-server int    rsqgo_spray_level     = 2;
+nosave int    rsqgo_spray_level     = 2;
 // Live particles, as a percent of r_maxparticles (a user cvar, so this is too).
 user   int    rsqgo_part_all        = 50;
 user   int    rsqgo_part_some       = 25;
@@ -62,19 +67,19 @@ user   bool   rsqgo_guard_quest     = true;
 
 // ---- RSQ FX (Brutal Doom's non-gore visual spam; Gore/README.md "RSQ FX"). Phase 1: bullet impacts.
 // Server: the takeover decides which actors exist (bullet marks, BD's splash actors), so every machine must agree.
-server bool   rsqgo_fx_impacts      = true;   // Bullet Impacts: BD's RicoChet replayed from its own states (Off = BD's own)
-server int    rsqgo_fx_marks        = 512;    // bullet holes kept at once (BD keeps each 2000 tics, no cap); past it the oldest goes
+nosave bool   rsqgo_fx_impacts      = true;   // Bullet Impacts: BD's RicoChet replayed from its own states (Off = BD's own)
+nosave int    rsqgo_fx_marks        = 512;    // bullet holes kept at once (BD keeps each 2000 tics, no cap); past it the oldest goes
 // Phase 2: what decorations and pickups spawn for show (flares, sparks, smoke, torch flames), drawn only in sight.
-server bool   rsqgo_fx_decor        = true;   // Decorations: taken over (Off = BD's own actors)
-server int    rsqgo_fx_decor_dist   = 4096;   // Decoration Distance: farther than this (map units) from every player's eye a decoration's flares, sparks and flames are not made; 0 no limit
+nosave bool   rsqgo_fx_decor        = true;   // Decorations: taken over (Off = BD's own actors)
+nosave int    rsqgo_fx_decor_dist   = 4096;   // Decoration Distance: farther than this (map units) from every player's eye a decoration's flares, sparks and flames are not made; 0 no limit
 // Phase 3: BD's flame trails, sparks, smoke and debris in a fight that fly clear of their spawner, played as tracks
 // (rig-proven per class: tools/fx_combat_proof.txt; never culled by sight).
-server bool   rsqgo_fx_combat       = true;   // Fire And Smoke: taken over (Off = BD's own actors)
+nosave bool   rsqgo_fx_combat       = true;   // Fire And Smoke: taken over (Off = BD's own actors)
 
 // ---- Monster Rounds (zscript/rsqgo/rounds.zs; Gore/README.md "Monster Rounds"). Server: they decide actors.
-server bool   rsqgo_rounds          = true;   // Monster Rounds: BD's monster bullets fly on one trace a tic; BD's own bullet takes each one back for the hit (Off = BD's own the whole way)
-server int    rsqgo_rounds_near     = 448;    // within this of a player (map units) a bullet is BD's own, so ShieldSaw, Melee and Distance Grab see it spawn (their reaches are under 400)
-server bool   rsqgo_rounds_hitscans = true;   // Hitscans Become Rounds: a monster's hitscan flies as a visible round, NoMoreHitscans' way (Off = instant, as the engine)
-server int    rsqgo_rounds_hitscan_speed = 80; // their speed, units a tic (NoMoreHitscans' default 80; BD's own monster bullets fly 50)
+nosave bool   rsqgo_rounds          = true;   // Monster Rounds: BD's monster bullets fly on one trace a tic; BD's own bullet takes each one back for the hit (Off = BD's own the whole way)
+nosave int    rsqgo_rounds_near     = 448;    // within this of a player (map units) a bullet is BD's own, so ShieldSaw, Melee and Distance Grab see it spawn (their reaches are under 400)
+nosave bool   rsqgo_rounds_hitscans = true;   // Hitscans Become Rounds: a monster's hitscan flies as a visible round, NoMoreHitscans' way (Off = instant, as the engine)
+nosave int    rsqgo_rounds_hitscan_speed = 80; // their speed, units a tic (NoMoreHitscans' default 80; BD's own monster bullets fly 50)
 
-server noarchive bool rsqgo_debug   = false;  // console lines from the manager
+nosave noarchive bool rsqgo_debug   = false;  // console lines from the manager

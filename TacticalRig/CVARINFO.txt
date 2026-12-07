@@ -1,5 +1,8 @@
+// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and
+// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is
+// still kept in the config (its own section, so each starts once from its default). None kept server.
 // RSQ_TacticalRig. Almost all per player (user): the rig is read from your own hands, and the actions it sends are
-// applied the same on every machine. Three are server settings (the torso's fade, the helmet and its height); some are
+// applied the same on every machine. Three are nosave settings (the torso's fade, the helmet and its height; server until 2026-12-07, above); some are
 // nosave (internal state, not kept between sessions).
 user bool   rsqtr_on          = true;
 user bool   rsqtr_grip        = true;    // the grips draw and holster
@@ -98,9 +101,9 @@ user float rsqtr_vest_u     = -0.20;   // metres from your eyes down to its coll
 user float rsqtr_vest_f     = -0.04;   // metres forward of your eyes
 user float rsqtr_vest_size  = 1.0;
 user int   rsqtr_vest_low   = 35;      // health under which it breathes red
-server bool rsqtr_vest_fade = true;   // the torso fades as you look down (local look only)
-server bool rsqtr_helmet    = true;   // a helmet on your head with the marine torso (seen only in mirrors)
-server float rsqtr_helmet_u = 0.0;    // metres to raise (+) or lower (-) the helmet from where it rests on the torso
+nosave bool rsqtr_vest_fade = true;   // the torso fades as you look down (local look only)
+nosave bool rsqtr_helmet    = true;   // a helmet on your head with the marine torso (seen only in mirrors)
+nosave float rsqtr_helmet_u = 0.0;    // metres to raise (+) or lower (-) the helmet from where it rests on the torso
 user int    rsqtr_cfgver      = 0;       // settings version this machine has been moved to (internal)
 user int   rsqtr_swap        = 0;       // a gun in the hand at another gun's holster: that gun comes to the hand; yours goes 0 Into the Wheel (its own holster if it has one), 1 Takes That Holster (owner 11-12; Big Pass 5: Options revisits it)
 user bool  rsqtr_quickswap   = true;    // a gun in the hand at a full holster acts at once, a swap or a refusal (no Press Delay)

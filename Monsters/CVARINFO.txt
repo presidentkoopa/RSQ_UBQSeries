@@ -1,3 +1,7 @@
+// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and
+// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is
+// still kept in the config (its own section, so each starts once from its default). Kept server: rsq_mon_worldtier (game state:
+// RSQ Miniboss's Rank and Boss tier-up write it, and a savegame is meant to hold it, below).
 // =====================================================================
 // RSQ Monsters -- CVARINFO.
 // Every setting here is read by code in this pack or asked for by name by another series mod.
@@ -5,7 +9,8 @@
 // pages -- elites, reserve squads, health bars, No More Hitscans, spawn bands, the missile-rate floor,
 // summons pay, the debug hostile switch -- read by nothing, and their comments, are gone. A value saved
 // for one of them in an old config is ignored by the engine.)
-// Settings that change what spawns or how a monster fights are server settings: every machine does the same.
+// Settings that change what spawns or how a monster fights were server settings (every machine the same); nosave since
+// 2026-12-07 (above).
 // =====================================================================
 
 // ---- RSQ Monsters' page (Radiant Silvergun Options > RSQ Monsters) ---------------------------------
@@ -20,18 +25,18 @@
 //   3 ColorfulHell  Colourful Hell's colour tiers, capped per family below
 // Default 1 (owner 2026-11-13 19:30, kept by the revert of 11-15 17:32: "this will be our default monster set going
 // forward and we will use the CH stuff for encounters and minibosses n setpieces").
-server int rsq_monster_set = 1;
+nosave int rsq_monster_set = 1;
 
 // Where a miniboss fight's Boss and thralls come from; asked by RSQ Miniboss through RSQMN_RosterService "set.class".
 //   rsq_mon_bf_boss    0 Same as Monster Set (the map's own monsters), 1 ColorfulHell (an old 2 or 3: ColorfulHell)
 //   rsq_mon_bf_thralls 0 Same as Boss (a Brutal Doom or Vanilla Boss gets ColorfulHell thralls),
 //                      1 ColorfulHell, 4 Map's Own Monsters (an old 2 or 3: ColorfulHell)
-server int rsq_mon_bf_boss = 1;     // ColorfulHell (owner 11-13 19:30: "we will use the CH stuff for encounters and minibosses")
-server int rsq_mon_bf_thralls = 0;
+nosave int rsq_mon_bf_boss = 1;     // ColorfulHell (owner 11-13 19:30: "we will use the CH stuff for encounters and minibosses")
+nosave int rsq_mon_bf_thralls = 0;
 
 // On tier change (RS_Retier.FullHealth): 0 keep the share of health already lost, 1 full health on an instant change
 // only and the share on a flashed one (Hackfraud's rule), 2 always full health.
-server int rsq_mon_retier_health = 1;
+nosave int rsq_mon_retier_health = 1;
 
 // Brutal Doom's, XMVE's and plain Doom's monsters on the colour ladder, in place (RS_BDTier.zs; the rule is
 // design/BD_XMVE_TIERING.md), and the World Tier. rsq_mon_bdtier is the front page's "Tiers": off, the kits stand
@@ -40,26 +45,26 @@ server int rsq_mon_retier_health = 1;
 // one colour up. RSQ Miniboss raises it for a Boss won and lowers it for a Boss lost. A savegame holds it (QuestZDoom
 // keeps every server cvar in a save and puts it back on load), so loading a save brings back the World Tier it was made
 // at; a new game starts from this setting as it stands.
-server bool rsq_mon_bdtier = true;
+nosave bool rsq_mon_bdtier = true;
 server int  rsq_mon_worldtier = 1;
-server bool rsq_mon_bdtier_debug = false;    // RSBD log lines, for the rig
+nosave bool rsq_mon_bdtier_debug = false;    // RSBD log lines, for the rig
 // The painted colour art (RS_BDArt.zs; the art itself is pk3/RSQ_BDXMTiers_<Colour>.pk3, one per colour):
 // 1 a frame that has a painted copy in its colour is drawn from it, the rest keep the live tier tint; 0 the tint only.
-server bool rsq_mon_art = true;
-server bool rsq_mon_art_debug = false;       // RSART log lines: what the art driver draws and its time a tic
-server bool rsq_mon_plus_debug = false;      // RSPLUSEX log lines: the White Arch-vile EX's armour steal and its count (RS_PlusEX.zs)
+nosave bool rsq_mon_art = true;
+nosave bool rsq_mon_art_debug = false;       // RSART log lines: what the art driver draws and its time a tic
+nosave bool rsq_mon_plus_debug = false;      // RSPLUSEX log lines: the White Arch-vile EX's armour steal and its count (RS_PlusEX.zs)
 
 // Tier Icons Above Monsters: the tier's gem (sprites TI3R A-M, the series' style B icons, A = 1 Common .. M = 13 White)
 // floats up off each ColorfulHell monster (RS_ColorTierIconCH*, zombieman/RS_ZombiemanFX.zs) and each Brutal Doom /
 // XMVE monster on the ladder (RS_BDTier.zs). Colourful Hell's colour-blind aid; off by default, as Colourful Hell ships it.
-server int rs_ch_colorblind = 0;    // CH: CH_ColorBlind
+nosave int rs_ch_colorblind = 0;    // CH: CH_ColorBlind
 
 // A page row that stands for several of Colourful Hell's switches (the menu's RSQMNGroup writes them when picked,
 // RSQ_MonsterRows.zs; owner 11-16 09:58 "Build it as proposed"). Its default is Colourful Hell's.
 //   rsq_mon_ch_extras  Extra Colours: 0 Off, 1 On, 2 Half  (rs_ch_cyan / brown / abyss / fireblu / gray)
 // (The Drops row, rsq_mon_ch_drops, and the seven rs_ch_*drops settings it wrote are gone with Colourful Hell's drops:
 // owner 2026-11-27, "bits and rewards only".)
-server int rsq_mon_ch_extras = 0;
+nosave int rsq_mon_ch_extras = 0;
 
 // ---- Test and Debug rows ---------------------------------------------------------------------------
 
@@ -68,66 +73,66 @@ server int rsq_mon_ch_extras = 0;
 //   12 Black (boss)  13 White (boss)
 // 1 = Common only (close to vanilla). 13 = the full roster: the family goes back to its own dial and the rs_ch_* gates.
 // Applies to monsters not yet spawned. (No settings-version step: a cap saved above 1 before 11-11 caps by strength.)
-server bool rs_roster_enable = true;
-server int rs_roster_zombieman = 1;
-server int rs_roster_shotgunner = 1;
-server int rs_roster_chaingunner = 1;
-server int rs_roster_imp = 1;
-server int rs_roster_demon = 1;
-server int rs_roster_spectre = 1;
-server int rs_roster_cacodemon = 1;
-server int rs_roster_lostsoul = 1;
-server int rs_roster_painelemental = 1;
-server int rs_roster_hellknight = 1;
-server int rs_roster_baron = 1;
-server int rs_roster_revenant = 1;
-server int rs_roster_fatso = 1;
-server int rs_roster_arachnotron = 1;
-server int rs_roster_archvile = 1;
-server int rs_roster_cyberdemon = 1;
-server int rs_roster_mastermind = 1;
+nosave bool rs_roster_enable = true;
+nosave int rs_roster_zombieman = 1;
+nosave int rs_roster_shotgunner = 1;
+nosave int rs_roster_chaingunner = 1;
+nosave int rs_roster_imp = 1;
+nosave int rs_roster_demon = 1;
+nosave int rs_roster_spectre = 1;
+nosave int rs_roster_cacodemon = 1;
+nosave int rs_roster_lostsoul = 1;
+nosave int rs_roster_painelemental = 1;
+nosave int rs_roster_hellknight = 1;
+nosave int rs_roster_baron = 1;
+nosave int rs_roster_revenant = 1;
+nosave int rs_roster_fatso = 1;
+nosave int rs_roster_arachnotron = 1;
+nosave int rs_roster_archvile = 1;
+nosave int rs_roster_cyberdemon = 1;
+nosave int rs_roster_mastermind = 1;
 
 // Colourful Hell's own switches, one to one with its CVARINFO / CHSett.acs, rs_ch_ prefixed so loading the real
 // Colourful Hell alongside never defines one twice. Its own values and defaults.
 // The extra colours: 1 = off (CH's default; the spawn re-rolls into the ordinary set), any other value = on.
 // Brown, Cyan and Abyss also have 3 = half (half become the colour, half re-roll); FireBlu and Gray test 1 only.
-server int rs_ch_brown = 1;         // CH: CH_Brown        (1 off / 2 on / 3 half)
-server int rs_ch_cyan = 1;          // CH: CH_Cyan         (1 off / 2 on / 3 half)
-server int rs_ch_fireblu = 1;       // CH: CH_FireBLU      (1 off / else on)
-server int rs_ch_gray = 1;          // CH: CH_Gray         (1 off / else on)
-server int rs_ch_abyss = 1;         // CH: CH_Abyss        (1 off / 2 on / 3 half)
+nosave int rs_ch_brown = 1;         // CH: CH_Brown        (1 off / 2 on / 3 half)
+nosave int rs_ch_cyan = 1;          // CH: CH_Cyan         (1 off / 2 on / 3 half)
+nosave int rs_ch_fireblu = 1;       // CH: CH_FireBLU      (1 off / else on)
+nosave int rs_ch_gray = 1;          // CH: CH_Gray         (1 off / else on)
+nosave int rs_ch_abyss = 1;         // CH: CH_Abyss        (1 off / 2 on / 3 half)
 // The boss gates: 1 = the boss spawns (CH's default); else Black becomes Red, White becomes Black.
-server int rs_ch_blackboss = 1;     // CH: CH_BlackBoss
-server int rs_ch_whiteboss = 1;     // CH: CH_WhiteBoss
+nosave int rs_ch_blackboss = 1;     // CH: CH_BlackBoss
+nosave int rs_ch_whiteboss = 1;     // CH: CH_WhiteBoss
 // The EX roll, read inside the boss gate (Black; White for the Shotgunner and the Lost Soul) and by "set.class.ex":
 // 1 = 24 in 256 of those bosses are EX, 2 = half, 3 = always, any other value (CH's menu uses 4) = never.
-server int rs_ch_exboss = 1;        // CH: CH_EXBoss
+nosave int rs_ch_exboss = 1;        // CH: CH_EXBoss
 // 1 = markers on Abyss projectiles.
-server int rs_ch_abyssmark = 0;     // CH: CH_AbyssMark
+nosave int rs_ch_abyssmark = 0;     // CH: CH_AbyssMark
 // 1 = the Cyan Shotgunner does not jump-dodge (CH's default 0 = it dodges).
-server int rs_ch_cyanbounce = 0;    // CH: CH_CyanBounce
+nosave int rs_ch_cyanbounce = 0;    // CH: CH_CyanBounce
 // 1 = the Green Hell Knight fires the plain combo instead of its lead-predicted shot (CH's default 0 = lead).
-server int rs_ch_intercept = 0;     // CH: CH_Intercept
+nosave int rs_ch_intercept = 0;     // CH: CH_Intercept
 // The Red Baron's form (CH_Red reads it): 1 = the Power Baron of Red (CH's default).
-server int rs_ch_nerfredboss = 1;   // CH: CH_NerfRedBoss
+nosave int rs_ch_nerfredboss = 1;   // CH: CH_NerfRedBoss
 // The Orange Revenant's variant: 1 and 2 pick different speed / translation scripts (CH's default 0).
-server int rs_ch_yellowrev = 0;     // CH: CH_YellowRev
+nosave int rs_ch_yellowrev = 0;     // CH: CH_YellowRev
 // 1 = the Cyberdemon's rocket deals Normal damage instead of its own type (CH's default 1).
-server int rs_ch_rawket = 1;        // CH: CH_Rawket
+nosave int rs_ch_rawket = 1;        // CH: CH_Rawket
 
 // ---- Test and Debug (Monster Diagnostics, RS_Diagnostics.zs) --------------------------------------
 // 1 = a monster the page spawns acts at once; 0 = it stands dormant until WAKE.
-server bool rs_mon_dbg_hostile = false;
+nosave bool rs_mon_dbg_hostile = false;
 // The family the Monster Diagnostics rows spawn: RS_TierLadder's numbers, 0 Chaingunner 1 Revenant 2 Mancubus 3 Arch-Vile
 // 4 Baron 5 Lost Soul 6 Pain Elemental 7 Cyberdemon 8 Spider Mastermind 9 Demon 10 Cacodemon 11 Hell Knight
 // 12 Arachnotron 13 Imp 14 Shotgunner 15 Spectre 16 Zombieman.
-server int rsq_mon_dbg_family = 0;
+nosave int rsq_mon_dbg_family = 0;
 // ---- Performance trims (owner 2026-12-03, TestRig/proftool/DECISIONS_2026-11-27.md #38, #39, #40, #41, #43). Each one on
 // by default; off, that effect is exactly as Colourful Hell made it. None changes damage, timing or what a monster does.
-server bool rsq_mon_trim_penta = true;      // the pentagram's fires: one actor a line runs the fires (the same blasts), drawn as VisualThinkers
-server bool rsq_mon_trim_vileeyes = true;   // the Black Arch-vile's eyes puff their motes themselves (no dummy actor a tic)
-server bool rsq_mon_trim_stracer = true;    // the floor tracers' fire puffs: one every other tic
-server bool rsq_mon_trim_volcano = true;    // the volcano balls' smoke: one every 4 tics, not 2
-server bool rsq_mon_trim_frostwing = true;  // the Cyan Baron's wing feathers: half of them each step, in turn
-server bool rsq_mon_trim_splash = true;     // the walking Abyss monsters' splashes: 1 or 2 a walk cycle
-server bool rsq_mon_trim_dirt = true;       // the hidden Deep Tentacle throws its dirt once, not every 10 tics it waits
+nosave bool rsq_mon_trim_penta = true;      // the pentagram's fires: one actor a line runs the fires (the same blasts), drawn as VisualThinkers
+nosave bool rsq_mon_trim_vileeyes = true;   // the Black Arch-vile's eyes puff their motes themselves (no dummy actor a tic)
+nosave bool rsq_mon_trim_stracer = true;    // the floor tracers' fire puffs: one every other tic
+nosave bool rsq_mon_trim_volcano = true;    // the volcano balls' smoke: one every 4 tics, not 2
+nosave bool rsq_mon_trim_frostwing = true;  // the Cyan Baron's wing feathers: half of them each step, in turn
+nosave bool rsq_mon_trim_splash = true;     // the walking Abyss monsters' splashes: 1 or 2 a walk cycle
+nosave bool rsq_mon_trim_dirt = true;       // the hidden Deep Tentacle throws its dirt once, not every 10 tics it waits

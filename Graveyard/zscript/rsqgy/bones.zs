@@ -317,8 +317,7 @@ class gy_BonesReplacer : StaticEventHandler
 		if (from < 1) MoveChance();
 		ver.SetInt(CFG_VERSION);
 	}
-	// gy_bones_chance is a server setting: a saved game keeps its own and loading it puts that one back, so a game saved
-	// before generation 1 is moved the same way when it loads (gy_BonesHandler.WorldLoaded)
+	// the config's saved 50 (gy_bones_chance is nosave since 2026-12-07: a savegame no longer carries it)
 	static void MoveChance()
 	{
 		let ch = CVar.FindCVar("gy_bones_chance");
@@ -390,10 +389,10 @@ class gy_BonesHandler : EventHandler
 	                            // death before the wait is the Spider Mastermind's, 135 tics
 	int cfgSeen;                // the settings generation this game was saved under (in the save; 0 in a game saved before 11-27)
 
-	// a game saved before settings generation 1 puts back its own Rise Chance when it loads: its 50 moves to 15, once
+	// Rise Chance is nosave since 2026-12-07 (cvarinfo.txt: a savegame put the saved settings back on every load): a save no
+	// longer carries it, so a load brings no old 50 back and nothing is moved here (moving it would undo a 50 set on the menu)
 	override void WorldLoaded(WorldEvent e)
 	{
-		if (e.IsSaveGame && cfgSeen < gy_BonesReplacer.CFG_VERSION) gy_BonesReplacer.MoveChance();
 		cfgSeen = gy_BonesReplacer.CFG_VERSION;
 	}
 

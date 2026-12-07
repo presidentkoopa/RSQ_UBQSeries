@@ -26,6 +26,9 @@ if PIN != 'live':
         _tar = subprocess.check_output(['git', '-C', SERIES, 'archive', PIN, 'Grenade', 'DistanceGrab'])
         tarfile.open(fileobj=io.BytesIO(_tar)).extractall(_cache)
     SERIES = _cache
+NOSAVE_HDR = ('// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and\n' +
+              "// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is\n" +
+              '// still kept in the config (its own section, so each starts once from its default). None kept server.\n')	# the CVARINFO header line the nosave pass adds
 GN = os.path.join(SERIES, 'Grenade')
 DG = os.path.join(SERIES, 'DistanceGrab')
 
@@ -67,6 +70,10 @@ def grenade(tree):
     # the frag only (owner: "don't give them the fancy alt fires"): no kinds, alt fire changes nothing
     cv = re.sub(r'(?m)^(\s*\w+\s+(?:noarchive\s+)?int\s+rsqb_gn_kinds_free\s*=\s*)\d+', r'\g<1>0', cv)
     cv = re.sub(r'(?m)^(\s*\w+\s+(?:noarchive\s+)?bool\s+rsqb_gn_kind_alt\s*=\s*)\w+', r'\g<1>false', cv)
+    # owner 2026-12-07 ("options reverted on every load"): a savegame carries server cvars and loading it put the saved
+    # values back, a death's reload included. The settings are nosave: kept through a load, still in the config.
+    cv = re.sub(r'(?m)^([ \t]*)server(\s)', r'\1nosave\2', cv)
+    cv = NOSAVE_HDR + cv
     kc = ('// the weapon sets\' basic grenade (tools/lib/basics.py): RSQ Grenade\'s Quick Grenade\n'
           'alias rsqb_gn_quickthrow "netevent rsqb_gn_quick"\naddkeysection "Grenade" RSQBGrenade\naddmenukey "Quick Grenade" rsqb_gn_quickthrow\n')
     sn = open(os.path.join(GN, 'SNDINFO.txt'), encoding='latin-1').read()
