@@ -3,8 +3,9 @@
 // carries its value and loading the save puts it back (rig l6_savecv: Thralls set to 7 in the menu, a save made at 5
 // loaded, Thralls read 5 again). So a setting changed in the menu was undone by the next load, a death's reload included.
 // nosave keeps the menu's value through every load and is still written to the config (rig l6_nosave), and play code
-// reads it as before (CVar.FindCVar). Kept server: game state and the rows other lanes own (rsqmb_rank itself, the kiosk's,
-// rsqmb_tierup, rsqmb_ex_force). The config keeps a nosave cvar in its own section, so a value saved under the old
+// reads it as before (CVar.FindCVar). Kept server: game state (rsqmb_rank itself,
+// rsqmb_tierup, rsqmb_ex_force); the kiosk's settings went nosave too (owner 2026-12-07 08:49: yes; no play code writes
+// one). The config keeps a nosave cvar in its own section, so a value saved under the old
 // scope is not carried over: each changed setting starts once from its default.
 nosave bool   rsqmb_enabled       = true;   // BOSSFIGHTS: the meter fills and a called-in miniboss fight arrives (bossfight.zs)
 nosave float  rsqmb_bf_speed      = 1.0;    // Meter Speed: x on everything that fills the meter
@@ -85,17 +86,17 @@ user bool     rsqmb_wristcard     = true;   // Start Fight Card (owner 11-12; in
 nosave int    rsqmb_champ_was     = -2;     // Champions' own Override Chance while an arrival forces it to 256 (bossfight.zs ChampForce); -2: not held. nosave as champion_OverrideChance is, so the two never part over a load (handler.zs ChampGuard)
 // THE BOSS KIOSK (design/KIOSK.md, owner 2026-11-16; kiosk.zs): a Boss win drops it in place of its one legendary weapon
 // (with BD22 VR Reloaded and LegenDoom, and RSQ Score's gold); three legendaries priced in gold, LUCKY for a Score life.
-server bool   rsqmb_kiosk          = true;   // Boss Kiosk
-server float  rsqmb_kiosk_range    = 3.0;    // Kiosk Range: metres from it that it opens within
-server float  rsqmb_kiosk_wait     = 2.0;    // Kiosk Wait: seconds you stand still before it opens
-server int    rsqmb_kiosk_price_common   = 150;   // the gold a Common offer costs
-server int    rsqmb_kiosk_price_uncommon = 250;   // an Uncommon
-server int    rsqmb_kiosk_price_rare     = 500;   // a Rare
-server int    rsqmb_kiosk_price_epic     = 900;   // an Epic
-server bool   rsqmb_kiosk_log      = false;  // Kiosk Log: the drop, opening, every purchase, LUCKY and refusal, and the gold earned since the last Boss win
-server float  rsqmb_kiosk_repair_per = 1.0;   // REPAIR (with RSQ Gun Cards' Weapon Condition): gold a missing condition point, over every gun carried
-server int    rsqmb_kiosk_repair_min = 10;    // REPAIR: the least a repair costs
-server int    rsqmb_kiosk_choices  = 3;      // Kiosk Choices (owner 2026-12-07 08:46): how many different guns a kiosk offers, one effect each (1 to 3; a Big Boss's five at 3)
+nosave bool   rsqmb_kiosk          = true;   // Boss Kiosk
+nosave float  rsqmb_kiosk_range    = 3.0;    // Kiosk Range: metres from it that it opens within
+nosave float  rsqmb_kiosk_wait     = 2.0;    // Kiosk Wait: seconds you stand still before it opens
+nosave int    rsqmb_kiosk_price_common   = 150;   // the gold a Common offer costs
+nosave int    rsqmb_kiosk_price_uncommon = 250;   // an Uncommon
+nosave int    rsqmb_kiosk_price_rare     = 500;   // a Rare
+nosave int    rsqmb_kiosk_price_epic     = 900;   // an Epic
+nosave bool   rsqmb_kiosk_log      = false;  // Kiosk Log: the drop, opening, every purchase, LUCKY and refusal, and the gold earned since the last Boss win
+nosave float  rsqmb_kiosk_repair_per = 1.0;   // REPAIR (with RSQ Gun Cards' Weapon Condition): gold a missing condition point, over every gun carried
+nosave int    rsqmb_kiosk_repair_min = 10;    // REPAIR: the least a repair costs
+nosave int    rsqmb_kiosk_choices  = 3;      // Kiosk Choices (owner 2026-12-07 08:46): how many different guns a kiosk offers, one effect each (1 to 3; a Big Boss's five at 3)
 // THE BIG BOSS (owner 2026-11-16 08:40; bigboss.zs, design/BIG_BOSS.md): the Big Boss bar beside the Boss meter fills 25% for
 // every Boss won; full, an EX-tier monster of RSQ Monsters comes with thralls (the Boss fight's machinery: called in, or by
 // itself after Arrives By Itself), and its kiosk has five offers, all Epic.
@@ -282,7 +283,7 @@ nosave noarchive int champion_debug_forced		= -1;
 // ---- Performance trims (owner 2026-12-03, TestRig/proftool/DECISIONS_2026-11-27.md #49, #51, #53-#57). Each one on by
 // default; off, that effect is exactly as it was. None changes damage, timing or what a monster does; none is seen.
 nosave bool rsqmb_trim_pentagram = true;   // LegenDoom Lite's pentagram: drawn every other tic, each mote shown two tics
-server bool rsqmb_trim_kiosk = true;       // the kiosk rebuilds only the counter line that changed
+nosave bool rsqmb_trim_kiosk = true;       // the kiosk rebuilds only the counter line that changed
 nosave bool rsqmb_trim_ghosts = true;      // LegenDoom Lite's red afterimage not made in the tics Boss Effects Light hides it
 nosave bool rsqmb_trim_alternator = true;  // LegenDoom Lite's afterimage alternator as a field, not an item given and taken
 nosave bool rsqmb_trim_beads = true;       // the thrall trails' beads as pooled VisualThinkers, not actors warped each tic
