@@ -1,9 +1,9 @@
 # ATTIC: removed docs (history, NOT instructions)
 
 These files were taken out of the tree because the code had moved past them. Do not follow them.
-Read one only to learn history: `git fetch origin attic/2026-12-07` then `git show origin/attic/2026-12-07:<path>`
+Read one only to learn history: `git show 64147a36e4:<path>` (the commit just before the removal; it is in this branch's history)
 
-## 2026-12-07 (branch `attic/2026-12-07`, from 64147a36e4)
+## 2026-12-07 (from 64147a36e4)
 
 - `BUGS_0.99a.md` (157 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 10 agent-steering lines
 - `BUGS_0.99a_STATUS.md` (67 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 6 agent-steering lines
