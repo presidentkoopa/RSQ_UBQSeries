@@ -1,6 +1,11 @@
 // Gun Bonsai VR / Offhand Patch -- added cvars.
 // These are additions only; every stock bonsai_* cvar is untouched and still
 // lives in Gun Bonsai's own CVARINFO.
+// SCOPE: settings are `nosave` (owner 2026-12-07: options reverted on every load). A `server` cvar is game state: a
+// savegame carries its value and loading the save put it back, so a menu change was undone by the next load, a death's
+// reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
+// it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
+// rsq_ui_cfgver and the rsq_ui_saved_* shadows go nosave with what they track (rsq_ui_skin; RS Score's and Brutal Doom's user cvars), so a load can never part them.
 
 // Draw a HUD for each hand instead of a single one.
 // Mainhand goes top-right, offhand top-left (reflected for a left-hander:
@@ -63,13 +68,13 @@ user bool rsqgb_ld_row = true;
 // 1 On = the recreation of the owner's mockups (the status screen, the level-up cards, the bottom row, the XP bars'
 // breathing), 0 Off = Gun Bonsai's own screens and gauges. The name is the old Screen Skin's, so a saved value carries:
 // settings version 1 (rsq_ui_cfgver) turns every saved look (Gun Bonsai 0, Hex Rail 2, Terminal 3) into On.
-server int rsq_ui_skin = 1;
-server int rsq_ui_cfgver = 0;
+nosave int rsq_ui_skin = 1;
+nosave int rsq_ui_cfgver = 0;
 // The screens: HUD inset (fraction of each side kept clear, for the headset's edge of view),
 // HUD size, and the bottom row (per-hand ammo, health, face, armour).
-server float rsq_ui_inset = 0.04;
-server float rsq_ui_hud_scale = 1.5;   // 1.5 from 11-03: 1.0 read too small in the headset
-server bool rsq_ui_bottom = true;
+nosave float rsq_ui_inset = 0.04;
+nosave float rsq_ui_hud_scale = 1.5;   // 1.5 from 11-03: 1.0 read too small in the headset
+nosave bool rsq_ui_bottom = true;
 // What the skins changed in other mods' user cvars, to put back on skin 0 (-1 = nothing saved).
-server int rsq_ui_saved_scorehide = -1;
-server int rsq_ui_saved_sbartype = -1;
+nosave int rsq_ui_saved_scorehide = -1;
+nosave int rsq_ui_saved_sbartype = -1;
