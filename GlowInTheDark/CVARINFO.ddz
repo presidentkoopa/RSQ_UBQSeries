@@ -4,14 +4,19 @@
 // Original: DarkDoomZ (C) 2018 Sterling Parker (Caligari87), zlib licence (DarkDoomZ/license.md in this pk3).
 //
 // NOTE: GZDoom/QuestZDoom 17.3 stop with "cvar 'ddz_mode' already exists" when two pk3s both define these. So the
+// SCOPE: settings are `nosave` (owner 2026-12-07: options reverted on every load). A `server` cvar is game state: a
+// savegame carries its value and loading the save put it back, so a menu change was undone by the next load, a death's
+// reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
+// it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
+// RSQ Glow In The Dark (2026-12-07): DarkDoomZ's own were server; nosave here, its names, types and defaults unchanged.
 // separate darkdoomz.pk3 must NOT be loaded together with RSQ_GlowInTheDark.pk3 (GITD carries DarkDoomZ now).
 
-server int ddz_mode = 2;
-server int ddz_preset = 3;
-server int ddz_pregain = 0;
-server int ddz_postgain = 0;
-server float ddz_skymode = 1.0;
-server int ddz_fog = 0;
-server int ddz_minlight = 0;
-server bool ddz_lighting = true;
+nosave int ddz_mode = 2;
+nosave int ddz_preset = 3;
+nosave int ddz_pregain = 0;
+nosave int ddz_postgain = 0;
+nosave float ddz_skymode = 1.0;
+nosave int ddz_fog = 0;
+nosave int ddz_minlight = 0;
+nosave bool ddz_lighting = true;
 

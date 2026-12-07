@@ -752,8 +752,23 @@ class RSQGD_Handler : EventHandler
 		for (int i = 0; i < last0.Size(); i++) { last0[i] = NOWRITE; last1[i] = NOWRITE; }
 		dirty = true;
 		cursor = 0;
+		LoadSquareDropDark();
 		RestoreDarkDoomZ();
 		darkened = false;
+	}
+
+	// THE DROP DARKNESS'S HOLD OVER A LOAD (2026-12-07). ddz_mode and rsqgd_ddz_mode_saved are nosave now (CVARINFO: a menu
+	// setting survives a load) and move together, while ddzModeHeld / ddzModeSaved come back with this handler from the
+	// save. A save made while the hold was on, loaded after it had ended, would part them: held, with the player's own mode
+	// live and nothing kept (and a mode he chose since put back over by the saved one at the window's end). So: a hold the
+	// cvars still show keeps the cvars' own kept mode; one they do not is let go (DropDark takes it again from the live
+	// mode, if the window is still on). The post-gain needs nothing here: darkened = false re-takes it the same way.
+	void LoadSquareDropDark()
+	{
+		if (!ddzModeHeld) return;
+		let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
+		if (ds && ds.GetInt() != -9999) { int v = ds.GetInt(); ddzModeSaved = (v >= 0 && v <= 12) ? v : 2; return; }
+		ddzModeHeld = false;
 	}
 
 	override void PlayerDied(PlayerEvent e)
