@@ -3,6 +3,18 @@
 These files were taken out of the tree because the code had moved past them. Do not follow them.
 Read one only to learn history: `git show 64147a36e4:<path>` (the commit just before the removal; it is in this branch's history)
 
+
+## 2026-12-07, root docs (from 123a60b53e)
+
+Read with `git show 123a60b53e:<path>`.- `BUGFIX_REVIEW_2026-11-16.md` (422 lines, last changed 2026-12-03): a bug snapshot; the code has moved past it (owner 2026-12-07: remove stale docs)
+- `BUGS_1.0.md` (57 lines, last changed 2026-12-03): a bug snapshot; the code has moved past it (owner 2026-12-07: remove stale docs)
+- `BUGS_1.0_STATUS.md` (73 lines, last changed 2026-12-03): a bug snapshot; the code has moved past it (owner 2026-12-07: remove stale docs)
+- `GBOVR_SWARM_HANDOFF.md` (273 lines, last changed 2026-12-03): a lane handoff; the code has moved past it (owner 2026-12-07: remove stale docs)
+- `MENU_PASS_BRIEF.md` (60 lines, last changed 2026-12-03): a one-off brief, superseded by design/MENU_STANDARD.md; the code has moved past it (owner 2026-12-07: remove stale docs)
+- `NEXT_PLAN_2026-11-03.md` (170 lines, last changed 2026-12-03): a dated plan; the code has moved past it (owner 2026-12-07: remove stale docs)
+- `PICKS_2026-10-31.md` (58 lines, last changed 2026-12-03): a dated plan; the code has moved past it (owner 2026-12-07: remove stale docs)
+- `SCORE_SWARM_HANDOFF.md` (96 lines, last changed 2026-12-03): a lane handoff; the code has moved past it (owner 2026-12-07: remove stale docs)
+
 ## 2026-12-07 (from 64147a36e4)
 
 - `BUGS_0.99a.md` (157 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 10 agent-steering lines
