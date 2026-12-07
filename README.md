@@ -55,7 +55,7 @@ with nearly two dozen modular aspects of itself.
 
 <a name="in-short"></a><img src="design/readme_art/h_in_short.gif" alt="In short" height="44">
 
-An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 0.9.3 version of [LED GNRC Weapon Set VR Reloaded](weaponsets/GNRC_Reloaded/) for those who prefer a less Brutal Experience.
+An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 0.9.3 version of [LED GNRC Weapon Set VR Reloaded](weaponsets/GNRC_Reloaded/) and a 1.0.1 version of [Weapons of Saturn VR Reloaded](weaponsets/WoS_Reloaded/) for those who prefer a less Brutal Experience.
 
 All of Brutal Doom's monsters, as well as the community-developed XMVE add-on, have been colored and tiered in a way which allows them to present a larger or smaller challenge depending on how you play.
 
