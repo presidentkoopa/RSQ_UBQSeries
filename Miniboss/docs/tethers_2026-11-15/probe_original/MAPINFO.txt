@@ -1,4 +1,0 @@
-GameInfo
-{
-	AddEventHandlers = "OGP_Probe"
-}

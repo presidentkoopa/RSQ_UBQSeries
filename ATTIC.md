@@ -4,6 +4,28 @@ These files were taken out of the tree because the code had moved past them. Do 
 Read one only to learn history: `git show 64147a36e4:<path>` (the commit just before the removal; it is in this branch's history)
 
 
+## 2026-12-07, uncited rig evidence and the wheel's work queue (from eb3f21e976)
+
+Read with `git show eb3f21e976:<path>` (a folder: `git ls-tree -r --name-only eb3f21e976 <folder>`, then each file).
+
+- `Wheel/WHEEL_WORK_QUEUE.md` (63 lines, last changed 2026-10-30): items 1 and 3 are done in code, and the owner dropped item 2 (the star chart and hex redesign): "wheel is fine as it is" (owner 2026-12-07). Code comments in Wheel still cite its item numbers
+- `Graveyard/tools/rigtest/evidence_1106/` (4 files, last changed 2026-11-07): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Grenade/docs/rig_2026-11-03/` (32 files, last changed 2026-11-04): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `GunBonsaiOffhandVR/docs/rig_2026-11-16_bugfix/` (2 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Miniboss/docs/rig_2026-11-16_fix_mbgcgd/` (3 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Miniboss/docs/rig_2026-11-16_words_toasts/` (5 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Miniboss/docs/startfight_2026-11-15/` (3 files, last changed 2026-11-15): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Miniboss/docs/tethers_2026-11-15/` (11 files, last changed 2026-11-15): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Miniboss/docs/tierup_2026-11-15/` (3 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Monsters/docs/rig_2026-11-16_bugfix/` (7 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Monsters/docs/rig_2026-11-16_flash/` (5 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `QuestSaber/docs/hilthand/rig_1103/` (3 files, last changed 2026-11-04): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `SlowMo/docs/rig_2026-11-16_revive_chip/` (3 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `SlowMo/docs/rig_2026-11-16_slowfx/` (11 files, last changed 2026-11-16): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `TacticalRig/docs/rig_2026-11-23_chest/` (1 file, last changed 2026-11-23): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Whip/tools/rigtest/evidence_1103_holster/` (4 files, last changed 2026-11-04): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+- `Whip/tools/rigtest/evidence_1113/` (14 files, last changed 2026-11-13): dated rig evidence; nothing in the repo cites the folder or any file in it (owner 2026-12-07: attic the uncited dated rig-evidence folders)
+
 ## 2026-12-07, mod folders and GBOVR_TREES.md (from b73d810dc4)
 
 Read with `git show b73d810dc4:<path>`.
