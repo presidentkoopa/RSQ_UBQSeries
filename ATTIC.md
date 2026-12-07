@@ -1,0 +1,72 @@
+# ATTIC: removed docs (history, NOT instructions)
+
+These files were taken out of the tree because the code had moved past them. Do not follow them.
+Read one only to learn history: `git fetch origin attic/2026-12-07` then `git show origin/attic/2026-12-07:<path>`
+
+## 2026-12-07 (branch `attic/2026-12-07`, from 64147a36e4)
+
+- `BUGS_0.99a.md` (157 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 10 agent-steering lines
+- `BUGS_0.99a_STATUS.md` (67 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 6 agent-steering lines
+- `DistanceGrab/docs/PORT_SCOPE.md` (209 lines): 23 days old; 360 code commits since it changed; 12/19 referenced files gone; 5 agent-steering lines
+- `Graveyard/tools/rigtest/evidence_1111/log_GA2.txt` (70 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 29/31 referenced files gone
+- `Grenade/docs/ENEMY_GRENADES_SCOPE.md` (183 lines): 23 days old; 360 code commits since it changed; 4/6 referenced files gone; 5 agent-steering lines
+- `GunCards/docs/modelcard/20261115_full_move_framecount_and_logs.txt` (55 lines): snapshot-type name; 22 days old; 356 code commits since it changed; 1 referenced files gone
+- `GunCards/docs/modelcard/20261115_modelcard_framecount_and_logs.txt` (48 lines): snapshot-type name; 22 days old; 357 code commits since it changed; 1 referenced files gone
+- `LOCAL_AGENT_HANDOFF.md` (229 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 3 referenced files gone; 19 agent-steering lines
+- `LaserSight/docs/HANDOFF_2026-10-26.md` (170 lines): dated filename (a snapshot); snapshot-type name; 23 days old; 360 code commits since it changed; 6 agent-steering lines
+- `Melee/docs/OFFHAND_SWING_AUDIT_2026-11-03.md` (210 lines): dated filename (a snapshot); 23 days old; 360 code commits since it changed; 10/17 referenced files gone; 14 agent-steering lines
+- `Miniboss/docs/HANDOFF_2026-10-27.md` (25 lines): dated filename (a snapshot); snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `Miniboss/docs/HANDOFF_2026-11-09_REWORK.md` (62 lines): dated filename (a snapshot); snapshot-type name; 23 days old; 360 code commits since it changed; 2 referenced files gone
+- `QuestSaber/docs/HANDOFF_polish.md` (229 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 7 agent-steering lines
+- `SlowMo/docs/HANDOFF_2026-10-26.md` (211 lines): dated filename (a snapshot); snapshot-type name; 23 days old; 360 code commits since it changed
+- `TacticalRig/tools/rigtest/axeswitch/evidence/axs1_log.txt` (298 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 5 agent-steering lines
+- `TacticalRig/tools/rigtest/axeswitch/evidence/axs2_log.txt` (405 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 5 agent-steering lines
+- `design/CORRUPTION_CARDS_STUDY.md` (199 lines): 23 days old; 360 code commits since it changed; 1/3 referenced files gone; 6 agent-steering lines
+- `design/HANDOFF_ARCADE_DESIGNER.md` (109 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 11 agent-steering lines
+- `design/HANDOFF_SESSION_2026-11-09_evening.md` (40 lines): dated filename (a snapshot); snapshot-type name; 23 days old; 360 code commits since it changed
+- `design/HANDOFF_SESSION_2026-11-13_bdtier.md` (158 lines): dated filename (a snapshot); snapshot-type name; 23 days old; 360 code commits since it changed; 2 referenced files gone; 15 agent-steering lines
+- `design/HANDOFF_SESSION_2026-11-23.md` (168 lines): dated filename (a snapshot); snapshot-type name; 203 code commits since it changed; 4/5 referenced files gone; 13 agent-steering lines
+- `design/HANDOFF_SESSION_2026-11-25.md` (34 lines): dated filename (a snapshot); snapshot-type name; 131 code commits since it changed
+- `design/RSMONSTERS_SCORE_GBOVR_STUDY.md` (218 lines): 23 days old; 360 code commits since it changed; 5/10 referenced files gone; 6 agent-steering lines
+- `design/UNIFY_STUDY.md` (225 lines): 23 days old; 360 code commits since it changed; 9/25 referenced files gone; 9 agent-steering lines
+- `design/rigtest_2026-11-10/RESULTS_P4.md` (38 lines): 23 days old; 360 code commits since it changed; 3/10 referenced files gone; 5 agent-steering lines
+- `design/rigtest_2026-11-10/evidence/BINDWHIP_leash_log.txt` (933 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 933 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/FIX_A_log.txt` (1133 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 1133 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/FIX_B_log.txt` (1856 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 58/60 referenced files gone; 1856 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/FIX_C_log.txt` (1172 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 1172 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/FIX_D_log.txt` (1156 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 1156 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/FIX_E_log.txt` (1165 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 1165 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/L1_log.txt` (1117 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone; 1117 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/L2_log.txt` (118 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `design/rigtest_2026-11-10/evidence/L2b_log.txt` (134 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `design/rigtest_2026-11-10/evidence/L4b_log.txt` (27 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `design/rigtest_2026-11-10/evidence/L5_log.txt` (106 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `design/rigtest_2026-11-10/evidence/L6_log.txt` (29 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `design/rigtest_2026-11-10/evidence/L9_log.txt` (1235 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 1235 lines (append-only log?); 7 agent-steering lines
+- `design/rigtest_2026-11-10/evidence/MB_TIER_loadcheck.txt` (1088 lines): 23 days old; 360 code commits since it changed; 56/58 referenced files gone; 1088 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P1_A_log.txt` (972 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 56/58 referenced files gone; 972 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P1_B_log.txt` (3183 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 56/58 referenced files gone; 3183 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P1_C_log.txt` (1014 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 56/58 referenced files gone; 1014 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P1_D_log.txt` (1109 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 56/58 referenced files gone; 1109 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P1_E_log.txt` (1047 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 1047 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P1_F_log.txt` (1159 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 1159 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P2A_log.txt` (749 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 22/22 referenced files gone
+- `design/rigtest_2026-11-10/evidence/P2B_log.txt` (676 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 22/22 referenced files gone
+- `design/rigtest_2026-11-10/evidence/P2C_log.txt` (673 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 22/22 referenced files gone
+- `design/rigtest_2026-11-10/evidence/P2D_log.txt` (674 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 22/22 referenced files gone
+- `design/rigtest_2026-11-10/evidence/P2E_log.txt` (672 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 22/22 referenced files gone
+- `design/rigtest_2026-11-10/evidence/P2F_log.txt` (652 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 22/22 referenced files gone
+- `design/rigtest_2026-11-10/evidence/P2G_log.txt` (628 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 22/22 referenced files gone
+- `design/rigtest_2026-11-10/evidence/P3A_log.txt` (2187 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 58/60 referenced files gone; 2187 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P3B_log.txt` (1768 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 58/60 referenced files gone; 1768 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P3C_log.txt` (1739 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 58/60 referenced files gone; 1739 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P3D_log.txt` (1379 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 61/63 referenced files gone; 1379 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P4_A_log.txt` (1335 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 58/60 referenced files gone; 1335 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P4_B_log.txt` (1221 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 58/60 referenced files gone; 1221 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P4_N2_after_fix_log.txt` (2168 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 2168 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/P4_N2_before_fix_log.txt` (2104 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 57/59 referenced files gone; 2104 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/PERKS_leash_bowl_heavy_log.txt` (830 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 830 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/PERKS_leash_light_log.txt` (860 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 860 lines (append-only log?)
+- `design/rigtest_2026-11-10/evidence/R1_B_log.txt` (282 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `design/rigtest_2026-11-10/evidence/R1_HUD11A_log.txt` (116 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 1 referenced files gone
+- `design/rigtest_2026-11-10/evidence/RUMBLE_SM_log.txt` (1111 lines): snapshot-type name; 23 days old; 360 code commits since it changed; 56/58 referenced files gone; 1111 lines (append-only log?)
