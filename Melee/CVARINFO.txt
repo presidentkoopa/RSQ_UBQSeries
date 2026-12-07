@@ -11,6 +11,8 @@
 nosave bool  rsqml_slappers = false;
 // (Start With Melee Hands, rsqml_gloves, went 2026-12-07: unread since the owner's 2026-11-24 "I ONLY NEED ONE SET OF HANDS")
 // Melee Hands: 0 Auto (BD22 VR's FBX hand when RSQ's BD22 VR weapons mod is loaded, else Ermac's), 1 Ermac, 2 FBX.
+// No menu row since 2026-12-07 (owner: the bare-hand looks show only on a glove left in a hand after both gloves rows
+// go off); the looks and this setting stay for old saves and the console.
 user int     rsqml_hands_model = 0;
 // Boxing Gloves: Melee's hands wear SuperPunchOut's boxing gloves. Slappers Only wears them too.
 nosave bool  rsqml_boxing = false;
@@ -54,7 +56,7 @@ nosave bool  rsqml_clearout = false;    // both palms thrust forward together: e
 // ported, read at the hand; no damage since owner 2026-11-25). With BD22 VR
 // Reloaded loaded its guns are the club's (club.zs, below), measured on the gun models; this shove leaves them to it.
 user bool    rsqml_shove = true;
-user float   rsqml_shove_mps = 3.6;     // the shove must average this to land (BD22 VR Reloaded's butt strike was BUTT_SWING 3.6; BD22 VR now uses rsq_butt_speed, 2.4)
+user float   rsqml_shove_mps = 3.0;     // the shove must average this to land (owner 2026-12-07: 3.0, between BD22 VR's old BUTT_SWING 3.6 and its rsq_butt_speed 2.4, which is measured at the stock's tip; was 3.6)
 // A landed butt shove (ours, or BD22 VR Reloaded's own when it is loaded) asks RSQ SlowMo for a short pulse
 // (rsm_pulse <ms> 35). While that slow motion lasts: the F.E.A.R. Effect.
 user bool    rsqml_shove_slowmo = true;
@@ -79,7 +81,7 @@ user float   rsqml_whip_speed = 5.0;    // m/s at the muzzle a whip needs (BD22 
 user float   rsqml_whip_down = 0.25;    // of the muzzle's speed that must point down (BD22 VR's rsvr_melee_down)
 user float   rsqml_club_swing = 1.0;    // x both swings needed (BD22 VR's Melee swing strength, rsvr_melee_swing)
 user int     rsqml_bd_punch = 0;        // VR Punching (BD22 VR's rsq_punch): a forward jab with BD22's fists lands BD22's own punch
-user bool    rsqml_punch_use = true;    // the whip, the butt strike and that punch work a switch or door they hit (BD22 VR's rsq_punch_use)
+user bool    rsqml_punch_use = true;    // Melee Opens Switches: every punch, the gun butt shove, the whip, the butt strike and the VR punch work a switch or door they hit (BD22 VR's rsq_punch_use)
 user int     rsqml_club_migrated = 0;   // 1 once BD22 VR Reloaded's values were copied in (club.zs Migrate)
 
 // ---- THE HEADLOCK (headlock.zs) -- user settings, as they were in RSQ Distance Grab -------------------------------

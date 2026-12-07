@@ -5,7 +5,7 @@
 // Gestures' own punch-and-shove reader, copied for the main hand: a hand ring of the last RING tics of movement from
 // the eyes (so walking is not a swing), a swing arms on a slow hand, counts once it has travelled ARM_M on
 // consecutive tics at SWING_MPS on average, and is a shove when a GUN is in that hand (not fists, not a blade) and it
-// drives forward (not drawn back, not swung down). Then the butt shove needs rsqml_shove_mps (3.6, BD22 VR Reloaded's
+// drives forward (not drawn back, not swung down). Then the butt shove needs rsqml_shove_mps (3.0, was BD22 VR Reloaded's
 // BUTT_SWING).
 //
 //   BUTT SHOVE   BD22 VR Reloaded's butt strike (the owner's mod; its zscript/rsvr/melee.zs, 2.0-b1m and 1.99x-lb-r7
@@ -251,9 +251,9 @@ class RSQML_Shove : StaticEventHandler
 		// 2026-11-27 (owner: "throwing barrels is still all wrong"; finding F7): ONLY A SWING THAT IS A SHOVE launches one.
 		// Until now this was sent for any swing the reader counted (0.15 m at SWING_MPS, 2.0), before the shove's own speed
 		// test and wait, so a gun raised briskly near a barrel sent it flying. Now the swing must average rsqml_shove_mps
-		// (3.6) and BUTT_WAIT tics must have passed since the last shove or launch; the launch starts that wait itself, as
+		// (3.0) and BUTT_WAIT tics must have passed since the last shove or launch; the launch starts that wait itself, as
 		// this is still sent where the shove proper stands down (BD22 VR Reloaded loaded) and no shove would start it.
-		double need = Num("rsqml_shove_mps", 3.6);
+		double need = Num("rsqml_shove_mps", 3.0);
 		bool fast = avg >= need;
 		bool waited = lastButt <= 0 || gametic - lastButt >= BUTT_WAIT;
 		if (Opt("rsqml_barrel_launch", 1) && fast && waited)

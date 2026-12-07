@@ -9,11 +9,13 @@
 // (The reader was RSQ Gestures', then RSQ Accessibility's, until Accessibility was removed 2026-11-27.)
 // RSQML_GCopyService answers "pair.reader" 1 by name, so RSQ Gun Bonsai VR can offer these moves.
 //
-// THE LEVEL is the better of the two gloves' (each glove is its own Gun Bonsai record), and the blow is paid to that
+// ANY FIST (owner 2026-12-07, as the punch: "Punch with any fist", 11-04): the gloves, Doom's Fist, Brutal Doom's fists
+// (Brutal Doom Fists on) or an empty hand (RSQML_Gloves.FistIn). THE LEVEL is the better of the two hands' (FistLevel:
+// a glove is its own Gun Bonsai record, any other fist plays the row at level 1), and a glove's blow is paid to that
 // glove (RSQML.Blow). Without RSQ Gun Bonsai VR the rows Ground Pound and Clear Out (off) play each at level 1.
 //   GROUND POUND  both fists swung down hard together: a shockwave round you; with Knockdown on that glove, what it hits
 //                 that is no boss goes down for a count of 2 (Gun Bonsai VR's "knockdown"), else it staggers
-//   CLEAR OUT     both palms thrust forward together, nothing but the gloves in either hand: everything in a 90-degree
+//   CLEAR OUT     both palms thrust forward together, nothing but fists in either hand: everything in a 90-degree
 //                 wedge in front is shoved back hard (and is armed for that glove's Wallflower), hurt, staggered
 class RSQML_TwoHand : StaticEventHandler
 {
@@ -27,19 +29,30 @@ class RSQML_TwoHand : StaticEventHandler
 
 	static RSQML_TwoHand Get() { return RSQML_TwoHand(StaticEventHandler.Find("RSQML_TwoHand")); }
 
-	// the better glove in hand for a move, and its level (0: neither has it)
-	static RSQ_Glove, int Best(PlayerPawn pmo, String short, String cvarName)
+	// the better fist in hand for a move, and its level (0: neither has it). The weapon is a glove or null: only a
+	// glove has a Gun Bonsai record to read a partner from and to pay the blow to (any other fist plays level 1).
+	static Weapon, int Best(PlayerPawn pmo, String short, String cvarName)
 	{
-		RSQ_Glove best = null;
+		Weapon best = null;
 		int lv = 0;
 		for (int h = 0; h < 2; h++)
 		{
-			let g = RSQML_Gloves.GloveIn(pmo, h);
-			if (!g) continue;
-			int l = RSQML.MoveLevel(pmo, g, short, cvarName);
-			if (l > lv) { lv = l; best = g; }
+			Weapon w; bool fist;
+			[w, fist] = RSQML_Gloves.FistIn(pmo, h);
+			if (!fist) continue;
+			int l = RSQML.FistLevel(pmo, w, short, cvarName);
+			if (l > lv || (l > 0 && l == lv && !best)) { lv = l; best = RSQ_Glove(w); }   // a tie goes to a glove
 		}
 		return best, lv;
+	}
+
+	// both hands fists (an empty hand is one)
+	static bool BothFists(PlayerPawn pmo)
+	{
+		Weapon w; bool a, b;
+		[w, a] = RSQML_Gloves.FistIn(pmo, 0);
+		[w, b] = RSQML_Gloves.FistIn(pmo, 1);
+		return a && b;
 	}
 
 	override void WorldTick()
@@ -51,7 +64,7 @@ class RSQML_TwoHand : StaticEventHandler
 		{
 			if (!playeringame[pn] || !players[pn].mo) continue;
 			let pmo = players[pn].mo;
-			RSQ_Glove g;
+			Weapon g;
 			int a, b;
 			[g, a] = Best(pmo, "GroundPound", "rsqml_groundpound");
 			[g, b] = Best(pmo, "ClearOut", "rsqml_clearout");
@@ -118,8 +131,8 @@ class RSQML_TwoHand : StaticEventHandler
 
 	void Pound(PlayerPawn pmo, double mps)
 	{
-		if (!RSQML_Gloves.GloveIn(pmo, 0) || !RSQML_Gloves.GloveIn(pmo, 1)) return;   // both fists
-		RSQ_Glove g;
+		if (!BothFists(pmo)) return;   // both fists (any fist, owner 2026-12-07)
+		Weapon g;
 		int lv;
 		[g, lv] = Best(pmo, "GroundPound", "rsqml_groundpound");
 		if (lv <= 0) return;
@@ -163,10 +176,9 @@ class RSQML_TwoHand : StaticEventHandler
 
 	void ClearOut(PlayerPawn pmo, double mps)
 	{
-		let p = pmo.player;
-		// empty hands or fists: nothing but the gloves in either hand
-		if ((p.ReadyWeapon && !RSQ_Glove(p.ReadyWeapon)) || (p.OffhandWeapon && !RSQ_Glove(p.OffhandWeapon))) return;
-		RSQ_Glove g;
+		// empty hands or fists: nothing but fists in either hand (any fist, owner 2026-12-07)
+		if (!BothFists(pmo)) return;
+		Weapon g;
 		int lv;
 		[g, lv] = Best(pmo, "ClearOut", "rsqml_clearout");
 		if (lv <= 0) return;
@@ -174,7 +186,7 @@ class RSQML_TwoHand : StaticEventHandler
 		int dmg = int(RSQML.Num("ClearOut.damage", lv, 0, 15));
 		double push = RSQML.Num("ClearOut.push", lv, 0, 14.0);
 		int st = int(RSQML.Num("ClearOut.stagger", lv, 0, 10));
-		int wsLv = RSQML.MoveLevel(pmo, g, "WallSplat", "rsqml_wallsplat");
+		int wsLv = RSQML.FistLevel(pmo, g, "WallSplat", "rsqml_wallsplat");
 		Actor inf = RSQML.Blow(pmo, g, pmo.pos);
 		// THE FORCE PUSH RING (owner 11-10: "Clear Out needs to use the Force push art"): two rings rolling out in front,
 		// at chest height, as RSQ Saber's Push draws them

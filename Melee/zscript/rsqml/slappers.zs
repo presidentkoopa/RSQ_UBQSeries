@@ -38,11 +38,12 @@ class RSQML_Slappers : StaticEventHandler
 	int restoreStage[MAXPLAYERS], restoreTic[MAXPLAYERS]; // giving the main gun back its hand
 	String restoreOff[MAXPLAYERS];
 	bool wasOn, seen, loaded;
+	bool boxWas, boxSeen;     // Boxing Gloves, a tic ago (the menu flip equips at once)
 	// a map begun: read the toggle afresh, so a new map is never a flip (a static handler is never saved)
 	// A SAVE LOADED (2026-12-07): rsqml_slappers is nosave now (owner: options reverted on every load), so a load no longer
 	// puts back the toggle the save was made with. What the save holds is read instead (SaveSlapped: guns in the stash), as
 	// if it were the toggle before: Slappers Only turned off since -> the guns come back; turned on -> the gloves go on.
-	override void WorldLoaded(WorldEvent e) { seen = false; loaded = e.IsSaveGame; for (int i = 0; i < MAXPLAYERS; i++) { equipStage[i] = 0; restoreStage[i] = 0; } }
+	override void WorldLoaded(WorldEvent e) { seen = false; boxSeen = false; loaded = e.IsSaveGame; for (int i = 0; i < MAXPLAYERS; i++) { equipStage[i] = 0; restoreStage[i] = 0; } }
 	static bool SaveSlapped()
 	{
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
@@ -105,7 +106,13 @@ class RSQML_Slappers : StaticEventHandler
 		// ONE SET OF HANDS (owner 2026-11-24: "I ONLY NEED ONE SET OF HANDS"): Melee's own hands are no longer handed out
 		// beside Brutal Doom's fist (Start With Melee Hands, rsqml_gloves, is gone). The punch
 		// reader works on any fist. Melee's hands now come only as the boxing gloves (Boxing Gloves, Slappers Only).
-		bool gloves = slap || RSQML.SVI("rsqml_boxing", 0) != 0;
+		bool box = RSQML.SVI("rsqml_boxing", 0) != 0;
+		bool gloves = slap || box;
+		// BOXING GLOVES TURNED ON IN THE MENU ARE PUT ON AT ONCE (owner 2026-12-07): given and raised in both hands, as
+		// Slappers Only does, with nothing stashed (your guns stay in your inventory). A map start or a load is no flip:
+		// there the gloves only go in your inventory, as before (owner 2026-11-11: "Inventory only").
+		bool boxFlipOn = boxSeen && box && !boxWas && !slap;
+		boxWas = box; boxSeen = true;
 		// THE TOGGLE FLIPPED (a nosave cvar, read once a tic): act now, not at the next level
 		if (loaded) { loaded = false; wasOn = SaveSlapped(); seen = true; }
 		bool flipOn = seen && slap && !wasOn;
@@ -125,6 +132,7 @@ class RSQML_Slappers : StaticEventHandler
 				GiveGloves(pmo); Strip(pmo); GiveKit(pmo); StartEquip(pn);
 			}
 			if (flipOff) Restore(pn, pmo);
+			if (boxFlipOn) { GiveGloves(pmo); StartEquip(pn); }
 			if (dueTic[pn] > 0 && level.maptime >= dueTic[pn])
 			{
 				dueTic[pn] = 0;

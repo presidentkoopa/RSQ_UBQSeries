@@ -245,9 +245,12 @@ class RSQML play
 	}
 	// the first wall along from -> from + dir * dist: a line with a special there is worked. TRF_ABSPOSITION so the start
 	// is the hand itself (gloves.zs ClearPath says why), TRF_THRUACTORS so a body in the way is not the wall.
+	// MELEE OPENS SWITCHES (rsqml_punch_use, owner 2026-12-07): the punch and the gun butt shove read the row too, as
+	// its name says (until then it switched only BD22 VR's whip, butt strike and VR punch, club.zs LineUse / PunchUse).
 	static bool UseLineAlong(PlayerPawn pmo, Vector3 from, Vector3 dir, double dist, String who)
 	{
 		if (!pmo || dist <= 0 || dir.Length() < 0.0001) return false;
+		if (RSQML_Club.UserI(pmo, 'rsqml_punch_use', 1) == 0) return false;
 		dir = dir.Unit();
 		FLineTraceData t;
 		pmo.LineTrace(VectorAngle(dir.x, dir.y), dist, VectorAngle(dir.xy.Length(), -dir.z),

@@ -34,7 +34,7 @@ OptionMenu "RSQML_Options"
 	StaticText "Hands", "Gold"
 	// tip: Brutal Doom's fists punch with Melee's punch reader (jab, hook, uppercut); off leaves them as Brutal Doom ships them.
 	Option "Brutal Doom Fists", "rsqml_bdfists", "OnOff"
-	// tip: Your hands are SuperPunchOut's boxing gloves.
+	// tip: Puts SuperPunchOut's boxing gloves on both hands at once.
 	Option "Boxing Gloves", "rsqml_boxing", "OnOff"
 	// tip: Boxing gloves on both hands and your guns put away (gun pickups vanish); off gives them back.
 	Option "Slappers Only", "rsqml_slappers", "OnOff"
@@ -77,11 +77,9 @@ OptionMenu "RSQML_Test"
 {
 	Title "RSQ MELEE: TEST AND DEBUG"
 	StaticText "Hands", "Gold"
-	// tip: Which hand model Melee uses; Auto picks BD22 VR's FBX hand when that weapons mod is loaded, else Ermac's.
-	Option "Hand Model", "rsqml_hands_model", "RSQML_HandsModel"
 	// tip: A forward jab with BD22's fists lands BD22 VR's own punch (BD22 VR Reloaded only).
 	Option "VR Punch", "rsqml_bd_punch", "OnOff"
-	// tip: The pistol whip, the butt strike and the VR punch work a switch or door they hit.
+	// tip: Your punches, the gun butt shove, the pistol whip, the butt strike and the VR punch work a switch or door they hit.
 	Option "Melee Opens Switches", "rsqml_punch_use", "OnOff"
 	// tip: A monster's bullet met by your fist: the swat knocks it away, the Hadouken sends it back.
 	Option "Swat Bullets", "rsqml_bullets", "OnOff"
@@ -162,13 +160,6 @@ OptionMenu "RSQML_Test"
 	StaticText " "
 	// tip: Puts every RSQ Melee setting back to its default.
 	RSQMLResetAll "Reset All", "Reset all RSQ Melee settings?"
-}
-
-OptionValue "RSQML_HandsModel"
-{
-	0, "Auto"
-	1, "Ermac"
-	2, "FBX"
 }
 
 OptionValue "RSQML_Debug"
