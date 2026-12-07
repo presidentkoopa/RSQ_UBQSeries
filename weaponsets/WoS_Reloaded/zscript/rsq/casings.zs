@@ -90,8 +90,12 @@ class RSA_Casings : EventHandler
 		let t = c.target;
 		if (PlayerPawn(t))
 			return PlayerPawn(t);
-		if (t && PlayerPawn(t.target))
-			return PlayerPawn(t.target);
+		// fix (owner 2026-12-07: "my guns are making noises and ejecting casings every time enemies fire"):
+		// only a SPAWNER (a missile) hands its owner on. BD22/XMVE zombies A_SpawnItem a RifleCaseSpawn whose
+		// A_CustomMissile walks the owner chain to the MONSTER (Casing.dec), and a monster's target is its enemy:
+		// you. So t.target turned every enemy's brass into yours -- moved to your port, clinking at your hand.
+		if (t)
+			return t.bMissile ? PlayerPawn(t.target) : null;	// a monster's (or anyone's) own brass is never yours
 		return multiplayer ? null : players[consoleplayer].mo;	// this pack: WoS's casings do not always carry their shooter
 	}
 

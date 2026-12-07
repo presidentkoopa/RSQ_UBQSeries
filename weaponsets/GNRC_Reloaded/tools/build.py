@@ -363,7 +363,7 @@ def main(want_pk3):
             "\t\treturn RSQ_Alias.BD(w);\t// this pack: BD22's name for the gun (RSQ_Alias), in either hand", 1)],
         # rsq/flick.zs: BD22 VR's, unchanged but for the alias: it reloads a gun in each hand and a lone SSG
         'rsq/casings.zs': [(re.compile(r"Name n = c\.GetClassName\(\);"), "Name n = c.GetClassName();\n\t\t// this pack: GNRC's casings under the names BD22 VR's tables know\n\t\tif (n == 'RSQGW_9mmCasing') n = 'PistolCasing';\n\t\telse if (n == 'RSQGW_RifleCasing' || n == 'RSQGW_ChaingunCasing') n = 'EmptyBrass';\n\t\telse if (n == 'RSQGW_ShotgunCasing') n = 'ShotgunCasing';", 1),
-            ("return t ? PlayerPawn(t.target) : null;", "if (t && PlayerPawn(t.target))\n\t\t\treturn PlayerPawn(t.target);\n\t\treturn multiplayer ? null : players[consoleplayer].mo;\t// this pack: GNRC's casings do not always carry their shooter", 1)],
+            ("return (t && t.bMissile) ? PlayerPawn(t.target) : null;", "if (t)\n\t\t\treturn t.bMissile ? PlayerPawn(t.target) : null;\t// a monster's (or anyone's) own brass is never yours\n\t\treturn multiplayer ? null : players[consoleplayer].mo;\t// this pack: GNRC's casings do not always carry their shooter", 1)],
         'rsr/vreload.zs': [("RSG_Handler.WantsGrab(consoleplayer)", "RSQB_GrenadeLink.WantsGrab(consoleplayer)", 1), ("PlayerInt(mo.player, 'rsr_rig_pouch', 1) == 0", "PlayerInt(mo.player, 'rsr_pouch', 0) != 2\t/* this pack: New magazine from = Tactical Rig's pouch */", 1)],
     }
     # the contact saw only (as WoS_Reloaded): BD22 VR's melee reads no other weapon here, and each cut is the chainsaw's
