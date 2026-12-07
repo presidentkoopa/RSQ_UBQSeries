@@ -3,20 +3,24 @@
 //
 // What is a cvar here is a real setting; every other number lives as a literal in zscript.txt (11-10: the last
 // reads of names that were never defined are marked there "/* fixed: was ubqs_..., never a setting */").
+// SCOPE: settings are `nosave`, not `server` (owner 2026-12-07: options reverted on every load). A savegame carries a
+// server cvar and loading it (a death's reload too) put the saved value back over the menu's. nosave is still the
+// host's setting, synced to every machine, read the same way (CVar.FindCVar) and kept in the config (its own section,
+// so a value set under the old scope starts once from its default). Kept server: none.
 
 // ---- THE MENU (every cvar here has a row on the page or on Test and Debug, except ubqs_world_saber) ------------------
-server bool  ubqs_on            = true;   // the saber at all
-server int   ubqs_dual_mode     = 2;      // "Start With Dual Sabers": 2 On (the second saber is the off hand's
+nosave bool  ubqs_on            = true;   // the saber at all
+nosave int   ubqs_dual_mode     = 2;      // "Start With Dual Sabers": 2 On (the second saber is the off hand's
                                           // weapon; RSQ Tactical Rig's holster puts it away and draws
                                           // it), 0 Off (one saber). 1 was the old Dual key mode, RETIRED
                                           // 11-01 with the key: a saved 1 reads as 2 and the host
                                           // rewrites it to 2 (UBQS_Bridge.WorldLoaded / DualMode).
-server int   ubqs_dual_start    = 0;      // "Second Saber Starts" (owner 11-02): 0 Put Away -- at the start
+nosave int   ubqs_dual_start    = 0;      // "Second Saber Starts" (owner 11-02): 0 Put Away -- at the start
                                           // (a new game, or the first time the second saber is given)
                                           // it goes into its RSQ Tactical Rig holster, or without the
                                           // rig sits in the off hand; 1 In Hand. Lit whenever drawn
                                           // (owner 11-10). Never re-holsters on a level change.
-server float ubqs_damage        = 30.0;   // the cut. The menu runs 15-60, which is 0.5x to 2.0x of this
+nosave float ubqs_damage        = 30.0;   // the cut. The menu runs 15-60, which is 0.5x to 2.0x of this
 user  int    ubqs_locks         = 5;      // lock-on targets; the code clamps 1-8, the menu offers 1-5
 
 user  int    ubqs_color         = 0;      // main blade
@@ -35,18 +39,18 @@ user  bool   ubqs_lights_offhand = true;  // NEW. The off blade's own dynamic li
                                           // wider than hands ever are, and the off blade was unlit in
                                           // every normal dual-wield pose. One switch instead.
 
-server float ubqs_swing_cut     = 8.0;    // units a tic the blade must travel to cut: THE most-felt
+nosave float ubqs_swing_cut     = 8.0;    // units a tic the blade must travel to cut: THE most-felt
                                           // number. On the menu because it is the only one no single
                                           // value can get right -- what counts as a hard swing depends
                                           // on arm length, standing or seated, and the size of the room
-server float ubqs_blade_width   = 1.5;    // (owner 2026-10-31: "saber width") how far off a blade's line a shot or
+nosave float ubqs_blade_width   = 1.5;    // (owner 2026-10-31: "saber width") how far off a blade's line a shot or
                                           // an attack may pass and still be blocked or turned, map units:
                                           // the blade's own half-width. Was ubqs_blade_guard 6 (a slab a
                                           // quarter of your body, "like having a second shield"), the
                                           // deflect sweep's 5 and the crossed blades' 14.
-server int   ubqs_hitstop       = 0;      // (owner's pick 2, 2026-10-31; off by default) tics a cut monster freezes:
+nosave int   ubqs_hitstop       = 0;      // (owner's pick 2, 2026-10-31; off by default) tics a cut monster freezes:
                                           // 0 off, 3 light, 4 medium, 6 heavy (surveys/01_MELEE 3.6)
-server bool  ubqs_parry_slowmo  = false;  // (owner's pick 5; off by default) a perfect parry asks RSQ SlowMo
+nosave bool  ubqs_parry_slowmo  = false;  // (owner's pick 5; off by default) a perfect parry asks RSQ SlowMo
                                           // for half a second of slow motion (rsm_pulse 500 35); nothing
                                           // happens without SlowMo
 user  bool   ubqs_show          = true;   // Show Sabers (owner 11-04): each saber you own and do not hold is drawn in its RSQ
@@ -54,7 +58,7 @@ user  bool   ubqs_show          = true;   // Show Sabers (owner 11-04): each sab
                                           // spot, drawn by this mod (zscript/ubqs_hip.zs)
 user  float  ubqs_hum_swing     = 1.1;    // how much louder the hum gets on a hard swing (0 = steady)
 
-server bool  ubqs_bd_sword      = true;   // (worklist #14, menu row 11-01) Brutal Doom's sword (DSweap)
+nosave bool  ubqs_bd_sword      = true;   // (worklist #14, menu row 11-01) Brutal Doom's sword (DSweap)
                                           // becomes the saber: its pickups and the one you carry. Read
                                           // by UBQS_Bridge.IsTheirs; it was on in code with no entry.
 user  int    ubqs_alt           = 1;      // (worklist #14, menu row 11-01) the main saber's alt trigger:
@@ -63,7 +67,7 @@ user  int    ubqs_alt           = 1;      // (worklist #14, menu row 11-01) the 
 
 // ---- ON TEST AND DEBUG (and ubqs_world_saber, which has no row) ------------------------------------------
 
-server bool  ubqs_start         = true;   // begin holding one. false = it exists, you pick it up.
+nosave bool  ubqs_start         = true;   // begin holding one. false = it exists, you pick it up.
                                           // "Sabers Off" covers the common case, so this is not a row
 user  bool   ubqs_world_saber   = false;  // the whole saber drawn in the world as one actor. SETTLED,
                                           // AND KEPT: the blades become world sabers when they CROSS
@@ -76,22 +80,22 @@ user  int    ubqs_lights        = 1;      // blade light detail: 0 none, 1 one l
                                           // 2 two per blade, 3 three (PC); the menu offers all four
 user  int    ubqs_deflect_aim   = 1;      // where a turned shot goes: 1 where you look, 0 at the
                                           // shooter, 2 a true mirror off the blade. Three real answers
-server float ubqs_deflect_lead  = 3.0;    // tics of a shot's own path the blade is tested against. 3
+nosave float ubqs_deflect_lead  = 3.0;    // tics of a shot's own path the blade is tested against. 3
                                           // turns shots two tics early, including ones that would have
                                           // missed; only the headset can say whether that reads psychic
 user  float  ubqs_throw_min     = 2.2;    // ONE THROW (owner 11-10; 2026-11-25 the series' 2.2 m/s, tools/core: "a middleground ... without breaking my wrist or shoulder"): m/s the hand must reach to throw with nothing painted. Was ubqs_throw_mps 1.5 and ubqs_throw_ms 2.5 (renamed each time so an old saved value cannot hold)
                                           // one threshold (RSQ Grenade's rsqgn_swing, ShieldSaw's ssq_throw_ms, BD22
                                           // VR's axe). Replaces ubqs_throw_min (1.5 map units a tic, ~1.5 m/s)
-server int   ubqs_force         = 1;      // the Force at all: push, pull, choke, jump
-server int   ubqs_force_jump    = 1;      // it changes how you move, so it is worth being able to stop
-server bool  ubqs_force_saber   = true;   // (owner, 11-03 17:44) "Force Only With the Saber": the bare Force hand is in the off
+nosave int   ubqs_force         = 1;      // the Force at all: push, pull, choke, jump
+nosave int   ubqs_force_jump    = 1;      // it changes how you move, so it is worth being able to stop
+nosave bool  ubqs_force_saber   = true;   // (owner, 11-03 17:44) "Force Only With the Saber": the bare Force hand is in the off
                                           // hand only while the saber is the main hand's; switch the saber away and the off
                                           // hand gets the load order's empty hand (BD22 VR's RSQ_Hands, else nothing) that tic
 user  int    ubqs_hilt_hand     = 1;      // (owner, 11-03 19:25) Hand on the Hilt: BD22 VR's FBX hand (its magazine hold, the
                                           // Force hand's mesh) wrapped round each held saber's hilt; 0 = the hilt alone
 user  int    ubqs_fhand_mesh    = 0;      // (owner, 11-03) the bare Force hand's mesh: 0 Our Hand (BD22 VR Reloaded's FBX
                                           // hand in its rifle-magazine hold, one steady pose), 1 Original (Ermac's, open/fist)
-server int   ubqs_lightning_beam = 1;     // (owner, 11-03) Force Lightning drawn as a beam per hop (Distance Grab's beam
+nosave int   ubqs_lightning_beam = 1;     // (owner, 11-03) Force Lightning drawn as a beam per hop (Distance Grab's beam
                                           // mesh, blue-white, writhing) with sparse crackle on top; 0: the particle arcs alone
 user  float  ubqs_force_gesture = 2.0;    // how sharp a push or pull gesture must be
 user  float  ubqs_gesture_straight = 0.55; // and how straight (a dot, not degrees -- 0.55 is not the
