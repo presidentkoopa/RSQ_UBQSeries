@@ -11,7 +11,7 @@
 //   "g2.kicks"       kicks this map (a guarded miniboss's bounce is not a kick)
 //   "g2.lastkick"    the tic (level.maptime) of your last kick, -1 never
 //   "g2.mode"        what the hook is doing now: 0 nothing, 4 a spiked monster falling, 5 you on your way to a monster
-//                    (the fly-to), 6 up onto a ledge. 1, 2, 3 and 7 (GET OVER HERE, the air pull, the air hold, Scorpion
+//                    (the fly-to), 6 the snap up onto a ledge. 1, 2, 3 and 7 (GET OVER HERE, the air pull, the air hold, Scorpion
 //                    Pull's hold) are never answered now: those moves are gone (owner 2026-11-24 "no more yank, no more
 //                    pull monsters to me"; 2026-11-27 "their unused code is deleted"); the numbers left did not move
 //   "g2.air"         1 in the air after a kick-off (until you land), 0 not
@@ -28,7 +28,11 @@
 // EVENT NAMES (in the order they happen):
 //   miss               the hook reached nothing (or the sky)
 //   bite.wall / bite.floor / bite.ceiling   a fling (jpalomo's thrust)
-//   bite.ledge, ledge.land, ledge.fail      a ledge lip: carried up and onto it (or it failed)
+//   bite.ledge                              after bite.wall / bite.floor: the bite named a ledge, the candidate lip
+//                                           (since 2026-12-07 every world bite is the fling: owner "Fling, then assist at lip")
+//   ledge.snap, ledge.land, ledge.fail      the fling brought your feet to a lip: the quick snap up onto it started; you
+//                                           are on top; it was stopped (left to physics)
+//   ledge.blocked                           a lip reached with no room (low ceiling, a thing on the spot): no snap
 //   bite.light / bite.heavy                 a monster bitten (a human or imp, or any other): either way you fly to it
 //   kick / kick.kill                        you arrived: the kick (kick.kill: the kick killed it)
 //   airspike, spike.land                    in the air, during the fly-to or right after the kick, both hands down: it is

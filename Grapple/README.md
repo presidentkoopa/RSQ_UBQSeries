@@ -2,7 +2,7 @@
 
 # RSQ Grapple
 
-A hook on a chain, fired from one hand with one key. Hook a wall and you are thrown toward it; hook a ledge and you are carried onto it; hook a monster and you fly to it, kick it, and are thrown back up into the air, where you can hook the next one. There is no rope to hold: every bite is one move, then the claw lets go.
+A hook on a chain, fired from one hand with one key. Hook a wall and you are thrown toward it, and if the throw brings you to the lip of a ledge you are snapped up onto it; hook a monster and you fly to it, kick it, and are thrown back up into the air, where you can hook the next one. There is no rope to hold: every bite is one move, then the claw lets go.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -13,14 +13,16 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 | Let go of Fire Hook | Nothing. The hook is one press | |
 | Hold the hook hand out while the hook is ready | A small dot sits where the claw would bite: cyan on the world, gold on a monster | Aim Dot: On (default) |
 | Hook a wall, floor or ceiling | One shove toward the bite is added to your speed, harder the farther away it is and upward when it is above you. The claw stays shut 16 tics, then comes back | |
-| Hook the face of a step within 40 units under its top, or the top of a floor too high to step onto, with room to stand there | You are lifted up the face and set down on top. It gives up after 45 tics | |
+| Hook the face of a step within 40 units under its top, or the top of a floor too high to step onto | The same throw as a wall. If the throw brings you to that ledge's lip (your feet no more than 40 units under its top, in the air or still sliding from the throw), you snap up and onto it in 9 tics (about a quarter second), a little in from the edge, still heading the way you were going. If the throw falls short, you just fall | Ledge: Floor Tops Count: On (default) for the top of a floor |
+| Get thrown by a wall or floor bite into any other ledge's lip along the way | The same snap onto it | |
+| Reach a lip with no room to stand on top (the ceiling is too low, or something stands there) | No snap: you are left to the throw | |
 | Hook a live monster | You fly straight to it. Arriving is a kick: 30 damage, it is knocked back and stunned, and you are thrown off it, away and about 1.5 m up | |
 | Swing both hands down hard together (each at 3 m/s or more) while you are in the air and flying to a hooked monster | The air spike. You stop and hang where you are, the claw lets go, and the monster is driven straight down, 30 units a tic, to the floor under it. Where it lands: blood, six flames, and a ring that shoves and stuns every live monster within 160 units. Then you fall. There is no kick | Both hands tracked in VR. The explosion needs RSQ Grenade and the slow motion RSQ SlowMo (see Works with) |
 | Swing both hands down the same way within 15 tics (0.43 s) after a kick, while you are in the air | The same air spike, on the monster you just kicked. Not if the kick killed it, and not while you hang for a claw | Both hands tracked in VR |
 | Swing both hands down while you stand on the ground | Nothing | |
 | Aim at the sky, or at nothing within reach | The claw comes back empty | |
 | Press Fire Hook again while a claw is still flying | Another claw flies as well. Each one acts on what it reaches | |
-| Press Fire Hook while flying to a monster, being lifted onto a ledge, or while a spiked monster falls | Nothing: the press is ignored. A claw that arrives during any of them lets go and comes back | |
+| Press Fire Hook while flying to a monster, snapping up onto a ledge, or while a spiked monster falls | Nothing: the press is ignored. A claw that arrives during any of them lets go and comes back | |
 | Kick a second monster before you land | The kick counts up (2, 3, ...). Landing sets the count back to none | |
 | Press Fire Hook in the air after a kick, before you land | You stop and hang where you are until the claw bites, then the bite plays as usual. If it reaches nothing you drop and the kick count ends | |
 | Press Fire Hook again while hanging | Every claw you hang for is reeled in, you drop, and the kick count ends | |
@@ -57,6 +59,7 @@ Options > Radiant Silvergun Options > RSQ Grapple
 |---|---|---|
 | Aim Assist | On | In the air, the hook snaps to the valid target nearest your hook hand's line. |
 | Double Jump Always | On | One double jump in any jump or fall until you land, with no slow motion. |
+| Ledge: Floor Tops Count | On | Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it. |
 | **Controls** | | |
 | Hook Hand | Off Hand | Which hand fires the hook. |
 | Aim Dot | On | While the hook is ready, a small dot shows where the claw would bite. |

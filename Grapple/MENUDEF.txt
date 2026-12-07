@@ -31,6 +31,8 @@ OptionMenu "RSQGR_Options"
 	Option "Aim Assist", "rsqgr_aim_assist", "OnOff"
 	// tip: One double jump in any jump or fall until you land, with no slow motion.
 	Option "Double Jump Always", "rsqgr_dj_always", "OnOff"
+	// tip: Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it.
+	Option "Ledge: Floor Tops Count", "rsqgr_ledge_tops", "OnOff"
 	StaticText " "
 	StaticText "Controls", 1
 	// tip: Which hand fires the hook.

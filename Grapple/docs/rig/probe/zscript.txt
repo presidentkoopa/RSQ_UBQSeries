@@ -9,6 +9,10 @@ version "4.10"
 //     (g5, 2026-11-13: the miss in the air -- out into an empty part of the room, to the end of the reach)
 //   events: 1 kick / kick.kill / guard, 2 doublejump, 3 airhold, 4 kick.kill, 5 chain.end, 6 kick (alive), 7 hang, 8 chain.cancel
 //   g2p_cam x y z: view from a camera actor there, facing angle 0 (a side-on view); g2p_camoff: back to the player
+// lip (2026-12-07, the lip assist): g2p_firefrom:<h> x y z  fire at a point from a hand h units over your feet (a raised
+//   VR hand: the top of a platform is out of sight of the rig's fixed hand); g2p_lipfind:<nth> minH maxH dist  find the
+//   nth two-sided, non-blocking step in the map whose rise is minH..maxH with room on top, stand dist out from its middle
+//   on the low side facing it; g2p_lipfire fires at its face 8 under the top (Doom II's own maps, no arena)
 //   every tic "G2P clk <tic> <engine ms>", and each wall-clock second "G2P epoch <s> <engine ms>": the frame dumps' file
 //   times are matched to tics with these (the latest-seen second boundary gives engine ms -> epoch ms)
 class G2P_Probe : EventHandler
@@ -34,9 +38,11 @@ class G2P_Probe : EventHandler
 		if (p.OverrideAttackPosDir && p.AttackPos != p.OffhandPos) return p.OffhandPos;
 		return p.Pos + (0, 0, p.player.viewz - p.Pos.z - 8);
 	}
-	void FireAt(PlayerPawn p, Vector3 target, double offDeg, String what)
+	Vector3 lipAt;
+	bool lipHave;
+	void FireAt(PlayerPawn p, Vector3 target, double offDeg, String what, double handZ = -1)
 	{
-		Vector3 org = Hand(p);
+		Vector3 org = handZ >= 0 ? p.Pos + (0, 0, handZ) : Hand(p);
 		Vector3 m = target - org;
 		double yaw = atan2(m.y, m.x) + offDeg;
 		double pit = atan2(m.z * 1.2, m.xy.Length());
@@ -181,6 +187,48 @@ class G2P_Probe : EventHandler
 		else if (n ~== "g2p_hp") { let a = tags[e.Args[0]]; if (a) { a.health = e.Args[1]; Console.Printf("G2P tag %d health %d", e.Args[0], a.health); } }
 		else if (n ~== "g2p_fireat") { let a = tags[e.Args[0]]; if (a) FireAt(p, a.Pos + (0, 0, a.Height * 0.5), e.Args[1] / 10.0, String.Format("tag %d %s", e.Args[0], a.GetClassName())); else Console.Printf("G2P fireat: no tag %d", e.Args[0]); }
 		else if (n ~== "g2p_firepoint") FireAt(p, (e.Args[0], e.Args[1], e.Args[2]), 0, "a point");
+		else if (n.Left(13) ~== "g2p_firefrom:") FireAt(p, (e.Args[0], e.Args[1], e.Args[2]), 0, "a point (raised hand)", n.Mid(13).ToInt());
+		else if (n ~== "g2p_lipfire") { if (lipHave) FireAt(p, lipAt, 0, "the found lip's face", 33); else Console.Printf("G2P lipfire: no lip found"); }
+		else if (n.Left(12) ~== "g2p_lipfind:")
+		{
+			int nth = n.Mid(12).ToInt(), found = 0;
+			double dist = e.Args[2];
+			let tr = new("G2P_Sight");
+			lipHave = false;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line ln = level.lines[i];
+				if (!ln.backsector || !ln.frontsector || (ln.flags & (Line.ML_BLOCKING | Line.ML_BLOCK_PLAYERS | Line.ML_BLOCKEVERYTHING))) continue;
+				if (ln.delta.Length() < 64) continue;
+				Vector2 mid = ln.v1.p + ln.delta * 0.5;
+				double ff = ln.frontsector.floorplane.ZatPoint(mid), bf = ln.backsector.floorplane.ZatPoint(mid);
+				double h = abs(ff - bf);
+				if (h < e.Args[0] || h > e.Args[1]) continue;
+				bool frontLow = ff < bf;
+				Vector2 nrm = (ln.delta.y, -ln.delta.x).Unit();     // toward the front (right) side
+				if (!frontLow) nrm = -nrm;                         // toward the low side
+				double lo = min(ff, bf), top = max(ff, bf);
+				Vector2 inHi = mid - nrm * 24;
+				Sector hs = level.PointInSector(inHi);
+				if (abs(hs.floorplane.ZatPoint(inHi) - top) > 1 || hs.ceilingplane.ZatPoint(inHi) - top < 64) continue;
+				Vector2 spot = mid + nrm * dist;
+				Sector ss = level.PointInSector(spot);
+				if (abs(ss.floorplane.ZatPoint(spot) - lo) > 1 || ss.ceilingplane.ZatPoint(spot) - lo < 72) continue;
+				Vector3 face = (mid.x, mid.y, top - 8);
+				Vector3 from = (spot.x, spot.y, lo + 33);
+				Vector3 d = face - from;
+				double l = d.Length();
+				if (!tr.Trace(from, ss, d / l, l + 2, 0) || tr.Results.HitLine != ln) continue;
+				if (found++ < nth) continue;
+				p.SetOrigin((spot.x, spot.y, lo), false);
+				p.angle = atan2(-nrm.y, -nrm.x); p.vel = (0, 0, 0);
+				lipAt = face; lipHave = true;
+				Console.Printf("G2P t%d lipfind #%d: line %d, rise %.0f (low %.0f, top %.0f), %.0f long; you stand at (%.0f %.0f %.0f) %.0f out, facing it; face point (%.0f %.0f %.0f)",
+					level.maptime, nth, ln.Index(), h, lo, top, ln.delta.Length(), spot.x, spot.y, lo, dist, face.x, face.y, face.z);
+				return;
+			}
+			Console.Printf("G2P t%d lipfind #%d: none (%d found with rise %d..%d)", level.maptime, nth, found, e.Args[0], e.Args[1]);
+		}
 		else if (n ~== "g2p_arm" || n ~== "g2p_armj" || n ~== "g2p_arms" || n ~== "g2p_armd")
 		{
 			int a = e.Args[0] & 7;
@@ -229,6 +277,11 @@ class G2P_Probe : EventHandler
 			for (int i = 0; i < 32; i++) { let a = tags[i]; if (a) Console.Printf("G2P   tag %d %s kicked %d yanked %d spiked %d by %d", i, a.GetClassName(), g.GetInt("g2.kicked", "", 0, 0, a), g.GetInt("g2.yanked", "", 0, 0, a), g.GetInt("g2.spiked", "", 0, 0, a), g.GetInt("g2.by", "", 0, 0, a)); }
 		}
 	}
+}
+
+class G2P_Sight : LineTracer
+{
+	override ETraceStatus TraceCallback() { return Results.HitType == TRACE_HitActor ? TRACE_Skip : TRACE_Stop; }
 }
 
 // presses jump for the probe's armed jump: first of every handler (SetOrder), so RSQ Grapple's WorldTick sees the press the

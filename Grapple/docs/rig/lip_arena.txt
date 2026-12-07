@@ -1,0 +1,604 @@
+Log started: 2026-12-07 09:38:53
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/laneGR/pk3/RSQ_Grapple.pk3, 35 lumps
+adding /tmp/lipr/probe.pk3, 3 lumps
+adding /tmp/lipr/lip_arena.wad, 3 lumps
+S_Init: Setting up sound.
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.10GHz
+  Family 6, Model 207, Stepping 2
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+script parsing took 519.93 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+----------------------------------------
+MAP01 - Entryway
+LIP_A_FAR
+Degreelessness Mode ON
+No Target ON
+G2P t70 teleport to (-750 -100 0) angle 90
+G2P t75 fire at a point (raised hand) (-750 300 38) from hand (-750 -100 33) yaw 90.0 (offset 0.0) pitch 0.9
+G2P t75 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t76 p0 FIRE claw #1 from (-750 -100 33) dir (-0.00 1.00 0.01) on the ground: flies 40 a tic out to 780
+G2P t76 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t77 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t78 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t79 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t80 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t81 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t82 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t83 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t84 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t85 track pos (-750.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t86 p0 claw #1 tic 11 at (-750.0 300.0 38.2), flown 400.0: BITES a wall
+T_G2 t86 p0 bite: a wall after 11 tics, 400 units out
+T_G2 t86 p0 FLING (jp): f 385 b 64 zh -38 -> vel (0.00 32.00 2.25)
+T_G2 t86 p0 EVENT bite.wall
+T_G2 t86 p0 bite: a LEDGE, top 40 (feet at 0): the candidate lip, if the fling brings you there
+T_G2 t86 p0 EVENT bite.ledge
+G2P t86 service event: bite.wall (tic 86) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t86 service event: bite.ledge (tic 86) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t86 track pos (-750.0 -100.0 0.0) vel (0.00 32.00 2.25) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t87 track pos (-750.0 -68.0 2.3) vel (0.00 29.00 1.25) floor 0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t88 track pos (-750.0 -39.0 3.5) vel (0.00 29.00 0.25) floor 0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t89 track pos (-750.0 -10.0 3.8) vel (0.00 29.00 -0.75) floor 0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t90 track pos (-750.0 19.0 3.0) vel (0.00 29.00 -1.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t91 track pos (-750.0 48.0 -0.0) vel (0.00 29.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t92 track pos (-750.0 77.0 -0.0) vel (0.00 26.28 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t93 track pos (-750.0 103.3 -0.0) vel (0.00 23.82 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t94 track pos (-750.0 127.1 -0.0) vel (0.00 21.58 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t95 track pos (-750.0 148.7 -0.0) vel (0.00 19.56 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t96 track pos (-750.0 168.2 -0.0) vel (0.00 17.73 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t97 track pos (-750.0 186.0 -0.0) vel (0.00 16.07 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t98 track pos (-750.0 202.0 -0.0) vel (0.00 14.56 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t99 track pos (-750.0 216.6 -0.0) vel (0.00 13.19 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t100 track pos (-750.0 229.8 -0.0) vel (0.00 11.96 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t101 track pos (-750.0 241.7 -0.0) vel (0.00 10.84 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t102 track pos (-750.0 252.6 -0.0) vel (0.00 9.82 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t103 track pos (-750.0 262.4 -0.0) vel (0.00 8.90 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t104 p0 LIP ahead: top 40, feet 40.0 under it (z -0.0, vel (0.00 8.07 0.00)), 29 units off: SNAP to (-750 320) in 9 tics
+T_G2 t104 p0 EVENT ledge.snap
+T_G2 t104 p0 SNAP tic 1: at (-750.0 271.3 -0.0), top 40, 48.7 from the spot: vel (0.00 5.41 10.25)
+G2P t104 service event: ledge.snap (tic 104) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 6
+G2P t104 track pos (-750.0 271.3 -0.0) vel (0.00 5.41 10.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t105 p0 SNAP tic 2: at (-750.0 276.7 10.3), top 40, 43.3 from the spot: vel (0.00 5.41 10.25)
+G2P t105 track pos (-750.0 276.7 10.3) vel (0.00 5.41 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t106 p0 SNAP tic 3: at (-750.0 282.1 20.5), top 40, 37.9 from the spot: vel (0.00 5.41 10.25)
+G2P t106 track pos (-750.0 282.1 20.5) vel (0.00 5.41 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t107 p0 SNAP tic 4: at (-750.0 287.5 40.0), top 40, 32.5 from the spot: vel (0.00 5.41 1.00)
+G2P t107 track pos (-750.0 287.5 40.0) vel (0.00 5.41 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t108 p0 SNAP tic 5: at (-750.0 292.9 40.0), top 40, 27.1 from the spot: vel (0.00 5.41 1.00)
+G2P t108 track pos (-750.0 292.9 40.0) vel (0.00 5.41 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t109 p0 SNAP tic 6: at (-750.0 298.4 40.0), top 40, 21.6 from the spot: vel (0.00 5.41 1.00)
+G2P t109 track pos (-750.0 298.4 40.0) vel (0.00 5.41 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t110 p0 SNAP tic 7: at (-750.0 303.8 40.0), top 40, 16.2 from the spot: vel (0.00 5.41 1.00)
+G2P t110 track pos (-750.0 303.8 40.0) vel (0.00 5.41 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t111 p0 SNAP tic 8: at (-750.0 309.2 40.0), top 40, 10.8 from the spot: vel (0.00 5.41 1.00)
+G2P t111 track pos (-750.0 309.2 40.0) vel (0.00 5.41 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t112 p0 SNAP tic 9: at (-750.0 314.6 40.0), top 40, 5.4 from the spot: vel (0.00 5.41 1.00)
+G2P t112 track pos (-750.0 314.6 40.0) vel (0.00 5.41 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t113 p0 LEDGE: on top at z 40.0 (top 40, floor 40) after 9 tics, 0 units from the spot; vel.xy (0.00 8.00) on
+T_G2 t113 p0 EVENT ledge.land
+G2P t113 service event: ledge.land (tic 113) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t113 track pos (-750.0 320.0 40.0) vel (0.00 8.00 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t114 track pos (-750.0 328.0 40.0) vel (0.00 7.25 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t115 track pos (-750.0 335.3 40.0) vel (0.00 6.57 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t116 track pos (-750.0 341.8 40.0) vel (0.00 5.95 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t117 track pos (-750.0 347.8 40.0) vel (0.00 5.40 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t118 track pos (-750.0 353.2 40.0) vel (0.00 4.89 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t119 track pos (-750.0 358.1 40.0) vel (0.00 4.43 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t120 track pos (-750.0 362.5 40.0) vel (0.00 4.02 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t121 track pos (-750.0 366.5 40.0) vel (0.00 3.64 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t122 track pos (-750.0 370.1 40.0) vel (0.00 3.30 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t123 track pos (-750.0 373.4 40.0) vel (0.00 2.99 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t124 track pos (-750.0 376.4 40.0) vel (0.00 2.71 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_B_NEAR_WALK
+G2P t135 player at (-750 396 40)
+G2P t135 teleport to (-700 180 -0) angle 90
+G2P t140 fire at a point (raised hand) (-700 300 38) from hand (-700 180 33) yaw 90.0 (offset 0.0) pitch 2.9
+G2P t140 track pos (-700.0 180.0 -0.0) vel (0.00 4.75 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t141 p0 FIRE claw #2 from (-700 185 33) dir (-0.00 1.00 0.04) on the ground: flies 40 a tic out to 780
+G2P t141 track pos (-700.0 184.8 -0.0) vel (0.00 4.75 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t142 track pos (-700.0 189.5 -0.0) vel (0.00 4.75 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t143 p0 claw #2 tic 3 at (-700.0 300.0 37.9), flown 115.4: BITES a wall
+T_G2 t143 p0 bite: a wall after 3 tics, 115 units out
+T_G2 t143 p0 FLING (jp): f 90 b 64 zh -37 -> vel (0.00 11.75 2.25)
+T_G2 t143 p0 EVENT bite.wall
+T_G2 t143 p0 bite: a LEDGE, top 40 (feet at -0): the candidate lip, if the fling brings you there
+T_G2 t143 p0 EVENT bite.ledge
+G2P t143 service event: bite.wall (tic 143) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t143 service event: bite.ledge (tic 143) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t143 track pos (-700.0 194.3 -0.0) vel (0.00 11.75 2.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t144 track pos (-700.0 206.0 2.3) vel (0.00 10.65 1.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t145 track pos (-700.0 216.7 3.5) vel (0.00 10.65 0.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t146 track pos (-700.0 227.3 3.8) vel (0.00 10.66 -0.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t147 track pos (-700.0 238.0 3.0) vel (0.00 10.66 -1.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t148 track pos (-700.0 248.6 -0.0) vel (0.00 11.25 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t149 track pos (-700.0 259.9 -0.0) vel (0.00 10.79 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t150 p0 LIP ahead: top 40, feet 40.0 under it (z -0.0, vel (0.00 10.37 0.00)), 29 units off: SNAP to (-700 320) in 9 tics
+T_G2 t150 p0 EVENT ledge.snap
+T_G2 t150 p0 SNAP tic 1: at (-700.0 270.7 -0.0), top 40, 49.3 from the spot: vel (0.00 5.48 10.25)
+G2P t150 service event: ledge.snap (tic 150) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 6
+G2P t150 track pos (-700.0 270.7 -0.0) vel (0.00 5.48 10.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t151 p0 SNAP tic 2: at (-700.0 276.1 10.3), top 40, 43.9 from the spot: vel (0.00 5.48 10.25)
+G2P t151 track pos (-700.0 276.1 10.3) vel (0.00 5.48 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t152 p0 SNAP tic 3: at (-700.0 281.6 20.5), top 40, 38.4 from the spot: vel (0.00 5.48 10.25)
+G2P t152 track pos (-700.0 281.6 20.5) vel (0.00 5.48 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t153 p0 SNAP tic 4: at (-700.0 287.1 40.0), top 40, 32.9 from the spot: vel (0.00 5.48 1.00)
+G2P t153 track pos (-700.0 287.1 40.0) vel (0.00 5.48 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t154 p0 SNAP tic 5: at (-700.0 292.6 40.0), top 40, 27.4 from the spot: vel (0.00 5.48 1.00)
+G2P t154 track pos (-700.0 292.6 40.0) vel (0.00 5.48 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t155 p0 SNAP tic 6: at (-700.0 298.1 40.0), top 40, 21.9 from the spot: vel (0.00 5.48 1.00)
+G2P t155 track pos (-700.0 298.1 40.0) vel (0.00 5.48 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t156 p0 SNAP tic 7: at (-700.0 303.6 40.0), top 40, 16.4 from the spot: vel (0.00 5.48 1.00)
+G2P t156 track pos (-700.0 303.6 40.0) vel (0.00 5.48 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t157 p0 SNAP tic 8: at (-700.0 309.0 40.0), top 40, 11.0 from the spot: vel (0.00 5.48 1.00)
+G2P t157 track pos (-700.0 309.0 40.0) vel (0.00 5.48 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t158 p0 SNAP tic 9: at (-700.0 314.5 40.0), top 40, 5.5 from the spot: vel (0.00 5.48 1.00)
+G2P t158 track pos (-700.0 314.5 40.0) vel (0.00 5.48 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t159 p0 LEDGE: on top at z 40.0 (top 40, floor 40) after 9 tics, 0 units from the spot; vel.xy (0.00 8.00) on
+T_G2 t159 p0 EVENT ledge.land
+G2P t159 service event: ledge.land (tic 159) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t159 track pos (-700.0 320.0 40.0) vel (0.00 8.00 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t160 track pos (-700.0 328.0 40.0) vel (0.00 7.84 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t161 track pos (-700.0 335.8 40.0) vel (0.00 7.70 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t162 track pos (-700.0 343.5 40.0) vel (0.00 7.57 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t163 track pos (-700.0 351.1 40.0) vel (0.00 7.46 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t164 track pos (-700.0 358.6 40.0) vel (0.00 7.35 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t165 track pos (-700.0 365.9 40.0) vel (0.00 7.26 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t166 track pos (-700.0 373.2 40.0) vel (0.00 7.17 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t167 track pos (-700.0 380.4 40.0) vel (0.00 7.09 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t168 track pos (-700.0 387.4 40.0) vel (0.00 7.02 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t169 track pos (-700.0 394.5 40.0) vel (0.00 6.96 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t170 track pos (-700.0 401.4 40.0) vel (0.00 6.30 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t171 track pos (-700.0 407.7 40.0) vel (0.00 5.71 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t172 track pos (-700.0 413.4 40.0) vel (0.00 5.18 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t173 track pos (-700.0 418.6 40.0) vel (0.00 4.69 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t174 track pos (-700.0 423.3 40.0) vel (0.00 4.25 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t175 track pos (-700.0 427.6 40.0) vel (0.00 3.85 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t176 track pos (-700.0 431.4 40.0) vel (0.00 3.49 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t177 track pos (-700.0 434.9 40.0) vel (0.00 3.16 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t178 track pos (-700.0 438.1 40.0) vel (0.00 2.87 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t179 track pos (-700.0 440.9 40.0) vel (0.00 2.60 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_D2_SHORT_NEAR
+G2P t185 player at (-700 453 40)
+G2P t185 teleport to (-650 150 -0) angle 90
+G2P t190 fire at a point (raised hand) (-650 300 38) from hand (-650 150 33) yaw 90.0 (offset 0.0) pitch 2.3
+G2P t190 track pos (-650.0 150.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t191 p0 FIRE claw #3 from (-650 150 33) dir (-0.00 1.00 0.03) on the ground: flies 40 a tic out to 780
+G2P t191 track pos (-650.0 150.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t192 track pos (-650.0 150.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t193 track pos (-650.0 150.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t194 p0 claw #3 tic 4 at (-650.0 300.0 38.0), flown 150.1: BITES a wall
+T_G2 t194 p0 bite: a wall after 4 tics, 150 units out
+T_G2 t194 p0 FLING (jp): f 135 b 64 zh -38 -> vel (0.00 11.00 2.25)
+T_G2 t194 p0 EVENT bite.wall
+T_G2 t194 p0 bite: a LEDGE, top 40 (feet at -0): the candidate lip, if the fling brings you there
+T_G2 t194 p0 EVENT bite.ledge
+G2P t194 service event: bite.wall (tic 194) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t194 service event: bite.ledge (tic 194) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t194 track pos (-650.0 150.0 -0.0) vel (0.00 11.00 2.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t195 track pos (-650.0 161.0 2.3) vel (0.00 9.97 1.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t196 track pos (-650.0 171.0 3.5) vel (0.00 9.97 0.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t197 track pos (-650.0 180.9 3.8) vel (0.00 9.97 -0.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t198 track pos (-650.0 190.9 3.0) vel (0.00 9.97 -1.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t199 track pos (-650.0 200.9 -0.0) vel (0.00 9.97 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t200 track pos (-650.0 210.8 -0.0) vel (0.00 9.03 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t201 track pos (-650.0 219.9 -0.0) vel (0.00 8.19 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t202 track pos (-650.0 228.1 -0.0) vel (0.00 7.42 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t203 track pos (-650.0 235.5 -0.0) vel (0.00 6.72 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t204 track pos (-650.0 242.2 -0.0) vel (0.00 6.09 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t205 track pos (-650.0 248.3 -0.0) vel (0.00 5.52 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t206 track pos (-650.0 253.8 -0.0) vel (0.00 5.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t207 track pos (-650.0 258.8 -0.0) vel (0.00 4.54 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t208 track pos (-650.0 263.4 -0.0) vel (0.00 4.11 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t209 track pos (-650.0 267.5 -0.0) vel (0.00 3.72 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t210 track pos (-650.0 271.2 -0.0) vel (0.00 3.38 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t211 p0 LIP ahead: top 40, feet 40.0 under it (z -0.0, vel (0.00 3.06 0.00)), 25 units off: SNAP to (-650 320) in 9 tics
+T_G2 t211 p0 EVENT ledge.snap
+T_G2 t211 p0 SNAP tic 1: at (-650.0 274.6 -0.0), top 40, 45.4 from the spot: vel (0.00 5.05 10.25)
+G2P t211 service event: ledge.snap (tic 211) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 6
+G2P t211 track pos (-650.0 274.6 -0.0) vel (0.00 5.05 10.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t212 p0 SNAP tic 2: at (-650.0 279.6 10.3), top 40, 40.4 from the spot: vel (0.00 5.05 10.25)
+G2P t212 track pos (-650.0 279.6 10.3) vel (0.00 5.05 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t213 p0 SNAP tic 3: at (-650.0 283.8 20.5), top 40, 36.2 from the spot: vel (0.00 5.17 10.25)
+G2P t213 track pos (-650.0 283.8 20.5) vel (0.00 5.17 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t214 p0 SNAP tic 4: at (-650.0 289.0 40.0), top 40, 31.0 from the spot: vel (0.00 5.17 1.00)
+G2P t214 track pos (-650.0 289.0 40.0) vel (0.00 5.17 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t215 p0 SNAP tic 5: at (-650.0 294.2 40.0), top 40, 25.8 from the spot: vel (0.00 5.17 1.00)
+G2P t215 track pos (-650.0 294.2 40.0) vel (0.00 5.17 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t216 p0 SNAP tic 6: at (-650.0 299.3 40.0), top 40, 20.7 from the spot: vel (0.00 5.17 1.00)
+G2P t216 track pos (-650.0 299.3 40.0) vel (0.00 5.17 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t217 p0 SNAP tic 7: at (-650.0 304.5 40.0), top 40, 15.5 from the spot: vel (0.00 5.17 1.00)
+G2P t217 track pos (-650.0 304.5 40.0) vel (0.00 5.17 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t218 p0 SNAP tic 8: at (-650.0 309.7 40.0), top 40, 10.3 from the spot: vel (0.00 5.17 1.00)
+G2P t218 track pos (-650.0 309.7 40.0) vel (0.00 5.17 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t219 p0 SNAP tic 9: at (-650.0 314.8 40.0), top 40, 5.2 from the spot: vel (0.00 5.17 1.00)
+G2P t219 track pos (-650.0 314.8 40.0) vel (0.00 5.17 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t220 p0 LEDGE: on top at z 40.0 (top 40, floor 40) after 9 tics, 0 units from the spot; vel.xy (0.00 3.06) on
+T_G2 t220 p0 EVENT ledge.land
+G2P t220 service event: ledge.land (tic 220) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t220 track pos (-650.0 320.0 40.0) vel (0.00 3.06 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t221 track pos (-650.0 323.1 40.0) vel (0.00 2.77 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t222 track pos (-650.0 325.8 40.0) vel (0.00 2.51 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t223 track pos (-650.0 328.3 40.0) vel (0.00 2.28 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t224 track pos (-650.0 330.6 40.0) vel (0.00 2.06 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t225 track pos (-650.0 332.7 40.0) vel (0.00 1.87 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t226 track pos (-650.0 334.6 40.0) vel (0.00 1.69 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t227 track pos (-650.0 336.2 40.0) vel (0.00 1.54 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t228 track pos (-650.0 337.8 40.0) vel (0.00 1.39 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t229 track pos (-650.0 339.2 40.0) vel (0.00 1.26 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_F_TOP
+G2P t235 player at (-650 344 40)
+G2P t235 teleport to (-820 100 -0) angle 90
+G2P t240 fire at a point (raised hand) (-820 380 40) from hand (-820 100 60) yaw 90.0 (offset 0.0) pitch -4.9
+G2P t240 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t241 p0 FIRE claw #4 from (-820 100 60) dir (-0.00 1.00 -0.07) on the ground: flies 40 a tic out to 780
+G2P t241 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t242 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t243 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t244 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t245 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t246 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t247 track pos (-820.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t248 p0 claw #4 tic 8 at (-820.0 379.9 40.0), flown 280.7: BITES the floor
+T_G2 t248 p0 bite: the floor after 8 tics, 281 units out
+T_G2 t248 p0 FLING (jp): f 264 b 64 zh -41 -> vel (0.00 22.00 2.50)
+T_G2 t248 p0 EVENT bite.floor
+T_G2 t248 p0 bite: a LEDGE, top 40 (feet at -0): the candidate lip, if the fling brings you there
+T_G2 t248 p0 EVENT bite.ledge
+G2P t248 service event: bite.floor (tic 248) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t248 service event: bite.ledge (tic 248) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t248 track pos (-820.0 100.0 -0.0) vel (0.00 22.00 2.50) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t249 track pos (-820.0 122.0 2.5) vel (0.00 19.94 1.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t250 track pos (-820.0 141.9 4.0) vel (0.00 19.94 0.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t251 track pos (-820.0 161.9 4.5) vel (0.00 19.94 -0.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t252 track pos (-820.0 181.8 4.0) vel (0.00 19.94 -1.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t253 track pos (-820.0 201.8 2.5) vel (0.00 19.94 -2.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t254 track pos (-820.0 221.7 -0.0) vel (0.00 19.94 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t255 track pos (-820.0 241.6 -0.0) vel (0.00 18.07 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t256 p0 LIP ahead: top 40, feet 40.0 under it (z -0.0, vel (0.00 16.37 0.00)), 40 units off: SNAP to (-820 320) in 9 tics
+T_G2 t256 p0 EVENT ledge.snap
+T_G2 t256 p0 SNAP tic 1: at (-820.0 259.7 -0.0), top 40, 60.3 from the spot: vel (0.00 6.70 10.25)
+G2P t256 service event: ledge.snap (tic 256) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 6
+G2P t256 track pos (-820.0 259.7 -0.0) vel (0.00 6.70 10.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t257 p0 SNAP tic 2: at (-820.0 266.4 10.3), top 40, 53.6 from the spot: vel (0.00 6.70 10.25)
+G2P t257 track pos (-820.0 266.4 10.3) vel (0.00 6.70 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t258 p0 SNAP tic 3: at (-820.0 273.1 20.5), top 40, 46.9 from the spot: vel (0.00 6.70 10.25)
+G2P t258 track pos (-820.0 273.1 20.5) vel (0.00 6.70 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t259 p0 SNAP tic 4: at (-820.0 279.8 30.8), top 40, 40.2 from the spot: vel (0.00 6.70 10.25)
+G2P t259 track pos (-820.0 279.8 30.8) vel (0.00 6.70 10.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+T_G2 t260 p0 SNAP tic 5: at (-820.0 286.5 40.0), top 40, 33.5 from the spot: vel (0.00 6.70 1.00)
+G2P t260 track pos (-820.0 286.5 40.0) vel (0.00 6.70 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t261 p0 SNAP tic 6: at (-820.0 293.2 40.0), top 40, 26.8 from the spot: vel (0.00 6.70 1.00)
+G2P t261 track pos (-820.0 293.2 40.0) vel (0.00 6.70 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t262 p0 SNAP tic 7: at (-820.0 299.9 40.0), top 40, 20.1 from the spot: vel (0.00 6.70 1.00)
+G2P t262 track pos (-820.0 299.9 40.0) vel (0.00 6.70 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t263 p0 SNAP tic 8: at (-820.0 306.6 40.0), top 40, 13.4 from the spot: vel (0.00 6.70 1.00)
+G2P t263 track pos (-820.0 306.6 40.0) vel (0.00 6.70 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t264 p0 SNAP tic 9: at (-820.0 313.3 40.0), top 40, 6.7 from the spot: vel (0.00 6.70 1.00)
+G2P t264 track pos (-820.0 313.3 40.0) vel (0.00 6.70 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t265 p0 LEDGE: on top at z 40.0 (top 40, floor 40) after 9 tics, 0 units from the spot; vel.xy (0.00 8.00) on
+T_G2 t265 p0 EVENT ledge.land
+G2P t265 service event: ledge.land (tic 265) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t265 track pos (-820.0 320.0 40.0) vel (0.00 8.00 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t266 track pos (-820.0 328.0 40.0) vel (0.00 7.25 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t267 track pos (-820.0 335.3 40.0) vel (0.00 6.57 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t268 track pos (-820.0 341.8 40.0) vel (0.00 5.95 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t269 track pos (-820.0 347.8 40.0) vel (0.00 5.40 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t270 track pos (-820.0 353.2 40.0) vel (0.00 4.89 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t271 track pos (-820.0 358.1 40.0) vel (0.00 4.43 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t272 track pos (-820.0 362.5 40.0) vel (0.00 4.02 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t273 track pos (-820.0 366.5 40.0) vel (0.00 3.64 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t274 track pos (-820.0 370.1 40.0) vel (0.00 3.30 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t275 track pos (-820.0 373.4 40.0) vel (0.00 2.99 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t276 track pos (-820.0 376.4 40.0) vel (0.00 2.71 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t277 track pos (-820.0 379.1 40.0) vel (0.00 2.46 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t278 track pos (-820.0 381.6 40.0) vel (0.00 2.22 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t279 track pos (-820.0 383.8 40.0) vel (0.00 2.02 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t280 track pos (-820.0 385.8 40.0) vel (0.00 1.83 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t281 track pos (-820.0 387.7 40.0) vel (0.00 1.66 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t282 track pos (-820.0 389.3 40.0) vel (0.00 1.50 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t283 track pos (-820.0 390.8 40.0) vel (0.00 1.36 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t284 track pos (-820.0 392.2 40.0) vel (0.00 1.23 1.00) floor 40 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_C_WALL
+G2P t290 player at (-820 396 40)
+G2P t290 teleport to (-700 0 -0) angle 180
+G2P t295 fire at a point (raised hand) (-1024 0 40) from hand (-700 0 33) yaw 180.0 (offset 0.0) pitch 1.5
+G2P t295 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t296 p0 FIRE claw #5 from (-700 0 33) dir (-1.00 -0.00 0.02) on the ground: flies 40 a tic out to 780
+G2P t296 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t297 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t298 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t299 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t300 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t301 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t302 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t303 track pos (-700.0 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t304 p0 claw #5 tic 9 at (-1024.0 0.0 40.1), flown 324.1: BITES a wall
+T_G2 t304 p0 bite: a wall after 9 tics, 324 units out
+T_G2 t304 p0 FLING (jp): f 309 b 128 zh -40 -> vel (-25.00 0.00 2.50)
+T_G2 t304 p0 EVENT bite.wall
+G2P t304 service event: bite.wall (tic 304) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t304 track pos (-700.0 0.0 -0.0) vel (-25.00 0.00 2.50) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t305 track pos (-725.0 0.0 2.5) vel (-22.66 0.00 1.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t306 track pos (-747.7 0.0 4.0) vel (-22.66 0.00 0.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t307 track pos (-770.3 0.0 4.5) vel (-22.66 0.00 -0.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t308 track pos (-793.0 0.0 4.0) vel (-22.66 0.00 -1.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t309 track pos (-815.6 0.0 2.5) vel (-22.66 0.00 -2.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t310 track pos (-838.3 0.0 -0.0) vel (-22.66 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t311 track pos (-860.9 0.0 -0.0) vel (-20.53 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t312 track pos (-881.5 0.0 -0.0) vel (-18.61 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t313 track pos (-900.1 0.0 -0.0) vel (-16.86 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t314 track pos (-916.9 0.0 -0.0) vel (-15.28 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t315 track pos (-932.2 0.0 -0.0) vel (-13.85 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t316 track pos (-946.1 0.0 -0.0) vel (-12.55 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t317 track pos (-958.6 0.0 -0.0) vel (-11.37 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t318 track pos (-970.0 0.0 -0.0) vel (-10.31 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t319 track pos (-980.3 0.0 -0.0) vel (-9.34 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t320 track pos (-989.6 0.0 -0.0) vel (-8.47 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t321 track pos (-998.1 0.0 -0.0) vel (-7.67 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t322 track pos (-1005.8 0.0 -0.0) vel (-6.95 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t323 p0 lip watch over: on the floor at z -0.0, 0.0 a tic, 13 tics down: the fling is spent, no lip reached
+G2P t323 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t324 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t325 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t326 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t327 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t328 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t329 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t330 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t331 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t332 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t333 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t334 track pos (-1007.8 0.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_D_SHORT
+G2P t345 player at (-1008 0 -0)
+G2P t345 teleport to (-150 -100 0) angle 90
+G2P t350 fire at a point (raised hand) (-150 300 40) from hand (-150 -100 33) yaw 90.0 (offset 0.0) pitch 1.2
+G2P t350 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t351 p0 FIRE claw #6 from (-150 -100 33) dir (-0.00 1.00 0.02) on the ground: flies 40 a tic out to 780
+G2P t351 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t352 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t353 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t354 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t355 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t356 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t357 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t358 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t359 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t360 track pos (-150.0 -100.0 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t361 p0 claw #6 tic 11 at (-150.0 300.0 40.0), flown 400.1: BITES a wall
+T_G2 t361 p0 bite: a wall after 11 tics, 400 units out
+T_G2 t361 p0 FLING (jp): f 385 b 64 zh -40 -> vel (0.00 32.00 2.50)
+T_G2 t361 p0 EVENT bite.wall
+T_G2 t361 p0 bite: a LEDGE, top 64 (feet at 0): the candidate lip, if the fling brings you there
+T_G2 t361 p0 EVENT bite.ledge
+G2P t361 service event: bite.wall (tic 361) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t361 service event: bite.ledge (tic 361) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t361 track pos (-150.0 -100.0 0.0) vel (0.00 32.00 2.50) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t362 track pos (-150.0 -68.0 2.5) vel (0.00 29.00 1.50) floor 0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t363 track pos (-150.0 -39.0 4.0) vel (0.00 29.00 0.50) floor 0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t364 track pos (-150.0 -10.0 4.5) vel (0.00 29.00 -0.50) floor 0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t365 track pos (-150.0 19.0 4.0) vel (0.00 29.00 -1.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t366 track pos (-150.0 48.0 2.5) vel (0.00 29.00 -2.50) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t367 track pos (-150.0 77.0 -0.0) vel (0.00 29.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t368 track pos (-150.0 106.0 -0.0) vel (0.00 26.28 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t369 track pos (-150.0 132.3 -0.0) vel (0.00 23.82 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t370 track pos (-150.0 156.1 -0.0) vel (0.00 21.58 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t371 track pos (-150.0 177.7 -0.0) vel (0.00 19.56 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t372 track pos (-150.0 197.2 -0.0) vel (0.00 17.73 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t373 track pos (-150.0 215.0 -0.0) vel (0.00 16.07 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t374 track pos (-150.0 231.0 -0.0) vel (0.00 14.56 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t375 track pos (-150.0 245.6 -0.0) vel (0.00 13.19 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t376 track pos (-150.0 258.8 -0.0) vel (0.00 11.96 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t377 p0 lip ahead 29 units off, top 64: your feet (z -0.0, vel.z 0.00) are 64.0 under it, more than 40: not yet
+T_G2 t377 p0 lip toward the bitten ledge 29 units off, top 64: your feet (z -0.0, vel.z 0.00) are 64.0 under it, more than 40: not yet
+G2P t377 track pos (-150.0 270.7 -0.0) vel (0.00 10.84 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t378 p0 lip ahead 18 units off, top 64: your feet (z -0.0, vel.z 0.00) are 64.0 under it, more than 40: not yet
+T_G2 t378 p0 lip toward the bitten ledge 18 units off, top 64: your feet (z -0.0, vel.z 0.00) are 64.0 under it, more than 40: not yet
+G2P t378 track pos (-150.0 281.6 -0.0) vel (0.00 9.82 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t379 p0 lip toward the bitten ledge 16 units off, top 64: your feet (z -0.0, vel.z 0.00) are 64.0 under it, more than 40: not yet
+T_G2 t379 p0 lip watch over: on the floor at z -0.0, 0.0 a tic, 12 tics down: the fling is spent, no lip reached
+G2P t379 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t380 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t381 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t382 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t383 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t384 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t385 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t386 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t387 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t388 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t389 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t390 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t391 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t392 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t393 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t394 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t395 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t396 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t397 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t398 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t399 track pos (-150.0 283.7 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_E_LOWCEIL
+G2P t405 player at (-150 284 -0)
+G2P t405 teleport to (450 -100 -0) angle 90
+G2P t410 fire at a point (raised hand) (450 300 38) from hand (450 -100 33) yaw 90.0 (offset 0.0) pitch 0.9
+G2P t410 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t411 p0 FIRE claw #7 from (450 -100 33) dir (-0.00 1.00 0.01) on the ground: flies 40 a tic out to 780
+G2P t411 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t412 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t413 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t414 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t415 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t416 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t417 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t418 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t419 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t420 track pos (450.0 -100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t421 p0 claw #7 tic 11 at (450.0 300.0 38.2), flown 400.0: BITES a wall
+T_G2 t421 p0 bite: a wall after 11 tics, 400 units out
+T_G2 t421 p0 FLING (jp): f 385 b 64 zh -38 -> vel (0.00 32.00 2.25)
+T_G2 t421 p0 EVENT bite.wall
+G2P t421 service event: bite.wall (tic 421) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t421 track pos (450.0 -100.0 -0.0) vel (0.00 32.00 2.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t422 track pos (450.0 -68.0 2.3) vel (0.00 29.00 1.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t423 track pos (450.0 -39.0 3.5) vel (0.00 29.00 0.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t424 track pos (450.0 -10.0 3.8) vel (0.00 29.00 -0.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t425 track pos (450.0 19.0 3.0) vel (0.00 29.00 -1.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t426 track pos (450.0 48.0 -0.0) vel (0.00 29.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t427 track pos (450.0 77.0 -0.0) vel (0.00 26.28 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t428 track pos (450.0 103.3 -0.0) vel (0.00 23.82 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t429 track pos (450.0 127.1 -0.0) vel (0.00 21.58 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t430 track pos (450.0 148.7 -0.0) vel (0.00 19.56 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t431 track pos (450.0 168.2 -0.0) vel (0.00 17.73 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t432 track pos (450.0 186.0 -0.0) vel (0.00 16.07 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t433 track pos (450.0 202.0 -0.0) vel (0.00 14.56 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t434 track pos (450.0 216.6 -0.0) vel (0.00 13.19 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t435 track pos (450.0 229.8 -0.0) vel (0.00 11.96 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t436 track pos (450.0 241.7 -0.0) vel (0.00 10.84 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t437 track pos (450.0 252.6 -0.0) vel (0.00 9.82 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t438 track pos (450.0 262.4 -0.0) vel (0.00 8.90 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t439 p0 LIP ahead, top 40, feet 40.0 under it: no snap, the ceiling there is 44 over the top (you need 56): left to physics
+T_G2 t439 p0 EVENT ledge.blocked
+G2P t439 service event: ledge.blocked (tic 439) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t439 track pos (450.0 271.3 -0.0) vel (0.00 8.07 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t440 track pos (450.0 279.4 -0.0) vel (0.00 7.31 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t441 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t442 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t443 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t444 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t445 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t446 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t447 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t448 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t449 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t450 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t451 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t452 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t453 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t454 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t455 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t456 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t457 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t458 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t459 track pos (450.0 283.8 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_G_THING
+G2P t465 player at (450 284 -0)
+G2P t465 spawn tag 3 DoomImp -> DoomImp at (-750 -345 40) mass 100 boss 0 hp 60 radius 20 height 56
+G2P t468 teleport to (-750 100 -0) angle 270
+G2P t473 fire at a point (raised hand) (-750 -300 38) from hand (-750 100 33) yaw 270.0 (offset 0.0) pitch 0.9
+G2P t473 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t474 p0 FIRE claw #8 from (-750 100 33) dir (0.00 -1.00 0.01) on the ground: flies 40 a tic out to 780
+G2P t474 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t475 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t476 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t477 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t478 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t479 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t480 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t481 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t482 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t483 track pos (-750.0 100.0 -0.0) vel (0.00 0.00 0.00) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t484 p0 claw #8 tic 11 at (-750.0 -300.0 38.2), flown 400.0: BITES a wall
+T_G2 t484 p0 bite: a wall after 11 tics, 400 units out
+T_G2 t484 p0 FLING (jp): f 385 b 192 zh -38 -> vel (0.00 -32.00 2.25)
+T_G2 t484 p0 EVENT bite.wall
+T_G2 t484 p0 bite: a LEDGE, top 40 (feet at -0): the candidate lip, if the fling brings you there
+T_G2 t484 p0 EVENT bite.ledge
+G2P t484 service event: bite.wall (tic 484) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t484 service event: bite.ledge (tic 484) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t484 track pos (-750.0 100.0 -0.0) vel (0.00 -32.00 2.25) floor -0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t485 track pos (-750.0 68.0 2.3) vel (0.00 -29.00 1.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t486 track pos (-750.0 39.0 3.5) vel (0.00 -29.00 0.25) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t487 track pos (-750.0 10.0 3.8) vel (0.00 -29.00 -0.75) floor -0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t488 track pos (-750.0 -19.0 3.0) vel (0.00 -29.00 -1.75) floor 0 ceil 256 onground 0 | slowmo scale -9 countdown -9
+G2P t489 track pos (-750.0 -48.0 0.0) vel (0.00 -29.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t490 track pos (-750.0 -77.0 0.0) vel (0.00 -26.28 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t491 track pos (-750.0 -103.3 0.0) vel (0.00 -23.82 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t492 track pos (-750.0 -127.1 0.0) vel (0.00 -21.58 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t493 track pos (-750.0 -148.7 0.0) vel (0.00 -19.56 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t494 track pos (-750.0 -168.2 0.0) vel (0.00 -17.73 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t495 track pos (-750.0 -186.0 0.0) vel (0.00 -16.07 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t496 track pos (-750.0 -202.0 0.0) vel (0.00 -14.56 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t497 track pos (-750.0 -216.6 0.0) vel (0.00 -13.19 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t498 track pos (-750.0 -229.8 0.0) vel (0.00 -11.96 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t499 track pos (-750.0 -241.7 0.0) vel (0.00 -10.84 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t500 track pos (-750.0 -252.6 0.0) vel (0.00 -9.82 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t501 track pos (-750.0 -262.4 0.0) vel (0.00 -8.90 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+T_G2 t502 p0 LIP ahead, top 40, feet 40.0 under it: no snap, DoomImp stands on the spot: left to physics
+T_G2 t502 p0 EVENT ledge.blocked
+G2P t502 service event: ledge.blocked (tic 502) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t502 track pos (-750.0 -271.3 0.0) vel (0.00 -8.07 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t503 track pos (-750.0 -279.4 0.0) vel (0.00 -7.31 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t504 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t505 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t506 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t507 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t508 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t509 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t510 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t511 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t512 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t513 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t514 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t515 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t516 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t517 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t518 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t519 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t520 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t521 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+G2P t522 track pos (-750.0 -283.8 0.0) vel (0.00 0.00 0.00) floor 0 ceil 256 onground 1 | slowmo scale -9 countdown -9
+LIP_H_TOPSOFF
+G2P t528 tag 3 DoomImp at (-750 -345 40) hp 60 dist 61 vel (0.0 0.0 0.0) state -
+G2P t528 player at (-750 -284 0)
+G2P t528 teleport to (-820 100 -0) angle 90
+G2P t533 fire at a point (raised hand) (-820 380 40) from hand (-820 100 60) yaw 90.0 (offset 0.0) pitch -4.9
+T_G2 t534 p0 FIRE claw #9 from (-820 100 60) dir (-0.00 1.00 -0.07) on the ground: flies 40 a tic out to 780
+T_G2 t541 p0 claw #9 tic 8 at (-820.0 379.9 40.0), flown 280.7: BITES the floor
+T_G2 t541 p0 bite: the floor after 8 tics, 281 units out
+T_G2 t541 p0 FLING (jp): f 264 b 64 zh -41 -> vel (0.00 22.00 2.50)
+T_G2 t541 p0 EVENT bite.floor
+G2P t541 service event: bite.floor (tic 541) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+T_G2 t549 p0 LIP ahead: top 40, feet 40.0 under it (z -0.0, vel (0.00 16.37 0.00)), 40 units off: SNAP to (-820 320) in 9 tics
+T_G2 t549 p0 EVENT ledge.snap
+T_G2 t549 p0 SNAP tic 1: at (-820.0 259.7 -0.0), top 40, 60.3 from the spot: vel (0.00 6.70 10.25)
+G2P t549 service event: ledge.snap (tic 549) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 6
+T_G2 t550 p0 SNAP tic 2: at (-820.0 266.4 10.3), top 40, 53.6 from the spot: vel (0.00 6.70 10.25)
+T_G2 t551 p0 SNAP tic 3: at (-820.0 273.1 20.5), top 40, 46.9 from the spot: vel (0.00 6.70 10.25)
+T_G2 t552 p0 SNAP tic 4: at (-820.0 279.8 30.8), top 40, 40.2 from the spot: vel (0.00 6.70 10.25)
+T_G2 t553 p0 SNAP tic 5: at (-820.0 286.5 40.0), top 40, 33.5 from the spot: vel (0.00 6.70 1.00)
+T_G2 t554 p0 SNAP tic 6: at (-820.0 293.2 40.0), top 40, 26.8 from the spot: vel (0.00 6.70 1.00)
+T_G2 t555 p0 SNAP tic 7: at (-820.0 299.9 40.0), top 40, 20.1 from the spot: vel (0.00 6.70 1.00)
+T_G2 t556 p0 SNAP tic 8: at (-820.0 306.6 40.0), top 40, 13.4 from the spot: vel (0.00 6.70 1.00)
+T_G2 t557 p0 SNAP tic 9: at (-820.0 313.3 40.0), top 40, 6.7 from the spot: vel (0.00 6.70 1.00)
+T_G2 t558 p0 LEDGE: on top at z 40.0 (top 40, floor 40) after 9 tics, 0 units from the spot; vel.xy (0.00 8.00) on
+T_G2 t558 p0 EVENT ledge.land
+G2P t558 service event: ledge.land (tic 558) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+LIP_END

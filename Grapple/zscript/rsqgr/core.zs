@@ -6,7 +6,9 @@
 // arrives; at the end of its reach it comes back empty (owner 2026-11-13 01:xx: "the claw flies, like the OG mod").
 // Three results, decided where it bites:
 //   WALL OR FLOOR    you are flung at it: jpalomo's Hook_HitWall thrust, number for number, and your momentum is yours
-//   LEDGE LIP        a bite on the top of a step you could stand on (room to stand): you are carried up and onto it
+//   LEDGE LIP        no longer a result of its own (owner 2026-12-07 09:20, "Fling, then assist at lip"): every wall
+//                    or floor bite is jp's fling; if the fling brings your feet to a ledge's lip, a quick snap puts you
+//                    up and onto it (WatchLip, TickMantle)
 //   MONSTER          any live one, light or heavy, on the ground or in the air (owner 2026-11-24 23:23: "just make it so
 //                    i fly to everything, no more yank, no more pull monsters to me. if i grapple a monster i fly to it
 //                    and kick off"): you are pulled to it, and
@@ -49,7 +51,7 @@ class RSQGR_Core : EventHandler
 		M_NONE = 0,
 		M_SPIKE = 4,      // spiked: it falls, you hang
 		M_PULL = 5,       // you on your way to a monster (arriving is the kick)
-		M_MANTLE = 6      // up and onto a ledge
+		M_MANTLE = 6      // the snap up and onto a ledge's lip (owner 2026-12-07: about a quarter second)
 	}
 
 	// THE NUMBERS (owner 2026-11-13 00:2x where he gave them; the rest chosen, README "Chosen, not specified")
@@ -74,7 +76,15 @@ class RSQGR_Core : EventHandler
 	const MARK_FAR_TICS = 18;      // +0.5 s
 	const ASSIST_CONE = 10.0;      // degrees round the off hand's line (chosen)
 	const PULL_MIN = 20.0;         // the slowest a pull to a monster goes, units a tic (chosen; jp: distance / 12)
-	const LIP = 40.0;              // a wall bite this close under the top of a step is a ledge lip (chosen)
+	const LIP = 40.0;              // a wall bite this close under the top of a step is a ledge lip (chosen); the snap's
+	                               // feet-under-the-top margin too (owner 2026-12-07 "his feet come within a small margin")
+	// THE LIP ASSIST (owner 2026-12-07 09:20, "Fling, then assist at lip" and "Quick snap"; numbers chosen unless said)
+	const LIP_AHEAD = 8.0;         // the look for a lip: your radius + this tic's move + this, at your feet
+	const LIP_FACE = 0.5;          // ... toward the lip within 60 degrees of head-on (a graze along a lip is not reaching it)
+	const LIP_FLOOR = 18;          // on the floor this long (0.5 s) after the fling put you down, or stopped, it is spent
+	const SNAP_TICS = 9;           // the snap: "about a quarter second (~8-9 tics)" (owner)
+	const SNAP_UP = 4;             // ... its first tics pop you up to the top; the rest carry you in over the lip
+	const SNAP_KEEP = 8.0;         // ... and your momentum's direction is given back, at most this fast (KICK_OUT's speed)
 	const SPIKE_MPS = 3.0;         // both hands down at least this fast
 	const SPIKE_FALL = 30.0;       // the spiked monster's fall, units a tic (chosen)
 	const SHOCK_R = 160.0;         // the shockwave's reach (chosen)
@@ -98,8 +108,17 @@ class RSQGR_Core : EventHandler
 	double pSpeed[MAXPLAYERS], pBest[MAXPLAYERS];
 	bool pWhoosh[MAXPLAYERS];      // this pull's boot whoosh has played (the owner's sounds, 2026-11-16)
 	int pStuck[MAXPLAYERS];
-	Vector3 lStand[MAXPLAYERS];
+	Vector3 lStand[MAXPLAYERS];    // the snap's spot on top (lTop its height)
 	double lTop[MAXPLAYERS];
+	bool lipWatch[MAXPLAYERS];     // a world bite's fling is under way: watch for a lip at your feet (WatchLip)
+	int lipFrom[MAXPLAYERS];       // ... from the tic after this one (the bite's)
+	int lipFloor[MAXPLAYERS];      // ... tics on the floor since the fling put you down
+	bool lCand[MAXPLAYERS];        // the bitten ledge (LedgeSpot at the bite): the candidate lip
+	double lcTop[MAXPLAYERS];      // ... its top
+	Vector2 lAim[MAXPLAYERS];      // ... and a point on it to look toward
+	Vector2 sDir[MAXPLAYERS];      // the snap: your momentum's direction
+	double sKeep[MAXPLAYERS];      // ... the speed given back on top
+	double sZ0[MAXPLAYERS];        // ... the height it started from
 	bool hanging[MAXPLAYERS];
 	double hangZ[MAXPLAYERS];
 	bool airWait[MAXPLAYERS];      // hanging for a claw fired in the air in a kick-chain, until it bites (or misses)
@@ -481,7 +500,13 @@ class RSQGR_Core : EventHandler
 		StartPull(pn, v);
 	}
 
-	// IT BIT THE WORLD: a wall, a floor, a ceiling -- the ledge lip or jp's fling, as built
+	// IT BIT THE WORLD: a wall, a floor, a ceiling -- jp's fling, every time. FLING, THEN ASSIST AT LIP (owner 2026-12-07
+	// 09:20): the ledge no longer starts at the bite. Before, a bite on a step's face within LIP of its top (or on a high
+	// floor's top), at any range, switched to a slow carry: 2 units a tic across and up to 12 up while under the top, then
+	// across with no rise above it, so gravity kept dropping you back under and the two alternated -- "it raises me
+	// vertically then slowly horizontally" (owner) -- and it gave up after 45 tics. jp's hook (hook.acs Hook_HitWall) has
+	// no ledge mode at all: one shove on every bite. Now every bite is that shove, and a bitten ledge is only remembered
+	// as the candidate lip the fling may bring you to (WatchLip); the snap happens there, if you get there.
 	void ArriveWorld(int pn, PlayerPawn pmo, RSQGR_Claw c, Vector3 at, Vector3 dir, int ht, Line ln, int side)
 	{
 		WaitBit(pn, c);
@@ -491,24 +516,25 @@ class RSQGR_Core : EventHandler
 		TakeClaw(pn, c);
 		pmo.A_StartSound("rsqgr/hit/terrain", CHAN_AUTO, CHANF_OVERLAP);
 		Log(pn, String.Format("bite: %s after %d tics, %.0f units out", ht == TRACE_HitWall ? "a wall" : ht == TRACE_HitFloor ? "the floor" : "the ceiling", c.flyTics, c.flown));
-		double top;
-		Vector3 stand;
-		bool ledge;
-		[ledge, top, stand] = LedgeSpot(pmo, ht, ln, side, at, dir);
-		if (ledge)
-		{
-			lTop[pn] = top;
-			lStand[pn] = stand;
-			SetMode(pn, M_MANTLE);
-			flung[pn] = true;
-			Log(pn, String.Format("bite: LEDGE LIP, top %.0f (feet at %.0f), stand at (%.0f %.0f)", top, pmo.Pos.z, stand.x, stand.y));
-			Event(pn, "bite.ledge");
-			return;
-		}
 		c.holdTics = c.age + OG_HOLD;
 		Fling(pmo, at - dir * 15.0);
 		flung[pn] = true;
 		Event(pn, ht == TRACE_HitWall ? "bite.wall" : ht == TRACE_HitFloor ? "bite.floor" : "bite.ceiling");
+		double top;
+		Vector3 stand;
+		bool ledge;
+		[ledge, top, stand] = LedgeSpot(pmo, ht, ln, side, at, dir);
+		lipWatch[pn] = true;
+		lipFrom[pn] = level.maptime;
+		lipFloor[pn] = 0;
+		lCand[pn] = ledge;
+		if (ledge)
+		{
+			lcTop[pn] = top;
+			lAim[pn] = stand.xy;
+			Log(pn, String.Format("bite: a LEDGE, top %.0f (feet at %.0f): the candidate lip, if the fling brings you there", top, pmo.Pos.z));
+			Event(pn, "bite.ledge");
+		}
 	}
 
 	// AIM ASSIST (in the air): the valid target nearest the off hand's line, inside ASSIST_CONE, in sight
@@ -537,7 +563,11 @@ class RSQGR_Core : EventHandler
 
 	// A LEDGE LIP WITH ROOM TO STAND: the bite is on the face of a step no more than LIP under its top (or on the top of
 	// a floor higher than you can step), the top is above what you can step up, and on top there is floor at that height
-	// with room for your whole height. Answers the top's height and where you will stand.
+	// with room for your whole height. Answers the top's height and a spot on it. Since 2026-12-07 this only names the
+	// CANDIDATE lip (ArriveWorld); the snap is WatchLip's. FLOOR TOPS COUNT (owner 2026-12-07, asked and answered: "floor
+	// tops count as ledges (it covers waist-to-chest-high platforms he can see the top of; a floor he's standing on
+	// never qualifies since it must be above step height)"): Ledge: Floor Tops Count (rsqgr_ledge_tops, On). Off, only a
+	// bite on the face under the lip names one.
 	bool, double, Vector3 LedgeSpot(PlayerPawn pmo, int ht, Line ln, int side, Vector3 at, Vector3 dir)
 	{
 		double top;
@@ -548,22 +578,139 @@ class RSQGR_Core : EventHandler
 			Sector behind = side == 0 ? ln.backsector : ln.frontsector;
 			top = behind.floorplane.ZatPoint(at.xy);
 			if (at.z > top + 1 || top - at.z > LIP) return false, 0, (0, 0, 0);
-			Vector2 n = (-ln.delta.y, ln.delta.x);         // into the back sector
-			if (side != 0) n = -n;
-			if (n.Length() < 0.001) return false, 0, (0, 0, 0);
-			spot = at.xy + n.Unit() * (pmo.radius + 4);
+			Vector2 n = Inward(ln, side);
+			if (n.Length() < 0.5) return false, 0, (0, 0, 0);
+			spot = at.xy + n * (pmo.radius + 4);
 		}
 		else if (ht == TRACE_HitFloor)
 		{
+			if (!RSQGR_Util.Flag("rsqgr_ledge_tops", true)) return false, 0, (0, 0, 0);
 			top = at.z;
 			spot = at.xy;
 		}
 		else return false, 0, (0, 0, 0);
 		if (top <= pmo.Pos.z + pmo.MaxStepHeight + 1) return false, 0, (0, 0, 0);
+		if (NoRoom(pmo, spot, top) != "") return false, 0, (0, 0, 0);
+		return true, top, (spot.x, spot.y, top);
+	}
+
+	// the unit normal of a line into the sector behind the side that was hit (zero for a line of no length)
+	static Vector2 Inward(Line ln, int side)
+	{
+		Vector2 n = (-ln.delta.y, ln.delta.x);         // into the back sector
+		if (side != 0) n = -n;
+		double l = n.Length();
+		return l < 0.001 ? (0, 0) : n / l;
+	}
+
+	// LedgeSpot's standing-room test, shared with the lip assist: floor at the top's height there, and room for your
+	// whole height under its ceiling. "" when there is room, else why not.
+	String NoRoom(PlayerPawn pmo, Vector2 spot, double top)
+	{
 		Sector s = level.PointInSector(spot);
 		double fz = s.floorplane.ZatPoint(spot), cz = s.ceilingplane.ZatPoint(spot);
-		if (abs(fz - top) > 2 || cz - fz < pmo.Height) return false, 0, (0, 0, 0);
-		return true, top, (spot.x, spot.y, top);
+		if (abs(fz - top) > 2) return String.Format("the floor there is at %.0f, not the top's %.0f", fz, top);
+		if (cz - fz < pmo.Height) return String.Format("the ceiling there is %.0f over the top (you need %.0f)", cz - fz, pmo.Height);
+		return "";
+	}
+
+	// a solid thing (a monster, a barrel, a pillar) where your body would stand on top
+	Actor ThingOnSpot(PlayerPawn pmo, Vector2 spot, double top)
+	{
+		let it = BlockThingsIterator.CreateFromPos(spot.x, spot.y, top, pmo.Height, pmo.radius, false);
+		while (it.Next())
+		{
+			let a = it.thing;
+			if (!a || a == pmo || !a.bSOLID || a.bNOBLOCKMAP) continue;
+			if (abs(a.Pos.x - spot.x) >= a.radius + pmo.radius || abs(a.Pos.y - spot.y) >= a.radius + pmo.radius) continue;
+			if (a.Pos.z >= top + pmo.Height || a.Pos.z + a.Height <= top) continue;
+			return a;
+		}
+		return null;
+	}
+
+	// ---- the lip assist (owner 2026-12-07 09:20: "Fling, then assist at lip", "Quick snap") ------------------------
+	// WHILE A WORLD BITE'S FLING IS UNDER WAY (from the tic after the bite, in the air, and on the floor while its slide
+	// carries you: until you stop, or LIP_FLOOR tics -- a mostly level fling lands in a few tics and slides the rest of
+	// the way to the face, rig 2026-12-07): each tic one short trace at your feet. If
+	// it meets the face of a step whose top is no more than LIP over your feet, with room to stand on top, the snap
+	// starts. Two looks: along the way you are moving ("a ledge he's moving toward"), and, when the bite named a ledge,
+	// toward that ledge (the candidate: hitting a face kills the speed into it, so you can be stalled against the very
+	// lip you were thrown at, rising along it). A lip found with no room (a low ceiling over it, a thing on the spot, a
+	// line that blocks players) ends the watch: you are left to physics. One trace a tic, only while the watch is on.
+	void WatchLip(int pn, PlayerPawn pmo)
+	{
+		if (!lipWatch[pn] || airWait[pn] || hanging[pn] || level.maptime <= lipFrom[pn]) return;
+		double speed = pmo.vel.xy.Length();
+		if (speed >= 1 && TryLip(pn, pmo, pmo.vel.xy / speed, speed, false)) return;
+		if (lCand[pn])
+		{
+			Vector2 d = lAim[pn] - pmo.Pos.xy;
+			double l = d.Length();
+			if (l > 1 && TryLip(pn, pmo, d / l, speed, true)) return;
+		}
+		// the looks first: stopped dead against the face is the moment the candidate's look is for
+		if (!RSQGR_Util.OnGround(pmo)) { lipFloor[pn] = 0; return; }
+		if (speed < 1 || ++lipFloor[pn] > LIP_FLOOR)
+		{
+			lipWatch[pn] = false;
+			Log(pn, String.Format("lip watch over: on the floor at z %.1f, %.1f a tic, %d tics down: the fling is spent, no lip reached", pmo.Pos.z, speed, lipFloor[pn]));
+		}
+	}
+
+	// one look along u: true when it settled something (the snap started, or a blocked lip ended the watch)
+	bool TryLip(int pn, PlayerPawn pmo, Vector2 u, double speed, bool cand)
+	{
+		if (!tracer) tracer = new("RSQGR_Tracer");
+		tracer.shooter = pmo;
+		double reach = pmo.radius + speed + LIP_AHEAD;
+		// lines that block players stop the look as walls do (Tier middle: no lip behind a railing)
+		uint mask = Line.ML_BLOCKEVERYTHING | Line.ML_BLOCKING | Line.ML_BLOCK_PLAYERS;
+		if (!tracer.Trace(pmo.Pos + (0, 0, 1), pmo.CurSector, (u.x, u.y, 0), reach, TRACE_HitSky, mask, true)) return false;
+		if (tracer.Results.HitType != TRACE_HitWall || tracer.Results.Tier != TIER_Lower) return false;
+		Line ln = tracer.Results.HitLine;
+		if (!ln || !ln.backsector || !ln.frontsector) return false;
+		int side = tracer.Results.Side;
+		Vector3 hit = tracer.Results.HitPos;
+		Sector behind = side == 0 ? ln.backsector : ln.frontsector;
+		double top = behind.floorplane.ZatPoint(hit.xy);
+		if (cand && abs(top - lcTop[pn]) > 2) return false;
+		Vector2 n = Inward(ln, side);
+		double facing = u dot n;
+		if (facing < LIP_FACE) return false;
+		String look = cand ? "toward the bitten ledge" : "ahead";
+		double under = top - pmo.Pos.z;
+		if (under > LIP)
+		{
+			if (RSQGR_Util.Debug()) Log(pn, String.Format("lip %s %.0f units off, top %.0f: your feet (z %.1f, vel.z %.2f) are %.1f under it, more than %.0f: not yet", look, tracer.Results.Distance, top, pmo.Pos.z, pmo.vel.z, under, LIP));
+			return false;
+		}
+		Vector2 spot = hit.xy + u * ((pmo.radius + 4) / facing);   // in along your way, radius + 4 past the lip square to it
+		String why = NoRoom(pmo, spot, top);
+		if (why == "" && pmo.ceilingz < top + pmo.Height) why = String.Format("the ceiling over you (%.0f) is too low to rise to the top", pmo.ceilingz);
+		if (why == "")
+		{
+			let a = ThingOnSpot(pmo, spot, top);
+			if (a) why = String.Format("%s stands on the spot", a.GetClassName());
+		}
+		if (why != "")
+		{
+			lipWatch[pn] = false;
+			Log(pn, String.Format("LIP %s, top %.0f, feet %.1f under it: no snap, %s: left to physics", look, top, under, why));
+			Event(pn, "ledge.blocked");
+			return true;
+		}
+		lipWatch[pn] = false;
+		lTop[pn] = top;
+		lStand[pn] = (spot.x, spot.y, top);
+		sDir[pn] = u;
+		sKeep[pn] = min(speed, SNAP_KEEP);
+		sZ0[pn] = pmo.Pos.z;
+		SetMode(pn, M_MANTLE);
+		flung[pn] = true;
+		Log(pn, String.Format("LIP %s: top %.0f, feet %.1f under it (z %.1f, vel (%.2f %.2f %.2f)), %.0f units off: SNAP to (%.0f %.0f) in %d tics", look, top, under, pmo.Pos.z, pmo.vel.x, pmo.vel.y, pmo.vel.z, tracer.Results.Distance, spot.x, spot.y, SNAP_TICS));
+		Event(pn, "ledge.snap");
+		return true;
 	}
 
 	// JPALOMO'S WALL THRUST (jp_original/scripts/hook.acs Hook_HitWall, measured against his pk3 on the rig 11-03 by the
@@ -901,35 +1048,48 @@ class RSQGR_Core : EventHandler
 		if (mo && mo.tics >= 0 && mo.tics < tics) mo.tics = tics;
 	}
 
+	// THE SNAP (owner 2026-12-07 09:20, "Quick snap": "about a quarter second (~8-9 tics) to pop up onto the top and a
+	// little inward (pmo.radius + 4), keeping horizontal momentum direction; no crawling, no 45-tic give-up loop. If
+	// something blocks the snap ... cancel and leave him to physics"). SNAP_TICS tics set your velocity each tic: up to
+	// the top in the first SNAP_UP (QZD's P_ZMovement moves by vel.z before gravity takes its share, p_mobj.cpp:2602-2604,
+	// so the velocity set is the move made), and across to the spot on top so you arrive on the last; the engine's own
+	// collision moves you, so the face holds you back until you are over it. Then your momentum's direction is given
+	// back (at most SNAP_KEEP) and you are on the floor up there. Under the top when the rise should be done, or not
+	// standing on top at the end (a monster stepped in, a ceiling came down): cancelled, left to physics.
 	void TickMantle(int pn, PlayerPawn pmo)
 	{
 		int age = ++modeAge[pn];
-		Vector2 d = lStand[pn].xy - pmo.Pos.xy;
-		double l = d.Length();
 		double top = lTop[pn];
+		Vector2 to = lStand[pn].xy - pmo.Pos.xy;
 		FullSpeed(pmo);
 		pmo.player.keepmomentum = true;
-		if (pmo.Pos.z >= top - 1 && l <= 8)
+		if (age > SNAP_TICS)
 		{
-			pmo.vel.xy = (0, 0);
-			Log(pn, String.Format("LEDGE: on top at z %.0f (top %.0f) after %d tics", pmo.Pos.z, top, age));
 			SetMode(pn, M_NONE);
-			if (claw[pn]) claw[pn].Back();
-			Event(pn, "ledge.land");
+			if (pmo.Pos.z >= top - 1 && pmo.floorz >= top - 2)
+			{
+				pmo.vel.xy = sDir[pn] * sKeep[pn];
+				Log(pn, String.Format("LEDGE: on top at z %.1f (top %.0f, floor %.0f) after %d tics, %.0f units from the spot; vel.xy (%.2f %.2f) on", pmo.Pos.z, top, pmo.floorz, SNAP_TICS, to.Length(), pmo.vel.x, pmo.vel.y));
+				Event(pn, "ledge.land");
+			}
+			else
+			{
+				Log(pn, String.Format("ledge: the snap did not put you on top (z %.1f, top %.0f, floor %.0f): left to physics", pmo.Pos.z, top, pmo.floorz));
+				Event(pn, "ledge.fail");
+			}
 			return;
 		}
-		if (age > 45)
+		if (age > SNAP_UP && pmo.Pos.z < top - 2)
 		{
-			Log(pn, String.Format("ledge: gave up after %d tics at z %.0f, %.0f units short", age, pmo.Pos.z, l));
 			SetMode(pn, M_NONE);
-			if (claw[pn]) claw[pn].Back();
+			Log(pn, String.Format("ledge: the snap's rise was stopped at z %.1f (top %.0f, ceiling %.0f): cancelled, left to physics", pmo.Pos.z, top, pmo.ceilingz));
 			Event(pn, "ledge.fail");
 			return;
 		}
-		Vector2 u = (0, 0);
-		if (l > 0.01) u = d / l;
-		if (pmo.Pos.z < top + 2) pmo.vel = (u.x * 2, u.y * 2, min(12.0, top + 4 - pmo.Pos.z)); // up the face
-		else pmo.vel = (u.x * min(12.0, l), u.y * min(12.0, l), 0);                  // over the lip
+		int left = SNAP_TICS - age + 1;
+		double zt = age >= SNAP_UP ? top + 1 : sZ0[pn] + (top + 1 - sZ0[pn]) * age / SNAP_UP;
+		pmo.vel = (to.x / left, to.y / left, zt - pmo.Pos.z);
+		if (RSQGR_Util.Debug()) Log(pn, String.Format("SNAP tic %d: at (%.1f %.1f %.1f), top %.0f, %.1f from the spot: vel (%.2f %.2f %.2f)", age, pmo.Pos.x, pmo.Pos.y, pmo.Pos.z, top, to.Length(), pmo.vel.x, pmo.vel.y, pmo.vel.z));
 	}
 
 	// the victim given back to the world: its own gravity, no velocity of ours
@@ -1064,6 +1224,7 @@ class RSQGR_Core : EventHandler
 			{
 				if (mode[pn] != M_NONE || claw[pn]) { EndVictim(pn, "you died"); SetMode(pn, M_NONE); HangEnd(pn); if (claw[pn]) claw[pn].Destroy(); claw[pn] = null; }
 				chain[pn] = 0; airChain[pn] = false; djReady[pn] = false; flung[pn] = false; cancelFall[pn] = false; apexWatch[pn] = false;
+				lipWatch[pn] = false; lCand[pn] = false;
 				spikeMon[pn] = null;
 				if (airWait[pn]) { airWait[pn] = false; HangEnd(pn); }
 				continue;
@@ -1081,6 +1242,9 @@ class RSQGR_Core : EventHandler
 			// the air spike's window after the kick (owner 2026-11-27); a spike it starts falls from this same tic
 			if (mode[pn] == M_NONE && spikeMon[pn]) KickSpike(pn, pmo);
 			else if (mode[pn] != M_NONE) spikeMon[pn] = null;
+			// the lip assist: only while a world bite's fling is under way and nothing else plays (a fly-to or spike ends it)
+			if (mode[pn] == M_NONE) WatchLip(pn, pmo);
+			else if (mode[pn] != M_MANTLE) lipWatch[pn] = false;
 			switch (mode[pn])
 			{
 			case M_SPIKE: TickSpike(pn, pmo); break;

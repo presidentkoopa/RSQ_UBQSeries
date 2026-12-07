@@ -1,0 +1,146 @@
+Log started: 2026-12-07 09:39:13
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/laneGR/pk3/RSQ_Grapple.pk3, 35 lumps
+adding /tmp/lipr/probe.pk3, 3 lumps
+S_Init: Setting up sound.
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.10GHz
+  Family 6, Model 207, Stepping 2
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+script parsing took 288.93 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+----------------------------------------
+MAP01 - Entryway
+D2_M01_A
+Degreelessness Mode ON
+No Target ON
+G2P t70 lipfind #0: none (0 found with rise 25..40)
+G2P lipfire: no lip found
+D2_M01_B
+G2P t135 player at (-96 784 56)
+G2P t135 lipfind #0: none (0 found with rise 25..40)
+G2P lipfire: no lip found
+D2_M01_D
+G2P t190 player at (-96 927 8)
+G2P t190 lipfind #0: line 341, rise 56 (low 8, top 64), 520 long; you stand at (-724 556 8) 300 out, facing it; face point (-724 256 56)
+G2P t195 fire at the found lip's face (-724 256 56) from hand (-724 556 41) yaw 270.0 (offset 0.0) pitch 3.4
+T_G2 t196 p0 FIRE claw #1 from (-724 556 41) dir (0.00 -1.00 0.05) on the ground: flies 40 a tic out to 780
+T_G2 t203 p0 claw #1 tic 8 at (-724.0 256.0 55.9), flown 300.4: BITES a wall
+T_G2 t203 p0 bite: a wall after 8 tics, 300 units out
+T_G2 t203 p0 FLING (jp): f 285 b 192 zh -47 -> vel (0.00 -23.00 2.75)
+T_G2 t203 p0 EVENT bite.wall
+T_G2 t203 p0 bite: a LEDGE, top 64 (feet at 8): the candidate lip, if the fling brings you there
+T_G2 t203 p0 EVENT bite.ledge
+G2P t203 service event: bite.wall (tic 203) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t203 service event: bite.ledge (tic 203) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+T_G2 t220 p0 lip ahead 26 units off, top 64: your feet (z 8.0, vel.z 0.00) are 56.0 under it, more than 40: not yet
+T_G2 t220 p0 lip toward the bitten ledge 26 units off, top 64: your feet (z 8.0, vel.z 0.00) are 56.0 under it, more than 40: not yet
+T_G2 t221 p0 lip ahead 19 units off, top 64: your feet (z 8.0, vel.z 0.00) are 56.0 under it, more than 40: not yet
+T_G2 t221 p0 lip toward the bitten ledge 19 units off, top 64: your feet (z 8.0, vel.z 0.00) are 56.0 under it, more than 40: not yet
+T_G2 t222 p0 lip toward the bitten ledge 16 units off, top 64: your feet (z 8.0, vel.z 0.00) are 56.0 under it, more than 40: not yet
+T_G2 t222 p0 lip watch over: on the floor at z 8.0, 0.0 a tic, 13 tics down: the fling is spent, no lip reached
+G2P t255 player at (-724 272 8)
+----------------------------------------
+MAP02 - Underhalls
+D2_M02_A
+Degreelessness Mode ON
+No Target ON
+G2P t39 lipfind #0: none (0 found with rise 25..40)
+G2P lipfire: no lip found
+D2_M02_B
+G2P t104 player at (1104 1984 -0)
+G2P t104 lipfind #0: line 250, rise 32 (low -32, top -0), 208 long; you stand at (1256 452 -32) 140 out, facing it; face point (1256 312 -8)
+G2P t109 fire at the found lip's face (1256 312 -8) from hand (1256 452 1) yaw 270.0 (offset 0.0) pitch -4.4
+T_G2 t110 p0 FIRE claw #1 from (1256 447 1) dir (0.00 -1.00 -0.06) on the ground: flies 40 a tic out to 780
+T_G2 t113 p0 claw #1 tic 4 at (1256.0 312.0 -7.7), flown 135.5: BITES a wall
+T_G2 t113 p0 bite: a wall after 4 tics, 136 units out
+T_G2 t113 p0 FLING (jp): f 106 b 192 zh -25 -> vel (0.00 -12.75 1.50)
+T_G2 t113 p0 EVENT bite.wall
+T_G2 t113 p0 bite: a LEDGE, top -0 (feet at -32): the candidate lip, if the fling brings you there
+T_G2 t113 p0 EVENT bite.ledge
+G2P t113 service event: bite.wall (tic 113) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+G2P t113 service event: bite.ledge (tic 113) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+T_G2 t121 p0 LIP ahead: top -0, feet 32.0 under it (z -32.0, vel (0.00 -9.25 1.50)), 33 units off: SNAP to (1256 292) in 9 tics
+T_G2 t121 p0 EVENT ledge.snap
+T_G2 t121 p0 SNAP tic 1: at (1256.0 345.0 -32.0), top -0, 53.0 from the spot: vel (0.00 -5.89 8.25)
+G2P t121 service event: ledge.snap (tic 121) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 6
+T_G2 t122 p0 SNAP tic 2: at (1256.0 339.1 -23.8), top -0, 47.1 from the spot: vel (0.00 -5.89 8.25)
+T_G2 t123 p0 SNAP tic 3: at (1256.0 333.2 -15.5), top -0, 41.2 from the spot: vel (0.00 -5.89 8.25)
+T_G2 t124 p0 SNAP tic 4: at (1256.0 327.4 -0.0), top -0, 35.4 from the spot: vel (0.00 -5.89 1.00)
+T_G2 t125 p0 SNAP tic 5: at (1256.0 321.5 -0.0), top -0, 29.5 from the spot: vel (0.00 -5.89 1.00)
+T_G2 t126 p0 SNAP tic 6: at (1256.0 315.6 -0.0), top -0, 23.6 from the spot: vel (0.00 -5.89 1.00)
+T_G2 t127 p0 SNAP tic 7: at (1256.0 309.7 -0.0), top -0, 17.7 from the spot: vel (0.00 -5.89 1.00)
+T_G2 t128 p0 SNAP tic 8: at (1256.0 303.8 -0.0), top -0, 11.8 from the spot: vel (0.00 -5.89 1.00)
+T_G2 t129 p0 SNAP tic 9: at (1256.0 297.9 -0.0), top -0, 5.9 from the spot: vel (0.00 -5.89 1.00)
+T_G2 t130 p0 LEDGE: on top at z -0.0 (top -0, floor -0) after 9 tics, 0 units from the spot; vel.xy (0.00 -8.00) on
+T_G2 t130 p0 EVENT ledge.land
+G2P t130 service event: ledge.land (tic 130) chain 0 kicks 0 lastkick -1 air 0 dj 0 mode 0
+Picked up a health bonus.
+G2P t159 player at (1256 166 -0)
+----------------------------------------
+MAP08 - Tricks and Traps
+D2_M08_A
+Degreelessness Mode ON
+No Target ON
+G2P t39 lipfind #0: line 382, rise 32 (low -32, top -0), 128 long; you stand at (1556 2176 -32) 300 out, facing it; face point (1856 2176 -8)
+G2P t44 fire at the found lip's face (1856 2176 -8) from hand (1556 2176 1) yaw 0.0 (offset 0.0) pitch -2.1
+T_G2 t45 p0 FIRE claw #1 from (1556 2176 1) dir (1.00 0.00 -0.03) on the ground: flies 40 a tic out to 780
+T_G2 t45 p0 claw #1 tic 1 at (1556.0 2176.0 1.0), flown 0.0: BITES BaronOfHell
+T_G2 t45 p0 bite BaronOfHell after 1 tics, 0 units out (mass 1000, boss 0, dormant 0, baron 1) -> you fly to it and kick
+T_G2 t45 p0 EVENT bite.heavy BaronOfHell
+T_G2 t45 p0 PULL to BaronOfHell: 26 units at 20.0 a tic
+T_G2 t45 p0 SOUND whoosh: 26 units from its face (1.3 tics at 20.0 a tic)
+T_G2 t45 p0 pull arrived after 1 tics (26 units from its face)
+T_G2 t45 p0 DIZZY: BaronOfHell stunned 53 tics, RSQ Melee's chicks and stars -> 0
+T_G2 t45 p0 SOUND kick
+T_G2 t45 p0 KICK 1: BaronOfHell health 1000 -> 970 (alive), knockback yes, burst puff, word "KICK!" -> 0, slow 53 tics -> -2
+T_G2 t45 p0 EVENT kick BaronOfHell
+T_G2 t45 p0 KICK-OFF: out (0.24 0.97) at 8, up 42.5 of 42.5 units (room 70.0), vel.z 9.22
+G2P t45 service event: bite.heavy (tic 45) chain 1 kicks 1 lastkick 45 air 1 dj 1 mode 0
+G2P t45 service event: kick (tic 45) chain 1 kicks 1 lastkick 45 air 1 dj 1 mode 0
+T_G2 t46 p0 LANDED: the kick-chain ends at 1
+T_G2 t46 p0 EVENT chain.end
+G2P t46 service event: chain.end (tic 46) chain 0 kicks 1 lastkick 45 air 0 dj 0 mode 0
+D2_M08_D
+G2P t104 player at (1568 2224 -32)
+G2P t104 lipfind #0: line 128, rise 96 (low -80, top 16), 64 long; you stand at (2092 3424 -80) 300 out, facing it; face point (1792 3424 8)
+G2P t109 fire at the found lip's face (1792 3424 8) from hand (2092 3424 -47) yaw 180.0 (offset 0.0) pitch 12.4
+T_G2 t110 p0 FIRE claw #2 from (2092 3424 -47) dir (-0.98 -0.00 0.18) on the ground: flies 40 a tic out to 780
+T_G2 t117 p0 claw #2 tic 8 at (1792.0 3424.0 8.0), flown 305.0: BITES a wall
+T_G2 t117 p0 bite: a wall after 8 tics, 305 units out
+T_G2 t117 p0 FLING (jp): f 285 b 128 zh -85 -> vel (-23.00 0.00 5.25)
+T_G2 t117 p0 EVENT bite.wall
+T_G2 t117 p0 bite: a LEDGE, top 16 (feet at -80): the candidate lip, if the fling brings you there
+T_G2 t117 p0 EVENT bite.ledge
+G2P t117 service event: bite.wall (tic 117) chain 0 kicks 1 lastkick 45 air 0 dj 0 mode 0
+G2P t117 service event: bite.ledge (tic 117) chain 0 kicks 1 lastkick 45 air 0 dj 0 mode 0
+T_G2 t130 p0 lip ahead 27 units off, top 16: your feet (z -80.0, vel.z 0.00) are 96.0 under it, more than 40: not yet
+T_G2 t130 p0 lip toward the bitten ledge 27 units off, top 16: your feet (z -80.0, vel.z 0.00) are 96.0 under it, more than 40: not yet
+T_G2 t131 p0 lip toward the bitten ledge 16 units off, top 16: your feet (z -80.0, vel.z 0.00) are 96.0 under it, more than 40: not yet
+T_G2 t131 p0 lip watch over: on the floor at z -80.0, 0.0 a tic, 2 tics down: the fling is spent, no lip reached
+D2_END
