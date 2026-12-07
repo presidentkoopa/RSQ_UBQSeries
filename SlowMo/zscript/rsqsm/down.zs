@@ -24,8 +24,8 @@
 //            went with "one kill owed", 11-12: there is never a target left after a kill. Its dead code went 11-16, D4a.)
 //  TARGETS   ONE kill owed, always (owner 11-12 04:17; it was 1 + the DOWNs since the last Score life spent). The DOWNs
 //            since your last Score life SPENT (only a life spent resets it, rule doc section 2, 2026-11-16; a life earned
-//            does not; RSQSM_DownWatch.downs travels with you and through a new map, as it always did; without Score nothing
-//            resets it) shorten the clock you start with instead: 9 s, then 6, then 3 (StartShare), so the bar starts 2/3 or 1/3 full; damage
+//            does not; RSQSM_DownWatch.downs travels with you and through a new map, as it always did; without Score it goes
+//            back to 0 at each new map, owner 2026-12-07) shorten the clock you start with instead: 9 s, then 6, then 3 (StartShare), so the bar starts 2/3 or 1/3 full; damage
 //            to any monster buys it back up. The other monsters in sight carry a small crosshair and what a whole one
 //            is worth (plate.zs BonusTick). The "extra target" lines below describe a case that no longer arises.
 //            IN A MINIBOSS FIGHT (rule doc section 2, 2026-11-16): the target is a remaining thrall of the fight (the nearest
@@ -305,6 +305,7 @@ class RSQSM_Down : EventHandler
 			downOn[n] = false; downStart[n] = 0; clk[n] = 0; pool[n] = 0; owed[n] = 0; beatNext[n] = 0; beatN[n] = 0; held[n] = false;
 			endTic[n] = 0; endHow[n] = 0; cOn[n] = false; invulUntil[n] = 0; bankHp[n] = 0; bankAr[n] = 0; livesSeen[n] = -1;
 		}
+		mapFresh = true;
 		tMon.Clear(); tPn.Clear(); tIcon.Clear(); tSpawned.Clear(); tDead.Clear(); tCol.Clear(); tBorn.Clear(); tDeadTic.Clear(); tName.Clear(); tHurt.Clear(); bnMon.Clear(); bnPn.Clear();
 		bMon.Clear(); bSX.Clear(); bSY.Clear(); bHp.Clear(); bBright.Clear(); bOwn.Clear();
 		spPn.Clear(); spTries.Clear(); spIcon.Clear(); spCls.Clear();
@@ -372,6 +373,14 @@ class RSQSM_Down : EventHandler
 			let w = RSQSM_DownWatch(pmo.FindInventory("RSQSM_DownWatch"));
 			if (!w) { pmo.GiveInventoryType("RSQSM_DownWatch"); w = RSQSM_DownWatch(pmo.FindInventory("RSQSM_DownWatch")); }
 			WatchLives(n, pmo, w);
+			// WITHOUT RSQ SCORE THE DOWN COUNT GOES BACK TO 0 AT EACH NEW MAP (owner 2026-12-07): with Score only a life
+			// spent resets it (WatchLives); alone, nothing did, and every DOWN from the third on stayed at 3 s and 33%.
+			// On the map's first tic, not in WorldLoaded: the count travels on the pawn's inventory.
+			if (mapFresh && w && w.downs > 0 && LivesOf(pmo) < 0)
+			{
+				Log(String.Format("player %d: a new map without RSQ Score, the DOWN count back to 0 (was %d)", n, w.downs));
+				w.downs = 0;
+			}
 			if (downOn[n])
 			{
 				if (pmo.health <= 0) Fail(n, "he died (a hit the hold could not catch)");
@@ -399,6 +408,7 @@ class RSQSM_Down : EventHandler
 			Hold(n, Armed(n));
 			hpSeen[n] = pmo.health;
 		}
+		mapFresh = false;
 		Spawns();
 		// THE PLATE (plate.zs): the console player's, built while he is DOWN, gone when not
 		int cp = consoleplayer;
@@ -444,6 +454,7 @@ class RSQSM_Down : EventHandler
 	// load finds it again); the lives asked of it every tic
 	private transient Service scoreSv;
 	private transient bool scoreSought;
+	private bool mapFresh;     // a new map's first tic is still to come (the DOWN count without Score)
 	int LivesOf(Actor pmo)
 	{
 		if (!scoreSought)

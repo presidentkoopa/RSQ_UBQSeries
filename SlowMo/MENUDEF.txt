@@ -145,6 +145,8 @@ OptionMenu "RSQSM_Test"
 	Option "Cigarette", "rsqsm_trig_smoke", "OnOff"
 	// tip: RSQ Saber's perfect parry slows the world.
 	Option "Saber Parry", "rsqsm_trig_parry", "OnOff"
+	// tip: RSQ Saber's Force Speed slows the world.
+	Option "Force Speed", "rsqsm_trig_forcespeed", "OnOff"
 	// tip: RSQ ShieldSaw's perfect block slows the world.
 	Option "ShieldSaw Block", "rsqsm_trig_block", "OnOff"
 	// tip: A Quick Grenade throw slows the world so you can shoot it in the air.
@@ -185,6 +187,8 @@ OptionMenu "RSQSM_Test"
 	Option "Grapple Slam", "rsqsm_trig_grappleslam", "OnOff"
 	// tip: RSQ Score's big moments and hit stop slow the world.
 	Option "Score", "rsqsm_trig_score", "OnOff"
+	// tip: An RSQ Score life spent or earned slows the world.
+	Option "Score New Life", "rsqsm_trig_life", "OnOff"
 	// tip: Gun Bonsai VR's Adrenaline, Showdown and Time Dilation upgrades slow the world.
 	Option "Gun Bonsai VR", "rsqsm_trig_gbvr", "OnOff"
 	// tip: Any other mod's slow motion request.

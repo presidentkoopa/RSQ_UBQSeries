@@ -30,7 +30,7 @@ The world slows down while you, your hands and your guns stay at full speed. Cro
 | Be within 2 metres of a barrel going off, kill 2 or more monsters with one barrel's blast, or set one barrel off with another | The world slows for 3 seconds (Blast Time) | Barrel Near You, Barrel Multi Kill, Chain Reaction: On (defaults) |
 | Wait after the game slowed time by itself | The next automatic slow motion is refused for 25 seconds after the last one ended. Heavy Hit Slowdown does not wait and does not start the wait | Auto Cooldown 25 (default) |
 | Look left of the score bar | A blue bar shows the adrenaline meter, with a white tick at the amount needed to start. Under it, while the game has slowed time by itself, a green bar counts down the real time left, with a word naming the cause | Stored Bar: On, Countdown Bar: On (defaults) |
-| Take a killing hit from a monster | You go DOWN: held at 1 HP, the world at a twentieth of its speed, a DEATH IN clock of 9 real seconds (6 on the second DOWN, 3 from the third). A heavy hit sound, ringing, and both hands rumble. The monster that downed you becomes the TARGET if it is within 1024 units, or in sight within 2048; otherwise a copy of it appears in view. The target is lit, 15% larger and has half again its health | Last Stand: On (default) |
+| Take a killing hit from a monster | You go DOWN: held at 1 HP, the world at a twentieth of its speed, a DEATH IN clock of 9 real seconds (6 on the second DOWN, 3 from the third; without RSQ Score the count starts again each map). A heavy hit sound, ringing, and both hands rumble. The monster that downed you becomes the TARGET if it is within 1024 units, or in sight within 2048; otherwise a copy of it appears in view. The target is lit, 15% larger and has half again its health | Last Stand: On (default) |
 | Take a killing hit from a fall, a crusher, your own shot, or something no monster set off | No DOWN. You die as usual | |
 | Move and shoot while DOWN | You move at a third of your speed. Your own shots fly at full speed. Hits cannot kill you; only the clock can | |
 | Look for the TARGET while DOWN | A crosshair sits on it when it is in sight within 38 degrees of your view. Within 75 degrees a trail of six chevrons at eye level leads to it. Farther round, a turn marker on a ring round your gaze points the way to turn (straight behind: at the bottom, pointing down). The world turns grey with a red tint | Grey World: On (default) |
@@ -82,7 +82,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Test and Debug | (page) | Every trigger, Be Quick or Be Dead's look and numbers, the raw numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ SlowMo setting back to its default. |
 
-<details><summary>RSQ SlowMo: Test And Debug (107 rows)</summary>
+<details><summary>RSQ SlowMo: Test And Debug (109 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -124,6 +124,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Gun Butt Shove | On | RSQ Melee's gun butt shove slows the world. |
 | Cigarette | On | RSQ Tactical Rig's cigarette slows the world. |
 | Saber Parry | On | RSQ Saber's perfect parry slows the world. |
+| Force Speed | On | RSQ Saber's Force Speed slows the world. |
 | ShieldSaw Block | On | RSQ ShieldSaw's perfect block slows the world. |
 | Quick Grenade | On | A Quick Grenade throw slows the world so you can shoot it in the air. |
 | Training Remote | On | Each training remote bolt you deflect, and the remote knocked down, slows the world. |
@@ -144,6 +145,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Barrel Near You | On | Any barrel going off within 2 m of you slows the world. |
 | Grapple Slam | On | The grapple's air spike landing slows the world. |
 | Score | On | RSQ Score's big moments and hit stop slow the world. |
+| Score New Life | On | An RSQ Score life spent or earned slows the world. |
 | Gun Bonsai VR | On | Gun Bonsai VR's Adrenaline, Showdown and Time Dilation upgrades slow the world. |
 | Other Mods | On | Any other mod's slow motion request. |
 | Reload Time (ms) | 1200 (300 to 3000) | A reload's slow motion with Fixed Time, in milliseconds. |
@@ -213,10 +215,10 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | RSQ Wheel | Opening the Wheel can hold slow motion on (Wheel row), and closing it ends it. It needs and spends adrenaline like the key. With Adrenaline off, Slow Motion Length does not apply to it |
 | RSQ Melee | Its gun butt shove is never refused for time (Gun Butt Shove row). Its launched barrel asks for a 3 second slow and ends it by name. Its hit sparks slow with the world; its dizzy stars do not |
 | RSQ Tactical Rig | The cigarette's slow motion is kept to its own end: only your death or going DOWN ends it, and what is left carries into the next level. If the Rig asks, you walk and your shots fly at full speed while it lasts. Other slow motion started during a smoke is added after it. Getting up from DOWN in the top third tells the Rig, through the DOWN join |
-| RSQ Saber | A perfect parry, Force Speed and the training remote each slow the world and are never refused for time (Saber Parry, Training Remote rows) |
+| RSQ Saber | A perfect parry, Force Speed and the training remote each slow the world and are never refused for time (Saber Parry, Force Speed, Training Remote rows) |
 | RSQ ShieldSaw | A perfect block slows the world and is never refused for time (ShieldSaw Block row). Its bash burst slows with the world |
 | RSQ Grenade | A Quick Grenade throw and the Skeet Window slow the world (Quick Grenade row). Its grenade's blast counts for Grenade Blast. Its blasts slow with the world. Its barrel runs at full speed while whole and slows once it dies. Getting up from DOWN in the top third tells Grenade, through the DOWN join |
-| RSQ Score | Its big moment and hit stop are automatic triggers (Score row). A life spent or earned asks for a slow motion. DOWN reads its lives: a life spent sets the DOWN count back to 0. Killing the TARGET sends the Revenge award. The DOWN panel takes Score's monster names and its font. The bars sit beside Score's bar. A claw dodged by leaning is reported to Score |
+| RSQ Score | Its big moment and hit stop are automatic triggers (Score row). A life spent or earned asks for a slow motion (Score New Life row). DOWN reads its lives: a life spent sets the DOWN count back to 0. Killing the TARGET sends the Revenge award. The DOWN panel takes Score's monster names and its font. The bars sit beside Score's bar. A claw dodged by leaning is reported to Score |
 | RSQ Gun Bonsai VR | Longer makes the burst 5, 6 or 8 s and the meter last 25% longer a level. Deeper slows the world further (x0.8, 0.6, 0.4). Cheaper spends the meter 20% slower a level. Lean Out of Bullets works only once Lean Dodge is learned, and its menu row is greyed until then; at level 2 a lean also dodges a claw. Matrix raises Colour Drain to 85% while its row is on. Its Adrenaline, Showdown and Time Dilation pulses are automatic triggers (Gun Bonsai VR row). It can add to the meter |
 | RSQ Miniboss | Its landing asks for a slow with no cooldown (Boss row). Its Boss and thralls count for Heavy Hit Slowdown, and during a Bossfight every heavy hit fires. In a fight the DOWN target is a living thrall, else the Boss, and it is not boosted. It asks for edge arrows. With it loaded the bars take its Meter Size, not Bar Size |
 | RSQ Distance Grab | A locked barrel that lands on its monster and goes off slows the world (Locked Barrel row) |
@@ -299,7 +301,7 @@ A mod's own effect that keeps its own clock asks `scale` each tic and slows itse
 - With Adrenaline on the meter drains by real time through a dive, so a longer Air Time spends more of it: on flat ground with the defaults about 20 at Air Time 1, 30 at 1.5 and 60 at 3. A dive started with less ends in the air when the meter empties.
 - While another slow motion mod is loaded and Yield to Other Mods is on, nothing here runs, DOWN included.
 - DOWN does not start while something else already holds you at 1 HP with the engine's buddha flag.
-- Without RSQ Score the DOWN count is never set back: from the third DOWN on, every DOWN starts at 3 seconds and gets you up at 33% health.
+- Without RSQ Score the DOWN count goes back to 0 at each new map; with it, only a Score life spent sets it back.
 - The DOWN panel, crosshairs, grey world and arrows are drawn only for the player at this screen. The DarkDoomZ change is single player only.
 - The bars and the DOWN panel are not drawn over a menu or the automap.
 

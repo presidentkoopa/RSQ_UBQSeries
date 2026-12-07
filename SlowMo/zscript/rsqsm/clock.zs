@@ -404,7 +404,7 @@ class RSQSM_Clock : EventHandler
 	//   RSQ Saber perfect parry (ubqs_parry_slowmo), RSQ ShieldSaw perfect block (ssq_perfect_slowmo): both
 	//     rsm_pulse 500 35, told apart by whose option is on and what the sender holds (ParryOrBlock) -> deliberate
 	//   RSQ ShieldSaw block under Gun Bonsai's Shield Wall: rsm_pulse 750/1000/1250 35 -> deliberate (ShieldSaw Block)
-	//   RSQ Saber Force Speed (Gun Bonsai patch): rsm_pulse <secs x 1000> 35 -> deliberate (no switch: a power you use)
+	//   RSQ Saber Force Speed (Gun Bonsai patch): rsm_pulse <secs x 1000> 35 -> deliberate (its switch Force Speed, rsqsm_trig_forcespeed, owner 2026-12-07)
 	//   RSQ Grenade Skeet Window: rsm_pulse <tics> <rsm_depth>, then rsqgn_skeetslowmo the same tic -> deliberate
 	//   RSQ VisualRewards (damage numbers' level-up): rsm_pulse 500 30 -> other mods (automatic)
 	//   RSQ Score (Score handler.zs): big moment 600 35; hit-stop (115 + rsm_ramp_in x 1000) 5            -> automatic
@@ -446,7 +446,7 @@ class RSQSM_Clock : EventHandler
 			{
 				int pb2 = ParryOrBlock(okWho ? who : -1, true);
 				if (pb2 & 2) { Trigger("shieldsaw.block", CAT_BLOCK, ms, depth, false, who); continue; }
-				if (pb2 & 1) { Trigger("saber.forcespeed", CAT_NONE, ms, depth, false, who); continue; }
+				if (pb2 & 1) { Trigger("saber.forcespeed", CAT_FORCESPEED, ms, depth, false, who); continue; }
 			}
 			if (ms == 500 && dp == 35)
 			{
@@ -619,7 +619,7 @@ class RSQSM_Clock : EventHandler
 	// player who sent it; server ones are the world's.
 	enum ECat { CAT_NONE, CAT_CLOSECALL, CAT_RELOAD, CAT_OTHER, CAT_MINIBOSS, CAT_KEY, CAT_WRIST, CAT_BURST, CAT_WHEEL,
 		CAT_SHOVE, CAT_SMOKE, CAT_PARRY, CAT_BLOCK, CAT_SCORE, CAT_GBVR, CAT_DODGE, CAT_GRENADE, CAT_OU, CAT_HEAVY,
-		CAT_BLOCKON, CAT_BMULTI, CAT_BCHAIN, CAT_BNEAR, CAT_QUICKNADE, CAT_REMOTE, CAT_GSLAM }
+		CAT_BLOCKON, CAT_BMULTI, CAT_BCHAIN, CAT_BNEAR, CAT_QUICKNADE, CAT_REMOTE, CAT_GSLAM, CAT_FORCESPEED, CAT_LIFE }
 	static double CvWho(String n, int who, double d)
 	{
 		return (who >= 0 && who < MAXPLAYERS && playeringame[who]) ? CvP(n, players[who], d) : Cv(n, d);
@@ -653,6 +653,9 @@ class RSQSM_Clock : EventHandler
 		case CAT_QUICKNADE: return Cv("rsqsm_trig_quicknade", 1) != 0;
 		case CAT_REMOTE:    return Cv("rsqsm_trig_remote", 1) != 0;
 		case CAT_GSLAM:     return Cv("rsqsm_trig_grappleslam", 1) != 0;
+		// the Saber's Force Speed and Score's life slow motion: CAT_NONE until 2026-12-07 (owner: a switch each)
+		case CAT_FORCESPEED: return Cv("rsqsm_trig_forcespeed", 1) != 0;
+		case CAT_LIFE:      return Cv("rsqsm_trig_life", 1) != 0;
 		}
 		return true;
 	}
@@ -661,7 +664,8 @@ class RSQSM_Clock : EventHandler
 		static const String names[] = { "-", "Close-Call", "Reload Slowdown", "Other / Unknown Mods", "Miniboss Window",
 			"Manual Key", "Wrist Cross", "Burst", "Wheel", "Melee Shove", "Cigarette",
 			"Saber Parry", "ShieldSaw Block", "Score", "Gun Bonsai VR", "Crisis Dive", "Grenade Blast", "Over-Under Blast",
-			"Heavy Hit Slowdown", "Locked Barrel", "Barrel Multi-Kill", "Chain Reaction", "Barrel Near You", "Quick Grenade", "Training Remote", "Grapple-Slam" };
+			"Heavy Hit Slowdown", "Locked Barrel", "Barrel Multi-Kill", "Chain Reaction", "Barrel Near You", "Quick Grenade", "Training Remote", "Grapple-Slam",
+			"Force Speed", "Score New Life" };
 		return (cat >= 0 && cat < names.Size()) ? names[cat] : "?";
 	}
 	double Cooldown() { return clamp(Cv("rsqsm_auto_cooldown", 25), 0.0, 120.0); }
@@ -2640,8 +2644,8 @@ class RSQSM_Service : Service
 		// A SCORE LIFE'S SLOW MOTION (2026-11-16, design/DOWN_LIVES_MINIBOSS_TIERS.md 3 and BANNERS_AND_HUD.md 6): RSQ Score asks
 		// by name. stringArg "life.used" (a life spent: 5 s, reason -1UP) or "life.up" (a life earned by Score's target: as
 		// long as its +1UP banner shows, reason 1UP); intArg ms (0: 5000 / 2500); objectArg the player's pawn. A GAME slow
-		// at the World Speed slider's speed: the world bar and its reason show (as the revive's), no switch of its own, no
-		// shared cooldown (it neither waits one out nor starts one). As the revive's: the player is slowed from this tic (a
+		// at the World Speed slider's speed: the world bar and its reason show (as the revive's), its switch Score New Life
+		// (rsqsm_trig_life, owner 2026-12-07; none until then), no shared cooldown (it neither waits one out nor starts one). As the revive's: the player is slowed from this tic (a
 		// lit cigarette keeps its full-speed walk). 1 let in, 0 refused (held on, stood down), -1 not one of the two.
 		if (request ~== "start.reward")
 		{
@@ -2650,7 +2654,7 @@ class RSQSM_Service : Service
 			let pmo = PlayerPawn(objectArg);
 			int pn = (pmo && pmo.player) ? pmo.PlayerNumber() : -1;
 			int ms = intArg > 0 ? intArg : (used ? 5000 : 2500);
-			bool ok = c.Trigger(used ? "life.used" : "life.up", RSQSM_Clock.CAT_NONE, ms, c.Depth(), false, pn);
+			bool ok = c.Trigger(used ? "life.used" : "life.up", RSQSM_Clock.CAT_LIFE, ms, c.Depth(), false, pn);
 			if (ok && pn >= 0 && c.smokeUntil[pn] <= level.maptime) c.freeUntil[pn] = min(c.freeUntil[pn], level.maptime);
 			return ok ? 1 : 0;
 		}
