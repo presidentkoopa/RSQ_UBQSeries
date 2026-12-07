@@ -1,5 +1,10 @@
-// RSQ Gun Cards -- settings. Every one is the player's own (user). Defaults are the ones the owner chose for the
+// RSQ Gun Cards -- settings. The player's own (user), but Weapon Condition's (the host's, nosave). Defaults are the ones the owner chose for the
 // cards when they lived in RSQ Wheel (wr_card_*), so nothing looks different; the names are new (rsqgc_*).
+// SCOPE: settings are `nosave` (owner 2026-12-07: options reverted on every load). A `server` cvar is game state: a
+// savegame carries its value and loading the save put it back, so a menu change was undone by the next load, a death's
+// reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
+// it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
+// Kept server: rsqgc_cnd_force (a rig test trigger that play code sets back to 0 once used).
 
 // ---- the front page
 user int    rsqgc_card = 1;            // the small card: 0 off, 1 always, 2 when you look at the gun, 3 inspect gesture (the watch check, Gun Cards' own reader), 4 on reload (that hand's reload held, then rsqgc_linger)
@@ -53,13 +58,13 @@ user int    rsqgc_plus_tics = 52;      // QoL GC2: tics the "+N" of a pickup sta
 user int    rsqgc_debug_log = 0;       // 1: log for a test: kills counted (QoL GC7), keys found, the fuse count, RELOAD / 0, spots, the watch check
 user int    rsqgc_show_hands = 0;      // put what the engine says about the hands on screen (for a screenshot)
 
-// ---- WEAPON CONDITION (design/WEAPON_CONDITION.md, owner 2026-11-16; zscript/rsqgc/cnd.zs). Gameplay: server. OFF by default.
-server bool rsqgc_cnd = false;             // Weapon Condition: every gun keeps a condition 0-100; big hits wear the guns in your hands
-server int  rsqgc_cnd_bighit = 20;         // Big Hit Over: a blow of MORE than this much damage to you is a big hit
-server int  rsqgc_cnd_wear = 3;            // Wear per Big Hit: condition each gun in your hands loses to one big hit
-server bool rsqgc_cnd_rate = true;         // Fire Rate Follows Condition: a worn gun's fire sequence is stretched or shortened (where its frames allow)
-server bool rsqgc_cnd_losegun = false;     // Lose the Gun at 0: a gun worn to 0 breaks and is taken (off: it stays at its worst band)
+// ---- WEAPON CONDITION (design/WEAPON_CONDITION.md, owner 2026-11-16; zscript/rsqgc/cnd.zs). Gameplay: the host's (nosave). OFF by default.
+nosave bool rsqgc_cnd = false;             // Weapon Condition: every gun keeps a condition 0-100; big hits wear the guns in your hands
+nosave int  rsqgc_cnd_bighit = 20;         // Big Hit Over: a blow of MORE than this much damage to you is a big hit
+nosave int  rsqgc_cnd_wear = 3;            // Wear per Big Hit: condition each gun in your hands loses to one big hit
+nosave bool rsqgc_cnd_rate = true;         // Fire Rate Follows Condition: a worn gun's fire sequence is stretched or shortened (where its frames allow)
+nosave bool rsqgc_cnd_losegun = false;     // Lose the Gun at 0: a gun worn to 0 breaks and is taken (off: it stays at its worst band)
 user   bool rsqgc_cnd_bar = true;          // Condition on Card: the CND row and bar on the gun's watch card (and world card)
-server noarchive int rsqgc_cnd_log = 0;    // Condition Log: 1 big hits, scaled hits, backfires, misfires, repairs; 2 also every shot's band
+nosave noarchive int rsqgc_cnd_log = 0;    // Condition Log: 1 big hits, scaled hits, backfires, misfires, repairs; 2 also every shot's band
 server noarchive int rsqgc_cnd_force = 0;  // test (rig): 1 the next shot that can backfire does, 2 the next that can misfire does
 
