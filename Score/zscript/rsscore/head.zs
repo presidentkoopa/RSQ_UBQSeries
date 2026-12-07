@@ -397,6 +397,13 @@ class RS_ScoreHead : EventHandler
 			route = Route(fam) == 1 ? "blood" : (HasSensor(v) ? "body+sensor" : "body");
 		}
 		Stamp(v, inf, src, verdict, fr);
+		// CRIT BOOST (critboost.zs): the player's aimed blows feed the head-shot run. Aimed: what Judge can call a head (a puff
+		// or a missile, not an explosion, not the monster or a player), or a sensor's head; a melee hitscan is not a shot.
+		if (src && src.player && (sensorBlow || (inf && inf != v && !inf.player && !(e.DamageFlags & DMG_EXPLOSION) && (inf.bIsPuff || inf.bMissile))))
+		{
+			let ch = RS_ScoreCritHandler.Get();
+			if (!ch || !ch.MeleeNow(src)) RS_ScoreCritBoost.Blow(src, verdict == HV_HEAD);
+		}
 		bool log = LogOn();
 		String line;
 		if (log)

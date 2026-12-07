@@ -75,6 +75,25 @@ class RS_ScoreTracker : Inventory
 		critChanceSet = true;
 	}
 
+	// back to where it starts: rs_score_crit_random_chance, as if never set (Crit Boost's reset, critboost.zs)
+	void ResetCritChance()
+	{
+		critChanceSet = false;
+		critSetTo     = 0;
+		critSeed      = 0;
+	}
+
+	// ---- Crit Boost (critboost.zs, owner 2026-12-07: "Crit chance joins the arcade loop"). Only its run counters live
+	// here; the chance itself is the one above. Map tics: NewMap clears them.
+	int  critHeadRun;        // head shots in a row now (one volley's pellets are one)
+	int  critHeadTic;        // the tic of the last head-shot blow
+	int  critBodyTic;        // a body or leg blow's tic not yet settled (0: none): a tic with no head blow breaks the run
+	Array<int> critHurt;     // damage taken lately: tic, amount (pairs), for a heavy hit
+	int  critUpTic;          // the tic the chance was last raised (a HUD's pop)
+	int  critResetTic;       // the tic it was last put back to its start
+	bool critWasDown;        // RSQ SlowMo's DOWN held him last tic
+	bool critCapShown;       // the "max" toast is shown for this climb
+
 	// ---- the melee family (melee.zs) --------------------------------------
 	Actor hurlBy;            // the throw that last scored: further kills by it pay Hurled more
 	int   hurlKills;
@@ -281,6 +300,11 @@ class RS_ScoreTracker : Inventory
 		// a +1UP cue still due from the last map: now, if the life was kept; dropped with it otherwise
 		if (rewardLifeTic > 0 && keepLives) rewardLifeTic = level.maptime + 1;
 		else { rewardLifeTic = 0; pendingLives = 0; lifeCueSlow = false; }
+		// Crit Boost's runs (critboost.zs): the chance itself is kept, as the score is
+		critHeadRun = 0; critHeadTic = 0; critBodyTic = 0;
+		critHurt.Clear();
+		critUpTic = 0; critResetTic = 0;
+		critWasDown = false;
 		// the life hold's test
 		hpSeen = owner ? owner.health : 0;
 		preFresh = false;

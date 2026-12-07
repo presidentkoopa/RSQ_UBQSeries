@@ -192,6 +192,8 @@ class RS_ScoreService : Service
 		//   "crit.chance"      objectArg the player's pawn -> the chance in permille (0..1000), -1 no score (Read, below;
 		//                      also GetIntUI)
 		//   "crit.chance.set"  intArg the chance in permille, objectArg the player's pawn -> the chance now, -1 no score
+		//   Crit Boost's reads (critboost.zs): "crit.chance.base", "crit.chance.cap", "crit.chance.boost" (permille),
+		//   "crit.chance.up" / "crit.chance.reset" (tics), "crit.head.run" (Read, below; also GetIntUI)
 		if (request == "crit.chance.set")
 		{
 			let pawn = Actor(objectArg);
@@ -249,6 +251,15 @@ class RS_ScoreService : Service
 		if (request == "gold.earned") return tr.goldEarned;
 		if (request == "gold.map") return tr.goldMap;
 		if (request == "crit.chance") return int(tr.CritChance() * 1000 + 0.5);
+		// CRIT BOOST (critboost.zs), for a HUD: where the chance starts, the most the boosts raise it to, how far it is
+		// above its start now (0 when not), the tics it was last raised and last put back (0 never, this map), and the
+		// head shots in a row now. Permille, as "crit.chance".
+		if (request == "crit.chance.base") return int(clamp(rs_score_crit_random_chance, 0.0, 1.0) * 1000 + 0.5);
+		if (request == "crit.chance.cap") return int(clamp(rs_score_crit_boost_cap, 0.0, 1.0) * 1000 + 0.5);
+		if (request == "crit.chance.boost") return max(0, int((tr.CritChance() - clamp(rs_score_crit_random_chance, 0.0, 1.0)) * 1000 + 0.5));
+		if (request == "crit.chance.up") return tr.critUpTic;
+		if (request == "crit.chance.reset") return tr.critResetTic;
+		if (request == "crit.head.run") return tr.critHeadRun;
 		return -1;
 	}
 }

@@ -33,8 +33,13 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Finish a map and start the next | The total and your Score lives are kept, the starting life of a new game included if you have not spent it. The reward bar starts empty | New Map Keeps: Plus Rewards (default) |
 | Walk over the gold life crate | 1 Score life, with the life sound and the faces' pop | Another mod must spawn it by name (RSQ Miniboss, when its Boss is beaten) |
 | Shoot a monster in the head: the bullet's puff or the missile lands at or above its kind's head height (a kind with no numbers: the top fifth) | More damage on that blow, from you: 30 more on zombie, sergeant, chaingunner, imp and SS kinds; the blow's damage again on baron, knight, arch-vile, revenant, mancubus and cyberdemon kinds; the larger of the two on any other | Head Shots: On (default); Heads on Demons: On (default); Unknown Head (%) (default 80) |
-| Fire a gun | Each shot has a 15 in 100 chance to be a critical shot. A critical projectile flies in Cyan. Where it lands: damage x2, the monster is held stunned for 50 tics and takes x2 from every other blow meanwhile, with the ZX Clash sound and a Blue Flash | Critical Hits: On (default); Crit Chance (default 0.15); Crit Colour (default Cyan); not while mk-crits or RandomCrits is loaded |
+| Fire a gun | Each shot has your crit chance to be a critical shot: 15 in 100 to start, raised by Crit Boost (the rows below). A critical projectile flies in Cyan. Where it lands: damage x2, the monster is held stunned for 50 tics and takes x2 from every other blow meanwhile, with the ZX Clash sound and a Blue Flash | Critical Hits: On (default); Crit Chance (default 0.15); Crit Colour (default Cyan); not while mk-crits or RandomCrits is loaded |
 | Punch, saw or kick (a melee hitscan) | No critical roll |  |
+| Kill again while your kill chain (Spree, below) is still running | **Crit Boost**: your crit chance rises by 1 in 100 for that kill, up to 40 in 100. The kill that starts a chain adds nothing | Crit Boost: On (default); Chain Kill Boost (default 0.01); Boost Cap (default 0.4) |
+| Shoot a monster in the head right after a head shot, with no body or leg hit between (the pellets of one blast count as one shot, a head if any of them was) | **Crit Boost**: your crit chance rises by 2 in 100, up to 40 in 100. The first head shot of a row adds nothing; a body or leg hit ends the row; a shot that hits nothing does not. Explosions and melee blows are not counted | Crit Boost: On (default); Head Shot Boost (default 0.02); Boost Cap (default 0.4) |
+| Take half your maximum health in damage within 3 s (one hit or several), go DOWN (RSQ SlowMo), lose a Score life, or die | Your crit chance goes back to Crit Chance (default 0.15) and the head-shot row ends. Spending a life on LUCKY at the kiosk does not | Heavy Hit (%) (default 50; 0 turns it off); Heavy Hit Window (s) (default 3) |
+| Raise your crit chance to the cap, or have it put back | With RSQ VisualRewards, a short message low in the view: CRIT CHANCE MAX 40%, or CRIT CHANCE RESET 15% | Boost Messages: On (default) |
+| Finish a map with a raised crit chance | It is kept on the next map, as the score is; the head-shot row starts again |  |
 | Make a kill that its row calls a big moment | Score asks RSQ SlowMo for a short slow motion: 600 ms at 35 in 100 of full speed, no sooner than 6 s after the last one | Slow Motion: On (default); Cooldown (s) (default 6); RSQ SlowMo |
 | Look up at the top middle of your view | Score: and the total (Across 50, Down 13), the reward bar under it, one Doomguy face for each Score life (10 at most are drawn), and under the bar the bonus rows in three columns: Efficiency on the left, Style and Melee in the middle, Daring and Counterplay on the right | Show Score: On (default); Size (default 150) |
 | Open any menu, or the automap | The score line is not drawn while it is open |  |
@@ -464,12 +469,14 @@ Options > Radiant Silvergun Options > RSQ Score
 | Screen Flash | On | The master switch for every whole-view tint Score makes. |
 | **Combat** | | |
 | Head Shots | On | Head shots do extra damage, judged by our own head check on every monster. |
+| XMVE Hit Sensors | On | XMVE monsters' head and leg hit areas become one sensor each instead of a stream of hit-box actors. |
 | Critical Hits | On | Random coloured critical shots that land a critical hit. |
+| Crit Boost | On | Kill chains and head shots in a row raise your crit chance; a heavy hit, going DOWN or losing a life puts it back. |
 | Glossary | (page) | What each bonus and combo is, what it is worth and what it needs. |
 | Test and Debug | (page) | The score's position and look, the reward numbers, bonus caps, gold amounts, crit tuning, the roster bonuses and the logs. |
 | Reset All | (button) | Puts every RSQ Score setting back to its default. |
 
-<details><summary>RSQ Score: Test And Debug (57 rows)</summary>
+<details><summary>RSQ Score: Test And Debug (63 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -513,6 +520,12 @@ Options > Radiant Silvergun Options > RSQ Score
 | Crit Sound | ZX Clash | The sound a critical hit plays. |
 | Crit Volume | 1 (0 to 1) | The critical hit sound's volume. |
 | Crit Effect | Blue Flash | The flash or splatter a critical hit shows. |
+| Chain Kill Boost | 0.01 (0 to 0.1) | Each kill that keeps a kill chain going adds this much crit chance (0.01 is 1 in 100). |
+| Head Shot Boost | 0.02 (0 to 0.1) | Each head shot after the first in a row adds this much crit chance. A body shot ends the row. |
+| Boost Cap | 0.4 (0.01 to 1) | The boosts never raise the crit chance past this. |
+| Heavy Hit (%) | 50 (0 to 100) | Losing this percent of your health within the window below puts the crit chance back to its start (0 is off). |
+| Heavy Hit Window (s) | 3 (1 to 10) | The seconds a heavy hit's damage is added up over. |
+| Boost Messages | On | A short message when the crit chance reaches the cap or is put back. |
 | **Roster Tiers** | | |
 | Green Tier | On | The Green tier's roster bonus pays. |
 | Blue Tier | On | The Blue tier's roster bonus pays. |
@@ -549,7 +562,7 @@ Score links to no other mod. It finds each one by a service, class or setting na
 
 | Mod | What changes |
 |---|---|
-| RSQ Score's own service, `RS_ScoreService` | What any mod may ask by name. GetInt: `award` (label, points, pawn), `touch` (tool id, player number, monster), `combo`, `tool`, `givelife`, `revivefire`, `census.take`, `census.add`, `gold.add`, `gold.spend`, `life.spend`, `headshot`, `head.at`, `kill.serial`, `kill.style`, `kill.base`, `kill.big`, `crit.chance.set`, and the reads `score`, `progress`, `lives`, `rewards`, `gold`, `gold.earned`, `gold.map`, `crit.chance`. GetString: `kill.chain`, `monster.name`. GetObject: `kill.victim`. GetIntUI: the reads, and `hud.cx`, `hud.bar.bottom`, `hud.bar.w` |
+| RSQ Score's own service, `RS_ScoreService` | What any mod may ask by name. GetInt: `award` (label, points, pawn), `touch` (tool id, player number, monster), `combo`, `tool`, `givelife`, `revivefire`, `census.take`, `census.add`, `gold.add`, `gold.spend`, `life.spend`, `headshot`, `head.at`, `kill.serial`, `kill.style`, `kill.base`, `kill.big`, `crit.chance.set`, and the reads `score`, `progress`, `lives`, `rewards`, `gold`, `gold.earned`, `gold.map`, `crit.chance`, and Crit Boost's `crit.chance.base`, `crit.chance.cap`, `crit.chance.boost` (all in thousandths), `crit.chance.up`, `crit.chance.reset` (the tic it last rose, last went back) and `crit.head.run` (head shots in a row now). GetString: `kill.chain`, `monster.name`. GetObject: `kill.victim`. GetIntUI: the reads, and `hud.cx`, `hud.bar.bottom`, `hud.bar.w` |
 | Any mod that links Score | `RS_ScoreRegistry.RegisterBonus`, `RegisterCombo` and `RegisterTool` add a bonus class, a named combo or a tool, from that mod's OnRegister. Every gain is also added to the player's engine `score` field, which other mods read |
 | RSQ Grapple | Score asks `RSQGR_Service` about a monster: `g2.kicked` (the tic of its last kick), `g2.spiked` (the tic its last air spike began) and `g2.by` (the player). A 'Melee' blow from you on the tic the Grapple noted its kick is the tool `hook.kick`; the explosion where an air spike lands (RSQ Grenade's `RSQGN_NeonSpike`) is the tool `hook.spike`. Both count as the hook for Variety and the N-Tool rows. The Grapple sends Score nothing |
 | RSQ ShieldSaw | Score asks `SSQ_ScoreService`: `blocked`, `perfect`, `returned`, `returned.from`, `thrown.leg`, `disc.grinding`, `grind.held`. It knows the classes `SSQ_Disc`, `SSQ_LockMark` and `SSQ_ShieldSaw` by name. It reads the ShieldSaw's touches `shield.slam`, `rev.block`, `backplate`, `cleave.saw` (and keeps `dash.bash`, `spartan`, `slam.saw`, `reflect.saw`, `buzz.return` as tags) |
@@ -587,6 +600,7 @@ Score links to no other mod. It finds each one by a service, class or setting na
 - Every whip kill is a Wide Swing kill and gives Lashed; the Wide Swing row needs two or more kills from one swing. Ground Crack needs the monster off the floor at the kill: a boss, a monster of mass 1000 or more, or a flyer, which the shockwave only staggers or pushes, gives none.
 - Chain Gang counts thralls by itself; the first thrall of a run gives nothing.
 - Monsters never land a critical hit on you: only a player's blow is looked at.
+- Crit Boost never raises the crit chance past Boost Cap and never lowers it below Crit Chance: a chance already at the cap (a high Crit Chance, or another mod's `crit.chance.set`) is not raised, and a chance another mod set below Crit Chance is not put back. Head shots are counted from Score's own head-shot verdicts, so a monster Score does not judge gives none.
 - A head shot needs a bullet's puff or a missile: an explosion, a punch, a thrown body, and a monster that is knocked down or crouching (Brutal Doom's tokens) are never a head shot.
 - Score gives no gold of its own: its Skill Gold is switched off in code. Gold comes in only when another mod asks `gold.add`, and is shown by other mods.
 - The Glossary reads no mouse wheel and no drag: a pointer can pick only the 9 rows shown and the six tabs. Its words come from a generated file, not from the bonuses as they run.

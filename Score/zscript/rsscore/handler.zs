@@ -517,6 +517,7 @@ class RS_ScoreHandler : EventHandler
 		if (v.bNoDamage) { return; }
 		let tr = GetTracker(v);
 		if (tr) { tr.ResetUntouchable(); tr.NoteHit(e.Damage); }   // NoteHit: would this hit have killed (RunExtraLives)
+		if (tr) RS_ScoreCritBoost.Hurt(v, tr, e.Damage);           // Crit Boost: a heavy hit puts the crit chance back (critboost.zs)
 	}
 
 	// The bodies paid this tic (the morph pair above). Cleared on the next tic that pays.
@@ -1240,6 +1241,7 @@ class RS_ScoreHandler : EventHandler
 			RunRewardCue(players[i].mo, tr);
 			RunAmmoRegen(players[i].mo, tr);
 			RunExtraLives(players[i].mo, tr);
+			RS_ScoreCritBoost.Tick(players[i].mo, tr, i);   // Crit Boost: the head-shot run, a death, RSQ SlowMo's DOWN (critboost.zs)
 			// the life hold's test (tracker.zs NoteHit): this tic's health is the next hit's "before"; a killing hit
 			// counts until he is above 1 HP again or no life is held (a life earned at 1 HP is not spent by it)
 			tr.hpSeen = players[i].mo.health;
@@ -1392,6 +1394,7 @@ class RS_ScoreHandler : EventHandler
 					tr.extraLives -= 1;
 					RankLife(false);   // lives feed Rank
 					tr.goldLivesLost++;   // SKILL GOLD (gold.zs): not a clean Boss kill
+					RS_ScoreCritBoost.Reset(mo, tr, "a Score life lost (died through the hold)");
 					if (tr.extraLives <= 0)
 					{
 						tr.extraLives = 0;
@@ -1432,6 +1435,7 @@ class RS_ScoreHandler : EventHandler
 				tr.extraLives -= 1;
 				RankLife(false);          // lives feed Rank
 				tr.goldLivesLost++;       // SKILL GOLD (gold.zs): not a clean Boss kill
+				RS_ScoreCritBoost.Reset(mo, tr, "a Score life lost");   // Crit Boost (critboost.zs)
 				tr.reviveTic = level.maptime;
 				// THE REVIVAL (owner 11-05: "the score, it fires off a column of fire like in the original when we use a
 				// life, right? ... i wanted an optimized version of that"). Dakka's Score_CheckRevival, parsed: the

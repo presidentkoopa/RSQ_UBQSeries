@@ -55,6 +55,8 @@ class RS_Bonus_Spree : RS_ScoreBonus
 		tr.spreeExpire = level.maptime + add;
 		// SKILL GOLD (gold.zs, owner 2026-11-22): every 10 kills of one chain pay a little gold
 		if (ev.killer) RS_ScoreSkillGold.Chain(ev.killer, tr.spreeCount);
+		// CRIT BOOST (critboost.zs, owner 2026-12-07): every kill IN a chain raises the killer's crit chance a step
+		if (ev.killer) RS_ScoreCritBoost.Chain(ev.killer, tr.spreeCount);
 	}
 }
 

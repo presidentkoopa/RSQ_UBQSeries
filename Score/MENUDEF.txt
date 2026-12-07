@@ -147,6 +147,8 @@ OptionMenu "RSQSC_Options"
 	Option "XMVE Hit Sensors", "rs_score_hs_sensors", "OnOff"
 	// tip: Random coloured critical shots that land a critical hit.
 	Option "Critical Hits", "rs_score_crit_enabled", "OnOff"
+	// tip: Kill chains and head shots in a row raise your crit chance; a heavy hit, going DOWN or losing a life puts it back.
+	Option "Crit Boost", "rs_score_crit_boost", "OnOff", "rs_score_crit_enabled"
 	StaticText " "
 	// tip: What each bonus and combo is, what it is worth and what it needs.
 	Submenu "Glossary", "RSQSC_Glossary"
@@ -246,6 +248,18 @@ OptionMenu "RSQSC_Test"
 	Slider "Crit Volume", "rs_score_crit_vol", 0.0, 1.0, 0.1, 1, "rs_score_crit_enabled"
 	// tip: The flash or splatter a critical hit shows.
 	Option "Crit Effect", "rs_score_crit_effect", "RSQSC_CritFX", "rs_score_crit_enabled"
+	// tip: Each kill that keeps a kill chain going adds this much crit chance (0.01 is 1 in 100).
+	Slider "Chain Kill Boost", "rs_score_crit_boost_chain", 0.0, 0.10, 0.005, 3, "rs_score_crit_boost"
+	// tip: Each head shot after the first in a row adds this much crit chance. A body shot ends the row.
+	Slider "Head Shot Boost", "rs_score_crit_boost_head", 0.0, 0.10, 0.005, 3, "rs_score_crit_boost"
+	// tip: The boosts never raise the crit chance past this.
+	Slider "Boost Cap", "rs_score_crit_boost_cap", 0.01, 1.00, 0.01, 2, "rs_score_crit_boost"
+	// tip: Losing this percent of your health within the window below puts the crit chance back to its start (0 is off).
+	Slider "Heavy Hit (%)", "rs_score_crit_boost_heavy", 0, 100, 5, 0, "rs_score_crit_boost"
+	// tip: The seconds a heavy hit's damage is added up over.
+	Slider "Heavy Hit Window (s)", "rs_score_crit_boost_heavy_secs", 1, 10, 1, 0, "rs_score_crit_boost"
+	// tip: A short message when the crit chance reaches the cap or is put back.
+	Option "Boost Messages", "rs_score_crit_boost_toast", "OnOff", "rs_score_crit_boost"
 	StaticText " "
 	StaticText "Roster Tiers", 1
 	// tip: The Green tier's roster bonus pays.

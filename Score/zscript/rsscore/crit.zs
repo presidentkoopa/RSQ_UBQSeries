@@ -46,7 +46,8 @@
 // THE CRIT CHANCE IS A TRACKED STAT, in ONE place: RS_ScoreTracker.CritChance() on the player (tracker.zs), read and
 // raised through RS_ScoreCritHandler.ChanceOf / SetChanceOf below, or by any mod by name: RS_ScoreService "crit.chance"
 // (objectArg the pawn -> permille) and "crit.chance.set" (intArg permille, objectArg the pawn -> permille now). It starts
-// from rs_score_crit_random_chance (0.15). No boost system is built yet.
+// from rs_score_crit_random_chance (0.15). CRIT BOOST (critboost.zs, 2026-12-07) raises it: kills in a chain and head shots
+// in a row, a step at a time up to a cap; a heavy hit, going DOWN or losing a Score life puts it back.
 //
 // STAND-DOWN, by class name, once (OnRegister): with mk-crits loaded, Score's crits give nothing (as before); with
 // RandomCrits loaded, Score's random roll stands down, and since the roll is the only way to crit, Score's crits do

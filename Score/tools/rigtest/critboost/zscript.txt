@@ -1,0 +1,90 @@
+version "4.14"
+// TEST ONLY (never ships). Crit Boost's rig proof (critboost.zs, 2026-12-07): a kill chain, head shots in a row, a body
+// shot, a light hit, a heavy hit, the cap, a Score life lost, RSQ SlowMo's DOWN. Every "CBP" line reads RS_ScoreService
+// and says what it expects. Head shots aim at 0.99 of the Baron's height: a puff lands up to 4 units off (the engine's spread), so
+// 0.95 sometimes fell under the 0.90 head line and was, rightly, a body shot. Run (Doom II, with or without RSQ_SlowMo.pk3 / RSQ_VisualRewards.pk3):
+//   zip -j /tmp/cbprobe.pk3 Score/tools/rigtest/critboost/zscript.txt Score/tools/rigtest/critboost/MAPINFO.txt
+//   python3 -c "import sys; sys.path.insert(0,'weaponsets/rigws'); import rig; print(rig.run('cb', ['Score/RSQ_Score.pk3',
+//     'pk3/RSQ_SlowMo.pk3', '/tmp/cbprobe.pk3'], 'wait 500; quit', 260))" | grep -a "CBP\|crit boost"
+class RSCBCarrier : Actor { Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY } States { Spawn: TNT1 A -1; Stop; } }
+class RSCBProbe : EventHandler
+{
+	Actor m, b;
+	PlayerPawn P() { return players[0].mo; }
+	Service Score() { let it = ServiceIterator.Find("RS_ScoreService"); return it.Next(); }
+	int R(String q) { let s = Score(); return s ? s.GetInt(q, "", 0, 0, P()) : -9; }
+	void Say(String s) { Console.Printf("CBP t%d %s", level.maptime, s); }
+	void Show(String what) { Say(String.Format("%s: chance %d base %d cap %d boost %d headrun %d up %d reset %d hp %d lives %d", what, R("crit.chance"), R("crit.chance.base"), R("crit.chance.cap"), R("crit.chance.boost"), R("crit.head.run"), R("crit.chance.up"), R("crit.chance.reset"), P().health, R("lives"))); }
+	Actor Spawn1(String cls, double d)
+	{
+		let p = P();
+		let a = Actor.Spawn(cls, p.pos + (cos(p.angle) * d, sin(p.angle) * d, 0), NO_REPLACE);
+		if (a) { a.SetOrigin((a.pos.x, a.pos.y, a.floorz), false); a.angle = a.AngleTo(p); a.freezetics = 100000; }
+		return a;
+	}
+	// a bullet at a height on the monster, fired level from just in front of it by a carrier whose target is the player
+	// (LAF_TARGETISSOURCE: the player is the source, the puff the inflictor; as BD22 VR's rounds deliver theirs). The
+	// rig's player has no VR aim, so the player's own LineAttack is not aimed by this probe.
+	void ShootAt(Actor v, double frac, int dmg)
+	{
+		let p = P(); if (!v) return;
+		double a = v.AngleTo(p);
+		Vector3 at = v.pos + (cos(a) * (v.radius + 24), sin(a) * (v.radius + 24), v.height * frac);
+		let c = Actor.Spawn("RSCBCarrier", at, NO_REPLACE);
+		if (!c) return;
+		c.target = p;
+		c.SetOrigin(at - (0, 0, c.height * 0.5 + 8), false);   // a non-player fires from its middle + 8
+		Actor puff; int ad;
+		[puff, ad] = c.LineAttack(a + 180, 128, 0, dmg, 'Hitscan', "BulletPuff", LAF_TARGETISSOURCE);
+		Say(String.Format("shot at %.2f of its height (z %.1f) -> %s z %.1f dealt %d", frac, at.z, puff ? "puff" : "none", puff ? puff.pos.z : 0.0, ad));
+		c.Destroy();
+	}
+	void SetI(String n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	override void WorldTick()
+	{
+		let p = P(); if (!p) return;
+		int t = level.maptime;
+		if (t == 5) { let c = CVar.FindCVar("rs_score_debug"); if (c) c.SetBool(true); c = CVar.FindCVar("rs_score_hs_log"); if (c) c.SetBool(true); }
+		if (t == 10) Show("START");
+		// 1. a kill chain of five quick kills: kills 2..5 add 0.01 each
+		for (int k = 0; k < 5; k++)
+		{
+			if (t == 20 + k * 10) { m = Spawn1("ZombieMan", 96); }
+			if (t == 22 + k * 10 && m) m.DamageMobj(p, p, 500, 'Hitscan');
+		}
+		if (t == 75) Show("AFTER 5-KILL CHAIN (expect 190)");
+		// 2. head shots in a row on a frozen Baron
+		if (t == 80) { b = Spawn1("BaronOfHell", 160); b.health = 100000; Say(String.Format("baron at dist %.0f z %.0f h %.0f, player z %.0f angle %.0f", p.Distance2D(b), b.pos.z, b.height, p.pos.z, p.angle)); }
+		if (t == 90 || t == 95 || t == 100 || t == 105) ShootAt(b, 0.99, 3);
+		if (t == 108) Show("AFTER 4 HEAD SHOTS IN A ROW (expect 250, run 4)");
+		if (t == 110) ShootAt(b, 0.35, 3);
+		if (t == 115) ShootAt(b, 0.99, 3);
+		if (t == 118) Show("BODY SHOT, THEN 1 HEAD (expect 250, run 1)");
+		if (t == 120) ShootAt(b, 0.99, 3);
+		if (t == 122) Show("2nd HEAD IN THE NEW ROW (expect 270, run 2)");
+		// 3. a light hit (30 of 100) keeps it; 25 more inside 3 s is a heavy hit (55%): back to 150
+		if (t == 130) p.DamageMobj(null, null, 30, 'None');
+		if (t == 132) Show("AFTER A 30 HIT (expect 270)");
+		if (t == 140) p.DamageMobj(null, null, 25, 'None');
+		if (t == 142) Show("AFTER 25 MORE IN 3 S, HEAVY (expect 150)");
+		if (t == 145) { p.GiveBody(100); }
+		// 4. the cap: set 395 by the service, then two chain kills: 400, then stays 400
+		if (t == 150) { let s = Score(); Say(String.Format("crit.chance.set 395 -> %d", s.GetInt("crit.chance.set", "", 395, 0, p))); }
+		for (int k = 0; k < 3; k++)
+		{
+			if (t == 160 + k * 8) { m = Spawn1("ZombieMan", 96); }
+			if (t == 162 + k * 8 && m) m.DamageMobj(p, p, 500, 'Hitscan');
+		}
+		if (t == 190) Show("AFTER 3 CHAIN KILLS FROM 395 (expect 400 cap)");
+		// 5. a Score life lost (a killing hit that is no monster's; heavy-hit test off so only the life resets it)
+		if (t == 200) { SetI("rs_score_crit_boost_heavy", 0); Show("HEAVY OFF, BEFORE THE LETHAL HIT"); }
+		if (t == 205) p.DamageMobj(null, null, 1000, 'None');
+		if (t == 215) Show("AFTER A KILLING HIT CAUGHT BY A SCORE LIFE (expect 150)");
+		// 6. climb again with head shots, then RSQ SlowMo's DOWN (a monster's killing hit)
+		if (t == 230 || t == 235 || t == 240) ShootAt(b, 0.99, 3);
+		if (t == 245) Show("3 HEADS AGAIN (expect 190)");
+		if (t == 420) { let imp = Spawn1("DoomImp", 64); if (imp) p.DamageMobj(imp, imp, 1000, 'None'); }
+		if (t == 430) Show("AFTER A MONSTER'S KILLING HIT (DOWN with SlowMo: expect 150)");
+		if (t == 470) { Show("END"); Say("DONE"); }
+	}
+}

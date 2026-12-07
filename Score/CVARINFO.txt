@@ -191,6 +191,23 @@ nosave float rs_score_crit_factor_r      = 2.0;
 nosave int   rs_score_crit_sound         = 1;
 nosave float rs_score_crit_vol           = 1.0;
 nosave int   rs_score_crit_effect        = 3;
+// ---- [12-07] CRIT BOOST (critboost.zs, owner: "Crit chance joins the arcade loop"): skilled play raises each player's
+// tracked crit chance a step at a time, up to the cap; a heavy hit, going DOWN (RSQ SlowMo) or losing a Score life puts
+// it back to Random Crit Chance. Settings only: the chance and its runs are on each player's tracker (game state).
+//   rs_score_crit_boost             Crit Boost: on
+//   rs_score_crit_boost_chain       added for each kill in a kill chain (Spree) after its first
+//   rs_score_crit_boost_head        added for each head shot in a row after the first
+//   rs_score_crit_boost_cap         the most the boosts raise it to
+//   rs_score_crit_boost_heavy       a heavy hit: this percent of max health taken within ..._heavy_secs (0: off; RSQ
+//   rs_score_crit_boost_heavy_secs  Miniboss's Rank counts heavy damage the same way, 50% in 3 s)
+//   rs_score_crit_boost_toast       RSQ VisualRewards' toast at the cap and at a reset
+nosave bool  rs_score_crit_boost            = true;
+nosave float rs_score_crit_boost_chain      = 0.01;
+nosave float rs_score_crit_boost_head       = 0.02;
+nosave float rs_score_crit_boost_cap        = 0.40;
+nosave int   rs_score_crit_boost_heavy      = 50;
+nosave int   rs_score_crit_boost_heavy_secs = 3;
+nosave bool  rs_score_crit_boost_toast      = true;
 
 // Bonus Font (owner 2026-11-24 23:07): the breakdown rows' letters: 0 Score Small (RSSCFN2), 1 SOTN (fonts/RSSCSOTN, RSQ VisualRewards' SOTN word letters).
 // No menu row yet: on the rig (11-24) the SOTN letters at a row's size (3 pixels wide) did not read. Test only.
