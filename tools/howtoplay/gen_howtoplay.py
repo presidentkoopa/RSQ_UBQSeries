@@ -221,7 +221,9 @@ def cells(line):
     return out
 
 
-def how_rows(folder):
+def how_rows_sec(folder):
+    """[(section, do, get, needs)]: the "How to play" table; a "### Name" heading inside the section starts a section
+    of the tab (its rows until the next heading), so a long tab can be split (owner 2026-12-07, RSQ Boss)"""
     t = read(folder + "/README.md")
     i = t.find('<a name="how-to-play">')
     if i < 0:
@@ -230,15 +232,50 @@ def how_rows(folder):
     h = s.find("## How to play")
     e = s.find("\n## ", h + 5)
     s = s[:e] if e > 0 else s
-    rows = []
+    rows, sec = [], ""
     for l in s.splitlines():
+        if l.startswith("### "):
+            sec = l[4:].strip()
+            continue
         if not l.startswith("|") or l.startswith("|---") or l.startswith("| Do this"):
             continue
         c = cells(l)
         while len(c) < 3:
             c.append("")
-        rows.append(c[:3])
+        rows.append([sec] + c[:3])
     return rows
+
+
+def how_rows(folder):
+    return [r[1:] for r in how_rows_sec(folder)]
+
+
+def guide_rows(folder):
+    """[(topic, text, [(label, text)])]: the README's Guide table (<a name="guide">: Topic | What it is | More, where More
+    is "**Label:** text" pieces joined by <br>), shown first in the tab as its GUIDE section, in a few plain paragraphs
+    (owner 2026-12-07: "our f1 menu to explain tiers, minibosses, big bosses, gold and the store")"""
+    t = read(folder + "/README.md")
+    i = t.find('<a name="guide">')
+    if i < 0:
+        return []
+    s = t[i:]
+    h = s.find("\n## ")
+    e = s.find("\n## ", h + 5)
+    s = s[:e] if e > 0 else s
+    out = []
+    for l in s.splitlines():
+        if not l.startswith("|") or l.startswith("|---") or l.startswith("| Topic"):
+            continue
+        c = cells(l)
+        while len(c) < 3:
+            c.append("")
+        pairs = []
+        for piece in re.split(r"<br\s*/?>", c[2]):
+            m = re.match(r"\s*\*\*([^*]+?):?\*\*:?\s*(.*)", piece)
+            if m and m.group(2).strip():
+                pairs.append((m.group(1).strip(), m.group(2).strip()))
+        out.append((c[0], c[1], pairs))
+    return out
 
 
 def keys_of(folder, menudef):
@@ -373,22 +410,31 @@ def build(mod):
     rows, report, left_out = [], [], []
     if folder != "Score":
         keys = keys_of(folder, menudef)
-        kept = []
-        for do, get, needs in how_rows(folder):
+        guide = guide_rows(folder)
+        bare = lambda v: clean(v.replace("|", "/").replace("~", "-"))
+        for topic, text, pairs in guide:
+            more = []
+            for a, b in pairs:
+                more += [bare(a) + ":", bare(b)]
+            rows.append("|".join(["GUIDE", "RSScore_Gold", bare(topic), "", "", "", bare(text), "~".join(more)]))
+            report.append(("GUIDE: " + topic, [], "", ""))
+        kept, secs = [], []
+        for sec, do, get, needs in how_rows_sec(folder):
             why = excluded(do, needs)
             if why:
                 left_out.append((do, why))
             else:
                 kept.append((do, get, needs))
+                secs.append(sec if sec or not guide else "HOW TO")
         labels = told_apart([(label_of(do), needs) for do, get, needs in kept])
-        for (do, get, needs), lab in zip(kept, labels):
+        for (do, get, needs), lab, sec in zip(kept, labels, secs):
             pl = places_of(folder, do)
             dm = demo_of(folder, do)
             kc = key_of(do, keys)
             pairs = ["DO:", clean(do), "GET:", clean(get)]
             if needs.strip():
                 pairs += ["NEEDS:", clean(needs)]
-            fields = ["", "", clean(lab), ("KEY:" + kc) if kc else "", " ".join(pl), dm, "", "~".join(pairs)]
+            fields = [clean(sec), "", clean(lab), ("KEY:" + kc) if kc else "", " ".join(pl), dm, "", "~".join(pairs)]
             rows.append("|".join(fields))
             report.append((lab, pl, dm, kc))
     else:

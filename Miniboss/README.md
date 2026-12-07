@@ -4,10 +4,26 @@
 
 A Boss fight you earn and call in. Killing, chaining kills and moving through the map fill the Boss meter; when it is full you turn the inside of your off-hand wrist to your eyes and press Use on the Start Fight card (or wait), and a Boss lands with its thralls around you. Beat it for a world tier step, a Score life crate and a kiosk of legendary weapons; four Boss fights fill the Big Boss bar, and a Big Boss comes alone. The menu calls the mod **RSQ Boss**. LegenDoom Lite and Mikk-'s Champions are built in.
 
+<a name="guide"></a>
+## The short version
+
+What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, in plain words. The rows under
+[How to play](#how-to-play) have every number.
+
+| Topic | What it is | More |
+|---|---|---|
+| Tiers | Every monster stands on a ladder of 13 colours, Common up to the Boss colours Black and White. The higher the colour, the tougher everything is: more health, harder hits, bigger Bosses, more thralls. | **Rank:** 0 to 100; every 8 points is the next colour.<br>**Up:** kills, kill chains, fighting unhurt, beating a Boss.<br>**Down:** heavy hits, going DOWN, losing a Score life or a Boss fight.<br>**Each map:** a top colour, Common on the first map up to Red on the second-to-last, whatever the WAD's length.<br>**Your damage:** +10% for each colour above Common, x1.9 at Red. |
+| Minibosses | Earn the fight, then call it in. Kill, chain kills and keep moving to fill the Boss meter beside the Score bar; full, it turns gold and beats. | **Call it:** turn the inside of your off-hand wrist to your eyes and press Use on START FIGHT?, or it comes by itself after 60 s.<br>**It lands:** with its thralls around you; their crosshairs mark the spots at your sides and back.<br>**Thralls:** kill them first; while they live the Boss takes only part of your damage.<br>**WEAK!:** when it winds up, break both points for CRITICAL!: a stagger and double damage.<br>**Win:** the tier goes up, a Score life crate, a kiosk.<br>**Lose:** spend a Score life or leave the map: BOSS WINS!, the tier goes down. |
+| Big Bosses | Every Boss fight, won or lost, fills a quarter of the Big Boss bar. Full, the wrist card reads BIG BOSS! and it is called the same way. | **Alone:** it shows its card first: its three weak points and health.<br>**CRITICAL!:** break its weak points for triple damage for 4 s.<br>**GUARD:** kill its summons to bring the guard down.<br>**Win:** a kiosk of five Epic legendaries. |
+| Gold | What the kiosk takes. Only Bosses, Big Bosses and legendary Champions spill gold bits when they die. | **Pick it up:** walk over the bits.<br>**Kept:** in RSQ Score, and with your save. |
+| The kiosk | Every Boss you beat leaves one where it fell. Stand still beside it for 2 s and it opens. | **Offers:** three different guns you carry, each with its own legendary.<br>**Buy:** point a hand at an offer to read its card, pull that trigger. Common 150, Uncommon 250, Rare 500, Epic 900.<br>**One gun:** one buy a kiosk. It upgrades a gun you carry and never gives you one.<br>**LUCKY:** alt fire on an offer spends a Score life for one rarity up, once.<br>**REPAIR:** with Gun Cards, your guns back to full condition for gold. |
+
 <a name="how-to-play"></a>
 ## How to play
 
 "Boss" is the miniboss of a fight; "thralls" are the monsters that land with it. "Watch check" is the back of a wrist turned to your eyes; "pulse check" is the inside of the off-hand wrist turned to your eyes. Distances: 32 map units are 1 m.
+
+### The meter
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -17,6 +33,11 @@ A Boss fight you earn and call in. Killing, chaining kills and moving through th
 | Leave a full meter alone | The Boss comes by itself 60 s after the meter filled; while little is happening to you (the director's intensity under 0.15) each tic counts twice. It comes when the rules allow; until then one line under the meter says why: No Boss: Too Early, Map Limit, Cooldown, Low Health, Near Exit, Too Busy, No Room, or Boss: Get Ready | Arrives By Itself (default 60 s); Director: On (default) |
 | Check your pulse: the inside of the off-hand wrist under 60 degrees off facing your eyes, the wrist within 50 degrees of where your head points (kept to 75 and 65) | The Start Fight card shows on the inside of that wrist: grey; gold (START FIGHT?) when the meter is full, nothing is called and Call It In is on; BIG BOSS! when a Big Boss is due. It stays 2 s after (or Gun Cards' Stays After when longer). Not while the off hand steadies the gun | Wrist Card: On (default) |
 | Press Use while the gold card shows | The fight is called in, with a chime, past every wait (time, map limit, cooldown, health, exit, busy, the director); only No Monsters and No Room still stop it. This is the only call: the watch check and Use call nothing | Call It In and Wrist Card: On (default) |
+
+### The fight
+
+| Do this | What happens | Needs |
+|---|---|---|
 | Watch your sides and back when the fight comes | 3 s of slow motion and dark. Each thrall's spot is marked by its crosshair 0.75 s before it lands, at your sides and behind, 400 to 700 units out, 0.5 to 1 s apart; each fights the moment it lands. The Boss lands in front last, 1.25x size, and cannot be hurt for 1.5 s | Arrival: Around You (default); slow motion RSQ SlowMo, dark RSQ Glow In The Dark |
 | Kill the thralls | While thralls live the Boss takes 20% of each blow (every thrall up) to 100% (none left), and its ring of fire burns. Each thrall's death takes away the Champion power it gave the Boss | Thralls (default 3, up to 3 more by world tier) |
 | Shoot the Boss | It has 3 lives (X3 on its bar). Each life lasts about 20 s of your own recent damage (never under its own health). A life lost: it refills, cannot be hurt for 5 s (GUARD on its bar), throws 6 ammo bits at its feet, and steps up: its bar's colour one up, 15% faster, one fresh thrall (it drops no gun, as every thrall) | Lives (default 3); Boss Life by Time: On (default); Boss Steps Up: On (default); the ammo bits: RSQ VisualRewards with Kill Rewards on |
@@ -31,19 +52,39 @@ A Boss fight you earn and call in. Killing, chaining kills and moving through th
 | Kill the Boss | BOSS DEFEATED!; the world tier goes up one; Score's Miniboss Called row (1500); RSQ Score's life crate where it died; the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
 | Walk over the life crate | +1 Score life (RSQ Score's own crate) | RSQ Score |
 | Spend a Score life during the fight, or leave the map with it on | The fight is lost: the Boss and thralls leave on beams (no drops, no kill), BOSS WINS!, the world tier goes down one. The Big Boss bar still gets +25% | Tier change: RSQ Monsters |
+
+### The kiosk
+
+| Do this | What happens | Needs |
+|---|---|---|
 | Stand still for 2 s within 3 m of the kiosk | It opens and turns to face you: up to three legendary offers, each a different gun you carry (any of Brutal Doom's 30 weapon types, BD22 VR's Silvergun and Machine Gun included) with its own effect, priced in Score gold. Shut while a fight lands or runs | Boss Kiosk: On (default); BD22 VR Reloaded with LegenDoom, RSQ Score |
 | Point a hand at an offer (or put your hand in it) | Its card shows (the gun, rarity, effect, what you have on that gun) and a dotted beam runs to it. That hand's trigger then belongs to the kiosk: the gun does not fire | Boss Kiosk: On (default) |
 | Pull that hand's trigger | Bought if your gold covers it (Common 150, Uncommon 250, Rare 500, Epic 900): BD22 VR puts the legendary on that gun of yours (the kiosk never gives a weapon: a gun you no longer carry is refused, no gold taken). One weapon a kiosk: once one is bought the other offers grey out, and a trigger on one is refused with a buzz and ONE WEAPON PER KIOSK | Kiosk prices (defaults as shown) |
 | Press that hand's alt fire on an offer, or trigger LUCKY then trigger an offer | LUCKY: one Score life spent (no Rank lost), the offer one rarity up. Once a kiosk, and not after a weapon is bought there. A Boss kiosk's offers stop at Rare: its card offers LUCKY only under Rare (elsewhere under Epic) | a Score life |
 | Point at REPAIR and pull the trigger | Every gun you carry back to full condition, 1 gold a missing point (at least 10) | RSQ Gun Cards' Weapon Condition |
 | Walk 0.75 m past the kiosk's range | It folds away. It stays where it is until the map ends | |
+
+### Big Boss
+
+| Do this | What happens | Needs |
+|---|---|---|
 | Fill the Big Boss bar (+25% a Boss fight, won or lost) | A Big Boss is due: it is called like a Boss (Use on the card, which reads BIG BOSS!) or comes by itself; never held by the map limit | Big Boss: On (default) |
 | Fight a Big Boss | Its arrival card shows its weak points and HP; it lands alone, each life worth about 60 s of your damage. 3 weak points (60 health); each one broken throws 10 health and 10 armour bits, a CRITICAL! 40 and 25; CRITICAL! is x3 for 4 s | Big Boss: On (default); RSQ Monsters for an EX Big Boss |
 | Kill a Big Boss's summons while it shows GUARD | After its window it takes no damage while its own summons live (lines of light join them to it), 20 s at most | Big Boss Guard: On (default) |
 | Beat a Big Boss | As a Boss win, and its kiosk has five Epic offers (five different guns of yours where you have them), no LUCKY | |
+
+### Rank
+
+| Do this | What happens | Needs |
+|---|---|---|
 | Get a REVENGE or a REVIVE | Your damage x1.5 for 10 s; DAMAGE UP | RSQ SlowMo's DOWN |
 | Deal any damage | Your damage is +10% for each world tier colour above Common (x1.9 at Red) | Your Damage a Colour (default 0.1); RSQ Monsters |
 | Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 8, once); every 8 points is the next world tier colour, inside a window the map sets for play (Common on the first map up to Red on the second-to-last, counted in the WAD's own map order, so a set of any length tops out on its own second-to-last map; what you set yourself stays). A perfect clear of a map is about one colour at Rank Speed 1. RANK nn under the meter flashes as it moves (+ / -) and reads MAX at the map's top (a toast says so once a map); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty and Rank Ceiling: On (default); RSQ Monsters |
+
+### More
+
+| Do this | What happens | Needs |
+|---|---|---|
 | Hit a melee strike on a knocked-down or dazed monster outside a Boss fight | VR Finisher: it is gibbed, BD22's two fatality bonus items drop, 100 Score points, a 1 s slow. Not over 1000 spawn health, not a boss | VR Finisher: On (default); BD22 (knocked down) or Gun Bonsai VR (dazed) |
 | Do a BD22 fatality, stealth kill or execution | No scene: the monster's body is gibbed where it stood and the finisher is paid | No BD22 Fatalities: On (default); Brutal Doom 22 |
 | Bring a legendary monster (3x health) under half its health | It transforms: full health again, a stat boost and x2 damage; killed, it drops loot by its health | LegenDoom Lite (stands down while LegenDoom is loaded) |
