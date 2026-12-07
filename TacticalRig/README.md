@@ -58,6 +58,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Go to the next level | Each holster keeps its gun and its owner. A holster shows a gun only while you still own it | Keep Between Levels: On (default) |
 | Die | Every ring, stored gun and light is hidden until you live again. A cigarette that was out is gone | |
 | Choose Save or Load for one of the four holster profiles | Save writes every place's position and size and makes that profile the one in use. Load reads them back. The rings take the profile's colour: blue, orange, purple or yellow | |
+| Press Reset All and answer yes | Every setting on both pages goes back to its default, and the profile in use goes back to Standing A: blue rings, every place at its standing default. The four saved profiles are kept | |
 | Press Use (A), or squeeze the main grip, at the spot just below the main hand's hip | The saber is drawn into the main hand, or put back. The off hand there is refused | RSQ Saber; the main grip only with Secondary Button Mappings Off (engine) |
 | Squeeze the off grip at the spot just below the off hand's hip | The second saber comes out into the off hand, or goes back. The main hand there is refused | RSQ Saber, with its second saber allowed |
 | Squeeze a grip, or press Use with the main hand, with a saber in the hand at an empty gun holster | The saber goes to its own spot instead | RSQ Saber; the main grip only with Secondary Button Mappings Off (engine) |
@@ -117,7 +118,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Move Holsters by Hand | Off | Move the holsters with your hands: grip one, carry it, let go. |
 | Mirror | While Moving | A mirror in front of you, while moving holsters or always. |
 | Test and Debug | (page) | Opens the rarer switches, holster profiles, positions, numbers and the debug log. |
-| Reset All | (button) | Puts every RSQ Tactical Rig setting on both pages back to its default. |
+| Reset All | (button) | Puts every RSQ Tactical Rig setting on both pages back to its default, the profile in use too (Standing A). |
 
 <details><summary>RSQ Tactical Rig: Test And Debug (126 rows)</summary>
 

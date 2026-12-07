@@ -89,8 +89,8 @@ OptionMenu "RSQTR_Options"
 	StaticText " "
 	// tip: Opens the rarer switches, holster profiles, positions, numbers and the debug log.
 	Submenu "Test and Debug", "RSQTR_Test"
-	// tip: Puts every RSQ Tactical Rig setting on both pages back to its default.
-	RSQTRResetAll "Reset All", "Reset all RSQ Tactical Rig settings?", "rsqtr_eye_m"
+	// tip: Puts every RSQ Tactical Rig setting on both pages back to its default, the profile in use too (Standing A).
+	RSQTRResetAll "Reset All", "Reset all RSQ Tactical Rig settings?", "rsqtr_eye_m rsqtr_profile_active"
 }
 
 // ---- Test and Debug: the rarer switches, the profiles, every number ---------------------------------

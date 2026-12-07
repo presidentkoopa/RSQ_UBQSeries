@@ -4485,14 +4485,12 @@ class RSQTR_Rig : EventHandler
 	// holster is empty until you have that gun again -- then it is back where you kept it.
 	//
 	// NEW GUNS TO HOLSTERS (rsqtr_autoholster) is REMOVED (owner 2026-11-07 07:36): holstering by hand is the main way,
-	// RSQ Wheel's holster web the remote. The guns each player has are still noted (known), for anything that asks.
-	String known[MAXPLAYERS];      // "|class|class|": the guns each player had, to spot a new one
-	bool knownSet[MAXPLAYERS];
+	// RSQ Wheel's holster web the remote. (The list of guns each player had, rebuilt every 5 tics with no reader, and
+	// lastLock went 2026-12-07, owner.)
 
 	private void RestoreLoadout()
 	{
 		let L = RSQTR_Loadout.Get();
-		for (int n = 0; n < MAXPLAYERS; n++) knownSet[n] = false;
 		if (!L || !L.have) return;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
@@ -4507,8 +4505,6 @@ class RSQTR_Rig : EventHandler
 		}
 	}
 
-	String lastLock(int n, int r) { return LockOn(players[n]) ? lockCls[n * RSQTR_Region.N + r] : ""; }
-
 	private void TickLoadout()
 	{
 		let L = RSQTR_Loadout.Get();
@@ -4517,27 +4513,6 @@ class RSQTR_Rig : EventHandler
 			for (int k = 0; k < MAXPLAYERS * RSQTR_Region.N; k++) { L.put[k] = lastPut[k]; L.pair[k] = lastPair[k]; L.lock[k] = lockCls[k]; }
 			for (int sm = 0; sm < MAXPLAYERS; sm++) L.saw[sm] = sawMount[sm];
 			L.have = true;
-		}
-		if (level.maptime % 5 != 0) return;
-		for (int n = 0; n < MAXPLAYERS; n++)
-		{
-			if (!playeringame[n] || !players[n].mo || players[n].mo.health <= 0) continue;
-			let pmo = players[n].mo;
-			let p = players[n];
-			bool seed = !knownSet[n];
-			knownSet[n] = true;
-			let empty = EmptyHand(pmo);
-			for (let it = pmo.Inv; it; it = it.Inv)
-			{
-				let w = Weapon(it);
-				if (!w || !w.Ammo1 || w == empty || IsSaber(w)) continue;
-				let d = GetDefaultByType(w.GetClass());
-				if (!d || d.bOffhandWeapon) continue;
-				String cls = w.GetClassName();
-				String tag = "|" .. cls .. "|";
-				if (known[n].IndexOf(tag) >= 0) continue;
-				known[n] = known[n] .. tag;
-			}
 		}
 	}
 
