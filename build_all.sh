@@ -10,6 +10,9 @@ set -e
 HUB="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HUB/pk3"
 mkdir -p "$OUT"
+# THE SHARED CORE (tools/core/stamp.py: the hand sync, ONE STANDARD THROW and the rest), as build_all.py: no pk3 is
+# built while a stamped copy differs from its master
+python3 "$HUB/tools/core/stamp.py" --check || { echo "not built: the shared core has drifted (see above)"; exit 1; }
 
 # DistanceGrab: an EXPLICIT include list (see their build.ps1 for why:
 # a stray file in a pk3 root can shadow a real lump).

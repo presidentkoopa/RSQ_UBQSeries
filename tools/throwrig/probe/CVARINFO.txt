@@ -1,0 +1,11 @@
+user string qzt_rhand = "";       // the rig's test-driver hook (tools/rig/engine/glue/qz_linux_glue.cpp:250): "" = the console's qz_rhand
+user string qzt_lhand = "";
+user float  qzt_rtrigger = -1;    // -1 = the console's own; 0 / 1 released / pressed
+user float  qzt_rgrip = -1;
+user float  qzt_ltrigger = -1;
+user float  qzt_lgrip = -1;
+user int    tpr_hand = 0;         // the throwing hand: 0 right, 1 left
+user int    tpr_btn = 1;          // its hold: 0 none, 1 trigger, 2 grip, 3 both, 4 a grip PRESS at the release
+user string tpr_cls = "";         // the thrown thing's class must hold one of these (comma-separated, any case); "" = anything
+user string tpr_spawncls = "ZombieMan";
+user int    tpr_on = 1;           // the shared throw core (tools/core/throw_template.zs) logs RSQTHROW lines while this exists

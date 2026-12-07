@@ -1,0 +1,305 @@
+version "4.14"
+// TEST ONLY (tools/throwrig, never ships): THE THROW RIG PROBE. One swing table drives a controller every tic through the
+// rig's test-driver hook (qzt_rhand / qzt_lhand and the hand's buttons, tools/rig/engine/glue/qz_linux_glue.cpp:250),
+// and the thing that leaves the hand is found and followed to where it lands.
+//
+// THE SWING (swing tic s, from the tic `netevent tpr_go` is taken; every pose is stage metres / degrees):
+//   s  0..19  READY, the hand's button pressed (its hold on what it throws)
+//   s 20..25  WIND-UP: 6 tics, eased, back to the stroke's start
+//   s 26..33  STROKE: 8 tics along the throw's line, speeding up to PEAK (the last three tics at PEAK); s 33 = the
+//             release point, and the button comes up on the same tic (the mod reads both at its next tic)
+//   s 34..37  FOLLOW-THROUGH: 4 tics, slowing (0.8, 0.55, 0.3, 0.1 of PEAK)
+//   s 38..67  back to READY; s 68: the button goes back to the console's own (-1)
+// The line: 0 straight ahead, 1 20 degrees up, 2 30 degrees out to the hand's side. PEAK 0 = no swing at all (the
+// hand held at READY, the button let go at s 33: walking or turning must throw nothing).
+// LATE (tpr_go arg 3 bit 1): every third pose is the one before it again (a pose that came late), from s 0 on.
+// GRIP PRESS (tpr_btn 4): no hold; the grip is pressed at s 33 and let go 6 tics later (RSQ Tactical Rig throws on a press).
+//
+// LOGS (one line each, grep T_):
+//   T_GO     the swing's settings and the player's start
+//   T_HP s   a swing tic: the pose sent, the engine's hand field against the pawn, the pawn's angle
+//   T_REL    the release tic (s 33): where the player and the hand are
+//   T_LEAVE  the first tic the thrown thing is seen: its class, speed (map units a tic and real m/s), elevation and
+//            heading against the player's facing at the release
+//   T_LAND   where it first touched something (the floor, a wall, a monster) or stopped or was removed: distance from the
+//            player's spot at the release (metres, across the ground), tics in flight
+//   T_NONE   nothing left the hand within 14 tics of the release
+//   T_F      frames rendered so far (every 35 tics): the real frame rate
+class TPR_Probe : EventHandler
+{
+	int t0;					// maptime the swing started; -1 none
+	int peak100, dirKind, mode;
+	int hand;				// 0 right, 1 left
+	int btn;				// 0 none, 1 trigger, 2 grip, 3 trigger + grip, 4 grip PRESS at the release
+	String lastPose;
+	Vector3 relPos;			// the player at the release
+	double relAngle;
+	Array<Actor> born;
+	Array<double> bornX, bornY, bornZ;	// where each was last tic (a thing moved by SetOrigin has no velocity)		// spawned since the wind-up (a thrown thing is often NOBLOCKMAP: the blockmap never sees it)
+	Array<Actor> seenA;		// what stood near at the wind-up, and its speed then
+	Array<double> seenV;
+	Actor track;
+	int trackFrom;
+	Vector3 trackLast, trackVel;
+	bool trackDone, trackAir;
+	int noneAt;
+	String clsWant;
+
+	const READY_X = 0.22;
+	const READY_Y = 1.30;
+	const READY_Z = -0.25;
+	const SH_X = 0.18;		// the throwing shoulder
+	const SH_Y = 1.42;
+	const SH_Z = 0.05;
+	const REACH = 0.50;		// the release point: the shoulder + REACH along the line
+	static const double PROF[] = { 0.25, 0.45, 0.65, 0.80, 0.92, 1.0, 1.0, 1.0 };
+	static const double FOLL[] = { 0.80, 0.55, 0.30, 0.10 };
+
+	override void OnRegister() { t0 = -1; }
+
+	static double Vu() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34; return v > 0 ? v : 34; }
+	double Ps() { return level.pixelstretch > 0.1 ? level.pixelstretch : 1.2; }
+	double Mps(Vector3 v) { return (v.x, v.y, v.z * Ps()).Length() / Vu() * TICRATE; }
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pmo = players[e.Player].mo; if (!pmo) return;
+		if (e.Name == "tpr_go")
+		{
+			peak100 = e.Args[0]; dirKind = e.Args[1]; mode = e.Args[2];
+			hand = CVar.FindCVar("tpr_hand").GetInt();
+			btn = CVar.FindCVar("tpr_btn").GetInt();
+			clsWant = CVar.FindCVar("tpr_cls").GetString().MakeLower();
+			t0 = level.maptime; track = null; trackDone = false; noneAt = 0;
+			seenA.Clear(); seenV.Clear(); born.Clear(); bornX.Clear(); bornY.Clear(); bornZ.Clear();
+			Console.Printf("T_GO t%d peak %.2f dir %d mode %d hand %d btn %d at (%.0f %.0f %.0f) ang %.1f vel %.2f", level.maptime, peak100 / 100.0, dirKind, mode, hand, btn,
+				pmo.pos.x, pmo.pos.y, pmo.pos.z, pmo.angle, pmo.vel.xy.Length());
+		}
+		else if (e.Name == "tpr_home")
+		{
+			// back to the start spot, facing north, everything thrown before cleared from the field
+			pmo.SetOrigin((e.Args[0], e.Args[1], 0), false);
+			pmo.angle = 90; pmo.vel = (0, 0, 0);
+		}
+		else if (e.Name == "tpr_spawn")
+		{
+			// a monster (class name in tpr_spawncls) a1 units ahead, a2 to the left, standing still until hurt
+			String cn = CVar.FindCVar("tpr_spawncls").GetString(); class<Actor> c = cn;
+			if (!c) return;
+			Vector2 at = pmo.pos.xy + Actor.AngleToVector(pmo.angle, e.Args[0]) + Actor.AngleToVector(pmo.angle + 90, e.Args[1]);
+			let a = Actor.Spawn(c, (at, 0));
+			if (a) { a.angle = a.AngleTo(pmo); if (a.bISMONSTER) { a.A_SetTics(-1); a.target = null; } Console.Printf("T_SPAWN t%d %s at (%.0f %.0f)", level.maptime, a.GetClassName(), a.pos.x, a.pos.y); }
+		}
+		else if (e.Name.Left(9) == "tpr_send:")
+		{
+			// a mod's own event, sent as the mod's code sends it (not manual: the console's netevent is, and most mods refuse those)
+			EventHandler.SendNetworkEvent(e.Name.Mid(9), e.Args[0], e.Args[1], e.Args[2]);
+		}
+		else if (e.Name.Left(11) == "tpr_ensure:")
+		{
+			// "tpr_ensure:<event>:<class>" hand: the mod's event, sent only when that hand's weapon is not <class>
+			Array<String> f; e.Name.Split(f, ":");
+			if (f.Size() < 3) return;
+			let w = e.Args[0] == 1 ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
+			String have = w ? w.GetClassName() : 'none';
+			Console.Printf("T_ENSURE t%d hand %d holds %s", level.maptime, e.Args[0], have);
+			if (!(have ~== f[2])) EventHandler.SendNetworkEvent(f[1], e.Args[1], e.Args[2]);
+		}
+		else if (e.Name == "tpr_clear")
+		{
+			// what the last swing threw, off the field (only the thrower's own class, never anything in an inventory)
+			if (CVar.FindCVar("tpr_cls").GetString() == "") return;
+			clsWant = CVar.FindCVar("tpr_cls").GetString().MakeLower();
+			let it = ThinkerIterator.Create("Actor");
+			Actor a; Array<Actor> kill;
+			while (a = Actor(it.Next())) if (!a.player && !(a is "Inventory" && Inventory(a).owner) && Wanted(a)) kill.Push(a);
+			for (int i = 0; i < kill.Size(); i++) if (kill[i]) kill[i].Destroy();
+		}
+		else if (e.Name == "tpr_where")
+			Console.Printf("T_WHERE t%d at (%.0f %.0f %.0f) ang %.1f", level.maptime, pmo.pos.x, pmo.pos.y, pmo.pos.z, pmo.angle);
+	}
+
+	// the throw's line in stage space (x right, y up, z back): mirrored for the left hand
+	Vector3 Line()
+	{
+		Vector3 d = (0, 0, -1);
+		if (dirKind == 1) d = (0, sin(20), -cos(20));
+		else if (dirKind == 2) d = (sin(30), 0, -cos(30));
+		if (hand == 1) d.x = -d.x;
+		return d;
+	}
+
+	// the pose at swing tic s, and whether the button is held
+	String, bool Pose(int s)
+	{
+		double peak = peak100 / 100.0;
+		Vector3 d = Line();
+		Vector3 sh = (hand == 1 ? -SH_X : SH_X, SH_Y, SH_Z);
+		Vector3 ready = (hand == 1 ? -READY_X : READY_X, READY_Y, READY_Z);
+		Vector3 rel = sh + d * REACH;
+		double len = 0; for (int i = 0; i < 8; i++) len += PROF[i] * peak / TICRATE;
+		Vector3 st = rel - d * len;
+		Vector3 p = ready;
+		bool held = s < 33;
+		if (peak <= 0) p = ready;
+		else if (s < 20) p = ready;
+		else if (s < 26) { double u = (s - 19) / 6.0; u = u * u * (3 - 2 * u); p = ready + (st - ready) * u; }
+		else if (s < 34) { double c = 0; for (int i = 0; i <= s - 26; i++) c += PROF[i] * peak / TICRATE; p = st + d * c; }
+		else if (s < 38) { double c = 0; for (int i = 0; i <= s - 34; i++) c += FOLL[i] * peak / TICRATE; p = rel + d * c; }
+		else if (s < 68)
+		{
+			double c = 0; for (int i = 0; i < 4; i++) c += FOLL[i] * peak / TICRATE;
+			double u = (s - 37) / 30.0; u = u * u * (3 - 2 * u);
+			p = (rel + d * c) + (ready - (rel + d * c)) * u;
+		}
+		// aimed along the line: stage pitch = 30 + elevation (vr_weaponRotate -30), yaw = the line's own
+		double elev = asin(d.y), az = atan2(-d.x, -d.z);
+		return String.Format("%.4f %.4f %.4f %.2f %.2f 0", p.x, p.y, p.z, 30 + elev, az), held;
+	}
+
+	override void WorldTick()
+	{
+		let pmo = players[consoleplayer].mo; if (!pmo) return;
+		if (level.maptime % 35 == 0) Console.Printf("T_F t%d frames %d", level.maptime, TPR_Frames.Get());
+		if (t0 < 0) { Follow(pmo); return; }
+		int s = level.maptime - t0;
+		let cv = CVar.FindCVar(hand == 1 ? "qzt_lhand" : "qzt_rhand");
+		String trg = hand == 1 ? "qzt_ltrigger" : "qzt_rtrigger", grp = hand == 1 ? "qzt_lgrip" : "qzt_rgrip";
+		if (s >= 75)
+		{
+			cv.SetString("");
+			CVar.FindCVar(trg).SetFloat(-1); CVar.FindCVar(grp).SetFloat(-1);
+			t0 = -1;
+			Follow(pmo);
+			return;
+		}
+		String pose; bool held;
+		[pose, held] = Pose(s);
+		if ((mode & 1) && s % 3 == 2 && lastPose != "") pose = lastPose;
+		lastPose = pose;
+		if (s < 68) cv.SetString(pose);
+		double bt = held ? 1 : 0;
+		if (s >= 68) bt = -1;
+		if (btn == 1 || btn == 3) CVar.FindCVar(trg).SetFloat(bt);
+		if (btn == 2 || btn == 3) CVar.FindCVar(grp).SetFloat(bt);
+		if (btn == 4) CVar.FindCVar(grp).SetFloat(s >= 33 && s < 39 ? 1 : (s >= 68 ? -1 : 0));
+		Vector3 hf = hand == 1 ? pmo.OffhandPos : pmo.AttackPos;
+		if (s >= 18 && s <= 40)
+		{
+			Vector3 o = hf - (pmo.pos.xy, pmo.player.viewz);
+			Console.Printf("T_HP t%d s%d pose[%s] btn %.0f field(%.2f %.2f %.2f) ang %.2f pos(%.1f %.1f)", level.maptime, s, pose, bt, o.x, o.y, o.z, pmo.angle, pmo.pos.x, pmo.pos.y);
+		}
+		if (s == 20)
+		{
+			// what stands near now, and how fast: a thing already moving is not what was thrown
+			let it = BlockThingsIterator.Create(pmo, 512);
+			while (it.Next()) { let a = it.thing; if (a && a != pmo) { seenA.Push(a); seenV.Push(a.vel.Length()); } }
+		}
+		if (s == 33)
+		{
+			relPos = pmo.pos; relAngle = pmo.angle;
+			Console.Printf("T_REL t%d at (%.1f %.1f %.1f) ang %.2f hand(%.1f %.1f %.1f) vel %.2f", level.maptime, pmo.pos.x, pmo.pos.y, pmo.pos.z, pmo.angle, hf.x, hf.y, hf.z, pmo.vel.xy.Length());
+		}
+		if (s > 33 && s <= 47 && !track && !trackDone) Find(pmo, s);
+		if (s == 48 && !track && !trackDone) { Console.Printf("T_NONE t%d nothing left the hand", level.maptime); trackDone = true; }
+		Follow(pmo);
+	}
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (t0 >= 0 && e.Thing && level.maptime - t0 >= 20 && level.maptime - t0 <= 47 && !e.Thing.player)
+		{
+			born.Push(e.Thing); bornX.Push(e.Thing.pos.x); bornY.Push(e.Thing.pos.y); bornZ.Push(e.Thing.pos.z);
+		}
+	}
+
+	bool Wanted(Actor a)
+	{
+		if (clsWant == "") return true;
+		Array<String> w; clsWant.Split(w, ",", TOK_SKIPEMPTY);
+		String n = a.GetClassName(); n = n.MakeLower();
+		for (int i = 0; i < w.Size(); i++) if (n.IndexOf(w[i]) >= 0) return true;
+		return false;
+	}
+
+	void Find(PlayerPawn pmo, int s)
+	{
+		Actor best = null; double bv = 2.0;
+		let it = BlockThingsIterator.Create(pmo, 400);
+		while (it.Next())
+		{
+			let a = it.thing;
+			if (!a || a == pmo || a.player || !Wanted(a)) continue;
+			double sp = a.vel.Length();
+			if (sp <= bv) continue;
+			int k = seenA.Find(a);
+			if (k < seenA.Size() && seenV[k] >= 1.0) continue;
+			best = a; bv = sp;
+		}
+		Vector3 bestStep = (0, 0, 0);
+		for (int i = 0; i < born.Size(); i++)
+		{
+			let a = born[i];
+			if (!a) continue;
+			Vector3 step = a.pos - (bornX[i], bornY[i], bornZ[i]);
+			bornX[i] = a.pos.x; bornY[i] = a.pos.y; bornZ[i] = a.pos.z;
+			if (!Wanted(a) || a.Distance3D(pmo) > 600) continue;
+			double sp = max(a.vel.Length(), step.Length());
+			if (sp > bv) { best = a; bv = sp; bestStep = a.vel.Length() >= step.Length() ? a.vel : step; }
+		}
+		if (!best) return;
+		Vector3 v = best.vel.Length() > 1.0 ? best.vel : bestStep;	// its own velocity when it has one; else its step
+		track = best; trackFrom = level.maptime; trackLast = best.pos; trackVel = v; trackAir = false;
+		double flat = v.xy.Length();
+		double elev = atan2(v.z * Ps(), flat);
+		double head = Actor.DeltaAngle(relAngle, atan2(v.y, v.x));
+		Vector3 rv = v - pmo.vel;
+		Console.Printf("T_LEAVE t%d s%d %s speed %.2f u/t = %.2f m/s (less the run %.2f m/s) elev %.1f heading %.1f at (%.1f %.1f %.1f)", level.maptime, s, best.GetClassName(),
+			v.Length(), Mps(v), Mps(rv), elev, head, best.pos.x, best.pos.y, best.pos.z);
+	}
+
+	void Follow(PlayerPawn pmo)
+	{
+		if (trackDone || !track && trackFrom == 0) return;
+		int ft = level.maptime - trackFrom;
+		if (!track)
+		{
+			Land(trackLast, ft, "removed");
+			return;
+		}
+		Vector3 v = track.vel;
+		Vector3 step = track.pos - trackLast;
+		if (v.Length() < 0.5 && step.Length() > 0.5) v = step;	// moved by SetOrigin: its own step is its speed
+		String why = "";
+		if (track.pos.z <= track.floorz + 0.5 && ft > 0 && (trackVel.z < -0.01 || ft > 3)) why = "floor";
+		else if (ft > 0 && trackVel.xy.Length() > 1)
+		{
+			double a = trackVel.xy.Length(), b = v.xy.Length();
+			double c = b > 0.001 ? (trackVel.xy / a) dot (v.xy / b) : -1;
+			if (b < a * 0.7 || c < cos(25)) why = "hit";
+		}
+		if (ft > 160) why = "time";
+		if (why == "" && v.Length() < 0.05 && ft > 2) why = "stopped";
+		trackLast = track.pos; trackVel = v;
+		if (why != "") Land(track.pos, ft, why);
+	}
+
+	void Land(Vector3 at, int ft, String why)
+	{
+		double d = (at.xy - relPos.xy).Length() / Vu();
+		double fwd = ((at.xy - relPos.xy) dot Actor.AngleToVector(relAngle)) / Vu();
+		Console.Printf("T_LAND t%d %s after %d tics at (%.1f %.1f %.1f) dist %.2f m (ahead %.2f m)", level.maptime, why, ft, at.x, at.y, at.z, d, fwd);
+		trackDone = true; track = null; trackFrom = 0;
+	}
+}
+
+// the frames this machine drew (ui side), read by the play side for the log only
+class TPR_Frames : StaticEventHandler
+{
+	ui int frames;
+	int seen;
+	override void RenderOverlay(RenderEvent e) { frames++; }
+	override void UiTick() { if (gametic % 35 == 0) EventHandler.SendNetworkEvent("tpr_fr", frames); }
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name == "tpr_fr") seen = e.Args[0]; }
+	static int Get() { let h = TPR_Frames(StaticEventHandler.Find("TPR_Frames")); return h ? h.seen : -1; }
+}

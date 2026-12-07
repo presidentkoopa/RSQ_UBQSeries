@@ -130,7 +130,9 @@ def build_art():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    # THE SHARED CORE (tools/core/stamp.py, 2026-11-24): no pk3 is built while a stamped copy differs from its master
+    # THE SHARED CORE (tools/core/stamp.py, 2026-11-24): no pk3 is built while a stamped copy differs from its master --
+    # the hand sync, ONE STANDARD THROW (tools/core/throw_template.zs, 2026-12-07: every throwing mod's copy and BD22 VR's
+    # when its repo is beside this one) and the gesture readers
     import subprocess
     if subprocess.run([sys.executable, os.path.join(HUB, 'tools', 'core', 'stamp.py'), '--check']).returncode != 0:
         sys.exit('not built: the shared core has drifted (see above)')

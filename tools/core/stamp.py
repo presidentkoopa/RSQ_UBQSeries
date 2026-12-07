@@ -9,11 +9,17 @@ alone.
 
 Masters:
   tools/handsync/handsync_template.zs  the frame-to-tic hand correction, a whole file per mod
-  tools/core/fling_template.zs         ONE THROW (the hand's speed to throw, the launch multiplier), the class block
-                                       <P>_Fling inside a mod's own file (the file's other code is the mod's)
+  tools/core/throw_template.zs         ONE STANDARD THROW (owner 2026-12-07): the measurement, the speed rule, the too-slow
+                                       rule and the aim assist, a whole file per throwing mod (BD22 VR's copy too)
+  tools/core/fling_template.zs         the older ONE THROW constants, the class block <P>_Fling inside a mod's own file, for
+                                       the mods not yet moved onto throw_template.zs (it goes when the last one has moved)
   tools/gestcopy                       the gesture readers, checked by their own generator (gen_gestcopy.py --check)
 Plus the values that live in other code and must agree with ONE THROW's MIN_MPS: the saber's throw-speed default
-(QuestSaber CVARINFO) and BD22 VR's RSVR_Hand.THROW_MIN (its own repo, when it sits beside this one).
+(QuestSaber CVARINFO) and BD22 VR's RSVR_Hand.THROW_MIN.
+
+BD22 VR Reloaded lives in its own repo. It is found at $RSQ_BD22, else beside this repo as rsq_bd_vr_reloaded or
+RSQ_BD_VR_Reloaded. Not found: its copies are NOT CHECKED, and this says so (it used to look only for ../wt_bd and skip
+it without a word). --need-bd22 makes that a failure.
 """
 import os, re, sys, subprocess
 
@@ -41,9 +47,30 @@ FLING_COPIES = [
     ('QuestSaber/zscript/ubqs_fling.zs', 'UBQS'),
 ]
 
+# ONE STANDARD THROW: (path in this repo, class prefix), a whole file each
+THROW = os.path.join(HUB, 'tools', 'core', 'throw_template.zs')
+THROW_COPIES = [
+]
+# and in BD22 VR Reloaded's repo (path in that repo, prefix)
+BD22_THROW_COPIES = [
+]
+
 SABER_CVARINFO = 'QuestSaber/CVARINFO'
 SABER_CVAR = 'ubqs_throw_min'
-BD22_HAND = os.path.join(os.path.dirname(HUB), 'wt_bd', 'src', 'zscript', 'rsvr', 'melee.zs')
+
+
+def bd22_root():
+    env = os.environ.get('RSQ_BD22')
+    up = os.path.dirname(HUB)
+    cands = [env] if env else [os.path.join(up, n) for n in ('rsq_bd_vr_reloaded', 'RSQ_BD_VR_Reloaded', 'wt_bd')]
+    for c in cands:
+        if c and os.path.exists(os.path.join(c, 'src', 'zscript', 'rsvr', 'melee.zs')):
+            return c
+    return None
+
+
+BD22 = bd22_root()
+BD22_HAND = os.path.join(BD22, 'src', 'zscript', 'rsvr', 'melee.zs') if BD22 else None
 
 
 def read(p):
@@ -68,8 +95,12 @@ def class_span(text, cls):
 
 
 def min_mps():
-    m = re.search(r'const MIN_MPS = ([0-9.]+);', read(FLING))
+    m = re.search(r'const MIN_MPS = ([0-9.]+);', read(THROW))
     return float(m.group(1))
+
+
+def throw_file(prefix):
+    return read(THROW).replace('@P@', prefix)
 
 
 def main():
@@ -95,13 +126,32 @@ def main():
         if text != want:
             if check: bad.append(rel + ' (one throw)')
             else: write(path, want); print('wrote', rel)
+    for root, copies, what in ((HUB, THROW_COPIES, ''), (BD22, BD22_THROW_COPIES, 'BD22 VR ')):
+        if not root:
+            continue
+        for rel, p in copies:
+            path = os.path.join(root, rel)
+            want = throw_file(p)
+            if not os.path.exists(path) or read(path) != want:
+                if check: bad.append(what + rel + ' (one standard throw)')
+                else: write(path, want); print('wrote', what + rel)
+            # its sampler is a static event handler: without it in the mod's MAPINFO every reading is 0 (no throw ever)
+            mods = rel.split('/')[0] if root == HUB else ''
+            infos = [os.path.join(root, mods, f) for f in ('MAPINFO.txt', 'MAPINFO', 'mapinfo.txt')] + \
+                    [os.path.join(root, 'src', f) for f in ('MAPINFO.txt', 'MAPINFO', 'mapinfo.txt')]
+            if not any(os.path.exists(f) and (p + '_ThrowSampler') in read(f) for f in infos):
+                bad.append(what + rel + ': %s_ThrowSampler is not in its MAPINFO AddEventHandlers' % p)
+    if not BD22:
+        msg = 'BD22 VR Reloaded NOT CHECKED: not found (set RSQ_BD22, or clone it beside this repo as rsq_bd_vr_reloaded)'
+        if '--need-bd22' in sys.argv: bad.append(msg)
+        else: print('shared core: ' + msg)
     mps = min_mps()
     saber = os.path.join(HUB, SABER_CVARINFO)
     if os.path.exists(saber):
         m = re.search(re.escape(SABER_CVAR) + r'\s*=\s*([0-9.]+)', read(saber))
         if not m or abs(float(m.group(1)) - mps) > 1e-6:
             bad.append('%s: %s is %s, ONE THROW is %s' % (SABER_CVARINFO, SABER_CVAR, m.group(1) if m else 'missing', mps))
-    if os.path.exists(BD22_HAND):
+    if BD22_HAND and os.path.exists(BD22_HAND):
         m = re.search(r'const THROW_MIN = ([0-9.]+);', read(BD22_HAND))
         if not m or abs(float(m.group(1)) - mps) > 1e-6:
             bad.append('BD22 VR melee.zs: THROW_MIN is %s, ONE THROW is %s' % (m.group(1) if m else 'missing', mps))
@@ -115,7 +165,7 @@ def main():
         print('run python3 tools/core/stamp.py (or fix the value) and build again')
         sys.exit(1)
     if check:
-        print('shared core: every copy matches its master')
+        print('shared core: every copy matches its master' + (' (BD22 VR at %s)' % BD22 if BD22 else ''))
 
 
 if __name__ == '__main__':
