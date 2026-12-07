@@ -79,6 +79,18 @@ class @P@_Throw play
 		return m;
 	}
 
+	// the fastest burst of the last WINDOW tics whatever its way (not a throw's reading: a strike, a flick down), real m/s
+	// and its world map velocity
+	static double, Vector3 Fastest(PlayerPawn pmo, int h)
+	{
+		let s = @P@_ThrowSampler.Get();
+		if (!s || !pmo || !pmo.player) return 0, (0, 0, 0);
+		s.Look(pmo);
+		double m; Vector3 v;
+		[m, v] = s.FastestAny(pmo, h);
+		return m, v;
+	}
+
 	// this tic's pose of hand h is a new one (not late)
 	static bool Fresh(PlayerPawn pmo, int h)
 	{
@@ -332,6 +344,20 @@ class @P@_ThrowSampler : StaticEventHandler
 
 	double, Vector3, bool, bool Burst(PlayerPawn mo, int h)
 	{
+		double m; Vector3 v; bool a, f;
+		[m, v, a, f] = Scan(mo, h, true);
+		return m, v, a, f;
+	}
+	double, Vector3 FastestAny(PlayerPawn mo, int h)
+	{
+		double m; Vector3 v; bool a, f;
+		[m, v, a, f] = Scan(mo, h, false);
+		return m, v;
+	}
+
+	// preferAhead: the fastest burst that went ahead, else the fastest of all; otherwise the fastest of all
+	double, Vector3, bool, bool Scan(PlayerPawn mo, int h, bool preferAhead)
+	{
 		int i = mo.PlayerNumber();
 		if (i < 0 || i >= MAXPLAYERS || h < 0 || h > 1) return 0, (0, 0, 0), false, false;
 		int hi = i * 2 + h, base = hi * N;
@@ -361,8 +387,8 @@ class @P@_ThrowSampler : StaticEventHandler
 				break;
 			}
 		}
-		bool ahead = bestM > 0;
-		if (!ahead) { bestM = anyM; best = any; }
+		bool ahead = bestM > 0 && (preferAhead || bestM >= anyM);
+		if (!preferAhead || bestM <= 0) { bestM = anyM; best = any; }
 		// back into the world: the body's yaw now, and the vertical squash put back for a map velocity
 		double c = cos(mo.angle), s = sin(mo.angle);
 		Vector3 w = (best.x * c - best.y * s, best.x * s + best.y * c, best.z / @P@_Throw.Ps(mo));

@@ -21,10 +21,10 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 | With an unlit flare, pull the trigger | It lights: a strike sound, a stronger buzz, and 24 tics of sputter and sparks before it burns steadily | Light It By: Either (default) |
 | With an unlit flare, more than 8 tics after taking it, flick the off hand down at 1.4 m/s or more (the downward part at least 0.6 of the hand's whole speed) | It lights the same way | Light It By: Either (default); Strike Speed (default 1.4 m/s) |
 | Hold a lit flare | A red-orange light of radius 140 map units sits at the burning end and flickers every 4 tics, with flame, sparks and a crackle. It burns 60 seconds in all, in the hand or out of it, and fades over the last 2 | Burn Time (default 60 s); Light Radius (default 140) |
-| With a lit flare, hold the trigger (the pull that lit it counts), swing, and let the trigger go while the hand moves at 2.2 m/s or more | Thrown along the hand's own motion at 4 times the hand's fastest speed in the last 7 tics (at most 30 m/s), with 0.35 of its speed across the ground added upward and your own movement added. A buzz. The off hand gets back what it held | Throw Speed (default 2.2 m/s); Throw Strength (default 1.0); Arc (default 0.35) |
-| Let the trigger go with the hand slower than 2.2 m/s | Nothing: the lit flare stays in the hand | Throw Speed (default 2.2 m/s) |
+| With a lit flare, hold the trigger (the pull that lit it counts), swing, and let the trigger go while the hand moves at 2.2 m/s or more | Thrown, by the series' one throw: at 3 times the hand's fastest speed away from you in the last 8 tics (at most 30 m/s), along the hand's motion bent a little toward where the hand points, no steeper than 40 degrees, with your own movement added. A monster you can see within 12 degrees of the throw turns its heading onto it. A buzz. The off hand gets back what it held | |
+| Let the trigger go with the hand slower than 2.2 m/s | Nothing: the lit flare stays in the hand | |
 | Press the grip with a lit flare, at the pocket or anywhere | Nothing: a lit flare is never put back or dropped by the grip | |
-| Watch a thrown flare | It falls at half of Doom's gravity, tumbles, bounces off floors, walls and monsters, slides to a stop and lies burning, its light 12 units above it | |
+| Watch a thrown flare | It falls at 0.35 of Doom's gravity, tumbles, bounces off floors, walls and monsters, slides to a stop and lies burning, its light 12 units above it | |
 | Throw a lit or spent flare into a monster | 4 damage, once for each monster in one flight, while the flare still moves faster than 2 map units a tic | |
 | Let a flare burn out | In the hand: the spent flare falls and the off hand gets back what it held. A spent flare lies dark for 10 seconds, then is gone | |
 | Have more than 3 flares burning | Only 3 give light: the oldest one lying goes dark over 15 tics and burns on as flame and sparks; the one in a hand is the last to go dark. When one burns out, the last to go dark lights again | Most Lit at Once (default 3) |
@@ -88,7 +88,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Test and Debug | (page) | Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log. |
 | Reset All | (button) | Puts every RSQ FnF setting back to its default. |
 
-<details><summary>RSQ Fnf: Test And Debug (34 rows)</summary>
+<details><summary>RSQ Fnf: Test And Debug (31 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -117,9 +117,6 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Flicker Step (tics) | 4 (1 to 10) | Tics between flicker steps of the light's size and colour. |
 | **Hands** | | |
 | Strike Speed (m/s) | 1.4 (0.5 to 4) | Downward speed the flick must reach to strike a flare. |
-| Throw Speed (m/s) | 2.2 (0.5 to 6) | Let go faster than this and a lit flare is thrown. |
-| Throw Strength | 1 (0.25 to 3) | How hard a flare is thrown. |
-| Arc | 0.35 (0 to 1) | This much of the throw's ground speed is added upward. |
 | Off Grip Keys | "443 436" | The off-hand grip's key codes. |
 | **Pocket** | | |
 | Forward (m) | 0.12 (-0.1 to 0.4) | The pocket's place forward of your chest. |
@@ -151,7 +148,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Brutal Doom | A thrown flare's hit is Fire damage and sets small monsters burning (see How to play). Without it a flare never burns a monster |
 | LegenDoom, Champions | A legendary or a champion burns only under Boosted Ignite (default 25%) of its health, and drops 3 battery bits when it is a Legion of Bones monster |
 | Legion of Bones | Its monsters, by class name, can drop battery bits (Bones Drop Battery Bits, default Off) |
-| RSQ Grenade, RSQ ShieldSaw | Nothing is asked of either. Each carries its own copy of the same throw numbers (4 times the hand, at most 30 m/s, from 2.2 m/s) |
+| RSQ Grenade, RSQ ShieldSaw | Nothing is asked of either. Each carries its own copy of the series' one throw (3 times the hand, at most 30 m/s, from 2.2 m/s) |
 | RSQ Glow In The Dark, RSQ LaserSight, RSQ Gun Bonsai VR | Nothing: this mod's code looks for none of them. Beam Look: DarkDoomZ is this mod's own rewrite and works without Glow In The Dark; no row on this mod's page is a Gun Bonsai VR upgrade |
 
 ## Limits
@@ -162,7 +159,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 - Neither the grip nor the trigger is eaten: each still does whatever else it does in the game.
 - The flare and the flashlight are only ever in the off hand, one at a time.
 - A lit flare cannot be put back, put down or dropped. It leaves the hand by a throw, by burning out, or when something else takes the off hand.
-- A let-go slower than Throw Speed gives no sign: no buzz, no sound.
+- A let-go slower than 2.2 m/s gives no sign: no buzz, no sound.
 - A lit flare does nothing to monsters unless it is thrown into one. The weapon alerts nothing and the lying flare does no damage.
 - The trigger switches the flashlight wherever the hand is; only the take and the put-back need the clip.
 - The backpack gives no flares and does not raise the 24.

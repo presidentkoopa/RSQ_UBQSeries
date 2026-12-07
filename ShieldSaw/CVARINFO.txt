@@ -9,8 +9,6 @@
 // ---- the game rules (server) ------------------------------------------------
 nosave bool  ssq_start          = true;   // every player spawns with it
 nosave float ssq_cut_damage     = 1.0;    // thrown-disc damage scale
-nosave float ssq_throw_speed    = 1.6;    // throw strength: 1.6 is the series' one throw feel (2026-11-22, pose.zs SSQ_Fling: 4x the hand's peak, at most 30 m/s, read against 1.6); a 3.5 m/s flick leaves at ~13.6 u/tic, a rocket is 20
-nosave float ssq_throw_blend    = 0.7;    // 1 = throw along the arm's own direction, 0 = along where the hand points
 // ---- THE THREE TRIGGER SPEEDS, RE-PICKED FOR AN ARM ----------------------------------------
 // These were chosen while the measurement still carried the player's own travel, so they had to
 // be large to stop walking setting them off -- and now that only the arm counts, the same number
@@ -24,12 +22,8 @@ nosave float ssq_throw_blend    = 0.7;    // 1 = throw along the arm's own direc
 // ssq_throw_min goes UP, not down: 20 was only ever met by the player's own travel, and on the
 // arm alone a casual wave clears it. A throw should be a throw.
 // Everything here is still a feel number -- the sliders are on the menu and these are a start.
-// ONE THROW (owner 11-10): ssq_throw_arm replaces ssq_throw_min (60 units/sec, ~1.8 m/s): the series' one threshold, in m/s,
-// the same as RSQ Grenade's rsqgn_swing, RSQ Saber's ubqs_throw_ms and BD22 VR's axe.
-nosave float ssq_throw_arm      = 2.2;    // Throw Speed: m/s of the off ARM's forward swing at or over which the saw in the hand is thrown, no button (owner 2026-11-27: "FLICK TO THROW"; it was the speed a release of the throw button needed. 2.2 since 2026-11-25, renamed from ssq_throw_ms; 1.5 from 2026-11-22, SSQ_Fling; cfgver 6; 2.5 before)
-nosave float ssq_throw_forward  = 0.35;   // how closely the throw must go where you look (cosine; 0 = any direction)
-nosave float ssq_speed_floor    = 12.0;   // units/tic: the slowest a throw can leave at
-nosave float ssq_mass_kg        = 5.0;    // the disc keeps arm/(arm+this) of the hand speed
+// ONE STANDARD THROW (owner 2026-12-07): the throw's speed rows (Throw Speed, Throw Strength, Arm or Aim, Aim Forward,
+// Slowest Throw, Disc Weight) are gone: the series' one rule decides (zscript/ssq/throw.zs).
 nosave int   ssq_locks          = 5;      // targets one throw visits
 nosave float ssq_lock_cone      = 25.0;   // half-angle from the MAIN hand's aim in which a target is ringed (2026-11-27; with no rings, from the throw's line at launch)
 nosave int   ssq_lock_button    = 2;   // RETIRED 2026-11-27 (owner): read by nothing (was Throw Button; "there should not be a throw button": the throw is the off arm's swing)
@@ -62,7 +56,7 @@ nosave float ssq_glance_scale   = 0.4;
 nosave int   ssq_rev_tics       = 21;     // tics from still to full speed
 nosave int   ssq_grind_damage   = 6;      // per hit while revved and something is in the blades
 nosave int   ssq_grind_every    = 4;      // tics between grind hits ON THE SAME BODY (per victim, not a global gate)
-nosave float ssq_rev_throw_bonus = 0.6;   // a throw at twice Throw Speed adds this fraction of damage and speed, none at Throw Speed, a straight line between (owner 2026-11-27: "HARDER THROW TO THROW HARDER AND MORE DAMAGE"; it was a full rev's bonus, and the name is kept)
+nosave float ssq_rev_throw_bonus = 0.6;   // a throw at twice the series' 2.2 m/s adds this fraction of damage (ONE STANDARD THROW 2026-12-07: no longer speed), none at Throw Speed, a straight line between (owner 2026-11-27: "HARDER THROW TO THROW HARDER AND MORE DAMAGE"; it was a full rev's bonus, and the name is kept)
 
 // the block
 nosave bool  ssq_guard          = true;

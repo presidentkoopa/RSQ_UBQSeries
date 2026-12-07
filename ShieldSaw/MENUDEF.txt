@@ -195,18 +195,6 @@ OptionMenu "SSQ_Test"
 	Slider "Block Depth", "ssq_plate_thick", 2.0, 60.0, 1.0, 0
 	StaticText " "
 	StaticText "Throw and Disc", "Gold"
-	// tip: A forward swing of the off arm this fast or faster throws the shield.
-	Slider "Throw Speed (m/s)", "ssq_throw_arm", 1.0, 6.0, 0.25, 2
-	// tip: How hard the disc is thrown.
-	Slider "Throw Strength", "ssq_throw_speed", 0.2, 3.0, 0.1, 1
-	// tip: 1 throws along the arm's swing, 0 along where the hand points.
-	Slider "Arm or Aim", "ssq_throw_blend", 0.0, 1.0, 0.05, 2
-	// tip: How closely a throw must go where you look (0 any direction).
-	Slider "Aim Forward", "ssq_throw_forward", 0.0, 1.0, 0.05, 2
-	// tip: The slowest a throw can leave at, in units per tic.
-	Slider "Slowest Throw", "ssq_speed_floor", 4.0, 30.0, 1.0, 0
-	// tip: The disc's weight: heavier keeps less of the hand's speed.
-	Slider "Disc Weight", "ssq_mass_kg", 0.5, 20.0, 0.5, 1
 	// tip: How fast a flying disc winds up while it has a target.
 	Slider "Disc Wind Up", "ssq_cruise_gain", 0.0, 0.2, 0.01, 2
 	// tip: The top speed a flying disc winds up to.
@@ -233,7 +221,7 @@ OptionMenu "SSQ_Test"
 	Slider "Rev Time", "ssq_rev_tics", 1, 70, 1, 0
 	// tip: Tics between grind hits on the same body.
 	Slider "Grind Gap", "ssq_grind_every", 1, 20, 1, 0
-	// tip: Extra damage and speed of a throw at twice Throw Speed; none at Throw Speed.
+	// tip: Extra damage of a throw at 4.4 m/s; none at 2.2 m/s.
 	Slider "Rev Throw Bonus", "ssq_rev_throw_bonus", 0.0, 2.0, 0.1, 1
 	// tip: How far the revved blades reach past the rim.
 	Slider "Revved Blade Reach", "ssq_plate_blades", 0.0, 15.0, 0.5, 1

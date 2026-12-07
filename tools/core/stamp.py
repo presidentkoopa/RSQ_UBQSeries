@@ -41,15 +41,15 @@ HANDSYNC_COPIES = [
 
 FLING = os.path.join(HUB, 'tools', 'core', 'fling_template.zs')
 FLING_COPIES = [
-    ('FlashFlare/zscript/rsqff/handler.zs', 'RSQFF'),
-    ('Grenade/zscript/rsqgn/hand.zs', 'RSQGN'),
-    ('ShieldSaw/zscript/ssq/pose.zs', 'SSQ'),
     ('QuestSaber/zscript/ubqs_fling.zs', 'UBQS'),
 ]
 
 # ONE STANDARD THROW: (path in this repo, class prefix), a whole file each
 THROW = os.path.join(HUB, 'tools', 'core', 'throw_template.zs')
 THROW_COPIES = [
+    ('Grenade/zscript/rsqgn/throw.zs', 'RSQGN'),
+    ('FlashFlare/zscript/rsqff/throw.zs', 'RSQFF'),
+    ('ShieldSaw/zscript/ssq/throw.zs', 'SSQ'),
 ]
 # and in BD22 VR Reloaded's repo (path in that repo, prefix)
 BD22_THROW_COPIES = [

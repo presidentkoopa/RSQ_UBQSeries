@@ -82,16 +82,8 @@ OptionMenu "RSQGN_Test"
 	StaticText "Throw", "Gold"
 	// tip: Seconds from the spoon flying off to the blast.
 	Slider "Fuse (s)", "rsqgn_fuse", 0.5, 10.0, 0.25, 2
-	// tip: Let go faster than this and it is thrown; slower and only the spoon flies.
-	Slider "Throw Speed (m/s)", "rsqgn_throw_min", 1.0, 6.0, 0.25, 2
-	// tip: How much of the hand's speed the grenade leaves with: 0.5 (the default) is twice the hand's speed.
-	Slider "Throw Strength", "rsqgn_strength", 0.25, 4.0, 0.05, 2
-	// tip: This much of the throw's ground speed is added upward.
-	Slider "Arc", "rsqgn_arc", 0.0, 1.5, 0.05, 2
 	StaticText " "
 	StaticText "Flight", "Gold"
-	// tip: The thrown grenade's gravity (1 is Doom's).
-	Slider "Gravity", "rsqgn_grav", 0.05, 1.0, 0.01, 2
 	// tip: Speed kept off a floor.
 	Slider "Floor Bounce", "rsqgn_bounce", 0.0, 0.9, 0.05, 2
 	// tip: Speed kept off a wall.

@@ -41,6 +41,8 @@ class SSQ_Handler : EventHandler
 	// draw's THROW_HOLD, a bash's cooldown, a shove at a body in reach) is never thrown later from the history
 	int   mSwingFrom[MAXPLAYERS];
 	bool  mSwingCarry[MAXPLAYERS];	// the arm was moving when throws were held off: that swing's tail is not a new swing
+	double mFlickPeak[MAXPLAYERS];	// the swing's reading so far, past MIN_MPS (FlickTick: the throw goes at its peak)
+	int   mFlickSince[MAXPLAYERS];	// when it passed MIN_MPS
 	int   mShoveWait[MAXPLAYERS];	// tics a face-first swing at a body in reach still waits for its bash (ShoveAtBody)
 	// 2026-11-27 (owner: "MAINHAND FIRE TO PAINT TARGET"): where the MAIN hand is and points, as the player's own machine
 	// last said (netevent ssq-aim, SendAim), and when (maptime + 1; 0 never)
@@ -353,7 +355,7 @@ class SSQ_Handler : EventHandler
 		}
 		// 6 (2026-11-22, owner: "all the throwing isn't smooth ... it takes too much effort"): the series' one throw feel
 		// (pose.zs SSQ_Fling): Throw Hand Speed 2.5 -> 1.5 m/s, only off the old default (a value chosen is kept)
-		let tm = SSQ_CvKeep.Find('ssq_throw_arm'); if (tm && abs(tm.GetFloat() - 2.5) < 0.001) tm.SetFloat(SSQ_Fling.MIN_MPS);
+		// (its row went with ONE STANDARD THROW, 2026-12-07: the line is SSQ_Throw.MIN_MPS)
 		ver.SetInt(6);
 	}
 	static void MigrateTo4(CVar ver)
@@ -566,7 +568,8 @@ class SSQ_Handler : EventHandler
 		// and it threw then -- 10 tics after the draw, with the arm long still. While throws are held off, the samples are
 		// marked unreadable (mSwingFrom), and ThrowVel reads only windows that start after them.
 		if (mSwingFrom[i] > Level.maptime + THROW_HOLD + 1) mSwingFrom[i] = 0;	// a stamp from another level's clock
-		if (mThrowHold[i] > 0 || !pose.Fresh(Level.maptime)) { HoldOff(i); return; }
+		if (mThrowHold[i] > 0) { HoldOff(i); return; }
+		if (!pose.Fresh(Level.maptime)) return;	// (the throw's own reading skips late poses itself: nothing is forgotten here)
 		let g = SSQ_Guard(mo.FindInventory('SSQ_Guard'));
 		if (g && g.bashCool > 0)
 		{
@@ -595,31 +598,42 @@ class SSQ_Handler : EventHandler
 		}
 		if (seen) { Throw(i); return; }
 		// AND A SWING STILL GOING WHEN THE HOLD ENDS IS THE SAME SWING: its tail is not read as a new one. The hold ends
-		// for it once the hand has slowed under 1 m/s for a tic (SSQ_Fling.MARK_MPS).
+		// for it once the hand has slowed under 1 m/s for a tic (SSQ_Throw.MARK_MPS).
 		if (mSwingCarry[i])
 		{
-			if (pose.Vel().Length() * TICRATE / max(SSQ_Hand.VU(), 1.0) >= SSQ_Fling.MARK_MPS) { mSwingFrom[i] = Level.maptime + 1; return; }
+			if (pose.Vel().Length() * TICRATE / max(SSQ_Hand.VU(), 1.0) >= SSQ_Throw.MARK_MPS) { HoldOff(i); return; }
 			mSwingCarry[i] = false;
 		}
-		Vector3 hv = pose.ThrowVel(SSQ_Hand.PS(mo), mSwingFrom[i]);
-		double speed = hv.Length() * TICRATE;
-		double ms = speed / max(SSQ_Hand.VU(), 1.0);   // ONE THROW: real m/s, against ssq_throw_arm like the series' others
-		if (ms < SV('ssq_throw_arm', SSQ_Fling.MIN_MPS)) return;
+		// ONE STANDARD THROW (2026-12-07): the arm's speed is the series' one reading (SSQ_Throw.Read: the fastest 2-tic burst
+		// of the last 8 tics, late poses skipped). There is no button, so the release is the stroke's PEAK: once the arm is
+		// past MIN_MPS going where you look, the throw goes on the first fresh tic the reading stops rising (the arm has
+		// begun to slow), or FLICK_LONGEST tics after it passed MIN_MPS. It went the tic the arm passed 2.2 m/s, so it read
+		// the start of the stroke, not its speed.
+		double ms; Vector3 hv; bool ahead, fresh;
+		[ms, hv, ahead, fresh] = SSQ_Throw.Read(mo, 1);
+		if (ms < SSQ_Throw.MIN_MPS) { mFlickPeak[i] = 0; mFlickSince[i] = 0; return; }
 		// A THROW IS A FORWARD SNAP, NOT ANY FAST HAND. The end of a block, a backhand or a chop must not launch the
-		// shield. The hand has to be going out the way you are looking -- ssq_throw_forward is the cosine
-		// of how far off that it may be (0.35 is about 70 degrees). 0 takes any direction back.
-		double fwdmin = SV('ssq_throw_forward', 0.35);
-		bool forward = true;
-		if (fwdmin > 0 && speed > 0)
-		{
-			Vector3 look = (cos(mo.angle) * cos(mo.pitch), sin(mo.angle) * cos(mo.pitch), -sin(mo.pitch));
-			forward = (hv.Unit() dot look) >= fwdmin;
-		}
-		if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: swing p%d speed %.2f m/s, %d locked, forward %d (t%d, samples from t%d, bash cool %d)", i, ms, mLocks[i].Size(), forward, Level.maptime, mSwingFrom[i], g ? g.bashCool : -1);
-		if (forward) mFlickTic[i] = Level.maptime + 1;
+		// shield. The hand has to be going out the way you are looking: within about 70 degrees (FORWARD_COS).
+		Vector3 look = (cos(mo.angle) * cos(mo.pitch), sin(mo.angle) * cos(mo.pitch), -sin(mo.pitch));
+		bool forward = (SSQ_Throw.RealDir(mo, hv) dot look) >= FORWARD_COS;
+		if (!forward) { mFlickPeak[i] = 0; mFlickSince[i] = 0; return; }
+		if (mFlickSince[i] <= 0) mFlickSince[i] = Level.maptime;
+		bool rising = ms > mFlickPeak[i] * 1.01 || !fresh;
+		mFlickPeak[i] = max(mFlickPeak[i], ms);
+		if (rising && Level.maptime - mFlickSince[i] < FLICK_LONGEST) return;
+		if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: swing p%d speed %.2f m/s, %d locked, forward %d (t%d, bash cool %d)", i, ms, mLocks[i].Size(), forward, Level.maptime, g ? g.bashCool : -1);
+		mFlickPeak[i] = 0; mFlickSince[i] = 0;
+		mFlickTic[i] = Level.maptime + 1;
 	}
+	const FORWARD_COS = 0.35;	// about 70 degrees from where you look (it was the Aim Forward row, ssq_throw_forward)
+	const FLICK_LONGEST = 6;	// tics past MIN_MPS at most before a still-rising swing throws
 
-	void HoldOff(int i) { mSwingFrom[i] = max(mSwingFrom[i], Level.maptime + 1); mSwingCarry[i] = true; }
+	// throws held off: the hand's history is forgotten (SSQ_Throw.Forget), so a swing made meanwhile is never read later
+	void HoldOff(int i)
+	{
+		mSwingFrom[i] = max(mSwingFrom[i], Level.maptime + 1); mSwingCarry[i] = true; mFlickPeak[i] = 0; mFlickSince[i] = 0;
+		if (players[i].mo) SSQ_Throw.Forget(players[i].mo, 1);
+	}
 
 	// THE SHOVE'S TARGET: the swing (ThrowVel) leads with the plate's face (within 60 degrees of its normal) and a live
 	// body in sight lies in front of the face, within the bash's reach of the plate (guard.zs HeldTick: the disc's radius
@@ -1029,7 +1043,6 @@ class SSQ_Handler : EventHandler
 		let saw = SSQ_ShieldSaw(mo.FindInventory('SSQ_ShieldSaw'));
 		let pose = mPose[i];
 		Unstow(i);
-		pose.readFrom = mSwingFrom[i];	// the launch reads the same swing the throw was decided on (FlickTick)
 		let d = SSQ_Disc(Actor.Spawn('SSQ_Disc', pose.pos[0]));
 		if (!d) { mState[i] = SS_STOWED; ClearLocks(i); return; }
 		d.Claim(saw);

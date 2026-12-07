@@ -20,8 +20,8 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Bring the other hand within 12 cm of the ring on the grenade and press the other hand's primary fire | The ring is taken: a short buzz in the other hand | |
 | Keep that fire held and pull the other hand more than 20 cm from the ring | The pin is out: a pin sound, a buzz in the other hand, and the ring is no longer drawn. Nothing burns yet | |
 | Hold primary fire or secondary fire on the grenade hand with the grenade at your mouth (within 15 cm of the line from your lips to under your chin) for 12 tics | The pin comes out in your teeth: a pin sound and a buzz in the grenade hand | Pin With Your Teeth: On (default) |
-| With the pin out, hold primary fire or secondary fire on the grenade hand, swing the arm, and let go of both while the hand moves at 2.2 m/s or more | Thrown. It leaves the hand along the way the hand moved, at twice the hand's fastest speed away from you in the last 7 tics (at most 30 m/s), with your own running speed added. A throw steeper than 40 degrees up is laid down to 40 | Throw Speed (default 2.2 m/s); Throw Strength (default 0.5) |
-| With the pin out, hold fire on the grenade hand and let go with the hand slower than 2.2 m/s | The spoon flies off and the fuse burns in your hand (cooking): a clink and a buzz. The fuse is 3 seconds | Throw Speed (default 2.2 m/s); Fuse (default 3 s) |
+| With the pin out, hold primary fire or secondary fire on the grenade hand, swing the arm, and let go of both while the hand moves at 2.2 m/s or more | Thrown, by the series' one throw: at 3 times the hand's fastest speed away from you in the last 8 tics (at most 30 m/s), along the hand's motion bent a little toward where the hand points, with your own running speed added. A throw steeper than 40 degrees up is laid down to 40. A monster you can see within 12 degrees of the throw turns its heading onto it | |
+| With the pin out, hold fire on the grenade hand and let go with the hand slower than 2.2 m/s | The spoon flies off and the fuse burns in your hand (cooking): a clink and a buzz. The fuse is 3 seconds | Fuse (default 3 s) |
 | Hold a cooking grenade | A tick in the grenade hand at every second of the fuse. The grenade's flash runs amber for the first half of the fuse and red for the rest | |
 | While it cooks, press and let go of primary fire or secondary fire on the grenade hand | Thrown, however slowly the hand moves. It keeps what is left of the fuse | |
 | Hold a cooking grenade until its fuse ends | It goes off at your body with its full blast and one grenade is used | |
@@ -30,7 +30,7 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Switch weapons, or die, while the grenade cooks | The lit grenade drops at your feet and goes off when its fuse ends | |
 | Switch weapons with the pin out and the spoon still on | The pin goes back in. No grenade is used | |
 | With the pin in and the grenade away from your mouth, press secondary fire on the grenade hand | The next grenade type: Frag, Impact, Incendiary, Freeze, Stun, Smoke, Flash, Charm, Infight, then Frag again. A click, a buzz, and the grenade takes that type's colour | Alt Fire Changes Type: On (default); Grenade Types: All Types (default) |
-| Throw a Frag | When the fuse ends: 85 damage over 200 units, then 75 over 255 a tic later. It hurts you too. Until then it bounces off floors, walls and monsters and slides to a stop | Floor Bounce (default 0.5); Wall Bounce (default 0.25); Gravity (default 0.35) |
+| Throw a Frag | When the fuse ends: 85 damage over 200 units, then 75 over 255 a tic later. It hurts you too. Until then it bounces off floors, walls and monsters and slides to a stop | Floor Bounce (default 0.5); Wall Bounce (default 0.25) |
 | Throw an Impact | It bursts with the Frag's blast on the first thing it touches, once it is 2 tics out of the hand | |
 | Throw an Incendiary | The Frag's blast, then the ground burns for 4 seconds over 200 units: 1 damage every 7 tics to each monster standing in it | |
 | Throw a Freeze | No blast damage. Monsters within 200 units that it can see are frozen for 3 seconds. Bosses are not | |
@@ -44,7 +44,6 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Shoot a barrel, or catch it in a blast | It stands 5 tics, blinks lit and unlit for 10, then goes off with one of five explosions picked at random: 128 damage reaching 192 units | Barrels: On (default); Barrel Explosion: Random (default); Barrel Blast Radius (default 1.5) |
 | Set off a row of barrels, each by the blast of the one before | Each barrel down the chain blows bigger and blinks shorter. From the third barrel the blast reaches further (240, 288, then 336 units) and the screen kicks a little | Chain: On (default); Chain Escalation: On (default); Screen Kick on Chains: On (default) |
 | Run that chain under open sky to its third barrel or further | Every 3rd barrel plays the mega blast in place of its own, and every 5th the mushroom mega. The damage is still the barrel's | Chain Mega Every (default 3); Chain Mushroom Every (default 5); Big Blasts Outdoors Only: On (default); Mega Explosion Size (default 0.6) |
-| Throw with Arc raised | That share of the throw's speed across the ground is added upward | Arc above 0 (default 0) |
 | Shoot a thrown grenade while time is not slowed | Nothing: it can be shot only in slow motion | Only in Slow Motion: On (default Off); RSQ SlowMo |
 | Throw a grenade in slow motion | It runs half way between the world's speed and real speed, not at the world's | Faster in Slow Motion: On (default Off); Slow Motion Speed (default 0.5); RSQ SlowMo |
 | Stand in the fire of your own Incendiary | It burns you too | Your Fire Burns You: Yes (default Auto: only with Brutal Doom loaded) |
@@ -91,7 +90,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Test and Debug | (page) | Brutal Doom tie-ins, grenade kinds, barrels, blast contexts, throw numbers, rows for other mods and the debug log. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. |
 
-<details><summary>RSQ Grenade: Test And Debug (47 rows)</summary>
+<details><summary>RSQ Grenade: Test And Debug (43 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -103,11 +102,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Alt Fire Changes Type | On | The holding hand's alt fire cycles the grenade kinds. |
 | **Throw** | | |
 | Fuse (s) | 3 (0.5 to 10) | Seconds from the spoon flying off to the blast. |
-| Throw Speed (m/s) | 2.2 (1 to 6) | Let go faster than this and it is thrown; slower and only the spoon flies. |
-| Throw Strength | 0.5 (0.25 to 4) | How much of the hand's speed the grenade leaves with: 0.5 (the default) is twice the hand's speed. |
-| Arc | 0 (0 to 1.5) | This much of the throw's ground speed is added upward. |
 | **Flight** | | |
-| Gravity | 0.35 (0.05 to 1) | The thrown grenade's gravity (1 is Doom's). |
 | Floor Bounce | 0.5 (0 to 0.9) | Speed kept off a floor. |
 | Wall Bounce | 0.25 (0 to 0.9) | Speed kept off a wall. |
 | Ground Drag | 0.82 (0.3 to 1) | Drag per tic on the floor (1 is ice). |

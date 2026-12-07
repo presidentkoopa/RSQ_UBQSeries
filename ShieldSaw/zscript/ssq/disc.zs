@@ -183,36 +183,24 @@ class SSQ_Disc : Actor
 	}
 
 	// ---- launch -------------------------------------------------------------------
+	const DISC_KG = 5.0;	// the disc's weight for the speed rule: 31/35 of the hand's x 3 (it was the Disc Weight row)
 	void Launch(PlayerPawn mo, SSQ_Pose pose)
 	{
 		thrower = mo;
-		Vector3 hv = pose.ThrowVel(SSQ_Hand.PS(mo));		// units/tic, the vertical squash taken out
-		double keep = 30.0 / (30.0 + SSQ_Handler.SV('ssq_mass_kg', 5.0));
-		// THE ONE THROW FEEL (owner 2026-11-22, pose.zs SSQ_Fling): the hand's peak, m/s, times GAIN, held under CAP_MPS.
-		// Throw Speed and Disc Weight stay, read against their defaults (1.6, 5 kg = 1.0): at the defaults it is the
-		// series' one feel. Back into units a tic, and the bonus on top as before.
-		double vu = max(SSQ_Hand.VU(), 1.0);
-		double handMps = hv.Length() * TICRATE / vu;
-		// HARDER THROW, HARDER AND MORE DAMAGE (owner 2026-11-27: "HARDER THROW TO THROW HARDER AND MORE DAMAGE"): the
-		// speed and damage bonus the rev gave (ssq_rev_throw_bonus, its name kept) is given by how hard the arm swings:
-		// none at Throw Speed (ssq_throw_arm, as the swing is tested in state.zs FlickTick), all of it at twice Throw
-		// Speed, a straight line between.
-		double arm = SSQ_Handler.SV('ssq_throw_arm', SSQ_Fling.MIN_MPS);
-		revFrac = arm > 0 ? clamp((handMps - arm) / arm, 0, 1) : 0;
-		double strength = SSQ_Handler.SV('ssq_throw_speed', 1.6) / 1.6 * keep / (30.0 / 35.0);
-		double sp = handMps * SSQ_Fling.Mult(handMps, strength) * vu / TICRATE * (1.0 + revFrac * SSQ_Handler.SV('ssq_rev_throw_bonus', 0.6));
-		// HONEST VERSUS ACCURATE. The arm's own direction is what you actually did; where the
-		// hand points is what you meant. ssq_throw_blend slides between them -- 1 all arm,
-		// 0 all aim -- which is the classic VR throw slider and what the owner's saber carries.
-		Vector3 dir;
-		if (hv.Length() > 0.01)
-		{
-			double bl = clamp(SSQ_Handler.SV('ssq_throw_blend', 0.7), 0.0, 1.0);
-			Vector3 mix = hv.Unit() * bl + pose.F * (1.0 - bl);   // the aim's share: where the hand points (pose.zs F)
-			dir = mix.Length() > 0.001 ? mix.Unit() : hv.Unit();
-		}
-		else dir = pose.F;
-		sp = max(sp, SSQ_Handler.SV('ssq_speed_floor', 12.0));
+		// ONE STANDARD THROW (owner 2026-12-07): the arm's reading (SSQ_Throw.Read, the stroke's peak: state.zs FlickTick),
+		// the throw's line 70% the arm and 30% where the hand points, the hand's speed x 3 x the weight factor (DISC_KG),
+		// never past 30 m/s, the run on top; a flying weapon: no gravity, and never slower than SSQ_Throw.DISC_MIN.
+		// It was 4x the hand x Throw Speed / Disc Weight, plus up to 60% more speed at twice Throw Speed.
+		double handMps; Vector3 hv; bool ahead, fresh;
+		[handMps, hv, ahead, fresh] = SSQ_Throw.Read(mo, 1);
+		// HARDER THROW, MORE DAMAGE (owner 2026-11-27): the swing's bonus is the damage's only now (CutDamage): none at
+		// MIN_MPS, all of Rev Throw Bonus at twice it, a straight line between
+		revFrac = clamp((handMps - SSQ_Throw.MIN_MPS) / SSQ_Throw.MIN_MPS, 0, 1);
+		Vector3 line = SSQ_Throw.Line(mo, 1, hv);
+		Vector3 lv = SSQ_Throw.LaunchVel(mo, line, SSQ_Throw.LeaveMps(handMps, DISC_KG), false);
+		double sp = max(lv.Length(), SSQ_Throw.DISC_MIN);
+		Vector3 dir = lv.Length() > 0.001 ? lv.Unit() : pose.F;
+		SSQ_Throw.Log(mo, 1, "thrown", handMps, sp * TICRATE / SSQ_Throw.Vu());
 		Vector3 aim = dir;	// the lock cone opens along the throw, not along the controller
 		// LEAVE TOWARD THE FIRST RING. The steering blends only 22% of the wanted heading per
 		// tic and renormalises to the launch speed, so it can never catch up with a target the
@@ -229,11 +217,7 @@ class SSQ_Disc : Actor
 			// IT CURVES IN (2026-11-25, ONE THROW's middle ground): a marked throw is the arm's forward swing (state.zs
 			// FlickTick), so it leaves halfway between the arm's line and the mark and the steering below bends it the rest
 			// of the way. It snapped straight at the mark, and a slow flick was boosted to a 2.5 m/s throw's speed: a shot.
-			if (tl > 1 && ((td / tl) dot dir) > 0)
-			{
-				Vector3 half = dir + td / tl;
-				if (half.Length() > 0.001) dir = half.Unit();
-			}
+			if (tl > 1 && ((td / tl) dot dir) > 0) dir = SSQ_Throw.Halfway(dir, td);
 		}
 		// the throw plane from the wrist: the disc's face is the plate's face
 		Vector3 nrm = SSQ_Guard.PlateNormal(mo, pose, false);
@@ -262,12 +246,12 @@ class SSQ_Disc : Actor
 	// targets in a cone from a point along an aim, nearest angle first, line of sight required.
 	// Used every tic while the shield is held (SSQ_Handler.LocksTick: the markers you see) and
 	// once more at launch, so what flies is what was shown.
-	static void FindTargets(PlayerPawn mo, Vector3 from, Vector3 aim, out Array<Actor> found)
+	static void FindTargets(PlayerPawn mo, Vector3 from, Vector3 aim, out Array<Actor> found, double cone = -1)
 	{
 		found.Clear();
 		int want = WantLocks(mo);	// LOCKSTEP (Gun Bonsai VR patch)
 		if (want <= 0) return;
-		double cone = SSQ_Handler.SV('ssq_lock_cone', 25.0);
+		if (cone < 0) cone = SSQ_Handler.SV('ssq_lock_cone', 25.0);
 		double range = SSQ_Handler.SV('ssq_lock_range', 1200.0);
 		Array<Actor> cand; Array<double> score;
 		// EVERY ACTOR IN THE LEVEL was being walked, every tic, to find things within 1200 units
@@ -306,7 +290,7 @@ class SSQ_Disc : Actor
 		let h = SSQ_Handler.Get();
 		Array<Actor> shown;
 		if (h) h.ShownLocks(mo.PlayerNumber(), shown);
-		if (shown.Size() == 0) FindTargets(mo, pos, aim, shown);
+		if (shown.Size() == 0) FindTargets(mo, pos, aim, shown, SSQ_Throw.CONE_DEG);	// nothing painted: the standard's cone
 		for (int i = 0; i < shown.Size(); i++)
 		{
 			if (!shown[i] || shown[i].health <= 0) continue;
@@ -363,10 +347,10 @@ class SSQ_Disc : Actor
 					double gain = SSQ_Handler.SV('ssq_cruise_gain', 0.05);
 					double top = SSQ_Handler.SV('ssq_cruise_max', 34.0);
 					if (gain > 0 && cruise < top) cruise = min(top, cruise * (1.0 + gain));
-					Vector3 want = d / dist * cruise;
-					vel = vel * 0.78 + want * 0.22;
+					// ONE STANDARD THROW: it curves in at SSQ_Throw.TURN_DEG a tic at most (it blended 22% of the way a tic)
 					double vl = vel.Length();
-					if (vl > 0) vel = vel / vl * cruise;
+					Vector3 now = vl > 0.001 ? vel / vl : d / dist;
+					vel = SSQ_Throw.Turn(now, d / dist, dist, radius + t.radius + cruise) * cruise;
 				}
 			}
 			else if (!t && (locks.Size() == 0 ? age > 35 * 2 : age > 8)) Home();
@@ -566,7 +550,7 @@ class SSQ_Disc : Actor
 			}
 		}
 
-		double scale = SSQ_Handler.SV('ssq_cut_damage', 1.0) * (1.0 + revFrac * SSQ_Handler.SV('ssq_rev_throw_bonus', 0.6));
+		double scale = SSQ_Handler.SV('ssq_cut_damage', 1.0) * (1.0 + revFrac * SSQ_Handler.SV('ssq_rev_throw_bonus', 0.6));	// the swing's damage bonus (Launch)
 		int base = int((24 + random(0, 20)) * scale);
 		int sh = TierHealth(victim);
 		bool tiers = SSQ_Handler.SVI('ssq_tiers', 1) != 0;

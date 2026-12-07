@@ -18,9 +18,9 @@ A round shield with a saw in its rim, held in your off hand. In the hand it bloc
 | Let go of off primary fire | The rings stay for 5 seconds | Rings Kept (default 175 tics) |
 | Hold off primary fire with the shield in hand | The saw revs: full speed after 21 tics, the blades come out and the sound rises. Let go and it winds down twice as fast | |
 | Hold the fully revved shield on a monster | Grind: 6 damage to each body on the plate, each at most once every 4 tics, with blood, sparks and a buzz | Grind Damage above 0 (default 6) |
-| Swing the off arm forward at 2.2 m/s or more (within about 70 degrees of where you look), with rings on | Throw. No button. The disc leaves between the swing and the first ringed monster, visits each ringed monster in the order you ringed them, then comes home | Throw Speed (default 2.2 m/s); Aim Forward (default 0.35) |
-| Swing the off arm forward the same way with nothing ringed | Throw along the swing. The disc takes up to 5 monsters within 25 degrees of its line; with none it flies on for 2 seconds, bouncing off up to 3 walls, then comes home | Throw Speed (default 2.2 m/s); Aim Forward (default 0.35) |
-| Swing the off arm harder | The disc leaves faster and hits harder: nothing extra at 2.2 m/s, up to 60% more of both at 4.4 m/s or over | Rev Throw Bonus (default 0.6); Throw Speed (default 2.2 m/s) |
+| Swing the off arm forward at 2.2 m/s or more (within about 70 degrees of where you look), with rings on | Throw. No button: it leaves as the swing peaks. The disc leaves halfway between the swing and the first ringed monster, turns in at up to 9 degrees a tic, visits each ringed monster in the order you ringed them, then comes home | |
+| Swing the off arm forward the same way with nothing ringed | Throw along the swing (bent a little toward where the hand points). The disc takes up to 5 monsters within 12 degrees of its line; with none it flies on for 2 seconds, bouncing off up to 3 walls, then comes home | |
+| Swing the off arm harder | The disc leaves faster, by the series' one throw: 3 times the hand's speed less a little for its weight (at most 30 m/s, never under 12 units a tic), your own movement added. It hits harder too: nothing extra at 2.2 m/s, up to 60% more damage at 4.4 m/s or over | Rev Throw Bonus (default 0.6) |
 | Swing the off arm in the first 10 tics after the shield comes into the hand | No throw | |
 | Swing the shield face first into a monster in reach | A bash, not a throw. Nothing is thrown for the 10 tics after a bash lands | Shield Bash: On (default) |
 | Hit a monster with the thrown disc | 70 health or less: cut in two, the disc flies on. Up to 600: the disc sticks in it for 21 tics and grinds. More, or a boss: a glancing hit at 40% and the disc bounces away | Hit Tiers: On (default) |
@@ -81,7 +81,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Test and Debug | (page) | Every number, the finer block, bash and throw choices and the debug views. |
 | Reset All | (button) | Puts every RSQ ShieldSaw setting back to its default. |
 
-<details><summary>RSQ ShieldSaw: Test And Debug (90 rows)</summary>
+<details><summary>RSQ ShieldSaw: Test And Debug (84 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -127,12 +127,6 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Block Radius | 29.2 (10 to 60) | The blocking plate's radius in cm. |
 | Block Depth | 4 (2 to 60) | How far either side of the face still counts as the shield, in cm. |
 | **Throw and Disc** | | |
-| Throw Speed (m/s) | 2.2 (1 to 6) | A forward swing of the off arm this fast or faster throws the shield. |
-| Throw Strength | 1.6 (0.2 to 3) | How hard the disc is thrown. |
-| Arm or Aim | 0.7 (0 to 1) | 1 throws along the arm's swing, 0 along where the hand points. |
-| Aim Forward | 0.35 (0 to 1) | How closely a throw must go where you look (0 any direction). |
-| Slowest Throw | 12 (4 to 30) | The slowest a throw can leave at, in units per tic. |
-| Disc Weight | 5 (0.5 to 20) | The disc's weight: heavier keeps less of the hand's speed. |
 | Disc Wind Up | 0.05 (0 to 0.2) | How fast a flying disc winds up while it has a target. |
 | Disc Top Speed | 34 (10 to 60) | The top speed a flying disc winds up to. |
 | Return Speed | 22 (8 to 60) | The disc's speed on its way home. |
@@ -146,7 +140,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Embed Time | 21 (0 to 140) | Tics the disc stays embedded. |
 | Rev Time | 21 (1 to 70) | Tics for the blades to rev from still to full speed. |
 | Grind Gap | 4 (1 to 20) | Tics between grind hits on the same body. |
-| Rev Throw Bonus | 0.6 (0 to 2) | Extra damage and speed of a throw at twice Throw Speed; none at Throw Speed. |
+| Rev Throw Bonus | 0.6 (0 to 2) | Extra damage of a throw at 4.4 m/s; none at 2.2 m/s. |
 | Revved Blade Reach | 6 (0 to 15) | How far the revved blades reach past the rim. |
 | Wall Bounces | 3 (0 to 6) | Walls a thrown disc bounces off on its way to its targets (0: the first wall sends it home). |
 | **Lock-On** | | |
@@ -213,7 +207,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 - The shield does not live anywhere by default: away, it is not on your body and is not drawn. It hangs on your shoulder only while it is mounted, which needs RSQ Tactical Rig (the holster) and RSQ Wheel (the screen that assigns it).
 - Off VR no hand is read: the shield in the hand does not block, nothing is ringed and no swing throws it. The ShieldSaw key still works.
 - Buttons read: off primary fire (the rev and the rings). Main primary fire is the main gun's alone. Use, the secondary fires and the grips are not read; the grip at the mounted shoulder is RSQ Tactical Rig's.
-- There is no throw button. Any forward swing of the off arm at Throw Speed or more throws the shield, unless the shield came into the hand less than 10 tics ago or a bash landed in the last 10 tics.
+- There is no throw button. Any forward swing of the off arm at 2.2 m/s or more throws the shield, unless the shield came into the hand less than 10 tics ago or a bash landed in the last 10 tics.
 - Off primary fire does not call the disc home. Only the ShieldSaw key does.
 - The shield blocks nothing while it is thrown, and nothing while it is away and not mounted.
 - Your own shots are never blocked. Outside deathmatch the disc, the bash and the grind do not hurt other players, and rings do not go on players or friendly monsters.

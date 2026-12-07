@@ -1,6 +1,6 @@
 // RSQ Grenade -- WHAT LEAVES THE HAND. A projectile with the velocity the throw gave it; Doom does the falling, the
 // floors and the walls. The flight numbers were RS_Grenade's (the owner's): gravity 0.27 (0.35 since 2026-11-24, the Gravity
-// row rsqgn_grav: hand.zs Throw sets it), floor bounce 0.5, wall bounce 0.25, ground drag 0.82, a lazy
+// ONE STANDARD THROW's FALL_GRAVITY: hand.zs Throw sets it), floor bounce 0.5, wall bounce 0.25, ground drag 0.82, a lazy
 // tumble that settles flat on the floor. Unlike RS_Grenade it also bounces off monsters (the UAC Survival Pack's
 // J_ThrownGrenade does, +ALLOWBOUNCEONACTORS), so only the fuse sets it off.
 //

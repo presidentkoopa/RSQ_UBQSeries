@@ -9,9 +9,8 @@
 //   3. HOLD it up to light the way. Its light follows the burning end you see.
 //   4. THROW, AS RSQ GRENADE THROWS (owner 11-05 05:14: "still cannot throw flare, needs to throw like grenade does"):
 //      the flare hand's TRIGGER is your hold on it. Squeeze it (the squeeze that lit it counts), swing, and LET GO while
-//      the hand moves faster than rsqff_throw_min (2.2 m/s since 2026-11-25): it leaves along the hand's own motion at 4x its peak speed, at
-//      most 30 m/s (the series' one throw feel since 2026-11-22: RSQFF_Fling below, the same in RSQ Grenade and RSQ
-//      ShieldSaw), tumbles, bounces and lies burning. Let go with the hand still:
+//      the hand moves at 2.2 m/s or more: it leaves by the series' ONE STANDARD THROW (throw.zs, 2026-12-07: 3x the
+//      hand's speed, at most 30 m/s, the same in every thrower), tumbles, bounces and lies burning. Let go slower:
 //      it stays in your hand. The grip does nothing to a lit flare (owner 11-06: "Trigger only"): no throw, no drop.
 //   5. It burns rsqff_burn seconds (60) in the hand or on the floor, then dies away; burnt out in the hand, the hand lets
 //      the spent flare fall.
@@ -30,64 +29,7 @@
 // events (rsqff_take, rsqff_back, rsqff_light, rsqff_at / rsqff_v / rsqff_throw, rsqff_drop). The burn, the light budget and
 // everything after run from synced state on every machine.
 
-// THE ONE THROW FEEL (owner 2026-11-22: "the shieldsaw, flare, and grenade... all the throwing isn't smooth. it feels like
-// it takes too much effort, that nothing goes very far, and that it feels so floaty"). The same release and the same
-// numbers in RSQ Grenade (RSQGN_Fling), RSQ FnF (RSQFF_Fling) and RSQ ShieldSaw (SSQ_Fling), copied so each still loads
-// alone. Code only, not run (owner's call).
-//   THE RELEASE   the fastest 2-tic window of the last 7 tics (never the slowed tic the trigger opens on) that goes AWAY
-//                 from you: across the ground within 60 degrees of where the body faces (Ahead). None such (a lob
-//                 straight up, a sideways flick): the fastest of all. The throw goes the way that window went.
-//   GAIN 4.0      what leaves the hand is 4x the hand's peak at Throw Strength 1.0 (it was 1x here and in Grenade).
-//   CAP 30 m/s    the most the arm's part can give (a Doom rocket is 20.6 m/s).
-//   FROM 2.2 m/s  a let-go slower than this is not a throw (MIN_MPS; 1.5 from 11-22, 2.0 here before, 2.5 in Grenade and on the disc).
-//   GRAVITY 0.5   of Doom's for the flare in the air (burn.zs RSQFF_Burner; it was 0.27, a long hang).
-class RSQFF_Fling
-{
-	const GAIN = 4.0;
-	const CAP_MPS = 30.0;
-	const MIN_MPS = 2.2;
-	const GRAVITY = 0.5;
-	const AHEAD_COS = 0.5;
-	const MARK_MPS = 1.0;
-	const MARK_COS = 0.5;
-	const TURN_DEG = 9.0;
-
-	// a motion `fwd` ahead of the body and `side` across it is a throw's: within 60 degrees of ahead across the ground
-	static bool Ahead(double fwd, double side)
-	{
-		double a = sqrt(fwd * fwd + side * side);
-		return a > 0.000001 && fwd >= AHEAD_COS * a;
-	}
-
-	// what the hand's velocity is multiplied by: GAIN x strength, the result held under CAP_MPS
-	static double Mult(double handMps, double strength)
-	{
-		if (handMps <= 0) return 0;
-		return min(handMps * GAIN * max(strength, 0.0), CAP_MPS) / handMps;
-	}
-
-	// a release with something marked is a throw when the hand moves at MARK_MPS or more, toward the mark (`hand` and
-	// `toMark` any length, the same frame)
-	static bool TowardMark(double handMps, Vector3 hand, Vector3 toMark)
-	{
-		double a = hand.Length(), b = toMark.Length();
-		if (handMps < MARK_MPS || a < 0.000001 || b < 0.000001) return false;
-		return (hand / a) dot (toMark / b) >= MARK_COS;
-	}
-
-	// a homing throw's heading this tic: `dir` turned toward `want` by at most TURN_DEG (both unit vectors); closer than
-	// `near` map units it goes straight there (no orbiting a target it is about to hit)
-	static Vector3 Turn(Vector3 dir, Vector3 want, double dist, double near)
-	{
-		if (dist <= near) return want;
-		double c = clamp(dir dot want, -1.0, 1.0);
-		double ang = acos(c);
-		if (ang <= TURN_DEG) return want;
-		double k = TURN_DEG / ang;
-		Vector3 v = dir * (1.0 - k) + want * k;
-		return v.Length() > 0.000001 ? v.Unit() : want;
-	}
-}
+// THE THROW is the series' ONE STANDARD THROW (throw.zs, RSQFF_Throw; owner approved 2026-12-07).
 
 class RSQFF_Handler : EventHandler
 {
@@ -129,12 +71,9 @@ class RSQFF_Handler : EventHandler
 	private transient int waitUntil, strikeQuiet, strikeAt, trigKeySeen, refusedAt;
 	private transient double myBodyYaw;
 	private transient bool bodyPrimed;
-	private transient Vector3 lastRel[2], rawHand[2];
-	private transient bool primed[2], framePrimed, wasSame;
+	private transient bool framePrimed;
 	private transient double frameYaw, lastAngle, lastHandYaw[2];
-	private transient int quietTics;
-	private transient Vector3 samples[2 * WIN];
-	private transient int sampleAt[2];
+	private transient RSQFF_ThrowRelease rel;	// a let-go waiting (at most a tic) for its pose (ONE STANDARD THROW)
 	// ui: the grip arrives as raw key events
 	private ui Array<int> keysOff;
 	private ui String keysFrom;
@@ -305,6 +244,7 @@ class RSQFF_Handler : EventHandler
 			f.target = pmo;
 			f.ownerNum = n;
 			f.vel = v;
+			f.Gravity = RSQFF_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's
 			Vector3 ax = RSQFF_Geo.InVR(pmo) ? RSQFF_Geo.Axis(pmo) : (cos(pmo.angle), sin(pmo.angle), 0);
 			f.angle = atan2(ax.y, ax.x);
 			f.pitch = -asin(clamp(ax.z, -1, 1));
@@ -544,8 +484,9 @@ class RSQFF_Handler : EventHandler
 			return;
 		}
 
-		double ms, msAll; Vector3 v, vAll;
-		[ms, v, msAll, vAll] = Peak(pmo, 1);
+		double ms, msAll; Vector3 v, vAll; bool ahead, fresh;
+		[ms, v, ahead, fresh] = RSQFF_Throw.Read(pmo, 1);
+		[msAll, vAll] = RSQFF_Throw.Fastest(pmo, 1);
 
 		if (phase[n] == PH_UNLIT)
 		{
@@ -588,21 +529,29 @@ class RSQFF_Handler : EventHandler
 		// grenade does"). The cause it fixes: until now only a trigger PRESS while swinging threw (and a grip); the press
 		// comes as the swing starts, with the hand still slow, so it was "no throw", and the LET-GO a grenade throws on was
 		// never read at all. Now, as the grenade: the flare hand's trigger is your hold on it; let go of it while the hand
-		// moves at rsqff_throw_min or more and it is thrown at the swing's speed and direction (the fastest 2-tic window of the
+		// moves at 2.2 m/s or more and it is thrown at the swing's speed and direction (the fastest 2-tic window of the
 		// last 7 tics, measured against the body: Sample / Peak below), with the grenade's launch (LaunchVel); let go with
 		// the hand still and it stays in your hand (the grenade cooks there; a flare is already burning). A trigger press
 		// does nothing more (the grenade's squeeze). This path asks nothing of the pocket or the Tactical Rig: a let-go
 		// trigger is a throw wherever the hand is, as the grenade's is.
-		double need = clamp(PNum(p, "rsqff_throw_min", RSQFF_Fling.MIN_MPS), 0.5, 8.0);
-		Vector3 at = RSQFF_Geo.Tip(pmo) - RSQFF_Geo.Axis(pmo) * 4.0;
-		if (trigUp)
+		// ONE STANDARD THROW (2026-12-07): the let-go is read when its pose has come (this tic, or the next when it came late);
+		// under MIN_MPS (2.2 m/s) the flare stays in the hand.
+		if (trigUp || (rel && rel.pending))
 		{
-			if (dbg) Console.Printf("RSQFF release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, need);
-			if (ms >= need)
+			if (!rel) rel = new("RSQFF_ThrowRelease");
+			if (trigUp) rel.Begin(pmo, 1);
+			if (!rel.Due(pmo)) return;
+			[ms, v, ahead, fresh] = RSQFF_Throw.Read(pmo, 1);
+			Vector3 at = RSQFF_Geo.Tip(pmo) - RSQFF_Geo.Axis(pmo) * 4.0;
+			if (dbg) Console.Printf("RSQFF release t%d: swing %.2f m/s (throws from %.2f)%s", level.maptime, ms, RSQFF_Throw.MIN_MPS, fresh ? "" : " (its pose came late)");
+			if (ms >= RSQFF_Throw.MIN_MPS)
 			{
-				SendThrow(at, LaunchVel(pmo, v), ms);
+				Vector3 tv = LaunchVel(pmo, v, ms, at);
+				RSQFF_Throw.Log(pmo, 1, "thrown", ms, RSQFF_Throw.Mps(pmo, tv - pmo.vel));
+				SendThrow(at, tv, ms);
 				Wait(6);
 			}
+			else RSQFF_Throw.Log(pmo, 1, "kept", ms, 0);
 			return;
 		}
 		// THE TRIGGER ONLY (owner 11-06: "Trigger only", exactly like the grenade): the grip does nothing to a lit flare --
@@ -612,18 +561,16 @@ class RSQFF_Handler : EventHandler
 		// burning); at a level exit it is used up (Keep). It is never put away (owner 11-05).
 	}
 
-	// WHAT LEAVES THE HAND for a hand velocity v (map units a tic): RSQ Grenade hand.zs LaunchVel (RS_Grenade's flight),
-	// without its Gun Bonsai VR nodes: the hand's own velocity times Throw Strength, a lift of Arc times its speed across
-	// the ground (a hard throw arcs more than a gentle one), and the run you were in carried on with it.
-	// THE ONE THROW FEEL (owner 2026-11-22, RSQFF_Fling): the hand's peak times GAIN at Throw Strength 1.0, the arm's part
-	// capped at CAP_MPS, along the hand's own motion (the scale keeps its direction); the lift and the run on top.
-	static Vector3 LaunchVel(PlayerPawn pmo, Vector3 v)
+	// WHAT LEAVES THE HAND (ONE STANDARD THROW, owner 2026-12-07; it was 4x the hand along the hand's motion plus a lift of
+	// 0.35 of its ground speed): along the throw's line (70% the arm, 30% where the hand points) at the hand's speed x 3 x
+	// the weight factor (FLARE_KG), never past 30 m/s, the run on top; no steeper than 40 degrees, falling at 0.35 of
+	// Doom's gravity (Release). A monster within 12 degrees of the line turns its heading.
+	const FLARE_KG = 0.2;
+	static Vector3 LaunchVel(PlayerPawn pmo, Vector3 v, double ms, Vector3 at)
 	{
-		let p = pmo.player;
-		double handMps = RSQFF_Geo.Metres(pmo, v) * TICRATE;
-		Vector3 tv = v * RSQFF_Fling.Mult(handMps, clamp(PNum(p, "rsqff_throw", 1.0), 0.2, 4.0));
-		tv.z += tv.xy.Length() * clamp(PNum(p, "rsqff_lift", 0.35), 0.0, 1.5);
-		return tv + pmo.vel;
+		Vector3 line = RSQFF_Throw.Line(pmo, 1, v);
+		Vector3 tv = RSQFF_Throw.LaunchVel(pmo, line, RSQFF_Throw.LeaveMps(ms, FLARE_KG), true);
+		return RSQFF_Throw.Bend(pmo, tv, at, RSQFF_Throw.Cone(pmo, at, line));
 	}
 
 	private void Send(String nm, int a = 0) { EventHandler.SendNetworkEvent(nm, a); }
@@ -677,14 +624,11 @@ class RSQFF_Handler : EventHandler
 		return (pmo.player == players[consoleplayer] && bodyPrimed) ? myBodyYaw : pmo.angle;
 	}
 
-	// ================================================================ the hand's speed (RSQ Grenade hand.zs Sample / Peak)
-	// Each tic the hand's step relative to the pawn, in the tracking space's frame (snap and stick turns turn the pawn AND
-	// both hands' yaws together; a head turn turns the pawn alone), so walking and turning are no swing.
+	// ================================================================ the body's turn (the hand's speed is RSQFF_Throw's)
+	// Each tic: a pawn turn that both hands' yaws followed was a snap or stick turn (the tracking space turned), so our own
+	// body (BodyYaw, the pocket) turns with it; a head turn alone does not turn it.
 	private void Sample(PlayerPawn pmo)
 	{
-		bool same = pmo.AttackPos == pmo.OffhandPos && pmo.AttackAngle == pmo.OffhandAngle && pmo.AttackPitch == pmo.OffhandPitch;
-		bool collapsed = same && !wasSame;
-		wasSame = same;
 		double ang = pmo.Angle;
 		double hy0 = pmo.AttackAngle, hy1 = pmo.OffhandAngle;
 		if (framePrimed)
@@ -698,68 +642,15 @@ class RSQFF_Handler : EventHandler
 				frameYaw = Actor.Normalize180(frameYaw + dA);
 				myBodyYaw += dA;     // our own body turns with the tracking space
 			}
-			if (abs(dA) > 0.5 && !followed) quietTics = 2;
 		}
 		else { frameYaw = ang; framePrimed = true; }
 		lastAngle = ang;
 		lastHandYaw[0] = hy0;
 		lastHandYaw[1] = hy1;
-		for (int h = 0; h < 2; h++)
-		{
-			// 11-05: the frame's hand carried to where the body is this tic, against the body at the view's height
-			// (RSQFF_HandSync, tools/handsync; PCVR-aware: OpenVR hangs the hands off the frame's eye), as Distance Grab and
-			// RSQ Melee measure a swing. The raw field still tells a frame with no new pose (stale).
-			Vector3 raw = RSQFF_Geo.Pos(pmo, h);
-			bool stale = raw == rawHand[h];
-			rawHand[h] = raw;
-			Vector3 now = RSQFF_HandSync.Fix(pmo, raw, h);
-			if (stale && !collapsed)
-			{
-				samples[h * WIN + sampleAt[h]] = (0, 0, 0);
-				sampleAt[h] = (sampleAt[h] + 1) % WIN;
-				continue;
-			}
-			Vector3 off = now - RSQFF_HandSync.Body(pmo);
-			Vector2 flat = Actor.RotateVector(off.xy, -frameYaw);
-			Vector3 rel = (flat.x, flat.y, off.z);
-			Vector3 step = rel - lastRel[h];
-			bool good = primed[h] && !same && quietTics <= 0 && RSQFF_Geo.Metres(pmo, step) < 1.0;
-			samples[h * WIN + sampleAt[h]] = good ? step : (0, 0, 0);
-			sampleAt[h] = (sampleAt[h] + 1) % WIN;
-			lastRel[h] = rel;
-			primed[h] = !collapsed;
-		}
-		if (quietTics > 0) quietTics--;
 	}
 
 	// the off hand's history forgotten (the strike's flick is no throw: a grip let go just after lighting read it as one)
-	private void ClearSamples() { for (int i = 0; i < WIN; i++) samples[WIN + i] = (0, 0, 0); }
-
-	// THE ONE THROW FEEL (owner 2026-11-22, RSQFF_Fling.Ahead): the fastest 2-tic window that goes AWAY from you wins, so
-	// a wind-up faster than the throw is never what leaves the hand; with none such (a lob straight up, a sideways flick)
-	// the fastest of all, as before. The samples are in the tracking frame: turned by frameYaw into the world, then read
-	// against where the body faces.
-	// Also returns the fastest window of all, whatever its way (the strike's: a flick down is not a throw).
-	private double, Vector3, double, Vector3 Peak(PlayerPawn pmo, int h)
-	{
-		Vector3 best = (0, 0, 0), bestAny = (0, 0, 0);
-		double bestM = 0, bestAnyM = 0;
-		double fc = cos(pmo.angle), fs = sin(pmo.angle);
-		for (int i = 0; i < WIN; i++)
-		{
-			if (i == sampleAt[h]) continue;
-			int j = (i + WIN - 1) % WIN;
-			Vector3 v = (samples[h * WIN + i] + samples[h * WIN + j]) * 0.5;
-			double m = RSQFF_Geo.Metres(pmo, v);
-			if (m > bestAnyM) { bestAnyM = m; bestAny = v; }
-			Vector2 ww = Actor.RotateVector(v.xy, frameYaw);
-			if (m > bestM && RSQFF_Fling.Ahead(ww.x * fc + ww.y * fs, ww.y * fc - ww.x * fs)) { bestM = m; best = v; }
-		}
-		if (bestM <= 0) { bestM = bestAnyM; best = bestAny; }
-		Vector2 w = Actor.RotateVector(best.xy, frameYaw);
-		Vector2 wa = Actor.RotateVector(bestAny.xy, frameYaw);
-		return bestM * TICRATE, (w.x, w.y, best.z), bestAnyM * TICRATE, (wa.x, wa.y, bestAny.z);
-	}
+	private void ClearSamples() { let pmo = players[consoleplayer].mo; if (pmo) RSQFF_Throw.Forget(pmo, 1); }
 
 	// ================================================================ start, pocket, boxes
 	override void PlayerEntered(PlayerEvent e) { Equip(e.PlayerNumber, false); }
@@ -793,8 +684,8 @@ class RSQFF_Handler : EventHandler
 	//     so no saved place needs moving; without the rig it stays where it was.
 	//   5 (owner 2026-11-22: "all the throwing isn't smooth ... it takes too much effort"): the series' one throw feel
 	//     (RSQFF_Fling): Throw Speed 2.0 -> the new default (1.5 then, MIN_MPS 2.2 since 11-25). Throw Strength stays 1.0.
-	//     Since 11-25 the setting is rsqff_throw_min (it was rsqff_swing); the old name is no longer declared, so its saved
-	//     value cannot be read and this step only moves a 2.0 chosen under the new name.
+	//     Since 11-25 the setting is rsqff_throw_min (it was rsqff_swing). Steps 2 and 5 are gone with their rows (ONE
+	//     STANDARD THROW, 2026-12-07: Throw Speed, Throw Strength and Arc are the series' one rule now).
 	const CFG_VERSION = 5;
 	private transient bool migrated;
 	private void Migrate()
@@ -807,13 +698,6 @@ class RSQFF_Handler : EventHandler
 		{
 			let st = RSQFF_CvKeep.Find("rsqff_start");
 			if (st && st.GetInt() == 4) st.SetInt(2);
-		}
-		if (ver.GetInt() < 2)
-		{
-			let th = RSQFF_CvKeep.Find("rsqff_throw");
-			if (th && abs(th.GetFloat() - 1.25) < 0.001) th.SetFloat(1.0);
-			let li = RSQFF_CvKeep.Find("rsqff_lift");
-			if (li && abs(li.GetFloat() - 0.25) < 0.001) li.SetFloat(0.35);
 		}
 		if (ver.GetInt() < 3)
 		{
@@ -828,11 +712,6 @@ class RSQFF_Handler : EventHandler
 		{
 			let cr = RSQFF_CvKeep.Find("rsqff_fl_clip_r");
 			if (cr && abs(cr.GetFloat() - 0.12) < 0.001) cr.SetFloat(0.08);
-		}
-		if (ver.GetInt() < 5)
-		{
-			let sw = RSQFF_CvKeep.Find("rsqff_throw_min");
-			if (sw && abs(sw.GetFloat() - 2.0) < 0.001) sw.SetFloat(RSQFF_Fling.MIN_MPS);
 		}
 		ver.SetInt(CFG_VERSION);
 	}

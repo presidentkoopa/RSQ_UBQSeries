@@ -136,67 +136,8 @@ class RSQGN_Geo play
 	}
 }
 
-// THE ONE THROW FEEL (owner 2026-11-22: "the shieldsaw, flare, and grenade... all the throwing isn't smooth. it feels like
-// it takes too much effort, that nothing goes very far, and that it feels so floaty"). The same release and the same
-// numbers in RSQ Grenade (RSQGN_Fling), RSQ FnF (RSQFF_Fling) and RSQ ShieldSaw (SSQ_Fling), copied so each still loads
-// alone. Code only, not run (owner's call).
-//   THE RELEASE   the fastest 2-tic window of the last 7 tics (never the slowed tic the fingers open on) that goes AWAY
-//                 from you: across the ground within 60 degrees of where the body faces (Ahead). None such (a lob
-//                 straight up, a sideways flick): the fastest of all. The throw goes the way that window went.
-//   GAIN 4.0      what leaves the hand is 4x the hand's peak at Throw Strength 1.0 (it was 1x here and in FnF, 1.37x on
-//                 the disc): a VR arm swings at a fraction of a real throw's speed and has no body behind it.
-//   CAP 30 m/s    the most the arm's part can give (a Doom rocket is 20.6 m/s), so a hard swing is strong, not absurd.
-//   FROM 2.2 m/s  a let-go slower than this is not a throw (MIN_MPS; 1.5 from 11-22, 2.2 since 11-25; it was 2.5 here
-//                 and on the disc, 2.0 in FnF).
-//   GRAVITY 0.5   of Doom's, the shared default; THIS pack's grenade falls at its own Gravity row (rsqgn_grav, 0.35 since
-//                 11-24, a baseball's fall), with Throw Strength 0.5 (twice the hand's peak) and Arc 0 (the hand is the arc).
-class RSQGN_Fling
-{
-	const GAIN = 4.0;
-	const CAP_MPS = 30.0;
-	const MIN_MPS = 2.2;
-	const GRAVITY = 0.5;
-	const AHEAD_COS = 0.5;
-	const MARK_MPS = 1.0;
-	const MARK_COS = 0.5;
-	const TURN_DEG = 9.0;
-
-	// a motion `fwd` ahead of the body and `side` across it is a throw's: within 60 degrees of ahead across the ground
-	static bool Ahead(double fwd, double side)
-	{
-		double a = sqrt(fwd * fwd + side * side);
-		return a > 0.000001 && fwd >= AHEAD_COS * a;
-	}
-
-	// what the hand's velocity is multiplied by: GAIN x strength, the result held under CAP_MPS
-	static double Mult(double handMps, double strength)
-	{
-		if (handMps <= 0) return 0;
-		return min(handMps * GAIN * max(strength, 0.0), CAP_MPS) / handMps;
-	}
-
-	// a release with something marked is a throw when the hand moves at MARK_MPS or more, toward the mark (`hand` and
-	// `toMark` any length, the same frame)
-	static bool TowardMark(double handMps, Vector3 hand, Vector3 toMark)
-	{
-		double a = hand.Length(), b = toMark.Length();
-		if (handMps < MARK_MPS || a < 0.000001 || b < 0.000001) return false;
-		return (hand / a) dot (toMark / b) >= MARK_COS;
-	}
-
-	// a homing throw's heading this tic: `dir` turned toward `want` by at most TURN_DEG (both unit vectors); closer than
-	// `near` map units it goes straight there (no orbiting a target it is about to hit)
-	static Vector3 Turn(Vector3 dir, Vector3 want, double dist, double near)
-	{
-		if (dist <= near) return want;
-		double c = clamp(dir dot want, -1.0, 1.0);
-		double ang = acos(c);
-		if (ang <= TURN_DEG) return want;
-		double k = TURN_DEG / ang;
-		Vector3 v = dir * (1.0 - k) + want * k;
-		return v.Length() > 0.000001 ? v.Unit() : want;
-	}
-}
+// THE THROW is the series' ONE STANDARD THROW (throw.zs, RSQGN_Throw; owner approved 2026-12-07): the measurement, the
+// speed rule, the too-slow line and the aim assist are all there.
 
 class RSQGN_Handler : EventHandler
 {
@@ -221,7 +162,6 @@ class RSQGN_Handler : EventHandler
 	const NADE_U = -1.97;
 	const RING_GRAB = 12.0;		// cm round the ring the other hand can take it (BD22 VR)
 	const PULL = 8.0;			// cm past that: the pin is out (BD22 VR)
-	const WIN = 7;				// tics of hand history (RSQ Distance Grab's PITCH_WINDOW, ~200 ms)
 	// THE MOUTH (the teeth, 2026-11-03): RSQ Tactical Rig's cigarette zone (cig.zs ZONE_*), from the lips (0.04 m
 	// forward of the eyes, 0.06 under them) to just under the chin (0.08 forward, 0.19 under), in the head's frame;
 	// in it when the controller, the drawn grenade or its ring is within rsqgn_mouth_r of that line
@@ -255,10 +195,8 @@ class RSQGN_Handler : EventHandler
 	private transient bool ringHeld, grabPrev, faceReady, altPrev, squeezePrev, standNoted;
 	private transient int faceTic, faceMiss, lastHand, waitUntil;
 	private transient bool waitArmed, waitSpoon;
-	private transient bool wasSame;
-	private transient Vector3 relHist[2 * WIN];	// the hand in the body's frame, a tic each (Sample)
-	private transient bool relOk[2 * WIN];
-	private transient int histAt[2];
+	private transient RSQGN_ThrowRelease rel;	// a let-go waiting (at most a tic) for its pose (ONE STANDARD THROW)
+	private transient bool relSpoon;			// the spoon was already off when it was let go (a cooking grenade throws at any speed)
 
 	// SHOOT THROWN GRENADES: the live missiles that are not this mod's own (projectiles are not in the blockmap, so a
 	// grenade cannot find them by area); pruned each tic, kept only while a thrown grenade exists to be shot
@@ -402,18 +340,6 @@ class RSQGN_Handler : EventHandler
 	}
 
 	// ---- the playsim ----------------------------------------------------------------------------------------------
-
-	// THE THROW FEEL, ONCE (owner 2026-11-22, RSQGN_Fling): a config keeps every value it ever saved, so a machine that ran
-	// an older build would never see the new Throw Speed and Gravity defaults. Each is moved once, and only off its OLD
-	// default: a value the player chose is kept.
-	override void OnRegister()
-	{
-		let v = RSQGN_CvKeep.Find("rsqgn_feel");
-		if (!v || v.GetInt() >= 1) return;
-		let sw = RSQGN_CvKeep.Find("rsqgn_throw_min");
-		if (sw && abs(sw.GetFloat() - 2.5) < 0.001) sw.SetFloat(RSQGN_Fling.MIN_MPS);
-		v.SetInt(1);
-	}
 
 	override void WorldLoaded(WorldEvent e)
 	{
@@ -895,8 +821,8 @@ class RSQGN_Handler : EventHandler
 		g.kind = RSQGN_Kind.Owns(pmo, kind[n]) ? kind[n] : RSQGN_Kind.FRAG;	// THE KINDS
 		if (g.kind == RSQGN_Kind.FLASH) g.bBright = true;
 		g.dropped = dropped;
-		int fa = RSQGN_Upg.Lv(pmo, "FlatArc"), bo = RSQGN_Upg.Lv(pmo, "Bounce");
-		g.Gravity = clamp(SNum("rsqgn_grav", BALL_GRAVITY) * (fa > 0 ? RSQGN_Upg.Num("FlatArc.gravity", fa, 1.0) : 1.0), 0.05, 1.0);	// FLAT ARC
+		int bo = RSQGN_Upg.Lv(pmo, "Bounce");
+		g.Gravity = RSQGN_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's
 		g.BounceFactor = clamp(SNum("rsqgn_bounce", 0.5), 0.0, 0.9);
 		g.WallBounceFactor = clamp(SNum("rsqgn_wallbounce", 0.25) + (bo > 0 ? RSQGN_Upg.Num("Bounce.wall", bo, 0) : 0), 0.0, 0.9);	// BOUNCE
 		if (!dropped)
@@ -932,7 +858,6 @@ class RSQGN_Handler : EventHandler
 		let p = pmo.player;
 		int n = consoleplayer;
 		if (!RSQGN_Geo.InVR(pmo)) return;
-		Sample(pmo);
 		int h = HandOf(p);
 		if (h < 0 || pmo.health <= 0) { ringHeld = false; squeezePrev = false; faceTic = 0; lastHand = -1; return; }
 		if (!Active() && !standNoted && Debug(p))
@@ -963,6 +888,13 @@ class RSQGN_Handler : EventHandler
 		bool squeeze = trig || alt;
 		bool squeezeUp = !squeeze && squeezePrev;
 		squeezePrev = squeeze;
+		// A LET-GO IS READ WHEN ITS POSE HAS COME (ONE STANDARD THROW: on its tic, or the next when that tic's pose was late)
+		if (rel && rel.pending)
+		{
+			if (!rel.Due(pmo)) return;
+			Released(pmo, n, h, Debug(p));
+			return;
+		}
 		double mouth = MouthDist(pmo, h);
 		bool faceOn = PFlag(p, "rsqgn_face", true);
 		bool biting = faceOn && !armed[n] && mouth <= MouthReach(p);
@@ -1016,31 +948,40 @@ class RSQGN_Handler : EventHandler
 				return;
 			}
 			if (dbg && squeeze && level.maptime % 3 == 0)
-			{
-				double ms; Vector3 v;
-				[ms, v] = Peak(pmo, h);
-				Console.Printf("RSQGN squeeze t%d: hand %d trigger %d alt %d, swing %.2f m/s", level.maptime, h, trig, alt, ms);
-			}
-			if (squeezeUp)
-			{
-				double ms; Vector3 v;
-				[ms, v] = Peak(pmo, h);
-				double need = PNum(p, "rsqgn_throw_min", RSQGN_Fling.MIN_MPS);
-				if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, need);
-				if (ms >= need) SendThrow(pmo, h, ms, v);
-				else Send("rsqgn_cook", int(ms * 100));
-				Wait(n);
-			}
+				Console.Printf("RSQGN squeeze t%d: hand %d trigger %d alt %d, swing %.2f m/s", level.maptime, h, trig, alt, RSQGN_Throw.Speed(pmo, h));
+			if (squeezeUp) LetGo(pmo, n, h, dbg);
 			return;
 		}
-		if (squeezeUp)
+		if (squeezeUp) LetGo(pmo, n, h, dbg);
+	}
+
+	// the squeeze let go: read now, or on the next tic when this tic's pose came late (RSQGN_ThrowRelease)
+	private void LetGo(PlayerPawn pmo, int n, int h, bool dbg)
+	{
+		if (!rel) rel = new("RSQGN_ThrowRelease");
+		relSpoon = spoon[n];
+		rel.Begin(pmo, h);
+		if (rel.Due(pmo)) Released(pmo, n, h, dbg);
+	}
+
+	// ONE STANDARD THROW's too-slow rule: under MIN_MPS the spoon flies and it cooks in the hand; a grenade already cooking
+	// is thrown at any speed (the fuse is burning: letting go is letting go)
+	private void Released(PlayerPawn pmo, int n, int h, bool dbg)
+	{
+		double ms; Vector3 v; bool ahead, fresh;
+		[ms, v, ahead, fresh] = RSQGN_Throw.Read(pmo, h);
+		if (relSpoon)
 		{
-			double ms; Vector3 v;
-			[ms, v] = Peak(pmo, h);
 			if (dbg) Console.Printf("RSQGN release t%d (cooking): swing %.2f m/s, thrown", level.maptime, ms);
 			SendThrow(pmo, h, ms, v);
-			Wait(n);
 		}
+		else
+		{
+			if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)%s", level.maptime, ms, RSQGN_Throw.MIN_MPS, fresh ? "" : " (its pose came late)");
+			if (ms >= RSQGN_Throw.MIN_MPS) SendThrow(pmo, h, ms, v);
+			else { Send("rsqgn_cook", int(ms * 100)); RSQGN_Throw.Log(pmo, h, "cooks", ms, 0); }
+		}
+		Wait(n);
 	}
 
 	// THE TEETH (RS_Grenade's face route): the grenade squeezed and held at your mouth for a run of tics (12).
@@ -1096,107 +1037,30 @@ class RSQGN_Handler : EventHandler
 		}
 	}
 
-	// what leaves the hand for a hand velocity v (map units a tic): the strength, the lift, the run you were in.
-	// STRONG ARM and FLAT ARC (Gun Bonsai VR patch): the strength and the lift, read on the thrower's machine and sent
-	// with the throw like everything else in it.
-	// THE ONE THROW FEEL (owner 2026-11-22, RSQGN_Fling): the hand's peak times GAIN at Throw Strength 1.0, the arm's
-	// part capped at CAP_MPS, along the hand's own motion (the scale keeps its direction); the lift and the run on top.
-	// LIKE A BASEBALL OR A NEWSPAPER (owner 2026-11-24 15:08: "throwing a grenade feels all wrong, like it just rockets up
-	// and bounces off the ceiling, it needs to be like a newspaper or a baseball"). Three things made it a rocket: 4x the
-	// hand (the series' GAIN at Throw Strength 1.0) scaled the hand's upward part too, an Arc of 0.35 added more lift on
-	// top, and nothing capped how steep it left. Now, for the grenade only (the saw and flare keep the one throw):
-	//   STRENGTH  0.5 (rsqgn_strength): 2x the hand, a thrown ball's speed for a VR arm with no weight in it
-	//   ARC       0 (rsqgn_arc): no lift added; the hand's own motion is the arc
-	//   STEEPEST  BALL_MAX_UP degrees over level: a throw that leaves steeper keeps its speed and is laid down to it, so
-	//             a hard overhand goes out, not up into the ceiling
-	//   GRAVITY   0.35 of Doom's (rsqgn_grav; about 12.6 m/s^2): a 5 m/s throw at 25 degrees lands ~6 m out, a hard
-	//             8 m/s one ~15 m, a 3 m/s toss ~2 m
-	// The three cvars are new names, so an old saved Throw Strength 1.0, Arc 0.35 or Gravity 0.5 does not keep the rocket.
-	// Code only, not run in the headset.
-	const BALL_MAX_UP = 40.0;
-	const BALL_GRAVITY = 0.35;
-	static Vector3 LaunchVel(PlayerPawn pmo, Vector3 v)
+	// WHAT LEAVES THE HAND (ONE STANDARD THROW, owner 2026-12-07; it was 2x the hand along the hand's own motion, Throw
+	// Strength 0.5, Arc 0): along the throw's line (70% the arm's motion, 30% where the hand points), at the hand's speed x 3
+	// x the weight factor (NADE_KG: 1.02), never past 30 m/s, the run you were in on top; laid down to 40 degrees at the
+	// steepest (a hard overhand goes out, not into the ceiling), falling at 0.35 of Doom's gravity (Throw). Nothing painted
+	// here: a monster within 12 degrees of the line turns its heading (RSQGN_Throw.Cone).
+	const NADE_KG = 0.4;
+	static Vector3 LaunchVel(PlayerPawn pmo, int h, double ms, Vector3 v, Vector3 at)
 	{
-		let p = pmo.player;
-		int sa = RSQGN_Upg.Lv(pmo, "StrongArm"), fa = RSQGN_Upg.Lv(pmo, "FlatArc");
-		double strength = PNum(p, "rsqgn_strength", 0.5) * (sa > 0 ? RSQGN_Upg.Num("StrongArm.mult", sa, 1.0) : 1.0);
-		double handMps = RSQGN_Geo.Metres(pmo, v) * TICRATE;
-		Vector3 tv = v * RSQGN_Fling.Mult(handMps, strength);
-		tv.z += tv.xy.Length() * PNum(p, "rsqgn_arc", 0.0) * (fa > 0 ? RSQGN_Upg.Num("FlatArc.lift", fa, 1.0) : 1.0);
-		double flat = tv.xy.Length(), sp = tv.Length();
-		if (sp > 0 && tv.z > flat * tan(BALL_MAX_UP))
-		{
-			Vector2 dir = flat > 0.001 ? tv.xy / flat : (cos(pmo.angle), sin(pmo.angle));
-			tv = (dir * sp * cos(BALL_MAX_UP), sp * sin(BALL_MAX_UP));
-		}
-		return tv + pmo.Vel;
+		Vector3 line = RSQGN_Throw.Line(pmo, h, v);
+		double lm = RSQGN_Throw.LeaveMps(ms, NADE_KG);
+		Vector3 tv = RSQGN_Throw.LaunchVel(pmo, line, lm, true);
+		return RSQGN_Throw.Bend(pmo, tv, at, RSQGN_Throw.Cone(pmo, at, line));
 	}
 
 	private void SendThrow(PlayerPawn pmo, int h, double ms, Vector3 v)
 	{
-		let p = pmo.player;
 		Vector3 at = RSQGN_Geo.Pos(pmo, h) + RSQGN_Geo.FromHand(pmo, h, (NADE_F, NADE_L, NADE_U));
-		// RS_Grenade's flight: the hand's own velocity (times a trim), and a lift of a fraction of its speed across the
-		// ground, so a hard throw arcs more than a gentle one; and the run you were in carries on with it
-		Vector3 tv = LaunchVel(pmo, v);
+		Vector3 tv = LaunchVel(pmo, h, ms, v, at);
+		RSQGN_Throw.Log(pmo, h, "thrown", ms, RSQGN_Throw.Mps(pmo, tv - pmo.vel));
 		Send("rsqgn_at", int(at.x * 8), int(at.y * 8), int(at.z * 8));
 		Send("rsqgn_v", int(tv.x * 100), int(tv.y * 100), int(tv.z * 100));
 		Send("rsqgn_throw", int(ms * 100));
 	}
 
-	// THE HAND'S SPEED (2026-11-09, owner on PC VR: no throw ever left the hand). It was RSQ Distance Grab's sampler: the
-	// tracking space's yaw INFERRED from tic to tic (a pawn turn that both hands' yaws followed was a stick turn, one
-	// they did not was a head turn), and every head turn faster than 0.5 degrees a tic BLINDED it for two tics, with
-	// every tic whose hand position repeated counted as no motion. A real throw turns the head and the body with the
-	// arm and twists the wrist, so the hand yaws never "follow": the throw's own tics were blinded, the peak read low,
-	// the release cooked instead of throwing, and a cooked throw left with the little speed that was left. The throws
-	// that do work for him measure it plainly -- BD22 VR Reloaded's grenade (rsg/grenade.zs Swing: the hand in the
-	// BODY's frame, the pawn's yaw) and RSQ ShieldSaw's disc (pose.zs Rel / VelAt / ThrowVel: the same, over a 2-tic
-	// window) -- and so does this now: each tic the hand relative to the pawn, turned by the pawn's own yaw. Kept: a
-	// collapsed pose (a menu or a save writes both hands to one point) and a jump over a metre in two tics are no motion.
-	private void Sample(PlayerPawn pmo)
-	{
-		bool same = pmo.AttackPos == pmo.OffhandPos && pmo.AttackAngle == pmo.OffhandAngle && pmo.AttackPitch == pmo.OffhandPitch;
-		bool collapsed = same && !wasSame;
-		wasSame = same;
-		double c = cos(pmo.angle), sn = sin(pmo.angle);
-		for (int h = 0; h < 2; h++)
-		{
-			Vector3 off = RSQGN_Geo.Pos(pmo, h) - pmo.Pos;
-			int k = h * WIN + histAt[h];
-			relHist[k] = (off.x * c + off.y * sn, off.y * c - off.x * sn, off.z);
-			relOk[k] = !same && !collapsed;
-			histAt[h] = (histAt[h] + 1) % WIN;
-		}
-	}
-
-	// where hand h's sample `back` tics ago (0: this tic) sits in relHist / relOk (an index: a Vector3 handed back
-	// through a multiple return is the kind of thing QZD 17.3's VM has dropped before -- ShieldSaw pose.zs)
-	private int Hist(int h, int back) { return h * WIN + (histAt[h] - 1 - back + 2 * WIN) % WIN; }
-
-	// The fastest 2-tic window of hand h over the last WIN tics: real m/s (the vertical squash taken out), and that
-	// velocity in map units a tic, turned back into the world by the pawn's yaw now.
-	// THE ONE THROW FEEL (owner 2026-11-22, RSQGN_Fling.Ahead): the fastest window that goes AWAY from you wins, so a
-	// wind-up faster than the throw is never what leaves the hand; with none such (a lob straight up, a sideways flick)
-	// the fastest of all, as before. relHist is in the body's frame: x ahead, y to the left.
-	private double, Vector3 Peak(PlayerPawn pmo, int h)
-	{
-		Vector3 best = (0, 0, 0), bestAny = (0, 0, 0);
-		double bestM = 0, bestAnyM = 0;
-		for (int i = 0; i + 2 < WIN; i++)
-		{
-			int ka = Hist(h, i), kb = Hist(h, i + 2);
-			if (!relOk[ka] || !relOk[kb]) continue;
-			Vector3 v = (relHist[ka] - relHist[kb]) * 0.5;
-			double m = RSQGN_Geo.Metres(pmo, v);
-			if (m >= 0.5) continue;			// over a metre in two tics: a pose jump, not an arm
-			if (m > bestAnyM) { bestAnyM = m; bestAny = v; }
-			if (m > bestM && RSQGN_Fling.Ahead(v.x, v.y)) { bestM = m; best = v; }
-		}
-		if (bestM <= 0) { bestM = bestAnyM; best = bestAny; }
-		double c = cos(pmo.angle), sn = sin(pmo.angle);
-		return bestM * TICRATE, (best.x * c - best.y * sn, best.x * sn + best.y * c, best.z);
-	}
 }
 
 // It went off in the hand: the same blast and damage as a thrown one, credited to its owner.
