@@ -1008,7 +1008,7 @@ class RSQDG_Flight : EventHandler
 				if (g && g.Held(h) && Catch(hand: h, pmo: pmo, p: p))
 					continue;
 
-				if (flyHold[h] < int(RSQDG_Reach.Num("rsqdg_catch_hold", p, 4.0)))
+				if (flyHold[h] < int(RSQDG_Reach.Num("rsqdg_catch_hold", p, 12.0)))
 				{
 					flyHold[h]++;
 					continue;

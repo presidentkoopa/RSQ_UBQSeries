@@ -162,6 +162,17 @@ class RSQDG_Door : EventHandler
 		let p = players[consoleplayer];
 		if (!p || !p.mo || p.mo.health <= 0) return;
 		let pmo = p.mo;
+		// DISTANCE GRAB OFF IS DOORS AND SWITCHES OFF TOO (owner 2026-12-07): the row's tip, "the whole distance grab".
+		// A door a hand holds is let go as a release (it finishes or drops by the same rule).
+		if (!RSQDG_Reach.Flag("rsqdg_on", p, true))
+		{
+			for (int h = 0; h < 2; h++)
+			{
+				if (held[h] >= 0) EventHandler.SendNetworkEvent("rsqdg_doorrel", held[h], 0, h);
+				held[h] = -1; onFace[h] = false; pressWas[h] = false; tried[h] = -1; swTried[h] = -1;
+			}
+			return;
+		}
 		if (!RSQDG_Reach.Flag("rsqdg_door", p, true))
 		{
 			// doors off is not switches off
@@ -172,14 +183,14 @@ class RSQDG_Door : EventHandler
 			}
 			return;
 		}
-		let grab = RSQDG_Grab.Get();
 		int n = consoleplayer;
 
 		bool useDown = (p.cmd.buttons & BT_USE) != 0;
 		for (int h = 0; h < 2; h++)
 		{
 			Vector3 hp = RSQDG_Reach.Palm(pmo, h);
-			bool grip = RSQDG_Reach.Flag("rsqdg_door_grip", p, true) && ((grab && grab.Held(h)) || RSQDG_Near.IsGripDown(h));
+			// Grip Takes Door is the grip key only (owner 2026-12-07): a palm turned out is Palm Takes Door's
+			bool grip = RSQDG_Reach.Flag("rsqdg_door_grip", p, true) && RSQDG_Near.IsGripDown(h);
 			bool use = RSQDG_Reach.Flag("rsqdg_door_use", p, true) && useDown;
 			bool palm = RSQDG_Reach.Flag("rsqdg_door_palm", p, true) && PalmOut(pmo, h);
 			bool pressing = grip || use || palm;

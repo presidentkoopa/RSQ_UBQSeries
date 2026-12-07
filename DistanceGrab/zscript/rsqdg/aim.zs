@@ -452,6 +452,12 @@ class RSQDG_Aim : EventHandler
 			c = RSQDG_CvKeep.Find("rsqdg_corpses"); if (c) c.SetBool(false);
 			ver.SetInt(3);
 		}
+		// 4 (2026-12-07, owner): Catch Window 4 -> 12 tics; a saved 4 (the old default) moves, any other value stays.
+		if (ver.GetInt() < 4)
+		{
+			c = RSQDG_CvKeep.Find("rsqdg_catch_hold"); if (c && c.GetFloat() == 4.0) c.SetFloat(12.0);
+			ver.SetInt(4);
+		}
 	}
 
 	override void WorldLoaded(WorldEvent e)

@@ -158,11 +158,11 @@ user float rsqdg_flight_timeout = 140.0;  // the MINIMUM tics before a pull
 // ---- arrival -------------------------------------------------------------
 // THE DWELL IS NOT POLITENESS. A state that exists for zero tics cannot be
 // observed by anything reading last tic's value, and that is exactly how the
-// desktop catch window came to be shut rather than merely tight. Four tics is
-// ~114 ms: several real looks at the real arrival position, including one after
-// the hand's own pose has settled.
+// desktop catch window came to be shut rather than merely tight. Twelve tics is
+// ~1/3 s (owner 2026-12-07, was 4): a pull from close by arrives in 6 tics, and
+// the palm turned away for the flick needs that long to come back out.
 user float rsqdg_catch_radius = 24.0;
-user float rsqdg_catch_hold   = 4.0;
+user float rsqdg_catch_hold   = 12.0;
 
 // CONSUMED ON THE WAY IN, or carried?
 //

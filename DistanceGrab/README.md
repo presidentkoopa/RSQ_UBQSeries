@@ -17,7 +17,7 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 | With a lock, tip the wrist up sharply (5 degrees in one tic or faster) and roll the palm back within a fifth of a second | The thing flies to that hand on an arc at 22 m/s (at least 6 tics, at most 40), turning end over end once and leaving a faint green trail. A tick in the hand, then a rumble that builds as it comes | Flight Path: Arc (default); Flick Strength (default 5) |
 | With a lock, roll the palm back without the flick | The lock is let go. Nothing moves | |
 | Turn the palm out again before the pulled thing arrives, and hold it there | Caught when it comes within 24 units of the palm: a thud, a strong tick (two for a heavy thing) and a green bloom at the palm | Catch Distance (default 24); Catch Flash: On (default); Sounds: On (default) |
-| Leave the palm turned away as the pulled thing arrives | It waits on the palm for 4 tics, then drops from there | Catch Window (default 4 tics) |
+| Leave the palm turned away as the pulled thing arrives | It waits on the palm for 12 tics (about 1/3 s), then drops from there | Catch Window (default 12 tics) |
 | Catch a pickup: ammo, health, armour, a key, a powerup | It is picked up at once, as if you had walked over it | Use On Catch: On (default) |
 | Catch a gun | It is picked up and goes to the hand that caught it: the main hand switches to it, or it is raised in the off hand. A melee weapon, an off-hand-only, two-handed or never-switches weapon, and a gun already in the other hand, stay where the game put them | Use On Catch: On (default) |
 | Catch a gun you already have with its ammo full, ammo you are already full of, or a health or armour pickup you cannot use | It is not taken. AMMO FULL, HEALTH FULL or ARMOR FULL is shown, the hand gets a soft buzz, and the thing is put at your feet. Caught by the off hand, the gun you already own is raised in the off hand | Use On Catch: On (default) |
@@ -163,7 +163,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Give Up After (tics) | 140 (35 to 350) | The least time before a pull that cannot arrive is dropped. |
 | **Catch and Carry** | | |
 | Catch Distance | 24 (8 to 64) | How close a pulled thing must come to your hand to be caught. |
-| Catch Window (tics) | 4 (1 to 16) | How long the catch window stays open. |
+| Catch Window (tics) | 12 (1 to 16) | How long the catch window stays open. |
 | Hold Distance (m) | 0.3 (0 to 1.5) | How far ahead of your hand a held thing sits. |
 | Hold Stiffness | 0.6 (0.1 to 0.95) | How stiffly a held thing follows your hand. |
 | Max Hold Speed | 40 (10 to 80) | The fastest a held thing may move. |
@@ -257,7 +257,8 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 - Only ordinary doors can be lifted: a door action with tag 0, taken from its front side, not one that is already moving (a door a Use press started in the last few tics is taken over). One held door per player.
 - A hand in a Tactical Rig holster never starts a door hold and never flips a switch.
 - Use at a door is still a Use to the game.
-- Lift Doors and Palm Flips Switches are not turned off by the Distance Grab row: with Distance Grab off, Use and the palm still take doors and the palm still flips switches. The grip does not.
+- Distance Grab off turns doors and switches off too: no hand takes a door or flips a switch (Use at a door is still the game's own Use).
+- Grip Takes Door is the grip key only. A palm turned out takes a door only with Palm Takes Door on.
 - The Barrel Lock-On only picks a monster while a barrel is in your other hand or within 64 units of you. Only barrels are steered; anything else gets the aim assist.
 - With cl_capfps on, the fixed buzz is used in place of the rumble.
 
