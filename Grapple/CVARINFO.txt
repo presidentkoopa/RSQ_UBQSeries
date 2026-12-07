@@ -14,6 +14,5 @@ user float    rsqgr_aim_yaw    = 0;      // Aim Trim Sideways: degrees the claw'
 user float    rsqgr_aim_pitch  = 0;      // Aim Trim Vertical: degrees, + up, - down (-15..15)
 user bool     rsqgr_fireline   = true;   // the claw rides the firing line: the line a gun in the hook hand fires (the engine's, its roll included)
 user bool     rsqgr_bore       = true;   // ...with Brutal Doom VR's bore (3.85 left, 3.36 up), as its guns and RSQ LaserSight's lasers
-nosave bool   rsqgr_apex_hover = false;  // the apex hover (2026-11-23), off since the owner's 2026-11-24 "im not sure we should hover": at the top of a kick-off or double jump a slow was asked so you hung there. No menu row
 nosave bool   rsqgr_dj_always  = true;   // Double Jump Always (owner 2026-11-24): one double jump in any jump or fall until you land, no slow motion; the kick-off's own double jump keeps its slow motion
 nosave bool   rsqgr_ledge_tops = true;   // Ledge: Floor Tops Count (owner 2026-12-07: "floor tops count as ledges"): a bite on the top of a floor too high to step onto names that ledge as the lip the fling may snap you onto; Off, only a bite on a step's face under its lip does

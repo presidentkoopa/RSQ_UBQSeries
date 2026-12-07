@@ -46,6 +46,7 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | The same, with Single HUD Follows changed | The one gauge shows the off hand's weapon, or the weapon of the hand that last earned XP | Dual HUD: Off (default On); Single HUD Follows: Off Hand or Last XP (default Main Hand) |
 | Press the info key with GBOVR Menus and HUD off | Gun Bonsai's own list menus open in place of this mod's screens. Its status menu shows one hand's weapon, says Mainhand or Offhand and "press again for other hand"; each press of the info key from play steps to the other hand. No ammo and health row is drawn and the bars do not pulse | GBOVR Menus and HUD: Off (default On) |
 | Hold a weapon with that hand's Colour Cycle off | That hand's gauge keeps Gun Bonsai's own colours, and cycles only while a level waits | Main HUD Colour Cycle or Off HUD Colour Cycle: Off (default On) |
+| Fill a weapon's or the player's XP bar (a level waits) | That hand's gauge cycles its colours twice as fast until the level is taken, Colour Cycle on or off | |
 | Pick up a LegenDoom power with LegenDoom Card off | LegenDoom's own pickup screen shows; no card | LegenDoom Card: Off (default On) |
 | Hold a LegenDoom gun with LegenDoom Gauge Row off | No row under the gauge | LegenDoom Gauge Row: Off (default On) |
 | Play left-handed | The two gauges swap sides (the main hand's on the left) and so do the ammo counters | QuestZDoom's own left-handed control scheme |
@@ -119,11 +120,12 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 | This mod's service `RSQGB_Service` | Answers for a weapon, or for a player and a hand: `loaded` 1, `level`, `xp`, `xp.next`, `xp.permille`, `count` (how many upgrades), `hand` (0 main, 1 off, -1 neither), `player.level`; text `upgrades` (each as Name:level:max:Class:on:Colour, joined by a bar) and `name`. -1 or empty text when the weapon has no record |
 | This mod's service `RSQ_HudService` | Answers `gauges.top` and `gauges.bottom`: where the hand gauges begin and end, in thousandths of the screen's height; -1 while no gauge is drawn |
 | This mod's service `RSQTHP_MarkerGBVR` | Answers `stunned` 1 for a monster this mod is holding staggered or down |
+| RSQ Saber, RSQ Melee, RSQ Whip, RSQ ShieldSaw | Their melee weapons (the sabers, the gloves, the whip, the ShieldSaw) are declared MELEE to Gun Bonsai (this pk3's BONSAIRC, each only when its mod is loaded), so they level at Gun Bonsai's melee price |
 | RSQ Melee | Its gloves' helper actors are paid to the glove (`claim`). Its staggers are done by this mod (`stagger`). It asks `is.melee`. It asks `loaded`, gets 0, and so plays every move from its own menu rows; none of its rows is locked. The STATUS screen uses its glove icons for a glove or bare fist with no picture |
 | RSQ Saber | Force damage is paid as in How to play (found by the names `UBQS_Force`, `UBQS_ForceHand`, `UBQS_Saber`). It asks `loaded`, gets 0, and plays as without this mod |
-| RSQ ShieldSaw | Its bash, grind and rev block are paid to the ShieldSaw (`credit.push`, `credit.pop`) and its returned bullet too (`claim`). It asks `ram` on every bash and gets no answer. It asks `loaded`, gets 0, and plays as without this mod |
-| RSQ Whip | Its damage is paid to the whip (`credit.push`, `credit.pop`). Its Long Thong reads 0. The STATUS screen has a picture for the whip |
-| RSQ Grenade | Thrown grenades, bomblets and type blasts are paid to the grenade weapon (`claim`). It asks `loaded`, gets 0: every grenade type is owned and its own freeze and stagger are used |
+| RSQ ShieldSaw | Its bash, grind and rev block are paid to the ShieldSaw (`credit.push`, `credit.pop`) and its returned bullet too (`claim`). It asks nothing else |
+| RSQ Whip | Its damage is paid to the whip (`credit.push`, `credit.pop`). The STATUS screen has a picture for the whip |
+| RSQ Grenade | Thrown grenades, bomblets and type blasts are paid to the grenade weapon (`claim`). It asks nothing else: every grenade type is owned and its own freeze and stagger are used |
 | RSQ Distance Grab | A thrown object's hit within 105 tics of leaving the hand, and the blast of anything a throw set off, pay the player pool and no weapon (`RSQDG_ThrowService`: `throw.by`, `throw.blast`, `throw.age`) |
 | RSQ Tactical Rig | A thrown gun (a weapon nobody owns) pays its own record, or the player pool when it has none. Its Gun Toss, Boomerang Gun, Smoker and Chain Smoker read 0 |
 | RSQ Grapple | This mod asks `RSQGR_Service` for `hook.dealing` to send the hook's damage to the player pool. The Grapple does not answer that request, so its kick is paid by the ordinary rules above |
@@ -146,10 +148,9 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 - No controller button, grip, trigger, stick or hand move is read. Everything goes through the info key and the engine's menu keys.
 - A level-up screen cannot be left without choosing or refusing: menu back refuses the level and costs its XP.
 - The number keys take only cards 1 to 4 of the page shown.
-- With no weapon in either hand the STATUS screen closes as soon as it opens, so player upgrades cannot be seen or changed then.
+- With no weapon in either hand the STATUS screen shows both weapon cards empty; the player panel works as usual.
 - Pressing the info key again while the STATUS screen is open only works from a keyboard key that is one letter or digit. Both weapons are on the screen anyway; use menu up and down.
 - The gauges, the ammo and health row and the LegenDoom card and row are not drawn over any menu, on the automap, or with the HUD off (screen size above 11).
-- A waiting level does not change the gauge's colours while that hand's Colour Cycle is on (default): the gauge cycles all the time.
 - Row Size sizes the ammo and health row only. The XP gauges follow Gun Bonsai's own HUD size.
 - The position sliders move a gauge only with Dual HUD on; with it off the one gauge is placed by Gun Bonsai's own HUD settings.
 - When a shot cannot be tied to a weapon and both hands hold one, the weapon is guessed. `bonsai-hands` counts how often.
@@ -157,7 +158,6 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 - A new map or a loaded game forgets every shot in flight: its hits are guessed.
 - Removing this pk3 while the ammo and health row is on leaves Brutal Doom's `bd_sbartype` at 5.
 - LegenDoom's own buff list at the top of the view is not changed.
-- The upgrade names in this pk3's text lump (197 of them, from Haymaker to Double Hook) belong to upgrades that are no longer in it.
 
 ## Credits
 
@@ -166,13 +166,10 @@ The licence of Gun Bonsai, and of the files here that derive from it, is in **CO
 - **Rebecca "ToxicFrog" Kelly:** Gun Bonsai (MIT). The ten shadowed files are derived from Gun Bonsai 0.10.6;
   its licence is in COPYING.md. Gun Bonsai's HUD art (Sungraphica, CC-BY-4.0, with Craneo), item and effect sprites
   (Willibab), Freedoom sprites and sounds (GameSupplyGuy) stay in Gun Bonsai's pk3 and are drawn from there.
-- **presidentkoopa:** this pack, its trees and screens (from his mockups), and SuperPunchOut, whose sounds it uses:
-  the hit and the knock from Punch Out Doom / Virtual Punch Out, and the Super Punch-Out!! announcer's count
-  (Punch-Out!! is Nintendo's). The HUD Colour Cycle's tuning is from his earlier fork.
-- **coldcite:** the Top HP Bars bar art the Berserk gauge is made from ("feel free to use this in your mods").
+- **presidentkoopa:** this pack and its screens (from his mockups). The HUD Colour Cycle's tuning is from his earlier fork.
 - **RSQ Melee's** bursts (kiddolink's "VFX Hit Impact", bought for this series) and sparks are played by name, not
   shipped here.
-- **id Software / GZDoom:** stock sounds played by name (the item pickup, the ice break).
+- **id Software / GZDoom:** a stock sound played by name (the ice break).
 - **QuestZDoom** (Emawind and Team Beef): the engine and its two-hand weapon API.
 
 ---

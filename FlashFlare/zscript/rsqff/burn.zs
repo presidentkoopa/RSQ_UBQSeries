@@ -213,6 +213,34 @@ class RSQFF_Flare : RSQFF_Burner
 	int age, spentAt;
 	int ownerNum;
 	Array<Actor> hitThisFlight;   // the monsters this flight already struck (once each; FF9: was only the last one)
+	// SLOWED BY RSQ SLOWMO (2026-12-07, owner: FnF F5, "thrown flares are slowed like other slowed things"). SlowMo keeps
+	// the series' own actors in real time unless it lists them, and a flare keeps its burn on its own clock, which SlowMo
+	// cannot stretch from outside; so the flare slows itself, as RSQ Grenade's thrown grenade does (thrown.zs Slow): it
+	// asks SlowMo for the world's speed by name (RSQSM_Service "scale", permille; no link, 1 without it) and runs its
+	// flight (speed x w, gravity x w squared, its tumble and its slide), and its burn (one burn tic per tic of world time)
+	// at it. SlowMo's "your own missiles slow too" (rsqsm_slow_own) off: a flare is yours and stays at full speed.
+	double slowF, baseGrav, burnClk;
+	transient Service smSvc;
+	transient bool smLooked;
+	double WorldW()
+	{
+		if (!smLooked) { smLooked = true; let it = RSQFF_Lookup.Find("RSQSM_Service"); smSvc = it.Next(); }
+		if (!smSvc) return 1.0;
+		let own = RSQFF_CvKeep.Find("rsqsm_slow_own");
+		if (own && !own.GetBool()) return 1.0;
+		int r = smSvc.GetInt("scale", "", 0, 0, null);
+		return (r > 0 && r < 1000) ? clamp(r / 1000.0, 0.05, 1.0) : 1.0;
+	}
+	void Slow()
+	{
+		if (slowF <= 0) { slowF = 1.0; baseGrav = Gravity; }
+		double w = WorldW();
+		if (abs(w - slowF) < 0.0005) return;
+		vel *= w / slowF;
+		Gravity = baseGrav * w * w;
+		if (RSQFF_Fire.Debug()) Console.Printf("RSQFF flare slow t%d: x%.2f (was x%.2f)", level.maptime, w, slowF);
+		slowF = w;
+	}
 
 	Default
 	{
@@ -281,6 +309,7 @@ class RSQFF_Flare : RSQFF_Burner
 
 	override void Tick()
 	{
+		if (!IsFrozen()) Slow();
 		Super.Tick();
 		if (bDestroyed || IsFrozen()) return;
 		age++;
@@ -297,19 +326,23 @@ class RSQFF_Flare : RSQFF_Burner
 		if (bMissile && (!bBOUNCEONWALLS || (grounded && abs(vel.z) < 0.6))) { bMissile = false; hitThisFlight.Clear(); }
 		if (!grounded)
 		{
-			pitch += 3.5;           // RSQ Grenade thrown.zs: about one lazy turn per two seconds
-			roll += 3.5 * 0.43;
+			pitch += 3.5 * slowF;   // RSQ Grenade thrown.zs: about one lazy turn per two seconds
+			roll += 3.5 * 0.43 * slowF;
 		}
 		else
 		{
 			// lying: the burning end a touch up, the short way round; slides to a stop
 			pitch = Normalize180(pitch - Normalize180(pitch + 4) * 0.3);
 			roll = 0;
-			vel.x *= 0.8;
-			vel.y *= 0.8;
+			vel.x *= 1.0 - 0.2 * slowF;
+			vel.y *= 1.0 - 0.2 * slowF;
 			if (vel.xy.Length() < 0.12) { vel.x = 0; vel.y = 0; }
 		}
-		if (!spent) BurnTick();
+		if (!spent)
+		{
+			burnClk += slowF;   // one burn tic per tic of the world's time (Slow)
+			while (burnClk >= 1.0 && !spent) { burnClk -= 1.0; BurnTick(); }
+		}
 		else if (level.maptime - spentAt > HUSK * TICRATE) Destroy();
 	}
 

@@ -14,7 +14,7 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Start a new game, or respawn without the grenade | You are given the grenade (weapon slot 9) and 3 grenades. It is not put in your hand | Grenades: On (default); Start With (default 3) |
 | Pick the grenade from weapon slot 9 | It comes into the hand, ring in. Its own trigger fires nothing: the buttons and hands below are read instead | |
 | Walk over a grenade, or a pack of three, lying in a map | 1 or 3 grenades. You carry 8, or 16 with a backpack | Grenades in Levels: On (default) puts up to 4 singles and 2 packs beside each map's items |
-| Press Quick Grenade (no key is bound until you bind one) or the engine's +user1 button (Brutal Doom's Toss Grenade) | One grenade is thrown from your body along where you look, whatever your hands hold: pin sound after 7 tics, toss sound after 15, out after 17 at 45 units a tic. The next press is taken after 22 tics | Quick Grenade: On (default) |
+| Press Quick Grenade (no key is bound until you bind one), or with BD22 VR Reloaded loaded the engine's +user1 button (its Toss Grenade) | One grenade is thrown from your body along where you look, whatever your hands hold: pin sound after 7 tics, toss sound after 15, out after 17 at 45 units a tic. The next press is taken after 22 tics | Quick Grenade: On (default) |
 | Press Quick Grenade with no grenades left | "No grenades" is shown. Nothing is thrown | Quick Grenade: On (default) |
 | Press Quick Grenade while the grenade in your hand has its pin out | Nothing | |
 | Bring the other hand within 12 cm of the ring on the grenade and press the other hand's primary fire | The ring is taken: a short buzz in the other hand | |
@@ -51,7 +51,7 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Press secondary fire on the grenade hand with the pin in | Nothing: the type stays | Alt Fire Changes Type: Off (default On) |
 | Press secondary fire on the grenade hand with the pin in | Nothing: only the Frag exists | Grenade Types: Frag Only (default All Types) |
 | Hold the squeezed grenade at your mouth | Nothing: only the ring pull takes the pin out | Pin With Your Teeth: Off (default On) |
-| Press Quick Grenade or +user1 | Nothing | Quick Grenade: Off (default On) |
+| Press Quick Grenade or (with BD22 VR Reloaded) +user1 | Nothing | Quick Grenade: Off (default On) |
 | Shoot a thrown grenade | Nothing | Shoot Grenades: Off (default On) |
 | Start a new game | You are given no grenade and none are scattered. A grenade you already carry still works in the hand | Grenades: Off (default On) |
 | Shoot a barrel | Doom's own barrel death, unchanged | Barrels: Off (default On) |
@@ -78,7 +78,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Start With | 3 (0 to 8) | How many grenades you start with in a new game or after dying. |
 | Grenades in Levels | On | Scatters grenades beside each map's items. |
 | **Throwing** | | |
-| Quick Grenade | On | The Toss Grenade key or the Quick Grenade key throws one, as Brutal Doom throws. |
+| Quick Grenade | On | The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws. |
 | Quick Grenade Key | (key) | The key or button that throws a quick grenade. |
 | Pin With Your Teeth | On | Pull the pin by bringing the grenade to your mouth. |
 | Grenade Types | All Types | All Types lets the alt fire cycle every grenade kind; Frag Only keeps the frag alone. |
@@ -86,12 +86,12 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | **Explosions** | | |
 | Barrels | On | Our barrels, with a blink and one of the new explosions; off leaves the stock barrel. |
 | Grenade Explosion | New | The grenade's blast art: the new pixel-art blast or the original; the damage is the same. |
-| Explosion Colour | Normal | The colour of barrel and grenade blasts. |
+| Explosion Colour | Normal | The colour of barrel and grenade blasts (Room Complement needs Glow In The Dark, Kill Colour RSQ Monsters). |
 | Explosion Lights | Full | The light each blast casts: none, one flash, or stepped. |
-| Test and Debug | (page) | Brutal Doom tie-ins, grenade kinds, barrels, blast contexts, throw numbers and the debug log. |
+| Test and Debug | (page) | Brutal Doom tie-ins, grenade kinds, barrels, blast contexts, throw numbers, rows for other mods and the debug log. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. |
 
-<details><summary>RSQ Grenade: Test And Debug (48 rows)</summary>
+<details><summary>RSQ Grenade: Test And Debug (47 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -113,13 +113,8 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Ground Drag | 0.82 (0.3 to 1) | Drag per tic on the floor (1 is ice). |
 | **Shooting** | | |
 | Shot Reach (m) | 0.35 (0.1 to 0.35) | How near a shot must pass a thrown grenade to set it off. |
-| Only in Slow Motion | Off | Thrown grenades can be shot only while the world is slowed. |
-| Faster in Slow Motion | Off | In slow motion a thrown grenade runs faster than the world. |
-| Slow Motion Speed | 0.5 (0 to 1) | How far from the world's speed up to real speed a thrown grenade runs in slow motion. |
-| Skeet Slow Motion | On | Gun Bonsai VR's Skeet Window: its slow motion after a throw. |
 | **Teeth** | | |
 | Mouth Reach (m) | 0.15 (0.05 to 0.3) | How close to your mouth the grenade must come to count as at your mouth. |
-| Again Beyond (m) | 0.71 (0.3 to 1.5) | How far from your mouth it must have been before pulling another pin. |
 | Hold (tics) | 12 (2 to 40) | Tics it must stay at your face. |
 | **Barrels** | | |
 | Barrel Explosion | Random | Which explosion a barrel plays, or a random one each time. |
@@ -139,7 +134,6 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Grenade Sound | Kinetic | The grenade blast's sound set. |
 | Ceiling Fit | All Mods | Keeps explosion art from poking through the ceiling, for this mod or every mod. |
 | BD Launchers | On | Brutal Doom's rocket and grenade launcher shots go off with our blast. |
-| Neon Room Colour | On | The Neon Crescent takes the room's Glow In The Dark colour; off keeps it pink. |
 | Effects Cap | 600 (100 to 2000) | Most explosion effects alive at once; past it a blast shows its first tic only. |
 | **Contexts** | | |
 | Contexts | On | The room changes a blast (the rows below); off, every blast is as in the open. |
@@ -150,6 +144,12 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Liquid Floors | On | On nukage, lava or blood: a crown of drops, waves and a stain. |
 | Chain | On | A barrel set off by another barrel's blast is a link in a chain. |
 | Crowd | On | A blast that kills 3 or more bursts each of them (its slow motion is RSQ SlowMo's). |
+| **With other mods** | | |
+| Only in Slow Motion | Off | Needs RSQ SlowMo: thrown grenades can be shot only while the world is slowed. |
+| Faster in Slow Motion | Off | Needs RSQ SlowMo: in slow motion a thrown grenade runs faster than the world. |
+| Slow Motion Speed | 0.5 (0 to 1) | Needs RSQ SlowMo: how far from the world's speed up to real speed a thrown grenade runs in slow motion. |
+| Skeet Slow Motion | On | Needs RSQ Gun Bonsai VR's Skeet Window: its slow motion after a throw. |
+| Neon Room Colour | On | Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark colour; off keeps it pink. |
 | Debug Log | Off | Logs the pin, fuse, flashes, throw and scatter to the console. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. |
 
@@ -161,7 +161,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Mod | What changes |
 |---|---|
 | RSQ SlowMo | A thrown grenade, its fuse and every blast effect run at the world's slowed speed (a thrown grenade at real speed when SlowMo's own-missiles setting is off). Eight tics after a Quick Grenade leaves, this mod asks SlowMo for 1.5 seconds of slow motion and sends `rsqgn_quickslowmo` so SlowMo's own Quick Grenade row decides. With Gun Bonsai VR's Skeet Window learned it asks the same way after a hand throw and sends `rsqgn_skeetslowmo`. Getting up from SlowMo's DOWN gives one grenade |
-| RSQ Gun Bonsai VR | The grenade levels like a gun: thrown grenades, bomblets and type blasts are credited to it (`claim`). It answers `loaded` with 0, so every grenade type is yours and Freeze, Stun and Flash use this mod's own freeze and stagger. Its grenade upgrades went with its upgrade trees on 2026-11-25 |
+| RSQ Gun Bonsai VR | The grenade levels like a gun: thrown grenades, bomblets and type blasts are credited to it (`claim`). Nothing else is asked of it (its upgrades went 2026-11-25, the reads 2026-12-07): every grenade type is yours and Freeze, Stun and Flash use this mod's own freeze and stagger |
 | RSQ Score | Sticky, Freeze, Stun, Flash, Smoke, Charm, Infight and fire touches are reported to Score. Score can ask a thrown grenade whether its pin was pulled by teeth, whether it was shot in the air, whether an Impact burst on touch, how long it cooked, and which player turned a monster |
 | RSQ VisualRewards | "No grenades" is shown as its toast. When the type changes, the new type's name pops on the grenade in the hand |
 | RSQ Gun Cards | The grenade carries the small off hand card's models. This mod answers the seconds left on a cooking grenade for the card (`fuse.count`, `fuse.amber`) |
@@ -177,7 +177,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 ## Limits
 
 - Out of VR no hand is read: the pin cannot be pulled and the grenade in the hand cannot be thrown. Quick Grenade still works.
-- Buttons read: primary and secondary fire on the grenade hand, primary fire on the other hand, the Quick Grenade key and +user1. No grip, Use button or stick is read.
+- Buttons read: primary and secondary fire on the grenade hand, primary fire on the other hand, the Quick Grenade key and, with BD22 VR Reloaded loaded, +user1. No grip, Use button or stick is read.
 - The other hand's primary fire is still that hand's own trigger: a gun in it fires when you take the ring.
 - With the pin out and no fire held, nothing happens: the spoon only flies when fire on the grenade hand is let go.
 - Nothing catches or bats a thrown grenade back: with no grenade in a hand, the hands are not read at all.

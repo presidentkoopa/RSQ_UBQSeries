@@ -29,7 +29,7 @@
 //     spawn health, at least 10), holds, then fades. With no total the killing hit's own number punches.
 //   - HEADSHOT (Brutal Doom's head hits, read from brutal22test6, measured 11-03: its blood landing above 46 runs ACS
 //     "Head_Shot" -> Thing_Damage2(0, 30, "Head"); head hitboxes pass "head" on): a gold word over a bigger number, a sharp
-//     jolt and gold / white colour cycling. CRIT: a hook only (RSQTHP_DnService "crit").
+//     jolt and gold / white colour cycling. (The CRIT hook, RSQTHP_DnService "crit", that nobody sent went 2026-12-07.)
 //  B PLAYER LEVEL-UP (Gun Bonsai's network event "bonsai-level-up", first argument 0, second the new level -- sent by Gun
 //     Bonsai 0.10.6's PerPlayerStats.Fanfare and by RSQ Gun Bonsai VR's copy of it; read by name, nothing links): a band
 //     across the view, darker at the top and bottom, "LEVEL UP" scrolling across it -- in very fast, slow through the middle
@@ -50,7 +50,7 @@ class RSQTHP_DamNumHandler : EventHandler
 	// ---- this tic's hits, one entry per target (per hit in Shotgun Spray) -------------------------------------------
 	Array<Actor> who;
 	Array<int> amt, cnt, over, typ;
-	Array<bool> hHead, hKill, hCrit;
+	Array<bool> hHead, hKill;
 	Array<double> px, py, pz;
 	Array<Name> types;
 
@@ -86,9 +86,6 @@ class RSQTHP_DamNumHandler : EventHandler
 	Array<int> tFirst, tFirstN, tFirstTic, tLane;
 	Array<RSQTHP_DnNum> tTot;
 
-	// ---- the crit hook (after 2.0) ------------------------------------------------------------------------------------
-	Array<Actor> critWho;
-	Array<int> critTil;
 
 	// ---- gains on you -------------------------------------------------------------------------------------------------
 	Actor gPawn;
@@ -156,7 +153,6 @@ class RSQTHP_DamNumHandler : EventHandler
 		bool killed = a.health <= 0;
 		int ovr = killed ? e.Damage - before : 0;           // how far past zero the killing hit went
 		bool head = IsHead(e);
-		bool crit = CritOn(a);
 		Name ct = e.DamageType;                              // the type that colours it (a weapon set's hit: SetGunType)
 		if (ct == 'None' || ct == 'Normal') { Name st = SetGunType(e.Inflictor, e.DamageSource); if (st != 'None') ct = st; }
 		int ti = types.Find(ct);
@@ -165,13 +161,12 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (i == who.Size())
 		{
 			who.Push(a); amt.Push(0); cnt.Push(0); over.Push(0); typ.Push(0);
-			hHead.Push(false); hKill.Push(false); hCrit.Push(false); px.Push(0); py.Push(0); pz.Push(0);
+			hHead.Push(false); hKill.Push(false); px.Push(0); py.Push(0); pz.Push(0);
 		}
 		amt[i] += lost; cnt[i]++;
 		// the type that names the hit: a head hit's own type ("Head") says nothing of the gun, so the bullet's is kept
 		if (!head || typ[i] == 0 && cnt[i] == 1) typ[i] = ti;
 		if (head) hHead[i] = true;
-		if (crit) hCrit[i] = true;
 		if (killed) { hKill[i] = true; over[i] = max(over[i], ovr); }
 		// WHERE YOU HIT IT (owner 11-03 18:36: "a super tiny 20 appears from where I hit it"): the inflictor's spot -- a
 		// hitscan's puff (the engine hands a bullet's damage over with its puff, a temporary one when none shows), a
@@ -209,24 +204,6 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (!pmo || pmo.Distance3D(inv) > 160) return;
 		pickPos = inv.Pos + (0, 0, max(8.0, inv.Height * 0.5));
 		pickTic = level.maptime;
-	}
-
-	// ---- the crit hook: RSQTHP_DnService "crit" marks a monster's hits for a few tics (nothing is drawn for it yet) ----
-	void MarkCrit(Actor a, int tics)
-	{
-		if (!a) return;
-		int i = critWho.Find(a);
-		if (i == critWho.Size()) { critWho.Push(a); critTil.Push(0); }
-		critTil[i] = level.maptime + max(1, tics);
-	}
-	bool CritOn(Actor a)
-	{
-		for (int i = critWho.Size() - 1; i >= 0; i--)
-		{
-			if (!critWho[i] || critTil[i] < level.maptime) { critWho.Delete(i); critTil.Delete(i); continue; }
-			if (critWho[i] == a) return true;
-		}
-		return false;
 	}
 
 	// ===================================================================================================================
@@ -569,7 +546,7 @@ class RSQTHP_DamNumHandler : EventHandler
 	void ClearPending()
 	{
 		who.Clear(); amt.Clear(); cnt.Clear(); over.Clear(); typ.Clear();
-		hHead.Clear(); hKill.Clear(); hCrit.Clear(); px.Clear(); py.Clear(); pz.Clear();
+		hHead.Clear(); hKill.Clear(); px.Clear(); py.Clear(); pz.Clear();
 		if (types.Size() > 64) types.Clear();
 	}
 
@@ -638,13 +615,13 @@ class RSQTHP_DamNumHandler : EventHandler
 		return n;
 	}
 
-	RSQTHP_DnNum NewHit(Actor a, Vector3 p, int lost, int nh, bool head, bool kill, int ovr, Name dtype, bool crit, int lane)
+	RSQTHP_DnNum NewHit(Actor a, Vector3 p, int lost, int nh, bool head, bool kill, int ovr, Name dtype, int lane)
 	{
 		double full = Full(a);
 		double share = lost / full;
 		let n = NewNum(RSQTHP_DnNum.K_HIT, a, p);
 		n.value = lost; n.nHits = nh;
-		n.head = head; n.crit = crit; n.kill = kill;
+		n.head = head; n.kill = kill;
 		n.size = HitSize(share);
 		n.lane = lane;
 		if (head && headW) { n.size *= 1.35; n.words |= RSQTHP_DnNum.W_HEAD; n.famWord = Pick(headCol); madeHeads++; }
@@ -821,7 +798,7 @@ class RSQTHP_DamNumHandler : EventHandler
 			if (tot && level.maptime - tot.lastHit > CHAIN_GAP) tot = null;
 			if (kill) madeKills++;
 			// the hit's own number, always
-			let n = NewHit(a, p, lost, cnt[i], head, kill && !tot, kill && !tot ? over[i] : 0, dt, hCrit[i], lane);
+			let n = NewHit(a, p, lost, cnt[i], head, kill && !tot, kill && !tot ? over[i] : 0, dt, lane);
 			if (!chain || k < 0) continue;
 			if (!tot && level.maptime - tFirstTic[k] <= CHAIN_GAP && tFirstN[k] > 0)
 			{
@@ -1649,20 +1626,5 @@ class RSQTHP_DamNumHandler : EventHandler
 		ClearPending();
 		nums.Clear();
 		tAct.Clear(); tFirst.Clear(); tFirstN.Clear(); tFirstTic.Clear(); tTot.Clear(); tLane.Clear();
-	}
-}
-
-// For other mods, by name (nothing links): RSQTHP_DnService.
-//   GetInt("crit", "", tics, 0, monster) -> 1: hits on that monster in the next `tics` tics (default 2) are marked as
-//   crits. Nothing is drawn for a crit yet: the CRIT word comes after 2.0, from a rebuilt Critical Shots (owner,
-//   2026-11-03). -1: no Damage Numbers handler.
-class RSQTHP_DnService : Service
-{
-	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
-	{
-		let h = RSQTHP_DamNumHandler.Get();
-		if (!h) return -1;
-		if (request ~== "crit") { h.MarkCrit(Actor(objectArg), intArg > 0 ? intArg : 2); return 1; }
-		return -1;
 	}
 }

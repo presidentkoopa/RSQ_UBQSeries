@@ -1,5 +1,5 @@
 // RSQ Grenade's keys. QUICK GRENADE (owner 2026-11-10): throw one at any time, as Brutal Doom 22's Toss Grenade does
-// (BD22's own key, +user1, works too while RSQ Grenade is in play: hand.zs QuickThrow).
+// (BD22's own key, +user1, works too while RSQ Grenade is in play with BD22 VR Reloaded loaded: hand.zs QuickTick).
 alias rsqgn_quickthrow "netevent rsqgn_quick"
 
 // SLOT 9 (owner 2026-11-16 12:1x, "Yes, put it back in slot 9"). The grenade's Weapon.SlotNumber 9 puts it in slot 9

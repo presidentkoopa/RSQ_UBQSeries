@@ -116,32 +116,7 @@ class RSQWP_Whip : EventHandler
 	int     quiet[NW];           // tics the whip has been quiet (no wind-up, no swing, the tip and hand slow)
 	Vector2 ch[NW];              // the coil's heading (flat, the handle's way): the coil hangs in that vertical plane
 	static RSQWP_Whip Get() { return RSQWP_Whip(EventHandler.Find("RSQWP_Whip")); }
-	// ---- THE GUN BONSAI VR PATCH'S WHIP TREE -----------------------------------------------------------------------
-	// 2026-11-27 (owner: "i want to tone this thing down"): of the patch's whip nodes only LONG THONG still has
-	// something to change here (the thong's length); the nodes of the moves that went are no longer read. Asked by name
-	// once a second (RSQ_MeleeUpgradeService "level", on the weapon's own record); without the patch it is 0.
-	transient int gbTic;
-	transient int gbLong[MAXPLAYERS];
-	void GbRefresh()
-	{
-		if (gbTic > 0 && level.maptime < gbTic && level.maptime >= gbTic - 35) return;
-		gbTic = level.maptime + 35;
-		let svc = RSQWP_Lookup.Find("RSQ_MeleeUpgradeService").Next();
-		// the patch's Unlock RSQ Features off ("loaded" 0, owner 2026-11-22): as without it
-		if (svc && svc.GetInt("loaded") != 1) svc = null;
-		for (int n = 0; n < MAXPLAYERS; n++)
-		{
-			Inventory w = (svc && playeringame[n] && players[n].mo) ? players[n].mo.FindInventory("RSQWP_WhipWeapon") : null;
-			gbLong[n] = w ? max(0, svc.GetInt("level", "LongThong", 0, 0, w)) : 0;
-		}
-	}
-	// LONG THONG: the thong x1.25, 1.5, 1.75 (2.25, 2.7, 3.15 m); every link longer, the same 25
-	static double LongK(Actor pmo)
-	{
-		let w = Get();
-		if (!w || !pmo || !pmo.player) return 1.0;
-		return 1.0 + 0.25 * clamp(w.gbLong[pmo.PlayerNumber()], 0, 3);
-	}
+	// (Gun Bonsai VR's Long Thong read went 2026-12-07: since 2026-11-25 Gun Bonsai VR unlocks nothing, so it was always 0)
 
 	static clearscope Vector3 ToRoom(Vector3 m) { return (m.x, m.y, m.z * RSQWP_Util.PS()); }
 	static clearscope Vector3 ToMap(Vector3 r) { return (r.x, r.y, r.z / RSQWP_Util.PS()); }
@@ -180,7 +155,7 @@ class RSQWP_Whip : EventHandler
 		wby[i] = pmo;
 		wstate[i] = ST_OUT;
 		wage[i] = 0;
-		wlen[i] = WhipLen() * LongK(pmo);     // LONG THONG (Gun Bonsai VR)
+		wlen[i] = WhipLen();
 		wext[i] = 1.0;
 		handSpd[i] = 0; reachTic[i] = 0; baseLen[i] = wlen[i];
 		LsReset(i);                           // lash.zs: the hand that drew it is not a swing or a crack
@@ -300,7 +275,6 @@ class RSQWP_Whip : EventHandler
 	override void WorldTick()
 	{
 		double t0 = MSTimeF();
-		GbRefresh();
 		WorldTick2();
 		tickMs = MSTimeF() - t0;
 		msSum += tickMs; msMax = max(msMax, tickMs); msN++;

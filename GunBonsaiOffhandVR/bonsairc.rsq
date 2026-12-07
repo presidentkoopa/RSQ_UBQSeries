@@ -1,1 +1,9 @@
 # Gun Bonsai VR patch: no upgrades of its own (2026-11-25). Gun Bonsai reads every BONSAIRC.
+#
+# THE SERIES' MELEE WEAPONS COUNT AS MELEE (2026-12-07, owner: Gun Bonsai VR F8). Without a line Gun Bonsai types a
+# weapon by its own +MELEEWEAPON flag, and one that uses no ammo is "wimpy": the ShieldSaw levelled at the wimpy price.
+# Declared MELEE they level at Gun Bonsai's melee price (half the XP a level). Each only when its mod is loaded.
+ifdef UBQS_SaberBase { type UBQS_Saber UBQS_SaberOff: MELEE; }
+ifdef RSQ_Glove { type RSQ_Glove RSQ_GloveOff: MELEE; }
+ifdef RSQWP_WhipWeapon { type RSQWP_WhipWeapon: MELEE; }
+ifdef SSQ_ShieldSaw { type SSQ_ShieldSaw: MELEE; }

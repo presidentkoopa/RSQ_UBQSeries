@@ -147,10 +147,7 @@ class SSQ_Guard : Inventory
 		// plate"): with Gun Bonsai's VR patch loaded the option used to be ignored in favour of the
 		// Broadening upgrade. Double Block Radius on is double, at once; off, Broadening grows it.
 		if (SSQ_Handler.SV('ssq_block_double', 0) > 0.5) return 2.0;
-		let svc = SSQ_Upg.Svc();
-		if (svc && svc.GetInt("loaded") > 0)
-			return 1.0 + 0.2 * clamp(SSQ_Upg.Lv(mo ? mo.FindInventory('SSQ_ShieldSaw') : null, "Broadening"), 0, 5);
-		return 1.0;
+		return 1.0;   // (Gun Bonsai VR's Broadening grew it; it unlocks nothing since 2026-11-25, the read went 2026-12-07)
 	}
 
 	// does the segment A->B pass through the THICK disc (centre C, face n, radius R, half
@@ -942,8 +939,6 @@ class SSQ_Guard : Inventory
 		// WALL SLAM (pick 12): watch where the shove takes it
 		let sh = SSQ_Handler.Get();
 		if (sh) sh.ArmSlam(t, mo.PlayerNumber());
-		// BATTERING RAM (Gun Bonsai): what was bashed is thrown into whatever stands behind it
-		if (upg && t.health > 0) upg.GetInt("ram", "", mo.PlayerNumber(), eff, t);
 	}
 
 	// CHARGE (Gun Bonsai VR patch, GBOVR_TREES.md 4.3 Bash): a bash while you move forward at 2 m/s or more -- the stick,

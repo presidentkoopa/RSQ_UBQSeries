@@ -175,10 +175,11 @@ class SSQ_ScoreService : Service
 	}
 }
 
-// THE GUN BONSAI VR PATCH, asked by name (RSQ_MeleeUpgradeService). This mod names no class of the
-// patch: absent, Svc() is null, every level reads 0, and the ShieldSaw is exactly what it was. Svc() is null too while the
-// patch's Unlock RSQ Features is off ("loaded" 0, owner 2026-11-22): the ShieldSaw is then as without it. Any() is the
-// service whatever that says: the bash's, grind's and returned bullet's XP for the ShieldSaw ("credit.*", "claim").
+// THE GUN BONSAI VR PATCH, asked by name (RSQ_MeleeUpgradeService). Any() is the service: the bash's, grind's and
+// returned bullet's XP for the ShieldSaw ("credit.*", "claim"). ITS UPGRADES ARE NOT READ (2026-12-07, owner: Gun
+// Bonsai VR F6): since 2026-11-25 it unlocks nothing ("loaded" 0, every level 0), so "loaded", "level", "upgrade.num",
+// "head.mps" and "ram" are no longer asked. Lv, On, Num and HeadMps answer what those reads always gave (0, off, the
+// fallback, 0), so every upgrade branch below them stays shut, as it has been since 11-25.
 class SSQ_Upg play
 {
 	static Service Any()
@@ -186,31 +187,10 @@ class SSQ_Upg play
 		let it = SSQ_Lookup.Find("RSQ_MeleeUpgradeService");
 		return it.Next();
 	}
-	static Service Svc()
-	{
-		let s = Any();
-		return (s && s.GetInt("loaded") == 1) ? s : null;
-	}
-	static int Lv(Object who, String upgrade)
-	{
-		if (!who) return 0;
-		let s = Svc();
-		return s ? max(0, s.GetInt("level", upgrade, 0, 0, who)) : 0;
-	}
-	// the patch is loaded: the ShieldSaw tree (GBOVR_TREES.md 4.3) holds what it unlocks
-	static bool On() { return Svc() != null; }
-	// THE SHIELDSAW TREE'S NUMBERS live with the upgrades ("upgrade.num"); fb without the patch
-	static double Num(String what, int lv, double fb)
-	{
-		let s = Svc();
-		return s ? s.GetDouble("upgrade.num", what, lv, 0) : fb;
-	}
-	// how fast the player's head is travelling, m/s (the patch measures it for Lunge); 0 without it
-	static double HeadMps(Actor who)
-	{
-		let s = Svc();
-		return s ? s.GetDouble("head.mps", "", 0, 0, who) : 0;
-	}
+	static int Lv(Object who, String upgrade) { return 0; }
+	static bool On() { return false; }
+	static double Num(String what, int lv, double fb) { return fb; }
+	static double HeadMps(Actor who) { return 0; }
 	// RSQ Score's combo ledger, by name (nothing without it)
 	static void Touch(String id, Actor pawn, Actor victim)
 	{

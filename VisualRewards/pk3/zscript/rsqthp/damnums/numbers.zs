@@ -22,7 +22,7 @@ class RSQTHP_DnNum play
 	int nHits;                  // a hit: how many hits it stands for (pellets in one tic)
 	double bumpT;               // a total: its clock at the last hit (the bounce)
 	int words;
-	bool kill, crit, head;      // crit: the after-2.0 hook (RSQTHP_DnService "crit"); nothing drawn for it yet
+	bool kill, head;
 	int fam;                    // the digits' colour (palette index)
 	int famWord;                // a hit's word (HEADSHOT gold, OVERKILL red)
 	Array<int> ramp;            // a total: its combo colour ramp (4 steps), picked when the chain starts

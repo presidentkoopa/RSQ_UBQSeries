@@ -121,7 +121,7 @@ OptionMenu wr_Options
 	Title "RSQ WHEEL"
 	// wr_wheel_mode is mirrored onto wr_suppress_native_wheel (REMA) as (mode != 2), so Off never
 	// hands back an engine wheel.
-	// tip: Turns the weapon wheel on or off.
+	// tip: Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card.
 	Option "Weapon Wheel",              "wr_wheel_mode",   "wr_WheelMode"
 	// tip: The key that opens and closes the wheel. Choose a card with the trigger.
 	Control "Open Wheel",               "+wr_wheel"    // owner 11-10: one key; the toggles went. 11-27: it opens and closes, the trigger chooses
@@ -299,10 +299,6 @@ OptionMenu wr_Test
 	Slider "Idle Breathing",            "wr_idle",         0.0, 2.0, 0.05, 2
 	// tip: Speed of the idle breathing.
 	Slider "Breathing Speed",           "wr_idle_speed",   0.2, 6.0, 0.1, 1
-	// tip: A weapon below this share of its ammo counts as low.
-	Slider "Low Ammo Below (share)",    "wr_lowammo_frac", 0.0, 0.9, 0.05, 2
-	// tip: Strength of the low ammo pulse.
-	Slider "Low Ammo Pulse",            "wr_lowammo_pulse", 0.0, 1.0, 0.05, 2
 	// tip: How fast the gun model turns on its card (0 holds it still).
 	Slider "Model Turn Speed",          "wr_model_spin",   0.0, 6.0, 0.25, 2
 	// tip: Size of the gun model on its card.

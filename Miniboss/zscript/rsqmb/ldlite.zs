@@ -15,7 +15,8 @@
 //                     LDMonsterInit        RSQMB_LDLMon, an item on the monster instead of an ACS loop a tic per monster
 //                     Draw_Pentagram       RSQMB_LDLPenta, the same circle and star of particles, the same fade
 //                     PlayerCount, LD_*    RSQLDL_Players(); his cvars read in DECORATE (GetCVar), renamed rsqmb_ldl_*
-//                     the compat checks    RSQLDL_Compat: DRLA, Guncaster, Hideous Destructor, as he tested for them
+//                     the compat checks    his DRLA, Guncaster and Hideous Destructor branches are dropped (2026-12-07:
+//                                          tools/gen_ldlite.py nocompat); Shades of Doom's is kept (RSQMB_LDL.Compat(4))
 //   STANDS DOWN     while LegenDoom itself is loaded (its LD_legendarymonsters cvar or its LDPistol class exists): no
 //                   chooser is spawned, so nothing here runs. LegenDoom's own copies of the shared classes are the ones in
 //                   use then (the engine keeps the first definition and renames ours with a warning: "Tried to define class
@@ -41,15 +42,10 @@ class RSQMB_LDL play
 	static int CI(String n, int d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : d; }
 	static double CF(String n, double d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Has(String n) { class<Actor> c = n; return c != null; }
-	// another mod's item, by name (Hideous Destructor's, when it is loaded)
-	static void GiveBy(Actor o, String n, int amt) { class<Inventory> c = n; if (c) o.GiveInventory(c, amt); }
-	// his compat checks (he spawned one of each mod's actors to see if it existed): 1 DRLA, 2 Guncaster, 3 Hideous
-	// Destructor, 4 Shades of Doom
+	// his compat check (he spawned one of a mod's actors to see if it existed), the one kept: 4 Shades of Doom. (1 DRLA,
+	// 2 Guncaster and 3 Hideous Destructor went 2026-12-07 with their branches.)
 	static int Compat(int w)
 	{
-		if (w == 1) return Has("RLArsenalThingo") ? 1 : 0;
-		if (w == 2) return Has("GnuCustard") ? 1 : 0;
-		if (w == 3) return Has("HDDebris") ? 1 : 0;
 		if (w == 4) return Has("DeadCyanZombieman2") ? 1 : 0;
 		return 0;
 	}
@@ -61,7 +57,6 @@ class RSQMB_LDL play
 class RSQMB_LDLFn : CustomInventory
 {
 	action int RSQLDL_Players() { return RSQMB_LDL.Players(); }
-	action int RSQLDL_Compat(int w) { return RSQMB_LDL.Compat(w); }
 	action void RSQLDL_Init()
 	{
 		if (!self.FindInventory("RSQMB_LDLMon")) self.GiveInventoryType("RSQMB_LDLMon");
@@ -71,7 +66,6 @@ class RSQMB_LDLFn : CustomInventory
 		let p = RSQMB_LDLPenta(Actor.Spawn("RSQMB_LDLPenta", self.pos, ALLOW_REPLACE));
 		if (p) { p.rad = diam; p.col = (r << 16) | (g << 8) | b; }
 	}
-	action void RSQLDL_HDCurser(int m, int d) {}   // his LDLite_HDCurser: Hideous Destructor only (its NecroGhost), not ported
 	// HIS AFTERIMAGE ALTERNATOR, A FIELD (performance, owner 2026-12-03; DECISIONS_2026-11-27 #56; tools/gen_ldlite.py writes
 	// the call). He kept "which shade next" as an item on the monster: JumpIfInventory, then Give (a spawn) or Take, every
 	// tic of an evolved legendary. The monster's RSQMB_LDLMon holds it now: the answer is "had it" and it flips, as before.
@@ -111,8 +105,6 @@ class RSQMB_LDLFn : CustomInventory
 class RSQMB_LDLHax : Actor
 {
 	action int RSQLDL_Players() { return RSQMB_LDL.Players(); }
-	action int RSQLDL_Compat(int w) { return RSQMB_LDL.Compat(w); }
-	action void RSQLDL_HDCurser(int m, int d) {}   // his LDLite_HDCurser: Hideous Destructor only (its NecroGhost), not ported
 }
 
 // his LDMonsterInit, on the monster
@@ -137,7 +129,6 @@ class RSQMB_LDLMon : Inventory
 			// his integer sums: a 300 cvar is x3
 			if (o.bBOSS) spawnHp *= RSQMB_LDL.CI("rsqmb_ldl_legendaryhealthboss", 200) / 100;
 			else spawnHp *= RSQMB_LDL.CI("rsqmb_ldl_legendaryhealth", 300) / 100;
-			if (RSQMB_LDL.Compat(3)) RSQMB_LDL.GiveBy(o, "HDLDLInit", spawnHp);
 			o.health = spawnHp;
 		}
 	}
@@ -186,7 +177,6 @@ class RSQMB_LDLMon : Inventory
 		if (evolved) MakerRun(o);
 		else if (hp > 0 && hp <= spawnHp / 2)
 		{
-			if (RSQMB_LDL.Compat(3)) RSQMB_LDL.GiveBy(o, "HDLDLLegendarify", 1);
 			o.health = spawnHp;
 			if (o.bBOSS) { o.GiveInventory("LDLegendaryMonsterBossStatBoost", 1); o.DamageMultiply = RSQMB_LDL.CF("rsqmb_ldl_legendarydamageboss", 1.5); }
 			else { o.GiveInventory("LDLegendaryMonsterStatBoost", 1); o.DamageMultiply = RSQMB_LDL.CF("rsqmb_ldl_legendarydamage", 2.0); }

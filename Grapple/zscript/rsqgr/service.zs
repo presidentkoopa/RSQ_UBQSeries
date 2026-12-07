@@ -33,7 +33,7 @@
 //   ledge.snap, ledge.land, ledge.fail      the fling brought your feet to a lip: the quick snap up onto it started; you
 //                                           are on top; it was stopped (left to physics)
 //   ledge.blocked                           a lip reached with no room (low ceiling, a thing on the spot): no snap
-//   bite.light / bite.heavy                 a monster bitten (a human or imp, or any other): either way you fly to it
+//   bite.monster                            a monster bitten: you fly to it (was bite.light / bite.heavy until 2026-12-07)
 //   kick / kick.kill                        you arrived: the kick (kick.kill: the kick killed it)
 //   airspike, spike.land                    in the air, during the fly-to or right after the kick, both hands down: it is
 //                                           spiked; it hit the floor (Neon Crescent, Grapple-Slam). Back 2026-11-27 (owner:

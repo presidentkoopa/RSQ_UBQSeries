@@ -67,7 +67,6 @@ nosave bool   rsqmb_boss_rewards   = true;  // RSQ VisualRewards' Kill Rewards: 
 nosave bool   rsqmb_boss_ldhealth  = true;  // made legendary by Miniboss: the HIGHER of LegenDoom's boss and normal legendary health
 nosave bool   rsqmb_boss_roar      = false; // its sight and death sounds at full volume across the map (FULLVOLSEE / FULLVOLDEATH)
 nosave bool   rsqmb_boss_nomorph   = false; // can't be morphed (DONTMORPH)
-nosave bool   rsqmb_boss_noyank    = true;  // RSQ Grapple's and RSQ Whip's yank / throw refuse it (the line pulls you to it, as a boss)
 nosave bool   rsqmb_boss_noheadlock = true; // RSQ Melee's headlock refuses it
 user   bool   rsqmb_fx            = true;   // the original Minibosses!' art: the thrall links and markers, the FIRE ring, the bursts (off: hidden)
 // BOSS EFFECTS (owner 2026-11-22: "the arrival of the miniboss and its thralls, the legendoom lighting effect and some of the
@@ -198,12 +197,9 @@ nosave float  rsqmb_big_guard_secs  = 20.0;   // ...the shield drops after this 
 nosave bool   rsqmb_big_bodies      = true;   // the Black Knight's lives are his bodies (wraith, shadow); each Big Boss's life its own phase
 nosave bool   rsqmb_big_card        = true;   // the Big Boss arrival card (WEAK POINT, the name plate) before it drops in
 nosave float  rsqmb_big_card_secs   = 3.3;    // ...how long it shows (the landing waits as long)
-nosave bool   rsqmb_ss_penta        = true;   // the Obsidian Tyrant's third life (Supersmith) plants pentagrams to heal
-nosave float  rsqmb_ss_penta_secs   = 15.0;   // ...one every this many seconds between wind-ups
-nosave int    rsqmb_ss_penta_hp     = 400;    // ...each with this health (shoot it down)
-nosave int    rsqmb_ss_count        = 3;      // ...CRITICAL TARGET!'s countdown (s)
-nosave float  rsqmb_ss_heal_pct     = 4.0;    // ...it heals this % of its life a second standing on it
-nosave float  rsqmb_ss_plus_speed   = 1.35;   // SUPERSMITH+ (the countdown ran out): this much faster until its next EXPOSED!
+// (Supersmith's six settings, rsqmb_ss_penta / _penta_secs / _penta_hp / _count / _heal_pct / _plus_speed, went 2026-12-07 with
+// their rows: since the kits (2026-11-25) no Big Boss reaches the personality that plants pentagrams; bigacts.zs keeps the
+// code on its built-in numbers)
 // THE VR FINISHER (vrfinish.zs; owner 2026-11-23: "VR finisher"; code only, not run)
 nosave bool   rsqmb_vrfin           = true;   // a melee strike on a staggered monster finishes it, anywhere
 nosave bool   rsqmb_vrfin_guard     = true;   // BD22's fatality / stealth kill / execution scenes never start (the body is gibbed instead)

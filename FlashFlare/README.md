@@ -77,16 +77,18 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Show Hand | On | Draws the hand holding the flare or the flashlight. |
 | Start With | 2 (0 to 24) | Flares you start a game with, and after dying. |
 | Boxes in Levels | On | Boxes of six flares lie beside a map's items. |
+| Shoot Out Flares | Off | A dropped or thrown flare is put out by a shot. |
 | **Flashlight** | | |
 | Flashlight | On | Turns the flashlight on the clip on or off. |
 | Show Flashlight | On | The flashlight hangs on its clip while it is not in your hand. |
 | Beam Size | Medium | How wide the beam is. |
 | Beam Colour | Warm White | The beam's colour, or a random one of the six each time it is switched on. |
 | Battery Never Drains | Off | The battery never drains and no meter shows. |
+| Bones Drop Battery Bits | Off | Legion of Bones kills drop battery bits (needs RSQ VisualRewards). |
 | Test and Debug | (page) | Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log. |
 | Reset All | (button) | Puts every RSQ FnF setting back to its default. |
 
-<details><summary>RSQ Fnf: Test And Debug (36 rows)</summary>
+<details><summary>RSQ Fnf: Test And Debug (34 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -95,7 +97,6 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Sparks | On | Sparks fly off the burning end. |
 | Smoke | Off | A thin smoke trail behind a flare. |
 | Sounds | On | Every FnF sound: the strike, the crackle, the burn-out, the bounce, the take and the click. |
-| Shoot Out Flares | Off | A dropped or thrown flare is put out by a shot. |
 | Boosted Ignite (%) | 25 (0 to 100) | Boosted monsters (legendaries, champions) burn only below this share of their health. |
 | **Supply** | | |
 | Boxes a Map | 2 (0 to 8) | At most this many flare boxes a map. |
@@ -107,7 +108,6 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Beam Hotspot | Off | A soft spot where the beam lands. |
 | Show Cone | On | Shows the visible tapered cone and its dust; off, the light alone. |
 | Battery (min) | 3 (0 to 60) | Minutes of light from a full battery (0 never drains). |
-| Bones Drop Battery Bits | Off | Legion of Bones kills drop battery bits. |
 | Beam Look | FnF | The beam's look: FnF's own, or DarkDoomZ's flashlight types. |
 | DarkDoomZ Beam Type | Halogen | Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone. |
 | DarkDoomZ Spill Light | On | Under the DarkDoomZ look, a spill light beside the beam light. |
@@ -146,7 +146,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | RSQ Gun Cards | This mod answers its questions for the off hand's card: flare lit or unlit and the flares left; flashlight on or off and the battery |
 | RSQ VisualRewards | "No flares left" is shown as its toast. Its battery bits are what Bones Drop Battery Bits drops, and each one picked up asks this mod to add 15% charge |
 | RSQ Wheel | A card for the flare or the flashlight shows the Wheel's own icon for it (the Wheel's code, by class name); this mod carries the same two icons |
-| RSQ SlowMo | A monster's burn runs at the world's slowed speed: its 5 seconds, its damage and its flames |
+| RSQ SlowMo | A monster's burn runs at the world's slowed speed: its 5 seconds, its damage and its flames. A thrown or dropped flare slows with the world too: its flight, fall, tumble and slide, and its burn time (it asks "scale"; with SlowMo's own-missiles setting off it stays at full speed) |
 | BD22 VR Reloaded | When the flare or flashlight leaves the off hand and it held nothing before, the off hand gets that pack's empty hands (RSQ_Hands) back. The hand drawn round the flare and the flashlight is that pack's hand mesh, placed as it places its off hand. The trigger is also read from the command before that pack's off hand can clear it. This mod's code never reads or replaces Brutal Doom's own flashlight or its key |
 | Brutal Doom | A thrown flare's hit is Fire damage and sets small monsters burning (see How to play). Without it a flare never burns a monster |
 | LegenDoom, Champions | A legendary or a champion burns only under Boosted Ignite (default 25%) of its health, and drops 3 battery bits when it is a Legion of Bones monster |
@@ -171,7 +171,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 - A thrown flare's upward angle is not capped.
 - The beam is placed 35 times a second from the hand, ahead of it by the hand's last move and turn (the cone a whole step, drawn smoothly between steps; the light half a step, and it jumps from step to step). A hand that stops or turns back sharply is overshot for one step.
 - The battery refills by itself while the flashlight is off; there is no battery pickup in this mod.
-- In slow motion this mod asks RSQ SlowMo for the world's speed only for a monster's burn. A flare's own burn clock counts one tic every tic.
+- In slow motion the flare in your hand burns at full speed; only a thrown or dropped flare and a monster's burn slow.
 - In a network game the clip of every other player is drawn at your own clip settings.
 - One spot light for each flashlight (two under the DarkDoomZ look with the spill light), and one point light for each flare, none with a shadow map.
 

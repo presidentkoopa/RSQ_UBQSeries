@@ -310,27 +310,6 @@ class RS_ScoreHandler : EventHandler
 		}
 	}
 
-	// ------------------------------------------------------- Switcharoo entry
-	//
-	// The replacement for Dakka_Switcharoo, and the same contract: a weapon calls it
-	// from its own fire state with its slot and which trigger fired. Slots are 0..8
-	// and fire modes 0..2, and anything outside is ignored.
-	//
-	//   RS_ScoreHandler.Switcharoo(self, 2, 0);   // slot 2, primary
-	//
-	// Called from a projectile rather than the player, it takes one hop to that
-	// projectile's shooter, exactly as SetActivatorToTarget did there.
-	static void Switcharoo(Actor who, int slot, int firemode)
-	{
-		if (!who) { return; }
-
-		if (!who.player && who.target) { who = who.target; }
-		if (!who || !who.player) { return; }
-
-		let tr = GetTracker(who);
-		if (tr) { tr.RecordFire(slot, firemode); }
-	}
-
 	override void PlayerRespawned(PlayerEvent e)
 	{
 		GiveTracker(e.PlayerNumber);

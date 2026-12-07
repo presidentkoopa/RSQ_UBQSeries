@@ -15,11 +15,8 @@
 
 class RS_ScoreTracker : Inventory
 {
-	// The original's shape, kept: nine weapon slots, three fire modes. A caller
-	// passing anything outside those bounds is ignored, as it was there.
-	const SCOREWEPS      = 9;
+	// The original's three fire modes (0 main, 1 the off hand's, 2 alt fire)
 	const SCOREFIREMODES = 3;
-	const S_SCRAPPER     = 1;   // the signature slot, as in the original
 
 	// ---- the two scores ----------------------------------------------------
 	// SCORE is progress toward the map's reward threshold.
@@ -142,18 +139,6 @@ class RS_ScoreTracker : Inventory
 	bool   airTracking;
 
 	// ---- Switcharoo -------------------------------------------------------
-	// PlayerWeapons_LastFired, flattened: slot * SCOREFIREMODES + mode holds the tic
-	// that slot/mode last fired on.
-	//
-	// WRITTEN ONLY BY AN EXPLICIT CALL, exactly as the original was: its weapons each
-	// called Dakka_Switcharoo(slot, firemode) from their own fire states, and
-	// SMult_WeaponSwitch returned 0 for any player class that did not update it.
-	// Watching the attack buttons instead looks equivalent and is not -- it fires on
-	// a trigger press rather than on a shot, and it cannot tell a burst from a tap.
-	// So the slot path stays unused (no weapon calls RS_ScoreHandler.Switcharoo()); since 11-08 the guns are heard off
-	// the blows instead (NoteFire, below), which is what feeds Switcharoo now.
-	private int lastFired[27];   // SCOREWEPS * SCOREFIREMODES
-
 	// SWITCHAROO'S EARS (11-03, sheet D3): no weapon in BD22 VR Reloaded calls the old door, so the fire is read off
 	// the blow the ledger hears (combo.zs WorldThingDamaged): the gun that fired (the class in the hand that fired, or
 	// the missile's own) and which trigger (0 main, 1 the off hand's, 2 alt fire). The last sixteen, newest last; a
@@ -283,7 +268,6 @@ class RS_ScoreTracker : Inventory
 		colourMask = 0; rainbowPaid = 0;   // Rainbow: in one map
 		armWep.Clear(); armTic.Clear();
 		// Switcharoo's fire record
-		for (int i = 0; i < SCOREWEPS * SCOREFIREMODES; i++) lastFired[i] = 0;
 		fireWep.Clear(); fireMode.Clear(); fireTic.Clear();
 		// the HUD's moments
 		flashTic = 0;
@@ -387,18 +371,8 @@ class RS_ScoreTracker : Inventory
 
 	// ---------------------------------------------------------- Switcharoo
 
-	// Dakka_Switcharoo: lastFired[slot][mode] = Timer() + 1, with the same bounds
-	// check and the same silent ignore outside them.
-	void RecordFire(int slot, int firemode)
-	{
-		if (slot < 0 || slot >= SCOREWEPS) { return; }
-		if (firemode < 0 || firemode >= SCOREFIREMODES) { return; }
-
-		lastFired[slot * SCOREFIREMODES + firemode] = level.maptime + 1;
-	}
-
-	// SMult_WeaponSwitch's counting half: how many slots, and how many fire modes,
-	// fired at or after `cutoff`. A slot counts once however many of its modes fired.
+	// SMult_WeaponSwitch's counting half: how many guns, and how many fire modes,
+	// fired at or after `cutoff` (heard off the blows, NoteFire). A gun counts once however many of its modes fired.
 	void CountRecentFire(int cutoff, out int weapons, out int modes)
 	{
 		weapons = 0;
@@ -406,25 +380,6 @@ class RS_ScoreTracker : Inventory
 
 		Array<int> modeUsed;
 		modeUsed.Resize(SCOREFIREMODES);
-
-		for (int s = 0; s < SCOREWEPS; s++)
-		{
-			bool used = false;
-
-			for (int f = 0; f < SCOREFIREMODES; f++)
-			{
-				int t = lastFired[s * SCOREFIREMODES + f];
-				if (t == 0) { continue; }
-
-				if (cutoff <= t)
-				{
-					used = true;
-					modeUsed[f] = 1;
-				}
-			}
-
-			if (used) { weapons += 1; }
-		}
 
 		// the guns heard off the blows (NoteFire): distinct guns, distinct triggers, at or after the cutoff
 		Array<String> guns;
@@ -436,34 +391,12 @@ class RS_ScoreTracker : Inventory
 			if (!had) guns.Push(fireWep[k]);
 			if (fireMode[k] >= 0 && fireMode[k] < SCOREFIREMODES) modeUsed[fireMode[k]] = 1;
 		}
-		weapons += guns.Size();
+		weapons = guns.Size();
 
 		for (int f = 0; f < SCOREFIREMODES; f++)
 		{
 			if (modeUsed[f] != 0) { modes += 1; }
 		}
-	}
-
-	// SMult_Scrapping's fallback half: the slot that fired most recently, or -1.
-	int LatestFiredSlot() const
-	{
-		int best = -1;
-		int bestSlot = -1;
-
-		for (int s = 0; s < SCOREWEPS; s++)
-		{
-			for (int f = 0; f < SCOREFIREMODES; f++)
-			{
-				int t = lastFired[s * SCOREFIREMODES + f];
-				if (t > best)
-				{
-					best     = t;
-					bestSlot = s;
-				}
-			}
-		}
-
-		return bestSlot;
 	}
 
 	// -------------------------------------------------------- untouchable

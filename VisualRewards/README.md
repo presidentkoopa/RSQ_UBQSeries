@@ -200,15 +200,14 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 
 | Mod | What changes |
 |---|---|
-| (this mod answers) `RSQVR_Service` | Play: "loaded", "kr.loaded", "kr.on", "helper", "kr.battery", "burst.ammo", "scene.push", "scene.pop", "banner", "toast", "beam", "word", "word.hold", "word.clear", "pop", "worldword". UI: "loaded", "banner.lives", "invbar.bottom" |
-| (this mod answers) `RSQTHP_DnService` | "crit": marks a monster's hits as crits for a few tics. Nothing is drawn for a crit |
+| (this mod answers) `RSQVR_Service` | Play: "loaded", "kr.battery", "burst.ammo", "scene.push", "scene.pop", "banner", "toast", "beam", "word", "word.hold", "word.clear", "pop", "worldword". UI: "loaded", "banner.lives", "invbar.bottom" |
 | (this mod answers) `RSQVR_RSQDownJoin` | RSQ SlowMo's DOWN tells it "down.target" (that monster's bar is made and kept up), "down.time", "down.revenge", "down.up" |
 | RSQ Score | Asks "banner" (+1UP), "toast", "worldword" (1UP), "banner.lives" (its lives row: the new face waits for the +1UP badge) and "invbar.bottom" (its combo rows go under the invulnerability bar). Gold bits drop only with Score loaded and bank there; the invulnerability bar sits under Score's bar. With Reward Words World its 1UP word also brings a 1UP! toast |
 | RSQ SlowMo | Asks "banner" (REVIVE), "toast", "scene.push" / "scene.pop" (DOWN's music), "word.hold" / "word.clear"; its DOWN target's bar stays up; numbers follow its slow motion; bits from a DOWN kill bank in its plate; Level-Up Slow Motion sends it `rsm_pulse`. With Reward Words World its REVIVE banner is not shown, but its numbers go into the REVIVE! toast |
 | RSQ Miniboss | Asks "burst.ammo" (6 ammo bits each time a Boss loses a life), "beam", "word", "word.hold", "word.clear", "pop", "worldword", "banner" (BOSS INCOMING! with its siren, BOSS DEFEATED!, BOSS WINS!, the BIG BOSS ones), "toast", "scene.push" / "scene.pop" (the Bossfight track). Its Boss wears a crown with tier pips over its bar, a thrall a chain link. A Boss counts as a boss for bits; a thrall drops no health bits; Boss Effects Light halves beam sparks |
 | RSQ Gun Bonsai VR | Its "bonsai-level-up" event shows LEVEL UP!. `RSQGB_Service` names the gun and its hand. Kill Rewards asks it nothing: bits are the same with or without it |
 | RSQ Gun Cards | Its small card of that hand stands down while the gun's level card shows ("levelcard"; only with Reward Words HUD or Both). Steel bits need its Weapon Condition and repair through it. Ammo gains on the wrist fade into its own +N. Asks "toast" |
-| RSQ Grapple | Hooked and stunned marks beside the bar. Asks "worldword" |
+| RSQ Grapple | Asks "worldword" |
 | UltraBadassShieldSaw | Locked mark beside the bar |
 | UltraBadassQuestSaber | Gripped mark beside the bar |
 | RSQ Whip, RSQ Gun Bonsai VR (any `RSQTHP_Marker` service) | Asked for whipped, hooked, stunned, locked and gripped: the Whip's whipped mark, Gun Bonsai VR's stunned mark |

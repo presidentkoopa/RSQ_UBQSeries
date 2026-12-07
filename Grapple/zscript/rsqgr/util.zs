@@ -174,82 +174,15 @@ class RSQGR_Util
 		return s.GetInt(req, text, rgb, arg, who);
 	}
 
-	// RSQ MINIBOSS: wants this monster treated as a boss for "yank" (Can't Be Yanked). Cheap first: its ward, by name.
-	static play bool MinibossAs(Actor v, String sys)
-	{
-		String wn = "RSQMB_Ward";
-		class<Inventory> wc = wn;
-		if (!v || !wc || !v.FindInventory(wc)) return false;
-		let sv = Svc("RSQMB_Service");
-		return sv && sv.GetInt("bossfor", sys, 0, 0, v) == 1;
-	}
-	// a GUARDED miniboss: its shield is up (a thrall stands) or it is invulnerable after a lost life
+	// a GUARDED miniboss: it is invulnerable (its arrival, or after a lost life). (Its old "shielded" was always 0 since
+	// RSQ Miniboss cut its damage instead, 2026-11-17; the ask went 2026-12-07.)
 	static play bool MinibossGuarded(Actor v)
 	{
 		String wn = "RSQMB_Ward";
 		class<Inventory> wc = wn;
 		if (!v || !wc || !v.FindInventory(wc)) return false;
 		let sv = Svc("RSQMB_Service");
-		return sv && (sv.GetInt("shielded", "", 0, 0, v) == 1 || sv.GetInt("invulnerable", "", 0, 0, v) == 1);
-	}
-
-	// HEAVY (the OG rule, owner 2026-11-13): a boss, a dormant monster, or a miniboss with RSQ Miniboss's Can't Be Yanked
-	// -- and (owner 2026-11-13 01:xx) "BARONS ARE ALWAYS HEAVY". Heavy: you go to it. Light: it comes to you.
-	// ONLY HUMANS AND IMPS COME TO YOU (owner 2026-11-24 14:35: "i want to kick everyone unless i pull towards me and we can
-	// only pull humanoids and imps"). Heavy now means "not one of those": every other monster is a kick, whatever its
-	// mass (Kick Mass, 11-23, is gone with this). A boss, a dormant one, a Baron and a miniboss with Can't Be Yanked stay
-	// heavy as before, even a human-shaped one.
-	static play bool Heavy(Actor v)
-	{
-		return v.bBOSS || v.bDORMANT || Baron(v) || MinibossAs(v, "yank") || !Pullable(v);
-	}
-
-	// A HUMAN OR AN IMP (Doom's, Brutal Doom's, XMVE's and RSQ Monsters'): the class is, is built on, or stands in for (its replacee: Brutal Doom's and the packs' own
-	// zombies and imps replace Doom's) a zombieman, shotgun guy, chaingunner, SS or imp; or, for a pack's own new monster
-	// that replaces nothing (XMVE's Labgal ...), a small walker: no taller than a marine-and-a-bit (64), no heavier than
-	// 150, not a flyer (a lost soul is small but no human).
-	static clearscope bool ClassIs(class<Object> c, class<Object> k)
-	{
-		for (; c; c = c.GetParentClass()) if (c == k) return true;
-		return false;
-	}
-	static play bool Pullable(Actor v)
-	{
-		if (!v) return false;
-		static const Name KIN[] = { 'ZombieMan', 'ShotgunGuy', 'ChaingunGuy', 'WolfensteinSS', 'DoomImp' };
-		class<Actor> rep = Actor.GetReplacee(v.GetClass());
-		for (int i = 0; i < KIN.Size(); i++)
-		{
-			class<Actor> k = KIN[i];
-			if (!k) continue;
-			if (ClassIs(v.GetClass(), k) || ClassIs(rep, k)) return true;
-		}
-		// RSQ MONSTERS' and the packs' own Actor-based ones say what they are by species ("Zombie", "Imp" in RSQ Monsters)
-		// or by name (a "...Zombie..." class)
-		Name sp = v.Species;
-		if (sp == 'Zombie' || sp == 'Imp' || sp == 'ZombieMan' || sp == 'ShotgunGuy' || sp == 'ChaingunGuy' || sp == 'DoomImp' || sp == 'WolfensteinSS') return true;
-		String cn = v.GetClassName();
-		if (cn.MakeLower().IndexOf("zombie") >= 0) return true;
-		if (v.bFLOAT || v.bNOGRAVITY) return false;
-		return v.Height <= 64 && v.Mass <= 150;
-	}
-
-	// A BARON OF HELL, any of them: the class is a BaronOfHell (Doom's, Brutal Doom's BaronofHell2 and what is built on
-	// it, XMVE's Cyberbaron / Bruiser / Pyro / Belphegor, RSQ Monsters' RS_CommonBaron ...), or its species is
-	// BaronOfHell (RSQ Monsters' Actor-based RS_ barons: RS_BrownBaron2, RS_RedBaron1 ... all say Species "BaronOfHell").
-	// HELL KNIGHTS STAY BY MASS (owner): Doom's HellKnight is itself built on BaronOfHell and shares its species (an
-	// unset species is the class under Actor), and RSQ Monsters' RS_*HK* knights say Species "BaronOfHell" too, so a
-	// knight -- anything built on HellKnight, or with "Knight" or an RS_ "HK" in its class name -- is never a Baron here.
-	static play bool Baron(Actor v)
-	{
-		if (!v || !v.bIsMonster) return false;
-		if (v is "HellKnight") return false;
-		String n = v.GetClassName();
-		String low = n.MakeLower();
-		if (low.IndexOf("knight") >= 0) return false;
-		if (low.Left(3) == "rs_" && n.IndexOf("HK") >= 0) return false;
-		if (v is "BaronOfHell") return true;
-		return v.Species == 'BaronOfHell' || v.GetSpecies() == 'BaronOfHell';
+		return sv && sv.GetInt("invulnerable", "", 0, 0, v) == 1;
 	}
 
 	// a thing the claw may bite, and the aim assist may snap to

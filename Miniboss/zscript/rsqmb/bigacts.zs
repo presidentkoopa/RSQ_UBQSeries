@@ -23,7 +23,9 @@
 //                   again. The countdown runs out with it standing: SUPERSMITH+ (owner 11:57): faster (x
 //                   rsqmb_ss_plus_speed, 1.35) and its next big attack has more slams (two more rings, five more lines of
 //                   fire), until its next EXPOSED! (the speed ends as that wind-up starts; the slams are that wind-up's
-//                   attack). Never planted within 4 s of a wind-up.
+//                   attack). Never planted within 4 s of a wind-up. UNREACHED since the kits (2026-11-25): every Big Boss
+//                   has a kit, so none has the Tyrant personality; its six settings and rows went 2026-12-07 (the names
+//                   below fall back to the numbers given here).
 //   BENELLUS' FOUR GHOST GUNS  act 3, ANGRIER (BIG_BOSS.md 15): four ghost guns, two of them behind you (telegraph.zs
 //                   MakeWeakPoints / Place, the field RSQMB_WeakPoint.back). Missed, all four fire.
 // Every number a cvar with a menu row (CVARINFO.txt / MENUDEF.txt, "Big Boss EXPOSED!").

@@ -49,7 +49,6 @@ class RS_RosterSeed play
 class RS_Roster play
 {
 	static int Ask(String req, Actor v, int arg = 0) { return v ? RS_Svc.Int(RS_Svc.MONSTERS, req, arg, v) : -1; }
-	static int SetOf(Actor v) { return Ask("set", v); }    // 1 CH, -1 not the roster
 	static int Tier(Actor v) { return Ask("tier", v); }   // 1..13 (RSQ Monsters' ladder, strength order since 11-11), -1
 	static bool EX(Actor v)  { return Ask("ex", v) == 1; }
 

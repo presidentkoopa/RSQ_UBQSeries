@@ -58,6 +58,8 @@ class wr_Watch : EventHandler
 		// RSQ Gun Cards' watch card replaces this one when that mod is loaded and its watch card is on
 		let gcw = CVar.FindCVar("rsqgc_watch");
 		if (gcw && gcw.GetInt() > 0) { hide(); return; }
+		// WEAPON WHEEL OFF stops the wrist card too (2026-12-07, owner: Wheel F10)
+		if (cv("wr_wheel_mode", 1) == 0) { hide(); return; }
 		let rig = wr_Rig.Get();
 		bool ringUp = rig && rig.IsOpen();
 		int dwell = int(cv("wr_watch_dwell", 8));

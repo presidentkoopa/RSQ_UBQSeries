@@ -6,8 +6,9 @@
 // critical system and credit both"; "Random only"; "monsters cannot crit player, this game is dangerous enough with our
 // monster tiers".
 //
-// HOW A CRIT HAPPENS: cyber_c001's RANDOMCRITS. Each player shot rolls the player's crit chance when it is fired
-// (RandomCrits' player default, 0.15) and a shot that rolls a crit flies in RandomCrits' crit colour (its translations and
+// HOW A CRIT HAPPENS: cyber_c001's RANDOMCRITS. Each player shot rolls the player's crit chance once (RandomCrits' player
+// default, 0.15): a projectile or a BD22 VR round when it spawns, a plain hitscan when it lands (below). A projectile or
+// round that rolls a crit flies in RandomCrits' crit colour (its translations and
 // colour list; Score's default is its Cyan, owner 11-17). RandomCrits' TF2 sounds, its enemy crits and its chance boosts
 // are NOT ported.
 //   - A real projectile (bMISSILE, spawned with a player as its target) rolls in WorldThingSpawned, as RandomCrits does,

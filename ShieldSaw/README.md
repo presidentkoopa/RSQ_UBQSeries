@@ -90,18 +90,18 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | **Shield** | | |
 | Offhand Weapon Cycle | Off | Next and Previous Offhand Weapon reach the shield too. |
 | **Block** | | |
-| Block While Holstered | Off | A shield mounted on your shoulder still blocks (with Gun Bonsai VR, its Back Plate upgrade unlocks this). |
+| Block While Holstered | Off | A shield mounted on your shoulder still blocks. |
 | Double Block Size | Off | The blocking plate is twice as wide; the shield you see is unchanged. |
 | Turned Shots Go | Mirror Swing | Where a turned shot goes: the shooter, where you look, mirrored off the face, or mirrored and steered by your swing. |
 | Turn Shots Early | On | Turns shots that cross the plate before they reach you, not only ones that would hit. |
 | Muzzle Block | On | Stops bullets at the muzzle when their line crosses the plate. |
 | Return Bullets | On | A stopped bullet goes back out, aimed as Turned Shots Go says. |
-| Perfect Block Slow Motion | Off | A perfect block slows the world for a moment (with Gun Bonsai VR, its Shield Wall upgrade unlocks this). |
+| Perfect Block Slow Motion | Off | A perfect block slows the world for a moment. |
 | Saber Over Shield | On | A blade resting across the shield in front of your face braces it, widening the block. |
 | Blocked Melee | Stun Shove | What a blocked melee attack does to the attacker. |
 | **Bash** | | |
 | Bash Needs Sight | On | The bash and the grind cannot reach through a wall or a door. |
-| Hit Stop | Off | A bash freezes the moment for a few tics (with Gun Bonsai VR, its Strike True upgrade unlocks this). |
+| Hit Stop | Off | A bash freezes the moment for a few tics. |
 | **Throw** | | |
 | Max Locks | 5 (0 to 5) | How many targets one throw visits. |
 | Hit Tiers | On | Weak monsters are cut in two, middling ones get the disc embedded, big ones a glance. |
@@ -197,7 +197,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Mod | What changes |
 |---|---|
 | RSQ Tactical Rig | The shield can be mounted on the Rig's off shoulder holster (assigned on RSQ Wheel's holster assignment screen; the Rig keeps the assignment). Mounted, the shield away hangs there, no gun can use that holster, and the off hand's grip there draws the shield or puts it back. With Turn With the Rig on, the mounted shield turns with the Rig's body. Without the Rig there is no mount |
-| RSQ Gun Bonsai VR | The ShieldSaw has an upgrade tree there, and each upgrade's level changes a number or adds a move here (Lockstep, Broadening, Shield Size, Bulwark, Rebound, Reflect, Rev Shield, Hungry Blades, Spartan, Charge, Shield Dash, Wall Slam, Battering Ram, Ricochet, Meat Grinder, Hunter's Return, Cleaver, Buzzsaw Return, Wall Bounces). A throw rings 1 monster until Lockstep is learned. Block While Holstered, Perfect Block Slow Motion and Hit Stop are greyed until Back Plate, Shield Wall and Strike True are learned. Bash, grind, disc and returned shot damage is credited to the ShieldSaw |
+| RSQ Gun Bonsai VR | Bash, grind, disc and returned shot damage is credited to the ShieldSaw. Nothing else is asked of it (since 2026-11-25 it unlocks nothing; the upgrade reads went 2026-12-07), so no row is greyed |
 | RSQ SlowMo | With Perfect Block Slow Motion on (default off), a perfect block asks SlowMo for half a second of slow motion |
 | RSQ Score | The bash, the wall slam and the upgrade moves are reported to Score as they land, and Score can ask the ShieldSaw what was blocked, perfectly blocked, turned back, ringed or ground |
 | RSQ Saber | A lit saber in the main hand resting across the shield widens the block (Saber Over Shield). When the shield leaves the off hand and displaced nothing, the off hand saber is handed the hand back |

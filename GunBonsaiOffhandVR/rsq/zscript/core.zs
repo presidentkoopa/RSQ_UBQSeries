@@ -583,7 +583,8 @@ class RSQ_Dazed : Inventory
 		windFactor = max(windFactor, factor);
 	}
 
-	// The count. It goes down, the count is spoken (SuperPunchOut's announcer, 1..n), it gets up.
+	// The count. It goes down, the count runs (its spoken numbers, SuperPunchOut's announcer, went 2026-12-07 with the
+	// trees' sounds: Gun Bonsai VR F7), it gets up.
 	void KnockDown(int seconds)
 	{
 		if (!owner || owner.health <= 0 || IsDown()) return;
@@ -591,7 +592,6 @@ class RSQ_Dazed : Inventory
 		downCount = 0;
 		downNext = level.maptime + 8;
 		hitTic.Clear(); hitDmg.Clear();
-		owner.A_StartSound("rsq/knocked", CHAN_AUTO, 0, 1.0);
 		owner.vel.xy *= 0.3;
 	}
 
@@ -640,7 +640,6 @@ class RSQ_Dazed : Inventory
 			{
 				downCount++;
 				downNext = now + 35;
-				mo.A_StartSound(String.Format("rsq/count/%d", downCount), CHAN_AUTO, 0, 0.9);
 			}
 			return;
 		}
@@ -653,59 +652,6 @@ class RSQ_Dazed : Inventory
 		{
 			State m = mo.FindState("Missile");
 			if (m && mo.InStateSequence(mo.CurState, m)) { State s = mo.FindState("See"); if (s) mo.SetState(s); }
-		}
-	}
-}
-
-// ---- BATTERING RAM: a bashed monster is a missile for a moment ------------------------------
-// Whatever it flies into takes the hit, and so does it. Paid to the ShieldSaw (the inflictor is
-// the weapon itself, which Gun Bonsai's patch reads as the weapon's own claim).
-class RSQ_Rammed : Inventory
-{
-	PlayerPawn by;
-	Weapon saw;
-	int lv, untilTic;
-	Array<Actor> struck;
-
-	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
-
-	static void Launch(Actor mo, PlayerPawn pawn, Weapon saw, int lv, double how)
-	{
-		if (!mo || mo.health <= 0) return;
-		let r = RSQ_Rammed(mo.FindInventory("RSQ_Rammed"));
-		if (!r) r = RSQ_Rammed(mo.GiveInventoryType("RSQ_Rammed"));
-		if (!r) return;
-		r.by = pawn; r.saw = saw; r.lv = lv;
-		r.untilTic = level.maptime + 21;
-		r.struck.Clear();
-		// a harder bash throws further: the shield's own shove, again, per level
-		double k = clamp(how / 45.0, 0.5, 2.0) * (0.25 * lv) * clamp(100.0 / max(mo.mass, 1), 0.08, 2.0);
-		if (!mo.bDontThrust) mo.vel.xy *= 1.0 + k;
-	}
-
-	override void DoEffect()
-	{
-		Super.DoEffect();
-		let mo = owner;
-		if (!mo || mo.health <= 0 || level.maptime > untilTic) { Destroy(); return; }
-		double sp = mo.vel.xy.Length();
-		if (sp < 3.0) return;
-		let it = BlockThingsIterator.Create(mo, mo.radius + 48);
-		while (it.Next())
-		{
-			let o = it.thing;
-			if (!o || o == mo || o == by || !o.bShootable || o.health <= 0 || o.player) continue;
-			if (struck.Find(o) < struck.Size()) continue;
-			if (mo.Distance2D(o) > mo.radius + o.radius + 4) continue;
-			if (abs((o.pos.z + o.height * 0.5) - (mo.pos.z + mo.height * 0.5)) > (o.height + mo.height) * 0.5) continue;
-			struck.Push(o);
-			int dmg = int((6 + 4 * lv) + sp * (0.6 + 0.3 * lv));
-			Actor inf = saw ? Actor(saw) : Actor(by);
-			o.DamageMobj(inf, by, dmg, 'Melee', DMG_THRUSTLESS);
-			if (mo && mo.health > 0) mo.DamageMobj(inf, by, dmg / 2, 'Melee', DMG_THRUSTLESS);
-			if (o && !o.bDontThrust) o.vel.xy += mo.vel.xy * 0.6 * clamp(mo.mass / max(o.mass, 1.0), 0.2, 1.5);
-			if (mo) { mo.vel.xy *= 0.4; mo.A_StartSound("rsq/ram", CHAN_AUTO, 0, 1.0); }
-			if (!mo || mo.health <= 0) return;
 		}
 	}
 }

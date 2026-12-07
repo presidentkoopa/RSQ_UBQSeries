@@ -2,9 +2,8 @@
 // short headers, On/Off first; ONE sub menu, "Test and Debug", with every number (fit, throw, lock-on, block and bash,
 // the mounted shield's pose), the debug log and the block-area view. No help text, no presets (the old Size / Throw Feel / Block
 // Assist / Damage presets set numbers that are each a row of their own now). What each setting does is in CVARINFO's
-// comments and README.md. Block While Holstered, Perfect Block Slow-Mo and Hit-Stop are SSQGbOption rows: with RSQ Gun
-// Bonsai VR loaded the Back Plate / Shield Wall / Strike True upgrades unlock them: each greys while its upgrade is not
-// learned (SSQ_ScoreService "menu.locked", score.zs); learned, the row turns it on or off (owner 11-04). Reset All (SSQResetAll) resets every row on both pages.
+// comments and README.md. Block While Holstered, Perfect Block Slow-Mo and Hit-Stop are SSQGbOption rows: they greyed
+// while a Gun Bonsai VR upgrade was unlearned (owner 11-04); never since it unlocks nothing (SSQ_Upg.On, score.zs). Reset All (SSQResetAll) resets every row on both pages.
 // 2026-11-27 (owner: "it does not live anywhere by default"; "there should not be a throw button"; "ONE BUTTON TO PUT SAW IN
 // OFFHAND OR SWAP FOR PREVIOUS WEAPON"): the rows Take It From, Draw With Use, Mount Marker, Lock On With, Throw Button, On
 // Manual Store, Chest Recenter, Body Turns With Hands, Body Catches Up and the mount's place and reach sliders are gone
@@ -122,7 +121,7 @@ OptionMenu "SSQ_Test"
 	Option "Offhand Weapon Cycle", "ssq_offhand_cycle", "OnOff"
 	StaticText " "
 	StaticText "Block", "Gold"
-	// tip: A shield mounted on your shoulder still blocks (with Gun Bonsai VR, its Back Plate upgrade unlocks this).
+	// tip: A shield mounted on your shoulder still blocks.
 	SSQGbOption "Block While Holstered", "ssq_guard_stowed", "OnOff", "SSQ_ScoreService", "BackPlate"
 	// tip: The blocking plate is twice as wide; the shield you see is unchanged.
 	Option "Double Block Size", "ssq_block_double", "OnOff"
@@ -134,7 +133,7 @@ OptionMenu "SSQ_Test"
 	Option "Muzzle Block", "ssq_hitscan_guard", "OnOff"
 	// tip: A stopped bullet goes back out, aimed as Turned Shots Go says.
 	Option "Return Bullets", "ssq_hitscan_return", "OnOff"
-	// tip: A perfect block slows the world for a moment (with Gun Bonsai VR, its Shield Wall upgrade unlocks this).
+	// tip: A perfect block slows the world for a moment.
 	SSQGbOption "Perfect Block Slow Motion", "ssq_perfect_slowmo", "OnOff", "SSQ_ScoreService", "ShieldWall"
 	// tip: A blade resting across the shield in front of your face braces it, widening the block.
 	Option "Saber Over Shield", "ssq_brace", "OnOff"
@@ -144,7 +143,7 @@ OptionMenu "SSQ_Test"
 	StaticText "Bash", "Gold"
 	// tip: The bash and the grind cannot reach through a wall or a door.
 	Option "Bash Needs Sight", "ssq_bash_los", "OnOff"
-	// tip: A bash freezes the moment for a few tics (with Gun Bonsai VR, its Strike True upgrade unlocks this).
+	// tip: A bash freezes the moment for a few tics.
 	SSQGbOption "Hit Stop", "ssq_hitstop", "OnOff", "SSQ_ScoreService", "BashHitStop"
 	StaticText " "
 	StaticText "Throw", "Gold"

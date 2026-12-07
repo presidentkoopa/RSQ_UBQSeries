@@ -53,9 +53,9 @@ Read with `git show b73d810dc4:<path>`.
   - F2: needs the owner: the throw still uses the "ahead" window (shared with Grenade); proposal: use it only when at least half the fastest
   - F3: needs the owner: a too-slow let-go is silent; proposal: a short low buzz
   - F4: fixed 15c7e4ae42: the flashlight's take waits for the two-hand steadying (torch.zs Keep, takeWant)
-  - F5: not real for the README (it now says only a monster's burn slows); proposal for the owner: add RSQFF_Flare to SlowMo's slowed list
+  - F5: done 2026-12-07 (lane FXA): from FnF's side, no SlowMo edit: a thrown flare asks RSQSM_Service "scale" and slows its flight and burn (burn.zs Slow); rig: at x0.25 it moved 15 units and burnt 2.5 tics per 10 tics (60 and 10 at full speed)
   - F6: built 2026-11-27 (handler.zs:245 RSQFF_Held.prevOff; torch.zs the same)
-  - F7: needs the owner: six features still off and on Test and Debug; proposal: Shoot Out Flares and Bones Drop Battery Bits to the front page
+  - F7: done 2026-12-07 (lane FXA): Shoot Out Flares and Bones Drop Battery Bits on the front page (still Off)
   - F8: needs the owner: the single flare pickup is never placed; proposal: scatter singles beside the boxes
   - F9: fixed in part 15c7e4ae42: Debug Log prints each key code going down; a "press your grip" row is for the owner
   - F10: fixed 15c7e4ae42: UiTick lets the grip go while a menu is open
@@ -77,8 +77,8 @@ Read with `git show b73d810dc4:<path>`.
   - F5: Score built 11-27; Melee fixed 15c7e4ae42 (shove.zs and the gesture template ask g2.mode / g2.air); VisualRewards' "hooked" ask is dead (see VisualRewards F17)
   - F6: fixed 15c7e4ae42: the kick-off's double jump spends the plain one
   - F7: already fixed: the three settings deleted (CVARINFO.txt:8)
-  - F8: needs the owner: Heavy / Pullable / Baron / MinibossAs only name the event; Miniboss's No Yank row does nothing; proposal: one event bite.monster and drop the row
-  - F9: needs the owner: rsqgr_apex_hover has no row; proposal: remove it
+  - F8: done 2026-12-07 (lane FXA): one event bite.monster; Heavy / ClassIs / Pullable / Baron / MinibossAs deleted (util.zs); Miniboss's No Yank row, rsqmb_boss_noyank and its "yank" answer deleted
+  - F9: done 2026-12-07 (lane FXA): rsqgr_apex_hover and the apex hover code (apexWatch, apexDJ, APEX_TICS) removed
   - F10: fixed 15c7e4ae42: design/KEYBINDS_PLAN.md says one key and no rope
   - S1: fixed 15c7e4ae42 (the apex comment, the aim line); S2: not real (README from code); S3: fixed 15c7e4ae42 (WHO_OWNS_WHAT); S4: fixed 15c7e4ae42
 - `Graveyard/docs/FINDINGS_2026-11-27.md` (102 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
@@ -96,10 +96,10 @@ Read with `git show b73d810dc4:<path>`.
   - F4: intended (owner 11-27)
   - F5: needs a headset look: the mega's fit and "outdoors" test; proposal: sky over a ring of points for the big ones
   - F6: built 2026-11-27 (the mushroom scales with Mega Explosion Size)
-  - F7: needs the owner: rows that need another mod are live; proposal: one "With other mods" header on Test and Debug
-  - F8: needs the owner: Again Beyond (m) barely matters; proposal: take the row out
+  - F7: done 2026-12-07 (lane FXA): Only in Slow Motion, Faster in Slow Motion, Slow Motion Speed, Skeet Slow Motion and Neon Room Colour under "With other mods" on Test and Debug, each tip naming the mod; Explosion Colour's tip names Glow In The Dark and RSQ Monsters
+  - F8: done 2026-12-07 (lane FXA): Again Beyond row and rsqgn_face_far out; a let-go squeeze alone re-arms the teeth
   - F9: not real for the upgrades (Gun Bonsai VR unlocks nothing); the quick throw's own flight numbers are BD22's on purpose; owner if the Flight rows should apply
-  - F10: needs the owner: +user1 throws whatever else it does; proposal: read it only with BD22 VR loaded
+  - F10: done 2026-12-07 (lane FXA): +user1 read only with BD22 VR Reloaded loaded (hand.zs QuickTick); rig: plain Doom +user1 throws none (3 grenades kept), with BD22 VR it throws one
   - F11: not real now: the README was rewritten from the code
   - F12, F13, F15, F16, F18, F19: fixed 15c7e4ae42 (barrel reach notes and WHO_OWNS_WHAT, throw numbers, BD stand-down notes, menu names, two comments, five explosions and the sound sources)
   - F14: not real (the fling template is shared on purpose); trigPrev deleted 15c7e4ae42
@@ -108,20 +108,20 @@ Read with `git show b73d810dc4:<path>`.
 - `GunBonsaiOffhandVR/docs/FINDINGS_2026-11-27.md` (226 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
   Verdicts, re-checked against the code 2026-12-07:
   - F1: fixed 15c7e4ae42: Fanfare / StartLevelUp / RejectLevelUp stand down for a gun no longer held (WeaponInfo.zsc)
-  - F2: needs the owner: a waiting level does not change the cycling gauge; proposal: run the cycle at double speed while a level waits
+  - F2: done 2026-12-07 (lane FXA): the cycle runs at twice the speed while a level waits (HUD.zsc LEVELUP_CYCLE); not rig-shown
   - F3: fixed 15c7e4ae42 in Grapple: the kick's DamageMobj answers "hook.dealing" 1 (core.zs KickDamage, service.zs)
-  - F4: needs the owner: the info key with no gun closes the screen; proposal: show both cards empty
+  - F4: done 2026-12-07 (lane FXA): the STATUS screen stays with no gun, both cards empty (menus.zs Ticker); not rig-shown
   - F5: fixed 15c7e4ae42: the row is "Row Size" (menudef.rsq, README)
-  - F6: needs the owner: ~130 node names still read across the mods, all answering 0; proposal: each mod drops its dead reads
-  - F7: needs the owner: 591 strings, 13 sounds, 2 PNGs of the gone trees still ship; proposal: delete the bulk
-  - F8: needs the owner: BONSAIRC says nothing of the series' melee weapons; proposal: MELEE lines for them
+  - F6: done 2026-12-07 (lane FXA): Whip (Long Thong), LaserSight (Target Lock / Headshot Reaction, menu.locked always 0), ShieldSaw and Grenade (SSQ_Upg / RSQGN_Upg ask nothing: "loaded", "level", "upgrade.num", "head.mps", "ram"; the shut branches behind them are still in the code) drop their reads; Saber, Melee, Tactical Rig, SlowMo were lane B's folders: not done there
+  - F7: done 2026-12-07 (lane FXA): 591 strings, 13 sounds, SNDINFO, the two Berserk PNGs and RSQ_Rammed deleted (the knock-down count is silent now)
+  - F8: done 2026-12-07 (lane FXA): BONSAIRC types the sabers, gloves, whip and ShieldSaw MELEE, each under ifdef; rig: "[BONSAIRC] Forcing type 0x02" for all four
   - F9, F10: not real now: the README was rewritten from the code
   - F11: fixed 15c7e4ae42: ReadScore removed (data.zs)
   - F12: not real: BD22 VR's RSLDP_Service answers both GetStringUI and GetStringData (rsld/handler.zs:1770-1771)
   - F13, F14, F15 (header), F16, F17: fixed 15c7e4ae42; F15's unused strings go with F7
   - F18: fixed 15c7e4ae42: service.zs says no mod asks "player.level"; Miniboss's comment marked gone
   - F19: fixed 15c7e4ae42: WHO_OWNS_WHAT rows rewritten
-  - F20: needs the owner: the credits trim waits for F7
+  - F20: done 2026-12-07 (lane FXA): credits trimmed (SuperPunchOut sounds, coldcite's gauge art, the item pickup sound out)
 - `GunCards/docs/FINDINGS_2026-11-27.md` (334 lines, last changed 2026-11-27): a dated code read (findings put to the owner, his answers, what was built that day); a finding it still calls open is to be re-read in the code, not taken from here (owner 2026-12-07: sweep the mod folders' stale docs)
   Verdicts, re-checked against the code 2026-12-07:
   - F1, F4, F5: built 2026-11-27 (card.zs:177 WorldHitscanPreFired; the bare off hand's card; Gun Cards' own reader)
@@ -144,8 +144,8 @@ Read with `git show b73d810dc4:<path>`.
   - F3, F4: fixed 15c7e4ae42 in the tips (a lobbed gun's arc; the dot only on melee); beams for melee hands are for the owner
   - F5: fixed 15c7e4ae42: the triggers are noted every tic (NoteTriggers)
   - F6: needs the owner: the Gun Bonsai gate can never switch on; proposal: plain rows
-  - F7: needs the owner: the PC VR halo is still in the code and pk3; proposal: delete it
-  - F8: needs the owner: unasked requests and two hooks; proposal: delete them
+  - F7: done 2026-12-07 (lane FXA): halo code, halo_gen.zs, gen_halo.py, MODELDEF RSQLS_ArcHalo, rslshalo.png and the PC VR comments deleted
+  - F8: done 2026-12-07 (lane FXA): "laser.active", "laser.dot", "head.on", "menu.gated" and the LaserColorService / LaserMuzzleService hooks deleted
   - F9: needs the owner: M8F's laser stays held off with both hands off; proposal: hold it only while this mod draws
   - F10: not real now: the README uses the menu's names
   - F11, F12, F13, F14: fixed 15c7e4ae42 (tips, comments; the PC VR look notes go with F7)
@@ -166,9 +166,9 @@ Read with `git show b73d810dc4:<path>`.
   Verdicts, re-checked against the code 2026-12-07:
   - F1, F2, F3, F4: built 2026-11-27
   - F5: fixed by ef481d4be8 (RSQMBLinkIf shows only a link that opens something, menurows.zs:67)
-  - F6: needs the owner: six Supersmith rows still do nothing (telegraph.zs:180); proposal: take the rows out
-  - F7: needs the owner: ~20 Unknown class name lines from LegenDoom Lite's DECORATE; proposal: drop the DRLA / Guncaster / HD branches
-  - F8: needs the owner: five requests answered 0; SlowMo's "window" and Grapple's "shielded" readers are dead; proposal: drop the readers
+  - F6: done 2026-12-07 (lane FXA): the six rows and their cvars out; bigacts.zs keeps the unreached code on its built-in numbers
+  - F7: done 2026-12-07 (lane FXA): tools/gen_ldlite.py nocompat drops the DRLA / Guncaster / HD states, jumps and compat files (HD's ZScript bits too); rig: "Unknown class name" lines 81 -> 0 on a Miniboss load
+  - F8: done 2026-12-07 (lane FXA): Grapple asks "invulnerable" only; SlowMo's Boss window reader (IsMinibossPulse, MinibossWindow and its two uses, clock.zs) removed: a minimal edit in lane B's SlowMo
   - F9: already fixed: no RSQA read left in Miniboss
   - F10: fixed 15c7e4ae42: README credits name Mikk- and Yholl's team
   - F11: not real now: the README was rewritten from the code
@@ -219,8 +219,8 @@ Read with `git show b73d810dc4:<path>`.
   - F14: fixed 15c7e4ae42: MAPINFO's "three handlers" and bonus.zs's "no list" notes; bonuses.zs's "thirteen" is true (13 classes)
   - F15: fixed 15c7e4ae42: Reward Tint / Revival Tint / Roster Tiers names in comments, "gold amounts" out of the tip
   - F16: fixed 15c7e4ae42: design/HOWTOPLAY_HANDOFF.md names rs_score_glosstest
-  - F17: needs the owner: Switcharoo's slot path and RS_Roster.SetOf still unreached; proposal: delete both (the a11y template stays as shared)
-  - F18: Quick Draw comment fixed 15c7e4ae42; hud.zs:154 ("default 10", it is 13) and crit.zs:9 ("when it is fired") left for the lane that owns hud.zs / crit.zs
+  - F17: done 2026-12-07 (lane FXA): Switcharoo's slot path (handler.zs Switcharoo, tracker.zs lastFired / RecordFire / LatestFiredSlot, Coach Gun's slot fallback) and RS_Roster.SetOf deleted; the a11y template stays as shared
+  - F18: Quick Draw comment fixed 15c7e4ae42; done 2026-12-07 (lane FXA): hud.zs (10 is no move, the default 13 sits 3 under) and crit.zs:9 (a projectile or round rolls when it spawns, a plain hitscan when it lands)
   - New (probe scene 10, zip.kick): fixed 15c7e4ae42: scene 10 is now the clash-tag check
 - `Score/ideas/A_melee_saber_saw_whip.md` (623 lines, last changed 2026-11-03): an ideas lane's proposals ("nothing here is built"); what was kept is in ideas/NAMING_SHEET.csv and in the code (owner 2026-12-07: sweep the mod folders' stale docs)
 - `Score/ideas/B_grenade_grapple_grab_laser_gestures.md` (376 lines, last changed 2026-11-03): an ideas lane's proposals ("nothing here is built"); what was kept is in ideas/NAMING_SHEET.csv and in the code (owner 2026-12-07: sweep the mod folders' stale docs)
@@ -261,7 +261,7 @@ Read with `git show b73d810dc4:<path>`.
   - F7: already fixed: no RSQA read left
   - F9: not real (README from code); default Any Gun is for the owner
   - F11, F12, F13, F14, F15, F16: fixed 15c7e4ae42 (THREAT!, 1.4 m, Thralls Drop Extra Health on, five banners, RSQ Melee's hold, rsqthp_reset)
-  - F17: needs the owner: dead hooks (DOWN skull, "crit", kr.* requests, Grapple's "hooked" ask); proposal: remove them
+  - F17: done 2026-12-07 (lane FXA): the DOWN skull, RSQTHP_DnService "crit", "kr.loaded", "kr.on", "helper" and the Grapple "hooked" / "yanked" / "stunned" ask removed
   - F18: not real now: the README follows the code
 - `VisualRewards/ideas/A_damage_numbers_arcade.md` (398 lines, last changed 2026-11-04): an ideas lane's proposals ("nothing here is built"); the damage numbers are built since (owner 2026-12-07: sweep the mod folders' stale docs)
 - `VisualRewards/ideas/B_damage_numbers_presentation.md` (325 lines, last changed 2026-11-04): an ideas lane's proposals ("nothing here is built"); the damage numbers are built since (owner 2026-12-07: sweep the mod folders' stale docs)
@@ -273,10 +273,10 @@ Read with `git show b73d810dc4:<path>`.
   Verdicts, re-checked against the code 2026-12-07:
   - F1, F4: intended (owner 11-27)
   - F2, F3, F5, F6, F12, N1, N2: built 2026-11-27
-  - F7: needs the owner: Low Ammo Below / Pulse do nothing; proposal: take the rows off
+  - F7: done 2026-12-07 (lane FXA): both rows, their cvars and the low-ammo flag code removed
   - F8: fixed 15c7e4ae42: the row is "Condition and Fire Mode"
   - F9: needs a headset look: Hold Still Off still cannot move?
-  - F10: needs the owner: Weapon Wheel Off leaves the floor sheet and wrist card; proposal: stop them too
+  - F10: done 2026-12-07 (lane FXA): Weapon Wheel Off also stops the floor sheet (tickInspect) and the wrist card (wr_q_watch.zs); not rig-shown
   - F11, F13, F14, F16: fixed 15c7e4ae42 (font notes and OptionString, the ModelSwapper commands, StateOf's switch, sharedAmmoRow)
   - F15: pull and throw gone with N2; the wrist card's own pose is for the owner
   - F17, F18, F19: not real (README from code)

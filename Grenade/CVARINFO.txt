@@ -9,7 +9,7 @@ nosave bool   rsqgn_on          = true;   // the whole grenade (with Brutal Doom
 // before). On, it does NOT stand down: RSQ Grenade runs with BD22 VR loaded. THE HANDSHAKE: BD22 VR Reloaded reads this cvar BY NAME
 // (CVar.FindCVar("rsqgn_replace_bd"): null when RSQ Grenade is not loaded) and stands its own grenade down while it is true.
 nosave bool   rsqgn_replace_bd  = true;    // on by default since 2026-11-16 (owner: "Make it on"): RSQ Grenade is the grenade on a Brutal Doom VR Reloaded order too
-user   bool   rsqgn_quick       = true;   // Quick Grenade (owner 11-10): BD22's Toss Grenade key (+user1) or the Quick Grenade key throws one, as BD22 throws (hand.zs QuickThrow)
+user   bool   rsqgn_quick       = true;   // Quick Grenade (owner 11-10): the Quick Grenade key, or BD22's Toss Grenade key (+user1) only while BD22 VR Reloaded is loaded, throws one, as BD22 throws (hand.zs QuickThrow)
 nosave int    rsqgn_start       = 3;      // grenades you start with (a new game, or after dying); 0-8
 nosave bool   rsqgn_scatter     = true;   // grenades scattered beside each map's items (the UAC Survival Pack's way)
 nosave int    rsqgn_singles     = 4;      // ...at most this many single grenades a map (the pack's uac_grenamt)
@@ -24,7 +24,6 @@ user   float  rsqgn_strength    = 0.5;    // throw strength: 0.5 = 2x the hand's
 user   float  rsqgn_arc         = 0.0;    // arc: this much of the throw's speed across the ground added upward. 0 since 2026-11-24 (the hand is the arc); was rsqgn_lift 0.35
 user   bool   rsqgn_face        = true;   // pull the pin with your teeth (RS_Grenade's face route)
 user   float  rsqgn_mouth_r     = 0.15;   // m: the controller, the drawn grenade or its ring this close to your mouth (lips to under the chin, from the headset) counts as at your mouth (11-03; replaces rsqgn_face_near, 0.47 m round the pawn's fixed eye)
-user   float  rsqgn_face_far    = 0.71;   // m it must have been clear of your mouth before another (RS_Grenade's 24 map units)
 user   int    rsqgn_face_hold   = 12;     // tics it must stay at your face (RS_Grenade)
 user   bool   rsqgn_kind_alt    = true;   // the holding hand's alt fire cycles the grenade kinds (off: it cycles nothing)
 nosave int    rsqgn_kinds_free  = 1;      // 1 All Types (the alt fire cycles every kind; with Gun Bonsai VR every kind you have learned), 0 Frag Only (with or without it)

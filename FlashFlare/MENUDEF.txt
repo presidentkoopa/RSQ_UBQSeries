@@ -38,6 +38,8 @@ OptionMenu "RSQFF_Options"
 	Slider "Start With", "rsqff_start", 0, 24, 1, 0
 	// tip: Boxes of six flares lie beside a map's items.
 	Option "Boxes in Levels", "rsqff_scatter", "OnOff"
+	// tip: A dropped or thrown flare is put out by a shot.
+	Option "Shoot Out Flares", "rsqff_shootout", "OnOff"
 	StaticText " "
 	StaticText "Flashlight", "Gold"
 	// tip: Turns the flashlight on the clip on or off.
@@ -50,6 +52,8 @@ OptionMenu "RSQFF_Options"
 	Option "Beam Colour", "rsqff_fl_color", "RSQFF_BeamColour", "rsqff_fl_style", 0, 1
 	// tip: The battery never drains and no meter shows.
 	Option "Battery Never Drains", "rsqff_fl_batt_inf", "OnOff"
+	// tip: Legion of Bones kills drop battery bits (needs RSQ VisualRewards).
+	Option "Bones Drop Battery Bits", "rsqff_fl_bits", "OnOff"
 	StaticText " "
 	// tip: Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log.
 	Submenu "Test and Debug", "RSQFF_Test"
@@ -69,8 +73,6 @@ OptionMenu "RSQFF_Test"
 	Option "Smoke", "rsqff_smoke", "OnOff"
 	// tip: Every FnF sound: the strike, the crackle, the burn-out, the bounce, the take and the click.
 	Option "Sounds", "rsqff_sound", "OnOff"
-	// tip: A dropped or thrown flare is put out by a shot.
-	Option "Shoot Out Flares", "rsqff_shootout", "OnOff"
 	// tip: Boosted monsters (legendaries, champions) burn only below this share of their health.
 	Slider "Boosted Ignite (%)", "rsqff_boost_pct", 0, 100, 5, 0
 	StaticText " "
@@ -93,8 +95,6 @@ OptionMenu "RSQFF_Test"
 	Option "Show Cone", "rsqff_fl_cone", "OnOff"
 	// tip: Minutes of light from a full battery (0 never drains).
 	Slider "Battery (min)", "rsqff_fl_batt", 0, 60, 1, 0
-	// tip: Legion of Bones kills drop battery bits.
-	Option "Bones Drop Battery Bits", "rsqff_fl_bits", "OnOff"
 	// tip: The beam's look: FnF's own, or DarkDoomZ's flashlight types.
 	Option "Beam Look", "rsqff_fl_style", "RSQFF_LightStyle"
 	// tip: Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone.

@@ -26,8 +26,9 @@
 //
 // Visuals, nearly only. It draws on top of a weapon and cannot break one. What it writes outside itself: QuestZDoom's
 // own laser switch (M8F's m8f_wm_ShowLaserSight, held at 0 while this mod draws: M8FQuiet), and the answers of its two
-// services, which other mods read (the Wheel points along "laser.beam" / "laser.line"; "head.on" was meant to feed
-// head-shot damage through Gun Bonsai VR's Headshot Reaction, which can no longer switch on).
+// services, which other mods read (the Wheel points along "laser.beam" / "laser.line"; Distance Grab asks "laser.beam";
+// VisualRewards "muzzle.at"). The requests nobody asked ("laser.active", "laser.dot", "head.on", "menu.gated") and the
+// two weapon-pack hooks no pack provided (LaserColorService, LaserMuzzleService) went 2026-12-07.
 
 class RSQLS_Spot : Actor
 {
@@ -63,9 +64,6 @@ class RSQLS_ArcSeg : Actor
 	}
 	States { Spawn: RSLV A -1 Bright; Stop; }
 }
-// Laser: PC VR (owner 2026-11-06) on the arc: the halo around a segment, a wider segment on the same mesh wearing the
-// halo skin (MODELDEF RSQLS_ArcHalo, tools/gen_assets.py): the straight beam's halo rod in cross-section.
-class RSQLS_ArcHalo : RSQLS_ArcSeg {}
 class RSQLS_Ring : RSQLS_Spot
 {
 	States { Spawn: RSLR A -1 Bright; Stop; }
@@ -131,8 +129,7 @@ class RSQLS_Sight : EventHandler
 	private bool  beamShown[2];
 	private bool  spotShown[2];
 
-	// Which hands drew a laser last tic (bit 0 main, bit 1 off), for other mods
-	// through RSQLS_SightService. Console player only, like the drawing.
+	// Which hands drew a laser last tic (bit 0 main, bit 1 off), for the Debug Log. Console player only, like the drawing.
 	transient int liveMask;
 	transient int beamMask;   // the same, beam only
 	// The line each hand's beam was drawn on this tic (its muzzle and barrel, from the held model), for RSQ Wheel's
@@ -241,53 +238,16 @@ class RSQLS_Sight : EventHandler
 		if (!me || !((me.beamMask >> h) & 1)) return false, (0, 0, 0), (0, 0, 0);
 		return true, me.lineAt[h], me.lineDir[h];
 	}
-	// the line that hand's dot was traced on last tic (its muzzle, unit direction): "laser.dot". Not with a grenade arc.
-	static bool, Vector3, Vector3 DotLine(int h)
-	{
-		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
-		h &= 1;
-		if (!me || !me.dotOn[h] || !((me.liveMask >> h) & 1)) return false, (0, 0, 0), (0, 0, 0);
-		return true, me.dotAt[h], me.dotDir[h];
-	}
 	static int BeamHands()
 	{
 		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
 		return me ? me.beamMask : 0;
 	}
-	// ---- THE GUN BONSAI VR PATCH'S LEVELS (GBOVR_TREES.md 4.8), the console player's, once a second ------------------
-	// Target Lock and Headshot Reaction are unlocks under the patch: they unlock rsqls_lock (1), rsqls_target_recolor
-	// (2) and rsqls_head (1) -- unlearned the feature is off, learned the ROW decides (owner 11-04 "Row can still turn it
-	// off"; learning switches the row on once, GBOVR's RowsOnLearn). Without the patch the rows as before.
-	// The two nodes exist only when the patch can offer them: they hang from RSQ Tactical Rig's Quick Draw (the patch's
-	// RSQ_LaserPerk -> RSQ_RigPerk.ModLoaded needs RSQTR_RigService). With the patch but no Rig they can never be learned,
-	// so the rows rule then (0.99a bug 8: Target Lock, on by default, could never turn on).
-	transient int gbTic, gbLock, gbHead;
-	transient bool gbOn;
-	void GbRefresh(PlayerPawn pmo)
-	{
-		if (gbTic > 0 && level.maptime < gbTic && level.maptime >= gbTic - 35) return;
-		gbTic = level.maptime + 35;
-		let svc = RSQLS_Lookup.Find("RSQ_MeleeUpgradeService").Next();
-		if (svc && svc.GetInt("loaded") != 1) svc = null;   // its Unlock RSQ Features off (owner 2026-11-22): as without it
-		if (svc && !RSQLS_Lookup.Find("RSQTR_RigService").Next()) svc = null;
-		gbOn = svc != null;
-		gbLock = svc ? max(0, svc.GetInt("plevel", "TargetLock", 0, 0, pmo)) : 0;
-		gbHead = svc ? max(0, svc.GetInt("plevel", "HeadshotReaction", 0, 0, pmo)) : 0;
-	}
-	static clearscope bool Lock(PlayerInfo p)    { let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight")); return (!me || !me.gbOn || me.gbLock >= 1) && RSQLS_Hand.Flag("rsqls_lock", p, true); }
-	static clearscope bool Recolor(PlayerInfo p) { let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight")); return (!me || !me.gbOn || me.gbLock >= 2) && RSQLS_Hand.Flag("rsqls_target_recolor", p, false); }
-	static clearscope bool Head(PlayerInfo p)    { let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight")); return (!me || !me.gbOn || me.gbHead >= 1) && RSQLS_Hand.Flag("rsqls_head", p, false); }
-	// HEADSHOT REACTION 2: the monster each hand's dot sat on the head of, and when. REMA port: local state (the console
-	// player's laser) feeding damage -- fine on QuestZDoom, which has no netplay (owner 11-02).
-	Actor dotHead[2];
-	int headTic[2];
-	static int HeadOn(Actor target)
-	{
-		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
-		if (!me || !target || !me.gbOn || me.gbHead < 2 || !playeringame[consoleplayer] || !Head(players[consoleplayer])) return 0;   // the Headshot Reaction row too
-		for (int h = 0; h < 2; h++) if (me.dotHead[h] == target && level.maptime - me.headTic[h] <= 1) return 1;
-		return 0;
-	}
+	// (Gun Bonsai VR's Target Lock and Headshot Reaction levels were read here once a second and gated the three rows;
+	// since 2026-11-25 it unlocks nothing, so the reads went 2026-12-07: the rows decide.)
+	static clearscope bool Lock(PlayerInfo p)    { return RSQLS_Hand.Flag("rsqls_lock", p, true); }
+	static clearscope bool Recolor(PlayerInfo p) { return RSQLS_Hand.Flag("rsqls_target_recolor", p, false); }
+	static clearscope bool Head(PlayerInfo p)    { return RSQLS_Hand.Flag("rsqls_head", p, false); }
 
 	// BRUTAL DOOM'S HEAD BOXES (head.zs 1a, 1c): the monster classes seen carrying one this map. A box is noted when it
 	// spawns and read a tic later (its master / target are set after the spawn event, InitSpawnedItem); a box the trace
@@ -326,19 +286,10 @@ class RSQLS_Sight : EventHandler
 		if (!scoreLooked) { scoreLooked = true; scoreService = RSQLS_Lookup.Find("RS_ScoreService").Next(); }
 		return scoreService;
 	}
-	// The line each hand's dot was traced on last tic (straight traces only), for "laser.dot".
-	transient Vector3 dotAt[2], dotDir[2];
-	transient bool dotOn[2];
 	// Debug Log: what each hand's dot was last reported on (a line on every change, and each second while it holds).
 	private Actor dbgOn[2];
 	private int dbgRule[2], dbgTic[2];
 	private bool dbgHead[2];
-
-	static int LiveHands()
-	{
-		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
-		return me ? me.liveMask : 0;
-	}
 
 	// The light currently attached to each spot, so it is only re-attached when
 	// it changes -- A_AttachLight rebuilds the light.
@@ -355,8 +306,6 @@ class RSQLS_Sight : EventHandler
 	const SEG_N = 64;          // the most segments of the beam bent along an arc, per hand
 	const SEG_LEN = 8.0;       // map units a segment covers at most (shorter arcs: fewer segments)
 	private Actor arcSeg[128]; // SEG_N per hand
-	private Actor arcHalo[128];// SEG_N per hand: Laser: PC VR's halo around each segment
-	const HALO_W = 2.8;        // the arc halo's width, map units (the halo skin is 28 px at 0.1 unit; gen_assets.py)
 	private bool  segShown[2];
 	private Actor ring[2];
 	// THE RANGE READOUT: READ_N characters, READ_LAYERS actors each, spawned once (the first time it shows) and moved.
@@ -371,10 +320,6 @@ class RSQLS_Sight : EventHandler
 	private void ArcClear() { arcX.Clear(); arcY.Clear(); arcZ.Clear(); }
 	private void ArcPush(Vector3 v) { arcX.Push(v.x); arcY.Push(v.y); arcZ.Push(v.z); }
 	private Vector3 ArcAt(int i) { return (arcX[i], arcY[i], arcZ[i]); }
-	// The weapon pack's muzzle point (LaserMuzzleService), cached per weapon class.
-	private transient String mzKey[2];
-	private transient bool   mzGot[2];
-	private transient double mzF[2], mzU[2], mzS[2];
 	// Brutal Doom's bore muzzle (RSQLS_BDBore.Muzzle) for the gun class each hand last held (performance, 2026-11-27).
 	// Muzzle(w) answers by the gun's class alone and cost dozens of string compares and by-name class lookups a hand, every
 	// tic; it is read again only when the class changes. Transient: a loaded game starts with none and reads it afresh.
@@ -446,7 +391,7 @@ class RSQLS_Sight : EventHandler
 	private void HideArcBeam(int h)
 	{
 		if (!segShown[h]) return;
-		for (int i = 0; i < SEG_N; i++) { Hide(arcSeg[h * SEG_N + i]); Hide(arcHalo[h * SEG_N + i]); }
+		for (int i = 0; i < SEG_N; i++) Hide(arcSeg[h * SEG_N + i]);
 		segShown[h] = false;
 	}
 	private void HideHand(int h) { HideBeam(h); HideSpot(h); HideArc(h); HideArcBeam(h); Hide(ring[h]); rangeM[h] = 0; muzzlePrimed[h] = false; }
@@ -480,13 +425,12 @@ class RSQLS_Sight : EventHandler
 		if (!w) return false;
 		// OFF WHILE YOU CHECK YOUR WATCH, BOTH HANDS (owner 11-11 15:05 "watch check causes phantom voxels along the sight";
 		// 15:26 "hand with gun in it, the rogue voxels appear parallel to the laser going away from the gun, there are two
-		// instances, one green, one gray"). The only rod-shaped voxels in the owner's load order are this pack's beam and
-		// halo rods (every VOXELDEF of every pk3 read, 11-11: Gun Cards' pieces are glyphs and plates, BD_VoxelPack's and
-		// RSQ Monsters' are pickups), and a rod laid parallel to the gun's beam is one built for a gun placement. Green and
-		// a whitened grey are what the off hand's default green gives in Laser: PC VR (its halo, and its core pushed 60%
-		// toward white). How such a pair comes to be drawn on the gun hand during the check was not found (read only, not
-		// run). So while EITHER hand's watch check is met, every laser layer of both hands goes (HideHand: SetPsprite null
-		// on the beam and halo layers, the dot, arc, ring, readout), whatever drew it; lowering the wrist brings them back.
+		// instances, one green, one gray"). The only rod-shaped voxels in the owner's load order then were this pack's
+		// beam rods (every VOXELDEF of every pk3 read, 11-11: Gun Cards' pieces are glyphs and plates, BD_VoxelPack's and
+		// RSQ Monsters' are pickups), and a rod laid parallel to the gun's beam is one built for a gun placement. How such
+		// a pair comes to be drawn on the gun hand during the check was not found (read only, not run). So while EITHER
+		// hand's watch check is met, every laser layer of both hands goes (HideHand: SetPsprite null on the beam layer,
+		// the dot, arc, ring, readout), whatever drew it; lowering the wrist brings them back.
 		// Code only, not shown.
 		// BUT NOT A GUN HELD ON ITS SIDE AND AIMED (owner 2026-11-12 14:11: "turn on lasers when holding the gun 'gangsta
 		// style' even when two handing the gun"): a gun rolled over reads as that wrist's watch check, and the laser went
@@ -545,8 +489,7 @@ class RSQLS_Sight : EventHandler
 	// ---- the colours (UZDXREMA's colour block, on runtime translations) -------
 	//
 	// Order of precedence, lowest first: the colour mode's base colour; the
-	// weapon slot's colour; a colour the WEAPON asks for (any loaded mod's
-	// LaserColorService -- absent-safe, found by name at run time); cycling;
+	// weapon slot's colour; cycling;
 	// on a live hostile the target colour; on a lined-up headshot the headshot
 	// colour. Returns 0xRRGGBB.
 
@@ -589,17 +532,6 @@ class RSQLS_Sight : EventHandler
 			}
 		}
 
-		if (w)
-		{
-			let it = RSQLS_Lookup.Find("LaserColorService");
-			Service sv;
-			while (sv = it.Next())
-			{
-				int r = sv.GetInt("laser.color", w.GetClassName(), h, isDot ? 1.0 : 0.0, w, 'RSQ_LaserSight');
-				if (r >= 0) { c = r & 0xFFFFFF; break; }
-			}
-		}
-
 		if (RSQLS_Hand.Flag("rsqls_cycle", p, false) && (!isDot || RSQLS_Hand.Flag("rsqls_cycle_dot", p, true)))
 		{
 			double speed = RSQLS_Hand.Num("rsqls_cycle_speed", p, 60.0);
@@ -634,7 +566,6 @@ class RSQLS_Sight : EventHandler
 		if (!p || !p.mo) return;
 		let pmo = p.mo;
 		NoteTriggers(p);
-		GbRefresh(pmo);
 
 
 		bool wantDot  = RSQLS_Hand.Flag("rsqls_pointer", p, true);
@@ -717,8 +648,7 @@ class RSQLS_Sight : EventHandler
 		// carries the gun (hand.zs HudPoint). vr_weaponScale stretches the gun about its
 		// MODELDEF Offset, so it stretches the muzzle's distance from it too.
 		// ANY OTHER GUN: no beam; the spot is traced from the grip along the aim -- the
-		// shot's own line (OverrideAttackPosDir) -- or from the point a weapon pack's
-		// LaserMuzzleService names.
+		// shot's own line (OverrideAttackPosDir).
 		Vector3 muzzle, dir;
 		Vector3 beamAt, beamDir;   // the beam's own line (the mesh's muzzle and barrel), kept for BeamLine
 		if (pi >= 0)
@@ -732,12 +662,6 @@ class RSQLS_Sight : EventHandler
 		else
 		{
 			muzzle = RSQLS_Hand.Grip(pmo, h);
-			if (w)
-			{
-				bool got; double f, u, sd;
-				[got, f, u, sd] = MuzzleFor(h, w);
-				if (got) muzzle += RSQLS_Hand.GunOffset(pmo, h, f, u, sd);
-			}
 			dir = RSQLS_Hand.Dir(pmo, h);
 		}
 		// THE DOT FOLLOWS THE SHOT (owner 2026-10-31: "lasersight pulled to the left"). Brutal Doom VR 2.0 fires every
@@ -805,7 +729,6 @@ class RSQLS_Sight : EventHandler
 		FLineTraceData t;
 		bool hit;
 		Vector3 end;
-		dotOn[h] = false;
 		if (arcOn)
 		{
 			// One tic at a time, exactly as the engine will move it: position
@@ -841,7 +764,6 @@ class RSQLS_Sight : EventHandler
 		{
 			hit = pmo.LineTrace(VectorAngle(dir.x, dir.y), range, -atan2(dir.z, dir.xy.Length()),
 				TRF_ABSPOSITION, muzzle.z, muzzle.x, muzzle.y, t);
-			dotAt[h] = muzzle; dotDir[h] = dir; dotOn[h] = true;
 			end = hit ? t.HitLocation : (muzzle + dir * range);
 		}
 		bool sky = hit && t.HitType == FLineTraceData.TRACE_HasHitSky;
@@ -908,7 +830,6 @@ class RSQLS_Sight : EventHandler
 			}
 			dbgOn[h] = hostile ? onWho : null; dbgHead[h] = head; dbgRule[h] = hRule;
 		}
-		if (head) { dotHead[h] = onWho; headTic[h] = level.maptime; }
 
 		int beamRgb = ColorOf(p, h, w, false, hostile, head);
 		int dotRgb  = ColorOf(p, h, w, true,  hostile, head);
@@ -951,11 +872,9 @@ class RSQLS_Sight : EventHandler
 				double litFade = RSQLS_Hand.Num("rsqls_beam_daylight", p, 0.35);
 				double a = RSQLS_Hand.Num("rsqls_beam_a", p, 0.8) * (1.0 - (1.0 - litFade) * lit);
 				if (hostile && Lock(p)) a *= 1.35;
-				// LASER: QUEST / PC VR (owner 2026-11-06; once "Beam Type"): Quest is the plain beam (no halo layer), PC VR the whiter core inside its
-				// halo (beam.zs ShowGlow). One server setting, so both hands always match.
-				if (0 /* Laser: PC VR removed 2026-11-12 (sprite-frame cap) */ == 1) bt.ShowGlow(p, h, w, row, gp, k, beamRgb, a, fadeCm);
-				else { bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm)); RSQLS_Beams.HideHalo(p, h); }
-				if (0 /* Laser: PC VR removed 2026-11-12 (sprite-frame cap) */ == 0 && RSQLS_Hand.Flag("rsqls_beam_sparkle", p, false))
+				// the plain beam (Laser: PC VR's halo look went 2026-11-12, its code 2026-12-07)
+				bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm));
+				if (RSQLS_Hand.Flag("rsqls_beam_sparkle", p, false))
 					Sparkle(h, beamAt, beamDir, (hitCm >= 0 ? min(hitCm, fadeCm) : fadeCm) * RSQLS_Hand.Upm() / 100.0, beamRgb, a);
 				beamOn = true;
 			}
@@ -1166,9 +1085,7 @@ class RSQLS_Sight : EventHandler
 	// CONTINUOUS (owner 2026-11-06: it drew as a dashed line): every segment reaches half a segment past both of its ends,
 	// so each point of the path is covered by exactly two segments (one at the very start and end), at half the
 	// brightness each: one even line with no gaps between segments.
-	// LASER: QUEST / PC VR, the same look as the straight beam: Quest is the plain segment in the beam colour.
-	// PC VR is the core (the colour pushed RSQLS_Beams.GLOW_WHITE toward white, brightness x GLOW_CORE) inside a halo
-	// segment (RSQLS_ArcHalo, beam colour, brightness x GLOW_HALO, the halo rod's rings).
+	// The same look as the straight beam: the plain segment in the beam colour.
 	private void LayArcBeam(int h, int rgb, double alpha, PlayerInfo p)
 	{
 		int n = arcX.Size();
@@ -1181,28 +1098,15 @@ class RSQLS_Sight : EventHandler
 		int segs = clamp(int(ceil(total / SEG_LEN)), 1, SEG_N);
 		double step = total / segs;
 		double thick = 0.5;
-		bool glow = 0 /* Laser: PC VR removed 2026-11-12 (sprite-frame cap) */ == 1;
-		TranslationID coreTint, haloTint;
-		double coreA, haloA;
-		if (glow)
-		{
-			double wf = int(RSQLS_Beams.GLOW_WHITE * 16 + 0.5) / 16.0;
-			int cr = int(((rgb >> 16) & 255) * (1 - wf) + 255 * wf);
-			int cg = int(((rgb >> 8) & 255) * (1 - wf) + 255 * wf);
-			int cb = int((rgb & 255) * (1 - wf) + 255 * wf);
-			coreTint = RSQLS_Colors.Tint((cr << 16) | (cg << 8) | cb);
-			coreA = clamp(alpha * RSQLS_Beams.GLOW_CORE, 0.0, 1.0);
-			haloTint = RSQLS_Colors.Tint(rgb);
-			haloA = clamp(alpha * RSQLS_Beams.GLOW_HALO, 0.0, 1.0);
-		}
-		else { coreTint = RSQLS_Colors.Tint(rgb); coreA = alpha; }
+		TranslationID coreTint = RSQLS_Colors.Tint(rgb);
+		double coreA = alpha;
 		// where each walk along the path left off (PathAtFrom): the segments' starts, and their ends, run forward along it
 		int fromAt = 1, toAt = 1;
 		double fromWas = 0, toWas = 0;
 		for (int k = 0; k < SEG_N; k++)
 		{
 			int slot = h * SEG_N + k;
-			if (k >= segs) { Hide(arcSeg[slot]); Hide(arcHalo[slot]); continue; }
+			if (k >= segs) { Hide(arcSeg[slot]); continue; }
 			Vector3 from, to;
 			double fromD = max(0.0, step * (k - 0.5)), toD = min(total, step * (k + 1.5));
 			[fromAt, from] = PathAtFrom(cum, fromD, (k > 0 && fromD >= fromWas) ? fromAt : 1);
@@ -1223,16 +1127,6 @@ class RSQLS_Sight : EventHandler
 				a.Alpha = coreA * 0.5;
 				a.Translation = coreTint;
 			}
-			if (!glow) { Hide(arcHalo[slot]); continue; }
-			arcHalo[slot] = Ensure(arcHalo[slot], "RSQLS_ArcHalo");
-			let o = arcHalo[slot];
-			if (!o) continue;
-			Put(o, segShown[h] && !o.bINVISIBLE, from);
-			o.Angle = ang;
-			o.Pitch = pit;
-			o.Scale = (HALO_W, max(len, 0.01));
-			o.Alpha = haloA * 0.5;
-			o.Translation = haloTint;
 		}
 		segShown[h] = true;
 		// BEAM SPARKLE ON THE BENT BEAM TOO (check 11-16 LS7): one point of the arc's path, picked by its length, sparkles
@@ -1313,37 +1207,6 @@ class RSQLS_Sight : EventHandler
 		r.Scale = (rh / RING_PX, rv / RING_PX);
 		r.Alpha = clamp(RSQLS_Hand.Num("rsqls_spread_a", p, 0.6), 0.0, 1.0);
 		r.Translation = tint;
-	}
-
-	// THE PACK'S OWN MUZZLE. A weapon pack (the WeaponDepot cards, say) can tell
-	// the laser where each gun's barrel ends by providing a Service:
-	//   class MyPackMuzzles : Service {
-	//     override String GetString(String request, String stringArg, int intArg, ...)
-	//     // request "laser.muzzle", stringArg = weapon class name, intArg = hand
-	//     // -> "forward up side" in METRES from the grip, or "" for "don't know"
-	//   }
-	// Found by name (LaserMuzzleService in the class name), asked once per weapon
-	// class and cached, so neither mod links against the other.
-	private bool, double, double, double MuzzleFor(int h, Weapon w)
-	{
-		String k = w.GetClassName();
-		if (k == mzKey[h]) return mzGot[h], mzF[h], mzU[h], mzS[h];
-		mzKey[h] = k;
-		mzGot[h] = false;
-		let it = RSQLS_Lookup.Find("LaserMuzzleService");
-		Service sv;
-		while (sv = it.Next())
-		{
-			String r = sv.GetString("laser.muzzle", k, h, 0, w);
-			if (r == "") continue;
-			Array<String> f;
-			r.Split(f, " ", TOK_SKIPEMPTY);
-			if (f.Size() < 3) continue;
-			mzF[h] = f[0].ToDouble(); mzU[h] = f[1].ToDouble(); mzS[h] = f[2].ToDouble();
-			mzGot[h] = true;
-			break;
-		}
-		return mzGot[h], mzF[h], mzU[h], mzS[h];
 	}
 
 	// THE RANGE READOUT: the distance to what the main hand's laser is on (the off hand's when the main has none),
@@ -1525,38 +1388,27 @@ class RSQLS_Sight : EventHandler
 
 // WHAT THE LASER IS DOING, FOR ANY MOD THAT ASKS -- found by name, so a mod that
 // asks never links against this one and an absent laser is simply no answer.
-//   GetInt("laser.active", "", hand)  -> 1 if a laser (beam or dot) drew on that
-//                                        hand (0 main, 1 off) last tic, else 0
-//   GetInt("laser.beam", "", hand)    -> the same for the beam alone
+//   GetInt("laser.beam", "", hand)    -> 1 if a beam (straight or bent) drew on that hand (0 main, 1 off) last tic
 //   GetDouble("laser.line", "x"|"y"|"z"|"dx"|"dy"|"dz", hand) -> the line that hand's beam was drawn on last tic
 //                                        (muzzle in map units, unit barrel direction); 0 when no beam drew there.
 //                                        RSQ Wheel's card pick reads it (owner 11-05). A beam bent along a grenade
 //                                        arc counts: its line is the one it leaves the muzzle on.
-//   GetDouble("laser.dot", the same) -> the line that hand's dot was traced on last tic (the shot's line: Brutal Doom's
-//                                        bore when it is followed); 0 with a grenade arc or no laser on that hand
 // RSQ_DistanceGrab asks this so its grab beam stands down on a hand the laser
 // already lights.
 class RSQLS_SightService : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request == "laser.active")
-			return (RSQLS_Sight.LiveHands() >> (intArg & 1)) & 1;
 		if (request == "laser.beam")
 			return (RSQLS_Sight.BeamHands() >> (intArg & 1)) & 1;
-		// "head.on", objectArg = a monster: 1 when a dot of the console player sat on its head this tic or the last AND
-		// they have Gun Bonsai VR's Headshot Reaction 2 (its Headshot node counts a gun hit there)
-		if (request == "head.on")
-			return RSQLS_Sight.HeadOn(Actor(objectArg));
 		return -1;
 	}
 
 	override double GetDouble(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request != "laser.line" && request != "laser.dot") return 0;
+		if (request != "laser.line") return 0;
 		bool got; Vector3 at, dir;
-		if (request == "laser.dot") [got, at, dir] = RSQLS_Sight.DotLine(intArg);
-		else [got, at, dir] = RSQLS_Sight.BeamLine(intArg);
+		[got, at, dir] = RSQLS_Sight.BeamLine(intArg);
 		if (!got) return 0;
 		if (stringArg == "x") return at.x;
 		if (stringArg == "y") return at.y;
@@ -1567,27 +1419,11 @@ class RSQLS_SightService : Service
 		return 0;
 	}
 
-	// THE MENU (ui): GetIntUI("menu.locked", "TargetLock" | "TargetColour" | "Headshot") -> 1 while the Gun Bonsai VR
-	// patch rules that row (gbOn: the patch AND RSQ Tactical Rig, which offers the nodes; GbRefresh) and the console player
-	// has not learned it: Target Lock 1, Target Lock 2, Headshot Reaction 1 (Lock / Recolor / Head above). Else 0.
-	// Not in a game: 1 when the patch and the Rig are loaded (nothing is learned yet), else 0.
-	// GetIntUI("menu.gated") -> 1 when this load gates any row (the patch AND the Rig), else 0 (meant for a GbLine on the page;
-	// the page has none: no mod asks it).
+	// THE MENU (ui): GetIntUI("menu.locked", ...) -> 0 always since 2026-12-07 (it was 1 while a Gun Bonsai VR node that
+	// can no longer be learned was unlearned): the three GbOption rows are never greyed. Still answered for the rows.
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		// the patch counts only while it says "loaded" (its Unlock RSQ Features on, owner 2026-11-22)
-		let gbs = RSQLS_Lookup.Find("RSQ_MeleeUpgradeService").Next();
-		bool gbHere = gbs && gbs.GetIntUI("loaded") == 1;
-		if (request ~== "menu.gated")
-			return (gbHere && RSQLS_Lookup.Find("RSQTR_RigService").Next()) ? 1 : 0;
 		if (!(request ~== "menu.locked")) return -1;
-		if (!gbHere || !RSQLS_Lookup.Find("RSQTR_RigService").Next()) return 0;
-		let me = RSQLS_Sight(RSQLS_CvKeep.Handler("RSQLS_Sight"));
-		if (gamestate != GS_LEVEL || !me) return 1;
-		if (!me.gbOn) return 0;
-		if (stringArg ~== "TargetLock") return me.gbLock < 1 ? 1 : 0;
-		if (stringArg ~== "TargetColour") return me.gbLock < 2 ? 1 : 0;
-		if (stringArg ~== "Headshot") return me.gbHead < 1 ? 1 : 0;
 		return 0;
 	}
 }

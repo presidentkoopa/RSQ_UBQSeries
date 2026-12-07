@@ -406,18 +406,6 @@ OptionMenu "RSQMB_Test"
 	Option "Big Boss Arrival Card", "rsqmb_big_card", "OnOff"
 	// tip: How long the arrival card shows.
 	Slider "Arrival Card (s)", "rsqmb_big_card_secs", 1, 8, 0.1, 1
-	// tip: The Obsidian Tyrant's third life plants pentagrams to heal.
-	Option "Supersmith Pentagrams", "rsqmb_ss_penta", "OnOff"
-	// tip: One pentagram every this many seconds between wind-ups.
-	Slider "Pentagram Every (s)", "rsqmb_ss_penta_secs", 4, 120, 1, 0
-	// tip: Each pentagram's health.
-	Slider "Pentagram Health", "rsqmb_ss_penta_hp", 50, 3000, 50, 0
-	// tip: CRITICAL TARGET!'s countdown in seconds.
-	Slider "Critical Target (s)", "rsqmb_ss_count", 1, 10, 1, 0
-	// tip: Percent of its life it heals a second standing on a pentagram.
-	Slider "Pentagram Heal (%)", "rsqmb_ss_heal_pct", 0, 20, 0.5, 1
-	// tip: How much faster SUPERSMITH+ is until its next EXPOSED!.
-	Slider "Supersmith Speed (x)", "rsqmb_ss_plus_speed", 1, 3, 0.05, 2
 	// tip: Fills the Big Boss bar a quarter, as a Boss won (test).
 	Command "Fill Big Boss Bar", "netevent rsqmb_exfill -1"
 	// tip: Empties the Big Boss bar (test).
@@ -448,8 +436,6 @@ OptionMenu "RSQMB_Test"
 	Option "Boss Kill Rewards", "rsqmb_boss_rewards", "OnOff"
 	// tip: Made legendary, it gets the higher of LegenDoom's boss and normal legendary health.
 	Option "Legendary Boss Health", "rsqmb_boss_ldhealth", "OnOff"
-	// tip: The grapple's and whip's yank and throw refuse it.
-	Option "No Yank", "rsqmb_boss_noyank", "OnOff"
 	// tip: The melee headlock refuses it.
 	Option "No Headlock", "rsqmb_boss_noheadlock", "OnOff"
 	// tip: It can't be morphed.

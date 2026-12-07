@@ -265,11 +265,7 @@ user int   wr_toggle_prefer_hand = 0;
 // +use gesture) or a grab is confirmed.
 user bool  wr_flash = true;
 
-// Below this loaded fraction (not empty, just running low), a weapon's
-// ammo gauge pulses. 0 turns the check off, not just the visual --
-// nothing is loaded into mLowAmmo either way.
-user float wr_lowammo_frac  = 0.25;
-user float wr_lowammo_pulse = 0.35;
+// (wr_lowammo_frac and wr_lowammo_pulse went 2026-12-07: the pulse they set is drawn by nothing on QuestZDoom.)
 
 // Master size. Grows distance, card size and reach together, so "make it
 // bigger" stays one thought instead of four sliders.

@@ -62,7 +62,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 
 | Option | Default | What it does |
 |---|---|---|
-| Weapon Wheel | On | Turns the weapon wheel on or off. |
+| Weapon Wheel | On | Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. |
 | Open Wheel | (key) | The key that opens and closes the wheel. Choose a card with the trigger. |
 | Either Hand | On | Either hand can point at a card and the gun goes into that hand; off, only the hand that opened it picks. |
 | Ring Layout | Always Group | Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns. |
@@ -81,7 +81,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Test and Debug | (page) | Opens the rarer switches, every raw number and the debug log. |
 | Reset All | (button) | Puts every RSQ Wheel setting on both pages back to its default. |
 
-<details><summary>RSQ Wheel: Test And Debug (76 rows)</summary>
+<details><summary>RSQ Wheel: Test And Debug (74 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -146,8 +146,6 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Shadow Offset | 0.35 (0 to 1.5) | How far the card shadow is offset. |
 | Idle Breathing | 0.35 (0 to 2) | How much the ring rises and falls while it sits there. |
 | Breathing Speed | 1.7 (0.2 to 6) | Speed of the idle breathing. |
-| Low Ammo Below (share) | 0.25 (0 to 0.9) | A weapon below this share of its ammo counts as low. |
-| Low Ammo Pulse | 0.35 (0 to 1) | Strength of the low ammo pulse. |
 | Model Turn Speed | 1.5 (0 to 6) | How fast the gun model turns on its card (0 holds it still). |
 | Model Size | 0.16 (0.02 to 1) | Size of the gun model on its card. |
 | Model Stand Off | 3 (0 to 12) | How far the gun model stands off its card. |
@@ -203,7 +201,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 - The ring does not open while you are dead, or when it has no card to show.
 - While the ring is up the Wheel sets the engine's total freeze on the player: no walking or firing until it closes. QuestZDoom turns the player for the turn stick before any mod sees it, and its freeze no longer stops turning, so the Wheel hands a stick turn back the tic it lands: a turn of the view that both hands share the same tic is the stick's, and only that is undone; looking round with your head is not.
 - No grip button is read. The ring reads the Open Wheel key, fire and alt fire of both hands, and keys bound to next and previous weapon. Use is read only to open a fan (Ring Layout: When Crowded); otherwise Use and the grenade keys are taken and do nothing while the ring is up. The movement stick is not read.
-- With Weapon Wheel off, the Open Wheel key and the console toggles do nothing and next and previous weapon are left to the engine.
+- With Weapon Wheel off, the Open Wheel key and the console toggles do nothing, next and previous weapon are left to the engine, and neither the floor weapon sheet nor the wrist card shows.
 - There is one page of cards: weapons. There is no inventory page.
 - A card shows a turning 3D model only when the gun's pickup is a voxel the Wheel can measure, or one of the series' own hand weapons; any other gun keeps its flat icon.
 - KILLS, FIRED and HIT are counted from a gun's ammo going down, so a gun that uses no ammo gets no such row.

@@ -743,7 +743,9 @@ class RSQGN_Handler : EventHandler
 	// own (parsed from BD22 / BD22 VR Reloaded 2.0.4e actors/Weapons/DEFAULTWEAPON.dec, TossGrenade, and Grenades.dec
 	// HandGrenade), so muscle memory carries over:
 	//   - the key: BD22's own Toss Grenade (+user1, its default G) -- with RSQ Grenade in play BD22 VR stands its grenade
-	//     down and that key throws nothing of its own -- or "Quick Grenade" (rsqgn_quickthrow) bound here;
+	//     down and that key throws nothing of its own -- or "Quick Grenade" (rsqgn_quickthrow) bound here. +user1 is read
+	//     ONLY with BD22 VR Reloaded loaded (2026-12-07, owner: Grenade F10): elsewhere nothing stands Brutal Doom's own
+	//     Toss Grenade down, and another mod's +user1 is not a grenade; there only the Quick Grenade key throws;
 	//   - the timing: the pin at tic 7 (GRTH ABCDEF 1 after one tic), the toss sound at tic 15, the grenade out at tic 17
 	//     (FGHIJK 1, TNT1 2, LM 1), the next press taken at tic 22 (NOP 1, TNT1 1 and the jump back);
 	//   - the flight: A_ThrowGrenade(.., 5, 45, 5) from the pawn (5 units above its default 35, 45 units a tic along the
@@ -777,6 +779,7 @@ class RSQGN_Handler : EventHandler
 
 	void QuickTick()
 	{
+		bool tossKey = BDVR();     // +user1 is BD22 VR's Toss Grenade only while BD22 VR Reloaded is loaded
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			if (!playeringame[n]) continue;
@@ -784,7 +787,7 @@ class RSQGN_Handler : EventHandler
 			let pmo = p.mo;
 			if (!pmo) { quickAt[n] = 0; continue; }
 			// BD22's key (+user1), pressed this tic (the synced command, so every machine sees it)
-			if ((p.cmd.buttons & BT_USER1) && !(p.oldbuttons & BT_USER1)) QuickPress(pmo, n);
+			if (tossKey && (p.cmd.buttons & BT_USER1) && !(p.oldbuttons & BT_USER1)) QuickPress(pmo, n);
 			if (quickAt[n] <= 0) continue;
 			if (pmo.health <= 0) { quickAt[n] = 0; continue; }
 			int t = level.maptime - (quickAt[n] - QUICK_OUT);
@@ -1051,7 +1054,8 @@ class RSQGN_Handler : EventHandler
 	//     grip a shift key: grip and trigger together send ALT fire, never fire, so a fist round the grenade at the
 	//     mouth was no squeeze. The holding hand's alt fire counts too here (and cycles no kind while at the mouth).
 	//   A WOBBLE restarted the count: FACE_SLACK tics out of the zone or off the squeeze are forgiven.
-	// Once taken, a hand clear of the mouth by "Teeth: Again Beyond" (0.71 m) or a let-go squeeze re-arms it.
+	// Once taken, a let-go squeeze re-arms it. (A hand clear of the mouth by "Again Beyond", 0.71 m, re-armed it too; every
+	// way back to a pin in passes through a let-go, so that row changed nothing a player could see and went 2026-12-07.)
 	double MouthReach(PlayerInfo p) { return clamp(PNum(p, "rsqgn_mouth_r", 0.15), 0.03, 0.40); }
 
 	// metres from the mouth zone's line to the nearest of the controller, the drawn grenade and its ring
@@ -1068,10 +1072,9 @@ class RSQGN_Handler : EventHandler
 	{
 		if (!PFlag(p, "rsqgn_face", true)) { faceTic = 0; faceMiss = 0; return; }
 		double reach = MouthReach(p);
-		double far = PNum(p, "rsqgn_face_far", 0.71);
 		int hold = clamp(int(PNum(p, "rsqgn_face_hold", 12)), 1, 70);
 		bool atMouth = mouth <= reach;
-		if (!squeeze || mouth > far) faceReady = true;
+		if (!squeeze) faceReady = true;
 		if (squeeze && atMouth) { faceTic++; faceMiss = 0; }
 		else if (faceTic > 0 && ++faceMiss > FACE_SLACK) { faceTic = 0; faceMiss = 0; }
 		if (faceReady && faceTic >= hold)

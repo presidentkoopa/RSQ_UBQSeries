@@ -9,7 +9,7 @@
 //   LEDGE LIP        no longer a result of its own (owner 2026-12-07 09:20, "Fling, then assist at lip"): every wall
 //                    or floor bite is jp's fling; if the fling brings your feet to a ledge's lip, a quick snap puts you
 //                    up and onto it (WatchLip, TickMantle)
-//   MONSTER          any live one, light or heavy, on the ground or in the air (owner 2026-11-24 23:23: "just make it so
+//   MONSTER          any live one, on the ground or in the air (owner 2026-11-24 23:23: "just make it so
 //                    i fly to everything, no more yank, no more pull monsters to me. if i grapple a monster i fly to it
 //                    and kick off"): you are pulled to it, and
 //                    arriving IS the kick: 30 damage, knocked back, staggered, the yellow cross, KICK!, slow motion on
@@ -64,13 +64,8 @@ class RSQGR_Core : EventHandler
 	const SLOW_FIRST = 1.5;        // the first link's slow motion, seconds
 	const SLOW_STEP = 0.3;         // each next link's, that much shorter
 	const DJ_TICS = 18;            // +0.5 s
-	// THE APEX (owner 2026-11-23: "when i kick off an enemy it should do context slowmo so i have a moment to time my double
-	// jump (which also has context slowmo)"): the kick-off and the double jump launch you at full speed (the fling), but at
-	// the top of the arc the fling lets go, so you hang in the world's slow motion with it (RSQ SlowMo's Slow Me Too), and a
-	// slow is asked there (g2.slow) so there is one to hang in: the moment to time the next jump or press. Kick-Off Apex Slow
-	// (rsqgr_apex_hover since 11-24, Off, no menu row: the owner, "im not sure we should hover").
-	const APEX_TICS = 35;          // the kick-off's apex: 1 s
-	const DJ_APEX_TICS = 25;       // the double jump's apex: 0.7 s
+	// (The apex hover, a slow asked at the top of a kick-off or double jump, was switched off 2026-11-24, owner: "im not
+	// sure we should hover", and removed 2026-12-07 with its console setting rsqgr_apex_hover.)
 	const MARK_MAX = 5;
 	const MARK_NEAR_TICS = 9;      // +0.25 s
 	const MARK_FAR_TICS = 18;      // +0.5 s
@@ -131,8 +126,6 @@ class RSQGR_Core : EventHandler
 	bool airChain[MAXPLAYERS];     // in the air after a kick-off, until you land
 	bool djReady[MAXPLAYERS];
 	bool djUsed[MAXPLAYERS];       // the plain double jump (DOUBLE JUMP ALWAYS) is spent until you land
-	bool apexWatch[MAXPLAYERS];    // a kick-off or double jump on its way up: at its top, the apex slow (AirTick)
-	bool apexDJ[MAXPLAYERS];       // ... that rise was the double jump's
 	bool rising[MAXPLAYERS];
 	bool ceilCut[MAXPLAYERS];
 	int lastKick[MAXPLAYERS];
@@ -480,7 +473,7 @@ class RSQGR_Core : EventHandler
 		claw[pn] = c;
 	}
 
-	// IT BIT A MONSTER: you fly to it and kick (light or heavy only names the event)
+	// IT BIT A MONSTER: you fly to it and kick (one event, bite.monster, since 2026-12-07: light or heavy only named it)
 	void ArriveMonster(int pn, PlayerPawn pmo, RSQGR_Claw c, Vector3 at, Actor v)
 	{
 		WaitBit(pn, c);
@@ -490,12 +483,11 @@ class RSQGR_Core : EventHandler
 		bool air = !RSQGR_Util.OnGround(pmo);
 		pmo.A_StartSound("rsqgr/hit/flesh", CHAN_AUTO, CHANF_OVERLAP);
 		MarkerHooked(pn, v);
-		bool heavy = RSQGR_Util.Heavy(v);
-		Log(pn, String.Format("bite %s after %d tics, %.0f units out (mass %d, boss %d, dormant %d, baron %d) -> %s", v.GetClassName(), c.flyTics, c.flown, v.Mass, v.bBOSS, v.bDORMANT, RSQGR_Util.Baron(v), "you fly to it and kick"));
-		Event(pn, heavy ? "bite.heavy" : "bite.light", v);
+		Log(pn, String.Format("bite %s after %d tics, %.0f units out: you fly to it and kick", v.GetClassName(), c.flyTics, c.flown));
+		Event(pn, "bite.monster", v);
 		// YOU FLY TO EVERY MONSTER (owner 2026-11-24 23:23: "just make it so i fly to everything, no more yank, no more pull
-		// monsters to me. if i grapple a monster i fly to it and kick off"): every bite is a pull to it and a kick, light or
-		// heavy, on the ground or in the air. Scorpion Pull, Yank Picks and GET OVER HERE are gone (their rows too; their
+		// monsters to me. if i grapple a monster i fly to it and kick off"): every bite is a pull to it and a kick, whatever
+		// the monster, on the ground or in the air. Scorpion Pull, Yank Picks and GET OVER HERE are gone (their rows too; their
 		// code too, owner 2026-11-27: "their unused code is deleted"). The air spike is back, in TickPull and KickSpike.
 		StartPull(pn, v);
 	}
@@ -1037,8 +1029,6 @@ class RSQGR_Core : EventHandler
 		airChain[pn] = true;
 		djReady[pn] = true;
 		rising[pn] = true;
-		apexWatch[pn] = true;
-		apexDJ[pn] = false;
 		ceilCut[pn] = h < want - 0.5;
 		flung[pn] = true;
 		Log(pn, String.Format("KICK-OFF: out (%.2f %.2f) at %.0f, up %.1f of %.1f units (room %.1f)%s, vel.z %.2f", d.x, d.y, KICK_OUT, h, want, room, ceilCut[pn] ? " CEILING CUT at launch" : "", pmo.vel.z));
@@ -1234,7 +1224,7 @@ class RSQGR_Core : EventHandler
 			if (!pmo || pmo.health <= 0)
 			{
 				if (mode[pn] != M_NONE || claw[pn]) { EndVictim(pn, "you died"); SetMode(pn, M_NONE); HangEnd(pn); if (claw[pn]) claw[pn].Destroy(); claw[pn] = null; }
-				chain[pn] = 0; airChain[pn] = false; djReady[pn] = false; flung[pn] = false; cancelFall[pn] = false; apexWatch[pn] = false;
+				chain[pn] = 0; airChain[pn] = false; djReady[pn] = false; flung[pn] = false; cancelFall[pn] = false;
 				lipWatch[pn] = false; lCand[pn] = false;
 				spikeMon[pn] = null;
 				if (airWait[pn]) { airWait[pn] = false; HangEnd(pn); }
@@ -1281,28 +1271,6 @@ class RSQGR_Core : EventHandler
 			}
 			else RSQGR_Util.SlowMo("g2.slow", "Chain Cancelled!", CANCEL_KEEP, pmo);
 		}
-		// THE APEX: the top of a kick-off or double jump (owner 2026-11-23): the fling lets go, the slow is asked
-		// STILL ON THE FLOOR ON THE KICK'S OWN TIC IS NOT A LANDING (rig check 2026-11-27 row 27, B_G2.log:1694-1752,
-		// B_G4.log, B_G7.log:402: no apex after 4 of 4 kick-offs from an imp standing on the floor). KickOff sets the
-		// watch and the rise's speed, but you stand on the floor until that speed moves you next tic, so "ground" here
-		// cleared the watch the tic it was set. A rise still under way is not ground, as the LANDED test below already
-		// reads it (!rising); a kick-off with no room to rise (vel.z 0) still ends the watch.
-		bool landedNow = ground && !(rising[pn] && pmo.vel.z > 0);
-		if (apexWatch[pn] && (landedNow || mode[pn] != M_NONE || airWait[pn])) apexWatch[pn] = false;
-		if (apexWatch[pn] && pmo.vel.z <= 0)
-		{
-			apexWatch[pn] = false;
-			// NO HOVER (owner 2026-11-24 14:51: "do we hover? im not sure we should hover. the doublejump already gives a bit
-			// of slomo and i feel like that is sufficent"): the apex slow is off by default (rsqgr_apex_hover, no menu row;
-			// it was rsqgr_apex_slow, On, renamed so an old saved On does not keep it). You fall from the top as thrown.
-			if (RSQGR_Util.Flag("rsqgr_apex_hover", false))
-			{
-				flung[pn] = false;
-				String why = apexDJ[pn] ? "DoubleJump!" : "Kick-Off";
-				int r = RSQGR_Util.SlowMo("g2.slow", why, apexDJ[pn] ? DJ_APEX_TICS : APEX_TICS, pmo);
-				Log(pn, String.Format("APEX (%s) at z %.1f: the fling lets go, you hang in the slow; g2.slow %d tics -> %d", why, pmo.Pos.z, apexDJ[pn] ? DJ_APEX_TICS : APEX_TICS, r));
-			}
-		}
 		if (mode[pn] == M_NONE && flung[pn] && !ground) FullSpeed(pmo);
 		if (rising[pn])
 		{
@@ -1348,9 +1316,7 @@ class RSQGR_Core : EventHandler
 				pmo.player.keepmomentum = true;
 				pmo.vel.z = sqrt(2 * max(0.01, pmo.GetGravity()) * h);
 				rising[pn] = true;
-				flung[pn] = true;          // its rise at full speed, its top in the slow (THE APEX)
-				apexWatch[pn] = true;
-				apexDJ[pn] = true;
+				flung[pn] = true;          // at full speed until you land
 				int r = RSQGR_Util.SlowMo("g2.addtime", "DoubleJump!", DJ_TICS, pmo);
 				Log(pn, String.Format("DOUBLE JUMP: up %.1f units (vel.z %.2f), +0.5 s g2.addtime -> %d", h, pmo.vel.z, r));
 				Event(pn, "doublejump");

@@ -76,7 +76,7 @@ Options > Radiant Silvergun Options > RSQ Whip
 |---|---|
 | RSQ SlowMo | The Whip asks it by name for slow motion at the speed you set there: half a second after a Wide Swing that hit a monster, one second after a Ground Crack that caught one. Without it nothing is asked |
 | RSQ Tactical Rig | While the Rig draws the coiled whip at its whip holster, the Whip's own hip coil is hidden. The coil the Rig draws is the Whip's model. A whip drawn into a hand is laid out again from that hand's handle |
-| RSQ Gun Bonsai VR | The Wide Swing's damage is credited to the whip weapon. Its Long Thong upgrade is read once a second and lengthens the thong. Its other whip upgrades change nothing in the Whip |
+| RSQ Gun Bonsai VR | The Wide Swing's damage is credited to the whip weapon. None of its upgrades is read (it unlocks nothing) |
 | RSQ Score | The Wide Swing's damage type is the Whip's own, Whip: Score gives a kill by it its Lashed row, and two or more kills by one swing its Wide Swing row. For each monster a Ground Crack's shockwave catches the Whip sends Score the touch `ground.crack` (`RS_ScoreService`, by name), which Score's Ground Crack row and its combos read. A monster is also noted as whipped before a Wide Swing hurts it and when a shockwave catches it, and the Whip answers that by name. Without it nothing is sent |
 | RSQ VisualRewards | The Whip still answers its marker question, always with no: nothing is wrapped or tied any more |
 | RSQ Wheel, RSQ Distance Grab, RSQ Grapple, RSQ Laser Sight, RSQ Miniboss, MK Crits | Nothing is read from them. The whip is flagged as a melee weapon |

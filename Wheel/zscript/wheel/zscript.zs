@@ -306,13 +306,8 @@ class wr_Rig : EventHandler
 	Array<double> mIconH;
 	Array<double> mLabelH;        // measured so the name fits its card
 	Array<double> mAmmoW;         // bezel width, from what the readout says
-	// True when this card's ammo is loaded but under wr_lowammo_frac --
-	// computed once at build time from the SAME ammoLoaded() call the
-	// readout itself already makes, not a fresh per-tic Weapon lookup.
-	// Read every tic by the gauge's own shimmer (layout()), never
-	// written there.
-
-	Array<bool> mLowAmmo;
+	// (The low-ammo flag, mLowAmmo / mSubLowAmmo, and its rows Low Ammo Below / Low Ammo Pulse went 2026-12-07: its
+	// only use was SetBillboardGlow, which draws nothing on QuestZDoom, wr_q_shim.zs.)
 
 	int mOpenTics;                // drives the grow-in
 
@@ -459,11 +454,6 @@ class wr_Rig : EventHandler
 	Array<int>    mSubMarks;
 	Array<int>    mSubBase;      // resting colour, so hover-off restores the right one
 	Array<double> mSubAmmoW;
-	// Fan-card counterpart to mLowAmmo -- computed the same way, at the
-	// same build site, from the same ammoLoaded() call. Without this a
-	// low-ammo weapon shown only as an expanded fan sub-card never got
-	// the low-ammo pulse at all, only its collapsed/flat counterpart did.
-	Array<bool>   mSubLowAmmo;
 	Array<double> mSubLabelH;
 	Array<Class<Weapon> > mSubTypes;
 	Array<int> mSubKind;          // RSQ Grenade's kind on a fan card (-1 a weapon card): addSubCard
@@ -3485,7 +3475,6 @@ class wr_Rig : EventHandler
 		mIconH.Clear();
 		mLabelH.Clear();
 		mAmmoW.Clear();
-		mLowAmmo.Clear();
 		mTypes.Clear();
 		mCardLabel.Clear();
 		mCardSlots.Clear();
@@ -4454,9 +4443,6 @@ class wr_Rig : EventHandler
 		mSubAmmos.Push(said);
 		mSubAmmoW.Push(saw);
 
-		double sLoadFrac = ammoLoadedFrac(held);
-		mSubLowAmmo.Push(srounds > 0 && sLoadFrac >= 0.0
-			&& sLoadFrac < cv("wr_lowammo_frac", 0.25));
 
 		// The same proportion as a bar. A subcard is never canvas-painted
 		// (item 2 of the parity pass, deferred -- wr_canvas is off by
@@ -4726,7 +4712,6 @@ class wr_Rig : EventHandler
 		mSubShadows.Clear();
 		mSubGauges.Clear();
 		mSubAmmoW.Clear();
-		mSubLowAmmo.Clear();
 		mSubLabelH.Clear();
 		mSubTypes.Clear();
 		mSubKind.Clear();
@@ -5015,7 +5000,6 @@ class wr_Rig : EventHandler
 		double hSubShadowOff  = cv("wr_shadow_offset", 0.35) * ringSc() * 0.55;
 		double hSubShadow     = clamp(cv("wr_shadow", 0.5), 0.0, 1.0);
 		double hSubGlow       = cv("wr_glow", 1.0);
-		double hSubLowAmmo    = cv("wr_lowammo_pulse", 0.35);
 		bool   cStellar       = cv("wr_constellation", 0.0) > 0.0;
 
 		// Same idle-close warning fade layout() applies to the main ring
@@ -5298,14 +5282,6 @@ class wr_Rig : EventHandler
 				                                     panelH * GAUGE_H_FRAC * spulse);
 				wr_BB.OrientBillboard(mSubGauges[i], faceYaw, tilt, wr_BB.BBF_FIXED);
 				wr_BB.RollBillboard(mSubGauges[i], subRoll);
-
-				// Fan counterpart to the main ring's low-ammo gauge pulse.
-				if (i < mSubLowAmmo.Size() && mSubLowAmmo[i] && hSubLowAmmo > 0.0)
-				{
-					double slf = 0.5 + 0.5 * sin(level.maptime * SHIMMER_SPEED + i * SHIMMER_PHASE);
-					double slg = hSubLowAmmo * slf;
-					wr_BB.SetBillboardGlow(mSubGauges[i], clamp(GLOW_R * slg, 0.0, 1.0), GLOW_S * slg);
-				}
 			}
 
 			// The held mark, same corner as a ring card's.
@@ -6509,7 +6485,6 @@ class wr_Rig : EventHandler
 		mIconH.Clear();
 		mLabelH.Clear();
 		mAmmoW.Clear();
-		mLowAmmo.Clear();
 
 		double panelW = cv("wr_panel_w", 4.2) * ringSc();
 		double panelH = cv("wr_panel_h", 3.0) * ringSc();
@@ -6740,13 +6715,6 @@ class wr_Rig : EventHandler
 					wr_BB.BBFL_NOHIT, 0, atext);
 			}
 			mAmmoW.Push(aw);
-
-			// Loaded but under the low-ammo threshold. ammoLoadedFrac
-			// returns -1 for a weapon with no ammo cap at all (a fist, an
-			// infinite-ammo weapon) -- explicitly excluded, since "low" is
-			// meaningless without a ceiling to be low relative to.
-			double loadFrac = ammoLoadedFrac(held);
-			mLowAmmo.Push(rounds > 0 && loadFrac >= 0.0 && loadFrac < cv("wr_lowammo_frac", 0.25));
 
 			// THE MARKER, and it does not lock anything.
 			//
@@ -7455,7 +7423,6 @@ class wr_Rig : EventHandler
 		double hGlow        = cv("wr_glow", 1.0);
 		double hShimmer     = cv("wr_shimmer", 0.0);
 		double hParallax    = cv("wr_parallax", 0.06);
-		double hLowAmmo     = cv("wr_lowammo_pulse", 0.35);
 
 		// The visual half of the idle-close warning -- WorldTick's own
 		// haptic tick (fired once, at the same threshold) is the felt
@@ -7857,20 +7824,6 @@ class wr_Rig : EventHandler
 				                                  panelH * GAUGE_H_FRAC * pulse);
 				wr_BB.OrientBillboard(mGauges[i], faceYaw, tilt, wr_BB.BBF_FIXED);
 				wr_BB.RollBillboard(mGauges[i], roll);
-
-				// LOW-AMMO PULSE -- the same shimmer oscillation the plate's
-				// ambient shimmer uses (SHIMMER_SPEED/PHASE), but gated on
-				// mLowAmmo instead of wr_shimmer, so it works regardless of
-				// whether ambient shimmer is even turned on. wr_shimmer
-				// answers "does this ring feel alive"; this answers "is
-				// this specific weapon about to be empty" -- two different
-				// questions that would otherwise share one on/off switch.
-				if (i < mLowAmmo.Size() && mLowAmmo[i] && hLowAmmo > 0.0)
-				{
-					double lf = 0.5 + 0.5 * sin(level.maptime * SHIMMER_SPEED + i * SHIMMER_PHASE);
-					double lg = hLowAmmo * lf;
-					wr_BB.SetBillboardGlow(mGauges[i], clamp(GLOW_R * lg, 0.0, 1.0), GLOW_S * lg);
-				}
 			}
 
 			// The count, in its own lit bezel at the bottom of the card.
@@ -7984,7 +7937,8 @@ class wr_Rig : EventHandler
 	{
 		// THE RING WINS. Its own sheet is already showing what the selector
 		// is on, and two sheets would be two answers to one question.
-		if (mOpen || cv("wr_inspect", 1.0) <= 0.0)
+		// WEAPON WHEEL OFF stops the sheet too (2026-12-07, owner: Wheel F10).
+		if (mOpen || cv("wr_inspect", 1.0) <= 0.0 || cv("wr_wheel_mode", 1.0) == 0.0)
 		{
 			endInspect();
 			return;

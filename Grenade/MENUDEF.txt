@@ -37,7 +37,7 @@ OptionMenu "RSQGN_Options"
 	Option "Grenades in Levels", "rsqgn_scatter", "OnOff"
 	StaticText " "
 	StaticText "Throwing", "Gold"
-	// tip: The Toss Grenade key or the Quick Grenade key throws one, as Brutal Doom throws.
+	// tip: The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws.
 	Option "Quick Grenade", "rsqgn_quick", "OnOff"
 	// tip: The key or button that throws a quick grenade.
 	Control "Quick Grenade Key", "rsqgn_quickthrow"
@@ -53,12 +53,12 @@ OptionMenu "RSQGN_Options"
 	Option "Barrels", "rsqgn_barrel_on", "OnOff"
 	// tip: The grenade's blast art: the new pixel-art blast or the original; the damage is the same.
 	Option "Grenade Explosion", "rsqgn_blast_style", "RSQGN_BlastStyle"
-	// tip: The colour of barrel and grenade blasts.
+	// tip: The colour of barrel and grenade blasts (Room Complement needs Glow In The Dark, Kill Colour RSQ Monsters).
 	Option "Explosion Colour", "rsqgn_fx_colour", "RSQGN_FxColour"
 	// tip: The light each blast casts: none, one flash, or stepped.
 	Option "Explosion Lights", "rsqgn_fx_lights", "RSQGN_FxLights"
 	StaticText " "
-	// tip: Brutal Doom tie-ins, grenade kinds, barrels, blast contexts, throw numbers and the debug log.
+	// tip: Brutal Doom tie-ins, grenade kinds, barrels, blast contexts, throw numbers, rows for other mods and the debug log.
 	Submenu "Test and Debug", "RSQGN_Test"
 	// tip: Puts every RSQ Grenade setting back to its default.
 	RSQGNResetAll "Reset All", "Reset all RSQ Grenade settings?"
@@ -102,20 +102,10 @@ OptionMenu "RSQGN_Test"
 	StaticText "Shooting", "Gold"
 	// tip: How near a shot must pass a thrown grenade to set it off.
 	Slider "Shot Reach (m)", "rsqgn_shot_r", 0.10, 0.35, 0.01, 2
-	// tip: Thrown grenades can be shot only while the world is slowed.
-	Option "Only in Slow Motion", "rsqgn_shoot_slowmo", "OnOff"
-	// tip: In slow motion a thrown grenade runs faster than the world.
-	Option "Faster in Slow Motion", "rsqgn_slowmo_fast", "OnOff"
-	// tip: How far from the world's speed up to real speed a thrown grenade runs in slow motion.
-	Slider "Slow Motion Speed", "rsqgn_slowmo_speed", 0.0, 1.0, 0.05, 2
-	// tip: Gun Bonsai VR's Skeet Window: its slow motion after a throw.
-	RSQGNGbOption "Skeet Slow Motion", "rsqgn_skeet_window", "OnOff", "RSQGN_Service", "SkeetWindow"
 	StaticText " "
 	StaticText "Teeth", "Gold"
 	// tip: How close to your mouth the grenade must come to count as at your mouth.
 	Slider "Mouth Reach (m)", "rsqgn_mouth_r", 0.05, 0.30, 0.01, 2
-	// tip: How far from your mouth it must have been before pulling another pin.
-	Slider "Again Beyond (m)", "rsqgn_face_far", 0.30, 1.50, 0.01, 2
 	// tip: Tics it must stay at your face.
 	Slider "Hold (tics)", "rsqgn_face_hold", 2, 40, 1, 0
 	StaticText " "
@@ -154,8 +144,6 @@ OptionMenu "RSQGN_Test"
 	Option "Ceiling Fit", "rsqgn_ceilfit", "RSQGN_CeilFit"
 	// tip: Brutal Doom's rocket and grenade launcher shots go off with our blast.
 	Option "BD Launchers", "rsqgn_bd_launchers", "OnOff"
-	// tip: The Neon Crescent takes the room's Glow In The Dark colour; off keeps it pink.
-	Option "Neon Room Colour", "rsqgn_neon_room", "OnOff"
 	// tip: Most explosion effects alive at once; past it a blast shows its first tic only.
 	Slider "Effects Cap", "rsqgn_barrel_cap", 100, 2000, 50, 0
 	StaticText " "
@@ -176,6 +164,19 @@ OptionMenu "RSQGN_Test"
 	Option "Chain", "rsqgn_ctx_chain", "OnOff"
 	// tip: A blast that kills 3 or more bursts each of them (its slow motion is RSQ SlowMo's).
 	Option "Crowd", "rsqgn_ctx_crowd", "OnOff"
+	StaticText " "
+	// (2026-12-07, owner: Grenade F7) the rows that do nothing unless another mod is loaded, together, each tip naming it
+	StaticText "With other mods", "Gold"
+	// tip: Needs RSQ SlowMo: thrown grenades can be shot only while the world is slowed.
+	Option "Only in Slow Motion", "rsqgn_shoot_slowmo", "OnOff"
+	// tip: Needs RSQ SlowMo: in slow motion a thrown grenade runs faster than the world.
+	Option "Faster in Slow Motion", "rsqgn_slowmo_fast", "OnOff"
+	// tip: Needs RSQ SlowMo: how far from the world's speed up to real speed a thrown grenade runs in slow motion.
+	Slider "Slow Motion Speed", "rsqgn_slowmo_speed", 0.0, 1.0, 0.05, 2
+	// tip: Needs RSQ Gun Bonsai VR's Skeet Window: its slow motion after a throw.
+	RSQGNGbOption "Skeet Slow Motion", "rsqgn_skeet_window", "OnOff", "RSQGN_Service", "SkeetWindow"
+	// tip: Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark colour; off keeps it pink.
+	Option "Neon Room Colour", "rsqgn_neon_room", "OnOff"
 	StaticText " "
 	// tip: Logs the pin, fuse, flashes, throw and scatter to the console.
 	Option "Debug Log", "rsqgn_debug", "OnOff"

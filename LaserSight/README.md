@@ -155,21 +155,19 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 
 | Mod | What changes |
 |---|---|
-| Any mod that asks: service `RSQLS_SightService` | GetInt `"laser.active"` (intArg the hand, 0 main, 1 off): 1 when a beam, a bent beam or a dot drew on that hand last tic. GetInt `"laser.beam"`: the same for a beam or a bent beam alone. GetDouble `"laser.line"` with stringArg `"x"`, `"y"`, `"z"`, `"dx"`, `"dy"` or `"dz"`: the muzzle (map units) and the unit direction that hand's beam was drawn on last tic; for a bent beam, the line it leaves the muzzle on; 0 when no beam drew there. GetDouble `"laser.dot"`, the same six: the line that hand's dot was traced on (Brutal Doom's shot line when it is followed); 0 with a grenade arc or no laser on that hand. GetInt `"head.on"` (objectArg a monster): see RSQ Gun Bonsai VR below. GetIntUI `"menu.locked"` (stringArg `"TargetLock"`, `"TargetColour"` or `"Headshot"`) and `"menu.gated"`: for this mod's own menu rows. Any other GetInt request answers -1. Only the player at this machine is answered for |
+| Any mod that asks: service `RSQLS_SightService` | GetInt `"laser.beam"` (intArg the hand, 0 main, 1 off): 1 when a beam or a bent beam drew on that hand last tic. GetDouble `"laser.line"` with stringArg `"x"`, `"y"`, `"z"`, `"dx"`, `"dy"` or `"dz"`: the muzzle (map units) and the unit direction that hand's beam was drawn on last tic; for a bent beam, the line it leaves the muzzle on; 0 when no beam drew there. GetIntUI `"menu.locked"` (stringArg `"TargetLock"`, `"TargetColour"` or `"Headshot"`): for this mod's own menu rows. Any other GetInt request answers -1. Only the player at this machine is answered for |
 | Any mod that asks: service `RSQLS_MuzzleService` | GetString `"muzzle.at"` (intArg the hand, objectArg the player's pawn): `"x y z"`, that hand's muzzle in map units. With BD22 VR Reloaded's muzzle handler running, its own muzzle for that gun; else the muzzle the beam was drawn from last tic; `""` when neither is known or the hand is empty |
 | RSQ Wheel | The Wheel asks `"laser.beam"` and `"laser.line"` (the Wheel's own code): a hand whose beam this mod drew points at the cards along that beam and the Wheel draws no beam of its own there. A hand with no beam from this mod (any melee weapon, an empty hand, a gun that is not measured and has no learned arc) answers 0 |
 | RSQ Distance Grab | It asks `"laser.beam"` and, with its own setting on (`rsqdg_ls_yield`, default Off), hides its grab beam on a hand this mod's beam is on (Distance Grab's own code) |
 | RSQ VisualRewards | It asks `"muzzle.at"` of any service named ...MuzzleService (its own code) |
 | RSQ Gun Cards | Its watch check (`RSQGC_GCopyService` `"inspect"`) turns the lasers off, as the row above |
 | RSQ Score | Headshot Reaction asks Score first what a head is (`RS_ScoreService` `"head.at"`), so the colour follows what Score pays. Score's own head sensor (`RS_ScoreHeadSensor`) counts as its monster's head |
-| RSQ Gun Bonsai VR, with RSQ Tactical Rig | This mod asks Gun Bonsai VR's service (`RSQ_MeleeUpgradeService`: `"loaded"`, and `"plevel"` for `"TargetLock"` and `"HeadshotReaction"`) and looks for the Rig's service (`RSQTR_RigService`), to lock Target Lock, Colour on Target and Headshot Reaction behind those upgrades and to answer `"head.on"`. Gun Bonsai VR as it stands answers `"loaded"` 0, so nothing is locked: the rows decide, and `"head.on"` always answers 0 |
+| RSQ Gun Bonsai VR | Nothing: this mod no longer asks it anything (since 2026-11-25 it unlocks nothing); Target Lock, Colour on Target and Headshot Reaction are decided by their rows |
 | BD22 VR Reloaded 2.0 and later | While its muzzle handler (`RSQ_Muzzle`) runs, the dot is traced from that pack's own muzzle for the gun, 3.85 degrees left and 3.36 degrees up of the controller: the line its shots fly (Follow BD Shots, default On). Its off hand copies (RSQ_Off_ classes) are measured guns, so they have a beam |
 | Brutal Doom and XMVE monsters | Headshot Reaction uses Brutal Doom's own head rules: its head boxes (`HeadHitbox`, `HeadshotTargetBase`) and the head heights of its bloods |
 | WoS Reloaded, GNRC Reloaded (the weapon sets) | Each set's guns are named in this mod and draw the beam of the Brutal Doom gun they stand for; the WoS 1911 has a beam and muzzle of its own. Their knuckles and saws have none |
 | Critical Hits and Headshots (mk-crits) | For monsters that are not Brutal Doom's, with its headshots on (`csh_headshot_enabled`): a head is the top fifth of the monster, and never on Demon, Spectre, LostSoul, Cacodemon, Revenant, PainElemental, Arachnotron or SpiderMastermind |
 | QuestZDoom's own laser (M8F's Laser Sight) | While Laser Sight is On and you are playing, its switch (`m8f_wm_ShowLaserSight`) is held at 0 so only one laser shows. Your own value is kept (`rsqls_m8f_was`) and put back when Laser Sight is turned Off, when a menu is open, when the game is not in a level, and when a map unloads |
-| Any weapon pack: a service named ...LaserColorService | Asked GetInt `"laser.color"` (stringArg the weapon's class, intArg the hand, doubleArg 1 for the dot and 0 for the beam, objectArg the weapon, nameArg `RSQ_LaserSight`): an answer of 0 or more is the colour 0xRRGGBB for that weapon's laser, over the hand's and the slot's colour |
-| Any weapon pack: a service named ...LaserMuzzleService | Asked GetString `"laser.muzzle"` (stringArg the weapon's class, intArg the hand): `"forward up side"` in metres from the grip moves the start of the dot's trace on a gun that is not measured. It gives no beam |
 
 ## Limits
 
@@ -187,7 +185,6 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 - The range digits show one hand at a time. Under At Dot, with the dot hidden, they are drawn beside the gun.
 - While Laser Sight is On, QuestZDoom's own laser is held off even when Main Hand and Off Hand, or Show Beam and Show Dot, are all Off here.
 - Everything is drawn for the player at this machine only.
-- The brighter beam with a halo ("Laser: PC VR") is no longer drawn: its code is still in the files but is switched off.
 
 ## Credits
 
@@ -199,7 +196,7 @@ The full list is in **CREDITS.txt**.
   QuestZDoom: the inspiration. None of its code or sprites is used; with both loaded, this pack's laser wins and M8F's is held off.
 - **Brutal Doom** and **BD22 VR Reloaded:** the gun models the muzzles were measured from, and BD22 VR's shot line.
   None of their files ship in this pack.
-- **Generated for this pack:** the beam and halo voxels, the muzzle table, the sprites and meshes (the tools above).
+- **Generated for this pack:** the beam voxels, the muzzle table, the sprites and meshes (the tools above).
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 
 ---

@@ -206,9 +206,7 @@ class RS_Bonus_Scrapping : RS_ScoreBonus
 	override int Family() const { return FAM_DARING; }
 	override String DisplayName() const { return "Coach Gun"; }
 
-	// SMult_Scrapping, both halves. Note the order: if a damage type was given at
-	// all, the damage type is the ONLY test -- the weapon-slot fallback is reached
-	// only when there is no damage type, which in this engine is rare.
+	// SMult_Scrapping's damage-type half (the weapon-slot fallback is gone, 2026-12-07: no weapon fed it)
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!ev.killer || ev.ringOut) return 0.0;
@@ -225,11 +223,7 @@ class RS_Bonus_Scrapping : RS_ScoreBonus
 		// deal no damage type of their own: a kill with one inside the SSG barrel blast's range (300 units, SSG.dec) pays
 		// as BD22 VR's does
 		if (RS_Rows.Role(RS_Rows.Gun(ev)) ~== "SSG" && ev.edgeDistance <= 300) return COACH;
-
-		let tr = ev.tracker;
-		if (!tr) { return 0.0; }
-
-		return (tr.LatestFiredSlot() == RS_ScoreTracker.S_SCRAPPER) ? MULT : 0.0;
+		return 0.0;
 	}
 }
 

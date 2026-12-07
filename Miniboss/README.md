@@ -137,7 +137,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Test and Debug | (page) | The meter, arrival, fight, rank, big attack, finisher, Big Boss, kiosk and Champions numbers, and the logs. |
 | Reset All | (button) | Puts every RSQ Boss setting back to its default. |
 
-<details><summary>RSQ Boss: Test And Debug (203 rows)</summary>
+<details><summary>RSQ Boss: Test And Debug (196 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -280,12 +280,6 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Black Knight Bodies | On | The Black Knight's lives are his bodies; each Big Boss life its own phase. |
 | Big Boss Arrival Card | On | The Big Boss arrival card before it drops in. |
 | Arrival Card (s) | 3.3 (1 to 8) | How long the arrival card shows. |
-| Supersmith Pentagrams | On | The Obsidian Tyrant's third life plants pentagrams to heal. |
-| Pentagram Every (s) | 15 (4 to 120) | One pentagram every this many seconds between wind-ups. |
-| Pentagram Health | 400 (50 to 3000) | Each pentagram's health. |
-| Critical Target (s) | 3 (1 to 10) | CRITICAL TARGET!'s countdown in seconds. |
-| Pentagram Heal (%) | 4 (0 to 20) | Percent of its life it heals a second standing on a pentagram. |
-| Supersmith Speed (x) | 1.35 (1 to 3) | How much faster SUPERSMITH+ is until its next EXPOSED!. |
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
 | **Boss Kiosk** | | |
@@ -301,7 +295,6 @@ Options > Radiant Silvergun Options > RSQ Boss
 | **Counts as Boss** | | |
 | Boss Kill Rewards | On | Kill Rewards treat it as a boss: the boss fountain, and it always drops. |
 | Legendary Boss Health | On | Made legendary, it gets the higher of LegenDoom's boss and normal legendary health. |
-| No Yank | On | The grapple's and whip's yank and throw refuse it. |
 | No Headlock | On | The melee headlock refuses it. |
 | No Morph | Off | It can't be morphed. |
 | Mapwide Roar | Off | Its sight and death sounds at full volume across the map. |
@@ -428,7 +421,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 |---|---|
 | RSQ Score | Its style points and kill serial fill the meter; the meter sits right of its bar; Boss wins send its "Miniboss Called" row, finishers its "Finisher" row; a Score life spent in a fight loses it; its life crate drops on a win; its gold pays the kiosk and its lives pay LUCKY. Score sends "rank.life" and asks "rank" and "meter.bottom" |
 | RSQ Gun Bonsai VR | Its XP on the main hand's gun fills the meter (asked: "level", "xp", "xp.next"). Its daze (RSQ_Dazed) counts as staggered for the VR Finisher |
-| RSQ SlowMo | The landing's slow motion ("start.bossfight"), edge arrows on landing thralls ("arrow.add", "arrow.clear"), finisher slow ("g2.slow"). Its DOWN gives the comeback (RSQMB_RSQDownJoin "down.revenge", "down.up") and moves Rank. The Boss bar steps aside while you are DOWN. It asks "meter.x", "meter.w", "meter.h", "meter.bottom", "miniboss", "thrall", "bossfight", "colour", "fight.target" and "window" |
+| RSQ SlowMo | The landing's slow motion ("start.bossfight"), edge arrows on landing thralls ("arrow.add", "arrow.clear"), finisher slow ("g2.slow"). Its DOWN gives the comeback (RSQMB_RSQDownJoin "down.revenge", "down.up") and moves Rank. The Boss bar steps aside while you are DOWN. It asks "meter.x", "meter.w", "meter.h", "meter.bottom", "miniboss", "thrall", "bossfight", "colour" and "fight.target" |
 | RSQ VisualRewards | Arrival beams, words over monsters (WEAK!, CRITICAL!, BOSS DEFEATED!, trait words), pops, toasts, the BOSS INCOMING / WIN / LOSS banners, the Boss music scene, and 6 ammo bits each time a Boss loses a life ("burst.ammo"). It asks "bossfor rewards", "wasboss", "bigboss", "bossfight", "tier", "miniboss", "thrall", "boss", "bigname", "meter.*" |
 | RSQ Glow In The Dark | The map glow beats red while the meter waits, goes dark for the landing, grey while thralls stand, red in a wind-up, a wave at the Boss's death. It asks "miniboss", "boss", "colour" |
 | RSQ Monsters | The world tier (rsq_mon_worldtier) sets fight colours and is stepped by wins, losses and Rank; Boss and thrall types from its ColorfulHell roster; EX monsters are the Big Bosses (each with its own kit, its act given as RSQMB_ActPhase); tier changes are held back during a fight |
@@ -436,11 +429,11 @@ Options > Radiant Silvergun Options > RSQ Boss
 | BD22 VR Reloaded | The kiosk's offers and purchases (RSLD_KioskService); the Boss's own legendary drop is taken by the kiosk ("kiosk.take"). Its fatality, execution and stealth-kill tokens are taken (No BD22 Fatalities); its knock-down counts as staggered |
 | LegenDoom | Thralls and the Boss are made legendary (Legendary Thralls); the Boss gets the higher of LegenDoom's boss and normal legendary health; LegenDoom Lite stands down |
 | RSQ Tactical Rig | Asks "callin" (its watch-check gun move leaves Use alone while it is 1; always 0 now: the watch check calls no fight) and "wasboss" |
-| RSQ Melee, RSQ Grapple | Ask "bossfor" ("headlock", "yank"), and Grapple "shielded" and "invulnerable": a Boss refuses the headlock and the yank (No Headlock, No Yank). Their melee damage types count for finishers |
+| RSQ Melee, RSQ Grapple | Melee asks "bossfor" "headlock": a Boss refuses the headlock (No Headlock). Grapple asks "invulnerable": an invulnerable Boss is not kicked or air-spiked. Their melee damage types count for finishers |
 | RSQ ShieldSaw | Asks "bossfor" "ldhealth" (a Boss's legendary health). Its grind and disc count for finishers |
 | RSQ Saber, RSQ Whip | Their damage types count for finishers |
 | RSQ Graveyards with Legion of Bones | Graves Rise ("bones.graves"), at a fight whose Graves Rise Chance roll wins; its stones beat with the waiting meter ("stones.pulse") |
-| Services this mod answers | RSQMB_Service: miniboss, thrall, wasboss, lives, invulnerable, shield, living, legendary, colour, bossfight, tier, bigboss, ex, ex.ready, rank, director, director.relax, bossfights, fightcard.up, meter, meter.ready, bossfor (rewards, yank, headlock, ldhealth), rank.life, power, power.colour, power.comeback (a player's damage multiplier now in thousandths, its colour part, the comeback's tics left; RSQ Score's DMG readout reads them); ui: meter.bottom, meter.x, meter.w, meter.h; objects: boss, thrall, fight.target; strings: powers, bigname; always 0: enraged, greed, window, segments, shielded, callin. RSQMB_GCopyService: reader, inspect, inspect.tics, inspect.any, pulse, pose.why |
+| Services this mod answers | RSQMB_Service: miniboss, thrall, wasboss, lives, invulnerable, shield, living, legendary, colour, bossfight, tier, bigboss, ex, ex.ready, rank, director, director.relax, bossfights, fightcard.up, meter, meter.ready, bossfor (rewards, headlock, ldhealth), rank.life, power, power.colour, power.comeback (a player's damage multiplier now in thousandths, its colour part, the comeback's tics left; RSQ Score's DMG readout reads them); ui: meter.bottom, meter.x, meter.w, meter.h; objects: boss, thrall, fight.target; strings: powers, bigname; always 0: enraged, greed, window, segments, shielded, callin. RSQMB_GCopyService: reader, inspect, inspect.tics, inspect.any, pulse, pose.why |
 
 ## Limits
 

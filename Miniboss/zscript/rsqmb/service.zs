@@ -22,7 +22,6 @@
 //                 the monster is a miniboss AND that system's switch in the RSQ Miniboss menu is on, else 0:
 //                   "rewards"   Boss Kill Rewards (rsqmb_boss_rewards, on): a living miniboss, or one that died this
 //                               tic or the last (so a WorldThingDied handler gets it whichever runs first)
-//                   "yank"      Can't Be Yanked (rsqmb_boss_noyank, on): a living miniboss
 //                   "headlock"  Can't Be Headlocked (rsqmb_boss_noheadlock, on): a living miniboss
 //                   "ldhealth"  LegenDoom: Best Health (rsqmb_boss_ldhealth, on, read when it was made legendary):
 //                               Miniboss made it legendary with spawn x max(LD_legendaryhealthboss, LD_legendaryhealth)
@@ -156,7 +155,6 @@ class RSQMB_Service : Service
 		{
 			if (!b || !a || b.mb != a) return 0;
 			if (stringArg ~== "rewards") return (RSQMB_Handler.CI('rsqmb_boss_rewards', 1) && (!b.done || level.maptime - b.diedAt <= 1)) ? 1 : 0;
-			if (stringArg ~== "yank") return (RSQMB_Handler.CI('rsqmb_boss_noyank', 1) && isBoss) ? 1 : 0;
 			if (stringArg ~== "headlock") return (RSQMB_Handler.CI('rsqmb_boss_noheadlock', 1) && isBoss) ? 1 : 0;
 			if (stringArg ~== "ldhealth") return b.ldBoss ? 1 : 0;     // a fact about how its health was set: the switch decided it then
 			return 0;

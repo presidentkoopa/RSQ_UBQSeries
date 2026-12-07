@@ -55,7 +55,7 @@ class RSQTHP_Bar : Actor
 {
 	Actor who;
 	RSQTHP_Handler h;
-	RSQTHP_Part over, mark, stat, boss, dmark;   // dmark: RSQ SlowMo's DOWN mark, a skull (RSYJ)
+	RSQTHP_Part over, mark, stat, boss;
 	RSQTHP_Part gemP, champP, mutP;              // the tier gem, the Champion icon and its mutation's, beside the bar (11-10)
 	int gemF, champF, mutF;          // last frames shown (-1 none); start unset (-2, PostBeginPlay)
 	int lastHp, lastMax, lastVer;
@@ -65,7 +65,7 @@ class RSQTHP_Bar : Actor
 	double top, topTarget;
 	bool haveTop;
 	bool low;               // in the low band of a colour-blind set: pulses
-	int markPhase, markBits, bossBits, dmarkBits;
+	int markPhase, markBits, bossBits;
 	int statNow, lastFt;    // frozen / held icon (1 frozen, 2 held), and the freezetics seen last tic
 	int aimTic;             // Aimed Only: the last tic a hand's gun pointed at this bar's monster
 	bool aimMade;           // made only because it was aimed at (full health): goes when the aim has left
@@ -137,7 +137,6 @@ class RSQTHP_Bar : Actor
 		if (mark) mark.Destroy();
 		if (stat) stat.Destroy();
 		if (boss) boss.Destroy();
-		if (dmark) dmark.Destroy();
 		if (gemP) gemP.Destroy();
 		if (champP) champP.Destroy();
 		if (mutP) mutP.Destroy();
@@ -345,15 +344,6 @@ class RSQTHP_Bar : Actor
 			if (gf != gemF) { gemF = gf; gemP = SidePart(gemP, gf, h.sprTier); }
 			if (cf != champF) { champF = cf; champP = SidePart(champP, cf, h.sprChamp); }
 			if (mf != mutF) { mutF = mf; mutP = SidePart(mutP, mf, h.sprChamp); }
-			// RSQ SlowMo's DOWN mark: the v2 skull is gone (v3, owner 11-07): SlowMo draws the target's own icon over the bar
-			int db = 0;
-			if (db != dmarkBits)
-			{
-				dmarkBits = db;
-				if (db && !dmark) dmark = RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
-				if (!db && dmark) { dmark.Destroy(); dmark = null; }
-				if (dmark) { dmark.sprite = h.sprDown; dmark.frame = db - 1; }
-			}
 		}
 		SyncParts();
 	}
@@ -477,7 +467,6 @@ class RSQTHP_Bar : Actor
 		if (mark) { SyncPart(mark, rt * -ext); mark.Scale = (sy, sy) * 2; }   // icons at twice the bar's scale: readable
 		if (stat) { SyncPart(stat, rt * ext); stat.Scale = (sy, sy) * 2; }
 		if (boss) { SyncPart(boss); boss.Scale = (sy, sy) * 2; }
-		if (dmark) { SyncPart(dmark); dmark.Scale = (sy, sy) * 2; dmark.bBright = true; }
 		if (gemP || champP || mutP) SyncSide(rt, sy);
 		if (chunkP)
 		{
@@ -557,7 +546,7 @@ class RSQTHP_SpriteNames : Actor
 		RS30 A 0; RS31 A 0; RS32 A 0; RS33 A 0; RS34 A 0;
 		RS40 A 0; RS41 A 0; RS42 A 0; RS43 A 0; RS44 A 0;
 		RS50 A 0; RS51 A 0; RS52 A 0; RS53 A 0; RS54 A 0;
-		RSYI A 0; RSYJ A 0; RSYT A 0; RSYK A 0;
+		RSYI A 0; RSYT A 0; RSYK A 0;
 		Stop;
 	}
 }

@@ -407,8 +407,6 @@ class RSQSM_Clock : EventHandler
 	//   RSQ Saber Force Speed (Gun Bonsai patch): rsm_pulse <secs x 1000> 35 -> deliberate (no switch: a power you use)
 	//   RSQ Grenade Skeet Window: rsm_pulse <tics> <rsm_depth>, then rsqgn_skeetslowmo the same tic -> deliberate
 	//   RSQ VisualRewards (damage numbers' level-up): rsm_pulse 500 30 -> other mods (automatic)
-	//   RSQ Miniboss's slow window: while RSQMB_Service "window" > 0 (by name), re-sent each second as
-	//     min(5000, the window left) at rsqmb_slow_depth or rsm_depth (IsMinibossPulse)                  -> automatic
 	//   RSQ Score (Score handler.zs): big moment 600 35; hit-stop (115 + rsm_ramp_in x 1000) 5            -> automatic
 	//   Gun Bonsai VR patch (up_melee.zs, up_suite.zs): Adrenaline min(300+150 lv, 1500) max(60-5 lv, 30);
 	//     Showdown 450/600/750 45; Time Dilation 400/550/700 at rsm_depth                                -> automatic
@@ -462,10 +460,7 @@ class RSQSM_Clock : EventHandler
 					Trigger("parry.or.block", CAT_PARRY, ms, depth, false, who); continue;
 				}
 			}
-			// C10 (11-16): a Boss window takes only a pulse with the Boss's own shape (IsMinibossPulse). Before, ANY pulse
-			// during a window was the Boss's: its label, its switch, cut at its end. (Score's and Gun Bonsai VR's are tested
-			// above, before the saber's and the shield's.)
-			if (IsMinibossPulse(ms, dp)) { Trigger("miniboss", CAT_MINIBOSS, ms, depth, true, who); continue; }
+			// (RSQ Miniboss's window pulse is gone: its "window" answers 0 since 2026-11-17, the reader went 2026-12-07)
 			Trigger("othermod", CAT_OTHER, ms, depth, true, who);
 		}
 		pendMs.Clear(); pendDepth.Clear(); pendWho.Clear();
@@ -580,31 +575,6 @@ class RSQSM_Clock : EventHandler
 		if (dp == 45 && (ms == 450 || ms == 600 || ms == 750)) return true;
 		let c = RSQSM_CvKeep.Find("rsm_depth");
 		return (ms == 400 || ms == 550 || ms == 700) && dp == int(clamp(c ? c.GetFloat() : 0.25, 0.05, 0.95) * 100);
-	}
-
-	// RSQ Miniboss's window pulse (Miniboss handler.zs Tick2): re-sent each second as rsm_pulse min(5000, the window's tics
-	// left x 1000 / 35) at its depth (rsqmb_slow_depth, or rsm_depth when that is -1). It arrives a tic or two after it was
-	// sent (a network event: 2 to 5 tics on the rig), so the window now may be up to LATE tics shorter than it said.
-	const MB_LATE = 10;
-	private bool IsMinibossPulse(int ms, int dp)
-	{
-		int w = MinibossWindow();
-		if (w <= 0 || ms > 5000) return false;
-		let c = RSQSM_CvKeep.Find("rsqmb_slow_depth");
-		int mdp = c ? c.GetInt() : -1;
-		if (mdp > 0) mdp = clamp(mdp, 5, 95);
-		else { let r = RSQSM_CvKeep.Find("rsm_depth"); mdp = int(clamp(r ? r.GetFloat() : 0.25, 0.05, 0.95) * 100); }
-		if (dp != mdp) return false;
-		int want = min(5000, w * 1000 / TICRATE);
-		return ms >= want - 20 && ms <= want + MB_LATE * 1000 / TICRATE + 1;
-	}
-
-	private transient bool mbLooked;
-	private transient Service mbSvc;
-	private int MinibossWindow()
-	{
-		if (!mbLooked) { mbLooked = true; let it = RSQSM_Lookup.Find("RSQMB_Service"); mbSvc = it.Next(); }
-		return mbSvc ? mbSvc.GetInt("window") : 0;
 	}
 
 	private void Aim(bool want, int who, String why = "toggle", int cat = CAT_NONE)
@@ -956,7 +926,6 @@ class RSQSM_Clock : EventHandler
 		bool dodge = DodgeOn();
 		bool holding = on || dodge;
 		int holdEnd = pulseUntil;
-		if (pulseUntil > 0 && pulseSrc == "miniboss") holdEnd = max(holdEnd, level.maptime + MinibossWindow());
 		double hl = max(0, holdEnd - level.maptime);
 		bool adrOn = Cv("rsqsm_adrenaline", 0) != 0;
 		if (holding && adrOn) hl = max(hl, adr * AdrSecs() * TICRATE / (100.0 * max(CostK(), 0.05)));
@@ -1313,9 +1282,6 @@ class RSQSM_Clock : EventHandler
 
 		// SLOW MOTION LENGTH: with Adrenaline off, the held slow motion lets go by itself when its time is up
 		if (on && heldUntil > 0 && Cv("rsqsm_adrenaline", 0) == 0 && level.maptime >= heldUntil) Aim(false, heldWho, "length");
-		// THE MINIBOSS WINDOW ENDS WHEN IT ENDS (owner 11-10: the bar must be honest): its pulse never outlasts what RSQ
-		// Miniboss says is left, so a segment broken early ends the slow (and the countdown bar) with the window
-		if (pulseUntil > level.maptime && pulseSrc == "miniboss") pulseUntil = min(pulseUntil, level.maptime + MinibossWindow());
 		// THE SMOKE KEEPS ITS TIME (owner 11-11): only death and DOWN end it
 		SmokeKeep();
 		// Where the clock is heading: the toggle, then a pulse, then full speed.

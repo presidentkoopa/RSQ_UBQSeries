@@ -32,10 +32,7 @@
 //
 // SERIES MARKERS. The series' mods are asked by name (ServiceIterator), so nothing links against
 // them and an absent mod is no answer. Each answers in its own words (objectArg = the monster):
-//   hooked   RSQ_Grapple (RSQGR_Service): "hooked" = tics since it was last on a hook's line (0 while
-//            on it) -> on, or let go within HOOK_GRACE tics; or "yanked" 1/2 (on the yank's path,
-//            or flying on its own after it)
-//   stunned  RSQ_Grapple: "stunned" == 1 (the yank's landing hold, the whip's crack while in pain)
+//   (RSQ Grapple's "hooked" / "yanked" / "stunned" were asked of RSQGR_Service until 2026-12-07: Grapple 2.0 answers none)
 //   locked   UltraBadassShieldSaw (SSQ_ScoreService): "locked" == 1 (a lock-on ring is on it)
 //   gripped  UltraBadassQuestSaber (UBQS_SaberService): "gripped" == 1 (a Force grip holds it)
 //   whipped  RSQ Whip (RSQTHP_MarkerWhip, 11-05): "whipped" == 1 (its wrap, lasso or bola holds it). Asked of every
@@ -102,7 +99,6 @@ class RSQTHP_Handler : EventHandler
 	transient int sprAlly;           // RSYG: the friendly bar (HP2)
 	transient int sprChunk;          // RSYH: the damage chunk (HP1)
 	transient int sprBoss;           // RSYI: crown / chain link / gem, tier pips (TEXTURES.rsqthp)
-	transient int sprDown;           // RSYJ: RSQ SlowMo's DOWN mark, a skull
 	transient int sprWhip;           // RSYW: whipped + the other four markers
 	transient int sprTier, sprChamp; // RSYT: the tier gem A..M (tiers 1..13, RSQ Monsters' ladder: strength order since 11-11, the frames re-ordered with it); RSYK: a Champion's icon (ChampFrame)
 	const BURN_STREAM = 1;           // BD22 VR's flamethrower stream: one FlamethrowerProjectileNew* a tic
@@ -132,9 +128,8 @@ class RSQTHP_Handler : EventHandler
 	Array<Actor> coldPending;
 
 	// ---- series services -----------------------------------------------------------------------
-	static const String SVC_NAMES[] = { "RSQGR_Service", "SSQ_ScoreService", "UBQS_SaberService", "RSQTHP_Marker" };
-	enum ESvc { SV_GRAPPLE, SV_SHIELD, SV_SABER, SV_GENERIC }
-	const HOOK_GRACE = 3;
+	static const String SVC_NAMES[] = { "SSQ_ScoreService", "UBQS_SaberService", "RSQTHP_Marker" };
+	enum ESvc { SV_SHIELD, SV_SABER, SV_GENERIC }
 	transient bool svcFound;
 	transient Array<Service> svc;
 	transient Array<int> svcKind;
@@ -277,7 +272,6 @@ class RSQTHP_Handler : EventHandler
 		sprAlly = Actor.GetSpriteIndex('RSYG');
 		sprChunk = Actor.GetSpriteIndex('RSYH');
 		sprBoss = Actor.GetSpriteIndex('RSYI');
-		sprDown = Actor.GetSpriteIndex('RSYJ');
 		sprWhip = Actor.GetSpriteIndex('RSYW');
 		sprTier = Actor.GetSpriteIndex('RSYT');
 		sprChamp = Actor.GetSpriteIndex('RSYK');
@@ -630,14 +624,6 @@ class RSQTHP_Handler : EventHandler
 			if (!s) continue;
 			switch (svcKind[i])
 			{
-			case SV_GRAPPLE:
-			{
-				int hk = s.GetInt("hooked", "", 0, 0, a);
-				int yk = s.GetInt("yanked", "", 0, 0, a);
-				if ((hk >= 0 && hk <= HOOK_GRACE) || yk == 1 || yk == 2) bits |= 1;
-				if (s.GetInt("stunned", "", 0, 0, a) == 1) bits |= 2;
-				break;
-			}
 			case SV_SHIELD:
 				if (s.GetInt("locked", "", 0, 0, a) == 1) bits |= 4;
 				break;

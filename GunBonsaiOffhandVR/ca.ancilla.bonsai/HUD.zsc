@@ -354,7 +354,9 @@ class TFLV_HUD : Object ui {
   //   *_gradient    Spread: scales the 0 / 34 / 68 offsets between frame, weapon bar and player bar
   //   *_intensity   scales the brightness (clamped to 255)
   // Defaults 1.0 / 1.0 / 1.0 are Gun Bonsai's stock cycle exactly (RGB triangle waves 34 tics apart, period 102).
-  // A level-up waiting still turns everything to the cycle, whatever the switch (stock Gun Bonsai).
+  // A level-up waiting still turns everything to the cycle, whatever the switch (stock Gun Bonsai), and since 2026-12-07
+  // (owner: Gun Bonsai VR F2) at twice the speed (LEVELUP_CYCLE), so a waiting level shows with Colour Cycle on too.
+  const LEVELUP_CYCLE = 2.0;
   string CyclePrefix() {
     return lifeSlot == 1 ? "bonsai_vr_hud_off_" : "bonsai_vr_hud_main_";
   }
@@ -363,13 +365,13 @@ class TFLV_HUD : Object ui {
     return c ? c.GetFloat() : def;
   }
 
-  uint GetShinyColour(int offset) {
+  uint GetShinyColour(int offset, double faster = 1.0) {
     // Simple RGB cycle. Ramps up R to max, then G to max, then R to 0, then B
     // to max, etc. Ramps are in increments of 15.
     // To do this we generate a triangle wave with a wavelength of (255/15*6)
     // from the tic counter, centered at 0 for red, 34 for green, and 68 for blue.
     string p = CyclePrefix();
-    double speed = CycleF(p.."cyclespeed", 1.0);
+    double speed = CycleF(p.."cyclespeed", 1.0) * faster;
     double grad = CycleF(p.."gradient", 1.0);
     double inten = CycleF(p.."intensity", 1.0);
     int t = int(gametic * speed);
@@ -409,15 +411,15 @@ class TFLV_HUD : Object ui {
 
     Screen.DrawTexture(tex(frame_tex..face), false, hudx, hudy,
         DTA_VirtualWidth, fbw, DTA_VirtualHeight, fbh, DTA_KeepRatio, true,
-        DTA_Color, LevelUp(stats) ? GetShinyColour(0) : CycleOr(frame_rgb, 0),
+        DTA_Color, LevelUp(stats) ? GetShinyColour(0, LEVELUP_CYCLE) : CycleOr(frame_rgb, 0),
         DTA_Alpha, alpha,
         DTA_DestWidth, hudw, DTA_DestHeight, hudh);
 
     // RSQ PATCH (owner 11-05, "let's give the GBOVR XP bars some life like we did to the word SCORE"): with GBOVR
     // Menus and HUD On, each bar breathes around its own colour (RSQGB_BarLife). Off, the bars are Gun Bonsai's own.
     // RSQ PATCH (11-06): with this hand's Colour Cycle on, the bars cycle too, 34 and 68 tics behind the frame.
-    uint wcol = LevelUp(stats) ? GetShinyColour(34) : CycleOr(weapon_rgb, 34);
-    uint pcol = LevelUp(stats) ? GetShinyColour(68) : CycleOr(player_rgb, 68);
+    uint wcol = LevelUp(stats) ? GetShinyColour(34, LEVELUP_CYCLE) : CycleOr(weapon_rgb, 34);
+    uint pcol = LevelUp(stats) ? GetShinyColour(68, LEVELUP_CYCLE) : CycleOr(player_rgb, 68);
     bool cyc = CycleOn();
     if (RSQGB_BarLife.MockupOn()) {
       let lf = Life(lifeSlot);

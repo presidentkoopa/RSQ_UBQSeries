@@ -243,7 +243,9 @@ class RSQUI_StatusMenu : RSQUI_Menu
 		super.Ticker();
 		data.Read();
 		Rebuild();
-		if (!data.stats || (!data.hands[0].valid && !data.hands[1].valid)) Close();
+		// NO GUN IN EITHER HAND (2026-12-07, owner: Gun Bonsai VR F4): the screen stays, both weapon cards drawn empty
+		// ("(empty hand)", "(no off-hand gun)"), so the player panel can still be read; it closes only with no stats at all
+		if (!data.stats) Close();
 	}
 
 	// [11-16 bugfix GB7] THE STATUS KEY PRESSED AGAIN, with the screen open, steps to the other hand's gun now (it used to

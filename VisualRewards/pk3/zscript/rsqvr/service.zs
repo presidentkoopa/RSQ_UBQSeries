@@ -2,12 +2,7 @@
 //     let s = RSQTHP_Lookup.Find("RSQVR_Service").Next();   // null without VisualRewards
 //
 //   GetInt "loaded"      1 (the pk3 is here)
-//   GetInt "kr.loaded"   1: Kill Rewards is part of this pk3 (Gun Bonsai VR offers its Kill Rewards path only then)
-//   GetInt "kr.on"       1 while Kill Rewards is switched on (rsqgb_kr_enabled), 0 off
-//   (2026-11-27, findings F2-F6, owner: "Remove it": "kr.perk" and "kr.magnet" are gone with Bit Scavenger, Rich Bits,
-//                        Magnet and Lucky Kill; asked now, they answer 0 like any unknown request)
-//   GetInt "helper"      objectArg = an actor: 1 when it is one of Brutal Doom's helpers (head hitbox, boot smearer ...) that
-//                        never gets a bar, a number or bits (rsqvr/helpers.zs), 0 not
+//   ("kr.loaded", "kr.on" and "helper", asked by no mod, went 2026-12-07; "kr.perk" and "kr.magnet" 2026-11-27)
 //   GetInt "kr.battery"  (play) intArg = how many, objectArg = the body: that many battery bits burst out of it (RSQ FnF's "Bones
 //                        Drop Battery Bits", rsqvr/batterybit.zs; each refills 15% of the toucher's flashlight battery through
 //                        FnF). Returns how many came out. Asked whether or not Kill Rewards is on (FnF's own row decides).
@@ -85,15 +80,11 @@
 //                        (PRESENTATION_GUIDE.md section 5). kind health / armor / invuln / ammo / lives / up / down / info.
 //                        Returns 1 when shown (0: no text, or no VisualRewards: then print your old way)
 //   Test (console, sv_cheats): netevent rsqvr_bntest 0..7 (6 BOSS INCOMING!, 7 three toasts), or netevent "rsqvr_banner:<spec>".
-// The damage numbers' own hook stays where it was: RSQTHP_DnService "crit" (damnums/events.zs).
 class RSQVR_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "loaded") return 1;
-		if (request == "kr.loaded") return RSQ_KRHandler(RSQTHP_CvKeep.Handler("RSQ_KRHandler")) ? 1 : 0;
-		if (request == "kr.on") return RSQ_KRHandler.SVB("rsqgb_kr_enabled", true) ? 1 : 0;
-		if (request == "helper") return RSQVR_Helpers.IsHelper(Actor(objectArg)) ? 1 : 0;
 		if (request == "kr.battery") return RSQ_KRBatteryBit.Burst(Actor(objectArg), clamp(intArg, 0, 32));
 		if (request == "burst.ammo") { let kr = RSQ_KRHandler(RSQTHP_CvKeep.Handler("RSQ_KRHandler")); return kr ? kr.AmmoBurst(Actor(objectArg), clamp(intArg, 0, 1000)) : 0; }
 		if (request == "scene.push" || request == "scene.pop")

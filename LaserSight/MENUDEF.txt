@@ -1,7 +1,7 @@
 // RSQ Laser Sight options. The series' menu standard (design/MENU_STANDARD.md, owner 11-24): the front page holds the
 // choices a player makes, On / Off, short labels; everything else is on "Test and Debug". Reset All at the foot covers
 // both (RSQLSResetAll reads the rows). Each row's "// tip:" says what it does. Rows behind a Gun Bonsai VR upgrade are
-// GbOption rows: greyed while RSQ Gun Bonsai VR (with RSQ Tactical Rig) is loaded and the node is unlearned (owner 11-04).
+// GbOption rows: greyed once while RSQ Gun Bonsai VR (with RSQ Tactical Rig) was loaded and the node unlearned (owner 11-04); never since 2026-12-07 (Gun Bonsai VR unlocks nothing).
 // The page carries no GbLine ("... detected" text): the standard allows no such line (11-24).
 
 // ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------

@@ -155,7 +155,7 @@ class RS_ScoreHUD : EventHandler
 		// BETWEEN THE HAND GAUGES (owner 11-11 evening: "score should be centered top middle and down a few units so it
 		// isn't flush with the top edge of screen. neatly between xp bars"): while a gauge is drawn, the score line's middle
 		// sits at the middle of the gauges' band (RSQ_HudService "gauges.top" / "gauges.bottom"); the Down row still moves
-		// it from there (its default, 10, is no move). Without Gun Bonsai VR, or with no gauge on screen, the line is at
+		// it from there (10 is no move; its default, 13, puts the line 3 units under that middle). Without Gun Bonsai VR, or with no gauge on screen, the line is at
 		// the Down row's place near the top, as before.
 		centerY += GaugeShift(centerY, screenheight);
 

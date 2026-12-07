@@ -636,9 +636,9 @@ class RSQVR_FxHandler : EventHandler
 		{
 			let b = h.bars[i];
 			if (!b || b.who != who || b.bInvisible) continue;
-			// the bar is 11 px from its foot; a crown, chain or DOWN skull above it is drawn at twice the bar's scale
+			// the bar is 11 px from its foot; a crown or chain above it is drawn at twice the bar's scale
 			double span = BAR_SPAN;
-			if ((b.boss && !b.boss.bInvisible) || (b.dmark && !b.dmark.bInvisible) || (b.mark && !b.mark.bInvisible))
+			if ((b.boss && !b.boss.bInvisible) || (b.mark && !b.mark.bInvisible))
 				span += 36.0;
 			return b.Pos.z + span * b.Scale.Y;
 		}
