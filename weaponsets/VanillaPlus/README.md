@@ -13,43 +13,47 @@ doom2.wad  ->  your maps and monster mods  ->  VanillaPlus_0.1.pk3  ->  HUDs, ef
 - **Pick a set on New Game** (the player class):
   - **Vanilla**: Doom's nine weapons, exactly. Doom's damage, timing, sounds, ammo and pickups; no reloading. Every
     shot lands on the same tic as Doom's own gun (checked on the rig against Doom's classes).
-  - **Vanilla+**: RS VR Weapons' Vanilla+ set: 35 guns, magazines, reloads, a second fire mode on every gun.
+  - **Vanilla+**: RS VR Weapons' Vanilla+ set: 20 guns, every one of them reloaded by hand in VR, a second fire mode on
+    every gun.
 - **Doom's pickups hand out the set you play.** A shotgun on the floor is Doom's shotgun for Vanilla; for Vanilla+ it
   is the next gun on that pickup's list you do not have yet (the floor shows which).
 
 ## The Vanilla+ guns
 
-From RS VR Weapons (its Weapon Sheets and gun classes). "Holds" is the magazine; "reserve" fires straight from your ammo.
+From RS VR Weapons (its Weapon Sheets, gun classes and Model Cards). "Reload by hand" is what your off hand does in VR.
 
-| Slot | Gun | Fire | Second button | Holds |
-|---|---|---|---|---|
-| 1 | Chainsaw, Heavy Chainsaw, Longbar Chainsaw | cuts | rev burst: a second at double damage, then a rest | - |
-| 2 | Pistol (M4A3), Black Handgun | one per pull | double tap | 15 |
-| 2 | Blue Handgun | one per pull | three-round burst | 15 |
-| 3 | Steelgun, Shotgun | 7 pellets, Doom's spread | slug | 8, shell by shell |
-| 3 | Super Shotgun | both barrels | one barrel | 2, break-open |
-| 3 | Quad Super | 20 pellets | slug | 4, shell by shell |
-| 3 | Assault Shotgun | 7 pellets, automatic | slug | 14 |
-| 4 | Moonlight, Sunset | .357, one per pull | fan the hammer | 6 |
-| 4 | Cola Revolver | .357, one per pull | fan the hammer | 12 |
-| 5 | Rifle, M16 | single | picks single / three-round burst / auto | 20 |
-| 6 | SMG, Tec9 | automatic | shred: twice the rate | 35, 32 |
-| 7 | Chaingun, Rotary Gun | automatic, barrels spin up | keep the barrels spinning | reserve |
-| 7 | Machine Gun | automatic | underbarrel grenade (your grenades, else a rocket) | reserve |
-| 8 | Rocket Launcher, RPG | rockets | homing rocket | 7, 6 |
-| 8 | Rotary Launcher | rocket | three-rocket salvo | reserve |
-| 9 | Plasma Rifle, Blue Plasma Rifle | plasma | overcharge: five at once | 50 |
-| 9 | Plasma Carbine | plasma | three-shot burst | 50 |
-| 9 | Railgun | rail, 10 cells | double rail | 50 |
-| 9 | Bolter | bolt | three-bolt burst | 10 |
-| 0 | BFG 9000, BFG 10000, BFG Rifle | the BFG, 40 cells | Doom's beta BFG stream | 160 |
-| 0 | Flame Cannon, Flamethrower | flame / napalm | five-shot napalm spread | 100 |
-| 0 | Unmaker | a laser bolt every tic | three bolts | 100 |
+| Slot | Gun | Fire | Second button | Holds | Reload by hand |
+|---|---|---|---|---|---|
+| 1 | Longbar Chainsaw | cuts | rev burst: a second at double damage, then a rest | - | - |
+| 2 | Black Handgun | one per pull | double tap | 15 | magazine, then the slide when it ran dry |
+| 2 | Blue Handgun | one per pull | three-round burst | 15 | magazine, then the slide when it ran dry |
+| 3 | Shotgun | 7 pellets, Doom's spread | slug | 8 | shells one at a time under the receiver; pump after each shot |
+| 3 | Super Shotgun | both barrels | one barrel | 2 | barrels fall open, a shell in each, flick it shut |
+| 3 | Quad Super | 20 pellets | slug | 4 | shells one at a time up behind the grip; pump after each shot |
+| 4 | Cola Revolver | .357, one per pull | fan the hammer | 12 | cylinder swings out, all twelve in at once, flick it shut |
+| 5 | M16 | single | picks single / three-round burst / auto | 20 | magazine, then the charging handle when it ran dry |
+| 6 | Tec9 | automatic | shred: twice the rate | 32 | magazine, then the bolt when it ran dry |
+| 7 | Chaingun | automatic, barrels spin up | keep the barrels spinning | 100 | ammo box under the receiver |
+| 7 | Machine Gun | automatic | underbarrel grenade (your grenades, else a rocket) | 50 | its magazine |
+| 8 | RPG | rockets | homing rocket | 6 | the drum, in from the right side |
+| 9 | Plasma Rifle, Blue Plasma Rifle | plasma | overcharge: five at once | 50 | cell |
+| 9 | Railgun | rail, 10 cells | double rail | 50 | magazine |
+| 9 | Bolter | bolt | three-bolt burst | 10 | magazine |
+| 0 | BFG 10000, BFG Rifle | the BFG, 40 cells | Doom's beta BFG stream | 160 | cell, under the gun |
+| 0 | Flame Cannon | flame | five-shot napalm spread | 100 | canister |
+| 0 | Unmaker | a laser bolt every tic | three bolts | 100 | the skull, in from the top |
 
 ## Reloading, dual wield, grenades
 
-- **Reload** on the reload button, or **point the gun down and pull its trigger** (the Reload Gesture, BD22 VR's),
-  in either hand.
+- **In VR, every Vanilla+ gun reloads by hand** (BD22 VR's real reload, each gun's numbers from RS VR Weapons' own
+  Model Cards). Press reload: the magazine drops out (or the gun opens). Take a new one with the off-hand trigger
+  away from the gun (or the off grip, 50 cm or more from it), bring it to the gun and push it home. A gun that ran dry
+  then wants its slide / charging handle / bolt pulled back with the off hand. Pump guns: shells one at a time into
+  the port, and work the pump with the off hand after each shot (or pull the trigger and the gun pumps itself).
+  Break-open guns: put the shells in from behind and flick the gun shut. Options > Vanilla+ has BD22 VR's reload rows
+  (Reloading: VR / Stock, where new magazines come from, what grabs them).
+- **Not in VR, Reloading = Stock, or the gun in your off hand:** the gun's own timed reload, on the reload button or
+  **pointing the gun down and pulling its trigger** (the Reload Gesture, BD22 VR's).
 - **Dual wield** as in BD22 VR: owning a gun is owning both hands' versions; the **Dual Wield** key (Controls) puts
   the held gun's other version in your off hand, or empties it. Per-gun on/off under Options > Vanilla+ > Dual Wield.
 - **A frag grenade** in your off hand (the weapon sets' grenade: pin with your other hand or your teeth, throw by
@@ -72,14 +76,15 @@ rifles' fire mode). Checked loaded with every series mod at once on the rig: no 
 
 - **Hands on the guns.** BD22 VR's hands are fitted to BD22's meshes; RS VR Weapons' meshes are not fitted to them
   yet, so the gun hand is not drawn on Vanilla+'s guns (your free off hand is). VR Hands off changes nothing for them.
-- **Reloading by hand (VR magazine reload).** Each gun needs its own reload geometry; until then Reload and the
-  gesture give the gun's own reload.
+- **The hand reload's look.** Where each magazine, shell and part sits in your off hand is computed from the meshes,
+  not yet seen in a headset: it may need moving.
 - **Nothing here has been checked in a headset.** Everything is rig-only (QuestZDoom 17.3 on a desktop).
 
 ## Credits
 
 - Guns, meshes and their numbers: **RS VR Weapons** (presidentkoopa), its Vanilla and Vanilla+ sets and their sources.
 - Hands and poses: **Ermac**, Rusted Legacy / Force Unleashed (MIT, models/rsq/LICENSE_RustedLegacy_MIT.txt).
+- The chaingun's ammo box: **Ermac**'s Force Unleashed ammo box, as RS VR Weapons uses it (AMMO_MODELS.md).
 - VR systems: **BD22 VR Reloaded** (presidentkoopa), through **WoS Reloaded**'s standalone build.
 - Sounds: RS VR Weapons, RS Combat FX, RS Ballistics, Doom II.
 - Doom's weapons: id Software, via QuestZDoom 17.3 (Emawind84).

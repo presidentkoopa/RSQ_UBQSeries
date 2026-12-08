@@ -3,7 +3,7 @@ VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.1.
 s=('wait 60; god; notarget; netevent vp_spawn:Cacodemon:128; wait 2; netevent vp_inv; netevent vp_off:start; '
    'netevent rsq_dual; wait 80; netevent vp_off:dual; qz_ltrigger 1; wait 3; qz_ltrigger 0; wait 20; netevent vp_off:fired; '
    'qz_ltrigger 1; wait 3; qz_ltrigger 0; wait 20; netevent vp_off:fired2; '
-   'give RSVP_SMG; give ammo; wait 2; use RSVP_SMG; wait 60; netevent rsq_dual; wait 80; netevent vp_off:smgdual; netevent vp_w:smgmain; '
+   'give RSVP_Tec9; give ammo; wait 2; use RSVP_Tec9; wait 60; netevent rsq_dual; wait 80; netevent vp_off:smgdual; netevent vp_w:smgmain; '
    'netevent rsvpb_gn_quick; wait 150; netevent vp_inv; netevent vp_w:afternade; quit')
 t=rig.run('dual', [VP,'/home/claude/vp_tests/probe.pk3'], s, 600)
 for l in t.splitlines():

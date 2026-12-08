@@ -7,8 +7,9 @@ casings, and the weapon sets' basics (wosb/: the frag grenade, the door lift, th
 
 Hands on the GUNS stay off for Vanilla+'s guns (handtable / dualhands answer none for them): BD22 VR's hand poses are fitted
 to BD22's meshes, and RS_VR_Weapons' meshes are not fitted to them yet (the owner's rule: below the BD22 standard is
-reported, not worked around). The free off hand is drawn as always. The VR hand reload (rsr) likewise answers no row
-for them until each mesh has its own row: Reload, the Reload Gesture and the flick give the gun's own reload."""
+reported, not worked around). The free off hand is drawn as always. The VR hand reload (rsr: magazines, rsr_pump: shells and
+the pump, rsr_break: break-open and swing-out) answers each Vanilla+ gun with its own row, made from RS_VR_Weapons' Model
+Cards through QZD's HUD chain (tools/lib/rsrrows.py, appended to BD22 VR's tables after its own rows)."""
 import os, re, shutil
 WOS = os.environ.get('RSVP_WOS', '/home/claude/repos/RSQ_UBQSeries/weaponsets/WoS_Reloaded')
 
@@ -18,16 +19,16 @@ DONOR = {
     # Vanilla's guns stand for nothing (they stay Doom's, exactly: an alias would hand them to BD22's reload and fire
     # tables -- rig 2026-12-08: the SSG's break-open table moved its first shot). Only the fist, for the punches.
     'RSVP_Fist': 'Melee_Attacks',
-    'RSVP_ChainsawPlus': 'Chain_saw', 'RSVP_HeavyChainsaw': 'Chain_saw', 'RSVP_LongbarChainsaw': 'Chain_saw',
-    'RSVP_M4A3': 'BrutalPistol', 'RSVP_Pistolet': 'BrutalPistol', 'RSVP_PistoletBlue': 'BrutalPistol',
-    'RSVP_Steelgun': 'Shot_Gun', 'RSVP_ShotgunPlus': 'Shot_Gun', 'RSVP_SSGPlus': 'SSG', 'RSVP_QuadSuper': 'Shot_Gun',
-    'RSVP_AssaultShotgun': 'AssaultShotgun', 'RSVP_Moonlight': 'Revolver', 'RSVP_Sunset': 'Revolver', 'RSVP_ColaRevolver': 'Revolver',
-    'RSVP_Rifle': 'Rifle', 'RSVP_M16': 'Rifle', 'RSVP_SMG': 'BrutalSMG', 'RSVP_Tec9': 'BrutalSMG',
-    'RSVP_ChaingunPlus': 'Minigun', 'RSVP_MachineGun': 'Machinegun', 'RSVP_RotaryGun': 'Minigun',
-    'RSVP_LauncherPlus': 'Rocket_Launcher', 'RSVP_RPG': 'Rocket_Launcher', 'RSVP_RotaryLauncher': 'Rocket_Launcher',
-    'RSVP_PlasmaPlus': 'Plasma_Gun', 'RSVP_PlasmaRifleBlue': 'Plasma_Gun', 'RSVP_PlasmaCarbine': 'Plasma_Gun', 'RSVP_Bolter': 'Plasma_Gun',
-    'RSVP_Railgun': 'RailGun', 'RSVP_BFGPlus': 'BIG_FUCKING_GUN', 'RSVP_BFG10K': 'BFG10k', 'RSVP_BFGRifle': 'BIG_FUCKING_GUN',
-    'RSVP_Flamer': 'Flamethrower2', 'RSVP_Flamethrower': 'Flamethrower2', 'RSVP_Unmaker': 'Unmaker'}
+    'RSVP_LongbarChainsaw': 'Chain_saw',
+    'RSVP_Pistolet': 'BrutalPistol', 'RSVP_PistoletBlue': 'BrutalPistol',
+    'RSVP_ShotgunPlus': 'Shot_Gun', 'RSVP_SSGPlus': 'SSG', 'RSVP_QuadSuper': 'Shot_Gun',
+    'RSVP_ColaRevolver': 'Revolver',
+    'RSVP_M16': 'Rifle', 'RSVP_Tec9': 'BrutalSMG',
+    'RSVP_ChaingunPlus': 'Minigun', 'RSVP_MachineGun': 'Machinegun',
+    'RSVP_RPG': 'Rocket_Launcher',
+    'RSVP_PlasmaPlus': 'Plasma_Gun', 'RSVP_PlasmaRifleBlue': 'Plasma_Gun', 'RSVP_Bolter': 'Plasma_Gun',
+    'RSVP_Railgun': 'RailGun', 'RSVP_BFG10K': 'BFG10k', 'RSVP_BFGRifle': 'BIG_FUCKING_GUN',
+    'RSVP_Flamer': 'Flamethrower2', 'RSVP_Unmaker': 'Unmaker'}
 
 ZS_DROP = {'rsq/alias.zs', 'rsq/dualtable.zs', 'rsq/gcsprites.zs', 'rsq/voxtwin.gen.zs', 'rsq/voxpick.zs'}
 MD_TAKE = ['MODELDEF.rsq', 'MODELDEF.rsr', 'MODELDEF.rsb', 'MODELDEF.rsm', 'MODELDEF.rsrpump', 'MODELDEF.rsqcase', 'MODELDEF.rsqm203', 'MODELDEF.wosbgn']
@@ -37,7 +38,7 @@ DIRS = ['sounds/rsr', 'sounds/rsb', 'sounds/rsqgn', 'rsfx', 'models/rsq', 'model
 # every edit asserts it hits (count), as zs_port.py does
 PATCH = {
     'rsq/fists.zs': [("Cls('RSQWS_Knuckles')", "Cls('RSVP_Fist')", 1)],
-    'rsq/dual.zs': [("'RSQWS_Knuckles'", "'RSVP_Fist'", 1), ('const MAXGUNS = 14;', 'const MAXGUNS = 48;\t// this pack: Vanilla+ has 32 guns with an off-hand version', 1)],
+    'rsq/dual.zs': [("'RSQWS_Knuckles'", "'RSVP_Fist'", 1), ('const MAXGUNS = 14;', 'const MAXGUNS = 48;\t// this pack: Vanilla+ has 20 guns with an off-hand version', 1)],
     'rsq/flash.zs': [(re.compile(r'\n\t\tcls\.Push\("RSQWS_1911"\);[^\n]*'), '', 1)],
     'rsq/casings.zs': [(re.compile(r"\n\t\tif \(w is 'RSQWS_1911'\)[^\n]*"), '', 1)],
     'rsq/muzzle.zs': [("\t\tif (w is 'RSQWS_1911')\n\t\t\treturn 'RSQWS_1911';\n", '', 1),

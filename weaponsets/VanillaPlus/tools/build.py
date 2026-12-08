@@ -22,7 +22,8 @@ import os, re, shutil, struct, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'lib'))
-import md3shift, md3info, plus, systems
+import md3shift, md3info, plus, systems, rsrrows
+RSR_ROWS, RSR_MD, RSP_ROWS, RSB_ROWS = [], [], [], []	# the VR hand reload's rows and model blocks (tools/lib/rsrrows.py)
 RSW = os.environ.get('RSVP_RSW', '/home/claude/rs_vr_weapons')
 BD = os.environ.get('RSVP_BD', '/home/claude/repos/RSQ_BD_VR_Reloaded')
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
@@ -181,13 +182,34 @@ def plus_guns(png):
         cp(os.path.join(RSW, d['path'], d['skin']), os.path.join(dst, d['skin']))
         names = [n.lower() for n, fr in md3info.surfaces(src)]
         mag = [k for k, n in enumerate(names) if n in MAGPART]
+        R = None
+        if g['prop'] in rsrrows.SPEC and g['kind'] in ('mag', 'cell') and g['cap'] > 0:	# the VR hand reload (tools/lib/rsrrows.py)
+            R = rsrrows.make(RSW, FBXFIT, cls, g, d, TREE, dst, q, shift, rsrrows.LETTERS[len(RSR_ROWS)])
+            RSR_ROWS.append((cls, 20 + len(RSR_ROWS), R['row'])); RSR_MD.append(R['md']); note('hand reload ' + R['note'])
+            mag = R['hide_mag']
         head = ['Model %s' % cls, '{', '\tPath "%s"' % dst, '\tModel 0 "%s"' % d['model']]
-        md += head + ['\tSkin 0 "%s"' % d['skin'], '\tScale %.4f %.4f %.4f' % q, '\tNoInterpolation',
-                      '\tFrameIndex RVGN A 0 %d' % d['frame'], '\tFrameIndex RVGN B 0 %d' % d['frame']] + \
+        ext = ['\tModel 1 "%s"' % R['extra'][0], '\tSkin 1 "%s"' % R['extra'][1]] if R and R['extra'] else []
+        exf = lambda f: ['\tFrameIndex RVGN %s 1 0' % f] if ext else []
+        md += head + ['\tSkin 0 "%s"' % d['skin']] + ext + ['\tScale %.4f %.4f %.4f' % q, '\tNoInterpolation',
+                      '\tFrameIndex RVGN A 0 %d' % d['frame'], '\tFrameIndex RVGN B 0 %d' % d['frame']] + exf('A') + exf('B') + \
               ([] if mag else ['\tFrameIndex RVGN C 0 %d' % d['frame']]) + ['}', '']
-        if mag:	# reloading: the magazine out of the gun (every surface skinned: QZD reads SurfaceSkin only with no Skin)
-            md += head + ['\tSurfaceSkin 0 %d "%s"' % (k, 'rsvp_clear.png' if k in mag else d['skin']) for k in range(len(names))] + \
-                  ['\tScale %.4f %.4f %.4f' % q, '\tNoInterpolation', '\tFrameIndex RVGN C 0 %d' % d['frame'], '}', '']
+        def without(hide, frames):	# every surface skinned: QZD reads SurfaceSkin only with no Skin
+            return head + ['\tSurfaceSkin 0 %d "%s"' % (k, 'rsvp_clear.png' if k in hide else d['skin']) for k in range(len(names))] + \
+                   ['\tScale %.4f %.4f %.4f' % q, '\tNoInterpolation'] + ['\tFrameIndex %s 0 %d' % (f, d['frame']) for f in frames] + ['}', '']
+        if mag:	# reloading: the magazine out of the gun
+            md += without(mag, ['RVGN C'] + (['RVNM A'] if R else []))
+        elif R:	# its magazine is its own mesh (Model 1 above): the gun alone
+            md += head + ['\tSkin 0 "%s"' % d['skin'], '\tScale %.4f %.4f %.4f' % q, '\tNoInterpolation', '\tFrameIndex RVNM A 0 %d' % d['frame'], '}', '']
+        if g['prop'] in rsrrows.PUMP and g['kind'] == 'shell':	# shells and the pump by hand (rsr_pump.zs)
+            P2 = rsrrows.make_pump(RSW, FBXFIT, cls, g, d, TREE, dst, q, shift, rsrrows.LETTERS[len(RSP_ROWS)])
+            RSP_ROWS.append((cls, 3 + len(RSP_ROWS), P2['row'])); RSR_MD.append(P2['md']); note('hand reload ' + P2['note'])
+            md += without(P2['hide'], ['RVNP A'])
+        if g['prop'] in rsrrows.BREAK and g['kind'] in ('break', 'cylinder'):	# open, load, shut by hand (rsr_break.zs)
+            B2 = rsrrows.make_break(RSW, FBXFIT, cls, g, d, TREE, dst, q, shift, rsrrows.LETTERS[len(RSB_ROWS)])
+            RSB_ROWS.append((cls, 12 + len(RSB_ROWS), B2['row'])); RSR_MD.append(B2['md']); note('hand reload ' + B2['note'])
+            md += without(B2['hide'], ['RVNB A'])
+        if R and R['hide_handle']:	# the handle / slide / bolt on its own layer (B), and with the magazine out too (C)
+            md += without(R['hide_handle'], ['RVNM B']) + without(R['hide_handle'] + mag, ['RVNM C'])
         w = 0.347 * abs(q[1])	# on the floor at its in-hand size (RS: a HUD Scale x 0.347 is the same size in the world)
         md += head + ['\tSkin 0 "%s"' % d['skin'], '\tScale %.4f %.4f %.4f' % (w * (1 if q[0] > 0 else -1), w, w), '\tZOffset 6',
                       '\tRotating', '\tRotation-Speed 0.6', '\tFrameIndex RVGP A 0 %d' % d['frame'], '}', '']
@@ -303,6 +325,25 @@ def muzzles():
 
 def wire(png):
     inc, handlers = systems.take(TREE, note)
+    # the VR hand reload: Vanilla+'s rows after BD22 VR's in its table, and its parts' model blocks (tools/lib/rsrrows.py)
+    gp = os.path.join(TREE, 'zscript/rsr/rsr_guns.bd.zs')
+    gt = rsrrows.inject(open(gp, encoding='latin-1').read(), RSR_ROWS)
+    open(gp, 'w', encoding='latin-1').write(gt)
+    # the RPG's drum goes in across the gun, as BD22 VR's rocket launcher (row 9): its wider capture and wrist (rsr_assist.zs)
+    ap = os.path.join(TREE, 'zscript/rsr/rsr_assist.zs'); at = open(ap, encoding='latin-1').read()
+    rpg = [k for c, k, r in RSR_ROWS if c == 'RSVP_RPG']
+    for a, b in (('\t\tcase 9:\tb = 12.0; break;', '\t\tcase 9:\n\t\tcase %d:\tb = 12.0; break;\t// Vanilla+ RPG' % rpg[0]),
+                 ('\t\tcase 9:\tb = 70.0; break;', '\t\tcase 9:\n\t\tcase %d:\tb = 70.0; break;\t// Vanilla+ RPG' % rpg[0])):
+        if at.count(a) != 1: raise SystemExit('rsr_assist: %r' % a)
+        at = at.replace(a, b)
+    open(ap, 'w', encoding='latin-1').write(at)
+    for rel, rows, kinds, pc, sc, fr in (('zscript/rsr/rsr_pump_guns.zs', RSP_ROWS, rsrrows.RSP_KIND, (), 'RSP_Sprites', 'ABC'),
+                                         ('zscript/rsr/rsb_guns.zs', RSB_ROWS, rsrrows.RSB_KIND, rsrrows.RSB_PER_CH, 'RSB_Sprites', 'ABCDEFGHIJ')):
+        gp = os.path.join(TREE, rel)
+        gt = rsrrows.inject_table(open(gp, encoding='latin-1').read(), rel, kinds, rows, pc, sc, fr)
+        open(gp, 'w', encoding='latin-1').write(gt)
+    wr('MODELDEF.rsvprsr', '// GENERATED by tools/build.py (tools/lib/rsrrows.py): the VR hand reload\'s parts of each Vanilla+ gun\n\n' + '\n'.join(RSR_MD))
+    note('hand reload: %d guns, rows %d-%d' % (len(RSR_ROWS), RSR_ROWS[0][1], RSR_ROWS[-1][1]))
     guns = list(plus.G) + list(GUNS) + ['RSVP_Fist']
     wr('zscript/rsq/alias.zs', systems.alias_zs(guns))
     # dual wield: an off-hand version of every Vanilla+ gun (BD22 VR's rule: owning the gun is owning both), its own magazine
@@ -468,6 +509,25 @@ OptionValue "RSQ_ReloadGesture"
 	0, "Point Down, Shoot"
 	1, "Flick Down"
 }
+OptionValue "RSR_GrabWith"
+{
+	0, "Trigger"
+	1, "Grip"
+	2, "Use Key"
+}
+OptionValue "RSR_Pouch"
+{
+	0, "Anywhere"
+	1, "Low"
+	2, "Rig Pouch"
+}
+OptionValue "RSR_ShellCredit"
+{
+	1, "1"
+	2, "2"
+	3, "3"
+	4, "4"
+}
 OptionValue "RSQ_Ballistics"
 {
 	0, "Stock"
@@ -513,7 +573,12 @@ OptionMenu "RSQ_Options"
 	Option "Remove HUD Health", "rsq_hud_nohp", "OnOff"
 	StaticText " "
 	StaticText "Reloading", 1
+	Option "VR Reloading", "rsr_reload", "OnOff"
 	Option "Reload Gesture", "rsq_reload_gesture", "RSQ_ReloadGesture"
+	Option "Grab Ammo With", "rsr_grab_with", "RSR_GrabWith"
+	Option "Magazine From", "rsr_pouch", "RSR_Pouch"
+	Option "Shells Per Insert", "rsr_shell_credit", "RSR_ShellCredit"
+	Option "SSG Two Shells", "rsr_ssg_pair", "OnOff"
 	Option "Dual Reload Gesture", "rsq_flick", "OnOff"
 	StaticText " "
 	StaticText "Combat", 1
@@ -553,6 +618,7 @@ OptionMenu "RSR_Debug"
 	Class "RSVPB_SeriesMenu"
 	Title "TEST AND DEBUG"
 	StaticText "Reloading", 1
+	Slider "Reload Assist", "rsr_assist", 0.5, 3.0, 0.1
 	Slider "Point Down Angle", "rsq_offscreen_deg", 40, 85, 1, 0
 	StaticText " "
 	StaticText "Bullets", 1
@@ -568,6 +634,10 @@ OptionMenu "RSR_Debug"
 	StaticText " "
 	StaticText "Casings", 1
 	Slider "Casing Size", "rsq_casing_size", 0.5, 2.5, 0.1, 1
+	StaticText " "
+	StaticText "Debug", 1
+	Option "Show Capture Zones", "rsr_assist_debug", "OnOff"
+	Option "Print Reload Steps", "rsr_debug", "OnOff"
 }
 """
 

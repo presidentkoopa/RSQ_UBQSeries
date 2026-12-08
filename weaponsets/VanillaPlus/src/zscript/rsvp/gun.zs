@@ -199,6 +199,12 @@ class RSVP_Gun : Weapon abstract
 
 	action void RSVP_Ready()
 	{
+		// a shell the hand pushed home with the gun simply up (BD22 VR rsr_pump.zs FreeFeed: one token a shell)
+		while (CountInv("RSP_ShellIn") > 0)
+		{
+			A_TakeInventory("RSP_ShellIn", 1);
+			invoker.LoadOne();
+		}
 		int f = invoker.CanReload() ? WRF_ALLOWRELOAD : 0;
 		A_WeaponReady(f);
 	}
@@ -461,6 +467,31 @@ class RSVP_Gun : Weapon abstract
 		}
 		else if (w.burstLeft > 0)
 			w.burstLeft--;
+		if (w.reloadKind == 'shell' && !w.bOffhandWeapon)
+			return ResolveState("Pump");	// the pump: by hand in VR (rsr_pump.zs), else the gun's own
+		return ResolveState("Cycle");
+	}
+
+	// after the shot, the pump waits for the trigger to be let go (BD22 VR's rsr_pump.zs takes fire held while it waits for
+	// the hand as "work it for me"); held through the whole cycle, the gun has pumped itself
+	action state RSVP_PumpHold()
+	{
+		let w = invoker;
+		if (w.TriggerDown(false) || w.TriggerDown(true))
+		{
+			if (--w.cycleLeft <= 0)
+				return ResolveState("Ready");
+			return ResolveState(null);
+		}
+		return RSVP_PumpEntry();
+	}
+
+	action state RSVP_PumpEntry()
+	{
+		A_TakeInventory("RSP_Go", 1);
+		A_GiveInventory("RSP_PumpStart", max(1, invoker.cycleLeft));	// the gun's own tics to its refire
+		if (CountInv("RSP_Go") > 0)
+			return ResolveState("RSP_P1Go");
 		return ResolveState("Cycle");
 	}
 
@@ -540,6 +571,36 @@ class RSVP_Gun : Weapon abstract
 	}
 
 	// ---------------------------------------------------------------- the stock reload (VR hand reload: rsr, BD22 VR's)
+	action state RSVP_ReloadEntry()
+	{
+		let w = invoker;
+		if (!w.CanReload())
+			return ResolveState("Ready");
+		if (w.bOffhandWeapon || w.reloadKind == 'none')
+			return RSVP_ReloadStart();
+		if (w.reloadKind == 'shell')	// shells one at a time by hand (BD22 VR's rsr_pump.zs)
+		{
+			A_TakeInventory("RSP_Go", 1);
+			A_GiveInventory("RSP_LoadStart", 1);
+			if (CountInv("RSP_Go") > 0)
+				return ResolveState("RSP_LoadGo");
+			return RSVP_ReloadStart();
+		}
+		if (w.reloadKind == 'break' || w.reloadKind == 'cylinder')	// opened, loaded, shut by hand (rsr_break.zs)
+		{
+			A_TakeInventory("RSB_Go", 1);
+			A_GiveInventory("RSB_Start", 1);
+			if (CountInv("RSB_Go") > 0)
+				return ResolveState("RSB_Open");
+			return RSVP_ReloadStart();
+		}
+		A_TakeInventory("RSR_Go", 1);
+		A_GiveInventory("RSR_Start", 1);	// the hand reload answers RSR_Go when it takes it (in VR, a row, Reloading = VR)
+		if (CountInv("RSR_Go") > 0)
+			return ResolveState("RSR_Out");
+		return RSVP_ReloadStart();
+	}
+
 	action state RSVP_ReloadStart()
 	{
 		let w = invoker;
@@ -649,8 +710,161 @@ class RSVP_Gun : Weapon abstract
 			return ResolveState(null);
 		}
 		Loop;
+	// ---- the reload. Reload is the one entry: the VR hand reload (BD22 VR's zscript/rsr/vreload.zs, its RSR_ token
+	// protocol, each gun's row from RS_VR_Weapons' Model Card: tools/lib/rsrrows.py) when it takes it, else the timed one
+	// (not in VR, Reloading = Stock, an off-hand copy, a gun with no row)
 	Reload:
-		RVGN A 0 RSVP_ReloadStart();
+		RVGN A 0 RSVP_ReloadEntry();
+		Goto Ready;
+	RSR_Out:
+		"####" "#" 0
+		{
+			A_TakeInventory("RSR_Go", 1);
+			A_TakeInventory("RSR_Charge", 1);
+			if (invoker.racks && invoker.Loaded() <= 0)
+				A_GiveInventory("RSR_Charge", 1);	// ran dry: the hand racks it after the magazine is home
+			invoker.MagBack();	// its rounds back to the reserve, a chambered one stays (WoS, owner 2026-12-05)
+			A_GiveInventory("RSR_MagOut", 1);	// the magazine drops out
+		}
+	RSR_Wait:	// the gun as the script shows it; the script runs every tic
+		"####" "#" 1 A_WeaponReady(WRF_NOBOB | WRF_NOFIRE);
+		"####" "#" 0
+		{
+			A_GiveInventory("RSR_Tick", 1);
+			if (CountInv("RSR_Seated") > 0)
+				return ResolveState("RSR_Fill");
+			if (CountInv("RSR_Done") > 0)
+				return ResolveState("RSR_Done");
+			return ResolveState("RSR_Wait");
+		}
+	RSR_Fill:	// the magazine is home: the reserve into it, then the hand racks it if it ran dry, else done
+		"####" "#" 0
+		{
+			A_TakeInventory("RSR_Seated", 1);
+			invoker.FillMag();
+			A_GiveInventory("RSR_Filled", 1);
+			return ResolveState("RSR_Wait");
+		}
+	RSR_Done:
+		"####" "#" 0
+		{
+			A_TakeInventory("RSR_Done", 1);
+			A_TakeInventory("RSR_Charge", 1);
+			return ResolveState("Ready");
+		}
+
+	// ---- RSR-PUMP (BD22 VR's Shot_Gun states, as WoS's Riot Gun): the pump after a shot ...
+	Pump:
+		RVGN A 1 RSVP_PumpHold();
+		Loop;
+	RSP_P1Go:
+		"####" "#" 0 A_TakeInventory("RSP_Go", 1);
+	RSP_P1Wait:	// the hand works the pump (the script moves it)
+		"####" "#" 1 A_WeaponReady(WRF_NOFIRE | WRF_NOBOB | WRF_NOSECONDARY | WRF_ALLOWRELOAD);
+		"####" "#" 0
+		{
+			A_GiveInventory("RSP_PTick", 1);
+			if (CountInv("RSP_Back") > 0) return ResolveState("RSP_P1Back");
+			if (CountInv("RSP_Fwd") > 0) return ResolveState("RSP_P1Fwd");
+			if (CountInv("RSP_ShellIn") > 0) return ResolveState("RSP_P1Feed");
+			if (CountInv("RSP_Insert") > 0) return ResolveState("RSP_VRIns");
+			if (CountInv("RSP_Auto") > 0) return ResolveState("RSP_P1Auto");
+			if (CountInv("RSP_Ready") > 0) return ResolveState("RSP_P1Ready");
+			return ResolveState("RSP_P1Wait");
+		}
+	RSP_P1Feed:	// shells topped off while the gun waits for the pump
+		"####" "#" 0 { while (CountInv("RSP_ShellIn") > 0) { A_TakeInventory("RSP_ShellIn", 1); invoker.LoadOne(); } }
+		Goto RSP_P1Wait;
+	RSP_P1Back:	// all the way back: the spent shell out
+		"####" "#" 0 { A_TakeInventory("RSP_Back", 1); A_GiveInventory("RSP_CaseOut", 1); }
+		Goto RSP_P1Wait;
+	RSP_P1Fwd:
+		"####" "#" 0 { A_TakeInventory("RSP_Fwd", 1); if (CountInv("RSP_Ready") > 0) return ResolveState("RSP_P1Ready"); return ResolveState("RSP_P1Wait"); }
+	RSP_P1Ready:
+		RVGN A 0 { A_TakeInventory("RSP_Ready", 1); invoker.cycleLeft = 0; }
+		Goto Ready;
+	RSP_P1Auto:	// the hand left the pump before working it: the gun's own pump
+		RVGN A 0 A_TakeInventory("RSP_Auto", 1);
+		Goto Cycle;
+	RSP_VRIns:	// a shell brought to the port with the gun up
+		RVGN A 0
+		{
+			A_TakeInventory("RSP_Insert", 1);
+			A_TakeInventory("RSP_Go", 1);
+			A_GiveInventory("RSP_LoadStart", 1);
+			if (CountInv("RSP_Go") > 0)
+				return ResolveState("RSP_LoadGo");
+			return ResolveState("Ready");
+		}
+	// ... and shells one at a time by hand into the port (Reload)
+	RSP_LoadGo:
+		RVGN A 0 A_TakeInventory("RSP_Go", 1);
+	RSP_Next:	// room for another shell, and one to take?
+		RVGN A 0
+		{
+			if (!invoker.CanReload())
+				return ResolveState("RSP_LoadEnd");
+			return ResolveState(null);
+		}
+	RSP_LoadWait:	// the hand loads shells; fire ends the reload
+		RVGN A 1 A_WeaponReady(WRF_NOBOB);
+	RSP_LoadTick:
+		RVGN A 0
+		{
+			A_GiveInventory("RSP_LTick", 1);
+			if (CountInv("RSP_ShellIn") > 0) return ResolveState("RSP_Shell");
+			if (CountInv("RSP_Back") > 0) return ResolveState("RSP_LBack");
+			if (CountInv("RSP_Fwd") > 0) return ResolveState("RSP_LFwd");
+			return ResolveState("RSP_LoadWait");
+		}
+	RSP_Shell:	// a shell pushed home: one from the reserve into the tube
+		RVGN A 0
+		{
+			A_TakeInventory("RSP_ShellIn", 1);
+			if (!invoker.LoadOne())
+				return ResolveState("RSP_LoadEnd");
+			return ResolveState("RSP_Next");
+		}
+	RSP_LBack:
+		RVGN A 0 A_TakeInventory("RSP_Back", 1);
+		Goto RSP_LoadWait;
+	RSP_LFwd:	// a full stroke while loading ends the reload
+		RVGN A 0 A_TakeInventory("RSP_Fwd", 1);
+	RSP_LoadEnd:
+		RVGN A 0 A_TakeInventory("RSP_ShellIn", 999);
+		Goto Ready;
+
+	// ---- RSR-BREAK (as WoS's Coach Gun): the barrels / the crane open, rounds in by hand, flicked shut
+	RSB_Open:
+		RVGN A 0
+		{
+			A_TakeInventory("RSB_Go", 1);
+			if (invoker.reloadKind == 'cylinder')
+				invoker.MagBack();	// the ejector throws every round: the live ones back to the reserve, the speedloader refills
+		}
+	RSB_Wait:	// the gun as the script shows it; the script runs every tic
+		"####" "#" 1 A_WeaponReady(WRF_NOBOB | WRF_NOFIRE);
+		"####" "#" 0
+		{
+			A_GiveInventory("RSB_Tick", 1);
+			if (CountInv("RSB_EjectT") > 0) A_TakeInventory("RSB_EjectT", 999);	// the set throws no casings
+			if (CountInv("RSB_TopUpT") > 0) { A_TakeInventory("RSB_TopUpT", 999); invoker.FillMag(); }
+			if (CountInv("RSB_LoadT") > 0) return ResolveState("RSB_Load");
+			if (CountInv("RSB_Done") > 0) return ResolveState("RSB_Done");
+			return ResolveState("RSB_Wait");
+		}
+	RSB_Load:	// a shell pushed home in a barrel; the speedloader home in the cylinder: all of them
+		"####" "#" 0
+		{
+			A_TakeInventory("RSB_LoadT", 1);
+			if (invoker.reloadKind == 'cylinder')
+				invoker.FillMag();
+			else
+				invoker.LoadOne();
+		}
+		Goto RSB_Wait;
+	RSB_Done:	// shut
+		RVGN A 0 A_TakeInventory("RSB_Done", 1);
 		Goto Ready;
 	ReloadLoop:
 		RVGN C 1 RSVP_ReloadTic();
