@@ -36,6 +36,8 @@ with nearly two dozen modular aspects of itself.
 <td align="center" width="14%"><a href="Gore/README.md"><img src="design/readme_art/mods/gore_icon.png" alt=""><br><b>Optimization</b></a></td>
 <td align="center" width="14%"><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/mods/gnrc_reloaded_icon_set.png" alt="Weapon set"><br><b>GNRC Reloaded</b></a></td>
 <td align="center" width="14%"><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/mods/wos_reloaded_icon_set.png" alt="Weapon set"><br><b>WoS Reloaded</b></a></td>
+<td align="center" width="14%"><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/mods/bd22_reloaded_icon_set.png" alt="Weapon set"><br><b>BD22 VR Reloaded</b></a></td>
+<td align="center" width="14%"><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/mods/bwolf_reloaded_icon_set.png" alt="Weapon set"><br><b>Brutal Wolf VR</b></a></td>
 </tr>
 </table>
 
