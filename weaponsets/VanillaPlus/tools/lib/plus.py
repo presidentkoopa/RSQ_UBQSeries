@@ -9,7 +9,7 @@ salvo, overcharge, Doom's beta BFG stream, napalm, rev burst)."""
 # class: dict(...)
 D = dict(sel=5000, ammo='Clip', cap=0, kind='mag', rt=40, snd=('', '', ''), fire='', pellets=1, spread=(0, 0), dmg=(0, 0),
          tics=0, auto=False, acc=0, rps=0, cpp=0, shot='', rail=False, rail_color='', charge=0, charge_snd='', release=0,
-         spin=0, saw=False, saw_snd=('', ''), alt='', alt_n=3, alt_t=3, alt_class='', chambered=True, racks=False)
+         spin=0, saw=False, saw_snd=('', ''), alt='', alt_n=3, alt_t=3, alt_class='', chambered=True, racks=False, loop=('', '', ''), drum=0)
 
 G = {}
 def gun(cls, tag, slot, prop, **k):
@@ -21,13 +21,11 @@ gun('RSVP_LongbarChainsaw', 'Longbar Chainsaw', 1, 'LongbarChainsaw', sel=2210, 
 # ---- slot 2: the pistols (RS: pistol shot 5 x 1d3, capacity 15, chambered; Blue: burst 3 every 4 tics, firetics 6)
 PIS = dict(cap=15, rt=35, racks=True, acc=1, spread=(5.6, 0), alt='doubletap', alt_t=4)
 gun('RSVP_Pistolet', 'Black Handgun', 2, 'Pistolet', sel=1910, fire='rsvp/pistolet/fire', snd=('rsvp/pistolet/magout', 'rsvp/pistolet/magin', 'rsvp/pistolet/slideback'), **PIS)
-gun('RSVP_PistoletBlue', 'Blue Handgun', 2, 'PistoletBlue', sel=1920, fire='rsvp/pistolet/fire', snd=('rsvp/pistolet/magout', 'rsvp/pistolet/magin', 'rsvp/pistolet/slideback'),
-    **dict(PIS, tics=6, alt='burst', alt_n=3, alt_t=4))
 # ---- slot 3: the shotguns (RS: 7 pellets 5.6/0 Doom's; SSG 10 pellets 11.25/7.097, both barrels a pull)
 PUMP = dict(ammo='Shell', kind='shell', rt=14, chambered=False, pellets=7, spread=(5.6, 0), tics=37, alt='slug')
-gun('RSVP_ShotgunPlus', 'Shotgun', 3, 'PumpDoom', sel=1310, cap=8, fire='weapons/shotgf', snd=('', 'rsvp/shotgun/doom_load', 'rsvp/shotgun/doom_rack'), **PUMP)
+gun('RSVP_ShotgunPlus', 'Shotgun', 3, 'PumpDoom', sel=1310, cap=8, fire='rsvp/shotgun/m37_fire', snd=('', 'rsvp/shotgun/doom_load', 'rsvp/shotgun/doom_rack'), **PUMP)
 gun('RSVP_SSGPlus', 'Super Shotgun', 3, 'SSG', sel=1350, ammo='Shell', cap=2, kind='break', rt=50, chambered=False, pellets=10, spread=(11.25, 7.097), cpp=2, tics=20,
-    fire='weapons/sshotf', snd=('rsvp/dbarrel/open', 'rsvp/dbarrel/load', 'rsvp/dbarrel/close'), alt='onebarrel')
+    fire='rsvp/dbarrel/fire', snd=('rsvp/dbarrel/open', 'rsvp/dbarrel/load', 'rsvp/dbarrel/close'), alt='onebarrel')
 gun('RSVP_QuadSuper', 'Quad Super', 3, 'BullpupPump', sel=1360, cap=4, fire='rsvp/shotgun/bullpup_fire', snd=('', 'rsvp/shotgun/bullpup_load', 'rsvp/shotgun/bullpup_rack'),
     **dict(PUMP, pellets=20, spread=(11.25, 7.097), tics=40))
 # ---- slot 4: the revolvers (RS: 13-23, 0.6/0.2, firetics 6, alt fan up to 8)
@@ -50,45 +48,50 @@ CG = dict(kind='mag', rt=50, chambered=False, spread=(5.6, 0), auto=True, tics=4
 gun('RSVP_ChaingunPlus', 'Chaingun', 7, 'Chaingun', sel=700, cap=100, spin=10, alt='spin', **CG)
 gun('RSVP_MachineGun', 'Machine Gun', 7, 'MachineGun', sel=710, cap=50, alt='launcher', alt_class='RSVP_LauncherGrenade', **dict(CG, fire='rsvp/machinegun/fire'))
 # ---- slot 8: the launchers (RS: Doom's rocket, auto 20; RL 7, RPG 6; the rotary from the reserve)
-gun('RSVP_RPG', 'RPG', 8, 'RPG', sel=2510, ammo='RocketAmmo', cap=6, rt=50, chambered=False, shot='Rocket', auto=True, tics=20,
+gun('RSVP_RPG', 'RPG', 8, 'RPG', sel=2510, drum=7, ammo='RocketAmmo', cap=6, rt=50, chambered=False, shot='Rocket', auto=True, tics=20,
     fire='rsvp/rocket/rpg_fire', snd=('rsvp/rocket/rpg_magout', 'rsvp/rocket/rpg_magin', 'rsvp/rocket/cycle'), alt='homing')
 # ---- slot 9: plasma and the rail (RS: Doom's plasma, auto 3, release 20, a 50-cell magazine; rail 464-688, 10 a shot)
 PLAS = dict(ammo='Cell', cap=50, rt=45, chambered=False, shot='PlasmaBall', auto=True, tics=3, release=20,
             snd=('rsvp/plasma/magout', 'rsvp/plasma/magin', ''), alt='overcharge', alt_n=5)
 gun('RSVP_PlasmaPlus', 'Plasma Rifle', 9, 'PlasmaRifle', sel=100, fire='weapons/plasmaf', **PLAS)
-gun('RSVP_PlasmaRifleBlue', 'Blue Plasma Rifle', 9, 'PlasmaRifleBlue', sel=110, fire='weapons/plasmaf', **PLAS)
 gun('RSVP_Railgun', 'Railgun', 9, 'Railgun', sel=130, ammo='Cell', cap=50, rt=45, chambered=False, rail=True, rail_color='20 60 255', dmg=(464, 688), rps=10, tics=18,
-    fire='rsvp/rail/fire', snd=('rsvp/rail/magout', 'rsvp/rail/magin', ''), alt='railcharge')
+    fire='rsvp/rail/fire', snd=('rsvp/rail/magout', 'rsvp/rail/magin', ''), alt='scope')
 gun('RSVP_Bolter', 'Bolter', 9, 'Bolter', sel=140, ammo='Cell', cap=10, rt=40, chambered=False, shot='RSVP_BolterBolt', tics=18,
     fire='rsvp/plasma/fire', snd=('rsvp/plasma/magout', 'rsvp/plasma/magin', ''), alt='burst', alt_n=3, alt_t=5)
 # ---- slot 0: the BFGs, the flamers, the Unmaker (RS: BFG 40 of a 160 cell, a 30-tic charge; flamers 11-17, auto 2)
-BFG = dict(ammo='Cell', cap=160, rt=60, chambered=False, shot='BFGBall', rps=40, charge=30, charge_snd='weapons/bfgf', tics=10, auto=True, release=20,
+BFG = dict(ammo='Cell', cap=0, kind='none', rt=60, chambered=False, shot='BFGBall', rps=40, charge=30, charge_snd='weapons/bfgf', tics=10, auto=True, release=20,
            snd=('rsvp/bfg/magout', 'rsvp/bfg/magin', 'rsvp/bfg/close'), alt='oldbfg')
 gun('RSVP_BFG10K', 'BFG 10000', 0, 'BFGHeavy', sel=2805, **dict(BFG, shot='RSVP_BFGBallHeavy', snd=('rsvp/bfg/heavy_magout', 'rsvp/bfg/heavy_magin', 'rsvp/bfg/close')))
 gun('RSVP_BFGRifle', 'BFG Rifle', 0, 'BFGRifle', sel=2810, **dict(BFG, charge_snd='rsvp/bfg/charge', tics=30, auto=False))
-FLM = dict(ammo='Cell', cap=100, rt=50, chambered=False, dmg=(11, 17), spread=(1.0, 0.33), auto=True, tics=2, fire='rsvp/flame/fire',
+FLM = dict(ammo='Cell', cap=100, rt=50, chambered=False, dmg=(11, 17), spread=(1.0, 0.33), auto=True, tics=2,
+           loop=('rsvp/flame/start', 'rsvp/flame/loop', 'rsvp/flame/stop'),
            snd=('rsvp/plasma/magout', 'rsvp/plasma/magin', ''), alt='napalm')
 gun('RSVP_Flamer', 'Flame Cannon', 0, 'Flamer', sel=3000, shot='RSVP_FlameShot', alt_class='RSVP_NapalmShot', **FLM)
 gun('RSVP_Unmaker', 'Unmaker', 0, 'Unmaker', sel=2850, ammo='Cell', cap=100, rt=50, chambered=False, shot='RSVP_UnmakerBolt', auto=True, tics=1,
-    fire='rsvp/unmaker/loop', snd=('rsvp/bfg/magout', 'rsvp/bfg/magin', ''), alt='overcharge', alt_n=3)
+    loop=('rsvp/unmaker/start', 'rsvp/unmaker/loop', 'rsvp/unmaker/stop'), snd=('rsvp/bfg/magout', 'rsvp/bfg/magin', ''), alt='overcharge', alt_n=3)
 
 # Doom's pickups -> Vanilla+'s guns, in the order handed out (RS weaponset.zs WM_Pickup*.PlusGuns, this pack's names;
 # the owner's 20-gun cut, 2026-12-08)
 PLUS_PICKUPS = {
-    'RSVP_PickupPistol': ['RSVP_Pistolet', 'RSVP_PistoletBlue'],
+    'RSVP_PickupPistol': ['RSVP_Pistolet'],
     'RSVP_PickupShotgun': ['RSVP_ShotgunPlus', 'RSVP_ColaRevolver', 'RSVP_Tec9'],
     'RSVP_PickupSuperShotgun': ['RSVP_SSGPlus', 'RSVP_QuadSuper'],
     'RSVP_PickupChaingun': ['RSVP_ChaingunPlus', 'RSVP_MachineGun', 'RSVP_M16'],
     'RSVP_PickupRocketLauncher': ['RSVP_RPG'],
-    'RSVP_PickupPlasmaRifle': ['RSVP_PlasmaPlus', 'RSVP_PlasmaRifleBlue', 'RSVP_Bolter', 'RSVP_Flamer', 'RSVP_Railgun'],
+    'RSVP_PickupPlasmaRifle': ['RSVP_PlasmaPlus', 'RSVP_Bolter', 'RSVP_Flamer', 'RSVP_Railgun'],
     'RSVP_PickupBFG9000': ['RSVP_BFG10K', 'RSVP_BFGRifle', 'RSVP_Unmaker'],
     'RSVP_PickupChainsaw': ['RSVP_LongbarChainsaw'],
 }
 # the floor look of each (RS TEXTURES.vp_pickups where RS_Main had art, else Doom's nearest pickup sprite)
 LOOK = {'RSVP_ShotgunPlus': 'VPSGA0', 'RSVP_QuadSuper': 'VPAGA0', 'RSVP_ChaingunPlus': 'VPMNA0', 'RSVP_MachineGun': 'VPMGA0',
         'RSVP_BFG10K': 'VPBTA0', 'RSVP_BFGRifle': 'VPBFA0', 'RSVP_M16': 'VPRIA0', 'RSVP_Tec9': 'VPSMA0', 'RSVP_Flamer': 'VPFTA0',
-        'RSVP_Railgun': 'VPRAA0', 'RSVP_Pistolet': 'PISTA0', 'RSVP_PistoletBlue': 'PISTA0', 'RSVP_ColaRevolver': 'PISTA0',
-        'RSVP_SSGPlus': 'SGN2A0', 'RSVP_RPG': 'LAUNA0', 'RSVP_PlasmaPlus': 'PLASA0', 'RSVP_PlasmaRifleBlue': 'PLASA0',
+        'RSVP_Railgun': 'VPRAA0', 'RSVP_Pistolet': 'PISTA0', 'RSVP_ColaRevolver': 'PISTA0',
+        'RSVP_SSGPlus': 'SGN2A0', 'RSVP_RPG': 'LAUNA0', 'RSVP_PlasmaPlus': 'PLASA0',
         'RSVP_Bolter': 'PLASA0', 'RSVP_Unmaker': 'BFUGA0', 'RSVP_LongbarChainsaw': 'CSAWA0'}
 # the start of a Vanilla+ game: the pistol (Doom's start), fists, 50 bullets
 START = ['RSVP_Pistolet', 'RSVP_Fist']
+
+# the off hand's look of a pair (RS_VR_Weapons WM_PairPickup: the pistol pickup is the black and the blue handgun, the plasma
+# rifle's the plasma and the blue plasma; owner 2026-12-08: "blue pistol is offhand version of pistol"): the gun's off-hand
+# version (RSQ_Off_<gun>) is drawn as this RS_VR_Weapons prop; numbers are the gun's
+OFFLOOK = {'RSVP_Pistolet': 'PistoletBlue', 'RSVP_PlasmaPlus': 'PlasmaRifleBlue'}

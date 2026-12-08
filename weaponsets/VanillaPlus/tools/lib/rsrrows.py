@@ -30,7 +30,6 @@ HOLD = 0.55								# of its length down from the top: where the hand has it
 # axis_in / dist: for a gun whose card has no magazine part (measured here, said why).
 SPEC = {
     'Pistolet': dict(card='Pistolet', surf=['mag', 'mag.001'], handle='slide'),	# mag.001: the top round on the follower
-    'PistoletBlue': dict(card='Pistolet', surf=['mag', 'mag.001'], handle='slide'),
     'M16': dict(card='M16', surf=['magazine'], handle='charginghandle'),
     'Tec9': dict(card='Tec9', surf=['magazine'], handle='bolt'),
     # RS's MachineGun feeds from the reserve; its mesh has a magazine under the receiver: up into it, 4 cm of travel
@@ -42,15 +41,62 @@ SPEC = {
                      M=np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.0]]) @ np.diag([0.4, 0.4, 0.6]), at='box', axis_in=(0, 0, 1), dist=4.0),
     'RPG': dict(card='RPG', surf=['drum', 'rocket1', 'rocket2', 'rocket3', 'rocket4', 'rocket5', 'rocket6']),	# rocket7 = its empty chamber
     'PlasmaRifle': dict(card='PlasmaRifle', surf=['cell']),
-    'PlasmaRifleBlue': dict(card='PlasmaRifle', surf=['cell']),
     'Railgun': dict(card='Railgun', surf=['magazine']),
-    'Bolter': dict(card='Bolter', surf=['mag']),
-    'BFGHeavy': dict(card='BFGHeavy', ext='card'),	# the gun mesh has no cell: the card's cell mesh at its magcenter
-    'BFGRifle': dict(card='BFGRifle', ext='card'),
+    'Bolter': dict(card='Bolter', surf=['mag', 'magbase']),	# magbase: its floorplate, cut out of the body (SPLIT)
+    # the BFGs: no reload (owner 2026-12-08: "disable reloading on bfgs the battery looks bad"), Doom's from the reserve
     'Flamer': dict(card='Flamer', surf=['canister']),
     'Unmaker': dict(card='Unmaker', surf=['flap', 'lever']),	# the skull (wm_unmaker_skull.md3 = these two, 12.2 x 8.05 x 5.9)
 }
 LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+
+# a part that is triangles of another surface: (surface, box (x, y, z ranges, md3 units, the ready frame), its new name).
+# The Bolter's magazine floorplate and front lip are in its body (owner 2026-12-08: "bottom of magazine does not drop, just
+# hovers below gun"): measured on bolter_wm.md3, every body vertex inside the magazine's footprint and below z -10.8.
+SPLIT = {'Bolter': [('body', ((-2.0, 7.5), (-2.1, 2.1), (-16.0, -10.8)), 'magbase')]}
+# surfaces never drawn (the cards' role = hidden: spent brass parked in the mesh, the RPG's empty chamber, the flamer's
+# pilot flame)
+def hidden(RSW, prop, card_name):
+    C = cards.load().get(card_name)
+    out = [p['surface'].lower() for p in C['parts'].values() if p.get('role') == 'hidden' and 'surface' in p] if C else []
+    return out
+
+def gun_surfaces(RSW, prop, d, fl=None):
+    """the gun's md3 surfaces (every frame), with SPLIT applied at its ready frame"""
+    S = md3cut.read(os.path.join(RSW, d['path'], d['model']))
+    fr = d['frame']
+    for name, box, new in SPLIT.get(prop, []):
+        k = [s['name'].lower() for s in S].index(name)
+        s0 = S[k]; V = s0['xyz'][fr]
+        inside = np.all([(V[:, a] >= box[a][0]) & (V[:, a] <= box[a][1]) for a in range(3)], axis=0)
+        take = inside[s0['tris']].all(axis=1)
+        if not take.any(): raise SystemExit('rsrrows: SPLIT %s %s took nothing' % (prop, name))
+        used = np.unique(s0['tris'][take])
+        remap = -np.ones(len(V), int); remap[used] = np.arange(len(used))
+        part = dict(s0, name=new, tris=remap[s0['tris'][take]], xyz=s0['xyz'][:, used], nrm=s0['nrm'][:, used], st=s0['st'][used])
+        S[k] = dict(s0, tris=s0['tris'][~take].copy())
+        S.append(part)
+    if fl is not None and prop == 'Railgun':
+        # the scope's glass mapped 0..1 across its disc, as BD22 VR's kit carves its glass (md3_carve_surface.py --project-uv):
+        # u along L, v along U (the picture's corner opposite the eye's: rsq/scope_real.zs turns its camera 180 for it)
+        gi = [s_['name'].lower() for s_ in S].index('scopeglass')
+        F = fl(S[gi]['xyz'][fr])
+        uv = np.c_[(F[:, 1] - F[:, 1].min()) / np.ptp(F[:, 1]), (F[:, 2] - F[:, 2].min()) / np.ptp(F[:, 2])]
+        S[gi] = dict(S[gi], st=uv.astype(np.float32))
+    return S
+
+def mirrored(surfs, yc):
+    """surfaces (with 'v', 'n': one frame) mirrored across md3 y = yc (the gun's across axis, L in the hand), winding
+    turned so they still face out. The engine draws the off hand's layers in a mirrored frame (rsvr/vrhand.zs OffDir); a
+    part drawn there from a pre-mirrored mesh comes out the right way round (the chaingun box's AMMO reads true)."""
+    out = []
+    for s in surfs:
+        v = s['v'].copy(); v[:, 1] = 2 * yc - v[:, 1]
+        nn = md3cut.unpack_n(np.asarray(s['n']).astype(int)); nn[:, 1] = -nn[:, 1]
+        out.append(dict(s, v=v, n=md3cut.pack_n(nn), tris=s['tris'][:, [0, 2, 1]].copy()))
+    return out
+
+def reflectL(p, Lc):
+    p = np.array(p, float); p[1] = 2 * Lc - p[1]; return p
 
 def chain_fns(fbxfit):
     sys.path.insert(0, fbxfit)
@@ -79,8 +125,7 @@ def make(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     sp = SPEC[g['prop']]
     C = cards.load()[sp['card']]
     feed = next((p for p in C['parts'].values() if p.get('role') == 'feed'), None)
-    gun_src = os.path.join(RSW, d['path'], d['model'])
-    S = md3cut.read(gun_src)
+    S = gun_surfaces(RSW, g['prop'], d)
     names = [s['name'].lower() for s in S]
     fr = d['frame']
     shift = np.asarray(shift, float)
@@ -127,9 +172,14 @@ def make(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     cm_per = np.linalg.norm(FL(c_md3 + a_in * dist, q, shift)[0] - FL(c_md3, q, shift)[0])
     mouth = float(np.clip(cm_per, 4.0, max(4.0, maglen)))
     hold = well - A * HOLD * maglen
-    top_in_hand = PALM + SHOW + (well - hold)
+    # in the off hand: the mesh mirrored across its own middle (mirrored()), so the hold point stays on the line and the
+    # top lands at the reflection of the well; c moves it into the hand. The check's axis is the reflection too
+    # (systems.py: RSR.HandAxis for these rows).
+    Lc = centre[1]
+    c = PALM + SHOW - reflectL(hold, Lc)
+    top_in_hand = reflectL(well, Lc) + c
     row = dict(Well=well, Axis=A, Mouth=mouth, MagLen=maglen, MagCentre=centre, TopInHand=top_in_hand,
-               HandHook=hook(top_in_hand - well, q), WellHook=hook(-A, q))
+               HandHook=hook(c, q), WellHook=hook(-A, q))
     # the handle / slide / bolt
     hp = C['parts'].get(sp.get('handle', '')) if sp.get('handle') else None
     hidx = []
@@ -158,6 +208,8 @@ def make(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     os.makedirs(out, exist_ok=True)
     seat = [dict(s, v=s['v'] + shift) for s in mag]
     md3cut.write(os.path.join(out, 'rsr_mag.md3'), seat)
+    yc = (np.vstack([x['v'] for x in seat])[:, 1].max() + np.vstack([x['v'] for x in seat])[:, 1].min()) / 2
+    md3cut.write(os.path.join(out, 'rsr_hand.md3'), mirrored(seat, yc))
     md3cut.write(os.path.join(out, 'rsr_drop.md3'), [dict(s, v=s['v'] - c_md3) for s in mag])
     if skin_src:
         import shutil; shutil.copyfile(skin_src, os.path.join(out, skin))
@@ -167,7 +219,7 @@ def make(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     blk = lambda owner, mesh, sk, frame, extra='': 'Model %s\n{\n\tPath "%s"\n\tModel 0 "%s"\n\tSkin 0 "%s"\n%s%s\tFrameIndex %s 0 0\n}\n' % (owner, dst, mesh, sk, Q if not extra else extra, '', frame)
     md = ['// %s (%s): RS_VR_Weapons WMCARD %s' % (cls, g['tag'], gs),
           blk('RSR_GunParts', 'rsr_mag.md3', skin, 'RVQ%s A' % letter),
-          blk('RSQ_Hands', 'rsr_mag.md3', skin, 'RVQ%s A' % letter)]
+          blk('RSQ_Hands', 'rsr_hand.md3', skin, 'RVQ%s A' % letter)]
     if hp: md.append(blk('RSR_GunParts', 'rsr_handle.md3', d['skin'], 'RVQ%s B' % letter))
     w = 0.347 * abs(q[1])	# world size = its size in the hand (the pickups' rule)
     zl = -(MV.min(0)[2] - c_md3[2]) * w * 0.5
@@ -220,7 +272,7 @@ def inject(text, rows):
 # card's load gate, behind the grip, pushed up into it (WMCARD.02_pump). The shell: RS_VR_Weapons' shell (models/shared/shell,
 # the cards' roundmodel, roundscale 0.228). Its nose is the point that goes to the port.
 PUMP = {
-    'PumpDoom': dict(card='PumpDoom', port_x=-1.0, push=(1, 0, 0)),
+    'PumpDoom': dict(card='PumpDoom', gate=True),	# owner 2026-12-08: in and out of the side (ejection) port
     'BullpupPump': dict(card='BullpupPump', gate=True),
 }
 SHELL = ('models/shared/shell', 'shell.md3', 'shell.png', 0.228)
@@ -242,7 +294,7 @@ def make_pump(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     FL = chain_fns(fbxfit)
     sp = PUMP[g['prop']]
     C = cards.load()[sp['card']]
-    S = md3cut.read(os.path.join(RSW, d['path'], d['model']))
+    S = gun_surfaces(RSW, g['prop'], d)
     names = [s_['name'].lower() for s_ in S]; fr = d['frame']; shift = np.asarray(shift, float)
     fe = C['parts']['forend']
     hidx = [names.index(fe['surface'].lower())]
@@ -270,10 +322,12 @@ def make_pump(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     Push = unit(FL(port + push, q, shift)[0] - Port)
     mid = FL(at, q, shift)[0]
     depth = float(np.linalg.norm(FL(port + push * slen, q, shift)[0] - Port))
-    sih = PALM + SHOW + (Port - mid)
+    # in the off hand: the shell mirrored across its middle (mirrored()); its nose and its way in reflected to match
+    c = PALM + SHOW - mid		# the middle is on the mirror line
+    sih = reflectL(Port, mid[1]) + c
     row = dict(Grab=G0, Pull=pull, Travel=travel, PumpHook=hook(pull, q), BoltRatio=0.0, SupportHook=hook(pull, (-1, 1, 1)),
-               Port=Port, Push=Push, Depth=depth * 0.9, PortHook=np.zeros(3), ShellInHand=sih, AxisInHand=Push,
-               HandHook=hook(sih - Port, q), HandRot=np.zeros(3), Scale=np.array(q), Offset=np.zeros(3),
+               Port=Port, Push=Push, Depth=depth * 0.9, PortHook=np.zeros(3), ShellInHand=sih, AxisInHand=np.array([Push[0], -Push[1], Push[2]]),
+               HandHook=hook(c, q), HandRot=np.zeros(3), Scale=np.array(q), Offset=np.zeros(3),
                SprGun='RVNP', SprPart='RVP' + letter, SprWorld='RVX' + letter, ReadySprite='RVGN A', WaitLabels='RSP_LoadWait RSP_P1Wait',
                SndShell=snd(C.get('loadsound', '')) or g['snd'][1], ChanShell=5, SndBack=snd(C.get('cycleoutsound', '')) or g['snd'][2],
                ChanBack=5, SndFwd='', ChanFwd=5, SndLand='weapons/smallmagdrop', Loaded='%sMag' % cls, Cap=g['cap'], Reserve=g['ammo'],
@@ -281,7 +335,10 @@ def make_pump(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     out = os.path.join(tree, dst); os.makedirs(out, exist_ok=True)
     import shutil
     shutil.copyfile(os.path.join(RSW, SHELL[0], SHELL[2]), os.path.join(out, SHELL[2]))
-    md3cut.write(os.path.join(out, 'rsp_shell.md3'), [dict(s_, v=s_['v'] + shift) for s_ in shell])
+    seat = [dict(s_, v=s_['v'] + shift) for s_ in shell]
+    md3cut.write(os.path.join(out, 'rsp_shell.md3'), seat)
+    yc = (np.vstack([x['v'] for x in seat])[:, 1].max() + np.vstack([x['v'] for x in seat])[:, 1].min()) / 2
+    md3cut.write(os.path.join(out, 'rsp_hand.md3'), mirrored(seat, yc))
     c_sh = (SV.max(0) + SV.min(0)) / 2
     md3cut.write(os.path.join(out, 'rsp_drop.md3'), [dict(s_, v=s_['v'] - c_sh) for s_ in shell])
     md3cut.write(os.path.join(out, 'rsp_forend.md3'), [md3cut.transformed(S[k], fr, np.eye(3), shift) for k in hidx])
@@ -291,9 +348,12 @@ def make_pump(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     md = ['// %s (%s): the pump and the shells by hand (rsr_pump.zs), RS_VR_Weapons WMCARD %s' % (cls, g['tag'], sp['card']),
           blk('RSR_GunParts', 'rsp_forend.md3', d['skin'], 'RVP%s A' % letter),
           blk('RSR_GunParts', 'rsp_shell.md3', SHELL[2], 'RVP%s C' % letter),
-          blk('RSQ_Hands', 'rsp_shell.md3', SHELL[2], 'RVP%s C' % letter),
+          blk('RSQ_Hands', 'rsp_hand.md3', SHELL[2], 'RVP%s C' % letter),
           blk('RSP_DroppedShell', 'rsp_drop.md3', SHELL[2], 'RVX%s A' % letter,
               '\tScale %.4f %.4f %.4f\n\tUSEACTORPITCH\n\tUSEACTORROLL\n' % (w * (1 if q[0] > 0 else -1), w, w))]
+    if letter == 'A':	# the spent shell out of the side port (zscript/rsvp/projectiles.zs RSVP_SpentShell; rsr_pump.zs CaseOut)
+        md.append(blk('RSVP_SpentShell', 'rsp_drop.md3', SHELL[2], 'RVSS A',
+                      '\tScale %.4f %.4f %.4f\n\tUSEACTORPITCH\n\tUSEACTORROLL\n' % (w * (1 if q[0] > 0 else -1), w, w)))
     return dict(hide=hidx, md='\n'.join(md), row=row,
                 note='%s: pump %.1f cm back, port %s push %s, shell %.1f cm' % (cls, travel, np.round(Port, 1), np.round(Push, 2), depth))
 
@@ -318,7 +378,7 @@ def make_break(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     FL = chain_fns(fbxfit)
     sp = BREAK[g['prop']]
     C = cards.load()[sp['card']]
-    S = md3cut.read(os.path.join(RSW, d['path'], d['model']))
+    S = gun_surfaces(RSW, g['prop'], d)
     names = [s_['name'].lower() for s_ in S]; fr = d['frame']; shift = np.asarray(shift, float)
     hp = C['parts'][sp['part']]['dof']
     piv = np.array(hp['pivot']); ax = unit(hp['axis']); deg = float(hp['degrees'])
@@ -327,7 +387,7 @@ def make_break(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     # the card turns right-handed about its axis by +degrees to open; the HUD chain may mirror: the sign that reproduces it
     def rot(v, a, t):
         t = np.radians(t); return v * np.cos(t) + np.cross(a, v) * np.sin(t) + a * (a @ v) * (1 - np.cos(t))
-    test = np.array(md3cut.read(os.path.join(RSW, d['path'], d['model']))[names.index(sp['hinged'][0])]['xyz'][fr]).mean(0)
+    test = np.array(S[names.index(sp['hinged'][0])]['xyz'][fr]).mean(0)
     want = FL(piv + rot(test - piv, ax, deg), q, shift)[0]
     if np.linalg.norm(H + rot(FL(test, q, shift)[0] - H, A, deg) - want) > np.linalg.norm(H + rot(FL(test, q, shift)[0] - H, -A, deg) - want):
         A = -A
@@ -359,6 +419,7 @@ def make_break(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     md3cut.write(os.path.join(out, 'rsb_hinged.md3'), [md3cut.transformed(S[k], fr, I3, shift) for k in hid])
     r0 = [md3cut.transformed(S[k], fr, I3, shift) for k in (rid if sp['loader'] else rid[:1])]
     md3cut.write(os.path.join(out, 'rsb_round.md3'), r0)
+    RS = np.vstack([x['v'] for x in r0]); md3cut.write(os.path.join(out, 'rsb_hand.md3'), mirrored(r0, (RS[:, 1].max() + RS[:, 1].min()) / 2))
     RV = np.vstack([S[k]['xyz'][fr] for k in (rid if sp['loader'] else rid[:1])]); cR = (RV.max(0) + RV.min(0)) / 2
     md3cut.write(os.path.join(out, 'rsb_drop.md3'), [md3cut.transformed(S[k], fr, I3, -cR) for k in (rid if sp['loader'] else rid[:1])])
     Q = '\tScale %.4f %.4f %.4f\n\tNoInterpolation\n' % tuple(q)
@@ -368,7 +429,7 @@ def make_break(RSW, fbxfit, cls, g, d, tree, dst, q, shift, letter):
     md = ['// %s (%s): open, load and shut by hand (rsr_break.zs), RS_VR_Weapons WMCARD %s' % (cls, g['tag'], sp['card']),
           blk('RSB_GunParts', 'rsb_hinged.md3', sp_ + ' A')]
     md += [blk('RSB_GunParts', 'rsb_round.md3', sp_ + ' ' + f) for f in 'BCDEFGI']	# rounds in chambers 0-5 (Rest per chamber), the loader seated
-    md += [blk('RSQ_Hands', 'rsb_round.md3', sp_ + ' ' + f) for f in 'HJ']		# in the off hand (Hand rows), an empty loader
+    md += [blk('RSQ_Hands', 'rsb_hand.md3', sp_ + ' ' + f) for f in 'HJ']		# in the off hand (Hand rows; mirrored()), an empty loader
     md += [blk('RSB_Round', 'rsb_drop.md3', 'RVY%s %s' % (letter, f), W) for f in 'AB'] + [blk('RSB_Casing', 'rsb_drop.md3', 'RVY%s C' % letter, W)]
     hide = hid + rid + [names.index(n) for n in sp['also_hide'] if n in names]
     return dict(hide=hide, md='\n'.join(md), row=row,
@@ -417,3 +478,86 @@ def inject_table(text, cls_name, kinds, rows, per_ch=(), sprites_cls=None, spr_f
     text = text[:m.end()] + ''.join('\t\t%s %s 0;\t// Vanilla+ %s\n\t\t%s ABC 0;\n' % (r['SprPart'], spr_frames, c, r['SprWorld']) for c, k, r in rows) + \
            '\t\t%s A 0;\n' % rows[0][2]['SprGun'] + text[m.end():]
     return text
+
+# ================================================================================ the Machine Gun's underbarrel (rsr_m203.zs, RSM_Geo gun 3)
+# BD22 VR's launcher worked by hand: steadied, the off trigger unlatches the tube, the hand pushes it forward open (the card's
+# launchertube: 9.504 along +x), a 40 mm round in at the breech, the hand pulls it shut. The tube is the card's own surface;
+# the round is BD22 VR's 40 mm round (models/rsq/m203_round_hand.md3, already in the pack), stood along the bore.
+M203_ROUND = ('models/rsq', 'm203_round_hand.md3', 'models/bd/Rifle', 'm203_round.png', 0.9)
+
+def make_m203(RSW, tree, fbxfit, cls, g, d, dst, q, shift, src_root):
+    FL = chain_fns(fbxfit)
+    C = cards.load()[g['prop']]
+    S = gun_surfaces(RSW, g['prop'], d)
+    names = [s_['name'].lower() for s_ in S]; fr = d['frame']; shift = np.asarray(shift, float)
+    tp = C['parts']['launchertube']
+    ti = names.index(tp['surface'].lower())
+    TV = S[ti]['xyz'][fr]
+    Ft = FL(TV, q, shift)
+    lo, hi = TV.min(0), TV.max(0)
+    mid_md3 = (lo + hi) / 2
+    rear = FL(np.array([lo[0], mid_md3[1], mid_md3[2]]), q, shift)[0]
+    front = FL(np.array([hi[0], mid_md3[1], mid_md3[2]]), q, shift)[0]
+    ax = unit(tp['dof']['axis']); travel = float(np.linalg.norm(FL(mid_md3 + ax * float(tp['dof']['distance']), q, shift)[0] - FL(mid_md3, q, shift)[0]))
+    # the round: its long axis (z) along the bore (+x), its rear at the tube's rear + the seat
+    tree_src = src_root
+    E = md3cut.read(os.path.join(tree_src, M203_ROUND[0], M203_ROUND[1]))
+    V = np.vstack([s_['xyz'][0] for s_ in E]); c0 = (V.max(0) + V.min(0)) / 2
+    R = np.array([[0, 0, 1.0], [0, 1.0, 0], [-1.0, 0, 0]]) * M203_ROUND[4]
+    W = (V - c0) @ R.T
+    seat = 0.4 / max(1e-6, abs(q[1]) * 1.02)		# 0.4 cm, md3 units
+    at = np.array([lo[0] - W[:, 0].min() + seat, mid_md3[1], mid_md3[2]])
+    rnd = [md3cut.transformed(s_, 0, R, at - R @ c0) for s_ in E]
+    for s_ in rnd: s_['shader'] = M203_ROUND[3]
+    RV = np.vstack([s_['v'] for s_ in rnd])
+    rlen = float(np.linalg.norm(FL(np.array([RV[:, 0].max(), 0, 0]), q, shift)[0] - FL(np.array([RV[:, 0].min(), 0, 0]), q, shift)[0]))
+    out = os.path.join(tree, dst)
+    md3cut.write(os.path.join(out, 'rsm_tube.md3'), [md3cut.transformed(S[ti], fr, np.eye(3), shift)])
+    md3cut.write(os.path.join(out, 'rsm_round.md3'), [dict(s_, v=s_['v'] + shift) for s_ in rnd])
+    import shutil; shutil.copyfile(os.path.join(tree_src, M203_ROUND[2], M203_ROUND[3]), os.path.join(out, M203_ROUND[3]))
+    geo = dict(AxisL=(rear[1] + front[1]) / 2, AxisU=(rear[2] + front[2]) / 2, FrameFront=rear[0], TubeRear=rear[0], TubeFront=front[0],
+               TravelOf=travel, RoundLen=rlen, RoundSeat=0.4, FwdHook=hook(np.array([1.0, 0, 0]), q))
+    Q = '\tScale %.4f %.4f %.4f\n\tNoInterpolation\n' % tuple(q)
+    blk = lambda mesh, sk, frame: 'Model RSR_GunParts\n{\n\tPath "%s"\n\tModel 0 "%s"\n\tSkin 0 "%s"\n%s\tFrameIndex %s 0 0\n}\n' % (dst, mesh, sk, Q, frame)
+    md = '// %s: the underbarrel by hand (rsr_m203.zs gun 3), RS_VR_Weapons WMCARD %s launchertube\n' % (cls, g['prop']) + \
+         blk('rsm_tube.md3', d['skin'], 'RVUB A') + blk('rsm_round.md3', M203_ROUND[3], 'RVUB B')
+    return dict(hide=[ti], geo=geo, md=md, note='%s: underbarrel tube F %.1f..%.1f, opens %.1f cm, round %.1f cm' % (cls, rear[0], front[0], travel, rlen))
+
+def inject_m203(text, geo):
+    import re
+    for fn in ('AxisL', 'AxisU', 'FrameFront', 'TubeRear', 'TubeFront', 'TravelOf', 'RoundLen', 'RoundSeat'):
+        a = 'clearscope static double %s(int gun) { return ' % fn
+        if text.count(a) != 1: raise SystemExit('rsm geo: %s' % fn)
+        text = text.replace(a, a + 'gun == 3 ? %.3f : ' % geo[fn])
+    a = 'clearscope static Vector3 FwdHook(int gun) { return '
+    if text.count(a) != 1: raise SystemExit('rsm geo: FwdHook')
+    return text.replace(a, a + 'gun == 3 ? (%.4f, %.4f, %.4f) : ' % tuple(geo['FwdHook']))
+
+# ================================================================================ the Railgun's scope (rsq/scope.zs, RSQ_ScopeTable row 3)
+# BD22 VR's scope on the railgun's own glass (railgun_wm.md3 'scopeglass'): the view down the bore rendered into the glass,
+# 1x with the collimated dot or 3x (the second button picks: RSVP_Gun scope3x). Lens, Up and the glass's half-extent
+# measured as BD22 measured its own (rgeo through the chain; Radius = |d xyz / d uv| / 2 by least squares).
+def make_scope(RSW, fbxfit, g, d, q, shift):
+    FL = chain_fns(fbxfit)
+    S = gun_surfaces(RSW, g['prop'], d)
+    names = [s_['name'].lower() for s_ in S]; fr = d['frame']; shift = np.asarray(shift, float)
+    gi = names.index('scopeglass')
+    V = S[gi]['xyz'][fr]; uv = S[gi]['st']
+    Fv = FL(V, q, shift)
+    c = V.mean(0)
+    lens = Fv.mean(0)
+    axis = unit(FL(c + np.array([1.0, 0, 0]), q, shift)[0] - FL(c, q, shift)[0])
+    up = unit(FL(c + np.array([0, 0, 1.0]), q, shift)[0] - FL(c, q, shift)[0])
+    # the glass is mapped 0..1 across its disc (gun_surfaces): the picture spans its whole width
+    radius = float((np.ptp(Fv[:, 1]) + np.ptp(Fv[:, 2])) / 4)
+    return dict(Lens=lens, Axis=axis, Up=up, Radius=radius, GlassSurface=gi, Mag=3.0, AltToggle=False, ModeCVar='rsq_scope2_railgun')
+
+def inject_scope(text, row, cls):
+    import re
+    lit_ = dict(Lens='v4', Axis='v4', Up='v4', Radius='f4', GlassSurface='i', Mag='f4', AltToggle='b', ModeCVar='n')
+    for fn, kind in lit_.items():
+        m = re.search(r'clearscope static \w+ %s\(int i\)\s*\{\n' % fn, text)
+        if not m: raise SystemExit('scope: %s' % fn)
+        text = text[:m.end()] + '\t\tif (i == 3)\treturn %s;\t// Vanilla+ %s (tools/lib/rsrrows.py)\n' % (lit2(kind, row[fn]), cls) + text[m.end():]
+    m = re.search(r'clearscope static int Index\(Weapon w\)\s*\{\s*if \(!w\)\s*return 0;\n', text)
+    return text[:m.end()] + "\t\tif (w is '%s')\treturn 3;\t// Vanilla+: its own glass, before any alias\n\t\tif (w is 'RSVP_Gun')\treturn 0;\n" % cls + text[m.end():]

@@ -46,6 +46,11 @@ class RSVP_Gun : Weapon abstract
 	String sndOut, sndIn, sndRack;
 	bool chambered;			// a round in the chamber: an empty gun takes one less
 	bool racks;				// emptied, the reload ends with the slide / bolt / handle
+	// ---------------------------------------------------------------- its look and sound while firing
+	String loopStart, loopSnd, loopStop;	// a sound that runs while the trigger is held (the Unmaker, the flamer)
+	int drumSteps;			// a revolving drum: its frames turn a chamber a shot (the RPG: 7)
+	bool slideCycle;		// the slide / bolt / handle runs back on each shot (frames B full back, D half)
+	Name noMagToken;		// given while the hand reload has its magazine out (rsr_guns NoMag): a chambered round still fires
 
 	property Pellets: pellets;
 	property Spread: spreadH, spreadV;
@@ -74,11 +79,19 @@ class RSVP_Gun : Weapon abstract
 	property ReloadSounds: sndOut, sndIn, sndRack;
 	property Chambered: chambered;
 	property Racks: racks;
+	property LoopSounds: loopStart, loopSnd, loopStop;
+	property DrumSteps: drumSteps;
+	property SlideCycle: slideCycle;
+	property NoMagToken: noMagToken;
 
 	// ---------------------------------------------------------------- the running state (saved with the gun)
 	int cycleLeft, releaseLeft, chargeLeft, burstLeft, burstGap, refireCount, spin, reloadAt, revUntil, revRest;
 	int selectMode;			// selectfire: 0 single, 1 burst of three, 2 full auto
 	bool altShot, semiHeld, racking;
+	bool looping;			// the loop sound is running
+	int loopStopAt;			// the stop sound is cut here (its tail is long)
+	int recoilTics;			// slideCycle: tics of the slide coming home
+	bool scope3x;			// the railgun's scope (rsq/scope_real.zs): 3x, else 1x with the dot
 
 	Default
 	{
@@ -127,6 +140,46 @@ class RSVP_Gun : Weapon abstract
 		// barrels run down when nothing holds them up
 		if (spinUpTics > 0 && spin > 0 && !TriggerDown(false) && !(altMode == 'spin' && TriggerDown(true)))
 			spin = max(0, spin - 1);
+		// the loop sound stops with the trigger (or with the gun put away, or out of rounds), and its stop sound is cut
+		// short (RS_VR_Weapons' unmaker stop runs 2.6 s)
+		int sc = bOffhandWeapon ? CHAN_6 : CHAN_WEAPON;
+		if (looping && (!(TriggerDown(false) || TriggerDown(true)) || (Owner.player.ReadyWeapon != self && Owner.player.OffhandWeapon != self) || !HasRounds(1)))
+		{
+			looping = false;
+			Owner.A_StopSound(sc);
+			if (loopStop.Length())
+			{
+				Owner.A_StartSound(loopStop, CHAN_7);
+				loopStopAt = level.maptime + 20;
+			}
+		}
+		if (loopStopAt > 0 && level.maptime >= loopStopAt && !looping)
+		{
+			Owner.A_StopSound(CHAN_7);
+			loopStopAt = 0;
+		}
+	}
+
+	// the frame the gun shows now, over the state's own: the drum turned to the chamber up next, the slide on its way home
+	action void RSVP_ViewFrame(int base)
+	{
+		let psp = player ? player.FindPSprite(invoker.bOffhandWeapon ? PSP_OFFHANDWEAPON : PSP_WEAPON) : null;
+		if (!psp)
+			return;
+		let w = invoker;
+		if (w.drumSteps > 0)
+		{
+			int r = (w.Ammo2 ? w.Ammo2.MaxAmount - w.Ammo2.Amount : 0) % w.drumSteps;
+			psp.Frame = r == 0 ? base : 4 + r;		// A (or B), then F..K
+			return;
+		}
+		if (w.slideCycle && w.recoilTics > 0)
+		{
+			psp.Frame = w.recoilTics > 1 ? 1 : 3;	// B full back, D half
+			w.recoilTics--;
+			return;
+		}
+		psp.Frame = base;
 	}
 
 	// ---------------------------------------------------------------- ammo
@@ -158,6 +211,7 @@ class RSVP_Gun : Weapon abstract
 	// the reserve into the gun up to Cap (the stock reload, the hand reload and the flick alike)
 	void FillMag()
 	{
+		if (noMagToken != 'None' && noMagToken != '' && Owner) Owner.TakeInventory(noMagToken, 999);
 		if (!Ammo2 || !Ammo1) return;
 		int cap = Cap();
 		bool inf = Infinite();
@@ -207,6 +261,7 @@ class RSVP_Gun : Weapon abstract
 		}
 		int f = invoker.CanReload() ? WRF_ALLOWRELOAD : 0;
 		A_WeaponReady(f);
+		RSVP_ViewFrame(0);
 	}
 
 	// ---------------------------------------------------------------- a pull
@@ -226,6 +281,12 @@ class RSVP_Gun : Weapon abstract
 			case 'selectfire':	// the second button picks the fire mode
 				w.selectMode = (w.selectMode + 1) % 3;
 				if (player == players[consoleplayer]) A_Print(modes[w.selectMode], 1.0);
+				A_StartSound("misc/w_pkup", CHAN_AUTO, CHANF_DEFAULT, 0.5);
+				w.semiHeld = true;
+				return ResolveState("SemiWait");
+			case 'scope':		// the railgun: its scope 1x (the dot) or 3x (owner 2026-12-08; rsq/scope_real.zs)
+				w.scope3x = !w.scope3x;
+				if (player == players[consoleplayer]) A_Print(w.scope3x ? "Scope 3x" : "Scope 1x", 1.0);
 				A_StartSound("misc/w_pkup", CHAN_AUTO, CHANF_DEFAULT, 0.5);
 				w.semiHeld = true;
 				return ResolveState("SemiWait");
@@ -338,6 +399,16 @@ class RSVP_Gun : Weapon abstract
 		w.refireCount++;
 
 		if (w.fireSound.Length()) A_StartSound(w.fireSound, CHAN_WEAPON);
+		if (w.loopSnd.Length() && !w.looping)
+		{
+			int sc = w.bOffhandWeapon ? CHAN_6 : CHAN_WEAPON;
+			A_StopSound(CHAN_7);
+			if (w.loopStart.Length()) A_StartSound(w.loopStart, CHAN_7);
+			A_StartSound(w.loopSnd, sc, CHANF_LOOPING);
+			w.looping = true;
+			w.loopStopAt = 0;
+		}
+		if (w.slideCycle) w.recoilTics = 2;
 		A_GunFlash();
 		A_AlertMonsters();
 		if (player && player.mo) player.mo.PlayAttacking2();
@@ -418,8 +489,32 @@ class RSVP_Gun : Weapon abstract
 			return g;
 		return 'RocketAmmo';
 	}
-	bool HasLauncherRound() { return Infinite() || (Owner && Owner.CountInv(LauncherAmmo()) > 0); }
-	void TakeLauncher() { if (!Infinite() && Owner) Owner.TakeInventory(LauncherAmmo(), 1); }
+	// in VR with the hand reload, the launcher holds one round the off hand put in (BD22 VR's rsr_m203.zs: RFGLoaded; the tube
+	// opened, a round pushed home, shut), and it may not fire while the tube is open; otherwise it fires from what you carry
+	bool HandLoadsLauncher()
+	{
+		let mo = PlayerPawn(Owner);
+		return mo && !bOffhandWeapon && RSM.VRReload(mo) && RSM.GunOf(self) > 0;
+	}
+	bool HasLauncherRound()
+	{
+		if (HandLoadsLauncher())
+		{
+			let s = RSK_M203Handler.Peek(Owner);
+			return Owner.CountInv('RFGLoaded') > 0 && !(s && s.active && s.pull > 0.01);
+		}
+		return Infinite() || (Owner && Owner.CountInv(LauncherAmmo()) > 0);
+	}
+	void TakeLauncher()
+	{
+		if (HandLoadsLauncher())
+		{
+			Owner.TakeInventory('RFGLoaded', 1);
+			Owner.GiveInventory('FiredMGGrenade', 1);	// a spent case in the tube: it drops out when the tube opens
+			return;
+		}
+		if (!Infinite() && Owner) Owner.TakeInventory(LauncherAmmo(), 1);
+	}
 
 	// ---------------------------------------------------------------- the cycle after a shot
 	int CycleTics()
@@ -492,12 +587,14 @@ class RSVP_Gun : Weapon abstract
 		A_GiveInventory("RSP_PumpStart", max(1, invoker.cycleLeft));	// the gun's own tics to its refire
 		if (CountInv("RSP_Go") > 0)
 			return ResolveState("RSP_P1Go");
+		if (invoker.sndRack.Length()) A_StartSound(invoker.sndRack, CHAN_AUTO);	// the gun's own pump: its rack
 		return ResolveState("Cycle");
 	}
 
 	action state RSVP_CycleTic()
 	{
 		let w = invoker;
+		RSVP_ViewFrame(0);
 		if (--w.cycleLeft > 0)
 		{
 			if (w.altMode == 'spin' || w.spinUpTics > 0) w.spin = w.spinUpTics;
@@ -680,7 +777,7 @@ class RSVP_Gun : Weapon abstract
 		RVGN A 0 RSVP_Pull(true);
 		Goto Ready;
 	Shoot:
-		RVGN B 1 Bright RSVP_Shot();
+		RVGN B 1 Bright { RSVP_Shot(); RSVP_ViewFrame(1); }
 		RVGN B 0 RSVP_AfterShot();
 		Goto Cycle;
 	Cycle:
@@ -723,11 +820,21 @@ class RSVP_Gun : Weapon abstract
 			A_TakeInventory("RSR_Charge", 1);
 			if (invoker.racks && invoker.Loaded() <= 0)
 				A_GiveInventory("RSR_Charge", 1);	// ran dry: the hand racks it after the magazine is home
+			class<Inventory> nm = invoker.noMagToken;
+			if (nm && CountInv(nm) > 0)
+				return;		// its magazine is out already (the chambered round was fired with it out): nothing drops
 			invoker.MagBack();	// its rounds back to the reserve, a chambered one stays (WoS, owner 2026-12-05)
+			if (nm) A_GiveInventory(nm, 1);
 			A_GiveInventory("RSR_MagOut", 1);	// the magazine drops out
 		}
-	RSR_Wait:	// the gun as the script shows it; the script runs every tic
-		"####" "#" 1 A_WeaponReady(WRF_NOBOB | WRF_NOFIRE);
+	RSR_Wait:	// the gun as the script shows it; the script runs every tic. With its magazine out, a round in the chamber
+				// still fires (the reload is left; Reload takes it up again with the magazine still out)
+		"####" "#" 1
+		{
+			class<Inventory> nm = invoker.noMagToken;
+			bool chamber = nm && CountInv(nm) > 0 && invoker.Loaded() > 0;
+			A_WeaponReady(WRF_NOBOB | WRF_NOSECONDARY | (chamber ? 0 : WRF_NOFIRE));
+		}
 		"####" "#" 0
 		{
 			A_GiveInventory("RSR_Tick", 1);
@@ -784,7 +891,7 @@ class RSVP_Gun : Weapon abstract
 		RVGN A 0 { A_TakeInventory("RSP_Ready", 1); invoker.cycleLeft = 0; }
 		Goto Ready;
 	RSP_P1Auto:	// the hand left the pump before working it: the gun's own pump
-		RVGN A 0 A_TakeInventory("RSP_Auto", 1);
+		RVGN A 0 { A_TakeInventory("RSP_Auto", 1); if (invoker.sndRack.Length()) A_StartSound(invoker.sndRack, CHAN_AUTO); }
 		Goto Cycle;
 	RSP_VRIns:	// a shell brought to the port with the gun up
 		RVGN A 0

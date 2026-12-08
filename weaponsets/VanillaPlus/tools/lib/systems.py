@@ -44,10 +44,33 @@ PATCH = {
     'rsq/muzzle.zs': [("\t\tif (w is 'RSQWS_1911')\n\t\t\treturn 'RSQWS_1911';\n", '', 1),
                       (re.compile(r"\t\tif \(w is 'RSQWS_1911'\)\treturn \([^)]*\);[^\n]*\n"), "\t\tif (w is 'RSVP_Gun' || w is 'RSVP_Fist' || RSVP_Gun.IsVanilla(w))\treturn RSVP_Muzzle.Of(w);\t// this pack: each RS_VR_Weapons mesh's own muzzle (tools/build.py)\n", 1)],
     'rsq/rlock.zs': [("!(r is 'RSQWS_SaturnRocket')", "!(r is 'Rocket')", 1)],
+    'rsq/hands.zs': [("if (sci > 0 && RSQ.PlayerInt(mo, RSQ_ScopeTable.ModeCVar(sci), 0) != 0)",
+                      "if (sci > 0 && (p.ReadyWeapon is 'RSVP_Gun' ? RSVP_Gun(p.ReadyWeapon).scope3x : RSQ.PlayerInt(mo, RSQ_ScopeTable.ModeCVar(sci), 0) != 0))", 1)],
     'rsq/handtable.zs': [(re.compile(r"(clearscope static int Index\(Weapon w\)\n\t\{\n\t\tif \(!w\)\n\t\t\treturn 0;\n)"),
                           r"\1\t\tif (w is 'RSVP_Gun' || RSVP_Gun.IsVanilla(w))\n\t\t\treturn 0;\t// this pack: no gun hand on RS_VR_Weapons' meshes until each is fitted (systems.py)\n", 1)],
     'rsr/rsr_guns.bd.zs': [(re.compile(r"\t\tif \(n == 'RSQWS_\w+' \|\| n == 'RSQ_Off_RSQWS_\w+'\)\treturn \d+;\n"), '', 8),
                            ('RSQWS_OGSnd', 'RSVP_OGSnd', 5)],
+    # the hand reload (tools/lib/rsrrows.py rows): the slide lock on Vanilla+'s guns with a slide / handle / bolt (owner
+    # 2026-12-08: "does not lock back"), and the off hand's part pre-mirrored on Vanilla+'s rows (rsrrows.mirrored)
+    'rsr/vreload.zs': [('if ((i == 1 || i == 2 || i == 3 || i == 5) && psp)',
+                        'if ((i == 1 || i == 2 || i == 3 || i == 5 || i >= 20 && RSR_Guns.HasHandle(i)) && psp)\t// this pack: Vanilla+\'s slides lock too', 1),
+                       ('return i == 13 ? (-0.0670, 0.2500, -0.9659) : RSR_Guns.Axis(i);',
+                        'if (i >= 20)\t// this pack: Vanilla+\'s parts are drawn pre-mirrored in the off hand (tools/lib/rsrrows.py mirrored)\n\t\t{\n\t\t\tVector3 a = RSR_Guns.Axis(i);\n\t\t\treturn (a.x, -a.y, a.z);\n\t\t}\n\t\treturn i == 13 ? (-0.0670, 0.2500, -0.9659) : RSR_Guns.Axis(i);', 1)],
+    # the pump guns' spent shell out of the side port: RS_VR_Weapons' shell (RSVP_SpentShell) for Vanilla+'s rows
+    'rsr/rsr_pump.zs': [("Name cn = 'ShotgunCasing';", "Name cn = i > 2 ? 'RSVP_SpentShell' : 'ShotgunCasing';\t// this pack: Vanilla+'s pumps throw RS_VR_Weapons' shell", 1)],
+    # the underbarrel: the Machine Gun's own launcher is gun 3 (rsrrows.make_m203); no other Vanilla+ gun has one (the M16 was
+    # BD22's Rifle to the alias, and the Machine Gun its Machinegun: their tables are BD22's meshes)
+    'rsr/rsr_m203.zs': [("\t\tif (!w) return 0;\n\t\tName n = RSQ_Alias.Exact(w);\n\t\tif (n == 'Rifle') return 1;",
+                         "\t\tif (!w) return 0;\n\t\tif (w is 'RSVP_MachineGun') return w.bOffhandWeapon ? 0 : 3;\t// this pack\n\t\tif (w is 'RSVP_Gun' || RSVP_Gun.IsVanilla(w)) return 0;\n\t\tName n = RSQ_Alias.Exact(w);\n\t\tif (n == 'Rifle') return 1;", 1),
+                        ("return w && RSQ_Alias.Exact(w) == 'Rifle';", "return w && !(w is 'RSVP_Gun') && RSQ_Alias.Exact(w) == 'Rifle';", 1),
+                        ("return w && (RSQ_Alias.Exact(w) == 'Rifle' || RSQ_Alias.Exact(w) == 'RSQ_Off_Rifle');",
+                         "return w && !(w is 'RSVP_Gun') && (RSQ_Alias.Exact(w) == 'Rifle' || RSQ_Alias.Exact(w) == 'RSQ_Off_Rifle');", 1),
+                        ("if (gun == 2) RSM_NoTube.NamesMG(f, t); else RSM_NoTube.Names(f, t);",
+                         "if (gun == 3) { f.Push('RVGN'); t.Push('RVNT'); } else if (gun == 2) RSM_NoTube.NamesMG(f, t); else RSM_NoTube.Names(f, t);", 1),
+                        ("gun == 2 ? 'RQ3P' : 'RQ2P'", "gun == 3 ? 'RVUB' : gun == 2 ? 'RQ3P' : 'RQ2P'", 2)],
+    # the Railgun's scope (rsrrows.make_scope, row 3): its second button picks 1x (the dot) or 3x (RSVP_Gun.scope3x)
+    'rsq/scope_real.zs': [("double mag = (cv && cv.GetInt() == 1) ? RSQ_ScopeTable.Mag(i) : 1.0;",
+                           "double mag = (cv && cv.GetInt() == 1) ? RSQ_ScopeTable.Mag(i) : 1.0;\n\t\tif (w is 'RSVP_Gun')\n\t\t\tmag = RSVP_Gun(w).scope3x ? RSQ_ScopeTable.Mag(i) : 1.0;\t// this pack: the gun's own 1x / 3x", 1)],
     'rsvr/melee.zs': [("if (p.ReadyWeapon is 'RSQWS_Motorsaw') return SAW;", "if (RSVP_Gun.IsSaw(p.ReadyWeapon)) return SAW;", 1),
                       ('RSQWS_Motorsaw.Revving(mo)', 'RSVP_Gun.Revving(mo)', 2),
                       ("'RSQWS_SawCutRev' : 'RSQWS_SawCut'", "'RSVP_SawCutRev' : 'RSVP_SawCut'", 1),
