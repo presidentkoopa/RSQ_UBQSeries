@@ -12,6 +12,11 @@
 //     1.5x over the hand). A burst that starts on a pose after a gap counts no faster than its neighbours allow (Scan):
 //     a late pose that looks fresh cannot make a spike.
 //   * Released on a tic whose pose is late: the reading waits at most LATE_WAIT (1) tic for the pose (RSQTR_ThrowRelease).
+//   * A SNAP TURN IS NOT A THROW (owner 2026-12-08: "the shieldsaw flies out during snap turn"). The hand is measured
+//     against the body's yaw of the tic it is read on, while its pose can come from a frame before the turn: a 45 degree
+//     snap swung a hand half a metre out about 0.38 m in one tic, under JUMP_M, read as about 13 m/s, and threw. A body
+//     yaw change of SNAP_DEG (10) or more in one tic now wipes both hands' samples and reads nothing for SNAP_HOLD (2)
+//     tics; smooth turning (a few degrees a tic) is untouched.
 //   * Direction: ARM_SHARE (70%) the arm's motion, the rest where the hand points (Aim).
 // ONE SPEED RULE (LeaveMps): the hand's speed x GAIN (3) x the weight factor KG_ARM+1 / (KG_ARM + kg) (1 at 1 kg), held
 //   under CAP_MPS (30 m/s), plus the player's own run (LaunchVel). Flying weapons may carry their own cap (the saber keeps
@@ -39,6 +44,8 @@ class RSQTR_Throw play
 	const LATE_WAIT = 1;		// a release on a late pose waits this many tics for the pose, at most
 	const AHEAD_COS = 0.5;		// "away from the body": within 60 degrees of ahead across the ground
 	const JUMP_M = 0.5;			// a pose more than this many metres from the last in one tic is a jump (a menu, a teleport)
+	const SNAP_DEG = 10.0;		// the body turned this much or more in one tic: a snap turn (or a teleport), not an arm
+	const SNAP_HOLD = 2;		// ... and the hands are not read for this many tics after it (the pose catches up)
 	const ARM_SHARE = 0.7;		// the throw's line: this much the arm's motion, the rest where the hand points
 	const MARK_MPS = 1.0;		// a painted throw: the arm at this speed or more ...
 	const MARK_COS = 0.5;		// ... within 60 degrees toward the mark
@@ -286,10 +293,12 @@ class RSQTR_ThrowSampler : StaticEventHandler
 	Vector3 raw[MAXPLAYERS * 2];		// the hand field at the last look
 	int seen[MAXPLAYERS];				// maptime + 1 of the last look
 	PlayerPawn who[MAXPLAYERS];
+	double yaw[MAXPLAYERS];				// the body's yaw at the last look
+	int turnHold[MAXPLAYERS];			// maptime + 1 up to which a snap turn keeps the hands unread
 
 	static RSQTR_ThrowSampler Get() { return RSQTR_ThrowSampler(StaticEventHandler.Find("RSQTR_ThrowSampler")); }
 
-	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; Clear(i, 0); Clear(i, 1); } }
+	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; Clear(i, 0); Clear(i, 1); } }
 
 	override void WorldTick()
 	{
@@ -312,8 +321,13 @@ class RSQTR_ThrowSampler : StaticEventHandler
 		if (i < 0 || i >= MAXPLAYERS) return;
 		int now = mo.Level.maptime + 1;
 		if (seen[i] == now && who[i] == mo) return;
-		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); }
+		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; }
 		seen[i] = now; who[i] = mo;
+		// a snap turn (or a teleport's turn): the body's yaw jumped, so a hand read against it now would seem swung round
+		// the body (see A SNAP TURN IS NOT A THROW above): wipe and wait for poses drawn after the turn
+		if (abs(Actor.DeltaAngle(yaw[i], mo.angle)) >= RSQTR_Throw.SNAP_DEG) turnHold[i] = now + RSQTR_Throw.SNAP_HOLD;
+		yaw[i] = mo.angle;
+		bool turning = now <= turnHold[i];
 		// both hands on one point: a menu or a save wrote them, not a controller
 		bool collapsed = mo.AttackPos == mo.OffhandPos;
 		double c = cos(mo.angle), s = sin(mo.angle), ps = RSQTR_Throw.Ps(mo), vu = RSQTR_Throw.Vu();
@@ -321,7 +335,7 @@ class RSQTR_ThrowSampler : StaticEventHandler
 		{
 			int hi = i * 2 + h;
 			Vector3 f = h == 0 ? mo.AttackPos : mo.OffhandPos;
-			if (collapsed) { Clear(i, h); raw[hi] = f; continue; }
+			if (collapsed || turning) { Clear(i, h); raw[hi] = f; continue; }
 			if (f == raw[hi]) continue;			// no frame wrote it since the last look: a late pose, skipped
 			raw[hi] = f;
 			Vector3 o = f - (mo.pos.x, mo.pos.y, mo.player.viewz);
