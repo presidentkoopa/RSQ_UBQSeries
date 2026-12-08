@@ -88,6 +88,7 @@ class RSVP_Gun : Weapon abstract
 	int cycleLeft, releaseLeft, chargeLeft, burstLeft, burstGap, refireCount, spin, reloadAt, revUntil, revRest;
 	int selectMode;			// selectfire: 0 single, 1 burst of three, 2 full auto
 	bool altShot, semiHeld, racking;
+	bool pullUp, pullQueued;	// a new pull made while the gun cycles fires when it is ready (owner 2026-12-08: six pulls a second)
 	bool looping;			// the loop sound is running
 	int loopStopAt;			// the stop sound is cut here (its tail is long)
 	int recoilTics;			// slideCycle: tics of the slide coming home
@@ -137,6 +138,11 @@ class RSVP_Gun : Weapon abstract
 			semiHeld = false;
 			refireCount = 0;
 		}
+		// the trigger let go after a shot, then pulled again before the gun was ready: that pull is kept
+		if (!TriggerDown(false))
+			pullUp = true;
+		else if (pullUp)
+			pullQueued = true;
 		// barrels run down when nothing holds them up
 		if (spinUpTics > 0 && spin > 0 && !TriggerDown(false) && !(altMode == 'spin' && TriggerDown(true)))
 			spin = max(0, spin - 1);
@@ -395,6 +401,8 @@ class RSVP_Gun : Weapon abstract
 		if (m == 'slug')		{ lo = max(lo, 5) * n; hi = max(hi, 15) * n; n = 1; h = 0.3; v = 0.1; }
 		if (m == 'fan')			{ h *= 3; v *= 3; accurate = false; }
 		if (m == 'shred')		{ h *= 1.6; v *= 1.6; accurate = false; }
+		w.pullUp = false;
+		w.pullQueued = false;
 		w.TakeRounds(cost);
 		w.refireCount++;
 
@@ -621,6 +629,17 @@ class RSVP_Gun : Weapon abstract
 				return ResolveState("Shoot");
 			return RSVP_Empty();
 		}
+		// a pull made while it cycled (let go and pulled again): fire it now (the pump guns wait for the pump)
+		if (!alt && !again && w.pullQueued && w.reloadKind != 'shell')
+		{
+			w.pullQueued = false;
+			if (w.HasRounds(w.ShotCost(false)))
+			{
+				w.altShot = false;
+				w.burstLeft = 0;
+				return ResolveState("Shoot");
+			}
+		}
 		if (!again)
 			w.semiHeld = true;
 		if (w.releaseTics > 0)
@@ -668,6 +687,30 @@ class RSVP_Gun : Weapon abstract
 	}
 
 	// ---------------------------------------------------------------- the stock reload (VR hand reload: rsr, BD22 VR's)
+	// the round in the chamber, fired while the hand reload has the magazine out (RSR_Wait)
+	action void RSVP_ChamberShot()
+	{
+		let w = invoker;
+		class<Inventory> nm = w.noMagToken;
+		if (!nm || CountInv(nm) <= 0 || w.Loaded() <= 0 || w.semiHeld || !w.TriggerDown(false))
+			return;
+		w.altShot = false;
+		w.burstLeft = 0;
+		RSVP_Shot();
+		w.semiHeld = true;
+		if (w.Loaded() > 0)
+			return;
+		// emptied: the slide stays back through the change (BD22 VR's lock), and the hand racks it once the magazine is home
+		A_GiveInventory("RSR_Charge", 1);
+		let mo = PlayerPawn(self);
+		let s = mo ? RSR_ReloadHandler.StateOf(mo) : null;
+		if (s)
+		{
+			s.slideLock = true;
+			s.lockGun = RSR_Guns.Index(w);
+		}
+	}
+
 	action state RSVP_ReloadEntry()
 	{
 		let w = invoker;
@@ -827,13 +870,13 @@ class RSVP_Gun : Weapon abstract
 			if (nm) A_GiveInventory(nm, 1);
 			A_GiveInventory("RSR_MagOut", 1);	// the magazine drops out
 		}
-	RSR_Wait:	// the gun as the script shows it; the script runs every tic. With its magazine out, a round in the chamber
-				// still fires (the reload is left; Reload takes it up again with the magazine still out)
+	RSR_Wait:	// the gun as the script shows it; the script runs every tic. With its magazine out, a round still in the chamber
+				// fires from here, and the reload goes on (owner 2026-12-08: "fire. slide locks back. cannot grab ammo"): the hand
+				// can still take a magazine, and the emptied gun waits for its slide to be racked after it
 		"####" "#" 1
 		{
-			class<Inventory> nm = invoker.noMagToken;
-			bool chamber = nm && CountInv(nm) > 0 && invoker.Loaded() > 0;
-			A_WeaponReady(WRF_NOBOB | WRF_NOSECONDARY | (chamber ? 0 : WRF_NOFIRE));
+			A_WeaponReady(WRF_NOBOB | WRF_NOFIRE | WRF_NOSECONDARY);
+			RSVP_ChamberShot();
 		}
 		"####" "#" 0
 		{

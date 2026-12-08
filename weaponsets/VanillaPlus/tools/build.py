@@ -42,7 +42,7 @@ REMA_UNITS = 0.34            # RS_VR_Weapons' follow-hand frame: its Scale = QZD
 # Scale / Offset are RS_VR_Weapons' MODELDEF.txt blocks verbatim (the WM_Prop<gun> each Vanilla gun is drawn as).
 # frames: (sprite frame letter, md3 frame) pairs; '*' = every letter the class's states use, on md3 frame 0.
 GUNS = {
-    'RSVP_Pistol':          ('RVPS', 'pistols', 'm4a3.md3', 'm4a3.png', (-0.2788, 0.2788, 0.2788), (0.0044, -9.555, -2.8679), 'AFIRE'),
+    'RSVP_Pistol':          ('RVPS', 'pistols', 'pistolet.md3', 'WPN-9mm.png', (0.459, 0.459, 0.459), (0.0503, -10.4853, -1.4202), 'PFIRE'),	# the black pistol (owner 2026-12-08)
     'RSVP_Shotgun':         ('RVSG', 'shotguns/Shotgun', 'shotgun.md3', 'WPN-GUNS-k1.png', (0.459, 0.459, 0.459), (0.0143, -14.1933, -1.3695), 'SGFIRE'),
     'RSVP_SuperShotgun':    ('RVSS', 'shotguns/SuperShotgun', 'ssg.md3', 'WPN-GUNS-k1.png', (0.459, 0.459, 0.459), (0.0, -12.357, -1.0183), 'SSGFIRE'),
     'RSVP_Chaingun':        ('RVCG', 'chainguns/ChaingunGH', 'chaingungh_wm.md3', 'Minigun.png', (-0.34, 0.34, 0.34), (0.0, -22.5148, -5.9364), '*'),
@@ -56,7 +56,8 @@ GUNS = {
 #   m4a3.md3     0 rest; 1-5 the shot (slide back at 3, home at 5); 6-19 a magazine change (not in Vanilla)
 #   shotgun.md3  0 rest; 1-11 the kick and back; 12-13 pump back, 14-25 forward with the shell thrown 12-22
 #   ssg.md3      0 rest; 1-8 the kick; 9-12 open; 13-21 the spent shells out, new ones in; 22-25 shut
-ANIM = {'AFIRE': [0, 1, 2, 3, 4, 5],
+#   pistolet.md3 0 rest; 1 the slide back, 2-4 home (the casing thrown 1-4); 5-31 a magazine change (not in Vanilla)
+ANIM = {'AFIRE': [0, 1, 2, 3, 4, 5], 'PFIRE': [0, 1, 2, 3, 4, 4],
         'SGFIRE': [0, 1, 2, 4, 6, 8, 10, 11] + list(range(12, 26)),
         'SSGFIRE': list(range(0, 26))}
 LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -334,6 +335,7 @@ def plus_guns(png):
     slots = {}
     for cls, g in plus.G.items(): slots.setdefault(g['slot'], []).append(cls)
     slots.setdefault(1, []).insert(0, 'RSVP_Fist')
+    for k, v in plus.PLUS_SLOTS_EXTRA.items(): slots.setdefault(k, []).extend(v)
     zs += ['class RSVP_PlayerPlus : RSVP_PlayerVanilla', '{', '\tDefault', '\t{', '\t\tPlayer.DisplayName "Vanilla+";', '\t\tRSVP_PlayerVanilla.WeaponSet 1;'] + \
           ['\t\tPlayer.StartItem "%s";' % c for c in plus.START] + ['\t\tPlayer.StartItem "Clip", 50;'] + \
           ['\t\tPlayer.WeaponSlot %d, %s;' % (k, ', '.join('"%s"' % c for c in v)) for k, v in sorted(slots.items())] + ['\t}', '}', '']
@@ -416,7 +418,7 @@ def muzzles():
         d = P[g['prop']]
         out[cls] = one(g['prop'], os.path.join(RSW, d['path'], d['model']), d['frame'], d['scale'], d['offset'])
     for cls, (spr, folder, mesh, skin, sc, off, frames) in GUNS.items():
-        prop = {'RSVP_Pistol': 'M4A3', 'RSVP_Shotgun': 'PumpDoom', 'RSVP_SuperShotgun': 'SSG', 'RSVP_Chaingun': 'Chaingun', 'RSVP_RocketLauncher': 'RocketLauncher',
+        prop = {'RSVP_Pistol': 'Pistolet', 'RSVP_Shotgun': 'PumpDoom', 'RSVP_SuperShotgun': 'SSG', 'RSVP_Chaingun': 'Chaingun', 'RSVP_RocketLauncher': 'RocketLauncher',
                 'RSVP_PlasmaRifle': 'PlasmaRifle', 'RSVP_BFG9000': 'BFG', 'RSVP_Chainsaw': 'Chainsaw'}[cls]
         out[cls] = one(prop, os.path.join(RSW, 'models/vanilla', folder, mesh), 0, list(sc), list(off))
     return out
@@ -430,7 +432,7 @@ def wire(png):
     # the RPG's drum goes in across the gun, as BD22 VR's rocket launcher (row 9): its wider capture and wrist (rsr_assist.zs)
     ap = os.path.join(TREE, 'zscript/rsr/rsr_assist.zs'); at = open(ap, encoding='latin-1').read()
     rpg = [k for c, k, r in RSR_ROWS if c == 'RSVP_RPG']
-    for a, b in (('\t\tcase 9:\tb = 12.0; break;', '\t\tcase 9:\n\t\tcase %d:\tb = 12.0; break;\t// Vanilla+ RPG' % rpg[0]),
+    for a, b in () if not rpg else (('\t\tcase 9:\tb = 12.0; break;', '\t\tcase 9:\n\t\tcase %d:\tb = 12.0; break;\t// Vanilla+ RPG' % rpg[0]),
                  ('\t\tcase 9:\tb = 70.0; break;', '\t\tcase 9:\n\t\tcase %d:\tb = 70.0; break;\t// Vanilla+ RPG' % rpg[0])):
         if at.count(a) != 1: raise SystemExit('rsr_assist: %r' % a)
         at = at.replace(a, b)
@@ -515,7 +517,7 @@ def wire(png):
     note('model-only frames given a transparent image: %d' % made)
     # lumps
     D_on = ['user bool rsq_dual_%d = %s;\t// dual %s' % (k, 'true' if d[4] else 'false', d[3]) for k, d in enumerate(D)]
-    wr('CVARINFO.rsq', open(os.path.join(TREE, 'CVARINFO.rsq'), encoding='latin-1').read() + '\n// Vanilla+ dual wield, per gun (RSQ_DualOptions)\n' + '\n'.join(D_on) + '\n')
+    wr('CVARINFO.rsq', open(os.path.join(TREE, 'CVARINFO.rsq'), encoding='latin-1').read() + '\n// Vanilla+ dual wield, per gun (RSQ_DualOptions)\n' + '\n'.join(D_on) + '\n\n' + CVARS)
     wr('KEYCONF.rsvp', 'addkeysection "Vanilla+" rsvpkeys\naddmenukey "Dual Wield" rsq_dualkey\nalias rsq_dualkey "netevent rsq_dual"\n'
        'alias rsvpb_gn_quickthrow "netevent rsvpb_gn_quick"\naddmenukey "Quick Grenade" rsvpb_gn_quickthrow\n')
     wr('MENUDEF.rsvp', MENU.replace('%DUAL%', '\n'.join('\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[3], k) for k, d in enumerate(D))).replace('%VERSION%', VERSION))
@@ -600,7 +602,7 @@ class RSVP_SawCutRev : RSVP_SawCut { Default { DamageFunction (4 * random(1, 10)
 """
 
 CVARS = """// Vanilla+ (tools/build.py)
-user int rsvp_butt = 1;			// Butt Strike: both hands on a long gun, drive the stock forward (rsvr/melee.zs)
+server bool rsvp_vanilla_unlock = false;	// Vanilla: a new pull fires at once, Doom's wind-up and recovery cut short (players.zs)
 """
 
 MENU = """// Vanilla+ options: BD22 VR Reloaded's layout (VR_WEAPONSET_LESSONS.md: copy BD22, don't invent)
@@ -675,6 +677,10 @@ OptionMenu "RSQ_Options"
 	Option "HUD Ammo", "rsq_hud_ammo", "RSQ_HudAmmo"
 	Option "Remove HUD Ammo", "rsq_hud_noammo", "OnOff"
 	Option "Remove HUD Health", "rsq_hud_nohp", "OnOff"
+	StaticText " "
+	StaticText "Vanilla", 1
+	Option "Unlock Fire Rates", "rsvp_vanilla_unlock", "OnOff"
+	StaticText "Every new trigger pull fires at once; holding keeps Doom's rate.", 1
 	StaticText " "
 	StaticText "Reloading", 1
 	Option "VR Reloading", "rsr_reload", "OnOff"

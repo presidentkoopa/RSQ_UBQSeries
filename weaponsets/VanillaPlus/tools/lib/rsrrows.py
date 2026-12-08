@@ -52,7 +52,7 @@ LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 # a part that is triangles of another surface: (surface, box (x, y, z ranges, md3 units, the ready frame), its new name).
 # The Bolter's magazine floorplate and front lip are in its body (owner 2026-12-08: "bottom of magazine does not drop, just
 # hovers below gun"): measured on bolter_wm.md3, every body vertex inside the magazine's footprint and below z -10.8.
-SPLIT = {'Bolter': [('body', ((-2.0, 7.5), (-2.1, 2.1), (-16.0, -10.8)), 'magbase')]}
+SPLIT = {'Bolter': [('body', ((-2.0, 7.5), (-2.1, 2.1), (-16.0, -10.0)), 'magbase')]}	# -10.0 takes the latch hinge (z -11.5..-10.5) too
 # surfaces never drawn (the cards' role = hidden: spent brass parked in the mesh, the RPG's empty chamber, the flamer's
 # pilot flame)
 def hidden(RSW, prop, card_name):

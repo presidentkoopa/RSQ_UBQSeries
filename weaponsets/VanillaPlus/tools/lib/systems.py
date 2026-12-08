@@ -42,7 +42,13 @@ PATCH = {
     'rsq/flash.zs': [(re.compile(r'\n\t\tcls\.Push\("RSQWS_1911"\);[^\n]*'), '', 1)],
     'rsq/casings.zs': [(re.compile(r"\n\t\tif \(w is 'RSQWS_1911'\)[^\n]*"), '', 1)],
     'rsq/muzzle.zs': [("\t\tif (w is 'RSQWS_1911')\n\t\t\treturn 'RSQWS_1911';\n", '', 1),
-                      (re.compile(r"\t\tif \(w is 'RSQWS_1911'\)\treturn \([^)]*\);[^\n]*\n"), "\t\tif (w is 'RSVP_Gun' || w is 'RSVP_Fist' || RSVP_Gun.IsVanilla(w))\treturn RSVP_Muzzle.Of(w);\t// this pack: each RS_VR_Weapons mesh's own muzzle (tools/build.py)\n", 1)],
+                      (re.compile(r"\t\tif \(w is 'RSQWS_1911'\)\treturn \([^)]*\);[^\n]*\n"), "\t\tif (w is 'RSVP_Gun' || w is 'RSVP_Fist' || RSVP_Gun.IsVanilla(w))\treturn RSVP_Muzzle.Of(w);\t// this pack: each RS_VR_Weapons mesh's own muzzle (tools/build.py)\n", 1),
+                      # the bore turn (3.85 deg left, 3.36 up) is BD22's hand ports' tilt; RS_VR_Weapons' meshes are drawn untilted
+                      # (tools/build.py gun_mesh: no AngleOffset; their barrels measure within 0.3 deg of the controller's
+                      # forward), so on this pack's guns the shot stays on the controller's forward (owner 2026-12-08:
+                      # "all shots pull to the left")
+                      ("\t\tif (!HasBore(w))\n\t\t\treturn (1, 0, 0);\n\t\treturn (0.99602, 0.06710, 0.05866);",
+                       "\t\tif (!HasBore(w) || w is 'RSVP_Gun' || w is 'RSVP_Fist' || RSVP_Gun.IsVanilla(w))\n\t\t\treturn (1, 0, 0);\t// this pack: untilted meshes\n\t\treturn (0.99602, 0.06710, 0.05866);", 1)],
     'rsq/rlock.zs': [("!(r is 'RSQWS_SaturnRocket')", "!(r is 'Rocket')", 1)],
     'rsq/hands.zs': [("if (sci > 0 && RSQ.PlayerInt(mo, RSQ_ScopeTable.ModeCVar(sci), 0) != 0)",
                       "if (sci > 0 && (p.ReadyWeapon is 'RSVP_Gun' ? RSVP_Gun(p.ReadyWeapon).scope3x : RSQ.PlayerInt(mo, RSQ_ScopeTable.ModeCVar(sci), 0) != 0))", 1)],

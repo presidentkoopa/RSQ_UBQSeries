@@ -11,6 +11,10 @@
 //  - The sprites (RV**) are 1x1 clear lumps the model is drawn over (tools/build.py: QZD will not let you pick up
 //    a gun whose Ready frame has no sprite).
 //
+// UNLOCK FIRE RATES (menu, rsvp_vanilla_unlock, off by default): a NEW pull (the trigger let go and pulled again) jumps
+// to the gun's QuickFire state at once, through Doom's wind-up and recovery, no closer than its QuickGap tics to the
+// last; holding the trigger keeps Doom's own refire (players.zs RSVP_PlayerVanilla.QuickPull).
+//
 // Doom's numbers, from QuestZDoom 17.3's own zscript/actors/doom/weapon*.zs (qzdoom.pk3), read 2026-12-07.
 
 class RSVP_Fist : Fist
@@ -71,6 +75,7 @@ class RSVP_Pistol : Pistol
 		Loop;
 	Fire:
 		RVPS A 4;					// Doom: PISG A 4
+	QuickFire:	// Unlock Fire Rates (players.zs): a new pull starts here
 		RVPS B 2 A_FirePistol;		// Doom: PISG B 6 A_FirePistol (mesh 1-3: the slide goes back)
 		RVPS C 2;
 		RVPS D 2;
@@ -101,6 +106,7 @@ class RSVP_Shotgun : Shotgun
 		Loop;
 	Fire:
 		RVSG A 3;					// Doom: SHTG A 3
+	QuickFire:
 		RVSG B 1 A_FireShotgun;		// Doom: SHTG A 7 A_FireShotgun (mesh 1-11: the kick and back)
 		RVSG CDEFGH 1;
 		RVSG IJKLMNOPQR 2;			// Doom: SHTG BC 5, D 4, CB 5 = 24 (mesh 12-25: the pump)
@@ -130,6 +136,7 @@ class RSVP_SuperShotgun : SuperShotgun
 		Loop;
 	Fire:
 		RVSS A 3;					// Doom: SHT2 A 3
+	QuickFire:
 		RVSS B 1 A_FireShotgun2;	// Doom: SHT2 A 7 A_FireShotgun2 (mesh 1-7: the kick)
 		RVSS CDEFGH 1;
 		RVSS I 3;					// Doom: SHT2 B 7
@@ -197,6 +204,11 @@ class RSVP_RocketLauncher : RocketLauncher
 		RVRL B 12 A_FireMissile;
 		RVRL B 0 A_ReFire;
 		Goto Ready;
+	QuickFire:	// Unlock Fire Rates: the flash and the rocket together, no wind-up
+		RVRL B 0 A_GunFlash;
+		RVRL B 12 A_FireMissile;
+		RVRL B 0 A_ReFire;
+		Goto Ready;
 	Flash:
 		TNT1 A 3 Bright A_Light1;
 		TNT1 A 4 Bright;
@@ -219,6 +231,7 @@ class RSVP_PlasmaRifle : PlasmaRifle
 		RVPL A 1 A_Raise;
 		Loop;
 	Fire:
+	QuickFire:
 		RVPL A 3 A_FirePlasma;
 		RVPL B 20 A_ReFire;
 		Goto Ready;
