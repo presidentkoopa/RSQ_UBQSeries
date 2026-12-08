@@ -5753,7 +5753,8 @@ class wr_Rig : EventHandler
 		if (n.Left(8) ~== "RSQ_Off_") n = n.Mid(8);
 		String pre = n.Left(6);
 		if (n.Left(10) ~== "RSQBW_Off_") n = n.Mid(10);
-		return pre ~== "RSQWS_" || pre ~== "RSQGW_" || n.Left(6) ~== "RSQBW_";	// + RSQ Brutal Wolf VR (its magazine is Ammo2, RSQBW_MagCount)
+		return pre ~== "RSQWS_" || pre ~== "RSQGW_" || n.Left(6) ~== "RSQBW_"	// + RSQ Brutal Wolf VR (its magazine is Ammo2, RSQBW_MagCount)
+			|| n.Left(5) ~== "RSVP_";	// + Vanilla+ (weaponsets/VanillaPlus: its magazine is Ammo2, RSVP_<gun>Mag)
 	}
 
 	// Ammo2 as a magazine: a second pile, no alt fire to spend it, and a

@@ -226,6 +226,19 @@ class RS_Tool play
 			if (g ~== "NovaRifle" || g ~== "TITAN" || g ~== "PlasRifle" || g ~== "BFG9K") return "gun.energy";
 			return "";
 		}
+		// Vanilla+ (weaponsets/VanillaPlus, RSVP_): its Vanilla guns (Doom's) and its Vanilla+ set
+		if (weapon.Left(5) ~== "RSVP_")
+		{
+			String g = weapon.Mid(5);
+			if (g ~== "Pistol" || g ~== "M4A3" || g ~== "Pistolet" || g ~== "PistoletBlue" || g ~== "Moonlight" || g ~== "Sunset" || g ~== "ColaRevolver") return "gun.pistol";
+			if (g ~== "Shotgun" || g ~== "SuperShotgun" || g ~== "Steelgun" || g ~== "ShotgunPlus" || g ~== "SSGPlus" || g ~== "QuadSuper" || g ~== "AssaultShotgun") return "gun.shotgun";
+			if (g ~== "Chaingun" || g ~== "ChaingunPlus" || g ~== "MachineGun" || g ~== "RotaryGun" || g ~== "Rifle" || g ~== "M16" || g ~== "SMG" || g ~== "Tec9") return "gun.rifle";
+			if (g ~== "RocketLauncher" || g ~== "LauncherPlus" || g ~== "RPG" || g ~== "RotaryLauncher") return "gun.explosive";
+			if (g ~== "PlasmaRifle" || g ~== "PlasmaPlus" || g ~== "PlasmaRifleBlue" || g ~== "PlasmaCarbine" || g ~== "Bolter" || g ~== "Railgun"
+				|| g ~== "BFG9000" || g ~== "BFGPlus" || g ~== "BFG10K" || g ~== "BFGRifle" || g ~== "Unmaker") return "gun.energy";
+			if (g ~== "Flamer" || g ~== "Flamethrower") return "gun.fire";
+			return "";
+		}
 		if (weapon ~== "BrutalPistol" || weapon ~== "BrutalRevolver" || weapon ~== "Revolver" || weapon ~== "Pistol") return "gun.pistol";
 		if (weapon ~== "Shot_Gun" || weapon ~== "SSG" || weapon ~== "AssaultShotgun" || weapon ~== "Shotgun" || weapon ~== "SuperShotgun") return "gun.shotgun";
 		if (weapon ~== "Rifle" || weapon ~== "Machinegun" || weapon ~== "BrutalSMG" || weapon ~== "MiniGun" || weapon ~== "Sniper" || weapon ~== "Chaingun") return "gun.rifle";
@@ -247,7 +260,11 @@ class RS_Tool play
 			if (m ~== "Plasma" || m ~== "PlasmaShot" || m ~== "NovaBall" || m ~== "Nova" || m ~== "HyperNova" || m ~== "RotaryPlasma") return "gun.energy";
 			return "";
 		}
-		if (icn ~== "RSQ_M203Grenade") return "gun.explosive";   // the Maschine Rifle's underbarrel round (WoS_Reloaded)
+		if (icn ~== "RSQ_M203Grenade") return "gun.explosive";
+		// Vanilla+'s own rounds (weaponsets/VanillaPlus, RSVP_)
+		if (icn ~== "RSVP_LauncherGrenade" || icn ~== "RSVP_HomingRocket") return "gun.explosive";
+		if (icn ~== "RSVP_BolterBolt" || icn ~== "RSVP_UnmakerBolt" || icn ~== "RSVP_BFGBallHeavy") return "gun.energy";
+		if (icn ~== "RSVP_FlameShot" || icn ~== "RSVP_NapalmShot") return "gun.fire";   // the Maschine Rifle's underbarrel round (WoS_Reloaded)
 		if (icn.Left(6) ~== "Rocket" || icn ~== "VanillaCyberRocket" || icn ~== "ShortGrenade" || icn ~== "GrenadeMissile" || icn.Left(7) ~== "Nuclear" || icn ~== "SpawnedExplosionNuke") return "gun.explosive";
 		if (icn.Left(10) ~== "PlasmaBall" || icn.Left(3) ~== "BFG" || icn.Left(7) ~== "Railgun" || icn.Left(7) ~== "Unmaker") return "gun.energy";
 		if (icn.Left(12) ~== "Flamethrower" || icn.Left(7) ~== "Burning") return "gun.fire";

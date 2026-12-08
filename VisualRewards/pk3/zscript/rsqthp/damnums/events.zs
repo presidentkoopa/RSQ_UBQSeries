@@ -475,6 +475,13 @@ class RSQTHP_DamNumHandler : EventHandler
 			if (m ~== "Plasma" || m ~== "PlasmaShot" || m ~== "NovaBall" || m ~== "RotaryPlasma") return 'Plasma';
 			if (m ~== "Nova" || m ~== "HyperNova") return 'BFG';
 		}
+		if (n.Left(5) ~== "RSVP_")	// Vanilla+ (weaponsets/VanillaPlus): its own rounds; Doom's rockets / plasma / BFG balls type themselves
+		{
+			String m = n.Mid(5);
+			if (m ~== "LauncherGrenade" || m ~== "HomingRocket") return 'Explosive';
+			if (m ~== "BolterBolt" || m ~== "UnmakerBolt") return 'Plasma';
+			if (m ~== "BFGBallHeavy") return 'BFG';
+		}
 		let pmo = PlayerPawn(src);
 		if (!pmo || !pmo.player) return 'None';
 		String g = SetGunName(pmo.player.ReadyWeapon);
@@ -484,6 +491,8 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (inf && inf != src && !(inf is 'BulletPuff')) return 'None';
 		if (g ~== "Riotgun" || g ~== "Coachgun" || g ~== "DoubleSG") return 'Shotgun';
 		if (g ~== "TrenchGun" || g ~== "Auto5" || g ~== "M30" || g ~== "AA12") return 'Shotgun';	// RSQ Brutal Wolf VR's
+		if (g ~== "Steelgun" || g ~== "ShotgunPlus" || g ~== "SSGPlus" || g ~== "QuadSuper" || g ~== "AssaultShotgun"
+			|| g ~== "Shotgun" || g ~== "SuperShotgun") return 'Shotgun';	// Vanilla+'s (RSVP_)
 		return 'None';
 	}
 	// a weapon set's gun without its prefix (and an off-hand copy as its gun), "" for any other weapon
@@ -496,6 +505,7 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (pre ~== "RSQWS_" || pre ~== "RSQGW_") return n.Mid(6);
 		if (n.Left(10) ~== "RSQBW_Off_") return n.Mid(10);	// RSQ Brutal Wolf VR
 		if (n.Left(6) ~== "RSQBW_") return n.Mid(6);
+		if (n.Left(5) ~== "RSVP_") return n.Mid(5);	// Vanilla+
 		return "";
 	}
 
