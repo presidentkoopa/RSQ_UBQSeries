@@ -17,6 +17,14 @@
 //     snap swung a hand half a metre out about 0.38 m in one tic, under JUMP_M, read as about 13 m/s, and threw. A body
 //     yaw change of SNAP_DEG (10) or more in one tic now wipes both hands' samples and reads nothing for SNAP_HOLD (2)
 //     tics; smooth turning (a few degrees a tic) is untouched.
+//   * TRAVEL IS NOT A THROW (owner 2026-12-08: "RSQ Shieldsaw 'throws' whenever we are in mid-travel while grappling").
+//     The engine writes the hand from the eye AS DRAWN (gl_openvr.cpp GetHandTransform: r_viewpoint.CenterEyePos), and a
+//     frame draws the eye partway between the last two tics by the tic fraction, while the sampler takes the body at the
+//     tic (mo.pos, viewz). So a hand held still reads off by up to a tic of the body's travel, by a different share every
+//     frame, along the way the body went: nothing standing still, a fake flick in a grapple pull, a dash or a knockback.
+//     Each sample keeps the body's travel of the tic it was drawn across; a burst's motion ALONG that travel gets a
+//     deadband of TRAVEL_SLACK (0.6) of the larger tic's travel (TRAVEL_SLACK_LATE, 1.0, for a burst from a pose that may be
+//     late). Motion across the travel, and every burst while the body stands, read exactly as before.
 //   * Direction: ARM_SHARE (70%) the arm's motion, the rest where the hand points (Aim).
 // ONE SPEED RULE (LeaveMps): the hand's speed x GAIN (3) x the weight factor KG_ARM+1 / (KG_ARM + kg) (1 at 1 kg), held
 //   under CAP_MPS (30 m/s), plus the player's own run (LaunchVel). Flying weapons may carry their own cap (the saber keeps
@@ -46,6 +54,8 @@ class RSQDGT_Throw play
 	const JUMP_M = 0.5;			// a pose more than this many metres from the last in one tic is a jump (a menu, a teleport)
 	const SNAP_DEG = 10.0;		// the body turned this much or more in one tic: a snap turn (or a teleport), not an arm
 	const SNAP_HOLD = 2;		// ... and the hands are not read for this many tics after it (the pose catches up)
+	const TRAVEL_SLACK = 0.6;		// share of a tic's body travel a fresh pose can be off along the travel (see TRAVEL below)
+	const TRAVEL_SLACK_LATE = 1.0;	// ... and a pose that may be a tic late
 	const ARM_SHARE = 0.7;		// the throw's line: this much the arm's motion, the rest where the hand points
 	const MARK_MPS = 1.0;		// a painted throw: the arm at this speed or more ...
 	const MARK_COS = 0.5;		// ... within 60 degrees toward the mark
@@ -282,8 +292,8 @@ class RSQDGT_ThrowRelease play
 
 // THE SAMPLER: both hands of every player, every tic, against the body, with the tic each pose was seen on. Read through
 // RSQDGT_Throw. A look is made once a tic, before anything moves the pawn (WorldTick runs before the thinkers; an earlier
-// reader in the same tic makes it then, also before them), so the pawn still stands where the frame that wrote the hand
-// drew it.
+// reader in the same tic makes it then, also before them). The frame that wrote the hand drew the eye partway between the
+// last two tics, not where the pawn stands now: see TRAVEL IS NOT A THROW.
 class RSQDGT_ThrowSampler : StaticEventHandler
 {
 	const N = 12;						// samples kept a hand (more than WINDOW + LATE_WAIT + BURST_MAX)
@@ -294,6 +304,8 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 	int seen[MAXPLAYERS];				// maptime + 1 of the last look
 	PlayerPawn who[MAXPLAYERS];
 	double yaw[MAXPLAYERS];				// the body's yaw at the last look
+	Vector3 body[MAXPLAYERS];			// the body (x, y, viewz) at the last look
+	double mx[MAXPLAYERS * 2 * N], my[MAXPLAYERS * 2 * N], mz[MAXPLAYERS * 2 * N];	// a sample's tic of body travel (body frame, real scale)
 	int turnHold[MAXPLAYERS];			// maptime + 1 up to which a snap turn keeps the hands unread
 
 	static RSQDGT_ThrowSampler Get() { return RSQDGT_ThrowSampler(StaticEventHandler.Find("RSQDGT_ThrowSampler")); }
@@ -321,7 +333,10 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 		if (i < 0 || i >= MAXPLAYERS) return;
 		int now = mo.Level.maptime + 1;
 		if (seen[i] == now && who[i] == mo) return;
-		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; }
+		Vector3 bodyNow = (mo.pos.x, mo.pos.y, mo.player.viewz);
+		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; body[i] = bodyNow; }
+		Vector3 trav = bodyNow - body[i];		// the tic the newest frames were drawn across (see TRAVEL IS NOT A THROW)
+		body[i] = bodyNow;
 		seen[i] = now; who[i] = mo;
 		// a snap turn (or a teleport's turn): the body's yaw jumped, so a hand read against it now would seem swung round
 		// the body (see A SNAP TURN IS NOT A THROW above): wipe and wait for poses drawn after the turn
@@ -331,6 +346,7 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 		// both hands on one point: a menu or a save wrote them, not a controller
 		bool collapsed = mo.AttackPos == mo.OffhandPos;
 		double c = cos(mo.angle), s = sin(mo.angle), ps = RSQDGT_Throw.Ps(mo), vu = RSQDGT_Throw.Vu();
+		Vector3 tb = (trav.x * c + trav.y * s, trav.y * c - trav.x * s, trav.z * ps);
 		for (int h = 0; h < 2; h++)
 		{
 			int hi = i * 2 + h;
@@ -346,6 +362,7 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 			k = (k + 1) % N;
 			head[hi] = k;
 			sx[base + k] = b.x; sy[base + k] = b.y; sz[base + k] = b.z; st[base + k] = now;
+			mx[base + k] = tb.x; my[base + k] = tb.y; mz[base + k] = tb.z;
 		}
 	}
 
@@ -400,14 +417,28 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 				int dt = tb - ta;
 				if (dt < RSQDGT_Throw.BURST) continue;
 				if (dt > RSQDGT_Throw.BURST_MAX) break;
-				Vector3 v = ((sx[base + kb] - sx[base + ka]), (sy[base + kb] - sy[base + ka]), (sz[base + kb] - sz[base + ka])) / dt;
-				double fl = v.xy.Length();
-				bm.Push(v.Length() / vu * TICRATE); bx.Push(v.x); by.Push(v.y); bz.Push(v.z);
-				ba.Push(fl > 0.000001 && v.x >= RSQDGT_Throw.AHEAD_COS * fl);
 				// its older sample came after a gap (the sample before it more than a tic older): it may be a late pose
 				int kp = (head[hi] - na - 1 + N) % N;
 				int tp = na + 1 < N ? st[base + kp] : 0;
-				bg.Push(tp > 0 && tp < ta && ta - tp > 1);
+				bool gap = tp > 0 && tp < ta && ta - tp > 1;
+				Vector3 dsp = ((sx[base + kb] - sx[base + ka]), (sy[base + kb] - sy[base + ka]), (sz[base + kb] - sz[base + ka]));
+				// TRAVEL IS NOT A THROW: the hand's motion along the body's travel, less what the drawing can have put there
+				Vector3 ma = (mx[base + ka], my[base + ka], mz[base + ka]), mb = (mx[base + kb], my[base + kb], mz[base + kb]);
+				double allow = max(ma.Length(), mb.Length()) * (gap ? RSQDGT_Throw.TRAVEL_SLACK_LATE : RSQDGT_Throw.TRAVEL_SLACK);
+				Vector3 mv = ma + mb;
+				double ml = mv.Length();
+				if (allow > 0.000001 && ml > 0.000001)
+				{
+					Vector3 u = mv / ml;
+					double along = dsp dot u;
+					double kept = along > 0 ? max(0.0, along - allow) : min(0.0, along + allow);
+					dsp += (kept - along) * u;
+				}
+				Vector3 v = dsp / dt;
+				double fl = v.xy.Length();
+				bm.Push(v.Length() / vu * TICRATE); bx.Push(v.x); by.Push(v.y); bz.Push(v.z);
+				ba.Push(fl > 0.000001 && v.x >= RSQDGT_Throw.AHEAD_COS * fl);
+				bg.Push(gap);
 				break;
 			}
 		}

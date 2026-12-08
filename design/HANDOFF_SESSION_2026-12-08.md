@@ -10,9 +10,13 @@ Three player-facing fixes went out for the release, plus credits and the MotoCro
 | `21da0dff3` | **Landed gore twitched and bounced in place** (Gore Takeover on). QZD clears every actor's `Prev` each tic with an all-statnum iterator that starts at statnum 32 (`dthinker.cpp` FThinkerIterator), so actors Takeover parks in statnum 26 kept a stale `Prev` and were drawn sliding between it and their real spot every frame. Fix: `ClearInterpolation()` at every park site (`chunks.zs`, `residue.zs`, `fx.zs`) and `RSQGO_Manager.SweepParked` while any SectorEffect moves. | Rig: stale parked pieces 81 of 148 (up to 15.4 units) before, 0 of 135 after; settled-gore shimmer 2,653 to 5,425 changed pixels a frame before, 41 to 120 after, Takeover off 48 to 96. |
 | `48954b933`, `31d12f21c`; BD22 VR Reloaded `e79d8c2` | **ShieldSaw flew out on snap turn.** ONE STANDARD THROW measured the hand against the body's yaw of the tic it was read, while the pose could predate the turn: a 45 degree snap read about 13 m/s. `SNAP_DEG` 10 / `SNAP_HOLD` 2 in `tools/core/throw_template.zs`, stamped everywhere; pk3s updated in place (ShieldSaw, Grenade, Saber, DistanceGrab, Melee, TacticalRig, WoS 1.0.1, GNRC 0.9.3, BD22 VR Reloaded 3.0.5.3). | Code read only (owner's call). **Not yet felt in the headset.** |
 
+## Later the same morning
+
+- **ShieldSaw threw itself in a grapple pull** (owner). Same family as the snap turn: QZD writes the hand from the eye as drawn (`gl_openvr.cpp` GetHandTransform, `r_viewpoint.CenterEyePos`, interpolated by the tic fraction) while the sampler takes the body at the tic. Fix: TRAVEL IS NOT A THROW in `tools/core/throw_template.zs` (a deadband along the body's travel, 0.6 of a tic's travel, 1.0 for a late pose), stamped everywhere. Compile-checked on QZD 17.3 (the six series throw pk3s with BD22 + VR Reloaded; WoS and GNRC each with BD22). **Not yet felt in the headset.**
+
 ## Still open
 
-- **Headset check of the snap-turn throw fix** (ShieldSaw flick most of all).
+- **Headset check of both throw fixes** (snap turn, grapple travel; the ShieldSaw flick most of all; also that a throw made while running or grappling forward still leaves the hand).
 - **Credits:** the CHP author is credited as Everlasting Maya (the thread's name today); `Monsters/CREDITS.txt` and the owner's series text say Dewzanity. Confirm and make them one name. The XMVE 1.3.1 credit is ProfessorExistential (ModDB page, owner's screenshot).
 - The owner's `rc_` folder names BD22 VR Reloaded `1.2_BD22_VR-Reloaded_3.0.5.3.pk3`; the repo's is `03_...`.
 
