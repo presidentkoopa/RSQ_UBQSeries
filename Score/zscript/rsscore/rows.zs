@@ -106,6 +106,10 @@ class RS_Rows play
 	{
 		if (g ~== "RSQWS_Coachgun" || g ~== "RSQGW_DoubleSG" || g ~== "RSQBW_M30") return "SSG";	// + Brutal Wolf's M30 Drilling
 		if (g ~== "RSQWS_TITAN" || g ~== "RSQGW_BFG9K") return "BFG9000";
+		// Vanilla+ (weaponsets/VanillaPlus): its double barrels play as the SSG, its BFGs as the BFG 9000
+		if (g ~== "RSVP_SuperShotgun" || g ~== "RSVP_SSGPlus" || g ~== "RSQ_Off_RSVP_SSGPlus") return "SSG";
+		if (g ~== "RSVP_BFG9000" || g ~== "RSVP_BFGPlus" || g ~== "RSVP_BFG10K" || g ~== "RSVP_BFGRifle"
+			|| g ~== "RSQ_Off_RSVP_BFGPlus" || g ~== "RSQ_Off_RSVP_BFG10K" || g ~== "RSQ_Off_RSVP_BFGRifle") return "BFG9000";
 		return g;
 	}
 	// one blow from full: the victim's health before the killing blow was its spawn health or more

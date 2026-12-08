@@ -1,0 +1,68 @@
+version "4.10"
+// TEST ONLY: Vanilla+ probe. netevent vp_give:<DoomWeapon> touches a spawned Doom weapon (its replacement) to the
+// player; netevent vp_fire:<tics> holds the trigger that long and logs ammo and the Ready return per tic.
+class VPProbe : EventHandler
+{
+	int fireUntil, logUntil, t0;
+	Actor target;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pmo = players[0].mo;
+		if (!pmo) return;
+		Array<String> a; e.Name.Split(a, ":");
+		if (a[0] == "vp_give" && a.Size() > 1)
+		{
+			let it = Inventory(Actor.Spawn(a[1], pmo.Pos + (64, 0, 0), ALLOW_REPLACE));
+			Console.Printf("VPPROBE spawned %s as %s", a[1], it ? it.GetClassName() : 'none');
+			if (it) { it.Touch(pmo); Console.Printf("VPPROBE after touch: %s", Inv(pmo)); }
+		}
+		else if (a[0] == "vp_fire" && a.Size() > 1)
+		{
+			t0 = level.maptime; fireUntil = t0 + a[1].ToInt(); logUntil = t0 + 120;
+			Console.Printf("VPPROBE fire %s %s", pmo.player.ReadyWeapon.GetClassName(), Inv(pmo));
+		}
+		else if (a[0] == "vp_inv") Console.Printf("VPPROBE inv %s", Inv(pmo));
+		else if (a[0] == "vp_w")
+		{
+			let w = pmo.player.ReadyWeapon;
+			Console.Printf("VPW %s %s a1=%d a2=%d hp=%d me=%d %d %d ang=%d tgt=%d %d %d", a.Size() > 1 ? a[1] : "", w ? w.GetClassName() : 'none', w && w.Ammo1 ? w.Ammo1.Amount : -1, w && w.Ammo2 ? w.Ammo2.Amount : -1, target ? target.health : -1, pmo.pos.x, pmo.pos.y, pmo.pos.z, pmo.angle, target ? target.pos.x : 0, target ? target.pos.y : 0, target ? target.pos.z : 0);
+		}
+		else if (a[0] == "vp_off")
+		{
+			let o = pmo.player.OffhandWeapon;
+			Console.Printf("VPOFF %s %s a1=%d a2=%d hp=%d", a.Size() > 1 ? a[1] : "", o ? o.GetClassName() : 'none', o && o.Ammo1 ? o.Ammo1.Amount : -1, o && o.Ammo2 ? o.Ammo2.Amount : -1, target ? target.health : -1);
+		}
+		else if (a[0] == "vp_spawn" && a.Size() > 2)
+		{
+			if (target) target.Destroy();
+			target = Actor.Spawn(a[1], pmo.Vec3Angle(a[2].ToDouble(), pmo.angle, 24));
+			if (target) { target.bFRIENDLY = false; target.A_SetHealth(100000); target.bNOPAIN = true; target.speed = 0; }
+		}
+	}
+	static String Inv(Actor pmo)
+	{
+		String s = "";
+		for (let i = pmo.Inv; i; i = i.Inv) s = s .. i.GetClassName() .. "=" .. i.Amount .. " ";
+		return s;
+	}
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		Console.Printf("VPDMG %s %d by %s at %d %d %d", e.Thing.GetClassName(), e.Damage, e.DamageSource ? e.DamageSource.GetClassName() : 'none', e.Thing.pos.x, e.Thing.pos.y, e.Thing.pos.z);
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let t = e.Thing;
+		if (t && t.bMISSILE && t.target && t.target.player)
+			Console.Printf("VPMIS %s at %d %d %d vel %.1f %.1f %.1f", t.GetClassName(), t.pos.x, t.pos.y, t.pos.z, t.vel.x, t.vel.y, t.vel.z);
+	}
+	override void WorldThingDied(WorldEvent e) {}
+	override void WorldTick()
+	{
+		let p = players[0]; if (!p.mo || level.maptime > logUntil) return;
+		let w = p.ReadyWeapon; if (!w) return;
+		let psp = p.GetPSprite(PSP_WEAPON);
+		bool ready = psp && psp.CurState && w.InStateSequence(psp.CurState, w.FindState("Ready"));
+		int am = w.Ammo1 ? w.Ammo1.Amount : -1;
+		Console.Printf("VPTIC %d ready=%d ammo=%d spr=%s", level.maptime - t0, ready, am, psp && psp.CurState ? String.Format("%d", psp.Frame) : "-");
+	}
+}

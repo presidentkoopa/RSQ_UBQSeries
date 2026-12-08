@@ -293,6 +293,9 @@ class RSQDG_Policy : StaticEventHandler
 		Rule('RSQWS_LargeSawFuel',  true, 'Ammo', "saw fuel (WoS Reloaded)", 0.6);
 		Rule('RSQWS_SmallSawFuel',  true, 'Ammo', "saw fuel (WoS Reloaded)", 0.6);
 		Rule('RSQGW_ActualAmmoBox', true, 'Ammo', "ammunition (GNRC Reloaded)", 0.6);
+		// Vanilla+ (weaponsets/VanillaPlus): Doom's weapons on a map are its RSVP_PairPickup (an Inventory that gives the
+		// gun of the set its toucher plays), not a Weapon, so it would pull through the catch-all at pickup weight
+		Rule('RSVP_PairPickup',     true, 'Weapons', "a weapon (Vanilla+)", 2.0);
 		// Brutal Wolfenstein II's grenade and axe pickups (actors/Weapons/Ammo.dec: CustomInventory spawners that give
 		// the grenades / axes), played with RSQ Brutal Wolf VR. Not loaded = skipped.
 		Rule('BWGrenadeSpawner',    true, 'Ammo', "grenades (Brutal Wolfenstein)", 0.6);
