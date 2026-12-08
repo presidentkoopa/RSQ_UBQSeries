@@ -3,10 +3,8 @@
 ## 0.1 (2026-12-08 02:40, owner's second headset list done in code). Rig only; the owner checks in the headset.
 - **Two sets on New Game** (owner's roster, 02:13). Vanilla: fist, chainsaw, black pistol (RS's Pistolet mesh, its own
   slide animation), shotgun, SSG, chaingun, rocket launcher, plasma, BFG: Doom's guns exactly (zscript/rsvp/vanilla.zs).
-  Vanilla+: 14 guns on one base, RSVP_Gun (zscript/rsvp/gun.zs), numbers in tools/lib/plus.py: Longbar chainsaw, black /
-  blue pistol, shotgun, SSG, Quad Super, chaingun, machine gun, plasma / blue plasma, Bolter, railgun, BFG 10K, BFG Rifle,
-  flamer, Unmaker. Its rocket pickup hands out Vanilla's launcher (plus.PLUS_SLOTS_EXTRA). Cut: Cola, M16, Tec9, RPG (their
-  rows and the RPG drum code stay in rsrrows / build, unused).
+  Vanilla+: 18 guns on one base, RSVP_Gun (zscript/rsvp/gun.zs), numbers in tools/lib/plus.py. The owner's 02:13 list was
+  NOT a cut (02:45: "why the fuck is the revolver and the m16 and tec9 and rpg gone"): never remove a gun he didn't name.
 - **Fire rates.** Vanilla+: a pull made while the gun cycles is kept and fires when it is ready (gun.zs pullQueued); pistol
   cycle 4 tics, Bolter 5 (rig: 10 of 10 pulls at ~6 a second). Vanilla: menu "Unlock Fire Rates" (rsvp_vanilla_unlock, off):
   a new pull jumps to the gun's QuickFire state, gap per gun (players.zs QuickPull; rig: pistol 3 -> 10, shotgun 2 -> 10).
@@ -15,7 +13,7 @@
   left before, 0.0 after). The rig's controller points ~26 deg down: projectile hit/miss in plusrun means nothing.
 - **Magazine out, trigger pulled** (owner: "slide locks back. cannot grab ammo"): RSR_Wait fires the chambered round in place
   (gun.zs RSVP_ChamberShot), the reload stays on, an emptied gun locks its slide and is racked after the magazine (rig: every
-  magazine gun, phase stays 2, robot finishes, gun fires).
+  magazine gun incl. M16 / Tec9 / RPG, phase stays 2, robot finishes, gun fires).
 - **VR hand reload** on every gun but the saw and the BFGs (BD22 VR's systems, rows from RS_VR_Weapons' Model Cards,
   tools/lib/rsrrows.py): magazines, pumps (RSP, spent shell out the side port), SSG (RSB), the machine gun's underbarrel (RSM
   gun 3). Off hand: parts from pre-mirrored meshes. Bolter: floorplate and latch hinge cut out of the body (rsrrows.SPLIT z -10).

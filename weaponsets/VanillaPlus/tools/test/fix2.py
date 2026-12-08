@@ -19,7 +19,7 @@ which = sys.argv[2].split(',') if len(sys.argv) > 2 else ['chamber', 'rate', 'ai
 ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
 s = 'set rsr_debug 1; set rsr_reload 1; god; notarget; qz_rhand "0.25 1.3 -0.3 0 0 0"; wait 40; '
 if 'chamber' in which:
-    for g in ('RSVP_Pistolet', 'RSVP_ChaingunPlus', 'RSVP_MachineGun', 'RSVP_PlasmaPlus', 'RSVP_Railgun', 'RSVP_Bolter', 'RSVP_Flamer', 'RSVP_Unmaker'):
+    for g in ('RSVP_Pistolet', 'RSVP_M16', 'RSVP_Tec9', 'RSVP_RPG', 'RSVP_ChaingunPlus', 'RSVP_MachineGun', 'RSVP_PlasmaPlus', 'RSVP_Railgun', 'RSVP_Bolter', 'RSVP_Flamer', 'RSVP_Unmaker'):
         if ONLY and g not in ONLY: continue
         spend = '+attack; wait 40; -attack; wait 20; ' if g == 'RSVP_ChaingunPlus' else FIRE + FIRE + FIRE
         s += M('CHAMBER_' + g) + 'give %s; use %s; wait 60; give ammo; wait 2; ' % (g, g) + spend + 'netevent vpfix_rsr; wait 2; ' \

@@ -31,12 +31,15 @@ gun('RSVP_QuadSuper', 'Quad Super', 3, 'BullpupPump', sel=1360, cap=4, fire='rsv
 # ---- slot 4: the revolvers (RS: 13-23, 0.6/0.2, firetics 6, alt fan up to 8)
 REV = dict(kind='cylinder', rt=55, chambered=False, dmg=(13, 23), spread=(0.6, 0.2), tics=6, fire='rsvp/revolver/fire',
            snd=('rsvp/revolver/open', 'rsvp/revolver/load', 'rsvp/revolver/close'), alt='fan', alt_n=8, alt_t=4)
+gun('RSVP_ColaRevolver', 'Cola Revolver', 4, 'Cola', sel=1420, cap=12, **REV)
 # ---- slot 5: the rifles (RS: 14-24, 0.3/0.1, single fire, firetics 6, alt single -> burst 3 -> auto)
 RIF = dict(cap=20, rt=45, racks=True, dmg=(14, 24), spread=(0.3, 0.1), tics=6, fire='rsvp/rifle/fire',
            snd=('rsvp/rifle/magout', 'rsvp/rifle/magin', 'rsvp/rifle/rackback'), alt='selectfire')
+gun('RSVP_M16', 'M16', 5, 'M16', sel=1510, **RIF)
 # ---- slot 6: the SMGs (RS: 7-15, 0.9/0.3, auto firetics 3, alt shred = twice the rate)
 SMG = dict(rt=40, racks=True, dmg=(7, 15), spread=(0.9, 0.3), auto=True, tics=3, alt='shred',
            snd=('rsvp/rifle/magout', 'rsvp/rifle/magin', 'rsvp/rifle/rackback'))
+gun('RSVP_Tec9', 'Tec9', 6, 'Tec9', sel=1610, cap=32, fire='rsvp/pistolet/fire', **SMG)
 # ---- slot 7: the chainguns (RS: from the reserve, 5.6/0, auto 4, first two accurate; the chaingun spins up 10)
 # the owner (2026-12-08): every one of them reloads. RS's chainguns fed from the reserve; here a box (the chaingun) and the
 # mesh's own magazine (the machine gun), changed by hand in VR (tools/lib/rsrrows.py)
@@ -45,6 +48,8 @@ CG = dict(kind='mag', rt=50, chambered=False, spread=(5.6, 0), auto=True, tics=4
 gun('RSVP_ChaingunPlus', 'Chaingun', 7, 'Chaingun', sel=700, cap=100, spin=10, alt='spin', **CG)
 gun('RSVP_MachineGun', 'Machine Gun', 7, 'MachineGun', sel=710, cap=50, alt='launcher', alt_class='RSVP_LauncherGrenade', **dict(CG, fire='rsvp/machinegun/fire'))
 # ---- slot 8: the launchers (RS: Doom's rocket, auto 20; RL 7, RPG 6; the rotary from the reserve)
+gun('RSVP_RPG', 'RPG', 8, 'RPG', sel=2510, drum=7, ammo='RocketAmmo', cap=6, rt=50, chambered=False, shot='Rocket', auto=True, tics=20,
+    fire='rsvp/rocket/rpg_fire', snd=('rsvp/rocket/rpg_magout', 'rsvp/rocket/rpg_magin', 'rsvp/rocket/cycle'), alt='homing')
 # ---- slot 9: plasma and the rail (RS: Doom's plasma, auto 3, release 20, a 50-cell magazine; rail 464-688, 10 a shot)
 PLAS = dict(ammo='Cell', cap=50, rt=45, chambered=False, shot='PlasmaBall', auto=True, tics=3, release=20,
             snd=('rsvp/plasma/magout', 'rsvp/plasma/magin', ''), alt='overcharge', alt_n=5)
@@ -66,17 +71,16 @@ gun('RSVP_Unmaker', 'Unmaker', 0, 'Unmaker', sel=2850, ammo='Cell', cap=100, rt=
     loop=('rsvp/unmaker/start', 'rsvp/unmaker/loop', 'rsvp/unmaker/stop'), snd=('rsvp/bfg/magout', 'rsvp/bfg/magin', ''), alt='overcharge', alt_n=3)
 
 # Vanilla's guns in Vanilla+'s slots (its rocket launcher: Vanilla+ has none of its own)
-PLUS_SLOTS_EXTRA = {8: ['RSVP_RocketLauncher']}
+PLUS_SLOTS_EXTRA = {}
 
 # Doom's pickups -> Vanilla+'s guns, in the order handed out (RS weaponset.zs WM_Pickup*.PlusGuns, this pack's names;
-# the owner's cut, 2026-12-08 02:13: black / blue pistol, shotgun, SSG, Quad Super, chaingun, machine gun, plasma / blue
-# plasma, Bolter, railgun, the BFGs, the flamer, the Unmaker; the one chainsaw and the fist stay)
+# the owner's 18-gun set, 2026-12-08: the Cola, M16, Tec9 and RPG stay -- his 02:13 list was not a cut)
 PLUS_PICKUPS = {
     'RSVP_PickupPistol': ['RSVP_Pistolet'],
-    'RSVP_PickupShotgun': ['RSVP_ShotgunPlus'],
+    'RSVP_PickupShotgun': ['RSVP_ShotgunPlus', 'RSVP_ColaRevolver', 'RSVP_Tec9'],
     'RSVP_PickupSuperShotgun': ['RSVP_SSGPlus', 'RSVP_QuadSuper'],
-    'RSVP_PickupChaingun': ['RSVP_ChaingunPlus', 'RSVP_MachineGun'],
-    'RSVP_PickupRocketLauncher': ['RSVP_RocketLauncher'],	# Vanilla's (the owner's Vanilla+ list has no launcher of its own)
+    'RSVP_PickupChaingun': ['RSVP_ChaingunPlus', 'RSVP_MachineGun', 'RSVP_M16'],
+    'RSVP_PickupRocketLauncher': ['RSVP_RPG'],
     'RSVP_PickupPlasmaRifle': ['RSVP_PlasmaPlus', 'RSVP_Bolter', 'RSVP_Flamer', 'RSVP_Railgun'],
     'RSVP_PickupBFG9000': ['RSVP_BFG10K', 'RSVP_BFGRifle', 'RSVP_Unmaker'],
     'RSVP_PickupChainsaw': ['RSVP_LongbarChainsaw'],
@@ -85,7 +89,7 @@ PLUS_PICKUPS = {
 LOOK = {'RSVP_ShotgunPlus': 'VPSGA0', 'RSVP_QuadSuper': 'VPAGA0', 'RSVP_ChaingunPlus': 'VPMNA0', 'RSVP_MachineGun': 'VPMGA0',
         'RSVP_BFG10K': 'VPBTA0', 'RSVP_BFGRifle': 'VPBFA0', 'RSVP_Flamer': 'VPFTA0',
         'RSVP_Railgun': 'VPRAA0', 'RSVP_Pistolet': 'PISTA0',
-        'RSVP_SSGPlus': 'SGN2A0', 'RSVP_RocketLauncher': 'LAUNA0', 'RSVP_PlasmaPlus': 'PLASA0',
+        'RSVP_SSGPlus': 'SGN2A0', 'RSVP_RPG': 'LAUNA0', 'RSVP_M16': 'VPRIA0', 'RSVP_Tec9': 'VPSMA0', 'RSVP_ColaRevolver': 'PISTA0', 'RSVP_PlasmaPlus': 'PLASA0',
         'RSVP_Bolter': 'PLASA0', 'RSVP_Unmaker': 'BFUGA0', 'RSVP_LongbarChainsaw': 'CSAWA0'}
 # the start of a Vanilla+ game: the pistol (Doom's start), fists, 50 bullets
 START = ['RSVP_Pistolet', 'RSVP_Fist']

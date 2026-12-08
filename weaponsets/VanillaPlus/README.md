@@ -14,8 +14,8 @@ doom2.wad  ->  your maps and monster mods  ->  VanillaPlus_0.1.pk3  ->  HUDs, ef
   - **Vanilla**: Doom's nine weapons, exactly (the pistol drawn as RS VR Weapons' black pistol). Doom's damage, timing,
     sounds, ammo and pickups; no reloading. Every shot lands on the same tic as Doom's own gun (checked on the rig against
     Doom's classes). Options > Vanilla+ > Unlock Fire Rates: every new trigger pull fires at once.
-  - **Vanilla+**: RS VR Weapons' Vanilla+ set: 14 guns, nearly all reloaded by hand in VR, a second fire mode on every
-    gun, every pull fires as fast as you pull. Its rocket launcher is Vanilla's.
+  - **Vanilla+**: RS VR Weapons' Vanilla+ set: 18 guns, nearly all reloaded by hand in VR, a second fire mode on every
+    gun, every pull fires as fast as you pull.
 - **Doom's pickups hand out the set you play.** A shotgun on the floor is Doom's shotgun for Vanilla; for Vanilla+ it
   is the next gun on that pickup's list you do not have yet (the floor shows which).
 
@@ -30,9 +30,12 @@ From RS VR Weapons (its Weapon Sheets, gun classes and Model Cards). "Reload by 
 | 3 | Shotgun | 7 pellets, Doom's spread | slug | 8 | shells one at a time into the side port; pump after each shot (spent shells fly out of it) |
 | 3 | Super Shotgun | both barrels | one barrel | 2 | barrels fall open, a shell in each, flick it shut |
 | 3 | Quad Super | 20 pellets | slug | 4 | shells one at a time up behind the grip; pump after each shot |
+| 4 | Cola Revolver | .357, one per pull | fan the hammer | 12 | cylinder swings out, all twelve in at once, flick it shut |
+| 5 | M16 | single | picks single / three-round burst / auto | 20 | magazine, then the charging handle when it ran dry |
+| 6 | Tec9 | automatic | shred: twice the rate | 32 | magazine, then the bolt when it ran dry |
 | 7 | Chaingun | automatic, barrels spin up | keep the barrels spinning | 100 | ammo box under the receiver |
 | 7 | Machine Gun | automatic | underbarrel grenade (your grenades, else a rocket) | 50 | its magazine; the underbarrel: steady the gun, off trigger, push the tube open, a round in, pull it shut |
-| 8 | Rocket Launcher (Vanilla's) | rockets | - | - | - |
+| 8 | RPG | rockets | homing rocket | 6 | the drum (it turns a chamber a shot), in from the right side |
 | 9 | Plasma Rifle (the Blue Plasma Rifle in your off hand) | plasma | overcharge: five at once | 50 | cell |
 | 9 | Railgun | rail, 10 cells, through BD22 VR's live scope | the scope: 1x with a red dot, or 3x | 50 | magazine |
 | 9 | Bolter | bolt | three-bolt burst | 10 | magazine |
