@@ -34,3 +34,11 @@ Three player-facing fixes went out for the release, plus credits and the MotoCro
 ## MotoCross README (UZDXREMA `motocross`)
 
 `ac8d5b77` gallery (four rig shots, the gantry pyro, the crowd's cast); `8de69792` the hero: `docs/readme/motox/hero.gif`, three frames of BRICK over the skull gate from a low infield camera (shot from a throwaway copy with the HUD off; nothing in `games/motox` changed).
+
+## Rank: map cap removed in code (later 2026-12-08)
+
+Owner: "per level cap still in effect. plz remove map limit like i asked." Turning the Rank Ceiling default off was not
+enough, so the cap is gone from the code: `rank.zs` `CeilOn()` now returns false, so the play clamp, the map window, the
+new-map lift to a floor and the Boss-step window never run. `rankshow.zs` never shows MAX or "TOP FOR THIS MAP". The
+"Rank Ceiling" menu row is removed; the cvar stays in CVARINFO so old inis still load. Code only, no rig run (owner's
+standing order); written, not verified.

@@ -112,7 +112,7 @@ class RSQMB_Handler : EventHandler
 			let w = CVar.FindCVar("rsqmb_rank_life_won");
 			if (w && abs(w.GetFloat() - 4.0) < 0.001) w.SetFloat(6.0);   // a Score life earned (a Score milestone) lifts more
 		}
-		// step 2 (owner 2026-12-08: "remove map cap on rank"): Rank Ceiling off, once (the Option row turns it back on)
+		// step 2 (owner 2026-12-08: "remove map cap on rank"): Rank Ceiling off (the cap itself is gone from rank.zs CeilOn)
 		let cl = CVar.FindCVar("rsqmb_rank_ceiling");
 		if (cl) cl.SetBool(false);
 		v.SetInt(2);

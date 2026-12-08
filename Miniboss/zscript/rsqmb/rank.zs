@@ -233,7 +233,10 @@ extend class RSQMB_Handler
 	const CEIL_WINDOW = 3;
 	const RANK_BOSS_UP = 6.0;       // a Boss won (2026-12-08: was 4 either way)
 	const RANK_BOSS_DOWN = 3.0;     // a Boss lost
-	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
+	// NO MAP CAP (owner 2026-12-08: "remove map cap on rank", then "per level cap still in effect. plz remove map limit like
+	// i asked."): the map no longer limits Rank at all. No window, no ceiling, no lift to a floor at a new map, no MAX. The
+	// rsqmb_rank_ceiling cvar is left in CVARINFO so old inis load, but nothing reads it.
+	static bool CeilOn() { return false; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
 	// A SET OF ONE OR TWO MAPS HAS NO CLIMB (2026-12-07): -1, no ceiling (the old name rules gave a 2-map set Red's window,
 	// and a lone map in the WAD's order would have been lifted into it at once)
