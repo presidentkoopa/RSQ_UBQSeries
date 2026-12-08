@@ -34,8 +34,8 @@ with nearly two dozen modular aspects of itself.
 </tr>
 <tr>
 <td align="center" width="14%"><a href="Gore/README.md"><img src="design/readme_art/mods/gore_icon.png" alt=""><br><b>Optimization</b></a></td>
-<td align="center" width="14%"><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/mods/gnrc_reloaded_icon.png" alt=""><br><b>GNRC Reloaded</b></a></td>
-<td align="center" width="14%"><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/mods/wos_reloaded_icon.png" alt=""><br><b>WoS Reloaded</b></a></td>
+<td align="center" width="14%"><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/mods/gnrc_reloaded_icon_set.png" alt="Weapon set"><br><b>GNRC Reloaded</b></a></td>
+<td align="center" width="14%"><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/mods/wos_reloaded_icon_set.png" alt="Weapon set"><br><b>WoS Reloaded</b></a></td>
 </tr>
 </table>
 
