@@ -5,8 +5,8 @@ and auras, for an arcade series. Four lanes did this work. **None of it is in a 
 
 | Folder | What it is | What it proves |
 |---|---|---|
-| [`shaders/`](shaders/README.md) | 15 material shaders for models (rim glow, energy scroll, dissolve, hologram, hit flash, tier pulse, chrome, overheat, gold shimmer, toon, glitch, plasma veins, frost, hex shield, iridescent), their textures, and a test pk3 source (`summon RSLookGallery`). | Each compiles the way QZD 17.3 builds shaders, Quest's GLSL ES included (31 variants). **Not run in an engine yet.** The previews are offline imitations. |
-| [`riglab/`](riglab/README.md) | `RS_ModelLooksDemo`: outline shell, hit flash, tier aura, dissolve and shatter deaths, recolours, a power-up gun. Source, tools and shots. | Runs on the REMA test rig with no script errors, using only features QZD 17.3 has (each cited). **Not run in QZD or a headset.** |
+| [`shaders/`](shaders/README.md) | 15 material shaders for models (rim glow, energy scroll, dissolve, hologram, hit flash, tier pulse, chrome, overheat, gold shimmer, toon, glitch, plasma veins, frost, hex shield, iridescent), their textures, and a test pk3 source (`summon RSLookGallery`). | Each compiles the way QZD 17.3 builds shaders, Quest's GLSL ES included (31 variants), and **all 15 draw on the real QuestZDoom 17.3** on the RSQ QuestRig ([`questrig/`](questrig/README.md)). Not yet on Quest hardware. The previews are offline imitations. |
+| [`riglab/`](riglab/README.md) | `RS_ModelLooksDemo`: outline shell, hit flash, tier aura, dissolve and shatter deaths, recolours, a power-up gun. Source, tools and shots. | Runs on the REMA test rig with no script errors, using only features QZD 17.3 has (each cited). Its outline shells also draw on the real QuestZDoom 17.3 ([`questrig/`](questrig/README.md)). Not on a headset yet. |
 | [`ideas/`](ideas/IDEAS.md) | Look upgrades for every RSQ mod and weapon set, the 10 best bets, the proposed rarity spine, 14 concept mockups. | Ideas and concept mockups, drawn from the series' own art. |
 
 The engine rules behind all of it, every line cited to the QZD 17.3 source, are in the teardown:
