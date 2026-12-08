@@ -40,13 +40,22 @@ extend class RSQMB_Handler
 			rsLastInt = ri;
 		}
 		if (level.maptime % 7 != 3) return;
-		// no map cap (rank.zs CeilOn, owner 2026-12-08): never MAX, never "top for this map"
-		rsCeil = -1;
-		rsAtTop = false;
+		// MapStep reads the map's name and, for ExMy and hub sets, asks which maps exist: once a map, not every look
+		if (rsCeil == 0) rsCeil = MapStep() >= 0 ? RankCeil() : -1;
+		let cc = RSQMB_CvKeep.Find('rsqmb_rank_ceiling');
+		bool ceilOn = (!cc || cc.GetBool()) && rsCeil > 0;
+		rsAtTop = ceilOn && r >= rsCeil - 0.05;
 	}
 
-	// no map cap (rank.zs CeilOn, owner 2026-12-08): nothing to show
-	void RankAtTop(double r) {}
+	// rank.zs RankSet: a rise from play was held by the map's ceiling
+	void RankAtTop(double r)
+	{
+		rsAtTop = true;
+		if (rsTopTold) return;
+		rsTopTold = true;
+		RankToastAll(String.Format("info|RANK %d: TOP FOR THIS MAP", int(r)));
+		if (debug) Console.Printf("RSQMB rank t%d: %.2f is this map's top (Rank Ceiling): told once", level.maptime, r);
+	}
 
 	// rank.zs RankTick: Rank's play moved the World Tier from one colour to another
 	void RankShowColour(int from, int to)

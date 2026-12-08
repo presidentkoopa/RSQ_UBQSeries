@@ -109,7 +109,7 @@ nosave float  rsqmb_big_dpsmin    = 10;     // under this many seconds of fighti
 // RANK AND THE DIRECTOR (design/BOSS_REWORK.md 1, Phase C; rank.zs, 2026-11-23). Rank 0-100 is the game's difficulty and
 // writes RSQ Monsters' World Tier (every 8 points a colour). Off: the World Tier alone, as before.
 nosave bool   rsqmb_rank_on        = true;   // Difficulty: Rank (on) or World Tier (off)
-nosave bool   rsqmb_rank_ceiling   = false;  // 2026-12-08 owner: "remove map cap on rank" -- off by default (was on);   // Rank Ceiling (owner 2026-11-25): the map sets how high Rank may go, Common on the first to Red (tier 10) on the second-to-last of its set, read from the WAD's own map order (mapchain.zs, 2026-12-07); play moves it in a window of three colours under (rank.zs)
+nosave bool   rsqmb_rank_ceiling   = true;   // Rank Ceiling (owner 2026-11-25; off then back on 2026-12-08 with a menu toggle): the map sets how high Rank may go, Green (3) on the first to Red (10) on the second-to-last of its set, read from the WAD's own map order (mapchain.zs); play moves it in a window of eight colours under (rank.zs)
 nosave float  rsqmb_power_step     = 0.10;   // Your Damage a Colour (owner 2026-11-25): every player's damage + this for each colour of the World Tier above Common (power.zs)
 nosave float  rsqmb_comeback_mult  = 1.5;    // Comeback Damage: a REVENGE or a REVIVE multiplies your damage by this...
 nosave float  rsqmb_comeback_secs  = 10;     // ...for this many seconds (0: none)

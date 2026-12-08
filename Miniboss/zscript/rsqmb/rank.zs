@@ -230,13 +230,14 @@ extend class RSQMB_Handler
 	// digits, map NN of its prefix's set. Any other name: no ceiling, Rank as before. Rank Ceiling (rsqmb_rank_ceiling, on).
 	// Rig only, not headset-confirmed.
 	const CEIL_TOP = 10;
-	const CEIL_WINDOW = 3;
+	const CEIL_START = 3;        // the first map's ceiling (2026-12-08: was 1, Common)
+	const CEIL_WINDOW = 8;       // colours under the ceiling play can move Rank in (2026-12-08: was 3)
 	const RANK_BOSS_UP = 6.0;       // a Boss won (2026-12-08: was 4 either way)
 	const RANK_BOSS_DOWN = 3.0;     // a Boss lost
-	// NO MAP CAP (owner 2026-12-08: "remove map cap on rank", then "per level cap still in effect. plz remove map limit like
-	// i asked."): the map no longer limits Rank at all. No window, no ceiling, no lift to a floor at a new map, no MAX. The
-	// rsqmb_rank_ceiling cvar is left in CVARINFO so old inis load, but nothing reads it.
-	static bool CeilOn() { return false; }
+	// MAP LIMIT BACK, ON/OFF IN THE MENU (owner 2026-12-08: removed it, then "bring back map limit ... raise it to 8 ...
+	// toggle on off ... we are ranking up like 9 ranks in the first map now"): the ceiling starts at CEIL_START (3, Green) on
+	// the first map instead of Common, and play moves Rank in a window of CEIL_WINDOW (8) colours under it instead of 3.
+	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
 	// A SET OF ONE OR TWO MAPS HAS NO CLIMB (2026-12-07): -1, no ceiling (the old name rules gave a 2-map set Red's window,
 	// and a lone map in the WAD's order would have been lifted into it at once)
@@ -299,7 +300,7 @@ extend class RSQMB_Handler
 		}
 		return -1, 0;
 	}
-	// the ceiling's colour on this map: Common on the first, CEIL_TOP on the second-to-last and after
+	// the ceiling's colour on this map: CEIL_START on the first, CEIL_TOP on the second-to-last and after
 	static int CeilTier()
 	{
 		int i, n;
@@ -310,7 +311,7 @@ extend class RSQMB_Handler
 	{
 		if (i < 0 || n < 3) return CEIL_TOP;
 		double p = clamp(i / double(n - 2), 0.0, 1.0);
-		return clamp(1 + int(round((CEIL_TOP - 1) * p)), 1, CEIL_TOP);
+		return clamp(CEIL_START + int(round((CEIL_TOP - CEIL_START) * p)), CEIL_START, CEIL_TOP);
 	}
 	static double RankCeil() { return CeilTier() * RANK_BAND - RANK_HYS - 0.01; }
 	static double RankFloor() { return max(0, (CeilTier() - CEIL_WINDOW - 1) * RANK_BAND); }

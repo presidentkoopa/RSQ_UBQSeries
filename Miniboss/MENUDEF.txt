@@ -85,6 +85,8 @@ OptionMenu "RSQMB_Options"
 	Option "Arrival", "rsqmb_arrival", "RSQMB_Arrival"
 	// tip: Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it.
 	Option "Rank Difficulty", "rsqmb_rank_on", "OnOff"
+	// tip: On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colours under. Off: no map limit. What you set yourself stays.
+	Option "Rank Ceiling", "rsqmb_rank_ceiling", "OnOff", "rsqmb_rank_on"
 	// tip: Your damage goes up this much for each colour the monsters are above Common.
 	Slider "Your Damage a Colour", "rsqmb_power_step", 0, 0.3, 0.02, 2
 	// tip: A REVENGE or a REVIVE multiplies your damage by this for a few seconds.

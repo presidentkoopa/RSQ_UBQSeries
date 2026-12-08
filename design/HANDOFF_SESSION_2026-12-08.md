@@ -42,3 +42,11 @@ enough, so the cap is gone from the code: `rank.zs` `CeilOn()` now returns false
 new-map lift to a floor and the Boss-step window never run. `rankshow.zs` never shows MAX or "TOP FOR THIS MAP". The
 "Rank Ceiling" menu row is removed; the cvar stays in CVARINFO so old inis still load. Code only, no rig run (owner's
 standing order); written, not verified.
+
+## Rank: map limit back, with an on/off (later 2026-12-08)
+
+Owner: "bring back map limit ... raise it to 8 ... toggle on off ... we are ranking up like 9 ranks in the first map now".
+Rank Ceiling is back and on by default, with its menu row. The first map's ceiling is Green (CEIL_START 3, was Common), rising
+evenly to Red (10) on the second-to-last map; play moves Rank in 8 colours under the ceiling (CEIL_WINDOW 8, was 3).
+RankDefaults step 3 turns the ceiling on once for inis the no-cap build turned off; after that the menu setting stays.
+"8" was read as the window (owner said "just pick something"). Code only, no rig run; written, not verified.

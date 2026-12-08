@@ -80,7 +80,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 |---|---|---|
 | Get a REVENGE or a REVIVE | Your damage x1.5 for 10 s; DAMAGE UP | RSQ SlowMo's DOWN |
 | Deal any damage | Your damage is +10% for each world tier colour above Common (x1.9 at Red) | Your Damage a Colour (default 0.1); RSQ Monsters |
-| Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 3, once); every 8 points is the next world tier colour, as high as play takes it; no map limits it. A perfect clear of a map is about two colours at Rank Speed 1; heavy damage costs half a point at most once every 10 s. RANK nn under the meter flashes as it moves (+ / -); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty: On; RSQ Monsters |
+| Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 3, once); every 8 points is the next world tier colour, as high as play takes it (with Rank Ceiling on, the default: inside a window the map sets, Green on the first map up to Red on the second-to-last, counted in the WAD's own map order, eight colours deep; Off: no map limit; what you set yourself stays). A perfect clear of a map is about two colours at Rank Speed 1; heavy damage costs half a point at most once every 10 s. RANK nn under the meter flashes as it moves (+ / -) and reads MAX at the map's top (a toast says so once a map); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty: On, Rank Ceiling: On (default); RSQ Monsters |
 
 ### More
 
@@ -118,6 +118,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Difficulty | On | Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it. |
+| Rank Ceiling | On | On: the map sets how high Rank can go: Green on the first map up to Red on the second-to-last, counted in the WAD's own map order; your play moves it in the eight colours under. Off: no map limit. What you set yourself stays. |
 | Your Damage a Colour | 0.1 (0 to 0.3) | Your damage goes up this much for each colour the monsters are above Common. |
 | Comeback Damage | 1.5 (1 to 3) | A REVENGE or a REVIVE multiplies your damage by this for a few seconds. |
 | Comeback Seconds | 10 (0 to 30) | How long the comeback damage lasts, in seconds (0: none). |

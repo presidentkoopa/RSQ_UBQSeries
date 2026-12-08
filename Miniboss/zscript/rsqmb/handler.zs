@@ -104,7 +104,7 @@ class RSQMB_Handler : EventHandler
 	static void RankDefaults()
 	{
 		let v = CVar.FindCVar("rsqmb_rank_defs_v");
-		if (!v || v.GetInt() >= 2) return;
+		if (!v || v.GetInt() >= 3) return;
 		if (v.GetInt() < 1)
 		{
 			let l = CVar.FindCVar("rsqmb_rank_life_lost");
@@ -112,10 +112,11 @@ class RSQMB_Handler : EventHandler
 			let w = CVar.FindCVar("rsqmb_rank_life_won");
 			if (w && abs(w.GetFloat() - 4.0) < 0.001) w.SetFloat(6.0);   // a Score life earned (a Score milestone) lifts more
 		}
-		// step 2 (owner 2026-12-08: "remove map cap on rank"): Rank Ceiling off (the cap itself is gone from rank.zs CeilOn)
+		// step 3 (owner 2026-12-08: "bring back map limit ... toggle on off"): an ini the step-2 build turned off gets Rank
+		// Ceiling on again, once; after that the menu's on/off stays as set (rsqmb_rank_defs_v is kept in the ini)
 		let cl = CVar.FindCVar("rsqmb_rank_ceiling");
-		if (cl) cl.SetBool(false);
-		v.SetInt(2);
+		if (cl) cl.SetBool(true);
+		v.SetInt(3);
 	}
 
 	// CHAMPIONS HERE AND THERE (owner 2026-12-08: "champions everywhere from the start, they should be dormant boosted
