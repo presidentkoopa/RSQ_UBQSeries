@@ -1,0 +1,177 @@
+// RS_ModelLooksDemo MODELDEF (stock GZDoom 4.14 / QZD 17.3 keywords only)
+
+Model RSLooks_Blob
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_FlashSkin
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_FlashStencil
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_FlashTrans
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_TierBlob
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_DissolveBlob
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_ShatterBlob
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_DissolveStep
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_dis0.png"
+	FrameIndex RSBL A 0 0
+}
+
+Model RSLooks_BlobRGB
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_rgb.png"
+	FrameIndex RSBL A 0 0
+}
+
+// a) one actor, two models: body + inverted hull. ForceCullBackFaces makes the hull draw only its far side.
+Model RSLooks_BlobToon
+{
+	Path "models"
+	Model 0 "rs_blob.md3"
+	Skin 0 "blob_pal.png"
+	Model 1 "rs_blob_hull.md3"
+	Skin 1 "hull_black.png"
+	ForceCullBackFaces
+	FrameIndex RSBL A 0 0
+	FrameIndex RSBL A 1 0
+}
+
+Model RSLooks_GlowHull
+{
+	Path "models"
+	Model 0 "rs_blob_hull.md3"
+	Skin 0 "hull_orange.png"
+	FrameIndex RSHL A 0 0
+}
+Model RSLooks_GlowHullCrystal
+{
+	Path "models"
+	Model 0 "rs_crystal_hull.md3"
+	Skin 0 "hull_cyan.png"
+	FrameIndex RSHL A 0 0
+}
+Model RSLooks_GlowHullGun
+{
+	Path "models"
+	Model 0 "rs_gun_hull.md3"
+	Skin 0 "hull_gold.png"
+	FrameIndex RSHL A 0 0
+}
+
+Model RSLooks_Crystal
+{
+	Path "models"
+	Model 0 "rs_crystal.md3"
+	Skin 0 "crystal.png"
+	FrameIndex RSCR A 0 0
+}
+
+Model RSLooks_AuraShell
+{
+	Path "models"
+	Model 0 "rs_blob_aura.md3"
+	Skin 0 "aura_grey.png"
+	FrameIndex RSAU A 0 0
+	FrameIndex RSAU B 0 1
+	FrameIndex RSAU C 0 2
+	FrameIndex RSAU D 0 3
+	FrameIndex RSAU E 0 4
+	FrameIndex RSAU F 0 5
+}
+
+Model RSLooks_Shard0
+{
+	Path "models"
+	Model 0 "rs_shard0.md3"
+	Skin 0 "blob_pal.png"
+	Scale 1.4 1.4 1.4
+	UseActorPitch
+	UseActorRoll
+	FrameIndex RSSH A 0 0
+}
+
+Model RSLooks_Shard1
+{
+	Path "models"
+	Model 0 "rs_shard1.md3"
+	Skin 0 "blob_pal.png"
+	Scale 1.4 1.4 1.4
+	UseActorPitch
+	UseActorRoll
+	FrameIndex RSSH A 0 0
+}
+
+Model RSLooks_Shard2
+{
+	Path "models"
+	Model 0 "rs_shard2.md3"
+	Skin 0 "blob_pal.png"
+	Scale 1.4 1.4 1.4
+	UseActorPitch
+	UseActorRoll
+	FrameIndex RSSH A 0 0
+}
+
+Model RSLooks_Gun
+{
+	Path "models"
+	Model 0 "rs_gun.md3"
+	SurfaceSkin 0 0 "gun_body1.png"
+	SurfaceSkin 0 1 "gun_core1.png"
+	FrameIndex RSGN A 0 0
+}
+
+// diagnostics
+Model RSLooks_DiagHull { Path "models" Model 0 "rs_blob_hull.md3" Skin 0 "hull_orange.png" FrameIndex RSBL A 0 0 }
+Model RSLooks_DiagHullCull { Path "models" Model 0 "rs_blob_hull.md3" Skin 0 "hull_orange.png" ForceCullBackFaces FrameIndex RSBL A 0 0 }
+Model RSLooks_DiagHullAdd { Path "models" Model 0 "rs_blob_hull.md3" Skin 0 "hull_orange.png" FrameIndex RSBL A 0 0 }
+Model RSLooks_DiagBodyCull { Path "models" Model 0 "rs_blob.md3" Skin 0 "blob_pal.png" ForceCullBackFaces FrameIndex RSBL A 0 0 }

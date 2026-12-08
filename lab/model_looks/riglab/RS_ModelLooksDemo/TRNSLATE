@@ -1,0 +1,10 @@
+// Named translations for A_SetTranslation (stock TRNSLATE lump).
+// Range remaps touch only the monster's green ramp (112-127); colourise (%) touches every index.
+RSRed        = "112:127=176:191"
+RSBlue       = "112:127=192:207"
+RSGold       = "112:127=[255,240,140]:[70,40,0]"
+RSPurpleAll  = "0:255=%[0.0,0.0,0.0]:[1.6,0.6,2.0]"
+RSFlashHot   = "0:255=%[0.35,0.35,0.35]:[1.3,1.3,1.3]"
+RSAuraBlue   = "80:111=[150,200,255]:[0,0,0]"
+RSAuraRed    = "80:111=[255,120,70]:[0,0,0]"
+RSAuraGold   = "80:111=[255,235,140]:[0,0,0]"

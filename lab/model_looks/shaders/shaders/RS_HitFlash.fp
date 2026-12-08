@@ -1,0 +1,88 @@
+// RS_HitFlash.fp -- RS Model Looks: full white (or any colour) hit flash.
+// Look: the whole model goes solid self-lit white with a trace of its texture for shape.
+// Use: swap to this skin for 2 tics when the actor takes damage, the arcade "you hit it" blink.
+//   Pain:
+//     #### # 0 A_ChangeModel("", 0, "", "", 0, "models/yourmod", "skin_flash.png");
+//     #### # 2;
+//     #### # 0 A_ChangeModel("", 0, "", "", 0, "", "");   // empty skin = back to the MODELDEF skin
+// No timer: it is a static variant, so it costs nothing while unused.
+
+#ifndef RS_FLASH_COLOR
+#define RS_FLASH_COLOR vec3(1.0, 1.0, 1.0)
+#endif
+#ifndef RS_FLASH_MIX		// 1 = flat colour, lower keeps some texture detail
+#define RS_FLASH_MIX 0.85
+#endif
+
+// ---- RS common helpers (inlined by build; RS_ prefix keeps clear of main.fp names) ----
+// Engine inputs this file reads (QZD 17.3):
+//   vTexCoord, pixelpos, vWorldNormal, vEyeNormal  varyings  shaders/glsl/main.fp:3-9
+//   pixelpos.xyz = world position, GL axes (y = up)         shaders/glsl/main.vp:70
+//   uCameraPos  = eye position, same axes                    gl_shader.cpp:232, hw_drawinfo.h:222
+//   timer       = seconds * GLDEFS 'speed'                   gl_shader.cpp:345, gl_renderstate.cpp:136
+//   SetMaterialProps / getTexel / Material                   shaders/glsl/main.fp:666 / 185 / 23
+// Write floats with a dot (1.0, not 1): Quest compiles this as GLSL ES 3.10 (gl_shader.cpp:403).
+
+const float RS_PI = 3.14159265;
+const float RS_TAU = 6.28318531;
+
+vec3 RS_ViewDir()
+{
+	return normalize(uCameraPos.xyz - pixelpos.xyz);
+}
+
+// Sprites carry no normal (main.fp:320), so fall back to facing the viewer.
+vec3 RS_WorldNormal()
+{
+	vec3 n = vWorldNormal.xyz;
+	if (dot(n, n) < 0.25) return RS_ViewDir();
+	return normalize(n);
+}
+
+vec3 RS_EyeNormal()
+{
+	vec3 n = vEyeNormal.xyz;
+	if (dot(n, n) < 0.25) return vec3(0.0, 0.0, 1.0);
+	return normalize(n);
+}
+
+// 0 facing the viewer, 1 at the silhouette. abs() keeps it right on two-sided or mirrored meshes.
+float RS_Fresnel(float power)
+{
+	float ndv = clamp(abs(dot(RS_WorldNormal(), RS_ViewDir())), 0.0, 1.0);
+	return pow(1.0 - ndv, power);
+}
+
+float RS_Luma(vec3 c)
+{
+	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+float RS_Hash12(vec2 p)
+{
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+// Emissive write. The engine lights a pixel as Base * min(sectorlight + Bright, 1)
+// (main.fp:756, material_normal.fp:108). Pulling Base toward 'col' and lifting Bright by the
+// same amount makes 'col' show at full strength in any sector light, dark rooms included.
+void RS_Emit(inout Material m, vec3 col, float amt)
+{
+	amt = clamp(amt, 0.0, 1.0);
+	m.Base.rgb = mix(m.Base.rgb, col, amt);
+	m.Bright.rgb = max(m.Bright.rgb, vec3(amt));
+}
+// ---- end RS common ----
+
+void SetupMaterial(inout Material material)
+{
+	SetMaterialProps(material, vTexCoord.st);
+	float keep = 1.0 - float(RS_FLASH_MIX);
+	float detail = RS_Luma(material.Base.rgb) * 1.5;
+	vec3 col = RS_FLASH_COLOR * (1.0 - keep + keep * detail);
+	col = mix(col, RS_FLASH_COLOR, RS_Fresnel(2.0));
+	material.Base.rgb = min(col, vec3(1.0));
+	material.Bright = vec4(1.0);
+}

@@ -1,0 +1,259 @@
+// RS Model Looks: QZD 17.3 material shaders. One HardwareShader block per skin texture;
+// a shader binds to a texture, so every look (and every define set) gets its own skin copy.
+// Each distinct shader+defines pair is one more GL program compiled at startup.
+
+// Rim Glow
+HardwareShader "models/rslooks/skins/RSL_RIM.png"
+{
+	Shader "shaders/rslooks/RS_RimGlow.fp"
+	Speed 1.0
+	Define "RS_RIM_COLOR" = "vec3(0.25, 0.85, 1.0)"
+}
+
+// Energy Scroll
+HardwareShader "models/rslooks/skins/RSL_SCROL.png"
+{
+	Shader "shaders/rslooks/RS_EnergyScroll.fp"
+	Speed 1.0
+	Texture "RSScrollTex" "models/rslooks/fx/RSL_FLOW.png"
+	Texture "RSMaskTex" "models/rslooks/fx/RSL_MASK.png"
+}
+
+// Dissolve
+HardwareShader "models/rslooks/skins/RSL_DISS.png"
+{
+	Shader "shaders/rslooks/RS_Dissolve.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+}
+
+// Hologram
+HardwareShader "models/rslooks/skins/RSL_HOLO.png"
+{
+	Shader "shaders/rslooks/RS_Hologram.fp"
+	Speed 1.0
+}
+
+// Hit Flash
+HardwareShader "models/rslooks/skins/RSL_FLASH.png"
+{
+	Shader "shaders/rslooks/RS_HitFlash.fp"
+	Speed 1.0
+}
+
+// Tier Pulse
+HardwareShader "models/rslooks/skins/RSL_TIER3.png"
+{
+	Shader "shaders/rslooks/RS_TierPulse.fp"
+	Speed 1.0
+	Define "RS_TIER_COLOR" = "vec3(0.25, 0.55, 1.0)"
+}
+
+// Chrome (matcap)
+HardwareShader "models/rslooks/skins/RSL_CHRM.png"
+{
+	Shader "shaders/rslooks/RS_Chrome.fp"
+	Speed 1.0
+	Texture "RSMatcapTex" "models/rslooks/fx/RSL_MATCAP.png"
+	Texture "RSMaskTex" "models/rslooks/fx/RSL_MASK.png"
+	Define "RS_CHROME_MASK"
+}
+
+// Overheat
+HardwareShader "models/rslooks/skins/RSL_OVHT.png"
+{
+	Shader "shaders/rslooks/RS_Overheat.fp"
+	Speed 1.0
+	Texture "RSHeatMask" "models/rslooks/fx/RSL_HEAT.png"
+}
+
+// Gold Shimmer
+HardwareShader "models/rslooks/skins/RSL_GOLD.png"
+{
+	Shader "shaders/rslooks/RS_GoldShimmer.fp"
+	Speed 1.0
+}
+
+// Cel / Toon
+HardwareShader "models/rslooks/skins/RSL_TOON.png"
+{
+	Shader "shaders/rslooks/RS_Toon.fp"
+	Speed 1.0
+}
+
+// Glitch
+HardwareShader "models/rslooks/skins/RSL_GLTCH.png"
+{
+	Shader "shaders/rslooks/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_HOLES"
+}
+
+// Plasma Veins
+HardwareShader "models/rslooks/skins/RSL_VEINS.png"
+{
+	Shader "shaders/rslooks/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+}
+
+// Frost
+HardwareShader "models/rslooks/skins/RSL_FROST.png"
+{
+	Shader "shaders/rslooks/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+}
+
+// Hex Shield
+HardwareShader "models/rslooks/skins/RSL_SHLD.png"
+{
+	Shader "shaders/rslooks/RS_HexShield.fp"
+	Speed 1.0
+}
+
+// Iridescent
+HardwareShader "models/rslooks/skins/RSL_IRIS.png"
+{
+	Shader "shaders/rslooks/RS_Iridescent.fp"
+	Speed 1.0
+}
+
+// Tier Pulse (common)
+HardwareShader "models/rslooks/skins/RSL_TIER1.png"
+{
+	Shader "shaders/rslooks/RS_TierPulse.fp"
+	Speed 1.0
+	Define "RS_TIER_COLOR" = "vec3(0.85, 0.88, 0.92)"
+}
+
+// Tier Pulse (uncommon)
+HardwareShader "models/rslooks/skins/RSL_TIER2.png"
+{
+	Shader "shaders/rslooks/RS_TierPulse.fp"
+	Speed 1.0
+	Define "RS_TIER_COLOR" = "vec3(0.3, 1.0, 0.35)"
+}
+
+// Tier Pulse (epic)
+HardwareShader "models/rslooks/skins/RSL_TIER4.png"
+{
+	Shader "shaders/rslooks/RS_TierPulse.fp"
+	Speed 1.0
+	Define "RS_TIER_COLOR" = "vec3(0.75, 0.3, 1.0)"
+}
+
+// Tier Pulse (legendary)
+HardwareShader "models/rslooks/skins/RSL_TIER5.png"
+{
+	Shader "shaders/rslooks/RS_TierPulse.fp"
+	Speed 1.0
+	Define "RS_TIER_COLOR" = "vec3(1.0, 0.6, 0.1)"
+}
+
+// Hologram (dither, opaque actors)
+HardwareShader "models/rslooks/skins/RSL_HOLOD.png"
+{
+	Shader "shaders/rslooks/RS_Hologram.fp"
+	Speed 1.0
+	Define "RS_HOLO_DITHER"
+}
+
+// Chrome (brass tint, whole model)
+HardwareShader "models/rslooks/skins/RSL_BRASS.png"
+{
+	Shader "shaders/rslooks/RS_Chrome.fp"
+	Speed 1.0
+	Texture "RSMatcapTex" "models/rslooks/fx/RSL_MATCAP.png"
+	Define "RS_CHROME_TINT" = "vec3(1.0, 0.8, 0.45)"
+}
+
+// Dissolve step 1 (0.15)
+HardwareShader "models/rslooks/skins/RSL_DIS1.png"
+{
+	Shader "shaders/rslooks/RS_Dissolve.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+	Define "RS_DISSOLVE_FIXED" = "0.15"
+}
+
+// Dissolve step 2 (0.30)
+HardwareShader "models/rslooks/skins/RSL_DIS2.png"
+{
+	Shader "shaders/rslooks/RS_Dissolve.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+	Define "RS_DISSOLVE_FIXED" = "0.30"
+}
+
+// Dissolve step 3 (0.45)
+HardwareShader "models/rslooks/skins/RSL_DIS3.png"
+{
+	Shader "shaders/rslooks/RS_Dissolve.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+	Define "RS_DISSOLVE_FIXED" = "0.45"
+}
+
+// Dissolve step 4 (0.60)
+HardwareShader "models/rslooks/skins/RSL_DIS4.png"
+{
+	Shader "shaders/rslooks/RS_Dissolve.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+	Define "RS_DISSOLVE_FIXED" = "0.60"
+}
+
+// Dissolve step 5 (0.75)
+HardwareShader "models/rslooks/skins/RSL_DIS5.png"
+{
+	Shader "shaders/rslooks/RS_Dissolve.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+	Define "RS_DISSOLVE_FIXED" = "0.75"
+}
+
+// Dissolve step 6 (0.90)
+HardwareShader "models/rslooks/skins/RSL_DIS6.png"
+{
+	Shader "shaders/rslooks/RS_Dissolve.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rslooks/fx/RSL_NOISE.png"
+	Define "RS_DISSOLVE_FIXED" = "0.90"
+}
+
+// Overheat level 1 (0.25)
+HardwareShader "models/rslooks/skins/RSL_OVH1.png"
+{
+	Shader "shaders/rslooks/RS_Overheat.fp"
+	Speed 1.0
+	Texture "RSHeatMask" "models/rslooks/fx/RSL_HEAT.png"
+	Define "RS_HEAT_LEVEL" = "0.25"
+}
+
+// Overheat level 2 (0.50)
+HardwareShader "models/rslooks/skins/RSL_OVH2.png"
+{
+	Shader "shaders/rslooks/RS_Overheat.fp"
+	Speed 1.0
+	Texture "RSHeatMask" "models/rslooks/fx/RSL_HEAT.png"
+	Define "RS_HEAT_LEVEL" = "0.50"
+}
+
+// Overheat level 3 (0.75)
+HardwareShader "models/rslooks/skins/RSL_OVH3.png"
+{
+	Shader "shaders/rslooks/RS_Overheat.fp"
+	Speed 1.0
+	Texture "RSHeatMask" "models/rslooks/fx/RSL_HEAT.png"
+	Define "RS_HEAT_LEVEL" = "0.75"
+}
+
+// Overheat level 4 (1.00)
+HardwareShader "models/rslooks/skins/RSL_OVH4.png"
+{
+	Shader "shaders/rslooks/RS_Overheat.fp"
+	Speed 1.0
+	Texture "RSHeatMask" "models/rslooks/fx/RSL_HEAT.png"
+	Define "RS_HEAT_LEVEL" = "1.00"
+}

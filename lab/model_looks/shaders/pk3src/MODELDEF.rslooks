@@ -1,0 +1,604 @@
+// RS Model Looks test models. RSLook_<Look> = sphere, RSLookGun_<Look> = gun.
+
+Model RSLook_Plain
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_BASE.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Plain
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_BASE.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Rim
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_RIM.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Rim
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_RIM.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Scroll
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_SCROL.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Scroll
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_SCROL.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Dissolve
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_DISS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Dissolve
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_DISS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Holo
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_HOLO.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Holo
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_HOLO.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Flash
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_FLASH.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Flash
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_FLASH.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Tier
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_TIER3.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Tier
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_TIER3.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Chrome
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_CHRM.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Chrome
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_CHRM.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Overheat
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_OVHT.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Overheat
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_OVHT.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Gold
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_GOLD.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Gold
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_GOLD.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Toon
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_TOON.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Toon
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_TOON.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Glitch
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_GLTCH.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Glitch
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_GLTCH.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Veins
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_VEINS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Veins
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_VEINS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Frost
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_FROST.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Frost
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_FROST.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Shield
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_SHLD.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Shield
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_SHLD.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Iri
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_IRIS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Iri
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_IRIS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Tier1
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_TIER1.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Tier1
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_TIER1.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Tier2
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_TIER2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Tier2
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_TIER2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Tier4
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_TIER4.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Tier4
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_TIER4.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Tier5
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_TIER5.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Tier5
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_TIER5.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Holod
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_HOLOD.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Holod
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_HOLOD.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Brass
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_BRASS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Brass
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_BRASS.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Dis1
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_DIS1.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Dis1
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_DIS1.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Dis2
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_DIS2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Dis2
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_DIS2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Dis3
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_DIS3.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Dis3
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_DIS3.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Dis4
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_DIS4.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Dis4
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_DIS4.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Dis5
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_DIS5.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Dis5
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_DIS5.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Dis6
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_DIS6.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Dis6
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_DIS6.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Ovh1
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_OVH1.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Ovh1
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_OVH1.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Ovh2
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_OVH2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Ovh2
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_OVH2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Ovh3
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_OVH3.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Ovh3
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_OVH3.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLook_Ovh4
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_OVH4.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookGun_Ovh4
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_OVH4.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookFlashDummy
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_BASE.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookDissolveDemo
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_SPHERE.obj"
+	Skin 0 "skins/RSL_BASE.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}
+
+Model RSLookHeatDemo
+{
+	Path "models/rslooks"
+	Model 0 "RSLOOK_GUN.obj"
+	Skin 0 "skins/RSL_BASE.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSLK A 0 0
+}

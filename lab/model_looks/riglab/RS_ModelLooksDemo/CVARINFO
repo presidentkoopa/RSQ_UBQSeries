@@ -1,0 +1,2 @@
+server int rs_demo = 1;   // which example scene the handler builds (1-7)
+user int rs_debug = 0;   // 1: draw level.maptime (capture timing)
