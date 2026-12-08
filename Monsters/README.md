@@ -6,6 +6,8 @@ RSQ Monsters puts every monster on one ladder of thirteen colours, numbered by s
 
 The Monster Set picks which monsters the maps get: Brutal Doom's and XMVE's own (BD22 XMVE, the default; Doom's own when Brutal Doom is not loaded), Doom's own whatever else is loaded (Vanilla), or Colourful Hell's (ColorfulHell). Brutal Doom's, XMVE's and Doom's monsters get the tier kit, the same body with more health, damage and speed, less flinching and a power for each colour (Green's acid, Blue's zap, Purple's extra shot, Cyan's ice and sideways hop, Brown's healing, Yellow's fire, FireBlu's twin shots and death blast, Gray's stone skin, Red's rage, Abyss's phasing and rising again, and Black's and White's call for help), and Painted Colour Art draws Brutal Doom's and XMVE's monsters from painted frames in their colour, or a tint of it, down to their corpses, crawlers, limbs and gibs. Colourful Hell's set is 17 families in 13 colours, each colour its own monster with its own name, health and attacks, with the Black and White bosses, 16 EX bosses (Colourful Hell 1.04 and Colourful Hell Plus), its own switches, and railguns that fire a travelling beam you can step out of. It also chooses where RSQ Miniboss's Boss and thralls come from and fills the Big Boss pool, can float each monster's tier gem over its head (Tier Icons, off by default), and has Monster Diagnostics on Test and Debug to spawn any colour of any family, read the aimed monster's tier and step it up.
 
+**The BDXM Bestiary:** every tier, Colourful Hell's roster, the arrival beams and the 18 Big Bosses, shot in the engine: [the PDF](docs/bestiary/RSQ_BDXM_Bestiary.pdf), and its [ModDB images](docs/bestiary/).
+
 <a name="how-to-play"></a>
 ## How to play
 
