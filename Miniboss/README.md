@@ -89,7 +89,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Hit a melee strike on a knocked-down or dazed monster outside a Boss fight | VR Finisher: it is gibbed, BD22's two fatality bonus items drop, 100 Score points, a 1 s slow. Not over 1000 spawn health, not a boss | VR Finisher: On (default); BD22 (knocked down) or Gun Bonsai VR (dazed) |
 | Do a BD22 fatality, stealth kill or execution | No scene: the monster's body is gibbed where it stood and the finisher is paid | No BD22 Fatalities: On (default); Brutal Doom 22 |
 | Bring a legendary monster (3x health) under half its health | It transforms: full health again, a stat boost and x2 damage; killed, it drops loot by its health | LegenDoom Lite (stands down while LegenDoom is loaded) |
-| Kill a Champion | Champions' colour powers and its item bundle (about half the monsters at Ultra-Violence: Champion Chance, Difficulty Based) | Champions (built in) |
+| Kill a Champion | Champions' colour powers and its item bundle (by default only the legendaries LegenDoom Lite picks, here and there: dormant until they transform, then boosted; Champion Chance Never Spawn. Difficulty Based makes 28% of monsters Champions on Normal to all of them on Black Metal) | Champions (built in) |
 | Call a fight with Arrival: Classic | Every thrall lands in front, then the Boss; all are held and cannot be hurt until a 5 s count ends | Arrival: Classic (default Around You) |
 | Press Use on the Start Fight card | Nothing: the card stays grey and the fight only comes by itself | Call It In: Off (default On) |
 | Call a fight that would wait | It comes anyway (only the map limit and cooldown still hold it); with no room, the spot is taken anywhere it fits | Ignore Spawn Restrictions: On (default Off) |
@@ -299,7 +299,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | No Morph | Off | It can't be morphed. |
 | Mapwide Roar | Off | Its sight and death sounds at full volume across the map. |
 | **Champions** | | |
-| Champion Chance | -1 (-1 to 256) | The chance a monster is a Champion (read at each spawn; the type weights take effect on the next map). |
+| Champion Chance | 0, Never Spawn (-1 Difficulty Based, to 256) | The chance a monster is a Champion (read at each spawn; the type weights take effect on the next map). |
 | Mutation Chance | 16 (0 to 256) | The chance a Champion gets a mutation. |
 | Item Bundles | On | Champions drop item bundles. |
 | Health Bonus Style | Food | Champions' health bonuses as Doom's or as food items. |
@@ -314,9 +314,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Projectile Glow | Off | Champions' projectiles glow in their colour (experimental). |
 | Projectile Creep | Off | Champions' projectiles spawn creep (experimental). |
 | Force Champion Type | off | Forces every Champion to one type (debug). |
-| LegenDoom Champions | Off | Champions work with LegenDoom's legendaries. |
+| LegenDoom Champions | On | Champions work with LegenDoom's legendaries (the built-in LegenDoom Lite's too). |
 | Boosted Legendaries | On | Transformed legendary Champions get boosted abilities. |
-| Dormant Legendaries | Off | Legendary monsters become Champions after transforming. |
+| Dormant Legendaries | On | Legendary monsters become Champions after transforming. |
 | Colourblind Icons | Off | Colourblind icons for Colourful Hell beside the Champion icons. |
 | **Champion Weights** | | |
 | Reset Weights | (button) | Puts every Champion weight back to its default. |

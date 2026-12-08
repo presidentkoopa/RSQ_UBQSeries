@@ -224,7 +224,11 @@ nosave bool   rsqmb_fin_kill        = true;   // a thrall finished dies
 nosave float  rsqmb_thrall_stagger_hp   = 25.0; // a thrall staggers once when a blow takes it under this % of the most health it had (0: never)
 nosave float  rsqmb_thrall_stagger_secs = 2.0;  // ...for this long
 
-// ---- Mikk-'s mk_champions (cvarinfo.txt, unchanged) ----
+// RSQ 2026-12-08: the champion defaults above were moved to the owner's (LegenDoom mode, dormant, no plain roll) once,
+// over any value an older build left in the ini (handler.zs ChampDefaults). 1: done.
+nosave int    rsqmb_champ_defs_v  = 0;
+
+// ---- Mikk-'s mk_champions (cvarinfo.txt; RSQ defaults for legendoom, dormant and OverrideChance, 2026-12-08) ----
 nosave int 		champion_Debug 	 		= 0;
 nosave int 		champion_Colours		= 1;
 nosave int		champion_MissileColours	= 0;
@@ -236,8 +240,8 @@ nosave float	champion_IconScale		= 0.2;
 nosave float	champion_IconAlpha		= 0.75;
 nosave int 		champion_Bundles		= 1;
 nosave bool		champion_HealthFoods	= true;
-nosave int 		champion_legendoom		= 0;
-nosave int 		champion_dormant		= 0;
+nosave int 		champion_legendoom		= 1;   // RSQ 2026-12-08 (owner): legendaries here and there are the champions; was 0
+nosave int 		champion_dormant		= 1;   // RSQ 2026-12-08 (owner): dormant until LegenDoom (Lite) transforms them; was 0
 nosave int 		champion_booster		= 1;
 nosave int 		champion_CHextra		= 0;
 nosave bool		champion_FlatSprites	= true;
@@ -245,7 +249,7 @@ nosave bool 	champion_ProjectileCreep= false;
 nosave bool		champion_friendlies		= false;
 
 // Champion control
-nosave int champion_OverrideChance 		= -1;
+nosave int champion_OverrideChance 		= 0;   // RSQ 2026-12-08 (owner): no plain rolled champions (skill based was 28% on Normal to 100%); was -1
 
 nosave int champion_weight_DarkRed		= 10;
 nosave int champion_weight_Red			= 10;

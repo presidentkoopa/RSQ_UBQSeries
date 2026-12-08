@@ -300,7 +300,8 @@ class RSQTHP_Handler : EventHandler
 		cChScale = RSQTHP_CvKeep.Find('champion_IconScale');
 		cChDormant = RSQTHP_CvKeep.Find('champion_Dormant');
 		cChLD = RSQTHP_CvKeep.Find('champion_Legendoom');
-		ldLoaded = Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1;
+		let ldl = CVar.FindCVar("rsqmb_ldl");   // RSQ 2026-12-08: RSQ Miniboss's built-in LegenDoom Lite counts
+		ldLoaded = Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1 || (ldl && ldl.GetBool());
 		String t1 = "LDLegendaryMonsterToken", t2 = "LDLegendaryMonsterTransformed";
 		ldToken = t1; ldTransformed = t2;
 	}

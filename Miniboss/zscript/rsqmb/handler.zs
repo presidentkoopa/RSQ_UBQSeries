@@ -96,7 +96,26 @@ class RSQMB_Handler : EventHandler
 	}
 
 	// ---- the level -------------------------------------------------------------------------------
-	override void OnRegister() { cvTic = -1; svcChecked = false; }
+	override void OnRegister() { cvTic = -1; svcChecked = false; ChampDefaults(); }
+
+	// CHAMPIONS HERE AND THERE (owner 2026-12-08: "champions everywhere from the start, they should be dormant boosted
+	// legendary champions by default here and there"). Mikk's stock defaults (a skill-based roll: 28% of monsters on Normal,
+	// 53% Hard, 86% Nightmare, every one on Black Metal; LegenDoom mode and dormant off) shipped as ours and were saved in
+	// every player's ini. Once per install they are set to the owner's: LegenDoom Champions on, Dormant on, no plain roll
+	// (Override Chance 0, "Never Spawn"), so only the legendaries LegenDoom (Lite) picks become champions, dormant until
+	// they transform, then boosted (champion_booster, 1). The menu rows still change them after this.
+	static void ChampDefaults()
+	{
+		let v = CVar.FindCVar("rsqmb_champ_defs_v");
+		if (!v || v.GetInt() >= 1) return;
+		let a = CVar.FindCVar("champion_legendoom"), b = CVar.FindCVar("champion_dormant"), c = CVar.FindCVar("champion_OverrideChance");
+		let k = CVar.FindCVar("rsqmb_champ_was");
+		if (a) a.SetInt(1);
+		if (b) b.SetInt(1);
+		if (c) c.SetInt(0);
+		if (k) k.SetInt(-2);
+		v.SetInt(1);
+	}
 
 	override void WorldLoaded(WorldEvent e)
 	{

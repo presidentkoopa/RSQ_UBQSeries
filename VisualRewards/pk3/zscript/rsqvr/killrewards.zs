@@ -206,7 +206,8 @@ class RSQ_KRHandler : EventHandler
 	{
 		let c1 = RSQTHP_CvKeep.Find("champion_Legendoom"), c2 = RSQTHP_CvKeep.Find("champion_Dormant");
 		if (!c1 || !c2 || c1.GetInt() == 0 || c2.GetInt() == 0) return false;
-		return Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1;
+		let ldl = CVar.FindCVar("rsqmb_ldl");   // RSQ 2026-12-08: RSQ Miniboss's built-in LegenDoom Lite counts
+		return Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1 || (ldl && ldl.GetBool());
 	}
 	static bool ChampOn(Actor a)
 	{

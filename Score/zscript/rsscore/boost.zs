@@ -89,7 +89,9 @@ class RS_Boost play
 
 	static bool LegenDoomLoaded()
 	{
-		return Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1;
+		// RSQ 2026-12-08: RSQ Miniboss's built-in LegenDoom Lite counts (Champions' own test accepts it now)
+		let ldl = CVar.FindCVar("rsqmb_ldl");
+		return Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1 || (ldl && ldl.GetBool());
 	}
 
 	// Champions' own test (handler.txt WorldLoaded + champion_LegendoomCheck): its LegenDoom mode is on

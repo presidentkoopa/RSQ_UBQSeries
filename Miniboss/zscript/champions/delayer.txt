@@ -17,6 +17,7 @@ class champion_LDoomDelayer : thinker {
    bool bundles;
    
    bool given; //This is new.
+   int waited; // RSQ 2026-12-08: tics looked so far (see Tick)
    
    double icon_scale;
    double icon_alpha;
@@ -65,7 +66,9 @@ class champion_LDoomDelayer : thinker {
       if(ld_additive)
          return;
          
-         self.Destroy();
+         // RSQ 2026-12-08: the built-in LegenDoom Lite picks its legendaries at tic 1, or tic 5 with a compat on
+         // (ldlite.zs RSQMB_LDLHandler); one look at tic 3 missed the late ones. Keep looking for 3 seconds.
+         if (given || !holder || ++waited > 105) self.Destroy();
          return;
       }
    }
