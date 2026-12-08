@@ -12,7 +12,9 @@ def measure(pk3s, gun, tag):
     left=next((x[0] for x in fire if x[1]==0), None)
     back=next((x[0] for x in fire if left is not None and x[0]>left and x[1]==1), None)
     return shot, left, back
+only=[a for a in __import__('sys').argv[1:]]
 for doom, ours in pairs:
+    if only and doom not in only: continue
     a=measure(['/home/claude/vp_tests/probe.pk3'], doom, 'doom_'+doom)
     b=measure([VP,'/home/claude/vp_tests/probe.pk3'], ours, 'vp_'+ours)
     print('%-16s Doom shot@%s left@%s ready@%s | Vanilla+ shot@%s left@%s ready@%s  %s' % ((doom,)+a+b+('SAME' if a==b else 'DIFFERENT',)), flush=True)

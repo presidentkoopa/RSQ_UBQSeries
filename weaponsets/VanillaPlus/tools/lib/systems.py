@@ -15,9 +15,9 @@ WOS = os.environ.get('RSVP_WOS', '/home/claude/repos/RSQ_UBQSeries/weaponsets/Wo
 # which BD22 gun each Vanilla+ / Vanilla gun stands for, in BD22 VR's tables (muzzle flash and sound rows, the flick's
 # gun kinds, the rocket lock, the butt strike)
 DONOR = {
-    'RSVP_Fist': 'Melee_Attacks', 'RSVP_Chainsaw': 'Chain_saw', 'RSVP_Pistol': 'BrutalPistol', 'RSVP_Shotgun': 'Shot_Gun',
-    'RSVP_SuperShotgun': 'SSG', 'RSVP_Chaingun': 'Minigun', 'RSVP_RocketLauncher': 'Rocket_Launcher', 'RSVP_PlasmaRifle': 'Plasma_Gun',
-    'RSVP_BFG9000': 'BIG_FUCKING_GUN',
+    # Vanilla's guns stand for nothing (they stay Doom's, exactly: an alias would hand them to BD22's reload and fire
+    # tables -- rig 2026-12-08: the SSG's break-open table moved its first shot). Only the fist, for the punches.
+    'RSVP_Fist': 'Melee_Attacks',
     'RSVP_ChainsawPlus': 'Chain_saw', 'RSVP_HeavyChainsaw': 'Chain_saw', 'RSVP_LongbarChainsaw': 'Chain_saw',
     'RSVP_M4A3': 'BrutalPistol', 'RSVP_Pistolet': 'BrutalPistol', 'RSVP_PistoletBlue': 'BrutalPistol',
     'RSVP_Steelgun': 'Shot_Gun', 'RSVP_ShotgunPlus': 'Shot_Gun', 'RSVP_SSGPlus': 'SSG', 'RSVP_QuadSuper': 'Shot_Gun',
@@ -41,7 +41,7 @@ PATCH = {
     'rsq/flash.zs': [(re.compile(r'\n\t\tcls\.Push\("RSQWS_1911"\);[^\n]*'), '', 1)],
     'rsq/casings.zs': [(re.compile(r"\n\t\tif \(w is 'RSQWS_1911'\)[^\n]*"), '', 1)],
     'rsq/muzzle.zs': [("\t\tif (w is 'RSQWS_1911')\n\t\t\treturn 'RSQWS_1911';\n", '', 1),
-                      (re.compile(r"\t\tif \(w is 'RSQWS_1911'\)\treturn \([^)]*\);[^\n]*\n"), "\t\tif (w is 'RSVP_Gun' || w is 'RSVP_Fist')\treturn RSVP_Muzzle.Of(w);\t// this pack: each RS_VR_Weapons mesh's own muzzle (tools/build.py)\n", 1)],
+                      (re.compile(r"\t\tif \(w is 'RSQWS_1911'\)\treturn \([^)]*\);[^\n]*\n"), "\t\tif (w is 'RSVP_Gun' || w is 'RSVP_Fist' || RSVP_Gun.IsVanilla(w))\treturn RSVP_Muzzle.Of(w);\t// this pack: each RS_VR_Weapons mesh's own muzzle (tools/build.py)\n", 1)],
     'rsq/rlock.zs': [("!(r is 'RSQWS_SaturnRocket')", "!(r is 'Rocket')", 1)],
     'rsq/handtable.zs': [(re.compile(r"(clearscope static int Index\(Weapon w\)\n\t\{\n\t\tif \(!w\)\n\t\t\treturn 0;\n)"),
                           r"\1\t\tif (w is 'RSVP_Gun' || RSVP_Gun.IsVanilla(w))\n\t\t\treturn 0;\t// this pack: no gun hand on RS_VR_Weapons' meshes until each is fitted (systems.py)\n", 1)],

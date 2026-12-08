@@ -13,6 +13,7 @@
 - **Series ties** (RSQ_UBQSeries, same commit): Wheel setGun (RSVP_), Score GunClassOf / missiles / Role, Visual
   Rewards SetGunType / SetGunName, Distance Grab Rule RSVP_PairPickup; their pk3s rebuilt. Gun Cards / Wheel read the
   rifles' fire mode through RSVP_GunModeService.
+- **Vanilla keeps no BD22 alias** (systems.py DONOR: fist only): an alias hands a Doom gun to BD22's reload and fire tables.
 - **Rig results** (tools/test): loads clean alone and with every series mod at once (RSQ Controls left out: its
   first-run layout prompt holds the console; GunBonsaiVR needs Gun Bonsai). Vanilla: every gun's shot tic and return
   to Ready equal Doom's own (timing.py). Vanilla+ (plusrun.py, a Cacodemon 128 ahead): every gun fires, spends,
