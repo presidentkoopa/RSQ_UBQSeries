@@ -13,11 +13,10 @@ The engine rules behind all of it, every line cited to the QZD 17.3 source, are 
 [RS_EngineSurvey `QZD_17.3/surveys/12_MODEL_LOOKS.md`](https://github.com/presidentkoopa/RS_EngineSurvey/blob/main/QZD_17.3/surveys/12_MODEL_LOOKS.md).
 The look of these pages follows [`design/readme_art/STYLE.md`](../../design/readme_art/STYLE.md).
 
-## Not in the repo
+## Ready to load
 
-- The shaders' animated `.gif` previews (23 MB). `shaders/tools/preview.py` remakes them; the `.png` stills are here.
-- The rig lab's `raw/` frames and run logs (213 MB). `riglab/tools/run.sh` remakes them.
-- Built `.pk3` files. Zip `shaders/pk3src/` or `riglab/RS_ModelLooksDemo/` to make them.
+- `shaders/RS_ModelLooksShaders.pk3`: load it and `summon RSLookGallery` (every shader on a gun and a sphere).
+- `riglab/RS_ModelLooksDemo.pk3`: load it with `+rs_demo 1` to `9` for each example.
 
 ## Before building on any of it, check on a Quest
 

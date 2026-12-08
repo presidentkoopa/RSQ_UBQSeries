@@ -1,0 +1,128 @@
+ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+[W][01199.993374] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client-rt.conf: No such file or directory
+[E][01199.993383] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client-rt.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+Session log: /tmp/modellooks/riglab/home/.local/share/games/doomxr/logs/session_2026-12-07_23-42-35.txt
+Command line:M_LoadDefaults: Load system defaults.
+ ./doomxr -iwad /usr/share/games/doom/freedoom2.wad -nosound -nomusic -nocrashdialog +vr_mode 0 +vid_preferbackend 1 -warp 1 -skill 3 +rs_demo 1 +r_drawplayersprites 0 +screenblocks 12 +crosshair 0 +con_notifylines 0 -file /tmp/modellooks/riglab/RS_ModelLooksDemo.pk3
+DoomXR version fd6b12ca7f233167fccc3ccb831e104874dc32e9
+Build: SDL2 dated 2026-12-07T21:07:03-05:00
+OS: Ubuntu 24.04.5 LTS, Linux 6.18.44-fc-v1362 on x86_64
+Log started
+W_Init: Init WADfiles.
+adding /tmp/wt_zm/tools/linux_rig/bin/doomxr.pk3, 815 lumps  [8077395 bytes, built 2026-12-07 21:22:35]
+adding /tmp/wt_zm/tools/linux_rig/bin/game_support.pk3, 3310 lumps  [2918343 bytes, built 2026-12-07 21:22:35]
+adding /usr/share/games/doom/freedoom2.wad, 3610 lumps  [28787752 bytes, built 2024-02-02 15:42:23]
+adding /tmp/wt_zm/tools/linux_rig/bin/lights.pk3, 7 lumps  [23637 bytes, built 2026-12-07 21:22:35]
+adding /tmp/wt_zm/tools/linux_rig/bin/brightmaps.pk3, 500 lumps  [246507 bytes, built 2026-12-07 21:22:35]
+adding /tmp/wt_zm/tools/linux_rig/bin/game_widescreen_gfx.pk3, 214 lumps  [5565904 bytes, built 2026-12-07 21:22:35]
+adding /tmp/modellooks/riglab/RS_ModelLooksDemo.pk3, 39 lumps  [129144 bytes, built 2026-12-07 23:42:35]
+S_Init: Setting up sound.
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+Selecting Vulkan backend...
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+f 2
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+VM: JIT built=yes vm_jit=1 vm_jit_aot=1  compiled=2844 interpreted=1 not yet compiled=0  (native functions=2273)
+VM: vm_devirtualize=1  virtual call sites=787  devirtualised=481 (to natives with a direct entry=1, to other natives=60)
+script parsing took 381.74 ms
+Surfaces: 0 rules from 0 lumps, 0 textures tagged, 0 refused (3.0 ms)
+ParticleDefinitions: 0 named definitions from 0 PARTICLEDEFS lumps -- 0 refused, 0 replaced by a later one
+ParticleDefinitions: 0 textured definitions with 0 flipbook frames (the renderer lays them into its particle atlases and builds them on its next frames; Vulkan only)
+ParticleDefinitions: 0 definitions name a mesh (drawn as instanced 3D meshes while r_meshparticles is on; Vulkan only)
+ParticleDefinitions: 0 definitions are debris (restitution: simulated in the debris pool while r_debris is on; Vulkan only)
+ParticleDefinitions: 0 debris definitions name a landing sound (landsound: one sound per group where it lands, while r_debris_sounds is on; Vulkan only)
+ParticleDefinitions: 0 definitions throw a light (light: an effect light per particle that carries one, while r_effectlights is on; Vulkan only)
+EmissiveVolumes: 0 definitions from 0 VOLUMEDEFS lumps -- 0 refused, 0 replaced by a later one (drawn on Vulkan only)
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+Adding dehacked patch freedoom2.wad:DEHACKED
+Patch installed
+M_Init: Init menus.
+P_Init: Init Playloop state.
+r_voxelpack_loaded: 0 voxel definitions from loaded files
+ParseSBarInfo: Loading custom status bar definition.
+===========================================================================
+This is Freedoom, the free content first person shooter.
+
+Freedoom is freely redistributable under the terms of the modified BSD
+license. Check out the Freedoom website for more information:
+
+    https://freedoom.github.io/
+============================================================================
+D_CheckNetGame: Checking network game status.
+Using video driver x11
+Number of detected displays 1 .
+Creating window [1536x864] on adapter 0
+Vulkan diagnostics: driver fault report unavailable, GPU checkpoints unavailable, robust buffer access off
+Vulkan textures: compressed DDS upload ON
+Vulkan light shadows: ray traced off
+Vulkan device: llvmpipe (LLVM 20.1.2, 256 bits)
+Vulkan device type: cpu
+Vulkan version: 1.4.318 (api) 25.2.8 (driver)
+Max. texture size: 16384
+Max. uniform buffer range: 65536
+Min. uniform buffer offset alignment: 16
+Max. storage buffers per shader stage: 1000000
+Graphics Queue Family: #0
+Present Queue Family: #0
+Upload Queue Family: #0 (graphics-capable)
+Upload Queue Slots: 0
+LightMask: maxColorAttachments 8, maxFragmentOutputAttachments 8, maxFragmentCombinedOutputResources 104 -- mask format R16G16_SFLOAT
+SceneMask: tag format R8_UNORM
+GpuParticles: buffer created -- ring 65536 records x 80 B = 5242880 bytes, quads 393216 vertices x 8 B = 3145728 bytes
+DrawnLines: buffer created -- 8384 records (capacity 8192 + 128 for routed beams) x 112 B = 939008 bytes, boxes 301824 vertices x 8 B = 2414592 bytes
+ParticleDefinitions: buffer created -- 512 slots (256 named + 256 inline) x 400 B = 204800 bytes
+ViewLights: buffer created -- 16 B header + 32 lights x 64 B = 2064 bytes
+EffectLights: buffers created -- 8192 records x 64 B + 16 B; 524288 bins + 262144 indices x 4 B + 32 B = 3.50 MB
+SectorPlanes: buffer created -- 16 B header + 65536 sectors x 32 B = 2097168 bytes
+MeshParticles: buffer created -- 16 B header + 256 definition slots x 432 B + 65536 instances x 4 B = 372752 bytes
+Resolution: 1400 x 1400
+V_Init: allocate screen.
+Init complete.
+GpuParticles: effect shader compiled for 2 passes
+GpuParticles: scene depth variants compiled -- r_gpuparticles_soft can soften edges
+DrawnLines: effect shader compiled for 2 passes -- r_beams_drawn is off
+MeshParticles: effect shader compiled for 2 passes
+
+----------------------------------------
+
+MAP01 - Hydroelectric Plant
+
+RSLOOKS player pos -200.0 0.0 -0.0 angle 0.0 pitch 6.0 viewz 41.0
+RSLOOKS viewangle 0.0 viewpitch 0.0 camera DoomPlayer
+Received signal 15, shutting down
+                                                                                
+                                                                                
+  ░░░░░░░░░░                                                      ░░░░    ░░░░  
+  ░▒▒░    ░▒                                                      ░▒▒▒    ▒▒▒░  
+   ▓▓░                                                             ▓▓▓░  ░▓▓▓   
+   ▓▓▓▓▓▓▓░  ▓▓▓▓▓▓▓░ ▓▓▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓░   ░▓████▓░  ░▓████▓░   ▓▓▓▓░░▓▓▓▓   
+   ▒▒░       ░▒▒░ ░▒▒ ░▒▒░   ░▒▒░   ░▒▒░░▒▒░ ░▓█░  ░█▓░░▓█░  ░█▓░  ▒▒░▒▒▒▒░▒▒   
+   ░░         ░░░░░░░  ░░░░░  ░░░░░  ░░  ░░░ ▓█░    ░█▓▓█░    ░█▓  ░░ ░░░░ ░░   
+  ░▒▒░       ░▒▒░░▒▒▒ ░▒▒░   ░▒▒░   ░▒▒░░▒▒░ ░▓█░  ░█▓░░▓█░  ░█▓░ ░▒▒░ ░░ ░▒▒░  
+  ▓▓▓▓░      ▓▓▓▓░▓▓░ ▓▓▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓░   ░▓████▓░  ░▓████▓░  ▓▓▓▓░  ░▓▓▓▓  
+                                                                                
+ ─────────────═════════════╦════════════════════════╦═════════════───────────── 
+                           ║   freedoom.github.io   ║                           
+                           ╚════════════════════════╝                           
+          ╔═══════════════════════════════════════════════════════════╗         
+          ║   Freedoom is a free and libre game project for the Doom  ║         
+          ║   engine, made available under the BSD 3-clause licence.  ║         
+          ╚═══════════════════════════════════════════════════════════╝         
+        ╔═══════════════════════════════════════════════════════════════╗       
+        ║   For the full terms of the licence, please see COPYING.txt.  ║       
+        ║   For the full list of contributors, please see CREDITS.txt.  ║       
+        ╚═══════════════════════════════════════════════════════════════╝       
+       ╔═════════════════════════════════════════════════════════════════╗      
+       ║ Development builds can be downloaded at freedoom.soulsphere.org.║      
+       ╚═════════════════════════════════════════════════════════════════╝      
