@@ -27,6 +27,26 @@ class RSQGO_Manager : EventHandler
 	const STAT_PARKED_VT    = 27;    // VisualThinkers drawn by the cosmetic emitter
 	const DEBUG_EVERY = 350;
 
+	// THE ENGINE NEVER CLEARS A PARKED ACTOR'S INTERPOLATION (owner 2026-12-08: "as soon as the gore lands it starts going
+	// bananas", twitching and bouncing in place). p_tick.cpp clears every actor's Prev once a tic with an all-statnum
+	// iterator, but that walk starts at STAT_FIRST_THINKING (dthinker.cpp FThinkerIterator): statnum 26 is never visited.
+	// A piece parked on the tic it landed kept where it was a tic before (81 of 148 parked pieces, up to 15 units off, on
+	// the rig) and the renderer drew it sliding between the two by the tic fraction on every frame, forever. Every park
+	// clears it now (chunks.zs Park, residue.zs, fx.zs). A parked piece a lift, door or 3D floor carries
+	// (MOVEWITHSECTOR) is cleared here while any sector mover runs and on the tic after: WorldTick runs after p_tick.cpp's
+	// clear and before the movers, the engine's own point in the tic, so it rides smoothly and stops clean.
+	bool moversWere;
+	void SweepParked()
+	{
+		let mi = ThinkerIterator.Create('SectorEffect', Thinker.STAT_SECTOREFFECT);
+		bool movers = mi.Next() != null;
+		if (!movers && !moversWere) return;
+		moversWere = movers;
+		let it = ThinkerIterator.Create('Actor', STAT_PARKED_ACTOR);
+		Actor a;
+		while (a = Actor(it.Next())) a.ClearInterpolation();
+	}
+
 	transient RSQGO_Data data;
 	transient CVar cvOn;
 	transient RSQGO_Gibs gibs;      // phase 3 (chunks.zs): the chunk takeover table and the ring
@@ -198,6 +218,7 @@ class RSQGO_Manager : EventHandler
 	override void WorldTick()
 	{
 		if (!prebuilt) Prebuild();  // the first tic after a load (see Prebuild)
+		SweepParked();              // parked actors on a moving floor (see SweepParked)
 		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save

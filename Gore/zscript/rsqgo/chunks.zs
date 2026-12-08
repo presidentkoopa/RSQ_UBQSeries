@@ -499,7 +499,11 @@ class RSQGO_GibRing : Thinker
 		// A gravity piece without MOVEWITHSECTOR must keep ticking: a floor that lowers 9+ units a tic (or instantly)
 		// leaves it to gravity in Tick (PIT_FloorDrop), and BD's gib falls. It still joins the ring (budget, recycling);
 		// its Tick returns at once while parked. Ceiling-stuck pieces are NOGRAVITY and sleep.
-		if (a.bNoGravity || a.bMoveWithSector) a.ChangeStatNum(RSQGO_Manager.STAT_PARKED_ACTOR);
+		if (a.bNoGravity || a.bMoveWithSector)
+		{
+			a.ClearInterpolation();   // (2026-12-08) clear before parking: the engine never clears a parked actor's interpolation (manager.zs SweepParked)
+			a.ChangeStatNum(RSQGO_Manager.STAT_PARKED_ACTOR);
+		}
 		serial++;
 		a.parkSerial = serial;
 		if (a.gKind == RSQGO_Chunk.KIND_CASING)

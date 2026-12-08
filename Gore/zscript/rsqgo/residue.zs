@@ -10,8 +10,9 @@
 //
 // WHAT IT DOES INSTEAD.
 //   - Spots, pools, footprints and ceiling spots are still one actor each (BD's md3 flats need an actor), but
-//     +NOBLOCKMAP and PARKED in statnum 26: never ticked, still drawn, still carried by lifts (MOVEWITHSECTOR); the
-//     engine clears every actor's interpolation each tic (p_tick.cpp), parked ones included.
+//     +NOBLOCKMAP and PARKED in statnum 26: never ticked, still drawn, still carried by lifts (MOVEWITHSECTOR). The
+//     engine does NOT clear a parked actor's interpolation (its all-statnum walk starts at 32): each park clears it, and
+//     manager.zs SweepParked does while a sector mover runs (2026-12-08).
 //   - THE MERGE GRID: a 64-unit cell hash per layer (floor, ceiling). A new spot that lies inside an existing spot of
 //     its colour on the same floor (+-2) adds nothing; one near the centre of a spot of its own class grows that spot
 //     (by area, up to GROW_MAX) instead of adding an actor. Pools and footprints never merge (one pool per body, every
@@ -429,6 +430,7 @@ class RSQGO_ResidueRings : Thinker
 	{
 		if (!a || !a.zoneEar) return false;
 		a.vel = (0, 0, 0);
+		a.ClearInterpolation();   // (2026-12-08) clear before parking: the engine never clears a parked actor's interpolation (manager.zs SweepParked)
 		a.ChangeStatNum(STAT_PARKED);
 		return true;
 	}
@@ -552,6 +554,7 @@ class RSQGO_ResidueRings : Thinker
 		}
 		a.vel = (0, 0, 0);
 		a.SetOrigin(p, false);
+		a.ClearInterpolation();   // (2026-12-08) clear before parking: the engine never clears a parked actor's interpolation (manager.zs SweepParked)
 		int s = NewSlot(a, c, 0, p, d.cCoverLo[c], d.cScale[c]);
 		a.ChangeStatNum(STAT_PARKED);
 		Schedule(s, now, d.cShowT[c]);
@@ -591,6 +594,7 @@ class RSQGO_ResidueRings : Thinker
 		}
 		a.vel = (0, 0, 0);
 		a.SetOrigin(p, false);
+		a.ClearInterpolation();   // (2026-12-08) clear before parking: the engine never clears a parked actor's interpolation (manager.zs SweepParked)
 		int s = NewSlot(a, c, 1, p, d.cCoverLo[c], d.cScale[c]);
 		a.ChangeStatNum(STAT_PARKED);
 		Schedule(s, now, d.cShowT[c]);
@@ -1843,6 +1847,7 @@ class RSQGO_ResProbe : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
+		ClearInterpolation();   // (2026-12-08) clear before parking: the engine never clears a parked actor's interpolation (manager.zs SweepParked)
 		ChangeStatNum(RSQGO_ResidueRings.STAT_PARKED);
 	}
 }

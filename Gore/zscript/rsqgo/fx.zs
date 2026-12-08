@@ -693,6 +693,7 @@ class RSQFX_Mark : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
+		ClearInterpolation();   // (2026-12-08) clear before parking: the engine never clears a parked actor's interpolation (manager.zs SweepParked)
 		ChangeStatNum(RSQGO_Manager.STAT_PARKED_ACTOR);
 	}
 }
@@ -725,6 +726,7 @@ class RSQFX_Probe : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
+		ClearInterpolation();   // (2026-12-08) clear before parking: the engine never clears a parked actor's interpolation (manager.zs SweepParked)
 		ChangeStatNum(RSQGO_Manager.STAT_PARKED_ACTOR);
 	}
 }
