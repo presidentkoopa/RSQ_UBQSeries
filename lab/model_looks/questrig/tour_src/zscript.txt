@@ -1,0 +1,84 @@
+version "4.10"
+#include "rows.zs"
+
+// RSQT_Tour: a hands-free tour of the model looks lab. Test only, never ships.
+// Every rsqt_secs seconds it moves on and prints what you are looking at. No console needed.
+class RSQT_Tour : StaticEventHandler
+{
+	int step, t;
+
+	static const string TITLES[] = {
+		"",
+		"SHADERS 1 of 4\nrim glow - energy scroll - dissolve - hologram",
+		"SHADERS 2 of 4\nhit flash - tier pulse - chrome - overheat",
+		"SHADERS 3 of 4\ngold shimmer - toon - glitch - plasma veins",
+		"SHADERS 4 of 4\nfrost - hex shield - iridescent - plain (no shader)",
+		"SHADER DEMOS\nflash dummy - dissolve loop - heat levels",
+		"OUTLINE SHELLS\nplain - black toon line - gold glow line - crystal",
+		"HIT FLASH\nwhite skin - stencil white - colourise",
+		"TIER AURAS\ntranslation + pulse light + aura shell",
+		"DEATHS\ndissolve (left) and shatter (right)",
+		"RECOLOURS\npaletted skins vs truecolor skins",
+		"POWER-UP GUN\nlevels 1 to 4 side by side",
+		"POWER-UP GUN\none gun levelling up",
+		"DISSOLVE STEPS\nall six steps side by side"
+	};
+	static const int SCENES[] = { 0, 99, 99, 99, 99, 99, 1, 2, 3, 4, 5, 6, 7, 9 };
+
+	int Secs() { int s = CVar.GetCVar('rsqt_secs', players[consoleplayer]).GetInt(); return s < 3 ? 3 : s; }
+
+	override void WorldLoaded(WorldEvent e) { t = 0; }
+
+	override void WorldTick()
+	{
+		t++;
+		if (step == 0) { if (t == 105) Advance(); return; }
+		if (t == 20) DoStep();
+		if (t == 20 + 105) DoStep();	// say it again, in case the first print was missed
+		if (t >= Secs() * 35) Advance();
+	}
+
+	void Advance()
+	{
+		step++;
+		if (step > 13) step = 1;
+		t = 0;
+		let cv = CVar.FindCVar('rs_demo');
+		int want = SCENES[step];
+		if (cv && (want != 99 || cv.GetInt() != 99))
+		{
+			cv.SetInt(want);
+			level.ChangeLevel(level.MapName, 0, CHANGELEVEL_NOINTERMISSION);
+		}
+	}
+
+	void DoStep()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		if (t == 20 + 105) { mo.A_Print(TITLES[step], 6); return; }
+		if (step <= 5)
+		{
+			let it = ThinkerIterator.Create('RSLookBase');
+			Actor a;
+			while (a = Actor(it.Next())) a.Destroy();
+		}
+		if (step >= 1 && step <= 4)
+		{
+			Name rows[] = { 'RSQT_Row1', 'RSQT_Row2', 'RSQT_Row3', 'RSQT_Row4' };
+			mo.Spawn(rows[step - 1], mo.Pos, ALLOW_REPLACE).angle = mo.angle;
+		}
+		else if (step == 5)
+		{
+			Name demos[] = { 'RSLookFlashDummy', 'RSLookDissolveDemo', 'RSLookHeatDemo' };
+			for (int i = 0; i < 3; i++)
+			{
+				double side = (i - 1) * 50.0;
+				vector3 p = mo.Vec3Offset(cos(mo.angle) * 110 + sin(mo.angle) * side, sin(mo.angle) * 110 - cos(mo.angle) * side, 0);
+				let d = mo.Spawn(demos[i], p, ALLOW_REPLACE);
+				if (d) d.angle = mo.angle + 180;
+			}
+		}
+		mo.A_Print(TITLES[step], 6);
+	}
+}

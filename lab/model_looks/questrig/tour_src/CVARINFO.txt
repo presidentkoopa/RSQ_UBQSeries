@@ -1,0 +1,1 @@
+user int rsqt_secs = 30;	// seconds per stop of the model-looks tour

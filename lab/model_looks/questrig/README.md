@@ -18,3 +18,7 @@ QZ_RES=480 QZ_DUMP_EVERY=70 QZ_DUMP_DIR=/tmp/shots EGL_PLATFORM=surfaceless LIBG
   ./qz -iwad freedoom2.wad -file <riglab/RS_ModelLooksDemo.pk3> <shaders/RS_ModelLooksShaders.pk3> <questrig/rsqt_rows.pk3> \
   -nosound -warp 1 +rs_demo 99 "+wait 80; screenblocks 12; summon RSQT_Row1; wait 350; quit"
 ```
+
+## Hands-free tour (for the headset)
+
+`rsqt_tour.pk3` (source in `tour_src/`) moves through 13 stops by itself, every `rsqt_secs` seconds (30 by default), and prints what you are looking at: the 15 shaders four at a time, the shader demos, then the demo mod's scenes. Proven on the QuestRig (every stop builds, it loops). `MODEL_LOOKS_QZD_VR_test.bat` launches it on the owner's QuestZDoom 17.3 in VR.
