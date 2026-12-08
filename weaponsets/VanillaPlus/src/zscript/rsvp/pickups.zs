@@ -17,6 +17,9 @@ class RSVP_PairPickup : Inventory abstract
 	int           ammoGive;
 	String        plusGuns;		// Vanilla+'s guns on this pickup, in the order they are handed out (class names, commas)
 	String        gotMessage;	// what this pickup just gave, for PickupMessage
+	String        swapGun;		// Vanilla+: the gun this one rolled to hand out first (the Gun Swaps menu; RSVP_Swaps)
+	RSVP_FloorGun floorGun;		// its 3D look (below)
+	int           age;			// tics on the floor (Clear Dropped Guns)
 
 	property Gun: mainGun;
 	property AmmoType: ammoType;
@@ -27,6 +30,41 @@ class RSVP_PairPickup : Inventory abstract
 	{
 		Inventory.PickupSound "misc/w_pkup";
 		+WEAPONSPAWN
+	}
+
+	// THE SWAP ROLL, once, when it appears: each of its kind's swaps in turn (menu %, server cvars: every machine agrees)
+	bool rolled;
+	void RollSwap()
+	{
+		if (rolled)
+			return;
+		rolled = true;
+		Array<String> cvars, guns;
+		RSVP_Swaps.Of(GetClassName(), cvars, guns);
+		for (int i = 0; i < cvars.Size() && swapGun == ""; i++)
+		{
+			let cv = CVar.FindCVar(cvars[i]);
+			int pc = cv ? cv.GetInt() : 0;
+			if (pc > 0 && random[RSVPSwap](1, 100) <= pc && Object.FindClass(guns[i], 'Weapon'))
+				swapGun = guns[i];
+		}
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		RollSwap();
+		// its 3D look: one per pickup on every machine (only how it looks differs per viewer)
+		floorGun = RSVP_FloorGun(Spawn('RSVP_FloorGun', Pos, NO_REPLACE));
+		if (floorGun)
+			floorGun.bInvisible = true;
+	}
+
+	override void OnDestroy()
+	{
+		if (floorGun)
+			floorGun.Destroy();
+		Super.OnDestroy();
 	}
 
 	// Weapon.ShouldStay, word for word
@@ -106,7 +144,11 @@ class RSVP_PairPickup : Inventory abstract
 			}
 		}
 		if (!stay)
+		{
+			if (floorGun)
+				floorGun.bInvisible = true;
 			GoAwayAndDie();
+		}
 		return true;
 	}
 
@@ -117,32 +159,112 @@ class RSVP_PairPickup : Inventory abstract
 
 	// VANILLA+ ON THE FLOOR (RS_VR_Weapons, the owner 09-15: Doom's pickups show "the sprite of the Vanilla+ gun they'll
 	// hand you next"). For the player this machine views only: a Vanilla+ player sees the next gun on this pickup's
-	// list in that gun's pickup sprite (TEXTURES.vp_pickups); anyone else sees Doom's. Only the look (picnum): what a
-	// touch gives is still TryPickup's, from the toucher.
+	// list, anyone else Doom's gun. Only the look: what a touch gives is still TryPickup's, from the toucher.
+	// 3D PICKUPS (owner 2026-12-08: "we need 3d in world pickups, smaller models scaled down, fade them in a radius around
+	// the player"): within rsvp_pickup3d_range of your eyes the gun is its own mesh, turning (RSVP_FloorGun, one frame a
+	// gun: RSVP_FloorLook), at rsvp_pickup3d_size % of its in-hand size; over the range's last quarter it fades into the
+	// flat sprite, and past it only the sprite is drawn (no model cost far away).
 	transient int lookTics;
+	transient Class<Weapon> lookGun;
+	transient TextureID flatLook;
+	transient bool on3d;
+	transient int range3d, size3d;
 	override void Tick()
 	{
 		Super.Tick();
-		if (--lookTics > 0)
-			return;
-		lookTics = 8;
-		TextureID look;
-		look.SetInvalid();
+		age++;
+		// CLEAR DROPPED GUNS (server cvar, so every machine agrees): a gun a monster dropped fades and goes
+		int clr = rsvp_dropped_clear;
+		if (bDropped && clr > 0 && bSpecial && !bInvisible)
+		{
+			int left = clr * TICRATE - age;
+			if (left <= 0)
+			{
+				Destroy();
+				return;
+			}
+			if (left < 70)
+			{
+				A_SetRenderStyle(left / 70.0, STYLE_Translucent);
+				if (floorGun) floorGun.Alpha = min(floorGun.Alpha, left / 70.0);
+			}
+		}
+		if (--lookTics <= 0)
+		{
+			lookTics = 8;
+			ChooseLook();
+		}
+		DrawLook();
+	}
+
+	// which gun this machine's player is shown (every 8 tics)
+	void ChooseLook()
+	{
+		// this machine's player's own settings (user cvars)
+		let pl = players[consoleplayer];
+		let c1 = CVar.GetCVar('rsvp_pickup3d', pl), c2 = CVar.GetCVar('rsvp_pickup3d_range', pl), c3 = CVar.GetCVar('rsvp_pickup3d_size', pl);
+		on3d = c1 ? c1.GetBool() : true;
+		range3d = c2 ? c2.GetInt() : 512;
+		size3d = c3 ? c3.GetInt() : 75;
+		lookGun = null;
+		flatLook.SetInvalid();
 		let viewer = players[consoleplayer].mo;
 		if (viewer && plusGuns != "" && SetOf(viewer) == 1)
 		{
 			Array<Class<Weapon> > guns;
 			PlusList(guns);
-			Class<Weapon> show = null;
-			for (int i = 0; i < guns.Size() && !show; i++)
+			for (int i = 0; i < guns.Size() && !lookGun; i++)
 				if (!viewer.FindInventory(guns[i]))
-					show = guns[i];
-			if (!show && guns.Size() > 0)
-				show = guns[0];
-			if (show)
-				look = TexMan.CheckForTexture(RSVP_PlusLook.Sprite(show.GetClassName()), TexMan.Type_Sprite);
+					lookGun = guns[i];
+			if (!lookGun && guns.Size() > 0)
+				lookGun = guns[0];
+			if (lookGun)
+				flatLook = TexMan.CheckForTexture(RSVP_PlusLook.Sprite(lookGun.GetClassName()), TexMan.Type_Sprite);
 		}
-		picnum = look;
+		else
+			lookGun = mainGun;
+	}
+
+	void DrawLook()
+	{
+		double near = 0;	// 1 all 3D, 0 all sprite
+		int spr = -1, fr = 0;
+		let cam = players[consoleplayer].camera;
+		if (on3d && lookGun && cam && bSpecial && !bInvisible && floorGun)
+		{
+			[spr, fr] = RSVP_FloorLook.Of(lookGun.GetClassName());
+			if (spr >= 0)
+			{
+				double r = max(64, range3d);
+				double d = Distance3D(cam);
+				near = clamp((r - d) / (r * 0.25), 0.0, 1.0);
+			}
+		}
+		if (floorGun)
+		{
+			if (near > 0)
+			{
+				if (floorGun.Pos != Pos) floorGun.SetOrigin(Pos, true);
+				floorGun.sprite = GetSpriteIndex(spr == 0 ? 'RVFG' : 'RVFH');
+				floorGun.frame = fr;
+				double sz = clamp(size3d, 30, 100) / 100.0;
+				floorGun.Scale = (sz, sz);
+				floorGun.bInvisible = false;
+				double a = near * (Alpha < 1 && GetRenderStyle() == STYLE_Translucent ? Alpha : 1.0);
+				floorGun.A_SetRenderStyle(a, a >= 1 ? STYLE_Normal : STYLE_Translucent);
+			}
+			else
+				floorGun.bInvisible = true;
+		}
+		// the flat sprite: all of it far, none of it near, crossfaded between
+		if (near >= 1)
+			picnum = TexMan.CheckForTexture("RVCLA0", TexMan.Type_Sprite);
+		else
+		{
+			picnum = flatLook;
+			if (!(bDropped && rsvp_dropped_clear > 0 && rsvp_dropped_clear * TICRATE - age < 70))
+				A_SetRenderStyle(1 - near, near > 0 ? STYLE_Translucent : STYLE_Normal);
+		}
 	}
 
 	// which set a player plays: its class says (players.zs); any other player (another mod's class) is Vanilla
@@ -156,7 +278,10 @@ class RSVP_PairPickup : Inventory abstract
 	void PlusList(out Array<Class<Weapon> > guns)
 	{
 		guns.Clear();
+		RollSwap();		// a pickup touched the tic it appears has not had its first think yet
 		String list = plusGuns;
+		if (swapGun != "")
+			list = swapGun .. "," .. list;	// the rolled swap first (a gun named twice is simply skipped the second time)
 		list.Replace(" ", "");
 		Array<String> names;
 		list.Split(names, ",");
@@ -309,4 +434,15 @@ class RSVP_PickupBFG9000 : RSVP_PairPickup
 		Inventory.PickupMessage "$GOTBFG9000";
 	}
 	States { Spawn: BFUG A -1; Stop; }
+}
+
+// a pickup's 3D look (RSVP_PairPickup.DrawLook): nothing but a model, one frame a gun (MODELDEF RSVP_FloorGun, tools/build.py)
+class RSVP_FloorGun : Actor
+{
+	Default
+	{
+		+NOINTERACTION; +NOBLOCKMAP; +NOGRAVITY; +DONTSPLASH; +NOTONAUTOMAP;
+		Radius 1; Height 1;
+	}
+	States { Spawn: RVFG A -1; Stop; }
 }

@@ -65,6 +65,20 @@ LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 FIST = ('RSVP_Fist', 'RVFS', 'fbx_oh_free_R.md3', 'fbx_hand.png', 1)
 
 REPORT = []
+# THE 3D PICKUPS (pickups.zs RSVP_FloorGun): every gun's floor model, one RSVP_FloorGun frame each (sprites RVFG A-Z, RVFH
+# A-Z), in the order made: (class, sprite, letter)
+FLOOR = []
+def floor_frame(cls):
+    k = len(FLOOR); spr = ('RVFG', 'RVFH')[k // 26]; let = LETTERS[k % 26]
+    FLOOR.append((cls, spr, let)); return spr, let
+def floor_block(dst, mesh, skin, q, md3frame, spr, let, hide=(), n=0):
+    """the gun on the floor at its in-hand size (RS: a HUD Scale x 0.347 is the same size in the world), turning; the
+    actor's Scale (rsvp_pickup3d_size) makes it smaller"""
+    w = 0.347 * abs(q[1])
+    L = ['Model RSVP_FloorGun', '{', '\tPath "%s"' % dst, '\tModel 0 "%s"' % mesh]
+    L += ['\tSurfaceSkin 0 %d "%s"' % (k, 'rsvp_clear.png' if k in hide else skin) for k in range(n)] if hide else ['\tSkin 0 "%s"' % skin]
+    return L + ['\tScale %.4f %.4f %.4f' % (w * (1 if q[0] > 0 else -1), w, w), '\tZOffset 6', '\tRotating', '\tRotation-Speed 0.6',
+                '\tFrameIndex %s %s 0 %d' % (spr, let, md3frame), '}', '']
 def note(*a): REPORT.append(' '.join(str(x) for x in a))
 def wr(rel, txt):
     p = os.path.join(TREE, rel); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='latin-1').write(txt)
@@ -119,6 +133,10 @@ def main(want_pk3):
         md += ['Model %s' % cls, '{', '\tPath "%s"' % dst, '\tModel 0 "%s"' % mesh, '\tSkin 0 "%s"' % skin,
                '\tScale %.4f %.4f %.4f' % q, '\tNoInterpolation' if frames == '*' else '']
         md += ['\tFrameIndex %s %s 0 %d' % (spr, f, n) for f, n in fi] + ['}', '']
+        if cls != 'RSVP_Fist':
+            fs, fl_ = floor_frame(cls)
+            open(os.path.join(TREE, dst, 'rsvp_clear.png'), 'wb').write(png)
+            md += floor_block(dst, mesh, skin, q, 0, fs, fl_)
         os.makedirs(os.path.join(TREE, 'sprites/rsvp'), exist_ok=True)
         for f in used: open(os.path.join(TREE, 'sprites/rsvp/%s%s0.png' % (spr, f)), 'wb').write(png)
         note('%-20s %s  scale %s  mesh moved %s md3 units  frames %s' % (cls, mesh, '%.3f %.3f %.3f' % q, '%.3f %.3f %.3f' % tuple(got), ''.join(used)))
@@ -290,6 +308,8 @@ def plus_guns(png):
         w = 0.347 * abs(q[1])	# on the floor at its in-hand size (RS: a HUD Scale x 0.347 is the same size in the world)
         md += ['Model %s' % cls, '{', '\tPath "%s"' % dst, '\tModel 0 "gun.md3"', '\tSkin 0 "%s"' % sk,
                '\tScale %.4f %.4f %.4f' % (w * (1 if q[0] > 0 else -1), w, w), '\tZOffset 6', '\tRotating', '\tRotation-Speed 0.6', '\tFrameIndex RVGP A 0 0', '}', '']
+        fs, fl_ = floor_frame(cls)
+        md += floor_block(dst, 'gun.md3', sk, q, 0, fs, fl_, always, n)
         # the class
         mg = '%sMag' % cls
         if g['cap'] > 0:
@@ -341,7 +361,15 @@ def plus_guns(png):
           ['\t\tPlayer.WeaponSlot %d, %s;' % (k, ', '.join('"%s"' % c for c in v)) for k, v in sorted(slots.items())] + ['\t}', '}', '']
     zs += ['// each Vanilla+ gun\'s look on the floor (RS TEXTURES.vp_pickups, or Doom\'s nearest pickup sprite)', 'class RSVP_PlusLook abstract', '{',
            '\tstatic String Sprite(Name n)', '\t{'] + ["\t\tif (n == '%s') return \"%s\";" % (c, s_) for c, s_ in plus.LOOK.items()] + ['\t\treturn "";', '\t}', '}', '']
+    zs += ['// each gun\'s frame of RSVP_FloorGun (pickups.zs: the 3D pickups): sprite RVFG / RVFH, frame', 'class RSVP_FloorLook abstract', '{',
+           '\tstatic int, int Of(Name n)', '\t{'] + ["\t\tif (n == '%s') return %d, %d;" % (c, ('RVFG', 'RVFH').index(sp), LETTERS.index(le)) for c, sp, le in FLOOR] + \
+          ['\t\treturn -1, 0;', '\t}', '}', '']
+    zs += ['// the Vanilla+ swaps (menu: Pickups): a pickup of this kind rolls, when it appears, to hand out this gun first', 'class RSVP_Swaps abstract', '{',
+           '\tstatic void Of(Name pickup, out Array<String> cvars, out Array<String> guns)', '\t{', '\t\tcvars.Clear(); guns.Clear();'] + \
+          ["\t\tif (pickup == '%s') { cvars.Push(\"%s\"); guns.Push(\"%s\"); }" % (pc, cv, gn) for pc, gn, cv, lab in plus.SWAPS] + ['\t}', '}', '']
     wr('zscript/rsvp/plusguns.gen.zs', '\n'.join(zs))
+    for c, sp, le in FLOOR: open(os.path.join(TREE, 'sprites/rsvp/%s%s0.png' % (sp, le)), 'wb').write(png)
+    open(os.path.join(TREE, 'sprites/rsvp/RVCLA0.png'), 'wb').write(png)
     wr('MODELDEF.rsvpplus', '\n'.join(md))
     os.makedirs(os.path.join(TREE, 'sprites/rsvp'), exist_ok=True)
     for f in ('RVGNA0', 'RVGNB0', 'RVGNC0', 'RVGPA0', 'RVGLA0'):
@@ -517,10 +545,10 @@ def wire(png):
     note('model-only frames given a transparent image: %d' % made)
     # lumps
     D_on = ['user bool rsq_dual_%d = %s;\t// dual %s' % (k, 'true' if d[4] else 'false', d[3]) for k, d in enumerate(D)]
-    wr('CVARINFO.rsq', open(os.path.join(TREE, 'CVARINFO.rsq'), encoding='latin-1').read() + '\n// Vanilla+ dual wield, per gun (RSQ_DualOptions)\n' + '\n'.join(D_on) + '\n\n' + CVARS)
+    wr('CVARINFO.rsq', open(os.path.join(TREE, 'CVARINFO.rsq'), encoding='latin-1').read() + '\n// Vanilla+ dual wield, per gun (RSQ_DualOptions)\n' + '\n'.join(D_on) + '\n\n' + CVARS.replace('%SWAPCVARS%', '\n'.join('server int %s = 0;\t// %s, %% of pickups (Vanilla+)' % (cv, lab) for pc, gn, cv, lab in plus.SWAPS)))
     wr('KEYCONF.rsvp', 'addkeysection "Vanilla+" rsvpkeys\naddmenukey "Dual Wield" rsq_dualkey\nalias rsq_dualkey "netevent rsq_dual"\n'
        'alias rsvpb_gn_quickthrow "netevent rsvpb_gn_quick"\naddmenukey "Quick Grenade" rsvpb_gn_quickthrow\n')
-    wr('MENUDEF.rsvp', MENU.replace('%DUAL%', '\n'.join('\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[3], k) for k, d in enumerate(D))).replace('%VERSION%', VERSION))
+    wr('MENUDEF.rsvp', MENU.replace('%DUAL%', '\n'.join('\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[3], k) for k, d in enumerate(D))).replace('%VERSION%', VERSION).replace('%SWAPMENU%', '\n'.join('\tSlider "%s", "%s", 0, 100, 25, 0' % (lab, cv) for pc, gn, cv, lab in plus.SWAPS)))
     # MAPINFO: the classes, and every handler (WoS's order, RSQ_Switch last; ours ahead of it)
     hs = [h for h in handlers if h != 'RSQ_Switch'] + ['RSVP_Handler', 'RSQ_Switch']
     wr('MAPINFO.rsvp', 'gameinfo\n{\n\tPlayerClasses = "RSVP_PlayerVanilla", "RSVP_PlayerPlus"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in hs))
@@ -602,6 +630,11 @@ class RSVP_SawCutRev : RSVP_SawCut { Default { DamageFunction (4 * random(1, 10)
 """
 
 CVARS = """// Vanilla+ (tools/build.py)
+user bool rsvp_pickup3d = true;		// the guns on the floor as 3D models near you (pickups.zs)
+user int rsvp_pickup3d_range = 512;	// how near: map units (the last quarter fades to the flat sprite)
+user int rsvp_pickup3d_size = 75;	// % of the gun's in-hand size
+server int rsvp_dropped_clear = 0;	// seconds a gun a monster dropped stays before it fades away (0 never)
+%SWAPCVARS%
 server bool rsvp_vanilla_unlock = false;	// Vanilla: a new pull fires at once, Doom's wind-up and recovery cut short (players.zs)
 """
 
@@ -678,6 +711,13 @@ OptionMenu "RSQ_Options"
 	Option "Remove HUD Ammo", "rsq_hud_noammo", "OnOff"
 	Option "Remove HUD Health", "rsq_hud_nohp", "OnOff"
 	StaticText " "
+	StaticText "Pickups", 1
+	Option "3D Pickups", "rsvp_pickup3d", "OnOff"
+	Option "3D Pickup Range", "rsvp_pickup3d_range", "RSVP_Range3D"
+	Slider "3D Pickup Size %", "rsvp_pickup3d_size", 30, 100, 5, 0
+	Option "Clear Dropped Guns", "rsvp_dropped_clear", "RSVP_DropClear"
+	Submenu "Vanilla+ Gun Swaps", "RSVP_SwapOptions"
+	StaticText " "
 	StaticText "Vanilla", 1
 	Option "Unlock Fire Rates", "rsvp_vanilla_unlock", "OnOff"
 	StaticText "Every new trigger pull fires at once; holding keeps Doom's rate.", 1
@@ -717,6 +757,28 @@ OptionMenu "RSQ_Options"
 	Submenu "Dual Wield", "RSQ_DualOptions"
 	StaticText " "
 	Submenu "Test and Debug", "RSR_Debug"
+}
+OptionValue "RSVP_Range3D"
+{
+	256, "Near (7 m)"
+	512, "Medium (15 m)"
+	768, "Far (22 m)"
+	1024, "Farthest (30 m)"
+}
+OptionValue "RSVP_DropClear"
+{
+	0, "Never"
+	30, "After 30 s"
+	60, "After 1 min"
+	120, "After 2 min"
+}
+OptionMenu "RSVP_SwapOptions"
+{
+	Title "VANILLA+ GUN SWAPS"
+	StaticText "How often a gun on the map is the other one, in Vanilla+.", 1
+	StaticText "0 never, 100 always. Rolled when the pickup appears.", 1
+	StaticText " "
+%SWAPMENU%
 }
 OptionMenu "RSQ_DualOptions"
 {

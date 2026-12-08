@@ -98,3 +98,20 @@ START = ['RSVP_Pistolet', 'RSVP_Fist']
 # rifle's the plasma and the blue plasma; owner 2026-12-08: "blue pistol is offhand version of pistol"): the gun's off-hand
 # version (RSQ_Off_<gun>) is drawn as this RS_VR_Weapons prop; numbers are the gun's
 OFFLOOK = {'RSVP_Pistolet': 'PistoletBlue', 'RSVP_PlasmaPlus': 'PlasmaRifleBlue'}
+
+# THE SWAPS (owner 2026-12-08 02:14: "options for vanilla+ to allows machinegun to replace chaingun, railgun to replace
+# plasma, unmaker to replace bfg, flamethrower to replace chainsaw, what else? flat or %"): a % slider each. A pickup of
+# that kind rolls when it appears; on a hit it hands that gun out first (then its own list). (pickup, gun, cvar, menu label)
+SWAPS = [
+    ('RSVP_PickupChainsaw', 'RSVP_Flamer', 'rsvp_swap_saw_flamer', 'Chainsaw -> Flame Cannon'),
+    ('RSVP_PickupShotgun', 'RSVP_ColaRevolver', 'rsvp_swap_sg_cola', 'Shotgun -> Cola Revolver'),
+    ('RSVP_PickupShotgun', 'RSVP_Tec9', 'rsvp_swap_sg_tec9', 'Shotgun -> Tec9'),
+    ('RSVP_PickupSuperShotgun', 'RSVP_QuadSuper', 'rsvp_swap_ssg_quad', 'Super Shotgun -> Quad Super'),
+    ('RSVP_PickupChaingun', 'RSVP_MachineGun', 'rsvp_swap_cg_mg', 'Chaingun -> Machine Gun'),
+    ('RSVP_PickupChaingun', 'RSVP_M16', 'rsvp_swap_cg_m16', 'Chaingun -> M16'),
+    ('RSVP_PickupPlasmaRifle', 'RSVP_Railgun', 'rsvp_swap_pl_rail', 'Plasma Rifle -> Railgun'),
+    ('RSVP_PickupPlasmaRifle', 'RSVP_Bolter', 'rsvp_swap_pl_bolter', 'Plasma Rifle -> Bolter'),
+    ('RSVP_PickupPlasmaRifle', 'RSVP_Flamer', 'rsvp_swap_pl_flamer', 'Plasma Rifle -> Flame Cannon'),
+    ('RSVP_PickupBFG9000', 'RSVP_Unmaker', 'rsvp_swap_bfg_unmaker', 'BFG -> Unmaker'),
+    ('RSVP_PickupBFG9000', 'RSVP_BFGRifle', 'rsvp_swap_bfg_rifle', 'BFG -> BFG Rifle'),
+]
