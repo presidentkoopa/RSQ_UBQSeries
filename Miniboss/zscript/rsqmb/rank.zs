@@ -16,7 +16,8 @@
 //   IT RISES        a kill (RANK_KILL), more in a chain of kills (RANK_CHAIN a step, up to RANK_CHAIN_MAX steps); every
 //                   RANK_CALM_SECS in a fight-free combat (a monster after you within 1536) without being hurt (RANK_CALM);
 //                   a Boss won: one colour up from Rank's colour, never below the colour the map stands at (tierup.zs
-//                   TierUpNow); won without being hurt in that fight: RANK_CLEAN more.
+//                   TierUpNow); won without being hurt in that fight: RANK_CLEAN more; out of DOWN: a REVIVE gives back
+//                   what going DOWN cost (RANK_REVIVE), the DOWN's first REVENGE adds RANK_REVENGE (RankComeback).
 //   IT FALLS        heavy damage: RANK_HEAVY_FRAC of your health in RANK_HEAVY_SECS (RANK_HEAVY, then once each
 //                   RANK_HEAVY_SECS); going DOWN (RSQ SlowMo "down", by name: RANK_DOWN); a Score life lost (RSQ Score's
 //                   "rank.life" 0: Rank Down per Life, once; LUCKY's life costs none, 2026-11-27); dying (RANK_DEATH: a
@@ -63,6 +64,8 @@ extend class RSQMB_Handler
 	const RANK_HEAVY_SECS = 3;
 	const RANK_DOWN = 3.0;
 	const RANK_DEATH = 6.0;
+	const RANK_REVIVE = 3.0;        // getting up from DOWN gives back what going DOWN cost (owner 2026-12-07 20:19)
+	const RANK_REVENGE = 2.0;       // the DOWN's first REVENGE (its target killed by you): this much more, once a DOWN
 	const DIR_HOT = 0.7;
 	const DIR_COAST = 0.15;
 	const DIR_RELAX_MMC = 255;
@@ -94,6 +97,7 @@ extend class RSQMB_Handler
 	transient Array<int> rkHitAt;   // recent damage to players: tic, amount (pairs), for heavy damage
 	transient int rkHeavyAt;
 	transient bool rkWasDown[MAXPLAYERS];
+	transient bool rkRevenged[MAXPLAYERS];   // this DOWN's REVENGE has paid (RankComeback)
 	transient bool rkFightHurt;     // a player was hurt during the fight running now (the clean win)
 	transient bool rkWasBusy;
 	transient int rkPendTier;       // a World Tier change waiting for the fight to end (0: none)
@@ -332,6 +336,21 @@ extend class RSQMB_Handler
 		RankSet(r + d * clamp(CF('rsqmb_rank_speed', 1.0), 0.0, 4.0), why);
 	}
 
+	// THE COMEBACK (owner 2026-12-07 20:19, "do both right now"): RSQ SlowMo's DOWN tells power.zs RSQMB_RSQDownJoin.
+	// A REVIVE (you got up) gives back RANK_REVIVE, what going DOWN cost; the DOWN's first REVENGE (a target killed by
+	// you) adds RANK_REVENGE once. So a DOWN you fight your way out of ends +2, one you get up from evens out.
+	void RankComeback(int pn, bool revenge)
+	{
+		if (pn < 0 || pn >= MAXPLAYERS) return;
+		if (revenge)
+		{
+			if (rkRevenged[pn]) return;
+			rkRevenged[pn] = true;
+			RankAdd(RANK_REVENGE, "a REVENGE");
+		}
+		else RankAdd(RANK_REVIVE, "a REVIVE");
+	}
+
 	// tierup.zs: a Boss won or lost moved the World Tier one colour; Rank goes with it (into that colour, just past its edge)
 	void RankToTier(int t, bool up)
 	{
@@ -441,7 +460,7 @@ extend class RSQMB_Handler
 		{
 			if (!playeringame[pn] || !players[pn].mo) continue;
 			bool dn = sm && sm.GetInt("down", "", pn) == 1;
-			if (dn && !rkWasDown[pn]) RankAdd(-RANK_DOWN, "went DOWN");
+			if (dn && !rkWasDown[pn]) { RankAdd(-RANK_DOWN, "went DOWN"); rkRevenged[pn] = false; }
 			rkWasDown[pn] = dn;
 			// GONE 2026-11-27: Rank's own check of RSQ Score's "lives" (RANK_LIFE, 4 a life spent outside a fight). Score
 			// reports every life itself ("rank.life", RankLife), so one life cost 12 and LUCKY at the kiosk (Score's

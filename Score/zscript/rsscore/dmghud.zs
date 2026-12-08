@@ -83,7 +83,7 @@ class RS_ScoreDmgReadout ui
 		// ---- the crit chance (Score's own: tracker.zs CritChance, Crit Boost's start and cap, critboost.zs)
 		bool critOn = Bool(pln, "rs_score_dmg_crit", true) && rs_score_crit_enabled;
 		double c = tr.CritChance();
-		double base = clamp(rs_score_crit_random_chance, 0.0, 1.0);
+		double base = RS_ScoreTracker.CritStart();
 		double cap = clamp(rs_score_crit_boost_cap, 0.0, 1.0);
 		if (cap < base) cap = base;
 		if (cap <= 0.0) critOn = false;

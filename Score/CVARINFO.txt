@@ -180,6 +180,9 @@ nosave bool rs_score_gold_log = false;
 //   rs_score_crit_effect         csh_critical_effect        the visual FX (RSQSC_CritFX: 0 none, 3 Sharp Blue Flash ...)
 nosave bool  rs_score_crit_enabled       = true;
 nosave float rs_score_crit_random_chance = 0.15;
+// rs_score_crit_tier_step: added to where the crit chance starts for every colour the World Tier (RSQ Monsters) stands
+// above Common (owner 2026-12-07 20:19): 0.15 at Common, 0.24 at Red. 0 turns it off. tracker.zs CritStart.
+nosave float rs_score_crit_tier_step    = 0.01;
 nosave int   rs_score_crit_colour        = 4;
 nosave float rs_score_crit_factor        = 2.0;
 nosave float rs_score_crit_factor_r      = 2.0;

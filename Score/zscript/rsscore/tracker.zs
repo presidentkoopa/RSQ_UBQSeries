@@ -50,12 +50,23 @@ class RS_ScoreTracker : Inventory
 	// RS_ScoreService "crit.chance" / "crit.chance.set" by name). It starts from rs_score_crit_random_chance (0.15). A
 	// value set here is kept as its distance from that cvar, so the menu's Random Crit Chance still moves it.
 	double critSetTo;        // the chance set (0..1), when critChanceSet (not "critChance": names are case-blind, CritChance() below)
-	double critSeed;         // rs_score_crit_random_chance when it was set
+	double critSeed;         // CritStart() when it was set
 	bool   critChanceSet;
+
+	// WHERE IT STARTS (owner 2026-12-07 20:19): Random Crit Chance, plus rs_score_crit_tier_step (0.01) for every colour
+	// the World Tier stands above Common (RSQ Monsters' rsq_mon_worldtier, by name: without it, nothing added). 15% at
+	// Common, 24% at Red, 27% at White. Crit Boost climbs from here to its cap and a reset comes back here.
+	static clearscope double CritStart()
+	{
+		double b = rs_score_crit_random_chance;
+		let cv = CVar.FindCVar('rsq_mon_worldtier');
+		if (cv) b += clamp(rs_score_crit_tier_step, 0.0, 0.1) * (clamp(cv.GetInt(), 1, 13) - 1);
+		return clamp(b, 0.0, 1.0);
+	}
 
 	clearscope double CritChance() const
 	{
-		double start = rs_score_crit_random_chance;
+		double start = CritStart();
 		double c = critChanceSet ? critSetTo + (start - critSeed) : start;
 		return clamp(c, 0.0, 1.0);
 	}
@@ -63,7 +74,7 @@ class RS_ScoreTracker : Inventory
 	void SetCritChance(double chance)
 	{
 		critSetTo     = clamp(chance, 0.0, 1.0);
-		critSeed      = rs_score_crit_random_chance;
+		critSeed      = CritStart();
 		critChanceSet = true;
 	}
 

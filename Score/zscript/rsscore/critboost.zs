@@ -46,7 +46,7 @@
 class RS_ScoreCritBoost play
 {
 	static bool On() { return rs_score_crit_enabled && rs_score_crit_boost; }
-	static double Base() { return clamp(rs_score_crit_random_chance, 0.0, 1.0); }
+	static double Base() { return RS_ScoreTracker.CritStart(); }
 	static double Cap() { return clamp(rs_score_crit_boost_cap, 0.0, 1.0); }
 
 	static void Note(String s)

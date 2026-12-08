@@ -38,7 +38,7 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill again while your kill chain (Spree, below) is still running | **Crit Boost**: your crit chance rises by 1 in 100 for that kill, up to 40 in 100. The kill that starts a chain adds nothing | Crit Boost: On (default); Chain Kill Boost (default 0.01); Boost Cap (default 0.4) |
 | Shoot a monster in the head, and again with no body or leg hit between (the pellets of one blast count as one shot, a head if any of them was) | **Crit Boost**: your crit chance rises by 2 in 100 for every head shot of the row, the first included, up to 40 in 100 (four in a row from 15 in 100: 23 in 100). A body or leg hit ends the row; a shot that hits nothing does not. Explosions and melee blows are not counted | Crit Boost: On (default); Head Shot Boost (default 0.02); Boost Cap (default 0.4) |
 | Take half your maximum health in damage within 3 s (one hit or several), go DOWN (RSQ SlowMo), lose a Score life, or die | Your crit chance goes back to Crit Chance (default 0.15) and the head-shot row ends. Spending a life on LUCKY at the kiosk does not | Heavy Hit (%) (default 50; 0 turns it off); Heavy Hit Window (s) (default 3) |
-| Raise your crit chance to the cap, or have it put back | With RSQ VisualRewards, a short message low in the view: CRIT CHANCE MAX 40%, or CRIT CHANCE RESET 15% | Boost Messages: On (default) |
+| Raise your crit chance to the cap, or have it put back | With RSQ VisualRewards, a short message low in the view: CRIT CHANCE MAX 40%, or CRIT CHANCE RESET to where it starts (15%, +1% a Monster Tier colour above Common) | Boost Messages: On (default) |
 | Finish a map with a raised crit chance | It is kept on the next map, as the score is; the head-shot row starts again |  |
 | Make a kill that its row calls a big moment | Score asks RSQ SlowMo for a short slow motion: 600 ms at 35 in 100 of full speed, no sooner than 6 s after the last one | Slow Motion: On (default); Cooldown (s) (default 6); RSQ SlowMo |
 | Look up at the top middle of your view | Score: and the total (Across 50, Down 13), the reward bar under it, one Doomguy face for each Score life (10 at most are drawn), and under the bar the bonus rows in three columns: Efficiency on the left, Style and Melee in the middle, Daring and Counterplay on the right | Show Score: On (default); Size (default 150) |
@@ -479,7 +479,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Test and Debug | (page) | The score's position and look, the reward numbers, bonus caps, crit tuning, the roster bonuses and the logs. |
 | Reset All | (button) | Puts every RSQ Score setting back to its default. |
 
-<details><summary>RSQ Score: Test And Debug (63 rows)</summary>
+<details><summary>RSQ Score: Test And Debug (64 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -517,6 +517,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Unknown Head (%) | 80 (50 to 98) | Where an unknown monster's head starts, in percent of its height from the feet. |
 | **Critical Hits** | | |
 | Crit Chance | 0.15 (0.01 to 1) | The chance each player's crit shot starts with. |
+| Crit per Color | 0.01 (0 to 0.05) | Added to the starting crit chance for every color the Monster Tier stands above Common (0.01: 24% at Red). |
 | Crit Colour | Cyan | The colour of a crit shot. |
 | Damage Multiplier | 2 (1 to 10) | The critical blow's damage multiplier. |
 | Stunned Multiplier | 2 (1 to 10) | Every other blow's damage multiplier while the monster is stunned. |

@@ -240,6 +240,8 @@ OptionMenu "RSQSC_Test"
 	StaticText "Critical Hits", 1
 	// tip: The chance each player's crit shot starts with.
 	Slider "Crit Chance", "rs_score_crit_random_chance", 0.01, 1.00, 0.01, 2, "rs_score_crit_enabled"
+	// tip: Added to the starting crit chance for every color the Monster Tier stands above Common (0.01: 24% at Red).
+	Slider "Crit per Color", "rs_score_crit_tier_step", 0.0, 0.05, 0.005, 3, "rs_score_crit_enabled"
 	// tip: The colour of a crit shot.
 	Option "Crit Colour", "rs_score_crit_colour", "RSQSC_CritColours", "rs_score_crit_enabled"
 	// tip: The critical blow's damage multiplier.

@@ -114,8 +114,8 @@ class RSQMB_RSQDownJoin : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request == "down.revenge") { RSQMB_Power.Comeback(intArg, "REVENGE"); return 1; }
-		if (request == "down.up") { RSQMB_Power.Comeback(intArg, "REVIVE"); return 1; }
+		if (request == "down.revenge") { RSQMB_Power.Comeback(intArg, "REVENGE"); let h = RSQMB_Handler.Get(); if (h) h.RankComeback(intArg, true); return 1; }
+		if (request == "down.up") { RSQMB_Power.Comeback(intArg, "REVIVE"); let h = RSQMB_Handler.Get(); if (h) h.RankComeback(intArg, false); return 1; }
 		return 0;
 	}
 }

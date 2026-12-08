@@ -374,7 +374,7 @@ class RS_ScoreCritHandler : StaticEventHandler
 	static clearscope double ChanceOf(Actor pawn)
 	{
 		let tr = pawn ? RS_ScoreTracker(pawn.FindInventory("RS_ScoreTracker")) : null;
-		return tr ? tr.CritChance() : clamp(rs_score_crit_random_chance, 0.0, 1.0);
+		return tr ? tr.CritChance() : RS_ScoreTracker.CritStart();
 	}
 
 	// false: no Score tracker on that pawn (nothing kept)

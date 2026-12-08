@@ -14,9 +14,11 @@ Released with BD22 VR Reloaded 3.0.5.3.
 - 118 smaller fixes across 20 mods: every open item from the 11-27 code reads re-checked against the code.
 - RSQ Optimization on by default; enemy tracers no longer hang in the air or stick in walls.
 - RSQ Score: DMG: and CRIT: above the face. DMG: is your gun's total damage multiplier (tier colour, Comeback, its
-  legendary); CRIT: is your crit chance. Crit Boost: kill chains and head shots raise crit chance from 15% up to 40%;
+  legendary); CRIT: is your crit chance. It starts at 15%, +1% a tier colour above Common (24% at Red; Crit per
+  Color in its options). Crit Boost: kill chains and head shots raise it up to 40%;
   a heavy hit, going DOWN or losing a Score life drops it back. A Score life every 10,000 points.
 - RSQ Miniboss (Boss): the kiosk, Rank that follows your WAD's own map order, your damage +10% a tier colour.
+  Getting up from DOWN gives back the Rank going DOWN cost; a Revenge adds 2 more.
 - RSQ Gun Bonsai VR: 2,000 XP a gun level (XP per Level in its options); sabers, gloves, whip and ShieldSaw count
   as melee (half the XP a level); a faster gauge while a level-up waits.
 - RSQ Grapple: every bite flings you like the original jp_grapple; a quick snap onto a ledge when the fling brings you
