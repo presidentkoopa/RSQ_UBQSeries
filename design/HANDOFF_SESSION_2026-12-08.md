@@ -1,0 +1,30 @@
+# Handoff, session 2026-12-08
+
+Three player-facing fixes went out for the release, plus credits and the MotoCross README.
+
+## Shipped (RSQ_UBQSeries main)
+
+| Commit | What | Proof |
+|---|---|---|
+| `62e9b0972` | **Champions here and there.** RSQ_Miniboss shipped Mikk's stock champion settings (skill-based roll: 28% of monsters on Normal up to 100% on Black Metal, all awake), and LegenDoom mode could not turn on with the built-in LegenDoom Lite (no LEGNDLIB lump). Now: the Lite counts as LegenDoom, defaults are LegenDoom Champions on, Dormant on, Override Chance 0; a one-time `rsqmb_champ_defs_v` moves saved inis over; the LDoom delayer waits 3 s for the Lite's pick. Score and VisualRewards accept the Lite in their dormant tests. | Rig, owner's load order, Maps of Chaos MAP01, old values forced: 152 monsters, 2 champions, both Lite legendaries. |
+| `21da0dff3` | **Landed gore twitched and bounced in place** (Gore Takeover on). QZD clears every actor's `Prev` each tic with an all-statnum iterator that starts at statnum 32 (`dthinker.cpp` FThinkerIterator), so actors Takeover parks in statnum 26 kept a stale `Prev` and were drawn sliding between it and their real spot every frame. Fix: `ClearInterpolation()` at every park site (`chunks.zs`, `residue.zs`, `fx.zs`) and `RSQGO_Manager.SweepParked` while any SectorEffect moves. | Rig: stale parked pieces 81 of 148 (up to 15.4 units) before, 0 of 135 after; settled-gore shimmer 2,653 to 5,425 changed pixels a frame before, 41 to 120 after, Takeover off 48 to 96. |
+| `48954b933`, `31d12f21c`; BD22 VR Reloaded `e79d8c2` | **ShieldSaw flew out on snap turn.** ONE STANDARD THROW measured the hand against the body's yaw of the tic it was read, while the pose could predate the turn: a 45 degree snap read about 13 m/s. `SNAP_DEG` 10 / `SNAP_HOLD` 2 in `tools/core/throw_template.zs`, stamped everywhere; pk3s updated in place (ShieldSaw, Grenade, Saber, DistanceGrab, Melee, TacticalRig, WoS 1.0.1, GNRC 0.9.3, BD22 VR Reloaded 3.0.5.3). | Code read only (owner's call). **Not yet felt in the headset.** |
+
+## Still open
+
+- **Headset check of the snap-turn throw fix** (ShieldSaw flick most of all).
+- **Credits:** the CHP author is credited as Everlasting Maya (the thread's name today); `Monsters/CREDITS.txt` and the owner's series text say Dewzanity. Confirm and make them one name. The XMVE 1.3.1 credit is ProfessorExistential (ModDB page, owner's screenshot).
+- The owner's `rc_` folder names BD22 VR Reloaded `1.2_BD22_VR-Reloaded_3.0.5.3.pk3`; the repo's is `03_...`.
+
+## Rig traps found today (read before testing Takeover or the full series)
+
+1. **RSQ Controls' first-run menu pauses the game forever** on a fresh ini. Pass `+rsqct_layout_asked 1129514440` (or seed it in the ini) on every full-series run.
+2. **`+rsqgo_on 0` does not turn Takeover off on a fresh engine copy:** `RSQGO_Manager.OnRegister` sees `rsqgo_cfgver` 0 and sets `rsqgo_on` true after the command line. Seed `rsqgo_cfgver=1` and `rsqgo_on=false` in `[Doom.ConfigOnlyVariables.Mod]` instead.
+3. **Takeover's cvars are saved to the engine copy's ini.** A bisect switch passed once stays on for every later run in that copy. Use a fresh copy of `tools/rig/bin` per run.
+4. **`ThinkerIterator.Create('Actor')` never visits statnum 26 or 27** (the same engine walk as the bug above). To see parked actors, iterate statnum 26 explicitly.
+5. **Maps of Chaos spawns its own monsters even with `-nomonsters`.** For still-camera measurements use plain MAP01, or remove them in the probe.
+6. The REMA flat rig's window stays 1024x576 whatever `RES` says.
+
+## MotoCross README (UZDXREMA `motocross`)
+
+`ac8d5b77` gallery (four rig shots, the gantry pyro, the crowd's cast); `8de69792` the hero: `docs/readme/motox/hero.gif`, three frames of BRICK over the skull gate from a low infield camera (shot from a throwaway copy with the HUD off; nothing in `games/motox` changed).
