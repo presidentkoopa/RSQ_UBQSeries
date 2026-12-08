@@ -1,21 +1,26 @@
-<p align="center"><img src="../../design/readme_art/mods/wos_reloaded_title.gif" alt="WoS Reloaded"></p>
+<p align="center"><img src="../../design/readme_art/mods/wos_reloaded_title.gif" alt="Lippeth's Weapons of Saturn, rebuilt in ZScript for VR"></p>
 
-# Weapons of Saturn VR Reloaded 1.0.1
+<p align="center"><b>Weapons of Saturn, rebuilt for VR. Hits harder than vanilla, no Brutal gore, and every gun is real in your hands.</b></p>
 
-Lippeth's Weapons of Saturn, rebuilt in ZScript for VR on QuestZDoom 17.3. You hold every gun in your hands. You
-reload with your hands. The shot comes out of the muzzle you see. It sits between vanilla Doom and Brutal Doom: the guns
-hit a bit harder and do more than vanilla's, with no Brutal Doom gore.
+<a name="contents"></a>
+<p align="center"><img src="../../design/readme_art/cards/wos_armoury.png" alt="Every weapon in the set, by slot"></p>
 
-**It stands alone.** Load it on Doom II (or Doom, or Freedoom) with your own maps and monster mods. It needs no other
-mod. The RSQ UBQ Series mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)).
+<p align="center"><a href="#install"><b>Install</b></a> &middot; <a href="#the-guns"><b>The guns</b></a> &middot; <a href="#reloading"><b>Reloading</b></a> &middot; <a href="#in-vr"><b>In VR</b></a> &middot; <a href="#options">Options</a> &middot; <a href="#keys">Keys</a> &middot; <a href="#with-the-rsq-series">With the RSQ series</a> &middot; <a href="#status">Status</a> &middot; <a href="#credits">Credits</a></p>
 
-**Download:** [WoS_Reloaded_1.0.1.pk3](WoS_Reloaded_1.0.1.pk3) (37 MB). Built for QuestZDoom 17.3. No engine changes,
-no ACS.
+| | |
+|---|---|
+| **Download** | [WoS_Reloaded_1.0.1.pk3](WoS_Reloaded_1.0.1.pk3) (37 MB) |
+| **Plays on** | QuestZDoom 17.3, on Doom II, Doom or Freedoom. No engine changes, no ACS. |
+| **Needs** | Nothing else. The [RSQ UBQ Series](../../README.md) mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)). |
+| **What it is** | Lippeth's Weapons of Saturn, rebuilt in ZScript for VR on QuestZDoom. |
 
-<p align="center"><img src="../../design/readme_art/cards/wos_armoury.png" alt="Every weapon in the set: Knuckles and Chain Saw in slot 1, Beretta, 1911 and MP40 in slot 2, Riot Gun and Coach Gun in slot 3, Maschine Rifle and Rotary Cannon in slot 4, Saturn V in 5, Nova Rifle in 6, Titan in 7, the Frag in 0, each framed by how it reloads" width="100%"></p>
+<p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
-<p align="center"><sub>Drawn from the set's own meshes (<code>models/</code>, placed by its MODELDEF at each gun's Ready
-frame) by <code>design/readme_art/make_weaponset_art.py</code>. A drawing, not a game screenshot.</sub></p>
+- **Pick your start.** Pistol + Shotgun, Pistol + 1911, or Shotgun + MP40, one in each hand from the first second.
+- **What you see is what fires.** The shot leaves the muzzle in your hand, not the middle of your face.
+- **Reload like you mean it.** Mags by hand, the Riot Gun's tube shell by shell, the Coach Gun broken open, a fresh belt for the Rotary Cannon.
+- **Thirteen weapons of Saturn.** Knuckles and Chain Saw, Beretta, 1911, MP40, Riot Gun, Coach Gun, Maschine Rifle, Rotary Cannon, Saturn V, Nova Rifle, Titan, and the Frag.
+- **The sweet spot.** Between vanilla Doom and Brutal Doom: more punch, more to do, none of the gore.
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
@@ -31,6 +36,8 @@ doom2.wad  ->  your maps and monster mods  ->  WoS_Reloaded_1.0.1.pk3  ->  HUDs,
 - **Another mod's player class works too.** Doom's guns in its start kit become this set's (Pistol -> Beretta, Fist ->
   Knuckles). You get the Knuckles and a Beretta in each hand (`zscript/wos/handler.zs`).
 - **Every gun comes loaded** the first time you pick it up (`zscript/wos/gun.zs` AttachToOwner).
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
@@ -62,6 +69,8 @@ magazine and one in the chamber.
 - **No recoil and no screen kick.** WoS's view kick moved your head in VR, so it is gone.
 - The guns wear BD22 VR Reloaded's meshes and hands (`zscript/rsq/alias.zs`); the 1911 is the BrutalWolf 1911.
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="reloading"></a><img src="../../design/readme_art/heads/wos_reloaded/reloading.gif" alt="Reloading" height="44">
@@ -88,6 +97,8 @@ magazine and one in the chamber.
 - **A shot fired down at your feet never hits you.**
 - **Out of VR, or with VR Reloading off,** each gun runs its own WoS reload on the reload button.
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="in-vr"></a><img src="../../design/readme_art/heads/wos_reloaded/in-vr.gif" alt="In VR" height="44">
@@ -111,6 +122,8 @@ magazine and one in the chamber.
 other hand or your teeth, cook it, throw it with your arm. You start with 3 and carry up to 8 (16 with a backpack). Maps get a few extra
 grenades scattered beside their items. Shoot a thrown grenade and it goes off. Its blast is RSQ Grenade's: flames,
 embers, shrapnel, smoke columns and a flare. With RSQ_Grenade.pk3 loaded, this one stands down for it.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
@@ -154,6 +167,8 @@ Sub-pages: **Dual Wield** (Start With Both Guns, and which guns pair up), **Voxe
 both on) and **Test and Debug** (Reload Assist, Point Down Angle, True Bullet Speed, Two-Hand Spread, the grenade's
 reach sliders, Casing Size, and two debug switches).
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="keys"></a><img src="../../design/readme_art/heads/wos_reloaded/keys.gif" alt="Keys" height="44">
@@ -163,6 +178,8 @@ reach sliders, Casing Size, and two debug switches).
 - **Weapons of Saturn VR:** Quick Kick, Dual Wield.
 - **Grenade:** Quick Grenade (throws one without drawing it).
 - BD22's Dual button (+user3) works as the Dual Wield key.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
@@ -184,6 +201,8 @@ All optional. Each is found by name at run time; without it nothing happens and 
 | RSQ SlowMo | the grenade's slow-motion rows |
 | RSQ Gun Bonsai VR | its HUD replaces the set's ammo and health row |
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
 <a name="status"></a><img src="../../design/readme_art/heads/wos_reloaded/status.gif" alt="Status" height="44">
@@ -193,6 +212,8 @@ Version 1.0.1, built 2026-12-05. `tools/suite.py` and `tools/suite09.py` passed 
 
 Build it yourself: `python3 tools/build.py`, `python3 tools/compile_check.py out/tree`, `python3 tools/suite.py`,
 then `python3 tools/build.py --pk3`. The build refuses a pk3 without a passing suite.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="../../design/readme_art/mods/wos_reloaded_divider.png" alt=""></p>
 
@@ -205,3 +226,5 @@ then `python3 tools/build.py --pk3`. The build refuses a pk3 without a passing s
   (shotguns, minigun, rocket launcher, plasma rifle, BFG, chainsaw).
 - **ijon's Dakka:** code in the bullet effects ([`LICENSE_Dakka_WTFPL.txt`](LICENSE_Dakka_WTFPL.txt)).
 - Coded by agentic Claude, directed by presidentkoopa.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>

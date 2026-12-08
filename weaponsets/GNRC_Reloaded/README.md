@@ -1,22 +1,26 @@
-<p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_title.gif" alt="GNRC Reloaded VR"></p>
+<p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_title.gif" alt="Led's Generic Weapon Mod, rebuilt in ZScript for VR"></p>
 
-# LED GNRC Weapon Set VR Reloaded 0.9.3
+<p align="center"><b>Doom's arsenal, in your hands. Every mag dropped, every shell pumped, every barrel snapped shut by you.</b></p>
 
-Led's Generic Weapon Mod, rebuilt in ZScript for VR on QuestZDoom 17.3. Doom's weapons with real hands: magazines, a
-pump, a break-open double barrel, all reloaded by hand. Dual wield. 3D guns. It is **vanilla+**: Doom's slots, Doom's
-shells, rockets and cells, Doom's BFG, and it plays with Doom's monsters or any monster mod you load.
+<a name="contents"></a>
+<p align="center"><img src="../../design/readme_art/cards/gnrc_armoury.png" alt="Every weapon in the set, by slot"></p>
 
-**It stands alone.** Doom II (or Doom, or Freedoom) and nothing else. The RSQ UBQ Series mods are optional; the ones
-it knows are picked up by name ([below](#with-the-rsq-series)).
+<p align="center"><a href="#install"><b>Install</b></a> &middot; <a href="#the-guns"><b>The guns</b></a> &middot; <a href="#reloading"><b>Reloading</b></a> &middot; <a href="#in-vr"><b>In VR</b></a> &middot; <a href="#options">Options</a> &middot; <a href="#keys">Keys</a> &middot; <a href="#with-the-rsq-series">With the RSQ series</a> &middot; <a href="#status">Status</a> &middot; <a href="#credits">Credits</a></p>
 
-**Download:** [GNRC_Reloaded_0.9.3.pk3](GNRC_Reloaded_0.9.3.pk3) (33 MB). Built for QuestZDoom 17.3. No engine
-changes, no ACS.
+| | |
+|---|---|
+| **Download** | [GNRC_Reloaded_0.9.3.pk3](GNRC_Reloaded_0.9.3.pk3) (33 MB) |
+| **Plays on** | QuestZDoom 17.3, on Doom II, Doom or Freedoom. No engine changes, no ACS. |
+| **Needs** | Nothing else. The [RSQ UBQ Series](../../README.md) mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)). |
+| **What it is** | Led's Generic Weapon Mod, rebuilt in ZScript for VR on QuestZDoom. |
 
-<p align="center"><img src="../../design/readme_art/cards/gnrc_armoury.png" alt="Every weapon in the set: Brass Knuckle and Chainsaw in slot 1, Beretta and Assault Rifle in slot 2, Riot Shotgun and Double-Barrel in slot 3, Minigun in 4, Rocket Launcher in 5, Plasma Rifle in 6, BFG 9000 in 7, the Frag in 0, each framed by how it reloads" width="100%"></p>
+<p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
-<p align="center"><sub>Drawn from the set's own meshes (<code>models/</code>, placed by its MODELDEF at each gun's Ready
-frame; the rifle without its launcher, as the default draws it) by <code>design/readme_art/make_weaponset_art.py</code>.
-A drawing, not a game screenshot.</sub></p>
+- **Two guns, two hands.** You start with a Beretta in each fist, and the Dual Wield key puts a second copy of your gun in the off hand.
+- **Every reload is yours.** Drop the mag, slap a new one in, rack it. Feed the Riot Shotgun shell by shell, then pump. Break the Double-Barrel open and snap it shut.
+- **Pick your fight.** The Assault Rifle flips between full auto and burst. The Plasma Rifle charges a rail that punches 250 to 350. Bolt a launcher under the rifle and lob grenades with your off hand.
+- **Felt, not shaken.** No screen kick, no recoil sway. Explosions land in your hands instead.
+- **Vanilla+ to the bone.** Doom's slots, shells, rockets, cells and BFG. It plays with Doom's monsters or any monster mod you throw at it.
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
@@ -32,6 +36,8 @@ doom2.wad  ->  your monster mod (optional)  ->  GNRC_Reloaded_0.9.3.pk3  ->  HUD
   and you get the same kit (`zscript/gnrc/handler.zs`).
 - **You start with two pistols,** one in each hand (Start With Two Pistols, on).
 - **Every gun comes loaded** the first time you pick it up.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
@@ -64,6 +70,8 @@ chamber. These are Led's numbers; **Vanilla Damage** switches to Doom's ([Option
   RSQGW_Blast).
 - The guns wear BD22 VR Reloaded's meshes and hands (`zscript/rsq/alias.zs`).
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="reloading"></a><img src="../../design/readme_art/heads/gnrc_reloaded/reloading.gif" alt="Reloading" height="44">
@@ -89,6 +97,8 @@ chamber. These are Led's numbers; **Vanilla Damage** switches to Doom's ([Option
 - **A shot fired down at your feet never hits you.**
 - **Out of VR, or with VR Reloading off,** each gun runs GNRC's own reload on the reload button.
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="in-vr"></a><img src="../../design/readme_art/heads/gnrc_reloaded/in-vr.gif" alt="In VR" height="44">
@@ -107,6 +117,8 @@ other hand or your teeth, cook it, throw it with your arm. You start with 3 and 
 Maps get a few extra grenades scattered beside their items. Shoot a thrown grenade and it goes off. Its blast is RSQ
 Grenade's: flames, embers, shrapnel, smoke columns and a flare. With RSQ_Grenade.pk3 loaded, this one stands down
 for it.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
@@ -163,6 +175,8 @@ how Doom balances it. Bullet, pellet and bolt damage is rolled the way Doom roll
 | Chainsaw | about 144 a second | about 96 a second |
 | BFG 9000 | Doom's BFG ball | unchanged |
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="keys"></a><img src="../../design/readme_art/heads/gnrc_reloaded/keys.gif" alt="Keys" height="44">
@@ -172,6 +186,8 @@ how Doom balances it. Bullet, pellet and bolt damage is rolled the way Doom roll
 - **GNRC Reloaded VR:** Quick Kick, Dual Wield.
 - **Grenade:** Quick Grenade (throws one without drawing it).
 - BD22's Dual button (+user3) works as the Dual Wield key.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
@@ -193,6 +209,8 @@ All optional. Each is found by name at run time; without it nothing happens and 
 | RSQ SlowMo | the grenade's slow-motion rows |
 | RSQ Gun Bonsai VR | its HUD replaces the set's ammo and health row |
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="status"></a><img src="../../design/readme_art/heads/gnrc_reloaded/status.gif" alt="Status" height="44">
@@ -204,6 +222,8 @@ items are in [`../NEXT.md`](../NEXT.md).
 Build it yourself: `python3 tools/gen_gnrc.py`, `python3 tools/build.py`, `python3 tools/compile_check.py out/tree`,
 `python3 tools/suite.py`, then `python3 tools/build.py --pk3`. The build refuses a pk3 without a passing suite.
 
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="../../design/readme_art/mods/gnrc_reloaded_divider.png" alt=""></p>
 
 <a name="credits"></a><img src="../../design/readme_art/heads/gnrc_reloaded/credits.gif" alt="Credits" height="44">
@@ -214,3 +234,5 @@ Build it yourself: `python3 tools/gen_gnrc.py`, `python3 tools/build.py`, `pytho
 - **Pickups:** the GNRC voxel pack.
 - **ijon's Dakka:** code in the bullet effects ([`LICENSE_Dakka_WTFPL.txt`](LICENSE_Dakka_WTFPL.txt)).
 - Coded by agentic Claude, directed by presidentkoopa.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
