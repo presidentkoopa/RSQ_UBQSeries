@@ -104,12 +104,18 @@ class RSQMB_Handler : EventHandler
 	static void RankDefaults()
 	{
 		let v = CVar.FindCVar("rsqmb_rank_defs_v");
-		if (!v || v.GetInt() >= 1) return;
-		let l = CVar.FindCVar("rsqmb_rank_life_lost");
-		if (l && abs(l.GetFloat() - 8.0) < 0.001) l.SetFloat(3.0);
-		let w = CVar.FindCVar("rsqmb_rank_life_won");
-		if (w && abs(w.GetFloat() - 4.0) < 0.001) w.SetFloat(6.0);   // a Score life earned (a Score milestone) lifts more
-		v.SetInt(1);
+		if (!v || v.GetInt() >= 2) return;
+		if (v.GetInt() < 1)
+		{
+			let l = CVar.FindCVar("rsqmb_rank_life_lost");
+			if (l && abs(l.GetFloat() - 8.0) < 0.001) l.SetFloat(3.0);
+			let w = CVar.FindCVar("rsqmb_rank_life_won");
+			if (w && abs(w.GetFloat() - 4.0) < 0.001) w.SetFloat(6.0);   // a Score life earned (a Score milestone) lifts more
+		}
+		// step 2 (owner 2026-12-08: "remove map cap on rank"): Rank Ceiling off, once (the Option row turns it back on)
+		let cl = CVar.FindCVar("rsqmb_rank_ceiling");
+		if (cl) cl.SetBool(false);
+		v.SetInt(2);
 	}
 
 	// CHAMPIONS HERE AND THERE (owner 2026-12-08: "champions everywhere from the start, they should be dormant boosted
