@@ -173,13 +173,23 @@ class RSVP_PairPickup : Inventory abstract
 	{
 		Super.Tick();
 		age++;
-		// CLEAR DROPPED GUNS (server cvar, so every machine agrees): a gun a monster dropped fades and goes
+		// CLEAR DROPPED GUNS (server cvar, so every machine agrees): a gun a monster dropped fades and goes, its ammo left behind
 		int clr = rsvp_dropped_clear;
 		if (bDropped && clr > 0 && bSpecial && !bInvisible)
 		{
 			int left = clr * TICRATE - age;
 			if (left <= 0)
 			{
+				// its ammo stays: Doom's own ammo pickup of that kind, as much as the gun would have given
+				if (ammoType && ammoGive > 0)
+				{
+					let am = Inventory(Spawn(ammoType, Pos, ALLOW_REPLACE));
+					if (am)
+					{
+						am.Amount = ammoGive;
+						am.bDropped = true;
+					}
+				}
 				Destroy();
 				return;
 			}

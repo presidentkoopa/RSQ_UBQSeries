@@ -6,14 +6,16 @@ class RSVP_PlayerVanilla : DoomPlayer
 {
 	int weaponSet;		// 0 Vanilla, 1 Vanilla+ (RSVP_PairPickup.SetOf)
 	property WeaponSet: weaponSet;
-	bool quickUp;		// the main trigger has been let go since the last pull (Unlock Fire Rates)
-	int quickLast;		// the tic of the last quick shot
+	bool quickUp[2];	// each hand's trigger has been let go since its last pull (Unlock Fire Rates)
+	int quickLast[2];	// the tic of each hand's last quick shot
 
 	// UNLOCK FIRE RATES (rsvp_vanilla_unlock): Vanilla's guns fire on every new pull, as fast as a hand can pull
-	// (owner 2026-12-08: "i can fire IRL six times per second"), no faster than the gun's gap. Before the guns tick.
+	// (owner 2026-12-08: "i can fire IRL six times per second"), no faster than the gun's gap; both hands (dual wield).
+	// Before the guns tick.
 	override void PlayerThink()
 	{
-		QuickPull();
+		QuickPull(0);
+		QuickPull(1);
 		Super.PlayerThink();
 	}
 
@@ -27,22 +29,22 @@ class RSVP_PlayerVanilla : DoomPlayer
 		return 0;	// the fist, the saw, the chaingun, the BFG: Doom's
 	}
 
-	void QuickPull()
+	void QuickPull(int hand)
 	{
 		if (!player || player.mo != self)
 			return;
-		bool down = (player.cmd.buttons & BT_ATTACK) != 0;
-		bool fresh = down && quickUp;
+		bool down = (player.cmd.buttons & (hand ? BT_OFFHANDATTACK : BT_ATTACK)) != 0;
+		bool fresh = down && quickUp[hand];
 		if (!down)
-			quickUp = true;
+			quickUp[hand] = true;
 		if (!fresh || !rsvp_vanilla_unlock)
 			return;
-		quickUp = false;
-		let w = player.ReadyWeapon;
+		quickUp[hand] = false;
+		let w = hand ? player.OffhandWeapon : player.ReadyWeapon;
 		int gap = QuickGap(w);
-		if (gap <= 0 || level.maptime - quickLast < gap || player.PendingWeapon != WP_NOCHANGE)
+		if (gap <= 0 || level.maptime - quickLast[hand] < gap || (!hand && player.PendingWeapon != WP_NOCHANGE))
 			return;
-		let psp = player.FindPSprite(PSP_WEAPON);
+		let psp = player.FindPSprite(hand ? PSP_OFFHANDWEAPON : PSP_WEAPON);
 		State qf = w.FindState('QuickFire');
 		if (!psp || !qf || !psp.CurState)
 			return;
@@ -51,26 +53,9 @@ class RSVP_PlayerVanilla : DoomPlayer
 			return;
 		if (!w.CheckAmmo(Weapon.PrimaryFire, false))
 			return;
-		quickLast = level.maptime;
+		quickLast[hand] = level.maptime;
 		player.refire = 0;
 		w.bAltFire = false;
-		player.SetPSprite(PSP_WEAPON, qf);
-	}
-
-	Default
-	{
-		RSVP_PlayerVanilla.WeaponSet 0;
-		Player.DisplayName "Vanilla";
-		// a class's start items start afresh at its first StartItem (thingdef_properties.cpp: bag.DropItemSet)
-		Player.StartItem "RSVP_Pistol";
-		Player.StartItem "RSVP_Fist";
-		Player.StartItem "Clip", 50;
-		Player.WeaponSlot 1, "RSVP_Fist", "RSVP_Chainsaw";
-		Player.WeaponSlot 2, "RSVP_Pistol";
-		Player.WeaponSlot 3, "RSVP_Shotgun", "RSVP_SuperShotgun";
-		Player.WeaponSlot 4, "RSVP_Chaingun";
-		Player.WeaponSlot 5, "RSVP_RocketLauncher";
-		Player.WeaponSlot 6, "RSVP_PlasmaRifle";
-		Player.WeaponSlot 7, "RSVP_BFG9000";
+		player.SetPSprite(hand ? PSP_OFFHANDWEAPON : PSP_WEAPON, qf);
 	}
 }

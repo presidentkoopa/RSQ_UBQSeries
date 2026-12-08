@@ -5,8 +5,10 @@
   slide animation), shotgun, SSG, chaingun, rocket launcher, plasma, BFG: Doom's guns exactly (zscript/rsvp/vanilla.zs).
   Vanilla+: 18 guns on one base, RSVP_Gun (zscript/rsvp/gun.zs), numbers in tools/lib/plus.py. The owner's 02:13 list was
   NOT a cut (02:45: "why the fuck is the revolver and the m16 and tec9 and rpg gone"): never remove a gun he didn't name.
-- **Fire rates.** Vanilla+: a pull made while the gun cycles is kept and fires when it is ready (gun.zs pullQueued); pistol
-  cycle 4 tics, Bolter 5 (rig: 10 of 10 pulls at ~6 a second). Vanilla: menu "Unlock Fire Rates" (rsvp_vanilla_unlock, off):
+- **Fire rates.** Vanilla+: a pull made while the gun cycles is kept and fires when it is ready (gun.zs pullQueued); every
+  single-shot gun 5 tics or less (rig 03:30: pistol, Bolter, Cola, M16 10 of 10 pulls at ~6 a second; rail / SSG / BFG Rifle
+  limited by magazine / barrels / charge only); a kept pull fires at Ready too (pump guns after the pump), dropped after
+  15 tics. A reload always ends full (Cap). Unlock Fire Rates covers both hands. Vanilla: menu "Unlock Fire Rates" (rsvp_vanilla_unlock, off):
   a new pull jumps to the gun's QuickFire state, gap per gun (players.zs QuickPull; rig: pistol 3 -> 10, shotgun 2 -> 10).
 - **Aim.** BD22 VR's muzzle.zs turned every shot 3.85 deg left / 3.36 up (BD22's hand ports tilt their guns); RS meshes
   are untilted, so this pack's guns keep the controller's forward (systems.py muzzle.zs Bore patch; rig: missiles 4.3 deg
@@ -16,7 +18,7 @@
   magazine gun incl. M16 / Tec9 / RPG, phase stays 2, robot finishes, gun fires).
 - **VR hand reload** on every gun but the saw and the BFGs (BD22 VR's systems, rows from RS_VR_Weapons' Model Cards,
   tools/lib/rsrrows.py): magazines, pumps (RSP, spent shell out the side port), SSG (RSB), the machine gun's underbarrel (RSM
-  gun 3). Off hand: parts from pre-mirrored meshes. Bolter: floorplate and latch hinge cut out of the body (rsrrows.SPLIT z -10).
+  gun 3). Off hand: parts from pre-mirrored meshes. Bolter: floorplate, latch hinge and the two side tabs cut out of the body (rsrrows.SPLIT).
 - **Railgun** BD22 VR's live scope, alt 1x / 3x. **Flamer / Unmaker** generated flipbooks, additive, glow, lights, loop sounds.
 - **Rig** (tools/test): fix2.py (this list: chamber / rate / aim), fixcheck.py, reload.py, missaim.py, plusrun.py,
   series.py, dualtest.py, pick.py, boot.py. All passed 2026-12-08.
@@ -25,7 +27,7 @@
   build.py floor_block / RSVP_FloorLook) within a range of your eyes (user cvars rsvp_pickup3d / _range / _size), the
   range's last quarter crossfades to the flat sprite, past it no model is drawn. Vanilla+ Gun Swaps: a % slider each
   (plus.SWAPS, server cvars), rolled once per pickup (RollSwap: on its first think or first touch), the swap gun handed out
-  first. Clear Dropped Guns (rsvp_dropped_clear, off by default): monster-dropped pickups fade and go. Rig: swaps hand out
+  first. Clear Dropped Guns (rsvp_dropped_clear, off by default): monster-dropped pickups fade and go, leaving Doom's ammo pickup. Rig: swaps hand out
   the swap gun; the 3D look itself is the owner's headset call.
 
 ## Found (keep)

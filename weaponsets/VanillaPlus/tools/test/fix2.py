@@ -27,7 +27,7 @@ if 'chamber' in which:
              'set rsprobe_robot 2; wait 700; set rsprobe_robot 0; wait 20; netevent vpfix_rsr; wait 2; ' + FIRE + 'netevent vpfix_rsr; wait 2; '
 if 'rate' in which:
     s += 'set rsr_reload 0; '
-    for g, pre in (('RSVP_Pistolet', ''), ('RSVP_Bolter', ''), ('RSVP_Pistol', 'set rsvp_vanilla_unlock 0; '), ('RSVP_Pistol', 'set rsvp_vanilla_unlock 1; '),
+    for g, pre in (('RSVP_Pistolet', ''), ('RSVP_Bolter', ''), ('RSVP_Railgun', ''), ('RSVP_SSGPlus', ''), ('RSVP_ColaRevolver', ''), ('RSVP_M16', ''), ('RSVP_BFGRifle', ''), ('RSVP_ShotgunPlus', ''), ('RSVP_Pistol', 'set rsvp_vanilla_unlock 0; '), ('RSVP_Pistol', 'set rsvp_vanilla_unlock 1; '),
                    ('RSVP_Shotgun', 'set rsvp_vanilla_unlock 0; '), ('RSVP_Shotgun', 'set rsvp_vanilla_unlock 1; ')):
         s += M('RATE_%s_%s' % (g, pre[-3:-2] or 'p')) + pre + 'give %s; use %s; wait 60; give ammo; wait 30; netevent vpfix_ammo; wait 1; ' % (g, g) + PULLS + 'wait 30; netevent vpfix_ammo; wait 2; '
     s += 'set rsvp_vanilla_unlock 0; set rsr_reload 1; '

@@ -42,7 +42,7 @@ SPEC = {
     'RPG': dict(card='RPG', surf=['drum', 'rocket1', 'rocket2', 'rocket3', 'rocket4', 'rocket5', 'rocket6']),	# rocket7 = its empty chamber
     'PlasmaRifle': dict(card='PlasmaRifle', surf=['cell']),
     'Railgun': dict(card='Railgun', surf=['magazine']),
-    'Bolter': dict(card='Bolter', surf=['mag', 'magbase']),	# magbase: its floorplate, cut out of the body (SPLIT)
+    'Bolter': dict(card='Bolter', surf=['mag', 'magbase', 'magtabs']),	# magbase: its floorplate, cut out of the body (SPLIT)
     # the BFGs: no reload (owner 2026-12-08: "disable reloading on bfgs the battery looks bad"), Doom's from the reserve
     'Flamer': dict(card='Flamer', surf=['canister']),
     'Unmaker': dict(card='Unmaker', surf=['flap', 'lever']),	# the skull (wm_unmaker_skull.md3 = these two, 12.2 x 8.05 x 5.9)
@@ -52,7 +52,7 @@ LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 # a part that is triangles of another surface: (surface, box (x, y, z ranges, md3 units, the ready frame), its new name).
 # The Bolter's magazine floorplate and front lip are in its body (owner 2026-12-08: "bottom of magazine does not drop, just
 # hovers below gun"): measured on bolter_wm.md3, every body vertex inside the magazine's footprint and below z -10.8.
-SPLIT = {'Bolter': [('body', ((-2.0, 7.5), (-2.1, 2.1), (-16.0, -10.0)), 'magbase')]}	# -10.0 takes the latch hinge (z -11.5..-10.5) too
+SPLIT = {'Bolter': [('body', ((-2.0, 7.5), (-2.1, 2.1), (-16.0, -10.0)), 'magbase'), ('body', ((0.6, 2.2), (-1.9, 1.9), (-5.6, -4.78)), 'magtabs')]}	# magtabs: the two side tabs under the well	# -10.0 takes the latch hinge (z -11.5..-10.5) too
 # surfaces never drawn (the cards' role = hidden: spent brass parked in the mesh, the RPG's empty chamber, the flamer's
 # pilot flame)
 def hidden(RSW, prop, card_name):

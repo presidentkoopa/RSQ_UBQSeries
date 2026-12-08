@@ -88,7 +88,8 @@ class RSVP_Gun : Weapon abstract
 	int cycleLeft, releaseLeft, chargeLeft, burstLeft, burstGap, refireCount, spin, reloadAt, revUntil, revRest;
 	int selectMode;			// selectfire: 0 single, 1 burst of three, 2 full auto
 	bool altShot, semiHeld, racking;
-	bool pullUp, pullQueued;	// a new pull made while the gun cycles fires when it is ready (owner 2026-12-08: six pulls a second)
+	bool pullUp, pullQueued;
+	int pullTic;		// when the kept pull was made: one older than 15 tics (a reload, a dry gun) is dropped	// a new pull made while the gun cycles fires when it is ready (owner 2026-12-08: six pulls a second)
 	bool looping;			// the loop sound is running
 	int loopStopAt;			// the stop sound is cut here (its tail is long)
 	int recoilTics;			// slideCycle: tics of the slide coming home
@@ -142,7 +143,11 @@ class RSVP_Gun : Weapon abstract
 		if (!TriggerDown(false))
 			pullUp = true;
 		else if (pullUp)
+		{
 			pullQueued = true;
+			pullTic = level.maptime;
+			pullUp = false;
+		}
 		// barrels run down when nothing holds them up
 		if (spinUpTics > 0 && spin > 0 && !TriggerDown(false) && !(altMode == 'spin' && TriggerDown(true)))
 			spin = max(0, spin - 1);
@@ -206,7 +211,7 @@ class RSVP_Gun : Weapon abstract
 	int Cap()
 	{
 		if (!Ammo2) return 0;
-		return chambered && Ammo2.Amount <= 0 && reloadKind == 'mag' ? Ammo2.MaxAmount - 1 : Ammo2.MaxAmount;
+		return Ammo2.MaxAmount;	// a reload always ends full (owner 2026-12-08: a dry one was one short)
 	}
 	bool CanReload()
 	{
@@ -264,6 +269,19 @@ class RSVP_Gun : Weapon abstract
 		{
 			A_TakeInventory("RSP_ShellIn", 1);
 			invoker.LoadOne();
+		}
+		// a pull made while the gun could not fire (the pump being worked, the cycle): fire it now
+		if (invoker.pullQueued && level.maptime - invoker.pullTic > 15)
+			invoker.pullQueued = false;
+		if (invoker.pullQueued && !invoker.semiHeld && invoker.HasRounds(invoker.ShotCost(false)) && player)
+		{
+			invoker.pullQueued = false;
+			let fs = invoker.FindState("Fire");
+			if (fs)
+			{
+				player.SetPSprite(invoker.bOffhandWeapon ? PSP_OFFHANDWEAPON : PSP_WEAPON, fs);
+				return;
+			}
 		}
 		int f = invoker.CanReload() ? WRF_ALLOWRELOAD : 0;
 		A_WeaponReady(f);
@@ -630,7 +648,7 @@ class RSVP_Gun : Weapon abstract
 			return RSVP_Empty();
 		}
 		// a pull made while it cycled (let go and pulled again): fire it now (the pump guns wait for the pump)
-		if (!alt && !again && w.pullQueued && w.reloadKind != 'shell')
+		if (!alt && !again && w.pullQueued && level.maptime - w.pullTic <= 15 && w.reloadKind != 'shell')
 		{
 			w.pullQueued = false;
 			if (w.HasRounds(w.ShotCost(false)))
