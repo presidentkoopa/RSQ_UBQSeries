@@ -1,5 +1,7 @@
 # README art
 
+**Style rules for every picture and page: [STYLE.md](STYLE.md).**
+
 The front page's title banner, section headers, imp divider and the mod web. All drawn from the series' own files:
 the Score fonts (`Score/RSSCFON.fon2`, `RSSCFN2.fon2`) and the painted monster art (`MonsterRecolour/rsrecolour/`).
 
