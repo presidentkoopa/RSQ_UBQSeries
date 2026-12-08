@@ -96,7 +96,21 @@ class RSQMB_Handler : EventHandler
 	}
 
 	// ---- the level -------------------------------------------------------------------------------
-	override void OnRegister() { cvTic = -1; svcChecked = false; ChampDefaults(); }
+	override void OnRegister() { cvTic = -1; svcChecked = false; ChampDefaults(); RankDefaults(); }
+
+	// RANK DOWN PER LIFE 8 -> 3, UP PER LIFE 4 -> 6 (owner 2026-12-08, rank.zs UP FASTER, DOWN SLOWER; "maybe score
+	// milestones": a Score life is earned at a Score milestone): once an install, and only when the ini
+	// still holds the old default (a value the player chose stays).
+	static void RankDefaults()
+	{
+		let v = CVar.FindCVar("rsqmb_rank_defs_v");
+		if (!v || v.GetInt() >= 1) return;
+		let l = CVar.FindCVar("rsqmb_rank_life_lost");
+		if (l && abs(l.GetFloat() - 8.0) < 0.001) l.SetFloat(3.0);
+		let w = CVar.FindCVar("rsqmb_rank_life_won");
+		if (w && abs(w.GetFloat() - 4.0) < 0.001) w.SetFloat(6.0);   // a Score life earned (a Score milestone) lifts more
+		v.SetInt(1);
+	}
 
 	// CHAMPIONS HERE AND THERE (owner 2026-12-08: "champions everywhere from the start, they should be dormant boosted
 	// legendary champions by default here and there"). Mikk's stock defaults (a skill-based roll: 28% of monsters on Normal,

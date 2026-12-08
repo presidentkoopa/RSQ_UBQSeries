@@ -19,7 +19,7 @@
 //                   TierUpNow); won without being hurt in that fight: RANK_CLEAN more; out of DOWN: a REVIVE gives back
 //                   what going DOWN cost (RANK_REVIVE), the DOWN's first REVENGE adds RANK_REVENGE (RankComeback).
 //   IT FALLS        heavy damage: RANK_HEAVY_FRAC of your health in RANK_HEAVY_SECS (RANK_HEAVY, then once each
-//                   RANK_HEAVY_SECS); going DOWN (RSQ SlowMo "down", by name: RANK_DOWN); a Score life lost (RSQ Score's
+//                   RANK_HEAVY_EVERY); going DOWN (RSQ SlowMo "down", by name: RANK_DOWN); a Score life lost (RSQ Score's
 //                   "rank.life" 0: Rank Down per Life, once; LUCKY's life costs none, 2026-11-27); dying (RANK_DEATH: a
 //                   reload puts the saved Rank back, so this counts only where no save is loaded); a Boss lost: one colour
 //                   down from Rank's colour, never above the colour the map stands at (tierup.zs TierDownNow).
@@ -58,13 +58,21 @@ extend class RSQMB_Handler
 	const RANK_CHAIN_MAX = 6;
 	const RANK_CALM = 0.3;
 	const RANK_CALM_SECS = 10;
-	const RANK_CLEAN = 2.0;
-	const RANK_HEAVY = 2.0;
+	// UP FASTER, DOWN SLOWER (owner 2026-12-08: "i rank down constantly. ten maps of fighting never made it past rank 3. set
+	// it to rank 72 and i was down to rank 0 in a few minutes. we need to rank up faster and rank down slower"). In a Maps of
+	// Chaos fight heavy damage came every 3 s at -2 (up to -40 a minute) and a lost Score life cost 8, against +8 for a
+	// whole perfect map. Now: kills share 16 a map (RANK_MAP_KILLS), calm 4, a clean Boss win 4, a Boss won 6 / lost 3;
+	// heavy damage -0.5 at most once every RANK_HEAVY_EVERY (10) s, DOWN -1.5 (a REVIVE gives it back), dying -3, a Score
+	// life lost 3 and a Score life earned (a Score milestone) 6 (rsqmb_rank_life_lost / _won; RankDefaults moves an ini
+	// still on the old 8 / 4).
+	const RANK_CLEAN = 4.0;
+	const RANK_HEAVY = 0.5;
 	const RANK_HEAVY_FRAC = 0.5;
-	const RANK_HEAVY_SECS = 3;
-	const RANK_DOWN = 3.0;
-	const RANK_DEATH = 6.0;
-	const RANK_REVIVE = 3.0;        // getting up from DOWN gives back what going DOWN cost (owner 2026-12-07 20:19)
+	const RANK_HEAVY_SECS = 3;      // the damage counted: RANK_HEAVY_FRAC of your health inside this many seconds
+	const RANK_HEAVY_EVERY = 10;    // ... and it costs Rank at most once in this many seconds
+	const RANK_DOWN = 1.5;
+	const RANK_DEATH = 3.0;
+	const RANK_REVIVE = 1.5;        // getting up from DOWN gives back what going DOWN cost (owner 2026-12-07 20:19)
 	const RANK_REVENGE = 2.0;       // the DOWN's first REVENGE (its target killed by you): this much more, once a DOWN
 	const DIR_HOT = 0.7;
 	const DIR_COAST = 0.15;
@@ -88,8 +96,8 @@ extend class RSQMB_Handler
 	// perfect clear is one colour (RANK_BAND) at Rank Speed 1, up to two with chains; the ceiling still stops it where the
 	// map says, so the owner's 11-24 "rank 24 halfway through the first map" cannot come back (MAP01's ceiling is Common).
 	// Rank Speed scales it: 0.25 is the old 2 points a map, 4 is four colours.
-	const RANK_MAP_KILLS = 8.0;
-	const RANK_MAP_CALM = 2.0;
+	const RANK_MAP_KILLS = 16.0;    // 2026-12-08: was 8 (see UP FASTER, DOWN SLOWER)
+	const RANK_MAP_CALM = 4.0;
 	transient int rkMapKey;
 	transient bool rkMapLifted;     // this map's lift to the window's floor is done (transient: a new map or a load does it again)
 	transient double rkMapCalm;
@@ -197,7 +205,7 @@ extend class RSQMB_Handler
 		if (RankOn() && RankCur() >= 0 && CeilOn())
 		{
 			// the ceiling (above): the colour Rank will stand at after the step, inside the map's window
-			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + dir * RANK_BOSS_STEP), 0.0, 100.0));
+			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN)), 0.0, 100.0));
 			return dir > 0 ? max(t, was) : min(t, was);
 		}
 		if (RankOn() && RankCur() >= 0)
@@ -213,7 +221,7 @@ extend class RSQMB_Handler
 	// different lengths, because every Boss win counts on every map. So the map decides how high Rank may go and play decides
 	// where inside the window under it: the CEILING is a colour from Common on the first map to CEIL_TOP (10, Red) on the
 	// second-to-last, evenly; Rank is held between the start of the colour WINDOW - 1 below it and the top of the ceiling's own
-	// colour (RankSet, RankTick). A Boss win is RANK_BOSS_STEP more Rank, a loss as much less (RankToTier), never a whole colour.
+	// colour (RankSet, RankTick). A Boss win is RANK_BOSS_UP more Rank, a loss RANK_BOSS_DOWN less (RankToTier), never a whole colour.
 	// WHERE THE MAP IS (2026-12-07, owner: "what if our mapset is X maps and not Y maps ... can the mod scan the wad"): read
 	// from the WAD's own map order, NextMap by NextMap, one file a set (mapchain.zs RSQMB_MapOrder), so a 7-map set tops out
 	// on its map 6 and a 40-map set on its map 39; secret maps stand where the map that leads to them stands; ExMy episodes
@@ -223,7 +231,8 @@ extend class RSQMB_Handler
 	// Rig only, not headset-confirmed.
 	const CEIL_TOP = 10;
 	const CEIL_WINDOW = 3;
-	const RANK_BOSS_STEP = 4.0;
+	const RANK_BOSS_UP = 6.0;       // a Boss won (2026-12-08: was 4 either way)
+	const RANK_BOSS_DOWN = 3.0;     // a Boss lost
 	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
 	// A SET OF ONE OR TWO MAPS HAS NO CLIMB (2026-12-07): -1, no ceiling (the old name rules gave a 2-map set Red's window,
@@ -321,11 +330,11 @@ extend class RSQMB_Handler
 		rkShadow = r; rkShadowAt = gametic;
 		if (debug) Console.Printf("RSQMB rank t%d %.2f -> %.2f (%s), colour %s", level.maptime, was, r, why, TierText(TierOfRank(r)));
 	}
-	// a Score life earned (+rsqmb_rank_life_won, 4: half a colour) or lost (-rsqmb_rank_life_lost, 8: a colour), RSQ Score
+	// a Score life earned (+rsqmb_rank_life_won, 6) or lost (-rsqmb_rank_life_lost, 3), RSQ Score
 	void RankLife(bool won)
 	{
 		if (!RankOn() || RankCur() < 0) return;
-		double d = won ? CF('rsqmb_rank_life_won', 4.0) : -CF('rsqmb_rank_life_lost', 8.0);
+		double d = won ? CF('rsqmb_rank_life_won', 6.0) : -CF('rsqmb_rank_life_lost', 3.0);
 		RankSet(RankCur() + d, won ? "a Score life earned" : "a Score life lost");
 	}
 	void RankAdd(double d, String why)
@@ -356,12 +365,12 @@ extend class RSQMB_Handler
 	{
 		// tierup.zs writes the World Tier to t right after this (or leaves it, when t is the colour it stands at): that is
 		// this mod's own write, not someone else's, so RankTick must not take it as the slider and move Rank to the middle of
-		// t's colour (it did: the Boss's +RANK_BOSS_STEP was overwritten whenever the colour changed)
+		// t's colour (it did: the Boss's +RANK_BOSS_UP was overwritten whenever the colour changed)
 		RankTierWrote(t);
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
-		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_STEP : -RANK_BOSS_STEP), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
+		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_UP : -RANK_BOSS_DOWN), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
 		double lo = (t - 1) * RANK_BAND, hi = t * RANK_BAND;
 		if (up) RankSet(max(r, lo + RANK_HYS + 0.5), String.Format("a Boss won: colour %s", TierText(t)));
 		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: colour %s", TierText(t)));
@@ -401,7 +410,7 @@ extend class RSQMB_Handler
 			sum += rkHitAt[i + 1];
 		}
 		int maxHp = max(1, p.player.mo ? p.player.mo.GetMaxHealth(true) : 100);
-		if (sum >= maxHp * RANK_HEAVY_FRAC && now - rkHeavyAt >= RANK_HEAVY_SECS * TICRATE)
+		if (sum >= maxHp * RANK_HEAVY_FRAC && (rkHeavyAt <= 0 || now - rkHeavyAt >= RANK_HEAVY_EVERY * TICRATE))
 		{
 			rkHeavyAt = now;
 			RankAdd(-RANK_HEAVY, String.Format("heavy damage, %d in %d s", sum, RANK_HEAVY_SECS));

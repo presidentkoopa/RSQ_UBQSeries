@@ -80,7 +80,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 |---|---|---|
 | Get a REVENGE or a REVIVE | Your damage x1.5 for 10 s; DAMAGE UP | RSQ SlowMo's DOWN |
 | Deal any damage | Your damage is +10% for each world tier colour above Common (x1.9 at Red) | Your Damage a Colour (default 0.1); RSQ Monsters |
-| Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 8, once); every 8 points is the next world tier colour, inside a window the map sets for play (Common on the first map up to Red on the second-to-last, counted in the WAD's own map order, so a set of any length tops out on its own second-to-last map; what you set yourself stays). A perfect clear of a map is about one colour at Rank Speed 1. RANK nn under the meter flashes as it moves (+ / -) and reads MAX at the map's top (a toast says so once a map); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty and Rank Ceiling: On (default); RSQ Monsters |
+| Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 3, once); every 8 points is the next world tier colour, inside a window the map sets for play (Common on the first map up to Red on the second-to-last, counted in the WAD's own map order, so a set of any length tops out on its own second-to-last map; what you set yourself stays). A perfect clear of a map is about two colours at Rank Speed 1; heavy damage costs half a point at most once every 10 s. RANK nn under the meter flashes as it moves (+ / -) and reads MAX at the map's top (a toast says so once a map); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty and Rank Ceiling: On (default); RSQ Monsters |
 
 ### More
 
@@ -200,8 +200,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a colour for a perfect clear of a map). |
 | Rank | -1 (-1 to 100) | The Rank itself (-1: starts from the Monster Tier). |
 | Starting Rank | 0 (0 to 100) | The Rank a new game starts at. |
-| Rank Up per Life | 4 (0 to 24) | Rank gained for a Score life earned. |
-| Rank Down per Life | 8 (0 to 24) | Rank lost for a Score life lost. |
+| Rank Up per Life | 6 (0 to 24) | Rank gained for a Score life earned (a Score milestone). |
+| Rank Down per Life | 3 (0 to 24) | Rank lost for a Score life lost. |
 | Director | On | The director holds a called fight while it is hot, brings it sooner when you coast, and gives a relax after. |
 | Director Hold (s) | 6 (0 to 30) | The most seconds the director holds a fight. |
 | Relax After (s) | 20 (0 to 120) | Seconds of relax after a fight: no meter fill, monsters fire less from range. |

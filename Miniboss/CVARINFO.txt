@@ -118,8 +118,8 @@ nosave float  rsqmb_comeback_secs  = 10;     // ...for this many seconds (0: non
 // reload, a death's too). Rank ITSELF stays server: it is game state, and a savegame must bring back its own Rank.
 server float  rsqmb_rank           = -1.0;   // the Rank itself (a savegame holds it; -1: starts from the World Tier as it stands)
 nosave float  rsqmb_rank_start     = 0.0;    // a new game starts at this Rank (and its World Tier colour): rank.zs RSQMB_RankNewGame
-nosave float  rsqmb_rank_life_won  = 4.0;    // a Score life earned: Rank + this (half a colour)
-nosave float  rsqmb_rank_life_lost = 8.0;    // a Score life lost: Rank - this (a colour)
+nosave float  rsqmb_rank_life_won  = 6.0;    // a Score life earned (a Score milestone): Rank + this (2026-12-08: was 4)
+nosave float  rsqmb_rank_life_lost = 3.0;    // a Score life lost: Rank - this (2026-12-08: was 8, a colour; rank.zs UP FASTER, DOWN SLOWER)
 // TOUGHER BOSS FIGHTS (owner 2026-11-23 09:13, picked "Boss life by time"; bigfix.zs)
 nosave bool   rsqmb_boss_ttk_on    = true;   // a Boss's life lasts about rsqmb_boss_ttk of the players' own damage (never under its own health)
 nosave float  rsqmb_boss_ttk       = 20.0;   // ...seconds a life
@@ -227,6 +227,9 @@ nosave float  rsqmb_thrall_stagger_secs = 2.0;  // ...for this long
 // RSQ 2026-12-08: the champion defaults above were moved to the owner's (LegenDoom mode, dormant, no plain roll) once,
 // over any value an older build left in the ini (handler.zs ChampDefaults). 1: done.
 nosave int    rsqmb_champ_defs_v  = 0;
+// 2026-12-08: Rank Down per Life 8 -> 3 and Rank Up per Life 4 -> 6, once, each only on an ini still holding the old
+// default (handler.zs RankDefaults). 1: done.
+nosave int    rsqmb_rank_defs_v   = 0;
 
 // ---- Mikk-'s mk_champions (cvarinfo.txt; RSQ defaults for legendoom, dormant and OverrideChance, 2026-12-08) ----
 nosave int 		champion_Debug 	 		= 0;

@@ -14,6 +14,8 @@ Three player-facing fixes went out for the release, plus credits and the MotoCro
 
 - **ShieldSaw threw itself in a grapple pull** (owner). Same family as the snap turn: QZD writes the hand from the eye as drawn (`gl_openvr.cpp` GetHandTransform, `r_viewpoint.CenterEyePos`, interpolated by the tic fraction) while the sampler takes the body at the tic. Fix: TRAVEL IS NOT A THROW in `tools/core/throw_template.zs` (a deadband along the body's travel, 0.6 of a tic's travel, 1.0 for a late pose), stamped everywhere. Compile-checked on QZD 17.3 (the six series throw pk3s with BD22 + VR Reloaded; WoS and GNRC each with BD22). **Not yet felt in the headset.**
 
+- **Rank: up faster, down slower** (owner: "ten maps of fighting never made it past rank 3; set to 72, down to 0 in a few minutes"). Heavy damage was -2 every 3 s against +8 for a whole perfect map. Now (Miniboss `rank.zs` UP FASTER, DOWN SLOWER): kills 16 a map, calm 4, clean Boss win 4, Boss won +6 / lost -3, a Score life (a Score milestone) +6 / lost -3, heavy damage -0.5 at most once every 10 s, DOWN -1.5 (REVIVE gives it back), dying -3. `RankDefaults` moves an ini still on the old 8 / 4 life values once. Every hook checked wired (kills, deaths, damage, DOWN / REVIVE / REVENGE via SlowMo's RSQDownJoin, Score's rank.life, Boss win / loss); nothing else writes the World Tier. Compile and switch-over checked on QZD 17.3; not played. Idea, not built: Gun Bonsai level-ups raising Rank (needs a play-side hook in RSQ_GunBonsaiVR).
+
 ## Still open
 
 - **Headset check of both throw fixes** (snap turn, grapple travel; the ShieldSaw flick most of all; also that a throw made while running or grappling forward still leaves the hand).
