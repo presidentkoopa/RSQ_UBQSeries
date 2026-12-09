@@ -32,7 +32,7 @@
 // load clears it, ClearLocalMarks); the cvar is set only on the machine of the player who holstered.
 // WORDS, NOT A HAND (owner 2026-12-08: "Either disable the new game phantom hand showing how to holster weapon, or put
 // message on screen showing "Holster Weapon" until player does no or x time passes"): the tip no longer moves the ghost
-// hand. While it would have, "Holster Weapon" stays on screen (re-printed every MSG_EVERY tics) and the target ring is
+// hand after its first 2 s (HAND_TICS). While it would have, "Holster Weapon" stays on screen (re-printed every MSG_EVERY tics) and the target ring is
 // still lit; it ends for good when a gun is holstered by hand (ByHand, as before) or after MSG_TICS of showing, which
 // sets rsqtr_tip_holster so it never comes back. Show Me (How To Play) still plays the hand. Code only, no rig run.
 class RSQTR_Ghost play
@@ -41,6 +41,7 @@ class RSQTR_Ghost play
 	const MSG_TICS = 700;          // 20 s of showing, then the tip is done for good
 	const MSG_EVERY = 35;          // re-print each second (each print lasts MSG_SECS)
 	const MSG_SECS = 1.5;
+	const HAND_TICS = 70;          // the ghost hand plays for the tip's first 2 s, with the words
 	int msgT;                      // tics the message has shown
 	bool msgUp;
 	const HOLD_TICS = 70;          // 2 s holding a gun before it first shows
@@ -131,6 +132,20 @@ class RSQTR_Ghost play
 			return;
 		}
 		if (msgT % MSG_EVERY == 0) { pmo.A_Print(MSG_TEXT, MSG_SECS); msgUp = true; }
+		// the ghost hand too, for the first HAND_TICS of the tip (owner 2026-12-08: "keep system, restore hand for those 2
+		// seconds"): out to the ring and back, eased (0 at the hand, 1 at the ring's centre)
+		if (msgT < HAND_TICS)
+		{
+			double s = 0.5 - 0.5 * cos(phase * 360.0 / LOOP_TICS);
+			Vector3 grip = RSQTR_Body.Hand(pmo, 0);
+			if (meshState == 1 && !hand) hand = RSQTR_GhostHand(Actor.Spawn("RSQTR_GhostHand", grip));
+			if (hand)
+			{
+				hand.bINVISIBLE = false;
+				hand.Pose(pmo, (at - grip) * s);
+				hand.liveTo = level.maptime + 1;
+			}
+		}
 		msgT++;
 		phase = (phase + 1) % LOOP_TICS;
 	}

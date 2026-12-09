@@ -61,3 +61,4 @@ message on screen showing "Holster Weapon" until player does no or x time passes
   the tip would have shown, with the target ring lit, until a gun is holstered by hand or 20 s of showing, which sets
   rsqtr_tip_holster for good. How To Play's Show Me still uses the hand.
 Code only, no rig run; written, not verified.
+- Follow-up (owner: "keep system, restore hand for those 2 seconds"): the ghost hand plays for the tip's first 2 s (HAND_TICS 70) alongside the words.
