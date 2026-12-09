@@ -3317,6 +3317,13 @@ class RSQTR_Rig : EventHandler
 			}
 			ver.SetInt(10);
 		}
+		// settings version 11 (owner 2026-12-08, "tacrig: body ON by default"): the torso goes on, whatever was saved
+		if (ver && ver.GetInt() < 11)
+		{
+			let vs = RSQTR_CvKeep.Find("rsqtr_vest");
+			if (vs) vs.SetBool(true);
+			ver.SetInt(11);
+		}
 	}
 
 	private void SaveEdit(PlayerPawn pmo, PlayerInfo p)

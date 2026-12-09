@@ -30,8 +30,19 @@
 //
 // LOCAL ONLY: the ghost and the ring are this machine's (as the Rig's rings and icons; a subclass of RSQTR_Marker, so a
 // load clears it, ClearLocalMarks); the cvar is set only on the machine of the player who holstered.
+// WORDS, NOT A HAND (owner 2026-12-08: "Either disable the new game phantom hand showing how to holster weapon, or put
+// message on screen showing "Holster Weapon" until player does no or x time passes"): the tip no longer moves the ghost
+// hand. While it would have, "Holster Weapon" stays on screen (re-printed every MSG_EVERY tics) and the target ring is
+// still lit; it ends for good when a gun is holstered by hand (ByHand, as before) or after MSG_TICS of showing, which
+// sets rsqtr_tip_holster so it never comes back. Show Me (How To Play) still plays the hand. Code only, no rig run.
 class RSQTR_Ghost play
 {
+	const MSG_TEXT = "Holster Weapon";
+	const MSG_TICS = 700;          // 20 s of showing, then the tip is done for good
+	const MSG_EVERY = 35;          // re-print each second (each print lasts MSG_SECS)
+	const MSG_SECS = 1.5;
+	int msgT;                      // tics the message has shown
+	bool msgUp;
 	const HOLD_TICS = 70;          // 2 s holding a gun before it first shows
 	const LOOP_TICS = 52;          // one out-and-back, ~1.5 s
 	const HAND_ALPHA = 0.35;
@@ -111,18 +122,16 @@ class RSQTR_Ghost play
 		Vector3 at = rig.RegionAt(pmo, r);
 		ForceRing(rig, pmo, p, r, at);
 
-		// the loop: out to the ring and back, eased (0 at the hand, 1 at the ring's centre)
-		double s = 0.5 - 0.5 * cos(phase * 360.0 / LOOP_TICS);
-		Vector3 grip = RSQTR_Body.Hand(pmo, 0);
-		if (meshState == 1 && !hand) hand = RSQTR_GhostHand(Actor.Spawn("RSQTR_GhostHand", grip));
-		if (hand)
+		// the words (owner 2026-12-08), in place of the ghost hand's loop
+		if (msgT >= MSG_TICS)
 		{
-			hand.Pose(pmo, (at - grip) * s);
-			hand.liveTo = level.maptime + 1;
+			let tc = RSQTR_CvKeep.Find("rsqtr_tip_holster");
+			if (tc) tc.SetBool(true);
+			Halt(p, String.Format("\"%s\" shown %d s: the tip is done", MSG_TEXT, MSG_TICS / TICRATE));
+			return;
 		}
-		if (phase == LOOP_TICS / 2 && Dbg(p))
-			Console.Printf("T_GHOST t%d loop: ghost hand at %s (%.3f m from the hand, ring %.3f m away)", level.maptime,
-				RSQTR_Region.NAMES[r], RSQTR_Body.RoomMetres(grip + (at - grip) * s, grip), RSQTR_Body.RoomMetres(at, grip));
+		if (msgT % MSG_EVERY == 0) { pmo.A_Print(MSG_TEXT, MSG_SECS); msgUp = true; }
+		msgT++;
 		phase = (phase + 1) % LOOP_TICS;
 	}
 
@@ -130,6 +139,7 @@ class RSQTR_Ghost play
 	{
 		showing = false;
 		if (hand) hand.bINVISIBLE = true;
+		if (msgUp) { msgUp = false; if (p && p.mo) p.mo.A_Print("", 0.01); }
 		if (Dbg(p)) Console.Printf("T_GHOST t%d stop: %s", level.maptime, why);
 	}
 

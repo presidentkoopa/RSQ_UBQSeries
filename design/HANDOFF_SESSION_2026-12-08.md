@@ -50,3 +50,14 @@ Rank Ceiling is back and on by default, with its menu row. The first map's ceili
 evenly to Red (10) on the second-to-last map; play moves Rank in 8 colours under the ceiling (CEIL_WINDOW 8, was 3).
 RankDefaults step 3 turns the ceiling on once for inis the no-cap build turned off; after that the menu setting stays.
 "8" was read as the window (owner said "just pick something"). Code only, no rig run; written, not verified.
+
+## Tactical Rig: torso on, holster tip as words (later 2026-12-08)
+
+Owner: "tacrig: body ON by default ... Either disable the new game phantom hand showing how to holster weapon, or put
+message on screen showing "Holster Weapon" until player does no or x time passes."
+- Torso (rsqtr_vest) was already on by default; settings version 11 (rig.zs MigratePlaces) turns it on once for inis that
+  saved it off.
+- The holster tip (ghost.zs Tick) no longer moves the ghost hand: "Holster Weapon" is printed on screen every second while
+  the tip would have shown, with the target ring lit, until a gun is holstered by hand or 20 s of showing, which sets
+  rsqtr_tip_holster for good. How To Play's Show Me still uses the hand.
+Code only, no rig run; written, not verified.

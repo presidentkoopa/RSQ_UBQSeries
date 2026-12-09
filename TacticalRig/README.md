@@ -51,7 +51,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Choose Measure Height on the rig's page while standing straight | The same measurement, on demand. A message gives the height and the scale | |
 | Look down at yourself | You wear a torso. The marine's is green, blue with blue armour. Under 35 health a red copy breathes over it. It fades as you look further down | Torso: On (default), Torso Style: Doom Marine (default), Torso Fades: On (default) |
 | Stand at a mirror in a map | You see the torso, a helmet, and copies of what your hands hold. The sprite marine is hidden there | Torso: On (default), Helmet: On (default) |
-| Hold a gun in the main hand for 2 seconds, before you have ever holstered one by hand | A faint ghost hand moves from your hand to a free holster and back, and that holster's ring lights. It is gone for good once any gun goes into a holster by hand | Brutal Doom 22 VR Reloaded for the ghost hand's model; without it only the ring lights |
+| Hold a gun in the main hand for 2 seconds, before you have ever holstered one by hand | "Holster Weapon" shows on screen and a free holster's ring lights. It is gone for good once any gun goes into a holster by hand, or after 20 seconds of showing | Nothing |
 | Play the first map for about 10 seconds | Once ever: "Holsters in the wrong place? Bring both hands to your chest." | Recenter by Hands: On (default) |
 | Put a hand in and out of the same place three times in 6 seconds without pressing | That place's ring shows at full strength for 3 seconds, at most three times a map | |
 | Start a map, respawn or load a save | The torso starts facing where your head faces | |
