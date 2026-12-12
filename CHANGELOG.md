@@ -70,3 +70,10 @@ BD22 VR Reloaded 3.0.5.3, released with it:
 - Quartermaster no longer drops; Energetic only on the BFG 9000; projectile effects never roll on the RailGun.
 - Enemy brass no longer comes out of your gun; your brass is right with RSQ Optimization loaded.
 - Settings survive loading a save.
+
+### 2026-12-12 (later)
+- RSQ Melee: snap turns no longer fire punches, shoves or butt strikes (rig: 0 false hits at 90/72/8 Hz; deliberate swings unchanged).
+- Flash and Flare: a struck flare swells and settles instead of strobing; slower low-battery flicker.
+- RSQ Monsters, Miniboss, Gore: camera-shaking quakes now rumble the controllers instead; quake shove removed, damage kept.
+- RSQ Grenade: chain-barrel camera kick off by default (option kept).
+- Miniboss + Glow In The Dark: the Boss landing dims to DarkDoom Lite instead of going black.
