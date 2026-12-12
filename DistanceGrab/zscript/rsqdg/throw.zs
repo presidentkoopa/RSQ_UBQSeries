@@ -482,9 +482,12 @@ class RSQDG_Throw : EventHandler
 		return max(1, int(min(j / per, 1000000.0)));
 	}
 
+	// 2026-12-12 code read: not a friend and not a player, as the swing (hold.zs SwingTick) and the lock-on (Lockable)
+	// already skip them -- a clip tossed past a friendly marine or dog hurt, staggered and shoved it. (A barrel's blast
+	// still hurts by its own A_Explode.)
 	private static bool CanHurt(Actor t, Actor a, Actor by)
 	{
-		return t && t != a && t != by && t.bSHOOTABLE && t.Health > 0 && !t.bDORMANT && !Helper(t);
+		return t && t != a && t != by && t.bSHOOTABLE && t.Health > 0 && !t.bDORMANT && !t.bFRIENDLY && !t.player && !Helper(t);
 	}
 
 	// A HITBOX HELPER, NOT A MONSTER: Brutal Doom's head boxes (Knight_NobleHeadshot and kin, Head_Sys.dec) are shootable

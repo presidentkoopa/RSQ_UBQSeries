@@ -117,6 +117,20 @@ class RSQDG_Near : EventHandler
 	{
 		for (int h = 0; h < 2; h++)
 		{
+			// 2026-12-12 code read: A MENU EATS THE LET-GO. While a menu is open the key events go to it, never to
+			// InputProcess, so a grip let go there was never seen: keyState stayed down, the grip kept the carry (and
+			// the palm's let-go skips a grip-owned hand), and the next squeeze returned early -- the carry stuck to the
+			// hand. So a grip held when a menu opens counts as let go, as the key-up branch would: a grip that is still
+			// held when the menu closes only needs squeezing again.
+			if (keyState[h] && menuactive != Menu.Off)
+			{
+				bool was = eaten[h];
+				keyState[h] = false;
+				eaten[h] = false;
+				lateEat[h] = false;
+				if (was) EventHandler.SendNetworkEvent("rsqdg_ngrip", h, 0);
+				continue;
+			}
 			if (!keyState[h] || eaten[h] || !carryFree[h]) continue;
 			eaten[h] = true;
 			lateEat[h] = true;
@@ -234,6 +248,11 @@ class RSQDG_Near : EventHandler
 	{
 		// (the hold handler found once, not once per player slot: the same handler every time, performance 2026-11-27)
 		let holdAll = RSQDG_Hold.Get();
+		if (afterLoad)
+		{
+			afterLoad = false;
+			for (int i = 0; i < MAXPLAYERS * 2; i++) { gripDown[i] = false; owns[i] = false; }
+		}
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			// a held object the hold let go of (a break, a death) is no longer ours
@@ -265,6 +284,15 @@ class RSQDG_Near : EventHandler
 		}
 	}
 
+	// 2026-12-12 code read: A LOAD STARTS WITH EVERY GRIP OPEN. gripDown/owns come back from the save, but the key state
+	// (ui, transient) starts released, so a carry saved mid-grip could only be let go by a second squeeze and release.
+	// Not owned by the grip, it is a carry the palm holds, as a pulled one the grip never took. Noticed as door.zs
+	// notices a load: OnRegister runs after the synced fields are read back, and a level handler gets no WorldLoaded
+	// on a load, so a new level clears the mark and a load is handled on its first tic (WorldTick).
+	private transient bool afterLoad;
+	override void OnRegister() { afterLoad = true; }
+	override void WorldLoaded(WorldEvent e) { afterLoad = false; }
+
 	// ---- the act (every machine) -----------------------------------------------------------
 	override void NetworkProcess(ConsoleEvent e)
 	{
@@ -277,6 +305,9 @@ class RSQDG_Near : EventHandler
 		if (!pmo || (h != 0 && h != 1)) return;
 		int k = n * 2 + h;
 		bool down = e.Args[1] != 0;
+		// 2026-12-12 code read (netplay): RSQDG_Hold's slots are the console player's, so another player's grip must not
+		// take into or throw out of them (and every machine would disagree on whose carry it was). No netplay on QZD 17.3.
+		if (n != consoleplayer) return;
 		let hold = RSQDG_Hold.Get();
 		if (!down)
 		{

@@ -418,6 +418,11 @@ class RSQDG_Flight : EventHandler
 			String word = fullSay != "" ? fullSay : "AMMO FULL";
 			Restore(hand);
 			a.SetOrigin(pmo.Vec3Angle(pmo.radius + 12, pmo.angle, 0), false);
+			// 2026-12-12 code read: that point was never tested -- at a wall, a window or a ledge it was inside the wall
+			// or across the line (the next room, the floor below) and the gun was lost. Not clear or not in sight: at the
+			// feet instead (pass-through and uncollectable on the settle list until it fits, so not picked straight back up).
+			if (!a.TestMobjLocation() || !pmo.CheckSight(a, SF_IGNOREVISIBILITY) || a.floorz < pmo.floorz - pmo.MaxStepHeight)
+				a.SetOrigin(pmo.Pos, false);
 			a.Vel = (0, 0, 0);
 			SayFull(hand, a, p, pmo, word);
 			if (RSQDG_Reach.Flag("rsqdg_trace", p, false))
@@ -802,13 +807,26 @@ class RSQDG_Flight : EventHandler
 		if (a)
 		{
 			a.bNOGRAVITY  = savedNoGrav[hand];
-			a.bTHRUACTORS = savedThruActors[hand];
-			a.bSPECIAL    = savedSpecial[hand];
 			// NOT the size of a monster that got up. The saved size is the
 			// CORPSE's; raising it already put the living size back, and
 			// writing the corpse's over it would leave a quarter-height imp.
-			if (!(a.bISMONSTER && a.Health > 0))
-				a.A_SetSize(savedRadius[hand], savedHeight[hand]);
+			bool raised = a.bISMONSTER && a.Health > 0;
+			// 2026-12-12 code read: collision, collectability and size go back through the settle list, as the hold's
+			// Restore does (hold.zs: "a solid barrel turned solid inside a solid player locks both"). An uncaught arrival
+			// is parked on the palm, inside the player's cylinder, and was turned solid there at once -- the player
+			// snagged on it. The settler puts each back the first tic it fits. (Catch() still restores at once
+			// before the hold's Take, which must save the true flags.)
+			let th = RSQDG_Throw.Get();
+			if (th)
+				th.Settle(a, savedThruActors[hand], savedSpecial[hand],
+					raised ? a.Radius : savedRadius[hand], raised ? a.Height : savedHeight[hand], 0);
+			else
+			{
+				a.bTHRUACTORS = savedThruActors[hand];
+				a.bSPECIAL    = savedSpecial[hand];
+				if (!raised)
+					a.A_SetSize(savedRadius[hand], savedHeight[hand]);
+			}
 			RestoreTumble(hand, a);
 		}
 		flyActor[hand] = null;

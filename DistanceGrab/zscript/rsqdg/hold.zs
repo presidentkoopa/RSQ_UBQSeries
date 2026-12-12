@@ -558,7 +558,9 @@ class RSQDG_Hold : EventHandler
 	private Vector3 Target(PlayerPawn pmo, PlayerInfo p, int h, Actor a, int ph = -1)
 	{
 		if (ph < 0) ph = h;
-		Vector3 palm = RSQDG_Reach.Palm(pmo, ph);
+		// 2026-12-12 code read: the frame-carried hand (RSQDG_HandSync), as aim.zs and flight.zs read it -- the raw field
+		// is a step behind on a tic with no frame and sits off the frame's interpolated eye, so the carry jerked on hitches
+		Vector3 palm = RSQDG_HandSync.Fix(pmo, RSQDG_Reach.Palm(pmo, ph), ph);
 		Vector3 dir  = RSQDG_Reach.Dir(pmo, ph);   // room-space unit vector
 
 		// Metres ahead of the hand: the setting, plus the object's half-size so
@@ -637,6 +639,7 @@ class RSQDG_Hold : EventHandler
 				strainM[h] = 0;
 				strainTics[h] = 0;
 				a.Vel = (0, 0, 0);
+				swFed[h] = (0, 0, 0);   // nothing of the body's motion was fed forward (SwingTick)
 				continue;
 			}
 			frozen[h] = false;
@@ -657,17 +660,23 @@ class RSQDG_Hold : EventHandler
 				}
 			}
 
-			Vector3 palm = RSQDG_Reach.Palm(pmo, h);
+			// 2026-12-12 code read: the palm AND the body the spring reads are HandSync's (frame-carried hand, body at the
+			// VIEW's height), as the rest of the mod. It read the raw field against pmo.Pos (the feet): a step up lifts the
+			// feet 8-24 units in one tic while the view (and the hands) follow over several, so bodyVel.z spiked by the step
+			// (16 units = ~19.8 m/s), armVel.z by minus it -- the carried thing popped up on every stair and SwingTick read
+			// the pop as a swing.
+			Vector3 palm = RSQDG_HandSync.Fix(pmo, RSQDG_Reach.Palm(pmo, h), h);
+			Vector3 body = RSQDG_HandSync.Body(pmo);
 			Vector3 armVel = (0, 0, 0), bodyVel = (0, 0, 0);
 			if (havePalm[h])
 			{
-				bodyVel = pmo.Pos - lastBody[h];
+				bodyVel = body - lastBody[h];
 				armVel = (palm - lastPalm[h]) - bodyVel;
 				if (bodyVel.Length() > PALM_JUMP) bodyVel = (0, 0, 0);   // teleported
 				if (armVel.Length() > PALM_JUMP)  armVel  = (0, 0, 0);
 			}
 			lastPalm[h] = palm;
-			lastBody[h] = pmo.Pos;
+			lastBody[h] = body;
 			havePalm[h] = true;
 
 			// NO AUTO-RELEASE (owner 2026-11-07 10:38/10:4x: "it drops out of his hand most of the time and barely ever
@@ -714,8 +723,11 @@ class RSQDG_Hold : EventHandler
 			double vl = v.Length();
 			if (vl > vmax) v *= vmax / vl;
 			a.Vel = v + bodyVel;
+			// the body's motion given the object for the move the next SwingTick measures (2026-12-12 code read, SwingTick)
+			Vector3 fed = swFed[h];
+			swFed[h] = bodyVel;
 			ShieldTick(pmo, p, h, a);
-			SwingTick(pmo, p, h, a, bodyVel);
+			SwingTick(pmo, p, h, a, bodyVel, fed);
 		}
 
 		UpdateBurden(pmo, p);
@@ -743,6 +755,7 @@ class RSQDG_Hold : EventHandler
 	const SWING_VICTIMS = 4;
 	const SWING_QUIET = 6;
 	private Vector3 swLast[2];
+	private Vector3 swFed[2];     // the body velocity put into the object's Vel last tic: what its chord carries of the body
 	private bool    swHave[2];
 	private int     swQuiet[2];
 	private Actor   swHit[2 * SWING_VICTIMS];
@@ -750,6 +763,7 @@ class RSQDG_Hold : EventHandler
 	private void SwingForget(int h)
 	{
 		swHave[h] = false;
+		swFed[h] = (0, 0, 0);
 		swQuiet[h] = 0;
 		for (int v = 0; v < SWING_VICTIMS; v++) swHit[h * SWING_VICTIMS + v] = null;
 	}
@@ -760,7 +774,7 @@ class RSQDG_Hold : EventHandler
 		return false;
 	}
 
-	private void SwingTick(PlayerPawn pmo, PlayerInfo p, int h, Actor a, Vector3 bodyVel)
+	private void SwingTick(PlayerPawn pmo, PlayerInfo p, int h, Actor a, Vector3 bodyVel, Vector3 fed)
 	{
 		Vector3 now = a.Pos;
 		Vector3 last = swLast[h];
@@ -771,7 +785,10 @@ class RSQDG_Hold : EventHandler
 
 		Vector3 chord = now - last;                     // where the engine moved it last tic
 		if (chord.Length() > PALM_JUMP) return;         // moved, not swung (a teleport)
-		Vector3 rel = chord - bodyVel;                  // the swing, the body's own motion taken out
+		// 2026-12-12 code read: the body's motion taken out is what was FED into last tic's Vel (fed), not this tic's
+		// bodyVel -- the chord was moved by the former, so any change in the body's speed between two tics (a step, a
+		// landing, a lift starting, a knockback) read as a swing and clubbed whatever stood beside a Body Shield.
+		Vector3 rel = chord - fed;                      // the swing, the body's own motion taken out
 		double mps = RSQDG_Reach.Metres(rel) * TICRATE;
 		double gate = RSQDG_Reach.Num("rsqdg_swing_mps", p, 3.0);
 		if (mps < gate)
@@ -856,7 +873,7 @@ class RSQDG_Hold : EventHandler
 	private bool BothHands(PlayerPawn pmo, PlayerInfo p, int h, Actor a)
 	{
 		if (RSQDG_Reach.Num("rsqdg_two_hand", p, 2.0) <= 1.0 || held[1 - h]) return false;
-		Vector3 op = RSQDG_Reach.Palm(pmo, 1 - h);
+		Vector3 op = RSQDG_HandSync.Fix(pmo, RSQDG_Reach.Palm(pmo, 1 - h), 1 - h);   // 2026-12-12 code read: frame-carried, as Target()
 		double pad = 0.25 * RSQDG_Reach.UNITS_PER_METRE_XY;
 		double r = min(savedRadius[h], max(savedHeight[h] * 0.5, 8.0)) + pad;
 		double mid = a.Pos.z + a.Height * 0.5;
