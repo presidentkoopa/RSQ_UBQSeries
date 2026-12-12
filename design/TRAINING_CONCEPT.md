@@ -4,6 +4,10 @@
 **entire series**. Brutal Doom's monsters when Brutal Doom is loaded (Doom's own otherwise), coloured by RSQ Monsters.
 The main menu redesign: another time.
 
+**Tone (owner, 13:45): Doom Arcade, not boot camp.** No drill sergeant, no insults. The voice is an arcade cabinet's:
+GET READY!, SHOOT!, NICE!, PERFECT!, COMBO!, BOOTH CLEAR!, TRY AGAIN!, INSERT COIN. Monsters from the roster host the
+booths as arcade mascots: they show the move, cheer and dance on a pass, never mock.
+
 ## The problem
 
 The series teaches by reference. The READMEs' How to play tables hold **1,296 rows across 22 mods**; the F1 page
