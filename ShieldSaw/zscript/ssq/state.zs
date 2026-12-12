@@ -1234,6 +1234,10 @@ class SSQ_Handler : EventHandler
 		// LAF_OVERRIDEZ measures from the actor's feet instead.
 		double mz = ((e.AttackLineFlags & LAF_OVERRIDEZ) ? 0.0 : (shooter.height * 0.5 - shooter.Floorclip + 8.0)) + e.AttackZ;
 		Vector3 A = shooter.pos + (0, 0, mz);
+		// 2026-12-12 code read: LAF_ABSPOSITION (RSQ Optimization's Hitscans Become Rounds re-fires monster shots with it,
+		// on by default) hands the start as MAP coordinates -- forward = x, side = y, AttackZ = z (p_map.cpp P_LineAttack).
+		// Read as offsets they put the ray the floor's height (and the shooter's walk) off: those bullets went through.
+		if (e.AttackLineFlags & LAF_ABSPOSITION) A = (e.AttackOffsetForward, e.AttackOffsetSide, e.AttackZ);
 		double dist = e.AttackDistance > 0 ? e.AttackDistance : 2048.0;
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{

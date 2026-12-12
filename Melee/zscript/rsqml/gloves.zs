@@ -1014,6 +1014,10 @@ class RSQML_Gloves : StaticEventHandler
 		// non-player; LAF_OVERRIDEZ measures from the feet
 		double mz = ((e.AttackLineFlags & LAF_OVERRIDEZ) ? 0.0 : (sh.height * 0.5 - sh.Floorclip + 8.0)) + e.AttackZ;
 		Vector3 from = (sh.pos.xy, sh.pos.z + mz);
+		// 2026-12-12 code read: LAF_ABSPOSITION (RSQ Optimization's Hitscans Become Rounds re-fires with it, on by default)
+		// hands the start as MAP coordinates: forward = x, side = y, AttackZ = z (p_map.cpp P_LineAttack). Read as offsets
+		// the ray sat the floor's height off and no swat ever met it.
+		if (e.AttackLineFlags & LAF_ABSPOSITION) from = (e.AttackOffsetForward, e.AttackOffsetSide, e.AttackZ);
 		double dist = e.AttackDistance > 0 ? e.AttackDistance : 2048.0;
 		Vector3 to = from + dir * dist;
 		double upm = RSQML.UnitsPerMetre();
