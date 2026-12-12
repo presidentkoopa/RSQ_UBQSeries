@@ -37,6 +37,8 @@ HANDSYNC_COPIES = [
     ('ShieldSaw/zscript/ssq/handsync.zs', 'SSQ'),
     ('TacticalRig/zscript/rsqtr/handsync.zs', 'RSQTR'),
     ('PlayLog/zscript/rsqpl/handsync.zs', 'RSQPL'),
+    ('VisualRewards/pk3/zscript/rsqvr/handsync.zs', 'RSQVR'),
+    ('Score/zscript/rsscore/handsync.zs', 'RSSC'),
 ]
 
 # ONE STANDARD THROW: (path in this repo, class prefix), a whole file each

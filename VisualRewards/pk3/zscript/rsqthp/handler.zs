@@ -588,7 +588,7 @@ class RSQTHP_Handler : EventHandler
 			bool hit;
 			if (pmo.OverrideAttackPosDir)
 			{
-				Vector3 at = hd == 0 ? pmo.AttackPos : pmo.OffhandPos;
+				Vector3 at = RSQVR_HandSync.Fix(pmo, hd == 0 ? pmo.AttackPos : pmo.OffhandPos, hd);	// 2026-12-12 code read: HandSync
 				double yaw = (hd == 0 ? pmo.AttackAngle : pmo.OffhandAngle) + 90;
 				double pit = hd == 0 ? pmo.AttackPitch : pmo.OffhandPitch;     // positive up
 				hit = pmo.LineTrace(yaw, AIM_RANGE, -pit, TRF_ABSPOSITION, at.z, at.x, at.y, t);

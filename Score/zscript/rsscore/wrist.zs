@@ -81,7 +81,7 @@ class RS_ScoreWrist : EventHandler
 		if (remoteOut && pmo.FindInventory(remoteOut)) { Hide(pn); return; }
 		Vector3 hand;
 		if (!pmo.OverrideAttackPosDir || !players[pn].PlayInVR || pmo.AttackPos == pmo.OffhandPos) { Hide(pn); return; }
-		hand = pmo.OffhandPos;
+		hand = RSSC_HandSync.Fix(pmo, pmo.OffhandPos, 1);	// 2026-12-12 code read: the frame's hand carried to the body (HandSync)
 		let c = CVar.FindCVar("vr_vunits_per_meter");
 		double upm = (c && c.GetFloat() >= 1.0 && !multiplayer) ? c.GetFloat() : 34.0;
 		double ps = level.pixelstretch > 0.1 ? level.pixelstretch : 1.2;

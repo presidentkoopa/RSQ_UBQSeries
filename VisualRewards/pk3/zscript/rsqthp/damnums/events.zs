@@ -842,7 +842,8 @@ class RSQTHP_DamNumHandler : EventHandler
 	// GAINS ON YOU
 	static Vector3 HandPos(PlayerPawn pmo, int hand)
 	{
-		if (pmo.OverrideAttackPosDir) return (hand == 1) ? pmo.OffhandPos : pmo.AttackPos;
+		// 2026-12-12 code read: the frame's hand carried to the body this tic (RSQVR_HandSync): the raw field trails a tic of travel
+		if (pmo.OverrideAttackPosDir) return RSQVR_HandSync.Fix(pmo, (hand == 1) ? pmo.OffhandPos : pmo.AttackPos, hand == 1 ? 1 : 0);
 		double yaw = pmo.angle;
 		double side = (hand == 1) ? -1.0 : 1.0;
 		Vector3 head = pmo.Pos + (0, 0, pmo.player.viewheight);
