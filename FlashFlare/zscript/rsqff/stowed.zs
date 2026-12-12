@@ -42,7 +42,7 @@ class RSQFF_Shown : EventHandler
 			if (wantF)
 			{
 				double by = hd.ShownYaw(pmo);
-				flare[n] = Place(flare[n], "RSQFF_Stowed", RSQFF_Geo.Pocket(pmo, by), by, -(90 - FLARE_LEAN));
+				flare[n] = Place(flare[n], "RSQFF_Stowed", RSQFF_Geo.Pocket(pmo, by), by, -(90 - FLARE_LEAN), (pmo.Vel.x, pmo.Vel.y, 0));
 			}
 			else if (flare[n]) flare[n].bINVISIBLE = true;
 			// the flashlight on its clip
@@ -51,17 +51,23 @@ class RSQFF_Shown : EventHandler
 			if (wantT)
 			{
 				double by = th.ShownYaw(pmo);
-				torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.Clip(pmo, by), by, -(90 - TORCH_LEAN));
+				torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.Clip(pmo, by), by, -(90 - TORCH_LEAN), (pmo.Vel.x, pmo.Vel.y, 0));
 			}
 			else if (torch[n]) torch[n].bINVISIBLE = true;
 		}
 	}
 
-	static Actor Place(Actor a, Class<Actor> c, Vector3 at, double yaw, double pitch)
+	// 2026-12-12 code read: the place is worked out in WorldTick from the body BEFORE it moves this tic, and SetOrigin(at,
+	// true) drew it sliding from last tic's place to this one while the view slid from here to a tic on -- a full tic
+	// behind (about 8 units walking, 16 running): the flashlight on its clip and the flare in its pocket floated behind
+	// you and caught up when you stopped. Now led by the move the body makes this tic (move = its Vel.xy): Prev = the
+	// place now, Pos = a tic on, as the cone is (torch.zs Beam). Prev = now also stops a slide when it is shown again.
+	static Actor Place(Actor a, Class<Actor> c, Vector3 at, double yaw, double pitch, Vector3 move)
 	{
 		if (!a) a = Actor.Spawn(c, at, NO_REPLACE);
 		if (!a) return null;
-		a.SetOrigin(at, true);
+		a.SetOrigin(at + move, true);
+		a.Prev = at;
 		a.angle = yaw;
 		a.pitch = pitch;
 		a.bINVISIBLE = false;

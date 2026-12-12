@@ -156,7 +156,14 @@ class RSQFF_Geo play
 		v = (v.x, v.y * cos(pt) - v.z * sin(pt), v.y * sin(pt) + v.z * cos(pt));
 		v = (v.x * cos(yw) + v.z * sin(yw), v.y, -v.x * sin(yw) + v.z * cos(yw));
 		double vu = Vu();
-		return Pos(pmo, h) + (vu * v.x, -vu * v.z, vu * v.y / Ps(pmo));
+		// 2026-12-12 code read: the hand was read from the raw field (Pos), which is where the LAST FRAME drew it -- the
+		// frame's interpolated eye, not the body now -- so the lens (and the beam, the held flare's Tip / Axis) trailed the
+		// walking body by up to most of a tic, and on a tic with no frame before it (a hitch) stood a whole step behind,
+		// then jumped. RSQFF_HandSync was included and registered but never asked: now the hand on the body NOW, as
+		// Distance Grab, Grapple, Melee and Tactical Rig read it.
+		Vector3 base = Pos(pmo, h);
+		if (pmo.player) base = RSQFF_HandSync.Fix(pmo, base, h);
+		return base + (vu * v.x, -vu * v.z, vu * v.y / Ps(pmo));
 	}
 
 	static Vector3 Tip(PlayerPawn pmo) { return HandPoint(pmo, 1, TIP_X, TIP_Y, TIP_Z); }

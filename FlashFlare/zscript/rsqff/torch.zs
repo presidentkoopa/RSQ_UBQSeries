@@ -195,6 +195,8 @@ class RSQFF_Torches : EventHandler
 	const LEAD_JUMP = 24.0;    // map units the lens moves in one tic that is no hand moving (a teleport, a new level)
 	const LEAD_COS = 0.9;      // the beam turned further than this in one tic (about 26 degrees: a snap turn) is not led
 	const LIGHT_LEAD = 0.5;    // tics the light is placed ahead of the hand (the engine holds a light still for a tic)
+	const BODY_JUMP = 64.0;    // 2026-12-12: the body moved this much further than its velocity carried it (a teleport, a new level)
+	const HOT_JUMP = 32.0;     // 2026-12-12: the hotspot moved this far between traces (the beam crossed an edge): not led
 
 	// ---- synced ----
 	int phase[MAXPLAYERS];
@@ -208,6 +210,9 @@ class RSQFF_Torches : EventHandler
 	RSQFF_TorchHot hot[MAXPLAYERS];
 	Vector3 lastLens[MAXPLAYERS];     // the lens a tic ago (the cone is moved a tic ahead of the hand)
 	Vector3 lastDir[MAXPLAYERS];      // the beam's direction a tic ago (2026-11-27: the cone is turned a tic ahead too)
+	Vector3 lastBody[MAXPLAYERS];     // 2026-12-12: the body (RSQFF_HandSync.Body) a tic ago, the lead's hand-against-body
+	Vector2 lastVel[MAXPLAYERS];      // 2026-12-12: the pawn's Vel.xy a tic ago (the move the body was expected to make)
+	Vector3 hotMv[MAXPLAYERS];        // 2026-12-12: the hotspot's move a tic, from the last two traces (it is led as the cone is)
 	Vector3 beamLens[MAXPLAYERS], beamDir[MAXPLAYERS];   // the beam this tic (map units; battery.zs: a kill in the beam)
 	int beamRange[MAXPLAYERS];
 	double beamOuter[MAXPLAYERS];
@@ -427,6 +432,7 @@ class RSQFF_Torches : EventHandler
 		spot[n] = null; cone[n] = null; hot[n] = null;
 		lastLensOk[n] = false;
 		hitDist[n] = 0;
+		hotMv[n] = (0, 0, 0);
 		beamRange[n] = 0;
 	}
 
@@ -555,13 +561,28 @@ class RSQFF_Torches : EventHandler
 		//     still steps 35 times a second: ZScript cannot move a light between tics.
 		// A jump (a teleport, a new level, a snap turn) is led nowhere. What the beam meets (Trace) and a kill in the beam
 		// (beamLens / beamDir, battery.zs) still use the hand as it is this tic. Code only, not run.
+		// 2026-12-12 code read: the lead was the lens's whole WORLD move last tic, cut at LEAD_JUMP (24 units) -- so a Grapple
+		// pull, a Distance Grab flight, a strafe-run or a fast lift (the body alone 24+ units a tic) dropped the lead and the
+		// beam sat a full tic behind exactly when moving fastest (flicking led / not led near the line), and on every stop
+		// it was still led a tic of walking ahead, then snapped back. Now the body is led by the move it makes THIS tic (its
+		// Vel.xy: the players think before WorldTick, the pawn moves after it, p_tick.cpp) and the hand by its own move
+		// against the body; a jump is the body landing far from where its velocity sent it (a teleport, a new level), the
+		// hand jumping against the body, or a snap turn. Exact with the HandSync'd lens (RSQFF_Geo.HandPoint).
 		Vector3 mv = (0, 0, 0), dv = (0, 0, 0);
+		Vector3 body = RSQFF_HandSync.Body(pmo);
 		if (lastLensOk[n])
 		{
-			mv = lens - lastLens[n];
-			dv = dir - lastDir[n];
-			if (mv.Length() >= LEAD_JUMP || (dir dot lastDir[n]) < LEAD_COS) { mv = (0, 0, 0); dv = (0, 0, 0); }
+			Vector3 bodyMv = body - lastBody[n];
+			Vector3 handMv = (lens - body) - (lastLens[n] - lastBody[n]);
+			bool jump = (bodyMv.xy - lastVel[n]).Length() >= BODY_JUMP || handMv.Length() >= LEAD_JUMP || (dir dot lastDir[n]) < LEAD_COS;
+			if (!jump)
+			{
+				mv = handMv + (pmo.Vel.x, pmo.Vel.y, bodyMv.z);
+				dv = dir - lastDir[n];
+			}
 		}
+		lastBody[n] = body;
+		lastVel[n] = pmo.Vel.xy;
 		lastLens[n] = lens;
 		lastDir[n] = dir;
 		lastLensOk[n] = true;
@@ -573,6 +594,10 @@ class RSQFF_Torches : EventHandler
 		double lightPitch = -asin(clamp(ld.z, -1, 1));
 
 		// the light
+		// 2026-12-12 code read (ENGINE LIMIT, no fix here): the pool of light still steps 35 times a second -- QZD copies a
+		// light's place from its actor once a tic (a_dynlight.cpp UpdateLocation) and draws it unblended
+		// (hw_dynlightdata.cpp), so next to the cone (blended every frame) a fast wrist sweep shows the pool stepping.
+		// LIGHT_LEAD only centres the error. Only an engine change (an interpolated position for actor lights) removes it.
 		if (!spot[n]) spot[n] = RSQFF_TorchSpot(Actor.Spawn("RSQFF_TorchSpot", lens, NO_REPLACE));
 		let s = spot[n];
 		if (s)
@@ -583,6 +608,11 @@ class RSQFF_Torches : EventHandler
 			s.args[DynamicLight.LIGHT_RED] = col.r;
 			s.args[DynamicLight.LIGHT_GREEN] = col.g;
 			s.args[DynamicLight.LIGHT_BLUE] = col.b;
+			// 2026-12-12 code read: the engine lights (and links every surface within) a sphere of TWICE the intensity
+			// (a_dynlight.cpp UpdateLocation: radius = intensity * 2; GetRadius() = m_currentRadius * 2), so Range()
+			// 448 / 640 / 896 lights 896 / 1280 / 1792 units: 4x the area FLASHLIGHT_PROPOSAL.md budgeted, re-linked every
+			// tic the lens moves. KEPT as it is (lead): that reach is the look the owner tuned by eye; halving it would
+			// halve the beam. If the frame rate in big rooms needs it, (range + 1) / 2 here is the switch.
 			s.args[DynamicLight.LIGHT_INTENSITY] = range;
 			s.SpotInnerAngle = inner;
 			s.SpotOuterAngle = outer;
@@ -599,7 +629,16 @@ class RSQFF_Torches : EventHandler
 		if (traceAt[n] <= level.maptime)
 		{
 			traceAt[n] = level.maptime + every;
+			Vector3 oldHit = hitPos[n];
+			double oldDist = hitDist[n];
 			Trace(pmo, n, lens, yaw, mapPitch, range * 2.5);
+			// 2026-12-12: the hotspot's move a tic, for its lead (below); a jump (the beam crossing an edge) is not led
+			hotMv[n] = (0, 0, 0);
+			if (oldDist > 0 && hitDist[n] > 0)
+			{
+				Vector3 hm = hitPos[n] - oldHit;
+				if (hm.Length() < HOT_JUMP) hotMv[n] = hm / every;
+			}
 		}
 
 		// the cone, a tic ahead: Pos = the lens plus its last tic's move, Prev = the lens now, so the engine's interpolation
@@ -669,7 +708,13 @@ class RSQFF_Torches : EventHandler
 			if (t)
 			{
 				double d = hitDist[n];
-				t.SetOrigin(hitPos[n] - dir * 2, true);
+				// 2026-12-12 code read: SetOrigin(hit, true) drew it sliding from last tic's hit to this tic's, a full tic
+				// behind the beam (two on Quest, which traces every 2nd tic). Led as the cone is: Prev = the hit now (carried
+				// on by its move on a tic with no trace), Pos = a tic on.
+				int age = level.maptime + every - traceAt[n];
+				Vector3 hotAt = hitPos[n] + hotMv[n] * age - dir * 2;
+				t.SetOrigin(hotAt + hotMv[n], true);
+				t.Prev = hotAt;
 				double r = d * tan(outer) * 0.75;
 				t.Scale.X = t.Scale.Y = clamp(r / 32.0, 0.08, 6.0);
 				double face = abs(dir dot hitNorm[n]);
