@@ -113,3 +113,8 @@ Grapple's hook, fly, kick, chain · Flash and Flare's chest flare · Laser Sight
 bar · SlowMo's wrist cross · Miniboss's earned Boss fight · Visual Rewards' damage numbers and HP bars, reward bits ·
 Gun Cards' wrist card · Gun Bonsai's per-hand gauges · Monsters' colour ladder · Optimization's gore takeover · Glow In
 The Dark's coloured glow · Graveyard's gravestones · BD22 VR's hands and hand reloads.
+
+## Owner decisions, 2026-12-12 (second round)
+- **One standard set of defaults.** No Experience row, no Arcade preset. Players are assumed to be veteran VR players with strong legs who need no comfort options. The §2–5 items stay as they are.
+- Right stick DOWN keeps the Brutal Doom kick (a sloppy snap may kick; accepted).
+- Already approved and done (commit 04771d3e4): flare strike strobe, camera shakes → rumble, Boss landing dims to Lite instead of black.
