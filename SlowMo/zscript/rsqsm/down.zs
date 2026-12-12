@@ -134,6 +134,11 @@ class RSQSM_Down : EventHandler
 	const BONUS_MAX = 10;
 	const BONUS_POOL = 20;
 	const BONUS_REACH = 2048.0;
+	// BonusStep's back-off (2026-12-12 code read): the tic the next search may run, searches in a row that found nothing,
+	// the bonus monsters held after the last step
+	private transient int bnWait[MAXPLAYERS];
+	private transient int bnIdle[MAXPLAYERS];
+	private transient int bnHave[MAXPLAYERS];
 	clearscope bool IsBonus(int n, Actor a) { for (int i = 0; i < bnMon.Size(); i++) if (bnMon[i] == a && bnPn[i] == n) return true; return false; }
 	private void BonusStep(int n, PlayerPawn pmo)
 	{
@@ -146,6 +151,13 @@ class RSQSM_Down : EventHandler
 			have++;
 		}
 		if (have >= BONUS_MAX) return;
+		// 2026-12-12 code read: this search (every foe within 2048 units, a sight check each) ran every 6 tics for the
+		// whole DOWN whenever fewer than ten were in sight -- always so in a small fight. Now a search that finds nothing
+		// waits 17 tics before the next, and from the second such in a row 35; a bonus monster lost (killed, now a target)
+		// or a find puts it back to every 6 tics. Transient: a load searches at once, the same on every machine.
+		if (have < bnHave[n]) bnWait[n] = 0;
+		bnHave[n] = have;
+		if (level.maptime < bnWait[n]) return;
 		// the nearest BONUS_POOL living monsters he can see, nearest first
 		Array<Actor> pool; Array<double> pd;
 		let it = BlockThingsIterator.Create(pmo, BONUS_REACH);
@@ -161,6 +173,8 @@ class RSQSM_Down : EventHandler
 			pool.Insert(at, a); pd.Insert(at, d);
 			if (pool.Size() > BONUS_POOL) { pool.Pop(); pd.Pop(); }
 		}
+		if (pool.Size() == 0) { bnIdle[n]++; bnWait[n] = level.maptime + (bnIdle[n] >= 2 ? 35 : 17); }
+		else { bnIdle[n] = 0; bnWait[n] = 0; }
 		while (have < BONUS_MAX && pool.Size() > 0)
 		{
 			int k = random[RSQSMDn](0, int(pool.Size()) - 1);
@@ -169,6 +183,7 @@ class RSQSM_Down : EventHandler
 			pool.Delete(k); pd.Delete(k);
 			have++;
 		}
+		bnHave[n] = have;
 	}
 	Array<int>   tHurt;                                   // 1: he has damaged this target in this DOWN (a target swapped out for another actor then counts as his kill)
 	Array<int>   tChWait;                                 // 1: a real champion whose colour token Champions has not given yet
@@ -290,16 +305,12 @@ class RSQSM_Down : EventHandler
 			if (lc && lc.GetFloat() == 12) lc.SetFloat(16);
 			mc.SetInt(2);
 		}
-		// a save keeps the plate's quads but not the transient plate that drove them: clear them, the plate rebuilds
-		if (e.IsSaveGame)
-		{
-			let it = ThinkerIterator.Create("RSQSM_PQuad");
-			Actor a;
-			Array<Actor> kill;
-			while (a = Actor(it.Next())) kill.Push(a);
-			for (int i = 0; i < kill.Size(); i++) if (kill[i]) kill[i].Destroy();
-			return;
-		}
+		// a save keeps the plate's quads but not the transient plate that drove them: they are cleared on the first tic
+		// after the load (WorldTick, PQuadsClear), the plate rebuilds.
+		// 2026-12-12 code read: the clearing used to be here, but on a load WorldLoaded runs before the saved level is
+		// read in (see body.zs firstTicDone), so it never found the saved quads: with Black and White World off a save
+		// made mid-DOWN came back with the crosshairs and the trail chevrons frozen in mid-air for the rest of the map.
+		if (e.IsSaveGame) return;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			downOn[n] = false; downStart[n] = 0; clk[n] = 0; pool[n] = 0; owed[n] = 0; beatNext[n] = 0; beatN[n] = 0; held[n] = false;
@@ -322,6 +333,21 @@ class RSQSM_Down : EventHandler
 	{
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
+			// 2026-12-12 code read: an exit reached while DOWN just dropped the DOWN -- no End (DOWN's music scene stayed
+			// pushed, the ring was not stopped) and the next map began at the 1 HP the hold kept him at. Now an exit while
+			// DOWN ends it as a get-up: the getting-up health floor (100 / 66 / 33 % by the DOWN count, as Revive) and End.
+			// The joiners are NOT told "down.up": on a level that is ending their answers are a REVIVE! word spawned into it
+			// and Miniboss's Comeback reward for reaching the exit, neither of which fits.
+			if (downOn[n] && playeringame[n] && players[n].mo && players[n].mo.health > 0)
+			{
+				let pmo = players[n].mo;
+				let w = RSQSM_DownWatch(pmo.FindInventory("RSQSM_DownWatch"));
+				int downs = w ? max(1, w.downs) : 1;
+				int hp0 = pmo.health;
+				pmo.A_SetHealth(max(hp0, int(round(pmo.GetMaxHealth(true) * UpHealthShare(downs)))));
+				End(n, true);
+				Log(String.Format("player %d: the map ended while DOWN: up at health %d -> %d (DOWN %d), no outcome told", n, hp0, pmo.health, downs));
+			}
 			Hold(n, false);
 			CrouchRestore(n, "the map ends");
 			downOn[n] = false;
@@ -362,10 +388,21 @@ class RSQSM_Down : EventHandler
 	// RSQSM_Body does: QZD 17.3 sends a loaded EventHandler no WorldLoaded (rig s1_ddzp, 2026-12-07), and this transient
 	// is false after every load; on a new map it finds nothing held (WorldLoaded's DdzRecover ran)
 	private transient bool ddzLoadSeen;
+	// the plate's quads a save brought back with no plate to drive them (2026-12-12 code read: moved here from
+	// WorldLoaded, which runs before the save is read). On a new map there are none (WorldUnloaded cleared the plate).
+	private void PQuadsClear()
+	{
+		let it = ThinkerIterator.Create("RSQSM_PQuad");
+		Actor a;
+		Array<Actor> kill;
+		while (a = Actor(it.Next())) kill.Push(a);
+		for (int i = 0; i < kill.Size(); i++) if (kill[i]) kill[i].Destroy();
+		if (kill.Size()) Log(String.Format("a save loaded: %d plate quads left without their plate, cleared", kill.Size()));
+	}
 	override void WorldTick()
 	{
 		if (gone) return;
-		if (!ddzLoadSeen) { ddzLoadSeen = true; DdzLoaded(); }
+		if (!ddzLoadSeen) { ddzLoadSeen = true; DdzLoaded(); if (!plate) PQuadsClear(); }
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			if (!playeringame[n] || !players[n].mo) continue;
@@ -404,7 +441,8 @@ class RSQSM_Down : EventHandler
 			if (pmo.health <= 0 || players[n].playerstate == PST_DEAD) CrouchRestore(n, "he is dead");
 			else Crouch(n, pmo, downOn[n]);
 			if (downOn[n] && (level.maptime + n) % 6 == 0) BonusStep(n, pmo);
-			else if (!downOn[n] && bnMon.Size()) { for (int bi = bnMon.Size() - 1; bi >= 0; bi--) if (bnPn[bi] == n) { bnMon.Delete(bi); bnPn.Delete(bi); } }
+			else if (!downOn[n] && (bnWait[n] || bnIdle[n] || bnHave[n])) { bnWait[n] = 0; bnIdle[n] = 0; bnHave[n] = 0; }     // a new DOWN searches at once
+			if (!downOn[n] && bnMon.Size()) { for (int bi = bnMon.Size() - 1; bi >= 0; bi--) if (bnPn[bi] == n) { bnMon.Delete(bi); bnPn.Delete(bi); } }
 			Hold(n, Armed(n));
 			hpSeen[n] = pmo.health;
 		}

@@ -1535,7 +1535,7 @@ class RSQSM_Clock : EventHandler
 	// appends them to its thinker list -- and Drop keeps the order. So the walk below steps through
 	// `act` alongside the iterator: the next listed entry IS the actor, one compare. Only an actor
 	// out of step (one that came into range at a later look, or that changed thinker list) is
-	// searched for, and the walk jumps ahead to where it was found. The answer is always exact --
+	// searched for (the walk no longer jumps ahead to where it was found: 2026-12-12, see below). The answer is always exact --
 	// "listed" only on a match, "not listed" only after a full search -- only the cost depends on
 	// the order. On the first look nothing can be listed (each actor is walked once), so nothing is
 	// searched at all. (A Map lookup was measured too: ZScript maps take only int or String keys
@@ -1553,10 +1553,22 @@ class RSQSM_Clock : EventHandler
 			if (!NearAPlayer(a) || RealTime(a)) continue;     // the cheap distance test first
 			if (!first)
 			{
+				// 2026-12-12 code read: the walk jumped to wherever a search found the actor. One actor listed late
+				// (it came into range at a later look, a DIES_SLOW barrel listed on death, a dropped item) sits at the
+				// END of `act` but EARLY in thinker order, so the jump put j at about n and every actor after it paid a
+				// full Find: n^2 compares every 17 tics for the rest of a long slow. Now the walk looks a few entries
+				// ahead (stale entries -- things that left range since the last Process -- are passed over there), and
+				// an actor found only by the full search leaves j where it was. Still exact: "listed" only on a match,
+				// "not listed" only after the full search; one out-of-step actor costs one Find.
 				while (j < n && !act[j]) j++;                 // gone, dropped next Process
-				if (j < n && act[j] == a) { j++; continue; }
-				int k = act.Find(a);
-				if (k < act.Size()) { if (k >= j && k < n) j = k + 1; continue; }
+				bool hit = false;
+				int wEnd = min(n, j + 8);
+				for (int w = j; w < wEnd; w++)
+				{
+					if (act[w] == a) { j = w + 1; hit = true; break; }
+				}
+				if (hit) continue;
+				if (act.Find(a) < act.Size()) continue;
 			}
 			Consider(a, false, true);
 		}
