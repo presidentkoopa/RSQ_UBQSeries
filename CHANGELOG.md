@@ -3,6 +3,26 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-12: the code read
+
+Every mod and the weapon sets read end to end; 140 bugs fixed, one commit per mod. The whole list, the reasons and
+what is still open: [BUGS.md](BUGS.md). Rig only, not headset-confirmed. The ones you will notice:
+
+- Nothing thrown leaves your hand on stairs any more (the ShieldSaw, the saber, grenades, flares, Distance Grab).
+- RSQ Tactical Rig hangs from your real eyes: holsters at your shoulders and hips on a default install (it sat 17-30
+  cm low). New on its main page: Rig Anchor, Rig Height and Rig Length. A hand-placed layout keeps the old anchor.
+- After a map change: fists punch, the Force pushes and pulls, the comeback boost and the Yellow burn stop, saws
+  don't cut by themselves.
+- The flashlight stays on your hand while you walk, strafe and grapple.
+- With RSQ Optimization on, the shield and the swat stop monster bullets again.
+- Less lag: the ShieldSaw's rev, RSQ Monsters' tier changes, SlowMo's long slows, HP bars, liquids, Grenade's
+  ceiling fit, Graveyard's candles, the Grapple's stacked chains.
+- Friendly monsters are safe from your swings, throws and blasts.
+- RSQ Controls: switching to RSQoopaControls can no longer overwrite your own buttons.
+- GNRC and WoS Reloaded: a hand reload near a full reserve no longer destroys rounds; the WoS Rotary Cannon no longer
+  spins by itself.
+- History: the changelog before 12-07, rebuilt from git, is in [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md).
+
 ## 2026-12-07
 
 Released with BD22 VR Reloaded 3.0.5.3.

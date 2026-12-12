@@ -4075,6 +4075,7 @@ zscript/gnrcb/door.zs
 zscript/gnrcb/gn_blast.zs
 zscript/gnrcb/gn_hand.zs
 zscript/gnrcb/gn_scatter.zs
+zscript/gnrcb/gn_throw.zs
 zscript/gnrcb/gn_thrown.zs
 zscript/gnrcb/gn_upg.zs
 zscript/gnrcb/gn_weapon.zs

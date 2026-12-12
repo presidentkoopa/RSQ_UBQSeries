@@ -4239,6 +4239,7 @@ zscript/wosb/door.zs
 zscript/wosb/gn_blast.zs
 zscript/wosb/gn_hand.zs
 zscript/wosb/gn_scatter.zs
+zscript/wosb/gn_throw.zs
 zscript/wosb/gn_thrown.zs
 zscript/wosb/gn_upg.zs
 zscript/wosb/gn_weapon.zs
