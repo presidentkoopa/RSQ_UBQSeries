@@ -1,4 +1,4 @@
-# INSERT COIN: teaching Doom Arcade VR (concept, 2026-12-12)
+# INSERT COIN: the training arcade (concept, 2026-12-12, revised)
 
 ## The problem
 
@@ -11,81 +11,82 @@ Most of what makes the series special is invisible until someone tells you: that
 reload by hand, check your watch, cross your wrists for slow motion. A reference page can't fix that; nobody reads
 1,296 rows in a headset.
 
-## The answer, in two parts
 
-**COACH**: on by default, on any map. It teaches one move at the moment it becomes useful, shows it on your body
-with the ghost hand, notices when you've done it, and never teaches it again.
+## The answer: a dedicated room (owner, 12-12)
 
-**COIN-OP**: an optional training map, a short arcade hall of booths, one move per booth, for players who want to
-learn everything before the first real map (and for the owner's videos).
+Teaching inside the player's own maps can't work: we never know the map, so we never know whether a barrel, a ledge,
+a dark room or a monster of the right colour will ever turn up. A room we build ourselves always has what each
+lesson needs. So: **one training map, an arcade hall, built for teaching**, offered on first load and always one
+press away on F1. (The in-play coach of the first draft is parked: maybe later, for reminders only.)
 
-Both read the same lesson list, and both remember what you've learned. Play the training map, and the coach stays
-quiet about everything you did there.
+The room teaches with the series' own voice instead of text:
 
-## Rules for both
+| Tool | What it says | How (it already exists) |
+|---|---|---|
+| **Glow In The Dark** | "Go here next." "You did it." | `RSQGD_Service` event.flare lights the next booth's sector amber; event.wave rolls a wave out from the booth when it's passed |
+| **Visual Rewards** | "This is the thing." "Do this to it." "Yes!" | `RSQVR_Service` "worldword" signs over a station (GRAB ME, PUNCH IT), "word.hold" over a monster (TARGET!), "beam" for a monster's arrival, "pop" and LEVEL UP!-style words for a success |
+| **RSQ Monsters' colours** | "Colour means danger." | each drill's monsters are a chosen colour; a Colour Gallery shows the ladder behind glass, each with its power demonstrated |
+| **RS Score** | "That was good." | every drill scores; the hall keeps a high score per booth and a total, an arcade grade at the end |
+| **Tactical Rig's ghost hand and mirror** | "Like this." | the ghost hand does the move once on your body (15 moves); the mirror shows your rig |
 
-1. **Teach a move when it's useful, not before.** The first barrel within reach gets "GRIP TO GRAB", not a lecture
-   at the title screen.
-2. **One thing at a time.** Never two tips at once. Never during a fight (a monster is targeting you, or you were hit
-   in the last 3 s). At most one tip every 45 s; the rest wait in a queue.
-3. **Show it, then let them do it.** The tip is a world word near the hand (Visual Rewards' world words) plus the
-   Tactical Rig ghost hand doing the move once on your own body (it already plays 15 of them: holster, draw,
-   offdraw, nade, cig, mouth, recenter, saber, offsaber, whip, flare, keyring, watch, pulse, shield).
-4. **Detect, don't ask.** A lesson is learned when the player does the move, read from the mods' own signals (the
-   lists below). No "press A to continue".
-5. **Never again.** Learned lessons are saved in one user cvar, across games and maps. "Forget What I've Learned"
-   on the options page starts over.
-6. **Always skippable, never blocking.** Coach Off is one row. No lesson ever stops play.
-7. **Every mod still loads alone.** The trainer reads the others by name; a lesson exists only if its mod is loaded.
-8. **The arcade's voice.** Score's font and colours, three to five words, loud. "GRIP TO GRAB". "SLAM IT IN". "NICE!".
+Text is the last resort: three to five words on a sign, never a paragraph.
+
+## Rules
+
+1. **One booth, one move.** The booth gives you exactly what the move needs and nothing else.
+2. **Show, then do.** Enter: the ghost hand (or a demonstration dummy) does it once. Then it's yours.
+3. **Detect, don't ask.** The booth knows when you've done it (the signals below); its door flares open.
+4. **Never stuck.** Every booth has a SKIP plate; the whole hall is god mode; a booth whose mod isn't loaded is dark
+   and its door already open.
+5. **Every mod still loads alone.** The room reads every other mod by name; only RSQ Controls is needed to enter.
+6. **Short.** The core path is 10 minutes. The specials wing and the gallery are side rooms, as long as you like.
+7. **Replayable.** It's an arcade: per-booth high scores, a total, a grade. The owner's videos start here.
 
 ## Who owns it
 
-RSQ Controls: it already owns How To Play and already reads every mod's README rows into the F1 page
-(tools/howtoplay/gen_howtoplay.py). The training map ships in RSQ_Controls.pk3, so it works with only Controls
-loaded (its booths for mods that aren't loaded are walled off).
+RSQ Controls: it owns How To Play and already reads every mod by name. The map (`RSQTRAIN`, UDMF, built by a
+generator script in tools/ like the rig's test maps) ships in RSQ_Controls.pk3; no new pk3. Ways in: the first-load
+question ("PLAY THE TRAINING? 10 MINUTES"), a TRAINING row and button on F1, and the console (`map RSQTRAIN`).
 
-## The lesson list (one source for both parts)
+## The hall
 
-Each lesson is one row: an id, the mod it needs, its tier, the trigger that makes it useful (for the coach), the
-words, the ghost demo (if any), and the signal that means "done". The generator already parses every README's How
-to play table; the lessons become a short table beside it (`design/training/LESSONS.md`, generated into the pk3),
-so a mod's lesson changes with its README.
+A lit corridor of arcade cabinets (booths), each with a door to the next. The next booth always glows amber; a
+passed one waves green and keeps its score on a sign over its door.
 
-**Tier 0: you can't play without it** (taught first; the coach can show these on the first map):
+**Core path**
 
-| Lesson | Mod | Useful when | Done when |
-|---|---|---|---|
-| Rig height | Tactical Rig | first map start | Measure Height pressed, or a holster used |
-| Reload by hand | BD22 VR / weapon set | first magazine runs dry | a hand reload completes |
-| Holster and draw | Tactical Rig | a second gun is picked up | a gun holstered and drawn (ghost: holster, draw) |
-| The wheel | Wheel | a third gun is picked up | a pick from the wheel |
-| Punch | Melee | a monster within reach and no ammo, or 5 minutes in | a punch lands |
-| Grab, carry, throw | Distance Grab | a barrel within reach | a barrel carried, then thrown |
+1. **CALIBRATE**: stand in the circle. Measure Height. The mirror stands up with your holsters lit (Show On My Body).
+   Recenter. Passed when a holster has been touched.
+2. **SHOOTING GALLERY**: Common-colour zombies pop up behind a rail (beam arrivals, TARGET! over each). The gun runs
+   dry on purpose: a RELOAD sign and the ghost hand. Passed: 6 kills and one hand reload.
+3. **GUN RACK**: two guns on a rack, two lit shoulder holsters in the mirror. Take one, holster it, take the other,
+   draw the first. Passed: a holster and a draw.
+4. **THE WHEEL**: four guns hang on the wall, each with its name in the world. Pick each from the wheel.
+5. **THE HEAVY BAG**: Common imps held in place (PUNCH IT over each): jab, hook, uppercut (Score names each blow).
+   Then a turret fires slow fireballs: GUARD! then SWAT IT. Passed: 3 kinds of punch and one swat.
+6. **BARREL ALLEY**: barrels on a shelf (GRAB ME), a target dummy down the alley. Carry, throw, boom. Then one barrel
+   across the room: pull it to your hand. Passed: a throw kill and a pull.
+7. **THE TRENCH**: a grenade crate and a wall with monsters behind it. Pin (ring or teeth), cook, throw over.
+   Passed: a grenade kill.
+8. **CHECK YOUR WATCH**: the room goes dim; a sign: LOOK AT YOUR WRIST. Your gun's card answers.
+9. **THE COLOUR RUN**: three waves through one arena: Common, then Green (acid patches under your feet), then Blue
+   (its zap). Each wave's colour named in the world as it arrives. Passed: survive the three.
+10. **INSERT COIN**: the Boss meter fills on the wall; CALL THE BOSS on the kiosk; a small Boss arrives on its beam.
+    Win: the hall's lights all wave, your grade goes up on the board, the exit opens to MAP01.
 
-**Tier 1: the arcade** (first time each becomes possible):
+**Side rooms**
 
-| Lesson | Mod | Useful when | Done when |
-|---|---|---|---|
-| Grenade: pin, cook, throw | Grenade | first grenade picked up | a grenade thrown (ghost: nade) |
-| Watch check | Gun Cards | the first gun levels up, or 10 minutes in | the watch card shown (ghost: watch) |
-| Guard and swat | Melee | first fireball comes at you | a block or a swat |
-| Score and combos | Score | first multi-kill | the combo word seen (shown, done) |
-| DOWN and getting up | SlowMo | first time going DOWN | getting up (taught while DOWN, the one exception to "not in a fight") |
-| The Boss meter | Miniboss | meter full for the first time | a fight called, or the meter's word seen |
-| Gold and the kiosk | Score / Miniboss | first gold picked up | the kiosk opened |
-| Gun levels | Gun Bonsai VR | first level-up | the level-up chosen |
+- **SPECIALS WING** (each cabinet lit only if its mod is loaded): Saber and the Force (push dummies off a ledge),
+  ShieldSaw (block a fireball turret, bash, throw and catch the disc), Grapple (a gap you can't jump), Whip (a far
+  dummy), the dark room (flashlight and flares: the lights go out), slow motion (cross your wrists in front of a
+  rocket), the laser.
+- **THE COLOUR GALLERY**: the whole ladder behind glass, Common to Abyss, Black and White at the end. Each cell shows
+  its colour's power once when you look at it (Green's acid, Blue's zap, Brown's healing, Yellow's fire, Gray's stone,
+  Red's rage, Abyss's phasing) with its name and one line in the world. Nothing to pass: it's a museum.
+- **THE ARCADE WALL**: framed screens for the systems: score and combos, lives and the life crate, gold and the
+  kiosk, gun levels, DOWN and getting up, crits. One line each; the Glossary is a button.
 
-**Tier 2: the specials** (only if loaded, when first equipped or in reach):
-
-Saber and the Force (Push, Pull, Grip), ShieldSaw (block, bash, throw, catch), Grapple (hook and fling: first gap
-or ledge wider than a jump), Whip, Flash and Flare (first dark room: sector light under a threshold), SlowMo (the
-wrist cross), Laser Sight, Headlock, the cigarette, the keyring.
-
-**Tier 3: the systems** (explained once, never drilled): monster tiers and colours, Score lives and the life crate,
-crits, weapon condition, Graveyard stones, Glow In The Dark.
-
-## Where "done" comes from
+## How a booth knows you did it
 
 Nothing new has to go into every mod. Most moves already announce themselves:
 
@@ -100,44 +101,9 @@ Nothing new has to go into every mod. Most moves already announce themselves:
 
 If a lesson has no signal, it counts as learned once it has been shown.
 
-## COACH in play
 
-- **The tip**: a world word over the off hand ("GRIP TO GRAB"), held 4 s, a soft arcade chime. If the ghost hand can
-  play that move, it plays it once. A second line under it for the button, read from the player's own binds (the F1
-  page already does this).
-- **The confirmation**: the moment it's done: "NICE!" (Visual Rewards' word), a small score pop if Score is loaded.
-- **The budget**: one tip per 45 s, none in a fight, Tier 0 first, at most 3 a map after the first map. A lesson
-  ignored three times is parked (re-offered after 3 maps).
-- **Options**: Coach On/Off (on), Tips Per Map (3), Forget What I've Learned, and a YOUR PROGRESS tab on the F1 page:
-  each lesson learned / not yet, with SHOW ME.
-
-## COIN-OP, the training map
-
-A short UDMF map, `RSQTRAIN`, in RSQ_Controls.pk3. Two ways in: a TRAINING row on the How To Play page, and one
-question the first time Controls loads ("PLAY THE TRAINING? 10 MINUTES"). God mode on; nothing here counts toward a
-real game's score, lives or gold.
-
-An arcade hall: a corridor of cabinets, each a booth with one lesson. The ghost hand shows the move; a target or
-dummy lets you do it; the booth's door opens when it's done (and a SKIP plate beside every door). Every booth shows
-its lesson's words on the wall in Score's font.
-
-1. **CALIBRATE**: stand in the circle. Measure Height; the mirror stands up and lights your holsters. Recenter.
-2. **WALK THE LINE**: move, snap or smooth turn, natural crouch under a beam.
-3. **SHOOTING GALLERY**: shoot pop-up targets; the gun runs dry; reload by hand (the ghost shows the magazine).
-4. **GUN RACK**: two guns on a rack: take one, holster it, take the other, draw the first back.
-5. **THE WHEEL**: four guns hang on the wall; pick each from the wheel.
-6. **THE HEAVY BAG**: sandbag dummies: punch, hook, uppercut. A slow fireball turret: guard and swat.
-7. **BARREL ALLEY**: grab a barrel, carry it, throw it at a target; pull one from across the room.
-8. **THE TRENCH**: a grenade crate: pull the pin, cook, throw over a wall.
-9. **CHECK YOUR WATCH**: the wall says LOOK AT YOUR WRIST until you do.
-10. **SPECIALS WING** (a side hall; each cabinet lit only if its mod is loaded): saber and Force on dummies, ShieldSaw
-    against a fireball turret and a disc target, Grapple across a gap, Whip at a far dummy, the dark room with a
-    flashlight and flares, the slow-motion cross, the laser.
-11. **SYSTEMS HALL**: a walk past framed screens, read once: tiers and colours, Score and combos (the Glossary), lives,
-    gold and the kiosk, the Boss meter, DOWN and getting up, gun levels.
-12. **INSERT COIN**: a short arena: two waves of Brutal Doom (or Doom) monsters, a score target, then the Boss meter
-    filled for you and a small Boss called. Win: "YOU'RE READY", the training cabinet lights up green on the F1 page,
-    and the exit takes you to MAP01.
+Plus the room's own: a booth's dummies and targets are the room's actors, so their deaths, damage types and the
+flags the room sets are known exactly.
 
 ## F1, rebuilt: a cheat sheet, not a manual
 
@@ -161,7 +127,7 @@ LOOK". Everything is there; nothing is findable, and none of it is readable in a
    No grid.
 
 Plus **THE ARCADE** (a fourth page, one line each): your score, lives, gold, the Boss meter, gun levels, tiers, what
-each one means in one sentence, with the Glossary one press deeper. And YOUR PROGRESS from the coach, as ticks.
+each one means in one sentence, with the Glossary one press deeper. And the training hall: booths passed, high scores, PLAY THE TRAINING.
 
 **What leaves F1:** every edge case, every "NEEDS", every default, every timing. It all stays in the READMEs (the
 manual for people who want it) and in each mod's own options page. F1 shows what to DO, never how it works.
@@ -170,24 +136,23 @@ manual for people who want it) and in each mod's own options page. F1 shows what
 six words at most, no option names. "GRIP A HOLSTER: GUN GOES IN". Not "Hold a gun in the main hand inside an empty
 holster and squeeze its grip, or press Use".
 
-**One list, three readers:** the lesson list feeds the coach, the training map and F1. A move is written once.
+**One list, two readers:** each move is written once, for the hall's signs and for F1.
+
 
 ## Building it, in order
 
-1. **The lesson list and done-signals** for Tier 0 and 1 (about 15 lessons): the small "taught" events where a mod
-   lacks a signal, and a rig test proving each lesson's done-signal fires (one batched run).
-2. **COACH** with those 15: the queue, the budget, the world word, the ghost demo, the saved cvar, the options rows.
-   This is the biggest gain for the least work: every player gets it, on any map, with no new art.
-3. **COIN-OP** booths 1-9 and the arena, built with the test-map generator already in tools (UDMF, Doom 2 textures),
-   then the specials wing and systems hall.
-4. **YOUR PROGRESS** tab on the F1 page.
-
-Each step proven on the rig before the next: a scripted run that plays the lessons and checks each one is learned.
+1. **The generator and the core path's empty hall**: booths 1-4, doors, signs, the amber flare and green wave. Rig-proven
+   with a scripted run that walks the hall and passes each booth.
+2. **Booths 5-10**: the drills, the scores, the Boss.
+3. **The side rooms**: the specials wing, the colour gallery, the arcade wall.
+4. **F1 rebuilt** (four screens), with the TRAINING button and the hall's high scores.
+Each step proven on the rig: one batched run that plays the room with the ghost hand and real moves and checks every
+booth passes, and that every booth opens when its mod isn't loaded.
 
 ## For the owner to decide
 
-- Coach first, or the map first? (Recommended: the coach. Everyone gets it without choosing to.)
-- Ask about the training map on first load, or only offer it on the How To Play page?
-- Voice lines? (Score's announcer style, if there's a voice to use; otherwise words and chimes only.)
-- The arena's monsters: Brutal Doom when loaded, plain Doom otherwise?
-- Which of your own moves do you most want every player to learn first? The Tier 0 list above is a guess.
+- Ask on first load, or only offer it on F1?
+- Brutal Doom's monsters in the drills when it's loaded, plain Doom's otherwise? (They'll be coloured either way.)
+- Voice lines? Score's announcer style if there's a voice, otherwise words, chimes and light.
+- The order of the core path, and which moves are core vs side room.
+- A name: INSERT COIN, BOOT CAMP, THE ARCADE?
