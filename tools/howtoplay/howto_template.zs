@@ -134,7 +134,7 @@ class @P@_HowToMenu : ListMenu
 	// the TRAINING tab's one row (2026-12-12): the hall of booths, map RSQTRAIN (RSQ Controls' maps/RSQTRAIN.wad)
 	const TRAINING = "PLAY THE TRAINING";
 	const TRAINING_MAP = "RSQTRAIN";
-	const TRAINING_TEXT = "THE TRAINING ROOM: A HALL OF BOOTHS, ONE MOVE EACH, SHOWN THEN YOURS. GOD MODE. A BOOTH WHOSE MOD IS NOT LOADED STANDS DARK WITH ITS DOOR OPEN. EVERY BOOTH HAS A SKIP PLATE.";
+	const TRAINING_TEXT = "AN ARCADE HALL OF BOOTHS. EACH SHOWS ONE MOVE, THEN IT IS YOURS. HIGH SCORES ON EVERY BOOTH.";
 
 	// tabs
 	Array<String> tName, tColour;
@@ -187,18 +187,27 @@ class @P@_HowToMenu : ListMenu
 		// (gzdoom qzd17.3 src/common/scripting/backend/codegen.cpp:12370-12392, NativeNameToClass)
 		Array<String> raw;
 		Array<int> rawTab;
+		// (2026-12-12, F1 core only: design/controls/F1_CORE.md) the tabs are HANDS and ARCADE, each row carrying its own
+		// mod's probe class (field 8): a row shows when its mod is loaded, a tab when any of its rows does
 		for (int m = 0; m < @P@_HowToData.NMODS; m++)
 		{
 			String probe = @P@_HowToData.PROBE[m];
-			Class<Object> there = probe;
-			if (!there) continue;
+			if (probe.Length() > 0) { Class<Object> there = probe; if (!there) continue; }
+			Array<String> lines, keep;
+			@P@_HowToData.Rows(m, lines);
+			for (int k = 0; k < lines.Size(); k++)
+			{
+				Array<String> f;
+				lines[k].Split(f, "|");
+				if (f.Size() > 8 && f[8].Length() > 0) { Class<Object> rowThere = f[8]; if (!rowThere) continue; }
+				keep.Push(lines[k]);
+			}
+			if (keep.Size() == 0) continue;
 			int ti = tName.Size();
 			tName.Push(@P@_HowToData.TAB[m]);
 			tColour.Push(@P@_HowToData.COLOUR[m]);
 			tKind.Push(0);
-			Array<String> lines;
-			@P@_HowToData.Rows(m, lines);
-			for (int k = 0; k < lines.Size(); k++) { raw.Push(lines[k]); rawTab.Push(ti); }
+			for (int k = 0; k < keep.Size(); k++) { raw.Push(keep[k]); rawTab.Push(ti); }
 		}
 
 		bool anyPlace = false;
@@ -263,7 +272,7 @@ class @P@_HowToMenu : ListMenu
 		tColour.Push("RSScore_Gold");
 		tKind.Push(3);
 		AddRow(tt, tt, 3, "", "RSScore_Gold", TRAINING, TRAINING_MAP, "", "", TRAINING_TEXT,
-			"DO:~WALK INTO EACH BOOTH. DO ITS ONE MOVE. THE NEXT DOOR OPENS.~GET:~EACH BOOTH'S SCORE ON ITS SIGN~CONSOLE:~MAP RSQTRAIN");
+			"DO:~WALK IN. WATCH. DO IT.~GET:~A SCORE AND A HIGH SCORE");
 
 		// the stops: a tab with sections (Score's families, the body's places) has one per section
 		for (int t = 0; t < tName.Size(); t++)
