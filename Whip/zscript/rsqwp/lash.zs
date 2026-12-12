@@ -149,7 +149,9 @@ extend class RSQWP_Whip
 		while (it.Next())
 		{
 			let v = it.thing;
-			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || NotATarget(v)) continue;
+			// 2026-12-12 code read: + bFRIENDLY. The swing hurt, pushed and staggered friendly monsters (allies, Brutal
+			// Doom's marines) in its fan, while the Ground Crack's shockwave already skipped them; now both do.
+			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v)) continue;
 			Vector2 to = v.pos.xy - pmo.pos.xy;
 			if (to.Length() - v.radius > reach) continue;
 			if (abs(Actor.DeltaAngle(mid, atan2(to.y, to.x))) > SWEEP_FAN) continue;
@@ -190,7 +192,9 @@ extend class RSQWP_Whip
 		lsLast[i] = level.maptime;
 		// WHERE IT LANDS: where the whip hand's line meets the floor within CRACK_REACH; if the line meets no floor
 		// there (it ends in the air, or on a wall or a ceiling), the floor straight under where the line ends
-		Vector3 org = RSQWP_Util.HandPos(pmo, hand);
+		// 2026-12-12 code read: the frame-matched hand (BodyHand), not the raw pose, which trails by up to a tic of travel:
+		// a crack made running landed behind where the hand pointed
+		Vector3 org = BodyHand(pmo, hand);
 		Vector3 dir = RSQWP_Util.MapDir(RSQWP_Util.HandYaw(pmo, hand), RSQWP_Util.HandPitch(pmo, hand));
 		double reach = CRACK_REACH * M2U();
 		let tr = GetTracer();

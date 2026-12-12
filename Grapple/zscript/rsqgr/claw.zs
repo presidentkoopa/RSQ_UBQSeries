@@ -10,6 +10,7 @@
 //
 // THE CHAIN (owner 2026-11-13 01:32: "chain_look2 it is. i approve"): jpalomo's own tenda0 link (RSGL), no new art --
 //   * a third the size and three times as many: 1.67 units apart (his 5 / 3) from 15 units off the hand, at most 480;
+//     (2026-12-12 code read: kept as approved; the lag fix is that claws no longer stack, see Fire)
 //   * tinted dark gunmetal (TRNSLATE RSQGR_Gunmetal);
 //   * while the claw flies, alive: a small damped sideways ripple along it.
 //   (The bright running link of g4run2 is gone, owner 2026-11-13 02:0x: "There seems to be a white orb on the hook? but it

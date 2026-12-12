@@ -89,7 +89,11 @@ class RSQGR_Input : EventHandler
 			org = pmo.Pos + Unpack(e.Args[2]);
 			dir = RSQGR_Util.MapDir((e.Args[0] >> 1) / 10.0, (e.Args[1] - 1000) / 10.0);
 			// the firing line (util.zs FireDir): the engine's controller data is this machine's player's only
-			if (e.Player == consoleplayer && RSQGR_Util.PoseGood(pmo)) dir = RSQGR_Util.FireDir(pmo);
+			// 2026-12-12 code read: and the hand too. The packed offset was read in ui (the frame's interpolated eye, up
+			// to a tic of travel behind) and added to a pawn that has moved on, so during a fast fling the claw could start
+			// behind you, on the far side of a door frame, while the Aim Dot (HandSync-matched HandPos) showed a clear line.
+			// Our own player takes HandPos, as the dot and the bare path do; the packed offset stays for other players.
+			if (e.Player == consoleplayer && RSQGR_Util.PoseGood(pmo)) { org = RSQGR_Util.HandPos(pmo); dir = RSQGR_Util.FireDir(pmo); }
 		}
 		else
 		{

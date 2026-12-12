@@ -71,6 +71,9 @@ class RSQGR_Core : EventHandler
 	const MARK_FAR_TICS = 18;      // +0.5 s
 	const ASSIST_CONE = 10.0;      // degrees round the off hand's line (chosen)
 	const PULL_MIN = 20.0;         // the slowest a pull to a monster goes, units a tic (chosen; jp: distance / 12)
+	const PULL_KEEP = 16.0;        // a pull that ends with no kick leaves you at most this fast (about Doom's run speed)
+	const PULL_KEEP_UP = 4.0;      // ... rising at most this fast
+	const PULL_KEEP_DOWN = 8.0;    // ... and falling at most this fast (under ZDoom's falling-damage 19)
 	const LIP = 40.0;              // a wall bite this close under the top of a step is a ledge lip (chosen); the snap's
 	                               // feet-under-the-top margin too (owner 2026-12-07 "his feet come within a small margin")
 	// THE LIP ASSIST (owner 2026-12-07 09:20, "Fling, then assist at lip" and "Quick snap"; numbers chosen unless said)
@@ -120,6 +123,7 @@ class RSQGR_Core : EventHandler
 	int waitFrom[MAXPLAYERS];
 	bool cancelFall[MAXPLAYERS];   // Chain Cancelled: falling in slow motion until you land
 	bool flung[MAXPLAYERS];        // the hook sent you into the air: full speed and comfort until you land
+	int flingTic[MAXPLAYERS];      // the tic of the last world bite's fling (AirTick: not a landing on that tic)
 	// the kick-chain
 	int chain[MAXPLAYERS];
 	int bestChain[MAXPLAYERS];
@@ -213,6 +217,15 @@ class RSQGR_Core : EventHandler
 			else Log(pn, "aim assist: no marked monster near your line: the claw flies where you aim");
 		}
 		pmo.A_StartSound("rsqgr/fire", CHAN_AUTO, CHANF_OVERLAP);
+		// 2026-12-12 code read: claws stacked -- every claw already bitten and held or coming back to the hand kept its
+		// whole chain laid every tic while the new one flew. Those are only for show by now (a press is ignored while a
+		// pull, a snap or a spike plays, so none of them is moving you), so a new press takes them away. Claws still
+		// FLYING stay: README "Press Fire Hook again while a claw is still flying: another claw flies as well".
+		let ci = ThinkerIterator.Create("RSQGR_Claw");
+		Array<RSQGR_Claw> spent;
+		RSQGR_Claw oc;
+		while ((oc = RSQGR_Claw(ci.Next()))) if (oc.pn == pn && !oc.Flying()) spent.Push(oc);
+		for (int i = 0; i < spent.Size(); i++) { if (claw[pn] == spent[i]) claw[pn] = null; spent[i].Destroy(); }
 		int already = 0;
 		for (int i = 0; i < flyers.Size(); i++) if (flyers[i] && flyers[i].pn == pn) already++;
 		let c = RSQGR_Claw.Launch(pmo, pn, org, dir, range, ++clawIds);
@@ -511,6 +524,7 @@ class RSQGR_Core : EventHandler
 		c.holdTics = c.age + OG_HOLD;
 		Fling(pmo, at - dir * 15.0);
 		flung[pn] = true;
+		flingTic[pn] = level.maptime;
 		Event(pn, ht == TRACE_HitWall ? "bite.wall" : ht == TRACE_HitFloor ? "bite.floor" : "bite.ceiling");
 		double top;
 		Vector3 stand;
@@ -874,6 +888,7 @@ class RSQGR_Core : EventHandler
 		{
 			Log(pn, "pull: it is gone before you arrived, you fall");
 			victim[pn] = null; SetMode(pn, M_NONE); if (claw[pn]) claw[pn].Back();
+			PullLeft(pn, pmo);
 			Event(pn, "pull.lost");
 			return;
 		}
@@ -906,10 +921,25 @@ class RSQGR_Core : EventHandler
 		{
 			Log(pn, String.Format("pull blocked %.0f units short (a wall in the way): you fall", l));
 			victim[pn] = null; SetMode(pn, M_NONE); if (claw[pn]) claw[pn].Back();
+			PullLeft(pn, pmo);
 			Event(pn, "pull.blocked");
 			return;
 		}
 		pmo.vel = d / l * pSpeed[pn];
+	}
+
+	// 2026-12-12 code read: A PULL THAT ENDS WITH NO KICK (the monster died, or a wall stopped you, or the 2 s ran out) left
+	// you with the whole pull speed, set every pull tic (dist / 12, up to 65 a tic at the default Range, 170 at 2048), and
+	// keepmomentum on: you sailed on past where the monster stood, flew far above a Cacodemon, slammed into the floor
+	// under a monster below, then skidded. README: "ends short, and you fall". So the speed left is cut to about Doom's
+	// run speed, its direction kept (some momentum, not a dead stop), rising at most PULL_KEEP_UP, falling at most
+	// PULL_KEEP_DOWN; gravity does the rest.
+	void PullLeft(int pn, PlayerPawn pmo)
+	{
+		double was = pmo.vel.Length();
+		if (was > PULL_KEEP) pmo.vel = pmo.vel / was * PULL_KEEP;
+		pmo.vel.z = clamp(pmo.vel.z, -PULL_KEEP_DOWN, PULL_KEEP_UP);
+		Log(pn, String.Format("pull ended with no kick: speed %.1f -> vel (%.2f %.2f %.2f)", was, pmo.vel.x, pmo.vel.y, pmo.vel.z));
 	}
 
 	// THE KICK (arriving at a monster): 30 damage, knocked back, staggered, the yellow cross, KICK!, slow motion on
@@ -1323,7 +1353,11 @@ class RSQGR_Core : EventHandler
 				PlaceMarkers(pn, pmo);
 			}
 		}
-		if (ground && mode[pn] == M_NONE && !rising[pn] && !airWait[pn])
+		// 2026-12-12 code read: a wall or floor bite fired standing flings you in StepFlight at the top of this same
+		// WorldTick, before the pawn has moved (the engine moves it in RunThinkers, after us), so you still read as on the
+		// ground here and this cleared flung on the bite tic itself: past Fling's 2-tic FullSpeed the throw then ran at
+		// RSQ SlowMo's slowed speed and fell short. The bite tic and the next are not a landing.
+		if (ground && mode[pn] == M_NONE && !rising[pn] && !airWait[pn] && !(flingTic[pn] > 0 && level.maptime <= flingTic[pn] + 1))
 		{
 			EndChain(pn, "LANDED");
 			flung[pn] = false;

@@ -90,7 +90,7 @@ Options > Radiant Silvergun Options > RSQ Whip
 - A move comes at most once every 8 tics, never while a Ground Crack's thong is still in the air, and not in the 8 tics after the whip comes into the hand.
 - Any downward move of the whip hand at 1.6 m/s or more that stops dead reads as a Ground Crack, a dropped arm included.
 - A Wide Swing must be level: its up and down part may be no more than 0.6 of its level part. Its 120 degrees are centred on the middle of the swing, not on where you face.
-- The shockwave does no damage, reaches only monsters you can see, and skips friendly monsters. A Wide Swing hits friendly monsters too.
+- The shockwave does no damage, reaches only monsters you can see, and skips friendly monsters. A Wide Swing skips friendly monsters too.
 - A Wide Swing does not push a monster of mass 1000 or more, or one that cannot be pushed.
 - Slow motion is asked for only when a move reached at least one monster.
 - The thong itself hits nothing. The whip never targets a player.

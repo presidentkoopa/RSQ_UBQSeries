@@ -443,6 +443,13 @@ class RSQWP_Whip : EventHandler
 			if (!pm || !pm.OverrideAttackPosDir || pm.AttackPos == pm.OffhandPos) { fkHad[pn] = false; continue; }
 			double h0 = pm.AttackAngle, h1 = pm.OffhandAngle;
 			Vector2 r0 = pm.AttackPos.xy - pm.pos.xy, r1 = pm.OffhandPos.xy - pm.pos.xy;
+			// 2026-12-12 code read: AttackPos / OffhandPos hang off the frame's INTERPOLATED eye (see RenderOverlay), so
+			// against pm.pos they wobble by up to a tic of the body's travel -- more than TURN_POS at a walk -- and a stick
+			// turn while moving went unflagged (no turnTic), its bearing jump then counting toward a Wide Swing. The
+			// frame-matched offsets (hpRel, as LashTick's BodyHand reads them) when fresh; the raw ones otherwise.
+			int j0 = pn * 2, j1 = pn * 2 + 1;
+			if (level.maptime - hpTic[j0] <= 2) r0 = hpRel[j0].xy;
+			if (level.maptime - hpTic[j1] <= 2) r1 = hpRel[j1].xy;
 			if (fkHad[pn])
 			{
 				double d0 = Actor.DeltaAngle(fkH0[pn], h0), d1 = Actor.DeltaAngle(fkH1[pn], h1);
@@ -1266,7 +1273,7 @@ class RSQWP_Whip : EventHandler
 			if (wlen[i] > baseLen[i]) wlen[i] = max(baseLen[i], wlen[i] - 24);
 			return;
 		}
-		Vector3 org = RSQWP_Util.HandPos(pmo, hand);
+		Vector3 org = BodyHand(pmo, hand);    // 2026-12-12 code read: the frame-matched hand, as the handle is drawn (was the raw pose)
 		Vector3 roomTo = ToRoom(reachPt[i]) - ToRoom(org);
 		double dist = roomTo.Length();
 		wlen[i] = max(baseLen[i], dist + 8);
