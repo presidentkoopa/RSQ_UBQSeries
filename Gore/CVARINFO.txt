@@ -82,4 +82,12 @@ nosave int    rsqgo_rounds_near     = 448;    // within this of a player (map un
 nosave bool   rsqgo_rounds_hitscans = true;   // Hitscans Become Rounds: a monster's hitscan flies as a visible round, NoMoreHitscans' way (Off = instant, as the engine)
 nosave int    rsqgo_rounds_hitscan_speed = 80; // their speed, units a tic (NoMoreHitscans' default 80; BD's own monster bullets fly 50)
 
+// ---- Upkeep (zscript/rsqgo/upkeep.zs, 2026-12-12; rig study proof/bdperf/RESULT.md section 4). Brutal Doom's own
+// things that need no tick are parked (never ticked, still drawn, solid, shootable, picked up). Server: they decide
+// which actors tick, so every machine must agree. Off = Brutal Doom's own, ticking.
+nosave bool   rsqgo_up_tokens       = true;   // Park Tokens: BD's bd_Token counters and flags on monsters and corpses
+nosave bool   rsqgo_up_still        = true;   // Park Still Things: BD's map decorations, torch poles and pickups on their still frame
+nosave bool   rsqgo_up_unseen       = true;   // Park Unseen Emitters: lamps, burning tires, barrels and pickups that keep spawning flares, where no player could see them
+nosave bool   rsqgo_up_rests        = true;   // Sleep Through Rests: BD's bone dust lying 401 tics, DistantFireSound holding its sound 40 tics
+
 nosave noarchive bool rsqgo_debug   = false;  // console lines from the manager

@@ -42,6 +42,10 @@ class RSQGO_Chunk : Actor
 	bool lowGfx;                // BD's LowGraphicsMode token, held as a field (BDCheckJanitor / BDCheckJanitor2)
 	int liquidBits;             // BD's IsOverWater / IsOverSlime / ... tokens (BD_CheckIfOverLiquid), one bit each
 	int parkSerial;             // which ring entry is this actor's current park
+	bool dozing;                // asleep through a long timed rest (Doze); statnum 26, woken by RSQGO_WakePlay
+	int dozeSerial;             // which wake entry is this actor's current doze
+	int dozeTics;               // tics left when it dozed (a state set meanwhile changes them: then they are kept)
+	int dozeDue;                // the tic its rest frame runs out
 	Name deathMod;              // the damage type of the death in progress (RSQGO_DeathEntry)
 
 	// BeginPlay runs inside Spawn, before A_SpawnProjectile's P_CheckMissileSpawn: a flier that spawns blocked explodes
@@ -63,6 +67,15 @@ class RSQGO_Chunk : Actor
 		if (r && !r.Admit(self)) Destroy();
 	}
 
+	// 2026-12-12 code read (rig, proof/bdperf/RESULT.md section 5): a casing lay ticking through its whole 210-tic rest
+	// (C4S3 I 210, then BD's janitor removes it), about 60 brass and 40 links at once in a fight, each tick dearer than
+	// BD's own casing's (this ZScript Tick on top of the engine's): 0.07-0.08 ms a tic, as much as the takeover saved.
+	// Meat in its first long rest did the same. Now a piece lying still in a timed frame of DOZE_MIN tics or more
+	// DOZES: parked like a rest (same rule: it must ride lifts, so NOGRAVITY or MOVEWITHSECTOR), and RSQGO_WakePlay
+	// wakes it on the tic the frame runs out, with one tic left, so its own Tick runs BD's next state exactly then (the
+	// janitor's removal, the -1 hold that parks it in the ring). Damage and a crusher wake it at once, as a park.
+	const DOZE_MIN = 35;
+
 	override void Tick()
 	{
 		if (bDestroyed) return;
@@ -70,19 +83,58 @@ class RSQGO_Chunk : Actor
 		if (bDestroyed || parked) return;
 		bool rest = AtRest();
 		bool park = tics == -1 && rest;
+		bool doze = !park && rest && tics >= DOZE_MIN && (bNoGravity || bMoveWithSector);
 		// the ring is looked up only when something changes (a lookup every tic per chunk is the cost to avoid)
-		if (!park && (gKind != KIND_CHUNK || inFly != rest)) return;
+		if (!park && !doze && (gKind != KIND_CHUNK || inFly != rest)) return;
 		let r = RSQGO_GibRing.Find(true);
 		if (!r) return;
 		// a rest: a -1 frame, not flying, not moving
 		if (park) r.Park(self);
 		// "flying" counts motion, not frames: a piece lying still in a timed state (a long rest's first pass) stops
 		// counting against the fly cap, and one that moves again (a kick never parked) counts again. Never refused here.
-		else if (gKind == KIND_CHUNK)
+		else
 		{
-			if (inFly && rest) r.Rest(self);
-			else if (!inFly && !rest) r.Fly(self);
+			if (gKind == KIND_CHUNK)
+			{
+				if (inFly && rest) r.Rest(self);
+				else if (!inFly && !rest) r.Fly(self);
+			}
+			if (doze) Doze();
 		}
+	}
+
+	// asleep until this frame runs out: this Tick already counted it down, so the engine would advance it on tic
+	// maptime + tics; it wakes then with one tic left (WakeDue)
+	void Doze()
+	{
+		let m = RSQGO_Manager.Get();
+		RSQGO_Wake w = null;
+		if (m) w = m.WakePlay(true);
+		if (!w) return;
+		dozing = true;
+		dozeSerial++;
+		dozeTics = tics;
+		dozeDue = level.maptime + tics;
+		ClearInterpolation();
+		ChangeStatNum(RSQGO_Manager.STAT_PARKED_ACTOR);
+		w.Push(self, dozeDue, dozeSerial);
+	}
+
+	void WakeDue(int serial)
+	{
+		if (!dozing || serial != dozeSerial) return;
+		dozing = false;
+		if (tics == dozeTics) tics = 1;
+		ChangeStatNum(STAT_DEFAULT);
+	}
+
+	// touched before its time (damage, a crusher): ticking again with the tics it has left
+	void WakeEarly()
+	{
+		if (!dozing) return;
+		dozing = false;
+		if (tics == dozeTics) tics = max(1, dozeDue - level.maptime);
+		ChangeStatNum(STAT_DEFAULT);
 	}
 
 	bool AtRest()
@@ -100,6 +152,7 @@ class RSQGO_Chunk : Actor
 
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double dmgang)
 	{
+		if (dozing) WakeEarly();
 		if (parked) Unpark();
 		if (gibCls && !landed)
 		{
@@ -114,10 +167,14 @@ class RSQGO_Chunk : Actor
 	// Un-park only when it did something (a crush state, a removal), so a crusher resting on a gib does not cycle it.
 	override bool Grind(bool items)
 	{
-		if (!parked) return Super.Grind(items);
+		if (!parked && !dozing) return Super.Grind(items);
 		State before = CurState;
 		bool res = Super.Grind(items);
-		if (!bDestroyed && (res || CurState != before)) Unpark();
+		if (!bDestroyed && (res || CurState != before))
+		{
+			if (dozing) WakeEarly();
+			else Unpark();
+		}
 		return res;
 	}
 

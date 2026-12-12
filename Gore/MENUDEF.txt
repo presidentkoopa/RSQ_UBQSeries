@@ -50,6 +50,14 @@ OptionMenu "RSQGO_Options"
 	Option "Monster Rounds", "rsqgo_rounds", "OnOff"
 	// tip: A monster's hitscan flies as a visible round you can step away from, as in NoMoreHitscans; Off fires it instantly, as the engine does.
 	Option "Hitscans Become Rounds", "rsqgo_rounds_hitscans", "OnOff"
+	// tip: Brutal Doom's hidden counters on every monster and corpse stop ticking; they work exactly as before. Off is Brutal Doom's own.
+	Option "Park Tokens", "rsqgo_up_tokens", "OnOff"
+	// tip: Brutal Doom's grass, wrecks, torch poles and pickups that never move stop ticking until hit, moved or picked up. Off is Brutal Doom's own.
+	Option "Park Still Things", "rsqgo_up_still", "OnOff"
+	// tip: Lamps, burning tires, barrels and pickups that keep spawning flares rest where no player could see them, and wake in sight. Off is Brutal Doom's own.
+	Option "Park Unseen Emitters", "rsqgo_up_unseen", "OnOff"
+	// tip: Brutal Doom's resting bone dust and distant gunfire sounds sleep until their frame runs out, then go as before. Off is Brutal Doom's own.
+	Option "Sleep Through Rests", "rsqgo_up_rests", "OnOff"
 	// tip: Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard).
 	Option "Platform", "rsqgo_platform", "RSQGO_Platform"
 	StaticText " "

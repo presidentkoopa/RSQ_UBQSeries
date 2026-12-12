@@ -53,12 +53,16 @@ class RSQGO_Manager : EventHandler
 	transient Array<int> x3Model;           // 3D floors: a control sector ...
 	transient Array<int> x3Target;          // ... and a sector it is drawn in (built once a level)
 	transient bool x3Built;
+	transient ThinkerIterator swIt;
 
 	void SweepParked()
 	{
 		// sectors with a mover now
 		swSeen.Clear();
-		let mi = ThinkerIterator.Create('SectorEffect', Thinker.STAT_SECTOREFFECT);
+		// 2026-12-12 code read: one iterator for the level, rewound each tic (was a new one every tic)
+		if (!swIt) swIt = ThinkerIterator.Create('SectorEffect', Thinker.STAT_SECTOREFFECT);
+		else swIt.Reinit();
+		let mi = swIt;
 		SectorEffect se;
 		while (se = SectorEffect(mi.Next()))
 		{
@@ -142,7 +146,17 @@ class RSQGO_Manager : EventHandler
 		if (swDone.CheckKey(s.sectornum)) return;
 		swDone.Insert(s.sectornum, 1);
 		for (Actor a = s.thinglist; a; a = a.snext)
+		{
 			if (a is 'RSQGO_Chunk' || a is 'RSQGO_ResActor' || a is 'RSQFX_Mark') a.ClearInterpolation();
+			// 2026-12-12 (upkeep.zs): Brutal Doom's parked still things and emitters, and its dozing dust, ride too. A
+			// still thing or an emitter ticks again while its floor moves (a fast floor drops it as BD's falls); the
+			// others are cleared as ours (a ticking one was cleared by the engine already: clearing again is the same).
+			else
+			{
+				a.ClearInterpolation();
+				UpWakeMoved(a);
+			}
+		}
 	}
 
 	transient RSQGO_Data data;
@@ -331,7 +345,9 @@ class RSQGO_Manager : EventHandler
 	override void WorldTick()
 	{
 		if (!prebuilt) Prebuild();  // the first tic after a load (see Prebuild)
+		WakeTick();                 // 2026-12-12 (upkeep.zs): dozing casings, meat, VisualThinkers and BD rests due now
 		SweepParked();              // parked actors on a moving floor (see SweepParked)
+		UpTick();                   // 2026-12-12 (upkeep.zs): Brutal Doom's tokens, still things, unseen emitters, rests
 		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save
@@ -493,6 +509,7 @@ class RSQGO_Manager : EventHandler
 		String fx = FxDebugText();	// RSQ FX (fx.zs): impacts, marks
 		if (fx != "") Console.Printf("%s", fx);
 		Console.Printf("%s", RdDebug());	// Monster Rounds (rounds.zs)
+		Console.Printf("%s", UpDebugText());	// upkeep (upkeep.zs)
 		statTake.Clear();
 		statTakeAll = statParticles = statAvoided = statSpots = statQueued = statCulled = 0;
 		statMs = 0;
