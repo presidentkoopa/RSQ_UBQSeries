@@ -1280,7 +1280,9 @@ class RSQMB_Kiosk : Actor
 	// ---- the hands (the Wheel's reading of QuestZDoom's poses: wr_Rig.handPos / handDir) ----------------------------
 	static Vector3 HandPos(PlayerPawn pmo, int hand)
 	{
-		if (pmo.OverrideAttackPosDir) return (hand == 1) ? pmo.OffhandPos : pmo.AttackPos;
+		// 2026-12-12 code read: the raw pose is the last frame's hand, the body this tic's; carried to this tic through
+		// RSQMB_HandSync (as the pulse check does), so the ray does not lag a tic while turning or moving at the kiosk
+		if (pmo.OverrideAttackPosDir) return RSQMB_HandSync.Fix(pmo, (hand == 1) ? pmo.OffhandPos : pmo.AttackPos, hand);
 		double yaw = pmo.angle, side = (hand == 1) ? -1.0 : 1.0;
 		Vector3 head = pmo.pos + (0, 0, pmo.player.viewheight);
 		return head + (cos(yaw), sin(yaw), 0) * 22.0 + (cos(yaw - 90), sin(yaw - 90), 0) * (side * 11.0) - (0, 0, 8.0);

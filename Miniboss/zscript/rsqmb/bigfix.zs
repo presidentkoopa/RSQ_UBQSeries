@@ -30,6 +30,10 @@ class RSQMB_Dps : RSQMB_Token
 	Array<int> bDmg, bAct;        // damage dealt / fighting tics in each bucket
 	int dmgSum, actSum;
 	int lastHit, mapStamp;
+	// (2026-12-12) this tic's blows, by victim, and the damage already counted for this tic (the most any one victim took)
+	Array<Actor> tickVic;
+	Array<int> tickDmg;
+	int tickCounted;
 }
 
 extend class RSQMB_Handler
@@ -67,9 +71,29 @@ extend class RSQMB_Handler
 		if (!d) d = RSQMB_Dps(pl.GiveInventoryType("RSQMB_Dps"));
 		if (!d) return;
 		int now = level.maptime;
-		int stamp = level.levelnum + 1;
+		int stamp = MapKey();     // 2026-12-12 code read: was level.levelnum + 1, the same on every custom-named map (bossfight.zs MapKey)
 		// the time since his last blow, while under DPS_GAP; a fresh burst (a gap of 2 s or more, a new map) counts one second
 		int dt = DPS_FIRST;
+		// 2026-12-12 code read: ONE TARGET'S WORTH A TIC. A rocket, a shotgun blast or the BFG's spray hitting N monsters on
+		// one tic added N blows of damage but only one blow's time (the rest came with dt 0), so the "damage per second"
+		// was the whole crowd's, several times what the player can do to one Boss, and its lives (x rsqmb_big_ttk / x 20 s)
+		// were sponges. Now a tic counts the most damage any ONE victim took that tic (pellets on one target still add up).
+		bool sameTic = d.mapStamp == stamp && d.lastHit == now && d.bAct.Size() > 0;
+		if (!sameTic) { d.tickVic.Clear(); d.tickDmg.Clear(); d.tickCounted = 0; }
+		int vi = d.tickVic.Find(v);
+		if (vi == d.tickVic.Size()) { d.tickVic.Push(v); d.tickDmg.Push(0); }
+		d.tickDmg[vi] += dealt;
+		int add = d.tickDmg[vi] - d.tickCounted;
+		if (sameTic)
+		{
+			// the time was counted with this tic's first blow; only a victim that now took more than that adds the difference
+			if (add <= 0) return;
+			d.tickCounted = d.tickDmg[vi];
+			int kk = d.bAct.Size();
+			d.bDmg[kk - 1] += add; d.dmgSum += add;
+			return;
+		}
+		d.tickCounted = dealt;
 		if (d.mapStamp == stamp && d.lastHit > 0 && now >= d.lastHit && now - d.lastHit < DPS_GAP) dt = now - d.lastHit;
 		d.mapStamp = stamp;
 		d.lastHit = now;

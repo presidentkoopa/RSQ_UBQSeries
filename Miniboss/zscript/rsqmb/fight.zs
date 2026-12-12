@@ -164,6 +164,15 @@ extend class RSQMB_Handler
 		if (!live) return;
 		if (!rtLooked) { rtLooked = true; String jn = "RS_RetierJob"; class<Thinker> jc = jn; rtJob = jc; }
 		if (!rtJob) return;
+		// 2026-12-12 code read: the walk below (a class-filtered ThinkerIterator still visits every thinker in STAT_DEFAULT,
+		// every actor of the map, as the job is a plain Thinker made with new()) ran every 4 tics for the whole fight: a
+		// steady cost on a Brutal Doom map of thousands of actors. It is only needed for a while after a monster joins a
+		// fight: RSQ Monsters starts no new job for a fight's monster (RS_Retier.zs RS_FightHold.Bound, in Request and
+		// RequestKit), so a job it has must have been asked for before, and fires within 25 tics. So: walk only for
+		// HOLD_WINDOW tics after a monster is first seen in a fight. (Asking "tier.next" of each monster instead is no
+		// cheaper: RS_Retier.JobFor walks the same list once a call.)
+		if (HoldNewcomer()) holdUntil = level.maptime + HOLD_WINDOW;
+		if (level.maptime > holdUntil) return;
 		let s = MnService();
 		if (!s) return;
 		let it = ThinkerIterator.Create(rtJob, Thinker.STAT_DEFAULT);
@@ -176,6 +185,30 @@ extend class RSQMB_Handler
 			for (int k = 0; k < b.thr.Size(); k++) if (b.thrState[k] == RSQMB_Boss.ST_ALIVE) HoldTier(s, b.thr[k]);
 		}
 		if (arrPhase) for (int k = 0; k < arrMon.Size(); k++) HoldTier(s, arrMon[k]);
+	}
+	// (2026-12-12) the fight's monsters already seen, and the tic the walk stops (a load empties both: one window again)
+	const HOLD_WINDOW = 140;      // 4 s: the job's 5-25 tics, with room for a ward or thrall token given a little after
+	transient Array<Actor> holdSeen;
+	transient int holdUntil;
+	bool HoldNewcomer()
+	{
+		bool fresh = false;
+		for (int i = 0; i < holdSeen.Size(); i++) if (!holdSeen[i]) { holdSeen.Delete(i); i--; }
+		for (int i = 0; i < bosses.Size(); i++)
+		{
+			let b = bosses[i];
+			if (!b || b.done) continue;
+			if (HoldSee(b.mb)) fresh = true;
+			for (int k = 0; k < b.thr.Size(); k++) if (b.thrState[k] == RSQMB_Boss.ST_ALIVE && HoldSee(b.thr[k])) fresh = true;
+		}
+		if (arrPhase) for (int k = 0; k < arrMon.Size(); k++) if (HoldSee(arrMon[k])) fresh = true;
+		return fresh;
+	}
+	bool HoldSee(Actor a)
+	{
+		if (!a || a.health <= 0 || holdSeen.Find(a) < holdSeen.Size()) return false;
+		holdSeen.Push(a);
+		return true;
 	}
 	void HoldTier(Service s, Actor a)
 	{

@@ -65,7 +65,7 @@ class RSQMB_Meter : RSQMB_Token
 	int    gbLvl, gbXp, gbNext;
 	Weapon gbGun;
 	int    scoreBase;      // RSQ Score's total when this map began (-1 unknown)
-	int    mapStamp;       // the level it last saw (level.levelnum + 1)
+	int    mapStamp;       // the map entry it last saw (RSQMB_Handler.MapKey; was level.levelnum + 1 until 2026-12-12)
 	int    lossTier;       // a fight lost by leaving the map: the world tier it went down to (-1 unchanged), shown on the next map (tierup.zs)
 	int    goldMark;       // RSQ Score's gold earned at the last Boss win (the kiosk's log: gold between Bosses; tierup.zs DropKiosk)
 	double exFill;         // THE BIG BOSS BAR (bigboss.zs), 0..1000: +250 a Boss won
@@ -291,6 +291,11 @@ extend class RSQMB_Handler
 		Fill(m, pts, m.chain > 1 ? String.Format("kill, chain %d", m.chain) : "kill");
 	}
 
+	// THIS MAP ENTRY'S KEY: the game tic it was entered (+1, never 0), as rank.zs's calm-combat cap keys it. It differs on
+	// every new map whatever its name (level.levelnum does not: 0 for any map not named MAPxx/ExMy), and a savegame keeps it
+	// (totaltime and maptime are both in the save).
+	static clearscope int MapKey() { return level.totaltime - level.maptime + 1; }
+
 	// Every tic: Score's style, Gun Bonsai XP, time, the telegraph, the call-in, the arrival.
 	void BfTick()
 	{
@@ -306,12 +311,23 @@ extend class RSQMB_Handler
 			let p = players[pn].mo;
 			let m = MeterOf(p, on);
 			if (!m) continue;
-			if (m.mapStamp != level.levelnum + 1)
+			// 2026-12-12 code read: keyed on level.levelnum + 1 until now, but levelnum is 0 on every map not named MAPxx/ExMy
+			// (and with no levelnum in MAPINFO), so between two such maps this never fired and the last map's readyAt, called
+			// and force carried over (the auto-arrival held back by the last map's length). MapKey is the tic the map was entered.
+			if (m.mapStamp != MapKey())
 			{
 				// a new map: the wait for auto-arrival starts again, nothing called yet, this map's score from here
-				m.mapStamp = level.levelnum + 1;
+				m.mapStamp = MapKey();
 				m.readyAt = now; m.called = false; m.force = false; m.exReadyAt = now; m.exCalled = false; m.exForce = false; m.scoreBase = -1; m.seenSerial = 0; m.chain = 0; m.lastKill = -1000;
 				m.lastX = p.pos.x; m.lastY = p.pos.y; m.gbGun = null;
+			}
+			// 2026-12-12 code read: only WristCard fades the card and takes its layers or quad away, and with Bosses off it is
+			// never reached: switched off while the card showed, it stayed drawn on the wrist. Take it away here.
+			if (!on && pn == consoleplayer && wcAlpha > 0)
+			{
+				wcAlpha = 0;
+				WcRemove(p.player);
+				if (wcCard) wcCard.bInvisible = true;
 			}
 			if (!on) continue;
 			if (scoreSvc && m.scoreBase < 0) m.scoreBase = scoreSvc.GetInt("score", "", 0, 0, p);
@@ -429,14 +445,17 @@ extend class RSQMB_Handler
 		// the inside.)
 		Vector3 n = u0 * sin(rl) - r0 * cos(rl);
 		if (RSQMB_GPose.IsLeft(hand)) n = -n;
-		Vector3 to = (pmo.pos.xy, pmo.player.viewz) - ((hand == 1) ? pmo.OffhandPos : pmo.AttackPos);
+		// 2026-12-12 code read: was the raw pose against this tic's eye. The pose is the last frame's (frame-anchored), the eye
+		// this tic's, so walking or on a lift the 20-unit line was off by a tic's travel and Always On flickered. Both now
+		// through RSQMB_HandSync, as the pulse check itself (gestcopy.zs ToWrist).
+		Vector3 to = RSQMB_HandSync.Body(pmo) - RSQMB_HandSync.Fix(pmo, (hand == 1) ? pmo.OffhandPos : pmo.AttackPos, hand);
 		to.z *= level.pixelstretch;
 		double d = to.Length();
 		return d > 0.01 ? (n dot to) / d : -1;
 	}
 	static double GazeOff(PlayerPawn pmo, int hand)
 	{
-		Vector3 to = ((hand == 1) ? pmo.OffhandPos : pmo.AttackPos) - (pmo.pos.xy, pmo.player.viewz);
+		Vector3 to = RSQMB_HandSync.Fix(pmo, (hand == 1) ? pmo.OffhandPos : pmo.AttackPos, hand) - RSQMB_HandSync.Body(pmo);   // (2026-12-12: HandSync, as InnerDot)
 		to.z *= level.pixelstretch;
 		double d = to.Length();
 		if (d < 0.01) return 0;
