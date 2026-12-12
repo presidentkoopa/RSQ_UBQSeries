@@ -1,4 +1,8 @@
-# INSERT COIN: the training arcade (concept, 2026-12-12, revised)
+# THE TRAINING ROOM (concept, 2026-12-12, revised)
+
+**Owner's decisions (12-12, 13:34):** the name is **Training Room**. It lives in **RSQ Controls**. It may use the
+**entire series**. Brutal Doom's monsters when Brutal Doom is loaded (Doom's own otherwise), coloured by RSQ Monsters.
+The main menu redesign: another time.
 
 ## The problem
 
@@ -152,7 +156,5 @@ booth passes, and that every booth opens when its mod isn't loaded.
 ## For the owner to decide
 
 - Ask on first load, or only offer it on F1?
-- Brutal Doom's monsters in the drills when it's loaded, plain Doom's otherwise? (They'll be coloured either way.)
 - Voice lines? Score's announcer style if there's a voice, otherwise words, chimes and light.
 - The order of the core path, and which moves are core vs side room.
-- A name: INSERT COIN, BOOT CAMP, THE ARCADE?
