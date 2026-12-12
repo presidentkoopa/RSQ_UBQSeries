@@ -25,7 +25,9 @@ class RSQGW_Handler : EventHandler
 	Weapon mainPrev[MAXPLAYERS];	// the main hand's weapon last tic (the second Beretta is stowed when it changes)
 	bool stowWant[MAXPLAYERS];
 	bool offPrev[MAXPLAYERS];
-	Array<int> twFrom, twTo;	// the rifle's sprites -> their no-launcher twins (MODELDEF.rsqgl, tools/build.py)
+	// 2026-12-12 code read: transient. Raw sprite indices went into the savegame, and a save loaded under another build
+	// or load order kept them (Size > 0), so Wear missed or swapped onto the wrong sprite; rebuilt on first use instead.
+	transient Array<int> twFrom, twTo;	// the rifle's sprites -> their no-launcher twins (MODELDEF.rsqgl, tools/build.py)
 
 	static bool LauncherOn()
 	{

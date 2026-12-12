@@ -124,6 +124,8 @@ class RSQ_M203Fallback : Actor
 
 // a pump shotgun loaded from empty: no shot until its pump has been worked (the Riotguns' RSP_ states), as BD22's ShotgunWasEmpty
 class RSQ_ShotgunWasEmpty : RSVR_Token {}
+// 2026-12-12 code read: the off-hand Riot Shotgun's own (both hands shared one; BD22 VR has one a hand, rsq/dual.zs SwapMags)
+class RSQ_ShotgunWasEmptyOff : RSVR_Token {}
 
 // THE HUD (owner: "the GBOVR hud for health, armor, and ammo displays for mainhand and offhand"): RSQ GunBonsaiOffhandVR's
 // bottom row, 1:1 (GunBonsaiOffhandVR rsq/ui/skin_a_hud.zs RSQUI_A_Skin.DrawBottom, its frame from rsq/ui/draw.zs HudFrame

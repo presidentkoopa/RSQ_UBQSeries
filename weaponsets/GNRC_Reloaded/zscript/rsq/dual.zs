@@ -164,7 +164,7 @@ class RSQ_Dual : EventHandler
 		// 2.0.5u: a pump Shotgun's spent shell in the chamber goes with its rounds (each hand has its own token)
 		if (a.Owner && (RSQ_Alias.BD(a) == 'Shot_Gun') && (RSQ_Alias.BD(b) == 'Shot_Gun'))
 		{
-			class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmpty';	// this pack: one token (its pump guns')
+			class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmptyOff';	// this pack: its pump guns' tokens, one a hand
 			if (m && o)
 			{
 				int cm = a.Owner.CountInv(m), co = a.Owner.CountInv(o);

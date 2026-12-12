@@ -82,5 +82,12 @@ PATCHES = {
          "\t\t\t\tcontinue;\n"
          "\t\t\t}\n"
          "\t\t\tif (role[n][h] == 2)\n", 1),
+        # 2026-12-12 code read: IsGun's notGuns are BD22's class names, none of them in this pack, so the chainsaw (the base
+        # gun's Reload) and the BFG (its no-op Reload) counted as guns: role 3 turned a low trigger pull into a Reload that does
+        # nothing (the saw's start delayed, the BFG's held trigger eaten). They are left out by BD22's name for them (RSQ_Alias).
+        ('\t\treturn w.FindState("Reload") != null;\n',
+         "\t\tName bn = RSQ_Alias.BD(w);\t// this pack (2026-12-12 code read): the saw and the BFG have no magazine (notGuns above are BD22's classes)\n"
+         "\t\tif (bn == 'Chain_saw' || bn == 'BIG_FUCKING_GUN')\n\t\t\treturn false;\n"
+         '\t\treturn w.FindState("Reload") != null;\n', 1),
     ],
 }

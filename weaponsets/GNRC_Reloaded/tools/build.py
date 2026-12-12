@@ -340,7 +340,8 @@ def main(want_pk3):
             ("if (n == 'Rifle') return 1;", "// this pack: the Assault Rifle has no underbarrel (BD22 VR: if (n == 'Rifle') return 1;)", 1),
             ("return w && (RSQ_Alias.Exact(w) == 'Rifle' || RSQ_Alias.Exact(w) == 'RSQ_Off_Rifle');", "return false;\t// this pack: the Assault Rifle has no underbarrel", 1)],
         'rsq/dual.zs': [("Name n = RSQ_Alias.Exact(w);", "Name n = w.GetClassName();", 2),
-            ("class<Inventory> m = 'ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmptyOff';", "class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmpty';\t// this pack: one token (its pump guns')", 1),
+            # 2026-12-12 code read: one token a hand again (BD22 VR's pair); the shared one let one Riot Shotgun's reload block the other's shot
+            ("class<Inventory> m = 'ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmptyOff';", "class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmptyOff';\t// this pack: its pump guns' tokens, one a hand", 1),
             # owner 2026-11-16 03:51 (B): Start With Two Pistols stays the default and its row turns it off. On, the second
             # Beretta is in the off hand at the start (RSQGW_Handler); off, a new game starts with ONE pistol: the off-hand
             # Beretta is not granted with the first (BD22 VR's own-both rule) until a second one is picked up (GiveCopy below)
@@ -377,6 +378,31 @@ def main(want_pk3):
         ("Launch(mo, 'SawDamageHorizontal',", "Launch(mo, 'RSQGW_SawCut',", 1),
         ("\t\t\t\tAxePool(mo, n);", "\t\t\t\t{}\t// (this pack has no axe: BD22 VR 2.0.4r's AxePool(mo, n) is not run)", 1)]
     patches['rsq/fists.zs'] = basics.fist_patches(FISTS)
+    # 2026-12-12 code read (BD22 VR's own fists.zs has the same gap; fixed here only): a free off fist resting by the forend
+    # with no grip press (no steadying, so hands.zs still calls it a free fist) threw a hook (GNRCB_Punch, Melee/Swing) when
+    # the gun was swung fast with both hands. A blow of the off hand while the gun hand moves WITH it (at least half its
+    # speed along the blow) is the gun being swung, not a punch; a real punch moves the off hand away from the gun hand.
+    patches['rsq/fists.zs'] += [
+        ("\tint handIdx;\t\t\t// 0 main, 1 off (set by RSQ_Fists)\n",
+         "\tint handIdx;\t\t\t// 0 main, 1 off (set by RSQ_Fists)\n"
+         "\tdouble gx, gy, gz;\t\t// this pack (2026-12-12 code read): the gun hand in the body frame, read by the off hand\n"
+         "\tbool gHave;\n", 1),
+        ("\t\tif (!on)\n\t\t{\n\t\t\tcount = 0;\n\t\t\tready = false;\n\t\t\treturn;\n\t\t}\n",
+         "\t\tif (!on)\n\t\t{\n\t\t\tcount = 0;\n\t\t\tready = false;\n\t\t\tgHave = false;\n\t\t\treturn;\n\t\t}\n", 1),
+        ("\t\tfx[head] = lf; fy[head] = ll; fz[head] = lu;\n",
+         "\t\tfx[head] = lf; fy[head] = ll; fz[head] = lu;\n"
+         "\t\t// this pack (2026-12-12 code read): the gun hand's step this tic, in the same body frame (the off hand only)\n"
+         "\t\tVector3 gv = (0, 0, 0);\n"
+         "\t\tif (handIdx == 1)\n\t\t{\n"
+         "\t\t\tVector3 gd = RSVR_VRHand.HandPos(mo) - RSVR_HandSync.Body(mo);\n"
+         "\t\t\tdouble gf = gd.x * c + gd.y * s, gl = -gd.x * s + gd.y * c, gu = gd.z;\n"
+         "\t\t\tif (gHave)\n\t\t\t\tgv = (gf - gx, gl - gy, gu - gz);\n"
+         "\t\t\tgx = gf; gy = gl; gz = gu;\n\t\t\tgHave = true;\n\t\t}\n", 1),
+        ("\t\tready = false;\n\t\tpeak = lf;\n",
+         "\t\t// this pack (2026-12-12 code read): the gun hand moving along with the off hand is a two-handed swing of the gun\n"
+         "\t\tif (handIdx == 1 && RSQ_HandTable.Index(mo.player.ReadyWeapon) > 0 && gv dot v > 0.5 * speed * speed)\n\t\t\treturn;\n"
+         "\t\tready = false;\n\t\tpeak = lf;\n", 1),
+    ]
     import gesture	# owner 2026-12-05: the gesture for a lone gun, and a round pointed down no longer hits its shooter (tools/lib/gesture.py)
     for k, v in gesture.PATCHES.items():
         patches[k] = patches.get(k, []) + v

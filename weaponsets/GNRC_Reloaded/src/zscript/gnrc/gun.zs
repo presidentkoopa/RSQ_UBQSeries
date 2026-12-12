@@ -205,14 +205,18 @@ class RSQGW_Gun : Weapon abstract
 	// let go by the hand reload takes its rounds back to the reserve, as BD22 VR's guns do (rsr/vreload.zs: "the set's own
 	// counts take its rounds back to the reserve (a chambered round stays)"). The count shows 0, or 1 with a round chambered;
 	// nothing is lost (a reserve already full keeps what fits). FillMag then fills the new one (Cap: 30 + 1 when chambered).
+	// 2026-12-12 code read: the rounds over the reserve's MaxAmount were clamped away (min(...)), so a reload with a
+	// near-full reserve destroyed them: the minigun (belt 150, reserve 150) lost most of a belt. Only what fits goes
+	// back now; the rest stays in the gun and FillMag tops it up, so the count can read more than 0 after the drop.
 	void MagBack()
 	{
 		if (!Ammo2 || !Ammo1 || !Owner) return;
 		int keep = chambered && Ammo2.Amount > 0 ? 1 : 0;
 		int back = Ammo2.Amount - keep;
 		if (back <= 0) return;
-		Ammo2.Amount = keep;
-		Ammo1.Amount = min(Ammo1.Amount + back, Ammo1.MaxAmount);
+		int moved = min(back, max(0, Ammo1.MaxAmount - Ammo1.Amount));
+		Ammo2.Amount -= moved;
+		Ammo1.Amount += moved;
 	}
 
 	void FillMag()

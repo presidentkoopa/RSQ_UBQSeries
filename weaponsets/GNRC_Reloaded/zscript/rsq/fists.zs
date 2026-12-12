@@ -167,6 +167,8 @@ class RSQ_FistHand play
 	bool ready;
 	double peak;			// forward reach at the last blow
 	int handIdx;			// 0 main, 1 off (set by RSQ_Fists)
+	double gx, gy, gz;		// this pack (2026-12-12 code read): the gun hand in the body frame, read by the off hand
+	bool gHave;
 
 	void Tick(PlayerPawn mo, Vector3 hand, bool on)
 	{
@@ -174,6 +176,7 @@ class RSQ_FistHand play
 		{
 			count = 0;
 			ready = false;
+			gHave = false;
 			return;
 		}
 		let cv = CVar.FindCVar('vr_vunits_per_meter');
@@ -201,6 +204,17 @@ class RSQ_FistHand play
 		int prev = head;
 		head = (head + 1) % HIST;
 		fx[head] = lf; fy[head] = ll; fz[head] = lu;
+		// this pack (2026-12-12 code read): the gun hand's step this tic, in the same body frame (the off hand only)
+		Vector3 gv = (0, 0, 0);
+		if (handIdx == 1)
+		{
+			Vector3 gd = RSVR_VRHand.HandPos(mo) - RSVR_HandSync.Body(mo);
+			double gf = gd.x * c + gd.y * s, gl = -gd.x * s + gd.y * c, gu = gd.z;
+			if (gHave)
+				gv = (gf - gx, gl - gy, gu - gz);
+			gx = gf; gy = gl; gz = gu;
+			gHave = true;
+		}
 		if (count < HIST)
 		{
 			count++;
@@ -241,6 +255,9 @@ class RSQ_FistHand play
 		if (now - back < JAB_LEN * vu)
 			return;
 
+		// this pack (2026-12-12 code read): the gun hand moving along with the off hand is a two-handed swing of the gun
+		if (handIdx == 1 && RSQ_HandTable.Index(mo.player.ReadyWeapon) > 0 && gv dot v > 0.5 * speed * speed)
+			return;
 		ready = false;
 		peak = lf;
 		Vector3 dir = (v.x * c - v.y * s, v.x * s + v.y * c, v.z) / speed;	// back to the world

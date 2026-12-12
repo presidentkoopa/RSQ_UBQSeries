@@ -81,6 +81,9 @@ class RSQ_Flick : EventHandler
 			if (c && w is c)
 				return false;
 		}
+		Name bn = RSQ_Alias.BD(w);	// this pack (2026-12-12 code read): the saw and the BFG have no magazine (notGuns above are BD22's classes)
+		if (bn == 'Chain_saw' || bn == 'BIG_FUCKING_GUN')
+			return false;
 		return w.FindState("Reload") != null;
 	}
 

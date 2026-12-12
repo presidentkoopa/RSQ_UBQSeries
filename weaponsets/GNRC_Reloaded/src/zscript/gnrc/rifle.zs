@@ -121,7 +121,9 @@ class RSQGW_ARifle : RSQGW_Gun
 		}
 		RIFG A 1;
 	AltHold:	// one switch per pull
-		RIFG A 1 { if (!player || !(player.cmd.buttons & BT_ALTATTACK)) return ResolveState("Ready"); A_WeaponReady(WRF_NOFIRE | WRF_NOBOB); return ResolveState(null); }
+		// 2026-12-12 code read: this read the main hand's alt only, so the off-hand rifle (dual) went back to Ready on the
+		// first tic with its own alt still held and switched again every 2 tics. Now this hand's alt, as RSQGW_TriggerHeld.
+		RIFG A 1 { int alt = invoker.InOffHand() ? BT_OFFHANDALTATTACK : BT_ALTATTACK; if (!player || !(player.cmd.buttons & alt)) return ResolveState("Ready"); A_WeaponReady(WRF_NOFIRE | WRF_NOBOB); return ResolveState(null); }
 		Loop;
 	Flash:
 		TNT1 A 1 Bright A_Light2;
