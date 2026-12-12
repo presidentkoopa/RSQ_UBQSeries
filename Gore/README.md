@@ -32,7 +32,10 @@ together define every class twice and the game will not start). Your settings ca
 | Walk the map | The flares, sparks, smoke and torch flames of its decorations are Brutal Doom's own wherever a player could see them; out of sight they are not made at all | Decorations: On (default) |
 | Fight with fire, rockets and plasma | Brutal Doom's flame trails, sparks, smoke, explosion debris and fireball trails that fly clear of what spawned them play on Brutal Doom's tics from its own frames, flown as the engine flies them, by visual effects that are not actors; flares that sit on a rocket or an explosion stay Brutal Doom's own. Nothing is culled by sight | Fire And Smoke: On (default) |
 | Get shot at by Brutal Doom's or XMVE's monsters | Their bullets look and hit as Brutal Doom's: far from you they fly on one trace a tic, and Brutal Doom's own bullet takes over before each hit and near you; see [Monster Rounds](#monster-rounds) | Monster Rounds: On (default) |
+| Get shot at with nothing in hand that could stop a bullet (no ShieldSaw out, no free fist, nothing held) | Near you too the bullets fly as rounds, and Brutal Doom's own bullet takes over the tic before it would touch you: every hit is still Brutal Doom's. Draw the shield, free a fist or pick something up and every bullet near you is Brutal Doom's own again from the next tic | Rounds Near You: On (default) |
 | Get shot at by a monster with a hitscan (BD's vanilla-variant monsters, other mods) | The shot flies as a visible round; step off its line before it arrives and it misses. Where it lands, its shooter fires the same hitscan, so its damage, puff and blood are the engine's | Hitscans Become Rounds: On (default) |
+| Fight lost souls | Their flame trails play from Brutal Doom's own frames, on its tics, as visual effects that are not actors. A trail that sits inside the soul's own sprite can be drawn a little differently (the owner accepted it); one fired with a speed stays Brutal Doom's own | Lost Soul Trails: On (default) |
+| Shoot a big monster in the head (a knight, a baron, an arch-vile, a revenant, a mancubus, a Cyberdemon) | Brutal Doom's head hitbox takes the shot and its head-shot damage plays exactly as before; while the monster stands still its hitbox rests, and it follows again the tic after the monster moves or turns | Park Head Boxes: On (default) |
 | Turn Gore Takeover off | Brutal Doom's own gore runs exactly as before | Gore Takeover: Off |
 
 ## Keys
@@ -59,6 +62,13 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Fire And Smoke | On | The flame trails, sparks, smoke and debris of a fight that fly clear of what spawns them play as light visual effects with the same look, never culled; Off is Brutal Doom's own. |
 | Monster Rounds | On | Monster bullets fly on one trace a tic and Brutal Doom's own bullet takes over just before each hit, so every hit is Brutal Doom's; Off is Brutal Doom's own the whole way. |
 | Hitscans Become Rounds | On | A monster's hitscan flies as a visible round you can step away from, as in NoMoreHitscans; Off fires it instantly, as the engine does. |
+| Rounds Near You | On | Near you a monster bullet stays a light round unless you could block, swat or catch it (the ShieldSaw out, a free fist, a held thing); every hit is still Brutal Doom's. Off: Brutal Doom's own bullet within Hand Back Distance. |
+| Lost Soul Trails | On | Lost souls' flame trails play as light visual effects with Brutal Doom's frames; the look can differ a little where a trail sits inside the soul. Off is Brutal Doom's own. |
+| Park Tokens | On | Brutal Doom's hidden counters on every monster and corpse stop ticking; they work exactly as before. Off is Brutal Doom's own. |
+| Park Still Things | On | Brutal Doom's grass, wrecks, torch poles and pickups that never move stop ticking until hit, moved or picked up. Off is Brutal Doom's own. |
+| Park Unseen Emitters | On | Lamps, burning tires, barrels and pickups that keep spawning flares rest where no player could see them, and wake in sight. Off is Brutal Doom's own. |
+| Sleep Through Rests | On | Brutal Doom's resting bone dust and distant gunfire sounds sleep until their frame runs out, then go as before. Off is Brutal Doom's own. |
+| Park Head Boxes | On | Brutal Doom's head hitboxes rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is Brutal Doom's own. |
 | Platform | PC | Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard). |
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
 | Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
@@ -97,7 +107,7 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | **Decorations** | | |
 | Decoration Distance | 4096 (0 to 16384) | Farther than this from every player a decoration's flares, sparks and flames are not made (0: no limit). |
 | **Monster Rounds** | | |
-| Hand Back Distance | 448 (0 to 2048) | Within this distance of a player a monster bullet is Brutal Doom's own, so the shield, fists and Distance Grab can catch it. |
+| Hand Back Distance | 448 (0 to 2048) | Within this distance of a player who could block, swat or catch it (of every player, with Rounds Near You off) a monster bullet is Brutal Doom's own, so the shield, fists and Distance Grab can catch it. |
 | Hitscan Round Speed | 80 (20 to 200) | How fast a monster's hitscan flies once it is a round (units a tic). |
 | **Debug** | | |
 | Debug Log | Off | A console line every 10 seconds: takeovers by class, particles, Brutal Doom spawns avoided. |
@@ -143,7 +153,7 @@ MAP01 70 -> 0 and 43 -> 35; MAP15 167 -> 11 and 394 -> 230; MAP20 56 -> 4 and 25
 **Phase 3, fire, smoke, explosions and trails (built).** In a fight nothing is culled by sight. What flies clear of
 its spawner is taken over by name and plays as visual effects that are not actors: the flamethrower's sparks and debris,
 flame trails, the fatso's and the hell knight's fireball trails, rocket and explosion smoke, explosion sparks and air
-bursts, the lost soul's trails, burning debris. Each one:
+bursts, burning debris. Each one:
 
 - flies as the engine flies Brutal Doom's actor, tic by tic: its steps against the wall it meets (a thin fast spark
   passes a wall untouched, as Brutal Doom's does), its bounces off walls, floors and ceilings with Brutal Doom's bounce
@@ -169,6 +179,12 @@ peak actors 1281 -> 1051; fights vary run to run). The 64-shot impact range stil
 Doom's lands, and idle MAP15 still spawns 9 a second. What is still not the same: a visual effect is drawn without the
 engine's alpha test, so the soft edge of a filtered frame shows a few pixels Brutal Doom's actor cuts.
 
+**Lost Soul Trails (2026-12-12, its own switch).** The lost soul's flame trails (SoulTrails, SoulTrailsNormal and
+their mirrored kinds) stay where they spawn, inside the soul's own sprite, so the generator leaves them to Brutal Doom
+(the table says so). The owner accepted a slight look change for them: each still trail plays as one visual effect with
+Brutal Doom's frames, scale, mirror, alpha and brightness on its tics (zscript/rsqgo/souls.zs); one fired with a speed
+stays Brutal Doom's own, and so does every one while anything is slowed.
+
 **Next.** What is left to Brutal Doom stays so unless the rig can prove a replay identical.
 
 <a name="monster-rounds"></a>
@@ -181,8 +197,12 @@ own bullet the tic before anything could stop it: the real bullet is spawned whe
 shooter and pointers, and the engine flies it the last stretch. What it hits, its damage, blood, puff and decal are
 Brutal Doom's.
 
-- Near a player (Hand Back Distance, 448 units) a bullet is always Brutal Doom's own, so the shield, the fists and
-  Distance Grab see it as before. In slow motion every bullet is Brutal Doom's own (RSQ SlowMo slows them itself).
+- Near a player who could stop a bullet (Hand Back Distance, 448 units) it is Brutal Doom's own, so the shield, the
+  fists and Distance Grab see it as before: the ShieldSaw in a hand (or mounted, with Block While Holstered), a free
+  fist, a glove, Brutal Doom's or BD22 VR's free fist, Melee's Guard up, a saber, or anything held in a Distance Grab
+  hand. Near a player who could not, the round flies on and Brutal Doom's bullet takes over the tic before it would
+  touch them (Rounds Near You; Off: Brutal Doom's own within Hand Back Distance always). In a net game every player
+  counts as ready. In slow motion every bullet is Brutal Doom's own (RSQ SlowMo slows them itself).
 - A round handed back within 3 tics costs more than it saves (it is one spawn more), so in a close fight, where most
   are, only every 8th bullet is taken until the fight moves away.
 - Taken: MonsterTracer, ZombieManTracer, ShotgunguyTracer, MonsterMinigunTracer (and their SlaughterFest kinds),
@@ -205,8 +225,8 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
 | Brutal Doom 22 (brutal22test6) | Its gore classes, its effects (RSQ FX) and its monsters' bullets (Monster Rounds) are taken over by name as they spawn (`RSQGO_Manager.CheckReplacement`); none of its files are edited. Without it RSQ Optimization does nothing |
 | XMVE Monster Expansion | Its gore and death classes, and its QuadTracer and QuadSingeTracer bullets, are taken over the same way |
 | RSQ SlowMo | While anything is slowed, monster bullets stay Brutal Doom's own and monster hitscans are left to SlowMo's own dodgeable rounds |
-| RSQ ShieldSaw, Melee, Distance Grab | Near a player every monster bullet is Brutal Doom's own, spawned in time for them to block, swat or grab it; converted hitscans are fired again as ordinary hitscans, which they see as before |
-| RSQ Score | Its head bloods and hitboxes are never touched. XMVE's head and leg helpers become Score's sensors (Score's XMVE Hit Sensors row) |
+| RSQ ShieldSaw, Melee, Distance Grab | Near a player who has the shield out, a free fist or something held, every monster bullet is Brutal Doom's own, spawned in time for them to block, swat or grab it (read by name: none of them is changed); converted hitscans are fired again as ordinary hitscans, which they see as before |
+| RSQ Score | Its head bloods and head sensors are never touched. The Brutal Doom head hitboxes Score leaves to Brutal Doom rest while their monster stands still (Park Head Boxes) and still take every shot, so their head-shot damage, typed "head", reaches Score's combo ledger as before. XMVE's head and leg helpers become Score's sensors (Score's XMVE Hit Sensors row) |
 
 ## Limits
 

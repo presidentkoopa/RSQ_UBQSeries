@@ -49,6 +49,13 @@ extend class RSQWP_Whip
 	int     lsAt[NW];
 	int     lsLast[NW];           // the tic of the last move
 	double  lsAng[NW];            // the pawn's angle last tic
+	// 2026-12-12: a snap turn the frames had not drawn on its tic (see LashTick): the hand last tic and on the snap tic,
+	// whether it was stale then, and until when its first move is the turn arriving
+	const STILL_UNITS = 0.5;      // room units: a hand that moved less than this in a tic "did not move" (a repeated frame)
+	const TURN_WAIT = 35;         // tics a stale snap tic waits for the frame that turns the hand
+	Vector3 lsLastRel[NW], lsTurnRel[NW];
+	bool    lsStale[NW];
+	int     lsTurnTo[NW];
 
 	static clearscope double M2U() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34; return v > 0 ? v : 34; }
 
@@ -105,11 +112,32 @@ extend class RSQWP_Whip
 		// controllers did), is skipped, with every sample before it; no move for LASH_GAP tics after
 		double step = lsHave[i] ? abs(Actor.DeltaAngle(lsAng[i], pmo.angle)) : 0.0;
 		lsAng[i] = pmo.angle;
+		// 2026-12-12 (owner: "everything should have this fix", RSQ Melee's rule, rig: /home/claude/proof/snapfire): only
+		// the turn's own tic was skipped. The hand is written per drawn frame, so on the pawn's step it often still holds
+		// the pre-turn frame, and at a low frame rate the frame that turns it can come several tics later; TrackFrame's
+		// turnTic catches that arrival only when both controllers' yaws and the frame-matched offsets step on the SAME tic,
+		// and hpRel comes through an event. So: a hand that did not move on the snap tic (against the body) is skipped again,
+		// with everything before it, on the first tic it moves (the turn arriving), up to TURN_WAIT tics later.
+		Vector3 lastRel = lsLastRel[i];
+		lsLastRel[i] = rel;
 		if (turnTic[i / 2] == level.maptime || step > TURN_SKIP)
 		{
+			lsStale[i] = step > TURN_SKIP && (rel - lastRel).Length() < STILL_UNITS;
+			lsTurnRel[i] = rel; lsTurnTo[i] = level.maptime + TURN_WAIT;
 			LsReset(i);
 			lsLast[i] = level.maptime;
 			return;
+		}
+		if (lsStale[i])
+		{
+			if (level.maptime > lsTurnTo[i]) lsStale[i] = false;
+			else if ((rel - lsTurnRel[i]).Length() >= STILL_UNITS)
+			{
+				lsStale[i] = false;
+				LsReset(i);
+				lsLast[i] = level.maptime;
+				return;
+			}
 		}
 		if (!lsHave[i]) { lsRel[i] = rel; lsHave[i] = true; return; }
 		Vector3 d = rel - lsRel[i];

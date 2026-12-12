@@ -74,9 +74,12 @@ BD22 VR Reloaded 3.0.5.3, released with it:
 ### 2026-12-12 (later)
 - RSQ Melee: snap turns no longer fire punches, shoves or butt strikes (rig: 0 false hits at 90/72/8 Hz; deliberate swings unchanged).
 - Flash and Flare: a struck flare swells and settles instead of strobing; slower low-battery flicker.
-- RSQ Monsters, Miniboss, Gore: camera-shaking quakes now rumble the controllers instead; quake shove removed, damage kept.
+- RSQ Monsters, Miniboss, Gore: camera-shaking quakes now rumble the controllers instead (the quake shove and damage stay).
 - RSQ Grenade: chain-barrel camera kick off by default (option kept).
 - Miniboss + Glow In The Dark: the Boss landing dims to DarkDoom Lite instead of going black.
 - RSQ Optimization: its own casings and effects are cheap now (casings sleep through BD's long rests; most smoke/flare/puff effects are flown by the engine with no script tick), plus four new takeovers, each with an On/Off row: Park Tokens, Park Unseen Emitters, Park Still Things, Sleep Through Rests. Rig: a 100-170 monster BD fight ticks 0.25-0.35 ms less (MAP01 2.24 -> 2.00 ms, MAP15 2.24 -> 1.89 ms). BD22 itself untouched.
 - Door lift lives in RSQ Melee now (one copy; "Lift Doors" on Melee's front page). Removed from Distance Grab, BD22 VR Reloaded, GNRC and WoS; Distance Grab keeps its palm switch. A hand holding a gun no longer takes a door. Old rsqdg_door*/rsq_door* settings start from defaults.
 - Door lift: any hand lifts a door again (gun, fist or empty), as in the old Distance Grab. The palm switch moved to RSQ Melee too ("Palm Flips Switches"). GNRC 0.9.4 and WoS 1.0.2 rebuilt without their door code.
+- Snap-turn fix everywhere hand movement makes an action: the shared throw (9 mods), the shared gestures (Melee, Gun Cards, Miniboss, Tactical Rig), Saber swings and Force push (also caught 30-degree snaps it missed), Whip, Distance Grab throws, Melee guard, WoS minigun spin.
+- RSQ Optimization: three more switchable takeovers: Rounds Near You (BD bullets only where a ShieldSaw, Melee, saber or Grab could stop them), Park Head Boxes, Lost Soul Trails.
+- BD22 VR Reloaded: its own punch, butt strike and pistol whip are gone (RSQ Melee's); axe, sword, chainsaw and reload gesture get the snap-turn fix; bullet-hit dots are engine particles now.

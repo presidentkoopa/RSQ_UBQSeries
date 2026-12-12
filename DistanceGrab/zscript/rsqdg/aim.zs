@@ -130,6 +130,7 @@ class RSQDG_Aim : EventHandler
 		double ang = pmo.Angle;
 		double hy0 = RSQDG_Reach.Yaw(pmo, 0);
 		double hy1 = RSQDG_Reach.Yaw(pmo, 1);
+		bool snapNow = framePrimed && abs(RSQDG_Reach.NormDeg(ang - lastAngle)) >= SNAP_DEG;
 		if (framePrimed)
 		{
 			double dA  = RSQDG_Reach.NormDeg(ang - lastAngle);
@@ -171,6 +172,23 @@ class RSQDG_Aim : EventHandler
 			Vector3 rel = (flat.x, flat.y, off.z);
 
 			Vector3 dRel = rel - lastRel[h];
+			// A SNAP TURN WHOSE FRAME CAME LATE (2026-12-12, owner: "everything should have this fix", RSQ Melee's rule, rig:
+			// /home/claude/proof/snapfire). The frame turns only on a tic where both hands followed the pawn's step; when the
+			// hands come a frame late the pawn steps one tic (quietTics, 2) and the hands the next, neither tic follows, and
+			// the arrival jumps rel by the whole turn (about a third of a metre: under rsqdg_jump_m, a throw or a carried
+			// object flung). At a low frame rate it came after the 2 quiet tics. So a hand that did not move on the snap tic
+			// (against the body) records nothing on the first tic it moves, up to TURN_WAIT tics later: the turn arriving.
+			bool turnArrives = false;
+			if (snapNow)
+			{
+				snapStale[h] = primed[h] && dRel.Length() < STILL_UNITS;
+				snapRel[h] = rel; snapTo[h] = level.maptime + TURN_WAIT;
+			}
+			else if (snapStale[h])
+			{
+				if (level.maptime > snapTo[h]) snapStale[h] = false;
+				else if ((rel - snapRel[h]).Length() >= STILL_UNITS) { snapStale[h] = false; turnArrives = true; }
+			}
 			if (primed[h])
 			{
 				double jumped = RSQDG_Reach.Metres(dRel);
@@ -180,11 +198,11 @@ class RSQDG_Aim : EventHandler
 			// A bad pose contributes a ZERO sample rather than the collapse
 			// delta, which would otherwise be the hardest throw of the session.
 			palmVel[h * PITCH_WINDOW + palmAt[h]] =
-				(primed[h] && poseTrusted && quietTics <= 0) ? dRel : (0, 0, 0);
+				(primed[h] && poseTrusted && quietTics <= 0 && !turnArrives) ? dRel : (0, 0, 0);
 			palmAt[h] = (palmAt[h] + 1) % PITCH_WINDOW;
 			// THIS TIC'S STEP for hold.zs's throw (owner 11-06, D40): a step of exactly nothing is a tic with no new pose
 			// (no frame drew the hands between two tics, so the hand is carried to the body unchanged), not a stop
-			stepNow[h] = (primed[h] && poseTrusted && quietTics <= 0) ? dRel : (0, 0, 0);
+			stepNow[h] = (primed[h] && poseTrusted && quietTics <= 0 && !turnArrives) ? dRel : (0, 0, 0);
 			stepNew[h] = dRel != (0, 0, 0);
 
 			lastRel[h] = rel;
@@ -222,6 +240,13 @@ class RSQDG_Aim : EventHandler
 	private double  lastAngle;
 	private double  lastHandYaw[2];
 	private bool    framePrimed;
+	// a snap turn the frames had not drawn on its tic (2026-12-12, see the hand loop above)
+	const SNAP_DEG = 10.0;        // degrees/tic of pawn turn: a snap (or a teleport's facing)
+	const STILL_UNITS = 0.5;      // map units: a hand that moved less than this in a tic "did not move" (a repeated frame)
+	const TURN_WAIT = 35;         // tics a stale snap tic waits for the frame that turns the hands
+	private bool    snapStale[2];
+	private Vector3 snapRel[2];
+	private int     snapTo[2];
 
 	// ---- palm velocity, for the throw --------------------------------------
 	//

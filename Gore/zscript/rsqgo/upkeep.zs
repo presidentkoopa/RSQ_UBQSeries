@@ -27,6 +27,18 @@
 //        damage or when a lift moves it. Never where items respawn (deathmatch, sv_itemrespawn).
 //      - Rests (rsqgo_up_rests): BD's RevenantDust, RevenantDust2 and RevenantPiece lying in their 401-tic Death frame,
 //        and DistantFireSound* holding their sound 40 tics: dozed through the wake list (1 above).
+//      - Head boxes (rsqgo_up_heads, 2026-12-12; owner approved): BD's head hitboxes (Head_Sys.dec HeadHitbox and its
+//        kin: Knight / Baron / Boss_NobleHeadshot, Vile_HeadHitbox, MancuHeadshot, BonesHeadshot, NewCybersHitBox,
+//        Dying_ and Slumped*_Headshot). Each runs, every 2 tics, A_NoBlocking, A_FaceTarget, A_Warp onto its master
+//        (an unlink and relink) and A_CheckFlag("SHOOTABLE") on it: 4-10 us, whether its monster moved or not. Here a
+//        box whose monster has not moved or turned for 3 tics (so its last warp already put it where the next would) is
+//        parked on its warp frame: still in the blockmap where it stands, still shot, still SHOOTABLE. It ticks again on
+//        the tic after its monster moves or turns (its frame cut to 1 tic, so it warps on that tic's own tick, as BD's
+//        2-tic cycle would within the next two), the tic its monster dies or stops being SHOOTABLE (BD's own A_Die
+//        then runs), the moment it is damaged (its Pain chain -- BD's HeadshotHandler and A_DamageMaster, the head-shot
+//        damage RSQ Score's combo ledger reads as type "head" -- runs as BD wrote it), or anything else changes its
+//        state. RSQ Score swaps the big monsters' boxes for its own sensors when it is loaded (head.zs); the ones it
+//        leaves to BD (keptHb: slumped and dying bodies) keep BD's check, and those are the boxes parked here.
 //
 // NOTHING OF BRUTAL DOOM'S IS EDITED (owner): classes are read by name at run time (ZScript compiles before DECORATE).
 // ============================================================================
@@ -111,7 +123,8 @@ extend class RSQGO_Manager
 	const UP_U_PER_TIC = 24;        // unseen emitters looked at a tic
 	const UP_SETTLE = 35;           // an emitter is never parked in its first second (its first frames spawn its children)
 	const REST_MIN = 20;            // a BD rest shorter than this is not worth a doze
-	enum EUpKind { UK_NONE, UK_TOKEN, UK_STILL, UK_UNSEEN, UK_REST }
+	enum EUpKind { UK_NONE, UK_TOKEN, UK_STILL, UK_UNSEEN, UK_REST, UK_HEAD }
+	const HB_STILL = 3;             // tics a head box's monster must stand still before the box parks
 
 	transient RSQGO_Wake wkPlay, wkVT;
 	RSQGO_Wake WakePlay(bool create)
@@ -170,17 +183,27 @@ extend class RSQGO_Manager
 	Array<int> uuSeen;
 	Array<int> uuT0;
 	int uuNext;
+	// BD's head boxes (saved: a parked one must wake after a load): the box, parked or not, and its monster's pose last tic
+	Array<Actor> hbA;
+	Array<int> hbPark;
+	Array<int> hbStill;
+	Array<double> hbX;
+	Array<double> hbY;
+	Array<double> hbZ;
+	Array<double> hbAng;
 	// transient: losing them in a save only means a token or a dust stays awake
 	transient Array<Actor> upTok;
 	transient Array<Actor> upRest;
 	transient Array<int> upRestT0;
 	transient Map<Name, int> upKindOf;
 	transient bool upLooked;
-	transient Class<Actor> upTokCls, upBase1, upBase2, upBase3;
+	transient Class<Actor> upTokCls, upBase1, upBase2, upBase3, upHeadCls;
+	transient int upHB1, upHB3, upHB4;          // the head boxes' warp frames (HHB1 / HHB3 / HHB4 A 2 A_Warp)
+	transient bool upHBLooked;                  // (looked up on its own: after a load HbTick runs before any UpKind)
 	transient Map<Name, int> upNames;      // 1 still, 2 unseen, 3 rest (by name)
 	transient int upLast;                   // the switches last tic (-1: not yet read since the level / a load)
 	transient bool upLastOk;
-	transient int upStatTok, upStatStill, upStatUnseen, upStatRest, upStatWake;
+	transient int upStatTok, upStatStill, upStatUnseen, upStatRest, upStatWake, upStatHead, upStatHeadWake;
 	transient CVar upRespawnCv;
 
 	private void UpLook()
@@ -191,6 +214,7 @@ extend class RSQGO_Manager
 		n = "BDdecorationBase"; upBase1 = n;
 		n = "BDdecorationBase2"; upBase2 = n;
 		n = "BDdestroyabledecorative"; upBase3 = n;
+		n = "HeadHitbox"; upHeadCls = n;
 		// BD's torch poles (Torches.dec; their flames are Decorations' loop emitters, never these) and BD's pickups
 		// (MISC/Health2.dec, Ammo.dec, Artifact.dec): still on a -1 frame, or animated (then parked out of sight)
 		static const Name stills[] = {
@@ -233,7 +257,8 @@ extend class RSQGO_Manager
 		k = UK_NONE;
 		Class<Actor> c = a.GetClass();
 		int byName = upNames.GetIfExists(n);
-		if (a.player || a.bIsMonster || a.bCountKill || a is 'RSQGO_Chunk') k = UK_NONE;
+		if (upHeadCls && c is upHeadCls) k = UK_HEAD;      // +ISMONSTER, so before the test below
+		else if (a.player || a.bIsMonster || a.bCountKill || a is 'RSQGO_Chunk') k = UK_NONE;
 		else if (upTokCls && c is upTokCls) k = UK_TOKEN;
 		else if (byName == 3) k = UK_REST;
 		else if (byName == 2 && !a.bMissile) k = UK_UNSEEN;
@@ -244,7 +269,8 @@ extend class RSQGO_Manager
 
 	int UpSwitches()
 	{
-		return (rsqgo_up_tokens ? 1 : 0) | (rsqgo_up_still ? 2 : 0) | (rsqgo_up_unseen ? 4 : 0) | (rsqgo_up_rests ? 8 : 0);
+		return (rsqgo_up_tokens ? 1 : 0) | (rsqgo_up_still ? 2 : 0) | (rsqgo_up_unseen ? 4 : 0) | (rsqgo_up_rests ? 8 : 0)
+			| (rsqgo_up_heads ? 16 : 0);
 	}
 
 	override void WorldThingSpawned(WorldEvent e)
@@ -259,6 +285,7 @@ extend class RSQGO_Manager
 		else if (k == UK_STILL) { usA.Push(a); usPark.Push(0); }
 		else if (k == UK_UNSEEN) { uuA.Push(a); uuPark.Push(0); uuSeen.Push(level.maptime); uuT0.Push(level.maptime); }
 		else if (k == UK_REST) { if (sw & 8) { upRest.Push(a); upRestT0.Push(level.maptime); } }
+		else if (k == UK_HEAD) { hbA.Push(a); hbPark.Push(0); hbStill.Push(0); hbX.Push(0); hbY.Push(0); hbZ.Push(0); hbAng.Push(0); }
 	}
 
 	// Damage wakes a parked still or emitter at once: its Pain or Death, already set by the damage, then ticks.
@@ -266,8 +293,23 @@ extend class RSQGO_Manager
 	{
 		let a = e.Thing;
 		if (!a) return;
-		int k = upKindOf.GetIfExists(a.GetClassName());
+		// 2026-12-12: UpKind, not the cache alone: the cache is transient, so after a load a parked thing's class was not
+		// in it until another of its class spawned, and its damage did not wake it
+		int k = UpKind(a);
 		if (k == UK_STILL || k == UK_UNSEEN) UpWakeActor(a);
+		else if (k == UK_HEAD) HbWake(a);
+	}
+
+	// a damaged head box: its Pain, set by the damage already, ticks from now (BD's HeadshotHandler, A_DamageMaster)
+	void HbWake(Actor a)
+	{
+		for (int i = 0; i < hbA.Size(); i++)
+		{
+			if (hbA[i] != a) continue;
+			if (hbPark[i]) { hbPark[i] = 0; a.ChangeStatNum(Thinker.STAT_DEFAULT); upStatHeadWake++; }
+			hbStill[i] = 0;
+			return;
+		}
 	}
 
 	void UpWakeActor(Actor a)
@@ -308,7 +350,7 @@ extend class RSQGO_Manager
 		int sw = UpSwitches();
 		if (!upLastOk || sw != upLast)
 		{
-			int was = upLastOk ? upLast : 15;
+			int was = upLastOk ? upLast : 31;
 			upLastOk = true;
 			upLast = sw;
 			UpSwitchedOff(was & ~sw);
@@ -378,6 +420,7 @@ extend class RSQGO_Manager
 			}
 			uuPark[i] = UpSet(a, want, uuPark[i]);
 		}
+		HbTick(sw);
 		// BD's rests: a dust or a sound holder that has come to its long frame dozes until it runs out
 		if (upRest.Size())
 		{
@@ -401,6 +444,59 @@ extend class RSQGO_Manager
 				upRest[w] = a; upRestT0[w] = upRestT0[i]; w++;
 			}
 			if (w < upRest.Size()) { upRest.Resize(w); upRestT0.Resize(w); }
+		}
+	}
+
+	// BD's head boxes, every one every tic (one per big monster: a few dozen at most). Before the thinkers, so the pose
+	// compared is the monster's at the end of the last tic.
+	private void HbTick(int sw)
+	{
+		if (hbA.Size() == 0) return;
+		if (!upHBLooked)
+		{
+			upHBLooked = true;
+			upHB1 = Actor.GetSpriteIndex('HHB1');
+			upHB3 = Actor.GetSpriteIndex('HHB3');
+			upHB4 = Actor.GetSpriteIndex('HHB4');
+		}
+		int w = 0;
+		for (int i = 0; i < hbA.Size(); i++)
+		{
+			let a = hbA[i];
+			if (!a || a.bDestroyed) continue;
+			let m = a.master;
+			bool live = m && !m.bDestroyed && m.bShootable;
+			bool moved = !live || m.pos.x != hbX[i] || m.pos.y != hbY[i] || m.pos.z != hbZ[i] || m.angle != hbAng[i];
+			if (live) { hbX[i] = m.pos.x; hbY[i] = m.pos.y; hbZ[i] = m.pos.z; hbAng[i] = m.angle; }
+			hbStill[i] = moved ? 0 : hbStill[i] + 1;
+			// on its warp frame (HHBn A 2 A_Warp), as nothing but its own loop leaves it
+			bool onWarp = a.tics > 0 && a.tics <= 2 && (a.sprite == upHB1 || a.sprite == upHB3 || a.sprite == upHB4);
+			if (hbPark[i])
+			{
+				if (!(sw & 16) || moved || !onWarp)
+				{
+					// the next warp on this tic's own tick (the frame's last tic), as BD's 2-tic cycle would within two
+					if (onWarp && live) a.tics = 1;
+					a.ChangeStatNum(Thinker.STAT_DEFAULT);
+					hbPark[i] = 0;
+					upStatHeadWake++;
+				}
+			}
+			else if ((sw & 16) && live && onWarp && hbStill[i] >= HB_STILL)
+			{
+				a.ClearInterpolation();
+				a.ChangeStatNum(STAT_PARKED_ACTOR);
+				hbPark[i] = 1;
+				upStatHead++;
+			}
+			hbA[w] = a; hbPark[w] = hbPark[i]; hbStill[w] = hbStill[i];
+			hbX[w] = hbX[i]; hbY[w] = hbY[i]; hbZ[w] = hbZ[i]; hbAng[w] = hbAng[i];
+			w++;
+		}
+		if (w < hbA.Size())
+		{
+			hbA.Resize(w); hbPark.Resize(w); hbStill.Resize(w);
+			hbX.Resize(w); hbY.Resize(w); hbZ.Resize(w); hbAng.Resize(w);
 		}
 	}
 
@@ -453,9 +549,11 @@ extend class RSQGO_Manager
 		for (int i = 0; i < uuPark.Size(); i++) pu += uuPark[i];
 		let wp = WakePlay(false);
 		let wv = WakeVT(false);
-		String t = String.Format("\cfRSQ Upkeep\c- %d tokens parked | still %d/%d parked | emitters %d/%d parked | %d rests dozed | %d woken | asleep: %d actors, %d visual",
-			upStatTok, ps, usA.Size(), pu, uuA.Size(), upStatRest, upStatWake, wp ? wp.wd.Size() : 0, wv ? wv.wd.Size() : 0);
-		upStatTok = upStatStill = upStatUnseen = upStatRest = upStatWake = 0;
+		int ph = 0;
+		for (int i = 0; i < hbPark.Size(); i++) ph += hbPark[i];
+		String t = String.Format("\cfRSQ Upkeep\c- %d tokens parked | still %d/%d parked | emitters %d/%d parked | %d rests dozed | %d woken | head boxes %d/%d parked (%d parks, %d wakes) | asleep: %d actors, %d visual",
+			upStatTok, ps, usA.Size(), pu, uuA.Size(), upStatRest, upStatWake, ph, hbA.Size(), upStatHead, upStatHeadWake, wp ? wp.wd.Size() : 0, wv ? wv.wd.Size() : 0);
+		upStatTok = upStatStill = upStatUnseen = upStatRest = upStatWake = upStatHead = upStatHeadWake = 0;
 		return t;
 	}
 }

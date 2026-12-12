@@ -304,6 +304,12 @@ class RSQGO_Manager : EventHandler
 	override void CheckReplacement(ReplaceEvent e)
 	{
 		if (!e.Replacee) return;
+		// 2026-12-12 (souls.zs): Brutal Doom's lost soul trails, behind their own switch (Lost Soul Trails)
+		if (rsqgo_fx_souls)
+		{
+			Class<Actor> sc = SoulTake(e.Replacee.GetClassName());
+			if (sc) { e.Replacement = sc; return; }
+		}
 		bool goreOn = IsOn();
 		if (!goreOn && FxSwitches() == 0 && (RdSwitches() & 1) == 0) return;
 		if (!Ready()) return;

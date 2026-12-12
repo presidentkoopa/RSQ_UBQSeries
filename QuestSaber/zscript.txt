@@ -1133,6 +1133,12 @@ class UBQS_SaberBase : Weapon abstract
 	private double cutPath;	// the decaying sum of the blade's travel: a committed push cuts too
 	static Vector3 BodyAt(Actor o) { return (o.pos.x, o.pos.y, o.player ? o.player.viewz : o.pos.z + 41.0); }
 	int snapQuiet;
+	// a snap turn the frames had not drawn on its tic (2026-12-12, see A SNAP TURN below): the stale pose, until when
+	bool turnStale;
+	Vector3 turnH;
+	int turnTo;
+	const STILL_UNITS = 0.5;	// a hand that moved less than this (map units, against the body) in a tic "did not move"
+	const TURN_WAIT = 35;		// tics a stale snap tic waits for the frame that turns the hand
 	Vector3 HandVel()
 	{
 		// the fastest of the last three single-tic steps, so a quick flick counts as much as a long swing
@@ -1259,11 +1265,28 @@ class UBQS_SaberBase : Weapon abstract
 		// view changes between two samples and a tip position from before it is not comparable with one
 		// after. The threshold is raised well above any smooth-turn rate so it stops firing every tic on
 		// a turning player, which is what was killing prediction, swings and throws through a turn.
-		if (turned >= 45.0 /* fixed: was ubqs_snap_turn_deg, never a setting */ || jumped)
+		// 2026-12-12 (owner: "everything should have this fix", RSQ Melee's rule, rig: /home/claude/proof/snapfire): two
+		// holes. (1) 45 exactly: a 45 degree vr_snapTurn reads 44.99..., and a 30 degree one never wiped at all. The cutoff
+		// is now 0.6 of vr_snapTurn when it is a snap (over 10, as the turn keepers' ViewJump), still 45 for smooth turning.
+		// (2) The hand is written only when a frame is drawn, so on the snap tic it often still holds the pre-turn frame, and
+		// the snap's own turn does not reach the tracking-space yaw (UBQS_FrameKeeper moves it only when head and hands step
+		// together): the frame that finally turns the hand jumped h0 by the turn, after snapQuiet ran out at a low frame
+		// rate (a swing, a cut). So a hand that did not move on the snap tic is wiped again on the first tic it moves (the
+		// turn arriving), up to TURN_WAIT tics later.
+		let stc = CVar.FindCVar("vr_snapTurn");
+		double snapDeg = (stc && stc.GetFloat() > 10.0) ? 0.6 * stc.GetFloat() : 45.0;
+		if (turned >= snapDeg || jumped)
 		{
+			turnStale = (h0 - h1).Length() < STILL_UNITS;
+			turnH = h0; turnTo = level.maptime + TURN_WAIT;
 			h1 = h0; h2 = h0; h3 = h0;
 			lastOk = false;
 			snapQuiet = 2;
+		}
+		else if (turnStale)
+		{
+			if (level.maptime > turnTo) turnStale = false;
+			else if ((h0 - turnH).Length() >= STILL_UNITS) { turnStale = false; snapQuiet = max(snapQuiet, 1); }
 		}
 		if (snapQuiet > 0) { snapQuiet--; lastOk = false; h1 = h0; h2 = h0; h3 = h0; }
 		TwistTick();       // the wrist twist: the second blade (owner 11-10)
@@ -4711,6 +4734,9 @@ class UBQS_Force : Inventory
 	Vector3 h0, h1, h2, h3;
 	double lastYaw;
 	Vector3 lastBody;
+	bool turnStale;		// a snap turn the frames had not drawn on its tic (2026-12-12, see DoEffect)
+	Vector3 turnH;
+	int turnTo;
 	bool armed, fired;
 	int armTics, lastScan;
 	// the grip
@@ -4872,6 +4898,26 @@ class UBQS_Force : Inventory
 		}
 		// A teleport still forgets the history; a snap turn no longer needs to (the frame above absorbs it).
 		if ((owner.pos - lastBody).Length() > 48.0) { h1 = h0; h2 = h0; h3 = h0; }
+		// 2026-12-12 (owner: "everything should have this fix", RSQ Melee's rule, rig: /home/claude/proof/snapfire): the
+		// frame above does NOT absorb a snap whose hands come a frame late. UBQS_FrameKeeper turns only when head and hands
+		// step together; on a late frame the head steps one tic and the hands the next, so neither tic passes and the hand's
+		// arrival jumps h0 by the whole turn (a push, a fling). So, as the saber's own history: the snap tic forgets, and a
+		// hand that did not move on it forgets again on the first tic it moves (the turn arriving), up to TURN_WAIT tics.
+		{
+			let stc = CVar.FindCVar("vr_snapTurn");
+			double snapDeg = (stc && stc.GetFloat() > 10.0) ? 0.6 * stc.GetFloat() : 45.0;
+			if (abs(DeltaAngle(lastYaw, owner.angle)) >= snapDeg)
+			{
+				turnStale = (h0 - h1).Length() < UBQS_SaberBase.STILL_UNITS;
+				turnH = h0; turnTo = level.maptime + UBQS_SaberBase.TURN_WAIT;
+				h1 = h0; h2 = h0; h3 = h0;
+			}
+			else if (turnStale)
+			{
+				if (level.maptime > turnTo) turnStale = false;
+				else if ((h0 - turnH).Length() >= UBQS_SaberBase.STILL_UNITS) { turnStale = false; h1 = h0; h2 = h0; h3 = h0; }
+			}
+		}
 		lastYaw = owner.angle;
 		lastBody = owner.pos;
 

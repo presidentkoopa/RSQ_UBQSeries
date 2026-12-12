@@ -85,6 +85,8 @@ class @P@_GCopy : StaticEventHandler
 	const IDLE = 35;
 	const RING = 9;
 	const SNAP = 8.0;
+	const STILL_M = 0.004;    // a hand that moved less than this (metres) in a tic "did not move": a repeated frame
+	const TURN_WAIT = 35;     // tics a stale snap tic waits for the frame that turns the hands
 	const NEVER = -1000000.0;
 	const SAME_PEAK = 30.0;
 @IF PAIR@
@@ -101,6 +103,10 @@ class @P@_GCopy : StaticEventHandler
 	Vector3 prevRel[2];
 	double rvx[18], rvy[18], rvz[18];
 	int ringAt[2], ringN[2];
+	// a snap turn the frames had not drawn on its tic, per hand: the stale pose, and until when its first move is the turn
+	bool turnStale[2];
+	Vector3 turnRel[2], prevBody[2];
+	int turnTo[2];
 @IF INSPECT@
 	int insState[2], insTics[2];
 @END@
@@ -130,7 +136,7 @@ class @P@_GCopy : StaticEventHandler
 	{
 		for (int h = 0; h < 2; h++)
 		{
-			live[h] = false; ringN[h] = 0; ringAt[h] = 0;
+			live[h] = false; ringN[h] = 0; ringAt[h] = 0; turnStale[h] = false;
 @IF INSPECT@
 			insState[h] = 0; insTics[h] = 0;
 @END@
@@ -181,7 +187,13 @@ class @P@_GCopy : StaticEventHandler
 		let pmo = Me();
 		if (!pmo) { ResetAll(); return; }
 
-		if (abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; }
+		// A SNAP TURN IS NO GESTURE (2026-12-12, the rule of RSQ Melee's gloves.zs / shove.zs, rig: /home/claude/proof/snapfire):
+		// the hands are written per rendered frame, so on the snap tic a hand often still holds the pre-turn frame and the next
+		// drawn frame jumps it by the turn. Wiping on the snap tic alone kept that jump as a velocity. A hand that did not move
+		// on the snap tic (against the body, not the eye) is wiped again on the first tic it moves (the turn arriving, however
+		// late, up to TURN_WAIT tics).
+		bool snapNow = abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP;
+		if (snapNow) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; }
 		prevAngle = pmo.Angle;
 
 @IF LOOK@
@@ -192,14 +204,27 @@ class @P@_GCopy : StaticEventHandler
 		{
 			if (!@P@_GPose.PoseGood(pmo, h))
 			{
-				live[h] = false; ringN[h] = 0;
+				live[h] = false; ringN[h] = 0; turnStale[h] = false;
 @IF INSPECT@
 				SetInspect(h, 0);
 				insTics[h] = 0;
 @END@
 				continue;
 			}
-			Vector3 rel = @P@_GPose.Metric(@HS@.Fix(pmo, @P@_GPose.HandPos(pmo, h), h) - @P@_GPose.EyePos(pmo));
+			Vector3 hp = @HS@.Fix(pmo, @P@_GPose.HandPos(pmo, h), h);
+			Vector3 rel = @P@_GPose.Metric(hp - @P@_GPose.EyePos(pmo));
+			Vector3 bodyRel = @P@_GPose.Metric(hp - @HS@.Body(pmo));
+			if (snapNow)
+			{
+				turnStale[h] = (bodyRel - prevBody[h]).Length() < STILL_M;
+				turnRel[h] = bodyRel; turnTo[h] = level.maptime + TURN_WAIT;
+			}
+			else if (turnStale[h])
+			{
+				if (level.maptime > turnTo[h]) turnStale[h] = false;
+				else if ((bodyRel - turnRel[h]).Length() >= STILL_M) { turnStale[h] = false; live[h] = false; ringN[h] = 0; }
+			}
+			prevBody[h] = bodyRel;
 			if (live[h])
 			{
 				Vector3 v = (rel - prevRel[h]) * TICRATE;

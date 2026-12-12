@@ -60,6 +60,9 @@ class RSQWS_Minigun : RSQWS_Gun
 	int spinTic;		// the last tic SpinUpdate ran (it does not run while the gun fires)
 	double spinYaw;		// the body's yaw at the last SpinUpdate (a snap turn: see SNAP)
 	int spinSnapTic;	// maptime up to which a snap turn keeps the hand unread
+	Vector3 prevOffQ, spinTurnQ;	// the off hand against the body (world axes) last SpinUpdate, and on the snap tic
+	bool spinStale;		// the snap tic's hand did not move: its first move, up to TURN_WAIT tics on, is the turn arriving
+	int spinTurnTo;
 	const SPIN_REACH = 9.0;		// map units (about 26 cm) from the barrels
 	const SPIN_LINGER = 20;
 	const SWIPE = 2.5;			// map units a tic (about 2.6 m/s) for a swipe
@@ -107,7 +110,23 @@ class RSQWS_Minigun : RSQWS_Gun
 		// a tic and spun them up twice). The body's yaw jumps on the tic of the snap and the hand catches up a frame later,
 		// so the hand seems to swing round the body: for SNAP_HOLD tics after a jump of SNAP_DEG or more the hand is not
 		// read (the series' throw core does the same, tools/core/throw_template.zs).
-		if (abs(Actor.DeltaAngle(spinYaw, mo.angle)) >= SNAP_DEG) spinSnapTic = level.maptime + SNAP_HOLD;
+		// 2026-12-12 (owner: "everything should have this fix", RSQ Melee's rule, rig: /home/claude/proof/snapfire): a fixed
+		// hold is not enough. At a low frame rate the pre-turn frame can stand 5 tics or more, past SNAP_HOLD, and its
+		// arrival read as the swipe. So a hand that did not move on the snap tic (against the body, world axes) is read
+		// afresh again on the first tic it moves, up to TURN_WAIT tics later: the turn arriving.
+		Vector3 q = RSVR_VRHand.OffPos(mo) - RSVR_HandSync.Body(mo);
+		if (abs(Actor.DeltaAngle(spinYaw, mo.angle)) >= SNAP_DEG)
+		{
+			spinSnapTic = level.maptime + SNAP_HOLD;
+			spinStale = (q - prevOffQ).Length() < STILL_UNITS;
+			spinTurnQ = q; spinTurnTo = level.maptime + TURN_WAIT;
+		}
+		else if (spinStale)
+		{
+			if (level.maptime > spinTurnTo) spinStale = false;
+			else if ((q - spinTurnQ).Length() >= STILL_UNITS) { spinStale = false; havePrevOff = false; }
+		}
+		prevOffQ = q;
 		spinYaw = mo.angle;
 		if (level.maptime <= spinSnapTic && spinSnapTic - level.maptime <= SNAP_HOLD) havePrevOff = false;
 		// 2026-12-12 code read: the off hand was the raw OffhandPos (last rendered frame) less mo.pos (this tic), in world
@@ -126,6 +145,8 @@ class RSQWS_Minigun : RSQWS_Gun
 	}
 	const SNAP_DEG = 10.0;
 	const SNAP_HOLD = 2;
+	const STILL_UNITS = 0.5;	// map units: a hand that moved less than this on the snap tic "did not move" (a repeated frame)
+	const TURN_WAIT = 35;		// tics a stale snap tic waits for the frame that turns the hand
 	action state RSQWS_SpinReady()
 	{
 		invoker.SpinUpdate();

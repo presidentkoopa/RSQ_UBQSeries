@@ -18,7 +18,10 @@
 //     have none, so this is an empty list; kept up to date a few lines a tic, RdRescanCross);
 //   - it would come within rsqgo_rounds_near of a player. Everything the series does to a monster's bullet near you
 //     (ShieldSaw's sweep, Melee's swat and Hadouken, Distance Grab) learns of a bullet when it is SPAWNED, so near you
-//     it is Brutal Doom's bullet, born in time for them (their reaches are all under 400);
+//     it is Brutal Doom's bullet, born in time for them (their reaches are all under 400). With Rounds Near You
+//     (rsqgo_rounds_close, 2026-12-12) only near a player who could block one NOW (RdGuardOf: the ShieldSaw out or
+//     mounted to block, a free fist or the Guard up, a glove, a saber, a thing held in a Distance Grab hand, any net
+//     game); near anyone else the round flies on until it would touch them, and BD's bullet hits from there;
 //   - slow motion is on anywhere (RSQSM_Service "scale" under 1000), or the switch went off: RSQ SlowMo slows Brutal
 //     Doom's bullets itself, so it gets them.
 //
@@ -217,6 +220,8 @@ extend class RSQGO_Manager
 	transient double rdNear;
 	transient Vector3 rdEye[MAXPLAYERS];
 	transient bool rdEyeOn[MAXPLAYERS];
+	transient bool rdGuard[MAXPLAYERS];     // this tic: this player could block, swat or catch a bullet (RdGuardOf)
+	transient int rdStatNear;               // rounds that flew inside Hand Back Distance (no blocker ready there)
 	transient int rdStatTaken, rdStatBack, rdStatFired, rdStatHs, rdStatLeft;
 	// THINNING. A round costs one spawn more than Brutal Doom's bullet alone (its own, then BD's at the hand-back) and
 	// saves about 14 us for every tic it flies (rig, 2026-12-03: 0.003 against 0.017 ms a tic), so one handed back in
@@ -302,10 +307,12 @@ extend class RSQGO_Manager
 			rdTic = level.maptime + 1;
 			rdVal = (rsqgo_rounds ? 1 : 0) | (rsqgo_rounds_hitscans ? 2 : 0) | (RdSlowed() ? 4 : 0);
 			rdNear = max(0, rsqgo_rounds_near);
+			bool nearOn = rsqgo_rounds_close && (rdVal & 1) != 0;
 			for (int i = 0; i < MAXPLAYERS; i++)
 			{
 				rdEyeOn[i] = playeringame[i] && players[i].mo;
 				if (rdEyeOn[i]) rdEye[i] = players[i].mo.pos + (0, 0, players[i].mo.height * 0.5);
+				rdGuard[i] = rdEyeOn[i] && (!nearOn || RdGuardOf(i));
 			}
 			if (rdCrossBuilt) RdRescanCross();
 		}
@@ -340,7 +347,114 @@ extend class RSQGO_Manager
 		{
 			if (!rdEyeOn[i]) continue;
 			Vector3 d = at - rdEye[i];
-			if (d dot d < n2) return true;
+			if (d dot d >= n2) continue;
+			if (rdGuard[i]) return true;
+			rdStatNear++;
+		}
+		return false;
+	}
+
+	// ---- ROUNDS NEAR YOU (rsqgo_rounds_close, 2026-12-12; owner: "keep ShieldSaw, Melee and Distance Grab blocking,
+	// catching and swatting exactly working"). Everything in the series that acts on a monster's bullet near you lists it
+	// when it SPAWNS (WorldThingSpawned, a bMISSILE test): ShieldSaw's sweep (SSQ_Handler.mMissiles, only while the plate
+	// is in the hand or mounted to block: guard.zs Plate), Melee's swat, Hadouken, catch and the Guard's reflect
+	// (RSQML_Gloves.missiles, only from a hand that is a fist: gloves.zs FistIn / IsFist, or the Guard up), Distance
+	// Grab's held body shield (RSQDG_Hold.flying, only while a hand holds something: hold.zs ShieldTick). A round is
+	// none of those. So near a player who could do any of them THIS tic the round still gives the shot back at Hand Back
+	// Distance, as before; near a player who could not, it flies on, and the round's own contact test (RdBlocked: the
+	// player is SOLID and SHOOTABLE) hands it back the tic before it touches them, so every hit is still BD's bullet,
+	// and ShieldSaw's block on contact (AbsorbDamage) still sees BD's bullet as the inflictor. A blocker made ready while
+	// a round is near (the shield drawn, a hand emptied) takes it back on the very next tic: the shield's draw and a grab's
+	// pull take longer than that. Each mod is asked BY NAME only (none is linked; none of their code is changed):
+	//   ShieldSaw: owns SSQ_ShieldSaw, ssq_guard on, and the shield in a hand (or on the way to one) or ssq_guard_stowed on
+	//   Melee: either hand empty, a glove (SPO_Glove* / RSQ_Glove*), Doom's Fist, Brutal Doom's fists (Melee_Attacks and
+	//     what derives from or replaces it) or BD22 VR's free hand (RSQ_Hands on its free-hand layer 2200, open or
+	//     closed: a fist closes in a tic) while rsqml_bdfists is on, or RSQML_Service "guard" above 0
+	//   a saber in a hand (UBQS_Saber*): its blade is not read here, so it counts as ready
+	//   Distance Grab: RSQDG_ThrowService "hold.full" for either hand (it answers for the console player only, so a net
+	//     game counts every player as ready: no machine can disagree)
+	// Off: every bullet near any player is BD's own, as before.
+	transient Class<Inventory> rgSaw;
+	transient Class<Actor> rgBDFist;
+	transient bool rgLooked, rgMelee;
+	transient Service rgMeleeSvc, rgGrabSvc;
+	transient CVar rgCvGuard, rgCvStowed, rgCvBDFists;
+
+	private void RgLook()
+	{
+		rgLooked = true;
+		String n = "SSQ_ShieldSaw";     // Strings, not literals: none of these mods is linked
+		rgSaw = n;
+		n = "Melee_Attacks";
+		rgBDFist = n;
+		n = "RSQML_Gloves";
+		Class<Object> mc = n;
+		rgMelee = mc != null;
+		let it = ServiceIterator.Find("RSQML_Service");
+		rgMeleeSvc = it.Next();
+		it = ServiceIterator.Find("RSQDG_ThrowService");
+		rgGrabSvc = it.Next();
+		rgCvGuard = CVar.FindCVar("ssq_guard");
+		rgCvStowed = CVar.FindCVar("ssq_guard_stowed");
+		rgCvBDFists = CVar.FindCVar("rsqml_bdfists");
+	}
+
+	bool RdGuardOf(int pn)
+	{
+		if (multiplayer) return true;
+		let p = players[pn];
+		let mo = p.mo;
+		if (!mo || mo.health <= 0) return true;
+		if (!rgLooked) RgLook();
+		// ShieldSaw
+		if (rgSaw && (!rgCvGuard || rgCvGuard.GetInt() != 0))
+		{
+			let saw = mo.FindInventory(rgSaw);
+			if (saw)
+			{
+				if (p.OffhandWeapon == saw || p.ReadyWeapon == saw || p.PendingWeapon == saw) return true;
+				if (rgCvStowed && rgCvStowed.GetInt() != 0) return true;
+			}
+		}
+		// Melee (and a saber, whoever owns it)
+		for (int h = 0; h < 2; h++)
+		{
+			Weapon w = h == 0 ? p.ReadyWeapon : p.OffhandWeapon;
+			if (w)
+			{
+				String wn = w.GetClassName();
+				if (wn.Left(10) ~== "UBQS_Saber") return true;
+			}
+			if (rgMelee && RgFist(p, w)) return true;
+		}
+		if (rgMelee && rgMeleeSvc && rgMeleeSvc.GetInt("guard", "", 0, 0, mo) > 0) return true;
+		// Distance Grab
+		if (rgGrabSvc && (rgGrabSvc.GetInt("hold.full", "", 0, 0, mo) > 0 || rgGrabSvc.GetInt("hold.full", "", 1, 0, mo) > 0)) return true;
+		return false;
+	}
+
+	// RSQ Melee's own test of a fist (gloves.zs IsFist), read by name; where it cannot be read exactly, a yes
+	private bool RgFist(PlayerInfo p, Weapon w)
+	{
+		if (!w) return true;
+		String n = w.GetClassName();
+		if (n.Left(9) ~== "SPO_Glove" || n.Left(9) ~== "RSQ_Glove" || w is "Fist") return true;
+		bool bdf = !rgCvBDFists || rgCvBDFists.GetInt() != 0;
+		if (n ~== "RSQ_Hands")
+		{
+			if (!bdf) return false;
+			let psp = p.FindPSprite(2200);      // BD22 VR's free-hand layer (Melee's BD22_FREEHAND)
+			return psp && psp.Caller == w;
+		}
+		if (!rgBDFist || !bdf) return false;
+		// Melee_Attacks, anything made from it, or a weapon put in its place (followed as Melee's IsBDFistClass does)
+		Class<Actor> c = w.GetClass();
+		for (int d = 0; c && d <= 4; d++)
+		{
+			if (c is rgBDFist) return true;
+			Class<Actor> r = Actor.GetReplacee(c);
+			if (!r || r == c) break;
+			c = r;
 		}
 		return false;
 	}
@@ -506,7 +620,9 @@ extend class RSQGO_Manager
 
 	String RdDebug()
 	{
-		return String.Format("Monster Rounds: %d taken, %d back to BD, %d left to BD (close fight, thinning 1 in %d), hitscans %d (refired %d)",
-			rdStatTaken, rdStatBack, rdStatLeft, max(1, rdThin), rdStatHs, rdStatFired);
+		String t = String.Format("Monster Rounds: %d taken, %d back to BD, %d left to BD (close fight, thinning 1 in %d), hitscans %d (refired %d), %d round-tics near a player with no blocker ready",
+			rdStatTaken, rdStatBack, rdStatLeft, max(1, rdThin), rdStatHs, rdStatFired, rdStatNear);
+		rdStatNear = 0;
+		return t;
 	}
 }

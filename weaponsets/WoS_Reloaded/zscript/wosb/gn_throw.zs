@@ -18,6 +18,13 @@
 //     snap swung a hand half a metre out about 0.38 m in one tic, under JUMP_M, read as about 13 m/s, and threw. A body
 //     yaw change of SNAP_DEG (10) or more in one tic now wipes both hands' samples and reads nothing for SNAP_HOLD (2)
 //     tics; smooth turning (a few degrees a tic) is untouched.
+//     2026-12-12 (owner: "everything should have this fix", RSQ Melee's rule, rig: /home/claude/proof/snapfire): a FIXED
+//     hold is not enough. The engine writes the hands only when it draws, and at a low frame rate the pre-turn pose can
+//     stand for 5 tics or more after the snap (rig, 0.24 frames a tic): the hold ran out first. So: a hand that did not
+//     move on the snap tic (no frame wrote it, or it stepped under STILL_UNITS against the body) is still waiting for the
+//     frame that turns it, and the first tic it moves after the hold, up to TURN_WAIT tics, starts its history again
+//     (that sample is the first, so the turn's jump is never a burst; from the frames' offsets, the next sample too). A hand
+//     that moved inside the hold is already wiped.
 //   * TRAVEL IS NOT A THROW (owner 2026-12-08: "RSQ Shieldsaw 'throws' whenever we are in mid-travel while grappling").
 //     The engine writes the hand from the eye AS DRAWN (gl_openvr.cpp GetHandTransform: r_viewpoint.CenterEyePos), and a
 //     frame draws the eye partway between the last two tics by the tic fraction, while the sampler takes the body at the
@@ -55,6 +62,8 @@ class WOSB_GN_Throw play
 	const JUMP_M = 0.5;			// a pose more than this many metres from the last in one tic is a jump (a menu, a teleport)
 	const SNAP_DEG = 10.0;		// the body turned this much or more in one tic: a snap turn (or a teleport), not an arm
 	const SNAP_HOLD = 2;		// ... and the hands are not read for this many tics after it (the pose catches up)
+	const STILL_UNITS = 0.5;	// a hand that moved less than this (map units, against the body) on the snap tic "did not move"
+	const TURN_WAIT = 35;		// ... and the first tic it moves, this many tics at most after, is the turn arriving
 	const TRAVEL_SLACK = 0.6;		// share of a tic's body travel a fresh pose can be off along the travel (see TRAVEL below)
 	const TRAVEL_SLACK_LATE = 1.0;	// ... and a pose that may be a tic late
 	const ARM_SHARE = 0.7;		// the throw's line: this much the arm's motion, the rest where the hand points
@@ -308,6 +317,12 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 	Vector3 body[MAXPLAYERS];			// the body (x, y, viewz) at the last look
 	double mx[MAXPLAYERS * 2 * N], my[MAXPLAYERS * 2 * N], mz[MAXPLAYERS * 2 * N];	// a sample's tic of body travel (body frame, real scale)
 	int turnHold[MAXPLAYERS];			// maptime + 1 up to which a snap turn keeps the hands unread
+	// a snap turn the frames had not drawn on its tic, per hand (see A SNAP TURN IS NOT A THROW): the hand against the body
+	// at the last look and on the snap tic, until when its first move is the turn arriving, and a start-again owed
+	Vector3 prevQ[MAXPLAYERS * 2], turnQ[MAXPLAYERS * 2];
+	bool turnStale[MAXPLAYERS * 2];
+	int turnTo[MAXPLAYERS * 2];
+	int turnDrop[MAXPLAYERS * 2];		// samples still to start the history again (the frames' offsets come by an event: 2)
 
 	static WOSB_GN_ThrowSampler Get() { return WOSB_GN_ThrowSampler(StaticEventHandler.Find("WOSB_GN_ThrowSampler")); }
 
@@ -385,7 +400,7 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 		return (x & 0x3FF) | ((y & 0x3FF) << 10) | ((z & 0x3FF) << 20) | (1 << 30);
 	}
 
-	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; offAt[i] = 0; Clear(i, 0); Clear(i, 1); } }
+	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; offAt[i] = 0; Clear(i, 0); Clear(i, 1); } for (int j = 0; j < MAXPLAYERS * 2; j++) { turnStale[j] = false; turnDrop[j] = 0; } }
 
 	override void WorldTick()
 	{
@@ -409,13 +424,14 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 		int now = mo.Level.maptime + 1;
 		if (seen[i] == now && who[i] == mo) return;
 		Vector3 bodyNow = (mo.pos.x, mo.pos.y, mo.player.viewz);
-		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; body[i] = bodyNow; }
+		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; body[i] = bodyNow; turnStale[i * 2] = false; turnStale[i * 2 + 1] = false; turnDrop[i * 2] = 0; turnDrop[i * 2 + 1] = 0; }
 		Vector3 trav = bodyNow - body[i];		// the tic the newest frames were drawn across (see TRAVEL IS NOT A THROW)
 		body[i] = bodyNow;
 		seen[i] = now; who[i] = mo;
 		// a snap turn (or a teleport's turn): the body's yaw jumped, so a hand read against it now would seem swung round
 		// the body (see A SNAP TURN IS NOT A THROW above): wipe and wait for poses drawn after the turn
-		if (abs(Actor.DeltaAngle(yaw[i], mo.angle)) >= WOSB_GN_Throw.SNAP_DEG) turnHold[i] = now + WOSB_GN_Throw.SNAP_HOLD;
+		bool snapNow = abs(Actor.DeltaAngle(yaw[i], mo.angle)) >= WOSB_GN_Throw.SNAP_DEG;
+		if (snapNow) turnHold[i] = now + WOSB_GN_Throw.SNAP_HOLD;
 		yaw[i] = mo.angle;
 		bool turning = now <= turnHold[i];
 		// both hands on one point: a menu or a save wrote them, not a controller
@@ -427,6 +443,19 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 		{
 			int hi = i * 2 + h;
 			Vector3 f = h == 0 ? mo.AttackPos : mo.OffhandPos;
+			// the snap tic's hand that did not move waits for the frame that turns it (A SNAP TURN IS NOT A THROW)
+			Vector3 q = f - bodyNow;
+			if (snapNow)
+			{
+				turnStale[hi] = f == raw[hi] || (q - prevQ[hi]).Length() < WOSB_GN_Throw.STILL_UNITS;
+				turnQ[hi] = q; turnTo[hi] = now + WOSB_GN_Throw.TURN_WAIT; turnDrop[hi] = 0;
+			}
+			else if (turnStale[hi])
+			{
+				if (now > turnTo[hi]) turnStale[hi] = false;
+				else if (f != raw[hi] && (q - turnQ[hi]).Length() >= WOSB_GN_Throw.STILL_UNITS) { turnStale[hi] = false; turnDrop[hi] = turning ? 0 : (sent ? 2 : 1); }
+			}
+			prevQ[hi] = q;
 			if (collapsed || turning) { Clear(i, h); raw[hi] = f; continue; }
 			if (sent != fromOff[hi]) { Clear(i, h); fromOff[hi] = sent; }	// a switch of source: the two do not difference
 			Vector3 o;
@@ -445,6 +474,9 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 				o = f - (mo.pos.x, mo.pos.y, mo.player.viewz);
 			}
 			Vector3 b = (o.x * c + o.y * s, o.y * c - o.x * s, o.z * ps);	// ahead, left, up (real scale)
+			// the stale snap's turn arriving: start again here (from the frames' offsets, which come by an event, the next one too:
+			// the offset of the frame that moved the raw field may be the one after it)
+			if (turnDrop[hi] > 0) { Clear(i, h); turnDrop[hi]--; }
 			int base = hi * N, k = head[hi];
 			if (st[base + k] > 0 && (b - (sx[base + k], sy[base + k], sz[base + k])).Length() / vu > WOSB_GN_Throw.JUMP_M * (now - st[base + k]))
 				Clear(i, h);					// a jump, not an arm: start again from here

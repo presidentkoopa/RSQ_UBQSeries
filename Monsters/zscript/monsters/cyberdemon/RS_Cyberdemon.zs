@@ -862,7 +862,7 @@ class RS_GrayCybie2 : Actor   // CH CYBIES.txt:1576
 	BuffUP:
 		RUPR E 0 A_JumpIf(User_Doner >= 1,"Nah");
 		RUPR E 8 A_PlaySound("CybLow");
-		RUPR G 12 { RS_ComfortQuake.Shake(self, 8, 90, 256, 528); }   // CH: a_quake(8,90,256,528,0); 2026-12-12 code read: rumble only, no shove (RS_ComfortQuake.zs)
+		RUPR G 12 { RS_ComfortQuake.Shake(self, 8, 90, 256, 528); }   // CH: a_quake(8,90,256,528,0); 2026-12-12: rumble for the view, the engine's damage and shove kept (RS_ComfortQuake.zs)
 		RUPR G 12 { RS_MissileChance.SetEvenMore(self, true); }   // CH: A_ChangeFlag("MissileEvenmore",TRUE)
 		RUPR B 24;
 		RUPR B 2 A_SetSpeed(19);
