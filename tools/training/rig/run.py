@@ -11,30 +11,57 @@ CTL = HERE + '/pk3/RSQ_Controls.pk3'
 RH = 'qz_rhand "0.25 1.3 -0.3 30 0 0"'; LH = 'qz_lhand "-0.25 1.3 -0.3 30 0 0"'
 SH = 'qz_rhand "0.18 1.50 0.08 30 0 0"'
 def grip(): return [SH, 'wait 14', 'qz_rgrip 1', 'wait 6', 'qz_rgrip 0', 'wait 8', RH, 'wait 40']
-os.environ['WS_PRESET'] = 'rsqct_layout_asked=1129514440'   # the first-launch question's menu would pause the game
 mode = sys.argv[1]; tag = sys.argv[2] if len(sys.argv) > 2 else ''
 SETUP = ['wait 30', 'vr_control_scheme 0', 'vr_secondary_button_mappings 0', 'set rsqct_training_debug 1', 'set rsqtr_messages 1',
          'qz_hmd "0 1.6 0 0 0 0"', RH, LH, 'echo MARK map', 'map RSQTRAIN', 'wait 60']
 if mode == 'alone':
+    # Doom 2 + RSQ Controls only: booths 1-8 dark with their doors open; the first-load question asked once (not preset:
+    # rsqct_train_asked is printed before and after); the side rooms visited; booths 9 and 10 (they need nothing) SKIPPED
+    # on their plates, 10 after its coin called the Boss; the exit takes the player to MAP01
+    os.environ['WS_PRESET'] = 'rsqct_layout_asked=1129514440,rsqct_train_asked=0'
     files = [CTL]
-    S = SETUP + ['echo MARK walk', 'qz_lstick "0 1"', 'wait 1400', 'qz_lstick "0 0"', 'wait 20', 'echo MARK end', 'quit']
+    S = ['wait 90', 'echo MARK asked', 'rsqct_train_asked', 'closemenu'] + SETUP[1:] + ['echo MARK walk', 'qz_lstick "0 1"', 'wait 900', 'qz_lstick "0 0"',
+         'echo MARK hall', 'warp 0 2800', 'wait 20'] + sum([['warp %d 2900' % (368 + 192 * i), 'wait 30'] for i in range(7)], []) + [
+         'warp -800 2800', 'wait 40',
+         'echo MARK b9', 'warp 0 5472', 'wait 140', 'warp 224 5312', 'wait 60', 'warp 0 5472', 'wait 20',
+         'echo MARK b10', 'warp 0 5968', 'wait 220', 'warp 128 6064', 'wait 60', 'warp 224 5840', 'wait 60',
+         'echo MARK exit', 'warp 0 6450', 'wait 80', 'echo MARK after', 'rsqct_train_asked', 'rsqct_train_best', 'wait 10', 'quit']
 else:
-    os.environ['WS_PRESET'] = 'rsq_dual_start=0,rsqct_layout_asked=1129514440'
+    os.environ['WS_PRESET'] = 'rsq_dual_start=0,rsqct_layout_asked=1129514440,rsqct_train_asked=1'
     files = ['/mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3', '/home/claude/proof/BD22_VoxelPack.pk3', '/home/claude/proof/new/BD22VR.pk3']
     files += [f for f in sorted(glob.glob('/home/claude/proof/new/RSQ_*.pk3')) if not f.endswith('RSQ_Controls.pk3') and 'GunBonsaiVR' not in f] + [CTL, HERE + '/pk3/trn_probe.pk3']
-    S = SETUP[:-2] + ['set rsr_debug 1', 'set rsr_rig_pouch 0', 'set wr_debug 1', 'map RSQTRAIN', 'wait 60',
-         'echo MARK b1', 'warp 0 784', 'wait 110'] + grip() + grip() + ['wait 30',
+    P1 = ['echo MARK b1', 'warp 0 784', 'wait 110'] + grip() + grip() + ['wait 30',
          'echo MARK walk1', 'qz_lstick "0 1"', 'wait 120', 'qz_lstick "0 0"',
          'echo MARK b2', 'warp 0 1168', 'qz_rhand "0.25 1.3 -0.3 0 0 0"', 'wait 100', 'set rsprobe_robot 2', 'set rsprobe_aim 1', 'wait 700',
          '+reload', 'wait 3', '-reload', 'wait 900', '+reload', 'wait 3', '-reload', 'wait 900', 'set rsprobe_aim 0', 'set rsprobe_robot 0', 'qzt_rhand ""', 'qzt_rtrigger -1', RH, 'wait 20',
          'echo MARK walk2', 'qz_lstick "0 1"', 'wait 150', 'qz_lstick "0 0"',
          'echo MARK b3', 'warp 224 1808', 'wait 15', 'warp 224 1872', 'wait 15', 'warp 0 1776', 'wait 110'] + grip() + grip() + ['wait 30',
          'echo MARK walk3', 'qz_lstick "0 1"', 'wait 120', 'qz_lstick "0 0"',
-         'echo MARK b4', 'warp 0 2304', 'set wr_time 0', 'wait 110', 'set rsprobe_wheel 1', 'wait 2400', 'set rsprobe_wheel 0', 'qzt_rhand ""', RH, 'wait 20',
-         'echo MARK walk4', 'warp 0 2500', 'qz_lstick "0 1"', 'wait 250', 'qz_lstick "0 0"', 'echo MARK end', 'wait 10', 'quit']
-t = rig.run('trn_%s%s' % (mode, tag), files, '; '.join(S), secs=int(os.environ.get('SECS', '1200')))
+         'echo MARK b4', 'warp 0 2304', 'set wr_time 0', 'wait 110', 'set rsprobe_wheel 1', 'wait 2400', 'set rsprobe_wheel 0', 'qzt_rhand ""', RH, 'wait 20']
+    if 'p2only' in tag: P1 = []        # (phase 2's booths alone: booths 1-4 SKIPPED on their plates)
+    if 'p2only' in tag: P1 = sum([['warp 224 %d' % (528 + 528 * (k - 1) + 32), 'wait 120'] for k in range(1, 5)], [])
+    sk = lambda k: ['warp 224 %d' % (3168 + 528 * (k - 5) + 32), 'wait 60']      # booth k's SKIP plate (passed: nothing)
+    P2 = ['echo MARK hall', 'warp 0 2800', 'wait 20'] + sum([['warp %d 2900' % (368 + 192 * i), 'wait 40'] for i in range(7)], []) + [
+         'warp -800 2800', 'wait 60',
+         'echo MARK b5', 'warp 0 3360', 'wait 90', 'warp -40 3474', 'wait 10', 'set rsprobe_btn 0']
+    for kind in (0, 2, 3, 0, 2, 3):
+        P2 += ['netevent trnp_swing 1 %d 550' % kind, 'wait 80']
+    P2 += ['warp 0 3360', 'wait 10', 'set rsprobe_swat 1', 'wait 1200', 'set rsprobe_swat 0'] + sk(5) + [
+         'echo MARK b6', 'warp 0 3888', 'wait 90', 'set rsprobe_pull 1', 'wait 500', 'set rsprobe_pull 0', 'set qzt_lhand ""',
+         'warp 96 3900', 'wait 10', 'set rsprobe_btn 3', 'netevent trnp_swing 1 0 450', 'wait 90', 'set rsprobe_btn 0', 'wait 120'] + sk(6) + [
+         'echo MARK b7', 'warp 0 4416', 'wait 90', 'use RSQGN_Grenade', 'wait 70']
+    for i in range(2):
+        P2 += ['netevent trnp_send:rsqgn_pin 0', 'wait 8', 'set rsprobe_btn 1', 'netevent trnp_swing 0 1 300', 'wait 200']
+    P2 += ['set rsprobe_btn 0'] + sk(7) + ['use Rifle', 'wait 40',
+         'echo MARK b8', 'warp 0 4944', 'wait 90', 'set rsprobe_watch 1', 'wait 800', 'set rsprobe_watch 0', 'set qzt_lhand ""'] + sk(8) + [
+         'echo MARK b9', 'warp 0 5472', 'use Rifle', 'wait 90', 'set rsprobe_robot 2', 'set rsprobe_aim 1', 'wait 2400'] + sk(9) + [
+         'echo MARK b10', 'warp 0 5968', 'wait 220', 'warp 128 6064', 'wait 40', 'warp 0 5968', 'wait 2000'] + sk(10) + [
+         'set rsprobe_aim 0', 'set rsprobe_robot 0', 'set qzt_rhand ""',
+         'echo MARK exit', 'warp 0 6450', 'wait 80', 'echo MARK after', 'rsqct_train_best', 'wait 10', 'quit']
+    S = SETUP[:-2] + ['set rsr_debug 1', 'set rsr_rig_pouch 0', 'set wr_debug 1', 'map RSQTRAIN', 'wait 60'] + P1 + P2
+t = rig.run('trn_%s%s' % (mode, tag), files, '; '.join(S), secs=int(os.environ.get('SECS', '1800')))
 bad = [l for l in t.splitlines() if re.search(r'Script error|VM execution aborted|Tried to read from address zero|exception|Unknown (class|identifier|function)|Call to unknown|error:|Execution could not continue|Fatal', l, re.I)]
 print('problems:', len(bad))
 for l in bad[:40]: print('  ', l[:240])
 for l in t.splitlines():
-    if l.startswith('MARK') or 'RSQCT TRAIN' in l: print(l[:220])
+    if l.startswith('MARK') or 'RSQCT TRAIN' in l or l.startswith('TRNP t') and ('swing' in l or 'pull' in l or 'swat' in l or 'watch' in l) or 'rsqct_train' in l: print(l[:220])

@@ -27,8 +27,8 @@ MODS = {
     'ShieldSaw':    ('RSQ_ShieldSaw.pk3', 'all', ['docs/*', 'tools/*', '*.sh', '.gitignore', 'HANDOFF.md', 'README_draft.md']),
     'QuestSaber':   ('RSQ_Saber.pk3', 'all', ['docs/*', '.gitignore', 'README_draft.md']),
     'LaserSight':   ('RSQ_LaserSight.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
-                     'MODELDEF.txt', 'CREDITS.txt', 'README.md', 'VOXELDEF.txt', 'VOXELDEF.sets', 'zscript', 'sprites', 'graphics', 'models/rsqls']),
-    'Controls':     ('RSQ_Controls.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'zscript', 'maps']),   # 2026-11-27: How To Play and RSQoopaControls (its .cfg goes beside the pk3, CFG_BESIDE); maps (2026-12-12): the Training Room, maps/RSQTRAIN.wad (tools/training)
+                     'MODELDEF.txt', 'CREDITS.txt', 'README.md', 'CREDITS.txt', 'VOXELDEF.txt', 'VOXELDEF.sets', 'zscript', 'sprites', 'graphics', 'models/rsqls']),
+    'Controls':     ('RSQ_Controls.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'CREDITS.txt', 'VOXELDEF.txt', 'zscript', 'maps', 'voxels', 'sprites', 'textures', 'flats']),   # 2026-11-27: How To Play and RSQoopaControls (its .cfg goes beside the pk3, CFG_BESIDE); maps (2026-12-12): the Training Room, maps/RSQTRAIN.wad (tools/training)
     'PlayLog':      ('RSQ_PlayLog.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'zscript']),   # step 4 (2026-11-24): real play to a file, for tuning
     'Grapple':      ('RSQ_Grapple.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt',
                      'SNDINFO.txt', 'TRNSLATE.txt', 'CREDITS.txt', 'README.md', 'zscript', 'sprites', 'sounds']),   # Grapple 2.0 (2026-11-13): no models

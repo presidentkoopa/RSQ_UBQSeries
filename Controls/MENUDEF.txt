@@ -55,3 +55,21 @@ OptionMenu "RSQCT_FirstRun" protected
 	RSQCTAnswer "No: keep my buttons", 0
 }
 // ----------------------------------------------------------------------------------------------------
+
+// ---- The first-load question (RSQCT_TrainAsk, zscript/rsqct/trainask.zs) -------------------------------------------
+// Opened once, after the RSQoopaControls screen has been answered. Yes starts the Training Room (map RSQTRAIN); No (or
+// Back) changes nothing: it is always on How To Play's TRAINING tab.
+OptionMenu "RSQCT_TrainAsk" protected
+{
+	Title "PLAY THE TRAINING?"
+	StaticText " "
+	StaticText "THE TRAINING ROOM: 10 MINUTES."
+	StaticText "A hall of arcade booths, one move each:"
+	StaticText "watch it, then do it. High scores on every booth."
+	StaticText " "
+	StaticText "Always there later: How To Play, the TRAINING tab."
+	StaticText " "
+	RSQCTTrainAnswer "Yes: play the training", 1
+	RSQCTTrainAnswer "No: not now", 0
+}
+// ----------------------------------------------------------------------------------------------------

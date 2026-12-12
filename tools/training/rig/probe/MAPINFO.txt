@@ -1,1 +1,1 @@
-GameInfo { AddEventHandlers = "TRNP_Bot" }
+GameInfo { AddEventHandlers = "TRNP_Bot", "TRNP_Moves" }

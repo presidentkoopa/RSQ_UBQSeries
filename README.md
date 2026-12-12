@@ -808,3 +808,5 @@ file came from which game is not recorded):
 - **Whip:** Moses C. Nah and MIT Newman Lab's Whip Project (BSD 3-Clause): the thong's numbers. runevision's Eye of the
   Temple devlog (the first version's idea). The cracks and swishes from Pixabay. BD22 VR Reloaded's FBX hand.
 - **Optimization:** NoMoreHitScans by JekyllGrimPayne.
+- **Controls (the Training Room):** OTEX 1.1 by Ola Björling (ukiro), a few of its textures and flats, names kept
+  (doom.ukiro.com). The room's voxel props are the series' own.
