@@ -1,0 +1,79 @@
+version "4.14"
+// TEST ONLY (never ships). Map-change proofs: prints the travelling stamps against level.maptime.
+class MCProbe : EventHandler
+{
+	Actor targ;
+	int lastHp;
+	PlayerPawn P() { return players[0].mo; }
+
+	void Status(String why)
+	{
+		let p = P(); if (!p) return;
+		int t = level.maptime;
+		// Melee (static handler, right hand)
+		int lh = -99999; bool armed = false;
+		let g = RSQML_Gloves(StaticEventHandler.Find("RSQML_Gloves"));
+		if (g && g.hands[0]) { lh = g.hands[0].lastHit; armed = g.hands[0].armed; }
+		// Saber Force
+		int pr = -99999;
+		let f = UBQS_Force(p.FindInventory("UBQS_Force"));
+		if (f) pr = f.pushReady;
+		// Miniboss comeback
+		int cl = RSQMB_Power.ComebackLeft(p);
+		double mu = RSQMB_Power.MultOf(p);
+		// Monsters burn
+		bool burn = p.FindInventory("RS_BDBurn") != null;
+		Console.Printf("MCP %s map %s t%d | melee R lastHit %d armed %d (rearm blocked %d) | force pushReady %d (blocked %d) | comebackLeft %d mult %.2f | burn %d hp %d | ready %s",
+			why, level.MapName, t, lh, armed, (t - lh) < 6 ? 1 : 0, pr, t < pr ? 1 : 0, cl, mu, burn, p.health,
+			p.player.ReadyWeapon ? p.player.ReadyWeapon.GetClassName() : 'none');
+	}
+
+	override void WorldLoaded(WorldEvent e) { Status("loaded"); }
+
+	override void WorldTick()
+	{
+		int t = level.maptime;
+		if (t <= 200 && (t % 10) == 0) Status("tick");
+		else if ((t % 250) == 0) Status("tick");
+		if (targ && targ.health != lastHp) { Console.Printf("MCP t%d target %s health %d -> %d", t, targ.GetClassName(), lastHp, targ.health); lastHp = targ.health; }
+	}
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!e.Thing) return;
+		String inf = e.Inflictor ? e.Inflictor.GetClassName() : 'none';
+		String src = e.DamageSource ? e.DamageSource.GetClassName() : 'none';
+		Console.Printf("MCP t%d DAMAGED %s by %s (source %s): %d %s, health now %d", level.maptime, e.Thing.GetClassName(), inf, src, e.Damage, e.DamageType, e.Thing.health);
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let p = P(); if (!p) return;
+		if (e.Name == "mcp_status") Status("ask");
+		else if (e.Name == "mcp_glove")
+		{
+			p.GiveInventory("RSQ_Glove", 1);
+			let w = Weapon(p.FindInventory("RSQ_Glove"));
+			if (w) p.player.PendingWeapon = w;
+			Console.Printf("MCP t%d glove %s", level.maptime, w ? "given" : "MISSING");
+		}
+		else if (e.Name == "mcp_target")
+		{
+			if (targ) targ.Destroy();
+			double d = e.Args[0] > 0 ? e.Args[0] : 40;
+			Vector3 at = p.pos + (cos(p.angle) * d, sin(p.angle) * d, 0);
+			targ = Actor.Spawn("ZombieMan", at, ALLOW_REPLACE);
+			if (targ)
+			{
+				targ.angle = targ.AngleTo(p);
+				targ.freezetics = 100000;
+				targ.health = 1000; targ.bNoPain = true;
+				lastHp = targ.health;
+				Console.Printf("MCP t%d target %s at %.0f", level.maptime, targ.GetClassName(), d);
+			}
+		}
+		else if (e.Name == "mcp_untarget") { if (targ) targ.Destroy(); targ = null; }
+		else if (e.Name == "mcp_ignite") { RS_BDFx.Ignite(p); Status("ignited"); }
+		else if (e.Name == "mcp_exit") { Status("exit"); level.ChangeLevel("MAP02", 0, CHANGELEVEL_NOINTERMISSION); }
+	}
+}

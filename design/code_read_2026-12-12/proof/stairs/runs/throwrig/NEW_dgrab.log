@@ -1,0 +1,883 @@
+Log started: 2026-12-12 13:14:02
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/proof/new/RSQ_DistanceGrab.pk3, 88 lumps
+adding /tmp/tpr_work/tpr_arena.wad, 3 lumps
+adding /tmp/tpr_work/tpr_probe.pk3, 3 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+script parsing took 161.49 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+T_F t0 frames 0
+Degreelessness Mode ON
+No Target ON
+[RSQDG] t20 hand 0 at punch speed (8.5 m/s >= 2.0): no reach for 0.75 s
+TCASE 0 stand 200 0 0
+T_SPAWN t29 ExplosiveBarrel at (-7 -3582)
+T_GO t35 peak 2.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+T_F t35 frames 0
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t53 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t54 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t55 s20 pose[-0.2170 1.3089 -0.2391 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t56 s21 pose[-0.2096 1.3311 -0.2119 30.00 0.00 0] btn 1 field(-7.38 8.13 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t57 s22 pose[-0.2000 1.3600 -0.1766 30.00 0.00 0] btn 1 field(-7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t58 s23 pose[-0.1904 1.3889 -0.1412 30.00 0.00 0] btn 1 field(-6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t59 s24 pose[-0.1830 1.4111 -0.1140 30.00 0.00 0] btn 1 field(-6.47 4.80 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t60 s25 pose[-0.1800 1.4200 -0.1031 30.00 0.00 0] btn 1 field(-6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t61 s26 pose[-0.1800 1.4200 -0.1174 30.00 0.00 0] btn 1 field(-6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t62 s27 pose[-0.1800 1.4200 -0.1431 30.00 0.00 0] btn 1 field(-6.12 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t63 s28 pose[-0.1800 1.4200 -0.1803 30.00 0.00 0] btn 1 field(-6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t64 s29 pose[-0.1800 1.4200 -0.2260 30.00 0.00 0] btn 1 field(-6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t65 s30 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 7.68 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t66 s31 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t67 s32 pose[-0.1800 1.4200 -0.3929 30.00 0.00 0] btn 1 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t68 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 13.36 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t68 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3586.6 40.2) vel 0.00
+RSQTHROW RSQDGT t69 hand 1 set down read 1.93 leave 1.93
+[RSQDG] t69 hand 1 released ExplosiveBarrel at 1.9 m/s (dropped; arm 1.9, body 0.0; hand 1.9, 1-tic peak 2.1), heading 0 deg off your facing, 0 deg up
+T_HP t69 s34 pose[-0.1800 1.4200 -0.4957 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t70 frames 71
+T_HP t70 s35 pose[-0.1800 1.4200 -0.5271 30.00 0.00 0] btn 0 field(-6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t71 s36 pose[-0.1800 1.4200 -0.5443 30.00 0.00 0] btn 0 field(-6.12 17.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t72 s37 pose[-0.1800 1.4200 -0.5500 30.00 0.00 0] btn 0 field(-6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t73 s38 pose[-0.1801 1.4196 -0.5490 30.00 0.00 0] btn 0 field(-6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t73 s38 ExplosiveBarrel speed 2.00 u/t = 2.12 m/s (less the run 2.12 m/s) elev -25.8 heading 0.0 at (-6.1 -3562.2 16.3)
+T_HP t74 s39 pose[-0.1805 1.4185 -0.5462 30.00 0.00 0] btn 0 field(-6.12 18.67 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t75 s40 pose[-0.1811 1.4166 -0.5416 30.00 0.00 0] btn 0 field(-6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t81 floor after 8 tics at (-6.1 -3547.5 0.0) dist 1.55 m (ahead 1.54 m)
+T_F t105 frames 143
+T_F t140 frames 215
+T_F t175 frames 287
+TCASE 1 stand 200 1 0
+T_SPAWN t189 ExplosiveBarrel at (-7 -3582)
+T_GO t195 peak 2.00 dir 1 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t210 frames 359
+T_HP t213 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t214 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t215 s20 pose[-0.2170 1.3128 -0.2384 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t216 s21 pose[-0.2096 1.3447 -0.2095 50.00 0.00 0] btn 1 field(-7.38 8.11 -3.80) ang 90.00 pos(0.0 -3600.0)
+T_HP t217 s22 pose[-0.2000 1.3862 -0.1720 50.00 0.00 0] btn 1 field(-7.13 7.12 -2.90) ang 90.00 pos(0.0 -3600.0)
+T_HP t218 s23 pose[-0.1904 1.4277 -0.1344 50.00 0.00 0] btn 1 field(-6.80 5.85 -1.72) ang 90.00 pos(0.0 -3600.0)
+T_HP t219 s24 pose[-0.1830 1.4596 -0.1055 50.00 0.00 0] btn 1 field(-6.47 4.57 -0.55) ang 90.00 pos(0.0 -3600.0)
+T_HP t220 s25 pose[-0.1800 1.4724 -0.0939 50.00 0.00 0] btn 1 field(-6.22 3.59 0.36) ang 90.00 pos(0.0 -3600.0)
+T_HP t221 s26 pose[-0.1800 1.4773 -0.1073 50.00 0.00 0] btn 1 field(-6.12 3.19 0.72) ang 90.00 pos(0.0 -3600.0)
+T_HP t222 s27 pose[-0.1800 1.4861 -0.1315 50.00 0.00 0] btn 1 field(-6.12 3.65 0.86) ang 90.00 pos(0.0 -3600.0)
+T_HP t223 s28 pose[-0.1800 1.4988 -0.1664 50.00 0.00 0] btn 1 field(-6.12 4.47 1.11) ang 90.00 pos(0.0 -3600.0)
+T_HP t224 s29 pose[-0.1800 1.5144 -0.2094 50.00 0.00 0] btn 1 field(-6.12 5.66 1.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t225 s30 pose[-0.1800 1.5324 -0.2588 50.00 0.00 0] btn 1 field(-6.12 7.12 1.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t226 s31 pose[-0.1800 1.5519 -0.3125 50.00 0.00 0] btn 1 field(-6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+T_HP t227 s32 pose[-0.1800 1.5715 -0.3661 50.00 0.00 0] btn 1 field(-6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+T_HP t228 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 12.45 3.53) ang 90.00 pos(0.0 -3600.0)
+T_REL t228 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3587.6 44.5) vel 0.00
+RSQTHROW RSQDGT t229 hand 1 set down read 2.03 leave 2.03
+[RSQDG] t229 hand 1 released ExplosiveBarrel at 2.0 m/s (dropped; arm 2.0, body 0.0; hand 2.0, 1-tic peak 2.1), heading 0 deg off your facing, 18 deg up
+[RSQDG] t229 hand 1 at punch speed (2.0 m/s >= 2.0): no reach for 0.75 s
+T_HP t229 s34 pose[-0.1800 1.6066 -0.4628 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t229 s34 ExplosiveBarrel speed 2.19 u/t = 2.39 m/s (less the run 2.39 m/s) elev 36.4 heading 0.0 at (-6.1 -3571.5 24.8)
+T_HP t230 s35 pose[-0.1800 1.6174 -0.4923 50.00 0.00 0] btn 0 field(-6.12 15.74 4.52) ang 90.00 pos(0.0 -3600.0)
+T_HP t231 s36 pose[-0.1800 1.6233 -0.5084 50.00 0.00 0] btn 0 field(-6.12 16.74 4.83) ang 90.00 pos(0.0 -3600.0)
+T_HP t232 s37 pose[-0.1800 1.6252 -0.5138 50.00 0.00 0] btn 0 field(-6.12 17.29 4.99) ang 90.00 pos(0.0 -3600.0)
+T_HP t233 s38 pose[-0.1801 1.6242 -0.5130 50.00 0.00 0] btn 0 field(-6.12 17.47 5.05) ang 90.00 pos(0.0 -3600.0)
+T_HP t234 s39 pose[-0.1805 1.6211 -0.5105 50.00 0.00 0] btn 0 field(-6.12 17.44 5.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t235 s40 pose[-0.1811 1.6161 -0.5064 50.00 0.00 0] btn 0 field(-6.14 17.36 4.93) ang 90.00 pos(0.0 -3600.0)
+T_F t245 frames 431
+T_LAND t245 floor after 16 tics at (-6.1 -3542.1 0.0) dist 1.71 m (ahead 1.70 m)
+T_F t280 frames 503
+T_F t315 frames 575
+TCASE 2 stand 200 2 0
+T_SPAWN t349 ExplosiveBarrel at (-7 -3582)
+T_F t350 frames 647
+T_GO t355 peak 2.00 dir 2 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t373 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t374 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t375 s20 pose[-0.2227 1.3089 -0.2376 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t376 s21 pose[-0.2295 1.3311 -0.2066 30.00 30.00 0] btn 1 field(-7.57 8.08 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t377 s22 pose[-0.2383 1.3600 -0.1663 30.00 30.00 0] btn 1 field(-7.80 7.02 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t378 s23 pose[-0.2471 1.3889 -0.1260 30.00 30.00 0] btn 1 field(-8.10 5.65 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t379 s24 pose[-0.2539 1.4111 -0.0950 30.00 30.00 0] btn 1 field(-8.40 4.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t380 s25 pose[-0.2566 1.4200 -0.0826 30.00 30.00 0] btn 1 field(-8.63 3.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t381 s26 pose[-0.2637 1.4200 -0.0950 30.00 30.00 0] btn 1 field(-8.72 2.81 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t382 s27 pose[-0.2766 1.4200 -0.1173 30.00 30.00 0] btn 1 field(-8.97 3.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t383 s28 pose[-0.2951 1.4200 -0.1494 30.00 30.00 0] btn 1 field(-9.40 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t384 s29 pose[-0.3180 1.4200 -0.1890 30.00 30.00 0] btn 1 field(-10.03 5.08 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t385 frames 719
+T_HP t385 s30 pose[-0.3443 1.4200 -0.2346 30.00 30.00 0] btn 1 field(-10.81 6.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t386 s31 pose[-0.3729 1.4200 -0.2840 30.00 30.00 0] btn 1 field(-11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t387 s32 pose[-0.4014 1.4200 -0.3335 30.00 30.00 0] btn 1 field(-12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t388 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-13.65 11.34 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t388 at (0.0 -3600.0 -0.0) ang 90.00 hand(-13.6 -3588.7 40.2) vel 0.00
+RSQTHROW RSQDGT t389 hand 1 set down read 1.96 leave 1.96
+[RSQDG] t389 hand 1 released ExplosiveBarrel at 2.0 m/s (dropped; arm 2.0, body 0.0; hand 2.0, 1-tic peak 2.1), heading 32 deg off your facing, 0 deg up
+T_HP t389 s34 pose[-0.4529 1.4200 -0.4226 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t389 s34 ExplosiveBarrel speed 2.01 u/t = 2.12 m/s (less the run 2.12 m/s) elev 22.2 heading 31.6 at (-22.0 -3573.9 15.8)
+T_HP t390 s35 pose[-0.4686 1.4200 -0.4498 30.00 30.00 0] btn 0 field(-15.40 14.37 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t391 s36 pose[-0.4771 1.4200 -0.4647 30.00 30.00 0] btn 0 field(-15.93 15.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t392 s37 pose[-0.4800 1.4200 -0.4696 30.00 30.00 0] btn 0 field(-16.22 15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t393 s38 pose[-0.4792 1.4196 -0.4689 30.00 30.00 0] btn 0 field(-16.32 15.97 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t394 s39 pose[-0.4767 1.4185 -0.4668 30.00 30.00 0] btn 0 field(-16.29 15.94 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t395 s40 pose[-0.4727 1.4166 -0.4635 30.00 30.00 0] btn 0 field(-16.21 15.87 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t401 floor after 12 tics at (-33.9 -3554.7 0.0) dist 1.66 m (ahead 1.33 m)
+T_F t420 frames 791
+T_F t455 frames 863
+T_F t490 frames 935
+TCASE 3 stand 300 0 0
+T_SPAWN t509 ExplosiveBarrel at (-7 -3582)
+T_GO t515 peak 3.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t525 frames 1007
+T_HP t533 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t534 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t535 s20 pose[-0.2170 1.3089 -0.2263 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t536 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t537 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t538 s23 pose[-0.1904 1.3889 -0.0128 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t539 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t540 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t541 s26 pose[-0.1800 1.4200 0.0489 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t542 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t543 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t544 s29 pose[-0.1800 1.4200 -0.1140 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t545 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-6.12 3.88 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t546 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t547 s32 pose[-0.1800 1.4200 -0.3643 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t548 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 12.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t548 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3587.6 40.2) vel 0.00
+RSQTHROW RSQDGT t549 hand 1 thrown read 3.09 leave 3.19
+[RSQDG] t549 hand 1 released ExplosiveBarrel at 3.2 m/s (thrown; arm 3.2, body 0.0; hand 3.1, 1-tic peak 3.1), heading 0 deg off your facing, 0 deg up
+[RSQDG] t549 hand 1 at punch speed (3.1 m/s >= 2.0): no reach for 0.75 s
+T_HP t549 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t549 s34 ExplosiveBarrel speed 3.16 u/t = 3.28 m/s (less the run 3.28 m/s) elev 14.1 heading 0.0 at (-6.1 -3572.1 15.3)
+T_HP t550 s35 pose[-0.1800 1.4200 -0.5657 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t551 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(-6.12 19.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t552 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t553 s38 pose[-0.1801 1.4196 -0.5989 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t554 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(-6.12 20.36 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t555 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(-6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t560 frames 1079
+T_LAND t561 floor after 12 tics at (-6.1 -3535.6 0.0) dist 1.90 m (ahead 1.89 m)
+T_F t595 frames 1151
+T_F t630 frames 1223
+TCASE 4 stand 300 1 0
+T_F t665 frames 1295
+T_SPAWN t669 ExplosiveBarrel at (-7 -3582)
+T_GO t675 peak 3.00 dir 1 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t693 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t694 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t695 s20 pose[-0.2170 1.3084 -0.2264 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t696 s21 pose[-0.2096 1.3293 -0.1673 50.00 0.00 0] btn 1 field(-7.38 7.70 -3.93) ang 90.00 pos(0.0 -3600.0)
+T_HP t697 s22 pose[-0.2000 1.3565 -0.0905 50.00 0.00 0] btn 1 field(-7.13 5.69 -3.34) ang 90.00 pos(0.0 -3600.0)
+T_HP t698 s23 pose[-0.1904 1.3837 -0.0137 50.00 0.00 0] btn 1 field(-6.80 3.08 -2.57) ang 90.00 pos(0.0 -3600.0)
+T_HP t699 s24 pose[-0.1830 1.4047 0.0454 50.00 0.00 0] btn 1 field(-6.47 0.47 -1.80) ang 90.00 pos(0.0 -3600.0)
+T_F t700 frames 1367
+T_HP t700 s25 pose[-0.1800 1.4131 0.0691 50.00 0.00 0] btn 1 field(-6.22 -1.54 -1.20) ang 90.00 pos(0.0 -3600.0)
+T_HP t701 s26 pose[-0.1800 1.4204 0.0489 50.00 0.00 0] btn 1 field(-6.12 -2.35 -0.96) ang 90.00 pos(0.0 -3600.0)
+T_HP t702 s27 pose[-0.1800 1.4336 0.0127 50.00 0.00 0] btn 1 field(-6.12 -1.66 -0.76) ang 90.00 pos(0.0 -3600.0)
+T_HP t703 s28 pose[-0.1800 1.4526 -0.0397 50.00 0.00 0] btn 1 field(-6.12 -0.43 -0.38) ang 90.00 pos(0.0 -3600.0)
+T_HP t704 s29 pose[-0.1800 1.4761 -0.1041 50.00 0.00 0] btn 1 field(-6.12 1.35 0.16) ang 90.00 pos(0.0 -3600.0)
+T_HP t705 s30 pose[-0.1800 1.5031 -0.1782 50.00 0.00 0] btn 1 field(-6.12 3.54 0.82) ang 90.00 pos(0.0 -3600.0)
+T_HP t706 s31 pose[-0.1800 1.5324 -0.2588 50.00 0.00 0] btn 1 field(-6.12 6.06 1.59) ang 90.00 pos(0.0 -3600.0)
+T_HP t707 s32 pose[-0.1800 1.5617 -0.3393 50.00 0.00 0] btn 1 field(-6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+T_HP t708 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 11.54 3.25) ang 90.00 pos(0.0 -3600.0)
+T_REL t708 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3588.5 44.2) vel 0.00
+RSQTHROW RSQDGT t709 hand 1 thrown read 3.03 leave 3.13
+[RSQDG] t709 hand 1 released ExplosiveBarrel at 3.1 m/s (thrown; arm 3.1, body 0.0; hand 3.0, 1-tic peak 3.1), heading 0 deg off your facing, 21 deg up
+[RSQDG] t709 hand 1 at punch speed (3.0 m/s >= 2.0): no reach for 0.75 s
+T_HP t709 s34 pose[-0.1800 1.6145 -0.4843 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t709 s34 ExplosiveBarrel speed 3.23 u/t = 3.48 m/s (less the run 3.48 m/s) elev 33.0 heading 0.0 at (-6.1 -3573.9 23.6)
+T_HP t710 s35 pose[-0.1800 1.6306 -0.5286 50.00 0.00 0] btn 0 field(-6.12 16.47 4.74) ang 90.00 pos(0.0 -3600.0)
+T_HP t711 s36 pose[-0.1800 1.6394 -0.5527 50.00 0.00 0] btn 0 field(-6.12 17.97 5.20) ang 90.00 pos(0.0 -3600.0)
+T_HP t712 s37 pose[-0.1800 1.6423 -0.5608 50.00 0.00 0] btn 0 field(-6.12 18.79 5.45) ang 90.00 pos(0.0 -3600.0)
+T_HP t713 s38 pose[-0.1801 1.6412 -0.5598 50.00 0.00 0] btn 0 field(-6.12 19.07 5.53) ang 90.00 pos(0.0 -3600.0)
+T_HP t714 s39 pose[-0.1805 1.6380 -0.5568 50.00 0.00 0] btn 0 field(-6.12 19.03 5.50) ang 90.00 pos(0.0 -3600.0)
+T_HP t715 s40 pose[-0.1811 1.6327 -0.5521 50.00 0.00 0] btn 0 field(-6.14 18.93 5.41) ang 90.00 pos(0.0 -3600.0)
+T_LAND t727 floor after 18 tics at (-6.1 -3524.2 0.0) dist 2.24 m (ahead 2.23 m)
+T_F t735 frames 1439
+T_F t770 frames 1511
+T_F t805 frames 1583
+TCASE 5 stand 300 2 0
+T_SPAWN t829 ExplosiveBarrel at (-7 -3582)
+T_GO t835 peak 3.00 dir 2 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t840 frames 1655
+T_HP t853 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t854 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t855 s20 pose[-0.2163 1.3089 -0.2265 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t856 s21 pose[-0.2070 1.3311 -0.1677 30.00 30.00 0] btn 1 field(-7.35 7.70 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t857 s22 pose[-0.1949 1.3600 -0.0912 30.00 30.00 0] btn 1 field(-7.04 5.70 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t858 s23 pose[-0.1829 1.3889 -0.0148 30.00 30.00 0] btn 1 field(-6.63 3.10 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t859 s24 pose[-0.1736 1.4111 0.0440 30.00 30.00 0] btn 1 field(-6.22 0.50 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t860 s25 pose[-0.1699 1.4200 0.0676 30.00 30.00 0] btn 1 field(-5.90 -1.50 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t861 s26 pose[-0.1806 1.4200 0.0490 30.00 30.00 0] btn 1 field(-5.78 -2.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t862 s27 pose[-0.1999 1.4200 0.0156 30.00 30.00 0] btn 1 field(-6.14 -1.67 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t863 s28 pose[-0.2277 1.4200 -0.0326 30.00 30.00 0] btn 1 field(-6.80 -0.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t864 s29 pose[-0.2620 1.4200 -0.0920 30.00 30.00 0] btn 1 field(-7.74 1.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t865 s30 pose[-0.3014 1.4200 -0.1603 30.00 30.00 0] btn 1 field(-8.91 3.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t866 s31 pose[-0.3443 1.4200 -0.2346 30.00 30.00 0] btn 1 field(-10.25 5.45 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t867 s32 pose[-0.3871 1.4200 -0.3088 30.00 30.00 0] btn 1 field(-11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t868 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-13.16 10.50 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t868 at (0.0 -3600.0 -0.0) ang 90.00 hand(-13.2 -3589.5 40.2) vel 0.00
+RSQTHROW RSQDGT t869 hand 1 thrown read 3.00 leave 3.10
+[RSQDG] t869 hand 1 released ExplosiveBarrel at 3.1 m/s (thrown; arm 3.1, body 0.0; hand 3.0, 1-tic peak 3.0), heading 31 deg off your facing, 0 deg up
+[RSQDG] t869 hand 1 at punch speed (3.0 m/s >= 2.0): no reach for 0.75 s
+T_HP t869 s34 pose[-0.4643 1.4200 -0.4424 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t869 s34 ExplosiveBarrel speed 3.07 u/t = 3.19 m/s (less the run 3.19 m/s) elev 14.5 heading 30.7 at (-20.8 -3576.0 15.3)
+T_HP t870 s35 pose[-0.4879 1.4200 -0.4832 30.00 30.00 0] btn 0 field(-15.79 15.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t871 s36 pose[-0.5007 1.4200 -0.5055 30.00 30.00 0] btn 0 field(-16.59 16.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t872 s37 pose[-0.5050 1.4200 -0.5129 30.00 30.00 0] btn 0 field(-17.02 17.19 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t873 s38 pose[-0.5041 1.4196 -0.5121 30.00 30.00 0] btn 0 field(-17.17 17.44 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t874 s39 pose[-0.5014 1.4185 -0.5096 30.00 30.00 0] btn 0 field(-17.14 17.41 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_F t875 frames 1727
+T_HP t875 s40 pose[-0.4970 1.4166 -0.5056 30.00 30.00 0] btn 0 field(-17.05 17.33 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t881 floor after 12 tics at (-38.9 -3545.6 0.0) dist 1.97 m (ahead 1.60 m)
+T_F t910 frames 1799
+T_F t945 frames 1871
+T_F t980 frames 1943
+TCASE 6 stand 400 0 0
+T_SPAWN t989 ExplosiveBarrel at (-7 -3582)
+T_GO t995 peak 4.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t1013 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1014 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_F t1015 frames 2015
+T_HP t1015 s20 pose[-0.2170 1.3089 -0.2134 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1016 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1017 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1018 s23 pose[-0.1904 1.3889 0.1157 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1019 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1020 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1021 s26 pose[-0.1800 1.4200 0.2151 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1022 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1023 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1024 s29 pose[-0.1800 1.4200 -0.0020 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1025 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-6.12 0.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1026 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1027 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1028 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1028 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3588.6 40.2) vel 0.00
+RSQTHROW RSQDGT t1029 hand 1 thrown read 3.99 leave 4.12
+[RSQDG] t1029 hand 1 released ExplosiveBarrel at 4.1 m/s (thrown; arm 4.1, body 0.0; hand 4.0, 1-tic peak 4.1), heading 0 deg off your facing, 0 deg up
+[RSQDG] t1029 hand 1 at punch speed (4.0 m/s >= 2.0): no reach for 0.75 s
+T_HP t1029 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1029 s34 ExplosiveBarrel speed 4.04 u/t = 4.18 m/s (less the run 4.18 m/s) elev 11.0 heading 0.0 at (-6.1 -3574.5 14.9)
+T_HP t1030 s35 pose[-0.1800 1.4200 -0.6043 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1031 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(-6.12 20.55 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1032 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1033 s38 pose[-0.1801 1.4196 -0.6487 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1034 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(-6.12 22.06 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1035 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(-6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 4.1, hit 5.0 m/s)
+T_LAND t1041 floor after 12 tics at (-6.1 -3527.7 0.0) dist 2.13 m (ahead 2.13 m)
+T_F t1050 frames 2087
+T_F t1085 frames 2159
+T_F t1120 frames 2231
+TCASE 7 stand 400 1 0
+T_SPAWN t1149 ExplosiveBarrel at (-7 -3582)
+T_GO t1155 peak 4.00 dir 1 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+T_F t1155 frames 2303
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t1173 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1174 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1175 s20 pose[-0.2170 1.3040 -0.2143 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1176 s21 pose[-0.2096 1.3139 -0.1250 50.00 0.00 0] btn 1 field(-7.38 7.29 -4.05) ang 90.00 pos(0.0 -3600.0)
+T_HP t1177 s22 pose[-0.2000 1.3269 -0.0090 50.00 0.00 0] btn 1 field(-7.13 4.25 -3.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1178 s23 pose[-0.1904 1.3398 0.1071 50.00 0.00 0] btn 1 field(-6.80 0.31 -3.40) ang 90.00 pos(0.0 -3600.0)
+T_HP t1179 s24 pose[-0.1830 1.3498 0.1963 50.00 0.00 0] btn 1 field(-6.47 -3.64 -3.04) ang 90.00 pos(0.0 -3600.0)
+T_HP t1180 s25 pose[-0.1800 1.3537 0.2320 50.00 0.00 0] btn 1 field(-6.22 -6.67 -2.76) ang 90.00 pos(0.0 -3600.0)
+T_HP t1181 s26 pose[-0.1800 1.3635 0.2052 50.00 0.00 0] btn 1 field(-6.12 -7.89 -2.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1182 s27 pose[-0.1800 1.3811 0.1569 50.00 0.00 0] btn 1 field(-6.12 -6.98 -2.37) ang 90.00 pos(0.0 -3600.0)
+T_HP t1183 s28 pose[-0.1800 1.4065 0.0871 50.00 0.00 0] btn 1 field(-6.12 -5.33 -1.87) ang 90.00 pos(0.0 -3600.0)
+T_HP t1184 s29 pose[-0.1800 1.4378 0.0011 50.00 0.00 0] btn 1 field(-6.12 -2.96 -1.15) ang 90.00 pos(0.0 -3600.0)
+T_HP t1185 s30 pose[-0.1800 1.4737 -0.0977 50.00 0.00 0] btn 1 field(-6.12 -0.04 -0.26) ang 90.00 pos(0.0 -3600.0)
+T_HP t1186 s31 pose[-0.1800 1.5128 -0.2051 50.00 0.00 0] btn 1 field(-6.12 3.32 0.75) ang 90.00 pos(0.0 -3600.0)
+T_HP t1187 s32 pose[-0.1800 1.5519 -0.3125 50.00 0.00 0] btn 1 field(-6.12 6.97 1.86) ang 90.00 pos(0.0 -3600.0)
+T_HP t1188 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+T_REL t1188 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3589.4 44.0) vel 0.00
+RSQTHROW RSQDGT t1189 hand 1 thrown read 4.10 leave 4.24
+[RSQDG] t1189 hand 1 released ExplosiveBarrel at 4.2 m/s (thrown; arm 4.2, body 0.0; hand 4.1, 1-tic peak 4.2), heading 0 deg off your facing, 20 deg up
+[RSQDG] t1189 hand 1 at punch speed (4.1 m/s >= 2.0): no reach for 0.75 s
+T_HP t1189 s34 pose[-0.1800 1.6223 -0.5058 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1189 s34 ExplosiveBarrel speed 4.26 u/t = 4.56 m/s (less the run 4.56 m/s) elev 29.4 heading 0.0 at (-6.1 -3576.1 22.5)
+T_F t1190 frames 2375
+T_HP t1190 s35 pose[-0.1800 1.6438 -0.5648 50.00 0.00 0] btn 0 field(-6.12 17.20 4.97) ang 90.00 pos(0.0 -3600.0)
+T_HP t1191 s36 pose[-0.1800 1.6555 -0.5970 50.00 0.00 0] btn 0 field(-6.12 19.20 5.57) ang 90.00 pos(0.0 -3600.0)
+T_HP t1192 s37 pose[-0.1800 1.6594 -0.6078 50.00 0.00 0] btn 0 field(-6.12 20.30 5.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1193 s38 pose[-0.1801 1.6582 -0.6066 50.00 0.00 0] btn 0 field(-6.12 20.67 6.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1194 s39 pose[-0.1805 1.6548 -0.6032 50.00 0.00 0] btn 0 field(-6.12 20.62 5.98) ang 90.00 pos(0.0 -3600.0)
+T_HP t1195 s40 pose[-0.1811 1.6494 -0.5978 50.00 0.00 0] btn 0 field(-6.14 20.51 5.89) ang 90.00 pos(0.0 -3600.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 4.2, hit 5.5 m/s)
+T_LAND t1207 floor after 18 tics at (-6.1 -3509.0 0.0) dist 2.68 m (ahead 2.68 m)
+T_F t1225 frames 2447
+T_F t1260 frames 2519
+T_F t1295 frames 2591
+TCASE 8 stand 400 2 0
+T_SPAWN t1309 ExplosiveBarrel at (-7 -3582)
+T_GO t1315 peak 4.00 dir 2 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t1330 frames 2663
+T_HP t1333 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1334 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1335 s20 pose[-0.2099 1.3089 -0.2154 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1336 s21 pose[-0.1845 1.3311 -0.1287 30.00 30.00 0] btn 1 field(-7.14 7.32 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1337 s22 pose[-0.1516 1.3600 -0.0161 30.00 30.00 0] btn 1 field(-6.27 4.38 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1338 s23 pose[-0.1186 1.3889 0.0965 30.00 30.00 0] btn 1 field(-5.15 0.55 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1339 s24 pose[-0.0933 1.4111 0.1831 30.00 30.00 0] btn 1 field(-4.03 -3.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1340 s25 pose[-0.0831 1.4200 0.2178 30.00 30.00 0] btn 1 field(-3.17 -6.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1341 s26 pose[-0.0974 1.4200 0.1930 30.00 30.00 0] btn 1 field(-2.83 -7.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1342 s27 pose[-0.1231 1.4200 0.1485 30.00 30.00 0] btn 1 field(-3.31 -6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1343 s28 pose[-0.1603 1.4200 0.0841 30.00 30.00 0] btn 1 field(-4.19 -5.05 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1344 s29 pose[-0.2060 1.4200 0.0050 30.00 30.00 0] btn 1 field(-5.45 -2.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1345 s30 pose[-0.2586 1.4200 -0.0861 30.00 30.00 0] btn 1 field(-7.00 -0.17 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1346 s31 pose[-0.3157 1.4200 -0.1851 30.00 30.00 0] btn 1 field(-8.79 2.93 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1347 s32 pose[-0.3729 1.4200 -0.2840 30.00 30.00 0] btn 1 field(-10.73 6.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1348 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1348 at (0.0 -3600.0 -0.0) ang 90.00 hand(-12.7 -3590.3 40.2) vel 0.00
+RSQTHROW RSQDGT t1349 hand 1 thrown read 4.04 leave 4.17
+[RSQDG] t1349 hand 1 released ExplosiveBarrel at 4.2 m/s (thrown; arm 4.2, body 0.0; hand 4.0, 1-tic peak 4.1), heading 30 deg off your facing, 0 deg up
+[RSQDG] t1349 hand 1 at punch speed (4.0 m/s >= 2.0): no reach for 0.75 s
+T_HP t1349 s34 pose[-0.4757 1.4200 -0.4622 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1349 s34 ExplosiveBarrel speed 4.09 u/t = 4.23 m/s (less the run 4.23 m/s) elev 10.9 heading 30.5 at (-19.6 -3578.1 14.9)
+T_HP t1350 s35 pose[-0.5071 1.4200 -0.5166 30.00 30.00 0] btn 0 field(-16.17 15.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1351 s36 pose[-0.5243 1.4200 -0.5463 30.00 30.00 0] btn 0 field(-17.24 17.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1352 s37 pose[-0.5300 1.4200 -0.5562 30.00 30.00 0] btn 0 field(-17.83 18.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1353 s38 pose[-0.5290 1.4196 -0.5552 30.00 30.00 0] btn 0 field(-18.02 18.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1354 s39 pose[-0.5261 1.4185 -0.5523 30.00 30.00 0] btn 0 field(-17.99 18.88 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1355 s40 pose[-0.5213 1.4166 -0.5476 30.00 30.00 0] btn 0 field(-17.89 18.78 -0.81) ang 90.00 pos(0.0 -3600.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 4.2, hit 5.0 m/s)
+T_LAND t1361 floor after 12 tics at (-43.6 -3537.3 0.0) dist 2.25 m (ahead 1.84 m)
+T_F t1365 frames 2735
+T_F t1400 frames 2807
+T_F t1435 frames 2879
+TCASE 9 stand 550 0 0
+T_SPAWN t1469 ExplosiveBarrel at (-7 -3582)
+T_F t1470 frames 2951
+T_GO t1475 peak 5.50 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t1493 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1494 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1495 s20 pose[-0.2170 1.3089 -0.1942 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1496 s21 pose[-0.2096 1.3311 -0.0546 30.00 0.00 0] btn 1 field(-7.38 6.60 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1497 s22 pose[-0.2000 1.3600 0.1269 30.00 0.00 0] btn 1 field(-7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1498 s23 pose[-0.1904 1.3889 0.3084 30.00 0.00 0] btn 1 field(-6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1499 s24 pose[-0.1830 1.4111 0.4480 30.00 0.00 0] btn 1 field(-6.47 -10.49 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1500 s25 pose[-0.1800 1.4200 0.5039 30.00 0.00 0] btn 1 field(-6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1501 s26 pose[-0.1800 1.4200 0.4646 30.00 0.00 0] btn 1 field(-6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1502 s27 pose[-0.1800 1.4200 0.3939 30.00 0.00 0] btn 1 field(-6.12 -15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1503 s28 pose[-0.1800 1.4200 0.2917 30.00 0.00 0] btn 1 field(-6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1504 s29 pose[-0.1800 1.4200 0.1660 30.00 0.00 0] btn 1 field(-6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t1505 frames 3023
+T_HP t1505 s30 pose[-0.1800 1.4200 0.0214 30.00 0.00 0] btn 1 field(-6.12 -5.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1506 s31 pose[-0.1800 1.4200 -0.1357 30.00 0.00 0] btn 1 field(-6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1507 s32 pose[-0.1800 1.4200 -0.2929 30.00 0.00 0] btn 1 field(-6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1508 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 9.96 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1508 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3590.0 40.2) vel 0.00
+RSQTHROW RSQDGT t1509 hand 1 thrown read 5.53 leave 5.72
+[RSQDG] t1509 hand 1 released ExplosiveBarrel at 5.7 m/s (thrown; arm 5.7, body 0.0; hand 5.5, 1-tic peak 5.7), heading 0 deg off your facing, 0 deg up
+[RSQDG] t1509 hand 1 at punch speed (5.5 m/s >= 2.0): no reach for 0.75 s
+T_HP t1509 s34 pose[-0.1800 1.4200 -0.5757 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1509 s34 ExplosiveBarrel speed 5.56 u/t = 5.74 m/s (less the run 5.74 m/s) elev 8.0 heading 0.0 at (-6.1 -3578.3 14.2)
+T_HP t1510 s35 pose[-0.1800 1.4200 -0.6621 30.00 0.00 0] btn 0 field(-6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1511 s36 pose[-0.1800 1.4200 -0.7093 30.00 0.00 0] btn 0 field(-6.12 22.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1512 s37 pose[-0.1800 1.4200 -0.7250 30.00 0.00 0] btn 0 field(-6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1513 s38 pose[-0.1801 1.4196 -0.7235 30.00 0.00 0] btn 0 field(-6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1514 s39 pose[-0.1805 1.4185 -0.7189 30.00 0.00 0] btn 0 field(-6.12 24.60 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1515 s40 pose[-0.1811 1.4166 -0.7117 30.00 0.00 0] btn 0 field(-6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 5.7, hit 6.2 m/s)
+T_LAND t1521 floor after 12 tics at (-6.1 -3514.0 0.0) dist 2.54 m (ahead 2.53 m)
+T_F t1540 frames 3095
+T_F t1575 frames 3167
+T_F t1610 frames 3239
+TCASE 10 stand 550 1 0
+T_SPAWN t1629 ExplosiveBarrel at (-7 -3582)
+T_GO t1635 peak 5.50 dir 1 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t1645 frames 3311
+T_HP t1653 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1654 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1655 s20 pose[-0.2170 1.2974 -0.1962 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1656 s21 pose[-0.2096 1.2909 -0.0617 50.00 0.00 0] btn 1 field(-7.38 6.67 -4.24) ang 90.00 pos(0.0 -3600.0)
+T_HP t1657 s22 pose[-0.2000 1.2824 0.1132 50.00 0.00 0] btn 1 field(-7.13 2.10 -4.42) ang 90.00 pos(0.0 -3600.0)
+T_HP t1658 s23 pose[-0.1904 1.2739 0.2881 50.00 0.00 0] btn 1 field(-6.80 -3.85 -4.67) ang 90.00 pos(0.0 -3600.0)
+T_HP t1659 s24 pose[-0.1830 1.2674 0.4227 50.00 0.00 0] btn 1 field(-6.47 -9.80 -4.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1660 s25 pose[-0.1800 1.2648 0.4765 50.00 0.00 0] btn 1 field(-6.22 -14.37 -5.09) ang 90.00 pos(0.0 -3600.0)
+T_HP t1661 s26 pose[-0.1800 1.2782 0.4396 50.00 0.00 0] btn 1 field(-6.12 -16.20 -5.16) ang 90.00 pos(0.0 -3600.0)
+T_HP t1662 s27 pose[-0.1800 1.3024 0.3731 50.00 0.00 0] btn 1 field(-6.12 -14.95 -4.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1663 s28 pose[-0.1800 1.3373 0.2771 50.00 0.00 0] btn 1 field(-6.12 -12.69 -4.10) ang 90.00 pos(0.0 -3600.0)
+T_HP t1664 s29 pose[-0.1800 1.3803 0.1590 50.00 0.00 0] btn 1 field(-6.12 -9.42 -3.11) ang 90.00 pos(0.0 -3600.0)
+T_HP t1665 s30 pose[-0.1800 1.4298 0.0232 50.00 0.00 0] btn 1 field(-6.12 -5.41 -1.89) ang 90.00 pos(0.0 -3600.0)
+T_HP t1666 s31 pose[-0.1800 1.4835 -0.1245 50.00 0.00 0] btn 1 field(-6.12 -0.79 -0.49) ang 90.00 pos(0.0 -3600.0)
+T_HP t1667 s32 pose[-0.1800 1.5373 -0.2722 50.00 0.00 0] btn 1 field(-6.12 4.23 1.03) ang 90.00 pos(0.0 -3600.0)
+T_HP t1668 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 9.25 2.56) ang 90.00 pos(0.0 -3600.0)
+T_REL t1668 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3590.7 43.6) vel 0.00
+RSQTHROW RSQDGT t1669 hand 1 thrown read 5.47 leave 5.65
+[RSQDG] t1669 hand 1 released ExplosiveBarrel at 5.7 m/s (thrown; arm 5.7, body 0.0; hand 5.5, 1-tic peak 5.5), heading 0 deg off your facing, 20 deg up
+[RSQDG] t1669 hand 1 at punch speed (5.5 m/s >= 2.0): no reach for 0.75 s
+T_HP t1669 s34 pose[-0.1800 1.6340 -0.5380 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1669 s34 ExplosiveBarrel speed 5.58 u/t = 5.94 m/s (less the run 5.94 m/s) elev 27.1 heading 0.0 at (-6.1 -3579.6 20.8)
+T_HP t1670 s35 pose[-0.1800 1.6636 -0.6192 50.00 0.00 0] btn 0 field(-6.12 18.29 5.30) ang 90.00 pos(0.0 -3600.0)
+T_HP t1671 s36 pose[-0.1800 1.6797 -0.6635 50.00 0.00 0] btn 0 field(-6.12 21.05 6.14) ang 90.00 pos(0.0 -3600.0)
+T_HP t1672 s37 pose[-0.1800 1.6851 -0.6783 50.00 0.00 0] btn 0 field(-6.12 22.56 6.59) ang 90.00 pos(0.0 -3600.0)
+T_HP t1673 s38 pose[-0.1801 1.6838 -0.6769 50.00 0.00 0] btn 0 field(-6.12 23.06 6.74) ang 90.00 pos(0.0 -3600.0)
+T_HP t1674 s39 pose[-0.1805 1.6802 -0.6728 50.00 0.00 0] btn 0 field(-6.12 23.01 6.71) ang 90.00 pos(0.0 -3600.0)
+T_HP t1675 s40 pose[-0.1811 1.6743 -0.6663 50.00 0.00 0] btn 0 field(-6.14 22.88 6.61) ang 90.00 pos(0.0 -3600.0)
+T_F t1680 frames 3383
+[RSQDG] thrown ExplosiveBarrel went off (thrown 5.5, hit 6.4 m/s)
+T_LAND t1689 floor after 20 tics at (-6.1 -3481.9 0.0) dist 3.48 m (ahead 3.47 m)
+T_F t1715 frames 3455
+T_F t1750 frames 3527
+TCASE 11 stand 550 2 0
+T_F t1785 frames 3599
+T_SPAWN t1789 ExplosiveBarrel at (-7 -3582)
+T_GO t1795 peak 5.50 dir 2 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t1813 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1814 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1815 s20 pose[-0.2002 1.3089 -0.1987 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1816 s21 pose[-0.1508 1.3311 -0.0703 30.00 30.00 0] btn 1 field(-6.81 6.76 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1817 s22 pose[-0.0865 1.3600 0.0965 30.00 30.00 0] btn 1 field(-5.13 2.39 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1818 s23 pose[-0.0223 1.3889 0.2634 30.00 30.00 0] btn 1 field(-2.94 -3.28 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1819 s24 pose[0.0272 1.4111 0.3917 30.00 30.00 0] btn 1 field(-0.76 -8.96 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_F t1820 frames 3671
+T_HP t1820 s25 pose[0.0469 1.4200 0.4431 30.00 30.00 0] btn 1 field(0.92 -13.32 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1821 s26 pose[0.0273 1.4200 0.4090 30.00 30.00 0] btn 1 field(1.59 -15.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1822 s27 pose[-0.0081 1.4200 0.3478 30.00 30.00 0] btn 1 field(0.93 -13.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1823 s28 pose[-0.0591 1.4200 0.2593 30.00 30.00 0] btn 1 field(-0.28 -11.83 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1824 s29 pose[-0.1220 1.4200 0.1505 30.00 30.00 0] btn 1 field(-2.01 -8.82 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1825 s30 pose[-0.1943 1.4200 0.0253 30.00 30.00 0] btn 1 field(-4.15 -5.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1826 s31 pose[-0.2729 1.4200 -0.1108 30.00 30.00 0] btn 1 field(-6.61 -0.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1827 s32 pose[-0.3514 1.4200 -0.2469 30.00 30.00 0] btn 1 field(-9.28 3.77 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1828 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-11.95 8.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1828 at (0.0 -3600.0 -0.0) ang 90.00 hand(-11.9 -3591.6 40.2) vel 0.00
+RSQTHROW RSQDGT t1829 hand 1 thrown read 5.54 leave 5.72
+[RSQDG] t1829 hand 1 released ExplosiveBarrel at 5.7 m/s (thrown; arm 5.7, body 0.0; hand 5.5, 1-tic peak 5.7), heading 31 deg off your facing, 0 deg up
+[RSQDG] t1829 hand 1 at punch speed (5.5 m/s >= 2.0): no reach for 0.75 s
+T_HP t1829 s34 pose[-0.4929 1.4200 -0.4919 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1829 s34 ExplosiveBarrel speed 5.57 u/t = 5.75 m/s (less the run 5.75 m/s) elev 8.0 heading 30.5 at (-17.7 -3581.3 14.2)
+T_HP t1830 s35 pose[-0.5361 1.4200 -0.5667 30.00 30.00 0] btn 0 field(-16.76 16.72 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1831 s36 pose[-0.5596 1.4200 -0.6076 30.00 30.00 0] btn 0 field(-18.23 19.27 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1832 s37 pose[-0.5675 1.4200 -0.6212 30.00 30.00 0] btn 0 field(-19.03 20.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1833 s38 pose[-0.5664 1.4196 -0.6200 30.00 30.00 0] btn 0 field(-19.30 21.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1834 s39 pose[-0.5631 1.4185 -0.6164 30.00 30.00 0] btn 0 field(-19.26 21.08 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1835 s40 pose[-0.5578 1.4166 -0.6108 30.00 30.00 0] btn 0 field(-19.15 20.96 -0.81) ang 90.00 pos(0.0 -3600.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 5.7, hit 6.2 m/s)
+T_LAND t1841 floor after 12 tics at (-50.4 -3525.8 0.0) dist 2.64 m (ahead 2.18 m)
+T_F t1855 frames 3743
+T_F t1890 frames 3815
+T_F t1925 frames 3887
+TCASE 12 walk 0 0 0
+T_SPAWN t1949 ExplosiveBarrel at (-7 -3582)
+T_F t1960 frames 3959
+T_GO t1967 peak 0.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t1985 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3544.6)
+T_HP t1986 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3541.4)
+T_HP t1987 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3538.2)
+T_HP t1988 s21 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3535.1)
+T_HP t1989 s22 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3531.9)
+T_HP t1990 s23 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3528.7)
+T_HP t1991 s24 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3525.6)
+T_HP t1992 s25 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3522.4)
+T_HP t1993 s26 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3519.2)
+T_HP t1994 s27 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3516.1)
+T_F t1995 frames 4031
+T_HP t1995 s28 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3512.9)
+T_HP t1996 s29 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3509.7)
+T_HP t1997 s30 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3506.6)
+T_HP t1998 s31 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3503.4)
+T_HP t1999 s32 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3500.2)
+T_HP t2000 s33 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3497.1)
+T_REL t2000 at (0.0 -3497.1 -0.0) ang 90.00 hand(-7.5 -3488.6 36.8) vel 3.17
+T_HP t2001 s34 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3493.9)
+RSQTHROW RSQDGT t2002 hand 1 set down read 0.00 leave 0.00
+[RSQDG] t2002 hand 1 released ExplosiveBarrel at 0.0 m/s (dropped; arm 0.0, body 0.0; hand 0.0, 1-tic peak 0.0), heading 0 deg off your facing, 0 deg up
+T_HP t2002 s35 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3490.7)
+T_HP t2003 s36 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3490.7)
+T_HP t2004 s37 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3490.7)
+T_HP t2005 s38 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3490.7)
+T_HP t2006 s39 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3490.7)
+T_HP t2007 s40 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3490.7)
+T_NONE t2015 nothing left the hand
+T_F t2030 frames 4103
+T_F t2065 frames 4175
+T_F t2100 frames 4247
+TCASE 13 walk 300 0 0
+T_SPAWN t2121 ExplosiveBarrel at (-7 -3582)
+T_F t2135 frames 4319
+T_GO t2139 peak 3.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t2157 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3544.6)
+T_HP t2158 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3541.4)
+T_HP t2159 s20 pose[-0.2170 1.3089 -0.2263 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3538.2)
+T_HP t2160 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.38 7.69 -3.91) ang 90.00 pos(0.0 -3535.1)
+T_HP t2161 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3531.9)
+T_HP t2162 s23 pose[-0.1904 1.3889 -0.0128 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3528.7)
+T_HP t2163 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.47 0.44 -1.65) ang 90.00 pos(0.0 -3525.6)
+T_HP t2164 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3522.4)
+T_HP t2165 s26 pose[-0.1800 1.4200 0.0489 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3519.2)
+T_HP t2166 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3516.1)
+T_HP t2167 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3512.9)
+T_HP t2168 s29 pose[-0.1800 1.4200 -0.1140 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3509.7)
+T_HP t2169 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-6.12 3.88 -0.77) ang 90.00 pos(0.0 -3506.6)
+T_F t2170 frames 4391
+T_HP t2170 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.56 -0.77) ang 90.00 pos(0.0 -3503.4)
+T_HP t2171 s32 pose[-0.1800 1.4200 -0.3643 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3500.2)
+T_HP t2172 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 12.39 -0.77) ang 90.00 pos(0.0 -3497.1)
+T_REL t2172 at (0.0 -3497.1 -0.0) ang 90.00 hand(-6.1 -3484.7 40.2) vel 3.17
+RSQTHROW RSQDGT t2173 hand 1 thrown read 3.09 leave 3.19
+[RSQDG] t2173 hand 1 released ExplosiveBarrel at 6.1 m/s (thrown; arm 3.2, body 3.0; hand 3.1, 1-tic peak 3.1), heading 0 deg off your facing, 0 deg up
+[RSQDG] t2173 hand 1 at punch speed (3.1 m/s >= 2.0): no reach for 0.75 s
+T_HP t2173 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3493.9)
+T_HP t2174 s35 pose[-0.1800 1.4200 -0.5657 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3490.7)
+T_HP t2175 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(-6.12 19.23 -0.77) ang 90.00 pos(0.0 -3486.0)
+T_HP t2176 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.11 -0.77) ang 90.00 pos(0.0 -3481.2)
+T_HP t2177 s38 pose[-0.1801 1.4196 -0.5989 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3476.5)
+T_HP t2178 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(-6.12 20.36 -0.78) ang 90.00 pos(0.0 -3471.7)
+T_HP t2179 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(-6.14 20.25 -0.81) ang 90.00 pos(0.0 -3467.0)
+T_NONE t2187 nothing left the hand
+T_F t2205 frames 4463
+T_F t2240 frames 4535
+T_F t2275 frames 4607
+TCASE 14 walk 400 0 0
+T_SPAWN t2293 ExplosiveBarrel at (-7 -3582)
+T_F t2310 frames 4679
+T_GO t2311 peak 4.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t2329 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3544.6)
+T_HP t2330 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3541.4)
+T_HP t2331 s20 pose[-0.2170 1.3089 -0.2134 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3538.2)
+T_HP t2332 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.38 7.26 -3.91) ang 90.00 pos(0.0 -3535.1)
+T_HP t2333 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3531.9)
+T_HP t2334 s23 pose[-0.1904 1.3889 0.1157 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3528.7)
+T_HP t2335 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3525.6)
+T_HP t2336 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3522.4)
+T_HP t2337 s26 pose[-0.1800 1.4200 0.2151 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3519.2)
+T_HP t2338 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3516.1)
+T_HP t2339 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3512.9)
+T_HP t2340 s29 pose[-0.1800 1.4200 -0.0020 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3509.7)
+T_HP t2341 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-6.12 0.07 -0.77) ang 90.00 pos(0.0 -3506.6)
+T_HP t2342 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 3.64 -0.77) ang 90.00 pos(0.0 -3503.4)
+T_HP t2343 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3500.2)
+T_HP t2344 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3497.1)
+T_REL t2344 at (0.0 -3497.1 -0.0) ang 90.00 hand(-6.1 -3485.7 40.2) vel 3.17
+RSQTHROW RSQDGT t2345 hand 1 thrown read 3.99 leave 4.12
+[RSQDG] t2345 hand 1 released ExplosiveBarrel at 7.1 m/s (thrown; arm 4.1, body 3.0; hand 4.0, 1-tic peak 4.1), heading 0 deg off your facing, 0 deg up
+[RSQDG] t2345 hand 1 at punch speed (4.0 m/s >= 2.0): no reach for 0.75 s
+T_F t2345 frames 4751
+T_HP t2345 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3493.9)
+T_HP t2346 s35 pose[-0.1800 1.4200 -0.6043 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3490.7)
+T_HP t2347 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(-6.12 20.55 -0.77) ang 90.00 pos(0.0 -3486.0)
+T_HP t2348 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 21.71 -0.77) ang 90.00 pos(0.0 -3481.2)
+T_HP t2349 s38 pose[-0.1801 1.4196 -0.6487 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3476.5)
+T_HP t2350 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(-6.12 22.06 -0.78) ang 90.00 pos(0.0 -3471.7)
+T_HP t2351 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(-6.14 21.93 -0.81) ang 90.00 pos(0.0 -3467.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 4.1, hit 4.7 m/s)
+T_NONE t2359 nothing left the hand
+T_F t2380 frames 4823
+T_F t2415 frames 4895
+T_F t2450 frames 4967
+TCASE 15 turn 0 0 0
+T_SPAWN t2465 ExplosiveBarrel at (-7 -3582)
+T_GO t2471 peak 0.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t2485 frames 5039
+T_HP t2489 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2490 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2491 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2492 s21 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2493 s22 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2494 s23 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2495 s24 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2496 s25 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2497 s26 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2498 s27 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2499 s28 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2500 s29 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2501 s30 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2502 s31 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2503 s32 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2504 s33 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_REL t2504 at (0.0 -3600.0 -0.0) ang 45.00 hand(0.7 -3588.7 36.8) vel 0.00
+T_HP t2505 s34 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+RSQTHROW RSQDGT t2506 hand 1 set down read 0.00 leave 0.00
+[RSQDG] t2506 hand 1 released ExplosiveBarrel at 0.0 m/s (dropped; arm 0.0, body 0.0; hand 0.0, 1-tic peak 0.1), heading 0 deg off your facing, 0 deg up
+T_HP t2506 s35 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2507 s36 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2508 s37 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2509 s38 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2510 s39 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2511 s40 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t2514 s43 ExplosiveBarrel speed 2.14 u/t = 2.64 m/s (less the run 2.64 m/s) elev -90.0 heading -45.0 at (11.5 -3573.8 8.5)
+T_LAND t2517 floor after 3 tics at (11.5 -3573.8 -0.0) dist 0.84 m (ahead 0.78 m)
+T_F t2520 frames 5111
+T_F t2555 frames 5183
+T_F t2590 frames 5255
+TCASE 16 turn 300 0 0
+T_SPAWN t2625 ExplosiveBarrel at (-7 -3582)
+T_F t2625 frames 5327
+T_GO t2631 peak 3.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t2649 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2650 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2651 s20 pose[-0.2170 1.3089 -0.2263 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2652 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t2653 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t2654 s23 pose[-0.1904 1.3889 -0.0128 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t2655 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t2656 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t2657 s26 pose[-0.1800 1.4200 0.0489 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2658 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2659 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t2660 frames 5399
+T_HP t2660 s29 pose[-0.1800 1.4200 -0.1140 30.00 0.00 0] btn 1 field(-3.24 5.42 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2661 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-1.59 7.07 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2662 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(0.31 8.97 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2663 s32 pose[-0.1800 1.4200 -0.3643 30.00 0.00 0] btn 1 field(2.37 11.03 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2664 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(4.43 13.09 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t2664 at (0.0 -3600.0 -0.0) ang 45.00 hand(4.4 -3586.9 40.2) vel 0.00
+RSQTHROW RSQDGT t2665 hand 1 thrown read 3.09 leave 3.20
+[RSQDG] t2665 hand 1 released ExplosiveBarrel at 3.2 m/s (thrown; arm 3.2, body 0.0; hand 3.1, 1-tic peak 3.1), heading 0 deg off your facing, 0 deg up
+[RSQDG] t2665 hand 1 at punch speed (3.1 m/s >= 2.0): no reach for 0.75 s
+T_HP t2665 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(6.49 15.15 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t2665 s34 ExplosiveBarrel speed 3.16 u/t = 3.29 m/s (less the run 3.29 m/s) elev 14.1 heading 0.0 at (11.7 -3575.4 15.1)
+T_HP t2666 s35 pose[-0.1800 1.4200 -0.5657 30.00 0.00 0] btn 0 field(8.14 16.80 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2667 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(9.27 17.93 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2668 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(9.89 18.55 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2669 s38 pose[-0.1801 1.4196 -0.5989 30.00 0.00 0] btn 0 field(10.10 18.75 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2670 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(10.07 18.73 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t2671 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(9.98 18.66 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_LAND t2677 floor after 12 tics at (37.5 -3549.6 -0.0) dist 1.85 m (ahead 1.83 m)
+T_F t2695 frames 5471
+T_F t2730 frames 5543
+T_F t2765 frames 5615
+TCASE 17 turn 400 0 0
+T_SPAWN t2785 ExplosiveBarrel at (-7 -3582)
+T_GO t2791 peak 4.00 dir 0 mode 0 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t2800 frames 5687
+T_HP t2809 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2810 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2811 s20 pose[-0.2170 1.3089 -0.2134 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2812 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t2813 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t2814 s23 pose[-0.1904 1.3889 0.1157 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t2815 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t2816 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t2817 s26 pose[-0.1800 1.4200 0.2151 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2818 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2819 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2820 s29 pose[-0.1800 1.4200 -0.0020 30.00 0.00 0] btn 1 field(-6.48 2.18 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2821 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-4.28 4.38 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2822 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-1.75 6.90 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2823 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(1.00 9.65 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2824 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(3.74 12.40 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t2824 at (0.0 -3600.0 -0.0) ang 45.00 hand(3.7 -3587.6 40.2) vel 0.00
+RSQTHROW RSQDGT t2825 hand 1 thrown read 4.00 leave 4.14
+[RSQDG] t2825 hand 1 released ExplosiveBarrel at 4.1 m/s (thrown; arm 4.1, body 0.0; hand 4.0, 1-tic peak 4.0), heading 0 deg off your facing, 0 deg up
+[RSQDG] t2825 hand 1 at punch speed (4.0 m/s >= 2.0): no reach for 0.75 s
+T_HP t2825 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(6.49 15.15 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t2825 s34 ExplosiveBarrel speed 4.05 u/t = 4.20 m/s (less the run 4.20 m/s) elev 11.0 heading 0.0 at (10.5 -3577.3 14.7)
+T_HP t2826 s35 pose[-0.1800 1.4200 -0.6043 30.00 0.00 0] btn 0 field(8.69 17.34 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2827 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(10.20 18.86 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2828 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(11.03 19.68 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2829 s38 pose[-0.1801 1.4196 -0.6487 30.00 0.00 0] btn 0 field(11.30 19.95 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t2830 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(11.27 19.93 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t2831 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(11.16 19.84 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_F t2835 frames 5759
+[RSQDG] thrown ExplosiveBarrel went off (thrown 4.1, hit 5.0 m/s)
+T_LAND t2837 floor after 12 tics at (43.7 -3544.1 -0.0) dist 2.09 m (ahead 2.07 m)
+T_F t2870 frames 5831
+T_F t2905 frames 5903
+TCASE 18 late 200 0 1
+T_F t2940 frames 5975
+T_SPAWN t2945 ExplosiveBarrel at (-7 -3582)
+T_GO t2951 peak 2.00 dir 0 mode 1 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t2969 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2970 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2971 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2972 s21 pose[-0.2096 1.3311 -0.2119 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2973 s22 pose[-0.2000 1.3600 -0.1766 30.00 0.00 0] btn 1 field(-7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t2974 s23 pose[-0.2000 1.3600 -0.1766 30.00 0.00 0] btn 1 field(-6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_F t2975 frames 6047
+T_HP t2975 s24 pose[-0.1830 1.4111 -0.1140 30.00 0.00 0] btn 1 field(-6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t2976 s25 pose[-0.1800 1.4200 -0.1031 30.00 0.00 0] btn 1 field(-6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t2977 s26 pose[-0.1800 1.4200 -0.1031 30.00 0.00 0] btn 1 field(-6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2978 s27 pose[-0.1800 1.4200 -0.1431 30.00 0.00 0] btn 1 field(-6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2979 s28 pose[-0.1800 1.4200 -0.1803 30.00 0.00 0] btn 1 field(-6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2980 s29 pose[-0.1800 1.4200 -0.1803 30.00 0.00 0] btn 1 field(-6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2981 s30 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2982 s31 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2983 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2984 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t2984 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3588.6 40.2) vel 0.00
+RSQTHROW RSQDGT t2985 hand 1 set down read 1.93 leave 1.93
+[RSQDG] t2985 hand 1 released ExplosiveBarrel at 1.9 m/s (dropped; arm 1.9, body 0.0; hand 1.9, 1-tic peak 3.3), heading 0 deg off your facing, 0 deg up
+[RSQDG] t2985 hand 1 at punch speed (2.7 m/s >= 2.0): no reach for 0.75 s
+T_HP t2985 s34 pose[-0.1800 1.4200 -0.4957 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2986 s35 pose[-0.1800 1.4200 -0.4957 30.00 0.00 0] btn 0 field(-6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2987 s36 pose[-0.1800 1.4200 -0.5443 30.00 0.00 0] btn 0 field(-6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2988 s37 pose[-0.1800 1.4200 -0.5500 30.00 0.00 0] btn 0 field(-6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2989 s38 pose[-0.1800 1.4200 -0.5500 30.00 0.00 0] btn 0 field(-6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t2989 s38 ExplosiveBarrel speed 2.00 u/t = 2.12 m/s (less the run 2.12 m/s) elev -25.8 heading 0.0 at (-6.1 -3563.0 16.5)
+T_HP t2990 s39 pose[-0.1805 1.4185 -0.5462 30.00 0.00 0] btn 0 field(-6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2991 s40 pose[-0.1811 1.4166 -0.5416 30.00 0.00 0] btn 0 field(-6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t2997 floor after 8 tics at (-6.1 -3548.3 0.0) dist 1.53 m (ahead 1.52 m)
+T_F t3010 frames 6119
+T_F t3045 frames 6191
+T_F t3080 frames 6263
+TCASE 19 late 300 0 1
+T_SPAWN t3105 ExplosiveBarrel at (-7 -3582)
+T_GO t3111 peak 3.00 dir 0 mode 1 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_F t3115 frames 6335
+T_HP t3129 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3130 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3131 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3132 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3133 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3134 s23 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3135 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3136 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3137 s26 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3138 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3139 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3140 s29 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3141 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3142 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3143 s32 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3144 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3144 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3590.5 40.2) vel 0.00
+RSQTHROW RSQDGT t3145 hand 1 thrown read 2.96 leave 3.06
+[RSQDG] t3145 hand 1 released ExplosiveBarrel at 3.1 m/s (thrown; arm 3.1, body 0.0; hand 3.0, 1-tic peak 5.1), heading 0 deg off your facing, 0 deg up
+[RSQDG] t3145 hand 1 at punch speed (4.1 m/s >= 2.0): no reach for 0.75 s
+T_HP t3145 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3145 s34 ExplosiveBarrel speed 3.03 u/t = 3.15 m/s (less the run 3.15 m/s) elev 14.7 heading 0.0 at (-6.1 -3573.5 15.6)
+T_HP t3146 s35 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3147 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3148 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3149 s38 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t3150 frames 6407
+T_HP t3150 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3151 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(-6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t3157 floor after 12 tics at (-6.1 -3538.5 0.0) dist 1.82 m (ahead 1.81 m)
+T_F t3185 frames 6479
+T_F t3220 frames 6551
+T_F t3255 frames 6623
+TCASE 20 late 400 0 1
+T_SPAWN t3265 ExplosiveBarrel at (-7 -3582)
+T_GO t3271 peak 4.00 dir 0 mode 1 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t3289 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_F t3290 frames 6695
+T_HP t3290 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3291 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3292 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3293 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3294 s23 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3295 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3296 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3297 s26 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3298 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3299 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3300 s29 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3301 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3302 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3303 s32 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3304 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3304 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3592.5 40.2) vel 0.00
+RSQTHROW RSQDGT t3305 hand 1 thrown read 3.99 leave 4.12
+[RSQDG] t3305 hand 1 released ExplosiveBarrel at 4.1 m/s (thrown; arm 4.1, body 0.0; hand 4.0, 1-tic peak 6.9), heading 0 deg off your facing, 0 deg up
+[RSQDG] t3305 hand 1 at punch speed (5.4 m/s >= 2.0): no reach for 0.75 s
+T_HP t3305 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3305 s34 ExplosiveBarrel speed 4.04 u/t = 4.18 m/s (less the run 4.18 m/s) elev 11.0 heading 0.0 at (-6.1 -3576.3 15.4)
+T_HP t3306 s35 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3307 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3308 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3309 s38 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3310 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3311 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(-6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 4.1, hit 5.0 m/s)
+T_LAND t3317 floor after 12 tics at (-6.1 -3529.6 0.0) dist 2.08 m (ahead 2.07 m)
+T_F t3325 frames 6767
+T_F t3360 frames 6839
+T_F t3395 frames 6911
+TCASE 21 late 550 0 1
+T_SPAWN t3425 ExplosiveBarrel at (-7 -3582)
+T_F t3430 frames 6983
+T_GO t3431 peak 5.50 dir 0 mode 1 hand 1 btn 2 at (0 -3600 -0) ang 90.0 vel 0.00
+[RSQDG] hand 1 CAUGHT ExplosiveBarrel (60.0 kg)
+T_HP t3449 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3450 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3451 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3452 s21 pose[-0.2096 1.3311 -0.0546 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3453 s22 pose[-0.2000 1.3600 0.1269 30.00 0.00 0] btn 1 field(-7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3454 s23 pose[-0.2000 1.3600 0.1269 30.00 0.00 0] btn 1 field(-6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3455 s24 pose[-0.1830 1.4111 0.4480 30.00 0.00 0] btn 1 field(-6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3456 s25 pose[-0.1800 1.4200 0.5039 30.00 0.00 0] btn 1 field(-6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3457 s26 pose[-0.1800 1.4200 0.5039 30.00 0.00 0] btn 1 field(-6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3458 s27 pose[-0.1800 1.4200 0.3939 30.00 0.00 0] btn 1 field(-6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3459 s28 pose[-0.1800 1.4200 0.2917 30.00 0.00 0] btn 1 field(-6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3460 s29 pose[-0.1800 1.4200 0.2917 30.00 0.00 0] btn 1 field(-6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3461 s30 pose[-0.1800 1.4200 0.0214 30.00 0.00 0] btn 1 field(-6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3462 s31 pose[-0.1800 1.4200 -0.1357 30.00 0.00 0] btn 1 field(-6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3463 s32 pose[-0.1800 1.4200 -0.1357 30.00 0.00 0] btn 1 field(-6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3464 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3464 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3595.4 40.2) vel 0.00
+RSQTHROW RSQDGT t3465 hand 1 thrown read 5.53 leave 5.72
+[RSQDG] t3465 hand 1 released ExplosiveBarrel at 5.7 m/s (thrown; arm 5.7, body 0.0; hand 5.5, 1-tic peak 9.5), heading 0 deg off your facing, 0 deg up
+[RSQDG] t3465 hand 1 at punch speed (7.5 m/s >= 2.0): no reach for 0.75 s
+T_F t3465 frames 7055
+T_HP t3465 s34 pose[-0.1800 1.4200 -0.5757 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3465 s34 ExplosiveBarrel speed 5.56 u/t = 5.74 m/s (less the run 5.74 m/s) elev 8.0 heading 0.0 at (-6.1 -3580.8 15.1)
+T_HP t3466 s35 pose[-0.1800 1.4200 -0.5757 30.00 0.00 0] btn 0 field(-6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3467 s36 pose[-0.1800 1.4200 -0.7093 30.00 0.00 0] btn 0 field(-6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3468 s37 pose[-0.1800 1.4200 -0.7250 30.00 0.00 0] btn 0 field(-6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3469 s38 pose[-0.1800 1.4200 -0.7250 30.00 0.00 0] btn 0 field(-6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3470 s39 pose[-0.1805 1.4185 -0.7189 30.00 0.00 0] btn 0 field(-6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3471 s40 pose[-0.1811 1.4166 -0.7117 30.00 0.00 0] btn 0 field(-6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+[RSQDG] thrown ExplosiveBarrel went off (thrown 5.7, hit 6.2 m/s)
+T_LAND t3477 floor after 12 tics at (-6.1 -3516.5 0.0) dist 2.46 m (ahead 2.46 m)
+T_F t3500 frames 7127
+T_F t3535 frames 7199
+T_F t3570 frames 7271
+TEND

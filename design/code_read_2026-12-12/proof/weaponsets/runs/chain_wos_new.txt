@@ -1,0 +1,1 @@
+191028 chars of log -> /home/claude/proof/weaponsets/runs/wos_new.log

@@ -1,0 +1,508 @@
+Log started: 2026-12-12 13:03:33
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3, 22264 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bddmmaps.wad, 130 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdhordemodemaps.wad, 65 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdpsxmaps.wad, 42 lumps
+adding /home/claude/proof/old/RSQ_Controls.pk3, 8 lumps
+adding /home/claude/proof/old/RSQ_DistanceGrab.pk3, 88 lumps
+adding /home/claude/proof/old/RSQ_FnF.pk3, 143 lumps
+adding /home/claude/proof/old/RSQ_GlowInTheDark.pk3, 26 lumps
+adding /home/claude/proof/old/RSQ_Grapple.pk3, 35 lumps
+adding /home/claude/proof/old/RSQ_Graveyard.pk3, 24 lumps
+adding /home/claude/proof/old/RSQ_Grenade.pk3, 1722 lumps
+adding /home/claude/proof/old/RSQ_GunCards.pk3, 19259 lumps
+adding /home/claude/proof/old/RSQ_LaserSight.pk3, 9188 lumps
+adding /home/claude/proof/old/RSQ_Melee.pk3, 323 lumps
+adding /home/claude/proof/old/RSQ_Miniboss.pk3, 1135 lumps
+adding /home/claude/proof/old/RSQ_Monsters.pk3, 21663 lumps
+adding /home/claude/proof/old/RSQ_Optimization.pk3, 168 lumps
+adding /home/claude/proof/old/RSQ_PlayLog.pk3, 8 lumps
+adding /home/claude/proof/old/RSQ_Saber.pk3, 10569 lumps
+adding /home/claude/proof/old/RSQ_Score.pk3, 213 lumps
+adding /home/claude/proof/old/RSQ_ShieldSaw.pk3, 243 lumps
+adding /home/claude/proof/old/RSQ_SlowMo.pk3, 833 lumps
+adding /home/claude/proof/old/RSQ_TacticalRig.pk3, 149 lumps
+adding /home/claude/proof/old/RSQ_VisualRewards.pk3, 1318 lumps
+adding /home/claude/proof/old/RSQ_Wheel.pk3, 274 lumps
+adding /home/claude/proof/old/RSQ_Whip.pk3, 44 lumps
+adding /home/claude/proof/perf/perf_probe3.pk3, 2 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 4590:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 4735:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 9421:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 14948:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 22191:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 23519:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 23583:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 23659:
+Bad hex number: Al
+8 warnings while compiling RSQ_Optimization.pk3:zscript.txt
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 205:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 6164:
+Bad hex number: Al
+Attempt to get invalid state BBled1 from actor AlienBloodSplasher.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Missile from actor BDMummy.
+Attempt to get invalid state Crush from actor Actor.
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/eeevilll.dec" line 2213:
+Tried to define class 'Deh_Actor_153' more than once. Renaming class to 'Deh_Actor_153@1.00_brutal22test6.pk3@actors/enemies/wcs/eeevilll.dec'
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 134:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 603:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 664:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 723:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 839:
+Bad hex number: Al
+Attempt to get invalid state Missile from actor BrutalNightmareDemon.
+Script warning, "RSQ_Miniboss.pk3:zscript/champions/baseclass.txt" line 193:
+Accessing deprecated member variable bMISSILEMORE - deprecated since 4.13.0, Use missilechancemult property instead
+Script warning, "RSQ_Miniboss.pk3:zscript/champions/baseclass.txt" line 194:
+Accessing deprecated member variable bMISSILEEVENMORE - deprecated since 4.13.0, Use missilechancemult property instead
+Script warning, "RSQ_Score.pk3:zscript/rsscore/glossary.zs" line 63:
+Comparison between signed and unsigned value
+11 warnings while parsing scripts
+Undefined drop item class NormalWeaponStarter referenced from actor Doomer
+script parsing took 2629.28 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+DistX in slider decal Drops is unsupported
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+
+----------------------------------------
+TIP 49: If enabled, marines in trouble will spawn in place of blurspheres. Help them out and they'll assist you during your playthrough! Take good care of them - they pack a REAL punch in groups!
+----------------------------------------
+Degreelessness Mode ON 
+(Please tell me that's just for testing purposes...)
+T_HEIGHT t70: eye height unset, standing, head still 70 tics within 0.02 m at 1.600 m: Measure My Height
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Tactical Rig: eye height 1.60 m (rig scaled 99%)
+----------------------------------------
+MARK idle
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+MARK fight
+PERF spawned 61 monsters
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERF seg=0_idle_map01 n=210 mean=4.144 p50=4.046 p95=5.442 max=6.821 maxtic=208 | handlers mean=0.350 max=0.711 | actors=1076 liveMonsters=80
+PERF seg=0_idle_map01 worst5: 6.82 6.73 6.38 6.23 6.05
+PERF seg=0_idle_map01 buckets: maptime%3==0 4.123 (n70) | maptime%17==0 3.979 (n13) | time%35==0 4.166 (n6) | other 4.167 (n127)
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t332 11.27 ms: handlers 0.60, thinkers<100 8.12, STAT_DEFAULT(actors+mod thinkers) 1.91, after 0.64 | mod35=17 mod17=9 mod9=8 mod8=4 mod4=0 mod3=2
+PERFSPIKE seg=1_fight t333 11.96 ms: handlers 1.16, thinkers<100 9.33, STAT_DEFAULT(actors+mod thinkers) 1.05, after 0.41 | mod35=18 mod17=10 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=1_fight t334 10.15 ms: handlers 0.50, thinkers<100 8.28, STAT_DEFAULT(actors+mod thinkers) 1.02, after 0.35 | mod35=19 mod17=11 mod9=1 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=1_fight t349 10.83 ms: handlers 0.77, thinkers<100 6.71, STAT_DEFAULT(actors+mod thinkers) 2.77, after 0.58 | mod35=34 mod17=9 mod9=7 mod8=5 mod4=1 mod3=1
+----------------------------------------
+Holsters in the wrong place? Bring both hands to your chest.
+----------------------------------------
+T_TIP t350: the recentre tip shown (once ever)
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t350 9.54 ms: handlers 0.64, thinkers<100 7.23, STAT_DEFAULT(actors+mod thinkers) 1.24, after 0.43 | mod35=0 mod17=10 mod9=8 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=1_fight t380 10.44 ms: handlers 0.61, thinkers<100 7.34, STAT_DEFAULT(actors+mod thinkers) 1.88, after 0.61 | mod35=30 mod17=6 mod9=2 mod8=4 mod4=0 mod3=2
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t385 9.75 ms: handlers 0.69, thinkers<100 6.60, STAT_DEFAULT(actors+mod thinkers) 1.77, after 0.69 | mod35=0 mod17=11 mod9=7 mod8=1 mod4=1 mod3=1
+PERFSPIKE seg=1_fight t390 10.34 ms: handlers 0.54, thinkers<100 7.64, STAT_DEFAULT(actors+mod thinkers) 1.60, after 0.56 | mod35=5 mod17=16 mod9=3 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=1_fight t398 11.94 ms: handlers 0.84, thinkers<100 8.83, STAT_DEFAULT(actors+mod thinkers) 1.76, after 0.51 | mod35=13 mod17=7 mod9=2 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=1_fight t400 10.24 ms: handlers 0.60, thinkers<100 6.92, STAT_DEFAULT(actors+mod thinkers) 1.89, after 0.84 | mod35=15 mod17=9 mod9=4 mod8=0 mod4=0 mod3=1
+PERFSPIKE seg=1_fight t405 9.71 ms: handlers 0.59, thinkers<100 6.75, STAT_DEFAULT(actors+mod thinkers) 1.92, after 0.45 | mod35=20 mod17=14 mod9=0 mod8=5 mod4=1 mod3=0
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t433 9.54 ms: handlers 0.57, thinkers<100 4.36, STAT_DEFAULT(actors+mod thinkers) 4.15, after 0.46 | mod35=13 mod17=8 mod9=1 mod8=1 mod4=1 mod3=1
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t462 10.48 ms: handlers 0.54, thinkers<100 8.44, STAT_DEFAULT(actors+mod thinkers) 1.07, after 0.43 | mod35=7 mod17=3 mod9=3 mod8=6 mod4=2 mod3=0
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t495 9.38 ms: handlers 0.72, thinkers<100 7.44, STAT_DEFAULT(actors+mod thinkers) 0.89, after 0.33 | mod35=5 mod17=2 mod9=0 mod8=7 mod4=3 mod3=0
+PERFSPIKE seg=1_fight t523 10.39 ms: handlers 0.82, thinkers<100 7.34, STAT_DEFAULT(actors+mod thinkers) 1.65, after 0.58 | mod35=33 mod17=13 mod9=1 mod8=3 mod4=3 mod3=1
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t525 10.14 ms: handlers 0.66, thinkers<100 7.20, STAT_DEFAULT(actors+mod thinkers) 1.61, after 0.67 | mod35=0 mod17=15 mod9=3 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=1_fight t528 10.39 ms: handlers 0.79, thinkers<100 7.02, STAT_DEFAULT(actors+mod thinkers) 1.88, after 0.70 | mod35=3 mod17=1 mod9=6 mod8=0 mod4=0 mod3=0
+PERFSPIKE seg=1_fight t529 10.70 ms: handlers 0.86, thinkers<100 7.71, STAT_DEFAULT(actors+mod thinkers) 1.65, after 0.48 | mod35=4 mod17=2 mod9=7 mod8=1 mod4=1 mod3=1
+PERFSPIKE seg=1_fight t530 9.03 ms: handlers 0.37, thinkers<100 5.42, STAT_DEFAULT(actors+mod thinkers) 2.74, after 0.49 | mod35=5 mod17=3 mod9=8 mod8=2 mod4=2 mod3=2
+PERFSPIKE seg=1_fight t531 10.12 ms: handlers 0.77, thinkers<100 7.37, STAT_DEFAULT(actors+mod thinkers) 1.50, after 0.48 | mod35=6 mod17=4 mod9=0 mod8=3 mod4=3 mod3=0
+PERFSPIKE seg=1_fight t532 10.72 ms: handlers 0.85, thinkers<100 7.49, STAT_DEFAULT(actors+mod thinkers) 1.85, after 0.53 | mod35=7 mod17=5 mod9=1 mod8=4 mod4=0 mod3=1
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t577 11.09 ms: handlers 0.90, thinkers<100 8.41, STAT_DEFAULT(actors+mod thinkers) 1.40, after 0.38 | mod35=17 mod17=16 mod9=1 mod8=1 mod4=1 mod3=1
+PERFSPIKE seg=1_fight t588 10.08 ms: handlers 0.61, thinkers<100 5.94, STAT_DEFAULT(actors+mod thinkers) 1.33, after 2.19 | mod35=28 mod17=10 mod9=3 mod8=4 mod4=0 mod3=0
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t595 9.07 ms: handlers 0.63, thinkers<100 6.59, STAT_DEFAULT(actors+mod thinkers) 1.34, after 0.51 | mod35=0 mod17=0 mod9=1 mod8=3 mod4=3 mod3=1
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t666 9.23 ms: handlers 0.60, thinkers<100 7.18, STAT_DEFAULT(actors+mod thinkers) 0.99, after 0.46 | mod35=1 mod17=3 mod9=0 mod8=2 mod4=2 mod3=0
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t708 10.08 ms: handlers 0.75, thinkers<100 7.36, STAT_DEFAULT(actors+mod thinkers) 1.41, after 0.55 | mod35=8 mod17=11 mod9=6 mod8=4 mod4=0 mod3=0
+PERFSPIKE seg=1_fight t728 9.50 ms: handlers 0.78, thinkers<100 6.99, STAT_DEFAULT(actors+mod thinkers) 1.02, after 0.70 | mod35=28 mod17=14 mod9=8 mod8=0 mod4=0 mod3=2
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERFSPIKE seg=1_fight t736 9.84 ms: handlers 0.61, thinkers<100 7.24, STAT_DEFAULT(actors+mod thinkers) 1.20, after 0.79 | mod35=1 mod17=5 mod9=7 mod8=0 mod4=0 mod3=1
+----------------------------------------
+
+----------------------------------------
+PERFSPIKE seg=1_fight t942 9.60 ms: handlers 0.64, thinkers<100 7.81, STAT_DEFAULT(actors+mod thinkers) 0.85, after 0.31 | mod35=32 mod17=7 mod9=6 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=1_fight t957 10.03 ms: handlers 0.79, thinkers<100 7.62, STAT_DEFAULT(actors+mod thinkers) 1.16, after 0.47 | mod35=12 mod17=5 mod9=3 mod8=5 mod4=1 mod3=0
+MARK tier
+PERF seg=1_fight n=700 mean=6.943 p50=6.922 p95=8.842 max=11.956 maxtic=38 | handlers mean=0.542 max=2.532 | actors=1262 liveMonsters=55
+PERF seg=1_fight worst5: 11.96 11.94 11.27 11.09 10.83
+PERF seg=1_fight buckets: maptime%3==0 6.988 (n233) | maptime%17==0 6.672 (n41) | time%35==0 7.444 (n20) | other 6.917 (n428)
+PERF spawned 68 monsters
+PERF who: ready=Rifle offhand=None offhandattack=0 altattack=0 attack=0 bdkits=118
+PERFTIC seg=2a_tier_1to3 t1 5.151 ms (handlers 0.344)
+PERFTIC seg=2a_tier_1to3 t2 5.561 ms (handlers 0.349)
+PERFTIC seg=2a_tier_1to3 t3 5.704 ms (handlers 0.366)
+PERFTIC seg=2a_tier_1to3 t4 5.171 ms (handlers 0.367)
+PERFTIC seg=2a_tier_1to3 t5 5.205 ms (handlers 0.312)
+PERFTIC seg=2a_tier_1to3 t6 5.956 ms (handlers 0.390)
+PERFTIC seg=2a_tier_1to3 t7 5.942 ms (handlers 0.363)
+PERFSPIKE seg=2a_tier_1to3 t1072 12.01 ms: handlers 0.39, thinkers<100 9.69, STAT_DEFAULT(actors+mod thinkers) 1.28, after 0.66 | mod35=22 mod17=1 mod9=1 mod8=0 mod4=0 mod3=1
+PERFTIC seg=2a_tier_1to3 t8 12.014 ms (handlers 0.391)
+PERFTIC seg=2a_tier_1to3 t9 5.957 ms (handlers 0.338)
+PERFTIC seg=2a_tier_1to3 t10 5.697 ms (handlers 0.294)
+PERFTIC seg=2a_tier_1to3 t11 6.401 ms (handlers 0.411)
+PERFTIC seg=2a_tier_1to3 t12 6.227 ms (handlers 0.349)
+PERFTIC seg=2a_tier_1to3 t13 6.752 ms (handlers 0.399)
+PERFTIC seg=2a_tier_1to3 t14 5.891 ms (handlers 0.326)
+PERFTIC seg=2a_tier_1to3 t15 5.491 ms (handlers 0.337)
+PERFTIC seg=2a_tier_1to3 t16 5.117 ms (handlers 0.257)
+PERFTIC seg=2a_tier_1to3 t17 5.004 ms (handlers 0.306)
+PERFTIC seg=2a_tier_1to3 t18 5.384 ms (handlers 0.284)
+PERFTIC seg=2a_tier_1to3 t19 5.059 ms (handlers 0.291)
+PERFTIC seg=2a_tier_1to3 t20 5.883 ms (handlers 0.350)
+PERFTIC seg=2a_tier_1to3 t21 5.442 ms (handlers 0.338)
+PERFTIC seg=2a_tier_1to3 t22 5.718 ms (handlers 0.276)
+PERFTIC seg=2a_tier_1to3 t23 5.060 ms (handlers 0.294)
+PERFTIC seg=2a_tier_1to3 t24 5.497 ms (handlers 0.353)
+PERF seg=2a_tier_1to3 n=140 mean=5.815 p50=5.641 p95=6.967 max=12.014 maxtic=7 | handlers mean=0.342 max=0.465 | actors=1818 liveMonsters=113
+PERF seg=2a_tier_1to3 worst5: 12.01 7.87 7.83 7.75 7.57
+PERF seg=2a_tier_1to3 buckets: maptime%3==0 5.772 (n47) | maptime%17==0 5.758 (n8) | time%35==0 5.783 (n4) | other 5.831 (n86)
+PERFTIC seg=2b_tier_3to1 t1 5.278 ms (handlers 0.358)
+PERFTIC seg=2b_tier_3to1 t2 5.599 ms (handlers 0.378)
+PERFTIC seg=2b_tier_3to1 t3 5.752 ms (handlers 0.401)
+PERFSPIKE seg=2b_tier_3to1 t1208 9.25 ms: handlers 0.29, thinkers<100 7.18, STAT_DEFAULT(actors+mod thinkers) 1.05, after 0.74 | mod35=18 mod17=1 mod9=2 mod8=0 mod4=0 mod3=2
+PERFTIC seg=2b_tier_3to1 t4 9.252 ms (handlers 0.288)
+PERFTIC seg=2b_tier_3to1 t5 7.239 ms (handlers 0.453)
+PERFTIC seg=2b_tier_3to1 t6 8.675 ms (handlers 0.400)
+PERFTIC seg=2b_tier_3to1 t7 6.508 ms (handlers 0.327)
+PERFTIC seg=2b_tier_3to1 t8 7.005 ms (handlers 0.377)
+PERFTIC seg=2b_tier_3to1 t9 5.889 ms (handlers 0.310)
+PERFTIC seg=2b_tier_3to1 t10 5.360 ms (handlers 0.323)
+PERFTIC seg=2b_tier_3to1 t11 5.509 ms (handlers 0.314)
+PERFTIC seg=2b_tier_3to1 t12 5.985 ms (handlers 0.320)
+PERFTIC seg=2b_tier_3to1 t13 6.034 ms (handlers 0.394)
+PERFTIC seg=2b_tier_3to1 t14 5.889 ms (handlers 0.379)
+PERFTIC seg=2b_tier_3to1 t15 5.300 ms (handlers 0.314)
+PERFTIC seg=2b_tier_3to1 t16 5.351 ms (handlers 0.302)
+PERFTIC seg=2b_tier_3to1 t17 6.276 ms (handlers 0.555)
+PERFTIC seg=2b_tier_3to1 t18 5.638 ms (handlers 0.382)
+PERFTIC seg=2b_tier_3to1 t19 5.071 ms (handlers 0.377)
+PERFTIC seg=2b_tier_3to1 t20 5.845 ms (handlers 0.425)
+PERFTIC seg=2b_tier_3to1 t21 6.552 ms (handlers 0.351)
+PERFTIC seg=2b_tier_3to1 t22 7.881 ms (handlers 0.398)
+PERFTIC seg=2b_tier_3to1 t23 5.819 ms (handlers 0.399)
+PERFTIC seg=2b_tier_3to1 t24 4.526 ms (handlers 0.270)
+PERF seg=2b_tier_3to1 n=140 mean=5.379 p50=5.238 p95=6.887 max=9.252 maxtic=3 | handlers mean=0.350 max=0.555 | actors=1770 liveMonsters=113
+PERF seg=2b_tier_3to1 worst5: 9.25 8.68 7.88 7.47 7.24
+PERF seg=2b_tier_3to1 buckets: maptime%3==0 5.343 (n47) | maptime%17==0 5.304 (n9) | time%35==0 5.294 (n4) | other 5.407 (n84)
+MARK slowmo
+PERF seg=2c_no_change_control n=140 mean=5.183 p50=5.121 p95=6.431 max=8.721 maxtic=108 | handlers mean=0.340 max=0.912 | actors=1756 liveMonsters=114
+PERF seg=2c_no_change_control worst5: 8.72 7.15 7.09 6.87 6.65
+PERF seg=2c_no_change_control buckets: maptime%3==0 5.209 (n46) | maptime%17==0 5.077 (n8) | time%35==0 5.460 (n4) | other 5.167 (n87)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 589 actors slowed, adrenaline 0
+PERFSPIKE seg=3_slowmo t1506 9.36 ms: handlers 0.59, thinkers<100 7.56, STAT_DEFAULT(actors+mod thinkers) 0.79, after 0.41 | mod35=1 mod17=10 mod9=3 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1507 9.42 ms: handlers 1.44, thinkers<100 6.95, STAT_DEFAULT(actors+mod thinkers) 0.70, after 0.34 | mod35=2 mod17=11 mod9=4 mod8=3 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t1508 10.25 ms: handlers 0.63, thinkers<100 8.47, STAT_DEFAULT(actors+mod thinkers) 0.75, after 0.41 | mod35=3 mod17=12 mod9=5 mod8=4 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t1511 9.14 ms: handlers 0.53, thinkers<100 6.25, STAT_DEFAULT(actors+mod thinkers) 0.76, after 1.61 | mod35=6 mod17=15 mod9=8 mod8=7 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1512 9.28 ms: handlers 0.61, thinkers<100 7.05, STAT_DEFAULT(actors+mod thinkers) 0.81, after 0.81 | mod35=7 mod17=16 mod9=0 mod8=0 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t1516 9.15 ms: handlers 0.56, thinkers<100 7.45, STAT_DEFAULT(actors+mod thinkers) 0.79, after 0.35 | mod35=11 mod17=3 mod9=4 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1518 9.36 ms: handlers 0.55, thinkers<100 7.30, STAT_DEFAULT(actors+mod thinkers) 1.12, after 0.38 | mod35=13 mod17=5 mod9=6 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1523 9.80 ms: handlers 0.57, thinkers<100 7.01, STAT_DEFAULT(actors+mod thinkers) 0.74, after 1.48 | mod35=18 mod17=10 mod9=2 mod8=3 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1526 9.08 ms: handlers 0.61, thinkers<100 6.95, STAT_DEFAULT(actors+mod thinkers) 1.14, after 0.38 | mod35=21 mod17=13 mod9=5 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t1527 9.73 ms: handlers 0.67, thinkers<100 7.79, STAT_DEFAULT(actors+mod thinkers) 0.84, after 0.42 | mod35=22 mod17=14 mod9=6 mod8=7 mod4=3 mod3=0
+PERFSPIKE seg=3_slowmo t1530 10.68 ms: handlers 0.61, thinkers<100 8.40, STAT_DEFAULT(actors+mod thinkers) 1.13, after 0.55 | mod35=25 mod17=0 mod9=0 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1535 10.60 ms: handlers 0.59, thinkers<100 7.47, STAT_DEFAULT(actors+mod thinkers) 0.95, after 1.59 | mod35=30 mod17=5 mod9=5 mod8=7 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1540 9.47 ms: handlers 0.60, thinkers<100 7.58, STAT_DEFAULT(actors+mod thinkers) 0.82, after 0.47 | mod35=0 mod17=10 mod9=1 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1542 9.52 ms: handlers 0.62, thinkers<100 7.25, STAT_DEFAULT(actors+mod thinkers) 1.22, after 0.43 | mod35=2 mod17=12 mod9=3 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1547 11.01 ms: handlers 0.57, thinkers<100 8.18, STAT_DEFAULT(actors+mod thinkers) 0.89, after 1.37 | mod35=7 mod17=0 mod9=8 mod8=3 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1562 9.48 ms: handlers 0.56, thinkers<100 7.31, STAT_DEFAULT(actors+mod thinkers) 1.19, after 0.43 | mod35=22 mod17=15 mod9=5 mod8=2 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t1564 9.22 ms: handlers 0.52, thinkers<100 7.42, STAT_DEFAULT(actors+mod thinkers) 0.87, after 0.40 | mod35=24 mod17=0 mod9=7 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1566 9.07 ms: handlers 0.60, thinkers<100 6.67, STAT_DEFAULT(actors+mod thinkers) 1.22, after 0.58 | mod35=26 mod17=2 mod9=0 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1570 9.10 ms: handlers 0.62, thinkers<100 6.94, STAT_DEFAULT(actors+mod thinkers) 1.09, after 0.45 | mod35=30 mod17=6 mod9=4 mod8=2 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t1571 9.53 ms: handlers 0.61, thinkers<100 7.50, STAT_DEFAULT(actors+mod thinkers) 0.98, after 0.44 | mod35=31 mod17=7 mod9=5 mod8=3 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1575 9.85 ms: handlers 0.55, thinkers<100 7.65, STAT_DEFAULT(actors+mod thinkers) 1.07, after 0.58 | mod35=0 mod17=11 mod9=0 mod8=7 mod4=3 mod3=0
+PERFSPIKE seg=3_slowmo t1579 9.52 ms: handlers 0.50, thinkers<100 6.23, STAT_DEFAULT(actors+mod thinkers) 1.36, after 1.43 | mod35=4 mod17=15 mod9=4 mod8=3 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t1582 9.15 ms: handlers 0.48, thinkers<100 6.91, STAT_DEFAULT(actors+mod thinkers) 1.06, after 0.71 | mod35=7 mod17=1 mod9=7 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t1598 9.33 ms: handlers 0.53, thinkers<100 7.41, STAT_DEFAULT(actors+mod thinkers) 0.96, after 0.43 | mod35=23 mod17=0 mod9=5 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t1599 9.75 ms: handlers 0.54, thinkers<100 6.86, STAT_DEFAULT(actors+mod thinkers) 0.80, after 1.55 | mod35=24 mod17=1 mod9=6 mod8=7 mod4=3 mod3=0
+PERFSPIKE seg=3_slowmo t1615 10.17 ms: handlers 0.54, thinkers<100 8.33, STAT_DEFAULT(actors+mod thinkers) 0.94, after 0.36 | mod35=5 mod17=0 mod9=4 mod8=7 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t1616 9.13 ms: handlers 0.63, thinkers<100 6.90, STAT_DEFAULT(actors+mod thinkers) 0.95, after 0.65 | mod35=6 mod17=1 mod9=5 mod8=0 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t1618 9.03 ms: handlers 0.60, thinkers<100 6.91, STAT_DEFAULT(actors+mod thinkers) 1.14, after 0.38 | mod35=8 mod17=3 mod9=7 mod8=2 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t1619 9.08 ms: handlers 0.50, thinkers<100 7.12, STAT_DEFAULT(actors+mod thinkers) 0.91, after 0.56 | mod35=9 mod17=4 mod9=8 mod8=3 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1620 9.68 ms: handlers 0.73, thinkers<100 7.36, STAT_DEFAULT(actors+mod thinkers) 0.95, after 0.63 | mod35=10 mod17=5 mod9=0 mod8=4 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t1621 9.01 ms: handlers 0.93, thinkers<100 6.69, STAT_DEFAULT(actors+mod thinkers) 1.02, after 0.38 | mod35=11 mod17=6 mod9=1 mod8=5 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t1622 9.72 ms: handlers 0.59, thinkers<100 7.19, STAT_DEFAULT(actors+mod thinkers) 1.43, after 0.50 | mod35=12 mod17=7 mod9=2 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t1623 10.26 ms: handlers 0.51, thinkers<100 7.59, STAT_DEFAULT(actors+mod thinkers) 1.54, after 0.62 | mod35=13 mod17=8 mod9=3 mod8=7 mod4=3 mod3=0
+PERFSPIKE seg=3_slowmo t1624 11.50 ms: handlers 0.67, thinkers<100 9.04, STAT_DEFAULT(actors+mod thinkers) 1.08, after 0.71 | mod35=14 mod17=9 mod9=4 mod8=0 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1625 10.04 ms: handlers 0.67, thinkers<100 7.62, STAT_DEFAULT(actors+mod thinkers) 1.31, after 0.44 | mod35=15 mod17=10 mod9=5 mod8=1 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t1629 10.75 ms: handlers 0.66, thinkers<100 6.98, STAT_DEFAULT(actors+mod thinkers) 1.13, after 1.98 | mod35=19 mod17=14 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1634 10.93 ms: handlers 0.89, thinkers<100 8.34, STAT_DEFAULT(actors+mod thinkers) 1.34, after 0.36 | mod35=24 mod17=2 mod9=5 mod8=2 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t1641 9.96 ms: handlers 0.63, thinkers<100 6.59, STAT_DEFAULT(actors+mod thinkers) 1.05, after 1.69 | mod35=31 mod17=9 mod9=3 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1689 9.58 ms: handlers 0.54, thinkers<100 7.02, STAT_DEFAULT(actors+mod thinkers) 0.75, after 1.26 | mod35=9 mod17=6 mod9=6 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1697 10.84 ms: handlers 0.48, thinkers<100 8.71, STAT_DEFAULT(actors+mod thinkers) 0.97, after 0.69 | mod35=17 mod17=14 mod9=5 mod8=1 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t1698 9.34 ms: handlers 0.57, thinkers<100 7.31, STAT_DEFAULT(actors+mod thinkers) 1.13, after 0.33 | mod35=18 mod17=15 mod9=6 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1700 9.09 ms: handlers 0.55, thinkers<100 7.37, STAT_DEFAULT(actors+mod thinkers) 0.84, after 0.32 | mod35=20 mod17=0 mod9=8 mod8=4 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t1701 9.80 ms: handlers 0.51, thinkers<100 6.61, STAT_DEFAULT(actors+mod thinkers) 0.87, after 1.80 | mod35=21 mod17=1 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1710 9.75 ms: handlers 0.61, thinkers<100 7.57, STAT_DEFAULT(actors+mod thinkers) 1.09, after 0.49 | mod35=30 mod17=10 mod9=0 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1717 11.21 ms: handlers 0.62, thinkers<100 9.35, STAT_DEFAULT(actors+mod thinkers) 0.94, after 0.30 | mod35=2 mod17=0 mod9=7 mod8=5 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t1718 9.46 ms: handlers 0.63, thinkers<100 7.19, STAT_DEFAULT(actors+mod thinkers) 1.30, after 0.33 | mod35=3 mod17=1 mod9=8 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t1722 9.33 ms: handlers 0.59, thinkers<100 7.26, STAT_DEFAULT(actors+mod thinkers) 1.13, after 0.36 | mod35=7 mod17=5 mod9=3 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1729 9.54 ms: handlers 0.57, thinkers<100 7.45, STAT_DEFAULT(actors+mod thinkers) 0.99, after 0.53 | mod35=14 mod17=12 mod9=1 mod8=1 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t1732 9.28 ms: handlers 0.50, thinkers<100 7.34, STAT_DEFAULT(actors+mod thinkers) 0.99, after 0.45 | mod35=17 mod17=15 mod9=4 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1733 9.58 ms: handlers 0.52, thinkers<100 7.67, STAT_DEFAULT(actors+mod thinkers) 1.04, after 0.36 | mod35=18 mod17=16 mod9=5 mod8=5 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t1734 10.62 ms: handlers 0.66, thinkers<100 8.47, STAT_DEFAULT(actors+mod thinkers) 1.06, after 0.44 | mod35=19 mod17=0 mod9=6 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1737 11.19 ms: handlers 0.48, thinkers<100 6.38, STAT_DEFAULT(actors+mod thinkers) 0.99, after 3.34 | mod35=22 mod17=3 mod9=0 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1770 10.33 ms: handlers 0.55, thinkers<100 8.14, STAT_DEFAULT(actors+mod thinkers) 1.12, after 0.52 | mod35=20 mod17=2 mod9=6 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1771 9.08 ms: handlers 0.54, thinkers<100 7.01, STAT_DEFAULT(actors+mod thinkers) 1.04, after 0.49 | mod35=21 mod17=3 mod9=7 mod8=3 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t1773 10.64 ms: handlers 0.57, thinkers<100 6.95, STAT_DEFAULT(actors+mod thinkers) 1.15, after 1.97 | mod35=23 mod17=5 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1775 10.01 ms: handlers 0.65, thinkers<100 8.01, STAT_DEFAULT(actors+mod thinkers) 0.87, after 0.48 | mod35=25 mod17=7 mod9=2 mod8=7 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1777 9.78 ms: handlers 0.69, thinkers<100 7.76, STAT_DEFAULT(actors+mod thinkers) 0.85, after 0.48 | mod35=27 mod17=9 mod9=4 mod8=1 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t1781 9.04 ms: handlers 0.49, thinkers<100 6.94, STAT_DEFAULT(actors+mod thinkers) 1.18, after 0.44 | mod35=31 mod17=13 mod9=8 mod8=5 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t1782 9.78 ms: handlers 0.69, thinkers<100 7.31, STAT_DEFAULT(actors+mod thinkers) 1.15, after 0.63 | mod35=32 mod17=14 mod9=0 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1783 11.04 ms: handlers 0.59, thinkers<100 9.08, STAT_DEFAULT(actors+mod thinkers) 0.90, after 0.46 | mod35=33 mod17=15 mod9=1 mod8=7 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t1785 11.36 ms: handlers 0.59, thinkers<100 8.19, STAT_DEFAULT(actors+mod thinkers) 0.97, after 1.62 | mod35=0 mod17=0 mod9=3 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1786 10.28 ms: handlers 0.54, thinkers<100 8.04, STAT_DEFAULT(actors+mod thinkers) 1.23, after 0.46 | mod35=1 mod17=1 mod9=4 mod8=2 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t1787 9.97 ms: handlers 0.60, thinkers<100 7.90, STAT_DEFAULT(actors+mod thinkers) 1.02, after 0.45 | mod35=2 mod17=2 mod9=5 mod8=3 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t1789 9.52 ms: handlers 0.52, thinkers<100 7.50, STAT_DEFAULT(actors+mod thinkers) 1.07, after 0.43 | mod35=4 mod17=4 mod9=7 mod8=5 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t1794 9.84 ms: handlers 0.65, thinkers<100 7.25, STAT_DEFAULT(actors+mod thinkers) 1.53, after 0.41 | mod35=9 mod17=9 mod9=3 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1797 9.54 ms: handlers 0.49, thinkers<100 6.41, STAT_DEFAULT(actors+mod thinkers) 1.05, after 1.59 | mod35=12 mod17=12 mod9=6 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1800 9.15 ms: handlers 0.58, thinkers<100 6.50, STAT_DEFAULT(actors+mod thinkers) 1.13, after 0.94 | mod35=15 mod17=15 mod9=0 mod8=0 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t1801 9.71 ms: handlers 1.43, thinkers<100 6.65, STAT_DEFAULT(actors+mod thinkers) 1.21, after 0.42 | mod35=16 mod17=16 mod9=1 mod8=1 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t1802 9.99 ms: handlers 0.53, thinkers<100 8.07, STAT_DEFAULT(actors+mod thinkers) 1.01, after 0.38 | mod35=17 mod17=0 mod9=2 mod8=2 mod4=2 mod3=2
+PERF spawned 8 monsters
+You got the pistol! (slot 2)
+PERFSPIKE seg=3_slowmo t1806 9.03 ms: handlers 0.57, thinkers<100 6.91, STAT_DEFAULT(actors+mod thinkers) 1.12, after 0.43 | mod35=21 mod17=4 mod9=6 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1819 9.92 ms: handlers 0.51, thinkers<100 8.09, STAT_DEFAULT(actors+mod thinkers) 0.94, after 0.38 | mod35=34 mod17=0 mod9=1 mod8=3 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t1833 9.00 ms: handlers 0.60, thinkers<100 6.08, STAT_DEFAULT(actors+mod thinkers) 0.81, after 1.51 | mod35=13 mod17=14 mod9=6 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1866 9.72 ms: handlers 0.71, thinkers<100 6.63, STAT_DEFAULT(actors+mod thinkers) 2.01, after 0.37 | mod35=11 mod17=13 mod9=3 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1876 9.02 ms: handlers 0.50, thinkers<100 7.33, STAT_DEFAULT(actors+mod thinkers) 0.84, after 0.36 | mod35=21 mod17=6 mod9=4 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1880 9.10 ms: handlers 0.53, thinkers<100 7.18, STAT_DEFAULT(actors+mod thinkers) 0.82, after 0.57 | mod35=25 mod17=10 mod9=8 mod8=0 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t1881 9.65 ms: handlers 0.55, thinkers<100 6.66, STAT_DEFAULT(actors+mod thinkers) 0.79, after 1.65 | mod35=26 mod17=11 mod9=0 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1882 9.13 ms: handlers 0.62, thinkers<100 7.08, STAT_DEFAULT(actors+mod thinkers) 1.07, after 0.35 | mod35=27 mod17=12 mod9=1 mod8=2 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t1888 9.05 ms: handlers 0.59, thinkers<100 6.95, STAT_DEFAULT(actors+mod thinkers) 0.87, after 0.64 | mod35=33 mod17=1 mod9=7 mod8=0 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1912 9.12 ms: handlers 0.58, thinkers<100 7.22, STAT_DEFAULT(actors+mod thinkers) 0.84, after 0.49 | mod35=22 mod17=8 mod9=4 mod8=0 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t1917 10.40 ms: handlers 0.68, thinkers<100 7.06, STAT_DEFAULT(actors+mod thinkers) 0.91, after 1.75 | mod35=27 mod17=13 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1929 9.95 ms: handlers 0.61, thinkers<100 6.89, STAT_DEFAULT(actors+mod thinkers) 0.94, after 1.52 | mod35=4 mod17=8 mod9=3 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1938 9.60 ms: handlers 0.51, thinkers<100 7.71, STAT_DEFAULT(actors+mod thinkers) 1.05, after 0.33 | mod35=13 mod17=0 mod9=3 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t1941 9.56 ms: handlers 0.54, thinkers<100 6.53, STAT_DEFAULT(actors+mod thinkers) 0.95, after 1.54 | mod35=16 mod17=3 mod9=6 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1942 9.27 ms: handlers 0.66, thinkers<100 7.13, STAT_DEFAULT(actors+mod thinkers) 1.17, after 0.31 | mod35=17 mod17=4 mod9=7 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t1977 10.18 ms: handlers 0.58, thinkers<100 7.26, STAT_DEFAULT(actors+mod thinkers) 0.89, after 1.45 | mod35=17 mod17=5 mod9=6 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1982 9.33 ms: handlers 0.62, thinkers<100 7.21, STAT_DEFAULT(actors+mod thinkers) 1.19, after 0.31 | mod35=22 mod17=10 mod9=2 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t1989 10.67 ms: handlers 0.53, thinkers<100 7.68, STAT_DEFAULT(actors+mod thinkers) 0.82, after 1.64 | mod35=29 mod17=0 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t1990 9.55 ms: handlers 0.71, thinkers<100 7.38, STAT_DEFAULT(actors+mod thinkers) 1.17, after 0.28 | mod35=30 mod17=1 mod9=1 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t1996 9.42 ms: handlers 0.57, thinkers<100 7.74, STAT_DEFAULT(actors+mod thinkers) 0.84, after 0.28 | mod35=1 mod17=7 mod9=7 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t2033 9.28 ms: handlers 0.46, thinkers<100 6.68, STAT_DEFAULT(actors+mod thinkers) 1.89, after 0.25 | mod35=3 mod17=10 mod9=8 mod8=1 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t2034 9.44 ms: handlers 0.56, thinkers<100 7.50, STAT_DEFAULT(actors+mod thinkers) 0.93, after 0.46 | mod35=4 mod17=11 mod9=0 mod8=2 mod4=2 mod3=0
+You got the Assault Rifle! (slot 4)
+You got the Assault Rifle! (slot 4)
+PERFSPIKE seg=3_slowmo t2079 9.12 ms: handlers 0.57, thinkers<100 7.25, STAT_DEFAULT(actors+mod thinkers) 0.79, after 0.51 | mod35=14 mod17=5 mod9=0 mod8=7 mod4=3 mod3=0
+You got the Assault Rifle! (slot 4)
+PERF spawned 18 monsters
+PERFSPIKE seg=3_slowmo t2124 9.53 ms: handlers 0.59, thinkers<100 7.64, STAT_DEFAULT(actors+mod thinkers) 0.82, after 0.48 | mod35=24 mod17=16 mod9=0 mod8=4 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t2143 9.82 ms: handlers 0.59, thinkers<100 8.15, STAT_DEFAULT(actors+mod thinkers) 0.86, after 0.22 | mod35=8 mod17=1 mod9=1 mod8=7 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t2145 9.22 ms: handlers 0.50, thinkers<100 6.53, STAT_DEFAULT(actors+mod thinkers) 0.89, after 1.29 | mod35=10 mod17=3 mod9=3 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2159 9.10 ms: handlers 0.54, thinkers<100 7.54, STAT_DEFAULT(actors+mod thinkers) 0.75, after 0.27 | mod35=24 mod17=0 mod9=8 mod8=7 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t2169 9.54 ms: handlers 0.55, thinkers<100 6.56, STAT_DEFAULT(actors+mod thinkers) 0.92, after 1.50 | mod35=34 mod17=10 mod9=0 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2181 9.11 ms: handlers 0.63, thinkers<100 6.03, STAT_DEFAULT(actors+mod thinkers) 0.96, after 1.49 | mod35=11 mod17=5 mod9=3 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2193 9.68 ms: handlers 0.60, thinkers<100 6.87, STAT_DEFAULT(actors+mod thinkers) 0.84, after 1.37 | mod35=23 mod17=0 mod9=6 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2205 9.10 ms: handlers 0.60, thinkers<100 6.00, STAT_DEFAULT(actors+mod thinkers) 0.89, after 1.61 | mod35=0 mod17=12 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2227 9.26 ms: handlers 0.63, thinkers<100 7.62, STAT_DEFAULT(actors+mod thinkers) 0.75, after 0.26 | mod35=22 mod17=0 mod9=4 mod8=3 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t2244 9.91 ms: handlers 0.57, thinkers<100 8.37, STAT_DEFAULT(actors+mod thinkers) 0.74, after 0.24 | mod35=4 mod17=0 mod9=3 mod8=4 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t2306 9.20 ms: handlers 0.60, thinkers<100 7.23, STAT_DEFAULT(actors+mod thinkers) 1.10, after 0.26 | mod35=31 mod17=11 mod9=2 mod8=2 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2309 9.89 ms: handlers 0.48, thinkers<100 7.58, STAT_DEFAULT(actors+mod thinkers) 1.54, after 0.29 | mod35=34 mod17=14 mod9=5 mod8=5 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t2324 9.66 ms: handlers 0.54, thinkers<100 6.72, STAT_DEFAULT(actors+mod thinkers) 1.00, after 1.40 | mod35=14 mod17=12 mod9=2 mod8=4 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t2326 9.13 ms: handlers 0.43, thinkers<100 7.15, STAT_DEFAULT(actors+mod thinkers) 1.27, after 0.27 | mod35=16 mod17=14 mod9=4 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2343 10.23 ms: handlers 0.68, thinkers<100 8.29, STAT_DEFAULT(actors+mod thinkers) 1.00, after 0.26 | mod35=33 mod17=14 mod9=3 mod8=7 mod4=3 mod3=0
+PERFSPIKE seg=3_slowmo t2346 9.16 ms: handlers 0.46, thinkers<100 7.53, STAT_DEFAULT(actors+mod thinkers) 0.90, after 0.27 | mod35=1 mod17=0 mod9=6 mod8=2 mod4=2 mod3=0
+PERF spawned 9 monsters
+PERFSPIKE seg=3_slowmo t2438 9.01 ms: handlers 0.48, thinkers<100 6.94, STAT_DEFAULT(actors+mod thinkers) 1.14, after 0.44 | mod35=23 mod17=7 mod9=8 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2465 9.74 ms: handlers 0.51, thinkers<100 7.75, STAT_DEFAULT(actors+mod thinkers) 1.05, after 0.44 | mod35=15 mod17=0 mod9=8 mod8=1 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t2470 9.13 ms: handlers 0.53, thinkers<100 6.95, STAT_DEFAULT(actors+mod thinkers) 1.19, after 0.46 | mod35=20 mod17=5 mod9=4 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2476 9.02 ms: handlers 0.99, thinkers<100 6.54, STAT_DEFAULT(actors+mod thinkers) 1.04, after 0.45 | mod35=26 mod17=11 mod9=1 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t2477 9.43 ms: handlers 0.53, thinkers<100 6.47, STAT_DEFAULT(actors+mod thinkers) 2.01, after 0.42 | mod35=27 mod17=12 mod9=2 mod8=5 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t2482 9.62 ms: handlers 0.55, thinkers<100 7.56, STAT_DEFAULT(actors+mod thinkers) 1.09, after 0.42 | mod35=32 mod17=0 mod9=7 mod8=2 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2486 10.07 ms: handlers 0.57, thinkers<100 7.81, STAT_DEFAULT(actors+mod thinkers) 1.23, after 0.45 | mod35=1 mod17=4 mod9=2 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2487 11.00 ms: handlers 0.57, thinkers<100 8.89, STAT_DEFAULT(actors+mod thinkers) 1.07, after 0.47 | mod35=2 mod17=5 mod9=3 mod8=7 mod4=3 mod3=0
+PERFSPIKE seg=3_slowmo t2490 9.47 ms: handlers 0.49, thinkers<100 7.21, STAT_DEFAULT(actors+mod thinkers) 1.32, after 0.44 | mod35=5 mod17=8 mod9=6 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t2493 10.09 ms: handlers 0.51, thinkers<100 7.95, STAT_DEFAULT(actors+mod thinkers) 1.05, after 0.59 | mod35=8 mod17=11 mod9=0 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2495 9.31 ms: handlers 0.57, thinkers<100 7.34, STAT_DEFAULT(actors+mod thinkers) 0.99, after 0.41 | mod35=10 mod17=13 mod9=2 mod8=7 mod4=3 mod3=2
+PERFSPIKE seg=3_slowmo t2498 9.39 ms: handlers 0.72, thinkers<100 7.06, STAT_DEFAULT(actors+mod thinkers) 1.17, after 0.43 | mod35=13 mod17=16 mod9=5 mod8=2 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2499 10.89 ms: handlers 0.60, thinkers<100 8.84, STAT_DEFAULT(actors+mod thinkers) 1.01, after 0.43 | mod35=14 mod17=0 mod9=6 mod8=3 mod4=3 mod3=0
+PERFSPIKE seg=3_slowmo t2516 9.02 ms: handlers 0.55, thinkers<100 6.98, STAT_DEFAULT(actors+mod thinkers) 0.98, after 0.52 | mod35=31 mod17=0 mod9=5 mod8=4 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t2533 10.51 ms: handlers 0.54, thinkers<100 8.30, STAT_DEFAULT(actors+mod thinkers) 1.14, after 0.52 | mod35=13 mod17=0 mod9=4 mod8=5 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t2534 9.18 ms: handlers 0.55, thinkers<100 6.95, STAT_DEFAULT(actors+mod thinkers) 1.17, after 0.51 | mod35=14 mod17=1 mod9=5 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2538 11.18 ms: handlers 0.83, thinkers<100 7.55, STAT_DEFAULT(actors+mod thinkers) 1.59, after 1.20 | mod35=18 mod17=5 mod9=0 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t2550 9.93 ms: handlers 0.63, thinkers<100 7.64, STAT_DEFAULT(actors+mod thinkers) 1.16, after 0.51 | mod35=30 mod17=0 mod9=3 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t2561 9.64 ms: handlers 1.10, thinkers<100 7.17, STAT_DEFAULT(actors+mod thinkers) 0.95, after 0.43 | mod35=6 mod17=11 mod9=5 mod8=1 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t2570 9.28 ms: handlers 0.79, thinkers<100 7.03, STAT_DEFAULT(actors+mod thinkers) 1.00, after 0.46 | mod35=15 mod17=3 mod9=5 mod8=2 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2599 9.28 ms: handlers 1.46, thinkers<100 6.38, STAT_DEFAULT(actors+mod thinkers) 0.91, after 0.54 | mod35=9 mod17=15 mod9=7 mod8=7 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t2601 11.08 ms: handlers 0.84, thinkers<100 8.36, STAT_DEFAULT(actors+mod thinkers) 1.31, after 0.57 | mod35=11 mod17=0 mod9=0 mod8=1 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2610 9.84 ms: handlers 0.59, thinkers<100 7.41, STAT_DEFAULT(actors+mod thinkers) 1.26, after 0.60 | mod35=20 mod17=9 mod9=0 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t2613 9.35 ms: handlers 0.65, thinkers<100 7.32, STAT_DEFAULT(actors+mod thinkers) 0.98, after 0.40 | mod35=23 mod17=12 mod9=3 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2618 10.84 ms: handlers 0.41, thinkers<100 9.10, STAT_DEFAULT(actors+mod thinkers) 0.94, after 0.39 | mod35=28 mod17=0 mod9=8 mod8=2 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2622 10.27 ms: handlers 0.69, thinkers<100 7.88, STAT_DEFAULT(actors+mod thinkers) 1.25, after 0.46 | mod35=32 mod17=4 mod9=3 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t2626 9.23 ms: handlers 0.50, thinkers<100 7.21, STAT_DEFAULT(actors+mod thinkers) 1.08, after 0.43 | mod35=1 mod17=8 mod9=7 mod8=2 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2632 9.11 ms: handlers 0.47, thinkers<100 6.90, STAT_DEFAULT(actors+mod thinkers) 0.99, after 0.74 | mod35=7 mod17=14 mod9=4 mod8=0 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t2633 9.50 ms: handlers 0.62, thinkers<100 7.11, STAT_DEFAULT(actors+mod thinkers) 0.98, after 0.78 | mod35=8 mod17=15 mod9=5 mod8=1 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t2635 9.15 ms: handlers 0.46, thinkers<100 6.95, STAT_DEFAULT(actors+mod thinkers) 0.90, after 0.85 | mod35=10 mod17=0 mod9=7 mod8=3 mod4=3 mod3=1
+PERFSPIKE seg=3_slowmo t2638 9.50 ms: handlers 0.73, thinkers<100 7.31, STAT_DEFAULT(actors+mod thinkers) 1.09, after 0.38 | mod35=13 mod17=3 mod9=1 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2640 12.55 ms: handlers 0.42, thinkers<100 10.63, STAT_DEFAULT(actors+mod thinkers) 0.87, after 0.64 | mod35=15 mod17=5 mod9=3 mod8=0 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t2644 9.08 ms: handlers 0.58, thinkers<100 6.59, STAT_DEFAULT(actors+mod thinkers) 1.24, after 0.66 | mod35=19 mod17=9 mod9=7 mod8=4 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t2648 9.03 ms: handlers 0.53, thinkers<100 6.28, STAT_DEFAULT(actors+mod thinkers) 1.35, after 0.88 | mod35=23 mod17=13 mod9=2 mod8=0 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t2652 10.94 ms: handlers 0.59, thinkers<100 8.52, STAT_DEFAULT(actors+mod thinkers) 1.25, after 0.58 | mod35=27 mod17=0 mod9=6 mod8=4 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t2653 9.28 ms: handlers 0.58, thinkers<100 6.97, STAT_DEFAULT(actors+mod thinkers) 1.14, after 0.59 | mod35=28 mod17=1 mod9=7 mod8=5 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t2654 9.59 ms: handlers 0.84, thinkers<100 6.46, STAT_DEFAULT(actors+mod thinkers) 1.40, after 0.90 | mod35=29 mod17=2 mod9=8 mod8=6 mod4=2 mod3=2
+PERFSPIKE seg=3_slowmo t2656 9.03 ms: handlers 0.48, thinkers<100 6.52, STAT_DEFAULT(actors+mod thinkers) 1.16, after 0.87 | mod35=31 mod17=4 mod9=1 mod8=0 mod4=0 mod3=1
+PERFSPIKE seg=3_slowmo t2661 9.04 ms: handlers 0.50, thinkers<100 6.92, STAT_DEFAULT(actors+mod thinkers) 1.06, after 0.57 | mod35=1 mod17=9 mod9=6 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2662 9.97 ms: handlers 0.58, thinkers<100 6.96, STAT_DEFAULT(actors+mod thinkers) 1.41, after 1.03 | mod35=2 mod17=10 mod9=7 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2664 9.09 ms: handlers 0.54, thinkers<100 6.46, STAT_DEFAULT(actors+mod thinkers) 1.08, after 1.01 | mod35=4 mod17=12 mod9=0 mod8=0 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t2665 9.90 ms: handlers 0.49, thinkers<100 7.96, STAT_DEFAULT(actors+mod thinkers) 0.92, after 0.53 | mod35=5 mod17=13 mod9=1 mod8=1 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t2670 9.96 ms: handlers 0.60, thinkers<100 6.99, STAT_DEFAULT(actors+mod thinkers) 1.51, after 0.85 | mod35=10 mod17=1 mod9=6 mod8=6 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t2672 9.57 ms: handlers 0.66, thinkers<100 6.99, STAT_DEFAULT(actors+mod thinkers) 1.11, after 0.81 | mod35=12 mod17=3 mod9=8 mod8=0 mod4=0 mod3=2
+PERFSPIKE seg=3_slowmo t2674 9.55 ms: handlers 0.53, thinkers<100 6.82, STAT_DEFAULT(actors+mod thinkers) 1.33, after 0.86 | mod35=14 mod17=5 mod9=1 mod8=2 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2677 9.50 ms: handlers 0.56, thinkers<100 7.34, STAT_DEFAULT(actors+mod thinkers) 1.01, after 0.59 | mod35=17 mod17=8 mod9=4 mod8=5 mod4=1 mod3=1
+PERFSPIKE seg=3_slowmo t2681 9.02 ms: handlers 0.55, thinkers<100 7.05, STAT_DEFAULT(actors+mod thinkers) 0.99, after 0.43 | mod35=21 mod17=12 mod9=8 mod8=1 mod4=1 mod3=2
+PERFSPIKE seg=3_slowmo t2682 9.26 ms: handlers 0.55, thinkers<100 6.43, STAT_DEFAULT(actors+mod thinkers) 1.22, after 1.07 | mod35=22 mod17=13 mod9=0 mod8=2 mod4=2 mod3=0
+PERFSPIKE seg=3_slowmo t2685 9.32 ms: handlers 0.61, thinkers<100 6.87, STAT_DEFAULT(actors+mod thinkers) 1.16, after 0.69 | mod35=25 mod17=16 mod9=3 mod8=5 mod4=1 mod3=0
+PERFSPIKE seg=3_slowmo t2686 11.02 ms: handlers 0.55, thinkers<100 8.45, STAT_DEFAULT(actors+mod thinkers) 1.21, after 0.82 | mod35=26 mod17=0 mod9=4 mod8=6 mod4=2 mod3=1
+PERFSPIKE seg=3_slowmo t2688 9.17 ms: handlers 0.37, thinkers<100 7.37, STAT_DEFAULT(actors+mod thinkers) 0.80, after 0.64 | mod35=28 mod17=2 mod9=6 mod8=0 mod4=0 mod3=0
+PERFSPIKE seg=3_slowmo t2694 9.22 ms: handlers 0.51, thinkers<100 6.89, STAT_DEFAULT(actors+mod thinkers) 1.14, after 0.67 | mod35=34 mod17=8 mod9=3 mod8=6 mod4=2 mod3=0
+PERF seg=3_slowmo n=1200 mean=7.725 p50=7.717 p95=9.720 max=12.555 maxtic=1135 | handlers mean=0.505 max=1.459 | actors=2070 liveMonsters=134
+PERF seg=3_slowmo worst5: 12.55 11.50 11.36 11.21 11.19
+PERF seg=3_slowmo buckets: maptime%3==0 7.866 (n400) | maptime%17==0 8.898 (n71) | time%35==0 7.756 (n35) | other 7.586 (n730)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 691 actors slowed, adrenaline 0
+MARK saw
+No Target ON 
+(OooOoo, I'm a ghost!)
+132 monsters killed
+PERF spawned 30 monsters
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=0 altattack=0 attack=0 bdkits=30
+PERFSPIKE seg=4a_saw_drawn_idle t2960 12.43 ms: handlers 0.45, thinkers<100 6.98, STAT_DEFAULT(actors+mod thinkers) 4.30, after 0.70 | mod35=20 mod17=2 mod9=8 mod8=0 mod4=0 mod3=2
+PERF seg=4a_saw_drawn_idle n=280 mean=5.536 p50=5.095 p95=7.988 max=12.431 maxtic=40 | handlers mean=0.308 max=0.445 | actors=1917 liveMonsters=30
+PERF seg=4a_saw_drawn_idle worst5: 12.43 8.91 8.69 8.63 8.62
+PERF seg=4a_saw_drawn_idle buckets: maptime%3==0 5.544 (n93) | maptime%17==0 5.634 (n17) | time%35==0 5.980 (n8) | other 5.526 (n171)
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=1 altattack=0 attack=0 bdkits=30
+PERFSPIKE seg=4b_saw_rev t3827 10.03 ms: handlers 0.32, thinkers<100 8.73, STAT_DEFAULT(actors+mod thinkers) 0.65, after 0.33 | mod35=12 mod17=2 mod9=2 mod8=3 mod4=3 mod3=2
+PERF seg=4b_saw_rev n=700 mean=5.350 p50=5.162 p95=6.936 max=10.031 maxtic=627 | handlers mean=0.317 max=0.586 | actors=1942 liveMonsters=32
+PERF seg=4b_saw_rev worst5: 10.03 8.82 8.68 8.58 8.58
+PERF seg=4b_saw_rev buckets: maptime%3==0 5.353 (n233) | maptime%17==0 5.433 (n41) | time%35==0 5.324 (n20) | other 5.345 (n427)
+MARK map02
+
+----------------------------------------
+
+MAP02 - Underhalls
+
+
+----------------------------------------
+TIP 56: However gruesome it may be, hanging and impaled corpses will usually have extra health, ammo, and/or armor when you gib them!
+----------------------------------------
+70 monsters killed
+PERF stones 60
+PERF seg=5a_map02_gitd n=420 mean=4.110 p50=4.065 p95=4.872 max=8.304 maxtic=397 | handlers mean=0.337 max=3.117 | actors=771 liveMonsters=0
+PERF seg=5a_map02_gitd worst5: 8.30 7.16 6.65 6.00 5.92
+PERF seg=5a_map02_gitd buckets: maptime%3==0 4.096 (n140) | maptime%17==0 4.030 (n24) | time%35==0 4.180 (n12) | other 4.123 (n256)
+PERF seg=5b_map02_gitd_stones n=700 mean=4.234 p50=4.163 p95=5.227 max=6.962 maxtic=156 | handlers mean=0.328 max=1.729 | actors=773 liveMonsters=0
+PERF seg=5b_map02_gitd_stones worst5: 6.96 6.70 6.59 6.44 6.31
+PERF seg=5b_map02_gitd_stones buckets: maptime%3==0 4.221 (n233) | maptime%17==0 4.313 (n42) | time%35==0 4.559 (n20) | other 4.228 (n427)
+MARK end

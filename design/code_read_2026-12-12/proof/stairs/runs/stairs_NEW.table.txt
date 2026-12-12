@@ -1,0 +1,26 @@
+segment           fps | real let-gos (RSQTHROW of the thrower) | mod read >=2.2 (max)   | probe tics>=2.2 (max)    | other
+dgrab_72_s16       72 | {}                                 | 0/0                    | 0 (0.00 at y0)           | caught 1, swung-hit lines 0, dummy hits 0 (at y ), end y 2550
+dgrel_72_s16       72 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_72_s16        72 | {'THROW lines': 0}                 | 0/0                    | 0 (0.00 at y0)           | 
+saber_72_s16       72 | {}                                 | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+grenade_72_s16     72 | {}                                 | 0/153 (0.00)           | 0 (0.00 at y0)           | 
+flare_72_s16       72 | {'kept': 46}                       | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+dgrab_72_s8        72 | {}                                 | 0/0                    | 0 (0.00 at y0)           | caught 1, swung-hit lines 0, dummy hits 0 (at y ), end y 2550
+dgrel_72_s8        72 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_72_s8         72 | {'THROW lines': 0}                 | 0/0                    | 0 (0.00 at y0)           | 
+saber_72_s8        72 | {}                                 | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+grenade_72_s8      72 | {}                                 | 0/153 (0.00)           | 0 (0.00 at y0)           | 
+flare_72_s8        72 | {'kept': 46}                       | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+dgrab_30_s16       30 | {}                                 | 0/0                    | 0 (0.00 at y0)           | caught 1, swung-hit lines 0, dummy hits 0 (at y ), end y 2550
+dgrel_30_s16       30 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_30_s16        30 | {'THROW lines': 0}                 | 0/0                    | 0 (0.00 at y0)           | 
+saber_30_s16       30 | {}                                 | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+grenade_30_s16     30 | {}                                 | 0/154 (0.00)           | 0 (0.00 at y0)           | 
+flare_30_s16       30 | {'kept': 46}                       | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+dgrab_30_s8        30 | {}                                 | 0/0                    | 0 (0.00 at y0)           | caught 1, swung-hit lines 0, dummy hits 0 (at y ), end y 2547
+dgrel_30_s8        30 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_30_s8         30 | {'THROW lines': 0}                 | 0/0                    | 0 (0.00 at y0)           | 
+saber_30_s8        30 | {}                                 | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+grenade_30_s8      30 | {}                                 | 0/153 (0.00)           | 0 (0.00 at y0)           | 
+flare_30_s8        30 | {'kept': 46}                       | 0/46 (0.00)            | 0 (0.00 at y0)           | 
+engine errors: 0

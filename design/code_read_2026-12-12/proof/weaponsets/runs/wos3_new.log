@@ -1,0 +1,1351 @@
+Log started: 2026-12-12 13:10:09
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/proof/new/WS_WoS.pk3, 4245 lumps
+adding /home/claude/proof/weaponsets/probe/probe_WoS2.pk3, 7 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+script parsing took 184.70 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+QZSND 0 weapons/beretta/snap ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+PRF t0 MAPSTART MAP01
+Degreelessness Mode ON
+No Target ON
+RSQ offhand rule t0: Handgun picked up: its off-hand version comes with it
+RSQ offhand rule t0: Riot Gun picked up: its off-hand version comes with it
+PROBE t0 ready RSQWS_Beretta off none
+STATE t0 RSQWS_Beretta Select
+PRF t0 STATE RSQWS_Beretta Select
+PRF t0 REVVING 0
+PROBE t0 basic WOSB_GN_Grenade
+PROBE t0 basic WOSB_GN_Ammo
+PROBE t0 basic WOSB_GN_Ammo
+PROBE t0 basic WOSB_GN_Pack
+PROBE t0 basic WOSB_GN_Pack
+STATE t14 RSQWS_Beretta Ready
+PRF t14 STATE RSQWS_Beretta Ready
+MARK_SPINSETUP
+QZSND 40 weapon/minigun ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+RSQ switch t40 (main hand): RSQWS_Minigun -> RSQWS_Minigun: 0 deselect frames, ready after 0 select frames (not ready yet: left to the engine)
+PROBE t40 ready RSQWS_Minigun off rsq_hands
+PRF SWEEP on F 25 U -6
+PRF SWEEP on F 30 U -6
+PRF SWEEP on F 35 U -6
+PRF SWEEP on F 40 U -6
+PRF SWEEP on F 45 U -6
+PRF SWEEP on F 50 U -6
+PRF SWEEP on F 55 U -6
+PRF SWEEP on F 60 U -6
+PRF SWEEP on F 65 U -6
+PRF SWEEP on F 70 U -6
+PRF SWEEP on F 75 U -6
+PRF SWEEP on F 80 U -6
+PRF SWEEP on F 85 U -6
+PRF SWEEP on F 90 U -6
+PRF SWEEP on F 20 U -3
+PRF SWEEP on F 25 U -3
+PRF SWEEP on F 30 U -3
+PRF SWEEP on F 35 U -3
+PRF SWEEP on F 40 U -3
+PRF SWEEP on F 45 U -3
+PRF SWEEP on F 50 U -3
+PRF SWEEP on F 55 U -3
+PRF SWEEP on F 60 U -3
+PRF SWEEP on F 65 U -3
+PRF SWEEP on F 70 U -3
+PRF SWEEP on F 75 U -3
+PRF SWEEP on F 80 U -3
+PRF SWEEP on F 85 U -3
+PRF SWEEP on F 90 U -3
+PRF SWEEP on F 20 U 0
+PRF SWEEP on F 25 U 0
+PRF SWEEP on F 30 U 0
+PRF SWEEP on F 35 U 0
+PRF SWEEP on F 40 U 0
+PRF SWEEP on F 45 U 0
+PRF SWEEP on F 50 U 0
+PRF SWEEP on F 55 U 0
+PRF SWEEP on F 60 U 0
+PRF SWEEP on F 65 U 0
+PRF SWEEP on F 70 U 0
+PRF SWEEP on F 75 U 0
+PRF SWEEP on F 80 U 0
+PRF SWEEP on F 85 U 0
+PRF SWEEP on F 90 U 0
+PRF SWEEP on F 20 U 3
+PRF SWEEP on F 25 U 3
+PRF SWEEP on F 30 U 3
+PRF SWEEP on F 35 U 3
+PRF SWEEP on F 40 U 3
+PRF SWEEP on F 45 U 3
+PRF SWEEP on F 50 U 3
+PRF SWEEP on F 55 U 3
+PRF SWEEP on F 60 U 3
+PRF SWEEP on F 65 U 3
+PRF SWEEP on F 70 U 3
+PRF SWEEP on F 75 U 3
+PRF SWEEP on F 80 U 3
+PRF SWEEP on F 85 U 3
+PRF SWEEP on F 90 U 3
+PRF SWEEP on F 20 U 6
+PRF SWEEP on F 25 U 6
+PRF SWEEP on F 30 U 6
+PRF SWEEP on F 35 U 6
+PRF SWEEP on F 40 U 6
+PRF SWEEP on F 45 U 6
+PRF SWEEP on F 50 U 6
+PRF SWEEP on F 55 U 6
+PRF SWEEP on F 60 U 6
+PRF SWEEP on F 65 U 6
+PRF SWEEP on F 70 U 6
+PRF SWEEP on F 75 U 6
+PRF SWEEP on F 80 U 6
+PRF SWEEP on F 85 U 6
+PRF SWEEP on F 90 U 6
+PRF SWEEP done: 74 poses on the barrels; hold F 55 U 0 (cm, gun frame)
+QZSND 350 weapons/chaingun/start ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 350 weapons/chaingun/spin ch 7 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t350 RSQWS_Minigun ? (sprite 933 frame S tics 1)
+PRF t350 SPINSET left 34 (was 0) onbarrels 1
+PRF t350 STATE RSQWS_Minigun PreSpin
+PROBE t352 basic WOSB_GN_Buzzer
+PROBE t356 basic WOSB_GN_Buzzer
+PROBE t360 basic WOSB_GN_Buzzer
+PRFCOUNT t364 prespin_tics 14 spin_sets 1 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PROBE t364 basic WOSB_GN_Buzzer
+MARK_SWIPE_DOWN
+PRFT t366 PreSpin spin 18 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 367 Melee/Swing ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+WOSB punch t367: uppercut, hand 1
+PRFT t367 PreSpin spin 17 onb 0 rawmv 11.33 syncmv 11.50 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t367 missile wosb_punch
+PRFT t368 PreSpin spin 16 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t368 basic WOSB_GN_Buzzer
+PRFT t369 PreSpin spin 15 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t370 PreSpin spin 14 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t371 PreSpin spin 13 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t372 PreSpin spin 12 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t372 basic WOSB_GN_Buzzer
+PRFT t373 PreSpin spin 11 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t374 PreSpin spin 10 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t375 PreSpin spin 9 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t376 PreSpin spin 8 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t376 basic WOSB_GN_Buzzer
+PRFT t377 PreSpin spin 7 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t378 PreSpin spin 6 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t379 PreSpin spin 5 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t380 PreSpin spin 4 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t380 basic WOSB_GN_Buzzer
+PRFT t381 PreSpin spin 3 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t382 PreSpin spin 2 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t383 PreSpin spin 1 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 384 weapons/chaingun/stop ch 6 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t384 RSQWS_Minigun Fire
+PRFT t384 PreSpin spin 0 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRF t384 STATE RSQWS_Minigun SpinDown
+PRFT t385 SpinDown spin 0 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFCOUNT t386 prespin_tics 20 spin_sets 0 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PRFT t386 SpinDown spin 0 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t387 SpinDown spin 0 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t388 SpinDown spin 0 onb 0 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t389 SpinDown spin 0 onb 1 rawmv 11.33 syncmv 11.50 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t390 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t391 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t392 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t393 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t394 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t395 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t396 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t397 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t398 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t399 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t400 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t401 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t402 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t403 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t404 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t405 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t406 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t407 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t408 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t409 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t410 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+STATE t411 RSQWS_Minigun Ready
+PRFT t411 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRF t411 STATE RSQWS_Minigun Ready
+PRFT t412 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t413 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t414 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t415 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t416 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t417 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t418 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t419 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t420 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t421 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t422 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t423 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t424 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t425 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t426 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t427 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t428 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t429 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t430 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t431 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t432 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t433 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t434 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t435 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t436 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t437 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFCOUNT t438 prespin_tics 0 spin_sets 0 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PRFT t438 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+MARK_SWIPE_SIDE
+PRFT t439 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t440 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 441 weapons/chaingun/start ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 441 weapons/chaingun/spin ch 7 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 441 Melee/Swing ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+WOSB punch t441: hook, hand 1
+STATE t441 RSQWS_Minigun ? (sprite 933 frame S tics 1)
+PRFT t441 Ready spin 34 onb 1 rawmv 10.20 syncmv 10.25 ang 90.0 pos -96.0 784.0 btn 0
+PRF t441 SPINSET left 34 (was 0) onbarrels 1
+PRF t441 STATE RSQWS_Minigun PreSpin
+PROBE t441 missile wosb_punch
+PRFT t442 PreSpin spin 33 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t443 PreSpin spin 32 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t443 basic WOSB_GN_Buzzer
+PRFT t444 PreSpin spin 31 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t445 PreSpin spin 30 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t446 PreSpin spin 29 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t447 PreSpin spin 28 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t447 basic WOSB_GN_Buzzer
+PRFT t448 PreSpin spin 27 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t449 PreSpin spin 26 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t450 PreSpin spin 25 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t451 PreSpin spin 24 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t451 basic WOSB_GN_Buzzer
+PRFT t452 PreSpin spin 23 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t453 PreSpin spin 22 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t454 PreSpin spin 21 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t455 PreSpin spin 20 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t455 basic WOSB_GN_Buzzer
+PRFT t456 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t457 PreSpin spin 18 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t458 PreSpin spin 17 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t459 PreSpin spin 16 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t459 basic WOSB_GN_Buzzer
+PRFCOUNT t460 prespin_tics 19 spin_sets 1 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PRFT t460 PreSpin spin 15 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t461 PreSpin spin 14 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t462 PreSpin spin 13 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 463 Melee/Swing ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+WOSB punch t463: hook, hand 1
+PRFT t463 PreSpin spin 34 onb 1 rawmv 10.20 syncmv 10.25 ang 90.0 pos -96.0 784.0 btn 0
+PRF t463 SPINSET left 34 (was 13) onbarrels 1
+PROBE t463 missile wosb_punch
+PRFT t464 PreSpin spin 33 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t465 PreSpin spin 32 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t465 basic WOSB_GN_Buzzer
+PRFT t466 PreSpin spin 31 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t467 PreSpin spin 30 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t468 PreSpin spin 29 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t469 PreSpin spin 28 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t469 basic WOSB_GN_Buzzer
+PRFT t470 PreSpin spin 27 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t471 PreSpin spin 26 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t472 PreSpin spin 25 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t473 PreSpin spin 24 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t473 basic WOSB_GN_Buzzer
+PRFT t474 PreSpin spin 23 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t475 PreSpin spin 22 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t476 PreSpin spin 21 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t477 PreSpin spin 20 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t477 basic WOSB_GN_Buzzer
+PRFT t478 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t479 PreSpin spin 18 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t480 PreSpin spin 17 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t481 PreSpin spin 16 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t481 basic WOSB_GN_Buzzer
+PRFT t482 PreSpin spin 15 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t483 PreSpin spin 14 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t484 PreSpin spin 13 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t485 PreSpin spin 12 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t485 basic WOSB_GN_Buzzer
+PRFT t486 PreSpin spin 11 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t487 PreSpin spin 10 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t488 PreSpin spin 9 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t489 PreSpin spin 8 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t489 basic WOSB_GN_Buzzer
+PRFT t490 PreSpin spin 7 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t491 PreSpin spin 6 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t492 PreSpin spin 5 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t493 PreSpin spin 4 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t493 basic WOSB_GN_Buzzer
+PRFT t494 PreSpin spin 3 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t495 PreSpin spin 2 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t496 PreSpin spin 1 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 497 weapons/chaingun/stop ch 6 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t497 RSQWS_Minigun Fire
+PRFT t497 PreSpin spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRF t497 STATE RSQWS_Minigun SpinDown
+PRFT t498 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t499 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t500 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t501 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t502 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t503 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t504 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t505 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t506 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t507 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t508 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t509 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t510 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t511 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFCOUNT t512 prespin_tics 37 spin_sets 1 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PRFT t512 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+MARK_SWIPE_TWOSTEP
+PRFT t513 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t514 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 515 Melee/Swing ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+WOSB punch t515: uppercut, hand 1
+PRFT t515 SpinDown spin 0 onb 1 rawmv 5.67 syncmv 5.75 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t515 missile wosb_punch
+PRFT t516 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t517 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t518 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t519 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t520 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t521 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t522 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t523 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+STATE t524 RSQWS_Minigun Ready
+PRFT t524 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRF t524 STATE RSQWS_Minigun Ready
+PRFT t525 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t526 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t527 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t528 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t529 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t530 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t531 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t532 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t533 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFCOUNT t534 prespin_tics 0 spin_sets 0 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PRFT t534 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t535 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t536 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 537 weapons/chaingun/start ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 537 weapons/chaingun/spin ch 7 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t537 RSQWS_Minigun ? (sprite 933 frame S tics 1)
+PRFT t537 Ready spin 34 onb 1 rawmv 2.83 syncmv 2.75 ang 90.0 pos -96.0 784.0 btn 0
+PRF t537 SPINSET left 34 (was 0) onbarrels 1
+PRF t537 STATE RSQWS_Minigun PreSpin
+PRFT t538 PreSpin spin 34 onb 1 rawmv 2.83 syncmv 3.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t539 PreSpin spin 33 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t540 PreSpin spin 32 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t540 basic WOSB_GN_Buzzer
+PRFT t541 PreSpin spin 31 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t542 PreSpin spin 30 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t543 PreSpin spin 29 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t544 PreSpin spin 28 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t544 basic WOSB_GN_Buzzer
+PRFT t545 PreSpin spin 27 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t546 PreSpin spin 26 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t547 PreSpin spin 25 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t548 PreSpin spin 24 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t548 basic WOSB_GN_Buzzer
+PRFT t549 PreSpin spin 23 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t550 PreSpin spin 22 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t551 PreSpin spin 21 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t552 PreSpin spin 20 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t552 basic WOSB_GN_Buzzer
+PRFT t553 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t554 PreSpin spin 18 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t555 PreSpin spin 17 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t556 PreSpin spin 16 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t556 basic WOSB_GN_Buzzer
+PRFT t557 PreSpin spin 15 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t558 PreSpin spin 14 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t559 PreSpin spin 13 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t560 PreSpin spin 12 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t560 basic WOSB_GN_Buzzer
+PRFT t561 PreSpin spin 11 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t562 PreSpin spin 10 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t563 PreSpin spin 9 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t564 PreSpin spin 8 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t564 basic WOSB_GN_Buzzer
+PRFT t565 PreSpin spin 7 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t566 PreSpin spin 6 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t567 PreSpin spin 5 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t568 PreSpin spin 4 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t568 basic WOSB_GN_Buzzer
+PRFT t569 PreSpin spin 3 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t570 PreSpin spin 2 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t571 PreSpin spin 1 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 572 weapons/chaingun/stop ch 6 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t572 RSQWS_Minigun Fire
+PRFT t572 PreSpin spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRF t572 STATE RSQWS_Minigun SpinDown
+PRFT t573 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t574 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t575 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t576 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t577 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t578 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t579 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t580 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t581 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t582 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t583 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t584 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t585 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t586 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFCOUNT t587 prespin_tics 35 spin_sets 1 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PRFT t587 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+MARK_GRAB
+PRFT t588 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+rsr key down 42 (*)
+PRFT t589 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t590 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t591 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t592 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t593 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t594 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t595 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t596 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t597 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t598 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+QZSND 599 weapons/chaingun/start ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 599 weapons/chaingun/spin ch 7 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t599 RSQWS_Minigun ? (sprite 933 frame S tics 1)
+PRFT t599 SpinDown spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRF t599 SPINSET left 19 (was 0) onbarrels 1
+PRF t599 STATE RSQWS_Minigun PreSpin
+PRFT t600 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t601 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t602 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t603 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t604 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t605 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t606 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t607 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t608 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t609 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t610 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t611 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t612 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t613 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t614 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t615 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t616 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t617 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t618 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t619 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t620 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t621 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t622 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t623 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t624 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t625 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t626 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t627 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+PRFT t628 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 4000000
+rsr key up 42 (*)
+PRFT t629 PreSpin spin 18 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t630 PreSpin spin 17 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t631 PreSpin spin 16 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t631 basic WOSB_GN_Buzzer
+PRFT t632 PreSpin spin 15 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t633 PreSpin spin 14 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t634 PreSpin spin 13 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t635 PreSpin spin 12 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t635 basic WOSB_GN_Buzzer
+PRFT t636 PreSpin spin 11 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t637 PreSpin spin 10 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t638 PreSpin spin 9 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t639 PreSpin spin 8 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t639 basic WOSB_GN_Buzzer
+PRFT t640 PreSpin spin 7 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t641 PreSpin spin 6 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t642 PreSpin spin 5 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t643 PreSpin spin 4 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PROBE t643 basic WOSB_GN_Buzzer
+PRFT t644 PreSpin spin 3 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t645 PreSpin spin 2 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t646 PreSpin spin 1 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+QZSND 647 weapons/chaingun/stop ch 6 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t647 RSQWS_Minigun Fire
+PRFT t647 PreSpin spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRF t647 STATE RSQWS_Minigun SpinDown
+PRFT t648 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t649 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t650 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t651 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t652 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t653 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t654 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t655 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t656 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t657 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t658 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t659 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t660 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t661 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t662 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t663 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t664 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t665 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t666 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t667 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t668 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFCOUNT t669 prespin_tics 48 spin_sets 1 revving_tics 0 | ang 90.0 pos -96.0 784.0
+PRFT t669 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+MARK_WALK
+PRFT t670 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+rsr key down 414 (ž)
+PRFT t671 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 784.0 btn 0
+PRFT t672 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 788.8 btn 0
+PRFT t673 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 793.5 btn 0
+STATE t674 RSQWS_Minigun Ready
+PRFT t674 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 798.3 btn 0
+PRF t674 STATE RSQWS_Minigun Ready
+PRFT t675 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 803.0 btn 0
+PRFT t676 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 807.8 btn 0
+PRFT t677 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 812.5 btn 0
+PRFT t678 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 817.3 btn 0
+PRFT t679 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 822.0 btn 0
+PRFT t680 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 826.8 btn 0
+PRFT t681 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 831.5 btn 0
+PRFT t682 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 836.3 btn 0
+PRFT t683 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 841.0 btn 0
+PRFT t684 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 845.8 btn 0
+PRFT t685 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 850.5 btn 0
+PRFT t686 Ready spin 0 onb 1 rawmv 2.00 syncmv 0.00 ang 90.0 pos -96.0 855.3 btn 0
+PRFT t687 Ready spin 0 onb 1 rawmv 1.54 syncmv 0.00 ang 90.0 pos -96.0 860.0 btn 0
+PRFT t688 Ready spin 0 onb 1 rawmv 0.70 syncmv 0.00 ang 90.0 pos -96.0 864.8 btn 0
+PRFT t689 Ready spin 0 onb 1 rawmv 1.52 syncmv 0.00 ang 90.0 pos -96.0 869.5 btn 0
+PRFT t690 Ready spin 0 onb 1 rawmv 1.71 syncmv 0.00 ang 90.0 pos -96.0 874.3 btn 0
+PRFT t691 Ready spin 0 onb 1 rawmv 0.09 syncmv 0.00 ang 90.0 pos -96.0 879.1 btn 0
+PRFT t692 Ready spin 0 onb 1 rawmv 1.96 syncmv 0.00 ang 90.0 pos -96.0 883.8 btn 0
+PRFT t693 Ready spin 0 onb 1 rawmv 0.03 syncmv 0.00 ang 90.0 pos -96.0 888.6 btn 0
+QZSND 693 *land ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+PRFT t694 Ready spin 0 onb 1 rawmv 3.21 syncmv 0.00 ang 90.0 pos -96.0 893.4 btn 0
+PRFT t695 Ready spin 0 onb 1 rawmv 7.50 syncmv 0.00 ang 90.0 pos -96.0 898.1 btn 0
+PRFT t696 Ready spin 0 onb 1 rawmv 1.03 syncmv 0.00 ang 90.0 pos -96.0 902.9 btn 0
+PRFT t697 Ready spin 0 onb 1 rawmv 0.67 syncmv 0.00 ang 90.0 pos -96.0 907.6 btn 0
+PRFT t698 Ready spin 0 onb 1 rawmv 0.61 syncmv 0.00 ang 90.0 pos -96.0 912.4 btn 0
+PRFT t699 Ready spin 0 onb 1 rawmv 0.25 syncmv 0.00 ang 90.0 pos -96.0 917.1 btn 0
+PRFT t700 Ready spin 0 onb 1 rawmv 0.04 syncmv 0.00 ang 90.0 pos -96.0 921.9 btn 0
+PRFT t701 Ready spin 0 onb 1 rawmv 0.22 syncmv 0.00 ang 90.0 pos -96.0 926.6 btn 0
+PRFT t702 Ready spin 0 onb 1 rawmv 0.40 syncmv 0.00 ang 90.0 pos -96.0 931.4 btn 0
+PRFT t703 Ready spin 0 onb 1 rawmv 0.77 syncmv 0.00 ang 90.0 pos -96.0 936.1 btn 0
+PRFT t704 Ready spin 0 onb 1 rawmv 0.88 syncmv 0.00 ang 90.0 pos -96.0 940.9 btn 0
+PRFT t705 Ready spin 0 onb 1 rawmv 1.29 syncmv 0.00 ang 90.0 pos -96.0 945.6 btn 0
+PRFT t706 Ready spin 0 onb 1 rawmv 0.19 syncmv 0.00 ang 90.0 pos -96.0 950.4 btn 0
+PRFT t707 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 955.1 btn 0
+PRFT t708 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 959.9 btn 0
+PRFT t709 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 964.6 btn 0
+PRFT t710 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 969.4 btn 0
+PRFT t711 Ready spin 0 onb 1 rawmv 8.00 syncmv 0.00 ang 90.0 pos -96.0 974.1 btn 0
+PRFT t712 Ready spin 0 onb 1 rawmv 0.80 syncmv 0.00 ang 90.0 pos -96.0 978.9 btn 0
+PRFT t713 Ready spin 0 onb 1 rawmv 1.34 syncmv 0.00 ang 90.0 pos -96.0 983.6 btn 0
+PRFT t714 Ready spin 0 onb 1 rawmv 1.41 syncmv 0.00 ang 90.0 pos -96.0 988.4 btn 0
+PRFT t715 Ready spin 0 onb 1 rawmv 1.89 syncmv 0.00 ang 90.0 pos -96.0 993.1 btn 0
+PRFT t716 Ready spin 0 onb 1 rawmv 1.78 syncmv 0.00 ang 90.0 pos -96.0 997.9 btn 0
+PRFT t717 Ready spin 0 onb 1 rawmv 0.74 syncmv 0.00 ang 90.0 pos -96.0 1002.6 btn 0
+PRFT t718 Ready spin 0 onb 1 rawmv 0.04 syncmv 0.00 ang 90.0 pos -96.0 1007.4 btn 0
+PRFT t719 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1012.1 btn 0
+PRFT t720 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1016.9 btn 0
+PRFT t721 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1021.6 btn 0
+PRFT t722 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1026.4 btn 0
+PRFT t723 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1031.1 btn 0
+PRFT t724 Ready spin 0 onb 1 rawmv 8.00 syncmv 0.00 ang 90.0 pos -96.0 1035.9 btn 0
+PRFT t725 Ready spin 0 onb 1 rawmv 0.91 syncmv 0.00 ang 90.0 pos -96.0 1040.6 btn 0
+PRFT t726 Ready spin 0 onb 1 rawmv 1.04 syncmv 0.00 ang 90.0 pos -96.0 1045.4 btn 0
+PRFT t727 Ready spin 0 onb 1 rawmv 1.64 syncmv 0.00 ang 90.0 pos -96.0 1050.1 btn 0
+PRFT t728 Ready spin 0 onb 1 rawmv 1.44 syncmv 0.00 ang 90.0 pos -96.0 1054.9 btn 0
+PRFT t729 Ready spin 0 onb 1 rawmv 2.17 syncmv 0.00 ang 90.0 pos -96.0 1059.6 btn 0
+PRFT t730 Ready spin 0 onb 1 rawmv 0.77 syncmv 0.00 ang 90.0 pos -96.0 1064.4 btn 0
+PRFT t731 Ready spin 0 onb 1 rawmv 0.03 syncmv 0.00 ang 90.0 pos -96.0 1069.1 btn 0
+PRFT t732 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1073.9 btn 0
+PRFT t733 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1078.6 btn 0
+PRFT t734 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1083.4 btn 0
+PRFT t735 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1088.1 btn 0
+PRFT t736 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1092.9 btn 0
+PRFT t737 Ready spin 0 onb 1 rawmv 8.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t738 Ready spin 0 onb 1 rawmv 0.94 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t739 Ready spin 0 onb 1 rawmv 1.02 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t740 Ready spin 0 onb 1 rawmv 1.62 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+rsr key up 414 (ž)
+PRFT t741 Ready spin 0 onb 1 rawmv 1.84 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t742 Ready spin 0 onb 1 rawmv 1.56 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t743 Ready spin 0 onb 1 rawmv 0.93 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t744 Ready spin 0 onb 1 rawmv 0.08 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t745 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t746 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t747 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t748 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t749 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t750 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t751 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t752 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t753 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t754 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t755 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t756 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t757 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t758 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t759 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t760 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t761 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t762 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t763 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t764 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t765 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t766 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t767 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t768 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t769 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t770 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t771 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t772 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t773 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t774 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t775 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t776 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t777 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t778 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t779 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t780 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFCOUNT t781 prespin_tics 0 spin_sets 0 revving_tics 0 | ang 90.0 pos -96.0 1097.6
+PRFT t781 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+MARK_BACK
+PRFT t782 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+rsr key down 415 (Ÿ)
+PRFT t783 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1097.6 btn 0
+PRFT t784 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1092.9 btn 0
+PRFT t785 Ready spin 0 onb 1 rawmv 2.00 syncmv 0.00 ang 90.0 pos -96.0 1088.1 btn 0
+PRFT t786 Ready spin 0 onb 1 rawmv 1.39 syncmv 0.00 ang 90.0 pos -96.0 1083.4 btn 0
+PRFT t787 Ready spin 0 onb 1 rawmv 0.19 syncmv 0.00 ang 90.0 pos -96.0 1078.6 btn 0
+PRFT t788 Ready spin 0 onb 1 rawmv 3.31 syncmv 0.00 ang 90.0 pos -96.0 1073.9 btn 0
+PRFT t789 Ready spin 0 onb 1 rawmv 0.26 syncmv 0.00 ang 90.0 pos -96.0 1069.1 btn 0
+PRFT t790 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1064.4 btn 0
+PRFT t791 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1059.6 btn 0
+PRFT t792 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1054.9 btn 0
+PRFT t793 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1050.1 btn 0
+PRFT t794 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1045.4 btn 0
+PRFT t795 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1040.6 btn 0
+PRFT t796 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1035.9 btn 0
+PRFT t797 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1031.1 btn 0
+PRFT t798 Ready spin 0 onb 1 rawmv 2.00 syncmv 0.00 ang 90.0 pos -96.0 1026.4 btn 0
+PRFT t799 Ready spin 0 onb 1 rawmv 1.01 syncmv 0.00 ang 90.0 pos -96.0 1021.6 btn 0
+PRFT t800 Ready spin 0 onb 1 rawmv 0.68 syncmv 0.00 ang 90.0 pos -96.0 1016.8 btn 0
+PRFT t801 Ready spin 0 onb 1 rawmv 2.98 syncmv 0.00 ang 90.0 pos -96.0 1012.1 btn 0
+PRFT t802 Ready spin 0 onb 1 rawmv 0.71 syncmv 0.00 ang 90.0 pos -96.0 1007.3 btn 0
+PRFT t803 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1002.6 btn 0
+PRFT t804 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 997.8 btn 0
+PRFT t805 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 993.1 btn 0
+PRFT t806 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 988.3 btn 0
+PRFT t807 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 983.6 btn 0
+PRFT t808 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 978.8 btn 0
+PRFT t809 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 974.1 btn 0
+PRFT t810 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 969.3 btn 0
+PRFT t811 Ready spin 0 onb 1 rawmv 2.00 syncmv 0.00 ang 90.0 pos -96.0 964.6 btn 0
+PRFT t812 Ready spin 0 onb 1 rawmv 1.26 syncmv 0.00 ang 90.0 pos -96.0 959.8 btn 0
+PRFT t813 Ready spin 0 onb 1 rawmv 0.50 syncmv 0.00 ang 90.0 pos -96.0 955.1 btn 0
+PRFT t814 Ready spin 0 onb 1 rawmv 3.30 syncmv 0.00 ang 90.0 pos -96.0 950.3 btn 0
+PRFT t815 Ready spin 0 onb 1 rawmv 0.46 syncmv 0.00 ang 90.0 pos -96.0 945.6 btn 0
+PRFT t816 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 940.8 btn 0
+PRFT t817 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 936.1 btn 0
+PRFT t818 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 931.3 btn 0
+PRFT t819 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 926.6 btn 0
+PRFT t820 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 921.8 btn 0
+PRFT t821 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 917.1 btn 0
+PRFT t822 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 912.3 btn 0
+PRFT t823 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 907.6 btn 0
+PRFT t824 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 902.8 btn 0
+PRFT t825 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 898.1 btn 0
+PRFT t826 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 893.3 btn 0
+PRFT t827 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 888.6 btn 0
+PRFT t828 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 883.8 btn 0
+PRFT t829 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 879.1 btn 0
+PRFT t830 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 874.3 btn 0
+PRFT t831 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 869.6 btn 0
+PRFT t832 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 864.8 btn 0
+PRFT t833 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 860.1 btn 0
+PRFT t834 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 855.3 btn 0
+PRFT t835 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 850.6 btn 0
+PRFT t836 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t837 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t838 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t839 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t840 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t841 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t842 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t843 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t844 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t845 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t846 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t847 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t848 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t849 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t850 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t851 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t852 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+rsr key up 415 (Ÿ)
+PRFT t853 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t854 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t855 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t856 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t857 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t858 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t859 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t860 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t861 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t862 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t863 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t864 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t865 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t866 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t867 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t868 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t869 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t870 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t871 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t872 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t873 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t874 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t875 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t876 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t877 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t878 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t879 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t880 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t881 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t882 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t883 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t884 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t885 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t886 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t887 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t888 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t889 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t890 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t891 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t892 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFCOUNT t893 prespin_tics 0 spin_sets 0 revving_tics 0 | ang 90.0 pos -96.0 848.1
+PRFT t893 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+MARK_SNAP
+PRFT t894 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+rsr key down 416 ( )
+PRFT t895 Ready spin 0 onb 0 rawmv 23.06 syncmv 23.11 ang 45.0 pos -96.0 848.1 btn 0
+QZSND 896 weapons/chaingun/start ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 896 weapons/chaingun/spin ch 7 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t896 RSQWS_Minigun ? (sprite 933 frame S tics 1)
+PRFT t896 Ready spin 34 onb 1 rawmv 0.00 syncmv 23.11 ang 45.0 pos -96.0 848.1 btn 0
+PRF t896 SPINSET left 34 (was 0) onbarrels 1
+PRF t896 STATE RSQWS_Minigun PreSpin
+PRFT t897 PreSpin spin 33 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+rsr key up 416 ( )
+PRFT t898 PreSpin spin 32 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t898 basic WOSB_GN_Buzzer
+PRFT t899 PreSpin spin 31 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t900 PreSpin spin 30 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t901 PreSpin spin 29 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t902 PreSpin spin 28 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t902 basic WOSB_GN_Buzzer
+PRFT t903 PreSpin spin 27 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t904 PreSpin spin 26 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t905 PreSpin spin 25 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t906 PreSpin spin 24 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t906 basic WOSB_GN_Buzzer
+PRFT t907 PreSpin spin 23 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t908 PreSpin spin 22 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t909 PreSpin spin 21 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t910 PreSpin spin 20 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t910 basic WOSB_GN_Buzzer
+PRFT t911 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t912 PreSpin spin 18 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t913 PreSpin spin 17 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t914 PreSpin spin 16 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t914 basic WOSB_GN_Buzzer
+PRFT t915 PreSpin spin 15 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t916 PreSpin spin 14 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t917 PreSpin spin 13 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t918 PreSpin spin 12 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t918 basic WOSB_GN_Buzzer
+PRFT t919 PreSpin spin 11 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t920 PreSpin spin 10 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t921 PreSpin spin 9 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t922 PreSpin spin 8 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t922 basic WOSB_GN_Buzzer
+PRFT t923 PreSpin spin 7 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t924 PreSpin spin 6 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t925 PreSpin spin 5 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t926 PreSpin spin 4 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t926 basic WOSB_GN_Buzzer
+PRFT t927 PreSpin spin 3 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t928 PreSpin spin 2 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t929 PreSpin spin 1 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+QZSND 930 weapons/chaingun/stop ch 6 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t930 RSQWS_Minigun Fire
+PRFT t930 PreSpin spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRF t930 STATE RSQWS_Minigun SpinDown
+PRFT t931 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t932 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t933 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t934 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t935 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t936 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t937 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+rsr key down 417 (¡)
+PRFT t938 SpinDown spin 0 onb 0 rawmv 23.06 syncmv 23.14 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t939 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 23.14 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t940 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+rsr key up 417 (¡)
+PRFT t941 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t942 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t943 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t944 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t945 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t946 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t947 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t948 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t949 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t950 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t951 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t952 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t953 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t954 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t955 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t956 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+STATE t957 RSQWS_Minigun Ready
+PRFT t957 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRF t957 STATE RSQWS_Minigun Ready
+PRFT t958 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t959 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t960 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t961 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t962 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t963 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t964 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t965 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t966 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t967 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t968 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t969 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t970 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t971 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t972 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t973 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t974 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t975 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t976 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t977 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t978 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t979 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t980 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+rsr key down 416 ( )
+PRFT t981 Ready spin 0 onb 0 rawmv 23.06 syncmv 23.11 ang 45.0 pos -96.0 848.1 btn 0
+QZSND 982 weapons/chaingun/start ch 0 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 982 weapons/chaingun/spin ch 7 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t982 RSQWS_Minigun ? (sprite 933 frame S tics 1)
+PRFT t982 Ready spin 34 onb 1 rawmv 0.00 syncmv 23.11 ang 45.0 pos -96.0 848.1 btn 0
+PRF t982 SPINSET left 34 (was 0) onbarrels 1
+PRF t982 STATE RSQWS_Minigun PreSpin
+PRFT t983 PreSpin spin 33 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+rsr key up 416 ( )
+PRFT t984 PreSpin spin 32 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t984 basic WOSB_GN_Buzzer
+PRFT t985 PreSpin spin 31 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t986 PreSpin spin 30 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t987 PreSpin spin 29 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t988 PreSpin spin 28 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t988 basic WOSB_GN_Buzzer
+PRFT t989 PreSpin spin 27 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t990 PreSpin spin 26 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t991 PreSpin spin 25 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t992 PreSpin spin 24 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t992 basic WOSB_GN_Buzzer
+PRFT t993 PreSpin spin 23 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t994 PreSpin spin 22 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t995 PreSpin spin 21 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t996 PreSpin spin 20 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t996 basic WOSB_GN_Buzzer
+PRFT t997 PreSpin spin 19 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t998 PreSpin spin 18 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t999 PreSpin spin 17 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1000 PreSpin spin 16 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t1000 basic WOSB_GN_Buzzer
+PRFT t1001 PreSpin spin 15 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1002 PreSpin spin 14 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1003 PreSpin spin 13 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1004 PreSpin spin 12 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t1004 basic WOSB_GN_Buzzer
+PRFT t1005 PreSpin spin 11 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1006 PreSpin spin 10 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1007 PreSpin spin 9 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1008 PreSpin spin 8 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t1008 basic WOSB_GN_Buzzer
+PRFT t1009 PreSpin spin 7 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1010 PreSpin spin 6 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1011 PreSpin spin 5 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1012 PreSpin spin 4 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PROBE t1012 basic WOSB_GN_Buzzer
+PRFT t1013 PreSpin spin 3 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1014 PreSpin spin 2 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1015 PreSpin spin 1 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+QZSND 1016 weapons/chaingun/stop ch 6 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t1016 RSQWS_Minigun Fire
+PRFT t1016 PreSpin spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRF t1016 STATE RSQWS_Minigun SpinDown
+PRFT t1017 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1018 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1019 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1020 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1021 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1022 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+PRFT t1023 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 45.0 pos -96.0 848.1 btn 0
+rsr key down 417 (¡)
+PRFT t1024 SpinDown spin 0 onb 0 rawmv 23.06 syncmv 23.14 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1025 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 23.14 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1026 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+rsr key up 417 (¡)
+PRFT t1027 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1028 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1029 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1030 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1031 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1032 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1033 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1034 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1035 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1036 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1037 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1038 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1039 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1040 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1041 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1042 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+STATE t1043 RSQWS_Minigun Ready
+PRFT t1043 SpinDown spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRF t1043 STATE RSQWS_Minigun Ready
+PRFT t1044 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1045 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1046 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1047 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1048 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1049 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1050 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1051 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1052 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1053 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1054 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1055 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1056 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1057 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1058 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1059 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1060 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1061 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1062 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1063 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1064 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1065 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1066 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFCOUNT t1067 prespin_tics 68 spin_sets 2 revving_tics 0 | ang 90.0 pos -96.0 848.1
+PRFT t1067 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+MARK_WALKRELOAD
+PRFT t1068 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1069 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1070 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFAMMO t1071 RSQWS_Minigun mag 60 reserve 300 (max 300) total 360
+PRFT t1071 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1072 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+rsr key down 414 (ž)
+PRFT t1073 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 848.1 btn 0
+PRFT t1074 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 852.9 btn 0
+PRFT t1075 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 857.6 btn 0
+PRFT t1076 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 862.4 btn 0
+PRFT t1077 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 867.1 btn 0
+PRFT t1078 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 871.9 btn 0
+PRFT t1079 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 876.7 btn 0
+PRFT t1080 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 881.4 btn 0
+PRFT t1081 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 886.2 btn 0
+PRFT t1082 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 890.9 btn 0
+PRFT t1083 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 895.7 btn 0
+PRFT t1084 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 900.4 btn 0
+PRFT t1085 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 905.2 btn 0
+PRFT t1086 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 909.9 btn 0
+PRFT t1087 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 914.7 btn 0
+PRFT t1088 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 919.4 btn 0
+PRFT t1089 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 924.2 btn 0
+PRFT t1090 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 928.9 btn 0
+PRFT t1091 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 933.7 btn 0
+PRFT t1092 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 938.4 btn 0
+PRFT t1093 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 943.2 btn 0
+PRFT t1094 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 947.9 btn 0
+PRFT t1095 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 952.7 btn 0
+PRFT t1096 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 957.4 btn 0
+PRFT t1097 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 962.2 btn 0
+PRFT t1098 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 966.9 btn 0
+PRFT t1099 Ready spin 0 onb 1 rawmv 8.00 syncmv 0.00 ang 90.0 pos -96.0 971.7 btn 0
+PRFT t1100 Ready spin 0 onb 1 rawmv 0.97 syncmv 0.00 ang 90.0 pos -96.0 976.4 btn 0
+PRFT t1101 Ready spin 0 onb 1 rawmv 0.98 syncmv 0.00 ang 90.0 pos -96.0 981.2 btn 0
+PRFT t1102 Ready spin 0 onb 1 rawmv 1.47 syncmv 0.00 ang 90.0 pos -96.0 985.9 btn 0
+rsr t1103: reload refused (gun 17, off hand rsq_hands)
+QZSND 1103 weapons/chaingun/feed ch 5 vol 1.00 src RSQWS_PistolShotgunPlayer
+RSQ reload button t1103: RSQWS_Minigun alone in the main hand: left to the hand reload
+STATE t1103 RSQWS_Minigun StockReload
+PRFT t1103 Ready spin 0 onb 1 rawmv 1.74 syncmv 0.00 ang 90.0 pos -96.0 990.7 btn 40
+PRF t1103 STATE RSQWS_Minigun StockReload
+PRFT t1104 StockReload spin 0 onb 1 rawmv 2.09 syncmv 0.00 ang 90.0 pos -96.0 995.4 btn 40
+PRFT t1105 StockReload spin 0 onb 1 rawmv 0.71 syncmv 0.00 ang 90.0 pos -96.0 1000.2 btn 40
+PRFT t1106 StockReload spin 0 onb 1 rawmv 0.04 syncmv 0.00 ang 90.0 pos -96.0 1004.9 btn 0
+PRFT t1107 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1009.7 btn 0
+PRFT t1108 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1014.4 btn 0
+PRFT t1109 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1019.2 btn 0
+PRFT t1110 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1023.9 btn 0
+PRFT t1111 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1028.7 btn 0
+PRFT t1112 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1033.4 btn 0
+PRFT t1113 StockReload spin 0 onb 1 rawmv 8.00 syncmv 0.00 ang 90.0 pos -96.0 1038.2 btn 0
+PRFT t1114 StockReload spin 0 onb 1 rawmv 0.96 syncmv 0.00 ang 90.0 pos -96.0 1042.9 btn 0
+PRFT t1115 StockReload spin 0 onb 1 rawmv 1.00 syncmv 0.00 ang 90.0 pos -96.0 1047.7 btn 0
+PRFT t1116 StockReload spin 0 onb 1 rawmv 1.47 syncmv 0.00 ang 90.0 pos -96.0 1052.4 btn 0
+PRFT t1117 StockReload spin 0 onb 1 rawmv 1.79 syncmv 0.00 ang 90.0 pos -96.0 1057.2 btn 0
+PRFT t1118 StockReload spin 0 onb 1 rawmv 2.05 syncmv 0.00 ang 90.0 pos -96.0 1061.9 btn 0
+PRFT t1119 StockReload spin 0 onb 1 rawmv 0.69 syncmv 0.00 ang 90.0 pos -96.0 1066.7 btn 0
+PRFT t1120 StockReload spin 0 onb 1 rawmv 0.04 syncmv 0.00 ang 90.0 pos -96.0 1071.4 btn 0
+PRFT t1121 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1076.2 btn 0
+PRFT t1122 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1080.9 btn 0
+STATE t1123 RSQWS_Minigun Ready
+PRFT t1123 StockReload spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1085.7 btn 0
+PRF t1123 STATE RSQWS_Minigun Ready
+PRFT t1124 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1090.4 btn 0
+PRFT t1125 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1095.2 btn 0
+PRFT t1126 Ready spin 0 onb 1 rawmv 8.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1127 Ready spin 0 onb 1 rawmv 0.75 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1128 Ready spin 0 onb 1 rawmv 1.25 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1129 Ready spin 0 onb 1 rawmv 1.52 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1130 Ready spin 0 onb 1 rawmv 1.80 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1131 Ready spin 0 onb 1 rawmv 2.05 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1132 Ready spin 0 onb 1 rawmv 0.63 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1133 Ready spin 0 onb 1 rawmv 0.01 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1134 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1135 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1136 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1137 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1138 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1139 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1140 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1141 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1142 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1143 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1144 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1145 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+rsr key up 414 (ž)
+PRFT t1146 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1147 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1148 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1149 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1150 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1151 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1152 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1153 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1154 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1155 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1156 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1157 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1158 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1159 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1160 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1161 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1162 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1163 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1164 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1165 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1166 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1167 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1168 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1169 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1170 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1171 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1172 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1173 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1174 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1175 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1176 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1177 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1178 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1179 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1180 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1181 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1182 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1183 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1184 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1185 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1186 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1187 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1188 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1189 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1190 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1191 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1192 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1193 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1194 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1195 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1196 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1197 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1198 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1199 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1200 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1201 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1202 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1203 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1204 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1205 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1206 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1207 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1208 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1209 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1210 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1211 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1212 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1213 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1214 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1215 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1216 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1217 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1218 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1219 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1220 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1221 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1222 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1223 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1224 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1225 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1226 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1227 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1228 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1229 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1230 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1231 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1232 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1233 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1234 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1235 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1236 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1237 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1238 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1239 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1240 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1241 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1242 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1243 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1244 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1245 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1246 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1247 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1248 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1249 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1250 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1251 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1252 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1253 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1254 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1255 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1256 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1257 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1258 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1259 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1260 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1261 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1262 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1263 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1264 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1265 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1266 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1267 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1268 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1269 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1270 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1271 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1272 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1273 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1274 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1275 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1276 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1277 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1278 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1279 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1280 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1281 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1282 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1283 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1284 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1285 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1286 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1287 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1288 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1289 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1290 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1291 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1292 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1293 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1294 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1295 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFAMMO t1296 RSQWS_Minigun mag 120 reserve 240 (max 300) total 360
+PRFT t1296 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1297 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFCOUNT t1298 prespin_tics 0 spin_sets 0 revving_tics 0 | ang 90.0 pos -96.0 1099.9
+PRFT t1298 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+PRFT t1299 Ready spin 0 onb 1 rawmv 0.00 syncmv 0.00 ang 90.0 pos -96.0 1099.9 btn 0
+MARK_SAW1
+QZSND 1320 weapons/chainsaw/start ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1320 weapons/chainsaw/idle ch 4 vol 1.00 src RSQWS_PistolShotgunPlayer
+RSQ switch t1320 (main hand): RSQWS_Motorsaw -> RSQWS_Motorsaw: 0 deselect frames, ready after 1 select frames
+PROBE t1320 ready RSQWS_Motorsaw off rsq_hands
+PRFCOUNT t1392 prespin_tics 0 spin_sets 0 revving_tics 0 | ang 90.0 pos -96.0 1099.9
+PRFSAW t1394 revUntil 0 coolUntil 0
+QZSND 1394 weapons/chainsaw/start ch 5 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1394 weapons/chainsaw/loop ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+DMG t1394 Zombieman by RSQWS_SawCutRev 2
+QZSND 1394 saw/flesh ch 0 vol 1.00 src RSQWS_SawCutRev
+STATE t1394 RSQWS_Motorsaw ? (sprite 63 frame A tics 1)
+PRF t1394 STATE RSQWS_Motorsaw RevVR
+PRF t1394 REVVING 1
+PROBE t1394 missile RSVR_Buzz
+DMG t1396 Zombieman by RSQWS_SawCutRev 8
+QZSND 1396 saw/flesh ch 0 vol 1.00 src RSQWS_SawCutRev
+PROBE t1396 missile RSVR_Buzz
+PROBE t1397 basic WOSB_GN_Buzzer
+DMG t1398 Zombieman by RSQWS_SawCutRev 10
+QZSND 1398 saw/flesh ch 0 vol 1.00 src RSQWS_SawCutRev
+PROBE t1398 missile RSVR_Buzz
+QZSND 1399 misc/gibbed ch 2 vol 1.00 src Zombieman
+PROBE t1401 basic WOSB_GN_Buzzer
+PROBE t1405 basic WOSB_GN_Buzzer
+PROBE t1409 basic WOSB_GN_Buzzer
+PROBE t1413 basic WOSB_GN_Buzzer
+PROBE t1417 basic WOSB_GN_Buzzer
+PROBE t1421 basic WOSB_GN_Buzzer
+PROBE t1425 basic WOSB_GN_Buzzer
+QZSND 1429 weapons/chainsaw/stop ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1429 weapons/chainsaw/idle ch 4 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t1429 RSQWS_Motorsaw Ready
+PRF t1429 STATE RSQWS_Motorsaw Ready
+PRF t1429 REVVING 0
+PRFSAW t1457 revUntil 1429 coolUntil 1499
+PRF t1459 EXIT to MAP02
+PROBE hitscans 0
+
+----------------------------------------
+
+MAP02 - Underhalls
+
+QZSND 1460 weapons/chainsaw/start ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1460 weapons/chainsaw/idle ch 4 vol 1.00 src RSQWS_PistolShotgunPlayer
+PRF t0 MAPSTART MAP02
+PROBE t0 ready RSQWS_Motorsaw off rsq_hands
+STATE t0 RSQWS_Motorsaw Ready
+PRF t0 STATE RSQWS_Motorsaw Ready
+PRF t0 REVVING 0
+PROBE t0 basic WOSB_GN_Ammo
+PROBE t0 basic WOSB_GN_Ammo
+Game saved.
+PRFSAW t29 revUntil 1429 coolUntil 1499
+MARK_SAW1ALT
+QZSND 1491 weapons/chainsaw/start ch 5 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1491 weapons/chainsaw/loop ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t31 RSQWS_Motorsaw ? (sprite 63 frame A tics 1)
+PRF t31 STATE RSQWS_Motorsaw RevVR
+PRF t31 REVVING 1
+PROBE t34 basic WOSB_GN_Buzzer
+PROBE t38 basic WOSB_GN_Buzzer
+PROBE t42 basic WOSB_GN_Buzzer
+PROBE t46 basic WOSB_GN_Buzzer
+PROBE t50 basic WOSB_GN_Buzzer
+PRFSAW t54 revUntil 66 coolUntil 136
+PROBE t54 basic WOSB_GN_Buzzer
+PROBE t58 basic WOSB_GN_Buzzer
+PROBE t62 basic WOSB_GN_Buzzer
+QZSND 1526 weapons/chainsaw/stop ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1526 weapons/chainsaw/idle ch 4 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t66 RSQWS_Motorsaw Ready
+PRF t66 STATE RSQWS_Motorsaw Ready
+PRF t66 REVVING 0
+PRFCOUNT t114 prespin_tics 0 spin_sets 0 revving_tics 35 | ang 270.0 pos 1104.0 1984.0
+MARK_SAW2
+QZSND 1576 weapon/minigun ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+PROBE t116 ready RSQWS_Minigun off rsq_hands
+QZSND 1581 weapons/chainsaw/start ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1581 weapons/chainsaw/idle ch 4 vol 1.00 src RSQWS_PistolShotgunPlayer
+RSQ switch t121 (main hand): RSQWS_Motorsaw -> RSQWS_Motorsaw: 0 deselect frames, ready after 1 select frames
+PROBE t121 ready RSQWS_Motorsaw off rsq_hands
+PRFSAW t523 revUntil 0 coolUntil 0
+QZSND 1983 weapons/chainsaw/start ch 5 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1983 weapons/chainsaw/loop ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+STATE t523 RSQWS_Motorsaw ? (sprite 63 frame A tics 1)
+PRF t523 STATE RSQWS_Motorsaw RevVR
+PRF t523 REVVING 1
+PROBE t526 basic WOSB_GN_Buzzer
+PROBE t530 basic WOSB_GN_Buzzer
+PROBE t534 basic WOSB_GN_Buzzer
+PRF t536 EXIT to MAP03
+PROBE hitscans 0
+
+----------------------------------------
+
+MAP03 - The Gantlet
+
+QZSND 1997 weapons/chainsaw/start ch 1 vol 1.00 src RSQWS_PistolShotgunPlayer
+QZSND 1997 weapons/chainsaw/idle ch 4 vol 1.00 src RSQWS_PistolShotgunPlayer
+PRF t0 MAPSTART MAP03
+PROBE t0 ready RSQWS_Motorsaw off rsq_hands
+STATE t0 RSQWS_Motorsaw Ready
+PRF t0 STATE RSQWS_Motorsaw Ready
+PRF t0 REVVING 0
+Game saved.
+PRFSAW t199 revUntil 558 coolUntil 628
+PRFCOUNT t201 prespin_tics 0 spin_sets 0 revving_tics 0 | ang 0.0 pos 1936.0 3488.0
+MARK_END

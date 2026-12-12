@@ -1,0 +1,957 @@
+qz: engine OK: QuestZDoom qzd17.3 (9afc750917bf54870f2d16b7ba0d00f2b77e6fb5), engine 4.14.3, ZScript 4.14.2
+qzlinux: EGL 1.5, GL_RENDERER=llvmpipe (LLVM 20.1.2, 256 bits), GL_VERSION=OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5
+[W][01925.552229] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client-rt.conf: No such file or directory
+[E][01925.552236] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client-rt.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+Log started: 2026-12-12 12:18:41
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/proof/old/RSQ_ShieldSaw.pk3, 243 lumps
+adding /tmp/tpr_work/tpr_arena.wad, 3 lumps
+adding /tmp/tpr_work/tpr_probe.pk3, 3 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+script parsing took 132.87 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+T_F t0 frames 0
+Degreelessness Mode ON
+No Target ON
+TCASE 0 stand 200 0 0
+T_ENSURE t29 hand 1 holds None
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 0
+T_F t35 frames 0
+T_GO t45 peak 2.00 dir 0 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t63 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t64 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t65 s20 pose[-0.2170 1.3089 -0.2391 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t66 s21 pose[-0.2096 1.3311 -0.2119 30.00 0.00 0] btn 1 field(-7.38 8.13 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t67 s22 pose[-0.2000 1.3600 -0.1766 30.00 0.00 0] btn 1 field(-7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t68 s23 pose[-0.1904 1.3889 -0.1412 30.00 0.00 0] btn 1 field(-6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t69 s24 pose[-0.1830 1.4111 -0.1140 30.00 0.00 0] btn 1 field(-6.47 4.80 -1.65) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-7 -3595 39) C(-9 -3600 41) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t70 frames 62
+T_HP t70 s25 pose[-0.1800 1.4200 -0.1031 30.00 0.00 0] btn 1 field(-6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t71 s26 pose[-0.1800 1.4200 -0.1174 30.00 0.00 0] btn 1 field(-6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t72 s27 pose[-0.1800 1.4200 -0.1431 30.00 0.00 0] btn 1 field(-6.12 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t73 s28 pose[-0.1800 1.4200 -0.1803 30.00 0.00 0] btn 1 field(-6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t74 s29 pose[-0.1800 1.4200 -0.2260 30.00 0.00 0] btn 1 field(-6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t75 s30 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 7.68 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t76 s31 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t77 s32 pose[-0.1800 1.4200 -0.3929 30.00 0.00 0] btn 1 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t78 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 13.36 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t78 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3586.6 40.2) vel 0.00
+T_HP t79 s34 pose[-0.1800 1.4200 -0.4957 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t80 s35 pose[-0.1800 1.4200 -0.5271 30.00 0.00 0] btn 0 field(-6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t81 s36 pose[-0.1800 1.4200 -0.5443 30.00 0.00 0] btn 0 field(-6.12 17.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t82 s37 pose[-0.1800 1.4200 -0.5500 30.00 0.00 0] btn 0 field(-6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t83 s38 pose[-0.1801 1.4196 -0.5490 30.00 0.00 0] btn 0 field(-6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t84 s39 pose[-0.1805 1.4185 -0.5462 30.00 0.00 0] btn 0 field(-6.12 18.67 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t85 s40 pose[-0.1811 1.4166 -0.5416 30.00 0.00 0] btn 0 field(-6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_NONE t93 nothing left the hand
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-7 -3589 38) C(-10 -3594 39) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t105 frames 125
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t140 frames 197
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t175 frames 269
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t210 frames 341
+TCASE 1 stand 200 1 0
+T_ENSURE t219 hand 1 holds SSQ_ShieldSaw
+T_GO t235 peak 2.00 dir 1 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 0.94 0.34) L(1.00 0.00 -0.00) U(-0.00 0.34 -0.94) hand(-8 -3592 37) C(-10 -3597 37) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t245 frames 413
+T_HP t253 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t254 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t255 s20 pose[-0.2170 1.3128 -0.2384 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t256 s21 pose[-0.2096 1.3447 -0.2095 50.00 0.00 0] btn 1 field(-7.38 8.11 -3.80) ang 90.00 pos(0.0 -3600.0)
+T_HP t257 s22 pose[-0.2000 1.3862 -0.1720 50.00 0.00 0] btn 1 field(-7.13 7.12 -2.90) ang 90.00 pos(0.0 -3600.0)
+T_HP t258 s23 pose[-0.1904 1.4277 -0.1344 50.00 0.00 0] btn 1 field(-6.80 5.85 -1.72) ang 90.00 pos(0.0 -3600.0)
+T_HP t259 s24 pose[-0.1830 1.4596 -0.1055 50.00 0.00 0] btn 1 field(-6.47 4.57 -0.55) ang 90.00 pos(0.0 -3600.0)
+T_HP t260 s25 pose[-0.1800 1.4724 -0.0939 50.00 0.00 0] btn 1 field(-6.22 3.59 0.36) ang 90.00 pos(0.0 -3600.0)
+T_HP t261 s26 pose[-0.1800 1.4773 -0.1073 50.00 0.00 0] btn 1 field(-6.12 3.19 0.72) ang 90.00 pos(0.0 -3600.0)
+T_HP t262 s27 pose[-0.1800 1.4861 -0.1315 50.00 0.00 0] btn 1 field(-6.12 3.65 0.86) ang 90.00 pos(0.0 -3600.0)
+T_HP t263 s28 pose[-0.1800 1.4988 -0.1664 50.00 0.00 0] btn 1 field(-6.12 4.47 1.11) ang 90.00 pos(0.0 -3600.0)
+T_HP t264 s29 pose[-0.1800 1.5144 -0.2094 50.00 0.00 0] btn 1 field(-6.12 5.66 1.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t265 s30 pose[-0.1800 1.5324 -0.2588 50.00 0.00 0] btn 1 field(-6.12 7.12 1.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t266 s31 pose[-0.1800 1.5519 -0.3125 50.00 0.00 0] btn 1 field(-6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+T_HP t267 s32 pose[-0.1800 1.5715 -0.3661 50.00 0.00 0] btn 1 field(-6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+T_HP t268 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 12.45 3.53) ang 90.00 pos(0.0 -3600.0)
+T_REL t268 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3587.6 44.5) vel 0.00
+T_HP t269 s34 pose[-0.1800 1.6066 -0.4628 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_HP t270 s35 pose[-0.1800 1.6174 -0.4923 50.00 0.00 0] btn 0 field(-6.12 15.74 4.52) ang 90.00 pos(0.0 -3600.0)
+T_HP t271 s36 pose[-0.1800 1.6233 -0.5084 50.00 0.00 0] btn 0 field(-6.12 16.74 4.83) ang 90.00 pos(0.0 -3600.0)
+T_HP t272 s37 pose[-0.1800 1.6252 -0.5138 50.00 0.00 0] btn 0 field(-6.12 17.29 4.99) ang 90.00 pos(0.0 -3600.0)
+T_HP t273 s38 pose[-0.1801 1.6242 -0.5130 50.00 0.00 0] btn 0 field(-6.12 17.47 5.05) ang 90.00 pos(0.0 -3600.0)
+T_HP t274 s39 pose[-0.1805 1.6211 -0.5105 50.00 0.00 0] btn 0 field(-6.12 17.44 5.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t275 s40 pose[-0.1811 1.6161 -0.5064 50.00 0.00 0] btn 0 field(-6.14 17.36 4.93) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.00 0.94 0.34) L(1.00 0.00 -0.00) U(-0.00 0.34 -0.94) hand(-6 -3584 45) C(-9 -3589 45) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t280 frames 485
+T_NONE t283 nothing left the hand
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t315 frames 557
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t350 frames 629
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t385 frames 701
+TCASE 2 stand 200 2 0
+T_ENSURE t409 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t420 frames 773
+T_GO t425 peak 2.00 dir 2 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t443 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t444 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t445 s20 pose[-0.2227 1.3089 -0.2376 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t446 s21 pose[-0.2295 1.3311 -0.2066 30.00 30.00 0] btn 1 field(-7.57 8.08 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t447 s22 pose[-0.2383 1.3600 -0.1663 30.00 30.00 0] btn 1 field(-7.80 7.02 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t448 s23 pose[-0.2471 1.3889 -0.1260 30.00 30.00 0] btn 1 field(-8.10 5.65 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t449 s24 pose[-0.2539 1.4111 -0.0950 30.00 30.00 0] btn 1 field(-8.40 4.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t450 s25 pose[-0.2566 1.4200 -0.0826 30.00 30.00 0] btn 1 field(-8.63 3.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t451 s26 pose[-0.2637 1.4200 -0.0950 30.00 30.00 0] btn 1 field(-8.72 2.81 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t452 s27 pose[-0.2766 1.4200 -0.1173 30.00 30.00 0] btn 1 field(-8.97 3.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t453 s28 pose[-0.2951 1.4200 -0.1494 30.00 30.00 0] btn 1 field(-9.40 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t454 s29 pose[-0.3180 1.4200 -0.1890 30.00 30.00 0] btn 1 field(-10.03 5.08 -0.77) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.50 0.87 0.00) L(0.87 0.50 -0.00) U(-0.00 0.00 -1.00) hand(-10 -3595 40) C(-10 -3601 42) n(-0.87 -0.50 0.00) R 9.9 fresh 1
+T_F t455 frames 845
+T_HP t455 s30 pose[-0.3443 1.4200 -0.2346 30.00 30.00 0] btn 1 field(-10.81 6.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t456 s31 pose[-0.3729 1.4200 -0.2840 30.00 30.00 0] btn 1 field(-11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t457 s32 pose[-0.4014 1.4200 -0.3335 30.00 30.00 0] btn 1 field(-12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t458 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-13.65 11.34 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t458 at (0.0 -3600.0 -0.0) ang 90.00 hand(-13.6 -3588.7 40.2) vel 0.00
+T_HP t459 s34 pose[-0.4529 1.4200 -0.4226 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t460 s35 pose[-0.4686 1.4200 -0.4498 30.00 30.00 0] btn 0 field(-15.40 14.37 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t461 s36 pose[-0.4771 1.4200 -0.4647 30.00 30.00 0] btn 0 field(-15.93 15.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t462 s37 pose[-0.4800 1.4200 -0.4696 30.00 30.00 0] btn 0 field(-16.22 15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t463 s38 pose[-0.4792 1.4196 -0.4689 30.00 30.00 0] btn 0 field(-16.32 15.97 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t464 s39 pose[-0.4767 1.4185 -0.4668 30.00 30.00 0] btn 0 field(-16.29 15.94 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t465 s40 pose[-0.4727 1.4166 -0.4635 30.00 30.00 0] btn 0 field(-16.21 15.87 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_NONE t473 nothing left the hand
+ssq: pose F(-0.50 0.87 0.00) L(0.87 0.50 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3591 37) C(-8 -3597 39) n(-0.87 -0.50 0.00) R 9.9 fresh 1
+T_F t490 frames 917
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t525 frames 989
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t560 frames 1061
+TCASE 3 stand 300 0 0
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t595 frames 1133
+T_ENSURE t599 hand 1 holds SSQ_ShieldSaw
+T_GO t615 peak 3.00 dir 0 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t630 frames 1205
+T_HP t633 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t634 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t635 s20 pose[-0.2170 1.3089 -0.2263 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t636 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t637 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t638 s23 pose[-0.1904 1.3889 -0.0128 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t639 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t640 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t641 s26 pose[-0.1800 1.4200 0.0489 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t642 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t643 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t644 s29 pose[-0.1800 1.4200 -0.1140 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t645 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-6.12 3.88 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t646 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t647 s32 pose[-0.1800 1.4200 -0.3643 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t648 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 12.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t648 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3587.6 40.2) vel 0.00
+ssq: swing p0 speed 3.00 m/s, 0 locked, forward 1 (t649, bash cool 0)
+T_HP t649 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t650 hand 1 thrown read 3.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.36 locks 0
+T_HP t650 s35 pose[-0.1800 1.4200 -0.5657 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t651 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(-6.12 19.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t651 s36 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading 0.0 at (-6.0 -3572.8 40.3)
+T_HP t652 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t653 s38 pose[-0.1801 1.4196 -0.5989 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t654 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(-6.12 20.36 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t655 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(-6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t665 frames 1277
+T_F t700 frames 1349
+T_LAND t722 hit after 71 tics at (-6.0 -2754.8 40.3) dist 24.86 m (ahead 24.86 m)
+T_F t735 frames 1421
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t770 frames 1493
+TCASE 4 stand 300 1 0
+T_ENSURE t789 hand 1 holds SSQ_ShieldSaw
+T_GO t805 peak 3.00 dir 1 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t805 frames 1565
+T_HP t823 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t824 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t825 s20 pose[-0.2170 1.3084 -0.2264 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t826 s21 pose[-0.2096 1.3293 -0.1673 50.00 0.00 0] btn 1 field(-7.38 7.70 -3.93) ang 90.00 pos(0.0 -3600.0)
+T_HP t827 s22 pose[-0.2000 1.3565 -0.0905 50.00 0.00 0] btn 1 field(-7.13 5.69 -3.34) ang 90.00 pos(0.0 -3600.0)
+T_HP t828 s23 pose[-0.1904 1.3837 -0.0137 50.00 0.00 0] btn 1 field(-6.80 3.08 -2.57) ang 90.00 pos(0.0 -3600.0)
+T_HP t829 s24 pose[-0.1830 1.4047 0.0454 50.00 0.00 0] btn 1 field(-6.47 0.47 -1.80) ang 90.00 pos(0.0 -3600.0)
+T_HP t830 s25 pose[-0.1800 1.4131 0.0691 50.00 0.00 0] btn 1 field(-6.22 -1.54 -1.20) ang 90.00 pos(0.0 -3600.0)
+T_HP t831 s26 pose[-0.1800 1.4204 0.0489 50.00 0.00 0] btn 1 field(-6.12 -2.35 -0.96) ang 90.00 pos(0.0 -3600.0)
+T_HP t832 s27 pose[-0.1800 1.4336 0.0127 50.00 0.00 0] btn 1 field(-6.12 -1.66 -0.76) ang 90.00 pos(0.0 -3600.0)
+T_HP t833 s28 pose[-0.1800 1.4526 -0.0397 50.00 0.00 0] btn 1 field(-6.12 -0.43 -0.38) ang 90.00 pos(0.0 -3600.0)
+T_HP t834 s29 pose[-0.1800 1.4761 -0.1041 50.00 0.00 0] btn 1 field(-6.12 1.35 0.16) ang 90.00 pos(0.0 -3600.0)
+T_HP t835 s30 pose[-0.1800 1.5031 -0.1782 50.00 0.00 0] btn 1 field(-6.12 3.54 0.82) ang 90.00 pos(0.0 -3600.0)
+T_HP t836 s31 pose[-0.1800 1.5324 -0.2588 50.00 0.00 0] btn 1 field(-6.12 6.06 1.59) ang 90.00 pos(0.0 -3600.0)
+T_HP t837 s32 pose[-0.1800 1.5617 -0.3393 50.00 0.00 0] btn 1 field(-6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+T_HP t838 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 11.54 3.25) ang 90.00 pos(0.0 -3600.0)
+T_REL t838 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3588.5 44.2) vel 0.00
+ssq: swing p0 speed 3.00 m/s, 0 locked, forward 1 (t839, bash cool 0)
+T_HP t839 s34 pose[-0.1800 1.6145 -0.4843 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t840 hand 1 thrown read 3.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.36 locks 0
+T_F t840 frames 1637
+T_HP t840 s35 pose[-0.1800 1.6306 -0.5286 50.00 0.00 0] btn 0 field(-6.12 16.47 4.74) ang 90.00 pos(0.0 -3600.0)
+T_HP t841 s36 pose[-0.1800 1.6394 -0.5527 50.00 0.00 0] btn 0 field(-6.12 17.97 5.20) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t841 s36 SSQ_Disc speed 12.00 u/t = 12.58 m/s (less the run 12.58 m/s) elev 20.0 heading 0.0 at (-6.0 -3574.3 48.5)
+T_HP t842 s37 pose[-0.1800 1.6423 -0.5608 50.00 0.00 0] btn 0 field(-6.12 18.79 5.45) ang 90.00 pos(0.0 -3600.0)
+T_HP t843 s38 pose[-0.1801 1.6412 -0.5598 50.00 0.00 0] btn 0 field(-6.12 19.07 5.53) ang 90.00 pos(0.0 -3600.0)
+T_HP t844 s39 pose[-0.1805 1.6380 -0.5568 50.00 0.00 0] btn 0 field(-6.12 19.03 5.50) ang 90.00 pos(0.0 -3600.0)
+T_HP t845 s40 pose[-0.1811 1.6327 -0.5521 50.00 0.00 0] btn 0 field(-6.14 18.93 5.41) ang 90.00 pos(0.0 -3600.0)
+T_F t875 frames 1709
+T_F t910 frames 1781
+T_LAND t912 hit after 71 tics at (-6.0 -2791.5 285.8) dist 23.78 m (ahead 23.78 m)
+T_F t945 frames 1853
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+TCASE 5 stand 300 2 0
+T_ENSURE t979 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t980 frames 1925
+T_GO t995 peak 3.00 dir 2 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t1013 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1014 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.50 0.87 0.00) L(0.87 0.50 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-7 -3597 38) n(-0.87 -0.50 0.00) R 9.9 fresh 1
+T_F t1015 frames 1997
+T_HP t1015 s20 pose[-0.2163 1.3089 -0.2265 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1016 s21 pose[-0.2070 1.3311 -0.1677 30.00 30.00 0] btn 1 field(-7.35 7.70 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1017 s22 pose[-0.1949 1.3600 -0.0912 30.00 30.00 0] btn 1 field(-7.04 5.70 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1018 s23 pose[-0.1829 1.3889 -0.0148 30.00 30.00 0] btn 1 field(-6.63 3.10 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1019 s24 pose[-0.1736 1.4111 0.0440 30.00 30.00 0] btn 1 field(-6.22 0.50 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1020 s25 pose[-0.1699 1.4200 0.0676 30.00 30.00 0] btn 1 field(-5.90 -1.50 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1021 s26 pose[-0.1806 1.4200 0.0490 30.00 30.00 0] btn 1 field(-5.78 -2.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1022 s27 pose[-0.1999 1.4200 0.0156 30.00 30.00 0] btn 1 field(-6.14 -1.67 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1023 s28 pose[-0.2277 1.4200 -0.0326 30.00 30.00 0] btn 1 field(-6.80 -0.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1024 s29 pose[-0.2620 1.4200 -0.0920 30.00 30.00 0] btn 1 field(-7.74 1.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1025 s30 pose[-0.3014 1.4200 -0.1603 30.00 30.00 0] btn 1 field(-8.91 3.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1026 s31 pose[-0.3443 1.4200 -0.2346 30.00 30.00 0] btn 1 field(-10.25 5.45 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1027 s32 pose[-0.3871 1.4200 -0.3088 30.00 30.00 0] btn 1 field(-11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1028 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-13.16 10.50 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1028 at (0.0 -3600.0 -0.0) ang 90.00 hand(-13.2 -3589.5 40.2) vel 0.00
+ssq: swing p0 speed 3.00 m/s, 0 locked, forward 1 (t1029, bash cool 0)
+T_HP t1029 s34 pose[-0.4643 1.4200 -0.4424 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t1030 hand 1 thrown read 3.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.36 locks 0
+T_HP t1030 s35 pose[-0.4879 1.4200 -0.4832 30.00 30.00 0] btn 0 field(-15.79 15.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1031 s36 pose[-0.5007 1.4200 -0.5055 30.00 30.00 0] btn 0 field(-16.59 16.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1031 s36 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading 30.0 at (-20.5 -3576.6 40.3)
+T_HP t1032 s37 pose[-0.5050 1.4200 -0.5129 30.00 30.00 0] btn 0 field(-17.02 17.19 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1033 s38 pose[-0.5041 1.4196 -0.5121 30.00 30.00 0] btn 0 field(-17.17 17.44 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1034 s39 pose[-0.5014 1.4185 -0.5096 30.00 30.00 0] btn 0 field(-17.14 17.41 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1035 s40 pose[-0.4970 1.4166 -0.5056 30.00 30.00 0] btn 0 field(-17.05 17.33 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1050 frames 2069
+T_F t1085 frames 2141
+T_LAND t1102 hit after 71 tics at (-429.4 -2868.1 40.3) dist 24.96 m (ahead 21.53 m)
+T_F t1120 frames 2213
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1155 frames 2285
+TCASE 6 stand 400 0 0
+T_ENSURE t1169 hand 1 holds SSQ_ShieldSaw
+T_GO t1185 peak 4.00 dir 0 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1190 frames 2357
+T_HP t1203 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1204 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1205 s20 pose[-0.2170 1.3089 -0.2134 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1206 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1207 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1208 s23 pose[-0.1904 1.3889 0.1157 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1209 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1210 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1211 s26 pose[-0.1800 1.4200 0.2151 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1212 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1213 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1214 s29 pose[-0.1800 1.4200 -0.0020 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1215 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-6.12 0.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1216 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1217 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1218 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1218 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3588.6 40.2) vel 0.00
+ssq: swing p0 speed 4.00 m/s, 0 locked, forward 1 (t1219, bash cool 0)
+T_HP t1219 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t1220 hand 1 thrown read 4.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.82 locks 0
+T_HP t1220 s35 pose[-0.1800 1.4200 -0.6043 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1221 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(-6.12 20.55 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1221 s36 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading 0.0 at (-6.0 -3572.8 40.3)
+T_HP t1222 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1223 s38 pose[-0.1801 1.4196 -0.6487 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1224 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(-6.12 22.06 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_F t1225 frames 2429
+T_HP t1225 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(-6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1260 frames 2501
+T_LAND t1292 hit after 71 tics at (-6.0 -2754.8 40.3) dist 24.86 m (ahead 24.86 m)
+T_F t1295 frames 2573
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1330 frames 2645
+TCASE 7 stand 400 1 0
+T_ENSURE t1359 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1365 frames 2717
+T_GO t1375 peak 4.00 dir 1 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t1393 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1394 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1395 s20 pose[-0.2170 1.3040 -0.2143 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1396 s21 pose[-0.2096 1.3139 -0.1250 50.00 0.00 0] btn 1 field(-7.38 7.29 -4.05) ang 90.00 pos(0.0 -3600.0)
+T_HP t1397 s22 pose[-0.2000 1.3269 -0.0090 50.00 0.00 0] btn 1 field(-7.13 4.25 -3.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1398 s23 pose[-0.1904 1.3398 0.1071 50.00 0.00 0] btn 1 field(-6.80 0.31 -3.40) ang 90.00 pos(0.0 -3600.0)
+T_HP t1399 s24 pose[-0.1830 1.3498 0.1963 50.00 0.00 0] btn 1 field(-6.47 -3.64 -3.04) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.00 0.94 0.34) L(1.00 0.00 -0.00) U(-0.00 0.34 -0.94) hand(-7 -3604 38) C(-9 -3609 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1400 frames 2789
+T_HP t1400 s25 pose[-0.1800 1.3537 0.2320 50.00 0.00 0] btn 1 field(-6.22 -6.67 -2.76) ang 90.00 pos(0.0 -3600.0)
+T_HP t1401 s26 pose[-0.1800 1.3635 0.2052 50.00 0.00 0] btn 1 field(-6.12 -7.89 -2.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1402 s27 pose[-0.1800 1.3811 0.1569 50.00 0.00 0] btn 1 field(-6.12 -6.98 -2.37) ang 90.00 pos(0.0 -3600.0)
+T_HP t1403 s28 pose[-0.1800 1.4065 0.0871 50.00 0.00 0] btn 1 field(-6.12 -5.33 -1.87) ang 90.00 pos(0.0 -3600.0)
+T_HP t1404 s29 pose[-0.1800 1.4378 0.0011 50.00 0.00 0] btn 1 field(-6.12 -2.96 -1.15) ang 90.00 pos(0.0 -3600.0)
+T_HP t1405 s30 pose[-0.1800 1.4737 -0.0977 50.00 0.00 0] btn 1 field(-6.12 -0.04 -0.26) ang 90.00 pos(0.0 -3600.0)
+T_HP t1406 s31 pose[-0.1800 1.5128 -0.2051 50.00 0.00 0] btn 1 field(-6.12 3.32 0.75) ang 90.00 pos(0.0 -3600.0)
+T_HP t1407 s32 pose[-0.1800 1.5519 -0.3125 50.00 0.00 0] btn 1 field(-6.12 6.97 1.86) ang 90.00 pos(0.0 -3600.0)
+T_HP t1408 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+T_REL t1408 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3589.4 44.0) vel 0.00
+ssq: swing p0 speed 4.00 m/s, 0 locked, forward 1 (t1409, bash cool 0)
+T_HP t1409 s34 pose[-0.1800 1.6223 -0.5058 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t1410 hand 1 thrown read 4.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.82 locks 0
+T_HP t1410 s35 pose[-0.1800 1.6438 -0.5648 50.00 0.00 0] btn 0 field(-6.12 17.20 4.97) ang 90.00 pos(0.0 -3600.0)
+T_HP t1411 s36 pose[-0.1800 1.6555 -0.5970 50.00 0.00 0] btn 0 field(-6.12 19.20 5.57) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1411 s36 SSQ_Disc speed 12.00 u/t = 12.58 m/s (less the run 12.58 m/s) elev 20.0 heading 0.0 at (-6.0 -3574.3 48.5)
+T_HP t1412 s37 pose[-0.1800 1.6594 -0.6078 50.00 0.00 0] btn 0 field(-6.12 20.30 5.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1413 s38 pose[-0.1801 1.6582 -0.6066 50.00 0.00 0] btn 0 field(-6.12 20.67 6.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1414 s39 pose[-0.1805 1.6548 -0.6032 50.00 0.00 0] btn 0 field(-6.12 20.62 5.98) ang 90.00 pos(0.0 -3600.0)
+T_HP t1415 s40 pose[-0.1811 1.6494 -0.5978 50.00 0.00 0] btn 0 field(-6.14 20.51 5.89) ang 90.00 pos(0.0 -3600.0)
+T_F t1435 frames 2861
+T_F t1470 frames 2933
+T_LAND t1482 hit after 71 tics at (-6.0 -2791.5 285.9) dist 23.78 m (ahead 23.78 m)
+T_F t1505 frames 3005
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1540 frames 3077
+TCASE 8 stand 400 2 0
+T_ENSURE t1549 hand 1 holds SSQ_ShieldSaw
+T_GO t1565 peak 4.00 dir 2 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.50 0.87 0.00) L(0.87 0.50 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-7 -3597 38) n(-0.87 -0.50 0.00) R 9.9 fresh 1
+T_F t1575 frames 3149
+T_HP t1583 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1584 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1585 s20 pose[-0.2099 1.3089 -0.2154 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1586 s21 pose[-0.1845 1.3311 -0.1287 30.00 30.00 0] btn 1 field(-7.14 7.32 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1587 s22 pose[-0.1516 1.3600 -0.0161 30.00 30.00 0] btn 1 field(-6.27 4.38 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1588 s23 pose[-0.1186 1.3889 0.0965 30.00 30.00 0] btn 1 field(-5.15 0.55 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1589 s24 pose[-0.0933 1.4111 0.1831 30.00 30.00 0] btn 1 field(-4.03 -3.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1590 s25 pose[-0.0831 1.4200 0.2178 30.00 30.00 0] btn 1 field(-3.17 -6.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1591 s26 pose[-0.0974 1.4200 0.1930 30.00 30.00 0] btn 1 field(-2.83 -7.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1592 s27 pose[-0.1231 1.4200 0.1485 30.00 30.00 0] btn 1 field(-3.31 -6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1593 s28 pose[-0.1603 1.4200 0.0841 30.00 30.00 0] btn 1 field(-4.19 -5.05 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1594 s29 pose[-0.2060 1.4200 0.0050 30.00 30.00 0] btn 1 field(-5.45 -2.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1595 s30 pose[-0.2586 1.4200 -0.0861 30.00 30.00 0] btn 1 field(-7.00 -0.17 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1596 s31 pose[-0.3157 1.4200 -0.1851 30.00 30.00 0] btn 1 field(-8.79 2.93 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1597 s32 pose[-0.3729 1.4200 -0.2840 30.00 30.00 0] btn 1 field(-10.73 6.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1598 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1598 at (0.0 -3600.0 -0.0) ang 90.00 hand(-12.7 -3590.3 40.2) vel 0.00
+ssq: swing p0 speed 4.00 m/s, 0 locked, forward 1 (t1599, bash cool 0)
+T_HP t1599 s34 pose[-0.4757 1.4200 -0.4622 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t1600 hand 1 thrown read 4.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.82 locks 0
+T_HP t1600 s35 pose[-0.5071 1.4200 -0.5166 30.00 30.00 0] btn 0 field(-16.17 15.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1601 s36 pose[-0.5243 1.4200 -0.5463 30.00 30.00 0] btn 0 field(-17.24 17.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1601 s36 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading 30.0 at (-20.5 -3576.6 40.3)
+T_HP t1602 s37 pose[-0.5300 1.4200 -0.5562 30.00 30.00 0] btn 0 field(-17.83 18.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1603 s38 pose[-0.5290 1.4196 -0.5552 30.00 30.00 0] btn 0 field(-18.02 18.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1604 s39 pose[-0.5261 1.4185 -0.5523 30.00 30.00 0] btn 0 field(-17.99 18.88 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1605 s40 pose[-0.5213 1.4166 -0.5476 30.00 30.00 0] btn 0 field(-17.89 18.78 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1610 frames 3221
+T_F t1645 frames 3293
+T_LAND t1672 hit after 71 tics at (-429.6 -2868.2 40.3) dist 24.96 m (ahead 21.52 m)
+T_F t1680 frames 3365
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1715 frames 3437
+TCASE 9 stand 550 0 0
+T_ENSURE t1739 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1750 frames 3509
+T_GO t1755 peak 5.50 dir 0 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t1773 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1774 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1775 s20 pose[-0.2170 1.3089 -0.1942 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1776 s21 pose[-0.2096 1.3311 -0.0546 30.00 0.00 0] btn 1 field(-7.38 6.60 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1777 s22 pose[-0.2000 1.3600 0.1269 30.00 0.00 0] btn 1 field(-7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1778 s23 pose[-0.1904 1.3889 0.3084 30.00 0.00 0] btn 1 field(-6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t1779 s24 pose[-0.1830 1.4111 0.4480 30.00 0.00 0] btn 1 field(-6.47 -10.49 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1780 s25 pose[-0.1800 1.4200 0.5039 30.00 0.00 0] btn 1 field(-6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1781 s26 pose[-0.1800 1.4200 0.4646 30.00 0.00 0] btn 1 field(-6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1782 s27 pose[-0.1800 1.4200 0.3939 30.00 0.00 0] btn 1 field(-6.12 -15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1783 s28 pose[-0.1800 1.4200 0.2917 30.00 0.00 0] btn 1 field(-6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1784 s29 pose[-0.1800 1.4200 0.1660 30.00 0.00 0] btn 1 field(-6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-6 -3610 40) C(-9 -3615 42) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1785 frames 3581
+T_HP t1785 s30 pose[-0.1800 1.4200 0.0214 30.00 0.00 0] btn 1 field(-6.12 -5.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1786 s31 pose[-0.1800 1.4200 -0.1357 30.00 0.00 0] btn 1 field(-6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1787 s32 pose[-0.1800 1.4200 -0.2929 30.00 0.00 0] btn 1 field(-6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1788 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 9.96 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1788 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3590.0 40.2) vel 0.00
+ssq: swing p0 speed 5.50 m/s, 0 locked, forward 1 (t1789, bash cool 0)
+T_HP t1789 s34 pose[-0.1800 1.4200 -0.5757 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t1790 hand 1 thrown read 5.50 leave 14.61
+ssq: p0 THROW speed 14.2/tic swing bonus 1.00 locks 0
+T_HP t1790 s35 pose[-0.1800 1.4200 -0.6621 30.00 0.00 0] btn 0 field(-6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1791 s36 pose[-0.1800 1.4200 -0.7093 30.00 0.00 0] btn 0 field(-6.12 22.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1791 s36 SSQ_Disc speed 14.20 u/t = 14.61 m/s (less the run 14.61 m/s) elev 0.0 heading 0.0 at (-6.0 -3570.6 40.3)
+T_HP t1792 s37 pose[-0.1800 1.4200 -0.7250 30.00 0.00 0] btn 0 field(-6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1793 s38 pose[-0.1801 1.4196 -0.7235 30.00 0.00 0] btn 0 field(-6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1794 s39 pose[-0.1805 1.4185 -0.7189 30.00 0.00 0] btn 0 field(-6.12 24.60 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1795 s40 pose[-0.1811 1.4166 -0.7117 30.00 0.00 0] btn 0 field(-6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1820 frames 3653
+T_F t1855 frames 3725
+T_LAND t1862 hit after 71 tics at (-6.0 -2598.7 40.3) dist 29.45 m (ahead 29.45 m)
+T_F t1890 frames 3797
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+TCASE 10 stand 550 1 0
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1925 frames 3869
+T_ENSURE t1929 hand 1 holds SSQ_ShieldSaw
+T_GO t1945 peak 5.50 dir 1 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 0.94 0.34) L(1.00 0.00 -0.00) U(-0.00 0.34 -0.94) hand(-8 -3592 37) C(-10 -3597 37) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1960 frames 3941
+T_HP t1963 s18 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1964 s19 pose[-0.2200 1.3000 -0.2500 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1965 s20 pose[-0.2170 1.2974 -0.1962 50.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1966 s21 pose[-0.2096 1.2909 -0.0617 50.00 0.00 0] btn 1 field(-7.38 6.67 -4.24) ang 90.00 pos(0.0 -3600.0)
+T_HP t1967 s22 pose[-0.2000 1.2824 0.1132 50.00 0.00 0] btn 1 field(-7.13 2.10 -4.42) ang 90.00 pos(0.0 -3600.0)
+T_HP t1968 s23 pose[-0.1904 1.2739 0.2881 50.00 0.00 0] btn 1 field(-6.80 -3.85 -4.67) ang 90.00 pos(0.0 -3600.0)
+T_HP t1969 s24 pose[-0.1830 1.2674 0.4227 50.00 0.00 0] btn 1 field(-6.47 -9.80 -4.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1970 s25 pose[-0.1800 1.2648 0.4765 50.00 0.00 0] btn 1 field(-6.22 -14.37 -5.09) ang 90.00 pos(0.0 -3600.0)
+T_HP t1971 s26 pose[-0.1800 1.2782 0.4396 50.00 0.00 0] btn 1 field(-6.12 -16.20 -5.16) ang 90.00 pos(0.0 -3600.0)
+T_HP t1972 s27 pose[-0.1800 1.3024 0.3731 50.00 0.00 0] btn 1 field(-6.12 -14.95 -4.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1973 s28 pose[-0.1800 1.3373 0.2771 50.00 0.00 0] btn 1 field(-6.12 -12.69 -4.10) ang 90.00 pos(0.0 -3600.0)
+T_HP t1974 s29 pose[-0.1800 1.3803 0.1590 50.00 0.00 0] btn 1 field(-6.12 -9.42 -3.11) ang 90.00 pos(0.0 -3600.0)
+T_HP t1975 s30 pose[-0.1800 1.4298 0.0232 50.00 0.00 0] btn 1 field(-6.12 -5.41 -1.89) ang 90.00 pos(0.0 -3600.0)
+T_HP t1976 s31 pose[-0.1800 1.4835 -0.1245 50.00 0.00 0] btn 1 field(-6.12 -0.79 -0.49) ang 90.00 pos(0.0 -3600.0)
+T_HP t1977 s32 pose[-0.1800 1.5373 -0.2722 50.00 0.00 0] btn 1 field(-6.12 4.23 1.03) ang 90.00 pos(0.0 -3600.0)
+T_HP t1978 s33 pose[-0.1800 1.5910 -0.4198 50.00 0.00 0] btn 0 field(-6.12 9.25 2.56) ang 90.00 pos(0.0 -3600.0)
+T_REL t1978 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3590.7 43.6) vel 0.00
+ssq: swing p0 speed 5.50 m/s, 0 locked, forward 1 (t1979, bash cool 0)
+T_HP t1979 s34 pose[-0.1800 1.6340 -0.5380 50.00 0.00 0] btn 0 field(-6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t1980 hand 1 thrown read 5.50 leave 14.35
+ssq: p0 THROW speed 13.9/tic swing bonus 1.00 locks 0
+T_HP t1980 s35 pose[-0.1800 1.6636 -0.6192 50.00 0.00 0] btn 0 field(-6.12 18.29 5.30) ang 90.00 pos(0.0 -3600.0)
+T_HP t1981 s36 pose[-0.1800 1.6797 -0.6635 50.00 0.00 0] btn 0 field(-6.12 21.05 6.14) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1981 s36 SSQ_Disc speed 13.94 u/t = 14.62 m/s (less the run 14.62 m/s) elev 20.0 heading 0.0 at (-6.0 -3572.4 49.0)
+T_HP t1982 s37 pose[-0.1800 1.6851 -0.6783 50.00 0.00 0] btn 0 field(-6.12 22.56 6.59) ang 90.00 pos(0.0 -3600.0)
+T_HP t1983 s38 pose[-0.1801 1.6838 -0.6769 50.00 0.00 0] btn 0 field(-6.12 23.06 6.74) ang 90.00 pos(0.0 -3600.0)
+T_HP t1984 s39 pose[-0.1805 1.6802 -0.6728 50.00 0.00 0] btn 0 field(-6.12 23.01 6.71) ang 90.00 pos(0.0 -3600.0)
+T_HP t1985 s40 pose[-0.1811 1.6743 -0.6663 50.00 0.00 0] btn 0 field(-6.14 22.88 6.61) ang 90.00 pos(0.0 -3600.0)
+T_F t1995 frames 4013
+T_F t2030 frames 4085
+T_LAND t2052 hit after 71 tics at (-6.0 -2659.4 325.9) dist 27.66 m (ahead 27.66 m)
+T_F t2065 frames 4157
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2100 frames 4229
+TCASE 11 stand 550 2 0
+T_ENSURE t2119 hand 1 holds SSQ_ShieldSaw
+T_GO t2135 peak 5.50 dir 2 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2135 frames 4301
+T_HP t2153 s18 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2154 s19 pose[-0.2200 1.3000 -0.2500 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2155 s20 pose[-0.2002 1.3089 -0.1987 30.00 30.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2156 s21 pose[-0.1508 1.3311 -0.0703 30.00 30.00 0] btn 1 field(-6.81 6.76 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t2157 s22 pose[-0.0865 1.3600 0.0965 30.00 30.00 0] btn 1 field(-5.13 2.39 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t2158 s23 pose[-0.0223 1.3889 0.2634 30.00 30.00 0] btn 1 field(-2.94 -3.28 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t2159 s24 pose[0.0272 1.4111 0.3917 30.00 30.00 0] btn 1 field(-0.76 -8.96 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t2160 s25 pose[0.0469 1.4200 0.4431 30.00 30.00 0] btn 1 field(0.92 -13.32 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t2161 s26 pose[0.0273 1.4200 0.4090 30.00 30.00 0] btn 1 field(1.59 -15.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2162 s27 pose[-0.0081 1.4200 0.3478 30.00 30.00 0] btn 1 field(0.93 -13.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2163 s28 pose[-0.0591 1.4200 0.2593 30.00 30.00 0] btn 1 field(-0.28 -11.83 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2164 s29 pose[-0.1220 1.4200 0.1505 30.00 30.00 0] btn 1 field(-2.01 -8.82 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2165 s30 pose[-0.1943 1.4200 0.0253 30.00 30.00 0] btn 1 field(-4.15 -5.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2166 s31 pose[-0.2729 1.4200 -0.1108 30.00 30.00 0] btn 1 field(-6.61 -0.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2167 s32 pose[-0.3514 1.4200 -0.2469 30.00 30.00 0] btn 1 field(-9.28 3.77 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2168 s33 pose[-0.4300 1.4200 -0.3830 30.00 30.00 0] btn 0 field(-11.95 8.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t2168 at (0.0 -3600.0 -0.0) ang 90.00 hand(-11.9 -3591.6 40.2) vel 0.00
+ssq: swing p0 speed 5.50 m/s, 0 locked, forward 1 (t2169, bash cool 0)
+T_HP t2169 s34 pose[-0.4929 1.4200 -0.4919 30.00 30.00 0] btn 0 field(-14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t2170 hand 1 thrown read 5.50 leave 14.61
+ssq: p0 THROW speed 14.2/tic swing bonus 1.00 locks 0
+T_F t2170 frames 4373
+T_HP t2170 s35 pose[-0.5361 1.4200 -0.5667 30.00 30.00 0] btn 0 field(-16.76 16.72 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2171 s36 pose[-0.5596 1.4200 -0.6076 30.00 30.00 0] btn 0 field(-18.23 19.27 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t2171 s36 SSQ_Disc speed 14.20 u/t = 14.61 m/s (less the run 14.61 m/s) elev 0.0 heading 30.0 at (-21.6 -3574.7 40.3)
+T_HP t2172 s37 pose[-0.5675 1.4200 -0.6212 30.00 30.00 0] btn 0 field(-19.03 20.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2173 s38 pose[-0.5664 1.4196 -0.6200 30.00 30.00 0] btn 0 field(-19.30 21.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2174 s39 pose[-0.5631 1.4185 -0.6164 30.00 30.00 0] btn 0 field(-19.26 21.08 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t2175 s40 pose[-0.5578 1.4166 -0.6108 30.00 30.00 0] btn 0 field(-19.15 20.96 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t2205 frames 4445
+T_F t2240 frames 4517
+T_LAND t2242 hit after 71 tics at (-507.4 -2733.1 40.3) dist 29.54 m (ahead 25.50 m)
+T_F t2275 frames 4589
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+TCASE 12 walk 0 0 0
+T_ENSURE t2309 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2310 frames 4661
+T_GO t2337 peak 0.00 dir 0 mode 0 hand 1 btn 0 at (0 -3543 -0) ang 90.0 vel 4.31
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3496 37) C(-10 -3502 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2345 frames 4733
+T_HP t2355 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+T_HP t2356 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+T_HP t2357 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+T_HP t2358 s21 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3443.2)
+T_HP t2359 s22 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3438.5)
+T_HP t2360 s23 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3433.7)
+T_HP t2361 s24 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3429.0)
+T_HP t2362 s25 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3424.2)
+T_HP t2363 s26 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3419.5)
+T_HP t2364 s27 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3414.7)
+T_HP t2365 s28 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3410.0)
+T_HP t2366 s29 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3405.2)
+T_HP t2367 s30 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3400.5)
+T_HP t2368 s31 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3395.7)
+T_HP t2369 s32 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3391.0)
+T_HP t2370 s33 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3386.2)
+T_REL t2370 at (0.0 -3386.2 -0.0) ang 90.00 hand(-7.5 -3377.7 36.8) vel 4.75
+T_HP t2371 s34 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3381.5)
+T_HP t2372 s35 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3376.7)
+T_HP t2373 s36 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3372.0)
+T_HP t2374 s37 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3367.2)
+T_HP t2375 s38 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3362.5)
+T_HP t2376 s39 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3357.7)
+T_HP t2377 s40 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3353.0)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2380 frames 4805
+T_NONE t2385 nothing left the hand
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2415 frames 4877
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2450 frames 4949
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2485 frames 5021
+TCASE 13 walk 300 0 0
+T_ENSURE t2511 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2520 frames 5093
+T_GO t2539 peak 3.00 dir 0 mode 0 hand 1 btn 0 at (0 -3543 -0) ang 90.0 vel 4.31
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3458 37) C(-10 -3464 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2555 frames 5165
+T_HP t2557 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+T_HP t2558 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+T_HP t2559 s20 pose[-0.2170 1.3089 -0.2263 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+T_HP t2560 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.38 7.69 -3.91) ang 90.00 pos(0.0 -3443.2)
+T_HP t2561 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3438.5)
+T_HP t2562 s23 pose[-0.1904 1.3889 -0.0128 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3433.7)
+T_HP t2563 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.47 0.44 -1.65) ang 90.00 pos(0.0 -3429.0)
+T_HP t2564 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3424.2)
+T_HP t2565 s26 pose[-0.1800 1.4200 0.0489 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3419.5)
+T_HP t2566 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3414.7)
+T_HP t2567 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3410.0)
+T_HP t2568 s29 pose[-0.1800 1.4200 -0.1140 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3405.2)
+T_HP t2569 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-6.12 3.88 -0.77) ang 90.00 pos(0.0 -3400.5)
+T_HP t2570 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.56 -0.77) ang 90.00 pos(0.0 -3395.7)
+T_HP t2571 s32 pose[-0.1800 1.4200 -0.3643 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3391.0)
+T_HP t2572 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 12.39 -0.77) ang 90.00 pos(0.0 -3386.2)
+T_REL t2572 at (0.0 -3386.2 -0.0) ang 90.00 hand(-6.1 -3373.8 40.2) vel 4.75
+T_HP t2573 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3381.5)
+T_HP t2574 s35 pose[-0.1800 1.4200 -0.5657 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3376.7)
+T_HP t2575 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(-6.12 19.23 -0.77) ang 90.00 pos(0.0 -3372.0)
+T_HP t2576 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.11 -0.77) ang 90.00 pos(0.0 -3367.2)
+T_HP t2577 s38 pose[-0.1801 1.4196 -0.5989 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3362.5)
+T_HP t2578 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(-6.12 20.36 -0.78) ang 90.00 pos(0.0 -3357.7)
+T_HP t2579 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(-6.14 20.25 -0.81) ang 90.00 pos(0.0 -3353.0)
+T_NONE t2587 nothing left the hand
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-7 -3337 39) C(-9 -3342 41) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2590 frames 5237
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2625 frames 5309
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2660 frames 5381
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2695 frames 5453
+TCASE 14 walk 400 0 0
+T_ENSURE t2713 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3587 37) C(-10 -3592 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2730 frames 5525
+T_GO t2741 peak 4.00 dir 0 mode 0 hand 1 btn 0 at (0 -3543 -0) ang 90.0 vel 4.31
+T_HP t2759 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+T_HP t2760 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+T_HP t2761 s20 pose[-0.2170 1.3089 -0.2134 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+T_HP t2762 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.38 7.26 -3.91) ang 90.00 pos(0.0 -3443.2)
+T_HP t2763 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3438.5)
+T_HP t2764 s23 pose[-0.1904 1.3889 0.1157 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3433.7)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-7 -3429 39) C(-9 -3434 40) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2765 frames 5597
+T_HP t2765 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3429.0)
+T_HP t2766 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3424.2)
+T_HP t2767 s26 pose[-0.1800 1.4200 0.2151 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3419.5)
+T_HP t2768 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3414.7)
+T_HP t2769 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3410.0)
+T_HP t2770 s29 pose[-0.1800 1.4200 -0.0020 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3405.2)
+T_HP t2771 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-6.12 0.07 -0.77) ang 90.00 pos(0.0 -3400.5)
+T_HP t2772 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 3.64 -0.77) ang 90.00 pos(0.0 -3395.7)
+T_HP t2773 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3391.0)
+T_HP t2774 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3386.2)
+T_REL t2774 at (0.0 -3386.2 -0.0) ang 90.00 hand(-6.1 -3374.8 40.2) vel 4.75
+ssq: swing p0 speed 2.53 m/s, 0 locked, forward 1 (t2775, bash cool 0)
+T_HP t2775 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3381.5)
+RSQTHROW SSQ t2776 hand 1 thrown read 2.53 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.15 locks 0
+T_HP t2776 s35 pose[-0.1800 1.4200 -0.6043 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3376.7)
+T_HP t2777 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(-6.12 20.55 -0.77) ang 90.00 pos(0.0 -3372.0)
+T_LEAVE t2777 s36 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 7.46 m/s) elev 0.0 heading 0.0 at (-6.0 -3349.5 40.3)
+T_HP t2778 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 21.71 -0.77) ang 90.00 pos(0.0 -3367.2)
+T_HP t2779 s38 pose[-0.1801 1.4196 -0.6487 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3362.5)
+T_HP t2780 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(-6.12 22.06 -0.78) ang 90.00 pos(0.0 -3357.7)
+T_HP t2781 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(-6.14 21.93 -0.81) ang 90.00 pos(0.0 -3353.0)
+T_F t2800 frames 5669
+T_F t2835 frames 5741
+T_LAND t2848 hit after 71 tics at (-6.0 -2531.5 40.3) dist 25.14 m (ahead 25.14 m)
+T_F t2870 frames 5813
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3344 37) C(-10 -3350 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2905 frames 5885
+TCASE 15 turn 0 0 0
+T_ENSURE t2915 hand 1 holds SSQ_ShieldSaw
+T_GO t2931 peak 0.00 dir 0 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t2940 frames 5957
+T_HP t2949 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2950 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2951 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2952 s21 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2953 s22 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2954 s23 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2955 s24 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2956 s25 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2957 s26 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2958 s27 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2959 s28 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2960 s29 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2961 s30 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2962 s31 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2963 s32 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2964 s33 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_REL t2964 at (0.0 -3600.0 -0.0) ang 45.00 hand(0.7 -3588.7 36.8) vel 0.00
+T_HP t2965 s34 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2966 s35 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2967 s36 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2968 s37 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2969 s38 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2970 s39 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2971 s40 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 0 field(0.72 11.30 -4.17) ang 45.00 pos(0.0 -3600.0)
+ssq: pose F(0.71 0.71 0.00) L(0.71 -0.71 -0.00) U(0.00 0.00 -1.00) hand(1 -3589 37) C(-5 -3591 38) n(-0.71 0.71 0.00) R 9.9 fresh 1
+T_F t2975 frames 6029
+T_NONE t2979 nothing left the hand
+ssq: pose F(0.71 0.71 0.00) L(0.71 -0.71 -0.00) U(0.00 0.00 -1.00) hand(1 -3589 37) C(-5 -3591 38) n(-0.71 0.71 0.00) R 9.9 fresh 1
+T_F t3010 frames 6101
+ssq: pose F(0.71 0.71 0.00) L(0.71 -0.71 -0.00) U(0.00 0.00 -1.00) hand(1 -3589 37) C(-5 -3591 38) n(-0.71 0.71 0.00) R 9.9 fresh 1
+T_F t3045 frames 6173
+ssq: pose F(0.71 0.71 0.00) L(0.71 -0.71 -0.00) U(0.00 0.00 -1.00) hand(1 -3589 37) C(-5 -3591 38) n(-0.71 0.71 0.00) R 9.9 fresh 1
+T_F t3080 frames 6245
+TCASE 16 turn 300 0 0
+T_ENSURE t3105 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3115 frames 6317
+T_GO t3121 peak 3.00 dir 0 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t3139 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3140 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3141 s20 pose[-0.2170 1.3089 -0.2263 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3142 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t3143 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3144 s23 pose[-0.1904 1.3889 -0.0128 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3145 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t3146 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3147 s26 pose[-0.1800 1.4200 0.0489 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3148 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3149 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-6 -3600 40) C(-9 -3605 42) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3150 frames 6389
+T_HP t3150 s29 pose[-0.1800 1.4200 -0.1140 30.00 0.00 0] btn 1 field(-3.24 5.42 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3151 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-1.59 7.07 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3152 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(0.31 8.97 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3153 s32 pose[-0.1800 1.4200 -0.3643 30.00 0.00 0] btn 1 field(2.37 11.03 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3154 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(4.43 13.09 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t3154 at (0.0 -3600.0 -0.0) ang 45.00 hand(4.4 -3586.9 40.2) vel 0.00
+T_HP t3155 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(6.49 15.15 -0.77) ang 45.00 pos(0.0 -3600.0)
+ssq: swing p0 speed 3.00 m/s, 0 locked, forward 1 (t3156, bash cool 0)
+T_HP t3156 s35 pose[-0.1800 1.4200 -0.5657 30.00 0.00 0] btn 0 field(8.14 16.80 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t3157 hand 1 thrown read 3.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.36 locks 0
+T_HP t3157 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(9.27 17.93 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3158 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(9.89 18.55 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t3158 s37 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading -0.0 at (16.7 -3574.8 40.3)
+T_HP t3159 s38 pose[-0.1801 1.4196 -0.5989 30.00 0.00 0] btn 0 field(10.10 18.75 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3160 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(10.07 18.73 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t3161 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(9.98 18.66 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_F t3185 frames 6461
+T_F t3220 frames 6533
+T_LAND t3229 hit after 71 tics at (595.1 -2996.4 40.3) dist 24.93 m (ahead 24.93 m)
+T_F t3255 frames 6605
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+TCASE 17 turn 400 0 0
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3290 frames 6677
+T_ENSURE t3295 hand 1 holds SSQ_ShieldSaw
+T_GO t3311 peak 4.00 dir 0 mode 0 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3325 frames 6749
+T_HP t3329 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3330 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3331 s20 pose[-0.2170 1.3089 -0.2134 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3332 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t3333 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3334 s23 pose[-0.1904 1.3889 0.1157 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3335 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t3336 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3337 s26 pose[-0.1800 1.4200 0.2151 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3338 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3339 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3340 s29 pose[-0.1800 1.4200 -0.0020 30.00 0.00 0] btn 1 field(-6.48 2.18 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3341 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-4.28 4.38 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3342 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-1.75 6.90 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3343 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(1.00 9.65 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3344 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(3.74 12.40 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t3344 at (0.0 -3600.0 -0.0) ang 45.00 hand(3.7 -3587.6 40.2) vel 0.00
+T_HP t3345 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(6.49 15.15 -0.77) ang 45.00 pos(0.0 -3600.0)
+ssq: swing p0 speed 4.00 m/s, 0 locked, forward 1 (t3346, bash cool 0)
+T_HP t3346 s35 pose[-0.1800 1.4200 -0.6043 30.00 0.00 0] btn 0 field(8.69 17.34 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t3347 hand 1 thrown read 4.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.82 locks 0
+T_HP t3347 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(10.20 18.86 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3348 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(11.03 19.68 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t3348 s37 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading 0.0 at (17.2 -3574.3 40.3)
+T_HP t3349 s38 pose[-0.1801 1.4196 -0.6487 30.00 0.00 0] btn 0 field(11.30 19.95 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3350 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(11.27 19.93 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t3351 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(11.16 19.84 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_F t3360 frames 6821
+T_F t3395 frames 6893
+T_LAND t3419 hit after 71 tics at (595.6 -2995.9 40.3) dist 24.95 m (ahead 24.95 m)
+T_F t3430 frames 6965
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(0.71 0.71 0.00) L(0.71 -0.71 -0.00) U(0.00 0.00 -1.00) hand(1 -3589 37) C(-5 -3591 38) n(-0.71 0.71 0.00) R 9.9 fresh 1
+T_F t3465 frames 7037
+TCASE 18 late 200 0 1
+T_ENSURE t3485 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3500 frames 7109
+T_GO t3501 peak 2.00 dir 0 mode 1 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t3519 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3520 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3521 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3522 s21 pose[-0.2096 1.3311 -0.2119 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3523 s22 pose[-0.2000 1.3600 -0.1766 30.00 0.00 0] btn 1 field(-7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3524 s23 pose[-0.2000 1.3600 -0.1766 30.00 0.00 0] btn 1 field(-6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3525 s24 pose[-0.1830 1.4111 -0.1140 30.00 0.00 0] btn 1 field(-6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3526 s25 pose[-0.1800 1.4200 -0.1031 30.00 0.00 0] btn 1 field(-6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3527 s26 pose[-0.1800 1.4200 -0.1031 30.00 0.00 0] btn 1 field(-6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3528 s27 pose[-0.1800 1.4200 -0.1431 30.00 0.00 0] btn 1 field(-6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3529 s28 pose[-0.1800 1.4200 -0.1803 30.00 0.00 0] btn 1 field(-6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3530 s29 pose[-0.1800 1.4200 -0.1803 30.00 0.00 0] btn 1 field(-6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3531 s30 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3532 s31 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3533 s32 pose[-0.1800 1.4200 -0.3357 30.00 0.00 0] btn 1 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3534 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3534 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3588.6 40.2) vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-6 -3589 40) C(-9 -3594 42) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3535 frames 7181
+T_HP t3535 s34 pose[-0.1800 1.4200 -0.4957 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3536 s35 pose[-0.1800 1.4200 -0.4957 30.00 0.00 0] btn 0 field(-6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3537 s36 pose[-0.1800 1.4200 -0.5443 30.00 0.00 0] btn 0 field(-6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3538 s37 pose[-0.1800 1.4200 -0.5500 30.00 0.00 0] btn 0 field(-6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3539 s38 pose[-0.1800 1.4200 -0.5500 30.00 0.00 0] btn 0 field(-6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3540 s39 pose[-0.1805 1.4185 -0.5462 30.00 0.00 0] btn 0 field(-6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3541 s40 pose[-0.1811 1.4166 -0.5416 30.00 0.00 0] btn 0 field(-6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_NONE t3549 nothing left the hand
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3570 frames 7253
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3605 frames 7325
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3640 frames 7397
+TCASE 19 late 300 0 1
+T_ENSURE t3675 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3675 frames 7469
+T_GO t3691 peak 3.00 dir 0 mode 1 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t3709 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3710 frames 7541
+T_HP t3710 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3711 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3712 s21 pose[-0.2096 1.3311 -0.1670 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3713 s22 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3714 s23 pose[-0.2000 1.3600 -0.0899 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3715 s24 pose[-0.1830 1.4111 0.0466 30.00 0.00 0] btn 1 field(-6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3716 s25 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3717 s26 pose[-0.1800 1.4200 0.0703 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3718 s27 pose[-0.1800 1.4200 0.0103 30.00 0.00 0] btn 1 field(-6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3719 s28 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3720 s29 pose[-0.1800 1.4200 -0.0454 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3721 s30 pose[-0.1800 1.4200 -0.1929 30.00 0.00 0] btn 1 field(-6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3722 s31 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3723 s32 pose[-0.1800 1.4200 -0.2786 30.00 0.00 0] btn 1 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3724 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3724 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3590.5 40.2) vel 0.00
+T_HP t3725 s34 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+ssq: swing p0 speed 3.00 m/s, 0 locked, forward 1 (t3726, bash cool 0)
+T_HP t3726 s35 pose[-0.1800 1.4200 -0.5186 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t3727 hand 1 thrown read 3.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.36 locks 0
+T_HP t3727 s36 pose[-0.1800 1.4200 -0.5914 30.00 0.00 0] btn 0 field(-6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3728 s37 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3728 s37 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading 0.0 at (-6.0 -3570.3 40.3)
+T_HP t3729 s38 pose[-0.1800 1.4200 -0.6000 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3730 s39 pose[-0.1805 1.4185 -0.5955 30.00 0.00 0] btn 0 field(-6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3731 s40 pose[-0.1811 1.4166 -0.5902 30.00 0.00 0] btn 0 field(-6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t3745 frames 7613
+T_F t3780 frames 7685
+T_LAND t3799 hit after 71 tics at (-6.0 -2752.3 40.3) dist 24.93 m (ahead 24.93 m)
+T_F t3815 frames 7757
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3850 frames 7829
+TCASE 20 late 400 0 1
+T_ENSURE t3865 hand 1 holds SSQ_ShieldSaw
+T_GO t3881 peak 4.00 dir 0 mode 1 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t3885 frames 7901
+T_HP t3899 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3900 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3901 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3902 s21 pose[-0.2096 1.3311 -0.1220 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3903 s22 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3904 s23 pose[-0.2000 1.3600 -0.0031 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3905 s24 pose[-0.1830 1.4111 0.2071 30.00 0.00 0] btn 1 field(-6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3906 s25 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3907 s26 pose[-0.1800 1.4200 0.2437 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3908 s27 pose[-0.1800 1.4200 0.1637 30.00 0.00 0] btn 1 field(-6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3909 s28 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3910 s29 pose[-0.1800 1.4200 0.0894 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3911 s30 pose[-0.1800 1.4200 -0.1071 30.00 0.00 0] btn 1 field(-6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3912 s31 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3913 s32 pose[-0.1800 1.4200 -0.2214 30.00 0.00 0] btn 1 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3914 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3914 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3592.5 40.2) vel 0.00
+T_HP t3915 s34 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+ssq: swing p0 speed 4.00 m/s, 0 locked, forward 1 (t3916, bash cool 0)
+T_HP t3916 s35 pose[-0.1800 1.4200 -0.5414 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t3917 hand 1 thrown read 4.00 leave 12.35
+ssq: p0 THROW speed 12.0/tic swing bonus 0.82 locks 0
+T_HP t3917 s36 pose[-0.1800 1.4200 -0.6386 30.00 0.00 0] btn 0 field(-6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3918 s37 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3918 s37 SSQ_Disc speed 12.00 u/t = 12.35 m/s (less the run 12.35 m/s) elev 0.0 heading 0.0 at (-6.0 -3569.5 40.3)
+T_HP t3919 s38 pose[-0.1800 1.4200 -0.6500 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t3920 frames 7973
+T_HP t3920 s39 pose[-0.1805 1.4185 -0.6449 30.00 0.00 0] btn 0 field(-6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3921 s40 pose[-0.1811 1.4166 -0.6388 30.00 0.00 0] btn 0 field(-6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t3955 frames 8045
+T_LAND t3989 hit after 71 tics at (-6.0 -2751.5 40.3) dist 24.96 m (ahead 24.96 m)
+T_F t3990 frames 8117
+T_F t4025 frames 8189
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+TCASE 21 late 550 0 1
+T_ENSURE t4055 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t4060 frames 8261
+T_GO t4071 peak 5.50 dir 0 mode 1 hand 1 btn 0 at (0 -3600 -0) ang 90.0 vel 0.00
+T_HP t4089 s18 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t4090 s19 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t4091 s20 pose[-0.2200 1.3000 -0.2500 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t4092 s21 pose[-0.2096 1.3311 -0.0546 30.00 0.00 0] btn 1 field(-7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t4093 s22 pose[-0.2000 1.3600 0.1269 30.00 0.00 0] btn 1 field(-7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t4094 s23 pose[-0.2000 1.3600 0.1269 30.00 0.00 0] btn 1 field(-6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-7 -3604 39) C(-9 -3609 40) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t4095 frames 8333
+T_HP t4095 s24 pose[-0.1830 1.4111 0.4480 30.00 0.00 0] btn 1 field(-6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t4096 s25 pose[-0.1800 1.4200 0.5039 30.00 0.00 0] btn 1 field(-6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t4097 s26 pose[-0.1800 1.4200 0.5039 30.00 0.00 0] btn 1 field(-6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4098 s27 pose[-0.1800 1.4200 0.3939 30.00 0.00 0] btn 1 field(-6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4099 s28 pose[-0.1800 1.4200 0.2917 30.00 0.00 0] btn 1 field(-6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4100 s29 pose[-0.1800 1.4200 0.2917 30.00 0.00 0] btn 1 field(-6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4101 s30 pose[-0.1800 1.4200 0.0214 30.00 0.00 0] btn 1 field(-6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4102 s31 pose[-0.1800 1.4200 -0.1357 30.00 0.00 0] btn 1 field(-6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4103 s32 pose[-0.1800 1.4200 -0.1357 30.00 0.00 0] btn 1 field(-6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4104 s33 pose[-0.1800 1.4200 -0.4500 30.00 0.00 0] btn 0 field(-6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t4104 at (0.0 -3600.0 -0.0) ang 90.00 hand(-6.1 -3595.4 40.2) vel 0.00
+T_HP t4105 s34 pose[-0.1800 1.4200 -0.5757 30.00 0.00 0] btn 0 field(-6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+ssq: swing p0 speed 5.50 m/s, 0 locked, forward 1 (t4106, bash cool 0)
+T_HP t4106 s35 pose[-0.1800 1.4200 -0.5757 30.00 0.00 0] btn 0 field(-6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQTHROW SSQ t4107 hand 1 thrown read 5.50 leave 14.61
+ssq: p0 THROW speed 14.2/tic swing bonus 1.00 locks 0
+T_HP t4107 s36 pose[-0.1800 1.4200 -0.7093 30.00 0.00 0] btn 0 field(-6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4108 s37 pose[-0.1800 1.4200 -0.7250 30.00 0.00 0] btn 0 field(-6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t4108 s37 SSQ_Disc speed 14.20 u/t = 14.61 m/s (less the run 14.61 m/s) elev 0.0 heading 0.0 at (-6.0 -3566.3 40.3)
+T_HP t4109 s38 pose[-0.1800 1.4200 -0.7250 30.00 0.00 0] btn 0 field(-6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4110 s39 pose[-0.1805 1.4185 -0.7189 30.00 0.00 0] btn 0 field(-6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t4111 s40 pose[-0.1811 1.4166 -0.7117 30.00 0.00 0] btn 0 field(-6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t4130 frames 8405
+T_F t4165 frames 8477
+T_LAND t4179 hit after 71 tics at (-6.0 -2594.5 40.3) dist 29.57 m (ahead 29.57 m)
+T_F t4200 frames 8549
+ssq: p0 disc home, CAUGHT
+ssq: p0 DRAW (prev off -, prev main Pistol)
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 -3592 37) C(-10 -3597 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t4235 frames 8621
+TEND

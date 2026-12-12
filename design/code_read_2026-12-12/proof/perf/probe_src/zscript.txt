@@ -1,0 +1,124 @@
+version "4.14"
+// TEST-ONLY perf probe (never ship). World tic = first WorldTick handler -> last thinker (statnum 127).
+class PerfProbeEnd : Thinker
+{
+	PerfProbeFirst h;
+	override void Tick() { if (h) h.EndTic(); }
+}
+class PerfProbeStamp : Thinker
+{
+	PerfProbeFirst h; int which;
+	override void Tick() { if (h) { if (which == 0) h.tA = MSTimeF(); else h.tB = MSTimeF(); } }
+}
+class PerfProbeLast : StaticEventHandler
+{
+	PerfProbeFirst h;
+	override void OnRegister() { SetOrder(2000000000); }
+	override void WorldTick() { if (!h) h = PerfProbeFirst(StaticEventHandler.Find("PerfProbeFirst")); if (h) h.tH = MSTimeF(); }
+}
+class PerfProbeFirst : StaticEventHandler
+{
+	double t0, tH, tA, tB; bool armed; PerfProbeStamp sA, sB;
+	PerfProbeEnd endT;
+	String seg; int segStart;
+	Array<double> tot, hnd; Array<int> tics; double b3, b17, b35, bo; int n3, n17, n35, no;
+	override void OnRegister() { SetOrder(-2000000000); }
+	override void WorldUnloaded(WorldEvent e) { endT = null; sA = null; sB = null; armed = false; }
+	override void WorldTick()
+	{
+		if (!endT) { endT = new("PerfProbeEnd"); endT.ChangeStatNum(Thinker.MAX_STATNUM); endT.h = self; }
+		if (!sA) { sA = new("PerfProbeStamp"); sA.ChangeStatNum(99); sA.h = self; sA.which = 0; }
+		if (!sB) { sB = new("PerfProbeStamp"); sB.ChangeStatNum(101); sB.h = self; sB.which = 1; }
+		t0 = MSTimeF(); tH = t0; tA = t0; tB = t0; armed = true;
+	}
+	void EndTic()
+	{
+		if (!armed) return; armed = false;
+		double t1 = MSTimeF();
+		if (seg != "") { double dt = t1 - t0; int mt = level.maptime; if (mt % 3 == 0) { b3 += dt; n3++; } if (mt % 17 == 0) { b17 += dt; n17++; } if (level.time % 35 == 0) { b35 += dt; n35++; } if (mt % 3 != 0 && mt % 17 != 0 && level.time % 35 != 0) { bo += dt; no++; }
+			if (dt > 9.0) Console.Printf("PERFSPIKE seg=%s t%d %.2f ms: handlers %.2f, thinkers<100 %.2f, STAT_DEFAULT(actors+mod thinkers) %.2f, after %.2f | mod35=%d mod17=%d mod9=%d mod8=%d mod4=%d mod3=%d", seg, mt, dt, tH - t0, tA - tH, tB - tA, t1 - tB, level.time % 35, mt % 17, mt % 9, mt % 8, mt % 4, mt % 3);
+			tot.Push(t1 - t0); hnd.Push(tH - t0); tics.Push(level.maptime);
+			if (seg.IndexOf("tier") >= 0 && tot.Size() <= 24) Console.Printf("PERFTIC seg=%s t%d %.3f ms (handlers %.3f)", seg, tot.Size(), t1 - t0, tH - t0); }
+	}
+	static double Pct(Array<double> a, double p)
+	{
+		Array<double> s; s.Copy(a);
+		// insertion sort (segments are ~1-2k entries, done once)
+		for (int i = 1; i < s.Size(); i++) { double v = s[i]; int j = i - 1; while (j >= 0 && s[j] > v) { s[j + 1] = s[j]; j--; } s[j + 1] = v; }
+		if (s.Size() == 0) return 0;
+		int k = clamp(int(p * (s.Size() - 1) + 0.5), 0, s.Size() - 1);
+		return s[k];
+	}
+	void Report()
+	{
+		if (seg == "") return;
+		int n = tot.Size(); double st = 0, sh = 0, mt = 0, mh = 0; int mtic = 0;
+		for (int i = 0; i < n; i++) { st += tot[i]; sh += hnd[i]; if (tot[i] > mt) { mt = tot[i]; mtic = tics[i]; } if (hnd[i] > mh) mh = hnd[i]; }
+		int actors = 0, mons = 0; let it = ThinkerIterator.Create("Actor"); Actor a;
+		while (a = Actor(it.Next())) { actors++; if (a.bISMONSTER && a.health > 0) mons++; }
+		Console.Printf("PERF seg=%s n=%d mean=%.3f p50=%.3f p95=%.3f max=%.3f maxtic=%d | handlers mean=%.3f max=%.3f | actors=%d liveMonsters=%d",
+			seg, n, n ? st / n : 0, Pct(tot, 0.5), Pct(tot, 0.95), mt, mtic - segStart, n ? sh / n : 0, mh, actors, mons);
+		// worst five tics
+		String w = "";
+		Array<double> c; c.Copy(tot);
+		for (int r = 0; r < 5 && c.Size(); r++) { int bi = 0; for (int i = 1; i < c.Size(); i++) if (c[i] > c[bi]) bi = i; w = w .. String.Format(" %.2f", c[bi]); c.Delete(bi); }
+		Console.Printf("PERF seg=%s worst5:%s", seg, w);
+		Console.Printf("PERF seg=%s buckets: maptime%%3==0 %.3f (n%d) | maptime%%17==0 %.3f (n%d) | time%%35==0 %.3f (n%d) | other %.3f (n%d)", seg, n3 ? b3 / n3 : 0, n3, n17 ? b17 / n17 : 0, n17, n35 ? b35 / n35 : 0, n35, no ? bo / no : 0, no);
+		b3 = b17 = b35 = bo = 0; n3 = n17 = n35 = no = 0;
+		seg = ""; tot.Clear(); hnd.Clear(); tics.Clear();
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name.Left(9) == "perf_seg:") { Report(); seg = e.Name.Mid(9); segStart = level.maptime; }
+		else if (e.Name == "perf_end") Report();
+		else if (e.Name == "perf_spawn") SpawnRing(e.Args[0], e.Args[1]);
+		else if (e.Name == "perf_stones") Stones(e.Args[0]);
+		else if (e.Name == "perf_who")
+		{
+			let p = players[0];
+			int kits = 0; let ki = ThinkerIterator.Create("Inventory"); Inventory iv; while (iv = Inventory(ki.Next())) if (iv.GetClassName() == "RS_BDKit" && iv.owner && iv.owner.health > 0) kits++;
+			Console.Printf("PERF who: ready=%s offhand=%s offhandattack=%d altattack=%d attack=%d bdkits=%d", p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none',
+				p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'none', (p.cmd.buttons & BT_OFFHANDATTACK) != 0, (p.cmd.buttons & BT_ALTATTACK) != 0, (p.cmd.buttons & BT_ATTACK) != 0, kits);
+		}
+	}
+	void SpawnRing(int n, int seed)
+	{
+		let pmo = players[0].mo; if (!pmo) return;
+		static const Name cls[] = { "ZombieMan", "ShotgunGuy", "DoomImp", "Demon", "ChaingunGuy", "DoomImp", "HellKnight", "Revenant", "Cacodemon", "ZombieMan" };
+		int made = 0;
+		for (int i = 0; i < n * 4 && made < n; i++)
+		{
+			double ang = (i * 137.508 + seed * 31) % 360.0;
+			double r = 192 + ((i * 7 + seed) % 6) * 128;
+			Vector3 p = (pmo.pos.x + cos(ang) * r, pmo.pos.y + sin(ang) * r, 0);
+			if (!level.IsPointInLevel((p.x, p.y, pmo.pos.z))) continue;
+			let sec = level.PointInSector(p.xy);
+			double fz = sec.floorplane.ZatPoint(p.xy), cz = sec.ceilingplane.ZatPoint(p.xy);
+			if (cz - fz < 72 || abs(fz - pmo.pos.z) > 128) continue;
+			class<Actor> c = cls[(made + seed) % 10];
+			let mo = Actor.Spawn(c, (p.x, p.y, fz), ALLOW_REPLACE);
+			if (!mo) continue;
+			if (!mo.TestMobjLocation()) { mo.ClearCounters(); mo.Destroy(); continue; }
+			made++;
+		}
+		Console.Printf("PERF spawned %d monsters", made);
+	}
+	void Stones(int n)
+	{
+		let pmo = players[0].mo; if (!pmo) return;
+		int made = 0;
+		for (int i = 0; i < n * 4 && made < n; i++)
+		{
+			double ang = (i * 137.508) % 360.0;
+			double r = 96 + (i % 12) * 64;
+			Vector2 p = (pmo.pos.x + cos(ang) * r, pmo.pos.y + sin(ang) * r);
+			if (!level.IsPointInLevel((p.x, p.y, pmo.pos.z))) continue;
+			let sec = level.PointInSector(p);
+			Name sn = String.Format("gy_Stone%d", made % 4); class<Actor> c = sn;
+			if (!c) { Console.Printf("PERF no stone class"); return; }
+			let mo = Actor.Spawn(c, (p.x, p.y, sec.floorplane.ZatPoint(p)));
+			if (mo) made++;
+		}
+		Console.Printf("PERF stones %d", made);
+	}
+}

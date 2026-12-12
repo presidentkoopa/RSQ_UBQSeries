@@ -1,0 +1,413 @@
+qz: engine OK: QuestZDoom qzd17.3 (9afc750917bf54870f2d16b7ba0d00f2b77e6fb5), engine 4.14.3, ZScript 4.14.2
+qzlinux: EGL 1.5, GL_RENDERER=llvmpipe (LLVM 20.1.2, 256 bits), GL_VERSION=OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5
+[W][04006.106285] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client-rt.conf: No such file or directory
+[E][04006.106294] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client-rt.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+Log started: 2026-12-12 12:53:21
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/proof/old/WS_GNRC.pk3, 4125 lumps
+adding /home/claude/proof/weaponsets/probe/probe_GNRC.pk3, 7 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1245:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1245:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1245:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1246:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1246:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1246:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1247:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1247:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1247:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1248:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1248:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1248:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1251:
+Accessing deprecated member variable VelX - deprecated since 2.3.0, Use Vel.X instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1251:
+Accessing deprecated member variable VelY - deprecated since 2.3.0, Use Vel.Y instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/gnrc_actors.gen.zs" line 1251:
+Accessing deprecated member variable VelZ - deprecated since 2.3.0, Use Vel.Z instead
+Script warning, "WS_GNRC.pk3:zscript/gnrc/heavy.zs" line 291:
+Bad hex number: no
+Script warning, "WS_GNRC.pk3:zscript/gnrc/heavy.zs" line 291:
+Bad hex number: no
+17 warnings while parsing scripts
+script parsing took 184.04 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+QZSND 0 weapons/pistol/equip ch 1 vol 1.00 src RSQGW_Player
+Invulnerability ON
+No Target ON
+PROBE t0 ready RSQGW_Beretta off none
+STATE t0 RSQGW_Beretta Select
+PROBE t0 basic GNRCB_GN_Grenade
+PROBE t0 basic GNRCB_GN_Ammo
+PROBE t0 basic GNRCB_GN_Ammo
+PROBE t0 basic GNRCB_GN_Pack
+STATE t14 RSQGW_Beretta Ready
+MARK_MINI
+QZSND 40 weapons/minig/equp ch 1 vol 1.00 src RSQGW_Player
+RSQ switch t40 (main hand): RSQGW_Minigun -> RSQGW_Minigun: 0 deselect frames, ready after 0 select frames (not ready yet: left to the engine)
+PROBE t40 ready RSQGW_Minigun off rsq_hands
+PRFAMMO t114 RSQGW_Minigun mag 100 reserve 130 (max 150) total 230
+rsr t116 gun 17: IDLE -> EMPTY
+QZSND 116 rsr/drumout ch 5 vol 1.00 src RSQGW_Player
+rsr t116 sound rsr/drumout (slot 5)
+rsr t116 gun 17: EMPTY -> DROP
+RSQ reload button t116: RSQGW_Minigun alone in the main hand: left to the hand reload
+STATE t116 RSQGW_Minigun Reload
+rsr t120 gun 17: DROP -> EMPTY
+PROBE t120 missile RSR_DroppedMag
+rsr key down 42 (*)
+rsr t125 gun 17: EMPTY -> CARRY
+PROBE t125 missile RSVR_Buzz
+QZSND 127 rsr/bigdrop ch 2 vol 1.00 src RSR_DroppedMag
+rsr t257 gun 17: CARRY -> INSERT
+PROBE t257 missile RSVR_Buzz
+rsr t258 gun 17: INSERT -> CARRY
+rsr t283 gun 17: CARRY -> INSERT
+PROBE t283 missile RSVR_Buzz
+rsr t284 gun 17: INSERT -> CARRY
+rsr t309 gun 17: CARRY -> INSERT
+PROBE t309 missile RSVR_Buzz
+rsr t310 gun 17: INSERT -> CARRY
+rsr t335 gun 17: CARRY -> INSERT
+PROBE t335 missile RSVR_Buzz
+rsr t336 gun 17: INSERT -> CARRY
+rsr t361 gun 17: CARRY -> INSERT
+PROBE t361 missile RSVR_Buzz
+rsr t362 gun 17: INSERT -> CARRY
+rsr t387 gun 17: CARRY -> INSERT
+PROBE t387 missile RSVR_Buzz
+rsr t388 gun 17: INSERT -> CARRY
+BOT t708 hand turn pitch 0 yaw 15 (0.0 deg)
+BOT t717 mag -9.5 out 0.3 off 0 deg
+BOT t727 mag -9.8 out 0.9 off 0 deg
+BOT t737 mag -7.6 out 0.5 off 0 deg
+rsr t742 gun 17: CARRY -> INSERT
+PROBE t742 missile RSVR_Buzz
+QZSND 743 rsr/drumin ch 5 vol 1.00 src RSQGW_Player
+rsr t743 sound rsr/drumin (slot 5)
+rsr t743 gun 17: INSERT -> SEATED
+rsr t743 gun 17: SEATED -> DONE
+PROBE t743 missile RSVR_Buzz
+rsr key up 42 (*)
+STATE t744 RSQGW_Minigun Ready
+rsr t745 gun 17: DONE -> IDLE
+PRFAMMO t1250 RSQGW_Minigun mag 150 reserve 0 (max 150) total 150
+SPAWNED t1250 gone
+AMMO t1250 main RSQGW_Minigun RSQGW_Nato=0 RSQGW_MinigunMag=150
+AMMO t1250 off rsq_hands -=-1 -=-1
+MARK_RIFLE
+QZSND 1272 weapons/rifle/up ch 1 vol 1.00 src RSQGW_Player
+RSQ offhand rule t1272: Assault Rifle picked up: its off-hand version comes with it
+RSQ switch t1272 (main hand): RSQGW_ARifle -> RSQGW_ARifle: 0 deselect frames, ready after 0 select frames (not ready yet: left to the engine)
+PROBE t1272 ready RSQGW_ARifle off rsq_hands
+PRFAMMO t1346 RSQGW_ARifle mag 20 reserve 145 (max 150) total 165
+rsr t1348 gun 1: IDLE -> EMPTY
+QZSND 1348 Rifle/Reload1 ch 5 vol 1.00 src RSQGW_Player
+rsr t1348 sound Rifle/Reload1 (slot 5)
+rsr t1348 gun 1: EMPTY -> DROP
+RSQ reload button t1348: RSQGW_ARifle alone in the main hand: left to the hand reload
+STATE t1348 RSQGW_ARifle Reload
+rsr t1352 gun 1: DROP -> EMPTY
+PROBE t1352 missile RSR_DroppedMag
+rsr key down 42 (*)
+rsr t1357 gun 1: EMPTY -> CARRY
+RSQGW launcher t1357: off trigger, no launch (option 0, steadied 0, ready 0)
+PROBE t1357 missile RSVR_Buzz
+QZSND 1358 weapons/largemagdrop ch 2 vol 1.00 src RSR_DroppedMag
+BOT t1366 mag -12.0 out 0.4 off 29 deg
+BOT t1376 mag -11.6 out 0.8 off 29 deg
+BOT t1386 mag -9.8 out 0.9 off 29 deg
+rsr t1395 gun 1: CARRY -> INSERT
+PROBE t1395 missile RSVR_Buzz
+QZSND 1396 Rifle/Reload2 ch 5 vol 1.00 src RSQGW_Player
+rsr t1396 sound Rifle/Reload2 (slot 5)
+rsr t1396 gun 1: INSERT -> SEATED
+rsr t1396 gun 1: SEATED -> DONE
+PROBE t1396 missile RSVR_Buzz
+rsr key up 42 (*)
+STATE t1397 RSQGW_ARifle Ready
+rsr t1398 gun 1: DONE -> IDLE
+PRFAMMO t2482 RSQGW_ARifle mag 31 reserve 120 (max 150) total 151
+SPAWNED t2482 gone
+AMMO t2482 main RSQGW_ARifle RSQGW_RifleAmmo=120 RSQGW_RifleMag=31
+AMMO t2482 off rsq_hands -=-1 -=-1
+MARK_MAINALT
+PRFCOUNT t2534 offmode_flips 0 off rsq_hands
+QZSND 2536 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2536: 3-round burst, its click at pitch 1.45
+STATE t2536 RSQGW_ARifle AltFire
+STATE t2571 RSQGW_ARifle Ready
+MARK_OFFALT
+QZSND 2606 weapons/rifle/up ch 5 vol 1.00 src RSQGW_Player
+RSQ switch t2606 (off hand): RSQ_Off_RSQGW_ARifle -> RSQ_Off_RSQGW_ARifle: 0 deselect frames, ready after 0 select frames (not ready yet: left to the engine)
+PRFCOUNT t2666 offmode_flips 0 off RSQ_Off_RSQGW_ARifle
+SPAWNED t2668 gone
+AMMO t2668 main RSQGW_ARifle RSQGW_RifleAmmo=120 RSQGW_RifleMag=31
+AMMO t2668 off RSQ_Off_RSQGW_ARifle RSQGW_RifleAmmo=120 RSQGW_RifleMagOff=31
+QZSND 2670 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2670: 3-round burst, its click at pitch 1.45
+PRF t2670 OFFMODE burst
+QZSND 2671 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2671: full auto, its click at pitch 0.75
+PRF t2671 OFFMODE auto
+QZSND 2672 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2672: 3-round burst, its click at pitch 1.45
+PRF t2672 OFFMODE burst
+QZSND 2673 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2673: full auto, its click at pitch 0.75
+PRF t2673 OFFMODE auto
+QZSND 2674 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2674: 3-round burst, its click at pitch 1.45
+PRF t2674 OFFMODE burst
+QZSND 2675 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2675: full auto, its click at pitch 0.75
+PRF t2675 OFFMODE auto
+QZSND 2676 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2676: 3-round burst, its click at pitch 1.45
+PRF t2676 OFFMODE burst
+QZSND 2677 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2677: full auto, its click at pitch 0.75
+PRF t2677 OFFMODE auto
+QZSND 2678 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2678: 3-round burst, its click at pitch 1.45
+PRF t2678 OFFMODE burst
+QZSND 2679 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2679: full auto, its click at pitch 0.75
+PRF t2679 OFFMODE auto
+QZSND 2680 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2680: 3-round burst, its click at pitch 1.45
+PRF t2680 OFFMODE burst
+QZSND 2681 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2681: full auto, its click at pitch 0.75
+PRF t2681 OFFMODE auto
+QZSND 2682 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2682: 3-round burst, its click at pitch 1.45
+PRF t2682 OFFMODE burst
+QZSND 2683 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2683: full auto, its click at pitch 0.75
+PRF t2683 OFFMODE auto
+QZSND 2684 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2684: 3-round burst, its click at pitch 1.45
+PRF t2684 OFFMODE burst
+QZSND 2685 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2685: full auto, its click at pitch 0.75
+PRF t2685 OFFMODE auto
+QZSND 2686 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2686: 3-round burst, its click at pitch 1.45
+PRF t2686 OFFMODE burst
+QZSND 2687 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2687: full auto, its click at pitch 0.75
+PRF t2687 OFFMODE auto
+QZSND 2688 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2688: 3-round burst, its click at pitch 1.45
+PRF t2688 OFFMODE burst
+QZSND 2689 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2689: full auto, its click at pitch 0.75
+PRF t2689 OFFMODE auto
+QZSND 2690 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2690: 3-round burst, its click at pitch 1.45
+PRF t2690 OFFMODE burst
+QZSND 2691 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2691: full auto, its click at pitch 0.75
+PRF t2691 OFFMODE auto
+QZSND 2692 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2692: 3-round burst, its click at pitch 1.45
+PRF t2692 OFFMODE burst
+QZSND 2693 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2693: full auto, its click at pitch 0.75
+PRF t2693 OFFMODE auto
+QZSND 2694 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2694: 3-round burst, its click at pitch 1.45
+PRF t2694 OFFMODE burst
+QZSND 2695 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2695: full auto, its click at pitch 0.75
+PRF t2695 OFFMODE auto
+QZSND 2696 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2696: 3-round burst, its click at pitch 1.45
+PRF t2696 OFFMODE burst
+QZSND 2697 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2697: full auto, its click at pitch 0.75
+PRF t2697 OFFMODE auto
+QZSND 2698 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2698: 3-round burst, its click at pitch 1.45
+PRF t2698 OFFMODE burst
+QZSND 2699 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2699: full auto, its click at pitch 0.75
+PRF t2699 OFFMODE auto
+QZSND 2700 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2700: 3-round burst, its click at pitch 1.45
+PRF t2700 OFFMODE burst
+QZSND 2701 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2701: full auto, its click at pitch 0.75
+PRF t2701 OFFMODE auto
+QZSND 2702 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2702: 3-round burst, its click at pitch 1.45
+PRF t2702 OFFMODE burst
+QZSND 2703 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+Full auto
+----------------------------------------
+RSQGW rifle t2703: full auto, its click at pitch 0.75
+PRF t2703 OFFMODE auto
+QZSND 2704 weapons/rifle/click ch 0 vol 1.00 src RSQGW_Player
+----------------------------------------
+3-round burst
+----------------------------------------
+RSQGW rifle t2704: 3-round burst, its click at pitch 1.45
+PRF t2704 OFFMODE burst
+PRFCOUNT t2735 offmode_flips 35 off RSQ_Off_RSQGW_ARifle
+MARK_END

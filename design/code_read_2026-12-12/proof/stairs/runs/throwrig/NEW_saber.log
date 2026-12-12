@@ -1,0 +1,4093 @@
+Log started: 2026-12-12 13:06:12
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/proof/new/RSQ_Saber.pk3, 10569 lumps
+adding /tmp/tpr_work/tpr_arena.wad, 3 lumps
+adding /tmp/tpr_work/tpr_probe.pk3, 3 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+script parsing took 152.50 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+T_F t0 frames 0
+Degreelessness Mode ON
+No Target ON
+T_F t35 frames 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t70 frames 68
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 0 stand 200 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t100 peak 2.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t105 frames 140
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t118 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t119 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t120 s20 pose[0.2170 1.3089 -0.2391 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t121 s21 pose[0.2096 1.3311 -0.2119 30.00 -0.00 0] btn 1 field(7.38 8.13 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -21.0 
+T_HP t122 s22 pose[0.2000 1.3600 -0.1766 30.00 -0.00 0] btn 1 field(7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.1 side -20.8 
+T_HP t123 s23 pose[0.1904 1.3889 -0.1412 30.00 -0.00 0] btn 1 field(6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -20.3 
+T_HP t124 s24 pose[0.1830 1.4111 -0.1140 30.00 -0.00 0] btn 1 field(6.47 4.80 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -20.0 
+T_HP t125 s25 pose[0.1800 1.4200 -0.1031 30.00 -0.00 0] btn 1 field(6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -19.8 
+T_HP t126 s26 pose[0.1800 1.4200 -0.1174 30.00 -0.00 0] btn 1 field(6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -19.5 
+T_HP t127 s27 pose[0.1800 1.4200 -0.1431 30.00 -0.00 0] btn 1 field(6.12 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.4 side -19.5 
+T_HP t128 s28 pose[0.1800 1.4200 -0.1803 30.00 -0.00 0] btn 1 field(6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -19.5 
+T_HP t129 s29 pose[0.1800 1.4200 -0.2260 30.00 -0.00 0] btn 1 field(6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -19.5 
+T_HP t130 s30 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 7.68 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.8 side -19.5 
+T_HP t131 s31 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.5 side -19.5 
+T_HP t132 s32 pose[0.1800 1.4200 -0.3929 30.00 -0.00 0] btn 1 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.3 side -19.5 
+T_HP t133 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 13.36 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t133 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3586.6 40.2) vel 0.00
+ubqs clash gap 21.0 side -19.5 
+UBQS throw release t134: hand 1.93 m/s (needs 2.20)
+T_HP t134 s34 pose[0.1800 1.4200 -0.4957 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.8 side -19.5 
+T_HP t135 s35 pose[0.1800 1.4200 -0.5271 30.00 -0.00 0] btn 0 field(6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.6 side -19.5 
+T_HP t136 s36 pose[0.1800 1.4200 -0.5443 30.00 -0.00 0] btn 0 field(6.12 17.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.5 side -19.5 
+T_HP t137 s37 pose[0.1800 1.4200 -0.5500 30.00 -0.00 0] btn 0 field(6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.4 side -19.5 
+T_HP t138 s38 pose[0.1801 1.4196 -0.5490 30.00 -0.00 0] btn 0 field(6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.4 side -19.5 
+T_HP t139 s39 pose[0.1805 1.4185 -0.5462 30.00 -0.00 0] btn 0 field(6.12 18.67 -0.78) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.4 side -19.5 
+T_F t140 frames 212
+T_HP t140 s40 pose[0.1811 1.4166 -0.5416 30.00 -0.00 0] btn 0 field(6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.6 side -19.8 
+ubqs clash gap 20.6 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.6 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.9 side -20.0 
+T_NONE t148 nothing left the hand
+ubqs clash gap 20.9 side -20.0 
+ubqs clash gap 20.9 side -20.0 
+ubqs clash gap 20.9 side -20.0 
+ubqs clash gap 21.1 side -20.3 
+ubqs clash gap 21.2 side -20.3 
+ubqs clash gap 21.2 side -20.3 
+ubqs clash gap 21.1 side -20.3 
+ubqs clash gap 21.4 side -20.5 
+ubqs clash gap 21.4 side -20.5 
+ubqs clash gap 21.4 side -20.5 
+ubqs clash gap 21.7 side -20.8 
+ubqs clash gap 21.6 side -20.8 
+ubqs clash gap 21.7 side -20.8 
+ubqs clash gap 21.6 side -20.8 
+ubqs clash gap 21.7 side -20.8 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t175 frames 284
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t210 frames 356
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t245 frames 428
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 1 stand 200 1 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t278 peak 2.00 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+T_F t280 frames 500
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+T_HP t296 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t297 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t298 s20 pose[0.2170 1.3128 -0.2384 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t299 s21 pose[0.2096 1.3447 -0.2095 50.00 -0.00 0] btn 1 field(7.38 8.11 -3.80) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.4 side -21.0 
+T_HP t300 s22 pose[0.2000 1.3862 -0.1720 50.00 -0.00 0] btn 1 field(7.13 7.12 -2.90) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.8 
+T_HP t301 s23 pose[0.1904 1.4277 -0.1344 50.00 -0.00 0] btn 1 field(6.80 5.85 -1.72) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.8 side -20.3 
+T_HP t302 s24 pose[0.1830 1.4596 -0.1055 50.00 -0.00 0] btn 1 field(6.47 4.57 -0.55) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.3 side -20.0 
+T_HP t303 s25 pose[0.1800 1.4724 -0.0939 50.00 -0.00 0] btn 1 field(6.22 3.59 0.36) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.8 
+T_HP t304 s26 pose[0.1800 1.4773 -0.1073 50.00 -0.00 0] btn 1 field(6.12 3.19 0.72) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -19.5 
+T_HP t305 s27 pose[0.1800 1.4861 -0.1315 50.00 -0.00 0] btn 1 field(6.12 3.65 0.86) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t306 s28 pose[0.1800 1.4988 -0.1664 50.00 -0.00 0] btn 1 field(6.12 4.47 1.11) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t307 s29 pose[0.1800 1.5144 -0.2094 50.00 -0.00 0] btn 1 field(6.12 5.66 1.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t308 s30 pose[0.1800 1.5324 -0.2588 50.00 -0.00 0] btn 1 field(6.12 7.12 1.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t309 s31 pose[0.1800 1.5519 -0.3125 50.00 -0.00 0] btn 1 field(6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t310 s32 pose[0.1800 1.5715 -0.3661 50.00 -0.00 0] btn 1 field(6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.5 side -19.5 
+T_HP t311 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 12.45 3.53) ang 90.00 pos(0.0 -3600.0)
+T_REL t311 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3587.6 44.5) vel 0.00
+ubqs clash gap 23.5 side -19.5 
+UBQS throw release t312: hand 2.03 m/s (needs 2.20)
+T_HP t312 s34 pose[0.1800 1.6066 -0.4628 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.4 side -19.5 
+T_HP t313 s35 pose[0.1800 1.6174 -0.4923 50.00 -0.00 0] btn 0 field(6.12 15.74 4.52) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.4 side -19.5 
+T_HP t314 s36 pose[0.1800 1.6233 -0.5084 50.00 -0.00 0] btn 0 field(6.12 16.74 4.83) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.3 side -19.5 
+T_F t315 frames 572
+T_HP t315 s37 pose[0.1800 1.6252 -0.5138 50.00 -0.00 0] btn 0 field(6.12 17.29 4.99) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.3 side -19.5 
+T_HP t316 s38 pose[0.1801 1.6242 -0.5130 50.00 -0.00 0] btn 0 field(6.12 17.47 5.05) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.3 side -19.5 
+T_HP t317 s39 pose[0.1805 1.6211 -0.5105 50.00 -0.00 0] btn 0 field(6.12 17.44 5.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.3 side -19.5 
+T_HP t318 s40 pose[0.1811 1.6161 -0.5064 50.00 -0.00 0] btn 0 field(6.14 17.36 4.93) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.5 side -19.8 
+ubqs clash gap 23.4 side -19.8 
+ubqs clash gap 23.3 side -19.8 
+ubqs clash gap 23.3 side -19.8 
+ubqs clash gap 23.2 side -19.8 
+ubqs clash gap 23.1 side -19.8 
+ubqs clash gap 23.0 side -19.8 
+ubqs clash gap 23.1 side -20.0 
+T_NONE t326 nothing left the hand
+ubqs clash gap 23.0 side -20.0 
+ubqs clash gap 22.9 side -20.0 
+ubqs clash gap 22.7 side -20.0 
+ubqs clash gap 22.8 side -20.3 
+ubqs clash gap 22.7 side -20.3 
+ubqs clash gap 22.6 side -20.3 
+ubqs clash gap 22.5 side -20.3 
+ubqs clash gap 22.6 side -20.5 
+ubqs clash gap 22.4 side -20.5 
+ubqs clash gap 22.4 side -20.5 
+ubqs clash gap 22.5 side -20.8 
+ubqs clash gap 22.4 side -20.8 
+ubqs clash gap 22.3 side -20.8 
+ubqs clash gap 22.2 side -20.8 
+ubqs clash gap 22.1 side -20.8 
+ubqs clash gap 22.3 side -21.0 
+ubqs clash gap 22.3 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+T_F t350 frames 644
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t385 frames 716
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t420 frames 788
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 2 stand 200 2 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t455 frames 860
+ubqs clash gap 21.9 side -21.0 
+T_GO t456 peak 2.00 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+T_HP t474 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t475 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t476 s20 pose[0.2227 1.3089 -0.2376 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t477 s21 pose[0.2295 1.3311 -0.2066 30.00 -30.00 0] btn 1 field(7.57 8.08 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.1 side -15.4 
+T_HP t478 s22 pose[0.2383 1.3600 -0.1663 30.00 -30.00 0] btn 1 field(7.80 7.02 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -15.1 
+T_HP t479 s23 pose[0.2471 1.3889 -0.1260 30.00 -30.00 0] btn 1 field(8.10 5.65 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.3 side -14.7 
+T_HP t480 s24 pose[0.2539 1.4111 -0.0950 30.00 -30.00 0] btn 1 field(8.40 4.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.2 side -14.5 
+T_HP t481 s25 pose[0.2566 1.4200 -0.0826 30.00 -30.00 0] btn 1 field(8.63 3.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.9 side -14.2 
+T_HP t482 s26 pose[0.2637 1.4200 -0.0950 30.00 -30.00 0] btn 1 field(8.72 2.81 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.1 side -14.0 
+T_HP t483 s27 pose[0.2766 1.4200 -0.1173 30.00 -30.00 0] btn 1 field(8.97 3.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.2 side -14.3 
+T_HP t484 s28 pose[0.2951 1.4200 -0.1494 30.00 -30.00 0] btn 1 field(9.40 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.5 side -14.8 
+T_HP t485 s29 pose[0.3180 1.4200 -0.1890 30.00 -30.00 0] btn 1 field(10.03 5.08 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.9 side -15.4 
+T_HP t486 s30 pose[0.3443 1.4200 -0.2346 30.00 -30.00 0] btn 1 field(10.81 6.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 27.4 side -16.3 
+T_HP t487 s31 pose[0.3729 1.4200 -0.2840 30.00 -30.00 0] btn 1 field(11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 28.1 side -17.5 
+T_HP t488 s32 pose[0.4014 1.4200 -0.3335 30.00 -30.00 0] btn 1 field(12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 28.8 side -18.6 
+T_HP t489 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(13.65 11.34 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t489 at (0.0 -3600.0 -0.0) ang 90.00 hand(13.6 -3588.7 40.2) vel 0.00
+ubqs clash gap 29.6 side -19.7 
+UBQS throw release t490: hand 1.96 m/s (needs 2.20)
+T_F t490 frames 932
+T_HP t490 s34 pose[0.4529 1.4200 -0.4226 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 30.2 side -20.7 
+T_HP t491 s35 pose[0.4686 1.4200 -0.4498 30.00 -30.00 0] btn 0 field(15.40 14.37 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 31.1 side -21.8 
+T_HP t492 s36 pose[0.4771 1.4200 -0.4647 30.00 -30.00 0] btn 0 field(15.93 15.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 31.5 side -22.4 
+T_HP t493 s37 pose[0.4800 1.4200 -0.4696 30.00 -30.00 0] btn 0 field(16.22 15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 31.7 side -22.7 
+T_HP t494 s38 pose[0.4792 1.4196 -0.4689 30.00 -30.00 0] btn 0 field(16.32 15.97 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 31.6 side -22.7 
+T_HP t495 s39 pose[0.4767 1.4185 -0.4668 30.00 -30.00 0] btn 0 field(16.29 15.94 -0.78) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 31.6 side -22.7 
+T_HP t496 s40 pose[0.4727 1.4166 -0.4635 30.00 -30.00 0] btn 0 field(16.21 15.87 -0.81) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 31.7 side -22.7 
+ubqs clash gap 31.4 side -22.5 
+ubqs clash gap 31.4 side -22.5 
+ubqs clash gap 31.1 side -22.3 
+ubqs clash gap 30.9 side -22.1 
+ubqs clash gap 30.4 side -21.7 
+ubqs clash gap 30.2 side -21.5 
+ubqs clash gap 29.9 side -21.3 
+T_NONE t504 nothing left the hand
+ubqs clash gap 29.4 side -20.9 
+ubqs clash gap 29.2 side -20.7 
+ubqs clash gap 28.7 side -20.3 
+ubqs clash gap 28.1 side -19.9 
+ubqs clash gap 27.7 side -19.4 
+ubqs clash gap 27.4 side -19.3 
+ubqs clash gap 26.9 side -18.9 
+ubqs clash gap 26.5 side -18.4 
+ubqs clash gap 25.9 side -18.1 
+ubqs clash gap 25.7 side -17.9 
+ubqs clash gap 25.2 side -17.4 
+ubqs clash gap 25.0 side -17.2 
+ubqs clash gap 24.5 side -16.8 
+ubqs clash gap 24.2 side -16.6 
+ubqs clash gap 24.0 side -16.4 
+ubqs clash gap 23.7 side -16.2 
+ubqs clash gap 23.5 side -16.0 
+ubqs clash gap 23.3 side -15.8 
+ubqs clash gap 23.0 side -15.5 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+T_F t525 frames 1004
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t560 frames 1076
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t595 frames 1148
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 3 stand 300 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t630 frames 1220
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t634 peak 3.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t652 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t653 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t654 s20 pose[0.2170 1.3089 -0.2263 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t655 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -21.0 
+T_HP t656 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -20.8 
+T_HP t657 s23 pose[0.1904 1.3889 -0.0128 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.3 
+T_HP t658 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -20.0 
+T_HP t659 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.5 side -19.8 
+T_HP t660 s26 pose[0.1800 1.4200 0.0489 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t661 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.4 side -19.5 
+T_HP t662 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.2 side -19.5 
+T_HP t663 s29 pose[0.1800 1.4200 -0.1140 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.8 side -19.5 
+T_HP t664 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(6.12 3.88 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.4 side -19.5 
+T_F t665 frames 1292
+T_HP t665 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -19.5 
+T_HP t666 s32 pose[0.1800 1.4200 -0.3643 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.5 side -19.5 
+T_HP t667 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 12.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t667 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3587.6 40.2) vel 0.00
+ubqs clash gap 21.1 side -19.5 
+UBQS throw release t668: hand 3.09 m/s (needs 2.20)
+RSQTHROW UBQS t668 hand 0 thrown read 3.09 leave 24.21
+T_HP t668 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t669 s35 pose[0.1800 1.4200 -0.5657 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t669 s35 UBQS_Thrown speed 23.52 u/t = 24.21 m/s (less the run 24.21 m/s) elev 0.0 heading 0.0 at (6.0 -3561.2 40.3)
+T_HP t670 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(6.12 19.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t671 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t672 s38 pose[0.1801 1.4196 -0.5989 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t673 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(6.12 20.36 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t674 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t692 hit after 23 tics at (6.1 -3073.9 40.1) dist 15.48 m (ahead 15.47 m)
+T_F t700 frames 1364
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t735 frames 1436
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t770 frames 1508
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 4 stand 300 1 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t805 frames 1580
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t812 peak 3.00 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+T_HP t830 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t831 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t832 s20 pose[0.2170 1.3084 -0.2264 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t833 s21 pose[0.2096 1.3293 -0.1673 50.00 -0.00 0] btn 1 field(7.38 7.70 -3.93) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -21.0 
+T_HP t834 s22 pose[0.2000 1.3565 -0.0905 50.00 -0.00 0] btn 1 field(7.13 5.69 -3.34) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.6 side -20.8 
+T_HP t835 s23 pose[0.1904 1.3837 -0.0137 50.00 -0.00 0] btn 1 field(6.80 3.08 -2.57) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -20.3 
+T_HP t836 s24 pose[0.1830 1.4047 0.0454 50.00 -0.00 0] btn 1 field(6.47 0.47 -1.80) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.4 side -20.0 
+T_HP t837 s25 pose[0.1800 1.4131 0.0691 50.00 -0.00 0] btn 1 field(6.22 -1.54 -1.20) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -19.8 
+T_HP t838 s26 pose[0.1800 1.4204 0.0489 50.00 -0.00 0] btn 1 field(6.12 -2.35 -0.96) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.9 side -19.5 
+T_HP t839 s27 pose[0.1800 1.4336 0.0127 50.00 -0.00 0] btn 1 field(6.12 -1.66 -0.76) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.0 side -19.5 
+T_F t840 frames 1652
+T_HP t840 s28 pose[0.1800 1.4526 -0.0397 50.00 -0.00 0] btn 1 field(6.12 -0.43 -0.38) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -19.5 
+T_HP t841 s29 pose[0.1800 1.4761 -0.1041 50.00 -0.00 0] btn 1 field(6.12 1.35 0.16) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.9 side -19.5 
+T_HP t842 s30 pose[0.1800 1.5031 -0.1782 50.00 -0.00 0] btn 1 field(6.12 3.54 0.82) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t843 s31 pose[0.1800 1.5324 -0.2588 50.00 -0.00 0] btn 1 field(6.12 6.06 1.59) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t844 s32 pose[0.1800 1.5617 -0.3393 50.00 -0.00 0] btn 1 field(6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t845 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 11.54 3.25) ang 90.00 pos(0.0 -3600.0)
+T_REL t845 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3588.5 44.2) vel 0.00
+ubqs clash gap 23.5 side -19.5 
+UBQS throw release t846: hand 3.03 m/s (needs 2.20)
+RSQTHROW UBQS t846 hand 0 thrown read 3.03 leave 23.57
+T_HP t846 s34 pose[0.1800 1.6145 -0.4843 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_HP t847 s35 pose[0.1800 1.6306 -0.5286 50.00 -0.00 0] btn 0 field(6.12 16.47 4.74) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t847 s35 UBQS_Thrown speed 22.90 u/t = 24.20 m/s (less the run 24.20 m/s) elev 24.3 heading 0.0 at (6.0 -3564.3 53.1)
+T_HP t848 s36 pose[0.1800 1.6394 -0.5527 50.00 -0.00 0] btn 0 field(6.12 17.97 5.20) ang 90.00 pos(0.0 -3600.0)
+T_HP t849 s37 pose[0.1800 1.6423 -0.5608 50.00 -0.00 0] btn 0 field(6.12 18.79 5.45) ang 90.00 pos(0.0 -3600.0)
+T_HP t850 s38 pose[0.1801 1.6412 -0.5598 50.00 -0.00 0] btn 0 field(6.12 19.07 5.53) ang 90.00 pos(0.0 -3600.0)
+T_HP t851 s39 pose[0.1805 1.6380 -0.5568 50.00 -0.00 0] btn 0 field(6.12 19.03 5.50) ang 90.00 pos(0.0 -3600.0)
+T_HP t852 s40 pose[0.1811 1.6327 -0.5521 50.00 -0.00 0] btn 0 field(6.14 18.93 5.41) ang 90.00 pos(0.0 -3600.0)
+T_LAND t871 hit after 24 tics at (6.1 -3099.5 227.8) dist 14.72 m (ahead 14.72 m)
+T_F t875 frames 1724
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t910 frames 1796
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t945 frames 1868
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t980 frames 1940
+ubqs clash gap 21.9 side -21.0 
+TCASE 5 stand 300 2 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t990 peak 3.00 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+T_HP t1008 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t1009 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t1010 s20 pose[0.2163 1.3089 -0.2265 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t1011 s21 pose[0.2070 1.3311 -0.1677 30.00 -30.00 0] btn 1 field(7.35 7.70 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -15.2 
+T_HP t1012 s22 pose[0.1949 1.3600 -0.0912 30.00 -30.00 0] btn 1 field(7.04 5.70 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.1 side -14.2 
+T_HP t1013 s23 pose[0.1829 1.3889 -0.0148 30.00 -30.00 0] btn 1 field(6.63 3.10 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.5 side -13.2 
+T_HP t1014 s24 pose[0.1736 1.4111 0.0440 30.00 -30.00 0] btn 1 field(6.22 0.50 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -11.9 
+T_F t1015 frames 2012
+T_HP t1015 s25 pose[0.1699 1.4200 0.0676 30.00 -30.00 0] btn 1 field(5.90 -1.50 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.2 side -11.0 
+T_HP t1016 s26 pose[0.1806 1.4200 0.0490 30.00 -30.00 0] btn 1 field(5.78 -2.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.3 side -10.5 
+T_HP t1017 s27 pose[0.1999 1.4200 0.0156 30.00 -30.00 0] btn 1 field(6.14 -1.67 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.6 side -11.0 
+T_HP t1018 s28 pose[0.2277 1.4200 -0.0326 30.00 -30.00 0] btn 1 field(6.80 -0.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.8 side -11.7 
+T_HP t1019 s29 pose[0.2620 1.4200 -0.0920 30.00 -30.00 0] btn 1 field(7.74 1.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.4 side -12.8 
+T_HP t1020 s30 pose[0.3014 1.4200 -0.1603 30.00 -30.00 0] btn 1 field(8.91 3.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.2 side -14.3 
+T_HP t1021 s31 pose[0.3443 1.4200 -0.2346 30.00 -30.00 0] btn 1 field(10.25 5.45 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 27.0 side -15.7 
+T_HP t1022 s32 pose[0.3871 1.4200 -0.3088 30.00 -30.00 0] btn 1 field(11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 28.1 side -17.5 
+T_HP t1023 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(13.16 10.50 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1023 at (0.0 -3600.0 -0.0) ang 90.00 hand(13.2 -3589.5 40.2) vel 0.00
+ubqs clash gap 29.2 side -19.2 
+UBQS throw release t1024: hand 3.00 m/s (needs 2.20)
+RSQTHROW UBQS t1024 hand 0 thrown read 3.00 leave 23.25
+T_HP t1024 s34 pose[0.4643 1.4200 -0.4424 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1025 s35 pose[0.4879 1.4200 -0.4832 30.00 -30.00 0] btn 0 field(15.79 15.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1025 s35 UBQS_Thrown speed 22.58 u/t = 23.25 m/s (less the run 23.25 m/s) elev 0.0 heading -30.7 at (26.0 -3567.6 40.3)
+T_HP t1026 s36 pose[0.5007 1.4200 -0.5055 30.00 -30.00 0] btn 0 field(16.59 16.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1027 s37 pose[0.5050 1.4200 -0.5129 30.00 -30.00 0] btn 0 field(17.02 17.19 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1028 s38 pose[0.5041 1.4196 -0.5121 30.00 -30.00 0] btn 0 field(17.17 17.44 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1029 s39 pose[0.5014 1.4185 -0.5096 30.00 -30.00 0] btn 0 field(17.14 17.41 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1030 s40 pose[0.4970 1.4166 -0.5056 30.00 -30.00 0] btn 0 field(17.05 17.33 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t1049 hit after 24 tics at (275.6 -3146.5 40.1) dist 15.61 m (ahead 13.34 m)
+T_F t1050 frames 2084
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1085 frames 2156
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1120 frames 2228
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1155 frames 2300
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 6 stand 400 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t1168 peak 4.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t1186 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t1187 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t1188 s20 pose[0.2170 1.3089 -0.2134 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t1189 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.1 side -21.0 
+T_F t1190 frames 2372
+T_HP t1190 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.8 
+T_HP t1191 s23 pose[0.1904 1.3889 0.1157 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -20.3 
+T_HP t1192 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -20.0 
+T_HP t1193 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.6 side -19.8 
+T_HP t1194 s26 pose[0.1800 1.4200 0.2151 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.9 side -19.5 
+T_HP t1195 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.6 side -19.5 
+T_HP t1196 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.2 side -19.5 
+T_HP t1197 s29 pose[0.1800 1.4200 -0.0020 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t1198 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(6.12 0.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.1 side -19.5 
+T_HP t1199 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.4 side -19.5 
+T_HP t1200 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.8 side -19.5 
+T_HP t1201 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1201 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3588.6 40.2) vel 0.00
+ubqs clash gap 21.3 side -19.5 
+UBQS throw release t1202: hand 3.99 m/s (needs 2.20)
+RSQTHROW UBQS t1202 hand 0 thrown read 3.99 leave 34.14
+T_HP t1202 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1203 s35 pose[0.1800 1.4200 -0.6043 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1203 s35 UBQS_Thrown speed 33.17 u/t = 34.14 m/s (less the run 34.14 m/s) elev 0.0 heading 0.0 at (6.0 -3551.6 40.3)
+T_HP t1204 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(6.12 20.55 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1205 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1206 s38 pose[0.1801 1.4196 -0.6487 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1207 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(6.12 22.06 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1208 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t1224 hit after 21 tics at (6.0 -2918.2 40.2) dist 20.05 m (ahead 20.05 m)
+T_F t1225 frames 2444
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1260 frames 2516
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1295 frames 2588
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1330 frames 2660
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 7 stand 400 1 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t1346 peak 4.00 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+T_HP t1364 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_F t1365 frames 2732
+T_HP t1365 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t1366 s20 pose[0.2170 1.3040 -0.2143 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t1367 s21 pose[0.2096 1.3139 -0.1250 50.00 -0.00 0] btn 1 field(7.38 7.29 -4.05) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.4 side -21.0 
+T_HP t1368 s22 pose[0.2000 1.3269 -0.0090 50.00 -0.00 0] btn 1 field(7.13 4.25 -3.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.6 side -20.8 
+T_HP t1369 s23 pose[0.1904 1.3398 0.1071 50.00 -0.00 0] btn 1 field(6.80 0.31 -3.40) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -20.3 
+T_HP t1370 s24 pose[0.1830 1.3498 0.1963 50.00 -0.00 0] btn 1 field(6.47 -3.64 -3.04) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -20.0 
+T_HP t1371 s25 pose[0.1800 1.3537 0.2320 50.00 -0.00 0] btn 1 field(6.22 -6.67 -2.76) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.2 side -19.8 
+T_HP t1372 s26 pose[0.1800 1.3635 0.2052 50.00 -0.00 0] btn 1 field(6.12 -7.89 -2.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.4 side -19.5 
+T_HP t1373 s27 pose[0.1800 1.3811 0.1569 50.00 -0.00 0] btn 1 field(6.12 -6.98 -2.37) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.3 side -19.5 
+T_HP t1374 s28 pose[0.1800 1.4065 0.0871 50.00 -0.00 0] btn 1 field(6.12 -5.33 -1.87) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.1 side -19.5 
+T_HP t1375 s29 pose[0.1800 1.4378 0.0011 50.00 -0.00 0] btn 1 field(6.12 -2.96 -1.15) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.9 side -19.5 
+T_HP t1376 s30 pose[0.1800 1.4737 -0.0977 50.00 -0.00 0] btn 1 field(6.12 -0.04 -0.26) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.9 side -19.5 
+T_HP t1377 s31 pose[0.1800 1.5128 -0.2051 50.00 -0.00 0] btn 1 field(6.12 3.32 0.75) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -19.5 
+T_HP t1378 s32 pose[0.1800 1.5519 -0.3125 50.00 -0.00 0] btn 1 field(6.12 6.97 1.86) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t1379 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+T_REL t1379 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3589.4 44.0) vel 0.00
+ubqs clash gap 23.5 side -19.5 
+UBQS throw release t1380: hand 4.10 m/s (needs 2.20)
+RSQTHROW UBQS t1380 hand 0 thrown read 4.10 leave 35.40
+T_HP t1380 s34 pose[0.1800 1.6223 -0.5058 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_HP t1381 s35 pose[0.1800 1.6438 -0.5648 50.00 -0.00 0] btn 0 field(6.12 17.20 4.97) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1381 s35 UBQS_Thrown speed 34.39 u/t = 36.29 m/s (less the run 36.29 m/s) elev 23.4 heading 0.0 at (6.0 -3553.4 56.7)
+T_HP t1382 s36 pose[0.1800 1.6555 -0.5970 50.00 -0.00 0] btn 0 field(6.12 19.20 5.57) ang 90.00 pos(0.0 -3600.0)
+T_HP t1383 s37 pose[0.1800 1.6594 -0.6078 50.00 -0.00 0] btn 0 field(6.12 20.30 5.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1384 s38 pose[0.1801 1.6582 -0.6066 50.00 -0.00 0] btn 0 field(6.12 20.67 6.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1385 s39 pose[0.1805 1.6548 -0.6032 50.00 -0.00 0] btn 0 field(6.12 20.62 5.98) ang 90.00 pos(0.0 -3600.0)
+T_HP t1386 s40 pose[0.1811 1.6494 -0.5978 50.00 -0.00 0] btn 0 field(6.14 20.51 5.89) ang 90.00 pos(0.0 -3600.0)
+T_F t1400 frames 2804
+T_LAND t1402 hit after 21 tics at (6.0 -2934.7 280.0) dist 19.57 m (ahead 19.57 m)
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1435 frames 2876
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1470 frames 2948
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1505 frames 3020
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 8 stand 400 2 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t1524 peak 4.00 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+T_F t1540 frames 3092
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+T_HP t1542 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t1543 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t1544 s20 pose[0.2099 1.3089 -0.2154 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t1545 s21 pose[0.1845 1.3311 -0.1287 30.00 -30.00 0] btn 1 field(7.14 7.32 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -15.1 
+T_HP t1546 s22 pose[0.1516 1.3600 -0.0161 30.00 -30.00 0] btn 1 field(6.27 4.38 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.6 side -13.4 
+T_HP t1547 s23 pose[0.1186 1.3889 0.0965 30.00 -30.00 0] btn 1 field(5.15 0.55 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -11.4 
+T_HP t1548 s24 pose[0.0933 1.4111 0.1831 30.00 -30.00 0] btn 1 field(4.03 -3.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -9.3 
+T_HP t1549 s25 pose[0.0831 1.4200 0.2178 30.00 -30.00 0] btn 1 field(3.17 -6.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -7.8 
+T_HP t1550 s26 pose[0.0974 1.4200 0.1930 30.00 -30.00 0] btn 1 field(2.83 -7.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.1 side -7.0 
+T_HP t1551 s27 pose[0.1231 1.4200 0.1485 30.00 -30.00 0] btn 1 field(3.31 -6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.2 side -7.6 
+T_HP t1552 s28 pose[0.1603 1.4200 0.0841 30.00 -30.00 0] btn 1 field(4.19 -5.05 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -8.7 
+T_HP t1553 s29 pose[0.2060 1.4200 0.0050 30.00 -30.00 0] btn 1 field(5.45 -2.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.2 side -10.2 
+T_HP t1554 s30 pose[0.2586 1.4200 -0.0861 30.00 -30.00 0] btn 1 field(7.00 -0.17 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.0 side -11.9 
+T_HP t1555 s31 pose[0.3157 1.4200 -0.1851 30.00 -30.00 0] btn 1 field(8.79 2.93 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.0 side -14.0 
+T_HP t1556 s32 pose[0.3729 1.4200 -0.2840 30.00 -30.00 0] btn 1 field(10.73 6.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 27.4 side -16.3 
+T_HP t1557 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1557 at (0.0 -3600.0 -0.0) ang 90.00 hand(12.7 -3590.3 40.2) vel 0.00
+ubqs clash gap 28.8 side -18.6 
+UBQS throw release t1558: hand 4.04 m/s (needs 2.20)
+RSQTHROW UBQS t1558 hand 0 thrown read 4.04 leave 34.69
+T_HP t1558 s34 pose[0.4757 1.4200 -0.4622 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1559 s35 pose[0.5071 1.4200 -0.5166 30.00 -30.00 0] btn 0 field(16.17 15.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1559 s35 UBQS_Thrown speed 33.70 u/t = 34.69 m/s (less the run 34.69 m/s) elev 0.0 heading -30.5 at (31.6 -3558.0 40.3)
+T_HP t1560 s36 pose[0.5243 1.4200 -0.5463 30.00 -30.00 0] btn 0 field(17.24 17.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1561 s37 pose[0.5300 1.4200 -0.5562 30.00 -30.00 0] btn 0 field(17.83 18.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1562 s38 pose[0.5290 1.4196 -0.5552 30.00 -30.00 0] btn 0 field(18.02 18.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1563 s39 pose[0.5261 1.4185 -0.5523 30.00 -30.00 0] btn 0 field(17.99 18.88 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1564 s40 pose[0.5213 1.4166 -0.5476 30.00 -30.00 0] btn 0 field(17.89 18.78 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1575 frames 3164
+T_LAND t1580 hit after 21 tics at (357.9 -3002.8 40.2) dist 20.48 m (ahead 17.56 m)
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1610 frames 3236
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1645 frames 3308
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1680 frames 3380
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 9 stand 550 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t1702 peak 5.50 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1715 frames 3452
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t1720 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t1721 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t1722 s20 pose[0.2170 1.3089 -0.1942 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t1723 s21 pose[0.2096 1.3311 -0.0546 30.00 -0.00 0] btn 1 field(7.38 6.60 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t1724 s22 pose[0.2000 1.3600 0.1269 30.00 -0.00 0] btn 1 field(7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.8 side -20.8 
+T_HP t1725 s23 pose[0.1904 1.3889 0.3084 30.00 -0.00 0] btn 1 field(6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -20.3 
+T_HP t1726 s24 pose[0.1830 1.4111 0.4480 30.00 -0.00 0] btn 1 field(6.47 -10.49 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.5 side -20.0 
+T_HP t1727 s25 pose[0.1800 1.4200 0.5039 30.00 -0.00 0] btn 1 field(6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 27.8 side -19.8 
+T_HP t1728 s26 pose[0.1800 1.4200 0.4646 30.00 -0.00 0] btn 1 field(6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 28.9 side -19.5 
+T_HP t1729 s27 pose[0.1800 1.4200 0.3939 30.00 -0.00 0] btn 1 field(6.12 -15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 28.1 side -19.5 
+T_HP t1730 s28 pose[0.1800 1.4200 0.2917 30.00 -0.00 0] btn 1 field(6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.9 side -19.5 
+T_HP t1731 s29 pose[0.1800 1.4200 0.1660 30.00 -0.00 0] btn 1 field(6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.4 side -19.5 
+T_HP t1732 s30 pose[0.1800 1.4200 0.0214 30.00 -0.00 0] btn 1 field(6.12 -5.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.2 side -19.5 
+T_HP t1733 s31 pose[0.1800 1.4200 -0.1357 30.00 -0.00 0] btn 1 field(6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.2 side -19.5 
+T_HP t1734 s32 pose[0.1800 1.4200 -0.2929 30.00 -0.00 0] btn 1 field(6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -19.5 
+T_HP t1735 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 9.96 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1735 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3590.0 40.2) vel 0.00
+ubqs clash gap 21.5 side -19.5 
+UBQS throw release t1736: hand 5.53 m/s (needs 2.20)
+RSQTHROW UBQS t1736 hand 0 thrown read 5.53 leave 45.29
+T_HP t1736 s34 pose[0.1800 1.4200 -0.5757 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1737 s35 pose[0.1800 1.4200 -0.6621 30.00 -0.00 0] btn 0 field(6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1737 s35 UBQS_Thrown speed 44.00 u/t = 45.29 m/s (less the run 45.29 m/s) elev 0.0 heading 0.0 at (6.0 -3540.8 40.3)
+T_HP t1738 s36 pose[0.1800 1.4200 -0.7093 30.00 -0.00 0] btn 0 field(6.12 22.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1739 s37 pose[0.1800 1.4200 -0.7250 30.00 -0.00 0] btn 0 field(6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1740 s38 pose[0.1801 1.4196 -0.7235 30.00 -0.00 0] btn 0 field(6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1741 s39 pose[0.1805 1.4185 -0.7189 30.00 -0.00 0] btn 0 field(6.12 24.60 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1742 s40 pose[0.1811 1.4166 -0.7117 30.00 -0.00 0] btn 0 field(6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1750 frames 3524
+T_LAND t1756 hit after 19 tics at (6.0 -2778.7 40.2) dist 24.16 m (ahead 24.15 m)
+ubqs clash gap 21.9 side -21.0 
+T_F t1785 frames 3596
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1820 frames 3668
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1855 frames 3740
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 10 stand 550 1 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t1880 peak 5.50 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+T_F t1890 frames 3812
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+ubqs clash gap 22.2 side -21.0 
+T_HP t1898 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t1899 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t1900 s20 pose[0.2170 1.2974 -0.1962 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.2 side -21.0 
+T_HP t1901 s21 pose[0.2096 1.2909 -0.0617 50.00 -0.00 0] btn 1 field(7.38 6.67 -4.24) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.4 side -21.0 
+T_HP t1902 s22 pose[0.2000 1.2824 0.1132 50.00 -0.00 0] btn 1 field(7.13 2.10 -4.42) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.7 side -20.8 
+T_HP t1903 s23 pose[0.1904 1.2739 0.2881 50.00 -0.00 0] btn 1 field(6.80 -3.85 -4.67) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -20.3 
+T_HP t1904 s24 pose[0.1830 1.2674 0.4227 50.00 -0.00 0] btn 1 field(6.47 -9.80 -4.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.4 side -20.0 
+T_HP t1905 s25 pose[0.1800 1.2648 0.4765 50.00 -0.00 0] btn 1 field(6.22 -14.37 -5.09) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.4 side -19.8 
+T_HP t1906 s26 pose[0.1800 1.2782 0.4396 50.00 -0.00 0] btn 1 field(6.12 -16.20 -5.16) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 27.3 side -19.5 
+T_HP t1907 s27 pose[0.1800 1.3024 0.3731 50.00 -0.00 0] btn 1 field(6.12 -14.95 -4.78) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.7 side -19.5 
+T_HP t1908 s28 pose[0.1800 1.3373 0.2771 50.00 -0.00 0] btn 1 field(6.12 -12.69 -4.10) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.8 side -19.5 
+T_HP t1909 s29 pose[0.1800 1.3803 0.1590 50.00 -0.00 0] btn 1 field(6.12 -9.42 -3.11) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.8 side -19.5 
+T_HP t1910 s30 pose[0.1800 1.4298 0.0232 50.00 -0.00 0] btn 1 field(6.12 -5.41 -1.89) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.0 side -19.5 
+T_HP t1911 s31 pose[0.1800 1.4835 -0.1245 50.00 -0.00 0] btn 1 field(6.12 -0.79 -0.49) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.9 side -19.5 
+T_HP t1912 s32 pose[0.1800 1.5373 -0.2722 50.00 -0.00 0] btn 1 field(6.12 4.23 1.03) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t1913 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 9.25 2.56) ang 90.00 pos(0.0 -3600.0)
+T_REL t1913 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3590.7 43.6) vel 0.00
+ubqs clash gap 23.5 side -19.5 
+UBQS throw release t1914: hand 5.47 m/s (needs 2.20)
+RSQTHROW UBQS t1914 hand 0 thrown read 5.47 leave 45.29
+T_HP t1914 s34 pose[0.1800 1.6340 -0.5380 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+T_HP t1915 s35 pose[0.1800 1.6636 -0.6192 50.00 -0.00 0] btn 0 field(6.12 18.29 5.30) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1915 s35 UBQS_Thrown speed 44.00 u/t = 46.43 m/s (less the run 46.43 m/s) elev 23.4 heading 0.0 at (6.0 -3544.4 59.9)
+T_HP t1916 s36 pose[0.1800 1.6797 -0.6635 50.00 -0.00 0] btn 0 field(6.12 21.05 6.14) ang 90.00 pos(0.0 -3600.0)
+T_HP t1917 s37 pose[0.1800 1.6851 -0.6783 50.00 -0.00 0] btn 0 field(6.12 22.56 6.59) ang 90.00 pos(0.0 -3600.0)
+T_HP t1918 s38 pose[0.1801 1.6838 -0.6769 50.00 -0.00 0] btn 0 field(6.12 23.06 6.74) ang 90.00 pos(0.0 -3600.0)
+T_HP t1919 s39 pose[0.1805 1.6802 -0.6728 50.00 -0.00 0] btn 0 field(6.12 23.01 6.71) ang 90.00 pos(0.0 -3600.0)
+T_HP t1920 s40 pose[0.1811 1.6743 -0.6663 50.00 -0.00 0] btn 0 field(6.14 22.88 6.61) ang 90.00 pos(0.0 -3600.0)
+T_F t1925 frames 3884
+T_LAND t1934 hit after 19 tics at (6.0 -2827.6 318.7) dist 22.72 m (ahead 22.72 m)
+T_F t1960 frames 3956
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t1995 frames 4028
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2030 frames 4100
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 11 stand 550 2 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t2058 peak 5.50 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+T_F t2065 frames 4172
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+ubqs clash gap 23.0 side -15.6 
+T_HP t2076 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t2077 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t2078 s20 pose[0.2002 1.3089 -0.1987 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -15.6 
+T_HP t2079 s21 pose[0.1508 1.3311 -0.0703 30.00 -30.00 0] btn 1 field(6.81 6.76 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -14.6 
+T_HP t2080 s22 pose[0.0865 1.3600 0.0965 30.00 -30.00 0] btn 1 field(5.13 2.39 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -12.2 
+T_HP t2081 s23 pose[0.0223 1.3889 0.2634 30.00 -30.00 0] btn 1 field(2.94 -3.28 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.3 side -8.8 
+T_HP t2082 s24 pose[-0.0272 1.4111 0.3917 30.00 -30.00 0] btn 1 field(0.76 -8.96 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.5 side -5.5 
+T_HP t2083 s25 pose[-0.0469 1.4200 0.4431 30.00 -30.00 0] btn 1 field(-0.92 -13.32 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -2.9 
+T_HP t2084 s26 pose[-0.0273 1.4200 0.4090 30.00 -30.00 0] btn 1 field(-1.59 -15.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -2.1 
+T_HP t2085 s27 pose[0.0081 1.4200 0.3478 30.00 -30.00 0] btn 1 field(-0.93 -13.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.5 side -2.7 
+T_HP t2086 s28 pose[0.0591 1.4200 0.2593 30.00 -30.00 0] btn 1 field(0.28 -11.83 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -4.1 
+T_HP t2087 s29 pose[0.1220 1.4200 0.1505 30.00 -30.00 0] btn 1 field(2.01 -8.82 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -6.2 
+T_HP t2088 s30 pose[0.1943 1.4200 0.0253 30.00 -30.00 0] btn 1 field(4.15 -5.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -8.7 
+T_HP t2089 s31 pose[0.2729 1.4200 -0.1108 30.00 -30.00 0] btn 1 field(6.61 -0.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.7 side -11.4 
+T_HP t2090 s32 pose[0.3514 1.4200 -0.2469 30.00 -30.00 0] btn 1 field(9.28 3.77 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.4 side -14.6 
+T_HP t2091 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(11.95 8.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t2091 at (0.0 -3600.0 -0.0) ang 90.00 hand(11.9 -3591.6 40.2) vel 0.00
+ubqs clash gap 28.3 side -17.8 
+UBQS throw release t2092: hand 5.54 m/s (needs 2.20)
+RSQTHROW UBQS t2092 hand 0 thrown read 5.54 leave 45.29
+T_HP t2092 s34 pose[0.4929 1.4200 -0.4919 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2093 s35 pose[0.5361 1.4200 -0.5667 30.00 -30.00 0] btn 0 field(16.76 16.72 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t2093 s35 UBQS_Thrown speed 44.00 u/t = 45.29 m/s (less the run 45.29 m/s) elev 0.0 heading -30.5 at (36.8 -3549.1 40.3)
+T_HP t2094 s36 pose[0.5596 1.4200 -0.6076 30.00 -30.00 0] btn 0 field(18.23 19.27 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2095 s37 pose[0.5675 1.4200 -0.6212 30.00 -30.00 0] btn 0 field(19.03 20.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2096 s38 pose[0.5664 1.4196 -0.6200 30.00 -30.00 0] btn 0 field(19.30 21.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2097 s39 pose[0.5631 1.4185 -0.6164 30.00 -30.00 0] btn 0 field(19.26 21.08 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t2098 s40 pose[0.5578 1.4166 -0.6108 30.00 -30.00 0] btn 0 field(19.15 20.96 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t2100 frames 4244
+T_LAND t2112 hit after 19 tics at (423.7 -2892.6 40.2) dist 24.25 m (ahead 20.81 m)
+T_F t2135 frames 4316
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2170 frames 4388
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2205 frames 4460
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 12 walk 0 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2240 frames 4532
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t2248 peak 0.00 dir 0 mode 0 hand 0 btn 1 at (0 -3543 -0) ang 90.0 vel 4.31
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t2266 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2267 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2268 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2269 s21 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3443.2)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2270 s22 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3438.5)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2271 s23 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3433.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2272 s24 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3429.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2273 s25 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3424.2)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2274 s26 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3419.5)
+ubqs clash gap 21.9 side -21.0 
+T_F t2275 frames 4604
+T_HP t2275 s27 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3414.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2276 s28 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3410.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2277 s29 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3405.2)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2278 s30 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3400.5)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2279 s31 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3395.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2280 s32 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3391.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2281 s33 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3386.2)
+T_REL t2281 at (0.0 -3386.2 -0.0) ang 90.00 hand(7.5 -3377.7 36.8) vel 4.75
+ubqs clash gap 21.9 side -21.0 
+T_HP t2282 s34 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3381.5)
+ubqs clash gap 21.9 side -21.0 
+UBQS throw release t2283: hand 0.00 m/s (needs 2.20)
+T_HP t2283 s35 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3376.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2284 s36 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3372.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2285 s37 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3367.2)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2286 s38 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3362.5)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2287 s39 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3357.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2288 s40 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3353.0)
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_NONE t2296 nothing left the hand
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2310 frames 4676
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2345 frames 4748
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2380 frames 4820
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2415 frames 4892
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 13 walk 300 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t2438 peak 3.00 dir 0 mode 0 hand 0 btn 1 at (0 -3543 -0) ang 90.0 vel 4.31
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2450 frames 4964
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t2456 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2457 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2458 s20 pose[0.2170 1.3089 -0.2263 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2459 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.38 7.69 -3.91) ang 90.00 pos(0.0 -3443.2)
+ubqs clash gap 22.0 side -21.0 
+T_HP t2460 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3438.5)
+ubqs clash gap 22.3 side -20.8 
+T_HP t2461 s23 pose[0.1904 1.3889 -0.0128 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3433.7)
+ubqs clash gap 22.5 side -20.3 
+T_HP t2462 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.47 0.44 -1.65) ang 90.00 pos(0.0 -3429.0)
+ubqs clash gap 23.0 side -20.0 
+T_HP t2463 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3424.2)
+ubqs clash gap 23.5 side -19.8 
+T_HP t2464 s26 pose[0.1800 1.4200 0.0489 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3419.5)
+ubqs clash gap 23.6 side -19.5 
+T_HP t2465 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3414.7)
+ubqs clash gap 23.4 side -19.5 
+T_HP t2466 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3410.0)
+ubqs clash gap 23.2 side -19.5 
+T_HP t2467 s29 pose[0.1800 1.4200 -0.1140 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3405.2)
+ubqs clash gap 22.8 side -19.5 
+T_HP t2468 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(6.12 3.88 -0.77) ang 90.00 pos(0.0 -3400.5)
+ubqs clash gap 22.4 side -19.5 
+T_HP t2469 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.56 -0.77) ang 90.00 pos(0.0 -3395.7)
+ubqs clash gap 22.0 side -19.5 
+T_HP t2470 s32 pose[0.1800 1.4200 -0.3643 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3391.0)
+ubqs clash gap 21.5 side -19.5 
+T_HP t2471 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 12.39 -0.77) ang 90.00 pos(0.0 -3386.2)
+T_REL t2471 at (0.0 -3386.2 -0.0) ang 90.00 hand(6.1 -3373.8 40.2) vel 4.75
+ubqs clash gap 21.1 side -19.5 
+UBQS throw release t2472: hand 3.09 m/s (needs 2.20)
+RSQTHROW UBQS t2472 hand 0 thrown read 3.09 leave 24.21
+T_HP t2472 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3381.5)
+T_HP t2473 s35 pose[0.1800 1.4200 -0.5657 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3376.7)
+T_LEAVE t2473 s35 UBQS_Thrown speed 23.52 u/t = 24.21 m/s (less the run 19.32 m/s) elev 0.0 heading 0.0 at (6.0 -3342.7 40.3)
+T_HP t2474 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(6.12 19.23 -0.77) ang 90.00 pos(0.0 -3372.0)
+T_HP t2475 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.11 -0.77) ang 90.00 pos(0.0 -3367.2)
+T_HP t2476 s38 pose[0.1801 1.4196 -0.5989 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3362.5)
+T_HP t2477 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(6.12 20.36 -0.78) ang 90.00 pos(0.0 -3357.7)
+T_HP t2478 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(6.14 20.25 -0.81) ang 90.00 pos(0.0 -3353.0)
+T_F t2485 frames 5036
+T_LAND t2496 hit after 23 tics at (6.1 -2855.3 40.1) dist 15.62 m (ahead 15.61 m)
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2520 frames 5108
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2555 frames 5180
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2590 frames 5252
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 14 walk 400 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2625 frames 5324
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t2628 peak 4.00 dir 0 mode 0 hand 0 btn 1 at (0 -3543 -0) ang 90.0 vel 4.31
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t2646 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2647 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2648 s20 pose[0.2170 1.3089 -0.2134 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2649 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.38 7.26 -3.91) ang 90.00 pos(0.0 -3443.2)
+ubqs clash gap 22.1 side -21.0 
+T_HP t2650 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3438.5)
+ubqs clash gap 22.5 side -20.8 
+T_HP t2651 s23 pose[0.1904 1.3889 0.1157 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3433.7)
+ubqs clash gap 22.9 side -20.3 
+T_HP t2652 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3429.0)
+ubqs clash gap 23.8 side -20.0 
+T_HP t2653 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3424.2)
+ubqs clash gap 24.6 side -19.8 
+T_HP t2654 s26 pose[0.1800 1.4200 0.2151 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3419.5)
+ubqs clash gap 24.9 side -19.5 
+T_HP t2655 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3414.7)
+ubqs clash gap 24.6 side -19.5 
+T_HP t2656 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3410.0)
+ubqs clash gap 24.2 side -19.5 
+T_HP t2657 s29 pose[0.1800 1.4200 -0.0020 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3405.2)
+ubqs clash gap 23.7 side -19.5 
+T_HP t2658 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(6.12 0.07 -0.77) ang 90.00 pos(0.0 -3400.5)
+ubqs clash gap 23.1 side -19.5 
+T_HP t2659 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 3.64 -0.77) ang 90.00 pos(0.0 -3395.7)
+ubqs clash gap 22.4 side -19.5 
+T_F t2660 frames 5396
+T_HP t2660 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3391.0)
+ubqs clash gap 21.8 side -19.5 
+T_HP t2661 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3386.2)
+T_REL t2661 at (0.0 -3386.2 -0.0) ang 90.00 hand(6.1 -3374.8 40.2) vel 4.75
+ubqs clash gap 21.3 side -19.5 
+UBQS throw release t2662: hand 3.99 m/s (needs 2.20)
+RSQTHROW UBQS t2662 hand 0 thrown read 3.99 leave 34.14
+T_HP t2662 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3381.5)
+T_HP t2663 s35 pose[0.1800 1.4200 -0.6043 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3376.7)
+T_LEAVE t2663 s35 UBQS_Thrown speed 33.17 u/t = 34.14 m/s (less the run 29.25 m/s) elev 0.0 heading 0.0 at (6.0 -3333.1 40.3)
+T_HP t2664 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(6.12 20.55 -0.77) ang 90.00 pos(0.0 -3372.0)
+T_HP t2665 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 21.71 -0.77) ang 90.00 pos(0.0 -3367.2)
+T_HP t2666 s38 pose[0.1801 1.4196 -0.6487 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3362.5)
+T_HP t2667 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(6.12 22.06 -0.78) ang 90.00 pos(0.0 -3357.7)
+T_HP t2668 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(6.14 21.93 -0.81) ang 90.00 pos(0.0 -3353.0)
+T_LAND t2684 hit after 21 tics at (6.0 -2699.7 40.2) dist 20.19 m (ahead 20.19 m)
+T_F t2695 frames 5468
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2730 frames 5540
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2765 frames 5612
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 15 turn 0 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2800 frames 5684
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t2806 peak 0.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t2824 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2825 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2826 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2827 s21 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2828 s22 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2829 s23 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2830 s24 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2831 s25 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2832 s26 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2833 s27 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2834 s28 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_F t2835 frames 5756
+T_HP t2835 s29 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2836 s30 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2837 s31 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2838 s32 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2839 s33 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_REL t2839 at (0.0 -3600.0 -0.0) ang 45.00 hand(11.3 -3599.3 36.8) vel 0.00
+ubqs clash gap 21.9 side -21.0 
+T_HP t2840 s34 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+UBQS throw release t2841: hand 0.00 m/s (needs 2.20)
+T_HP t2841 s35 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2842 s36 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2843 s37 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2844 s38 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2845 s39 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t2846 s40 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_NONE t2854 nothing left the hand
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2870 frames 5828
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2905 frames 5900
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t2940 frames 5972
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 16 turn 300 0 0
+T_F t2975 frames 6044
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t2984 peak 3.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t3002 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3003 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3004 s20 pose[0.2170 1.3089 -0.2263 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3005 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -21.0 
+T_HP t3006 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -20.8 
+T_HP t3007 s23 pose[0.1904 1.3889 -0.0128 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.3 
+T_HP t3008 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.0 side -20.0 
+T_HP t3009 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.5 side -19.8 
+T_F t3010 frames 6116
+T_HP t3010 s26 pose[0.1800 1.4200 0.0489 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t3011 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.4 side -19.5 
+T_HP t3012 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.2 side -19.5 
+T_HP t3013 s29 pose[0.1800 1.4200 -0.1140 30.00 -0.00 0] btn 1 field(5.42 -3.24 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 23.1 side -19.8 
+T_HP t3014 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(7.07 -1.59 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 22.6 side -19.6 
+T_HP t3015 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(8.97 0.31 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -19.8 
+T_HP t3016 s32 pose[0.1800 1.4200 -0.3643 30.00 -0.00 0] btn 1 field(11.03 2.37 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -19.8 
+T_HP t3017 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(13.09 4.43 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t3017 at (0.0 -3600.0 -0.0) ang 45.00 hand(13.1 -3595.6 40.2) vel 0.00
+ubqs clash gap 21.3 side -19.6 
+UBQS throw release t3018: hand 3.09 m/s (needs 2.20)
+RSQTHROW UBQS t3018 hand 0 thrown read 3.09 leave 24.27
+T_HP t3018 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(15.15 6.49 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3019 s35 pose[0.1800 1.4200 -0.5657 30.00 -0.00 0] btn 0 field(16.80 8.14 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t3019 s35 UBQS_Thrown speed 23.57 u/t = 24.27 m/s (less the run 24.27 m/s) elev 0.0 heading 0.0 at (31.9 -3576.8 40.3)
+T_HP t3020 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(17.93 9.27 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3021 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(18.55 9.89 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3022 s38 pose[0.1801 1.4196 -0.5989 30.00 -0.00 0] btn 0 field(18.75 10.10 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3023 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(18.73 10.07 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t3024 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(18.66 9.98 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_LAND t3042 hit after 23 tics at (377.5 -3231.3 40.1) dist 15.52 m (ahead 15.52 m)
+T_F t3045 frames 6188
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3080 frames 6260
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3115 frames 6332
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3150 frames 6404
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 17 turn 400 0 0
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t3162 peak 4.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t3180 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3181 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3182 s20 pose[0.2170 1.3089 -0.2134 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3183 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.1 side -21.0 
+T_HP t3184 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.8 
+T_F t3185 frames 6476
+T_HP t3185 s23 pose[0.1904 1.3889 0.1157 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -20.3 
+T_HP t3186 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.8 side -20.0 
+T_HP t3187 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.6 side -19.8 
+T_HP t3188 s26 pose[0.1800 1.4200 0.2151 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.9 side -19.5 
+T_HP t3189 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.6 side -19.5 
+T_HP t3190 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.2 side -19.5 
+T_HP t3191 s29 pose[0.1800 1.4200 -0.0020 30.00 -0.00 0] btn 1 field(2.18 -6.48 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 24.0 side -19.8 
+T_HP t3192 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(4.38 -4.28 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 23.4 side -19.8 
+T_HP t3193 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.90 -1.75 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 22.7 side -19.8 
+T_HP t3194 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(9.65 1.00 -0.77) ang 45.00 pos(0.0 -3600.0)
+ubqs clash gap 22.1 side -19.8 
+T_HP t3195 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(12.40 3.74 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t3195 at (0.0 -3600.0 -0.0) ang 45.00 hand(12.4 -3596.3 40.2) vel 0.00
+ubqs clash gap 21.6 side -19.8 
+UBQS throw release t3196: hand 4.00 m/s (needs 2.20)
+RSQTHROW UBQS t3196 hand 0 thrown read 4.00 leave 34.30
+T_HP t3196 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(15.15 6.49 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3197 s35 pose[0.1800 1.4200 -0.6043 30.00 -0.00 0] btn 0 field(17.34 8.69 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t3197 s35 UBQS_Thrown speed 33.32 u/t = 34.30 m/s (less the run 34.30 m/s) elev 0.0 heading 0.0 at (38.8 -3569.9 40.3)
+T_HP t3198 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(18.86 10.20 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3199 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(19.68 11.03 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3200 s38 pose[0.1801 1.4196 -0.6487 30.00 -0.00 0] btn 0 field(19.95 11.30 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3201 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(19.93 11.27 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t3202 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(19.84 11.16 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_LAND t3218 hit after 21 tics at (488.9 -3119.9 40.2) dist 20.15 m (ahead 20.15 m)
+T_F t3220 frames 6548
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3255 frames 6620
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3290 frames 6692
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3325 frames 6764
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 18 late 200 0 1
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t3340 peak 2.00 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t3358 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3359 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_F t3360 frames 6836
+T_HP t3360 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3361 s21 pose[0.2096 1.3311 -0.2119 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3362 s22 pose[0.2000 1.3600 -0.1766 30.00 -0.00 0] btn 1 field(7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.1 side -20.8 
+T_HP t3363 s23 pose[0.2000 1.3600 -0.1766 30.00 -0.00 0] btn 1 field(6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -20.3 
+T_HP t3364 s24 pose[0.1830 1.4111 -0.1140 30.00 -0.00 0] btn 1 field(6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -20.3 
+T_HP t3365 s25 pose[0.1800 1.4200 -0.1031 30.00 -0.00 0] btn 1 field(6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -19.8 
+T_HP t3366 s26 pose[0.1800 1.4200 -0.1031 30.00 -0.00 0] btn 1 field(6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -19.5 
+T_HP t3367 s27 pose[0.1800 1.4200 -0.1431 30.00 -0.00 0] btn 1 field(6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -19.5 
+T_HP t3368 s28 pose[0.1800 1.4200 -0.1803 30.00 -0.00 0] btn 1 field(6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -19.5 
+T_HP t3369 s29 pose[0.1800 1.4200 -0.1803 30.00 -0.00 0] btn 1 field(6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -19.5 
+T_HP t3370 s30 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -19.5 
+T_HP t3371 s31 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.5 side -19.5 
+T_HP t3372 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.3 side -19.5 
+T_HP t3373 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3373 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3588.6 40.2) vel 0.00
+ubqs clash gap 21.3 side -19.5 
+UBQS throw release t3374: hand 1.93 m/s (needs 2.20)
+T_HP t3374 s34 pose[0.1800 1.4200 -0.4957 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.8 side -19.5 
+T_HP t3375 s35 pose[0.1800 1.4200 -0.4957 30.00 -0.00 0] btn 0 field(6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.6 side -19.5 
+T_HP t3376 s36 pose[0.1800 1.4200 -0.5443 30.00 -0.00 0] btn 0 field(6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.6 side -19.5 
+T_HP t3377 s37 pose[0.1800 1.4200 -0.5500 30.00 -0.00 0] btn 0 field(6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.4 side -19.5 
+T_HP t3378 s38 pose[0.1800 1.4200 -0.5500 30.00 -0.00 0] btn 0 field(6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.4 side -19.5 
+T_HP t3379 s39 pose[0.1805 1.4185 -0.5462 30.00 -0.00 0] btn 0 field(6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.4 side -19.5 
+T_HP t3380 s40 pose[0.1811 1.4166 -0.5416 30.00 -0.00 0] btn 0 field(6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.6 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.7 side -19.8 
+ubqs clash gap 20.9 side -20.0 
+T_NONE t3388 nothing left the hand
+ubqs clash gap 20.9 side -20.0 
+ubqs clash gap 20.9 side -20.0 
+ubqs clash gap 20.9 side -20.0 
+ubqs clash gap 20.9 side -20.0 
+ubqs clash gap 21.2 side -20.3 
+ubqs clash gap 21.2 side -20.3 
+ubqs clash gap 21.2 side -20.3 
+T_F t3395 frames 6908
+ubqs clash gap 21.4 side -20.5 
+ubqs clash gap 21.4 side -20.5 
+ubqs clash gap 21.4 side -20.5 
+ubqs clash gap 21.7 side -20.8 
+ubqs clash gap 21.6 side -20.8 
+ubqs clash gap 21.6 side -20.8 
+ubqs clash gap 21.6 side -20.8 
+ubqs clash gap 21.7 side -20.8 
+ubqs clash gap 21.7 side -20.8 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3430 frames 6980
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3465 frames 7052
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3500 frames 7124
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 19 late 300 0 1
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t3518 peak 3.00 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3535 frames 7196
+ubqs clash gap 21.9 side -21.0 
+T_HP t3536 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3537 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3538 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3539 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3540 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -20.8 
+T_HP t3541 s23 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.3 
+T_HP t3542 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.3 
+T_HP t3543 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.5 side -19.8 
+T_HP t3544 s26 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t3545 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -19.5 
+T_HP t3546 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.2 side -19.5 
+T_HP t3547 s29 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.8 side -19.5 
+T_HP t3548 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.8 side -19.5 
+T_HP t3549 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.0 side -19.5 
+T_HP t3550 s32 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.5 side -19.5 
+T_HP t3551 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3551 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3590.5 40.2) vel 0.00
+ubqs clash gap 21.5 side -19.5 
+UBQS throw release t3552: hand 2.96 m/s (needs 2.20)
+RSQTHROW UBQS t3552 hand 0 thrown read 2.96 leave 22.79
+T_HP t3552 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3553 s35 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3553 s35 UBQS_Thrown speed 22.14 u/t = 22.79 m/s (less the run 22.79 m/s) elev 0.0 heading 0.0 at (6.0 -3562.6 40.3)
+T_HP t3554 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3555 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3556 s38 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3557 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3558 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t3570 frames 7268
+T_LAND t3577 hit after 24 tics at (6.1 -3083.4 40.1) dist 15.19 m (ahead 15.19 m)
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3605 frames 7340
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3640 frames 7412
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3675 frames 7484
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 20 late 400 0 1
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t3696 peak 4.00 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3710 frames 7556
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t3714 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3715 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3716 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3717 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3718 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.5 side -20.8 
+T_HP t3719 s23 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -20.3 
+T_HP t3720 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.9 side -20.3 
+T_HP t3721 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.6 side -19.8 
+T_HP t3722 s26 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.9 side -19.5 
+T_HP t3723 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.9 side -19.5 
+T_HP t3724 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 24.2 side -19.5 
+T_HP t3725 s29 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t3726 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.7 side -19.5 
+T_HP t3727 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.4 side -19.5 
+T_HP t3728 s32 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.8 side -19.5 
+T_HP t3729 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3729 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3592.5 40.2) vel 0.00
+ubqs clash gap 21.8 side -19.5 
+UBQS throw release t3730: hand 3.99 m/s (needs 2.20)
+RSQTHROW UBQS t3730 hand 0 thrown read 3.99 leave 34.14
+T_HP t3730 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3731 s35 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3731 s35 UBQS_Thrown speed 33.17 u/t = 34.14 m/s (less the run 34.14 m/s) elev 0.0 heading 0.0 at (6.0 -3551.6 40.3)
+T_HP t3732 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3733 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3734 s38 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3735 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3736 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t3745 frames 7628
+T_LAND t3752 hit after 21 tics at (6.0 -2918.2 40.2) dist 20.05 m (ahead 20.05 m)
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3780 frames 7700
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3815 frames 7772
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3850 frames 7844
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TCASE 21 late 550 0 1
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_GO t3874 peak 5.50 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3885 frames 7916
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_HP t3892 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3893 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3894 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3895 s21 pose[0.2096 1.3311 -0.0546 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 21.9 side -21.0 
+T_HP t3896 s22 pose[0.2000 1.3600 0.1269 30.00 -0.00 0] btn 1 field(7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.8 side -20.8 
+T_HP t3897 s23 pose[0.2000 1.3600 0.1269 30.00 -0.00 0] btn 1 field(6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -20.3 
+T_HP t3898 s24 pose[0.1830 1.4111 0.4480 30.00 -0.00 0] btn 1 field(6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.6 side -20.3 
+T_HP t3899 s25 pose[0.1800 1.4200 0.5039 30.00 -0.00 0] btn 1 field(6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 27.8 side -19.8 
+T_HP t3900 s26 pose[0.1800 1.4200 0.5039 30.00 -0.00 0] btn 1 field(6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 28.9 side -19.5 
+T_HP t3901 s27 pose[0.1800 1.4200 0.3939 30.00 -0.00 0] btn 1 field(6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 28.9 side -19.5 
+T_HP t3902 s28 pose[0.1800 1.4200 0.2917 30.00 -0.00 0] btn 1 field(6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 26.9 side -19.5 
+T_HP t3903 s29 pose[0.1800 1.4200 0.2917 30.00 -0.00 0] btn 1 field(6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.4 side -19.5 
+T_HP t3904 s30 pose[0.1800 1.4200 0.0214 30.00 -0.00 0] btn 1 field(6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 25.4 side -19.5 
+T_HP t3905 s31 pose[0.1800 1.4200 -0.1357 30.00 -0.00 0] btn 1 field(6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 23.2 side -19.5 
+T_HP t3906 s32 pose[0.1800 1.4200 -0.1357 30.00 -0.00 0] btn 1 field(6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+ubqs clash gap 22.3 side -19.5 
+T_HP t3907 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3907 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3595.4 40.2) vel 0.00
+ubqs clash gap 22.3 side -19.5 
+UBQS throw release t3908: hand 5.53 m/s (needs 2.20)
+RSQTHROW UBQS t3908 hand 0 thrown read 5.53 leave 45.29
+T_HP t3908 s34 pose[0.1800 1.4200 -0.5757 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3909 s35 pose[0.1800 1.4200 -0.5757 30.00 -0.00 0] btn 0 field(6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3909 s35 UBQS_Thrown speed 44.00 u/t = 45.29 m/s (less the run 45.29 m/s) elev 0.0 heading 0.0 at (6.0 -3540.8 40.3)
+T_HP t3910 s36 pose[0.1800 1.4200 -0.7093 30.00 -0.00 0] btn 0 field(6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3911 s37 pose[0.1800 1.4200 -0.7250 30.00 -0.00 0] btn 0 field(6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3912 s38 pose[0.1800 1.4200 -0.7250 30.00 -0.00 0] btn 0 field(6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3913 s39 pose[0.1805 1.4185 -0.7189 30.00 -0.00 0] btn 0 field(6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3914 s40 pose[0.1811 1.4166 -0.7117 30.00 -0.00 0] btn 0 field(6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t3920 frames 7988
+T_LAND t3928 hit after 19 tics at (6.0 -2778.7 40.2) dist 24.16 m (ahead 24.15 m)
+T_F t3955 frames 8060
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t3990 frames 8132
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+T_F t4025 frames 8204
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+ubqs clash gap 21.9 side -21.0 
+TEND

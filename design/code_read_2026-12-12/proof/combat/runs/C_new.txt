@@ -1,0 +1,28 @@
+C_new marks: ['S6F', 'S6H', 'S7', 'END', 'S6F', 'S6H', 'S7', 'END']
+problems: 0
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 6: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 6: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 6: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 6: damage to friendly 0 (0 hits), to hostile 183 (1 hits)
+PRB HAND mode 1
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 1: hitscans orig 42 (traced 27), refires 15 (aimed at player 0, traced 15, cancelled 0)
+PRB SUM phase 1: damage to friendly 0 (0 hits), to hostile 138 (14 hits)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 6: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 6: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 6: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 6: damage to friendly 0 (0 hits), to hostile 183 (1 hits)
+PRB HAND mode 1
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 1: hitscans orig 42 (traced 27), refires 15 (aimed at player 0, traced 15, cancelled 0)
+PRB SUM phase 1: damage to friendly 0 (0 hits), to hostile 138 (14 hits)

@@ -1,0 +1,22 @@
+=== old
+ 72 Hz (measured 72.1 frames/s over the held run)
+  cone (held, on)        | walk (4.7 u/tic, n105): trail avg 0.04, worst tic-mean 2.38, dist avg 0.04, peak trail in a frame 4.75 | fast (30.0 u/tic, n24): trail avg 15.00, worst tic-mean 15.00, dist avg 15.00, peak trail in a frame 30.00 | stop: overshoot tic-mean max 2.37, peak 4.75
+  light (held, on)       | walk (4.7 u/tic, n105): trail avg 0.04, worst tic-mean 2.38, dist avg 0.04, peak trail in a frame 2.38 | fast (30.0 u/tic, n24): trail avg 15.00, worst tic-mean 15.00, dist avg 15.00, peak trail in a frame 15.00 | stop: overshoot tic-mean max 2.37, peak 2.37
+  raw hand field         | walk (4.7 u/tic, n105): trail avg -0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | fast (30.0 u/tic, n24): trail avg -0.00, worst tic-mean -0.00, dist avg 0.00, peak trail in a frame -0.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  stowed clip            | walk (4.8 u/tic, n70): trail avg 4.72, worst tic-mean 4.75, dist avg 4.72, peak trail in a frame 4.75 | stop: overshoot tic-mean max 0.00, peak 0.00
+ 30 Hz (measured 29.9 frames/s over the held run)
+  cone (held, on)        | walk (4.7 u/tic, n105): trail avg 0.71, worst tic-mean 7.13, dist avg 1.38, peak trail in a frame 9.50 | fast (30.0 u/tic, n24): trail avg 20.00, worst tic-mean 45.00, dist avg 20.00, peak trail in a frame 60.00 | stop: overshoot tic-mean max 2.37, peak 4.75
+  light (held, on)       | walk (4.7 u/tic, n105): trail avg 0.71, worst tic-mean 7.13, dist avg 1.38, peak trail in a frame 7.13 | fast (30.0 u/tic, n24): trail avg 20.00, worst tic-mean 45.00, dist avg 20.00, peak trail in a frame 45.00 | stop: overshoot tic-mean max 2.37, peak 2.37
+  raw hand field         | walk (4.7 u/tic, n105): trail avg 0.67, worst tic-mean 4.75, dist avg 0.67, peak trail in a frame 4.75 | fast (30.0 u/tic, n24): trail avg 5.00, worst tic-mean 30.00, dist avg 5.00, peak trail in a frame 30.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  stowed clip            | walk (4.8 u/tic, n70): trail avg 4.72, worst tic-mean 4.75, dist avg 4.72, peak trail in a frame 4.75 | stop: overshoot tic-mean max 0.00, peak 0.00
+=== new
+ 72 Hz (measured 72.0 frames/s over the held run)
+  cone (held, on)        | walk (4.7 u/tic, n105): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | fast (30.0 u/tic, n24): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  light (held, on)       | walk (4.7 u/tic, n105): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | fast (30.0 u/tic, n24): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  raw hand field         | walk (4.7 u/tic, n105): trail avg -0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | fast (30.0 u/tic, n24): trail avg -0.00, worst tic-mean -0.00, dist avg 0.00, peak trail in a frame -0.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  stowed clip            | walk (4.8 u/tic, n70): trail avg -0.00, worst tic-mean -0.00, dist avg 0.00, peak trail in a frame -0.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+ 30 Hz (measured 30.0 frames/s over the held run)
+  cone (held, on)        | walk (4.7 u/tic, n105): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | fast (30.0 u/tic, n24): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  light (held, on)       | walk (4.7 u/tic, n105): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | fast (30.0 u/tic, n24): trail avg 0.00, worst tic-mean 0.00, dist avg 0.00, peak trail in a frame 0.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  raw hand field         | walk (4.7 u/tic, n105): trail avg 0.67, worst tic-mean 4.75, dist avg 0.67, peak trail in a frame 4.75 | fast (30.0 u/tic, n24): trail avg 3.75, worst tic-mean 30.00, dist avg 3.75, peak trail in a frame 30.00 | stop: overshoot tic-mean max 0.00, peak 0.00
+  stowed clip            | walk (4.8 u/tic, n70): trail avg -0.00, worst tic-mean -0.00, dist avg 0.00, peak trail in a frame -0.00 | stop: overshoot tic-mean max 0.00, peak 0.00

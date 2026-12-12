@@ -1,0 +1,42 @@
+D_old marks: ['D_ALLY', 'D_HOSTILE', 'D_NOBODY', 'D_ENDSHOVE', 'S5', 'END', 'D_ALLY', 'D_HOSTILE', 'D_NOBODY', 'D_ENDSHOVE', 'S5', 'END']
+problems: 0
+PRB HAND mode 1
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB HAND mode 0
+PRB CYBER TheCyberdemon boss 1 hp 5000
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 5: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 5: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 5: firing tics 350, Cyberdemon stunned 341 (97.4%), held in a frame 336
+PRB HAND mode 1
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB HAND mode 0
+PRB CYBER TheCyberdemon boss 1 hp 5000
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 5: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 5: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 5: firing tics 350, Cyberdemon stunned 341 (97.4%), held in a frame 336

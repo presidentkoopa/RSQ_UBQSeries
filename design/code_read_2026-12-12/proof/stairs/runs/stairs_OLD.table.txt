@@ -1,0 +1,26 @@
+segment           fps | real let-gos (RSQTHROW of the thrower) | mod read >=2.2 (max)   | probe tics>=2.2 (max)    | other
+dgrab_72_s16       72 | {}                                 | 0/0                    | 24 (3.60 at y1325)       | caught 1, swung-hit lines 19, dummy hits 19 (at y 24,72,120,168,216,264,312,360,408,456,1152,1200,1248,1296,1344,1392,1440,1488,1536), end y 2550
+dgrel_72_s16       72 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_72_s16        72 | {'thrown': 1, 'THROW lines': 1}    | 1/1 (2.22)             | 10 (4.13 at y1196)       | 
+saber_72_s16       72 | {'thrown': 2}                      | 2/42 (2.23)            | 19 (4.18 at y1581)       | 
+grenade_72_s16     72 | {}                                 | 9/153 (3.34)           | 26 (3.68 at y1196)       | 
+flare_72_s16       72 | {'kept': 6, 'thrown': 1}           | 1/7 (2.47)             | 153 (5.44 at y1463)      |  others {'UBQS:thrown': 2}
+dgrab_72_s8        72 | {}                                 | 0/0                    | 4 (2.36 at y1274)        | caught 1, swung-hit lines 19, dummy hits 19 (at y 24,72,120,168,216,264,312,360,408,456,1152,1200,1248,1296,1344,1392,1440,1488,1536), end y 2550
+dgrel_72_s8        72 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_72_s8         72 | {'thrown': 1, 'THROW lines': 1}    | 1/1 (2.29)             | 19 (2.50 at y1529)       | 
+saber_72_s8        72 | {'thrown': 2}                      | 2/42 (2.21)            | 28 (2.50 at y1244)       | 
+grenade_72_s8      72 | {}                                 | 7/153 (2.43)           | 20 (2.47 at y1482)       | 
+flare_72_s8        72 | {'kept': 29, 'thrown': 1}          | 1/30 (2.29)            | 64 (2.75 at y1553)       |  others {'UBQS:thrown': 2}
+dgrab_30_s16       30 | {}                                 | 0/0                    | 108 (4.11 at y1157)      | caught 1, swung-hit lines 19, dummy hits 19 (at y 24,72,120,168,216,264,312,360,408,456,1152,1200,1248,1296,1344,1392,1440,1488,1536), end y 2554
+dgrel_30_s16       30 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_30_s16        30 | {'thrown': 1, 'THROW lines': 1}    | 1/1 (2.22)             | 117 (4.77 at y1291)      | 
+saber_30_s16       30 | {'thrown': 3}                      | 9/39 (4.42)            | 114 (4.78 at y1339)      | 
+grenade_30_s16     30 | {}                                 | 32/153 (4.78)          | 100 (4.78 at y1529)      | 
+flare_30_s16       30 | {'kept': 7, 'thrown': 1}           | 1/8 (3.51)             | 163 (6.34 at y1548)      |  others {'UBQS:thrown': 3}
+dgrab_30_s8        30 | {}                                 | 0/0                    | 31 (2.84 at y1125)       | caught 1, swung-hit lines 16, dummy hits 16 (at y 24,72,120,168,216,264,312,360,408,456,1200,1248,1296,1344,1488,1536), end y 2550
+dgrel_30_s8        30 | {'set down': 30}                   | 0/30 (0.00)            | 0 (0.00 at y0)           | catches 30
+disc_30_s8         30 | {'thrown': 1, 'THROW lines': 1}    | 1/1 (2.94)             | 41 (3.04 at y1477)       | 
+saber_30_s8        30 | {'thrown': 3}                      | 3/40 (2.94)            | 47 (3.04 at y1524)       | 
+grenade_30_s8      30 | {}                                 | 8/153 (3.04)           | 28 (3.04 at y1382)       | 
+flare_30_s8        30 | {'kept': 35, 'thrown': 1}          | 1/36 (2.99)            | 52 (3.46 at y1496)       |  others {'UBQS:thrown': 1}
+engine errors: 0

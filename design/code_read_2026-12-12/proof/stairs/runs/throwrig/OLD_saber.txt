@@ -1,0 +1,24 @@
+# saber, qz_hz 72, set A
+thrower   case    peak line |   read   core |  leave  elev   head |   dist landed 
+saber     stand   2.00  fwd |   2.00      - |      -      -      - |      - NOTHING
+saber     stand   2.00 up20 |   2.00      - |      -      -      - |      - NOTHING
+saber     stand   2.00 side30 |   2.00      - |      -      -      - |      - NOTHING
+saber     stand   3.00  fwd |   3.00   3.00 |  23.23   0.0    0.0 |  15.50 hit      [thrown]
+saber     stand   3.00 up20 |   3.00   3.00 |  23.82  23.6    0.0 |  14.57 hit      [thrown]
+saber     stand   3.00 side30 |   3.00   3.00 |  23.24   0.0  -30.0 |  15.60 hit      [thrown]
+saber     stand   4.00  fwd |   4.00   4.00 |  34.27   0.0    0.0 |  20.13 hit      [thrown]
+saber     stand   4.00 up20 |   4.00   4.00 |  35.14  23.6    0.0 |  18.91 hit      [thrown]
+saber     stand   4.00 side30 |   4.00   4.00 |  34.26   0.0  -30.0 |  20.22 hit      [thrown]
+saber     stand   5.50  fwd |   5.50   5.50 |  45.29   0.0    0.0 |  24.16 hit      [thrown]
+saber     stand   5.50 up20 |   5.50   5.50 |  46.44  23.6    0.0 |  22.70 hit      [thrown]
+saber     stand   5.50 side30 |   5.50   5.50 |  45.29   0.0  -30.0 |  24.25 hit      [thrown]
+saber     walk    0.00  fwd |   0.00      - |      -      -      - |      - NOTHING
+saber     walk    3.00  fwd |   1.53      - |      -      -      - |      - NOTHING
+saber     walk    4.00  fwd |   2.53   2.53 |  13.20   0.0    0.0 |  13.66 hit      [thrown]
+saber     turn    0.00  fwd |   0.00      - |      -      -      - |      - NOTHING  (turned -45)
+saber     turn    3.00  fwd |   3.00   3.00 |  23.23   0.0    0.0 |  15.50 hit      (turned -45)  [thrown]
+saber     turn    4.00  fwd |   4.00   4.00 |  34.27   0.0    0.0 |  20.13 hit      (turned -45)  [thrown]
+saber     late    2.00  fwd |   2.00      - |      -      -      - |      - NOTHING
+saber     late    3.00  fwd |   3.00   3.00 |  23.23   0.0    0.0 |  15.50 hit      [thrown]
+saber     late    4.00  fwd |   4.00   4.00 |  34.27   0.0    0.0 |  20.13 hit      [thrown]
+saber     late    5.50  fwd |   5.50   5.50 |  45.29   0.0    0.0 |  24.16 hit      [thrown]

@@ -1,0 +1,99 @@
+MARK idle
+MARK fight
+PERF spawned 61 monsters
+PERF seg=0_idle_map01 n=210 mean=3.794 p50=3.714 p95=4.804 max=7.544 maxtic=131 | handlers mean=0.327 max=0.603 | actors=1064 liveMonsters=80
+PERF seg=0_idle_map01 worst5: 7.54 6.27 6.09 5.86 5.56
+PERF seg=0_idle_map01 buckets: maptime%3==0 3.845 (n70) | maptime%17==0 3.773 (n13) | time%35==0 3.985 (n6) | other 3.760 (n127)
+MARK tier
+PERF seg=1_fight n=700 mean=6.178 p50=6.174 p95=7.577 max=12.082 maxtic=685 | handlers mean=0.499 max=2.295 | actors=1185 liveMonsters=51
+PERF seg=1_fight worst5: 12.08 9.13 8.87 8.86 8.84
+PERF seg=1_fight buckets: maptime%3==0 6.165 (n233) | maptime%17==0 6.203 (n41) | time%35==0 6.770 (n20) | other 6.168 (n428)
+PERF spawned 68 monsters
+PERF who: ready=Rifle offhand=None offhandattack=0 altattack=0 attack=0 bdkits=118
+PERF seg=2a_tier_1to3 n=140 mean=5.761 p50=5.643 p95=7.617 max=12.937 maxtic=33 | handlers mean=0.376 max=3.368 | actors=1738 liveMonsters=112
+PERF seg=2a_tier_1to3 worst5: 12.94 9.60 9.57 8.66 8.35
+PERF seg=2a_tier_1to3 buckets: maptime%3==0 5.727 (n47) | maptime%17==0 5.673 (n8) | time%35==0 5.818 (n4) | other 5.776 (n86)
+PERF seg=2b_tier_3to1 n=140 mean=5.332 p50=5.247 p95=6.224 max=10.102 maxtic=3 | handlers mean=0.347 max=0.560 | actors=1748 liveMonsters=110
+PERF seg=2b_tier_3to1 worst5: 10.10 7.37 6.72 6.59 6.58
+PERF seg=2b_tier_3to1 buckets: maptime%3==0 5.308 (n47) | maptime%17==0 5.406 (n9) | time%35==0 5.168 (n4) | other 5.339 (n84)
+MARK slowmo
+PERF seg=2c_no_change_control n=140 mean=4.979 p50=4.936 p95=5.763 max=8.461 maxtic=12 | handlers mean=0.341 max=0.484 | actors=1729 liveMonsters=109
+PERF seg=2c_no_change_control worst5: 8.46 6.49 6.46 6.36 6.06
+PERF seg=2c_no_change_control buckets: maptime%3==0 4.956 (n46) | maptime%17==0 5.039 (n8) | time%35==0 5.010 (n4) | other 4.984 (n87)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 588 actors slowed, adrenaline 0
+PERF spawned 7 monsters
+PERF spawned 18 monsters
+PERF spawned 14 monsters
+PERF seg=3_slowmo n=1200 mean=7.869 p50=7.764 p95=9.857 max=12.506 maxtic=1191 | handlers mean=0.519 max=1.047 | actors=2097 liveMonsters=136
+PERF seg=3_slowmo worst5: 12.51 12.45 12.41 12.33 12.15
+PERF seg=3_slowmo buckets: maptime%3==0 7.988 (n400) | maptime%17==0 9.126 (n71) | time%35==0 8.270 (n35) | other 7.713 (n730)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 726 actors slowed, adrenaline 0
+MARK saw
+PERF spawned 40 monsters
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=0 altattack=0 attack=0 bdkits=40
+PERF seg=4a_saw_drawn_idle n=280 mean=5.549 p50=5.101 p95=7.595 max=11.237 maxtic=7 | handlers mean=0.320 max=0.666 | actors=1899 liveMonsters=40
+PERF seg=4a_saw_drawn_idle worst5: 11.24 10.42 8.54 8.25 8.25
+PERF seg=4a_saw_drawn_idle buckets: maptime%3==0 5.559 (n93) | maptime%17==0 5.511 (n17) | time%35==0 6.175 (n8) | other 5.537 (n171)
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=1 altattack=0 attack=0 bdkits=40
+PERF seg=4b_saw_rev n=700 mean=4.412 p50=4.370 p95=5.711 max=7.084 maxtic=72 | handlers mean=0.268 max=0.723 | actors=1897 liveMonsters=40
+PERF seg=4b_saw_rev worst5: 7.08 6.99 6.78 6.69 6.63
+PERF seg=4b_saw_rev buckets: maptime%3==0 4.412 (n233) | maptime%17==0 4.415 (n41) | time%35==0 4.633 (n20) | other 4.411 (n427)
+MARK map02
+PERF stones 60
+PERF seg=5a_map02_gitd n=420 mean=3.274 p50=3.206 p95=4.342 max=6.394 maxtic=91 | handlers mean=0.252 max=2.166 | actors=817 liveMonsters=0
+PERF seg=5a_map02_gitd worst5: 6.39 5.97 5.73 5.64 5.42
+PERF seg=5a_map02_gitd buckets: maptime%3==0 3.250 (n140) | maptime%17==0 3.159 (n24) | time%35==0 3.329 (n12) | other 3.292 (n256)
+PERF seg=5b_map02_gitd_stones n=700 mean=3.577 p50=3.469 p95=4.658 max=10.420 maxtic=266 | handlers mean=0.264 max=1.904 | actors=819 liveMonsters=0
+PERF seg=5b_map02_gitd_stones worst5: 10.42 10.04 6.66 6.66 6.61
+PERF seg=5b_map02_gitd_stones buckets: maptime%3==0 3.597 (n233) | maptime%17==0 3.619 (n42) | time%35==0 3.992 (n20) | other 3.546 (n427)
+MARK end
+MARK idle
+MARK fight
+PERF spawned 61 monsters
+PERF seg=0_idle_map01 n=210 mean=3.794 p50=3.714 p95=4.804 max=7.544 maxtic=131 | handlers mean=0.327 max=0.603 | actors=1064 liveMonsters=80
+PERF seg=0_idle_map01 worst5: 7.54 6.27 6.09 5.86 5.56
+PERF seg=0_idle_map01 buckets: maptime%3==0 3.845 (n70) | maptime%17==0 3.773 (n13) | time%35==0 3.985 (n6) | other 3.760 (n127)
+MARK tier
+PERF seg=1_fight n=700 mean=6.178 p50=6.174 p95=7.577 max=12.082 maxtic=685 | handlers mean=0.499 max=2.295 | actors=1185 liveMonsters=51
+PERF seg=1_fight worst5: 12.08 9.13 8.87 8.86 8.84
+PERF seg=1_fight buckets: maptime%3==0 6.165 (n233) | maptime%17==0 6.203 (n41) | time%35==0 6.770 (n20) | other 6.168 (n428)
+PERF spawned 68 monsters
+PERF who: ready=Rifle offhand=None offhandattack=0 altattack=0 attack=0 bdkits=118
+PERF seg=2a_tier_1to3 n=140 mean=5.761 p50=5.643 p95=7.617 max=12.937 maxtic=33 | handlers mean=0.376 max=3.368 | actors=1738 liveMonsters=112
+PERF seg=2a_tier_1to3 worst5: 12.94 9.60 9.57 8.66 8.35
+PERF seg=2a_tier_1to3 buckets: maptime%3==0 5.727 (n47) | maptime%17==0 5.673 (n8) | time%35==0 5.818 (n4) | other 5.776 (n86)
+PERF seg=2b_tier_3to1 n=140 mean=5.332 p50=5.247 p95=6.224 max=10.102 maxtic=3 | handlers mean=0.347 max=0.560 | actors=1748 liveMonsters=110
+PERF seg=2b_tier_3to1 worst5: 10.10 7.37 6.72 6.59 6.58
+PERF seg=2b_tier_3to1 buckets: maptime%3==0 5.308 (n47) | maptime%17==0 5.406 (n9) | time%35==0 5.168 (n4) | other 5.339 (n84)
+MARK slowmo
+PERF seg=2c_no_change_control n=140 mean=4.979 p50=4.936 p95=5.763 max=8.461 maxtic=12 | handlers mean=0.341 max=0.484 | actors=1729 liveMonsters=109
+PERF seg=2c_no_change_control worst5: 8.46 6.49 6.46 6.36 6.06
+PERF seg=2c_no_change_control buckets: maptime%3==0 4.956 (n46) | maptime%17==0 5.039 (n8) | time%35==0 5.010 (n4) | other 4.984 (n87)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 588 actors slowed, adrenaline 0
+PERF spawned 7 monsters
+PERF spawned 18 monsters
+PERF spawned 14 monsters
+PERF seg=3_slowmo n=1200 mean=7.869 p50=7.764 p95=9.857 max=12.506 maxtic=1191 | handlers mean=0.519 max=1.047 | actors=2097 liveMonsters=136
+PERF seg=3_slowmo worst5: 12.51 12.45 12.41 12.33 12.15
+PERF seg=3_slowmo buckets: maptime%3==0 7.988 (n400) | maptime%17==0 9.126 (n71) | time%35==0 8.270 (n35) | other 7.713 (n730)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 726 actors slowed, adrenaline 0
+MARK saw
+PERF spawned 40 monsters
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=0 altattack=0 attack=0 bdkits=40
+PERF seg=4a_saw_drawn_idle n=280 mean=5.549 p50=5.101 p95=7.595 max=11.237 maxtic=7 | handlers mean=0.320 max=0.666 | actors=1899 liveMonsters=40
+PERF seg=4a_saw_drawn_idle worst5: 11.24 10.42 8.54 8.25 8.25
+PERF seg=4a_saw_drawn_idle buckets: maptime%3==0 5.559 (n93) | maptime%17==0 5.511 (n17) | time%35==0 6.175 (n8) | other 5.537 (n171)
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=1 altattack=0 attack=0 bdkits=40
+PERF seg=4b_saw_rev n=700 mean=4.412 p50=4.370 p95=5.711 max=7.084 maxtic=72 | handlers mean=0.268 max=0.723 | actors=1897 liveMonsters=40
+PERF seg=4b_saw_rev worst5: 7.08 6.99 6.78 6.69 6.63
+PERF seg=4b_saw_rev buckets: maptime%3==0 4.412 (n233) | maptime%17==0 4.415 (n41) | time%35==0 4.633 (n20) | other 4.411 (n427)
+MARK map02
+PERF stones 60
+PERF seg=5a_map02_gitd n=420 mean=3.274 p50=3.206 p95=4.342 max=6.394 maxtic=91 | handlers mean=0.252 max=2.166 | actors=817 liveMonsters=0
+PERF seg=5a_map02_gitd worst5: 6.39 5.97 5.73 5.64 5.42
+PERF seg=5a_map02_gitd buckets: maptime%3==0 3.250 (n140) | maptime%17==0 3.159 (n24) | time%35==0 3.329 (n12) | other 3.292 (n256)
+PERF seg=5b_map02_gitd_stones n=700 mean=3.577 p50=3.469 p95=4.658 max=10.420 maxtic=266 | handlers mean=0.264 max=1.904 | actors=819 liveMonsters=0
+PERF seg=5b_map02_gitd_stones worst5: 10.42 10.04 6.66 6.66 6.61
+PERF seg=5b_map02_gitd_stones buckets: maptime%3==0 3.597 (n233) | maptime%17==0 3.619 (n42) | time%35==0 3.992 (n20) | other 3.546 (n427)
+MARK end
+problems: 0

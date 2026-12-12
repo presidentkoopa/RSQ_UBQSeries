@@ -1,0 +1,101 @@
+version "4.14"
+// TEST ONLY (proof/stairs, never ships). Load AFTER RSQ_ShieldSaw, RSQ_Saber, RSQ_Grenade, RSQ_FnF, RSQ_DistanceGrab.
+// Each tic between "stp_begin:<seg>" and "stp_end", every mod's own sampler is asked what a let-go NOW would read
+// (<P>_Throw.Read on that mod's throwing hand): STP_R lines when >= 2.2 m/s (MIN_MPS), STP_SUM at the end.
+// STP_Dummy: a monster-flagged post that never moves or attacks; every hurt is logged (STP_HIT) and counted.
+class STP_Dummy : Actor
+{
+	Default { Health 100000; Radius 20; Height 56; +SHOOTABLE; +ISMONSTER; +SOLID; +NOBLOOD; +DONTTHRUST; Mass 100000; }
+	States { Spawn: POSS A -1; Stop; }
+}
+class STP_Probe : EventHandler
+{
+	bool on; String seg; int tics, t0;
+	double mx[5]; int n22[5], n22a[5]; double atY[5], atZ[5];
+	int hitN, hitDmg;
+	static const String NM[] = { "SSQ", "UBQS", "RSQGN", "RSQFF", "RSQDGT" };
+	static const int HAND[] = { 1, 0, 0, 1, 1 };
+
+	double, Vector3, bool, bool R(PlayerPawn pmo, int k)
+	{
+		double m; Vector3 v; bool a, f;
+		if (k == 0) [m, v, a, f] = SSQ_Throw.Read(pmo, 1);
+		else if (k == 1) [m, v, a, f] = UBQS_Throw.Read(pmo, 0);
+		else if (k == 2) [m, v, a, f] = RSQGN_Throw.Read(pmo, 0);
+		else if (k == 3) [m, v, a, f] = RSQFF_Throw.Read(pmo, 1);
+		else [m, v, a, f] = RSQDGT_Throw.Read(pmo, 1);
+		return m, v, a, f;
+	}
+
+	void Spot(double x, double y)
+	{
+		double fz = level.PointInSector((x, y)).floorplane.ZatPoint((x, y));
+		let a = Actor.Spawn("STP_Dummy", (x, y, fz));
+		if (a) a.angle = 0;
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pmo = players[e.Player].mo; if (!pmo) return;
+		if (e.Name.Left(10) == "stp_begin:")
+		{
+			seg = e.Name.Mid(10); on = true; tics = 0; t0 = level.maptime; hitN = 0; hitDmg = 0;
+			for (int k = 0; k < 5; k++) { mx[k] = 0; n22[k] = 0; n22a[k] = 0; atY[k] = 0; atZ[k] = 0; }
+			Console.Printf("STP_BEGIN %s t%d at (%.0f %.0f %.0f)", seg, level.maptime, pmo.pos.x, pmo.pos.y, pmo.pos.z);
+		}
+		else if (e.Name == "stp_end")
+		{
+			on = false;
+			String s = String.Format("STP_SUM %s tics %d end (%.0f %.0f %.0f)", seg, tics, pmo.pos.x, pmo.pos.y, pmo.pos.z);
+			for (int k = 0; k < 5; k++)
+				s = s .. String.Format(" | %s h%d max %.2f at y%.0f z%.0f, tics>=2.2 %d (ahead %d)", NM[k], HAND[k], mx[k], atY[k], atZ[k], n22[k], n22a[k]);
+			s = s .. String.Format(" | dummy hits %d dmg %d", hitN, hitDmg);
+			Console.Printf("%s", s);
+		}
+		else if (e.Name == "stp_dummies")
+		{
+			// x = -40 (left of the walk line x = 0): flat before, every step up, the landing, every step down, flat after
+			Spot(-40, -150);
+			for (int k = 0; k < 10; k++) Spot(-40, 24 + 48 * k);
+			Spot(-40, 650); Spot(-40, 900);
+			for (int k = 0; k < 10; k++) Spot(-40, 1080 + 24 + 48 * k);
+			Spot(-40, 1750); Spot(-40, 1850);
+			Console.Printf("STP_DUMMIES t%d", level.maptime);
+		}
+		else if (e.Name == "stp_barrel")
+		{
+			Vector2 at = pmo.pos.xy + Actor.AngleToVector(pmo.angle, e.Args[0]) + Actor.AngleToVector(pmo.angle + 90, e.Args[1]);
+			let a = Actor.Spawn("ExplosiveBarrel", (at, pmo.pos.z));
+			if (a) Console.Printf("STP_BARREL t%d at (%.0f %.0f %.0f)", level.maptime, a.pos.x, a.pos.y, a.pos.z);
+		}
+		else if (e.Name == "stp_where")
+			Console.Printf("STP_WHERE t%d at (%.0f %.0f %.0f) ang %.1f", level.maptime, pmo.pos.x, pmo.pos.y, pmo.pos.z, pmo.angle);
+	}
+
+	override void WorldTick()
+	{
+		if (!on) return;
+		let pmo = players[consoleplayer].mo; if (!pmo) return;
+		tics++;
+		for (int k = 0; k < 5; k++)
+		{
+			double m; Vector3 v; bool a, f;
+			[m, v, a, f] = R(pmo, k);
+			if (m > mx[k]) { mx[k] = m; atY[k] = pmo.pos.y; atZ[k] = pmo.pos.z; }
+			if (m >= 2.2)
+			{
+				n22[k]++; if (a) n22a[k]++;
+				Console.Printf("STP_R %s t%d %s %.2f ahead %d at y%.0f z%.0f", seg, level.maptime, NM[k], m, a, pmo.pos.y, pmo.pos.z);
+			}
+		}
+	}
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!(e.Thing is "STP_Dummy")) return;
+		hitN++; hitDmg += e.Damage;
+		Console.Printf("STP_HIT %s t%d dummy at y%.0f z%.0f dmg %d by %s (inflictor %s) player at y%.0f z%.0f", seg, level.maptime, e.Thing.pos.y, e.Thing.pos.z, e.Damage,
+			e.DamageSource ? e.DamageSource.GetClassName() : 'none', e.Inflictor ? e.Inflictor.GetClassName() : 'none',
+			players[consoleplayer].mo ? players[consoleplayer].mo.pos.y : 0, players[consoleplayer].mo ? players[consoleplayer].mo.pos.z : 0);
+	}
+}

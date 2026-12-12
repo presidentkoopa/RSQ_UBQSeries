@@ -1,0 +1,722 @@
+qz: engine OK: QuestZDoom qzd17.3 (9afc750917bf54870f2d16b7ba0d00f2b77e6fb5), engine 4.14.3, ZScript 4.14.2
+qzlinux: EGL 1.5, GL_RENDERER=llvmpipe (LLVM 20.1.2, 256 bits), GL_VERSION=OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5
+[W][05483.781536] pw.conf      | [          conf.c: 1031 try_load_conf()] can't load config client-rt.conf: No such file or directory
+[E][05483.781544] pw.conf      | [          conf.c: 1060 pw_conf_load_conf_for_context()] can't load config client-rt.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+Log started: 2026-12-12 13:17:58
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3, 22264 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bddmmaps.wad, 130 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdhordemodemaps.wad, 65 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdpsxmaps.wad, 42 lumps
+adding /home/claude/proof/combat/build/arena.wad, 3 lumps
+adding /home/claude/proof/old/RSQ_ShieldSaw.pk3, 243 lumps
+adding /home/claude/proof/old/RSQ_Score.pk3, 213 lumps
+adding /home/claude/proof/combat/build/tpr_probe.pk3, 3 lumps
+adding /home/claude/proof/combat/build/prbc_probe.pk3, 2 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 205:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 6164:
+Bad hex number: Al
+Attempt to get invalid state BBled1 from actor AlienBloodSplasher.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Missile from actor BDMummy.
+Attempt to get invalid state Crush from actor Actor.
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/eeevilll.dec" line 2213:
+Tried to define class 'Deh_Actor_153' more than once. Renaming class to 'Deh_Actor_153@1.00_brutal22test6.pk3@actors/enemies/wcs/eeevilll.dec'
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 134:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 603:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 664:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 723:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 839:
+Bad hex number: Al
+Attempt to get invalid state Missile from actor BrutalNightmareDemon.
+Script warning, "RSQ_Score.pk3:zscript/rsscore/glossary.zs" line 63:
+Comparison between signed and unsigned value
+9 warnings while parsing scripts
+Undefined drop item class NormalWeaponStarter referenced from actor Doomer
+script parsing took 782.15 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+DistX in slider decal Drops is unsupported
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+T_F t0 frames 0
+
+----------------------------------------
+TIP 46: Did you know that the new Purist+ gamemode is "PP" for short? Now play it.
+----------------------------------------
+Degreelessness Mode ON 
+(Please tell me that's just for testing purposes...)
+PRB HAND mode 1
+T_F t35 frames 0
+T_ENSURE t50 hand 1 holds None
+ssq: p0 DRAW (prev off -, prev main Rifle)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t70 frames 58
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t105 frames 118
+PRB PLACE t111 mode 1 err 0.1 stage(0.154 1.002 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(-0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t140 frames 178
+MARK D_ALLY
+PRB SPAWN t170 RifleZombie FRIENDLY at (0 50) hp 40
+PRB PLACE t171 mode 1 err 0.1 stage(0.152 0.998 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB PHASE 4 t175
+T_ENSURE t175 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t175 frames 238
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t210 frames 298
+PRB PLACE t231 mode 1 err 0.2 stage(0.156 1.000 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+PRB DMG t237 FRIENDLY RifleZombie took 54 (hp -14) src BDoomer inf BDoomer type Melee
+ssq: BASH RifleZombie eff 350 u/s dmg 40 knock 7.2
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 29) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t245 frames 358
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 25 29) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t280 frames 418
+T_ENSURE t285 hand 1 holds SSQ_ShieldSaw
+PRB PLACE t297 mode 1 err 0.2 stage(0.154 0.997 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 29) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t315 frames 478
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t350 frames 538
+PRB PLACE t366 mode 1 err 0.1 stage(0.152 0.999 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t385 frames 598
+T_ENSURE t395 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t420 frames 658
+PRB PLACE t426 mode 1 err 0.2 stage(0.156 1.001 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t455 frames 718
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t490 frames 778
+PRB PLACE t495 mode 1 err 0.2 stage(0.154 0.997 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 54 (1 hits), to hostile 0 (0 hits)
+PRB PHASE 0 t505
+MARK D_HOSTILE
+PRB SPAWN t515 RifleZombie at (0 50) hp 40
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB PHASE 4 t520
+T_ENSURE t520 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(-0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t525 frames 838
+PRB PLACE t555 mode 1 err 0.1 stage(0.152 0.999 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t560 frames 898
+PRB DMG t582 hostile RifleZombie took 54 (hp -14) src BDoomer inf BDoomer type Melee
+ssq: BASH RifleZombie eff 359 u/s dmg 40 knock 7.2
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t595 frames 958
+PRB PLACE t621 mode 1 err 0.2 stage(0.156 1.001 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+T_ENSURE t630 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t630 frames 1018
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(-0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t665 frames 1078
+PRB PLACE t681 mode 1 err 0.2 stage(0.154 0.997 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t700 frames 1138
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t735 frames 1198
+T_ENSURE t740 hand 1 holds SSQ_ShieldSaw
+PRB PLACE t750 mode 1 err 0.1 stage(0.152 1.000 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t770 frames 1258
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t805 frames 1318
+PRB PLACE t819 mode 1 err 0.2 stage(0.156 1.002 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 29) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t840 frames 1378
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 54 (1 hits)
+PRB PHASE 0 t850
+MARK D_NOBODY
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB PHASE 4 t860
+T_ENSURE t860 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 25 29) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t875 frames 1438
+PRB PLACE t879 mode 1 err 0.1 stage(0.154 0.998 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(-0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t910 frames 1498
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 25 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t945 frames 1558
+PRB PLACE t948 mode 1 err 0.1 stage(0.152 1.000 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+T_ENSURE t970 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t980 frames 1618
+PRB PLACE t1008 mode 1 err 0.2 stage(0.156 1.002 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t1015 frames 1678
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t1050 frames 1738
+PRB PLACE t1074 mode 1 err 0.1 stage(0.154 0.998 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+T_ENSURE t1080 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 25 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t1085 frames 1798
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t1120 frames 1858
+PRB PLACE t1134 mode 1 err 0.1 stage(0.152 1.000 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 25 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t1155 frames 1918
+MARK D_ENDSHOVE
+PRB SUM phase 4: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 4: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB PHASE 0 t1190
+T_ENSURE t1190 hand 1 holds SSQ_ShieldSaw
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t1190 frames 1978
+PRB PLACE t1203 mode 1 err 0.2 stage(0.150 0.997 -0.749) n(-0.00 1.00 0.00) fwd(-0.00 1.00)
+ssq: pose F(1.00 0.00 -0.00) L(0.00 -1.00 -0.00) U(-0.00 0.00 -1.00) hand(5 26 28) C(0 28 30) n(-0.00 1.00 0.00) R 9.9 fresh 1
+T_F t1225 frames 2038
+PRB HAND mode 0
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1260 frames 2098
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1295 frames 2158
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1330 frames 2218
+PRB CYBER TheCyberdemon boss 1 hp 5000
+MARK S5
+PRB SUM phase 0: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 0: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB PHASE 5 t1352
+RS_Score crit: Alerter rolled a crit shot (chance 1.000, colour 4)
+RS_Score crit: CRITICAL HIT (projectile) on TheCyberdemon by Alerter: 1 -> 2, stun Pain state, fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1355 stunned 1 stunTime 50 tics 1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1356 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+PRB STUN t1357 stunned 1 stunTime 48 tics -1 inPain 1 frame G
+PRB STUN t1358 stunned 1 stunTime 48 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1359 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+PRB STUN t1360 stunned 1 stunTime 46 tics -1 inPain 1 frame G
+PRB STUN t1361 stunned 1 stunTime 46 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1362 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+PRB STUN t1363 stunned 1 stunTime 44 tics -1 inPain 1 frame G
+PRB STUN t1364 stunned 1 stunTime 44 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1365 frames 2278
+PRB STUN t1365 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+PRB STUN t1366 stunned 1 stunTime 42 tics -1 inPain 1 frame G
+PRB STUN t1367 stunned 1 stunTime 42 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1368 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+PRB STUN t1369 stunned 1 stunTime 40 tics -1 inPain 1 frame G
+PRB STUN t1370 stunned 1 stunTime 40 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1371 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+PRB STUN t1372 stunned 1 stunTime 38 tics -1 inPain 1 frame G
+PRB STUN t1373 stunned 1 stunTime 38 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1374 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+PRB STUN t1375 stunned 1 stunTime 36 tics -1 inPain 1 frame G
+PRB STUN t1376 stunned 1 stunTime 36 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1377 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+PRB STUN t1378 stunned 1 stunTime 34 tics -1 inPain 1 frame G
+PRB STUN t1379 stunned 1 stunTime 34 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1380 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+PRB STUN t1381 stunned 1 stunTime 32 tics -1 inPain 1 frame G
+PRB STUN t1382 stunned 1 stunTime 32 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1383 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+PRB STUN t1384 stunned 1 stunTime 30 tics -1 inPain 1 frame G
+PRB STUN t1385 stunned 1 stunTime 30 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1386 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+PRB STUN t1387 stunned 1 stunTime 28 tics -1 inPain 1 frame G
+PRB STUN t1388 stunned 1 stunTime 28 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1389 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+PRB STUN t1390 stunned 1 stunTime 26 tics -1 inPain 1 frame G
+PRB STUN t1391 stunned 1 stunTime 26 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1392 stunned 1 stunTime 25 tics -1 inPain 1 frame G
+PRB STUN t1393 stunned 1 stunTime 24 tics -1 inPain 1 frame G
+PRB STUN t1394 stunned 1 stunTime 24 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1395 stunned 1 stunTime 23 tics -1 inPain 1 frame G
+PRB STUN t1396 stunned 1 stunTime 22 tics -1 inPain 1 frame G
+PRB STUN t1397 stunned 1 stunTime 22 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1398 stunned 1 stunTime 21 tics -1 inPain 1 frame G
+PRB STUN t1399 stunned 1 stunTime 20 tics -1 inPain 1 frame G
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1400 frames 2338
+PRB STUN t1400 stunned 1 stunTime 20 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1401 stunned 1 stunTime 19 tics -1 inPain 1 frame G
+PRB STUN t1402 stunned 1 stunTime 18 tics -1 inPain 1 frame G
+PRB STUN t1403 stunned 1 stunTime 18 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1404 stunned 1 stunTime 17 tics -1 inPain 1 frame G
+PRB STUN t1405 stunned 1 stunTime 16 tics -1 inPain 1 frame G
+PRB STUN t1406 stunned 1 stunTime 16 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1407 stunned 1 stunTime 15 tics -1 inPain 1 frame G
+PRB STUN t1408 stunned 1 stunTime 14 tics -1 inPain 1 frame G
+PRB STUN t1409 stunned 1 stunTime 14 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1410 stunned 1 stunTime 13 tics -1 inPain 1 frame G
+PRB STUN t1411 stunned 1 stunTime 12 tics -1 inPain 1 frame G
+PRB STUN t1412 stunned 1 stunTime 12 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1413 stunned 1 stunTime 11 tics -1 inPain 1 frame G
+PRB STUN t1414 stunned 1 stunTime 10 tics -1 inPain 1 frame G
+PRB STUN t1415 stunned 1 stunTime 10 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1416 stunned 1 stunTime 9 tics -1 inPain 1 frame G
+PRB STUN t1417 stunned 1 stunTime 8 tics -1 inPain 1 frame G
+PRB STUN t1418 stunned 1 stunTime 8 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1419 stunned 1 stunTime 7 tics -1 inPain 1 frame G
+PRB STUN t1420 stunned 1 stunTime 6 tics -1 inPain 1 frame G
+PRB STUN t1421 stunned 1 stunTime 6 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1422 stunned 1 stunTime 5 tics -1 inPain 1 frame G
+PRB STUN t1423 stunned 1 stunTime 4 tics -1 inPain 1 frame G
+PRB STUN t1424 stunned 1 stunTime 4 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1425 stunned 1 stunTime 3 tics -1 inPain 1 frame G
+PRB STUN t1426 stunned 1 stunTime 2 tics -1 inPain 1 frame G
+PRB STUN t1427 stunned 1 stunTime 2 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1428 stunned 1 stunTime 1 tics -1 inPain 1 frame G
+PRB STUN t1429 stunned 1 stunTime 0 tics -1 inPain 1 frame G
+PRB STUN t1430 stunned 1 stunTime 0 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun Pain state, fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1431 stunned 1 stunTime 50 tics 1 inPain 1 frame G
+PRB STUN t1432 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+PRB STUN t1433 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1434 stunned 1 stunTime 48 tics -1 inPain 1 frame G
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1435 frames 2383
+PRB STUN t1435 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+PRB STUN t1436 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1437 stunned 1 stunTime 46 tics -1 inPain 1 frame G
+PRB STUN t1438 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+PRB STUN t1439 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1440 stunned 1 stunTime 44 tics -1 inPain 1 frame G
+PRB STUN t1441 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+PRB STUN t1442 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1443 stunned 1 stunTime 42 tics -1 inPain 1 frame G
+PRB STUN t1444 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+PRB STUN t1445 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1446 stunned 1 stunTime 40 tics -1 inPain 1 frame G
+PRB STUN t1447 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+PRB STUN t1448 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1449 stunned 1 stunTime 38 tics -1 inPain 1 frame G
+PRB STUN t1450 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+PRB STUN t1451 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1452 stunned 1 stunTime 36 tics -1 inPain 1 frame G
+PRB STUN t1453 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+PRB STUN t1454 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1455 stunned 1 stunTime 34 tics -1 inPain 1 frame G
+PRB STUN t1456 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+PRB STUN t1457 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1458 stunned 1 stunTime 32 tics -1 inPain 1 frame G
+PRB STUN t1459 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+PRB STUN t1460 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1461 stunned 1 stunTime 30 tics -1 inPain 1 frame G
+PRB STUN t1462 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+PRB STUN t1463 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1464 stunned 1 stunTime 28 tics -1 inPain 1 frame G
+PRB STUN t1465 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+PRB STUN t1466 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1467 stunned 1 stunTime 26 tics -1 inPain 1 frame G
+PRB STUN t1468 stunned 1 stunTime 25 tics -1 inPain 1 frame G
+PRB STUN t1469 stunned 1 stunTime 25 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1470 frames 2443
+PRB STUN t1470 stunned 1 stunTime 24 tics -1 inPain 1 frame G
+PRB STUN t1471 stunned 1 stunTime 23 tics -1 inPain 1 frame G
+PRB STUN t1472 stunned 1 stunTime 23 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1473 stunned 1 stunTime 22 tics -1 inPain 1 frame G
+PRB STUN t1474 stunned 1 stunTime 21 tics -1 inPain 1 frame G
+PRB STUN t1475 stunned 1 stunTime 21 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1476 stunned 1 stunTime 20 tics -1 inPain 1 frame G
+PRB STUN t1477 stunned 1 stunTime 19 tics -1 inPain 1 frame G
+PRB STUN t1478 stunned 1 stunTime 19 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1479 stunned 1 stunTime 18 tics -1 inPain 1 frame G
+PRB STUN t1480 stunned 1 stunTime 17 tics -1 inPain 1 frame G
+PRB STUN t1481 stunned 1 stunTime 17 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1482 stunned 1 stunTime 16 tics -1 inPain 1 frame G
+PRB STUN t1483 stunned 1 stunTime 15 tics -1 inPain 1 frame G
+PRB STUN t1484 stunned 1 stunTime 15 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1485 stunned 1 stunTime 14 tics -1 inPain 1 frame G
+PRB STUN t1486 stunned 1 stunTime 13 tics -1 inPain 1 frame G
+PRB STUN t1487 stunned 1 stunTime 13 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1488 stunned 1 stunTime 12 tics -1 inPain 1 frame G
+PRB STUN t1489 stunned 1 stunTime 11 tics -1 inPain 1 frame G
+PRB STUN t1490 stunned 1 stunTime 11 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1491 stunned 1 stunTime 10 tics -1 inPain 1 frame G
+PRB STUN t1492 stunned 1 stunTime 9 tics -1 inPain 1 frame G
+PRB STUN t1493 stunned 1 stunTime 9 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1494 stunned 1 stunTime 8 tics -1 inPain 1 frame G
+PRB STUN t1495 stunned 1 stunTime 7 tics -1 inPain 1 frame G
+PRB STUN t1496 stunned 1 stunTime 7 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1497 stunned 1 stunTime 6 tics -1 inPain 1 frame G
+PRB STUN t1498 stunned 1 stunTime 5 tics -1 inPain 1 frame G
+PRB STUN t1499 stunned 1 stunTime 5 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1500 stunned 1 stunTime 4 tics -1 inPain 1 frame G
+PRB STUN t1501 stunned 1 stunTime 3 tics -1 inPain 1 frame G
+PRB STUN t1502 stunned 1 stunTime 3 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1503 stunned 1 stunTime 2 tics -1 inPain 1 frame G
+PRB STUN t1504 stunned 1 stunTime 1 tics -1 inPain 1 frame G
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1505 frames 2503
+PRB STUN t1505 stunned 1 stunTime 1 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1506 stunned 1 stunTime 0 tics -1 inPain 1 frame G
+PRB STUN t1507 stunned 0 stunTime 0 tics 4 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun Pain state, fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1509 stunned 1 stunTime 50 tics 1 inPain 1 frame G
+PRB STUN t1510 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+PRB STUN t1511 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1512 stunned 1 stunTime 48 tics -1 inPain 1 frame G
+PRB STUN t1513 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+PRB STUN t1514 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1515 stunned 1 stunTime 46 tics -1 inPain 1 frame G
+PRB STUN t1516 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+PRB STUN t1517 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1518 stunned 1 stunTime 44 tics -1 inPain 1 frame G
+PRB STUN t1519 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+PRB STUN t1520 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1521 stunned 1 stunTime 42 tics -1 inPain 1 frame G
+PRB STUN t1522 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+PRB STUN t1523 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1524 stunned 1 stunTime 40 tics -1 inPain 1 frame G
+PRB STUN t1525 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+PRB STUN t1526 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1527 stunned 1 stunTime 38 tics -1 inPain 1 frame G
+PRB STUN t1528 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+PRB STUN t1529 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1530 stunned 1 stunTime 36 tics -1 inPain 1 frame G
+PRB STUN t1531 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+PRB STUN t1532 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1533 stunned 1 stunTime 34 tics -1 inPain 1 frame G
+PRB STUN t1534 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+PRB STUN t1535 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1536 stunned 1 stunTime 32 tics -1 inPain 1 frame G
+PRB STUN t1537 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+PRB STUN t1538 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1539 stunned 1 stunTime 30 tics -1 inPain 1 frame G
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1540 frames 2563
+PRB STUN t1540 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+PRB STUN t1541 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1542 stunned 1 stunTime 28 tics -1 inPain 1 frame G
+PRB STUN t1543 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+PRB STUN t1544 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1545 stunned 1 stunTime 26 tics -1 inPain 1 frame G
+PRB STUN t1546 stunned 1 stunTime 25 tics -1 inPain 1 frame G
+PRB STUN t1547 stunned 1 stunTime 25 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1548 stunned 1 stunTime 24 tics -1 inPain 1 frame G
+PRB STUN t1549 stunned 1 stunTime 23 tics -1 inPain 1 frame G
+PRB STUN t1550 stunned 1 stunTime 23 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1551 stunned 1 stunTime 22 tics -1 inPain 1 frame G
+PRB STUN t1552 stunned 1 stunTime 21 tics -1 inPain 1 frame G
+PRB STUN t1553 stunned 1 stunTime 21 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1554 stunned 1 stunTime 20 tics -1 inPain 1 frame G
+PRB STUN t1555 stunned 1 stunTime 19 tics -1 inPain 1 frame G
+PRB STUN t1556 stunned 1 stunTime 19 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1557 stunned 1 stunTime 18 tics -1 inPain 1 frame G
+PRB STUN t1558 stunned 1 stunTime 17 tics -1 inPain 1 frame G
+PRB STUN t1559 stunned 1 stunTime 17 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1560 stunned 1 stunTime 16 tics -1 inPain 1 frame G
+PRB STUN t1561 stunned 1 stunTime 15 tics -1 inPain 1 frame G
+PRB STUN t1562 stunned 1 stunTime 15 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1563 stunned 1 stunTime 14 tics -1 inPain 1 frame G
+PRB STUN t1564 stunned 1 stunTime 13 tics -1 inPain 1 frame G
+PRB STUN t1565 stunned 1 stunTime 13 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1566 stunned 1 stunTime 12 tics -1 inPain 1 frame G
+PRB STUN t1567 stunned 1 stunTime 11 tics -1 inPain 1 frame G
+PRB STUN t1568 stunned 1 stunTime 11 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1569 stunned 1 stunTime 10 tics -1 inPain 1 frame G
+PRB STUN t1570 stunned 1 stunTime 9 tics -1 inPain 1 frame G
+PRB STUN t1571 stunned 1 stunTime 9 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1572 stunned 1 stunTime 8 tics -1 inPain 1 frame G
+PRB STUN t1573 stunned 1 stunTime 7 tics -1 inPain 1 frame G
+PRB STUN t1574 stunned 1 stunTime 7 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1575 frames 2623
+PRB STUN t1575 stunned 1 stunTime 6 tics -1 inPain 1 frame G
+PRB STUN t1576 stunned 1 stunTime 5 tics -1 inPain 1 frame G
+PRB STUN t1577 stunned 1 stunTime 5 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1578 stunned 1 stunTime 4 tics -1 inPain 1 frame G
+PRB STUN t1579 stunned 1 stunTime 3 tics -1 inPain 1 frame G
+PRB STUN t1580 stunned 1 stunTime 3 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1581 stunned 1 stunTime 2 tics -1 inPain 1 frame G
+PRB STUN t1582 stunned 1 stunTime 1 tics -1 inPain 1 frame G
+PRB STUN t1583 stunned 1 stunTime 1 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1584 stunned 1 stunTime 0 tics -1 inPain 1 frame G
+PRB STUN t1585 stunned 0 stunTime 0 tics 4 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun Pain state, fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1587 stunned 1 stunTime 50 tics 1 inPain 1 frame G
+PRB STUN t1588 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+PRB STUN t1589 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1590 stunned 1 stunTime 48 tics -1 inPain 1 frame G
+PRB STUN t1591 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+PRB STUN t1592 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1593 stunned 1 stunTime 46 tics -1 inPain 1 frame G
+PRB STUN t1594 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+PRB STUN t1595 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1596 stunned 1 stunTime 44 tics -1 inPain 1 frame G
+PRB STUN t1597 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+PRB STUN t1598 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1599 stunned 1 stunTime 42 tics -1 inPain 1 frame G
+PRB STUN t1600 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+PRB STUN t1601 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1602 stunned 1 stunTime 40 tics -1 inPain 1 frame G
+PRB STUN t1603 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+PRB STUN t1604 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1605 stunned 1 stunTime 38 tics -1 inPain 1 frame G
+PRB STUN t1606 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+PRB STUN t1607 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1608 stunned 1 stunTime 36 tics -1 inPain 1 frame G
+PRB STUN t1609 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1610 frames 2683
+PRB STUN t1610 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1611 stunned 1 stunTime 34 tics -1 inPain 1 frame G
+PRB STUN t1612 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+PRB STUN t1613 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1614 stunned 1 stunTime 32 tics -1 inPain 1 frame G
+PRB STUN t1615 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+PRB STUN t1616 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1617 stunned 1 stunTime 30 tics -1 inPain 1 frame G
+PRB STUN t1618 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+PRB STUN t1619 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1620 stunned 1 stunTime 28 tics -1 inPain 1 frame G
+PRB STUN t1621 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+PRB STUN t1622 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1623 stunned 1 stunTime 26 tics -1 inPain 1 frame G
+PRB STUN t1624 stunned 1 stunTime 25 tics -1 inPain 1 frame G
+PRB STUN t1625 stunned 1 stunTime 25 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1626 stunned 1 stunTime 24 tics -1 inPain 1 frame G
+PRB STUN t1627 stunned 1 stunTime 23 tics -1 inPain 1 frame G
+PRB STUN t1628 stunned 1 stunTime 23 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1629 stunned 1 stunTime 22 tics -1 inPain 1 frame G
+PRB STUN t1630 stunned 1 stunTime 21 tics -1 inPain 1 frame G
+PRB STUN t1631 stunned 1 stunTime 21 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1632 stunned 1 stunTime 20 tics -1 inPain 1 frame G
+PRB STUN t1633 stunned 1 stunTime 19 tics -1 inPain 1 frame G
+PRB STUN t1634 stunned 1 stunTime 19 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1635 stunned 1 stunTime 18 tics -1 inPain 1 frame G
+PRB STUN t1636 stunned 1 stunTime 17 tics -1 inPain 1 frame G
+PRB STUN t1637 stunned 1 stunTime 17 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1638 stunned 1 stunTime 16 tics -1 inPain 1 frame G
+PRB STUN t1639 stunned 1 stunTime 15 tics -1 inPain 1 frame G
+PRB STUN t1640 stunned 1 stunTime 15 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1641 stunned 1 stunTime 14 tics -1 inPain 1 frame G
+PRB STUN t1642 stunned 1 stunTime 13 tics -1 inPain 1 frame G
+PRB STUN t1643 stunned 1 stunTime 13 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1644 stunned 1 stunTime 12 tics -1 inPain 1 frame G
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1645 frames 2743
+PRB STUN t1645 stunned 1 stunTime 11 tics -1 inPain 1 frame G
+PRB STUN t1646 stunned 1 stunTime 11 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1647 stunned 1 stunTime 10 tics -1 inPain 1 frame G
+PRB STUN t1648 stunned 1 stunTime 9 tics -1 inPain 1 frame G
+PRB STUN t1649 stunned 1 stunTime 9 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1650 stunned 1 stunTime 8 tics -1 inPain 1 frame G
+PRB STUN t1651 stunned 1 stunTime 7 tics -1 inPain 1 frame G
+PRB STUN t1652 stunned 1 stunTime 7 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1653 stunned 1 stunTime 6 tics -1 inPain 1 frame G
+PRB STUN t1654 stunned 1 stunTime 5 tics -1 inPain 1 frame G
+PRB STUN t1655 stunned 1 stunTime 5 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1656 stunned 1 stunTime 4 tics -1 inPain 1 frame G
+PRB STUN t1657 stunned 1 stunTime 3 tics -1 inPain 1 frame G
+PRB STUN t1658 stunned 1 stunTime 3 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1659 stunned 1 stunTime 2 tics -1 inPain 1 frame G
+PRB STUN t1660 stunned 1 stunTime 1 tics -1 inPain 1 frame G
+PRB STUN t1661 stunned 1 stunTime 1 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1662 stunned 1 stunTime 0 tics -1 inPain 1 frame G
+PRB STUN t1663 stunned 0 stunTime 0 tics 4 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun Pain state, fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1665 stunned 1 stunTime 50 tics 1 inPain 1 frame G
+PRB STUN t1666 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+PRB STUN t1667 stunned 1 stunTime 49 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1668 stunned 1 stunTime 48 tics -1 inPain 1 frame G
+PRB STUN t1669 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+PRB STUN t1670 stunned 1 stunTime 47 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1671 stunned 1 stunTime 46 tics -1 inPain 1 frame G
+PRB STUN t1672 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+PRB STUN t1673 stunned 1 stunTime 45 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1674 stunned 1 stunTime 44 tics -1 inPain 1 frame G
+PRB STUN t1675 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+PRB STUN t1676 stunned 1 stunTime 43 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1677 stunned 1 stunTime 42 tics -1 inPain 1 frame G
+PRB STUN t1678 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+PRB STUN t1679 stunned 1 stunTime 41 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+ssq: pose F(-0.00 1.00 0.00) L(1.00 0.00 -0.00) U(-0.00 0.00 -1.00) hand(-8 9 37) C(-10 3 38) n(-1.00 -0.00 0.00) R 9.9 fresh 1
+T_F t1680 frames 2803
+PRB STUN t1680 stunned 1 stunTime 40 tics -1 inPain 1 frame G
+PRB STUN t1681 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+PRB STUN t1682 stunned 1 stunTime 39 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1683 stunned 1 stunTime 38 tics -1 inPain 1 frame G
+PRB STUN t1684 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+PRB STUN t1685 stunned 1 stunTime 37 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1686 stunned 1 stunTime 36 tics -1 inPain 1 frame G
+PRB STUN t1687 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+PRB STUN t1688 stunned 1 stunTime 35 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1689 stunned 1 stunTime 34 tics -1 inPain 1 frame G
+PRB STUN t1690 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+PRB STUN t1691 stunned 1 stunTime 33 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1692 stunned 1 stunTime 32 tics -1 inPain 1 frame G
+PRB STUN t1693 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+PRB STUN t1694 stunned 1 stunTime 31 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1695 stunned 1 stunTime 30 tics -1 inPain 1 frame G
+PRB STUN t1696 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+PRB STUN t1697 stunned 1 stunTime 29 tics -1 inPain 1 frame G
+RS_Score crit: CRITICAL HIT (hitscan) on TheCyberdemon by MachineGunBulletPuff: 20 -> 40, stun already running (not restarted), fx RS_ScoreCritFX_SharpBlueFlash, sound rs_score_crit/mmz/clash
+PRB STUN t1698 stunned 1 stunTime 28 tics -1 inPain 1 frame G
+PRB STUN t1699 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+PRB STUN t1700 stunned 1 stunTime 27 tics -1 inPain 1 frame G
+MARK END
+PRB STUN t1701 stunned 1 stunTime 26 tics -1 inPain 1 frame G
+PRB SUM phase 5: hitscans orig 0 (traced 0), refires 0 (aimed at player 0, traced 0, cancelled 0)
+PRB SUM phase 5: damage to friendly 0 (0 hits), to hostile 0 (0 hits)
+PRB SUM phase 5: firing tics 350, Cyberdemon stunned 341 (97.4%), held in a frame 336
+PRB PHASE 0 t1702

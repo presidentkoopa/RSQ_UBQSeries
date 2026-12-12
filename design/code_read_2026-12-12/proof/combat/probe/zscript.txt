@@ -1,0 +1,287 @@
+version "4.14"
+// TEST ONLY (proof/combat, never ships). Reads ShieldSaw / Score state by name-linked classes: load it LAST, with
+// RSQ_ShieldSaw.pk3 and RSQ_Score.pk3 (and tools/throwrig/probe for the qzt_* hand cvars).
+// Lines: PRB HS (each monster hitscan as fired), PRB FIRED (one that was traced, not cancelled), PRB DMG (a tracked
+// thing hurt), PRB SUM (a phase's totals), PRB PLACE (hand placement).
+
+class PRBC_Dummy : Actor
+{
+	Default { +ISMONSTER +SHOOTABLE +NOGRAVITY +DONTTHRUST +NOBLOOD Health 100000; Radius 10; Height 50; }
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
+// first of all handlers for every event (static, lowest order)
+class PRBC_First : StaticEventHandler
+{
+	override void OnRegister() { SetOrder(-1000000); }
+
+	static PRBC_Last L() { return PRBC_Last(EventHandler.Find("PRBC_Last")); }
+
+	override bool WorldHitscanPreFired(WorldEvent e)
+	{
+		let sh = e.Thing;
+		if (!sh || sh.player || e.Damage <= 0) return false;
+		let l = L(); if (!l) return false;
+		let pmo = players[0].mo; if (!pmo) return false;
+		bool abs = (e.AttackLineFlags & LAF_ABSPOSITION) != 0;
+		double ca = cos(e.AttackPitch);
+		Vector3 dir = (cos(e.AttackAngle) * ca, sin(e.AttackAngle) * ca, -sin(e.AttackPitch));
+		// the release's (OLD) reading of the start: shooter + muzzle height + AttackZ, always
+		double mz = ((e.AttackLineFlags & LAF_OVERRIDEZ) ? 0.0 : (sh.height * 0.5 - sh.Floorclip + 8.0)) + e.AttackZ;
+		Vector3 oldA = sh.pos + (0, 0, mz);
+		// the true start: absolute when the flag says so (p_map.cpp P_LineAttack), else the same formula
+		Vector3 A = abs ? (e.AttackOffsetForward, e.AttackOffsetSide, e.AttackZ) : oldA;
+		bool aimed = Aimed(pmo, A, dir);
+		if (abs) { l.nRefire++; if (aimed) l.nRefireAimed++; } else { l.nOrig++; }
+		l.lastHsAbs = abs; l.lastHsTic = level.maptime;
+		Console.Printf("PRB HS t%d %s %s aimed %d start(%.1f %.1f %.1f) oldread(%.1f %.1f %.1f) dz %.1f muzzle-now(%.1f %.1f %.1f)",
+			level.maptime, sh.GetClassName(), abs ? "REFIRE" : "ORIG", aimed, A.x, A.y, A.z, oldA.x, oldA.y, oldA.z, oldA.z - A.z,
+			sh.pos.x, sh.pos.y, sh.pos.z + sh.height * 0.5 - sh.Floorclip + 8.0);
+		// the swat test: the fist starts moving only AFTER an original is fired (so the original meets a still hand)
+		if (!abs && l.fistMode) l.oscUntil = level.maptime + 16;
+		return false;
+	}
+
+	override void WorldHitscanFired(WorldEvent e)
+	{
+		let sh = e.Thing;
+		if (!sh || sh.player) return;
+		let l = L(); if (!l) return;
+		bool abs = (e.AttackLineFlags & LAF_ABSPOSITION) != 0;
+		if (abs) l.nRefireTraced++; else l.nOrigTraced++;
+	}
+
+	static bool Aimed(Actor pmo, Vector3 A, Vector3 dir)
+	{
+		Vector2 d2 = dir.xy;
+		double l2 = d2 dot d2;
+		if (l2 < 1e-9) return false;
+		Vector2 w = pmo.pos.xy - A.xy;
+		double t = (w dot d2) / l2;
+		if (t <= 0) return false;
+		Vector3 P = A + dir * t;
+		if ((P.xy - pmo.pos.xy).Length() > pmo.radius) return false;
+		return P.z >= pmo.pos.z && P.z <= pmo.pos.z + pmo.height;
+	}
+}
+
+// before every regular handler (the timing window opens)
+class PRBC_Begin : EventHandler
+{
+	double t0;
+	override void OnRegister() { SetOrder(-1000000); }
+	override void WorldTick() { t0 = MSTimeF(); }
+}
+
+class PRBC_Last : EventHandler
+{
+	override void OnRegister() { SetOrder(1000000); }
+
+	int phase;
+	// hitscans
+	int nOrig, nRefire, nRefireAimed, nRefireTraced, nOrigTraced;
+	bool lastHsAbs; int lastHsTic;
+	// FindTargets
+	int drawnTics, freshTics; int tics, aimTics, ran, stamped, ranTimed; double ms, msRan, msNot; int notTimed; int lpPrev;
+	// tracked
+	Array<Actor> trk; Array<double> hx, hy, hz; Array<int> kind;
+	int dmgFriend, dmgHostile, hitsFriend, hitsHostile;
+	// crit
+	bool wasStun; Actor cyber; Vector3 cyberHome; int cyTics, cyStun, cyFrozen;
+	// hands
+	int handMode;	// 0 none, 1 shield plate, 2 fist
+	bool fistMode;
+	int oscUntil;
+	double hx0, hy0, hz0, hyaw;		// stage pose being driven
+	double tF, tZ, tS;			// target: forward, height above feet, side (left +)
+	int placeN;
+	int shoveUntil;
+
+	override void WorldTick()
+	{
+		let pmo = players[0].mo; if (!pmo) return;
+		double dt = 0; let b = PRBC_Begin(EventHandler.Find("PRBC_Begin")); if (b) dt = MSTimeF() - b.t0;
+		// pin what we spawned
+		for (int i = 0; i < trk.Size(); i++)
+		{
+			let a = trk[i]; if (!a) continue;
+			Vector3 h = (hx[i], hy[i], hz[i]);
+			if (kind[i] == 1 || (a.pos.xy - h.xy).Length() > 1) { a.SetOrigin(h, false); a.vel = (0, 0, 0); }
+		}
+		if (cyber)
+		{
+			if (cyber.health > 0) cyber.health = max(cyber.health, cyber.SpawnHealth());
+			cyber.SetOrigin(cyberHome, false); cyber.vel = (0, 0, 0);
+			if (phase == 5 && (players[0].cmd.buttons & BT_ATTACK))
+			{
+				cyTics++;
+				let c = RS_ScoreCritController(cyber.FindInventory("RS_ScoreCritController"));
+				if (c && c.isStunned) cyStun++;
+				// each stun tic: the stun timer, the frame's own tics, and whether the frame is in the Pain sequence
+				if (c && (c.isStunned || wasStun))
+				{
+					State pn = cyber.FindState("Pain");
+					Console.Printf("PRB STUN t%d stunned %d stunTime %d tics %d inPain %d frame %c", level.maptime, c.isStunned, c.stunTime, cyber.tics,
+						pn ? cyber.InStateSequence(cyber.CurState, pn) : 0, 65 + cyber.frame);
+				}
+				wasStun = c && c.isStunned;
+				if (cyber.tics == -1) cyFrozen++;
+			}
+		}
+		// FindTargets: the gate it sits behind (state.zs LocksTick), read after ShieldSaw's own WorldTick this tic
+		let h = SSQ_Handler(EventHandler.Find("SSQ_Handler"));
+		if (h && phase == 3)
+		{
+			tics++;
+			bool aiming = (players[0].cmd.buttons & BT_OFFHANDATTACK) != 0;
+			let pose = h.PoseOf(0);
+			bool drawn = h.StateOf(0) == SSQ_Handler.SS_DRAWN;
+			bool fresh = pose && pose.Fresh(level.maptime);
+			int want = SSQ_Disc.WantLocks(pmo);
+			bool r = aiming && drawn && fresh && h.mLocks[0].Size() < want && level.maptime - lpPrev >= SSQ_Handler.SVI('ssq_paint_every', 3);
+			if (aiming) aimTics++; if (drawn) drawnTics++; if (fresh) freshTics++;
+			if (r) { ran++; msRan += dt; ranTimed++; } else { msNot += dt; notTimed++; }
+			if (h.mLastPaint[0] == level.maptime) stamped++;
+			ms += dt;
+			lpPrev = h.mLastPaint[0];
+		}
+		else if (h) lpPrev = h.mLastPaint[0];
+		Hands(pmo, h);
+	}
+
+	void Hands(PlayerPawn pmo, SSQ_Handler h)
+	{
+		if (handMode == 0) return;
+		double upm = SSQ_Handler.CM(100.0);
+		double a = pmo.angle;
+		Vector2 fw = Actor.AngleToVector(a), rt = Actor.AngleToVector(a - 90);
+		Vector3 want = (pmo.pos.xy + fw * tF - rt * tS, pmo.pos.z + tZ);
+		Vector3 have;
+		if (handMode == 1)
+		{
+			if (!h) return;
+			let pose = h.PoseOf(0);
+			if (!pose || !pose.Fresh(level.maptime)) { Drive(pmo, false); return; }
+			have = SSQ_Guard.PlateCentre(pmo, pose, false);
+		}
+		else have = pmo.AttackPos;
+		// correct every 6 tics (the pose comes back a few tics late)
+		if (level.maptime % 3 == 0 && level.maptime >= shoveUntil + 6 && (handMode == 1 || level.maptime >= oscUntil + 4))
+		{
+			Vector3 err = want - have;
+			if (err.Length() < 400)
+			{
+				// small steps only (at most 3 cm every 3 tics, ~0.35 m/s): a fast correction read as a flick and threw the disc
+				hx0 += clamp(0.8 * (err.xy dot rt) / upm, -0.03, 0.03);
+				hz0 -= clamp(0.8 * (err.xy dot fw) / upm, -0.03, 0.03);
+				hy0 += clamp(0.8 * err.z / upm, -0.03, 0.03);
+				placeN++;
+				if (placeN % 20 == 0 || err.Length() > 3)
+				{
+					String nrm = "";
+					if (handMode == 1 && h) { let pose = h.PoseOf(0); Vector3 n = SSQ_Guard.PlateNormal(pmo, pose, false); nrm = String.Format(" n(%.2f %.2f %.2f) fwd(%.2f %.2f)", n.x, n.y, n.z, fw.x, fw.y); }
+					Console.Printf("PRB PLACE t%d mode %d err %.1f stage(%.3f %.3f %.3f)%s", level.maptime, handMode, err.Length(), hx0, hy0, hz0, nrm);
+				}
+			}
+		}
+		Drive(pmo, handMode == 2 && level.maptime < oscUntil);
+	}
+
+	void Drive(PlayerPawn pmo, bool osc)
+	{
+		double x = hx0;
+		if (osc) x += (level.maptime & 1) ? 0.12 : -0.12;
+		double z = hz0;
+		if (level.maptime < shoveUntil) z -= 0.30;	// a shove: the plate thrust 30 cm forward for two tics
+		String s = String.Format("%.4f %.4f %.4f 30 %.1f 0", x, hy0, z, hyaw);
+		CVar.FindCVar(handMode == 1 ? "qzt_lhand" : "qzt_rhand").SetString(s);
+	}
+
+	void Summary()
+	{
+		Console.Printf("PRB SUM phase %d: hitscans orig %d (traced %d), refires %d (aimed at player %d, traced %d, cancelled %d)",
+			phase, nOrig, nOrigTraced, nRefire, nRefireAimed, nRefireTraced, nRefire - nRefireTraced);
+		if (phase == 3)
+			Console.Printf("PRB SUM phase 3: drawn %d fresh %d tics %d aiming %d searches(gate open) %d stamped %d | ms/tic all %.4f, on search tics %.4f (%d), other %.4f (%d)",
+				drawnTics, freshTics, tics, aimTics, ran, stamped, tics ? ms / tics : 0, ranTimed ? msRan / ranTimed : 0, ranTimed, notTimed ? msNot / notTimed : 0, notTimed);
+		Console.Printf("PRB SUM phase %d: damage to friendly %d (%d hits), to hostile %d (%d hits)", phase, dmgFriend, hitsFriend, dmgHostile, hitsHostile);
+		if (phase == 5) Console.Printf("PRB SUM phase 5: firing tics %d, Cyberdemon stunned %d (%.1f%%), held in a frame %d", cyTics, cyStun, cyTics ? 100.0 * cyStun / cyTics : 0, cyFrozen);
+		nOrig = nRefire = nRefireAimed = nRefireTraced = nOrigTraced = 0;
+		drawnTics = freshTics = tics = aimTics = ran = stamped = ranTimed = notTimed = 0; ms = msRan = msNot = 0;
+		dmgFriend = dmgHostile = hitsFriend = hitsHostile = 0;
+		cyTics = cyStun = cyFrozen = 0;
+	}
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		let t = e.Thing; if (!t) return;
+		if (trk.Find(t) >= trk.Size()) return;
+		if (t.bFriendly) { dmgFriend += e.Damage; hitsFriend++; } else { dmgHostile += e.Damage; hitsHostile++; }
+		Console.Printf("PRB DMG t%d %s %s took %d (hp %d) src %s inf %s type %s", level.maptime, t.bFriendly ? "FRIENDLY" : "hostile", t.GetClassName(),
+			e.Damage, t.health, e.DamageSource ? e.DamageSource.GetClassName() : 'none', e.Inflictor ? e.Inflictor.GetClassName() : 'none', e.DamageType);
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pmo = players[0].mo; if (!pmo) return;
+		if (e.Name == "prbc_phase") { Summary(); phase = e.Args[0]; Console.Printf("PRB PHASE %d t%d", phase, level.maptime); }
+		else if (e.Name ~== "prbc_shove") { shoveUntil = level.maptime + 2; }
+		// prbc_spawn:<class> fwd left mode   mode 0 shooter (awake, speed 0), 1 frozen target, 2 frozen FRIENDLY target
+		else if (e.Name.Left(11) ~== "prbc_spawn:")
+		{
+			String cn = e.Name.Mid(11); class<Actor> c = cn;
+			if (!c) { Console.Printf("PRB no class %s", cn); return; }
+			Vector2 at = pmo.pos.xy + Actor.AngleToVector(pmo.angle, e.Args[0]) + Actor.AngleToVector(pmo.angle + 90, e.Args[1]);
+			let a = Actor.Spawn(c, (at, pmo.pos.z), ALLOW_REPLACE);
+			if (!a) return;
+			a.angle = a.AngleTo(pmo);
+			int m = e.Args[2];
+			if (m == 2) a.bFriendly = true;
+			if (m == 0) { a.Speed = 0; a.target = pmo; if (a.SeeState) a.SetState(a.SeeState); }
+			else { a.A_SetTics(-1); a.target = null; }
+			trk.Push(a); hx.Push(a.pos.x); hy.Push(a.pos.y); hz.Push(a.pos.z); kind.Push(m == 0 ? 0 : 1);
+			Console.Printf("PRB SPAWN t%d %s%s at (%.0f %.0f) hp %d", level.maptime, a.GetClassName(), a.bFriendly ? " FRIENDLY" : "", a.pos.x, a.pos.y, a.health);
+		}
+		else if (e.Name ~== "prbc_crowd")
+		{
+			// n dummies BEHIND the player (out of the off hand's cone), 150..1000 units away
+			int n = e.Args[0];
+			for (int k = 0; k < n; k++)
+			{
+				double ang = pmo.angle + 120 + (k * 37 % 120);
+				double d = 150 + (k * 53 % 850);
+				let a = Actor.Spawn('PRBC_Dummy', (pmo.pos.xy + Actor.AngleToVector(ang, d), pmo.pos.z));
+			}
+			Console.Printf("PRB CROWD %d dummies", n);
+		}
+		else if (e.Name ~== "prbc_clear")
+		{
+			for (int i = 0; i < trk.Size(); i++) if (trk[i]) trk[i].Destroy();
+			trk.Clear(); hx.Clear(); hy.Clear(); hz.Clear(); kind.Clear();
+			let it = ThinkerIterator.Create('PRBC_Dummy'); Actor d; Array<Actor> kill;
+			while (d = Actor(it.Next())) kill.Push(d);
+			for (int i = 0; i < kill.Size(); i++) kill[i].Destroy();
+			if (cyber) { cyber.Destroy(); cyber = null; }
+		}
+		else if (e.Name.Left(11) ~== "prbc_cyber:")
+		{
+			String cn = e.Name.Mid(11); class<Actor> c = cn;
+			Vector2 at = pmo.pos.xy + Actor.AngleToVector(pmo.angle, e.Args[0]);
+			cyber = Actor.Spawn(c, (at, pmo.pos.z), ALLOW_REPLACE);
+			if (cyber) { cyberHome = cyber.pos; cyber.angle = cyber.AngleTo(pmo); Console.Printf("PRB CYBER %s boss %d hp %d", cyber.GetClassName(), cyber.bBoss, cyber.health); }
+		}
+		else if (e.Name ~== "prbc_hand")
+		{
+			// mode (1 shield plate centre / 2 right hand), forward, height above the feet, left; stage start pose below
+			handMode = e.Args[0];
+			bool faceFirst = handMode == 3;	// 3: the plate FACE-FIRST (outward normal ahead), else as 1
+			if (faceFirst) handMode = 1;
+			tF = e.Args[1]; tZ = e.Args[2]; tS = 0; placeN = 0;
+			fistMode = handMode == 2;
+			if (handMode == 1) { hx0 = -0.15; hy0 = 1.00; hz0 = -0.89; hyaw = 90; if (faceFirst) { hx0 = 0.15; hz0 = -0.70; hyaw = -90; } }	// arg 3 = 1: the plate FACE-FIRST (outward normal ahead)
+			else if (handMode == 2) { hx0 = 0.0; hy0 = 1.06; hz0 = -0.59; hyaw = 0; }
+			else { CVar.FindCVar("qzt_lhand").SetString(""); CVar.FindCVar("qzt_rhand").SetString(""); fistMode = false; }
+			Console.Printf("PRB HAND mode %d", handMode);
+		}
+	}
+}

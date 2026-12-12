@@ -1,0 +1,313 @@
+Log started: 2026-12-12 12:37:24
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3, 22264 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bddmmaps.wad, 130 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdhordemodemaps.wad, 65 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdpsxmaps.wad, 42 lumps
+adding /home/claude/proof/old/RSQ_Controls.pk3, 8 lumps
+adding /home/claude/proof/old/RSQ_DistanceGrab.pk3, 88 lumps
+adding /home/claude/proof/old/RSQ_FnF.pk3, 143 lumps
+adding /home/claude/proof/old/RSQ_GlowInTheDark.pk3, 26 lumps
+adding /home/claude/proof/old/RSQ_Grapple.pk3, 35 lumps
+adding /home/claude/proof/old/RSQ_Graveyard.pk3, 24 lumps
+adding /home/claude/proof/old/RSQ_Grenade.pk3, 1722 lumps
+adding /home/claude/proof/old/RSQ_GunCards.pk3, 19259 lumps
+adding /home/claude/proof/old/RSQ_LaserSight.pk3, 9188 lumps
+adding /home/claude/proof/old/RSQ_Melee.pk3, 323 lumps
+adding /home/claude/proof/old/RSQ_Miniboss.pk3, 1135 lumps
+adding /home/claude/proof/old/RSQ_Monsters.pk3, 21663 lumps
+adding /home/claude/proof/old/RSQ_Optimization.pk3, 168 lumps
+adding /home/claude/proof/old/RSQ_PlayLog.pk3, 8 lumps
+adding /home/claude/proof/old/RSQ_Saber.pk3, 10569 lumps
+adding /home/claude/proof/old/RSQ_Score.pk3, 213 lumps
+adding /home/claude/proof/old/RSQ_ShieldSaw.pk3, 243 lumps
+adding /home/claude/proof/old/RSQ_SlowMo.pk3, 833 lumps
+adding /home/claude/proof/old/RSQ_TacticalRig.pk3, 149 lumps
+adding /home/claude/proof/old/RSQ_VisualRewards.pk3, 1318 lumps
+adding /home/claude/proof/old/RSQ_Wheel.pk3, 274 lumps
+adding /home/claude/proof/old/RSQ_Whip.pk3, 44 lumps
+adding /home/claude/proof/perf/perf_probe2.pk3, 2 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 4590:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 4735:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 9421:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 14948:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 22191:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 23519:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 23583:
+Bad hex number: Al
+Script warning, "RSQ_Optimization.pk3:zscript/rsqgo/chunk_cards.zs" line 23659:
+Bad hex number: Al
+8 warnings while compiling RSQ_Optimization.pk3:zscript.txt
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 205:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 6164:
+Bad hex number: Al
+Attempt to get invalid state BBled1 from actor AlienBloodSplasher.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Missile from actor BDMummy.
+Attempt to get invalid state Crush from actor Actor.
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/eeevilll.dec" line 2213:
+Tried to define class 'Deh_Actor_153' more than once. Renaming class to 'Deh_Actor_153@1.00_brutal22test6.pk3@actors/enemies/wcs/eeevilll.dec'
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 134:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 603:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 664:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 723:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 839:
+Bad hex number: Al
+Attempt to get invalid state Missile from actor BrutalNightmareDemon.
+Script warning, "RSQ_Miniboss.pk3:zscript/champions/baseclass.txt" line 193:
+Accessing deprecated member variable bMISSILEMORE - deprecated since 4.13.0, Use missilechancemult property instead
+Script warning, "RSQ_Miniboss.pk3:zscript/champions/baseclass.txt" line 194:
+Accessing deprecated member variable bMISSILEEVENMORE - deprecated since 4.13.0, Use missilechancemult property instead
+Script warning, "RSQ_Score.pk3:zscript/rsscore/glossary.zs" line 63:
+Comparison between signed and unsigned value
+11 warnings while parsing scripts
+Undefined drop item class NormalWeaponStarter referenced from actor Doomer
+script parsing took 2540.10 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+DistX in slider decal Drops is unsupported
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+
+----------------------------------------
+TIP 45: Do you find the updated BD bosses to be a little too tough? Feel free to disable them in the mod's options!
+----------------------------------------
+Degreelessness Mode ON 
+(Please tell me that's just for testing purposes...)
+T_HEIGHT t70: eye height unset, standing, head still 70 tics within 0.02 m at 1.600 m: Measure My Height
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Tactical Rig: eye height 1.60 m (rig scaled 99%)
+----------------------------------------
+MARK idle
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+MARK fight
+PERF spawned 61 monsters
+----------------------------------------
+Holster Weapon
+----------------------------------------
+PERF seg=0_idle_map01 n=210 mean=3.794 p50=3.714 p95=4.804 max=7.544 maxtic=131 | handlers mean=0.327 max=0.603 | actors=1064 liveMonsters=80
+PERF seg=0_idle_map01 worst5: 7.54 6.27 6.09 5.86 5.56
+PERF seg=0_idle_map01 buckets: maptime%3==0 3.845 (n70) | maptime%17==0 3.773 (n13) | time%35==0 3.985 (n6) | other 3.760 (n127)
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holsters in the wrong place? Bring both hands to your chest.
+----------------------------------------
+T_TIP t350: the recentre tip shown (once ever)
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+
+----------------------------------------
+MARK tier
+PERF seg=1_fight n=700 mean=6.178 p50=6.174 p95=7.577 max=12.082 maxtic=685 | handlers mean=0.499 max=2.295 | actors=1185 liveMonsters=51
+PERF seg=1_fight worst5: 12.08 9.13 8.87 8.86 8.84
+PERF seg=1_fight buckets: maptime%3==0 6.165 (n233) | maptime%17==0 6.203 (n41) | time%35==0 6.770 (n20) | other 6.168 (n428)
+PERF spawned 68 monsters
+PERF who: ready=Rifle offhand=None offhandattack=0 altattack=0 attack=0 bdkits=118
+PERFTIC seg=2a_tier_1to3 t1 4.441 ms (handlers 0.309)
+PERFTIC seg=2a_tier_1to3 t2 4.907 ms (handlers 0.366)
+PERFTIC seg=2a_tier_1to3 t3 5.079 ms (handlers 0.329)
+PERFTIC seg=2a_tier_1to3 t4 5.088 ms (handlers 0.324)
+PERFTIC seg=2a_tier_1to3 t5 4.882 ms (handlers 0.326)
+PERFTIC seg=2a_tier_1to3 t6 5.090 ms (handlers 0.320)
+PERFTIC seg=2a_tier_1to3 t7 4.873 ms (handlers 0.343)
+PERFTIC seg=2a_tier_1to3 t8 8.661 ms (handlers 0.305)
+PERFTIC seg=2a_tier_1to3 t9 4.621 ms (handlers 0.327)
+PERFTIC seg=2a_tier_1to3 t10 4.561 ms (handlers 0.281)
+PERFTIC seg=2a_tier_1to3 t11 4.410 ms (handlers 0.274)
+PERFTIC seg=2a_tier_1to3 t12 5.137 ms (handlers 0.280)
+PERFTIC seg=2a_tier_1to3 t13 5.138 ms (handlers 0.305)
+PERFTIC seg=2a_tier_1to3 t14 5.259 ms (handlers 0.278)
+PERFTIC seg=2a_tier_1to3 t15 4.663 ms (handlers 0.285)
+PERFTIC seg=2a_tier_1to3 t16 5.496 ms (handlers 0.340)
+PERFTIC seg=2a_tier_1to3 t17 6.443 ms (handlers 0.350)
+PERFTIC seg=2a_tier_1to3 t18 5.114 ms (handlers 0.303)
+PERFTIC seg=2a_tier_1to3 t19 4.807 ms (handlers 0.336)
+PERFTIC seg=2a_tier_1to3 t20 5.179 ms (handlers 0.307)
+PERFTIC seg=2a_tier_1to3 t21 4.801 ms (handlers 0.336)
+PERFTIC seg=2a_tier_1to3 t22 5.551 ms (handlers 0.270)
+PERFTIC seg=2a_tier_1to3 t23 5.490 ms (handlers 0.336)
+PERFTIC seg=2a_tier_1to3 t24 6.227 ms (handlers 0.381)
+PERF seg=2a_tier_1to3 n=140 mean=5.761 p50=5.643 p95=7.617 max=12.937 maxtic=33 | handlers mean=0.376 max=3.368 | actors=1738 liveMonsters=112
+PERF seg=2a_tier_1to3 worst5: 12.94 9.60 9.57 8.66 8.35
+PERF seg=2a_tier_1to3 buckets: maptime%3==0 5.727 (n47) | maptime%17==0 5.673 (n8) | time%35==0 5.818 (n4) | other 5.776 (n86)
+PERFTIC seg=2b_tier_3to1 t1 5.475 ms (handlers 0.368)
+PERFTIC seg=2b_tier_3to1 t2 6.005 ms (handlers 0.388)
+PERFTIC seg=2b_tier_3to1 t3 5.775 ms (handlers 0.394)
+PERFTIC seg=2b_tier_3to1 t4 10.102 ms (handlers 0.445)
+PERFTIC seg=2b_tier_3to1 t5 5.766 ms (handlers 0.399)
+PERFTIC seg=2b_tier_3to1 t6 6.299 ms (handlers 0.390)
+PERFTIC seg=2b_tier_3to1 t7 6.584 ms (handlers 0.410)
+PERFTIC seg=2b_tier_3to1 t8 5.695 ms (handlers 0.329)
+PERFTIC seg=2b_tier_3to1 t9 5.694 ms (handlers 0.375)
+PERFTIC seg=2b_tier_3to1 t10 5.905 ms (handlers 0.420)
+PERFTIC seg=2b_tier_3to1 t11 5.746 ms (handlers 0.365)
+PERFTIC seg=2b_tier_3to1 t12 5.941 ms (handlers 0.319)
+PERFTIC seg=2b_tier_3to1 t13 5.430 ms (handlers 0.381)
+PERFTIC seg=2b_tier_3to1 t14 5.734 ms (handlers 0.390)
+PERFTIC seg=2b_tier_3to1 t15 5.028 ms (handlers 0.314)
+PERFTIC seg=2b_tier_3to1 t16 5.769 ms (handlers 0.365)
+PERFTIC seg=2b_tier_3to1 t17 5.599 ms (handlers 0.386)
+PERFTIC seg=2b_tier_3to1 t18 5.247 ms (handlers 0.367)
+PERFTIC seg=2b_tier_3to1 t19 5.607 ms (handlers 0.416)
+PERFTIC seg=2b_tier_3to1 t20 5.370 ms (handlers 0.333)
+PERFTIC seg=2b_tier_3to1 t21 5.207 ms (handlers 0.286)
+PERFTIC seg=2b_tier_3to1 t22 5.537 ms (handlers 0.304)
+PERFTIC seg=2b_tier_3to1 t23 5.063 ms (handlers 0.303)
+PERFTIC seg=2b_tier_3to1 t24 4.427 ms (handlers 0.325)
+PERF seg=2b_tier_3to1 n=140 mean=5.332 p50=5.247 p95=6.224 max=10.102 maxtic=3 | handlers mean=0.347 max=0.560 | actors=1748 liveMonsters=110
+PERF seg=2b_tier_3to1 worst5: 10.10 7.37 6.72 6.59 6.58
+PERF seg=2b_tier_3to1 buckets: maptime%3==0 5.308 (n47) | maptime%17==0 5.406 (n9) | time%35==0 5.168 (n4) | other 5.339 (n84)
+MARK slowmo
+PERF seg=2c_no_change_control n=140 mean=4.979 p50=4.936 p95=5.763 max=8.461 maxtic=12 | handlers mean=0.341 max=0.484 | actors=1729 liveMonsters=109
+PERF seg=2c_no_change_control worst5: 8.46 6.49 6.46 6.36 6.06
+PERF seg=2c_no_change_control buckets: maptime%3==0 4.956 (n46) | maptime%17==0 5.039 (n8) | time%35==0 5.010 (n4) | other 4.984 (n87)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 588 actors slowed, adrenaline 0
+PERF spawned 7 monsters
+You got the pistol! (slot 2)
+You got the Assault Rifle! (slot 4)
+You got the Assault Rifle! (slot 4)
+PERF spawned 18 monsters
+PERF spawned 14 monsters
+PERF seg=3_slowmo n=1200 mean=7.869 p50=7.764 p95=9.857 max=12.506 maxtic=1191 | handlers mean=0.519 max=1.047 | actors=2097 liveMonsters=136
+PERF seg=3_slowmo worst5: 12.51 12.45 12.41 12.33 12.15
+PERF seg=3_slowmo buckets: maptime%3==0 7.988 (n400) | maptime%17==0 9.126 (n71) | time%35==0 8.270 (n35) | other 7.713 (n730)
+slow motion: ON, scale 0.25 heading for 0.25 (depth 0.25), 726 actors slowed, adrenaline 0
+MARK saw
+No Target ON 
+(OooOoo, I'm a ghost!)
+132 monsters killed
+PERF spawned 40 monsters
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=0 altattack=0 attack=0 bdkits=40
+PERF seg=4a_saw_drawn_idle n=280 mean=5.549 p50=5.101 p95=7.595 max=11.237 maxtic=7 | handlers mean=0.320 max=0.666 | actors=1899 liveMonsters=40
+PERF seg=4a_saw_drawn_idle worst5: 11.24 10.42 8.54 8.25 8.25
+PERF seg=4a_saw_drawn_idle buckets: maptime%3==0 5.559 (n93) | maptime%17==0 5.511 (n17) | time%35==0 6.175 (n8) | other 5.537 (n171)
+PERF who: ready=Rifle offhand=SSQ_ShieldSaw offhandattack=1 altattack=0 attack=0 bdkits=40
+PERF seg=4b_saw_rev n=700 mean=4.412 p50=4.370 p95=5.711 max=7.084 maxtic=72 | handlers mean=0.268 max=0.723 | actors=1897 liveMonsters=40
+PERF seg=4b_saw_rev worst5: 7.08 6.99 6.78 6.69 6.63
+PERF seg=4b_saw_rev buckets: maptime%3==0 4.412 (n233) | maptime%17==0 4.415 (n41) | time%35==0 4.633 (n20) | other 4.411 (n427)
+MARK map02
+
+----------------------------------------
+
+MAP02 - Underhalls
+
+
+----------------------------------------
+TIP 39: Hand grenades are useful for cleaning up huge groups of fodder enemies thanks to their huge splash radius! Toss one with ??? (grenadetoss)!
+----------------------------------------
+70 monsters killed
+PERF stones 60
+PERF seg=5a_map02_gitd n=420 mean=3.274 p50=3.206 p95=4.342 max=6.394 maxtic=91 | handlers mean=0.252 max=2.166 | actors=817 liveMonsters=0
+PERF seg=5a_map02_gitd worst5: 6.39 5.97 5.73 5.64 5.42
+PERF seg=5a_map02_gitd buckets: maptime%3==0 3.250 (n140) | maptime%17==0 3.159 (n24) | time%35==0 3.329 (n12) | other 3.292 (n256)
+PERF seg=5b_map02_gitd_stones n=700 mean=3.577 p50=3.469 p95=4.658 max=10.420 maxtic=266 | handlers mean=0.264 max=1.904 | actors=819 liveMonsters=0
+PERF seg=5b_map02_gitd_stones worst5: 10.42 10.04 6.66 6.66 6.61
+PERF seg=5b_map02_gitd_stones buckets: maptime%3==0 3.597 (n233) | maptime%17==0 3.619 (n42) | time%35==0 3.992 (n20) | other 3.546 (n427)
+MARK end

@@ -1,0 +1,115 @@
+version "4.14"
+// TEST ONLY (proof/body, never ships). Prints what RSQ Tactical Rig and RSQ FnF place, against the room floor and the body.
+//   netevent bp_tr        one BP_TR line: eye, scale, anchor cvars, every place's height above the room floor (metres),
+//                         both hands' height, each hand's distance to its shoulder holster, what each hand hovers
+//   netevent bp_log 1/0   BP_F lines every tic: the body (pawn x/y, viewz), its velocity, the cone's Prev/Pos, the light,
+//                         the stowed flashlight's Prev/Pos, the raw off-hand field
+//   netevent bp_push n    n tics: the pawn is pushed 30 map units a tic forward (a Grapple-like pull), set BEFORE the mods' WorldTick
+class BP_Probe : EventHandler
+{
+	Actor cone, spot, stowT;
+	bool logOn;
+	String tag;
+
+	override void OnRegister() { SetOrder(10000); }
+
+	static double Upm() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34; return v > 0 ? v : 34; }
+	double Ps() { return level.pixelstretch > 0.1 ? level.pixelstretch : 1.2; }
+	double Floor(PlayerPawn pmo) { return pmo.player.viewz - pmo.Default.ViewHeight; }
+	double M(PlayerPawn pmo, double z) { return (z - Floor(pmo)) * Ps() / Upm(); }
+	double RoomDist(Vector3 a, Vector3 b) { Vector3 d = a - b; return (d.x / Upm(), d.y / Upm(), d.z * Ps() / Upm()).Length(); }
+	double CvF(String n, PlayerInfo p) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : -9; }
+
+	Vector3 Reg(PlayerPawn pmo, int r)
+	{
+		let it = ServiceIterator.Find("RSQTR_RigService");
+		Service s = it.Next();
+		if (!s) return (1e9, 1e9, 1e9);
+		return (s.GetDouble("region.x", "", r, 0, pmo), s.GetDouble("region.y", "", r, 0, pmo), s.GetDouble("region.z", "", r, 0, pmo));
+	}
+	int Hover(PlayerPawn pmo, int h)
+	{
+		let it = ServiceIterator.Find("RSQTR_RigService");
+		Service s = it.Next();
+		return s ? s.GetInt("rig.region", "", h, 0, pmo) : -9;
+	}
+	Vector3 Torch(PlayerPawn pmo)
+	{
+		let it = ServiceIterator.Find("RSQTR_RigService");
+		Service s = it.Next();
+		if (!s) return (1e9, 1e9, 1e9);
+		return (s.GetDouble("torch.x", "", 0, 0, pmo), s.GetDouble("torch.y", "", 0, 0, pmo), s.GetDouble("torch.z", "", 0, 0, pmo));
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pmo = players[e.Player].mo; if (!pmo) return;
+		let p = pmo.player;
+		if (e.Name == "bp_tr")
+		{
+			let rig = RSQTR_Rig.Get();
+			double k = rig ? rig.BodyScaleC(p) : -1;
+			Vector3 pk = (1e9, 1e9, 1e9);
+			let cig = RSQTR_Cig.Get();
+			if (cig) pk = cig.Pocket(pmo);
+			Vector3 rh = pmo.AttackPos, lh = pmo.OffhandPos;
+			Vector3 lsh = Reg(pmo, 4), rsh = Reg(pmo, 5);
+			Vector3 r0 = Reg(pmo, 0), r1 = Reg(pmo, 1), r3 = Reg(pmo, 3), r6 = Reg(pmo, 6), r7 = Reg(pmo, 7), r13 = Reg(pmo, 13), tc = Torch(pmo);
+			double vzm = M(pmo, p.viewz);
+			Console.Printf("BP_TR t%d hmd %.3f adj %.2f eye_m %.3f k %.3f anchor %.0f rig_u %.2f stretch %.2f cfgver %.0f r4_u %.3f | LHIP %.3f RHIP %.3f NADE %.3f LSH %.3f RSH %.3f LCH %.3f RCH %.3f POUCH %.3f POCKET %.3f TORCHCLIP %.3f | RHAND %.3f LHAND %.3f | RH-RSH %.3f LH-LSH %.3f | hover main %d off %d | viewz-floor %.3f",
+				level.maptime, pmo.HmdPosition.y, CvF("vr_height_adjust", p), CvF("rsqtr_eye_m", p), k, CvF("rsqtr_anchor", p), CvF("rsqtr_rig_u", p), CvF("rsqtr_rig_stretch", p), CvF("rsqtr_cfgver", p), CvF("rsqtr_r4_u", p),
+				M(pmo, r0.z), M(pmo, r1.z), M(pmo, r3.z), M(pmo, lsh.z), M(pmo, rsh.z), M(pmo, r6.z), M(pmo, r7.z), M(pmo, r13.z), M(pmo, pk.z), M(pmo, tc.z),
+				M(pmo, rh.z), M(pmo, lh.z), RoomDist(rh, rsh), RoomDist(lh, lsh), Hover(pmo, 0), Hover(pmo, 1), vzm);
+		}
+		else if (e.Name == "bp_log") { logOn = e.Args[0] != 0; Console.Printf("BP_LOG t%d %d", level.maptime, e.Args[0]); }
+	}
+
+	Actor FindOne(String cn)
+	{
+		class<Actor> c = cn;
+		if (!c) return null;
+		let it = ThinkerIterator.Create(c);
+		return Actor(it.Next());
+	}
+
+	override void WorldTick()
+	{
+		let pmo = players[consoleplayer].mo; if (!pmo || !logOn) return;
+		if (!cone) cone = FindOne("RSQFF_TorchCone");
+		if (!spot) spot = FindOne("RSQFF_TorchSpot");
+		if (!stowT) stowT = FindOne("RSQFF_TorchStowed");
+		Vector3 b = (pmo.pos.x, pmo.pos.y, pmo.player.viewz);
+		String s = String.Format("BP_F t%d fr %d B %.3f %.3f %.3f V %.3f %.3f", level.maptime, BP_Frames.Get(), b.x, b.y, b.z, pmo.vel.x, pmo.vel.y);
+		if (cone && !cone.bINVISIBLE) s = s .. String.Format(" CP %.3f %.3f %.3f CN %.3f %.3f %.3f", cone.Prev.x, cone.Prev.y, cone.Prev.z, cone.pos.x, cone.pos.y, cone.pos.z);
+		if (spot) s = s .. String.Format(" L %.3f %.3f %.3f", spot.pos.x, spot.pos.y, spot.pos.z);
+		if (stowT && !stowT.bINVISIBLE) s = s .. String.Format(" SP %.3f %.3f %.3f SN %.3f %.3f %.3f", stowT.Prev.x, stowT.Prev.y, stowT.Prev.z, stowT.pos.x, stowT.pos.y, stowT.pos.z);
+		Vector3 oh = pmo.OffhandPos;
+		s = s .. String.Format(" H %.3f %.3f %.3f", oh.x, oh.y, oh.z);
+		Console.Printf("%s", s);
+	}
+}
+
+// the push runs before every mod's WorldTick, so the velocity a mod reads is the move the pawn makes this tic
+class BP_Push : EventHandler
+{
+	int left;
+	override void OnRegister() { SetOrder(-10000); }
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name == "bp_push") left = e.Args[0]; }
+	override void WorldTick()
+	{
+		let pmo = players[consoleplayer].mo; if (!pmo || left <= 0) return;
+		left--;
+		pmo.vel.x = 30 * cos(pmo.angle); pmo.vel.y = 30 * sin(pmo.angle);
+		if (left == 0) { pmo.vel.x = 0; pmo.vel.y = 0; }
+	}
+}
+
+class BP_Frames : StaticEventHandler
+{
+	ui int frames;
+	int seen;
+	override void RenderOverlay(RenderEvent e) { frames++; }
+	override void UiTick() { EventHandler.SendNetworkEvent("bp_fr", frames); }
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name == "bp_fr") seen = e.Args[0]; }
+	static int Get() { let h = BP_Frames(StaticEventHandler.Find("BP_Frames")); return h ? h.seen : -1; }
+}

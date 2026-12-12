@@ -1,0 +1,24 @@
+# disc, qz_hz 72, set A
+thrower   case    peak line |   read   core |  leave  elev   head |   dist landed 
+disc      stand   2.00  fwd |      -      - |      -      -      - |      - NOTHING
+disc      stand   2.00 up20 |      -      - |      -      -      - |      - NOTHING
+disc      stand   2.00 side30 |      -      - |      -      -      - |      - NOTHING
+disc      stand   3.00  fwd |   3.09   3.09 |  12.35   0.0    0.0 |  24.86 hit      [thrown]
+disc      stand   3.00 up20 |   3.03   3.03 |  12.59  20.6    0.0 |  23.71 hit      [thrown]
+disc      stand   3.00 side30 |   3.00   3.00 |  12.35   0.0   30.7 |  24.96 hit      [thrown]
+disc      stand   4.00  fwd |   3.99   3.99 |  12.35   0.0    0.0 |  24.86 hit      [thrown]
+disc      stand   4.00 up20 |   4.10   4.10 |  12.58  19.9    0.0 |  23.80 hit      [thrown]
+disc      stand   4.00 side30 |   4.04   4.04 |  12.35   0.0   30.5 |  24.96 hit      [thrown]
+disc      stand   5.50  fwd |   5.53   5.53 |  14.70   0.0    0.0 |  29.63 hit      [thrown]
+disc      stand   5.50 up20 |   5.47   5.47 |  14.54  19.9    0.0 |  27.53 hit      [thrown]
+disc      stand   5.50 side30 |   5.54   5.54 |  14.72   0.0   30.5 |  29.76 hit      [thrown]
+disc      walk    0.00  fwd |      -      - |      -      -      - |      - NOTHING
+disc      walk    3.00  fwd |   3.09   3.09 |   8.21   0.0    0.0 |  26.65 hit      [thrown]
+disc      walk    4.00  fwd |   3.99   3.99 |  10.60   0.0    0.0 |  31.50 hit      [thrown]
+disc      turn    0.00  fwd |      -      - |      -      -      - |      - NOTHING  (turned -45)
+disc      turn    3.00  fwd |   3.09   3.09 |  12.35   0.0    0.0 |  24.93 hit      (turned -45)  [thrown]
+disc      turn    4.00  fwd |   4.00   4.00 |  12.35   0.0    0.0 |  24.95 hit      (turned -45)  [thrown]
+disc      late    2.00  fwd |      -      - |      -      -      - |      - NOTHING
+disc      late    3.00  fwd |   2.96   2.96 |  12.35   0.0    0.0 |  24.93 hit      [thrown]
+disc      late    4.00  fwd |   3.99   3.99 |  12.35   0.0    0.0 |  24.96 hit      [thrown]
+disc      late    5.50  fwd |   5.53   5.53 |  14.70   0.0    0.0 |  29.75 hit      [thrown]

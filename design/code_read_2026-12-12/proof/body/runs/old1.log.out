@@ -1,0 +1,54 @@
+qz: engine OK: QuestZDoom qzd17.3 (9afc750917bf54870f2d16b7ba0d00f2b77e6fb5), engine 4.14.3, ZScript 4.14.2
+qzlinux: EGL 1.5, GL_RENDERER=llvmpipe (LLVM 20.1.2, 256 bits), GL_VERSION=OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5
+qzlinux: FATAL: 7 errors while parsing scripts
+Log started: 2026-12-12 11:54:10
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/proof/body/wide.wad, 3 lumps
+adding /home/claude/proof/old/RSQ_TacticalRig.pk3, 149 lumps
+adding /home/claude/proof/old/RSQ_FnF.pk3, 143 lumps
+adding /home/claude/proof/body/bp_probe.pk3, 2 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script error, "bp_probe.pk3:zscript.txt" line 59:
+Unable to dereference left side of Z
+Script error, "bp_probe.pk3:zscript.txt" line 59:
+Unable to dereference left side of Z
+Script error, "bp_probe.pk3:zscript.txt" line 59:
+Unable to dereference left side of Z
+Script error, "bp_probe.pk3:zscript.txt" line 59:
+Unable to dereference left side of Z
+Script error, "bp_probe.pk3:zscript.txt" line 59:
+Unable to dereference left side of Z
+Script error, "bp_probe.pk3:zscript.txt" line 59:
+Unable to dereference left side of Z
+Script error, "bp_probe.pk3:zscript.txt" line 59:
+Unable to dereference left side of Z
+
+7 errors while parsing scripts

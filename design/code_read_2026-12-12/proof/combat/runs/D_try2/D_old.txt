@@ -1,0 +1,5 @@
+D_old marks: []
+problems: 3
+   Script error, "prbc_probe.pk3:zscript.txt" line 278:
+   qzlinux: FATAL: 1 errors, 9 warnings while parsing scripts
+   Script error, "prbc_probe.pk3:zscript.txt" line 278:

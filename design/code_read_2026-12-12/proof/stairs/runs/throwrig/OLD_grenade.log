@@ -1,0 +1,1458 @@
+Log started: 2026-12-12 12:44:55
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/proof/old/RSQ_Grenade.pk3, 1722 lumps
+adding /tmp/tpr_work/tpr_arena.wad, 3 lumps
+adding /tmp/tpr_work/tpr_probe.pk3, 3 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+script parsing took 160.15 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+T_F t0 frames 0
+Degreelessness Mode ON
+No Target ON
+T_F t35 frames 0
+T_F t70 frames 71
+TCASE 0 stand 200 0 0
+RSQGN pin out p0 t97 by ring (hand 0)
+T_GO t102 peak 2.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t105: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t105 frames 143
+RSQGN squeeze t108: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t111: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t114: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t117: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t120: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t120 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t121 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t122 s20 pose[0.2170 1.3089 -0.2391 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t123: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t123 s21 pose[0.2096 1.3311 -0.2119 30.00 -0.00 0] btn 1 field(7.38 8.13 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t124 s22 pose[0.2000 1.3600 -0.1766 30.00 -0.00 0] btn 1 field(7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t125 s23 pose[0.1904 1.3889 -0.1412 30.00 -0.00 0] btn 1 field(6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t126: hand 0 trigger 1 alt 0, swing 1.63 m/s
+T_HP t126 s24 pose[0.1830 1.4111 -0.1140 30.00 -0.00 0] btn 1 field(6.47 4.80 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t127 s25 pose[0.1800 1.4200 -0.1031 30.00 -0.00 0] btn 1 field(6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t128 s26 pose[0.1800 1.4200 -0.1174 30.00 -0.00 0] btn 1 field(6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t129: hand 0 trigger 1 alt 0, swing 0.17 m/s
+T_HP t129 s27 pose[0.1800 1.4200 -0.1431 30.00 -0.00 0] btn 1 field(6.12 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t130 s28 pose[0.1800 1.4200 -0.1803 30.00 -0.00 0] btn 1 field(6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t131 s29 pose[0.1800 1.4200 -0.2260 30.00 -0.00 0] btn 1 field(6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t132: hand 0 trigger 1 alt 0, swing 1.45 m/s
+T_HP t132 s30 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 7.68 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t133 s31 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t134 s32 pose[0.1800 1.4200 -0.3929 30.00 -0.00 0] btn 1 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t135: hand 0 trigger 1 alt 0, swing 2.00 m/s
+T_HP t135 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 13.36 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t135 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3586.6 40.2) vel 0.00
+RSQGN release t136: swing 2.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t136 hand 0 cooks read 2.00 leave 0.00
+T_HP t136 s34 pose[0.1800 1.4200 -0.4957 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN spoon off p0 t137: cooking (swing was 2.00 m/s)
+RSQGN flash hand t137 period 16 left 105
+T_HP t137 s35 pose[0.1800 1.4200 -0.5271 30.00 -0.00 0] btn 0 field(6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t138 s36 pose[0.1800 1.4200 -0.5443 30.00 -0.00 0] btn 0 field(6.12 17.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t139 s37 pose[0.1800 1.4200 -0.5500 30.00 -0.00 0] btn 0 field(6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t140 frames 215
+T_HP t140 s38 pose[0.1801 1.4196 -0.5490 30.00 -0.00 0] btn 0 field(6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t141 s39 pose[0.1805 1.4185 -0.5462 30.00 -0.00 0] btn 0 field(6.12 18.67 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t142 s40 pose[0.1811 1.4166 -0.5416 30.00 -0.00 0] btn 0 field(6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_NONE t150 nothing left the hand
+RSQGN flash hand t153 period 14 left 89
+RSQGN flash hand t167 period 12 left 75
+T_F t175 frames 287
+RSQGN flash hand t179 period 10 left 63
+RSQGN flash hand t189 period 9 left 53
+RSQGN flash hand t198 period 8 left 44
+RSQGN flash hand t206 period 7 left 36
+T_F t210 frames 359
+RSQGN flash hand t213 period 6 left 29
+RSQGN flash hand t219 period 5 left 23
+RSQGN flash hand t224 period 4 left 18
+RSQGN flash hand t228 period 4 left 14
+RSQGN flash hand t232 period 3 left 10
+RSQGN flash hand t235 period 3 left 7
+RSQGN flash hand t238 period 3 left 4
+RSQGN flash hand t241 period 2 left 1
+RSQGN boom in hand p0 t242 (cooked too long)
+T_F t245 frames 431
+TCASE 1 stand 200 1 0
+RSQGN pin out p0 t277 by ring (hand 0)
+T_F t280 frames 498
+T_GO t282 peak 2.00 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t285: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t288: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t291: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t294: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t297: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t300: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t300 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t301 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t302 s20 pose[0.2170 1.3128 -0.2384 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t303: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t303 s21 pose[0.2096 1.3447 -0.2095 50.00 -0.00 0] btn 1 field(7.38 8.11 -3.80) ang 90.00 pos(0.0 -3600.0)
+T_HP t304 s22 pose[0.2000 1.3862 -0.1720 50.00 -0.00 0] btn 1 field(7.13 7.12 -2.90) ang 90.00 pos(0.0 -3600.0)
+T_HP t305 s23 pose[0.1904 1.4277 -0.1344 50.00 -0.00 0] btn 1 field(6.80 5.85 -1.72) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t306: hand 0 trigger 1 alt 0, swing 1.99 m/s
+T_HP t306 s24 pose[0.1830 1.4596 -0.1055 50.00 -0.00 0] btn 1 field(6.47 4.57 -0.55) ang 90.00 pos(0.0 -3600.0)
+T_HP t307 s25 pose[0.1800 1.4724 -0.0939 50.00 -0.00 0] btn 1 field(6.22 3.59 0.36) ang 90.00 pos(0.0 -3600.0)
+T_HP t308 s26 pose[0.1800 1.4773 -0.1073 50.00 -0.00 0] btn 1 field(6.12 3.19 0.72) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t309: hand 0 trigger 1 alt 0, swing 0.32 m/s
+T_HP t309 s27 pose[0.1800 1.4861 -0.1315 50.00 -0.00 0] btn 1 field(6.12 3.65 0.86) ang 90.00 pos(0.0 -3600.0)
+T_HP t310 s28 pose[0.1800 1.4988 -0.1664 50.00 -0.00 0] btn 1 field(6.12 4.47 1.11) ang 90.00 pos(0.0 -3600.0)
+T_HP t311 s29 pose[0.1800 1.5144 -0.2094 50.00 -0.00 0] btn 1 field(6.12 5.66 1.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t312: hand 0 trigger 1 alt 0, swing 1.45 m/s
+T_HP t312 s30 pose[0.1800 1.5324 -0.2588 50.00 -0.00 0] btn 1 field(6.12 7.12 1.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t313 s31 pose[0.1800 1.5519 -0.3125 50.00 -0.00 0] btn 1 field(6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+T_HP t314 s32 pose[0.1800 1.5715 -0.3661 50.00 -0.00 0] btn 1 field(6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t315: hand 0 trigger 1 alt 0, swing 2.00 m/s
+T_F t315 frames 575
+T_HP t315 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 12.45 3.53) ang 90.00 pos(0.0 -3600.0)
+T_REL t315 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3587.6 44.5) vel 0.00
+RSQGN release t316: swing 2.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t316 hand 0 cooks read 2.00 leave 0.00
+T_HP t316 s34 pose[0.1800 1.6066 -0.4628 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+RSQGN spoon off p0 t317: cooking (swing was 1.99 m/s)
+RSQGN flash hand t317 period 16 left 105
+T_HP t317 s35 pose[0.1800 1.6174 -0.4923 50.00 -0.00 0] btn 0 field(6.12 15.74 4.52) ang 90.00 pos(0.0 -3600.0)
+T_HP t318 s36 pose[0.1800 1.6233 -0.5084 50.00 -0.00 0] btn 0 field(6.12 16.74 4.83) ang 90.00 pos(0.0 -3600.0)
+T_HP t319 s37 pose[0.1800 1.6252 -0.5138 50.00 -0.00 0] btn 0 field(6.12 17.29 4.99) ang 90.00 pos(0.0 -3600.0)
+T_HP t320 s38 pose[0.1801 1.6242 -0.5130 50.00 -0.00 0] btn 0 field(6.12 17.47 5.05) ang 90.00 pos(0.0 -3600.0)
+T_HP t321 s39 pose[0.1805 1.6211 -0.5105 50.00 -0.00 0] btn 0 field(6.12 17.44 5.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t322 s40 pose[0.1811 1.6161 -0.5064 50.00 -0.00 0] btn 0 field(6.14 17.36 4.93) ang 90.00 pos(0.0 -3600.0)
+T_NONE t330 nothing left the hand
+RSQGN flash hand t333 period 14 left 89
+RSQGN flash hand t347 period 12 left 75
+T_F t350 frames 647
+RSQGN flash hand t359 period 10 left 63
+RSQGN flash hand t369 period 9 left 53
+RSQGN flash hand t378 period 8 left 44
+T_F t385 frames 719
+RSQGN flash hand t386 period 7 left 36
+RSQGN flash hand t393 period 6 left 29
+RSQGN flash hand t399 period 5 left 23
+RSQGN flash hand t404 period 4 left 18
+RSQGN flash hand t408 period 4 left 14
+RSQGN flash hand t412 period 3 left 10
+RSQGN flash hand t415 period 3 left 7
+RSQGN flash hand t418 period 3 left 4
+T_F t420 frames 791
+RSQGN flash hand t421 period 2 left 1
+RSQGN boom in hand p0 t422 (cooked too long)
+TCASE 2 stand 200 2 0
+T_F t455 frames 863
+RSQGN pin out p0 t457 by ring (hand 0)
+T_GO t462 peak 2.00 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t465: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t468: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t471: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t474: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t477: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t480: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t480 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t481 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t482 s20 pose[0.2227 1.3089 -0.2376 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t483: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t483 s21 pose[0.2295 1.3311 -0.2066 30.00 -30.00 0] btn 1 field(7.57 8.08 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t484 s22 pose[0.2383 1.3600 -0.1663 30.00 -30.00 0] btn 1 field(7.80 7.02 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t485 s23 pose[0.2471 1.3889 -0.1260 30.00 -30.00 0] btn 1 field(8.10 5.65 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t486: hand 0 trigger 1 alt 0, swing 1.76 m/s
+T_HP t486 s24 pose[0.2539 1.4111 -0.0950 30.00 -30.00 0] btn 1 field(8.40 4.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t487 s25 pose[0.2566 1.4200 -0.0826 30.00 -30.00 0] btn 1 field(8.63 3.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t488 s26 pose[0.2637 1.4200 -0.0950 30.00 -30.00 0] btn 1 field(8.72 2.81 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t489: hand 0 trigger 1 alt 0, swing 1.76 m/s
+T_HP t489 s27 pose[0.2766 1.4200 -0.1173 30.00 -30.00 0] btn 1 field(8.97 3.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t490 frames 935
+T_HP t490 s28 pose[0.2951 1.4200 -0.1494 30.00 -30.00 0] btn 1 field(9.40 3.99 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t491 s29 pose[0.3180 1.4200 -0.1890 30.00 -30.00 0] btn 1 field(10.03 5.08 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t492: hand 0 trigger 1 alt 0, swing 1.45 m/s
+T_HP t492 s30 pose[0.3443 1.4200 -0.2346 30.00 -30.00 0] btn 1 field(10.81 6.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t493 s31 pose[0.3729 1.4200 -0.2840 30.00 -30.00 0] btn 1 field(11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t494 s32 pose[0.4014 1.4200 -0.3335 30.00 -30.00 0] btn 1 field(12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t495: hand 0 trigger 1 alt 0, swing 2.00 m/s
+T_HP t495 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(13.65 11.34 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t495 at (0.0 -3600.0 -0.0) ang 90.00 hand(13.6 -3588.7 40.2) vel 0.00
+RSQGN release t496: swing 2.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t496 hand 0 cooks read 2.00 leave 0.00
+T_HP t496 s34 pose[0.4529 1.4200 -0.4226 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN spoon off p0 t497: cooking (swing was 2.00 m/s)
+RSQGN flash hand t497 period 16 left 105
+T_HP t497 s35 pose[0.4686 1.4200 -0.4498 30.00 -30.00 0] btn 0 field(15.40 14.37 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t498 s36 pose[0.4771 1.4200 -0.4647 30.00 -30.00 0] btn 0 field(15.93 15.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t499 s37 pose[0.4800 1.4200 -0.4696 30.00 -30.00 0] btn 0 field(16.22 15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t500 s38 pose[0.4792 1.4196 -0.4689 30.00 -30.00 0] btn 0 field(16.32 15.97 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t501 s39 pose[0.4767 1.4185 -0.4668 30.00 -30.00 0] btn 0 field(16.29 15.94 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t502 s40 pose[0.4727 1.4166 -0.4635 30.00 -30.00 0] btn 0 field(16.21 15.87 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_NONE t510 nothing left the hand
+RSQGN flash hand t513 period 14 left 89
+T_F t525 frames 1007
+RSQGN flash hand t527 period 12 left 75
+RSQGN flash hand t539 period 10 left 63
+RSQGN flash hand t549 period 9 left 53
+RSQGN flash hand t558 period 8 left 44
+T_F t560 frames 1079
+RSQGN flash hand t566 period 7 left 36
+RSQGN flash hand t573 period 6 left 29
+RSQGN flash hand t579 period 5 left 23
+RSQGN flash hand t584 period 4 left 18
+RSQGN flash hand t588 period 4 left 14
+RSQGN flash hand t592 period 3 left 10
+RSQGN flash hand t595 period 3 left 7
+T_F t595 frames 1151
+RSQGN flash hand t598 period 3 left 4
+RSQGN flash hand t601 period 2 left 1
+RSQGN boom in hand p0 t602 (cooked too long)
+T_F t630 frames 1223
+TCASE 3 stand 300 0 0
+RSQGN pin out p0 t637 by ring (hand 0)
+T_GO t642 peak 3.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t645: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t648: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t651: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t654: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t657: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t660: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t660 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t661 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t662 s20 pose[0.2170 1.3089 -0.2263 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t663: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t663 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t664 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_F t665 frames 1295
+T_HP t665 s23 pose[0.1904 1.3889 -0.0128 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t666: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t666 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t667 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t668 s26 pose[0.1800 1.4200 0.0489 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t669: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t669 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t670 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t671 s29 pose[0.1800 1.4200 -0.1140 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t672: hand 0 trigger 1 alt 0, swing 2.18 m/s
+T_HP t672 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(6.12 3.88 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t673 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t674 s32 pose[0.1800 1.4200 -0.3643 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t675: hand 0 trigger 1 alt 0, swing 3.00 m/s
+T_HP t675 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 12.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t675 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3587.6 40.2) vel 0.00
+RSQGN release t676: swing 3.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t676 hand 0 thrown read 3.00 leave 9.18
+T_HP t676 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t677 hand 0 swing 2.99 m/s, leaves at 8.9 u/tic (9.17 m/s) from (5 -3584 40), fuse 105 of 105
+T_HP t677 s35 pose[0.1800 1.4200 -0.5657 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t677 period 16 left 104 at (5 -3575 40)
+T_HP t678 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(6.12 19.23 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t678 s36 RSQGN_Thrown speed 8.92 u/t = 9.18 m/s (less the run 9.18 m/s) elev -2.7 heading 0.0 at (4.6 -3574.8 39.6)
+T_HP t679 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t680 s38 pose[0.1801 1.4196 -0.5989 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t681 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(6.12 20.36 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t682 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t693 floor after 15 tics at (4.6 -3441.2 -0.0) dist 4.67 m (ahead 4.67 m)
+RSQGN flash thrown t693 period 14 left 88 at (5 -3438 3) resting
+T_F t700 frames 1367
+RSQGN flash thrown t707 period 12 left 74 at (5 -3391 3) resting
+RSQGN flash thrown t719 period 10 left 62 at (5 -3378 -0) resting
+RSQGN flash thrown t729 period 9 left 52 at (5 -3378 -0) resting
+T_F t735 frames 1439
+RSQGN flash thrown t738 period 8 left 43 at (5 -3378 -0) resting
+RSQGN flash thrown t746 period 7 left 35 at (5 -3378 -0) resting
+RSQGN flash thrown t753 period 6 left 28 at (5 -3378 -0) resting
+RSQGN flash thrown t759 period 5 left 22 at (5 -3378 -0) resting
+RSQGN flash thrown t764 period 4 left 17 at (5 -3378 -0) resting
+RSQGN flash thrown t768 period 4 left 13 at (5 -3378 -0) resting
+T_F t770 frames 1511
+RSQGN flash thrown t772 period 3 left 9 at (5 -3378 -0) resting
+RSQGN flash thrown t775 period 3 left 6 at (5 -3378 -0) resting
+RSQGN flash thrown t778 period 2 left 3 at (5 -3378 -0) resting
+RSQGN flash thrown t780 period 2 left 1 at (5 -3378 -0) resting
+RSQGN boom thrown t782 at (5 -3378 -0)
+T_F t805 frames 1583
+TCASE 4 stand 300 1 0
+RSQGN pin out p0 t817 by ring (hand 0)
+T_GO t822 peak 3.00 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t825: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t828: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t831: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t834: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t837: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t840: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t840 frames 1655
+T_HP t840 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t841 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t842 s20 pose[0.2170 1.3084 -0.2264 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t843: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t843 s21 pose[0.2096 1.3293 -0.1673 50.00 -0.00 0] btn 1 field(7.38 7.70 -3.93) ang 90.00 pos(0.0 -3600.0)
+T_HP t844 s22 pose[0.2000 1.3565 -0.0905 50.00 -0.00 0] btn 1 field(7.13 5.69 -3.34) ang 90.00 pos(0.0 -3600.0)
+T_HP t845 s23 pose[0.1904 1.3837 -0.0137 50.00 -0.00 0] btn 1 field(6.80 3.08 -2.57) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t846: hand 0 trigger 1 alt 0, swing 2.87 m/s
+T_HP t846 s24 pose[0.1830 1.4047 0.0454 50.00 -0.00 0] btn 1 field(6.47 0.47 -1.80) ang 90.00 pos(0.0 -3600.0)
+T_HP t847 s25 pose[0.1800 1.4131 0.0691 50.00 -0.00 0] btn 1 field(6.22 -1.54 -1.20) ang 90.00 pos(0.0 -3600.0)
+T_HP t848 s26 pose[0.1800 1.4204 0.0489 50.00 -0.00 0] btn 1 field(6.12 -2.35 -0.96) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t849: hand 0 trigger 1 alt 0, swing 2.87 m/s
+T_HP t849 s27 pose[0.1800 1.4336 0.0127 50.00 -0.00 0] btn 1 field(6.12 -1.66 -0.76) ang 90.00 pos(0.0 -3600.0)
+T_HP t850 s28 pose[0.1800 1.4526 -0.0397 50.00 -0.00 0] btn 1 field(6.12 -0.43 -0.38) ang 90.00 pos(0.0 -3600.0)
+T_HP t851 s29 pose[0.1800 1.4761 -0.1041 50.00 -0.00 0] btn 1 field(6.12 1.35 0.16) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t852: hand 0 trigger 1 alt 0, swing 2.18 m/s
+T_HP t852 s30 pose[0.1800 1.5031 -0.1782 50.00 -0.00 0] btn 1 field(6.12 3.54 0.82) ang 90.00 pos(0.0 -3600.0)
+T_HP t853 s31 pose[0.1800 1.5324 -0.2588 50.00 -0.00 0] btn 1 field(6.12 6.06 1.59) ang 90.00 pos(0.0 -3600.0)
+T_HP t854 s32 pose[0.1800 1.5617 -0.3393 50.00 -0.00 0] btn 1 field(6.12 8.80 2.42) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t855: hand 0 trigger 1 alt 0, swing 3.00 m/s
+T_HP t855 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 11.54 3.25) ang 90.00 pos(0.0 -3600.0)
+T_REL t855 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3588.5 44.2) vel 0.00
+RSQGN release t856: swing 3.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t856 hand 0 thrown read 3.00 leave 9.18
+T_HP t856 s34 pose[0.1800 1.6145 -0.4843 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t857 hand 0 swing 2.99 m/s, leaves at 8.7 u/tic (9.17 m/s) from (5 -3585 45), fuse 105 of 105
+T_HP t857 s35 pose[0.1800 1.6306 -0.5286 50.00 -0.00 0] btn 0 field(6.12 16.47 4.74) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t857 period 16 left 104 at (5 -3576 47)
+T_HP t858 s36 pose[0.1800 1.6394 -0.5527 50.00 -0.00 0] btn 0 field(6.12 17.97 5.20) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t858 s36 RSQGN_Thrown speed 8.65 u/t = 9.03 m/s (less the run 9.03 m/s) elev 17.4 heading 0.0 at (4.6 -3576.1 47.3)
+T_HP t859 s37 pose[0.1800 1.6423 -0.5608 50.00 -0.00 0] btn 0 field(6.12 18.79 5.45) ang 90.00 pos(0.0 -3600.0)
+T_HP t860 s38 pose[0.1801 1.6412 -0.5598 50.00 -0.00 0] btn 0 field(6.12 19.07 5.53) ang 90.00 pos(0.0 -3600.0)
+T_HP t861 s39 pose[0.1805 1.6380 -0.5568 50.00 -0.00 0] btn 0 field(6.12 19.03 5.50) ang 90.00 pos(0.0 -3600.0)
+T_HP t862 s40 pose[0.1811 1.6327 -0.5521 50.00 -0.00 0] btn 0 field(6.14 18.93 5.41) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t873 period 14 left 88 at (5 -3442 40)
+T_F t875 frames 1727
+T_LAND t883 floor after 25 tics at (4.6 -3366.9 -0.0) dist 6.86 m (ahead 6.86 m)
+RSQGN flash thrown t887 period 12 left 74 at (5 -3350 12)
+RSQGN flash thrown t899 period 10 left 62 at (5 -3309 5)
+RSQGN flash thrown t909 period 9 left 52 at (5 -3297 -0) resting
+T_F t910 frames 1799
+RSQGN flash thrown t918 period 8 left 43 at (5 -3297 -0) resting
+RSQGN flash thrown t926 period 7 left 35 at (5 -3297 -0) resting
+RSQGN flash thrown t933 period 6 left 28 at (5 -3297 -0) resting
+RSQGN flash thrown t939 period 5 left 22 at (5 -3297 -0) resting
+RSQGN flash thrown t944 period 4 left 17 at (5 -3297 -0) resting
+T_F t945 frames 1871
+RSQGN flash thrown t948 period 4 left 13 at (5 -3297 -0) resting
+RSQGN flash thrown t952 period 3 left 9 at (5 -3297 -0) resting
+RSQGN flash thrown t955 period 3 left 6 at (5 -3297 -0) resting
+RSQGN flash thrown t958 period 2 left 3 at (5 -3297 -0) resting
+RSQGN flash thrown t960 period 2 left 1 at (5 -3297 -0) resting
+RSQGN boom thrown t962 at (5 -3297 -0)
+T_F t980 frames 1943
+TCASE 5 stand 300 2 0
+RSQGN pin out p0 t997 by ring (hand 0)
+T_GO t1002 peak 3.00 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t1005: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1008: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1011: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1014: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t1015 frames 2015
+RSQGN squeeze t1017: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1020: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1020 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1021 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1022 s20 pose[0.2163 1.3089 -0.2265 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1023: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1023 s21 pose[0.2070 1.3311 -0.1677 30.00 -30.00 0] btn 1 field(7.35 7.70 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1024 s22 pose[0.1949 1.3600 -0.0912 30.00 -30.00 0] btn 1 field(7.04 5.70 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1025 s23 pose[0.1829 1.3889 -0.0148 30.00 -30.00 0] btn 1 field(6.63 3.10 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1026: hand 0 trigger 1 alt 0, swing 2.89 m/s
+T_HP t1026 s24 pose[0.1736 1.4111 0.0440 30.00 -30.00 0] btn 1 field(6.22 0.50 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1027 s25 pose[0.1699 1.4200 0.0676 30.00 -30.00 0] btn 1 field(5.90 -1.50 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1028 s26 pose[0.1806 1.4200 0.0490 30.00 -30.00 0] btn 1 field(5.78 -2.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1029: hand 0 trigger 1 alt 0, swing 2.89 m/s
+T_HP t1029 s27 pose[0.1999 1.4200 0.0156 30.00 -30.00 0] btn 1 field(6.14 -1.67 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1030 s28 pose[0.2277 1.4200 -0.0326 30.00 -30.00 0] btn 1 field(6.80 -0.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1031 s29 pose[0.2620 1.4200 -0.0920 30.00 -30.00 0] btn 1 field(7.74 1.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1032: hand 0 trigger 1 alt 0, swing 2.17 m/s
+T_HP t1032 s30 pose[0.3014 1.4200 -0.1603 30.00 -30.00 0] btn 1 field(8.91 3.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1033 s31 pose[0.3443 1.4200 -0.2346 30.00 -30.00 0] btn 1 field(10.25 5.45 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1034 s32 pose[0.3871 1.4200 -0.3088 30.00 -30.00 0] btn 1 field(11.71 7.98 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1035: hand 0 trigger 1 alt 0, swing 3.00 m/s
+T_HP t1035 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(13.16 10.50 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1035 at (0.0 -3600.0 -0.0) ang 90.00 hand(13.2 -3589.5 40.2) vel 0.00
+RSQGN release t1036: swing 3.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t1036 hand 0 thrown read 3.00 leave 9.18
+T_HP t1036 s34 pose[0.4643 1.4200 -0.4424 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t1037 hand 0 swing 3.00 m/s, leaves at 8.9 u/tic (9.17 m/s) from (14 -3585 40), fuse 105 of 105
+T_HP t1037 s35 pose[0.4879 1.4200 -0.4832 30.00 -30.00 0] btn 0 field(15.79 15.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1037 period 16 left 104 at (18 -3578 40)
+T_HP t1038 s36 pose[0.5007 1.4200 -0.5055 30.00 -30.00 0] btn 0 field(16.59 16.43 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1038 s36 RSQGN_Thrown speed 8.92 u/t = 9.18 m/s (less the run 9.18 m/s) elev -2.7 heading -30.0 at (18.2 -3577.7 39.6)
+T_HP t1039 s37 pose[0.5050 1.4200 -0.5129 30.00 -30.00 0] btn 0 field(17.02 17.19 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1040 s38 pose[0.5041 1.4196 -0.5121 30.00 -30.00 0] btn 0 field(17.17 17.44 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1041 s39 pose[0.5014 1.4185 -0.5096 30.00 -30.00 0] btn 0 field(17.14 17.41 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1042 s40 pose[0.4970 1.4166 -0.5056 30.00 -30.00 0] btn 0 field(17.05 17.33 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1050 frames 2087
+T_LAND t1053 floor after 15 tics at (85.0 -3461.9 -0.0) dist 4.77 m (ahead 4.06 m)
+RSQGN flash thrown t1053 period 14 left 88 at (87 -3459 3) resting
+RSQGN flash thrown t1067 period 12 left 74 at (110 -3419 3) resting
+RSQGN flash thrown t1079 period 10 left 62 at (117 -3407 -0) resting
+T_F t1085 frames 2159
+RSQGN flash thrown t1089 period 9 left 52 at (117 -3407 -0) resting
+RSQGN flash thrown t1098 period 8 left 43 at (117 -3407 -0) resting
+RSQGN flash thrown t1106 period 7 left 35 at (117 -3407 -0) resting
+RSQGN flash thrown t1113 period 6 left 28 at (117 -3407 -0) resting
+RSQGN flash thrown t1119 period 5 left 22 at (117 -3407 -0) resting
+T_F t1120 frames 2231
+RSQGN flash thrown t1124 period 4 left 17 at (117 -3407 -0) resting
+RSQGN flash thrown t1128 period 4 left 13 at (117 -3407 -0) resting
+RSQGN flash thrown t1132 period 3 left 9 at (117 -3407 -0) resting
+RSQGN flash thrown t1135 period 3 left 6 at (117 -3407 -0) resting
+RSQGN flash thrown t1138 period 2 left 3 at (117 -3407 -0) resting
+RSQGN flash thrown t1140 period 2 left 1 at (117 -3407 -0) resting
+RSQGN boom thrown t1142 at (117 -3407 -0)
+T_F t1155 frames 2303
+TCASE 6 stand 400 0 0
+RSQGN pin out p0 t1177 by ring (hand 0)
+T_GO t1182 peak 4.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t1185: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1188: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t1190 frames 2375
+RSQGN squeeze t1191: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1194: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1197: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1200: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1200 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1201 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1202 s20 pose[0.2170 1.3089 -0.2134 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1203: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1203 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1204 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1205 s23 pose[0.1904 1.3889 0.1157 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1206: hand 0 trigger 1 alt 0, swing 4.29 m/s
+T_HP t1206 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1207 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1208 s26 pose[0.1800 1.4200 0.2151 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1209: hand 0 trigger 1 alt 0, swing 4.29 m/s
+T_HP t1209 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1210 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1211 s29 pose[0.1800 1.4200 -0.0020 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1212: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t1212 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(6.12 0.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1213 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1214 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1215: hand 0 trigger 1 alt 0, swing 4.00 m/s
+T_HP t1215 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1215 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3588.6 40.2) vel 0.00
+RSQGN release t1216: swing 4.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t1216 hand 0 thrown read 4.00 leave 12.24
+T_HP t1216 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t1217 hand 0 swing 4.00 m/s, leaves at 11.9 u/tic (12.23 m/s) from (5 -3584 40), fuse 105 of 105
+T_HP t1217 s35 pose[0.1800 1.4200 -0.6043 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1217 period 16 left 104 at (5 -3572 40)
+T_HP t1218 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(6.12 20.55 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1218 s36 RSQGN_Thrown speed 11.89 u/t = 12.24 m/s (less the run 12.24 m/s) elev -2.0 heading 0.0 at (4.6 -3571.9 39.6)
+T_HP t1219 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1220 s38 pose[0.1801 1.4196 -0.6487 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1221 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(6.12 22.06 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1222 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t1225 frames 2447
+T_LAND t1233 floor after 15 tics at (4.6 -3393.7 -0.0) dist 6.07 m (ahead 6.07 m)
+RSQGN flash thrown t1233 period 14 left 88 at (5 -3389 3) resting
+RSQGN flash thrown t1247 period 12 left 74 at (5 -3327 3) resting
+RSQGN flash thrown t1259 period 10 left 62 at (5 -3309 -0) resting
+T_F t1260 frames 2519
+RSQGN flash thrown t1269 period 9 left 52 at (5 -3309 -0) resting
+RSQGN flash thrown t1278 period 8 left 43 at (5 -3309 -0) resting
+RSQGN flash thrown t1286 period 7 left 35 at (5 -3309 -0) resting
+RSQGN flash thrown t1293 period 6 left 28 at (5 -3309 -0) resting
+T_F t1295 frames 2591
+RSQGN flash thrown t1299 period 5 left 22 at (5 -3309 -0) resting
+RSQGN flash thrown t1304 period 4 left 17 at (5 -3309 -0) resting
+RSQGN flash thrown t1308 period 4 left 13 at (5 -3309 -0) resting
+RSQGN flash thrown t1312 period 3 left 9 at (5 -3309 -0) resting
+RSQGN flash thrown t1315 period 3 left 6 at (5 -3309 -0) resting
+RSQGN flash thrown t1318 period 2 left 3 at (5 -3309 -0) resting
+RSQGN flash thrown t1320 period 2 left 1 at (5 -3309 -0) resting
+RSQGN boom thrown t1322 at (5 -3309 -0)
+T_F t1330 frames 2663
+TCASE 7 stand 400 1 0
+RSQGN pin out p0 t1357 by ring (hand 0)
+T_GO t1362 peak 4.00 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t1365: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t1365 frames 2735
+RSQGN squeeze t1368: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1371: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1374: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1377: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1380: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1380 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1381 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1382 s20 pose[0.2170 1.3040 -0.2143 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1383: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1383 s21 pose[0.2096 1.3139 -0.1250 50.00 -0.00 0] btn 1 field(7.38 7.29 -4.05) ang 90.00 pos(0.0 -3600.0)
+T_HP t1384 s22 pose[0.2000 1.3269 -0.0090 50.00 -0.00 0] btn 1 field(7.13 4.25 -3.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1385 s23 pose[0.1904 1.3398 0.1071 50.00 -0.00 0] btn 1 field(6.80 0.31 -3.40) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1386: hand 0 trigger 1 alt 0, swing 4.10 m/s
+T_HP t1386 s24 pose[0.1830 1.3498 0.1963 50.00 -0.00 0] btn 1 field(6.47 -3.64 -3.04) ang 90.00 pos(0.0 -3600.0)
+T_HP t1387 s25 pose[0.1800 1.3537 0.2320 50.00 -0.00 0] btn 1 field(6.22 -6.67 -2.76) ang 90.00 pos(0.0 -3600.0)
+T_HP t1388 s26 pose[0.1800 1.3635 0.2052 50.00 -0.00 0] btn 1 field(6.12 -7.89 -2.65) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1389: hand 0 trigger 1 alt 0, swing 4.10 m/s
+T_HP t1389 s27 pose[0.1800 1.3811 0.1569 50.00 -0.00 0] btn 1 field(6.12 -6.98 -2.37) ang 90.00 pos(0.0 -3600.0)
+T_HP t1390 s28 pose[0.1800 1.4065 0.0871 50.00 -0.00 0] btn 1 field(6.12 -5.33 -1.87) ang 90.00 pos(0.0 -3600.0)
+T_HP t1391 s29 pose[0.1800 1.4378 0.0011 50.00 -0.00 0] btn 1 field(6.12 -2.96 -1.15) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1392: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t1392 s30 pose[0.1800 1.4737 -0.0977 50.00 -0.00 0] btn 1 field(6.12 -0.04 -0.26) ang 90.00 pos(0.0 -3600.0)
+T_HP t1393 s31 pose[0.1800 1.5128 -0.2051 50.00 -0.00 0] btn 1 field(6.12 3.32 0.75) ang 90.00 pos(0.0 -3600.0)
+T_HP t1394 s32 pose[0.1800 1.5519 -0.3125 50.00 -0.00 0] btn 1 field(6.12 6.97 1.86) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1395: hand 0 trigger 1 alt 0, swing 4.00 m/s
+T_HP t1395 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 10.63 2.97) ang 90.00 pos(0.0 -3600.0)
+T_REL t1395 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3589.4 44.0) vel 0.00
+RSQGN release t1396: swing 4.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t1396 hand 0 thrown read 4.00 leave 12.24
+T_HP t1396 s34 pose[0.1800 1.6223 -0.5058 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t1397 hand 0 swing 4.00 m/s, leaves at 11.7 u/tic (12.23 m/s) from (5 -3585 45), fuse 105 of 105
+T_HP t1397 s35 pose[0.1800 1.6438 -0.5648 50.00 -0.00 0] btn 0 field(6.12 17.20 4.97) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1397 period 16 left 104 at (5 -3573 48)
+T_HP t1398 s36 pose[0.1800 1.6555 -0.5970 50.00 -0.00 0] btn 0 field(6.12 19.20 5.57) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1398 s36 RSQGN_Thrown speed 11.57 u/t = 12.09 m/s (less the run 12.09 m/s) elev 18.0 heading 0.0 at (4.6 -3573.3 48.1)
+T_HP t1399 s37 pose[0.1800 1.6594 -0.6078 50.00 -0.00 0] btn 0 field(6.12 20.30 5.91) ang 90.00 pos(0.0 -3600.0)
+T_F t1400 frames 2807
+T_HP t1400 s38 pose[0.1801 1.6582 -0.6066 50.00 -0.00 0] btn 0 field(6.12 20.67 6.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1401 s39 pose[0.1805 1.6548 -0.6032 50.00 -0.00 0] btn 0 field(6.12 20.62 5.98) ang 90.00 pos(0.0 -3600.0)
+T_HP t1402 s40 pose[0.1811 1.6494 -0.5978 50.00 -0.00 0] btn 0 field(6.14 20.51 5.89) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1413 period 14 left 88 at (5 -3395 55)
+T_LAND t1426 floor after 28 tics at (4.6 -3260.6 -0.0) dist 9.98 m (ahead 9.98 m)
+RSQGN flash thrown t1427 period 12 left 74 at (5 -3251 6)
+T_F t1435 frames 2879
+RSQGN flash thrown t1439 period 10 left 62 at (5 -3196 13)
+RSQGN flash thrown t1449 period 9 left 52 at (5 -3168 -0) resting
+RSQGN flash thrown t1458 period 8 left 43 at (5 -3167 -0) resting
+RSQGN flash thrown t1466 period 7 left 35 at (5 -3167 -0) resting
+T_F t1470 frames 2951
+RSQGN flash thrown t1473 period 6 left 28 at (5 -3167 -0) resting
+RSQGN flash thrown t1479 period 5 left 22 at (5 -3167 -0) resting
+RSQGN flash thrown t1484 period 4 left 17 at (5 -3167 -0) resting
+RSQGN flash thrown t1488 period 4 left 13 at (5 -3167 -0) resting
+RSQGN flash thrown t1492 period 3 left 9 at (5 -3167 -0) resting
+RSQGN flash thrown t1495 period 3 left 6 at (5 -3167 -0) resting
+RSQGN flash thrown t1498 period 2 left 3 at (5 -3167 -0) resting
+RSQGN flash thrown t1500 period 2 left 1 at (5 -3167 -0) resting
+RSQGN boom thrown t1502 at (5 -3167 -0)
+T_F t1505 frames 3023
+TCASE 8 stand 400 2 0
+RSQGN pin out p0 t1537 by ring (hand 0)
+T_F t1540 frames 3095
+T_GO t1542 peak 4.00 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t1545: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1548: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1551: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1554: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1557: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1560: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1560 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1561 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1562 s20 pose[0.2099 1.3089 -0.2154 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1563: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1563 s21 pose[0.1845 1.3311 -0.1287 30.00 -30.00 0] btn 1 field(7.14 7.32 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1564 s22 pose[0.1516 1.3600 -0.0161 30.00 -30.00 0] btn 1 field(6.27 4.38 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1565 s23 pose[0.1186 1.3889 0.0965 30.00 -30.00 0] btn 1 field(5.15 0.55 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1566: hand 0 trigger 1 alt 0, swing 4.23 m/s
+T_HP t1566 s24 pose[0.0933 1.4111 0.1831 30.00 -30.00 0] btn 1 field(4.03 -3.28 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1567 s25 pose[0.0831 1.4200 0.2178 30.00 -30.00 0] btn 1 field(3.17 -6.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1568 s26 pose[0.0974 1.4200 0.1930 30.00 -30.00 0] btn 1 field(2.83 -7.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1569: hand 0 trigger 1 alt 0, swing 4.23 m/s
+T_HP t1569 s27 pose[0.1231 1.4200 0.1485 30.00 -30.00 0] btn 1 field(3.31 -6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1570 s28 pose[0.1603 1.4200 0.0841 30.00 -30.00 0] btn 1 field(4.19 -5.05 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1571 s29 pose[0.2060 1.4200 0.0050 30.00 -30.00 0] btn 1 field(5.45 -2.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1572: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t1572 s30 pose[0.2586 1.4200 -0.0861 30.00 -30.00 0] btn 1 field(7.00 -0.17 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1573 s31 pose[0.3157 1.4200 -0.1851 30.00 -30.00 0] btn 1 field(8.79 2.93 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1574 s32 pose[0.3729 1.4200 -0.2840 30.00 -30.00 0] btn 1 field(10.73 6.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1575: hand 0 trigger 1 alt 0, swing 4.00 m/s
+T_F t1575 frames 3167
+T_HP t1575 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(12.68 9.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1575 at (0.0 -3600.0 -0.0) ang 90.00 hand(12.7 -3590.3 40.2) vel 0.00
+RSQGN release t1576: swing 4.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t1576 hand 0 thrown read 4.00 leave 12.23
+T_HP t1576 s34 pose[0.4757 1.4200 -0.4622 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t1577 hand 0 swing 3.99 m/s, leaves at 11.9 u/tic (12.23 m/s) from (14 -3585 40), fuse 105 of 105
+T_HP t1577 s35 pose[0.5071 1.4200 -0.5166 30.00 -30.00 0] btn 0 field(16.17 15.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1577 period 16 left 104 at (20 -3575 40)
+T_HP t1578 s36 pose[0.5243 1.4200 -0.5463 30.00 -30.00 0] btn 0 field(17.24 17.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1578 s36 RSQGN_Thrown speed 11.89 u/t = 12.24 m/s (less the run 12.24 m/s) elev -2.0 heading -30.0 at (19.7 -3575.1 39.6)
+T_HP t1579 s37 pose[0.5300 1.4200 -0.5562 30.00 -30.00 0] btn 0 field(17.83 18.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1580 s38 pose[0.5290 1.4196 -0.5552 30.00 -30.00 0] btn 0 field(18.02 18.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1581 s39 pose[0.5261 1.4185 -0.5523 30.00 -30.00 0] btn 0 field(17.99 18.88 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1582 s40 pose[0.5213 1.4166 -0.5476 30.00 -30.00 0] btn 0 field(17.89 18.78 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t1593 floor after 15 tics at (108.8 -3420.7 -0.0) dist 6.17 m (ahead 5.27 m)
+RSQGN flash thrown t1593 period 14 left 88 at (111 -3417 3) resting
+RSQGN flash thrown t1607 period 12 left 74 at (142 -3363 3) resting
+T_F t1610 frames 3239
+RSQGN flash thrown t1619 period 10 left 62 at (151 -3347 -0) resting
+RSQGN flash thrown t1629 period 9 left 52 at (151 -3347 -0) resting
+RSQGN flash thrown t1638 period 8 left 43 at (151 -3347 -0) resting
+T_F t1645 frames 3311
+RSQGN flash thrown t1646 period 7 left 35 at (151 -3347 -0) resting
+RSQGN flash thrown t1653 period 6 left 28 at (151 -3347 -0) resting
+RSQGN flash thrown t1659 period 5 left 22 at (151 -3347 -0) resting
+RSQGN flash thrown t1664 period 4 left 17 at (151 -3347 -0) resting
+RSQGN flash thrown t1668 period 4 left 13 at (151 -3347 -0) resting
+RSQGN flash thrown t1672 period 3 left 9 at (151 -3347 -0) resting
+RSQGN flash thrown t1675 period 3 left 6 at (151 -3347 -0) resting
+RSQGN flash thrown t1678 period 2 left 3 at (151 -3347 -0) resting
+T_F t1680 frames 3383
+RSQGN flash thrown t1680 period 2 left 1 at (151 -3347 -0) resting
+RSQGN boom thrown t1682 at (151 -3347 -0)
+TCASE 9 stand 550 0 0
+T_F t1715 frames 3455
+RSQGN pin out p0 t1717 by ring (hand 0)
+T_GO t1722 peak 5.50 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t1725: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1728: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1731: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1734: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1737: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1740: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1740 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1741 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1742 s20 pose[0.2170 1.3089 -0.1942 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1743: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1743 s21 pose[0.2096 1.3311 -0.0546 30.00 -0.00 0] btn 1 field(7.38 6.60 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1744 s22 pose[0.2000 1.3600 0.1269 30.00 -0.00 0] btn 1 field(7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t1745 s23 pose[0.1904 1.3889 0.3084 30.00 -0.00 0] btn 1 field(6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1746: hand 0 trigger 1 alt 0, swing 6.44 m/s
+T_HP t1746 s24 pose[0.1830 1.4111 0.4480 30.00 -0.00 0] btn 1 field(6.47 -10.49 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t1747 s25 pose[0.1800 1.4200 0.5039 30.00 -0.00 0] btn 1 field(6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t1748 s26 pose[0.1800 1.4200 0.4646 30.00 -0.00 0] btn 1 field(6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1749: hand 0 trigger 1 alt 0, swing 6.44 m/s
+T_HP t1749 s27 pose[0.1800 1.4200 0.3939 30.00 -0.00 0] btn 1 field(6.12 -15.80 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_F t1750 frames 3527
+T_HP t1750 s28 pose[0.1800 1.4200 0.2917 30.00 -0.00 0] btn 1 field(6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1751 s29 pose[0.1800 1.4200 0.1660 30.00 -0.00 0] btn 1 field(6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1752: hand 0 trigger 1 alt 0, swing 3.99 m/s
+T_HP t1752 s30 pose[0.1800 1.4200 0.0214 30.00 -0.00 0] btn 1 field(6.12 -5.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1753 s31 pose[0.1800 1.4200 -0.1357 30.00 -0.00 0] btn 1 field(6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1754 s32 pose[0.1800 1.4200 -0.2929 30.00 -0.00 0] btn 1 field(6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1755: hand 0 trigger 1 alt 0, swing 5.50 m/s
+T_HP t1755 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 9.96 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t1755 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3590.0 40.2) vel 0.00
+RSQGN release t1756: swing 5.50 m/s (throws from 2.20)
+RSQTHROW RSQGN t1756 hand 0 thrown read 5.50 leave 16.83
+T_HP t1756 s34 pose[0.1800 1.4200 -0.5757 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t1757 hand 0 swing 5.50 m/s, leaves at 16.3 u/tic (16.82 m/s) from (5 -3584 40), fuse 105 of 105
+T_HP t1757 s35 pose[0.1800 1.4200 -0.6621 30.00 -0.00 0] btn 0 field(6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1757 period 16 left 104 at (5 -3567 40)
+T_HP t1758 s36 pose[0.1800 1.4200 -0.7093 30.00 -0.00 0] btn 0 field(6.12 22.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1758 s36 RSQGN_Thrown speed 16.34 u/t = 16.83 m/s (less the run 16.83 m/s) elev -1.5 heading 0.0 at (4.6 -3567.4 39.6)
+T_HP t1759 s37 pose[0.1800 1.4200 -0.7250 30.00 -0.00 0] btn 0 field(6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1760 s38 pose[0.1801 1.4196 -0.7235 30.00 -0.00 0] btn 0 field(6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t1761 s39 pose[0.1805 1.4185 -0.7189 30.00 -0.00 0] btn 0 field(6.12 24.60 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1762 s40 pose[0.1811 1.4166 -0.7117 30.00 -0.00 0] btn 0 field(6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t1773 floor after 15 tics at (4.6 -3322.3 -0.0) dist 8.17 m (ahead 8.17 m)
+RSQGN flash thrown t1773 period 14 left 88 at (5 -3316 3) resting
+T_F t1785 frames 3599
+RSQGN flash thrown t1787 period 12 left 74 at (5 -3231 3) resting
+RSQGN flash thrown t1799 period 10 left 62 at (5 -3206 -0) resting
+RSQGN flash thrown t1809 period 9 left 52 at (5 -3206 -0) resting
+RSQGN flash thrown t1818 period 8 left 43 at (5 -3206 -0) resting
+T_F t1820 frames 3671
+RSQGN flash thrown t1826 period 7 left 35 at (5 -3206 -0) resting
+RSQGN flash thrown t1833 period 6 left 28 at (5 -3206 -0) resting
+RSQGN flash thrown t1839 period 5 left 22 at (5 -3206 -0) resting
+RSQGN flash thrown t1844 period 4 left 17 at (5 -3206 -0) resting
+RSQGN flash thrown t1848 period 4 left 13 at (5 -3206 -0) resting
+RSQGN flash thrown t1852 period 3 left 9 at (5 -3206 -0) resting
+T_F t1855 frames 3743
+RSQGN flash thrown t1855 period 3 left 6 at (5 -3206 -0) resting
+RSQGN flash thrown t1858 period 2 left 3 at (5 -3206 -0) resting
+RSQGN flash thrown t1860 period 2 left 1 at (5 -3206 -0) resting
+RSQGN boom thrown t1862 at (5 -3206 -0)
+T_F t1890 frames 3815
+TCASE 10 stand 550 1 0
+RSQGN pin out p0 t1897 by ring (hand 0)
+T_GO t1902 peak 5.50 dir 1 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t1905: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1908: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1911: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1914: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1917: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t1920: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1920 s18 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1921 s19 pose[0.2200 1.3000 -0.2500 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t1922 s20 pose[0.2170 1.2974 -0.1962 50.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1923: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t1923 s21 pose[0.2096 1.2909 -0.0617 50.00 -0.00 0] btn 1 field(7.38 6.67 -4.24) ang 90.00 pos(0.0 -3600.0)
+T_HP t1924 s22 pose[0.2000 1.2824 0.1132 50.00 -0.00 0] btn 1 field(7.13 2.10 -4.42) ang 90.00 pos(0.0 -3600.0)
+T_F t1925 frames 3887
+T_HP t1925 s23 pose[0.1904 1.2739 0.2881 50.00 -0.00 0] btn 1 field(6.80 -3.85 -4.67) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1926: hand 0 trigger 1 alt 0, swing 6.14 m/s
+T_HP t1926 s24 pose[0.1830 1.2674 0.4227 50.00 -0.00 0] btn 1 field(6.47 -9.80 -4.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t1927 s25 pose[0.1800 1.2648 0.4765 50.00 -0.00 0] btn 1 field(6.22 -14.37 -5.09) ang 90.00 pos(0.0 -3600.0)
+T_HP t1928 s26 pose[0.1800 1.2782 0.4396 50.00 -0.00 0] btn 1 field(6.12 -16.20 -5.16) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1929: hand 0 trigger 1 alt 0, swing 6.14 m/s
+T_HP t1929 s27 pose[0.1800 1.3024 0.3731 50.00 -0.00 0] btn 1 field(6.12 -14.95 -4.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t1930 s28 pose[0.1800 1.3373 0.2771 50.00 -0.00 0] btn 1 field(6.12 -12.69 -4.10) ang 90.00 pos(0.0 -3600.0)
+T_HP t1931 s29 pose[0.1800 1.3803 0.1590 50.00 -0.00 0] btn 1 field(6.12 -9.42 -3.11) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1932: hand 0 trigger 1 alt 0, swing 3.99 m/s
+T_HP t1932 s30 pose[0.1800 1.4298 0.0232 50.00 -0.00 0] btn 1 field(6.12 -5.41 -1.89) ang 90.00 pos(0.0 -3600.0)
+T_HP t1933 s31 pose[0.1800 1.4835 -0.1245 50.00 -0.00 0] btn 1 field(6.12 -0.79 -0.49) ang 90.00 pos(0.0 -3600.0)
+T_HP t1934 s32 pose[0.1800 1.5373 -0.2722 50.00 -0.00 0] btn 1 field(6.12 4.23 1.03) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t1935: hand 0 trigger 1 alt 0, swing 5.50 m/s
+T_HP t1935 s33 pose[0.1800 1.5910 -0.4198 50.00 -0.00 0] btn 0 field(6.12 9.25 2.56) ang 90.00 pos(0.0 -3600.0)
+T_REL t1935 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3590.7 43.6) vel 0.00
+RSQGN release t1936: swing 5.50 m/s (throws from 2.20)
+RSQTHROW RSQGN t1936 hand 0 thrown read 5.50 leave 16.83
+T_HP t1936 s34 pose[0.1800 1.6340 -0.5380 50.00 -0.00 0] btn 0 field(6.12 14.27 4.08) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t1937 hand 0 swing 5.50 m/s, leaves at 16.0 u/tic (16.82 m/s) from (5 -3585 45), fuse 105 of 105
+T_HP t1937 s35 pose[0.1800 1.6636 -0.6192 50.00 -0.00 0] btn 0 field(6.12 18.29 5.30) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1937 period 16 left 104 at (5 -3569 49)
+T_HP t1938 s36 pose[0.1800 1.6797 -0.6635 50.00 -0.00 0] btn 0 field(6.12 21.05 6.14) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t1938 s36 RSQGN_Thrown speed 15.95 u/t = 16.68 m/s (less the run 16.68 m/s) elev 18.6 heading 0.0 at (4.6 -3569.1 49.4)
+T_HP t1939 s37 pose[0.1800 1.6851 -0.6783 50.00 -0.00 0] btn 0 field(6.12 22.56 6.59) ang 90.00 pos(0.0 -3600.0)
+T_HP t1940 s38 pose[0.1801 1.6838 -0.6769 50.00 -0.00 0] btn 0 field(6.12 23.06 6.74) ang 90.00 pos(0.0 -3600.0)
+T_HP t1941 s39 pose[0.1805 1.6802 -0.6728 50.00 -0.00 0] btn 0 field(6.12 23.01 6.71) ang 90.00 pos(0.0 -3600.0)
+T_HP t1942 s40 pose[0.1811 1.6743 -0.6663 50.00 -0.00 0] btn 0 field(6.14 22.88 6.61) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t1953 period 14 left 88 at (5 -3323 76)
+T_F t1960 frames 3959
+RSQGN flash thrown t1967 period 12 left 74 at (5 -3108 26)
+T_LAND t1972 floor after 34 tics at (4.6 -3046.9 -0.0) dist 16.27 m (ahead 16.27 m)
+RSQGN flash thrown t1979 period 10 left 62 at (5 -2997 19)
+RSQGN flash thrown t1989 period 9 left 52 at (5 -2934 12)
+T_F t1995 frames 4031
+RSQGN flash thrown t1998 period 8 left 43 at (5 -2901 -0) resting
+RSQGN flash thrown t2006 period 7 left 35 at (5 -2899 -0) resting
+RSQGN flash thrown t2013 period 6 left 28 at (5 -2899 -0) resting
+RSQGN flash thrown t2019 period 5 left 22 at (5 -2899 -0) resting
+RSQGN flash thrown t2024 period 4 left 17 at (5 -2899 -0) resting
+RSQGN flash thrown t2028 period 4 left 13 at (5 -2899 -0) resting
+T_F t2030 frames 4103
+RSQGN flash thrown t2032 period 3 left 9 at (5 -2899 -0) resting
+RSQGN flash thrown t2035 period 3 left 6 at (5 -2899 -0) resting
+RSQGN flash thrown t2038 period 2 left 3 at (5 -2899 -0) resting
+RSQGN flash thrown t2040 period 2 left 1 at (5 -2899 -0) resting
+RSQGN boom thrown t2042 at (5 -2899 -0)
+T_F t2065 frames 4175
+TCASE 11 stand 550 2 0
+RSQGN pin out p0 t2077 by ring (hand 0)
+T_GO t2082 peak 5.50 dir 2 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t2085: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2088: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2091: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2094: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2097: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2100: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t2100 frames 4247
+T_HP t2100 s18 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2101 s19 pose[0.2200 1.3000 -0.2500 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2102 s20 pose[0.2002 1.3089 -0.1987 30.00 -30.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2103: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2103 s21 pose[0.1508 1.3311 -0.0703 30.00 -30.00 0] btn 1 field(6.81 6.76 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t2104 s22 pose[0.0865 1.3600 0.0965 30.00 -30.00 0] btn 1 field(5.13 2.39 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t2105 s23 pose[0.0223 1.3889 0.2634 30.00 -30.00 0] btn 1 field(2.94 -3.28 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2106: hand 0 trigger 1 alt 0, swing 6.34 m/s
+T_HP t2106 s24 pose[-0.0272 1.4111 0.3917 30.00 -30.00 0] btn 1 field(0.76 -8.96 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t2107 s25 pose[-0.0469 1.4200 0.4431 30.00 -30.00 0] btn 1 field(-0.92 -13.32 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t2108 s26 pose[-0.0273 1.4200 0.4090 30.00 -30.00 0] btn 1 field(-1.59 -15.07 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2109: hand 0 trigger 1 alt 0, swing 6.34 m/s
+T_HP t2109 s27 pose[0.0081 1.4200 0.3478 30.00 -30.00 0] btn 1 field(-0.93 -13.91 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2110 s28 pose[0.0591 1.4200 0.2593 30.00 -30.00 0] btn 1 field(0.28 -11.83 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2111 s29 pose[0.1220 1.4200 0.1505 30.00 -30.00 0] btn 1 field(2.01 -8.82 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2112: hand 0 trigger 1 alt 0, swing 3.99 m/s
+T_HP t2112 s30 pose[0.1943 1.4200 0.0253 30.00 -30.00 0] btn 1 field(4.15 -5.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2113 s31 pose[0.2729 1.4200 -0.1108 30.00 -30.00 0] btn 1 field(6.61 -0.86 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2114 s32 pose[0.3514 1.4200 -0.2469 30.00 -30.00 0] btn 1 field(9.28 3.77 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2115: hand 0 trigger 1 alt 0, swing 5.50 m/s
+T_HP t2115 s33 pose[0.4300 1.4200 -0.3830 30.00 -30.00 0] btn 0 field(11.95 8.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t2115 at (0.0 -3600.0 -0.0) ang 90.00 hand(11.9 -3591.6 40.2) vel 0.00
+RSQGN release t2116: swing 5.50 m/s (throws from 2.20)
+RSQTHROW RSQGN t2116 hand 0 thrown read 5.50 leave 16.83
+T_HP t2116 s34 pose[0.4929 1.4200 -0.4919 30.00 -30.00 0] btn 0 field(14.62 13.02 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t2117 hand 0 swing 5.49 m/s, leaves at 16.3 u/tic (16.82 m/s) from (14 -3585 40), fuse 105 of 105
+T_HP t2117 s35 pose[0.5361 1.4200 -0.5667 30.00 -30.00 0] btn 0 field(16.76 16.72 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t2117 period 16 left 104 at (22 -3571 40)
+T_HP t2118 s36 pose[0.5596 1.4200 -0.6076 30.00 -30.00 0] btn 0 field(18.23 19.27 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t2118 s36 RSQGN_Thrown speed 16.34 u/t = 16.83 m/s (less the run 16.83 m/s) elev -1.5 heading -30.0 at (21.9 -3571.2 39.6)
+T_HP t2119 s37 pose[0.5675 1.4200 -0.6212 30.00 -30.00 0] btn 0 field(19.03 20.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2120 s38 pose[0.5664 1.4196 -0.6200 30.00 -30.00 0] btn 0 field(19.30 21.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t2121 s39 pose[0.5631 1.4185 -0.6164 30.00 -30.00 0] btn 0 field(19.26 21.08 -0.78) ang 90.00 pos(0.0 -3600.0)
+T_HP t2122 s40 pose[0.5578 1.4166 -0.6108 30.00 -30.00 0] btn 0 field(19.15 20.96 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t2133 floor after 15 tics at (144.5 -3359.0 -0.0) dist 8.26 m (ahead 7.09 m)
+RSQGN flash thrown t2133 period 14 left 88 at (148 -3353 3) resting
+T_F t2135 frames 4319
+RSQGN flash thrown t2147 period 12 left 74 at (190 -3280 3) resting
+RSQGN flash thrown t2159 period 10 left 62 at (203 -3258 -0) resting
+RSQGN flash thrown t2169 period 9 left 52 at (203 -3258 -0) resting
+T_F t2170 frames 4391
+RSQGN flash thrown t2178 period 8 left 43 at (203 -3258 -0) resting
+RSQGN flash thrown t2186 period 7 left 35 at (203 -3258 -0) resting
+RSQGN flash thrown t2193 period 6 left 28 at (203 -3258 -0) resting
+RSQGN flash thrown t2199 period 5 left 22 at (203 -3258 -0) resting
+RSQGN flash thrown t2204 period 4 left 17 at (203 -3258 -0) resting
+T_F t2205 frames 4463
+RSQGN flash thrown t2208 period 4 left 13 at (203 -3258 -0) resting
+RSQGN flash thrown t2212 period 3 left 9 at (203 -3258 -0) resting
+RSQGN flash thrown t2215 period 3 left 6 at (203 -3258 -0) resting
+RSQGN flash thrown t2218 period 2 left 3 at (203 -3258 -0) resting
+RSQGN flash thrown t2220 period 2 left 1 at (203 -3258 -0) resting
+RSQGN boom thrown t2222 at (203 -3258 -0)
+T_F t2240 frames 4535
+TCASE 12 walk 0 0 0
+RSQGN pin out p0 t2257 by ring (hand 0)
+T_GO t2274 peak 0.00 dir 0 mode 0 hand 0 btn 1 at (0 -3543 -0) ang 90.0 vel 4.31
+T_F t2275 frames 4607
+RSQGN squeeze t2277: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2280: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2283: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2286: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2289: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2292: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2292 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+T_HP t2293 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+T_HP t2294 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+RSQGN squeeze t2295: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2295 s21 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3443.2)
+T_HP t2296 s22 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3438.5)
+T_HP t2297 s23 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3433.7)
+RSQGN squeeze t2298: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2298 s24 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3429.0)
+T_HP t2299 s25 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3424.2)
+T_HP t2300 s26 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3419.5)
+RSQGN squeeze t2301: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2301 s27 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3414.7)
+T_HP t2302 s28 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3410.0)
+T_HP t2303 s29 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3405.2)
+RSQGN squeeze t2304: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2304 s30 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3400.5)
+T_HP t2305 s31 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3395.7)
+T_HP t2306 s32 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3391.0)
+RSQGN squeeze t2307: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2307 s33 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3386.2)
+T_REL t2307 at (0.0 -3386.2 -0.0) ang 90.00 hand(7.5 -3377.7 36.8) vel 4.75
+RSQGN release t2308: swing 0.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t2308 hand 0 cooks read 0.00 leave 0.00
+T_HP t2308 s34 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3381.5)
+RSQGN spoon off p0 t2309: cooking (swing was 0.00 m/s)
+RSQGN flash hand t2309 period 16 left 105
+T_HP t2309 s35 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3376.7)
+T_F t2310 frames 4679
+T_HP t2310 s36 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3372.0)
+T_HP t2311 s37 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3367.2)
+T_HP t2312 s38 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3362.5)
+T_HP t2313 s39 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3357.7)
+T_HP t2314 s40 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3353.0)
+T_NONE t2322 nothing left the hand
+RSQGN flash hand t2325 period 14 left 89
+RSQGN flash hand t2339 period 12 left 75
+T_F t2345 frames 4751
+RSQGN flash hand t2351 period 10 left 63
+RSQGN flash hand t2361 period 9 left 53
+RSQGN flash hand t2370 period 8 left 44
+RSQGN flash hand t2378 period 7 left 36
+T_F t2380 frames 4823
+RSQGN flash hand t2385 period 6 left 29
+RSQGN flash hand t2391 period 5 left 23
+RSQGN flash hand t2396 period 4 left 18
+RSQGN flash hand t2400 period 4 left 14
+RSQGN flash hand t2404 period 3 left 10
+RSQGN flash hand t2407 period 3 left 7
+RSQGN flash hand t2410 period 3 left 4
+RSQGN flash hand t2413 period 2 left 1
+RSQGN boom in hand p0 t2414 (cooked too long)
+T_F t2415 frames 4895
+TCASE 13 walk 300 0 0
+RSQGN pin out p0 t2449 by ring (hand 0)
+T_F t2450 frames 4967
+T_GO t2466 peak 3.00 dir 0 mode 0 hand 0 btn 1 at (0 -3543 -0) ang 90.0 vel 4.31
+RSQGN squeeze t2469: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2472: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2475: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2478: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2481: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2484: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2484 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+T_F t2485 frames 5039
+T_HP t2485 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+T_HP t2486 s20 pose[0.2170 1.3089 -0.2263 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+RSQGN squeeze t2487: hand 0 trigger 1 alt 0, swing 0.16 m/s
+T_HP t2487 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.38 7.69 -3.91) ang 90.00 pos(0.0 -3443.2)
+T_HP t2488 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3438.5)
+T_HP t2489 s23 pose[0.1904 1.3889 -0.0128 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3433.7)
+RSQGN squeeze t2490: hand 0 trigger 1 alt 0, swing 1.63 m/s
+T_HP t2490 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.47 0.44 -1.65) ang 90.00 pos(0.0 -3429.0)
+T_HP t2491 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3424.2)
+T_HP t2492 s26 pose[0.1800 1.4200 0.0489 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3419.5)
+RSQGN squeeze t2493: hand 0 trigger 1 alt 0, swing 1.63 m/s
+T_HP t2493 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3414.7)
+T_HP t2494 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3410.0)
+T_HP t2495 s29 pose[0.1800 1.4200 -0.1140 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3405.2)
+RSQGN squeeze t2496: hand 0 trigger 1 alt 0, swing 0.71 m/s
+T_HP t2496 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(6.12 3.88 -0.77) ang 90.00 pos(0.0 -3400.5)
+T_HP t2497 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.56 -0.77) ang 90.00 pos(0.0 -3395.7)
+T_HP t2498 s32 pose[0.1800 1.4200 -0.3643 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3391.0)
+RSQGN squeeze t2499: hand 0 trigger 1 alt 0, swing 1.53 m/s
+T_HP t2499 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 12.39 -0.77) ang 90.00 pos(0.0 -3386.2)
+T_REL t2499 at (0.0 -3386.2 -0.0) ang 90.00 hand(6.1 -3373.8 40.2) vel 4.75
+RSQGN release t2500: swing 1.53 m/s (throws from 2.20)
+RSQTHROW RSQGN t2500 hand 0 cooks read 1.53 leave 0.00
+T_HP t2500 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3381.5)
+RSQGN spoon off p0 t2501: cooking (swing was 1.53 m/s)
+RSQGN flash hand t2501 period 16 left 105
+T_HP t2501 s35 pose[0.1800 1.4200 -0.5657 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3376.7)
+T_HP t2502 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(6.12 19.23 -0.77) ang 90.00 pos(0.0 -3372.0)
+T_HP t2503 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.11 -0.77) ang 90.00 pos(0.0 -3367.2)
+T_HP t2504 s38 pose[0.1801 1.4196 -0.5989 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3362.5)
+T_HP t2505 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(6.12 20.36 -0.78) ang 90.00 pos(0.0 -3357.7)
+T_HP t2506 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(6.14 20.25 -0.81) ang 90.00 pos(0.0 -3353.0)
+T_NONE t2514 nothing left the hand
+RSQGN flash hand t2517 period 14 left 89
+T_F t2520 frames 5111
+RSQGN flash hand t2531 period 12 left 75
+RSQGN flash hand t2543 period 10 left 63
+RSQGN flash hand t2553 period 9 left 53
+T_F t2555 frames 5183
+RSQGN flash hand t2562 period 8 left 44
+RSQGN flash hand t2570 period 7 left 36
+RSQGN flash hand t2577 period 6 left 29
+RSQGN flash hand t2583 period 5 left 23
+RSQGN flash hand t2588 period 4 left 18
+T_F t2590 frames 5255
+RSQGN flash hand t2592 period 4 left 14
+RSQGN flash hand t2596 period 3 left 10
+RSQGN flash hand t2599 period 3 left 7
+RSQGN flash hand t2602 period 3 left 4
+RSQGN flash hand t2605 period 2 left 1
+RSQGN boom in hand p0 t2606 (cooked too long)
+T_F t2625 frames 5327
+TCASE 14 walk 400 0 0
+RSQGN pin out p0 t2641 by ring (hand 0)
+T_GO t2658 peak 4.00 dir 0 mode 0 hand 0 btn 1 at (0 -3543 -0) ang 90.0 vel 4.31
+T_F t2660 frames 5399
+RSQGN squeeze t2661: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2664: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2667: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2670: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2673: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2676: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2676 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3457.5)
+T_HP t2677 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3452.7)
+T_HP t2678 s20 pose[0.2170 1.3089 -0.2134 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3448.0)
+RSQGN squeeze t2679: hand 0 trigger 1 alt 0, swing 0.16 m/s
+T_HP t2679 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.38 7.26 -3.91) ang 90.00 pos(0.0 -3443.2)
+T_HP t2680 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3438.5)
+T_HP t2681 s23 pose[0.1904 1.3889 0.1157 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3433.7)
+RSQGN squeeze t2682: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t2682 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3429.0)
+T_HP t2683 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3424.2)
+T_HP t2684 s26 pose[0.1800 1.4200 0.2151 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3419.5)
+RSQGN squeeze t2685: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t2685 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3414.7)
+T_HP t2686 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3410.0)
+T_HP t2687 s29 pose[0.1800 1.4200 -0.0020 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3405.2)
+RSQGN squeeze t2688: hand 0 trigger 1 alt 0, swing 1.43 m/s
+T_HP t2688 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(6.12 0.07 -0.77) ang 90.00 pos(0.0 -3400.5)
+T_HP t2689 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 3.64 -0.77) ang 90.00 pos(0.0 -3395.7)
+T_HP t2690 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3391.0)
+RSQGN squeeze t2691: hand 0 trigger 1 alt 0, swing 2.53 m/s
+T_HP t2691 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3386.2)
+T_REL t2691 at (0.0 -3386.2 -0.0) ang 90.00 hand(6.1 -3374.8 40.2) vel 4.75
+RSQGN release t2692: swing 2.53 m/s (throws from 2.20)
+RSQTHROW RSQGN t2692 hand 0 thrown read 2.53 leave 7.75
+T_HP t2692 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3381.5)
+RSQGN thrown p0 t2693 hand 0 swing 2.53 m/s, leaves at 12.3 u/tic (12.63 m/s) from (5 -3365 40), fuse 105 of 105
+T_HP t2693 s35 pose[0.1800 1.4200 -0.6043 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3376.7)
+RSQGN flash thrown t2693 period 16 left 104 at (5 -3353 40)
+T_HP t2694 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(6.12 20.55 -0.77) ang 90.00 pos(0.0 -3372.0)
+T_LEAVE t2694 s36 RSQGN_Thrown speed 12.27 u/t = 12.64 m/s (less the run 7.75 m/s) elev -2.0 heading 0.0 at (4.6 -3352.9 39.6)
+T_F t2695 frames 5471
+T_HP t2695 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 21.71 -0.77) ang 90.00 pos(0.0 -3367.2)
+T_HP t2696 s38 pose[0.1801 1.4196 -0.6487 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3362.5)
+T_HP t2697 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(6.12 22.06 -0.78) ang 90.00 pos(0.0 -3357.7)
+T_HP t2698 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(6.14 21.93 -0.81) ang 90.00 pos(0.0 -3353.0)
+T_LAND t2709 floor after 15 tics at (4.6 -3168.8 -0.0) dist 6.40 m (ahead 6.39 m)
+RSQGN flash thrown t2709 period 14 left 88 at (5 -3164 3) resting
+RSQGN flash thrown t2723 period 12 left 74 at (5 -3100 3) resting
+T_F t2730 frames 5543
+RSQGN flash thrown t2735 period 10 left 62 at (5 -3081 -0) resting
+RSQGN flash thrown t2745 period 9 left 52 at (5 -3081 -0) resting
+RSQGN flash thrown t2754 period 8 left 43 at (5 -3081 -0) resting
+RSQGN flash thrown t2762 period 7 left 35 at (5 -3081 -0) resting
+T_F t2765 frames 5615
+RSQGN flash thrown t2769 period 6 left 28 at (5 -3081 -0) resting
+RSQGN flash thrown t2775 period 5 left 22 at (5 -3081 -0) resting
+RSQGN flash thrown t2780 period 4 left 17 at (5 -3081 -0) resting
+RSQGN flash thrown t2784 period 4 left 13 at (5 -3081 -0) resting
+RSQGN flash thrown t2788 period 3 left 9 at (5 -3081 -0) resting
+RSQGN flash thrown t2791 period 3 left 6 at (5 -3081 -0) resting
+RSQGN flash thrown t2794 period 2 left 3 at (5 -3081 -0) resting
+RSQGN flash thrown t2796 period 2 left 1 at (5 -3081 -0) resting
+RSQGN boom thrown t2798 at (5 -3081 -0)
+T_F t2800 frames 5687
+TCASE 15 turn 0 0 0
+RSQGN pin out p0 t2833 by ring (hand 0)
+T_F t2835 frames 5759
+T_GO t2838 peak 0.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t2841: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2844: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2847: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2850: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2853: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t2856: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2856 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2857 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2858 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2859: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2859 s21 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2860 s22 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2861 s23 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2862: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2862 s24 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2863 s25 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2864 s26 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t2865: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2865 s27 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2866 s28 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t2867 s29 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+RSQGN squeeze t2868: hand 0 trigger 1 alt 1, swing 0.00 m/s
+T_HP t2868 s30 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2869 s31 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_F t2870 frames 5831
+T_HP t2870 s32 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+RSQGN squeeze t2871: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t2871 s33 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_REL t2871 at (0.0 -3600.0 -0.0) ang 45.00 hand(11.3 -3599.3 36.8) vel 0.00
+T_HP t2872 s34 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+RSQGN release t2873: swing 0.00 m/s (throws from 2.20) (its pose came late)
+RSQTHROW RSQGN t2873 hand 0 cooks read 0.00 leave 0.00
+T_HP t2873 s35 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+RSQGN spoon off p0 t2874: cooking (swing was 0.00 m/s)
+RSQGN flash hand t2874 period 16 left 105
+T_HP t2874 s36 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2875 s37 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2876 s38 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2877 s39 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_HP t2878 s40 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 0 field(11.30 0.72 -4.17) ang 45.00 pos(0.0 -3600.0)
+T_NONE t2886 nothing left the hand
+RSQGN flash hand t2890 period 14 left 89
+RSQGN flash hand t2904 period 12 left 75
+T_F t2905 frames 5903
+RSQGN flash hand t2916 period 10 left 63
+RSQGN flash hand t2926 period 9 left 53
+RSQGN flash hand t2935 period 8 left 44
+T_F t2940 frames 5975
+RSQGN flash hand t2943 period 7 left 36
+RSQGN flash hand t2950 period 6 left 29
+RSQGN flash hand t2956 period 5 left 23
+RSQGN flash hand t2961 period 4 left 18
+RSQGN flash hand t2965 period 4 left 14
+RSQGN flash hand t2969 period 3 left 10
+RSQGN flash hand t2972 period 3 left 7
+RSQGN flash hand t2975 period 3 left 4
+T_F t2975 frames 6047
+RSQGN flash hand t2978 period 2 left 1
+RSQGN boom in hand p0 t2979 (cooked too long)
+TCASE 16 turn 300 0 0
+T_F t3010 frames 6119
+RSQGN pin out p0 t3013 by ring (hand 0)
+T_GO t3018 peak 3.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t3021: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3024: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3027: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3030: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3033: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3036: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3036 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3037 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3038 s20 pose[0.2170 1.3089 -0.2263 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3039: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3039 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.38 7.69 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_HP t3040 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3041 s23 pose[0.1904 1.3889 -0.0128 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3042: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_HP t3042 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.47 0.44 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t3043 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3044 s26 pose[0.1800 1.4200 0.0489 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3045: hand 0 trigger 1 alt 0, swing 2.90 m/s
+T_F t3045 frames 6191
+T_HP t3045 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -1.66 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3046 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3047 s29 pose[0.1800 1.4200 -0.1140 30.00 -0.00 0] btn 1 field(5.42 -3.24 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN squeeze t3048: hand 0 trigger 1 alt 1, swing 0.00 m/s
+T_HP t3048 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(7.07 -1.59 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3049 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(8.97 0.31 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3050 s32 pose[0.1800 1.4200 -0.3643 30.00 -0.00 0] btn 1 field(11.03 2.37 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN squeeze t3051: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3051 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(13.09 4.43 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t3051 at (0.0 -3600.0 -0.0) ang 45.00 hand(13.1 -3595.6 40.2) vel 0.00
+RSQGN release t3052: swing 3.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t3052 hand 0 thrown read 3.00 leave 9.18
+T_HP t3052 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(15.15 6.49 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t3053 hand 0 swing 2.99 m/s, leaves at 8.9 u/tic (9.17 m/s) from (15 -3592 40), fuse 105 of 105
+T_HP t3053 s35 pose[0.1800 1.4200 -0.5657 30.00 -0.00 0] btn 0 field(16.80 8.14 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN flash thrown t3053 period 16 left 104 at (21 -3585 40)
+T_HP t3054 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(17.93 9.27 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t3054 s36 RSQGN_Thrown speed 8.92 u/t = 9.18 m/s (less the run 9.18 m/s) elev -2.7 heading 0.0 at (21.1 -3585.4 39.6)
+T_HP t3055 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(18.55 9.89 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3056 s38 pose[0.1801 1.4196 -0.5989 30.00 -0.00 0] btn 0 field(18.75 10.10 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3057 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(18.73 10.07 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t3058 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(18.66 9.98 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_LAND t3069 floor after 15 tics at (115.5 -3490.9 -0.0) dist 4.67 m (ahead 4.67 m)
+RSQGN flash thrown t3069 period 14 left 88 at (118 -3488 3) resting
+T_F t3080 frames 6263
+RSQGN flash thrown t3083 period 12 left 74 at (151 -3456 3) resting
+RSQGN flash thrown t3095 period 10 left 62 at (160 -3446 -0) resting
+RSQGN flash thrown t3105 period 9 left 52 at (160 -3446 -0) resting
+RSQGN flash thrown t3114 period 8 left 43 at (160 -3446 -0) resting
+T_F t3115 frames 6335
+RSQGN flash thrown t3122 period 7 left 35 at (160 -3446 -0) resting
+RSQGN flash thrown t3129 period 6 left 28 at (160 -3446 -0) resting
+RSQGN flash thrown t3135 period 5 left 22 at (160 -3446 -0) resting
+RSQGN flash thrown t3140 period 4 left 17 at (160 -3446 -0) resting
+RSQGN flash thrown t3144 period 4 left 13 at (160 -3446 -0) resting
+RSQGN flash thrown t3148 period 3 left 9 at (160 -3446 -0) resting
+T_F t3150 frames 6407
+RSQGN flash thrown t3151 period 3 left 6 at (160 -3446 -0) resting
+RSQGN flash thrown t3154 period 2 left 3 at (160 -3446 -0) resting
+RSQGN flash thrown t3156 period 2 left 1 at (160 -3446 -0) resting
+RSQGN boom thrown t3158 at (160 -3446 -0)
+T_F t3185 frames 6479
+TCASE 17 turn 400 0 0
+RSQGN pin out p0 t3193 by ring (hand 0)
+T_GO t3198 peak 4.00 dir 0 mode 0 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t3201: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3204: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3207: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3210: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3213: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3216: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3216 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3217 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3218 s20 pose[0.2170 1.3089 -0.2134 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3219: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3219 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.38 7.26 -3.91) ang 90.00 pos(0.0 -3600.0)
+T_F t3220 frames 6551
+T_HP t3220 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3221 s23 pose[0.1904 1.3889 0.1157 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3222: hand 0 trigger 1 alt 0, swing 4.29 m/s
+T_HP t3222 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.47 -3.93 -1.65) ang 90.00 pos(0.0 -3600.0)
+T_HP t3223 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3224 s26 pose[0.1800 1.4200 0.2151 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3225: hand 0 trigger 1 alt 0, swing 4.29 m/s
+T_HP t3225 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -7.31 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3226 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3227 s29 pose[0.1800 1.4200 -0.0020 30.00 -0.00 0] btn 1 field(2.18 -6.48 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN squeeze t3228: hand 0 trigger 1 alt 1, swing 0.00 m/s
+T_HP t3228 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(4.38 -4.28 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3229 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.90 -1.75 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3230 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(9.65 1.00 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN squeeze t3231: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3231 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(12.40 3.74 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_REL t3231 at (0.0 -3600.0 -0.0) ang 45.00 hand(12.4 -3596.3 40.2) vel 0.00
+RSQGN release t3232: swing 4.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t3232 hand 0 thrown read 4.00 leave 12.24
+T_HP t3232 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(15.15 6.49 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t3233 hand 0 swing 4.00 m/s, leaves at 11.9 u/tic (12.23 m/s) from (15 -3592 40), fuse 105 of 105
+T_HP t3233 s35 pose[0.1800 1.4200 -0.6043 30.00 -0.00 0] btn 0 field(17.34 8.69 -0.77) ang 45.00 pos(0.0 -3600.0)
+RSQGN flash thrown t3233 period 16 left 104 at (23 -3583 40)
+T_HP t3234 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(18.86 10.20 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_LEAVE t3234 s36 RSQGN_Thrown speed 11.88 u/t = 12.24 m/s (less the run 12.24 m/s) elev -2.0 heading 0.0 at (23.1 -3583.3 39.6)
+T_HP t3235 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(19.68 11.03 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3236 s38 pose[0.1801 1.4196 -0.6487 30.00 -0.00 0] btn 0 field(19.95 11.30 -0.77) ang 45.00 pos(0.0 -3600.0)
+T_HP t3237 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(19.93 11.27 -0.78) ang 45.00 pos(0.0 -3600.0)
+T_HP t3238 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(19.84 11.16 -0.81) ang 45.00 pos(0.0 -3600.0)
+T_LAND t3249 floor after 15 tics at (149.2 -3457.3 -0.0) dist 6.07 m (ahead 6.07 m)
+RSQGN flash thrown t3249 period 14 left 88 at (153 -3454 3) resting
+T_F t3255 frames 6623
+RSQGN flash thrown t3263 period 12 left 74 at (196 -3410 3) resting
+RSQGN flash thrown t3275 period 10 left 62 at (209 -3398 -0) resting
+RSQGN flash thrown t3285 period 9 left 52 at (209 -3397 -0) resting
+T_F t3290 frames 6695
+RSQGN flash thrown t3294 period 8 left 43 at (209 -3397 -0) resting
+RSQGN flash thrown t3302 period 7 left 35 at (209 -3397 -0) resting
+RSQGN flash thrown t3309 period 6 left 28 at (209 -3397 -0) resting
+RSQGN flash thrown t3315 period 5 left 22 at (209 -3397 -0) resting
+RSQGN flash thrown t3320 period 4 left 17 at (209 -3397 -0) resting
+RSQGN flash thrown t3324 period 4 left 13 at (209 -3397 -0) resting
+T_F t3325 frames 6767
+RSQGN flash thrown t3328 period 3 left 9 at (209 -3397 -0) resting
+RSQGN flash thrown t3331 period 3 left 6 at (209 -3397 -0) resting
+RSQGN flash thrown t3334 period 2 left 3 at (209 -3397 -0) resting
+RSQGN flash thrown t3336 period 2 left 1 at (209 -3397 -0) resting
+RSQGN boom thrown t3338 at (209 -3397 -0)
+T_F t3360 frames 6839
+TCASE 18 late 200 0 1
+RSQGN pin out p0 t3373 by ring (hand 0)
+T_GO t3378 peak 2.00 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t3381: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3384: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3387: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3390: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3393: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t3395 frames 6911
+RSQGN squeeze t3396: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3396 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3397 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3398 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3399: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3399 s21 pose[0.2096 1.3311 -0.2119 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3400 s22 pose[0.2000 1.3600 -0.1766 30.00 -0.00 0] btn 1 field(7.13 7.20 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3401 s23 pose[0.2000 1.3600 -0.1766 30.00 -0.00 0] btn 1 field(6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3402: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3402 s24 pose[0.1830 1.4111 -0.1140 30.00 -0.00 0] btn 1 field(6.80 6.00 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3403 s25 pose[0.1800 1.4200 -0.1031 30.00 -0.00 0] btn 1 field(6.22 3.88 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3404 s26 pose[0.1800 1.4200 -0.1031 30.00 -0.00 0] btn 1 field(6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3405: hand 0 trigger 1 alt 0, swing 1.45 m/s
+T_HP t3405 s27 pose[0.1800 1.4200 -0.1431 30.00 -0.00 0] btn 1 field(6.12 3.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3406 s28 pose[0.1800 1.4200 -0.1803 30.00 -0.00 0] btn 1 field(6.12 4.87 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3407 s29 pose[0.1800 1.4200 -0.1803 30.00 -0.00 0] btn 1 field(6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3408: hand 0 trigger 1 alt 0, swing 0.90 m/s
+T_HP t3408 s30 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3409 s31 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3410 s32 pose[0.1800 1.4200 -0.3357 30.00 -0.00 0] btn 1 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3411: hand 0 trigger 1 alt 0, swing 1.81 m/s
+T_HP t3411 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 11.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3411 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3588.6 40.2) vel 0.00
+RSQGN release t3412: swing 2.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t3412 hand 0 cooks read 2.00 leave 0.00
+T_HP t3412 s34 pose[0.1800 1.4200 -0.4957 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN spoon off p0 t3413: cooking (swing was 2.00 m/s)
+RSQGN flash hand t3413 period 16 left 105
+T_HP t3413 s35 pose[0.1800 1.4200 -0.4957 30.00 -0.00 0] btn 0 field(6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3414 s36 pose[0.1800 1.4200 -0.5443 30.00 -0.00 0] btn 0 field(6.12 16.85 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3415 s37 pose[0.1800 1.4200 -0.5500 30.00 -0.00 0] btn 0 field(6.12 18.51 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3416 s38 pose[0.1800 1.4200 -0.5500 30.00 -0.00 0] btn 0 field(6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3417 s39 pose[0.1805 1.4185 -0.5462 30.00 -0.00 0] btn 0 field(6.12 18.70 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3418 s40 pose[0.1811 1.4166 -0.5416 30.00 -0.00 0] btn 0 field(6.14 18.57 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_NONE t3426 nothing left the hand
+RSQGN flash hand t3429 period 14 left 89
+T_F t3430 frames 6983
+RSQGN flash hand t3443 period 12 left 75
+RSQGN flash hand t3455 period 10 left 63
+RSQGN flash hand t3465 period 9 left 53
+T_F t3465 frames 7055
+RSQGN flash hand t3474 period 8 left 44
+RSQGN flash hand t3482 period 7 left 36
+RSQGN flash hand t3489 period 6 left 29
+RSQGN flash hand t3495 period 5 left 23
+RSQGN flash hand t3500 period 4 left 18
+T_F t3500 frames 7127
+RSQGN flash hand t3504 period 4 left 14
+RSQGN flash hand t3508 period 3 left 10
+RSQGN flash hand t3511 period 3 left 7
+RSQGN flash hand t3514 period 3 left 4
+RSQGN flash hand t3517 period 2 left 1
+RSQGN boom in hand p0 t3518 (cooked too long)
+T_F t3535 frames 7199
+TCASE 19 late 300 0 1
+RSQGN pin out p0 t3553 by ring (hand 0)
+T_GO t3558 peak 3.00 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t3561: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3564: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3567: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3570: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t3570 frames 7271
+RSQGN squeeze t3573: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3576: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3576 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3577 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3578 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3579: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3579 s21 pose[0.2096 1.3311 -0.1670 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3580 s22 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(7.13 5.68 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3581 s23 pose[0.2000 1.3600 -0.0899 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3582: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3582 s24 pose[0.1830 1.4111 0.0466 30.00 -0.00 0] btn 1 field(6.80 3.06 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3583 s25 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.22 -1.58 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3584 s26 pose[0.1800 1.4200 0.0703 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3585: hand 0 trigger 1 alt 0, swing 2.57 m/s
+T_HP t3585 s27 pose[0.1800 1.4200 0.0103 30.00 -0.00 0] btn 1 field(6.12 -2.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3586 s28 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 -0.35 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3587 s29 pose[0.1800 1.4200 -0.0454 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3588: hand 0 trigger 1 alt 0, swing 1.35 m/s
+T_HP t3588 s30 pose[0.1800 1.4200 -0.1929 30.00 -0.00 0] btn 1 field(6.12 1.54 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3589 s31 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 6.56 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3590 s32 pose[0.1800 1.4200 -0.2786 30.00 -0.00 0] btn 1 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3591: hand 0 trigger 1 alt 0, swing 2.72 m/s
+T_HP t3591 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 9.47 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3591 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3590.5 40.2) vel 0.00
+RSQGN release t3592: swing 3.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t3592 hand 0 thrown read 3.00 leave 9.18
+T_HP t3592 s34 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t3593 hand 0 swing 2.99 m/s, leaves at 8.9 u/tic (9.17 m/s) from (5 -3584 40), fuse 105 of 105
+T_HP t3593 s35 pose[0.1800 1.4200 -0.5186 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t3593 period 16 left 104 at (5 -3575 40)
+T_HP t3594 s36 pose[0.1800 1.4200 -0.5914 30.00 -0.00 0] btn 0 field(6.12 17.63 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3594 s36 RSQGN_Thrown speed 8.92 u/t = 9.18 m/s (less the run 9.18 m/s) elev -2.7 heading 0.0 at (4.6 -3574.8 39.6)
+T_HP t3595 s37 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.11 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3596 s38 pose[0.1800 1.4200 -0.6000 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3597 s39 pose[0.1805 1.4185 -0.5955 30.00 -0.00 0] btn 0 field(6.12 20.40 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3598 s40 pose[0.1811 1.4166 -0.5902 30.00 -0.00 0] btn 0 field(6.14 20.25 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t3605 frames 7343
+T_LAND t3609 floor after 15 tics at (4.6 -3441.2 -0.0) dist 4.67 m (ahead 4.67 m)
+RSQGN flash thrown t3609 period 14 left 88 at (5 -3438 3) resting
+RSQGN flash thrown t3623 period 12 left 74 at (5 -3391 3) resting
+RSQGN flash thrown t3635 period 10 left 62 at (5 -3378 -0) resting
+T_F t3640 frames 7415
+RSQGN flash thrown t3645 period 9 left 52 at (5 -3378 -0) resting
+RSQGN flash thrown t3654 period 8 left 43 at (5 -3378 -0) resting
+RSQGN flash thrown t3662 period 7 left 35 at (5 -3378 -0) resting
+RSQGN flash thrown t3669 period 6 left 28 at (5 -3378 -0) resting
+T_F t3675 frames 7487
+RSQGN flash thrown t3675 period 5 left 22 at (5 -3378 -0) resting
+RSQGN flash thrown t3680 period 4 left 17 at (5 -3378 -0) resting
+RSQGN flash thrown t3684 period 4 left 13 at (5 -3378 -0) resting
+RSQGN flash thrown t3688 period 3 left 9 at (5 -3378 -0) resting
+RSQGN flash thrown t3691 period 3 left 6 at (5 -3378 -0) resting
+RSQGN flash thrown t3694 period 2 left 3 at (5 -3378 -0) resting
+RSQGN flash thrown t3696 period 2 left 1 at (5 -3378 -0) resting
+RSQGN boom thrown t3698 at (5 -3378 -0)
+T_F t3710 frames 7559
+TCASE 20 late 400 0 1
+RSQGN pin out p0 t3733 by ring (hand 0)
+T_GO t3738 peak 4.00 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+RSQGN squeeze t3741: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3744: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_F t3745 frames 7631
+RSQGN squeeze t3747: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3750: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3753: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3756: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3756 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3757 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3758 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3759: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3759 s21 pose[0.2096 1.3311 -0.1220 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3760 s22 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(7.13 4.15 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3761 s23 pose[0.2000 1.3600 -0.0031 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3762: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3762 s24 pose[0.1830 1.4111 0.2071 30.00 -0.00 0] btn 1 field(6.80 0.11 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3763 s25 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.22 -7.04 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3764 s26 pose[0.1800 1.4200 0.2437 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3765: hand 0 trigger 1 alt 0, swing 3.80 m/s
+T_HP t3765 s27 pose[0.1800 1.4200 0.1637 30.00 -0.00 0] btn 1 field(6.12 -8.29 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3766 s28 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -5.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3767 s29 pose[0.1800 1.4200 0.0894 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3768: hand 0 trigger 1 alt 0, swing 1.80 m/s
+T_HP t3768 s30 pose[0.1800 1.4200 -0.1071 30.00 -0.00 0] btn 1 field(6.12 -3.04 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3769 s31 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 3.64 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3770 s32 pose[0.1800 1.4200 -0.2214 30.00 -0.00 0] btn 1 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3771: hand 0 trigger 1 alt 0, swing 3.63 m/s
+T_HP t3771 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 7.53 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3771 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3592.5 40.2) vel 0.00
+RSQGN release t3772: swing 4.00 m/s (throws from 2.20)
+RSQTHROW RSQGN t3772 hand 0 thrown read 4.00 leave 12.24
+T_HP t3772 s34 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t3773 hand 0 swing 4.00 m/s, leaves at 11.9 u/tic (12.23 m/s) from (5 -3584 40), fuse 105 of 105
+T_HP t3773 s35 pose[0.1800 1.4200 -0.5414 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t3773 period 16 left 104 at (5 -3572 40)
+T_HP t3774 s36 pose[0.1800 1.4200 -0.6386 30.00 -0.00 0] btn 0 field(6.12 18.41 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3774 s36 RSQGN_Thrown speed 11.89 u/t = 12.24 m/s (less the run 12.24 m/s) elev -2.0 heading 0.0 at (4.6 -3571.9 39.6)
+T_HP t3775 s37 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 21.71 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3776 s38 pose[0.1800 1.4200 -0.6500 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3777 s39 pose[0.1805 1.4185 -0.6449 30.00 -0.00 0] btn 0 field(6.12 22.10 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3778 s40 pose[0.1811 1.4166 -0.6388 30.00 -0.00 0] btn 0 field(6.14 21.93 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_F t3780 frames 7703
+T_LAND t3789 floor after 15 tics at (4.6 -3393.7 -0.0) dist 6.07 m (ahead 6.07 m)
+RSQGN flash thrown t3789 period 14 left 88 at (5 -3389 3) resting
+RSQGN flash thrown t3803 period 12 left 74 at (5 -3327 3) resting
+T_F t3815 frames 7775
+RSQGN flash thrown t3815 period 10 left 62 at (5 -3309 -0) resting
+RSQGN flash thrown t3825 period 9 left 52 at (5 -3309 -0) resting
+RSQGN flash thrown t3834 period 8 left 43 at (5 -3309 -0) resting
+RSQGN flash thrown t3842 period 7 left 35 at (5 -3309 -0) resting
+RSQGN flash thrown t3849 period 6 left 28 at (5 -3309 -0) resting
+T_F t3850 frames 7847
+RSQGN flash thrown t3855 period 5 left 22 at (5 -3309 -0) resting
+RSQGN flash thrown t3860 period 4 left 17 at (5 -3309 -0) resting
+RSQGN flash thrown t3864 period 4 left 13 at (5 -3309 -0) resting
+RSQGN flash thrown t3868 period 3 left 9 at (5 -3309 -0) resting
+RSQGN flash thrown t3871 period 3 left 6 at (5 -3309 -0) resting
+RSQGN flash thrown t3874 period 2 left 3 at (5 -3309 -0) resting
+RSQGN flash thrown t3876 period 2 left 1 at (5 -3309 -0) resting
+RSQGN boom thrown t3878 at (5 -3309 -0)
+T_F t3885 frames 7919
+TCASE 21 late 550 0 1
+RSQGN pin out p0 t3913 by ring (hand 0)
+T_GO t3918 peak 5.50 dir 0 mode 1 hand 0 btn 1 at (0 -3600 -0) ang 90.0 vel 0.00
+T_F t3920 frames 7991
+RSQGN squeeze t3921: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3924: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3927: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3930: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3933: hand 0 trigger 1 alt 0, swing 0.00 m/s
+RSQGN squeeze t3936: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3936 s18 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3937 s19 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3938 s20 pose[0.2200 1.3000 -0.2500 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3939: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3939 s21 pose[0.2096 1.3311 -0.0546 30.00 -0.00 0] btn 1 field(7.48 8.50 -4.17) ang 90.00 pos(0.0 -3600.0)
+T_HP t3940 s22 pose[0.2000 1.3600 0.1269 30.00 -0.00 0] btn 1 field(7.13 1.86 -3.29) ang 90.00 pos(0.0 -3600.0)
+T_HP t3941 s23 pose[0.2000 1.3600 0.1269 30.00 -0.00 0] btn 1 field(6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3942: hand 0 trigger 1 alt 0, swing 0.00 m/s
+T_HP t3942 s24 pose[0.1830 1.4111 0.4480 30.00 -0.00 0] btn 1 field(6.80 -4.31 -2.47) ang 90.00 pos(0.0 -3600.0)
+T_HP t3943 s25 pose[0.1800 1.4200 0.5039 30.00 -0.00 0] btn 1 field(6.22 -15.23 -1.02) ang 90.00 pos(0.0 -3600.0)
+T_HP t3944 s26 pose[0.1800 1.4200 0.5039 30.00 -0.00 0] btn 1 field(6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3945: hand 0 trigger 1 alt 0, swing 5.70 m/s
+T_HP t3945 s27 pose[0.1800 1.4200 0.3939 30.00 -0.00 0] btn 1 field(6.12 -17.13 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3946 s28 pose[0.1800 1.4200 0.2917 30.00 -0.00 0] btn 1 field(6.12 -13.39 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3947 s29 pose[0.1800 1.4200 0.2917 30.00 -0.00 0] btn 1 field(6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3948: hand 0 trigger 1 alt 0, swing 2.48 m/s
+T_HP t3948 s30 pose[0.1800 1.4200 0.0214 30.00 -0.00 0] btn 1 field(6.12 -9.92 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3949 s31 pose[0.1800 1.4200 -0.1357 30.00 -0.00 0] btn 1 field(6.12 -0.73 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3950 s32 pose[0.1800 1.4200 -0.1357 30.00 -0.00 0] btn 1 field(6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN squeeze t3951: hand 0 trigger 1 alt 0, swing 4.99 m/s
+T_HP t3951 s33 pose[0.1800 1.4200 -0.4500 30.00 -0.00 0] btn 0 field(6.12 4.61 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_REL t3951 at (0.0 -3600.0 -0.0) ang 90.00 hand(6.1 -3595.4 40.2) vel 0.00
+RSQGN release t3952: swing 5.50 m/s (throws from 2.20)
+RSQTHROW RSQGN t3952 hand 0 thrown read 5.50 leave 16.83
+T_HP t3952 s34 pose[0.1800 1.4200 -0.5757 30.00 -0.00 0] btn 0 field(6.12 15.30 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN thrown p0 t3953 hand 0 swing 5.50 m/s, leaves at 16.3 u/tic (16.82 m/s) from (5 -3584 40), fuse 105 of 105
+T_HP t3953 s35 pose[0.1800 1.4200 -0.5757 30.00 -0.00 0] btn 0 field(6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+RSQGN flash thrown t3953 period 16 left 104 at (5 -3567 40)
+T_HP t3954 s36 pose[0.1800 1.4200 -0.7093 30.00 -0.00 0] btn 0 field(6.12 19.57 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_LEAVE t3954 s36 RSQGN_Thrown speed 16.34 u/t = 16.83 m/s (less the run 16.83 m/s) elev -1.5 heading 0.0 at (4.6 -3567.4 39.6)
+T_F t3955 frames 8063
+T_HP t3955 s37 pose[0.1800 1.4200 -0.7250 30.00 -0.00 0] btn 0 field(6.12 24.12 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3956 s38 pose[0.1800 1.4200 -0.7250 30.00 -0.00 0] btn 0 field(6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3957 s39 pose[0.1805 1.4185 -0.7189 30.00 -0.00 0] btn 0 field(6.12 24.65 -0.77) ang 90.00 pos(0.0 -3600.0)
+T_HP t3958 s40 pose[0.1811 1.4166 -0.7117 30.00 -0.00 0] btn 0 field(6.14 24.44 -0.81) ang 90.00 pos(0.0 -3600.0)
+T_LAND t3969 floor after 15 tics at (4.6 -3322.3 -0.0) dist 8.17 m (ahead 8.17 m)
+RSQGN flash thrown t3969 period 14 left 88 at (5 -3316 3) resting
+RSQGN flash thrown t3983 period 12 left 74 at (5 -3231 3) resting
+T_F t3990 frames 8135
+RSQGN flash thrown t3995 period 10 left 62 at (5 -3206 -0) resting
+RSQGN flash thrown t4005 period 9 left 52 at (5 -3206 -0) resting
+RSQGN flash thrown t4014 period 8 left 43 at (5 -3206 -0) resting
+RSQGN flash thrown t4022 period 7 left 35 at (5 -3206 -0) resting
+T_F t4025 frames 8207
+RSQGN flash thrown t4029 period 6 left 28 at (5 -3206 -0) resting
+RSQGN flash thrown t4035 period 5 left 22 at (5 -3206 -0) resting
+RSQGN flash thrown t4040 period 4 left 17 at (5 -3206 -0) resting
+RSQGN flash thrown t4044 period 4 left 13 at (5 -3206 -0) resting
+RSQGN flash thrown t4048 period 3 left 9 at (5 -3206 -0) resting
+RSQGN flash thrown t4051 period 3 left 6 at (5 -3206 -0) resting
+RSQGN flash thrown t4054 period 2 left 3 at (5 -3206 -0) resting
+RSQGN flash thrown t4056 period 2 left 1 at (5 -3206 -0) resting
+RSQGN boom thrown t4058 at (5 -3206 -0)
+T_F t4060 frames 8279
+TEND

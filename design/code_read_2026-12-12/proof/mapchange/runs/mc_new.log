@@ -1,0 +1,884 @@
+Log started: 2026-12-12 12:04:20
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /mnt/user-data/uploads/DOOMWork/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3, 22264 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bddmmaps.wad, 130 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdhordemodemaps.wad, 65 lumps
+adding /mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3:bdpsxmaps.wad, 42 lumps
+adding /home/claude/proof/new/RSQ_Melee.pk3, 323 lumps
+adding /home/claude/proof/new/RSQ_Saber.pk3, 10569 lumps
+adding /home/claude/proof/new/RSQ_Miniboss.pk3, 1135 lumps
+adding /home/claude/proof/new/RSQ_Monsters.pk3, 21663 lumps
+adding /home/claude/proof/mapchange/mcp_probe.pk3, 2 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+  Family 6, Model 173, Stepping 1
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 205:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/gore/limbs.dec" line 6164:
+Bad hex number: Al
+Attempt to get invalid state BBled1 from actor AlienBloodSplasher.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Flash from actor BrutalWeapon.
+Attempt to get invalid state Missile from actor BDMummy.
+Attempt to get invalid state Crush from actor Actor.
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/eeevilll.dec" line 2213:
+Tried to define class 'Deh_Actor_153' more than once. Renaming class to 'Deh_Actor_153@1.00_brutal22test6.pk3@actors/enemies/wcs/eeevilll.dec'
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 134:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 603:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 664:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 723:
+Bad hex number: Al
+Script warning, "1.00_brutal22test6.pk3:actors/enemies/wcs/aaliens.dec" line 839:
+Bad hex number: Al
+Attempt to get invalid state Missile from actor BrutalNightmareDemon.
+Script warning, "RSQ_Miniboss.pk3:zscript/champions/baseclass.txt" line 193:
+Accessing deprecated member variable bMISSILEMORE - deprecated since 4.13.0, Use missilechancemult property instead
+Script warning, "RSQ_Miniboss.pk3:zscript/champions/baseclass.txt" line 194:
+Accessing deprecated member variable bMISSILEEVENMORE - deprecated since 4.13.0, Use missilechancemult property instead
+10 warnings while parsing scripts
+Undefined drop item class NormalWeaponStarter referenced from actor Doomer
+script parsing took 1546.95 ms
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+DistX in slider decal Drops is unsupported
+M_Init: Init menus.
+P_Init: Init Playloop state.
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - Entryway
+
+MCP loaded map MAP01 t0 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady -99999 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+QZSND 0 Rifle/Select ch 5 vol 1.00 src BDoomer
+MCP tick map MAP01 t0 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+
+----------------------------------------
+TIP 11: The demon morphing sphere lets you turn into a big ol' scary demon! Rip and tear your brethen with sharp claws and prejudice!
+----------------------------------------
+QZSND 7 ubqs/on ch 5 vol 1.00 src BDoomer
+MCP tick map MAP01 t10 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+QZSND 11 ubqs/hum ch 4 vol 0.45 src UBQS_Hummer
+QZSND 13 ubqs/swing ch 4 vol 0.84 src UBQS_Swish
+QZSND 15 Melee/SwingStrong ch 1 vol 1.00 src BDoomer
+MARK start
+MCP t20 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t20 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t20 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t20 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t20 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t20 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t20 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t20 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t20 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+19 monsters killed
+MCP ask map MAP01 t20 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+rsqml: not a shove, 7.46 m/s: drawn back (t20)
+MCP tick map MAP01 t20 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+QZSND 20 BLOOOD ch 0 vol 1.00 src XDeathArm1
+QZSND 20 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 21 imp/death ch 2 vol 1.00 src Imp
+QZSND 21 imp/death ch 2 vol 1.00 src Imp
+QZSND 21 BLOOOD ch 0 vol 1.00 src XDeathImpArm
+QZSND 21 imp/death ch 2 vol 1.00 src Imp
+QZSND 21 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 21 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 22 BLOOOD ch 2 vol 1.00 src XDeathArm1
+QZSND 23 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 24 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 25 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 25 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 25 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 26 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 26 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 27 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 28 Rifle/Reload2 ch 5 vol 1.00 src BDoomer
+QZSND 28 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 28 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 28 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 28 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 28 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 28 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 28 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 28 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 29 imp/death ch 2 vol 1.00 src Imp
+QZSND 29 imp/death ch 2 vol 1.00 src Imp
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 29 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+MCP tick map MAP01 t30 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+QZSND 30 imp/death ch 2 vol 1.00 src Imp
+QZSND 30 imp/death ch 2 vol 1.00 src Imp
+QZSND 31 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 31 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 31 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 31 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 31 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 31 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 32 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 32 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 32 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 32 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 33 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 33 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 33 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 33 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+QZSND 36 BLOOOD ch 2 vol 1.00 src XDeathArm1
+MCP tick map MAP01 t40 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP t46 DAMAGED BootSmearerRed by None (source None): 1000 LookForPlayer, health now 0
+MCP t46 DAMAGED BootSmearerRed by None (source None): 1000 LookForPlayer, health now 0
+MCP tick map MAP01 t50 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+QZSND 57 Rifle/Bolt1 ch 5 vol 1.00 src BDoomer
+MCP tick map MAP01 t60 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+QZSND 61 Rifle/Bolt2 ch 5 vol 1.00 src BDoomer
+QZSND 63 BLOOOD ch 2 vol 1.00 src XDeathImpArm
+QZSND 64 BLOOOD ch 2 vol 1.00 src XDeathImpArm
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t70: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+MCP tick map MAP01 t70 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t80 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t90 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t100 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP tick map MAP01 t110 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t120 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t130 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t140: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+MCP tick map MAP01 t140 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t150 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t160 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t170 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP tick map MAP01 t180 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t190 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MCP tick map MAP01 t200 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t210: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP tick map MAP01 t250 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t280: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t350: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t420: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t490: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+MCP tick map MAP01 t500 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t560: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t630: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t700: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP tick map MAP01 t750 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t770: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t840: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t910: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t980: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+MCP tick map MAP01 t1000 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1050: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1120: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1190: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP tick map MAP01 t1250 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1260: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1330: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1400: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1470: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+MCP tick map MAP01 t1500 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1540: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1610: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1680: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1750: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+MCP tick map MAP01 t1750 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1820: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1890: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t1960: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP tick map MAP01 t2000 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready Rifle
+MARK map01_late
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+MCP t2020 DAMAGED BootSmearerRed by None (source None): 1000000 Massacre, health now -999000
+15 monsters killed
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t2030: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+QZSND 2031 ubqs/on ch 1 vol 1.00 src BDoomer
+QZSND 2035 ubqs/hum ch 4 vol 0.45 src UBQS_Hummer
+MARK push1
+MCP ask map MAP01 t2065 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready UBQS_Saber
+QZSND 2065 ubqs/push ch 0 vol 1.00 src BDoomer
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP ask map MAP01 t2079 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 2117 (blocked 1) | comebackLeft 0 mult 1.00 | burn 0 hp 100 | ready UBQS_Saber
+MCP t2079 glove given
+QZSND 2079 ubqs/off ch 1 vol 1.00 src BDoomer
+RSQML punch R t2091 0.00 m/s armed 0 approach 0.00 m in 0
+RSQML punch R t2092 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2093 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2094 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2095 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2096 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2097 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2098 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2099 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2100 0.00 m/s armed 1 approach 0.00 m in 0
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+RSQMB director t2100: intensity 0.00 (damage 0, 0 after you, health 100) coasting
+RSQML punch R t2101 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2102 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2103 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2104 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2105 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2106 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2107 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2108 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2109 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2110 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2111 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2112 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2113 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2114 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2115 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2116 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2117 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2118 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2119 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2120 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2121 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2122 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2123 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2124 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2125 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2126 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2127 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2128 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2129 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2130 0.00 m/s armed 1 approach 0.00 m in 0
+MARK comeback
+RSQML punch R t2131 0.00 m/s armed 1 approach 0.00 m in 0
+RSQMB power t2132: player 0 test: damage x1.50 for 10 s (colour x1.00)
+RSQML punch R t2132 0.00 m/s armed 1 approach 0.00 m in 0
+MCP ask map MAP01 t2133 | melee R lastHit -1000 armed 1 (rearm blocked 0) | force pushReady 2117 (blocked 0) | comebackLeft 349 mult 1.50 | burn 0 hp 100 | ready RSQ_Glove
+MCP t2133 target RifleZombie at 40
+RSQML punch R t2133 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2134 0.00 m/s armed 1 approach 0.00 m in 0
+MARK ignite
+RSQML punch R t2135 0.00 m/s armed 1 approach 0.00 m in 0
+RSQMB start fight card: off-hand inside check HELD, SHOWN GREY, meter 0%
+RSQMB start fight card: on the off hand (UBQS_SaberOff), card 0, mirrored, turn 1, alpha 1.00
+MCP ignited map MAP01 t2136 | melee R lastHit -1000 armed 1 (rearm blocked 0) | force pushReady 2117 (blocked 0) | comebackLeft 346 mult 1.50 | burn 1 hp 100 | ready RSQ_Glove
+RSQML punch R t2136 0.00 m/s armed 1 approach 0.00 m in 0
+MARK punch1
+RSQML punch R t2137 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2138 3.60 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t2139 3.60 m/s armed 1 approach 0.10 m in 1
+QZSND 2139 rsqml/swing ch 0 vol 1.00 src BDoomer
+RSQML sound t2139: swing (main hand)
+RSQML punch R swing 3.60 m/s avg -> nothing
+RSQMB pulse check: main hand 2 -> 0, the inside of the wrist is not turned to your eyes (face 77 >= 60); the inside of the wrist face 77 of 60, gaze 38 of 50 degrees (t2139)
+RSQML punch R t2140 3.35 m/s armed 1 approach 0.21 m in 2
+RSQML punch R swing 3.52 m/s avg -> nothing
+QZSND 2140 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t2140 DAMAGED BDoomer by None (source None): 2 Fire, health now 98
+RSQML punch R t2141 3.60 m/s armed 1 approach 0.30 m in 3
+RSQML punch R swing 3.54 m/s avg -> RifleZombie
+RSQML punch lands: jab, 3.54 m/s, path 0.00 0.40 0.00 m
+MCP t2141 DAMAGED RifleZombie by RSQ_Glove (source BDoomer): 27 Melee, health now 973
+RSQML punch by RSQ_Glove: 13 damage
+QZSND 2141 rsqml/jab1 ch 0 vol 1.00 src BDoomer
+RSQML sound t2141: jab1 at pitch 1.012
+MCP t2141 target RifleZombie health 1000 -> 973
+QZSND 2141 misc/xdeath5 ch 4 vol 1.00 src Brutal_Blood
+MARK exit
+RSQML punch R t2142 3.35 m/s armed 0 approach 0.00 m in 0
+MCP ask map MAP01 t2143 | melee R lastHit 2141 armed 0 (rearm blocked 1) | force pushReady 2117 (blocked 0) | comebackLeft 339 mult 1.50 | burn 1 hp 98 | ready RSQ_Glove
+MCP exit map MAP01 t2143 | melee R lastHit 2141 armed 0 (rearm blocked 1) | force pushReady 2117 (blocked 0) | comebackLeft 339 mult 1.50 | burn 1 hp 98 | ready RSQ_Glove
+RSQML punch R t2143 0.00 m/s armed 0 approach 0.00 m in 0
+
+----------------------------------------
+
+MAP02 - Underhalls
+
+MCP loaded map MAP02 t0 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 338 mult 1.50 | burn 1 hp 98 | ready RSQ_Glove
+RSQMB director t0: intensity 0.00 (damage 0, 0 after you, health 98) coasting
+MCP tick map MAP02 t0 | melee R lastHit -1000 armed 0 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 338 mult 1.50 | burn 1 hp 98 | ready RSQ_Glove
+QZSND 2144 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t0 DAMAGED BDoomer by None (source None): 2 Fire, health now 96
+
+----------------------------------------
+TIP 5: Kick a fodder enemy down and press Joy1 or Pad_A on them without a berserk to perform a first person execution - you'll get some health out of it, but you're vulnerable while doing so!
+----------------------------------------
+MARK map02
+RSQML punch R t1 0.00 m/s armed 0 approach 0.00 m in 0
+RSQMB LegenDoom Lite t1: 64 choosers (LDLegendaryMonsterChooserHard)
+RSQML punch R t2 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t3 0.00 m/s armed 1 approach 0.00 m in 0
+RSQMB rank: map MAP02 is 2 of 30 in its set (the WAD's map order), ceiling Blue(3), window from Common(1)
+QZSND 2147 BDWFALL2 ch 0 vol 1.00 src BDECWaterfallIndoor
+QZSND 2147 BDWFALL2 ch 0 vol 1.00 src BDECWaterfallIndoor
+QZSND 2147 BDWFALL2 ch 0 vol 1.00 src BDECWaterfallIndoor
+MARK punch2
+RSQML punch R t4 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t5 0.00 m/s armed 1 approach 0.00 m in 0
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999880
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED BullDemon by None (source None): 1000000 Massacre, health now -999800
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathDemonArm
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED Imp by None (source None): 1000000 Massacre, health now -999920
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999880
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999880
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED RifleZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED ShotgunGuy1 by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED SMGGuy by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED SMGGuy by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED SMGGuy by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+MCP t6 DAMAGED PistolZombie by None (source None): 1000000 Massacre, health now -999960
+70 monsters killed
+MCP t6 target RifleZombie at 40
+RSQML punch R t6 28.71 m/s armed 1 approach 0.00 m in 0
+QZSND 2150 rsqml/swing ch 0 vol 1.00 src BDoomer
+RSQML sound t6: swing (main hand)
+RSQML punch R swing 28.71 m/s avg -> nothing
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2150 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2150 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 BLOOOD ch 0 vol 1.00 src XDeathArm1
+QZSND 2150 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src SMGGuy
+QZSND 2150 shotgunguy/death ch 2 vol 1.00 src SMGGuy
+Game saved.
+QZSND 2151 imp/death ch 2 vol 1.00 src Imp
+QZSND 2151 imp/death ch 2 vol 1.00 src Imp
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2151 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2151 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2151 imp/death ch 2 vol 1.00 src Imp
+QZSND 2151 imp/death ch 2 vol 1.00 src Imp
+QZSND 2151 imp/death ch 2 vol 1.00 src Imp
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2151 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2151 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src ShotgunGuy1
+QZSND 2151 BLOOOD ch 0 vol 1.00 src XDeathArm1
+QZSND 2151 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2151 shotgunguy/death ch 2 vol 1.00 src SMGGuy
+QZSND 2151 BLOOOD ch 0 vol 1.00 src XDeathArm2
+QZSND 2151 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2152 BLOOOD ch 2 vol 1.00 src XDeathDemonArm
+RSQML punch R t9 0.00 m/s armed 1 approach 0.82 m in 1
+QZSND 2153 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2153 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2153 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2153 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2153 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2153 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2153 BLOOOD ch 2 vol 1.00 src XDeathArm2
+RSQML punch R t10 0.00 m/s armed 1 approach 0.00 m in 0
+RSQMB miniboss fight scan: 1 types [RifleZombie 40], 1 spots, 1 exits
+RSQMB meter fills from: kills, chains, time (chosen Both; Score absent, Gun Bonsai VR absent)
+MCP tick map MAP02 t10 | melee R lastHit -1000 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 328 mult 1.50 | burn 1 hp 96 | ready RSQ_Glove
+QZSND 2154 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t10 DAMAGED BDoomer by None (source None): 2 Fire, health now 94
+QZSND 2154 ubqs/hum ch 4 vol 0.45 src UBQS_Hummer
+QZSND 2154 demon/death ch 2 vol 1.00 src BullDemon
+QZSND 2154 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2154 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2154 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t11 0.00 m/s armed 1 approach 0.00 m in 0
+QZSND 2155 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2155 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2155 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2155 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2155 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t12 0.00 m/s armed 1 approach 0.00 m in 0
+QZSND 2156 BLOOOD ch 2 vol 1.00 src XDeathDemonArm
+QZSND 2156 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2156 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2156 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2156 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t13 3.60 m/s armed 1 approach 0.00 m in 0
+QZSND 2157 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2157 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2157 BLOOOD ch 2 vol 1.00 src XDeathArm1
+QZSND 2157 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2157 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2157 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2157 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t14 3.60 m/s armed 1 approach 0.10 m in 1
+QZSND 2158 rsqml/swing ch 0 vol 1.00 src BDoomer
+RSQML sound t14: swing (main hand)
+RSQML punch R swing 3.60 m/s avg -> nothing
+QZSND 2158 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2158 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2158 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2158 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2158 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2158 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2158 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2158 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t15 3.35 m/s armed 1 approach 0.21 m in 2
+RSQML punch R swing 3.52 m/s avg -> nothing
+QZSND 2159 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2159 imp/death ch 2 vol 1.00 src Imp
+QZSND 2159 imp/death ch 2 vol 1.00 src Imp
+QZSND 2159 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2159 grunt/death ch 2 vol 1.00 src RifleZombie
+QZSND 2159 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2159 grunt/death ch 2 vol 1.00 src PistolZombie
+QZSND 2159 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2159 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2159 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2159 BLOOOD ch 2 vol 1.00 src XDeathArm1
+RSQML punch R t16 3.60 m/s armed 1 approach 0.30 m in 3
+RSQML punch R swing 3.54 m/s avg -> RifleZombie
+RSQML punch lands: jab, 3.54 m/s, path 0.00 -0.40 0.00 m
+MCP t16 DAMAGED RifleZombie by RSQ_Glove (source BDoomer): 27 Melee, health now 973
+RSQML punch by RSQ_Glove: 13 damage
+QZSND 2160 rsqml/jab2 ch 0 vol 1.00 src BDoomer
+RSQML sound t16: jab2 at pitch 1.043
+MCP t16 target RifleZombie health 1000 -> 973
+QZSND 2160 imp/death ch 2 vol 1.00 src Imp
+QZSND 2160 imp/death ch 2 vol 1.00 src Imp
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2160 misc/xdeath5 ch 4 vol 1.00 src Brutal_Blood
+RSQML punch R t17 3.35 m/s armed 0 approach 0.00 m in 0
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2161 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t18 0.00 m/s armed 0 approach 0.00 m in 0
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2162 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t19 0.00 m/s armed 0 approach 0.00 m in 0
+QZSND 2163 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2163 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2163 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2163 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2163 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2163 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+RSQML punch R t20 0.00 m/s armed 0 approach 0.00 m in 0
+MCP tick map MAP02 t20 | melee R lastHit 16 armed 0 (rearm blocked 1) | force pushReady 0 (blocked 0) | comebackLeft 318 mult 1.50 | burn 1 hp 94 | ready RSQ_Glove
+QZSND 2164 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t20 DAMAGED BDoomer by None (source None): 2 Fire, health now 92
+QZSND 2164 BLOOOD ch 2 vol 1.00 src XDeathArm2
+RSQML punch R t21 0.00 m/s armed 0 approach 0.00 m in 0
+QZSND 2165 BLOOOD ch 2 vol 1.00 src XDeathArm2
+RSQML punch R t22 0.00 m/s armed 0 approach 0.00 m in 0
+QZSND 2166 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2166 BLOOOD ch 2 vol 1.00 src XDeathArm2
+RSQML punch R t23 0.00 m/s armed 1 approach 0.00 m in 0
+QZSND 2167 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2167 BLOOOD ch 2 vol 1.00 src XDeathArm2
+RSQML punch R t24 17.50 m/s armed 1 approach 0.00 m in 0
+RSQML punch R swing 17.50 m/s avg -> RifleZombie
+QZSND 2168 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2168 world/watersplash ch 3 vol 1.00 src WaterSplashBase2
+RSQML punch R t25 0.00 m/s armed 1 approach 0.50 m in 1
+RSQML punch R t26 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t27 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t28 0.00 m/s armed 1 approach 0.00 m in 0
+QZSND 2172 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2172 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2172 BLOOOD ch 2 vol 1.00 src XDeathArm2
+QZSND 2172 world/watersplash ch 3 vol 1.00 src WaterSplashBase2
+RSQML punch R t29 0.00 m/s armed 1 approach 0.00 m in 0
+QZSND 2173 BLOOOD ch 2 vol 1.00 src XDeathArm1
+RSQML punch R t30 0.00 m/s armed 1 approach 0.00 m in 0
+MCP tick map MAP02 t30 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 308 mult 1.50 | burn 1 hp 92 | ready RSQ_Glove
+QZSND 2174 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t30 DAMAGED BDoomer by None (source None): 2 Fire, health now 90
+QZSND 2174 BLOOOD ch 2 vol 1.00 src XDeathArm1
+QZSND 2174 world/watersplash ch 3 vol 1.00 src WaterSplashBase2
+RSQML punch R t31 0.00 m/s armed 1 approach 0.00 m in 0
+RSQML punch R t32 0.00 m/s armed 1 approach 0.00 m in 0
+MCP t32 DAMAGED BootSmearerRed by None (source None): 1000 LookForPlayer, health now 0
+MCP t32 DAMAGED BootSmearerRed by None (source None): 1000 LookForPlayer, health now 0
+MCP t32 DAMAGED BootSmearerRed by None (source None): 1000 LookForPlayer, health now 0
+RSQML punch R t33 0.00 m/s armed 1 approach 0.00 m in 0
+QZSND 2177 BLOOOD ch 2 vol 1.00 src XDeathArm1
+QZSND 2177 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+QZSND 2177 blooddrop2 ch 4 vol 1.00 src Brutal_FlyingBlood
+MCP ask map MAP02 t34 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 304 mult 1.50 | burn 1 hp 90 | ready RSQ_Glove
+QZSND 2178 world/watersplash ch 3 vol 1.00 src WaterSplashBase2
+RSQMB start fight card: off-hand inside check no, not shown, meter 0%
+QZSND 2179 world/watersplash ch 3 vol 1.00 src WaterSplashBase2
+MCP tick map MAP02 t40 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 298 mult 1.50 | burn 1 hp 90 | ready UBQS_Saber
+QZSND 2184 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t40 DAMAGED BDoomer by None (source None): 2 Fire, health now 88
+QZSND 2185 ubqs/on ch 1 vol 1.00 src BDoomer
+QZSND 2188 world/watersplash ch 3 vol 1.00 src WaterSplashBase2
+QZSND 2189 ubqs/hum ch 4 vol 0.45 src UBQS_Hummer
+MCP tick map MAP02 t50 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 288 mult 1.50 | burn 1 hp 88 | ready UBQS_Saber
+QZSND 2194 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t50 DAMAGED BDoomer by None (source None): 2 Fire, health now 86
+MCP tick map MAP02 t60 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 278 mult 1.50 | burn 1 hp 86 | ready UBQS_Saber
+QZSND 2204 *pain100 ch 2 vol 1.00 src BDoomer
+MCP t60 DAMAGED BDoomer by None (source None): 2 Fire, health now 84
+RSQMB start fight card: off-hand inside check no, not shown, meter 0%
+RSQMB director t70: intensity 0.10 (damage 12, 0 after you, health 84) coasting
+MCP tick map MAP02 t70 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 269 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MARK push2
+MCP ask map MAP02 t79 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 260 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP t79 target RifleZombie at 120
+MCP tick map MAP02 t80 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 0 (blocked 0) | comebackLeft 259 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+QZSND 2225 ubqs/push ch 0 vol 1.00 src BDoomer
+MCP t81 DAMAGED RifleZombie by ubqs_force (source BDoomer): 12 Saber, health now 988
+MCP t81 target RifleZombie health 1000 -> 988
+MCP tick map MAP02 t90 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 1) | comebackLeft 249 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP ask map MAP02 t95 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 1) | comebackLeft 244 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t100 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 1) | comebackLeft 239 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+RSQMB start fight card: off-hand inside check no, not shown, meter 0%
+MCP tick map MAP02 t110 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 1) | comebackLeft 229 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t120 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 1) | comebackLeft 219 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t130 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 1) | comebackLeft 209 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+RSQMB start fight card: off-hand inside check no, not shown, meter 0%
+RSQMB director t140: intensity 0.07 (damage 8, 0 after you, health 84) coasting
+MCP tick map MAP02 t140 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 199 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t150 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 189 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t160 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 179 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t170 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 169 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+RSQMB start fight card: off-hand inside check no, not shown, meter 0%
+MCP tick map MAP02 t180 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 159 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t190 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 149 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+MCP tick map MAP02 t200 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 139 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
+RSQMB start fight card: off-hand inside check no, not shown, meter 0%
+RSQMB director t210: intensity 0.05 (damage 6, 0 after you, health 84) coasting
+MARK end
+MCP ask map MAP02 t215 | melee R lastHit 16 armed 1 (rearm blocked 0) | force pushReady 133 (blocked 0) | comebackLeft 124 mult 1.50 | burn 0 hp 84 | ready UBQS_Saber
