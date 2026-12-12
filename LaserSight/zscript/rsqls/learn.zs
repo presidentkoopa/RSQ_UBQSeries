@@ -139,6 +139,11 @@ class RSQLS_Learn : StaticEventHandler
 		bool off = (e.AttackLineFlags & LAF_ISOFFHAND) != 0;
 		// A MELEE LINE (a kick, a punch, a bash) is not the gun's shot, and nor is a hitscan fired with that hand's trigger up.
 		if ((e.AttackLineFlags & LAF_ISMELEEATTACK) || !Triggered(off ? 1 : 0)) return false;
+		// 2026-12-12 code read: the weapon packs' RSQ_Muzzle cancels each main-hand shot and fires it again with
+		// LAF_ABSPOSITION and the gun's bore (about 3.85 / 3.36 degrees) added, and that re-fire came through here too.
+		// Half the samples carried the bore, so the Spread Ring could never be under ~4 degrees on an accurate gun.
+		// The original shot is still seen (this is a static handler, run before the level's), so the re-fire is skipped.
+		if (e.AttackLineFlags & LAF_ABSPOSITION) return false;
 		Weapon w = off ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
 		if (!w) return false;
 		double dA = abs(Actor.DeltaAngle(pmo.angle, e.AttackAngle));

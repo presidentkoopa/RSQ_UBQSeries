@@ -38,7 +38,10 @@ class RSQLS_Beams : StaticEventHandler
 {
 	const LAYER_MAIN = 2140;
 	const LAYER_OFF = 1000140;
-	const TINTS = 32;
+	// 2026-12-12 code read: was 32. With Cycle Colours on the two hands walk 36 hues half a turn apart (more keys still
+	// with the light-stepped brightness), so a 32-slot FIFO missed on every hue step and rebuilt a 254-entry table each
+	// time. 128 holds a full cycle for both hands.
+	const TINTS = 128;
 	// (Laser: PC VR, the whiter core inside a halo rod on its own layer, switched off 2026-11-12 for the sprite-frame cap,
 	// went from the code 2026-12-07 with its texture and MODELDEF block.)
 
@@ -57,6 +60,14 @@ class RSQLS_Beams : StaticEventHandler
 	private int tKey[TINTS], tFade[TINTS];
 	private TranslationID tId[TINTS];
 	private int tN, tNext;
+
+	// 2026-12-12 code read: the cached ids are slot numbers in the engine's scripted translation list, and a loaded
+	// savegame puts its own tables back over those slots, so a kept id could draw the beam in the save's colour or fade.
+	// Forget them on a save load; the next miss stores the table again.
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame) { tN = 0; tNext = 0; }
+	}
 
 	private void Build()
 	{

@@ -20,7 +20,9 @@
 // A small cache, so a colour that does not change costs one array lookup a tic.
 class RSQLS_Colors play
 {
-	const CACHE = 24;
+	// 2026-12-12 code read: was 24, fewer than the 36 hues Cycle Colours walks on two hands, so every hue step missed
+	// and rebuilt a 256-entry table. 64 holds the whole cycle.
+	const CACHE = 64;
 
 	private static RSQLS_ColorTable Table()
 	{
@@ -77,6 +79,13 @@ class RSQLS_ColorTable : StaticEventHandler
 	private int    cacheRgb[RSQLS_Colors.CACHE];
 	private TranslationID cacheId[RSQLS_Colors.CACHE];
 	private int    cacheN, cacheNext;
+
+	// 2026-12-12 code read: the ids are slots in the engine's scripted translation list, which a loaded savegame
+	// writes its own tables back over, so a kept id could paint the dot in the save's colour. Forget them on a load.
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame) { cacheN = 0; cacheNext = 0; }
+	}
 
 	private void ReadPalette()
 	{

@@ -305,6 +305,10 @@ class RSQLS_Sight : EventHandler
 	private bool  arcShown[2];
 	const SEG_N = 64;          // the most segments of the beam bent along an arc, per hand
 	const SEG_LEN = 8.0;       // map units a segment covers at most (shorter arcs: fewer segments)
+	// 2026-12-12 code read: the most segments actually laid, per hand. Up to 64 crossed-quad rods moved (sector relink) and
+	// drawn every tic per hand was a large share of the cost of a held grenade launcher; past 32 a long arc just gets
+	// longer segments. SEG_N stays 64 so arcSeg's slots (saved with the handler) keep their layout.
+	const SEG_USE = 32;
 	private Actor arcSeg[128]; // SEG_N per hand
 	private bool  segShown[2];
 	private Actor ring[2];
@@ -361,6 +365,18 @@ class RSQLS_Sight : EventHandler
 		if (!wasShown) { a.SetOrigin(pos, false); a.ClearInterpolation(); }
 		else a.SetOrigin(pos, true);
 		a.bINVISIBLE = false;
+	}
+
+	// 2026-12-12 code read: the arc's dots and segments were moved (SetOrigin, a sector relink each) every tic even with the
+	// gun held still. A shown one that would move less than a quarter unit (under a centimetre) is left where it is.
+	private static void PutNear(Actor a, bool wasShown, Vector3 pos)
+	{
+		if (wasShown && !a.bINVISIBLE)
+		{
+			Vector3 d = pos - a.pos;
+			if (d dot d < 0.0625) return;
+		}
+		Put(a, wasShown, pos);
 	}
 
 	private static void Hide(Actor a) { if (a) a.bINVISIBLE = true; }
@@ -742,10 +758,13 @@ class RSQLS_Sight : EventHandler
 			Vector3 pos = muzzle;
 			hit = false;
 			ArcPush(muzzle);
-			for (int i = 0; i < ARC_TICS; i++)
+			// 2026-12-12 code read: two tics a step (one LineTrace per two tics, so up to 70 a hand, not 140). Exact at
+			// every second tic: tic 1 moves v, tic 2 moves v - g, so two tics move 2v - g and take 2g off the velocity.
+			// The trace is the chord over the two tics, a hair straighter than the curve; the drawn arc is the same.
+			for (int i = 0; i < ARC_TICS; i += 2)
 			{
-				Vector3 np = pos + v;
-				v.z -= g;
+				Vector3 np = pos + v * 2 - (0, 0, g);
+				v.z -= g * 2;
 				Vector3 seg = np - pos;
 				double sl = seg.Length();
 				if (sl > 0.01 && pmo.LineTrace(VectorAngle(seg.x, seg.y), sl, -atan2(seg.z, seg.xy.Length()),
@@ -1071,7 +1090,7 @@ class RSQLS_Sight : EventHandler
 			}
 			double f = segLen > 0.001 ? clamp((want - segStart) / segLen, 0.0, 1.0) : 0.0;
 			Vector3 at = ArcAt(seg - 1) + (ArcAt(seg) - ArcAt(seg - 1)) * f;
-			Put(d, arcShown[h], at);
+			PutNear(d, arcShown[h], at);
 			d.Scale = (size, size);
 			d.Alpha = alpha;
 			d.Translation = tint;
@@ -1095,7 +1114,7 @@ class RSQLS_Sight : EventHandler
 		for (int i = 1; i < n; i++) cum.Push(cum[i - 1] + (ArcAt(i) - ArcAt(i - 1)).Length());
 		double total = cum[n - 1];
 		if (total < 1) { HideArcBeam(h); return; }
-		int segs = clamp(int(ceil(total / SEG_LEN)), 1, SEG_N);
+		int segs = clamp(int(ceil(total / SEG_LEN)), 1, SEG_USE);
 		double step = total / segs;
 		double thick = 0.5;
 		TranslationID coreTint = RSQLS_Colors.Tint(rgb);
@@ -1120,7 +1139,7 @@ class RSQLS_Sight : EventHandler
 			let a = arcSeg[slot];
 			if (a)
 			{
-				Put(a, segShown[h] && !a.bINVISIBLE, from);
+				PutNear(a, segShown[h] && !a.bINVISIBLE, from);
 				a.Angle = ang;
 				a.Pitch = pit;
 				a.Scale = (thick, max(len, 0.01));
