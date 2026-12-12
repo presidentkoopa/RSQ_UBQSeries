@@ -607,6 +607,18 @@ class RSQ_Dazed : Inventory
 	}
 	void NoteHit(int dmg) { hitTic.Push(level.maptime); hitDmg.Push(dmg); }
 
+	// 2026-12-12 code read: a monster killed while frozen by a hit under SHATTER_HIT was never thawed. The engine's
+	// Tick returns on freezetics before it advances states (and before DoEffect), so the body stood solid in its pose
+	// until the count ran out, and then DoEffect's health <= 0 return skipped the Thaw: the corpse kept Ice for the map.
+	// Die() calls OwnerDied before it sets the death state (frozen or not), so thaw here; an ice death's own
+	// A_FreezeDeath runs after this and still tints it.
+	override void OwnerDied()
+	{
+		Super.OwnerDied();
+		Thaw();
+		staggerUntil = downUntil = 0;
+	}
+
 	override void DoEffect()
 	{
 		Super.DoEffect();

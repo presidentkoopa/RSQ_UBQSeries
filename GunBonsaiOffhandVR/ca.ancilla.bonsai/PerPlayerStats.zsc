@@ -670,7 +670,10 @@ class TFLV_PerPlayerStats : Object play {
     if (!info) return false;
     // A burn still owes this gun. Its credit record hangs off the DoT item, not
     // off the ring below, so the ring scan alone cannot see it.
-    if (info.dotCreditTic > 0 && (gametic - info.dotCreditTic) <= DOT_CREDIT_GRACE) return true;
+    // 2026-12-12 code read: gametic restarts with the program but these stamps are saved, so after loading a save
+    // in a fresh launch the difference went negative and never aged out. A negative age counts as expired.
+    int dotAge = gametic - info.dotCreditTic;
+    if (info.dotCreditTic > 0 && dotAge >= 0 && dotAge <= DOT_CREDIT_GRACE) return true;
     for (int i = 0; i < provenance.size(); ++i) {
       let p = provenance[i];
       if (!p) continue;
@@ -813,7 +816,7 @@ class TFLV_PerPlayerStats : Object play {
     int tic = gametic;
     for (int i = provenance.size() - 1; i >= 0; --i) {
       let p = provenance[i];
-      if (!p || !p.cause || p.IsEmpty() || (tic - p.born) > PROV_MAX_AGE) {
+      if (!p || !p.cause || p.IsEmpty() || (tic - p.born) > PROV_MAX_AGE || tic < p.born) {   // 2026-12-12: see dotAge
         provenance.Delete(i);
       }
     }
@@ -1519,7 +1522,12 @@ class TFLV_PerPlayerStats : Object play {
       // is what stops the chaingun's upgrades firing on the other hand's rounds
       // when both are shooting at once.
       // VR PATCH (suite): the grappling hook's own blow is no gun's either.
-      let prov = IsSuiteHook() ? null : ResolveCredit(inflictor);
+      // 2026-12-12 code read: the throw / pool rule OnDamageDealt and OnKill use was missing here, so a Distance
+      // Grab throw (and its blast) was guessed to a hand by ResolveCredit, which also registered a record for it,
+      // and that hand's gun boosted it. A throw and a record-less loose gun are no gun's: no weapon upgrade here.
+      bool pooled = IsSuiteHook() || IsSuiteThrow(inflictor)
+        || (IsLooseWeapon(inflictor) && !GetInfoFor(Weapon(inflictor)));
+      let prov = pooled ? null : ResolveCredit(inflictor);
       let info = prov ? prov.Dominant() : null;
       if (info)
         tmpdamage = info.upgrades.ModifyDamageDealt(owner, inflictor, source, tmpdamage, damageType);
@@ -1634,7 +1642,7 @@ class TFLV_PerPlayerStats : Object play {
       // its victim's spawn health (a score award's base), so two kills in one
       // tic by two hands each pay their own gun; a throw's share pools.
       for (int i = scoreKillTic.size() - 1; i >= 0; --i) {
-        if (gametic - scoreKillTic[i] > 70) { scoreKills.Delete(i); scoreKillW.Delete(i); scoreKillTic.Delete(i); }
+        if (gametic - scoreKillTic[i] > 70 || gametic < scoreKillTic[i]) { /* 2026-12-12 code read: a save's stamp from an earlier launch */ scoreKills.Delete(i); scoreKillW.Delete(i); scoreKillTic.Delete(i); }
       }
       if (scoreKills.size() > 0) {
         double tw = 0;
@@ -1664,7 +1672,7 @@ class TFLV_PerPlayerStats : Object play {
   void QueueScoreKill(TFLV_WeaponInfo info, double w) {
     if (bonsai_score_to_xp_factor <= 0) return;
     for (int i = scoreKillTic.size() - 1; i >= 0; --i) {
-      if (gametic - scoreKillTic[i] > 70) { scoreKills.Delete(i); scoreKillW.Delete(i); scoreKillTic.Delete(i); }
+      if (gametic - scoreKillTic[i] > 70 || gametic < scoreKillTic[i]) { /* 2026-12-12 code read: as above */ scoreKills.Delete(i); scoreKillW.Delete(i); scoreKillTic.Delete(i); }
     }
     if (scoreKills.size() >= 32) { scoreKills.Delete(0); scoreKillW.Delete(0); scoreKillTic.Delete(0); }
     scoreKills.push(info);

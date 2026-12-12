@@ -50,6 +50,14 @@ class RSQGB_LDHud : StaticEventHandler
 	ui int seenSerial;
 	ui bool primed;
 	ui Array<String> have;     // "Slot|Power" for each LegenDoom power the console player holds
+	// 2026-12-12 code read: the rows split `have` (PowerFor) and asked RarityOf (up to 4 lump lookups) and Loc for each
+	// hand on every rendered frame. `have` changes only on a pickup, so it is split once a tic (UiTick, haveSlot /
+	// havePow) and a power's rarity and upper-case title are kept the first time a row draws it (rc*).
+	ui Array<String> haveSlot;
+	ui Array<String> havePow;
+	ui Array<String> rcPow;
+	ui Array<String> rcNm;
+	ui Array<int> rcRar;
 	ui String cSlot, cPow, cGun;
 	ui int cRar, cT0;
 	ui bool cLive;
@@ -162,11 +170,7 @@ class RSQGB_LDHud : StaticEventHandler
 	ui String PowerFor(String slot)
 	{
 		if (slot == "") return "";
-		for (int i = 0; i < have.Size(); i++)
-		{
-			Array<String> p; have[i].Split(p, "|");
-			if (p.Size() == 2 && p[0] == slot) return p[1];
-		}
+		for (int i = 0; i < haveSlot.Size(); i++) if (haveSlot[i] == slot) return havePow[i];
 		return "";
 	}
 	// the gun the card names: in a hand, else carried, else LegenDoom's slot name
@@ -235,6 +239,16 @@ class RSQGB_LDHud : StaticEventHandler
 		return Color(255, (c >> 16) & 255, (c >> 8) & 255, c & 255);
 	}
 
+	ui void SplitHave()
+	{
+		haveSlot.Clear(); havePow.Clear();
+		for (int i = 0; i < have.Size(); i++)
+		{
+			Array<String> p; have[i].Split(p, "|");
+			if (p.Size() == 2) { haveSlot.Push(p[0]); havePow.Push(p[1]); }
+		}
+	}
+
 	// =================================================================================================================
 	// EACH TIC (ui): what is held, a new power -> the card, LegenDoom's screen off while the card is up
 	override void UiTick()
@@ -246,6 +260,7 @@ class RSQGB_LDHud : StaticEventHandler
 			primed = true;
 			seenSerial = mapSerial;
 			ScanHeld(p.mo, have);
+			SplitHave();
 			cLive = false;
 			return;
 		}
@@ -254,6 +269,7 @@ class RSQGB_LDHud : StaticEventHandler
 		String fresh = "";
 		for (int i = 0; i < now.Size(); i++) if (have.Find(now[i]) == have.Size()) fresh = now[i];
 		have.Move(now);
+		SplitHave();
 		if (fresh != "")
 		{
 			Array<String> parts; fresh.Split(parts, "|");
@@ -457,11 +473,16 @@ class RSQGB_LDHud : StaticEventHandler
 	// One gauge row; returns where a folding card lands (the row's start, its middle). a 0: nothing drawn, place only.
 	ui double, double DrawRow(Actor mo, String pow, double bx, double by, double bw, double bh, double a)
 	{
-		int rar = RarityOf(pow);
+		int rc = rcPow.Find(pow);
+		if (rc == rcPow.Size())
+		{
+			String nm0 = Loc("LD_FX_TITLE_" .. pow);
+			if (nm0 == "") nm0 = pow;
+			rcPow.Push(pow); rcRar.Push(RarityOf(pow)); rcNm.Push(nm0.MakeUpper());
+		}
+		int rar = rcRar[rc];
 		Color col = RarCol(rar, 0);
-		String nm = Loc("LD_FX_TITLE_" .. pow);
-		if (nm == "") nm = pow;
-		nm = nm.MakeUpper();
+		String nm = rcNm[rc];
 		bool right = (geo.mirror & HUD_MIRROR_H) != 0;      // the octagon is on the gauge's right (the main hand's)
 		double inner = bx + (right ? OCT_IN : 1.0 - OCT_IN) * bw;
 		double nameW = TextW(nm, 1.0);

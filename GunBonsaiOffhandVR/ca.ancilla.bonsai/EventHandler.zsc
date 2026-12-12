@@ -97,6 +97,10 @@ class TFLV_EventHandler : StaticEventHandler {
   TFLV_PerPlayerStats GetStatsFor(PlayerPawn pawn) {
     // DEBUG("GetStatsFor: %s", TAG(pawn));
     if (!pawn) return null;
+    // 2026-12-12 code read: a voodoo doll is a PlayerPawn with the same PlayerNumber but it is not stats.owner, so
+    // the check below failed and InitPlayer re-ran Initialize (provenance wiped, both hands' upgrades flapped) on
+    // every call for it. A doll's stats are its player's: ask with the real pawn.
+    if (pawn.player && pawn.player.mo && pawn.player.mo != pawn) pawn = pawn.player.mo;
     let stats = playerstats[pawn.PlayerNumber()];
     // If the stats are still attached to the proxy object and the proxy object
     // is still attached to the player, we don't need to rummage through the
@@ -324,6 +328,9 @@ class TFLV_EventHandler : StaticEventHandler {
     // Note that this triggers even on self-damage, which is what allows upgrades
     // like Blast Shaping to work.
     if (PlayerPawn(evt.thing)) {
+      // 2026-12-12 code read: a voodoo doll's damage (a Boom map's doll on a damaging floor or a crusher) is not
+      // the player's own hit: no OnDamageReceived upgrades for it (GetStatsFor no longer re-inits for a doll either).
+      if (evt.thing.player && evt.thing.player.mo != evt.thing) return;
       TFLV_PerPlayerStats.GetStatsFor(PlayerPawn(evt.thing)).OnDamageReceived(
         evt.inflictor, evt.damagesource, evt.damage);
       return;
@@ -384,6 +391,10 @@ class TFLV_EventHandler : StaticEventHandler {
   // RSQ PATCH (XP credit): the record of a non-player thing whose target is a player, when it has one.
   TFLV_WeaponInfo CarrierInfo(Actor thing) {
     if (!thing || !PlayerPawn(thing.target)) return null;
+    // 2026-12-12 code read: every zombie / chaingunner bullet aimed at the player came here (target = the player)
+    // and paid a stats lookup and a provenance scan at PreFired and again at Fired. A hostile monster is never a
+    // thing of yours with a record.
+    if (thing.bISMONSTER && !thing.bFRIENDLY) return null;
     let stats = TFLV_PerPlayerStats.GetStatsFor(PlayerPawn(thing.target));
     if (!stats) return null;
     let prov = stats.FindProvenance(thing);
@@ -416,14 +427,21 @@ class TFLV_EventHandler : StaticEventHandler {
       // If it's a projectile (MISSILE flag is set) and target=player, the player
       // just fired a shot. This is our chance to fiddle with its flags and whatnot.
       TFLV_PerPlayerStats.GetStatsFor(thing.target).OnProjectileCreated(thing);
+    } else if (thing.bISMONSTER && !thing.bFRIENDLY) {
+      // 2026-12-12 code read: a hostile monster born hunting you (a Pain Elemental's lost soul) is not yours: no
+      // provenance lookups for it.
     } else if (PlayerPawn(thing.target) || thing.master || thing.tracer) {
       // VR PATCH: anything else the player caused to exist -- a submunition, a
       // fragment, an explosion, a minion -- inherits provenance from whatever
       // spawned it. Without this the chain breaks at the first hop and a
       // rocket's fragments get credited to whatever is in hand when they land.
       let owner = PlayerPawn(thing.target);
-      if (!owner && thing.master) owner = PlayerPawn(thing.master.target);
-      if (!owner && thing.tracer) owner = PlayerPawn(thing.tracer.target);
+      // 2026-12-12 code read: not through a hostile monster's target. Brutal Doom's gibs, blood and helpers have a
+      // monster hunting you as master, and each paid up to three provenance scans for a record it never gets.
+      if (!owner && thing.master && !(thing.master.bISMONSTER && !thing.master.bFRIENDLY))
+        owner = PlayerPawn(thing.master.target);
+      if (!owner && thing.tracer && !(thing.tracer.bISMONSTER && !thing.tracer.bFRIENDLY))
+        owner = PlayerPawn(thing.tracer.target);
       if (owner) {
         let stats = TFLV_PerPlayerStats.GetStatsFor(owner);
         // RSQ PATCH (XP credit): something of yours born in the tic one hand fired (BD22 VR's RSQ_PlayerRound)

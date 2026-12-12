@@ -319,7 +319,10 @@ class TFLV_WeaponInfo : Object play {
   void FinishLevelUp(TFLV_Upgrade_BaseUpgrade upgrade) {
     XP -= maxXP;
     ++level;
-    TFLV_PerPlayerStats.GetStatsFor(wpn.owner).AddPlayerXP(1);
+    // 2026-12-12 code read: the 12-07 guards (Fanfare, StartLevelUp, RejectLevelUp) missed this one. With an
+    // auto-chosen level-up the pick lands a tic or more later; a gun thrown (Tactical Rig) in between has no owner,
+    // GetStatsFor(null) was null and AddPlayerXP aborted the VM. Pay the record's own stats; log only when held.
+    if (stats) stats.AddPlayerXP(1);
     maxXP = GetXPForLevel(level+1);
 
     if (upgrade) {
@@ -327,13 +330,13 @@ class TFLV_WeaponInfo : Object play {
       // level-up is stored on the main saber's record, where the saber and the Force read it (rsq up_saber.zs).
       let into = PoolHolder(upgrade);
       into.upgrades.AddUpgrade(upgrade).OnActivate(stats, into);
-      wpn.owner.A_Log(string.format(
+      if (wpn && wpn.owner) wpn.owner.A_Log(string.format(
           StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP"),
           wpn.GetTag(), upgrade.GetName()),
         true);
     }
 
-    if (TFLV_Settings.have_legendoom()
+    if (TFLV_Settings.have_legendoom() && wpn && wpn.owner
         && bonsai_gun_levels_per_ld_effect > 0
         && (level % bonsai_gun_levels_per_ld_effect) == 0) {
       let ldGiver = TFLV_LegendoomEffectGiver(wpn.owner.GiveInventoryType("TFLV_LegendoomEffectGiver"));

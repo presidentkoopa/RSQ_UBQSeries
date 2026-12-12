@@ -273,16 +273,39 @@ class TFLV_HUD : Object ui {
         break;
     }
 
+    // 2026-12-12 code read: this made a one-letter string (String.Format) and measured it (StringWidth) for every
+    // letter of every line, every rendered frame (~100 of each for two gauges). Each letter has its own colour, which
+    // one DrawText cannot give (DTA_Color is one colour a call), so it stays a draw per letter, but without a string:
+    // Screen.DrawChar draws the same glyph with the same colour sums as a one-letter DrawText (v_drawtext.cpp), and
+    // a one-letter StringWidth is GetCharWidth + the font's kerning (font.cpp), so the letters land where they did.
+    // A colour escape (0x1C, a weapon tag from some mod) is still drawn the old way: DrawText reads it, DrawChar not.
     double lx = x;
+    int kern = thefont.GetDefaultKerning();
     int n = text.CodePointCount();
+    bool esc = false;
+    for (int ci = 0, pos = 0; ci < n && !esc; ci++) {
+      int ch; [ch, pos] = text.GetNextCodePoint(pos);
+      if (ch == 0x1C) esc = true;
+    }
+    if (esc) {
+      for (int ci = 0, pos = 0; ci < n; ci++) {
+        int ch; [ch, pos] = text.GetNextCodePoint(pos);
+        string one = string.Format("%c", ch);
+        uint c = lf.Tint(colour, frac, phase + 55.0 * ci, kick, flare, t, ready, cyc);
+        screen.DrawText(thefont, thefont.CR_WHITE, lx, y, one,
+          DTA_VirtualWidth, fbw, DTA_VirtualHeight, fbh, DTA_KeepRatio, true,
+          DTA_Color, c, DTA_Alpha, alpha);
+        lx += thefont.StringWidth(one);
+      }
+      return;
+    }
     for (int ci = 0, pos = 0; ci < n; ci++) {
       int ch; [ch, pos] = text.GetNextCodePoint(pos);
-      string one = string.Format("%c", ch);
       uint c = lf.Tint(colour, frac, phase + 55.0 * ci, kick, flare, t, ready, cyc);
-      screen.DrawText(thefont, thefont.CR_WHITE, lx, y, one,
+      screen.DrawChar(thefont, thefont.CR_WHITE, lx, y, ch,
         DTA_VirtualWidth, fbw, DTA_VirtualHeight, fbh, DTA_KeepRatio, true,
         DTA_Color, c, DTA_Alpha, alpha);
-      lx += thefont.StringWidth(one);
+      lx += thefont.GetCharWidth(ch) + kern;
     }
   }
 
@@ -364,16 +387,37 @@ class TFLV_HUD : Object ui {
     CVar c = CVar.GetCVar(cvn, players[consoleplayer]);
     return c ? c.GetFloat() : def;
   }
+  // 2026-12-12 code read: GetShinyColour read three cvars and CycleOn one, by a built name, several times a gauge,
+  // every rendered frame (~25 lookups). The hand's four are read once a tic per gauge slot instead; a menu change
+  // shows on the next tic.
+  int cycReadTic[4];
+  bool cycOnC[4];
+  double cycSpeedC[4];
+  double cycGradC[4];
+  double cycIntenC[4];
+  int CycleSlot() {
+    int sl = clamp(lifeSlot, 0, 3);
+    if (cycReadTic[sl] != gametic + 1) {
+      string p = CyclePrefix();
+      CVar c = CVar.GetCVar(p.."cycle", players[consoleplayer]);
+      cycOnC[sl] = c && c.GetBool();
+      cycSpeedC[sl] = CycleF(p.."cyclespeed", 1.0);
+      cycGradC[sl] = CycleF(p.."gradient", 1.0);
+      cycIntenC[sl] = CycleF(p.."intensity", 1.0);
+      cycReadTic[sl] = gametic + 1;   // + 1: a fresh object's zeros never pass for tic 0
+    }
+    return sl;
+  }
 
   uint GetShinyColour(int offset, double faster = 1.0) {
     // Simple RGB cycle. Ramps up R to max, then G to max, then R to 0, then B
     // to max, etc. Ramps are in increments of 15.
     // To do this we generate a triangle wave with a wavelength of (255/15*6)
     // from the tic counter, centered at 0 for red, 34 for green, and 68 for blue.
-    string p = CyclePrefix();
-    double speed = CycleF(p.."cyclespeed", 1.0) * faster;
-    double grad = CycleF(p.."gradient", 1.0);
-    double inten = CycleF(p.."intensity", 1.0);
+    int sl = CycleSlot();
+    double speed = cycSpeedC[sl] * faster;
+    double grad = cycGradC[sl];
+    double inten = cycIntenC[sl];
     int t = int(gametic * speed);
     int o = int(offset * grad);
     uint r = clamp(int(15 * inten * clamped_triangle(o + t)), 0, 255);
@@ -385,8 +429,7 @@ class TFLV_HUD : Object ui {
 
   // The hand's Colour Cycle switch.
   bool CycleOn() {
-    CVar c = CVar.GetCVar(CyclePrefix().."cycle", players[consoleplayer]);
-    return c && c.GetBool();
+    return cycOnC[CycleSlot()];
   }
   // With the switch on, the cycle at this offset; off, the colour given (today's, untouched).
   uint CycleOr(uint base, int offset) {
