@@ -10,3 +10,7 @@ nosave string rsqct_own_controls = "";
 // 0 the player's own, -1 not known (set by an older build). rsqct_own_controls is saved only from a set known to be his,
 // so a new layout never saves the old RSQoopaControls over his own buttons (OptionMenuItemRSQCTStdControls.MaySave).
 nosave int rsqct_on_ours = -1;
+// RSQ Controls, the Training Room (2026-12-12, zscript/rsqct/training.zs): 1 prints what the booths see and do to the
+// console ("RSQCT TRAIN t<tic> ...": a booth entered, a holster, a draw, a reload, a kill, a pick, PASSED / SKIPPED). For
+// the test rig and for tuning; no menu row.
+server noarchive bool rsqct_training_debug = false;

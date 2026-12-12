@@ -131,14 +131,18 @@ class @P@_HowToMenu : ListMenu
 	const SHOWME_TEXT = "THE MENU CLOSES AND A GHOST HAND DOES THE MOVE AT THE REAL PLACE ON YOUR BODY.";
 	const SHOWBODY = "SHOW ON MY BODY";
 	const SHOWBODY_TEXT = "THE MENU CLOSES AND THE TACTICAL RIG'S MIRROR STANDS IN FRONT OF YOU WITH THIS PLACE LIT.";
+	// the TRAINING tab's one row (2026-12-12): the hall of booths, map RSQTRAIN (RSQ Controls' maps/RSQTRAIN.wad)
+	const TRAINING = "PLAY THE TRAINING";
+	const TRAINING_MAP = "RSQTRAIN";
+	const TRAINING_TEXT = "THE TRAINING ROOM: A HALL OF BOOTHS, ONE MOVE EACH, SHOWN THEN YOURS. GOD MODE. A BOOTH WHOSE MOD IS NOT LOADED STANDS DARK WITH ITS DOOR OPEN. EVERY BOOTH HAS A SKIP PLATE.";
 
 	// tabs
 	Array<String> tName, tColour;
-	Array<int> tKind;        // 0 a mod's, 1 the body tab, 2 the controls tab
+	Array<int> tKind;        // 0 a mod's, 1 the body tab, 2 the controls tab, 3 the training tab
 	int mBody;               // the body tab's index, -1 none
 	int mControls;           // the controls tab's index (0)
 	// rows, parallel arrays
-	Array<int> rTab, rOwner, rKind;              // kind 0 a move, 1 SHOW ME, 2 SHOW ON MY BODY
+	Array<int> rTab, rOwner, rKind;              // kind 0 a move, 1 SHOW ME, 2 SHOW ON MY BODY, 3 PLAY THE TRAINING
 	Array<String> rSec, rColour, rLabel, rValue, rPlaces, rDemo, rPara, rPairs;
 	// stops: every section of every tab, in order (Left / Right walk them)
 	Array<int> sTab, sSel, sTopRow;   // not "sTop": names ignore case, and "stop" is a ZScript keyword
@@ -249,6 +253,17 @@ class @P@_HowToMenu : ListMenu
 				}
 			}
 		}
+
+		// THE TRAINING ROOM (2026-12-12, design/TRAINING_CONCEPT.md "Ways in": a TRAINING row on F1): its own tab, always
+		// there (the room needs only RSQ Controls), LAST in the strip so that Left from CONTROLS, where the page opens, is
+		// one press to it. One row: select asks the engine's own yes / no, Yes starts the map RSQTRAIN (Act, RunTraining).
+		// Placed after the body tab went in, so no Insert above moves it.
+		int tt = tName.Size();
+		tName.Push("TRAINING");
+		tColour.Push("RSScore_Gold");
+		tKind.Push(3);
+		AddRow(tt, tt, 3, "", "RSScore_Gold", TRAINING, TRAINING_MAP, "", "", TRAINING_TEXT,
+			"DO:~WALK INTO EACH BOOTH. DO ITS ONE MOVE. THE NEXT DOOR OPENS.~GET:~EACH BOOTH'S SCORE ON ITS SIGN~CONSOLE:~MAP RSQTRAIN");
 
 		// the stops: a tab with sections (Score's families, the body's places) has one per section
 		for (int t = 0; t < tName.Size(); t++)
@@ -423,6 +438,14 @@ class @P@_HowToMenu : ListMenu
 		if (mShown.Size() == 0) return false;
 		int e = mShown[mSel];
 		if (rKind[e] == 0) return false;
+		// PLAY THE TRAINING: the engine's own yes / no first (it leaves the game you are in); the yes comes back to this
+		// menu as MKEY_MBYes (ui/menu/messagebox.zs: the box hands it to the menu that opened it), MenuEvent below
+		if (rKind[e] == 3)
+		{
+			mTrainAsked = true;
+			Menu.StartMessage(String.Format("%s%s%s\n\n%s", TEXTCOLOR_WHITE, TRAINING, TEXTCOLOR_NORMAL, StringTable.Localize("$SAFEMESSAGE")), 0);
+			return true;
+		}
 		let r = mRig;
 		String ask = rKind[e] == 1 ? "ghost.demo" : "mirror.show";
 		String what = rKind[e] == 1 ? rDemo[e] : Resolve(rPlaces[e]);
@@ -437,6 +460,25 @@ class @P@_HowToMenu : ListMenu
 			m.Close();
 		}
 		return true;
+	}
+
+	// "map RSQTRAIN", run as the engine's own confirmed menu command runs it: OptionMenuItemSafeCommand is the one menu item
+	// allowed to run a console command from outside an option menu's own rows (gzdoom qzd17.3 wadsrc/static/zscript/engine/
+	// ui/menu/optionmenuitems.zs:235-255, its Activate skips the "this item is in the current option menu" check for that
+	// class only), and its yes is MenuEvent(MKEY_MBYes) -> Activate -> DoCommand (:277-284). The prompt was ours (Act), so
+	// the yes is handed straight to it. Every menu then closes (the new map is a new game's first tics).
+	bool mTrainAsked;
+	void RunTraining()
+	{
+		let c = new("OptionMenuItemSafeCommand");
+		c.Init(TRAINING, "map " .. TRAINING_MAP);
+		c.MenuEvent(MKEY_MBYes, false);
+		for (int i = 0; i < 16; i++)
+		{
+			let m = Menu.GetCurrentMenu();
+			if (!m) break;
+			m.Close();
+		}
 	}
 
 	String Resolve(String place)
@@ -456,6 +498,8 @@ class @P@_HowToMenu : ListMenu
 		case MKEY_Left:     SetStop(mStop - 1); return true;
 		case MKEY_Right:    SetStop(mStop + 1); return true;
 		case MKEY_Enter:    Act(); return true;
+		case MKEY_MBYes:    if (mTrainAsked) { mTrainAsked = false; RunTraining(); } return true;
+		case MKEY_MBNo:     mTrainAsked = false; return true;
 		}
 		return Super.MenuEvent(mkey, fromcontroller);   // Back: Menu closes it
 	}
@@ -719,7 +763,9 @@ class @P@_HowToMenu : ListMenu
 
 		// footer
 		bool show = mShown.Size() > 0 && rKind[mShown[mSel]] != 0;
-		String hint = show ? "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     SELECT: SHOW     BACK: CLOSE"
+		bool playRow = mShown.Size() > 0 && rKind[mShown[mSel]] == 3;
+		String hint = playRow ? "LEFT/RIGHT: TAB     SELECT: PLAY     BACK: CLOSE"
+			: show ? "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     SELECT: SHOW     BACK: CLOSE"
 			: (ct >= 0 && ct == mControls ? "LEFT/RIGHT: TAB     BACK: CLOSE" : "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     BACK: CLOSE");
 		Txt(fSmall, white, (VW - fSmall.StringWidth(hint) * 1.1) / 2, VH - 22, hint, 1.1, 0.75);
 

@@ -136,7 +136,7 @@ echo "built pk3/RSQ_FnF.pk3"
 # the pk3, not in it (the console's exec reads a file on disk), as tools/build_all.py has it (CFG_BESIDE).
 cd "$HUB/Controls"
 rm -f "$OUT/RSQ_Controls.pk3"
-zip -q -r -X "$OUT/RSQ_Controls.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt README.md zscript
+zip -q -r -X "$OUT/RSQ_Controls.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt README.md zscript maps
 echo "built pk3/RSQ_Controls.pk3"
 
 # Graveyard: m8f's Graveyards (GPLv3), RSQ Edition (presidentkoopa's changes); the folder ships, its licence
