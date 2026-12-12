@@ -4,7 +4,8 @@
 //   - THE TAKEOVER. CheckReplacement swaps a Brutal Doom / XMVE gore class for our card class (cards.zs) by name: one
 //     map read per spawn (RSQGO_Data.byName, keyed by the class name), only while rsqgo_on is true, never IsFinal (the
 //     engine then asks again about our class, which is in no table, so it spawns as is). A class not in the generated
-//     table stays BD's. With rsqgo_on off, or without BD, nothing changes at all.
+//     table stays BD's. With rsqgo_on off, or without BD, no gore changes at all (RSQ FX and Monster Rounds keep their
+//     own switches: 2026-12-12 code read).
 //   - THE PLAYSIM QUEUE (saved): actors that must appear later and identically on every machine: BD's floor spot where
 //     a drop lands, BD's liquid spot, BD actors a blood spawns after a delay, screen blood given when a drop is in the
 //     air. Walked once a tic; no ThinkerIterator, no BlockThingsIterator.
@@ -35,16 +36,113 @@ class RSQGO_Manager : EventHandler
 	// clears it now (chunks.zs Park, residue.zs, fx.zs). A parked piece a lift, door or 3D floor carries
 	// (MOVEWITHSECTOR) is cleared here while any sector mover runs and on the tic after: WorldTick runs after p_tick.cpp's
 	// clear and before the movers, the engine's own point in the tic, so it rides smoothly and stops clean.
-	bool moversWere;
+	//
+	// 2026-12-12 code read: this was "any SectorEffect exists, so walk every parked actor". A perpetual lift
+	// (Plat_PerpetualRaise), a lift or crusher stopped in stasis, stays a SectorEffect for the whole map, so on such maps
+	// all of statnum 26 (up to ~1,500 spots, meat, casings and marks) was walked every tic for the few pieces on the
+	// mover. Now only sectors whose floor or ceiling height CHANGED since the last WorldTick are swept (a move in the
+	// tic before: exactly the tics whose Prev would be stale), through their own thing lists: the sector, the sectors
+	// across its lines (the engine moves every thing whose box TOUCHES the sector, so a piece on the edge whose middle
+	// is outside rides too), and for a 3D floor's control sector the sectors it is drawn in. A mover that finished and
+	// went away is still checked once more (swSec keeps its last heights), so the last step is cleared too.
+	transient Array<int> swSec;             // sectors watched last tic (a mover's sector)
+	transient Array<double> swF;            // their floor heights then
+	transient Array<double> swC;            // and ceiling heights
+	transient Map<int, int> swSeen;         // sectors with a mover this tic
+	transient Map<int, int> swDone;         // sectors swept this tic
+	transient Array<int> x3Model;           // 3D floors: a control sector ...
+	transient Array<int> x3Target;          // ... and a sector it is drawn in (built once a level)
+	transient bool x3Built;
+
 	void SweepParked()
 	{
+		// sectors with a mover now
+		swSeen.Clear();
 		let mi = ThinkerIterator.Create('SectorEffect', Thinker.STAT_SECTOREFFECT);
-		bool movers = mi.Next() != null;
-		if (!movers && !moversWere) return;
-		moversWere = movers;
-		let it = ThinkerIterator.Create('Actor', STAT_PARKED_ACTOR);
-		Actor a;
-		while (a = Actor(it.Next())) a.ClearInterpolation();
+		SectorEffect se;
+		while (se = SectorEffect(mi.Next()))
+		{
+			Sector s = se.GetSector();
+			if (s) swSeen.Insert(s.sectornum, 1);
+		}
+		if (swSec.Size() == 0 && swSeen.CountUsed() == 0) return;
+		swDone.Clear();
+		// watched last tic: swept if it moved since; kept while a mover is still on it
+		Array<int> keep;
+		Array<double> kF;
+		Array<double> kC;
+		for (int i = 0; i < swSec.Size(); i++)
+		{
+			int n = swSec[i];
+			if (n < 0 || n >= level.sectors.Size()) continue;
+			Sector s = level.sectors[n];
+			double f = s.CenterFloor(), c = s.CenterCeiling();
+			if (f != swF[i] || c != swC[i]) SweepMover(s);
+			if (swSeen.CheckKey(n))
+			{
+				keep.Push(n); kF.Push(f); kC.Push(c);
+				swSeen.Remove(n);
+			}
+		}
+		// a mover new this tic: swept once (cheap, and it may have moved already)
+		MapIterator<int, int> si;
+		si.Init(swSeen);
+		while (si.Next())
+		{
+			int n = si.GetKey();
+			if (n < 0 || n >= level.sectors.Size()) continue;
+			Sector s = level.sectors[n];
+			SweepMover(s);
+			keep.Push(n); kF.Push(s.CenterFloor()); kC.Push(s.CenterCeiling());
+		}
+		swSec.Move(keep);
+		swF.Move(kF);
+		swC.Move(kC);
+	}
+
+	// a moved sector: its parked actors, the ones across its lines, and those in the sectors its 3D floor is drawn in
+	private void SweepMover(Sector s)
+	{
+		SweepNear(s);
+		if (!x3Built)
+		{
+			x3Built = true;
+			x3Model.Clear();
+			x3Target.Clear();
+			for (int i = 0; i < level.sectors.Size(); i++)
+			{
+				Sector t = level.sectors[i];
+				int k = t.Get3DFloorCount();
+				for (int j = 0; j < k; j++)
+				{
+					F3DFloor ff = t.Get3DFloor(j);
+					if (ff && ff.model) { x3Model.Push(ff.model.sectornum); x3Target.Push(i); }
+				}
+			}
+		}
+		for (int i = 0; i < x3Model.Size(); i++)
+			if (x3Model[i] == s.sectornum) SweepNear(level.sectors[x3Target[i]]);
+	}
+
+	private void SweepNear(Sector s)
+	{
+		SweepSec(s);
+		for (int i = 0; i < s.lines.Size(); i++)
+		{
+			Line l = s.lines[i];
+			if (l.frontsector && l.frontsector != s) SweepSec(l.frontsector);
+			if (l.backsector && l.backsector != s) SweepSec(l.backsector);
+		}
+	}
+
+	// the families that park (a statnum is not readable from ZScript); one still ticking was cleared by the engine
+	// this tic already and nothing has moved it since, so clearing it again changes nothing
+	private void SweepSec(Sector s)
+	{
+		if (swDone.CheckKey(s.sectornum)) return;
+		swDone.Insert(s.sectornum, 1);
+		for (Actor a = s.thinglist; a; a = a.snext)
+			if (a is 'RSQGO_Chunk' || a is 'RSQGO_ResActor' || a is 'RSQFX_Mark') a.ClearInterpolation();
 	}
 
 	transient RSQGO_Data data;
@@ -155,10 +253,16 @@ class RSQGO_Manager : EventHandler
 	void Prebuild()
 	{
 		prebuilt = true;
-		if (!IsOn()) return;
 		String bn = "Brutal_Blood";       // a String, not a literal: a literal would be resolved at compile time
 		Class<Actor> bd = bn;
 		if (!bd) return;
+		// 2026-12-12 code read: RSQ FX and Monster Rounds no longer need rsqgo_on (CheckReplacement), so the card table
+		// they read is prebuilt for them too; the three gore-only tables still wait for Gore Takeover.
+		if (!IsOn())
+		{
+			if (FxSwitches() != 0 || (RdSwitches() & 1) != 0) Ready();
+			return;
+		}
 		Ready();
 		RSQGO_Deaths.Of(self).Ready();
 		let g = RSQGO_Gibs.Of(self);
@@ -179,9 +283,16 @@ class RSQGO_Manager : EventHandler
 	// never change, so "none of them takes it" is a fact about the class name; a class one of them takes still goes the
 	// full way every time (the hits keep their counters). Transient: empty after a load, refilled on the first asks.
 	transient Map<Name, int> notOurs;
+	// 2026-12-12 code read: rsqgo_on (Gore Takeover) used to gate this whole function, so Off also silently turned off
+	// Bullet Impacts, Decorations, Fire And Smoke and Monster Rounds while their rows still read On. It now gates only
+	// the gore takeover (RSQ Gore's own cards, below fxC0, and the phase 2-4 tables); RSQ FX's cards and the rounds
+	// answer to their own switches (FxAllows, RdTake). With everything off nothing is built or taken, as before.
 	override void CheckReplacement(ReplaceEvent e)
 	{
-		if (!e.Replacee || !IsOn() || !Ready()) return;
+		if (!e.Replacee) return;
+		bool goreOn = IsOn();
+		if (!goreOn && FxSwitches() == 0 && (RdSwitches() & 1) == 0) return;
+		if (!Ready()) return;
 		Name rn = e.Replacee.GetClassName();
 		if (notOurs.CheckKey(rn)) return;
 		int c;
@@ -191,6 +302,7 @@ class RSQGO_Manager : EventHandler
 		{
 			// Monster Rounds (rounds.zs): Brutal Doom's bullets fly as rounds; 2 = a bullet kind left as BD's this tic
 			if (RdTake(e, rn) > 0) return;
+			if (!goreOn) return;    // the gore tables below are Gore Takeover's (and notOurs is filled only by them)
 			// phase 4 (deaths.zs): death-group launchers and wall-blood missiles
 			Class<Actor> dc = RSQGO_Deaths.Lookup(self, rn);
 			if (dc) { e.Replacement = dc; return; }
@@ -204,6 +316,7 @@ class RSQGO_Manager : EventHandler
 			else if (res) notOurs.Insert(rn, 1);
 			return;
 		}
+		if (c < data.fxC0 && !goreOn) return;    // RSQ Gore's own card: Gore Takeover is off
 		if (!FxAllows(c)) return;     // RSQ FX's cards (fx.zs): behind their own switch (rsqgo_fx_impacts)
 		e.Replacement = data.cCls[c];
 		if (rsqgo_debug)

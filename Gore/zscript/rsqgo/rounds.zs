@@ -15,7 +15,7 @@
 //     (BlockThingsIterator over the blocks the flight crosses; a thing it would pass through, a ghost, a species it
 //     ignores, still hands back: early is always safe, the real bullet decides);
 //   - it would cross a line a projectile triggers by crossing (SPAC_PCross / SPAC_AnyCross with a special; most maps
-//     have none, so this is an empty list);
+//     have none, so this is an empty list; kept up to date a few lines a tic, RdRescanCross);
 //   - it would come within rsqgo_rounds_near of a player. Everything the series does to a monster's bullet near you
 //     (ShieldSaw's sweep, Melee's swat and Hadouken, Distance Grab) learns of a bullet when it is SPAWNED, so near you
 //     it is Brutal Doom's bullet, born in time for them (their reaches are all under 400);
@@ -142,6 +142,20 @@ class RSQGO_Round : Actor
 				m.roll = roll;
 				m.vel = vel;
 				m.Prev = Prev;
+				// 2026-12-12 code read: RSQ Monsters' tier shot rules (RS_BDTier Shot: Blue speed, Purple / FireBlu twins,
+				// Cyan / Gray tints, Green / Blue / Yellow impacts) are applied once, to the shot as it is spawned, and mark
+				// it RS_BDShotMark. A round marked that way hands its mark (the item itself: its impact kind goes along)
+				// and its tint to BD's bullet, so the hand-back does not apply them a second time 448 units out. Looked
+				// up by name: Monsters is a separate pk3. The bullet's own spawn event comes on its first tic, after this.
+				if (mgr)
+				{
+					let mk = mgr.RdShotMark(self);
+					if (mk)
+					{
+						m.AddInventory(mk);
+						m.Translation = Translation;
+					}
+				}
 				// the first-tic thrust is done: go on from Spawn2 as BD's bullet would be by now
 				if (jitter > 0 && age >= 1)
 				{
@@ -198,6 +212,8 @@ extend class RSQGO_Manager
 	transient RSQGO_RoundTrace rdTrace;
 	transient Array<Line> rdCross;          // lines a projectile triggers by crossing
 	transient bool rdCrossBuilt;
+	transient Map<int, int> rdCrossHas;     // their line indices (RdRescanCross)
+	transient int rdCrossScan;              // the next line RdRescanCross looks at
 	transient double rdNear;
 	transient Vector3 rdEye[MAXPLAYERS];
 	transient bool rdEyeOn[MAXPLAYERS];
@@ -211,6 +227,21 @@ extend class RSQGO_Manager
 	transient int rdWinTic, rdWinTaken, rdWinWasted, rdThin, rdSeq;
 
 	static RSQGO_Manager RdGet() { return RSQGO_Manager(EventHandler.Find("RSQGO_Manager")); }
+
+	// RSQ Monsters' shot mark on a round (RSQGO_Round.HandBack), or null; the class by name, once (Monsters may not load)
+	transient Class<Inventory> rdMarkCls;
+	transient bool rdMarkLooked;
+	Inventory RdShotMark(Actor r)
+	{
+		if (!rdMarkLooked)
+		{
+			rdMarkLooked = true;
+			String mn = "RS_BDShotMark";      // a String, not a literal: a literal would be resolved at compile time
+			Class<Inventory> mc = mn;
+			rdMarkCls = mc;
+		}
+		return rdMarkCls ? r.FindInventory(rdMarkCls) : null;
+	}
 
 	// The kinds, checked against brutal22test6 Tracers.dec and XMVE METracers.txt (2026-12-03). A name not loaded is
 	// skipped; a jitter kind whose class has no Spawn2 (another mod's same-named class) is skipped too.
@@ -276,6 +307,7 @@ extend class RSQGO_Manager
 				rdEyeOn[i] = playeringame[i] && players[i].mo;
 				if (rdEyeOn[i]) rdEye[i] = players[i].mo.pos + (0, 0, players[i].mo.height * 0.5);
 			}
+			if (rdCrossBuilt) RdRescanCross();
 		}
 		return rdVal;
 	}
@@ -378,7 +410,42 @@ extend class RSQGO_Manager
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
 			Line l = level.lines[i];
-			if (l.special != 0 && (l.activation & (SPAC_PCross | SPAC_AnyCross))) rdCross.Push(l);
+			if (RdIsCross(l)) { rdCross.Push(l); rdCrossHas.Insert(i, 1); }
+		}
+	}
+
+	static bool RdIsCross(Line l)
+	{
+		return l.special != 0 && (l.activation & (SPAC_PCross | SPAC_AnyCross)) != 0;
+	}
+
+	// 2026-12-12 code read: the list was built once a level, so a line a map script arms later (ACS SetLineSpecial /
+	// SetLineActivation) was never seen and a round flew over it where BD's bullet would have set it off. The list is
+	// now kept up to date a few lines a tic, once a tic while rounds are about (RdSwitches): a line armed or disarmed
+	// mid-level is picked up within (lines / RD_CROSS_SCAN) tics, about 2 seconds on a 4,000-line map. A full walk every
+	// tic would cost more than the rounds save on Quest; a line disarmed late only hands back early, which is safe.
+	const RD_CROSS_SCAN = 64;
+	private void RdRescanCross()
+	{
+		int nl = level.lines.Size();
+		for (int k = 0; k < RD_CROSS_SCAN && k < nl; k++)
+		{
+			if (rdCrossScan >= nl) rdCrossScan = 0;
+			int i = rdCrossScan++;
+			Line l = level.lines[i];
+			bool want = RdIsCross(l);
+			if (want == rdCrossHas.CheckKey(i)) continue;
+			if (want)
+			{
+				rdCross.Push(l);
+				rdCrossHas.Insert(i, 1);
+				continue;
+			}
+			rdCrossHas.Remove(i);
+			for (int j = 0; j < rdCross.Size(); j++)
+			{
+				if (rdCross[j].Index() == i) { rdCross.Delete(j); break; }
+			}
 		}
 	}
 
@@ -399,7 +466,8 @@ extend class RSQGO_Manager
 	{
 		if (rdRefire) return false;                         // our own refire of a round's hitscan
 		Actor t = e.Thing;
-		if (!t || t.player || !IsOn()) return false;
+		// 2026-12-12 code read: no longer also gated on rsqgo_on (Gore Takeover); "Hitscans Become Rounds" is its own row
+		if (!t || t.player) return false;
 		if ((RdSwitches() & 6) != 2) return false;          // hitscans off, or slowed (RSQ SlowMo's rounds)
 		if ((e.AttackLineFlags & LAF_ISMELEEATTACK) || e.AttackDistance <= 128) return false;
 		if (e.Damage <= 0 || (e.AttackLineFlags & (LAF_NOINTERACT | LAF_ABSPOSITION | LAF_ABSOFFSET))) return false;
