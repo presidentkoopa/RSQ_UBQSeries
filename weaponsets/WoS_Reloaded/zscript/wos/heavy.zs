@@ -58,6 +58,8 @@ class RSQWS_Minigun : RSQWS_Gun
 	Vector3 prevOffRel;
 	bool havePrevOff;
 	int spinTic;		// the last tic SpinUpdate ran (it does not run while the gun fires)
+	double spinYaw;		// the body's yaw at the last SpinUpdate (a snap turn: see SNAP)
+	int spinSnapTic;	// maptime up to which a snap turn keeps the hand unread
 	const SPIN_REACH = 9.0;		// map units (about 26 cm) from the barrels
 	const SPIN_LINGER = 20;
 	const SWIPE = 2.5;			// map units a tic (about 2.6 m/s) for a swipe
@@ -101,6 +103,13 @@ class RSQWS_Minigun : RSQWS_Gun
 			spinLeft = 0;
 		}
 		spinTic = level.maptime;
+		// A SNAP TURN IS NOT A SWIPE (rig proof 2026-12-12: 4 snap turns, the still off hand on the barrels, read 23 units
+		// a tic and spun them up twice). The body's yaw jumps on the tic of the snap and the hand catches up a frame later,
+		// so the hand seems to swing round the body: for SNAP_HOLD tics after a jump of SNAP_DEG or more the hand is not
+		// read (the series' throw core does the same, tools/core/throw_template.zs).
+		if (abs(Actor.DeltaAngle(spinYaw, mo.angle)) >= SNAP_DEG) spinSnapTic = level.maptime + SNAP_HOLD;
+		spinYaw = mo.angle;
+		if (level.maptime <= spinSnapTic && spinSnapTic - level.maptime <= SNAP_HOLD) havePrevOff = false;
 		// 2026-12-12 code read: the off hand was the raw OffhandPos (last rendered frame) less mo.pos (this tic), in world
 		// axes: walking, stairs, lifts and snap turns read as a 2.5-unit swipe and spun the barrels with no input (and
 		// PreSpin blocks reload). Now HandSync's hand, against the body, turned into the body's frame.
@@ -115,6 +124,8 @@ class RSQWS_Minigun : RSQWS_Gun
 		else if (moved >= SWIPE)
 			spinLeft = max(spinLeft, SWIPE_SPIN);
 	}
+	const SNAP_DEG = 10.0;
+	const SNAP_HOLD = 2;
 	action state RSQWS_SpinReady()
 	{
 		invoker.SpinUpdate();
