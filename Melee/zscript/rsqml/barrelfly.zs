@@ -39,6 +39,13 @@ class RSQML_FlyingBarrel : Actor
 	PlayerPawn by;
 	Actor aim;
 	int born;
+	// 2026-12-12 code read: the map's hold on the barrel (its TID, thing special, args and activation type). They were lost with
+	// the original (Destroy is no death, so its special never ran) and the barrel put back in Boom was a fresh one: a
+	// barrel that opened a door on death, or one an ACS ThingCount waited on, could soft-lock a scripted map. This flier
+	// carries the TID in flight (a script counting it still sees it), and Boom hands all of it to the barrel it blows up,
+	// before the damage, so the engine's own death handling runs the special with you as the activator.
+	int keepTid, keepSpecial, keepActivation;
+	int keepArgs[5];
 
 	Default
 	{
@@ -70,6 +77,8 @@ class RSQML_FlyingBarrel : Actor
 		f.sprite = b.sprite; f.frame = b.frame; f.scale = b.scale; f.Translation = b.Translation;
 		f.A_SetSize(b.radius, b.height);
 		f.angle = b.angle;
+		f.keepTid = b.tid; f.keepSpecial = b.special; f.keepActivation = b.activationtype;
+		for (int k = 0; k < 5; k++) f.keepArgs[k] = b.args[k];
 		Vector3 from = f.pos;
 		if (speed > 0)
 		{
@@ -96,6 +105,7 @@ class RSQML_FlyingBarrel : Actor
 			Console.Printf("RSQML barrel launch (%s): %s -> %s, vel (%.1f %.1f %.1f)", how, b.GetClassName(), t ? String.Format("the painted %s at %.0f units", t.GetClassName(), b.Distance3D(t)) : "nothing painted: the way it was hit", f.vel.x, f.vel.y, f.vel.z);
 		b.bSHOOTABLE = false; b.bSOLID = false;
 		b.Destroy();
+		if (f.keepTid != 0) f.ChangeTid(f.keepTid);   // after the original is gone (2026-12-12 code read, above)
 		// 2026-11-27 (owner: "melee should have throwing barrels"): a THROW hit nothing, so no dust off the floor and no
 		// hit sound (rule chosen here; RSQ Distance Grab plays its own throw whoosh); a PISTOL WHIP's launch is the whip's
 		// sound (rsqml/whip, club.zs), the butt strike's the shove's as before
@@ -161,13 +171,19 @@ class RSQML_FlyingBarrel : Actor
 	{
 		let b = Actor.Spawn(cls, pos, NO_REPLACE);
 		if (RSQML.Debug() > 0) Console.Printf("RSQML barrel goes off on %s after %d tics at (%.0f %.0f %.0f)", why, level.maptime - born, pos.x, pos.y, pos.z);
+		if (keepTid != 0) ChangeTid(0);
 		if (b)
 		{
+			// the map's TID, special and args go onto the barrel that dies (2026-12-12 code read, see keepTid)
+			if (keepTid != 0) b.ChangeTid(keepTid);
+			b.special = keepSpecial; b.activationtype = keepActivation;
+			for (int k = 0; k < 5; k++) b.args[k] = keepArgs[k];
 			b.target = by;
 			let g = RSQML_Gloves.Get();
 			if (g) g.NoteKick(b, by.PlayerNumber(), born);
 			b.DamageMobj(by, by, b.health * 3 + 100, 'None', DMG_THRUSTLESS);
 		}
+		else if (keepSpecial != 0 && by) by.A_CallSpecial(keepSpecial, keepArgs[0], keepArgs[1], keepArgs[2], keepArgs[3], keepArgs[4]);   // no barrel to die: the special still runs
 		let sm = RSQML.Svc("RSQSM_Service");
 		if (sm) sm.GetInt("stop", "barrel");
 		Destroy();

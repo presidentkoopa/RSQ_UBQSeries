@@ -273,8 +273,16 @@ class RSQML_Gloves : StaticEventHandler
 	Actor paintMo[MAXPLAYERS * 2];
 	Vector3 paintAim[MAXPLAYERS * 2];
 	bool paintSaid[MAXPLAYERS * 2];
+	// 2026-12-12 code read: PaintPick walks the blockmap REACH (1536) all round the hand, and it ran on every tic a still
+	// hand held fire -- every tic of a held chaingun or plasma rifle, a full scan on a slaughter map for a barrel that is
+	// usually not there. Now a held trigger picks on the press, then at most every PAINT_EVERY tics (the aim kept from the
+	// newest rsqml_paint); a painted monster stays painted between picks as before.
+	const PAINT_EVERY = 4;
+	int paintPickTic[MAXPLAYERS * 2];
+	bool paintDown[MAXPLAYERS * 2];
 	// the sender's own hands (this machine's player): where each was last tic against the body, for its speed
 	Vector3 paintPrev[2];
+	double paintPrevYaw[2];   // 2026-12-12 code read: the body's yaw then, so a turn is taken out of the hand's speed (as Read)
 	bool paintLive[2];
 
 	// a hand that can aim a barrel: a fist (as the punch reader counts it), or the main hand's gun (the shove's)
@@ -318,7 +326,10 @@ class RSQML_Gloves : StaticEventHandler
 			Vector3 rel = hp - body;
 			bool had = paintLive[h];
 			Vector3 v = (rel - paintPrev[h]) * TICRATE;
+			Vector3 vR = (rel - RSQML_ClubSync.Flat(paintPrev[h], Actor.DeltaAngle(paintPrevYaw[h], mo.angle))) * TICRATE;
+			if (vR.Length() < v.Length()) v = vR;	// the smaller of turned and unturned, as Read
 			paintPrev[h] = rel;
+			paintPrevYaw[h] = mo.angle;
 			paintLive[h] = true;
 			if (!had || (p.cmd.buttons & (h == 0 ? BT_ATTACK : BT_OFFHANDATTACK)) == 0) continue;
 			v.z *= ps;
@@ -371,9 +382,12 @@ class RSQML_Gloves : StaticEventHandler
 		{
 			if (paintMo[i] && RSQML.Debug() > 0) Console.Printf("RSQML paint %s: let go", h ? "L" : "R");
 			paintMo[i] = null;
+			paintDown[i] = false;
 		}
-		else if (said)
+		else if (said && (!paintDown[i] || level.maptime - paintPickTic[i] >= PAINT_EVERY || level.maptime < paintPickTic[i]))
 		{
+			paintDown[i] = true;
+			paintPickTic[i] = level.maptime;
 			Vector3 from; bool ok;
 			[from, ok] = HandPos(pmo, h);
 			if (!ok) from = (pmo.pos.x, pmo.pos.y, pmo.player.viewz);
@@ -574,7 +588,7 @@ class RSQML_Gloves : StaticEventHandler
 		{
 			if (!playeringame[pn]) continue;
 			let pmo = players[pn].mo;
-			if (!pmo || pmo.health <= 0) continue;
+			if (!pmo || pmo.health <= 0) { LetGoCaught(pn, 0, true); LetGoCaught(pn, 1, true); continue; }
 			RSQML_Body.Ensure(pmo);
 			for (int h = 0; h < 2; h++)
 			{
@@ -582,6 +596,7 @@ class RSQML_Gloves : StaticEventHandler
 				[g, fist] = FistIn(pmo, h);
 				// the off hand holding a monster in the Headlock grips it: no punches from that hand meanwhile
 				if (h == 1 && hl && hl.HoldsAny(pn)) fist = false;
+				LetGoCaught(pn, h, !fist);
 				// 2026-11-27 (owner: "can triggers do targeting for ... barrel punching"): the held trigger paints (it was
 				// TapShape here, the fist / open palm tap)
 				PaintTick(pmo, h, PaintHand(pmo, h, fist));
@@ -606,7 +621,8 @@ class RSQML_Gloves : StaticEventHandler
 		int dt = now - st.prevTic;
 		bool had = st.prevValid;
 		Vector3 prev = st.loc;
-		double yawStep = abs(Actor.DeltaAngle(st.prevYaw, pmo.angle));
+		double yawD = Actor.DeltaAngle(st.prevYaw, pmo.angle);
+		double yawStep = abs(yawD);
 		st.prevHand = st.hand;
 		st.hand = hp;
 		st.loc = loc;
@@ -616,7 +632,15 @@ class RSQML_Gloves : StaticEventHandler
 		st.vel = (0, 0, 0);
 		if (!had || dt < 1 || dt > MAX_GAP) return;
 		if (yawStep > SNAP_DEG * dt) return;
+		// 2026-12-12 code read: the last tic's hand is turned by the body's yaw change before differencing, as the club reader
+		// does (club.zs RSQML_ClubSync.Fix). Measured in world axes, a smooth turn swept a held-out fist round the body at
+		// about 2 m/s from 5.5 degrees a tic, under the snap cutoff: it armed and landed punches with no arm moving.
+		// (lead, same day) QZD folds the stick's turn AND the head's into pawn.angle (TacticalRig body.zs TurnKeeper), and the
+		// hands move with the first only: turned, a quick glance read as a swing. So both readings, the smaller kept: a stick
+		// turn is small turned, a head turn small unturned, a real punch large either way.
 		Vector3 d = loc - prev;
+		Vector3 dR = loc - RSQML_ClubSync.Flat(prev, yawD);
+		if (dR.Length() < d.Length()) d = dR;
 		if (d.Length() > JUMP_UNITS * dt) return;
 		st.vel = d * (double(TICRATE) / dt);
 		CatchTick(pmo, g, h, st);
@@ -923,7 +947,26 @@ class RSQML_Gloves : StaticEventHandler
 	}
 
 	// a new map, or a save loaded: the lists were the old level's (a static handler is never saved)
-	override void WorldLoaded(WorldEvent e) { missiles.Clear(); returned.Clear(); returnedMult.Clear(); retHand.Clear(); rounds.Clear(); kickedBarrel.Clear(); kickedTic.Clear(); kickedPn.Clear(); }
+	// 2026-12-12 code read: this handler is static, so its hands and stamps outlive a map change and a load, and nothing
+	// reset them. A punch that worked the exit switch (or landed just before a death, then an earlier save loaded) left
+	// that hand disarmed with lastHit far ahead of the new maptime: it could not punch for as long as the last map ran.
+	// The combo history (histTic, runTic, chainLastTic) carried phantom punches across a load the same way, and a caught
+	// missile's slot pointed into the old level. All of them start over with each level.
+	override void WorldLoaded(WorldEvent e)
+	{
+		missiles.Clear(); returned.Clear(); returnedMult.Clear(); retHand.Clear(); rounds.Clear(); kickedBarrel.Clear(); kickedTic.Clear(); kickedPn.Clear();
+		for (int i = 0; i < MAXPLAYERS * 2; i++)
+		{
+			caught[i] = null; caughtTic[i] = 0; caughtUntil[i] = 0;
+			paintMo[i] = null; paintSaid[i] = false; paintDown[i] = false; paintPickTic[i] = 0;
+			let st = hands[i];
+			if (!st) continue;
+			st.armed = false; st.swinging = false; st.approach = 0; st.approachTics = 0; st.path = (0, 0, 0);
+			st.lastHit = -1000; st.prevValid = false; st.prevTic = 0;
+		}
+		for (int i = 0; i < MAXPLAYERS * 3; i++) { histKind[i] = 0; histTic[i] = 0; }
+		for (int i = 0; i < MAXPLAYERS; i++) { chainCount[i] = 0; chainLastTic[i] = -1000; runCount[i] = 0; runTic[i] = -1000; }
+	}
 	override void WorldUnloaded(WorldEvent e) { missiles.Clear(); returned.Clear(); returnedMult.Clear(); retHand.Clear(); rounds.Clear(); kickedBarrel.Clear(); kickedTic.Clear(); kickedPn.Clear(); }
 
 	// which hand sent this missile back: 0 a punch, 1 Swat Back, 2 the Guard, 3 a swat that knocked it aside;
@@ -1180,6 +1223,23 @@ class RSQML_Gloves : StaticEventHandler
 	// in your hand. Public so a probe can test it without hands (as Deliver).
 	Actor caught[MAXPLAYERS * 2];
 	int caughtTic[MAXPLAYERS * 2], caughtUntil[MAXPLAYERS * 2], caughtLv[MAXPLAYERS * 2];
+	// 2026-12-12 code read: a caught missile was held and timed out only in CatchTick, which runs from Read, so a player who
+	// died, switched the fist away or took the Headlock with that hand (or whose hand stopped being read: no pose, a snap
+	// turn) left it hanging at velocity 0 forever, and that hand could not catch again. WorldTick now looks at every
+	// hand's catch first: the hand gone (letGo) or the hold run out, it goes off where it is, as a held-too-long one does.
+	void LetGoCaught(int pn, int h, bool letGo)
+	{
+		int i = pn * 2 + h;
+		if (i < 0 || i >= MAXPLAYERS * 2) return;
+		let m = caught[i];
+		if (!m) return;
+		if (m.bDestroyed || !m.bMissile) { caught[i] = null; return; }
+		if (!letGo && level.maptime < caughtUntil[i]) return;
+		caught[i] = null;
+		m.vel = (0, 0, 0);
+		m.ExplodeMissile(null, null);
+		if (RSQML.Debug() > 0) Console.Printf("RSQML catch: let go (%s), it went off", letGo ? "the fist is gone" : "held too long");
+	}
 	void CatchTick(PlayerPawn pmo, Weapon g, int h, RSQ_PunchHand st)
 	{
 		int i = pmo.PlayerNumber() * 2 + h;

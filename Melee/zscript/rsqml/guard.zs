@@ -63,7 +63,10 @@ class RSQML_Guard : StaticEventHandler
 		return -1;
 	}
 
-	override void WorldLoaded(WorldEvent e) { gdV.Clear(); gdPn.Clear(); gdTic.Clear(); for (int i = 0; i < MAXPLAYERS; i++) { guardTics[i] = 0; guardBrokenUntil[i] = 0; pushTic[i] = -1000; charge[i] = 0; pushOk[i * 2] = false; pushOk[i * 2 + 1] = false; } }
+	// 2026-12-12 code read: upTic is reset here too. It was kept across a map change or a load, so after loading a save
+	// with an earlier maptime it lay in the future and the Parry's "Guard was up" test always passed: a two-hand push
+	// parried with no Guard raised.
+	override void WorldLoaded(WorldEvent e) { gdV.Clear(); gdPn.Clear(); gdTic.Clear(); for (int i = 0; i < MAXPLAYERS; i++) { guardTics[i] = 0; guardBrokenUntil[i] = 0; pushTic[i] = -1000; upTic[i] = -1000; charge[i] = 0; pushOk[i * 2] = false; pushOk[i * 2 + 1] = false; } }
 
 	// THE GUARD'S LEVEL: Gun Bonsai VR's (the player's), or the Guard row's level 1 without it; with Gun Bonsai VR and
 	// Start With Guard on, level 1 until it is learned

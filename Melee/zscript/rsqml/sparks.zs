@@ -274,7 +274,10 @@ class RSQML_Impact play
 		if (!victim || !who) return;
 		let clk = who.FindInventory("RSQML_WordClock");
 		if (!clk) { who.GiveInventory("RSQML_WordClock", 1); clk = who.FindInventory("RSQML_WordClock"); if (clk) clk.Amount = -1000; }
-		if (clk && level.maptime - clk.Amount < WORD_GAP) return;
+		// 2026-12-12 code read: the clock is an item, so it travels to the next map holding the last map's tic, and every
+		// word was held back until the new map's time passed it (a long map: no word for most of the next). A stamp ahead
+		// of now is from another map: it does not hold the word.
+		if (clk && clk.Amount <= level.maptime && level.maptime - clk.Amount < WORD_GAP) return;
 		static const String HARD[] = { "POW!", "BAM!", "WHAM!", "SMASH!" };
 		String w = counter ? "COUNTER!" : kill ? "FATALITY!" : HARD[random[rsqmlfx](0, HARD.Size() - 1)];
 		Name fam = counter ? 'magenta' : 'gold';

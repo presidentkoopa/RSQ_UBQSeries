@@ -664,7 +664,9 @@ class RSQML_Bowl : Thinker
 		while (it.Next())
 		{
 			let o = it.thing;
-			if (!o || o == ball || o == by || !o.bShootable || o.health <= 0 || !o.bIsMonster || hit.Find(o) < hit.Size()) continue;
+			// 2026-12-12 code read: RSQML.IsFoe, as every other Melee area blow (it bowled friendly monsters too: up to 150
+			// damage, a stagger, and a helper turned hostile)
+			if (!o || o == ball || o == by || !RSQML.IsFoe(by, o) || hit.Find(o) < hit.Size()) continue;
 			if (ball.Distance2D(o) > reach + o.radius || abs((o.pos.z + o.height * 0.5) - (ball.pos.z + ball.height * 0.5)) > (o.height + ball.height) * 0.5 + 8) continue;
 			hit.Push(o);
 			double m = RSQML.Metres((vin.x, vin.y, 0)) * TICRATE / max(w, 0.05);
@@ -735,7 +737,9 @@ class RSQML_Tossed : Inventory
 		int dmg = int(0.5 * kg * mps * mps / J_PER_POINT);
 		if (RSQML.Debug() > 0) { String bn = "a wall"; if (body) bn = body.GetClassName(); Console.Printf("RSQML headlock toss: %s hit %s at %.1f m/s -> %d", mo.GetClassName(), bn, mps, dmg); }
 		mo.A_StartSound("rsqml/smash", CHAN_AUTO, 0, 0.8);
-		if (body && body != by && body.bShootable && body.health > 0) body.DamageMobj(mo, by, dmg, 'Melee');
+		// 2026-12-12 code read: not a friendly monster or a co-op player (RSQML.IsFoe; it hurt them and turned a helper
+		// hostile). A shootable thing that is no monster (a barrel) still takes the hit, as before.
+		if (body && body != by && body.bShootable && body.health > 0 && (RSQML.IsFoe(by, body) || (!body.player && !body.bIsMonster))) body.DamageMobj(mo, by, dmg, 'Melee');
 		if (mo && mo.health > 0) mo.DamageMobj(mo, by, dmg, 'Melee');
 		Destroy();
 	}
