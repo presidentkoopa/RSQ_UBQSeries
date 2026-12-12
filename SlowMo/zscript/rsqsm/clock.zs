@@ -2441,8 +2441,10 @@ class RSQSM_Clock : EventHandler
 		if (CvP("rsqsm_gesture", p, 1) == 0) return;
 		if (gestCool > 0) { gestCool--; return; }
 		let pmo = p.mo;
-		Vector3 head = (pmo.pos.xy, p.viewz);
-		Vector3 a = pmo.AttackPos, b = pmo.OffhandPos;
+		// 2026-12-12 code read: the frame's hands carried to the body this tic and the body at the view's height (HandSync):
+		// the raw fields against this tic's head missed the cross while running, strafing or on a lift
+		Vector3 head = RSQSM_HandSync.Body(pmo);
+		Vector3 a = RSQSM_HandSync.Fix(pmo, pmo.AttackPos, 0), b = RSQSM_HandSync.Fix(pmo, pmo.OffhandPos, 1);
 		double together = Metres(a - b);
 		Vector2 fwd = (cos(pmo.angle), sin(pmo.angle));
 		Vector3 mid = (a + b) * 0.5;

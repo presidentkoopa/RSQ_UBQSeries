@@ -39,6 +39,7 @@ HANDSYNC_COPIES = [
     ('PlayLog/zscript/rsqpl/handsync.zs', 'RSQPL'),
     ('VisualRewards/pk3/zscript/rsqvr/handsync.zs', 'RSQVR'),
     ('Score/zscript/rsscore/handsync.zs', 'RSSC'),
+    ('SlowMo/zscript/rsqsm/handsync.zs', 'RSQSM'),
 ]
 
 # ONE STANDARD THROW: (path in this repo, class prefix), a whole file each
