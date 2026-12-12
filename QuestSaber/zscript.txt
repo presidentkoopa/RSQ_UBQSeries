@@ -838,7 +838,10 @@ class UBQS_SaberBase : Weapon abstract
 		Actor best = null;
 		double bestOff = 14.0 /* fixed: was ubqs_lock_cone, never a setting */;
 		double range = 1536.0;
-		let it = BlockThingsIterator.CreateFromPos(hp.x, hp.y, hp.z - range, range * 2.0, range, false);
+		// 2026-12-12 code read: centred on the hand, the box was 3072 wide for a 14-degree cone that reaches only one
+		// way. Half way along the hand's heading, half the radius (+64 for the cone's flare): the whole cone, a quarter the walk.
+		double bcx = hp.x + cos(ha) * range * 0.5, bcy = hp.y + sin(ha) * range * 0.5;
+		let it = BlockThingsIterator.CreateFromPos(bcx, bcy, hp.z - range, range * 2.0, range * 0.5 + 64.0, false);
 		while (it.Next())
 		{
 			Actor mo = it.thing;
@@ -1202,6 +1205,7 @@ class UBQS_SaberBase : Weapon abstract
 	override void DoEffect()
 	{
 		Super.DoEffect();
+		StampsCheck();     // 2026-12-12 code read: the clock went backwards (see Travelled)
 		TickFireLatch();
 		if (!owner || !owner.player) return;
 		GrippedInput();
@@ -2283,6 +2287,7 @@ class UBQS_SaberBase : Weapon abstract
 		{
 			Actor mo = mem.missiles[mi];
 			if (!mo || !mo.bMissile || mo == owner || mo.target == owner || mo is "UBQS_Thrown") continue;
+			if (mo.target && mo.target.bFriendly && !mo.target.player && !deathmatch) continue;	// 2026-12-12 code read: an ally's shot is not turned back on it
 			if (level.Vec3Diff(mid, mo.pos).Length() > reach) continue;
 			double near = 1e9;
 			for (int k = 0; k <= 2; k++)
@@ -2882,6 +2887,7 @@ class UBQS_SaberBase : Weapon abstract
 	}
 
 	// ---- BURN: a blade pushed into a wall or the floor spits sparks and scorches it ----------------------
+	private transient UBQS_Tracer burnTr;
 	private void Burn(Vector3 base, Vector3 dir, double len)
 	{
 		// THE GATE FIRST. This allocated a tracer and ran a full Trace before testing its own 5-tic
@@ -2889,7 +2895,10 @@ class UBQS_SaberBase : Weapon abstract
 		// and the thrown blade does the same twice a tic. Nothing below the gate has a side effect, so
 		// moving it up is a strict win.
 		if (len < 4 || burnQuiet > 0 || !1 /* fixed: was ubqs_burn, never a setting */) return;
-		let tr = new("UBQS_Tracer");
+		// 2026-12-12 code read: burnQuiet is set only on a hit, so a blade in the open still made a new tracer every tic;
+		// one is kept per saber (transient: a tracer is not saved, it is made again on first use after a load)
+		if (!burnTr) burnTr = new("UBQS_Tracer");
+		let tr = burnTr;
 		Sector sec = level.PointInSector(base.xy);
 		if (!tr.Trace(base, sec, dir, len, 0, 0xFFFFFFFF, true)) return;
 		if (tr.Results.HitType == TRACE_HitNone || tr.Results.HitType == TRACE_HitActor) return;
@@ -3319,6 +3328,35 @@ class UBQS_SaberBase : Weapon abstract
 		HumOff();
 		ignited = false;
 		Super.DetachFromOwner();
+	}
+	// 2026-12-12 code read: THE SABER TRAVELS, level.maptime DOES NOT. Every stamp below is a level.maptime from the
+	// map it was set on, and the next map starts its clock again at 0 (a hub return at that level's own old time). Nothing
+	// reset them, so after a 12-minute map lock-on painted nothing for 12 minutes (now - lastPaintTic < 3 stayed true),
+	// a cross guard or a primed Riposte held from the last map stayed on, and a blade lock never timed out. Travelled()
+	// is the engine's own hook for this; StampsCheck() in DoEffect catches the clock running backwards by any other
+	// way (a stamp ahead of now). Every stamp goes back to what a freshly given saber has.
+	private int stampSeen;
+	private void ResetStamps()
+	{
+		upgTic = 0; crossBoltTic = 0; impaled = null; impaleUntil = 0;
+		primedUntil = -1; lastFastTic = 0; lastPaintTic = 0; knockQuiet = 0; twLast = 0; keepMarksUntil = 0;
+		lastTic = -1; prevTic = -1; lastOk = false; prevOk = false; befTic = -1;
+		cutWho.Clear(); cutWhen.Clear(); stopped.Clear(); stoppedTic.Clear();
+		gazeTic = -1; gazeMo = null; lastBlockTic = 0; lastDeflectTic = -1;
+		guardUntil = -1; lockSince = 0; lastTouch = 0; nextSnap = 0;
+		if (inLock) { inLock = false; if (owner) owner.A_StopSound(22); }
+		locks.Clear();
+		stampSeen = level.maptime;
+	}
+	private void StampsCheck()
+	{
+		if (level.maptime < stampSeen) ResetStamps();
+		stampSeen = level.maptime;
+	}
+	override void Travelled()
+	{
+		ResetStamps();
+		Super.Travelled();
 	}
 
 	States
@@ -4448,13 +4486,17 @@ class UBQS_Thrown : Actor
 		BurnAlong(b);
 		if (dbl) BurnAlong(-b);
 	}
+	private transient UBQS_Tracer burnTr;
 	private void BurnAlong(Vector3 d)
 	{
-		let tr = new("UBQS_Tracer");
+		// 2026-12-12 code read: the cooldown first (nothing before it had a side effect), and one tracer kept, not two new
+		// ones a tic
+		if (burnQuiet > 0) return;
+		if (!burnTr) burnTr = new("UBQS_Tracer");
+		let tr = burnTr;
 		if (!tr.Trace(pos, CurSector, d, bladeLen, 0, 0xFFFFFFFF, true)) return;
 		int ht = tr.Results.HitType;
 		if (ht == TRACE_HitNone || ht == TRACE_HitActor) return;
-		if (burnQuiet > 0) return;
 		burnQuiet = 3;
 		A_StartSound("ubqs/burn", CHAN_AUTO, 0, 0.6);
 		A_SprayDecal("UBQS_Burn", bladeLen + 8.0, (0, 0, 0), d);
@@ -4508,6 +4550,7 @@ class UBQS_Thrown : Actor
 		{
 			Actor mo = mem.missiles[mi];
 			if (!mo || !mo.bMissile || mo == self || mo.target == master || mo is "UBQS_Thrown") continue;
+			if (mo.target && mo.target.bFriendly && !mo.target.player && !deathmatch) continue;	// 2026-12-12 code read: an ally's shot is not turned back on it
 			if (Distance3D(mo) > bladeLen + 64.0 + mo.radius) continue;
 			// ...and a flying blade does not turn shots on the far side of a wall
 			if (1 /* fixed: was ubqs_cut_los, never a setting */ && !CheckSight(mo, SF_IGNOREVISIBILITY)) continue;
@@ -4784,7 +4827,18 @@ class UBQS_Force : Inventory
 	override void DoEffect()
 	{
 		Super.DoEffect();
-		if (!owner || !owner.player || owner.health <= 0) { if (gripped) EndGrip(false); return; }
+		// 2026-12-12 code read: the clock went backwards (see Travelled)
+		if (level.maptime < stampSeen) ResetStamps();
+		stampSeen = level.maptime;
+		// 2026-12-12 code read: these early returns skipped LightningTick and (on death) AimTick, so dying mid-pour
+		// left the crackle looping over the death screen and the aim outline standing in the world. Both end here now.
+		if (!owner || !owner.player || owner.health <= 0)
+		{
+			if (gripped) EndGrip(false);
+			if (lightTarget || lightBeams.Size() > 0) EndLightning();
+			AimTick(false);
+			return;
+		}
 		// ubqs_force: THE MASTER SWITCH. Off, there is no Force in the mod -- no push, no pull, no
 		// choke, no jump, no target outline, no hand flare, nothing still drifting from a pull.
 		// Everything above reaches the player through this one method, so this is the only gate it
@@ -4794,6 +4848,7 @@ class UBQS_Force : Inventory
 		if (!IV("ubqs_force", 1))
 		{
 			if (gripped) EndGrip(false);
+			if (lightTarget || lightBeams.Size() > 0) EndLightning();	// 2026-12-12 code read (see the death return above)
 			AimTick(false);
 			return;
 		}
@@ -4803,6 +4858,7 @@ class UBQS_Force : Inventory
 		if (uLoaded && uFS <= 0)
 		{
 			if (gripped) EndGrip(false);
+			if (lightTarget || lightBeams.Size() > 0) EndLightning();	// 2026-12-12 code read (see the death return above)
 			AimTick(false);
 			return;
 		}
@@ -5004,11 +5060,15 @@ class UBQS_Force : Inventory
 	{
 		Actor pick = null;
 		int turned = 0;
-		let ti = ThinkerIterator.Create("Actor", Thinker.STAT_DEFAULT);
-		Actor mo;
-		while (mo = Actor(ti.Next()))
+		// 2026-12-12 code read: this walked EVERY actor on the map on each push; UBQS_Memory.missiles already holds exactly
+		// the missiles in flight (as Deflect uses). And an ally's shot is no longer made yours and sent back at it.
+		let mem = UBQS_Memory.Get();
+		int mn = mem ? mem.missiles.Size() : 0;
+		for (int mi = mn - 1; mi >= 0; mi--)
 		{
-			if (!mo.bMissile || mo.target == owner || mo is "UBQS_Thrown") continue;
+			Actor mo = mem.missiles[mi];
+			if (!mo || !mo.bMissile || mo.target == owner || mo is "UBQS_Thrown") continue;
+			if (mo.target && mo.target.bFriendly && !mo.target.player && !deathmatch) continue;
 			if (mo.vel.Length() < 0.5) continue;   // a missile at rest (a mine, a puff) is not a shot in flight
 			Vector3 to = level.Vec3Diff(hp, mo.pos);
 			double dist = to.Length();
@@ -5178,7 +5238,9 @@ class UBQS_Force : Inventory
 			aimedAt = null;
 			return;
 		}
-		if ((level.maptime % 3) == 0) aimedAt = FindGrip();
+		// 2026-12-12 code read: this runs whenever the off hand CAN grip (the default, with dual sabers), not only while
+		// armed, so the idle outline scans every 6 tics and the armed hand every 3, as before.
+		if ((level.maptime % (armed ? 3 : 6)) == 0) aimedAt = FindGrip();
 		if (!aimedAt || aimedAt.health <= 0)
 		{
 			if (aimGlow) { aimGlow.Destroy(); aimGlow = null; }
@@ -5210,7 +5272,11 @@ class UBQS_Force : Inventory
 		double best = clamp(12.0 /* fixed: was ubqs_grip_cone, never a setting */, 1.0, 60.0);
 		bool boss = 0 /* fixed: was ubqs_grip_boss, never a setting */ != 0;
 		Actor pick = null;
-		let it = BlockThingsIterator.CreateFromPos(hp.x, hp.y, hp.z - range, range * 2.0, range, false);
+		// 2026-12-12 code read: the box was centred on the hand, 2048 x 2048, for a 12-degree cone that only reaches
+		// forward. Centred half way along the aim with half the radius (+64 for the cone's flare off the axis), it still
+		// holds the whole cone, at about a quarter of the blockmap walk.
+		Vector3 bc = hp + aim * (range * 0.5);
+		let it = BlockThingsIterator.CreateFromPos(bc.x, bc.y, hp.z - range, range * 2.0, range * 0.5 + 64.0, false);
 		while (it.Next())
 		{
 			Actor mo = it.thing;
@@ -5507,12 +5573,12 @@ class UBQS_Force : Inventory
 	// paid to the saber this item's master is. Drawn as a beam with jittered blue-white particles round it.
 	void LightningTick()
 	{
-		if (!lightTarget) return;
+		// 2026-12-12 code read: a target DESTROYED rather than killed (A_Remove, a corpse-deleting mod) nulls the pointer
+		// with nothing ended -- the loop kept crackling and the beams stood frozen. A null target with beams up ends too.
+		if (!lightTarget) { if (lightBeams.Size() > 0) EndLightning(); return; }
 		if (level.maptime >= lightUntil || lightTarget.health <= 0 || !owner)
 		{
-			lightTarget = null;
-			if (owner) owner.A_StopSound(23);
-			KillBeams();
+			EndLightning();
 			return;
 		}
 		int dmg = int(UBQS_Upg.Num("ForceLightning.damage", lightLv, 8));
@@ -5764,6 +5830,7 @@ class UBQS_Force : Inventory
 		Class<Actor> bc = best.Name;
 		let it = Actor.Spawn(bc, mo.pos + (0, 0, mo.height * 0.6), ALLOW_REPLACE);
 		if (!it) return;
+		UBQS_Memory.Took(mo, bc, it);	// 2026-12-12 code read: what was taken, so only that is kept from its death drop
 		Vector3 to = level.Vec3Diff(it.pos, hp);
 		double dist = max(to.Length(), 1.0);
 		// a lob that lands at the hand in about 20 tics (gravity 1 unit/tic^2 at Doom's default)
@@ -5803,7 +5870,41 @@ class UBQS_Force : Inventory
 	{
 		if (gripped) EndGrip(false);
 		if (aimGlow) { aimGlow.Destroy(); aimGlow = null; }
+		EndLightning();   // 2026-12-12 code read: the loop on channel 23 and the beams went on without the hand
 		Super.DetachFromOwner();
+	}
+	// 2026-12-12 code read: THE FORCE TRAVELS WITH YOU, ITS level.maptime STAMPS DID NOT MAKE SENSE ON THE NEXT MAP.
+	// pushReady and lastScan kept the last map's clock while the new one started at 0: Push and Pull only clicked
+	// "off" and the Grip never scanned, for as long as you had been on the last map. Reset on travel, and whenever the
+	// clock is seen to run backwards (a stamp ahead of now) by any other way. The actors in these lists stayed on the
+	// old map.
+	private int stampSeen;
+	private void ResetStamps()
+	{
+		pushReady = 0; lastScan = 0; aimTic = 0; gripSince = 0; upgTic = 0;
+		armed = false; fired = false; armTics = 0;
+		if (gripped) EndGrip(false);	// (after a travel the old map's actors read null: nothing to end)
+		if (aimGlow) aimGlow.Destroy();
+		gripped = null; aimedAt = null; aimGlow = null; slamMo = null; slamTics = 0;
+		extraGrip.Clear(); extraNoGrav.Clear();
+		pulled.Clear(); pulledUntil.Clear(); stunMo.Clear(); stunUntil.Clear(); disarmMo.Clear(); disarmUntil.Clear();
+		lightAim = null; lightCharge = 0;
+		EndLightning();
+		stampSeen = level.maptime;
+	}
+	override void Travelled()
+	{
+		ResetStamps();
+		Super.Travelled();
+	}
+	// FORCE LIGHTNING ENDS HERE, whatever ended it (2026-12-12 code read: a target destroyed rather than killed, the
+	// player's death and the Force switched off all left the loop playing and the beams hanging in the air)
+	void EndLightning()
+	{
+		lightTarget = null;
+		lightUntil = 0;
+		if (owner) owner.A_StopSound(23);
+		KillBeams();
 	}
 }
 
@@ -6593,6 +6694,9 @@ class UBQS_Bridge : EventHandler
 	{
 		Actor sh = e.Thing;
 		if (!sh || sh.player || e.Damage <= 0 || !On()) return false;
+		// 2026-12-12 code read: an ally's bullet crossing your blade was stopped and answered with a return bolt at the
+		// ally. The cut never touches a friendly (CutCandidate); the block now leaves their shots alone the same way.
+		if (sh.bFriendly && !deathmatch) return false;
 		double ca = cos(e.AttackPitch);
 		Vector3 dir = (ca * cos(e.AttackAngle), ca * sin(e.AttackAngle), -sin(e.AttackPitch));
 		// the muzzle, by P_LineAttack's own formula on stock QZD 17.3: shootz = Center() -
@@ -7111,10 +7215,20 @@ class UBQS_FrameKeeper : StaticEventHandler
 			{
 				double dA = Actor.DeltaAngle(lastA[i], a);
 				double d0 = Actor.DeltaAngle(lastH0[i], h0), d1 = Actor.DeltaAngle(lastH1[i], h1);
-				if (abs(d0 - dA) < TOL && abs(d1 - dA) < TOL && abs(dA) > 0.0001)
+				// 2026-12-12 code read: a smooth turn while the head ALSO turned the same way faster than 1.5 degrees a
+				// tic (looking into the turn, the natural way) failed the test against dA, so that tic's turn went into
+				// the blade's travel as a swing. The hands, which agree with each other, are the space's turn; the head
+				// is accepted when it went at least as far the same way. A head turned AGAINST the turn still fails:
+				// from here it cannot be told from both blades swept in parallel with the head still, which must stay
+				// a swing.
+				bool hands = abs(d0 - d1) < TOL;
+				bool headWith = abs(d0 - dA) < TOL && abs(d1 - dA) < TOL;
+				bool headPast = hands && abs(d0) > 0.25 && dA * d0 > 0 && abs(dA) >= abs(d0);
+				if ((headWith && abs(dA) > 0.0001) || headPast)
 				{
-					turn[i] = dA;
-					yaw[i] += dA;
+					double dT = headWith ? dA : (d0 + d1) * 0.5;
+					turn[i] = dT;
+					yaw[i] += dT;
 				}
 			}
 			lastA[i] = a; lastH0[i] = h0; lastH1[i] = h1;
@@ -7328,9 +7442,45 @@ class UBQS_Memory : EventHandler
 		let h = UBQS_Memory(EventHandler.Find("UBQS_Memory"));
 		if (!h) return true;
 		if (h.yanked.Find(mo) < h.yanked.Size()) return false;
-		if (h.yanked.Size() >= 64) { h.yanked.Delete(0); h.yankedDead.Delete(0); }
-		h.yanked.Push(mo); h.yankedDead.Push(0);
+		h.PadWhat();
+		if (h.yanked.Size() >= 64) { h.yanked.Delete(0); h.yankedDead.Delete(0); h.yankedWhat.Delete(0); }
+		h.yanked.Push(mo); h.yankedDead.Push(0); h.yankedWhat.Push("");
 		return true;
+	}
+	// 2026-12-12 code read: THE YANK'S DROP IS ONLY WHAT THE YANK TOOK. The first dropped pickup by ANY yanked body
+	// was destroyed, whatever it was: a shotgunner dying next to a yanked zombie lost its shotgun, a DropItem key could
+	// vanish, and a yank that found nothing to take still ate the next drop. Each yanked monster now keeps the names
+	// that count as its item, lower case, "|"-separated: the class it named, its replacement, what actually spawned,
+	// and every choice of a RandomSpawner replacement (the old comment's "a random spawner's drop is caught too").
+	Array<String> yankedWhat;
+	// a save made before yankedWhat existed loads with yanked entries and no names: each such entry takes nothing
+	void PadWhat() { while (yankedWhat.Size() < yanked.Size()) yankedWhat.Push(""); }
+	static void Took(Actor mo, Class<Actor> bc, Actor it)
+	{
+		let h = UBQS_Memory(EventHandler.Find("UBQS_Memory"));
+		if (!h || !mo) return;
+		int k = h.yanked.Find(mo);
+		if (k >= h.yanked.Size()) return;
+		h.PadWhat();
+		String w = "|";
+		w = w .. String.Format("%s", bc.GetClassName()) .. "|";
+		Class<Actor> rc = Actor.GetReplacement(bc);
+		if (rc) w = w .. String.Format("%s", rc.GetClassName()) .. "|";
+		if (it) w = w .. String.Format("%s", it.GetClassName()) .. "|";
+		if (rc && GetDefaultByType(rc) is "RandomSpawner")
+		{
+			let d = GetDefaultByType(rc);
+			for (DropItem di = d.GetDropItems(); di; di = di.Next)
+			{
+				if (di.Name == 'None' || di.Name == '') continue;
+				Class<Actor> c = di.Name;
+				if (!c) continue;
+				w = w .. String.Format("%s", c.GetClassName()) .. "|";
+				Class<Actor> cr = Actor.GetReplacement(c);
+				if (cr) w = w .. String.Format("%s", cr.GetClassName()) .. "|";
+			}
+		}
+		h.yankedWhat[k] = w.MakeLower();
 	}
 	// ...and when one of them dies, the first dropped pickup to appear by its body within three seconds
 	// is what the yank already took: it goes (a random spawner's drop is caught too: it is a spawn)
@@ -7387,11 +7537,16 @@ class UBQS_Memory : EventHandler
 		if (e.Thing && e.Thing.bMissile && !(e.Thing is "UBQS_Thrown") && !ClawKnown(e.Thing)) missiles.Push(e.Thing);
 		let inv = Inventory(e.Thing);
 		if (!inv || inv.Owner || !inv.bDropped) return;
+		PadWhat();
 		for (int k = 0; k < yanked.Size(); k++)
 		{
 			let mo = yanked[k];
 			if (!mo || mo.health > 0 || mo.Distance2D(inv) > 128) continue;
-			yanked.Delete(k); yankedDead.Delete(k);
+			String cn = String.Format("|%s|", inv.GetClassName());
+			cn = cn.MakeLower();
+			String yw = yankedWhat[k];
+			if (yw == "" || yw.IndexOf(cn) < 0) continue;	// 2026-12-12 code read: not what was taken
+			yanked.Delete(k); yankedDead.Delete(k); yankedWhat.Delete(k);
 			inv.Destroy();
 			return;
 		}
@@ -7400,12 +7555,13 @@ class UBQS_Memory : EventHandler
 	override void WorldTick()
 	{
 		for (int k = missiles.Size() - 1; k >= 0; k--) if (!missiles[k] || !missiles[k].bMissile) missiles.Delete(k);
+		PadWhat();
 		for (int k = yanked.Size() - 1; k >= 0; k--)
 		{
-			if (!yanked[k]) { yanked.Delete(k); yankedDead.Delete(k); continue; }
+			if (!yanked[k]) { yanked.Delete(k); yankedDead.Delete(k); yankedWhat.Delete(k); continue; }
 			if (yanked[k].health > 0) continue;
 			if (yankedDead[k] == 0) yankedDead[k] = level.maptime;
-			else if (level.maptime - yankedDead[k] > 105) { yanked.Delete(k); yankedDead.Delete(k); }
+			else if (level.maptime - yankedDead[k] > 105) { yanked.Delete(k); yankedDead.Delete(k); yankedWhat.Delete(k); }
 		}
 		if (level.maptime % 35) return;
 		for (int k = who.Size() - 1; k >= 0; k--)
