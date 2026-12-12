@@ -1,3 +1,5 @@
+// DOORS AND SWITCHES BY HAND: the door lift below and the palm switch (PalmSwitch, moved from Distance Grab 2026-12-12).
+//
 // DOORS LIFTED BY HAND (the owner, 2026-10-26: "we grab a door and lift it open...
 // unlock door speed to be equal to the speed we use to lift it"). Moved here from
 // RSQ_TacticalRig on 10-27 (the owner: "door manipulation stuff has to go into the
@@ -9,9 +11,10 @@
 // the one left. What it takes from each:
 //   Distance Grab      everything below: the eased lift, Door Reach, the flick, the door's voice, the Use take-over,
 //                      the save rule, holsters first, the keyring's events.
-//   BD22 VR Reloaded   A HAND HOLDING A GUN NEVER TAKES A DOOR (its 2.0.3f rule): a hand whose weapon uses ammo does
-//                      not start a hold (a fist, BD22 VR's hands, a glove or an empty hand does); and the door face is
-//                      looked up once a tic per hand (its performance pass, 2026-11-27).
+//   BD22 VR Reloaded   the door face looked up once a tic per hand (its performance pass, 2026-11-27).
+//                      (Its rule that a hand holding a gun never takes a door was carried over on 12-12 and dropped the
+//                      same day, owner: "any hand lifts" -- a gun hand, a fist or an empty hand lifts a door, as in
+//                      Distance Grab.)
 //   the weapon sets    nothing new: their copies were older pins of Distance Grab's (the fixes they carried, the right
 //                      hand's tick on a release, are already in it).
 // WHAT CHANGED IN THE MOVE: the hands are Melee's own reading (RSQML_Hands.Pos, through Melee's HandSync copy); the grip
@@ -24,7 +27,7 @@
 //                      "door.holding" (rig.busy), and its keyring drives a lift through rsqml_doorgrab / _doorlift /
 //                      _doorrel and reads rsqml_door_gain.
 //   RSQ Distance Grab  asks RSQML_DoorService "door.touching" / "door.holding": a hand on a door face does not walk-up
-//                      grab or flip a switch, and its grip press is the door's. A hand Distance Grab carries with
+//                      grab, and its grip press is the door's. A hand Distance Grab carries with
 //                      ("hold.full", RSQDG_ThrowService) is not a door hand. Its palm convention (rsqdg_palm_roll /
 //                      _tol) is read when it is loaded; the same defaults when not.
 //
@@ -87,6 +90,7 @@ class RSQML_Door : StaticEventHandler
 	private int    pendT[2], tried[2];
 	private int    buzzT;
 	private bool   onFace[2];
+	private int    swTried[2];   // the switch line this palm already flipped, until it leaves it
 	private bool   loadPending;  // a save was just loaded: its held doors are let go on the first tic (ReleaseSaved)
 
 	// ---- ui: the grip keys -----------------------------------------------------------------
@@ -115,6 +119,7 @@ class RSQML_Door : StaticEventHandler
 	override void OnRegister()
 	{
 		held[0] = -1; held[1] = -1; tried[0] = -1; tried[1] = -1;
+		swTried[0] = -1; swTried[1] = -1;
 		for (int i = 0; i < MAXPLAYERS; i++) dLine[i] = -1;
 	}
 
@@ -125,7 +130,7 @@ class RSQML_Door : StaticEventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		for (int i = 0; i < MAXPLAYERS; i++) { dLine[i] = -1; voiceOf[i] = null; }
-		for (int h = 0; h < 2; h++) { held[h] = -1; tried[h] = -1; onFace[h] = false; pressWas[h] = false; confirmed[h] = false; }
+		for (int h = 0; h < 2; h++) { held[h] = -1; tried[h] = -1; swTried[h] = -1; onFace[h] = false; pressWas[h] = false; confirmed[h] = false; }
 		loadPending = e.IsSaveGame;
 		Migrate();
 	}
@@ -139,9 +144,9 @@ class RSQML_Door : StaticEventHandler
 	{
 		let flag = RSQML_CvKeep.Find("rsqml_door_migrated");
 		if (!flag || flag.GetInt() != 0) return;
-		static const String FROM_DG[] = { "rsqdg_door", "rsqdg_door_grip", "rsqdg_door_use", "rsqdg_door_palm", "rsqdg_door_commit", "rsqdg_door_gain", "rsqdg_door_reach" };
-		static const String FROM_BD[] = { "rsq_door", "rsq_door_grip", "rsq_door_use", "rsq_door_palm", "rsq_door_commit", "rsq_door_gain", "" };
-		static const String TO[] = { "rsqml_door", "rsqml_door_grip", "rsqml_door_use", "rsqml_door_palm", "rsqml_door_commit", "rsqml_door_gain", "rsqml_door_reach" };
+		static const String FROM_DG[] = { "rsqdg_door", "rsqdg_door_grip", "rsqdg_door_use", "rsqdg_door_palm", "rsqdg_door_commit", "rsqdg_door_gain", "rsqdg_door_reach", "rsqdg_palm_switch" };
+		static const String FROM_BD[] = { "rsq_door", "rsq_door_grip", "rsq_door_use", "rsq_door_palm", "rsq_door_commit", "rsq_door_gain", "", "" };
+		static const String TO[] = { "rsqml_door", "rsqml_door_grip", "rsqml_door_use", "rsqml_door_palm", "rsqml_door_commit", "rsqml_door_gain", "rsqml_door_reach", "rsqml_palm_switch" };
 		bool dg = RSQML_CvKeep.Find("rsqdg_door") != null;
 		if (!dg && !RSQML_CvKeep.Find("rsq_door")) return;
 		String said = "";
@@ -149,10 +154,10 @@ class RSQML_Door : StaticEventHandler
 		{
 			String from = dg ? FROM_DG[i] : FROM_BD[i];
 			if (from == "") continue;
-			said = said .. (i < 4 ? RSQML_Club.CopyI(from, TO[i]) : RSQML_Club.CopyF(from, TO[i]));
+			said = said .. ((i < 4 || i == 7) ? RSQML_Club.CopyI(from, TO[i]) : RSQML_Club.CopyF(from, TO[i]));
 		}
 		flag.SetInt(1);
-		Console.Printf("\c[Gold]rsqml door: %s's door lift settings carried into RSQ Melee (once):%s", dg ? "Distance Grab" : "BD22 VR Reloaded", said);
+		Console.Printf("\c[Gold]rsqml door: %s's door lift (and palm switch) settings carried into RSQ Melee (once):%s", dg ? "Distance Grab" : "BD22 VR Reloaded", said);
 	}
 
 	private void ReleaseSaved()
@@ -220,17 +225,6 @@ class RSQML_Door : StaticEventHandler
 		return best;
 	}
 
-	// A HAND HOLDING A GUN NEVER TAKES A DOOR (BD22 VR Reloaded's rule, kept in the move): a gun is a weapon that uses
-	// ammo. The main hand with Doom's Fist, BD22 VR's hands or fists, a glove, a saber or anything else ammo-free is
-	// free; the off hand with nothing in it, or anything ammo-free, is free.
-	static bool FreeHand(PlayerPawn pmo, int h)
-	{
-		let p = pmo.player;
-		Weapon w = h == 0 ? p.ReadyWeapon : p.OffhandWeapon;
-		if (!w) return true;
-		return !w.AmmoType1 && !w.AmmoType2;
-	}
-
 	// a hand another series mod holds something with is not a door hand: Distance Grab's carry (asked by name)
 	static bool HandBusy(PlayerPawn pmo, int h)
 	{
@@ -261,6 +255,11 @@ class RSQML_Door : StaticEventHandler
 			{
 				if (held[h] >= 0) EventHandler.SendNetworkEvent("rsqml_doorrel", held[h], 0, h);
 				held[h] = -1; onFace[h] = false; pressWas[h] = false; tried[h] = -1;
+				// doors off is not switches off
+				Vector3 sp; bool sok;
+				[sp, sok] = RSQML_Hands.Pos(pmo, h);
+				if (sok && !HandBusy(pmo, h)) PalmSwitch(pmo, p, h, sp, RigRegion(pmo, h) >= 0);
+				else swTried[h] = -1;
 			}
 			return;
 		}
@@ -275,11 +274,13 @@ class RSQML_Door : StaticEventHandler
 			{
 				// no hand read (out of VR, a pose out of reach): nothing to hold with
 				if (held[h] >= 0) EventHandler.SendNetworkEvent("rsqml_doorrel", held[h], 0, h);
-				held[h] = -1; onFace[h] = false; pressWas[h] = false;
+				held[h] = -1; onFace[h] = false; pressWas[h] = false; swTried[h] = -1;
 				continue;
 			}
-			// a hand with a gun in it, or one carrying something, never takes a door (a held door is kept)
-			if (held[h] < 0 && (!FreeHand(pmo, h) || HandBusy(pmo, h))) { onFace[h] = false; pressWas[h] = false; tried[h] = -1; continue; }
+			// ANY HAND LIFTS (owner 2026-12-12): a gun hand, a fist or an empty hand. A hand carrying something (Distance
+			// Grab's carry, the Headlock) never takes a door or flips a switch (a held door is kept).
+			bool busy = HandBusy(pmo, h);
+			if (held[h] < 0 && busy) { onFace[h] = false; pressWas[h] = false; tried[h] = -1; swTried[h] = -1; continue; }
 			// Grip Takes Door is the grip key only (owner 2026-12-07): a palm turned out is Palm Takes Door's
 			bool grip = Flag("rsqml_door_grip", p, true) && gripDown[n * 2 + h];
 			bool use = Flag("rsqml_door_use", p, true) && useDown;
@@ -362,7 +363,60 @@ class RSQML_Door : StaticEventHandler
 			pressWas[h] = pressing;
 			handAt[h] = (handAt[h] + 1) % 8;
 			handZ[h * 8 + handAt[h]] = hp.z;
+			PalmSwitch(pmo, p, h, hp, inRegion);
 		}
+	}
+
+	// ---- SWITCHES BY PALM (owner pick 21, 2026-10-31; moved here from RSQ Distance Grab's switch.zs 2026-12-12, owner:
+	// "palm switch moves to RSQ Melee too" -- doors and switches by hand, both here) --------------------------------------
+	//
+	// Lay a palm on a switch and it flips, the way a palm on a door takes hold of it. surveys/06_GRAB_INTERACTION.md
+	// §4.7: there is no force input to a line, only its activation, and `Line.Activate(actor, side, SPAC_Use)`
+	// (mapdata.zs:239 -> p_spec.cpp:218-225) is the "my hand touched the switch" primitive -- the line's own special
+	// run through the engine's own P_ActivateLine, so the key check and its locked message, the switch texture's
+	// flip and its sound, a one-shot switch clearing its special, and WorldLinePreActivated/WorldLineActivated for any
+	// mod that listens all happen exactly as for a Use press. Nothing about the line is decided here.
+	//
+	// WHAT COUNTS: a line with a special a player can Use (SPAC_Use or SPAC_UseThrough), the palm on its front face
+	// within TOUCH, between the floor and ceiling in front of it, palm turned out (the door's own pose), the hand not
+	// holding a door, not on a door face, not carrying anything (HandBusy) and not in a holster. A manual door (a door
+	// special, tag 0) is the door lift's and is skipped. ONCE PER TOUCH: the palm must leave the line before it flips it
+	// again, so a palm resting on a repeatable switch is not a switch pressed at 35 Hz. Palm Flips Switches
+	// (rsqml_palm_switch); Distance Grab's rsqdg_palm_switch and its "Distance Grab off is switches off" rule went with it.
+	static Line FindSwitch(Vector3 hand)
+	{
+		let it = BlockLinesIterator.CreateFromPos(hand, 8, TOUCH * 2);
+		Line best = null;
+		double bestD = TOUCH;
+		while (it.Next())
+		{
+			Line l = it.CurLine;
+			if (!l || l.special == 0 || !(l.activation & (SPAC_Use | SPAC_UseThrough))) continue;
+			if (IsDoorSpecial(l.special) && l.args[0] == 0 && l.backsector) continue;   // the door lift's
+			if (Level.PointOnLineSide(hand.xy, l) != 0 || !l.frontsector) continue;    // the front face only
+			Vector2 a = l.v1.p, d = l.delta;
+			double len2 = d dot d;
+			if (len2 < 1) continue;
+			double t = clamp(((hand.xy - a) dot d) / len2, 0.0, 1.0);
+			Vector2 at = a + d * t;
+			double dist = (hand.xy - at).Length();
+			if (dist >= bestD) continue;
+			if (hand.z < l.frontsector.floorplane.ZatPoint(at) || hand.z > l.frontsector.ceilingplane.ZatPoint(at)) continue;
+			bestD = dist;
+			best = l;
+		}
+		return best;
+	}
+
+	private void PalmSwitch(PlayerPawn pmo, PlayerInfo p, int h, Vector3 hp, bool inRegion)
+	{
+		if (!Flag("rsqml_palm_switch", p, true)) { swTried[h] = -1; return; }
+		Line l = null;
+		if (held[h] < 0 && !onFace[h] && !inRegion && PalmOut(pmo, h)) l = FindSwitch(hp);
+		if (!l) { swTried[h] = -1; return; }
+		if (l.Index() == swTried[h]) return;
+		swTried[h] = l.Index();
+		EventHandler.SendNetworkEvent("rsqml_switch", l.Index(), h);
 	}
 
 	// THIS DOOR'S GAIN: Door Lift Gain, or more for a tall door, so Door Reach metres of lift reach its commit point
@@ -469,12 +523,23 @@ class RSQML_Door : StaticEventHandler
 			if (gh == 0 || gh == 1) gripDown[n * 2 + gh] = e.Args[1] != 0;
 			return;
 		}
-		if (e.Name != "rsqml_doorgrab" && e.Name != "rsqml_doorlift" && e.Name != "rsqml_doorrel") return;
+		if (e.Name != "rsqml_doorgrab" && e.Name != "rsqml_doorlift" && e.Name != "rsqml_doorrel" && e.Name != "rsqml_switch") return;
 		let pmo = players[n].mo;
 		if (!pmo) return;
 		int li = e.Args[0];
 		if (li < 0 || li >= Level.Lines.Size()) return;
 		Line l = Level.Lines[li];
+		if (e.Name == "rsqml_switch")
+		{
+			// every machine runs the line's own special, as a Use press would (PalmSwitch above)
+			if (l.special == 0 || !(l.activation & (SPAC_Use | SPAC_UseThrough))) return;
+			int sp = l.special;
+			bool ok = l.Activate(pmo, 0, (l.activation & SPAC_Use) ? SPAC_Use : SPAC_UseThrough);
+			if (RSQML.Debug() >= 1)
+				Console.Printf("RSQML switch t%d: hand %d palm on switch line %d (special %d): %s", level.maptime, e.Args[1], li, sp, ok ? "flipped" : "refused");
+			if (ok && n == consoleplayer) Feel(pmo, e.Args[1] & 1, 0.7, 5);
+			return;
+		}
 		if (e.Name == "rsqml_doorgrab") Grab(n, pmo, l, e.Args[1]);
 		else if (e.Name == "rsqml_doorlift") { if (dLine[n] == li) dTarget[n] = e.Args[1] / 8.0; }
 		else if (dLine[n] == li) Release(n, pmo, l, e.Args[1] != 0, e.Args[2] == 1 ? 1 : 0);

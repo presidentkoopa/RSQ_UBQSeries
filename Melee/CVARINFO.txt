@@ -100,7 +100,7 @@ user bool     rsqml_impact_words = true;     // Impact Words: POW! BAM! WHAM! SM
 nosave bool   rsqml_hitstop = true;          // Hit-Stop: a hard blow holds the monster 4 or 5 tics (by its power) before the knock throws it
 nosave bool   rsqml_headlock_combo = true;   // Headlock Combo (owner 2026-11-23): three blows on the monster you hold, x1 x1.5 x2.5; the third sends it flying, bowling over what it meets (headlock.zs)
 
-// ---- DOORS LIFTED BY HAND (door.zs) -- user settings, as they were in RSQ Distance Grab (rsqdg_door*), moved 2026-12-12 --
+// ---- DOORS AND SWITCHES BY HAND (door.zs) -- user settings, as they were in RSQ Distance Grab (rsqdg_door*), moved 2026-12-12 --
 user bool    rsqml_door         = true;    // Lift Doors: take hold of a door and lift it
 user bool    rsqml_door_grip    = true;    // Grip Takes Door: the hand's grip key takes hold
 user bool    rsqml_door_use     = true;    // Use Takes Door: Use takes hold
@@ -108,6 +108,7 @@ user bool    rsqml_door_palm    = true;    // Palm Takes Door: a palm turned out
 user float   rsqml_door_commit  = 0.40;    // let go past this much open and the door finishes opening
 user float   rsqml_door_gain    = 2.5;     // door travel per unit of hand travel
 user float   rsqml_door_reach   = 0.22;    // Door Reach (owner 2026-11-23, "i play seated and big doors only lift a little"): metres of hand lift that bring ANY door to its commit point (a tall door's gain grows to match)
+user bool    rsqml_palm_switch  = true;    // Palm Flips Switches: a palm laid on a switch flips it (the line's own special, as Use; moved from RSQ Distance Grab's rsqdg_palm_switch 2026-12-12)
 user string  rsqml_keys_main    = "446";   // the main grip's key codes (as RSQ Distance Grab reads them; the off grip's are rsqml_keys_off)
 user int     rsqml_door_migrated = 0;      // 1 once an older Distance Grab's or BD22 VR's door values were copied in (door.zs Migrate)
 

@@ -216,7 +216,7 @@ Dark Ages Shieldsaw. Assignable to offhand shoulder, or give it an instant-offha
 
 [RSQ Distance Grab - Main Page](DistanceGrab/README.md)
 
-Extend your arm towards something: a gun or a barrel or a key across the room, turn your wrist to the side, and flick. It flies to your hand. Pickups are used as they land; barrels are carried and thrown. Up close the grip takes things straight off the floor, and a fist on a switch flips it. (Lifting doors by hand is RSQ Melee's.)
+Extend your arm towards something: a gun or a barrel or a key across the room, turn your wrist to the side, and flick. It flies to your hand. Pickups are used as they land; barrels are carried and thrown. Up close the grip takes things straight off the floor. (Lifting doors and flipping switches by hand are RSQ Melee's.)
 
 <p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/aa3.png" alt="RSQ Distance Grab, in the game" width="803"></p>
 
@@ -570,7 +570,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 |---|---|
 | RSQ_Saber.pk3 | A lightsaber in each hand: cut, block shots and bullets, lock on and throw it. The Force on alt fire: Push, Pull, Grip, a Force jump. |
 | RSQ_ShieldSaw.pk3 | A shield with a saw in its rim, in the off hand: block, bash, rev, ring targets and throw it round the room. One key draws it and calls it home. |
-| RSQ_Melee.pk3 | Fighting with your body: jabs, hooks and uppercuts, fists that knock shots away, the gun-butt shove, the Headlock, barrels sent at the monster your trigger paints, and doors lifted by hand. |
+| RSQ_Melee.pk3 | Fighting with your body: jabs, hooks and uppercuts, fists that knock shots away, the gun-butt shove, the Headlock, barrels sent at the monster your trigger paints, doors lifted by hand and switches flipped with a palm. |
 | RSQ_Whip.pk3 | A bullwhip with two moves: a Wide Swing and a Ground Crack. |
 | RSQ_Grenade.pk3 | A hand grenade: pull the pin, cook it, throw it with your arm. Nine types. Also the series' barrels and explosions. |
 | RSQ_FnF.pk3 | Flash and Flare: a road flare you strike and throw by hand, and a flashlight on a clip. |
@@ -580,7 +580,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | pk3 | What it does |
 |---|---|
 | RSQ_Grapple.pk3 | A hook from the off hand on one key: walls and ledges carry you, monsters pull you in for a kick, then the air spike. No rope. |
-| RSQ_DistanceGrab.pk3 | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw it. A palm on a switch flips it. |
+| RSQ_DistanceGrab.pk3 | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw it. |
 | RSQ_LaserSight.pk3 | A beam out of the gun's muzzle in each hand, and a dot where it lands. It bends into the grenade launcher's arc. |
 
 **Game**

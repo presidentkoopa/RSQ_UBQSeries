@@ -3,7 +3,7 @@
 Commit read: 0252337bd (2026-11-27), then remapped the same day to the working tree after refused ammo said AMMO FULL
 (flight.zs) and a thrown barrel was handed to RSQ Melee (hold.zs: one row added after H17, so the old H18 and later are
 one higher; the new H18 rows, one H27 row and one W1 row were read from the changed code). Paths are inside `DistanceGrab/`; a file named without a folder (`grab.zs`,
-`flight.zs`, `hold.zs`, `throw.zs`, `near.zs`, `switch.zs`, `lockon.zs`, `reach.zs`, `aim.zs`, `cone.zs`, `policy.zs`,
+`flight.zs`, `hold.zs`, `throw.zs`, `near.zs`, `legacy.zs`, `lockon.zs`, `reach.zs`, `aim.zs`, `cone.zs`, `policy.zs`,
 `mass.zs`, `laser.zs`, `feel.zs`, `tell.zs`, `voxel.zs`) is in `zscript/rsqdg/`. A path starting
 `../` is another mod's file, cited only where the README says that mod does something. Each line number is the line
 that does the thing, not the start of its function. H rows follow the README's How to play table from the top. Remapped again 2026-11-27 after the Grab Keys were removed (owner: gesture only): the old H39 to H42, W11 and L18
@@ -84,8 +84,6 @@ rows went with them, the old H43 and later are four lower, the old W12 and later
 | H27 | A thrown barrel is offered to the lock first; with a target its velocity is solved onto it | hold.zs:407, hold.zs:408, lockon.zs:265, lockon.zs:268, lockon.zs:269 | RSQDG_Hold.Release; RSQDG_LockOn.Send |
 | H27 | Never slower than the 45 degree lob; re-solved every tic onto the monster; the blow lands when it meets it | lockon.zs:303, lockon.zs:357, lockon.zs:367, lockon.zs:375, throw.zs:664 | RSQDG_LockOn.Solve; TickSteer; RSQDG_Throw.ImpactNow |
 | H27 | In the grace after the hold, the target is the monster or where it last was | lockon.zs:69, lockon.zs:70, lockon.zs:71 | RSQDG_LockOn.Target |
-| H33 | Palm out (roll only), not on or holding a door (RSQ Melee, by name), no holster, hand not carrying: the switch line under the palm, once until the palm leaves | switch.zs:77, switch.zs:79, switch.zs:81, switch.zs:82, CVARINFO.txt | RSQDG_PalmSwitch.PalmSwitch; MeleeDoor; PalmOut |
-| H33 | A switch: a line with a special a player can Use, not a manual door, front side, within 7 units, between floor and ceiling; activated as Use | switch.zs:50, switch.zs:59, switch.zs:60, switch.zs:68, switch.zs:121 | RSQDG_PalmSwitch.FindSwitch; NetworkProcess |
 | H34 | Two-handing: the engine's latch, BD22 VR's tokens, hands within 0.16 m, or the off hand 0.05 to 0.70 m ahead within Two Hand Reach (0.2 m) of the barrel | reach.zs:264, reach.zs:266, reach.zs:272, reach.zs:283, reach.zs:285, reach.zs:251, reach.zs:252, reach.zs:253, CVARINFO.txt:113 | RSQDG_Reach.TwoHandWhy |
 | H34 | It lasts 18 tics after; a carrying hand is exempt; locks are let go, the beam hidden, the walk-up grip not ready | reach.zs:310, reach.zs:311, reach.zs:250, reach.zs:165, grab.zs:342, grab.zs:343, laser.zs:375, near.zs:253 | RSQDG_Reach.TwoHanding; BusyWhy; RSQDG_Grab.WorldTick; RSQDG_Laser.TickHands; RSQDG_Near.WorldTick |
 | H35 | With Not With Melee on, a palm at 2 m/s (or Melee's Punch Min Speed) stands the hand down 26 tics; only an idle hand | reach.zs:172, reach.zs:177, reach.zs:346, reach.zs:347, reach.zs:350, reach.zs:354, reach.zs:328, reach.zs:362, CVARINFO.txt:106 | RSQDG_Reach.BusyWhy; Punching; MeleeHand |
@@ -115,7 +113,7 @@ rows went with them, the old H43 and later are four lower, the old W12 and later
 | W1 | "lockon.kick" sends Melee's barrel to the lock and watches it as a throw | throw.zs:861, throw.zs:865, lockon.zs:419, lockon.zs:428 | RSQDG_ThrowService.GetInt; RSQDG_LockOn.Kick |
 | W1 | A thrown carried barrel is offered to "barrel.throw"; Melee asks "hold.full" for a carrying hand | hold.zs:456, hold.zs:466, throw.zs:845, throw.zs:849, ../Melee/zscript/rsqml/gloves.zs:291 | RSQDG_Hold.MeleeThrow; RSQDG_ThrowService.GetInt; RSQML_Gloves.Carrying |
 | W1 | A hand whose weapon class starts RSQ_Glove with rsqml_boxing or rsqml_slappers on; punch speed from rsqml_punch_min_speed | reach.zs:371, reach.zs:346 | RSQDG_Reach.MeleeHand; Punching |
-| W2 | RSQTR_RigService "rig.busy" 1 stands the hand down; "rig.region" 0 or more stops the walk-up grip and the palm switch | reach.zs:181, reach.zs:184, near.zs:145, near.zs:248, switch.zs:42, switch.zs:79, switch.zs:131 | RSQDG_Reach.BusyWhy; RSQDG_Near.RigBusy; WorldTick; RSQDG_PalmSwitch.WorldTick; PalmSwitch; RigRegion |
+| W2 | RSQTR_RigService "rig.busy" 1 stands the hand down; "rig.region" 0 or more stops the walk-up grip | reach.zs:181, reach.zs:184, near.zs:145, near.zs:248 | RSQDG_Reach.BusyWhy; RSQDG_Near.RigBusy; WorldTick |
 | W4 | A weapon named ubqs_saber is not busy, lit or not; another ubqs_ or an ssq_ weapon is | reach.zs:196, reach.zs:201, reach.zs:205, reach.zs:216 | RSQDG_Reach.BusyWhy |
 | W4 | A ubqs_ or ssq_ weapon is never moved between hands, and in the main hand it is not two-handing by position | flight.zs:530, reach.zs:271 | RSQDG_Flight.HandNo; RSQDG_Reach.TwoHandWhy |
 | W5 | The ssq_ test sits behind Not With Melee | reach.zs:172, reach.zs:216 | RSQDG_Reach.BusyWhy |
@@ -162,7 +160,6 @@ rows went with them, the old H43 and later are four lower, the old W12 and later
 | L10 | A victim already struck is skipped; the first stop is the one impact and the throw is forgotten; at most 4 victims | throw.zs:722, throw.zs:773, throw.zs:774, throw.zs:594, throw.zs:41 | RSQDG_Throw.WorldTick; Impact |
 | L11 | A collapsed or jumped pose is not trusted: zero samples, no new target; a held thing is frozen and its release throws nothing | aim.zs:129, aim.zs:181, aim.zs:182, aim.zs:187, aim.zs:211, hold.zs:616, hold.zs:620, hold.zs:344 | RSQDG_Aim.WorldTick; RSQDG_Hold.WorldTick; Release |
 | L11 | An unfollowed turn of the pawn over 0.5 degrees in a tic silences the throw samples for 2 tics | aim.zs:152, aim.zs:224 | RSQDG_Aim.WorldTick |
-| L13 | A hand in a rig region never flips a switch | switch.zs:42, switch.zs:79 | RSQDG_PalmSwitch.WorldTick; PalmSwitch |
-| L15 | The palm switch tests Distance Grab and Palm Flips Switches; the grip is not ready with Distance Grab off | switch.zs:40, switch.zs:77, near.zs:241 | RSQDG_PalmSwitch.WorldTick; PalmSwitch; RSQDG_Near.WorldTick |
+| L15 | The grip is not ready with Distance Grab off | near.zs:241 | RSQDG_Near.WorldTick |
 | L16 | No monster pick without a barrel near or in the other hand; only "impact explode" shootable things are sent to the lock; the rest get the assist | lockon.zs:218, lockon.zs:222, lockon.zs:265, lockon.zs:77, hold.zs:409 | RSQDG_LockOn.WorldTick; Send; IsBarrel; RSQDG_Hold.Release |
 | L17 | With cl_capfps on the rumble route is off and the pulse is used | feel.zs:311, feel.zs:312 | RSQDG_Feel.RumbleOn |

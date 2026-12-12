@@ -111,12 +111,8 @@ OptionMenu "RSQDG_Test"
 	Option "Bonuses", "rsqdg_bonuses", "OnOff"
 	// tip: Gripping a thing with your palm up close takes or carries it.
 	Option "Walk Up Grab", "rsqdg_near", "OnOff"
-	StaticText " "
-	// 2026-12-12: the door rows (Lift Doors, Grip / Use / Palm Takes Door, Door Commit Point, Door Lift Gain, Door Reach)
-	// moved to RSQ Melee with the door lift.
-	StaticText "Switches", 1
-	// tip: A palm laid on a switch flips it.
-	Option "Palm Flips Switches", "rsqdg_palm_switch", "OnOff"
+	// 2026-12-12: the "Doors and Switches" rows (Lift Doors, Grip / Use / Palm Takes Door, Palm Flips Switches, Door Commit
+	// Point, Door Lift Gain, Door Reach) moved to RSQ Melee with the door lift and the palm switch.
 	StaticText " "
 	StaticText "Pull and Carry", 1
 	// tip: A pulled thing sags under gravity on its way to you.

@@ -2,7 +2,7 @@
 
 # RSQ Melee
 
-Fighting with your body in VR Doom. A hand that holds a fist punches when you swing it: jab, hook and uppercut. A gun in the main hand shoves, the off hand's grip takes a monster in a Headlock that you can punch or throw, and a fist swung through a monster's shot knocks it away. A free hand lifts doors. It has no keys of its own: every move is a swing, a grip or a held trigger.
+Fighting with your body in VR Doom. A hand that holds a fist punches when you swing it: jab, hook and uppercut. A gun in the main hand shoves, the off hand's grip takes a monster in a Headlock that you can punch or throw, and a fist swung through a monster's shot knocks it away. A hand lifts doors and a palm flips switches. It has no keys of its own: every move is a swing, a grip or a held trigger.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -33,12 +33,12 @@ Fighting with your body in VR Doom. A hand that holds a fist punches when you sw
 | Carry a barrel with RSQ Distance Grab and throw it (the series' one throw: the hand at 2.2 m/s or more, or at 1 m/s or more toward the monster that hand's trigger has painted) | Distance Grab hands the throw to Melee and the barrel flies the way and as fast as the arm threw it (3 times the hand's speed less its weight, at most 30 m/s, your own movement added), falling at 0.35 of Doom's gravity; to a painted monster it is given an arc that comes down on it at that speed. Same tumble, blast and slow motion; no hit sound and no dust. A barrel set down is not launched. While Distance Grab's Barrel Lock-On holds a lock, only a painted throw is Melee's: with nothing painted the barrel goes to the lock by Distance Grab's own throw | Barrel Launch: On (default); RSQ Distance Grab |
 | Land BD22 VR Reloaded's pistol whip or butt strike on a barrel | The barrel takes no blow and is launched as an uppercut launches it: to the monster that hand's trigger has painted, or with none painted the way the gun was moving. The whip's sound for a whip, the shove's for a butt strike | Barrel Launch: On (default); Pistol Whip: On (default); Butt Strike: On (default); BD22 VR Reloaded 2.0.4u or later |
 | Launch a barrel any of these ways | RSQ SlowMo slows the world until the barrel goes off, 3 seconds at most | Barrel Slow Mo: On (default); RSQ SlowMo |
-| Put a hand that holds no gun within 7 units (about 20 cm) of the front of an ordinary door, then press that hand's grip, press Use, or turn the palm out against it, and raise the hand | You hold the door. It follows your hand up, eased; 22 cm of lift or less brings any door to its commit point. The door's own opening sound plays faster the faster you lift, and the hand ticks faster past half open | Lift Doors: On (default); Grip Takes Door, Use Takes Door, Palm Takes Door: On (default); Door Reach (default 0.22 m) |
+| Put a hand (empty, a fist or holding a gun) within 7 units (about 20 cm) of the front of an ordinary door, then press that hand's grip, press Use, or turn the palm out against it, and raise the hand | You hold the door. It follows your hand up, eased; 22 cm of lift or less brings any door to its commit point. The door's own opening sound plays faster the faster you lift, and the hand ticks faster past half open | Lift Doors: On (default); Grip Takes Door, Use Takes Door, Palm Takes Door: On (default); Door Reach (default 0.22 m) |
 | Let go of the door (grip and Use released, palm turned back) with it 40% open or more | The door finishes opening by its own action, waits and closes as it always did. A tick in the hand | Door Commit Point (default 0.40) |
 | Let go of the door below 40% open | The door drops shut | |
 | Throw the hand upward (1.2 m/s over 3 tics) as you let go | The door finishes opening from 15% open | |
 | Take hold of a locked door without its key | Nothing lifts, and the game shows its own locked message | |
-| Put a hand that holds a gun (a weapon that uses ammo) on a door | It does not take hold. Use still opens the door as Doom does | |
+| Lay a palm turned out on the front of a switch, the hand carrying nothing | The switch is used once, exactly as a Use press would. The palm must leave it before it can be used again | Palm Flips Switches: On (default) |
 | Press the off hand's grip (key code 443, or 436) with the off palm within 0.30 m of a living monster's body | The Headlock: the monster is frozen and carried at the off hand, its face at the hand's height, turned to you, for 3 seconds or until you let go of the grip. Bosses and anything heavier than mass 400 are not taken. A buzz in the off hand | Headlock: On (default); Reach (default 0.30 m); Heaviest (default 400); Hold Time (default 3 s); Off Grip Keys (default "443 436") |
 | Let go of the off grip while holding a monster | It is let go where it is | |
 | Hold a monster in the off hand | The off hand does not punch, swat or return missiles until it lets go | |
@@ -108,7 +108,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Test and Debug | (page) | Opens the tuning numbers, rarer switches and the debug log. |
 | Reset All | (button) | Puts every RSQ Melee setting on both pages back to its default. |
 
-<details><summary>RSQ Melee: Test And Debug (43 rows)</summary>
+<details><summary>RSQ Melee: Test And Debug (44 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -150,10 +150,11 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Hold Time (s) | 3 (1 to 10) | How long a monster stays held before it breaks free. |
 | Throw Weight (%) | 30 (10 to 100) | A thrown monster counts as this share of its weight. |
 | Off Grip Keys | "443 436" | The off grip's key codes, as Distance Grab and the Tactical Rig read them. |
-| **Doors** | | |
+| **Doors and Switches** | | |
 | Grip Takes Door | On | A hand's grip takes hold of a door. |
 | Use Takes Door | On | Pressing Use takes hold of a door. |
 | Palm Takes Door | On | A palm turned out against a door takes hold of it. |
+| Palm Flips Switches | On | A palm laid on a switch flips it. |
 | Door Commit Point | 0.4 (0.1 to 0.9) | Let go of a door past this much open and it finishes opening. |
 | Door Lift Gain | 2.5 (1 to 5) | Door travel per unit of hand travel. |
 | Door Reach (m) | 0.22 (0.08 to 0.6) | Hand lift that brings any door to its commit point. |
@@ -171,11 +172,11 @@ Options > Radiant Silvergun Options > RSQ Melee
 |---|---|
 | RSQ Gun Bonsai VR | Its upgrade service gives the levels and numbers for Melee's moves. The Uppercut on a boxing glove must be learned (any other fist always uppercuts). Guard, Ground Pound, Clear Out and Human Shield then need both their upgrade and their Melee row; Hadouken, Heavy Hands and Wall Splat need both on a boxing glove, and any other fist plays the row alone. The Guard, Wall Splat, Ground Pound, Clear Out and Human Shield rows are greyed on the menu until learned (Start With Guard gives Guard at level 1 first). The numbers in the table above are the ones used without it. Its other glove and player upgrades act through Melee: Launcher, Meteor, Dempsey, Rage, Swat Back, Bullet Time Fists (on RSQ SlowMo's slowed rounds), Reflect Guard, Knockdown, Heavier Headlock, Chokehold, Throw Into, Pistol Whip, Rifle Butt. A boxing glove's blows are credited to that glove |
 | RSQ Distance Grab | It is asked which mod takes an off grip press: the Headlock takes it only when a holdable monster is nearer the palm than anything Distance Grab would grab, and not when that hand is already Distance Grab's. A monster thrown from the Headlock flies through Distance Grab's throw. Its thud is used for the catch. With its Barrel Lock-On holding a lock, an uppercut sends the barrel to the locked monster unless that hand's trigger has painted one (the painted monster comes first), and Barrel Lock-On turns the uppercut's barrel kick on. A barrel it carries and throws is launched by Melee (it asks `barrel.throw`); Melee asks it whether a hand is carrying (`hold.full`), so that hand can paint |
-| RSQ Distance Grab (doors) | A hand Distance Grab carries with does not take a door. Distance Grab asks RSQML_DoorService (`door.touching`, `door.holding`): a hand on a door face does not walk-up grab or flip a switch, and its grip press is the door's. Distance Grab's palm angle (Palm Roll, Palm Tolerance) is the door's palm too; without it, 90 and 30 degrees |
+| RSQ Distance Grab (doors) | A hand Distance Grab carries with does not take a door. Distance Grab asks RSQML_DoorService (`door.touching`, `door.holding`): a hand on a door face does not walk-up grab, and its grip press is the door's. Distance Grab's palm angle (Palm Roll, Palm Tolerance) is the door's and the switch's palm too; without it, 90 and 30 degrees |
 | RSQ SlowMo | Asked for the slow motion after a landed shove or butt strike (`rsm_pulse`) and for a launched barrel (`start.barrel`, `stop`). The F.E.A.R. window stays open only while SlowMo says it is slowing. The Ground Pound's and Clear Out's rings and the Headlock combo's flying monster read the world's speed from it |
 | RSQ Score | Told which move touched a monster (the Headlock's "grab.hold" every 2 seconds, "shove", "hadouken", "wall", "pound" and the others) and sent the "F.E.A.R. Effect" award. Score can ask RSQML_Service which punch a blow was |
 | RSQ VisualRewards | Draws the impact words (POW!, COUNTER!, FATALITY!) over a monster. Without it there are no words |
-| RSQ Tactical Rig | An off grip press with the off hand in a rig holster region is never the Headlock's, and a hand in a holster region never starts a door hold. The Rig asks RSQML_DoorService whether a hand holds a door, and its keyring lifts a locked door through the door's own events (rsqml_doorgrab, rsqml_doorlift, rsqml_doorrel) |
+| RSQ Tactical Rig | An off grip press with the off hand in a rig holster region is never the Headlock's, and a hand in a holster region never starts a door hold or flips a switch. The Rig asks RSQML_DoorService whether a hand holds a door, and its keyring lifts a locked door through the door's own events (rsqml_doorgrab, rsqml_doorlift, rsqml_doorrel) |
 | RSQ Grapple | No gun butt shove, and no two-hand move from Melee's own reader, while you climb, swing or reel on the rope, and for 9 tics after |
 | RSQ Wheel | No gun butt shove, and no two-hand move from Melee's own reader, while the Wheel is open, and for 9 tics after |
 | RSQ Miniboss | A miniboss with its "Can't Be Headlocked" on is refused by the Headlock as a boss is |
@@ -205,7 +206,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 - Without RSQ SlowMo the shove slows nothing and the F.E.A.R. window closes after 4 tics. It is never open longer than 5 seconds.
 - With Slappers Only turned off, weapon pickups it removed from the current map do not come back.
 - Only ordinary doors can be lifted: a door action with tag 0, taken from its front side, not one that is already moving (a door a Use press started in the last few tics is taken over). One held door per player.
-- A hand holding a gun (any weapon that uses ammo), carrying something for Distance Grab, holding a monster in the Headlock, or in a Tactical Rig holster never starts a door hold.
+- A hand carrying something for Distance Grab, holding a monster in the Headlock, or in a Tactical Rig holster never starts a door hold and never flips a switch. Any other hand does: empty, a fist or holding a gun.
 
 ## Credits
 

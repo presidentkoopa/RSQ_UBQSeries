@@ -1,7 +1,7 @@
 RSQ_DistanceGrab -- credits
 ===========================
 
-Point at a thing across the room, pull it to your hand, carry it, throw it; flip a switch with your palm.
+Point at a thing across the room, pull it to your hand, carry it, throw it.
 Part of the Radiant Silvergun Quest series. For stock QuestZDoom 17.3: ZScript and lumps only, no
 engine changes. The code is new, ported in part from the project owner's desktop RS_WorldHands and
 written for this pack.

@@ -155,13 +155,16 @@ OptionMenu "RSQML_Test"
 	// tip: The off grip's key codes, as Distance Grab and the Tactical Rig read them.
 	TextField "Off Grip Keys", "rsqml_keys_off"
 	StaticText " "
-	StaticText "Doors", "Gold"
+	StaticText "Doors and Switches", "Gold"
 	// tip: A hand's grip takes hold of a door.
 	Option "Grip Takes Door", "rsqml_door_grip", "OnOff", "rsqml_door"
 	// tip: Pressing Use takes hold of a door.
 	Option "Use Takes Door", "rsqml_door_use", "OnOff", "rsqml_door"
 	// tip: A palm turned out against a door takes hold of it.
 	Option "Palm Takes Door", "rsqml_door_palm", "OnOff", "rsqml_door"
+	// 2026-12-12: moved from RSQ Distance Grab with the palm switch (owner: doors and switches by hand, both in Melee).
+	// tip: A palm laid on a switch flips it.
+	Option "Palm Flips Switches", "rsqml_palm_switch", "OnOff"
 	// tip: Let go of a door past this much open and it finishes opening.
 	Slider "Door Commit Point", "rsqml_door_commit", 0.1, 0.9, 0.05, 2
 	// tip: Door travel per unit of hand travel.

@@ -2,7 +2,7 @@
 
 # RSQ Distance Grab
 
-Point an open palm at a pickup, a gun or a barrel across the room, flick your wrist, and it flies to your hand. Pickups are used as they land; barrels are carried, swung, held up as a shield and thrown. Up close the grip takes things straight off the floor, and a palm laid on a switch flips it. (Lifting doors by hand is RSQ Melee's.)
+Point an open palm at a pickup, a gun or a barrel across the room, flick your wrist, and it flies to your hand. Pickups are used as they land; barrels are carried, swung, held up as a shield and thrown. Up close the grip takes things straight off the floor. (Lifting doors and flipping switches by hand are RSQ Melee's.)
 
 <a name="how-to-play"></a>
 ## How to play
@@ -38,7 +38,6 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 | Walk away from a carried thing that is stuck behind a wall (more than 1.5 m from where the hand wants it for half a second) | The hand rumbles harder the further it is held back, then lets go and the thing is set down there | Break Distance (default 1.5 m); Held Back Rumble: On (default) |
 | With a barrel in one hand, or standing within 64 units of a barrel, turn a free palm out at a monster (within 12 degrees, 512 units, in sight) | The monster is locked and glows green. That palm takes no pickup while it is on a monster. The lock holds while a palm stays within 24 degrees of it, and for 3 seconds after | Barrel Lock On: On (default) |
 | Throw a barrel while a monster is locked | With RSQ Melee loaded and a monster painted by that hand's trigger, the painted monster comes first and the throw is Melee's. Otherwise the barrel flies to the locked monster and is steered onto it all the way, at least as fast as the 45 degree lob that reaches it, and its blow lands when it meets the monster. For half a second after the lock ends it still goes to where the monster last was | Barrel Lock On: On (default) |
-| Lay a palm turned out on the front of a switch (within 7 units), the hand carrying nothing | The switch is used once, exactly as a Use press would. The palm must leave it before it can be used again | Palm Flips Switches: On (default) |
 | Hold a gun in both hands: the off hand 5 to 70 cm ahead along the barrel and within 20 cm of its line, or the two hands within 16 cm of each other, or QuestZDoom's own two-hand grip | Distance Grab stands down on both hands until half a second after the hands part: locks are let go, no beam, no walk-up grab. A hand already carrying keeps its thing | Two Hand Reach (default 0.2 m) |
 | Punch, or move a hand at 2 m/s or more | That hand does not reach for the next 0.75 seconds. A hand with a lock, a pull or a carry is not stood down | Not With Melee: On (default) |
 | Hold a palm out for half a second on a hand that holds a melee weapon | No reach. The console line "Distance Grab: the main hand does not reach" (or "the off hand") says why, at most once every 10 seconds for the same reason. Bare fists and Brutal Doom's fists do reach | Not With Melee: On (default) |
@@ -83,7 +82,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Test and Debug | (page) | Opens the tuning numbers, the rarer switches and the debug logs. |
 | Reset All | (button) | Puts every RSQ Distance Grab setting on both pages back to its default. |
 
-<details><summary>RSQ Distance Grab: Test And Debug (84 rows)</summary>
+<details><summary>RSQ Distance Grab: Test And Debug (82 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -101,8 +100,6 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Keys | On | Keys can be pulled. |
 | Bonuses | On | The small health and armour bonuses can be pulled. |
 | Walk Up Grab | On | Gripping a thing with your palm up close takes or carries it. |
-| **Switches** | | |
-| Palm Flips Switches | On | A palm laid on a switch flips it. |
 | **Pull and Carry** | | |
 | Pull Gravity | Off | A pulled thing sags under gravity on its way to you. |
 | Duck Under Doors | On | A pulled thing dips under a low ceiling ahead, such as a doorway. |
@@ -190,8 +187,8 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 
 | Mod | What changes |
 |---|---|
-| RSQ Melee | Lifting doors by hand is Melee's: Distance Grab asks it (RSQML_DoorService) whether a hand is on a door face or holding a door, and that hand does not walk-up grab or flip a switch and its grip press is left to the door. A living monster is never Distance Grab's: the off hand's Headlock is Melee's. Distance Grab asks Melee whether its Headlock takes the off grip and leaves the press to it if so; Melee asks back how near Distance Grab's nearest thing is. A monster thrown out of the Headlock flies through Distance Grab's throw (the series' one throw by its counted weight, the aim assist, the impact). Melee's uppercut sends a barrel to the Barrel Lock-On's monster. A carried barrel that is thrown is offered to Melee (`RSQML_Service` "barrel.throw"): Melee launches it and Distance Grab only lets go; with a Barrel Lock-On lock held, only when that hand's trigger has painted a monster. Melee asks "hold.full" so a carrying hand can paint. An idle hand in Melee's Boxing Gloves or Slappers Only never reaches, and the punch speed that stands a hand down is Melee's Punch Min Speed |
-| RSQ Tactical Rig | A hand the Rig says is busy ("rig.busy") does not reach. A hand inside one of the Rig's regions ("rig.region") does not walk-up grab or flip a switch |
+| RSQ Melee | Lifting doors by hand is Melee's: Distance Grab asks it (RSQML_DoorService) whether a hand is on a door face or holding a door, and that hand does not walk-up grab and its grip press is left to the door. Palm switches are Melee's too. A living monster is never Distance Grab's: the off hand's Headlock is Melee's. Distance Grab asks Melee whether its Headlock takes the off grip and leaves the press to it if so; Melee asks back how near Distance Grab's nearest thing is. A monster thrown out of the Headlock flies through Distance Grab's throw (the series' one throw by its counted weight, the aim assist, the impact). Melee's uppercut sends a barrel to the Barrel Lock-On's monster. A carried barrel that is thrown is offered to Melee (`RSQML_Service` "barrel.throw"): Melee launches it and Distance Grab only lets go; with a Barrel Lock-On lock held, only when that hand's trigger has painted a monster. Melee asks "hold.full" so a carrying hand can paint. An idle hand in Melee's Boxing Gloves or Slappers Only never reaches, and the punch speed that stands a hand down is Melee's Punch Min Speed |
+| RSQ Tactical Rig | A hand the Rig says is busy ("rig.busy") does not reach. A hand inside one of the Rig's regions ("rig.region") does not walk-up grab |
 | RSQ Saber | A saber's hand reaches, lit or not; a swing stands it down for 0.75 seconds like a punch. Its other hand weapons (class names starting UBQS_ that are not the saber) do not reach. A caught saber is not moved between hands. A saber in the main hand does not count as two-handing by where the off hand is |
 | RSQ ShieldSaw | A hand holding the ShieldSaw does not reach (Not With Melee). A caught ShieldSaw is not moved between hands |
 | RSQ LaserSight | With Yield to Laser on (default off), the grab's beam is hidden on a hand LaserSight is already drawing a beam on; the dot and cone stay |
@@ -236,9 +233,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 - A caught barrel is not solid in your hand: it passes through monsters and through you. A released thing stays pass-through until it is clear, for at most 2 seconds.
 - A thrown thing hits each monster once, and its first hard stop is its one impact (up to 4 monsters in reach); its bounces after that do nothing.
 - A menu or a save cannot throw what you hold: while the hand pose jumps or collapses, a carried thing stops where it is and nothing is read as a flick or a throw. Turning your head sharply blinds the throw reading for 2 tics.
-- A hand in a Tactical Rig holster never flips a switch.
-- Distance Grab off turns the palm switches off too.
-- No door is lifted by hand here: that is RSQ Melee's (moved there 2026-12-12). With Melee loaded, a hand on a door face does not walk-up grab or flip a switch, and its grip press is the door's.
+- No door is lifted and no switch flipped by hand here: both are RSQ Melee's (moved there 2026-12-12). With Melee loaded, a hand on a door face does not walk-up grab, and its grip press is the door's.
 - The Barrel Lock-On only picks a monster while a barrel is in your other hand or within 64 units of you. Only barrels are steered; anything else gets the aim assist.
 - With cl_capfps on, the fixed buzz is used in place of the rumble.
 
