@@ -130,6 +130,20 @@ class RSVP_Gun : Weapon abstract
 	override void DoEffect()
 	{
 		Super.DoEffect();
+		// 2026-12-12 code read: revUntil / revRest / pullTic / loopStopAt are level.maptime stamps, and the gun travels
+		// to the next map, where maptime starts again from 0. A stamp further ahead than it can ever be set (or a kept
+		// pull from "the future") is from the map before: the saw stayed revving (double damage, cutting with no trigger)
+		// and its rev burst locked for as long as the old map had run, and a kept pull fired by itself on the next map.
+		int now = level.maptime;
+		if (revUntil - now > 35 || revRest - now > 35 + 70)
+		{
+			revUntil = 0;
+			revRest = 0;
+		}
+		if (pullQueued && now < pullTic)
+			pullQueued = false;
+		if (loopStopAt - now > 20)
+			loopStopAt = now;	// cut the old map's stop sound now instead of a map-length later
 		if (!Owner || !Owner.player)
 			return;
 		int b = Owner.player.cmd.buttons;
@@ -222,7 +236,10 @@ class RSVP_Gun : Weapon abstract
 	// the reserve into the gun up to Cap (the stock reload, the hand reload and the flick alike)
 	void FillMag()
 	{
-		if (noMagToken != 'None' && noMagToken != '' && Owner) Owner.TakeInventory(noMagToken, 999);
+		// 2026-12-12 code read: the off-hand copies (dual.gen.zs RSQ_Off_*) inherit the main gun's NoMagToken, and only the
+		// main hand's VR reload gives it (RSVP_ReloadEntry sends the off hand to the timed reload), so the off gun's
+		// reload took the main gun's "magazine out" away mid-reload. Only the main hand clears it.
+		if (!bOffhandWeapon && Has(noMagToken) && Owner) Owner.TakeInventory(noMagToken, 999);
 		if (!Ammo2 || !Ammo1) return;
 		int cap = Cap();
 		bool inf = Infinite();
@@ -271,7 +288,7 @@ class RSVP_Gun : Weapon abstract
 			invoker.LoadOne();
 		}
 		// a pull made while the gun could not fire (the pump being worked, the cycle): fire it now
-		if (invoker.pullQueued && level.maptime - invoker.pullTic > 15)
+		if (invoker.pullQueued && (level.maptime - invoker.pullTic > 15 || level.maptime < invoker.pullTic))	// (or from another map: DoEffect)
 			invoker.pullQueued = false;
 		if (invoker.pullQueued && !invoker.semiHeld && invoker.HasRounds(invoker.ShotCost(false)) && player)
 		{
@@ -356,7 +373,7 @@ class RSVP_Gun : Weapon abstract
 	static bool Revving(Actor mo)
 	{
 		let w = mo && mo.player ? RSVP_Gun(mo.player.ReadyWeapon) : null;
-		return w && w.shotSaw && level.maptime < w.revUntil;
+		return w && w.shotSaw && level.maptime < w.revUntil && w.revUntil - level.maptime <= 35;	// (a stamp from another map: DoEffect)
 	}
 	clearscope static bool IsVanilla(Weapon w)
 	{
@@ -648,7 +665,7 @@ class RSVP_Gun : Weapon abstract
 			return RSVP_Empty();
 		}
 		// a pull made while it cycled (let go and pulled again): fire it now (the pump guns wait for the pump)
-		if (!alt && !again && w.pullQueued && level.maptime - w.pullTic <= 15 && w.reloadKind != 'shell')
+		if (!alt && !again && w.pullQueued && level.maptime - w.pullTic <= 15 && level.maptime >= w.pullTic && w.reloadKind != 'shell')
 		{
 			w.pullQueued = false;
 			if (w.HasRounds(w.ShotCost(false)))

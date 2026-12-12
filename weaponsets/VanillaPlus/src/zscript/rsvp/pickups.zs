@@ -169,6 +169,18 @@ class RSVP_PairPickup : Inventory abstract
 	transient TextureID flatLook;
 	transient bool on3d;
 	transient int range3d, size3d;
+	// 2026-12-12 code read: every Doom pickup (hundreds of dropped shotguns and chainguns on a slaughter map) did
+	// PlusList's string split and class lookups every 8 tics and a sprite-name and texture lookup and a render-style
+	// set every tic, near the player or not. The list is now built once (it cannot change once the swap has rolled),
+	// the look's model frame is found when the look is chosen, the sprite and texture ids once, and the render style is
+	// only set when it changes. The floor gun is still spawned on every machine at once (a spawn that depended on this
+	// machine's view would differ between machines in a netgame); the user cvars are still read every 8 tics.
+	transient bool plusBuilt;
+	Array<Class<Weapon> > plusCache;	// (rebuilt after a load: plusBuilt is transient)
+	transient int lookSpr, lookFr;
+	transient bool idsReady;
+	transient SpriteID sprFG, sprFH;
+	transient TextureID clearLook;
 	override void Tick()
 	{
 		Super.Tick();
@@ -217,6 +229,8 @@ class RSVP_PairPickup : Inventory abstract
 		range3d = c2 ? c2.GetInt() : 512;
 		size3d = c3 ? c3.GetInt() : 75;
 		lookGun = null;
+		lookSpr = -1;
+		lookFr = 0;
 		flatLook.SetInvalid();
 		let viewer = players[consoleplayer].mo;
 		if (viewer && plusGuns != "" && SetOf(viewer) == 1)
@@ -233,16 +247,29 @@ class RSVP_PairPickup : Inventory abstract
 		}
 		else
 			lookGun = mainGun;
+		if (lookGun)
+		{
+			int ls, lf;
+			[ls, lf] = RSVP_FloorLook.Of(lookGun.GetClassName());
+			lookSpr = ls;
+			lookFr = lf;
+		}
 	}
 
 	void DrawLook()
 	{
 		double near = 0;	// 1 all 3D, 0 all sprite
-		int spr = -1, fr = 0;
+		int spr = lookSpr, fr = lookFr;
+		if (!idsReady)
+		{
+			idsReady = true;
+			sprFG = GetSpriteIndex('RVFG');
+			sprFH = GetSpriteIndex('RVFH');
+			clearLook = TexMan.CheckForTexture("RVCLA0", TexMan.Type_Sprite);
+		}
 		let cam = players[consoleplayer].camera;
 		if (on3d && lookGun && cam && bSpecial && !bInvisible && floorGun)
 		{
-			[spr, fr] = RSVP_FloorLook.Of(lookGun.GetClassName());
 			if (spr >= 0)
 			{
 				double r = max(64, range3d);
@@ -255,25 +282,28 @@ class RSVP_PairPickup : Inventory abstract
 			if (near > 0)
 			{
 				if (floorGun.Pos != Pos) floorGun.SetOrigin(Pos, true);
-				floorGun.sprite = GetSpriteIndex(spr == 0 ? 'RVFG' : 'RVFH');
+				floorGun.sprite = spr == 0 ? sprFG : sprFH;
 				floorGun.frame = fr;
 				double sz = clamp(size3d, 30, 100) / 100.0;
 				floorGun.Scale = (sz, sz);
 				floorGun.bInvisible = false;
 				double a = near * (Alpha < 1 && GetRenderStyle() == STYLE_Translucent ? Alpha : 1.0);
-				floorGun.A_SetRenderStyle(a, a >= 1 ? STYLE_Normal : STYLE_Translucent);
+				int fst = a >= 1 ? STYLE_Normal : STYLE_Translucent;
+				if (floorGun.Alpha != a || floorGun.GetRenderStyle() != fst)
+					floorGun.A_SetRenderStyle(a, fst);
 			}
 			else
 				floorGun.bInvisible = true;
 		}
 		// the flat sprite: all of it far, none of it near, crossfaded between
 		if (near >= 1)
-			picnum = TexMan.CheckForTexture("RVCLA0", TexMan.Type_Sprite);
+			picnum = clearLook;
 		else
 		{
 			picnum = flatLook;
-			if (!(bDropped && rsvp_dropped_clear > 0 && rsvp_dropped_clear * TICRATE - age < 70))
-				A_SetRenderStyle(1 - near, near > 0 ? STYLE_Translucent : STYLE_Normal);
+			int st = near > 0 ? STYLE_Translucent : STYLE_Normal;
+			if (!(bDropped && rsvp_dropped_clear > 0 && rsvp_dropped_clear * TICRATE - age < 70) && (Alpha != 1 - near || GetRenderStyle() != st))
+				A_SetRenderStyle(1 - near, st);
 		}
 	}
 
@@ -289,6 +319,11 @@ class RSVP_PairPickup : Inventory abstract
 	{
 		guns.Clear();
 		RollSwap();		// a pickup touched the tic it appears has not had its first think yet
+		if (plusBuilt)	// built once (2026-12-12 code read, above DrawLook)
+		{
+			guns.Copy(plusCache);
+			return;
+		}
 		String list = plusGuns;
 		if (swapGun != "")
 			list = swapGun .. "," .. list;	// the rolled swap first (a gun named twice is simply skipped the second time)
@@ -301,6 +336,8 @@ class RSVP_PairPickup : Inventory abstract
 			if (c)
 				guns.Push(c);
 		}
+		plusCache.Copy(guns);
+		plusBuilt = true;
 	}
 
 	// Doom's ammo, the way Weapon.AddAmmo (with a gun) and AddExistingAmmo (alone) count it; false when none went in

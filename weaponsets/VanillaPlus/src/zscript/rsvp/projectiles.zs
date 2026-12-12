@@ -101,9 +101,15 @@ class RSVP_FlameShot : Actor
 		TNT1 A 0
 		{
 			A_RemoveLight('flame');
-			A_Explode(6, 40, XF_NOTMISSILE, false, 40, damagetype: 'Fire');
+			// 2026-12-12 code read: was XF_NOTMISSILE, which made the flame itself the source (RADF_SOURCEISSPOT): the
+			// shooter was burnt by his own flames dying near him and got no credit for the kills. With no flags the
+			// source is the shooter (target), and without XF_HURTSOURCE he is spared. The floor fire carries him too.
+			A_Explode(6, 40, 0, false, 40, damagetype: 'Fire');
 			if (random(0, 2) == 0)
-				Spawn('RSVP_FlameBurn', pos);
+			{
+				let b = Spawn('RSVP_FlameBurn', pos);
+				if (b) b.target = target;
+			}
 			for (int k = 0; k < 6; k++)
 				A_SpawnParticle(Color(255, random(110, 190), 30), SPF_FULLBRIGHT, random(12, 22), frandom(2, 4), 0,
 					0, 0, 2, frandom(-3, 3), frandom(-3, 3), frandom(1, 4), accelz: -0.25);
@@ -174,8 +180,10 @@ class RSVP_FlameBurn : Actor
 		life++;
 		frame = 3 + (life / 3) % 6;		// the fireball's burning frames, over and over
 		scale = (0.35, 0.45) * (1.0 + 0.08 * sin(life * 37.0));
+		// 2026-12-12 code read: the source is the shooter (target, set by the flame that lit it), who is spared and gets
+		// the credit; was XF_NOTMISSILE with no target, which burnt the player standing in it and credited nobody
 		if (life % 7 == 0)
-			A_Explode(3, 40, XF_NOTMISSILE, false, 40, damagetype: 'Fire');
+			A_Explode(3, 40, 0, false, 40, damagetype: 'Fire');
 		if (life % 9 == 0)
 			Spawn('RSVP_FlameSmoke', pos + (frandom(-6, 6), frandom(-6, 6), 14));
 		if (life % 4 == 0)
@@ -235,9 +243,13 @@ class RSVP_NapalmShot : RSVP_FlameShot
 		TNT1 A 0
 		{
 			A_RemoveLight('flame');
-			A_Explode(8, 48, XF_NOTMISSILE, false, 48, damagetype: 'Fire');
+			A_Explode(8, 48, 0, false, 48, damagetype: 'Fire');	// 2026-12-12 code read: the shooter's, as the flame's
 			let b = Spawn('RSVP_FlameBurn', pos);
-			if (b) b.scale *= 1.4;
+			if (b)
+			{
+				b.scale *= 1.4;
+				b.target = target;
+			}
 		}
 		RVFB HJLN 2;
 		Stop;

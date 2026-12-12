@@ -42,7 +42,11 @@ class RSVP_PlayerVanilla : DoomPlayer
 		quickUp[hand] = false;
 		let w = hand ? player.OffhandWeapon : player.ReadyWeapon;
 		int gap = QuickGap(w);
-		if (gap <= 0 || level.maptime - quickLast[hand] < gap || (!hand && player.PendingWeapon != WP_NOCHANGE))
+		// 2026-12-12 code read: quickLast is a maptime stamp on the pawn, and the pawn travels; on the next map maptime
+		// starts at 0, so the gap came out negative (always < gap) and every pull was refused until the new map had run
+		// as long as the old one. A negative gap (a stamp from another map) now counts as long ago.
+		int dt = level.maptime - quickLast[hand];
+		if (gap <= 0 || (dt >= 0 && dt < gap) || (!hand && player.PendingWeapon != WP_NOCHANGE))
 			return;
 		let psp = player.FindPSprite(hand ? PSP_OFFHANDWEAPON : PSP_WEAPON);
 		State qf = w.FindState('QuickFire');
