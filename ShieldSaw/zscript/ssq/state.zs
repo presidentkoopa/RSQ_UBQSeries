@@ -590,7 +590,16 @@ class SSQ_Handler : EventHandler
 		// two AFTER the arm passes Throw Speed, so it threw. A swing with the face leading, at a body the plate can reach
 		// on this shove, waits up to SHOVE_LEAD tics for its bash (guard.zs HeldTick); a bash takes it (above), and only
 		// a shove that reached nobody is thrown after all.
-		if (seen && ShoveAtBody(i, mo, pose))
+		int shoveAt = seen ? ShoveAtBody(i, mo, pose) : 0;
+		// 2026-12-12 rig proof (lead): a shove at an ALLY only (the bash skips allies now) waited for a bash that never
+		// came and then threw the shield. A face-first swing at an ally is a shove that does nothing: not a throw.
+		if (shoveAt == 2)
+		{
+			if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: p%d the swing is a shove at an ally: no throw, no bash", i);
+			HoldOff(i);
+			return;
+		}
+		if (shoveAt == 1)
 		{
 			if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: p%d the swing is a shove at a body in reach: waiting for the bash", i);
 			mShoveWait[i] = SHOVE_LEAD;
@@ -640,35 +649,37 @@ class SSQ_Handler : EventHandler
 	// x ssq_bash_reach across, the body's depth x ssq_bash_reach ahead) plus how far this swing carries the plate in the
 	// next SHOVE_LEAD tics. Shield Bash off: never (the swing throws, as before).
 	const SHOVE_LEAD = 3;
-	bool ShoveAtBody(int i, PlayerPawn mo, SSQ_Pose pose)
+	// 0 nobody in reach, 1 a foe (wait for the bash), 2 only allies (a shove that does nothing)
+	int ShoveAtBody(int i, PlayerPawn mo, SSQ_Pose pose)
 	{
-		if (SVI('ssq_bash', 1) == 0) return false;
+		if (SVI('ssq_bash', 1) == 0) return 0;
 		Vector3 hv = pose.ThrowVel(SSQ_Hand.PS(mo), mSwingFrom[i]);
 		double sp = hv.Length();
-		if (sp <= 0) return false;
+		if (sp <= 0) return 0;
 		Vector3 C = SSQ_Guard.PlateCentre(mo, pose, false);
 		Vector3 n = SSQ_Guard.PlateNormal(mo, pose, false);
 		Vector3 u = hv / sp;
 		if (u dot n < 0) n = -n;			// the face that leads
-		if (u dot n < 0.5) return false;	// edge first: a throw, not a shove
+		if (u dot n < 0.5) return 0;	// edge first: a throw, not a shove
 		double bashK = max(SV('ssq_bash_reach', 1.2), 1.0);
 		double R = SSQ_Guard.PlateRadius(false, 1.0, i) * bashK;
 		double lead = (u dot n) * sp * SHOVE_LEAD;
+		bool ally = false;
 		let it = BlockThingsIterator.Create(mo, R + lead + 64);
 		while (it.Next())
 		{
 			let t = it.thing;
 			if (!t || t == mo || !t.bShootable || t.health <= 0) continue;
 			if (t.player && !deathmatch) continue;
-			if (t.bFriendly && !deathmatch) continue;	// 2026-12-12 code read: an ally at the plate is no shove's target
 			Vector3 d = t.pos + (0, 0, t.height * 0.5) - C;
 			double al = d dot n;
 			if (al < -t.radius || al > (t.radius + 10) * bashK + lead) continue;
 			if ((d - n * al).Length() > R + t.radius) continue;
 			if (!mo.CheckSight(t, SF_IGNOREVISIBILITY)) continue;
-			return true;
+			if (t.bFriendly && !deathmatch) { ally = true; continue; }	// 2026-12-12: an ally is in reach but no bash's target
+			return 1;
 		}
-		return false;
+		return ally ? 2 : 0;
 	}
 
 	// WE STOPPED FIGHTING THE ENGINE FOR THE OFF HAND.
