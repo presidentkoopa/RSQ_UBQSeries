@@ -311,7 +311,81 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 
 	static WOSB_GN_ThrowSampler Get() { return WOSB_GN_ThrowSampler(StaticEventHandler.Find("WOSB_GN_ThrowSampler")); }
 
-	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; Clear(i, 0); Clear(i, 1); } }
+	// THE FRAME'S OWN OFFSETS FIRST (2026-12-12, the ShieldSaw flew out walking down stairs: rig, stairs of 16, hands
+	// still, read 2.28 m/s at 72 Hz and 3.49 at 30 Hz, never on the flat). The raw field is drawn from the frame's
+	// INTERPOLATED eye, and on a stair the view rises and falls on its own curve (the step-up's viewheight recovery, the
+	// fall and landing down a step) that the travel allowance below, made for walking on the flat, cannot take out; looking
+	// down a stair, that vertical wobble also passes the throw's "forward" test. The HandSync copies already send, each
+	// frame, every controller measured against THAT frame's own eye ("RSQ_hs", tools/handsync): nothing of the body's
+	// travel or the view's height is in it. A tic that got one reads it; travel is then nothing. Without one (no HandSync
+	// sender loaded and none here, a menu, the first tics) the raw field and the allowance below, as before.
+	const OFF_FRESH = 10;				// tics an offset stands as "the hands are being sent" (HandSync's FRESH)
+	Vector3 off[MAXPLAYERS * 2];		// the controllers' offsets from the frame's eye, as last sent
+	int offAt[MAXPLAYERS];				// maptime + 1 they last arrived, 0 = never
+	bool fromOff[MAXPLAYERS * 2];		// the hand's history is made of offsets (a switch of source starts it again)
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "RSQ_hs")) return;
+		int i = e.Player;
+		if (i < 0 || i >= MAXPLAYERS || !playeringame[i]) return;
+		off[i * 2] = UnpackOff(e.Args[0]);
+		off[i * 2 + 1] = UnpackOff(e.Args[1]);
+		offAt[i] = level.maptime + 1;
+	}
+	static clearscope Vector3 UnpackOff(int a)
+	{
+		int x = a & 0x3FF, y = (a >> 10) & 0x3FF, z = (a >> 20) & 0x3FF;
+		if (x >= 512) x -= 1024;
+		if (y >= 512) y -= 1024;
+		if (z >= 512) z -= 1024;
+		return (x / 4.0, y / 4.0, z / 4.0);
+	}
+
+	// THE SENDER WHEN NO HANDSYNC IS LOADED (Grenade alone, a weapon set's grenade): the first throw copy in THROWERS that
+	// is loaded sends "RSQ_hs" itself, packed as HandSync packs it. With any HandSync copy loaded that copy sends, never this.
+	static const String HANDSYNCS[] = { "RSQTR", "RSQDG", "RSQFF", "RSQGC", "RSQGR", "RSQMB", "RSQML", "RSQPL", "SSQ", "UBQS" };
+	static const String THROWERS[] = { "RSQGN", "RSQFF", "SSQ", "UBQS", "RSQDGT", "RSQML", "RSQTR", "WOSB_GN", "GNRCB_GN", "RSVR" };
+	ui int sendRole;					// 0 not worked out yet, 1 this copy sends, 2 another does
+	ui int sentA, sentB, sentTic;
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (consoleplayer < 0 || consoleplayer >= MAXPLAYERS || !playeringame[consoleplayer]) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || !mo.OverrideAttackPosDir || mo.AttackPos == mo.OffhandPos) return;
+		if (sendRole == 0) sendRole = WhoSends();
+		if (sendRole != 1) return;
+		let c = CVar.FindCVar('vr_mode');
+		Vector3 ref = (c && c.GetInt() == 10) ? e.ViewPos : (mo.pos.x, mo.pos.y, e.ViewPos.z);
+		int a = PackOff(mo.AttackPos - ref), b = PackOff(mo.OffhandPos - ref);
+		if (a == 0 || b == 0) return;
+		if (a == sentA && b == sentB && level.maptime - sentTic < 2 && level.maptime >= sentTic) return;
+		sentA = a; sentB = b; sentTic = level.maptime;
+		EventHandler.SendNetworkEvent("RSQ_hs", a, b);
+	}
+	ui int WhoSends()
+	{
+		for (int i = 0; i < HANDSYNCS.Size(); i++)
+		{
+			class<StaticEventHandler> hc = HANDSYNCS[i] .. "_HandSync";
+			if (hc && StaticEventHandler.Find(hc)) return 2;
+		}
+		for (int i = 0; i < THROWERS.Size(); i++)
+		{
+			class<StaticEventHandler> tc = THROWERS[i] .. "_ThrowSampler";
+			if (!tc || !StaticEventHandler.Find(tc)) continue;
+			return tc == GetClass() ? 1 : 2;
+		}
+		return 1;
+	}
+	static clearscope int PackOff(Vector3 v)
+	{
+		int x = int(round(v.x * 4)), y = int(round(v.y * 4)), z = int(round(v.z * 4));
+		if (abs(x) > 511 || abs(y) > 511 || abs(z) > 511) return 0;
+		return (x & 0x3FF) | ((y & 0x3FF) << 10) | ((z & 0x3FF) << 20) | (1 << 30);
+	}
+
+	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; offAt[i] = 0; Clear(i, 0); Clear(i, 1); } }
 
 	override void WorldTick()
 	{
@@ -348,14 +422,28 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 		bool collapsed = mo.AttackPos == mo.OffhandPos;
 		double c = cos(mo.angle), s = sin(mo.angle), ps = WOSB_GN_Throw.Ps(mo), vu = WOSB_GN_Throw.Vu();
 		Vector3 tb = (trav.x * c + trav.y * s, trav.y * c - trav.x * s, trav.z * ps);
+		bool sent = offAt[i] > 0 && now - offAt[i] <= OFF_FRESH && now >= offAt[i];	// the frames' own offsets are arriving
 		for (int h = 0; h < 2; h++)
 		{
 			int hi = i * 2 + h;
 			Vector3 f = h == 0 ? mo.AttackPos : mo.OffhandPos;
 			if (collapsed || turning) { Clear(i, h); raw[hi] = f; continue; }
-			if (f == raw[hi]) continue;			// no frame wrote it since the last look: a late pose, skipped
-			raw[hi] = f;
-			Vector3 o = f - (mo.pos.x, mo.pos.y, mo.player.viewz);
+			if (sent != fromOff[hi]) { Clear(i, h); fromOff[hi] = sent; }	// a switch of source: the two do not difference
+			Vector3 o;
+			Vector3 tbh = tb;
+			if (sent)
+			{
+				raw[hi] = f;
+				if (offAt[i] != now) continue;	// no offset this tic: no frame, or an unchanged hand (not re-sent): skipped
+				o = off[hi];
+				tbh = (0, 0, 0);				// measured against the frame's own eye: no body travel in it to allow for
+			}
+			else
+			{
+				if (f == raw[hi]) continue;		// no frame wrote it since the last look: a late pose, skipped
+				raw[hi] = f;
+				o = f - (mo.pos.x, mo.pos.y, mo.player.viewz);
+			}
 			Vector3 b = (o.x * c + o.y * s, o.y * c - o.x * s, o.z * ps);	// ahead, left, up (real scale)
 			int base = hi * N, k = head[hi];
 			if (st[base + k] > 0 && (b - (sx[base + k], sy[base + k], sz[base + k])).Length() / vu > WOSB_GN_Throw.JUMP_M * (now - st[base + k]))
@@ -363,7 +451,7 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 			k = (k + 1) % N;
 			head[hi] = k;
 			sx[base + k] = b.x; sy[base + k] = b.y; sz[base + k] = b.z; st[base + k] = now;
-			mx[base + k] = tb.x; my[base + k] = tb.y; mz[base + k] = tb.z;
+			mx[base + k] = tbh.x; my[base + k] = tbh.y; mz[base + k] = tbh.z;
 		}
 	}
 
