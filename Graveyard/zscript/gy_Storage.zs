@@ -19,16 +19,36 @@
  * netplay) is a 5th field; records without it read with no key. ---
  */
 
-class gy_Storage
+// 2026-12-12 code read: play scope, as every caller is (the store's parsed copy lives in a play handler, gy_StoreCache)
+class gy_Storage play
 {
 
+  // 2026-12-12 code read: THE STORE IS PARSED ONCE A SESSION. m8f's parsed the three cvars whole (up to gy_total_cap
+  // records, gy_obituaries alone about 300 KB) at every death, every map start (twice) and every RSQ Score life spent,
+  // the last in the middle of combat, so a multi-frame hitch showed as judder at the worst moment. The parsed copy is
+  // kept in gy_StoreCache with the strings it was parsed from (or last written as); while the cvars still hold those
+  // strings (nothing else changed them) the copy is used as it is, else they are parsed again, as before.
   static
   gy_Storage of()
   {
     let result = new("gy_Storage");
-    result._hashes     = Dictionary.FromString(Cvar.GetCvar("gy_hashes"    ).GetString());
-    result._locations  = Dictionary.FromString(Cvar.GetCvar("gy_locations" ).GetString());
-    result._obituaries = Dictionary.FromString(Cvar.GetCvar("gy_obituaries").GetString());
+    String hs = Cvar.GetCvar("gy_hashes"    ).GetString();
+    String ls = Cvar.GetCvar("gy_locations" ).GetString();
+    String os = Cvar.GetCvar("gy_obituaries").GetString();
+    let c = gy_StoreCache(StaticEventHandler.Find("gy_StoreCache"));
+    if (c != NULL && c.hashes != NULL && c.hashesStr == hs && c.locationsStr == ls && c.obituariesStr == os)
+    {
+      result._hashes     = c.hashes;
+      result._locations  = c.locations;
+      result._obituaries = c.obituaries;
+    }
+    else
+    {
+      result._hashes     = Dictionary.FromString(hs);
+      result._locations  = Dictionary.FromString(ls);
+      result._obituaries = Dictionary.FromString(os);
+      if (c != NULL) { c.keep(result._hashes, result._locations, result._obituaries, hs, ls, os); }
+    }
     result._hashesIterator = DictionaryIterator.Create(result._hashes);
     return result;
   }
@@ -161,6 +181,10 @@ class gy_Storage
 
   void registerDeath(gy_Death death)
   {
+    // 2026-12-12 code read: the dictionaries edited below may be the session's parsed copy; it is let go until write()
+    // keeps it again, so an abort between the two cannot leave a copy that no longer matches the cvars
+    let c = gy_StoreCache(StaticEventHandler.Find("gy_StoreCache"));
+    if (c != NULL) { c.hashes = NULL; }
     String i = String.Format("%d", getNewIndex());
     let    l = death.GetLocation();
 
@@ -193,17 +217,42 @@ class gy_Storage
     Dictionary newObituaries = Dictionary.Create();
     int index = 0;
 
+    // 2026-12-12 code read: m8f's walked the DictionaryIterator, which goes in hash order, not by index, so the other
+    // maps' records were renumbered at random and the caps (trimThisMap: lowest index = oldest) then cut arbitrary
+    // stones. Walked by index now, "0".."n-1", so the order (oldest first) is kept.
     String checksum = Level.GetChecksum();
-    let i = DictionaryIterator.Create(_hashes);
-    while (i.Next())
+    int n = getNewIndex();
+    for (int i = 0; i < n; i++)
     {
-      if (i.Value() != checksum)
+      String k = String.Format("%d", i);
+      String h = _hashes.At(k);
+      if (h == "") { index = -1; break; }   // not the dense 0..n-1 the store keeps: m8f's walk below, nothing lost
+      if (h != checksum)
       {
         String s = String.Format("%d", index);
-        newHashes    .Insert(s, i.Value());
-        newLocations .Insert(s, _locations .At(i.Key()));
-        newObituaries.Insert(s, _obituaries.At(i.Key()));
+        newHashes    .Insert(s, h);
+        newLocations .Insert(s, _locations .At(k));
+        newObituaries.Insert(s, _obituaries.At(k));
         ++index;
+      }
+    }
+    if (index < 0)
+    {
+      newHashes     = Dictionary.Create();
+      newLocations  = Dictionary.Create();
+      newObituaries = Dictionary.Create();
+      index = 0;
+      let it = DictionaryIterator.Create(_hashes);
+      while (it.Next())
+      {
+        if (it.Value() != checksum)
+        {
+          String s = String.Format("%d", index);
+          newHashes    .Insert(s, it.Value());
+          newLocations .Insert(s, _locations .At(it.Key()));
+          newObituaries.Insert(s, _obituaries.At(it.Key()));
+          ++index;
+        }
       }
     }
 
@@ -227,9 +276,15 @@ class gy_Storage
 
   private void write()
   {
-    Cvar.GetCvar("gy_hashes"    ).SetString(_hashes    .ToString());
-    Cvar.GetCvar("gy_locations" ).SetString(_locations .ToString());
-    Cvar.GetCvar("gy_obituaries").SetString(_obituaries.ToString());
+    String hs = _hashes    .ToString();
+    String ls = _locations .ToString();
+    String os = _obituaries.ToString();
+    Cvar.GetCvar("gy_hashes"    ).SetString(hs);
+    Cvar.GetCvar("gy_locations" ).SetString(ls);
+    Cvar.GetCvar("gy_obituaries").SetString(os);
+    // 2026-12-12 code read: the parsed copy now matches what was written (of() checks it against the cvars)
+    let c = gy_StoreCache(StaticEventHandler.Find("gy_StoreCache"));
+    if (c != NULL) { c.keep(_hashes, _locations, _obituaries, hs, ls, os); }
   }
 
   private Dictionary _hashes;
@@ -238,3 +293,19 @@ class gy_Storage
   private Dictionary _obituaries;
 
 } // class gy_Storage
+
+// 2026-12-12 code read: the store's parsed copy for the session (gy_Storage.of), with the cvar strings it matches. A
+// gy_Storage edits these dictionaries in place (registerDeath) and always writes after, which updates the strings here;
+// any other change to the cvars (by hand, another build) no longer matches and is parsed again. Each machine has its own
+// store, as before.
+class gy_StoreCache : StaticEventHandler
+{
+  Dictionary hashes, locations, obituaries;
+  String hashesStr, locationsStr, obituariesStr;
+
+  void keep(Dictionary h, Dictionary l, Dictionary o, String hs, String ls, String os)
+  {
+    hashes = h; locations = l; obituaries = o;
+    hashesStr = hs; locationsStr = ls; obituariesStr = os;
+  }
+}

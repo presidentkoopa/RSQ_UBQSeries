@@ -83,6 +83,10 @@ class gy_Stone : Actor
 
     readConfig();
 
+    // 2026-12-12 code read: the candle lights are chosen again next tic, so a new stone near you lights at once
+    let h = gy_EventHandler(EventHandler.Find("gy_EventHandler"));
+    if (h != NULL) { h.rankSoon(); } else { _lightPick = true; }
+
     if (_cfgAnim && _cfgPopin)
     {
       _base   = MIN_SCALE;
@@ -279,7 +283,9 @@ class gy_Stone : Actor
   private
   void updateLight()
   {
-    bool inRange = _cfgLight && (nearestPlayerDist(true) <= _cfgCull);
+    // 2026-12-12 code read: and only while it is one of the nearest LIT_MAX stones (rankLights); one past them fades out
+    // as it does at the cull edge
+    bool inRange = _cfgLight && _lightPick && (nearestPlayerDist(true) <= _cfgCull);
 
     double target = inRange ? 1.0 : 0.0;
     if      (_lightFade < target) { _lightFade = min(target, _lightFade + FADE_STEP); }
@@ -333,6 +339,40 @@ class gy_Stone : Actor
     _hasLight   = true;
     _lastRadius = radius;
   }
+
+  // ---- 2026-12-12 code read: AT MOST LIT_MAX CANDLE LIGHTS ----------------------------------------------------------------
+  // Every stone within the cull (640) re-attached its light nearly every tic (the flicker and Living Stones move the radius
+  // and colour each tic), and deaths cluster, so one room could hold dozens of moving dynamic lights, each drawn twice in
+  // VR (a gold stone two). Now gy_EventHandler calls this once a second (and the tic after a stone appears): the nearest
+  // LIT_MAX stones in their cull get the light, the rest fade theirs out as at the cull edge. The lit ones look exactly as
+  // before (every tic). A lit stone counts LIT_KEEP units nearer, so two stones at about the same distance do not trade the
+  // light back and forth. Play data only (the nearest player in the game), so every machine picks the same stones.
+  const LIT_MAX  = 12;
+  const LIT_KEEP = 48.0;
+  static
+  void rankLights()
+  {
+    Array<gy_Stone> best;
+    Array<double>   bd;
+    let it = ThinkerIterator.Create("gy_Stone");
+    gy_Stone s;
+    while (s = gy_Stone(it.Next()))
+    {
+      s._lightPick = false;
+      if (!s._cfgLight) { continue; }
+      double d = s.nearestPlayerDist(true);
+      if (d > s._cfgCull) { continue; }
+      if (s._hasLight) { d -= LIT_KEEP; }
+      if (best.Size() >= LIT_MAX && d >= bd[best.Size() - 1]) { continue; }
+      if (best.Size() >= LIT_MAX) { best.Pop(); bd.Pop(); }
+      int k = best.Size();
+      best.Push(s); bd.Push(d);
+      while (k > 0 && bd[k - 1] > d) { best[k] = best[k - 1]; bd[k] = bd[k - 1]; k--; }
+      best[k] = s; bd[k] = d;
+    }
+    for (int i = 0; i < best.Size(); i++) { best[i]._lightPick = true; }
+  }
+  private bool _lightPick;   // one of the nearest LIT_MAX (rankLights)
 
   // ---- RSQ Edition (owner 2026-11-06): RSQ MINIBOSS'S HEARTBEAT --------------------------------------------------------
   // While a miniboss fight waits to be called in, RSQ Miniboss beats RSQ Glow In The Dark's map glow red (lub-dub, every 45 tics)

@@ -107,7 +107,7 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 - At most 100 stones a map (a store kept past that by an older build is cut to 100 when the map starts), and at most 2000 across all maps (the console setting `gy_total_cap`; 0 no limit): past it the oldest stones of any map go first, at a death and when a map starts. All three settings are read whole at every map start, every death and every Score life.
 - A map is known by its checksum: if the map file changes, its stones are not shown on it.
 - A stone is not solid: you walk through it. Use is the only thing that does anything at one.
-- A candle exists only within Light Cull Distance (default 640) of the nearest player.
+- A candle exists only within Light Cull Distance (default 640) of the nearest player, on at most the nearest 12 stones.
 - In a netgame every stone looks as the host's settings say, and the candle and Wave follow the nearest player.
 - In a netgame either Remove button, pressed by any player, empties every player's stored stones.
 - A corpse brought back to life (an Arch-vile, RSQ Miniboss) before its rise is left alone.

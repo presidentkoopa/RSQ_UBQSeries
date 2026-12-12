@@ -77,6 +77,18 @@ extend class RSQGD_Handler
 		}
 	}
 
+	// (2026-12-12 code read) a door special on this line moves the sector behind it: no tag, or the back sector's own tag
+	static bool OwnDoor(Line ln)
+	{
+		int tag = ln.args[0];
+		if (tag == 0) return true;
+		Sector bs = ln.backsector;
+		if (!bs) return false;
+		int nt = bs.CountTags();
+		for (int t = 0; t < nt; t++) if (bs.GetTag(t) == tag) return true;
+		return false;
+	}
+
 	// one pass over the lines (map start, and when a setting moves)
 	void ScanThings()
 	{
@@ -96,7 +108,12 @@ extend class RSQGD_Handler
 				else if (sp == 202 && ln.args[4]) { kind = TH_LOCKED; lock = ln.args[4]; }
 				else if ((sp == 83 || sp == 85) && ln.args[4]) { kind = TH_LOCKED; lock = ln.args[4]; }
 				else if (sp == 243 || sp == 244 || sp == 74 || sp == 75) kind = TH_EXIT;
-				else if (sp == 10 || sp == 11 || sp == 12 || sp == 14 || sp == 105 || sp == 106 || sp == 202 || sp == 249) kind = doors ? TH_DOOR : 0;
+				// 2026-12-12 code read: a door special is the door's own face only when it moves the sector behind the line
+				// (tag 0, Doom's manual DR/D1 door, or a tag the back sector carries). With another tag it is Doom's most
+				// common switch, the one that opens a door elsewhere (S1/SR Door_Open/Door_Raise(tag)): it was painted as a
+				// faint door edge (or nothing, Ordinary Doors Too off) instead of amber, and a walk-over trigger was a "door"
+				// in the middle of a room. Those now fall through to the activation test: used or shot, a switch; walked, none.
+				else if ((sp == 10 || sp == 11 || sp == 12 || sp == 14 || sp == 105 || sp == 106 || sp == 202 || sp == 249) && OwnDoor(ln)) kind = doors ? TH_DOOR : 0;
 				else if (ln.activation & (SPAC_Use | SPAC_UseThrough | SPAC_Impact | SPAC_Push)) kind = TH_SWITCH;
 				if (kind == TH_EXIT && !(ln.activation & (SPAC_Use | SPAC_UseThrough | SPAC_Impact | SPAC_Push))) kind = 0;   // walk-over exits have no wall to light
 				if (!kind) continue;

@@ -252,7 +252,9 @@ class gy_Bones play
 		if (!rc) return null;
 		let r = Actor.Spawn(rc, at, ALLOW_REPLACE);
 		if (!r) return null;
-		bool ok = r.TestMobjLocation();
+		// 2026-12-12 code read: a spot outside the level (behind a one-sided wall) passes TestMobjLocation, so the planned
+		// spot and every ring spot are first checked with IsPointInLevel
+		bool ok = level.IsPointInLevel(at) && r.TestMobjLocation();
 		for (int ring = 1; !ok && ring <= 3; ring++)   // three rings (check 11-16 GY5; was two)
 		{
 			for (int j = 0; !ok && j < 8; j++)
@@ -265,6 +267,7 @@ class gy_Bones play
 				Vector2 xy = at.xy + (cos(ang), sin(ang)) * dist;
 				double fz = level.PointInSector(xy).floorplane.ZAtPoint(xy);
 				if (abs(fz - at.z) > r.MaxStepHeight) continue;
+				if (!level.IsPointInLevel((xy, fz))) continue;
 				r.SetOrigin((xy, fz), false);
 				ok = r.TestMobjLocation();
 			}
@@ -639,6 +642,15 @@ class gy_BonesHandler : EventHandler
 				// width (48) of circumference each
 				double ring = perStone > 1 ? max(40.0, perStone * 48.0 / 6.2832) : 0.0;
 				double ang = j * 360.0 / perStone + i * 37;
+				// 2026-12-12 code read: the ring spot was never checked against the stone, so a stone by a wall put risers
+				// behind it, in the void (TestMobjLocation passes there: no line near, a sector that fits), out of reach and
+				// the map's kills short of 100%. A trace from the stone out along the ring's angle pulls the spot in short of
+				// whatever it hits (a riser's width, 24, inside it); RiseNear also refuses a spot outside the level.
+				if (ring > 0)
+				{
+					FLineTraceData tr;
+					if (st[i].LineTrace(ang, ring + 20, 0, TRF_THRUACTORS, 24, data: tr)) ring = max(0.0, tr.Distance - 24);
+				}
 				Vector3 at = st[i].pos + (cos(ang) * ring, sin(ang) * ring, 0);
 				at.z = st[i].pos.z;
 				Push(null, target, at, ang, k, now + i * 4 + j * GRAVE_STAGGER, true);

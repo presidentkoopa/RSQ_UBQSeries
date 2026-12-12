@@ -27,6 +27,10 @@ class gy_EventHandler : EventHandler
   override
   void worldTick()
   {
+    // 2026-12-12 code read: only the nearest gy_Stone.LIT_MAX stones carry a candle light, chosen here once a second (and
+    // the tic after a stone appears), not each stone deciding for itself every tic (gy_Stone.rankLights)
+    if (level.time % 35 == 0 || _rankSoon) { _rankSoon = false; gy_Stone.rankLights(); }
+
     if (_isFired)
     {
       if (_pending.Size() > 0) { sendPending(); }
@@ -263,6 +267,10 @@ class gy_EventHandler : EventHandler
     _lastSecond = lastSecond;
     _now = now;
   }
+
+  // 2026-12-12 code read: a stone appeared; the candle lights are chosen again next tic (gy_Stone.rankLights)
+  void rankSoon() { _rankSoon = true; }
+  private transient bool _rankSoon;
 
   private transient bool _isFired;
   private transient Array<String> _pending; // RSQ Edition (2026-11-27): spawn events not sent yet (sendPending)

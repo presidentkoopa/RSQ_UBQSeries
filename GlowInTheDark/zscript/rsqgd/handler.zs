@@ -44,6 +44,9 @@ class RSQGD_Handler : EventHandler
 	Array<int> flareUntil, flareCol;
 	Array<int> flares;                     // sectors with a live flare
 	Array<int> liquids;                    // sectors with a liquid plane (the living list)
+	Array<int> liqNear, liqFar;            // 2026-12-12 code read: the liquids within NEAR_R of a player, and the rest (SplitLiquids)
+	int liqCursor;                         // the far liquids' rolling cursor
+	const FAR_LIQ_TICS = 9;                // a far liquid is re-written about this often (the near ones every 3 tics)
 	Array<int> special;                    // 1 damaging floor, 2 secret (not yet found)
 	Array<int> specials;
 	Array<int> watch, watchF, watchC;      // tagged sectors, for flat changes
@@ -70,7 +73,7 @@ class RSQGD_Handler : EventHandler
 	int randomizeAt;    // Randomize Current Look: the tic its new settings are read (a cvar set here lands a tic later)
 	int shuffleAt;      // Shuffle Profile Now: the tic the new profile is read and re-rolled (GD8)
 	int deathsSeen;
-	int lightSig;
+	int lightSig;                          // (unused since 2026-12-12: LightMoved; kept so older saves read)
 	transient bool live;                   // false straight after a savegame load
 
 	// ---- reactions ----
@@ -206,7 +209,13 @@ class RSQGD_Handler : EventHandler
 	{
 		if (e.IsSaveGame) return;
 		int n = Level.Sectors.Size();
-		origCol0.Clear(); origCol1.Clear(); origH0.Clear(); origH1.Clear(); liq0.Clear(); liq1.Clear(); group.Clear();
+		// 2026-12-12 code read: a hub map you come back to (e.IsReopen) still holds the glow this mod wrote on the last
+		// visit, so reading it again as the map's own kept the old visit's colours wherever ComputePlane falls back to
+		// the original (GITD off, Floors and Ceilings off, a plane with no look colour). The original read on the first
+		// visit is kept (as ddz.zs keeps its base light); everything else is built again as on any map start.
+		bool keepOrig = e.IsReopen && origCol0.Size() == n && origCol1.Size() == n && origH0.Size() == n && origH1.Size() == n;
+		if (!keepOrig) { origCol0.Clear(); origCol1.Clear(); origH0.Clear(); origH1.Clear(); }
+		liq0.Clear(); liq1.Clear(); group.Clear();
 		base0.Clear(); base1.Clear(); hsh.Clear(); cdist.Clear(); last0.Clear(); last1.Clear(); lastH0.Clear(); lastH1.Clear();
 		flareUntil.Clear(); flareCol.Clear(); flares.Clear(); liquids.Clear(); special.Clear(); specials.Clear();
 		watch.Clear(); watchF.Clear(); watchC.Clear();
@@ -223,10 +232,13 @@ class RSQGD_Handler : EventHandler
 		for (int i = 0; i < n; i++)
 		{
 			Sector s = Level.Sectors[i];
-			origCol0.Push(int(s.GetGlowColor(Sector.floor)));
-			origCol1.Push(int(s.GetGlowColor(Sector.ceiling)));
-			origH0.Push(s.GetGlowHeight(Sector.floor));
-			origH1.Push(s.GetGlowHeight(Sector.ceiling));
+			if (!keepOrig)
+			{
+				origCol0.Push(int(s.GetGlowColor(Sector.floor)));
+				origCol1.Push(int(s.GetGlowColor(Sector.ceiling)));
+				origH0.Push(s.GetGlowHeight(Sector.floor));
+				origH1.Push(s.GetGlowHeight(Sector.ceiling));
+			}
 			liq0.Push(RSQGD_Liquid.Classify(s.GetTexture(Sector.floor), s, Sector.floor));
 			liq1.Push(RSQGD_Liquid.Classify(s.GetTexture(Sector.ceiling), s, Sector.ceiling));
 			if (liq0[i] != 0 || liq1[i] != 0) liquids.Push(i);
@@ -263,10 +275,11 @@ class RSQGD_Handler : EventHandler
 		RebuildLook();
 		ScanThings();
 		SpawnLiquidLights();
+		SplitLiquids();
 		ready = true;
 		for (int i = 0; i < n; i++) WriteSector(i);
 		sig = Settings();
-		lightSig = LightSample();
+		LightSampleReset();
 		if (I("rsqgd_debug", 0) > 0)
 		{
 			Console.Printf("[RSQGD] map %s: %d sectors, %d liquid, %d hazard/secret, %d lines glowing, profile %s, seed %d",
@@ -580,11 +593,64 @@ class RSQGD_Handler : EventHandler
 		// specials, WorldTick)
 	}
 
-	int LightSample()
+	// THE MAP'S LIGHTING CHANGED? (2026-12-12 code read) 16 sectors' light levels, checked once a second (Second). It was
+	// a hash of 16 fixed sectors, so one of them blinking (Sector Light Effects: Keep leaves Doom's flicker, strobe and
+	// glow running) changed it nearly every second, and every second the whole map was swept again (dirty) for good. Now
+	// each sampled sector is watched on its own: one that has changed LS_BLINK times is a blinking light, and another
+	// sector takes its place (its first changes still count, as a real change would). A switch or a boss's darkness
+	// changes many sectors at once, and still marks the map. Returns whether a sampled sector's light moved.
+	const LS_SLOTS = 16;
+	const LS_BLINK = 3;
+	Array<int> lsIdx, lsLvl, lsChg;        // the sampled sectors, their light at the last look, how often it changed
+	int lsNext;                            // the next sector to try in a blinking one's place
+	void LightSampleReset()
 	{
-		int n = Level.Sectors.Size(), s = 0;
-		for (int k = 0; k < 16 && n > 0; k++) s = s * 31 + Level.Sectors[(k * 7919) % n].lightlevel;
-		return s;
+		lsIdx.Clear(); lsLvl.Clear(); lsChg.Clear();
+		int n = Level.Sectors.Size();
+		for (int k = 0; k < LS_SLOTS && n > 0; k++) { int i = (k * 7919) % n; lsIdx.Push(i); lsLvl.Push(Level.Sectors[i].lightlevel); lsChg.Push(0); }
+		lsNext = LS_SLOTS;
+	}
+	// the levels as they are now, nothing counted (after this mod changed them itself: SwitchNow)
+	void LightSampleSync()
+	{
+		if (lsIdx.Size() == 0) { LightSampleReset(); return; }
+		for (int k = 0; k < lsIdx.Size(); k++) lsLvl[k] = Level.Sectors[lsIdx[k]].lightlevel;
+	}
+	bool LightMoved()
+	{
+		int n = Level.Sectors.Size();
+		if (lsIdx.Size() == 0) { LightSampleReset(); return false; }   // a save from before this
+		bool moved = false;
+		for (int k = 0; k < lsIdx.Size(); k++)
+		{
+			int lv = Level.Sectors[lsIdx[k]].lightlevel;
+			if (lv == lsLvl[k]) continue;
+			lsLvl[k] = lv;
+			if (++lsChg[k] < LS_BLINK) { moved = true; continue; }
+			int i = (lsNext++ * 7919) % n;
+			if (I("rsqgd_debug", 0) >= 2) Console.Printf("[RSQGD] tic %d: sector %d blinks (light changed %d times): sector %d sampled in its place", Level.maptime, lsIdx[k], lsChg[k], i);
+			lsIdx[k] = i; lsLvl[k] = Level.Sectors[i].lightlevel; lsChg[k] = 0;
+		}
+		return moved;
+	}
+
+	// 2026-12-12 code read: the living list split by distance to the players (WorldTick writes the near ones every 3 tics,
+	// the far ones spread over the tics); once a second (Second), at the map's start and when the list changes
+	void SplitLiquids()
+	{
+		liqNear.Clear(); liqFar.Clear();
+		for (int k = 0; k < liquids.Size(); k++)
+		{
+			int i = liquids[k];
+			bool isNear = false;
+			for (int p = 0; p < MAXPLAYERS && !isNear; p++)
+			{
+				if (!playeringame[p] || !players[p].mo) continue;
+				if ((Level.Sectors[i].centerspot - players[p].mo.pos.xy).Length() < NEAR_R) isNear = true;
+			}
+			if (isNear) liqNear.Push(i); else liqFar.Push(i);
+		}
+		if (liqCursor >= liqFar.Size()) liqCursor = 0;
 	}
 
 	void BuildNear()
@@ -633,7 +699,17 @@ class RSQGD_Handler : EventHandler
 			left -= m;
 		}
 		// (living liquids only while GITD and Liquids Glow are on, GD16; a switch turned off is written once by Second's dirty)
-		if (cOn && cLiquids && cLiving && now % 3 == 0) for (int k = 0; k < liquids.Size(); k++) WriteSector(liquids[k]);
+		// 2026-12-12 code read: this wrote EVERY liquid on the map every 3rd tic, wherever the player was and outside the
+		// budget: hundreds of sectors on one tic in three on a nukage or lava megawad map. Now the liquids near a player
+		// (liqNear, SplitLiquids once a second) are written every 3 tics as before, so what you see breathes the same, and
+		// the far ones on a rolling cursor, an even share each tic, each about every FAR_LIQ_TICS tics.
+		if (cOn && cLiquids && cLiving)
+		{
+			if (now % 3 == 0) for (int k = 0; k < liqNear.Size(); k++) WriteSector(liqNear[k]);
+			int nf = liqFar.Size();
+			int mf = (nf + FAR_LIQ_TICS - 1) / FAR_LIQ_TICS;
+			for (int k = 0; k < mf; k++) { liqCursor = (liqCursor + 1) % nf; WriteSector(liqFar[liqCursor]); }
+		}
 		if (now % 3 == 1) for (int k = 0; k < specials.Size(); k++) { int sp = special[specials[k]]; if (sp == 1 || sp == 3 || (sp == 2 && cSecrets)) WriteSector(specials[k]); }
 		for (int k = flares.Size() - 1; k >= 0; k--)
 		{
@@ -685,7 +761,7 @@ class RSQGD_Handler : EventHandler
 		SettingsMoved();
 		let ddz = RSQGD_DDZ_Handler(EventHandler.Find("RSQGD_DDZ_Handler"));
 		if (ddz) ddz.ChangeLighting();
-		lightSig = LightSample();
+		LightSampleSync();
 		for (int i = 0; i < group.Size(); i++) WriteSector(i);
 		cursor = 0;
 		dirty = false;
@@ -697,8 +773,7 @@ class RSQGD_Handler : EventHandler
 	{
 		CacheSettings();
 		if (Settings() != sig) SettingsMoved();
-		int ls = LightSample();
-		if (ls != lightSig) { lightSig = ls; if (B("rsqgd_darkboost", true)) dirty = true; }
+		if (LightMoved() && B("rsqgd_darkboost", true)) dirty = true;
 		for (int k = 0; k < watch.Size(); k++)
 		{
 			Sector s = Level.Sectors[watch[k]];
@@ -712,6 +787,7 @@ class RSQGD_Handler : EventHandler
 			WriteSector(i);
 		}
 		if (Animating() || waveOn) BuildNear();
+		SplitLiquids();
 		int mins = I("rsqgd_reroll_min", 5);
 		if (I("rsqgd_reroll", 1) == 4 && mins > 0 && Level.maptime - lastRollTic >= mins * 60 * 35) Reroll();
 		CheckKeysHeld();
@@ -740,6 +816,7 @@ class RSQGD_Handler : EventHandler
 		}
 		for (int i = 0; i < last0.Size(); i++) { last0[i] = NOWRITE; last1[i] = NOWRITE; }
 		cursor = 0;
+		SplitLiquids();
 		if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] liquids classified again (Guess Liquids by Name %s): %d liquid, %d hazard/secret/pad", guessUsed == 1 ? "on" : "off", liquids.Size(), specials.Size());
 	}
 
@@ -754,6 +831,7 @@ class RSQGD_Handler : EventHandler
 		LoadSquareDropDark();
 		RestoreDarkDoomZ();
 		darkened = false;
+		SplitLiquids();   // 2026-12-12 code read: a save from before the split has none yet
 	}
 
 	// THE DROP DARKNESS'S HOLD OVER A LOAD (2026-12-07). ddz_mode and rsqgd_ddz_mode_saved are nosave now (CVARINFO: a menu
