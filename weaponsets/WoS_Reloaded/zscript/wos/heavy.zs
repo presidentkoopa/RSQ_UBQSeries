@@ -94,7 +94,8 @@ class RSQWS_Minigun : RSQWS_Gun
 		// are stale. They used to count: after a burst with the off hand on the barrels, the first ready tic read the hand's
 		// whole move since before the burst as a swipe and the barrels spun up again by themselves.
 		// 2026-12-12 code read: != 1, not > 1: after a map change maptime restarts and the old map's stamp is ahead of it
-		if (level.maptime - spinTic != 1)
+		// (rig proof 2026-12-12: SpinUpdate runs twice the tic a spin starts, Ready then PreSpin; 0 is that same tic, not stale)
+		if (level.maptime - spinTic < 0 || level.maptime - spinTic > 1)
 		{
 			havePrevOff = false;
 			spinLeft = 0;
