@@ -1263,8 +1263,8 @@ class RSQCT_Training : EventHandler
 			let sp = Spot(5000 + TID_TURRET);
 			if (sp)
 			{
-				let m = bags[0].SpawnMissileXYZ(sp.pos, mo, "DoomImpBall", false);
-				if (m) { m.vel *= 0.5; ShotAdd(m); Hold(m, "SWAT IT!", C_RED, 0.8); }
+				let m = TurretShot(bags[0], sp.pos, mo, "DoomImpBall", 0.5);
+				if (m) { ShotAdd(m); Hold(m, "SWAT IT!", C_RED, 0.8); }
 				Log(String.Format("turret: %s at %.0f %.0f %.0f, %.1f a tic", Cls(m), sp.pos.x, sp.pos.y, sp.pos.z, m ? m.vel.Length() : 0));
 				if (hostLine[5] != "SWAT IT!") SayText(5, "SWAT IT!");
 			}
@@ -1291,6 +1291,22 @@ class RSQCT_Training : EventHandler
 	}
 	// the turrets' missiles: a swat is RSQ Melee's "returned.by" (0 a punch back, 1 Swat Back, 2 the Guard's reflect,
 	// 3 a plain swat aside)
+	// A TURRET'S SHOT: Doom's own missile, never the loaded set's replacement (rig 2026-12-12: Brutal Doom's FireBall_ from
+	// SpawnMissileXYZ flew off east and died on the booth's wall every time), aimed by hand at the player's middle at a
+	// share of its speed; its shooter is the given monster or dummy, so a fist can send it back
+	Actor TurretShot(Actor shooter, Vector3 at, Actor to, String cls, double share)
+	{
+		class<Actor> c = C(cls);
+		if (!c || !to) return null;
+		let m = Actor.Spawn(c, at, NO_REPLACE);
+		if (!m) return null;
+		m.target = shooter;
+		Vector3 d = (to.pos + (0, 0, to.height * 0.5)) - at;
+		m.angle = atan2(d.y, d.x);
+		m.pitch = -atan2(d.z, d.xy.Length());
+		m.vel = d.Unit() * m.speed * share;
+		return m;
+	}
 	void ShotAdd(Actor m) { shots.Push(m); shotX.Push(m.pos.x); shotY.Push(m.pos.y); shotZ.Push(m.pos.z); }
 	void ShotDel(int i) { shots.Delete(i); shotX.Delete(i); shotY.Delete(i); shotZ.Delete(i); }
 	void ShotsTick()
@@ -1633,8 +1649,8 @@ class RSQCT_Training : EventHandler
 			let tp = Spot(TID_WING + 10 * i + 3);
 			if (tp)
 			{
-				let m = specDummy[i].SpawnMissileXYZ(tp.pos, mo, C(SPEC_SHOT[i]), false);
-				if (m) { m.vel *= i == 5 ? 0.4 : 0.5; ShotAdd(m); }
+				let m = TurretShot(specDummy[i], tp.pos, mo, SPEC_SHOT[i], i == 5 ? 0.4 : 0.5);
+				if (m) ShotAdd(m);
 			}
 		}
 	}
