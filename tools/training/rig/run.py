@@ -38,7 +38,6 @@ else:
          'echo MARK b3', 'warp 224 1808', 'wait 15', 'warp 224 1872', 'wait 15', 'warp 0 1776', 'wait 110'] + grip() + grip() + ['wait 30',
          'echo MARK walk3', 'qz_lstick "0 1"', 'wait 120', 'qz_lstick "0 0"',
          'echo MARK b4', 'warp 0 2304', 'set wr_time 0', 'wait 110', 'set rsprobe_wheel 1', 'wait 2400', 'set rsprobe_wheel 0', 'qzt_rhand ""', RH, 'wait 20']
-    if 'p2only' in tag: P1 = []        # (phase 2's booths alone: booths 1-4 SKIPPED on their plates)
     if 'p2only' in tag: P1 = sum([['warp 224 %d' % (528 + 528 * (k - 1) + 32), 'wait 120'] for k in range(1, 5)], [])
     sk = lambda k: ['warp 224 %d' % (3168 + 528 * (k - 5) + 32), 'wait 60']      # booth k's SKIP plate (passed: nothing)
     P2 = ['echo MARK hall', 'warp 0 2800', 'wait 20'] + sum([['warp %d 2900' % (368 + 192 * i), 'wait 40'] for i in range(7)], []) + [
@@ -48,7 +47,10 @@ else:
         P2 += ['netevent trnp_swing 1 %d 550' % kind, 'wait 80']
     P2 += ['warp 0 3360', 'wait 10', 'set rsprobe_swat 1', 'wait 1200', 'set rsprobe_swat 0'] + sk(5) + [
          'echo MARK b6', 'warp 0 3888', 'wait 90', 'set rsprobe_pull 1', 'wait 500', 'set rsprobe_pull 0', 'set qzt_lhand ""',
-         'warp 96 3900', 'wait 10', 'set rsprobe_btn 3', 'netevent trnp_swing 1 0 450', 'wait 90', 'set rsprobe_btn 0', 'wait 120'] + sk(6) + [
+         'warp 96 3900', 'wait 10', 'set rsprobe_btn 3', 'netevent trnp_swing 1 0 450', 'wait 90', 'set rsprobe_btn 0', 'wait 120',
+         # the walk-up grab: the off palm on a shelf barrel, the grip, then a throw north (the blast reaches the dummy)
+         'warp 231 3895', 'wait 15', 'set qzt_lhand "-0.22 1.00 -0.45 0 0 0"', 'wait 5', 'set qzt_lgrip 1', 'wait 15',
+         'set rsprobe_btn 2', 'netevent trnp_swing 1 1 500', 'wait 90', 'set rsprobe_btn 0', 'set qzt_lgrip -1', 'wait 150'] + sk(6) + [
          'echo MARK b7', 'warp 0 4416', 'wait 90', 'use RSQGN_Grenade', 'wait 70']
     for i in range(2):
         P2 += ['netevent trnp_send:rsqgn_pin 0', 'wait 8', 'set rsprobe_btn 1', 'netevent trnp_swing 0 1 300', 'wait 200']
@@ -64,4 +66,4 @@ bad = [l for l in t.splitlines() if re.search(r'Script error|VM execution aborte
 print('problems:', len(bad))
 for l in bad[:40]: print('  ', l[:240])
 for l in t.splitlines():
-    if l.startswith('MARK') or 'RSQCT TRAIN' in l or l.startswith('TRNP t') and ('swing' in l or 'pull' in l or 'swat' in l or 'watch' in l) or 'rsqct_train' in l: print(l[:220])
+    if l.startswith('MARK') or 'RSQCT TRAIN' in l or l.startswith('TRNP t') and ('swing' in l or 'pull' in l or 'swat' in l or 'watch' in l or 'missile' in l) or 'rsqct_train' in l: print(l[:220])

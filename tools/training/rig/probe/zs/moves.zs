@@ -127,12 +127,14 @@ class TRNP_Moves : EventHandler
 		Actor far = null;
 		for (int i = 0; i < trn.barrels.Size(); i++) if (trn.barrelSpot[i] == 3 && trn.barrels[i]) far = trn.barrels[i];
 		pullT++;
-		double roll = (pullTry % 2) ? -90 : 90;
+		double roll = 90;                               // (rig 2026-12-12: the lock came at +90 only)
+		double tip = (pullTry / 2) % 2 ? -25 : 25;     // the flick, up in one sign or the other
 		if (!far) { pullT = 0; return; }
 		Vector3 at = far.pos + (0, 0, far.height / 2);
 		if (pullT < 40) PointOff(mo, at, roll);
-		else if (pullT == 40) PointOff(mo, at, roll, 25);
-		else if (pullT == 41) PointOff(mo, at, 0, 30);
+		else if (pullT == 40) PointOff(mo, at, roll, tip);
+		else if (pullT == 41) PointOff(mo, at, roll * 0.5, tip * 1.2);
+		else if (pullT < 48) PointOff(mo, at, 0, tip * 1.2);
 		else if (pullT < 90) CS("qzt_lhand", String.Format("-0.25 1.30 -0.30 0 0 %.0f", roll));
 		else { pullT = 0; pullTry++; ySign = 0; Console.Printf("TRNP t%d pull try %d (roll %.0f) done", level.maptime, pullTry, roll); }
 		if (pullT == 40) Console.Printf("TRNP t%d pull flick (roll %.0f, aim err yaw %.1f)", level.maptime, roll, lastEY);
@@ -159,7 +161,8 @@ class TRNP_Moves : EventHandler
 		{
 			if (!a.bMISSILE || a.target == mo) continue;
 			double d = mo.Distance2D(a);
-			if (d < 110 && d > 40)
+			if (level.maptime % 10 == 0) Console.Printf("TRNP t%d missile %s %.0f away (z %.0f)", level.maptime, a.GetClassName(), d, a.pos.z - mo.pos.z);
+			if (d < 130 && d > 30)
 			{
 				hand = 1; kind = 4; peak = 550; btn = 0; s0 = level.maptime; swinging = true; swatCool = 50;
 				Console.Printf("TRNP t%d swat at %s %.0f away (z %.0f)", level.maptime, a.GetClassName(), d, a.pos.z - mo.pos.z);

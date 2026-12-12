@@ -135,7 +135,7 @@ class RSQCT_Training : EventHandler
 	const TURRET_EVERY = 90;         // a slow fireball this often, once the punches are learned
 	const THROW_KEEP = 350;          // a barrel's blast counts as the throw's for 10 s after it left the hand
 	const WATCH_HOLD = 8;            // tics the watch check must be held
-	const BOSS_HP = 500;             // the small Boss
+	const BOSS_HP = 1200;            // the small Boss (500 went down in two seconds to BD22 VR's rifle on the rig)
 	const METER_TICS = 105;          // the Boss meter fills in 3 s
 	const DIM = 72;                  // a dark booth's light (and the watch booth's dim)
 	const LIGHT = 176;               // the map's light (gen_training_map.py LIGHT)
@@ -298,7 +298,7 @@ class RSQCT_Training : EventHandler
 	void Log(String s) { if (Debug()) Console.Printf("RSQCT TRAIN t%d %s", level.maptime, s); }
 
 	static String Cls(Actor a) { return a ? String.Format("%s", a.GetClassName()) : "None"; }
-	static bool ClassThere(String n) { class<Actor> c = n; return c != null; }
+	static bool ClassThere(String n) { Class<Object> c = n; return c != null; }   // any class: an actor, a service
 	static bool Named(Actor a, String part) { return a && String.Format("%s", a.GetClassName()).MakeLower().IndexOf(part) >= 0; }
 
 	// =================================================================================================================
@@ -810,16 +810,16 @@ class RSQCT_Training : EventHandler
 		if (sign) Pop(sign, C_GOLD, 2.0);
 		let sc = Svc("RS_ScoreService");
 		if (sc) sc.GetInt("award", "Training", score[k], 0, mo);
-		bool nb = score[k] > best[k];
-		if (nb) { best[k] = score[k]; SaveBest(); }
-		SetSign(k, String.Format("%s|PASSED|%d  %dS|%s", NAMES[k - 1], score[k], bsecs[k], nb ? "NEW BEST!" : String.Format("BEST %d", best[k])), C_GREEN);
+		bool newBest = score[k] > best[k];
+		if (newBest) { best[k] = score[k]; SaveBest(); }
+		SetSign(k, String.Format("%s|PASSED|%d  %dS|%s", NAMES[k - 1], score[k], bsecs[k], newBest ? "NEW BEST!" : String.Format("BEST %d", best[k])), C_GREEN);
 		Say(k, L_PASS);
 		hostDance[k] = 70;
 		EndBooth(k);
 		if (k == NB) Finish(mo);
 		Board();
 		Log(String.Format("PASSED booth %d %s score %d time %d s%s (holsters %d draws %d calib %d kills %d reloads %d picks %d punches %d swats %d pulls %d throwkills %d nades %d watch %d wave %d runkills %d)",
-			k, NAMES[k - 1], score[k], bsecs[k], nb ? " NEW BEST" : "", holsters, draws, calibs, kills, reloads, pickedGuns.Size(),
+			k, NAMES[k - 1], score[k], bsecs[k], newBest ? " NEW BEST" : "", holsters, draws, calibs, kills, reloads, pickedGuns.Size(),
 			punchKinds, swats, pulls, throwKills, nadeKills, watchTics, waveNo, runKills));
 	}
 
@@ -841,13 +841,13 @@ class RSQCT_Training : EventHandler
 		finished = true;
 		for (int k = 1; k <= NB; k++) Wave(Spot(1000 * k + TID_SIGN), k % 2 ? C_GOLD : C_GREEN);
 		Wave(Spot(TID_BOARD), C_GOLD);
-		bool nb = total > best[0];
-		if (nb) { best[0] = total; SaveBest(); }
+		bool newBest = total > best[0];
+		if (newBest) { best[0] = total; SaveBest(); }
 		int nOpen = 0;
 		for (int k = 1; k <= NB; k++) if (st[k] != ST_DARK) nOpen++;
 		let ex = Spot(TID_EXIT);
 		if (ex) { Once(ex, "GRADE " .. Grade(nOpen), C_GOLD, 3.0); Pop(ex, C_GOLD, 2.0); }
-		Log(String.Format("FINISHED: score %d, passed %d of %d, grade %s%s", total, passed, nOpen, Grade(nOpen), nb ? ", NEW BEST TOTAL" : ""));
+		Log(String.Format("FINISHED: score %d, passed %d of %d, grade %s%s", total, passed, nOpen, Grade(nOpen), newBest ? ", NEW BEST TOTAL" : ""));
 	}
 
 	// to the game: the first map, inventory and health as a new game's (the room's guns and grenades stay here)
@@ -1263,6 +1263,7 @@ class RSQCT_Training : EventHandler
 			{
 				let m = bags[0].SpawnMissileXYZ(sp.pos, mo, "DoomImpBall", false);
 				if (m) { m.vel *= 0.5; shots.Push(m); Hold(m, "SWAT IT!", C_RED, 0.8); }
+				Log(String.Format("turret: %s", Cls(m)));
 				if (hostLine[5] != "SWAT IT!") SayText(5, "SWAT IT!");
 			}
 		}
@@ -1368,7 +1369,10 @@ class RSQCT_Training : EventHandler
 			Cheer(6, "GOT IT!");
 			SayText(6, "THROW IT!");
 		}
-		if (what == "hold.throw" && barrel)
+		// a thrown barrel; RSQ Melee's barrel launch takes the barrel away as it is thrown (its flying barrel takes its place),
+		// so Distance Grab tells that throw with no thing (rig 2026-12-12: "hold.throw hand 1 None", then the dummy down by
+		// the barrel's blast 37 tics later)
+		if (what == "hold.throw" && (barrel || !a))
 		{
 			lastThrowTic = level.maptime;
 			lastDone[6] = level.maptime;
