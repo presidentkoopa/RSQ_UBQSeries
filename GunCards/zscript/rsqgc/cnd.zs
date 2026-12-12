@@ -72,14 +72,27 @@ class RSQGC_Cnd play
 		for (int i = 0; i < words.Size(); i++) { String w = words[i]; if (w == t || w == t .. "s" || w == t .. "es") return true; }
 		return false;
 	}
+	// 2026-12-12 code read: IsGun and Profile ran every tic (RateTick, HandGun, the card's CardValue) and each built some
+	// 100-150 temporary strings from the class name, though the answer depends on the class only. The name's answer is
+	// now kept per class name for the session (RSQGC_CndKinds, below; the flags and ammo tests still run each time).
 	static clearscope bool IsGun(Weapon w)
 	{
 		if (!w || w.bMeleeWeapon) return false;
 		if (!w.AmmoType1 && !w.AmmoType2) return false;
+		let k = RSQGC_CndKinds(Service.Find("RSQGC_CndKinds"));
+		Name cn = w.GetClassName();
+		bool ok; int v;
+		if (k) { [v, ok] = k.gun.CheckValue(cn); if (ok) return v != 0; }
+		bool r = GunName(cn);
+		if (k) k.gun.Insert(cn, r ? 1 : 0);
+		return r;
+	}
+	static clearscope bool GunName(String cn)
+	{
 		static const String NOTGUN[] = { "axe", "saw", "chainsaw", "saber", "sabre", "lightsaber", "fist", "knife", "knive", "melee",
 			"whip", "punch", "glove", "flare", "torch", "cigar", "cigarette", "rsqgn", "grapple", "hook", "shield", "shieldsaw" };
 		Array<String> words;
-		NameWords(w.GetClassName(), words);
+		NameWords(cn, words);
 		for (int i = 0; i < NOTGUN.Size(); i++) if (HasWord(words, NOTGUN[i])) return false;
 		if (HasWord(words, "grenade") && !HasWord(words, "launcher")) return false;
 		return true;
@@ -89,6 +102,16 @@ class RSQGC_Cnd play
 	static clearscope int Profile(Weapon w)
 	{
 		if (!w) return P_WORKHORSE;
+		let k = RSQGC_CndKinds(Service.Find("RSQGC_CndKinds"));
+		Name cn = w.GetClassName();
+		bool ok; int v;
+		if (k) { [v, ok] = k.prof.CheckValue(cn); if (ok) return v; }
+		int r = ProfileOf(w);
+		if (k) k.prof.Insert(cn, r);
+		return r;
+	}
+	static clearscope int ProfileOf(Weapon w)
+	{
 		String n = w.GetClassName();
 		n = n.MakeLower();
 		static const String PREC[] = { "rail", "sniper", "revolver", "ruger", "magnum", "marksman", "deagle" };
@@ -208,6 +231,15 @@ class RSQGC_Cnd play
 }
 
 // THE BOOK: every gun's condition, on the player (saved with him, carried across maps)
+// THE PER-CLASS ANSWERS of IsGun's name test and Profile (2026-12-12 code read): a Service, the one script object the engine
+// keeps for the session in every scope (as RSQGC_CvKeep), so the clearscope tests can fill it. A class's name and its
+// answer never change within a session.
+class RSQGC_CndKinds : Service
+{
+	Map<Name, int> gun;     // class name -> 1 a gun by its name, 0 not
+	Map<Name, int> prof;    // class name -> profile
+}
+
 class RSQGC_CndBook : Inventory
 {
 	Array<String> cls;
@@ -283,6 +315,13 @@ class RSQGC_CndHandler : EventHandler
 	Array<Actor> shotA;
 	Array<String> shotGun;
 	Array<int> shotTic;
+	// 2026-12-12 code read: the tic each record was first seen no longer a MISSILE (0 still one). A record was a "bursting"
+	// anchor for its whole 20 s life, so debris that landed and lingered took any player missile born near it (a thrown
+	// grenade) as the launcher's shot, and the list grew by hundreds in a long fight (walked on every hit). A burst now
+	// counts only within BURST_TICS of the anchor leaving MISSILE, and the list is capped (SHOT_CAP, oldest first).
+	Array<int> shotOff;
+	const BURST_TICS = 35 * 2;
+	const SHOT_CAP = 256;
 	// per player and hand (pn * 2 + hand): the last tic a shot was counted, the last backfire / misfire, the rate's
 	// accumulator, the last tic the trigger was down
 	int firedTic[MAXPLAYERS * 2], hurtTic[MAXPLAYERS * 2], trigTic[MAXPLAYERS * 2];
@@ -379,7 +418,8 @@ class RSQGC_CndHandler : EventHandler
 			let s = shotA[i];
 			if (!s || s == c || level.maptime <= shotTic[i]) continue;
 			bool spawnedBy = c.target == s || c.master == s || c.tracer == s;
-			bool burst = !s.bMissile && (s.pos - c.pos).Length() < 64;
+			bool burst = !s.bMissile && level.maptime - (shotOff[i] > 0 ? shotOff[i] : level.maptime) <= BURST_TICS
+				&& (s.pos - c.pos).Length() < 64;
 			if (spawnedBy || burst)
 			{
 				Record(c, shotGun[i]);
@@ -395,12 +435,27 @@ class RSQGC_CndHandler : EventHandler
 	}
 	void Record(Actor c, String gun)
 	{
-		shotA.Push(c); shotGun.Push(gun); shotTic.Push(level.maptime);
+		ShotOffSync();
+		if (shotA.Size() >= SHOT_CAP) { shotA.Delete(0); shotGun.Delete(0); shotTic.Delete(0); shotOff.Delete(0); }
+		shotA.Push(c); shotGun.Push(gun); shotTic.Push(level.maptime); shotOff.Push(0);
 	}
 	void Prune()
 	{
+		ShotOffSync();
 		for (int i = shotA.Size() - 1; i >= 0; i--)
-			if (!shotA[i] || level.maptime - shotTic[i] > 35 * 20) { shotA.Delete(i); shotGun.Delete(i); shotTic.Delete(i); }
+			if (!shotA[i] || level.maptime - shotTic[i] > 35 * 20) { shotA.Delete(i); shotGun.Delete(i); shotTic.Delete(i); shotOff.Delete(i); }
+	}
+	// shotOff kept as long as shotA (a save from before it had none), and each record's stop stamped
+	void ShotOffSync()
+	{
+		if (shotOff.Size() != shotA.Size())
+		{
+			int was = shotOff.Size();
+			shotOff.Resize(shotA.Size());
+			for (int i = was; i < shotOff.Size(); i++) shotOff[i] = 0;
+		}
+		for (int i = 0; i < shotA.Size(); i++)
+			if (shotOff[i] == 0 && shotA[i] && !shotA[i].bMissile) shotOff[i] = max(1, level.maptime);
 	}
 
 	// A SHOT from this hand: the hitscan's hand for its damage, and once a tic the backfire / misfire roll
@@ -590,6 +645,7 @@ class RSQGC_CndHandler : EventHandler
 	override void WorldTick()
 	{
 		if (!RSQGC_Cnd.On()) return;
+		if (shotA.Size()) ShotOffSync();     // the tic each recorded missile stops (2026-12-12 code read, shotOff)
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
 		{
 			if (!playeringame[pn] || !players[pn].mo) continue;

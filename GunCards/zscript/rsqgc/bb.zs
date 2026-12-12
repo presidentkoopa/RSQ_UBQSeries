@@ -144,8 +144,11 @@ class RSQGC_BB : EventHandler
 		return a;
 	}
 
-	Array<int>           mTransKey;
-	Array<TranslationID> mTransId;
+	// 2026-12-12 code read: transient (as card.zs's table). The translations AddTranslation makes live in the session's
+	// table, which is not saved, so saved IDs pointed past it or at another table's colours after a load in a new
+	// session. place() sets every quad's translation each tic, so a fresh table repaints them all.
+	transient Array<int>           mTransKey;
+	transient Array<TranslationID> mTransId;
 	TranslationID TransFor(color c)
 	{
 		int key = (c.r << 16) | (c.g << 8) | c.b;

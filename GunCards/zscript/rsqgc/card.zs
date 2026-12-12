@@ -145,13 +145,27 @@ class RSQGC_GunCard : EventHandler
 	Array<int> mKillN;
 	Array<Actor> mDeadSeen;
 
+	// 2026-12-12 code read: (a) a gun with no magazine counts Ammo1 as loaded, so with the same pile in both hands
+	// (pistol and chaingun on Clip, shotgun and SSG, plasma and BFG) one hand's shot lowered BOTH hands' count, both were
+	// stamped the same tic, and the "both fired" rule gave the kill to neither (every plasma / BFG kill, and chaingun
+	// kills in sustained fire). When both drop the same tic and share Ammo1, only the hand whose trigger was pulled last
+	// is stamped (both still when both triggers are held: that is a real tie). (b) the kill went to the weapon in the hand
+	// at kill time (a rocket, then a switch to the shotgun: the shotgun's kill); the stamp now keeps the weapon that fired
+	// (mFiredW), and that weapon is credited.
+	Weapon mFiredW[2];
+	int mTrigTic[2];
 	void Track(PlayerInfo p)
 	{
+		int bt = p.cmd.buttons;
+		if (bt & (BT_ATTACK | BT_ALTATTACK)) mTrigTic[0] = level.maptime;
+		if (bt & (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) mTrigTic[1] = level.maptime;
+		bool dropped[2];
 		for (int hand = 0; hand < 2; hand++)
 		{
 			Weapon w = hand == 1 ? p.OffhandWeapon : p.ReadyWeapon;
 			int amt = Pile(w);
 			int ld = Loaded(w);
+			dropped[hand] = false;
 			if (w && w == mTrackW[hand])
 			{
 				if (amt > mTrackAmt[hand] && mTrackAmt[hand] >= 0)
@@ -160,11 +174,18 @@ class RSQGC_GunCard : EventHandler
 					mPlusN[hand] = level.maptime < mPlusTill[hand] ? mPlusN[hand] + d : d;
 					mPlusTill[hand] = level.maptime + max(1, ci("rsqgc_plus_tics", 52));
 				}
-				if (ld >= 0 && ld < mTrackLoaded[hand]) mFiredTic[hand] = level.maptime;
+				dropped[hand] = ld >= 0 && ld < mTrackLoaded[hand];
 			}
 			else mPlusTill[hand] = 0;
 			mTrackW[hand] = w; mTrackAmt[hand] = amt; mTrackLoaded[hand] = ld;
 		}
+		if (dropped[0] && dropped[1] && mTrackW[0] && mTrackW[1] && mTrackW[0].Ammo1 && mTrackW[0].Ammo1 == mTrackW[1].Ammo1)
+		{
+			if (mTrigTic[0] > mTrigTic[1]) dropped[1] = false;
+			else if (mTrigTic[1] > mTrigTic[0]) dropped[0] = false;
+		}
+		for (int hand = 0; hand < 2; hand++)
+			if (dropped[hand]) { mFiredTic[hand] = level.maptime; mFiredW[hand] = mTrackW[hand]; }
 	}
 	// "+N" now for this hand, 0 none
 	int PlusNow(int hand) { return level.maptime < mPlusTill[hand] ? mPlusN[hand] : 0; }
@@ -177,14 +198,20 @@ class RSQGC_GunCard : EventHandler
 	override bool WorldHitscanPreFired(WorldEvent e)
 	{
 		let mo = e.Thing;
-		if (mo && mo.player && mo.player == players[consoleplayer]) mFiredTic[(e.AttackLineFlags & LAF_ISOFFHAND) ? 1 : 0] = max(1, level.maptime);
+		if (mo && mo.player && mo.player == players[consoleplayer]) Fired(mo.player, (e.AttackLineFlags & LAF_ISOFFHAND) ? 1 : 0);
 		return false;
 	}
 	override bool WorldRailgunPreFired(WorldEvent e)
 	{
 		let mo = e.Thing;
-		if (mo && mo.player && mo.player == players[consoleplayer]) mFiredTic[(e.RailParams.flags & RGF_ISOFFHAND) ? 1 : 0] = max(1, level.maptime);
+		if (mo && mo.player && mo.player == players[consoleplayer]) Fired(mo.player, (e.RailParams.flags & RGF_ISOFFHAND) ? 1 : 0);
 		return false;
+	}
+	// the stamp with the weapon that fired (2026-12-12 code read, see Track)
+	void Fired(PlayerInfo p, int hand)
+	{
+		mFiredTic[hand] = max(1, level.maptime);
+		mFiredW[hand] = hand == 1 ? p.OffhandWeapon : p.ReadyWeapon;
 	}
 
 	override void WorldThingDamaged(WorldEvent e)
@@ -206,7 +233,11 @@ class RSQGC_GunCard : EventHandler
 		int blow = BlowHand(p, t, e.Inflictor, src, e.DamageFlags);
 		if (blow >= 0) hand = blow;
 		if (hand < 0) return;
-		Weapon w = hand == 1 ? p.OffhandWeapon : p.ReadyWeapon;
+		// a shot's kill goes to the weapon that fired it, if the player still has it (2026-12-12 code read, see Track); a
+		// blow's to the weapon in reach now
+		Weapon w = null;
+		if (blow < 0 && mFiredW[hand] && mFiredW[hand].Owner == p.mo) w = mFiredW[hand];
+		if (!w) w = hand == 1 ? p.OffhandWeapon : p.ReadyWeapon;
 		if (!w) return;
 		int k = mKillW.Find(w);
 		if (k == mKillW.Size()) { mKillW.Push(w); mKillN.Push(0); }
@@ -319,8 +350,8 @@ class RSQGC_GunCard : EventHandler
 	static bool AtEye(PlayerPawn pmo, int hand)
 	{
 		if (!pmo.OverrideAttackPosDir || !pmo.player) return false;
-		Vector3 hp = hand == 1 ? pmo.OffhandPos : pmo.AttackPos;
-		Vector3 to = hp - (pmo.pos.xy, pmo.player.viewz);
+		Vector3 hp = HandNow(pmo, hand);
+		Vector3 to = hp - RSQGC_HandSync.Body(pmo);
 		to.z *= level.pixelstretch;
 		if (to.Length() > cv("rsqgc_eye_reach", 0.30) * cv("vr_vunits_per_meter", 34)) return false;
 		Vector3 look = (cos(pmo.angle) * cos(pmo.pitch), sin(pmo.angle) * cos(pmo.pitch), -sin(pmo.pitch));
@@ -776,13 +807,22 @@ class RSQGC_GunCard : EventHandler
 	// ---- where a hand is (the Wheel's wr_Rig.handPos / handDir) -----------------------------------------
 	static Vector3 handPos(PlayerPawn pmo, int hand)
 	{
-		if (pmo.OverrideAttackPosDir) return (hand == 1) ? pmo.OffhandPos : pmo.AttackPos;
+		if (pmo.OverrideAttackPosDir) return HandNow(pmo, hand);
 		double yaw = pmo.angle;
 		double side = (hand == 1) ? -1.0 : 1.0;
 		Vector3 head = pmo.Pos + (0, 0, pmo.player.viewheight);
 		Vector3 fwd = (cos(yaw), sin(yaw), 0);
 		Vector3 rt = (cos(yaw - 90), sin(yaw - 90), 0);
 		return head + fwd * 22.0 + rt * (side * 11.0) - (0, 0, 8.0);
+	}
+	// THE HAND THIS TIC (2026-12-12 code read): AttackPos / OffhandPos are written at the last rendered frame, against
+	// that frame's body and interpolated eye, while the tests here measured them against this tic's pos and viewz; on a
+	// tic with no frame (a hitch, walking, a stair, a lift) the hand jumped by a step and the face / gaze cull and the
+	// On Look / Hide at Eye tests chattered at their edges. Carried to the body now by RSQGC_HandSync, as gestcopy.zs
+	// does; measured against RSQGC_HandSync.Body. Play code only (Fix).
+	static Vector3 HandNow(PlayerPawn pmo, int hand)
+	{
+		return RSQGC_HandSync.Fix(pmo, (hand == 1) ? pmo.OffhandPos : pmo.AttackPos, hand == 1 ? 1 : 0);
 	}
 	// the engine's own convention: a hand's facing is its angle plus ninety degrees
 	static Vector3 handDir(PlayerPawn pmo, int hand)
@@ -846,7 +886,7 @@ class RSQGC_GunCard : EventHandler
 	static double GazeOff(PlayerPawn pmo, int hand)
 	{
 		if (!pmo.OverrideAttackPosDir || !pmo.player) return 0;
-		Vector3 to = ((hand == 1) ? pmo.OffhandPos : pmo.AttackPos) - (pmo.pos.xy, pmo.player.viewz);
+		Vector3 to = HandNow(pmo, hand) - RSQGC_HandSync.Body(pmo);
 		to.z *= level.pixelstretch;
 		double d = to.Length();
 		if (d < 0.01) return 0;
@@ -870,7 +910,7 @@ class RSQGC_GunCard : EventHandler
 		double rl = Actor.Normalize180(hand == 1 ? pmo.OffhandRoll : pmo.AttackRoll);
 		Vector3 n = r0 * cos(rl) - u0 * sin(rl);
 		if (left) n = -n;
-		Vector3 to = (pmo.pos.xy, pmo.player.viewz) - ((hand == 1) ? pmo.OffhandPos : pmo.AttackPos);
+		Vector3 to = RSQGC_HandSync.Body(pmo) - HandNow(pmo, hand);
 		to.z *= level.pixelstretch;
 		double d = to.Length();
 		// (owner 2026-12-07: "VM execution aborted: division by zero" here, PCVR. `d > 0.01` let a NaN hand pose through
@@ -942,8 +982,8 @@ class RSQGC_GunCard : EventHandler
 	private static bool Glance(PlayerPawn pmo, int hand)
 	{
 		if (!pmo.OverrideAttackPosDir || !pmo.player) return false;
-		Vector3 hp = hand == 1 ? pmo.OffhandPos : pmo.AttackPos;
-		Vector3 eye = (pmo.pos.xy, pmo.player.viewz);
+		Vector3 hp = HandNow(pmo, hand);
+		Vector3 eye = RSQGC_HandSync.Body(pmo);
 		Vector3 to = hp - eye;
 		to.z *= level.pixelstretch;        // true proportions
 		double d = to.Length();
@@ -1289,7 +1329,11 @@ class RSQGC_GunCard : EventHandler
 	transient RSQGC_SideCard mSide[2];
 	RSQGC_SideCard Side(int hand)
 	{
-		if (!mSide[hand]) { mSide[hand] = new("RSQGC_SideCard"); mSide[hand].hand = hand; }
+		// 2026-12-12 code read: mSide is transient but its pieces are player PSprites with -1 frames, which ARE saved. After
+		// a load the new card had laid 0 and sig "", so Remove() returned early and Sync() cleared nothing: a watch card up
+		// at save time stayed frozen on the wrist. A new card now starts as if it had laid every piece, so its first
+		// Remove or Sync clears the whole of the hand's range.
+		if (!mSide[hand]) { mSide[hand] = new("RSQGC_SideCard"); mSide[hand].hand = hand; mSide[hand].laid = RSQGC_SideCard.MAXL; }
 		return mSide[hand];
 	}
 	private void DrawSide(PlayerInfo p, PlayerPawn pmo, int hand, Actor owner, Weapon w, int shows)
