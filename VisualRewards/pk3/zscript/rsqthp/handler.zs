@@ -121,6 +121,11 @@ class RSQTHP_Handler : EventHandler
 	Array<int> monPeak;              // a LegenDoom candidate's most health seen (its "full"), same index
 	int pollAt;
 	Array<RSQTHP_Bar> bars;          // the bars alive (few: only damaged / overhealed things)
+	// each bar's monster, same index as bars (2026-12-12 code read: finding a monster's bar walked every bar in ZScript -- on
+	// every hit (Ensure), every live total (damnums BarOf) and every word (words.zs BarTopOf), 15k loop steps a tic in a
+	// Brutal Doom volley; now one native Find here, BarFor). A bar takes itself out of both in its OnDestroy (bar.zs), so a
+	// dead monster or a destroyed bar leaves no entry behind; SyncBarWho rebuilds it if the sizes ever differ (an old save).
+	Array<Actor> barWho;
 
 	// ---- coldcite's pk3, if loaded -------------------------------------------------------------
 	transient bool coldChecked;
@@ -185,20 +190,33 @@ class RSQTHP_Handler : EventHandler
 	// CHAMPIONS' OWN ICON IS HIDDEN ONLY WHERE OUR BAR SHOWS IT (C12, 2026-11-16): with Tier Gem and Champion Icons on, a
 	// champion whose bar is drawn now (HP Bars on, the bar made and not faded out) wears our icon beside the bar, and
 	// Champions' floating icon is hidden; an unhurt champion (no bar yet), or any champion with HP Bars off, keeps its own.
-	transient Array<Actor> iconBarWho;
+	// (2026-12-12 code read: this ran its whole bookkeeping for every Champions icon every tic -- on the owner's skill nearly
+	// every monster is a champion, hurt or not: a list of every shown bar's monster rebuilt in ZScript, then per icon an
+	// inventory walk and the type recorded again though it only changes once. Now the icon's monster's bar is found by the
+	// handler's native Find (BarFor: the same "a bar, drawn now" test, so hide / show still follow on the tic), and the
+	// type is recorded when an icon's frame is new to it (champIconFrm, same index), and again every 35 tics in case the
+	// monster lost its RSQTHP_ChampKind.)
+	Array<int> champIconFrm;         // the frame last recorded from each icon (-1 none), same index as champIconsSeen
 	private void ChampIconsTick()
 	{
-		iconBarWho.Clear();
-		if (tierIcons && on)
-			for (int i = 0; i < bars.Size(); i++) { let b = bars[i]; if (b && b.who && !b.bInvisible && b.baseAlpha > 0.05) iconBarWho.Push(b.who); }
+		while (champIconFrm.Size() < champIconsSeen.Size()) champIconFrm.Push(-1);
+		while (champIconFrm.Size() > champIconsSeen.Size()) champIconFrm.Pop();
+		bool ours = tierIcons && on;
 		for (int i = champIconsSeen.Size() - 1; i >= 0; i--)
 		{
 			let ic = champIconsSeen[i];
-			if (!ic) { champIconsSeen.Delete(i); continue; }
-			bool hide = tierIcons && on && ic.master && iconBarWho.Find(ic.master) < iconBarWho.Size();
+			if (!ic) { champIconsSeen.Delete(i); champIconFrm.Delete(i); continue; }
+			bool hide = false;
+			if (ours && ic.master)
+			{
+				let b = BarFor(ic.master);
+				hide = b && !b.bInvisible && b.baseAlpha > 0.05;
+			}
 			if (ic.bINVISIBLE != hide) ic.bINVISIBLE = hide;
 			let m = ic.master;
 			if (!m || ic.frame > 16) continue;
+			if (champIconFrm[i] == ic.frame && ((level.maptime + i) % 35) != 0) continue;
+			champIconFrm[i] = ic.frame;
 			let k = RSQTHP_ChampKind(m.FindInventory("RSQTHP_ChampKind"));
 			if (!k) { m.GiveInventory("RSQTHP_ChampKind", 1); k = RSQTHP_ChampKind(m.FindInventory("RSQTHP_ChampKind")); }
 			if (!k) continue;
@@ -588,17 +606,40 @@ class RSQTHP_Handler : EventHandler
 		}
 	}
 
+	// barWho in step with bars (its note): rebuilt, nulls dropped, only when the sizes differ
+	void SyncBarWho()
+	{
+		if (barWho.Size() == bars.Size()) return;
+		for (int i = bars.Size() - 1; i >= 0; i--) if (!bars[i]) bars.Delete(i);
+		barWho.Clear();
+		for (int i = 0; i < bars.Size(); i++) barWho.Push(bars[i].who);
+	}
+	// this monster's bar, or null (barWho's note)
+	RSQTHP_Bar BarFor(Actor a)
+	{
+		if (!a) return null;
+		SyncBarWho();
+		int i = barWho.Find(a);
+		if (i >= barWho.Size()) return null;
+		let b = bars[i];
+		return (b && b.who == a) ? b : null;
+	}
+	// a bar going away (bar.zs OnDestroy): out of bars and barWho
+	void BarGone(RSQTHP_Bar b)
+	{
+		int i = bars.Find(b);
+		if (i >= bars.Size()) return;
+		bars.Delete(i);
+		if (i < barWho.Size()) barWho.Delete(i);
+	}
+
 	// a bar for this thing, if it has none (aimed: the aim is on it this tic; peak: the most health it is known
 	// to have had, which a LegenDoom candidate's bar is drawn against)
 	RSQTHP_Bar Ensure(Actor a, bool aimed = false, int peak = 0)
 	{
 		if (!on) return null;
-		for (int i = bars.Size() - 1; i >= 0; i--)
-		{
-			let b = bars[i];
-			if (!b) { bars.Delete(i); continue; }
-			if (b.who == a) { if (aimed) b.aimTic = level.maptime; b.peak = max(b.peak, peak); return b; }
-		}
+		let have = BarFor(a);
+		if (have) { if (aimed) have.aimTic = level.maptime; have.peak = max(have.peak, peak); return have; }
 		let b = RSQTHP_Bar(Actor.Spawn("RSQTHP_Bar", a.Pos, NO_REPLACE));
 		if (!b) return null;
 		b.who = a;
@@ -609,7 +650,9 @@ class RSQTHP_Handler : EventHandler
 		b.markPhase = spawnedBars & 3;
 		b.champ = WearsChampIcon(a);
 		b.Update();
+		SyncBarWho();
 		bars.Push(b);
+		barWho.Push(a);
 		spawnedBars++;
 		return b;
 	}
@@ -696,8 +739,10 @@ class RSQTHP_Handler : EventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		// bars of players travel with them otherwise; a fresh level starts clean
-		for (int i = 0; i < bars.Size(); i++) if (bars[i]) bars[i].Destroy();
+		// (backwards: each bar takes itself out of bars as it goes, OnDestroy)
+		for (int i = bars.Size() - 1; i >= 0; i--) if (i < bars.Size() && bars[i]) bars[i].Destroy();
 		bars.Clear();
+		barWho.Clear();
 		mons.Clear();
 		monBar.Clear();
 		monPeak.Clear();

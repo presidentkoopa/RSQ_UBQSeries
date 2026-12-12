@@ -141,6 +141,8 @@ class RSQTHP_Bar : Actor
 		if (champP) champP.Destroy();
 		if (mutP) mutP.Destroy();
 		if (chunkP) chunkP.Destroy();
+		// out of the handler's bars and barWho (2026-12-12 code read, handler.zs barWho's note): no stale entry is left
+		if (h) h.BarGone(self);
 		Super.OnDestroy();
 	}
 
@@ -169,7 +171,65 @@ class RSQTHP_Bar : Actor
 			if (who.health < h.FullOf(who, peak)) aimMade = false;
 			else if ((!h.aimedOnly || level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER) && !h.DownMarked(who)) { Destroy(); return; }
 		}
+		if (LiteTic()) return;
 		Update();
+	}
+
+	// A BAR NO ONE CAN SEE FOLLOWS ITS MONSTER, AND UPDATES LESS OFTEN (2026-12-12 code read: every bar on every hurt monster
+	// ran the whole Update every tic -- the frame, the sprite top, the words' StackOver, the far size, the Service sweeps
+	// every 4th tic -- hidden (Aimed Only, Nearest 24, Distance Limit), behind you or not; 150-300 bars in a Brutal Doom
+	// fight). Now a bar that is hidden, or behind you (more than ~107 degrees off where you face: the pawn's angle follows
+	// the headset on QuestZDoom), does the whole Update every 4th tic, and a shown bar past FAR_D every 2nd; on the tics
+	// between it only moves with its monster (bar and parts, Prev too, so it never trails or slides; the words still read
+	// its top) and takes a hide at once. Its update tics fall on its own 4th-tic marker read (markPhase), so the markers
+	// are read as before. A shown bar in front of you and nearer than FAR_D is untouched: the whole Update every tic, as
+	// before. So are bars that are being drawn changing: a hit's flash or chunk, a fade-in, a health change, a hit-stop
+	// (freezetics), and any bar that becomes shown in front of you, which updates that same tic.)
+	const FAR_D = 1024.0;
+	const BEHIND_DOT = -0.3;
+	double keptUp, keptBob;      // the last whole Update's height over the monster, and the bob in it
+	bool HideNow(Actor cam, double camD)
+	{
+		// your own bar, in first person
+		if (who.player && who == players[consoleplayer].mo && players[consoleplayer].camera == who && !(who.player.cheats & CF_CHASECAM))
+			return true;
+		// Aimed Only: only while a hand's gun points at it, and AIM_LINGER tics after
+		// (never a DOWN target's: RSQ SlowMo's DOWN v3 keeps its bar up, hit or not -- RSQSM_Service "down.mark", by name)
+		if (h.aimedOnly && level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER && !h.DownMarked(who)) return true;
+		if (culled) return true;                                    // HP3 Nearest 24
+		if (h.limit && cam && camD > h.limitDist) return true;      // HP4 Distance Limit
+		return false;
+	}
+	bool LiteTic()
+	{
+		if (!h.on || !built || !haveTop) return false;
+		if (flashPend || flashNow || chunkHp > 0 || who.health != lastHp || who.freezetics > 0 || lastFt > 0) return false;
+		let cam = players[consoleplayer].camera;
+		if (!cam) return false;
+		Vector2 d = who.Pos.xy - cam.Pos.xy;
+		double camD = d.Length();
+		bool hide = HideNow(cam, camD);
+		int every = 4;
+		if (!hide)
+		{
+			if (shown < FADE) return false;
+			bool behind = camD > 1 && (d.x * cos(cam.Angle) + d.y * sin(cam.Angle)) / camD < BEHIND_DOT;
+			if (!behind)
+			{
+				if (camD <= FAR_D) return false;
+				every = 2;
+			}
+		}
+		if (((level.maptime + markPhase) & (every - 1)) == 0) return false;
+		// between updates: follow the monster, and hide at once
+		if (hide) shown = 0;
+		bInvisible = hide;
+		double up = keptUp + who.GetBobOffset() - keptBob;
+		Vector3 np = (who.Pos.xy, who.Pos.z + up);
+		if (np != Pos) SetOrigin(np, false);
+		Prev = (who.Prev.xy, who.Prev.z + up);
+		SyncParts();
+		return true;
 	}
 
 	void Update()
@@ -203,7 +263,8 @@ class RSQTHP_Bar : Actor
 		if (h.champIcons && ((level.maptime + markPhase) % 35) == 0) champ = h.WearsChampIcon(who);
 		double up = top * (1.0 + h.offset);
 		if (champ && h.champIcons) up = max(up, who.Height * 1.1 + h.champIconH + 1.0);
-		up += who.GetBobOffset();
+		double bob = who.GetBobOffset();
+		up += bob;
 		// UNDER THE CEILING (owner 11-11 23:56: the word and the bar "get clipped into ceilings"): the bar, its strip and
 		// the words held over this thing (RSQ VisualRewards' own, StackOver) all fit under the ceiling: the bar comes
 		// down by what is missing, never below the thing's middle.
@@ -217,6 +278,7 @@ class RSQTHP_Bar : Actor
 		Vector3 np = (who.Pos.xy, who.Pos.z + up);
 		if (np != Pos) SetOrigin(np, false);
 		Prev = (who.Prev.xy, who.Prev.z + up);
+		keptUp = up; keptBob = bob;      // for the tics between (LiteTic)
 
 		// ---- size, light, translucency ----------------------------------------------------------
 		double s = h.scale;
@@ -231,15 +293,8 @@ class RSQTHP_Bar : Actor
 		Scale = (s * lenK, s);
 		bBright = h.bright || h.set == 4;
 
-		// your own bar, in first person
-		bool hide = false;
-		if (who.player && who == players[consoleplayer].mo && players[consoleplayer].camera == who && !(who.player.cheats & CF_CHASECAM))
-			hide = true;
-		// Aimed Only: only while a hand's gun points at it, and AIM_LINGER tics after
-		// (never a DOWN target's: RSQ SlowMo's DOWN v3 keeps its bar up, hit or not -- RSQSM_Service "down.mark", by name)
-		if (h.aimedOnly && level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER && !h.DownMarked(who)) hide = true;
-		if (culled) hide = true;                                    // HP3 Nearest 24
-		if (h.limit && cam && camD > h.limitDist) hide = true;      // HP4 Distance Limit
+		// your own bar in first person, Aimed Only, Nearest 24, Distance Limit (HideNow, shared with LiteTic)
+		bool hide = HideNow(cam, camD);
 		bInvisible = hide;
 		shown = hide ? 0 : min(shown + 1, FADE);                    // HP9 fade in
 

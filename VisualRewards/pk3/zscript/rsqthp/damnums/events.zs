@@ -1580,8 +1580,8 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (!a) return null;
 		let h = RSQTHP_Handler.Get();
 		if (!h || !h.on) return null;
-		for (int i = 0; i < h.bars.Size(); i++) if (h.bars[i] && h.bars[i].who == a) return h.bars[i];
-		return null;
+		// (2026-12-12 code read: was a walk over every bar, once per live total per tic; now the handler's native Find, BarFor)
+		return h.BarFor(a);
 	}
 
 	// the pool is out of glyphs: the oldest plain hit number (not a kill, not a total, not a gain) gives its glyphs up

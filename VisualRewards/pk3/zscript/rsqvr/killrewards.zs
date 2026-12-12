@@ -759,6 +759,26 @@ mixin class RSQ_KRBit
 		return max(0.0, cvMagnet ? cvMagnet.GetFloat() : 2.0);
 	}
 
+	// Bits Fly to Me let go (2026-12-12 code read, BitTick's note): back to gravity, the sideways speed halved
+	void DropFly()
+	{
+		if (bankFor != 0) return;
+		bNoGravity = false;
+		vel = (vel.xy * 0.5, vel.z);
+	}
+	// any living player inside the Bits Fly to Me reach (the same test as BitTick's search)
+	bool InFlyReach()
+	{
+		double reach = MagnetC() * 34.0;
+		if (reach <= 0) return false;
+		for (int p = 0; p < MAXPLAYERS; ++p)
+		{
+			if (!playeringame[p] || !players[p].mo || players[p].mo.health <= 0) continue;
+			if (Distance3D(players[p].mo) < reach) return true;
+		}
+		return false;
+	}
+
 	void BitTick()
 	{
 		// a bit already picked up (owned, or no longer SPECIAL: its last tic in the world, HoldAndDestroy) neither times out
@@ -782,7 +802,12 @@ mixin class RSQ_KRBit
 		if (life > 0 && ++bitLife >= life * TICRATE) { Destroy(); return; }
 		if (life > 0) VanishTick(life * TICRATE - bitLife);
 		// Bits Fly to Me: inside the radius a bit drifts to the middle of the nearest player's body
-		if (level.maptime & 1) return;
+		// (2026-12-12 code read: a bit that was flying kept NOGRAVITY and its last velocity -- up to 8 a tic, mostly upward,
+		// toward the chest -- once the player left the reach or died: the engine gives an off-floor non-player no air
+		// friction, so it sailed to the ceiling and hung there out of reach until it vanished (a Big Boss gold fountain lost
+		// that way). Now a flying bit with no one in reach falls again, its sideways speed halved; checked every tic,
+		// the odd ones too, so it does not coast a tic more. Banked bits never get here (BankTick above).)
+		if (level.maptime & 1) { if (bNoGravity && !InFlyReach()) DropFly(); return; }
 		// the Bits Fly to Me row's reach (2026-11-27: the Magnet node is removed), per player
 		Actor best = null; double bd = 1e9;
 		for (int p = 0; p < MAXPLAYERS; ++p)
@@ -793,7 +818,7 @@ mixin class RSQ_KRBit
 			double d = Distance3D(players[p].mo);
 			if (d < reach && d < bd) { best = players[p].mo; bd = d; }
 		}
-		if (!best) return;
+		if (!best) { if (bNoGravity) DropFly(); return; }
 		Vector3 to = (best.pos + (0, 0, best.height * 0.5)) - pos;
 		double l = to.Length();
 		// arrived: picked up here (the engine only picks an item up when the PLAYER moves into it, and a VR player standing

@@ -632,17 +632,15 @@ class RSQVR_FxHandler : EventHandler
 		if (!who) return -1e9;
 		let h = RSQTHP_Handler(RSQTHP_CvKeep.Handler("RSQTHP_Handler"));
 		if (!h) return -1e9;
-		for (int i = 0; i < h.bars.Size(); i++)
-		{
-			let b = h.bars[i];
-			if (!b || b.who != who || b.bInvisible) continue;
-			// the bar is 11 px from its foot; a crown or chain above it is drawn at twice the bar's scale
-			double span = BAR_SPAN;
-			if ((b.boss && !b.boss.bInvisible) || (b.mark && !b.mark.bInvisible))
-				span += 36.0;
-			return b.Pos.z + span * b.Scale.Y;
-		}
-		return -1e9;
+		// (2026-12-12 code read: was a walk over every bar, once per word per tic; now the handler's native Find, BarFor --
+		// one bar per monster, so the first match was the only one)
+		let b = h.BarFor(who);
+		if (!b || b.bInvisible) return -1e9;
+		// the bar is 11 px from its foot; a crown or chain above it is drawn at twice the bar's scale
+		double span = BAR_SPAN;
+		if ((b.boss && !b.boss.bInvisible) || (b.mark && !b.mark.bInvisible))
+			span += 36.0;
+		return b.Pos.z + span * b.Scale.Y;
 	}
 	double StackBase(RSQVR_Word w, double stackAll)
 	{
