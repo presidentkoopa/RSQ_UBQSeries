@@ -8803,7 +8803,7 @@ class wr_Rig : EventHandler
 
 		double viewYaw = pmo.angle;
 		Vector3 viewRight = (cos(viewYaw - 90), sin(viewYaw - 90), 0);
-		Vector3 wrist = handPos(pmo, mInspectHand);
+		Vector3 wrist = syncHandPos(pmo, mInspectHand);
 
 		double panelW = panelWNow();
 		double panelH = panelHNow();
@@ -8834,6 +8834,14 @@ class wr_Rig : EventHandler
 	// centimetres or metres a second (the wrist-card pose, the pull and throw speeds) puts the Z
 	// back first. Positions on the ring stay in map units: they and the cards share one space.
 	static Vector3 trueDelta(Vector3 d) { return (d.x, d.y, d.z * level.pixelstretch); }
+
+	// 2026-12-12 code read: the frame's hand carried to the body this tic (RSQWR_HandSync) for the pose tests and the
+	// sheet on the wrist, which flickered while walking; the ring keeps handPos as it was tuned
+	static Vector3 syncHandPos(PlayerPawn pmo, int hand)
+	{
+		Vector3 h = handPos(pmo, hand);
+		return pmo.OverrideAttackPosDir ? RSQWR_HandSync.Fix(pmo, h, hand == 1 ? 1 : 0) : h;
+	}
 
 	static Vector3 handPos(PlayerPawn pmo, int hand)
 	{

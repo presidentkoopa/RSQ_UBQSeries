@@ -35,7 +35,7 @@ class wr_Watch : EventHandler
 	{
 		if (!pmo.OverrideAttackPosDir) return false;
 		Vector3 eye = (pmo.pos.xy, wr_Rig.eyeZ(pmo));
-		Vector3 hp = wr_Rig.handPos(pmo, h);
+		Vector3 hp = wr_Rig.syncHandPos(pmo, h);
 		// true proportions: the engine shortens a hand's height above or below the eye by
 		// level.pixelstretch (wr_Rig.trueDelta), and this test is in real centimetres
 		Vector3 to = wr_Rig.trueDelta(hp - eye);
@@ -84,7 +84,7 @@ class wr_Watch : EventHandler
 	{
 		hide();
 		mHand = h;
-		Vector3 at = wr_Rig.handPos(pmo, h);
+		Vector3 at = wr_Rig.syncHandPos(pmo, h);
 		mGroup  = wr_BB.AddBillboardGroup(at);
 		mPlate  = wr_BB.AddBillboardPersistent(at, 9, 6.4, 0, 0, wr_BB.BBF_CAMERA, wr_BB.BB_PANEL, 0, 0x2E3440, wr_BB.BBFL_NOHIT);
 		mAccent = wr_BB.AddBillboardPersistent(at, 8.4, 0.35, 0, 0, wr_BB.BBF_CAMERA, wr_BB.BB_PANEL, 0, 0x8D93A3, wr_BB.BBFL_NOHIT);
@@ -158,7 +158,7 @@ class wr_Watch : EventHandler
 	private void place(PlayerPawn pmo, int h)
 	{
 		Vector3 eye = (pmo.pos.xy, wr_Rig.eyeZ(pmo));
-		Vector3 hp = wr_Rig.handPos(pmo, h);
+		Vector3 hp = wr_Rig.syncHandPos(pmo, h);
 		Vector3 toEye = (eye - hp).Unit();
 		double sc0 = cv("wr_watch_scale", 0.6);
 		// high enough over the wrist to clear a held gun, and a little toward the eye
