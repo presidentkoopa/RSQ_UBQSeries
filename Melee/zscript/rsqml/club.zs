@@ -475,6 +475,17 @@ class RSQML_ClubHand play
 	const BUTT_PAD = 16.0;
 	const BUTT_LEAD = 1.25;
 	const WHIP_USE = 30.0;
+	// A SNAP TURN IS NOT A BUTT STRIKE OR A PISTOL WHIP (2026-12-12, rig: /home/claude/proof/snapfire; gloves.zs / shove.zs
+	// the same rule): a body yaw step of SNAP_DEG or more a tic re-seeds; if the striking point did not move on that tic (the
+	// frame drawn before the turn, still held), the first later tic it moves (the turn arriving) re-seeds too
+	// The club reads the hand through two events, a tic each (RSQML_ClubSync's per-frame offset, then the pose spine's
+	// sample), so the turn reaches it up to TURN_LAG tics after the body's yaw step: on the rig the false strike came 2 tics
+	// after every snap, at 1.8-2 frames a tic. Every sample through TURN_LAG re-seeds; then a hand that did not move on the
+	// last of them re-seeds once more on the first tic it moves (a late frame)
+	const SNAP_DEG = 10.0;
+	const STILL_UNITS = 0.5;
+	const TURN_LAG = 2;
+	const TURN_WAIT = 35;
 
 	double tx[HIST], ty[HIST], tz[HIST];
 	double px[HIST], py[HIST], pz[HIST];
@@ -484,6 +495,10 @@ class RSQML_ClubHand play
 	bool havePrev;
 	Vector3 prevIn, prevH, prevOut, prevPos, prevRel, prevRelIn;
 	int prevStamp;
+	double prevByaw;
+	bool turnStale;
+	Vector3 turnRel;
+	int turnTo, turnLagTo;
 	int poseFrame, placeK, lastPoseFrame;
 	int swingTics, calmTics, whooshWait, scrapeWait;
 	bool usedLine;
@@ -716,9 +731,45 @@ class RSQML_ClubHand play
 			prevRel = BodyFrame(mo, bout);
 			prevRelIn = BodyFrame(mo, bin);
 			prevStamp = pStamp;
+			prevByaw = pByaw;
 			havePrev = true;
 			return;
 		}
+		// the snap turn (SNAP_DEG above): re-seed on the turn, and on the stale turn's arrival
+		Vector3 relNow = BodyFrame(mo, bout);
+		bool reseed = false;
+		if (abs(Actor.DeltaAngle(prevByaw, pByaw)) >= SNAP_DEG * max(1, pStamp - prevStamp))
+		{
+			turnLagTo = level.maptime + TURN_LAG;
+			turnStale = false;
+			reseed = true;
+		}
+		else if (level.maptime <= turnLagTo)
+		{
+			// the turn still on its way through the events: re-seed; on the last of these tics, a hand that did not move is
+			// still waiting for its frame
+			if (level.maptime == turnLagTo)
+			{
+				turnStale = (relNow - prevRel).Length() < STILL_UNITS;
+				turnRel = relNow; turnTo = level.maptime + TURN_WAIT;
+			}
+			reseed = true;
+		}
+		else if (turnStale)
+		{
+			if (level.maptime > turnTo) turnStale = false;
+			else if ((relNow - turnRel).Length() >= STILL_UNITS) { turnStale = false; reseed = true; }
+		}
+		if (reseed)
+		{
+			if (RSQML.Debug() >= 2) Console.Printf("\c[Gold]rsqml club: %s hand re-seeded on a snap turn%s (t%d)", off ? "off" : "main", turnStale ? ", pose stale" : "", level.maptime);
+			prevIn = bin; prevH = fH; prevOut = bout; prevPos = mo.pos;
+			prevRel = relNow; prevRelIn = BodyFrame(mo, bin);
+			prevStamp = pStamp; prevByaw = pByaw;
+			swingTics = 0; calmTics = 0;
+			return;
+		}
+		prevByaw = pByaw;
 
 		bool isButt = IsButt(k);
 		// the speed a blow needs, at the striking end (m/s -> map units a tic): Butt Strike / Pistol Whip: Swing Needed,

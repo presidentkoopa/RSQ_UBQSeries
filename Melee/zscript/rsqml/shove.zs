@@ -45,6 +45,8 @@ class RSQML_Shove : StaticEventHandler
 {
 	const RING = 9;           // tics of hand movement kept (~250 ms)
 	const SNAP = 8.0;         // a body turn this many degrees in one tic is a snap turn: forget motion
+	const STILL_M = 0.004;    // a hand that moved less than this (metres) in a tic "did not move": a repeated frame
+	const TURN_WAIT = 35;     // tics a stale snap tic waits for the frame that turns the hands
 	const ARM_M = 0.15;       // metres of travel before a swing counts (SuperPunchOut's)
 	const IN_MPS = 0.25;      // m/s that still counts as coming in
 	const MAX_TICS = 14;      // longer than this is two motions
@@ -66,6 +68,10 @@ class RSQML_Shove : StaticEventHandler
 	double rvx[18], rvy[18], rvz[18];
 	int ringAt[2], ringN[2];
 	double prevAngle;
+	// a snap turn the frames had not drawn on its tic, per hand: the stale pose, and until when its first move is the turn
+	bool turnStale[2];
+	Vector3 turnRel[2], prevBody[2];
+	int turnTo[2];
 	// the main hand's swing
 	bool pArmed;
 	double pTravel;
@@ -152,7 +158,11 @@ class RSQML_Shove : StaticEventHandler
 	{
 		let pmo = Me();
 		if (!pmo) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; return; }
-		if (abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; }
+		// A SNAP TURN IS NOT A SHOVE (2026-12-12, rig: /home/claude/proof/snapfire). The hands are written per rendered frame,
+		// so on the snap tic a hand often still holds the pre-turn frame and the next drawn frame jumps it by the turn: wiping
+		// the ring on the snap tic alone kept that jump as the swing's first velocity. A hand that did not move on the snap
+		// tic is wiped again on the first tic it moves (the turn arriving, however late).
+		bool snapNow = abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP;
 		prevAngle = pmo.Angle;
 		Vector3 eye = RSQML_Hands.EyePos(pmo);
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
@@ -163,6 +173,21 @@ class RSQML_Shove : StaticEventHandler
 			if (!ok) { live[h] = false; ringN[h] = 0; continue; }
 			Vector3 d = hp - eye;
 			Vector3 rel = (d.x, d.y, d.z * ps) / u;
+			// "did not move" against the body (HandSync's Body: the pawn and viewz), not the eye: the eye carries the headset's
+			// own height, which moves on its own every tic
+			Vector3 bodyRel = (hp - RSQML_HandSync.Body(pmo)) / u;
+			if (snapNow)
+			{
+				turnStale[h] = live[h] && (bodyRel - prevBody[h]).Length() < STILL_M;
+				turnRel[h] = bodyRel; turnTo[h] = level.maptime + TURN_WAIT;
+				live[h] = false; ringN[h] = 0;
+			}
+			else if (turnStale[h])
+			{
+				if (level.maptime > turnTo[h]) turnStale[h] = false;
+				else if ((bodyRel - turnRel[h]).Length() >= STILL_M) { turnStale[h] = false; live[h] = false; ringN[h] = 0; }
+			}
+			prevBody[h] = bodyRel;
 			if (live[h])
 			{
 				Vector3 v = (rel - prevRel[h]) * TICRATE;

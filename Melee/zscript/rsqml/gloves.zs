@@ -183,6 +183,8 @@ class RSQ_PunchHand play
 	bool prevValid;
 	int prevTic;
 	double prevYaw;
+	int turnHold;         // a snap turn the frames have not drawn yet: until this tic, the first tic the hand moves is dropped
+	Vector3 turnLoc;      // ... and the stale pose that tic held
 	Vector3 path;         // this swing's travel so far, real metres (the vertical x pixelstretch): which punch it is
 	// this hand's last landed punch (Deliver), copied onto the glove when the fist is one (RSQ_Glove's fields, same names)
 	double lastPower, lastSpeed;
@@ -227,6 +229,8 @@ class RSQML_Gloves : StaticEventHandler
 	const JUMP_UNITS = 48.0;
 	const MAX_GAP = 3;
 	const SNAP_DEG = 15.0;
+	const STILL_UNITS = 0.5;  // a hand that moved less than this in a tic "did not move" (a repeated frame; HandSync packs quarter units)
+	const TURN_WAIT = 35;     // tics a stale snap tic waits for the frame that turns the hands
 
 	RSQ_PunchHand hands[MAXPLAYERS * 2];
 	// 2026-11-27 (owner: "i do not have a hand pose for slapping, so i never thought to use it ... can fists just smack
@@ -631,7 +635,22 @@ class RSQML_Gloves : StaticEventHandler
 		st.prevValid = true;
 		st.vel = (0, 0, 0);
 		if (!had || dt < 1 || dt > MAX_GAP) return;
-		if (yawStep > SNAP_DEG * dt) return;
+		// A SNAP TURN IS NOT A PUNCH (2026-12-12, rig: /home/claude/proof/snapfire). QuestZDoom writes the hands only when it
+		// renders, so on the tic the snap reaches pawn.angle the hand often still holds the frame drawn BEFORE the turn, and
+		// the next drawn frame jumps it by the turn (9.7 m/s at 31 units out: a punch, with BD22 VR's free off fist too).
+		// Dropping only the snap tic stored that stale pose as the last one. So: if the snap tic's hand did not move, the
+		// first later tic it does move is the turn arriving, however many tics late, and is dropped too (it re-seeds).
+		if (yawStep > SNAP_DEG * dt)
+		{
+			if ((loc - prev).Length() < STILL_UNITS) { st.turnHold = now + TURN_WAIT; st.turnLoc = loc; }
+			else st.turnHold = 0;
+			return;
+		}
+		if (st.turnHold > 0)
+		{
+			if (now > st.turnHold) st.turnHold = 0;
+			else if ((loc - st.turnLoc).Length() >= STILL_UNITS) { st.turnHold = 0; return; }
+		}
 		// 2026-12-12 code read: the last tic's hand is turned by the body's yaw change before differencing, as the club reader
 		// does (club.zs RSQML_ClubSync.Fix). Measured in world axes, a smooth turn swept a held-out fist round the body at
 		// about 2 m/s from 5.5 degrees a tic, under the snap cutoff: it armed and landed punches with no arm moving.
