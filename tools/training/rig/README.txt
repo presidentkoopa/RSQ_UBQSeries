@@ -8,3 +8,8 @@ probe/: TRNP_Bot -- the weapon-set proofs' off-hand magazine robot (BD22 VR's RS
 hand's ray (QuestZDoom: yaw AttackAngle + 90, pitch AttackPitch up, as RSQ Wheel reads it), and a Wheel bot that points the
 hand at the ring's cards and takes a lit one with the Wheel's own "wr_grab" event. rsqct_layout_asked is preset so the
 first-launch RSQoopaControls question does not open (a menu pauses the game).
+Phase 2 (2026-12-12): python3 run.py alone p2   Controls only: the first-load question (rsqct_train_asked 0 -> 1), the
+  hall, the side rooms, booths 9 and 10 SKIPPED on their plates (10 after its coin), the exit to MAP01.
+python3 run.py full p2      phase 1's script, then the side rooms and booths 5-10 (zs/moves.zs: scripted swings for the
+  punches and throws, the pull's flick, the watch sweep, the swat; the aim bot and the magazine robot for the fights).
+python3 run.py full p2only  the same with booths 1-4 SKIPPED on their plates (shorter).
