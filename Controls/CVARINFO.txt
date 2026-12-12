@@ -6,3 +6,7 @@ user int rsqct_layout_asked = 0;
 // every CVar it sets. "My Own" on that row writes them back. nosave: kept in the engine's ini, never in a savegame.
 // Empty: nothing saved yet. The format: OptionMenuItemRSQCTStdControls.SaveOwn (zscript/rsqct/howto.zs).
 nosave string rsqct_own_controls = "";
+// RSQ Controls, 2026-12-12 code read: the set the Controls row or the first-launch screen last wrote: 1 RSQoopaControls,
+// 0 the player's own, -1 not known (set by an older build). rsqct_own_controls is saved only from a set known to be his,
+// so a new layout never saves the old RSQoopaControls over his own buttons (OptionMenuItemRSQCTStdControls.MaySave).
+nosave int rsqct_on_ours = -1;

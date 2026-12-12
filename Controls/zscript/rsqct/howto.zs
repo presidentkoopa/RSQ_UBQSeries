@@ -1065,6 +1065,13 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 	const OURS = "RSQoopaControls";
 	const OWN = "My Own";
 	const SAVED = "rsqct_own_controls";
+	// 2026-12-12 code read: which set was last written, so the player's own save is never taken from an RSQoopaControls
+	// layout. IsOurs only knows the CURRENT ini: after a layout change (a new LAYOUT_ID, the first-launch screen asks
+	// again) a player still on the old layout read as "My Own", and Yes / the row saved that old layout over his real
+	// buttons, which were then gone for good. 1: RSQoopaControls written (UseOurs); 0: his own (UseOwn, or never
+	// switched); -1: not known (a build before this one, or the CVar new). Controls/CVARINFO.txt, nosave like SAVED.
+	const ON_OURS = "rsqct_on_ours";
+	const OLD = "RSQoopaControls (old)";
 	const SAVE_TAG = "v1|";
 	const NUM_KEYS = 0x1C4;  // keydef.h:138
 
@@ -1118,32 +1125,45 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 
 	bool mToOwn;     // what the open yes / no asks: true back to My Own, false to RSQoopaControls
 	bool mOurs;      // RSQoopaControls is on (IsOurs), looked at every REFRESH tics while the menu is open
+	bool mOld;       // not, but an older RSQoopaControls layout was the last set written (OnOurs)
 	int mTics;
 	const REFRESH = 10;
+	// 2026-12-12 code read: each ini line's key code, found once (ResolveCodes). IsOurs looked every key name up again by
+	// walking up to 452 engine key names each, about 10k native string calls every REFRESH tics while the menu was open
+	// (a periodic menu stutter in the headset). The names never change in a session.
+	Array<int> mCodes;
 
 	OptionMenuItemRSQCTStdControls Init(String label)
 	{
 		Super.Init(label, 'None');
-		mOurs = IsOurs();
+		Look();
 		return self;
+	}
+
+	// mOurs and mOld as they are now
+	void Look()
+	{
+		if (mCodes.Size() == 0) ResolveCodes(mCodes);
+		mOurs = IsOursCoded(mCodes);
+		mOld = !mOurs && OnOurs() == 1;
 	}
 
 	override void Ticker()
 	{
-		if (mTics++ % REFRESH == 0) mOurs = IsOurs();
+		if (mTics++ % REFRESH == 0) Look();
 	}
 
 	// as an Option row: the label, and the set that is on in the value colour
 	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)
 	{
 		drawLabel(indent, y, selected ? OptionMenuSettings.mFontColorSelection : OptionMenuSettings.mFontColor);
-		drawValue(indent, y, OptionMenuSettings.mFontColorValue, mOurs ? OURS : OWN, false, false);
+		drawValue(indent, y, OptionMenuSettings.mFontColorValue, mOurs ? OURS : (mOld ? OLD : OWN), false, false);
 		return indent;
 	}
 
 	override bool Activate()
 	{
-		mOurs = IsOurs();
+		Look();
 		if (mOurs && !HasSaved())
 		{
 			Menu.StartMessage(String.Format("%sNothing of your own is saved yet.%s\n\nYour own buttons are saved\nwhen you switch from them\nto %s.", TEXTCOLOR_WHITE, TEXTCOLOR_NORMAL, OURS), 1);
@@ -1161,7 +1181,7 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 		{
 			if (mToOwn) UseOwn();
 			else UseOurs();
-			mOurs = IsOurs();
+			Look();
 			Menu.MenuSound("menu/choose");
 			return true;
 		}
@@ -1172,6 +1192,33 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 	{
 		for (int k = 1; k < NUM_KEYS; k++) if (KeyBindings.NameKeys(k, 0) ~== name) return k;
 		return 0;
+	}
+
+	// every BINDS line's key code, then every DOUBLEBINDS line's (0: no key of that name), as KeyCode finds them
+	static void ResolveCodes(Array<int> codes)
+	{
+		codes.Clear();
+		for (int i = 0; i < OptionMenuItemRSQCTStdControls.BINDS.Size(); i++) codes.Push(LineCode(OptionMenuItemRSQCTStdControls.BINDS[i]));
+		for (int i = 0; i < OptionMenuItemRSQCTStdControls.DOUBLEBINDS.Size(); i++) codes.Push(LineCode(OptionMenuItemRSQCTStdControls.DOUBLEBINDS[i]));
+	}
+
+	static int LineCode(String line)
+	{
+		int eq = line.IndexOf("=");
+		return (eq <= 0) ? 0 : KeyCode(line.Left(eq));
+	}
+
+	// the last set written: 1 RSQoopaControls, 0 his own, -1 not known (see ON_OURS)
+	static int OnOurs()
+	{
+		let cv = CVar.FindCVar(ON_OURS);
+		return cv ? cv.GetInt() : -1;
+	}
+
+	static void SetOnOurs(bool on)
+	{
+		let cv = CVar.FindCVar(ON_OURS);
+		if (cv) cv.SetInt(on ? 1 : 0);
 	}
 
 	// "name=value" lines, as the ini's [CVars] has them; set by the CVar's own type
@@ -1232,12 +1279,12 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 		else Bindings.SetBind(k, cmd);
 	}
 
-	// "Key=command": that key is bound to exactly that now (case aside). A key the engine lacks counts as matching
-	static bool BoundAs(bool dbl, String line)
+	// "Key=command": that key is bound to exactly that now (case aside). A key the engine lacks counts as matching.
+	// k: the line's key code (ResolveCodes)
+	static bool BoundAs(bool dbl, String line, int k)
 	{
 		int eq = line.IndexOf("=");
 		if (eq <= 0) return true;
-		int k = KeyCode(line.Left(eq));
 		if (k <= 0) return true;
 		String now = dbl ? DoubleBindings.GetBinding(k) : Bindings.GetBinding(k);
 		return now ~== line.Mid(eq + 1);
@@ -1246,8 +1293,17 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 	// RSQoopaControls is on: every line of the ini is in force now
 	static bool IsOurs()
 	{
-		for (int i = 0; i < OptionMenuItemRSQCTStdControls.BINDS.Size(); i++) if (!BoundAs(false, OptionMenuItemRSQCTStdControls.BINDS[i])) return false;
-		for (int i = 0; i < OptionMenuItemRSQCTStdControls.DOUBLEBINDS.Size(); i++) if (!BoundAs(true, OptionMenuItemRSQCTStdControls.DOUBLEBINDS[i])) return false;
+		Array<int> codes;
+		ResolveCodes(codes);
+		return IsOursCoded(codes);
+	}
+
+	// IsOurs with the key codes already found (ResolveCodes)
+	static bool IsOursCoded(Array<int> codes)
+	{
+		int nb = OptionMenuItemRSQCTStdControls.BINDS.Size();
+		for (int i = 0; i < nb; i++) if (!BoundAs(false, OptionMenuItemRSQCTStdControls.BINDS[i], codes[i])) return false;
+		for (int i = 0; i < OptionMenuItemRSQCTStdControls.DOUBLEBINDS.Size(); i++) if (!BoundAs(true, OptionMenuItemRSQCTStdControls.DOUBLEBINDS[i], codes[nb + i])) return false;
 		for (int i = 0; i < OptionMenuItemRSQCTStdControls.CVARS.Size(); i++) if (!CVarIs(OptionMenuItemRSQCTStdControls.CVARS[i])) return false;
 		return true;
 	}
@@ -1343,15 +1399,29 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 	// Only from a menu's event call (KeyBindings.SetBind and an engine CVar's Set refuse outside one: see above)
 	static void UseOurs()
 	{
-		if (!IsOurs()) SaveOwn();
+		if (!IsOurs() && MaySave()) SaveOwn();
 		ApplyAll();
+		SetOnOurs(true);
 		Console.PrintfEx(PRINT_LOG, "%s: on", OURS);
+	}
+
+	// 2026-12-12 code read: the set on now (not the current RSQoopaControls) may be saved as his own only when it is
+	// known to be his: the last set written was his own (0), or nothing was ever saved. Last written RSQoopaControls (1):
+	// an older layout or ours with a few keys changed, never saved over his. Not known (-1, a player switched by a build
+	// before this one) with a save already there: he may be on an old layout, so the save he has is kept. The cost there
+	// is only that his own keys changed after a "My Own" under that older build are not picked up this once.
+	static bool MaySave()
+	{
+		int on = OnOurs();
+		if (on == 1) return false;
+		if (on == 0) return true;
+		return !HasSaved();
 	}
 
 	// back to the player's own set, when one is saved
 	static void UseOwn()
 	{
-		if (HasSaved()) RestoreOwn();
+		if (HasSaved()) { RestoreOwn(); SetOnOurs(false); }
 	}
 
 	// every line of the ini
