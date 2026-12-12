@@ -82,6 +82,15 @@ class wr_BBRec play
 	int     cTic, cGver;
 	Vector3 cC, cR, cU, cN;
 	double  cHW, cHH, cYaw, cTilt, cRoll;
+
+	// 2026-12-12 code read: WHAT place() LAST WROTE, so a fixed-facing billboard nothing touched is not re-placed.
+	// place() re-styled, re-coloured and SetOrigin'd (a sector relink) every part of every record every tic, 35 times a
+	// second, changed or not. pDirty: a setter really changed pos/size/angles/group, or the parts were rebuilt, since
+	// the last place (cDirty cannot say it: resolve() clears that for the hit tests before place() runs).
+	bool    pDirty, pDone;
+	int     pGver, pLayer;
+	double  pS, pAlpha;
+	color   pC1, pC2;
 }
 
 class wr_BBGroup play
@@ -271,21 +280,24 @@ class wr_BB : EventHandler
 
 	static void MoveBillboard(int id, Vector3 pos)
 	{
-		let b = Get(); if (!b) return; let r = b.rec(id); if (r) { r.pos = pos; r.cDirty = true; }
+		// (2026-12-12 code read: dirty only on a real change; layout() sends every value every tic)
+		let b = Get(); if (!b) return; let r = b.rec(id); if (r && !(r.pos == pos)) { r.pos = pos; r.cDirty = true; r.pDirty = true; }
 	}
 	static void OrientBillboard(int id, double yaw, double tilt, int facing)
 	{
 		let b = Get(); if (!b) return; let r = b.rec(id); if (!r) return;
-		r.yaw = yaw; r.tilt = tilt; r.facing = facing; r.cDirty = true;
+		if (r.yaw == yaw && r.tilt == tilt && r.facing == facing) return;
+		r.yaw = yaw; r.tilt = tilt; r.facing = facing; r.cDirty = true; r.pDirty = true;
 	}
 	static void RollBillboard(int id, double roll)
 	{
-		let b = Get(); if (!b) return; let r = b.rec(id); if (r) { r.roll = roll; r.cDirty = true; }
+		let b = Get(); if (!b) return; let r = b.rec(id); if (r && r.roll != roll) { r.roll = roll; r.cDirty = true; r.pDirty = true; }
 	}
 	static void ResizeBillboard(int id, double w, double h)
 	{
 		let b = Get(); if (!b) return; let r = b.rec(id); if (!r) return;
-		r.w = w; r.h = h; r.cDirty = true;
+		if (r.w == w && r.h == h) return;
+		r.w = w; r.h = h; r.cDirty = true; r.pDirty = true;
 	}
 	static void SetBillboardAlpha(int id, double alpha)
 	{
@@ -306,7 +318,7 @@ class wr_BB : EventHandler
 	}
 	static void SetBillboardGroup(int id, int gid)
 	{
-		let b = Get(); if (!b) return; let r = b.rec(id); if (r) { r.group = gid; r.cDirty = true; }
+		let b = Get(); if (!b) return; let r = b.rec(id); if (r && r.group != gid) { r.group = gid; r.cDirty = true; r.pDirty = true; }
 	}
 	static void SetBillboardGroupScale(int gid, double scale)
 	{
@@ -409,6 +421,7 @@ class wr_BB : EventHandler
 		r.layer = -1;
 		r.lookDirty = true;
 		r.cDirty = true;
+		r.pDirty = true;
 		mRecs.Insert(r.id, r);
 		mList.Push(r);
 		return r.id;
@@ -1012,6 +1025,7 @@ class wr_BB : EventHandler
 	private void build(wr_BBRec r)
 	{
 		clearParts(r);
+		r.pDirty = true;   // new parts: place them all (2026-12-12 code read)
 		switch (r.payload)
 		{
 		case BB_TEXTURE:
@@ -1081,9 +1095,23 @@ class wr_BB : EventHandler
 
 	private void place(wr_BBRec r, Vector3 eye)
 	{
+		// 2026-12-12 code read: a fixed-facing billboard whose geometry, group (origin/scale version and this tic's
+		// grow or fold scale), alpha, layer and palette colours are all as they were at its last place is left where it
+		// is. Camera-facing ones turn to the eye and are placed every tic, as before.
+		bool fixed = r.facing != BBF_CAMERAYAW && r.facing != BBF_CAMERA;
+		double s = r.group ? groupScale(r.group) : 1.0;
+		int gver = 0;
+		if (r.group) { let g0 = grp(r.group); gver = g0 ? g0.ver : -1; }
+		color c1 = wr_Look.Col(r.col);
+		color c2 = wr_Look.Col(r.labelCol);
+		if (fixed && r.pDone && !r.pDirty && r.pGver == gver && r.pS == s && r.pAlpha == r.alpha
+			&& r.pLayer == r.layer && r.pC1 == c1 && r.pC2 == c2)
+			return;
+		r.pDone = true; r.pDirty = false; r.pGver = gver; r.pS = s; r.pAlpha = r.alpha; r.pLayer = r.layer;
+		r.pC1 = c1; r.pC2 = c2;
+
 		Vector3 c; double hw, hh;
 		[c, hw, hh] = resolve(r, eye);
-		double s = r.group ? groupScale(r.group) : 1.0;
 		bool hide = (s <= 0) || (r.alpha <= 0.001) || (hw <= 0.0005) || (hh <= 0.0005);
 		// later-made quads sit a hair nearer the viewer, so the label always wins over its plate
 		Vector3 lift = mN * (LAYER_STEP * (r.layer >= 0 ? r.layer : r.order % 64));

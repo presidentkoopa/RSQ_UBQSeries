@@ -325,6 +325,29 @@ class wr_StatEvents : EventHandler
 		let s = wr_StatLedger.StatsFor(pawn, w, true);
 		if (!s) return;
 
+		// 2026-12-12 code read: A WEAPON WITH NO AMMO AT ALL never drains a pool, so it never "fired" below: fists,
+		// chainsaw, sabers and other melee kept lastFireTic at 0, their KILLS and HITS rows never drew, and a gun in the
+		// other hand fired within ATTRIB_WINDOW took their kills. For these the hand's own trigger is the shot: a press
+		// counts one swing (and opens its hit window, as a shot does), and the stamp is kept fresh while it is held, so
+		// the swing's damage, landing a few tics later, is credited to this hand rather than the other hand's last shot.
+		if (!w.Ammo1 && !w.Ammo2)
+		{
+			int mb = pawn.player.cmd.buttons;
+			bool held = offhand ? (mb & (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) != 0
+			                    : (mb & (BT_ATTACK | BT_ALTATTACK)) != 0;
+			if (!held) return;
+			if (s.lastFireTic < level.totaltime - 1)   // the press, not the hold (syncFire may poll twice in a tic)
+			{
+				s.shotsFired++;
+				s.LvRoll(); s.lvShots++;
+				let mcs = wr_StatLedger.ClassStatsFor(pawn, w.GetClassName(), true);
+				if (mcs) mcs.shotsFired++;
+				s.pendingHitUntilTic = level.totaltime + HIT_WINDOW;
+			}
+			s.lastFireTic = level.totaltime;
+			return;
+		}
+
 		int a1 = w.Ammo1 ? w.Ammo1.Amount : 0;
 		int a2 = w.Ammo2 ? w.Ammo2.Amount : 0;
 
@@ -460,7 +483,17 @@ class wr_StatEvents : EventHandler
 
 		if (tA <= 0 && tB <= 0) return null;
 		if (level.totaltime - max(tA, tB) > ATTRIB_WINDOW) return null;
-		if (tA == tB) return null;
+		// 2026-12-12 code read: a tie used to fail closed, so two guns fired together (akimbo pistols, both triggers
+		// held) stamped the same tic on every shot and neither ever got a kill or a hit. The trigger that is down now
+		// breaks it; with both down (or neither) the main hand takes it, so the pair's stats are not lost outright.
+		if (tA == tB)
+		{
+			int tb = pawn.player.cmd.buttons;
+			bool mainDown = (tb & (BT_ATTACK | BT_ALTATTACK)) != 0;
+			bool offDown  = (tb & (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) != 0;
+			if (offDown && !mainDown) return b;
+			return a;
+		}
 
 		return (tA > tB) ? a : b;
 	}
@@ -585,7 +618,9 @@ class wr_StatEvents : EventHandler
 			// are two events for one shot, and every other monster in the
 			// blast is another -- a rocket read PELLETS 2+ and its DPS
 			// multiplied by the crowd.
-			if (!viaMissile && level.totaltime <= s.lastFireTic + HIT_WINDOW)
+			// (2026-12-12 code read: not for a weapon with no ammo either; its stamp now stays fresh while its trigger
+			// is held, so a held chainsaw's every bite would read as one more pellet.)
+			if (!viaMissile && (w.Ammo1 || w.Ammo2) && level.totaltime <= s.lastFireTic + HIT_WINDOW)
 				s.pelletRun++;
 		}
 

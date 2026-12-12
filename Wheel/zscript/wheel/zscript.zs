@@ -536,15 +536,8 @@ class wr_Rig : EventHandler
 	Array<int>    mSubShadows;
 	Array<int>    mSubGauges;
 	int mExpanded;                // index into mIds, or -1
-	// A collapsed slot's face is always variants[0] -- first by SetSlot
-	// registration order, not by anything the player has actually done.
-	// Remembered per slot (index 0..9, matching gatherWeapons' own pass
-	// numbering) so the face a player actually reaches for keeps showing
-	// up first, rather than making them dwell into the fan every time
-	// just to reach their own third variant. Session-lifetime, not
-	// per-open -- an EventHandler instance survives level transitions,
-	// closing and reopening the ring does not reset what was learned.
-	Class<Weapon> mLastPicked[10];
+	// (2026-12-12 code read: mLastPicked[10], the per-slot last pick, went: it was written on every pick and never
+	// read. The card's face comes from the last-used order (WH4, promoteLastPicked), now kept in wr_Memory.)
 	int mDwellTics;               // how long the hover has sat on one card
 	int mCollapseGrace;           // consecutive tics on a genuine off-fan
 	                               // hit -- see updateHover's own comment
@@ -957,6 +950,12 @@ class wr_Rig : EventHandler
 		// Grenade) are eaten here for as long as the ring is up, lit card or not. The total freeze let Use through.
 		bool world = wr_Keybind.isKeyFor(e.KeyScan, "+use") || wr_Keybind.isKeyFor(e.KeyScan, "+user1")
 		          || wr_Keybind.isKeyFor(e.KeyScan, "rsqgn_quickthrow");
+		// 2026-12-12 code read: with Hold Still While Open off the ring no longer sets CF_TOTALLYFROZEN (openRig), which
+		// was what kept a trigger off the cards from firing. The weapon keys are eaten here instead, ring up, lit card or
+		// not; the presses the ring wants are still read below before this answer is returned.
+		world = world || wr_Keybind.isKeyFor(e.KeyScan, "+attack") || wr_Keybind.isKeyFor(e.KeyScan, "+oh_attack")
+		      || wr_Keybind.isKeyFor(e.KeyScan, "+altattack") || wr_Keybind.isKeyFor(e.KeyScan, "+oh_altatk")
+		      || wr_Keybind.isKeyFor(e.KeyScan, "+reload") || wr_Keybind.isKeyFor(e.KeyScan, "+zoom");
 		// THE OFF HAND'S ALT FIRE ON A CARD PUTS THAT GUN IN THE OFF HAND AND THE RING STAYS UP (owner 2026-11-23, and
 		// 2026-11-27: "this should be default behavior with no way to change"). It goes by the off hand's OWN beam
 		// (mOffHit), not by the shared hover: with the main hand's beam on the data sheet, mHovered was the sheet and the
@@ -1037,8 +1036,8 @@ class wr_Rig : EventHandler
 	int    mPressTic;        // when the button went down
 	bool   mPressOpened;     // this press opened the ring (so its release may pick)
 	int    mTapTic;          // when the last quick tap opened the ring, for the double tap
-	Weapon mPrevWeap[2];     // what each hand held before its last pick off the ring
-	int    mLastPickHand;
+	// (2026-12-12 code read: mPrevWeap / mLastPickHand, what each hand held before its last pick, live in wr_Memory
+	// now, so the double tap works across a map change.)
 
 	// RSQ QoL ROUND (owner's picks, 2026-10-31). On: WH2 the sheet names the other guns on this gun's ammo
 	// (sharedAmmoRow), WH3 one hand on each card at the release and each hand takes its gun (otherHandPick,
@@ -1046,8 +1045,7 @@ class wr_Rig : EventHandler
 	// click and the hand keeps its gun (noAmmo, dryClick), WH7 the trigger held on a fan card drags it to a new
 	// place in its slot, saved in wr_slot_order (wr_drag, tickDrag, dragTo). Options: WH6 wr_centre_held (layout),
 	// WH8 wr_level_stats (the THIS LEVEL row; wr_stattracker.zs).
-	Array<Class<Weapon> > mUseCls;   // WH4: each gun that has been in a hand, and the last time it was (totaltime)
-	Array<int>            mUseAt;
+	// (WH4's last-used order, mUseCls / mUseAt, is in wr_Memory: 2026-12-12 code read)
 	bool          mDragging;          // WH7: a fan card is held by the trigger
 	Class<Weapon> mDragType;          // ...which gun
 	bool          mDragMoved;         // ...and whether it has moved yet (a release without a move is a pick)
@@ -1164,14 +1162,16 @@ class wr_Rig : EventHandler
 
 	private void swapToPrevious(PlayerPawn pmo)
 	{
-		int hand = mLastPickHand;
-		let w = mPrevWeap[hand];
+		let mem = wr_Memory.Get();
+		if (!mem) return;
+		int hand = mem.mLastPickHand;
+		let w = mem.mPrevWeap[hand];
 		if (!w || w.Owner != pmo) return;
 		let now = (hand == 1) ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
 		if (hand == 1 && offhandBraced(pmo)) { feedback(Sound("wristrig/nope"), 0.35, 60); return; }
 		if (isShieldSaw(w.GetClass())) EventHandler.SendNetworkEvent("ssq-draw");   // RSQ ShieldSaw draws its own (commitAs)
 		else equipInstantly(pmo, w, hand);
-		mPrevWeap[hand] = now;
+		mem.mPrevWeap[hand] = now;
 		feedback(Sound("wristrig/lock"), 0.5, 60);
 	}
 
@@ -1300,7 +1300,11 @@ class wr_Rig : EventHandler
 		// Claim the sticks. Snap turn and stick movement are decided in the VR
 		// input path before any script sees a button, so without this the same
 		// thumbstick that is picking a card also spins and walks you.
-		wr_VR.SuppressVRInput(true);
+		// 2026-12-12 code read: SuppressVRInput sets CF_TOTALLYFROZEN, which zeroes the stick's walking whatever Hold
+		// Still While Open says, so Off could never walk as the README promises. The total freeze is now only taken with
+		// Hold Still on; with it off the fire, alt fire, reload and zoom presses are eaten in InputProcess instead
+		// (world, below), so a trigger off the cards still fires nothing.
+		if (cvBool("wr_hold_still", true)) wr_VR.SuppressVRInput(true);
 		holdStill(pmo, true);       // RSQ (owner 2026-11-23 08:08): no moving in the game while the wheel is up
 		engineLaser(true);
 
@@ -4161,21 +4165,25 @@ class wr_Rig : EventHandler
 	private void stampUse()
 	{
 		let p = players[consoleplayer];
+		let mem = wr_Memory.Get();
+		if (!mem) return;
 		for (int h = 0; h < 2; ++h)
 		{
 			let w = (h == 1) ? p.OffhandWeapon : p.ReadyWeapon;
 			if (!w) continue;
 			Class<Weapon> c = w.GetClass();
 			int i = 0;
-			while (i < mUseCls.Size() && mUseCls[i] != c) i++;
-			if (i == mUseCls.Size()) { mUseCls.Push(c); mUseAt.Push(level.totaltime); }
-			else mUseAt[i] = level.totaltime;
+			while (i < mem.mUseCls.Size() && mem.mUseCls[i] != c) i++;
+			if (i == mem.mUseCls.Size()) { mem.mUseCls.Push(c); mem.mUseAt.Push(level.totaltime); }
+			else mem.mUseAt[i] = level.totaltime;
 		}
 	}
 
 	private int usedAt(Class<Weapon> c) const
 	{
-		for (int i = 0; i < mUseCls.Size(); ++i) if (mUseCls[i] == c) return mUseAt[i];
+		let mem = wr_Memory.Get();
+		if (!mem) return -1;
+		for (int i = 0; i < mem.mUseCls.Size(); ++i) if (mem.mUseCls[i] == c) return mem.mUseAt[i];
 		return -1;
 	}
 
@@ -7973,13 +7981,19 @@ class wr_Rig : EventHandler
 		Actor tgt = null;
 		int hand = 0;
 
+		// 2026-12-12 code read: the traces ran 512 units from both hands every tic of normal play, and anything past
+		// Inspect Within (about 48 units, tested below) was thrown away. They now stop at that reach, plus the body's
+		// height and radius for the hand's own offset from the feet Distance3D measures from.
+		double inspReach = clamp(cv("wr_inspect_reach", 1.7), 0.3, 20.0) * 28.3;
+		double traceLen = inspReach + pmo.height + pmo.radius;
+
 		// RSQ: REMA's engine keeps what each hand's laser rests on (LaserTraceTargetMain/Off).
 		// QZD 17.3 has no such field, so each hand traces for itself.
-		tgt = laserTarget(pmo, 0);
+		tgt = laserTarget(pmo, 0, traceLen);
 		if (tgt != null) hand = 0;
 		else
 		{
-			tgt = laserTarget(pmo, 1);
+			tgt = laserTarget(pmo, 1, traceLen);
 			if (tgt != null) hand = 1;
 		}
 
@@ -7994,7 +8008,7 @@ class wr_Rig : EventHandler
 		// less, even. we have that inspection card we get when we point at a floor model. we need more specific conditions
 		// for it, like, tie it to this. i can't be seeing it when i don't want to see it"): a weapon further than Inspect
 		// Within (wr_inspect_reach, metres, 1.7: the distance the legendary drop's own word shows at) is not inspected.
-		if (tgt != null && pmo.Distance3D(tgt) > clamp(cv("wr_inspect_reach", 1.7), 0.3, 20.0) * 28.3) tgt = null;
+		if (tgt != null && pmo.Distance3D(tgt) > inspReach) tgt = null;
 
 		// TWO KINDS OF TARGET. A real weapon lying there is the ordinary
 		// case. The other is a mod's slot-generic PICKUP STAND-IN, which is
@@ -8803,12 +8817,12 @@ class wr_Rig : EventHandler
 	// where a player's hand is, and the two copies would drift.
 	// RSQ: the first actor a hand's ray reaches, within 512 units -- what REMA's engine tracked
 	// for every hand as LaserTraceTargetMain/Off.
-	private static Actor laserTarget(PlayerPawn pmo, int hand)
+	private static Actor laserTarget(PlayerPawn pmo, int hand, double dist = 512)
 	{
 		Vector3 org, dir;
 		[org, dir] = aimRay(pmo, hand);   // pointing: aimPos / aimDir, asked once: aimRay
 		FLineTraceData t;
-		pmo.LineTrace(atan2(dir.y, dir.x), 512, -asin(clamp(dir.z, -1.0, 1.0)), TRF_ABSPOSITION | TRF_ALLACTORS,
+		pmo.LineTrace(atan2(dir.y, dir.x), dist, -asin(clamp(dir.z, -1.0, 1.0)), TRF_ABSPOSITION | TRF_ALLACTORS,
 			org.z, org.x, org.y, t);
 		if (t.HitType != TRACE_HitActor || t.HitActor == pmo) return null;
 		return t.HitActor;
@@ -9169,9 +9183,10 @@ class wr_Rig : EventHandler
 
 		int rayHit;
 		Vector2 uv;
+		double rayT;   // 2026-12-12 code read: how far along the ray the hit is, for the beam's end (was distanceToHit)
 		// Finite range on purpose: unlimited means the ray leaves the room and
 		// can find another mod's billboard through a wall.
-		[rayHit, uv] = wr_BB.AimBillboard(aimO, aimD, POINTER_RANGE);
+		[rayHit, uv, rayT] = wr_BB.AimBillboardT(aimO, aimD, POINTER_RANGE);
 
 		// THE OFF HAND'S OWN BEAM, every tic, for its alt fire (InputProcess is ui and cannot cast a ray). Not the shared
 		// hover: the hand that has the beam keeps it while it is on anything, the data sheet in the middle of the ring
@@ -9291,7 +9306,9 @@ class wr_Rig : EventHandler
 		{
 			// Stop the beam at the card it found, so it reads as touching rather
 			// than passing through.
-			reach = distanceToHit(aimO, aimD, rayHit);
+			// 2026-12-12 code read: the distance the main ray already found. distanceToHit bisected for it with 12 more
+			// passes over every billboard, every tic a card was lit, to land on the same number.
+			reach = rayT;
 		}
 		else
 		{
@@ -9328,28 +9345,6 @@ class wr_Rig : EventHandler
 		// Committing is driven from InputProcess instead, so the fire press can
 		// be swallowed before it reaches the weapon. Reading cmd.buttons here
 		// would see the press but not be able to stop the shot.
-	}
-
-	// How far along the ray the hit card sits.
-	//
-	// AimBillboard reports which card and where on its face, but not the range,
-	// so this walks the same ray until it stops finding that card. Coarse on
-	// purpose -- the beam only has to END at the card, not to the millimetre.
-	private double distanceToHit(Vector3 org, Vector3 dir, int wanted) const
-	{
-		double lo = 0.0, hi = POINTER_RANGE;
-
-		for (int i = 0; i < 12; ++i)
-		{
-			double mid = (lo + hi) * 0.5;
-			int probe;
-			Vector2 puv;
-			[probe, puv] = wr_BB.AimBillboard(org, dir, mid);
-
-			if (probe == wanted) hi = mid;
-			else                 lo = mid;
-		}
-		return hi;
 	}
 
 	// A thin quad lying along the ray, plus a dot on the end.
@@ -9550,7 +9545,7 @@ class wr_Rig : EventHandler
 				break;
 			}
 		}
-		mPrevWeap[h] = held; mLastPickHand = h;   // a double tap brings it back
+		wr_Memory.Remember(held, h);   // a double tap brings it back
 		equipInstantly(pmo, bare, h);
 		feedback(Sound("wristrig/lock"), 0.6, 70);
 		return true;
@@ -10887,14 +10882,13 @@ class wr_Rig : EventHandler
 			if (!mKeepOpen) closeRig(true);
 			return;
 		}
-		// RSQ: remember what this hand held, for the double tap
-		if (mPage == PAGE_WEAPONS)
-		{
-			int h = (mRigHand == 1) ? 1 : 0;
-			let had = (h == 1) ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
-			Class<Weapon> want = pickClass();
-			if (had && (!want || !(had is want))) { mPrevWeap[h] = had; mLastPickHand = h; }
-		}
+		// RSQ: remember what this hand held, for the double tap. 2026-12-12 code read: read here, before any equip, but
+		// written only once the pick is really going ahead (below the no-ammo refusal): a refused pick (an empty gun's
+		// dry click, no such weapon) left the hand as it was yet overwrote the memory with the gun still in it, so the
+		// next double tap "restored" what was already held and the gun before it was lost.
+		int prevH = (mRigHand == 1) ? 1 : 0;
+		Weapon prevHad = null;
+		if (mPage == PAGE_WEAPONS) prevHad = (prevH == 1) ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
 		if (mPage == PAGE_MODELS)    { commitModel(pmo);     return; }
 
 		// Same resolution HoveredClass() answers for anyone asking from
@@ -10927,6 +10921,7 @@ class wr_Rig : EventHandler
 			if (!mKeepOpen) closeRig(true);
 			return;
 		}
+		if (prevHad && !(prevHad is want)) wr_Memory.Remember(prevHad, prevH);   // (see the top)
 
 		// PICKING THE GUN YOUR OTHER HAND IS ALREADY HOLDING.
 		//
@@ -11047,14 +11042,6 @@ class wr_Rig : EventHandler
 			// group collapse keeps the billboards alive long enough to see it.
 			mFlipCard = hitCard;
 			mFlipTics = CLOSE_TICS;
-
-			// Remembered so a collapsed slot's face is this one next time,
-			// not whatever SetSlot happened to register first.
-			if (hitCard < mCardSlots.Size())
-			{
-				int pickedSlot = mCardSlots[hitCard];
-				if (pickedSlot >= 0 && pickedSlot < 10) mLastPicked[pickedSlot] = cardCls ? cardCls : want;
-			}
 		}
 		else
 		{
@@ -11083,14 +11070,6 @@ class wr_Rig : EventHandler
 
 				mSubFlipCard = hitSub;
 				mFlipTics    = CLOSE_TICS;
-
-				// Same remembering as the main-card branch -- a subcard's
-				// slot is its fanned-open parent's slot, mExpanded.
-				if (mExpanded >= 0 && mExpanded < mCardSlots.Size())
-				{
-					int pickedSlot = mCardSlots[mExpanded];
-					if (pickedSlot >= 0 && pickedSlot < 10) mLastPicked[pickedSlot] = cardCls ? cardCls : want;
-				}
 			}
 		}
 
@@ -11467,5 +11446,44 @@ class wr_BackCard : Inventory
 	{
 		Tag "BACK";
 		+INVENTORY.UNDROPPABLE
+	}
+}
+
+// 2026-12-12 code read: THE WHEEL'S PER-SESSION MEMORY. WH4's last-used order (a slot card's face in Always Group is the
+// gun last in a hand) and the double tap's "gun before the last pick" lived on wr_Rig, a level handler, so every map
+// change wiped them: slot cards went back to the slot's first gun and a double tap did nothing until a new pick. A
+// StaticEventHandler outlives the map. It is not saved, so it forgets on a new game and on a load: the order is stamped
+// in level.totaltime, which a load or new game winds back (a stamp from the future would outrank every real one), and
+// the weapons it points at belong to the pawn that was there (a destroyed one reads null; swapToPrevious also checks
+// the owner). WorldLoaded's backwards check covers any other wind-back (a death's restart).
+class wr_Memory : StaticEventHandler
+{
+	Array<Class<Weapon> > mUseCls;   // WH4: each gun that has been in a hand, and the last time it was (totaltime)
+	Array<int>            mUseAt;
+	Weapon mPrevWeap[2];             // what each hand held before its last pick off the ring
+	int    mLastPickHand;
+
+	static wr_Memory Get() { return wr_Memory(StaticEventHandler.Find("wr_Memory")); }
+
+	static void Remember(Weapon held, int hand)
+	{
+		let m = Get();
+		if (!m || hand < 0 || hand > 1) return;
+		m.mPrevWeap[hand] = held;
+		m.mLastPickHand = hand;
+	}
+
+	void Forget()
+	{
+		mUseCls.Clear(); mUseAt.Clear();
+		mPrevWeap[0] = null; mPrevWeap[1] = null; mLastPickHand = 0;
+	}
+
+	override void NewGame() { Forget(); }
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame) { Forget(); return; }
+		for (int i = 0; i < mUseAt.Size(); ++i) if (mUseAt[i] > level.totaltime) { Forget(); return; }
 	}
 }
