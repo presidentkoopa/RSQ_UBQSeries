@@ -7,7 +7,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 <a name="how-to-play"></a>
 ## How to play
 
-"Grip" is the hand's grip button. The main hand's grip reaches the rig only with QuestZDoom's Secondary Button Mappings off (Options > VR Options, VR Controls); with it on, as RSQoopaControls and the engine have it, that grip is the engine's modifier and sends no key, so the rows that need the main grip say so, and the main hand uses Use instead. "Use" is the Use button. A "place" is any of the rig's spots on the body. Distances are for a standing player of average height; Measure Height scales them to you.
+"Grip" is the hand's grip button. The main hand's grip reaches the rig only with QuestZDoom's Secondary Button Mappings off (Options > VR Options, VR Controls); with it on, as RSQoopaControls and the engine have it, that grip is the engine's modifier and sends no key, so the rows that need the main grip say so, and the main hand uses Use instead. "Use" is the Use button. A "place" is any of the rig's spots on the body. Distances are for a standing player of average height, measured from your eyes (Rig Anchor: Your Eyes, the default); Measure Height scales them to you, and Rig Height moves the whole rig up or down.
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -48,7 +48,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Look around or nod without turning your body | The places stay where they are. A nod does not slide them forward | Hang From Neck: On (default) for the nod |
 | Turn your real body in the room and keep your head more than Body Turn Angle off the torso (default 35 degrees) for Body Turn Delay (default 1 second), with no hand in a place or reaching far to the side, and not looking down | The torso eases round to your head | Torso Follows Room: On (default) |
 | Stand still for 2 seconds the first time you play | Your eye height is measured and the whole rig is scaled to you (between 70% and 130%) | Standing; height not measured yet |
-| Choose Measure Height on the rig's page while standing straight | The same measurement, on demand. A message gives the height and the scale | |
+| Choose Measure Height on the rig's page while standing straight | The same measurement, on demand. A message gives the height, the scale and how high the shoulder holsters now sit | |
 | Look down at yourself | You wear a torso. The marine's is green, blue with blue armour. Under 35 health a red copy breathes over it. It fades as you look further down | Torso: On (default), Torso Style: Doom Marine (default), Torso Fades: On (default) |
 | Stand at a mirror in a map | You see the torso, a helmet, and copies of what your hands hold. The sprite marine is hidden there | Torso: On (default), Helmet: On (default) |
 | Hold a gun in the main hand for 2 seconds, before you have ever holstered one by hand | "Holster Weapon" shows on screen, a free holster's ring lights, and for the first 2 seconds a faint ghost hand moves from your hand to it and back. It is gone for good once any gun goes into a holster by hand, or after 20 seconds of showing | Brutal Doom 22 VR Reloaded for the ghost hand's model; without it only the words and the ring |
@@ -74,7 +74,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Hit a monster with a thrown gun within 2 seconds of the throw | It is hurt by the gun's size and speed (1 to 60), flinches, freezes for 3 tics and is shoved. The gun drops off it | Throw Guns: On (default Off); Thrown Guns Hurt: On (default) |
 | Put any gun into another gun's full holster | That holster's gun comes to your hand and your gun goes in: the holster is now your gun's, and the other gun has none | Swap At Holster: Take Holster (default To Wheel) |
 | Hold the watch check pose with a hand and press Use | That hand's gun moves to the other hand. A gun in the other hand comes back the other way | Move Gun at Watch: On (default Off); no hand in a place |
-| Play sitting down | The rig hangs from your seated eyes, not the standing view height | Seated: On (default Off) |
+| Play sitting down | The rig hangs from your seated eyes, not your standing eyes | Seated: On (default Off) |
 | Load or save a seated profile (Seated A or B) | The hips and the belt spots that were never moved sit higher and further forward. Once ever: "Seated: your hip and belt spots sit higher and forward." | A seated holster profile |
 | Squeeze a grip, or press Use, in a place, carry it and let go | The place moves with your hand and stays where you let go. A message gives its new position. Nothing is holstered or drawn while this is on, and every ring shows | Move Holsters by Hand: On (default Off); main grip: Secondary Button Mappings Off (engine) |
 | Turn Move Holsters by Hand on | A mirror stands one metre in front of you: your front and your back side by side, with the torso, every ring, what each place holds and your two hands | Mirror: While Moving (default); Always shows it all the time |
@@ -111,6 +111,9 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | **Body** | | |
 | Seated | Off | You play sitting down: the rig hangs from your seated eye height. |
 | Measure Height | (button) | Measures your eye height so the holsters fit your body. |
+| Rig Anchor | Your Eyes | What the standing rig hangs from: Your Eyes (your headset's standing height), Measured Height, or Game View (the game's fixed 1.45 m view height, the old way). A holster layout you placed by hand, or a saved profile, keeps Game View when you update. |
+| Rig Height (m) | 0 (-0.3 to 0.3) | Raises or lowers the whole rig, every holster and the torso together. |
+| Rig Length | 1 (0.8 to 1.2) | Stretches the rig below the chest: the hips and belt go lower or higher while the shoulders stay. |
 | Torso | On | Wear a torso that the holsters sit on. |
 | Torso Style | Doom Marine | Which torso you wear. |
 | Cigarettes | On | A pocket of cigarettes on your left chest; smoking one can slow time. |

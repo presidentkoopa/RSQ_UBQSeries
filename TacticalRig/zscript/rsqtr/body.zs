@@ -39,7 +39,7 @@
 // pitch is the headset's; the engine exposes no headset roll to ZScript, only HmdPosition, so a sideways head tilt
 // is not taken out). At level pitch the neck sits straight under-behind the eyes, so the anchor is exactly the old
 // one and every saved holster stays where it was set standing upright; only a nod is taken out. Height is unchanged
-// (the pawn's view height, or the seated eyes): player.viewz does not follow a nod at all with the engine's default
+// (the standing anchor, Head: your kept eyes by default since 2026-12-12, or the seated eyes): player.viewz does not follow a nod at all with the engine's default
 // vr_crouch_use_button, and the seated eyes take the highest the headset has been lately.
 //
 // ROOM vs MAP: 34 map units per metre horizontally, 28.33 vertically (Doom's
@@ -242,8 +242,9 @@ class RSQTR_Body play
 	}
 
 	// The head in the world: the pawn's place (QuestZDoom moves the pawn with the
-	// headset) at eye height. Standing, that is the view height (player.viewz); seated
-	// (rsqtr_seated), your seated eyes (SeatedHead).
+	// headset) at eye height. Seated (rsqtr_seated), your seated eyes (SeatedHead); standing,
+	// the anchor Rig Anchor (rsqtr_anchor) picks (StandHead, below), or the view height
+	// (player.viewz) with Game View, no headset height read, or the crouch button off.
 	static Vector3 Head(PlayerPawn pmo)
 	{
 		if (pmo.player && pmo.player == players[consoleplayer])
@@ -251,6 +252,7 @@ class RSQTR_Body play
 			let rig = RSQTR_Rig.Get();
 			let b = rig ? rig.GetBody() : null;
 			if (b && b.seatOn) return b.SeatedHead(pmo);
+			if (b && b.standOn) return b.StandHead(pmo);
 		}
 		return (pmo.pos.x, pmo.pos.y, pmo.player ? pmo.player.viewz : pmo.pos.z + pmo.height * 0.9);
 	}
@@ -265,7 +267,7 @@ class RSQTR_Body play
 	//                 engine sets crouchfactor = eyes / 41 and viewz follows your eyes.
 	// "floor" is viewz less the pawn's view height (button on) or less your eyes (button off),
 	// which keeps the view bob and a button crouch in it, as the hands have them.
-	// Standing, the rig hangs from player.viewz; it always has. Sitting down drops your eyes and
+	// Standing, the rig hung from player.viewz until 2026-12-12 (now THE STANDING ANCHOR, below). Sitting down drops your eyes and
 	// hands about 0.4 m while viewz stays put, so the holsters stayed at standing height. Seated,
 	// the rig hangs from your SEATED EYES instead: the highest your headset has been lately (you
 	// sit up to look around, you lean to reach), easing down SEAT_EASE metres a tic so it settles
@@ -283,10 +285,62 @@ class RSQTR_Body play
 		double h = pmo.HmdPosition.y;
 		// this mod's own Seated row (rsqtr_seated) decides
 		seatOn = c && c.GetBool() && h > 0.3;     // no headset height read: the standing rule
+		UpdateStand(pmo);
 		if (!seatOn) { seatEye = 0; seatLow = 0; return; }
 		seatLow = h < seatEye - SEAT_DROP ? seatLow + 1 : 0;
 		if (seatEye <= 0 || h > seatEye || seatLow > TICRATE) { seatEye = h; seatLow = 0; }
 		else seatEye = max(h, seatEye - SEAT_EASE);
+	}
+
+	// THE STANDING ANCHOR (rsqtr_anchor "Rig Anchor"; 2026-12-12 code read, owner: "TacticalRig needs more expanded options
+	// for raising and lowering it. On a default install it sits too much below the shoulders"). What was wrong: standing,
+	// the rig hung from player.viewz, the pawn's fixed 41-unit eye (~1.447 m) with the default vr_crouch_use_button, while
+	// the hands are placed from the real headset height + vr_height_adjust (above). Every place sat (your eye height +
+	// vr_height_adjust - 1.447 m) under where its own numbers say: 17 cm at the 1.62 m reference eye, ~30 cm for a 1.75 m
+	// eye, and Measure Height scaled the offsets DOWN from that too-low anchor, so measuring made a tall player's fit worse.
+	// The cigarette's mouth (cig.zs Eyes) and ShieldSaw's mount had already moved to the real eyes for the same reason.
+	//   0 Game View         player.viewz, as before (kept for layouts placed by hand against it: MigratePlaces 12)
+	//   1 Your Eyes         (default) the room floor + your KEPT STANDING EYES: the seated rule above (rise at once, ease
+	//                       down SEAT_EASE, taken down after SEAT_DROP held a second), so a reach to the hip, the head
+	//                       bending with it, does not drag the rig down with the head; a real crouch does, a second late
+	//   2 Measured Height   the room floor + Measure Height's rsqtr_eye_m (REF_EYE when unmeasured): fixed, never moves
+	//                       with the head (only with a crouch of the button, through the floor)
+	// Both 1 and 2 carry vr_height_adjust (EyeUnits) and a button crouch (RoomFloor), exactly as the hands do. With
+	// vr_crouch_use_button OFF the engine's viewz already follows your eyes, so viewz stays (ShieldSaw's rule). Your Eyes
+	// with no headset height read (flat play): viewz. Measure Height's scale now works round your eyes, as written.
+	bool standOn;                    // standing and hung from standAt, not viewz
+	double standAt;                  // metres: the standing anchor's eye height above the room floor
+	double standEye;                 // metres: your kept standing eyes (Your Eyes)
+	int standLow;                    // tics the headset has been SEAT_DROP below them
+
+	void UpdateStand(PlayerPawn pmo)
+	{
+		double h = pmo.HmdPosition.y;
+		if (h > 0.3)
+		{
+			standLow = h < standEye - SEAT_DROP ? standLow + 1 : 0;
+			if (standEye <= 0 || h > standEye || standLow > TICRATE) { standEye = h; standLow = 0; }
+			else standEye = max(h, standEye - SEAT_EASE);
+		}
+		else { standEye = 0; standLow = 0; }
+		standOn = false;
+		let p = pmo.player;
+		if (!p || seatOn) return;
+		let cb = RSQTR_CvKeep.Find("vr_crouch_use_button");
+		if (cb && !cb.GetBool()) return;          // viewz follows your eyes already
+		int mode = int(RSQTR_Rig.Num("rsqtr_anchor", p, 1));
+		if (mode == 1 && standEye > 0.3) { standAt = standEye; standOn = true; }
+		else if (mode == 2)
+		{
+			double e = RSQTR_Rig.Num("rsqtr_eye_m", p, 0);
+			standAt = e > 0.8 ? e : RSQTR_Rig.REF_EYE;
+			standOn = true;
+		}
+	}
+
+	Vector3 StandHead(PlayerPawn pmo)
+	{
+		return (pmo.pos.x, pmo.pos.y, RoomFloor(pmo) + EyeUnits(pmo, standAt));
 	}
 
 	// THE ENGINE'S FIXED EYE HEIGHT (owner 2026-11-11, design/rigtest_2026-11-10/RESULTS_DOWNSHOT.md). With
@@ -317,17 +371,27 @@ class RSQTR_Body play
 		return (pmo.pos.x, pmo.pos.y, RoomFloor(pmo) + EyeUnits(pmo, seatEye));
 	}
 
-	// Where your eyes are this moment (the helmet sits on them): seated, the headset's own
-	// height; standing, the head the rig hangs from.
+	// Where your eyes are this moment (the helmet sits on them): seated, and standing on the Your Eyes or Measured
+	// Height anchor (2026-12-12), the headset's own height; Game View, the head the rig hangs from.
 	static Vector3 LiveHead(PlayerPawn pmo)
 	{
 		if (pmo.player && pmo.player == players[consoleplayer])
 		{
 			let rig = RSQTR_Rig.Get();
 			let b = rig ? rig.GetBody() : null;
-			if (b && b.seatOn) return (pmo.pos.x, pmo.pos.y, RoomFloor(pmo) + EyeUnits(pmo, pmo.HmdPosition.y));
+			if (b && (b.seatOn || b.standOn) && pmo.HmdPosition.y > 0.3) return (pmo.pos.x, pmo.pos.y, RoomFloor(pmo) + EyeUnits(pmo, pmo.HmdPosition.y));
 		}
 		return Head(pmo);
+	}
+
+	// RIG HEIGHT (rsqtr_rig_u, 2026-12-12, the owner's "more expanded options for raising and lowering it"): metres the
+	// whole rig is raised (+) or lowered (-), unscaled by Measure Height, added to every point here: every place, the
+	// cigarette pocket, the flashlight clip, the recenter pose's spot and the torso move together. The per-place cvars
+	// stay at their defaults, so the seated defaults (rig.zs SeatedDefaults) still see them. Its inverse: BodyOffsets.
+	const RIG_U_MAX = 0.30;
+	static double RigU(PlayerPawn pmo)
+	{
+		return pmo && pmo.player ? clamp(RSQTR_Rig.Num("rsqtr_rig_u", pmo.player, 0), -RIG_U_MAX, RIG_U_MAX) : 0;
 	}
 
 	// A point fwd / left / up METRES from the head, in the body's frame.
@@ -337,7 +401,7 @@ class RSQTR_Body play
 		double fx = c * fwdMetres - s * leftMetres;
 		double fy = s * fwdMetres + c * leftMetres;
 		Vector3 h = (seatOn && pmo.player == players[consoleplayer]) ? SeatedHead(pmo) : Head(pmo);
-		return h + NeckShift(pmo) + (fx * Upm(), fy * Upm(), upMetres * Upm() / Ps());
+		return h + NeckShift(pmo) + (fx * Upm(), fy * Upm(), (upMetres + RigU(pmo)) * Upm() / Ps());
 	}
 
 	// THE NOD TAKEN OUT (rsqtr_neck, see the top): how far, along the floor, the neck is from where it would be at

@@ -22,6 +22,9 @@ user bool   rsqtr_messages    = false;
 user float  rsqtr_reach       = 1.0;     // scales every region's radius
 user bool   rsqtr_yield_shield = true;   // RSQ ShieldSaw's saw can be mounted on the off shoulder gun holster (2026-11-27, owner: "we can optionally mount it on the offhand shoulder"; it was: leave that shoulder to the shield stowed there). Off: no mount
 user float  rsqtr_eye_m       = 0;       // your eye height in metres ("Measure my height"; 0 = the 1.62 m the defaults are made for)
+user int    rsqtr_anchor      = 1;       // Rig Anchor (2026-12-12): what the standing rig hangs from: 0 Game View (the pawn's fixed 1.45 m eye, as before), 1 Your Eyes (the room floor + your kept standing eye height), 2 Measured Height (rsqtr_eye_m). Settings version 12 sets 0 for a hand-placed layout or a saved profile
+user float  rsqtr_rig_u       = 0.0;     // Rig Height (2026-12-12): metres the whole rig is raised (+) or lowered (-), -0.30 to 0.30, not scaled by Measure Height
+user float  rsqtr_rig_stretch = 1.0;     // Rig Length (2026-12-12): the places more than 0.40 m under the eyes move away from that line by this factor (0.8-1.2): the hips lower or higher, the shoulders stay
 nosave bool rsqtr_tip_recentre = false;  // the one-time recentre tip has been shown (owner 11-08; rig.zs RecentreTip): this machine only, kept
 nosave bool rsqtr_tip_holster = false;   // a gun has been holstered by hand on this machine: the ghost-hand holster tip is done (11-08; ghost.zs): this machine only, kept
 nosave bool rsqtr_tip_seated = false;    // the one-time seated note has been shown (Report rec 8, 11-08; rig.zs SeatedTip): this machine only, kept

@@ -483,9 +483,18 @@ class RSQTR_Rig : EventHandler
 		return eye > 0.8 ? clamp(eye / REF_EYE, 0.7, 1.3) : 1.0;
 	}
 
+	// RIG LENGTH (rsqtr_rig_stretch, 2026-12-12, with Rig Height: the owner's "more expanded options for raising and
+	// lowering it"): every point more than STRETCH_FROM under the eyes (the chest holsters, belt, hips, saber, whip and
+	// flare spots, the flashlight clip) is moved away from that line by this factor, before the height scale, so the hips
+	// can go lower or higher while the shoulders, the cigarette pocket and the torso's collar stay. Continuous at the
+	// line, so nothing jumps. At 1.2: chest -1 cm, hips -6 cm, sabers -9 cm. Its inverse: BodyOffsets.
+	const STRETCH_FROM = -0.40;
+	double RigStretch(PlayerInfo p) { return clamp(NumC('rsqtr_rig_stretch', p, 1.0), 0.8, 1.2); }
+
 	Vector3 BodyPoint(PlayerPawn pmo, double f, double l, double u)
 	{
 		double k = BodyScaleC(pmo.player);
+		if (u < STRETCH_FROM) u = STRETCH_FROM + (u - STRETCH_FROM) * RigStretch(pmo.player);
 		f *= k; l *= k; u *= k;
 		if (body && body.primed) return body.At(pmo, f, l, u);
 		RSQTR_Body tmp = new("RSQTR_Body");
@@ -496,14 +505,19 @@ class RSQTR_Rig : EventHandler
 	double BodyYaw(PlayerPawn pmo) { return (body && body.primed) ? body.yaw : pmo.angle; }
 
 	// The other way: a world point as body-frame metres (unscaled), for edit mode.
+	// 2026-12-12 code read: this was not the inverse of At. At adds the nod taken out (NeckShift, about -4 cm along where
+	// the head faces at 30-60 degrees down, the look you place a hip or belt spot with) and this did not take it off, so
+	// Move Holsters by Hand saved the place ~4 cm behind where you let go (the ring jumped back from the hand, and each
+	// tweak drifted further back). Now it takes off NeckShift, Rig Height (RigU) and Rig Length's stretch too.
 	void BodyOffsets(PlayerPawn pmo, Vector3 at, out double f, out double l, out double u)
 	{
 		double yaw = (body && body.primed) ? body.yaw : pmo.angle;
-		Vector3 d = at - RSQTR_Body.Head(pmo);
-		double k = BodyScale(pmo.player);
+		Vector3 d = at - RSQTR_Body.Head(pmo) - RSQTR_Body.NeckShift(pmo);
+		double k = BodyScaleC(pmo.player);
 		f = (d.x * cos(yaw) + d.y * sin(yaw)) / RSQTR_Body.Upm() / k;
 		l = (-d.x * sin(yaw) + d.y * cos(yaw)) / RSQTR_Body.Upm() / k;
-		u = d.z * RSQTR_Body.Ps() / RSQTR_Body.Upm() / k;
+		u = (d.z * RSQTR_Body.Ps() / RSQTR_Body.Upm() - RSQTR_Body.RigU(pmo)) / k;
+		if (u < STRETCH_FROM) u = STRETCH_FROM + (u - STRETCH_FROM) / RigStretch(pmo.player);
 	}
 
 	double RegionRadius(PlayerInfo p, int r)
@@ -809,7 +823,17 @@ class RSQTR_Rig : EventHandler
 				if (eye > 0.8 && eye < 2.3)
 				{
 					RSQTR_CvKeep.Find("rsqtr_eye_m").SetFloat(eye);     // this machine's own setting (GetCVar with a player is that player's copy)
-					pmo.A_Print(String.Format("Tactical Rig: eye height %.2f m (rig scaled %.0f%%)", eye, 100 * clamp(eye / REF_EYE, 0.7, 1.3)), 0);
+					// 2026-12-12: also where the shoulder holster now sits above the floor, so the anchor (rsqtr_anchor) can be
+					// checked in the headset. Your Eyes and Measured Height hang from this eye (+ vr_height_adjust); Game
+					// View, or the crouch button off, from the view (RSQTR_Body.UpdateStand).
+					double k = clamp(eye / REF_EYE, 0.7, 1.3);
+					let cb = RSQTR_CvKeep.Find("vr_crouch_use_button"), ha = RSQTR_CvKeep.Find("vr_height_adjust");
+					bool fromEyes = Num("rsqtr_anchor", players[n], 1) >= 1 && (!cb || cb.GetBool());
+					double anc = fromEyes ? eye + (ha ? ha.GetFloat() : 0) : (pmo.player.viewz - RSQTR_Body.RoomFloor(pmo)) * RSQTR_Body.Ps() / RSQTR_Body.Upm();
+					double su = Num("rsqtr_r4_u", players[n], RSQTR_Region.DU[4]);
+					if (su < STRETCH_FROM) su = STRETCH_FROM + (su - STRETCH_FROM) * clamp(Num("rsqtr_rig_stretch", players[n], 1.0), 0.8, 1.2);
+					double sh = anc + su * k + RSQTR_Body.RigU(pmo);
+					pmo.A_Print(String.Format("Tactical Rig: eye height %.2f m (rig scaled %.0f%%, shoulders %.2f m up)", eye, 100 * k, sh), 0);
 				}
 				else pmo.A_Print("Tactical Rig: stand up straight and try again (no headset height read)", 0);
 			}
@@ -1748,6 +1772,10 @@ class RSQTR_Rig : EventHandler
 				let t = it.thing;
 				if (!t || t == g || t == thrower || !t.bShootable || t.health <= 0 || t.bMissile) continue;
 				if (t.player && !deathmatch) continue;
+				// 2026-12-12 code read: no friendly test, so a thrown gun passing an ally (an MBF friendly marine, another mod's
+				// summoned helper) hurt, froze and pushed it, and Boomerang Gun flew back from it. The series' foe rule (Melee
+				// IsFoe) skips friendlies; shootable things that are not monsters (barrels) are still hit.
+				if (t.bFriendly && !t.player) continue;
 				// the closest point of the flight to the body's axis, across the ground
 				Vector2 a = t.pos.xy - from.xy;
 				double dd = d.xy dot d.xy;
@@ -3323,6 +3351,34 @@ class RSQTR_Rig : EventHandler
 			let vs = RSQTR_CvKeep.Find("rsqtr_vest");
 			if (vs) vs.SetBool(true);
 			ver.SetInt(11);
+		}
+		// settings version 12 (2026-12-12, the standing anchor: RSQTR_Body.UpdateStand): the rig now hangs from your eyes
+		// (Rig Anchor, rsqtr_anchor 1), which lifts every place by (your eye height - 1.45 m). A layout placed by hand
+		// against the old anchor (any place's forward / left / up off its default) or a saved holster profile (profiles
+		// keep places relative to the anchor) would move under you, so such a config keeps Game View (0), with one note.
+		// A fresh or untouched config keeps the new default.
+		if (ver && ver.GetInt() < 12)
+		{
+			bool placed = false;
+			for (int r = 0; r < RSQTR_Region.N && !placed; r++)
+			{
+				if (RSQTR_Region.Retired(r)) continue;
+				let mf = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_f", r)), ml = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_l", r)), mu = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r));
+				if ((mf && abs(mf.GetFloat() - RSQTR_Region.DF[r]) > 0.0005) || (ml && abs(ml.GetFloat() - RSQTR_Region.DL[r]) > 0.0005)
+					|| (mu && abs(mu.GetFloat() - RSQTR_Region.DU[r]) > 0.0005)) placed = true;
+			}
+			for (int k = 1; k <= 4 && !placed; k++)
+			{
+				let pc = RSQTR_CvKeep.Find(String.Format("rsqtr_profile%d", k));
+				if (pc && pc.GetString() != "") placed = true;
+			}
+			let an = RSQTR_CvKeep.Find("rsqtr_anchor");
+			if (placed && an)
+			{
+				an.SetInt(0);
+				Console.Printf("RSQ Tactical Rig: kept your hand-placed holster layout where it was (Rig Anchor: Game View). Set Rig Anchor to Your Eyes to use the new default height.");
+			}
+			ver.SetInt(12);
 		}
 	}
 

@@ -31,6 +31,12 @@ class RSQTR_MirrorView play
 	const EXTRA_NEAR = 1.5;    // metres
 	const MIRROR_MARK = 0x52534D52;
 	Actor mExtra[NEXTRA];
+	// 2026-12-12 code read: the SSQ_Prop search walked every thinker in the map every tic while the mirror was up (a
+	// class-filtered ThinkerIterator still visits them all: Mirror Always on a Brutal Doom map full of gibs and casings).
+	// The shield found is kept while it is still shown and near; a new search runs at most once a second (SHIELD_SCAN).
+	const SHIELD_SCAN = 35;    // tics
+	Actor shieldKeep;
+	int shieldScanAt;          // level.maptime of the last search (+1; 0 never)
 
 	// The plane: a point on it, its normal (the body's forward), the body's yaw; `back`
 	// shows the rig turned to face away instead of reflected; `side` shifts it to the left.
@@ -144,11 +150,21 @@ class RSQTR_MirrorView play
 		String sn = "SSQ_Prop";
 		class<Actor> sc = sn;
 		Actor shield = null;
-		if (sc)
+		Vector3 mid = pmo.pos + (0, 0, pmo.height * 0.5);
+		if (!sc) shieldKeep = null;
+		else if (shieldKeep && !shieldKeep.bINVISIBLE && RSQTR_Body.RoomMetres(shieldKeep.pos, mid) < EXTRA_NEAR) shield = shieldKeep;
+		else
 		{
-			let it = ThinkerIterator.Create(sc);
-			Actor a;
-			while (a = Actor(it.Next())) if (!a.bINVISIBLE && RSQTR_Body.RoomMetres(a.pos, pmo.pos + (0, 0, pmo.height * 0.5)) < EXTRA_NEAR) { shield = a; break; }
+			shieldKeep = null;
+			int now = level.maptime + 1;
+			if (shieldScanAt == 0 || now - shieldScanAt >= SHIELD_SCAN || now < shieldScanAt)
+			{
+				shieldScanAt = now;
+				let it = ThinkerIterator.Create(sc);
+				Actor a;
+				while (a = Actor(it.Next())) if (!a.bINVISIBLE && RSQTR_Body.RoomMetres(a.pos, mid) < EXTRA_NEAR) { shield = a; break; }
+				shieldKeep = shield;
+			}
 		}
 		src[ns++] = shield;
 		for (int k = 0; k < 2; k++) src[ns++] = rig.fnfMark[k];    // RSQ FlashFlare's pocket and clip spheres (rig.zs DrawFnFMarkers)

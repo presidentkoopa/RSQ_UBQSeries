@@ -44,6 +44,13 @@ OptionValue "RSQTR_VestStyle"
 	1, "Quake Grunt"
 }
 
+OptionValue "RSQTR_Anchor"
+{
+	0, "Game View"
+	1, "Your Eyes"
+	2, "Measured Height"
+}
+
 OptionValue "RSQTR_Swap"
 {
 	0, "To Wheel"
@@ -74,6 +81,12 @@ OptionMenu "RSQTR_Options"
 	Option "Seated", "rsqtr_seated", "OnOff"
 	// tip: Measures your eye height so the holsters fit your body.
 	Command "Measure Height", "netevent rsqtr_calib"
+	// tip: What the standing rig hangs from: your eyes (the default), your measured height, or the game's fixed view height (the old way).
+	Option "Rig Anchor", "rsqtr_anchor", "RSQTR_Anchor"
+	// tip: Raises or lowers the whole rig, every holster and the torso together.
+	Slider "Rig Height (m)", "rsqtr_rig_u", -0.30, 0.30, 0.01, 2
+	// tip: Stretches the rig below the chest: the hips and belt go lower or higher while the shoulders stay.
+	Slider "Rig Length", "rsqtr_rig_stretch", 0.8, 1.2, 0.05, 2
 	// tip: Wear a torso that the holsters sit on.
 	Option "Torso", "rsqtr_vest", "OnOff"
 	// tip: Which torso you wear.
