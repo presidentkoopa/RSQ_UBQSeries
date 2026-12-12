@@ -272,7 +272,11 @@ class RS_ScoreHitSensor : Actor
 
 	override void Tick()
 	{
-		if (!mon && !inPain) { Destroy(); return; }
+		// 2026-12-12 code read: a corpse keeps its pointer, so every monster that ever declared kept its two sensors (and
+		// its `mons` row, searched by every declaration) for the rest of the map. A dead monster's sensor now goes too,
+		// once the helper it stands for is done (not armed, no pain chain running): the 35-tic sweep then drops the row.
+		// A raised monster simply gets new sensors at its next declaration (SensorOf).
+		if ((!mon || (mon.health <= 0 && !bShootable)) && !inPain) { Destroy(); return; }
 		if (inPain) { Super.Tick(); return; }          // the helper's own chain: tics, A_Stop, its move
 		if (bShootable && level.maptime >= expireTic) Disarm();
 		// armed and waiting (TNT1 A -1, no velocity) or spent: nothing else to run

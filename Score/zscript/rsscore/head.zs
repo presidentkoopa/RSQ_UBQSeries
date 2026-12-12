@@ -689,9 +689,24 @@ class RS_ScoreHeadSensor : Actor
 		{
 			checked = true;
 			// one head per monster: BD respawns its hitbox when the monster re-enters some states
-			let it = ThinkerIterator.Create("RS_ScoreHeadSensor");
-			RS_ScoreHeadSensor o;
-			while (o = RS_ScoreHeadSensor(it.Next())) if (o != self && o.master == m && o.checked) { Destroy(); return; }
+			// 2026-12-12 code read: this walked the whole thinker list (a class-filtered ThinkerIterator still visits
+			// every thinker), once per BD hitbox spawned, with all of BD's gore alive. The handler already keeps every
+			// sensor (RS_ScoreHead.sensors, pushed in WorldThingSpawned), so the search walks that short list instead.
+			let hd = RS_ScoreHead.Get();
+			if (hd)
+			{
+				for (int i = 0; i < hd.sensors.Size(); i++)
+				{
+					let o = RS_ScoreHeadSensor(hd.sensors[i]);
+					if (o && o != self && o.master == m && o.checked) { Destroy(); return; }
+				}
+			}
+			else
+			{
+				let it = ThinkerIterator.Create("RS_ScoreHeadSensor");
+				RS_ScoreHeadSensor o;
+				while (o = RS_ScoreHeadSensor(it.Next())) if (o != self && o.master == m && o.checked) { Destroy(); return; }
+			}
 		}
 		double s = ScaleOf(m);
 		if (abs(radius - sR * s) > 0.01 || abs(height - sH * s) > 0.01) A_SetSize(sR * s, sH * s);

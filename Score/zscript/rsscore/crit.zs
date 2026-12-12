@@ -160,9 +160,17 @@ class RS_ScoreCritBrain : Inventory
 
 		bool wasStunned = info && info.isStunned;
 		bool toPain = false;
-		if (info && !wasStunned)
+		// 2026-12-12 code read: the stun chained. Every pellet and round rolls (15 %, up to 40 % with Crit Boost), so a
+		// shotgun or a minigun put a new 50-tic stun on the tic after the last one ended and a Cyberdemon or a Boss
+		// stood in its Pain frame the whole fight (mk-crits' 10-tic attack window had kept it rare; "Random only" took
+		// it away). The stun per crit stays as the README has it; after a stun ends the monster cannot be stunned again
+		// for STUN_COOLDOWN tics, and bosses get a short flinch or none (RS_ScoreCritController.StunLen). A crit in the
+		// cooldown, or on a monster with no stun, still lands its damage, FX, sound and ledger "crit".
+		int stunLen = info ? info.StunLen() : 0;
+		bool cooling = info && !wasStunned && level.maptime < info.stunReadyTic;
+		if (info && !wasStunned && !cooling && stunLen > 0)
 		{
-			toPain = info.InitStun();
+			toPain = info.InitStun(stunLen);
 
 			// [crash fix] the state change may have ended the monster (and this item with it): touch nothing of it then
 			if (!monster || monster.bDestroyed || !info || info.bDestroyed)
@@ -214,7 +222,8 @@ class RS_ScoreCritBrain : Inventory
 		if (RS_ScoreCritHandler.DebugOn())
 			Console.Printf("RS_Score crit: CRITICAL HIT (%s) on %s by %s: %d -> %d, stun %s, fx %s, sound %s",
 				how, mname, iname, damage, newdamage,
-				wasStunned ? "already running (not restarted)" : (!info ? "none (no controller)" : (toPain ? "Pain state" : "held in its frame (no Pain state)")),
+				wasStunned ? "already running (not restarted)" : (!info ? "none (no controller)" : (cooling ? "none (cooldown after its last stun)"
+					: (stunLen <= 0 ? "none (RSQ Miniboss Boss)" : String.Format("%d tics, %s", stunLen, toPain ? "Pain state" : "held in its frame (no Pain state)")))),
 				fxName, sndName);
 		return newdamage;
 	}
@@ -223,8 +232,27 @@ class RS_ScoreCritBrain : Inventory
 // His csh_critController, its stun only (the timing window that started crits is gone: "Random only").
 class RS_ScoreCritController : Inventory
 {
+	// 2026-12-12 code read: the stun's numbers (see Land). STUN_TICS is his 50 (the README's). After any stun ends the
+	// monster cannot be stunned again for STUN_COOLDOWN tics (70, 2 s); a boss (+BOSS: Cyberdemon, Spider Mastermind,
+	// a mod's boss) flinches for BOSS_STUN_TICS (10) and then waits BOSS_COOLDOWN (140, 4 s); an RSQ Miniboss Boss
+	// (it carries RSQMB_Ward) is never stunned: Miniboss runs its own stagger and BREAK! windows on it.
+	const STUN_TICS = 50;
+	const STUN_COOLDOWN = 70;
+	const BOSS_STUN_TICS = 10;
+	const BOSS_COOLDOWN = 140;
+
 	int stunTime;
 	bool isStunned;
+	int stunReadyTic;   // level.maptime from which a crit may stun this monster again
+
+	// how long a crit stuns this monster: 0 never
+	int StunLen()
+	{
+		if (!owner) return 0;
+		if (RS_Boost.Has(owner, "RSQMB_Ward")) return 0;
+		if (owner.bBOSS) return BOSS_STUN_TICS;
+		return STUN_TICS;
+	}
 
 	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
 	{
@@ -241,10 +269,10 @@ class RS_ScoreCritController : Inventory
 
 	// His initStun, with the crash fix. True: the monster went to its Pain state. False: it has none, and is held in the
 	// frame it is in (the tics -1 below; DoEffect keeps it held for the stun, as it holds a Pain frame).
-	bool InitStun()
+	bool InitStun(int len = 50)
 	{
 		isStunned = true;
-		stunTime = 50;
+		stunTime = len;
 		owner.tics = -1;
 		owner.bNOPAIN = true;
 
@@ -258,6 +286,7 @@ class RS_ScoreCritController : Inventory
 	{
 		isStunned = false;
 		stunTime = 0;
+		stunReadyTic = level.maptime + ((owner && owner.bBOSS) ? BOSS_COOLDOWN : STUN_COOLDOWN);
 		if (!owner) return;
 		owner.tics = 1;
 		owner.bNOPAIN = owner.default.bNOPAIN;
@@ -425,9 +454,13 @@ class RS_ScoreCritHandler : StaticEventHandler
 
 		if (t.bISMONSTER)
 		{
-			// his handler's order: the controller, then the brain (the brain ends up ahead of it in the inventory)
-			t.GiveInventory("RS_ScoreCritController", 1);
-			t.GiveInventory("RS_ScoreCritBrain", 1);
+			// 2026-12-12 code read: every ISMONSTER spawn got both items, Brutal Doom's gore and death helpers
+			// (BootSmearerRed, Dying_Headshot, DyingSergeant...) included, and with crits off too: two extra spawns
+			// (each one fanned out to every mod's WorldThingSpawned) and two thinkers per helper. Now only a real target
+			// gets them at its spawn (shootable, and a kill by Score's own test), and only with crits on; anything else
+			// a player actually hits, or any monster hit after crits are turned on, gets them at that blow
+			// (WorldThingDamaged below), so it can crit from the next blow on.
+			if (rs_score_crit_enabled && t.bShootable && (t.bCountKill || RS_ScoreHandler.IsScorable(t))) GiveCritItems(t);
 			return;
 		}
 
@@ -450,6 +483,23 @@ class RS_ScoreCritHandler : StaticEventHandler
 		// only by exploding (an explosion actor such as BD's GrenadeExplosion: Damage 0, A_Explode) rolls at its first
 		// blow instead (CritBlow), so it is judged as before and a missile that never deals a blow never rolls.
 		if (t.bMISSILE && rs_score_crit_enabled && Strikes(t)) RollShot(t, shooter);
+	}
+
+	// his handler's order: the controller, then the brain (the brain ends up ahead of it in the inventory)
+	static void GiveCritItems(Actor t)
+	{
+		t.GiveInventory("RS_ScoreCritController", 1);
+		t.GiveInventory("RS_ScoreCritBrain", 1);
+	}
+
+	// (2026-12-12 code read) the late give: a monster a player hits that has no crit items yet (one not judged a kill at
+	// its spawn, or spawned while crits were off)
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		let t = e.Thing;
+		if (!t || !t.bISMONSTER || t.health <= 0 || !Active() || !rs_score_crit_enabled) return;
+		if (!e.DamageSource || !e.DamageSource.player) return;
+		if (!t.FindInventory("RS_ScoreCritBrain")) GiveCritItems(t);
 	}
 
 	// A SHOT'S IMPACT CAN LAND A BLOW: read from the class's defaults, so it says the same at the spawn and at a blow

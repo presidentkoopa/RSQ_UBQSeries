@@ -351,7 +351,9 @@ class RS_ScoreTracker : Inventory
 	{
 		let mo = owner;
 
-		bool grounded = (mo.pos.z <= mo.floorz) || mo.waterlevel > 0;
+		// 2026-12-12 code read: standing on an actor (a bridge thing, a tall solid decoration, a monster's head) is
+		// pos.z above floorz, so it never counted as ground and its height paid Air on every kill. bOnMobj is ground.
+		bool grounded = (mo.pos.z <= mo.floorz) || mo.bOnMobj || mo.waterlevel > 0;
 
 		if (grounded)
 		{
