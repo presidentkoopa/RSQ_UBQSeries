@@ -139,6 +139,39 @@ its lesson's words on the wall in Score's font.
     filled for you and a small Boss called. Win: "YOU'RE READY", the training cabinet lights up green on the F1 page,
     and the exit takes you to MAP01.
 
+## F1, rebuilt: a cheat sheet, not a manual
+
+**What's wrong with it now** (owner, 12-12: "inadequate, confusing, overwhelming, says too much"): it pastes the
+READMEs' How to play tables into a menu. That makes ~24 tabs, one per mod (how the code is split, not how a player
+thinks), and rows written as specs: "NEEDS: GRIP HOLSTERS: ON (DEFAULT) FOR THE GRIP ... THE HAND MUST HAVE BEEN
+INSIDE 3 TICS (PRESS DELAY)", edge cases ("press Use with only the off hand in a place") listed beside the basics.
+The CONTROLS tab is a 3-column grid of every button, double press and modifier, with labels like "GITD RANDOMIZE
+LOOK". Everything is there; nothing is findable, and none of it is readable in a headset.
+
+**The new F1: three screens, nothing else.**
+
+1. **IN YOUR HANDS** (where F1 opens): what you're holding right now, and its three to five moves. A shotgun in the
+   main hand and a ShieldSaw in the off hand: the shotgun's reload, the shield's block, bash and throw. One line per
+   move, six words at most, the button drawn as its controller picture. SHOW ME on each line plays the ghost hand.
+2. **YOUR BODY**: one picture of a body with its places lit: mouth, shoulders, chest, wrists, belt, hips. Point at a
+   place: what lives there and the one thing you do with it ("SHOULDER: HOLSTER A GUN. GRIP TO TAKE IT").
+   Replaces the BODY tab and most of the Tactical Rig, Grenade, Flash and Flare and Gun Cards tabs.
+3. **YOUR CONTROLLERS**: a drawing of the two controllers with each button labelled once (its press). Hold the
+   grip in the menu to flip the labels to grip + press. Double presses are one small line under the picture.
+   No grid.
+
+Plus **THE ARCADE** (a fourth page, one line each): your score, lives, gold, the Boss meter, gun levels, tiers, what
+each one means in one sentence, with the Glossary one press deeper. And YOUR PROGRESS from the coach, as ticks.
+
+**What leaves F1:** every edge case, every "NEEDS", every default, every timing. It all stays in the READMEs (the
+manual for people who want it) and in each mod's own options page. F1 shows what to DO, never how it works.
+
+**Words:** a lesson's line comes from its row in the lesson list (above), written for the headset: a verb first,
+six words at most, no option names. "GRIP A HOLSTER: GUN GOES IN". Not "Hold a gun in the main hand inside an empty
+holster and squeeze its grip, or press Use".
+
+**One list, three readers:** the lesson list feeds the coach, the training map and F1. A move is written once.
+
 ## Building it, in order
 
 1. **The lesson list and done-signals** for Tier 0 and 1 (about 15 lessons): the small "taught" events where a mod
