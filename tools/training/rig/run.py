@@ -60,6 +60,19 @@ else:
          'echo MARK b10', 'warp 0 5968', 'wait 220', 'warp 128 6064', 'wait 40', 'warp 0 5968', 'wait 2000'] + sk(10) + [
          'set rsprobe_aim 0', 'set rsprobe_robot 0', 'set qzt_rhand ""',
          'echo MARK exit', 'warp 0 6450', 'wait 80', 'echo MARK after', 'rsqct_train_best', 'wait 10', 'quit']
+    if 'b56' in tag:
+        # booths 5 and 6 only (2026-12-12): the rest SKIPPED on their plates. The punches until all three kinds are in,
+        # then the swat from straight south of the turret (the off fist on its line); then the pull and the walk-up throw
+        P1 = sum([['warp 224 %d' % (528 + 528 * (k - 1) + 32), 'wait 120'] for k in range(1, 5)], [])
+        P2 = ['echo MARK b5', 'warp 0 3360', 'wait 90', 'warp -40 3474', 'wait 10', 'set rsprobe_btn 0', 'set rsprobe_punch 1',
+              'wait 1300', 'set rsprobe_punch 0', 'echo MARK swat', 'warp 103 3360', 'wait 10', 'set rsprobe_swat 1', 'wait 1500',
+              'set rsprobe_swat 0'] + sk(5) + [
+              'echo MARK b6', 'warp 0 3888', 'wait 90', 'set rsprobe_pull 1', 'wait 500', 'set rsprobe_pull 0', 'set qzt_lhand ""',
+              'warp 231 3895', 'wait 15', 'set qzt_lhand "-0.22 1.00 -0.45 0 0 0"', 'wait 5', 'set qzt_lgrip 1', 'wait 15',
+              'set rsprobe_btn 2', 'netevent trnp_swing 1 1 500', 'wait 90', 'set rsprobe_btn 0', 'set qzt_lgrip -1', 'wait 150',
+              'warp 231 3960', 'wait 15', 'set qzt_lhand "-0.22 1.00 -0.45 0 0 0"', 'wait 5', 'set qzt_lgrip 1', 'wait 15',
+              'set rsprobe_btn 2', 'netevent trnp_swing 1 1 500', 'wait 90', 'set rsprobe_btn 0', 'set qzt_lgrip -1', 'wait 150'] + sk(6) + [
+              'echo MARK end', 'rsqct_train_best', 'wait 10', 'quit']
     S = SETUP[:-2] + ['set rsr_debug 1', 'set rsr_rig_pouch 0', 'set wr_debug 1', 'map RSQTRAIN', 'wait 60'] + P1 + P2
 t = rig.run('trn_%s%s' % (mode, tag), files, '; '.join(S), secs=int(os.environ.get('SECS', '1800')))
 bad = [l for l in t.splitlines() if re.search(r'Script error|VM execution aborted|Tried to read from address zero|exception|Unknown (class|identifier|function)|Call to unknown|error:|Execution could not continue|Fatal', l, re.I)]

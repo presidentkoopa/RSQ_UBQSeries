@@ -253,6 +253,8 @@ class RSQCT_Training : EventHandler
 	// booth 5
 	Array<Actor> bags;
 	Array<Actor> shots;              // the turrets' missiles (booth 5 and the wing), asked "returned.by" each tic
+	Array<double> shotX, shotY, shotZ;   // ...where each was last tic (the debug log says where one ended; a dynamic array
+	                                     // of Vector3 is refused by ZScript 4.14)
 	int punchKinds, swats, turretTic;
 	// booth 6
 	Array<Actor> barrels;            // the shelf's (spot 0, 1) and the far one (spot 3)
@@ -1262,8 +1264,8 @@ class RSQCT_Training : EventHandler
 			if (sp)
 			{
 				let m = bags[0].SpawnMissileXYZ(sp.pos, mo, "DoomImpBall", false);
-				if (m) { m.vel *= 0.5; shots.Push(m); Hold(m, "SWAT IT!", C_RED, 0.8); }
-				Log(String.Format("turret: %s", Cls(m)));
+				if (m) { m.vel *= 0.5; ShotAdd(m); Hold(m, "SWAT IT!", C_RED, 0.8); }
+				Log(String.Format("turret: %s at %.0f %.0f %.0f, %.1f a tic", Cls(m), sp.pos.x, sp.pos.y, sp.pos.z, m ? m.vel.Length() : 0));
 				if (hostLine[5] != "SWAT IT!") SayText(5, "SWAT IT!");
 			}
 		}
@@ -1289,6 +1291,8 @@ class RSQCT_Training : EventHandler
 	}
 	// the turrets' missiles: a swat is RSQ Melee's "returned.by" (0 a punch back, 1 Swat Back, 2 the Guard's reflect,
 	// 3 a plain swat aside)
+	void ShotAdd(Actor m) { shots.Push(m); shotX.Push(m.pos.x); shotY.Push(m.pos.y); shotZ.Push(m.pos.z); }
+	void ShotDel(int i) { shots.Delete(i); shotX.Delete(i); shotY.Delete(i); shotZ.Delete(i); }
 	void ShotsTick()
 	{
 		if (shots.Size() == 0) return;
@@ -1296,10 +1300,17 @@ class RSQCT_Training : EventHandler
 		for (int i = shots.Size() - 1; i >= 0; i--)
 		{
 			let m = shots[i];
-			if (!m || m.bDestroyed || !m.bMISSILE) { shots.Delete(i); continue; }
+			if (!m || m.bDestroyed || !m.bMISSILE)
+			{
+				let mo = Player();
+				if (mo) Log(String.Format("shot gone at %.0f %.0f %.0f, %.0f from you", shotX[i], shotY[i], shotZ[i], (mo.pos.xy - (shotX[i], shotY[i])).Length()));
+				ShotDel(i);
+				continue;
+			}
+			shotX[i] = m.pos.x; shotY[i] = m.pos.y; shotZ[i] = m.pos.z;
 			int r = ml ? ml.GetInt("returned.by", "", 0, 0, m) : -1;
 			if (r < 0) continue;
-			shots.Delete(i);
+			ShotDel(i);
 			Unhold(m, "SWAT IT!");
 			if (cur == 5 && st[5] == ST_DO)
 			{
@@ -1623,7 +1634,7 @@ class RSQCT_Training : EventHandler
 			if (tp)
 			{
 				let m = specDummy[i].SpawnMissileXYZ(tp.pos, mo, C(SPEC_SHOT[i]), false);
-				if (m) { m.vel *= i == 5 ? 0.4 : 0.5; shots.Push(m); }
+				if (m) { m.vel *= i == 5 ? 0.4 : 0.5; ShotAdd(m); }
 			}
 		}
 	}

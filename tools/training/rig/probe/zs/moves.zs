@@ -64,8 +64,8 @@ class TRNP_Moves : EventHandler
 		bool low = kind == 4;
 		Vector3 d = Dir();
 		double hx = hand == 1 ? -1 : 1;
-		Vector3 sh = (0.18 * hx, low ? 1.05 : 1.40, 0.05);
-		Vector3 ready = (0.22 * hx, low ? 0.95 : 1.25, -0.20);
+		Vector3 sh = (0.18 * hx, low ? 0.90 : 1.40, 0.05);
+		Vector3 ready = (0.22 * hx, low ? 0.85 : 1.25, -0.20);
 		if (kind == 2) { sh = (0.30 * hx, 1.35, 0.0); }
 		if (kind == 3) { sh = (0.15 * hx, 0.95, -0.15); ready = (0.2 * hx, 0.95, -0.15); }
 		Vector3 rel = sh + d * REACH;
@@ -152,6 +152,9 @@ class TRNP_Moves : EventHandler
 		if (r == 0) Console.Printf("TRNP t%d watch sweep pitch %.0f", level.maptime, pitch);
 	}
 
+	// the swat: a fast low jab with the off hand (the empty fist; the main hand holds the gun) as a turret fireball comes in on the line ahead; the trigger distance
+	// steps through 70..110 units from one fireball to the next
+	int swatN;
 	void SwatTick(PlayerPawn mo)
 	{
 		if (swinging || swatCool > 0) { swatCool--; return; }
@@ -162,13 +165,27 @@ class TRNP_Moves : EventHandler
 			if (!a.bMISSILE || a.target == mo) continue;
 			double d = mo.Distance2D(a);
 			if (level.maptime % 10 == 0) Console.Printf("TRNP t%d missile %s %.0f away (z %.0f)", level.maptime, a.GetClassName(), d, a.pos.z - mo.pos.z);
-			if (d < 130 && d > 30)
+			double at = 70 + 10 * (swatN % 5);
+			if (d < at && d > 20)
 			{
-				hand = 1; kind = 4; peak = 550; btn = 0; s0 = level.maptime; swinging = true; swatCool = 50;
+				hand = 1; kind = 4; peak = 600; btn = 0; s0 = level.maptime; swinging = true; swatCool = 40; swatN++;
 				Console.Printf("TRNP t%d swat at %s %.0f away (z %.0f)", level.maptime, a.GetClassName(), d, a.pos.z - mo.pos.z);
 				return;
 			}
 		}
+	}
+
+	// the punches: swing after swing (jab, hook, uppercut, low jab, round again) until the heavy bag has all three kinds
+	int punchI, punchWait;
+	static const int K[] = { 0, 2, 3, 4, 3 };   // the swing kinds, in turn
+	void PunchTick(PlayerPawn mo)
+	{
+		let trn = Trn();
+		if (!trn || trn.punchKinds == 7) return;
+		if (swinging || --punchWait > 0) return;
+		hand = 1; kind = K[punchI % 5]; peak = 550 + 50 * ((punchI / 5) % 3); btn = 0; s0 = level.maptime; swinging = true;
+		punchI++; punchWait = 75;
+		Console.Printf("TRNP t%d swing hand 1 kind %d peak %d (punch %d, kinds %d)", level.maptime, kind, peak, punchI, trn.punchKinds);
 	}
 
 	override void WorldTick()
@@ -179,5 +196,6 @@ class TRNP_Moves : EventHandler
 		if (CI("rsprobe_pull")) PullTick(mo);
 		if (CI("rsprobe_watch")) WatchTick(mo);
 		if (CI("rsprobe_swat")) SwatTick(mo);
+		if (CI("rsprobe_punch")) PunchTick(mo);
 	}
 }

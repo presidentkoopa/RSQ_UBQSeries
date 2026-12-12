@@ -13,3 +13,4 @@ user float rsprobe_palm = 90;
 user int rsprobe_pull = 0;
 user int rsprobe_watch = 0;
 user int rsprobe_swat = 0;
+user int rsprobe_punch = 0;
