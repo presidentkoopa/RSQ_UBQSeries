@@ -873,7 +873,7 @@ class RS_GrayBaron2 : Actor   // CH Barons.txt:1480
 	A2:
 		BOS4 M 4 Bright A_PlaySound("monster/ar2sit");
 		BOS4 M 3 Bright { bNOPAIN = true; }   // CH: A_ChangeFlag("NOPAIN",TRUE)
-		TNT1 A 0 Radius_Quake(7,45,0,40,0);
+		TNT1 A 0 { RS_ComfortQuake.RadiusQuake(self, 7, 45, 0, 40, 0); }   // CH: Radius_Quake(7,45,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BOS4 M 6 Bright A_CustomMissile("RS_BaronOfDirtCH",10,0,0,0);
 		BOS4 M 4 Bright A_PlaySound("monster/ar2sit");
 		BOS4 MMN 8 Bright A_FaceTarget();
@@ -1948,7 +1948,7 @@ class RS_RedBaron3 : Actor   // CH Barons.txt:3326
 		BOS4 M 1 Bright { bNOPAIN = true; }   // CH: A_ChangeFlag("NOPAIN",TRUE)
 		BOS4 M 8 Bright A_CustomMissile("RS_RedPower",10,0,0,0);
 		BOS4 M 4 Bright A_PlaySound("monster/ar2sit");
-		BOS4 M 2 Bright A_Quake(10,30,0,256,"");   // CH: A_Quake(10,30,0,256,0)
+		BOS4 M 2 Bright { RS_ComfortQuake.Shake(self, 10, 30, 0, 256); }   // CH: A_Quake(10,30,0,256,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BOS4 M 8 Bright A_CustomMissile("RS_RedPower",10,0,0,0);
 		BOS4 M 3 Bright { RS_MissileChance.SetEvenMore(self, true); }   // CH: A_ChangeFlag("MissileEvenMore",TRUE)
 		BOS4 MN 8 Bright;
@@ -2605,7 +2605,7 @@ class RS_WhiteBaron2 : Actor   // CH Barons.txt:4646
 		Goto See;
 	Reposition:
 		VSTL O 0 { bNOPAIN = true; }   // CH: A_ChangeFlag("NOPAIN",TRUE)
-		VSTL P 12 Radius_Quake(6,100,2,64,8);
+		VSTL P 12 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 2, 64, 8); }   // CH: Radius_Quake(6,100,2,64,8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		VSTL P 1 A_SetTranslucent(0.5);
 		VSTL P 1 A_SetTranslucent(0.3);
 		VSTL P 1 A_SetTranslucent(0.1);
@@ -2620,7 +2620,7 @@ class RS_WhiteBaron2 : Actor   // CH Barons.txt:4646
 		VSTL O 0 A_SetFloatSpeed(18);
 		VSTL O 0 A_SetSpeed(32);
 		VSTL P 1 A_SetTranslucent(0.1);
-		VSTL P 1 Radius_Quake(6,100,2,64,8);
+		VSTL P 1 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 2, 64, 8); }   // CH: Radius_Quake(6,100,2,64,8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		VSTL P 1 A_SetTranslucent(0.3);
 		VSTL P 1 A_SetTranslucent(0.5);
 		VSTL P 1 A_SetTranslucent(0.7);

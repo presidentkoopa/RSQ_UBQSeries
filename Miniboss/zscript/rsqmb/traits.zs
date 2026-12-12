@@ -556,12 +556,12 @@ class RSQMB_Trait : Thinker
 		chgLen = clamp(l + 192, 384.0, 1536.0);
 	}
 
-	// a stamp: a small quake (QuestZDoom sends it to the controllers), dust
+	// a stamp: a rumble in the controllers (never the view: RSQMB_Rumble), dust
 	void Stamp(RSQMB_Handler h, int n)
 	{
 		let mb = b.mb;
 		mb.A_StartSound("cyber/hoof", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);
-		mb.A_Quake(3, 8, 0, 1024, "");
+		RSQMB_Rumble.Shake(mb, 3, 8, 1024);   // 2026-12-12 code read: was mb.A_Quake(3, 8, 0, 1024, ""); rumble only (RSQMB_Rumble, end of file)
 		RSQMB_Boss.Burst(mb.pos + (0, 0, 4), Color(255, 0xC8, 0xB0, 0x90), RSQMB_Handler.FxLight() ? 8 : 16, 3.0, 4);
 		Dbg(h, String.Format("stamp %d", n));
 	}
@@ -677,7 +677,7 @@ class RSQMB_Trait : Thinker
 	{
 		let mb = b.mb;
 		mb.A_StartSound("weapons/rocklx", CHAN_AUTO, CHANF_OVERLAP, 0.8, ATTN_NORM);
-		mb.A_Quake(4, 10, 0, 1024, "");
+		RSQMB_Rumble.Shake(mb, 4, 10, 1024);   // 2026-12-12 code read: was mb.A_Quake(4, 10, 0, 1024, ""); rumble only (RSQMB_Rumble)
 		RSQMB_Boss.Burst(mb.pos + (chgDX, chgDY, 0) * mb.radius + (0, 0, mb.height * 0.5), Color(255, 0xC8, 0xB0, 0x90), RSQMB_Handler.FxLight() ? 12 : 24, 5.0, 5);
 		ChgStun(h, now, true);
 	}
@@ -1140,4 +1140,48 @@ class RSQMB_SplitTok : RSQMB_Token
 		}
 		else if (outK > 0 && outK < 1.0) newdamage = max(1, int(round(damage * outK)));
 	}
+}
+
+// THE BOSS'S QUAKES AS RUMBLE ONLY (2026-12-12 code read; owner-approved comfort fix, design/COMFORT_DEFAULTS.md section 1:
+// "nothing touches the camera"). The CHARGER's stamps and wall hit and the Big Boss card slam were plain A_Quakes (3-7):
+// a random jiggle, which QuestZDoom sends to the controllers but which is ALSO a view shake for any player who raised
+// r_quakeintensity (the engine keeps it 0 for VR, but it is the player's archived setting). Now the series' rumble
+// route (RSQ ShieldSaw's SSQ_Buzzer, RSQ Wheel's wr_Buzz): for each player the quake would have reached (its tremor
+// radius, measured flat as the engine does), a silent spot that follows the player and re-issues a 2-tic QF_WAVE quake
+// each tic (mult 17.5: never negative), both hands, faded over the quake's length. `amp` is the controller's peak on
+// a default vr_quake_haptic_level (passed as amp / 3.2, RSQ DistanceGrab's feel.zs "THE NUMBERS").
+class RSQMB_Rumble : Actor
+{
+	Actor feels;
+	double amp;
+	int total, tleft;
+	Default { +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +NOTIMEFREEZE }
+
+	// in place of src.A_Quake(intensity, duration, 0, tremrad, "")
+	static void Shake(Actor src, double intensity, int duration, double tremrad)
+	{
+		if (!src || intensity <= 0 || duration <= 0) return;
+		double a = clamp(0.15 + intensity * 0.045, 0.2, 1.0);   // 3 -> 0.29, 4 -> 0.33, 7 -> 0.47
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i]) continue;
+			let mo = players[i].mo;
+			if (!mo || mo.health <= 0 || src.Distance2D(mo) >= tremrad) continue;
+			let b = RSQMB_Rumble(Actor.Spawn("RSQMB_Rumble", mo.pos, NO_REPLACE));
+			if (!b) continue;
+			b.feels = mo; b.amp = a; b.total = duration; b.tleft = duration;
+		}
+	}
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (bDestroyed) return;
+		if (!feels || tleft <= 0) { Destroy(); return; }
+		SetOrigin(feels.pos, true);
+		double q = amp * tleft / double(max(1, total)) / 3.2;
+		tleft--;
+		A_QuakeEx(q, q, 0, 2, 0, 8, "", QF_WAVE, 17.5, 17.5, 1);
+	}
+	States { Spawn: TNT1 A 40; Stop; }
 }

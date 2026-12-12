@@ -131,12 +131,12 @@ class RSQFF_Battery play
 		if (lv < 2)
 		{
 			i *= frandom[rsqff_batt](0.4, 0.6); ii = frandom[rsqff_batt](0.2, 0.4); oo = frandom[rsqff_batt](0.8, 0.9);
-			h.flick[n] = random[rsqff_batt](5, 10);
+			h.flick[n] = random[rsqff_batt](12, 20);   // 2026-12-12 code read: was 5-10 tics (up to 7 Hz); under 3 Hz now (comfort)
 		}
 		else if (lv < 3)
 		{
 			i *= frandom[rsqff_batt](0.6, 0.7); ii = frandom[rsqff_batt](0.5, 0.7); oo = frandom[rsqff_batt](0.8, 0.9);
-			h.flick[n] = random[rsqff_batt](10, 17);
+			h.flick[n] = random[rsqff_batt](12, 20);   // 2026-12-12 code read: was 10-17 tics (up to 3.5 Hz); under 3 Hz now
 		}
 		else if (lv < 4) i *= frandom[rsqff_batt](0.6, 0.7);
 		else if (lv < 5) i *= frandom[rsqff_batt](0.7, 0.8);

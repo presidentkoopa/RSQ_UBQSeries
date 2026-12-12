@@ -2017,7 +2017,7 @@ class RS_WhiteCaco2 : Actor
 		RACX F 90 A_SetFloorClip;
 		RACX F 10 A_PlaySound("caco/sight");
 		RACX FFFF 6 A_PlaySound("caco/sight");
-		RACX F 15 Radius_Quake(15,30,0,40,0);
+		RACX F 15 { RS_ComfortQuake.RadiusQuake(self, 15, 30, 0, 40, 0); }   // CH: Radius_Quake(15,30,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		TNT1 AAAAAAAAAAAAAAAAAAAAAAA 0 A_SpawnParticle("White",SPF_FULLBRIGHT|SPF_RELATIVE,random(27,74),random(1,13),frandom(0,360),0,0,12,frandom(0.1,11.0),frandom(-0.15,0.25),frandom(-6.9,6.9),0,0,-0.1,0.98,-1);
 		RACX FFFF 2 A_SpawnParticle("White",SPF_FULLBRIGHT|SPF_RELATIVE,random(27,74),random(1,13),frandom(0,360),0,0,24,frandom(0.1,11.0),frandom(-0.15,0.25),frandom(-6.9,6.9),0,0,-0.1,0.98,-1);
 		RACX FFFF 1 A_SpawnParticle("White",SPF_FULLBRIGHT|SPF_RELATIVE,random(27,74),random(1,13),frandom(0,360),0,0,36,frandom(0.1,11.0),frandom(-0.15,0.25),frandom(-6.9,6.9),0,0,-0.1,0.98,-1);
@@ -2026,10 +2026,10 @@ class RS_WhiteCaco2 : Actor
 		RACX FFFF 2 A_SpawnParticle("White",SPF_FULLBRIGHT|SPF_RELATIVE,random(27,74),random(1,13),frandom(0,360),0,0,72,frandom(0.1,11.0),frandom(-0.15,0.25),frandom(-6.9,6.9),0,0,-0.1,0.98,-1);
 		RACX FFFF 1 A_SpawnParticle("White",SPF_FULLBRIGHT|SPF_RELATIVE,random(27,74),random(1,13),frandom(0,360),0,0,84,frandom(0.1,11.0),frandom(-0.15,0.25),frandom(-6.9,6.9),0,0,-0.1,0.98,-1);
 		TNT1 AAAAAAAAAAAAAAAAAAAAAAA 0 A_SpawnParticle("White",SPF_FULLBRIGHT|SPF_RELATIVE,random(27,74),random(1,13),frandom(0,360),0,0,12,frandom(0.1,11.0),frandom(-0.15,0.25),frandom(-6.9,6.9),0,0,-0.1,0.98,-1);
-		RACX F 15 Radius_Quake(15,30,0,40,0);
+		RACX F 15 { RS_ComfortQuake.RadiusQuake(self, 15, 30, 0, 40, 0); }   // CH: Radius_Quake(15,30,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		RACX FFFFFFFFFFFFFFF 2;   // CH: each F spawned a CHRandom_GibGenerator -- gore chain not imported (owner: vanilla gore ok)
 		// CH: TNT1 AAAAAAFFFFFAA 0 A_SpawnItemEx("CHRandom_GibGenerator",...) -- gore chain not imported
-		RACX F 1 Radius_Quake(15,30,0,40,0);
+		RACX F 1 { RS_ComfortQuake.RadiusQuake(self, 15, 30, 0, 40, 0); }   // CH: Radius_Quake(15,30,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		TNT1 A 6 A_SpawnItemEx("RS_WhiteCacoREAL",0,0,6,0,0,0,0,SXF_NOCHECKPOSITION);
 		// CH: TNT1 AAAAAAAA 0 A_SpawnItemEx("CHRandom_GibGenerator",...) x2 -- gore chain not imported
 		Stop;

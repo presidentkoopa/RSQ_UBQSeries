@@ -345,7 +345,7 @@ class RS_WhiteArchEX : Actor   // CHP 14/14_WX:1 (CommonWhiteArchEX2)
 		LMWX A 0 A_playsound("rsplus/wvexsigt", 0, 255, 0, 0);
 		LMWX AAAA 0 A_SpawnItemEX("RS_OldTimeyMOT", 0, 0, 16, frandom(-2,2), frandom(-2,2), frandom(0,4), 0, SXF_NOCHECKPOSITION);
 		LMWX AA 10 Bright A_VileTarget("RS_TIMESTEALMOT");
-		LMWX A 0 radius_quake(180, 180, 0, 900, 0);
+		LMWX A 0 { RS_ComfortQuake.RadiusQuake(self, 180, 180, 0, 900, 0); }   // CH: radius_quake(180, 180, 0, 900, 0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		LMWX AAA 10 Bright A_VileTarget("RS_TIMESTEALMOT");
 		LMWX A 0 A_playsound("Wvile/scream", 0, 255, 0, 0);
 		LMWX QRSTUQRSTUQRSTU 4 Bright A_VileTarget("RS_TIMESTEALMOT");
@@ -428,7 +428,7 @@ class RS_WhiteArchEX : Actor   // CHP 14/14_WX:1 (CommonWhiteArchEX2)
 		TNT1 AAAAAA 0 A_SpawnitemEx("RS_EffectMOT", 4, 4, 80, 0, 0, 0, 0, SXF_NOCHECKPOSITION|SXF_SETMASTER);
 		TNT1 A 0 { RS_PlusEX.WVileTimeStop(self); }
 		TNT1 A 0 { RS_PlusEX.WVileTimerStop(self); }
-		LMWX A 0 radius_quake(180, 250, 0, 900, 0);
+		LMWX A 0 { RS_ComfortQuake.RadiusQuake(self, 180, 250, 0, 900, 0); }   // CH: radius_quake(180, 250, 0, 900, 0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		LMWX I 0 A_Playsound("rsplus/wvexdscr", 0, 255, 0, 0);
 		LMWX I 0 { bNOGRAVITY = true; }
 		LMWX I 12 Bright ThrustThingZ(0, 10, 0, 0);

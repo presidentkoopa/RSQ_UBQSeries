@@ -684,7 +684,7 @@ class RSQGN_Boom : Actor
 		if (!isBarrel) Shrapnel(zc);
 
 		// THE CHAIN'S KICK (chain.py KICK: from the third link up) -- the stock quake, short and small
-		if (isBarrel && depth >= 2 && RSQGN_Fx.Ctx("rsqgn_ctx_chain") && RSQGN_Fx.B("rsqgn_chain_kick", true))
+		if (isBarrel && depth >= 2 && RSQGN_Fx.Ctx("rsqgn_ctx_chain") && RSQGN_Fx.B("rsqgn_chain_kick", false))   // 2026-12-12 code read: off by default (CVARINFO), the fallback with it
 			A_QuakeEx(0, 0, depth >= 4 ? 2 : 1, depth >= 4 ? 7 : (depth == 3 ? 4 : 3), 0, 640, "", QF_SCALEDOWN);
 
 		// ---- THE LIGHT ----

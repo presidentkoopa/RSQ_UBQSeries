@@ -523,7 +523,7 @@ class RS_WhiteMindES : Actor   // CHP 16/16_W:1 (CommonWhiteMind2)
 		W5PD FFFFEEEE 2 A_SetAngle(45+angle);
 		Goto Check;
 	IAMEVERLASTING:
-		W5PD F 9 Bright Radius_Quake(180, 90, 0, 900, 0);
+		W5PD F 9 Bright { RS_ComfortQuake.RadiusQuake(self, 180, 90, 0, 900, 0); }   // CH: Radius_Quake(180, 90, 0, 900, 0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		W5PD E 12 Bright A_Playsound("rsplus/wmindrag", 0, 255, 0, 0);
 		W5PD F 3 Bright { user_everlasting = 1; }
 		W5PD E 3;   //A_Setuservar("user_camo",user_camo=0)

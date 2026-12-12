@@ -44,7 +44,7 @@ nosave int    rsqmb_lives         = 3;      // lives in all (3 = it dies on the 
 nosave float  rsqmb_invuln        = 5.0;    // seconds invulnerable after a lost life (the original's FIRE ring)
 nosave int    rsqmb_slow_depth    = -1;     // world speed % of the landing's slow motion when Landing At Slowest is off; -1 = RSQ_SlowMo's own (rsm_depth)
 nosave bool   rsqmb_bf_slowest    = true;   // Landing At Slowest (owner 11-09): the landing slow-mo at SlowMo's slowest (0.05), not Slow Depth
-nosave bool   rsqmb_bf_dark       = true;   // Landing In The Dark (owner 11-09): RSQ Glow In The Dark holds DarkDoomZ at DarkDoom Black through the landing
+nosave bool   rsqmb_bf_dark       = true;   // Landing In The Dark (owner 11-09): RSQ Glow In The Dark holds DarkDoomZ at DarkDoom Lite through the landing (Black until 2026-12-12: dim, not black, the comfort fix)
 nosave bool   rsqmb_bf_music      = true;   // Bossfight Music (2026-11-09): the owner's track over the fight (RSQ VisualRewards' scene music; its Scene Music row turns it off per player)
 nosave bool   rsqmb_score         = true;   // push awards to RSQ_Score
 server bool   rsqmb_tierup        = true;   // the Boss fight's colour step: a Boss won is one colour up, a Boss lost one down (tierup.zs; with Rank on, from Rank's colour). No menu row since 2026-11-24 (owner: "it seems pointless"): it is how Rank moves on a Boss, not a rule of its own

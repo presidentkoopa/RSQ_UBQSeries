@@ -1412,7 +1412,7 @@ class RS_WhiteFatNuke : Actor   // CH Fatsos.txt:3881
 		TNT1 A 0 A_Scream;
 		BFE1 AB 3 Bright;
 		BFE1 C 8 Bright A_Explode(random(80,155),326);
-		TNT1 A 0 Radius_Quake(15,15,0,40,0);
+		TNT1 A 0 { RS_ComfortQuake.RadiusQuake(self, 15, 15, 0, 40, 0); }   // CH: Radius_Quake(15,15,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BFE1 DEF 8 Bright;
 		Stop;
 	}
@@ -1487,7 +1487,7 @@ class RS_WhiteFatRB : Actor   // CH Fatsos.txt:3958
 		TNT1 A 0 A_Scream;
 		BFE1 AB 5 Bright;
 		BFE1 C 8 Bright A_Explode(random(50,125),252);
-		TNT1 A 0 Radius_Quake(15,15,0,40,0);
+		TNT1 A 0 { RS_ComfortQuake.RadiusQuake(self, 15, 15, 0, 40, 0); }   // CH: Radius_Quake(15,15,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BFE1 DEF 8 Bright;
 		Stop;
 	}
@@ -1518,7 +1518,7 @@ class RS_WhiteFatRB3 : Actor   // CH Fatsos.txt:3987
 		TNT1 A 0 A_Scream;
 		BFE1 AB 5 Bright;
 		BFE1 C 8 Bright A_Explode(random(30,95),128);
-		TNT1 A 0 Radius_Quake(9,9,0,30,0);
+		TNT1 A 0 { RS_ComfortQuake.RadiusQuake(self, 9, 9, 0, 30, 0); }   // CH: Radius_Quake(9,9,0,30,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BFE1 DEF 8 Bright;
 		Stop;
 	}

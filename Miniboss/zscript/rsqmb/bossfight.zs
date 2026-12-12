@@ -1192,6 +1192,7 @@ extend class RSQMB_Handler
 		// owner 2026-11-09: "we go to darkdoomz blackest setting and our slowest slomo so the player can find the miniboss":
 		// Landing At Slowest asks SlowMo for its slowest (0.05); Landing In The Dark asks RSQ Glow In The Dark to hold DarkDoomZ
 		// at DarkDoom Black for the landing ("event.dark", by name; GITD then breathes the miniboss's colour for the fight)
+		// 2026-12-12 code read: GITD holds DarkDoom Lite now, not Black (comfort fix: the landing dims, never goes black; react.zs DropDark)
 		double landDepth = CI('rsqmb_bf_slowest', 1) ? 0.05 : depthPct / 100.0;
 		if (!quiet && smSvc && slowMs > 0 && smSvc.GetInt("start.bossfight", "bossfight", slowMs, landDepth) < 0)
 			smSvc.GetInt("start", "bossfight", slowMs, landDepth);

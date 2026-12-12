@@ -255,7 +255,16 @@ extend class RSQGO_Manager
 		let d = data;
 		if (!from || c < 0 || c >= d.cName.Size()) return;
 		if (d.cSawSound[c] != "") S_StartSoundAt(from.pos, d.cSawSound[c], CHAN_BODY);
-		if (d.cQuake0[c] > 0) from.A_Quake(d.cQuake0[c], d.cQuake1[c], d.cQuake2[c] * 64, d.cQuake3[c] * 64, "world/quake");
+		// 2026-12-12 code read (owner-approved comfort fix, design/COMFORT_DEFAULTS.md section 1): BD's plain A_Quake here was a
+		// random jiggle, a view shake for any player who raised r_quakeintensity (QuestZDoom keeps it 0 for VR, but it is
+		// the player's setting). Now the series' rumble route: a QF_WAVE quake with mult 17.5 (never negative), both
+		// hands, its amplitude 0.6 / 3.2 (0.6 at the controller on a default vr_quake_haptic_level; at most ~0.75 unit of
+		// view offset with the engine shake raised). Same length, reach and sound; no damage radius (BD's saw has none).
+		if (d.cQuake0[c] > 0)
+		{
+			double qa = 0.6 / 3.2;
+			from.A_QuakeEx(qa, qa, 0, max(2, d.cQuake1[c]), 0, d.cQuake3[c] * 64, "world/quake", QF_WAVE, 17.5, 17.5, 1);
+		}
 	}
 
 	// ================================================================ one card (a drop, a mist, a spawner, a checker)

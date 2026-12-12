@@ -85,7 +85,7 @@ class RS_BlackCybieEX : Actor   // CHP 17/17_KX:1 (CommonBlackCybieEX2)
 		Loop;
 	Reposition:
 		HSMI O 0 { bNOPAIN = true; }
-		HSMI O 6 Radius_Quake(6, 100, 2, 64, 8);
+		HSMI O 6 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 2, 64, 8); }   // CH: Radius_Quake(6, 100, 2, 64, 8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		HSMD A 0 A_SetInvulnerable;
 		HSMD A 0 A_GivetoChildren("RS_GoAway", 1);
 		HSMI O 1 A_SetTranslucent(0.5);
@@ -102,7 +102,7 @@ class RS_BlackCybieEX : Actor   // CHP 17/17_KX:1 (CommonBlackCybieEX2)
 		HSMI O 0 A_SetFloatspeed(20);
 		HSMI O 0 A_Setspeed(20);
 		HSMI O 1 A_SetTranslucent(0.1);
-		HSMI O 1 Radius_Quake(6, 100, 2, 64, 8);
+		HSMI O 1 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 2, 64, 8); }   // CH: Radius_Quake(6, 100, 2, 64, 8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		HSMI O 1 A_SetTranslucent(0.3);
 		HSMI O 1 A_SetTranslucent(0.5);
 		HSMI O 1 A_SetTranslucent(0.7);
@@ -121,7 +121,7 @@ class RS_BlackCybieEX : Actor   // CHP 17/17_KX:1 (CommonBlackCybieEX2)
 		HSMI M 3 A_FaceTarget;
 		HSMI N 3 A_CustomMeleeAttack(random(100,250), "monster/hamhit");
 		HSMI N 0 A_SetReflectiveInvulnerable;
-		HSMI N 0 Radius_Quake(40, 60, 0, 40, 0);
+		HSMI N 0 { RS_ComfortQuake.RadiusQuake(self, 40, 60, 0, 40, 0); }   // CH: Radius_Quake(40, 60, 0, 40, 0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		HSMI N 0 A_CustomMissile("RS_PentaLine1", 0, 0, -72, 2);
 		HSMI N 0 A_CustomMissile("RS_PentaLine1", 0, 0, -144, 2);
 		HSMI N 0 A_CustomMissile("RS_PentaLine1", 0, 0, -216, 2);
@@ -374,7 +374,7 @@ class RS_BlackCybieEX : Actor   // CHP 17/17_KX:1 (CommonBlackCybieEX2)
 		HSMI M 0 A_Playsound("monster/hamswg");
 		HSMI MN 3 A_FaceTarget;
 		HSMI N 0 A_SetReflectiveInvulnerable;
-		HSMI N 0 Radius_Quake(40, 60, 0, 40, 0);
+		HSMI N 0 { RS_ComfortQuake.RadiusQuake(self, 40, 60, 0, 40, 0); }   // CH: Radius_Quake(40, 60, 0, 40, 0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		HSMI N 0 A_CustomMissile("RS_PentaHealCybEX", 0, 0, -72, 2);
 		HSMI N 0 A_CustomMissile("RS_PentaHealCybEX", 0, 0, -144, 2);
 		HSMI N 0 A_CustomMissile("RS_PentaHealCybEX", 0, 0, -216, 2);

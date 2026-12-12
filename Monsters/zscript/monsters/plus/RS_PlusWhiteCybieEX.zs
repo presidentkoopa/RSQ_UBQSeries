@@ -103,7 +103,7 @@ class RS_WhiteCybieEX : Actor   // CHP 17/17_WX:1 (CommonWhiteCybieEX2)
 	Reposition:
 		TNT1 A 0 A_jumpif(user_phase>=2, "Reposition2");
 		MMDG O 0 { bNOPAIN = true; }
-		MMDG E 12 Radius_Quake(6, 100, 0, 64, 8);
+		MMDG E 12 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 0, 64, 8); }   // CH: Radius_Quake(6, 100, 0, 64, 8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		TNT1 A 0 A_GivetoChildren("RS_GoAway", 1);
 		MMDG E 1 A_SetTranslucent(0.5);
 		MMDG E 1 A_SetTranslucent(0.3);
@@ -123,7 +123,7 @@ class RS_WhiteCybieEX : Actor   // CHP 17/17_WX:1 (CommonWhiteCybieEX2)
 		MMDG O 0 A_SetFloatspeed(24);
 		MMDG O 0 A_Setspeed(24);
 		MMDG E 1 A_SetTranslucent(0.1);
-		MMDG E 1 Radius_Quake(6, 100, 0, 64, 8);
+		MMDG E 1 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 0, 64, 8); }   // CH: Radius_Quake(6, 100, 0, 64, 8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		MMDG E 1 A_SetTranslucent(0.3);
 		MMDG E 1 A_SetTranslucent(0.5);
 		MMDG E 1 A_SetTranslucent(0.7);
@@ -135,7 +135,7 @@ class RS_WhiteCybieEX : Actor   // CHP 17/17_WX:1 (CommonWhiteCybieEX2)
 		Goto See;
 	Reposition2:
 		MMDG O 0 { bNOPAIN = true; }
-		MMDG E 12 Radius_Quake(6, 100, 0, 64, 8);
+		MMDG E 12 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 0, 64, 8); }   // CH: Radius_Quake(6, 100, 0, 64, 8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		TNT1 A 0 A_GivetoChildren("RS_GoAway", 1);
 		MMDG E 1 A_SetTranslucent(0.5, 1);
 		MMDG E 1 A_SetTranslucent(0.3, 1);
@@ -155,7 +155,7 @@ class RS_WhiteCybieEX : Actor   // CHP 17/17_WX:1 (CommonWhiteCybieEX2)
 		MMDG O 0 A_SetFloatspeed(24);
 		MMDG O 0 A_Setspeed(24);
 		MMDG E 1 A_SetTranslucent(0.1, 1);
-		MMDG E 1 Radius_Quake(6, 100, 0, 64, 8);
+		MMDG E 1 { RS_ComfortQuake.RadiusQuake(self, 6, 100, 0, 64, 8); }   // CH: Radius_Quake(6, 100, 0, 64, 8); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		MMDG E 1 A_SetTranslucent(0.3, 1);
 		MMDG E 1 A_SetTranslucent(0.5, 1);
 		MMDG E 1 A_SetTranslucent(0.7, 1);
@@ -186,7 +186,7 @@ class RS_WhiteCybieEX : Actor   // CHP 17/17_WX:1 (CommonWhiteCybieEX2)
 		MMDG G 8 Bright A_facetarget;
 		MMDG I 5 Bright A_facetarget;
 		MMDG EIEGGIEGIGEIG 3 Bright A_facetarget;
-		MMDG E 3 Radius_Quake(15, 15, 0, 40, 0);
+		MMDG E 3 { RS_ComfortQuake.RadiusQuake(self, 15, 15, 0, 40, 0); }   // CH: Radius_Quake(15, 15, 0, 40, 0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		MMDG E 8 Bright { user_phase = 3; }
 		Goto Reposition;
 	FatalBarons:

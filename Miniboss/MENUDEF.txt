@@ -172,7 +172,7 @@ OptionMenu "RSQMB_Test"
 	Slider "Landing Slow Motion (s)", "rsqmb_bf_slow", 0, 5, 0.5, 1
 	// tip: The landing's slow motion runs at the slowest speed, not Slow Depth.
 	Option "Landing At Slowest", "rsqmb_bf_slowest", "OnOff"
-	// tip: The world goes dark through the landing.
+	// tip: The world dims (DarkDoom Lite) through the landing.
 	Option "Landing In The Dark", "rsqmb_bf_dark", "OnOff"
 	// tip: World speed of the landing's slow motion when Landing At Slowest is off.
 	RSQMBDepthSlider "Slow Depth", "rsqmb_slow_depth", 0, 90, 5, 0, "SlowMo's"

@@ -11,7 +11,7 @@
 //   Gun Bonsai    its own netevent "bonsai-level-up" (args 1, level) -> the same wave, when the VR patch is absent
 //                 (plain Gun Bonsai 0.10.6: sent when a weapon's XP bar fills, MODDING.md "Netevents emitted")
 //   DarkDoomZ     (built in) ddz_postgain (read, lowered, put back)  -> the map darkens while a miniboss lives;
-//                 ddz_mode held at DarkDoom Black for service event.dark (RSQ Miniboss's landing)
+//                 ddz_mode held at DarkDoom Lite for service event.dark (RSQ Miniboss's landing; Black until 2026-12-12)
 
 extend class RSQGD_Handler
 {
@@ -51,8 +51,15 @@ extend class RSQGD_Handler
 	// is the whole game's). It shares ddz_mode with RSQ SlowMo's DOWN: a DOWN already on is black already, so the hold
 	// doesn't start; a DOWN that starts inside it asks "ddz.original" and keeps the player's own mode, not ours; at the
 	// end, a DOWN still on is left to put it back.
+	// 2026-12-12 code read (owner-approved comfort fix, design/COMFORT_DEFAULTS.md section 1): the hold was DarkDoom Black
+	// (mode 12, every sector's light -256: the whole view black) for the ~4.5 s landing at 5% time -- the biggest
+	// brightness jump in the series, in a headset. It holds DarkDoom Lite now (mode 10, light -96): the map DIMS hard for
+	// the landing (the Boss's glow and the markers still carry it) but nothing goes black. A player whose own mode is
+	// already a DarkDoom one (Lite, Classic, Black) keeps it: the landing never brightens his map. RSQ Miniboss's
+	// "Landing In The Dark" still switches it.
 	void DropDark()
 	{
+		int dropMode = 10;   // DarkDoom Lite
 		let m = CVar.FindCVar("ddz_mode");
 		if (!m) return;
 		bool want = !multiplayer && darkUntil > Level.maptime;
@@ -61,10 +68,10 @@ extend class RSQGD_Handler
 			if (AnyDown()) { darkUntil = 0; return; }
 			ddzModeSaved = m.GetInt();
 			ddzModeHeld = true;
-			if (ddzModeSaved != 12) m.SetInt(12);
+			if (ddzModeSaved < dropMode || ddzModeSaved > 12) m.SetInt(dropMode);
 			let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
 			if (ds) ds.SetInt(ddzModeSaved);
-			if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] drop darkness: DarkDoomZ mode %d kept, DarkDoom Black", ddzModeSaved);
+			if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] drop darkness: DarkDoomZ mode %d kept, DarkDoom Lite (or his own DarkDoom mode)", ddzModeSaved);
 		}
 		else if (!want && ddzModeHeld)
 		{
