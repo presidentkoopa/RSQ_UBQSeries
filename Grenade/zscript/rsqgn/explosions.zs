@@ -198,15 +198,25 @@ class RSQGN_CeilFit play
 		if (!a || a.bFlatSprite || a.bWallSprite || sy <= 0 || Mode() <= 0) return p.z, sy;
 		let sec = a.Level.PointInSector(p.xy);
 		if (!sec || sec.GetTexture(Sector.ceiling) == skyflatnum) return p.z, sy;
+		// 2026-12-12 code read (performance): every fitted actor -- ours every tic, up to 600 barrel layers, and every
+		// watched one of other mods' -- read its frame's size and offset from the texture manager (three engine calls) and
+		// its ceiling with GetZAt (a second sector lookup) before the cheap "under it already" exit, nearly always to the
+		// same answer. Now the frame's extent is kept per sprite and frame (it is fixed per frame: rotation 0 is always
+		// read), and in a plain sector (no 3D floors, no linked portal: RSQGN_CeilWatch.Plain, looked at once a sector)
+		// the ceiling and floor are read from the sector's own planes at the point -- what GetZAt answers there. The
+		// answers are the same; a 3D-floor or portal sector still asks GetZAt.
+		let w = RSQGN_CeilWatch.Get();
 		bool ok; double up, h;
-		[ok, up, h] = Extent(a);
+		if (w) { [ok, up, h] = w.ExtentOf(a); }
+		else { [ok, up, h] = Extent(a); }
 		if (!ok) return p.z, sy;
-		double ceil = a.GetZAt(p.x, p.y, 0, GZF_ABSOLUTEPOS | GZF_CEILING) - MARGIN;
+		bool plain = w && w.Plain(sec);
+		double ceil = (plain ? sec.ceilingplane.ZatPoint(p.xy) : a.GetZAt(p.x, p.y, 0, GZF_ABSOLUTEPOS | GZF_CEILING)) - MARGIN;
 		double z = p.z;
 		if (z + up * sy <= ceil) return z, sy;              // under it already: as drawn
 		// the floor only once the frame reaches the ceiling (performance, 2026-11-27: read before the line above, it was a
 		// second engine call on every fitted actor every tic, nearly always under the ceiling and unused; GetZAt changes nothing)
-		double flr = a.GetZAt(p.x, p.y, 0, GZF_ABSOLUTEPOS);
+		double flr = plain ? sec.floorplane.ZatPoint(p.xy) : a.GetZAt(p.x, p.y, 0, GZF_ABSOLUTEPOS);
 		double room = ceil - flr;
 		if (room <= 1) return z, sy;
 		if (h * sy > room) sy = room / h;                  // lower than the art: scaled down to the room's height (callers scale x alike)
@@ -244,8 +254,61 @@ class RSQGN_CeilFit play
 class RSQGN_CeilWatch : EventHandler
 {
 	const CAP = 512;
+	const TINY = 40.0;     // art that never reaches this far above its origin, nor is this tall, at its class's scale: not watched
 	Array<Actor> who;
 	Array<double> base, fitted;
+
+	static RSQGN_CeilWatch Get() { return RSQGN_CeilWatch(RSQGN_CvKeep.Handler("RSQGN_CeilWatch")); }
+
+	// RSQGN_CeilFit.Extent, kept per sprite and frame (2026-12-12 code read, performance: see RSQGN_CeilFit.Fit)
+	private transient Map<int, double> extUp, extH;     // extH 0: no frame to read
+	bool, double, double ExtentOf(Actor a)
+	{
+		if (a.bInvisible) return false, 0, 0;
+		if (!a.CurState && !a.SpawnState) return false, 0, 0;
+		int key = a.sprite * 256 + a.frame;
+		bool got; double up, h;
+		[h, got] = extH.CheckValue(key);
+		if (got) { up = extUp.Get(key); return h > 0, up, h; }
+		bool ok;
+		[ok, up, h] = RSQGN_CeilFit.Extent(a);
+		if (!ok) { up = 0; h = 0; }
+		extUp.Insert(key, up); extH.Insert(key, h);
+		return ok, up, h;
+	}
+
+	// TINY DECORATION (2026-12-12 code read, performance): the word list matches the small puffs every shot spawns (RSQ
+	// Gore's hitpuff and casing smoke, Brutal Doom's smoke and flares); they filled the 512 slots in a fight and were
+	// fitted every tic for art that can hardly reach a ceiling. A class whose spawn frames (the first 16 states), at
+	// its default scale, reach under TINY above its origin and are under TINY tall is not watched. Read once a class.
+	// A frame the engine cannot read (TNT1, or art picked in code) counts as not tiny: it is watched as before.
+	static bool Tiny(Actor t)
+	{
+		let d = GetDefaultByType(t.GetClass());
+		State st = d.SpawnState;
+		double sy = abs(d.scale.y);
+		double top = 0, tall = 0;
+		bool any = false;
+		for (int n = 0; st && n < 16; n++)
+		{
+			TextureID tex; bool flip; Vector2 sc;
+			[tex, flip, sc] = st.GetSpriteTexture(0);
+			if (!tex.IsValid()) return false;
+			Vector2 sz = TexMan.GetScaledSize(tex);
+			Vector2 of = TexMan.GetScaledOffset(tex);
+			top = max(top, of.y * sy); tall = max(tall, sz.y * sy);
+			any = true;
+			if (st.NextState == st) break;
+			st = st.NextState;
+		}
+		return any && top < TINY && tall < TINY;
+	}
+
+	// ONLY DECORATION IS MOVED (2026-12-12 code read): a watched projectile (another mod's "fireball", "flame" or "blast"
+	// in flight) was pushed down with SetZ, which changed where it flew and what it hit -- against "nothing here touches
+	// gameplay". A thing still flying (missile), solid or shootable is not fitted; an exploded missile (the engine takes
+	// its missile flag off as it explodes) is fitted from then on, so its explosion art stays under the ceiling.
+	static bool Decor(Actor a) { return !a.bMissile && !a.bSolid && !a.bShootable; }
 
 	static bool Looks(Actor a)
 	{
@@ -272,12 +335,11 @@ class RSQGN_CeilWatch : EventHandler
 		if (t.player || t.bIsMonster || t is "Inventory" || t.bFlatSprite || t.bWallSprite) return;
 		Name cn = t.GetClassName();
 		int known = looksBy.Get(cn);
-		if (known == 0) { known = Looks(t) ? 1 : 2; looksBy.Insert(cn, known); }
+		if (known == 0) { known = (Looks(t) && !Tiny(t)) ? 1 : 2; looksBy.Insert(cn, known); }
 		if (known != 1) return;
 		Sync();
 		who.Push(e.Thing); base.Push(e.Thing.scale.y); fitted.Push(e.Thing.scale.y); PushKey();
-		Fit(who.Size() - 1);
-		Keep(who.Size() - 1);
+		if (Decor(t)) { Fit(who.Size() - 1); Keep(who.Size() - 1); }
 	}
 
 	// ONLY WHAT CHANGED IS REFITTED (owner's pick 2026-11-27, performance decision #4): every watched actor -- up to CAP
@@ -321,7 +383,7 @@ class RSQGN_CeilWatch : EventHandler
 	}
 
 	// a sector whose ceiling and floor at a point are its own planes (no 3D floors, no linked portal): looked at once
-	private bool Plain(Sector s)
+	bool Plain(Sector s)
 	{
 		if (secKind.Size() != level.Sectors.Size()) { secKind.Clear(); for (int i = 0; i < level.Sectors.Size(); i++) secKind.Push(0); }
 		int n = s.Index();
@@ -381,7 +443,7 @@ class RSQGN_CeilWatch : EventHandler
 		{
 			let a = who[i];
 			if (!a || a.bDestroyed || !on) { Drop(i); continue; }
-			if (!a.IsFrozen() && !Same(i)) { Fit(i); Keep(i); }   // unchanged since its last fit: the same answer, skipped
+			if (!a.IsFrozen() && Decor(a) && !Same(i)) { Fit(i); Keep(i); }   // unchanged since its last fit: the same answer, skipped
 		}
 	}
 }

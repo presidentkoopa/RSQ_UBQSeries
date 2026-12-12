@@ -215,6 +215,11 @@ class RSQGN_Handler : EventHandler
 		if (!a || !a.bMissile || a is "RSQGN_Thrown" || a is "RSQGN_Bomblet") return;
 		if (actTic != level.maptime + 1) { actTic = level.maptime + 1; actNow = Active(); }
 		if (!actNow) return;
+		// 2026-12-12 code read (performance): every missile in the game was listed (BD's and RSQ Gore's blood, casings and
+		// casing smoke among them), then copied and pruned every tic, though the list is only read while a thrown grenade
+		// exists. Now one is listed only while a grenade is out or about to be (Watching: thrown, pin out, or a quick
+		// throw queued), so a missile fired as the throw begins is still there to shoot it.
+		if (!Watching()) return;
 		missiles.Push(a);
 		missLX.Push(a.pos.x); missLY.Push(a.pos.y); missLZ.Push(a.pos.z);
 	}
@@ -249,6 +254,20 @@ class RSQGN_Handler : EventHandler
 	}
 
 	static RSQGN_Handler Get() { return RSQGN_Handler(RSQGN_CvKeep.Handler("RSQGN_Handler")); }
+
+	// a grenade out or about to be (2026-12-12 code read): a thrown one, a pin out in a hand, or a quick throw queued
+	bool Watching()
+	{
+		if (AnyThrown()) return true;
+		for (int n = 0; n < MAXPLAYERS; n++) if (armed[n] || quickAt[n] > 0) return true;
+		return false;
+	}
+	// a pin out in any hand (WorldTick's stand-down return)
+	bool AnyArmed()
+	{
+		for (int n = 0; n < MAXPLAYERS; n++) if (armed[n]) return true;
+		return false;
+	}
 
 	// Brutal Doom VR Reloaded is loaded (its own grenade stands down while Replace BD Grenade, rsqgn_replace_bd, is on: the
 	// default since 11-16; with it off its grenade does everything and this pack does nothing: Active)
@@ -390,23 +409,35 @@ class RSQGN_Handler : EventHandler
 	override void WorldTick()
 	{
 		MenuRefresh();
-		if (!Live()) return;
+		// 2026-12-12 code read: standing down for BD22 VR, Live() is only "a grenade in a hand"; switching away with the
+		// pin out made HandOf -1 that very tic, so this returned before the loop below could drop the lit grenade at the
+		// feet -- armed and the spoon stayed set with an old cook tic, and the grenade went off in the hand the next time
+		// it was selected. A pin still out keeps the tic running until that loop has dropped it or put the pin back.
+		if (!Live() && !AnyArmed()) return;
 		// SHOOT THROWN GRENADES, projectiles: at the end of the tic every thing has moved, so each grenade's path this tic
 		// (Prev to Pos) is tested against each missile's (RSQGN_Thrown.ShotByMissile, swept)
 		{
 			bool open = missiles.Size() > 0 && RSQGN_Slow.CanShoot();
-			if (AnyThrown())	// none in the world: the walk below finds nothing (performance, 2026-11-27)
+			// 2026-12-12 code read (performance): the grenades are the list AnyThrown keeps (every RSQGN_Thrown, in the
+			// order they were spawned: the engine's thinker order), not a walk of every thinker each tic a grenade is out
+			if (AnyThrown())	// none in the world: nothing to test (performance, 2026-11-27)
 			{
-				let ti = ThinkerIterator.Create("RSQGN_Thrown");
-				RSQGN_Thrown tg;
-				while (tg = RSQGN_Thrown(ti.Next()))
+				for (int j = 0; j < thrownLive.Size(); j++)
 				{
+					let tg = thrownLive[j];
+					if (!tg || tg.bDestroyed) continue;
 					if (!tg.lastSet) { tg.lastPos = tg.pos; tg.lastSet = true; }
 					if (open && !tg.boomed && tg.age >= RSQGN_Thrown.SHOT_GRACE) tg.ShotByMissile();
 					tg.lastPos = tg.pos;
 				}
 			}
-			for (int i = 0; i < missiles.Size(); i++) if (missiles[i]) { missLX[i] = missiles[i].pos.x; missLY[i] = missiles[i].pos.y; missLZ[i] = missiles[i].pos.z; }
+			// (2026-12-12 code read: the copy and the prune only while a grenade is out or about to be; at other times the
+			// list is emptied, so no missile keeps a stale "a tic ago" for a later grenade's swept test)
+			if (Watching())
+			{
+				for (int i = 0; i < missiles.Size(); i++) if (missiles[i]) { missLX[i] = missiles[i].pos.x; missLY[i] = missiles[i].pos.y; missLZ[i] = missiles[i].pos.z; }
+			}
+			else if (missiles.Size()) { missiles.Clear(); missLX.Clear(); missLY.Clear(); missLZ.Clear(); }
 		}
 		PruneMissiles();	// after the test: a missile that burst in this tic's movement still had its path tested
 		if (Active()) QuickTick();
@@ -545,13 +576,14 @@ class RSQGN_Handler : EventHandler
 		}
 		RSQGN_Thrown g;
 		int seen = 0;
-		// none in the world: the walk finds nothing and `seen` stays 0 (performance, 2026-11-27: this ran for every pellet)
-		ThinkerIterator it = null;
-		if (AnyThrown()) it = ThinkerIterator.Create("RSQGN_Thrown");
-		while (it)
+		// none in the world: nothing to test and `seen` stays 0 (performance, 2026-11-27: this ran for every pellet)
+		// (2026-12-12 code read, performance: AnyThrown's list, in spawn order, not a walk of every thinker a pellet --
+		// a super shotgun blast was 20 full walks in one tic)
+		int gn = AnyThrown() ? thrownLive.Size() : 0;
+		for (int gi = 0; gi < gn; gi++)
 		{
-			g = RSQGN_Thrown(it.Next());
-			if (!g) break;
+			g = thrownLive[gi];
+			if (!g || g.bDestroyed) continue;
 			if (g.boomed) continue;
 			seen++;
 			if (!open && (g.target != pmo || g.pos.z <= g.floorz + 2)) continue;	// the Skeet node alone: yours, in the air
@@ -726,6 +758,10 @@ class RSQGN_Handler : EventHandler
 	void QuickThrow(PlayerPawn pmo, int n)
 	{
 		if (pmo.CountInv("RSQGN_Ammo") <= 0) return;
+		// 2026-12-12 code read: the pin was checked only at the press; a ring pulled in the 17 tics before the quick
+		// grenade left let it take the last grenade, and the armed one in the hand was then thrown free (Throw spawns
+		// it whatever is left). The grenade in the hand owns one: with no other, the quick throw is called off.
+		if (armed[n] && pmo.CountInv("RSQGN_Ammo") <= 1) return;
 		pmo.A_ThrowGrenade("RSQGN_Thrown", 5, 45, 5, false);
 		// the grenade it just threw: the newest of ours with this thrower and no serial yet
 		RSQGN_Thrown g = null;

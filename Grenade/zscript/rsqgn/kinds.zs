@@ -402,15 +402,34 @@ class RSQGN_Smoke : Actor
 		// BLIND FOR AS LONG AS IT IS IN THE SMOKE (owner 2026-11-27, rig check round 2 Grenade #24): the targets were cleared
 		// only on the puffs' pass, every 17 tics, and a monster in the cloud saw you again within 1-3 tics and kept attacking.
 		// Now every world tic; the touch (Gun Bonsai's "smoke") stays on the puffs' pass.
-		let it = BlockThingsIterator.Create(self, REACH);
-		while (it.Next())
+		// 2026-12-12 code read: the 1536-unit blockmap box (3072 x 3072, every corpse, gib and pickup in it) was walked
+		// every world tic for the cloud's whole life -- a full-arena sweep a tic per cloud. Now the box is walked on the
+		// puffs' pass only (and on the cloud's first tic, and after a load), keeping the live monsters it holds; the tics
+		// between test just those, so a monster in the smoke is still blinded every tic. A monster that comes into the
+		// 1536 reach between passes is picked up at the next (17 tics at most; none walks from past the reach into the
+		// cloud that fast).
+		if (puffs || !smokeSwept)
 		{
-			let t = it.thing;
-			if (!t || !t.bIsMonster || t.health <= 0 || !t.target) continue;
+			smokeSwept = true;
+			smokeNear.Clear();
+			let it = BlockThingsIterator.Create(self, REACH);
+			while (it.Next())
+			{
+				let t = it.thing;
+				if (t && t.bIsMonster && t.health > 0) smokeNear.Push(t);    // with a target or not: it may take one before the next pass
+			}
+		}
+		for (int i = smokeNear.Size() - 1; i >= 0; i--)
+		{
+			let t = smokeNear[i];
+			if (!t || t.health <= 0) { smokeNear.Delete(i); continue; }
+			if (!t.target) continue;
 			if (Blinds(t)) { RSQGN_Kind.LoseTarget(t); if (puffs) RSQGN_Upg.Touch("smoke", target, t); }
 		}
 		return true;
 	}
+	transient Array<Actor> smokeNear;	// the live monsters in REACH at the last sweep (transient: swept again after a load)
+	transient bool smokeSwept;
 	// inside the cloud, or its line to its target passes through it (across the ground)
 	bool Blinds(Actor t)
 	{
@@ -466,6 +485,7 @@ class RSQGN_Charmed : RSQGN_Turned
 	bool wasFriendly;
 	int wasFriendPlayer;
 	bool turned;
+	bool uncounted;		// taken off level.total_monsters at Turn (put back at Undo)
 	override void Turn(Actor by, int tics)
 	{
 		Super.Turn(by, tics);
@@ -473,6 +493,12 @@ class RSQGN_Charmed : RSQGN_Turned
 		turned = true;
 		wasFriendly = owner.bFriendly;
 		wasFriendPlayer = owner.FriendPlayer;
+		// 2026-12-12 code read: setting bFriendly straight left the map's monster total counting it, and a monster that
+		// dies friendly is never counted as a kill (CountsAsKill: COUNTKILL and not FRIENDLY) -- kill % stuck short of
+		// 100 for every charmed monster that died. Taken off the total here as A_SetFriendly does, and put back (with
+		// its kill, if it died) in Undo.
+		uncounted = owner.CountsAsKill() && owner.health > 0;
+		if (uncounted) level.total_monsters--;
 		owner.bFriendly = true;
 		owner.FriendPlayer = byPn + 1;
 		RSQGN_Kind.LoseTarget(owner);
@@ -487,6 +513,13 @@ class RSQGN_Charmed : RSQGN_Turned
 		if (!owner) return;
 		owner.bFriendly = wasFriendly;
 		owner.FriendPlayer = wasFriendPlayer;
+		if (uncounted)
+		{
+			uncounted = false;
+			level.total_monsters++;
+			// died while charmed: the kill its death did not count (as Die counts one in single player: player 1's)
+			if (owner.health <= 0) { level.killed_monsters++; if (!multiplayer) players[0].killcount++; }
+		}
 		RSQGN_Kind.LoseTarget(owner);
 	}
 }
