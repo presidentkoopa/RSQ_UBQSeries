@@ -178,6 +178,10 @@ class RSQML_Headlock : StaticEventHandler
 		if (!pmo || pmo.health <= 0 || pmo.PlayerNumber() != consoleplayer) return false;
 		if (gripDown[consoleplayer]) return true;
 		if (RigBusy(pmo)) return false;     // holsters first
+		// 2026-12-12: an off hand on a door face is the door lift's grip (door.zs, moved here from Distance Grab, whose
+		// "near.dist" used to answer -2 for it)
+		let door = RSQML_Door.Get();
+		if (door && (door.WantsGrip(1) || door.Holding(1))) return false;
 		Actor m; double dm;
 		[m, dm] = FindMonster(pmo);
 		if (!m) return false;

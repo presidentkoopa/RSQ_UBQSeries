@@ -8,7 +8,7 @@
 // something continues the colour it was already showing instead of starting a
 // new one. The flash changes what it is DOING, not what it IS.
 //
-// REGISTERED AFTER EVERY DECIDER (only the Laser, Door and Near come after it), so it draws what this tic decided
+// REGISTERED AFTER EVERY DECIDER (only the Laser, the palm switch and Near come after it), so it draws what this tic decided
 // rather than last tic's.
 // Measurement first, decisions second, drawing last -- see MAPINFO.
 //

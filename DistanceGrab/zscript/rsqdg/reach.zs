@@ -153,8 +153,8 @@ class RSQDG_Reach
 	// carry, throw or weapon change between two askers changes one of those, so the next asker works it out afresh
 	// exactly as before. What is NOT in the key cannot change between our handlers inside a tic: the cvars, the
 	// pose fields (the renderer writes them between tics) and the rig's "rig.busy"
-	// (each written only in its own mod's WorldTick or net events; the door it asks us about moves only in
-	// RSQDG_Door, which ticks after the last asker). A saber's "saber.lit" never changes the answer (both ways "").
+	// (each written only in its own mod's WorldTick or net events; the door it asks about is RSQ Melee's since
+	// 2026-12-12, RSQML_Door, which changes a hand's hold in its own WorldTick). A saber's "saber.lit" never changes the answer (both ways "").
 	// Every side effect a repeat would have had is a no-op: the clocks are in the key, so a repeat writes them the
 	// values they already hold, and Punching measures once a tic by its own stamp.
 	static play String BusyWhy(PlayerInfo p, int hand)

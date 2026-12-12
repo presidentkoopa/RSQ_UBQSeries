@@ -117,7 +117,7 @@ class RSPROBE_H : EventHandler
 			for (int i = 0; i < Level.Lines.Size(); i++)
 			{
 				Line l = Level.Lines[i];
-				if (!l.backsector || !GNRCB_DG_Door.IsDoorSpecial(l.special) || l.args[0] != 0) continue;
+				if (!l.backsector || !(l.special == 11 || l.special == 12 || l.special == 13 || l.special == 202) || l.args[0] != 0) continue;
 				double d = (mo.pos.xy - (l.v1.p + l.delta * 0.5)).Length();
 				if (d < bd) { bd = d; best = l; }
 			}

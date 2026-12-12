@@ -68,7 +68,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze a grip in the ammo pouch, beside the buckle on the off hand's side | Nothing from the rig. The pouch eases up to 3.5 cm toward the off hand as it comes near | Brutal Doom 22 VR Reloaded; Ammo Pouch: On (default), Pouch Reaches Out: On (default) |
 | Squeeze the main grip at the keyring, hold it, and touch the keys to a locked door | The keys are in that hand while the grip is held. The door is used through the game's own lock check: it opens if you have the key | Keys Open Doors: On (default Off); a key carried |
 | Hold the off grip at the keyring, bring the keys within 25 cm of a locked door and press the off hand's fire | The door is used the same way. The off hand's weapon does not fire while it holds the keys | Keys Open Doors: On (default Off) |
-| Holding the keys in the off hand at a locked door, hold the off hand's alt fire and raise the hand 12 cm | The door is used. With RSQ Distance Grab the door lifts with your hand instead | Keys Open Doors: On (default Off) |
+| Holding the keys in the off hand at a locked door, hold the off hand's alt fire and raise the hand 12 cm | The door is used. With RSQ Melee the door lifts with your hand instead | Keys Open Doors: On (default Off) |
 | Press a grip with that hand swinging at 2.2 metres a second or more (the series' one throw: its fastest 2 tics of the last 8), outside every place | The gun in that hand is thrown at 3 times the hand's speed less a little for its weight (at most 30 m/s), along the arm bent a little toward where the hand points, no steeper than 40 degrees, your own movement added, falling at 0.35 of Doom's gravity; a monster you can see within 12 degrees of the throw turns its heading. It lands as a pickup. Its holster is freed, and the hand goes to its fist | Throw Guns: On (default Off); main grip: Secondary Button Mappings Off (engine) |
 | Press Use with the main hand swinging that fast, outside every place | The main hand's gun is thrown the same way | Throw Guns: On and Throw With Use: On (both default Off) |
 | Hit a monster with a thrown gun within 2 seconds of the throw | It is hurt by the gun's size and speed (1 to 60), flinches, freezes for 3 tics and is shoved. The gun drops off it | Throw Guns: On (default Off); Thrown Guns Hurt: On (default) |
@@ -296,7 +296,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | RSQ Miniboss | Killing a miniboss gives one cigarette (Boss Kill Cigarette). A Bossfight ready to call takes the watch check and Use press, so the gun does not move |
 | RSQ Gun Bonsai VR | Smoker: 2 more seconds of slow time a level, and nothing hurts you during it. Chain Smoker: one more cigarette in the pack a level. Gun Toss: a thrown gun hits 1.5, 2 or 2.5 times as hard and freezes 10 tics longer a level. Boomerang Gun: a thrown gun keeps its holster and, after it hits, flies back into it (level 2: into your main hand) |
 | RSQ Gun Cards | Its watch check reader is asked before the rig's own |
-| RSQ Distance Grab | A hand lifting one of its doors counts as busy. The keys in the off hand lift a locked door through it |
+| RSQ Melee (doors) | A hand lifting one of its doors counts as busy. The keys in the off hand lift a locked door through it |
 | RSQ VisualRewards | With Messages on, the rig's short messages show as its toasts |
 | A pack with a service named RSQTR_NadeService | The grenade spot hands out the weapon it names and counts the ammo it names |
 | A pack that ships RSQTRFIT or RSQTRLAY lumps | Its guns are measured, so they show on the body and in mirrors |
@@ -308,7 +308,7 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 | Ask | Answer |
 |---|---|
 | GetInt `rig.region` (hand) | The place that hand is in, or -1 |
-| GetInt `rig.busy` (hand, pawn) | 1 while the hand is in a place, the main hand is at the cigarette pocket or holds the cigarette, the off hand's Zippo is out, or the hand lifts a Distance Grab door; else 0 |
+| GetInt `rig.busy` (hand, pawn) | 1 while the hand is in a place, the main hand is at the cigarette pocket or holds the cigarette, the off hand's Zippo is out, or the hand lifts an RSQ Melee door; else 0 |
 | GetInt `rig.holster` (weapon class, pawn) | The place that gun is in now, or -1. The whip: 11 while it is home |
 | GetInt `rig.locked` (weapon class, pawn) | The holster that gun is assigned to, or -1. For "SSQ_ShieldSaw": the shoulder the saw is mounted on, or -1 |
 | GetInt `rig.lockable` (place, pawn) | 1 for a gun holster, else 0. Asked with "SSQ_ShieldSaw": 1 only for the off shoulder holster the saw may be mounted on |

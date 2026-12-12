@@ -235,8 +235,6 @@ class RSQ_FistHand play
 		}
 		if (speed < thr)
 			return;
-		if (GNRCB_Punch.HandOnDoor(mo, handIdx))
-			return;	// the weapon sets: a hand on a door is lifting it, not punching
 		int kind = GNRCB_Punch.Kind(v / speed, FORWARD);	// the weapon sets: 1 jab, 2 hook, 3 uppercut, 0 none
 		if (kind == 0 || lf < (kind == 1 ? FRONT : FRONT * 0.5) * vu)
 			return;

@@ -4235,7 +4235,6 @@ zscript/wos/seriesmenu.zs
 zscript/wos/shotguns.zs
 zscript/wos/smgs.zs
 zscript/wosb/common.zs
-zscript/wosb/door.zs
 zscript/wosb/gn_blast.zs
 zscript/wosb/gn_hand.zs
 zscript/wosb/gn_scatter.zs

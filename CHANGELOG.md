@@ -78,3 +78,4 @@ BD22 VR Reloaded 3.0.5.3, released with it:
 - RSQ Grenade: chain-barrel camera kick off by default (option kept).
 - Miniboss + Glow In The Dark: the Boss landing dims to DarkDoom Lite instead of going black.
 - RSQ Optimization: its own casings and effects are cheap now (casings sleep through BD's long rests; most smoke/flare/puff effects are flown by the engine with no script tick), plus four new takeovers, each with an On/Off row: Park Tokens, Park Unseen Emitters, Park Still Things, Sleep Through Rests. Rig: a 100-170 monster BD fight ticks 0.25-0.35 ms less (MAP01 2.24 -> 2.00 ms, MAP15 2.24 -> 1.89 ms). BD22 itself untouched.
+- Door lift lives in RSQ Melee now (one copy; "Lift Doors" on Melee's front page). Removed from Distance Grab, BD22 VR Reloaded, GNRC and WoS; Distance Grab keeps its palm switch. A hand holding a gun no longer takes a door. Old rsqdg_door*/rsq_door* settings start from defaults.

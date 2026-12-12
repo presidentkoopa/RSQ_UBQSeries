@@ -415,12 +415,12 @@ def main(want_pk3):
     # (BD22 VR 2.0.5 on: switch.zs itself tells the hand a pending weapon is for; the two edits 0.8 made here are upstream)
     # 1.0 / 0.9.3 (owner 2026-12-05 06:40: "remove recoil across the board"): BD22 VR's recoil.zs, its handler and its row are out
     zs_port.port(TREE, patches)
-    # the basics (owner 2026-11-13): the grenade, the door lift, the punch's parts (tools/lib/basics.py)
-    BASICS = basics.common(TREE) + basics.door(TREE)
+    # the basics (owner 2026-11-13): the grenade, the punch's parts (the door lift went to RSQ Melee 2026-12-12) (tools/lib/basics.py)
+    BASICS = basics.common(TREE)	# (+ basics.door until 2026-12-12: the door lift is RSQ Melee's alone)
     gz, glumps = basics.grenade(TREE)
     BASICS += gz
     for k, v in glumps.items(): wr(k, v)
-    note('basics: RSQ Grenade (slot 0, frag only, Doom explosion, barrels x2), Distance Grab\'s door lift, BD22 VR\'s punches (jab / hook / uppercut, barrel kick) and pistol whip')
+    note('basics: RSQ Grenade (slot 0, frag only, Doom explosion, barrels x2), BD22 VR\'s punches (jab / hook / uppercut, barrel kick) and pistol whip')
     for rel, rows_ in (('zscript/rsr/rsr_pump_guns.zs', PUMP if 'RSQGW_Riotgun' in present else ()), ('zscript/rsr/rsb_guns.zs', BRK if 'RSQGW_DoubleSG' in present else ())):
         if not rows_: continue
         bt = rd(os.path.join(TREE, rel))
@@ -458,7 +458,7 @@ def main(want_pk3):
     # 5. lumps
     H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_HandTone',
          'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
-         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQGW_KickKey', 'RSQ_Fists', 'RSQB_GN_ThrowSampler', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door', 'RSQGW_Handler', 'RSQ_Switch']
+         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQGW_KickKey', 'RSQ_Fists', 'RSQB_GN_ThrowSampler', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQGW_Handler', 'RSQ_Switch']
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQGW_Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
     dc = ['user bool rsq_dual_start = true;\t// Start With Two Pistols'] + ['user bool rsq_dual_%d = %s;\t// dual %s' % (k, 'true' if d[5] else 'false', d[4]) for k, d in enumerate(D)]
     wr('CVARINFO.rsq', rd(os.path.join(HERE, 'lib/CVARINFO.base')) + '\n'.join(dc) + '\n')

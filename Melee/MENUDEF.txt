@@ -46,6 +46,9 @@ OptionMenu "RSQML_Options"
 	Option "Barrel Launch", "rsqml_barrel_launch", "OnOff"
 	// tip: Classic shows the hit spark alone; Arcade adds bursts, shards, hit stop and words.
 	Option "Impact Style", "rsqml_impact", "RSQML_ImpactStyle"
+	// 2026-12-12 (owner: door lift moves to RSQ Melee, one copy): was RSQ Distance Grab's front-page row.
+	// tip: Take hold of a door and lift it open by hand.
+	Option "Lift Doors", "rsqml_door", "OnOff"
 	StaticText " "
 	StaticText "Moves", "Gold"
 	// tip: A shove with a gun in your main hand knocks a monster back and staggers it (no damage).
@@ -151,6 +154,22 @@ OptionMenu "RSQML_Test"
 	Slider "Throw Weight (%)", "rsqml_headlock_weight", 10, 100, 5, 0
 	// tip: The off grip's key codes, as Distance Grab and the Tactical Rig read them.
 	TextField "Off Grip Keys", "rsqml_keys_off"
+	StaticText " "
+	StaticText "Doors", "Gold"
+	// tip: A hand's grip takes hold of a door.
+	Option "Grip Takes Door", "rsqml_door_grip", "OnOff", "rsqml_door"
+	// tip: Pressing Use takes hold of a door.
+	Option "Use Takes Door", "rsqml_door_use", "OnOff", "rsqml_door"
+	// tip: A palm turned out against a door takes hold of it.
+	Option "Palm Takes Door", "rsqml_door_palm", "OnOff", "rsqml_door"
+	// tip: Let go of a door past this much open and it finishes opening.
+	Slider "Door Commit Point", "rsqml_door_commit", 0.1, 0.9, 0.05, 2
+	// tip: Door travel per unit of hand travel.
+	Slider "Door Lift Gain", "rsqml_door_gain", 1.0, 5.0, 0.25, 2
+	// tip: Hand lift that brings any door to its commit point.
+	Slider "Door Reach (m)", "rsqml_door_reach", 0.08, 0.60, 0.02, 2
+	// tip: The main grip's key codes, as Distance Grab reads them.
+	TextField "Main Grip Keys", "rsqml_keys_main"
 	StaticText " "
 	StaticText "Debug", "Gold"
 	// tip: Prints each melee decision to the console.

@@ -17,7 +17,7 @@
 //   GetInt("nade.at", "", hand, 0, pawn)    1 the hand is at the grenade spot, 0 not, -1 no grenade spot (BD22 VR's
 //                                           under-barrel launchers load a grenade of the player's kind from it)
 //   GetInt("rig.busy", "", hand, 0, pawn)   1 while the hand is in a holster,
-//                                           holds a Distance Grab door, the cigarette or the Zippo
+//                                           holds an RSQ Melee door, the cigarette or the Zippo
 // The hands are known on the console player's own machine only, so both answers are
 // for that player (a pawn passed as objectArg that is someone else's gets 0 / -1).
 //   GetInt("rig.drawtic", "", 0, 0, pawn)   level.maptime of that player's last draw from
@@ -147,8 +147,8 @@ class RSQTR_RigService : Service
 			// its way: cig.zs rule B)
 			if (cig && ((h == 0 && cig.phase[consoleplayer] == RSQTR_Cig.PH_HAND)
 				|| (h == 1 && cig.phase[consoleplayer] != RSQTR_Cig.PH_NONE))) return 1;
-			// a hand lifting a door (RSQ_DistanceGrab's doors, asked by name)
-			let dit = RSQTR_Lookup.Find("RSQDG_DoorService");
+			// a hand lifting a door (RSQ Melee's door lift since 2026-12-12, Distance Grab's before; asked by name)
+			let dit = RSQTR_Lookup.Find("RSQML_DoorService");
 			Service ds;
 			while (ds = dit.Next()) if (ds.GetInt("door.holding", "", h, 0, null) >= 0) return 1;
 			return 0;

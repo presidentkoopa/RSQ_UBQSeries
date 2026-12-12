@@ -55,8 +55,6 @@ OptionMenu "RSQDG_Options"
 	Slider "Aim Width", "rsqdg_spread", 2, 45, 1, 0
 	// tip: Lets you grab corpses and carry them as props.
 	Option "Corpses", "rsqdg_corpses", "OnOff"
-	// tip: Take hold of a door and lift it open by hand.
-	Option "Lift Doors", "rsqdg_door", "OnOff"
 	StaticText " "
 	StaticText "Pull and Throw", 1
 	// tip: How a pulled thing flies to you: Steer homes on your palm, Lob throws it in a lob, Arc follows a smooth arc.
@@ -114,13 +112,9 @@ OptionMenu "RSQDG_Test"
 	// tip: Gripping a thing with your palm up close takes or carries it.
 	Option "Walk Up Grab", "rsqdg_near", "OnOff"
 	StaticText " "
-	StaticText "Doors and Switches", 1
-	// tip: The grab's grip takes hold of a door.
-	Option "Grip Takes Door", "rsqdg_door_grip", "OnOff", "rsqdg_door"
-	// tip: Pressing Use takes hold of a door.
-	Option "Use Takes Door", "rsqdg_door_use", "OnOff", "rsqdg_door"
-	// tip: A palm turned out against a door takes hold of it.
-	Option "Palm Takes Door", "rsqdg_door_palm", "OnOff", "rsqdg_door"
+	// 2026-12-12: the door rows (Lift Doors, Grip / Use / Palm Takes Door, Door Commit Point, Door Lift Gain, Door Reach)
+	// moved to RSQ Melee with the door lift.
+	StaticText "Switches", 1
 	// tip: A palm laid on a switch flips it.
 	Option "Palm Flips Switches", "rsqdg_palm_switch", "OnOff"
 	StaticText " "
@@ -275,12 +269,6 @@ OptionMenu "RSQDG_Test"
 	Slider "Rumble Strength", "rsqdg_rumble_gain", 0.0, 2.0, 0.1, 1
 	// tip: The steady rumble while something is locked.
 	Slider "Locked Rumble", "rsqdg_rumble_lock", 0.0, 0.6, 0.05, 2
-	// tip: Let go of a door past this much open and it finishes opening.
-	Slider "Door Commit Point", "rsqdg_door_commit", 0.1, 0.9, 0.05, 2
-	// tip: Door travel per unit of hand travel.
-	Slider "Door Lift Gain", "rsqdg_door_gain", 1.0, 5.0, 0.25, 2
-	// tip: Hand lift that brings any door to its commit point.
-	Slider "Door Reach (m)", "rsqdg_door_reach", 0.08, 0.60, 0.02, 2
 	StaticText " "
 	StaticText "Debug", 1
 	// tip: Logs what the grab did.

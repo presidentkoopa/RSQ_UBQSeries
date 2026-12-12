@@ -58,7 +58,6 @@ version "4.14"
 #include "zscript/rsq/switch.zs"
 #include "zscript/rsvr_lookup.zs"
 #include "zscript/gnrcb/common.zs"
-#include "zscript/gnrcb/door.zs"
 #include "zscript/gnrcb/gn_weapon.zs"
 #include "zscript/gnrcb/gn_throw.zs"	// ONE STANDARD THROW (RSQ Grenade's zscript/rsqgn/throw.zs, tools/core/throw_template.zs)
 #include "zscript/gnrcb/gn_hand.zs"

@@ -458,12 +458,12 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     # here (rsqws_recoil, off). It tilts only the drawn gun; the aim and the camera are never touched.
     # 1.0 / 0.9.3 (owner 2026-12-05 06:40: "remove recoil across the board"): BD22 VR's recoil.zs, its handler and its row are out
     zs_port.port(TREE, patches)
-    # the basics (owner 2026-11-13): the grenade, the door lift, the punch's parts (tools/lib/basics.py)
-    BASICS = basics.common(TREE) + basics.door(TREE)
+    # the basics (owner 2026-11-13): the grenade, the punch's parts (the door lift went to RSQ Melee 2026-12-12) (tools/lib/basics.py)
+    BASICS = basics.common(TREE)	# (+ basics.door until 2026-12-12: the door lift is RSQ Melee's alone)
     gz, glumps = basics.grenade(TREE)
     BASICS += gz
     for k, v in glumps.items(): wr(k, v)
-    note('basics: RSQ Grenade (slot 0, frag only, Doom explosion, barrels x2), Distance Grab\'s door lift, BD22 VR\'s punches (jab / hook / uppercut, barrel kick) and pistol whip')
+    note('basics: RSQ Grenade (slot 0, frag only, Doom explosion, barrels x2), BD22 VR\'s punches (jab / hook / uppercut, barrel kick) and pistol whip')
     for rel, rows_ in (('zscript/rsr/rsr_pump_guns.zs', PUMP if 'RSQWS_Riotgun' in present else ()), ('zscript/rsr/rsb_guns.zs', BRK if 'RSQWS_Coachgun' in present else ())):
         if not rows_: continue
         bt = rd(os.path.join(TREE, rel))
@@ -508,7 +508,7 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     # 5. lumps
     H = ['RSVR_HandSync', 'RSQ_PoseHandler', 'RSVR_MeleeHandler', 'RSQ_Handler', 'RSR_ReloadHandler', 'RSB_Handler', 'RSP_Handler', 'RSK_M203Handler', 'RSQ_Muzzle', 'RSQ_HandTone',
          'RSQ_Start', 'RSA_Casings', 'RSQ_AmmoHud', 'RSQ_Flick', 'RSQ_Ballistics', 'RSQ_FlashHandler', 'RSQ_PlayerRounds', 'RSQ_ShotFX',
-         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Fists', 'RSQB_GN_ThrowSampler', 'RSQB_GN_Handler', 'RSQB_GN_Scatter', 'RSQB_DG_Door',
+         'RSQ_Dual', 'RSQ_DualHands', 'RSQ_DualKey', 'RSQ_VoxPickups', 'RSQ_ScopeReal', 'RSQWS_KickKey', 'RSQ_RocketLock', 'RSQWS_NovaColor', 'RSQWS_PointBlank', 'RSQ_Fists', 'RSQB_GN_ThrowSampler', 'RSQB_GN_Handler', 'RSQB_GN_Scatter',
          'RSQWS_Handler', 'RSQ_Switch']	# LAST, as GNRC_Reloaded and BD22 VR have them: ahead of RSQ_Fists and the basics, the instant switch put a
          # gun raised into the off hand (the Dual key) straight back (rig 2026-12-05: off hand copy at t112, the empty hand again at t114)
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQWS_PistolShotgunPlayer", "RSQWS_Pistol1911Player", "RSQWS_ShotgunMP40Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
