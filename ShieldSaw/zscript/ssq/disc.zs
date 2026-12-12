@@ -535,6 +535,9 @@ class SSQ_Disc : Actor
 		if (victim == target) return 1;
 		if (!victim.bShootable || victim.health <= 0) return 1;
 		if (victim.player && !deathmatch) return 1;
+		// 2026-12-12 code read: allies too, as the rings, Wedge and Hunt already skip them -- a throw crossing a friendly
+		// marine cut it in two or embedded and ground it
+		if (victim.bFriendly && !deathmatch) return 1;
 		if (victim == lastHit && Level.maptime - lastHitTic < 6) return 1;
 		lastHit = victim; lastHitTic = Level.maptime;
 		// BUZZSAW RETURN (Gun Bonsai VR patch): on the way home, a share of a grind hit to each body it passes, on top of
@@ -577,7 +580,10 @@ class SSQ_Disc : Actor
 		// (p_interaction.cpp: the monster buddha test is skipped for DMG_FORCED). Champions' Dark Red
 		// (it plays dead at 1 health and gets up) and the Undying mutation (kill its heart first) are
 		// buddha on purpose; they take the grind or the glance instead, ordinary damage.
-		if (tiers && !victim.bBoss && !victim.bBuddha && sh <= fodder)
+		// 2026-12-12 code read: nor through INVULNERABLE or NODAMAGE, which DMG_FORCED also skips: one disc gibbed
+		// RSQ Monsters' EX white-soul orbiters (+INVULNERABLE, 80 health) and any small monster's scripted immortal phase.
+		// They fall through to the grind or the glance, whose ordinary damage the engine refuses as it should.
+		if (tiers && !victim.bBoss && !victim.bBuddha && !victim.bInvulnerable && !victim.bNoDamage && sh <= fodder)
 		{
 			// bisect: past the gib threshold every time. GetGibHealth(), never the GibHealth field: the field is a
 			// sentinel unless a class sets it, and abs() of it made this sum smaller than base -- measured 11-02, a

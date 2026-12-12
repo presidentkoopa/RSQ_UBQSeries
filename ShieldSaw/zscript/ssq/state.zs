@@ -660,6 +660,7 @@ class SSQ_Handler : EventHandler
 			let t = it.thing;
 			if (!t || t == mo || !t.bShootable || t.health <= 0) continue;
 			if (t.player && !deathmatch) continue;
+			if (t.bFriendly && !deathmatch) continue;	// 2026-12-12 code read: an ally at the plate is no shove's target
 			Vector3 d = t.pos + (0, 0, t.height * 0.5) - C;
 			double al = d dot n;
 			if (al < -t.radius || al > (t.radius + 10) * bashK + lead) continue;
@@ -897,6 +898,11 @@ class SSQ_Handler : EventHandler
 		{
 			Array<Actor> fresh;
 			SSQ_Disc.FindTargets(mo, mMainFrom[i], mMainAim[i], fresh);   // the main hand's aim
+			// 2026-12-12 code read: the stamp used to be set only when a ring was added, so a
+			// search that found nothing new left the gate open and the 1200-unit blockmap walk
+			// (sight checks and all) ran EVERY tic while the off trigger was held to rev/grind.
+			// Stamping every search restores "one search per ssq_paint_every tics".
+			mLastPaint[i] = Level.maptime;
 			for (int k = 0; k < fresh.Size(); k++)
 			{
 				let t = fresh[k];
@@ -1212,6 +1218,8 @@ class SSQ_Handler : EventHandler
 		if (SVI('ssq_guard', 1) == 0 || SVI('ssq_hitscan_guard', 1) == 0) return false;
 		Actor shooter = e.Thing;
 		if (!shooter || shooter.player) return false;
+		// 2026-12-12 code read: an ally's bullets are not eaten and returned at it (or mirrored) either
+		if (shooter.bFriendly && !deathmatch) return false;
 		// our own return shot comes off the plate from a helper (guard.zs): never eat it
 		if (shooter is 'SSQ_Ricochet') return false;
 		double ca = cos(e.AttackPitch);
@@ -1279,7 +1287,15 @@ class SSQ_Handler : EventHandler
 			double yaw, pitch, roll; int grip;
 			[yaw, pitch, roll, grip] = SSQ_Hand.UnpackAng(e.Args[1]);
 			Vector3 bodyNow = SSQ_HandSync.Body(mo);	// the pawn's X/Y and the view's height (SSQ_HandSync)
-			mPose[i].Push(bodyNow + SSQ_Hand.UnpackPos(e.Args[0]), bodyNow, mo.angle, yaw, pitch, roll, grip != 0, Level.maptime);
+			// 2026-12-12 code read: the frame the pose's velocities are taken in turns with the BODY, not the head.
+			// mo.angle is the headset's yaw, so a plain head turn swept the de-rotated hand round at the head's rate (a
+			// 3 deg/tic glance with the hand 0.5 m out is ~31 u/s, over ssq_perfect_speed; 6 deg/tic is over ssq_bash_speed):
+			// false bashes and perfect blocks on a look. BodyYaw turns only with snap / smooth turns (the keeper, or the
+			// Rig's body, brought up to date the same tic), and on a snap it turns when the controllers' step arrives,
+			// which is when the hand offset turns too -- so the old one-tic snap mismatch goes as well. It is synced:
+			// BodyKeep sends ssq-body before SendPose in the same WorldTick, so this tic's yaw is already in mBodyYaw here
+			// on every machine; off VR (and before the first ssq-body) it is mo.angle, as before.
+			mPose[i].Push(bodyNow + SSQ_Hand.UnpackPos(e.Args[0]), bodyNow, BodyYaw(mo), yaw, pitch, roll, grip != 0, Level.maptime);
 			// Args[2]: bit 0 left-handed
 			mPose[i].left = (e.Args[2] & 1) != 0;
 		}
@@ -1482,7 +1498,10 @@ class SSQ_Handler : EventHandler
 		if (svc && svc.GetInt("saber.lit", "", 0, 0, mo) != 1) return false;
 		let szc = SSQ_CvKeep.Get('ubqs_size', p);
 		double sz = szc ? clamp(szc.GetFloat(), 0.7, 1.3) : 1.0;
-		Vector3 hand = mo.AttackPos;
+		// 2026-12-12 code read: the blade carried to this tic's body (SSQ_HandSync), as the plate it is tested against is.
+		// The raw AttackPos hangs off the last frame's eye, so walking, a stair or a tic with no frame put it a step off a
+		// 15 cm gap and the brace flickered out whenever you moved with the saber on the shield.
+		Vector3 hand = SSQ_HandSync.Fix(mo, mo.AttackPos, 0);
 		Vector3 F = SSQ_Hand.MainDir(mo, 0, 0);
 		Vector3 U = SSQ_Hand.MainDir(mo, 0, 90);
 		Vector3 bd = F * cos(50.0) + U * sin(50.0);
