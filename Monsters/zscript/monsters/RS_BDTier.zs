@@ -53,6 +53,7 @@ class RS_BDKit : Inventory
 	double baseMCM;             // its own missile-chance multiplier (MISSILEMORE 0.5, MISSILEEVENMORE 0.125)
 	double hpF, dmF, spF;       // the factors applied right now (so every change is a ratio, and other mods' own changes stay)
 	int  age;
+	int  tickOff;               // 2026-12-12 code read: 0..104, rolled when the kit is given: spreads the periodic work (below) over tics
 	bool raged, call50, call25;
 	bool rose;                  // Abyss: it has had its one rise
 	int  phaseTics, phaseStyle;
@@ -62,6 +63,7 @@ class RS_BDKit : Inventory
 	TranslationID tierTrans;    // that tint (the tier flash puts it back between flashes: the painted frame shows none)
 	int  flashTic, seenTr;      // the tier flash is running (RS_LookKeep.Hold); the last translation checked for Champions'
 	bool seenChamp;
+	RS_RetierJob job;           // 2026-12-12 code read: its running tier-change flash, if any (RS_Retier.JobFor reads it; a gone job reads null)
 	int  offRung;               // [11-16 bugfix MO4] its rung when the World Tier Ladder was switched off (it stood down to its entry); 0 none
 	// (performance, 2026-11-27) its owner's Pain state, looked up once per owner: the Rage test below asked ResolveState every
 	// tic on every Red / EX kit monster not yet raged (at the top World Tier that is every kit monster). A class's states
@@ -294,9 +296,12 @@ class RS_BDKit : Inventory
 			}
 		}
 		if (age == 1) SummonerLink();
+		// 2026-12-12 code read: every map-placed monster gets its kit on the same tic, so with `age` alone every Brown pulse
+		// (a 512-unit scan each), Cyan hop test and gem check in the map ran on the same tic. The kit's own offset spreads them.
+		int ph = age + tickOff;
 
 		// the tier gem (Colourful Hell's colour-blind aid, Tier Icons Above Monsters), once a second
-		if ((age % 35) == 17)
+		if ((ph % 35) == 17)
 		{
 			let cv = RSQMN_CvKeep.Find('rs_ch_colorblind');
 			if (cv && cv.GetInt() == 1)
@@ -310,8 +315,8 @@ class RS_BDKit : Inventory
 		if (phaseTics > 0 && --phaseTics <= 0) { phaseTics = 1; EndPhase(); }
 
 		int t = Tier();
-		if (t == 5) { if ((age % 20) == 0) Hop(); }
-		else if (t == 6) { if ((age % 105) == 0) SupportPulse(); }
+		if (t == 5) { if ((ph % 20) == 0) Hop(); }
+		else if (t == 6) { if ((ph % 105) == 0) SupportPulse(); }
 
 		if (Rage())
 		{
@@ -336,11 +341,13 @@ class RS_BDKit : Inventory
 			}
 		}
 
+		// 2026-12-12 code read: a Boss fight's monster (RS_FightHold) calls in no copies: they would be outside RSQ Miniboss's
+		// fight (no thralls, not held, not counted at its end). Every other tier path here asks Bound already.
 		if (Boss() && !helper)
 		{
 			int full = o.GetSpawnHealth();
-			if (!call50 && o.health * 2 <= full) { call50 = true; CallHelp(); }
-			if (t == 13 && !call25 && o.health * 4 <= full) { call25 = true; CallHelp(); }
+			if (!call50 && o.health * 2 <= full) { call50 = true; if (!RS_FightHold.Bound(o)) CallHelp(); }
+			if (t == 13 && !call25 && o.health * 4 <= full) { call25 = true; if (!RS_FightHold.Bound(o)) CallHelp(); }
 		}
 	}
 
@@ -387,6 +394,10 @@ class RS_BDKit : Inventory
 
 	// Brown: every 3 s, allies within 512 get 5% of their full health back (never itself), and the nearest gets a
 	// 2 s shield that halves what it takes
+	// 2026-12-12 code read: at Monster Tier Brown every kit monster is Brown, so a monster with N Brown allies near took N
+	// heals (N x 5%) and N shield renewals every 3 s: a Baron in a pack of 12 imps got 55% back each pulse and was never
+	// unshielded. Now each ally takes at most one heal and one shield per 105 tics (RS_BDHealMark), whoever pulses; one
+	// Brown alone heals and shields exactly as before.
 	void SupportPulse()
 	{
 		let o = owner;
@@ -402,16 +413,26 @@ class RS_BDKit : Inventory
 			int full = m.GetSpawnHealth();
 			if (m.health < full)
 			{
-				m.health = min(full, m.health + max(1, full / 20));
-				RS_BDFx.Burst(m, "Green", 6, 2.5);
+				let hm = RS_BDHealMark.Get(m);
+				if (hm && level.maptime - hm.healTic >= 105)
+				{
+					hm.healTic = level.maptime;
+					m.health = min(full, m.health + max(1, full / 20));
+					RS_BDFx.Burst(m, "Green", 6, 2.5);
+				}
 			}
 			if (d < nd) { nd = d; near = m; }
 		}
 		if (near)
 		{
-			let s = RS_BDShield(near.FindInventory("RS_BDShield"));
-			if (!s) { near.GiveInventory("RS_BDShield", 1); s = RS_BDShield(near.FindInventory("RS_BDShield")); }
-			if (s) s.endTic = level.maptime + 70;
+			let hm = RS_BDHealMark.Get(near);
+			if (hm && level.maptime - hm.shieldTic >= 105)
+			{
+				hm.shieldTic = level.maptime;
+				let s = RS_BDShield(near.FindInventory("RS_BDShield"));
+				if (!s) { near.GiveInventory("RS_BDShield", 1); s = RS_BDShield(near.FindInventory("RS_BDShield")); }
+				if (s) s.endTic = level.maptime + 70;
+			}
 		}
 	}
 
@@ -478,6 +499,26 @@ class RS_BDHelperMark : Inventory
 	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
 }
 
+// 2026-12-12 code read: on a monster a Brown pulse reached: the tic of its last Brown heal and last Brown shield, so
+// several Browns around it give it one of each per 105 tics, not one per Brown. Only ever on monsters (they never travel
+// between maps), so maptime stamps are safe here.
+class RS_BDHealMark : Inventory
+{
+	int healTic, shieldTic;
+	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
+
+	static RS_BDHealMark Get(Actor m)
+	{
+		let hm = RS_BDHealMark(m.FindInventory("RS_BDHealMark"));
+		if (!hm)
+		{
+			hm = RS_BDHealMark(m.GiveInventoryType("RS_BDHealMark"));
+			if (hm) { hm.healTic = -1000; hm.shieldTic = -1000; }
+		}
+		return hm;
+	}
+}
+
 // Brown's shield on an ally: half damage endTic `endTic`
 class RS_BDShield : Inventory
 {
@@ -499,15 +540,20 @@ class RS_BDShield : Inventory
 
 // Yellow's burn on whatever its shot hit: 2 s, 2 fire damage every 10 tics. The damage names no source, so it
 // starts no infight and never re-enters the hit hook.
+// 2026-12-12 code read: it was timed by a level.maptime stamp (endTic), but this is a plain Inventory, so a burn on the
+// player travels to the next map, where maptime starts again at 0: set alight just before the exit of a 15-minute map,
+// you burned on the new map for 15 minutes. Now a countdown of tics left, which means the same on any map.
 class RS_BDBurn : Inventory
 {
-	int endTic;
+	int left;                   // tics of burn left (Ignite sets 70)
 	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
 
 	override void DoEffect()
 	{
 		let o = owner;
-		if (!o || o.health <= 0 || level.maptime >= endTic) { Destroy(); return; }
+		if (!o || o.health <= 0 || left <= 0) { Destroy(); return; }
+		if (level.isFrozen()) return;             // as the maptime stamp did: a frozen level does not burn the time down
+		left--;
 		if ((level.maptime % 10) == 0) o.DamageMobj(null, null, 2, 'Fire', DMG_THRUSTLESS);
 		if ((level.maptime & 1) == 0)
 			o.A_SpawnParticle("Orange", SPF_FULLBRIGHT, 12, 4, 0, frandom[rsbdfx](-o.radius, o.radius), frandom[rsbdfx](-o.radius, o.radius),
@@ -554,17 +600,37 @@ class RS_BDPatch : Actor
 	static void Put(Vector3 at, Actor src, int kind)
 	{
 		// one patch a spot: a second one of the same kind within 40 units renews the first instead of stacking on it
-		ThinkerIterator it = ThinkerIterator.Create("RS_BDPatch");
+		// 2026-12-12 code read: this walked every thinker in the level (no statnum) on every Green / Yellow impact and hit,
+		// dozens of times a second in a fight on a Brutal Doom map. The live patches are now kept on the level's
+		// RS_BDTierHandler (a gone patch reads null and is dropped here); the full walk is left only for no handler.
+		let h = RS_BDTierHandler(RSQMN_CvKeep.Handler("RS_BDTierHandler"));
 		RS_BDPatch q;
-		while (q = RS_BDPatch(it.Next()))
+		if (h)
 		{
-			if (q.kind != kind || (q.pos.xy - at.xy).Length() > 40 || abs(q.pos.z - at.z) > 64) continue;
-			q.life = max(q.life, kind == 2 ? 105 : 70);
-			q.src = src;
-			return;
+			for (int i = h.patches.Size() - 1; i >= 0; i--)
+			{
+				q = h.patches[i];
+				if (!q) { h.patches.Delete(i); continue; }
+				if (q.kind != kind || (q.pos.xy - at.xy).Length() > 40 || abs(q.pos.z - at.z) > 64) continue;
+				q.life = max(q.life, kind == 2 ? 105 : 70);
+				q.src = src;
+				return;
+			}
+		}
+		else
+		{
+			ThinkerIterator it = ThinkerIterator.Create("RS_BDPatch");
+			while (q = RS_BDPatch(it.Next()))
+			{
+				if (q.kind != kind || (q.pos.xy - at.xy).Length() > 40 || abs(q.pos.z - at.z) > 64) continue;
+				q.life = max(q.life, kind == 2 ? 105 : 70);
+				q.src = src;
+				return;
+			}
 		}
 		let p = RS_BDPatch(Actor.Spawn("RS_BDPatch", at, NO_REPLACE));
 		if (!p) return;
+		if (h) h.patches.Push(p);
 		p.SetOrigin((at.x, at.y, p.floorz), false);
 		p.kind = kind;
 		p.src = src;
@@ -633,7 +699,7 @@ class RS_BDFx play
 		if (!v || v.health <= 0) return;
 		let b = RS_BDBurn(v.FindInventory("RS_BDBurn"));
 		if (!b) { v.GiveInventory("RS_BDBurn", 1); b = RS_BDBurn(v.FindInventory("RS_BDBurn")); }
-		if (b) b.endTic = level.maptime + 70;
+		if (b) b.left = 70;
 	}
 
 	// n bolts in a ring from a dying monster, tinted to its colour
@@ -674,6 +740,7 @@ class RS_BDTierHandler : EventHandler
 	private int offWorld;       // the effective World Tier when the ladder was switched off (the kits' rungs held at it)
 	private Array<Actor> risers;
 	private Array<int>   riseTic;
+	Array<RS_BDPatch> patches;  // 2026-12-12 code read: the live acid / flame patches (RS_BDPatch.Put), so Put walks only these
 
 	bool On()       { if (!cvOn) cvOn = RSQMN_CvKeep.Find('rsq_mon_bdtier'); return !cvOn || cvOn.GetBool(); }
 	// THE WORLD TOPS OUT AT RED, TIER 10 (owner 2026-11-25: "we need to cap that at like tier 10 or something ... it can't be white, it'll
@@ -1137,6 +1204,7 @@ class RS_BDTierHandler : EventHandler
 		k.baseTrans = a.Translation;
 		k.baseMCM = a.MissileChanceMult;
 		k.hpF = 1.0; k.dmF = 1.0; k.spF = 1.0;
+		k.tickOff = random[rsbdkit](0, 104);         // 2026-12-12 code read: its periodic work off the others' tics (DoEffect)
 		k.rung = k.entry;
 		int r = k.entry + RS_Retier.WorldTier() - 1;    // the World Tier the map stands at (the follow moves it after a change)
 		// [11-13 census] risen out of a body (a death stage, or born again on the spot): the body's place on the ladder; a

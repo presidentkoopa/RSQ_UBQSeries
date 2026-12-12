@@ -929,14 +929,35 @@ class RS_Retier play
 		if (fm) fm.fam = fam;
 	}
 
+	// 2026-12-12 code read: this walked STAT_DEFAULT, the list every Actor lives in, so each ask walked the whole map, and a
+	// World Tier move asked it twice for every monster (300 monsters x 5,000 actors x 2 in one tic: a freeze right as a
+	// Miniboss fight paid out; RSQ Score's "tier.next" asked it on every kill). Now a kit monster's job is kept on its kit
+	// (RS_BDKit.job) and every job is on the level's RS_RetierHandler list (RS_RetierHandler.jobs, only the running ones).
+	// The full walk is left only for no handler.
 	static RS_RetierJob JobFor(Actor mo)
 	{
 		if (!mo) return null;
+		let k = RS_BDKit.Of(mo);
+		if (k) return (k.job && k.job.mo == mo) ? k.job : null;
+		let h = RS_RetierHandler(RSQMN_CvKeep.Handler("RS_RetierHandler"));
+		if (h) return h.FindJob(mo);
 		ThinkerIterator it = ThinkerIterator.Create("RS_RetierJob", Thinker.STAT_DEFAULT);
 		RS_RetierJob j;
 		while (j = RS_RetierJob(it.Next()))
 			if (j.mo == mo) return j;
 		return null;
+	}
+
+	// 2026-12-12 code read: every new job, noted where JobFor finds it (above)
+	static RS_RetierJob NewJob(Actor mo)
+	{
+		let nj = RS_RetierJob(new("RS_RetierJob"));
+		nj.mo = mo;
+		let h = RS_RetierHandler(RSQMN_CvKeep.Handler("RS_RetierHandler"));
+		if (h) h.AddJob(nj);
+		let k = RS_BDKit.Of(mo);
+		if (k) k.job = nj;
+		return nj;
 	}
 
 	static void Request(Actor mo, int tier, bool instant = false)
@@ -976,8 +997,7 @@ class RS_Retier play
 			return;
 		}
 
-		let nj = RS_RetierJob(new("RS_RetierJob"));
-		nj.mo         = mo;
+		let nj = NewJob(mo);
 		nj.targetTier = tier;
 		nj.timer      = random(5, 25);   // HF: load-balancer AND "charging" beat
 		nj.ticker     = 0;
@@ -1007,8 +1027,7 @@ class RS_Retier play
 			return;
 		}
 		if (rung == k.rung) return;
-		let nj = RS_RetierJob(new("RS_RetierJob"));
-		nj.mo         = mo;
+		let nj = NewJob(mo);
 		nj.targetTier = min(13, rung);
 		nj.kitRung    = rung;
 		nj.timer      = random(5, 25);
@@ -1122,6 +1141,11 @@ class RS_Retier play
 		a.bAMBUSH   = mo.bAMBUSH;
 		a.bFRIENDLY = mo.bFRIENDLY;
 		if (mo.tid != 0) a.ChangeTid(mo.tid);
+		// 2026-12-12 code read: and its map spawn spot. A body from Actor.Spawn has SpawnPoint (0,0,0), and Nightmare /
+		// -respawn brings a monster back at its SpawnPoint: every retiered body respawned at the map's origin.
+		a.SpawnPoint = mo.SpawnPoint;
+		a.SpawnAngle = mo.SpawnAngle;
+		a.SpawnFlags = mo.SpawnFlags;
 
 		// [11-13 fix 1] the new body's own full health as the engine spawned it (skill-scaled), not the class default
 		// written over it: Black Metal (0.8) bodies came out 25% too tough, Realism (0.5) ones twice as tough.
@@ -1182,6 +1206,7 @@ class RS_RetierJob : Thinker
 	int   kitRung;             // [11-13 BD tiering] > 0: an in-place change (RS_BDKit), the rung to give; 0: the ColorfulHell swap
 	TranslationID origTrans;   // the monster's own colour, restored between flashes
 	bool  origBright;          // the monster's own bBRIGHT, restored between flashes and at every exit
+	RS_RetierHandler keeper;   // 2026-12-12 code read: the handler whose list it is on (RS_Retier.JobFor); it leaves the list as it goes
 
 	// The monster's own look: its colour and its own brightness.
 	void RestoreLook()
@@ -1197,6 +1222,7 @@ class RS_RetierJob : Thinker
 	override void OnDestroy()
 	{
 		RestoreLook();
+		if (keeper) keeper.DropJob(self);
 		Super.OnDestroy();
 	}
 
@@ -1303,6 +1329,47 @@ class RS_RetierHandler : EventHandler
 	private transient Map<String, int> famKept;
 	private transient Map<String, int> tierKept;
 
+	// 2026-12-12 code read: the running tier-change jobs (RS_Retier.JobFor / NewJob), so finding one walks only these and
+	// not every actor. Saved with the level, as the jobs are; a job leaves it in its OnDestroy.
+	Array<RS_RetierJob> jobs;
+
+	void AddJob(RS_RetierJob j)
+	{
+		if (!j || jobs.Find(j) < jobs.Size()) return;
+		jobs.Push(j);
+		j.keeper = self;
+	}
+
+	void DropJob(RS_RetierJob j)
+	{
+		int i = jobs.Find(j);
+		if (i < jobs.Size()) jobs.Delete(i);
+	}
+
+	RS_RetierJob FindJob(Actor mo)
+	{
+		for (int i = jobs.Size() - 1; i >= 0; i--)
+		{
+			let j = jobs[i];
+			if (!j) { jobs.Delete(i); continue; }
+			if (j.mo == mo) return j;
+		}
+		return null;
+	}
+
+	// a save from before the list (or any job not on it): one walk at load puts every running job on it, and on its kit
+	private void AdoptJobs()
+	{
+		ThinkerIterator ji = ThinkerIterator.Create("RS_RetierJob", Thinker.STAT_DEFAULT);
+		RS_RetierJob j;
+		while (j = RS_RetierJob(ji.Next()))
+		{
+			AddJob(j);
+			let k = RS_BDKit.Of(j.mo);
+			if (k && !k.job) k.job = j;
+		}
+	}
+
 	int AnyFam(String n)
 	{
 		if (famKept.CheckKey(n)) return famKept.Get(n);
@@ -1385,6 +1452,7 @@ class RS_RetierHandler : EventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		if (e.IsSaveGame || e.IsReopen) AdoptJobs();   // 2026-12-12 code read: see jobs above
 		let mk = ThinkerIterator.Create("RS_LadderMark");
 		if (mk.Next()) return;
 		if (e.IsSaveGame || e.IsReopen)
@@ -1399,9 +1467,7 @@ class RS_RetierHandler : EventHandler
 				let st = RS_TierStamp(a.FindInventory("RS_TierStamp"));
 				if (st) { st.fromTier = OldToNew(st.fromTier); st.toTier = OldToNew(st.toTier); }
 			}
-			ThinkerIterator ji = ThinkerIterator.Create("RS_RetierJob", Thinker.STAT_DEFAULT);
-			RS_RetierJob j;
-			while (j = RS_RetierJob(ji.Next())) j.targetTier = OldToNew(j.targetTier);
+			for (int ji = 0; ji < jobs.Size(); ji++) if (jobs[ji]) jobs[ji].targetTier = OldToNew(jobs[ji].targetTier);   // (2026-12-12: the list, AdoptJobs)
 			if (n > 0) Console.Printf("RSQ Monsters: a save from before the 11-11 ladder renumber: %d monsters' tiers moved to the strength ladder", n);
 		}
 		new("RS_LadderMark");
