@@ -89,7 +89,7 @@ Most bugs fell into six patterns, worth knowing for future work (and for UZDXREM
 - **Brutal Wolf VR (RS_BrutalWolf repo):** True Bullets self-hit fix missing (a gun pointed down hits you, on by
   default); door positions reset by a save load; melee without HandSync; stale maptime mutes; a double tracer; ~100
   class lookups per player every 5 tics. Report: design/code_read_2026-12-12/BrutalWolf_VR.md.
-- **Weapon set pk3s are not rebuilt** (their builds need BD22 VR and the inputs checked out: see each HANDOFF.md).
+- **Weapon set pk3s are not rebuilt** (their builds need BD22 VR and the inputs checked out: see each HANDOFF.md). **RSQ Gun Bonsai VR's pk3 is not rebuilt either:** its fixes are in source, but it could not be compiled here without the Gun Bonsai base.
   The series' own pk3s are rebuilt in `pk3/`.
 
 ## What to check in the headset first
