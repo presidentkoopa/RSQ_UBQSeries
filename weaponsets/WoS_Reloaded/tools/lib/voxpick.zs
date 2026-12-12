@@ -63,7 +63,10 @@ class RSQ_VoxPickups : EventHandler
 
 	void All()
 	{
-		let it = ThinkerIterator.Create('Inventory');
+		// 2026-12-12 code read: the walk was over every Inventory thinker, every item every player and monster carries
+		// (tokens included), once a second while a row is off. Only a pickup in the map is worn, and those are
+		// STAT_DEFAULT (carried items are STAT_INVENTORY; BecomePickup puts a dropped one back), so only that list.
+		let it = ThinkerIterator.Create('Inventory', Thinker.STAT_DEFAULT);
 		Actor a;
 		int worn = 0;
 		while (a = Actor(it.Next()))

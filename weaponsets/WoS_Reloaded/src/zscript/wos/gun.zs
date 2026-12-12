@@ -27,6 +27,11 @@ class RSQWS_Kicking : Inventory
 		if (mo.FindInventory('PowerStrength', true)) dmg *= 10;
 		bool air = !mo.player.onground && mo.vel.z != 0;
 		double range = air ? 112 : 96;
+		if (VRBlow(mo, dmg, range))
+		{
+			mo.A_RadiusThrust(5000, 64, RTF_NOIMPACTDAMAGE | RTF_NOTMISSILE);
+			return;
+		}
 		FTranslatedLineTarget t;
 		double pitch = mo.AimLineAttack(mo.angle, range, t, 0., ALF_CHECK3D);
 		class<Actor> puff = 'RSQWS_FootPuff';	// WoS's own (its damage type and thud)
@@ -52,6 +57,70 @@ class RSQWS_Kicking : Inventory
 			Destroy();
 		}
 	}
+
+	// 2026-12-12 code read: in VR every player LineAttack (A_CustomPunch too) starts at AttackPos and runs down AttackDir
+	// whatever angle and pitch it is given (p_map.cpp; rsq/muzzle.zs's header), so the kick was a 96-unit trace from the
+	// gun hand down the gun: during a hand reload (gun tilted to the magazine) it went into the floor. In VR the leg's
+	// blow is a short invisible projectile from the body along the body's facing (as RSQWS_ButtStrike), the same
+	// damage and reach. Out of VR the hitscan stays. True: the blow was launched.
+	static bool VRBlow(PlayerPawn mo, int dmg, double range)
+	{
+		if (!RSVR_VRHand.InVR(mo))
+			return false;
+		let a = RSQWS_KickBlow(Actor.Spawn('RSQWS_KickBlow', (mo.pos.xy, mo.pos.z + mo.height * 0.4), ALLOW_REPLACE));
+		if (!a)
+			return true;
+		a.target = mo;
+		a.blow = dmg;
+		a.angle = mo.angle;
+		a.pitch = 0;
+		a.vel = (AngleToVector(mo.angle, range / RSQWS_KickBlow.LIFE), 0);	// the kick's reach in LIFE tics
+		a.CheckMissileSpawn(0);
+		return true;
+	}
+}
+
+// the VR kick's blow (RSQWS_Kicking.VRBlow): carries the damage the kick rolled (DoSpecialDamage), WoS's kick sound and
+// puff where it lands, gone after LIFE tics (the kick's reach)
+class RSQWS_KickBlow : Actor
+{
+	const LIFE = 3;
+	int blow;
+	int age;
+	Default
+	{
+		Projectile;
+		Radius 8;
+		Height 16;
+		Speed 32;
+		Damage 1;
+		DamageType "Melee";
+		+NOGRAVITY
+		+BLOODSPLATTER
+		RenderStyle "None";
+		Obituary "%o was kicked to death by %k.";
+	}
+	override int DoSpecialDamage(Actor victim, int damage, Name damagetype)
+	{
+		return blow > 0 ? blow : damage;
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (!bDestroyed && InStateSequence(CurState, SpawnState) && ++age >= LIFE)
+			Destroy();	// reached nothing: a miss (the swing was already heard)
+	}
+	States
+	{
+	Spawn:
+		TNT1 A 1;
+		Loop;
+	Death:
+	Crash:
+	XDeath:
+		TNT1 A 0 { A_StartSound("weapons/foot/kick", CHAN_AUTO); A_SpawnItemEx("RSQWS_FootPuff"); }
+		Stop;
+	}
 }
 
 // BD's quick kick (a key, any time a WoS weapon is up), shared by the guns and the Knuckles (a Fist: RSQ Melee punches
@@ -65,7 +134,9 @@ mixin class RSQWS_KickMix
 	{
 		int dmg = 2 * random(5, 15);
 		if (FindInventory('PowerStrength', true)) dmg *= 10;
-		A_CustomPunch(dmg, true, CPF_NOTURN, 'RSQWS_FootPuff', air ? 112 : 96);
+		// 2026-12-12 code read: in VR A_CustomPunch is a trace from the gun hand down the gun (RSQWS_Kicking.VRBlow)
+		if (!(PlayerPawn(self) && RSQWS_Kicking.VRBlow(PlayerPawn(self), dmg, air ? 112 : 96)))
+			A_CustomPunch(dmg, true, CPF_NOTURN, 'RSQWS_FootPuff', air ? 112 : 96);
 		A_RadiusThrust(5000, 64, RTF_NOIMPACTDAMAGE | RTF_NOTMISSILE);
 	}
 
@@ -137,12 +208,23 @@ class RSQWS_Gun : Weapon abstract
 	// empty. The gun loads itself the first time this player gets it: its magazine (Ammo2) did not exist in the inventory
 	// yet (with this pack's own classes it always does, so nothing changes there). The off-hand copies are loaded by the
 	// dual script (RSQ_Dual.GiveCopy).
+	// 2026-12-12 code read: "did not exist" was the test, but a Backpack adds every direct Ammo child the player lacks,
+	// the magazines too (BackpackAmount 0 here): with another mod's class, a Backpack before a gun made that gun arrive
+	// empty. Now: the player had no rounds in that magazine, and this gun has never loaded itself (loadedOnce goes with
+	// the gun, so a gun dropped empty and picked up again does not fill from nothing).
+	bool loadedOnce;
 	override void AttachToOwner(Actor other)
 	{
-		bool had = other != null && AmmoType2 != null && other.FindInventory(AmmoType2) != null;
+		Inventory had = null;
+		if (other != null && AmmoType2 != null)
+			had = other.FindInventory(AmmoType2);
+		bool fill = (had == null || had.Amount <= 0) && !loadedOnce;
 		Super.AttachToOwner(other);
 		String cn = GetClassName();
-		if (had || !Ammo2 || bOffhandWeapon || cn.Left(8) == "RSQ_Off_")
+		if (!Ammo2 || bOffhandWeapon || cn.Left(8) == "RSQ_Off_")
+			return;
+		loadedOnce = true;
+		if (!fill)
 			return;
 		Ammo2.Amount = max(Ammo2.Amount, Cap());
 	}
@@ -185,9 +267,12 @@ class RSQWS_Gun : Weapon abstract
 		if (!Ammo2 || !Ammo1 || !Owner) return;
 		int keep = chambered && Ammo2.Amount > 0 ? 1 : 0;
 		int back = Ammo2.Amount - keep;
+		// 2026-12-12 code read: the reserve was clamped to its cap and the rest of the magazine thrown away (a hand
+		// reload near a full reserve destroyed rounds). Only what fits goes back; the rest stays in the gun.
+		back = min(back, max(Ammo1.MaxAmount - Ammo1.Amount, 0));
 		if (back <= 0) return;
-		Ammo2.Amount = keep;
-		Ammo1.Amount = min(Ammo1.Amount + back, Ammo1.MaxAmount);
+		Ammo2.Amount -= back;
+		Ammo1.Amount += back;
 	}
 
 	void FillMag()

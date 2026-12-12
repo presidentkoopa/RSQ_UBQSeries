@@ -164,7 +164,17 @@ class RSQ_Dual : EventHandler
 		// 2.0.5u: a pump Shotgun's spent shell in the chamber goes with its rounds (each hand has its own token)
 		if (a.Owner && (RSQ_Alias.BD(a) == 'Shot_Gun') && (RSQ_Alias.BD(b) == 'Shot_Gun'))
 		{
-			class<Inventory> m = 'RSQ_ShotgunWasEmpty', o = 'RSQ_ShotgunWasEmpty';	// this pack: one token (its pump guns')
+			// this pack (2026-12-12 code read): each Riot Gun carries its own "loaded from empty" (RSQWS_Riotgun.wasEmpty);
+			// one player token for both hands swallowed the other gun's shot and pump. It goes with the rounds.
+			let ra = RSQWS_Riotgun(a);
+			let rb = RSQWS_Riotgun(b);
+			if (ra && rb)
+			{
+				bool t = ra.wasEmpty;
+				ra.wasEmpty = rb.wasEmpty;
+				rb.wasEmpty = t;
+			}
+			class<Inventory> m = null, o = null;	// no token
 			if (m && o)
 			{
 				int cm = a.Owner.CountInv(m), co = a.Owner.CountInv(o);

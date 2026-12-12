@@ -9,6 +9,13 @@
 // Shotgun Slugshot Alt Fire (rsa_sg_slug): the same shell as one round of all seven pellets' damage on one point.
 class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 {
+	// 2026-12-12 code read: "loaded from empty, pump before it fires" was one RSQ_ShotgunWasEmpty token on the PLAYER,
+	// shared by both hands' Riot Guns (BD22 VR keeps a second, off-hand token; this pack folded them): the main gun's
+	// stock reload set it, the off gun's trigger then went to RSP_P2 (a pump, no shot) and cleared it, and the main gun
+	// skipped its own chambering pump. Now each gun carries its own (rsq/dual.zs SwapMags swaps it with the rounds:
+	// tools/build.py's dual.zs patch).
+	bool wasEmpty;
+
 	Default
 	{
 		Weapon.SelectionOrder 1400;
@@ -53,14 +60,14 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 		SHTN A 0
 		{
 			if (invoker.Loaded() <= 0)
-				A_GiveInventory("RSQ_ShotgunWasEmpty", 1);	// fed into an empty gun: nothing in the chamber
+				invoker.wasEmpty = true;	// fed into an empty gun: nothing in the chamber
 			while (CountInv("RSP_ShellIn") > 0)
 			{
 				A_TakeInventory("RSP_ShellIn", 1);
 				invoker.LoadOne();
 			}
 			// loaded into an empty gun: nothing is chambered, so it waits for the pump now (no trigger pull first)
-			if (invoker.Loaded() > 0 && CountInv("RSQ_ShotgunWasEmpty") > 0)
+			if (invoker.Loaded() > 0 && invoker.wasEmpty)
 				return ResolveState("RSP_P2");
 			return ResolveState("Ready");
 		}
@@ -69,7 +76,7 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 		{
 			if (invoker.semiHeld)
 				return ResolveState("SemiWait");	// one shot per pull
-			if (CountInv("RSQ_ShotgunWasEmpty") > 0)
+			if (invoker.wasEmpty)
 				return ResolveState("RSP_P2");		// loaded from empty and not pumped yet
 			if (!invoker.TakeRound())
 				return RSQWS_Empty();
@@ -113,7 +120,7 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 		{
 			if (invoker.semiHeld)
 				return ResolveState("SemiWait");
-			if (CountInv("RSQ_ShotgunWasEmpty") > 0)
+			if (invoker.wasEmpty)
 				return ResolveState("RSP_P2");
 			let c = CVar.GetCVar('rsa_sg_slug', player);
 			if (c && !c.GetBool())
@@ -148,7 +155,7 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 			return ResolveState("StockReload");
 		}
 	StockReload:	// WoS's: tilt, a shell at a time (fire stops it), pumped if it was empty
-		SHTN A 0 { if (invoker.Loaded() <= 0) A_GiveInventory("RSQ_ShotgunWasEmpty", 1); }
+		SHTN A 0 { if (invoker.Loaded() <= 0) invoker.wasEmpty = true; }
 		SHTN BCDEF 1;
 	StockShell:
 		SHTN V 0
@@ -162,7 +169,7 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 		Goto StockShell;
 	StockEnd:
 		SHTN FEDCB 1;
-		SHTN A 0 { if (CountInv("RSQ_ShotgunWasEmpty") > 0) return ResolveState("RSP_P2"); return ResolveState(null); }
+		SHTN A 0 { if (invoker.wasEmpty) return ResolveState("RSP_P2"); return ResolveState(null); }
 		SHTN A 2;
 		Goto Ready;
 
@@ -207,13 +214,13 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 			return ResolveState("Ready");
 		}
 	RSP_LoadGo:
-		SHTN A 0 { A_TakeInventory("RSP_Go", 1); if (invoker.Loaded() <= 0) A_GiveInventory("RSQ_ShotgunWasEmpty", 1); }
+		SHTN A 0 { A_TakeInventory("RSP_Go", 1); if (invoker.Loaded() <= 0) invoker.wasEmpty = true; }
 	RSP_Next:	// room for another shell, and one to take?
 		SHTN A 0
 		{
 			if (!invoker.CanReload())
 				return ResolveState("RSP_LoadEnd");
-			if (CountInv("RSQ_ShotgunWasEmpty") > 0)
+			if (invoker.wasEmpty)
 				return ResolveState("RSP_LoadWaitE");
 			return ResolveState(null);
 		}
@@ -229,7 +236,7 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 			if (CountInv("RSP_ShellIn") > 0) return ResolveState("RSP_Shell");
 			if (CountInv("RSP_Back") > 0) return ResolveState("RSP_LBack");
 			if (CountInv("RSP_Fwd") > 0) return ResolveState("RSP_LFwd");
-			if (CountInv("RSQ_ShotgunWasEmpty") > 0) return ResolveState("RSP_LoadWaitE");
+			if (invoker.wasEmpty) return ResolveState("RSP_LoadWaitE");
 			return ResolveState("RSP_LoadWait");
 		}
 	RSP_Shell:	// a shell pushed home: one from the reserve into the tube
@@ -241,17 +248,17 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 			return ResolveState("RSP_Next");
 		}
 	RSP_LBack:
-		SHTN A 0 { A_TakeInventory("RSP_Back", 1); if (CountInv("RSQ_ShotgunWasEmpty") > 0) return ResolveState("RSP_LoadWaitE"); return ResolveState("RSP_LoadWait"); }
+		SHTN A 0 { A_TakeInventory("RSP_Back", 1); if (invoker.wasEmpty) return ResolveState("RSP_LoadWaitE"); return ResolveState("RSP_LoadWait"); }
 	RSP_LFwd:	// a full stroke while loading chambers a shell and ends the reload
-		SHTN A 0 { A_TakeInventory("RSP_Fwd", 1); if (invoker.Loaded() > 0) A_TakeInventory("RSQ_ShotgunWasEmpty", 1); }
+		SHTN A 0 { A_TakeInventory("RSP_Fwd", 1); if (invoker.Loaded() > 0) invoker.wasEmpty = false; }
 	RSP_LoadEnd:
-		SHTN A 0 { A_TakeInventory("RSP_ShellIn", 999); if (CountInv("RSQ_ShotgunWasEmpty") > 0) return ResolveState("RSP_P2"); return ResolveState("Ready"); }
+		SHTN A 0 { A_TakeInventory("RSP_ShellIn", 999); if (invoker.wasEmpty) return ResolveState("RSP_P2"); return ResolveState("Ready"); }
 	RSP_P2:	// the pump that chambers the first shell of a gun loaded from empty: no shot, no slug, until it is worked
 		SHTN A 0
 		{
 			if (invoker.Loaded() <= 0)
 			{
-				A_TakeInventory("RSQ_ShotgunWasEmpty", 1);
+				invoker.wasEmpty = false;
 				return ResolveState("Ready");
 			}
 			A_TakeInventory("RSP_Go", 1);
@@ -282,9 +289,9 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 		"####" "#" 0 A_TakeInventory("RSP_Back", 1);
 		Goto RSP_P2Wait;
 	RSP_P2Fwd:	// forward again: chambered
-		"####" "#" 0 { A_TakeInventory("RSP_Fwd", 1); A_TakeInventory("RSQ_ShotgunWasEmpty", 1); if (CountInv("RSP_Ready") > 0) return ResolveState("RSP_P2Ready"); return ResolveState("RSP_P2Wait"); }
+		"####" "#" 0 { A_TakeInventory("RSP_Fwd", 1); invoker.wasEmpty = false; if (CountInv("RSP_Ready") > 0) return ResolveState("RSP_P2Ready"); return ResolveState("RSP_P2Wait"); }
 	RSP_P2Ready:
-		SHTN A 0 { A_TakeInventory("RSP_Ready", 1); A_TakeInventory("RSQ_ShotgunWasEmpty", 1); }
+		SHTN A 0 { A_TakeInventory("RSP_Ready", 1); invoker.wasEmpty = false; }
 		Goto Ready;
 	RSP_P2Auto:
 		SHTN A 0 A_TakeInventory("RSP_Auto", 1);
@@ -294,7 +301,7 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 		SHT8 J 2;
 		SHT8 I 1 A_StartSound("weapons/riotgun/pumpforth", CHAN_AUTO);
 		SHT8 HG 1;
-		SHTN A 2 A_TakeInventory("RSQ_ShotgunWasEmpty", 1);
+		SHTN A 2 { invoker.wasEmpty = false; }
 		Goto Ready;
 	}
 }
@@ -452,7 +459,13 @@ class RSQWS_PointBlank : EventHandler
 		if (!t || !src || !src.player || !t.bIsMonster || t.health > 0)
 			return;
 		let w = RSQWS_Coachgun(src.player.ReadyWeapon);
-		if (!w || w.bothTic <= 0 || level.maptime + 1 - w.bothTic > WINDOW)
+		if (!w || w.bothTic <= 0)
+			return;
+		// 2026-12-12 code read: bothTic is a level.maptime stamp in a weapon that travels to the next map, where maptime
+		// restarts: the difference went negative and passed the window, so every close kill gibbed for minutes. Ahead of
+		// now is stale.
+		int dt = level.maptime + 1 - w.bothTic;
+		if (dt < 0 || dt > WINDOW)
 			return;
 		if (src.Distance2D(t) - t.radius > POINT_BLANK)
 			return;

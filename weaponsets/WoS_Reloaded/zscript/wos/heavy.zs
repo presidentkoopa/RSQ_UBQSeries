@@ -79,7 +79,8 @@ class RSQWS_Minigun : RSQWS_Gun
 		double l2 = ab dot ab;
 		if (l2 <= 0)
 			return false;
-		Vector3 o = mo.OffhandPos;
+		// 2026-12-12 code read: the raw OffhandPos (last frame, interpolated eye) against the synced gun hand; both synced now
+		Vector3 o = RSVR_VRHand.OffPos(mo);
 		double k = clamp(((o - a) dot ab) / l2, 0.0, 1.0);
 		return (o - (a + ab * k)).Length() <= SPIN_REACH;
 	}
@@ -92,13 +93,17 @@ class RSQWS_Minigun : RSQWS_Gun
 		// not run last tic (the gun was firing, winding down or away): the hand's old place and what was left of the spin
 		// are stale. They used to count: after a burst with the off hand on the barrels, the first ready tic read the hand's
 		// whole move since before the burst as a swipe and the barrels spun up again by themselves.
-		if (level.maptime - spinTic > 1)
+		// 2026-12-12 code read: != 1, not > 1: after a map change maptime restarts and the old map's stamp is ahead of it
+		if (level.maptime - spinTic != 1)
 		{
 			havePrevOff = false;
 			spinLeft = 0;
 		}
 		spinTic = level.maptime;
-		Vector3 rel = mo.OffhandPos - mo.pos;
+		// 2026-12-12 code read: the off hand was the raw OffhandPos (last rendered frame) less mo.pos (this tic), in world
+		// axes: walking, stairs, lifts and snap turns read as a 2.5-unit swipe and spun the barrels with no input (and
+		// PreSpin blocks reload). Now HandSync's hand, against the body, turned into the body's frame.
+		Vector3 rel = RSVR_HandSync.Flat(RSVR_VRHand.OffPos(mo) - RSVR_HandSync.Body(mo), -mo.angle);
 		double moved = havePrevOff ? (rel - prevOffRel).Length() : 0;
 		prevOffRel = rel;
 		havePrevOff = true;

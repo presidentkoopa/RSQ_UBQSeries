@@ -102,15 +102,29 @@ class RSQWS_Motorsaw : RSQWS_Gun replaces Chainsaw
 	int revUntil, coolUntil;
 	const REV = 35;			// 1 s
 	const REV_COOL = 70;	// 2 s after the burst
+	// 2026-12-12 code read: revUntil / coolUntil are level.maptime stamps in a weapon that travels to the next map, where
+	// maptime restarts at 0: a saw revved 12 minutes into MAP01 only coughed for MAP02's first 12 minutes, and a burst
+	// cut short by the exit ran the chain (rsvr/melee.zs Revving) with no trigger. A stamp further ahead than the
+	// burst / cooldown can be is stale and counts as over.
+	bool RevOn(int now)
+	{
+		int left = revUntil - now;
+		return left > 0 && left <= REV;
+	}
+	bool Cooling(int now)
+	{
+		int left = coolUntil - now;
+		return left > 0 && left <= REV + REV_COOL;
+	}
 	static bool Revving(Actor mo)
 	{
 		let p = mo ? mo.player : null;
 		let w = p ? RSQWS_Motorsaw(p.ReadyWeapon) : null;
-		return w && mo.Level.maptime < w.revUntil;
+		return w && w.RevOn(mo.Level.maptime);
 	}
 	action state RSQWS_RevTic(bool cut)
 	{
-		if (level.maptime >= invoker.revUntil)
+		if (!invoker.RevOn(level.maptime))
 		{
 			A_StopSound(CHAN_WEAPON);
 			A_StartSound("weapons/chainsaw/stop", CHAN_WEAPON);
@@ -175,7 +189,7 @@ class RSQWS_Motorsaw : RSQWS_Gun replaces Chainsaw
 	AltFire:	// the rev burst (owner 03:33); cooling down, it only coughs
 		SAWG A 0
 		{
-			if (level.maptime < invoker.coolUntil)
+			if (invoker.Cooling(level.maptime))
 			{
 				A_StartSound("weapons/chainsaw/lower", CHAN_AUTO, 0, 0.6);
 				return ResolveState("RevRefused");
