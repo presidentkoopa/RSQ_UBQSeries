@@ -254,7 +254,7 @@ class RSQGN_CeilFit play
 class RSQGN_CeilWatch : EventHandler
 {
 	const CAP = 512;
-	const TINY = 40.0;     // art that never reaches this far above its origin, nor is this tall, at its class's scale: not watched
+	const TINY_U = 40.0;     // art that never reaches this far above its origin, nor is this tall, at its class's scale: not watched
 	Array<Actor> who;
 	Array<double> base, fitted;
 
@@ -280,7 +280,7 @@ class RSQGN_CeilWatch : EventHandler
 	// TINY DECORATION (2026-12-12 code read, performance): the word list matches the small puffs every shot spawns (RSQ
 	// Gore's hitpuff and casing smoke, Brutal Doom's smoke and flares); they filled the 512 slots in a fight and were
 	// fitted every tic for art that can hardly reach a ceiling. A class whose spawn frames (the first 16 states), at
-	// its default scale, reach under TINY above its origin and are under TINY tall is not watched. Read once a class.
+	// its default scale, reach under TINY_U above its origin and are under TINY_U tall is not watched. Read once a class.
 	// A frame the engine cannot read (TNT1, or art picked in code) counts as not tiny: it is watched as before.
 	static bool Tiny(Actor t)
 	{
@@ -301,7 +301,7 @@ class RSQGN_CeilWatch : EventHandler
 			if (st.NextState == st) break;
 			st = st.NextState;
 		}
-		return any && top < TINY && tall < TINY;
+		return any && top < TINY_U && tall < TINY_U;
 	}
 
 	// ONLY DECORATION IS MOVED (2026-12-12 code read): a watched projectile (another mod's "fireball", "flame" or "blast"

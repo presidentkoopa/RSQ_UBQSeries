@@ -21,7 +21,7 @@ class RSQMB_Power : Inventory
 	// 2026-12-12 code read: this was comebackUntil, a level.maptime stamp; the token travels with the player and maptime
 	// restarts at 0 on the next map, so a REVENGE late in one map gave x1.5 for as long again on the next. Now a countdown
 	// of tics, run down in DoEffect, so it means the same on any map.
-	int comebackLeft;      // tics of comeback left (0 none)
+	int comebackTics;      // tics of comeback left (0 none)
 
 	Default
 	{
@@ -43,7 +43,7 @@ class RSQMB_Power : Inventory
 	clearscope double Mult() const
 	{
 		double m = ColourMult();
-		if (comebackLeft > 0) m *= clamp(RSQMB_Handler.CF('rsqmb_comeback_mult', 1.5), 1.0, 4.0);
+		if (comebackTics > 0) m *= clamp(RSQMB_Handler.CF('rsqmb_comeback_mult', 1.5), 1.0, 4.0);
 		return m;
 	}
 
@@ -57,13 +57,13 @@ class RSQMB_Power : Inventory
 	clearscope static int ComebackLeft(Actor pmo)
 	{
 		let pw = pmo ? RSQMB_Power(pmo.FindInventory('RSQMB_Power')) : null;
-		return pw ? max(0, pw.comebackLeft) : 0;
+		return pw ? max(0, pw.comebackTics) : 0;
 	}
 
 	override void DoEffect()
 	{
 		super.DoEffect();
-		if (comebackLeft > 0) comebackLeft--;
+		if (comebackTics > 0) comebackTics--;
 	}
 
 	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
@@ -84,7 +84,7 @@ class RSQMB_Power : Inventory
 		if (!pw) return;
 		double secs = clamp(RSQMB_Handler.CF('rsqmb_comeback_secs', 10.0), 0.0, 60.0);
 		if (secs <= 0) return;
-		pw.comebackLeft = int(secs * TICRATE);
+		pw.comebackTics = int(secs * TICRATE);
 		int pct = int(round((clamp(RSQMB_Handler.CF('rsqmb_comeback_mult', 1.5), 1.0, 4.0) - 1.0) * 100));
 		let it = RSQMB_Lookup.Find("RSQVR_Service");
 		Service s;
