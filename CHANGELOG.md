@@ -5,7 +5,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 ## 2026-12-12: the code read
 
-Every mod and the weapon sets read end to end; 140 bugs fixed, one commit per mod. The whole list, the reasons and
+Every mod and the weapon sets read end to end; about 140 bugs fixed, one commit per mod. The whole list, the reasons and
 what is still open: [BUGS.md](BUGS.md). Rig only, not headset-confirmed. The ones you will notice:
 
 - Nothing thrown leaves your hand on stairs any more (the ShieldSaw, the saber, grenades, flares, Distance Grab).
