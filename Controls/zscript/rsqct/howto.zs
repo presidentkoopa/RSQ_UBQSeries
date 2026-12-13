@@ -78,7 +78,7 @@ class RSQCT_HowToService : Service
 
 class RSQCT_HowToMenu : ListMenu
 {
-	const PAGEVERSION = 3;   // 3: one copy, in RSQ Controls, with the CONTROLS tab. Raise when the page changes: a newer copy in another pk3 then takes over (above). Not "VERSION": a ZScript keyword (does not compile)
+	const PAGEVERSION = 4;   // 3: one copy, in RSQ Controls, with the CONTROLS tab. 4 (2026-12-13): the controller picture, the body's MOVES, the moves' pictures. Raise when the page changes: a newer copy in another pk3 then takes over (above). Not "VERSION": a ZScript keyword (does not compile)
 
 	const VW = 640;
 	const VH = 400;
@@ -98,13 +98,30 @@ class RSQCT_HowToMenu : ListMenu
 	const BODYROWH = 22;     // the body tab's list
 	const BODYROWS = 4;
 	const PANELB = 376;      // the panels' foot
-	// the CONTROLS tab: two panels, one under the other; four columns (their left edges); rows CTLROWH apart
-	const CTLY = 94;
-	const CTLHEAD = 30;      // a panel's title and column heads, above its first row
-	const CTLROWH = 12;
-	const CTLGAP = 6;
-	static const int CTLX[] = { 24, 142, 292, 452 };
-	const CTLRIGHT = 616;    // the last column's right edge
+	// the CONTROLS tab (2026-12-13, owner: "we have access to quest control diagrams"): the two Touch controllers
+	// (graphics/RSQCTPAD.png, the left one; the right one is it flipped) with each button's words beside them, one view at
+	// a time (CTLVIEWS: press, grip + press, double press; Up / Down or the strip)
+	const CTLY = 94;         // the view strip
+	const CTLSTRIPH = 18;
+	const CTLVIEWS = 3;
+	const PADY = 120;        // the pictures' top and height
+	const PADVH = 230;
+	const PADLX = 190;       // the left picture's left edge; the right (flipped) one's
+	const PADRX = 323;
+	const CALLLR = 182;      // the left words' right edge, the right words' left edge, their width
+	const CALLRL = 458;
+	const CALLW = 166;
+	const CALLTOP = 134;     // the words' column, under its title (LEFT / RIGHT CONTROLLER), down to CALLBOT
+	const CALLBOT = 350;
+	const CALLNAMEH = 10;    // a part's name line and each of its word lines
+	const CALLLINEH = 10;
+	const CALLGAP = 5;
+	// the BODY tab's MOVES (2026-12-13): the loaded game's own player sprite, live (no IWAD pixels in the pk3)
+	const MOVESSEC = "MOVES";   // not "MOVES": names ignore case, and DrawBody has a "moves"
+	const MOVESCHIPX = 56;   // its chip on the figure, above L SHOULDER
+	const MOVESCHIPY = 110;
+	const MOVESCHIPW = 60;
+	const ARTH = 120;        // a HANDS or ARCADE move's picture: its height at most (CoreDetail)
 
 	static const String PLACES[] = { "MOUTH", "LSH", "RSH", "CHEST", "BELT", "LHIP", "RHIP", "OFF", "MAIN", "BOTH" };
 	static const String PLACENAME[] = { "MOUTH", "L SHOULDER", "R SHOULDER", "CHEST", "BELT", "L HIP", "R HIP", "OFF HAND", "MAIN HAND", "BOTH HANDS" };
@@ -152,6 +169,7 @@ class RSQCT_HowToMenu : ListMenu
 	bool mHanded;            // left-handed: the main hand is the left one
 	bool mChecked;           // the version hand-over looked at
 	Service mRig;            // RSQ Tactical Rig's RSQTR_RigService, if it is loaded
+	int mCtlView;            // the CONTROLS tab's view: 0 press, 1 grip + press, 2 double press
 
 	Font fBig, fSmall;
 	double s, ox, oy;
@@ -210,12 +228,13 @@ class RSQCT_HowToMenu : ListMenu
 			for (int k = 0; k < keep.Size(); k++) { raw.Push(keep[k]); rawTab.Push(ti); }
 		}
 
-		bool anyPlace = false;
-		for (int i = 0; i < raw.Size(); i++)
+		// the body tab: always (2026-12-13: its MOVES need no mod), else when a row names a place
+		bool anyPlace = RSQCT_HowToData.BODYMOVES.Size() > 0;
+		for (int i = 0; i < raw.Size() && !anyPlace; i++)
 		{
 			Array<String> f;
 			raw[i].Split(f, "|");
-			if (f.Size() > 4 && f[4].Length() > 0) { anyPlace = true; break; }
+			if (f.Size() > 4 && f[4].Length() > 0) anyPlace = true;
 		}
 		int shift = anyPlace ? 1 : 0;
 		if (anyPlace)
@@ -237,6 +256,21 @@ class RSQCT_HowToMenu : ListMenu
 			AddRow(t, t, 0, f[0], col, f[2], KeyValue(f[3]), f[4], f[5], f[6], KeyPairs(f[7], f[3]));
 			if (f[5].Length() > 0 && RigCan("ghost.demo", f[5]))
 				AddRow(t, t, 1, f[0], col, SHOWME, "", "", f[5], SHOWME_TEXT, OnlyDo(f[7]));
+		}
+
+		// the body tab's first stop, MOVES (2026-12-13; design/controls/F1_CORE.md Move table): what the whole body does,
+		// each row's button named by handedness (ButtonWords). Its pose is kept in the row's demo field (a MOVES row has no
+		// place, so no SHOW ME reads it; DrawMoves does).
+		if (mBody >= 0)
+		{
+			for (int i = 0; i < RSQCT_HowToData.BODYMOVES.Size(); i++)
+			{
+				Array<String> f;
+				RSQCT_HowToData.BODYMOVES[i].Split(f, "|");
+				while (f.Size() < 7) f.Push("");
+				if (f[6].Length() > 0) { Class<Object> moveThere = f[6]; if (!moveThere) continue; }
+				AddRow(mBody, mBody, 0, MOVESSEC, tColour[mBody], f[0], ButtonWords(f[3], f[4], f[5].ToInt(10)), "", f[2], "", "DO:~" .. f[1]);
+			}
 		}
 
 		// the body tab: the places in the figure's order, the moves done there from every tab
@@ -330,6 +364,20 @@ class RSQCT_HowToMenu : ListMenu
 		return false;
 	}
 
+	// a MOVES row's button in the CONTROLS tab's words, by handedness: "R STICK UP", "R GRIP + L STICK CLICK", "Y 2X".
+	// hand OFF / MAIN, button a panel's (CTL_OFF / CTL_MAIN), view 0 press, 1 grip + press, 2 double press
+	String ButtonWords(String hand, String button, int view)
+	{
+		if (button.Length() == 0) return "";
+		bool isMain = hand == "MAIN";
+		String side = (isMain != mHanded) ? "R" : "L";
+		String b = Physical(button);
+		if (b.Left(5) == "STICK" || b == "TRIGGER" || b == "GRIP") b = side .. " " .. b;
+		if (view == 1) b = (mHanded ? "L GRIP + " : "R GRIP + ") .. b;
+		else if (view == 2) b = b .. " 2X";
+		return b;
+	}
+
 	// "KEY:<command>": the key bound to it now, or NOT BOUND
 	static String KeyName(String value)
 	{
@@ -403,6 +451,12 @@ class RSQCT_HowToMenu : ListMenu
 		mStop = (st + n) % n;
 		Refill();
 		MenuSound("menu/change");
+	}
+
+	void SetCtlView(int v)
+	{
+		mCtlView = (v + CTLVIEWS) % CTLVIEWS;
+		MenuSound("menu/cursor");
 	}
 
 	// the first stop of tab t
@@ -498,6 +552,12 @@ class RSQCT_HowToMenu : ListMenu
 
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
+		// the CONTROLS tab: Up / Down change its view (press, grip + press, double press)
+		if (CurTab() >= 0 && CurTab() == mControls && (mkey == MKEY_Up || mkey == MKEY_Down))
+		{
+			SetCtlView(mCtlView + (mkey == MKEY_Down ? 1 : -1));
+			return true;
+		}
 		switch (mkey)
 		{
 		case MKEY_Up:       Move(-1, true); return true;
@@ -567,6 +627,37 @@ class RSQCT_HowToMenu : ListMenu
 			return true;
 		}
 		int ct = CurTab();
+		// the CONTROLS tab's view strip
+		if (ct == mControls)
+		{
+			if (y >= CTLY && y < CTLY + CTLSTRIPH && x >= LISTX && x < VW - LISTX)
+			{
+				int v = clamp(int((x - LISTX) / ((VW - 2 * LISTX) / double(CTLVIEWS))), 0, CTLVIEWS - 1);
+				if (v != mCtlView) SetCtlView(v);
+			}
+			return true;
+		}
+		// the body's MOVES: its chip (on the places' figure), its pictures (on its own)
+		if (ct == mBody && x >= LISTX && x < LISTX + LISTW && y >= 94 && y < PANELB)
+		{
+			if (sSec[mStop] == MOVESSEC)
+			{
+				for (int r = 0; r < mShown.Size(); r++)
+				{
+					double cx, cy, cw, ch;
+					[cx, cy, cw, ch] = MoveCell(r, mShown.Size());
+					if (x < cx || x >= cx + cw || y < cy || y >= cy + ch) continue;
+					if (r != mSel) { mSel = r; Scroll(); MenuSound("menu/cursor"); }
+					return true;
+				}
+				return true;
+			}
+			if (abs(x - MOVESCHIPX) <= MOVESCHIPW / 2 && abs(y - MOVESCHIPY) <= 10)
+			{
+				for (int i = 0; i < sTab.Size(); i++) if (sTab[i] == ct && sSec[i] == MOVESSEC) { if (i != mStop) SetStop(i); break; }
+				return true;
+			}
+		}
 		// the section strip
 		if (ct != mBody && Sections() > 1 && y >= SECY && y < SECY + SECH)
 		{
@@ -775,70 +866,148 @@ class RSQCT_HowToMenu : ListMenu
 		bool playRow = mShown.Size() > 0 && rKind[mShown[mSel]] == 3;
 		String hint = playRow ? "LEFT/RIGHT: TAB     SELECT: PLAY     BACK: CLOSE"
 			: show ? "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     SELECT: SHOW     BACK: CLOSE"
-			: (ct >= 0 && ct == mControls ? "LEFT/RIGHT: TAB     BACK: CLOSE" : "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     BACK: CLOSE");
+			: (ct >= 0 && ct == mControls ? "UP/DOWN: PRESS, GRIP, 2X     LEFT/RIGHT: TAB     BACK: CLOSE" : "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     BACK: CLOSE");
 		Txt(fSmall, white, (VW - fSmall.StringWidth(hint) * 1.1) / 2, VH - 22, hint, 1.1, 0.75);
 
 		Super.Drawer();
 	}
 
-	// THE CONTROLS TAB (owner 2026-11-27 11:33): RSQoopaControls as design/readme_art/screens/keys_buttons.png draws it,
-	// two panels, BUTTON / PRESS / DOUBLE PRESS / RIGHT GRIP + PRESS, a dash where nothing is; the rows GENERATED from the
-	// ini in the picture's own words (RSQCT_HowToData.CTL_OFF / CTL_MAIN), the note under them too.
+	// THE CONTROLS TAB (owner 2026-12-13: "we have access to quest control diagrams"; it was RSQoopaControls' two tables,
+	// owner 2026-11-27 11:33): the two Touch controllers as the front page draws them (graphics/RSQCTPAD.png, made from
+	// design/readme_art/quest_touch.py by tools/howtoplay/gen_howtoplay.py; the right one is the same picture flipped),
+	// each button's words beside its controller with a line to the button, one view at a time: PRESS, RIGHT GRIP + PRESS,
+	// DOUBLE PRESS (Up / Down, or the strip). The words are GENERATED from the ini in the picture's own words
+	// (RSQCT_HowToData.CTL_CALL), drawn in the game's font so they stay sharp; a button with nothing in a view is left out.
 	// LEFT-HANDED (vr_control_scheme 10 or more, as mHanded): QuestZDoom swaps the hands. It hands HandleInput_Default the
 	// LEFT controller as the dominant one with X / Y as its two buttons, and the right one as the off hand with A / B
 	// (questzdoom a85c819 Projects/Android/jni/QzDoom/QzDoom_OpenXR.cpp:397-416); the dominant grip is the modifier
 	// (VrInputDefault.cpp:51-55) and the key names follow the role, not the controller (VrInputDefault.cpp:338-484). So the
-	// panel that says LEFT CONTROLLER shows the main hand's rows, X / Y stand where A / B stood (and the other way round),
-	// and the modifier column is the left grip.
+	// left controller carries the main hand's words, X / Y stand where A / B stood (and the other way round), and the
+	// modifier is the left grip. The letters on the buttons are the controllers' own and never move.
 	void DrawControls(int white, int gold)
 	{
-		double y = CTLY;
-		y = CtlPanel("LEFT CONTROLLER", mHanded, y, white, gold) + CTLGAP;
-		y = CtlPanel("RIGHT CONTROLLER", !mHanded, y, white, gold);
-		double nk = 0.9, w = VW - 2 * LISTX;
-		String n1 = RSQCT_HowToData.CTL_NOTE, n2 = RSQCT_HowToData.CTL_NOTE2;
-		Fit(fSmall, gold, LISTX + max(0, (w - fSmall.StringWidth(n1) * nk) / 2), y + 4, w, n1, nk, 0.6);
-		Fit(fSmall, white, LISTX + max(0, (w - fSmall.StringWidth(n2) * nk) / 2), y + 4 + fSmall.GetHeight() * nk + 4, w, n2, nk, 0.6, 0.8);
-	}
-
-	// one panel: its title, the column heads, its rows (the main hand's or the off hand's); returns the y under it
-	double CtlPanel(String title, bool isMain, double y, int white, int gold)
-	{
-		int n = isMain ? RSQCT_HowToData.CTL_NMAIN : RSQCT_HowToData.CTL_NOFF;
-		double w = VW - 2 * LISTX;
-		double h = CTLHEAD + n * CTLROWH + 4;
-		Box(0x202020, 0.7, LISTX, y, w, h);
-		Box(0x806020, 1.0, LISTX, y, w, 1);
-		double tk = 1.2;
-		Txt(fSmall, Col("RSScore_Efficiency"), LISTX + (w - fSmall.StringWidth(title) * tk) / 2, y + 4, title, tk);
-		for (int c = 0; c < 4; c++) Fit(fSmall, gold, CTLX[c], y + 17, ColW(c) - 6, CtlColTitle(c), 1.0, 0.6);
-		for (int i = 0; i < n; i++)
+		// the view strip
+		double sw = (VW - 2 * LISTX) / double(CTLVIEWS);
+		for (int v = 0; v < CTLVIEWS; v++)
 		{
-			String line = isMain ? RSQCT_HowToData.CTL_MAIN[i] : RSQCT_HowToData.CTL_OFF[i];
-			Array<String> f;
-			line.Split(f, "|");
-			while (f.Size() < 4) f.Push("-");
-			double ry = y + CTLHEAD + i * CTLROWH;
-			if (i % 2 == 0) Box(0x303030, 0.7, LISTX + 4, ry - 2, w - 8, CTLROWH);
-			for (int c = 0; c < 4; c++)
+			double sx = LISTX + v * sw;
+			bool on = v == mCtlView;
+			if (on) { Box(0x606060, 0.6, sx + 2, CTLY, sw - 4, CTLSTRIPH); Box(0xFFFFFF, 0.8, sx + 2, CTLY + CTLSTRIPH - 2, sw - 4, 2); }
+			else    Box(0x303030, 0.6, sx + 2, CTLY, sw - 4, CTLSTRIPH);
+			String nm = CtlViewName(v);
+			double kk = min(1.1, (sw - 10) / max(1, fSmall.StringWidth(nm)));
+			Txt(fSmall, on ? gold : white, sx + (sw - fSmall.StringWidth(nm) * kk) / 2, CTLY + CTLSTRIPH / 2 - fSmall.GetHeight() * kk / 2, nm, kk, on ? 1.0 : 0.55);
+		}
+		Box(0x202020, 0.7, LISTX, CTLY + CTLSTRIPH + 4, VW - 2 * LISTX, PANELB - CTLY - CTLSTRIPH - 4);
+
+		// the controllers
+		double kv = PADVH / double(RSQCT_HowToData.PAD_H);
+		double pw = RSQCT_HowToData.PAD_W * kv;
+		TextureID pad = TexMan.CheckForTexture("RSQCTPAD", TexMan.Type_Any);
+		if (pad.IsValid())
+		{
+			Screen.DrawTexture(pad, false, ox + PADLX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
+				DTA_LeftOffset, 0, DTA_TopOffset, 0);
+			Screen.DrawTexture(pad, false, ox + PADRX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
+				DTA_LeftOffset, 0, DTA_TopOffset, 0, DTA_FlipX, true);
+		}
+		// the letters on the face buttons (point 5 the upper one's centre, 6 the lower one's): the controllers' own
+		for (int side = 0; side < 2; side++)
+		{
+			for (int p = 5; p <= 6; p++)
 			{
-				String v = c == 0 ? Physical(f[0]) : f[c];
-				bool dashed = c > 0 && v == "-";
-				Fit(fSmall, c == 0 ? Col("RSScore_Style") : white, CTLX[c], ry, ColW(c) - 6, v, 1.0, 0.6, dashed ? 0.35 : 1.0);
+				String lt = side == 0 ? (p == 5 ? "Y" : "X") : (p == 5 ? "B" : "A");
+				double ax, ay;
+				[ax, ay] = PadPart(side == 0, p);
+				Txt(fSmall, white, ax - fSmall.StringWidth(lt) / 2.0, ay - fSmall.GetHeight() / 2.0, lt, 1.0, 0.9);
 			}
 		}
-		return y + h;
+		CtlSide(true, white, gold);
+		CtlSide(false, white, gold);
+
+		double nk = 0.85, w = VW - 2 * LISTX;
+		String n1 = RSQCT_HowToData.CTL_NOTE, n2 = RSQCT_HowToData.CTL_NOTE2;
+		double ny = PADY + PADVH + 4;
+		Fit(fSmall, gold, LISTX + max(0, (w - fSmall.StringWidth(n1) * nk) / 2), ny, w, n1, nk, 0.6);
+		Fit(fSmall, white, LISTX + max(0, (w - fSmall.StringWidth(n2) * nk) / 2), ny + fSmall.GetHeight() * nk + 3, w, n2, nk, 0.6, 0.8);
 	}
 
-	String CtlColTitle(int c)
+	String CtlViewName(int v)
 	{
-		if (c == 0) return "BUTTON";
-		if (c == 1) return "PRESS";
-		if (c == 2) return "DOUBLE PRESS";
-		return mHanded ? "LEFT GRIP + PRESS" : "RIGHT GRIP + PRESS";
+		if (v == 0) return "PRESS";
+		if (v == 1) return mHanded ? "LEFT GRIP + PRESS" : "RIGHT GRIP + PRESS";
+		return "DOUBLE PRESS";
 	}
 
-	double ColW(int c) { return c < 3 ? CTLX[c + 1] - CTLX[c] : CTLRIGHT - CTLX[c]; }
+	// a part's point on a controller picture (virtual): 0 trigger, 1 upper button, 2 lower button, 3 stick, 4 grip (where
+	// a line ends); 5, 6 the upper and lower buttons' centres
+	double, double PadPart(bool leftPad, int p)
+	{
+		double kv = PADVH / double(RSQCT_HowToData.PAD_H);
+		double px = RSQCT_HowToData.PAD_AX[p], py = RSQCT_HowToData.PAD_AY[p];
+		double x = leftPad ? PADLX + px * kv : PADRX + (RSQCT_HowToData.PAD_W - px) * kv;
+		return x, PADY + py * kv;
+	}
+
+	// one controller's words: its title, then each part's name (green) and lines (white), as near its part's height as
+	// they fit without overlapping, a gold line from the name to the part
+	void CtlSide(bool leftPad, int white, int gold)
+	{
+		bool isMain = leftPad ? mHanded : !mHanded;
+		String hand = isMain ? "MAIN" : "OFF";
+		double tk = 1.1;
+		String title = leftPad ? "LEFT CONTROLLER" : "RIGHT CONTROLLER";
+		double tw = fSmall.StringWidth(title) * tk;
+		Txt(fSmall, Col("RSScore_Efficiency"), leftPad ? CALLLR - tw : CALLRL, CALLTOP - 14, title, tk);
+
+		Array<String> names, words;
+		Array<int> parts;
+		Array<double> ys, hs;
+		for (int i = 0; i < RSQCT_HowToData.CTL_CALL.Size(); i++)
+		{
+			Array<String> f;
+			RSQCT_HowToData.CTL_CALL[i].Split(f, "|");
+			if (f.Size() < 5 || f[0] != hand || f[1].ToInt(10) != mCtlView) continue;
+			Array<String> ln;
+			f[4].Split(ln, "~");
+			int p = f[2].ToInt(10);
+			double ax, ay;
+			[ax, ay] = PadPart(leftPad, p);
+			names.Push(Physical(f[3]));
+			words.Push(f[4]);
+			parts.Push(p);
+			hs.Push(CALLNAMEH + ln.Size() * CALLLINEH);
+			ys.Push(ay - CALLNAMEH / 2.0);
+		}
+		// top down: no overlap; then bottom up: inside the column
+		double prev = CALLTOP - CALLGAP;
+		for (int i = 0; i < ys.Size(); i++) { ys[i] = max(ys[i], prev + CALLGAP); prev = ys[i] + hs[i]; }
+		double limit = CALLBOT;
+		for (int i = ys.Size() - 1; i >= 0; i--) { ys[i] = min(ys[i], limit - hs[i]); limit = ys[i] - CALLGAP; }
+
+		int green = Col("RSScore_Style");
+		for (int i = 0; i < ys.Size(); i++)
+		{
+			double y = ys[i];
+			double ax, ay;
+			[ax, ay] = PadPart(leftPad, parts[i]);
+			double lx = leftPad ? CALLLR + 4 : CALLRL - 4;
+			double ly = y + fSmall.GetHeight() / 2.0;
+			Screen.DrawLine(ox + lx * s, oy + ly * s, ox + ax * s, oy + ay * s, Color(255, 214, 162, 48), 220);
+			Box(0xD6A230, 1.0, ax - 2, ay - 2, 4, 4);
+			CallText(green, leftPad, y, names[i], 1.0, 1.0);
+			Array<String> ln;
+			words[i].Split(ln, "~");
+			for (int k = 0; k < ln.Size(); k++) CallText(white, leftPad, y + CALLNAMEH + k * CALLLINEH, ln[k], 1.1, 1.0);
+		}
+	}
+
+	// one line of a controller's words: against the picture (right-aligned on the left, left-aligned on the right)
+	void CallText(int col, bool leftPad, double y, String t, double k, double alpha)
+	{
+		double tw = min(CALLW, fSmall.StringWidth(t) * k);
+		Fit(fSmall, col, leftPad ? CALLLR - tw : CALLRL, y, CALLW, t, k, 0.6, alpha);
+	}
 
 	// a face button's name on the controller in your hand: left-handed, X / Y are the main hand's and A / B the off hand's
 	String Physical(String b)
@@ -915,7 +1084,9 @@ class RSQCT_HowToMenu : ListMenu
 		int e = mShown[mSel];
 		double dx = DX, dw = VW - LISTX - dx;
 		Box(0x202020, 0.7, dx - 6, ly - 6, dw + 6, PANELB - ly + 6);
-		Detail(e, dx + 4, ly + 2, dw - 12, false);
+		// a core move (F1_CORE.md: no paragraph, no labels): CoreDetail; SHOW ME and the training's row: their words
+		if (rKind[e] == 0 && rPara[e].Length() == 0 && rPairs[e].Length() == 0) CoreDetail(e, dx + 4, ly + 2, dw - 12, PANELB - 4);
+		else Detail(e, dx + 4, ly + 2, dw - 12, false);
 	}
 
 	void ScrollBar(double x, double y, int rows, int rowh)
@@ -935,6 +1106,40 @@ class RSQCT_HowToMenu : ListMenu
 		String here = sSec[mStop];
 		// the figure: your body as you wear it, your left on the left
 		Box(0x202020, 0.7, LISTX, 94, LISTW, PANELB - 94);
+		if (here == MOVESSEC) DrawMoves(white, gold);
+		else DrawFigure(here, ct, white, gold);
+
+		// the place's moves
+		double dx = DX, dw = VW - LISTX - dx;
+		Box(0x202020, 0.7, dx - 6, 94, dw + 6, PANELB - 94);
+		int moves = 0;
+		for (int i = 0; i < mShown.Size(); i++) if (rKind[mShown[i]] == 0) moves++;
+		String head = here == MOVESSEC ? "YOUR BODY" : "";
+		for (int pl = 0; pl < PLACES.Size(); pl++) if (PLACES[pl] == here) head = PLACENAME[pl];
+		head = String.Format("%s: %d %s", head, moves, moves == 1 ? "MOVE" : "MOVES");
+		Fit(fSmall, Col(tColour[ct]), dx + 2, 98, dw - 8, head, 1.25);
+		int rows = Rows(), ly = ListY();
+		for (int r = 0; r < rows && mTop + r < mShown.Size(); r++)
+		{
+			int i = mShown[mTop + r];
+			double ry = ly + r * BODYROWH;
+			if (mTop + r == mSel) Box(0x707070, 0.55, dx - 4, ry - 2, dw - 6, BODYROWH - 2);
+			double vw = rValue[i].Length() > 0 ? fSmall.StringWidth(rValue[i]) * 0.9 : 0;
+			double room = dw - 16 - (vw > 0 ? vw + 8 : 0);
+			double ty = ry + (BODYROWH - 2 - fSmall.GetHeight() * 1.2) / 2 - 1;
+			Fit(fSmall, rKind[i] != 0 ? gold : Col(rColour[i]), dx + 2, ty, room, rLabel[i], 1.2, 0.6);
+			if (vw > 0) Txt(fSmall, white, dx + dw - 12 - vw, ry + (BODYROWH - 2 - fSmall.GetHeight() * 0.9) / 2 - 1, rValue[i], 0.9, 0.8);
+		}
+		ScrollBar(dx + dw - 7, ly, rows, BODYROWH);
+		// the picked move: DO / GET under the list
+		double dy = ly + rows * BODYROWH + 6;
+		Box(0x404040, 1.0, dx, dy - 4, dw - 8, 1);
+		Detail(mShown[mSel], dx + 2, dy + 2, dw - 10, true);
+	}
+
+	// the places' figure: the marine (PLAYA1), a chip per place joined to its spot on him, and the MOVES chip
+	void DrawFigure(String here, int ct, int white, int gold)
+	{
 		TextureID mar = TexMan.CheckForTexture("PLAYA1", TexMan.Type_Sprite);
 		if (mar.IsValid())
 		{
@@ -974,33 +1179,206 @@ class RSQCT_HowToMenu : ListMenu
 			double k = min(1.0, (cw - 6) / max(1, fSmall.StringWidth(nm)));
 			Txt(fSmall, on ? gold : white, cx - fSmall.StringWidth(nm) * k / 2, cy - fSmall.GetHeight() * k / 2, nm, k, on ? 1.0 : (has ? 0.8 : 0.25));
 		}
-
-		// the place's moves
-		double dx = DX, dw = VW - LISTX - dx;
-		Box(0x202020, 0.7, dx - 6, 94, dw + 6, PANELB - 94);
-		int moves = 0;
-		for (int i = 0; i < mShown.Size(); i++) if (rKind[mShown[i]] == 0) moves++;
-		String head = "";
-		for (int pl = 0; pl < PLACES.Size(); pl++) if (PLACES[pl] == here) head = PLACENAME[pl];
-		head = String.Format("%s: %d %s", head, moves, moves == 1 ? "MOVE" : "MOVES");
-		Fit(fSmall, Col(tColour[ct]), dx + 2, 98, dw - 8, head, 1.25);
-		int rows = Rows(), ly = ListY();
-		for (int r = 0; r < rows && mTop + r < mShown.Size(); r++)
+		// the MOVES chip: back to the body's moves
+		bool hasMoves = false;
+		for (int i = 0; i < sTab.Size(); i++) if (sTab[i] == ct && sSec[i] == MOVESSEC) { hasMoves = true; break; }
+		if (hasMoves)
 		{
-			int i = mShown[mTop + r];
-			double ry = ly + r * BODYROWH;
-			if (mTop + r == mSel) Box(0x707070, 0.55, dx - 4, ry - 2, dw - 6, BODYROWH - 2);
-			double vw = rValue[i].Length() > 0 ? fSmall.StringWidth(rValue[i]) * 0.9 : 0;
-			double room = dw - 16 - (vw > 0 ? vw + 8 : 0);
-			double ty = ry + (BODYROWH - 2 - fSmall.GetHeight() * 1.2) / 2 - 1;
-			Fit(fSmall, rKind[i] != 0 ? gold : Col(rColour[i]), dx + 2, ty, room, rLabel[i], 1.2, 0.6);
-			if (vw > 0) Txt(fSmall, white, dx + dw - 12 - vw, ry + (BODYROWH - 2 - fSmall.GetHeight() * 0.9) / 2 - 1, rValue[i], 0.9, 0.8);
+			int mx = MOVESCHIPX, my = MOVESCHIPY, mw = MOVESCHIPW;
+			Box(0x806020, 1.0, mx - mw / 2 - 1, my - 11, mw + 2, 22);
+			Box(0x101010, 1.0, mx - mw / 2, my - 10, mw, 20);
+			double k = min(1.0, (mw - 6) / max(1, fSmall.StringWidth(MOVESSEC)));
+			Txt(fSmall, gold, mx - fSmall.StringWidth(MOVESSEC) * k / 2, my - fSmall.GetHeight() * k / 2, MOVESSEC, k, 0.9);
 		}
-		ScrollBar(dx + dw - 7, ly, rows, BODYROWH);
-		// the picked move: DO / GET under the list
-		double dy = ly + rows * BODYROWH + 6;
-		Box(0x404040, 1.0, dx, dy - 4, dw - 8, 1);
-		Detail(mShown[mSel], dx + 2, dy + 2, dw - 10, true);
+	}
+
+	// THE BODY'S MOVES (2026-12-13): one picture per move, two across, the picked one framed in gold
+	double, double, double, double MoveCell(int r, int n)
+	{
+		int rowsN = max(1, (n + 1) / 2);
+		double cw = (LISTW - 12) / 2.0, ch = (PANELB - 94 - 12) / double(rowsN);
+		return LISTX + 6 + (r % 2) * cw, 100 + (r / 2) * ch, cw, ch;
+	}
+
+	void DrawMoves(int white, int gold)
+	{
+		int n = mShown.Size();
+		for (int r = 0; r < n; r++)
+		{
+			int e = mShown[r];
+			double cx, cy, cw, ch;
+			[cx, cy, cw, ch] = MoveCell(r, n);
+			bool on = r == mSel;
+			if (on) Box(0xD6A230, 1.0, cx + 2, cy + 2, cw - 4, ch - 4);
+			Box(on ? 0x2A2A2A : 0x161616, 1.0, cx + 4, cy + 4, cw - 8, ch - 8);
+			double nk = 1.3;
+			double foot = cy + ch - 26;
+			Box(0x404040, 1.0, cx + 16, foot, cw - 32, 1);
+			DrawPose(rDemo[e], cx + cw / 2, foot, min(ch - 62, 80.0));
+			String nm = rLabel[e];
+			Txt(fBig, on ? gold : white, cx + (cw - fBig.StringWidth(nm) * nk * 0.7) / 2, cy + ch - 20, nm, nk * 0.7, on ? 1.0 : 0.7);
+		}
+	}
+
+	// the first of these sprites ("A/B") the loaded game has: its name, or "" (FirstSprite: its texture, or an invalid one)
+	static String FirstSpriteName(String names)
+	{
+		Array<String> alt;
+		names.Split(alt, "/", TOK_SKIPEMPTY);
+		for (int i = 0; i < alt.Size(); i++)
+		{
+			TextureID t = TexMan.CheckForTexture(alt[i], TexMan.Type_Sprite);
+			if (t.IsValid()) return alt[i];
+		}
+		return "";
+	}
+	static TextureID FirstSprite(String names)
+	{
+		String nm = FirstSpriteName(names);
+		if (nm.Length() > 0) return TexMan.CheckForTexture(nm, TexMan.Type_Sprite);
+		TextureID invalidTex;   // not "none": a ZScript keyword
+		invalidTex.SetInvalid();
+		return invalidTex;
+	}
+
+	// the loaded game's own marine doing a move, its feet on `foot` (virtual), `ht` tall standing: PLAYA1 from the front,
+	// a side view (PLAY rotation 3) for the kick and the dive. crouch: squashed as the engine squashes a crouching
+	// player; jump: in the air over his shadow; dive: tipped forward, flying low, two fading copies behind
+	void DrawPose(String pose, double cx, double foot, double ht)
+	{
+		TextureID front = FirstSprite("PLAYA1");
+		if (!front.IsValid()) return;
+		TextureID side = FirstSprite(pose == "kick" ? "PLAYB3B7/PLAYA3A7/PLAYA1" : "PLAYA3A7/PLAYA1");
+		TextureID t = front;
+		if (pose == "kick" || pose == "dive") t = side;
+		Vector2 sz = TexMan.GetScaledSize(t);
+		double sc = ht / max(1, TexMan.GetScaledSize(front).y);
+		double w = sz.x * sc, h = sz.y * sc;
+		if (pose == "crouch")
+		{
+			h *= 0.55;
+			DrawSpriteAt(t, cx - w / 2, foot - h, w, h, 1.0, 0);
+		}
+		else if (pose == "jump")
+		{
+			Box(0x0A0A0A, 1.0, cx - w * 0.35, foot - 2, w * 0.7, 4);
+			DrawSpriteAt(t, cx - w / 2, foot - h, w, h, 0.18, 0);
+			DrawSpriteAt(t, cx - w / 2, foot - h - ht * 0.26, w, h, 1.0, 0);
+		}
+		else if (pose == "dive")
+		{
+			// tipped 60 degrees forward (he faces left in rotation 3), off the floor; the fading copies trail behind him
+			for (int g = 2; g >= 0; g--)
+				DrawSpriteAt(t, cx - w / 2 + g * w * 0.3, foot - h - ht * 0.15 + g * ht * 0.1, w, h, g == 0 ? 1.0 : 0.25 / g, 60);
+		}
+		else DrawSpriteAt(t, cx - w / 2, foot - h, w, h, 1.0, 0);
+	}
+
+	// a texture into a box (virtual), its own offsets ignored; turned `ang` degrees about the box's middle
+	void DrawSpriteAt(TextureID t, double x, double y, double w, double h, double alpha, double ang)
+	{
+		if (ang == 0)
+			Screen.DrawTexture(t, false, ox + x * s, oy + y * s, DTA_DestWidthF, w * s, DTA_DestHeightF, h * s,
+				DTA_LeftOffset, 0, DTA_TopOffset, 0, DTA_Alpha, alpha);
+		else
+			Screen.DrawTexture(t, false, ox + (x + w / 2) * s, oy + (y + h / 2) * s, DTA_DestWidthF, w * s, DTA_DestHeightF, h * s,
+				DTA_CenterOffset, true, DTA_Rotate, ang, DTA_Alpha, alpha);
+	}
+
+	// A HANDS OR ARCADE MOVE'S DETAIL (2026-12-13): its section in Visual Rewards' word font (RSQVRBF1, the game's own
+	// when Visual Rewards is not loaded), the move in big letters, where on the body, and its section's picture from
+	// the loaded game (DrawArt)
+	void CoreDetail(int e, double x, double y, double w, double bottom)
+	{
+		int white = Col("RSScore_White"), gold = Col("RSScore_Gold");
+		Font vr = Font.GetFont("RSQVRBF1");
+		if (!vr) vr = fBig;
+		String sec = rSec[e];
+		double sk = min(1.6, (w - 4) / max(1, vr.StringWidth(sec)));
+		Txt(vr, Col(rColour[e]), x, y, sec, sk);
+		y += vr.GetHeight() * sk + 10;
+		double mk = 1.0;
+		BrokenLines bl = fBig.BreakLines(rLabel[e], int(w / mk));
+		while (bl.Count() > 2 && mk > 0.65) { mk -= 0.05; bl = fBig.BreakLines(rLabel[e], int(w / mk)); }
+		for (int i = 0; i < bl.Count(); i++) { Txt(fBig, white, x, y, bl.StringAt(i), mk); y += fBig.GetHeight() * mk + 4; }
+		String where = PlaceWords(rPlaces[e]);
+		if (where.Length() > 0) y = Labeled(fSmall, gold, white, x, y + 6, w, "WHERE:", where, 1.2);
+		// the picture: at most ARTH tall, in the middle of the room left
+		double room = bottom - y - 14, ah = min(room, ARTH);
+		DrawArt(sec, x, y + 8 + (room - ah) / 2, w, ah);
+	}
+
+	// a row's places as the BODY tab names them, each once
+	String PlaceWords(String plist)
+	{
+		String res = "";
+		for (int pl = 0; pl < PLACES.Size(); pl++)
+			if (AtPlace(plist, pl)) res = res .. (res.Length() > 0 ? ", " : "") .. PLACENAME[pl];
+		return res;
+	}
+
+	// a section's picture (design/controls/F1_CORE.md Section table, RSQCT_HowToData.SECART): its sprites side by side at
+	// one scale, feet on the box's foot, each with its tint (RSQ Monsters' ladder colours by their own translation names)
+	void DrawArt(String sec, double x, double y, double w, double h)
+	{
+		if (h < 24) return;
+		Array<String> pics, tints, wds;
+		for (int i = 0; i < RSQCT_HowToData.SECART.Size(); i++)
+		{
+			Array<String> f;
+			RSQCT_HowToData.SECART[i].Split(f, "|");
+			if (f.Size() < 4 || f[0] != sec) continue;
+			f[1].Split(pics, " ", TOK_SKIPEMPTY);
+			f[2].Split(tints, " ", TOK_SKIPEMPTY);
+			f[3].Split(wds, " ", TOK_SKIPEMPTY);
+			break;
+		}
+		// the sprites the loaded game has, by the name found (not an Array<TextureID>: kept to the engine's own kinds)
+		Array<String> found, tint, word;
+		bool anyWord = false;
+		for (int i = 0; i < pics.Size(); i++)
+		{
+			String nm = FirstSpriteName(pics[i]);
+			if (nm.Length() == 0) continue;
+			found.Push(nm);
+			tint.Push(i < tints.Size() ? tints[i] : "-");
+			String wd = i < wds.Size() ? wds[i] : "-";
+			word.Push(wd == "-" ? "" : wd);
+			if (wd != "-") anyWord = true;
+		}
+		int n = found.Size();
+		if (n == 0) return;
+		if (anyWord) h -= 12;   // a word under each picture
+		double cw = w / n, sc = 3.0;
+		for (int i = 0; i < n; i++)
+		{
+			Vector2 sz = TexMan.GetScaledSize(TexMan.CheckForTexture(found[i], TexMan.Type_Sprite));
+			sc = min(sc, min((cw - 8) / max(1, sz.x), (h - 4) / max(1, sz.y)));
+		}
+		double foot = y + h;
+		Box(0x404040, 1.0, x, foot + 1, w, 1);
+		for (int i = 0; i < n; i++)
+		{
+			TextureID tx = TexMan.CheckForTexture(found[i], TexMan.Type_Sprite);
+			Vector2 sz = TexMan.GetScaledSize(tx);
+			double dw = sz.x * sc, dh = sz.y * sc;
+			double dx = x + cw * (i + 0.5) - dw / 2, dy = foot - dh;
+			if (tint[i] == "-")
+				Screen.DrawTexture(tx, false, ox + dx * s, oy + dy * s, DTA_DestWidthF, dw * s, DTA_DestHeightF, dh * s,
+					DTA_LeftOffset, 0, DTA_TopOffset, 0);
+			else
+			{
+				Name tn = tint[i];
+				TranslationID tr = Translation.GetID(tn);
+				Screen.DrawTexture(tx, false, ox + dx * s, oy + dy * s, DTA_DestWidthF, dw * s, DTA_DestHeightF, dh * s,
+					DTA_LeftOffset, 0, DTA_TopOffset, 0, DTA_TranslationIndex, tr);
+			}
+			if (word[i].Length() > 0)
+			{
+				double wk = min(1.0, (cw - 4) / max(1, fSmall.StringWidth(word[i])));
+				Txt(fSmall, Col("RSScore_White"), x + cw * (i + 0.5) - fSmall.StringWidth(word[i]) * wk / 2, foot + 5, word[i], wk, 0.85);
+			}
+		}
 	}
 }
 

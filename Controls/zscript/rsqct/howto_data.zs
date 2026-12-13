@@ -40,6 +40,65 @@ class RSQCT_HowToData ui
 	const CTL_NOTE = "OPTIONS > RADIANT SILVERGUN OPTIONS > CONTROLS SETS THESE. SWITCH BACK TO YOUR OWN THERE.";
 	const CTL_NOTE2 = "IT ALSO TURNS NATURAL CROUCH ON: YOU CROUCH BY CROUCHING.";
 
+	// THE CONTROLLER PICTURE: graphics/RSQCTPAD.png, the left Touch controller (design/readme_art/quest_touch.py), its
+	// size and where each part is in its pixels (trig, up, lo, stick, grip: where a line ends; then the upper and
+	// lower face buttons' centres, for their letters); the right one is it flipped
+	const PAD_W = 390;
+	const PAD_H = 710;
+	static const int PAD_AX[] = { 218, 251, 229, 140, 319, 282, 260 };
+	static const int PAD_AY[] = { 206, 262, 342, 300, 538, 262, 342 };
+	// its words: HAND|VIEW (0 press, 1 grip + press, 2 double press)|PART|NAME|line~line, top to bottom
+	static const String CTL_CALL[] =
+	{
+		"OFF|0|0|TRIGGER|OFF-HAND FIRE",
+		"OFF|0|1|Y|NEXT ITEM",
+		"OFF|0|3|STICK|MOVE~CLICK: SLOWMO",
+		"OFF|0|2|X|SHIELDSAW",
+		"OFF|0|4|GRIP|GRABS GUN",
+		"OFF|1|0|TRIGGER|OFF-HAND ALT FIRE",
+		"OFF|1|1|Y|USE ITEM",
+		"OFF|1|3|STICK|CLICK: CRISIS DIVE",
+		"OFF|1|2|X|GUN BONSAI MENU",
+		"OFF|2|1|Y|MAP",
+		"OFF|2|3|STICK|CLICK: TAUNT (FLIP OFF)",
+		"MAIN|0|0|TRIGGER|MAIN-HAND FIRE",
+		"MAIN|0|1|B|RECENTER TORSO",
+		"MAIN|0|3|STICK|UP: JUMP~DOWN: KICK~LEFT/RIGHT: SNAP TURN~CLICK: GRAPPLE",
+		"MAIN|0|2|A|USE",
+		"MAIN|0|4|GRIP|MODIFIER",
+		"MAIN|1|0|TRIGGER|MAIN-HAND ALT FIRE",
+		"MAIN|1|1|B|MAIN MENU",
+		"MAIN|1|3|STICK|UP: QUICK GRENADE~DOWN: RELOAD / DROP MAG~LEFT: MAIN PREV WEAPON~RIGHT: MAIN NEXT WEAPON~CLICK: WHEEL",
+		"MAIN|1|2|A|BD DUAL",
+		"MAIN|1|4|GRIP|HOLD IT FOR THESE",
+		"MAIN|2|1|B|GITD RANDOMIZE LOOK",
+		"MAIN|2|3|STICK|UP: DOUBLE JUMP~CLICK: TAUNT (FLIP OFF)",
+		"MAIN|2|2|A|SLOT 3"
+	};
+	// THE BODY TAB'S MOVES (F1_CORE.md Move table): MOVE|DO|POSE|HAND|BUTTON|VIEW|PROBE
+	static const String BODYMOVES[] =
+	{
+		"CROUCH|REALLY CROUCH: YOU DUCK|crouch|||-1|",
+		"JUMP|UP TWICE: DOUBLE JUMP|jump|MAIN|STICK UP|0|",
+		"KICK|BOOT MONSTERS AND BARRELS AWAY|kick|MAIN|STICK DOWN|0|",
+		"DIVE|LEAP WITH THE WORLD SLOWED|dive|OFF|STICK CLICK|1|RSQSM_HandSync"
+	};
+	// THE PICTURES BESIDE THE MOVES (F1_CORE.md Section table): SECTION|SPRITES ("A/B": A, else B)|TINTS|WORDS
+	static const String SECART[] =
+	{
+		"HOLSTERS|PISTA0/SHOTA0 SHOTA0/PISTA0|- -|- -",
+		"FISTS|PUNGB0/PUNGA0|-|-",
+		"GRAB|BAR1A0|-|-",
+		"GRENADE|QGN3A0|-|-",
+		"SHIELDSAW|CSAWA0|-|-",
+		"FLARE AND LIGHT|TLP2A0/CANDA0|-|-",
+		"THE WHEEL|SHOTA0 SGN2A0 MGUNA0 LAUNA0|- - - -|- - - -",
+		"SCORE|MEGAA0 SOULA0|- -|- -",
+		"BOSS|CYBRA1/SPIDA1|-|-",
+		"MONSTERS|TROOA1 TROOA1 TROOA1 TROOA1 TROOA1|- rs_bdtier_green rs_bdtier_blue rs_bdtier_red rs_bdtier_abyss|COMMON GREEN BLUE RED ABYSS",
+		"GUN LEVELS|PISTA0 SHOTA0 SGN2A0|- - -|- - -"
+	};
+
 	static void Rows(int m, out Array<String> r)
 	{
 		switch (m)

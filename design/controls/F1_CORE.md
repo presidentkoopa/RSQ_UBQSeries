@@ -1,7 +1,7 @@
 # F1, core only (owner 2026-12-12 15:32: "Ensure our f1 menu isn't full of bullshit. Right? Core shit only.")
 
-The source of How To Play's HANDS and ARCADE tabs (tools/howtoplay/gen_howtoplay.py reads the table below; never edit
-Controls/zscript/rsqct/howto_data.zs by hand). The page is now five tabs, the concept's "F1 rebuilt"
+The source of How To Play's HANDS and ARCADE tabs, the BODY tab's MOVES and the pictures beside the moves
+(tools/howtoplay/gen_howtoplay.py reads the tables below; never edit Controls/zscript/rsqct/howto_data.zs by hand). The page is now five tabs, the concept's "F1 rebuilt"
 (design/TRAINING_CONCEPT.md): **CONTROLS** (your controllers, RSQoopaControls' two panels), **BODY** (the places on your
 body, from the Where column), **HANDS** (what you do with your hands), **ARCADE** (the game around it), **TRAINING** (the
 room, where every one of these is shown and then yours). Everything else (edge cases, NEEDS, defaults, timings) stays in
@@ -55,3 +55,41 @@ Rules (the generator --check enforces the first three):
 | ARCADE | Monsters | MONSTERS | COLOUR SAYS HOW TOUGH | | |
 | ARCADE | Monsters | MONSTERS | BEAT A BOSS: THEY GET TOUGHER | | |
 | ARCADE | GunBonsaiOffhandVR | GUN LEVELS | KILLS LEVEL UP YOUR GUNS | | |
+
+## The BODY tab's MOVES (2026-12-13)
+
+The first stop of the BODY tab: what your whole body does, each drawn live with the loaded game's own player sprite
+(PLAY, so Doom 2, Freedoom and Brutal Doom each show their own marine; no sprite of theirs is copied into the pk3).
+**Word**: the controller picture's word for the move (design/readme_art/make_controls_table.py WORD, or a "#" word of
+its LEFT / RIGHT rows); the page shows the button it is on, found by the generator in RSQoopaControls (--check fails
+when no button has it). Empty: no button (natural crouch, the ini's [CVars]). **Pose**: crouch, jump, kick or dive.
+**Mod**: as above (empty: always shown).
+
+| Move | Mod | Do | Pose | Word |
+|---|---|---|---|---|
+| CROUCH | | REALLY CROUCH: YOU DUCK | crouch | |
+| JUMP | | UP TWICE: DOUBLE JUMP | jump | JUMP |
+| KICK | | BOOT MONSTERS AND BARRELS AWAY | kick | KICK |
+| DIVE | SlowMo | LEAP WITH THE WORLD SLOWED | dive | CRISIS DIVE |
+
+## Section art (2026-12-13)
+
+The picture beside a HANDS or ARCADE move: sprites from the loaded game, drawn live by name (nothing copied into the
+pk3), side by side. **Art**: sprite names, one per picture; "A/B" draws A, or B when A is not loaded; none found, no
+picture. **Tint**: one translation per picture ("-" none): RSQ Monsters' own ladder colours (its TRNSLATE rs_bdtier_*,
+there when RSQ Monsters is loaded, which the MONSTERS rows need anyway). **Words**: one word under each picture ("-"
+none).
+
+| Section | Art | Tint | Words |
+|---|---|---|---|
+| HOLSTERS | PISTA0/SHOTA0 SHOTA0/PISTA0 | - - | - - |
+| FISTS | PUNGB0/PUNGA0 | - | - |
+| GRAB | BAR1A0 | - | - |
+| GRENADE | QGN3A0 | - | - |
+| SHIELDSAW | CSAWA0 | - | - |
+| FLARE AND LIGHT | TLP2A0/CANDA0 | - | - |
+| THE WHEEL | SHOTA0 SGN2A0 MGUNA0 LAUNA0 | - - - - | - - - - |
+| SCORE | MEGAA0 SOULA0 | - - | - - |
+| BOSS | CYBRA1/SPIDA1 | - | - |
+| MONSTERS | TROOA1 TROOA1 TROOA1 TROOA1 TROOA1 | - rs_bdtier_green rs_bdtier_blue rs_bdtier_red rs_bdtier_abyss | COMMON GREEN BLUE RED ABYSS |
+| GUN LEVELS | PISTA0 SHOTA0 SGN2A0 | - - - | - - - |

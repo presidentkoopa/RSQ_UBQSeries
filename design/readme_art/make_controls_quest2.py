@@ -33,7 +33,9 @@ def rows(press=None,dbl=None,mod=None):
     return out
 # ---------------------------------------------------------------- look
 S=3; H=860; YO=110
-BG=(14,11,20); BODY=(46,46,54); BODY2=(60,60,70); EDGE=(178,178,192); BTN=(88,88,100); LINE=(214,162,48); DASH=(110,205,110)
+BG=(14,11,20); LINE=(214,162,48)
+# the controller itself: design/readme_art/quest_touch.py (also drawn in-game by tools/howtoplay/gen_howtoplay.py)
+sys.path.insert(0,REPO+'/design/readme_art'); from quest_touch import draw_controller
 WH=((205,205,215),(255,255,255)); TAG=((140,140,155),(175,175,190))
 def T(s,look,sc=2): m=mask(s,F2); return paint(m,*look).resize((m.width*sc,m.height*sc),Image.NEAREST)
 def Big(s,look,sc=2): im=boxed(paint(mask(s,F1),*look),1); return im.resize((im.width*sc,im.height*sc),Image.NEAREST)
@@ -67,36 +69,7 @@ ix=cxL+190
 cxR=ix+wd('ly','lx','lg')+90+wd('rb','ra','rg')+190
 W=cxR+230+wd('rt','rs')+40
 big=Image.new('RGB',(W*S,H*S),BG); g=ImageDraw.Draw(big)
-P=lambda x,y:(x*S,(y+YO)*S)
-def ell(cx,cy,rx,ry,fill=None,outline=None,w=0):
-    g.ellipse([(cx-rx)*S,(cy-ry+YO)*S,(cx+rx)*S,(cy+ry+YO)*S],fill=fill,outline=outline,width=int(w*S))
-def dashbox(x0,y0,x1,y1):
-    x0,x1=min(x0,x1),max(x0,x1)
-    for a,c in [((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))]:
-        Ln=((c[0]-a[0])**2+(c[1]-a[1])**2)**.5; k=max(2,int(Ln//12))
-        for i in range(0,k,2):
-            t0,t1=i/k,min(1,(i+1)/k)
-            g.line([P(a[0]+(c[0]-a[0])*t0,a[1]+(c[1]-a[1])*t0),P(a[0]+(c[0]-a[0])*t1,a[1]+(c[1]-a[1])*t1)],fill=DASH,width=4*S)
-def controller(cx,s):   # s=+1 left controller (inner side +x), s=-1 right
-    X=lambda dx: cx+s*dx
-    # tracking ring (forward, over the thumb)
-    ell(X(-8),150,150,96,outline=EDGE,w=26); ell(X(-8),150,150,96,outline=BODY2,w=20)
-    # handle
-    hp=[(X(-88),330),(X(80),330),(X(66),500),(X(48),585),(X(-28),600),(X(-62),560),(X(-98),420)]
-    g.polygon([P(*p) for p in hp],fill=BODY,outline=EDGE,width=3*S)
-    ell(X(10),588,40,22,fill=BODY,outline=None)
-    # face
-    ell(cx,300,142,100,fill=BODY2,outline=EDGE,w=3)
-    # trigger (front, under the index finger) and grip (inner side, under the middle finger)
-    dashbox(X(-38),196,X(58),230); dashbox(X(74),420,X(108),535)
-    # stick, buttons, menu
-    st=(X(-52),288); ell(*st,46,46,fill=(36,36,42),outline=EDGE,w=3); ell(*st,29,29,fill=BTN,outline=EDGE,w=2)
-    up=(X(62),258); lo=(X(44),322)
-    ell(*up,23,23,fill=BTN,outline=EDGE,w=2); ell(*lo,23,23,fill=BTN,outline=EDGE,w=2)
-    ell(X(2),372,9,9,fill=BTN,outline=EDGE,w=2)
-    return dict(TRIG_OUT=(X(-38),213),STICK_OUT=(X(-98),288),UP_IN=(X(85),258),LO_IN=(X(67),322),GRIP_IN=(X(108),478),
-                up=up,lo=lo)
-L=controller(cxL,1); R=controller(cxR,-1)
+L=draw_controller(g,S,YO,cxL,1); R=draw_controller(g,S,YO,cxR,-1)
 img=big.resize((W,H),Image.LANCZOS).convert('RGBA'); dr=ImageDraw.Draw(img)
 for anc,lt in ((L['up'],'Y'),(L['lo'],'X'),(R['up'],'B'),(R['lo'],'A')):
     t=T(lt,WH); img.alpha_composite(t,(int(anc[0]-t.width/2),int(anc[1]+YO-t.height/2)))
