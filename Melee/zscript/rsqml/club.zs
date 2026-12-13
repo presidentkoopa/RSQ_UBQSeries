@@ -487,6 +487,7 @@ class RSQML_ClubHand play
 	const TURN_LAG = 2;
 	const TURN_WAIT = 35;
 	const FRAME_TOL = 3.0;   // 2026-12-12 code read: degrees the hands' frame turn may miss vr_snapTurn by (TurnSteps)
+	const YAW_KEEP = 8;      // 2026-12-12 code read (round 4): tics a step YawLedger counted waits to be taken (a frame at 8 Hz is ~4.4)
 
 	double tx[HIST], ty[HIST], tz[HIST];
 	double px[HIST], py[HIST], pz[HIST];
@@ -505,7 +506,15 @@ class RSQML_ClubHand play
 	double markByaw, markLive, markHY0, markHY1;
 	int markAt, markStamp;
 	bool markHY;
-	int turnHow;    // what the last step was read from (TurnSteps: 1 the sample's body yaw, 2 the live yaw, 3 the hands' frame)
+	int turnHow;    // what the last step was read from (TurnSteps: 2 the yaw ledger, 3 the hands' frame)
+	// 2026-12-12 code read (combined rig round 4, lo 23; YawLedger, Tick): the yaw this hand has counted turns up to, the steps
+	// counted and not yet taken and the tic of the last, whether one was the live yaw stepping this tic (a snap before this
+	// reader: its frame comes a tic later than one a sample shows), and the HAND's place in the body frame last tic
+	double yawSeen;
+	bool yawHave;
+	int yawSteps, yawStepAt;
+	bool yawLive, turnLate;
+	Vector3 prevHandRel;
 	int poseFrame, placeK, lastPoseFrame;
 	int swingTics, calmTics, whooshWait, scrapeWait;
 	bool usedLine;
@@ -715,6 +724,29 @@ class RSQML_ClubHand play
 	//   3. no yaw at all (a hand-back that ran before this handler hides the snap from every pawn read): both hands' frame yaw
 	//      (the pose's F) and both hands' places round the body turning by vr_snapTurn (within FRAME_TOL) in one sample -- the
 	//      tracking space turning, which no arm does -- counted only when no turn is owed (an owed turn's arrival looks alike).
+	// 2026-12-12 code read (combined rig round 4; BD22 VR Reloaded melee.zs's twin, lo 22 at 8 Hz: 2/9 turns struck, no re-seed
+	// logged): 1 and 2 needed a sample every tic (2's chain). Below ~35 fps the pose events come in bunches, a frame's worth on
+	// one tic, so 2 never chained and 1 saw no step (the Wheel undoes each before a sample). 1 and 2 are one ledger now,
+	// YawLedger, run every tic before anything returns: a step to the yaw a sample taken this tic carries (a turn after the
+	// last reader: the Wheel's hand-back) and a step to the live yaw (a snap this tic, before this reader), each counted once
+	// whenever samples come. A plain snap is one step, the Wheel's snap and hand-back two.
+	void YawLedger(PlayerPawn mo)
+	{
+		if (!yawHave) { yawSeen = mo.angle; yawHave = true; return; }
+		let ph = RSQML_Club.PoseOf(mo, off ? RSQML_ClubPose.OFF : RSQML_ClubPose.MAIN);
+		if (ph && ph.count > 0 && ph.stamp[0] == level.maptime && abs(Actor.DeltaAngle(yawSeen, ph.byaw[0])) >= SNAP_DEG)
+		{
+			yawSteps = min(yawSteps + 1, 3); yawStepAt = level.maptime;
+			yawSeen = ph.byaw[0];
+		}
+		if (abs(Actor.DeltaAngle(yawSeen, mo.angle)) >= SNAP_DEG)
+		{
+			yawSteps = min(yawSteps + 1, 3); yawStepAt = level.maptime;
+			yawLive = true;
+		}
+		yawSeen = mo.angle;
+	}
+
 	void TurnMark(PlayerPawn mo)
 	{
 		markByaw = pByaw;
@@ -731,14 +763,11 @@ class RSQML_ClubHand play
 	{
 		int steps = 0;
 		turnHow = 0;
-		if (abs(Actor.DeltaAngle(prevByaw, pByaw)) >= SNAP_DEG * max(1, pStamp - prevStamp)) { steps = 1; turnHow = 1; }
+		turnLate = false;
+		// 1 and 2: the ledger's steps (YawLedger), taken once; older than YAW_KEEP they were the last weapon's
+		if (yawSteps > 0 && level.maptime - yawStepAt <= YAW_KEEP) { steps = yawSteps; turnHow = 2; turnLate = yawLive; }
+		yawSteps = 0; yawLive = false;
 		bool chain = markAt == level.maptime - 1 && pStamp == markStamp + 1;
-		if (chain)
-		{
-			int c = (abs(Actor.DeltaAngle(markByaw, markLive)) >= SNAP_DEG ? 1 : 0)
-				+ (abs(Actor.DeltaAngle(markLive, pByaw)) >= SNAP_DEG ? 1 : 0);
-			if (c > steps) { steps = c; turnHow = 2; }
-		}
 		if (steps > 0 || pending || !chain || !markHY) return steps;
 		let cv = CVar.FindCVar('vr_snapTurn');
 		double snap = cv ? cv.GetFloat() : 45.0;
@@ -768,6 +797,7 @@ class RSQML_ClubHand play
 	{
 		if (whooshWait > 0) whooshWait--;
 		if (scrapeWait > 0) scrapeWait--;
+		YawLedger(mo);	// 2026-12-12 code read (round 4): every tic, the club ready or not (TurnSteps)
 		int k = KindFor(mo);
 		if (k != kind)
 		{
@@ -800,6 +830,7 @@ class RSQML_ClubHand play
 			prevRelIn = BodyFrame(mo, bin);
 			prevStamp = pStamp;
 			prevByaw = pByaw;
+			prevHandRel = BodyFrame(mo, fH);
 			TurnMark(mo);
 			havePrev = true;
 			return;
@@ -812,7 +843,16 @@ class RSQML_ClubHand play
 		// in the lag the hand moved pays one; the lag's last tic leaves the rest owed (and, as before, one if the hand did not
 		// move on it); then every later tic it moves pays one and re-seeds, within TURN_WAIT. Before, the second step cleared
 		// the first's state and the late second arrival read as a strike.
-		bool movedNow = (relNow - prevRel).Length() >= STILL_UNITS;
+		// 2026-12-12 code read (combined rig round 4, lo 23: Wheel open + rifle butt while walking, 1 strike at 72 Hz, 3 tics
+		// after the hand-back; BD22 VR Reloaded's axe, lo 22, the same at 90 / 72 Hz): ONE ARRIVAL CAME IN TWO TICS. The hands'
+		// heading comes back a tic before their place (rig: RSQ Wheel's "hands 45.0 45.0" at t60932, SFP POSE's step at
+		// t60933), so the heading alone turned the gun round the hand on the lag's last tic and paid the hand-back's debt, and
+		// the place arrived after the lag as a 7.99 m/s butt strike. An arrival is now read off the HAND's place in the body
+		// frame (a turn of the tracking space moves it; a wrist turning the gun does not), and the hand-back -- a step while one
+		// is owed -- or a snap the live yaw showed before any sample (turnLate) gets one more lag tic, the measured lag.
+		Vector3 handNow = BodyFrame(mo, fH);
+		bool movedNow = (handNow - prevHandRel).Length() >= STILL_UNITS;
+		prevHandRel = handNow;
 		// 2026-12-12 code read (combined rig round 3, lo 22: BD22 VR Reloaded's axe, this rule's twin, + RSQ Wheel open: 20/40
 		// snaps at 90 and 72 Hz struck the dummy the tic after the Wheel's hand-back, no re-seed logged; the club reads the
 		// same way and was not on the rig with the ring up): the step was read only off the sample's body yaw, taken in
@@ -826,7 +866,7 @@ class RSQML_ClubHand play
 		if (steps > 0)
 		{
 			turnOwed = min((pending ? turnOwed : 0) + steps, 3);
-			turnLagTo = level.maptime + TURN_LAG;
+			turnLagTo = max(pending ? turnLagTo : 0, level.maptime + TURN_LAG + ((pending || turnLate) ? 1 : 0));
 			turnStale = false;
 			reseed = true;
 		}
@@ -839,16 +879,16 @@ class RSQML_ClubHand play
 			{
 				if (!movedNow) turnOwed = max(turnOwed, 1);
 				turnStale = turnOwed > 0;
-				turnRel = relNow; turnTo = level.maptime + TURN_WAIT;
+				turnRel = handNow; turnTo = level.maptime + TURN_WAIT;	// round 4: the hand, as movedNow
 			}
 			reseed = true;
 		}
 		else if (turnStale)
 		{
 			if (level.maptime > turnTo) { turnStale = false; turnOwed = 0; }
-			else if ((relNow - turnRel).Length() >= STILL_UNITS)
+			else if ((handNow - turnRel).Length() >= STILL_UNITS)
 			{
-				turnRel = relNow;
+				turnRel = handNow;
 				if (--turnOwed <= 0) { turnStale = false; turnOwed = 0; }
 				reseed = true;
 			}

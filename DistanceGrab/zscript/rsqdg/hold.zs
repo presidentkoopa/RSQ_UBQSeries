@@ -98,6 +98,8 @@ class RSQDG_Hold : EventHandler
 	// open, then fling it back out. So a bad pose stops the object dead where
 	// it is, and refuses to read the release as a throw.
 	private bool frozen[2];
+	// 2026-12-12 code read (combined rig round 4, lo 20): the held thing stood in a frozen world last tic (WorldTick)
+	private bool worldHeld[2];
 
 	// The spring's memory: last tic's palm (for the feed-forward) and the
 	// strain it measured.
@@ -206,6 +208,7 @@ class RSQDG_Hold : EventHandler
 
 		held[hand] = a;
 		frozen[hand] = false;
+		worldHeld[hand] = false;
 		palmWait[hand] = 0;
 		// THE THROW IS OF WHAT THE HAND DOES WHILE IT HOLDS IT (owner 2026-11-22, the pulled barrel): the throw window is
 		// cleared, so the pull's own flick toward you -- or the reach to it -- can never be what a quick throw reads.
@@ -317,6 +320,7 @@ class RSQDG_Hold : EventHandler
 		turnOn[hand] = false;
 		sag[hand] = 0;
 		frozen[hand] = false;
+		worldHeld[hand] = false;
 		havePalm[hand] = false;
 		strainM[hand] = 0;
 		strainTics[hand] = 0;
@@ -690,6 +694,30 @@ class RSQDG_Hold : EventHandler
 			if (frozen[h]) SwingReseed(h, 2);
 			frozen[h] = false;
 
+			// 2026-12-12 code read (combined rig round 4, lo 20 at 8 Hz: as RSQ Wheel's ring CLOSED -- "the ring closed: the
+			// world runs", t80624 -- the held barrel clubbed the ring's dummies on the next tics, 11.6 m/s for 269, 8.0 for 127,
+			// 3.0 for 18). The ring stops the world while it is up (Time While Open: Frozen, Level.SetFrozen): the held thing
+			// does not move, but the spring went on aiming its Vel at the hand's carry point, which the snaps handed back had
+			// left elsewhere (at 8 Hz the hands' heading did not come back with the view). The world running again let that Vel
+			// go in one tic, then the spring hauled the rest -- read as a swing, with no turn, mode change or pose freeze to
+			// excuse it. Now a thing the world holds still is held still here too (no Vel stored up, no strain counted, no
+			// chord read), and the tic the world runs again re-seeds the swing reading as a frozen pose's end does: the haul
+			// to the carry point is not a swing (SwingReseed, why 4).
+			if (a.isFrozen())
+			{
+				a.Vel = (0, 0, 0);
+				swFed[h] = (0, 0, 0);
+				strainTics[h] = 0;
+				worldHeld[h] = true;
+				continue;
+			}
+			if (worldHeld[h])
+			{
+				worldHeld[h] = false;
+				havePalm[h] = false;   // no feed-forward from the palm's step across the freeze
+				SwingReseed(h, 4);
+			}
+
 			// A LET-GO WHOSE POSE CAME LATE (ONE STANDARD THROW): read one tic on
 			if (lateAt[h] > 0 && level.maptime > lateAt[h]) { Release(h, p); continue; }
 			// THE PALM'S LET-GO, WAITING FOR THE STROKE (LetGoPalm): the palm back out or the grip taking it keeps it held
@@ -827,7 +855,8 @@ class RSQDG_Hold : EventHandler
 	const TURN_WAIT = 35;
 	private int     swTurnAt[2];   // the tic the hand's turn arrived (0: none)
 	private double  swTurnMps[2];  // the haul's speed last tic
-	private int     swTurnWhy[2];  // 2026-12-12 code read: what started the haul (0 a turn, 1 the carry mode, 2 a freeze's end, 3 a take)
+	private int     swTurnWhy[2];  // 2026-12-12 code read: what started the haul (0 a turn, 1 the carry mode, 2 a freeze's end, 3 a take,
+	                               // 4 the world running again after a time freeze, RSQ Wheel's ring closing: round 4)
 
 	// 2026-12-12 code read (combined rig round 3, lo 10): ANYTHING THAT MOVES THE SPRING'S TARGET IN ONE TIC is a turn for
 	// this reading -- a turn, the carry going both hands <-> one hand, a hold starting (a catch, a walk-up, the thing moved
@@ -898,6 +927,7 @@ class RSQDG_Hold : EventHandler
 					if (swTurnWhy[h] == 1) why = "carried to the new grip (both hands <-> one)";
 					else if (swTurnWhy[h] == 2) why = "carried on after a frozen pose";
 					else if (swTurnWhy[h] == 3) why = "carried in by the take";
+					else if (swTurnWhy[h] == 4) why = "carried on as the world ran again";
 					Console.Printf("[RSQDG] t%d hand %d: %s %s at %.1f m/s, not a swing", level.maptime, h, a.GetClassName(), why, mps);
 				}
 				return;

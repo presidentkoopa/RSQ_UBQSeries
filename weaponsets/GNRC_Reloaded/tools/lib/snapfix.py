@@ -4,8 +4,9 @@ files by the 2026-12-12 fixer (each patch: a few lines of the pinned text, then 
 committed zscript and regenerate, or edit a patch here, and rebuild.
   rsvr/melee.zs  A SNAP TURN SWINGS NOTHING (BD22 VR Reloaded rsvr/melee.zs / RSQ Melee club.zs rule): every yaw step owes
                  one arrival, re-seeded through TURN_LAG and on a stale arrival; the throw history (tOk) wiped with it; the
-                 step counted three ways (TurnSteps: the samples' body yaw, the live yaw either side of the last Tick --
-                 RSQ Wheel's hand-back in its own tic --, and the hands' frame turning by vr_snapTurn).
+                 step counted two ways (TurnSteps: YawLedger's yaw ledger -- a sample's body yaw and the live yaw, each
+                 step once, at any frame rate; RSQ Wheel's hand-back in its own tic -- and the hands' frame turning by
+                 vr_snapTurn); an arrival read off the hand's place, the hand-back given one more lag tic (round 4).
   rsq/fists.zs   A SNAP TURN IS NOT A PUNCH: the yaw rule (tYaw / tOwed), and the frame-turn rule (RSQ_Fists.FrameTurned:
                  both hands' places turning round the body together, as RSVR_HandSync's render-time offsets do after a
                  snap: rig round 3b, a punch from both hands 1 tic after every snap at 90 / 72 Hz)."""
@@ -28,7 +29,17 @@ MELEE = [
 		// each re-seeding, within TURN_WAIT.
 		Vector3 relNow = BodyFrame(mo, bout);
 		bool reseed = false;
-		bool movedNow = (relNow - prevRel).Length() >= STILL_UNITS;
+		// 2026-12-12 code read (combined rig round 4, lo 22, BD22 VR Reloaded's axe, this file's twin: 2/20, 1/20 turns at
+		// 90 / 72 Hz still struck, each exactly 3 tics after the Wheel's hand-back, after the last re-seed): ONE ARRIVAL CAME
+		// IN TWO TICS. The hands' heading comes back a
+		// tic before their place does (rig: RSQ Wheel's "hands 45.0 45.0" at t28432, SFP POSE's step at t28433), so the
+		// heading alone turned the blade round the hand on the lag's last tic and paid the hand-back's debt, and its place
+		// arrived the tic after the lag as a 9.4-unit swing. An arrival is now read off the HAND's place in the body frame
+		// (a turn of the tracking space moves it; a wrist turning the blade does not), and the hand-back -- a step while one
+		// is still owed -- or a snap the live yaw showed before any sample (turnLate) gets one more lag tic, the measured lag.
+		Vector3 handNow = BodyFrame(mo, fH);
+		bool movedNow = (handNow - prevHandRel).Length() >= STILL_UNITS;
+		prevHandRel = handNow;
 		// 2026-12-12 code read (combined rig round 3, lo 22: BD22 VR Reloaded's axe (this file's twin) + RSQ Wheel open, 20/40 snaps at 90 and 72 Hz an
 		// AxeAttack on the dummy the tic after the Wheel's hand-back, and no re-seed logged): the step was read only off the
 		// sample's body yaw, and RSQ_PoseHandler takes that in NetworkProcess, at the START of a tic -- before the snap
@@ -42,7 +53,7 @@ MELEE = [
 		if (steps > 0)
 		{
 			turnOwed = min((pending ? turnOwed : 0) + steps, 3);
-			turnLagTo = mo.Level.maptime + TURN_LAG;
+			turnLagTo = max(pending ? turnLagTo : 0, mo.Level.maptime + TURN_LAG + ((pending || turnLate) ? 1 : 0));
 			turnStale = false;
 			reseed = true;
 		}
@@ -55,7 +66,7 @@ MELEE = [
 				if (!movedNow)
 					turnOwed = max(turnOwed, 1);
 				turnStale = turnOwed > 0;
-				turnRel = relNow;
+				turnRel = handNow;	// round 4: the hand, as movedNow
 				turnTo = mo.Level.maptime + TURN_WAIT;
 			}
 			reseed = true;
@@ -67,9 +78,9 @@ MELEE = [
 				turnStale = false;
 				turnOwed = 0;
 			}
-			else if ((relNow - turnRel).Length() >= STILL_UNITS)
+			else if ((handNow - turnRel).Length() >= STILL_UNITS)
 			{
-				turnRel = relNow;
+				turnRel = handNow;
 				if (--turnOwed <= 0)
 				{
 					turnStale = false;
@@ -109,7 +120,15 @@ MELEE = [
 			prevRelIn = BodyFrame(mo, bin);
 			prevStamp = pStamp;
 			prevByaw = pByaw;
+			prevHandRel = BodyFrame(mo, fH);
 			TurnMark(mo);
+''', 1),
+    ('''		if (lockKeep > 0 && lockRing && lockTarget)
+			lockRing.SetOrigin(RSVR_AxeLock.Above(lockTarget), true);
+''',
+     '''		if (lockKeep > 0 && lockRing && lockTarget)
+			lockRing.SetOrigin(RSVR_AxeLock.Above(lockTarget), true);
+		YawLedger(mo);	// 2026-12-12 code read (round 4): every tic, the blade ready or not (TurnSteps)
 ''', 1),
     ('''		struck.Clear();
 	}
@@ -131,6 +150,38 @@ MELEE = [
 	//      yaw (the pose's F) and both hands' places round the body turning by vr_snapTurn (within FRAME_TOL) in one sample
 	//      -- the tracking space turning, which no arm does -- counted only when no turn is already owed (the arrival of a
 	//      turn already counted turns the hands the same way).
+	// 2026-12-12 code read (combined rig round 4, lo 22 at 8 Hz: 2/9 turns an AxeAttack on the dummy and NO re-seed
+	// logged): 1 and 2 needed a sample every tic (2's chain: consecutive stamps). Below ~35 fps the pose events arrive in
+	// bunches, a frame's worth on one tic, so 2 never chained and 1 saw no step (the Wheel undoes every one before a sample
+	// is taken). 1 and 2 are now one ledger, YawLedger, run every tic before anything can return: the pawn's yaw is
+	// counted up to where it was at the last Tick, a step to the yaw a sample taken this tic carries (a turn after the last
+	// reader: the Wheel's hand-back) and a step to the live yaw (a snap this tic, before this reader). Each step is counted
+	// once, whenever samples come; a plain snap is one step (its sample then agrees with the ledger), the Wheel's snap and
+	// hand-back two.
+	void YawLedger(PlayerPawn mo)
+	{
+		if (!yawHave)
+		{
+			yawSeen = mo.angle;
+			yawHave = true;
+			return;
+		}
+		int now = mo.Level.maptime;
+		let ph = RSQ_PoseHandler.Of(mo, off ? RSQ_Pose.OFF : RSQ_Pose.MAIN);
+		if (ph && ph.count > 0 && ph.stamp[0] == now && abs(Actor.DeltaAngle(yawSeen, ph.byaw[0])) >= SNAP_DEG)
+		{
+			yawSteps = min(yawSteps + 1, 3);
+			yawStepAt = now;
+			yawSeen = ph.byaw[0];
+		}
+		if (abs(Actor.DeltaAngle(yawSeen, mo.angle)) >= SNAP_DEG)
+		{
+			yawSteps = min(yawSteps + 1, 3);
+			yawStepAt = now;
+			yawLive = true;
+		}
+		yawSeen = mo.angle;
+	}
 	void TurnMark(PlayerPawn mo)
 	{
 		markByaw = pByaw;
@@ -152,22 +203,17 @@ MELEE = [
 		int now = mo.Level.maptime;
 		int steps = 0;
 		turnHow = 0;
-		if (abs(Actor.DeltaAngle(prevByaw, pByaw)) >= SNAP_DEG * max(1, pStamp - prevStamp))
+		turnLate = false;
+		// 1 and 2: the ledger's steps (YawLedger), taken once; older than YAW_KEEP they were the last weapon's
+		if (yawSteps > 0 && now - yawStepAt <= YAW_KEEP)
 		{
-			steps = 1;
-			turnHow = 1;
+			steps = yawSteps;
+			turnHow = 2;
+			turnLate = yawLive;
 		}
+		yawSteps = 0;
+		yawLive = false;
 		bool chain = markAt == now - 1 && pStamp == markStamp + 1;
-		if (chain)
-		{
-			int c = (abs(Actor.DeltaAngle(markByaw, markLive)) >= SNAP_DEG ? 1 : 0)
-				+ (abs(Actor.DeltaAngle(markLive, pByaw)) >= SNAP_DEG ? 1 : 0);
-			if (c > steps)
-			{
-				steps = c;
-				turnHow = 2;
-			}
-		}
 		if (steps > 0 || pending || !chain || !markHY)
 			return steps;
 		let cv = CVar.FindCVar('vr_snapTurn');
@@ -213,7 +259,16 @@ MELEE = [
 	double markByaw, markLive, markHY0, markHY1;
 	int markAt, markStamp;
 	bool markHY;
-	int turnHow;		// what the last step was read from (TurnSteps: 1 the sample's body yaw, 2 the live yaw, 3 the hands' frame)
+	int turnHow;		// what the last step was read from (TurnSteps: 2 the yaw ledger, 3 the hands' frame)
+	// 2026-12-12 code read (combined rig round 4, lo 22; YawLedger, Tick): the pawn's yaw this hand has counted turns up to,
+	// the steps counted and not yet taken, the tic of the last, whether one was the live yaw stepping in this tic (a snap
+	// before this reader: its frame comes a tic later than one a sample shows), and the HAND's place in the body frame
+	// last tic -- what a turn's arrival is read off
+	double yawSeen;
+	bool yawHave;
+	int yawSteps, yawStepAt;
+	bool yawLive, turnLate;
+	Vector3 prevHandRel;
 ''', 1),
     ('''	const HIST = 6;
 ''',
@@ -224,6 +279,7 @@ MELEE = [
 	const TURN_LAG = 2;			// tics the turn takes through the two events to reach the pose
 	const TURN_WAIT = 35;		// how long a stale pose's late frame is waited for
 	const FRAME_TOL = 3.0;		// 2026-12-12 code read: degrees the hands' frame turn may miss vr_snapTurn by (TurnSteps)
+	const YAW_KEEP = 8;			// 2026-12-12 code read (round 4): tics a step YawLedger counted waits to be taken (a frame at 8 Hz is ~4.4)
 ''', 1),
 ]
 

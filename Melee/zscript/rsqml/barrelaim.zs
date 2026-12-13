@@ -116,6 +116,7 @@ class RSQML_BarrelAim : StaticEventHandler
 				Words(pmo, pn);
 				continue;
 			}
+			bool carrying = false;
 			for (int h = 0; h < 2; h++)
 			{
 				int i = pn * 2 + h, s = pn * SLOTS + h;
@@ -123,13 +124,22 @@ class RSQML_BarrelAim : StaticEventHandler
 				heldB[i] = b;
 				carry[i] = point && b != null;
 				if (!carry[i]) { Hide(s); continue; }
-				HandRay(pmo, h);
+				carrying = true;
+				// 2026-12-12 code read (combined rig round 4, B2): in VR, no ring until the hand's own aim has come -- the
+				// eyes' ray stood in for it on the catch tic and ringed the dummy the hand was not pointing at (HandRay)
+				if (!HandRay(pmo, h) && RSQML_ClubVR.InVR(pmo)) { Hide(s); continue; }
 				Solve(s, pmo, rayFrom, rayDir);
 				Show(s, pmo);
 			}
 			int g = pn * SLOTS + S_GAZE;
-			if (blow && ((now + pn) & 1) == 0 && NearBarrel(pmo)) gazeTill[pn] = now + LINGER;
-			if (blow && gazeTill[pn] > 0 && now <= gazeTill[pn])
+			// 2026-12-12 code read (combined rig round 4, B2: the trigger throw went to the off hand's ring, the floor at
+			// (1512 -3922), while a second ring -- the gaze ring, up since a leftover floor barrel stood by the free main hand
+			// -- sat red on the dummy with the BOOM word over it; the player sees the red ring and the word, the trigger sends
+			// the barrel to the carrying hand's). WHILE A HAND CARRIES A BARREL THE GAZE RING STANDS DOWN: one ring, the one
+			// the trigger uses, and the word over its monster only. A blow on a floor barrel meanwhile still launches it to
+			// the gaze target (Struck solves it then), with no preview.
+			if (blow && !carrying && ((now + pn) & 1) == 0 && NearBarrel(pmo)) gazeTill[pn] = now + LINGER;
+			if (blow && !carrying && gazeTill[pn] > 0 && now <= gazeTill[pn])
 			{
 				Solve(g, pmo, RSQML_Hands.EyePos(pmo), GazeDir(pmo));
 				Show(g, pmo);
@@ -157,15 +167,17 @@ class RSQML_BarrelAim : StaticEventHandler
 	// the carrying hand's ray, into rayFrom / rayDir (two fields, not two Vector3 returns: QZD 17.3's VM faults on a
 	// function returning several Vector3s): from the hand (HandSync's), along its sent aim; out of VR (the desktop, a rig),
 	// or before its first aim arrives, from the eyes along the view
+	// 2026-12-12 code read (round 4): true when the ray is the hand's own (false: the eyes' stand-in)
 	Vector3 rayFrom, rayDir;
-	void HandRay(PlayerPawn pmo, int h)
+	bool HandRay(PlayerPawn pmo, int h)
 	{
 		int i = pmo.PlayerNumber() * 2 + h;
 		Vector3 hp; bool ok;
 		[hp, ok] = RSQML_Hands.Pos(pmo, h);
 		bool fresh = aimTic[i] > 0 && level.maptime - (aimTic[i] - 1) <= AIM_FRESH && level.maptime >= aimTic[i] - 1;
-		if (!ok || !fresh || !RSQML_ClubVR.InVR(pmo)) { rayFrom = RSQML_Hands.EyePos(pmo); rayDir = GazeDir(pmo); return; }
+		if (!ok || !fresh || !RSQML_ClubVR.InVR(pmo)) { rayFrom = RSQML_Hands.EyePos(pmo); rayDir = GazeDir(pmo); return false; }
 		rayFrom = hp; rayDir = aimDir[i];
+		return true;
 	}
 
 	// THE SENDER: this machine's carrying hands' aim (the engine's own, as its gun in that hand would fire), while each
@@ -229,12 +241,26 @@ class RSQML_BarrelAim : StaticEventHandler
 		Actor b = HeldBarrel(pmo, h);
 		if (!b) return;
 		int s = pn * SLOTS + h;
+		// 2026-12-12 code read (combined rig round 4, B2): THE LAUNCH TAKES THE RING'S TARGET AS IT STANDS, MONSTER FIRST.
+		// The ring's monster is picked every PICK_EVERY tics, so a ring with none is picked again now on the same ray (a
+		// monster that came into the cone since); and the target is read BEFORE Distance Grab lets go -- the hand-off
+		// may end this hand's carry, and nothing it sets off may leave the launch a stale point.
 		if (!live[s]) { HandRay(pmo, h); Solve(s, pmo, rayFrom, rayDir); }
+		else if (!tMon[s] || tMon[s].health <= 0)
+		{
+			HandRay(pmo, h);
+			pickTic[s] = level.maptime - PICK_EVERY;
+			Solve(s, pmo, rayFrom, rayDir);
+		}
+		Actor mon = tMon[s];
+		Vector3 at = tAt[s];
+		if (RSQML.Debug() > 0)
+			Console.Printf("RSQML trigger t%d (%s hand): the ring's target %s at (%.0f %.0f %.0f)", level.maptime, h ? "off" : "main",
+				Who(mon, tSurf[s] == SURF_WALL ? "a wall" : tSurf[s] == SURF_CEIL ? "a ceiling" : "the floor"), at.x, at.y, at.z);
 		let dg = RSQML.Svc("RSQDG_ThrowService");
 		if (!dg || dg.GetInt("hold.handoff", "", h, 0, pmo) != 1) return;
 		if (!b || b.health <= 0) return;
-		Actor mon = tMon[s];
-		Vector3 at = tAt[s];
+		if (mon && mon.health <= 0) mon = null;
 		if (!RSQML_FlyingBarrel.LaunchTo(pmo, b, mon, at, "point throw", h)) return;
 		RSQ_Buzz.Start(pmo, h, 0.6, 5);
 		Flare(mon, at);
