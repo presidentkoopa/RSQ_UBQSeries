@@ -185,6 +185,7 @@ class RSQ_PunchHand play
 	double prevYaw;
 	int turnHold;         // a snap turn the frames have not drawn yet: until this tic, the first tic the hand moves is dropped
 	Vector3 turnLoc;      // ... and the stale pose that tic held
+	int turnOwed;         // 2026-12-12 code read: turns stepped but not yet drawn (a snap, then RSQ Wheel handing it back)
 	Vector3 path;         // this swing's travel so far, real metres (the vertical x pixelstretch): which punch it is
 	// this hand's last landed punch (Deliver), copied onto the glove when the fist is one (RSQ_Glove's fields, same names)
 	double lastPower, lastSpeed;
@@ -319,7 +320,8 @@ class RSQML_Gloves : StaticEventHandler
 		if (consoleplayer < 0 || consoleplayer >= MAXPLAYERS || !playeringame[consoleplayer]) return;
 		let p = players[consoleplayer];
 		let mo = p.mo;
-		if (!mo || mo.health <= 0 || !RSQML_ClubVR.InVR(mo) || RSQML.SVI("rsqml_barrel_launch", 1) == 0) { paintLive[0] = false; paintLive[1] = false; return; }
+		// 2026-12-12: no paint while Point And Throw and Any Blow both aim every barrel (barrelaim.zs PaintWanted)
+		if (!mo || mo.health <= 0 || !RSQML_ClubVR.InVR(mo) || RSQML.SVI("rsqml_barrel_launch", 1) == 0 || !RSQML_BarrelAim.PaintWanted()) { paintLive[0] = false; paintLive[1] = false; return; }
 		double ps = RSQML.Stretch(), upm = RSQML.UnitsPerMetre();
 		Vector3 body = RSQML_HandSync.Body(mo);
 		for (int h = 0; h < 2; h++)
@@ -603,7 +605,10 @@ class RSQML_Gloves : StaticEventHandler
 				LetGoCaught(pn, h, !fist);
 				// 2026-11-27 (owner: "can triggers do targeting for ... barrel punching"): the held trigger paints (it was
 				// TapShape here, the fist / open palm tap)
-				PaintTick(pmo, h, PaintHand(pmo, h, fist));
+				// 2026-12-12 (owner: "Barrel throwing was never satisfying"): RETIRED while Point And Throw Barrels and Any
+				// Blow Launches Barrels are both on (barrelaim.zs: the hand's point and the gaze aim every barrel then, with a
+				// ring); held off here, so nothing is painted and Painted answers null. Either row off: the paint as before.
+				PaintTick(pmo, h, PaintHand(pmo, h, fist) && RSQML_BarrelAim.PaintWanted());
 				if (!fist) { HandOf(pn, h).prevValid = false; continue; }
 				Read(pmo, g, h);
 			}
@@ -640,16 +645,32 @@ class RSQML_Gloves : StaticEventHandler
 		// the next drawn frame jumps it by the turn (9.7 m/s at 31 units out: a punch, with BD22 VR's free off fist too).
 		// Dropping only the snap tic stored that stale pose as the last one. So: if the snap tic's hand did not move, the
 		// first later tic it does move is the turn arriving, however many tics late, and is dropped too (it re-seeds).
+		// 2026-12-12 code read (combined rig check: RSQ Wheel open, 22/40 snaps threw a free-fist punch at 9.78 m/s): every
+		// yaw step OWES one hand arrival, in either direction. The Wheel's Hold Still hands a snap back the next tic (a second
+		// step, the other way). The old rule asked only "did the hand move on this step's tic?": on the hand-back tic it had
+		// (the FIRST turn's frame arriving), so the second turn's own frame, a tic later, read as a punch. Now a step whose
+		// tic the hand moved pays an earlier step's debt if one is still owed, and this step stays owed; each later tic the
+		// hand moves pays one (dropped, re-seeded) until nothing is owed, within TURN_WAIT tics. Any turn of the pawn (a
+		// snap, the Wheel's hand-back, a teleport's facing) is a step here; nothing else in the series sets the pawn's angle.
 		if (yawStep > SNAP_DEG * dt)
 		{
-			if ((loc - prev).Length() < STILL_UNITS) { st.turnHold = now + TURN_WAIT; st.turnLoc = loc; }
+			int owed = (st.turnHold > 0 && now <= st.turnHold) ? st.turnOwed : 0;
+			owed++;
+			if ((loc - prev).Length() >= STILL_UNITS) owed--;
+			st.turnOwed = min(owed, 3);
+			if (owed > 0) { st.turnHold = now + TURN_WAIT; st.turnLoc = loc; }
 			else st.turnHold = 0;
 			return;
 		}
 		if (st.turnHold > 0)
 		{
-			if (now > st.turnHold) st.turnHold = 0;
-			else if ((loc - st.turnLoc).Length() >= STILL_UNITS) { st.turnHold = 0; return; }
+			if (now > st.turnHold) { st.turnHold = 0; st.turnOwed = 0; }
+			else if ((loc - st.turnLoc).Length() >= STILL_UNITS)
+			{
+				st.turnLoc = loc;
+				if (--st.turnOwed <= 0) { st.turnHold = 0; st.turnOwed = 0; }
+				return;
+			}
 		}
 		// 2026-12-12 code read: the last tic's hand is turned by the body's yaw change before differencing, as the club reader
 		// does (club.zs RSQML_ClubSync.Fix). Measured in world axes, a smooth turn swept a held-out fist round the body at
@@ -741,7 +762,18 @@ class RSQML_Gloves : StaticEventHandler
 		{
 			// UPPERCUT KICKS BARRELS (option, off): an uppercut into a barrel lifts it up and away, no damage. RSQ Distance
 			// Grab's Barrel Lock-On (on by default there) turns the kick on too (owner 11-07, design/PARKED.md).
-			bool used = (RSQML.SVI("rsqml_barrel_launch", 1) != 0 || RSQML.SVI("rsqml_uppercut_barrels", 0) != 0 || LockOnKicks(pmo)) && KickBarrel(pmo, g, h, st, avg, gr);
+			// 2026-12-12 (owner: "Our punch hook or uppercut never reliably launched a barrel"; his pick: ANY BLOW LAUNCHES
+			// IT, with a generous reach, at what you look at): with Any Blow Launches Barrels on, ANY punch -- a jab, a hook
+			// or an uppercut -- whose fist passes within Blow Reach of a barrel's middle, moving toward it, launches it to the
+			// gaze ring (barrelaim.zs Struck; it was the uppercut alone, touching the barrel's body, KickBarrel). Off: as before.
+			bool used = false;
+			if (RSQML_BarrelAim.AnyBlowOn())
+			{
+				Vector3 sw = st.vel.Length() > 0.001 ? st.vel.Unit() : (cos(pmo.angle), sin(pmo.angle), 0);
+				int pk = ClassifySwing(sw, st.path, (cos(pmo.angle), sin(pmo.angle)), RSQML.SV("rsqml_punch_uppercut_rise", 0.5));
+				used = RSQML_BarrelAim.Struck(pmo, st.prevHand, st.hand, pk == PK_UPPER ? "uppercut" : pk == PK_HOOK ? "hook" : "jab", h);
+			}
+			else used = (RSQML.SVI("rsqml_barrel_launch", 1) != 0 || RSQML.SVI("rsqml_uppercut_barrels", 0) != 0 || LockOnKicks(pmo)) && KickBarrel(pmo, g, h, st, avg, gr);
 			// A SWITCH OR A DOOR the fist meets this tic (any punch: jab, hook, uppercut): worked as a Use press
 			// (core.zs UseLineAlong). Not when BD22 VR's own punching deals this fist's blow: its punch works the line itself
 			// (its fists.zs PunchUse), and two would flip a repeatable switch twice.

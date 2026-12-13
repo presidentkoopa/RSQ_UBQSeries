@@ -72,6 +72,7 @@ class RSQML_Shove : StaticEventHandler
 	bool turnStale[2];
 	Vector3 turnRel[2], prevBody[2];
 	int turnTo[2];
+	int turnOwed[2];   // 2026-12-12 code read: turns stepped but not yet drawn (a snap, then RSQ Wheel handing it back: Read)
 	// the main hand's swing
 	bool pArmed;
 	double pTravel;
@@ -176,16 +177,28 @@ class RSQML_Shove : StaticEventHandler
 			// "did not move" against the body (HandSync's Body: the pawn and viewz), not the eye: the eye carries the headset's
 			// own height, which moves on its own every tic
 			Vector3 bodyRel = (hp - RSQML_HandSync.Body(pmo)) / u;
+			// 2026-12-12 code read (combined rig check, RSQ Wheel open: the snap handed back the next tic): every yaw step owes
+			// one arrival, either way round. A step whose tic the hand moved only paid an EARLIER step's debt if one was owed
+			// (the snap's frame arriving on the Wheel's hand-back tic), so it stays owed itself; every later move pays one.
 			if (snapNow)
 			{
-				turnStale[h] = live[h] && (bodyRel - prevBody[h]).Length() < STILL_M;
+				int owed = (turnStale[h] && level.maptime <= turnTo[h]) ? turnOwed[h] : 0;
+				owed++;
+				if (!live[h] || (bodyRel - prevBody[h]).Length() >= STILL_M) owed--;
+				turnOwed[h] = clamp(owed, 0, 3);
+				turnStale[h] = owed > 0;
 				turnRel[h] = bodyRel; turnTo[h] = level.maptime + TURN_WAIT;
 				live[h] = false; ringN[h] = 0;
 			}
 			else if (turnStale[h])
 			{
-				if (level.maptime > turnTo[h]) turnStale[h] = false;
-				else if ((bodyRel - turnRel[h]).Length() >= STILL_M) { turnStale[h] = false; live[h] = false; ringN[h] = 0; }
+				if (level.maptime > turnTo[h]) { turnStale[h] = false; turnOwed[h] = 0; }
+				else if ((bodyRel - turnRel[h]).Length() >= STILL_M)
+				{
+					turnRel[h] = bodyRel;
+					if (--turnOwed[h] <= 0) { turnStale[h] = false; turnOwed[h] = 0; }
+					live[h] = false; ringN[h] = 0;
+				}
 			}
 			prevBody[h] = bodyRel;
 			if (live[h])
@@ -344,6 +357,15 @@ class RSQML_Shove : StaticEventHandler
 		Vector3 a; bool ok;
 		[a, ok] = RSQML_Hands.Pos(pmo, 0);
 		if (!ok) a = (pmo.pos.x, pmo.pos.y, pmo.player.viewz);
+		// 2026-12-12 (owner: "I'd love a new solution"; his pick: any blow launches a floor barrel, generous reach, at what
+		// you look at): with Any Blow Launches Barrels on, the shove's path (the hand, then BUTT_REACH along the shove) is
+		// the blow, and the barrel goes to the gaze ring (barrelaim.zs Struck). Off: the barrel it meets, as below.
+		if (RSQML_BarrelAim.AnyBlowOn())
+		{
+			if (!RSQML_BarrelAim.Struck(pmo, a, a + d * BUTT_REACH, "gun-butt shove", 0) && Dbg() >= 1)
+				Console.Printf("\c[Gold]rsqml: shove met no barrel within Blow Reach (t%d)", level.maptime);
+			return;
+		}
 		Actor best = null; double bdist = BARREL_REACH;
 		let it = BlockThingsIterator.CreateFromPos(a.x, a.y, a.z - BARREL_REACH, 2 * BARREL_REACH, BARREL_REACH, false);
 		while (it.Next())

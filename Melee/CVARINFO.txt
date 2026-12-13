@@ -39,6 +39,14 @@ nosave float rsqml_punch_damage = 10.0;
 nosave bool  rsqml_barrel_launch = true;   // Barrel Launch (owner 11-12): an uppercut or a gun-butt shove into a barrel sends it, fast and tumbling, to the monster that hand's held trigger painted (2026-11-27; it was the nearest monster) (barrelfly.zs)
 nosave bool  rsqml_barrel_slowmo = true;   // Barrel Launch Slow-Mo: RSQ SlowMo slows the world until the barrel goes off, 3 s at most
 nosave bool  rsqml_uppercut_barrels = false;
+// 2026-12-12 (owner: "Barrel throwing was never satisfying ... I'd love a new solution to this"; barrelaim.zs). Both need
+// Barrel Launch on. Off, each goes back to the old way (the trigger's paint, the uppercut, Distance Grab's swing throw).
+nosave bool  rsqml_barrel_point = true;    // Point And Throw Barrels: a barrel carried (RSQ Distance Grab) goes where that hand points, on that hand's trigger; letting go sets it down
+nosave bool  rsqml_barrel_anyblow = true;  // Any Blow Launches Barrels: any punch, shove, butt strike, pistol whip (and the Whip's lash) near a barrel sends it at what you look at
+nosave float rsqml_barrel_reach = 44.0;    // Blow Reach: map units from a blow's path to a barrel's middle that still launch it
+nosave float rsqml_barrel_cone = 9.0;      // Aim Cone: degrees off the aim (off a monster's edge) that still take that monster as the target
+user bool    rsqml_barrel_ring = true;     // Landing Ring: a glowing ring where the barrel will land (red on a monster, amber on the floor)
+user bool    rsqml_barrel_word = true;     // Target Word: BOOM! over the monster the barrel will hit (RSQ VisualRewards' word; nothing without it)
 
 // ---- THE MOVES THAT ARE GUN BONSAI VR UPGRADES -------------------------------------------------------------------
 // With RSQ Gun Bonsai VR loaded each is earned as its upgrade and these rows do nothing. Without it, each row plays its

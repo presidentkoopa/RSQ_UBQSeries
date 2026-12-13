@@ -42,8 +42,14 @@ OptionMenu "RSQML_Options"
 	// tip: A fist swung through a monster's missile knocks it away.
 	Option "Palm Swat", "rsqml_swat", "OnOff"
 	// 2026-11-27 (owner: "can triggers do targeting for barrel throwing or barrel punching"): the painted monster, not the nearest.
-	// tip: An uppercut or a gun butt shove sends a barrel tumbling at the monster you point at with that hand's trigger held.
+	// 2026-12-12: the master row of the barrel launches (the two rows below say how).
+	// tip: Barrels you hit or throw fly fast and tumbling and go off where they land.
 	Option "Barrel Launch", "rsqml_barrel_launch", "OnOff"
+	// 2026-12-12 (owner: "Barrel throwing was never satisfying ... I'd love a new solution to this"): his two picks.
+	// tip: A barrel you carry goes where that hand points when you pull its trigger; a ring shows where it lands.
+	Option "Point And Throw Barrels", "rsqml_barrel_point", "OnOff", "rsqml_barrel_launch"
+	// tip: Any punch, shove, butt strike or whip near a barrel sends it at whatever you look at.
+	Option "Any Blow Launches Barrels", "rsqml_barrel_anyblow", "OnOff", "rsqml_barrel_launch"
 	// tip: Classic shows the hit spark alone; Arcade adds bursts, shards, hit stop and words.
 	Option "Impact Style", "rsqml_impact", "RSQML_ImpactStyle"
 	// 2026-12-12 (owner: door lift moves to RSQ Melee, one copy): was RSQ Distance Grab's front-page row.
@@ -90,6 +96,14 @@ OptionMenu "RSQML_Test"
 	Option "Barrel Slow Mo", "rsqml_barrel_slowmo", "OnOff", "rsqml_barrel_launch"
 	// tip: An uppercut into a barrel lifts it up and away like Brutal Doom's kick.
 	Option "Uppercut Barrels", "rsqml_uppercut_barrels", "OnOff"
+	// tip: A glowing ring shows where a barrel will land: red on a monster, amber on the floor.
+	Option "Landing Ring", "rsqml_barrel_ring", "OnOff", "rsqml_barrel_launch"
+	// tip: BOOM! over the monster a barrel will hit (needs RSQ VisualRewards).
+	Option "Target Word", "rsqml_barrel_word", "OnOff", "rsqml_barrel_launch"
+	// tip: How far from a barrel a blow may pass and still launch it, in map units.
+	Slider "Barrel Blow Reach", "rsqml_barrel_reach", 16, 96, 4, 0
+	// tip: How far off your aim a monster may be and still be the barrel's target, in degrees.
+	Slider "Barrel Aim Cone", "rsqml_barrel_cone", 2, 20, 1, 0
 	// tip: Size of the hit and guard sparks (1 is about a monster's head).
 	Slider "Hit Spark Size", "rsqml_spark_size", 0.25, 3.0, 0.25, 2
 	// tip: Words such as POW and SMASH appear over a hard blow.

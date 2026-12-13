@@ -91,6 +91,7 @@ class RSQML_GCopy : StaticEventHandler
 	bool turnStale[2];
 	Vector3 turnRel[2], prevBody[2];
 	int turnTo[2];
+	int turnOwed[2];   // 2026-12-12: steps not yet arrived (a snap, then RSQ Wheel handing it back the next tic)
 	int quietTill;
 	transient Service svcGrapple, svcWheel;
 	transient int svcLook;
@@ -166,15 +167,27 @@ class RSQML_GCopy : StaticEventHandler
 			Vector3 hp = RSQML_HandSync.Fix(pmo, RSQML_GPose.HandPos(pmo, h), h);
 			Vector3 rel = RSQML_GPose.Metric(hp - RSQML_GPose.EyePos(pmo));
 			Vector3 bodyRel = RSQML_GPose.Metric(hp - RSQML_HandSync.Body(pmo));
+			// 2026-12-12 (combined rig check: RSQ Wheel's Hold Still hands a snap back the next tic, a second step the other
+			// way): every step OWES one arrival. A step whose tic the hand moved pays an earlier step's debt if one is owed and
+			// stays owed itself; each later move pays one and is wiped, within TURN_WAIT.
 			if (snapNow)
 			{
-				turnStale[h] = (bodyRel - prevBody[h]).Length() < STILL_M;
+				int owed = (turnStale[h] && level.maptime <= turnTo[h]) ? turnOwed[h] : 0;
+				owed++;
+				if ((bodyRel - prevBody[h]).Length() >= STILL_M) owed--;
+				turnOwed[h] = clamp(owed, 0, 3);
+				turnStale[h] = owed > 0;
 				turnRel[h] = bodyRel; turnTo[h] = level.maptime + TURN_WAIT;
 			}
 			else if (turnStale[h])
 			{
-				if (level.maptime > turnTo[h]) turnStale[h] = false;
-				else if ((bodyRel - turnRel[h]).Length() >= STILL_M) { turnStale[h] = false; live[h] = false; ringN[h] = 0; }
+				if (level.maptime > turnTo[h]) { turnStale[h] = false; turnOwed[h] = 0; }
+				else if ((bodyRel - turnRel[h]).Length() >= STILL_M)
+				{
+					turnRel[h] = bodyRel;
+					if (--turnOwed[h] <= 0) { turnStale[h] = false; turnOwed[h] = 0; }
+					live[h] = false; ringN[h] = 0;
+				}
 			}
 			prevBody[h] = bodyRel;
 			if (live[h])

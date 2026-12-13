@@ -179,16 +179,29 @@ class RSQDG_Aim : EventHandler
 			// object flung). At a low frame rate it came after the 2 quiet tics. So a hand that did not move on the snap tic
 			// (against the body) records nothing on the first tic it moves, up to TURN_WAIT tics later: the turn arriving.
 			bool turnArrives = false;
+			// 2026-12-12 code read (combined rig check: RSQ Wheel's Hold Still hands a snap back the next tic, a second step
+			// the other way): every step OWES one arrival. A step whose tic the hand moved pays an earlier step's debt if one
+			// is owed and stays owed itself; each later tic it moves pays one (records nothing), within TURN_WAIT.
 			if (snapNow)
 			{
-				snapStale[h] = primed[h] && dRel.Length() < STILL_UNITS;
+				int owed = (snapStale[h] && level.maptime <= snapTo[h]) ? snapOwed[h] : 0;
+				owed++;
+				if (!primed[h] || dRel.Length() >= STILL_UNITS) owed--;
+				snapOwed[h] = clamp(owed, 0, 3);
+				snapStale[h] = owed > 0;
 				snapRel[h] = rel; snapTo[h] = level.maptime + TURN_WAIT;
 			}
 			else if (snapStale[h])
 			{
-				if (level.maptime > snapTo[h]) snapStale[h] = false;
-				else if ((rel - snapRel[h]).Length() >= STILL_UNITS) { snapStale[h] = false; turnArrives = true; }
+				if (level.maptime > snapTo[h]) { snapStale[h] = false; snapOwed[h] = 0; }
+				else if ((rel - snapRel[h]).Length() >= STILL_UNITS)
+				{
+					snapRel[h] = rel;
+					if (--snapOwed[h] <= 0) { snapStale[h] = false; snapOwed[h] = 0; }
+					turnArrives = true;
+				}
 			}
+			if (snapNow || turnArrives) mTurnTic[h] = level.maptime;   // 2026-12-12 code read: for hold.zs SwingTick (TurnTic)
 			if (primed[h])
 			{
 				double jumped = RSQDG_Reach.Metres(dRel);
@@ -247,6 +260,7 @@ class RSQDG_Aim : EventHandler
 	private bool    snapStale[2];
 	private Vector3 snapRel[2];
 	private int     snapTo[2];
+	private int     snapOwed[2];   // 2026-12-12 code read: steps not yet arrived (a snap, then the Wheel handing it back)
 
 	// ---- palm velocity, for the throw --------------------------------------
 	//
@@ -301,6 +315,12 @@ class RSQDG_Aim : EventHandler
 	// drops at my feet"; docs/DECISIONS.md D40) ----
 	private Vector3 stepNow[2];
 	private bool stepNew[2];
+	private int mTurnTic[2];
+
+	// 2026-12-12 code read (combined rig check: a barrel held through a snap clubbed the dummies, 16/20 snaps at 90 Hz): the
+	// last tic this hand's frame turned with the pawn -- a pawn yaw step (a snap, RSQ Wheel's hand-back, a teleport's
+	// facing) or, after a stale step, the first tic the hand moved (the turn arriving). hold.zs SwingTick reads it.
+	int TurnTic(int hand) const { return (hand == 0 || hand == 1) ? mTurnTic[hand] : -1; }
 
 	// this tic's palm step, map units, the body's motion taken out (the frame-carried hand, HandSync), in the world
 	Vector3 StepWorld(int hand) const

@@ -20,6 +20,7 @@ A bullwhip you hold as a weapon in slot 1. Its thong is simulated: it hangs coil
 | Wait 5 tics for the thong to land | The impact: the heavy crack, sparks and a ring of sparks and dust running out along the floor. Every living hostile monster in your sight within 3 m of the spot is thrown up into the air and outward, and flinches. It takes no damage | |
 | Catch a boss, a monster that cannot be pushed, or one of mass 1000 or more in the shockwave | It flinches and is not thrown | |
 | Catch a flying monster in the shockwave | It is pushed outward and flinches, and is not lifted | |
+| Catch a barrel in a Wide Swing's fan or a Ground Crack's shockwave | The nearest one is handed to RSQ Melee, which sends it flying at whatever you are looking at (its Any Blow Launches Barrels). Without Melee the whip leaves barrels alone | RSQ Melee with its Barrel Launch and Any Blow Launches Barrels: On (default) |
 | Catch at least one monster in the shockwave | Slow motion is asked for, one second | RSQ SlowMo loaded |
 | Catch a monster in the shockwave | RSQ Score is told that your Ground Crack caught it. Kill it within 2 s while it is still in the air and Score gives its Ground Crack row | RSQ Score loaded |
 | Snap turn, stick turn, or turn your head | Neither move starts. After a snap or stick turn none starts for 8 tics | |

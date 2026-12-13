@@ -118,6 +118,11 @@ def grenade(tree):
             t = _must(t, 'String n = "RSG_Handler";', 'String n = "RSQGN_Handler";\t// the weapon sets: RSQ_Grenade.pk3 is loaded, this basic grenade stands down', 1, f)
         if f == 'hand':
             t = standard_throw(t)
+            # 2026-12-12 code read (rig round 3b): the stand-down's note named Brutal Doom VR (RSQ Grenade's own wording); this
+            # grenade stands down for RSQ Grenade (BDVR() is RSQGN_Handler, patched above) unless its replace row is on
+            t, n = re.subn(r'"RSQGN t%d: standing down for Brutal Doom VR \(Replace (?:BD|Brutal Doom\'s) Grenade off\)',
+                '"RSQB_GN t%d: standing down for RSQ Grenade (RSQ_Grenade.pk3 is loaded, rsqb_gn_replace_bd off)', t)
+            if n != 1: raise SystemExit('basics: hand: the stand-down note hits %d (want 1)' % n)
         if f == 'upg':
             # the series' barrels (Grapple 2.0's air spike) and the kinds' turned monsters are not in the basics
             t, n = re.subn(r'\t\tif \(request == "g2\.neon"\)\n\t\t\{.*?\n\t\t\}\n', '\t\tif (request == "g2.neon") return 0;\t// the weapon sets: no series barrels here\n', t, count=1, flags=re.S)

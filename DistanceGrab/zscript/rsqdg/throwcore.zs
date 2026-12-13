@@ -63,6 +63,8 @@ class RSQDGT_Throw play
 	const SNAP_HOLD = 2;		// ... and the hands are not read for this many tics after it (the pose catches up)
 	const STILL_UNITS = 0.5;	// a hand that moved less than this (map units, against the body) on the snap tic "did not move"
 	const TURN_WAIT = 35;		// ... and the first tic it moves, this many tics at most after, is the turn arriving
+	const FRAME_TOL = 3.0;		// 2026-12-12: both hands turned round the body by the same angle, within this (degrees) ...
+	const FRAME_KEEP = 2.0;		// ... each keeping its distance from the body and its height within this (map units): the frame
 	const TRAVEL_SLACK = 0.6;		// share of a tic's body travel a fresh pose can be off along the travel (see TRAVEL below)
 	const TRAVEL_SLACK_LATE = 1.0;	// ... and a pose that may be a tic late
 	const ARM_SHARE = 0.7;		// the throw's line: this much the arm's motion, the rest where the hand points
@@ -322,6 +324,15 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 	bool turnStale[MAXPLAYERS * 2];
 	int turnTo[MAXPLAYERS * 2];
 	int turnDrop[MAXPLAYERS * 2];		// samples still to start the history again (the frames' offsets come by an event: 2)
+	int turnOwed[MAXPLAYERS * 2];		// 2026-12-12: steps not yet arrived (a snap, then RSQ Wheel handing it back the next tic)
+	// 2026-12-12 code read (rig round 3: a yaw step another handler undid before this one looked, e.g. RSQ Wheel's hand-back,
+	// is seen by no yaw read, while the frames drawn between still turned the hands): THE FRAME TURNING, READ OFF THE HANDS.
+	// Both hands' places against the body turning round it by the same angle (SNAP_DEG or more, within FRAME_TOL), each
+	// keeping its distance and height (FRAME_KEEP), is the tracking space turning -- no arm does that, and two arms
+	// swinging turn opposite ways or move out, in, up or down. That tic starts both hands' history again (Look), whatever
+	// the yaw said: no handler order and no yaw read is involved. fp: both hands' last fresh places (body frame, real scale).
+	Vector3 fp[MAXPLAYERS * 2];
+	bool fpOk[MAXPLAYERS];
 
 	static RSQDGT_ThrowSampler Get() { return RSQDGT_ThrowSampler(StaticEventHandler.Find("RSQDGT_ThrowSampler")); }
 
@@ -399,7 +410,7 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 		return (x & 0x3FF) | ((y & 0x3FF) << 10) | ((z & 0x3FF) << 20) | (1 << 30);
 	}
 
-	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; offAt[i] = 0; Clear(i, 0); Clear(i, 1); } for (int j = 0; j < MAXPLAYERS * 2; j++) { turnStale[j] = false; turnDrop[j] = 0; } }
+	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; offAt[i] = 0; fpOk[i] = false; Clear(i, 0); Clear(i, 1); } for (int j = 0; j < MAXPLAYERS * 2; j++) { turnStale[j] = false; turnDrop[j] = 0; } }
 
 	override void WorldTick()
 	{
@@ -423,7 +434,7 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 		int now = mo.Level.maptime + 1;
 		if (seen[i] == now && who[i] == mo) return;
 		Vector3 bodyNow = (mo.pos.x, mo.pos.y, mo.player.viewz);
-		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; body[i] = bodyNow; turnStale[i * 2] = false; turnStale[i * 2 + 1] = false; turnDrop[i * 2] = 0; turnDrop[i * 2 + 1] = 0; }
+		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; body[i] = bodyNow; turnStale[i * 2] = false; turnStale[i * 2 + 1] = false; turnDrop[i * 2] = 0; turnDrop[i * 2 + 1] = 0; fpOk[i] = false; }
 		Vector3 trav = bodyNow - body[i];		// the tic the newest frames were drawn across (see TRAVEL IS NOT A THROW)
 		body[i] = bodyNow;
 		seen[i] = now; who[i] = mo;
@@ -438,21 +449,52 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 		double c = cos(mo.angle), s = sin(mo.angle), ps = RSQDGT_Throw.Ps(mo), vu = RSQDGT_Throw.Vu();
 		Vector3 tb = (trav.x * c + trav.y * s, trav.y * c - trav.x * s, trav.z * ps);
 		bool sent = offAt[i] > 0 && now - offAt[i] <= OFF_FRESH && now >= offAt[i];	// the frames' own offsets are arriving
+		// the frame turning both hands round the body (THE FRAME TURNING, above): read on the tics both hands have a fresh place
+		bool frameTurn = false;
+		{
+			bool g0, g1;
+			Vector3 p0, p1;
+			[g0, p0] = FramePlace(mo, i, 0, sent, now, c, s, ps);
+			[g1, p1] = FramePlace(mo, i, 1, sent, now, c, s, ps);
+			if (g0 && g1)
+			{
+				if (fpOk[i])
+				{
+					double a0 = TurnOf(fp[i * 2], p0), a1 = TurnOf(fp[i * 2 + 1], p1);
+					frameTurn = abs(a0) >= RSQDGT_Throw.SNAP_DEG && abs(a1 - a0) <= RSQDGT_Throw.FRAME_TOL;
+				}
+				fp[i * 2] = p0;
+				fp[i * 2 + 1] = p1;
+				fpOk[i] = true;
+			}
+		}
 		for (int h = 0; h < 2; h++)
 		{
 			int hi = i * 2 + h;
 			Vector3 f = h == 0 ? mo.AttackPos : mo.OffhandPos;
 			// the snap tic's hand that did not move waits for the frame that turns it (A SNAP TURN IS NOT A THROW)
 			Vector3 q = f - bodyNow;
+			// 2026-12-12 (combined rig check: RSQ Wheel's Hold Still hands a snap back the next tic, a second step the other
+			// way): every step OWES one arrival. A step whose tic the hand moved pays an earlier step's debt if one is owed and
+			// stays owed itself; each later move pays one and starts the history again, within TURN_WAIT.
 			if (snapNow)
 			{
-				turnStale[hi] = f == raw[hi] || (q - prevQ[hi]).Length() < RSQDGT_Throw.STILL_UNITS;
+				int owed = (turnStale[hi] && now <= turnTo[hi]) ? turnOwed[hi] : 0;
+				owed++;
+				if (f != raw[hi] && (q - prevQ[hi]).Length() >= RSQDGT_Throw.STILL_UNITS) owed--;
+				turnOwed[hi] = clamp(owed, 0, 3);
+				turnStale[hi] = owed > 0;
 				turnQ[hi] = q; turnTo[hi] = now + RSQDGT_Throw.TURN_WAIT; turnDrop[hi] = 0;
 			}
 			else if (turnStale[hi])
 			{
-				if (now > turnTo[hi]) turnStale[hi] = false;
-				else if (f != raw[hi] && (q - turnQ[hi]).Length() >= RSQDGT_Throw.STILL_UNITS) { turnStale[hi] = false; turnDrop[hi] = turning ? 0 : (sent ? 2 : 1); }
+				if (now > turnTo[hi]) { turnStale[hi] = false; turnOwed[hi] = 0; }
+				else if (f != raw[hi] && (q - turnQ[hi]).Length() >= RSQDGT_Throw.STILL_UNITS)
+				{
+					turnQ[hi] = q;
+					if (--turnOwed[hi] <= 0) { turnStale[hi] = false; turnOwed[hi] = 0; }
+					turnDrop[hi] = turning ? 0 : (sent ? 2 : 1);
+				}
 			}
 			prevQ[hi] = q;
 			if (collapsed || turning) { Clear(i, h); raw[hi] = f; continue; }
@@ -476,6 +518,7 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 			// the stale snap's turn arriving: start again here (from the frames' offsets, which come by an event, the next one too:
 			// the offset of the frame that moved the raw field may be the one after it)
 			if (turnDrop[hi] > 0) { Clear(i, h); turnDrop[hi]--; }
+			if (frameTurn) Clear(i, h);	// 2026-12-12: the frame turned both hands round the body (THE FRAME TURNING)
 			int base = hi * N, k = head[hi];
 			if (st[base + k] > 0 && (b - (sx[base + k], sy[base + k], sz[base + k])).Length() / vu > RSQDGT_Throw.JUMP_M * (now - st[base + k]))
 				Clear(i, h);					// a jump, not an arm: start again from here
@@ -484,6 +527,33 @@ class RSQDGT_ThrowSampler : StaticEventHandler
 			sx[base + k] = b.x; sy[base + k] = b.y; sz[base + k] = b.z; st[base + k] = now;
 			mx[base + k] = tbh.x; my[base + k] = tbh.y; mz[base + k] = tbh.z;
 		}
+	}
+
+	// this tic's fresh place of a hand against the body (ahead, left, up, real scale), as Look reads it; false: no new pose
+	bool, Vector3 FramePlace(PlayerPawn mo, int i, int h, bool sent, int now, double c, double s, double ps)
+	{
+		int hi = i * 2 + h;
+		Vector3 o = (0, 0, 0);
+		if (sent)
+		{
+			if (offAt[i] != now) return false, o;
+			o = off[hi];
+		}
+		else
+		{
+			Vector3 f = h == 0 ? mo.AttackPos : mo.OffhandPos;
+			if (f == raw[hi]) return false, o;
+			o = f - (mo.pos.x, mo.pos.y, mo.player.viewz);
+		}
+		return true, (o.x * c + o.y * s, o.y * c - o.x * s, o.z * ps);
+	}
+
+	// how far round the body a hand's place turned (degrees), 0 when it did anything else (out, in, up, down)
+	static double TurnOf(Vector3 a, Vector3 b)
+	{
+		double la = a.xy.Length(), lb = b.xy.Length();
+		if (la < 4 || lb < 4 || abs(la - lb) > RSQDGT_Throw.FRAME_KEEP || abs(a.z - b.z) > RSQDGT_Throw.FRAME_KEEP) return 0;
+		return Actor.DeltaAngle(VectorAngle(a.x, a.y), VectorAngle(b.x, b.y));
 	}
 
 	bool FreshNow(PlayerPawn mo, int h)

@@ -71,7 +71,13 @@ class RS_ComfortQuake play
 		if (damrad > 0)
 		{
 			let h = RS_QuakeHurt(Actor.Spawn("RS_QuakeHurt", src.pos, NO_REPLACE));
-			if (h) { h.spot = src; h.radius2 = damrad; h.tleft = duration; h.intensity = clamp(intensity, 0.0, 9.0); }
+			if (h)
+			{
+				h.spot = src; h.radius2 = damrad; h.tleft = duration; h.intensity = clamp(intensity, 0.0, 9.0);
+				// driven from RS_QuakeShove's WorldTick (2026-12-12 code read: THE SHOVE MUST LAND BEFORE THE PAWN MOVES, below)
+				let sh = RS_QuakeShove(EventHandler.Find("RS_QuakeShove"));
+				if (sh) { sh.hurts.Push(h); h.byHandler = true; }
+			}
 		}
 	}
 }
@@ -101,19 +107,55 @@ class RS_QuakeRumble : Actor
 // flat, with its feet at or below its floor: pr_quake() < 50 deals HitDice(1) of type Quake, then the thrust).
 // 2026-12-12 (owner: "bring the quake SHOVE back"): the thrust is back. random[Quake] is the engine's own pr_quake
 // stream ("Quake"), so the rolls come from the same generator the engine's quake used.
+//
+// 2026-12-12 code read: THE SHOVE MUST LAND BEFORE THE PAWN MOVES (combined rig check: the Gray Cybie 2's buff moved the
+// player 0.0 units, peak speed 0, twice, at 160 units, inside the 256 radius). QuestZDoom 17.3's MovePlayer (player.zs,
+// "Prevent player having momentum/acceleration to avoid puking") multiplies a grounded VR player's vel.xy by 0.0001 every
+// tic while vr_momentum is off (its default, hw_vrmodes.cpp) -- and P_PlayerThink runs it BEFORE WorldTick and the thinkers
+// (p_tick.cpp). The pawn itself moves by its vel in its own Tick, among the thinkers (STAT_PLAYER). This actor sat in
+// STAT_DEFAULT, after the pawn: its push came after the pawn had moved, and the next tic's MovePlayer wiped it before the
+// pawn could move by it. Nothing of it ever reached the player. (The engine's own DEarthquake thinks in STAT_EARTHQUAKE,
+// also after STAT_PLAYER, so on QuestZDoom with vr_momentum off the engine's quake never shoved a VR player either.) The
+// damage and the push now run in RS_QuakeShove's WorldTick: after MovePlayer's wipe, before the pawn's move, so each
+// tic's push moves the player that tic (about 4 units at the buff's 8), as on a flat-screen game; with vr_momentum on it
+// carries on from there as the engine's does. Not god mode, not DONTTHRUST, not the radius or the tid: the timing.
+class RS_QuakeShove : EventHandler
+{
+	Array<RS_QuakeHurt> hurts;
+
+	override void WorldTick()
+	{
+		for (int k = hurts.Size() - 1; k >= 0; k--)
+		{
+			let h = hurts[k];
+			if (!h) { hurts.Delete(k); continue; }
+			if (h.isFrozen()) continue;   // a time freeze: the quake waits, as its thinker would
+			if (!h.spot || h.tleft <= 0) { hurts.Delete(k); h.Destroy(); continue; }
+			h.tleft--;
+			h.Hurt();
+		}
+	}
+}
+
 class RS_QuakeHurt : Actor
 {
 	Actor spot;
 	double radius2;
 	double intensity;       // the quake's intensity, clamped 0..9 as P_StartQuakeXYZ does (X and Y alike for A_Quake)
 	int tleft;
+	bool byHandler;         // RS_QuakeShove drives it (always, with RSQ Monsters' MAPINFO); else this Tick, as before
 	Default { +NOINTERACTION +NOBLOCKMAP +DONTSPLASH }
 	override void Tick()
 	{
 		Super.Tick();
-		if (bDestroyed) return;
+		if (bDestroyed || byHandler) return;
 		if (!spot || tleft <= 0) { Destroy(); return; }
 		tleft--;
+		Hurt();
+	}
+
+	void Hurt()
+	{
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || (players[i].cheats & CF_NOCLIP)) continue;

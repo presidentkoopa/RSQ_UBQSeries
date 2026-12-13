@@ -24,6 +24,15 @@
 // also called for a barrel thrown from the hand (RSQ Distance Grab carries it and asks RSQML_Service "barrel.throw",
 // service.zs; how "throw") and for a pistol whip or a butt strike that meets one (club.zs Strike; how "pistol whip" /
 // "butt strike"). All fly the same. Only the launch's own sound differs (below).
+// 2026-12-12 (owner: "Barrel throwing was never satisfying, it was hard to get an idea of where I was going to end up
+// throwing it. Our punch hook or uppercut never reliably launched a barrel. I'd love a new solution to this"; his picks:
+// point and pull the trigger, any blow launches a floor barrel at what you look at, a landing ring and a target word):
+// LaunchTo, below, is the new launch (barrelaim.zs RSQML_BarrelAim decides the target and draws the ring). It goes
+// WHERE THE RING IS: onto a monster it is GUIDED (solved each tic onto the monster's middle, so it lands every time),
+// onto a point (the floor, a wall, a ceiling) it is a solved lob that reaches that point exactly. The flier, its
+// tumble, how it goes off, whose blast it is, the slow motion and the map's hold on the barrel are Launch's own
+// (Make and Away, shared). Launch (the painted target, the way it was hit) stays for the old rows (Point And Throw
+// Barrels / Any Blow Launches Barrels off) and RSQ Distance Grab's "barrel.throw".
 class RSQML_FlyingBarrel : Actor
 {
 	const SPEED = 28.0;        // map units a tic along the floor (about 29 m/s)
@@ -46,6 +55,12 @@ class RSQML_FlyingBarrel : Actor
 	// before the damage, so the engine's own death handling runs the special with you as the activator.
 	int keepTid, keepSpecial, keepActivation;
 	int keepArgs[5];
+	// 2026-12-12 (LaunchTo): guided onto aim, the tics left to reach it, and the most tics it may fly
+	bool guided;
+	int left, lifeT;
+	const LOB_K = 0.05;        // LaunchTo's lob: its top this share of the distance above the straight line ...
+	const LOB_MIN = 6.0;       // ... at least this (map units) ...
+	const LOB_MAX = 40.0;      // ... at most this: fast and fairly flat, as Launch's
 
 	Default
 	{
@@ -62,6 +77,20 @@ class RSQML_FlyingBarrel : Actor
 	}
 	States { Spawn: TNT1 A -1; Stop; }
 
+	// the flier in the barrel's place: its look, its size and the map's hold on it (2026-12-12: shared by Launch and LaunchTo)
+	static RSQML_FlyingBarrel Make(PlayerPawn pmo, Actor b, Actor t)
+	{
+		let f = RSQML_FlyingBarrel(Actor.Spawn("RSQML_FlyingBarrel", b.pos + (0, 0, 12), NO_REPLACE));
+		if (!f) return null;
+		f.cls = b.GetClass(); f.by = pmo; f.aim = t; f.born = level.maptime; f.fallRate = GRAV;
+		f.sprite = b.sprite; f.frame = b.frame; f.scale = b.scale; f.Translation = b.Translation;
+		f.A_SetSize(b.radius, b.height);
+		f.angle = b.angle;
+		f.keepTid = b.tid; f.keepSpecial = b.special; f.keepActivation = b.activationtype;
+		for (int k = 0; k < 5; k++) f.keepArgs[k] = b.args[k];
+		return f;
+	}
+
 	// barrel b, hit by pmo's hand (0 main, 1 off) toward dir (map units, used when that hand has painted no monster).
 	// False: not launched. (2026-11-27: Nearest(), "the nearest living monster the barrel sees", is gone.)
 	// speed: a hand THROW's own speed (map units a tic; ONE STANDARD THROW, 2026-12-07: "hand-thrown barrel follows the
@@ -71,14 +100,8 @@ class RSQML_FlyingBarrel : Actor
 	{
 		if (!pmo || !b || b.health <= 0) return false;
 		Actor t = RSQML_Gloves.Painted(pmo, hand);
-		let f = RSQML_FlyingBarrel(Actor.Spawn("RSQML_FlyingBarrel", b.pos + (0, 0, 12), NO_REPLACE));
+		let f = Make(pmo, b, t);
 		if (!f) return false;
-		f.cls = b.GetClass(); f.by = pmo; f.aim = t; f.born = level.maptime; f.fallRate = GRAV;
-		f.sprite = b.sprite; f.frame = b.frame; f.scale = b.scale; f.Translation = b.Translation;
-		f.A_SetSize(b.radius, b.height);
-		f.angle = b.angle;
-		f.keepTid = b.tid; f.keepSpecial = b.special; f.keepActivation = b.activationtype;
-		for (int k = 0; k < 5; k++) f.keepArgs[k] = b.args[k];
 		Vector3 from = f.pos;
 		if (speed > 0)
 		{
@@ -103,21 +126,75 @@ class RSQML_FlyingBarrel : Actor
 		}
 		if (RSQML.Debug() > 0)
 			Console.Printf("RSQML barrel launch (%s): %s -> %s, vel (%.1f %.1f %.1f)", how, b.GetClassName(), t ? String.Format("the painted %s at %.0f units", t.GetClassName(), b.Distance3D(t)) : "nothing painted: the way it was hit", f.vel.x, f.vel.y, f.vel.z);
+		Away(pmo, f, b, from, how, hand);
+		return true;
+	}
+
+	// 2026-12-12 (owner: "I'd love a new solution to this"): THE LAUNCH TO THE RING (barrelaim.zs). mon: the monster the
+	// ring is on (guided onto it); else at: the point the ring marks (the floor, a wall, a ceiling, or the floor under the
+	// end of the aim). False: not launched.
+	static bool LaunchTo(PlayerPawn pmo, Actor b, Actor mon, Vector3 at, String how, int hand)
+	{
+		if (!pmo || !b || b.health <= 0) return false;
+		if (mon && mon.health <= 0) mon = null;
+		let f = Make(pmo, b, mon);
+		if (!f) return false;
+		Vector3 from = f.pos;
+		Vector3 goal = mon ? mon.pos + (0, 0, mon.height * 0.5) : at;
+		f.guided = mon != null;
+		f.Solve(goal, true);
+		f.lifeT = max(LIFE, f.left + 35);
+		if (RSQML.Debug() > 0)
+			Console.Printf("RSQML barrel launch (%s): %s -> %s at (%.0f %.0f %.0f), %d tics, fall %.2f, vel (%.1f %.1f %.1f)", how, b.GetClassName(),
+				mon ? String.Format("the ringed %s", mon.GetClassName()) : "the ring's point", goal.x, goal.y, goal.z, f.left, f.fallRate, f.vel.x, f.vel.y, f.vel.z);
+		Away(pmo, f, b, from, how, hand);
+		return true;
+	}
+
+	// the velocity that puts the flier's middle on goal in `left` tics under its own fall (Tick: the fall, then the move,
+	// so after n tics it has risen n vz - g n (n + 1) / 2). first: the tics and the fall are chosen (SPEED along the floor,
+	// a lob LOB_K of the way up); after that (guided) the fall is kept and the tics count down, so a still monster is met
+	// on the very arc the first tic chose and a moving one is followed.
+	void Solve(Vector3 goal, bool first)
+	{
+		Vector3 to = goal - (pos + (0, 0, height * 0.5));
+		double d = to.xy.Length();
+		if (first)
+		{
+			left = max(4, int(ceil(d / SPEED)));
+			double lob = clamp(d * LOB_K, LOB_MIN, LOB_MAX);
+			fallRate = clamp(8.0 * lob / (left * left), 0.05, 1.5);
+		}
+		int n = max(1, left);
+		vel.xy = to.xy / n;
+		vel.z = (to.z + fallRate * n * (n + 1) * 0.5) / n;
+	}
+
+	// the barrel leaves the map and the flier is in its place: the launch's dust, its sound and the slow motion
+	// (2026-12-12: shared by Launch and LaunchTo, as Launch did it)
+	static void Away(PlayerPawn pmo, RSQML_FlyingBarrel f, Actor b, Vector3 from, String how, int hand)
+	{
 		b.bSHOOTABLE = false; b.bSOLID = false;
 		b.Destroy();
 		if (f.keepTid != 0) f.ChangeTid(f.keepTid);   // after the original is gone (2026-12-12 code read, above)
 		// 2026-11-27 (owner: "melee should have throwing barrels"): a THROW hit nothing, so no dust off the floor and no
 		// hit sound (rule chosen here; RSQ Distance Grab plays its own throw whoosh); a PISTOL WHIP's launch is the whip's
 		// sound (rsqml/whip, club.zs), the butt strike's the shove's as before
-		if (how != "throw") RSQML_Spark.Dust(from - (0, 0, 8));
+		// 2026-12-12: the trigger's throw ("point throw") is a throw too; a jab's or a hook's launch is that punch's sound;
+		// a blow another mod asked for (RSQML_Service "barrel.struck": the whip's lash, BD22 VR's axe) plays its own sound
+		bool isThrow = how == "throw" || how == "point throw";
+		bool theirs = how.Left(5) == "mod: ";
+		if (!isThrow) RSQML_Spark.Dust(from - (0, 0, 8));
 		// the owner's sounds (2026-11-16): an uppercut's launch is the uppercut's, a gun-butt shove's the shove's
 		if (how == "uppercut") RSQML_Gloves.HitSound(pmo, 0, RSQML_Gloves.PK_UPPER);
+		else if (how == "jab") RSQML_Gloves.HitSound(pmo, hand, RSQML_Gloves.PK_JAB);
+		else if (how == "hook") RSQML_Gloves.HitSound(pmo, hand, RSQML_Gloves.PK_HOOK);
 		else if (how == "pistol whip")
 		{
 			pmo.A_StartSound("rsqml/whip", CHAN_AUTO, CHANF_OVERLAP, 1.0);
 			if (RSQML.Debug() > 0) Console.Printf("RSQML sound t%d: whip (a barrel)", level.maptime);
 		}
-		else if (how != "throw")
+		else if (!isThrow && !theirs)
 		{
 			pmo.A_StartSound("rsqml/buttshove", CHAN_AUTO, 0, 1.0);
 			if (RSQML.Debug() > 0) Console.Printf("RSQML sound t%d: buttshove (a barrel)", level.maptime);
@@ -127,15 +204,20 @@ class RSQML_FlyingBarrel : Actor
 			let sm = RSQML.Svc("RSQSM_Service");
 			if (sm) sm.GetInt("start.barrel", "", SLOW_MS, 0);
 		}
-		return true;
 	}
 
 	override void Tick()
 	{
 		if (isFrozen()) return;
 		if (!by || !cls) { Destroy(); return; }
+		// 2026-12-12 (LaunchTo): GUIDED onto its monster, the arc solved again each tic with the tics left (Solve)
+		if (guided)
+		{
+			if (aim && aim.health > 0) Solve(aim.pos + (0, 0, aim.height * 0.5), false);
+			if (left > 1) left--;
+		}
 		// it leans after its monster (the speed along the floor kept)
-		if (aim && aim.health > 0 && !thrown)
+		else if (aim && aim.health > 0 && !thrown)
 		{
 			Vector2 to = aim.pos.xy - pos.xy;
 			double d = to.Length(), sp = vel.xy.Length();
@@ -164,7 +246,7 @@ class RSQML_FlyingBarrel : Actor
 			Boom(String.Format("%s", a.GetClassName()));
 			return;
 		}
-		if (level.maptime - born > LIFE) Boom("its time");
+		if (level.maptime - born > (lifeT > 0 ? lifeT : LIFE)) Boom("its time");
 	}
 
 	void Boom(String why)

@@ -358,6 +358,13 @@ class RSQDG_Hold : EventHandler
 			if (have) painted = RSQDGT_Throw.TowardMark(ms, hv, level.Vec3Diff(a.Pos, la));
 		}
 		bool thrown = canThrow && p.mo && (ms >= RSQDGT_Throw.MIN_MPS || painted);
+		// 2026-12-12 (owner: "Barrel throwing was never satisfying ... I'd love a new solution"; his pick: point and pull the
+		// trigger): with RSQ Melee's Point And Throw Barrels on (MeleePoints), a carried BARREL is thrown only by its hand's
+		// trigger, to Melee's landing ring (Melee asks "hold.thing" and "hold.handoff", throw.zs). Letting go of it here,
+		// however the arm moves, SETS IT DOWN: no swing throw, no painted throw, its own motion capped at the throw's
+		// slowest (MIN_MPS) so a let-go mid-swing does not toss it. Anything else carried throws as before.
+		bool meleeOwns = canThrow && p.mo && RSQDG_LockOn.IsBarrel(a) && MeleePoints(p);
+		if (meleeOwns) { thrown = false; painted = false; }
 		// THE SPEED RULE: the hand's speed x 3 x the weight factor 31/(30 + kg) (EffKg: two hands carry half), at most
 		// 30 m/s, along 70% the arm's motion and 30% where the hand points, no steeper than 40 degrees, the run on top.
 		// (It was the hand x 30/(30 + kg) x Throw Boost 2.5 x Throw Strength, uncapped, along the arm alone.)
@@ -387,7 +394,7 @@ class RSQDG_Hold : EventHandler
 		// PAINTED BY RSQ MELEE'S TRIGGER (ONE STANDARD THROW: a painted release throws with the arm at 1 m/s or more toward
 		// the mark): a let-go too slow for a throw is still offered to Melee, for its painted monster only ("toward": Melee
 		// checks the arm's way against the mark), along the arm at the standard's speed
-		bool meleePaint = !thrown && canThrow && p.mo && ms >= RSQDGT_Throw.MARK_MPS;
+		bool meleePaint = !thrown && !meleeOwns && canThrow && p.mo && ms >= RSQDGT_Throw.MARK_MPS;
 		if (meleePaint)
 		{
 			line = RSQDGT_Throw.Line(p.mo, hand, hv);
@@ -411,6 +418,12 @@ class RSQDG_Hold : EventHandler
 			}
 		}
 		if (meleePaint) { v = hv; body = (0, 0, 0); }	// Melee did not take it: set down after all
+		if (meleeOwns)
+		{
+			// set down gently (the cap above, MIN_MPS): the trigger is the throw now
+			double sm = RSQDG_Reach.Metres(v) * TICRATE;
+			if (sm > RSQDGT_Throw.MIN_MPS) v *= RSQDGT_Throw.MIN_MPS / sm;
+		}
 		// BARREL LOCK-ON (lockon.zs): a barrel thrown with a lock goes to the locked monster, steered in flight, at the
 		// swing's speed across the ground (at least the lob that reaches); the body's run is not added (it must land).
 		// Anything else, or no lock: the aim assist.
@@ -482,6 +495,37 @@ class RSQDG_Hold : EventHandler
 		// the throw's own speed goes with it (" v=", map units a tic): a hand-thrown barrel follows the arm (ONE STANDARD THROW)
 		String ask = String.Format("%s v=%.3f", towardOnly ? "painted toward" : haveLock ? "painted" : "", way.Length());
 		return s.GetInt("barrel.throw", ask, p.mo.PlayerNumber() * 2 + hand, yaw * 1000 + pit, a) == 1;
+	}
+
+	// 2026-12-12 (owner: "Barrel throwing was never satisfying ... I'd love a new solution"): RSQ Melee's POINT AND THROW.
+	// MeleePoints: Melee is loaded and says it throws this player's carried barrels by the trigger (RSQML_Service
+	// "barrel.point"; an older Melee answers 0 to what it does not know: our throw as before).
+	static bool MeleePoints(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let s = RSQDG_Lookup.Find("RSQML_Service").Next();
+		return s && s.GetInt("barrel.point", "", p.mo.PlayerNumber()) == 1;
+	}
+
+	// HandOff: Melee's trigger takes the barrel this hand carries (RSQDG_ThrowService "hold.handoff", throw.zs). Everything
+	// borrowed is put back (Restore), the carry is forgotten and the hand lets go as on a throw (the whoosh, the release
+	// feel) -- MeleeThrow's taken path, without the swing. Melee then launches the barrel (it takes the actor's place).
+	bool HandOff(int hand, PlayerInfo p)
+	{
+		if (hand < 0 || hand > 1 || !p || !p.mo) return false;
+		Actor a = held[hand];
+		if (!a) return false;
+		lateAt[hand] = 0;
+		palmWait[hand] = 0;
+		double heft = RSQDG_Mass.Heft(a);
+		Restore(hand, a, 10);
+		RSQDG_Feel.Whoosh(p.mo, p, 12.0, heft);
+		if (RSQDG_Reach.Flag("rsqdg_debug", p, false))
+			Console.Printf("[RSQDG] t%d hand %d: %s handed to RSQ Melee's trigger throw", level.maptime, hand, a.GetClassName());
+		Forget(hand);
+		let feel = RSQDG_Feel.Get();
+		if (feel) feel.OnRelease(hand, null, true);
+		return true;
 	}
 
 	// ---- THE PALM'S LET-GO WAITS FOR THE STROKE (owner 2026-11-22: "distance grabbing barrels they seem like they come
@@ -642,6 +686,8 @@ class RSQDG_Hold : EventHandler
 				swFed[h] = (0, 0, 0);   // nothing of the body's motion was fed forward (SwingTick)
 				continue;
 			}
+			// 2026-12-12 code read: the spring's target may have moved while frozen; the catch-up is not a swing (SwingReseed)
+			if (frozen[h]) SwingReseed(h, 2);
 			frozen[h] = false;
 
 			// A LET-GO WHOSE POSE CAME LATE (ONE STANDARD THROW): read one tic on
@@ -688,6 +734,13 @@ class RSQDG_Hold : EventHandler
 			if (two[h] && !wasTwo) RSQDG_Feel.Thud(a, p, RSQDG_Mass.Heft(a), 0.3);   // the second hand takes hold
 			if (two[h] != wasTwo && RSQDG_Reach.Flag("rsqdg_debug", p, false))
 				Console.Printf("[RSQDG] hand %d: %s %s", h, a.GetClassName(), two[h] ? "BOTH HANDS" : "one hand");
+			// 2026-12-12 code read (combined rig round 3, lo 10: right after a snap QuestZDoom's two-hand grip latched and
+			// unlatched the off hand, the carry went "BOTH HANDS" -> "one hand" and 3 tics later "swung ExplosiveBarrel hit
+			// SFP_Dummy at 3.0 m/s", 9/20 snaps at 90 Hz; and every catch that went "BOTH HANDS" on its tic clubbed the
+			// dummy at 6.7 m/s the tic after): the carry mode moves the spring's target from one hand's point to the two
+			// hands' middle (or back) in one tic, and the spring hauls the thing there over the next ones -- read as a
+			// swing. A mode change re-seeds the swing reading as a turn does (SwingReseed).
+			if (two[h] != wasTwo) SwingReseed(h, 1);
 			UpdateSag(h, a, armVel, p);
 			Turn(h, a, pmo, p);
 			Vector3 want = Target(pmo, p, h, a);
@@ -727,7 +780,7 @@ class RSQDG_Hold : EventHandler
 			Vector3 fed = swFed[h];
 			swFed[h] = bodyVel;
 			ShieldTick(pmo, p, h, a);
-			SwingTick(pmo, p, h, a, bodyVel, fed);
+			SwingTick(pmo, p, h, a, bodyVel, fed, aim);
 		}
 
 		UpdateBurden(pmo, p);
@@ -759,12 +812,42 @@ class RSQDG_Hold : EventHandler
 	private bool    swHave[2];
 	private int     swQuiet[2];
 	private Actor   swHit[2 * SWING_VICTIMS];
+	// A SNAP TURN SWINGS NOTHING (2026-12-12 code read; combined rig check: a barrel held through a snap turn clubbed a
+	// dummy 31 units out on 16/20 snaps at 90 Hz, 11/20 at 72, "swung ExplosiveBarrel hit SFP_Dummy at 7.6 m/s"). The speed
+	// here is the held thing's own travel, and a turn swings the hand -- and with it where the spring carries the thing --
+	// round the body: the spring then hauls it there over several tics (7.6 m/s the tic after, falling off as the gap
+	// closes), sweeping through whatever stands beside you. The series' rule (RSQ Melee gloves/shove/club, aim.zs): the
+	// turn reaches the hand on the step's own tic or, when no frame was drawn in between, on the first tic the hand moves
+	// after it (aim.zs TurnTic, which also counts RSQ Wheel's hand-back, a second step the next tic). From that tic the
+	// chord is the turn's, not a swing, for SWING_TURN_LAG tics (the spring's peak comes the tic after), and after that
+	// for as long as the thing is still slowing down (the haul closing); it ends once the speed is under the gate or
+	// rises again (an arm swinging on top of it), within TURN_WAIT tics.
+	const SWING_TURN_LAG = 2;
+	const SWING_TURN_TOL = 0.3;    // m/s a tic the haul may read faster than the tic before and still be the haul
+	const TURN_WAIT = 35;
+	private int     swTurnAt[2];   // the tic the hand's turn arrived (0: none)
+	private double  swTurnMps[2];  // the haul's speed last tic
+	private int     swTurnWhy[2];  // 2026-12-12 code read: what started the haul (0 a turn, 1 the carry mode, 2 a freeze's end, 3 a take)
+
+	// 2026-12-12 code read (combined rig round 3, lo 10): ANYTHING THAT MOVES THE SPRING'S TARGET IN ONE TIC is a turn for
+	// this reading -- a turn, the carry going both hands <-> one hand, a hold starting (a catch, a walk-up, the thing moved
+	// to the other hand: Forget + Take) or a frozen carry resuming. The spring hauls the thing to the new point over the next
+	// tics; that haul is not a swing. Re-seeded, not ended: a mode change inside a turn's window starts the window again
+	// (the old one ended 3 tics after the snap, while the mode change's haul was still to come: the 3.0 m/s "swing").
+	private void SwingReseed(int h, int why)
+	{
+		if (h != 0 && h != 1) return;
+		swTurnAt[h] = max(level.maptime, 1);
+		swTurnMps[h] = 0;
+		swTurnWhy[h] = why;
+	}
 
 	private void SwingForget(int h)
 	{
 		swHave[h] = false;
 		swFed[h] = (0, 0, 0);
 		swQuiet[h] = 0;
+		swTurnAt[h] = 0;
 		for (int v = 0; v < SWING_VICTIMS; v++) swHit[h * SWING_VICTIMS + v] = null;
 	}
 
@@ -774,13 +857,22 @@ class RSQDG_Hold : EventHandler
 		return false;
 	}
 
-	private void SwingTick(PlayerPawn pmo, PlayerInfo p, int h, Actor a, Vector3 bodyVel, Vector3 fed)
+	private void SwingTick(PlayerPawn pmo, PlayerInfo p, int h, Actor a, Vector3 bodyVel, Vector3 fed, RSQDG_Aim aim)
 	{
 		Vector3 now = a.Pos;
 		Vector3 last = swLast[h];
 		bool have = swHave[h];
 		swLast[h] = now;
 		swHave[h] = true;
+		if (!have) SwingReseed(h, 3);   // 2026-12-12 code read: a hold starting (SwingReseed)
+		// the turn reaching this hand (or the other one, two-handed: the spring carries the thing to their middle)
+		if (aim)
+		{
+			int tt = aim.TurnTic(h);
+			if (two[h]) tt = max(tt, aim.TurnTic(1 - h));
+			if (tt == level.maptime && tt > 0) SwingReseed(h, 0);
+		}
+		if (swTurnAt[h] > 0 && level.maptime - swTurnAt[h] > TURN_WAIT) swTurnAt[h] = 0;
 		if (!have || !RSQDG_Reach.Flag("rsqdg_swing", p, true)) return;
 
 		Vector3 chord = now - last;                     // where the engine moved it last tic
@@ -791,6 +883,27 @@ class RSQDG_Hold : EventHandler
 		Vector3 rel = chord - fed;                      // the swing, the body's own motion taken out
 		double mps = RSQDG_Reach.Metres(rel) * TICRATE;
 		double gate = RSQDG_Reach.Num("rsqdg_swing_mps", p, 3.0);
+		if (swTurnAt[h] > 0)
+		{
+			// the turn's haul (A SNAP TURN SWINGS NOTHING above): no swing, the victims kept as they were
+			bool haul = level.maptime - swTurnAt[h] <= SWING_TURN_LAG
+				|| (mps >= gate && mps <= swTurnMps[h] + SWING_TURN_TOL);
+			if (haul)
+			{
+				swTurnMps[h] = mps;
+				if (RSQDG_Reach.Flag("rsqdg_debug", p, false) && mps >= gate)
+				{
+					// 2026-12-12 code read: the turn's line kept word for word (the rig counts it); the other causes name themselves
+					String why = "carried round by a turn";
+					if (swTurnWhy[h] == 1) why = "carried to the new grip (both hands <-> one)";
+					else if (swTurnWhy[h] == 2) why = "carried on after a frozen pose";
+					else if (swTurnWhy[h] == 3) why = "carried in by the take";
+					Console.Printf("[RSQDG] t%d hand %d: %s %s at %.1f m/s, not a swing", level.maptime, h, a.GetClassName(), why, mps);
+				}
+				return;
+			}
+			swTurnAt[h] = 0;
+		}
 		if (mps < gate)
 		{
 			// the swing is over once it has been slow a moment: the next one may hit the same monster again

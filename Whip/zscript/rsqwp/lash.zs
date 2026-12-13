@@ -92,6 +92,24 @@ extend class RSQWP_Whip
 		}
 	}
 
+	// 2026-12-12 (owner, RSQ Melee: "Our punch hook or uppercut never reliably launched a barrel. I'd love a new solution";
+	// his pick: ANY BLOW LAUNCHES A FLOOR BARREL -- "whip lash" named among them -- at whatever you look at): a barrel the
+	// Wide Swing's fan or the Ground Crack's shockwave reaches is handed to RSQ Melee by name (RSQML_Service
+	// "barrel.struck", the barrel and this hand), which sends it to the player's gaze target. The nearest one per move;
+	// asked after the walk (Melee takes the barrel out of the map). Nothing without Melee, with its Any Blow Launches
+	// Barrels row off, or for a thing Melee does not call a barrel (it answers 0): the whip leaves it alone, as before.
+	static bool AskBarrel(PlayerPawn pmo, int hand, Actor b, String what)
+	{
+		if (!pmo || !b || b.bDestroyed || b.Health <= 0) return false;
+		let s = RSQWP_Lookup.Find("RSQML_Service").Next();
+		return s && s.GetInt("barrel.struck", what, pmo.PlayerNumber() * 2 + (hand & 1), 0, b) == 1;
+	}
+	// a candidate: shootable, standing, no monster, no player (Melee decides whether it is a barrel)
+	static bool MaybeBarrel(Actor v, PlayerPawn pmo)
+	{
+		return v && v != pmo && !v.player && !v.bISMONSTER && v.bSHOOTABLE && !v.bNONSHOOTABLE && v.Health > 0 && !NotATarget(v);
+	}
+
 	// into its Pain state (the sweep's flinch, the shockwave's stagger): whatever it was doing is broken off
 	static void Stagger(Actor v)
 	{
@@ -173,10 +191,21 @@ extend class RSQWP_Whip
 		double mid = Actor.Normalize180(LsYawAgo(i, SWEEP_WIN / 2));
 		double reach = SWEEP_REACH * M2U();
 		int n = 0;
+		Actor bar = null;
+		double barD = 1e9;
 		let it = BlockThingsIterator.Create(pmo, reach);
 		while (it.Next())
 		{
 			let v = it.thing;
+			// 2026-12-12 (RSQ Melee's Any Blow, AskBarrel above): the nearest barrel-like thing in the fan, in sight
+			if (MaybeBarrel(v, pmo))
+			{
+				Vector2 tb = v.pos.xy - pmo.pos.xy;
+				double db = tb.Length();
+				if (db - v.radius <= reach && db < barD && abs(Actor.DeltaAngle(mid, atan2(tb.y, tb.x))) <= SWEEP_FAN
+					&& pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) { bar = v; barD = db; }
+				continue;
+			}
 			// 2026-12-12 code read: + bFRIENDLY. The swing hurt, pushed and staggered friendly monsters (allies, Brutal
 			// Doom's marines) in its fan, while the Ground Crack's shockwave already skipped them; now both do.
 			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v)) continue;
@@ -192,6 +221,7 @@ extend class RSQWP_Whip
 			Stagger(v);
 			n++;
 		}
+		if (bar && AskBarrel(pmo, hand, bar, "whip lash")) n++;
 		Noise(pmo, 'crack', pmo.pos + (Actor.AngleToVector(mid, reach * 0.7), SteadyEye(pmo) * 0.8));
 		Buzz(pmo, hand, 0.9, 6);
 		if (n > 0) AskSlow(SWEEP_SLOW_MS);
@@ -267,10 +297,19 @@ extend class RSQWP_Whip
 		// no blow, so Score is told that this player's Ground Crack caught the monster ("touch" ground.crack, as RSQ Melee
 		// and the Saber tell it their moves). Its Ground Crack row and its combos read it. Nothing without RSQ Score.
 		Service score = RSQWP_Lookup.Find("RS_ScoreService").Next();
+		Actor bar = null;
+		double barD = 1e9;
 		let it = BlockThingsIterator.CreateFromPos(at.x, at.y, at.z, 64, r, false);
 		while (it.Next())
 		{
 			let v = it.thing;
+			// 2026-12-12 (RSQ Melee's Any Blow, AskBarrel above): the nearest barrel-like thing the wave reaches
+			if (MaybeBarrel(v, pmo))
+			{
+				double db = (v.pos.xy - at.xy).Length();
+				if (db - v.radius <= r && db < barD && v.pos.z <= at.z + r && v.pos.z + v.height >= at.z - r) { bar = v; barD = db; }
+				continue;
+			}
 			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v)) continue;
 			Vector2 to = v.pos.xy - at.xy;
 			double l = to.Length();
@@ -288,6 +327,7 @@ extend class RSQWP_Whip
 			Stagger(v);
 			n++;
 		}
+		if (bar) AskBarrel(pmo, hand, bar, "whip crack");
 		if (n > 0) AskSlow(SHOCK_SLOW_MS);
 		if (RSQWP_Util.Flag("rsqwp_debug", false))
 			Console.Printf("T_WPW %d IMPACT t%d at (%.0f %.0f %.0f): %d in the shockwave, %d thrown up", i, level.maptime, at.x, at.y, at.z, n, lifted);

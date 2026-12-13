@@ -1487,6 +1487,19 @@ class wr_Rig : EventHandler
 		mTurnA = pmo.angle; mTurnH0 = h0; mTurnH1 = h1;
 	}
 
+	// 2026-12-12 code read (combined rig check: with the ring up, 22/40 snaps at 90 and 72 Hz threw a free-fist punch,
+	// "RSQML punch L swing 9.78 m/s"). The hand-back ran in this handler's WorldTick, in load order: after the readers loaded
+	// before RSQ Wheel (they saw the snap, then the hand-back as a second step a tic later) and BEFORE those loaded after it
+	// (they never saw the pawn turn at all, while the frames drawn in between still turned the hands: a swing out of
+	// nothing). It now runs from wr_TurnBack, ordered after every other handler, so every reader of the series sees the
+	// same two yaw steps -- the snap, and the hand-back the tic after -- and each step is the snap rule's to take out
+	// (RSQ Melee gloves/shove/club, the throw and gesture templates, Distance Grab: every step owes one hand arrival).
+	void turnTick()
+	{
+		if (mOpen && cvBool("wr_hold_still", true)) { let hp = players[consoleplayer].mo; if (hp && hp.player.playerstate == PST_LIVE) holdTurn(hp); }
+		else mTurnHeld = false;
+	}
+
 	private void closeRig(bool quiet = false)
 	{
 		mDragging = false;   // RSQ WH7
@@ -8996,9 +9009,8 @@ class wr_Rig : EventHandler
 		webCycleTick();   // RSQ HOLSTER WEB: next / prev hold to the rotation's pick (wr_web.zs)
 		// RSQ HOLD STILL: no sliding while the wheel is up (a push, a grapple's pull, momentum), only gravity
 		if (mHeldStill && mOpen) { let hp = players[consoleplayer].mo; if (hp) hp.vel.xy = (0, 0); }
-		// RSQ HOLD THE TURN: the stick's snap or smooth turn is handed back while the ring is up
-		if (mOpen && cvBool("wr_hold_still", true)) { let hp = players[consoleplayer].mo; if (hp && hp.player.playerstate == PST_LIVE) holdTurn(hp); }
-		else mTurnHeld = false;
+		// RSQ HOLD THE TURN: the stick's snap or smooth turn is handed back while the ring is up -- from wr_TurnBack's
+		// WorldTick now, the last handler of the tic (2026-12-12 code read, below holdTurn)
 
 		if (mWantAutoOpen)
 		{
@@ -11493,5 +11505,19 @@ class wr_Memory : StaticEventHandler
 	{
 		if (e.IsSaveGame) { Forget(); return; }
 		for (int i = 0; i < mUseAt.Size(); ++i) if (mUseAt[i] > level.totaltime) { Forget(); return; }
+	}
+}
+
+// RSQ HOLD THE TURN, LAST (2026-12-12 code read; wr_Rig.turnTick): the ring's hand-back of a stick turn runs here, after
+// every other handler's WorldTick, so every hand reader in the series sees the snap and the hand-back as two plain yaw steps.
+// Only WorldTick: the ring's input, drawing and the rest stay in wr_Rig's own place in the order.
+class wr_TurnBack : EventHandler
+{
+	override void OnRegister() { SetOrder(1000000); }
+
+	override void WorldTick()
+	{
+		let rig = wr_Rig(EventHandler.Find("wr_Rig"));
+		if (rig) rig.turnTick();
 	}
 }

@@ -782,7 +782,7 @@ class GNRCB_GN_Handler : EventHandler
 		if (!Active() && !standNoted && Debug(p))
 		{
 			standNoted = true;
-			Console.Printf("RSQGN t%d: standing down for Brutal Doom VR (Replace Brutal Doom's Grenade off), but this grenade is in your hand: it works", level.maptime);
+			Console.Printf("GNRCB_GN t%d: standing down for RSQ Grenade (RSQ_Grenade.pk3 is loaded, gnrcb_gn_replace_bd off), but this grenade is in your hand: it works", level.maptime);
 		}
 		if (h != lastHand) { ringHeld = false; faceTic = 0; faceMiss = 0; faceReady = true; lastHand = h; }
 		int o = 1 - h;

@@ -457,6 +457,12 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     # BD22 VR's recoil.zs, as GNRC_Reloaded 0.8 carries it: its tables by BD22's class names (RSQ_Alias), its own switch
     # here (rsqws_recoil, off). It tilts only the drawn gun; the aim and the camera are never touched.
     # 1.0 / 0.9.3 (owner 2026-12-05 06:40: "remove recoil across the board"): BD22 VR's recoil.zs, its handler and its row are out
+    # 2026-12-12 code read: the files BD22 VR no longer carries as this pack ported them (its punch and gun club went to RSQ
+    # Melee) come from tools/lib/bd22_pinned/ (zs_port.read), with this pack's patches above already in them; only the
+    # snap-turn fixes are applied on top (tools/lib/snapfix.py). The patches above stay as the record of what is in them.
+    import snapfix
+    for rel in zs_port.pinned():
+        patches[rel] = snapfix.PATCHES.get(rel, [])
     zs_port.port(TREE, patches)
     # the basics (owner 2026-11-13): the grenade, the punch's parts (the door lift went to RSQ Melee 2026-12-12) (tools/lib/basics.py)
     BASICS = basics.common(TREE)	# (+ basics.door until 2026-12-12: the door lift is RSQ Melee's alone)

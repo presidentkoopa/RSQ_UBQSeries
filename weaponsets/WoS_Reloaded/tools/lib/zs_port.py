@@ -21,7 +21,21 @@ def alias(t):
 # projectiles and neither comes from the barrel"; the BD22 VR session's own finding). 2.0.6d changed only this file and
 # nothing after it touched it, so the 2.0.6c copy (c80a993: the dots and puffs as actors) is the fixed one.
 PIN_REV = {'rsq/shotfx.zs': 'c80a993'}
+# PINNED FILES (2026-12-12 code read): BD22 VR moved its VR punch and its gun club to RSQ Melee (its rsq/fists.zs is a stub
+# now, its rsvr/yield.zs always stands down and its rsvr/melee.zs strikes with no gun), so this pack keeps the port it was
+# last built from: tools/lib/bd22_pinned/<rel> is read instead of BD22 VR's file, BD22 VR's text of that day WITH this
+# pack's own patches already in it (build.py then applies only tools/lib/snapfix.py's later fixes to these). Names as
+# before ownname.py (RSQB_). Delete a file here to take BD22 VR's again.
+PINNED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bd22_pinned')
+def pinned():
+    out = []
+    for r, ds, fs in os.walk(PINNED):
+        for f in fs:
+            out.append(os.path.relpath(os.path.join(r, f), PINNED).replace(os.sep, '/'))
+    return sorted(out)
 def read(rel):
+    if os.path.isfile(os.path.join(PINNED, rel)):
+        return open(os.path.join(PINNED, rel), encoding='latin-1').read()
     if rel in PIN_REV:
         import subprocess
         root = os.path.dirname(BD)

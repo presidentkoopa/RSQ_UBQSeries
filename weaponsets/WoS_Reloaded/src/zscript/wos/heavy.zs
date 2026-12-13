@@ -63,6 +63,7 @@ class RSQWS_Minigun : RSQWS_Gun
 	Vector3 prevOffQ, spinTurnQ;	// the off hand against the body (world axes) last SpinUpdate, and on the snap tic
 	bool spinStale;		// the snap tic's hand did not move: its first move, up to TURN_WAIT tics on, is the turn arriving
 	int spinTurnTo;
+	int spinOwed;		// 2026-12-12 code read: steps not yet arrived (a snap, then RSQ Wheel handing it back the next tic)
 	const SPIN_REACH = 9.0;		// map units (about 26 cm) from the barrels
 	const SPIN_LINGER = 20;
 	const SWIPE = 2.5;			// map units a tic (about 2.6 m/s) for a swipe
@@ -115,16 +116,28 @@ class RSQWS_Minigun : RSQWS_Gun
 		// arrival read as the swipe. So a hand that did not move on the snap tic (against the body, world axes) is read
 		// afresh again on the first tic it moves, up to TURN_WAIT tics later: the turn arriving.
 		Vector3 q = RSVR_VRHand.OffPos(mo) - RSVR_HandSync.Body(mo);
+		// 2026-12-12 code read (series combined rig check: RSQ Wheel's Hold Still hands a snap back the next tic, a second
+		// step the other way): every step OWES one arrival. A step whose tic the hand moved pays an earlier step's debt if
+		// one is owed and stays owed itself; each later move pays one and is read afresh, within TURN_WAIT.
 		if (abs(Actor.DeltaAngle(spinYaw, mo.angle)) >= SNAP_DEG)
 		{
 			spinSnapTic = level.maptime + SNAP_HOLD;
-			spinStale = (q - prevOffQ).Length() < STILL_UNITS;
+			int owed = (spinStale && level.maptime <= spinTurnTo) ? spinOwed : 0;
+			owed++;
+			if ((q - prevOffQ).Length() >= STILL_UNITS) owed--;
+			spinOwed = clamp(owed, 0, 3);
+			spinStale = owed > 0;
 			spinTurnQ = q; spinTurnTo = level.maptime + TURN_WAIT;
 		}
 		else if (spinStale)
 		{
-			if (level.maptime > spinTurnTo) spinStale = false;
-			else if ((q - spinTurnQ).Length() >= STILL_UNITS) { spinStale = false; havePrevOff = false; }
+			if (level.maptime > spinTurnTo) { spinStale = false; spinOwed = 0; }
+			else if ((q - spinTurnQ).Length() >= STILL_UNITS)
+			{
+				spinTurnQ = q;
+				if (--spinOwed <= 0) { spinStale = false; spinOwed = 0; }
+				havePrevOff = false;
+			}
 		}
 		prevOffQ = q;
 		spinYaw = mo.angle;

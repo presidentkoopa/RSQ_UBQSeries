@@ -9,8 +9,9 @@
 //   wr_BB          lays out every billboard quad AFTER wr_Rig has moved them this tic.
 //   wr_VRState     the pointing beam and the freeze, after wr_Rig for the same reason.
 //   wr_Memory      (static) the last-used order and the double tap's memory, kept across maps (2026-12-12 code read).
+//   wr_TurnBack    the Hold Still turn hand-back, ordered (SetOrder) after every handler of every mod (2026-12-12 code read).
 
 GameInfo
 {
-	AddEventHandlers = "RSQWR_HandSync", "wr_Rig", "wr_StatEvents", "wr_Watch", "wr_BB", "wr_VRState", "wr_VoxCache", "wr_Memory"
+	AddEventHandlers = "RSQWR_HandSync", "wr_Rig", "wr_StatEvents", "wr_Watch", "wr_BB", "wr_VRState", "wr_VoxCache", "wr_Memory", "wr_TurnBack"
 }

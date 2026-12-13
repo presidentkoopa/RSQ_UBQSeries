@@ -414,6 +414,12 @@ def main(want_pk3):
     # half-lowered (rig s1 2026-11-16: "RSQGW_Beretta -> None: 96 deselect frames", then no switch worked)
     # (BD22 VR 2.0.5 on: switch.zs itself tells the hand a pending weapon is for; the two edits 0.8 made here are upstream)
     # 1.0 / 0.9.3 (owner 2026-12-05 06:40: "remove recoil across the board"): BD22 VR's recoil.zs, its handler and its row are out
+    # 2026-12-12 code read: the files BD22 VR no longer carries as this pack ported them (its punch and gun club went to RSQ
+    # Melee) come from tools/lib/bd22_pinned/ (zs_port.read), with this pack's patches above already in them; only the
+    # snap-turn fixes are applied on top (tools/lib/snapfix.py). The patches above stay as the record of what is in them.
+    import snapfix
+    for rel in zs_port.pinned():
+        patches[rel] = snapfix.PATCHES.get(rel, [])
     zs_port.port(TREE, patches)
     # the basics (owner 2026-11-13): the grenade, the punch's parts (the door lift went to RSQ Melee 2026-12-12) (tools/lib/basics.py)
     BASICS = basics.common(TREE)	# (+ basics.door until 2026-12-12: the door lift is RSQ Melee's alone)
