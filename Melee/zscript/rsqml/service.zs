@@ -53,6 +53,20 @@
 //                             actor is gone: the flying one took its place), 0 not (the asker throws it itself).
 //                             "painted": launched only when that hand has painted a monster (the asker has a target of
 //                             its own to use otherwise: Distance Grab's Barrel Lock-On).
+// 2026-12-12 (owner: "Barrel throwing was never satisfying ... Our punch hook or uppercut never reliably launched a
+// barrel. I'd love a new solution to this"): POINT AND THROW and ANY BLOW (barrelaim.zs RSQML_BarrelAim):
+//   GetInt "barrel.point"     intArg = a player number: 1 while RSQ Melee throws that player's carried barrels by the
+//                             trigger (Barrel Launch and Point And Throw Barrels on): RSQ Distance Grab then sets a let-go
+//                             barrel down instead of throwing it and its Barrel Lock-On stands down (its hold.zs
+//                             MeleePoints). 0 otherwise (and from an older Melee: Distance Grab throws as before).
+//   GetInt "barrel.struck"    ANOTHER MOD'S BLOW MET A BARREL (the Whip's lash, BD22 VR's axe): objectArg = the barrel its
+//                             own hit met (or null: the nearest one within Blow Reach of the point, below), intArg =
+//                             player number x 2 + hand (0 main, 1 off), stringArg = what struck it ("whip lash", "axe")
+//                             and, with no barrel given, " at=<x>,<y>,<z>" the striking point (map units; none: that
+//                             hand), doubleArg = a reach in map units (0: Blow Reach). With Any Blow Launches Barrels on,
+//                             the barrel flies to what that player looks at (the gaze ring), as a punched one does:
+//                             1 launched (the barrel actor is gone: a flying one took its place), 0 not (the asker deals
+//                             its own blow as before). One launch per hand per 8 tics.
 // RSQ Gun Bonsai VR's glove upgrades read "punch.*" in ModifyDamageDealt (the glove is the inflictor there).
 class RSQML_Service : Service
 {
@@ -158,6 +172,36 @@ class RSQML_Service : Service
 				if (!pt || !RSQML_Throw.TowardMark(RSQML_Throw.MARK_MPS, d, pt.pos + (0, 0, pt.height * 0.5) - b.pos)) return 0;
 			}
 			return RSQML_FlyingBarrel.Launch(pmo, b, d, "throw", h, sp) ? 1 : 0;
+		}
+		if (request == "barrel.point")
+		{
+			if (intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg]) return 0;
+			return RSQML_BarrelAim.PointOn() ? 1 : 0;
+		}
+		if (request == "barrel.struck")
+		{
+			int pn = intArg >> 1, h = intArg & 1;
+			if (intArg < 0 || pn >= MAXPLAYERS || !playeringame[pn] || !players[pn].mo) return 0;
+			let pmo = players[pn].mo;
+			String what = stringArg;
+			Vector3 at = (0, 0, 0);
+			bool haveAt = false;
+			int ai = stringArg.IndexOf(" at=");
+			if (ai >= 0)
+			{
+				what = stringArg.Left(ai);
+				Array<String> xyz;
+				String rest = stringArg.Mid(ai + 4);
+				rest.Split(xyz, ",");
+				if (xyz.Size() >= 3) { at = (xyz[0].ToDouble(), xyz[1].ToDouble(), xyz[2].ToDouble()); haveAt = true; }
+			}
+			if (!haveAt)
+			{
+				bool ok;
+				[at, ok] = RSQML_Hands.Pos(pmo, h);
+				if (!ok) at = pmo.pos + (0, 0, pmo.height * 0.5);
+			}
+			return RSQML_BarrelAim.Struck(pmo, at, at, "mod: " .. what, h, Actor(objectArg), doubleArg) ? 1 : 0;
 		}
 		if (request == "dizzy")
 		{

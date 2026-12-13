@@ -42,7 +42,7 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Shoot a thrown grenade: a bullet from either hand passing within 0.35 m of it, or a player's rocket or other projectile passing as near, 6 tics or more after it left the hand | It goes off where it is. In the air it is a skeet: a gold burst is added. In co-op the shooter gets the kills | Shoot Grenades: On (default); Shot Reach (default 0.35 m); Grenade Explosion: New (default) for the gold burst |
 | Throw the last grenade | The main hand picks another weapon; an off hand is left empty | |
 | Shoot a barrel, or catch it in a blast | It stands 5 tics, blinks lit and unlit for 10, then goes off with one of five explosions picked at random: 128 damage reaching 192 units | Barrels: On (default); Barrel Explosion: Random (default); Barrel Blast Radius (default 1.5) |
-| Set off a row of barrels, each by the blast of the one before | Each barrel down the chain blows bigger and blinks shorter. From the third barrel the blast reaches further (240, 288, then 336 units) and the screen kicks a little | Chain: On (default); Chain Escalation: On (default); Screen Kick on Chains: On (default) |
+| Set off a row of barrels, each by the blast of the one before | Each barrel down the chain blows bigger and blinks shorter. From the third barrel the blast reaches further (240, 288, then 336 units) and, with Screen Kick on Chains turned on, the screen kicks a little | Chain: On (default); Chain Escalation: On (default); Screen Kick on Chains: Off (default) |
 | Run that chain under open sky to its third barrel or further | Every 3rd barrel plays the mega blast in place of its own, and every 5th the mushroom mega. The damage is still the barrel's | Chain Mega Every (default 3); Chain Mushroom Every (default 5); Big Blasts Outdoors Only: On (default); Mega Explosion Size (default 0.6) |
 | Shoot a thrown grenade while time is not slowed | Nothing: it can be shot only in slow motion | Only in Slow Motion: On (default Off); RSQ SlowMo |
 | Throw a grenade in slow motion | It runs half way between the world's speed and real speed, not at the world's | Faster in Slow Motion: On (default Off); Slow Motion Speed (default 0.5); RSQ SlowMo |
@@ -123,7 +123,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Chain Mega Every | 3 (0 to 10) | Every Nth barrel down a chain is the mega blast (0 never). |
 | Mega Explosion Size | 0.6 (0.25 to 1.5) | Size of the mega blast; the mushroom mega is half again as big. |
 | Chain Mushroom Every | 5 (0 to 10) | Every Nth barrel down a chain is the mushroom mega (0 never). |
-| Screen Kick on Chains | On | A small short quake from the third link of a chain up. |
+| Screen Kick on Chains | Off | A small short quake from the third link of a chain up. Off by default: nothing shakes the camera unasked in VR. |
 | Big Blasts Outdoors Only | On | With no sky above, a barrel never plays the big explosions. |
 | **Explosions** | | |
 | Grenade Sound | Kinetic | The grenade blast's sound set. |

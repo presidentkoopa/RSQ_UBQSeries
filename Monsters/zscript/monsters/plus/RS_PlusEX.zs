@@ -210,7 +210,8 @@ class RS_PlusWVileTimer : Thinker
 
 	void Quake(int i, int d)
 	{
-		if (victim) victim.A_Quake(i, d, 0, 1200);
+		// 2026-12-12 code read: was victim.A_Quake(i, d, 0, 1200); rumble only now (RS_ComfortQuake.zs)
+		if (victim) RS_ComfortQuake.Shake(victim, i, d, 0, 1200);
 	}
 
 	override void Tick()

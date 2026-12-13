@@ -52,9 +52,13 @@ class RSQDG_LockOn : EventHandler
 		return RSQDG_LockOn(RSQDG_CvKeep.Handler("RSQDG_LockOn"));
 	}
 
+	// 2026-12-12 (owner: "Barrel throwing was never satisfying, it was hard to get an idea of where I was going to end up
+	// throwing it"): with RSQ Melee's POINT AND THROW on, a carried barrel goes where its hand points, at the trigger,
+	// to Melee's landing ring, and a struck barrel to where you look: the lock (and its green glow, and the swing throw
+	// it steered) stands down. Asked by name (RSQML_Service "barrel.point"); without Melee, or with its row off, as before.
 	static bool On(PlayerInfo p)
 	{
-		return p && RSQDG_Reach.Flag("rsqdg_on", p, true) && RSQDG_Reach.Flag("rsqdg_lockon", p, true);
+		return p && RSQDG_Reach.Flag("rsqdg_on", p, true) && RSQDG_Reach.Flag("rsqdg_lockon", p, true) && !RSQDG_Hold.MeleePoints(p);
 	}
 
 	// the lock while it shows (the glow): null in the grace and without one

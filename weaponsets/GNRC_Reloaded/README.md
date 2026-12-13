@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| **Download** | [GNRC_Reloaded_0.9.3.pk3](GNRC_Reloaded_0.9.3.pk3) (33 MB) |
+| **Download** | [GNRC_Reloaded_0.9.3.pk3](../../pk3/GNRC_Reloaded_0.9.3.pk3) (33 MB) |
 | **Plays on** | QuestZDoom 17.3, on Doom II, Doom or Freedoom. No engine changes, no ACS. |
 | **Needs** | Nothing else. The [RSQ UBQ Series](../../README.md) mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)). |
 | **What it is** | Led's Generic Weapon Mod, rebuilt in ZScript for VR on QuestZDoom. |
@@ -106,7 +106,7 @@ chamber. These are Led's numbers; **Vanilla Damage** switches to Doom's ([Option
 - **Two hands on a gun** (off hand near it) steadies it. With Two-Hand Shotguns on, it tightens the pellets too.
 - **Punches:** jab, hook and uppercut with either free fist. An uppercut kicks a barrel away. **Pistol whip** with
   the Beretta.
-- **Lift a door** with your palm on it.
+- **Lift a door** with your palm on it: with RSQ Melee loaded (the door lift is Melee's).
 - **Quick Kick** on its key, any time a gun is up, even mid-reload.
 - **Dual wield:** the **Dual Wield** key, or BD22's Dual button (+user3), puts the held gun's second copy in the off
   hand, or gives the hand back. Pistol and Assault Rifle are on; Plasma Rifle, Riot Shotgun and Double-Barrel can be
@@ -197,9 +197,9 @@ All optional. Each is found by name at run time; without it nothing happens and 
 
 | Mod | What changes |
 |---|---|
-| RSQ Melee | its punches replace the set's (the Brass Knuckle is a Fist, so Melee punches with it) |
+| RSQ Melee | lifts doors by hand (the set has no door lift of its own); its punches replace the set's (the Brass Knuckle is a Fist, so Melee punches with it) |
 | RSQ Grenade | its grenade replaces the set's Frag |
-| RSQ Distance Grab | its door lift replaces the set's; it pulls the set's ammo boxes |
+| RSQ Distance Grab | it pulls the set's ammo boxes |
 | RSQ Tactical Rig | holstered guns on your body; its pouch can be the only magazine source |
 | RSQ Gun Cards | the rifle's fire mode and the set's grenades on the watch card; Weapon Condition widens the spread |
 | RSQ Wheel | knows the set's guns and reads their magazines |

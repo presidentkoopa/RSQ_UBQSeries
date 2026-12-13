@@ -4071,7 +4071,6 @@ zscript/gnrc/rifle.zs
 zscript/gnrc/seriesmenu.zs
 zscript/gnrc/shotguns.zs
 zscript/gnrcb/common.zs
-zscript/gnrcb/door.zs
 zscript/gnrcb/gn_blast.zs
 zscript/gnrcb/gn_hand.zs
 zscript/gnrcb/gn_scatter.zs

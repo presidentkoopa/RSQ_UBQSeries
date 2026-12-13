@@ -2,7 +2,7 @@
 
 # RSQ Melee
 
-Fighting with your body in VR Doom. A hand that holds a fist punches when you swing it: jab, hook and uppercut. A gun in the main hand shoves, the off hand's grip takes a monster in a Headlock that you can punch or throw, and a fist swung through a monster's shot knocks it away. It has no keys of its own: every move is a swing, a grip or a held trigger.
+Fighting with your body in VR Doom. A hand that holds a fist punches when you swing it: jab, hook and uppercut. A gun in the main hand shoves, the off hand's grip takes a monster in a Headlock that you can punch or throw, and a fist swung through a monster's shot knocks it away. A hand lifts doors and a palm flips switches. It has no keys of its own: every move is a swing, a grip or a held trigger.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -21,18 +21,29 @@ Fighting with your body in VR Doom. A hand that holds a fist punches when you sw
 | Punch at 5.4 m/s or faster, or kill with a punch | A bigger burst and shards, a monster still alive is held 4 or 5 tics before the knock throws it, and a word over it: POW!, BAM!, WHAM!, SMASH!, or FATALITY! on a kill (words need RSQ VisualRewards, one every 14 tics at most) | Impact Style: Arcade (default); Hit Stop: On (default); Impact Words: On (default) |
 | Punch while you hold the Berserk pack | The punch does 5 times its damage | |
 | Punch a wall line that has a switch or a door on it (no monster in the fist's way) | The line is worked as a Use press would work it, with a buzz in that hand | Melee Opens Switches: On (default) |
-| Uppercut a barrel | No damage: the barrel flies, tumbling, at 28 units a tic to the monster that hand has painted (next row). With none painted it flies the way the fist was going across the floor, or away from you if the swing was nearly straight up. It goes off on the first monster, wall, floor or ceiling, or after 3 seconds. The blast is yours | Barrel Launch: On (default) |
-| Hold that hand's trigger and point at a monster, then uppercut, shove, whip or throw a barrel | While a fist (or the gun in the main hand, or a hand RSQ Distance Grab says is carrying something) has its fire held, the monster nearest that hand's aim line is painted: within 25 degrees of the line and 1536 units of the hand, in your sight. A green ring shows over it and that hand buzzes lightly. It stays painted until you let go of the trigger, it dies, or the hand, held still (under 1.2 m/s), points at another. A barrel that hand launches flies to it. The trigger is not taken: a gun in that hand still fires | Barrel Launch: On (default) |
+| Carry a barrel with RSQ Distance Grab | A landing ring shows where that hand points: red, at the feet of the monster the barrel will hit (the living monster nearest the hand's aim, within 9 degrees of its edge, in your sight, within 1536 units), with BOOM! held over it; amber where the aim meets the floor, a wall or a ceiling (or the floor under the aim's end, 1536 units out). The ring pulses and turns | Barrel Launch, Point And Throw Barrels, Landing Ring, Target Word: On (default); Barrel Aim Cone (default 9); RSQ Distance Grab; RSQ VisualRewards for the word |
+| Pull that hand's trigger while it carries the barrel | The barrel leaves the hand and flies to the ring, tumbling, about 28 units a tic across the floor on a low arc: onto a monster it is steered every tic and lands on it, onto the floor, a wall or a ceiling it comes down on the ring. It goes off on the first monster, wall, floor or ceiling it meets, or after its flight and a second more; the blast and the kills are yours. The press is taken: the gun or fist in that hand does not fire. A short buzz in that hand. RSQ Glow In The Dark flares the target's sector | Point And Throw Barrels: On (default) |
+| Let go of a carried barrel (the grip or the palm), however the arm is moving | It is set down, not thrown, and Distance Grab's Barrel Lock On stands down. Anything else you carry is still thrown by swinging | Point And Throw Barrels: On (default); RSQ Distance Grab |
+| Bring a hand that carries nothing within 76 units of a standing barrel's middle | The ring (and BOOM! over a monster) shows where you are looking: the same target, chosen from your eyes along your view. It stays a quarter second after the hand leaves | Any Blow Launches Barrels, Landing Ring: On (default) |
+| Hit a standing barrel with any blow: a jab, a hook or an uppercut, the gun butt shove, the butt strike, the pistol whip, or RSQ Whip's wide swing or ground crack; the fist's or gun's path passing within 44 units of the barrel's middle, moving toward it, with no wall between | No damage: the barrel flies to what you are looking at (the ring), as a thrown one flies, with that blow's sound. One barrel a blow; that hand launches again after 8 tics. A hand carrying something strikes nothing | Any Blow Launches Barrels: On (default); Barrel Blow Reach (default 44); RSQ Whip for its two moves |
+| Uppercut a barrel | No damage: the barrel flies, tumbling, at 28 units a tic to the monster that hand has painted (next row). With none painted it flies the way the fist was going across the floor, or away from you if the swing was nearly straight up. It goes off on the first monster, wall, floor or ceiling, or after 3 seconds. The blast is yours | Barrel Launch: On (default) with Any Blow Launches Barrels: Off |
+| Hold that hand's trigger and point at a monster, then uppercut, shove, whip or throw a barrel | While a fist (or the gun in the main hand, or a hand RSQ Distance Grab says is carrying something) has its fire held, the monster nearest that hand's aim line is painted: within 25 degrees of the line and 1536 units of the hand, in your sight. Nothing is drawn or felt. It stays painted until you let go of the trigger, it dies, or the hand, held still (under 1.2 m/s), points at another. A barrel that hand launches flies to it. The trigger is not taken: a gun in that hand still fires | Barrel Launch: On (default) with Point And Throw Barrels or Any Blow Launches Barrels: Off |
 | Swing a fist through a monster's shot | At 1.5 m/s or more, any direction, a missile the fist meets is knocked aside, keeps its speed, and is yours: it hurts monsters, not you. A slap sound, a spark, a buzz. A body the same swing meets is still punched | Palm Swat: On (default) |
 | Swing a fist at 1.5 m/s or more across the line of a monster's bullet, between it and you | The shot is cancelled: it hits nobody | Palm Swat: On (default); Swat Bullets: On (default) |
 | With a gun in the main hand, drive that hand 0.15 m at an average of 3.0 m/s or more, any way but back toward you or downward | A gun butt shove: every monster within 60 units along the swing (12 units wide, a clear line from the hand) is pushed away from you (lighter further), and put in its pain frames (not a boss). Doom's zombieman, shotgun guy and imp are thrown further back and up, and some others lifted. No damage. A swing sound, a buzz, monsters within 200 units are alerted. The next shove is taken after 12 tics | Gun Butt Shove: On (default); Shove Speed (default 3.0 m/s) |
 | Land that shove on at least one monster | RSQ SlowMo is asked for 1000 ms of slow motion at 35% speed | Shove Slow Mo: On (default); Slow Mo Length (default 1000 ms); RSQ SlowMo |
 | Hit a monster with a shotgun while that slow motion lasts | The hit bleeds twice. A kill is the monster's extreme death in a burst of blood mist, "F.E.A.R. Effect" shows low in the view for 1.5 seconds, and RSQ Score is sent the award | Blood Mist: On (default); RSQ SlowMo; RSQ Score for the award |
 | Shove the gun at a switch or a door line with no monster in reach | The line is worked as a Use press, with a buzz | Gun Butt Shove: On (default); Melee Opens Switches: On (default) |
-| Swing the gun as for a shove (3.0 m/s or more on average, 12 tics after the last shove or launch) with a barrel within 72 units of the gun hand and within 60 degrees of the swing | The barrel is launched as an uppercut launches it: to the monster the gun hand's trigger has painted, or with none painted along the swing | Barrel Launch: On (default); Shove Speed (default 3.0 m/s) |
-| Carry a barrel with RSQ Distance Grab and throw it (the series' one throw: the hand at 2.2 m/s or more, or at 1 m/s or more toward the monster that hand's trigger has painted) | Distance Grab hands the throw to Melee and the barrel flies the way and as fast as the arm threw it (3 times the hand's speed less its weight, at most 30 m/s, your own movement added), falling at 0.35 of Doom's gravity; to a painted monster it is given an arc that comes down on it at that speed. Same tumble, blast and slow motion; no hit sound and no dust. A barrel set down is not launched. While Distance Grab's Barrel Lock-On holds a lock, only a painted throw is Melee's: with nothing painted the barrel goes to the lock by Distance Grab's own throw | Barrel Launch: On (default); RSQ Distance Grab |
-| Land BD22 VR Reloaded's pistol whip or butt strike on a barrel | The barrel takes no blow and is launched as an uppercut launches it: to the monster that hand's trigger has painted, or with none painted the way the gun was moving. The whip's sound for a whip, the shove's for a butt strike | Barrel Launch: On (default); Pistol Whip: On (default); Butt Strike: On (default); BD22 VR Reloaded 2.0.4u or later |
+| Swing the gun as for a shove (3.0 m/s or more on average, 12 tics after the last shove or launch) with a barrel within 72 units of the gun hand and within 60 degrees of the swing | The barrel is launched as an uppercut launches it: to the monster the gun hand's trigger has painted, or with none painted along the swing | Barrel Launch: On (default) with Any Blow Launches Barrels: Off; Shove Speed (default 3.0 m/s) |
+| Carry a barrel with RSQ Distance Grab and throw it (the series' one throw: the hand at 2.2 m/s or more, or at 1 m/s or more toward the monster that hand's trigger has painted) | Distance Grab hands the throw to Melee and the barrel flies the way and as fast as the arm threw it (3 times the hand's speed less its weight, at most 30 m/s, your own movement added), falling at 0.35 of Doom's gravity; to a painted monster it is given an arc that comes down on it at that speed. Same tumble, blast and slow motion; no hit sound and no dust. A barrel set down is not launched. While Distance Grab's Barrel Lock-On holds a lock, only a painted throw is Melee's: with nothing painted the barrel goes to the lock by Distance Grab's own throw | Barrel Launch: On (default) with Point And Throw Barrels: Off; RSQ Distance Grab |
+| Land BD22 VR Reloaded's pistol whip or butt strike on a barrel | The barrel takes no blow and is launched as an uppercut launches it: to the monster that hand's trigger has painted, or with none painted the way the gun was moving. The whip's sound for a whip, the shove's for a butt strike | Barrel Launch: On (default) with Any Blow Launches Barrels: Off; Pistol Whip: On (default); Butt Strike: On (default); BD22 VR Reloaded 2.0.4u or later |
 | Launch a barrel any of these ways | RSQ SlowMo slows the world until the barrel goes off, 3 seconds at most | Barrel Slow Mo: On (default); RSQ SlowMo |
+| Put a hand (empty, a fist or holding a gun) within 7 units (about 20 cm) of the front of an ordinary door, then press that hand's grip, press Use, or turn the palm out against it, and raise the hand | You hold the door. It follows your hand up, eased; 22 cm of lift or less brings any door to its commit point. The door's own opening sound plays faster the faster you lift, and the hand ticks faster past half open | Lift Doors: On (default); Grip Takes Door, Use Takes Door, Palm Takes Door: On (default); Door Reach (default 0.22 m) |
+| Let go of the door (grip and Use released, palm turned back) with it 40% open or more | The door finishes opening by its own action, waits and closes as it always did. A tick in the hand | Door Commit Point (default 0.40) |
+| Let go of the door below 40% open | The door drops shut | |
+| Throw the hand upward (1.2 m/s over 3 tics) as you let go | The door finishes opening from 15% open | |
+| Take hold of a locked door without its key | Nothing lifts, and the game shows its own locked message | |
+| Lay a palm turned out on the front of a switch, the hand carrying nothing | The switch is used once, exactly as a Use press would. The palm must leave it before it can be used again | Palm Flips Switches: On (default) |
 | Press the off hand's grip (key code 443, or 436) with the off palm within 0.30 m of a living monster's body | The Headlock: the monster is frozen and carried at the off hand, its face at the hand's height, turned to you, for 3 seconds or until you let go of the grip. Bosses and anything heavier than mass 400 are not taken. A buzz in the off hand | Headlock: On (default); Reach (default 0.30 m); Heaviest (default 400); Hold Time (default 3 s); Off Grip Keys (default "443 436") |
 | Let go of the off grip while holding a monster | It is let go where it is | |
 | Hold a monster in the off hand | The off hand does not punch, swat or return missiles until it lets go | |
@@ -64,6 +75,7 @@ Fighting with your body in VR Doom. A hand that holds a fist punches when you sw
 | Swing a fist through a monster's shot | It is not knocked away. With Hadouken on, a fist at 2.0 m/s or more still sends it back | Palm Swat: Off (default On) |
 | Shove with a gun | No shove. With BD22 VR Reloaded loaded the hand is still read while Shove Slow Mo is on | Gun Butt Shove: Off (default On) |
 | Press the off grip at a monster | Nothing from this mod | Headlock: Off (default On) |
+| Take hold of a door | Nothing from this mod: Use opens it as Doom does | Lift Doors: Off (default On) |
 | Land a punch | The hit spark alone: no bursts, shards, hit stop or words | Impact Style: Classic (default Arcade) |
 
 ## Keys
@@ -85,8 +97,11 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Boxing Gloves | Off | Puts SuperPunchOut's boxing gloves on both hands at once. |
 | Slappers Only | Off | Boxing gloves on both hands and your guns put away (gun pickups vanish); off gives them back. |
 | Palm Swat | On | A fist swung through a monster's missile knocks it away. |
-| Barrel Launch | On | An uppercut or a gun butt shove sends a barrel tumbling at the monster you point at with that hand's trigger held. |
+| Barrel Launch | On | Barrels you hit or throw fly fast and tumbling and go off where they land. |
+| Point And Throw Barrels | On | A barrel you carry goes where that hand points when you pull its trigger; a ring shows where it lands. |
+| Any Blow Launches Barrels | On | Any punch, shove, butt strike or whip near a barrel sends it at whatever you look at. |
 | Impact Style | Arcade | Classic shows the hit spark alone; Arcade adds bursts, shards, hit stop and words. |
+| Lift Doors | On | Take hold of a door and lift it open by hand. |
 | **Moves** | | |
 | Gun Butt Shove | On | A shove with a gun in your main hand knocks a monster back and staggers it (no damage). |
 | Headlock | On | Your off hand's grip holds a living monster. |
@@ -100,7 +115,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Test and Debug | (page) | Opens the tuning numbers, rarer switches and the debug log. |
 | Reset All | (button) | Puts every RSQ Melee setting on both pages back to its default. |
 
-<details><summary>RSQ Melee: Test And Debug (36 rows)</summary>
+<details><summary>RSQ Melee: Test And Debug (48 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -110,6 +125,10 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Swat Bullets | On | A monster's bullet met by your fist: the swat knocks it away, the Hadouken sends it back. |
 | Barrel Slow Mo | On | RSQ SlowMo slows the world until a launched barrel goes off, 3 seconds at most. |
 | Uppercut Barrels | Off | An uppercut into a barrel lifts it up and away like Brutal Doom's kick. |
+| Landing Ring | On | A glowing ring shows where a barrel will land: red on a monster, amber on the floor. |
+| Target Word | On | BOOM! over the monster a barrel will hit (needs RSQ VisualRewards). |
+| Barrel Blow Reach | 44 (16 to 96) | How far from a barrel a blow may pass and still launch it, in map units. |
+| Barrel Aim Cone | 9 (2 to 20) | How far off your aim a monster may be and still be the barrel's target, in degrees. |
 | Hit Spark Size | 1 (0.25 to 3) | Size of the hit and guard sparks (1 is about a monster's head). |
 | Impact Words | On | Words such as POW and SMASH appear over a hard blow. |
 | Hit Stop | On | A hard blow holds the monster for a few tics before the knock throws it. |
@@ -142,6 +161,15 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Hold Time (s) | 3 (1 to 10) | How long a monster stays held before it breaks free. |
 | Throw Weight (%) | 30 (10 to 100) | A thrown monster counts as this share of its weight. |
 | Off Grip Keys | "443 436" | The off grip's key codes, as Distance Grab and the Tactical Rig read them. |
+| **Doors and Switches** | | |
+| Grip Takes Door | On | A hand's grip takes hold of a door. |
+| Use Takes Door | On | Pressing Use takes hold of a door. |
+| Palm Takes Door | On | A palm turned out against a door takes hold of it. |
+| Palm Flips Switches | On | A palm laid on a switch flips it. |
+| Door Commit Point | 0.4 (0.1 to 0.9) | Let go of a door past this much open and it finishes opening. |
+| Door Lift Gain | 2.5 (1 to 5) | Door travel per unit of hand travel. |
+| Door Reach (m) | 0.22 (0.08 to 0.6) | Hand lift that brings any door to its commit point. |
+| Main Grip Keys | "446" | The main grip's key codes, as Distance Grab reads them. |
 | **Debug** | | |
 | Debug Log | Off | Prints each melee decision to the console. |
 | Reset All | (button) | Puts every RSQ Melee setting back to its default. |
@@ -155,10 +183,11 @@ Options > Radiant Silvergun Options > RSQ Melee
 |---|---|
 | RSQ Gun Bonsai VR | Its upgrade service gives the levels and numbers for Melee's moves. The Uppercut on a boxing glove must be learned (any other fist always uppercuts). Guard, Ground Pound, Clear Out and Human Shield then need both their upgrade and their Melee row; Hadouken, Heavy Hands and Wall Splat need both on a boxing glove, and any other fist plays the row alone. The Guard, Wall Splat, Ground Pound, Clear Out and Human Shield rows are greyed on the menu until learned (Start With Guard gives Guard at level 1 first). The numbers in the table above are the ones used without it. Its other glove and player upgrades act through Melee: Launcher, Meteor, Dempsey, Rage, Swat Back, Bullet Time Fists (on RSQ SlowMo's slowed rounds), Reflect Guard, Knockdown, Heavier Headlock, Chokehold, Throw Into, Pistol Whip, Rifle Butt. A boxing glove's blows are credited to that glove |
 | RSQ Distance Grab | It is asked which mod takes an off grip press: the Headlock takes it only when a holdable monster is nearer the palm than anything Distance Grab would grab, and not when that hand is already Distance Grab's. A monster thrown from the Headlock flies through Distance Grab's throw. Its thud is used for the catch. With its Barrel Lock-On holding a lock, an uppercut sends the barrel to the locked monster unless that hand's trigger has painted one (the painted monster comes first), and Barrel Lock-On turns the uppercut's barrel kick on. A barrel it carries and throws is launched by Melee (it asks `barrel.throw`); Melee asks it whether a hand is carrying (`hold.full`), so that hand can paint |
+| RSQ Distance Grab (doors) | A hand Distance Grab carries with does not take a door. Distance Grab asks RSQML_DoorService (`door.touching`, `door.holding`): a hand on a door face does not walk-up grab, and its grip press is the door's. Distance Grab's palm angle (Palm Roll, Palm Tolerance) is the door's and the switch's palm too; without it, 90 and 30 degrees |
 | RSQ SlowMo | Asked for the slow motion after a landed shove or butt strike (`rsm_pulse`) and for a launched barrel (`start.barrel`, `stop`). The F.E.A.R. window stays open only while SlowMo says it is slowing. The Ground Pound's and Clear Out's rings and the Headlock combo's flying monster read the world's speed from it |
 | RSQ Score | Told which move touched a monster (the Headlock's "grab.hold" every 2 seconds, "shove", "hadouken", "wall", "pound" and the others) and sent the "F.E.A.R. Effect" award. Score can ask RSQML_Service which punch a blow was |
 | RSQ VisualRewards | Draws the impact words (POW!, COUNTER!, FATALITY!) over a monster. Without it there are no words |
-| RSQ Tactical Rig | An off grip press with the off hand in a rig holster region is never the Headlock's |
+| RSQ Tactical Rig | An off grip press with the off hand in a rig holster region is never the Headlock's, and a hand in a holster region never starts a door hold or flips a switch. The Rig asks RSQML_DoorService whether a hand holds a door, and its keyring lifts a locked door through the door's own events (rsqml_doorgrab, rsqml_doorlift, rsqml_doorrel) |
 | RSQ Grapple | No gun butt shove, and no two-hand move from Melee's own reader, while you climb, swing or reel on the rope, and for 9 tics after |
 | RSQ Wheel | No gun butt shove, and no two-hand move from Melee's own reader, while the Wheel is open, and for 9 tics after |
 | RSQ Miniboss | A miniboss with its "Can't Be Headlocked" on is refused by the Headlock as a boss is |
@@ -171,7 +200,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 ## Limits
 
 - Out of VR no hand is read: nothing here happens.
-- There are no keys and no weapon slot commands. The buttons read are fire and off-hand fire (held, to paint a barrel's target; the press is not taken), fire and alt fire of a hand (the Star Punch squeeze) and the off grip by its raw key code. Use, jump, crouch and the sticks are not read.
+- There are no keys and no weapon slot commands. The buttons read are fire and off-hand fire (held, to paint a barrel's target; the press is not taken), fire and alt fire of a hand (the Star Punch squeeze), the off grip by its raw key code, and for doors each hand's grip by its raw key code and Use. The grip is taken from the game only while that hand is on a door face; Use is never taken (Use at a door is still the game's own Use). Jump, crouch and the sticks are not read.
 - There is no backhand, no kick, no open hand and no shove with an empty hand: only a gun in the main hand shoves.
 - Jab and hook differ in sound and name only. The damage and the knock are the same.
 - The gun butt shove and the butt strike do no damage.
@@ -187,6 +216,8 @@ Options > Radiant Silvergun Options > RSQ Melee
 - The Headlock's grip, its throw, the gun butt shove and the two-hand moves are read only for the player at this machine.
 - Without RSQ SlowMo the shove slows nothing and the F.E.A.R. window closes after 4 tics. It is never open longer than 5 seconds.
 - With Slappers Only turned off, weapon pickups it removed from the current map do not come back.
+- Only ordinary doors can be lifted: a door action with tag 0, taken from its front side, not one that is already moving (a door a Use press started in the last few tics is taken over). One held door per player.
+- A hand carrying something for Distance Grab, holding a monster in the Headlock, or in a Tactical Rig holster never starts a door hold and never flips a switch. Any other hand does: empty, a fist or holding a gun.
 
 ## Credits
 

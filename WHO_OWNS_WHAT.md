@@ -21,7 +21,8 @@ gains features when another is loaded.
 | Sending a barrel at a monster: a punch (the uppercut), the gun-butt shove, the pistol whip, the butt strike, a throw from the hand; the trigger paints the target | RSQ Melee (owner 11-27: "i feel like melee should have throwing barrels"; one barrel launch for all of them, barrelfly.zs). Picking a barrel up and carrying it is Distance Grab's: it hands the throw to Melee by name (`RSQML_Service` "barrel.throw") when Melee is loaded and keeps its own throw without it. How a barrel goes off is Grenade's (below) |
 | Headlock (off hand holds a monster, Human Shield, the headlock throw) | RSQ Melee (the thrown monster flies through Distance Grab's throw when it is loaded) |
 | Walk-up grab, carry, throw, distance pull | Distance Grab |
-| Doors by hand, palm switches | Distance Grab |
+| Doors by hand (grip, Use or a palm takes hold and lifts) | RSQ Melee (owner 2026-12-12: "door lift moves to RSQ Melee -- ONE copy, in Melee"; stripped from Distance Grab, BD22 VR Reloaded, GNRC Reloaded and WoS Reloaded). Distance Grab and the Tactical Rig's keyring ask it by name (`RSQML_DoorService`, the rsqml_door* events) |
+| Palm switches (a palm laid on a switch flips it) | RSQ Melee (owner 2026-12-12: "palm switch moves to RSQ Melee too"; it was Distance Grab's) |
 | Moving a gun between hands | Tactical Rig (holster with one hand, draw with the other) |
 | Saber, ShieldSaw, Whip, Grapple melee | their own mods |
 | The Force (Push; Pull of monsters and of pickups, which fly to you and are taken; Grip, which carries and flings a monster; the Force jump) | Saber (its own; Distance Grab's pull and carry are the empty hand's) |

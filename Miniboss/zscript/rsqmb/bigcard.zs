@@ -116,7 +116,7 @@ extend class RSQMB_Handler
 	{
 		if (!cardSlamDue || !mb) return;
 		cardSlamDue = false;
-		mb.A_Quake(7, 24, 0, 1536, "");
+		RSQMB_Rumble.Shake(mb, 7, 24, 1536);   // 2026-12-12 code read: was mb.A_Quake(7, 24, 0, 1536, ""); rumble only (traits.zs RSQMB_Rumble)
 		mb.A_StartSound("cyber/hoof", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NONE);
 		mb.A_StartSound("weapons/rocklx", CHAN_AUTO, CHANF_OVERLAP, 0.8, ATTN_NORM);
 		let s = RSQMB_SlamLines(Actor.Spawn("RSQMB_SlamLines", (mb.pos.xy, mb.floorz), NO_REPLACE));

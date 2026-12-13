@@ -134,9 +134,64 @@ class RSQ_Fists : EventHandler
 			bool offFist = vr && p.OffhandWeapon is 'RSQ_Hands' && RSQ_Hands.OffFist(mo);
 			mainH[n].handIdx = 0;
 			offH[n].handIdx = 1;
-			mainH[n].Tick(mo, RSVR_VRHand.HandPos(mo), mainFist);
-			offH[n].Tick(mo, RSVR_VRHand.OffPos(mo), offFist);
+			// 2026-12-12 code read: both hands' places read once, and whether the frame turned them round the body (FrameTurned)
+			Vector3 hm = RSVR_VRHand.HandPos(mo);
+			Vector3 ho = RSVR_VRHand.OffPos(mo);
+			double turned = FrameTurned(mo, n, hm, ho);
+			if (turned != 0 && (mainFist || offFist) && RSQ.PlayerInt(mo, 'rsq_switch_log', 0) > 0)
+				Console.Printf("GNRCB fists t%d: both hands turned %.1f round the body in a tic (a frame, not a blow): history restarted", mo.Level.maptime, turned);
+			mainH[n].Tick(mo, hm, mainFist, turned != 0);
+			offH[n].Tick(mo, ho, offFist, turned != 0);
 		}
+	}
+
+	// 2026-12-12 code read (combined rig round 3b, GNRC 0.9.4 without RSQ Melee: Brass Knuckle in the main hand and the free
+	// off fist threw a punch from BOTH hands 1 tic after 10/10 snaps at 90 Hz and 10/10 at 72 Hz, and landed; with the
+	// chainsaw in the main hand the off fist 13/20 and 14/20; 0 at 8 Hz). The hands come from RSVR_HandSync's per-frame
+	// offsets, turned into the body's frame by the pawn's angle AT RENDER TIME: the first frame drawn after a snap has the
+	// pawn turned and the hands not yet, so the next tic both hands' offsets swing round the body by the snap (about 9 units,
+	// 9.7 m/s: a jab and a hook), and back when a frame with the hands turned lands. The 12-12 yaw rule below never saw it:
+	// on the snap's own tic the world-axis hand (the offset turned by the NEW angle) moved, which paid the step's debt.
+	// Read here off the hands themselves, so no yaw and no handler order is involved (RSQ Wheel's hand-back included): both
+	// hands' places, in the body's frame, turning round the body by the same angle (TURN_DEG or more, within TURN_TOL of each
+	// other) with their distance from it and their height kept (TURN_KEEP) is the frame turning, never a blow -- a blow
+	// moves a hand out, in, up or down, and two hooks turn the hands opposite ways. Both hands' histories start again.
+	const TURN_DEG = 10.0;
+	const TURN_TOL = 3.0;
+	const TURN_KEEP = 2.0;
+	Vector3 tB0[MAXPLAYERS], tB1[MAXPLAYERS];
+	int tBAt[MAXPLAYERS];
+
+	// the angle (degrees) both hands turned round the body this tic, 0 if they did not turn together
+	double FrameTurned(PlayerPawn mo, int n, Vector3 h0, Vector3 h1)
+	{
+		Vector3 b = RSVR_HandSync.Body(mo);
+		double c = cos(mo.angle), s = sin(mo.angle);
+		Vector3 d0 = h0 - b;
+		Vector3 d1 = h1 - b;
+		Vector3 r0 = (d0.x * c + d0.y * s, -d0.x * s + d0.y * c, d0.z);
+		Vector3 r1 = (d1.x * c + d1.y * s, -d1.x * s + d1.y * c, d1.z);
+		bool had = tBAt[n] == level.maptime - 1;
+		Vector3 p0 = tB0[n];
+		Vector3 p1 = tB1[n];
+		tB0[n] = r0;
+		tB1[n] = r1;
+		tBAt[n] = level.maptime;
+		if (!had)
+			return 0;
+		double a0 = TurnOf(p0, r0), a1 = TurnOf(p1, r1);
+		if (abs(a0) < TURN_DEG || abs(a1 - a0) > TURN_TOL)
+			return 0;
+		return a0;
+	}
+
+	// how far round the body a hand's place turned in a tic (degrees); 0 when it did anything else (out, in, up, down)
+	static double TurnOf(Vector3 a, Vector3 b)
+	{
+		double la = a.xy.Length(), lb = b.xy.Length();
+		if (la < 4 || lb < 4 || abs(la - lb) > TURN_KEEP || abs(a.z - b.z) > TURN_KEEP)
+			return 0;
+		return Actor.DeltaAngle(VectorAngle(a.x, a.y), VectorAngle(b.x, b.y));
 	}
 }
 
@@ -169,14 +224,24 @@ class RSQ_FistHand play
 	int handIdx;			// 0 main, 1 off (set by RSQ_Fists)
 	double gx, gy, gz;		// this pack (2026-12-12 code read): the gun hand in the body frame, read by the off hand
 	bool gHave;
+	// 2026-12-12 code read: the snap-turn rule (Tick), RSQ Melee's (gloves.zs)
+	const SNAP_DEG = 10.0;	// a body yaw step this big in a tic is a turn, not an arm
+	const STILL_UNITS = 0.5;	// a hand that moved less than this (world axes, against the body) did not move: a stale frame
+	const TURN_WAIT = 35;	// tics a stale step waits for the frame that turns the hand
+	double tYaw;
+	Vector3 tPrevD, tTurnD;
+	bool tHave, tStale;
+	int tOwed, tTurnTo;
 
-	void Tick(PlayerPawn mo, Vector3 hand, bool on)
+	void Tick(PlayerPawn mo, Vector3 hand, bool on, bool frameTurned = false)
 	{
 		if (!on)
 		{
 			count = 0;
 			ready = false;
 			gHave = false;
+			tHave = false;
+			tStale = false;
 			return;
 		}
 		let cv = CVar.FindCVar('vr_vunits_per_meter');
@@ -189,6 +254,41 @@ class RSQ_FistHand play
 		double lf = d.x * c + d.y * s;
 		double ll = -d.x * s + d.y * c;
 		double lu = d.z;
+
+		// 2026-12-12 code read: A SNAP TURN IS NOT A PUNCH (RSQ Melee's rule, gloves.zs; rig /home/claude/proof/snapfire and
+		// /home/claude/proof/combined). The hand is turned into the body's frame by the pawn's angle, but QuestZDoom writes
+		// the hand only when it renders: on the snap tic it often still holds the frame drawn before the turn, so in the body
+		// frame it swings 45 degrees round (about 15 units: a hook, without RSQ Melee loaded), and back when the late frame
+		// lands. Every yaw step (a snap, RSQ Wheel handing one back the next tic, a teleport's facing) starts the history
+		// again, and owes one arrival: a step whose tic the hand moved (world axes) paid it (or an earlier step's); what is
+		// owed is paid by the next tics the hand moves, each starting the history again, within TURN_WAIT.
+		bool restart = false;
+		int tNow = mo.Level.maptime;
+		if (tHave && abs(Actor.DeltaAngle(tYaw, mo.angle)) >= SNAP_DEG)
+		{
+			int owed = (tStale && tNow <= tTurnTo) ? tOwed : 0;
+			owed++;
+			if ((d - tPrevD).Length() >= STILL_UNITS) owed--;
+			tOwed = clamp(owed, 0, 3);
+			tStale = owed > 0;
+			tTurnD = d; tTurnTo = tNow + TURN_WAIT;
+			restart = true;
+		}
+		else if (tStale)
+		{
+			if (tNow > tTurnTo) { tStale = false; tOwed = 0; }
+			else if ((d - tTurnD).Length() >= STILL_UNITS)
+			{
+				tTurnD = d;
+				if (--tOwed <= 0) { tStale = false; tOwed = 0; }
+				restart = true;
+			}
+		}
+		tYaw = mo.angle; tPrevD = d; tHave = true;
+		if (frameTurned)
+			restart = true;	// 2026-12-12 code read: both hands turned round the body by the frame (RSQ_Fists.FrameTurned)
+		if (restart)
+			count = 0;
 
 		// 1.99x (owner: "a bang sound when I load into a map"): about 15 tics into every map the
 		// engine re-syncs its VR yaw to the new map (gl_openvr.cpp resetDoomYaw), and the hand's
@@ -235,8 +335,6 @@ class RSQ_FistHand play
 		}
 		if (speed < thr)
 			return;
-		if (GNRCB_Punch.HandOnDoor(mo, handIdx))
-			return;	// the weapon sets: a hand on a door is lifting it, not punching
 		int kind = GNRCB_Punch.Kind(v / speed, FORWARD);	// the weapon sets: 1 jab, 2 hook, 3 uppercut, 0 none
 		if (kind == 0 || lf < (kind == 1 ? FRONT : FRONT * 0.5) * vu)
 			return;

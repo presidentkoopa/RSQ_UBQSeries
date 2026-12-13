@@ -42,10 +42,19 @@ OptionMenu "RSQML_Options"
 	// tip: A fist swung through a monster's missile knocks it away.
 	Option "Palm Swat", "rsqml_swat", "OnOff"
 	// 2026-11-27 (owner: "can triggers do targeting for barrel throwing or barrel punching"): the painted monster, not the nearest.
-	// tip: An uppercut or a gun butt shove sends a barrel tumbling at the monster you point at with that hand's trigger held.
+	// 2026-12-12: the master row of the barrel launches (the two rows below say how).
+	// tip: Barrels you hit or throw fly fast and tumbling and go off where they land.
 	Option "Barrel Launch", "rsqml_barrel_launch", "OnOff"
+	// 2026-12-12 (owner: "Barrel throwing was never satisfying ... I'd love a new solution to this"): his two picks.
+	// tip: A barrel you carry goes where that hand points when you pull its trigger; a ring shows where it lands.
+	Option "Point And Throw Barrels", "rsqml_barrel_point", "OnOff", "rsqml_barrel_launch"
+	// tip: Any punch, shove, butt strike or whip near a barrel sends it at whatever you look at.
+	Option "Any Blow Launches Barrels", "rsqml_barrel_anyblow", "OnOff", "rsqml_barrel_launch"
 	// tip: Classic shows the hit spark alone; Arcade adds bursts, shards, hit stop and words.
 	Option "Impact Style", "rsqml_impact", "RSQML_ImpactStyle"
+	// 2026-12-12 (owner: door lift moves to RSQ Melee, one copy): was RSQ Distance Grab's front-page row.
+	// tip: Take hold of a door and lift it open by hand.
+	Option "Lift Doors", "rsqml_door", "OnOff"
 	StaticText " "
 	StaticText "Moves", "Gold"
 	// tip: A shove with a gun in your main hand knocks a monster back and staggers it (no damage).
@@ -87,6 +96,14 @@ OptionMenu "RSQML_Test"
 	Option "Barrel Slow Mo", "rsqml_barrel_slowmo", "OnOff", "rsqml_barrel_launch"
 	// tip: An uppercut into a barrel lifts it up and away like Brutal Doom's kick.
 	Option "Uppercut Barrels", "rsqml_uppercut_barrels", "OnOff"
+	// tip: A glowing ring shows where a barrel will land: red on a monster, amber on the floor.
+	Option "Landing Ring", "rsqml_barrel_ring", "OnOff", "rsqml_barrel_launch"
+	// tip: BOOM! over the monster a barrel will hit (needs RSQ VisualRewards).
+	Option "Target Word", "rsqml_barrel_word", "OnOff", "rsqml_barrel_launch"
+	// tip: How far from a barrel a blow may pass and still launch it, in map units.
+	Slider "Barrel Blow Reach", "rsqml_barrel_reach", 16, 96, 4, 0
+	// tip: How far off your aim a monster may be and still be the barrel's target, in degrees.
+	Slider "Barrel Aim Cone", "rsqml_barrel_cone", 2, 20, 1, 0
 	// tip: Size of the hit and guard sparks (1 is about a monster's head).
 	Slider "Hit Spark Size", "rsqml_spark_size", 0.25, 3.0, 0.25, 2
 	// tip: Words such as POW and SMASH appear over a hard blow.
@@ -151,6 +168,25 @@ OptionMenu "RSQML_Test"
 	Slider "Throw Weight (%)", "rsqml_headlock_weight", 10, 100, 5, 0
 	// tip: The off grip's key codes, as Distance Grab and the Tactical Rig read them.
 	TextField "Off Grip Keys", "rsqml_keys_off"
+	StaticText " "
+	StaticText "Doors and Switches", "Gold"
+	// tip: A hand's grip takes hold of a door.
+	Option "Grip Takes Door", "rsqml_door_grip", "OnOff", "rsqml_door"
+	// tip: Pressing Use takes hold of a door.
+	Option "Use Takes Door", "rsqml_door_use", "OnOff", "rsqml_door"
+	// tip: A palm turned out against a door takes hold of it.
+	Option "Palm Takes Door", "rsqml_door_palm", "OnOff", "rsqml_door"
+	// 2026-12-12: moved from RSQ Distance Grab with the palm switch (owner: doors and switches by hand, both in Melee).
+	// tip: A palm laid on a switch flips it.
+	Option "Palm Flips Switches", "rsqml_palm_switch", "OnOff"
+	// tip: Let go of a door past this much open and it finishes opening.
+	Slider "Door Commit Point", "rsqml_door_commit", 0.1, 0.9, 0.05, 2
+	// tip: Door travel per unit of hand travel.
+	Slider "Door Lift Gain", "rsqml_door_gain", 1.0, 5.0, 0.25, 2
+	// tip: Hand lift that brings any door to its commit point.
+	Slider "Door Reach (m)", "rsqml_door_reach", 0.08, 0.60, 0.02, 2
+	// tip: The main grip's key codes, as Distance Grab reads them.
+	TextField "Main Grip Keys", "rsqml_keys_main"
 	StaticText " "
 	StaticText "Debug", "Gold"
 	// tip: Prints each melee decision to the console.

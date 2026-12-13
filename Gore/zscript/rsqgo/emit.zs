@@ -255,7 +255,16 @@ extend class RSQGO_Manager
 		let d = data;
 		if (!from || c < 0 || c >= d.cName.Size()) return;
 		if (d.cSawSound[c] != "") S_StartSoundAt(from.pos, d.cSawSound[c], CHAN_BODY);
-		if (d.cQuake0[c] > 0) from.A_Quake(d.cQuake0[c], d.cQuake1[c], d.cQuake2[c] * 64, d.cQuake3[c] * 64, "world/quake");
+		// 2026-12-12 code read (owner-approved comfort fix, design/COMFORT_DEFAULTS.md section 1): BD's plain A_Quake here was a
+		// random jiggle, a view shake for any player who raised r_quakeintensity (QuestZDoom keeps it 0 for VR, but it is
+		// the player's setting). Now the series' rumble route: a QF_WAVE quake with mult 17.5 (never negative), both
+		// hands, its amplitude 0.6 / 3.2 (0.6 at the controller on a default vr_quake_haptic_level; at most ~0.75 unit of
+		// view offset with the engine shake raised). Same length, reach and sound; no damage radius (BD's saw has none).
+		if (d.cQuake0[c] > 0)
+		{
+			double qa = 0.6 / 3.2;
+			from.A_QuakeEx(qa, qa, 0, max(2, d.cQuake1[c]), 0, d.cQuake3[c] * 64, "world/quake", QF_WAVE, 17.5, 17.5, 1);
+		}
 	}
 
 	// ================================================================ one card (a drop, a mist, a spawner, a checker)
@@ -937,12 +946,17 @@ extend class RSQGO_Manager
 		}
 		int tx = d.fTex[k0];
 		TextureID tex = tx >= 0 ? d.tTex[tx] : d.tTex[0];
-		let vt = RSQGO_VT(VisualThinker.Spawn("RSQGO_VT", tex, p, vel, 0, 0, 0, (1, 1), (0, 0), d.cStyle[c], tr));
+		// 2026-12-12 code read: a track the engine's own VisualThinker Tick flies exactly (no gravity, so no floor; no
+		// water; no loop or random way out) is an RSQGO_VTFree, with no ZScript Tick (see that class)
+		bool free = !water && g == 0 && d.vLoopPer[v] <= 0 && d.FxExit(v) < 0;
+		let vt = RSQGO_VTBase(VisualThinker.Spawn(free ? "RSQGO_VTFree" : "RSQGO_VT", tex, p, vel, 0, 0, 0, (1, 1), (0, 0), d.cStyle[c], tr));
 		if (!vt) return;
 		// a non-missile (SuperGore) and a NOCLIP missile come to rest on the floor; only a non-missile slides to a stop
 		bool rest = (!d.cMissile[c] || d.cNoclip[c]) && !d.cNoInter[c];
 		vt.StartTrack(d, v, life, first, g, rest, !d.cMissile[c], water, sink, water ? WaterFriction(p) : 1);
 		vt.exactRest = exact;
+		let vf = RSQGO_VTFree(vt);
+		if (vf) vf.FreeStart();
 		int left = life - first;
 		if (ring.Size() == RING_SIZE && left > 0)
 		{
@@ -1187,7 +1201,9 @@ extend class RSQGO_Manager
 // per machine, never a shared RNG, never an actor. Ticked by the engine (Super.Tick moves it and keeps its sector);
 // after a load it finds its data again or leaves.
 // ============================================================================
-class RSQGO_VT : VisualThinker
+// 2026-12-12 code read: the track's fields and frames are RSQGO_VTBase; RSQGO_VT ticks itself (gravity, floor, water),
+// RSQGO_VTFree (below) is a track the engine's own VisualThinker Tick flies exactly (no gravity, no floor, no water).
+class RSQGO_VTBase : VisualThinker
 {
 	int trk, age, life, kf, kfFirst, kfEnd, shown, loopFrom, loopPer;
 	int exT1, exPer, exTail;            // RSQ FX: a loop with BD's random way out (fx.zs FxVarExit), exPer 0: none
@@ -1196,6 +1212,16 @@ class RSQGO_VT : VisualThinker
 	double grav, sink, wfric;
 	bool rest, slide, water, onFloor;
 	transient RSQGO_Data d;
+	// 2026-12-12 code read (rig, proof/bdperf/RESULT.md section 5): 60-280 of these ticked at 0.9-1.2 us each, 0.05-0.16
+	// ms a tic, much of it re-deriving a keyframe that had not changed or holding a still frame on the floor. Now:
+	// showNext is the age its keyframe next changes (no loop, no random way out: ShowAt is skipped until then), and one
+	// lying still (no motion, nothing moving its floor) with VT_DOZE_MIN tics or more to that change DOZES: parked
+	// (statnum 27, still drawn) and woken by RSQGO_WakeVT on the tic it would have shown the next keyframe, or gone on
+	// the tic its life ends. Every frame shows on the same tic as before.
+	const VT_DOZE_MIN = 8;
+	int showNext;
+	int dozeAge, dozeSerial;
+	bool dozing;
 
 	// first: the track tic it shows on the frame of the tic it spawns (it is ticked that tic too); negative: hidden
 	// until then.
@@ -1235,6 +1261,7 @@ class RSQGO_VT : VisualThinker
 		{
 			shown = -1;
 			Alpha = 0;
+			showNext = 0;
 			return;
 		}
 		if (loopPer > 0 && t >= loopFrom + loopPer) t = loopFrom + (t - loopFrom) % loopPer;
@@ -1246,6 +1273,9 @@ class RSQGO_VT : VisualThinker
 		}
 		if (t < d.fTic[kf]) kf = kfFirst;
 		while (kf + 1 < kfEnd && d.fTic[kf + 1] <= t) kf++;
+		// a plain track: age is the track tic, so nothing changes before the next keyframe's tic (or ever, at the last)
+		if (loopPer > 0 || exPer > 0) showNext = 0;
+		else showNext = kf + 1 < kfEnd ? d.fTic[kf + 1] : int.Max;
 		if (kf == shown) return;
 		shown = kf;
 		int tx = d.fTex[kf];
@@ -1270,6 +1300,10 @@ class RSQGO_VT : VisualThinker
 	{
 		return CurSector ? CurSector.floorplane.ZatPoint(Pos.XY) : Pos.Z - 4096;
 	}
+}
+
+class RSQGO_VT : RSQGO_VTBase
+{
 
 	override void Tick()
 	{
@@ -1283,7 +1317,7 @@ class RSQGO_VT : VisualThinker
 		if (IsFrozen()) { Super.Tick(); return; }
 		age++;
 		if (age >= life) { Destroy(); return; }
-		ShowAt(age);
+		if (age >= showNext) ShowAt(age);
 		// the engine's order for an actor: xy friction on the floor (P_XYMovement, not for a missile), the move, then
 		// gravity (p_mobj.cpp); the same as cards.py's track timing
 		// (RSQ FX exact: the engine's order, the move first and the floor friction after it: p_mobj.cpp P_XYMovement)
@@ -1336,5 +1370,85 @@ class RSQGO_VT : VisualThinker
 			}
 			else Vel.Z -= grav;
 		}
+		// still (it did not move this tic and will not: no speed, no gravity left to it, its floor not moving)
+		if (!water && Vel.X == 0 && Vel.Y == 0 && Vel.Z == 0 && Pos.X == Prev.X && Pos.Y == Prev.Y && Pos.Z == Prev.Z
+			&& (grav == 0 || (rest && onFloor)) && loopPer == 0 && exPer == 0)
+		{
+			int upTo = min(life, showNext);
+			if (upTo - age >= VT_DOZE_MIN && (grav == 0 || !CurSector || (!CurSector.floordata && !CurSector.ceilingdata)))
+				Doze(upTo);
+		}
+	}
+
+	// asleep until age `upTo`: its Tick on tic maptime + (upTo - age) would make that age
+	void Doze(int upTo)
+	{
+		let m = RSQGO_Manager.Get();
+		RSQGO_Wake w = null;
+		if (m) w = m.WakeVT(true);
+		if (!w) return;
+		dozing = true;
+		dozeSerial++;
+		dozeAge = age;
+		ChangeStatNum(RSQGO_Manager.STAT_PARKED_VT);
+		w.Push(self, level.maptime + (upTo - age), dozeSerial);
+	}
+
+	// the due tic, before any thinker: its Tick this tic makes the age it would have reached; the end of its life is
+	// the same tic it would have gone
+	void WakeDue(int serial)
+	{
+		if (!dozing || serial != dozeSerial) return;
+		dozing = false;
+		int target = min(life, showNext);
+		if (target >= life) { Destroy(); return; }
+		age = target - 1;
+		ChangeStatNum(RSQGO_Manager.STAT_VT_TICK);
 	}
 }
+
+// ============================================================================
+// RSQGO_VTFree -- 2026-12-12 code read (rig, proof/bdperf/RESULT.md section 5: RSQGO_VT 0.9-1.2 us each, 60-280 alive,
+// up to 0.23 ms a tic, as much as the takeover saved). A track with no gravity, no floor and no water (BD's smoke,
+// flares, puffs: NOGRAVITY / NOINTERACTION) and no loop moves only by its velocity, which is exactly what the engine's
+// own VisualThinker Tick does (pos += vel, its sector kept, its interpolation). So this class has NO ZScript Tick: the
+// engine flies it, and RSQ Optimization's cosmetic wake list (RSQGO_WakeVT) shows each next keyframe and ends it on
+// the very tics RSQGO_VT's own Tick would have (before the thinkers, as RSQGO_VT did inside its Tick: the same frame
+// is drawn on the same tic). The one difference: under a time freeze (the TimeFreezer powerup) its frames keep time.
+// ============================================================================
+class RSQGO_VTFree : RSQGO_VTBase
+{
+	// After StartTrack (age first - 1): on its spawn tic RSQGO_VT's Tick would show age `first` (it is ticked that
+	// tic too), so that frame shows now; then the next change is booked.
+	void FreeStart()
+	{
+		age++;
+		if (age >= life) { Destroy(); return; }
+		ShowAt(age);
+		FreeBook();
+	}
+
+	// the next age at which anything changes: the first visible frame, the next keyframe, or the end of its life
+	void FreeBook()
+	{
+		int nextAge = age < 0 ? 0 : min(life, showNext);
+		if (nextAge <= age) nextAge = age + 1;
+		let m = RSQGO_Manager.Get();
+		RSQGO_Wake w = null;
+		if (m) w = m.WakeVT(true);
+		if (!w) { Destroy(); return; }
+		w.Push(self, level.maptime + (nextAge - age), nextAge);
+	}
+
+	// due (RSQGO_Manager.WakeTick, before the thinkers): it has reached age a
+	void FreeWake(int a, RSQGO_Data dd)
+	{
+		if (!d) d = dd;
+		if (!d || trk >= d.vW.Size()) { Destroy(); return; }
+		age = a;
+		if (age >= life) { Destroy(); return; }
+		ShowAt(age);
+		FreeBook();
+	}
+}
+

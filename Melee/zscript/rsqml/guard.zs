@@ -38,6 +38,17 @@ class RSQML_Guard : StaticEventHandler
 	int upTic[MAXPLAYERS];   // the last tic the Guard was up: a parry drives the hands out of the box, so it counts after
 	Vector3 pushPrev[MAXPLAYERS * 2];
 	bool pushOk[MAXPLAYERS * 2];
+	// A SNAP TURN IS NOT A PARRY PUSH (2026-12-12, gloves.zs / shove.zs's rule, rig: /home/claude/proof/snapfire): the push
+	// was read on the snap tic, and a hand that held the pre-turn frame then jumped by the turn on the frame that turned
+	// it (both hands at once, "forward" already the new facing). The snap tic is not read; a hand that did not move on it
+	// is not read on its first tic that moves either (the turn arriving), up to TURN_WAIT tics later.
+	const SNAP_DEG = 10.0;
+	const STILL_UNITS = 0.5;
+	const TURN_WAIT = 35;
+	double pushYaw[MAXPLAYERS];
+	bool turnStale[MAXPLAYERS * 2];
+	Vector3 turnRel[MAXPLAYERS * 2];
+	int turnTo[MAXPLAYERS * 2];
 	double charge[MAXPLAYERS];
 
 	static RSQML_Guard Get() { return RSQML_Guard(StaticEventHandler.Find("RSQML_Guard")); }
@@ -124,12 +135,30 @@ class RSQML_Guard : StaticEventHandler
 		double upm = RSQML.UnitsPerMetre();
 		Vector2 fwd = (cos(pmo.angle), sin(pmo.angle));
 		int pushing = 0;
+		bool snapNow = abs(Actor.DeltaAngle(pushYaw[pn], pmo.angle)) >= SNAP_DEG;
+		pushYaw[pn] = pmo.angle;
 		for (int h = 0; h < 2; h++)
 		{
 			Vector3 hp; bool ok;
 			[hp, ok] = RSQML_Hands.Pos(pmo, h);
 			int i = pn * 2 + h;
+			bool turnTic = false;
 			if (ok && pushOk[i])
+			{
+				Vector3 relNow = hp - RSQML_HandSync.Body(pmo);
+				if (snapNow)
+				{
+					turnStale[i] = (relNow - pushPrev[i]).Length() < STILL_UNITS;
+					turnRel[i] = relNow; turnTo[i] = level.maptime + TURN_WAIT;
+					turnTic = true;
+				}
+				else if (turnStale[i])
+				{
+					if (level.maptime > turnTo[i]) turnStale[i] = false;
+					else if ((relNow - turnRel[i]).Length() >= STILL_UNITS) { turnStale[i] = false; turnTic = true; }
+				}
+			}
+			if (ok && pushOk[i] && !turnTic)
 			{
 				// 2026-11-03: the hand against the BODY (RSQML_HandSync.Body). This read (hp - pos) - (pushPrev - Prev),
 				// but Prev is already this tic's position when WorldTick runs (P_Ticker clears interpolation first), so it

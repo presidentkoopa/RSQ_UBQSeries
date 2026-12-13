@@ -2401,7 +2401,7 @@ class RS_BlackMind2 : Actor   // CH MASTERMINDS.txt:3839
 		Goto Crash;
 	Crash:
 		RRNQ HIJKL 9;
-		RRNQ L 2 Radius_Quake(60,60,0,80,0);
+		RRNQ L 2 { RS_ComfortQuake.RadiusQuake(self, 60, 60, 0, 80, 0); }   // CH: Radius_Quake(60,60,0,80,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		RRNQ M -1 A_BossDeath();
 		Stop;
 	}

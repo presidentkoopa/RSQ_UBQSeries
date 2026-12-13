@@ -2,7 +2,7 @@
 // possible with the dynamic light"):
 //   * ONE point light per flare (A_AttachLight on the flare itself), no shadow map (LF_NOSHADOWMAP), never a spot light.
 //   * The flicker is not a pulse light re-sized every frame: the size and the colour change every rsqff_flicker tics
-//     (4), a random step within a few percent; while it sputters, every 2 tics.
+//     (4), a random step within a few percent; while it sputters, a single bloom-and-settle (see Lamp).
 //   * A HARD CAP on lit flares (rsqff_cap, 3), the held one counted: when one more is lit, the oldest
 //     lying flare goes dark over half a second and burns on as flame and sparks only (RSQFF_Handler.Budget).
 //   * Its radius is small-ish (rsqff_radius, 140; saegiru's pulse light was 386-392); "Subdued" doubles
@@ -18,6 +18,7 @@ class RSQFF_Burner : Actor
 {
 	int burnLeft, burnTotal;   // tics
 	int sput;                  // tics of sputter left after the strike
+	int sputTotal;             // the sputter's length at the strike (the bloom's clock)
 	int litTic;                // when it was struck (the light budget goes dark oldest first)
 	bool dark;                 // the budget took its light
 	int darkFade;              // tics of the fade to dark left
@@ -41,6 +42,7 @@ class RSQFF_Burner : Actor
 		burnTotal = max(1, burn);
 		burnLeft = burnTotal;
 		sput = sputter;
+		sputTotal = sputter;
 		litTic = level.maptime;
 		flick = 1.0;
 		green = 70;
@@ -51,7 +53,7 @@ class RSQFF_Burner : Actor
 	// carried on from another burner (the hand's light into the thrown flare)
 	void TakeOver(RSQFF_Burner from)
 	{
-		burnTotal = from.burnTotal; burnLeft = from.burnLeft; sput = from.sput; litTic = from.litTic;
+		burnTotal = from.burnTotal; burnLeft = from.burnLeft; sput = from.sput; sputTotal = from.sputTotal; litTic = from.litTic;
 		dark = from.dark; darkFade = from.darkFade; flick = from.flick; green = from.green;
 		crackle = SFlag("rsqff_sound", true);
 		if (crackle) A_StartSound("rsqff/burn", CHAN_BODY, CHANF_LOOPING, 0.28, 1.4);
@@ -115,7 +117,17 @@ class RSQFF_Burner : Actor
 		if (step)
 		{
 			flickNext = level.maptime + every;
-			if (sput > 0) flick = frandom[RSQFF_Light](0.25, 0.95);
+			// 2026-12-12 code read: the strike's sputter re-rolled the radius 0.25-0.95 every 2 tics for 24 tics, a ~17 Hz
+			// strobe of the room's light right at the hand (the photosensitive band; owner-approved comfort fix, design/
+			// COMFORT_DEFAULTS.md §1). Now a single bloom-and-settle: the light swells from half to 1.15 over the first 40%
+			// of the sputter, then eases back to 1.0, where the normal few-percent flicker takes over. No bright/dark
+			// alternation; the flame and sparks particles keep the strike's sputter look.
+			if (sput > 0)
+			{
+				double t = 1.0 - sput / double(max(sput, sputTotal));
+				if (t < 0.4) flick = 0.5 + 0.65 * sin(90.0 * t / 0.4);
+				else flick = 1.15 - 0.15 * (1.0 - cos(90.0 * (t - 0.4) / 0.6));
+			}
 			else flick = clamp(flick + frandom[RSQFF_Light](-0.07, 0.07), 0.86, 1.06);
 			green = clamp(green + random[RSQFF_Light](-12, 12), 45, 95);
 		}

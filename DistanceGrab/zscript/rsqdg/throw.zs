@@ -862,12 +862,39 @@ class RSQDG_Throw : EventHandler
 //   GetInt("lockon.met",  "", 0, 0, barrel)       1 once that barrel's steering (a locked throw or uppercut) ended on its
 //                                                 locked monster (lockon.zs TickSteer "met", set just before its blow
 //                                                 lands); 0 otherwise. The newest eight are remembered.
+// FOR RSQ MELEE'S POINT AND THROW (2026-12-12, owner: "Barrel throwing was never satisfying"; his pick: point and pull
+// the trigger), asked by name:
+//   GetObject("hold.thing",  "", hand, 0, pawn)  what that hand carries (null: nothing, or not the console player)
+//   GetInt("hold.handoff",   "", hand, 0, pawn)  that hand lets go of what it carries for Melee to launch: everything
+//                                                 borrowed put back, the carry forgotten, the whoosh (hold.zs HandOff).
+//                                                 1 done, 0 nothing held.
+// With Melee's Point And Throw Barrels on (RSQML_Service "barrel.point"), letting go of a carried barrel only sets it
+// down and the Barrel Lock-On stands down (hold.zs MeleePoints, lockon.zs On).
 // A throw is remembered for ten seconds after the release. The hands, like the rest
 // of the grab, are the console player's own (hold.full is 0 for anyone else).
 class RSQDG_ThrowService : Service play
 {
+	override Object GetObject(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (request ~== "hold.thing")
+		{
+			let who = Actor(objectArg);
+			if (who && who.player != players[consoleplayer]) return null;
+			let hold = RSQDG_Hold.Get();
+			return hold ? hold.HeldBy(intArg & 1) : null;
+		}
+		return null;
+	}
+
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		if (request ~== "hold.handoff")
+		{
+			let who = Actor(objectArg);
+			if (!who || who.player != players[consoleplayer]) return 0;
+			let hold = RSQDG_Hold.Get();
+			return (hold && hold.HandOff(intArg & 1, who.player)) ? 1 : 0;
+		}
 		if (request ~== "hold.full")
 		{
 			let who = Actor(objectArg);

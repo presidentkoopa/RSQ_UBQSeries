@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| **Download** | [WoS_Reloaded_1.0.1.pk3](WoS_Reloaded_1.0.1.pk3) (37 MB) |
+| **Download** | [WoS_Reloaded_1.0.1.pk3](../../pk3/WoS_Reloaded_1.0.1.pk3) (37 MB) |
 | **Plays on** | QuestZDoom 17.3, on Doom II, Doom or Freedoom. No engine changes, no ACS. |
 | **Needs** | Nothing else. The [RSQ UBQ Series](../../README.md) mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)). |
 | **What it is** | Lippeth's Weapons of Saturn, rebuilt in ZScript for VR on QuestZDoom. |
@@ -112,7 +112,7 @@ magazine and one in the chamber.
 - **Rotary Cannon, spun by hand:** put the off hand on the barrels and hold its trigger, or swipe past them. The
   barrels turn, and the next trigger pull fires at once with no spin-up.
 - **Punches:** jab, hook and uppercut with either free fist. An uppercut flips a barrel. **Pistol whip** with a pistol.
-- **Lift a door** with your palm on it.
+- **Lift a door** with your palm on it: with RSQ Melee loaded (the door lift is Melee's).
 - **Quick Kick** on its key, any time a gun is up, even mid-reload. Ground kick, or air kick when you jump.
 - **Dual wield:** the **Dual Wield** key, or BD22's Dual button (+user3), puts the held gun's second copy in the off
   hand, or gives the hand back. Beretta, 1911, MP40 and Maschine Rifle are on; Nova Rifle, Riot Gun and Coach Gun can
@@ -189,9 +189,9 @@ All optional. Each is found by name at run time; without it nothing happens and 
 
 | Mod | What changes |
 |---|---|
-| RSQ Melee | its punches replace the set's (the Knuckles are a Fist, so Melee punches with them) |
+| RSQ Melee | lifts doors by hand (the set has no door lift of its own); its punches replace the set's (the Knuckles are a Fist, so Melee punches with them) |
 | RSQ Grenade | its grenade replaces the set's Frag, and can feed the Maschine Rifle's launcher |
-| RSQ Distance Grab | its door lift replaces the set's; it pulls the set's ammo pickups |
+| RSQ Distance Grab | it pulls the set's ammo pickups |
 | RSQ Tactical Rig | holstered guns on your body; its pouch can be the only magazine source |
 | RSQ Gun Cards | the wrist card reads the set's guns and grenades; Weapon Condition widens the spread |
 | RSQ Wheel | knows the set's guns and reads their magazines |

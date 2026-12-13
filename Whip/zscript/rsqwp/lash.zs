@@ -49,6 +49,13 @@ extend class RSQWP_Whip
 	int     lsAt[NW];
 	int     lsLast[NW];           // the tic of the last move
 	double  lsAng[NW];            // the pawn's angle last tic
+	// 2026-12-12: a snap turn the frames had not drawn on its tic (see LashTick): the hand last tic and on the snap tic,
+	// whether it was stale then, and until when its first move is the turn arriving
+	const STILL_UNITS = 0.5;      // room units: a hand that moved less than this in a tic "did not move" (a repeated frame)
+	const TURN_WAIT = 35;         // tics a stale snap tic waits for the frame that turns the hand
+	Vector3 lsLastRel[NW], lsTurnRel[NW];
+	bool    lsStale[NW];
+	int     lsTurnTo[NW];
 
 	static clearscope double M2U() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34; return v > 0 ? v : 34; }
 
@@ -85,6 +92,24 @@ extend class RSQWP_Whip
 		}
 	}
 
+	// 2026-12-12 (owner, RSQ Melee: "Our punch hook or uppercut never reliably launched a barrel. I'd love a new solution";
+	// his pick: ANY BLOW LAUNCHES A FLOOR BARREL -- "whip lash" named among them -- at whatever you look at): a barrel the
+	// Wide Swing's fan or the Ground Crack's shockwave reaches is handed to RSQ Melee by name (RSQML_Service
+	// "barrel.struck", the barrel and this hand), which sends it to the player's gaze target. The nearest one per move;
+	// asked after the walk (Melee takes the barrel out of the map). Nothing without Melee, with its Any Blow Launches
+	// Barrels row off, or for a thing Melee does not call a barrel (it answers 0): the whip leaves it alone, as before.
+	static bool AskBarrel(PlayerPawn pmo, int hand, Actor b, String what)
+	{
+		if (!pmo || !b || b.bDestroyed || b.Health <= 0) return false;
+		let s = RSQWP_Lookup.Find("RSQML_Service").Next();
+		return s && s.GetInt("barrel.struck", what, pmo.PlayerNumber() * 2 + (hand & 1), 0, b) == 1;
+	}
+	// a candidate: shootable, standing, no monster, no player (Melee decides whether it is a barrel)
+	static bool MaybeBarrel(Actor v, PlayerPawn pmo)
+	{
+		return v && v != pmo && !v.player && !v.bISMONSTER && v.bSHOOTABLE && !v.bNONSHOOTABLE && v.Health > 0 && !NotATarget(v);
+	}
+
 	// into its Pain state (the sweep's flinch, the shockwave's stagger): whatever it was doing is broken off
 	static void Stagger(Actor v)
 	{
@@ -105,11 +130,32 @@ extend class RSQWP_Whip
 		// controllers did), is skipped, with every sample before it; no move for LASH_GAP tics after
 		double step = lsHave[i] ? abs(Actor.DeltaAngle(lsAng[i], pmo.angle)) : 0.0;
 		lsAng[i] = pmo.angle;
+		// 2026-12-12 (owner: "everything should have this fix", RSQ Melee's rule, rig: /home/claude/proof/snapfire): only
+		// the turn's own tic was skipped. The hand is written per drawn frame, so on the pawn's step it often still holds
+		// the pre-turn frame, and at a low frame rate the frame that turns it can come several tics later; TrackFrame's
+		// turnTic catches that arrival only when both controllers' yaws and the frame-matched offsets step on the SAME tic,
+		// and hpRel comes through an event. So: a hand that did not move on the snap tic (against the body) is skipped again,
+		// with everything before it, on the first tic it moves (the turn arriving), up to TURN_WAIT tics later.
+		Vector3 lastRel = lsLastRel[i];
+		lsLastRel[i] = rel;
 		if (turnTic[i / 2] == level.maptime || step > TURN_SKIP)
 		{
+			lsStale[i] = step > TURN_SKIP && (rel - lastRel).Length() < STILL_UNITS;
+			lsTurnRel[i] = rel; lsTurnTo[i] = level.maptime + TURN_WAIT;
 			LsReset(i);
 			lsLast[i] = level.maptime;
 			return;
+		}
+		if (lsStale[i])
+		{
+			if (level.maptime > lsTurnTo[i]) lsStale[i] = false;
+			else if ((rel - lsTurnRel[i]).Length() >= STILL_UNITS)
+			{
+				lsStale[i] = false;
+				LsReset(i);
+				lsLast[i] = level.maptime;
+				return;
+			}
 		}
 		if (!lsHave[i]) { lsRel[i] = rel; lsHave[i] = true; return; }
 		Vector3 d = rel - lsRel[i];
@@ -145,10 +191,21 @@ extend class RSQWP_Whip
 		double mid = Actor.Normalize180(LsYawAgo(i, SWEEP_WIN / 2));
 		double reach = SWEEP_REACH * M2U();
 		int n = 0;
+		Actor bar = null;
+		double barD = 1e9;
 		let it = BlockThingsIterator.Create(pmo, reach);
 		while (it.Next())
 		{
 			let v = it.thing;
+			// 2026-12-12 (RSQ Melee's Any Blow, AskBarrel above): the nearest barrel-like thing in the fan, in sight
+			if (MaybeBarrel(v, pmo))
+			{
+				Vector2 tb = v.pos.xy - pmo.pos.xy;
+				double db = tb.Length();
+				if (db - v.radius <= reach && db < barD && abs(Actor.DeltaAngle(mid, atan2(tb.y, tb.x))) <= SWEEP_FAN
+					&& pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) { bar = v; barD = db; }
+				continue;
+			}
 			// 2026-12-12 code read: + bFRIENDLY. The swing hurt, pushed and staggered friendly monsters (allies, Brutal
 			// Doom's marines) in its fan, while the Ground Crack's shockwave already skipped them; now both do.
 			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v)) continue;
@@ -164,6 +221,7 @@ extend class RSQWP_Whip
 			Stagger(v);
 			n++;
 		}
+		if (bar && AskBarrel(pmo, hand, bar, "whip lash")) n++;
 		Noise(pmo, 'crack', pmo.pos + (Actor.AngleToVector(mid, reach * 0.7), SteadyEye(pmo) * 0.8));
 		Buzz(pmo, hand, 0.9, 6);
 		if (n > 0) AskSlow(SWEEP_SLOW_MS);
@@ -239,10 +297,19 @@ extend class RSQWP_Whip
 		// no blow, so Score is told that this player's Ground Crack caught the monster ("touch" ground.crack, as RSQ Melee
 		// and the Saber tell it their moves). Its Ground Crack row and its combos read it. Nothing without RSQ Score.
 		Service score = RSQWP_Lookup.Find("RS_ScoreService").Next();
+		Actor bar = null;
+		double barD = 1e9;
 		let it = BlockThingsIterator.CreateFromPos(at.x, at.y, at.z, 64, r, false);
 		while (it.Next())
 		{
 			let v = it.thing;
+			// 2026-12-12 (RSQ Melee's Any Blow, AskBarrel above): the nearest barrel-like thing the wave reaches
+			if (MaybeBarrel(v, pmo))
+			{
+				double db = (v.pos.xy - at.xy).Length();
+				if (db - v.radius <= r && db < barD && v.pos.z <= at.z + r && v.pos.z + v.height >= at.z - r) { bar = v; barD = db; }
+				continue;
+			}
 			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v)) continue;
 			Vector2 to = v.pos.xy - at.xy;
 			double l = to.Length();
@@ -260,6 +327,7 @@ extend class RSQWP_Whip
 			Stagger(v);
 			n++;
 		}
+		if (bar) AskBarrel(pmo, hand, bar, "whip crack");
 		if (n > 0) AskSlow(SHOCK_SLOW_MS);
 		if (RSQWP_Util.Flag("rsqwp_debug", false))
 			Console.Printf("T_WPW %d IMPACT t%d at (%.0f %.0f %.0f): %d in the shockwave, %d thrown up", i, level.maptime, at.x, at.y, at.z, n, lifted);

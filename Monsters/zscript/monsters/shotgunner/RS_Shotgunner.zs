@@ -1955,7 +1955,7 @@ class RS_WhiteSG2 : Actor   // BENELLUS, GOD OF SHOTGUNS
 		BENE A 8 A_Fall;
 		BENE AAABCDDDD 6 A_CustomMissile("RS_HKRedDeath",random(0,80),random(-30,50),CMF_AIMOFFSET,2,-10);
 		BENE DDDDDDDDDDDDDDDDDDDD 1;
-		BENE D 8 Radius_Quake(40,60,0,40,0);
+		BENE D 8 { RS_ComfortQuake.RadiusQuake(self, 40, 60, 0, 40, 0); }   // CH: Radius_Quake(40,60,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BENE DDDDDDDDDDDDDDDDDDDD 1;
 		BENE D 6 A_SetTranslucent(0.75);
 		BENE D 6 A_SetTranslucent(0.5);
@@ -2182,7 +2182,7 @@ class RS_WhiteSGEX : Actor   // CH Shotgunners.txt:2532 -- BENELLUS, ANGRIER
 		BENE A 8 A_Fall;
 		BENE AAABCDDDD 6 A_CustomMissile("RS_HKRedDeath",random(0,80),random(-30,50),CMF_AIMOFFSET,2,-10);
 		BENE DDDDDDDDDDDDDDDDDDDD 1;
-		BENE D 8 Radius_Quake(40,60,0,40,0);
+		BENE D 8 { RS_ComfortQuake.RadiusQuake(self, 40, 60, 0, 40, 0); }   // CH: Radius_Quake(40,60,0,40,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BENE DDDDDDDDDDDDDDDDDDDD 1;
 		BENE D 6 A_SetTranslucent(0.75);
 		BENE D 6 A_SetTranslucent(0.5);

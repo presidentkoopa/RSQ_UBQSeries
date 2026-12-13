@@ -216,7 +216,7 @@ Dark Ages Shieldsaw. Assignable to offhand shoulder, or give it an instant-offha
 
 [RSQ Distance Grab - Main Page](DistanceGrab/README.md)
 
-Extend your arm towards something: a gun or a barrel or a key across the room, turn your wrist to the side, and flick. It flies to your hand. Pickups are used as they land; barrels are carried and thrown. Up close the grip takes things straight off the floor, lifts doors by hand without a keypress, and a fist on a switch flips it.
+Extend your arm towards something: a gun or a barrel or a key across the room, turn your wrist to the side, and flick. It flies to your hand. Pickups are used as they land; barrels are carried and thrown. Up close the grip takes things straight off the floor. (Lifting doors and flipping switches by hand are RSQ Melee's.)
 
 <p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/aa3.png" alt="RSQ Distance Grab, in the game" width="803"></p>
 
@@ -570,7 +570,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 |---|---|
 | RSQ_Saber.pk3 | A lightsaber in each hand: cut, block shots and bullets, lock on and throw it. The Force on alt fire: Push, Pull, Grip, a Force jump. |
 | RSQ_ShieldSaw.pk3 | A shield with a saw in its rim, in the off hand: block, bash, rev, ring targets and throw it round the room. One key draws it and calls it home. |
-| RSQ_Melee.pk3 | Fighting with your body: jabs, hooks and uppercuts, fists that knock shots away, the gun-butt shove, the Headlock, and barrels sent at the monster your trigger paints. |
+| RSQ_Melee.pk3 | Fighting with your body: jabs, hooks and uppercuts, fists that knock shots away, the gun-butt shove, the Headlock, barrels sent at the monster your trigger paints, doors lifted by hand and switches flipped with a palm. |
 | RSQ_Whip.pk3 | A bullwhip with two moves: a Wide Swing and a Ground Crack. |
 | RSQ_Grenade.pk3 | A hand grenade: pull the pin, cook it, throw it with your arm. Nine types. Also the series' barrels and explosions. |
 | RSQ_FnF.pk3 | Flash and Flare: a road flare you strike and throw by hand, and a flashlight on a clip. |
@@ -580,7 +580,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | pk3 | What it does |
 |---|---|
 | RSQ_Grapple.pk3 | A hook from the off hand on one key: walls and ledges carry you, monsters pull you in for a kick, then the air spike. No rope. |
-| RSQ_DistanceGrab.pk3 | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw it. Lift doors by hand. |
+| RSQ_DistanceGrab.pk3 | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw it. |
 | RSQ_LaserSight.pk3 | A beam out of the gun's muzzle in each hand, and a dot where it lands. It bends into the grenade launcher's arc. |
 
 **Game**
@@ -610,9 +610,9 @@ monsters and maps, and picks up the Series mods it knows when they are loaded. L
 
 | pk3 | What it is |
 |---|---|
-| [GNRC_Reloaded_0.9.3.pk3](weaponsets/GNRC_Reloaded/) | **GNRC Reloaded VR 0.9.3:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
-| [WoS_Reloaded_1.0.1.pk3](weaponsets/WoS_Reloaded/) | **Weapons of Saturn Reloaded 1.0.1:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
-| [RSQBW-test27.pk3](weaponsets/BrutalWolf_VR/) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. Not headset-confirmed. |
+| [GNRC_Reloaded_0.9.3.pk3](pk3/GNRC_Reloaded_0.9.3.pk3) | **GNRC Reloaded VR 0.9.3:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
+| [WoS_Reloaded_1.0.1.pk3](pk3/WoS_Reloaded_1.0.1.pk3) | **Weapons of Saturn Reloaded 1.0.1:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
+| [RSQBW-test27.pk3](pk3/RSQBW-test27.pk3) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. Not headset-confirmed. |
 
 <a name="status"></a><img src="design/readme_art/heads/front/status.gif" alt="Status" height="44">
 

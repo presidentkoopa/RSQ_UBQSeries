@@ -34,18 +34,19 @@ class RSQTR_Keyring : EventHandler
 	// Grab the ring with the off hand (its grip, held: the keys stay in that hand while it is), take them to a locked door:
 	//   FIRE (the off hand's trigger) = unlock and open: the door's own line used through the engine's lock check, as the
 	//     touch does (rsqtr_keydoor). The off hand does not touch-open: it waits for the trigger.
-	//   or HOLD ALT-FIRE AND RAISE THE HAND = lift the door: RSQ Distance Grab's door lift, driven through its own events
-	//     by name (rsqdg_doorgrab / rsqdg_doorlift / rsqdg_doorrel: the door follows the hand, its key check is
-	//     Distance Grab's, let go past its commit point and the door opens on its own). Without Distance Grab, or on a
-	//     door it does not lift (a tagged one), raising the hand KEY_RAISE_M opens it as the trigger does.
+	//   or HOLD ALT-FIRE AND RAISE THE HAND = lift the door: RSQ Melee's door lift (it was RSQ Distance Grab's until
+	//     2026-12-12, owner: "door lift moves to RSQ Melee"), driven through its own events by name (rsqml_doorgrab /
+	//     rsqml_doorlift / rsqml_doorrel: the door follows the hand, its key check is Melee's, let go past its commit
+	//     point and the door opens on its own). Without Melee, or on a door it does not lift (a tagged one), raising the
+	//     hand KEY_RAISE_M opens it as the trigger does.
 	// While the off hand holds the keys its trigger and alt-fire are the keys' (eaten in InputProcess, so the off-hand
 	// weapon does not fire). The main hand keeps the old touch-to-open.
 	const KEY_REACH_M = 0.25;   // metres from the off hand to a locked door's line for the trigger / the lift
-	const KEY_RAISE_M = 0.12;   // metres of raise that opens it without Distance Grab
+	const KEY_RAISE_M = 0.12;   // metres of raise that opens it without RSQ Melee's door lift
 	bool keyFire[MAXPLAYERS], keyAlt[MAXPLAYERS];   // synced: the off hand's trigger / alt-fire while it holds the keys
 	transient bool fireWas, altWas;
 	transient int liftLine;      // the door line being lifted (-1 none)
-	transient bool liftDG;       // ...through Distance Grab's events
+	transient bool liftDG;       // ...through RSQ Melee's door lift events (the name is older: it was Distance Grab's)
 	transient double liftZ0, liftCeil0, liftSent;
 
 	// ui: while this machine's off hand holds the keys, its trigger and alt-fire belong to them
@@ -152,9 +153,9 @@ class RSQTR_Keyring : EventHandler
 		return best;
 	}
 
-	private static bool DGThere() { return RSQTR_Lookup.Find("RSQDG_DoorService").Next() != null; }
+	private static bool DGThere() { return RSQTR_Lookup.Find("RSQML_DoorService").Next() != null; }   // RSQ Melee's door lift
 
-	// a door RSQ Distance Grab lifts by hand: a manual door special (tag 0) with a sector behind it (its FindDoor rule)
+	// a door RSQ Melee lifts by hand: a manual door special (tag 0) with a sector behind it (its FindDoor rule)
 	static bool DGLiftable(Line l)
 	{
 		if (!l || !l.backsector || l.args[0] != 0) return false;
@@ -164,7 +165,7 @@ class RSQTR_Keyring : EventHandler
 
 	private void EndLift()
 	{
-		if (liftLine >= 0 && liftDG) EventHandler.SendNetworkEvent("rsqdg_doorrel", liftLine);
+		if (liftLine >= 0 && liftDG) EventHandler.SendNetworkEvent("rsqml_doorrel", liftLine);
 		liftLine = -1;
 	}
 
@@ -198,9 +199,9 @@ class RSQTR_Keyring : EventHandler
 				Vector2 mid = l.v1.p + l.delta * 0.5;
 				liftCeil0 = l.backsector ? l.backsector.ceilingplane.ZatPoint(mid) : 0;
 				liftSent = liftCeil0;
-				if (liftDG) EventHandler.SendNetworkEvent("rsqdg_doorgrab", liftLine);
+				if (liftDG) EventHandler.SendNetworkEvent("rsqml_doorgrab", liftLine);
 				RSQTR_Buzzer.Start(pmo, 1, 0.4, 4);
-				if (log) Console.Printf("T_KEYS t%d off-hand alt-fire on locked door line %d: %s", level.maptime, liftLine, liftDG ? "lifted by hand (RSQ Distance Grab)" : "raise to open");
+				if (log) Console.Printf("T_KEYS t%d off-hand alt-fire on locked door line %d: %s", level.maptime, liftLine, liftDG ? "lifted by hand (RSQ Melee)" : "raise to open");
 			}
 			else if (log) Console.Printf("T_KEYS t%d off-hand alt-fire: no locked door in reach", level.maptime);
 		}
@@ -210,11 +211,11 @@ class RSQTR_Keyring : EventHandler
 			double rise = hand.z - liftZ0;
 			if (liftDG)
 			{
-				let gc = RSQTR_CvKeep.Find("rsqdg_door_gain");
+				let gc = RSQTR_CvKeep.Find("rsqml_door_gain");
 				double target = liftCeil0 + rise * (gc ? gc.GetFloat() : 2.5);
 				if (abs(target - liftSent) >= 0.25)
 				{
-					EventHandler.SendNetworkEvent("rsqdg_doorlift", liftLine, int(target * 8));
+					EventHandler.SendNetworkEvent("rsqml_doorlift", liftLine, int(target * 8));
 					liftSent = target;
 				}
 			}

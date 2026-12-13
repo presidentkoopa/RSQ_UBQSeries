@@ -163,7 +163,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | **Landing** | | |
 | Landing Slow Motion (s) | 4 (0 to 5) | Seconds of slow motion for a Classic landing (0: none). |
 | Landing At Slowest | On | The landing's slow motion runs at the slowest speed, not Slow Depth. |
-| Landing In The Dark | On | The world goes dark through the landing. |
+| Landing In The Dark | On | The world dims (DarkDoom Lite) through the landing. |
 | Slow Depth | -1 (0 to 90) | World speed of the landing's slow motion when Landing At Slowest is off. |
 | Boss Music | On | The Boss track plays over the fight. |
 | **Arrival Around You** | | |

@@ -53,7 +53,7 @@ ROBOT = {'mag': 2, 'pump': 3, 'break': 1}
 
 # KNOWN-FLAKY, NOT GATING (as GNRC_Reloaded 0.8, owner 2026-11-16 06:15): the door-lift checks fail the same way on the
 # committed 0.8 pk3 on this rig (2026-12-05 baseline on doom2.wad). Still run and reported; a fail there does not stop the pk3.
-NOT_GATING = ('a door lifted by hand (the palm against it)', 'with Distance Grab: the basic door lift stands down, Distance Grab lifts it')
+NOT_GATING = ('no door lift of its own (RSQ Melee\'s alone): the door stays shut', 'with RSQ Melee: its door lift lifts the door (the palm against it)')	# 2026-12-12: the door checks renamed with the door lift's move to RSQ Melee
 
 def mark(m): return 'echo MARK_%s; ' % m
 
@@ -207,7 +207,7 @@ def check(cls, g, t):
 
 # ---------------------------------------------------------------------------------------- the basics (tools/lib/basics.py)
 # owner 2026-11-13: a quick grenade (RSQ Grenade's, slot 0, the frag, Doom's explosion, barrels x2), jab / hook / uppercut,
-# an uppercut kicking a barrel, the pistol whip, a door lifted by hand. Run alone, then again with RSQ Grenade, RSQ Melee
+# an uppercut kicking a barrel, the pistol whip, a door (lifted by RSQ Melee only, since 2026-12-12). Run alone, then again with RSQ Grenade, RSQ Melee
 # and RSQ Distance Grab loaded: each basic stands down for the mod that owns it. Hands: qz_rhand "x y z pitch yaw roll"
 # (x right, y up, -z forward, metres; the rig reads 0.3 m forward as 10 map units).
 FISTS, PISTOL = 'RSQWS_Knuckles', 'RSQWS_Beretta'
@@ -247,15 +247,14 @@ def basics_check(t, series):
         res('uppercut kicks a barrel up and away, no damage', up and 'health 20' in up[0], up[0].strip() if up else 'no kick')
         wh = [l for l in S.get('WHIP', []) if re.match(r'DMG t\d+ DoomImp by wosb_punch', l, re.I)]
         res('pistol whip lands', wh, wh[0].strip() if wh else 'no whip damage')
+        # 2026-12-12: the door lift is RSQ Melee's alone (owner: "door lift moves to RSQ Melee -- ONE copy"); this set has none
         c = [float(m.group(1)) for l in S.get('DOOR', []) for m in [re.match(r'CEIL t\d+ (-?[\d.]+)', l)] if m]
-        v = [l for l in S.get('DOOR', []) if 'basic WOSB_DG_DoorVoice' in l]
-        res('a door lifted by hand (the palm against it)', len(c) == 3 and c[0] < c[1] < c[2] and v, 'ceiling %s%s' % (' -> '.join('%.1f' % x for x in c), '' if v else ', not the basics\' lift'))
+        res('no door lift of its own (RSQ Melee\'s alone): the door stays shut', len(c) == 3 and c[0] == c[2], 'ceiling %s' % ' -> '.join('%.1f' % x for x in c))
     else:
         res('with RSQ Grenade: the basic grenade stands down, RSQ Grenade throws', not ours and theirs, 'basic %d, RSQ Grenade %d' % (len(ours), len(theirs)))
         res('with RSQ Melee: the basic punches stand down', not P, '%d basic punches' % len(P))
-        v = [l for l in S.get('DOOR', []) if 'basic WOSB_DG_DoorVoice' in l]
         c = [float(m.group(1)) for l in S.get('DOOR', []) for m in [re.match(r'CEIL t\d+ (-?[\d.]+)', l)] if m]
-        res('with Distance Grab: the basic door lift stands down, Distance Grab lifts it', not v and len(c) == 3 and c[0] < c[2], 'basic voice %d, ceiling %s' % (len(v), ' -> '.join('%.1f' % x for x in c)))
+        res('with RSQ Melee: its door lift lifts the door (the palm against it)', len(c) == 3 and c[0] < c[2], 'ceiling %s' % ' -> '.join('%.1f' % x for x in c))
     return R
 
 def main():

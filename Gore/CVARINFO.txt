@@ -81,5 +81,22 @@ nosave bool   rsqgo_rounds          = true;   // Monster Rounds: BD's monster bu
 nosave int    rsqgo_rounds_near     = 448;    // within this of a player (map units) a bullet is BD's own, so ShieldSaw, Melee and Distance Grab see it spawn (their reaches are under 400)
 nosave bool   rsqgo_rounds_hitscans = true;   // Hitscans Become Rounds: a monster's hitscan flies as a visible round, NoMoreHitscans' way (Off = instant, as the engine)
 nosave int    rsqgo_rounds_hitscan_speed = 80; // their speed, units a tic (NoMoreHitscans' default 80; BD's own monster bullets fly 50)
+// Rounds Near You (2026-12-12, owner approved; rounds.zs RdGuardOf): inside rsqgo_rounds_near a round gives the shot back
+// only near a player who could block, swat or catch it now (the ShieldSaw out, a free fist, a glove, a saber, the Guard,
+// a held thing; any net game); near anyone else it flies on and BD's bullet takes over the tic before it touches them.
+// Off = BD's own bullet everywhere inside Hand Back Distance, as before.
+nosave bool   rsqgo_rounds_close    = true;
+
+// ---- Upkeep (zscript/rsqgo/upkeep.zs, 2026-12-12; rig study proof/bdperf/RESULT.md section 4). Brutal Doom's own
+// things that need no tick are parked (never ticked, still drawn, solid, shootable, picked up). Server: they decide
+// which actors tick, so every machine must agree. Off = Brutal Doom's own, ticking.
+nosave bool   rsqgo_up_tokens       = true;   // Park Tokens: BD's bd_Token counters and flags on monsters and corpses
+nosave bool   rsqgo_up_still        = true;   // Park Still Things: BD's map decorations, torch poles and pickups on their still frame
+nosave bool   rsqgo_up_unseen       = true;   // Park Unseen Emitters: lamps, burning tires, barrels and pickups that keep spawning flares, where no player could see them
+nosave bool   rsqgo_up_rests        = true;   // Sleep Through Rests: BD's bone dust lying 401 tics, DistantFireSound holding its sound 40 tics
+nosave bool   rsqgo_up_heads        = true;   // Park Head Boxes (2026-12-12): BD's head hitboxes rest while their monster stands still (upkeep.zs HbTick)
+// Lost Soul Trails (2026-12-12, owner: "accepts a slight look change"; souls.zs): BD's lost soul flame trails play as
+// one VisualThinker each, BD's frames on BD's tics; a moving one stays BD's actor. Off = BD's own actors.
+nosave bool   rsqgo_fx_souls        = true;
 
 nosave noarchive bool rsqgo_debug   = false;  // console lines from the manager

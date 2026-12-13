@@ -50,7 +50,7 @@ each.
 - **Rotary Cannon, spun by hand**: put the off hand on the barrels and hold its trigger, or swipe the off hand past
   them. The barrels turn and the next trigger pull fires at once, with no spin-up. The trigger alone still works.
 - **Punches**: jab, hook and uppercut with either free fist (an uppercut flips a barrel). **Pistol whip** with either
-  pistol. **Lift a door** by pressing your palm to it and lifting.
+  pistol. **Lift a door** by pressing your palm to it and lifting (with RSQ Melee loaded).
 - **Quick Grenade** (slot 0 or its key), **Quick Kick** key, **Dual Wield** key or BD22's Dual button
   (+user3) (pistols, MP40, rifle; more in Dual Options).
 
@@ -89,8 +89,8 @@ and its Rumble Strength / Rumble Backup apply to the set's rumble.
 
 ## Works with (all optional)
 
-RSQ Melee (its punches replace the set's), RSQ Grenade (its grenade replaces the set's frag and feeds the underbarrel),
-RSQ Distance Grab (its door lift replaces the set's), RSQ Tactical Rig (holstered guns drawn on your body, ammo
+RSQ Melee (its punches replace the set's; it lifts doors by hand), RSQ Grenade (its grenade replaces the set's frag and feeds the underbarrel),
+RSQ Distance Grab (it pulls the set's pickups), RSQ Tactical Rig (holstered guns drawn on your body, ammo
 pouch), RSQ Gun Cards (status and gun cards; its Remove HUD Ammo works here), RSQ Accessibility, GBOVR (its HUD replaces
 the set's).
 

@@ -1115,7 +1115,7 @@ class RS_GreenDemon : Demon
 		ZOMG P 0 A_XScream;
 		ZOMG P 0 A_PlaySound("weapons/rocklx",7,1);
 		ZOMG P 8 Bright A_Explode(random(12,64),78);
-		ZOMG Q 6 Bright A_Quake(20,12,0,64,"");
+		ZOMG Q 6 Bright { RS_ComfortQuake.Shake(self, 20, 12, 0, 64); }   // CH: A_Quake(20,12,0,64,""); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		ZOMG Q 0 A_SpawnItemEx("RS_Gas14",random(-120,120),random(-120,120),random(1,32),0,0,0,SXF_NOCHECKPOSITION);
 		ZOMG Q 0 A_SpawnItemEx("RS_Splash11",random(-64,64),random(-64,64),random(3,26),random(1,24),random(1,24),random(1,64),random(-180,180));
 		ZOMG Q 0 A_SpawnItemEx("RS_Gas14",random(-80,80),random(-80,80),random(1,32),0,0,0,SXF_NOCHECKPOSITION);
@@ -1941,7 +1941,7 @@ class RS_WhiteDemon2 : Actor
 		Goto BAM;
 	BAM:
 		JUGG J 1 Bright A_PlaySound("monster/hamflr");
-		JUGG J 8 Bright Radius_Quake(30,60,0,120,0);
+		JUGG J 8 Bright { RS_ComfortQuake.RadiusQuake(self, 30, 60, 0, 120, 0); }   // CH: Radius_Quake(30,60,0,120,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		JUGG J 0 A_CustomMissile("RS_MolochQuake",0,-48,0);
 		JUGG J 0 A_CustomMissile("RS_MolochQuake",0,-48,10);
 		JUGG J 0 A_CustomMissile("RS_MolochQuake",0,-48,20);
@@ -1997,7 +1997,7 @@ class RS_WhiteDemon2 : Actor
 		Goto See;
 	ROCKS:
 		JUGG I 8 Bright A_FaceTarget;
-		JUGG I 2 Radius_Quake(30,60,0,900,0);
+		JUGG I 2 { RS_ComfortQuake.RadiusQuake(self, 30, 60, 0, 900, 0); }   // CH: Radius_Quake(30,60,0,900,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		JUGG I 8 Bright A_CustomMissile("RS_WDRock1",42,15);
 		JUGG I 10 Bright A_FaceTarget;
 		JUGG J 6 Bright A_CustomMissile("RS_WDRock2",56,0,random(-1,1),CMF_OFFSETPITCH|CMF_ABSOLUTEPITCH,random(2,6));
@@ -2052,7 +2052,7 @@ class RS_WhiteDemon2 : Actor
 	HOPHOP:
 		JUGG E 0 A_FaceTarget;
 		JUGG E 0 ThrustThingZ(0,16,0,0);
-		JUGG E 0 Radius_Quake(10,40,0,80,0);
+		JUGG E 0 { RS_ComfortQuake.RadiusQuake(self, 10, 40, 0, 80, 0); }   // CH: Radius_Quake(10,40,0,80,0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		JUGG CC 7 A_SkullAttack(32);
 		JUGG E 0 A_JumpIfCloser(120,"DASH");
 		Goto HOPHOP;

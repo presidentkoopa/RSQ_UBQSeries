@@ -444,7 +444,7 @@ class RS_BVileEXMindWave : FastProjectile   // CHP 14/14_KX:10650 (BVileEXMindWa
 		TNT1 A 0 A_SpawnItemEx("RS_BVileEXWAVE", 0, 0, 0, 0, 0, 0, 0, 32);
 		Loop;
 	Death:
-		BLST A 0 Radius_Quake(15, 15, 0, 40, 0);
+		BLST A 0 { RS_ComfortQuake.RadiusQuake(self, 15, 15, 0, 40, 0); }   // CH: Radius_Quake(15, 15, 0, 40, 0); 2026-12-12 code read: rumble only (RS_ComfortQuake.zs)
 		BLST A 1 Bright A_SetScale(1.2, 1.2);
 		BLST B 1 Bright A_Explode(random(11,50), 110);
 		BLST CDEF 1 Bright A_SetScale(1.4, 1.4);

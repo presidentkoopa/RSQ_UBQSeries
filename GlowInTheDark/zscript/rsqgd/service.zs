@@ -20,7 +20,7 @@
 //   event.flare    a flare on objectArg's sector, or intArg = a sector index; doubleArg = colour (0 = white)
 //   event.tint     the whole map's glow leans to intArg's colour for doubleArg seconds (0 = 2 s)
 //   event.reroll   new colours now (as Re-roll would)
-//   event.dark     DarkDoom Black held for a moment (RSQ Miniboss's landing); ddz.original: the player's own mode meanwhile
+//   event.dark     DarkDoom Lite held for a moment (Black until 2026-12-12: the comfort fix, react.zs DropDark) (RSQ Miniboss's landing); ddz.original: the player's own mode meanwhile
 //   event.lifeflash  a Score life spent (RSQ Score, 2026-11-16): the whole map grey and white for 3 s, then its own colours
 //                    strongly to the end of doubleArg seconds (0 = 5 s), then it settles back (handler.zs LifeFlash)
 // ============================================================================

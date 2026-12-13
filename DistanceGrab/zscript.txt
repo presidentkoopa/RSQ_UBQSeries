@@ -27,6 +27,6 @@ version "4.14"
 #include "zscript/rsqdg/tell.zs"
 #include "zscript/rsqdg/laser.zs"
 #include "zscript/rsqdg/feel.zs"
-#include "zscript/rsqdg/door.zs"
+#include "zscript/rsqdg/legacy.zs"   // the old door lift and palm switch class names, empty, for saves (both moved to RSQ Melee 2026-12-12)
 #include "zscript/rsqdg/near.zs"
 #include "zscript/rsqdg/lockon.zs"   // Barrel Lock-On (owner 11-07, design/PARKED.md)

@@ -37,17 +37,6 @@ class GNRCB_Punch : Actor
 		return cn.IndexOf("Barrel") >= 0;
 	}
 
-	// a hand on a door face or lifting a door (the basics' lift, or Distance Grab's, asked by name) does not punch
-	static bool HandOnDoor(PlayerPawn mo, int h)
-	{
-		if (!mo || mo.PlayerNumber() != consoleplayer) return false;
-		let dr = GNRCB_DG_Door.Get();
-		if (dr && !GNRCB_DG_Door.DGLoaded() && (dr.Holding(h) || dr.Touching(h))) return true;
-		let it = ServiceIterator.Find("RSQDG_DoorService");
-		Service s = it.Next();
-		return s && s.GetInt("door.holding", "", h) == 1;
-	}
-
 	// the blow's kind from its direction in the body frame (forward, left, up): 1 jab, 2 hook, 3 uppercut, 0 none
 	static int Kind(Vector3 d, double fwd)
 	{
@@ -146,37 +135,20 @@ class GNRCB_GN_SmallBlast : GNRCB_GN_DoomBoom { Default { Scale 0.5; } }
 // GNRCB_GN_Blast / GNRCB_GN_BlastKaboom: the frag's own detonation (gn_blast.zs, owner 2026-12-05)
 class GNRCB_GN_Fx play { static bool NewGrenade() { return false; } static int ColourMode() { return 0; } }
 
-// ---- the door lift's helpers (Distance Grab's reach.zs / feel.zs / near.zs / hold.zs / grab.zs, the parts it asks) ---
-class GNRCB_DG_Reach play
+// ---- the old door lift, as empty shells (2026-12-12) ----------------------------------------------------------------
+// Doors lifted by hand moved to RSQ Melee (owner decision: "door lift moves to RSQ Melee -- ONE copy, in Melee"); this set's
+// basic copy of Distance Grab's door lift is gone (load RSQ Melee to lift doors). GNRCB_DG_Door was a level handler and
+// GNRCB_DG_DoorVoice an actor, so a game saved with them holds their class names; these keep such a save loading (their
+// old fields are skipped). Nothing registers or spawns them now and they do nothing.
+class GNRCB_DG_Door : EventHandler {}
+class GNRCB_DG_DoorVoice : Actor
 {
-	static Vector3 Palm(PlayerPawn pmo, int hand) { return hand == 0 ? pmo.AttackPos : pmo.OffhandPos; }
-	static double Num(String n, PlayerInfo p, double d) { let c = CVar.GetCVar(n, p); return c ? c.GetFloat() : d; }
-	static bool Flag(String n, PlayerInfo p, bool d) { let c = CVar.GetCVar(n, p); return c ? c.GetBool() : d; }
-}
-class GNRCB_DG_A11y play { static double Wide(double v) { return v; } }
-class GNRCB_DG_Near play { static bool IsGripDown(int h) { return false; } }	// no grip reader here: Use or the palm takes hold
-class GNRCB_DG_Grab play
-{
-	static GNRCB_DG_Grab Get() { return null; }
-	bool Held(int h) { return false; }
-}
-class GNRCB_DG_Hold play
-{
-	static GNRCB_DG_Hold Get() { return new('GNRCB_DG_Hold'); }
-	// a hand with a gun in it is full: only a free fist presses a switch with its palm
-	bool HandIsFull(int h)
+	Default
 	{
-		let p = players[consoleplayer];
-		if (!p || !p.mo) return true;
-		if (h == 0) return !(p.ReadyWeapon is 'Fist');
-		return p.OffhandWeapon && !(p.OffhandWeapon is 'RSQ_Hands');
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP
+		RenderStyle "None";
+		Radius 1; Height 1;
 	}
-}
-class GNRCB_DG_Feel play
-{
-	const PRI_RAMP = 1;
-	const PRI_LOCK = 2;
-	const PRI_CATCH = 4;
-	static GNRCB_DG_Feel Get() { return null; }
-	void Pulse(int h, int pri) {}
+	override void Tick() { A_StopSound(CHAN_BODY); Destroy(); }	// a voice saved mid-lift: its loop stopped, gone
+	States { Spawn: TNT1 A -1; Stop; }
 }

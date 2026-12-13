@@ -8,7 +8,8 @@
 //   order: the Tactical Rig moves a gun between hands -- holster with one, draw with the other.)
 //   WALK-UP GRAB the grip with the palm within rsqdg_near_m of a thing takes it straight into the
 //                hand: a pickup is used (as a caught pull is, rsqdg_catch_takes), a barrel or corpse
-//                is carried until the grip is let go (moving: thrown), a door is lifted (door.zs).
+//                is carried until the grip is let go (moving: thrown). A hand on a door face is RSQ Melee's door
+//                lift's (moved there 2026-12-12; asked by name, MeleeDoor): we leave that press alone.
 //   GRIP TAKES A CARRY (owner 11-07) the grip squeezed while the hand carries a thing the palm caught makes
 //                it the grip's, as a walk-up grab: held until the grip is let go (moving: thrown).
 //   (HEADLOCK, the off hand's grip on a living monster, moved to RSQ Melee on 2026-11-01: its headlock.zs.
@@ -44,7 +45,7 @@ class RSQDG_Near : EventHandler
 
 	static RSQDG_Near Get() { return RSQDG_Near(RSQDG_CvKeep.Handler("RSQDG_Near")); }
 
-	// The grab and the door ask these.
+	// The grab asks these.
 	static bool IsGripDown(int h)
 	{
 		let n = Get();
@@ -227,11 +228,22 @@ class RSQDG_Near : EventHandler
 		if (!On("rsqdg_on", p, true) || RigBusy(pmo, h)) return -2;
 		let hold = RSQDG_Hold.Get();
 		if (hold && hold.HandIsFull(h)) return -2;
-		let door = RSQDG_Door.Get();
-		if (door && On("rsqdg_door_grip", p, true) && door.Touching(h)) return -2;
+		if (MeleeDoor(h)) return -2;   // RSQ Melee's door lift has this hand (2026-12-12: the door left Distance Grab)
 		Actor a; double d;
 		[a, d] = FindNearDist(pmo, p, h);
 		return d;
+	}
+
+	// RSQ Melee's door lift has this hand: on a door face with its grip taking doors, or holding a door (asked by name,
+	// RSQML_DoorService; false without Melee). The door lift was ours until 2026-12-12 (owner: "door lift moves to RSQ
+	// Melee"); a hand on a door face still does not walk-up grab, and its grip press is the door's.
+	static bool MeleeDoor(int h)
+	{
+		let it = RSQDG_Lookup.Find("RSQML_DoorService");
+		Service s;
+		while (s = it.Next())
+			if (s.GetInt("door.touching", "", h) == 1 || s.GetInt("door.holding", "", h) == 1) return true;
+		return false;
 	}
 
 	// RSQ Melee's Headlock takes this hand's press now (asked by name; 0 without Melee)
@@ -265,7 +277,6 @@ class RSQDG_Near : EventHandler
 		if (!p || !p.mo || p.mo.health <= 0 || !On("rsqdg_on", p, true)) return;
 		let pmo = p.mo;
 		let hold = RSQDG_Hold.Get();
-		let door = RSQDG_Door.Get();
 		bool two = RSQDG_Reach.TwoHanding(p);
 		for (int h = 0; h < 2; h++)
 		{
@@ -279,14 +290,14 @@ class RSQDG_Near : EventHandler
 			// a pulled carry the palm caught: the grip takes it over (owner 11-07)
 			ready[h] = gripDown[k]
 				|| (hold && hold.HandIsFull(h) && !owns[k])
-				|| (!MeleeClaims(pmo, h) && ((door && On("rsqdg_door_grip", p, true) && door.Touching(h))
-				|| ((!hold || !hold.HandIsFull(h)) && FindNear(pmo, p, h) != null)));
+				|| (!MeleeClaims(pmo, h) && !MeleeDoor(h)   // a hand on a door is RSQ Melee's door lift's (2026-12-12)
+				&& (!hold || !hold.HandIsFull(h)) && FindNear(pmo, p, h) != null);
 		}
 	}
 
 	// 2026-12-12 code read: A LOAD STARTS WITH EVERY GRIP OPEN. gripDown/owns come back from the save, but the key state
 	// (ui, transient) starts released, so a carry saved mid-grip could only be let go by a second squeeze and release.
-	// Not owned by the grip, it is a carry the palm holds, as a pulled one the grip never took. Noticed as door.zs
+	// Not owned by the grip, it is a carry the palm holds, as a pulled one the grip never took. Noticed as the old door.zs did
 	// notices a load: OnRegister runs after the synced fields are read back, and a level handler gets no WorldLoaded
 	// on a load, so a new level clears the mark and a load is handled on its first tic (WorldTick).
 	private transient bool afterLoad;
@@ -328,8 +339,7 @@ class RSQDG_Near : EventHandler
 			owns[k] = true;
 			return;
 		}
-		let door = RSQDG_Door.Get();
-		if (door && n == consoleplayer && door.Touching(h)) return;   // door.zs takes the grip
+		if (n == consoleplayer && MeleeDoor(h)) return;   // RSQ Melee's door lift takes the grip (2026-12-12)
 		let a = FindNear(pmo, p, h);
 		if (!a) return;
 		let feel = RSQDG_Feel.Get();

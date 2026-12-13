@@ -8,7 +8,7 @@ class RSQSeriesCheck : EventHandler
 	override void WorldTick()
 	{
 		if (level.maptime - t0 != 35) return;
-		static const String services[] = { "RSQDG_DoorService", "RSQDG_MassService", "RSQDG_GrabRuleService",
+		static const String services[] = { "RSQML_DoorService", "RSQDG_MassService", "RSQDG_GrabRuleService",
 			"RSQDG_ThrowService", "RSQGC_GCopyService", "RSQGR_Service", "RSQGN_Service", "RSQ_MeleeUpgradeService", "RSQGB_Service",
 			"RSQ_HudService", "RSQLS_SightService", "RSQML_Service", "RSQMB_Service", "UBQS_SaberService", "RS_ScoreService",
 			"SSQ_ScoreService", "RSQSM_Service", "RSQTR_RigService", "wr_RigService", "RSQWP_Service" };

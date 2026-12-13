@@ -45,6 +45,8 @@ class RSQML_Shove : StaticEventHandler
 {
 	const RING = 9;           // tics of hand movement kept (~250 ms)
 	const SNAP = 8.0;         // a body turn this many degrees in one tic is a snap turn: forget motion
+	const STILL_M = 0.004;    // a hand that moved less than this (metres) in a tic "did not move": a repeated frame
+	const TURN_WAIT = 35;     // tics a stale snap tic waits for the frame that turns the hands
 	const ARM_M = 0.15;       // metres of travel before a swing counts (SuperPunchOut's)
 	const IN_MPS = 0.25;      // m/s that still counts as coming in
 	const MAX_TICS = 14;      // longer than this is two motions
@@ -66,6 +68,11 @@ class RSQML_Shove : StaticEventHandler
 	double rvx[18], rvy[18], rvz[18];
 	int ringAt[2], ringN[2];
 	double prevAngle;
+	// a snap turn the frames had not drawn on its tic, per hand: the stale pose, and until when its first move is the turn
+	bool turnStale[2];
+	Vector3 turnRel[2], prevBody[2];
+	int turnTo[2];
+	int turnOwed[2];   // 2026-12-12 code read: turns stepped but not yet drawn (a snap, then RSQ Wheel handing it back: Read)
 	// the main hand's swing
 	bool pArmed;
 	double pTravel;
@@ -152,7 +159,11 @@ class RSQML_Shove : StaticEventHandler
 	{
 		let pmo = Me();
 		if (!pmo) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; return; }
-		if (abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; }
+		// A SNAP TURN IS NOT A SHOVE (2026-12-12, rig: /home/claude/proof/snapfire). The hands are written per rendered frame,
+		// so on the snap tic a hand often still holds the pre-turn frame and the next drawn frame jumps it by the turn: wiping
+		// the ring on the snap tic alone kept that jump as the swing's first velocity. A hand that did not move on the snap
+		// tic is wiped again on the first tic it moves (the turn arriving, however late).
+		bool snapNow = abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP;
 		prevAngle = pmo.Angle;
 		Vector3 eye = RSQML_Hands.EyePos(pmo);
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
@@ -163,6 +174,33 @@ class RSQML_Shove : StaticEventHandler
 			if (!ok) { live[h] = false; ringN[h] = 0; continue; }
 			Vector3 d = hp - eye;
 			Vector3 rel = (d.x, d.y, d.z * ps) / u;
+			// "did not move" against the body (HandSync's Body: the pawn and viewz), not the eye: the eye carries the headset's
+			// own height, which moves on its own every tic
+			Vector3 bodyRel = (hp - RSQML_HandSync.Body(pmo)) / u;
+			// 2026-12-12 code read (combined rig check, RSQ Wheel open: the snap handed back the next tic): every yaw step owes
+			// one arrival, either way round. A step whose tic the hand moved only paid an EARLIER step's debt if one was owed
+			// (the snap's frame arriving on the Wheel's hand-back tic), so it stays owed itself; every later move pays one.
+			if (snapNow)
+			{
+				int owed = (turnStale[h] && level.maptime <= turnTo[h]) ? turnOwed[h] : 0;
+				owed++;
+				if (!live[h] || (bodyRel - prevBody[h]).Length() >= STILL_M) owed--;
+				turnOwed[h] = clamp(owed, 0, 3);
+				turnStale[h] = owed > 0;
+				turnRel[h] = bodyRel; turnTo[h] = level.maptime + TURN_WAIT;
+				live[h] = false; ringN[h] = 0;
+			}
+			else if (turnStale[h])
+			{
+				if (level.maptime > turnTo[h]) { turnStale[h] = false; turnOwed[h] = 0; }
+				else if ((bodyRel - turnRel[h]).Length() >= STILL_M)
+				{
+					turnRel[h] = bodyRel;
+					if (--turnOwed[h] <= 0) { turnStale[h] = false; turnOwed[h] = 0; }
+					live[h] = false; ringN[h] = 0;
+				}
+			}
+			prevBody[h] = bodyRel;
 			if (live[h])
 			{
 				Vector3 v = (rel - prevRel[h]) * TICRATE;
@@ -319,6 +357,15 @@ class RSQML_Shove : StaticEventHandler
 		Vector3 a; bool ok;
 		[a, ok] = RSQML_Hands.Pos(pmo, 0);
 		if (!ok) a = (pmo.pos.x, pmo.pos.y, pmo.player.viewz);
+		// 2026-12-12 (owner: "I'd love a new solution"; his pick: any blow launches a floor barrel, generous reach, at what
+		// you look at): with Any Blow Launches Barrels on, the shove's path (the hand, then BUTT_REACH along the shove) is
+		// the blow, and the barrel goes to the gaze ring (barrelaim.zs Struck). Off: the barrel it meets, as below.
+		if (RSQML_BarrelAim.AnyBlowOn())
+		{
+			if (!RSQML_BarrelAim.Struck(pmo, a, a + d * BUTT_REACH, "gun-butt shove", 0) && Dbg() >= 1)
+				Console.Printf("\c[Gold]rsqml: shove met no barrel within Blow Reach (t%d)", level.maptime);
+			return;
+		}
 		Actor best = null; double bdist = BARREL_REACH;
 		let it = BlockThingsIterator.CreateFromPos(a.x, a.y, a.z - BARREL_REACH, 2 * BARREL_REACH, BARREL_REACH, false);
 		while (it.Next())

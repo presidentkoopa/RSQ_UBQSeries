@@ -270,15 +270,8 @@ user bool  rsqdg_catch_flash = true;   // a green bloom at the palm on a catch
 user bool  rsqdg_debug    = false;
 user bool  rsqdg_trace    = false;
 
-// Doors lifted by hand (moved from RSQ_TacticalRig, 10-27).
-user bool  rsqdg_door        = true;    // take hold of a door and lift it
-user bool  rsqdg_door_grip   = true;    // the grab's grip takes hold
-user bool  rsqdg_door_use    = true;    // Use takes hold
-user bool  rsqdg_door_palm   = true;    // a palm turned out against the door takes hold
-user float rsqdg_door_commit = 0.40;    // let go past this much open and the door finishes opening
-user float rsqdg_door_gain   = 2.5;     // door travel per unit of hand travel
-user float rsqdg_door_reach  = 0.22;    // Door Reach (owner 2026-11-23, "i play seated and big doors only lift a little"): metres of hand lift that bring ANY door to its commit point (a tall door's gain grows to match)
-user bool  rsqdg_palm_switch = true;    // a palm laid on a switch flips it (the line's own special, as Use)
+// Doors lifted by hand (rsqdg_door*) and the palm switch (rsqdg_palm_switch) moved to RSQ Melee on 2026-12-12 (owner: "door
+// lift moves to RSQ Melee -- ONE copy, in Melee"; "palm switch moves to RSQ Melee too"): its rsqml_door* / rsqml_palm_switch.
 
 // ---- FROM RS_WORLDHANDS (2026-10-27) ---------------------------------------
 // SERVER, these: they decide where a pulled or thrown thing goes, and a `user`

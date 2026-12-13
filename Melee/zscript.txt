@@ -15,6 +15,7 @@ version "4.14"
 #include "zscript/rsqml/gloves.zs"
 #include "zscript/rsqml/splat.zs"
 #include "zscript/rsqml/barrelfly.zs" // the launched barrel: an uppercut or a gun-butt shove sends it to the monster the trigger painted
+#include "zscript/rsqml/barrelaim.zs" // point and throw, any blow, the landing ring and the target word (owner 2026-12-12)
 #include "zscript/rsqml/launch.zs"    // the uppercut's launch: Launcher, Juggle, Meteor (GBOVR_TREES.md 4.1 A)
 #include "zscript/rsqml/gestcopy.zs"  // RSQML_GCopy: Melee's own two-hand reader (tools/gestcopy)
 #include "zscript/rsqml/twohand.zs"   // Ground Pound and Clear Out, read by Melee's own two-hand reader (4.1 A)
@@ -23,4 +24,5 @@ version "4.14"
 #include "zscript/rsqml/shove.zs"
 #include "zscript/rsqml/club.zs"     // BD22 VR Reloaded's butt strike, pistol whip and VR punch, moved here (2026-11-13)
 #include "zscript/rsqml/headlock.zs"
+#include "zscript/rsqml/door.zs"     // doors lifted by hand (moved from RSQ Distance Grab, BD22 VR Reloaded and the weapon sets, 2026-12-12)
 #include "zscript/rsqml/legacy.zs"

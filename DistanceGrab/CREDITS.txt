@@ -1,7 +1,7 @@
 RSQ_DistanceGrab -- credits
 ===========================
 
-Point at a thing across the room, pull it to your hand, carry it, throw it; lift doors by hand.
+Point at a thing across the room, pull it to your hand, carry it, throw it.
 Part of the Radiant Silvergun Quest series. For stock QuestZDoom 17.3: ZScript and lumps only, no
 engine changes. The code is new, ported in part from the project owner's desktop RS_WorldHands and
 written for this pack.
@@ -9,7 +9,7 @@ written for this pack.
 WHAT THIS PK3 SHIPS, AND WHOSE IT IS
   No sound files of its own. Its whoosh and thud are Doom's own dsskeswg and dspunch, aliased in SNDINFO
       (rsqdg_sounds off is silent); the rest is heard through the world: the things you pull and throw,
-      what they hit, and a door's own sound as you lift it.
+      what they hit.
   From RS_WorldHands (presidentkoopa, the project owner; his desktop hand system)
       The pull's flight path and its end-over-end tumble, the gravity, drag and flutter of
       everything that leaves a hand, a held thing tipping with the wrist and sagging by its

@@ -50,6 +50,20 @@ OptionMenu "RSQGO_Options"
 	Option "Monster Rounds", "rsqgo_rounds", "OnOff"
 	// tip: A monster's hitscan flies as a visible round you can step away from, as in NoMoreHitscans; Off fires it instantly, as the engine does.
 	Option "Hitscans Become Rounds", "rsqgo_rounds_hitscans", "OnOff"
+	// tip: Near you a monster bullet stays a light round unless you could block, swat or catch it (the ShieldSaw out, a free fist, a held thing); every hit is still Brutal Doom's. Off: Brutal Doom's own bullet within Hand Back Distance.
+	Option "Rounds Near You", "rsqgo_rounds_close", "OnOff"
+	// tip: Lost souls' flame trails play as light visual effects with Brutal Doom's frames; the look can differ a little where a trail sits inside the soul. Off is Brutal Doom's own.
+	Option "Lost Soul Trails", "rsqgo_fx_souls", "OnOff"
+	// tip: Brutal Doom's hidden counters on every monster and corpse stop ticking; they work exactly as before. Off is Brutal Doom's own.
+	Option "Park Tokens", "rsqgo_up_tokens", "OnOff"
+	// tip: Brutal Doom's grass, wrecks, torch poles and pickups that never move stop ticking until hit, moved or picked up. Off is Brutal Doom's own.
+	Option "Park Still Things", "rsqgo_up_still", "OnOff"
+	// tip: Lamps, burning tires, barrels and pickups that keep spawning flares rest where no player could see them, and wake in sight. Off is Brutal Doom's own.
+	Option "Park Unseen Emitters", "rsqgo_up_unseen", "OnOff"
+	// tip: Brutal Doom's resting bone dust and distant gunfire sounds sleep until their frame runs out, then go as before. Off is Brutal Doom's own.
+	Option "Sleep Through Rests", "rsqgo_up_rests", "OnOff"
+	// tip: Brutal Doom's head hitboxes rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is Brutal Doom's own.
+	Option "Park Head Boxes", "rsqgo_up_heads", "OnOff"
 	// tip: Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard).
 	Option "Platform", "rsqgo_platform", "RSQGO_Platform"
 	StaticText " "
@@ -122,7 +136,7 @@ OptionMenu "RSQGO_Test"
 	Slider "Decoration Distance", "rsqgo_fx_decor_dist", 0, 16384, 256, 0
 	StaticText " "
 	StaticText "Monster Rounds", 1
-	// tip: Within this distance of a player a monster bullet is Brutal Doom's own, so the shield, fists and Distance Grab can catch it.
+	// tip: Within this distance of a player who could block, swat or catch it (of every player, with Rounds Near You off) a monster bullet is Brutal Doom's own, so the shield, fists and Distance Grab can catch it.
 	Slider "Hand Back Distance", "rsqgo_rounds_near", 0, 2048, 32, 0
 	// tip: How fast a monster's hitscan flies once it is a round (units a tic).
 	Slider "Hitscan Round Speed", "rsqgo_rounds_hitscan_speed", 20, 200, 5, 0
