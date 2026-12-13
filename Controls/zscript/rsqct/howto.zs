@@ -1252,7 +1252,8 @@ class RSQCT_HowToMenu : ListMenu
 		TextureID t = front;
 		if (pose == "kick" || pose == "dive") t = side;
 		Vector2 sz = TexMan.GetScaledSize(t);
-		double sc = ht / max(1, TexMan.GetScaledSize(front).y);
+		Vector2 fsz = TexMan.GetScaledSize(front);   // a call's result cannot be dereferenced (.y) in ZScript
+		double sc = ht / max(1, fsz.y);
 		double w = sz.x * sc, h = sz.y * sc;
 		if (pose == "crouch")
 		{
