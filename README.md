@@ -610,9 +610,9 @@ monsters and maps, and picks up the Series mods it knows when they are loaded. L
 
 | pk3 | What it is |
 |---|---|
-| [GNRC_Reloaded_0.9.3.pk3](weaponsets/GNRC_Reloaded/) | **GNRC Reloaded VR 0.9.3:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
-| [WoS_Reloaded_1.0.1.pk3](weaponsets/WoS_Reloaded/) | **Weapons of Saturn Reloaded 1.0.1:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
-| [RSQBW-test27.pk3](weaponsets/BrutalWolf_VR/) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. Not headset-confirmed. |
+| [GNRC_Reloaded_0.9.3.pk3](pk3/GNRC_Reloaded_0.9.3.pk3) | **GNRC Reloaded VR 0.9.3:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
+| [WoS_Reloaded_1.0.1.pk3](pk3/WoS_Reloaded_1.0.1.pk3) | **Weapons of Saturn Reloaded 1.0.1:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
+| [RSQBW-test27.pk3](pk3/RSQBW-test27.pk3) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. Not headset-confirmed. |
 
 <a name="status"></a><img src="design/readme_art/heads/front/status.gif" alt="Status" height="44">
 

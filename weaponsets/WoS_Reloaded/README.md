@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| **Download** | [WoS_Reloaded_1.0.1.pk3](WoS_Reloaded_1.0.1.pk3) (37 MB) |
+| **Download** | [WoS_Reloaded_1.0.1.pk3](../../pk3/WoS_Reloaded_1.0.1.pk3) (37 MB) |
 | **Plays on** | QuestZDoom 17.3, on Doom II, Doom or Freedoom. No engine changes, no ACS. |
 | **Needs** | Nothing else. The [RSQ UBQ Series](../../README.md) mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)). |
 | **What it is** | Lippeth's Weapons of Saturn, rebuilt in ZScript for VR on QuestZDoom. |
