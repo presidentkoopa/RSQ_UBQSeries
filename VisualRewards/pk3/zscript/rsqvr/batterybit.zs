@@ -41,5 +41,5 @@ class RSQ_KRBatteryBit : Inventory
 		}
 		return made;
 	}
-	States { Spawn: KRBB A 4; KRBB A 4 BRIGHT; Loop; }
+	States { Spawn: KRBB A 4; KRBB A 4 BRIGHT; Loop; Glow: KXBB A 4; KXBB B 4 BRIGHT; Loop; GlowBig: KXBB C 4; KXBB D 4 BRIGHT; Loop; }
 }

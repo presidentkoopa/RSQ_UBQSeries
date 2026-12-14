@@ -350,6 +350,7 @@ class RSQ_KRHandler : EventHandler
 	}
 
 	// FIGHT KILL REWARDS (the header's FIGHT KILL REWARDS; design/BOSS_REWORK.md section 4)
+	int fxLive;                      // BIT SPARKLE: sparkles and pops alive now (RSQ_KRSparkle's cap, bitsparkle.zs)
 	const FIGHT_SLOTS = 4;           // bit actors per kind at most for the extra bits; more ride as worth (the cap)
 	transient int fkrLast[MAXPLAYERS];   // each player's last kill: its maptime + 1 (0: none yet this session)
 	transient int fkrSeen;               // the last tic RSQ Miniboss said a fight runs: its maptime + 1 (0: none)
@@ -689,9 +690,11 @@ mixin class RSQ_KRBit
 			return;
 		}
 		vel = to / l * min(l, 12.0 + bankAge * 3.0);
+		SparkleTrail();                      // BIT SPARKLE: flying to the plate
 	}
 	void Arrive(Actor pmo, Service sv)
 	{
+		BitPop();                            // BIT SPARKLE: the pop at the plate
 		int pn = bankFor - 1;
 		String kind = "";
 		double amt = 0;
@@ -834,6 +837,53 @@ mixin class RSQ_KRBit
 		if (life > 0 && ++bitLife >= life * TICRATE) { Destroy(); return; }
 		if (life > 0) VanishTick(life * TICRATE - bitLife);
 	}
+	// BIT SPARKLE (owner-approved look 2026-12-14, rsqvr_kr_sparkle, default on; rsqvr/bitsparkle.zs): the bit is drawn
+	// with a pixel halo baked into its own frames (states Glow / GlowBig: sprites KXB?, no extra actor, no light), a pixel
+	// sparkle every 3 tics while it flies to you (capped series-wide in RSQ_KRSparkle), a pop where it is picked up. Color by
+	// kind; a big bit (standing for several over the cap) is gold. Off: the old frames, no sparkle, no pop. A sleeping
+	// bit runs none of this: its halo is only its frames.
+	transient CVar cvSparkle;
+	int sparkCol;         // RSQ_KRSparkle's color: 0 health, 1 armor, 2 ammo, 3 other ammo, 4 gold (and big bits), 5 steel, 6 battery
+	bool SparkleOn()
+	{
+		if (!cvSparkle) cvSparkle = RSQTHP_CvKeep.Find("rsqvr_kr_sparkle");
+		return cvSparkle ? cvSparkle.GetBool() : true;
+	}
+	int BitColor()
+	{
+		if (self is "RSQ_KROtherAmmoBit") return 3;
+		if (self is "RSQ_KRHealthBit") return 0;
+		if (self is "RSQ_KRArmorBit") return 1;
+		if (self is "RSQ_KRAmmoBit") return 2;
+		if (self is "RSQ_KRGoldBit") return 4;
+		if (self is "RSQ_KRSteelBit") return 5;
+		return 6;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		sparkCol = W() > 1 ? 4 : BitColor();
+		if (!SparkleOn()) return;
+		State g = FindState("Glow");
+		if (W() > 1) g = FindState("GlowBig");
+		if (g) SetState(g);
+	}
+	// while it flies: one sparkle every 3 tics (staggered per bit by its position)
+	void SparkleTrail()
+	{
+		if ((level.maptime + (int(pos.x) & 3)) % 3 != 0 || !SparkleOn()) return;
+		RSQ_KRSparkle.Make(self, sparkCol, false);
+	}
+	void BitPop()
+	{
+		if (SparkleOn()) RSQ_KRSparkle.Make(self, sparkCol, true);
+	}
+	override void PlayPickupSound(Actor toucher)
+	{
+		BitPop();
+		Super.PlayPickupSound(toucher);
+	}
+
 	void BitTick()
 	{
 		// a bit already picked up (owned, or no longer SPECIAL: its last tic in the world, HoldAndDestroy) neither times out
@@ -862,6 +912,7 @@ mixin class RSQ_KRBit
 		// friction, so it sailed to the ceiling and hung there out of reach until it vanished (a Big Boss gold fountain lost
 		// that way). Now a flying bit with no one in reach falls again, its sideways speed halved; checked every tic,
 		// the odd ones too, so it does not coast a tic more. Banked bits never get here (BankTick above).)
+		if (bNoGravity) SparkleTrail();      // BIT SPARKLE: flying to you
 		if (level.maptime & 1) { if (bNoGravity && !InFlyReach()) DropFly(); return; }
 		// the Bits Fly to Me row's reach (2026-11-27: the Magnet node is removed), per player
 		Actor best = null; double bd = 1e9;
@@ -901,7 +952,7 @@ class RSQ_KRHealthBit : Health
 		Amount = 25 * W();
 		return Super.TryPickup(toucher);
 	}
-	States { Spawn: KRBH A 4; KRBH A 4 BRIGHT; Loop; }
+	States { Spawn: KRBH A 4; KRBH A 4 BRIGHT; Loop; Glow: KXBH A 4; KXBH B 4 BRIGHT; Loop; GlowBig: KXBH C 4; KXBH D 4 BRIGHT; Loop; }
 }
 
 class RSQ_KRArmorBit : BasicArmorBonus
@@ -921,7 +972,7 @@ class RSQ_KRArmorBit : BasicArmorBonus
 		SaveAmount = 10 * W();
 		return Super.TryPickup(toucher);
 	}
-	States { Spawn: KRBA A 4; KRBA A 4 BRIGHT; Loop; }
+	States { Spawn: KRBA A 4; KRBA A 4 BRIGHT; Loop; Glow: KXBA A 4; KXBA B 4 BRIGHT; Loop; GlowBig: KXBA C 4; KXBA D 4 BRIGHT; Loop; }
 }
 
 // The ammo bit: 5 rounds of one ammo type the TOUCHER uses (SoM read players[consoleplayer], which is the wrong
@@ -985,7 +1036,7 @@ class RSQ_KRAmmoBit : Inventory
 		GoAwayAndDie();
 		return true;
 	}
-	States { Spawn: KRBM A 4; KRBM A 4 BRIGHT; Loop; }
+	States { Spawn: KRBM A 4; KRBM A 4 BRIGHT; Loop; Glow: KXBM A 4; KXBM B 4 BRIGHT; Loop; GlowBig: KXBM C 4; KXBM D 4 BRIGHT; Loop; }
 }
 
 // AMMO FOR OTHER GUNS (the handler's header, owner 2026-11-27: "these new green bits give ammo for other guns in your
@@ -1015,7 +1066,7 @@ class RSQ_KROtherAmmoBit : RSQ_KRAmmoBit
 		GoAwayAndDie();
 		return true;
 	}
-	States { Spawn: KRBT A 4; KRBT A 4 BRIGHT; Loop; }
+	States { Spawn: KRBT A 4; KRBT A 4 BRIGHT; Loop; Glow: KXBT A 4; KXBT B 4 BRIGHT; Loop; GlowBig: KXBT C 4; KXBT D 4 BRIGHT; Loop; }
 }
 
 // THE GOLD BIT (design/KIOSK.md, owner 2026-11-16 04:47-04:52: "gold will come from... bits?"; his answer "Both"): a Kill
@@ -1130,7 +1181,7 @@ class RSQ_KRGoldBit : Inventory
 		GoAwayAndDie();
 		return true;
 	}
-	States { Spawn: KRBG A 4 BRIGHT; KRBG B 4 BRIGHT; Loop; }
+	States { Spawn: KRBG A 4 BRIGHT; KRBG B 4 BRIGHT; Loop; Glow: KXBG A 4 BRIGHT; KXBG B 4 BRIGHT; Loop; GlowBig: KXBG C 4 BRIGHT; KXBG D 4 BRIGHT; Loop; }
 }
 
 // THE STEEL BIT (design/WEAPON_CONDITION.md, owner 2026-11-16: "steel kill-reward bits ... +1 per bit per held gun"): a Kill
@@ -1186,5 +1237,5 @@ class RSQ_KRSteelBit : Inventory
 		GoAwayAndDie();
 		return true;
 	}
-	States { Spawn: KRBS A 4 BRIGHT; KRBS B 4 BRIGHT; Loop; }
+	States { Spawn: KRBS A 4 BRIGHT; KRBS B 4 BRIGHT; Loop; Glow: KXBS A 4 BRIGHT; KXBS B 4 BRIGHT; Loop; GlowBig: KXBS C 4 BRIGHT; KXBS D 4 BRIGHT; Loop; }
 }

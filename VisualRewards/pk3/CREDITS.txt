@@ -136,3 +136,9 @@ from the owner's approved mockups, tools/beam_spec/)
 
 models/rsqvr/fist/doomknuckles.md3 + .png (the legendary fist drop): from Universal Doom Voxel Weapons for VR by Ermac
 (https://www.reddit.com/user/iAmErmac); the alternate voxel weapon set is by Rogue_Steve.
+
+THE BITS' SPARKLE (2026-12-14, Bit Sparkle)
+  Drawn for this pack by VisualRewards/tools/gen_bit_sparkle.py (Python, nearest-neighbor pixel art on the FX Lab's
+  ramps, lab/fx_lab/pixelize.py; no stock art): the bits with a baked pixel halo KXBH KXBA KXBM KXBT KXBG KXBS KXBB (each
+  made from the bit's own sprite above, SoM's orb as this pack recolored it, with the halo drawn round it), the trail
+  sparkle KXS1-KXS3 and the pickup pop KXP1-KXP4.

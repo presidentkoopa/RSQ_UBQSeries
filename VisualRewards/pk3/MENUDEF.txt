@@ -225,6 +225,8 @@ OptionMenu "RSQTHP_Options"
 	Option "Bits per Kill", "rsqgb_kr_amount", "RSQ_KRAmounts"
 	// tip: Bits within this many metres fly to you (0 is off).
 	Slider "Bits Fly to Me (m)", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
+	// tip: Bits glow, sparkle as they fly to you and pop when you pick them up.
+	Option "Bit Sparkle", "rsqvr_kr_sparkle", "OnOff"
 	StaticText " "
 	StaticText "Level Up", 1
 	// tip: The LEVEL UP band when you gain a level.

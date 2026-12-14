@@ -64,6 +64,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Kill Rewards | On | Monsters burst into bits of health, armour and ammo when they die. |
 | Bits per Kill | $RSQ_MENU_KR_STANDARD | How many bits a kill throws. |
 | Bits Fly to Me (m) | 2 (0 to 4) | Bits within this many metres fly to you (0 is off). |
+| Bit Sparkle | On | Bits glow, sparkle as they fly to you and pop when you pick them up. |
 | **Level Up** | | |
 | Player Level Up | On | The LEVEL UP band when you gain a level. |
 | Weapon Level Up | On | A tag off the gun when a weapon gains a level. |
