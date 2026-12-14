@@ -4,7 +4,7 @@
 // RSQTRAIN. RSQCT_TrainAsk: the first-load question, PLAY THE TUTORIAL? (zscript/rsqct/trainask.zs), after RSQCT_FirstRun's.
 GameInfo
 {
-	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Training"
+	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Training", "RSQCT_Classes"
 }
 
 // THE TUTORIAL (2026-12-12, design/TRAINING_CONCEPT.md; "Training Room" until the owner's rename, 2026-12-14):
@@ -13,6 +13,15 @@ GameInfo
 // Options, the console (map RSQTRAIN), and the first-load question. Its exit (past THE BOSS) changes to MAP01 (E1M1
 // without one) with a new game's inventory and health (training.zs Leave).
 map RSQTRAIN "Tutorial"
+{
+	sky1 = "SKY1"
+	nointermission
+	noautosavehint
+}
+
+// THE TUTORIAL'S CLASSES (2026-12-14): maps/RSQCLASS.wad, written by tools/classroom/gen_classroom.py; zscript/rsqct/classes.zs.
+// Reached from the console (map RSQCLASS) until it replaces RSQTRAIN.
+map RSQCLASS "Tutorial: Classes"
 {
 	sky1 = "SKY1"
 	nointermission

@@ -11,3 +11,4 @@ version "4.10"
 #include "zscript/rsqct/training.zs"     // the Training Room: the map RSQTRAIN's booths (2026-12-12)
 #include "zscript/rsqct/props.zs"        // ...its voxel props (the dummy, the coin) and Distance Grab's news door (phase 2)
 #include "zscript/rsqct/trainask.zs"     // ...the first-load question, PLAY THE TRAINING? (phase 2)
+#include "zscript/rsqct/classes.zs"      // the Tutorial's classes: the map RSQCLASS, taught by the coloured monsters (2026-12-14)

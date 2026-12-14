@@ -35,6 +35,9 @@ AddOptionMenu "RSQ_RSOptions"
 	// 2026-12-14b, note 15: the owner's wording, "Go to Training Room", and prominent): the engine's own yes / no, then the
 	// map RSQTRAIN (zscript/rsqct/trainask.zs). The How To Play row puts it FIRST, in gold, over How To Play and Controls.
 	RSQCTTutorial "Go to Training Room"
+	// THE CLASSES (2026-12-14): the new rooms taught by the coloured monsters, the map RSQCLASS (zscript/rsqct/classes.zs),
+	// beside the Tutorial until they replace it. The engine's own yes / no, then the map.
+	SafeCommand "Go to Tutorial Classes (new)", "map RSQCLASS"
 }
 // ----------------------------------------------------------------------------------------------------
 
