@@ -10,7 +10,7 @@ in Controls/textures/otex and Controls/flats/otex are reported as missing.
 WHAT THE MAP IS. A path of rooms, south to north. Each room is one class: a coloured monster (the teacher) stands in it,
 and the way out is shut by something only that class's move opens (zscript/rsqct/classes.zs). The look follows six rules
 (the design doc's "How it looks"):
-  1 a COLOUR LINE round the walls: a thin lit strip at 104..110 over the floor in the teacher's tier colour. It is plain
+  1 a COLOUR LINE round the walls: a lit strip at 98..114 over the floor in the teacher's tier colour. It is plain
     geometry: a recess 2 deep whose back wall carries a flat colour texture (RQCLnn), lit 255
   2 the words are that colour (the script's)
   3 the exit's JAMBS are the NEXT teacher's colour
@@ -33,7 +33,17 @@ HUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 CTL = os.path.join(HUB, "Controls")
 OUT = os.path.join(CTL, "maps", "RSQCLASS.wad")
 PACK = next((a for a in sys.argv[1:] if not a.startswith("--")), None)
-W, CEIL, LIGHT, DOORW, GAP = 256, 192, 184, 64, 16
+W, CEIL, LIGHT, DOORW, GAP = 256, 192, 208, 64, 16
+# THE LOOK (owner 2026-12-14 09:46: "some of your mockups were clean, clinical ... i miss the color band"): every room is
+# the same clean tile (OTEX OCONCA49) over the dark hex floor, as the SLOW mockup; a room's colour comes from its band
+# (16 tall now) and from a light lean of the room's own light toward the teacher's colour (the sector's lightcolor: no
+# texture is recoloured). Only what a lesson needs keeps a texture of its own (the liquids, pads, locks, the brick panel).
+WALL = "OCONCA49"
+TINT = [None]      # the room being built: its light's colour (0xRRGGBB), None plain
+def lean(colour, share=0.22):
+    rgb = TIER[colour][1]
+    ch = [int(255 * (1 - share) + ((rgb >> sh) & 255) * share) for sh in (16, 8, 0)]
+    return (ch[0] << 16) | (ch[1] << 8) | ch[2]
 MAPSPOT = 9001
 
 # RSQ Monsters' ladder: tier number, name, colour (the words' and the colour line's)
@@ -45,11 +55,11 @@ def ctex(colour): return "RQCL%02d" % TIER[colour][0]
 
 rects, things, used = [], [], set()
 
-def R(x0, y0, x1, y1, floor=0, ceil=CEIL, ftex="0HEXAA01", ctex_="OBKMTD01", light=LIGHT, tag=0, wall="OMETLC33",
+def R(x0, y0, x1, y1, floor=0, ceil=CEIL, ftex="0HEXAA01", ctex_="OBKMTD01", light=LIGHT, tag=0, wall=WALL,
       side=None, **k):
     """a sector. wall: its one-sided walls. side: what its step faces show from outside (default: wall)"""
     d = dict(x0=x0, y0=y0, x1=x1, y1=y1, floor=floor, ceil=ceil, ftex=ftex, ctex=ctex_, light=light, tag=tag, wall=wall,
-             side=side or wall)
+             side=side or wall, tint=TINT[0] if light < 255 else None)
     d.update(k)
     rects.append(d)
     used.update([ftex, ctex_, wall, d["side"]] + ([k["mid"]] if k.get("mid") else []))
@@ -60,7 +70,7 @@ def T(x, y, tid=0, ttype=MAPSPOT, angle=270, z=0):
 
 def strip(x0, y0, x1, y1, colour, zb, room_wall):
     """a piece of the colour line: a recess 2 deep, 104..110 over the floor"""
-    R(x0, y0, x1, y1, floor=zb + 104, ceil=zb + 110, ftex="0HEXAA01", light=255, wall=ctex(colour), side=room_wall)
+    R(x0, y0, x1, y1, floor=zb + 98, ceil=zb + 114, ftex="0HEXAA01", light=255, wall=ctex(colour), side=room_wall)
 
 def sign(x, y, n, zb, room_wall, facing="s"):
     """the room's wall sign: 128 x 64, a recess 1 deep in the north wall at x (its west end), 72..136 over the floor"""
@@ -82,6 +92,7 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
     """room k's shell: floor, the colour line, the exit's jambs and door. Returns the y the next room starts at"""
     y1 = y0 + length
     zout = zb if zout is None else zout
+    TINT[0] = lean(colour)
     R(x0, y0, x1, y1, floor=zb, ceil=zb + ceil, ftex=floor, tag=100 + k, wall=wall, light=light)
     # the colour line: west, east, and the north and south walls either side of their doors
     strip(x0 - 2, y0, x0, y1, colour, zb, wall)
@@ -94,7 +105,7 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
     for jx in (door_out - DOORW - 8, door_out + DOORW):
         R(jx, y1, jx + 8, y1 + 2, floor=zout, ceil=zout + 136, light=255, wall=ctex(nxt), side=wall)
     R(door_out - DOORW, y1, door_out + DOORW, y1 + GAP, floor=zout, ceil=zout, ftex="0GRATA01", tag=200 + k,
-      wall="OMETLC33", side="ODOORE01", door=True)
+      wall=WALL, side="ODOORE01", door=True)
     return y1 + GAP
 
 def pad(x, y, tex, zb=0, half=64, tag=0):
@@ -107,7 +118,7 @@ SIGNS = []   # (n, name, colour, [lines])
 # map unit). Its lines are the moves' own words from design/controls/F1_CORE.md where a move has a row there.
 BOARD = {
     0: ("THE DOOR", "COMMON", ["PUT A HAND ON THE DOOR", "HOLD GRIP AND LIFT", "OR PRESS USE"]),
-    1: ("FITTING", "BROWN", ["STAND ON THE PLATE, FACE THE MIRROR", "MAIN HAND: GUN INTO A HOLSTER", "OFF HAND: EMPTY HAND IN A HOLSTER, GRIP", "THE GHOST HAND SHOWS YOU"]),
+    1: ("FITTING", "BROWN", ["THE FIGURE ON THE PAD IS YOU", "ITS HANDS SHOW THE MOVE, OVER AND OVER", "MAIN HAND: GUN INTO A HOLSTER", "OFF HAND: EMPTY HAND IN A HOLSTER, GRIP"]),
     2: ("GUNS", "PURPLE", ["SHOOT THE RED LOCK 8 TIMES", "YOUR GUN STARTS WITH 4 ROUNDS", "EMPTY? RELOAD"]),
     3: ("TWO HANDS", "FIREBLU", ["A GUN IN EACH HAND", "SHOOT ONE RED LOCK WITH EACH GUN", "HOLSTER, OR FOREARM ACROSS CHEST: THE WHEEL"]),
     4: ("HANDS", "GRAY", ["HOLSTER YOUR GUNS: EMPTY HANDS ARE FISTS", "SWING A FIST: JAB, HOOK, UPPERCUT", "PUNCH THE GRAY ONE", "THEN PUNCH THE SWITCH BY THE DOOR"]),
@@ -130,115 +141,118 @@ def lockspot(k, x, y, lo, zb=0, n=2):
 
 def build():
     y = 0
+    TINT[0] = lean("COMMON")
     # ---- 0 THE DOOR (Common): a door with no switch; a hand lifts it (RSQ Melee), Use opens it
-    R(-W, y, W, y + 384, tag=100, wall="OMETLC33")
-    strip(-W - 2, y, -W, y + 384, "COMMON", 0, "OMETLC33"); strip(W, y, W + 2, y + 384, "COMMON", 0, "OMETLC33")
-    strip(-W, y + 384, -DOORW - 8, y + 386, "COMMON", 0, "OMETLC33"); strip(DOORW + 8, y + 384, W - 136, y + 386, "COMMON", 0, "OMETLC33")
-    for jx in (-DOORW - 8, DOORW): R(jx, y + 384, jx + 8, y + 386, ceil=136, light=255, wall=ctex("BROWN"), side="OMETLC33")
+    R(-W, y, W, y + 384, tag=100, wall=WALL)
+    strip(-W - 2, y, -W, y + 384, "COMMON", 0, WALL); strip(W, y, W + 2, y + 384, "COMMON", 0, WALL)
+    strip(-W, y + 384, -DOORW - 8, y + 386, "COMMON", 0, WALL); strip(DOORW + 8, y + 384, W - 136, y + 386, "COMMON", 0, WALL)
+    for jx in (-DOORW - 8, DOORW): R(jx, y + 384, jx + 8, y + 386, ceil=136, light=255, wall=ctex("BROWN"), side=WALL)
     R(-DOORW, y + 384, DOORW, y + 400, ceil=0, ftex="0GRATA01", tag=200, side="ODOORE01", door=True,
       use=dict(special=12, args=(0, 16, 150)))                     # Door_Raise, arg 0: the door behind the line (an ordinary door)
-    sign(W - 132, y + 384, 0, 0, "OMETLC33")
-    board(0, y + 100, 0, "OMETLC33")
+    sign(W - 132, y + 384, 0, 0, WALL)
+    board(0, y + 100, 0, WALL)
     T(0, y + 96, ttype=1, angle=90)
     T(-120, y + 300, tid=1)
     SIGNS.append((0, "THE DOOR", "COMMON", ["LIFT THE DOOR", "WITH YOUR HAND"]))
     y += 400
     # ---- 1 FITTING (Brown): Tactical Rig. The mirror stands up; holster with the main hand, draw with the off hand
     k = 1; y0 = y
-    y = room(k, y0, 448, "BROWN", "PURPLE", "OBASEK48", board_at=150)
-    R(-96, y0 + 252, 96, y0 + 260, ftex="0WRNGA01", tag=100 + k)                    # the mirror stands on this line
-    R(-40, y0 + 120, 40, y0 + 200, ftex="0TLPTA41", light=255, tag=100 + k)         # stand here
+    y = room(k, y0, 448, "BROWN", "PURPLE", WALL, board_at=150)
+    pad(0, y0 + 250, "0HEXAA08", half=48, tag=100 + k)                              # the figure's pad: the room's middle
     pad(-180, y0 + 370, "0TECHB01", half=36, tag=100 + k)
-    sign(96, y0 + 448, k, 0, "OBASEK48")
-    T(-180, y0 + 370, tid=100 * k + 1); T(0, y0 + 256, tid=100 * k + 7, angle=90)
+    sign(96, y0 + 448, k, 0, WALL)
+    T(-180, y0 + 370, tid=100 * k + 1); T(0, y0 + 250, tid=100 * k + 7, angle=90)
     SIGNS.append((k, "FITTING", "BROWN", ["HOLSTER WITH YOUR MAIN HAND", "DRAW WITH YOUR OFF HAND"]))
     # ---- 2 GUNS (Purple): a range; the lock takes more rounds than the gun is left with
     k = 2; y0 = y
-    y = room(k, y0, 640, "PURPLE", "FIREBLU", "OMETLH33", door_out=-150)
+    y = room(k, y0, 640, "PURPLE", "FIREBLU", WALL, door_out=-150)
     R(-8, y0, 8, y0 + 560, ftex="0WRNGA01", tag=100 + k)
-    plate(40, y0 + 640, 0, "OMETLH33"); lockspot(k, 40, y0 + 640, 88)
-    sign(110, y0 + 640, k, 0, "OMETLH33")
+    plate(40, y0 + 640, 0, WALL); lockspot(k, 40, y0 + 640, 88)
+    sign(110, y0 + 640, k, 0, WALL)
     pad(170, y0 + 200, "0TECHB02", half=48, tag=100 + k)
     T(170, y0 + 200, tid=100 * k + 1)
     SIGNS.append((k, "GUNS", "PURPLE", ["SHOOT THE LOCK", "RELOAD WHEN YOU RUN DRY"]))
     # ---- 3 TWO HANDS (FireBlu): two locks; each wants a different gun
     k = 3; y0 = y
-    y = room(k, y0, 512, "FIREBLU", "GRAY", "OCOMPA91", door_in=-150, door_out=-150)
-    plate(0, y0 + 512, 0, "OCOMPA91"); lockspot(k, 0, y0 + 512, 88)
-    plate(206, y0 + 512, 0, "OCOMPA91"); lockspot(k, 206, y0 + 512, 88, n=5)
-    R(52, y0 + 512, 152, y0 + 513, floor=40, ceil=90, light=255, wall="RQKS%02d" % k, side="OCOMPA91", wscale=5.12)
+    y = room(k, y0, 512, "FIREBLU", "GRAY", WALL, door_in=-150, door_out=-150)
+    plate(0, y0 + 512, 0, WALL); lockspot(k, 0, y0 + 512, 88)
+    plate(206, y0 + 512, 0, WALL); lockspot(k, 206, y0 + 512, 88, n=5)
+    R(52, y0 + 512, 152, y0 + 513, floor=40, ceil=90, light=255, wall="RQKS%02d" % k, side=WALL, wscale=5.12)
     pad(150, y0 + 230, "0TECHB06", half=48, tag=100 + k)
     T(150, y0 + 230, tid=100 * k + 1)
     SIGNS.append((k, "TWO HANDS", "FIREBLU", ["TAKE A SECOND GUN", "HIT EACH LOCK WITH A DIFFERENT GUN"]))
     # ---- 4 HANDS (Gray): the teacher on a pad; a switch you punch
     k = 4; y0 = y
-    y = room(k, y0, 512, "GRAY", "BLUE", "OMETLC33", door_in=-150, door_out=-150)
+    y = room(k, y0, 512, "GRAY", "BLUE", WALL, door_in=-150, door_out=-150)
     pad(0, y0 + 300, "0TECHB07", tag=100 + k)
-    switch(120, y0 + 512, "OSWTCHE7", 0, "OMETLC33", 11, (200 + k, 32, 0))       # Door_Open
-    sign(-64, y0 + 512, k, 0, "OMETLC33")
+    switch(120, y0 + 512, "OSWTCHE7", 0, WALL, 11, (200 + k, 32, 0))       # Door_Open
+    sign(-64, y0 + 512, k, 0, WALL)
     T(0, y0 + 300, tid=100 * k + 1)
     SIGNS.append((k, "HANDS", "GRAY", ["JAB, HOOK, UPPERCUT", "PUNCH THE SWITCH"]))
     # ---- 5 SEND IT BACK (Blue): a mound at the far end, the lock behind it, a lane to you
     k = 5; y0 = y
-    y = room(k, y0, 640, "BLUE", "BLACK", "OCOMPA34", door_in=-150, door_out=176)
+    y = room(k, y0, 640, "BLUE", "BLACK", WALL, door_in=-150, door_out=176)
     R(-72, y0, -56, y0 + 400, ftex="0WRNGA01", tag=100 + k); R(56, y0, 72, y0 + 400, ftex="0WRNGA01", tag=100 + k)
-    R(-96, y0 + 400, 96, y0 + 528, floor=32, ftex="0TECHB06", tag=100 + k, side="OSPRTD14", light=224)
-    plate(0, y0 + 640, 0, "OCOMPA34"); lockspot(k, 0, y0 + 640, 88)
-    sign(-200, y0 + 640, k, 0, "OCOMPA34")
+    R(-96, y0 + 400, 96, y0 + 528, floor=32, ftex="0TECHB06", tag=100 + k, side=WALL, light=224)
+    plate(0, y0 + 640, 0, WALL); lockspot(k, 0, y0 + 640, 88)
+    sign(-200, y0 + 640, k, 0, WALL)
     T(0, y0 + 464, tid=100 * k + 1, z=32)
     SIGNS.append((k, "SEND IT BACK", "BLUE", ["SWAT ITS SHOT", "BACK INTO THE LOCK"]))
     # ---- 6 SHIELDSAW (Black): the lock takes only the thrown disc
     k = 6; y0 = y
-    y = room(k, y0, 576, "BLACK", "WHITE", "OIRONJ23", door_in=176, door_out=176)
+    y = room(k, y0, 576, "BLACK", "WHITE", WALL, door_in=176, door_out=176)
     R(-8, y0 + 120, 8, y0 + 500, ftex="0WRNGA01", tag=100 + k)
-    plate(0, y0 + 576, 0, "OIRONJ23"); lockspot(k, 0, y0 + 576, 88)
-    sign(-200, y0 + 576, k, 0, "OIRONJ23")
+    plate(0, y0 + 576, 0, WALL); lockspot(k, 0, y0 + 576, 88)
+    sign(-200, y0 + 576, k, 0, WALL)
     pad(-150, y0 + 260, "0TECHB07", half=48, tag=100 + k)
+    pad(150, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(150, y0 + 200, tid=100 * k + 7, angle=90)
     T(-150, y0 + 260, tid=100 * k + 1)
     SIGNS.append((k, "SHIELDSAW", "BLACK", ["HOLD THE GRIP AND SWING", "LET GO: THE DISC CUTS THE LOCK"]))
     # ---- 7 SABER (White): the lock takes only the blade
     k = 7; y0 = y
-    y = room(k, y0, 512, "WHITE", "ABYSS", "OCONCA01", door_in=176, door_out=176, light=200)
-    plate(0, y0 + 512, 0, "OCONCA01", lo=40); lockspot(k, 0, y0 + 512, 40)
-    sign(-200, y0 + 512, k, 0, "OCONCA01")
+    y = room(k, y0, 512, "WHITE", "ABYSS", WALL, door_in=176, door_out=176, light=200)
+    plate(0, y0 + 512, 0, WALL, lo=40); lockspot(k, 0, y0 + 512, 40)
+    sign(-200, y0 + 512, k, 0, WALL)
     pad(-150, y0 + 240, "0TECHB07", half=48, tag=100 + k)
+    pad(150, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(150, y0 + 200, tid=100 * k + 7, angle=90)
     T(-150, y0 + 240, tid=100 * k + 1)
     SIGNS.append((k, "SABER", "WHITE", ["LIGHT THE SABER", "CUT THE LOCK"]))
     # ---- 8 REACH (Abyss): the key in a cage let into the east wall; then a barrel to the brick panel
     k = 8; y0 = y
-    y = room(k, y0, 512, "ABYSS", "YELLOW", "OMETLC58", door_in=176, door_out=-176, board_east=False)
-    R(256, y0 + 150, 352, y0 + 280, ftex="0GOOPY01", light=255, tag=100 + k, wall="OMETLC58", mid="OLASRA16")
+    y = room(k, y0, 512, "ABYSS", "YELLOW", WALL, door_in=176, door_out=-176, board_east=False)
+    R(256, y0 + 150, 352, y0 + 280, ftex="0GOOPY01", light=255, tag=100 + k, wall=WALL, mid="OLASRA16")
     pad(-50, y0 + 250, "0TECHB02", half=56, tag=100 + k)
-    R(20, y0 + 512, 148, y0 + 513, floor=0, ceil=124, light=224, wall="0WRNGA01", side="OMETLC58")
-    R(32, y0 + 512, 136, y0 + 514, floor=0, ceil=112, light=224, wall="OTUDRB20", side="OMETLC58")
-    R(150, y0 + 512, 150 + 100, y0 + 513, floor=72, ceil=122, light=255, wall="RQKS%02d" % k, side="OMETLC58", wscale=5.12)
+    R(20, y0 + 512, 148, y0 + 513, floor=0, ceil=124, light=224, wall="0WRNGA01", side=WALL)
+    R(32, y0 + 512, 136, y0 + 514, floor=0, ceil=112, light=224, wall="OTUDRB20", side=WALL)
+    R(150, y0 + 512, 150 + 100, y0 + 513, floor=72, ceil=122, light=255, wall="RQKS%02d" % k, side=WALL, wscale=5.12)
     T(-50, y0 + 250, tid=100 * k + 1); T(304, y0 + 215, ttype=6)
     T(-200, y0 + 140, tid=100 * k + 3); T(84, y0 + 470, tid=100 * k + 4)
     SIGNS.append((k, "REACH", "ABYSS", ["PULL THE KEY TO YOUR HAND", "THROW A BARREL AT THE WALL"]))
     # ---- 9 FIRE AND LIGHT (Yellow): a chest-high wall across the room, the lock low behind it
     k = 9; y0 = y
-    y = room(k, y0, 576, "YELLOW", "GREEN", "OSPRTD14", floor="0STARA01", door_in=-176, door_out=-176, board_at=6)
-    R(-W, y0 + 300, W, y0 + 576, ftex="0GRATA01", tag=100 + k, wall="OSPRTD14")
-    R(-W, y0 + 300, W, y0 + 332, ftex="0LAVAD03", tag=100 + k, wall="OSPRTD14", light=255)
-    R(-W, y0 + 268, W, y0 + 300, floor=44, ftex="0WRNGA01", tag=100 + k, wall="OSPRTD14", side="OMETLC33")
-    R(-240, y0 + 268, -112, y0 + 300, floor=0, ceil=0, ftex="0GRATA01", tag=300 + k, wall="OSPRTD14", side="ODOORE01", door=True)
-    plate(72, y0 + 576, 0, "OSPRTD14", lo=14); lockspot(k, 72, y0 + 576, 14)
+    y = room(k, y0, 576, "YELLOW", "GREEN", WALL, floor="0STARA01", door_in=-176, door_out=-176, board_at=6)
+    R(-W, y0 + 300, W, y0 + 576, ftex="0GRATA01", tag=100 + k, wall=WALL)
+    R(-W, y0 + 300, W, y0 + 332, ftex="0LAVAD03", tag=100 + k, wall=WALL, light=255)
+    R(-W, y0 + 268, W, y0 + 300, floor=44, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
+    R(-240, y0 + 268, -112, y0 + 300, floor=0, ceil=0, ftex="0GRATA01", tag=300 + k, wall=WALL, side="ODOORE01", door=True)
+    plate(72, y0 + 576, 0, WALL, lo=14); lockspot(k, 72, y0 + 576, 14)
     R(104, y0 + 110, 168, y0 + 174, floor=32, ftex="OCRATA01", tag=100 + k, side="OCRATA01")
-    R(-64, y0 + 576, 0, y0 + 577, floor=100, ceil=132, light=255, wall="RQKS%02d" % k, side="OSPRTD14", wscale=8.0)
+    R(-64, y0 + 576, 0, y0 + 577, floor=100, ceil=132, light=255, wall="RQKS%02d" % k, side=WALL, wscale=8.0)
+    pad(0, y0 + 190, "0HEXAA08", half=40, tag=100 + k); T(0, y0 + 190, tid=100 * k + 7, angle=90)
     T(-120, y0 + 190, tid=100 * k + 1)
     SIGNS.append((k, "FIRE AND LIGHT", "YELLOW", ["PULL THE PIN", "THROW IT OVER THE WALL"]))
     # ---- 10 OFF THE FLOOR (Green): acid wall to wall, the exit on a ledge 96 up
     k = 10; y0 = y
-    y = room(k, y0, 640, "GREEN", "CYAN", "OMETLC33", ceil=288, door_in=-176, door_out=0, zout=96, board_at=0, board_east=False)
-    R(-W, y0 + 160, W, y0 + 448, floor=-24, ceil=288, ftex="0NUKEA01", light=255, tag=100 + k, wall="OMETLC33", side="OSPRTD14")
-    R(-W, y0 + 448, W, y0 + 640, floor=96, ceil=288, ftex="0HEXAA01", tag=100 + k, wall="OMETLC33", side="OSPRTD14")
-    R(-W, y0 + 448, W, y0 + 456, floor=96, ceil=288, ftex="0WRNGA01", tag=100 + k, wall="OMETLC33", side="OSPRTD14")
+    y = room(k, y0, 640, "GREEN", "CYAN", WALL, ceil=288, door_in=-176, door_out=0, zout=96, board_at=0, board_east=False)
+    R(-W, y0 + 160, W, y0 + 448, floor=-24, ceil=288, ftex="0NUKEA01", light=255, tag=100 + k, wall=WALL, side=WALL)
+    R(-W, y0 + 448, W, y0 + 640, floor=96, ceil=288, ftex="0HEXAA01", tag=100 + k, wall=WALL, side=WALL)
+    R(-W, y0 + 448, W, y0 + 456, floor=96, ceil=288, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
     # the way round for a player with no grapple: stairs along the east wall behind a door (the script opens it)
-    R(192, y0 + 160, W, y0 + 176, floor=0, ceil=0, ftex="0GRATA01", tag=300 + k, wall="OMETLC33", side="ODOORE01", door=True)
+    R(192, y0 + 160, W, y0 + 176, floor=0, ceil=0, ftex="0GRATA01", tag=300 + k, wall=WALL, side="ODOORE01", door=True)
     for i, f in enumerate((24, 48, 72, 96)):
-        R(192, y0 + 176 + 68 * i, W, y0 + 176 + 68 * (i + 1), floor=f, ceil=288, ftex="0GRATA01", tag=100 + k, wall="OMETLC33", side="OSPRTD14")
-    R(-200, y0 + 640, -72, y0 + 641, floor=96 + 72, ceil=96 + 136, light=255, wall="RQKS%02d" % k, side="OMETLC33", wscale=4.0)
-    switch(132, y0 + 640, "0LGHTD05", 96 + 60, "OMETLC33", 0, (0, 0, 0))
+        R(192, y0 + 176 + 68 * i, W, y0 + 176 + 68 * (i + 1), floor=f, ceil=288, ftex="0GRATA01", tag=100 + k, wall=WALL, side=WALL)
+    R(-200, y0 + 640, -72, y0 + 641, floor=96 + 72, ceil=96 + 136, light=255, wall="RQKS%02d" % k, side=WALL, wscale=4.0)
+    switch(132, y0 + 640, "0LGHTD05", 96 + 60, WALL, 0, (0, 0, 0))
     T(-90, y0 + 300, tid=100 * k + 1, z=40)
     SIGNS.append((k, "OFF THE FLOOR", "GREEN", ["HOOK THE FAR WALL", "FLY TO THE LEDGE"]))
     # ---- 11 SLOW (Cyan), 96 up from here on: an ice lane the teacher slides along
@@ -251,32 +265,34 @@ def build():
     SIGNS.append((k, "SLOW", "CYAN", ["CROSS YOUR WRISTS", "HIT IT WHILE TIME IS SLOW"]))
     # ---- 12 DOWN (Brown): a monster's killing hit puts you DOWN (RSQ SlowMo); kill your target to get up
     k = 12; y0 = y
-    y = room(k, y0, 512, "BROWN", "COMMON", "OBASEK48", zb=zb)
+    y = room(k, y0, 512, "BROWN", "COMMON", WALL, zb=zb)
     pad(0, y0 + 400, "0TLPTA14", zb=zb, half=40, tag=100 + k)
     pad(-170, y0 + 170, "0TECHB01", zb=zb, half=40, tag=100 + k)
-    R(96, y0 + 512, 224, y0 + 513, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side="OBASEK48", wscale=4.0)
+    R(96, y0 + 512, 224, y0 + 513, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side=WALL, wscale=4.0)
     T(-170, y0 + 170, tid=100 * k + 1, z=zb); T(0, y0 + 400, tid=100 * k + 6, z=zb)
     SIGNS.append((k, "DOWN", "BROWN", ["A KILLING HIT PUTS YOU DOWN", "KILL YOUR TARGET TO GET UP"]))
     # ---- 13 MONSTER TIERS (Common, then Green, then Blue): three waves; the real World Tier goes up after each
     k = 13; y0 = y
-    y = room(k, y0, 640, "COMMON", "RED", "OBNKRA01", zb=zb)
-    R(-W, y0 + 384, W, y0 + 400, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall="OBNKRA01")
+    y = room(k, y0, 640, "COMMON", "RED", WALL, zb=zb)
+    R(-W, y0 + 384, W, y0 + 400, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall=WALL)
     for i, x in enumerate((-160, 0, 160)): T(x, y0 + 520, tid=100 * k + 6 + i, z=zb)
     pad(-180, y0 + 150, "0TECHB07", zb=zb, half=40, tag=100 + k)
-    R(96, y0 + 640, 224, y0 + 641, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side="OBNKRA01", wscale=4.0)
+    R(96, y0 + 640, 224, y0 + 641, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side=WALL, wscale=4.0)
     T(-180, y0 + 150, tid=100 * k + 1, z=zb)
     SIGNS.append((k, "MONSTER TIERS", "COMMON", ["THEY RANK UP OR DOWN WITH YOUR PLAY", "CLEAR THREE WAVES"]))
     # ---- 14 THE BOSS (Red): the call plate in the middle; the teacher is the Boss
     k = 14; y0 = y
-    y = room(k, y0, 768, "RED", "WHITE", "OBASEQ33", zb=zb)
-    R(-48, y0 + 200, 48, y0 + 296, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall="OBASEQ33")
-    R(-32, y0 + 216, 32, y0 + 280, floor=zb, ceil=zb + CEIL, ftex="0TLPTA01", light=255, tag=150, wall="OBASEQ33")
-    R(-80, y0 + 520, 80, y0 + 680, floor=zb, ceil=zb + CEIL, ftex="0TECHB04", light=224, tag=100 + k, wall="OBASEQ33")
-    R(96, y0 + 768, 224, y0 + 769, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side="OBASEQ33", wscale=4.0)
+    y = room(k, y0, 768, "RED", "WHITE", WALL, zb=zb)
+    R(-48, y0 + 200, 48, y0 + 296, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall=WALL)
+    R(-32, y0 + 216, 32, y0 + 280, floor=zb, ceil=zb + CEIL, ftex="0TLPTA01", light=255, tag=150, wall=WALL)
+    R(-80, y0 + 520, 80, y0 + 680, floor=zb, ceil=zb + CEIL, ftex="0TECHB04", light=224, tag=100 + k, wall=WALL)
+    R(96, y0 + 768, 224, y0 + 769, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side=WALL, wscale=4.0)
+    pad(170, y0 + 150, "0HEXAA08", zb=zb, half=40, tag=100 + k); T(170, y0 + 150, tid=100 * k + 7, angle=90, z=zb)
     T(0, y0 + 600, tid=100 * k + 1, z=zb)
     SIGNS.append((k, "THE BOSS", "RED", ["STAND ON THE PLATE TO CALL IT", "OR: OFF WRIST TO YOUR EYES, AND USE"]))
     # ---- the way out
-    R(-W, y, W, y + 256, floor=zb, ceil=zb + CEIL, tag=190, wall="OMETLC33", ftex="0TECHB07", light=224)
+    TINT[0] = None
+    R(-W, y, W, y + 256, floor=zb, ceil=zb + CEIL, tag=190, wall=WALL, ftex="0TECHB07", light=224)
 
 # ---- the signs and the colour textures ---------------------------------------------------------------------------------
 def glyph_row(text):
@@ -408,7 +424,7 @@ def udmf():
     for n in live:
         r = rects[n]
         out.append('sector { heightfloor = %d; heightceiling = %d; texturefloor = "%s"; textureceiling = "%s"; lightlevel = %d;%s }' % (
-            r["floor"], r["ceil"], r["ftex"], r["ctex"], r["light"], (" id = %d;" % r["tag"]) if r["tag"] else ""))
+            r["floor"], r["ceil"], r["ftex"], r["ctex"], r["light"], ((" id = %d;" % r["tag"]) if r["tag"] else "") + ((" lightcolor = %d;" % r["tint"]) if r.get("tint") else "")))
     for t in things:
         out.append("thing { x = %d.0; y = %d.0; height = %d.0; angle = %d; type = %d;%s skill1 = true; skill2 = true; skill3 = true; skill4 = true; skill5 = true; single = true; coop = true; dm = true; }" % (
             t["x"], t["y"], t["z"], t["angle"], t["type"], (" id = %d;" % t["tid"]) if t["tid"] else ""))

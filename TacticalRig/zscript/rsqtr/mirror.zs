@@ -347,9 +347,10 @@ class RSQTR_Mirror : EventHandler
 	private transient Vector2 aPlane, aN;
 	private transient double aYaw;
 	private transient int farFor, lostFor;
-	// A FIXED PLACE (2026-12-14, the owner on the Tutorial's FITTING room: "just have it be in the center of the room"):
-	// RSQTR_RigService "mirror.at" with a thing (hooks.zs) stands the mirror's plane on that thing, facing along its angle
-	// (the way you look INTO the mirror), and it is never moved until "mirror.at" comes with no thing.
+	// A FIXED PLACE (2026-12-14, the owner on the Tutorial: "any room that needs to show the rig has to have it always in
+	// one place when we enter the room"): RSQTR_RigService "mirror.at" with a thing (hooks.zs) stands YOUR COPY on that
+	// thing, wherever you are: every tic the mirror's plane is put halfway between your head and the thing, square to the
+	// line between them, so the copy's head is over the thing and it faces you. Until "mirror.at" comes with no thing.
 	private transient bool fixedAt;
 	private transient Vector2 fixPlane;
 	private transient double fixYaw;
@@ -455,7 +456,13 @@ class RSQTR_Mirror : EventHandler
 				aPlane = hd + aN * dist;
 				anchored = true;
 			}
-			if (fixedAt) { aYaw = fixYaw; aN = (cos(fixYaw), sin(fixYaw)); aPlane = fixPlane; anchored = true; farFor = 0; }
+			if (fixedAt)
+			{
+				Vector2 d = fixPlane - hd;
+				if (d.Length() > 16) { aN = d.Unit(); aYaw = atan2(d.y, d.x); aPlane = hd + d * 0.5; }
+				else if (!anchored) { aYaw = fixYaw; aN = (cos(fixYaw), sin(fixYaw)); aPlane = fixPlane; }
+				anchored = true; farFor = 0;
+			}
 		}
 		let tor = RSQTR_Torso(RSQTR_CvKeep.Handler("RSQTR_Torso"));
 		for (int i = 0; i < 2; i++)

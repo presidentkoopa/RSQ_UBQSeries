@@ -106,8 +106,8 @@ class RSQTR_Hooks play
 //                         LSH, RSH, CHEST, BELT, LHIP, RHIP, OFF, MAIN, BOTH (what is lit on the copy).
 //   GetInt("mirror.hide", "", 0, 0, pawn)                ends a held or timed show at once. Returns 1.
 //   GetInt("mirror.up", "", 0, 0, pawn)                  2 held, 1 a timed show is up, 0 none.
-//   GetInt("mirror.at", "", 0, 0, thing)                 the mirror's plane stands on that thing, facing along its angle,
-//                         and is not moved; null: placed in front of you again, as ever. Returns 1.
+//   GetInt("mirror.at", "", 0, 0, thing)                 your copy stands on that thing, facing you, wherever you walk;
+//                         null: the mirror is placed in front of you again, as ever. Returns 1.
 //   The menu's ui route is unchanged for existing callers: GetIntUI / GetStringUI("mirror.show", "<PLACE>") with intArg 0
 //   is the old 10 s event "rsqtr_mirrorshow:<PLACE>"; intArg -1 (or tics) gives "rsqtr_mirrorshow:<PLACE>:-1";
 //   GetStringUI("mirror.hide") gives "rsqtr_mirrorhide". Send the event with EventHandler.SendNetworkEvent.
@@ -127,7 +127,7 @@ class RSQTR_RigService : Service
 		// THE MIRROR, SHOWN UNTIL HIDDEN (2026-12-14; the API is described above the class, THE MIRROR'S API). The mirror
 		// is this machine's own (local, as the rings): a pawn that is not the console player's is answered 0 and changes
 		// nothing, so a play-scope caller that runs on every machine may simply ask for its player.
-		// (2026-12-14) "mirror.at", objectArg a thing: the mirror stands on it, facing along its angle, until asked with no thing
+		// (2026-12-14) "mirror.at", objectArg a thing: your copy stands on it, facing you, until asked with no thing
 		if (request == "mirror.at")
 		{
 			let mr = RSQTR_Mirror(EventHandler.Find("RSQTR_Mirror"));

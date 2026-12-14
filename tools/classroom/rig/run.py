@@ -17,7 +17,7 @@ CTL = REPO + '/pk3/RSQ_Controls.pk3'
 names = ['VisualRewards', 'GlowInTheDark', 'Monsters', 'Score', 'Melee', 'DistanceGrab', 'Grenade', 'Grapple', 'SlowMo', 'TacticalRig', 'ShieldSaw', 'Saber', 'GunCards', 'Miniboss']
 files = ([REPO + '/pk3/RSQ_%s.pk3' % n for n in names] if mode != 'alone' else []) + [CTL]
 Y = [0, 400, 864, 1520, 2048, 2576, 3232, 3824, 4352, 4880, 5472, 6128, 6656, 7184, 7840]
-S = ['wait 30', 'vr_control_scheme 0', 'set rsqct_training_debug 1', 'qz_hmd "0 1.6 0 0 0 0"', 'qz_rhand "0.25 1.3 -0.3 0 0 0"', 'qz_lhand "-0.25 1.3 -0.3 30 0 0"',
+S = ['wait 30', 'vr_control_scheme 0', 'set rsqct_training_debug 1', 'set rsqmb_debug 1', 'qz_hmd "0 1.6 0 0 0 0"', 'qz_rhand "0.25 1.3 -0.3 0 0 0"', 'qz_lhand "-0.25 1.3 -0.3 30 0 0"',
      'echo MARK map', 'map RSQCLASS', 'wait 80']
 if mode == 'moves':
     # locks opened by what the player does: Use on the first door, eight shots at GUNS' lock, a different gun at each of
@@ -30,7 +30,7 @@ if mode == 'moves':
           'warp 206 %d' % (Y[3] + 300), 'wait 20'] + shots(1, 50) + ['wait 40',
           'echo MARK hands', 'warp 152 %d' % (Y[4] + 485), 'wait 20', '+use', 'wait 4', '-use', 'wait 60',
           'echo MARK down', 'warp 0 %d' % (Y[12] + 100), 'wait 500', 'kill ZombieMan', 'wait 120', 'echo MARK tiers', 'warp 0 %d' % (Y[13] + 100), 'wait 80', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 60', 'rsq_mon_worldtier',
-          'echo MARK boss', 'warp 0 %d' % (Y[14] + 100), 'wait 40', 'warp 0 %d' % (Y[14] + 250), 'wait 60', 'kill BaronOfHell', 'wait 80',
+          'echo MARK boss', 'warp 0 %d' % (Y[14] + 100), 'wait 240', 'warp 0 %d' % (Y[14] + 250), 'wait 400', 'kill monsters', 'wait 120', 'kill monsters', 'wait 200', 'rsq_mon_worldtier',
           'echo MARK after', 'wait 10', 'quit']
 else:
     for k, y in enumerate(Y):

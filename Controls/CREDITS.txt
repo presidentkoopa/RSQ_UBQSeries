@@ -13,10 +13,8 @@ The Tutorial (maps/RSQCLASS.wad, 2026-12-14)
   The voxel props (the target dummy RQDU, the coin RQCN): the series' own, drawn in code by
   tools/training/gen_training_props.py.
 
-  The Tutorial's classes map (RSQCLASS, 2026-12-14) adds these OTEX 1.1 textures, names kept, same terms:
-    textures/otex/ OBASEK48, OBASEQ33, OBNKRA01, OCOMPA34, OCOMPA91, OCONCA01, OCONCA49, OCRATA01, OIRONJ23, OLASRA16, OMETLC58,
-                   OMETLH33, OSWTCHE7, OTUDRB20
-    flats/otex/    0GOOPY01, 0ICYWA01, 0LAVAD03, 0NUKEA01, 0TECHB01, 0TECHB02, 0TECHB04, 0TECHB06, 0TECHB07, 0TLPTA01,
-                   0TLPTA14
-  textures/class/: the series' own (the colour-line flats RQCLnn and the wall signs RQKSnn, drawn by
+  The Tutorial's map (RSQCLASS, 2026-12-14) uses these OTEX 1.1 textures, names kept, same terms:
+    textures/otex/ OBKMTD01, OCONCA49, OCRATA01, ODOORE01, OLASRA16, OLGHTC01, OMETLC33, OSPRTD14, OSWTCHE7, OTUDRB20
+    flats/otex/    0GOOPY01, 0GRATA01, 0HEXAA01, 0HEXAA08, 0ICYWA01, 0LAVAD03, 0LGHTD05, 0NUKEA01, 0STARA01, 0TECHB01, 0TECHB02, 0TECHB04, 0TECHB06, 0TECHB07, 0TLPTA01, 0TLPTA14, 0WRNGA01
+  textures/class/: the series' own (the colour-line flats RQCLnn, the wall signs RQKSnn and the instruction boards RQKBnn, drawn by
     tools/classroom/gen_classroom.py in Visual Rewards' Score Small letters).
