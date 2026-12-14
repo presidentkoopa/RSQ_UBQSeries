@@ -187,7 +187,7 @@ class RSQCT_Classes : EventHandler
 		else if (!(d & 2)) Say(R_HANDS, "HOOK: ACROSS ME");
 		else if (!(d & 4)) Say(R_HANDS, "UPPERCUT: UPWARD");
 		else if (!(d & 8)) Say(R_HANDS, "BOTH FISTS DOWN");
-		else Say(R_HANDS, "BOTH PALMS OUT");
+		else Say(R_HANDS, "BOTH FISTS FORWARD");
 	}
 	// the room's floor pulses in its colour this many more times (a step done, a lock opened)
 	int pulses, pulseRoom, pulseRgb;
