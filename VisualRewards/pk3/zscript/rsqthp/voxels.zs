@@ -36,6 +36,18 @@ class RSQTHP_Voxels : StaticEventHandler
 		return me.Resolve(a.sprite * 32 + 31);
 	}
 
+	// the same for a sprite frame not worn yet (bar.zs StandTop reads a class's Spawn and See frames); unscaled
+	static double TopOfFrame(int spr, int frm)
+	{
+		let me = RSQTHP_Voxels(StaticEventHandler.Find("RSQTHP_Voxels"));
+		if (!me) return 0;
+		if (!me.built) me.Build();
+		if (me.count == 0) return 0;
+		double t = me.Resolve(spr * 32 + frm);
+		if (t > 0) return t;
+		return me.Resolve(spr * 32 + 31);
+	}
+
 	private double Resolve(int key)
 	{
 		bool ok;

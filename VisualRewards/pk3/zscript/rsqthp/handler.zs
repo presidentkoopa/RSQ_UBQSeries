@@ -293,7 +293,46 @@ class RSQTHP_Handler : EventHandler
 		sprWhip = Actor.GetSpriteIndex('RSYW');
 		sprTier = Actor.GetSpriteIndex('RSYT');
 		sprChamp = Actor.GetSpriteIndex('RSYK');
+		static const Name parts[] = { 'RSYA', 'RSYB', 'RSYC', 'RSYD', 'RSYE', 'RSYZ', 'RSYF', 'RSYG', 'RSYH', 'RSYI', 'RSYW', 'RSYT', 'RSYK' };
+		for (int i = 0; i < parts.Size(); i++) sprName.Insert(Actor.GetSpriteIndex(parts[i]), parts[i]);
+		for (int i = 0; i < 25; i++) sprName.Insert(sprOver[i], String.Format("RS%d%d", i / 5 + 1, i % 5));
 	}
+
+	// ---- PARTS IN THE BAR'S PLANE (2026-12-14, bar.zs SyncParts) -------------------------------------------------------------
+	// Where a part's art is centred: its texture's middle, right of the sprite's origin, in art pixels (TEXTURES.rsqthp and the
+	// PNGs' grAb lay the icons beside the bar from one origin). Looked up once per sprite frame.
+	transient Map<int, String> sprName;
+	transient Map<int, double> artMids;
+	double ArtMid(int spr, int frm)
+	{
+		int key = spr * 32 + frm;
+		bool ok;
+		double m;
+		[m, ok] = artMids.CheckValue(key);
+		if (ok) return m;
+		m = 0;
+		String nm;
+		[nm, ok] = sprName.CheckValue(spr);
+		if (ok)
+		{
+			let tex = TexMan.CheckForTexture(String.Format("%s%c0", nm, 65 + frm), TexMan.Type_Sprite);
+			if (tex.IsValid())
+			{
+				Vector2 siz = TexMan.GetScaledSize(tex), ofs = TexMan.GetScaledOffset(tex);
+				m = siz.X * 0.5 - ofs.X;
+			}
+		}
+		artMids.Insert(key, m);
+		return m;
+	}
+	// How the renderer turns sprites (hw_sprites.cpp CalculateVertices, qzd17.3): with gl_billboard_faces_camera (QuestZDoom's
+	// VR setting, on in the owner's ini) each sprite turns about its own centre to face the eye's position; off, every sprite
+	// lies along the view's side. Read every tic (ReadSettings).
+	transient CVar cFaceCam;
+	bool facesCam;
+	// A monster's standing top, by class (bar.zs StandTop): its Spawn and See frames' tallest top, unscaled; key: the class
+	// name, "|f" standing on the floor, "|a" off it.
+	transient Map<String, double> standTops;
 
 	private void FindServices()
 	{
@@ -379,6 +418,8 @@ class RSQTHP_Handler : EventHandler
 		scale = cScale ? cScale.GetFloat() : 0.3;
 		far = cFar ? max(1.0, cFar.GetFloat()) : 2.0;
 		offset = cOffset ? cOffset.GetFloat() : 0.1;
+		if (!cFaceCam) cFaceCam = CVar.FindCVar('gl_billboard_faces_camera');
+		facesCam = cFaceCam && cFaceCam.GetBool();
 		if (!champChecked) CheckChampions();
 		champIcons = champInfo && cChIcons && cChIcons.GetInt() > 0;
 		champIconH = champIcons ? 96.0 * 0.75 * (cChScale ? cChScale.GetFloat() : 0.2) : 0;

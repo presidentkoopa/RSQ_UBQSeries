@@ -6,7 +6,7 @@
 //
 // WHAT CHANGED, AND WHY
 //  - Work per tic: the frame is rebuilt only when health, spawn health, invulnerability or the look
-//    changed; the sprite's height only when the thing's sprite frame or scale changed. Settings come from the
+//    changed; the standing height only when the thing's scale changed. Settings come from the
 //    handler (read once a tic for all bars).
 //  - Overheal (health above spawn health -- LegenDoom Lite's 300 % legendaries, a resurrection buff):
 //    his bar showed it as plain full. Here a thinner strip sits one pixel above the bar, in the same
@@ -17,11 +17,13 @@
 //    the thing's previous position plus the same height, so a thing moved by another mod (RSQ_Grapple's
 //    yank, DistanceGrab's throw, a teleport) drags the bar along in the same rendered frame, without
 //    the bar trailing a tic or sliding in from where it was.
-//  - The height is the sprite's real top: its top offset times its scale (or its texture height when
-//    it stands on the floor and the renderer lifts a sunk sprite), smoothed so frame-to-frame height
-//    changes do not make the bar hop. While the thing is turned (roll, or a voxel's pitch: the
-//    grapple's tumble) the last standing height is held -- a sprite turning about its middle never
-//    reaches above its standing top. A frame drawn as a voxel uses the voxel's own top (voxels.zs).
+//  - The height is the monster's STANDING top (2026-12-14, owner: the bars "seem like they're moving around"): the tallest
+//    top of its Spawn and See frames, once per class (StandTop), times its scale -- not this frame's. A sprite's top is its
+//    top offset times its scale (or its texture height when it stands on the floor and the renderer lifts a sunk sprite);
+//    a frame drawn as a voxel uses the voxel's own top (voxels.zs). Measured on the rig before: following each frame's top
+//    moved a Revenant's bar about 10 units up and down every step of its walk (35 units of travel a second), a Demon's
+//    3 (20 a second), in per-tic steps the renderer did not smooth. Any change of height (scale, the champion lift, the ceiling) is eased and drawn interpolated (Prev
+//    takes the last tic's height), so it glides instead of hopping.
 //  - Champions (by name): its tier icon floats at the champion's Height x 1.1, right where the bar
 //    goes; over a champion the bar is lifted to sit just above the icon (handler.zs measures it).
 //  - Far Size: the bar grows with distance from the viewer (x1 up to 256 units, to x rsqthp_far at
@@ -32,7 +34,7 @@
 // QOL ROUND (owner's picks, 2026-10-31)
 //  - HP6 length by toughness: the bar is stretched sideways by LenOf(spawn health): an imp's (60) is coldcite's
 //    112 px; x0.15 per doubling, 0.7 to 2.0 (zombieman 0.76, baron 1.61, Spider Mastermind 1.85, Cyberdemon 1.91 --
-//    the widest). The strip stretches with it; the icons beside it move out along the view's right by the extra.
+//    the widest). The strip stretches with it; the icons beside it move out along the bar by the extra (SyncParts).
 //  - HP7 hit flash: the tic after a player's hit lands, the bar is drawn as a white silhouette (stencil).
 //  - HP8 raised: an up arrow right of the bar (in the status slot, or beside frozen / held) for the monster's life.
 //  - HP9 fade in: a bar coming into view (made, or shown again by Aimed Only / Nearest 24 / Distance Limit) goes from
@@ -60,7 +62,6 @@ class RSQTHP_Bar : Actor
 	int gemF, champF, mutF;          // last frames shown (-1 none); start unset (-2, PostBeginPlay)
 	int lastHp, lastMax, lastVer;
 	bool lastInv, built;
-	int lastSpr, lastFrm;
 	double lastSY;
 	double top, topTarget;
 	bool haveTop;
@@ -187,7 +188,18 @@ class RSQTHP_Bar : Actor
 	// (freezetics), and any bar that becomes shown in front of you, which updates that same tic.)
 	const FAR_D = 1024.0;
 	const BEHIND_DOT = -0.3;
-	double keptUp, keptBob;      // the last whole Update's height over the monster, and the bob in it
+	double keptUp;               // the height over the monster drawn last tic (Prev's, so a change is interpolated)
+	double keptBase, keptBob;    // the last whole Update's height without the bob, and the bob
+	bool haveUp;
+	// at the monster, this high over it; Prev: the monster's previous spot at the height drawn last tic, so the bar follows
+	// a yank or a teleport in the same rendered frame and a change of height is interpolated, never a step
+	void Place(double up)
+	{
+		Vector3 np = (who.Pos.xy, who.Pos.z + up);
+		if (np != Pos) SetOrigin(np, false);
+		Prev = (who.Prev.xy, who.Prev.z + (haveUp ? keptUp : up));
+		keptUp = up; haveUp = true;
+	}
 	bool HideNow(Actor cam, double camD)
 	{
 		// your own bar, in first person
@@ -224,10 +236,7 @@ class RSQTHP_Bar : Actor
 		// between updates: follow the monster, and hide at once
 		if (hide) shown = 0;
 		bInvisible = hide;
-		double up = keptUp + who.GetBobOffset() - keptBob;
-		Vector3 np = (who.Pos.xy, who.Pos.z + up);
-		if (np != Pos) SetOrigin(np, false);
-		Prev = (who.Prev.xy, who.Prev.z + up);
+		Place(keptBase + who.GetBobOffset());
 		SyncParts();
 		return true;
 	}
@@ -251,12 +260,11 @@ class RSQTHP_Bar : Actor
 			lenK = LenOf(who.SpawnHealth());     // length by the monster's kind, never by a LegenDoom candidate's boost
 		}
 
-		// ---- the height ------------------------------------------------------------------------
-		bool turned = who.Roll != 0 || (who.Pitch != 0 && RSQTHP_Voxels.TopOf(who) > 0);
-		if (!turned && (!haveTop || who.sprite != lastSpr || who.frame != lastFrm || who.Scale.Y != lastSY))
+		// ---- the height: the standing top, steady (header) -------------------------------------
+		if (!haveTop || who.Scale.Y != lastSY)
 		{
-			lastSpr = who.sprite; lastFrm = who.frame; lastSY = who.Scale.Y;
-			topTarget = TopOf(who);
+			lastSY = who.Scale.Y;
+			topTarget = StandTop(who);
 		}
 		if (!haveTop) { top = topTarget; haveTop = true; }
 		else top += (topTarget - top) * 0.5;
@@ -275,10 +283,15 @@ class RSQTHP_Bar : Actor
 			double need = 16.0 * Scale.Y + (over > 0 ? over + 10.0 : 0.0) + 2.0;
 			up = max(who.Height * 0.5, min(up, who.ceilingz - who.Pos.z - need));
 		}
-		Vector3 np = (who.Pos.xy, who.Pos.z + up);
-		if (np != Pos) SetOrigin(np, false);
-		Prev = (who.Prev.xy, who.Prev.z + up);
-		keptUp = up; keptBob = bob;      // for the tics between (LiteTic)
+		// eased (the bob apart: it is the monster's own and moves with it): a ceiling met or left, the champion lift, a new
+		// scale glide over a few tics instead of jumping. Down at half the gap a tic (under a ceiling it must not clip for
+		// long), up at 0.15 (rig: an Arch-Vile pacing under a ceiling edge dropped 18 units and rose again every 6-8 tics;
+		// now it settles low while it paces there)
+		double base = up - bob;
+		if (haveUp && abs(base - keptBase) > 0.05) base = keptBase + (base - keptBase) * (base < keptBase ? 0.5 : 0.15);
+		up = base + bob;
+		Place(up);
+		keptBase = base; keptBob = bob;      // for the tics between (LiteTic)
 
 		// ---- size, light, translucency ----------------------------------------------------------
 		double s = h.scale;
@@ -503,45 +516,123 @@ class RSQTHP_Bar : Actor
 			let p = ps[i];
 			if (!p) continue;
 			double cx = (c0 + slot * SIDE_STEP) * sy;
-			SyncPart(p, rt * (right ? cx : -cx));
-			p.Scale = (sy, sy) * k;
+			SyncPart(p, rt, right ? cx : -cx, (sy, sy) * k);
 			slot++;
 		}
 	}
 
+	// PARTS IN THE BAR'S PLANE (2026-12-14, owner: the bars "and some icons, seem like they're moving around? tophpbars does
+	// not do this"). How the renderer draws a face sprite (hw_sprites.cpp CalculateVertices, qzd17.3): laid along the
+	// view's side from its origin, its texture offset included, then -- with gl_billboard_faces_camera, QuestZDoom's VR
+	// setting, on in the owner's ini -- turned about its OWN centre to face the eye's position; SpriteOffset is added after
+	// that, along the view's side. The bar is centred on its origin, so it turns in place, as coldcite's one sprite does.
+	// The parts were laid out from the bar's origin by their art's offsets (the icons left or right of it) and, for the
+	// stretched bar's extra, the chunk and the gem / Champion icons, by a world shift along the pawn's yaw: both along the
+	// VIEW's side, not along the bar. So every turn of the head swung them round the bar, in depth, out of its plane;
+	// measured on the rig (imp at 160, head turned 40 degrees): the marker 19 units in front of or behind the bar, the
+	// Champion icon 17, 7 units closer in, back again on the way round, and a 45-degree snap the same at once.
+	// Now each part's art centre is put on the bar's own line (square to the line from the eye: the bar's plane), its
+	// origin there and its art's offset taken back out with SpriteOffset, so it turns about the same line as the bar and
+	// nothing moves when the head does. With faces-camera off every sprite lies along the view's side, drawn each frame:
+	// the part stays on the bar's origin and its shift is its SpriteOffset.
 	void SyncParts()
 	{
-		// HP6: the stretched bar's extra half-width, in world units along the view's right (a sprite faces the view's
-		// yaw), so the icons beside it move out with its ends and the chunk lands on its pixels
 		double sy = Scale.Y;
 		Vector2 rt = (0, 0);
 		let cam = players[consoleplayer].camera;
-		if (cam) rt = (sin(cam.Angle), -cos(cam.Angle));
+		if (cam && h.facesCam)
+		{
+			Vector2 d = Pos.xy - cam.Pos.xy;
+			double l = d.Length();
+			rt = l > 0.01 ? (d.y, -d.x) / l : (sin(cam.Angle), -cos(cam.Angle));
+		}
+		// HP6: the stretched bar's extra half-width, in world units along the bar, so the icons beside it move out with
+		// its ends and the chunk lands on its pixels
 		double ext = 56 * sy * (lenK - 1);
-		if (over) SyncPart(over);
-		if (mark) { SyncPart(mark, rt * -ext); mark.Scale = (sy, sy) * 2; }   // icons at twice the bar's scale: readable
-		if (stat) { SyncPart(stat, rt * ext); stat.Scale = (sy, sy) * 2; }
-		if (boss) { SyncPart(boss); boss.Scale = (sy, sy) * 2; }
+		if (over) SyncPart(over, rt, 0, Scale);
+		if (mark) SyncPart(mark, rt, -ext, (sy, sy) * 2);   // icons at twice the bar's scale: readable
+		if (stat) SyncPart(stat, rt, ext, (sy, sy) * 2);
+		if (boss) SyncPart(boss, rt, 0, (sy, sy) * 2);
 		if (gemP || champP || mutP) SyncSide(rt, sy);
 		if (chunkP)
 		{
-			SyncPart(chunkP, rt * ((chunkX0 - 56) * sy * lenK));
-			chunkP.Scale = (chunkW * sy * lenK, sy);
+			SyncPart(chunkP, rt, (chunkX0 - 56) * sy * lenK, (chunkW * sy * lenK, sy));
 			chunkP.bBright = true;
 			double ca = baseAlpha * 0.85;
 			if (chunkP.Alpha != ca || chunkP.GetRenderStyle() != STYLE_Translucent) chunkP.A_SetRenderStyle(ca, STYLE_Translucent);
 		}
 	}
 
-	void SyncPart(RSQTHP_Part p, Vector2 shift = (0, 0))
+	// shift: how far right of the bar's middle the part's art is laid out (world units, along the bar); rt: the bar's right
+	// (zero when faces-camera is off)
+	void SyncPart(RSQTHP_Part p, Vector2 rt, double shift, Vector2 scl)
 	{
-		Vector3 at = Pos + (shift, 0);
-		if (p.Pos != at) p.SetOrigin(at, false);
-		p.Prev = Prev + (shift, 0);
-		p.Scale = Scale;
+		p.Scale = scl;
+		Vector2 at = (0, 0);
+		if (h.facesCam)
+		{
+			double mid = h.ArtMid(p.sprite, p.frame) * scl.X;    // the art's centre, right of the origin
+			at = rt * (shift + mid);
+			p.SpriteOffset = (-mid, 0);                          // + is the view's right (rig frames): the centre back onto the origin
+		}
+		else p.SpriteOffset = (shift, 0);
+		Vector3 np = Pos + (at, 0);
+		if (p.Pos != np) p.SetOrigin(np, false);
+		p.Prev = Prev + (at, 0);
 		p.bBright = bBright;
 		p.bInvisible = bInvisible;
 		if (p.Alpha != baseAlpha || p.GetRenderStyle() != baseStyle) p.A_SetRenderStyle(baseAlpha, baseStyle);
+	}
+
+	// A monster's standing top (header): the tallest top over its Spawn and See frames, per class (the handler keeps it),
+	// unscaled, times its scale now. Frames with no picture (TNT1, Brutal Doom's 0-tic dispatchers) are skipped; a class
+	// with none at all takes this frame's top. Whether it stands on the floor (the renderer lifts a sunk sprite there) is
+	// the class's: a flyer (FLOAT or NOGRAVITY by default) is measured as off it, everything else as on it -- never by where
+	// it is this tic, so a Cacodemon touching down or a held monster does not change it.
+	double StandTop(Actor a)
+	{
+		let def = GetDefaultByType(a.GetClass());
+		bool onFloor = !def.bFloat && !def.bNoGravity;
+		String key = a.GetClassName();
+		bool ok;
+		double t;
+		[t, ok] = h.standTops.CheckValue(key);
+		if (!ok)
+		{
+			t = 0;
+			for (int l = 0; l < 2; l++)
+			{
+				State st = l == 0 ? a.FindState('Spawn', true) : a.FindState('See', true);
+				State first = st;
+				for (int n = 0; st && n < 48; n++)
+				{
+					t = max(t, FrameTop(st.sprite, st.Frame, st, onFloor));
+					st = st.NextState;
+					if (st == first) break;
+				}
+			}
+			h.standTops.Insert(key, t);
+		}
+		if (t <= 0) return TopOf(a);
+		return t * a.Scale.Y;
+	}
+
+	// one frame's top above the origin, unscaled; 0 when it has no picture
+	static double FrameTop(int spr, int frm, State st, bool onFloor)
+	{
+		double vt = RSQTHP_Voxels.TopOfFrame(spr, frm);
+		if (vt > 0) return vt;
+		if (spr == GetSpriteIndex('TNT1')) return 0;
+		TextureID tex; bool flip; Vector2 sc;
+		[tex, flip, sc] = st.GetSpriteTexture(0);
+		if (!tex.IsValid()) return 0;
+		Vector2 ofs = TexMan.GetScaledOffset(tex);
+		Vector2 siz = TexMan.GetScaledSize(tex);
+		if (siz.Y <= 1) return 0;
+		double t = ofs.Y;
+		if (onFloor && siz.Y > ofs.Y) t = siz.Y;
+		if (t <= 0) t = siz.Y;
+		return t;
 	}
 
 	// the sprite's real top above its origin, in world units
