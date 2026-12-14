@@ -7,21 +7,21 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 <a name="how-to-play"></a>
 ## How to play
 
-"Main hand" is the hand that holds your gun; "off hand" is the other. Every row works with either hand unless it says so. "Palm out" means the controller rolled a quarter turn onto its side (within 30 degrees of 90) and not pointing more than 30 degrees below level. "Grip" is the grip button, read by key code (446 on the main hand, 443 or 436 on the off hand). 34 map units are one metre across the floor. Fire, alt fire and the sticks are never read. Distance Grab is gesture based: there are no keys to bind. The palm turned out reaches, locks and pulls; the grip grabs up close.
+"Main hand" is the hand that holds your gun; "off hand" is the other. Every row works with either hand unless it says so. "Palm out" means the controller rolled a quarter turn onto its side (within 30 degrees of 90) and not pointing more than 30 degrees below level. "Grip" is the grip button, read by key code (446 on the main hand, 443 or 436 on the off hand). 34 map units are one meter across the floor. Fire, alt fire and the sticks are never read. Distance Grab is gesture based: there are no keys to bind. The palm turned out reaches, locks and pulls; the grip grabs up close.
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Turn a palm out and point the hand | A blue beam, a dot where it lands and a faint cone are drawn from that palm. The cone is what the grab can take: 12 degrees either side of the hand's line, out to 512 units (about 15 m) | Distance Grab: On (default); Beam, Dot, Reach Cone, Show When Idle: On (default) |
-| Point the palm at a pickup, a gun, a barrel or a flare inside the cone, with nothing in the way | It is locked at once: it glows green and breathes, the beam turns green and runs to it, one tick in that hand, then a low hum while it stays locked. The thing nearest the hand's line wins; barrels, guns, keys and flares win ties over ammo, health and armour | Line of Sight: On (default); Target Glow: On (default); Haptics: On (default) |
+| Turn a palm out and point the hand | A blue beam and a dot where it lands are drawn from that palm. The grab takes what lies within 12 degrees either side of the hand's line, out to 512 units (about 15 m); with Reach Cone on, a faint cone shows that volume | Distance Grab: On (default); Beam, Dot, Show When Idle: On (default); Reach Cone: Off (default) |
+| Point the palm at a pickup, a gun, a barrel or a flare inside the cone, with nothing in the way | It is locked at once: it glows green and breathes, the beam turns green and runs to it, one tick in that hand, then a low hum while it stays locked. The thing nearest the hand's line wins; barrels, guns, keys and flares win ties over ammo, health and armor | Line of Sight: On (default); Target Glow: On (default); Haptics: On (default) |
 | Keep the palm out and point or look elsewhere | The lock stays on that thing. It ends when the palm turns back, when the thing is taken or can no longer be grabbed, or when it is more than 640 units (1.25 times Reach) from the palm | |
-| With a lock, tip the wrist up sharply (5 degrees in one tic or faster) and roll the palm back within a fifth of a second | The thing flies to that hand on an arc at 22 m/s (at least 6 tics, at most 40), turning end over end once and leaving a faint green trail. A tick in the hand, then a rumble that builds as it comes | Flight Path: Arc (default); Flick Strength (default 5) |
+| With a lock, tip the wrist up sharply (5 degrees in one tic or faster) and roll the palm back within a fifth of a second | The thing flies to that hand on an arc: it picks up speed over about 5 tics, never goes faster than 14 m/s, and eases off so it is down to 3 m/s by the time it is 24 units from the palm (a 4 m pull takes about half a second to reach the catch distance, a 15 m pull about a second and a half; at least 10 tics, at most 60). It turns end over end once, slowing as it settles, and leaves a faint green trail. A tick in the hand, then a rumble that builds as it comes | Flight Path: Arc (default); Arc Speed (default 14 m/s); Catch Speed (default 3 m/s); Flick Strength (default 5) |
 | With a lock, roll the palm back without the flick | The lock is let go. Nothing moves | |
 | Turn the palm out again before the pulled thing arrives, and hold it there | Caught when it comes within 24 units of the palm: a thud, a strong tick (two for a heavy thing) and a green bloom at the palm | Catch Distance (default 24); Catch Flash: On (default); Sounds: On (default) |
 | Leave the palm turned away as the pulled thing arrives | It waits on the palm for 12 tics (about 1/3 s), then drops from there | Catch Window (default 12 tics) |
-| Catch a pickup: ammo, health, armour, a key, a powerup | It is picked up at once, as if you had walked over it | Use On Catch: On (default) |
+| Catch a pickup: ammo, health, armor, a key, a powerup | It is picked up at once, as if you had walked over it | Use On Catch: On (default) |
 | Catch a gun | It is picked up and goes to the hand that caught it: the main hand switches to it, or it is raised in the off hand. A melee weapon, an off-hand-only, two-handed or never-switches weapon, and a gun already in the other hand, stay where the game put them | Use On Catch: On (default) |
-| Catch a gun you already have with its ammo full, ammo you are already full of, or a health or armour pickup you cannot use | It is not taken. AMMO FULL, HEALTH FULL or ARMOR FULL is shown, the hand gets a soft buzz, and the thing is put at your feet. Caught by the off hand, the gun you already own is raised in the off hand | Use On Catch: On (default) |
-| Catch a barrel, or any other pickup the game would not take (not a gun, ammo, health or armour) | It is carried: it floats about 30 cm ahead of that hand and follows it on a spring, lagging and hanging lower the heavier it is, and it tips with your wrist | Tip With Wrist: On (default); Hold Distance (default 0.30 m) |
+| Catch a gun you already have with its ammo full, ammo you are already full of, or a health or armor pickup you cannot use | It is not taken. AMMO FULL, HEALTH FULL or ARMOR FULL is shown, the hand gets a soft buzz, and the thing is put at your feet. Caught by the off hand, the gun you already own is raised in the off hand | Use On Catch: On (default) |
+| Catch a barrel, or any other pickup the game would not take (not a gun, ammo, health or armor) | It is carried: it floats about 30 cm ahead of that hand and follows it on a spring, lagging and hanging lower the heavier it is, and it tips with your wrist | Tip With Wrist: On (default); Hold Distance (default 0.30 m) |
 | Carry something heavy | You move slower: a 60 kg barrel leaves you at two thirds of your speed | Heavy Slows You: On (default); Half Speed Mass (default 120 kg) |
 | Roll the palm back while the carrying hand is still, or moving under 2.2 m/s | The thing is set down: it leaves with only the hand's own motion | |
 | Swing the carrying arm away from you and roll the palm back | Thrown, with a whoosh, by the series' one throw. The hand holds on until the forward stroke peaks (at most 9 tics); a hand at 2.2 m/s or more (its fastest 2 tics of the last 8) throws the thing at 3 times that speed times 31 / (30 + its weight in kg), at most 30 m/s, along the arm bent a little toward where the hand points, no steeper than 40 degrees, your own movement added: a clip at about 3 times your hand's speed, a 60 kg barrel at about 1 time | |
@@ -30,7 +30,7 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 | Throw a barrel at 4 m/s or more (Distance Grab's own throw: RSQ Melee not loaded, or its Barrel Launch off) | It goes off where it first hits or lands, and the kills are yours | Barrel Blast (default 4 m/s) |
 | Throw a carried barrel with RSQ Melee loaded | The throw is Melee's. The hand lets go as on any throw (the whoosh, the tick, "hold.throw" told), and Melee launches it the way and as fast as it was thrown: to the monster that hand's trigger has painted (also when the arm moved at 1 m/s or more toward it), or with none painted the way it was thrown. The aim assist, Barrel Blast and the impact rule do not apply to it. A barrel set down is set down as before | RSQ Melee with its Barrel Launch: On (default) and Point And Throw Barrels: Off |
 | Carry a barrel with RSQ Melee loaded and its Point And Throw Barrels on (its default) | Melee shows a landing ring where that hand points; that hand's trigger hands the barrel to Melee, which sends it to the ring (the press does not fire the gun). Letting go of the barrel, however the arm moves, sets it down: it is never swing-thrown, and the Barrel Lock On stands down. Everything else is thrown as before | RSQ Melee with its Barrel Launch and Point And Throw Barrels: On (default) |
-| Put a palm within 30 cm of a pickup, a gun, a barrel or a flare and press that hand's grip | Walk-up grab. A pickup is picked up (a gun into that hand); a barrel is carried and the grip now holds it. A gun, health or armour you cannot use is left where it is, with the same AMMO FULL, HEALTH FULL or ARMOR FULL | Walk Up Grab: On (default); Walk Up Reach (default 0.30 m) |
+| Put a palm within 30 cm of a pickup, a gun, a barrel or a flare and press that hand's grip | Walk-up grab. A pickup is picked up (a gun into that hand); a barrel is carried and the grip now holds it. A gun, health or armor you cannot use is left where it is, with the same AMMO FULL, HEALTH FULL or ARMOR FULL | Walk Up Grab: On (default); Walk Up Reach (default 0.30 m) |
 | Let go of the grip while it holds a carried thing | A hand under 2.2 m/s sets it down. A faster hand throws it, by the same rule as the palm's throw | |
 | Press the grip while the hand carries a thing the palm caught, or keep the grip squeezed as a pulled thing arrives | The grip takes the carry over: the palm no longer matters, and the thing stays in the hand until the grip is let go | |
 | Lay the other palm on a carried thing (within its body plus 25 cm), that hand carrying nothing | Both hands carry it: a thud, it sits between the two hands and handles as if half as heavy, so it follows faster, sags less and throws harder | Two Hand Lift (default 2) |
@@ -83,7 +83,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Test and Debug | (page) | Opens the tuning numbers, the rarer switches and the debug logs. |
 | Reset All | (button) | Puts every RSQ Distance Grab setting on both pages back to its default. |
 
-<details><summary>RSQ Distance Grab: Test And Debug (82 rows)</summary>
+<details><summary>RSQ Distance Grab: Test And Debug (84 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -97,9 +97,9 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Powerups | On | Spheres, berserk, the suit and the map can be pulled. |
 | Ammo | On | Ammunition can be pulled. |
 | Health | On | Medikits and stimpacks can be pulled. |
-| Armor | On | Armour can be pulled. |
+| Armor | On | Armor can be pulled. |
 | Keys | On | Keys can be pulled. |
-| Bonuses | On | The small health and armour bonuses can be pulled. |
+| Bonuses | On | The small health and armor bonuses can be pulled. |
 | Walk Up Grab | On | Gripping a thing with your palm up close takes or carries it. |
 | **Pull and Carry** | | |
 | Pull Gravity | Off | A pulled thing sags under gravity on its way to you. |
@@ -112,12 +112,12 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Landing Dust | On | A hard landing kicks up dust. |
 | **Beam and Feel** | | |
 | Dot | On | A glow where the grab line lands. |
-| Reach Cone | On | Shows the cone the grab reaches through. |
+| Reach Cone | Off | Shows the cone the grab reaches through. Off by default: the beam alone. |
 | Show When Idle | On | Draws the beam even when it has found nothing. |
 | Yield to Laser | Off | Hides the grab beam on a hand the Laser Sight is already lighting. |
 | Target Glow | On | The target lights up in its own silhouette. |
-| Voxel Flash | On | A voxel target flashes its colour instead of the glow. |
-| Recolour Target | Off | Recolours the target itself. |
+| Voxel Flash | On | A voxel target flashes its color instead of the glow. |
+| Recolor Target | Off | Recolors the target itself. |
 | Catch Flash | On | A green bloom at your palm on a catch. |
 | Rumble | On | Uses the rumble route for haptics; off uses the fixed buzz (turn off if Quake Haptics is 0). |
 | Approach Ping | On | A ping that speeds up as a pulled thing closes in. |
@@ -135,12 +135,13 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Main Grip Key Codes | "446" | The main grip's key codes, as the Tactical Rig reads them. |
 | Off Grip Key Codes | "443 436" | The off grip's key codes. |
 | **Pull** | | |
-| Arc Speed | 22 (4 to 40) | Speed of the Arc pull. |
+| Arc Speed | 14 (4 to 40) | Top speed of the Arc pull in meters a second; it never goes faster. |
+| Catch Speed | 3 (1 to 10) | The speed a pulled thing slows to as it reaches your hand, in meters a second. |
 | Arc Height | 0.25 (0 to 0.5) | Height of the Arc pull as a share of its distance. |
-| Arc Pull In | 1.6 (1 to 3) | Above 1 the Arc pull starts slower and speeds up. |
-| Shortest Flight (tics) | 6 (1 to 35) | The shortest an Arc pull may take. |
-| Longest Flight (tics) | 40 (10 to 140) | The longest an Arc pull may take. |
-| Pull Smoothness | 0.6 (0 to 1) | How much of the flight settles softly into the hand. |
+| Arc Pull In | 1.6 (1 to 3) | Above 1 the Arc pull starts slower and speeds up to its top speed. |
+| Shortest Flight (tics) | 10 (1 to 35) | The shortest an Arc pull may take. |
+| Longest Flight (tics) | 60 (10 to 140) | The longest an Arc pull may take. |
+| Pull Smoothness | 0.6 (0 to 1) | How softly the Arc pull brakes into your hand; higher is softer. |
 | Pull Spin (turns) | 1 (0 to 3) | Turns a pulled thing makes about its own up. |
 | Tumble | 1 (-2 to 2) | End over end turns across the whole pull. |
 | Lob Height (m) | 1 (0.25 to 3) | How high the Lob pull peaks. |
@@ -193,14 +194,14 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | RSQ Saber | A saber's hand reaches, lit or not; a swing stands it down for 0.75 seconds like a punch. Its other hand weapons (class names starting UBQS_ that are not the saber) do not reach. A caught saber is not moved between hands. A saber in the main hand does not count as two-handing by where the off hand is |
 | RSQ ShieldSaw | A hand holding the ShieldSaw does not reach (Not With Melee). A caught ShieldSaw is not moved between hands |
 | RSQ LaserSight | With Yield to Laser on (default off), the grab's beam is hidden on a hand LaserSight is already drawing a beam on; the dot and cone stay |
-| RSQ VisualRewards | AMMO FULL, HEALTH FULL and ARMOR FULL are shown as its HUD toast (or its word over the thing); without it, a short centre print. Its Kill Rewards bits are never locked, pulled or gripped |
+| RSQ VisualRewards | AMMO FULL, HEALTH FULL and ARMOR FULL are shown as its HUD toast (or its word over the thing); without it, a short center print. Its Kill Rewards bits are never locked, pulled or gripped |
 | RSQ Score | A monster hit by a swung carried thing is reported to Score as "grab.swing" before the blow. Score can ask RSQDG_ThrowService who threw a thing, how long ago, how hard it landed, its weight, whether the throw set it off and how many times it was caught back out of the air |
 | RSQ SlowMo | It can ask RSQDG_ThrowService ("lockon.met") whether a barrel's steering ended on its locked monster |
 | RSQ FnF | Its flares lying on the floor can be locked, pulled and gripped (Flares, default on). A thrown flare that hits a living monster is reported to FnF ("flare.hit") |
-| RSQ Gun Bonsai VR | Nothing. The grab has no upgrade tree and no row is greyed |
+| RSQ Gun Bonsai VR | Nothing. The grab has no upgrade tree and no row is grayed |
 | BD22 VR Reloaded | Its two-hand holds (RSQ_TwoHandAimed, RSQ_TwoHandRifle, RSVR_MeleeTwo) count as two-handing. A hand holding its axe (BrutalAxe, RSQ_Off_BrutalAxe) reaches. Its empty hand (RSQ_Hands) is never moved between hands |
 | Brutal Doom | Its floor guns (BDWeaponSpawner) count as weapons, its barrels count as barrels by what they replace, its invisible spawner leftovers are never locked, its fists reach, its head hitboxes are not hit twice or aimed at, and its burning barrel is set off by a hard throw |
-| Voxel packs (VOXELDEF, voxels/) | A thing drawn as a voxel flashes its colour and gets no glow twin, tumbles in a pull, and turns all three ways in the hand |
+| Voxel packs (VOXELDEF, voxels/) | A thing drawn as a voxel flashes its color and gets no glow twin, tumbles in a pull, and turns all three ways in the hand |
 | Any pk3 with a MASSDEF lump | Its weights are read; a later line for the same class wins. A weapons pack with RS_WeaponWeightService gives measured gun weights |
 | Any mod with a GrabEventService | It is told every lock, pull, catch, drop, throw, hit and block ("grab.event"). It is also asked about each pickup before the game is ("pickup.first": 1 it gave the thing itself, -1 it refuses it as AMMO FULL) and after a refusal ("pickup.claim") |
 | An engine that offers RSLaserService | The beam and dot are drawn by the engine's laser; stock QuestZDoom draws the model beam and sprite dot |

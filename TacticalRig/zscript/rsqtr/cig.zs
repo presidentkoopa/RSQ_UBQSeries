@@ -68,13 +68,24 @@ class RSQTR_Cig : EventHandler
 	                         // with the left chest pectoral"): 5 cm back (was 0.00; 0.12 until 11-24: "like a foot in front of me")
 	// 2026-11-27, later (owner: "find a place for the cigarettes which does not overlap but is still on the left side of
 	// the person"): at 0.15 left and 0.27 down, 5 cm back, the pocket's sphere was 4.5 cm inside the left shoulder
-	// holster's, so one grip could take a cigarette and work that holster. Now 0.05 left and 0.30 down: 0.240 m from
-	// the left shoulder holster (radii 0.14 + 0.08 = 0.22) and 0.230 m from the left chest holster (0.13 + 0.08 = 0.21),
-	// 2 cm clear of each, standing defaults. "Above the grenades" has no room: the two chest holsters and the ammo
-	// pouch fill it at this radius.
-	const POCKET_L = 0.05;    // was 0.15
-	const POCKET_U = -0.30;   // was -0.27. (older note:) a shirt pocket's height: 0.216 m from the left chest holster's centre (radii 0.13 + 0.08: clear)
+	// holster's, so one grip could take a cigarette and work that holster. It went to 0.05 left and 0.30 down.
+	// 2026-12-14 (owner's first desktop play: "Cigarettes are literally in the neck. Find them a proper place on the
+	// Tactical Rig"): 0.05 left of the middle, 0.30 under the eyes and 5 cm back is the throat. The cigarettes stand
+	// 3.5 cm over that, filter up, so they poked up to ~0.22 under the eyes, just under the torso's neck opening, and
+	// looking down (the head's frame nods down and back round the neck: NeckShift) the mouth zone (lips to under the
+	// chin, 0.08 m round) reached into the pocket's sphere: by the rig's own math (BodyPoint, FromEyes) 3.3-3.6 cm at
+	// 30-50 degrees down at the 1.62 m reference height and 7 cm at 0.8 of it. NOW ON THE LEFT SHOULDER STRAP, under
+	// the collarbone at the outside of the chest: 0.21 left, 0.33 down, still 5 cm back (the owner's 11-27 depth). In
+	// the gap between the left shoulder holster and the left chest holster: by the same math at Measure Height 0.8 /
+	// 1.0 / 1.2 of 1.62 m and 0 / 30 / 50 degrees of nod, clear of the shoulder holster by 1.1-1.7 cm, of the chest
+	// holster by 0.6-1.0 cm and of the mouth zone by 4.1-17.8 cm (the zone at Mouth Zone Size 1.5 still clears). Over
+	// 0.40 under the eyes is not touched by Rig Length, so the pocket stays with the shoulders as before; Rig Height
+	// moves it with the whole rig. Its radius now scales with Measure Height like every place's (PocketR), or at 0.8
+	// the unscaled 0.08 m overlapped the (scaled) chest holster.
+	const POCKET_L = 0.21;    // was 0.05 (0.15 before 11-27)
+	const POCKET_U = -0.33;   // was -0.30 (-0.27 before 11-27)
 	const POCKET_R = 0.08;     // 0.09 until 11-05: just past the cigarettes standing in it (farthest point 0.068-0.076 m, rtcig.md3 measured)
+	                           // at the 1.62 m reference height; x Measure Height's scale since 12-14 (PocketR)
 	// WHERE THE CIGARETTE SITS IN THE MOUTH (the prop's centre; metres forward of the eyes and under them, in the head's
 	// frame): the "Mouth Cigarette Forward / Down" sliders, rsqtr_cig_mouth_f / _d (MouthF / MouthD). Ermac's mesh at
 	// MODELDEF scale 0.3 runs 0.034 m behind that centre (the filter) to 0.050 m ahead (the burning end;
@@ -242,8 +253,12 @@ class RSQTR_Cig : EventHandler
 	{
 		let c = Get();
 		if (!c || !pmo || !pmo.player || !RSQTR_Rig.Flag("rsqtr_cig", pmo.player, false)) return false;
-		return RSQTR_Body.RoomMetres(RSQTR_Body.Hand(pmo, 0), c.Pocket(pmo)) < POCKET_R;
+		return RSQTR_Body.RoomMetres(RSQTR_Body.Hand(pmo, 0), c.Pocket(pmo)) < PocketR(pmo.player);
 	}
+
+	// The pocket's reach: POCKET_R at the 1.62 m reference height, scaled with Measure Height as every place's radius
+	// and the pocket's own place are (RSQTR_Rig.BodyScale), so it keeps its clearance from the holsters at any height.
+	static double PocketR(PlayerInfo p) { if (!p) return POCKET_R; return POCKET_R * RSQTR_Rig.BodyScale(p); }
 
 	// On the left chest for a right-hander and the right chest for a left-hander
 	// (RSQTR_Body.LayoutLeft: the engine's handedness), so the main hand reaches across.
@@ -440,7 +455,7 @@ class RSQTR_Cig : EventHandler
 		bool grip = rig && rig.gripDown[n * 2];
 		bool gripEdge = grip && !gripWas;
 		gripWas = grip;
-		bool atPocket = dp < POCKET_R;
+		bool atPocket = dp < PocketR(p);
 		if (atPocket && (gripEdge || (useEdge && phase[n] == PH_NONE)))
 		{
 			if (phase[n] == PH_NONE)
@@ -592,8 +607,9 @@ class RSQTR_Cig : EventHandler
 		let rig = RSQTR_Rig.Get();
 		if (!rig || !p.mo) { HideMark(); return; }
 		int inMask = 0;
-		for (int h = 0; h < 2; h++) if (RSQTR_Body.RoomMetres(RSQTR_Body.Hand(p.mo, h), at) < POCKET_R) inMask |= 1 << h;
-		double a = rig.RingAlpha(p.mo, RSQTR_Rig.RingMode(p), RSQTR_Rig.RK_CIG, at, POCKET_R, inMask);
+		double pr = PocketR(p);
+		for (int h = 0; h < 2; h++) if (RSQTR_Body.RoomMetres(RSQTR_Body.Hand(p.mo, h), at) < pr) inMask |= 1 << h;
+		double a = rig.RingAlpha(p.mo, RSQTR_Rig.RingMode(p), RSQTR_Rig.RK_CIG, at, pr, inMask);
 		if (packShow[0] && !packShow[0].bINVISIBLE) a *= RSQTR_Rig.STOWED_SPHERE;   // not drawn through the cigarettes (11-05)
 		if (a <= 0.01) { HideMark(); return; }
 		if (!pocketMark) pocketMark = Actor.Spawn("RSQTR_ItemMarker", at);   // an item spot: a wire diamond (rig.zs, 11-08)
@@ -601,7 +617,7 @@ class RSQTR_Cig : EventHandler
 		pocketMark.SetOrigin(at, true);
 		pocketMark.bINVISIBLE = false;
 		pocketMark.Alpha = clamp(a, 0.0, 1.0);
-		pocketMark.Scale = (POCKET_R * RSQTR_Body.Upm(), POCKET_R * RSQTR_Body.Upm());   // the wireframe sphere: radius 1.0
+		pocketMark.Scale = (pr * RSQTR_Body.Upm(), pr * RSQTR_Body.Upm());   // the wireframe sphere: radius 1.0
 		pocketMark.frame = RSQTR_Rig.MarkerFrame(inMask != 0, RSQTR_Rig.Opt("rsqtr_profile_active", p, 1), true);   // a utility place's colour (11-05)
 	}
 	private void HideMark() { if (pocketMark) pocketMark.bINVISIBLE = true; }

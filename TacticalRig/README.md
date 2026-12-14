@@ -2,7 +2,7 @@
 
 # RSQ Tactical Rig
 
-Your guns hang on your body. Six holsters (both hips, both sides of the chest, over each shoulder) each hold the one gun you put there, and each hand holsters and draws for itself: the off hand with its grip, the main hand with its grip or Use (A). With RSQoopaControls (and QuestZDoom's own default) the main hand's grip, the right grip for a right-handed player, is the engine's modifier: QuestZDoom sends no key for it, so no mod can see it, and the main hand holsters and draws with Use (A) at the holster. The off hand's grip always works. The belt carries a grenade spot, your keys on a ring and an ammo pouch, and there are spots for the saber, the whip and the flare when those mods are loaded. You wear a torso the holsters sit on, and a pocket of cigarettes on the chest.
+Your guns hang on your body. Six holsters (both hips, both sides of the chest, over each shoulder) each hold the one gun you put there, and each hand holsters and draws for itself: the off hand with its grip, the main hand with its grip or Use (A). With RSQoopaControls (and QuestZDoom's own default) the main hand's grip, the right grip for a right-handed player, is the engine's modifier: QuestZDoom sends no key for it, so no mod can see it, and the main hand holsters and draws with Use (A) at the holster. The off hand's grip always works. The belt carries a grenade spot, your keys on a ring and an ammo pouch, and there are spots for the saber, the whip and the flare when those mods are loaded. You wear a torso the holsters sit on, and a pocket of cigarettes on the left shoulder strap.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -11,7 +11,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Bring a hand near a holster: a hip, either side of the chest, over a shoulder | A wire ring shows there if a grip by that hand would do something. The nearest such ring is bright, the others faint. With the hand inside, the ring changes colour and grows, and that hand ticks once | Holster Rings: On (default) |
+| Bring a hand near a holster: a hip, either side of the chest, over a shoulder | A wire ring shows there if a grip by that hand would do something. The nearest such ring is bright, the others faint. With the hand inside, the ring changes color and grows, and that hand ticks once | Holster Rings: On (default) |
 | Hold a gun in the main hand inside an empty holster and squeeze its grip, or press Use | The gun goes in and the holster becomes that gun's own (the first time, the ring flashes and the gun's picture shows over it). The hand goes to its fist. One pulse and a holster sound | Grip Holsters: On (default) for the grip, Use Holsters: On (default) for Use; the hand must have been inside 3 tics (Press Delay); main grip: Secondary Button Mappings Off (engine) |
 | Put the empty main hand in a full holster and squeeze its grip, or press Use | That gun is drawn into the main hand. One pulse and a draw sound | Grip Holsters: On, Use Holsters: On (defaults); main grip: Secondary Button Mappings Off (engine) |
 | Squeeze the off hand's grip in a holster | The off hand does the same for itself: a gun it holds goes in, an empty off hand draws the holster's gun into the off hand. Holster with one hand and draw with the other to move a gun across | Grip Holsters: On (default) |
@@ -30,7 +30,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze either hand's grip, or press Use with the main hand, at the belt buckle (the grenade spot) | The hand grenade comes to the main hand, whichever hand pressed. With none left: refused. A grenade hangs at the buckle while you have one. With a hand near, the spot's light sits on top of the grenade: green two or more, yellow one, red none (a refused press flashes it) | Grenade Spot: On (default); a hand grenade weapon loaded (Brutal Doom's, or RSQ Grenade's) |
 | Squeeze a grip at the grenade spot with the grenade in the main hand | The gun you held before comes back | Grenade Spot: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Look down at your belt, to the off hand's side of the buckle | The keys you carry hang on a steel ring there, up to eight, and sway as you move | Keyring: On (default) |
-| Squeeze the main hand's grip, or press Use, at the pocket just left of your breastbone, 30 cm under your eyes (just right of it for a left-handed layout) | A cigarette is in the main hand and a Zippo in the off hand. The pocket holds one fewer. With none left: a weak tick | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
+| Squeeze the main hand's grip, or press Use, at the pocket on your left shoulder strap, under the collarbone at the outside of your chest, 21 cm left of your middle and 33 cm under your eyes (on the right for a left-handed layout) | A cigarette is in the main hand and a Zippo in the off hand. The pocket holds one fewer. With none left: a weak tick | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Squeeze the main grip at the pocket with the cigarette in that hand | It goes back in the pocket and both hands get back what they held | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Press Use with the cigarette at your lips (from the lips to just under the chin), or within a third of a second of leaving there | It goes in your mouth and stays, and the main hand has its gun back. Coming into reach gives a glow at the tip, a tick and a soft sound | Cigarettes: On (default) |
 | Press Use with the cigarette in the hand, anywhere else | It is flicked away and used up | Cigarettes: On (default) |
@@ -49,7 +49,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Turn your real body in the room and keep your head more than Body Turn Angle off the torso (default 35 degrees) for Body Turn Delay (default 1 second), with no hand in a place or reaching far to the side, and not looking down | The torso eases round to your head | Torso Follows Room: On (default) |
 | Stand still for 2 seconds the first time you play | Your eye height is measured and the whole rig is scaled to you (between 70% and 130%) | Standing; height not measured yet |
 | Choose Measure Height on the rig's page while standing straight | The same measurement, on demand. A message gives the height, the scale and how high the shoulder holsters now sit | |
-| Look down at yourself | You wear a torso. The marine's is green, blue with blue armour. Under 35 health a red copy breathes over it. It fades as you look further down | Torso: On (default), Torso Style: Doom Marine (default), Torso Fades: On (default) |
+| Look down at yourself | You wear a torso. The marine's is green, blue with blue armor. Under 35 health a red copy breathes over it. It fades as you look further down | Torso: On (default), Torso Style: Doom Marine (default), Torso Fades: On (default) |
 | Stand at a mirror in a map | You see the torso, a helmet, and copies of what your hands hold. The sprite marine is hidden there | Torso: On (default), Helmet: On (default) |
 | Hold a gun in the main hand for 2 seconds, before you have ever holstered one by hand | "Holster Weapon" shows on screen, a free holster's ring lights, and for the first 2 seconds a faint ghost hand moves from your hand to it and back. It is gone for good once any gun goes into a holster by hand, or after 20 seconds of showing | Brutal Doom 22 VR Reloaded for the ghost hand's model; without it only the words and the ring |
 | Play the first map for about 10 seconds | Once ever: "Holsters in the wrong place? Bring both hands to your chest." | Recenter by Hands: On (default) |
@@ -57,7 +57,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Start a map, respawn or load a save | The torso starts facing where your head faces | |
 | Go to the next level | Each holster keeps its gun and its owner. A holster shows a gun only while you still own it | Keep Between Levels: On (default) |
 | Die | Every ring, stored gun and light is hidden until you live again. A cigarette that was out is gone | |
-| Choose Save or Load for one of the four holster profiles | Save writes every place's position and size and makes that profile the one in use. Load reads them back. The rings take the profile's colour: blue, orange, purple or yellow | |
+| Choose Save or Load for one of the four holster profiles | Save writes every place's position and size and makes that profile the one in use. Load reads them back. The rings take the profile's color: blue, orange, purple or yellow | |
 | Press Reset All and answer yes | Every setting on both pages goes back to its default, and the profile in use goes back to Standing A: blue rings, every place at its standing default. The four saved profiles are kept | |
 | Press Use (A), or squeeze the main grip, at the spot just below the main hand's hip | The saber is drawn into the main hand, or put back. The off hand there is refused | RSQ Saber; the main grip only with Secondary Button Mappings Off (engine) |
 | Squeeze the off grip at the spot just below the off hand's hip | The second saber comes out into the off hand, or goes back. The main hand there is refused | RSQ Saber, with its second saber allowed |
@@ -69,7 +69,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze the main grip at the keyring, hold it, and touch the keys to a locked door | The keys are in that hand while the grip is held. The door is used through the game's own lock check: it opens if you have the key | Keys Open Doors: On (default Off); a key carried |
 | Hold the off grip at the keyring, bring the keys within 25 cm of a locked door and press the off hand's fire | The door is used the same way. The off hand's weapon does not fire while it holds the keys | Keys Open Doors: On (default Off) |
 | Holding the keys in the off hand at a locked door, hold the off hand's alt fire and raise the hand 12 cm | The door is used. With RSQ Melee the door lifts with your hand instead | Keys Open Doors: On (default Off) |
-| Press a grip with that hand swinging at 2.2 metres a second or more (the series' one throw: its fastest 2 tics of the last 8), outside every place | The gun in that hand is thrown at 3 times the hand's speed less a little for its weight (at most 30 m/s), along the arm bent a little toward where the hand points, no steeper than 40 degrees, your own movement added, falling at 0.35 of Doom's gravity; a monster you can see within 12 degrees of the throw turns its heading. It lands as a pickup. Its holster is freed, and the hand goes to its fist | Throw Guns: On (default Off); main grip: Secondary Button Mappings Off (engine) |
+| Press a grip with that hand swinging at 2.2 meters a second or more (the series' one throw: its fastest 2 tics of the last 8), outside every place | The gun in that hand is thrown at 3 times the hand's speed less a little for its weight (at most 30 m/s), along the arm bent a little toward where the hand points, no steeper than 40 degrees, your own movement added, falling at 0.35 of Doom's gravity; a monster you can see within 12 degrees of the throw turns its heading. It lands as a pickup. Its holster is freed, and the hand goes to its fist | Throw Guns: On (default Off); main grip: Secondary Button Mappings Off (engine) |
 | Press Use with the main hand swinging that fast, outside every place | The main hand's gun is thrown the same way | Throw Guns: On and Throw With Use: On (both default Off) |
 | Hit a monster with a thrown gun within 2 seconds of the throw | It is hurt by the gun's size and speed (1 to 60), flinches, freezes for 3 tics and is shoved. The gun drops off it | Throw Guns: On (default Off); Thrown Guns Hurt: On (default) |
 | Put any gun into another gun's full holster | That holster's gun comes to your hand and your gun goes in: the holster is now your gun's, and the other gun has none | Swap At Holster: Take Holster (default To Wheel) |
@@ -77,7 +77,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Play sitting down | The rig hangs from your seated eyes, not your standing eyes | Seated: On (default Off) |
 | Load or save a seated profile (Seated A or B) | The hips and the belt spots that were never moved sit higher and further forward. Once ever: "Seated: your hip and belt spots sit higher and forward." | A seated holster profile |
 | Squeeze a grip, or press Use, in a place, carry it and let go | The place moves with your hand and stays where you let go. A message gives its new position. Nothing is holstered or drawn while this is on, and every ring shows | Move Holsters by Hand: On (default Off); main grip: Secondary Button Mappings Off (engine) |
-| Turn Move Holsters by Hand on | A mirror stands one metre in front of you: your front and your back side by side, with the torso, every ring, what each place holds and your two hands | Mirror: While Moving (default); Always shows it all the time |
+| Turn Move Holsters by Hand on | A mirror stands one meter in front of you: your front and your back side by side, with the torso, every ring, what each place holds and your two hands | Mirror: While Moving (default); Always shows it all the time |
 | Bring a hand near a full holster | The gun's rounds show as a small number at the ring's far edge from you, facing you | Ammo Count: On (default Off) |
 | Put a gun into another gun's full holster with Quick Swap off | The same swap, after the press delay | Quick Swap: Off (default On) |
 | Turn your head and both hands together, or hold your head turned | The torso turns with them at once (Head and Hands Turn), or eases round after the Body Turn Delay once past the Body Turn Angle (Torso Catches Up) | Head and Hands Turn: On or Torso Catches Up: On (both default Off) |
@@ -288,7 +288,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | RSQ Saber | The two saber spots exist. The second saber's spot works only while the Saber's own settings allow a second saber. Stored sabers show unless the Saber's own Show setting is off |
 | RSQ Whip | The whip holster exists. The whip never goes into a gun holster, and is drawn into the hand the Whip's own setting names. It shows coiled on the hip unless the Whip's own Show setting is off |
 | RSQ FnF | The flare holster exists and takes and returns FnF's flares. The rig tells FnF the flares live there, and where to hang its flashlight clip: behind the flare holster. The rig draws rings at the pocket and clip FnF reports. A lit flare is refused at every place |
-| RSQ Grenade | The grenade spot hands out its grenade when Brutal Doom's is not there or stands down. The spot's light takes the colour of the grenade kind in your hand |
+| RSQ Grenade | The grenade spot hands out its grenade when Brutal Doom's is not there or stands down. The spot's light takes the color of the grenade kind in your hand |
 | Brutal Doom | The grenade spot hands out its hand grenades. Its two-gun weapons (Dual...) go into a holster as the single gun |
 | Brutal Doom 22 VR Reloaded | The off hand goes to its hands weapon when empty. A gun's off hand version is filed as the gun itself. The ammo pouch is live for its reloads. The axe's holster hands out an axe to a hand that holds none while its axe count lasts, and is freed at 0 axes. A launcher open for loading takes the press at the grenade spot. Its Dual key, with a gun in the off hand only, gives the main hand the same gun |
 | RSQ SlowMo | The cigarette's flick asks it for slow time, and tells it whether you keep full speed (Full Speed Smoking). While it holds you DOWN, the places under your head squeeze up above the floor (Holsters Ride Up). Getting up puts one cigarette back in the pocket |
@@ -325,7 +325,7 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 | GetIntUI `ghost.demo` (move) | 1 the ghost hand can show that move now: holster, draw, offdraw, nade, cig, mouth, recenter, saber, offsaber, whip, flare, keyring, watch, pulse, shield; else 0 (the rig off, dead, out of VR, the place not there, or no hand model for a move with no ring). The series' How To Play lists a Show Me row only on a 1 |
 | GetStringUI `ghost.demo` (move) | The network event that plays it once on your body ("" when it cannot) |
 | GetIntUI / GetStringUI `mirror.show` (place) | The same for Show On My Body: the mirror stands for 10 s with that place lit (MOUTH, LSH, RSH, CHEST, BELT, LHIP, RHIP, OFF, MAIN, BOTH) |
-| GetDouble `region.x`, `region.y`, `region.z` (place, pawn) | That place's centre in the map, or 1e9 |
+| GetDouble `region.x`, `region.y`, `region.z` (place, pawn) | That place's center in the map, or 1e9 |
 | GetDouble `torch.x`, `torch.y`, `torch.z` (pawn) | Where FnF's flashlight clip hangs, or 1e9 |
 | `RSQTR_BodyService` GetDouble `body.yaw`, `body.recenter` (pawn) | The torso's heading in degrees (999 if unknown); `body.recenter` recenters it first |
 | `RSQTR_GCopyService` GetInt `reader`, `inspect`, `inspect.tics`, `inspect.any` | The rig's own copy of the watch check reader |
@@ -356,8 +356,8 @@ The full list, with every file and its source, is in **CREDITS.txt**.
   holsters, and the cigarette as a tribute). The cigarette, its butt and its smoke come from that mod; the Zippo is the
   voxel lighter from his ZBlood-VR. This is new code, written for stock QuestZDoom 17.3.
 - **id Software:** the marine torso and helmet (the Doom Eternal Classic Slayer, a rip shared on Sketchfab, prepared and
-  recoloured in presidentkoopa's RS_VRBody) and the Quake Grunt torso (cut by Vittorio Romeo's original Quake VR mod,
-  recoloured in RS_VRBody).
+  recolored in presidentkoopa's RS_VRBody) and the Quake Grunt torso (cut by Vittorio Romeo's original Quake VR mod,
+  recolored in RS_VRBody).
 - **presidentkoopa:** the holster spheres (his RS_Holsters) and the holster, draw and foley sounds (his RS_CombatFX).
 - **Pixabay** ("freesound_community", Pixabay Content License): the Zippo and cigarette sounds.
 - **QuestZDoom** (Emawind and Team Beef): the engine, and the off-hand weapon and hand-pose API the rig reads.

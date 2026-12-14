@@ -503,6 +503,17 @@ class RSQDG_Aim : EventHandler
 			c = RSQDG_CvKeep.Find("rsqdg_catch_hold"); if (c && c.GetFloat() == 4.0) c.SetFloat(12.0);
 			ver.SetInt(4);
 		}
+		// 5 (2026-12-14, owner's first desktop play): the Reach Cone off by default ("should it just be the beam?") and the
+		// Arc pull's pace by distance ("1000 miles an hour, insane"): Arc Speed is now the TOP speed (22 -> 14 m/s),
+		// Shortest Flight 6 -> 10 tics, Longest 40 -> 60. Each moves only from the old default; a value he chose stays.
+		if (ver.GetInt() < 5)
+		{
+			c = RSQDG_CvKeep.Find("rsqdg_cone");       if (c && c.GetBool()) c.SetBool(false);
+			c = RSQDG_CvKeep.Find("rsqdg_path_speed"); if (c && c.GetFloat() == 22.0) c.SetFloat(14.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_tmin");  if (c && c.GetFloat() == 6.0) c.SetFloat(10.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_tmax");  if (c && c.GetFloat() == 40.0) c.SetFloat(60.0);
+			ver.SetInt(5);
+		}
 	}
 
 	override void WorldLoaded(WorldEvent e)

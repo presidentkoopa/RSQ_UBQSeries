@@ -379,7 +379,7 @@ class RSQDG_Laser : EventHandler
 
 		bool wantBeam = RSQDG_Reach.Flag("rsqdg_beam", p, true);
 		bool wantDot  = RSQDG_Reach.Flag("rsqdg_dot",  p, true);
-		bool wantCone = RSQDG_Reach.Flag("rsqdg_cone", p, true);
+		bool wantCone = RSQDG_Reach.Flag("rsqdg_cone", p, false);   // off by default since 12-14: the beam alone
 
 		for (int h = 0; h < 2; h++)
 		{

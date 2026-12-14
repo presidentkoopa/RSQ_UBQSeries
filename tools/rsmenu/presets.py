@@ -69,8 +69,8 @@ MODS = {
      'Relaxed': {'rsqdg_palm_tol': 50, 'rsqdg_flick_deg': 3, 'rsqdg_lock_dwell': 0},
      'Strict': {'rsqdg_palm_tol': 20, 'rsqdg_flick_deg': 8, 'rsqdg_lock_dwell': 8}}),
   ('RSQDG_P_Pull', ['Gentle', 'Standard', 'Snappy'], {
-     'Gentle': {'rsqdg_flight_speed': 8, 'rsqdg_path_speed': 10},
-     'Snappy': {'rsqdg_flight_speed': 20, 'rsqdg_path_speed': 24}}),
+     'Gentle': {'rsqdg_flight_speed': 8, 'rsqdg_path_speed': 9},     # path_speed: the Arc's TOP speed since 12-14 (default 14)
+     'Snappy': {'rsqdg_flight_speed': 20, 'rsqdg_path_speed': 20}}),
   ('RSQDG_P_Throw', ['Soft', 'Standard', 'Strong'], {
      'Soft': {'rsqdg_throw_scale': 0.5}, 'Strong': {'rsqdg_throw_scale': 2.0}}),
  ]),

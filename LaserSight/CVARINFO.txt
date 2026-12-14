@@ -75,6 +75,7 @@ nosave bool  rsqls_arc          = true;    // a gun that lobs its shot (a grenad
 nosave bool  rsqls_arc_beam     = true;    // the beam as well as the arc's dots, bent along the arc (owner 11-06; it was straight). ON by default (owner 11-06 06:59)
 user   bool  rsqls_beam_sparkle = false;   // Beam Sparkle (owner 11-07, built 11-10): the Quest beam's outer shell sparkles gently; off
 nosave bool  rsqls_dot_enemy    = false;   // Dot Only on Enemies (owner 11-06): the dot shows only on a live hostile monster
+nosave int   rsqls_scope_dot    = 1;       // Laser in Scope (2026-12-14): while Brutal Doom VR's scope picture is up on that hand (RSQ_ScopeService): 0 as usual, 1 a small point (1/24 of the scope's field, no bloom, no light), 2 hidden
 nosave float rsqls_arc_size     = 1.0;     // arc dot size
 nosave float rsqls_arc_a        = 0.8;     // arc dot brightness
 nosave bool  rsqls_spread       = false;   // OFF by default (owner 10-29: no ring). a ring at the spot: where this gun's shots can land (its widest spread seen)

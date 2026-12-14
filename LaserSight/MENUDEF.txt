@@ -34,6 +34,13 @@ OptionValue "RSQLS_Glow"
 	3, "Both"
 }
 
+OptionValue "RSQLS_ScopeDot"
+{
+	0, "As Usual"
+	1, "Small Point"
+	2, "Hidden"
+}
+
 OptionValue "RSQLS_ColorMode"
 {
 	0, "Single"
@@ -50,7 +57,7 @@ OptionValue "RSQLS_Readout"
 
 OptionValue "RSQLS_Units"
 {
-	0, "Metres"
+	0, "Meters"
 	1, "Feet"
 	2, "Map Units"
 }
@@ -72,8 +79,8 @@ OptionMenu "RSQLS_Options"
 	Option "Show Dot", "rsqls_pointer", "OnOff"
 	// tip: How big the dot is.
 	Slider "Dot Size", "rsqls_spot_size", 0.25, 4.0, 0.05, 2, "rsqls_pointer"
-	// tip: The laser's colour (the main hand's, or the only one when Colour Mode is Single).
-	ColorPicker "Laser Colour", "rsqls_col_main"
+	// tip: The laser's color (the main hand's, or the only one when Color Mode is Single).
+	ColorPicker "Laser Color", "rsqls_col_main"
 	StaticText " "
 	StaticText "Targets", 1
 	// tip: The dot reacts when it is on a live hostile monster.
@@ -87,7 +94,7 @@ OptionMenu "RSQLS_Options"
 	// tip: Shows the range to what the laser hits, by the gun or at the dot.
 	Option "Show Range", "rsqls_readout", "RSQLS_Readout"
 	StaticText " "
-	// tip: Every other setting: colours, when it shows, tuning numbers and the debug log.
+	// tip: Every other setting: colors, when it shows, tuning numbers and the debug log.
 	Submenu "Test and Debug", "RSQLS_Test"
 	// tip: Puts every RSQ Laser Sight setting back to its default.
 	RSQLSResetAll "Reset All", "Reset all RSQ Laser Sight settings?"
@@ -106,9 +113,11 @@ OptionMenu "RSQLS_Test"
 	Option "Dot Glow", "rsqls_glow", "RSQLS_Glow", "rsqls_pointer"
 	// tip: The dot swims on liquids (water, slime, lava, nukage, blood) and glints on metal.
 	Option "Dot Reacts to Surface", "rsqls_surface", "OnOff", "rsqls_pointer"
+	// tip: While a gun's scope shows its view (Brutal Doom VR's sniper rifle and railgun), the dot is a small point with no glow, hidden, or as usual.
+	Option "Laser in Scope", "rsqls_scope_dot", "RSQLS_ScopeDot", "rsqls_pointer"
 	// tip: The laser is visible only through light amplification goggles.
 	Option "Infrared Only", "rsqls_ir", "OnOff"
-	// tip: How many metres the beam takes to fade to nothing.
+	// tip: How many meters the beam takes to fade to nothing.
 	Slider "Beam Fade Length", "rsqls_beam_len", 0.5, 6.0, 0.25, 2
 	// tip: The beam's brightness at the muzzle.
 	Slider "Beam Brightness", "rsqls_beam_a", 0.1, 1.0, 0.05, 2
@@ -138,12 +147,12 @@ OptionMenu "RSQLS_Test"
 	Option "Follow BD Shots", "rsqls_bd_bore", "OnOff"
 	StaticText " "
 	StaticText "Targets", 1
-	// tip: The dot and the beam turn the target colour on a hostile.
-	RSQLSGbOption "Colour on Target", "rsqls_target_recolor", "OnOff", "RSQLS_SightService", "TargetColour", "rsqls_lock"
-	// tip: The colour the dot turns on a target.
-	RSQLSColorIf "Target Colour", "rsqls_col_target", "target"
-	// tip: The colour the dot turns on a head.
-	ColorPicker "Headshot Colour", "rsqls_col_head", "rsqls_head"
+	// tip: The dot and the beam turn the target color on a hostile.
+	RSQLSGbOption "Color on Target", "rsqls_target_recolor", "OnOff", "RSQLS_SightService", "TargetColour", "rsqls_lock"
+	// tip: The color the dot turns on a target.
+	RSQLSColorIf "Target Color", "rsqls_col_target", "target"
+	// tip: The color the dot turns on a head.
+	ColorPicker "Headshot Color", "rsqls_col_head", "rsqls_head"
 	// tip: The dot pulses on a head.
 	Option "Headshot Pulse", "rsqls_head_pulse", "OnOff", "rsqls_head"
 	// tip: The share the dot shrinks by onto a target.
@@ -153,42 +162,42 @@ OptionMenu "RSQLS_Test"
 	// tip: How fast the dot pulses on a head, in Hz.
 	Slider "Headshot Pulse Rate", "rsqls_head_pulse_hz", 0.5, 20.0, 0.5, 1
 	StaticText " "
-	StaticText "Colours", 1
-	// tip: One colour for both hands, one per hand, or separate beam and dot colours.
-	Option "Colour Mode", "rsqls_color_mode", "RSQLS_ColorMode"
-	// tip: The off hand's laser colour.
-	ColorPicker "Off Hand Colour", "rsqls_col_off", "rsqls_color_mode", 0
-	// tip: The main hand's dot colour, when Colour Mode is Beam Dot.
+	StaticText "Colors", 1
+	// tip: One color for both hands, one per hand, or separate beam and dot colors.
+	Option "Color Mode", "rsqls_color_mode", "RSQLS_ColorMode"
+	// tip: The off hand's laser color.
+	ColorPicker "Off Hand Color", "rsqls_col_off", "rsqls_color_mode", 0
+	// tip: The main hand's dot color, when Color Mode is Beam Dot.
 	RSQLSColorIf "Main Hand Dot", "rsqls_col_dot_main", "dot", "rsqls_pointer"
-	// tip: The off hand's dot colour, when Colour Mode is Beam Dot.
+	// tip: The off hand's dot color, when Color Mode is Beam Dot.
 	RSQLSColorIf "Off Hand Dot", "rsqls_col_dot_off", "dot", "rsqls_pointer"
-	// tip: The laser cycles through the colours.
-	Option "Cycle Colours", "rsqls_cycle", "OnOff"
-	// tip: The dot cycles its colour with the beam.
+	// tip: The laser cycles through the colors.
+	Option "Cycle Colors", "rsqls_cycle", "OnOff"
+	// tip: The dot cycles its color with the beam.
 	Option "Dot Cycles Too", "rsqls_cycle_dot", "OnOff", "rsqls_cycle"
-	// tip: How fast the colours cycle, in degrees of hue a second.
+	// tip: How fast the colors cycle, in degrees of hue a second.
 	Slider "Cycle Speed", "rsqls_cycle_speed", 6.0, 360.0, 6.0, 0
-	// tip: Each weapon slot gets its own laser colour.
-	Option "Colour per Slot", "rsqls_col_per_slot", "OnOff"
-	// tip: The laser colour for slot 1.
+	// tip: Each weapon slot gets its own laser color.
+	Option "Color per Slot", "rsqls_col_per_slot", "OnOff"
+	// tip: The laser color for slot 1.
 	ColorPicker "Slot 1", "rsqls_col_slot1", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 2.
+	// tip: The laser color for slot 2.
 	ColorPicker "Slot 2", "rsqls_col_slot2", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 3.
+	// tip: The laser color for slot 3.
 	ColorPicker "Slot 3", "rsqls_col_slot3", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 4.
+	// tip: The laser color for slot 4.
 	ColorPicker "Slot 4", "rsqls_col_slot4", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 5.
+	// tip: The laser color for slot 5.
 	ColorPicker "Slot 5", "rsqls_col_slot5", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 6.
+	// tip: The laser color for slot 6.
 	ColorPicker "Slot 6", "rsqls_col_slot6", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 7.
+	// tip: The laser color for slot 7.
 	ColorPicker "Slot 7", "rsqls_col_slot7", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 8.
+	// tip: The laser color for slot 8.
 	ColorPicker "Slot 8", "rsqls_col_slot8", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 9.
+	// tip: The laser color for slot 9.
 	ColorPicker "Slot 9", "rsqls_col_slot9", "rsqls_col_per_slot"
-	// tip: The laser colour for slot 0.
+	// tip: The laser color for slot 0.
 	ColorPicker "Slot 0", "rsqls_col_slot0", "rsqls_col_per_slot"
 	StaticText " "
 	StaticText "Extras", 1
@@ -196,7 +205,7 @@ OptionMenu "RSQLS_Test"
 	Option "Arc With Beam", "rsqls_arc_beam", "OnOff", "rsqls_arc"
 	// tip: A ring at the dot shows where this gun's shots can land.
 	Option "Spread Ring", "rsqls_spread", "OnOff"
-	// tip: The range readout in metres, feet or map units.
+	// tip: The range readout in meters, feet or map units.
 	Option "Range Units", "rsqls_readout_units", "RSQLS_Units", "rsqls_readout"
 	// tip: The size of the arc's dots.
 	Slider "Arc Dot Size", "rsqls_arc_size", 0.25, 4.0, 0.25, 2

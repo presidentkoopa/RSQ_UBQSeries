@@ -232,7 +232,7 @@ user float rsqdg_beam_w      = 1.0;    // width multiplier
 user float rsqdg_beam_a      = 0.8;
 user bool  rsqdg_dot         = true;
 user float rsqdg_dot_size    = 1.0;
-user bool  rsqdg_cone        = true;
+user bool  rsqdg_cone        = false;  // OFF by default (owner 2026-12-14: "should it just be the beam?"); an option
 user float rsqdg_cone_a      = 0.45;   // faint on purpose: it surrounds your view
 user float rsqdg_lead        = 1.0;    // TICS the hand end is drawn AHEAD of the
                                        // hand, cancelling the renderer's one-tic
@@ -279,12 +279,15 @@ user bool  rsqdg_trace    = false;
 // (its CVARINFO and code), not a new number.
 //
 // The pull's path, rsqdg_flight_mode 2 (rs_distance.zs RS_Pull):
-nosave float rsqdg_path_speed = 22.0;   // metres/sec; the time of flight is distance / this (was 15: owner 10-31, "quicker")
-nosave float rsqdg_path_tmin  = 6.0;    // tics, the shortest flight
-nosave float rsqdg_path_tmax  = 40.0;   // tics, the longest (was 70)
-nosave float rsqdg_path_accel = 1.6;    // 1 is constant speed from the first tic, above 1 a slower pick-up (flight.zs PathE, 11-05: the Whip's even pace)
+// THE PACE IS BY DISTANCE since 2026-12-14 (owner: "1000 miles an hour, insane"; "quick but not wild"): flight.zs PathSpeed.
+nosave float rsqdg_path_speed = 14.0;   // metres/sec, the TOP speed along the arc, never passed (was 22, the AVERAGE over the
+                                        // straight line, which put the peak at 32 m/s; 15 before owner 10-31 "quicker")
+nosave float rsqdg_path_vcatch = 3.0;   // metres/sec it eases to by the catch radius and comes into the palm at (new 12-14)
+nosave float rsqdg_path_tmin  = 10.0;   // tics, the shortest flight (was 6: a 4 m pull in 6 tics)
+nosave float rsqdg_path_tmax  = 60.0;   // tics, the longest (was 40; 70 before that): a 15 m pull takes ~57 at 14 m/s
+nosave float rsqdg_path_accel = 1.6;    // 1 is top speed from the first tic, above 1 a pick-up from a quarter of it ((x-1)*8 tics)
 nosave float rsqdg_path_arc   = 0.25;   // arc height as a fraction of the launch distance, capped by the route's ceiling (was 0.15)
-nosave float rsqdg_path_smooth = 0.6;   // how much of the flight settles softly into the hand (0 = full speed into the palm; PathE)
+nosave float rsqdg_path_smooth = 0.6;   // how softly it brakes into the catch: 10 + (1 - x) * 40 m/s^2 (0.6: 26; 1 softest)
 nosave float rsqdg_spin       = 1.0;    // turns about its own up across a pull, as well as the tumble (0 off)
 // End-over-end turns across the whole pull, every flight mode. WorldHands' shipped
 // default 0.5 ("beautiful" in the headset); whole numbers land the way they left,

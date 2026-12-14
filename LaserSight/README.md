@@ -7,15 +7,15 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 <a name="how-to-play"></a>
 ## How to play
 
-"Main hand" is the hand with your ready weapon; "off hand" is the other. A "measured gun" is a gun whose class is in this mod's beam table: Brutal Doom's guns as BD22 VR Reloaded draws them, their Purist and off hand (RSQ_Off_) copies, and the guns of the two weapon sets (WoS Reloaded, GNRC Reloaded). Map units are Doom's: 34 to a metre by default. A tic is 1/35 of a second.
+"Main hand" is the hand with your ready weapon; "off hand" is the other. A "measured gun" is a gun whose class is in this mod's beam table: Brutal Doom's guns as BD22 VR Reloaded draws them, their Purist and off hand (RSQ_Off_) copies, and the guns of the two weapon sets (WoS Reloaded, GNRC Reloaded). Map units are Doom's: 34 to a meter by default. A tic is 1/35 of a second.
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Hold a measured gun in either hand and point it | A beam from that gun's muzzle along its barrel, brightest at the muzzle, fading to nothing over 3 m and stopping at what it hits; and a dot where it lands. Main hand red, off hand green | Laser Sight, Main Hand, Off Hand, Show Beam, Show Dot: On (default); Colour Mode: Per Hand (default); Beam Fade Length (default 3) |
+| Hold a measured gun in either hand and point it | A beam from that gun's muzzle along its barrel, brightest at the muzzle, fading to nothing over 3 m and stopping at what it hits; and a dot where it lands. Main hand red, off hand green | Laser Sight, Main Hand, Off Hand, Show Beam, Show Dot: On (default); Color Mode: Per Hand (default); Beam Fade Length (default 3) |
 | Hold any other gun (plain Doom's own, or a pack's this mod has no measurement for) | No beam. Only the dot, traced from the controller along where the hand points | Show Dot: On (default) |
 | Hold a melee weapon or a thing that is not a gun: a saber, the whip, a glove, the ShieldSaw, the Force hand, the hand grenade, a weapon set's bare hand | No beam and no dot on that hand. The test: the weapon is flagged MELEEWEAPON, or it is flagged CHEATNOTWEAPON and is not a measured gun | Show on Melee: Off (default) |
 | Hold nothing in a hand | Nothing is drawn on that hand, whatever the settings | |
-| Point the dot at a wall, a floor or a ceiling | The dot is painted flat on that surface. It grows with distance so it looks the same size at any range. A soft bloom 1.8 times the dot lies over it and a real light of its colour lights the spot | Dot Glow: Both (default); Dot Size (default 1); Glow Size (default 1.8) |
+| Point the dot at a wall, a floor or a ceiling | The dot is painted flat on that surface. It grows with distance so it looks the same size at any range. A soft bloom 1.8 times the dot lies over it and a real light of its color lights the spot | Dot Glow: Both (default); Dot Size (default 1); Glow Size (default 1.8) |
 | Point at the sky, or at nothing within 2048 map units | No dot. The beam is still drawn, out to its fade length | Trace Range (default 2048) |
 | Put the dot on a live monster that is not friendly | The dot is drawn on its body, 1.25 times its size, swelling and shrinking by 12% at 2.2 times a second. The beam is 1.35 times brighter | Target Lock: On (default); Lock Pulse Rate (default 2.2) |
 | Hold the muzzle of a measured gun closer than 10 cm to what it points at | The beam goes (the shortest beam is 10 cm). The dot stays | |
@@ -30,21 +30,21 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Fire a gun whose shot falls under gravity (a grenade launcher) once, with that hand's fire held | The shot is learned for the rest of the session. From then on that gun's beam bends along the path the shot will fly, 24 dots mark the path, and the dot is where it lands | Grenade Arc: On (default); Arc With Beam: On (default) |
 | Die | Every beam, dot, arc and readout hides | |
 | Hold a melee weapon or a thing that is not a gun | A dot only, traced from the controller along where the hand points. Never a beam | Show on Melee: On (default Off) |
-| Put the dot on a live monster that is not friendly | The dot and the beam turn the Target Colour (yellow) | Colour on Target: On (default Off); Target Lock: On (default) |
+| Put the dot on a live monster that is not friendly | The dot and the beam turn the Target Color (yellow) | Color on Target: On (default Off); Target Lock: On (default) |
 | Put the dot on a live monster that is not friendly | The dot is smaller by that share, and still pulses | Lock Tighten above 0 (default 0) |
-| Put the dot on a monster's head | The dot and the beam pulse between their own colour and the Headshot Colour (white), 4 times a second | Headshot Reaction: On (default Off); Headshot Pulse: On (default); Headshot Pulse Rate (default 4) |
-| Put the dot on a monster's head | The dot and the beam turn the Headshot Colour and stay it | Headshot Reaction: On (default Off); Headshot Pulse: Off (default On) |
+| Put the dot on a monster's head | The dot and the beam pulse between their own color and the Headshot Color (white), 4 times a second | Headshot Reaction: On (default Off); Headshot Pulse: On (default); Headshot Pulse Rate (default 4) |
+| Put the dot on a monster's head | The dot and the beam turn the Headshot Color and stay it | Headshot Reaction: On (default Off); Headshot Pulse: Off (default On) |
 | Point at anything that is not a live unfriendly monster | No dot | Dot Only on Enemies: On (default Off) |
 | Point at something further than the limit | No dot | Dot Range Limit above 0 (default 0: as far as Trace Range) |
-| Point at something | The range to it is drawn as digits in the dot's colour, beside the gun or over the dot: the main hand's, or the off hand's when the main hand has none. Metres show one decimal under 10 m | Show Range: At Gun or At Dot (default Off); Range Units: Metres (default), Feet or Map Units |
+| Point at something | The range to it is drawn as digits in the dot's color, beside the gun or over the dot: the main hand's, or the off hand's when the main hand has none. Meters show one decimal under 10 m | Show Range: At Gun or At Dot (default Off); Range Units: Meters (default), Feet or Map Units |
 | Fire a bullet gun three times with that hand's fire held | A ring at the dot shows where that gun's shots can land: the angle 95% of its seen shots fell inside | Spread Ring: On (default Off); Ring Minimum Spread (default 0.75) |
 | Reload, raise or lower a weapon | That hand's beam and dot are off while its weapon is not ready | Only When Ready: On (default Off) |
 | Pick up the light amplification goggles | The laser shows only while you carry the goggles' power; without it nothing is drawn | Infrared Only: On (default Off) |
-| Hold a gun in each hand | Both hands use the one Laser Colour | Colour Mode: Single (default Per Hand) |
-| Hold a gun in each hand | Each dot takes its own colour (Main Hand Dot, Off Hand Dot), apart from its beam's | Colour Mode: Beam Dot (default Per Hand) |
-| Switch to a gun in another weapon slot | The laser takes that slot's colour (Slot 1 to Slot 0) | Colour per Slot: On (default Off) |
-| Hold a gun | The beam's colour runs round the hues at 60 degrees a second, the two hands half a turn apart; the dot too | Cycle Colours: On (default Off); Dot Cycles Too: On (default); Cycle Speed (default 60) |
-| Hold a measured gun | Now and then a small spark shows beside the beam, in the beam's colour whitened | Beam Sparkle: On (default Off) |
+| Hold a gun in each hand | Both hands use the one Laser Color | Color Mode: Single (default Per Hand) |
+| Hold a gun in each hand | Each dot takes its own color (Main Hand Dot, Off Hand Dot), apart from its beam's | Color Mode: Beam Dot (default Per Hand) |
+| Switch to a gun in another weapon slot | The laser takes that slot's color (Slot 1 to Slot 0) | Color per Slot: On (default Off) |
+| Hold a gun | The beam's color runs round the hues at 60 degrees a second, the two hands half a turn apart; the dot too | Cycle Colors: On (default Off); Dot Cycles Too: On (default); Cycle Speed (default 60) |
+| Hold a measured gun | Now and then a small spark shows beside the beam, in the beam's color whitened | Beam Sparkle: On (default Off) |
 | Hold a gun whose falling shot has been learned | Only the 24 dots mark the path. No beam is drawn on that gun at all | Arc With Beam: Off (default On) |
 | Hold a gun whose falling shot has been learned | The plain straight beam and dot, as on any gun | Grenade Arc: Off (default On) |
 | Point a gun at the floor | The laser stays on at any angle | Aim Down Off: 0 (default 55) |
@@ -75,17 +75,17 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Show Beam | On | Draws the beam from the muzzle. |
 | Show Dot | On | Draws the dot where the laser lands. |
 | Dot Size | 1 (0.25 to 4) | How big the dot is. |
-| Laser Colour | ff 20 10 | The laser's colour (the main hand's, or the only one when Colour Mode is Single). |
+| Laser Color | ff 20 10 | The laser's color (the main hand's, or the only one when Color Mode is Single). |
 | **Targets** | | |
 | Target Lock | On | The dot reacts when it is on a live hostile monster. |
 | Headshot Reaction | Off | The dot and the beam change when the dot is on a monster's head. |
 | **Extras** | | |
 | Grenade Arc | On | A gun that lobs its shot, such as a grenade launcher, shows its arc once it has fired once. |
 | Show Range | Off | Shows the range to what the laser hits, by the gun or at the dot. |
-| Test and Debug | (page) | Every other setting: colours, when it shows, tuning numbers and the debug log. |
+| Test and Debug | (page) | Every other setting: colors, when it shows, tuning numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Laser Sight setting back to its default. |
 
-<details><summary>RSQ Laser Sight: Test And Debug (52 rows)</summary>
+<details><summary>RSQ Laser Sight: Test And Debug (53 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -94,8 +94,9 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Dot Only on Enemies | Off | The dot shows only on a live hostile monster. |
 | Dot Glow | Both | The dot's glow: bloom, a real light, or both. |
 | Dot Reacts to Surface | On | The dot swims on liquids (water, slime, lava, nukage, blood) and glints on metal. |
+| Laser in Scope | Small Point | While a gun's scope shows its view (Brutal Doom VR's sniper rifle and railgun), the dot is a small point with no glow, hidden, or as usual. |
 | Infrared Only | Off | The laser is visible only through light amplification goggles. |
-| Beam Fade Length | 3 (0.5 to 6) | How many metres the beam takes to fade to nothing. |
+| Beam Fade Length | 3 (0.5 to 6) | How many meters the beam takes to fade to nothing. |
 | Beam Brightness | 0.8 (0.1 to 1) | The beam's brightness at the muzzle. |
 | Beam in Daylight | 0.35 (0 to 1) | The beam's brightness in full light, as a share of its brightness in the dark. |
 | Dot Brightness | 1 (0 to 1) | How bright the dot is. |
@@ -110,36 +111,36 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Aim Down Off (deg) | 55 (0 to 90) | Turns the laser off while the gun points down past this many degrees; 0 never. |
 | Follow BD Shots | On | The dot follows Brutal Doom's shots, down the gun's bore. |
 | **Targets** | | |
-| Colour on Target | Off | The dot and the beam turn the target colour on a hostile. |
-| Target Colour | ff e0 20 | The colour the dot turns on a target. |
-| Headshot Colour | ff ff ff | The colour the dot turns on a head. |
+| Color on Target | Off | The dot and the beam turn the target color on a hostile. |
+| Target Color | ff e0 20 | The color the dot turns on a target. |
+| Headshot Color | ff ff ff | The color the dot turns on a head. |
 | Headshot Pulse | On | The dot pulses on a head. |
 | Lock Tighten | 0 (0 to 0.9) | The share the dot shrinks by onto a target. |
 | Lock Pulse Rate | 2.2 (0.25 to 8) | How fast the dot pulses on a target, in Hz. |
 | Headshot Pulse Rate | 4 (0.5 to 20) | How fast the dot pulses on a head, in Hz. |
-| **Colours** | | |
-| Colour Mode | Per Hand | One colour for both hands, one per hand, or separate beam and dot colours. |
-| Off Hand Colour | 20 ff 30 | The off hand's laser colour. |
-| Main Hand Dot | ff 20 10 | The main hand's dot colour, when Colour Mode is Beam Dot. |
-| Off Hand Dot | 20 ff 30 | The off hand's dot colour, when Colour Mode is Beam Dot. |
-| Cycle Colours | Off | The laser cycles through the colours. |
-| Dot Cycles Too | On | The dot cycles its colour with the beam. |
-| Cycle Speed | 60 (6 to 360) | How fast the colours cycle, in degrees of hue a second. |
-| Colour per Slot | Off | Each weapon slot gets its own laser colour. |
-| Slot 1 | ff 20 10 | The laser colour for slot 1. |
-| Slot 2 | ff 80 10 | The laser colour for slot 2. |
-| Slot 3 | ff e0 20 | The laser colour for slot 3. |
-| Slot 4 | 20 ff 30 | The laser colour for slot 4. |
-| Slot 5 | 20 e0 ff | The laser colour for slot 5. |
-| Slot 6 | 30 50 ff | The laser colour for slot 6. |
-| Slot 7 | c0 30 ff | The laser colour for slot 7. |
-| Slot 8 | ff 20 e0 | The laser colour for slot 8. |
-| Slot 9 | ff ff ff | The laser colour for slot 9. |
-| Slot 0 | ff 20 10 | The laser colour for slot 0. |
+| **Colors** | | |
+| Color Mode | Per Hand | One color for both hands, one per hand, or separate beam and dot colors. |
+| Off Hand Color | 20 ff 30 | The off hand's laser color. |
+| Main Hand Dot | ff 20 10 | The main hand's dot color, when Color Mode is Beam Dot. |
+| Off Hand Dot | 20 ff 30 | The off hand's dot color, when Color Mode is Beam Dot. |
+| Cycle Colors | Off | The laser cycles through the colors. |
+| Dot Cycles Too | On | The dot cycles its color with the beam. |
+| Cycle Speed | 60 (6 to 360) | How fast the colors cycle, in degrees of hue a second. |
+| Color per Slot | Off | Each weapon slot gets its own laser color. |
+| Slot 1 | ff 20 10 | The laser color for slot 1. |
+| Slot 2 | ff 80 10 | The laser color for slot 2. |
+| Slot 3 | ff e0 20 | The laser color for slot 3. |
+| Slot 4 | 20 ff 30 | The laser color for slot 4. |
+| Slot 5 | 20 e0 ff | The laser color for slot 5. |
+| Slot 6 | 30 50 ff | The laser color for slot 6. |
+| Slot 7 | c0 30 ff | The laser color for slot 7. |
+| Slot 8 | ff 20 e0 | The laser color for slot 8. |
+| Slot 9 | ff ff ff | The laser color for slot 9. |
+| Slot 0 | ff 20 10 | The laser color for slot 0. |
 | **Extras** | | |
 | Arc With Beam | On | The beam bends along the grenade arc as well as its dots. |
 | Spread Ring | Off | A ring at the dot shows where this gun's shots can land. |
-| Range Units | Metres | The range readout in metres, feet or map units. |
+| Range Units | Meters | The range readout in meters, feet or map units. |
 | Arc Dot Size | 1 (0.25 to 4) | The size of the arc's dots. |
 | Arc Brightness | 0.8 (0.1 to 1) | The brightness of the arc's dots. |
 | Ring Minimum Spread | 0.75 (0 to 5) | A spread tighter than this many degrees draws no ring. |
@@ -161,9 +162,10 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | RSQ Distance Grab | It asks `"laser.beam"` and, with its own setting on (`rsqdg_ls_yield`, default Off), hides its grab beam on a hand this mod's beam is on (Distance Grab's own code) |
 | RSQ VisualRewards | It asks `"muzzle.at"` of any service named ...MuzzleService (its own code) |
 | RSQ Gun Cards | Its watch check (`RSQGC_GCopyService` `"inspect"`) turns the lasers off, as the row above |
-| RSQ Score | Headshot Reaction asks Score first what a head is (`RS_ScoreService` `"head.at"`), so the colour follows what Score pays. Score's own head sensor (`RS_ScoreHeadSensor`) counts as its monster's head |
-| RSQ Gun Bonsai VR | Nothing: this mod no longer asks it anything (since 2026-11-25 it unlocks nothing); Target Lock, Colour on Target and Headshot Reaction are decided by their rows |
+| RSQ Score | Headshot Reaction asks Score first what a head is (`RS_ScoreService` `"head.at"`), so the color follows what Score pays. Score's own head sensor (`RS_ScoreHeadSensor`) counts as its monster's head |
+| RSQ Gun Bonsai VR | Nothing: this mod no longer asks it anything (since 2026-11-25 it unlocks nothing); Target Lock, Color on Target and Headshot Reaction are decided by their rows |
 | BD22 VR Reloaded 2.0 and later | While its muzzle handler (`RSQ_Muzzle`) runs, the dot is traced from that pack's own muzzle for the gun, 3.85 degrees left and 3.36 degrees up of the controller: the line its shots fly (Follow BD Shots, default On). Its off hand copies (RSQ_Off_ classes) are measured guns, so they have a beam |
+| BD22 VR Reloaded after 3.0.5.4 (its scope) | While its sniper rifle's or railgun's scope shows the view down the bore (asked by name: `RSQ_ScopeService` "scope.up" / "scope.fov"), the dot that hand draws is a small point 1/24 of the scope's field across, with no glow and no light, so the target shows through the glass (Laser in Scope, default Small Point; Hidden or As Usual). The beam is not seen in the scope either way |
 | Brutal Doom and XMVE monsters | Headshot Reaction uses Brutal Doom's own head rules: its head boxes (`HeadHitbox`, `HeadshotTargetBase`) and the head heights of its bloods |
 | WoS Reloaded, GNRC Reloaded (the weapon sets) | Each set's guns are named in this mod and draw the beam of the Brutal Doom gun they stand for; the WoS 1911 has a beam and muzzle of its own. Their knuckles and saws have none |
 | Critical Hits and Headshots (mk-crits) | For monsters that are not Brutal Doom's, with its headshots on (`csh_headshot_enabled`): a head is the top fifth of the monster, and never on Demon, Spectre, LostSoul, Cacodemon, Revenant, PainElemental, Arachnotron or SpiderMastermind |
@@ -191,7 +193,7 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 The full list is in **CREDITS.txt**.
 
 - **presidentkoopa:** the project, and the options carried over from his UZDXREMA laser (pointer and beam apart,
-  glow, colour pickers per hand, per slot, cycling, target and headshot reactions, infrared).
+  glow, color pickers per hand, per slot, cycling, target and headshot reactions, infrared).
 - **Laser Sight** by m8f (Alexander Kromm, github.com/mmaulwurff/laser-sight, GPLv3), the laser sight bundled with
   QuestZDoom: the inspiration. None of its code or sprites is used; with both loaded, this pack's laser wins and M8F's is held off.
 - **Brutal Doom** and **BD22 VR Reloaded:** the gun models the muzzles were measured from, and BD22 VR's shot line.

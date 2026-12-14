@@ -220,7 +220,7 @@ class RSQDG_Policy : StaticEventHandler
 		// (the owner, 10-29, "expanded pickup options": a switch now, rsqdg_bonuses, and the
 		// lowest pickup weight, so a +1 never steals the cone from a real item beside it)
 		Rule('HealthBonus', true, 'Bonuses', "a +1 health bonus", 0.3);
-		Rule('ArmorBonus',  true, 'Bonuses', "a +1 armour bonus", 0.3);
+		Rule('ArmorBonus',  true, 'Bonuses', "a +1 armor bonus", 0.3);
 
 		// -- the powerups: their own switch (Powerups, on by default) ----------
 		//
@@ -304,7 +304,7 @@ class RSQDG_Policy : StaticEventHandler
 
 		// Health and armour, the real ones -- the bonuses have their own rule above.
 		Rule('Health', true, 'Health', "a health item", 0.6);
-		Rule('Armor',  true, 'Armor', "armour", 0.6);
+		Rule('Armor',  true, 'Armor', "armor", 0.6);
 
 		// Keys. There are never many, reaching for one is always deliberate,
 		// and a keycard is small enough that something duller is easily nearer.

@@ -286,6 +286,33 @@ class RSQLS_Sight : EventHandler
 		if (!scoreLooked) { scoreLooked = true; scoreService = RSQLS_Lookup.Find("RS_ScoreService").Next(); }
 		return scoreService;
 	}
+	// A SCOPE ON THE GUN (2026-12-14, owner's playtest of Brutal Doom VR's sniper rifle: "in the scope itself all we see is
+	// the laser dot, which makes the scope worthless ... the laser and sniper rifle need to play well together"). Brutal
+	// Doom 22 VR Reloaded renders the view down the bore into the scope's glass (its RSQ_ScopeReal: a camera at the lens,
+	// 3x). The dot, its bloom and its light are world things, so that camera sees them -- and the dot is sized for the EYE
+	// (about 2 degrees with its halo at 1000 units, the bloom 1.8 times that, a red light round it): at 3x across a lens
+	// field of about 8 degrees the bloom alone covered some 40% of the picture. Asked by name (RSQ_ScopeService
+	// "scope.up" / "scope.fov", per hand); with it up the dot is drawn per Laser in Scope (rsqls_scope_dot): 1 a small
+	// point, 1/24 of the scope's field across, no bloom and no light (the point where the shot goes, a reticle), 2 hidden,
+	// 0 as usual. The beam is a HUD model, which a camera texture never draws: the scope does not see it.
+	// 0 when no scope is up on that hand (or Laser in Scope is As Usual, or nothing answers).
+	const SCOPE_DOT_DIV = 24.0;
+	private transient Service scopeService;
+	private transient bool scopeLooked;
+	private double ScopeFov(int h, PlayerInfo p)
+	{
+		if (RSQLS_Hand.Opt("rsqls_scope_dot", p, 1) == 0) return 0;
+		if (!scopeLooked) { scopeLooked = true; scopeService = RSQLS_Lookup.Find("RSQ_ScopeService").Next(); }
+		double fov = 0;
+		if (scopeService && scopeService.GetInt("scope.up", "", h) == 1) fov = max(0.0, scopeService.GetDouble("scope.fov", "", h));
+		// Debug Log: a line when a hand's scope comes up or goes down
+		if ((fov > 0) != scopeWas[h] && RSQLS_Hand.Flag("rsqls_debug", p, false))
+			Console.Printf("[RSQLS] SCOPE h%d t%d %s (field %.1f deg): the dot %s", h, level.maptime, fov > 0 ? "up" : "down", fov,
+				fov <= 0 ? "as usual" : (RSQLS_Hand.Opt("rsqls_scope_dot", p, 1) == 2 ? "hidden" : "a small point, no glow, no light"));
+		scopeWas[h] = fov > 0;
+		return fov;
+	}
+	private transient bool scopeWas[2];
 	// Debug Log: what each hand's dot was last reported on (a line on every change, and each second while it holds).
 	private Actor dbgOn[2];
 	private int dbgRule[2], dbgTic[2];
@@ -906,6 +933,9 @@ class RSQLS_Sight : EventHandler
 		double dotRange = RSQLS_Hand.Num("rsqls_dot_range", p, 0.0);
 		// DOT ONLY ON ENEMIES (owner 2026-11-06, BUGS_1.0 #38, off by default): the dot shows only on a live hostile monster
 		bool enemyOnly = RSQLS_Hand.Flag("rsqls_dot_enemy", p, false);
+		// LASER IN SCOPE (ScopeFov, above): 2 hides the dot while the scope's picture is up on this hand
+		double scopeFov = ScopeFov(h, p);
+		if (scopeFov > 0 && RSQLS_Hand.Opt("rsqls_scope_dot", p, 1) == 2) wantDot = false;
 		if (!wantDot || !hit || sky || (dotRange > 0 && dist > dotRange) || (enemyOnly && !hostile)) { HideSpot(h); Hide(ring[h]); return; }
 
 		let s = spot[h];
@@ -964,6 +994,9 @@ class RSQLS_Sight : EventHandler
 		// laser sight reads at roughly that), with a floor so it never shrinks to
 		// nothing up close.
 		double sc = RSQLS_Hand.Num("rsqls_spot_size", p, 1.0) * (0.03 + dist / 2000.0);
+		// IN A SCOPE: a point 1/24 of the scope's field across (the 64-pixel sprite's whole width), whatever the range
+		// (at 3x, about 0.35 degrees: 1000 units away 0.10 here against 0.53; the bright core is a sixth of that)
+		if (scopeFov > 0) sc = RSQLS_Hand.Num("rsqls_spot_size", p, 1.0) * max(dist, 1.0) * tan(scopeFov / SCOPE_DOT_DIV) / 64.0;
 		if (hostile && Lock(p))
 		{
 			// TARGET LOCK: it pulses on the target at the pulse rate, a quarter bigger at the default; Lock Tighten
@@ -990,6 +1023,7 @@ class RSQLS_Sight : EventHandler
 
 		// ---- the glow: off, a bloom, a real light, or both ----------------------
 		int gmode = RSQLS_Hand.Opt("rsqls_glow", p, 3);
+		if (scopeFov > 0) gmode = 0;   // in a scope: no bloom, no light (ScopeFov)
 		double gscale = clamp(RSQLS_Hand.Num("rsqls_glow_scale", p, 1.8), 1.1, 4.0) * (surf == 2 ? 1.5 : 1.0);
 		double gint = clamp(RSQLS_Hand.Num("rsqls_glow_int", p, 1.0), 0.1, 4.0);
 		let g = glow[h];

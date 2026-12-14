@@ -1,7 +1,15 @@
 // THE MIRROR (rsqtr_mirror): see yourself wearing the rig.
 //
 // You can look down at your hips, but never at your own shoulders or back. So a copy of you stands in front of you: the torso, every region's sphere, what
-// each region holds, and your two hands (small green spheres), moving as you move.
+// each region holds, and your two hands, moving as you move.
+//
+// HANDS, NOT SPHERES (2026-12-14, the owner's Tutorial notes 1 and 17: "show hands on the player mirror, not green spheres";
+// "with hands on it, it can show what each room expects of the player"): with Brutal Doom VR's FBX hand loaded (the
+// ghost hand's mesh, ghost.zs HAND_MD3), each hand in the mirror is that hand, posed where your controller is
+// (RSQTR_GhostHand.PoseAt on an unseen copy, mHandSrc) and then reflected whole (Reflect: the pose turned in the plane
+// and the mesh flipped, so the copy is the other hand, as a mirror shows it); the ghost hand's own move (Show Me, the
+// Tutorial's booths) is reflected into the mirror the same way while it plays. Without that mesh, and on the Wheel's
+// web view, the hands stay the small green spheres they were.
 //   rsqtr_mirror       0 off, 1 while moving the regions (the default), 2 always
 //   rsqtr_mirror_view  0 your front, as a mirror shows it (reach for your right shoulder
 //                        and the mirrored hand goes to the mirrored shoulder)
@@ -64,6 +72,48 @@ class RSQTR_MirrorView play
 	Actor mLit[LIT_N];
 	Vector3 litPt[LIT_N];
 	int litN, litHand;
+
+	// the hands as hands (2026-12-14): each hand's pose (unseen), its reflection, and the ghost hand's two reflected
+	RSQTR_GhostHand mHandSrc[2], mHandM[2], mDemoM[2];
+	int handMesh;              // 0 not looked yet, 1 the FBX hand is loaded, 2 it is not
+	const HAND_MIRROR_ALPHA = 0.85;
+
+	// a direction reflected in the mirror's plane (n is its normal, level)
+	Vector3 Refl(Vector3 v) { return (v.xy - n * (2 * (v.xy dot n)), v.z); }
+
+	// m made the mirror image of src (a posed hand): the front view reflects it whole, its forward and left reflected and
+	// the mesh flipped up and down (Scale.Y, which GZDoom applies to a model's height) so the frame stays a turn: a right
+	// hand shows as a left one. Its origin is reflected as it is, since the mesh's offset from it turns with it. The back
+	// view only carries it over (Map), as every other copy.
+	void Reflect(RSQTR_GhostHand m, Actor src, double alpha)
+	{
+		Vector3 F, L, U;
+		[F, L, U] = RSQTR_Fit.Basis(src.angle, src.pitch, src.roll);
+		double sy = src.Scale.Y;
+		if (!back)
+		{
+			F = Refl(F);
+			L = Refl(L);
+			sy = -sy;
+		}
+		m.angle = atan2(F.y, F.x);
+		m.pitch = -asin(clamp(F.z, -1.0, 1.0));
+		Vector3 F0, L0, U0;
+		[F0, L0, U0] = RSQTR_Fit.Basis(m.angle, m.pitch, 0);
+		m.roll = atan2(L dot U0, L dot L0);
+		m.Scale = (src.Scale.X, sy);
+		m.SetOrigin(Map(src.pos), true);
+		m.A_SetRenderStyle(alpha, STYLE_Translucent);
+		m.bINVISIBLE = false;
+		m.liveTo = level.maptime + 1;
+	}
+	// a mirror hand wears the FBX hand the first time (PoseAt does it), whatever pose it gets then
+	RSQTR_GhostHand MirrorHand(RSQTR_GhostHand m, PlayerPawn pmo)
+	{
+		if (!m) m = RSQTR_GhostHand(Actor.Spawn("RSQTR_GhostHand", head));
+		if (m && !m.worn) m.PoseAt(pmo.AttackPos, pmo.AttackAngle, pmo.AttackPitch, -pmo.AttackRoll, RSQTR_Body.LeftHanded(), (0, 0, 0));
+		return m;
+	}
 
 	Vector3 Map(Vector3 v)
 	{
@@ -173,8 +223,31 @@ class RSQTR_MirrorView play
 			mExtra[k] = Copy(mExtra[k], k < ns ? src[k] : null);
 			if (mExtra[k]) mExtra[k].special2 = MIRROR_MARK;    // a copy of another mod's class: ClearLocalMarks knows it by this
 		}
+		if (handMesh == 0)
+			handMesh = (Wads.CheckNumForFullName(RSQTR_Ghost.HAND_MD3) >= 0 && Wads.CheckNumForFullName(RSQTR_Ghost.HAND_PNG) >= 0) ? 1 : 2;
+		bool meshHands = handMesh == 1 && !web;
 		for (int h = 0; h < 2; h++)
 		{
+			if (meshHands)
+			{
+				// the hand, posed where the controller is (unseen: your own is there), then reflected; a lit hand (Show On
+				// My Body's hands) is drawn solid
+				bool lh = RSQTR_Body.LeftHanded();
+				if (!mHandSrc[h]) mHandSrc[h] = RSQTR_GhostHand(Actor.Spawn("RSQTR_GhostHand", head));
+				mHandM[h] = MirrorHand(mHandM[h], pmo);
+				let src = mHandSrc[h];
+				if (src && mHandM[h])
+				{
+					if (h == 0) src.PoseAt(pmo.AttackPos, pmo.AttackAngle, pmo.AttackPitch, -pmo.AttackRoll, lh, (0, 0, 0));
+					else src.PoseAt(pmo.OffhandPos, pmo.OffhandAngle, pmo.OffhandPitch, -pmo.OffhandRoll, !lh, (0, 0, 0));
+					src.bINVISIBLE = true;
+					src.liveTo = 0;
+					Reflect(mHandM[h], src, (litHand == 3 || litHand == h + 1) ? 1.0 : HAND_MIRROR_ALPHA);
+				}
+				if (mHand[h]) mHand[h].bINVISIBLE = true;
+				continue;
+			}
+			if (mHandM[h]) mHandM[h].bINVISIBLE = true;
 			if (!mHand[h]) mHand[h] = Actor.Spawn("RSQTR_Marker", head);
 			if (!mHand[h]) continue;
 			mHand[h].SetOrigin(Map(RSQTR_Body.Hand(pmo, h)), true);
@@ -184,6 +257,16 @@ class RSQTR_MirrorView play
 			mHand[h].frame = RSQTR_Rig.MarkerFrame(true, 1);
 			mHand[h].Alpha = 0.9;
 			mHand[h].bINVISIBLE = false;
+		}
+		// the ghost hand's move (Show Me, the Tutorial's booths), reflected while it plays
+		RSQTR_Ghost gh = rig ? rig.ghost : null;
+		for (int g = 0; g < 2; g++)
+		{
+			RSQTR_GhostHand gsrc = gh ? (g == 0 ? gh.hand : gh.offHand) : null;
+			bool playing = meshHands && gsrc && !gsrc.bDestroyed && !gsrc.bINVISIBLE && gsrc.liveTo >= level.maptime;
+			if (!playing) { if (mDemoM[g]) mDemoM[g].bINVISIBLE = true; continue; }
+			mDemoM[g] = MirrorHand(mDemoM[g], pmo);
+			if (mDemoM[g]) Reflect(mDemoM[g], gsrc, RSQTR_Ghost.HAND_ALPHA + 0.25);
 		}
 		for (int k = 0; k < LIT_N; k++)
 		{
@@ -209,7 +292,13 @@ class RSQTR_MirrorView play
 			if (mMark[r]) mMark[r].bINVISIBLE = true;
 			if (mIcon[r]) mIcon[r].bINVISIBLE = true;
 		}
-		for (int h = 0; h < 2; h++) if (mHand[h]) mHand[h].bINVISIBLE = true;
+		for (int h = 0; h < 2; h++)
+		{
+			if (mHand[h]) mHand[h].bINVISIBLE = true;
+			if (mHandM[h]) mHandM[h].bINVISIBLE = true;
+			if (mDemoM[h]) mDemoM[h].bINVISIBLE = true;
+			if (mHandSrc[h]) mHandSrc[h].bINVISIBLE = true;
+		}
 		for (int k = 0; k < NEXTRA; k++) if (mExtra[k]) mExtra[k].bINVISIBLE = true;
 		for (int k = 0; k < LIT_N; k++) if (mLit[k]) mLit[k].bINVISIBLE = true;
 	}
