@@ -14,8 +14,31 @@ class RSQCT_TrainAsk : StaticEventHandler
 	ui int mTics;
 	ui bool mDone;
 
+	// THE OFFERS COME AGAIN ONCE (owner 2026-12-14 09:21: the new Tutorial and RSQ Controls must be offered on the first load
+	// with them, also to a player who answered the old questions): rsqct_offer_gen (Controls/CVARINFO.txt, saved) below
+	// OFFER_GEN puts both questions back to "not asked" (the layout's to -1: asked, not told, his own buttons are kept
+	// unless he says Yes) and wakes the layout's screen, which had already stood down this session.
+	const OFFER_GEN = 2;
+	ui bool mGenSeen;
+
 	override void UiTick()
 	{
+		if (!mGenSeen)
+		{
+			mGenSeen = true;
+			let g = CVar.FindCVar("rsqct_offer_gen");
+			if (g && g.GetInt() < OFFER_GEN)
+			{
+				g.SetInt(OFFER_GEN);
+				let t = CVar.FindCVar(ASKED);
+				if (t) t.SetInt(0);
+				let l = CVar.FindCVar("rsqct_layout_asked");
+				if (l && l.GetInt() != 0) l.SetInt(-1);
+				let fr = RSQCT_FirstRun.Get();
+				if (fr) { fr.mDone = false; fr.mTics = 0; }
+				mDone = false; mTics = 0;
+			}
+		}
 		if (mDone) return;
 		let cv = CVar.FindCVar(ASKED);
 		if (!cv || cv.GetInt() != 0) { mDone = true; return; }
@@ -80,6 +103,22 @@ class OptionMenuItemRSQCTTutorial : OptionMenuItemSafeCommand
 	{
 		Super.Init(label, "map " .. RSQCT_Classes.MAPNAME);
 		return self;
+	}
+
+	// One press starts it (owner 2026-12-14 09:21: the row "does not change levels to anything": the engine's yes / no box
+	// stood between the press and the map, and a Quest stick closes that box unanswered). The command is run as the
+	// first-load question's Yes runs it, then every menu closes.
+	override bool Activate()
+	{
+		Menu.MenuSound("menu/choose");
+		Super.MenuEvent(Menu.MKEY_MBYes, false);
+		for (int i = 0; i < 16; i++)
+		{
+			let m = Menu.GetCurrentMenu();
+			if (!m) break;
+			m.Close();
+		}
+		return true;
 	}
 
 	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)

@@ -16,3 +16,5 @@ server noarchive bool rsqct_training_debug = false;
 // RSQ Controls, the Tutorial's first-load question (2026-12-12 phase 2, zscript/rsqct/trainask.zs): 1 once it has
 // been asked (PLAY THE TUTORIAL? yes or no); it is never asked again.
 user int rsqct_train_asked = 0;
+// The first-load offers' generation (trainask.zs OFFER_GEN): below it, the Tutorial and the layout are offered once more.
+user int rsqct_offer_gen = 0;

@@ -47,18 +47,18 @@ AddOptionMenu "RSQ_RSOptions"
 OptionMenu "RSQCT_FirstRun" protected
 {
 	Class "RSQCT_BigAsk"
-	Title "RSQOOPACONTROLS"
+	Title "RSQ CONTROLS"
 	StaticText " "
-	StaticText "Set every button to the series layout, RSQoopaControls,"
+	StaticText "Set every button to the series layout, RSQ Controls,"
 	StaticText "and turn natural crouch on (you crouch by crouching)?"
 	StaticText " "
 	StaticText "The layout: How To Play, its CONTROLS tab."
 	StaticText "Your own buttons are saved first: you can switch back to"
 	StaticText "your own controls in Options > Radiant Silvergun Options,"
-	StaticText "the Controls row (RSQoopaControls / My Own)."
+	StaticText "the Controls row (RSQ Controls / My Own)."
 	StaticText "Asked once; again only if the layout changes."
 	StaticText " "
-	RSQCTAnswer "Yes: use RSQoopaControls", 1
+	RSQCTAnswer "Yes: use RSQ Controls", 1
 	RSQCTAnswer "No: keep my buttons", 0
 }
 // ----------------------------------------------------------------------------------------------------
@@ -71,7 +71,7 @@ OptionMenu "RSQCT_TrainAsk" protected
 	Class "RSQCT_BigAsk"
 	Title "PLAY THE TUTORIAL?"
 	StaticText " "
-	StaticText "Fourteen rooms, one move each,"
+	StaticText "Fifteen rooms, one move each,"
 	StaticText "taught by the colored monsters."
 	StaticText " "
 	StaticText "Always there later: F1, the TUTORIAL tab,"

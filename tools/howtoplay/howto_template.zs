@@ -506,8 +506,8 @@ class @P@_HowToMenu : ListMenu
 		// menu as MKEY_MBYes (ui/menu/messagebox.zs: the box hands it to the menu that opened it), MenuEvent below
 		if (rKind[e] == 3)
 		{
-			mTrainAsked = true;
-			Menu.StartMessage(String.Format("%s%s%s\n\n%s", TEXTCOLOR_WHITE, TRAINING, TEXTCOLOR_NORMAL, StringTable.Localize("$SAFEMESSAGE")), 0);
+			// (2026-12-14: one press starts it; the yes / no box is gone: a Quest stick closes that box unanswered)
+			RunTraining();
 			return true;
 		}
 		let r = mRig;
@@ -1555,7 +1555,7 @@ class OptionMenuItem@P@HowToLink : OptionMenuItemSubmenu
 class OptionMenuItem@P@StdControls : OptionMenuItemSubmenu
 {
 	const LABEL = "Controls";
-	const OURS = "RSQoopaControls";
+	const OURS = "RSQ Controls";
 	const OWN = "My Own";
 	const SAVED = "rsqct_own_controls";
 	// 2026-12-12 code read: which set was last written, so the player's own save is never taken from an RSQoopaControls
