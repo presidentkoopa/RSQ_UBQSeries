@@ -15,6 +15,7 @@ sys.path.insert(0, REPO + '/weaponsets/rigws')
 import rig
 CTL = REPO + '/pk3/RSQ_Controls.pk3'
 names = ['VisualRewards', 'GlowInTheDark', 'Monsters', 'Score', 'Melee', 'DistanceGrab', 'Grenade', 'Grapple', 'SlowMo', 'TacticalRig', 'ShieldSaw', 'Saber', 'GunCards', 'Miniboss']
+if os.environ.get('WITH'): names = os.environ['WITH'].split(',') + names
 files = ([REPO + '/pk3/RSQ_%s.pk3' % n for n in names] if mode != 'alone' else []) + [CTL]
 import json
 RJ = json.load(open(REPO + '/tools/classroom/rooms.json'))
@@ -97,6 +98,35 @@ elif mode == 'floor':
     for hp in os.environ.get('HP', '39').split():
         S += ['echo MARK aim ' + hp, 'warp -90 %d' % (y11 + 70), 'wait 20', 'qz_rhand "0.2 1.3 -0.3 %s 0 0"' % hp, 'wait 10', 'netevent rsqgr_fire', 'wait 130']
     S += ['echo MARK after', 'wait 10', 'quit']
+elif mode == 'swat':
+    # SWAT A BULLET (RSQ Melee gloves.zs WorldHitscanPreFired): MONSTER TIERS' zombiemen shoot at you while the rig's
+    # empty right hand sweeps across your chest, back and forth, at swat speed
+    y14 = Y[14]
+    S += ['echo MARK swat', 'set rsqml_debug 1', 'warp 0 %d' % (y14 + 70), 'wait 60', 'warp 0 %d' % (y14 + int(os.environ.get('SY', '250'))), 'wait 20']
+    n = int(os.environ.get('SN', '6'))
+    for r in range(int(os.environ.get('SR', '50'))):
+        for j in list(range(n + 1)) + list(range(n - 1, 0, -1)):
+            S += ['qz_rhand "%.3f 1.2 -0.45 30 0 0"' % (0.4 - 0.8 * j / n), 'wait 1']
+    S += ['echo MARK after', 'wait 10', 'quit']
+elif mode == 'back':
+    # SEND IT BACK's bullets: the lock skipped by console, then the rig's fist sweeps across the chest through the count
+    y6 = Y[6]
+    S += ['echo MARK back', 'set rsqml_debug 1', 'warp 40 %d' % (y6 + 70), 'wait 60', 'warp 40 %d' % (y6 + 200), 'wait 20', 'netevent rsqct_class_core 6', 'wait 10']
+    for r in range(28):
+        for j in list(range(7)) + list(range(5, 0, -1)):
+            S += ['qz_rhand "%.3f 1.2 -0.45 30 0 0"' % ((0.4 - 0.8 * j / 6) if not os.environ.get('STILL') else 0.4), 'wait 1']
+    S += ['echo MARK after', 'wait 10', 'quit']
+elif mode == 'dive':
+    S += ['echo MARK slow', 'warp 0 %d' % (Y[12] + 70), 'wait 120', 'rsqsm_dodge', 'wait 60', 'echo MARK after', 'wait 10', 'quit']
+elif mode == 'smoke':
+    # SMOKE BREAK: Use at the chest pocket, Use at the lips, the off trigger with the Zippo at the tip, then the smoke
+    y17 = Y[17]
+    S += ['echo MARK smoke', 'set rsqtr_debug 1', 'warp 0 %d' % (y17 + 70), 'wait 120',
+          'echo MARK pocket', 'qz_rhand "-0.21 1.27 0.05 30 0 0"', 'wait 15', '+use', 'wait 4', '-use', 'wait 40',
+          'echo MARK lips', 'qz_rhand "0 1.47 -0.09 30 0 0"', 'wait 15', '+use', 'wait 4', '-use', 'wait 40']
+    for q in os.environ.get('ZP', '0 1.50 -0.20;0 1.52 -0.14;0 1.48 -0.25;0.03 1.53 -0.18').split(';'):
+        S += ['echo MARK zippo ' + q, 'qz_lhand "%s 30 0 0"' % q, 'wait 15', 'rig_key Shift down', 'wait 4', 'rig_key Shift up', 'wait 30']
+    S += ['wait 260', 'echo MARK after', 'wait 10', 'quit']
 elif mode == 'hands':
     # HANDS by real punches: the rig's right hand driven out and back at the teacher, as a headset's would be
     def punch(): return ['qz_rhand "0.2 1.3 -0.1 30 0 0"', 'wait 12'] + ['qz_rhand "0.2 1.3 %.3f 30 0 0"' % (-0.1 - 0.7 * i / 5) for i in range(1, 6) for _ in (0,)] 
@@ -121,7 +151,7 @@ else:
         y = Y[k]
         S += ['echo MARK room %d' % k, 'warp %d %d' % (100, y + 70), 'wait 120']
         S += ['netevent rsqct_class_open %d' % k, 'wait 90']
-    S += ['echo MARK exit', 'warp 0 %d' % (Y[15] + 512 + 16 + 100), 'wait 60', 'echo MARK after', 'wait 10', 'quit']
+    S += ['echo MARK exit', 'warp 0 %d' % (max(RJ[str(k)][0] + RJ[str(k)][1] for k in range(NRM)) + 16 + 100), 'wait 60', 'echo MARK after', 'wait 10', 'quit']
 t = rig.run('class_' + mode, files, '; '.join(S), secs=600)
 bad = [l for l in t.splitlines() if re.search(r'Script error|VM execution aborted|address zero|exception|Unknown (class|identifier|function|texture|flat)|Call to unknown|error:|could not continue|Fatal|warning', l, re.I)]
 print('problems:', len(bad))
