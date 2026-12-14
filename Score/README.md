@@ -264,6 +264,8 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill a roster monster | The row whose switch is Off gives nothing | Any row under Roster Tiers or Roster Bonuses: Off (default On) |
 | Kill with many bonuses of one family | That family's bonuses are scaled down to its cap | Efficiency, Style, Daring, Melee or Counterplay Cap above 0 (default 0: no cap) |
 
+<p align="center"><img src="../design/readme_art/mods/score_revive_fire.gif" alt="The revive fire: PSX Doom fire spiraling out from you when a Score life is spent" width="480"></p>
+
 <details><summary>The 171 named combos (one row each)</summary>
 
 A named combo is a row of the Combo Chain. Hit one monster with the steps in order, no more than 3 s apart; the last step must be the killing blow, and other moves may come between the steps. Only the best match is given on a kill. The steps are the code's own words: a tool (`saber.cut`, `gun.shotgun`), the start of one (`whip`, `grenade`, `gun`), or a group (`hands`: a punch, kick or glove; `melee`: any melee blow; `block`, `parry`, `return`, `throw`, `any`). `@slow` means the step landed in slow motion you started yourself; `+air` the monster was off the floor; `+pb` within 64 units; `+head` a head shot. A word after `|` names what the monster must be (`champ`, `armoured`, `legend.dormant`, `miniboss`, `Ghost`).
