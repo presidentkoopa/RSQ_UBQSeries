@@ -55,8 +55,8 @@ Fighting with your body in VR Doom. A hand that holds a fist punches when you sw
 | Turn on Boxing Gloves in the menu | The two boxing gloves are given and put on both hands at once (the main hand first, then the off hand). Your guns stay in your inventory. A map start or respawn with it on puts them in your inventory only (the glove asks for weapon slot 1) | Boxing Gloves: On (default Off) |
 | Turn on Slappers Only | At once the boxing gloves go on both hands and every weapon but the gloves, Doom's Fist, Brutal Doom's fists and BD22 VR's hands is put away. Weapon pickups vanish and a weapon given later is put away within 8 tics. Turned off, the weapons come back with the ammo you have now | Slappers Only: On (default Off) |
 | With the boxing gloves in the main hand (and nothing but a glove in the off hand), hold both hands at your face for 4 tics: within 0.35 m of your head across, from 0.25 m below to 0.15 m above your eyes | The Guard: a blow from within 55 degrees of where you face does 60%, pushes you back a step, with a flash, a tick and a buzz in both hands. A blow of 35 or more breaks it: full damage, and no Guard for 14 tics | Guard: On (default Off); Boxing Gloves or Slappers Only: On |
-| Swing a fist at 2.0 m/s or more through a monster's missile | The Hadouken, in place of the swat: it flies back at its shooter 1.15 times as fast and hits for 1.5 times its damage | Hadouken: On (default Off) |
-| Swing a fist at 2.0 m/s or more across the line of a monster's bullet, between it and you | The shot is cancelled and a round flies from your hand at the shooter for 1.5 times the shot's damage | Hadouken: On (default Off); Swat Bullets: On (default) |
+| Swing a fist at 2.0 m/s or more through a monster's missile | The Hadouken, in place of the swat: it flies back at its shooter 1.15 times as fast and hits for 1.5 times its damage | Hadouken: On (default) |
+| Swing a fist at 2.0 m/s or more across the line of a monster's bullet, between it and you | The shot is cancelled and a round flies from your hand at the shooter for 1.5 times the shot's damage | Hadouken: On (default); Swat Bullets: On (default) |
 | Land a punch | Heavy Hands: the monster is frozen 2 tics (4 for a punch at 4.5 m/s or more) with chicks and stars over its head, and knocked 1.25 times as far | Heavy Hands: On (default Off) |
 | Punch a monster so it meets a wall within 12 tics at 3 units a tic or more | Wall Splat: 10 to 20 damage by its speed, it bounces off, is frozen 5 tics and reels 15 | Wall Splat: On (default Off) |
 | With a fist in both hands (Melee's gloves, Doom's Fist, Brutal Doom's fists, or an empty hand), swing both hands down together to 0.60 m or more below your eyes (each 2.0 m/s or more downward, the slower one 3.0 m/s or more, within 120 ms of each other) | Ground Pound: every monster within 2.5 m takes 30 damage, is thrown out and up and staggered 15 tics. A thud, a ring along the floor, a shake, a buzz in both hands | Ground Pound: On (default Off) |
@@ -107,7 +107,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Headlock | On | Your off hand's grip holds a living monster. |
 | Human Shield | Off | A held monster stays held as long as you grip, turned away from you as a shield (a Gun Bonsai upgrade when it is loaded). |
 | Guard | Off | Both fists up at your face soak a blow from in front (a Gun Bonsai upgrade when it is loaded). |
-| Hadouken | Off | A punch knocks a monster's missile back at its shooter. |
+| Hadouken | On | A punch knocks a monster's missile back at its shooter. |
 | Wall Splat | Off | A monster punched into a wall slams into it (a Gun Bonsai upgrade when it is loaded). |
 | Heavy Hands | Off | A landed punch freezes the monster for a beat and knocks it further. |
 | Ground Pound | On | Both fists swung down together send a shockwave round you (a Gun Bonsai upgrade when it is loaded). |

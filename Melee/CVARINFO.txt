@@ -52,7 +52,7 @@ user bool    rsqml_barrel_word = true;     // Target Word: BOOM! over the monste
 // With RSQ Gun Bonsai VR loaded each is earned as its upgrade and these rows do nothing. Without it, each row plays its
 // move at the upgrade's level 1. Off by default (Options).
 nosave bool  rsqml_guard = false;       // both fists up at your face soak a blow from in front
-nosave bool  rsqml_hadouken = false;    // a punch knocks a monster's missile back at its shooter
+nosave bool  rsqml_hadouken = true;     // a punch knocks a monster's missile back at its shooter
 nosave bool  rsqml_wallsplat = false;   // a monster punched into a wall slams into it
 nosave bool  rsqml_heavyhands = false;  // a landed punch freezes the monster for a beat and knocks it further
 nosave bool  rsqml_guard_start = false; // with RSQ Gun Bonsai VR: Guard at level 1 before it is learned (owner, 11-02)
