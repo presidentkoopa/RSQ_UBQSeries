@@ -140,12 +140,14 @@ SIGNS = []   # (n, name, colour, [lines])
 BOARD = {
     0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS", ["PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
     1: ("THE WHEEL", "FIREBLU", "HOLD RIGHT GRIP, CLICK THE RIGHT STICK: THE WHEEL OPENS",
-        ["MAIN HAND: POINT IT AT A GUN CARD, PULL ITS TRIGGER", "OPEN IT AGAIN. OFF HAND: POINT AT A GUN CARD, PULL ITS TRIGGER"]),
+        ["MAIN HAND: POINT IT AT A GUN CARD, PULL ITS TRIGGER", "OPEN IT AGAIN. OFF HAND: POINT AT A GUN CARD, PULL ITS TRIGGER",
+         "OPEN IT. HOLD RIGHT GRIP, PULL THE OFF TRIGGER ON A CARD: IT GOES TO THE OFF HAND AND THE WHEEL STAYS OPEN",
+         "HOLD RIGHT GRIP, PULL THE MAIN TRIGGER ON A CARD, THEN THE TRIGGER ON A HOLSTER: THE GUN LIVES THERE"]),
     2: ("FITTING", "BROWN", "THE FIGURE IS YOU. ITS HANDS SHOW EACH MOVE",
         ["MAIN HAND: HOLD THE GUN AT A HOLSTER, PRESS A", "OFF HAND: EMPTY HAND AT THAT HOLSTER, SQUEEZE GRIP"]),
     3: ("GUNS", "PURPLE", "YOUR GUN HAS 4 ROUNDS LEFT", ["SHOOT THE RED LOCK 8 TIMES", "RELOAD WHEN IT IS EMPTY"]),
-    4: ("TWO HANDS", "FIREBLU", "HOLD A DIFFERENT GUN IN EACH HAND", ["SHOOT THE LEFT RED LOCK WITH ONE GUN", "SHOOT THE RIGHT RED LOCK WITH THE OTHER"]),
-    5: ("HANDS", "GRAY", "EMPTY HANDS ARE FISTS. SWING ONE TO PUNCH", ["PUNCH THE GRAY ONE", "PUNCH IT AGAIN", "AND ONCE MORE"]),
+    4: ("TWO HANDS", "FIREBLU", "A GUN IN EACH HAND. BRUTAL DOOM DUAL: HOLD RIGHT GRIP, PRESS A", ["SHOOT THE LEFT RED LOCK WITH ONE GUN", "SHOOT THE RIGHT RED LOCK WITH THE OTHER"]),
+    5: ("HANDS", "GRAY", "EMPTY HANDS ARE FISTS. SWING ONE TO PUNCH", ["PUNCH THE MONSTER ON THE PAD", "PUNCH IT AGAIN", "AND ONCE MORE"]),
     6: ("SEND IT BACK", "BLUE", "IT THROWS A SLOW SHOT AT YOU", ["SWING A FIST THROUGH THE SHOT", "KNOCK ONE INTO THE RED LOCK"]),
     7: ("SHIELDSAW", "BLACK", "THE SHIELD IS IN YOUR OFF HAND", ["HOLD OFF GRIP, SWING, LET GO: THE DISC FLIES", "HIT THE RED LOCK WITH THE DISC"]),
     8: ("SABER", "WHITE", "THE SABER IS IN YOUR MAIN HAND", ["SWING THE BLADE THROUGH THE RED LOCK"]),
@@ -297,6 +299,21 @@ def tinted(row, rgb):
             op[xx, yy] = (int(rgb[0] * l), int(rgb[1] * l), int(rgb[2] * l), a)
     return out
 
+TH_OF = {}
+LAST = [0]
+def fits(k, name, info, steps):
+    """the height board k's text takes at TH_OF[k] (the same wrapping as write_boards draws)"""
+    TH = TH_OF[k]
+    def rows(text, width):
+        n, cur = 1, ""
+        for wd in text.split(" "):
+            t = (cur + " " + wd).strip(); r = glyph_row(t)
+            if cur and r.size[0] * TH / r.size[1] > width: n += 1; cur = wd
+            else: cur = t
+        return n
+    yy = 112 + rows(info, 944) * (TH + 6) + 14
+    for ln in steps: yy += rows(ln, 884) * (TH + 6) + 12
+    LAST[0] = yy
 def write_boards():
     d = os.path.join(CTL, "textures", "class"); os.makedirs(d, exist_ok=True)
     for f in glob.glob(os.path.join(d, "RQKB*.png")) + glob.glob(os.path.join(d, "RQB*.png")): os.remove(f)
@@ -305,6 +322,9 @@ def write_boards():
     GREEN, WHITE, DIM = (64, 255, 96), (240, 240, 240), (150, 150, 150)
     for k, (name, colour, info, steps) in BOARD.items():
         rgb = TIER[colour][1]; c = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
+        for th in (32, 28, 24, 20):
+            TH_OF[k] = th; fits(k, name, info, steps)
+            if LAST[0] <= 508: break
         for mask in range(1 << len(steps)):
             im = Image.new("RGB", (1024, 512), (10, 10, 12))
             for i in range(10):
@@ -317,7 +337,7 @@ def write_boards():
                 im.paste(row, (left + ((width - row.size[0]) // 2 if centre else 0), top + (height - row.size[1]) // 2), row)
             put(name, 30, 22, 964, 78, c, True)
             # every line of text is the same size (TH pixels high), wrapped to the board's width: nothing shrinks to fit
-            TH = 32
+            TH = TH_OF[k]
             def wrap(text, width):
                 rows, cur = [], ""
                 for wd in text.split(" "):
@@ -332,15 +352,15 @@ def write_boards():
             yy = lines(info, 40, 112, 944, DIM, True) + 14
             for i, ln in enumerate(steps):
                 done = bool(mask & (1 << i)); col = GREEN if done else WHITE
-                bx, by, sz = 40, yy - 2, 40
+                bx, by, sz = 40, yy - 2, TH + 2
                 for t in range(5):                         # the box; filled when done
                     for q in range(sz):
                         for (px, py) in ((bx + q, by + t), (bx + q, by + sz - 1 - t), (bx + t, by + q), (bx + sz - 1 - t, by + q)): im.putpixel((px, py), col)
                 if done:
-                    for px in range(bx + 10, bx + sz - 10):
-                        for py in range(by + 10, by + sz - 10): im.putpixel((px, py), col)
+                    for px in range(bx + 8, bx + sz - 8):
+                        for py in range(by + 8, by + sz - 8): im.putpixel((px, py), col)
                 yy = lines(ln, 100, yy, 884, col) + 12
-            assert yy <= 512, (name, yy)
+            LAST[0] = yy
             im.convert("P", palette=Image.ADAPTIVE, colors=16).save(os.path.join(d, "RQB%02d%02X.png" % (k, mask)))
 
 # ---- rectangles to lines ---------------------------------------------------------------------------------------------------

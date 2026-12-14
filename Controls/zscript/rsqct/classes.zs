@@ -81,7 +81,7 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 1, 2, 2, 2, 2, 3, 2, 2, 1, 3, 2, 2, 2, 2, 3, 2 };
+	static const int NSTEP[] = { 1, 4, 2, 2, 2, 3, 2, 2, 1, 3, 2, 2, 2, 2, 3, 2 };
 	int stepsDone[NR];
 	void Step(int k, int bit)
 	{
@@ -262,7 +262,8 @@ class RSQCT_Classes : EventHandler
 	{
 		let t = teacher[k];
 		if (!t || t.bDestroyed) { teacher[k] = null; return; }
-		t.bFRIENDLY = true; t.bNEVERTARGET = true; t.bNOPAIN = true; t.bDONTTHRUST = true; t.bNOTAUTOAIMED = true;
+		// (RSQ Melee's fists never land on a friendly monster, core.zs: the teachers you must hit are nobody's friend)
+		t.bFRIENDLY = !(k == R_HANDS || k == R_SLOW); t.bNEVERTARGET = true; t.bNOPAIN = true; t.bDONTTHRUST = true; t.bNOTAUTOAIMED = true;
 		t.bNOINFIGHTING = true;
 		t.target = null; t.vel = (0, 0, 0);
 		if (t.health > 0) t.health = 100000;
@@ -548,7 +549,19 @@ class RSQCT_Classes : EventHandler
 		wheelTic = -1;
 		if (main) { Step(R_WHEEL, 0); React(teacher[R_WHEEL], "MAIN HAND", C_GOOD); if (!(stepsDone[R_WHEEL] & 2)) Say(R_WHEEL, "NOW YOUR OFF HAND"); }
 		if (off) { Step(R_WHEEL, 1); React(teacher[R_WHEEL], "OFF HAND", C_GOOD); if (!(stepsDone[R_WHEEL] & 1)) Say(R_WHEEL, "NOW YOUR MAIN HAND"); }
-		if (stepsDone[R_WHEEL] == 3) OpenRoom(R_WHEEL);
+		WheelDone();
+	}
+
+	// its secondary actions (RSQ Wheel's own "wr_alt" <hand>: alt fire on a card): the off hand's puts the gun in the off
+	// hand and leaves the ring up; the main hand's, then a trigger on a holster ring ("wr_webpick"), assigns the gun to
+	// that holster (with RSQ Tactical Rig; without it the board's fourth step is not asked)
+	bool wheelAltMain;
+	void WheelDone()
+	{
+		int need = There("RSQTR_RigService") ? 15 : 7;
+		if (!There("RSQTR_RigService")) stepsDone[R_WHEEL] |= 8;
+		if ((stepsDone[R_WHEEL] & need) == need) OpenRoom(R_WHEEL);
+		else if ((stepsDone[R_WHEEL] & 3) == 3) Say(R_WHEEL, (stepsDone[R_WHEEL] & 4) ? "GRIP + MAIN TRIGGER" : "GRIP + OFF TRIGGER");
 	}
 
 	// ---- 2 FITTING: Tactical Rig's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
@@ -1031,6 +1044,13 @@ class RSQCT_Classes : EventHandler
 		if (e.Name ~== "rsqmb_callin" && e.Args[0] == 1 && cur == R_BOSS && bossReal == 2) { BossCalled("the Start Fight card"); return; }
 		// FITTING: a holster by the main hand: the gun in it as the event came and as the last tic ended (the rig's own
 		// handler may have taken it already), confirmed by "rig.holster" in FitTick
+		if (e.Name ~== "wr_alt" && cur == R_WHEEL && !open[R_WHEEL])
+		{
+			if (e.Args[0] & 1) { Step(R_WHEEL, 2); WheelDone(); }
+			else wheelAltMain = true;
+			return;
+		}
+		if (e.Name ~== "wr_webpick" && cur == R_WHEEL && wheelAltMain && !open[R_WHEEL]) { wheelAltMain = false; Step(R_WHEEL, 3); WheelDone(); return; }
 		if ((e.Name == "wr_grab" || e.Name == "wr_webpick" || e.Name == "wr_drag") && cur == R_WHEEL) { wheelTic = level.maptime; wheelFrom = prevReady; wheelOffFrom = prevOff; return; }
 		if (e.Name == "rsqtr_holster" && cur == R_FIT && e.Player >= 0 && e.Player < MAXPLAYERS && players[e.Player].mo)
 		{
