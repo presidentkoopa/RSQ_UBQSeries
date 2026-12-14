@@ -3,12 +3,12 @@
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	Submenu "RSQ Looks Test", "RSQLT_Options"
+	Submenu "RSQ FX Lab: Enemies", "RSQLT_Options"
 }
 
 OptionMenu "RSQLT_Options"
 {
-	Title "RSQ LOOKS TEST"
+	Title "RSQ FX LAB: ENEMIES"
 	StaticText " "
 	// tip: Everything below at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight.
 	Option "Looks", "rsqlt_on", "OnOff"

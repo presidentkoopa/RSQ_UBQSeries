@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build pk3/RSQ_LooksTest.pk3 from this folder.
+"""Build pk3/RSQ_FXLab_Enemies.pk3 from this folder.
 
   shaders_src/common.glsl + shaders_src/<colour>.glsl  ->  shaders/rsqlt/<colour>.fp (one per tier, LT_BIT set)
   pk3/RSQ_BDXMTiers_<Colour>.pk3 file lists            ->  rsqlt/gldefs_<colour>.txt: a material block per painted
@@ -15,7 +15,7 @@ import os, sys, zipfile, zlib, struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, 'pk3', 'RSQ_LooksTest.pk3')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, 'pk3', 'RSQ_FXLab_Enemies.pk3')
 
 # the colour ladder 2..13 (RSQ Monsters RS_BDArt.COLOUR); bit = ladder tier - 2
 TIERS = ['green', 'blue', 'purple', 'cyan', 'brown', 'yellow', 'fireblu', 'gray', 'red', 'abyss', 'black', 'white']

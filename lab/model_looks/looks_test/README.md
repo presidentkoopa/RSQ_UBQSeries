@@ -1,4 +1,4 @@
-# RSQ Looks Test (`pk3/RSQ_LooksTest.pk3`)
+# RSQ FX Lab: Enemies (was RSQ Looks Test) (`pk3/RSQ_FXLab_Enemies.pk3`)
 
 A test pack for two ideas from `lab/model_looks/ideas/IDEAS.md`: **#1 Hit flash** and **#8 A shader per tier**. Shipped
 mods are not changed. Build: `python3 build.py`.
@@ -8,7 +8,7 @@ mods are not changed. Build: `python3 build.py`.
 Load it **last**, after the series pk3s, RSQ Monsters and the twelve `RSQ_BDXMTiers_<Color>.pk3` packs:
 
 ```
-Brutal Doom 22, BD22 VR Reloaded, ...the RSQ series..., RSQ_Monsters.pk3, RSQ_BDXMTiers_*.pk3 (all twelve), RSQ_LooksTest.pk3
+Brutal Doom 22, BD22 VR Reloaded, ...the RSQ series..., RSQ_Monsters.pk3, RSQ_BDXMTiers_*.pk3 (all twelve), RSQ_FXLab_Enemies.pk3
 ```
 
 The tier looks point at the painted frames inside the tier packs. A tier pack that is not loaded gives a console line per
