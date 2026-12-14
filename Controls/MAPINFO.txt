@@ -14,4 +14,7 @@ map RSQCLASS "Tutorial"
 	sky1 = "SKY1"
 	nointermission
 	noautosavehint
+	// (owner 2026-12-14 16:08: "this map needs to always allow jumping"): whatever the game's settings say
+	allowjump
+	allowcrouch
 }
