@@ -34,8 +34,8 @@ def rows(press=None,dbl=None,mod=None):
 # ---------------------------------------------------------------- look
 H=860; IT=96; IH=600   # the canvas's height; the controllers' pictures' top and height
 BG=(14,11,20); LINE=(214,162,48)
-# the controllers: Meta's own pictures (owner 2026-12-14), design/readme_art/touch_official.py, the same as How To Play's
-# CONTROLS tab (tools/howtoplay/gen_howtoplay.py). (c) Meta (Oculus), under Meta's image terms
+# the controllers: Meta's own pictures (owner 2026-12-14), design/readme_art/touch_official.py (README only: How To
+# Play's CONTROLS tab is its two tables again, owner 2026-12-14 15:35). (c) Meta (Oculus), under Meta's image terms
 # (design/readme_art/touch/ATTRIBUTION_META.txt); credited in the README's credits. Scaled, never redrawn.
 sys.path.insert(0,REPO+'/design/readme_art'); import touch_official as TO
 IK=IH/TO.SIZE[1]; IW=round(TO.SIZE[0]*IK)

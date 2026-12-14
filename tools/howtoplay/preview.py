@@ -6,8 +6,8 @@
     python3 tools/howtoplay/preview.py --iwad /path/doom2.wad   the sprites from that IWAD (default: Freedoom 2)
 
 Every number comes from the code: the layout constants and the figure's chips from tools/howtoplay/howto_template.zs,
-the rows, the controller picture's words and parts, the body's MOVES and the section pictures from RSQ Controls'
-generated howto_data.zs (Controls/zscript/rsqct) and graphics/RSQCTTL.png / RSQCTTR.png (Meta's controllers), the letters from RSQ Score's own fonts
+the rows, the CONTROLS tab's two tables, the body's MOVES and the section pictures from RSQ Controls'
+generated howto_data.zs (Controls/zscript/rsqct), the letters from RSQ Score's own fonts
 (RSSCFON / RSSCFN2, FON2) and Visual Rewards' (RSQVRBF1), the colours from Score's TEXTCOLO and RSQ Monsters' TRNSLATE.
 It follows the page's Drawer step by step. The game's sprites come from an IWAD read here (never copied into the repo
 or a pk3; the pictures in design/howtoplay_preview are made with it). Assumed for the pictures: every series mod loaded,
@@ -407,7 +407,7 @@ VRFONT = Fon2(os.path.join(HUB, "VisualRewards", "pk3", "RSQVRBF1.fon2"))
 
 
 # ---------------------------------------------------------------------------------------------------- the Drawer
-def draw(T, R, stops, stop, sel, handed=False, view=0):
+def draw(T, R, stops, stop, sel, handed=False):
     P = Page()
     VW, VH = C["VW"], C["VH"]
     LISTX, LISTW, DX, ROWH, LS, TS, TSMIN = C["LISTX"], C["LISTW"], C["DX"], C["ROWH"], C["LS"], C["TS"], C["TSMIN"]
@@ -494,7 +494,7 @@ def draw(T, R, stops, stop, sel, handed=False, view=0):
         P.box(0x404040, 1.0, x, y, 5, bh); P.box(0xC0C0C0, 1.0, x, tyb, 5, th)
 
     if T[ct].get("ctl"):
-        draw_controls(P, handed, view)
+        draw_controls(P, handed)
     elif not body:
         if nsec > 1:
             f0 = [i for i, s in enumerate(stops) if s[0] == ct][0]
@@ -576,7 +576,7 @@ def draw(T, R, stops, stop, sel, handed=False, view=0):
     play = bool(shown) and R[shown[sel]]["kind"] == 3
     hint = ("LEFT/RIGHT: TAB     SELECT: PLAY     BACK: CLOSE" if play
             else "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     SELECT: SHOW     BACK: CLOSE" if show
-            else ("UP/DOWN: PRESS, GRIP, 2X     LEFT/RIGHT: TAB     BACK: CLOSE" if T[ct].get("ctl") else "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     BACK: CLOSE"))
+            else ("LEFT/RIGHT: TAB     BACK: CLOSE" if T[ct].get("ctl") else "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     BACK: CLOSE"))
     P.txt(SMALL, "RSScore_White", (VW - SMALL.width(hint) * 1.1) / 2, VH - 22, hint, 1.1, 0.75)
     return P.im
 
@@ -696,80 +696,44 @@ def draw_art(P, sec, x, y, w, h):
             P.txt(SMALL, "RSScore_White", x + cw * (i + 0.5) - SMALL.width(words[i]) * wk / 2, foot + 5, words[i], wk, 0.85)
 
 
-# the CONTROLS tab, as DrawControls / CtlSide draw it
-PADS = {s: os.path.join(HUB, gen.PAD_PNGS[s]) for s in "LR"}
+# the CONTROLS tab, as DrawControls / CtlPanel draw it
+CTLX = arr("CTLX", int)
 
 
-def draw_controls(P, handed, view):
-    VW, LISTX, PANELB = C["VW"], C["LISTX"], C["PANELB"]
+def draw_controls(P, handed):
+    VW, LISTX = C["VW"], C["LISTX"]
     t = data_text()
-    pw0, ph0 = int_const(t, "PAD_W"), int_const(t, "PAD_H")
-    AX = {s: int_array(t, "PAD%s_AX" % s) for s in "LR"}
-    AY = {s: int_array(t, "PAD%s_AY" % s) for s in "LR"}
-    calls = str_array(t, "CTL_CALL")
+    off, main = str_array(t, "CTL_OFF"), str_array(t, "CTL_MAIN")
     notes = [unz(re.search(r'const %s = "((?:[^"\\]|\\.)*)";' % n, t).group(1)) for n in ("CTL_NOTE", "CTL_NOTE2")]
-    CTLY, STRIPH, NV = C["CTLY"], C["CTLSTRIPH"], int(C["CTLVIEWS"])
-    sw = (VW - 2 * LISTX) / NV
-    names = ["PRESS", "LEFT GRIP + PRESS" if handed else "RIGHT GRIP + PRESS", "DOUBLE PRESS"]
-    for v in range(NV):
-        sx = LISTX + v * sw
-        on = v == view
-        if on:
-            P.box(0x606060, 0.6, sx + 2, CTLY, sw - 4, STRIPH); P.box(0xFFFFFF, 0.8, sx + 2, CTLY + STRIPH - 2, sw - 4, 2)
-        else:
-            P.box(0x303030, 0.6, sx + 2, CTLY, sw - 4, STRIPH)
-        kk = min(1.1, (sw - 10) / max(1, SMALL.width(names[v])))
-        P.txt(SMALL, "RSScore_Gold" if on else "RSScore_White", sx + (sw - SMALL.width(names[v]) * kk) / 2, CTLY + STRIPH / 2 - SMALL.h * kk / 2, names[v], kk, 1.0 if on else 0.55)
-    P.box(0x202020, 0.7, LISTX, CTLY + STRIPH + 4, VW - 2 * LISTX, PANELB - CTLY - STRIPH - 4)
-    PADY, PADVH, PADLX, PADRX = C["PADY"], C["PADVH"], C["PADLX"], C["PADRX"]
-    kv = PADVH / ph0
-    pw = pw0 * kv
-    for s, x0 in (("L", PADLX), ("R", PADRX)):
-        pad = Image.open(PADS[s]).convert("RGBa").resize((round(pw * S), round(PADVH * S)), Image.LANCZOS).convert("RGBA")
-        P.im.paste(pad, (round(x0 * S), round(PADY * S)), pad)
 
-    def part(left, p):
-        s = "L" if left else "R"
-        return (PADLX if left else PADRX) + AX[s][p] * kv, PADY + AY[s][p] * kv
-    LR, RL, CW = C["CALLLR"], C["CALLRL"], C["CALLW"]
-    TOP, BOT, NH, LH, GAP = C["CALLTOP"], C["CALLBOT"], C["CALLNAMEH"], C["CALLLINEH"], C["CALLGAP"]
+    def colw(c):
+        return CTLX[c + 1] - CTLX[c] if c < 3 else C["CTLRIGHT"] - CTLX[c]
 
-    def text(col, left, y, s, k):
-        tw = min(CW, SMALL.width(s) * k)
-        P.fit(SMALL, col, LR - tw if left else RL, y, CW, s, k, 0.6)
-    for left in (True, False):
-        is_main = handed if left else not handed
-        hand = "MAIN" if is_main else "OFF"
-        title = "LEFT CONTROLLER" if left else "RIGHT CONTROLLER"
-        tw = SMALL.width(title) * 1.1
-        P.txt(SMALL, "RSScore_Efficiency", LR - tw if left else RL, TOP - 14, title, 1.1)
-        items = []
-        for c in calls:
-            f = c.split("|")
-            if f[0] != hand or int(f[1]) != view:
-                continue
-            ln = f[4].split("~")
-            p = int(f[2])
-            ax, ay = part(left, p)
-            items.append([ay - NH / 2, NH + len(ln) * LH, phys(f[3], handed), ln, p])
-        prev = TOP - GAP
-        for it in items:
-            it[0] = max(it[0], prev + GAP); prev = it[0] + it[1]
-        limit = BOT
-        for it in reversed(items):
-            it[0] = min(it[0], limit - it[1]); limit = it[0] - GAP
-        for y, hh, nm, ln, p in items:
-            ax, ay = part(left, p)
-            lx = LR + 4 if left else RL - 4
-            P.dr.line([(lx * S, (y + SMALL.h / 2) * S), (ax * S, ay * S)], fill=(214, 162, 48), width=2)
-            P.box(0xD6A230, 1.0, ax - 2, ay - 2, 4, 4)
-            text("RSScore_Style", left, y, nm, 1.0)
-            for k, l in enumerate(ln):
-                text("RSScore_White", left, y + NH + k * LH, l, 1.1)
-    nk, w = 0.85, VW - 2 * LISTX
-    ny = BOT + 4
-    P.fit(SMALL, "RSScore_Gold", LISTX + max(0, (w - SMALL.width(notes[0]) * nk) / 2), ny, w, notes[0], nk, 0.6)
-    P.fit(SMALL, "RSScore_White", LISTX + max(0, (w - SMALL.width(notes[1]) * nk) / 2), ny + SMALL.h * nk + 3, w, notes[1], nk, 0.6, 0.8)
+    def panel(title, rows, y):
+        w = VW - 2 * LISTX
+        h = C["CTLHEAD"] + len(rows) * C["CTLROWH"] + 4
+        P.box(0x202020, 0.7, LISTX, y, w, h)
+        P.box(0x806020, 1.0, LISTX, y, w, 1)
+        P.txt(SMALL, "RSScore_Efficiency", LISTX + (w - SMALL.width(title) * 1.2) / 2, y + 4, title, 1.2)
+        heads = ["BUTTON", "PRESS", "DOUBLE PRESS", "LEFT GRIP + PRESS" if handed else "RIGHT GRIP + PRESS"]
+        for c in range(4):
+            P.fit(SMALL, "RSScore_Gold", CTLX[c], y + 17, colw(c) - 6, heads[c], 1.0, 0.6)
+        for i, line in enumerate(rows):
+            f = (line.split("|") + ["-"] * 4)[:4]
+            ry = y + C["CTLHEAD"] + i * C["CTLROWH"]
+            if i % 2 == 0:
+                P.box(0x303030, 0.7, LISTX + 4, ry - 2, w - 8, C["CTLROWH"])
+            for c in range(4):
+                v = phys(f[0], handed) if c == 0 else f[c]
+                P.fit(SMALL, "RSScore_Style" if c == 0 else "RSScore_White", CTLX[c], ry, colw(c) - 6, v, 1.0, 0.6,
+                      0.35 if (c > 0 and v == "-") else 1.0)
+        return y + h
+    y = C["CTLY"]
+    y = panel("LEFT CONTROLLER", main if handed else off, y) + C["CTLGAP"]
+    y = panel("RIGHT CONTROLLER", off if handed else main, y)
+    nk, w = 0.9, VW - 2 * LISTX
+    P.fit(SMALL, "RSScore_Gold", LISTX + max(0, (w - SMALL.width(notes[0]) * nk) / 2), y + 4, w, notes[0], nk, 0.6)
+    P.fit(SMALL, "RSScore_White", LISTX + max(0, (w - SMALL.width(notes[1]) * nk) / 2), y + 4 + SMALL.h * nk + 4, w, notes[1], nk, 0.6, 0.8)
 
 
 def main():
@@ -791,15 +755,13 @@ def main():
         shown = [i for i, r in enumerate(R) if r["tab"] == ct and r["sec"] == sec]
         return [n for n, i in enumerate(shown) if R[i]["kind"] == kind and R[i]["label"].startswith(label_start)][0]
     shots = [
-        ("f1_controls_press.png", stop_of("CONTROLS"), None, 0, False),
-        ("f1_controls_grip.png", stop_of("CONTROLS"), None, 1, False),
-        ("f1_controls_double.png", stop_of("CONTROLS"), None, 2, False),
-        ("f1_controls_press_lefthanded.png", stop_of("CONTROLS"), None, 0, True),
+        ("howtoplay_controls_tab.png", stop_of("CONTROLS"), None, 0, False),
+        ("howtoplay_controls_tab_lefthanded.png", stop_of("CONTROLS"), None, 0, True),
         ("f1_body_moves_jump.png", stop_of("BODY", "MOVES"), "JUMP", 0, False),
         ("f1_body_right_shoulder.png", stop_of("BODY", "RSH"), "GUN INTO A HOLSTER", 0, False),
         ("f1_hands_holsters.png", stop_of("HANDS", "HOLSTERS"), "GUN INTO A HOLSTER", 0, False),
         ("f1_hands_grab.png", stop_of("HANDS", "GRAB"), "PALM OUT", 0, False),
-        ("f1_hands_wheel.png", stop_of("HANDS", "THE WHEEL"), "FOREARM", 0, False),
+        ("f1_hands_wheel.png", stop_of("HANDS", "THE WHEEL"), "GRIP + STICK CLICK", 0, False),
         ("f1_hands_saber.png", stop_of("HANDS", "SABER"), "SWING THE BLADE", 0, False),
         ("f1_hands_whip.png", stop_of("HANDS", "WHIP"), "SWING WIDE", 0, False),
         ("f1_hands_grapple.png", stop_of("HANDS", "GRAPPLE"), "FIRE THE HOOK", 0, False),
@@ -813,7 +775,7 @@ def main():
     for name, st, lab, kind, handed in shots:
         if lab is None:
             TT, RR, SS = build(handed) if handed else (T, R, stops)
-            im = draw(TT, RR, SS, st, 0, handed=handed, view=kind)
+            im = draw(TT, RR, SS, st, 0, handed=handed)
         else:
             im = draw(T, R, stops, st, sel_of(st, lab, kind))
         im.save(os.path.join(OUT, name))

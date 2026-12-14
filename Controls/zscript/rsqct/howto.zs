@@ -78,7 +78,7 @@ class RSQCT_HowToService : Service
 
 class RSQCT_HowToMenu : ListMenu
 {
-	const PAGEVERSION = 4;   // 3: one copy, in RSQ Controls, with the CONTROLS tab. 4 (2026-12-13): the controller picture, the body's MOVES, the moves' pictures. Raise when the page changes: a newer copy in another pk3 then takes over (above). Not "VERSION": a ZScript keyword (does not compile)
+	const PAGEVERSION = 5;   // 3: one copy, in RSQ Controls, with the CONTROLS tab. 4 (2026-12-13): the controller picture, the body's MOVES, the moves' pictures. 5 (2026-12-14): CONTROLS back to its two tables. Raise when the page changes: a newer copy in another pk3 then takes over (above). Not "VERSION": a ZScript keyword (does not compile)
 
 	const VW = 640;
 	const VH = 400;
@@ -98,24 +98,14 @@ class RSQCT_HowToMenu : ListMenu
 	const BODYROWH = 22;     // the body tab's list
 	const BODYROWS = 4;
 	const PANELB = 376;      // the panels' foot
-	// the CONTROLS tab (2026-12-13, owner: "we have access to quest control diagrams"): the two Touch controllers as Meta
-	// draws them (2026-12-14: graphics/RSQCTTL.png and RSQCTTR.png) with each button's words beside them, one view at a
-	// time (CTLVIEWS: press, grip + press, double press; Up / Down or the strip)
-	const CTLY = 94;         // the view strip
-	const CTLSTRIPH = 18;
-	const CTLVIEWS = 3;
-	const PADY = 142;        // the pictures' top and height (Meta's pictures are wider than they are tall: 140 wide)
-	const PADVH = 174;
-	const PADLX = 179;       // the left picture's left edge; the right one's
-	const PADRX = 321;
-	const CALLLR = 174;      // the left words' right edge, the right words' left edge, their width
-	const CALLRL = 466;
-	const CALLW = 158;
-	const CALLTOP = 134;     // the words' column, under its title (LEFT / RIGHT CONTROLLER), down to CALLBOT
-	const CALLBOT = 350;
-	const CALLNAMEH = 10;    // a part's name line and each of its word lines
-	const CALLLINEH = 10;
-	const CALLGAP = 5;
+	// the CONTROLS tab: two panels, one under the other; four columns (their left edges); rows CTLROWH apart (owner
+	// 2026-12-14 15:35: the column layout back, in place of the controller pictures of 2026-12-13)
+	const CTLY = 94;
+	const CTLHEAD = 30;      // a panel's title and column heads, above its first row
+	const CTLROWH = 12;
+	const CTLGAP = 6;
+	static const int CTLX[] = { 24, 142, 292, 452 };
+	const CTLRIGHT = 616;    // the last column's right edge
 	// the BODY tab's MOVES (2026-12-13): the loaded game's own player sprite, live (no IWAD pixels in the pk3)
 	const MOVESSEC = "MOVES";   // not "MOVES": names ignore case, and DrawBody has a "moves"
 	const MOVESCHIPX = 56;   // its chip on the figure, above L SHOULDER
@@ -170,7 +160,6 @@ class RSQCT_HowToMenu : ListMenu
 	bool mHanded;            // left-handed: the main hand is the left one
 	bool mChecked;           // the version hand-over looked at
 	Service mRig;            // RSQ Tactical Rig's RSQTR_RigService, if it is loaded
-	int mCtlView;            // the CONTROLS tab's view: 0 press, 1 grip + press, 2 double press
 
 	Font fBig, fSmall;
 	double s, ox, oy;
@@ -454,12 +443,6 @@ class RSQCT_HowToMenu : ListMenu
 		MenuSound("menu/change");
 	}
 
-	void SetCtlView(int v)
-	{
-		mCtlView = (v + CTLVIEWS) % CTLVIEWS;
-		MenuSound("menu/cursor");
-	}
-
 	// the first stop of tab t
 	void SetTab(int t)
 	{
@@ -553,12 +536,6 @@ class RSQCT_HowToMenu : ListMenu
 
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
-		// the CONTROLS tab: Up / Down change its view (press, grip + press, double press)
-		if (CurTab() >= 0 && CurTab() == mControls && (mkey == MKEY_Up || mkey == MKEY_Down))
-		{
-			SetCtlView(mCtlView + (mkey == MKEY_Down ? 1 : -1));
-			return true;
-		}
 		switch (mkey)
 		{
 		case MKEY_Up:       Move(-1, true); return true;
@@ -628,16 +605,6 @@ class RSQCT_HowToMenu : ListMenu
 			return true;
 		}
 		int ct = CurTab();
-		// the CONTROLS tab's view strip
-		if (ct == mControls)
-		{
-			if (y >= CTLY && y < CTLY + CTLSTRIPH && x >= LISTX && x < VW - LISTX)
-			{
-				int v = clamp(int((x - LISTX) / ((VW - 2 * LISTX) / double(CTLVIEWS))), 0, CTLVIEWS - 1);
-				if (v != mCtlView) SetCtlView(v);
-			}
-			return true;
-		}
 		// the body's MOVES: its chip (on the places' figure), its pictures (on its own)
 		if (ct == mBody && x >= LISTX && x < LISTX + LISTW && y >= 94 && y < PANELB)
 		{
@@ -867,138 +834,71 @@ class RSQCT_HowToMenu : ListMenu
 		bool playRow = mShown.Size() > 0 && rKind[mShown[mSel]] == 3;
 		String hint = playRow ? "LEFT/RIGHT: TAB     SELECT: PLAY     BACK: CLOSE"
 			: show ? "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     SELECT: SHOW     BACK: CLOSE"
-			: (ct >= 0 && ct == mControls ? "UP/DOWN: PRESS, GRIP, 2X     LEFT/RIGHT: TAB     BACK: CLOSE" : "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     BACK: CLOSE");
+			: (ct >= 0 && ct == mControls ? "LEFT/RIGHT: TAB     BACK: CLOSE" : "UP/DOWN: CHOOSE     LEFT/RIGHT: TAB     BACK: CLOSE");
 		Txt(fSmall, white, (VW - fSmall.StringWidth(hint) * 1.1) / 2, VH - 22, hint, 1.1, 0.75);
 
 		Super.Drawer();
 	}
 
-	// THE CONTROLS TAB (owner 2026-12-13: "we have access to quest control diagrams"; it was RSQoopaControls' two tables,
-	// owner 2026-11-27 11:33): the two Touch controllers as Meta draws them (owner 2026-12-14; graphics/RSQCTTL.png and
-	// RSQCTTR.png, scaled from design/readme_art/touch/ by tools/howtoplay/gen_howtoplay.py, the same pictures as the
-	// front page's; their buttons carry their own letters),
-	// each button's words beside its controller with a line to the button, one view at a time: PRESS, RIGHT GRIP + PRESS,
-	// DOUBLE PRESS (Up / Down, or the strip). The words are GENERATED from the ini in the picture's own words
-	// (RSQCT_HowToData.CTL_CALL), drawn in the game's font so they stay sharp; a button with nothing in a view is left out.
+	// THE CONTROLS TAB (owner 2026-11-27 11:33; back again 2026-12-14 15:35, in place of the controller pictures of
+	// 2026-12-13): RSQoopaControls as design/readme_art/screens/keys_buttons.png draws it, two panels, BUTTON / PRESS /
+	// DOUBLE PRESS / RIGHT GRIP + PRESS, a dash where nothing is; the rows GENERATED from the ini in the picture's own
+	// words (RSQCT_HowToData.CTL_OFF / CTL_MAIN), the note under them too.
 	// LEFT-HANDED (vr_control_scheme 10 or more, as mHanded): QuestZDoom swaps the hands. It hands HandleInput_Default the
 	// LEFT controller as the dominant one with X / Y as its two buttons, and the right one as the off hand with A / B
 	// (questzdoom a85c819 Projects/Android/jni/QzDoom/QzDoom_OpenXR.cpp:397-416); the dominant grip is the modifier
 	// (VrInputDefault.cpp:51-55) and the key names follow the role, not the controller (VrInputDefault.cpp:338-484). So the
-	// left controller carries the main hand's words, X / Y stand where A / B stood (and the other way round), and the
-	// modifier is the left grip. The letters on the buttons are the controllers' own and never move.
+	// panel that says LEFT CONTROLLER shows the main hand's rows, X / Y stand where A / B stood (and the other way round),
+	// and the modifier column is the left grip.
 	void DrawControls(int white, int gold)
 	{
-		// the view strip
-		double sw = (VW - 2 * LISTX) / double(CTLVIEWS);
-		for (int v = 0; v < CTLVIEWS; v++)
-		{
-			double sx = LISTX + v * sw;
-			bool on = v == mCtlView;
-			if (on) { Box(0x606060, 0.6, sx + 2, CTLY, sw - 4, CTLSTRIPH); Box(0xFFFFFF, 0.8, sx + 2, CTLY + CTLSTRIPH - 2, sw - 4, 2); }
-			else    Box(0x303030, 0.6, sx + 2, CTLY, sw - 4, CTLSTRIPH);
-			String nm = CtlViewName(v);
-			double kk = min(1.1, (sw - 10) / max(1, fSmall.StringWidth(nm)));
-			Txt(fSmall, on ? gold : white, sx + (sw - fSmall.StringWidth(nm) * kk) / 2, CTLY + CTLSTRIPH / 2 - fSmall.GetHeight() * kk / 2, nm, kk, on ? 1.0 : 0.55);
-		}
-		Box(0x202020, 0.7, LISTX, CTLY + CTLSTRIPH + 4, VW - 2 * LISTX, PANELB - CTLY - CTLSTRIPH - 4);
-
-		// the controllers
-		double kv = PADVH / double(RSQCT_HowToData.PAD_H);
-		double pw = RSQCT_HowToData.PAD_W * kv;
-		TextureID padL = TexMan.CheckForTexture("RSQCTTL", TexMan.Type_Any);
-		TextureID padR = TexMan.CheckForTexture("RSQCTTR", TexMan.Type_Any);
-		if (padL.IsValid())
-			Screen.DrawTexture(padL, false, ox + PADLX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
-				DTA_LeftOffset, 0, DTA_TopOffset, 0);
-		if (padR.IsValid())
-			Screen.DrawTexture(padR, false, ox + PADRX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
-				DTA_LeftOffset, 0, DTA_TopOffset, 0);
-		CtlSide(true, white, gold);
-		CtlSide(false, white, gold);
-
-		double nk = 0.85, w = VW - 2 * LISTX;
+		double y = CTLY;
+		y = CtlPanel("LEFT CONTROLLER", mHanded, y, white, gold) + CTLGAP;
+		y = CtlPanel("RIGHT CONTROLLER", !mHanded, y, white, gold);
+		double nk = 0.9, w = VW - 2 * LISTX;
 		String n1 = RSQCT_HowToData.CTL_NOTE, n2 = RSQCT_HowToData.CTL_NOTE2;
-		double ny = CALLBOT + 4;
-		Fit(fSmall, gold, LISTX + max(0, (w - fSmall.StringWidth(n1) * nk) / 2), ny, w, n1, nk, 0.6);
-		Fit(fSmall, white, LISTX + max(0, (w - fSmall.StringWidth(n2) * nk) / 2), ny + fSmall.GetHeight() * nk + 3, w, n2, nk, 0.6, 0.8);
+		Fit(fSmall, gold, LISTX + max(0, (w - fSmall.StringWidth(n1) * nk) / 2), y + 4, w, n1, nk, 0.6);
+		Fit(fSmall, white, LISTX + max(0, (w - fSmall.StringWidth(n2) * nk) / 2), y + 4 + fSmall.GetHeight() * nk + 4, w, n2, nk, 0.6, 0.8);
 	}
 
-	String CtlViewName(int v)
+	// one panel: its title, the column heads, its rows (the main hand's or the off hand's); returns the y under it
+	double CtlPanel(String title, bool isMain, double y, int white, int gold)
 	{
-		if (v == 0) return "PRESS";
-		if (v == 1) return mHanded ? "LEFT GRIP + PRESS" : "RIGHT GRIP + PRESS";
-		return "DOUBLE PRESS";
-	}
-
-	// a part's point on a controller picture (virtual): 0 trigger, 1 upper button, 2 lower button, 3 stick, 4 grip (where
-	// a line ends); each picture has its own (PADL_ the left one's, PADR_ the right one's)
-	double, double PadPart(bool leftPad, int p)
-	{
-		double kv = PADVH / double(RSQCT_HowToData.PAD_H);
-		double px = leftPad ? RSQCT_HowToData.PADL_AX[p] : RSQCT_HowToData.PADR_AX[p];
-		double py = leftPad ? RSQCT_HowToData.PADL_AY[p] : RSQCT_HowToData.PADR_AY[p];
-		return (leftPad ? PADLX : PADRX) + px * kv, PADY + py * kv;
-	}
-
-	// one controller's words: its title, then each part's name (green) and lines (white), as near its part's height as
-	// they fit without overlapping, a gold line from the name to the part
-	void CtlSide(bool leftPad, int white, int gold)
-	{
-		bool isMain = leftPad ? mHanded : !mHanded;
-		String hand = isMain ? "MAIN" : "OFF";
-		double tk = 1.1;
-		String title = leftPad ? "LEFT CONTROLLER" : "RIGHT CONTROLLER";
-		double tw = fSmall.StringWidth(title) * tk;
-		Txt(fSmall, Col("RSScore_Efficiency"), leftPad ? CALLLR - tw : CALLRL, CALLTOP - 14, title, tk);
-
-		Array<String> names, words;
-		Array<int> parts;
-		Array<double> ys, hs;
-		for (int i = 0; i < RSQCT_HowToData.CTL_CALL.Size(); i++)
+		int n = isMain ? RSQCT_HowToData.CTL_NMAIN : RSQCT_HowToData.CTL_NOFF;
+		double w = VW - 2 * LISTX;
+		double h = CTLHEAD + n * CTLROWH + 4;
+		Box(0x202020, 0.7, LISTX, y, w, h);
+		Box(0x806020, 1.0, LISTX, y, w, 1);
+		double tk = 1.2;
+		Txt(fSmall, Col("RSScore_Efficiency"), LISTX + (w - fSmall.StringWidth(title) * tk) / 2, y + 4, title, tk);
+		for (int c = 0; c < 4; c++) Fit(fSmall, gold, CTLX[c], y + 17, ColW(c) - 6, CtlColTitle(c), 1.0, 0.6);
+		for (int i = 0; i < n; i++)
 		{
+			String line = isMain ? RSQCT_HowToData.CTL_MAIN[i] : RSQCT_HowToData.CTL_OFF[i];
 			Array<String> f;
-			RSQCT_HowToData.CTL_CALL[i].Split(f, "|");
-			if (f.Size() < 5 || f[0] != hand || f[1].ToInt(10) != mCtlView) continue;
-			Array<String> ln;
-			f[4].Split(ln, "~");
-			int p = f[2].ToInt(10);
-			double ax, ay;
-			[ax, ay] = PadPart(leftPad, p);
-			names.Push(Physical(f[3]));
-			words.Push(f[4]);
-			parts.Push(p);
-			hs.Push(CALLNAMEH + ln.Size() * CALLLINEH);
-			ys.Push(ay - CALLNAMEH / 2.0);
+			line.Split(f, "|");
+			while (f.Size() < 4) f.Push("-");
+			double ry = y + CTLHEAD + i * CTLROWH;
+			if (i % 2 == 0) Box(0x303030, 0.7, LISTX + 4, ry - 2, w - 8, CTLROWH);
+			for (int c = 0; c < 4; c++)
+			{
+				String v = c == 0 ? Physical(f[0]) : f[c];
+				bool dashed = c > 0 && v == "-";
+				Fit(fSmall, c == 0 ? Col("RSScore_Style") : white, CTLX[c], ry, ColW(c) - 6, v, 1.0, 0.6, dashed ? 0.35 : 1.0);
+			}
 		}
-		// top down: no overlap; then bottom up: inside the column
-		double prev = CALLTOP - CALLGAP;
-		for (int i = 0; i < ys.Size(); i++) { ys[i] = max(ys[i], prev + CALLGAP); prev = ys[i] + hs[i]; }
-		double limit = CALLBOT;
-		for (int i = ys.Size() - 1; i >= 0; i--) { ys[i] = min(ys[i], limit - hs[i]); limit = ys[i] - CALLGAP; }
-
-		int green = Col("RSScore_Style");
-		for (int i = 0; i < ys.Size(); i++)
-		{
-			double y = ys[i];
-			double ax, ay;
-			[ax, ay] = PadPart(leftPad, parts[i]);
-			double lx = leftPad ? CALLLR + 4 : CALLRL - 4;
-			double ly = y + fSmall.GetHeight() / 2.0;
-			Screen.DrawLine(ox + lx * s, oy + ly * s, ox + ax * s, oy + ay * s, Color(255, 214, 162, 48), 220);
-			Box(0xD6A230, 1.0, ax - 2, ay - 2, 4, 4);
-			CallText(green, leftPad, y, names[i], 1.0, 1.0);
-			Array<String> ln;
-			words[i].Split(ln, "~");
-			for (int k = 0; k < ln.Size(); k++) CallText(white, leftPad, y + CALLNAMEH + k * CALLLINEH, ln[k], 1.1, 1.0);
-		}
+		return y + h;
 	}
 
-	// one line of a controller's words: against the picture (right-aligned on the left, left-aligned on the right)
-	void CallText(int col, bool leftPad, double y, String t, double k, double alpha)
+	String CtlColTitle(int c)
 	{
-		double tw = min(CALLW, fSmall.StringWidth(t) * k);
-		Fit(fSmall, col, leftPad ? CALLLR - tw : CALLRL, y, CALLW, t, k, 0.6, alpha);
+		if (c == 0) return "BUTTON";
+		if (c == 1) return "PRESS";
+		if (c == 2) return "DOUBLE PRESS";
+		return mHanded ? "LEFT GRIP + PRESS" : "RIGHT GRIP + PRESS";
 	}
+
+	double ColW(int c) { return c < 3 ? CTLX[c + 1] - CTLX[c] : CTLRIGHT - CTLX[c]; }
 
 	// a face button's name on the controller in your hand: left-handed, X / Y are the main hand's and A / B the off hand's
 	String Physical(String b)

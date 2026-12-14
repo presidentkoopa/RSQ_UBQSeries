@@ -1,13 +1,13 @@
 # touch_official.py: Meta's own Touch controller pictures (Quest 2), one source for every picture of them:
 #   design/readme_art/make_controls_quest2.py   screens/keys_controllers.png (the front page)
-#   tools/howtoplay/gen_howtoplay.py            Controls/graphics/RSQCTTL.png, RSQCTTR.png (How To Play's CONTROLS tab)
+# (How To Play's CONTROLS tab drew them too, 2026-12-14 morning; it is its two tables again and ships no picture.)
 # The art: design/readme_art/touch/touch_left.png, touch_right.png (768 x 956, light gray line art on transparent), from
 # the owner's UZDXREMA repo (selaco branch, wadsrc/static/graphics/vrcontrollers/). (c) Meta (Oculus), used under Meta's
 # image terms: design/readme_art/touch/ATTRIBUTION_META.txt (only to refer to the controller in the game and its
 # manuals; no endorsement implied). Scaled, never redrawn, recolored or mirrored. Credited in the README's credits.
 #
 # POINTS: where each part is, in the source pictures' pixels (measured 2026-12-14 on 3x and 4x crops with a 10 px grid).
-#   trig stick up lo grip         the CONTROLS tab's line ends, its words outside each controller (left of the left
+#   trig stick up lo grip         the line ends, its words outside each controller (left of the left
 #                                  one, right of the right one): the trigger's face, high (so its words stand above
 #                                  the grip's and the two lines do not cross), stick cap, upper face button's top edge
 #                                  (Y / B: the buttons sit side by side, so the line comes in over the lower one), lower

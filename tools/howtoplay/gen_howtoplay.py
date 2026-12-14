@@ -202,77 +202,10 @@ def section_art(problems):
     return out
 
 
-# THE CONTROLLER PICTURES (2026-12-13, owner: "we have access to quest control diagrams"; 2026-12-14 the owner: Meta's
-# own Touch controller images in place of our drawing): design/readme_art/touch_official.py's two pictures, the left and
-# the right controller as Meta draws them, scaled to PAD_LUMP_W wide (alpha kept, never redrawn or mirrored) as the
-# graphics Controls/graphics/RSQCTTL.png and RSQCTTR.png. The page draws each beside its words and writes the buttons'
-# words in the game's own font, so they stay sharp in the headset and come from the same ini (CTL_CALL). Where each part
-# is: touch_official.POINTS, measured on the source pictures, scaled here to the lumps' pixels. Needs Pillow for the
-# pictures; without it they are neither written nor checked (their anchors still are).
-# Meta's image terms: design/readme_art/touch/ATTRIBUTION_META.txt, credited in the README's credits only.
-PAD_PNGS = {"L": os.path.join("Controls", "graphics", "RSQCTTL.png"), "R": os.path.join("Controls", "graphics", "RSQCTTR.png")}
-PAD_PNG = PAD_PNGS["L"]                             # the wiring check's message names one
-PAD_LUMP_W = 512                                    # 2/3 of the source: sharp at the page's size in a headset
-PAD_PARTS = ("trig", "up", "lo", "stick", "grip")   # CTL_CALL's part numbers, in this order; PAD_?X / PAD_?Y: these
-
-
-def pad_art():
-    """({side: the picture as a PIL image} or None without Pillow; (w, h); {side: {part: (x, y)} in its pixels})"""
-    sys.path.insert(0, os.path.join(HUB, "design", "readme_art"))
-    import touch_official as to
-    sw, sh = to.SIZE
-    W, H = PAD_LUMP_W, int(round(sh * PAD_LUMP_W / float(sw)))
-    k = W / float(sw)
-    anchors = {s: {p: (int(round(to.POINTS[s][p][0] * k)), int(round(to.POINTS[s][p][1] * k))) for p in PAD_PARTS}
-               for s in "LR"}
-    try:
-        import PIL  # noqa: F401
-    except ImportError:
-        return None, (W, H), anchors
-    imgs = {}
-    for s in "LR":
-        if to.load(s).size != (sw, sh):
-            sys.exit("%s is not %dx%d (touch_official.SIZE; its POINTS are measured on it)" % (to.SRC[s], sw, sh))
-        imgs[s] = to.scaled(s, W, H)
-    return imgs, (W, H), anchors
-
-
-def pad_calls():
-    """the words on the picture: HAND|VIEW|PART|NAME|line~line, per hand and view the parts top to bottom. A part's
-    lines are its panel rows' words in that view (a "-" left out); the stick's rows are one part, each line named by
-    the rest of its button ("UP: JUMP"), LEFT and RIGHT on one line when they say the same."""
-    off, main = controls_panels()
-    img, size, anc = pad_art()
-    anc = anc["L"]   # top to bottom: both pictures' parts stand in the same order
-
-    def part(b):
-        if b.startswith("STICK"):
-            return "stick"
-        return {"TRIGGER": "trig", "GRIP": "grip", "Y": "up", "B": "up", "X": "lo", "A": "lo"}[b]
-    out = []
-    for hand, rows in (("OFF", off), ("MAIN", main)):
-        for view, col in ((0, 1), (1, 3), (2, 2)):
-            groups = {}
-            for r in rows:
-                f = r.split("|")
-                if f[col] == "-":
-                    # the grip + press view: the grip that is the modifier says so (its press is the picture's MODIFIER)
-                    if view == 1 and f[1] == "MODIFIER":
-                        groups.setdefault(part(f[0]), []).append(["", "HOLD IT FOR THESE"])
-                    continue
-                p = part(f[0])
-                groups.setdefault(p, []).append([f[0][5:].strip() if p == "stick" else "", f[col]])
-            for p in sorted(groups, key=lambda k: anc[k][1]):
-                lines = groups[p]
-                for a in lines:
-                    for b in lines:
-                        if a[0] == "LEFT" and b[0] == "RIGHT" and a[1] == b[1]:
-                            a[0], b[0] = "LEFT/RIGHT", None
-                words = [(s + ": " if s else "") + v for s, v in lines if s is not None]
-                name = {"trig": "TRIGGER", "grip": "GRIP", "stick": "STICK"}.get(p) or \
-                    [r.split("|")[0] for r in rows if part(r.split("|")[0]) == p][0]
-                out.append("|".join([hand, str(view), str(PAD_PARTS.index(p)), name, "~".join(words)]))
-    return out
+# THE CONTROLLER PICTURES the CONTROLS tab drew from 2026-12-13 to 2026-12-14 (Controls/graphics/RSQCTPAD.png, then
+# Meta's RSQCTTL.png / RSQCTTR.png): gone, the tab is its two tables again (owner 2026-12-14 15:35). Nothing in the pk3
+# uses them; main() removes any left behind (--check names them stale).
+GONE_PNGS = [os.path.join("Controls", "graphics", n) for n in ("RSQCTPAD.png", "RSQCTTL.png", "RSQCTTR.png")]
 
 
 # ---------------------------------------------------------------------------------------------------- SHOW ME
@@ -783,19 +716,8 @@ def data_file(builds):
     L.append("\tconst CTL_NOTE = %s;" % zstr(clean("Options > Radiant Silvergun Options > %s sets these. Switch back to your own there." % label)))
     L.append("\tconst CTL_NOTE2 = %s;" % zstr(clean(crouch_words())))
     L.append("")
-    img, (pw, ph), anc = pad_art()
-    L.append("\t// THE CONTROLLER PICTURES: graphics/RSQCTTL.png and RSQCTTR.png, the left and right Touch controllers as")
-    L.append("\t// Meta draws them (design/readme_art/touch_official.py), their size and where each part is in their pixels")
-    L.append("\t// (trig, up, lo, stick, grip: where a line ends), the left one's (PADL_) and the right one's (PADR_)")
-    L.append("\tconst PAD_W = %d;" % pw)
-    L.append("\tconst PAD_H = %d;" % ph)
-    for s in "LR":
-        L.append("\tstatic const int PAD%s_AX[] = { %s };" % (s, ", ".join(str(anc[s][k][0]) for k in PAD_PARTS)))
-        L.append("\tstatic const int PAD%s_AY[] = { %s };" % (s, ", ".join(str(anc[s][k][1]) for k in PAD_PARTS)))
-    L.append("\t// its words: HAND|VIEW (0 press, 1 grip + press, 2 double press)|PART|NAME|line~line, top to bottom")
     probs = []
-    for nm, rows, head in (("CTL_CALL", pad_calls(), ""),
-                           ("BODYMOVES", body_moves(probs), "THE BODY TAB'S MOVES (F1_CORE.md Move table): MOVE|DO|POSE|HAND|BUTTON|VIEW|PROBE"),
+    for nm, rows, head in (("BODYMOVES", body_moves(probs), "THE BODY TAB'S MOVES (F1_CORE.md Move table): MOVE|DO|POSE|HAND|BUTTON|VIEW|PROBE"),
                            ("SECART", section_art(probs), "THE PICTURES BESIDE THE MOVES (F1_CORE.md Section table): SECTION|SPRITES (\"A/B\": A, else B)|TINTS|WORDS")):
         if head:
             L.append("\t// " + head)
@@ -990,9 +912,6 @@ def controls_wiring():
     for h in ("%s_HowToStart" % p, "%s_FirstRun" % p):
         if '"%s"' % h not in mi:
             bad.append("%s: %s is not in AddEventHandlers" % (CTL_MAPINFO, h))
-    # the controller picture is a graphic lump: the pk3 must carry Controls/graphics/
-    if not re.search(r"'Controls':\s*\('RSQ_Controls\.pk3',\s*'list',\s*\[[^\]]*'graphics'", read("tools/build_all.py")):
-        bad.append("tools/build_all.py: RSQ Controls' list has no 'graphics' (%s, the CONTROLS tab's pictures)" % ", ".join(PAD_PNGS.values()))
     cv = read("Controls/CVARINFO.txt")
     if not re.search(r"\brsqct_layout_asked\b", cv):
         bad.append("Controls/CVARINFO.txt: no rsqct_layout_asked")
@@ -1039,30 +958,15 @@ def main():
                 os.makedirs(os.path.dirname(full), exist_ok=True)
                 with open(full, "w", encoding="utf-8", newline="\n") as f:
                     f.write(text)
-    # the controller pictures (pad_art): compared by their pixels, not their files' bytes (Pillow's PNG writer may differ)
-    imgs, size, anc = pad_art()
-    if imgs is None:
-        print("NOTE: no Pillow (python3 -m pip install pillow): %s neither written nor checked" % ", ".join(PAD_PNGS.values()))
-    else:
-        from PIL import Image
-        for side in "LR":
-            img, rel = imgs[side], PAD_PNGS[side]
-            full = os.path.join(HUB, rel)
-            same = False
-            if os.path.exists(full):
-                had = Image.open(full).convert("RGBA")
-                same = had.size == img.size and had.tobytes() == img.tobytes()
-            if not same:
-                stale.append(rel)
-                if not check:
-                    os.makedirs(os.path.dirname(full), exist_ok=True)
-                    img.save(full, optimize=True)
-        # the drawn controller the page used before 2026-12-14: gone from the pk3
-        gone = os.path.join("Controls", "graphics", "RSQCTPAD.png")
+    # the controller pictures the CONTROLS tab drew before 2026-12-14 15:35: gone from the pk3
+    for gone in GONE_PNGS:
         if os.path.exists(os.path.join(HUB, gone)):
             stale.append(gone + " (no longer used)")
             if not check:
                 os.remove(os.path.join(HUB, gone))
+    gdir = os.path.join(HUB, "Controls", "graphics")
+    if not check and os.path.isdir(gdir) and not os.listdir(gdir):
+        os.rmdir(gdir)
     problems += controls_wiring()
     for b in mods:
         problems += leftovers(b)
