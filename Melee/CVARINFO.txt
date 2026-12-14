@@ -56,8 +56,8 @@ nosave bool  rsqml_hadouken = false;    // a punch knocks a monster's missile ba
 nosave bool  rsqml_wallsplat = false;   // a monster punched into a wall slams into it
 nosave bool  rsqml_heavyhands = false;  // a landed punch freezes the monster for a beat and knocks it further
 nosave bool  rsqml_guard_start = false; // with RSQ Gun Bonsai VR: Guard at level 1 before it is learned (owner, 11-02)
-nosave bool  rsqml_groundpound = false; // both fists swung down together: a shockwave round you (Melee reads both hands itself, gestcopy.zs)
-nosave bool  rsqml_clearout = false;    // both palms thrust forward together: everything in front shoved back (Melee reads both hands itself, gestcopy.zs)
+nosave bool  rsqml_groundpound = true;  // both fists swung down together: a shockwave round you (Melee reads both hands itself, gestcopy.zs)
+nosave bool  rsqml_clearout = true;     // both palms thrust forward together: everything in front shoved back (Melee reads both hands itself, gestcopy.zs)
 
 // ---- THE GUN-BUTT SHOVE (shove.zs) -- user settings, as they were in RSQ Gestures --------------------------------
 // The main hand's shove with a gun in it knocks back and staggers, no damage (BD22 VR Reloaded's butt strike's reader,

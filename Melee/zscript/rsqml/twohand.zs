@@ -12,7 +12,7 @@
 // ANY FIST (owner 2026-12-07, as the punch: "Punch with any fist", 11-04): the gloves, Doom's Fist, Brutal Doom's fists
 // (Brutal Doom Fists on) or an empty hand (RSQML_Gloves.FistIn). THE LEVEL is the better of the two hands' (FistLevel:
 // a glove is its own Gun Bonsai record, any other fist plays the row at level 1), and a glove's blow is paid to that
-// glove (RSQML.Blow). Without RSQ Gun Bonsai VR the rows Ground Pound and Clear Out (off) play each at level 1.
+// glove (RSQML.Blow). Without RSQ Gun Bonsai VR the rows Ground Pound and Clear Out (on since 2026-12-14, owner: "yes default on") play each at level 1.
 //   GROUND POUND  both fists swung down hard together: a shockwave round you; with Knockdown on that glove, what it hits
 //                 that is no boss goes down for a count of 2 (Gun Bonsai VR's "knockdown"), else it staggers
 //   CLEAR OUT     both palms thrust forward together, nothing but fists in either hand: everything in a 90-degree

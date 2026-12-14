@@ -110,8 +110,8 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Hadouken | Off | A punch knocks a monster's missile back at its shooter. |
 | Wall Splat | Off | A monster punched into a wall slams into it (a Gun Bonsai upgrade when it is loaded). |
 | Heavy Hands | Off | A landed punch freezes the monster for a beat and knocks it further. |
-| Ground Pound | Off | Both fists swung down together send a shockwave round you (a Gun Bonsai upgrade when it is loaded). |
-| Clear Out | Off | Both palms thrust forward together shove back everything in front (a Gun Bonsai upgrade when it is loaded). |
+| Ground Pound | On | Both fists swung down together send a shockwave round you (a Gun Bonsai upgrade when it is loaded). |
+| Clear Out | On | Both palms thrust forward together shove back everything in front (a Gun Bonsai upgrade when it is loaded). |
 | Test and Debug | (page) | Opens the tuning numbers, rarer switches and the debug log. |
 | Reset All | (button) | Puts every RSQ Melee setting on both pages back to its default. |
 

@@ -129,7 +129,7 @@ class RSQCT_Classes : EventHandler
 	// HANDS
 	int punchN, punchTic;
 	// RSQ Melee's two-hand moves (twohand.zs: GROUND POUND, both fists down together; CLEAR OUT, both palms thrust, the
-	// two-hand shove; owner 11:09). Their rows are off in Melee without Gun Bonsai VR: on while you stand in this room,
+	// two-hand shove; owner 11:09). Their rows are on by default since 2026-12-14; a player who switched them off has them on while he stands in this room,
 	// put back as you leave it. Each is seen as Melee's own event for it (rsqml_pair: 0 down, 3 palms thrust).
 	bool pairHeld, pairWas[2];
 	static const String PAIRCV[] = { "rsqml_groundpound", "rsqml_clearout" };
