@@ -24,6 +24,8 @@ class RSQTR_Torso : EventHandler
 	const COLLAR = 18.1;          // model units: the top of the Quake mesh
 	const HELMET_DROP = 3.45;     // map units the helmet sits below the eyes: resting on the collar is 6.0 (at 0 it floated 0.62 of its height over it, at 7.8 it sank 0.28 into the shoulders, both measured in the mirror); the owner, 10-27, wants it 3-4 inches above that so it stays near the eyeline: 3.5 in = 0.09 m = 2.55 units up
 	const SHOULDERS = 51.689;     // model units: the marine's shoulder line (RS_VRBody's PivotOffset)
+	const FADE_FROM = 10.0;       // degrees of head pitch down: solid above this (Torso Fades)
+	const FADE_TO = 35.0;         // degrees: at Torso Fades To (rsqtr_vest_fade_min) from here down
 	transient Actor body, breath;      // read by the mirror (mirror.zs)
 	transient Actor helmet;            // read by the mirror too
 	transient Actor mouthCig;          // read by the mirror too: the mouth cigarette on the helmet (PlaceMouthCig, below)
@@ -165,12 +167,22 @@ class RSQTR_Torso : EventHandler
 		// The marine has no bare look: green unless blue (RS_VRBody's rule); its frames are
 		// green, blue, red. The Quake torso's: own, green, blue, red.
 		// IT FADES AS YOU LOOK DOWN (the owner, 10-27: "can the torsos fade out when I look down,
-		// I can't see my holsters or stored weapons"). Solid looking ahead; from 12 degrees down
-		// it thins, to 0.53 by 32 (half the change, below) -- the first version (25 -> 50) went
-		// unseen in the headset (10-27): a glance at the hip is a shallow head pitch.
+		// I can't see my holsters or stored weapons"). The first version (25 -> 50) went unseen in the
+		// headset (10-27): a glance at the hip is a shallow head pitch; then 12 -> 32 degrees, to 0.53
+		// ("half the change").
+		// MUCH FURTHER, FROM THE HEAD'S OWN PITCH (2026-12-14, owner's note 33: "the torso doesn't go
+		// transparent when he looks down"): it read the pawn's pitch, which a focus loss or a scope can
+		// leave off the headset's for good (RSQTR_Body.TrackPitch), and 0.53 reads as solid in the
+		// headset. Now the head's pitch kept honest (RSQTR_Body.HeadPitchOf), solid to FADE_FROM degrees
+		// down, then thinning to Torso Fades To (rsqtr_vest_fade_min, 0.2) by FADE_TO. The helmet is not
+		// touched (mirror-only, its own alpha).
 		double fade = 1.0;
 		if (RSQTR_Rig.CVarOn("rsqtr_vest_fade"))
-			fade = clamp(1.0 - (pmo.pitch - 12.0) / 20.0 * 0.47, 0.53, 1.0);   // half the change (the owner, 10-27): solid to 0.53
+		{
+			double fmin = clamp(RSQTR_Rig.Num("rsqtr_vest_fade_min", p, 0.2), 0.0, 1.0);
+			double t = clamp((RSQTR_Body.HeadPitchOf(pmo) - FADE_FROM) / (FADE_TO - FADE_FROM), 0.0, 1.0);
+			fade = 1.0 - t * (1.0 - fmin);
+		}
 		Place(body, at, yaw, sz, marine ? (skin == 2 ? 1 : 0) : skin, fade);
 		body.A_SetRenderStyle(fade, fade > 0.99 ? STYLE_Normal : STYLE_Translucent);
 

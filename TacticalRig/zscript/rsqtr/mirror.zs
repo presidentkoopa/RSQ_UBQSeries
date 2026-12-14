@@ -32,7 +32,7 @@ class RSQTR_MirrorView play
 	Actor mIcon[RSQTR_Region.N];
 	Actor mHand[2];
 	// THE REST OF WHAT YOU WEAR (11-03, the owner: "the torso rig will need to always show cigarette, whip, grenade, sabers,
-	// shieldsaw"): the grenade at the buckle (rig.nadeShow), the cigarettes in the pocket (RSQTR_Cig.packShow) and RSQ
+	// shieldsaw"): the grenade in its pouch behind the off hip (rig.nadeShow), the cigarettes in the pocket (RSQTR_Cig.packShow) and RSQ
 	// ShieldSaw's shield on your back (its SSQ_Prop, found by name within EXTRA_NEAR of you). The stowed guns, sabers,
 	// whip and flare are icon[] above.
 	const NEXTRA = 8;

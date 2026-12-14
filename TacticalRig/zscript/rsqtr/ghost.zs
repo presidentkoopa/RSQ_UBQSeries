@@ -285,7 +285,8 @@ class RSQTR_Ghost play
 	static int DemoHand(int d)
 	{
 		if (d == D_RECENTER) return 2;
-		if (d == D_OFFDRAW || d == D_OFFSABER || d == D_FLARE || d == D_WATCH || d == D_PULSE || d == D_SHIELD) return 1;
+		// the grenade spot is behind the OFF hip since 2026-12-14 (owner's note 32): the off hand shows it (either hand's grip works)
+		if (d == D_OFFDRAW || d == D_OFFSABER || d == D_FLARE || d == D_WATCH || d == D_PULSE || d == D_SHIELD || d == D_NADE) return 1;
 		return 0;
 	}
 

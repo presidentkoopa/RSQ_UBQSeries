@@ -49,13 +49,10 @@ extend class RSQWP_Whip
 	int     lsAt[NW];
 	int     lsLast[NW];           // the tic of the last move
 	double  lsAng[NW];            // the pawn's angle last tic
-	// 2026-12-12: a snap turn the frames had not drawn on its tic (see LashTick): the hand last tic and on the snap tic,
-	// whether it was stale then, and until when its first move is the turn arriving
-	const STILL_UNITS = 0.5;      // room units: a hand that moved less than this in a tic "did not move" (a repeated frame)
-	const TURN_WAIT = 35;         // tics a stale snap tic waits for the frame that turns the hand
-	Vector3 lsLastRel[NW], lsTurnRel[NW];
-	bool    lsStale[NW];
-	int     lsTurnTo[NW];
+	// 2026-12-14: each player's yaw steps of the last second (RSQWP_TurnGuard, the end of this file; fed every tic by
+	// whip.zs TrackFrame, read by LashTick). It replaced the 12-12 stale-snap rule (STILL_UNITS, TURN_WAIT, lsLastRel,
+	// lsTurnRel, lsStale, lsTurnTo).
+	RSQWP_TurnGuard lsTurnG[MAXPLAYERS];
 
 	static clearscope double M2U() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34; return v > 0 ? v : 34; }
 
@@ -134,31 +131,35 @@ extend class RSQWP_Whip
 		// the turn's own tic was skipped. The hand is written per drawn frame, so on the pawn's step it often still holds
 		// the pre-turn frame, and at a low frame rate the frame that turns it can come several tics later; TrackFrame's
 		// turnTic catches that arrival only when both controllers' yaws and the frame-matched offsets step on the SAME tic,
-		// and hpRel comes through an event. So: a hand that did not move on the snap tic (against the body) is skipped again,
-		// with everything before it, on the first tic it moves (the turn arriving), up to TURN_WAIT tics later.
-		Vector3 lastRel = lsLastRel[i];
-		lsLastRel[i] = rel;
+		// and hpRel comes through an event. The 12-12 rule skipped the first move after a stale snap tic again.
+		// 2026-12-14 (owner: "snap turn still fires attacks when snap-turning rapidly"; RSQ Melee's RSQML_TurnGuard, the same
+		// code): that rule kept ONE stale flag, and a run of snaps broke it (a living hand moving on a step's tic cleared it;
+		// the one-frame lag turns the hand out and back, two moves for one step; a second step reset it before the first
+		// turn arrived): the late arrivals of a run one way, 45 + 45 degrees of the hand's bearing round the body in a few
+		// tics at a turn's speed, were a Wide Swing. Now RSQWP_TurnGuard keeps the yaw steps of the last second, and a move
+		// of the hand round the body that a turn by a combination of them explains is that turn arriving: it is taken out
+		// of the move, and the bearings read so far are turned with it, so the Wide Swing's arc and speed are the arm's
+		// alone. A still hand reads ~0 however many snaps, however late; a real swing in or right after the run reads as
+		// before. The step's own tic (and TrackFrame's) is still skipped with everything before it.
 		if (turnTic[i / 2] == level.maptime || step > TURN_SKIP)
 		{
-			lsStale[i] = step > TURN_SKIP && (rel - lastRel).Length() < STILL_UNITS;
-			lsTurnRel[i] = rel; lsTurnTo[i] = level.maptime + TURN_WAIT;
 			LsReset(i);
 			lsLast[i] = level.maptime;
 			return;
 		}
-		if (lsStale[i])
-		{
-			if (level.maptime > lsTurnTo[i]) lsStale[i] = false;
-			else if ((rel - lsTurnRel[i]).Length() >= STILL_UNITS)
-			{
-				lsStale[i] = false;
-				LsReset(i);
-				lsLast[i] = level.maptime;
-				return;
-			}
-		}
 		if (!lsHave[i]) { lsRel[i] = rel; lsHave[i] = true; return; }
 		Vector3 d = rel - lsRel[i];
+		let tg = lsTurnG[i / 2];
+		double ta = tg ? tg.Fit(lsRel[i], rel) : 0;
+		if (ta != 0)
+		{
+			Vector3 dT = rel - RSQWP_TurnGuard.TurnBy(lsRel[i], ta);
+			if (dT.Length() < d.Length())
+			{
+				d = dT;
+				for (int k = 0; k < 8; k++) lsYaw[i * 8 + k] = Actor.Normalize180(lsYaw[i * 8 + k] + ta);
+			}
+		}
 		lsRel[i] = rel;
 		if (d.Length() > 24) return;   // a teleport or a pose jump, not an arm
 		Vector3 v = d * TICRATE / M2U();
@@ -331,5 +332,177 @@ extend class RSQWP_Whip
 		if (n > 0) AskSlow(SHOCK_SLOW_MS);
 		if (RSQWP_Util.Flag("rsqwp_debug", false))
 			Console.Printf("T_WPW %d IMPACT t%d at (%.0f %.0f %.0f): %d in the shockwave, %d thrown up", i, level.maptime, at.x, at.y, at.z, n, lifted);
+	}
+}
+
+// THE SNAP-TURN GUARD (2026-12-14; owner: "snap turn still fires attacks when snap-turning rapidly"). The SAME code as RSQ
+// Melee's RSQML_TurnGuard (Melee/zscript/rsqml/core.zs, whose header says why the 12-12 counting rule failed and how this
+// one reads), BD22 VR's RSVR_TurnGuard and the shared readers' copies (<P>_ThrowTurnGuard, <P>_GTurnGuard), under this
+// mod's own name (every copy must load beside every other). Change one, change them all. Read by LashTick (the Wide Swing and the Ground Crack); fed by whip.zs TrackFrame.
+class RSQWP_TurnGuard play
+{
+	const KEEP = 35;		// tics a yaw step's turn may still arrive at the hands (2 events + the slowest frame, ~8 Hz)
+	const MAXN = 16;		// steps kept at most (a snap every 2 tics for a whole second)
+	const SNAP_DEG = 10.0;	// a yaw step this big in a tic is a turn, not a head or a stick sweep
+	const FIT_TOL = 1.5;	// map units a turned hand may miss its new place by (quarter-unit packing, a frame's drift)
+	const MAXC = 64;		// turns tried at most
+	double stepD[MAXN];
+	int stepAt[MAXN];
+	int n;
+	double yawLast;
+	bool yawHave;
+	int candAt;
+	Array<double> cand;	// the turns tried (Cands)
+	Array<double> lv;	// the levels the frame can hold
+	Array<double> d1;	// the differences of two levels
+
+	// every tic, before the hands are read: the pawn's live yaw
+	void Note(double yaw)
+	{
+		if (yawHave && abs(Actor.DeltaAngle(yawLast, yaw)) >= SNAP_DEG)
+			Add(Actor.DeltaAngle(yawLast, yaw));
+		yawLast = yaw;
+		yawHave = true;
+	}
+
+	void Add(double d)
+	{
+		Prune();
+		if (n >= MAXN)
+			Drop(1);
+		stepD[n] = d;
+		stepAt[n] = level.maptime;
+		n++;
+		candAt = -1;
+	}
+
+	void Clear()
+	{
+		n = 0;
+		candAt = -1;
+		yawHave = false;
+	}
+
+	private void Drop(int k)
+	{
+		for (int i = k; i < n; i++)
+		{
+			stepD[i - k] = stepD[i];
+			stepAt[i - k] = stepAt[i];
+		}
+		n -= k;
+		candAt = -1;
+	}
+
+	private void Prune()
+	{
+		int now = level.maptime;
+		int k = 0;
+		while (k < n && (now - stepAt[k] > KEEP || stepAt[k] > now))
+			k++;
+		if (k > 0)
+			Drop(k);
+	}
+
+	// a yaw step in the last KEEP tics
+	bool Active()
+	{
+		Prune();
+		return n > 0;
+	}
+
+	private bool InD1(double x)
+	{
+		for (int i = 0; i < d1.Size(); i++)
+			if (abs(Actor.DeltaAngle(d1[i], x)) < 0.5)
+				return true;
+		return false;
+	}
+	private bool InCand(double x)
+	{
+		for (int i = 0; i < cand.Size(); i++)
+			if (abs(Actor.DeltaAngle(cand[i], x)) < 0.5)
+				return true;
+		return false;
+	}
+
+	private void Cands()
+	{
+		if (candAt == level.maptime)
+			return;
+		candAt = level.maptime;
+		cand.Clear();
+		lv.Clear();
+		lv.Push(0);
+		double s = 0;
+		for (int i = 0; i < n; i++)
+		{
+			s += stepD[i];
+			lv.Push(s);
+		}
+		d1.Clear();
+		d1.Push(0);
+		for (int i = 0; i < lv.Size(); i++)
+			for (int j = 0; j < lv.Size(); j++)
+			{
+				double x = Actor.Normalize180(lv[j] - lv[i]);
+				if (!InD1(x))
+					d1.Push(x);
+			}
+		for (int i = 0; i < d1.Size() && cand.Size() < MAXC; i++)
+			for (int j = 0; j < d1.Size() && cand.Size() < MAXC; j++)
+			{
+				double x = Actor.Normalize180(d1[i] + d1[j]);
+				if (abs(x) >= SNAP_DEG * 0.5 && !InCand(x))
+					cand.Push(x);
+			}
+	}
+
+	// the turn (degrees) that explains a hand's move from p to c -- both its place round the body's vertical axis, in any
+	// one frame, map units -- or 0: no step kept, or no turn explains it
+	double Fit(Vector3 p, Vector3 c)
+	{
+		if (!Active())
+			return 0;
+		Cands();
+		double raw = (c - p).Length();
+		double best = raw, bestA = 0;
+		for (int i = 0; i < cand.Size(); i++)
+		{
+			double r = (c - TurnBy(p, cand[i])).Length();
+			if (r < best)
+			{
+				best = r;
+				bestA = cand[i];
+			}
+		}
+		if (bestA != 0 && best <= FIT_TOL + 0.5 * raw)
+			return bestA;
+		return 0;
+	}
+
+	static clearscope Vector3 TurnBy(Vector3 v, double a)
+	{
+		double c = cos(a), s = sin(a);
+		return (v.x * c - v.y * s, v.x * s + v.y * c, v.z);
+	}
+
+	// both hands' places turned round the body together by the same angle in one sample (SNAP_DEG or more, within 3 degrees
+	// of each other), their distance from it and their height kept (2 units): the tracking space turning, which no pair of
+	// arms does; 0 otherwise. A reader that sees no yaw step at all (RSQ Wheel's hand-back ordered before it) Adds this
+	// turn and its undoing.
+	static double Rigid(Vector3 p0, Vector3 c0, Vector3 p1, Vector3 c1)
+	{
+		double a0 = RoundBody(p0, c0), a1 = RoundBody(p1, c1);
+		if (abs(a0) < SNAP_DEG || abs(a1 - a0) > 3.0)
+			return 0;
+		return a0;
+	}
+	static double RoundBody(Vector3 a, Vector3 b)
+	{
+		double la = a.xy.Length(), lb = b.xy.Length();
+		if (la < 4 || lb < 4 || abs(la - lb) > 2.0 || abs(a.z - b.z) > 2.0)
+			return 0;
+		return Actor.DeltaAngle(VectorAngle(a.x, a.y), VectorAngle(b.x, b.y));
 	}
 }

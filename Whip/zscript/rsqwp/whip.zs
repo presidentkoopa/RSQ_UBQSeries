@@ -440,6 +440,12 @@ class RSQWP_Whip : EventHandler
 		{
 			frameTurn[pn] = 0;
 			let pm = playeringame[pn] ? players[pn].mo : null;
+			// 2026-12-14: the yaw steps of the last second, every tic whatever the whip does (lash.zs RSQWP_TurnGuard)
+			if (pm)
+			{
+				if (!lsTurnG[pn]) lsTurnG[pn] = new('RSQWP_TurnGuard');
+				lsTurnG[pn].Note(pm.angle);
+			}
 			if (!pm || !pm.OverrideAttackPosDir || pm.AttackPos == pm.OffhandPos) { fkHad[pn] = false; continue; }
 			double h0 = pm.AttackAngle, h1 = pm.OffhandAngle;
 			Vector2 r0 = pm.AttackPos.xy - pm.pos.xy, r1 = pm.OffhandPos.xy - pm.pos.xy;
@@ -460,6 +466,13 @@ class RSQWP_Whip : EventHandler
 				{
 					frameTurn[pn] = (d0 + d1) * 0.5;
 					turnTic[pn] = level.maptime;
+					// 2026-12-14: a tracking-space turn no yaw step was seen for (RSQ Wheel's hand-back ordered first): it and its
+					// undoing are steps for the guard, so a late arrival on one hand is no Wide Swing either
+					if (abs(frameTurn[pn]) >= RSQWP_TurnGuard.SNAP_DEG && lsTurnG[pn] && !lsTurnG[pn].Active())
+					{
+						lsTurnG[pn].Add(frameTurn[pn]);
+						lsTurnG[pn].Add(-frameTurn[pn]);
+					}
 					if (RSQWP_Util.Opt("rsqwp_debug", 0) >= 2) Console.Printf("T_WPW turn t%d player %d: %.1f deg (the tracking space)", level.maptime, pn, frameTurn[pn]);
 				}
 			}

@@ -19,6 +19,7 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Press Quick Grenade while the grenade in your hand has its pin out | Nothing | |
 | Bring the other hand within 12 cm of the ring on the grenade and press the other hand's primary fire | The ring is taken: a short buzz in the other hand | |
 | Keep that fire held and pull the other hand more than 20 cm from the ring | The pin is out: a pin sound, a buzz in the other hand, and the ring is no longer drawn. Nothing burns yet | |
+| With the grenade in the off hand, bring the main hand within 12 cm of the ring and squeeze its grip or press Use, with its primary fire up. Keep it held and pull the main hand more than 20 cm away | The pin is out. The main hand's primary fire belongs to its gun and never takes the ring. The off hand's own buttons never pull the pin, except as the squeeze for your teeth | The main grip: Secondary Button Mappings Off (engine). Otherwise use Use (A) |
 | Hold primary fire or secondary fire on the grenade hand with the grenade at your mouth (within 15 cm of the line from your lips to under your chin) for 12 tics | The pin comes out in your teeth: a pin sound and a buzz in the grenade hand | Pin With Your Teeth: On (default) |
 | With the pin out, hold primary fire or secondary fire on the grenade hand, swing the arm, and let go of both while the hand moves at 2.2 m/s or more | Thrown, by the series' one throw: at 3 times the hand's fastest speed away from you in the last 8 tics (at most 30 m/s), along the hand's motion bent a little toward where the hand points, with your own running speed added. A throw steeper than 40 degrees up is laid down to 40. A monster you can see within 12 degrees of the throw turns its heading onto it | |
 | With the pin out, hold fire on the grenade hand and let go with the hand slower than 2.2 m/s | The spoon flies off and the fuse burns in your hand (cooking): a clink and a buzz. The fuse is 3 seconds | Fuse (default 3 s) |
@@ -172,8 +173,8 @@ Options > Radiant Silvergun Options > RSQ Grenade
 ## Limits
 
 - Out of VR no hand is read: the pin cannot be pulled and the grenade in the hand cannot be thrown. Quick Grenade still works.
-- Buttons read: primary and secondary fire on the grenade hand, primary fire on the other hand, the Quick Grenade key and, with BD22 VR Reloaded loaded, +user1. No grip, Use button or stick is read.
-- The other hand's primary fire is still that hand's own trigger: a gun in it fires when you take the ring.
+- Buttons read: primary and secondary fire on the grenade hand, primary fire on the other hand, the Quick Grenade key and, with BD22 VR Reloaded loaded, +user1. For a grenade in the off hand, the main hand is read by its grip key and Use instead of its primary fire. The grip key list is RSQ Tactical Rig's Main Grip Keys, or 446 without the Rig. No stick is read.
+- The other hand's primary fire is still that hand's own trigger: a gun in it fires when you take the ring. This applies only to a grenade in the main hand. For one in the off hand, the main hand takes the ring with its grip or Use, so its gun does not fire.
 - With the pin out and no fire held, nothing happens: the spoon only flies when fire on the grenade hand is let go.
 - Nothing catches or bats a thrown grenade back: with no grenade in a hand, the hands are not read at all.
 - There is no separate underhand roll: a low or level release leaves as the hand moved. Only the upward angle is capped.

@@ -1,7 +1,9 @@
 // RSQ Grenade -- THE HANDLING. Brutal Doom VR's way (the owner's BD22 VR Reloaded grenade, rsg/grenade.zs, his
 // code, ported to this pack's own weapon), plus the teeth from his RS_Grenade (rs_vrgrenade.zs):
 //   1. the OTHER hand's trigger takes the RING and pulls it away: the pin is out. Bring that hand back to the top and
-//      take the ring again: the pin goes back in.
+//      take the ring again: the pin goes back in. A grenade in the OFF hand (2026-12-14: RSQ Tactical Rig's off-hand
+//      grab at the grenade pouch) has its ring taken by the MAIN hand's grab -- its grip or Use, never its trigger,
+//      which is its gun's (mainGrip) -- or the teeth (4); the off hand's own buttons pull no pin.
 //   2. the holding hand's TRIGGER or ALT FIRE is your squeeze on the spoon (either held is the squeeze, both up the
 //      let-go; 2026-11-09, Local below). Let go while swinging: thrown, at the speed and direction of the
 //      swing. Let go while still: the spoon flies off and the fuse is lit in your hand (cooking). Squeeze and let go
@@ -190,6 +192,40 @@ class RSQGN_Handler : EventHandler
 		if (w) w.keptKind = k;
 	}
 	Vector3 throwAt[MAXPLAYERS], throwVel[MAXPLAYERS];
+
+	// THE MAIN HAND'S GRAB, FOR A GRENADE IN THE OFF HAND (owner 2026-12-14 06:51-06:52: "the off hand needs to be able to
+	// grab and throw, and even bring it to the face to pull the pin with teeth"; "the pin is pulled with a FREE MAIN HAND
+	// ... or by bringing it to the TEETH. The off hand's own button does NOT pull the pin"). The main hand's TRIGGER is its
+	// gun's, so the main hand takes the ring with its grab -- the series' main-hand press (RSQ Tactical Rig's): its grip
+	// key (QuestZDoom sends one only with vr_secondary_button_mappings off: KEY_PAD_LTRIGGER, 446, the key list read from
+	// the rig's "rsqtr_keys_main" when the rig is loaded) or Use (A, BT_USE), taken only while the main trigger is up
+	// (a press while firing is the gun's). The grip key is read here (InputProcess, the console player's machine) and
+	// sent as rsqgn_mgrip, so every machine keeps the same state (Local reads it on the owner's).
+	bool mainGrip[MAXPLAYERS];
+	ui Array<int> mgKeys;
+	ui String mgFrom;
+	ui bool mgDown;
+
+	override bool InputProcess(InputEvent e)
+	{
+		if (e.Type != InputEvent.Type_KeyDown && e.Type != InputEvent.Type_KeyUp) return false;
+		let cv = CVar.GetCVar("rsqtr_keys_main", players[consoleplayer]);
+		String s = cv ? cv.GetString() : "446";
+		if (s != mgFrom)
+		{
+			mgFrom = s;
+			mgKeys.Clear();
+			Array<String> w;
+			s.Split(w, " ", TOK_SKIPEMPTY);
+			for (int i = 0; i < w.Size(); i++) mgKeys.Push(w[i].ToInt());
+		}
+		if (mgKeys.Find(e.KeyScan) >= mgKeys.Size()) return false;
+		bool down = e.Type == InputEvent.Type_KeyDown;
+		if (down == mgDown) return false;
+		mgDown = down;
+		EventHandler.SendNetworkEvent("rsqgn_mgrip", down ? 1 : 0);
+		return false;	// never eaten: the grip keeps everything else it does
+	}
 
 	// ---- the console player's hands (local) ----
 	private transient bool ringHeld, grabPrev, faceReady, altPrev, squeezePrev, standNoted;
@@ -518,8 +554,12 @@ class RSQGN_Handler : EventHandler
 		}
 		else
 		{
+			let g = p.OffhandWeapon;
 			p.SetPsprite(PSP_OFFHANDWEAPON, null);
 			p.OffhandWeapon = null;
+			// (2026-12-14) out of the off hand, the grenade is a main-hand weapon again: slot 9 or the rig's main-hand draw
+			// never sends it to the off hand by a flag left over (RSQ Tactical Rig gives the off hand back what it had)
+			if (g && g != p.ReadyWeapon) g.bOffhandWeapon = false;
 		}
 	}
 
@@ -627,6 +667,7 @@ class RSQGN_Handler : EventHandler
 		if (e.IsManual && e.Name != "rsqgn_quick") return;
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
+		if (e.Name == "rsqgn_mgrip") { mainGrip[n] = e.Args[0] != 0; return; }	// the main grip's state (InputProcess)
 		let p = players[n];
 		let pmo = p.mo;
 		if (!pmo || pmo.health <= 0) return;
@@ -905,8 +946,10 @@ class RSQGN_Handler : EventHandler
 		int o = 1 - h;
 		int btn = p.cmd.buttons;
 		bool trig = (btn & (h == 0 ? BT_ATTACK : BT_OFFHANDATTACK)) != 0;
-		bool grab = (btn & (o == 0 ? BT_ATTACK : BT_OFFHANDATTACK)) != 0;
-		bool grabPress = grab && !grabPrev;
+		// the other hand's take on the ring: the off hand's trigger for a main-hand grenade (as ever); for an OFF-hand
+		// grenade the main hand's grab (its grip key or Use, mainGrip above), a press counted only with its trigger up
+		bool grab = h == 0 ? (btn & BT_OFFHANDATTACK) != 0 : (mainGrip[n] || (btn & BT_USE) != 0);
+		bool grabPress = grab && !grabPrev && (h == 0 || (btn & BT_ATTACK) == 0);
 		grabPrev = grab;
 		// THE KINDS: the holding hand's alt trigger cycles the kinds you own (Gun Bonsai VR patch) or, without the patch,
 		// every kind (rsqgn_kinds_free, kinds.zs Owns), until the spoon flies. "Alt Fire Changes Type"

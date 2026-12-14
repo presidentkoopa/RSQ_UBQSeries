@@ -75,8 +75,7 @@ class RSQMB_GCopy : StaticEventHandler
 	const IDLE = 35;
 	const RING = 9;
 	const SNAP = 8.0;
-	const STILL_M = 0.004;    // a hand that moved less than this (metres) in a tic "did not move": a repeated frame
-	const TURN_WAIT = 35;     // tics a stale snap tic waits for the frame that turns the hands
+	// (STILL_M / TURN_WAIT went 2026-12-14: a late turn's arrival is RSQMB_GTurnGuard's, the end of this file)
 	const NEVER = -1000000.0;
 	const SAME_PEAK = 30.0;
 
@@ -86,11 +85,11 @@ class RSQMB_GCopy : StaticEventHandler
 	Vector3 prevRel[2];
 	double rvx[18], rvy[18], rvz[18];
 	int ringAt[2], ringN[2];
-	// a snap turn the frames had not drawn on its tic, per hand: the stale pose, and until when its first move is the turn
-	bool turnStale[2];
-	Vector3 turnRel[2], prevBody[2];
-	int turnTo[2];
-	int turnOwed[2];   // 2026-12-12: steps not yet arrived (a snap, then RSQ Wheel handing it back the next tic)
+	// 2026-12-14: the yaw steps of the last second, and the turn that explains a hand's move, if any (A SNAP TURN IS NO
+	// GESTURE, Update; RSQMB_GTurnGuard below); prevBody: each hand against the body at the last tic (map units). The guard
+	// replaced the 12-12 per-hand debt (turnStale, turnRel, turnTo, turnOwed).
+	RSQMB_GTurnGuard turnG;
+	Vector3 prevBody[2];
 	// per hand: the watch check and the pulse check, 0 not or 2 checked; tics the watch check has been met
 	int insState[2], insTics[2], pulState[2];
 
@@ -104,9 +103,10 @@ class RSQMB_GCopy : StaticEventHandler
 
 	void ResetAll()
 	{
+		if (turnG) turnG.Clear();	// 2026-12-14: no yaw read while idle, so no step kept from before
 		for (int h = 0; h < 2; h++)
 		{
-			live[h] = false; ringN[h] = 0; ringAt[h] = 0; turnStale[h] = false;
+			live[h] = false; ringN[h] = 0; ringAt[h] = 0;
 			insState[h] = 0; insTics[h] = 0; pulState[h] = 0;
 		}
 	}
@@ -142,6 +142,14 @@ class RSQMB_GCopy : StaticEventHandler
 		// drawn frame jumps it by the turn. Wiping on the snap tic alone kept that jump as a velocity. A hand that did not move
 		// on the snap tic (against the body, not the eye) is wiped again on the first tic it moves (the turn arriving, however
 		// late, up to TURN_WAIT tics).
+		// 2026-12-14 (owner: "snap turn still fires attacks when snap-turning rapidly"; RSQ Melee's RSQML_TurnGuard, the same
+		// code): that rule COUNTED -- every step owed one arrival, a tic the hand moved paid one, at most 3 -- and a run of
+		// snaps broke the count. Now no count: RSQMB_GTurnGuard keeps the yaw steps of the last second and answers the turn,
+		// if any, that explains a hand's move round the body; the velocity is what is left (shove.zs's way). A still hand
+		// reads ~0 however many snaps, however late, in whatever order; a real gesture in or right after a run reads as
+		// before. The snap tic's own wipe stays.
+		if (!turnG) turnG = new('RSQMB_GTurnGuard');
+		turnG.Note(pmo.Angle);
 		bool snapNow = abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP;
 		if (snapNow) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; }
 		prevAngle = pmo.Angle;
@@ -152,43 +160,31 @@ class RSQMB_GCopy : StaticEventHandler
 		{
 			if (!RSQMB_GPose.PoseGood(pmo, h))
 			{
-				live[h] = false; ringN[h] = 0; turnStale[h] = false;
+				live[h] = false; ringN[h] = 0;
 				continue;
 			}
 			Vector3 hp = RSQMB_HandSync.Fix(pmo, RSQMB_GPose.HandPos(pmo, h), h);
 			Vector3 rel = RSQMB_GPose.Metric(hp - RSQMB_GPose.EyePos(pmo));
-			Vector3 bodyRel = RSQMB_GPose.Metric(hp - RSQMB_HandSync.Body(pmo));
-			// 2026-12-12 (combined rig check: RSQ Wheel's Hold Still hands a snap back the next tic, a second step the other
-			// way): every step OWES one arrival. A step whose tic the hand moved pays an earlier step's debt if one is owed and
-			// stays owed itself; each later move pays one and is wiped, within TURN_WAIT.
-			if (snapNow)
-			{
-				int owed = (turnStale[h] && level.maptime <= turnTo[h]) ? turnOwed[h] : 0;
-				owed++;
-				if ((bodyRel - prevBody[h]).Length() >= STILL_M) owed--;
-				turnOwed[h] = clamp(owed, 0, 3);
-				turnStale[h] = owed > 0;
-				turnRel[h] = bodyRel; turnTo[h] = level.maptime + TURN_WAIT;
-			}
-			else if (turnStale[h])
-			{
-				if (level.maptime > turnTo[h]) { turnStale[h] = false; turnOwed[h] = 0; }
-				else if ((bodyRel - turnRel[h]).Length() >= STILL_M)
-				{
-					turnRel[h] = bodyRel;
-					if (--turnOwed[h] <= 0) { turnStale[h] = false; turnOwed[h] = 0; }
-					live[h] = false; ringN[h] = 0;
-				}
-			}
-			prevBody[h] = bodyRel;
+			// the turn is found against the body (the axis the hands turn round, map units), not the eye: the eye carries the
+			// headset's own height and place, which move on their own every tic
+			Vector3 bodyNow = hp - RSQMB_HandSync.Body(pmo);
 			if (live[h])
 			{
-				Vector3 v = (rel - prevRel[h]) * TICRATE;
+				Vector3 step = rel - prevRel[h];
+				double ta = turnG.Fit(prevBody[h], bodyNow);
+				if (ta != 0)
+				{
+					Vector3 turned = RSQMB_GTurnGuard.TurnBy(prevBody[h], ta) - prevBody[h];	// the turn's own move (flat: no z)
+					Vector3 left = step - RSQMB_GPose.Metric((turned.x, turned.y, 0));
+					if (left.Length() < step.Length()) step = left;
+				}
+				Vector3 v = step * TICRATE;
 				int at = (ringAt[h] + 1) % RING;
 				ringAt[h] = at;
 				rvx[h * RING + at] = v.x; rvy[h * RING + at] = v.y; rvz[h * RING + at] = v.z;
 				if (ringN[h] < RING) ringN[h]++;
 			}
+			prevBody[h] = bodyNow;
 			prevRel[h] = rel;
 			live[h] = true;
 		}
@@ -401,5 +397,178 @@ class RSQMB_GCopyService : Service
 		let pmo = PlayerPawn(objectArg);
 		if (!h || !pmo || !pmo.player || pmo.PlayerNumber() != consoleplayer) return "";
 		return h.Why(pmo, intArg, stringArg ~== "pulse");
+	}
+}
+
+// THE SNAP-TURN GUARD (2026-12-14; owner: "snap turn still fires attacks when snap-turning rapidly"). The SAME code as RSQ
+// Melee's RSQML_TurnGuard (Melee/zscript/rsqml/core.zs, whose header says why the 12-12 counting rule failed and how this
+// one reads), BD22 VR's RSVR_TurnGuard and ONE STANDARD THROW's <P>_ThrowTurnGuard (tools/core/throw_template.zs), under
+// this copy's own name (RSQMB_GTurnGuard: every copy must load beside every other). Change one, change them all. Offline
+// replay: /tmp/snaprun/sim.py (the gesture reader through rapid snap runs).
+class RSQMB_GTurnGuard play
+{
+	const KEEP = 35;		// tics a yaw step's turn may still arrive at the hands (2 events + the slowest frame, ~8 Hz)
+	const MAXN = 16;		// steps kept at most (a snap every 2 tics for a whole second)
+	const SNAP_DEG = 10.0;	// a yaw step this big in a tic is a turn, not a head or a stick sweep
+	const FIT_TOL = 1.5;	// map units a turned hand may miss its new place by (quarter-unit packing, a frame's drift)
+	const MAXC = 64;		// turns tried at most
+	double stepD[MAXN];
+	int stepAt[MAXN];
+	int n;
+	double yawLast;
+	bool yawHave;
+	int candAt;
+	Array<double> cand;	// the turns tried (Cands)
+	Array<double> lv;	// the levels the frame can hold
+	Array<double> d1;	// the differences of two levels
+
+	// every tic, before the hands are read: the pawn's live yaw
+	void Note(double yaw)
+	{
+		if (yawHave && abs(Actor.DeltaAngle(yawLast, yaw)) >= SNAP_DEG)
+			Add(Actor.DeltaAngle(yawLast, yaw));
+		yawLast = yaw;
+		yawHave = true;
+	}
+
+	void Add(double d)
+	{
+		Prune();
+		if (n >= MAXN)
+			Drop(1);
+		stepD[n] = d;
+		stepAt[n] = level.maptime;
+		n++;
+		candAt = -1;
+	}
+
+	void Clear()
+	{
+		n = 0;
+		candAt = -1;
+		yawHave = false;
+	}
+
+	private void Drop(int k)
+	{
+		for (int i = k; i < n; i++)
+		{
+			stepD[i - k] = stepD[i];
+			stepAt[i - k] = stepAt[i];
+		}
+		n -= k;
+		candAt = -1;
+	}
+
+	private void Prune()
+	{
+		int now = level.maptime;
+		int k = 0;
+		while (k < n && (now - stepAt[k] > KEEP || stepAt[k] > now))
+			k++;
+		if (k > 0)
+			Drop(k);
+	}
+
+	// a yaw step in the last KEEP tics
+	bool Active()
+	{
+		Prune();
+		return n > 0;
+	}
+
+	private bool InD1(double x)
+	{
+		for (int i = 0; i < d1.Size(); i++)
+			if (abs(Actor.DeltaAngle(d1[i], x)) < 0.5)
+				return true;
+		return false;
+	}
+	private bool InCand(double x)
+	{
+		for (int i = 0; i < cand.Size(); i++)
+			if (abs(Actor.DeltaAngle(cand[i], x)) < 0.5)
+				return true;
+		return false;
+	}
+
+	private void Cands()
+	{
+		if (candAt == level.maptime)
+			return;
+		candAt = level.maptime;
+		cand.Clear();
+		lv.Clear();
+		lv.Push(0);
+		double s = 0;
+		for (int i = 0; i < n; i++)
+		{
+			s += stepD[i];
+			lv.Push(s);
+		}
+		d1.Clear();
+		d1.Push(0);
+		for (int i = 0; i < lv.Size(); i++)
+			for (int j = 0; j < lv.Size(); j++)
+			{
+				double x = Actor.Normalize180(lv[j] - lv[i]);
+				if (!InD1(x))
+					d1.Push(x);
+			}
+		for (int i = 0; i < d1.Size() && cand.Size() < MAXC; i++)
+			for (int j = 0; j < d1.Size() && cand.Size() < MAXC; j++)
+			{
+				double x = Actor.Normalize180(d1[i] + d1[j]);
+				if (abs(x) >= SNAP_DEG * 0.5 && !InCand(x))
+					cand.Push(x);
+			}
+	}
+
+	// the turn (degrees) that explains a hand's move from p to c -- both its place round the body's vertical axis, in any
+	// one frame, map units -- or 0: no step kept, or no turn explains it
+	double Fit(Vector3 p, Vector3 c)
+	{
+		if (!Active())
+			return 0;
+		Cands();
+		double raw = (c - p).Length();
+		double best = raw, bestA = 0;
+		for (int i = 0; i < cand.Size(); i++)
+		{
+			double r = (c - TurnBy(p, cand[i])).Length();
+			if (r < best)
+			{
+				best = r;
+				bestA = cand[i];
+			}
+		}
+		if (bestA != 0 && best <= FIT_TOL + 0.5 * raw)
+			return bestA;
+		return 0;
+	}
+
+	static clearscope Vector3 TurnBy(Vector3 v, double a)
+	{
+		double c = cos(a), s = sin(a);
+		return (v.x * c - v.y * s, v.x * s + v.y * c, v.z);
+	}
+
+	// both hands' places turned round the body together by the same angle in one sample (SNAP_DEG or more, within 3 degrees
+	// of each other), their distance from it and their height kept (2 units): the tracking space turning, which no pair of
+	// arms does; 0 otherwise. A reader that sees no yaw step at all (RSQ Wheel's hand-back ordered before it) Adds this
+	// turn and its undoing.
+	static double Rigid(Vector3 p0, Vector3 c0, Vector3 p1, Vector3 c1)
+	{
+		double a0 = RoundBody(p0, c0), a1 = RoundBody(p1, c1);
+		if (abs(a0) < SNAP_DEG || abs(a1 - a0) > 3.0)
+			return 0;
+		return a0;
+	}
+	static double RoundBody(Vector3 a, Vector3 b)
+	{
+		double la = a.xy.Length(), lb = b.xy.Length();
+		if (la < 4 || lb < 4 || abs(la - lb) > 2.0 || abs(a.z - b.z) > 2.0)
+			return 0;
+		return Actor.DeltaAngle(VectorAngle(a.x, a.y), VectorAngle(b.x, b.y));
 	}
 }

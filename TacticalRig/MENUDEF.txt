@@ -67,7 +67,7 @@ OptionMenu "RSQTR_Options"
 	Slider "Holster Reach", "rsqtr_reach", 0.5, 2.0, 0.05, 2
 	// tip: Shows a ring round a holster when your hand comes near it.
 	Option "Holster Rings", "rsqtr_markers", "OnOff"
-	// tip: A grenade spot on your belt buckle: grip it for a hand grenade.
+	// tip: A grenade pouch on your belt behind the off hip: grip it for a hand grenade.
 	Option "Grenade Spot", "rsqtr_grenades", "OnOff"
 	// tip: Hand reloads take ammo from the pouch on your belt only; off lets you grab ammo anywhere.
 	Option "Ammo Pouch", "rsqtr_pouch", "OnOff"
@@ -179,8 +179,12 @@ OptionMenu "RSQTR_Test"
 	Option "Helmet", "rsqtr_helmet", "OnOff"
 	// tip: The torso fades as you look down.
 	Option "Torso Fades", "rsqtr_vest_fade", "OnOff"
+	// tip: How see-through the torso gets looking down (solid above 10 degrees, this by 35; 1 never fades).
+	Slider "Torso Fades To", "rsqtr_vest_fade_min", 0.0, 1.0, 0.05, 2, "rsqtr_vest_fade"
 	// tip: The torso follows a real turn you make in the room.
 	Option "Torso Follows Room", "rsqtr_body_room", "OnOff"
+	// tip: It follows sooner when both controllers turned with your head.
+	Option "Follow Sooner With Hands", "rsqtr_body_room_fast", "OnOff", "rsqtr_body_room"
 	// tip: The torso turns at once when your head and both hands turn together.
 	Option "Head and Hands Turn", "rsqtr_body_hands", "OnOff"
 	// tip: A head held turned eases the torso round after a delay.
@@ -295,8 +299,8 @@ OptionMenu "RSQTR_Test"
 	StaticText "Grenade Spot", gold
 	// tip: Moves the Grenade Spot holster forward or back.
 	Slider "Forward", "rsqtr_r3_f", -0.5, 0.5, 0.01, 2
-	// tip: Moves the Grenade Spot holster sideways.
-	Slider "Left", "rsqtr_r3_l", -0.5, 0.5, 0.01, 2
+	// tip: Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's).
+	Slider "Toward Off Hand", "rsqtr_r3_l", -0.5, 0.5, 0.01, 2
 	// tip: Moves the Grenade Spot holster up or down.
 	Slider "Up", "rsqtr_r3_u", -1.2, 0.2, 0.01, 2
 	// tip: Size of the Grenade Spot holster's reach.

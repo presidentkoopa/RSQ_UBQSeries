@@ -24,6 +24,14 @@
 //     frame that turns it, and the first tic it moves after the hold, up to TURN_WAIT tics, starts its history again
 //     (that sample is the first, so the turn's jump is never a burst; from the frames' offsets, the next sample too). A hand
 //     that moved inside the hold is already wiped.
+//     2026-12-14 (owner: "snap turn still fires attacks when snap-turning rapidly"; RSQ Melee's RSQML_TurnGuard, the same
+//     code): that rule COUNTED -- every step owed one arrival, a tic the hand moved paid one, at most 3 -- and a run of
+//     snaps broke the count (a living hand moving on a step's tic paid for a turn not yet drawn; QuestZDoom's one-frame lag
+//     turns the hands out and back, two moves for one step; the next snap's step paid the last one's arrival; the cap).
+//     Now no count: SSQ_ThrowTurnGuard (the end of this file) keeps the body's yaw steps of the last second, and a hand's
+//     new sample that a turn by a combination of them explains against its last one turns the hand's whole history with
+//     it, so only the arm is left to read. A still hand reads ~0 however many snaps, however late, in whatever order; a
+//     real throw in or right after the run is the part no turn explains. The hold above stays.
 //   * TRAVEL IS NOT A THROW (owner 2026-12-08: "RSQ Shieldsaw 'throws' whenever we are in mid-travel while grappling").
 //     The engine writes the hand from the eye AS DRAWN (gl_openvr.cpp GetHandTransform: r_viewpoint.CenterEyePos), and a
 //     frame draws the eye partway between the last two tics by the tic fraction, while the sampler takes the body at the
@@ -61,8 +69,7 @@ class SSQ_Throw play
 	const JUMP_M = 0.5;			// a pose more than this many metres from the last in one tic is a jump (a menu, a teleport)
 	const SNAP_DEG = 10.0;		// the body turned this much or more in one tic: a snap turn (or a teleport), not an arm
 	const SNAP_HOLD = 2;		// ... and the hands are not read for this many tics after it (the pose catches up)
-	const STILL_UNITS = 0.5;	// a hand that moved less than this (map units, against the body) on the snap tic "did not move"
-	const TURN_WAIT = 35;		// ... and the first tic it moves, this many tics at most after, is the turn arriving
+	// (STILL_UNITS / TURN_WAIT went 2026-12-14: a late turn's arrival is SSQ_ThrowTurnGuard's, below)
 	const FRAME_TOL = 3.0;		// 2026-12-12: both hands turned round the body by the same angle, within this (degrees) ...
 	const FRAME_KEEP = 2.0;		// ... each keeping its distance from the body and its height within this (map units): the frame
 	const TRAVEL_SLACK = 0.6;		// share of a tic's body travel a fresh pose can be off along the travel (see TRAVEL below)
@@ -318,13 +325,10 @@ class SSQ_ThrowSampler : StaticEventHandler
 	Vector3 body[MAXPLAYERS];			// the body (x, y, viewz) at the last look
 	double mx[MAXPLAYERS * 2 * N], my[MAXPLAYERS * 2 * N], mz[MAXPLAYERS * 2 * N];	// a sample's tic of body travel (body frame, real scale)
 	int turnHold[MAXPLAYERS];			// maptime + 1 up to which a snap turn keeps the hands unread
-	// a snap turn the frames had not drawn on its tic, per hand (see A SNAP TURN IS NOT A THROW): the hand against the body
-	// at the last look and on the snap tic, until when its first move is the turn arriving, and a start-again owed
-	Vector3 prevQ[MAXPLAYERS * 2], turnQ[MAXPLAYERS * 2];
-	bool turnStale[MAXPLAYERS * 2];
-	int turnTo[MAXPLAYERS * 2];
-	int turnDrop[MAXPLAYERS * 2];		// samples still to start the history again (the frames' offsets come by an event: 2)
-	int turnOwed[MAXPLAYERS * 2];		// 2026-12-12: steps not yet arrived (a snap, then RSQ Wheel handing it back the next tic)
+	// 2026-12-14: each player's yaw steps of the last second, and the turn that explains a hand's new sample, if any (see A
+	// SNAP TURN IS NOT A THROW; SSQ_ThrowTurnGuard below). It replaced the 12-12 per-hand debt (prevQ, turnQ, turnStale,
+	// turnTo, turnDrop, turnOwed).
+	SSQ_ThrowTurnGuard turnG[MAXPLAYERS];
 	// 2026-12-12 code read (rig round 3: a yaw step another handler undid before this one looked, e.g. RSQ Wheel's hand-back,
 	// is seen by no yaw read, while the frames drawn between still turned the hands): THE FRAME TURNING, READ OFF THE HANDS.
 	// Both hands' places against the body turning round it by the same angle (SNAP_DEG or more, within FRAME_TOL), each
@@ -410,7 +414,7 @@ class SSQ_ThrowSampler : StaticEventHandler
 		return (x & 0x3FF) | ((y & 0x3FF) << 10) | ((z & 0x3FF) << 20) | (1 << 30);
 	}
 
-	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; offAt[i] = 0; fpOk[i] = false; Clear(i, 0); Clear(i, 1); } for (int j = 0; j < MAXPLAYERS * 2; j++) { turnStale[j] = false; turnDrop[j] = 0; } }
+	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; turnHold[i] = 0; offAt[i] = 0; fpOk[i] = false; Clear(i, 0); Clear(i, 1); if (turnG[i]) turnG[i].Clear(); } }
 
 	override void WorldTick()
 	{
@@ -434,7 +438,9 @@ class SSQ_ThrowSampler : StaticEventHandler
 		int now = mo.Level.maptime + 1;
 		if (seen[i] == now && who[i] == mo) return;
 		Vector3 bodyNow = (mo.pos.x, mo.pos.y, mo.player.viewz);
-		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; body[i] = bodyNow; turnStale[i * 2] = false; turnStale[i * 2 + 1] = false; turnDrop[i * 2] = 0; turnDrop[i * 2 + 1] = 0; fpOk[i] = false; }
+		if (!turnG[i]) turnG[i] = new('SSQ_ThrowTurnGuard');
+		if (who[i] != mo) { Clear(i, 0); Clear(i, 1); raw[i * 2] = (0, 0, 0); raw[i * 2 + 1] = (0, 0, 0); yaw[i] = mo.angle; turnHold[i] = 0; body[i] = bodyNow; fpOk[i] = false; turnG[i].Clear(); }
+		turnG[i].Note(mo.angle);		// 2026-12-14: every look, the body's yaw steps (A SNAP TURN IS NOT A THROW)
 		Vector3 trav = bodyNow - body[i];		// the tic the newest frames were drawn across (see TRAVEL IS NOT A THROW)
 		body[i] = bodyNow;
 		seen[i] = now; who[i] = mo;
@@ -462,6 +468,9 @@ class SSQ_ThrowSampler : StaticEventHandler
 				{
 					double a0 = TurnOf(fp[i * 2], p0), a1 = TurnOf(fp[i * 2 + 1], p1);
 					frameTurn = abs(a0) >= SSQ_Throw.SNAP_DEG && abs(a1 - a0) <= SSQ_Throw.FRAME_TOL;
+					// 2026-12-14: no yaw step was seen (RSQ Wheel's hand-back ordered first): that turn and its undoing are
+					// steps for the guard, so its late arrival on one hand is no burst either
+					if (frameTurn && !turnG[i].Active()) { turnG[i].Add(a0); turnG[i].Add(-a0); }
 				}
 				fp[i * 2] = p0;
 				fp[i * 2 + 1] = p1;
@@ -472,31 +481,6 @@ class SSQ_ThrowSampler : StaticEventHandler
 		{
 			int hi = i * 2 + h;
 			Vector3 f = h == 0 ? mo.AttackPos : mo.OffhandPos;
-			// the snap tic's hand that did not move waits for the frame that turns it (A SNAP TURN IS NOT A THROW)
-			Vector3 q = f - bodyNow;
-			// 2026-12-12 (combined rig check: RSQ Wheel's Hold Still hands a snap back the next tic, a second step the other
-			// way): every step OWES one arrival. A step whose tic the hand moved pays an earlier step's debt if one is owed and
-			// stays owed itself; each later move pays one and starts the history again, within TURN_WAIT.
-			if (snapNow)
-			{
-				int owed = (turnStale[hi] && now <= turnTo[hi]) ? turnOwed[hi] : 0;
-				owed++;
-				if (f != raw[hi] && (q - prevQ[hi]).Length() >= SSQ_Throw.STILL_UNITS) owed--;
-				turnOwed[hi] = clamp(owed, 0, 3);
-				turnStale[hi] = owed > 0;
-				turnQ[hi] = q; turnTo[hi] = now + SSQ_Throw.TURN_WAIT; turnDrop[hi] = 0;
-			}
-			else if (turnStale[hi])
-			{
-				if (now > turnTo[hi]) { turnStale[hi] = false; turnOwed[hi] = 0; }
-				else if (f != raw[hi] && (q - turnQ[hi]).Length() >= SSQ_Throw.STILL_UNITS)
-				{
-					turnQ[hi] = q;
-					if (--turnOwed[hi] <= 0) { turnStale[hi] = false; turnOwed[hi] = 0; }
-					turnDrop[hi] = turning ? 0 : (sent ? 2 : 1);
-				}
-			}
-			prevQ[hi] = q;
 			if (collapsed || turning) { Clear(i, h); raw[hi] = f; continue; }
 			if (sent != fromOff[hi]) { Clear(i, h); fromOff[hi] = sent; }	// a switch of source: the two do not difference
 			Vector3 o;
@@ -515,11 +499,23 @@ class SSQ_ThrowSampler : StaticEventHandler
 				o = f - (mo.pos.x, mo.pos.y, mo.player.viewz);
 			}
 			Vector3 b = (o.x * c + o.y * s, o.y * c - o.x * s, o.z * ps);	// ahead, left, up (real scale)
-			// the stale snap's turn arriving: start again here (from the frames' offsets, which come by an event, the next one too:
-			// the offset of the frame that moved the raw field may be the one after it)
-			if (turnDrop[hi] > 0) { Clear(i, h); turnDrop[hi]--; }
 			if (frameTurn) Clear(i, h);	// 2026-12-12: the frame turned both hands round the body (THE FRAME TURNING)
 			int base = hi * N, k = head[hi];
+			// 2026-12-14: a snap's turn arriving at this hand (whole or late, one of a run, RSQ Wheel's hand-back; see A SNAP
+			// TURN IS NOT A THROW): the turn the guard finds between the last sample and this one turns the whole history with
+			// it, so the bursts read only the arm. The samples' travel is left as it is (no history crosses a yaw step: the hold
+			// wipes it, and the frame-turning tic above starts again).
+			if (st[base + k] > 0)
+			{
+				double ta = turnG[i].Fit((sx[base + k], sy[base + k], sz[base + k]), b);
+				if (ta != 0)
+					for (int j = 0; j < N; j++)
+					{
+						if (st[base + j] <= 0) continue;
+						Vector3 r = SSQ_ThrowTurnGuard.TurnBy((sx[base + j], sy[base + j], sz[base + j]), ta);
+						sx[base + j] = r.x; sy[base + j] = r.y;
+					}
+			}
 			if (st[base + k] > 0 && (b - (sx[base + k], sy[base + k], sz[base + k])).Length() / vu > SSQ_Throw.JUMP_M * (now - st[base + k]))
 				Clear(i, h);					// a jump, not an arm: start again from here
 			k = (k + 1) % N;
@@ -658,5 +654,178 @@ class SSQ_ThrowSampler : StaticEventHandler
 		double c = cos(mo.angle), s = sin(mo.angle);
 		Vector3 w = (best.x * c - best.y * s, best.x * s + best.y * c, best.z / SSQ_Throw.Ps(mo));
 		return bestM, w, ahead, st[base + head[hi]] == now;
+	}
+}
+
+// THE SNAP-TURN GUARD (2026-12-14; owner: "snap turn still fires attacks when snap-turning rapidly"). The SAME code as RSQ
+// Melee's RSQML_TurnGuard (Melee/zscript/rsqml/core.zs, whose header says why the 12-12 counting rule failed and how this
+// one reads) and BD22 VR's RSVR_TurnGuard, under this copy's own name (SSQ_ThrowTurnGuard: RSQML_TurnGuard and
+// RSVR_TurnGuard are already taken in the mods that carry this file, and every copy must load beside every other).
+// Change one, change them all. Offline replay: /tmp/snaprun/sim.py (the throw reader through rapid snap runs).
+class SSQ_ThrowTurnGuard play
+{
+	const KEEP = 35;		// tics a yaw step's turn may still arrive at the hands (2 events + the slowest frame, ~8 Hz)
+	const MAXN = 16;		// steps kept at most (a snap every 2 tics for a whole second)
+	const SNAP_DEG = 10.0;	// a yaw step this big in a tic is a turn, not a head or a stick sweep
+	const FIT_TOL = 1.5;	// map units a turned hand may miss its new place by (quarter-unit packing, a frame's drift)
+	const MAXC = 64;		// turns tried at most
+	double stepD[MAXN];
+	int stepAt[MAXN];
+	int n;
+	double yawLast;
+	bool yawHave;
+	int candAt;
+	Array<double> cand;	// the turns tried (Cands)
+	Array<double> lv;	// the levels the frame can hold
+	Array<double> d1;	// the differences of two levels
+
+	// every tic, before the hands are read: the pawn's live yaw
+	void Note(double yaw)
+	{
+		if (yawHave && abs(Actor.DeltaAngle(yawLast, yaw)) >= SNAP_DEG)
+			Add(Actor.DeltaAngle(yawLast, yaw));
+		yawLast = yaw;
+		yawHave = true;
+	}
+
+	void Add(double d)
+	{
+		Prune();
+		if (n >= MAXN)
+			Drop(1);
+		stepD[n] = d;
+		stepAt[n] = level.maptime;
+		n++;
+		candAt = -1;
+	}
+
+	void Clear()
+	{
+		n = 0;
+		candAt = -1;
+		yawHave = false;
+	}
+
+	private void Drop(int k)
+	{
+		for (int i = k; i < n; i++)
+		{
+			stepD[i - k] = stepD[i];
+			stepAt[i - k] = stepAt[i];
+		}
+		n -= k;
+		candAt = -1;
+	}
+
+	private void Prune()
+	{
+		int now = level.maptime;
+		int k = 0;
+		while (k < n && (now - stepAt[k] > KEEP || stepAt[k] > now))
+			k++;
+		if (k > 0)
+			Drop(k);
+	}
+
+	// a yaw step in the last KEEP tics
+	bool Active()
+	{
+		Prune();
+		return n > 0;
+	}
+
+	private bool InD1(double x)
+	{
+		for (int i = 0; i < d1.Size(); i++)
+			if (abs(Actor.DeltaAngle(d1[i], x)) < 0.5)
+				return true;
+		return false;
+	}
+	private bool InCand(double x)
+	{
+		for (int i = 0; i < cand.Size(); i++)
+			if (abs(Actor.DeltaAngle(cand[i], x)) < 0.5)
+				return true;
+		return false;
+	}
+
+	private void Cands()
+	{
+		if (candAt == level.maptime)
+			return;
+		candAt = level.maptime;
+		cand.Clear();
+		lv.Clear();
+		lv.Push(0);
+		double s = 0;
+		for (int i = 0; i < n; i++)
+		{
+			s += stepD[i];
+			lv.Push(s);
+		}
+		d1.Clear();
+		d1.Push(0);
+		for (int i = 0; i < lv.Size(); i++)
+			for (int j = 0; j < lv.Size(); j++)
+			{
+				double x = Actor.Normalize180(lv[j] - lv[i]);
+				if (!InD1(x))
+					d1.Push(x);
+			}
+		for (int i = 0; i < d1.Size() && cand.Size() < MAXC; i++)
+			for (int j = 0; j < d1.Size() && cand.Size() < MAXC; j++)
+			{
+				double x = Actor.Normalize180(d1[i] + d1[j]);
+				if (abs(x) >= SNAP_DEG * 0.5 && !InCand(x))
+					cand.Push(x);
+			}
+	}
+
+	// the turn (degrees) that explains a hand's move from p to c -- both its place round the body's vertical axis, in any
+	// one frame, map units -- or 0: no step kept, or no turn explains it
+	double Fit(Vector3 p, Vector3 c)
+	{
+		if (!Active())
+			return 0;
+		Cands();
+		double raw = (c - p).Length();
+		double best = raw, bestA = 0;
+		for (int i = 0; i < cand.Size(); i++)
+		{
+			double r = (c - TurnBy(p, cand[i])).Length();
+			if (r < best)
+			{
+				best = r;
+				bestA = cand[i];
+			}
+		}
+		if (bestA != 0 && best <= FIT_TOL + 0.5 * raw)
+			return bestA;
+		return 0;
+	}
+
+	static clearscope Vector3 TurnBy(Vector3 v, double a)
+	{
+		double c = cos(a), s = sin(a);
+		return (v.x * c - v.y * s, v.x * s + v.y * c, v.z);
+	}
+
+	// both hands' places turned round the body together by the same angle in one sample (SNAP_DEG or more, within 3 degrees
+	// of each other), their distance from it and their height kept (2 units): the tracking space turning, which no pair of
+	// arms does; 0 otherwise. A reader that sees no yaw step at all (RSQ Wheel's hand-back ordered before it) Adds this
+	// turn and its undoing.
+	static double Rigid(Vector3 p0, Vector3 c0, Vector3 p1, Vector3 c1)
+	{
+		double a0 = RoundBody(p0, c0), a1 = RoundBody(p1, c1);
+		if (abs(a0) < SNAP_DEG || abs(a1 - a0) > 3.0)
+			return 0;
+		return a0;
+	}
+	static double RoundBody(Vector3 a, Vector3 b)
+	{
+		double la = a.xy.Length(), lb = b.xy.Length();
+		if (la < 4 || lb < 4 || abs(la - lb) > 2.0 || abs(a.z - b.z) > 2.0)
+			return 0;
+		return Actor.DeltaAngle(VectorAngle(a.x, a.y), VectorAngle(b.x, b.y));
 	}
 }

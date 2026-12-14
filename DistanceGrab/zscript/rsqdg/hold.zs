@@ -850,6 +850,10 @@ class RSQDG_Hold : EventHandler
 	// chord is the turn's, not a swing, for SWING_TURN_LAG tics (the spring's peak comes the tic after), and after that
 	// for as long as the thing is still slowing down (the haul closing); it ends once the speed is under the gate or
 	// rises again (an arm swinging on top of it), within TURN_WAIT tics.
+	// 2026-12-14 code read (owner: "snap turn still fires attacks when snap-turning rapidly"): TurnTic was the 12-12
+	// counting rule's (each step owed one arrival, at most 3), which a run of snaps broke, so a late arrival came with no
+	// turn tic and its haul clubbed as a swing. TurnTic is now RSQDG_TurnGuard's (aim.zs): every tic a hand's move is a turn
+	// by a combination of the yaw steps of the last second, whatever the run. Nothing here changed.
 	const SWING_TURN_LAG = 2;
 	const SWING_TURN_TOL = 0.3;    // m/s a tic the haul may read faster than the tic before and still be the haul
 	const TURN_WAIT = 35;

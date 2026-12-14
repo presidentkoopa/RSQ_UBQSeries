@@ -27,9 +27,10 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze a grip just after your hand slipped out of a shoulder holster (within 10 tics) | The press still counts at that shoulder | Main grip: Secondary Button Mappings Off (engine) |
 | Bring a hand near a full holster | A small light sits in the ring: green with half a magazine or more, yellow when low or needing a reload, red and pulsing when empty. An arc round it shows how full the gun is | Ammo Light: On (default); the ring must be showing |
 | Look at a holster with a gun in it | The gun hangs there: muzzle down at the hips, across the chest, on your back over the shoulders | Show Stored Guns: On (default); a gun the rig has measured |
-| Squeeze either hand's grip, or press Use with the main hand, at the belt buckle (the grenade spot) | The hand grenade comes to the main hand, whichever hand pressed. With none left: refused. A grenade hangs at the buckle while you have one. With a hand near, the spot's light sits on top of the grenade: green two or more, yellow one, red none (a refused press flashes it) | Grenade Spot: On (default); a hand grenade weapon loaded (Brutal Doom's, or RSQ Grenade's) |
+| Squeeze either hand's grip, or press Use with the main hand, at the grenade spot: a pouch on your belt behind the off hand's hip (seated: beside the waist on the main hand's side) | The hand grenade comes to the hand that pressed. RSQ Grenade's grenade goes to the off hand when the off hand grips, and the main hand keeps its gun. Brutal Doom's grenade, or another game's, always comes to the main hand. RSQ Grenade's grenade also comes to the main hand when the off hand holds a lit flare, the ShieldSaw or the Zippo, or when the main hand's gun is two-handed. Only one grenade is ever out. With none left: refused. A grenade stands upright in the pouch while you have one. With a hand near, the spot's light sits on top of the grenade: green two or more, yellow one, red none (a refused press flashes it) | Grenade Spot: On (default); a hand grenade weapon loaded (Brutal Doom's, or RSQ Grenade's) |
 | Squeeze a grip at the grenade spot with the grenade in the main hand | The gun you held before comes back | Grenade Spot: On (default); main grip: Secondary Button Mappings Off (engine) |
-| Look down at your belt, to the off hand's side of the buckle | The keys you carry hang on a steel ring there, up to eight, and sway as you move | Keyring: On (default) |
+| Squeeze either grip (or press Use with the main hand) at the grenade spot with the grenade in the off hand | The grenade goes back, and the off hand gets back what it held. When the off hand throws its last grenade, it also gets back what it held | Grenade Spot: On (default); RSQ Grenade |
+| Look down at your belt, to the off hand's side of its front | The keys you carry hang on a steel ring there, up to eight, and sway as you move | Keyring: On (default) |
 | Squeeze the main hand's grip, or press Use, at the pocket on your left shoulder strap, under the collarbone at the outside of your chest, 21 cm left of your middle and 33 cm under your eyes (on the right for a left-handed layout) | A cigarette is in the main hand and a Zippo in the off hand. The pocket holds one fewer. With none left: a weak tick | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Squeeze the main grip at the pocket with the cigarette in that hand | It goes back in the pocket and both hands get back what they held | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Press Use with the cigarette at your lips (from the lips to just under the chin), or within a third of a second of leaving there | It goes in your mouth and stays, and the main hand has its gun back. Coming into reach gives a glow at the tip, a tick and a soft sound | Cigarettes: On (default) |
@@ -46,10 +47,10 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Press Recenter Torso (no key by default) | The same recenter | |
 | Turn with the stick, snap or smooth | The torso and its places turn with you, exactly | |
 | Look around or nod without turning your body | The places stay where they are. A nod does not slide them forward | Hang From Neck: On (default) for the nod |
-| Turn your real body in the room and keep your head more than Body Turn Angle off the torso (default 35 degrees) for Body Turn Delay (default 1 second), with no hand in a place or reaching far to the side, and not looking down | The torso eases round to your head | Torso Follows Room: On (default) |
+| Turn your real body in the room and keep your head more than Body Turn Angle off the torso (default 30 degrees) for Body Turn Delay (default 0.5 seconds; about a quarter second when both controllers turned with your head), with no hand in a place or reaching far to the side, and not looking down. A glance aside never turns it | The torso eases round to your head | Torso Follows Room: On (default), Follow Sooner With Hands: On (default) |
 | Stand still for 2 seconds the first time you play | Your eye height is measured and the whole rig is scaled to you (between 70% and 130%) | Standing; height not measured yet |
 | Choose Measure Height on the rig's page while standing straight | The same measurement, on demand. A message gives the height, the scale and how high the shoulder holsters now sit | |
-| Look down at yourself | You wear a torso. The marine's is green, blue with blue armor. Under 35 health a red copy breathes over it. It fades as you look further down | Torso: On (default), Torso Style: Doom Marine (default), Torso Fades: On (default) |
+| Look down at yourself | You wear a torso. The marine's is green, blue with blue armor. Under 35 health a red copy breathes over it. It is solid looking ahead and fades as you look down past 10 degrees, to Torso Fades To (default 0.2) by 35 degrees. The fade follows your head's real pitch (a drift in the game's pitch is corrected while you aim) | Torso: On (default), Torso Style: Doom Marine (default), Torso Fades: On (default) |
 | Stand at a mirror in a map | You see the torso, a helmet, and copies of what your hands hold. The sprite marine is hidden there | Torso: On (default), Helmet: On (default) |
 | Hold a gun in the main hand for 2 seconds, before you have ever holstered one by hand | "Holster Weapon" shows on screen, a free holster's ring lights, and for the first 2 seconds a faint ghost hand moves from your hand to it and back. It is gone for good once any gun goes into a holster by hand, or after 20 seconds of showing | Brutal Doom 22 VR Reloaded for the ghost hand's model; without it only the words and the ring |
 | Play the first map for about 10 seconds | Once ever: "Holsters in the wrong place? Bring both hands to your chest." | Recenter by Hands: On (default) |
@@ -104,7 +105,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Tactical Rig | On | Turns the whole tactical rig on or off. |
 | Holster Reach | 1 (0.5 to 2) | Scales how big every holster's reach is. |
 | Holster Rings | On | Shows a ring round a holster when your hand comes near it. |
-| Grenade Spot | On | A grenade spot on your belt buckle: grip it for a hand grenade. |
+| Grenade Spot | On | A grenade pouch on your belt behind the off hip: grip it for a hand grenade. |
 | Ammo Pouch | On | Hand reloads take ammo from the pouch on your belt only; off lets you grab ammo anywhere. |
 | Show Stored Guns | On | Shows the guns stored in your holsters on your body. |
 | Throw Guns | Off | Grip with your hand swinging fast to throw the gun in it. |
@@ -123,7 +124,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Test and Debug | (page) | Opens the rarer switches, holster profiles, positions, numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Tactical Rig setting on both pages back to its default, the profile in use too (Standing A). |
 
-<details><summary>RSQ Tactical Rig: Test And Debug (125 rows)</summary>
+<details><summary>RSQ Tactical Rig: Test And Debug (127 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -162,14 +163,16 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | **Body** | | |
 | Helmet | On | A helmet on your head with the marine torso, seen only in mirrors. |
 | Torso Fades | On | The torso fades as you look down. |
+| Torso Fades To | 0.2 (0 to 1) | How see-through the torso gets looking down (solid above 10 degrees, this by 35; 1 never fades). |
 | Torso Follows Room | On | The torso follows a real turn you make in the room. |
+| Follow Sooner With Hands | On | It follows sooner when both controllers turned with your head. |
 | Head and Hands Turn | Off | The torso turns at once when your head and both hands turn together. |
 | Torso Catches Up | Off | A head held turned eases the torso round after a delay. |
 | Recenter by Hands | On | Both hands held to your chest turn the torso to where your head faces. |
 | Recenter Torso | (key) | A key that turns the torso to where your head faces. |
 | Mirror Shows | Both | What the mirror shows: your front, your back or both. |
-| Body Turn Angle (deg) | 35 (10 to 90) | A head turned further than this takes the body round with it. |
-| Body Turn Delay (s) | 1 (0 to 3) | How long to wait before the body turns (0 is at once). |
+| Body Turn Angle (deg) | 30 (10 to 90) | A head turned further than this takes the body round with it. |
+| Body Turn Delay (s) | 0.5 (0 to 3) | How long to wait before the body turns (0 is at once). |
 | Ignore Looking Down (deg) | 25 (0 to 80) | Looking further down than this never turns the torso. |
 | Mirror Distance (m) | 1 (0.5 to 2.5) | How far from your eyes the mirror stands. |
 | **Hands** | | |
@@ -178,7 +181,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Off Grip Keys | "443 436" | Key codes that are the off grip. |
 | Empty Hand Weapon | (blank) | The weapon an empty hand holds (blank is the fist). |
 | **Torso Fit** | | |
-| Torso Height (m) | -0.05 (-0.45 to 0) | How far below your eyes the torso's collar sits. The default leaves a small gap under the helmet (at 0 they meshed together). |
+| Torso Height (m) | -0.05 (-0.45 to 0) | How far below your eyes the torso's collar sits. |
 | Torso Forward (m) | -0.05 (-0.2 to 0.15) | How far forward of your eyes the torso sits. |
 | Torso Size | 0.8 (0.6 to 1.5) | Size of the torso. |
 | Helmet Height (m) | 0 (-0.15 to 0.15) | Raises or lowers the helmet from where it rests. |
@@ -219,9 +222,9 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Up | -0.7 (-1.2 to 0.2) | Moves the Right Hip holster up or down. |
 | Size | 0.14 (0.05 to 0.3) | Size of the Right Hip holster's reach. |
 | **Grenade Spot** | | |
-| Forward | 0.12 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
-| Left | 0 (-0.5 to 0.5) | Moves the Grenade Spot holster sideways. |
-| Up | -0.62 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
+| Forward | -0.22 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
+| Toward Off Hand | 0.24 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's). |
+| Up | -0.6 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
 | Size | 0.08 (0.05 to 0.3) | Size of the Grenade Spot holster's reach. |
 | **Left Chest** | | |
 | Forward | 0.1 (-0.5 to 0.5) | Moves the Left Chest holster forward or back. |

@@ -24,9 +24,10 @@
 // RECENTER it (RSQTR_Rig.RecenterTick, rig.zs): both hands held to your chest (rsqtr_recenter_hands, on), the bound
 // key "Recenter Torso" (rsqtr_recenter), and on its own at map start, respawn, level change and a loaded save.
 // TORSO FOLLOWS ROOM TURNS (rsqtr_body_room, on; the owner's pick, 11-03 19:31, after "if i physically stand and turn,
-// it stays in place"): the one exception, a smart catch-up (RoomFollow below): the head held 45+ degrees off the torso
-// for 1.5 s with the hands anywhere (11-05 00:57: "Hands anywhere but a holster"), never a hand in a holster or reaching
-// far out to the side, never looking down.
+// it stays in place"): the one exception, a smart catch-up (RoomFollow below): the head held Body Turn Angle (30) degrees
+// off the torso for Body Turn Delay (0.5 s; sooner, 0.26 s, while both controllers turned with the head in the room:
+// 2026-12-14, owner's note 26) with the hands anywhere (11-05 00:57: "Hands anywhere but a holster"), never a hand in a
+// holster or reaching far out to the side, never looking down (by the head's pitch kept honest, TrackPitch).
 // The two old guesses stay as options, both OFF: "Torso Turns With Head and Hands" (rsqtr_body_hands: head and both
 // hands turning together) and "Torso Catches Up With Head" (rsqtr_body_catch: a head turned past rsqtr_body_turn
 // degrees, 35, held rsqtr_body_secs, 1 s, eases the body round); neither acts while you look down (past
@@ -75,32 +76,106 @@ class RSQTR_Body play
 	RSQTR_TurnKeeper turns;   // snap / smooth turns and the head and hands turning together (below)
 	int    doneAt;             // the tic Update last ran (+1): once a tic, whoever asks first (RSQTR_BodyService)
 
+	// THE HEAD'S PITCH, KEPT HONEST (2026-12-14, owner's note 33: "the torso doesn't go transparent when he looks down").
+	// WHAT ZSCRIPT CAN READ (QuestZDoom source, read 12-14): the headset's own pitch goes to the RENDERER only, as
+	// r_viewpoint.HWAngles.Pitch (gl_openvr.cpp / gl_openxrdevice.cpp updateHmdPose), which no script field carries. The
+	// rest is the pawn's: RenderEvent.ViewPitch is r_viewpoint.Angles.Pitch (events.cpp), the pawn's pitch interpolated;
+	// Actor.ViewPitch is A_SetViewPitch's offset (0 here); HmdPosition is the headset's place, not its turn. The pawn's
+	// pitch is the headset's only as a sum of per-frame steps (G_AddViewPitch), and a sum can be knocked off for good: a
+	// weapon's LookScale or FOVScale (g_game.cpp LookAdjust) scales the steps while a scope is up, a step made while the
+	// game takes no input is lost, a step past MaxPitch is clamped. The view never shows it; anything read from the pawn's
+	// pitch does (the torso's fade, "looking down" for the torso follow).
+	// So the pitch read here is the pawn's, less an OFFSET learnt from the one absolute pitch the script has, the
+	// controllers' (AttackPitch, positive UP: the engine writes it whole each frame, never summed): while the main hand holds a weapon
+	// up at the eye line in front of you and points it within AIM_PITCH of level, for AIM_TICS, you look along it, so the
+	// head's pitch is the gun's give or take AIM_DEAD. A gap past AIM_DEAD is taken out at AIM_RATE of it a tic (at most
+	// AIM_STEP degrees): a 20-degree slip is gone in about a second of aiming. Within AIM_DEAD nothing is learnt, so an
+	// honest pawn pitch is left alone. Out of VR the pawn's pitch is the view's (no offset). Code only, not run on the rig
+	// and not headset-confirmed.
+	const AIM_FWD = 0.25;      // metres: the hand at least this far in front of the eyes...
+	const AIM_SIDE = 0.20;     // ...no further than this to either side...
+	const AIM_LOW = -0.35;     // ...and from this far under the eyes...
+	const AIM_HIGH = 0.10;     // ...to this far over them
+	const AIM_PITCH = 30.0;    // degrees: the gun pointed within this of level
+	const AIM_TICS = 12;       // tics held so before anything is learnt
+	const AIM_DEAD = 8.0;      // degrees: a head this close to the gun's pitch is taken as looking along it
+	const AIM_RATE = 0.04;     // of the gap past AIM_DEAD, each tic
+	const AIM_STEP = 0.5;      // most degrees a tic
+	double headPitch;          // degrees, positive down: the head's pitch as best the script can know it (vest.zs reads it)
+	double pitchOff;           // degrees the pawn's pitch reads below the head's (learnt)
+	int aimFor;
+
+	void TrackPitch(PlayerPawn pmo)
+	{
+		double raw = pmo.pitch;
+		if (!pmo.OverrideAttackPosDir) { pitchOff = 0; aimFor = 0; headPitch = raw; return; }
+		let p = pmo.player;
+		bool aim = false;
+		if (p && p.ReadyWeapon && abs(pmo.AttackPitch) <= AIM_PITCH)
+		{
+			Vector3 l = HeadLocal(pmo, pmo.AttackPos);
+			aim = l.x >= AIM_FWD && abs(l.y) <= AIM_SIDE && l.z >= AIM_LOW && l.z <= AIM_HIGH;
+		}
+		aimFor = aim ? aimFor + 1 : 0;
+		if (aimFor >= AIM_TICS)
+		{
+			double gap = (raw - pitchOff) + pmo.AttackPitch;     // AttackPitch is positive UP, the pawn's pitch positive down
+			if (abs(gap) > AIM_DEAD)
+			{
+				double past = gap > 0 ? gap - AIM_DEAD : gap + AIM_DEAD;
+				pitchOff += clamp(past * AIM_RATE, -AIM_STEP, AIM_STEP);
+			}
+		}
+		headPitch = clamp(raw - pitchOff, -90.0, 90.0);
+		pitchOff = raw - headPitch;          // a real head never reads past straight up or down
+		if (aimFor == AIM_TICS && abs(pitchOff) > 2.0 && p && RSQTR_Rig.Flag("rsqtr_messages", p, false))
+			Console.Printf("T_PITCH t%d pawn pitch %.1f, head %.1f (offset %.1f learnt from the aim)", level.maptime, raw, headPitch, pitchOff);
+	}
+	// the head's pitch for anyone who asks (the torso's fade): the console player's, kept honest; any other pawn's own
+	static double HeadPitchOf(PlayerPawn pmo)
+	{
+		if (!pmo) return 0;
+		if (pmo.player && pmo.player == players[consoleplayer])
+		{
+			let rig = RSQTR_Rig.Get();
+			let b = rig ? rig.GetBody() : null;
+			if (b && b.doneAt > 0) return b.headPitch;
+		}
+		return pmo.pitch;
+	}
+
 	void Update(PlayerPawn pmo)
 	{
 		if (doneAt == level.maptime + 1) return;
 		doneAt = level.maptime + 1;
+		TrackPitch(pmo);
 		UpdateSeat(pmo);
 		double a = pmo.angle, h0 = pmo.AttackAngle, h1 = pmo.OffhandAngle;
 		if (!turns) turns = new("RSQTR_TurnKeeper");
-		if (!primed) { yaw = a; turns.Prime(a, h0, h1); primed = true; settleUntil = level.maptime + SETTLE; return; }
+		if (!primed) { yaw = a; turns.Prime(a, h0, h1); primed = true; settleUntil = level.maptime + SETTLE; roomWHave = false; return; }
 		// SETTLING IN (rig 2026-11-27, TacticalRig.md row 57): the head's turn while the intermission or the load showed
 		// reaches the view only with the new map's first tics (QuestZDoom keeps the headset's last yaw and hands the whole
 		// change to the first ticcmd; rig F3_T57c: the view jumped 0 -> -60 at t1, the torso primed at t0 stayed at 0).
 		// For SETTLE tics after a new map, a respawn or a load the torso keeps taking the head's yaw, so it starts facing
 		// where the head faces once the view has caught up.
-		if (level.maptime < settleUntil) { yaw = a; turns.Prime(a, h0, h1); return; }
+		if (level.maptime < settleUntil) { yaw = a; turns.Prime(a, h0, h1); roomWHave = false; return; }
 		// The tracking space turned (snap, smooth, or a teleport's new facing): the body turns with it, exactly
 		// (RSQTR_TurnKeeper, 11-03). Never paused: a snap while looking down at a holster still carries the holsters round.
 		let sn = RSQTR_CvKeep.Find("vr_snapTurn");
-		yaw += turns.Step(a, h0, h1, pmo.AttackPitch, pmo.OffhandPitch, level.maptime, sn ? sn.GetFloat() : 45.0);
+		double kept = turns.Step(a, h0, h1, pmo.AttackPitch, pmo.OffhandPitch, level.maptime, sn ? sn.GetFloat() : 45.0);
+		yaw += kept;
 		let p = pmo.player;
 		double down = RSQTR_Rig.Num("rsqtr_body_down", p, 25.0);
-		bool still = pmo.pitch > down || abs(pmo.pitch) > STEEP || RSQTR_Rig.Flag("rsqtr_edit", p, false);
+		// the head's pitch kept honest (TrackPitch, below; 2026-12-14): a pawn's pitch left 25+ degrees low by a focus loss
+		// or a scope's LookScale held every turn of the torso off for good
+		bool still = headPitch > down || abs(headPitch) > STEEP || RSQTR_Rig.Flag("rsqtr_edit", p, false);
 		// The head and both hands turned the same way in the room (rsqtr_body_hands, OFF since 11-03 18:56: it is a
 		// guess, and reaching to the side for holsters while looking there made it): the body follows them.
-		yaw += turns.With(yaw, a, h0, h1, pmo.AttackPitch, pmo.OffhandPitch, !still && RSQTR_Rig.Flag("rsqtr_body_hands", p, false));
+		double withT = turns.With(yaw, a, h0, h1, pmo.AttackPitch, pmo.OffhandPitch, !still && RSQTR_Rig.Flag("rsqtr_body_hands", p, false));
+		yaw += withT;
+		kept += withT;
 		// A real turn in the room, the hands anywhere but a holster or a reach (rsqtr_body_room, on; 11-03 19:31, 11-05 00:57): RoomFollow.
-		yaw += RoomFollow(pmo, a, still);
+		yaw += RoomFollow(pmo, a, still, kept);
 
 		// A head held far round for long enough (rsqtr_body_catch, OFF since 11-03 18:56): the body has turned in the room.
 		if (!RSQTR_Rig.Flag("rsqtr_body_catch", p, false)) { offFor = 0; swinging = false; return; }
@@ -135,43 +210,105 @@ class RSQTR_Body play
 
 	// TORSO FOLLOWS ROOM TURNS (rsqtr_body_room, on; the owner, 11-03 19:31: "the torso follows snap turn, great, but if i
 	// physically stand and turn, it stays in place"; his pick: smart catch-up). There is no body tracker, so a real turn
-	// in the room is read from what it looks like: the head held more than ROOM_OFF degrees off the torso for ROOM_TICS.
+	// in the room is read from what it looks like: the head held off the torso.
 	// THE HANDS MAY BE ANYWHERE (the owner, 11-05 00:57, PCVR: "when I turn my actual body in real life the rig does not
-	// adjust"; his pick: "Hands anywhere but a holster"). Until 11-05 both hands had to be held in front at gun-ready
-	// height, so a turn with the hands lowered, hanging or at the hips never counted. Now the count stops only for:
+	// adjust"; his pick: "Hands anywhere but a holster"). The count stops only for:
 	//  - a hand inside any holster or rig place (RSQTR_Rig.HandBusy: within its sphere; a grip or draw there is in it),
 	//  - a hand REACHING (RoomHand): more than ROOM_REACH from the neck along the floor AND more than ROOM_REACH_ANG off
 	//    the TORSO's facing, unless it is held like a gun (within ROOM_ANG of the look, ROOM_LOW to ROOM_HIGH from the
 	//    eyes: a long gun's fore-end, a one-hand aim). The owner's old bad case, both hands reached 75-95 deg to one side
 	//    while looking there, has its main hand 0.58 m out and 0.55 m under the eyes: reaching, no turn.
-	//  - looking down (rsqtr_body_down), or a snap still on its way.
-	// Then the torso eases round to the head (ROOM_EASE of what is left a tic, at most ROOM_MAX degrees: 16 tics for 90)
-	// and lands on it exactly. A glance aside lasts under ROOM_TICS and never turns it. Snaps and smooth turns are the
-	// keeper's and stay exact; this only ever turns the torso toward the head.
+	//  - looking down (rsqtr_body_down, by the head's pitch kept honest: TrackPitch), or a snap still on its way.
+	// PROMPT AND RELIABLE (2026-12-14, owner's note 26: "there is no smooth stick turn ... the rig doesn't follow a real body
+	// turn"). It waited for the head held 45 degrees off for 1.5 s with no break (the code's own fallbacks; the sliders,
+	// 35 degrees and 1 s, were what ran), and one tic under the angle started the count again, so a turn followed by a
+	// look about never counted; and it read "looking down" from the pawn's pitch, which a focus loss or a scope can leave
+	// low for good (TrackPitch), holding every follow off. Now:
+	//  - HELD: the head Body Turn Angle (rsqtr_body_turn, 30) or more off the torso for Body Turn Delay (rsqtr_body_secs,
+	//    0.5 s). A dip back under the angle, but not under ROOM_KEEP of it, pauses the count instead of clearing it; a
+	//    glance (back under ROOM_KEEP within the delay) never turns it.
+	//  - SOONER WITH THE HANDS (rsqtr_body_room_fast, on): a real turn of your body turns the controllers with the head IN
+	//    THE ROOM (a snap turns all three and the body with them: that is taken out, the keeper's turn). Over the last
+	//    ROOM_WIN tics the head turned FAST_MIN degrees or more and each controller, pointed within YAW_PITCH of level
+	//    (a hand pointed down at a holster has no yaw to go by), turned the same way by FAST_SHARE of it: for FAST_HOLD
+	//    tics after, the hold is FAST_TICS (0.26 s) instead of the delay. A head glance moves no controller; a reach to a
+	//    holster points the hand down and is stopped by the holster and reach gates above anyway.
+	// Then the torso EASES round to the head (ROOM_EASE of what is left a tic, at most ROOM_MAX degrees: about 0.65 s for
+	// 90, not a snap) and lands on it exactly. An ease under way finishes (a hand passing a hip holster as the torso comes
+	// round does not stop it); looking down or a snap stops it. Snaps and smooth turns are the keeper's and stay exact;
+	// this only ever turns the torso toward the head.
 	// THE HAND ON PCVR (commit 264493242): OpenVR hangs the hands off the frame's interpolated eye in X/Y, so read against
 	// the pawn a still hand moved by up to a tic of walking each frame and could read as reaching while you walk; the
 	// hand here is RSQTR_HandSync.Fix's (the frame's offset carried to the body this tic) along the floor, the raw height.
-	// Measured on the rig (turnprobe, gen_room_script.py, evidence/roomfollow_anywhere.txt).
-	const ROOM_OFF = 45.0;     // degrees: the head this far off the torso...
-	const ROOM_TICS = 52;      // ...for this many tics (1.5 s), no hand in a holster or reaching the whole time
+	// Measured on the rig before 12-14 (turnprobe, gen_room_script.py, evidence/roomfollow_anywhere.txt); the 12-14 gates
+	// are code only, not run on the rig and not headset-confirmed.
+	const ROOM_OFF = 30.0;     // degrees: the head this far off the torso (rsqtr_body_turn's fallback)...
+	const ROOM_SECS = 0.5;     // ...for this long (rsqtr_body_secs' fallback), no hand in a holster or reaching
+	const ROOM_KEEP = 0.7;     // of the angle: between this and the angle the count pauses; under it, it starts again
 	const ROOM_REACH = 0.50;   // metres from the neck along the floor: a hand further out than this...
 	const ROOM_REACH_ANG = 45.0;   // ...and more than this many degrees off the torso's facing is reaching...
 	const ROOM_ANG = 40.0;     // ...unless it is held like a gun: within this many degrees of the look...
 	const ROOM_LOW = -0.40;    // ...no lower than this from the eyes (the owner's reach: -0.55; a hand in the chest holsters -0.61)...
 	const ROOM_HIGH = 0.10;    // ...and no higher than this
-	const ROOM_EASE = 0.3;     // of what is left, each tic, while it turns
-	const ROOM_MAX = 12.0;     // most degrees a tic
+	const ROOM_EASE = 0.2;     // of what is left, each tic, while it turns (0.3 until 12-14)
+	const ROOM_MAX = 8.0;      // most degrees a tic (12 until 12-14: 90 degrees in 16 tics read as a snap)
 	const ROOM_LAND = 1.0;     // degrees: this close, it lands on the head
+	const ROOM_WIN = 24;       // tics of head and controller yaw (in the room) looked back over (0.69 s)
+	const FAST_MIN = 20.0;     // degrees the head turned in the room over ROOM_WIN...
+	const FAST_SHARE = 0.6;    // ...with each controller turned the same way by this share of it...
+	const FAST_HOLD = 35;      // ...lets the shorter hold count for this many tics after (1 s)
+	const FAST_TICS = 9;       // tics: the shorter hold (0.26 s)
+	const YAW_PITCH = 65.0;    // degrees: a controller pointed further up or down than this has no yaw to go by
 	int roomFor;               // tics the head has been held off with no hand busy or reaching
 	bool roomOn;               // easing round
 	int roomTurns;             // how many times it turned (the turn probe reads it)
+	int roomFast;              // how many of those came by the shorter hold (the turn probe may read it)
 	double roomDist[2], roomAng[2], roomUp[2];   // each hand, this tic: from the neck (m), off the look (deg), from the eyes (m)
 	bool roomIn[2];            // each hand, this tic: free (not reaching)
+	// the room yaw window (SOONER WITH THE HANDS): each tic's head and controller yaw steps less the torso's keeper turn
+	double roomWA[ROOM_WIN], roomW0[ROOM_WIN], roomW1[ROOM_WIN];
+	int roomWAt;
+	bool roomWHave;
+	double roomLastA, roomLastH0, roomLastH1;
+	int roomWithUntil;         // the map tic the shorter hold may count to
+	bool roomByFast;           // the ease under way came by the shorter hold
 
-	double RoomFollow(PlayerPawn pmo, double a, bool still)
+	// the head's and both controllers' yaw steps this tic in the ROOM (k: the keeper's turn of the torso this tic, snaps
+	// included, taken out), into the window; true while the head and both hands have lately turned together (SOONER WITH
+	// THE HANDS)
+	bool RoomWith(PlayerPawn pmo, double a, double k)
+	{
+		double h0 = pmo.AttackAngle, h1 = pmo.OffhandAngle;
+		if (!roomWHave)
+		{
+			roomWHave = true;
+			roomLastA = a; roomLastH0 = h0; roomLastH1 = h1;
+			for (int i = 0; i < ROOM_WIN; i++) { roomWA[i] = 0; roomW0[i] = 0; roomW1[i] = 0; }
+			return false;
+		}
+		double dA = Actor.DeltaAngle(roomLastA, a) - k;
+		double d0 = Actor.DeltaAngle(roomLastH0, h0) - k, d1 = Actor.DeltaAngle(roomLastH1, h1) - k;
+		roomLastA = a; roomLastH0 = h0; roomLastH1 = h1;
+		// a controller pointed steeply up or down has no yaw to go by (TurnKeeper's YAW_PITCH)
+		if (abs(pmo.AttackPitch) > YAW_PITCH) d0 = 0;
+		if (abs(pmo.OffhandPitch) > YAW_PITCH) d1 = 0;
+		// a one-tic jump of the view no head makes (a snap the keeper has not matched yet, a teleport): nothing of it counts
+		if (abs(dA) > RSQTR_TurnKeeper.JUMP_DEG) { dA = 0; d0 = 0; d1 = 0; }
+		roomWAt = (roomWAt + 1) % ROOM_WIN;
+		roomWA[roomWAt] = dA; roomW0[roomWAt] = d0; roomW1[roomWAt] = d1;
+		double sA = 0, s0 = 0, s1 = 0;
+		for (int i = 0; i < ROOM_WIN; i++) { sA += roomWA[i]; s0 += roomW0[i]; s1 += roomW1[i]; }
+		if (abs(sA) >= FAST_MIN && s0 * sA > 0 && s1 * sA > 0 && abs(s0) >= FAST_SHARE * abs(sA) && abs(s1) >= FAST_SHARE * abs(sA))
+			roomWithUntil = level.maptime + FAST_HOLD;
+		return level.maptime <= roomWithUntil;
+	}
+
+	// kept: the keeper's turn of the torso this tic (RSQTR_TurnKeeper: snaps, smooth turns, Head and Hands Turn)
+	double RoomFollow(PlayerPawn pmo, double a, bool still, double kept)
 	{
 		let p = pmo.player;
-		if (!RSQTR_Rig.Flag("rsqtr_body_room", p, true) || p != players[consoleplayer]) { roomFor = 0; roomOn = false; return 0; }
+		if (!RSQTR_Rig.Flag("rsqtr_body_room", p, true) || p != players[consoleplayer]) { roomFor = 0; roomOn = false; roomWHave = false; return 0; }
+		bool together = RoomWith(pmo, a, kept) && RSQTR_Rig.Flag("rsqtr_body_room_fast", p, true);
 		double off = Actor.DeltaAngle(yaw, a);
 		roomIn[0] = RoomHand(pmo, 0, off);
 		roomIn[1] = RoomHand(pmo, 1, off);
@@ -182,20 +319,30 @@ class RSQTR_Body play
 		// AN EASE ALREADY UNDER WAY FINISHES (11-05): hands hanging at your sides sit inside the hip holsters' spheres
 		// (a hand 0.25 m out at 0.82 m is 0.10 m from the hip holster's middle, radius 0.14), so as the torso came round
 		// under them the holster caught the hand and stopped the turn about 30 degrees short. A hand in a holster stops
-		// the count, never a turn already decided (16 tics for 90).
+		// the count, never a turn already decided.
 		if (holster && !roomOn) { roomFor = 0; return 0; }
 		if (roomOn)
 		{
-			if (abs(off) <= ROOM_LAND) { roomOn = false; roomFor = 0; roomTurns++; return off; }
+			if (abs(off) <= ROOM_LAND)
+			{
+				roomOn = false; roomFor = 0; roomTurns++;
+				if (roomByFast) roomFast++;
+				if (RSQTR_Rig.Flag("rsqtr_messages", p, false)) Console.Printf("T_ROOM t%d torso followed the room%s (turns %d)", level.maptime, roomByFast ? ", head and hands" : "", roomTurns);
+				return off;
+			}
 			return clamp(off * ROOM_EASE, -ROOM_MAX, ROOM_MAX);
 		}
-		// BODY TURN ANGLE AND BODY TURN DELAY DRIVE THIS (owner 2026-11-27: "Drive the real torso follow"): they were read
-		// only by Torso Catches Up, which is off, so the two sliders did nothing; this used ROOM_OFF and ROOM_TICS, fixed.
+		// BODY TURN ANGLE AND BODY TURN DELAY DRIVE THIS (owner 2026-11-27: "Drive the real torso follow").
 		double roomOff = RSQTR_Rig.Num("rsqtr_body_turn", p, ROOM_OFF);
-		int roomTics = int(RSQTR_Rig.Num("rsqtr_body_secs", p, 1.5) * TICRATE);
-		roomFor = (abs(off) > roomOff && roomIn[0] && roomIn[1]) ? roomFor + 1 : 0;
-		if (roomFor < roomTics) return 0;
+		int roomTics = int(RSQTR_Rig.Num("rsqtr_body_secs", p, ROOM_SECS) * TICRATE);
+		bool handsFree = roomIn[0] && roomIn[1];
+		if (!handsFree || abs(off) < roomOff * ROOM_KEEP) roomFor = 0;      // a reach, or back near the torso: start again
+		else if (abs(off) >= roomOff) roomFor++;                       // held off
+		// (between ROOM_KEEP of the angle and the angle: the count waits)
+		int need = together ? min(roomTics, FAST_TICS) : roomTics;
+		if (roomFor < max(need, 1)) return 0;
 		roomOn = true;
+		roomByFast = together && need < roomTics;
 		return clamp(off * ROOM_EASE, -ROOM_MAX, ROOM_MAX);
 	}
 
@@ -224,7 +371,7 @@ class RSQTR_Body play
 		if (!turns) turns = new("RSQTR_TurnKeeper");
 		turns.Prime(pmo.angle, pmo.AttackAngle, pmo.OffhandAngle);
 		offFor = 0; swinging = false; primed = true;
-		roomFor = 0; roomOn = false;
+		roomFor = 0; roomOn = false; roomWHave = false;
 		recentered++;
 	}
 

@@ -46,6 +46,22 @@ class RSQTR_Region
 	// 0.09 at 0.25 m under the eyes) -- at 0.38 m they sat on the pocket.
 	// 3, THE GRENADE SPOT (owner 2026-10-31: "dedicated grenade spot"): the front of the belt, the buckle, 0.62 m
 	// under the eyes, radius 0.08 -- 0.19 m from each chest holster and 0.22 m from each hip.
+	// MOVED TO A SIDE POUCH (2026-12-14, owner's note 32: "the grenade's place on the rig makes it look like a penis (belt/groin
+	// area, pointing out) ... e.g. to a side pouch on the hip ... not at the groin, not pointing forward"). Now on the belt
+	// behind the OFF hip, where a grenade pouch is worn: (-0.22, 0.24, -0.60), radius 0.08, its "left" TOWARD THE OFF HAND
+	// (Settings, as the pouch's and the flare's; a left-hander's is behind the right hip). The off hand's side because the
+	// off hand is the one that reaches it while the main hand holds a gun (the grenade still comes to the MAIN hand, from
+	// either hand's grip), and BD22 VR's under-barrel launcher is loaded from here by the off hand (NadeAt). Searched on a
+	// 1 cm grid by the rig's own math (tools/measure_nade_spot.py: BodyPoint's Rig Length stretch under -0.40 at 0.8 / 1.0
+	// / 1.2, Body Scale 0.7 / 1.0 / 1.3 scaling centres and radii alike) for the most room behind the hip at belt height:
+	// clear of the off hip holster by 0.022 m at Rig Length 0.8 (0.029 at 1.0, 0.038 at 1.2), and at their tightest (Rig
+	// Length 0.8) the flare holster by 0.095, the flashlight clip by 0.098, the cigarette pocket by 0.128, the off saber spot
+	// by 0.129, the off chest holster by 0.150, the keyring by 0.185, the ammo pouch by 0.255; x0.7 / x1.3 with Body Scale.
+	// (The buckle overlapped the keyring by 0.046 and both chest holsters by 0.009.) The grid's roomiest spot, (-0.24, 0.28,
+	// -0.56) at +0.063, sat further round the back and off the belt: not taken. The buckle is empty now. SEATED (SDF / SDL / SDU): behind the hip is the seat back, so beside
+	// the waist on the MAIN hand's side (-0.05, -0.28 toward the off hand, -0.56), the mirror of the flashlight clip's
+	// seated place, clear of everything by 0.023 or more; the old seated spot (0.13, 0, -0.59) was the lap's front.
+	// The grenade stands upright in it (DrawNade): never tipped forward.
 	// 8, THE KEYRING: where keyring.zs hung it until 11-01 (its RING_F / RING_L / RING_U constants, 0.14 forward,
 	// 0.13 to the off-hand side, 0.70 under the eyes), radius its old grab reach (GRAB_M, 0.12). Its "left" is
 	// TOWARD THE OFF HAND (mirrored for a left-handed layout, as it always hung), not the body's left.
@@ -83,12 +99,12 @@ class RSQTR_Region
 	// grenade spot (+0.017), the off chest (+0.004), the off saber spot (+0.074) and the flare holster (+0.164). A 0.12 sphere
 	// (x3.4) overlapped the off hip by 0.03-0.05 at every spot tried: not taken. The reach assist (PouchReach) adds up to
 	// 3.5 cm toward the off hand on top.
-	static const double DF[] = {  0.00,  0.00, 0,  0.12, -0.08, -0.08,  0.10,  0.10,  0.14,  0.02,  0.02, -0.06, -0.12,  0.22 };
-	static const double DL[] = {  0.18, -0.18, 0,  0.00,  0.18, -0.18,  0.12, -0.12,  0.13,  0.21, -0.21,  0.30,  0.34,  0.18 };
+	static const double DF[] = {  0.00,  0.00, 0, -0.22, -0.08, -0.08,  0.10,  0.10,  0.14,  0.02,  0.02, -0.06, -0.12,  0.22 };
+	static const double DL[] = {  0.18, -0.18, 0,  0.24,  0.18, -0.18,  0.12, -0.12,  0.13,  0.21, -0.21,  0.30,  0.34,  0.18 };
 	// 12 THE FLARE, MOVED (owner 2026-11-24 22:53: "the offhandsaber and the flare are very close together"): from (-0.06,
 	// 0.30, -0.84), 0.12 m from the off saber spot's centre (radii 0.10 + 0.09: overlapping by 0.07), to (-0.12, 0.34, -0.88):
 	// 0.195 m from it (clear by 0.005), 0.27 from the off hip (clear by 0.04). The flashlight clip behind it (TORCH_F -0.18).
-	static const double DU[] = { -0.70, -0.70, 0, -0.62, -0.10, -0.10, -0.46, -0.46, -0.70, -0.84, -0.84, -0.84, -0.88, -0.64 };
+	static const double DU[] = { -0.70, -0.70, 0, -0.60, -0.10, -0.10, -0.46, -0.46, -0.70, -0.84, -0.84, -0.84, -0.88, -0.64 };
 	// the chest pair 0.13 since 2026-11-23 (owner: "the two chest holsters on the tactical rig aren't as responsive as i'd
 	// like"; 0.11 before, and a config from 10-31 still at 0.08): 0.01 short of the hips' and shoulders' 0.14, so a gun held
 	// at the chest still does not sit in one. It now touches the ammo pouch and the grenade spot a little: a gun holster wins
@@ -124,10 +140,16 @@ class RSQTR_Region
 	// women, scaled to REF_EYE) puts the seat 0.794 / 0.799 under them, the top of the thighs 0.616 / 0.621, an armrest's
 	// top 0.551 / 0.550, the hips' outer side 0.170 / 0.189 out. Hips 0.124 / 0.129 over the seat, 0.27 forward of the
 	// hip joint (the standing hips' f 0); every low spot no lower than the hips. No overlap worse than standing's.
-	static const double SDF[] = {  0.27,  0.27, 0,  0.13, -0.08, -0.08,  0.10,  0.10,  0.45,  0.45,  0.45,  0.07,  0.07,  0.32 };
-	static const double SDL[] = {  0.12, -0.12, 0,  0.00,  0.18, -0.18,  0.12, -0.12,  0.00,  0.11, -0.11,  0.15,  0.15,  0.02 };
-	static const double SDU[] = { -0.67, -0.67, 0, -0.59, -0.10, -0.10, -0.46, -0.46, -0.55, -0.62, -0.62, -0.66, -0.66, -0.55 };
+	static const double SDF[] = {  0.27,  0.27, 0, -0.05, -0.08, -0.08,  0.10,  0.10,  0.45,  0.45,  0.45,  0.07,  0.07,  0.32 };
+	static const double SDL[] = {  0.12, -0.12, 0, -0.28,  0.18, -0.18,  0.12, -0.12,  0.00,  0.11, -0.11,  0.15,  0.15,  0.02 };
+	static const double SDU[] = { -0.67, -0.67, 0, -0.56, -0.10, -0.10, -0.46, -0.46, -0.55, -0.62, -0.62, -0.66, -0.66, -0.55 };
 	static bool SeatedMoves(int r) { return r == 0 || r == 1 || r == 3 || r >= 8; }
+	// the grenade spot's place until 2026-12-14 (the buckle): a setting or a saved profile still there is taken as the
+	// default, and moves (MigratePlaces, Profile)
+	const NADE_OLD_F = 0.12;
+	const NADE_OLD_L = 0.00;
+	const NADE_OLD_U = -0.62;
+	static bool NadeOldPlace(double f, double l, double u) { return abs(f - NADE_OLD_F) < 0.0005 && abs(l - NADE_OLD_L) < 0.0005 && abs(u - NADE_OLD_U) < 0.0005; }
 }
 
 class RSQTR_Rig : EventHandler
@@ -333,6 +355,7 @@ class RSQTR_Rig : EventHandler
 		if (!lh) cL[RSQTR_Region.WHIP] = -cL[RSQTR_Region.WHIP];
 		if (lh) cL[RSQTR_Region.FLARE] = -cL[RSQTR_Region.FLARE];
 		if (lh) cL[RSQTR_Region.POUCH] = -cL[RSQTR_Region.POUCH];
+		if (lh) cL[RSQTR_Region.GRENADES] = -cL[RSQTR_Region.GRENADES];     // toward the off hand since 2026-12-14
 	}
 
 	// SEATED DEFAULTS (Report rec 8, 11-08): in a seated profile, a place of RSQTR_Region.SeatedMoves still at its
@@ -859,7 +882,7 @@ class RSQTR_Rig : EventHandler
 		if (e.Name == "rsqtr_draw_off") { DrawOff(pmo, e.Args[0]); return; }
 		if (e.Name == "rsqtr_holster") { String gw = RSQTR_Ghost.Snap(self, n); bool gg = HoldsGun(pmo); Holster(pmo, e.Args[0]); RSQTR_Ghost.ByHand(self, pmo, gw, gg, 0); }
 		else if (e.Name == "rsqtr_draw") Draw(pmo, e.Args[0], e.Args[1]);
-		else if (e.Name == "rsqtr_nade") Nade(pmo);
+		else if (e.Name == "rsqtr_nade") Nade(pmo, e.Args[0] & 1);     // (the hand that gripped, 2026-12-14: the off hand takes its own)
 		else if (e.Name == "rsqtr_throwat") throwAt[n] = (e.Args[0], e.Args[1], e.Args[2]) / 8.0;
 		else if (e.Name == "rsqtr_throwv") throwVel[n] = (e.Args[0], e.Args[1], e.Args[2]) / 100.0;
 		else if (e.Name == "rsqtr_throw") ThrowGun(pmo, e.Args[0] & 1);
@@ -909,6 +932,14 @@ class RSQTR_Rig : EventHandler
 					static const String KR[] = { "f", "l", "u", "rad" };
 					for (int j = 0; j < 4; j++) RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_%s", r, KR[j])).ResetToDefault();
 				}
+				continue;
+			}
+			// a profile saved with the grenade spot at the buckle (its default until 2026-12-14): the new default
+			if (r == RSQTR_Region.GRENADES && RSQTR_Region.NadeOldPlace(f[0].ToDouble(), f[1].ToDouble(), f[2].ToDouble()))
+			{
+				static const String NR[] = { "f", "l", "u" };
+				for (int j = 0; j < 3; j++) RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_%s", r, NR[j])).ResetToDefault();
+				RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_rad", r)).SetFloat(f[3].ToDouble());
 				continue;
 			}
 			RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_f", r)).SetFloat(f[0].ToDouble());
@@ -1615,7 +1646,7 @@ class RSQTR_Rig : EventHandler
 	{
 		return NadeWeapon() != "";
 	}
-	private void Nade(PlayerPawn pmo)
+	private void Nade(PlayerPawn pmo, int h = 0)
 	{
 		let p = pmo.player;
 		int n = pmo.PlayerNumber();
@@ -1623,6 +1654,14 @@ class RSQTR_Rig : EventHandler
 		class<Weapon> wc = wn;
 		if (!wc) return;
 		let w = Weapon(pmo.FindInventory(wc));
+		// ONLY EVER ONE GRENADE OUT (owner 2026-12-14 06:51: "We don't ever need dual grenades out"): with it in the OFF hand,
+		// or on its way there, either hand's grip at the spot puts it back (the off hand gets what it had, NadeOffBack)
+		if (w && (p.OffhandWeapon == w || offNext[n] ~== wn))
+		{
+			NadeOffBack(pmo, n, w);
+			pmo.A_StartSound("rsqtr/holster", CHAN_AUTO, CHANF_LOCAL, 0.7);
+			return;
+		}
 		if (p.ReadyWeapon && p.ReadyWeapon is wc)
 		{
 			// back: the gun you had
@@ -1634,12 +1673,114 @@ class RSQTR_Rig : EventHandler
 			return;
 		}
 		if (!w || Grenades(pmo) <= 0) return;
+		if (p.PendingWeapon == w) return;      // already coming to the main hand
+		if (h == 1 && OffTakesNade(pmo, wn)) { NadeToOff(pmo, n, w); return; }
+		w.bOffhandWeapon = false;              // (a flag an off-hand grenade left never sends the main hand's draw to the off hand)
 		nadePrev[n] = p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'None';
 		if (nadePrev[n] == "None") nadePrev[n] = "";
 		p.PendingWeapon = w;
 		drawTic[n * 2] = level.maptime + 1;
 		drawClass[n * 2] = w.GetClassName();
 		pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);	if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG grenade out t%d (had %s, %d grenades)", level.maptime, nadePrev[n], Grenades(pmo));
+	}
+
+	// ---- THE OFF HAND'S OWN GRENADE (owner 2026-12-14 06:51: "let's get the grenade off-handable as well. We don't ever need
+	// dual grenades out, but if the holster is on the off-hand hip then the off hand needs to be able to grab and throw,
+	// and even bring it to the face to pull the pin with teeth") ------------------------------------------------------------
+	// The OFF hand's grip at the grenade spot puts RSQ Grenade's grenade in the OFF hand, through the engine's off-hand
+	// weapon slot (flagged OFFHANDWEAPON and raised by the off-hand queue, QueueOff / TickPairs, as the whip and the
+	// Zippo are); the main hand keeps its gun. RSQ Grenade's handling already works a grenade in either hand (its HandOf,
+	// the squeeze, the teeth and ONE STANDARD THROW read the holding hand): the main hand's grab takes the ring (its grip
+	// or Use, RSQ Grenade hand.zs mainGrip), or the teeth do; the off hand squeezes and throws. Either hand's grip at the
+	// spot with it out puts it back. When it leaves the off hand (the last one thrown, put back, a switch) the off hand
+	// gets back what it held (NadeOffTick). Main-hand grabs are as before.
+	// Only RSQ Grenade's grenade goes to the off hand (Brutal Doom's own and another game's come to the main hand as ever),
+	// and not when the off hand cannot let go of what it holds (a lit flare, the ShieldSaw) or the main hand's gun is
+	// two-handed (the engine would empty the main hand): then the off hand's grip hands it to the main hand, as before.
+	String nadeOffPrev[MAXPLAYERS];     // what the off hand held before its grenade ("" nothing)
+	bool nadeOffOut[MAXPLAYERS];        // the grenade was sent to the off hand and has not yet been seen leaving it
+
+	bool OffTakesNade(PlayerPawn pmo, String wn)
+	{
+		let p = pmo.player;
+		if (!(wn ~== RSQ_GRENADE)) return false;
+		if (FlareAsk("flare.phase", pmo) == 2) return false;                     // a lit flare never leaves the hand
+		let o = p.OffhandWeapon;
+		if (o)
+		{
+			String on = o.GetClassName();
+			on = on.MakeLower();
+			if (on.IndexOf("ssq_") == 0 || RSQTR_Cig.IsProp(o)) return false;     // the ShieldSaw, the Zippo
+		}
+		if (p.ReadyWeapon && p.ReadyWeapon.bTwoHanded) return false;
+		return true;
+	}
+
+	private void NadeToOff(PlayerPawn pmo, int n, Weapon w)
+	{
+		let p = pmo.player;
+		String had = p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'None';
+		if (had == "None") had = "";
+		nadeOffPrev[n] = had;
+		nadeOffOut[n] = true;
+		w.bOffhandWeapon = true;
+		QueueOff(n, w.GetClassName());
+		drawTic[n * 2 + 1] = level.maptime + 1;
+		drawClass[n * 2 + 1] = w.GetClassName();
+		pmo.A_StartSound("rsqtr/draw", CHAN_AUTO, CHANF_LOCAL, 0.8);
+		if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG grenade out t%d to the OFF hand (it had %s, %d grenades)", level.maptime, had == "" ? "nothing" : had, Grenades(pmo));
+	}
+
+	// The off-hand grenade put back (or its queued raise called off): the off hand gets what it had
+	private void NadeOffBack(PlayerPawn pmo, int n, Weapon w)
+	{
+		let p = pmo.player;
+		if (offNext[n] ~== w.GetClassName()) offNext[n] = "";
+		String pc = nadeOffPrev[n];
+		nadeOffPrev[n] = "";
+		if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG grenade back t%d from the OFF hand (it gets %s)", level.maptime, pc == "" ? "nothing" : pc);
+		if (p.OffhandWeapon != w)              // never got there: its queued raise is called off
+		{
+			if (p.PendingWeapon != w) { w.bOffhandWeapon = false; nadeOffOut[n] = false; }
+			return;
+		}
+		if (!NadeOffRestore(pmo, n, pc, w)) EmptyOff(pmo);
+	}
+
+	// raise pc (what the off hand had) into the off hand again; false when there is nothing to raise
+	private bool NadeOffRestore(PlayerPawn pmo, int n, String pc, Weapon nade)
+	{
+		let p = pmo.player;
+		if (pc == "") return false;
+		class<Weapon> c = pc;
+		let back = c ? Weapon(pmo.FindInventory(c)) : null;
+		if (!back || back == nade || back == p.ReadyWeapon || (p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon == back)) return false;
+		if (IsMovedGun(back)) back.bOffhandWeapon = true;
+		QueueOff(n, pc);
+		return true;
+	}
+
+	// Every machine, every tic: once the grenade has left the off hand it is a main-hand weapon again (its flag off), and an
+	// off hand left empty gets back what it held (the last grenade thrown: RSQ Grenade empties the hand)
+	private void NadeOffTick()
+	{
+		for (int n = 0; n < MAXPLAYERS; n++)
+		{
+			if (!nadeOffOut[n]) continue;
+			let p = players[n];
+			if (!playeringame[n] || !p.mo) { nadeOffOut[n] = false; nadeOffPrev[n] = ""; continue; }
+			let pmo = p.mo;
+			String gn = RSQ_GRENADE;
+			class<Weapon> wc = gn;               // run-time (RSQ Grenade may not be loaded)
+			let w = wc ? Weapon(pmo.FindInventory(wc)) : null;
+			if (w && pmo.health > 0 && (p.OffhandWeapon == w || offNext[n] ~== w.GetClassName() || (p.PendingWeapon == w && w.bOffhandWeapon))) continue;
+			nadeOffOut[n] = false;
+			if (w && p.ReadyWeapon != w && p.PendingWeapon != w) w.bOffhandWeapon = false;
+			String pc = nadeOffPrev[n];
+			nadeOffPrev[n] = "";
+			if (pmo.health > 0 && !p.OffhandWeapon && offNext[n] == "") NadeOffRestore(pmo, n, pc, w);
+			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: the grenade has left the OFF hand", level.maptime);
+		}
 	}
 
 	// THROW THE GUN AWAY (owner 2026-10-31): grip with the hand swinging fast (the series' 2.2 m/s, ONE STANDARD THROW), outside every
@@ -2049,7 +2190,9 @@ class RSQTR_Rig : EventHandler
 		return m != "" ? m : cls;
 	}
 
-	static bool OffHoldsGun(PlayerPawn pmo) { return IsMovedGun(pmo.player.OffhandWeapon); }
+	static bool OffHoldsGun(PlayerPawn pmo) { return OffIsGun(pmo.player.OffhandWeapon); }
+	// a moved gun in the off hand -- never the grenade (2026-12-14: in the off hand it is no gun to holster or throw away)
+	static bool OffIsGun(Weapon w) { return IsMovedGun(w) && !OwnHome(w.GetClassName()); }
 
 	// The off hand goes empty: Brutal Doom Quest's hands if it has them, else nothing.
 	private void EmptyOff(PlayerPawn pmo)
@@ -2067,7 +2210,7 @@ class RSQTR_Rig : EventHandler
 		if (!IsGunRegion(r)) return;
 		let p = pmo.player;
 		let w = p.OffhandWeapon;
-		if (!IsMovedGun(w)) return;
+		if (!OffIsGun(w)) return;      // (never the grenade, 2026-12-14)
 		int n = pmo.PlayerNumber();
 		String cls = MainOf(w.GetClassName());     // BD22 VR's off-hand version goes in under its gun's name
 		if (r == RSQTR_Hooks.ShieldHolster(pmo)) { Refused(pmo, 1, cls, r); return; }   // the ShieldSaw's shoulder
@@ -2302,7 +2445,7 @@ class RSQTR_Rig : EventHandler
 		String on = o.GetClassName();
 		String en = OffEmptyName(pmo);
 		if (en != "" && on ~== en) return 0;     // (BD22 VR Reloaded's class reads back as "rsq_hands")
-		return IsMovedGun(o) ? 1 : 2;
+		return OffIsGun(o) ? 1 : 2;
 	}
 
 	bool CanWatchMove(PlayerPawn pmo, int h)
@@ -2703,6 +2846,7 @@ class RSQTR_Rig : EventHandler
 			// holsters make in HolsterOff / DrawOff); done here, once the main hand has let go of it, for a gun
 			// moved across at the watch check (WatchMoveApply)
 			if (w && IsMovedGun(w) && w != p.ReadyWeapon) w.bOffhandWeapon = true;
+			if (w && w == p.ReadyWeapon && OwnHome(cname)) continue;     // (2026-12-14) the grenade went to the main hand meanwhile: one grenade out, never both hands
 			if (w && p.OffhandWeapon != w) p.PendingWeapon = w;
 		}
 	}
@@ -2715,6 +2859,7 @@ class RSQTR_Rig : EventHandler
 		AxeTick();
 		ReturnTick();
 		TickPairs();
+		NadeOffTick();      // (2026-12-14: the off hand's grenade)
 		ReconcileTick();
 		TickLoadout();
 		if (afterLoad) { afterLoad = false; ClearLocalMarks(); }
@@ -3364,6 +3509,8 @@ class RSQTR_Rig : EventHandler
 			{
 				if (RSQTR_Region.Retired(r)) continue;
 				let mf = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_f", r)), ml = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_l", r)), mu = RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r));
+				// the grenade spot at its old default (the buckle, moved 12-14: version 14) was never placed by hand
+				if (r == RSQTR_Region.GRENADES && mf && ml && mu && RSQTR_Region.NadeOldPlace(mf.GetFloat(), ml.GetFloat(), mu.GetFloat())) continue;
 				if ((mf && abs(mf.GetFloat() - RSQTR_Region.DF[r]) > 0.0005) || (ml && abs(ml.GetFloat() - RSQTR_Region.DL[r]) > 0.0005)
 					|| (mu && abs(mu.GetFloat() - RSQTR_Region.DU[r]) > 0.0005)) placed = true;
 			}
@@ -3389,6 +3536,30 @@ class RSQTR_Rig : EventHandler
 			if (vu && (abs(vu.GetFloat()) < 0.001 || abs(vu.GetFloat() + 0.20) < 0.001)) vu.SetFloat(-0.05);
 			ver.SetInt(13);
 		}
+		// settings version 14 (2026-12-14):
+		//  - owner's note 32: the grenade spot leaves the buckle for a side pouch behind the off hip (RSQTR_Region's note).
+		//    Still at the old default (0.12, 0, -0.62): the new one. Placed by hand: kept where it is on the body, its
+		//    "left" now toward the off hand (Settings), so a left-hander's number changes sign (a right-hander's off hand
+		//    is the body's left already).
+		//  - owner's note 26: Body Turn Angle / Body Turn Delay still at the shipped 35 degrees / 1 s (which Torso Follows
+		//    Room reads) move to 30 / 0.5; values set by hand are kept.
+		if (ver && ver.GetInt() < 14)
+		{
+			let nf = RSQTR_CvKeep.Find("rsqtr_r3_f"), nl = RSQTR_CvKeep.Find("rsqtr_r3_l"), nu = RSQTR_CvKeep.Find("rsqtr_r3_u");
+			int g = RSQTR_Region.GRENADES;
+			if (nf && nl && nu)
+			{
+				if (RSQTR_Region.NadeOldPlace(nf.GetFloat(), nl.GetFloat(), nu.GetFloat()))
+				{
+					nf.SetFloat(RSQTR_Region.DF[g]); nl.SetFloat(RSQTR_Region.DL[g]); nu.SetFloat(RSQTR_Region.DU[g]);
+				}
+				else if (RSQTR_Body.LeftHanded() && !(abs(nf.GetFloat() - RSQTR_Region.DF[g]) < 0.0005 && abs(nl.GetFloat() - RSQTR_Region.DL[g]) < 0.0005
+					&& abs(nu.GetFloat() - RSQTR_Region.DU[g]) < 0.0005)) nl.SetFloat(-nl.GetFloat());
+			}
+			let bt14 = RSQTR_CvKeep.Find("rsqtr_body_turn"), bs14 = RSQTR_CvKeep.Find("rsqtr_body_secs");
+			if (bt14 && bs14 && abs(bt14.GetFloat() - 35) < 0.01 && abs(bs14.GetFloat() - 1) < 0.01) { bt14.SetFloat(30); bs14.SetFloat(0.5); }
+			ver.SetInt(14);
+		}
 	}
 
 	private void SaveEdit(PlayerPawn pmo, PlayerInfo p)
@@ -3397,7 +3568,7 @@ class RSQTR_Rig : EventHandler
 		double f, l, u;
 		BodyOffsets(pmo, editAt, f, l, u);
 		if (r == RSQTR_Region.KEYRING && RSQTR_Body.LayoutLeft()) l = -l;     // its "left" is toward the off hand
-		if ((r == RSQTR_Region.WHIP && !RSQTR_Body.LeftHanded()) || ((r == RSQTR_Region.FLARE || r == RSQTR_Region.POUCH) && RSQTR_Body.LeftHanded())) l = -l;   // toward a hand
+		if ((r == RSQTR_Region.WHIP && !RSQTR_Body.LeftHanded()) || ((r == RSQTR_Region.FLARE || r == RSQTR_Region.POUCH || r == RSQTR_Region.GRENADES) && RSQTR_Body.LeftHanded())) l = -l;   // toward a hand
 		RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_f", r)).SetFloat(f);
 		RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_l", r)).SetFloat(l);
 		RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r)).SetFloat(u);
@@ -3482,7 +3653,9 @@ class RSQTR_Rig : EventHandler
 			}
 			String nw = NadeWeapon();
 			bool inHand = p.ReadyWeapon && nw != "" && p.ReadyWeapon.GetClassName() == Name(nw);
-			if (inHand || Grenades(pmo) > 0) { EventHandler.SendNetworkEvent("rsqtr_nade"); StoreDrawFeel(pmo, h, !inHand); }
+			// (2026-12-14) or out in the OFF hand, or on its way there: a grip at the spot puts it back
+			if (!inHand && nw != "") inHand = (p.OffhandWeapon && p.OffhandWeapon.GetClassName() == Name(nw)) || offNext[pmo.PlayerNumber()] ~== nw;
+			if (inHand || Grenades(pmo) > 0) { EventHandler.SendNetworkEvent("rsqtr_nade", h); StoreDrawFeel(pmo, h, !inHand); }
 			else
 			{
 				RefuseFeel(pmo, h);
@@ -3886,7 +4059,7 @@ class RSQTR_Rig : EventHandler
 		if (IsGrenadeRegion(r))
 		{
 			String nw = NadeW();
-			bool inHand = p.ReadyWeapon && nw != "" && p.ReadyWeapon.GetClassName() == Name(nw);
+			bool inHand = nw != "" && NadeInHandOf(p, nw);     // (2026-12-14: the off hand's too)
 			return inHand || GrenadesNow(pmo) > 0;
 		}
 		if (h == 1 && FlareAsk("flare.phase", pmo) == 2) return false;      // a lit flare: refused everywhere
@@ -4379,6 +4552,7 @@ class RSQTR_Rig : EventHandler
 	// a flat one, even at twice the size, was an unreadable blob at 800. The count stays the spot's light (green 2+,
 	// yellow 1, red none) and the grenade itself (none shown at 0).
 	const NADE_M = 0.13;           // the grenade's height on the belt, metres (x Stored Gun Size), BD's chunky grenade
+	const NADE_SIDE = 0.06;        // metres off the body's middle line past which the grenade spot is on a side (DrawNade)
 	static bool NadeInHand(PlayerInfo p) { return NadeInHandOf(p, NadeWeapon()); }
 	// the same, NadeWeapon's answer given (wn)
 	static bool NadeInHandOf(PlayerInfo p, String wn)
@@ -4403,7 +4577,11 @@ class RSQTR_Rig : EventHandler
 		let g = RSQTR_NadeShow(nadeShow);
 		if (!g) return;
 		double by = (body && body.primed) ? body.yaw : pmo.angle;
-		g.Show(at, by, NADE_M * NumC("rsqtr_icon_scale", p, 1.0), NadeAmmoOf(NadeW()));
+		// which side of the body the spot is on (2026-12-14: a side pouch, no longer the buckle): its spoon faces out there
+		Settings(p);
+		double gl = cL[RSQTR_Region.GRENADES];
+		int side = gl > NADE_SIDE ? 1 : (gl < -NADE_SIDE ? -1 : 0);
+		g.Show(at, by, NADE_M * NumC("rsqtr_icon_scale", p, 1.0), NadeAmmoOf(NadeW()), side);
 	}
 
 	// HOW A STORED GUN HANGS, the way it is worn (the owner's reference pictures, 10-27:
@@ -4625,7 +4803,10 @@ class RSQTR_NadeShow : Actor
 	void Mimic(RSQTR_NadeShow o) { if (o && !how && o.how) Choose(o.ammoUsed); }
 	double sprH;                    // the sprite's height in pixels (3)
 	const BODY_H = 17.01;           // the mesh's body height in model units (frame 2)
-	const TILT = 35;                // degrees the top leans away from you (pitch, nose down = top out)
+	// UPRIGHT (2026-12-14, owner's note 32: at the buckle, its top leaning 35 degrees out from the belt, it "looks like a
+	// penis ... pointing out"). It now stands straight up in its side pouch, pitch 0, its ring and spoon facing out from
+	// that side of the body (side, from DrawNade: +1 the body's left, -1 its right, 0 a spot moved to the middle by hand:
+	// facing you, still upright). Nothing tips it forward.
 	Default
 	{
 		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP +BRIGHT
@@ -4666,7 +4847,7 @@ class RSQTR_NadeShow : Actor
 		}
 		how = 4;
 	}
-	void Show(Vector3 at, double yaw, double metres, String ammo)
+	void Show(Vector3 at, double yaw, double metres, String ammo, int side = 0)
 	{
 		ammoUsed = ammo;
 		if (!how) Choose(ammo);
@@ -4683,10 +4864,10 @@ class RSQTR_NadeShow : Actor
 			double s = metres * u / BODY_H;
 			Scale = (s, s);
 			SetOrigin(at, true);                              // centred by MODELDEF
-			// ring and spoon toward you, its top leaning out from the belt (TILT): looking down at the buckle you see
-			// its side, not just its top
-			angle = yaw + 180;
-			pitch = TILT;
+			// upright, ring and spoon out from its side of the body (UPRIGHT, above)
+			angle = side > 0 ? yaw + 90 : (side < 0 ? yaw - 90 : yaw + 180);
+			pitch = 0;
+			roll = 0;
 		}
 		bINVISIBLE = false;
 	}
