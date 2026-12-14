@@ -4,7 +4,7 @@
 //
 // WHAT IT IS. A path of rooms. In each stands a TEACHER: a monster of RSQ Monsters' ladder at one colour, held still. Its
 // colour is the room's: the line round the walls, the one instruction over its head (Visual Rewards' held word, three
-// words or so), Glow In The Dark's lean, flare and wave. The room's way out is shut by a LOCK that only the class's
+// words or so), Glow In The Dark's lean, flare and tierMobs. The room's way out is shut by a LOCK that only the class's
 // move opens, so nothing here has to judge the player: the door opens because the move was made.
 //    0 THE DOOR        Common   a door with no switch: a hand lifts it (RSQ Melee's Lift Doors), Use opens it
 //    1 FITTING         Brown    Tactical Rig's mirror stands up; holster with the main hand, draw with the off hand
@@ -19,7 +19,9 @@
 //    9 FIRE AND LIGHT  Yellow   the lock is behind a chest-high wall: only a grenade's blast reaches it
 //   10 OFF THE FLOOR   Green    acid wall to wall, the exit on a ledge 96 up: the grapple. (No RSQ Grapple: the stairs)
 //   11 SLOW            Cyan     it slides along its ice too fast to hit; with the world slowed (RSQ SlowMo) a hit opens
-//   12 THE BOSS        Red      stand on the plate (or RSQ Boss's own call: the off wrist to your eyes, and Use): the
+//   12 MONSTER TIERS   Common   three waves; RSQ Monsters' real World Tier goes up one colour after each of the first two
+//                               (Common, Green, Blue) and is put back as it was when the room is done or left
+//   13 THE BOSS        Red      stand on the plate (or RSQ Boss's own call: the off wrist to your eyes, and Use): the
 //                               teacher is let go and is the Boss; the door opens when it is down
 // One wall sign per room (its name, what clears it) is the map's own texture. No score, no timer, no grade.
 // NEVER STUCK: god mode; "netevent rsqct_class_open <k>" opens room k (the console's way past anything).
@@ -41,7 +43,7 @@
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 13;
+	const NR = 14;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
@@ -52,23 +54,23 @@ class RSQCT_Classes : EventHandler
 	const GUN_HITS = 8;              // GUNS: hits the lock takes
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
 	const BOSS_HP = 1200;
-	enum ERoom { R_DOOR, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_BOSS };
+	enum ERoom { R_DOOR, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_RANK, R_BOSS };
 
 	static const String NAMES[] = { "THE DOOR", "FITTING", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
-		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "THE BOSS" };
-	static const int TIERS[] = { 1, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 10 };
+		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "MONSTER TIERS", "THE BOSS" };
+	static const int TIERS[] = { 1, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 1, 10 };
 	static const int TCOL[] = { 0xE0E0E0, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
-		0xFFE040, 0x40FF40, 0x40FFFF, 0xFF3030 };
+		0xFFE040, 0x40FF40, 0x40FFFF, 0xE0E0E0, 0xFF3030 };
 	static const String BODY[] = { "ZombieMan", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
-		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "BaronOfHell" };
+		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "ZombieMan", "BaronOfHell" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
-		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "BaronofHell2" };
+		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "RifleZombie", "BaronofHell2" };
 	static const String ASK[] = { "LIFT THE DOOR", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "TWO GUNS, TWO LOCKS", "HIT ME",
 		"SWAT IT BACK", "THROW THE DISC", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
-		"CROSS YOUR WRISTS", "CALL THE BOSS" };
+		"CROSS YOUR WRISTS", "KILL A FEW", "CALL THE BOSS" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
-		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "" };
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "", "" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 
 	bool active, started, bd, leaving;
@@ -99,6 +101,13 @@ class RSQCT_Classes : EventHandler
 	int barrelGone;
 	// SLOW
 	double slide;
+	// MONSTER TIERS
+	static const String WAVE_NAME[] = { "COMMON", "GREEN", "BLUE" };
+	static const int WAVE_RGB[] = { 0xE0E0E0, 0x40FF40, 0x4090FF };
+	Array<Actor> tierMobs;
+	int waveNo, waveAt, tierSaved, tierNow, rankRestoreAt;
+	bool waveWait, ladder, tierTouched;
+	double rankSaved;
 	// THE BOSS
 	bool bossLive, useWas;
 
@@ -128,6 +137,8 @@ class RSQCT_Classes : EventHandler
 	{
 		if (!active) return;
 		MirrorDown();
+		TierRestore();
+		RankRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
 			if ((godSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_GODMODE;
 		godSet = 0;
@@ -245,6 +256,7 @@ class RSQCT_Classes : EventHandler
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR2 + k, 32);
 		Log(String.Format("room %d %s open%s", k, NAMES[k], quiet ? " (not loaded)" : ""));
 		if (k == R_FIT) MirrorDown();
+		if (k == R_RANK) TierRestore();
 		if (quiet) return;
 		Done(k);
 	}
@@ -269,6 +281,8 @@ class RSQCT_Classes : EventHandler
 		}
 		if (!started) { if (level.maptime >= 2) Start(mo); return; }
 		for (int k = 0; k < NR; k++) Hold(k);
+		if (level.maptime % 35 == 0) Recolour();
+		if (rankRestoreAt > 0 && level.maptime >= rankRestoreAt) { rankRestoreAt = 0; RankRestore(); }
 
 		int tag = mo.CurSector ? mo.CurSector.GetTag(0) : 0;
 		if (tag != lastTag) { lastTag = tag; Log(String.Format("player on tag %d at %.0f %.0f %.0f", tag, mo.pos.x, mo.pos.y, mo.pos.z)); }
@@ -278,6 +292,7 @@ class RSQCT_Classes : EventHandler
 		{
 			if (cur >= 0) Say(cur, "");
 			if (cur == R_FIT) MirrorDown();
+			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); }
 			cur = at;
 			tintAt = 0;
 			Enter(cur, mo);
@@ -307,6 +322,7 @@ class RSQCT_Classes : EventHandler
 		else if (cur == R_REACH) ReachTick(mo);
 		else if (cur == R_FIRE) { if (level.maptime % 350 == 0) GrenadeKit(mo); }
 		else if (cur == R_SLOW) SlowTick(mo);
+		else if (cur == R_RANK) RankTick(mo);
 		else if (cur == R_BOSS) BossTick(mo, tag);
 	}
 
@@ -336,6 +352,8 @@ class RSQCT_Classes : EventHandler
 		if (k == R_FIRE) GrenadeKit(mo);
 		if (k == R_REACH) { gotKey = mo.FindInventory("YellowCard") != null; barrelGone = level.maptime - 100; }
 		if (k == R_BACK) shotAt = level.maptime + 70;
+		if (k == R_RANK) { GunKit(mo); RankStart(); }
+		if (k == R_BOSS) GunKit(mo);
 		Log(String.Format("enter room %d %s", k, NAMES[k]));
 	}
 
@@ -562,7 +580,104 @@ class RSQCT_Classes : EventHandler
 		else if (!slow && said[R_SLOW] == "NOW HIT IT") Say(R_SLOW, ASK[R_SLOW]);
 	}
 
-	// ---- 12 THE BOSS: called from the plate, or by RSQ Boss's own call (the pulse check's pose, and Use). The teacher is
+	// ---- 12 MONSTER TIERS: RSQ Monsters' World Tier (the server cvar rsq_mon_worldtier, set by name as RSQ Boss's Rank
+	// sets it). The room saves it, starts at Common, and ranks it up one colour after each of the first two waves; it and
+	// RSQ Boss's Rank (rsqmb_rank) are put back when the room is done or left. With the ladder off (rsq_mon_bdtier) each
+	// wave is retiered in place. A World Tier change recolours every kit monster: the teachers are set back (Recolour).
+	bool TierLadder()
+	{
+		if (!Svc("RSQMN_RosterService") || !CVar.FindCVar("rsq_mon_worldtier")) return false;
+		let on = CVar.FindCVar("rsq_mon_bdtier");
+		return !on || on.GetBool();
+	}
+	void SetWorld(int t)
+	{
+		let c = CVar.FindCVar("rsq_mon_worldtier");
+		if (c) c.SetInt(clamp(t, 1, 13));
+	}
+	void RankStart()
+	{
+		waveNo = -1; waveWait = true; waveAt = level.maptime + 35; tierNow = 1;
+		ladder = TierLadder();
+		if (ladder && !tierTouched)
+		{
+			let c = CVar.FindCVar("rsq_mon_worldtier");
+			tierSaved = clamp(c.GetInt(), 1, 13);
+			let r = CVar.FindCVar("rsqmb_rank");
+			rankSaved = r ? r.GetFloat() : -999;
+			tierTouched = true;
+		}
+		if (ladder) SetWorld(1);
+		Log(String.Format("monster tiers: %s, World Tier was %d, now Common", ladder ? "the World Tier moves" : "no ladder (each wave retiered)", tierSaved));
+	}
+	void TierRestore()
+	{
+		if (!tierTouched) return;
+		tierTouched = false;
+		SetWorld(tierSaved);
+		rankRestoreAt = level.maptime + 20;    // after RSQ Boss's Rank has seen the tier change
+		Log(String.Format("monster tiers: the World Tier put back to %d", tierSaved));
+	}
+	void RankRestore()
+	{
+		let r = CVar.FindCVar("rsqmb_rank");
+		if (r && rankSaved > -900) r.SetFloat(rankSaved);
+		rankSaved = -999;
+	}
+	void Recolour()
+	{
+		let mn = Svc("RSQMN_RosterService");
+		if (!mn) return;
+		for (int k = 0; k < NR; k++)
+		{
+			let t = teacher[k];
+			if (!t || (k == R_BOSS && bossLive)) continue;
+			if (mn.GetInt("tier", "", 0, 0, t) != TIERS[k]) mn.GetInt("retier", "", TIERS[k], 1.0, t);
+		}
+	}
+	void RankTick(PlayerPawn mo)
+	{
+		int alive = 0;
+		for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && !tierMobs[i].bDestroyed && tierMobs[i].health > 0) alive++;
+		if (!waveWait && alive == 0)
+		{
+			Log(String.Format("monster tiers: wave %d %s cleared", waveNo + 1, WAVE_NAME[waveNo]));
+			tierMobs.Clear();
+			if (waveNo >= 2) { OpenRoom(R_RANK); return; }
+			tierNow++;
+			if (ladder) SetWorld(tierNow);
+			let t = teacher[R_RANK];
+			React(t, "RANKED UP", WAVE_RGB[tierNow - 1]);
+			Say(R_RANK, "NOW " .. WAVE_NAME[tierNow - 1], WAVE_RGB[tierNow - 1]);
+			Pop(t, WAVE_RGB[tierNow - 1], 2.0);
+			Wave(t, WAVE_RGB[tierNow - 1]);
+			waveWait = true;
+			waveAt = level.maptime + 50;
+			return;
+		}
+		if (!waveWait || level.maptime < waveAt) return;
+		waveWait = false;
+		waveNo++;
+		let mn = Svc("RSQMN_RosterService");
+		for (int i = 0; i < 3; i++)
+		{
+			let sp = Spot(100 * R_RANK + 6 + i);
+			if (!sp) continue;
+			String cn = i == 1 ? "DoomImp" : "ZombieMan";
+			if (bd) { String b = i == 1 ? "Imp" : "RifleZombie"; if (There(b)) cn = b; }
+			class<Actor> c = cn;
+			let a = c ? Actor.Spawn(c, sp.pos, bd ? NO_REPLACE : ALLOW_REPLACE) : null;
+			if (!a) continue;
+			a.ClearCounters();
+			a.angle = a.AngleTo(mo);
+			if (mn && !ladder && tierNow > 1) for (int n = 0; n < 10 && mn.GetInt("tier", "", 0, 0, a) != tierNow; n++) mn.GetInt("retier", "", tierNow, 1.0, a);
+			tierMobs.Push(a);
+			Pop(a, WAVE_RGB[tierNow - 1], 1.5);
+		}
+		Log(String.Format("monster tiers: wave %d %s, %d up", waveNo + 1, WAVE_NAME[waveNo], tierMobs.Size()));
+	}
+
+	// ---- 13 THE BOSS: called from the plate, or by RSQ Boss's own call (the pulse check's pose, and Use). The teacher is
 	// let go: it is the Boss, at BOSS_HP ------------------------------------------------------------------------------------
 	void BossTick(PlayerPawn mo, int tag)
 	{

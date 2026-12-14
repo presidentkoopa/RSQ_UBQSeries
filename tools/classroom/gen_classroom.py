@@ -97,8 +97,8 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
     return y1 + GAP
 
 def pad(x, y, tex, zb=0, half=64, tag=0):
-    R(x - half - 16, y - half - 16, x + half + 16, y + half + 16, floor=zb, ftex="0WRNGA01", tag=tag)
-    R(x - half, y - half, x + half, y + half, floor=zb, ftex=tex, tag=tag, light=224)
+    R(x - half - 16, y - half - 16, x + half + 16, y + half + 16, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=tag)
+    R(x - half, y - half, x + half, y + half, floor=zb, ceil=zb + CEIL, ftex=tex, tag=tag, light=224)
 
 SIGNS = []   # (n, name, colour, [lines])
 def lockspot(k, x, y, lo, zb=0, n=2):
@@ -219,14 +219,23 @@ def build():
     SIGNS.append((k, "OFF THE FLOOR", "GREEN", ["HOOK THE FAR WALL", "FLY TO THE LEDGE"]))
     # ---- 11 SLOW (Cyan), 96 up from here on: an ice lane the teacher slides along
     k = 11; y0 = y; zb = 96
-    y = room(k, y0, 512, "CYAN", "RED", "OCONCA49", zb=zb)
+    y = room(k, y0, 512, "CYAN", "COMMON", "OCONCA49", zb=zb)
     R(-W, y0 + 232, W, y0 + 360, floor=zb, ceil=zb + CEIL, ftex="0ICYWA01", light=255, tag=100 + k, wall="OCONCA49")
     R(-W, y0 + 216, W, y0 + 232, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall="OCONCA49")
     R(96, y0 + 512, 224, y0 + 513, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side="OCONCA49", wscale=4.0)
     T(0, y0 + 296, tid=100 * k + 1, z=zb + 28)
     SIGNS.append((k, "SLOW", "CYAN", ["CROSS YOUR WRISTS", "HIT IT WHILE TIME IS SLOW"]))
-    # ---- 12 THE BOSS (Red): the call plate in the middle; the teacher is the Boss
+    # ---- 12 MONSTER TIERS (Common, then Green, then Blue): three waves; the real World Tier goes up after each
     k = 12; y0 = y
+    y = room(k, y0, 640, "COMMON", "RED", "OBNKRA01", zb=zb)
+    R(-W, y0 + 384, W, y0 + 400, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall="OBNKRA01")
+    for i, x in enumerate((-160, 0, 160)): T(x, y0 + 520, tid=100 * k + 6 + i, z=zb)
+    pad(-180, y0 + 150, "0TECHB07", zb=zb, half=40, tag=100 + k)
+    R(96, y0 + 640, 224, y0 + 641, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side="OBNKRA01", wscale=4.0)
+    T(-180, y0 + 150, tid=100 * k + 1, z=zb)
+    SIGNS.append((k, "MONSTER TIERS", "COMMON", ["THEY RANK UP OR DOWN WITH YOUR PLAY", "CLEAR THREE WAVES"]))
+    # ---- 13 THE BOSS (Red): the call plate in the middle; the teacher is the Boss
+    k = 13; y0 = y
     y = room(k, y0, 768, "RED", "WHITE", "OBASEQ33", zb=zb)
     R(-48, y0 + 200, 48, y0 + 296, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall="OBASEQ33")
     R(-32, y0 + 216, 32, y0 + 280, floor=zb, ceil=zb + CEIL, ftex="0TLPTA01", light=255, tag=150, wall="OBASEQ33")
