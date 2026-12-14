@@ -111,6 +111,20 @@ class RSQSM_Clock : EventHandler
 	Array<State>  lastState;
 	Array<int>    lastTics;
 	Array<double> lvx, lvy, lvz;   // its velocity as this handler left it last tic
+	// RESTING THINGS NAP (performance 2026-12-14, owner: "slowmo seems to be a big performance hit when turned on"). An entry
+	// whose per-tic work changes nothing -- not a missile, not a live monster, still, on the floor, in a frame that is not
+	// counting (tics -1: a landed gib, a casing, a corpse; or held: a thing RSQ Optimization parked), its sound done, at its
+	// factor while the clock holds steady -- naps: it keeps its slowed gravity, factor and stretched tics exactly as the
+	// full path left them, but Process no longer visits it. A slow round-robin (Sweep, every napper looked at within
+	// NAP_EVERY tics) wakes one that moved, changed state or count, or left the floor; damage, death and revival wake it at
+	// once; any change of the clock (a ramp, the end) wakes them all, so the way out restores every one as before.
+	// An entry dropped from the list leaves a hole (act[i] = null) until Compact, so the index lists stay valid.
+	Array<int>    nap;      // 1 napping, 0 awake (parallel to act)
+	private transient Array<int> wk, zz;   // indexes of the awake and the napping entries (rebuilt from nap after a load)
+	private transient bool idxOk;
+	private transient int  zzAt, holes;
+	private transient bool looked;         // the first look of this slow motion has run (Gather)
+	const NAP_EVERY = 8;
 
 	// ---- local (this machine) ---------------------------------------------------
 	private transient int gestT, gestCool;
@@ -306,6 +320,7 @@ class RSQSM_Clock : EventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		for (int i = act.Size() - 1; i >= 0; i--) Drop(i);
+		ClearAll();
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || !players[i].mo) continue;
@@ -328,6 +343,7 @@ class RSQSM_Clock : EventHandler
 	{
 		act.Clear(); fac.Clear(); baseGrav.Clear(); baseSpeed.Clear(); carry.Clear();
 		lastState.Clear(); lastTics.Clear(); lvx.Clear(); lvy.Clear(); lvz.Clear();
+		nap.Clear(); wk.Clear(); zz.Clear(); idxOk = true; zzAt = 0; holes = 0; looked = false;
 	}
 
 	// ---- the doors ---------------------------------------------------------------------
@@ -1327,7 +1343,12 @@ class RSQSM_Clock : EventHandler
 		bool running = Active();
 		if (!running && act.Size() == 0) return;
 		Refresh();
-		if (running && (act.Size() == 0 || level.maptime % 17 == 0)) Gather();
+		IndexCheck();
+		// (performance 2026-12-14: the first look once per slow motion, not every tic the list is empty -- an empty list in
+		// a quiet corner walked every thinker in the level each tic; the 17-tic look finds what comes into range after)
+		bool gat = running && (!looked || level.maptime % 17 == 0);
+		if (holes > 0 && (gat || holes * 4 > act.Size() || act.Size() >= MAXSCAN)) Compact();
+		if (gat) { looked = true; Gather(); }
 		Process();
 		// the walkers' steps are spread by a thinker that runs after the actors (smooth.zs)
 		if (running && Cv("rsqsm_smooth", 1) != 0) smooth = RSQSM_Smooth.Ensure(smooth);
@@ -1503,6 +1524,7 @@ class RSQSM_Clock : EventHandler
 		// scratchpad agents/sabersm/consider_comparator.zs.
 		if (!known && (!spawned || listTic == level.maptime) && act.Find(a) < act.Size()) return;
 		if (!spawned) listTic = level.maptime;
+		IndexCheck();
 		int i = act.Size();
 		double f = spawned ? FactorFor(a, a.Speed) : 1.0;
 		double pre = 1.0;
@@ -1522,6 +1544,104 @@ class RSQSM_Clock : EventHandler
 			a.Gravity = baseGrav[i] * f * f;
 		}
 		lvx.Push(a.vel.x); lvy.Push(a.vel.y); lvz.Push(a.vel.z);
+		nap.Push(0); wk.Push(i);
+	}
+
+	// ---- the nap lists (RESTING THINGS NAP, above) -------------------------------------------
+	// The index lists are transient: after a load (or a save from before the naps) they are rebuilt from nap.
+	private void IndexCheck()
+	{
+		if (idxOk && nap.Size() == act.Size()) return;
+		int n = act.Size();
+		if (nap.Size() != n) { nap.Resize(n); for (int i = 0; i < n; i++) nap[i] = 0; }
+		wk.Clear(); zz.Clear(); zzAt = 0; holes = 0;
+		for (int i = 0; i < n; i++)
+		{
+			if (!act[i]) { holes++; continue; }
+			if (nap[i]) zz.Push(i); else wk.Push(i);
+		}
+		idxOk = true;
+	}
+
+	// The holes Drop left are closed up, the order kept (Gather walks `act` in the level's thinker order).
+	private void Compact()
+	{
+		int n = act.Size(), w = 0;
+		for (int i = 0; i < n; i++)
+		{
+			if (!act[i]) continue;
+			if (w != i)
+			{
+				act[w] = act[i]; fac[w] = fac[i]; baseGrav[w] = baseGrav[i]; baseSpeed[w] = baseSpeed[i]; carry[w] = carry[i];
+				lastState[w] = lastState[i]; lastTics[w] = lastTics[i]; lvx[w] = lvx[i]; lvy[w] = lvy[i]; lvz[w] = lvz[i];
+				nap[w] = nap[i];
+			}
+			w++;
+		}
+		act.Resize(w); fac.Resize(w); baseGrav.Resize(w); baseSpeed.Resize(w); carry.Resize(w);
+		lastState.Resize(w); lastTics.Resize(w); lvx.Resize(w); lvy.Resize(w); lvz.Resize(w); nap.Resize(w);
+		idxOk = false;
+		IndexCheck();
+	}
+
+	// awake again: back in the per-tic pass from this tic, where it was left (its factor, last state and count, velocity 0)
+	private void RouseAt(int p)
+	{
+		int i = zz[p];
+		nap[i] = 0;
+		wk.Push(i);
+		int last = zz.Size() - 1;
+		zz[p] = zz[last];
+		zz.Resize(last);
+	}
+	private void RouseAll()
+	{
+		for (int p = 0; p < zz.Size(); p++) { nap[zz[p]] = 0; wk.Push(zz[p]); }
+		zz.Clear(); zzAt = 0;
+	}
+	// damage, death, revival: a napping thing wakes the same tic (its new state is stretched from its first look)
+	void Rouse(Actor a)
+	{
+		if (!a || zz.Size() == 0) return;
+		IndexCheck();
+		int i = act.Find(a);
+		if (i >= act.Size() || !nap[i]) return;
+		int p = zz.Find(i);
+		if (p < zz.Size()) RouseAt(p);
+	}
+	// a napper that something touched: it moved, its state or count changed, or it left the floor
+	private bool Stirred(Actor a, int i)
+	{
+		return a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0 || a.CurState != lastState[i] || a.tics != lastTics[i]
+			|| (!a.bNOGRAVITY && a.pos.z > a.floorz + 0.01) || a.isFrozen();
+	}
+	// the round-robin: every napper looked at within NAP_EVERY tics
+	private void Sweep()
+	{
+		int n = zz.Size();
+		if (n == 0) return;
+		int budget = max(16, (n + NAP_EVERY - 1) / NAP_EVERY);
+		for (int c = 0; c < budget && zz.Size() > 0; c++)
+		{
+			if (zzAt >= zz.Size()) zzAt = 0;
+			int i = zz[zzAt];
+			Actor a = act[i];
+			if (!a || a.bDestroyed)
+			{
+				act[i] = null; nap[i] = 0; holes++;
+				int last = zz.Size() - 1;
+				zz[zzAt] = zz[last];
+				zz.Resize(last);
+				continue;
+			}
+			if (Stirred(a, i)) RouseAt(zzAt);
+			else zzAt++;
+		}
+	}
+	// may this settled entry nap (the settled test in Process has already passed)
+	private static bool MayNap(Actor a)
+	{
+		return !a.bMISSILE && !(a.bISMONSTER && a.health > 0) && !a.isFrozen() && !a.bSKULLFLY && !a.IsActorPlayingSound(0);
 	}
 
 	// Things already in the world near a player (the first look, then every 17 tics for
@@ -1625,17 +1745,26 @@ class RSQSM_Clock : EventHandler
 	private void Process()
 	{
 		double follow = clamp(CvLocal("rsm_sound_follow", 1.0), 0.0, 1.0);
-		bool doPitch = (++pitchTick % 4) == 0;
+		int pt = ++pitchTick;
 		bool wakes = Cv("rsqsm_wakes", 1) != 0;
+		// the clock holding still at a slowed speed: only then may anything nap; any change wakes them all, so a ramp and
+		// the way out work every entry as before (and restore every one)
+		bool steady = scale == target && scale < 0.9999;
+		if (!steady) { if (zz.Size()) RouseAll(); }
+		else Sweep();
 		NearSnap();     // (performance, 2026-11-27: the players' places read once for the pass, NearAPlayer)
-		for (int i = act.Size() - 1; i >= 0; i--)
+		for (int k = wk.Size() - 1; k >= 0; k--)
 		{
+			int i = wk[k];
 			Actor a = act[i];
 			if (!a || a.bDestroyed)
 			{
-				Drop(i);
+				Drop(i); Unwake(k);
 				continue;
 			}
+			// THE PITCH EVERY 4TH TIC, SPREAD (performance 2026-12-14): each entry still every 4th tic, a quarter of them each
+			// tic, not all of them on one tic in four
+			bool doPitch = ((pt + i) & 3) == 0;
 			// (FactorFor for a non-missile, inline: Refresh ran this tic already)
 			double want = a.bMISSILE ? FactorFor(a, baseSpeed[i]) : (scale >= 0.9999 ? 1.0 : (NearAPlayer(a) ? scale : 1.0));
 			double f = fac[i];
@@ -1652,7 +1781,12 @@ class RSQSM_Clock : EventHandler
 				&& (a.bNOGRAVITY || a.pos.z <= a.floorz + 0.01))
 			{
 				if (doPitch) Repitch(a, want < 0.9999 ? 1.0 - (1.0 - want) * follow : 1.0);
-				if (want >= 0.9999 && (!Active() || !NearAPlayer(a))) Drop(i);
+				if (want >= 0.9999 && (!Active() || !NearAPlayer(a))) { Drop(i); Unwake(k); }
+				// RESTING THINGS NAP (above): settled at a slowed factor in a frame that is not counting
+				else if (steady && want < 0.9999 && MayNap(a))
+				{
+					nap[i] = 1; zz.Push(i); Unwake(k);
+				}
 				continue;
 			}
 			if (a.bMISSILE && abs(a.Speed - baseSpeed[i] * f) > 0.0001) baseSpeed[i] = a.Speed / f;
@@ -1718,7 +1852,7 @@ class RSQSM_Clock : EventHandler
 			}
 			else if (doPitch) Repitch(a, 1.0);
 
-			if (want >= 0.9999 && (!Active() || !NearAPlayer(a))) { Drop(i); continue; }
+			if (want >= 0.9999 && (!Active() || !NearAPlayer(a))) { Drop(i); Unwake(k); continue; }
 			lvx[i] = a.vel.x; lvy[i] = a.vel.y; lvz[i] = a.vel.z;
 		}
 		npOn = false;
@@ -1790,8 +1924,17 @@ class RSQSM_Clock : EventHandler
 			a.Gravity = baseGrav[i];
 			if (a.tics > 0) a.tics = max(1, int(a.tics / r));
 		}
-		act.Delete(i); fac.Delete(i); baseGrav.Delete(i); baseSpeed.Delete(i); carry.Delete(i);
-		lastState.Delete(i); lastTics.Delete(i); lvx.Delete(i); lvy.Delete(i); lvz.Delete(i);
+		// (2026-12-14: a hole, closed up by Compact, so the nap lists' indexes stay valid; the caller takes it off them)
+		holes++;
+		act[i] = null;
+		if (i < nap.Size()) nap[i] = 0;
+	}
+	// off the awake list (Process walks it from the end, so the one moved into place k was already done this tic)
+	private void Unwake(int k)
+	{
+		int last = wk.Size() - 1;
+		wk[k] = wk[last];
+		wk.Resize(last);
 	}
 
 	// FROM CHANNEL 0, NOT 1. CHAN_AUTO is channel 0 (base.zs:6) and a sound started on it
@@ -1869,6 +2012,7 @@ class RSQSM_Clock : EventHandler
 	private transient Actor lastKilled;
 	override void WorldThingDied(WorldEvent e)
 	{
+		if (e.Thing && zz.Size()) Rouse(e.Thing);
 		if (e.Thing && !StoodDown()) BarrelDeath(e);
 		// A DIES_SLOW thing (RSQ Grenade's barrel: SeriesRule) becomes the world's the tic it dies: its death sequence and
 		// blast slow from their first state, not from the next gather (up to 17 tics later)
@@ -1881,6 +2025,7 @@ class RSQSM_Clock : EventHandler
 
 	override void WorldThingDamaged(WorldEvent e)
 	{
+		if (e.Thing && zz.Size()) Rouse(e.Thing);     // a napping thing hit wakes this tic (RESTING THINGS NAP)
 		if (e.Thing && e.Thing.player && e.Damage > 0) AddAdrenaline(e.Damage * 0.5);
 		if (e.Thing && e.Thing.player && e.Damage > 0 && !StoodDown()) HeavyNote(e);
 		if (e.Thing && e.Thing.bISMONSTER && e.Thing.health <= 0 && e.Thing != lastKilled)
@@ -1889,6 +2034,12 @@ class RSQSM_Clock : EventHandler
 			if (src && !src.player && src.FriendPlayer > 0) src = players[src.FriendPlayer - 1].mo;
 			if (src && src.player) { lastKilled = e.Thing; AddAdrenaline(Cv("rsqsm_adr_kill", 12)); }
 		}
+	}
+
+	// an Arch-Vile's raise: a napping corpse wakes as it stands
+	override void WorldThingRevived(WorldEvent e)
+	{
+		if (e.Thing && zz.Size()) Rouse(e.Thing);
 	}
 
 	// ---- a reload buys a moment (rsqsm_reload, each player's own choice) ----------------------
