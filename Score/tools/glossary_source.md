@@ -165,7 +165,7 @@ All Melee family.
 - **Heavy Throw** (Style): a thrown thing of 100 kg or more. ×0.15.
 - **Throwaway** (Style): a gun you threw. ×0.3, +0.2 if it was empty.
 - **Iaido** (Daring): the saber drawn from its spot kills straight away. ×0.45.
-- **Pin Pulled** (Daring): the grenade drawn from your belt buckle kills within 3 s. ×0.3.
+- **Pin Pulled** (Daring): the grenade drawn from the front of your belt kills within 3 s. ×0.3.
 - **Armory** (Daring): three different guns, each drawn from a holster and each killing, inside 6 s. ×0.5.
 - **Cooked** (Daring): a grenade cooked in your hand for a second or more. ×0.2, +0.1 a half second more, at most ×0.6.
 - **Airburst** (Style): the grenade went off in the air. ×0.35.

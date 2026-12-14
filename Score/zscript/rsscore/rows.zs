@@ -611,7 +611,7 @@ class RS_Row_Iaido : RS_ScoreBonus
 	}
 }
 
-// T8 Pin Pulled: the grenade drawn from the belt buckle kills within 3 s of the draw.
+// T8 Pin Pulled: the grenade drawn from the rig's grenade spot (beside the ammo pouch since 2026-12-14) kills within 3 s of the draw.
 class RS_Row_PinPulled : RS_ScoreBonus
 {
 	const MULT = 0.3;

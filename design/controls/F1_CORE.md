@@ -19,7 +19,7 @@ Rules (the generator --check enforces the first three):
 |---|---|---|---|---|---|
 | HANDS | TacticalRig | HOLSTERS | GUN INTO A HOLSTER: GRIP | LHIP RHIP CHEST LSH RSH MAIN | holster |
 | HANDS | TacticalRig | HOLSTERS | EMPTY HAND IN HOLSTER: DRAW | LHIP RHIP CHEST LSH RSH MAIN | draw |
-| HANDS | TacticalRig | HOLSTERS | GRIP THE BELT: A GRENADE | BELT | nade |
+| HANDS | TacticalRig | HOLSTERS | MAIN HAND ON BELT: GRENADE | BELT MAIN | nade |
 | HANDS | TacticalRig | HOLSTERS | BOTH HANDS ON CHEST: RECENTER | BOTH CHEST | recenter |
 | HANDS | Melee | FISTS | SWING A FIST: JAB, HOOK, UPPERCUT | MAIN OFF | |
 | HANDS | Melee | FISTS | FIST THROUGH A SHOT: SWAT | MAIN OFF | |

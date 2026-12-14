@@ -285,7 +285,7 @@ class RSQTR_Ghost play
 	static int DemoHand(int d)
 	{
 		if (d == D_RECENTER) return 2;
-		// the grenade spot is behind the MAIN hip since 2026-12-14 15:13 (it was the off hip from 07:12): the main hand shows it
+		// the grenade spot is the MAIN hand's alone since 2026-12-14 17:22 (beside the ammo pouch; the off hand is never at it): the main hand shows it
 		if (d == D_OFFDRAW || d == D_OFFSABER || d == D_FLARE || d == D_WATCH || d == D_PULSE || d == D_SHIELD) return 1;
 		return 0;
 	}

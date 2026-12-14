@@ -161,7 +161,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | RSQ VisualRewards | "No grenades" is shown as its toast. When the type changes, the new type's name pops on the grenade in the hand |
 | RSQ Gun Cards | The grenade carries the small off hand card's models. This mod answers the seconds left on a cooking grenade for the card (`fuse.count`, `fuse.amber`) |
 | RSQ Wheel | This mod answers the Wheel's questions for its fan of grenade types: which types you own, which is in hand, each one's name and colour, and sets the type the Wheel picks (not while a grenade cooks). While the Wheel is open it eats the Quick Grenade key and +user1 (the Wheel's own code) |
-| RSQ Tactical Rig | The Rig's grenade spot hands out this grenade (the Rig's own code, by class name). This mod answers the colour of the type in your hand, which the Rig asks for that spot. A grenade in the off hand is handled like one in the main hand |
+| RSQ Tactical Rig | The Rig's grenade spot, on the front of the belt beside the ammo pouch, hands out this grenade to the main hand; the off hand never takes it there (the Rig's own code, by class name). This mod answers the color of the type in your hand, which the Rig asks for that spot. A grenade in the off hand is handled like one in the main hand |
 | RSQ Glow In The Dark | Explosion Colour: Room Complement tints blasts opposite the room's glow. The Neon Crescent takes the room's glow colour |
 | RSQ Monsters | Explosion Colour: Kill Colour tints a blast with the tier colour of the strongest monster it kills |
 | RSQ Grapple | Its air spike asks this mod for the Neon Crescent barrel blast at the impact (128 damage, the barrel's reach), credited to the player |

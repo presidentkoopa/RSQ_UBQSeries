@@ -27,8 +27,9 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze a grip just after your hand slipped out of a shoulder holster (within 10 tics) | The press still counts at that shoulder | Main grip: Secondary Button Mappings Off (engine) |
 | Bring a hand near a full holster | A small light sits in the ring: green with half a magazine or more, yellow when low or needing a reload, red and pulsing when empty. An arc round it shows how full the gun is | Ammo Light: On (default); the ring must be showing |
 | Look at a holster with a gun in it | The gun hangs there: muzzle down at the hips, across the chest, on your back over the shoulders | Show Stored Guns: On (default); a gun the rig has measured |
-| Squeeze either hand's grip, or press Use with the main hand, at the grenade spot: a pouch on your belt behind the main hand's hip (seated: beside the waist on the main hand's side) | The hand grenade comes to the main hand, whichever hand pressed. With none left: refused. A grenade stands upright in the pouch while you have one. With a hand near, the spot's light sits on top of the grenade: green two or more, yellow one, red none (a refused press flashes it) | Grenade Spot: On (default); a hand grenade weapon loaded (Brutal Doom's, or RSQ Grenade's) |
-| Squeeze a grip at the grenade spot with the grenade in the main hand | The gun you held before comes back | Grenade Spot: On (default); main grip: Secondary Button Mappings Off (engine) |
+| Squeeze the main grip, or press Use with the main hand, at the grenade spot: the front of your belt, on the off hand's side of the buckle, right beside the ammo pouch on the pouch's buckle side (seated: beside the seated pouch, on its main hand's side) | The hand grenade comes to the main hand. With none left: refused. A grenade stands upright there while you have one, its ring facing away from the pouch. With a hand near, the spot's light sits on top of the grenade: green two or more, yellow one, red none (a refused press flashes it) | Grenade Spot: On (default); a hand grenade weapon loaded (Brutal Doom's, or RSQ Grenade's) |
+| Squeeze the main grip, or press Use, at the grenade spot with the grenade in the main hand | The gun you held before comes back | Grenade Spot: On (default); main grip: Secondary Button Mappings Off (engine) |
+| Squeeze the off grip at the grenade spot | Nothing: the grenade spot is the main hand's alone. Where it and the ammo pouch meet, the off hand is in the pouch | Grenade Spot: On (default) |
 | Look down at your belt, to the off hand's side of its front | The keys you carry hang on a steel ring there, up to eight, and sway as you move | Keyring: On (default) |
 | Squeeze the main hand's grip, or press Use, at the pocket on your left shoulder strap, under the collarbone at the outside of your chest, 21 cm left of your middle and 33 cm under your eyes (on the right for a left-handed layout) | A cigarette is in the main hand and a Zippo in the off hand. The pocket holds one fewer. With none left: a weak tick | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Squeeze the main grip at the pocket with the cigarette in that hand | It goes back in the pocket and both hands get back what they held | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
@@ -100,7 +101,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Tactical Rig | On | Turns the whole tactical rig on or off. |
 | Holster Reach | 1 (0.5 to 2) | Scales how big every holster's reach is. |
 | Holster Rings | On | Shows a ring round a holster when your hand comes near it. |
-| Grenade Spot | On | A grenade pouch on your belt behind the main hip: grip it for a hand grenade. |
+| Grenade Spot | On | A grenade on the front of your belt, beside the ammo pouch: grip it with the main hand for a hand grenade. |
 | Ammo Pouch | On | Hand reloads take ammo from the pouch on your belt only; off lets you grab ammo anywhere. |
 | Show Stored Guns | On | Shows the guns stored in your holsters on your body. |
 | **Body** | | |
@@ -211,9 +212,9 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Up | -0.7 (-1.2 to 0.2) | Moves the Right Hip holster up or down. |
 | Size | 0.14 (0.05 to 0.3) | Size of the Right Hip holster's reach. |
 | **Grenade Spot** | | |
-| Forward | -0.22 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
-| Toward Main Hand | 0.24 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your main hand's side (negative: the off hand's). |
-| Up | -0.6 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
+| Forward | 0.24 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
+| Toward Off Hand | 0.11 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's). |
+| Up | -0.66 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
 | Size | 0.08 (0.05 to 0.3) | Size of the Grenade Spot holster's reach. |
 | **Left Chest** | | |
 | Forward | 0.1 (-0.5 to 0.5) | Moves the Left Chest holster forward or back. |
@@ -280,7 +281,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | RSQ FnF | The flare holster exists and takes and returns FnF's flares. The rig tells FnF the flares live there, and where to hang its flashlight clip: behind the flare holster. The rig draws rings at the pocket and clip FnF reports. A lit flare is refused at every place |
 | RSQ Grenade | The grenade spot hands out its grenade when Brutal Doom's is not there or stands down. The spot's light takes the color of the grenade kind in your hand |
 | Brutal Doom | The grenade spot hands out its hand grenades. Its two-gun weapons (Dual...) go into a holster as the single gun |
-| Brutal Doom 22 VR Reloaded | The off hand goes to its hands weapon when empty. A gun's off hand version is filed as the gun itself. The ammo pouch is live for its reloads. The axe's holster hands out an axe to a hand that holds none while its axe count lasts, and is freed at 0 axes. A launcher open for loading takes the press at the grenade spot. Its Dual key, with a gun in the off hand only, gives the main hand the same gun |
+| Brutal Doom 22 VR Reloaded | The off hand goes to its hands weapon when empty. A gun's off hand version is filed as the gun itself. The ammo pouch is live for its reloads. The axe's holster hands out an axe to a hand that holds none while its axe count lasts, and is freed at 0 axes. A launcher open for loading takes the press at the grenade spot: while it is open the off hand reaches the spot too, and loads a grenade from it. Its Dual key, with a gun in the off hand only, gives the main hand the same gun |
 | RSQ SlowMo | The cigarette's flick asks it for slow time, and tells it whether you keep full speed (Full Speed Smoking). While it holds you DOWN, the places under your head squeeze up above the floor (Holsters Ride Up). Getting up puts one cigarette back in the pocket |
 | RSQ Score | Score Per Cigarette (default 0, off) earns a cigarette per that many points. It can ask when each hand last drew from a holster |
 | RSQ Miniboss | Killing a miniboss gives one cigarette (Boss Kill Cigarette). A Bossfight ready to call takes the watch check and Use press, so the gun does not move |
@@ -305,7 +306,7 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 | GetInt `rig.profile` (pawn) | The holster profile in use, 1 to 4 |
 | GetInt `rig.drawtic` (hand, pawn) | The tic of that hand's last draw from a place this map, or -1 |
 | GetInt `pouch.at` (hand, pawn) | 1 the hand is in the ammo pouch, 0 it is not, -1 no pouch |
-| GetInt `nade.at` (hand, pawn) | 1 the hand is at the grenade spot, 0 it is not, -1 no grenade spot |
+| GetInt `nade.at` (hand, pawn) | 1 the hand is at the grenade spot, 0 it is not, -1 no grenade spot. The off hand is at it only while Brutal Doom 22 VR Reloaded's launcher is open for loading |
 | GetInt `flare.home` (pawn) | 1 the flare holster holds that player's flares, 0 FnF's pocket does |
 | GetString `rig.drawn` (hand, pawn) | The weapon class that hand's last draw brought up |
 | GetString `rig.regionname` (place) | The place's name: "Left hip", "Right hip", "Grenades", "Left shoulder", "Right shoulder", "Left chest", "Right chest", "Keyring", "Left saber", "Right saber", "Whip", "Flare", "Ammo pouch" |

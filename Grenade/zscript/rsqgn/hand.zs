@@ -3,7 +3,8 @@
 //   1. the OTHER hand's trigger takes the RING and pulls it away: the pin is out. Bring that hand back to the top and
 //      take the ring again: the pin goes back in. (2026-12-14 07:12 to 15:13 a grenade drawn into the OFF hand had its
 //      ring taken by the main hand's grip or Use; owner 15:13: "offhand grenade to mouth is super unreliable", the grenade
-//      is the main hand's again, from RSQ Tactical Rig's main-hip pouch, and that grab is gone.)
+//      is the main hand's again, and that grab is gone. Since 17:22 RSQ Tactical Rig's grenade spot sits beside its ammo
+//      pouch and only the main hand takes a grenade there: "mainhand grabs grenade and offhand grabs ammo".)
 //   2. the holding hand's TRIGGER or ALT FIRE is your squeeze on the spoon (either held is the squeeze, both up the
 //      let-go; 2026-11-09, Local below). Let go while swinging: thrown, at the speed and direction of the
 //      swing. Let go while still: the spoon flies off and the fuse is lit in your hand (cooking). Squeeze and let go

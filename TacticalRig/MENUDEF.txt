@@ -287,8 +287,8 @@ OptionMenu "RSQTR_Test"
 	StaticText "Grenade Spot", gold
 	// tip: Moves the Grenade Spot holster forward or back.
 	Slider "Forward", "rsqtr_r3_f", -0.5, 0.5, 0.01, 2
-	// tip: Moves the Grenade Spot holster toward your main hand's side (negative: the off hand's).
-	Slider "Toward Main Hand", "rsqtr_r3_l", -0.5, 0.5, 0.01, 2
+	// tip: Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's).
+	Slider "Toward Off Hand", "rsqtr_r3_l", -0.5, 0.5, 0.01, 2
 	// tip: Moves the Grenade Spot holster up or down.
 	Slider "Up", "rsqtr_r3_u", -1.2, 0.2, 0.01, 2
 	// tip: Size of the Grenade Spot holster's reach.
