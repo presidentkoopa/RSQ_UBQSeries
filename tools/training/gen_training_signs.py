@@ -32,7 +32,7 @@ N = None
 # the booths' signs (k 0 the entrance): name, the condition (segments: text, the condition's bit or None)
 BOOTHS = {
     0: ("RSQ TUTORIAL", [("SHOOT OR TOUCH BEGIN TO START", N)]),
-    1: ("TACTICAL RIG TESTS", [("HOLSTER AND RETRIEVE WITH YOUR MAIN HAND,", 0), (" THEN OFF HAND", 1)]),
+    1: ("TACTICAL RIG TESTS", [("HOLSTER WITH YOUR MAIN HAND,", 0), (" DRAW WITH YOUR OFF HAND", 1)]),
     2: ("MONSTER RANK TESTS", [("COMMON", 0), (", ", N), ("GREEN", 1), (", ", N), ("BLUE", 2)]),
     3: ("HOLSTER TESTS", [("TAKE A GUN FROM THE RACK, ", N), ("HOLSTER IT,", 0), (" THEN DRAW IT", 1)]),
     4: ("WHEEL TESTS", [("OPEN THE WHEEL, PICK EACH GUN ON THE WALL", N)]),

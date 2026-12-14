@@ -228,7 +228,7 @@ class RSQCT_Training : EventHandler
 	const RIG_OFF_DRAW = 2;
 	const RIG_OFF_HOLSTER = 4;
 	const RIG_MAIN_DRAW = 8;
-	const RIG_ALL = 15;
+	const RIG_ALL = 3;      // owner 2026-12-14 06:57: his two moves pass the room (main hand holsters, off hand draws)
 	// MONSTER TIERS (booth 2): three waves of TIER_WAVE, the World Tier one colour up after each of the first two
 	const TIER_WAVES = 3;
 	const TIER_WAVE = 3;
@@ -1675,9 +1675,7 @@ class RSQCT_Training : EventHandler
 		String mainHow = use != "" ? "PRESS " .. use : "USE: NOT BOUND!";
 		String l1 = (rigDone & RIG_MAIN_HOLSTER) ? "~G1 MAIN HAND HOLSTER: DONE!" : (use != "" ? "" : "~R") .. "1 MAIN HAND: HOLSTER IT, " .. mainHow;
 		String l2 = (rigDone & RIG_OFF_DRAW) ? "~G2 OFF HAND DRAW: DONE!" : "2 OFF HAND: DRAW IT, SQUEEZE GRIP";
-		String l3 = (rigDone & RIG_OFF_HOLSTER) ? "~G3 OFF HAND HOLSTER: DONE!" : "3 OFF HAND: HOLSTER IT, SQUEEZE GRIP";
-		String l4 = (rigDone & RIG_MAIN_DRAW) ? "~G4 MAIN HAND DRAW: DONE!" : (use != "" ? "" : "~R") .. "4 MAIN HAND: DRAW IT, " .. mainHow;
-		String now = NAMES[0] .. "|" .. l1 .. "|" .. l2 .. "|" .. l3 .. "|" .. l4;
+		String now = NAMES[0] .. "|" .. l1 .. "|" .. l2;
 		if (use == "") now = now .. "|~R" .. WHERE_BIND;
 		if (again) signLines[1] = "";
 		SetSign(1, now, C_GOLD);
@@ -1691,7 +1689,7 @@ class RSQCT_Training : EventHandler
 		let sg = Spot(1000 + TID_SIGN);
 		if (sg) Pop(sg, C_GREEN, 1.2);
 		Cheer(1, "NICE!");
-		Log(String.Format("rig step: %s (%d of 4)", what, (rigDone & 1) + ((rigDone >> 1) & 1) + ((rigDone >> 2) & 1) + ((rigDone >> 3) & 1)));
+		Log(String.Format("rig step: %s (%d of 2)", what, (rigDone & 1) + ((rigDone >> 1) & 1)));
 	}
 
 	// =================================================================================================================
