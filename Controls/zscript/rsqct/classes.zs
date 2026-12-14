@@ -551,7 +551,7 @@ class RSQCT_Classes : EventHandler
 				for (int i = 0; i < shots.Size(); i++) if (shots[i] && shots[i].target is "PlayerPawn") turned = true;
 				if (turned || (b >= 0 && b < 35)) Extra(R_SABER, 1, "BLOCKED");
 			}
-			if (level.maptime % 5 == 0 && Flying("ubqs_thrown")) Extra(R_SABER, 2, "THROWN");
+			if (level.maptime % 5 == 0 && Flying("ubqs_thrown", -1)) Extra(R_SABER, 2, "THROWN");   // (owner 14:16: a thrown saber flies by SetOrigin, its vel 0)
 		}
 		else if (cur == R_SLOW) SlowTick(mo);
 		else if (cur == R_DOWN) DownTick(mo);
@@ -560,14 +560,14 @@ class RSQCT_Classes : EventHandler
 	}
 
 	// something of that name is in the air (a thrown grenade, the shield's disc)
-	static bool Flying(String part)
+	static bool Flying(String part, double minVel = 2)
 	{
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
 			if (a is "Inventory" || a.player) continue;
-			if (String.Format("%s", a.GetClassName()).MakeLower().IndexOf(part) == 0 && a.vel.Length() > 2) return true;
+			if (String.Format("%s", a.GetClassName()).MakeLower().IndexOf(part) == 0 && a.vel.Length() > minVel) return true;
 		}
 		return false;
 	}
@@ -922,6 +922,10 @@ class RSQCT_Classes : EventHandler
 	override void WorldLineActivated(WorldEvent e)
 	{
 		if (!active || !e.ActivatedLine || e.ActivatedLine.special != 112 || e.ActivatedLine.args[1] != 254) return;
+		PressButton();
+	}
+	void PressButton()
+	{
 		let it = level.CreateLineIdIterator(950);
 		int i;
 		let green = TexMan.CheckForTexture("OSWTCHB0", TexMan.Type_Any);
@@ -1417,6 +1421,8 @@ class RSQCT_Classes : EventHandler
 	// what a lock was hit by: true opens it
 	bool LockHit(int room, int slot, Actor inflictor, Actor source, Name mod)
 	{
+		// THE DOOR's button: any blow of yours on it presses it (owner 14:16: a saber swing was not seen; it uses no line)
+		if (room == R_DOOR) { if (source && source.player) PressButton(); return false; }
 		if (open[room] || cur != room) return false;
 		let pl = PlayerPawn(source);
 		let t = teacher[room];
