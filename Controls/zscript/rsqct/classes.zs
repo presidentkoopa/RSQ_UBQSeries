@@ -149,6 +149,7 @@ class RSQCT_Classes : EventHandler
 	Actor fly; bool flyOn, flyPunched; Vector3 flyPos, barrelPos;
 	// THE FORCE: the teacher is let move until this tic; the last tic a saber hand's or the off hand's alt fire was down
 	int forceFree, altTic, airFor;
+	int shieldAsks, shieldAskAt;
 	// HEADLOCK
 	Actor dummy; Vector3 dummyHome; int dummyRest, heldFor;
 	bool lockHeld; int lockPunch, lockPunchTic, freeUntil;
@@ -517,7 +518,8 @@ class RSQCT_Classes : EventHandler
 			let t = teacher[R_SHIELD];
 			// the shield into the off hand if it is not there (RSQ ShieldSaw's one key, netevent ssq-draw: away -> the off hand)
 			bool inHand = Named(mo.player.OffhandWeapon, "ssq_");
-			if (!inHand && !(stepsDone[R_SHIELD] & 8) && level.maptime % 35 == 0 && !Flying("ssq_disc")) EventHandler.SendNetworkEvent("ssq-draw");
+			if (inHand) shieldAsks = 2;
+			else if (shieldAsks < 2 && level.maptime >= shieldAskAt && !Flying("ssq_disc")) { EventHandler.SendNetworkEvent("ssq-draw"); shieldAsks++; shieldAskAt = level.maptime + 70; }
 			if (!(stepsDone[R_SHIELD] & 1) && inHand) BackTick(mo, R_SHIELD);
 			if (ss && t)
 			{
@@ -638,7 +640,7 @@ class RSQCT_Classes : EventHandler
 				if (dummy) { dummy.ClearCounters(); dummy.angle = sp.angle; }
 			}
 		}
-		if (k == R_SHIELD) { Give(mo, "SSQ_ShieldSaw"); shotAt = level.maptime + 105; if (!There("SSQ_ScoreService")) { Step(R_SHIELD, 0); Step(R_SHIELD, 1); Step(R_SHIELD, 2); } }
+		if (k == R_SHIELD) { shieldAsks = 0; shieldAskAt = level.maptime + 10; Give(mo, "SSQ_ShieldSaw"); shotAt = level.maptime + 105; if (!There("SSQ_ScoreService")) { Step(R_SHIELD, 0); Step(R_SHIELD, 1); Step(R_SHIELD, 2); } }
 		if (k == R_SABER || k == R_FORCE)
 		{
 			// the saber in the main hand, the off hand empty (the Force is the off hand's, and the saber hand's alt fire)
@@ -889,14 +891,29 @@ class RSQCT_Classes : EventHandler
 	}
 	void GunsStart(PlayerPawn mo)
 	{
-		gunHits = 0; reloads = 0; lastMag = -1;
-		if (!CanReload(mo.player.ReadyWeapon)) Step(R_GUNS, 1);      // a gun with no magazine: nothing to reload
+		gunHits = 0; reloads = 0; lastMag = -1; dryGun = null;
+		// nothing to reload only when no gun you carry has a magazine (it was asked of the gun in hand as you came in: take
+		// another from the Wheel and the step could never be done)
+		bool any = false;
+		for (let i = mo.Inv; i; i = i.Inv) if (Weapon(i) && CanReload(Weapon(i))) any = true;
+		if (!any) Step(R_GUNS, 1);
+		DryGun(mo);
+	}
+	// the gun in hand is left with 4 rounds (once a gun, until the reload is done), so a reload comes soon whichever you hold
+	Class<Weapon> dryGun;
+	void DryGun(PlayerPawn mo)
+	{
+		let w = mo.player.ReadyWeapon;
+		if (!w || (stepsDone[R_GUNS] & 2) || w.GetClass() == dryGun) return;
 		Inventory mag, res;
-		[mag, res] = MagRes(mo.player.ReadyWeapon);
-		if (mag && res) { mag.Amount = min(mag.Amount, DRY_ROUNDS); res.Amount = max(res.Amount, res.MaxAmount / 2); }
+		[mag, res] = MagRes(w);
+		if (!mag || !res) return;
+		dryGun = w.GetClass();
+		mag.Amount = min(mag.Amount, DRY_ROUNDS); res.Amount = max(res.Amount, res.MaxAmount / 2);
 	}
 	void GunsTick(PlayerPawn mo)
 	{
+		DryGun(mo);
 		let w = mo.player.ReadyWeapon;
 		Inventory mag, res;
 		[mag, res] = MagRes(w);
@@ -1476,7 +1493,7 @@ class RSQCT_Classes : EventHandler
 		else if (room == R_SABER) { ok = mod == 'Saber'; if (!ok && pl) hint = "USE THE SABER"; }
 		else if (room == R_FIRE) { ok = Named(inflictor, "grenade") || Named(inflictor, "rsqgn_"); if (!ok && pl) hint = "USE A GRENADE"; }
 		Log(String.Format("lock %d.%d hit by %s (%s, %s): %s", room, slot, Cls(inflictor), Cls(source), mod, ok ? "opens" : "no"));
-		if (ok) { Step(room, 0); if (room == R_SHIELD) Step(R_SHIELD, 4); Finish(room); }
+		if (ok) { Step(room, room == R_FIRE ? 1 : 0); if (room == R_SHIELD) Step(R_SHIELD, 4); Finish(room); }
 		else if (hint != "" && t) React(t, hint, TCOL[room]);
 		return ok;
 	}
