@@ -13,7 +13,7 @@ like 5000 static beams".
   PutAway, WorldUnloaded and a save's WorldLoaded. No cvar, default or look changed.
 - Not touched: the crack's spark burst (fx.zs Spark, lifetime 8) still holds still in a frozen world, as before.
 
-## 2026-11-04: Swing Assist: Grab Snag (owner 19:49) -- rig only, not headset-confirmed
+## 2026-11-04: Swing Assist: Grab Snag (owner 19:49)
 Owner: "once snagged, grabbing the whip with the off hand gives us vertical lift and also forward momentum as a kind of
 swing assist ... grab the damn thing and be lifted up a little and moved forward at a reasonable speed, as a toggle."
 
@@ -42,9 +42,9 @@ all RSQ 0; full order (03 = 2.0.3v) 4, all 02_BD22_VoxelPack's voxeldef; the ass
   anchor for 3 checks and slipped (the existing corner rule, core.Swing Sees) 81 tics after the start; 8/12 held 129 tics.
 - On the ceiling the assist reaches under the anchor with the rope slack and falls into the arc until it catches (the
   rope's own catch: vz -21 -> +12.7). Feel is the owner's call; Assist Lift / Assist Speed tune it.
-- Not headset-tested.
+- 
 
-## 2026-11-03: the beam wins, no bits, the off hand free while snagged, grip / jump start the swing, the reel is a climb (owner 11:20-12:06) -- rig only, not headset-confirmed
+## 2026-11-03: the beam wins, no bits, the off hand free while snagged, grip / jump start the swing, the reel is a climb (owner 11:20-12:06)
 Owner: "the offhand beam ... takes precedence over any actor-lock-on ... Once snagged ... we grab the whip with the offhand
 to get height and begin our swing, OR we press jump"; 11:35 "whip needs to not target bits"; 11:52 "slower whip reel in
 ... supposed to simulate climbing"; 12:06 "whip has to prioritize traversal / offhand target first, then actors".
@@ -110,13 +110,13 @@ Script errors: doom2 + Whip 0 (MAP01 and SWINGTST). doom2 + GunBonsai 0.10.6 + a
 2.0.3p, 04-07, GunBonsai, all RSQ): 4, all 02_BD22_VoxelPack's voxeldef. Every run.
 
 ### Not done / open
-- Not headset-tested. Feel guesses: memory 1 s, grip reach 0.5 m, grip pull 24 at 6, Jump Lift 10, Jump Push 8, reel 3
+- Feel guesses: memory 1 s, grip reach 0.5 m, grip pull 24 at 6, Jump Lift 10, Jump Push 8, reel 3
   with a 6-tic ease.
 - On SteamVR the off grip as a raw key (`rsqwp_keys_off` 443 436) is the Quest lasso's; not run there.
 - One jump swing does not reach B (x 1920) on SWINGTST; it clears M. The chain still crosses.
 - A jump in the air replaces a downward vel.z with the lift (the flat speed is kept whole).
 
-## 2026-11-03: Aim With Off-Hand Fire, and the ray that vanished (owner 10:26) -- rig only, not headset-confirmed
+## 2026-11-03: Aim With Off-Hand Fire, and the ray that vanished (owner 10:26)
 Owner: "when offhand is empty / fist, holding offhand fire casts out a beam marking where we will snag ... also the beam
 is bugged, it disappears instantly instead of staying drawn on offhand fire."
 
@@ -161,7 +161,7 @@ Script errors: doom2 + Whip 0 (MAP01 and SWINGTST). doom2 + GunBonsai 0.10.6 + a
 02, 03 2.0.3p, 04-07, GunBonsai, all RSQ): 4, all 02_BD22_VoxelPack's voxeldef.
 
 ### Not done / open
-- Not headset-tested. On SteamVR the off trigger is KEY_LSHIFT as on Quest (gl_openvr.cpp 2021), not run there.
+- On SteamVR the off trigger is KEY_LSHIFT as on Quest (gl_openvr.cpp 2021), not run there.
 - On the full set the empty off hand is RSQ Saber's UBQS_ForceHand; with the whip in the main hand its fire now aims
   the ray, so the off trigger no longer holds the Force (the whip already took its alt-fire in 0332cad6f). Owner's
   call; the switch off gives it back.
@@ -169,7 +169,7 @@ Script errors: doom2 + Whip 0 (MAP01 and SWINGTST). doom2 + GunBonsai 0.10.6 + a
 - Off fire by the console's `+oh_attack` (a button, not the key) also aims but is not eaten: the fist would punch too.
 
 
-## 2026-11-03: Crack Knocks Enemies Back (owner's headset report 07:05) -- rig only, not headset-confirmed
+## 2026-11-03: Crack Knocks Enemies Back (owner's headset report 07:05)
 Owner: "Cracking an enemy and their not dying seems to cause them to be flung about the room, I'd like this disabled or
 put into an on/off switch."
 
@@ -215,14 +215,14 @@ The probe logs the summoned monster every tic (`whp_V`: pos, vel, hp); in scen 1
   order (01, 02, 03 2.0.3p, 04-07, GunBonsai, all RSQ): 4, all 02_BD22_VoxelPack's voxeldef. Every run.
 
 ### Not done / open
-- Not headset-tested: whether this was the owner's case (he may have held the trigger while cracking, which marks).
+- whether this was the owner's case (he may have held the trigger while cracking, which marks).
 - With the switch off, an arm moving back after a marked crack (a wind-up for the next one) still counts as the pull
   and yanks it (81 units at 11/tic on the rig). If that is what he felt, Yank Grace (option) or a stricter pull is
   the next step: his call.
 - On the full order the rig's lasso never gripped (grip key seen, no LASSO, with the switch on or off, the off
   weapon UBQS_ForceHand): not caused by this change; not looked into.
 
-## 2026-11-03: the aimed swing anchor (owner, approved 11-03) -- rig only, not headset-confirmed
+## 2026-11-03: the aimed swing anchor (owner, approved 11-03)
 
 ### Done (measured on the rig: qzd17.3 tools/rig17, doom2 + SWINGTST from tools/rigtest/mkswingmap.py, whp probe scen 11)
 - **swing.zs** (new, `extend class RSQWP_Whip`). The other hand's alt-fire is held while the whip weapon is in hand: in
@@ -281,7 +281,7 @@ Script errors:
   voxeldef. The chain ran identically there.
 
 ### Not done / open
-- Not headset-tested. Feel guesses: reach 9, hop 6, offsets, take-up 10, payout 8, grace 3, aim grace 6.
+- Feel guesses: reach 9, hop 6, offsets, take-up 10, payout 8, grace 3, aim grace 6.
 - Rope wrapping round corners: planned (README), not built.
 - Portal, 3D-midtex and polyobject refusals were never run (no test map has them). The netplay aim is local-pose
   only.
@@ -320,7 +320,7 @@ renamed for ZScript's case-blind names: Bola's tied monsters are `tied[]`, not `
 an arc meant to land on you, and an item is picked up only when the player moves into it (QZD); in the probe the
 fetched items stopped 40-60 units short on MAP01. Headset: does a fetched pickup reach you and get taken.
 
-## 2026-11-02 (latest): MIT's length, held coiled, uncoils for the attack -- rig only, not headset-confirmed
+## 2026-11-02 (latest): MIT's length, held coiled, uncoils for the attack
 Owner (headset): "That whip looks hella long dude, almost like a noodle ... we hold it coiled ... shorten the length
 of it and extend it during the attack?" Decisions: length = MIT's exactly; coiled at rest; ramped uncoil/reel.
 
@@ -369,13 +369,13 @@ of it and extend it during the attack?" Decisions: length = MIT's exactly; coile
   04-07, GunBonsai 0.10.6, all RSQ): 4, all 02_BD22_VoxelPack's voxeldef. Every scenario run: 0.
 
 ### Not done / open
-- Not headset-tested. Feel guesses: tail 0.29 m, coil 30 cm, payout 0.3 s, quiet 0.86 s, reel 0.5 s, reel cap 5.
+- Feel guesses: tail 0.29 m, coil 30 cm, payout 0.3 s, quiet 0.86 s, reel 0.5 s, reel cap 5.
 - A swing without the wind-up never uncoils, so never cracks (owner's spec: the wind-up pays out).
 - The 1.8 m crack is about half the old tip speed; damage and the heavy/light split still use 20 / 50 (heavy at 43).
 - The lasso's held piece is not on its line while the coil pays out (6-10 tics); probe "inner stretch" 20% mean.
 - Not re-run: snag/rope, flail into others, Assist style, left-handed (the coil hangs inward per hand).
 
-## 2026-11-02 (later still): the lasso whirls fast and throws from anywhere -- rig only, not headset-confirmed
+## 2026-11-02 (later still): the lasso whirls fast and throws from anywhere
 Owner: make the lasso fun "regardless of cost to us". After the physics rebuild it whirled at 6.5 room units/tic
 (was 22.5) and a let-go at a slow point dropped it.
 
@@ -420,14 +420,14 @@ Script errors: doom2 + GunBonsai 0.10.6 + all RSQ pk3s: 0. Full order (01, 02, 0
 all RSQ): 4, all 02_BD22_VoxelPack's own voxeldef. Every scenario run: 0.
 
 ### Not done / open
-- Not headset-tested. Feel guesses: the 32 m/s cap, loop 1.25x the hand, help from 1 turn in 3 s (full at 1.1 s)
+- Feel guesses: the 32 m/s cap, loop 1.25x the hand, help from 1 turn in 3 s (full at 1.1 s)
   and a 6-15 cm circle, ramps 7/4 tics. Only the rig's perfect circle was tested; a real wobbly circle was not.
 - Reach's flight still reads a per-tic move as a sub-step speed (tip 100-490 room/tic in flight, BEFORE too).
   The lasso no longer cracks from it. Not changed for the marked crack.
 - Cost while whirling not measured separately (about 15 extra vector ops per link per sub-step).
 
 
-## 2026-11-02 (later): the thong's physics rebuilt on a research whip -- rig only, not headset-confirmed
+## 2026-11-02 (later): the thong's physics rebuilt on a research whip
 Owner (headset): "The whip is erratic ... i can't describe it more than that." He approved a rebuild on a validated
 whip model. Reference: Moses C. Nah, MIT Newman Lab, "Whip Project - Targeting with a Whip"
 (MosesAndLily/whip-project-targeting, BSD-3; models/3D_model_w_whip.xml): 25 nodes x 0.012 kg, 0.072 m links,
@@ -514,7 +514,7 @@ archive HEAD Whip`, same probe.
   0.10.6, all RSQ): 5, all 02_BD22_VoxelPack's own (4 voxeldef + DeathSphere_Vox). Every scenario run: 0.
 
 ### Not done / open
-- Nothing headset-tested. Feel is the owner's call: reference leather, damping x0.25, smoothing 0.8, drag 1, guide 1.5.
+- Feel is the owner's call: reference leather, damping x0.25, smoothing 0.8, drag 1, guide 1.5.
 - **No crack without the wind-up** on the rig: the scripted sidearm/overhead snaps start with 2.5 m of thong on the
   floor and peak 3-15 room/tic (prototype); the old tapered thong cracked them. The deliberate wind-up cracks.
 - (Fixed in the section above: the lasso whirled slower than before and could drop.)
@@ -522,7 +522,7 @@ archive HEAD Whip`, same probe.
 - Cost ~1.3x the old per whip; Quest not measured. tools/whipsim.py is the old model; whipsim_xpbd.py the new.
 - Not re-run after the rebuild: flail into others, snag/rope, Assist style, left-handed.
 
-## 2026-11-02: the owner's headset report, fixed on the rig (not headset-confirmed)
+## 2026-11-02: the owner's headset report, fixed on the rig 
 Rig: qzd17.3 (tools/rig17 engine, /home/claude/g9/rig), probe `tools/rigtest/whp/` + `whp.sh` + `whp_scripts.py`
 (one tic per `wait 1` at vid_maxfps 35). The probe logs `whp_` lines. BEFORE = `git archive HEAD Whip`, AFTER =
 this tree. doom2 MAP01. "BD" = the owner's order with every committed RSQ pk3 except GunBonsaiVR.
@@ -541,7 +541,7 @@ this tree. doom2 MAP01. "BD" = the owner's order with every committed RSQ pk3 ex
 Script errors: plain doom2 0. BD order: only BD_VoxelPack's 4 voxeldef.
 
 ### Not done / open
-- Nothing headset-tested. Not measured: the real arm's wind-up angles, real smooth turn, left-handed, Quest cost.
+- Not measured: the real arm's wind-up angles, real smooth turn, left-handed, Quest cost.
 - The exact owner trigger for "BD melee" was not reproduced in his words (an ALERTED monster yanked to you). The
   'Melee' -> fatality hand-off was reproduced and is gone; whether it was his case: headset.
 - BD's off-hand fist (RSQ_Hands, fists.zs) still punches on a forward jab of the off hand during the lasso if
@@ -553,7 +553,7 @@ Not run on the owner's headset. Rig: QZD 17.3 (RSQ_WeaponDepot tools/rig/bin), f
 tools/rigtest/whipprobe (the rig's qzt_rhand), runner tools/rigtest/whip.sh (BD=1 the owner's BD order, GRAPPLE=1 also
 loads pk3/RSQ_Grapple.pk3).
 
-## Owner's picks 2026-10-31 (6, 7, 9 yes; 8, 10 options, off) -- rig only, not headset-confirmed
+## Owner's picks 2026-10-31 (6, 7, 9 yes; 8, 10 options, off)
 All on doom2 + brutal22test6 + BD_VoxelPack + BD22 VR-Reloaded 2.0.3h + hotfix + RSQ_Whip, the whip weapon in hand, map
 WHIPTEST (`map WHIPTEST` after `-warp 1`). Only BD_VoxelPack's 4 voxeldef script errors. Scenarios: whipprobe `wpr_scen`
 10 (flail) / 11 (lasso), `wpr_ballat` (an imp ball each cycle), `wpr_slow`, `wpr_log 4` keys / 5 monsters.
@@ -580,7 +580,7 @@ Same order (doom2 + BD + VR-Reloaded + hotfix), doom2 MAP01, whipprobe; only BD_
 
 ### Not done / open
 - The knocked rocket climbs at the clamp's 30 deg on the rig's overhead crack (the link sweeps up after the crack)
-  and burst on the ceiling at z 256 on MAP01 (other crack styles not measured). Feel not headset-confirmed.
+  and burst on the ceiling at z 256 on MAP01 (other crack styles not measured). Feel 
 - Not on a headset. Feel: full crack 50, lasso reach 0.30 m, flail speed cap 30, smash damage is Grapple's thrown-body formula.
 - The teardown's "SteamVR only" for the latch is wrong for this engine: QZD's own Quest input sets it (VrInputDefault.cpp
   130-141, off grip within 0.50 m, `vr_two_handed_weapons` true by default), and the rig latched. The position route

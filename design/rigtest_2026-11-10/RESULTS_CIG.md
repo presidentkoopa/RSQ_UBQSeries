@@ -3,7 +3,7 @@
 The owner's words: "Cigarettes: default 15, switching weapons does not end slowmo, holstering does not end slomo. plz make
 adjustments, i don't want anything ending cig slmo except Quick/Dead (which might come with it's own, so good) or Death."
 
-Everything below is **rig only, not headset-confirmed**. Logs: rsqtr_messages 1 (T_CIG lines), rsqsm_debug 1 (RSQ_SlowMo
+Everything below is **rig only, **. Logs: rsqtr_messages 1 (T_CIG lines), rsqsm_debug 1 (RSQ_SlowMo
 lines), `netevent rsm_state` readouts. Owner's load order, MAP01/MAP02 of doom2, RES 120, no frames.
 
 | Check | What the rig showed | Evidence |

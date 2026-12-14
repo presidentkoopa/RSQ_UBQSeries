@@ -12,7 +12,6 @@
 // NETPLAY: the pose is the console player's local hardware; the answers are about the console player.
 //
 // THE HANDS: RSQML_HandSync.Fix (tools/handsync), the frame's hand carried to the body this tic.
-// Rig only, not headset-confirmed.
 
 // where a hand is and how it is turned, in the player's own frame, in metres; every hand its own controller
 class RSQML_GPose

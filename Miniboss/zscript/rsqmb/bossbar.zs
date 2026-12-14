@@ -24,7 +24,6 @@
 // counts 03:00 down and nobody in the encounter acts or can be hurt (boss.zs ChargeStart / ChargeEnd); then it flashes into
 // its colour. Timings are the mockup's (its 12 s loop).
 // VR: boxes and textures only (no clip rectangle, no Screen.Dim).
-// Rig only, not headset-confirmed.
 // ============================================================================
 
 extend class RSQMB_Handler

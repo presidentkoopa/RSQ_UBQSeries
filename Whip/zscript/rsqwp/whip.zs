@@ -193,7 +193,7 @@ class RSQWP_Whip : EventHandler
 	// far, far apart ... before we holstered it, it was fine, but now it's like two separate pieces"). The weapon came into
 	// this hand while the whip was still out: the thong is laid out again from this hand's drawn handle (Handle), still,
 	// the handle's smoothed path restarted there, the body's frame re-taken, and the next Draw puts every piece there with
-	// no interpolation (snapDraw). Code only, not rig-tested, not headset-confirmed.
+	// no interpolation (snapDraw). Code only, not rig-tested.
 	void Seat(int i, PlayerPawn pmo, int hand)
 	{
 		if (!pmo || wstate[i] == ST_IDLE) return;

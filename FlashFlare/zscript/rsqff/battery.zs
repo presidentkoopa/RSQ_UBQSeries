@@ -1,5 +1,5 @@
 // RSQ FnF -- THE FLASHLIGHT'S BATTERY (owner 2026-11-06, design/DECISIONS_DEATH_BONES.md 3), Ermac's model (iAmErmac/VR-Flashlight,
-// zscript/flashlight.txt, read; credited in CREDITS.txt). Rig only, not headset-confirmed.
+// zscript/flashlight.txt, read; credited in CREDITS.txt).
 //
 //   CAPACITY   Battery (min) (rsqff_fl_batt, 3: Ermac's default): minutes of light from full. 0 = it never drains (as Ermac's
 //              0). "Battery Never Drains" (rsqff_fl_batt_inf, off) does the same as a switch. Either way no meter is shown.

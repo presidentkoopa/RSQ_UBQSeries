@@ -95,7 +95,7 @@ strongest tier, a monster that just flashed up, a boss). Which monsters get the 
 
 ## 3. What we have to build with (check here before saying "we'd need to build X")
 
-Status words: **headset** = played and confirmed by the owner; **rig** = shown on the test rig, not headset-confirmed;
+Status words: **headset** = played and confirmed by the owner; **rig** = shown on the test rig;
 **built, not run** = compiled or written but never run; **idea** = not built. Each mod's README has its own status line.
 
 ### 3.1 RSQ Monsters (`Monsters/`, `pk3/RSQ_Monsters.pk3`, ~85 MB; owner's RS Monsters, Quest edition)
@@ -170,8 +170,8 @@ clock running, so our timers must wait), plus his environment mods. Full list: `
 - Works on stock QuestZDoom 17.3; no engine changes.
 - Each mod loads alone; cross-mod links are by name lookups.
 - Netplay matters: four-player co-op is a goal. Who owns an encounter in co-op is undecided.
-- "Working" means shown working (frames or logs), never "the code exists". VR behaviour stays "rig only, not
-  headset-confirmed" until he confirms it.
+- "Working" means shown working (frames or logs), never "the code exists". VR behaviour stays "
+  " until he confirms it.
 - VR comfort: anything that moves or slows the world while your head moves normally needs care.
 - Commits: author presidentkoopa, explicit paths, never `git add -A`; pk3 under GitHub's 100 MB.
 

@@ -4,7 +4,7 @@
 > is applied at the blow by Score, and the blood copies only fall back to BD's own check when no blow was judged; BD's big
 > monsters keep head boxes (our scaled sensors in BD's hitboxes' place), because their heads sit ABOVE their collision box
 > (the baron's head box starts at 60 of its 60), so switching the boxes off would leave no head to hit. Rig shown:
-> `Score/tools/rigtest/evidence_headshot/` (rig only, not headset-confirmed).
+> `Score/tools/rigtest/evidence_headshot/` .
 
 > **Owner rulings, 2026-11-09 08:08:** RSQ Score's Headshot must see Brutal Doom's head shots. ColorfulHell monsters need
 > head shots. MeatGrinder monsters need head shots. MK Crits is not the answer ("it is actor heavy"). The agent's seven
@@ -27,7 +27,7 @@ Written 2026-11-09 for the owner (presidentkoopa), after "we will need a real he
 Research by reading only: no engine or rig runs were made for this paper (owner's rule for this batch). Every engine claim
 cites the QuestZDoom 17.3 source (tag `qzd17.3` of github.com/emawind84/gzdoom, the tag the engine survey uses:
 rsq_questenginesurvey/surveys/_BASELINE_FACTS.md:3). Brutal Doom claims cite files inside `brutal22test6.pk3`.
-**Nothing here is shown working. All of it is "code read", not "rig shown", and none of it is headset-confirmed.**
+**Nothing here is shown working. All of it is "code read", not "rig shown".**
 
 ## Summary (read this if nothing else)
 
@@ -415,7 +415,7 @@ line per blow:
 | 10 | CH set (default) imp, scope 2 | stamp + Score `+head`; no BD gore (CH has none); no script errors |
 | 11 | RSQ Melee punch to a zombie's head | blood computes and stamps first, damage event reads the stamp: one verdict |
 
-Then the owner's headset, labelled "rig only, not headset-confirmed" until he says otherwise.
+Then the owner's headset.
 
 ---
 

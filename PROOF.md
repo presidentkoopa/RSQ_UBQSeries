@@ -3,7 +3,7 @@
 Every row below is the SAME scripted scenario run twice on the real QuestZDoom 17.3 engine (the Linux test rig,
 tools/rig): once with the RELEASE pk3s (branch main, the shipped files) and once with the FIX (branch
 bugfix/code-read). A bug counts as proven only when the release shows it with a number and the fix doesn't. **Rig
-only, not headset-confirmed.** Full tables, scripts and logs: [design/code_read_2026-12-12/proof/](design/code_read_2026-12-12/proof/).
+only.** Full tables, scripts and logs: [design/code_read_2026-12-12/proof/](design/code_read_2026-12-12/proof/).
 
 ## Stairs: nothing leaves your hand
 

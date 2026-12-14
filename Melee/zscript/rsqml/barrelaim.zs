@@ -41,7 +41,7 @@
 // NETPLAY (QuestZDoom has none; nothing here makes it worse): the carrying hand's aim is the camera player's, sent as
 // rsqml_baim (hand, yaw x 100, pitch x 100) while it carries a barrel; the trigger as rsqml_bthrow; everything decided
 // in play from those.
-// Code only (2026-12-12): not compiled here, not run, not headset-confirmed. Test lines in the hand-back.
+// Code only (2026-12-12): not compiled here, not run. Test lines in the hand-back.
 class RSQML_BarrelAim : StaticEventHandler
 {
 	enum ESlot { S_MAIN, S_OFF, S_GAZE, SLOTS }

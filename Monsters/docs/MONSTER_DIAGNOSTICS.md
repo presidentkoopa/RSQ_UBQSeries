@@ -21,7 +21,7 @@ Since the menu was built (11-16, `MENU_PROPOSAL.md`) it covers **any of the 17 f
 (God Mode, World Tier and the Aimed Monster rows sit on the same page; `MENU_PROPOSAL.md`.)
 
 Before 11-16 only God Mode worked: the other rows sent netevents nothing in the pack answered, and the hostile setting
-was read by nothing. Rig only, not headset-confirmed: the Chaingunner's fourteen (run `asm_gate2`) and the Imp's
+was read by nothing: the Chaingunner's fourteen (run `asm_gate2`) and the Imp's
 (run `asm2_gate`, Family Imp) spawned, listed live by DIAG and removed; the rows' labels for Chaingunner, Demon (X0001
 greyed) and Imp in `rig_2026-11-16_menu/`.
 

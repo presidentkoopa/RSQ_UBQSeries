@@ -1,4 +1,4 @@
-# vr_mb_rewards (rig only, not headset-confirmed; qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
+# vr_mb_rewards (qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
 RSQ Gun Bonsai VR: stock upgrades: Silvergun (8 pruned)
 CASE_rewards_on
 RSQ KR t39: Zombieman (20 hp) burst into 0 bits of 2 rolled: 0 health, 0 armour, 0 ammo

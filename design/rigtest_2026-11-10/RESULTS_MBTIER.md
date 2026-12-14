@@ -1,6 +1,6 @@
 # RESULTS_MBTIER (2026-11-11): the Miniboss colour bonus from Gun Bonsai VR, and Smoker across a level change
 
-Everything below is **rig only, not headset-confirmed**. The owner's load order from `run.sh` (doom2 > brutal22test6 >
+Everything below is **rig only, **. The owner's load order from `run.sh` (doom2 > brutal22test6 >
 BD_VoxelPack > BD22 VR 2.0.4f > LOB > Champions > GunBonsai 0.10.6 > every RSQ pk3, rebuilt from this change) plus a
 test-only probe (`evidence/MB_TIER_probe/`: sets the Gun Bonsai VR player level and each hand's weapon record level
 directly, reads both hands through RSQGB_Service as Miniboss does, lists each Bossfight monster with RSQ Monsters' own
@@ -76,7 +76,7 @@ Two RSQ Monsters fixes found on the way (Monsters/zscript/monsters/RS_ScoreReado
   (TierOfName; also `class.tier` / `class.set`). **Code only, not shown** (the owner's "no rig test" order came while
   its rerun was going; that run was stopped after case A).
 
-Run MBT5 (rig only, not headset-confirmed; MAP01, RES 120, no frames; probe `evidence/MB_TIER2_probe` = MB_TIER_probe
+Run MBT5 (MAP01, RES 120, no frames; probe `evidence/MB_TIER2_probe` = MB_TIER_probe
 plus each scanned body's ladder number, strength step and EX flag; script `MB_TIER2_MBT5_script.txt`). The build had
 everything above except TierOfName and the "EX roll only for a colour this mod gave" condition. Start colours in every
 case: miniboss Green (step 2), thralls Common (1).

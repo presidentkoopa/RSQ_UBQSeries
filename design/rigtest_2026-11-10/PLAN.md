@@ -1,7 +1,7 @@
 # Batched rig test, 2026-11-10 (owner greenlit the batch 11-10 22:35: "Let's make sure RSQ UBSQ works")
 
 Load order: doom2 > brutal22test6 > BD_VoxelPack > BD22 VR 2.0.4f (one throw; built for this test) > LOB > Champions > GunBonsai > the RSQ pk3s.
-Every check ends in frames or a log of the behaviour itself. "Rig only, not headset-confirmed" for anything VR.
+Every check ends in frames or a log of the behaviour itself. "Rig only, " for anything VR.
 
 ## Melee (frames with the hand models visible: the owner has seen none of these)
 M1 punch -> tap trigger -> open hand, Ermac's hand and the FBX hand (frames of each pose)

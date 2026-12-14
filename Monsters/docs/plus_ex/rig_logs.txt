@@ -1,4 +1,4 @@
-RSQ Monsters: Colourful Hell Plus bosses on the rig, 2026-11-16. Rig only, not headset-confirmed.
+RSQ Monsters: Colourful Hell Plus bosses on the rig, 2026-11-16.
 Order: the owner's full order (rig/work/boss/boss_full.sh: doom2, TUD, LegenDoom 3.0, brutal22test6, BD22 VoxelPack,
 BD22 VR Reloaded 2.0.5a, XMVE x4, Legion of Bones, Champions, No More Hitscans, Universal Entropy, Spawn Adjuster,
 environmentals, MK Crits, RegenShield, ShotgunSpawner, Gun Bonsai), every RSQ pk3 of rig/work/gate_rel4 with this

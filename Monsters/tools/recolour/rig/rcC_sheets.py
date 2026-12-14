@@ -45,7 +45,7 @@ def twelve(frames, out, name, title, P, rows, sc=3):
     W, H = side + len(order) * (tw + 4), top + len(rows) * (th + 6) + 16
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     label(dr, (6, 4), '%s: as shipped, then the twelve colours, new per-part recolour art (art on), in good light (sector light 224).' % title)
-    label(dr, (6, 18), "rig only, not headset-confirmed. Owner's full order, -skill 6, 480x480 frames x%d; frame numbers under each tile." % sc, (170, 170, 170))
+    label(dr, (6, 18), "rig only. Owner's full order, -skill 6, 480x480 frames x%d; frame numbers under each tile." % sc, (170, 170, 170))
     for i, rung in enumerate(order):
         label(dr, (side + i * (tw + 4) + 4, top - 12), NAMES[rung])
     for r, ph in enumerate(rows):
@@ -64,7 +64,7 @@ def old_new(frames, out, title, P, rows, rung, sc=3):
     W, H = side + 3 * (tw + 6), top + len(rows) * (th + 6) + 16
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     label(dr, (6, 4), '%s, %s: as shipped | old: the live tint | new: per-part recolour art' % (title, NAMES[rung]))
-    label(dr, (6, 18), "rig only, not headset-confirmed. Owner's full order, -skill 6, sector light 224, x%d. Same pose, the art" % sc, (170, 170, 170))
+    label(dr, (6, 18), "rig only. Owner's full order, -skill 6, sector light 224, x%d. Same pose, the art" % sc, (170, 170, 170))
     label(dr, (6, 30), 'switched off (rsrc_on 0) and on again in one run.', (170, 170, 170))
     for c, h in enumerate(['as shipped', 'old: live tint', 'new: recolour art']):
         label(dr, (side + c * (tw + 6) + 4, top - 12), h)

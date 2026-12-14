@@ -1,5 +1,4 @@
-// RSQ Saber -- SHOW SABERS WITHOUT THE RIG (owner 11-04: "Give them a spot without the Rig"). Rig only, not
-// headset-confirmed.
+// RSQ Saber -- SHOW SABERS WITHOUT THE RIG (owner 11-04: "Give them a spot without the Rig").
 // With Show Sabers on (ubqs_show, each player's own) and RSQ Tactical Rig NOT loaded (no RSQTR_RigService), each saber you
 // own and do not hold hangs at the hip exactly where, and as, the Rig hangs it in its saber holsters: the main saber on
 // the main hand's side, the second saber (when Dual Sabers allows one) on the off hand's side; mirrored for a left-handed

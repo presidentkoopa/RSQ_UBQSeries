@@ -189,8 +189,8 @@ def status_board():
         f = 'pk3/RSQ_%s.pk3' % name; pt, pd = last(f); st, _ = last(folder, True)
         size = int(git('cat-file', '-s', '%s:%s' % (REV, f)) or 0)
         rows.append((key, 'RSQ_' + name, pd, size, st <= pt, 'up to date with its code' if st <= pt else 'code changed after this build'))
-    for setdir, ver, key, note in (('WoS_Reloaded', '1.0.1', 'wos_reloaded', 'rig suites passed 12-05; not headset-confirmed'),
-                                   ('GNRC_Reloaded', '0.9.3', 'gnrc_reloaded', 'rig suites passed 12-05; not headset-confirmed')):
+    for setdir, ver, key, note in (('WoS_Reloaded', '1.0.1', 'wos_reloaded', 'rig suites passed 12-05; '),
+                                   ('GNRC_Reloaded', '0.9.3', 'gnrc_reloaded', 'rig suites passed 12-05; ')):
         f = 'weaponsets/%s/%s_%s.pk3' % (setdir, setdir, ver); pt, pd = last(f); st, _ = last('weaponsets/' + setdir, True)
         size = int(git('cat-file', '-s', '%s:%s' % (REV, f)) or 0)
         rows.append((key, '%s %s' % (setdir, ver), pd, size, st <= pt, note))

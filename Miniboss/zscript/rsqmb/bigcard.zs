@@ -3,7 +3,7 @@
 // tyrant_arrival_v2_real.gif; owner 2026-11-23 07:5x: "Build as mockup"). EVERY Big Boss has its own card (owner
 // 2026-11-25: "all big bosses need an arrival card with their weak points like house of the dead"): all 18 of the pool
 // shown on the rig 2026-11-25 (name, kind, HP, its three weak points circled where the fight puts them; outputs
-// bigboss_cards_1/2.png). Rig only, not headset-confirmed.
+// bigboss_cards_1/2.png).
 //
 //   WHEN            a Big Boss fight arriving (bossfight.zs StartArrival, not a quiet retry): its landing waits
 //                   rsqmb_big_card_secs (3.3 s) longer, and the landing's slow motion and dark (SlowMo's slowest, Glow In The

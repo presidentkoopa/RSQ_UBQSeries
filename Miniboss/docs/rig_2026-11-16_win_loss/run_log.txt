@@ -1,5 +1,4 @@
-RSQ Miniboss, 2026-11-16: the fight's tiers from the world tier, the DOWN target in a fight, the win (life crate, tier +1), the loss (a Score life spent; leaving the map).
-Rig only, not headset-confirmed. QuestZDoom 17.3 rig, the owner's full order and saved settings (rig/work/monA/owner_base.ini), MAP01, -skill 6, notarget, god except for the probe's own hits. Probe: probe_zscript.txt (mbp_mode 1 / 2 / 3).
+RSQ Miniboss, 2026-11-16: the fight's tiers from the world tier, the DOWN target in a fight, the win (life crate, tier +1), the loss (a Score life spent; leaving the map). QuestZDoom 17.3 rig, the owner's full order and saved settings (rig/work/monA/owner_base.ini), MAP01, -skill 6, notarget, god except for the probe's own hits. Probe: probe_zscript.txt (mbp_mode 1 / 2 / 3).
 Banners answer 0: RSQ VisualRewards on main has no "banner" request yet (the other builder's).
 
 ===== run boss_mb1 (mbp_mode 1)

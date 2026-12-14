@@ -1447,8 +1447,7 @@ class RSQML_Gloves : StaticEventHandler
 	// ---- THE OWNER'S PUNCH SOUNDS (2026-11-16, design/MELEE_SOUNDS.md; SNDINFO.txt rsqml/jab1..swing) -----------------
 	// One baked file per hit. The jab: jab1 > jab2 > jab3 in turn (per player), each at a pitch drawn from 0.95 to 1.05 as
 	// it plays. A hook: the right hand's is hookr, the left's hookl (the hand you swung, read through vr_control_scheme: a
-	// left-handed player's main hand is the left). The uppercut: the kick's sound (owner 05:20). Rig only, not
-	// headset-confirmed.
+	// left-handed player's main hand is the left). The uppercut: the kick's sound (owner 05:20).
 	int jabNext[MAXPLAYERS];
 	static void HitSound(PlayerPawn pmo, int h, int kind)
 	{

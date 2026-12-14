@@ -2,7 +2,7 @@
 
 Written 2026-11-27 for the owner's review. **Nothing is built.** Every claim below is code-read from BD22's and XMVE's
 extracted source and the QuestZDoom 17.3 source (E:\DOOMWork\QZD17-engine), or was measured on the rig today. None of it
-is rig-shown or headset-confirmed yet.
+is rig-shown yet.
 
 Series guiding statement: **Doom Arcade VR.** Owner: BD22's "death and dismemberment is its best feature and its highest
 cost"; the replacement must be "just as brutal".

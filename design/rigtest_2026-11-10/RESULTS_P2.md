@@ -1,6 +1,6 @@
 # Rig group P2 (Hands and throws), 2026-11-10 night: results
 
-Rig only, not headset-confirmed. Linux QuestZDoom 17.3 rig, the owner's order (doom2 > brutal22test6 > BD_VoxelPack >
+Rig only. Linux QuestZDoom 17.3 rig, the owner's order (doom2 > brutal22test6 > BD_VoxelPack >
 BD22 VR 2.0.4f > LOB > Champions > GunBonsai > every RSQ pk3), plus TestRig/bossfight_rig/rig02.wad and the P2 probe (a
 copy of r10probe with `p2_*` readouts: evidence/P2_rig_scripts/p2probe_zscript.txt). Every launch: zero script errors
 from our packs (BD_VoxelPack's 4 voxeldef errors only), including after the two fixes below.

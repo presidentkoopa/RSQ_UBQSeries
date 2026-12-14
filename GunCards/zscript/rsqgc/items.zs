@@ -21,7 +21,7 @@
 // the hand and in the world. The five classes above keep the item card (OwnCard): it holds what only they have (a
 // count, a state, a short name), and its words stand clear of their own hand.
 // The item card: the saber, flare and flashlight cards shown on the rig 11-10 night (design/rigtest_2026-11-10/RESULTS_FIX.md 5),
-// rig only, not headset-confirmed; the other items code only.
+// rig only; the other items code only.
 
 class RSQGC_Items play
 {

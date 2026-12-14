@@ -1,5 +1,5 @@
 // RSQ Whip -- SHOW WHIP ON THE HIP (owner 11-04: "Give them a spot without the Rig"). The 11-03 build was shown on the test
-// rig (not headset-confirmed); the 11-10 change below is code only, not shown.
+// rig ; the 11-10 change below is code only, not shown.
 // With Show Whip on (rsqwp_show, each player's own), the whip, while you own it and it is in neither hand (nor being
 // raised), hangs coiled at the main hand's hip exactly where, and as, RSQ Tactical Rig hangs it in its whip holster.
 // It stands down only while THE RIG DRAWS IT (owner 11-10: "Close the smaller gaps"; until then it stood down whenever the

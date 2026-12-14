@@ -1,4 +1,4 @@
-// THE HOLSTER TIP: A GHOST HAND (report rec 6, "teach in context"; 11-08, rig only, not headset-confirmed).
+// THE HOLSTER TIP: A GHOST HAND (report rec 6, "teach in context"; 11-08).
 //
 // The first time you hold a gun with the Rig, a faint ghost of your hand shows how to holster it: once the main hand
 // has held a gun (RSQTR_Rig.HoldsGun) for HOLD_TICS, and while rsqtr_tip_holster is false (this machine's, archived:

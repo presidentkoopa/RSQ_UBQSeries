@@ -7,7 +7,7 @@ names**, so they cost **no sprite frames** under QuestZDoom 17.3's 65,535-frame 
 and XMVE series (2026-11-13 18:01). The first family is BD22's Imp (its body, deaths, crawlers, gibs, fatality and frozen
 death) in all twelve colours; the other families are being painted on this branch.
 
-**rig only, not headset-confirmed.** Nothing here has been seen in the owner's headset.
+**rig only.** Nothing here has been seen in the owner's headset.
 
 
 **Since 2026-11-13 (integration) this folder holds the ART and its tools only.** The code that draws it is RSQ Monsters'
@@ -72,7 +72,7 @@ leave its tile (Black's mid-fall tile, for one).
 <a name="the-imps-xmve-kinds-demon-spectre-lost-soul-cacodemon-pain-elemental-2026-11-13"></a><img src="../design/readme_art/heads/monsterrecolour/the-imps-xmve-kinds-demon-spectre-lost-soul-cacodemon-pain-e.gif" alt="The Imp's XMVE kinds, Demon, Spectre, Lost Soul, Cacodemon, Pain Elemental (2026-11-13)">
 
 Same method, palettes (`ramps.py`) and driver as the Imp. Each family file says what is body and what keeps its own.
-**rig only, not headset-confirmed.**
+**rig only.**
 
 | Family file | Classes (BD22 + XMVE) | Lumps |
 |---|---|---|
@@ -292,8 +292,8 @@ Rig probes: `Monsters/tools/recolour/rig/` (test only; `rcE_full.sh` + `rcEdemo/
 Every BD22 and XMVE class of the three tier families, with their last stands, crawlers, rolls, deaths, gibs,
 fatalities, frozen and burnt deaths: `families/zombieman.txt` (233 sprite names, 2,447 lumps), `shotgunner.txt`
 (152, 1,505), `chaingunner.txt` (89, 1,530). 5,482 lumps x 12 colours, painted per part as the Imp (no lump on the flat
-tint), 282 MB of PNGs. Which sprite names, and why, is written at the top of each family file. **rig only, not
-headset-confirmed.**
+tint), 282 MB of PNGs. Which sprite names, and why, is written at the top of each family file.
+
 
 What is the body, for men (the plainest reading; each choice is in its family file):
 - **The uniform and the skin.** Zombiemen: the khaki, olive and gold uniform (128-159) and the skin (48-79). SS: the
@@ -340,7 +340,7 @@ The art is more than one zip can hold (71,517 entries with the Imp): the rig loa
 
 <a name="hell-knight-baron-revenant-arch-vile-families-2026-11-13-same-method-as-the-imp"></a><img src="../design/readme_art/heads/monsterrecolour/hell-knight-baron-revenant-arch-vile-families-2026-11-13-sam.gif" alt="Hell Knight, Baron, Revenant, Arch-vile families (2026-11-13, same method as the Imp)">
 
-**rig only, not headset-confirmed.** Thirteen family files (`Monsters/tools/recolour/families/`), each one art set with
+**rig only.** Thirteen family files (`Monsters/tools/recolour/families/`), each one art set with
 its own shading statistics, baked with the Imp's palettes (`ramps.py`, unchanged):
 
 | File | Classes (tier family) | Lumps |
@@ -431,7 +431,7 @@ per row, the 13th as shipped); no script error from our packs (BD_VoxelPack's ow
 
 The owner (11-13): Brutal Doom's shared gore took the tier tint (on FireBlu the red guts turned blue); asked what it should
 do, he picked **"Paint it"**: art per colour that keeps its reds and colours only the flesh bits. `families/gore.txt`,
-40 sprite names, 330 lumps x 12 colours (3,960 PNGs, about 0.4 MB a colour). **rig only, not headset-confirmed.**
+40 sprite names, 330 lumps x 12 colours (3,960 PNGs, about 0.4 MB a colour). **rig only.**
 
 - **Which pieces.** The shared gore that RSQ Monsters' Carry colours today: found on the rig (run `rcG_census`: nine
   families, 13 each in FireBlu Red Gray Black White Green, each killed by another Brutal Doom damage type, every coloured
@@ -477,7 +477,7 @@ Seen on the rig, not this family's (for the owner / other families):
 
 <p align="center"><img src="../design/readme_art/mods/monsterrecolour_divider.png" alt=""></p>
 
-<a name="every-dying-body-2026-11-1314-the-dying-body-census-rig-only-not-headset-confirmed"></a><img src="../design/readme_art/heads/monsterrecolour/every-dying-body-2026-11-1314-the-dying-body-census-rig-only.gif" alt="Every dying body (2026-11-13/14, the dying-body census; rig only, not headset-confirmed)" height="44">
+<a name="every-dying-body-2026-11-1314-the-dying-body-census-rig-only-not-headset-confirmed"></a><img src="../design/readme_art/heads/monsterrecolour/every-dying-body-2026-11-1314-the-dying-body-census-rig-only.gif" alt="Every dying body (2026-11-13/14, the dying-body census)" height="44">
 
 The question: does every BD22 and XMVE body a tier-coloured monster turns into or spawns carry its colour? The census
 (`Monsters/tools/recolour/rig/rcf_census.py`, handler template `rcf_census_zs.tpl` -> `rcFcensus/`, class table

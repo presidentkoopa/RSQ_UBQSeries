@@ -1,5 +1,5 @@
 # NEW, +set LR_lowhealth 0 (LiveReverb's low-health DSP Water off, so its room reverb is what comes through while DOWN)
-# rig only, not headset-confirmed (needs ears): the rig has no sound; this is the order of the writes, not what is heard.
+# rig only: the rig has no sound; this is the order of the writes, not what is heard.
 
 == rv_new_lrlow0: /home/claude/rig/work/runs/rv_new_lrlow0/run.log
 DOWN from t156 to t399 (up at t400); tics counted: 569

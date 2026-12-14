@@ -5,7 +5,6 @@
 #   start (set, then the room loaded twice: a server / user cvar set from the console lands only after the next map load), and an old Beam Colour (12 Sky) under settings version 2 to show the move to the
 #   nearest of the six (FnF's Migrate runs at that map load). (Mod cvars cannot be put in the ini: the engine refuses them.)
 #   The room: mkmap.py's BONES (in bonesprobe/maps). Frames: QZ_RES 480, every 2nd frame, in $OUT/frames. Log: $OUT/log.
-#   Rig only, not headset-confirmed.
 set -u
 R=$(cd "$(dirname "$0")/../../.." && pwd); B=/home/claude/rs_brutal22weaponsq/pk3; P=$R/pk3
 OUT=${OUT:-/tmp/bones_batch}; rm -rf $OUT; mkdir -p $OUT/frames

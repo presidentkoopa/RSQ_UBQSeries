@@ -1,4 +1,4 @@
-# The Boss kiosk and gold: rig evidence, 2026-11-16 (rig only, not headset-confirmed)
+# The Boss kiosk and gold: rig evidence, 2026-11-16 
 # The owner's full order (doom2 -> LegenDoom -> brutal22test6 -> BD_VoxelPack -> BD22 VR Reloaded 2.0.4y -> XMVE ... -> every RSQ pk3),
 # his portable ini, the QZD 17.3 Linux rig with its faked OpenXR headset and controllers (qz_rhand / qz_rtrigger).
 # Probe: Miniboss/tools/rigtest/kioskprobe (TEST ONLY). Script errors from our packs: none (only BD_VoxelPack's own voxeldef lines).

@@ -9,10 +9,10 @@ about DOWN stays (one kill owed, the clock, the bonus monsters, the tiers). The 
 DOWNs since the Score life count last changed (a life earned or spent); a new map does not reset it (it never did);
 without Score nothing does. A life earned during a DOWN (its kills) is held and not spent under the DOWN; it catches
 the DOWN's failure (the old fail-with-a-life path). Score's "DOWN comes first" guard stays only for that case. Built in
-SlowMo/zscript/rsqsm/down.zs (Armed, PlayerHit, WatchLives). Rig only, not headset-confirmed (run `aon2`, evidence in
+SlowMo/zscript/rsqsm/down.zs (Armed, PlayerHit, WatchLives). (run `aon2`, evidence in
 SlowMo/docs/rig_2026-11-15_down_all_or_nothing/).
 
-Status (2026-11-07): v3 below is what is built (RSQ SlowMo's DOWN; rig only, not headset-confirmed). Later sections
+Status (2026-11-07): v3 below is what is built (RSQ SlowMo's DOWN). Later sections
 win: v3 drops v2's crate step, RAGE, Scar, Cooldown, Score's Revive award and the headline.
 
 Replaces v1 (3 kills to get up, kill-drop medkits). Built v1 code (commit a2ba3cde) is reworked into this.
@@ -248,7 +248,7 @@ and goes to him; no more readings)
 - Icon mode: drop the round slot icon at the left of each line; each line is "TARGET:" + its icon only (owner 11:1x).
 - The monster that downed you, if already on the map and not a champion: with Champions loaded it is swapped for a
   real Champion copy of it (it vanishes in teleport fog, the champion copy appears where it stood) (owner 11:1x).
-- As built (11-07, rig only, not headset-confirmed): Icon lines draw no slot; the killer in his fight, not a champion,
+- As built (11-07): Icon lines draw no slot; the killer in his fight, not a champion,
   with Champions loaded: gone in teleport fog the tic after the hit, a copy rolled on by Champions (hidden candidates)
   appears on its spot as the target (rig: plain SkullZombie -> Bronze champion, 0 units from where it stood). Its map tid
   and special go to the copy; with a Score life after a failed DOWN it counts as the map's own (loses its mark, stays).

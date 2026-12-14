@@ -369,7 +369,7 @@ Model RSQTR_NadeShow
 	FrameIndex RTGN A 0 2
 }
 
-// THE HOLSTER TIP'S GHOST HAND (ghost.zs RSQTR_GhostHand; 11-08, rig only, not headset-confirmed). A carrier only, as
+// THE HOLSTER TIP'S GHOST HAND (ghost.zs RSQTR_GhostHand; 11-08). A carrier only, as
 // RSQTR_NadeShow: the wire sphere with the invisible skin; the ghost swaps in Brutal Doom VR's FBX hand by path
 // (models/rsq/fbx/fbx_oh_free_R.md3, fbx_hand.png) with A_ChangeModel. Frame 1: the fist BD's own RSQ_GunSide RQGF draws.
 // Scale and Offset are BD's hand block's (RSQTRLAY: -1 1 1 / 0 -24 -10), the numbers RSQTR_GhostHand.Pose solves with.

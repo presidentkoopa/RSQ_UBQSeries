@@ -55,7 +55,7 @@ player, his health. It runs a build-up → peak → relax cycle:
   intensity is already high, and it brings the fight in faster when the player has been coasting.
 - **Relax:** after a fight, the director gives a short relax window: fewer new spawns, and monsters less aggressive.
 
-**Built (rig only, not headset-confirmed, 2026-11-23; Miniboss/zscript/rsqmb/rank.zs).** Owner's answers 05:0x: Rank
+**Built (2026-11-23; Miniboss/zscript/rsqmb/rank.zs).** Owner's answers 05:0x: Rank
 **leans, not locks** the Boss's type; **meter + call, the director times it**. Rank (rsqmb_rank, 0-100, saved like the World
 Tier) writes RSQ Monsters' World Tier, one colour per 8 points with 1 point of hysteresis, so every reader of the World Tier
 follows unchanged; a colour change waits for a fight to end. Rises: a kill 0.05 (+0.03 a chain step, 6 at most), 10 s of

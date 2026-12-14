@@ -23,7 +23,7 @@
 //   NOT ON A CHAIN  (a hub that only loops, a map no LevelInfo knows): rank.zs MapStep falls back to the old name rules.
 // The store is a Service (the one kind of script object the engine keeps for the whole session in every scope, as
 // RSQMB_CvKeep); its class name contains no service name anything in the load order asks for.
-// Rig: l5_chain (doom2.wad, a 5-map custom set with a secret map, a 2-episode ExMy set). Not headset-confirmed.
+// Rig: l5_chain (doom2.wad, a 5-map custom set with a secret map, a 2-episode ExMy set).
 // ============================================================================
 
 class RSQMB_MapOrder : Service

@@ -35,7 +35,7 @@ def closeup(new, picks, out, title, sc=3):
     W, H = side + len(order) * (tw + 4), top + len(PHASES) * (th + 6) + 18
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     dr.text((6, 4), '%s: as shipped and the twelve colours, new per-part recolour art, sector light 224.' % title, fill=(235, 235, 235))
-    dr.text((6, 18), "rig only, not headset-confirmed. Owner's full order, -skill 6, 480x480 frames x%d. Frame numbers per row in the corner." % sc, fill=(170, 170, 170))
+    dr.text((6, 18), "rig only. Owner's full order, -skill 6, 480x480 frames x%d. Frame numbers per row in the corner." % sc, fill=(170, 170, 170))
     for i, rung in enumerate(order): dr.text((side + i * (tw + 4) + 4, top - 12), NAMES[rung], fill=(235, 235, 235))
     for r, ph in enumerate(PHASES):
         y = top + r * (th + 6)
@@ -53,7 +53,7 @@ def per_colour(new, old, pn, po, out, title, rung, sc=3):
     W, H = side + 3 * (tw + 6), top + len(PHASES) * (th + 6) + 16
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     dr.text((6, 4), '%s, %s: as shipped | old: the live tint | new: recolour art' % (title, NAMES[rung]), fill=(235, 235, 235))
-    dr.text((6, 18), "rig only, not headset-confirmed. Owner's full order, -skill 6, light 224, x%d" % sc, fill=(170, 170, 170))
+    dr.text((6, 18), "rig only. Owner's full order, -skill 6, light 224, x%d" % sc, fill=(170, 170, 170))
     for c, h in enumerate(['as shipped', 'old: live tint', 'new: recolour art']): dr.text((side + c * (tw + 6) + 4, top - 12), h, fill=(235, 235, 235))
     for r, ph in enumerate(PHASES):
         y = top + r * (th + 6)

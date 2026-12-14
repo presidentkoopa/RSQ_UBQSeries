@@ -1,4 +1,4 @@
-Torso Follows Room Turns, hands anywhere but a holster or a reach (owner 11-05 00:57). Rig only, not headset-confirmed.
+Torso Follows Room Turns, hands anywhere but a holster or a reach (owner 11-05 00:57).
 One run: trt_run.sh trany_rmany2 rmany 420, FPS 90, RSQ_TacticalRig + RSQ_ShieldSaw (this commit's pk3s), doom2 MAP01. Script errors 0, VM aborts 0.
 room_check.py (shield columns cut; mid = each hand at the segment's middle tic: from the neck m / off the look deg / from the eyes m / not reaching):
 TRT_ANY_POSE_LOWERED         pawn    +0.00 trk    +0.00 | rig    +0.00 (most   0.00, ends   +0.00 vs head) | room turns 0, count max 0 | mid: main 0.262 -67.6 -0.780 1 off 0.262 +67.6 -0.780 1 | hover -1/-1 1/0

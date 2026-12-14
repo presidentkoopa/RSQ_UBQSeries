@@ -216,7 +216,7 @@ All optional. Each is found by name at run time; without it nothing happens and 
 <a name="status"></a><img src="../../design/readme_art/heads/gnrc_reloaded/status.gif" alt="Status" height="44">
 
 Version 0.9.3, built 2026-12-05. `tools/suite.py` and `tools/suite09.py` passed on the QuestZDoom 17.3 Linux rig
-(`HANDOFF.md`). **Rig only: not headset-confirmed.** Sounds were checked in the engine's sound log, not heard. Open
+(`HANDOFF.md`). **Rig only.** Sounds were checked in the engine's sound log, not heard. Open
 items are in [`../NEXT.md`](../NEXT.md).
 
 Build it yourself: `python3 tools/gen_gnrc.py`, `python3 tools/build.py`, `python3 tools/compile_check.py out/tree`,

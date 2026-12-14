@@ -1,7 +1,7 @@
 # Rig batch R1 (2026-11-11, after the owner lifted the no-rig order at 15:35)
 
 Load order: doom2 > brutal22test6 > BD_VoxelPack > BD22 VR 2.0.4g > LOB > Champions > Gun Bonsai 0.10.6 > the RSQ pk3s
-(pk3/ rebuilt 15:34-15:36 from HEAD 2c002e4a). All results are **rig only, not headset-confirmed**.
+(pk3/ rebuilt 15:34-15:36 from HEAD 2c002e4a). All results are **rig only, **.
 
 ## Launch 1: HUD11A (`/home/claude/scratch/rig1110/HUD11A`, + HUD11_probe.pk3), RES 480, EVERY 4
 

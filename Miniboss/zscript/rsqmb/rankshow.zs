@@ -12,7 +12,7 @@
 //                      front of the player, low (RSQ VisualRewards' "worldword", by name, its label key: drawn whatever
 //                      Reward Words says), and a toast "RANK UP: CYAN" / "RANK DOWN: PURPLE" (its "toast"). Without
 //                      VisualRewards: the HUD line's flash only.
-// Rig only (l5_after), not headset-confirmed.
+// Rig only (l5_after).
 // ============================================================================
 
 extend class RSQMB_Handler

@@ -4,7 +4,7 @@ Owner's decision (11-10) on P4's L5 finding (the readout's value was right, 341 
 glyphs"**. The canvas readout (RSLRANGE) is gone; each character is now a billboard glyph actor (picnum, AddShaded in
 the dot's colour, two layers deep), the way RSQ Score's wrist digits and the Saber's training-remote panel do it.
 
-**Rig only, not headset-confirmed.** One map load (launch E: MAP01, the owner's order from `run.sh` + a readout probe,
+**Rig only.** One map load (launch E: MAP01, the owner's order from `run.sh` + a readout probe,
 1440 px an eye), BD22's pistol, the beam pitched 29 degrees up into the ceiling as in P4's L5 (`qz_rhand "0.20 1.40
 -0.35 60 -25 0"`), then level onto a wall. No script error from our packs (the four errors in every launch are
 BD_VoxelPack's VOXELDEF).

@@ -1,4 +1,4 @@
-# TEST ONLY. The turn probe (trt_battery.sh + trt_check.py), qzd17.3 rig, doom2 MAP01, 11-03. Rig only, not headset-confirmed.
+# TEST ONLY. The turn probe (trt_battery.sh + trt_check.py), qzd17.3 rig, doom2 MAP01, 11-03.
 # Per segment: the tracking space's turn (pawn less headset yaw), the TacticalRig body's and the ShieldSaw shield's turn.
 # SNAP rows: the pawn's one-tic step and the body / shield turn over that tic and the 5 after (6 for the synced shield).
 # ROOM rows: how far the body trails the hands during a real turn, and how soon after they stop it is within 1.5 deg.

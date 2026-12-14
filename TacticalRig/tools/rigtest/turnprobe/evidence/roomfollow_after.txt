@@ -1,4 +1,4 @@
-# TEST ONLY. Torso Follows Room Turns (rsqtr_body_room, on; the owner 11-03 19:31, smart catch-up). qzd17.3 rig, doom2 MAP01, 90 fps. Rig only, not headset-confirmed.
+# TEST ONLY. Torso Follows Room Turns (rsqtr_body_room, on; the owner 11-03 19:31, smart catch-up). qzd17.3 rig, doom2 MAP01, 90 fps.
 # gen_room_script.py + room_check.py. Per segment: pawn (head in the world) and tracking-space turn; TacticalRig body (rig) and RSQ ShieldSaw's synced body (shield, on the rig's body service): turn, most strayed, end vs head;
 # room-follow turns, longest head-held count (52 tics = 1.5 s fires it), when the ease started and landed after the head stopped; each hand at the segment's middle tic: from the neck along the floor m, off the look deg, from the eyes m, in front 1/0; holsters the hands were in (main/off, -1 none).
 # pk3s: the new RSQ_TacticalRig.pk3 + RSQ_ShieldSaw.pk3 at HEAD (ba219cfc1).

@@ -1,6 +1,6 @@
 # Rig 2026-11-10, group P1 (Melee): M1-M9, N6
 
-Rig only, not headset-confirmed. Linux QuestZDoom 17.3 rig, the owner's order **without RSQ_GunBonsaiVR** (`run_nogbvr.sh`:
+Rig only. Linux QuestZDoom 17.3 rig, the owner's order **without RSQ_GunBonsaiVR** (`run_nogbvr.sh`:
 with Gun Bonsai VR the moves are upgrades that must be learned first; without it each Melee row plays its move at level 1),
 plus a P1 copy of the r10 probe (`evidence/P1_generators/p1probe_zscript.txt`). Eight launches, A to H (scripts, logs and
 generators in `evidence/P1_*`). Every launch: zero script errors from our packs (BD_VoxelPack's 4 voxeldef errors only).

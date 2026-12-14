@@ -23,7 +23,7 @@ The Training Room is now the **Tutorial**, reworked from the owner's first play.
 ## 2026-12-12: the code read
 
 Every mod and the weapon sets read end to end; about 140 bugs fixed, one commit per mod. The whole list, the reasons and
-what is still open: [BUGS.md](BUGS.md). Rig only, not headset-confirmed. The ones you will notice:
+what is still open: [BUGS.md](BUGS.md). The ones you will notice:
 
 - Nothing thrown leaves your hand on stairs any more (the ShieldSaw, the saber, grenades, flares, Distance Grab).
 - RSQ Tactical Rig hangs from your real eyes: holsters at your shoulders and hips on a default install (it sat 17-30

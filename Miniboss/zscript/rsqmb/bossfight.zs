@@ -47,7 +47,6 @@
 //              this mod's service "bossfight" / "tier" / "wasboss"), RSQ VisualRewards' boss bits (it counts as a boss),
 //              Champions' own bundle and RSQ Tactical Rig's one cigarette ("wasboss"). This mod's own gun / power-up
 //              drop was cut 2026-11-12 (design/MINIBOSS_CLEANUP_AUDIT.md 3.3).
-// Rig only, not headset-confirmed.
 // ============================================================================
 
 // ON THE PLAYER: the meter.
@@ -490,7 +489,7 @@ extend class RSQMB_Handler
 	// card while the pose is held (or lingers) calls the fight in with no rules (CallIn's card call), Use on the grey card
 	// does nothing. Gun Cards asks "fightcard.up" (service.zs): true while this card is shown with its face to your eyes.
 	// The off hand with no weapon to own the layers (Gun Cards draws no watch card there): the old world quad (WcQuad).
-	// Code only, not run (owner's call, 2026-11-17: no rig checks); not headset-confirmed.
+	// Code only, not run (owner's call, 2026-11-17: no rig checks).
 	transient bool wcUp;          // the card is shown this tic (Gun Cards' "fightcard.up")
 	transient int wcTill;         // the pose's linger: shown until this tic
 	const WC_LINGER = 70;         // as Gun Cards' rsqgc_linger (70 since 2026-11-27, owner: "It stays 2 s after")
@@ -502,7 +501,7 @@ extend class RSQMB_Handler
 	// so the card can still be called up.
 	// GONE 2026-11-27: InsidePose / InsideCheck (the watch check's box, pitch limit, stillness and 6 tic hold with the
 	// roll the other way).
-	// Code only, not run; not headset-confirmed.
+	// Code only, not run.
 	bool PulseCheck(PlayerPawn p)
 	{
 		let it = RSQMB_Lookup.Find("RSQGC_GCopyService");

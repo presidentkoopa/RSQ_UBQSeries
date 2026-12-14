@@ -13,7 +13,7 @@
 // RealTime), and this is one. The launch asks RSQ SlowMo for a game slow of up to SLOW_MS ("start.barrel", its own
 // switch: Barrel Launch Slow-Mo, rsqml_barrel_slowmo, on) and ends it when the barrel goes off ("stop").
 // RSQ Distance Grab's Barrel Lock-On, when it holds a lock, still takes an uppercut's barrel to the lock as before.
-// Code and one rig run (design/HANDOFF_SESSION_2026-11-12.md); not headset-confirmed.
+// Code and one rig run (design/HANDOFF_SESSION_2026-11-12.md).
 // 2026-11-27 (owner: "throwing barrels is still all wrong ... can triggers do targeting for barrel throwing or barrel
 // punching"): THE TARGET IS THE ONE THE TRIGGER PAINTED, no longer the nearest monster. While the hand that launches it
 // is held as a fist (or holds the gun) with its fire held, the monster nearest that hand's aim line is painted

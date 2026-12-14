@@ -766,7 +766,7 @@ class RSQSM_Clock : EventHandler
 	}
 
 	// ---- GRAPPLE 2.0'S DOORS (design/PLANNED_PROJECTS.md "Grapple 2.0", owner 2026-11-12 / 11-13; RSQSM_Service "g2.*") --------
-	// Grapple 2.0 asks by name; nothing links. Rig only, not headset-confirmed.
+	// Grapple 2.0 asks by name; nothing links.
 	//   G2Slow     the kick-chain's slow motion (1.5, 1.2, 0.9 ... s, each link asking again): a GAME slow (the world bar and
 	//              the reason line under it, Adrenaline on or off) at the World Speed slider's speed, under the Triggers page's
 	//              Other / Unknown Mods switch, with NO shared cooldown (it neither waits one out nor starts one, or the
@@ -1002,7 +1002,7 @@ class RSQSM_Clock : EventHandler
 	// and the engine fly them (friction on the take-off tic, gravity from the next, the engine's cap of 30 a tic on each
 	// axis). Worked out from the code (flat ground, stick centred, defaults): 69 tics in the air and 355.3 units at 1, 103
 	// tics at 1.5, 208 at 3 (the 6 s end is 210), every one landing at 355.3. Exact to a unit while Leap >= Burst and
-	// Leap + Burst <= 33. Code only: not compiled here, not run on the rig, not headset-confirmed.
+	// Leap + Burst <= 33. Code only: not compiled here, not run on the rig.
 	double DiveAir() { return clamp(Cv("rsqsm_dodge_air", 1.5), 1.0, 3.0); }
 	const DIVE_MAXMOVE = 30.0;
 	// one dive from its leap tic over flat ground at Air Time m: the clock easing from s toward d, Hang dr, the leap tic's
@@ -1126,7 +1126,7 @@ class RSQSM_Clock : EventHandler
 			// distance with more oomph at the start"): a faster leap (16 units a tic, was 12), LIFT on top of the jump for a
 			// higher, longer arc (Dive Lift, rsqsm_dodge_lift, 3: about 22 tics in the air where the jump alone gave 16),
 			// and a BURST at the start that bleeds off over BURST_TICS (Dive Burst, rsqsm_dodge_burst, 8). About 10 m where
-			// it was 5.5. Code only: loads, not run on the rig, not headset-confirmed.
+			// it was 5.5. Code only: loads, not run on the rig.
 			double leap = clamp(Cv("rsqsm_dodge_leap", 16), 0.0, 40.0);
 			double burst = clamp(Cv("rsqsm_dodge_burst", 8), 0.0, 30.0);
 			pmo.vel.xy += dir * (leap + burst);
@@ -1889,7 +1889,7 @@ class RSQSM_Clock : EventHandler
 	//
 	// EACH HAND, AND HOW LONG (owner 2026-11-09 17:24: "slomo needs context options for player reloading, single weapon or
 	// both, either say that reloading triggers a flat X tics of slomo, or, reload slomo is indefinite until reload is
-	// complete (or both?)"; rig only, not headset-confirmed). Both hands are watched the same way: the main hand's weapon
+	// complete (or both?)"). Both hands are watched the same way: the main hand's weapon
 	// (PSP_WEAPON) and the off hand's (PSP_OFFHANDWEAPON: Brutal Doom 22 VR Reloaded's dual wield, whose off gun reloads by
 	// its flick into the gun's own Reload). A hand is RELOADING while its weapon plays its reload (Reload, BD22 VR Reloaded's RSR_Stock,
 	// FinishReloading), waits for a hand reload (RSR_Wait: the off hand fetching a magazine; RSB_Wait: a break-open gun held

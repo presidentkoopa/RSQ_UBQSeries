@@ -1,4 +1,4 @@
-RSQ Miniboss: the Big Boss (bigboss.zs, design/BIG_BOSS.md), 2026-11-16. Rig only, not headset-confirmed.
+RSQ Miniboss: the Big Boss (bigboss.zs, design/BIG_BOSS.md), 2026-11-16.
 QuestZDoom 17.3 rig, boss/boss_full.sh: the owner's full order and saved ini (rig/work/monA/owner_base.ini), MAP01, -skill 6, +set rsqtr_eye_m 1.6,
 sv_cheats 1, screenblocks 11 (the rig's default 12 draws no HUD), 1024 px frames; P = rig/work/gate_rel4 (hard links) with this RSQ_Miniboss.pk3 and
 RSQ_VisualRewards.pk3; BDVR = BD22_VR-Reloaded_2.0.5a.pk3. Probe: Miniboss/tools/rigtest/bigbossprobe (bbp_mode 1 / 2 / 3); god, notarget.

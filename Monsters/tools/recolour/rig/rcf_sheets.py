@@ -79,7 +79,7 @@ def sheet_12(tiles, cls, top, bot, out, title, sc=2):
     W = side + 13 * (tw + 4); H = head + len(POSES) * (th + 6) + 18
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     lab(dr, (6, 4), '%s: as shipped and the twelve colours, new per-part recolour art, sector light 224' % title)
-    lab(dr, (6, 18), "rig only, not headset-confirmed. Owner's full order, -skill 6, rig01, 260 units, 480x480 frames x%d" % sc, (170, 170, 170))
+    lab(dr, (6, 18), "rig only. Owner's full order, -skill 6, rig01, 260 units, 480x480 frames x%d" % sc, (170, 170, 170))
     for r in range(1, 14): lab(dr, (side + (r - 1) * (tw + 4) + 3, head - 12), NAMES[r - 1])
     for pi, pose in enumerate(POSES):
         y = head + pi * (th + 6); lab(dr, (6, y + th // 2 - 6), pose)
@@ -97,7 +97,7 @@ def sheet_cmp(tiles, cls, rung, top, bot, out, title, sc=3):
     W = side + 3 * (tw + 6); H = head + len(POSES) * (th + 6) + 18
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     lab(dr, (6, 4), '%s, %s: as shipped | old: live tint | new: recolour art (the same frozen pose, rsq_mon_art 0 / 1)' % (title, NAMES[rung - 1]))
-    lab(dr, (6, 18), "rig only, not headset-confirmed. Owner's full order, -skill 6, rig01, sector light 224, x%d" % sc, (170, 170, 170))
+    lab(dr, (6, 18), "rig only. Owner's full order, -skill 6, rig01, sector light 224, x%d" % sc, (170, 170, 170))
     for c, h in enumerate(['as shipped', 'old: live tint', 'new: art']): lab(dr, (side + c * (tw + 6) + 3, head - 12), h)
     for pi, pose in enumerate(POSES):
         y = head + pi * (th + 6); lab(dr, (6, y + th // 2 - 6), pose)

@@ -1,4 +1,4 @@
-# proof/body: RSQ Tactical Rig height, RSQ FnF flashlight lag (rig only, not headset-confirmed)
+# proof/body: RSQ Tactical Rig height, RSQ FnF flashlight lag 
 
 The scenario is the same for OLD (/home/claude/proof/old) and NEW (/home/claude/proof/new). It ran on the real QuestZDoom 17.3
 rig, on a wide flat UDMF map (wide.wad: tools/mkflat.py, the stairs kit's flat map widened to 2400 units), with

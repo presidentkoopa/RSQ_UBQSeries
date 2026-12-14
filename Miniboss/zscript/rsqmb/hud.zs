@@ -19,7 +19,7 @@
 // fills, when full, and full and waiting with its line. While a Bossfight runs the miniboss bar is drawn instead, where Be
 // Quick or Be Dead is (bossbar.zs; the old HUD stack under Score was cut 2026-11-12).
 // VR: every piece is a quad cropped from the SOURCE (DTA_SrcX / DTA_SrcY) or a thick line: no clip rectangle and no
-// Screen.Dim (neither shows on the projected HUD in VR). Rig only, not headset-confirmed.
+// Screen.Dim (neither shows on the projected HUD in VR).
 // ============================================================================
 
 extend class RSQMB_Handler

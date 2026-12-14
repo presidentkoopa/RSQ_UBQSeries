@@ -1,4 +1,4 @@
-# WoS_Reloaded 0.8, 2026-11-16: rig logs (QZD 17.3 Linux rig, rig only, not headset-confirmed)
+# WoS_Reloaded 0.8, 2026-11-16: rig logs (QZD 17.3 Linux rig)
 # probe lines: WFX/WATCH/SPIN/BTN = this lane's rig-only probe; STATE/AMMO/DMG/PROBE = the suite's probe
 
 ## 1. Chaingun spots (doom2 + WoS alone): 20 Chaingun placed, 20 Chaingunners killed

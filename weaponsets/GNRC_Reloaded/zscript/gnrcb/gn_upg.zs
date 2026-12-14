@@ -109,7 +109,7 @@ class GNRCB_GN_Service : Service
 		// A_Explode). CREDIT: the player intArg names; with intArg 0, the actor itself if it is a player's pawn, else its
 		// `target` if that is a player's pawn (a spiked monster's target is the player it is after), else nobody. "safe":
 		// the blast spares the credited player (a barrel's own blast hurts whoever set it off). Answers 1 gone off, 0 not
-		// (no actor, or the Barrels row is off). From synced play code only. Rig only, not headset-confirmed.
+		// (no actor, or the Barrels row is off). From synced play code only.
 		if (request == "g2.neon") return 0;	// the weapon sets: no series barrels here
 		if (request == "cooked")
 		{

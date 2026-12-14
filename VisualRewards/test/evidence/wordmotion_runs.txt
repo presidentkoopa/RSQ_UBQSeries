@@ -1,4 +1,4 @@
-RSQ VisualRewards: the words' SOTN entrance (rsqvr/words.zs), 2026-11-16 -- RIG ONLY, NOT HEADSET-CONFIRMED
+RSQ VisualRewards: the words' SOTN entrance (rsqvr/words.zs), 2026-11-16
 QZD 17.3 rig, /home/claude/rig/work/boss/boss_full.sh (the owner's full order: doom2, TUD wad, LegenDoom 3.0, brutal22test6,
 BD_VoxelPack, BD22 VR-Reloaded 2.0.4z, XMVE x4, Enemies x5, Environmental x9, Gameplay x4, every RSQ pk3 of gate_rel3 with this
 lane's RSQ_VisualRewards.pk3), his ini, skill 6, MAP01, sv_cheats 1, rsqtr_eye_m 1.6, flock /home/claude/rig.lock, 'wait 10' before quit.

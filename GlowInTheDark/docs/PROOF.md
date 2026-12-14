@@ -1,6 +1,6 @@
 # RSQ Glow In The Dark: what was shown on the rig (2026-11-03)
 
-Rig only (QuestZDoom 17.3 rig, simulated headset, software GL), **not headset-confirmed**. doom2.wad unless said.
+Rig only (QuestZDoom 17.3 rig, simulated headset, software GL). doom2.wad unless said.
 Scripts: `tools/rigtest/` (batch_port.sh, batch_final.sh, errcheck.sh, grids.sh; test-only, never shipped).
 Console test triggers (in the mod, for the rig and for trying reactions alone): `netevent rsqgd_test_mb 1|0`,
 `rsqgd_test_wave`, `rsqgd_test_combo N`, `rsqgd_test_slowmo P`, `rsqgd_test_flare`, `rsqgd_test_reroll`.

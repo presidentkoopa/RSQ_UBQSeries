@@ -6,7 +6,7 @@ Cactus' Colourful Hell 1.04) adds new boss bodies. They are ported here as ZScri
 ported). Code: `zscript/monsters/plus/` (header: `RS_PlusEX.zs`). Tools: `tools/plus_ex/` (the DECORATE -> ZScript
 converter, the hand edits, the rig probes).
 
-**Everything below is rig only, not headset-confirmed.**
+**Everything below is rig only.**
 
 ## The bodies
 
@@ -49,7 +49,7 @@ Type choices (console settings for now; RSQ Monsters' menu was just rebuilt, so 
 (default, unchanged) / 2 = Old; `rs_chp_whitemind` 1 = 1.04's Heavily Armed Spidey (default, owner 11-16: the White
 Mastermind roll is unchanged) / 2 = Everlasting / 3 = either, half and half.
 
-**On the colour ladder (2026-11-17, owner-approved; rig only, not headset-confirmed).** The bodies not named *EX were on no
+**On the colour ladder (2026-11-17, owner-approved).** The bodies not named *EX were on no
 ladder table, so World Tier changes and One Tier Up did nothing to them. They now stand in the slot of the 1.04 body they
 replace (`RS_TierLadder.PlusSlotOf`): the Everlasting White Spidey in the White Mastermind's (tier 13), the Fusion, New
 and Old White Arachnotrons in the White Arachnotron's (13), the Old Black Lost Soul in the Black Lost Soul's (12). The

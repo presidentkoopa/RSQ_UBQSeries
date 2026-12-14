@@ -1,4 +1,4 @@
-No small card on the cigarette or the road flare (owner 11-15 16:09). Rig only, not headset-confirmed.
+No small card on the cigarette or the road flare (owner 11-15 16:09).
 Owner full order, -skill 6, QZD 17.3 rig; RSQ_GunCards.pk3 + RSQ_GunCards_BD22VR.pk3 + RSQ_GunCards_Grenade.pk3 from this commit.
 Script error lines: 4 (all BD_VoxelPack's own 'No sprites specified for voxel'); from our packs: 0
 Card layers per hand (layer:caller/sprite+frame; empty = no small card):

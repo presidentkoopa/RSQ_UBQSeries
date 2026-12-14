@@ -1,4 +1,4 @@
-# Weapon Condition: rig evidence, 2026-11-16 (rig only, not headset-confirmed)
+# Weapon Condition: rig evidence, 2026-11-16 
 # The owner's full order (doom2 -> LegenDoom 3.0 -> brutal22test6 -> BD_VoxelPack -> BD22 VR Reloaded 2.0.4z -> XMVE ... -> every
 # RSQ pk3, this lane's GunCards / VisualRewards / Score / Miniboss built from the commit), his ini (rig/work/monA/owner_base.ini),
 # -skill 6 (Black Metal), MAP01, the QZD 17.3 Linux rig with its faked OpenXR headset and controllers (qz_rhand / qz_rtrigger).

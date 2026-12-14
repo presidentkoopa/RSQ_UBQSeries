@@ -105,7 +105,7 @@ Also opened to confirm or kill a suspicion: `src/ZSCRIPT.rsvr`, `ZSCRIPT.rsx`, `
   rifle's launcher gesture and the main gun beside a saber / Zippo / shield have no gesture. Also one actor is spawned and
   destroyed every tic for every player.
 - Checked: RSQ_HotdGate is named nowhere else in `src/` or `tools/`; `CHANGELOG.md:145` marks 2.0.5e "code only, not run,
-  not headset-confirmed". The engine's CustomInventory script is not in the repo: the TryPickup rule is from GZDoom 4.14's
+  ". The engine's CustomInventory script is not in the repo: the TryPickup rule is from GZDoom 4.14's
   own `inv_misc.zs` as I know it, not read here.
 - Sure?: likely. Settles it: in game, `printinv` shows no RSQ_HotdGate; or with `rsq_switch_log 1` no "RSQ off-screen"
   line ever prints.

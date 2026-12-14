@@ -77,7 +77,7 @@ Player-facing text never shows a code name (DEMON1, PE…), never says "miniboss
   In the world a letter is a flat quad and cannot be sheared: in the smear tics each letter is four horizontal slices (on
   whole font rows; slices 1-2 the top half, 3-4 the bottom, so the two-tone look keeps its colours), each moved sideways by
   the slant at its middle. **Photosensitive Mode:** no flash between looks; the smear and the snap stay (shape only, no
-  change of brightness, as the banners). Rig only, not headset-confirmed (`VisualRewards/test/evidence/wordmotion_*`).
+  change of brightness, as the banners). (`VisualRewards/test/evidence/wordmotion_*`).
 - **Word Font** (owner 11-16, VisualRewards menu, `rsqvr_wordfont`): Score Small (RSSCFN2) the default, then SOTN (the
   owner's word sheet), JFO, Score Big (RSSCFON) and Doom Small. Only the letters change (motion, colours, two-tone look and
   sizes are the same in each); every font is VisualRewards' own and works without RS Score.
@@ -98,4 +98,3 @@ colour that pops (section 2's chip motion) and leaves after about 1.5 s, low in 
 - The HUD layer only (RenderOverlay, quads): no clip rectangles and no Screen.Dim (they do not show on the projected HUD in VR).
 - Kept inside the series' safe area (`rsq_ui_inset`); follows RSQ Accessibility's Text Size.
 - **Photosensitive Mode:** no white flashes, no shakes, no flashing between looks, pulses at most once a second and dimmed.
-- Everything is "rig only, not headset-confirmed" until the owner confirms it in his headset.

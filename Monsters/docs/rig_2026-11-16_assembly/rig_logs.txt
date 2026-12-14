@@ -1,4 +1,4 @@
-# Monster Assembly rig logs, 2026-11-16 (rig only, not headset-confirmed). Extracts of run.log; runner rig/work/boss/boss_full.sh
+# Monster Assembly rig logs, 2026-11-16 . Extracts of run.log; runner rig/work/boss/boss_full.sh
 # P = gate_rel4 hardlinks with this run's RSQ_Monsters.pk3; BDVR = BD22_VR-Reloaded_2.0.5a.pk3; MAP01, skill 6 (Black Metal); +set rsqtr_eye_m 1.6; sv_cheats 1
 
 ## asm_gate2: script errors and VM aborts (all packs)

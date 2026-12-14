@@ -1,4 +1,4 @@
-RSQ Miniboss: the Big Boss, the owner's answers (11-16 09:5x) and the thrall-drop faults (09:58), 2026-11-16. Rig only, not headset-confirmed.
+RSQ Miniboss: the Big Boss, the owner's answers (11-16 09:5x) and the thrall-drop faults (09:58), 2026-11-16.
 QuestZDoom 17.3 rig, boss/boss_full.sh: the owner's full order and saved mod settings, MAP01, -skill 6, +set rsqtr_eye_m 1.6, sv_cheats 1,
 screenblocks 11 (the rig's own ini has 12; the owner's own qzdoom.ini has 11), 1024 px frames where frames were kept; P = rig/work/gate_rel4 (hard links)
 with this RSQ_Miniboss.pk3 and RSQ_VisualRewards.pk3; BDVR = BD22_VR-Reloaded_2.0.5a.pk3. Probe: Miniboss/tools/rigtest/bigbossprobe (bbp_mode 2 .. 5).

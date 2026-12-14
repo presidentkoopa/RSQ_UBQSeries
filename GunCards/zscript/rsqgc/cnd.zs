@@ -31,7 +31,6 @@
 //   THE LOG       Condition Log (rsqgc_cnd_log): every big hit and what it wore, every scaled hit, every shot's band,
 //                 backfire, misfire, repair. Test (sv_cheats): netevent rsqgc_cnd_set <0..100> [0 both, 1 main, 2 off];
 //                 netevent rsqgc_cnd_hit <damage> (a blow from nobody, through the big-hit rule).
-// Rig only, not headset-confirmed.
 
 class RSQGC_Cnd play
 {

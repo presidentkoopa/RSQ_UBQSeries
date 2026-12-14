@@ -2,7 +2,7 @@
 
 One launch (`run.sh`, the owner's full order, Gun Bonsai VR loaded, MAP01) with `r10.pk3` and the SR probe
 (`evidence/SR_rig_probe/`). Script: `evidence/SEAT_DOWN_REMOTE_BLOCK_script.txt`. No script error from our pk3s (the
-four in the log are BD_VoxelPack's voxeldef). All **rig only, not headset-confirmed**.
+four in the log are BD_VoxelPack's voxeldef). All **rig only, **.
 
 | Check | What was shown | Evidence |
 |---|---|---|

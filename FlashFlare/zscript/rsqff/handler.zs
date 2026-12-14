@@ -1,6 +1,6 @@
 // RSQ FlashFlare -- THE HANDS AND THE BUDGET.
 //
-// IN VR (rig only, not headset-confirmed):
+// IN VR:
 //   1. TAKE: reach the OFF hand across to the pocket on your chest (main-hand side) and grip: a flare is in that hand,
 //      unlit, cap on. The main hand keeps its gun. Grip there again with an unlit flare: it goes back in the pocket.
 //   2. STRIKE: flick the flare hand sharply DOWN (rsqff_strike m/s, 1.4), as you would strike the cap on a road flare; or

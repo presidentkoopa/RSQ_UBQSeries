@@ -9,7 +9,7 @@ from console variables, renders with software GL (no window: EGL surfaceless), a
 to image files. So a held gun, its hands, a reload and a scope picture can be **seen** and **logged**
 without a headset.
 
-It never ships and it is not a headset test. Whatever it shows is "rig only, not headset-confirmed".
+It never ships and it is not a headset test.
 
 What is in `tools/rig/`:
 

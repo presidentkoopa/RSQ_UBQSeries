@@ -91,7 +91,7 @@ class RSQTR_Body play
 	// head's pitch is the gun's give or take AIM_DEAD. A gap past AIM_DEAD is taken out at AIM_RATE of it a tic (at most
 	// AIM_STEP degrees): a 20-degree slip is gone in about a second of aiming. Within AIM_DEAD nothing is learnt, so an
 	// honest pawn pitch is left alone. Out of VR the pawn's pitch is the view's (no offset). Code only, not run on the rig
-	// and not headset-confirmed.
+	// and 
 	const AIM_FWD = 0.25;      // metres: the hand at least this far in front of the eyes...
 	const AIM_SIDE = 0.20;     // ...no further than this to either side...
 	const AIM_LOW = -0.35;     // ...and from this far under the eyes...
@@ -241,7 +241,7 @@ class RSQTR_Body play
 	// the pawn a still hand moved by up to a tic of walking each frame and could read as reaching while you walk; the
 	// hand here is RSQTR_HandSync.Fix's (the frame's offset carried to the body this tic) along the floor, the raw height.
 	// Measured on the rig before 12-14 (turnprobe, gen_room_script.py, evidence/roomfollow_anywhere.txt); the 12-14 gates
-	// are code only, not run on the rig and not headset-confirmed.
+	// are code only, not run on the rig and 
 	const ROOM_OFF = 30.0;     // degrees: the head this far off the torso (rsqtr_body_turn's fallback)...
 	const ROOM_SECS = 0.5;     // ...for this long (rsqtr_body_secs' fallback), no hand in a holster or reaching
 	const ROOM_KEEP = 0.7;     // of the angle: between this and the angle the count pauses; under it, it starts again

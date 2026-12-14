@@ -22,7 +22,7 @@ rows = [('MOCKUP (approved)', 'SOTN option row, x2', None, None, 120),
 H = 118 + sum(r[4] + 16 for r in rows) + 40
 S = Image.new('RGB', (LW + CWD * len(TICS), H), BG); d = ImageDraw.Draw(S)
 d.text((12, 8), 'RSQ VisualRewards: the words over monsters, SOTN entrance (rsqvr/words.zs). Score Small (default), tic by tic', font=F, fill=(255, 226, 120))
-d.text((12, 34), 'RIG ONLY, NOT HEADSET-CONFIRMED. QZD 17.3 rig, the owner\'s full order (boss_full.sh: doom2, LegenDoom, brutal22test6, BD_VoxelPack, BD22 VR 2.0.4z, ... gate_rel3 + this VisualRewards),', font=f2, fill=(230, 230, 230))
+d.text((12, 34), 'RIG ONLY. QZD 17.3 rig, the owner\'s full order (boss_full.sh: doom2, LegenDoom, brutal22test6, BD_VoxelPack, BD22 VR 2.0.4z, ... gate_rel3 + this VisualRewards),', font=f2, fill=(230, 230, 230))
 d.text((12, 54), 'MAP01, run wm_small / wm_photo. The probe freezes the world and lets one tic run at a time: each column is the frame the rig drew for that tic (counted from the word\'s first drawn tic).', font=f2, fill=(230, 230, 230))
 d.text((12, 74), 'Tics 0-3 the smear (wide, slanted: four slices a letter), tic 4 the snap upright, tics 4-7 the light look, 8-11 its own (the flash every 4 tics to 27). KICK! is asked again before tic 10: it pops in place, no smear.', font=f2, fill=(230, 230, 230))
 y = 100
@@ -49,7 +49,7 @@ FONTS = [('Score Small (0, default)', 'small'), ('SOTN (1)', 'sotn'), ('JFO (2)'
          ('Doom Small (4), Word Size 1.6', 'doom_ws')]
 S = Image.new('RGB', (LW + 4 * CWD, 96 + len(FONTS) * 66 + 30), BG); d = ImageDraw.Draw(S)
 d.text((12, 8), 'The SOTN entrance in every Word Font (rsqvr_wordfont): tic 0 (smear) and tic 4 (upright, light look)', font=F, fill=(255, 226, 120))
-d.text((12, 34), 'RIG ONLY, NOT HEADSET-CONFIRMED. Same rig and order as the tic-by-tic sheet; runs wm_small, wm_sotn, wm_jfo, wm_big, wm_doom_ws.', font=f2, fill=(230, 230, 230))
+d.text((12, 34), 'RIG ONLY. Same rig and order as the tic-by-tic sheet; runs wm_small, wm_sotn, wm_jfo, wm_big, wm_doom_ws.', font=f2, fill=(230, 230, 230))
 for i, t in enumerate(['THREAT! tic 0', 'THREAT! tic 4', 'UNCOMMON tic 0', 'UNCOMMON tic 4']):
     d.text((LW + i * CWD + 90, 62), t, font=f2, fill=(200, 200, 210))
 y = 90
@@ -67,7 +67,7 @@ for tag, name in (('small', 'wordmotion_frame_tic0_small.png'), ('sotn', 'wordmo
     im = Image.open(C + tag + '/full_s01.png').convert('RGB')
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, 720, 26), fill=BG)
-    d.text((8, 4), ('Score Small' if tag == 'small' else 'SOTN font') + ', tic 0 (smear). Rig only, not headset-confirmed', font=f2, fill=(255, 226, 120))
+    d.text((8, 4), ('Score Small' if tag == 'small' else 'SOTN font') + ', tic 0 (smear). ', font=f2, fill=(255, 226, 120))
     im.save(OUT + name, optimize=True)
     print(name, os.path.getsize(OUT + name))
 
@@ -77,7 +77,7 @@ for tk in range(48):
     im = Image.open(C + 'small/s%02d.png' % (tk + 1)).crop((0, 10, 620, 140))
     c = Image.new('RGB', (620, 130 + 24), BG); c.paste(im, (0, 24))
     dd = ImageDraw.Draw(c)
-    dd.text((6, 4), 'tic %2d   Score Small   rig only, not headset-confirmed' % tk, font=f2, fill=(255, 226, 120))
+    dd.text((6, 4), 'tic %2d   Score Small   ' % tk, font=f2, fill=(255, 226, 120))
     frames.append(c.quantize(colors=64, method=Image.MEDIANCUT, dither=Image.NONE))
 dur = [30] * (len(frames) - 1) + [900]
 frames[0].save(OUT + 'wordmotion_real_speed.gif', save_all=True, append_images=frames[1:], duration=dur, loop=0, optimize=True)

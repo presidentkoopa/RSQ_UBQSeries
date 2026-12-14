@@ -39,7 +39,7 @@
 // hook moves you it asks RSQ SlowMo for full-speed movement ("g2.fullspeed") before it sets your velocity.
 //
 // NETPLAY: the press carries the off hand's pose (input.zs). The one gesture (the air spike's swing) reads the hands
-// in play, which are real only for the machine's own player: single player. Rig only, not headset-confirmed.
+// in play, which are real only for the machine's own player: single player.
 class RSQGR_Core : EventHandler
 {
 	// THE MODES. Their NUMBERS are what the service answers as "g2.mode", so the three that are left keep the numbers

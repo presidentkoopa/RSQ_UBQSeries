@@ -1,4 +1,4 @@
-# vr_old_save (rig only, not headset-confirmed; qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
+# vr_old_save (qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
 RSQ Gun Bonsai VR: stock upgrades: Silvergun (8 pruned)
 VRP t10 spawn 0 DoomImp (60 hp)
 VRP t10 slot 0 is DoomImp (60 hp)

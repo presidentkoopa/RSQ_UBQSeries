@@ -1,5 +1,4 @@
-RSQ SlowMo / Score / Glow In The Dark, 2026-11-16: DOWN first, lives, getting-up health, a failed DOWN's life, 1UP, the life crate.
-Rig only, not headset-confirmed. QuestZDoom 17.3 rig, the owner's full order and saved settings (rig/work/monA/owner_base.ini), MAP01, -skill 6, notarget, rsqmb_enabled 0 (no miniboss fight in this run).
+RSQ SlowMo / Score / Glow In The Dark, 2026-11-16: DOWN first, lives, getting-up health, a failed DOWN's life, 1UP, the life crate. QuestZDoom 17.3 rig, the owner's full order and saved settings (rig/work/monA/owner_base.ini), MAP01, -skill 6, notarget, rsqmb_enabled 0 (no miniboss fight in this run).
 Probe: probe_zscript.txt. Banners answer 0: RSQ VisualRewards on main has no "banner" request yet (the other builder's).
 Frames (life_flash_frames.jpg, run boss_p1c, 320 px eye): the tic under each is matched from the probe's per-frame log (B_FRAME) to the dump numbers, give or take one dump (3 frames).
 

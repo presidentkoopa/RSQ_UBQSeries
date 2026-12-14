@@ -1,4 +1,4 @@
-RSQ Miniboss -- the Bossfight meter's new look, 2026-11-05 (QZD 17.3 rig; rig only, not headset-confirmed)
+RSQ Miniboss -- the Bossfight meter's new look, 2026-11-05 (QZD 17.3 rig)
 Owner 11-05: "i don't want it to say Bossfight ready, just give the meter some life when it fills, the slowmo countdown
 bar should be visually similar to the left and right hud bars you made earlier, all four of these bars should be
 visually consistent".

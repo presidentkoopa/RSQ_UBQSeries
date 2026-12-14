@@ -1,4 +1,4 @@
-RSQ VisualRewards: Word Font (rsqvr_wordfont), 2026-11-16 -- RIG ONLY, NOT HEADSET-CONFIRMED
+RSQ VisualRewards: Word Font (rsqvr_wordfont), 2026-11-16
 QZD 17.3 rig (qzd17.3 9afc750917, ZScript 4.14.2), the owner's ini (a copy), MAP01, skill 3, sv_cheats 1, rsqtr_eye_m 1.6, god.
 Test probe (never ships): three still, hurt zombiemen; TARGET! (word.hold, gold, size 1.5), THREAT! (ldword.zs's SOTN look,
 Epic colours), UNCOMMON (a drop word's SOTN look, Uncommon's colours), GUARD! / KICK! / LEGENDARY (one-off words, popped again

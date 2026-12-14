@@ -42,7 +42,7 @@ probe that logs, every tic, which sounds the player has started (IsActorPlayingS
 
 | Part | State |
 |---|---|
-| RSQ Melee: jab (`rsqml/jab1-3`: punch9, punch6, punch1, in turn, pitch 0.95-1.05 at play) | **Built, rig only, not headset-confirmed.** Hits t150 / t184 / t218 / (t247 missed): jab1 1.020, jab2 0.954, jab3 1.003, each on its hit tic |
+| RSQ Melee: jab (`rsqml/jab1-3`: punch9, punch6, punch1, in turn, pitch 0.95-1.05 at play) | **Built.** Hits t150 / t184 / t218 / (t247 missed): jab1 1.020, jab2 0.954, jab3 1.003, each on its hit tic |
 | RSQ Melee: hooks (`rsqml/hookr` punch11, `rsqml/hookl` punch5, by the physical hand: a left-handed player's main hand is the left) | **Built, rig only.** Right hook t342 hookr, left hook t381 hookl, on their hit tics |
 | RSQ Melee: uppercut (`rsqml/uppercut` = the kick's file) | **Built, rig only.** Brutal Doom's fists into a Baron t140; an uppercut into a barrel (Barrel Launch) t203 |
 | RSQ Melee: the swing whoosh (`rsqml/swing`, punch10's 108 ms lead-in x0.8) | **Built, rig only.** On the tic a fist's swing arms (0.15 m at punch speed), hit or miss, only when the swing goes out (forward or rising): jab whoosh t148 / hit t150, as on the preview (149 / 151 visible). The return stroke makes none (rig: it did, before the outward check) |

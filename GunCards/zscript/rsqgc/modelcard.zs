@@ -17,7 +17,7 @@
 // (models.cpp RenderFrameModels). McIn sets the tics left for this tic's In, so the card sits at the slider's place
 // (13 places, 2 cm apart, as before). With the engine's model interpolation off the card stays at In 0.
 //
-// RIG ONLY, NOT HEADSET-CONFIRMED (see GunCards/docs/modelcard/).
+// (see GunCards/docs/modelcard/).
 
 extend class RSQGC_GunCard
 {

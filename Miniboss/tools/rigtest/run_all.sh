@@ -2,7 +2,7 @@
 # TEST ONLY (2026-11-03): every rig run for the "Counts as a Boss" switches, and the key lines into evidence_1103.txt.
 # Needs: the rig (tools/rig17), /home/claude/iwad/doom2/doom2.wad, Gun Bonsai 0.10.6 (/home/claude/scratch/upg),
 # LegenDoom Lite 4.2 zipped as /home/claude/scratch/LegenDoomLite_4.2.pk3, the load order in /home/claude/scratch/lo2
-# with 03 from rs_brutal22weaponsq/pk3. Rig only, not headset-confirmed.
+# with 03 from rs_brutal22weaponsq/pk3.
 T=$(cd "$(dirname "$0")" && pwd); R=$(cd "$T/../../.." && pwd); L=/home/claude/scratch/logs
 GB=/home/claude/scratch/upg/GunBonsai-0.10.6.pk3; LDL=/home/claude/scratch/LegenDoomLite_4.2.pk3
 MB=$R/pk3/RSQ_Miniboss.pk3; BP=$T/bossprobe.pk3
@@ -29,7 +29,7 @@ $T/run.sh lo_full 150 "$LO $GB $R/pk3/RSQ_GunBonsaiVR.pk3 $ALL" "$S"
 
 E=$T/evidence_1103.txt
 {
-echo "# RSQ Miniboss: Counts as a Boss switches -- rig only, not headset-confirmed (qzd17.3 rig, doom2, $(date -u +%F))"
+echo "# RSQ Miniboss: Counts as a Boss switches -- (qzd17.3 rig, doom2, $(date -u +%F))"
 echo "## Map-wide Roar + Can't Be Morphed (doom2 + Miniboss + bossprobe)"; grep -E "^CASE_|MBP (state|t.*morph)|RSQMB flags" $L/mb_flags.log | cut -c1-200
 echo "## Boss Kill Rewards (Gun Bonsai + RSQ_GunBonsaiVR, drop chance 50%: a boss always drops; imp 60 hp = 6 bits, x3 boss)"; grep -E "^CASE_|RSQ KR.*DoomImp" $L/mb_rewards.log
 echo "## LegenDoom: Best Health (LegenDoom Lite 4.2, LD_legendaryhealth 300; boss 200 (default), then 400; imp 60: 300% = 180, 400% = 240)"; grep -E "^CASE_|RSQMB LegenDoom|MBP_LD|MBP t.*hurt|MBP state" $L/mb_ld_gb.log | cut -c1-170

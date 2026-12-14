@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 
 NAMES = ['', 'as shipped', 'Green', 'Blue', 'Purple', 'Cyan', 'Brown', 'Yellow', 'FireBlu', 'Gray', 'Red', 'Abyss', 'Black', 'White']
 PHASES = ['front', 'side', 'attack', 'dying (frozen)', 'dead']
-NOTE = "rig only, not headset-confirmed. Owner's full order and saved settings, -skill 6, rig01, sector light 224."
+NOTE = "rig only. Owner's full order and saved settings, -skill 6, rig01, sector light 224."
 
 def windows(d):
     fs = sorted(glob.glob(os.path.join(d, 'f*.ppm'))); runs = []; prev = None

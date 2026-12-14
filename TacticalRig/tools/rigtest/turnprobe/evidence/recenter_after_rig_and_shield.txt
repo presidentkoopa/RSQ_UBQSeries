@@ -1,4 +1,4 @@
-# TEST ONLY. Stick turns + recenter (11-03 18:56), qzd17.3 rig, doom2 MAP01 (MAP02 after the level change). Rig only, not headset-confirmed.
+# TEST ONLY. Stick turns + recenter (11-03 18:56), qzd17.3 rig, doom2 MAP01 (MAP02 after the level change).
 # rec_check.py per segment: pawn (head in the world) and tracking-space turn; TacticalRig body (rig) and ShieldSaw body (shield) turn, most strayed, end vs head; recenters fired.
 # AFTER, RSQ TacticalRig + RSQ ShieldSaw (shield on the rig's body).
 == rig+shield recreach @90: script errors 0, VM aborts 0

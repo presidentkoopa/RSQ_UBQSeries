@@ -71,7 +71,7 @@ ceiling: at the top tiers they are ColorfulHell's full Black and White bosses.
 
 ## What is built and what is not (2026-11-16, updated after the build)
 
-All "built" rows below are **rig only, not headset-confirmed**: the owner's full order and saved settings, Black Metal,
+All "built" rows below are **rig only, **: the owner's full order and saved settings, Black Metal,
 runs in `SlowMo/docs/rig_2026-11-16_down_lives/` and `Miniboss/docs/rig_2026-11-16_win_loss/` (logs, probes, frames).
 
 | Part | State |
@@ -89,4 +89,3 @@ runs in `SlowMo/docs/rig_2026-11-16_down_lives/` and `Miniboss/docs/rig_2026-11-
 | 4 · loss: a life spent or leaving the map ends the fight, beams out, words, −1 | Built (Miniboss `tierup.zs` LossTick / FightLost / LossOnLeave: BOSS WINS!, ENEMIES TIER DOWN!, the BOSSLOSS banner; leaving: the tier at once, the banner on the next map). Shown: a life spent -> 5 monsters on beams, removed, tier 3 -> 2; leaving for MAP02 -> tier 3 -> 2, the banner asked there. A fight counts as on from its bind (a landing in progress is not counted: my reading). |
 | 5 · monsters follow the world tier | Built (RSQ Monsters; rig only). |
 
-Nothing here is headset-confirmed.

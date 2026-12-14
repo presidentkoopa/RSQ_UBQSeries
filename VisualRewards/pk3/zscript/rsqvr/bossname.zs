@@ -1,5 +1,5 @@
 // The Boss's name for the player: the rule of design/BANNERS_AND_HUD.md section 9 (a copy of RSQ Miniboss bossbar.zs
-// RSQMB_Handler.BossName; nothing links). Rig only, not headset-confirmed.
+// RSQMB_Handler.BossName; nothing links).
 class RSQVR_BossName
 {
 	// THE BOSS'S NAME FOR THE PLAYER (owner 2026-11-16 03:06, design/BANNERS_AND_HUD.md section 9): never a code name

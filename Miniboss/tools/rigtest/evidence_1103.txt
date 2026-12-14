@@ -1,4 +1,4 @@
-# RSQ Miniboss: Counts as a Boss switches -- rig only, not headset-confirmed (qzd17.3 rig, doom2, 2026-11-03)
+# RSQ Miniboss: Counts as a Boss switches -- (qzd17.3 rig, doom2, 2026-11-03)
 ## Map-wide Roar + Can't Be Morphed (doom2 + Miniboss + bossprobe)
 MBP state t35 DoomImp hp 60 spawn 60 bossfor rewards=1 ldhealth=0 yank=1 headlock=1 | BOSS 0 FULLVOLSEE 0 FULLVOLDEATH 0 DONTMORPH 0 | miniboss 1 legendary(LD token) 0
 CASE_defaults_off

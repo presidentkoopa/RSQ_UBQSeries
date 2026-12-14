@@ -3,7 +3,7 @@
 // name when a Legion of Bones monster dies (RSQVR_Service "kr.battery": intArg how many, objectArg the body): they burst out with
 // SoM's throw, live, blink out and fly to you like every bit (RSQ_KRBit). Picked up, it refills the toucher's flashlight battery
 // through RSQ FnF by name (RSQFF_TorchService "battery.add", 0.15 = 15% of a full battery). FnF decides who drops them and how
-// many; nothing here drops one by itself, and without FnF none is ever asked for. Rig only, not headset-confirmed.
+// many; nothing here drops one by itself, and without FnF none is ever asked for.
 class RSQ_KRBatteryBit : Inventory
 {
 	mixin RSQ_KRBit;

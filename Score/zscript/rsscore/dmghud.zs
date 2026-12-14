@@ -30,7 +30,7 @@
 //
 // Hidden with Score's HUD (rs_score_hide, a menu, the automap: hud.zs RenderOverlay draws it), while the player is dead
 // (the face's row is gone), and by its own rows: Damage Readout (rs_score_dmg), Crit Readout (rs_score_dmg_crit: the CRIT: line).
-// UI SCOPE: reads only, writes nothing. Rig only, not headset-confirmed.
+// UI SCOPE: reads only, writes nothing.
 // ============================================================================
 
 class RS_ScoreDmgReadout ui

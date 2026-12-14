@@ -14,7 +14,7 @@ that name (same monster classes, not the owner's IWAD, no Brutal Doom).
   (the map's own monsters; Miniboss From MeatGrinder / Thralls From ColorfulHell), frames every 6 tics on the first.
   Paths inside are the cloud session's; adjust.
 
-## 2026-11-09 results (rig only, not headset-confirmed)
+## 2026-11-09 results 
 - All 20 RSQ pk3s load together with zero script errors (after the fixes below).
 - Beams V1-V4: hidden, revealed one tic before the returned tic; role sounds (chump, thrall, riser + hit). Words, held
   words, clears and pops answer 1. Barrels: chain reactions; Combat FX and Test Candidate sounds both play.

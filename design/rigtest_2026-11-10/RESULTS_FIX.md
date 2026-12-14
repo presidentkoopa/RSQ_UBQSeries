@@ -1,6 +1,6 @@
 # Rig 2026-11-10, the fixes for the batch's bugs (group FIX)
 
-Rig only, not headset-confirmed. Linux QuestZDoom 17.3 rig, the owner's order (doom2 > brutal22test6 > BD_VoxelPack >
+Rig only. Linux QuestZDoom 17.3 rig, the owner's order (doom2 > brutal22test6 > BD_VoxelPack >
 BD22 VR 2.0.4f > LOB > Champions > GunBonsai > every RSQ pk3), plus a FIX copy of the r10 / P2 probe with an inventory,
 a per-tic saber counter and a weapon-slot readout (`evidence/FIX_generators/fxprobe_zscript.txt`). Five launches:
 FXA (before, frames), FXB (rig02, logs, every tic rendered), FXC, FXD, FXE (after, frames). Scripts, logs, generators:

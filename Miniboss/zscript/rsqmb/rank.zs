@@ -46,7 +46,7 @@
 //                   each one's own value put back after; the engine's range roll: at 255 a monster past ~255 units almost
 //                   never takes the shot). No new spawns of our own happen in it either (the Boss cooldown already holds).
 //
-// Code only until the rig runs it; then rig only, not headset-confirmed.
+// Code only until the rig runs it; then rig only.
 // ============================================================================
 
 extend class RSQMB_Handler
@@ -228,7 +228,6 @@ extend class RSQMB_Handler
 	// are one game in episode order. Only a map on no chain (a looping hub) falls back to the old guesses from its name:
 	// MAPxx of 30 (MAP31 / MAP32 at MAP15); ExMy of 8 a episode over the episodes the game has (M9 at M4); a name ending in two
 	// digits, map NN of its prefix's set. Any other name: no ceiling, Rank as before. Rank Ceiling (rsqmb_rank_ceiling, on).
-	// Rig only, not headset-confirmed.
 	const CEIL_TOP = 10;
 	const CEIL_START = 3;        // the first map's ceiling (2026-12-08: was 1, Common)
 	const CEIL_WINDOW = 8;       // colours under the ceiling play can move Rank in (2026-12-08: was 3)

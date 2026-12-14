@@ -4,7 +4,7 @@ Owner's notes of 11-11 23:56, worked in a cloud session with the QuestZDoom 17.3
 (prebuilt, qzd17.3 9afc750) on his full order (doom2, TUD No End In Sight, LegenDoom 3.0, brutal22test6, voxel pack,
 BD22 VR 2.0.4i, XMVE, LOB, Champions, No More Hitscans, Universal Entropy, Spawn Adjuster, the Environmental set,
 MK Crits, Regen Shield, Shotgun Spawner, Gun Bonsai 0.10.6, the 21 RSQ pk3s). Every item below loaded with no script
-error from an RSQ pack. All of it is RIG ONLY, not headset-confirmed. The rig has no sound.
+error from an RSQ pack. All of it is RIG ONLY. The rig has no sound.
 
 ## Done
 - Wheel: the BD pistol's card shows its voxel (BD22 VR lends it through MODELDEF, now measured too); Flat Ring Up To
@@ -57,7 +57,7 @@ The owner rejected both badge sketches; rank badges on the HP bar are dropped.
 ## 03:41 batch (owner: "write new whip ... barrels are good ... big 4 is gunbonsai, score, monsters, arcade design")
 
 All on `main`. One load on the full order (no script errors past the four voxeldef lines, no VM abort). Nothing here was run
-on the rig beyond that load, and nothing is headset-confirmed.
+on the rig beyond that load.
 
 - **The Big Four** (the owner's words): Gun Bonsai, Score, Monsters, Arcade design.
 - **Barrels**: signed off ("barrels are good").
@@ -79,7 +79,7 @@ on the rig beyond that load, and nothing is headset-confirmed.
 
 ## 04:17: DOWN is one target and a shorter clock (owner: "instead of increasing the number of kills ... 9 seconds, then ... 6 seconds, then ... 3")
 
-SlowMo, on `main`. Loads on the full order only; not run on the rig, not headset-confirmed.
+SlowMo, on `main`. Loads on the full order only; not run on the rig.
 
 - Every DOWN owes ONE kill: the monster that downed you (or its copy). The DOWNs since the last Score life spent set the
   clock you start with: 9 s, 6 s, 3 s (`StartShare`). The bar and the tier already read the clock, so it starts 2/3 or 1/3 full.
@@ -173,7 +173,7 @@ Not started: whip climb (off hand grabs the snagged whip, Use climbs), BD22 imp 
 
 ## 15:28 to 16:20
 
-Done, in PK3TEST (rig only, not headset-confirmed):
+Done, in PK3TEST :
 - Miniboss bar where Be Quick or Be Dead is, its size, mockup E's look from baked series art (tools/gen_bossbar.py:
   MBFG/MBFS glyphs, RSQMBHD, RSQMBX01..10); raised BB_LIFT 110; LED clock only during the 3 s charge; thrall bars in
   their Champion colour (ChampColour); GUARD shakes and lights gold on a blocked hit (b.guardHitTic, GUARD_SHAKE);
@@ -213,7 +213,7 @@ Outstanding issues
 7. Old BD22_VR-Reloaded_2.0.4i..n in PK3TEST (cannot delete from here).
 Not yet seen working (code or loads only): GunCards wider sliders; Start Fight card on the off-hand wrist; lasers held
 gangsta style; crisis dive; Wheel picked-card sizes at 1.8/1.35/1.12; level card place and sweep; DOWN fly-in crosshair,
-TARGET / +SEC labels; holster lift. Nothing from 11-12 is headset-confirmed.
+TARGET / +SEC labels; holster lift.
 
 Tabled / parked
 - Fly-in crosshairs (Predator / Virtual Cop, design/refs/crosshair_flyin): built for DOWN's target; not for the miniboss.

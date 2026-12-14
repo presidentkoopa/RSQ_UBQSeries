@@ -1,6 +1,6 @@
 // RSQ Graveyards (RSQ Edition, presidentkoopa) -- THE BONES (owner 2026-11-06, design/DECISIONS_DEATH_BONES.md 1). GPLv3 like
 // the rest of this folder. Everything here waits for Legion of Bones (SpacemanStrife, LOB_v1.05) to be loaded, found by its
-// class names at run time; without it nothing here does anything. Rig only, not headset-confirmed.
+// class names at run time; without it nothing here does anything.
 //
 // 1. THE BONES BRIDGE (gy_bones, ON since 2026-11-16, owner): Brutal Doom's monsters stay as they are. A few seconds after a Brutal Doom / XMVE
 //    monster dies, its Legion of Bones undead counterpart rises from the corpse, LoB's own way (decorate/vanilla.txt, read):

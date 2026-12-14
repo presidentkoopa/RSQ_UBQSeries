@@ -43,7 +43,7 @@ def per_colour(old, new, out, rung, sc=3):
     W, H = side + 3 * (tw + 6), top + len(PHASES) * (th + 6) + 16
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     label(dr, (6, 4), 'BD22 Imp, %s: as shipped | old flat-tint bake | new per-part recolour art' % NAMES[rung])
-    label(dr, (6, 18), 'rig only, not headset-confirmed. Owner\'s full order, -skill 6, sector light 224, 480x480 frames x%d' % sc,
+    label(dr, (6, 18), 'rig only. Owner\'s full order, -skill 6, sector light 224, 480x480 frames x%d' % sc,
           (170, 170, 170))
     for c, h in enumerate(['as shipped', 'old: tint bake', 'new: recolour art']):
         label(dr, (side + c * (tw + 6) + 4, top - 12), h)
@@ -64,7 +64,7 @@ def closeup(new, out, sc=4):
     W, H = side + len(order) * (tw + 4), top + 2 * (th + 6) + 10
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     label(dr, (6, 4), 'BD22 Imp: the twelve colours, new per-part recolour art, in good light (sector light 224). '
-                      'rig only, not headset-confirmed. Owner\'s full order, -skill 6, 480x480 frames x%d' % sc)
+                      'rig only. Owner\'s full order, -skill 6, 480x480 frames x%d' % sc)
     for i, rung in enumerate(order):
         label(dr, (side + i * (tw + 4) + 4, top - 14), NAMES[rung])
     for r, ph in enumerate([0, 1]):

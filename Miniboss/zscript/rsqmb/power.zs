@@ -13,7 +13,6 @@
 //   HOW             RSQMB_Power, a token every player carries (RSQMB_PowerHandler gives it), scales the damage he deals
 //                   (Inventory.ModifyDamage, not passive): his guns, fists, blades and thrown things alike, whatever mod made
 //                   them, since the engine asks the attacker's inventory for every hit he is the source of.
-// Rig only, not headset-confirmed.
 // ============================================================================
 
 class RSQMB_Power : Inventory

@@ -1,8 +1,8 @@
 # RSQ Monsters: the menu, proposed from scratch (2026-11-16)
 
 **Built 2026-11-16** (owner 09:58: "Build it as proposed"), in `MENUDEF.txt`, `RSQ_MonsterMenu.zs` (the RSQMNGroup and
-RSQMNDiagRow rows), `RS_Diagnostics.zs` and `RS_Retier.zs` (`rs_retier_all_up`). Shown on the rig, rig only, not
-headset-confirmed: `rig_2026-11-16_menu/`. Where the build differs from the tables below, it says so in "As built" at the
+RSQMNDiagRow rows), `RS_Diagnostics.zs` and `RS_Retier.zs` (`rs_retier_all_up`).
+`rig_2026-11-16_menu/`. Where the build differs from the tables below, it says so in "As built" at the
 end. A place is kept on page 1, after the ColorfulHell rows, for the coming **Second Colour** section
 (design/SECOND_COLOUR.md, its own build).
 

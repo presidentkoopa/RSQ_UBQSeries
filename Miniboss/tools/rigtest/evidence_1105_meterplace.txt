@@ -1,5 +1,5 @@
 RSQ Miniboss + SlowMo -- meter and countdown smaller, centred under Score, hourglass, wait line, 2026-11-05
-(QZD 17.3 rig; rig only, not headset-confirmed)
+(QZD 17.3 rig)
 Owner 11-05: "hourglass icon by the slowdown bar and i was expecting them to be smaller than the score, neatly fitting
 centered under it score bar ... and yes, below it we can say No Miniboss: Low Health / No Room". Also yes to the SlowMo and
 Berserk side gauges dropping their glint in Photosensitive Mode like the Bossfight meter.

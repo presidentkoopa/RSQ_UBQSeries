@@ -1,7 +1,7 @@
 # Brutal Doom 22's and XMVE's SHARED GORE (every family's guts, chunks, organs, brains, teeth, flesh bits, blood gibs and
 # burnt remains), for bake.py. Owner 2026-11-13: the shared gore took the tier tint (on FireBlu the red guts turned
 # blue); asked what it should do, he picked "Paint it": art per colour that keeps its reds and colours only the flesh
-# bits. rig only, not headset-confirmed.
+# bits.
 #
 # sprites: the shared gore sprite names that RSQ Monsters' Carry (RS_BDTier.zs) colours today, i.e. drawn by a piece
 # that gets an RS_BDHue from a coloured body, minus what already keeps its own look by class name (SuperGore, the

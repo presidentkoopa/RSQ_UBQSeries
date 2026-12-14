@@ -1,4 +1,4 @@
-# Rig group P3 (Fights), 2026-11-10 night: results (rig only, not headset-confirmed)
+# Rig group P3 (Fights), 2026-11-10 night: results 
 
 Linux QuestZDoom 17.3 rig, the owner's order (doom2 > brutal22test6 > BD_VoxelPack > BD22 VR 2.0.4f > LOB > Champions >
 GunBonsai > every RSQ pk3) + rig02.wad (TestRig/bossfight_rig) + the P3 probe (evidence/P3_probe: a copy of the r10 probe plus

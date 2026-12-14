@@ -4,7 +4,7 @@
 #   -> Champions (mk-champions 2021-03-09) -> LDL_BD22VR_Patch -> every RSQ pk3 -> ld3probe (last)
 #   ld3_run.sh <name> <ld3|ldl|none> [secs]     MB=<RSQ_Miniboss.pk3 to test> (default pk3/RSQ_Miniboss.pk3)
 #   NOPATCH=1 leaves the LDL patch out; ALONE=1 loads doom2 + Miniboss (+ LegenDoom when asked) + probe only.
-# Log: /home/claude/scratch/logs/<name>.log. Rig only, not headset-confirmed.
+# Log: /home/claude/scratch/logs/<name>.log.
 T=$(cd "$(dirname "$0")" && pwd); R=$(cd "$T/../../.." && pwd)
 NAME=$1; V=$2; SECS=${3:-150}
 SC=/tmp/claude-0/-home-claude/01ebc270-3953-5301-831b-c73a8b1320ca/scratchpad/mbld3

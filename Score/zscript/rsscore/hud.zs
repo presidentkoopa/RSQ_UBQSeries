@@ -334,7 +334,6 @@ class RS_ScoreHUD : EventHandler
 	// grins (STFEVL0) as it is gained, and one that is spent falls away OUCH (STFOUCH0) and grey. RSQ VisualRewards' +1UP
 	// floats up into the newest face's slot: this HUD tells it where that slot is and holds that face back until the badge
 	// lands (RSQVR_Service "banner.lives", by name; without VisualRewards nothing is held).
-	// Rig only, not headset-confirmed.
 	const FACE_H = 11.0;       // a face's height, virtual units (the pip was 8; the step stays 12)
 	const GRIN = 52;           // tics the newest face grins
 	const FALL = 30;           // tics a spent face takes to fall away

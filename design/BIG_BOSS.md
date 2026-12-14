@@ -6,7 +6,7 @@ legendary kiosk with all epic or legendary loot or whatever." The EX-tier ones a
 
 Built in RSQ Miniboss (`Miniboss/zscript/rsqmb/bigboss.zs`, with small changes to `bossfight.zs`, `tierup.zs`, `kiosk.zs`,
 `hud.zs`, `service.zs`, `boss.zs`, `handler.zs`) and RSQ VisualRewards' banners (`rsqvr/banners.zs`: three new moments).
-**Rig only, not headset-confirmed** (evidence: `Miniboss/docs/rig_2026-11-16_bigboss/`, and for the owner's answers of
+**Rig only, ** (evidence: `Miniboss/docs/rig_2026-11-16_bigboss/`, and for the owner's answers of
 09:5x `Miniboss/docs/rig_2026-11-16_bigboss_v2/`).
 
 **Owner's answers (2026-11-16 09:5x)** on the first build's choices: the fight stays as built (a full Boss fight: EX health,
@@ -115,7 +115,7 @@ it was at death comes back with the reload).
 - **Test and Debug > Big Boss Bar +25% (Test)** / **Big Boss Bar Empty (Test)**: `netevent rsqmb_exfill <permille>` (-1 =
   +25% as a Boss won, 1000 = full now, 0 = empty), with sv_cheats 1 or Debug Log on.
 
-## 7. Shown on the rig (rig only, not headset-confirmed)
+## 7. Shown on the rig 
 
 `Miniboss/docs/rig_2026-11-16_bigboss/` (probe `Miniboss/tools/rigtest/bigbossprobe`, `run_log.txt`):
 - **bbp_mode 1, four real Boss wins:** two Boss fights called on MAP01, each Boss killed by the player: the bar 0 -> 25 ->
@@ -133,7 +133,7 @@ it was at death comes back with the reload).
   lives and +1UPs piling up) a banner can show later than its moment; with the 20 s cooldown BIG BOSS INCOMING! showed
   with its arrival.
 
-## 7b. Shown on the rig after the owner's answers (rig only, not headset-confirmed)
+## 7b. Shown on the rig after the owner's answers 
 
 `Miniboss/docs/rig_2026-11-16_bigboss_v2/` (`run_log.txt`):
 - `bars_black_red_beside_red_boss_meter.png` (run bb_m4): the Boss meter 50% red beside the Big Boss bar 50% black with its

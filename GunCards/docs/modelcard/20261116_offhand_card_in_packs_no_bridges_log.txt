@@ -1,4 +1,4 @@
-The off hand's small card carried by its guns' packs, no bridge pk3s (owner 2026-11-16 08:10). Rig only, not headset-confirmed.
+The off hand's small card carried by its guns' packs, no bridge pk3s (owner 2026-11-16 08:10).
 QuestZDoom 17.3 rig (rsq_meshturbator rig/bin, version guard OK), MAP01, sv_cheats 1, rsqtr_eye_m 1.6, 'wait 10' before quit.
 Probes (scratch, never ship): mc_offg:<class> puts that gun in the off hand; mc_log lists each hand's card layers
 (layer:caller/sprite index + frame letter). Poses: qz_hmd "0 1.6 0 -20 0 0", qz_lhand "0.0 1.5 -0.4 0 0 0", qz_rhand "0.35 0.9 -0.1 0 0 0".

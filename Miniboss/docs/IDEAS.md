@@ -1,4 +1,4 @@
-# Miniboss ideas (not built -- feature freeze until 1.0 is built and headset-tested)
+# Miniboss ideas (not built -- feature freeze until 1.0 is built)
 
 From the owner and the coordinator, 10-27.
 

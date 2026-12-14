@@ -42,8 +42,7 @@ The numbers and the reasons are in `design/BD_XMVE_TIERING.md` (the rule) and th
 6. **Shown, not claimed.** Nothing is called working until a rig log or frames show it on the owner's load order:
    doom2 -> TUD -> LegenDoom -> brutal22test6 -> BD_VoxelPack -> BD22 VR -> XMVE 04/06/05/07 -> Legion of Bones ->
    Champions -> NoMoreHitscans -> Universal Entropy -> SpawnAdjuster -> environment -> mk-crits -> RegenShield ->
-   ShotgunSpawner -> Gun Bonsai -> the RSQ pk3s, on **Black Metal**, with no script errors. Everything is labelled
-   "rig only, not headset-confirmed".
+   ShotgunSpawner -> Gun Bonsai -> the RSQ pk3s, on **Black Metal**, with no script errors.
 7. **One commit per point**, its message naming the point. This file is updated in the same commit.
 8. **Words:** miniboss, never bossfight; no terms from the earlier project.
 9. **Stay in this lane.** The other session's branches and files are not checked or touched unless the owner says so.
@@ -61,7 +60,7 @@ The numbers and the reasons are in `design/BD_XMVE_TIERING.md` (the rule) and th
 commit, breaking rule 7: they share one file and one table. Each point's lines are marked "point N" in the code.
 
 Rig, the owner's full order with BD22 VR 2.0.4u, Black Metal (`-skill 6`), MAP01, ColorfulHell set. Runs `lad_w1`,
-`lad_w8`, `lad_w12`, `lad_w14`, `lad3_w5`, `lad3_ex` in `/home/claude/rig/work/runs`. **Rig only, not headset-confirmed.**
+`lad_w8`, `lad_w12`, `lad_w14`, `lad3_w5`, `lad3_ex` in `/home/claude/rig/work/runs`. **Rig only.**
 - Loads with no script errors from RSQ (the only errors are BD_VoxelPack's own voxeldef.txt lines 66, 72, 77, 892).
 - **Point 1, shown:** colours counted on MAP01 (27 spawns) by world tier:
   - 1: Common 21, Green 5, Blue 1

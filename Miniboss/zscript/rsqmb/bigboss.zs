@@ -33,7 +33,6 @@
 //                 the fight started), so four more Bosses bring the next one.
 //   OPTIONS       Big Boss (rsqmb_ex, on) on RSQ Boss's page; test: netevent rsqmb_exfill <permille> (-1: +25%), also the
 //                 Test and Debug page's rows.
-// Rig only, not headset-confirmed.
 // ============================================================================
 
 extend class RSQMB_Handler

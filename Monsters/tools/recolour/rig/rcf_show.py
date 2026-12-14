@@ -40,7 +40,7 @@ elif sys.argv[1] == 'sheet':
     B, A = last(sys.argv[2]), last(sys.argv[3])
     CW, CH = 480, 230; Y0 = 150
     out = Image.new('RGB', (CW * 2 + 20, 40 + (CH + 26) * len(SCENES)), (18, 18, 18)); d = ImageDraw.Draw(out)
-    d.text((8, 6), 'Dying bodies, before (left: the branch as it was) and after (right: the census fixes), frozen; rig only, not headset-confirmed', fill=(255, 255, 255))
+    d.text((8, 6), 'Dying bodies, before (left: the branch as it was) and after (right: the census fixes), frozen; ', fill=(255, 255, 255))
     d.text((8, 20), 'rig01, sector light 224, 260 units; six monsters each: FireBlu, Gray, Red, Abyss, Black, White (left to right)', fill=(200, 200, 200))
     for i, sc in enumerate(SCENES):
         y = 40 + i * (CH + 26)

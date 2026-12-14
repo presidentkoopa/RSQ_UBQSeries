@@ -1,4 +1,4 @@
-# vr_alone_kr (rig only, not headset-confirmed; qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
+# vr_alone_kr (qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
 VRP t10 spawn 0 DoomImp (60 hp)
 VRP t10 spawn 1 Cyberdemon (4000 hp)
 VRP t10 slot 0 is DoomImp (60 hp)

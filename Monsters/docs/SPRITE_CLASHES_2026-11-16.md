@@ -62,7 +62,5 @@ it back; the HA/HB/HM/HFRM health-bar sprites of the deleted TEXTURES.txt are go
 The owner's PK3TEST folder sorts `RSQ_BDXMTiers_*` before `RSQ_Monsters`. They hold no sprite names and no code (art by
 full path, drawn through `picnum`, and a GLDEFS of brightmaps), so the order does not matter: the same run with the 12
 art pk3s before RSQ_Monsters (run `asm_order3`) drew every tracked monster from its art (RSART: tracked 27, drawn 27),
-as with them after (run `asm_gate2`). Rig only, not headset-confirmed.
-
-Rig only, not headset-confirmed: the Abyss Imp, Abyss Cacodemon, Mr Bones and the AYPB conversion drawn (frame
+as with them after (run `asm_gate2`): the Abyss Imp, Abyss Cacodemon, Mr Bones and the AYPB conversion drawn (frame
 `rig_2026-11-16_assembly/ch104_sprites_drawn.png`, log `rig_logs.txt`).

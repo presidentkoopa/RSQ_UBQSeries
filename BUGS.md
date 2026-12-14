@@ -10,8 +10,8 @@ table re-run). Then ONE batched load: Doom 2 + Brutal Doom 22 test6 + every seri
 tiers left out: no Gun Bonsai base here; the tiers are art), god mode, a scripted session (fight, fire, swing, weapon
 switches, save, load, two map changes): everything compiles, no script error, no VM abort. The same session on plain
 Doom 2 with GNRC Reloaded and with WoS Reloaded (each packed from its shipped tree) and the series: clean too. Vanilla+
-is not compiled (its build needs its inputs checked out). **Nothing here has been played in a headset.** Rig only, not
-headset-confirmed.
+is not compiled (its build needs its inputs checked out). **Nothing here has been played in a headset.**
+
 
 ## What was wrong, in kinds
 

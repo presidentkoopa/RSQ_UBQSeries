@@ -1,4 +1,4 @@
-# old_gbnodes (rig only, not headset-confirmed; qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
+# old_gbnodes (qzd17.3 rig, doom2, 2026-11-03). Script errors from our packs: 0; voxeldef lines (BD_VoxelPack's own): 0
 RSQ Gun Bonsai VR: stock upgrades: Silvergun (8 pruned)
 VRP t0 cvars: rsqgb_kr_enabled=true rsqgb_kr_mode=0 rsqgb_kr_amount=1 rsqgb_kr_boss=3 rsqgb_kr_mix=4 rsqgb_kr_chance=50 rsqgb_kr_life=7 rsqgb_kr_ammo_mode=1 rsqgb_kr_magnet=0 rsqgb_kr_ratio_ammo=65 rsqthp_scheme=0 rsqthp_scale=0.3 rsqthp_dmg=true rsqthp_dn_size=1 rsqthp_lvl=true
 FP kr [stage 0] has: | offered: BitScavenger

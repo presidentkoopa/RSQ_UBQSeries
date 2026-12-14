@@ -62,7 +62,7 @@
 //                 pull the trigger (RS_ScoreService "gold.spend", then RSQGC_Service "cnd.fix", by name).
 //   THE LOG       Kiosk Log (rsqmb_kiosk_log): the drop (offers, prices, the bank, the gold earned since the last Boss win),
 //                 opening and closing, every purchase, LUCKY, every repair and every refusal.
-// Player-facing words say Boss. Rig only, not headset-confirmed.
+// Player-facing words say Boss.
 // ============================================================================
 
 class RSQMB_KPart : Actor

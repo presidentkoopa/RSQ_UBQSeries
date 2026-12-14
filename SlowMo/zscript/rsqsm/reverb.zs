@@ -23,7 +23,7 @@
 // you are in (remembered whenever it asks for a room there, standing or DOWN), or, for a sector it never measured, the
 // last room it picked anywhere. Its other effect ids (Drugged, Dizzy, Psychotic) are never remembered as a room. Not
 // DOWN, the muffle is untouched (standing is held at 0 by the row anyway). Shown on the rig 11-17
-// (SlowMo/docs/rig_2026-11-17_room_reverb/), rig only, not headset-confirmed (needs ears).
+// (SlowMo/docs/rig_2026-11-17_room_reverb/).
 class RSQSM_Reverb : EventHandler
 {
 	bool have, checked;

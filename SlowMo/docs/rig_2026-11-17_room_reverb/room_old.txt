@@ -1,5 +1,5 @@
 # OLD: origin/main 8b82902e27 SlowMo (holds LiveReverb off standing; while DOWN passes LiveReverb's 65535 through), with one trace line
-# rig only, not headset-confirmed (needs ears): the rig has no sound; this is which environment id stands at the end of each tic, not what is heard.
+# rig only: the rig has no sound; this is which environment id stands at the end of each tic, not what is heard.
 # Run: SlowMo/tools/rigtest/smreverb/run.sh rv2_old <SlowMo copy> "+set rv_mode 1 +set LR_lowhealth 1" (owner's full order, MAP01, LiveReverb loaded, LR_lowhealth on as in his ini).
 # The one-tic rows at t230 and t300 are the probe's move tics: 'begin' prints the sector before the probe moves him in that tic, the write is for the sector he was moved to.
 

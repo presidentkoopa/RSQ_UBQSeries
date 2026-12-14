@@ -1,4 +1,4 @@
-# rig only, not headset-confirmed. Order: doom2 > brutal22test6 > BD_VoxelPack > BD22 VR 2.0.4f > LOB > Champions > GunBonsai > every RSQ pk3 except RSQ_GunBonsaiVR (its Grapple unlock gates the hook) > ropeprobe.pk3. MAP01, RES 120, every tic rendered. Script errors in this run: BD_VoxelPack voxeldef 66/72/77/892 only.
+# rig only. Order: doom2 > brutal22test6 > BD_VoxelPack > BD22 VR 2.0.4f > LOB > Champions > GunBonsai > every RSQ pk3 except RSQ_GunBonsaiVR (its Grapple unlock gates the hook) > ropeprobe.pk3. MAP01, RES 120, every tic rendered. Script errors in this run: BD_VoxelPack voxeldef 66/72/77/892 only.
 256 warnings while compiling RSQ_Monsters.pk3:zscript.txt
 173 warnings while parsing scripts
 ROPE_FIRE

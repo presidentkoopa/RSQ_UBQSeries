@@ -11,7 +11,7 @@ the one-off word's drift. So THREAT!, TARGET!, GUARD!, KICK!, drop names and eve
 alike in every Word Font. Pops are not words and do not scale. Reset All covers it (a Slider row on the page);
 the rsqthp_reset alias (KEYCONF) names it too. Open: the rig and the headset.
 
-## 2026-11-16: Word Font, the words over monsters in five fonts -- rig only, not headset-confirmed
+## 2026-11-16: Word Font, the words over monsters in five fonts
 
 Owner-approved 11-16. VisualRewards menu, Arrivals and Words: **Word Font** (`rsqvr_wordfont`, user, archived): 0 Score
 Small (RSSCFN2, the default), 1 SOTN, 2 JFO, 3 Score Big (RSSCFON, the words' only font before), 4 Doom Small. Code:
@@ -33,7 +33,7 @@ metrics = the old table, script errors: only BD_VoxelPack's 4 voxeldef lines; no
 sheet script: `test/wordfont/`. Not shown: the headset; JFO lacks ? " # $ % & ( ) * ; < > @ [ \ ] ^ _ ` (drawn as spaces);
 SOTN lacks $ ; < > @ [ \ ] ^ _ ` (drawn as its ?); a Graveyard stone's text in each font.
 
-## 2026-11-16: Arcade Gold banners, the invulnerability bar, toasts, LEVEL UP, words never overlapping -- rig only, not headset-confirmed
+## 2026-11-16: Arcade Gold banners, the invulnerability bar, toasts, LEVEL UP, words never overlapping
 
 design/BANNERS_AND_HUD.md sections 1-11 and its built table; PRESENTATION_GUIDE.md 4b and 5. Code: `rsqvr/banners.zs`
 (RSQVR_Banners: the banners, the toasts, the test hook `netevent rsqvr_bntest 0..9`), `rsqvr/invbar.zs` (the bar),
@@ -46,7 +46,7 @@ above the HP bar). Art and the fonts' copies (RSQVRBF1 / RSQVRBF2 = Score's RSSC
 Open: headset all of it; the BOSS INCOMING! thralls' own colours (sent or the mockup's); the Boss's name when Miniboss has
 no Boss listed yet at the arrival (BOSS); colour-blind play for the magenta bar.
 
-## 2026-11-05: the owner's approved HP bar icons (11-05) -- rig only, not headset-confirmed
+## 2026-11-05: the owner's approved HP bar icons (11-05)
 
 Done (code: bar.zs, handler.zs; art: tools/gen_art.py -> TEXTURES.rsqthp + RQK5 / RQS4 / RQS5 / RQB3 / RQB4; all under
 Status Markers, no new menu row):
@@ -87,7 +87,7 @@ from BD22's flamethrower itself (fire damage was dealt by the probe).
 
 ## 2026-11-03 (night): the merge -- RSQ VisualRewards = HP bars + damage numbers + level-ups + Kill Rewards -- read first
 
-Rig only, not headset-confirmed. NEXT_PLAN_2026-11-03.md section 1, the owner's name (11-03 18:38-18:43).
+Rig only. NEXT_PLAN_2026-11-03.md section 1, the owner's name (11-03 18:38-18:43).
 
 Done (measured on the QZD 17.3 rig, doom2.wad; probe `tools/rigprobe/zscript_vr.txt` + `run_vr.sh`, test only; key lines
 in `test/evidence/merge_*.txt`):
@@ -135,7 +135,7 @@ Not done / open:
 
 ## 2026-11-03 (evening): the owner's approved design (mockups 18:05-18:12) + his headset reports (18:28-18:36) -- read first
 
-Rig only, not headset-confirmed. Probe `tools/rigprobe/zscript_dn3.txt` + `run_dn3.sh` (test only; adds `dn3_lvl
+Rig only. Probe `tools/rigprobe/zscript_dn3.txt` + `run_dn3.sh` (test only; adds `dn3_lvl
 "tic:kind:level"`, which sends Gun Bonsai's own `bonsai-level-up` event, and logs each number's first glyph: Pos, Prev,
 world height and degrees). Evidence: `test/evidence/dn3_*`.
 
@@ -192,7 +192,7 @@ Not done / open:
 
 ## 2026-11-03 (afternoon): the owner's damage-number round -- read first
 
-Rig only, not headset-confirmed. Owner: "I love all of this, let's get on it"; "I like the numbers but not the
+Rig only. Owner: "I love all of this, let's get on it"; "I like the numbers but not the
 sprites behind them"; "we don't use backstab at all, but I love the headshot and crit idea" (crits after 2.0).
 Rig: tools/rig17/run17.sh (real QZD 17.3), doom2.wad; probe `tools/rigprobe/zscript_dn2.txt` + `run_dn2.sh` (test
 only: scripted spawns, hits, real bullets, hit-stops, pickups, RSQ SlowMo's netevent; logs every number every tic).
@@ -265,7 +265,7 @@ the scratchpad (`frames/<run>/`, `logsA/<run>.log`). Test runner: `test/run.sh <
 
 ## 2026-11-03: Damage Numbers (damnums folded in, the 9999 fixed) -- read first
 
-Rig only, not headset-confirmed. Owner: fold Xaser Acheron's damnums (MIT, github.com/XaserAcheron/damnums v1.0.2,
+Rig only. Owner: fold Xaser Acheron's damnums (MIT, github.com/XaserAcheron/damnums v1.0.2,
 953673c) into HP Bars; "with brutal doom, when we kill a monster its corpse falls to the ground and i see a 9999 every
 single time". Rig: tools/rig17/run17.sh (real QZD 17.3), doom2.wad MAP01, probe `tools/rigprobe/zscript_dn.txt` +
 `run_dn.sh` (test only): spawns monsters one at a time, kills them with traced 20-damage hits (head hitboxes get hit
@@ -312,13 +312,12 @@ strip (180/60 at t20; a plain imp: none). Fix (handler.zs FullOf / LDCandidate, 
 LDLegendaryMonsterTransformed (both by name) -> drawn against its most health since picked; length by spawn
 health. Rig after, LDL 4.2, LD 3.0 and Champions dormant + booster + LDL: candidates no bar until hit, then
 160/180 plain (no strip, length x1.00 like the plain imp); on the turn at half health: 180/60 full strip
-(LDL) or Champions' own 225/225 (dormant mode). Without LegenDoom: unchanged. `test/ld.sh` (+ `test/ldprobe/`).
-Not headset-confirmed. The "Overheal, LegenDoom Lite" lines below are the old behaviour (bars on untouched
+(LDL) or Champions' own 225/225 (dormant mode). Without LegenDoom: unchanged. `test/ld.sh` (+ `test/ldprobe/`). The "Overheal, LegenDoom Lite" lines below are the old behaviour (bars on untouched
 legendaries), kept as history.
 
 ## QoL round 2026-10-31 (owner's picks HP1-HP4 options, HP6-HP9 on) -- read first
 
-Rig only, not headset-confirmed. QZD 17.3 rig, doom2 -> brutal22test6 -> BD_VoxelPack -> BD22_VR-Reloaded 2.0.3h ->
+Rig only. QZD 17.3 rig, doom2 -> brutal22test6 -> BD_VoxelPack -> BD22_VR-Reloaded 2.0.3h ->
 hotfix -> RSQ_HPBars -> probe (`tools/rigprobe/zscript_qol.txt`, `PROBE=qol tools/rigprobe/run.sh`, test only).
 With every series pk3 loaded: no script error but BD_VoxelPack's voxeldef lines.
 
@@ -346,7 +345,7 @@ culling read the console player's camera like the rest of the bars (render-side 
 
 ## Sweep 2026-10-31 (owner's picks 35, 36, 37)
 
-Rig only, not headset-confirmed. QZD 17.3 rig, doom2 -> brutal22test6 -> BD_VoxelPack -> BD22_VR-Reloaded 2.0.3h
+Rig only. QZD 17.3 rig, doom2 -> brutal22test6 -> BD_VoxelPack -> BD22_VR-Reloaded 2.0.3h
 -> hotfix -> (RSQ_DistanceGrab) -> RSQ_HPBars -> probe (`tools/rigprobe/run.sh`, test only). No script error
 but BD_VoxelPack's voxeldef lines.
 

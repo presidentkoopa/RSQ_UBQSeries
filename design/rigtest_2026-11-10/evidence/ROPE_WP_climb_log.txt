@@ -1,4 +1,4 @@
-# rig only, not headset-confirmed. As ROPE_WP_gripstart but rsqwp_swing_grip 0, so the touch hold is a climbing hold; + ropeprobe.pk3.
+# rig only. As ROPE_WP_gripstart but rsqwp_swing_grip 0, so the touch hold is a climbing hold; + ropeprobe.pk3.
 # trimmed: the whip's crack lines up to the latch, then every T_WP / probe line from ROPEW_OFF on
 T_WPW 0 CAST #1 t216 -> ceiling anchor (685 519 188), 8.7 m, flies 5 tics (beam let go 18 tics ago, remembered)
 T_WPW 0 SWING LATCH t221 ceiling at (685 519 188), rope 312, take-up to 0, hop 0, player (378 512 96) vel (0.0 0.0 0.0) -- waiting for a start (grip / jump), its take-up 0

@@ -208,7 +208,7 @@ All optional. Each is found by name at run time; without it nothing happens and 
 <a name="status"></a><img src="../../design/readme_art/heads/wos_reloaded/status.gif" alt="Status" height="44">
 
 Version 1.0.1, built 2026-12-05. `tools/suite.py` and `tools/suite09.py` passed on the QuestZDoom 17.3 Linux rig
-(`HANDOFF.md`). **Rig only: not headset-confirmed.** Open items are in [`../NEXT.md`](../NEXT.md).
+(`HANDOFF.md`). **Rig only.** Open items are in [`../NEXT.md`](../NEXT.md).
 
 Build it yourself: `python3 tools/build.py`, `python3 tools/compile_check.py out/tree`, `python3 tools/suite.py`,
 then `python3 tools/build.py --pk3`. The build refuses a pk3 without a passing suite.

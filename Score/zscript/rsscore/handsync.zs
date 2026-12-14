@@ -12,7 +12,7 @@
 // forward again on the next frame (walking: 4.75 map units a tic each way). And the eye the frame drew from is
 // interpolated, so on a stair, a landing or a lift the hand's height against the body wobbles by up to a tic of
 // the view's motion. Both measured on the rig 2026-11-03 (BD22 VR's axe whooshed and cut while walking, the saber
-// whooshed). Rig only, not headset-confirmed.
+// whooshed).
 //
 // THE FIX, two layers:
 //  1. EXACT, per frame (RSQ Whip's climb and lash already do this, input.zs / whip.zs): the machine with the hands

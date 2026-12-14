@@ -17,7 +17,6 @@
 // "meter.w" / "meter.h") and RSQ SlowMo's countdown row ("countdown.bottom"); without them, where their own formulas
 // would put the Boss meter's row. It answers RSQVR_Service "invbar.bottom" (ui) so RSQ Score's combo rows go under it.
 // PHOTOSENSITIVE MODE: no glint, the edge held still, the band dimmer, the landing flash at 40% (as the other bars).
-// Rig only, not headset-confirmed.
 extend class RSQVR_Banners
 {
 	const IFADE_IN = 2.0;      // owner 11-16 05:44: invulnerable "immediately": the bar is there almost at once

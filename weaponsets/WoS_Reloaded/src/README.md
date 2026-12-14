@@ -8,7 +8,7 @@ more than vanilla's, with no Brutal Doom gore.
 no other mod. If you also use the RSQ UBQ Series, the Series mods it knows about are picked up automatically (list at
 the end); none of them is needed.
 
-Status: tested on the QuestZDoom 17.3 Linux rig (rig only, not headset-confirmed).
+Status: tested on the QuestZDoom 17.3 Linux rig .
 
 ## Load order
 

@@ -1,4 +1,4 @@
-# TEST ONLY. (f) Torso Follows Room Turns OFF (set rsqtr_body_room 0) against the pk3 of 3bf3d2f19 (before it existed), same scripts, same rig, RSQ ShieldSaw at HEAD. Rig only, not headset-confirmed.
+# TEST ONLY. (f) Torso Follows Room Turns OFF (set rsqtr_body_room 0) against the pk3 of 3bf3d2f19 (before it existed), same scripts, same rig, RSQ ShieldSaw at HEAD.
 # Per script: tics logged, trt lines (pawn, both controller yaws, rig body, ShieldSaw bodies, pitch) that differ tic for tic, and rec_check.py segment summaries that differ.
 rmroom: errors off 0 / 3bf3d2f19 0 | tics 669 / 669 | differing trt lines 4 | differing segment summaries 0 of 6
 rmreach: errors off 0 / 3bf3d2f19 0 | tics 859 / 859 | differing trt lines 64 | differing segment summaries 2 of 5

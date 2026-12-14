@@ -1,7 +1,6 @@
 // RSQ FnF -- THE FLASHLIGHT (owner 11-03 20:38: "I support the flashlight proposal. Allow for selectable size, color, and
 // quality."). docs/FLASHLIGHT_PROPOSAL.md's B+: one real spot light from the lens, a see-through additive cone you can see in
-// the air, cut where it meets a wall or a monster (one trace), and a soft hotspot where it lands. Rig only, not
-// headset-confirmed.
+// the air, cut where it meets a wall or a monster (one trace), and a soft hotspot where it lands.
 //
 // IN VR:
 //   1. TAKE: the OFF hand at the flashlight clip, grip: the flashlight is in that hand, ON (a click). The main hand keeps its

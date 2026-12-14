@@ -1,5 +1,5 @@
 # NEW: this commit's SlowMo (write in stat list 127, echo on the spawn tic), with one trace line
-# rig only, not headset-confirmed (needs ears): the rig has no sound; this is the order of the writes, not what is heard.
+# rig only: the rig has no sound; this is the order of the writes, not what is heard.
 
 == rv_new: /home/claude/rig/work/runs/rv_new/run.log
 DOWN from t156 to t399 (up at t400); tics counted: 569

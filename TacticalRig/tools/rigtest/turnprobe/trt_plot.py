@@ -36,5 +36,5 @@ for ax, p in zip(axs[:, 0], logs):
     ax.set_title(p.split('/')[-1], fontsize=9); ax.set_ylabel('deg'); ax.grid(alpha=0.3)
     ax.legend(fontsize=7, loc='best')
 axs[-1, 0].set_xlabel('tic')
-fig.suptitle(title + '  (rig only, not headset-confirmed)', fontsize=11)
+fig.suptitle(title + '  ', fontsize=11)
 fig.tight_layout(); fig.savefig(out, dpi=80)

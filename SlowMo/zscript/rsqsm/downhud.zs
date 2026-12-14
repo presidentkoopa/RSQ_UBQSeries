@@ -38,7 +38,7 @@
 // whole panel (bar, lines, DEATH IN) and a big "DOWN" over it appear in the MIDDLE of the view at 1.6x, hold through the
 // slow-mo fall (RSQSM_Down.ENTRY_HOLD, ~1 s), then glide down and shrink to their place (ENTRY_GLIDE), the label fading as
 // it goes; the thump lands as it comes to rest. Bottom Only: at its place from the first frame. Slam Up: the slam below.
-// Run on the rig 2026-11-09 (design/rigtest_2026-11-09); not headset-confirmed.
+// Run on the rig 2026-11-09 (design/rigtest_2026-11-09).
 // THE EDGE ARROWS: a target farther than 75 degrees from your view (plate.zs decides, and eases the direction after your
 // gaze): the chosen Turn Marker (default Triple Chevron) in its baked momentum frames, pointing the way to turn, with the
 // target's icon on a dark slot on its inner side, round the middle of the view at the mockup's distances (icon 110 px, the
@@ -281,7 +281,7 @@ class RSQSM_DownHud ui
 	//   THE BAR: the series' bar (RSQSMHE / RSQSMHW, drawn by countdown.zs Draw: 8 tinted steps, the sweeping band, the
 	//     breathing edge), pulsing blood red (dark crimson to bright blood red, one beat every 0.8 s), draining with the clock. Its icon the bloodied low-health Doomguy (the IWAD's STFST40 /
 	//     41 / 42: one way, ahead, the other way, 0.2 s a frame). No skull and no gold: never the Boss bar.
-	// Laid out in the panel's mockup px (MW wide, foot MFOOT; X() / Y()). Rig only, not headset-confirmed.
+	// Laid out in the panel's mockup px (MW wide, foot MFOOT; X() / Y()).
 	const AROW = 548.0;       // the bar row's middle
 	const ABAR_H = 34.0;      // the bar's thickness
 	const AFACE_H = 72.0;     // the bloodied face's height

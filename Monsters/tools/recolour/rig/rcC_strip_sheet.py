@@ -29,7 +29,7 @@ def main():
     W, H = side + 13 * (tw + 3), top + len(rows) * (th + 4) + 6
     S = Image.new('RGB', (W, H), (22, 22, 24)); dr = ImageDraw.Draw(S)
     dr.text((6, 4), title, fill=(235, 235, 235))
-    dr.text((6, 18), "rig only, not headset-confirmed. Owner's full order, -skill 6, sector light 224, art on; 480x480 frames x%d, frame number per row." % SC, fill=(170, 170, 170))
+    dr.text((6, 18), "rig only. Owner's full order, -skill 6, sector light 224, art on; 480x480 frames x%d, frame number per row." % SC, fill=(170, 170, 170))
     for i, n in enumerate(NAMES): dr.text((side + i * (tw + 3) + 2, top - 12), n, fill=(235, 235, 235))
     for r, (c, lab, n, u) in enumerate(rows):
         F = np.asarray(Image.open(os.path.join(frames, 'f%05d.ppm' % n)).convert('RGB'))

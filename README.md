@@ -543,7 +543,7 @@ RSQ_GunBonsaiVR), RSQ_Gore.pk3 (now RSQ_Optimization). Do not load darkdoomz.pk3
 under 65,535. Past the cap, sprites share frame slots and draw the wrong picture. On 2026-11-12 the owner's full order
 read 71,572; RSQ Laser Sight's PC VR halo (7,344 frames) was removed for it, and the order read 64,228. Anything baked
 from here is counted first. It is the likely cause of the rogue voxels and the Imp that vanishes before it throws,
-seen in the owner's headset on 11-12; not headset-confirmed.
+seen in the owner's headset on 11-12.
 
 <p align="center"><img src="design/readme_art/mods/front_divider.png" alt=""></p>
 
@@ -612,11 +612,11 @@ monsters and maps, and picks up the Series mods it knows when they are loaded. L
 |---|---|
 | [GNRC_Reloaded_1.0.pk3](pk3/GNRC_Reloaded_1.0.pk3) | **GNRC Reloaded VR 1.0:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
 | [WoS_Reloaded_1.3.pk3](pk3/WoS_Reloaded_1.3.pk3) | **Weapons of Saturn Reloaded 1.3:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
-| [RSQBW-test27.pk3](pk3/RSQBW-test27.pk3) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. Not headset-confirmed. |
+| [RSQBW-test27.pk3](pk3/RSQBW-test27.pk3) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. |
 
 <a name="status"></a><img src="design/readme_art/heads/front/status.gif" alt="Status" height="44">
 
-<p align="center"><img src="design/readme_art/cards/status_board.png" alt="Status board: each RSQ pk3 and both weapon sets with the date of its last commit and its size. Every pk3 was built from its code as it is now. WoS Reloaded 1.0.1 and GNRC Reloaded 0.9.3: rig suites passed 2026-12-05, not headset-confirmed" width="900"></p>
+<p align="center"><img src="design/readme_art/cards/status_board.png" alt="Status board: each RSQ pk3 and both weapon sets with the date of its last commit and its size. Every pk3 was built from its code as it is now. WoS Reloaded 1.0.1 and GNRC Reloaded 0.9.3: rig suites passed 2026-12-05, " width="900"></p>
 
 Read from git on 2026-12-07 by `design/readme_art/make_weaponset_art.py`: the date is each pk3's last commit, and green
 means no code in its folder changed after it. Every pk3 here was built from its code as it is now. The two weapon sets

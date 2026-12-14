@@ -4,7 +4,7 @@
 
 Owner's headset (verbatim): "Cannot reach small of back or neck, saw seems to be attached to helmet and not body when
 it comes for storage, when I turn my head, the shield moves when stored, let's bring back option for left shoulder
-holster, and try and fix this back of neck or lower back thing." Rig only (QZD 17.3 Linux), **not headset-confirmed**.
+holster, and try and fix this back of neck or lower back thing." Rig only (QZD 17.3 Linux).
 Probe: `tools/rigtest/ssbody` (test only, log prefix `ssqb_`).
 
 **Done (measured on the rig):**
@@ -45,7 +45,7 @@ the earlier lane (field declarations only) was kept and finished.
 ## 2026-10-31: owner's picks 12-15 and a bash you can see -- read first
 
 Rig only (QZD 17.3 Linux, doom2 MAP01, brutal22test6 -> BD_VoxelPack -> BD22_VR-Reloaded 2.0.3h + hotfix ->
-RSQ_ShieldSaw + RSQ_Saber [+ RSQ_SlowMo]), **not headset-confirmed**. Probe: `tools/rigtest/ssprobe` (test only:
+RSQ_ShieldSaw + RSQ_Saber [+ RSQ_SlowMo]). Probe: `tools/rigtest/ssprobe` (test only:
 puts the player 90 units short of the wall north of the start with an idle imp between; real hand motion through
 `qz_lhand`). Zero script errors from the pack.
 

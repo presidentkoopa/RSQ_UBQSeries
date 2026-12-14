@@ -13,7 +13,7 @@ Display Info (`netevent bonsai-show-info`, the I key's netevent) opens the waiti
 neither hand the record's own `StartLevelUp`), the card menu sends `bonsai-choose-level-up-option`, Gun Bonsai's
 giver installs it. No Add All anywhere in these runs.
 
-All rows: **rig only, not headset-confirmed.**
+All rows: **rig only.**
 
 | Check | Result | What was shown | Evidence |
 |---|---|---|---|

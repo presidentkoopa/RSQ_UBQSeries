@@ -11,7 +11,7 @@ session's changes (the data sheet move, the watch-check changes). Repo pk3/ and 
 - Ask the owner **one question at a time** (AskUserQuestion), and never cut his options (11-11 14:09).
 - **Don't argue, don't sass, and don't blame his setup.** He had LegenDoom at 0.99 when I suggested the load order.
   Stop when told: he stopped the voxel hunt at 16:5x.
-- Labels: "rig only, not headset-confirmed" / "code only, not shown" / "not yet run".
+- Labels: "code only, not shown" / "not yet run".
 - **Keybinds:** precious; no new keys.
 - **Commits:** by explicit path; never `git add -A`; never commit a pk3.
 - **Art:** Doom asset rips are fine with credit; never redraw someone's art.
@@ -26,7 +26,7 @@ must delete those two so only one BD22 VR loads.**
 At 22:00, pk3/ in this repo and Desktop\PK3TEST matched for all 21 RSQ pk3s (same sizes, built from HEAD).
 
 ## Done 11-11 afternoon and evening (all pushed to main)
-Rig only, not headset-confirmed (design/rigtest_2026-11-10/RESULTS_R1.md, RESULTS_R2.md under R2/R3/R4, RESULTS_LDH.md):
+(design/rigtest_2026-11-10/RESULTS_R1.md, RESULTS_R2.md under R2/R3/R4, RESULTS_LDH.md):
 - **HUD11A:**
   - Score's line;
   - no ShieldSaw bar;

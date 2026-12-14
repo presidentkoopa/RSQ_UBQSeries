@@ -980,7 +980,6 @@ class RSQ_KROtherAmmoBit : RSQ_KRAmmoBit
 //                   drop chance)
 //   ONLY WITH SCORE no RSQ Score, no bank: no gold bits at all (Gold Bits on or off)
 //   THE LOG         Gold Log (rsqvr_gold_log): a line for every kill that threw gold, and one for every gold bit picked up
-// Rig only, not headset-confirmed.
 class RSQ_KRGoldBit : Inventory
 {
 	mixin RSQ_KRBit;
@@ -1087,7 +1086,6 @@ class RSQ_KRGoldBit : Inventory
 //                   ammo bit they rolled (15)
 //   ONLY WITH       RSQ Gun Cards' Weapon Condition on (rsqgc_cnd, off by default): off, or no Gun Cards, no steel bits at all
 //   THE LOG         Steel Log (rsqvr_steel_log): a line for every kill that threw steel, and one for every steel bit picked up
-// Rig only, not headset-confirmed.
 class RSQ_KRSteelBit : Inventory
 {
 	mixin RSQ_KRBit;

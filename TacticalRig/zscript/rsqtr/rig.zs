@@ -132,7 +132,7 @@ class RSQTR_Region
 	const STORCH_F = -0.12;
 	const STORCH_L = 0.15;
 	const STORCH_U = 0.12;
-	// SEATED DEFAULTS (Report rec 8, 11-08; rig only, not headset-confirmed): in the two seated profiles (Seated A / B,
+	// SEATED DEFAULTS (Report rec 8, 11-08): in the two seated profiles (Seated A / B,
 	// rsqtr_profile_active 3 / 4) the hips and the low belt spots (SeatedMoves) that still sit at their standing default
 	// (never moved by hand, by slider or by a profile) are put here instead: up and forward onto the front of the lap and
 	// the lower belly, inboard of the hips' outer side (clear of armrests). Same "left" conventions and radii as above.
@@ -396,7 +396,7 @@ class RSQTR_Rig : EventHandler
 
 	// ---- THE RIG RIDES UP WHILE YOU ARE DOWN (owner 11-11 23:56: "can't reach holsters when DOWN"; 11-12 03:41: "stopping
 	// view from lowering doesn't make us down, does it, find a new solution"; Holsters Ride Up When Down, rsqtr_down_lift,
-	// on; code only, not run on the rig and not headset-confirmed) ---------------------------------------------------
+	// on; code only, not run on the rig) ---------------------------------------------------
 	// RSQ SlowMo's DOWN drops the view to 40% of standing by scaling the pawn's ViewHeight (its down.zs Crouch). The
 	// rig hangs from that view and the engine places your hands from it, so everything stays where your body is, but
 	// 25 units lower in the map: the hips (0.70 m under the eyes) end AT the floor and the saber, whip and flare spots
@@ -425,7 +425,7 @@ class RSQTR_Rig : EventHandler
 	}
 
 	// ---- THE POUCH REACHES FOR YOUR HAND (owner 11-09 17:26: "We could even consider letting the ammo pouch move to the
-	// player's hand a few cm"; Pouch Reaches for Your Hand, rsqtr_pouch_reach, on; rig only, not headset-confirmed) ---------
+	// player's hand a few cm"; Pouch Reaches for Your Hand, rsqtr_pouch_reach, on) ---------
 	// While the OFF hand (the reload hand) is within the pouch's radius + POUCH_REACH_BAND of its own place, the pouch's
 	// centre eases toward the hand, by at most POUCH_REACH_M (never more than half the way to the hand), and eases back as
 	// the hand leaves: full at the sphere's edge and inside it, nothing POUCH_REACH_BAND further out. The grab zone, its
@@ -3644,8 +3644,7 @@ class RSQTR_Rig : EventHandler
 	// else Ammo1, against its MaxAmount -- green is half or more of it, yellow less. 12 steps (models/rsqtr/rtarc01..12.obj,
 	// tools/gen_ammoarc.py): 0 only when empty (no arc), 12 (the closed circle) only when full, else the nearest twelfth.
 	// It shows exactly when a gun holster's light shows (pip[r] visible, so Holster Rings and Ammo Light rule it), at its
-	// alpha, and is turned to the eyes as the rule picture is (DrawRulePic). Local, never in play. (rig only, not
-	// headset-confirmed)
+	// alpha, and is turned to the eyes as the rule picture is (DrawRulePic). Local, never in play.
 	const ARC_R = 0.40;            // the arc's radius, in holster radii (the light is 0.26, the holster's ring 1.0)
 	const ARC_STEPS = 12;
 	static double AmmoFrac(Weapon w)
@@ -3713,7 +3712,7 @@ class RSQTR_Rig : EventHandler
 		return inside ? 1 : IDLE[prof - 1];
 	}
 
-	// ---- RIG CLUTTER (owner 2026-11-08, design/PARKED.md "Rig clutter"; rig only, not headset-confirmed) ----------------
+	// ---- RIG CLUTTER (owner 2026-11-08, design/PARKED.md "Rig clutter") ----------------
 	// What is DRAWN only: grab zones, presses and overlap rules are unchanged. Local (this machine's rings).
 	//   1. ONLY WHAT THE HAND CAN USE: a ring shows to a hand only if a grip / Use by THAT hand there would do something
 	//      today (holster, draw, swap, take an item, put an item home; a refusal is not doing something).

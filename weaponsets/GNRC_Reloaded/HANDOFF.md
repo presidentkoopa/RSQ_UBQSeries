@@ -28,13 +28,13 @@
 - Menu (owner 06:53: "if rsq is loaded then we see more options but otherwise not"): the pages' class GNRCB_SeriesMenu drops rows
   that need an RSQ mod when it is absent: the grenade's slow-motion rows (RSQ SlowMo, RSQSM_Service). The rest match BD22 VR's.
 - Not done here: RSQ Gun Cards still looks for RSQB_GN_Ammo by name (its grenade count on the card); it needs the new name.
-- Result: suite.py PASSED, suite09 PASSED (sounds, one-gun and off-hand-alone gesture, no self-hit, dropped magazine to reserve, Dual button). pk3 sha256 272612b3dc6a88cc…; rig only, not headset-confirmed.
+- Result: suite.py PASSED, suite09 PASSED (sounds, one-gun and off-hand-alone gesture, no self-hit, dropped magazine to reserve, Dual button). pk3 sha256 272612b3dc6a88cc….
 
 ## 0.9.2 (2026-12-05)
 - BD22's Dual button: +user3 gives StartDualWield (handler.zs WorldTick), as WoS_Reloaded 1.0; suite09 checks it.
 - Result: suite.py PASSED, suite09 PASSED (+user3 read from RSQ Switch's log: in the rig an off-hand gun never plays its lower, a swap waits 96 frames; both sets). pk3 sha256 04e4dbe1eda2ea38…; rig only.
 
-## 2026-12-05 later: 0.9.1 (owner's headset test of WoS_Reloaded 0.9). Rig only, not headset-confirmed
+## 2026-12-05 later: 0.9.1 (owner's headset test of WoS_Reloaded 0.9)
 - rsq/shotfx.zs ported from BD22 VR 2.0.6c (c80a993): 2.0.6d's VisualThinker dots and puffs draw wrong in the headset
   (owner on WoS: "two projectiles and neither comes from the barrel"); tools/lib/zs_port.py PIN_REV.
 - RS Ballistics' room tail off (rsq/flash.zs Tail): GNRC's shots carry their own room; the tail was a second echo.
@@ -43,7 +43,7 @@ Result: suite.py PASSED, suite09 PASSED (True Bullets dots pinned to BD22 VR 2.0
 
 ## 2026-12-05: 0.9 (owner: "make these weaponsets the best they can be for VR, and try to tie them into the larger RSQ UBQS";
 BD22 VR's rows, all asked; "we will never, ever load these with bd, or each other")
-Rig only, not headset-confirmed. Built on BD22 VR Reloaded 2.0.6e (df27062); the basics stay pinned (their own revision,
+Rig only. Built on BD22 VR Reloaded 2.0.6e (df27062); the basics stay pinned (their own revision,
 tools/lib/basics.py PIN). Rig: this repo's tools/rig through weaponsets/rigws/rig.py, on Doom II (doom2.wad, never committed).
 
 Rebuild on a machine without the third-party inputs:
@@ -95,7 +95,7 @@ Evidence: design/rigtest_2026-12-05_weaponsets/ (the 0.8 pk3's suite on the same
 Not shown: anything in the headset; sounds heard (the rig is muted); the Gun Cards card; SSG Two Shells and the Side Port
 by a robot hand (the hand-reload counts pass with both on); the Dot scope; the minigun's sound fixes.
 
-## 2026-11-16 0.8 (owner's list 03:44 "all of it", 03:51 answers, version 0.8). Rig only, not headset-confirmed
+## 2026-11-16 0.8 (owner's list 03:44 "all of it", 03:51 answers, version 0.8)
 Standalone first (owner 03:45): every item works on doom2 + GNRC alone; Series hooks are by name and optional.
 Evidence: design/rigtest_2026-11-16_gnrc/ (filtered logs and frames). README.md (this folder) is the player's page.
 

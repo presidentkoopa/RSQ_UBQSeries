@@ -31,7 +31,7 @@
 - Menu (owner 06:53: "if rsq is loaded then we see more options but otherwise not"): the pages' class WOSB_SeriesMenu drops rows
   that need an RSQ mod when it is absent: the grenade's slow-motion rows (RSQ SlowMo, RSQSM_Service). The rest match BD22 VR's.
 - Not done here: RSQ Gun Cards still looks for RSQB_GN_Ammo by name (its grenade count on the card); it needs the new name.
-- Result: suite.py PASSED, suite09 PASSED (sounds, one-gun and off-hand-alone gesture, no self-hit, dropped magazine to reserve, Dual button). pk3 sha256 706a2137e565da28…; rig only, not headset-confirmed.
+- Result: suite.py PASSED, suite09 PASSED (sounds, one-gun and off-hand-alone gesture, no self-hit, dropped magazine to reserve, Dual button). pk3 sha256 706a2137e565da28….
 
 ## 1.0 (2026-12-05, owner 06:02: "wos chaingun no fire sound. ssg no shell insert or flick close sound. rifle underbarrel missing all reload sequence sounds ... it needs a DUAL button like in BD22")
 - Rig sound log (QZSND, the three guns on 0.9.1) first: the Rotary Cannon's burst played only "spin" = GNRC's MGSPIN, a motor whir
@@ -43,9 +43,9 @@
 - BD22's Dual button: +user3 gives StartDualWield (handler.zs WorldTick), RSQ_Dual's own swap; the Dual Wield key unchanged.
 - Checks: suite.py gates the three sounds (QZSND) per gun; suite09 the +user3 swap (press 1 off hand empty, press 2 the gun's off copy).
   suite09's gesture line had a syntax slip from 0.9.1's edit (comment before a comma): fixed.
-- Result: suite.py PASSED (with the three sound checks), suite09 PASSED (with +user3). pk3 sha256 d8b1798869371dae…; rig only, not headset-confirmed.
+- Result: suite.py PASSED (with the three sound checks), suite09 PASSED (with +user3). pk3 sha256 d8b1798869371dae….
 
-## 2026-12-05 later: 0.9.1 (owner's headset test of 0.9, 04:44 / 04:49 / 05:06). Rig only, not headset-confirmed
+## 2026-12-05 later: 0.9.1 (owner's headset test of 0.9, 04:44 / 04:49 / 05:06)
 - "it looks like I fire two projectiles and neither comes from the barrel" (the pistols): BD22 VR 2.0.6d (ad70653) made the
   True Bullets dots and impact puffs VisualThinkers, and those draw wrong in the headset (found by the BD22 VR session;
   this set took 2.0.6d with the 2.0.6e re-sync). rsq/shotfx.zs is now ported from 2.0.6c (c80a993: dots and puffs as
@@ -69,7 +69,7 @@ Result: suite.py PASSED, suite09 PASSED (True Bullets dots pinned to BD22 VR 2.0
 
 ## 2026-12-05: 0.9 (owner: "make these weaponsets the best they can be for VR, and try to tie them into the larger RSQ UBQS";
 BD22 VR's rows, all asked; "we will never, ever load these with bd, or each other")
-Rig only, not headset-confirmed. Built on BD22 VR Reloaded 2.0.6e (df27062); the basics stay pinned (their own revision,
+Rig only. Built on BD22 VR Reloaded 2.0.6e (df27062); the basics stay pinned (their own revision,
 tools/lib/basics.py PIN). Rig: this repo's tools/rig through weaponsets/rigws/rig.py, on Doom II (doom2.wad, never committed).
 
 Rebuild on a machine without the third-party inputs:
@@ -134,7 +134,7 @@ Not shown: anything in the headset; sounds heard (the rig is muted); the Gun Car
 by a robot hand (the hand-reload counts pass with both on); the Dot scope; the minigun's sound fixes.
 
 ## 2026-11-16 06:00: 0.8 (owner 03:30 "all seven", 03:33 five mechanics, 03:45 standalone first, 03:51 version 0.8)
-Rig only, not headset-confirmed. Evidence: rigtest_2026-11-16/ (RIG_LOGS.md, SUITE_REPORT.md, frames).
+Rig only. Evidence: rigtest_2026-11-16/ (RIG_LOGS.md, SUITE_REPORT.md, frames).
 Fixes (review /home/claude/suggestions/WoS_Reloaded_suggestions.md):
 - 1 Chaingun spots: RSQWS_ChaingunSpot (RandomSpawner replaces Chaingun) gives the Rotary Cannon or the Maschine Rifle,
   half each, map pickups and Chaingunner drops alike (rig, Rotary Cannon / Maschine Rifle: WoS alone 12/8 placed and

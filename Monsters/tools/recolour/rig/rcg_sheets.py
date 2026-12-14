@@ -10,7 +10,7 @@ import sys, os, glob
 import numpy as np
 from PIL import Image, ImageDraw
 
-NOTE = "rig only, not headset-confirmed. Owner's full order and saved settings, -skill 6, rig01, sector light 224, 640x640 frames."
+NOTE = "rig only. Owner's full order and saved settings, -skill 6, rig01, sector light 224, 640x640 frames."
 ORDER = 'left to right: Green, White, Black, Gray, Red, FireBlu'
 BANDS = [(0, 20), (36, 82), (96, 142), (150, 194), (200, 255)]
 PIECES = ['Guts (GUTS)', 'XDeathArm1 (XARM)', 'XDeathArm2 (XARM)', 'Gib_Arm (XDT5)', 'XDeathOrgan1 (XME8)',

@@ -1,5 +1,5 @@
 // RSQ_TacticalRig -- BRUTAL DOOM'S DUAL KEY WITH A GUN IN THE OFF HAND ONLY (owner 2026-11-09 17:24: "if I have an off-hand
-// weapon and an empty main hand and I press BD Dual, I want the main-hand equivalent"; rig only, not headset-confirmed).
+// weapon and an empty main hand and I press BD Dual, I want the main-hand equivalent").
 //
 // Brutal Doom 22's Dual key (+user3) is read by its own ACS (Inputs.acs: while the button is held it gives the token
 // StartDualWield, one a tic), and BD22 VR Reloaded's RSQ_Dual takes the token at the start of the next tic and toggles

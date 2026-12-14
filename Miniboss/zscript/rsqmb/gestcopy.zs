@@ -16,7 +16,6 @@
 // NETPLAY: the pose is the console player's local hardware; the answers are about the console player.
 //
 // THE HANDS: RSQMB_HandSync.Fix (tools/handsync), the frame's hand carried to the body this tic.
-// Rig only, not headset-confirmed.
 
 // where a hand is and how it is turned, in the player's own frame, in metres; every hand its own controller
 class RSQMB_GPose
@@ -253,7 +252,7 @@ class RSQMB_GCopy : StaticEventHandler
 	// The left hand is the right hand's mirror image: the back of the right hand is the controller's right side, the
 	// back of the left hand its left side. (Gun Cards' FaceDot and RSQ Boss's InnerDot had the left hand's sideways
 	// part with the wrong sign until this day; they agreed with this only at a full 90 degree turn.)
-	// Code only: not compiled, not run, not headset-confirmed.
+	// Code only: not compiled, not run.
 	const SIDE_IN = 1;            // the inside of the wrist (the pulse side)
 	const SIDE_BACK = 2;          // the back of the wrist (the watch side)
 	const FACE_BACK_ON = 80.0;

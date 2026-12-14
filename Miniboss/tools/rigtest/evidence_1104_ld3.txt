@@ -1,4 +1,4 @@
-# RSQ Miniboss with full LegenDoom 3.0 vs LegenDoom Lite 4.2 -- rig only, not headset-confirmed (qzd17.3 rig, doom2 MAP01, 2026-11-04)
+# RSQ Miniboss with full LegenDoom 3.0 vs LegenDoom Lite 4.2 -- (qzd17.3 rig, doom2 MAP01, 2026-11-04)
 # Order: doom2 -> lo2 01-07 (03 = 03_BD22_VR-Reloaded_2.0.3v) -> GunBonsai 0.10.6 -> LegenDoom 3.0 | Lite 4.2 -> mk-champions 2021-03-09 -> LDL_BD22VR_Patch -> all RSQ pk3s -> ld3probe
 # Script: ld3_script.txt (LD_legendaryhealthboss 400 so the boss factor beats the normal 300; champion_OverrideChance 35). Runner: ld3_run.sh
 # mbf_*: the fixed RSQ_Miniboss.pk3; mbld3_c / mbldl_c / mbld3_lm*: the HEAD pk3 before the fix (same code except LD_legendarymonsters 0).

@@ -20,7 +20,6 @@
 //   THE LOG               Gold Log (rs_score_gold_log): every deposit and spend, and the gold earned on each map as it ends.
 //   ON SHOW               RSQ Gun Cards' off-hand watch card (GOLD n), asked by name ("gold"); and the Boss kiosk's counter.
 //                         Not on Score's line (owner 2026-11-16 06:30: the readout moved to the watch card).
-// Rig only, not headset-confirmed.
 // ============================================================================
 
 class RS_ScoreGold : EventHandler

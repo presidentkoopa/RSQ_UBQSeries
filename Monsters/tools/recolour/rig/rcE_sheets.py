@@ -6,7 +6,7 @@ into the sheets in MonsterRecolour/docs/. Frame numbers were picked from the run
 import sys, os
 from PIL import Image, ImageDraw
 
-NOTE = "rig only, not headset-confirmed. Owner's full order and saved settings, -skill 6, rig01, sector light 224."
+NOTE = "rig only. Owner's full order and saved settings, -skill 6, rig01, sector light 224."
 
 def frame(d, n, box, scale):
     im = Image.open(os.path.join(d, 'f%05d.ppm' % n)).convert('RGB').crop(box)

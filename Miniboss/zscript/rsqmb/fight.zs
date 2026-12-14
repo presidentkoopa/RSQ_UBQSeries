@@ -24,7 +24,7 @@
 //                   entered again (WorldLoaded IsReopen): kept for a save from before.
 // Everything is asked BY NAME (nothing links): RSQVR_Service (words, pops, beams), RSQSM_Service (arrows, the landing slow),
 // RSQGD_Service (glow), RSQMN_RosterService (tiers). A mod absent: that part is skipped, quietly.
-// Rig 11-09 (TestRig/bossfight_rig), not headset-confirmed.
+// Rig 11-09 (TestRig/bossfight_rig).
 // ============================================================================
 
 extend class RSQMB_Handler

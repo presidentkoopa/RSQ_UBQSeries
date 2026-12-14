@@ -1,6 +1,6 @@
 // ============================================================================
 // RS_BDArt -- the colour ladder's PAINTED ART for Brutal Doom's and XMVE's monsters, drawn without new sprite names
-// (2026-11-13; moved here from the MonsterRecolour prototype's driver). rig only, not headset-confirmed.
+// (2026-11-13; moved here from the MonsterRecolour prototype's driver).
 //
 // WHO HOLDS THE COLOUR. A monster's colour is its kit (RS_BDKit: rung above entry -> Tier()). A piece that came out of a
 // coloured body (a corpse that is a new actor, a crawler, a last stand, a limb, a gib) holds it in an RS_BDHue, put on

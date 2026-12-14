@@ -690,7 +690,7 @@ Headlock as a human shield (a separate option). Random ammo in grabbed weapons w
 ## D37 — ROUND THREE: HIT WITH IT, PALM SWITCHES, THROW THE HEADLOCK, TRUER THROWS, HIT-STOP. 2026-10-31.
 
 Owner picks 19, 21, 23, 24 (yes, on) and 22 (option, off). Built on apply/04_DISTANCEGRAB.md §4 1a, §7 and §3,
-surveys/06_GRAB_INTERACTION.md §4.4 and §4.7, surveys/01_MELEE.md §3.5-3.6. Rig only, not headset-confirmed.
+surveys/06_GRAB_INTERACTION.md §4.4 and §4.7, surveys/01_MELEE.md §3.5-3.6.
 
 - **Hit with what you hold** (`rsqdg_swing`, `rsqdg_swing_mps` 3; hold.zs SwingTick). §7's three decisions as
   written: the held thing stays `bTHRUACTORS`; the gate is the held thing's own travel with the body's taken out;
@@ -758,7 +758,7 @@ touch) is `Melee/zscript/rsqml/headlock.zs` now, its settings `rsqml_headlock*`.
   the imp alone → Melee 1, this mod not ready (logs `mel_hl_dg2`).
 - D33's no-THRUACTORS and FORCEINFIGHTING reasoning and D34's mass gate went with the code (headlock.zs).
 
-## D40 — 1.0 ROUND (owner, BUGS_1.0.md items 4, 16, 20). 2026-11-06. Rig only, not headset-confirmed.
+## D40 — 1.0 ROUND (owner, BUGS_1.0.md items 4, 16, 20). 2026-11-06.
 
 - **The throw (item 20: "sometimes it doesn't follow through, or it drops at my feet").** Two causes in hold.zs:
   1. The auto-throw (D36) read the arm from the RAW palm, one tic apart, against the pawn. A tic with no new frame

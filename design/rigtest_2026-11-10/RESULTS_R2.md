@@ -1,6 +1,6 @@
 # RESULTS_R2 (rig batch R2, 2026-11-11, after the owner lifted the no-rig order at 15:35)
 
-Everything marked shown is **rig only, not headset-confirmed**. Harness: `evidence/R2_r2run.sh` (run.sh with BD22 VR
+Everything marked shown is **rig only, **. Harness: `evidence/R2_r2run.sh` (run.sh with BD22 VR
 **2.0.4h** and an optional LegenDoom slot), probe `evidence/R2_probe/` (test only: readouts and setters by name) plus
 the shared r10.pk3. Launch R2A: doom2 > brutal22test6 > BD_VoxelPack > BD22 VR 2.0.4h > LOB > Champions > GunBonsai >
 every RSQ pk3 in pk3/ > r10 > r2. RES 1080, every rendered frame dumped. Log: `evidence/R2_R2A_run.log`, script
@@ -64,7 +64,7 @@ readout note: the probe saw no `R2 KICK` for the real shots either, so the kick 
 
 # R3 (2026-11-11, after the owner's "get on the still open items" at 16:14)
 
-Rig only, not headset-confirmed. Order: doom2 > LegenDoom_3.0 > brutal22test6 > BD_VoxelPack > **BD22 VR 2.0.4i** > LOB >
+Rig only. Order: doom2 > LegenDoom_3.0 > brutal22test6 > BD_VoxelPack > **BD22 VR 2.0.4i** > LOB >
 Champions > GunBonsai > every RSQ pk3 (Melee ee0f71c8 and SlowMo 54912e16 rebuilt; Accessibility and GunCards rebuilt from
 5a08eeca before R3G) > r10 > r2 probe. RES 480. Launches R3A-R3G: logs `evidence/R2_R3?_run.log`, scripts `R2_R3?_script.txt`.
 Every launch: only the 4 BD_VoxelPack voxeldef errors. (R3A's first try ran the script through `exec` and the commands

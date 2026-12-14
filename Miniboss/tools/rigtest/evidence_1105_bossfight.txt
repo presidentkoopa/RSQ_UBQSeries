@@ -1,4 +1,4 @@
-RSQ Miniboss -- BOSSFIGHT rig evidence, 2026-11-05 (QZD 17.3 rig, rig only, not headset-confirmed)
+RSQ Miniboss -- BOSSFIGHT rig evidence, 2026-11-05 (QZD 17.3 rig)
 Probe: tools/rigtest/bfprobe (test only). Frames: the session scratchpad bossfight/key/.
 
 == Run A: doom2 MAP01 + Score + SlowMo + Glow + VisualRewards + Miniboss + probe: meter from kills + Score style, ready,

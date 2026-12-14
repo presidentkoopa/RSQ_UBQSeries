@@ -20,7 +20,6 @@
 // player's HUD scale; round the gaze. Banner Size (rsqvr_banner_size) scales it.
 // VR: quads and text only (Screen.DrawTexture / DrawText); no clip rectangle and no Screen.Dim (neither shows on the
 // projected HUD in VR).
-// Rig only, not headset-confirmed.
 
 class RSQVR_Banner play
 {
@@ -214,7 +213,6 @@ class RSQVR_Banners : EventHandler
 	// nothing more at FIGHT IN. Heard on the machine of the banner's player only (a sound is no game state, so playing it
 	// for the console player alone keeps every machine in step), unattenuated, from that player's own body; not when that
 	// player has Banners off. (CHANF_LOCAL is not used: on the 17.3 rig a sound started with it never showed as playing.)
-	// Rig only, not headset-confirmed.
 	void Siren(RSQVR_Banner b)
 	{
 		if (!b || b.moment != M_BOSSINCOMING || b.sirens > 0) return;

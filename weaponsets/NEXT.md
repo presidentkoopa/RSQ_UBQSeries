@@ -1,6 +1,6 @@
 # Weapon sets: handoff and what is next (2026-12-05 09:30)
 
-Current builds, all rig only, nothing headset-confirmed:
+Current builds:
 - **WoS_Reloaded 1.0.1**: pk3/WoS_Reloaded_1.0.1.pk3
 - **GNRC_Reloaded 0.9.3**: pk3/GNRC_Reloaded_0.9.3.pk3
 - **BD22 VR Reloaded 3.0.4.3** (3.0.4.2 was 2.0.6f, renamed by the owner; 3.0.4.3 put True Bullets back as before any optimisation): RSQ_BD_VR_Reloaded repo, pk3/03_BD22_VR-Reloaded_3.0.4.3.pk3

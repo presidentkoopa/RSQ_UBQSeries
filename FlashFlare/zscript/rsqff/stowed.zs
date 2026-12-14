@@ -1,5 +1,5 @@
 // RSQ FnF -- THE FLARE AND THE FLASHLIGHT SHOWN ON THE BODY (owner 11-04 19:0x: "Always show flare, flashlight ... Toggle
-// show ___ on/off in each mod's options"). Rig only, not headset-confirmed.
+// show ___ on/off in each mod's options").
 //   SHOW FLARE (rsqff_show_flare, each player's own, on): while you carry a flare, one hangs at the chest pocket, upright,
 //     cap up, leaning a little forward (as the Tactical Rig hangs it). With RSQ Tactical Rig's flare holster on, the rig
 //     draws it there instead (it reads this same row by name) and the pocket shows nothing.

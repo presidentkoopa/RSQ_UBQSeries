@@ -1,4 +1,4 @@
-# Rig 11-11: the last five checks (rig only, not headset-confirmed)
+# Rig 11-11: the last five checks 
 
 The owner asked for these five on 11-11. Three launches, all on the owner's order from `run.sh` (doom2 > brutal22test6 >
 BD_VoxelPack > BD22 VR 2.0.4f > LOB > Champions > GunBonsai > every RSQ pk3, RSQ_GunBonsaiVR included). Extras: the
