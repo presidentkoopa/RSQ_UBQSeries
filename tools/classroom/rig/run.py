@@ -30,7 +30,7 @@ if mode == 'moves':
           'warp 206 %d' % (Y[3] + 300), 'wait 20'] + shots(1, 50) + ['wait 40',
           'echo MARK hands', 'warp 152 %d' % (Y[4] + 485), 'wait 20', '+use', 'wait 4', '-use', 'wait 60',
           'echo MARK down', 'warp 0 %d' % (Y[12] + 100), 'wait 500', 'kill ZombieMan', 'wait 120', 'echo MARK tiers', 'warp 0 %d' % (Y[13] + 100), 'wait 80', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 60', 'rsq_mon_worldtier',
-          'echo MARK boss', 'warp 0 %d' % (Y[14] + 100), 'wait 240', 'warp 0 %d' % (Y[14] + 250), 'wait 400', 'kill monsters', 'wait 120', 'kill monsters', 'wait 200', 'rsq_mon_worldtier',
+          'echo MARK boss', 'warp 0 %d' % (Y[14] + 100), 'wait 240', 'netevent rsqmb_callin 1', 'wait 80',
           'echo MARK after', 'wait 10', 'quit']
 else:
     for k, y in enumerate(Y):

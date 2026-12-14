@@ -104,9 +104,21 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
     # the exit: jambs in the next teacher's colour, the door (shut: its ceiling on its floor)
     for jx in (door_out - DOORW - 8, door_out + DOORW):
         R(jx, y1, jx + 8, y1 + 2, floor=zout, ceil=zout + 136, light=255, wall=ctex(nxt), side=wall)
-    R(door_out - DOORW, y1, door_out + DOORW, y1 + GAP, floor=zout, ceil=zout, ftex="0GRATA01", tag=200 + k,
-      wall=WALL, side="ODOORE01", door=True)
+    doorway(door_out, y1, zout, 200 + k, wall)
     return y1 + GAP
+
+def doorway(x, y, z, tag, wall, use=None):
+    """a door 128 wide and 128 high across the gap at y: a header piece on each side (the wall comes down to 128 over the
+    floor there), so the door's 128 x 128 face shows whole and once; the door itself between them"""
+    for yy in (y, y + GAP - 2):
+        R(x - DOORW, yy, x + DOORW, yy + 2, floor=z, ceil=z + 128, ftex="0GRATA01", wall=wall, side=wall)
+    k = dict(use=use) if use else {}
+    R(x - DOORW, y + 2, x + DOORW, y + GAP - 2, floor=z, ceil=z, ftex="0GRATA01", tag=tag, wall=wall, side="ODOORE01", door=True, **k)
+
+def crate(x, y, zb, tag):
+    """a 64 x 64 x 64 crate on the map's 64 grid (so its top lines up): OCRATA01 at half size on every face"""
+    x -= x % 64; y -= y % 64
+    R(x, y, x + 64, y + 64, floor=zb + 64, ceil=zb + CEIL, ftex="OCRATA01", tag=tag, side="OCRATA01", sscale=2.0, fscale=2.0)
 
 def pad(x, y, tex, zb=0, half=64, tag=0):
     R(x - half - 16, y - half - 16, x + half + 16, y + half + 16, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=tag)
@@ -131,7 +143,7 @@ BOARD = {
     11: ("SLOW", "CYAN", ["IT IS TOO FAST TO HIT", "CROSS YOUR WRISTS: SLOW TIME", "THEN HIT IT"]),
     12: ("DOWN", "BROWN", ["LET IT HIT YOU", "KILLING HIT? YOU GO DOWN", "KILL YOUR TARGET: YOU GET UP"]),
     13: ("MONSTER TIERS", "COMMON", ["COLOR SAYS HOW TOUGH", "THEY RANK UP OR DOWN WITH YOUR PLAY", "KILL THREE WAVES"]),
-    14: ("THE BOSS", "RED", ["STAND ON THE RED PLATE TO CALL IT", "IN A GAME: INSIDE OFF WRIST, USE: CALL", "KILL THE BOSS"]),
+    14: ("THE BOSS", "RED", ["KILLS FILL THE BOSS METER", "FULL: TURN THE INSIDE OF YOUR OFF WRIST TO YOUR EYES", "START FIGHT SHOWS IN GOLD: PRESS USE", "THAT CALLS A MINIBOSS IN A GAME"]),
 }
 def board(k, y, zb, room_wall, x0=-W, x1=W, west=True, east=True):
     for on, xa, xb in ((west, x0 - 1, x0), (east, x1, x1 + 1)):
@@ -147,8 +159,7 @@ def build():
     strip(-W - 2, y, -W, y + 384, "COMMON", 0, WALL); strip(W, y, W + 2, y + 384, "COMMON", 0, WALL)
     strip(-W, y + 384, -DOORW - 8, y + 386, "COMMON", 0, WALL); strip(DOORW + 8, y + 384, W - 136, y + 386, "COMMON", 0, WALL)
     for jx in (-DOORW - 8, DOORW): R(jx, y + 384, jx + 8, y + 386, ceil=136, light=255, wall=ctex("BROWN"), side=WALL)
-    R(-DOORW, y + 384, DOORW, y + 400, ceil=0, ftex="0GRATA01", tag=200, side="ODOORE01", door=True,
-      use=dict(special=12, args=(0, 16, 150)))                     # Door_Raise, arg 0: the door behind the line (an ordinary door)
+    doorway(0, y + 384, 0, 200, WALL, use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: the door behind the line (an ordinary door)
     sign(W - 132, y + 384, 0, 0, WALL)
     board(0, y + 100, 0, WALL)
     T(0, y + 96, ttype=1, angle=90)
@@ -222,11 +233,11 @@ def build():
     y = room(k, y0, 512, "ABYSS", "YELLOW", WALL, door_in=176, door_out=-176, board_east=False)
     R(256, y0 + 150, 352, y0 + 280, ftex="0GOOPY01", light=255, tag=100 + k, wall=WALL, mid="OLASRA16")
     pad(-50, y0 + 250, "0TECHB02", half=56, tag=100 + k)
-    R(20, y0 + 512, 148, y0 + 513, floor=0, ceil=124, light=224, wall="0WRNGA01", side=WALL)
-    R(32, y0 + 512, 136, y0 + 514, floor=0, ceil=112, light=224, wall="OTUDRB20", side=WALL)
-    R(150, y0 + 512, 150 + 100, y0 + 513, floor=72, ceil=122, light=255, wall="RQKS%02d" % k, side=WALL, wscale=5.12)
+    R(-76, y0 + 512, 76, y0 + 513, floor=0, ceil=140, light=224, wall="0WRNGA01", side=WALL)
+    R(-64, y0 + 512, 64, y0 + 514, floor=0, ceil=128, light=224, wall="OTUDRB20", side=WALL)
+    R(84, y0 + 512, 84 + 128, y0 + 513, floor=72, ceil=136, light=255, wall="RQKS%02d" % k, side=WALL, wscale=4.0)
     T(-50, y0 + 250, tid=100 * k + 1); T(304, y0 + 215, ttype=6)
-    T(-200, y0 + 140, tid=100 * k + 3); T(84, y0 + 470, tid=100 * k + 4)
+    T(-200, y0 + 140, tid=100 * k + 3); T(0, y0 + 470, tid=100 * k + 4)
     SIGNS.append((k, "REACH", "ABYSS", ["PULL THE KEY TO YOUR HAND", "THROW A BARREL AT THE WALL"]))
     # ---- 9 FIRE AND LIGHT (Yellow): a chest-high wall across the room, the lock low behind it
     k = 9; y0 = y
@@ -234,9 +245,9 @@ def build():
     R(-W, y0 + 300, W, y0 + 576, ftex="0GRATA01", tag=100 + k, wall=WALL)
     R(-W, y0 + 300, W, y0 + 332, ftex="0LAVAD03", tag=100 + k, wall=WALL, light=255)
     R(-W, y0 + 268, W, y0 + 300, floor=44, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
-    R(-240, y0 + 268, -112, y0 + 300, floor=0, ceil=0, ftex="0GRATA01", tag=300 + k, wall=WALL, side="ODOORE01", door=True)
+    R(-240, y0 + 268, -112, y0 + 300, floor=44, ftex="0GRATA01", tag=300 + k, wall=WALL, side=WALL)   # sinks to the floor (the script)
     plate(72, y0 + 576, 0, WALL, lo=14); lockspot(k, 72, y0 + 576, 14)
-    R(104, y0 + 110, 168, y0 + 174, floor=32, ftex="OCRATA01", tag=100 + k, side="OCRATA01")
+    crate(150, y0 + 130, 0, 100 + k)
     R(-64, y0 + 576, 0, y0 + 577, floor=100, ceil=132, light=255, wall="RQKS%02d" % k, side=WALL, wscale=8.0)
     pad(0, y0 + 190, "0HEXAA08", half=40, tag=100 + k); T(0, y0 + 190, tid=100 * k + 7, angle=90)
     T(-120, y0 + 190, tid=100 * k + 1)
@@ -248,7 +259,7 @@ def build():
     R(-W, y0 + 448, W, y0 + 640, floor=96, ceil=288, ftex="0HEXAA01", tag=100 + k, wall=WALL, side=WALL)
     R(-W, y0 + 448, W, y0 + 456, floor=96, ceil=288, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
     # the way round for a player with no grapple: stairs along the east wall behind a door (the script opens it)
-    R(192, y0 + 160, W, y0 + 176, floor=0, ceil=0, ftex="0GRATA01", tag=300 + k, wall=WALL, side="ODOORE01", door=True)
+    R(192, y0 + 160, W, y0 + 176, floor=0, ceil=0, ftex="0GRATA01", tag=300 + k, wall=WALL, side=WALL, door=True)
     for i, f in enumerate((24, 48, 72, 96)):
         R(192, y0 + 176 + 68 * i, W, y0 + 176 + 68 * (i + 1), floor=f, ceil=288, ftex="0GRATA01", tag=100 + k, wall=WALL, side=WALL)
     R(-200, y0 + 640, -72, y0 + 641, floor=96 + 72, ceil=96 + 136, light=255, wall="RQKS%02d" % k, side=WALL, wscale=4.0)
@@ -289,7 +300,7 @@ def build():
     R(96, y0 + 768, 224, y0 + 769, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % k, side=WALL, wscale=4.0)
     pad(170, y0 + 150, "0HEXAA08", zb=zb, half=40, tag=100 + k); T(170, y0 + 150, tid=100 * k + 7, angle=90, z=zb)
     T(0, y0 + 600, tid=100 * k + 1, z=zb)
-    SIGNS.append((k, "THE BOSS", "RED", ["STAND ON THE PLATE TO CALL IT", "OR: OFF WRIST TO YOUR EYES, AND USE"]))
+    SIGNS.append((k, "THE BOSS", "RED", ["INSIDE OFF WRIST TO YOUR EYES", "PRESS USE ON START FIGHT"]))
     # ---- the way out
     TINT[0] = None
     R(-W, y, W, y + 256, floor=zb, ceil=zb + CEIL, tag=190, wall=WALL, ftex="0TECHB07", light=224)
@@ -393,8 +404,9 @@ def udmf():
             if r.get("wscale"): extra = " scalex_mid = %.3f; scaley_mid = %.3f;" % (r["wscale"], r["wscale"])
             return 'sidedef { sector = %d; texturemiddle = "%s";%s }' % (sec[n], mid, extra)
         mid = r.get("mid") or o.get("mid")
-        return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s";%s }' % (
-            sec[n], o["side"], o["side"], (' texturemiddle = "%s";' % mid) if mid else "")
+        if o.get("sscale"): extra = " scalex_bottom = %.3f; scaley_bottom = %.3f; scalex_top = %.3f; scaley_top = %.3f;" % ((o["sscale"],) * 4)
+        return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s";%s%s }' % (
+            sec[n], o["side"], o["side"], (' texturemiddle = "%s";' % mid) if mid else "", extra)
     for (a, b, axis, fixed, d), runs in sorted(segs.items()):
         runs.sort(); merged = [list(runs[0])]
         for lo, hi in runs[1:]:
@@ -424,7 +436,7 @@ def udmf():
     for n in live:
         r = rects[n]
         out.append('sector { heightfloor = %d; heightceiling = %d; texturefloor = "%s"; textureceiling = "%s"; lightlevel = %d;%s }' % (
-            r["floor"], r["ceil"], r["ftex"], r["ctex"], r["light"], ((" id = %d;" % r["tag"]) if r["tag"] else "") + ((" lightcolor = %d;" % r["tint"]) if r.get("tint") else "")))
+            r["floor"], r["ceil"], r["ftex"], r["ctex"], r["light"], ((" id = %d;" % r["tag"]) if r["tag"] else "") + ((" lightcolor = %d;" % r["tint"]) if r.get("tint") else "") + ((" xscalefloor = %.2f; yscalefloor = %.2f;" % (r["fscale"], r["fscale"])) if r.get("fscale") else "")))
     for t in things:
         out.append("thing { x = %d.0; y = %d.0; height = %d.0; angle = %d; type = %d;%s skill1 = true; skill2 = true; skill3 = true; skill4 = true; skill5 = true; single = true; coop = true; dm = true; }" % (
             t["x"], t["y"], t["z"], t["angle"], t["type"], (" id = %d;" % t["tid"]) if t["tid"] else ""))

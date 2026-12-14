@@ -24,9 +24,8 @@
 //                               for you if the DEATH IN clock is nearly out, so the room cannot kill you
 //   13 MONSTER TIERS   Common   three waves; RSQ Monsters' real World Tier goes up one colour after each of the first two
 //                               (Common, Green, Blue) and is put back as it was when the room is done or left
-//   14 THE BOSS        Red      with RSQ Boss: its real meter fills, you call it (the plate, or the off wrist to your eyes
-//                               and Use), its real fight lands, the door opens when it is over. Without: the teacher is
-//                               let go as the Boss and the door opens when it is down
+//   14 THE BOSS        Red      RSQ Boss's real meter fills; its Start Fight card turns gold on the inside of your off
+//                               wrist; Use on it opens the door. No Boss is fought here, no Big Boss can come
 // One wall sign per room (its name, what clears it) is the map's own texture. No score, no timer, no grade.
 // NEVER STUCK: god mode; "netevent rsqct_class_open <k>" opens room k (the console's way past anything).
 // A CLASS WHOSE MOD IS NOT LOADED is open from the start and its teacher says NOT LOADED in grey.
@@ -60,7 +59,6 @@ class RSQCT_Classes : EventHandler
 	const C_GOOD = 0x40FF60;
 	const GUN_HITS = 8;              // GUNS: hits the lock takes
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
-	const BOSS_HP = 1200;
 	enum ERoom { R_DOOR, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS };
 
 	static const String NAMES[] = { "THE DOOR", "FITTING", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
@@ -74,10 +72,10 @@ class RSQCT_Classes : EventHandler
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2" };
 	static const String ASK[] = { "LIFT THE DOOR", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "ONE LOCK EACH GUN", "PUNCH ME",
 		"SWAT IT BACK", "THROW THE DISC", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
-		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "CALL THE BOSS" };
+		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
-		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "" };
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 	// THE FIGURE (owner 2026-12-14 09:40: "any room that needs to show the rig has to have it always in one place when we
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms Tactical Rig's copy of
@@ -126,10 +124,8 @@ class RSQCT_Classes : EventHandler
 	bool waveWait, ladder, tierTouched;
 	double rankSaved;
 	// THE BOSS
-	bool bossLive, useWas;
-	int bossReal;                   // RSQ Boss's own fight: 0 not used, 1 its meter fills, 2 full: call it, 3 the fight
-	int bossFill, bossFillAt, bossCall, bossCallAt;
-	bool bossForce;
+	int bossReal;                   // 0 not begun or done, 1 RSQ Boss's meter fills, 2 full: press Start Fight
+	int bossFill, bossFillAt;
 	int tierShowAt;
 
 	static clearscope bool Debug() { let c = CVar.FindCVar("rsqct_training_debug"); return c && c.GetBool(); }
@@ -232,7 +228,6 @@ class RSQCT_Classes : EventHandler
 	{
 		let t = teacher[k];
 		if (!t || t.bDestroyed) { teacher[k] = null; return; }
-		if (k == R_BOSS && bossLive) return;
 		t.bFRIENDLY = true; t.bNEVERTARGET = true; t.bNOPAIN = true; t.bDONTTHRUST = true; t.bNOTAUTOAIMED = true;
 		t.bNOINFIGHTING = true;
 		t.target = null; t.vel = (0, 0, 0);
@@ -276,9 +271,10 @@ class RSQCT_Classes : EventHandler
 		open[k] = true;
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR + k, 32);          // Door_Open: stays open
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR2 + k, 32);
+		level.ExecuteSpecial(37, null, null, false, TAG_DOOR2 + k, 16, 0, 0);   // Floor_MoveToValue: FIRE AND LIGHT's piece of the wall sinks
 		Log(String.Format("room %d %s open%s", k, NAMES[k], quiet ? " (not loaded)" : ""));
 		if (k == cur) MirrorDown();
-		if (k == R_RANK || k == R_BOSS) TierRestore();
+		if (k == R_RANK) TierRestore();
 		if (k == R_DOWN) DownEnd(Player());
 		if (quiet) return;
 		Done(k);
@@ -498,7 +494,6 @@ class RSQCT_Classes : EventHandler
 		// THE BOSS, with RSQ Boss loaded: its own doors (handler.zs): "rsqmb_fill" <permille> sets the meter (1000: full,
 		// ready), "rsqmb_callin" 1 calls the fight from a full meter as its own wrist card does (no guardrail holds it back)
 		if (bossFill != fillSent) { fillSent = bossFill; EventHandler.SendNetworkEvent("rsqmb_fill", bossFill); }
-		if (bossCall != callSent) { callSent = bossCall; EventHandler.SendNetworkEvent("rsqmb_callin", 1); }
 		if (cur < 0 || DEMO[cur] == "" || open[cur] || dark[cur] || level.maptime < ghostAt) return;
 		ghostAt = level.maptime + 100;
 		let rig = Svc("RSQTR_RigService");
@@ -552,7 +547,7 @@ class RSQCT_Classes : EventHandler
 		for (int k = 0; k < NR; k++)
 		{
 			let t = teacher[k];
-			if (t != e.Thing || (k == R_BOSS && bossLive)) continue;
+			if (t != e.Thing) continue;
 			let ps = t.FindState("Pain");
 			if (ps && level.maptime >= painUntil[k]) { t.SetState(ps, true); t.tics = 10; painUntil[k] = level.maptime + 10; t.A_StartSound(t.PainSound, CHAN_VOICE); }
 			Pop(t, TCOL[k], 1.0);
@@ -571,19 +566,6 @@ class RSQCT_Classes : EventHandler
 			else React(e.Thing, "TOO SLOW", TCOL[R_SLOW]);
 		}
 	}
-	override void WorldThingDied(WorldEvent e)
-	{
-		if (!active || !e.Thing) return;
-		if (bossLive && e.Thing == teacher[R_BOSS])
-		{
-			Log("the Boss is down");
-			Pop(e.Thing, TCOL[R_BOSS], 3.0);
-			Wave(e.Thing, TCOL[R_BOSS]);
-			teacher[R_BOSS] = null;
-			OpenRoom(R_BOSS);
-		}
-	}
-
 	// ---- 5 SEND IT BACK: a slow shot every 2.5 s, Doom's own missile aimed by hand; the lock takes only a shot of ours
 	// that a hand sent back ---------------------------------------------------------------------------------------------------
 	void BackTick(PlayerPawn mo)
@@ -753,7 +735,7 @@ class RSQCT_Classes : EventHandler
 		for (int k = 0; k < NR; k++)
 		{
 			let t = teacher[k];
-			if (!t || (k == R_BOSS && bossLive)) continue;
+			if (!t) continue;
 			if (mn.GetInt("tier", "", 0, 0, t) != TIERS[k]) mn.GetInt("retier", "", TIERS[k], 1.0, t);
 		}
 	}
@@ -816,78 +798,35 @@ class RSQCT_Classes : EventHandler
 		Log(String.Format("monster tiers: wave %d %s, %d up", waveNo + 1, WAVE_NAME[waveNo], tierMobs.Size()));
 	}
 
-	// ---- 14 THE BOSS: called from the plate, or by RSQ Boss's own call (the pulse check's pose, and Use). The teacher is
-	// let go: it is the Boss, at BOSS_HP ------------------------------------------------------------------------------------
-	// WITH RSQ BOSS LOADED AND ITS FIGHTS ON the room runs the real thing: the real meter fills on your HUD (in a game:
-	// kills fill it), CALL THE BOSS (the plate, or RSQ Boss's own call: the inside of the off wrist to your eyes, and Use),
-	// RSQ Boss's own fight lands (its banner, its music, its thralls), and its kiosk stands after the win. The door opens
-	// when the fight is over. A win ranks the World Tier up: it and RSQ Boss's Rank are put back as the room is done or left.
-	bool BossIsReal()
-	{
-		let mb = Svc("RSQMB_Service");
-		return mb && mb.GetInt("bossfights", "", 0, 0, null) == 1;
-	}
+	// ---- 14 THE BOSS ---------------------------------------------------------------------------------------------------
 	void BossStart()
 	{
-		if (!BossIsReal()) { bossReal = 0; return; }
-		bossReal = 1; bossFill = 0; bossFillAt = level.maptime + 35; bossCallAt = 0; bossForce = false;
-		if (TierLadder() && !tierTouched)
-		{
-			tierSaved = clamp(CVar.FindCVar("rsq_mon_worldtier").GetInt(), 1, 13);
-			let r = CVar.FindCVar("rsqmb_rank");
-			rankSaved = r ? r.GetFloat() : -999;
-			tierTouched = true;
-		}
-		Say(R_BOSS, "KILLS FILL THE METER");
-		Log("the Boss: RSQ Boss's own fight; its meter fills");
+		bossReal = 1; bossFill = 0; bossFillAt = level.maptime + 35;
+		Log("the Boss: its meter fills");
 	}
+	// THE ROOM ONLY SHOWS THE START FIGHT BUTTON (owner 2026-12-14 09:53: "the room only needs to demonstrate the start
+	// fight button that calls a miniboss. bigbosses are basically unwinnable so putting them in the tutorial is a death
+	// sentence"): RSQ Boss's real meter fills, its Start Fight card turns gold on the inside of your off wrist, and pressing
+	// Use on it (RSQ Boss's own "rsqmb_callin" 1, heard in NetworkProcess) opens the door. No Boss is fought here, and no
+	// Big Boss can come: the room never touches the Big Boss bar. The plate on the floor opens the door too.
 	void BossTick(PlayerPawn mo, int tag)
 	{
-		if (bossReal > 0)
+		if (bossReal == 1 && level.maptime >= bossFillAt)
 		{
-			let mb = Svc("RSQMB_Service");
-			bool fight = mb && mb.GetInt("bossfight", "", 0, 0, null) == 1;
-			if (bossReal == 1 && level.maptime >= bossFillAt)
-			{
-				bossFillAt = level.maptime + 25;
-				bossFill = min(1000, bossFill + 200);
-				if (bossFill >= 1000) { bossReal = 2; Say(R_BOSS, "CALL THE BOSS"); Pop(teacher[R_BOSS], TCOL[R_BOSS], 2.0); }
-			}
-			else if (bossReal == 2)
-			{
-				if (fight) { bossReal = 3; Say(R_BOSS, ""); React(teacher[R_BOSS], "BOSS!", TCOL[R_BOSS]); Wave(teacher[R_BOSS], TCOL[R_BOSS]); Log("the Boss: the fight is on"); }
-				else if (tag == TAG_CALL && bossCallAt == 0) { bossCall++; bossCallAt = level.maptime; }
-				// RSQ Boss could not land its fight here (its roster reads the map's monster types; the Tutorial has none of
-				// its own): the room's teacher is the Boss, as without RSQ Boss
-				else if (bossCallAt > 0 && level.maptime - bossCallAt > 70) { bossReal = 0; bossForce = true; Log("the Boss: RSQ Boss's fight did not land; the teacher is the Boss"); }
-			}
-			else if (bossReal == 3 && !fight) { Log("the Boss: the fight is over"); OpenRoom(R_BOSS); }
-			if (bossReal > 0) return;
+			bossFillAt = level.maptime + 25;
+			bossFill = min(1000, bossFill + 200);
+			if (bossFill >= 1000) { bossReal = 2; Say(R_BOSS, "WRIST UP, PRESS USE"); Pop(teacher[R_BOSS], TCOL[R_BOSS], 2.0); }
 		}
-		if (bossLive) return;
-		bool use = (mo.player.cmd.buttons & BT_USE) != 0;
-		bool call = tag == TAG_CALL || bossForce;
-		if (!call && use && !useWas)
-		{
-			let rd = Svc("RSQGC_GCopyService");
-			if (!rd) rd = Svc("RSQMB_GCopyService");
-			if (rd && rd.GetInt("pulse", "", 1, 0, mo) == 2) call = true;
-		}
-		useWas = use;
-		if (!call) return;
-		let t = teacher[R_BOSS];
-		if (!t) { OpenRoom(R_BOSS); return; }
-		bossLive = true;
-		Say(R_BOSS, "");
-		React(t, "BOSS!", TCOL[R_BOSS]);
-		Pop(t, TCOL[R_BOSS], 3.0);
-		Wave(t, TCOL[R_BOSS]);
-		t.bFRIENDLY = false; t.bNEVERTARGET = false; t.bNOPAIN = false; t.bDONTTHRUST = false; t.bNOINFIGHTING = false;
-		t.health = BOSS_HP;
-		t.target = mo;
-		let s = t.FindState("See");
-		if (s) t.SetState(s);
-		Log("the Boss is called");
+		if (tag == TAG_CALL) BossCalled("the plate");
+	}
+	void BossCalled(String how)
+	{
+		if (open[R_BOSS]) return;
+		Log(String.Format("the Boss: called (%s)", how));
+		React(teacher[R_BOSS], "FIGHT CALLED", C_GOOD, 2.0);
+		bossFill = 0;             // the meter is emptied again: nothing is left waiting to land
+		bossReal = 0;
+		OpenRoom(R_BOSS);
 	}
 
 	// what a lock was hit by: true opens it
@@ -935,6 +874,8 @@ class RSQCT_Classes : EventHandler
 		if (!active) return;
 		// the console's way past a lock: netevent rsqct_class_open <room>
 		if (e.Name == "rsqct_class_open" && e.Args[0] >= 0 && e.Args[0] < NR) { OpenRoom(e.Args[0]); return; }
+		// THE BOSS: RSQ Boss's Start Fight card was pressed (its own event, heard here as every handler hears it)
+		if (e.Name ~== "rsqmb_callin" && e.Args[0] == 1 && cur == R_BOSS && bossReal == 2) { BossCalled("the Start Fight card"); return; }
 		// FITTING: a holster by the main hand: the gun in it as the event came and as the last tic ended (the rig's own
 		// handler may have taken it already), confirmed by "rig.holster" in FitTick
 		if (e.Name == "rsqtr_holster" && cur == R_FIT && e.Player >= 0 && e.Player < MAXPLAYERS && players[e.Player].mo)
