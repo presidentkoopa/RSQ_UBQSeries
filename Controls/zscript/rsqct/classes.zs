@@ -124,7 +124,7 @@ class RSQCT_Classes : EventHandler
 	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "" };
 
 	bool active, started, bd, leaving;
-	int godSet, notSet;
+	int godSet, notSet, jumpAt;
 	Actor teacher[NR];
 	Vector3 home[NR];
 	bool open[NR], dark[NR];
@@ -485,6 +485,10 @@ class RSQCT_Classes : EventHandler
 		}
 		if (mo.player.cmd.buttons & BT_ATTACK) fireMain = level.maptime;
 		if (mo.player.cmd.buttons & BT_OFFHANDATTACK) fireOff = level.maptime;
+		// (debug) a jump: the button, and how far over the floor 4 tics on (owner 16:52: "why can i not jump at all")
+		if (Debug() && (mo.player.cmd.buttons & BT_JUMP) && !(mo.player.oldbuttons & BT_JUMP)) jumpAt = level.maptime;
+		if (Debug() && jumpAt > 0 && level.maptime - jumpAt == 4)
+			Log(String.Format("jump: %.1f over the floor, vel z %.1f, onground %d, jumpz %.1f, level allows %d", mo.pos.z - mo.floorz, mo.vel.z, mo.player.onground, mo.JumpZ, level.IsJumpingAllowed()));
 		if (cur >= 0) RoomTick(mo, tag);
 		prevReady = Cls(mo.player.ReadyWeapon);
 		prevOff = Cls(mo.player.OffhandWeapon);
@@ -570,8 +574,10 @@ class RSQCT_Classes : EventHandler
 			let ft = teacher[R_FLOOR];
 			if (gr && (gr.GetInt("g2.mode", "", 0, 0, mo) == 5 || (ft && gr.GetInt("g2.kicked", "", 0, 0, ft) >= 0))) Extra(R_FLOOR, 2, "KICKED");
 		}
+		else if (cur == R_FORCE) SaberBack(mo);
 		else if (cur == R_SABER)
 		{
+			SaberBack(mo);
 			// the blade stops a shot ("blocked": tics since the saber stopped that monster's attack; a turned shot is yours),
 			// and the saber thrown (QuestSaber's UBQS_Thrown in the air)
 			let sv = Svc("UBQS_SaberService");
@@ -1244,6 +1250,28 @@ class RSQCT_Classes : EventHandler
 		if ((stepsDone[R_FORCE] & 15) == 15 && !grip) { OpenRoom(R_FORCE); return false; }
 		return grip || level.maptime < forceFree;
 	}
+
+	// THE SABER COMES BACK (owner 16:52: "i lose the saber in the saber room, accidentally switch weapons and i cannot get it
+	// back"): in SABER and THE FORCE, a main hand without a saber (and no saber in the air) gets it again within 2 s; a
+	// saber gone from your things is given again
+	void SaberBack(PlayerPawn mo)
+	{
+		if (level.maptime % 35 != 0 || open[cur]) return;
+		String scn = "UBQS_Saber";
+		class<Weapon> sc = scn;
+		if (!sc) return;
+		let sw = Weapon(mo.FindInventory(sc));
+		if (!sw) { mo.GiveInventory(sc, 1); sw = Weapon(mo.FindInventory(sc)); }
+		if (!sw || Flying("ubqs_thrown", -1)) return;
+		if (Named(mo.player.ReadyWeapon, "ubqs_saber") || mo.player.PendingWeapon == sw) { noSaberSince = 0; return; }
+		if (noSaberSince <= 0) { noSaberSince = level.maptime; return; }
+		if (level.maptime - noSaberSince < 70) return;
+		mo.player.PendingWeapon = sw;
+		noSaberSince = 0;
+		Say(cur, "YOUR SABER");
+		Log(String.Format("saber: back in the main hand (it held %s)", Cls(mo.player.ReadyWeapon)));
+	}
+	int noSaberSince;   // the tic the main hand was first seen without its saber, 0 none
 
 	// ---- HEADLOCK (RSQ Melee headlock.zs): the off grip on a monster takes it; three blows of your own are its combo and
 	// the third lets it fly; a swing of the off arm with the grip let go throws it -------------------------------------
