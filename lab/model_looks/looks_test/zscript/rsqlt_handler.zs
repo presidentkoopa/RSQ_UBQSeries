@@ -4,7 +4,7 @@
 //   hit:  tic 0 white stencil + squash, tic 1 its own art + squash, tics 2-3 its tier colour as a stencil
 //         (when RSQ Monsters names a tier for it), then exactly what was there before
 //   head shot (RSQ Score's verdict, asked by name through RSQ Monsters): tic 0-1 cyan instead of white
-//   kill: tics 0-1 white, squash on tic 0
+//   kill: tics 0-1 white, squash on tic 0 (the killing hit only; a corpse, or a piece out of a dead body, never flashes)
 //   One list in this handler, no thinker per hit. A new hit on a flashing monster restarts its flash and keeps the
 //   look saved from before the first one. The style is changed only on a monster drawn Normal: a spectre (fuzzy),
 //   a translucent or additive monster, or one another mod has restyled, gets the squash only. If anything else
@@ -117,6 +117,10 @@ class RSQLT_Handler : EventHandler
 		let mo = e.Thing;
 		if (!mo || mo.player || !mo.bIsMonster || e.Damage <= 0) return;
 		if (!rsqlt_on || !rsqlt_flash) return;
+		// never a corpse: a body that was dead before this hit (Brutal Doom's shootable corpses), or a piece that came
+		// out of a dead body (RSQ Monsters puts an RS_BDHue on those: crawlers, last stands, slumped bodies), asked by name
+		if (mo.health + e.Damage <= 0) return;
+		for (let i = mo.Inv; i; i = i.Inv) if (i.GetClassName() == 'RS_BDHue') return;
 		int kind = 0;
 		let rs = Roster();
 		if (mo.health <= 0) kind = 2;
@@ -166,6 +170,8 @@ class RSQLT_Handler : EventHandler
 		{
 			let f = flashes[i];
 			if (!f.mo || off) { Finish(f); flashes.Delete(i); continue; }
+			// died since a hit or head-shot flash began without a killing hit (A_Die, a script): let go at once
+			if (f.kind != 2 && f.mo.health <= 0) { Finish(f); flashes.Delete(i); continue; }
 			f.step++;
 			if (!Frame(f)) { Finish(f); flashes.Delete(i); }
 		}

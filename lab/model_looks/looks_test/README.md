@@ -26,15 +26,25 @@ frame it misses ("Material definition refers nonexistent texture") and that tier
 - The tier comes from RSQ Monsters' `RSQMN_RosterService` ("tier"), and the head shot from RSQ Score's verdict through the
   same service ("headshot"). Both are asked by name. With neither loaded you get the white flash and the squash.
 - A new hit during a flash restarts it. The look saved before the first hit is the one put back.
+- A corpse never flashes: a body already dead before the hit, or a piece out of a dead body (RSQ Monsters' `RS_BDHue`).
+  A monster that dies during a hit flash without a killing hit is let go at once.
 - Spectres (fuzzy), translucent or additive monsters, and monsters another mod has restyled get the squash only, and their
   style is never touched. If anything changes a monster's style or scale during its flash, that change wins.
 - One list in one event handler, no thinker per hit, no new sprites. It is safe to save mid-flash.
 
 ## Tier looks (material shaders on the painted tier frames)
 
-Each color's painted frames (`rsrecolour/<color>/*.png`, drawn through RSQ Monsters' `RS_BDArt` picnum) get a GLDEFS
-material block with that tier's shader, about 12,500 frames per color. Every monster in that color gets the look with no
-per-actor work. Effects snap to the sprite's own texel grid, so they read as painted pixels. Brightmaps (eyes, fire)
+Each color's painted LIVING frames (`rsrecolour/<color>/*.png`, drawn through RSQ Monsters' `RS_BDArt` picnum) get a
+GLDEFS material block with that tier's shader: 71,400 blocks in all (about 5,950 per color, down from 12,500). Every
+monster in that color gets the look with no per-actor work.
+
+**Dead monsters are drawn stock.** A material shader belongs to a texture, so the build leaves out every painted frame
+that only dying, dead or corpse states draw: Death / XDeath / Death.* / Crush / Raise, burn and freeze deaths, gibs,
+the player's fatality frames, and Brutal Doom's pieces out of a body (Dying*, LastStand*, Burning*, slumped corpses). A
+frame a living state also draws keeps its look. `death_frames.py` works this out from Brutal Doom 22's and XMVE's
+DECORATE into `death_frames.txt` (run it again when the tier art gains families; how it decides is at its top). Frames
+no state draws follow the Doom convention: they go with the nearest frame letter below them, so frames after the death
+letters are death frames. Effects snap to the sprite's own texel grid, so they read as painted pixels. Brightmaps (eyes, fire)
 still work, and the recoloring looks leave brightmapped pixels alone. A hit-flash silhouette is drawn plain.
 
 | Tier | Look |
