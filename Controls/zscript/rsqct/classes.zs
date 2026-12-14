@@ -689,7 +689,22 @@ class RSQCT_Classes : EventHandler
 		// (owner 15:29: "i have no gun in the slowmo room")
 		if (k == R_SLOW) GunKit(mo);
 		if (k == R_REACH && !There("RSQML_FlyingBarrel")) Step(R_REACH, 3);
-		if (k == R_REACH) { gotKey = mo.FindInventory("YellowCard") != null; barrelGone = level.maptime - 100; }
+		if (k == R_REACH)
+		{
+			gotKey = mo.FindInventory("YellowCard") != null; barrelGone = level.maptime - 100;
+			// FREE HANDS (owner 15:57: "i can't grab this key"): Distance Grab stands a hand down while it wears RSQ Melee's
+			// gloves (HEADLOCK puts them on) or holds another mod's hand (THE FORCE leaves QuestSaber's Force hand in the off
+			// hand) or the shield (its reach.zs BusyWhyNow). Those go; the hands are left with the set's fists, or empty
+			Array<Inventory> go;
+			for (let i = mo.Inv; i; i = i.Inv)
+			{
+				if (!Weapon(i)) continue;
+				String wn = String.Format("%s", i.GetClassName()).MakeLower();
+				if (wn.IndexOf("glove") >= 0 || wn.IndexOf("forcehand") >= 0 || wn.IndexOf("ubqs_") == 0 || wn.IndexOf("ssq_") == 0) go.Push(i);
+			}
+			for (int i = 0; i < go.Size(); i++) mo.RemoveInventory(go[i]);
+			FistsOnly(mo, true);
+		}
 		if (k == R_BACK) { shotAt = level.maptime + 70; bulletAt = 0; }
 		if (k == R_DOWN) { GunKit(mo); wasDown = false; }
 		if (k == R_RANK) { GunKit(mo); RankStart(); }
