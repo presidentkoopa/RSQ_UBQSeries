@@ -164,8 +164,11 @@ class RS_QuakeHurt : Actor
 			if (spot.Distance2D(mo) >= radius2 || mo.pos.z > mo.floorz) continue;
 			if (random[Quake](0, 255) < 50) mo.DamageMobj(null, null, random[Quake](1, 8), 'Quake');
 			if (!mo || mo.bDontThrust) continue;
-			// the shove: P_StartQuake's thrust multiplier 0.5, at the victim's yaw + pr_quake() degrees (0..255, as the engine)
-			double an = mo.angle + random[Quake](0, 255);
+			// the shove: P_StartQuake's thrust multiplier 0.5, in an EVEN random direction. The engine adds pr_quake()
+			// degrees (0..255) to the yaw, which never points 256..359: on average the pushes add up to a drift back and to
+			// the left (0.35 of each push), and a long quake walked the player backward (owner 2026-12-14 17:09: "something
+			// in this series is causing me to occasionally move backwards"). 0..359: a shake that goes nowhere.
+			double an = mo.angle + frandom[Quake](0, 360);
 			mo.vel.x += intensity * cos(an) * 0.5;
 			mo.vel.y += intensity * sin(an) * 0.5;
 		}
