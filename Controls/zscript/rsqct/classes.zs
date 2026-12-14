@@ -81,10 +81,10 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 4, 5, 3, 5, 2, 5, 3, 4, 3, 3, 3, 2, 3, 2, 6, 4, 4 };
+	static const int NSTEP[] = { 2, 4, 4, 5, 3, 5, 2, 5, 3, 4, 4, 3, 3, 2, 3, 2, 6, 4, 4 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
-	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 7, 6, 8, 4, 4, 4, 0, 0, 0, 0, 0, 0 };
+	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 7, 6, 8, 12, 4, 4, 0, 0, 0, 0, 0, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -650,7 +650,15 @@ class RSQCT_Classes : EventHandler
 			if (sw && mo.player.ReadyWeapon != sw) mo.player.PendingWeapon = sw;
 			shotAt = level.maptime + 105; forceFree = 0; altTic = -99;
 		}
-		if (k == R_FIRE) { GrenadeKit(mo); fireKind = -1; if (!There("RSQGN_Service")) Step(R_FIRE, 2); }
+		if (k == R_FIRE)
+		{
+			GrenadeKit(mo); fireKind = -1;
+			if (!There("RSQGN_Service")) { Step(R_FIRE, 2); Step(R_FIRE, 3); }
+			let tc = CVar.GetCVar("rsqgn_face", mo.player);
+			if (tc && !tc.GetBool()) Step(R_FIRE, 3);    // Pin With Your Teeth switched off: not asked
+		}
+		// (owner 15:29: "i have no gun in the slowmo room")
+		if (k == R_SLOW) GunKit(mo);
 		if (k == R_REACH && !There("RSQML_FlyingBarrel")) Step(R_REACH, 3);
 		if (k == R_REACH) { gotKey = mo.FindInventory("YellowCard") != null; barrelGone = level.maptime - 100; }
 		if (k == R_BACK) { shotAt = level.maptime + 70; bulletAt = 0; }
@@ -1484,6 +1492,8 @@ class RSQCT_Classes : EventHandler
 		// handler may have taken it already), confirmed by "rig.holster" in FitTick
 		if (e.Name == "rsqct_class_core" && e.Args[0] >= 0 && e.Args[0] < NR) { Finish(e.Args[0]); return; }
 		// SLOW: the Crisis Dive (RSQ SlowMo's key: netevent rsqsm_dodge; RSQ Controls: right grip + left stick click)
+		// FIRE AND LIGHT: the pin pulled with your teeth (RSQ Grenade's own event: rsqgn_pin, arg 1 the teeth)
+		if (e.Name ~== "rsqgn_pin" && e.Args[0] == 1 && cur == R_FIRE) { Extra(R_FIRE, 3, "TEETH"); return; }
 		if (e.Name ~== "rsqsm_dodge" && cur == R_SLOW) { Extra(R_SLOW, 2, "DIVE"); return; }
 		// SMOKE BREAK: Tactical Rig's cigarette, each move its own event (cig.zs): out of the pocket, in the mouth, lit, smoked
 		if (cur == R_SMOKE && !open[R_SMOKE])
@@ -1491,7 +1501,8 @@ class RSQCT_Classes : EventHandler
 			if (e.Name ~== "rsqtr_cigtake") { Step(R_SMOKE, 0); Say(R_SMOKE, "TO YOUR LIPS, PRESS A"); }
 			else if (e.Name ~== "rsqtr_ciglock") { Step(R_SMOKE, 1); Say(R_SMOKE, "LIGHT IT: OFF TRIGGER"); }
 			else if (e.Name ~== "rsqtr_ciglight") { Step(R_SMOKE, 2); Say(R_SMOKE, "SMOKE IT"); }
-			else if (e.Name ~== "rsqtr_cigslowmo") { Step(R_SMOKE, 3); OpenRoom(R_SMOKE); }
+			// the smoke's own slow time (Tactical Rig: rsqtr_cigslowmo, and the rsm_pulse it asks RSQ SlowMo for), once it is lit
+			else if ((e.Name ~== "rsqtr_cigslowmo" || e.Name ~== "rsm_pulse") && (stepsDone[R_SMOKE] & 4)) { Step(R_SMOKE, 3); OpenRoom(R_SMOKE); }
 		}
 		if (e.Name ~== "rsqml_pair" && cur == R_HANDS && !open[R_HANDS] && (e.Args[0] == 0 || e.Args[0] == 3))
 		{
