@@ -35,7 +35,8 @@
 //   RSQGD_Service        "event.tint" (the map's glow leans to the teacher's colour while you are in its room),
 //                        "event.flare" (the open exit pulses in the NEXT teacher's colour), "event.wave" (a lock opened)
 //   RSQMN_RosterService  "retier" (the teacher's colour, RSQ Monsters' own)
-//   RSQTR_RigService     "mirror.show" (held: intArg -1) / "mirror.up" / "mirror.hide", "rig.holster", "rig.drawtic"; its
+//   RSQTR_RigService     "mirror.at" (the mirror's place: a MapSpot), "ghost.demo" (ui: the move's event),
+//                        "mirror.show" (held: intArg -1) / "mirror.up" / "mirror.hide", "rig.holster", "rig.drawtic"; its
 //                        network event rsqtr_holster is heard here as every handler hears it
 //   RSQML_Service        "punch.kind" (0 jab, 1 hook, 2 uppercut), "returned.by" (a shot a hand sent back)
 //   RSQSM_Service        "slowmo.active"
@@ -68,7 +69,7 @@ class RSQCT_Classes : EventHandler
 		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2" };
-	static const String ASK[] = { "LIFT THE DOOR", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "TWO GUNS, TWO LOCKS", "HIT ME",
+	static const String ASK[] = { "LIFT THE DOOR", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "ONE LOCK EACH GUN", "PUNCH ME",
 		"SWAT IT BACK", "THROW THE DISC", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
 		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "CALL THE BOSS" };
 	// the class a room needs ("" none)
@@ -82,6 +83,7 @@ class RSQCT_Classes : EventHandler
 	Vector3 home[NR];
 	bool open[NR], dark[NR];
 	String said[NR];
+	int painUntil[NR];              // a teacher that was hit shows it: its pain frames until this tic
 	int cur;                        // the room the player is in (-1 none)
 	int tintAt, lastTag;
 	String prevReady, prevOff;      // the guns in the hands as the last tic ended
@@ -95,6 +97,7 @@ class RSQCT_Classes : EventHandler
 	Class<Weapon> lastGun;
 	// TWO HANDS
 	String lockGun[2];
+	int fireMain, fireOff;      // the tic each hand's trigger was last down
 	// SEND IT BACK
 	Array<Actor> shots;
 	int shotAt;
@@ -222,6 +225,7 @@ class RSQCT_Classes : EventHandler
 		t.bNOINFIGHTING = true;
 		t.target = null; t.vel = (0, 0, 0);
 		if (t.health > 0) t.health = 100000;
+		if (level.maptime < painUntil[k]) return;
 		if (t.tics != -1) { let s = t.FindState("See"); if (!s) s = t.SpawnState; t.SetState(s, true); t.tics = -1; }
 		if (k != R_SLOW && (t.pos - home[k]).Length() > 0.5) t.SetOrigin(home[k], true);
 		let mo = Player();
@@ -307,6 +311,8 @@ class RSQCT_Classes : EventHandler
 			tintAt = 0;
 			Enter(cur, mo);
 		}
+		if (mo.player.cmd.buttons & BT_ATTACK) fireMain = level.maptime;
+		if (mo.player.cmd.buttons & BT_OFFHANDATTACK) fireOff = level.maptime;
 		if (cur >= 0) RoomTick(mo, tag);
 		prevReady = Cls(mo.player.ReadyWeapon);
 		prevOff = Cls(mo.player.OffhandWeapon);
@@ -358,6 +364,7 @@ class RSQCT_Classes : EventHandler
 		if (k == R_FIT) { GunKit(mo); fitHolster = false; fitDraw = false; FitStart(mo); }
 		if (k == R_GUNS) { GunKit(mo); GunsStart(mo); }
 		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; }
+		if (k == R_HANDS) { let f = Weapon(mo.FindInventory("Fist")); if (f && mo.player.ReadyWeapon != f) mo.player.PendingWeapon = f; }
 		if (k == R_SHIELD) Give(mo, "SSQ_ShieldSaw");
 		if (k == R_SABER) Give(mo, "UBQS_Saber");
 		if (k == R_FIRE) GrenadeKit(mo);
@@ -416,6 +423,9 @@ class RSQCT_Classes : EventHandler
 		let rig = Svc("RSQTR_RigService");
 		if (!rig) return;
 		for (int h = 0; h < 2; h++) lastDraw[h] = rig.GetInt("rig.drawtic", "", h, 0, mo);
+		// the mirror stands on the room's own line, in its middle, from the moment you come in (owner 2026-12-14 09:28:
+		// "the mirror pops out in front of me with no warning and i walk right past it"): Tactical Rig's "mirror.at"
+		rig.GetInt("mirror.at", "", 0, 0, Spot(100 * R_FIT + 7));
 		rig.GetInt("mirror.show", "BOTH", -1, 0, mo);
 		mirrorOn = true;
 	}
@@ -425,14 +435,18 @@ class RSQCT_Classes : EventHandler
 		mirrorOn = false;
 		let rig = Svc("RSQTR_RigService");
 		let mo = Player();
-		if (rig && mo) rig.GetInt("mirror.hide", "", 0, 0, mo);
+		if (rig && mo) { rig.GetInt("mirror.hide", "", 0, 0, mo); rig.GetInt("mirror.at", "", 0, 0, null); }
 	}
 	void FitTick(PlayerPawn mo)
 	{
 		let rig = Svc("RSQTR_RigService");
 		if (!rig) return;
 		// the mirror is not saved by Tactical Rig: asked again when it says it is down (a load)
-		if (mirrorOn && level.maptime % 35 == 0 && rig.GetInt("mirror.up", "", 0, 0, mo) == 0) rig.GetInt("mirror.show", "BOTH", -1, 0, mo);
+		if (mirrorOn && level.maptime % 35 == 0 && rig.GetInt("mirror.up", "", 0, 0, mo) == 0)
+		{
+			rig.GetInt("mirror.at", "", 0, 0, Spot(100 * R_FIT + 7));
+			rig.GetInt("mirror.show", "BOTH", -1, 0, mo);
+		}
 		// a holster: the event (NetworkProcess), then the rig says that gun hangs in a holster
 		if (pendTic >= 0)
 		{
@@ -457,6 +471,20 @@ class RSQCT_Classes : EventHandler
 			if (h == 1) { fitDraw = true; React(teacher[R_FIT], "DRAWN", C_GOOD); if (!fitHolster) Say(R_FIT, "MAIN HAND: HOLSTER IT"); }
 		}
 		if (fitHolster && fitDraw) OpenRoom(R_FIT);
+	}
+
+	// THE GHOST HAND'S LOOP (owner 09:28: "have the ghost hands repeating their holstering loop until the player does it"):
+	// Tactical Rig answers "ghost.demo" in ui scope with the network event that plays the move once (as How To Play's SHOW
+	// ME rows ask it); asked again every 100 tics (a move is 70) while FITTING waits: the holster, then the off hand's draw
+	ui int ghostAt;
+	override void UiTick()
+	{
+		if (!active || cur != R_FIT || open[R_FIT] || dark[R_FIT] || level.maptime < ghostAt) return;
+		ghostAt = level.maptime + 100;
+		let rig = Svc("RSQTR_RigService");
+		if (!rig) return;
+		String ev = rig.GetStringUI("ghost.demo", fitHolster ? "offdraw" : "holster");
+		if (ev.Length() > 0) EventHandler.SendNetworkEvent(ev);
 	}
 
 	// ---- 2 GUNS: the lock counts hits; the gun is left a few rounds so the reload comes. A reload, by hand or the set's
@@ -499,11 +527,22 @@ class RSQCT_Classes : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!active || !e.Thing) return;
+		// a teacher that is hit shows it (owner 09:28: "is the hit me guy supposed to not respond to any damage at all?"):
+		// its pain frames and its pain sound for a moment, a pop in its colour
+		for (int k = 0; k < NR; k++)
+		{
+			let t = teacher[k];
+			if (t != e.Thing || (k == R_BOSS && bossLive)) continue;
+			let ps = t.FindState("Pain");
+			if (ps && level.maptime >= painUntil[k]) { t.SetState(ps, true); t.tics = 10; painUntil[k] = level.maptime + 10; t.A_StartSound(t.PainSound, CHAN_VOICE); }
+			Pop(t, TCOL[k], 1.0);
+		}
 		if (e.Thing == teacher[R_HANDS] && cur == R_HANDS)
 		{
 			let ml = Svc("RSQML_Service");
 			int kind = ml ? ml.GetInt("punch.kind", "", 0, 0, e.Inflictor) : -1;
-			if (kind >= 0 && kind <= 2) { React(e.Thing, PUNCHES[kind], TCOL[R_HANDS]); if (!open[R_HANDS]) Say(R_HANDS, "NOW THE SWITCH"); }
+			if (kind >= 0 && kind <= 2) { React(e.Thing, PUNCHES[kind], TCOL[R_HANDS]); if (!open[R_HANDS]) Say(R_HANDS, "NOW PUNCH THE SWITCH"); }
+			else React(e.Thing, "USE YOUR FISTS", TCOL[R_HANDS]);
 		}
 		if (e.Thing == teacher[R_SLOW] && cur == R_SLOW && !open[R_SLOW])
 		{
@@ -788,8 +827,11 @@ class RSQCT_Classes : EventHandler
 		}
 		else if (room == R_TWO && pl)
 		{
-			String g = Cls(pl.player.ReadyWeapon);
-			if (lockGun[1 - slot] == g) hint = "A DIFFERENT GUN";
+			// the gun that fired: the hand whose trigger was down last (a gun in each hand: the off hand's shot is its gun's)
+			let ow = pl.player.OffhandWeapon;
+			String g = (ow && fireOff > fireMain) ? Cls(ow) : Cls(pl.player.ReadyWeapon);
+			if (lockGun[slot] == g) { }
+			else if (lockGun[1 - slot] == g) hint = "THE OTHER GUN";
 			else
 			{
 				lockGun[slot] = g;

@@ -31,6 +31,10 @@ class RSQTR_MirrorView play
 	Actor mMark[RSQTR_Region.N];
 	Actor mIcon[RSQTR_Region.N];
 	Actor mHand[2];
+	// THE GUN IN EACH HAND (2026-12-14, the owner: "it would be helpful to have an actual weapon showing in hand on the
+	// mirror"): the held gun's own pickup, unseen by play (no pickup, no gravity, no collision), at the copy's hand
+	Actor mGun[2];
+	class<Actor> mGunCls[2];
 	// THE REST OF WHAT YOU WEAR (11-03, the owner: "the torso rig will need to always show cigarette, whip, grenade, sabers,
 	// shieldsaw"): the grenade in its pouch behind the off hip (rig.nadeShow), the cigarettes in the pocket (RSQTR_Cig.packShow) and RSQ
 	// ShieldSaw's shield on your back (its SSQ_Prop, found by name within EXTRA_NEAR of you). The stowed guns, sabers,
@@ -231,6 +235,22 @@ class RSQTR_MirrorView play
 		bool meshHands = handMesh == 1 && !web;
 		for (int h = 0; h < 2; h++)
 		{
+			Weapon hw = (pmo.player && !web) ? (h == 0 ? pmo.player.ReadyWeapon : pmo.player.OffhandWeapon) : null;
+			class<Actor> hc = null;
+			if (hw) hc = hw.GetClass();
+			if (mGun[h] && (mGunCls[h] != hc || mGun[h].bDestroyed)) { if (!mGun[h].bDestroyed) mGun[h].Destroy(); mGun[h] = null; }
+			if (hc && !mGun[h])
+			{
+				mGun[h] = Actor.Spawn(hc, head, NO_REPLACE);
+				mGunCls[h] = hc;
+				if (mGun[h])
+				{
+					mGun[h].bSPECIAL = false; mGun[h].bNOGRAVITY = true; mGun[h].bNOINTERACTION = true; mGun[h].bCOUNTITEM = false;
+					mGun[h].A_ChangeLinkFlags(1, 1);
+					mGun[h].special2 = MIRROR_MARK;
+				}
+			}
+			if (mGun[h]) { mGun[h].SetOrigin(Map(RSQTR_Body.Hand(pmo, h)) - (0, 0, 6), true); mGun[h].bINVISIBLE = false; }
 			if (meshHands)
 			{
 				// the hand, posed where the controller is (unseen: your own is there), then reflected; a lit hand (Show On
@@ -298,6 +318,7 @@ class RSQTR_MirrorView play
 		}
 		for (int h = 0; h < 2; h++)
 		{
+			if (mGun[h]) mGun[h].bINVISIBLE = true;
 			if (mHand[h]) mHand[h].bINVISIBLE = true;
 			if (mHandM[h]) mHandM[h].bINVISIBLE = true;
 			if (mDemoM[h]) mDemoM[h].bINVISIBLE = true;
@@ -326,6 +347,18 @@ class RSQTR_Mirror : EventHandler
 	private transient Vector2 aPlane, aN;
 	private transient double aYaw;
 	private transient int farFor, lostFor;
+	// A FIXED PLACE (2026-12-14, the owner on the Tutorial's FITTING room: "just have it be in the center of the room"):
+	// RSQTR_RigService "mirror.at" with a thing (hooks.zs) stands the mirror's plane on that thing, facing along its angle
+	// (the way you look INTO the mirror), and it is never moved until "mirror.at" comes with no thing.
+	private transient bool fixedAt;
+	private transient Vector2 fixPlane;
+	private transient double fixYaw;
+	void FixAt(Actor a)
+	{
+		fixedAt = a != null;
+		if (a) { fixPlane = a.pos.xy; fixYaw = a.angle; }
+		else anchored = false;
+	}
 
 	// THE WEB'S MIRROR (hooks.zs "mirror.web"): shown while RSQ Wheel asks for it, every tic; hidden the tic it stops
 	private transient RSQTR_MirrorView webView;
@@ -422,6 +455,7 @@ class RSQTR_Mirror : EventHandler
 				aPlane = hd + aN * dist;
 				anchored = true;
 			}
+			if (fixedAt) { aYaw = fixYaw; aN = (cos(fixYaw), sin(fixYaw)); aPlane = fixPlane; anchored = true; farFor = 0; }
 		}
 		let tor = RSQTR_Torso(RSQTR_CvKeep.Handler("RSQTR_Torso"));
 		for (int i = 0; i < 2; i++)
