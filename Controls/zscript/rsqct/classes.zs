@@ -937,13 +937,18 @@ class RSQCT_Classes : EventHandler
 	// that a hand sent back ---------------------------------------------------------------------------------------------------
 	// ITS BULLETS (owner 13:01; RSQ Melee gloves.zs WorldHitscanPreFired: a fist at swat speed whose path this tic crosses
 	// the shot's line, between the shooter and you, cancels it). A bullet has no flight, so the fist must be moving on the
-	// tic it is fired: the teacher counts 3, 2, 1 and then fires one shot a tic for 10 tics. A shot that does not reach
-	// you was swatted.
+	// tic it is fired: the teacher counts 3, 2, 1 and then fires one shot a tic for 10 tics.
+	// (owner 13:29: "we do not have hitscan") With RSQ Optimization's Hitscans Become Rounds (on by default, Gore
+	// rounds.zs) each shot flies as a round you can see, 80 units a tic, and is fired again as it arrives: that second
+	// firing is the one the fist meets, still on one tic, so the swing is timed to the round reaching you.
+	// SEEN AS Melee's own swat spark (sparks.zs RSQML_HitOM; the Hadouken's RSQML_HitVM) appearing while no thrown shot is
+	// in the air: nothing else in this room makes one then.
 	int bulletAt;
 	void BulletTick(PlayerPawn mo)
 	{
 		let t = teacher[R_BACK];
 		if (!t || (stepsDone[R_BACK] & 4)) return;
+		for (int i = shots.Size() - 1; i >= 0; i--) if (!shots[i] || shots[i].bDestroyed) shots.Delete(i);
 		if (bulletAt <= 0) bulletAt = level.maptime + 20;
 		int d = level.maptime - bulletAt;
 		if (d == 0) Say(R_BACK, "BULLETS IN 3");
@@ -956,10 +961,8 @@ class RSQCT_Classes : EventHandler
 			Vector3 to = mo.pos + (0, 0, mo.height * 0.6);
 			Vector3 v = level.Vec3Diff(from, to);
 			double pit = -atan2(v.z, v.xy.Length());
-			FTranslatedLineTarget lt;
 			if (d % 3 == 0) t.A_StartSound("weapons/pistol", CHAN_WEAPON, CHANF_OVERLAP);
-			t.LineAttack(atan2(v.y, v.x), 2048, pit, 3, 'Hitscan', "BulletPuff", 0, lt);
-			if (lt.linetarget != mo && t.CheckSight(mo)) { Log("back: a bullet did not reach the player"); Extra(R_BACK, 2, "SWATTED"); }
+			t.LineAttack(atan2(v.y, v.x), 2048, pit, 3, 'Hitscan', "BulletPuff");
 		}
 		else if (d >= 150) bulletAt = level.maptime;
 	}
@@ -1037,6 +1040,8 @@ class RSQCT_Classes : EventHandler
 
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (active && cur == R_BACK && core[R_BACK] && e.Thing && shots.Size() == 0 && (e.Thing.GetClassName() == 'RSQML_HitOM' || e.Thing.GetClassName() == 'RSQML_HitVM'))
+		{ Log("back: a swat's spark"); Extra(R_BACK, 2, "SWATTED"); return; }
 		if (!active || cur != R_REACH || !e.Thing || !(e.Thing.GetClassName() == 'RSQML_FlyingBarrel')) return;
 		let bsp = Spot(100 * R_REACH + 3);
 		fly = e.Thing; flyOn = true; flyPos = e.Thing.pos;
