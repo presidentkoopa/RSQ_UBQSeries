@@ -1,27 +1,15 @@
 // RSQ Controls. RSQCT_HowToStart: How To Play's first-run line (5 s into a new game, once). RSQCT_FirstRun: the
 // first-launch screen that offers RSQoopaControls (once per layout). Both in zscript/rsqct/howto.zs.
-// RSQCT_Training: the Tutorial's booths (zscript/rsqct/training.zs); a map handler that does nothing on any map but
-// RSQTRAIN. RSQCT_TrainAsk: the first-load question, PLAY THE TUTORIAL? (zscript/rsqct/trainask.zs), after RSQCT_FirstRun's.
+// RSQCT_TrainAsk: the first-load question, PLAY THE TUTORIAL? (zscript/rsqct/trainask.zs), after RSQCT_FirstRun's.
 GameInfo
 {
-	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Training", "RSQCT_Classes"
+	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Classes"
 }
 
-// THE TUTORIAL (2026-12-12, design/TRAINING_CONCEPT.md; "Training Room" until the owner's rename, 2026-12-14):
-// maps/RSQTRAIN.wad, written by tools/training/gen_training_map.py. In no episode and no cluster, so every game's episode
-// list stays as it was: it is reached from How To Play's TUTORIAL tab, the Tutorial row of Options > Radiant Silvergun
-// Options, the console (map RSQTRAIN), and the first-load question. Its exit (past THE BOSS) changes to MAP01 (E1M1
-// without one) with a new game's inventory and health (training.zs Leave).
-map RSQTRAIN "Tutorial"
-{
-	sky1 = "SKY1"
-	nointermission
-	noautosavehint
-}
-
-// THE TUTORIAL'S CLASSES (2026-12-14): maps/RSQCLASS.wad, written by tools/classroom/gen_classroom.py; zscript/rsqct/classes.zs.
-// Reached from the console (map RSQCLASS) until it replaces RSQTRAIN.
-map RSQCLASS "Tutorial: Classes"
+// THE TUTORIAL (2026-12-14): maps/RSQCLASS.wad, written by tools/classroom/gen_classroom.py; zscript/rsqct/classes.zs.
+// In no episode: reached from How To Play's TUTORIAL tab, the Tutorial row of Options > Radiant Silvergun Options, the
+// console (map RSQCLASS) and the first-load question. The old Tutorial (RSQTRAIN) is gone (owner 2026-12-14 08:48).
+map RSQCLASS "Tutorial"
 {
 	sky1 = "SKY1"
 	nointermission

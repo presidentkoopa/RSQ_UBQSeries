@@ -149,9 +149,9 @@ class RSQCT_HowToMenu : ListMenu
 	const SHOWBODY = "SHOW ON MY BODY";
 	const SHOWBODY_TEXT = "THE MENU CLOSES AND THE TACTICAL RIG'S MIRROR STANDS IN FRONT OF YOU WITH THIS PLACE LIT.";
 	// the TUTORIAL tab's one row (2026-12-12; the Training Room is the Tutorial since 2026-12-14): the hall of booths, map
-	// RSQTRAIN (RSQ Controls' maps/RSQTRAIN.wad)
+	// RSQCLASS (RSQ Controls' maps/RSQCLASS.wad)
 	const TRAINING = "PLAY THE TUTORIAL";
-	const TRAINING_MAP = "RSQTRAIN";
+	const TRAINING_MAP = "RSQCLASS";
 	const TRAINING_TEXT = "AN ARCADE HALL OF BOOTHS. EACH SHOWS ONE MOVE, THEN IT IS YOURS. HIGH SCORES ON EVERY BOOTH.";
 
 	// tabs
@@ -300,7 +300,7 @@ class RSQCT_HowToMenu : ListMenu
 
 		// THE TRAINING ROOM (2026-12-12, design/TRAINING_CONCEPT.md "Ways in": a TRAINING row on F1): its own tab, always
 		// there (the room needs only RSQ Controls), LAST in the strip so that Left from CONTROLS, where the page opens, is
-		// one press to it. One row: select asks the engine's own yes / no, Yes starts the map RSQTRAIN (Act, RunTraining).
+		// one press to it. One row: select asks the engine's own yes / no, Yes starts the map RSQCLASS (Act, RunTraining).
 		// Placed after the body tab went in, so no Insert above moves it.
 		int tt = tName.Size();
 		tName.Push("TUTORIAL");
@@ -526,7 +526,7 @@ class RSQCT_HowToMenu : ListMenu
 		return true;
 	}
 
-	// "map RSQTRAIN", run as the engine's own confirmed menu command runs it: OptionMenuItemSafeCommand is the one menu item
+	// "map RSQCLASS", run as the engine's own confirmed menu command runs it: OptionMenuItemSafeCommand is the one menu item
 	// allowed to run a console command from outside an option menu's own rows (gzdoom qzd17.3 wadsrc/static/zscript/engine/
 	// ui/menu/optionmenuitems.zs:235-255, its Activate skips the "this item is in the current option menu" check for that
 	// class only), and its yes is MenuEvent(MKEY_MBYes) -> Activate -> DoCommand (:277-284). The prompt was ours (Act), so

@@ -18,7 +18,7 @@
 // NEVER STUCK: god mode; "netevent rsqct_class_open <k>" opens room k (the rig's, and the console's way past anything).
 // A CLASS WHOSE MOD IS NOT LOADED is open from the start and its teacher says NOT LOADED in grey.
 //
-// WHAT IT ASKS OF THE SERIES, BY NAME (RSQCT_Training.Svc; a missing answer only takes that touch away):
+// WHAT IT ASKS OF THE SERIES, BY NAME (Svc; a missing answer only takes that touch away):
 //   RSQVR_Service        "word.hold" / "word.clear" (the instruction), "word" (a reaction), "pop", "beam"
 //   RSQGD_Service        "event.tint" (the map's glow leans to the teacher's colour while you are in its room),
 //                        "event.flare" (the open exit pulses in the NEXT teacher's colour), "event.wave" (a lock opened)
@@ -71,7 +71,13 @@ class RSQCT_Classes : EventHandler
 
 	static clearscope bool Debug() { let c = CVar.FindCVar("rsqct_training_debug"); return c && c.GetBool(); }
 	void Log(String s) { if (Debug()) Console.Printf("RSQCT CLASS t%d %s", level.maptime, s); }
-	static Service Svc(Name n) { return RSQCT_Training.Svc(n); }
+	static clearscope Service Svc(Name n)
+	{
+		let it = RSQCT_Lookup.Find(n);
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == n) return s;
+		return null;
+	}
 	static bool There(String n) { Class<Object> c = n; return c != null; }
 	static Actor Spot(int tid) { let it = level.CreateActorIterator(tid); return it.Next(); }
 	static bool Named(Actor a, String part) { return a && String.Format("%s", a.GetClassName()).MakeLower().IndexOf(part) >= 0; }

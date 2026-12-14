@@ -31,13 +31,9 @@ ListMenu "RSQCT_HowTo"
 AddOptionMenu "RSQ_RSOptions"
 {
 	RSQCTHowToLink "How To Play", "RSQCT_HowTo"
-	// THE TUTORIAL'S ROW (2026-12-14, owner's note 4: "he exited to the main menu and couldn't get back into the room";
-	// 2026-12-14b, note 15: the owner's wording, "Go to Training Room", and prominent): the engine's own yes / no, then the
-	// map RSQTRAIN (zscript/rsqct/trainask.zs). The How To Play row puts it FIRST, in gold, over How To Play and Controls.
-	RSQCTTutorial "Go to Training Room"
-	// THE CLASSES (2026-12-14): the new rooms taught by the coloured monsters, the map RSQCLASS (zscript/rsqct/classes.zs),
-	// beside the Tutorial until they replace it. The engine's own yes / no, then the map.
-	SafeCommand "Go to Tutorial Classes (new)", "map RSQCLASS"
+	// THE TUTORIAL'S ROW: the engine's own yes / no, then the map RSQCLASS (zscript/rsqct/trainask.zs). The How To Play row
+	// puts it FIRST, in gold, over How To Play and Controls.
+	RSQCTTutorial "Go to Tutorial"
 }
 // ----------------------------------------------------------------------------------------------------
 
@@ -68,20 +64,19 @@ OptionMenu "RSQCT_FirstRun" protected
 // ----------------------------------------------------------------------------------------------------
 
 // ---- The first-load question (RSQCT_TrainAsk, zscript/rsqct/trainask.zs) -------------------------------------------
-// Opened once, after the RSQoopaControls screen has been answered. Yes starts the Tutorial (map RSQTRAIN); No (or Back)
+// Opened once, after the RSQoopaControls screen has been answered. Yes starts the Tutorial (map RSQCLASS); No (or Back)
 // changes nothing: it is always on How To Play's TUTORIAL tab and the Tutorial row of Radiant Silvergun Options.
 OptionMenu "RSQCT_TrainAsk" protected
 {
 	Class "RSQCT_BigAsk"
 	Title "PLAY THE TUTORIAL?"
 	StaticText " "
-	StaticText "THE TUTORIAL: 10 MINUTES."
-	StaticText "A hall of arcade booths, one move each:"
-	StaticText "watch it, then do it. High scores on every booth."
+	StaticText "Seven rooms, one move each,"
+	StaticText "taught by the colored monsters."
 	StaticText " "
 	StaticText "Always there later: F1, the TUTORIAL tab,"
 	StaticText "or Options > Radiant Silvergun Options >"
-	StaticText "Go to Training Room."
+	StaticText "Go to Tutorial."
 	StaticText " "
 	RSQCTTrainAnswer "Yes: play the tutorial", 1
 	RSQCTTrainAnswer "No: not now", 0
