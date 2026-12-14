@@ -109,7 +109,7 @@ elif mode == 'swat':
             S += ['qz_rhand "%.3f 1.2 -0.45 30 0 0"' % (0.4 - 0.8 * j / n), 'wait 1']
     S += ['echo MARK after', 'wait 10', 'quit']
 elif mode == 'back':
-    # SEND IT BACK's bullets: the lock skipped by console, then the rig's fist sweeps across the chest through the count
+    # SWAT's bullets: the lock skipped by console, then the rig's fist sweeps across the chest through the count
     y6 = Y[6]
     S += ['echo MARK back', 'set rsqml_debug 1', 'warp 40 %d' % (y6 + 70), 'wait 60', 'warp 40 %d' % (y6 + 200), 'wait 20', 'netevent rsqct_class_core 6', 'wait 10']
     for r in range(28):
