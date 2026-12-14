@@ -313,6 +313,15 @@ class RSQLS_Sight : EventHandler
 		return fov;
 	}
 	private transient bool scopeWas[2];
+	// THE WHEEL HAS ITS OWN BEAMS (owner 2026-12-14): while RSQ Wheel's ring is up the laser stands down on both hands.
+	// Asked by name (wr_RigService "IsOpen"); without the Wheel nothing changes.
+	private transient Service wheelService;
+	private transient bool wheelLooked;
+	private bool WheelOpen()
+	{
+		if (!wheelLooked) { wheelLooked = true; wheelService = RSQLS_Lookup.Find("wr_RigService").Next(); }
+		return wheelService && wheelService.GetInt("IsOpen") == 1;
+	}
 	// Debug Log: what each hand's dot was last reported on (a line on every change, and each second while it holds).
 	private Actor dbgOn[2];
 	private int dbgRule[2], dbgTic[2];
@@ -620,7 +629,7 @@ class RSQLS_Sight : EventHandler
 
 		bool oursOn = RSQLS_Hand.Flag("rsqls_on", p, true);
 		M8FQuiet(p, oursOn);
-		if (pmo.Health <= 0 || !oursOn
+		if (pmo.Health <= 0 || !oursOn || WheelOpen()
 			|| (!wantDot && !wantBeam) || (ir && !irVisible))
 		{
 			HideHand(0); HideHand(1);
