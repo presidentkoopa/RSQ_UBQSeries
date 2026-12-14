@@ -78,6 +78,27 @@ class RSQCT_Classes : EventHandler
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
 		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
+	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
+	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
+	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
+	static const int NSTEP[] = { 1, 2, 2, 2, 2, 3, 2, 2, 1, 3, 2, 2, 2, 2, 3, 2 };
+	int stepsDone[NR];
+	void Step(int k, int bit)
+	{
+		if (k < 0 || k >= NR || (stepsDone[k] & (1 << bit))) return;
+		stepsDone[k] |= 1 << bit;
+		BoardShow(k);
+		if (!open[k]) { Pulse(k, C_GOOD, 2); Pop(teacher[k], C_GOOD, 1.0); }
+		Log(String.Format("room %d %s: step %d done", k, NAMES[k], bit + 1));
+	}
+	void BoardShow(int k)
+	{
+		let tx = TexMan.CheckForTexture(String.Format("RQB%02d%02X", k, stepsDone[k]), TexMan.Type_Any);
+		if (!tx.IsValid()) return;
+		let it = level.CreateLineIdIterator(900 + k);
+		int i;
+		while ((i = it.Next()) >= 0) level.Lines[i].sidedef[0].SetTexture(Side.mid, tx);
+	}
 	// THE FIGURE (owner 2026-12-14 09:40: "any room that needs to show the rig has to have it always in one place when we
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms Tactical Rig's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
@@ -288,6 +309,8 @@ class RSQCT_Classes : EventHandler
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR2 + k, 32);
 		level.ExecuteSpecial(37, null, null, false, TAG_DOOR2 + k, 16, 0, 0);   // Floor_MoveToValue: FIRE AND LIGHT's piece of the wall sinks
 		Log(String.Format("room %d %s open%s", k, NAMES[k], quiet ? " (not loaded)" : ""));
+		for (int b = 0; b < NSTEP[k]; b++) stepsDone[k] |= 1 << b;
+		BoardShow(k);
 		if (k == cur) MirrorDown();
 		if (k == R_RANK) TierRestore();
 		if (k == R_DOWN) DownEnd(Player());
@@ -358,7 +381,7 @@ class RSQCT_Classes : EventHandler
 		// an open exit pulses in the next teacher's colour
 		if (open[cur] && level.maptime % 12 == 0) Flare(TAG_DOOR + cur, cur + 1 < NR ? TCOL[cur + 1] : 0xFFFFFF);
 		// a door that is up counts, however it was opened (THE DOOR is lifted by hand; HANDS' switch is the map's own line)
-		if (!open[cur] && DoorUp(TAG_DOOR + cur)) { open[cur] = true; Done(cur); Log(String.Format("room %d %s: its door is up", cur, NAMES[cur])); }
+		if (!open[cur] && DoorUp(TAG_DOOR + cur)) { open[cur] = true; for (int b = 0; b < NSTEP[cur]; b++) stepsDone[cur] |= 1 << b; BoardShow(cur); Done(cur); Log(String.Format("room %d %s: its door is up", cur, NAMES[cur])); }
 		if (open[cur] || dark[cur]) return;
 		// the figure is not saved by Tactical Rig: asked again when it says it is down (a load)
 		if (mirrorOn && level.maptime % 35 == 0) { let rg = Svc("RSQTR_RigService"); if (rg && rg.GetInt("mirror.up", "", 0, 0, mo) == 0) FigureUp(cur, mo); }
@@ -367,13 +390,34 @@ class RSQCT_Classes : EventHandler
 		else if (cur == R_GUNS) GunsTick(mo);
 		else if (cur == R_BACK) BackTick(mo);
 		else if (cur == R_REACH) ReachTick(mo);
-		else if (cur == R_FIRE) { if (level.maptime % 350 == 0) GrenadeKit(mo); }
+		else if (cur == R_FIRE) { if (level.maptime % 350 == 0) GrenadeKit(mo); if (level.maptime % 10 == 0 && Flying("rsqgn_")) Step(R_FIRE, 0); }
+		else if (cur == R_SHIELD) { if (level.maptime % 10 == 0 && Flying("ssq_disc")) Step(R_SHIELD, 0); }
+		else if (cur == R_FLOOR)
+		{
+			// up on the ledge (96 over the room's floor): the door there opens. In the air on the way: the hook bit
+			let sp = Spot(100 * R_FLOOR + 1);
+			double up = mo.pos.z - mo.CurSector.floorplane.ZatPoint(mo.pos.xy);
+			if (up > 24 && mo.vel.Length() > 4) Step(R_FLOOR, 0);
+			if (mo.CurSector.floorplane.ZatPoint(mo.pos.xy) >= 90 && up < 4) OpenRoom(R_FLOOR);
+		}
 		else if (cur == R_SLOW) SlowTick(mo);
 		else if (cur == R_DOWN) DownTick(mo);
 		else if (cur == R_RANK) RankTick(mo);
 		else if (cur == R_BOSS) BossTick(mo, tag);
 	}
 
+	// something of that name is in the air (a thrown grenade, the shield's disc)
+	static bool Flying(String part)
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (a is "Inventory" || a.player) continue;
+			if (String.Format("%s", a.GetClassName()).MakeLower().IndexOf(part) == 0 && a.vel.Length() > 2) return true;
+		}
+		return false;
+	}
 	static bool DoorUp(int tag)
 	{
 		let it = level.CreateSectorTagIterator(tag);
@@ -498,8 +542,13 @@ class RSQCT_Classes : EventHandler
 		let pw = mo.player.PendingWeapon;
 		String pn = (pw && pw != WP_NOCHANGE) ? Cls(pw) : "None";
 		String rn = Cls(mo.player.ReadyWeapon), on = Cls(mo.player.OffhandWeapon);
-		bool took = (pn != "None" && pn != wheelFrom) || (rn != "None" && rn != wheelFrom) || (on != "None" && on != wheelOffFrom);
-		if (took) { Log("the wheel: a gun taken"); OpenRoom(R_WHEEL); }
+		bool main = (pn != "None" && pn != wheelFrom) || (rn != "None" && rn != wheelFrom);
+		bool off = on != "None" && on != wheelOffFrom;
+		if (!main && !off) return;
+		wheelTic = -1;
+		if (main) { Step(R_WHEEL, 0); React(teacher[R_WHEEL], "MAIN HAND", C_GOOD); if (!(stepsDone[R_WHEEL] & 2)) Say(R_WHEEL, "NOW YOUR OFF HAND"); }
+		if (off) { Step(R_WHEEL, 1); React(teacher[R_WHEEL], "OFF HAND", C_GOOD); if (!(stepsDone[R_WHEEL] & 1)) Say(R_WHEEL, "NOW YOUR MAIN HAND"); }
+		if (stepsDone[R_WHEEL] == 3) OpenRoom(R_WHEEL);
 	}
 
 	// ---- 2 FITTING: Tactical Rig's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
@@ -541,6 +590,7 @@ class RSQCT_Classes : EventHandler
 			{
 				pendTic = -1;
 				fitHolster = true;
+				Step(R_FIT, 0);
 				React(teacher[R_FIT], "HOLSTERED", C_GOOD);
 				if (!fitDraw) Say(R_FIT, "OFF HAND: DRAW IT");
 				Log("fitting: main hand holster");
@@ -553,7 +603,7 @@ class RSQCT_Classes : EventHandler
 			if (dt == lastDraw[h] || dt < 0) continue;
 			lastDraw[h] = dt;
 			Log(String.Format("fitting: draw, %s hand", h == 1 ? "off" : "main"));
-			if (h == 1) { fitDraw = true; React(teacher[R_FIT], "DRAWN", C_GOOD); if (!fitHolster) Say(R_FIT, "MAIN HAND: HOLSTER IT"); }
+			if (h == 1) { fitDraw = true; Step(R_FIT, 1); React(teacher[R_FIT], "DRAWN", C_GOOD); if (!fitHolster) Say(R_FIT, "MAIN HAND: HOLSTER IT"); }
 		}
 		if (fitHolster && fitDraw) OpenRoom(R_FIT);
 	}
@@ -588,6 +638,7 @@ class RSQCT_Classes : EventHandler
 	void GunsStart(PlayerPawn mo)
 	{
 		gunHits = 0; reloads = 0; lastMag = -1;
+		if (!CanReload(mo.player.ReadyWeapon)) Step(R_GUNS, 1);      // a gun with no magazine: nothing to reload
 		Inventory mag, res;
 		[mag, res] = MagRes(mo.player.ReadyWeapon);
 		if (mag && res) { mag.Amount = min(mag.Amount, DRY_ROUNDS); res.Amount = max(res.Amount, res.MaxAmount / 2); }
@@ -603,6 +654,7 @@ class RSQCT_Classes : EventHandler
 		if (wc == lastGun && lastMag >= 0 && mag.Amount > lastMag && res.Amount < lastRes)
 		{
 			reloads++;
+			Step(R_GUNS, 1);
 			React(teacher[R_GUNS], "RELOADED", C_GOOD);
 			Say(R_GUNS, ASK[R_GUNS]);
 			Log(String.Format("guns: reload %d", reloads));
@@ -635,6 +687,7 @@ class RSQCT_Classes : EventHandler
 			if (punch && !open[R_HANDS])
 			{
 				punchN++;
+				Step(R_HANDS, min(punchN, 3) - 1);
 				React(e.Thing, kind >= 0 && kind <= 2 ? PUNCHES[kind] : "HIT", C_GOOD);
 				if (punchN >= 3) OpenRoom(R_HANDS);
 				else Say(R_HANDS, String.Format("%d MORE", 3 - punchN));
@@ -652,7 +705,12 @@ class RSQCT_Classes : EventHandler
 	// that a hand sent back ---------------------------------------------------------------------------------------------------
 	void BackTick(PlayerPawn mo)
 	{
-		for (int i = shots.Size() - 1; i >= 0; i--) if (!shots[i] || shots[i].bDestroyed) shots.Delete(i);
+		let mlb = Svc("RSQML_Service");
+		for (int i = shots.Size() - 1; i >= 0; i--)
+		{
+			if (!shots[i] || shots[i].bDestroyed) { shots.Delete(i); continue; }
+			if (!(stepsDone[R_BACK] & 1) && ((mlb && mlb.GetInt("returned.by", "", 0, 0, shots[i]) >= 0) || shots[i].target is "PlayerPawn")) Step(R_BACK, 0);
+		}
 		if (level.maptime < shotAt || shots.Size() > 0) return;
 		shotAt = level.maptime + 88;
 		let t = teacher[R_BACK];
@@ -681,10 +739,13 @@ class RSQCT_Classes : EventHandler
 		if (!gotKey && mo.FindInventory("YellowCard"))
 		{
 			gotKey = true;
+			Step(R_REACH, 0);
 			React(teacher[R_REACH], "GOT IT", C_GOOD);
 			Say(R_REACH, "THROW THE BARREL");
 		}
 		let wall = Spot(100 * R_REACH + 4);
+		let bsp = Spot(100 * R_REACH + 3);
+		if (barrel && !barrel.bDestroyed && bsp && (barrel.pos - bsp.pos).Length() > 48) Step(R_REACH, 1);
 		if (barrel && (barrel.bDestroyed || barrel.health <= 0))
 		{
 			bool near = wall && (barrel.pos.xy - wall.pos.xy).Length() < 176;
@@ -708,6 +769,7 @@ class RSQCT_Classes : EventHandler
 		if (!t) return;
 		let sm = Svc("RSQSM_Service");
 		bool slow = sm && sm.GetInt("slowmo.active", "", 0, 0, mo) == 1;
+		if (slow) Step(R_SLOW, 0);
 		slide += slow ? 0.6 : 9.0;
 		Vector3 p = home[R_SLOW] + (sin(slide) * 200, 0, 0);
 		t.SetOrigin(p, true);
@@ -728,7 +790,7 @@ class RSQCT_Classes : EventHandler
 		{
 			// (RSQ SlowMo takes the monster that downed you away in teleport fog and stands its copy up as the TARGET: the
 			// room's monster is gone by now, and the target is asked for by name)
-			if (!wasDown) { wasDown = true; Say(R_DOWN, "KILL YOUR TARGET"); Log("down: the player is DOWN"); }
+			if (!wasDown) { wasDown = true; Step(R_DOWN, 0); Say(R_DOWN, "KILL YOUR TARGET"); Log("down: the player is DOWN"); }
 			int left = sm.GetInt("down.left", "", mo.PlayerNumber(), 0, null);
 			if (left >= 0 && left < 70 && level.maptime % 5 == 0)
 			{
@@ -829,6 +891,7 @@ class RSQCT_Classes : EventHandler
 		{
 			Log(String.Format("monster tiers: wave %d %s cleared", waveNo + 1, WAVE_NAME[waveNo]));
 			tierMobs.Clear();
+			Step(R_RANK, waveNo);
 			if (waveNo >= 2) { OpenRoom(R_RANK); return; }
 			tierNow++;
 			if (ladder) SetWorld(tierNow);
@@ -900,6 +963,12 @@ class RSQCT_Classes : EventHandler
 			if (bossFill >= 1000) { bossReal = 2; Say(R_BOSS, "WRIST UP, PRESS USE"); Pop(teacher[R_BOSS], TCOL[R_BOSS], 2.0); }
 		}
 		if (tag == TAG_CALL) BossCalled("the plate");
+		if (bossReal == 2 && !(stepsDone[R_BOSS] & 1) && level.maptime % 5 == 0)
+		{
+			let rd = Svc("RSQGC_GCopyService");
+			if (!rd) rd = Svc("RSQMB_GCopyService");
+			if (rd && rd.GetInt("pulse", "", 1, 0, mo) == 2) Step(R_BOSS, 0);
+		}
 	}
 	void BossCalled(String how)
 	{
@@ -922,6 +991,7 @@ class RSQCT_Classes : EventHandler
 		if (room == R_GUNS && pl)
 		{
 			gunHits++;
+			if (gunHits >= GUN_HITS) Step(R_GUNS, 0);
 			bool needReload = CanReload(pl.player.ReadyWeapon) && reloads < 1;
 			if (gunHits >= GUN_HITS && !needReload) ok = true;
 			else if (gunHits >= GUN_HITS) hint = "NOW RELOAD";
@@ -937,6 +1007,7 @@ class RSQCT_Classes : EventHandler
 			else
 			{
 				lockGun[slot] = g;
+				Step(R_TWO, slot);
 				if (lockGun[0] != "" && lockGun[1] != "") ok = true;
 				else { React(t, "ONE", C_GOOD); Say(room, "OTHER GUN, OTHER LOCK"); }
 			}

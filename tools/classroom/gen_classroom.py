@@ -90,7 +90,7 @@ def plate(x, y, zb, room_wall, lo=88):
     R(x - 32, y, x + 32, y + 2, floor=zb + lo, ceil=zb + lo + 64, light=255, wall="0TLPTA14", side=room_wall)
 
 def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, door_in=DX, door_out=DX, zout=None,
-         x0=-W, x1=W, light=LIGHT, board_at=96, board_east=True, nb=(-250, -10), door_use=None):
+         x0=-W, x1=W, light=LIGHT, nb=(-250, -10), door_use=None):
     """room k's shell: floor, the colour line, the exit's jambs and door. Returns the y the next room starts at"""
     y1 = y0 + length
     zout = zb if zout is None else zout
@@ -102,10 +102,9 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
     for (dx, yy) in ((door_in, y0 - 2), (door_out, y1)):
         if dx - DOORW - 8 > x0: strip(x0, yy, dx - DOORW - 8, yy + 2, colour, zb, wall)
         if dx + DOORW + 8 < x1: strip(dx + DOORW + 8, yy, x1, yy + 2, colour, zb, wall)
-    board(k, y0 + board_at, zb, wall, x0, x1, east=board_east)
     # the big board on the wall you face, west of the door (2 units of height a unit of width, as its texture)
-    if nb: R(nb[0], y1, nb[1], y1 + 2, floor=zout + 36, ceil=zout + 36 + (nb[1] - nb[0]) // 2, light=255, wall="RQKB%02d" % k, side=wall,
-             wscale=1024.0 / (nb[1] - nb[0]))
+    if nb: R(nb[0], y1, nb[1], y1 + 2, floor=zout + 36, ceil=zout + 36 + (nb[1] - nb[0]) // 2, light=255, wall="RQB%02d00" % k, side=wall,
+             wscale=1024.0 / (nb[1] - nb[0]), lid=900 + k)
     # the exit: jambs in the next teacher's colour, the door (shut: its ceiling on its floor)
     for jx in (door_out - DOORW - 8, door_out + DOORW):
         R(jx, y1, jx + 8, y1 + 2, floor=zout, ceil=zout + 136, light=255, wall=ctex(nxt), side=wall)
@@ -133,28 +132,34 @@ SIGNS = []   # (n, name, colour, [lines])
 # THE BOARDS (owner 2026-12-14 09:28: "we are wasting wall real estate when we could have clear instructions"): one big
 # instruction board per room, 256 x 128 on the west wall and again on the east, 36..164 over the floor (RQKBnn, 4 pixels a
 # map unit). Its lines are the moves' own words from design/controls/F1_CORE.md where a move has a row there.
+# THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21: "the walls need to be a checklist which change color as we accomplish
+# them"; "you have the same text three times on three walls"): ONE board per room, on the wall you face. A line of what
+# the room is about, then its steps, each with a box; a step done turns green (the script swaps the board's texture:
+# RQBkkmm, room kk, mm the done steps as hex bits; the board's line carries the id 900 + k). Every step is something the
+# script can see happen (classes.zs Step). Buttons are RSQ Controls' own.
 BOARD = {
-    0: ("THE DOOR", "COMMON", ["YOU START WITH YOUR FISTS", "PUT A HAND ON THE DOOR", "HOLD GRIP AND LIFT IT", "OR PRESS USE"]),
-    1: ("THE WHEEL", "FIREBLU", ["YOUR GUNS ARE ON THE WHEEL", "FOREARM ACROSS CHEST: THE WHEEL", "POINT AT A GUN, PULL: TAKE"]),
-    2: ("FITTING", "BROWN", ["THE FIGURE ON THE PAD IS YOU", "ITS HANDS SHOW THE MOVE, OVER AND OVER", "MAIN HAND: GUN INTO A HOLSTER", "OFF HAND: EMPTY HAND IN A HOLSTER, GRIP"]),
-    3: ("GUNS", "PURPLE", ["SHOOT THE RED LOCK 8 TIMES", "YOUR GUN STARTS WITH 4 ROUNDS", "EMPTY? RELOAD"]),
-    4: ("TWO HANDS", "FIREBLU", ["A GUN IN EACH HAND", "SHOOT ONE RED LOCK WITH EACH GUN", "HOLSTER, OR TAKE ONE FROM THE WHEEL"]),
-    5: ("HANDS", "GRAY", ["HOLSTER YOUR GUNS: EMPTY HANDS ARE FISTS", "SWING A FIST: JAB, HOOK, UPPERCUT", "PUNCH THE GRAY ONE 3 TIMES"]),
-    6: ("SEND IT BACK", "BLUE", ["IT THROWS A SLOW SHOT AT YOU", "FIST THROUGH A SHOT: SWAT", "SEND IT BACK INTO THE RED LOCK"]),
-    7: ("SHIELDSAW", "BLACK", ["RAISE THE SHIELD: BLOCK", "HOLD GRIP, SWING, LET GO: THROW DISC", "HIT THE RED LOCK WITH THE DISC"]),
-    8: ("SABER", "WHITE", ["SWING THE BLADE: CUT", "CUT THE RED LOCK"]),
-    9: ("REACH", "ABYSS", ["THE KEY IS BEHIND THE BARS", "PALM OUT, POINT, FLICK: IT COMES", "THEN GRIP THE BARREL UP CLOSE: TAKE IT", "SWING IT AT THE BRICK WALL, LET GO"]),
-    10: ("FIRE AND LIGHT", "YELLOW", ["GRIP THE BELT: A GRENADE", "PULL THE RING, OR BITE IT", "SWING AND LET GO: THROW", "OVER THE WALL, AT THE RED LOCK"]),
-    11: ("OFF THE FLOOR", "GREEN", ["THE DOOR IS UP ON THE LEDGE", "AIM AT THE WALL ABOVE IT", "FIRE THE HOOK: FLY TO IT"]),
-    12: ("SLOW", "CYAN", ["IT IS TOO FAST TO HIT", "CROSS YOUR WRISTS: SLOW TIME", "THEN HIT IT"]),
-    13: ("DOWN", "BROWN", ["LET IT HIT YOU", "KILLING HIT? YOU GO DOWN", "KILL YOUR TARGET: YOU GET UP"]),
-    14: ("MONSTER TIERS", "COMMON", ["COLOR SAYS HOW TOUGH", "THEY RANK UP OR DOWN WITH YOUR PLAY", "KILL THREE WAVES"]),
-    15: ("THE BOSS", "RED", ["KILLS FILL THE BOSS METER", "FULL: TURN THE INSIDE OF YOUR OFF WRIST TO YOUR EYES", "START FIGHT SHOWS IN GOLD: PRESS USE", "THAT CALLS A MINIBOSS IN A GAME"]),
+    0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS", ["PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
+    1: ("THE WHEEL", "FIREBLU", "HOLD RIGHT GRIP, CLICK THE RIGHT STICK: THE WHEEL OPENS",
+        ["MAIN HAND: POINT IT AT A GUN CARD, PULL ITS TRIGGER", "OPEN IT AGAIN. OFF HAND: POINT AT A GUN CARD, PULL ITS TRIGGER"]),
+    2: ("FITTING", "BROWN", "THE FIGURE IS YOU. ITS HANDS SHOW EACH MOVE",
+        ["MAIN HAND: HOLD THE GUN AT A HOLSTER, PRESS A", "OFF HAND: EMPTY HAND AT THAT HOLSTER, SQUEEZE GRIP"]),
+    3: ("GUNS", "PURPLE", "YOUR GUN HAS 4 ROUNDS LEFT", ["SHOOT THE RED LOCK 8 TIMES", "RELOAD WHEN IT IS EMPTY"]),
+    4: ("TWO HANDS", "FIREBLU", "HOLD A DIFFERENT GUN IN EACH HAND", ["SHOOT THE LEFT RED LOCK WITH ONE GUN", "SHOOT THE RIGHT RED LOCK WITH THE OTHER"]),
+    5: ("HANDS", "GRAY", "EMPTY HANDS ARE FISTS. SWING ONE TO PUNCH", ["PUNCH THE GRAY ONE", "PUNCH IT AGAIN", "AND ONCE MORE"]),
+    6: ("SEND IT BACK", "BLUE", "IT THROWS A SLOW SHOT AT YOU", ["SWING A FIST THROUGH THE SHOT", "KNOCK ONE INTO THE RED LOCK"]),
+    7: ("SHIELDSAW", "BLACK", "THE SHIELD IS IN YOUR OFF HAND", ["HOLD OFF GRIP, SWING, LET GO: THE DISC FLIES", "HIT THE RED LOCK WITH THE DISC"]),
+    8: ("SABER", "WHITE", "THE SABER IS IN YOUR MAIN HAND", ["SWING THE BLADE THROUGH THE RED LOCK"]),
+    9: ("REACH", "ABYSS", "THE KEY IS BEHIND THE BARS ON YOUR RIGHT",
+        ["PALM OUT AT THE KEY, FLICK YOUR WRIST BACK: IT COMES", "GRIP THE BARREL UP CLOSE AND CARRY IT", "SWING IT AT THE BRICK WALL AND LET GO"]),
+    10: ("FIRE AND LIGHT", "YELLOW", "GRENADES ARE ON YOUR BELT",
+         ["GRIP AT YOUR BELT, PULL THE RING, SWING, LET GO", "LAND ONE BEHIND THE WALL, AT THE RED LOCK"]),
+    11: ("OFF THE FLOOR", "GREEN", "THE DOOR IS UP ON THE LEDGE", ["AIM AT THE WALL OVER THE LEDGE, CLICK THE RIGHT STICK", "FLY UP ONTO THE LEDGE"]),
+    12: ("SLOW", "CYAN", "IT IS TOO FAST TO HIT", ["CROSS YOUR WRISTS IN FRONT OF YOUR FACE", "HIT IT WHILE TIME IS SLOW"]),
+    13: ("DOWN", "BROWN", "A KILLING HIT PUTS YOU DOWN, NOT DEAD", ["LET IT HIT YOU", "SHOOT YOUR TARGET TO GET UP"]),
+    14: ("MONSTER TIERS", "COMMON", "COLOR SAYS HOW TOUGH. THEY RANK UP WITH YOUR PLAY", ["KILL THE COMMON WAVE", "KILL THE GREEN WAVE", "KILL THE BLUE WAVE"]),
+    15: ("THE BOSS", "RED", "IN A GAME, KILLS FILL THE BOSS METER",
+         ["TURN THE INSIDE OF YOUR OFF WRIST TO YOUR EYES", "PRESS A ON THE GOLD START FIGHT CARD"]),
 }
-def board(k, y, zb, room_wall, x0=-W, x1=W, west=True, east=True):
-    # (2 deep, as the colour line's recess: 1 deep left that recess behind the board, and the board's face was its tile)
-    for on, xa, xb in ((west, x0 - 2, x0), (east, x1, x1 + 2)):
-        if on: R(xa, y, xb, y + 256, floor=zb + 36, ceil=zb + 164, light=255, wall="RQKB%02d" % k, side=room_wall, wscale=4.0)
 def lockspot(k, x, y, lo, zb=0, n=2):
     T(x, y - 16, tid=100 * k + n, z=zb + lo)
 
@@ -162,7 +167,7 @@ def build():
     y = 0
     # ---- 0 THE DOOR (Common): fists only; a door with no switch: a hand lifts it (RSQ Melee), Use opens it
     k = 0; y0 = y
-    y = room(k, y0, 384, "COMMON", "FIREBLU", WALL, board_at=64, door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
+    y = room(k, y0, 384, "COMMON", "FIREBLU", WALL, door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
     T(0, y0 + 96, ttype=1, angle=90); T(-120, y0 + 300, tid=1)
     # ---- 1 THE WHEEL (FireBlu): the guns are on the Wheel; take one
     k = 1; y0 = y
@@ -170,7 +175,7 @@ def build():
     pad(-120, y0 + 300, "0TECHB06", half=40, tag=100 + k); T(-120, y0 + 300, tid=100 * k + 1)
     # ---- 2 FITTING (Brown): Tactical Rig. The figure on the pad; holster with the main hand, draw with the off hand
     k = 2; y0 = y
-    y = room(k, y0, 448, "BROWN", "PURPLE", WALL, board_at=150)
+    y = room(k, y0, 448, "BROWN", "PURPLE", WALL)
     pad(0, y0 + 250, "0HEXAA08", half=48, tag=100 + k); T(0, y0 + 250, tid=100 * k + 7, angle=90)
     pad(-180, y0 + 370, "0TECHB01", half=36, tag=100 + k); T(-180, y0 + 370, tid=100 * k + 1)
     # ---- 3 GUNS (Purple): the lock takes more rounds than the gun is left with
@@ -209,7 +214,7 @@ def build():
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 9 REACH (Abyss): the key in a cage let into the east wall; then a barrel to the brick panel
     k = 9; y0 = y
-    y = room(k, y0, 512, "ABYSS", "YELLOW", WALL, board_east=False, nb=(-250, -70))
+    y = room(k, y0, 512, "ABYSS", "YELLOW", WALL, nb=(-250, -70))
     R(256, y0 + 150, 352, y0 + 280, ftex="0GOOPY01", light=255, tag=100 + k, wall=WALL, mid="OLASRA16")
     pad(-80, y0 + 250, "0TECHB02", half=56, tag=100 + k)
     R(-62, y0 + 512, 90, y0 + 514, floor=0, ceil=140, light=224, wall="0WRNGA01", side=WALL)
@@ -218,7 +223,7 @@ def build():
     T(-200, y0 + 140, tid=100 * k + 3); T(14, y0 + 470, tid=100 * k + 4)
     # ---- 10 FIRE AND LIGHT (Yellow): a chest-high wall across the room, the lock low behind it
     k = 10; y0 = y
-    y = room(k, y0, 576, "YELLOW", "GREEN", WALL, floor="0STARA01", board_at=6)
+    y = room(k, y0, 576, "YELLOW", "GREEN", WALL, floor="0STARA01")
     R(-W, y0 + 300, W, y0 + 576, ftex="0GRATA01", tag=100 + k, wall=WALL)
     R(-W, y0 + 300, W, y0 + 332, ftex="0LAVAD03", tag=100 + k, wall=WALL, light=255)
     R(-W, y0 + 268, W, y0 + 300, floor=44, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
@@ -229,7 +234,7 @@ def build():
     T(-100, y0 + 190, tid=100 * k + 1)
     # ---- 11 OFF THE FLOOR (Green): acid wall to wall, the exit on a ledge 96 up
     k = 11; y0 = y
-    y = room(k, y0, 640, "GREEN", "CYAN", WALL, ceil=288, zout=96, board_at=0, board_east=False)
+    y = room(k, y0, 640, "GREEN", "CYAN", WALL, ceil=288, zout=96)
     R(-W, y0 + 160, W, y0 + 448, floor=-24, ceil=288, ftex="0NUKEA01", light=255, tag=100 + k, wall=WALL, side=WALL)
     R(-W, y0 + 448, W, y0 + 640, floor=96, ceil=288, ftex="0HEXAA01", tag=100 + k, wall=WALL, side=WALL)
     R(-W, y0 + 448, W, y0 + 456, floor=96, ceil=288, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
@@ -293,41 +298,50 @@ def tinted(row, rgb):
     return out
 
 def write_boards():
-    d = os.path.join(CTL, "textures", "class")
-    for k, (name, colour, lines) in BOARD.items():
-        rgb = TIER[colour][1]; c = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
-        im = Image.new("RGB", (1024, 512), (10, 10, 12))
-        for i in range(10):
-            for xx in range(1024): im.putpixel((xx, i), c); im.putpixel((xx, 511 - i), c)
-            for yy in range(512): im.putpixel((i, yy), c); im.putpixel((1023 - i, yy), c)
-        def put(text, top, height, col):
-            row = tinted(glyph_row(text), col)
-            sc = min(height / row.size[1], 964 / row.size[0])
-            row = row.resize((max(1, int(row.size[0] * sc)), max(1, int(row.size[1] * sc))), Image.NEAREST)
-            im.paste(row, ((1024 - row.size[0]) // 2, top + (height - row.size[1]) // 2), row)
-        put(name, 28, 96, c)
-        step = min(92, 350 // len(lines))
-        for i, ln in enumerate(lines): put("%d  %s" % (i + 1, ln), 144 + step * i, step - 22, (240, 240, 240))
-        im.save(os.path.join(d, "RQKB%02d.png" % k))
-
-def write_signs():
     d = os.path.join(CTL, "textures", "class"); os.makedirs(d, exist_ok=True)
+    for f in glob.glob(os.path.join(d, "RQKB*.png")) + glob.glob(os.path.join(d, "RQB*.png")): os.remove(f)
     for name, (n, rgb) in TIER.items():
         Image.new("RGB", (8, 8), ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)).save(os.path.join(d, "RQCL%02d.png" % n))
-    for n, name, colour, lines in SIGNS:
+    GREEN, WHITE, DIM = (64, 255, 96), (240, 240, 240), (150, 150, 150)
+    for k, (name, colour, info, steps) in BOARD.items():
         rgb = TIER[colour][1]; c = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
-        im = Image.new("RGB", (512, 256), (14, 14, 16))
-        for i in range(6):                                    # a frame in the teacher's colour
-            for xx in range(512): im.putpixel((xx, i), c); im.putpixel((xx, 255 - i), c)
-            for yy in range(256): im.putpixel((i, yy), c); im.putpixel((511 - i, yy), c)
-        def put(text, top, height, col):
-            row = tinted(glyph_row(text), col)
-            s = min(height / row.size[1], 480 / row.size[0])
-            row = row.resize((max(1, int(row.size[0] * s)), max(1, int(row.size[1] * s))), Image.NEAREST)
-            im.paste(row, ((512 - row.size[0]) // 2, top + (height - row.size[1]) // 2), row)
-        put(name, 22, 72, c)
-        for i, ln in enumerate(lines): put(ln, 112 + 62 * i, 44, (235, 235, 235))
-        im.save(os.path.join(d, "RQKS%02d.png" % n))
+        for mask in range(1 << len(steps)):
+            im = Image.new("RGB", (1024, 512), (10, 10, 12))
+            for i in range(10):
+                for xx in range(1024): im.putpixel((xx, i), c); im.putpixel((xx, 511 - i), c)
+                for yy in range(512): im.putpixel((i, yy), c); im.putpixel((1023 - i, yy), c)
+            def put(text, left, top, width, height, col, centre=False):
+                row = tinted(glyph_row(text), col)
+                sc = min(height / row.size[1], width / row.size[0])
+                row = row.resize((max(1, int(row.size[0] * sc)), max(1, int(row.size[1] * sc))), Image.NEAREST)
+                im.paste(row, (left + ((width - row.size[0]) // 2 if centre else 0), top + (height - row.size[1]) // 2), row)
+            put(name, 30, 22, 964, 78, c, True)
+            # every line of text is the same size (TH pixels high), wrapped to the board's width: nothing shrinks to fit
+            TH = 32
+            def wrap(text, width):
+                rows, cur = [], ""
+                for wd in text.split(" "):
+                    t = (cur + " " + wd).strip()
+                    r = glyph_row(t)
+                    if cur and r.size[0] * TH / r.size[1] > width: rows.append(cur); cur = wd
+                    else: cur = t
+                return rows + [cur]
+            def lines(text, left, top, width, col, centre=False):
+                for i, row in enumerate(wrap(text, width)): put(row, left, top + i * (TH + 6), width, TH, col, centre)
+                return top + len(wrap(text, width)) * (TH + 6)
+            yy = lines(info, 40, 112, 944, DIM, True) + 14
+            for i, ln in enumerate(steps):
+                done = bool(mask & (1 << i)); col = GREEN if done else WHITE
+                bx, by, sz = 40, yy - 2, 40
+                for t in range(5):                         # the box; filled when done
+                    for q in range(sz):
+                        for (px, py) in ((bx + q, by + t), (bx + q, by + sz - 1 - t), (bx + t, by + q), (bx + sz - 1 - t, by + q)): im.putpixel((px, py), col)
+                if done:
+                    for px in range(bx + 10, bx + sz - 10):
+                        for py in range(by + 10, by + sz - 10): im.putpixel((px, py), col)
+                yy = lines(ln, 100, yy, 884, col) + 12
+            assert yy <= 512, (name, yy)
+            im.convert("P", palette=Image.ADAPTIVE, colors=16).save(os.path.join(d, "RQB%02d%02X.png" % (k, mask)))
 
 # ---- rectangles to lines ---------------------------------------------------------------------------------------------------
 def udmf():
@@ -382,7 +396,7 @@ def udmf():
             else: p, q = ((hi, fixed), (lo, fixed)) if d == -1 else ((lo, fixed), (hi, fixed))
             S.append(sidedef(a, b)); sf = len(S) - 1
             props = "v1 = %d; v2 = %d; sidefront = %d;" % (v(*p), v(*q), sf)
-            if b < 0: props += " blocking = true;"
+            if b < 0: props += " blocking = true;" + ((" id = %d;" % rects[a]["lid"]) if rects[a].get("lid") else "")
             else:
                 S.append(sidedef(b, a)); props += " sideback = %d; twosided = true;" % (len(S) - 1)
                 ra, rb = rects[a], rects[b]
