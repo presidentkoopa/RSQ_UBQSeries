@@ -18,6 +18,11 @@
 //           these before, was removed 2026-11-27); without RSQ Gun Cards loaded no WRIST line is written.
 //   FPS     each second: the draws (in VR the engine may draw once per eye, so read it as a count, not frames per
 //           second) and the longest wait between two draws in ms (the renderer's real clock)
+//   PUSH    (2026-12-14, owner 17:09: "something in this series is causing me to occasionally move backwards") you were
+//           moved with the stick centred, or against where the stick points: how far in metres over how many tics, which
+//           way against your facing (back, back-left...), on the floor or not, your speed when it began, both hands'
+//           weapons, the nearest three monsters, the last thing that hurt you, the floor and the sector, keepmomentum
+//           and vr_momentum. A teleport is not a push.
 //   HITCH   one wait between draws of 50 ms or more: how long, and the map time
 // Code only, not run in the headset.
 
@@ -36,6 +41,17 @@ class RSQPL_Log : EventHandler
 	Vector3 peakDir[2];
 	int swingFrom[2];
 	int slowTics[2];   // tics in a row under SWING_END: a swing ends after two (one still tic between two frames is not the end)
+
+	// PUSH: the pawn's move from one WorldTick to the next (its own Tick moves it in between, by the stick it had)
+	Vector2 pPos;
+	bool pHave, pInput;
+	Vector2 pWish;          // where the stick pointed, unit, world
+	int pFrom, pQuiet, pTics;
+	Vector2 pSum;
+	double pPeak;
+	string pAt;             // what was around when it began
+	int hurtTic;
+	string hurtBy;
 
 	int mapStart, deaths;
 	int wristLast, wristAt;   // the last WRIST states (watch * 10 + pulse) and when it was written
@@ -57,6 +73,7 @@ class RSQPL_Log : EventHandler
 		mapStart = level.maptime;
 		deaths = 0;
 		for (int h = 0; h < 2; h++) { haveLast[h] = false; inSwing[h] = false; }
+		pHave = false; pTics = 0; hurtTic = 0;
 		if (!On() || e.IsSaveGame) return;
 		Console.Printf("RSQLOG t%d MAP %s \"%s\" monsters %d skill %d", level.maptime, level.MapName, level.LevelName, level.total_monsters, CVar.FindCVar("skill") ? CVar.FindCVar("skill").GetInt() : -1);
 	}
@@ -72,7 +89,8 @@ class RSQPL_Log : EventHandler
 	{
 		if (!On()) return;
 		let pmo = players[consoleplayer].mo;
-		if (!pmo || !pmo.player || pmo.health <= 0) return;
+		if (!pmo || !pmo.player || pmo.health <= 0) { pHave = false; return; }
+		Push(pmo);
 		if (!pmo.OverrideAttackPosDir || pmo.AttackPos == pmo.OffhandPos) return;   // no VR hands
 		Wrist(pmo);
 		double vu = Vu();
@@ -104,6 +122,91 @@ class RSQPL_Log : EventHandler
 					peak[h] >= THROW_MPS ? ", throw-fast" : "");
 			}
 		}
+	}
+
+	// PUSH. Measured between two WorldTicks: the pawn moved in its own Tick by the velocity MovePlayer left it and anything
+	// that pushed it since. A move with the stick centred, or against the stick, is a push; one push is the run of such
+	// tics until 3 quiet ones; written when it reached 0.25 m (head movement in the room stays under that).
+	const PUSH_TIC = 0.5;      // map units in one tic that count
+	const PUSH_MIN = 8.5;      // map units in all (0.25 m at 34 a metre) before it is written
+	const PUSH_TELE = 64.0;    // one tic's move this big is a teleport
+	void Push(PlayerPawn pmo)
+	{
+		Vector2 at = pmo.pos.xy;
+		if (!pHave) { pPos = at; pHave = true; SaveInput(pmo); return; }
+		Vector2 d = at - pPos;
+		pPos = at;
+		double len = d.Length();
+		bool odd = false;
+		if (len >= PUSH_TIC && len < PUSH_TELE)
+		{
+			if (!pInput) odd = true;
+			else if ((d / len) dot pWish < -0.3) odd = true;   // going the other way from the stick
+		}
+		if (len >= PUSH_TELE) { PushEnd(pmo); pTics = 0; }
+		else if (odd)
+		{
+			if (pTics == 0) { pFrom = level.maptime; pSum = (0, 0); pPeak = 0; pAt = Around(pmo); }
+			pTics++; pQuiet = 0; pSum += d;
+			if (len > pPeak) pPeak = len;
+		}
+		else if (pTics > 0 && ++pQuiet >= 3) PushEnd(pmo);
+		SaveInput(pmo);
+	}
+	void SaveInput(PlayerPawn pmo)
+	{
+		let c = pmo.player.cmd;
+		Vector2 st = (c.forwardmove, -c.sidemove);
+		pInput = st.Length() > 1;
+		if (pInput)
+		{
+			Vector2 u = st.Unit();
+			double a = pmo.angle;
+			pWish = (cos(a) * u.x - sin(a) * u.y, sin(a) * u.x + cos(a) * u.y);
+		}
+	}
+	void PushEnd(PlayerPawn pmo)
+	{
+		if (pTics > 0 && pSum.Length() >= PUSH_MIN)
+		{
+			double rel = Actor.deltaangle(pmo.angle, VectorAngle(pSum.x, pSum.y));
+			static const string WAY[] = { "ahead", "ahead-left", "left", "back-left", "back", "back-right", "right", "ahead-right" };
+			int k = int(floor(((rel + 360 + 22.5) % 360) / 45)) % 8;
+			Console.Printf("RSQLOG t%d PUSH %.2f m %s (%.0f deg) over %d tics, peak %.2f m/s%s | %s", pFrom, pSum.Length() / Vu(), WAY[k], rel,
+				pTics, pPeak * TICRATE / Vu(), pInput ? ", stick held" : "", pAt);
+		}
+		pTics = 0; pQuiet = 0;
+	}
+	string Around(PlayerPawn pmo)
+	{
+		let p = pmo.player;
+		let mw = p.ReadyWeapon, ow = p.OffhandWeapon;
+		string s = String.Format("%s, vel %.1f, keepmomentum %d, vr_momentum %d, main %s, off %s",
+			pmo.pos.z <= pmo.floorz + 0.5 ? "on floor" : "in air", pmo.vel.xy.Length(), p.keepmomentum ? 1 : 0,
+			CVar.FindCVar("vr_momentum") ? CVar.FindCVar("vr_momentum").GetInt() : -1,
+			mw ? mw.GetClassName() : 'nothing', ow ? ow.GetClassName() : 'nothing');
+		if (hurtTic > 0 && level.maptime - hurtTic <= 10) s = s .. String.Format(", hurt %d tics ago by %s", level.maptime - hurtTic, hurtBy);
+		let sec = pmo.CurSector;
+		if (sec) s = s .. String.Format(", sector %d special %d friction %.3f floor %s", sec.Index(), sec.special, sec.friction,
+			TexMan.GetName(sec.GetTexture(Sector.floor)));
+		// the nearest three monsters within 1024 units
+		Array<Actor> near; Array<double> nd;
+		let it = BlockThingsIterator.Create(pmo, 1024);
+		while (it.Next())
+		{
+			let a = it.thing;
+			if (!a || !a.bISMONSTER || a.health <= 0) continue;
+			double dd = pmo.Distance3D(a);
+			if (dd > 1024) continue;
+			int i = 0;
+			while (i < nd.Size() && nd[i] <= dd) i++;
+			if (i >= 3) continue;
+			near.Insert(i, a); nd.Insert(i, dd);
+			if (near.Size() > 3) { near.Pop(); nd.Pop(); }
+		}
+		string ns = "";
+		for (int i = 0; i < near.Size(); i++) if (near[i]) ns = ns .. String.Format("%s%s %.1f m", ns == "" ? "" : ", ", near[i].GetClassName(), nd[i] / Vu());
+		return s .. ", near: " .. (ns == "" ? "none" : ns);
 	}
 
 	void Wrist(PlayerPawn pmo)
@@ -160,6 +263,8 @@ class RSQPL_Log : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!On() || !e.Thing || !e.Thing.player || e.Thing.player != players[consoleplayer]) return;
+		hurtTic = level.maptime;
+		hurtBy = String.Format("%s (%s)", e.Inflictor ? e.Inflictor.GetClassName() : (e.DamageSource ? e.DamageSource.GetClassName() : 'nothing'), e.DamageType);
 		if (e.Damage <= 0) return;
 		Console.Printf("RSQLOG t%d HURT %d by %s (%s), health %d", level.maptime, e.Damage,
 			e.DamageSource ? e.DamageSource.GetClassName() : 'nothing', e.DamageType, e.Thing.health);
