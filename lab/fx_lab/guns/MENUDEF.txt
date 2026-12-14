@@ -1,0 +1,34 @@
+// RSQ FX Lab: Guns: one row under Options > Radiant Silvergun Options (the series' protected menu, made by the series
+// pk3s loaded before this one).
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	Submenu "RSQ FX Lab: Guns", "RSQFXG_Options"
+}
+
+OptionMenu "RSQFXG_Options"
+{
+	Title "RSQ FX LAB: GUNS"
+	StaticText " "
+	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
+	Option "FX Lab: Guns", "rsqfxg_on", "OnOff"
+	StaticText " "
+	// tip: The Minigun and Plasma Gun glow hotter the longer you fire, then smoke and shimmer.
+	Option "Overheat", "rsqfxg_overheat", "OnOff", "rsqfxg_on"
+	// tip: A legendary gun's shots leave trails and tracers in its rarity's color.
+	Option "Legendary Trails", "rsqfxg_legend", "OnOff", "rsqfxg_on"
+	// tip: A legendary gun wears gold with a sweeping glint.
+	Option "Gold Legendaries", "rsqfxg_gold", "OnOff", "rsqfxg_on"
+	// tip: While time is slowed, shots leave smoke, air ripples and tracers you can watch fly.
+	Option "Slow-Mo Trails", "rsqfxg_slowmo", "OnOff", "rsqfxg_on"
+	// tip: A pixel star at the muzzle on every shot, colored by the gun.
+	Option "Muzzle Stars", "rsqfxg_muzzle", "OnOff", "rsqfxg_on"
+	StaticText " "
+	StaticText "RSQ Saber Extras (off by default)", 1
+	// tip: Extra sparks and a white star on top of the saber's own clash effects (which stay as they are); extra arcs on Force Lightning.
+	Option "Extra Saber Sparks", "rsqfxg_saber", "OnOff"
+	StaticText " "
+	StaticText "Engine (restart the game to apply)", 1
+	// tip: The engine's own switch for every material shader (Overheat and Gold use one).
+	Option "Material Shaders", "gl_customshader", "OnOff"
+}

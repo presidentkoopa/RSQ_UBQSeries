@@ -1,0 +1,5 @@
+// RSQ FX Lab: Guns
+gameinfo
+{
+	AddEventHandlers = "RSQFXG_Handler"
+}

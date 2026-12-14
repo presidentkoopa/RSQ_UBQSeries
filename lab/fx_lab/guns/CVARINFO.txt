@@ -1,0 +1,10 @@
+// RSQ FX Lab: Guns switches. server: one value for the game, kept between sessions. All on but
+// the saber extras (owner 2026-12-14 15:02: a second option, never replacing the saber's own clash effects).
+server bool rsqfxg_on = true;         // master of the guns' effects (not the saber extras)
+server bool rsqfxg_overheat = true;   // the Minigun and Plasma Gun glow hotter the longer they fire, then smoke
+server bool rsqfxg_legend = true;     // legendary guns' trails and tracers in the rarity's color
+server bool rsqfxg_slowmo = true;     // trails and tracers while RSQ SlowMo slows time
+server bool rsqfxg_saber = false;     // OFF, its own switch (not under the master): extra sparks on RSQ Saber's clashes
+                                      // and extra Force Lightning arcs, on top of the saber's own (never replacing them)
+server bool rsqfxg_muzzle = true;     // a pixel star at the muzzle on every shot
+server bool rsqfxg_gold = true;       // legendary guns wear gold
