@@ -37,7 +37,6 @@ A round shield with a saw in its rim, held in your off hand. In the hand it bloc
 | Switch hands, or pick up something that goes to the off hand, with the shield in it | The shield is put straight back in the off hand | Off Hand Switch: Keep Shield (default) |
 | Die | A shield in the hand goes away | |
 | Rest RSQ Saber's lit blade across the front of the shield (two or more points of the blade over the face, within 15 cm of it) | The block is 1.3 times as wide while the blade rests there | RSQ Saber; Saber Over Shield: On (default) |
-| In RSQ Wheel, take the ShieldSaw's card with either hand | The shield comes into the off hand | RSQ Wheel |
 | Press a key bound to Next or Previous Offhand Weapon | Away: the shield is drawn when the cycle lands on it. In hand: it goes away and the next off hand weapon comes up | Offhand Weapon Cycle: On (default Off) |
 | Start a map | The shield is in your off hand three tics after you spawn | Start in Hand: On (default Off) |
 | Start a map | You are not given a shield | Start With Shield: Off (default On) |
@@ -185,7 +184,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | RSQ SlowMo | With Perfect Block Slow Motion on (default off), a perfect block asks SlowMo for half a second of slow motion |
 | RSQ Score | The bash, the wall slam and the upgrade moves are reported to Score as they land, and Score can ask the ShieldSaw what was blocked, perfectly blocked, turned back, ringed or ground |
 | RSQ Saber | A lit saber in the main hand resting across the shield widens the block (Saber Over Shield). When the shield leaves the off hand and displaced nothing, the off hand saber is handed the hand back |
-| RSQ Wheel | Taking the shield's card puts it in the off hand, whichever hand chose it, through the ShieldSaw key's event. A weapon picked from the Wheel into the off hand while the shield is in it sends the shield away and keeps the picked weapon. The shield's card opens no holster assignment screen (a dull tick) |
+| RSQ Wheel | The Wheel shows no shield card: the shield is never picked or assigned a holster from it. A weapon picked from the Wheel into the off hand while the shield is in it sends the shield away and keeps the picked weapon |
 | BD22 VR Reloaded | Its empty hand (RSQ_Hands) is what the off hand gets back when the shield leaves it and it held nothing else before, and is not remembered as "the weapon before". The flick reload obeys its Flick switch (rsq_flick). Its hand layers on the main gun are still placed while the shield is in the off hand |
 | Brutal Doom | A shield bash or a blocked melee never starts a stealth kill: the monster's stealth marks are lifted for that one hit and given back if it lives |
 | LegenDoom, LegenDoom Lite | A legendary monster that has not transformed yet counts its coming second life when the disc picks cut, stick or glance |

@@ -36,13 +36,9 @@
 // as in Marine. The panel steps back behind the copy (it is solid),
 // so the rings stay where Marine has them. Without an answer from the Rig (it is off, or out of VR) the web is Marine.
 //
-// THE SHIELDSAW TAKES NO HOLSTER (owner 2026-12-14): its card opens no web (webAlt: a dull tick), and the Rig never names
-// a ring as the ShieldSaw's. Before that (owner 10:31; 2026-11-27: "SAW CAN BE SELECTED VIA WHEEL BUT ONLY GOES TO
-// OFFHAND. CAN BE ASSIGNED BUT ONLY TO OFFHAND SHOULDER."): the ShieldSaw's own card opens the web like a gun's, but only the off shoulder
-// ring takes it (the Rig says which, "rig.lockable" asked for "SSQ_ShieldSaw"); every other ring gives the dull tick.
-// Assigned there (mounted), the Rig answers that the holster is the ShieldSaw's ("rig.claim"): that ring shows the
-// ShieldSaw's own card art (the Wheel's WRISSAW, as its card) and no gun can be assigned there (a dull tick). Clear on
-// the ShieldSaw's card un-mounts it; a gun's Clear cannot free it.
+// THE SABERS, THE WHIP AND THE SHIELDSAW ARE NOT ON THE WHEEL (owner 2026-12-14 13:22, zscript.zs notOnWheel): no card,
+// so no web for them, and next / prev never steps to them. Each has its own button or holster. (A ring the Rig names as
+// held by another mod, "rig.claim", still shows that item's art and refuses a gun; nothing claims one today.)
 
 // The guns an older build took out of the rotation (off-hand alt fire with Off Hand Alt Picks off), carried on the player.
 // Nothing reads or gives it since 2026-11-27 (off-hand alt fire always picks, owner: "no way to change"): every gun is in
@@ -339,12 +335,11 @@ extend class wr_Rig
 		webResetFold();
 		if (h == 0)
 		{
-			// THE SHIELDSAW TAKES NO HOLSTER (owner 2026-12-14: "the ShieldSaw must NOT occupy a Tactical Rig holster slot;
-			// the quick equip/put-away button is enough"): its card opens no assignment screen, a dull tick
-			if (isShieldSaw(c))
+			// NOT ON THE WHEEL (notOnWheel, owner 2026-12-14): never a card, so never a web; a dull tick if one is asked for
+			if (notOnWheel(c))
 			{
 				webTick(0, true);
-				if (dbg) Console.Printf("RSQ Wheel web: main-hand alt-fire on %s: the ShieldSaw takes no holster, a dull tick", c.GetClassName());
+				if (dbg) Console.Printf("RSQ Wheel web: main-hand alt-fire on %s: not assigned from the Wheel, a dull tick", c.GetClassName());
 				return;
 			}
 			if (!webSvc())
@@ -393,19 +388,7 @@ extend class wr_Rig
 		if (node >= 0 && node < 6)
 		{
 			int r = WEB_REGION[node];
-			// THE SHIELDSAW ONLY TO THE OFF SHOULDER (owner 2026-11-27: "CAN BE ASSIGNED BUT ONLY TO OFFHAND SHOULDER"): no
-			// other ring can be chosen for it. The Rig says which ring that is; the same event as a gun's then mounts it.
-			if (isShieldSaw(c))
-			{
-				let sv = webSvc();
-				if (!sv || sv.GetInt("rig.lockable", "SSQ_ShieldSaw", r, 0, pmo) != 1)
-				{
-					webTick(h, true);
-					if (dbg) Console.Printf("RSQ Wheel web: %s -> holster %d refused: the ShieldSaw goes only on the off shoulder (a dull tick)", cn, node + 1);
-					return;
-				}
-			}
-			String claim = isShieldSaw(c) ? "" : webClaim(r);
+			String claim = webClaim(r);
 			if (claim != "")
 			{
 				webTick(h, true);
@@ -450,6 +433,7 @@ extend class wr_Rig
 				let type = p.weapons.GetWeapon(sl, ix);
 				let w = type ? Weapon(pmo.FindInventory(type)) : null;
 				if (!w || list.Find(w) != list.Size()) continue;
+				if (w != cur && notOnWheel(type)) continue;   // (notOnWheel, owner 2026-12-14: never a step of next / prev)
 				if (w == cur) at = list.Size();
 				if (w != cur && (!w.CheckAmmo(Weapon.EitherFire, false) || w.bOffhandWeapon != (hand == 1))) continue;
 				list.Push(w);

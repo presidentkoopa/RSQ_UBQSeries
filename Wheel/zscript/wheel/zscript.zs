@@ -1133,8 +1133,8 @@ class wr_Rig : EventHandler
 		if (noAmmo(w)) { dryClick(w); return; } // WH5 for this hand too: it keeps its gun
 		let had = (hand == 1) ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
 		if (had == w) return;
-		if (isShieldSaw(w.GetClass())) EventHandler.SendNetworkEvent("ssq-draw");   // RSQ ShieldSaw draws its own (commitAs)
-		else equipInstantly(pmo, w, hand);
+		if (notOnWheel(w.GetClass())) return;   // (notOnWheel: never a second pick either)
+		equipInstantly(pmo, w, hand);
 		feedback(Sound("wristrig/lock"), 0.6, 70);
 		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: two-hand pick: hand %d takes %s", hand, w.GetClassName());
 	}
@@ -1169,9 +1169,10 @@ class wr_Rig : EventHandler
 		if (!w || w.Owner != pmo) return;
 		let now = (hand == 1) ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
 		if (hand == 1 && offhandBraced(pmo)) { feedback(Sound("wristrig/nope"), 0.35, 60); return; }
-		if (isShieldSaw(w.GetClass())) EventHandler.SendNetworkEvent("ssq-draw");   // RSQ ShieldSaw draws its own (commitAs)
-		else equipInstantly(pmo, w, hand);
-		mem.mPrevWeap[hand] = now;
+		// (notOnWheel: the double tap never brings back a saber, the whip or the ShieldSaw)
+		if (notOnWheel(w.GetClass())) { feedback(Sound("wristrig/nope"), 0.35, 60); return; }
+		equipInstantly(pmo, w, hand);
+		mem.mPrevWeap[hand] = notOnWheel(now ? now.GetClass() : null) ? null : now;
 		feedback(Sound("wristrig/lock"), 0.5, 60);
 	}
 
@@ -4119,6 +4120,8 @@ class wr_Rig : EventHandler
 			// that -- filtering on it would hide guns nothing has stowed.
 			// RSQ: no bHolsterHidden on QZD 17.3 (a REMA weapon flag); nothing is skipped.
 
+			// RSQ (owner 2026-12-14, notOnWheel): the sabers, the whip and the ShieldSaw are no cards
+			if (notOnWheel(type)) continue;
 			// RSQ (BD22 VR one entry): an off-hand version is not a card of its own while you own its gun
 			Class<Weapon> mainGun = mainOfCopy(type);
 			if (mainGun && pmo.FindInventory(mainGun)) continue;
@@ -10798,21 +10801,28 @@ class wr_Rig : EventHandler
 	}
 	private Class<Weapon> pickClass() const { return mPickCls ? mPickCls : HoveredClass(); }
 
-	// HOME HANDS (owner 2026-11-06: "cannot select shieldsaw from wheel, i need to select with either hand but have it
-	// live in offhand once selected. same rule for saber and whip and grenade but they go in mainhand."): either hand
-	// picks them; RSQ ShieldSaw's shield always ends in the off hand, RSQ Saber's saber, RSQ Whip's whip and RSQ
-	// Grenade's grenade always in the main hand. By the class tree, names looked up at run time (no mod is needed).
-	// -1: no home hand. RSQ Saber's second blade (UBQS_SaberOff) is not on the list and is left as it was.
+	// HOME HANDS (owner 2026-11-06: "... same rule for saber and whip and grenade but they go in mainhand."): either hand
+	// picks them; RSQ Grenade's grenade always goes to the main hand. By the class tree, names looked up at run time (no
+	// mod is needed). -1: no home hand. (The ShieldSaw, the sabers and the whip are no cards at all since 2026-12-14:
+	// notOnWheel.)
 	clearscope static int homeHandOf(Class<Actor> c)
 	{
 		if (c == null) return -1;
-		if (descends(c, clsNamed('SSQ_ShieldSaw')))    return 1;
-		if (descends(c, clsNamed('UBQS_Saber')))       return 0;
-		if (descends(c, clsNamed('RSQWP_WhipWeapon'))) return 0;
 		if (descends(c, clsNamed('RSQGN_Grenade')))    return 0;
 		return -1;
 	}
 	clearscope static bool isShieldSaw(Class<Actor> c) { return c != null && descends(c, clsNamed('SSQ_ShieldSaw')); }
+
+	// NOT ON THE WHEEL (owner 2026-12-14 13:22: "let's not have the saber or whip or shieldsaw capable of being assigned via
+	// wheel / rig, the latter two have their own dedicated holsters and the former has a dedicated button"): RSQ Saber's
+	// sabers (UBQS_SaberBase: both blades), RSQ Whip's whip (RSQWP_WhipWeapon) and RSQ ShieldSaw's saw (SSQ_ShieldSaw),
+	// and anything built on them, are never a card, never a pick (trigger, off-hand alt fire, the two-hand pick, the
+	// double tap's restore) and never a step of next / prev. Each comes and goes by its own button or holster.
+	clearscope static bool notOnWheel(Class<Actor> c)
+	{
+		if (c == null) return false;
+		return descends(c, clsNamed('UBQS_SaberBase')) || descends(c, clsNamed('RSQWP_WhipWeapon')) || isShieldSaw(c);
+	}
 
 	// BD22 VR'S OFF-HAND VERSION OF A GUN (its RSQ_Off_<gun>). Asked by name first (RSQ_BD22OffhandService: "main.of" gives
 	// the gun a version belongs to, "off.of" a gun's version; 2.0.3y). Without that service, by the class tree: a weapon
@@ -10873,12 +10883,6 @@ class wr_Rig : EventHandler
 	{
 		if (want == null || pmo == null) return want, hand;
 		if (isFistClass(want)) { let f = fistFor(pmo, hand); if (f) want = f; }
-		// THE OFF HAND PICKS THE SABER (owner 2026-12-14): RSQ Saber's second blade, in the off hand, when you carry it
-		if (hand == 1 && descends(want, clsNamed('UBQS_Saber')))
-		{
-			let sc = (Class<Weapon>)(clsNamed('UBQS_SaberOff'));
-			if (sc && pmo.FindInventory(sc)) return sc, 1;
-		}
 		int home = homeHandOf(want);
 		if (home >= 0) return want, home;
 		Class<Weapon> main = mainOfCopy(want);
@@ -10926,11 +10930,14 @@ class wr_Rig : EventHandler
 		Class<Weapon> want = pickClass();
 		if (want == null) return;
 		Class<Weapon> cardCls = HoveredClass();   // the card's own class (a slot's remembered pick is the card)
-		// RSQ ShieldSaw: only its own Draw puts the shield in the hand (its handler takes back a shield anything else
-		// puts there), so the ring asks it by its network event, "ssq-draw", by name. Nothing to do if it is in hand.
-		bool viaSaw = isShieldSaw(want);
-		// RSQ Saber's second blade: only its own "ubqs_dual_out" brings it out (its handler keeps the pair in order)
-		bool viaSaber2 = want == (Class<Weapon>)(clsNamed('UBQS_SaberOff'));
+		// NOT ON THE WHEEL (notOnWheel, owner 2026-12-14): the sabers, the whip and the ShieldSaw are never taken here
+		if (notOnWheel(want) || notOnWheel(cardCls))
+		{
+			feedback(Sound("wristrig/nope"), 0.35, 60);
+			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: %s is not picked from the Wheel (its own button or holster)", want.GetClassName());
+			if (!mKeepOpen) closeRig(true);
+			return;
+		}
 
 		let weap = Weapon(pmo.FindInventory(want));
 		// RSQ: the fist's card is always on the ring (ensureFistCards); a player without that fist is given it
@@ -10949,7 +10956,7 @@ class wr_Rig : EventHandler
 			if (!mKeepOpen) closeRig(true);
 			return;
 		}
-		if (prevHad && !(prevHad is want)) wr_Memory.Remember(prevHad, prevH);   // (see the top)
+		if (prevHad && !(prevHad is want) && !notOnWheel(prevHad.GetClass())) wr_Memory.Remember(prevHad, prevH);   // (see the top; never a saber, whip or ShieldSaw)
 
 		// PICKING THE GUN YOUR OTHER HAND IS ALREADY HOLDING.
 		//
@@ -10973,7 +10980,7 @@ class wr_Rig : EventHandler
 		// and both hands ended holding the pistol. The same gun is the same card (cardOf): that hand's version counts.
 		let otherW = otherHandWeapon();
 		bool sameGun = otherW != null && (weap == otherW || cardOf(weap.GetClass()) == cardOf(otherW.GetClass()));
-		if (!viaSaw && !viaSaber2 && sameGun)
+		if (sameGun)
 		{
 			let twin = freeTwinOf(pmo, want);
 			if (twin != null)
@@ -11103,16 +11110,7 @@ class wr_Rig : EventHandler
 
 		// The swap already did its own equipping, above, because it needed to
 		// read the outgoing weapon before anything moved.
-		if (viaSaw)
-		{
-			if (pmo.player.OffhandWeapon != weap) EventHandler.SendNetworkEvent("ssq-draw");
-			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: ShieldSaw picked by hand %d: %s", mPokeHand, pmo.player.OffhandWeapon != weap ? "ssq-draw sent" : "already in the off hand");
-		}
-		else if (viaSaber2)
-		{
-			if (pmo.player.OffhandWeapon != weap) EventHandler.SendNetworkEvent("ubqs_dual_out");
-		}
-		else if (!swapped) equipInstantly(pmo, weap, mRigHand);
+		if (!swapped) equipInstantly(pmo, weap, mRigHand);
 		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: pick %s (card %s) -> hand %d%s", weap.GetClassName(), cardCls ? cardCls.GetClassName() : 'none', mRigHand, mKeepOpen ? " (the wheel stays open)" : "");
 		if (mKeepOpen) { mFlipCard = -1; mSubFlipCard = -1; mFlipTics = 0; return; }   // no fold-away flip: the ring stays
 		closeRig(true);

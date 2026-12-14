@@ -3,7 +3,13 @@
 // (RSQ Miniboss: a Boss win drops it where the miniboss died). Touching it is +1 Score life, with an earned life's cue and
 // the +1UP banner (handler.zs RunRewardCue).
 //   LOOK      the Berserk pack (PSTR; Brutal Doom's voxel when BD_VoxelPack is loaded) in Score's gold (TRNSLATE
-//             RSQSC_LifeGold), full-bright, a gold light, and a beam of light into the sky (a column of rising particles).
+//             RSQSC_LifeGold), full-bright, a gold light, spinning (a voxel turns; the sprite turns as a coin does), and a
+//             LOOT BEAM (2026-12-14, a legendary drop): a solid gold column from the crate to the ceiling (1024 up under
+//             sky) -- a bright narrow core with bands rising up it, a softer wider glow round it that fades toward the
+//             top, both on a slow pulse -- and a ring on the floor that pulses outward about once a second. Four model
+//             actors (RSQ_ScoreLifeBeam, below; models and MODELDEF from tools/lifebeam/gen_lifebeam.py), additive and
+//             full-bright: no particles, no light beyond the crate's own. The crate moves them every tic (it can be
+//             pulled by Distance Grab and floats home), reads its ceiling every tic, and they go when it goes.
 //   STAYS     until it is picked up (2026-11-16: no 10 s timer, no red fade). Gold all its life. RSQ Distance Grab can pull
 //             it (its rule service, "grab.rule", by name, as RSQ SlowMo's v2 crate was).
 //   FLOATS    BACK UP if it falls where the player cannot reach it (2026-11-16). The test (my choice, kept simple): HOME is
@@ -18,6 +24,11 @@ class RSQ_ScoreLifeCrate : Inventory
 	Vector3 home;              // where it was spawned (the miniboss's death spot)
 	double homeFloor;          // the floor there
 	bool floating, hovering;
+	Array<RSQ_ScoreLifeBeam> beam;   // core, glow, two floor rings
+	int clock;                 // its own tics, for the spin, the scroll and the pulses
+	bool voxel;                // drawn as a voxel (turns by angle) or as the sprite (turns as a coin, by Scale.X)
+	double baseScaleX;
+	SpriteID coreSpr[16], ringSpr;   // the core's sprite names (one a skin of its scrolled bands), the ring's
 	const FALL_MAX = 64.0;     // this far below HOME's floor counts as out of reach
 	const FLOAT_SPEED = 6.0;   // units a tic on the way back up
 	Default
@@ -32,6 +43,7 @@ class RSQ_ScoreLifeCrate : Inventory
 		+INVENTORY.NEVERRESPAWN
 		+INVENTORY.ALWAYSPICKUP
 		+NOTIMEFREEZE
+		+INTERPOLATEANGLES
 	}
 	States
 	{
@@ -47,6 +59,16 @@ class RSQ_ScoreLifeCrate : Inventory
 		homeFloor = floorz;
 		A_SetTranslation('RSQSC_LifeGold');
 		A_AttachLight('RSQSC_Life', DynamicLight.PointLight, Color(255, 255, 200, 48), 96, 0, 0, (0, 0, 20));
+		voxel = Wads.CheckNumForName("PSTRA", Wads.ns_voxels) >= 0 || Wads.CheckNumForName("PSTRA0", Wads.ns_voxels) >= 0;
+		baseScaleX = Scale.X;
+		for (int i = 0; i < 16; i++) coreSpr[i] = GetSpriteIndex(String.Format("QLB%c", 65 + i));   // QLBA..QLBP
+		ringSpr = GetSpriteIndex('QLRG');
+		for (int i = 0; i < 4; i++)
+		{
+			let b = RSQ_ScoreLifeBeam(Spawn("RSQ_ScoreLifeBeam", pos, NO_REPLACE));
+			if (b) { b.part = i; b.crate = self; beam.Push(b); }
+		}
+		BeamStep();
 		GrabRule();
 		if (RS_ScoreHandler.DebugOn()) Console.Printf("RS_Score: the life crate at %.0f %.0f %.0f (floor %.0f): stays until taken, floats back up from more than %.0f below", pos.x, pos.y, pos.z, homeFloor, FALL_MAX);
 	}
@@ -85,10 +107,68 @@ class RSQ_ScoreLifeCrate : Inventory
 			else SetOrigin(pos + d / l * FLOAT_SPEED, true);
 		}
 		else if (hovering) vel = (0, 0, 0);
-		// THE BEAM: a column of gold motes rising fast from it into the sky
-		Color pc = Color(255, 255, 200, 48);
-		for (int i = 0; i < 2; i++)
-			A_SpawnParticle(pc, SPF_FULLBRIGHT, 40, 5, 0, frandom[RSSCLc](-2, 2), frandom[RSSCLc](-2, 2), 20 + i * 12, 0, 0, 14, 0, 0, 0, 0.9);
+		clock++;
+		// THE SPIN: a voxel turns; the sprite turns as a coin does (its back is the mirror of its face)
+		if (voxel) Angle += SPIN;
+		else Scale.X = baseScaleX * cos(clock * SPIN);
+		BeamStep();
+	}
+	const SPIN = 4.0;          // degrees a tic: a turn in 2.6 s
+	const BEAM_CAP = 1024.0;   // the column's height under sky, and its most anywhere
+	const PULSE = 70.0;        // tics a pulse (2 s)
+	const RING_T = 36;         // tics a floor ring (two, half a ring apart)
+
+	// THE BEAM, every tic: on the crate (where it is now, and where it was a tic ago, so it is drawn where the crate is
+	// drawn), as tall as the room over it -- the engine's own ceilingz for the crate, which every move refreshes -- or
+	// BEAM_CAP up into the sky.
+	void BeamStep()
+	{
+		bool sky = CurSector && CurSector.GetTexture(Sector.ceiling) == skyflatnum && ceilingz >= CurSector.ceilingplane.ZAtPoint(pos.xy) - 1;
+		double h = sky ? BEAM_CAP : clamp(ceilingz - pos.z, 4.0, BEAM_CAP);
+		double p = sin(clock * 360.0 / PULSE);
+		for (int i = 0; i < beam.Size(); i++)
+		{
+			let b = beam[i];
+			if (!b || b.bDestroyed) continue;
+			b.SetOrigin(pos + (0, 0, i >= 2 ? 0.6 : 0), true);
+			b.Prev = Prev + (0, 0, i >= 2 ? 0.6 : 0);
+			if (i == 0)
+			{
+				// the core: one skin a tic (the bands rise 4 units a tic), the frame by height in 64s, Scale.Y the rest
+				int k = clamp(int(ceil(h / 64.0)), 1, 16);
+				b.sprite = coreSpr[clock % 16];
+				b.frame = k - 1;
+				b.Scale = (1.0 + 0.06 * p, h / (64.0 * k));
+				b.Alpha = 0.85 + 0.15 * p;
+			}
+			else if (i == 1)
+			{
+				// the glow: wider and softer, the pulse's swell a little behind the core's
+				double q = sin(clock * 360.0 / PULSE - 40);
+				b.Scale = (1.0 + 0.12 * q, h / 64.0);
+				b.Alpha = 0.55 + 0.25 * q;
+			}
+			else
+			{
+				// a floor ring: out from the crate (64 * Scale.X units), in quickly and fading as it goes -- from nothing
+				// (alpha 0 the tic it starts again small)
+				double f = ((clock + (i - 2) * RING_T / 2) % RING_T) / double(RING_T);
+				double r = 0.15 + 1.1 * (1.0 - (1.0 - f) * (1.0 - f));
+				b.sprite = ringSpr;
+				b.Scale = (r, 1.0);
+				b.Alpha = 0.9 * (1.0 - f) ** 1.5 * min(1.0, f * 6.0);
+			}
+		}
+	}
+	void BeamOff()
+	{
+		for (int i = 0; i < beam.Size(); i++) if (beam[i]) beam[i].Destroy();
+		beam.Clear();
+	}
+	override void OnDestroy()
+	{
+		BeamOff();
+		Super.OnDestroy();
 	}
 	override bool TryPickup(in out Actor toucher)
 	{
@@ -106,7 +186,48 @@ class RSQ_ScoreLifeCrate : Inventory
 		tr.lifeFrom       = Pos + (0, 0, Height * 0.5);    // the 1UP world word rises from here (handler.zs RunRewardCue)
 		tr.lifeFromTic    = max(1, level.maptime);
 		if (RS_ScoreHandler.DebugOn()) Console.Printf("RS_Score: the life crate taken by player %d after %d tics: +1 life -> %d", toucher.PlayerNumber(), level.maptime - born, tr.extraLives);
+		BeamOff();
+		Scale.X = baseScaleX;
 		GoAwayAndDie();
 		return true;
+	}
+}
+
+// RSQ_ScoreLifeCrate's loot beam: one piece of it (part 0 the core, 1 the glow, 2 and 3 the floor rings), a model
+// (Score/MODELDEF.txt). The crate moves and shapes it every tic; on its own it only leaves when the crate is gone or taken.
+class RSQ_ScoreLifeBeam : Actor
+{
+	int part;
+	RSQ_ScoreLifeCrate crate;
+	Default
+	{
+		RenderStyle "Add";
+		Alpha 0.9;
+		Radius 1;
+		Height 1;
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTELEPORT
+		+DONTSPLASH
+		+NOTONAUTOMAP
+		+BRIGHT
+		+NOTIMEFREEZE
+	}
+	States
+	{
+	Spawn:
+		QLGW A -1;
+		Stop;
+	Names:     // never entered: the core's sprite names, one a skin, so they exist
+		QLBA A 0; QLBB A 0; QLBC A 0; QLBD A 0; QLBE A 0; QLBF A 0; QLBG A 0; QLBH A 0;
+		QLBI A 0; QLBJ A 0; QLBK A 0; QLBL A 0; QLBM A 0; QLBN A 0; QLBO A 0; QLBP A 0;
+		QLRG A 0;
+		Stop;
+	}
+	override void Tick()
+	{
+		// no movement of its own; gone with the crate (taken, destroyed, or picked up into an inventory)
+		if (!crate || crate.bDestroyed || crate.Owner || !crate.bSpecial) { Destroy(); return; }
 	}
 }

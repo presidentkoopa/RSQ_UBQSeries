@@ -56,10 +56,10 @@ line that does the thing, not the start of its function.
 | X5 | RSQ Gun Cards: card colour setting, weapon condition, watch card stands the Wheel's down | zscript/wheel/wr_q_gunlook.zs:48, Z:5903, zscript/wheel/wr_stats.zs:321, :326, Z:2685, Z:2689, zscript/wheel/wr_q_watch.zs:59, :60 | wr_GunLook.GunColour; wr_Rig.cardColorFor; wr_Stats.GunCardsCondition; wr_Rig.statRows; wr_Watch.WorldTick |
 | X6 | RSQ Laser Sight: with the ring up every hand points from the hand itself (ringRay), never Laser Sight's line, and the ring draws its own beam on every hand | Z:8921, Z:9147, Z:9163, S:1320 | wr_Rig.ringRay; wr_Rig.WorldTick; wr_VRState.WorldTick |
 | X7 | RSQ Grenade (RSQGN_Service, class RSQGN_Grenade): fan of kinds, kind set on pick, main hand home | Z:4420, Z:4497, Z:4532, Z:10868, Z:10760 | wr_Rig.GrenadeKinds; wr_Rig.expandSlot; wr_Rig.commitAs; wr_Rig.homeHandOf |
-| X8 | RSQ ShieldSaw (class SSQ_ShieldSaw): off hand home, drawn through its ssq-draw event, icon and prop; it can ask when the Wheel last filled the off hand | Z:10757, Z:11037, Z:5528, Z:194 | wr_Rig.homeHandOf; wr_Rig.commitAs; wr_Rig.ownBases; wr_RigService.GetInt |
+| X8 | RSQ ShieldSaw (class SSQ_ShieldSaw): no card, never picked (notOnWheel); icon and prop; it can ask when the Wheel last filled the off hand | Z:5528, Z:194 | wr_Rig.notOnWheel; wr_Rig.slotWeapons; wr_Rig.ownBases; wr_RigService.GetInt |
 | X8 | On the holster assignment screen the ShieldSaw's card is sent only to the ring the Rig allows for it ("rig.lockable" asked for SSQ_ShieldSaw), by the same assign event; Clear sends the unassign event | W:387, W:390, W:406, W:415 | wr_Rig.webPick |
-| X9 | RSQ Saber (UBQS_Saber, UBQS_SaberBase, UBQS_ForceHand): main hand home, icons, saber prop | Z:10758, Z:5526, Z:5531, Z:10127 | wr_Rig.homeHandOf; wr_Rig.ownBases; wr_Rig.spawnOwnProp |
-| X10 | RSQ Whip (RSQWP_WhipWeapon): main hand home, icon | Z:10759, Z:5527 | wr_Rig.homeHandOf; wr_Rig.ownBases |
+| X9 | RSQ Saber (UBQS_SaberBase, UBQS_ForceHand): no saber card, never picked (notOnWheel); icons, saber prop | Z:5526, Z:5531, Z:10127 | wr_Rig.notOnWheel; wr_Rig.ownBases; wr_Rig.spawnOwnProp |
+| X10 | RSQ Whip (RSQWP_WhipWeapon): no card, never picked (notOnWheel); icon | Z:5527 | wr_Rig.notOnWheel; wr_Rig.ownBases |
 | X11 | RSQ Melee (RSQ_Glove, RSQ_GloveOff): gloves on the fist card, the hand's glove first, Melee's icon, glove or fist prop | Z:5515, Z:5597, Z:5598, Z:5579, Z:10131 | wr_Rig.isFistWith; wr_Rig.fistFor; wr_Rig.ownIconOf; wr_Rig.spawnOwnProp |
 | X12 | RSQ FnF (RSQFF_Held, RSQFF_Torch): the Wheel's icons | Z:5529, Z:5530 | wr_Rig.ownBases |
 | X13 | RSQ Score (RS_ScoreService): the web's ring numbers in its combo digits | W:679, W:710 | wr_Rig.webOpenFor; wr_Rig.webNumTex |

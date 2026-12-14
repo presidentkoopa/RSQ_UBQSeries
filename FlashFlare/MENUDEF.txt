@@ -1,4 +1,4 @@
-// RSQ FnF options, the series' menu (MENU_PASS_BRIEF.md, owner 11-04): ONE page with every option under short headers,
+// RSQ Flash and Flare options, the series' menu (MENU_PASS_BRIEF.md, owner 11-04): ONE page with every option under short headers,
 // On/Off first; ONE sub menu, "Test and Debug", with the light numbers, the hands' speeds, the pocket and clip places, the
 // grip keys and the debug log. No help text, no presets (the old Light Preset's three numbers are on Test and Debug).
 // Reset All (RSQFFResetAll) resets every row on both pages. Nothing here is a Gun Bonsai VR upgrade (no gating line).
@@ -16,13 +16,13 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	Submenu "RSQ FnF (Flash and Flare)", "RSQFF_Options"
+	Submenu "RSQ Flash and Flare", "RSQFF_Options"
 }
 // ----------------------------------------------------------------------------------------------------
 
 OptionMenu "RSQFF_Options"
 {
-	Title "RSQ FNF (FLASH AND FLARE)"
+	Title "RSQ FLASH AND FLARE"
 	StaticText "Flares", "Gold"
 	// tip: Turns the flares on or off (the flashlight has its own switch).
 	Option "Flares", "rsqff_on", "OnOff"
@@ -57,13 +57,13 @@ OptionMenu "RSQFF_Options"
 	StaticText " "
 	// tip: Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log.
 	Submenu "Test and Debug", "RSQFF_Test"
-	// tip: Puts every RSQ FnF setting back to its default.
-	RSQFFResetAll "Reset All", "Reset all RSQ FnF settings?"
+	// tip: Puts every RSQ Flash and Flare setting back to its default.
+	RSQFFResetAll "Reset All", "Reset all RSQ Flash and Flare settings?"
 }
 
 OptionMenu "RSQFF_Test"
 {
-	Title "RSQ FNF: TEST AND DEBUG"
+	Title "RSQ FLASH AND FLARE: TEST AND DEBUG"
 	StaticText "Flares", "Gold"
 	// tip: Double the light's radius at half the brightness.
 	Option "Soft Light", "rsqff_subdued", "OnOff"
@@ -71,7 +71,7 @@ OptionMenu "RSQFF_Test"
 	Option "Sparks", "rsqff_sparks", "OnOff"
 	// tip: A thin smoke trail behind a flare.
 	Option "Smoke", "rsqff_smoke", "OnOff"
-	// tip: Every FnF sound: the strike, the crackle, the burn-out, the bounce, the take and the click.
+	// tip: Every Flash and Flare sound: the strike, the crackle, the burn-out, the bounce, the take and the click.
 	Option "Sounds", "rsqff_sound", "OnOff"
 	// tip: Boosted monsters (legendaries, champions) burn only below this share of their health.
 	Slider "Boosted Ignite (%)", "rsqff_boost_pct", 0, 100, 5, 0
@@ -95,7 +95,7 @@ OptionMenu "RSQFF_Test"
 	Option "Show Cone", "rsqff_fl_cone", "OnOff"
 	// tip: Minutes of light from a full battery (0 never drains).
 	Slider "Battery (min)", "rsqff_fl_batt", 0, 60, 1, 0
-	// tip: The beam's look: FnF's own, or DarkDoomZ's flashlight types.
+	// tip: The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types.
 	Option "Beam Look", "rsqff_fl_style", "RSQFF_LightStyle"
 	// tip: Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone.
 	Option "DarkDoomZ Beam Type", "rsqff_fl_ddz_type", "RSQFF_DdzType", "rsqff_fl_style", 0, 0
@@ -141,8 +141,8 @@ OptionMenu "RSQFF_Test"
 	// tip: Logs the lights and the hands to the console.
 	Option "Debug Log", "rsqff_debug", "OnOff"
 	StaticText " "
-	// tip: Puts every RSQ FnF setting back to its default.
-	RSQFFResetAll "Reset All", "Reset all RSQ FnF settings?"
+	// tip: Puts every RSQ Flash and Flare setting back to its default.
+	RSQFFResetAll "Reset All", "Reset all RSQ Flash and Flare settings?"
 }
 
 OptionValue "RSQFF_BeamSize"
@@ -180,7 +180,7 @@ OptionValue "RSQFF_LightBy"
 
 OptionValue "RSQFF_LightStyle"
 {
-	0, "FnF"
+	0, "Flash and Flare"
 	1, "DarkDoomZ"
 }
 

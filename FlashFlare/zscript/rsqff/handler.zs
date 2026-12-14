@@ -712,7 +712,7 @@ class RSQFF_Handler : EventHandler
 			if (fc)
 			{
 				int was = fc.GetInt(), to = RSQFF_Torches.Nearest(was);
-				if (to != was) { fc.SetInt(to); Console.Printf("RSQ FnF: Beam Colour %d is now %d (the nearest of the six)", was, to); }
+				if (to != was) { fc.SetInt(to); Console.Printf("RSQ Flash and Flare: Beam Color %d is now %d (the nearest of the six)", was, to); }
 			}
 		}
 		if (ver.GetInt() < 4)

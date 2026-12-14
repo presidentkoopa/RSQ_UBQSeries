@@ -331,7 +331,7 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 - Hands are read on the headset's own machine only. Other players' rings, stored guns, torso and mirror are not drawn.
 - Guns are never thrown: a grip or Use press outside every place does nothing of the rig's, however fast the hand moves.
 - The fist (the empty hand's weapon) is never holstered. In the off hand, only a gun that was moved there, or Brutal Doom 22 VR's off hand version of a gun, is.
-- The flashlight, the flare, the grenade, the cigarette, the Zippo, the whip and the saber never go into a gun holster and are never assigned one. The ShieldSaw's saw takes no holster.
+- The flashlight, the flare, the grenade, the cigarette, the Zippo, the whip and the saber never go into a gun holster and are never assigned one. The ShieldSaw's saw takes no holster. A saber, the whip or the ShieldSaw kept in a gun holster by an older save or loadout is dropped from it on load.
 - A stored gun is drawn on the body only if the rig has measured it: Doom's own guns and the packs in its table. Any other gun holsters and draws the same but shows nothing.
 - The main grip is read as key code 446 and the off grip as 443 and 436 (Main Grip Keys, Off Grip Keys). The settings file notes that QuestZDoom sends 446 only with its secondary button mappings off; Use works for the main hand either way.
 - The rig has no next or previous weapon handling of its own. It reads those keys only to end the cigarette.

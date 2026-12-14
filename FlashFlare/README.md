@@ -65,7 +65,7 @@ This mod has no keys.
 ## Options
 
 <!-- GEN:options -->
-Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
+Options > Radiant Silvergun Options > RSQ Flash and Flare
 
 | Option | Default | What it does |
 |---|---|---|
@@ -86,9 +86,9 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Battery Never Drains | Off | The battery never drains and no meter shows. |
 | Bones Drop Battery Bits | Off | Legion of Bones kills drop battery bits (needs RSQ VisualRewards). |
 | Test and Debug | (page) | Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log. |
-| Reset All | (button) | Puts every RSQ FnF setting back to its default. |
+| Reset All | (button) | Puts every RSQ Flash and Flare setting back to its default. |
 
-<details><summary>RSQ Fnf: Test And Debug (31 rows)</summary>
+<details><summary>RSQ Flash and Flare: Test And Debug (31 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -96,7 +96,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Soft Light | On | Double the light's radius at half the brightness. |
 | Sparks | On | Sparks fly off the burning end. |
 | Smoke | On | A thin smoke trail behind a flare. |
-| Sounds | On | Every FnF sound: the strike, the crackle, the burn-out, the bounce, the take and the click. |
+| Sounds | On | Every Flash and Flare sound: the strike, the crackle, the burn-out, the bounce, the take and the click. |
 | Boosted Ignite (%) | 25 (0 to 100) | Boosted monsters (legendaries, champions) burn only below this share of their health. |
 | **Supply** | | |
 | Boxes a Map | 2 (0 to 8) | At most this many flare boxes a map. |
@@ -108,7 +108,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Beam Hotspot | Off | A soft spot where the beam lands. |
 | Show Cone | On | Shows the visible tapered cone and its dust; off, the light alone. |
 | Battery (min) | 1 (0 to 60) | Minutes of light from a full battery (0 never drains). |
-| Beam Look | FnF | The beam's look: FnF's own, or DarkDoomZ's flashlight types. |
+| Beam Look | Flash and Flare | The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types. |
 | DarkDoomZ Beam Type | Halogen | Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone. |
 | DarkDoomZ Spill Light | On | Under the DarkDoomZ look, a spill light beside the beam light. |
 | **Flare Light** | | |
@@ -129,7 +129,7 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Height (m) | -0.22 (-0.9 to 0.1) | The clip's height under your eyes. |
 | Reach (m) | 0.08 (0.04 to 0.3) | How near the off hand must be to take or put back the flashlight. |
 | Debug Log | Off | Logs the lights and the hands to the console. |
-| Reset All | (button) | Puts every RSQ FnF setting back to its default. |
+| Reset All | (button) | Puts every RSQ Flash and Flare setting back to its default. |
 
 </details>
 <!-- /GEN:options -->

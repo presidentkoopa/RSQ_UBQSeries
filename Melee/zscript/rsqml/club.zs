@@ -437,6 +437,11 @@ class RSQML_Club : StaticEventHandler
 		let p = mo.player;
 		if (!punchMain[n]) { punchMain[n] = new('RSQML_BDPunch'); punchMain[n].handIdx = 0; }
 		if (!punchOff[n]) { punchOff[n] = new('RSQML_BDPunch'); punchOff[n].handIdx = 1; }
+		// 2026-12-14 (owner: fist legendaries only on the main hand): set every tic, as the weapon sets' fists.zs does. BD22
+		// VR's LegenDoom mode gives a punch the legendary of the hand this index names (rsq/fists.zs Record), so it is never
+		// left to what a reader restored from a save carries
+		punchMain[n].handIdx = 0;
+		punchOff[n].handIdx = 1;
 		bool vr = RSQML_ClubVR.InVR(mo) && p.playerstate == PST_LIVE && mo.health > 0 && UserI(mo, 'rsqml_bd_punch', 0) != 0;
 		class<Inventory> mc = (class<Inventory>)(RSQML_ClubHand.Cls('Melee_Attacks'));
 		let fw = mc ? Weapon(mo.FindInventory(mc)) : null;

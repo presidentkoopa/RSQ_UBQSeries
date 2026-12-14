@@ -24,6 +24,7 @@ $rootLumps = @(
     'CVARINFO.txt',
     'SNDINFO.txt',
     'TEXTCOLO.txt',
+    'MODELDEF.txt',
     'RSSCFON.fon2',
     'RSSCFN2.fon2'
 )
@@ -39,6 +40,7 @@ $files += Get-ChildItem -Path (Join-Path $root 'zscript')  -Recurse -File -Filte
 $files += Get-ChildItem -Path (Join-Path $root 'graphics') -Recurse -File -Filter *.png
 $files += Get-ChildItem -Path (Join-Path $root 'sounds')   -Recurse -File -Filter *.ogg
 $files += Get-ChildItem -Path (Join-Path $root 'sprites')  -Recurse -File -Filter *.png   # Critical Hits' FX (11-17)
+$files += Get-ChildItem -Path (Join-Path $root 'models')   -Recurse -File                  # the life crate's loot beam (12-14)
 
 # ---- pack ------------------------------------------------------------------
 if (Test-Path $out) { Remove-Item $out -Force }

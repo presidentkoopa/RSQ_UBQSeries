@@ -28,7 +28,7 @@
 //                the miniboss and its thralls leave on RSQ VisualRewards' beams (asked by name; without them teleport fog)
 //                and are removed (not killed: no legendary, no drops, no kill). BOSS WINS! in red where the miniboss
 //                stood, a beat later ENEMIES TIER DOWN! and the world tier -1 (at least 1); the BOSSLOSS banner
-//                ("tierdown:<the new world tier>|nolegendary:"). Leaving the map: the tier goes down at once, no words; the banner shows
+//                ("tierdown:<the new world tier>"; no NO LEGENDARY, owner 2026-12-14). Leaving the map: the tier goes down at once, no words; the banner shows
 //                on the next map (RSQMB_Meter.lossTier travels with the player). "Miniboss Kills Tier Up Monsters"
 //                (rsqmb_tierup) is the one switch for the +1 and the -1 (rule doc 5).
 //   A FIGHT IS ON from its bind (the set piece bound) until its miniboss dies; a landing still in progress (its 5 s) is not
@@ -246,7 +246,7 @@ extend class RSQMB_Handler
 			if (m && m.lossTier != 0 && level.maptime >= 20)
 			{
 				String bl = m.lossBig ? "BIGBOSSLOSS" : "BOSSLOSS";
-				Banner(m.lossTier > 0 ? String.Format("%s|tierdown:%d|nolegendary:", bl, m.lossTier) : bl .. "|nolegendary:", pmo);
+				Banner(m.lossTier > 0 ? String.Format("%s|tierdown:%d", bl, m.lossTier) : bl, pmo);
 				m.lossTier = 0; m.lossBig = false;
 			}
 		}
@@ -315,7 +315,7 @@ extend class RSQMB_Handler
 		}
 		// (no doubling: BOSS WINS! and ENEMIES TIER DOWN! over the monster only when the BOSSLOSS banner was not drawn)
 		String bl = big ? "BIGBOSSLOSS" : "BOSSLOSS";
-		bool drawn = Banner(now != was ? String.Format("%s|tierdown:%d|nolegendary:", bl, now) : bl .. "|nolegendary:", pmo) > 0;
+		bool drawn = Banner(now != was ? String.Format("%s|tierdown:%d", bl, now) : bl, pmo) > 0;
 		if (drawn && spot) { spot.Destroy(); spot = null; }
 		if (spot) WordHold(big ? "BIG BOSS WINS!" : "BOSS WINS!", RGB_TIERUP, TU_SIZE, spot);
 		if (on && wc && now != was) { tdAt.Push(level.maptime + TU_BEAT); tdSpot.Push(spot); }

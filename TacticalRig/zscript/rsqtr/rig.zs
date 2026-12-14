@@ -979,7 +979,22 @@ class RSQTR_Rig : EventHandler
 		String n = cls.MakeLower();
 		return n.IndexOf("rsqff_") == 0 || n.IndexOf("rsqgn_") == 0 || n.IndexOf("rsq_grenade") == 0
 			|| n == "rsqtr_cigweapon" || n == "rsqtr_zippoweapon" || n == "rsqwp_whipweapon"
-			|| n.IndexOf("ubqs_saber") == 0 || n.IndexOf("ssq_") == 0;
+			|| n.IndexOf("ubqs_saber") == 0 || n.IndexOf("ssq_") == 0 || Dedicated(cls);
+	}
+	// NEVER IN A GUN HOLSTER (owner 2026-12-14 13:22: "let's not have the saber or whip or shieldsaw capable of being assigned
+	// via wheel / rig, the latter two have their own dedicated holsters and the former has a dedicated button"): RSQ Saber's
+	// sabers (UBQS_SaberBase, both blades), RSQ Whip's whip (RSQWP_WhipWeapon) and RSQ ShieldSaw's saw (SSQ_ShieldSaw), and
+	// anything built on them, by the class tree (names looked up at run time: any of the mods may be missing). Never put in,
+	// assigned, kept or restored in one of the six gun holsters (a saved loadout that holds one drops it, ShieldTick /
+	// RestoreLoadout). Their own holsters (the saber spots, the whip holster) are untouched.
+	static bool Dedicated(String cls)
+	{
+		if (cls == "") return false;
+		class<Actor> c = cls;
+		if (!c) return false;
+		String sn = "UBQS_SaberBase", wn = "RSQWP_WhipWeapon", hn = "SSQ_ShieldSaw";
+		class<Actor> sb = sn, wb = wn, hb = hn;
+		return (sb && c is sb) || (wb && c is wb) || (hb && c is hb);
 	}
 	// TAKING A HOLSTER OVER (owner 2026-11-27: "unassigning weapons has to be a smoother process"; the way the body-holster
 	// VR shooters do it -- any gun into any empty slot, the slot is where you put it): a gun with no holster of its own put
@@ -1422,13 +1437,12 @@ class RSQTR_Rig : EventHandler
 		// THE SHIELDSAW IS MOUNTED, AND ONLY ON THE OFF SHOULDER (owner 2026-11-27: "SAW ... CAN BE ASSIGNED BUT ONLY TO
 		// OFFHAND SHOULDER"; "when doing so, it takes the left shoulder slot"): any other holster refuses it. A gun that held
 		// the shoulder loses it (ShieldTick, as before).
-		if (cls ~== "SSQ_ShieldSaw")
+		// (2026-12-14, owner: the ShieldSaw takes no holster, and neither does a saber or the whip: Dedicated. Refused here
+		// before anything else, by name, so nothing below can mount or assign one.)
+		if (cls ~== "SSQ_ShieldSaw" || Dedicated(cls) || Dedicated(MainOf(cls)))
 		{
-			bool ok = r == RSQTR_Hooks.SawSlot(pmo);
-			if (ok) { sawMount[pmo.PlayerNumber()] = true; pmo.A_StartSound("rsqtr/holster", CHAN_AUTO, CHANF_LOCAL, 0.8); }
-			else RefuseFeel(pmo, 0);
-			if (FlagC("rsqtr_messages", pmo.player, false))
-				Console.Printf("T_ASSIGN t%d: web: the ShieldSaw %s %s", level.maptime, ok ? "is mounted on" : "refused, it mounts only on the off shoulder, not", RSQTR_Region.NAMES[r]);
+			RefuseFeel(pmo, 0);
+			if (FlagC("rsqtr_messages", pmo.player, false)) Console.Printf("T_ASSIGN t%d: web: %s refused, it has its own button or holster", level.maptime, cls);
 			return;
 		}
 		cls = MainOf(cls);
@@ -1472,9 +1486,14 @@ class RSQTR_Rig : EventHandler
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			if (!playeringame[n] || !players[n].mo) continue;
-			// an assignment saved before 11-09 for something with its own home (OwnHome) is dropped
+			// an assignment saved before 11-09 for something with its own home (OwnHome) is dropped; and (2026-12-14) a saber,
+			// the whip or the ShieldSaw kept in a gun holster by an older save (Dedicated) leaves it, quietly
 			for (int j = 0; j < RSQTR_Region.N; j++)
-				if (lockCls[n * RSQTR_Region.N + j] != "" && OwnHome(lockCls[n * RSQTR_Region.N + j])) lockCls[n * RSQTR_Region.N + j] = "";
+			{
+				int kj = n * RSQTR_Region.N + j;
+				if (lockCls[kj] != "" && OwnHome(lockCls[kj])) lockCls[kj] = "";
+				if (lastPut[kj] != "" && IsGunRegion(j) && Dedicated(lastPut[kj])) { lastPut[kj] = ""; lastPair[kj] = false; }
+			}
 			int r = RSQTR_Hooks.ShieldHolster(players[n].mo);
 			if (r < 0) continue;
 			int k = n * RSQTR_Region.N + r;
@@ -1824,7 +1843,7 @@ class RSQTR_Rig : EventHandler
 	{
 		String c = lastPut[pmo.PlayerNumber() * RSQTR_Region.N + r];
 		if (c == "") return "", null;
-		if (c ~== WHIP_CLASS && WhipHolsterOn(pmo.player)) return "", null;
+		if (Dedicated(c)) return "", null;     // a saber, the whip or the ShieldSaw is never in a gun holster (Dedicated)
 		let g = GunFor(pmo, c);
 		return g ? c : "", g;
 	}
@@ -2377,6 +2396,9 @@ class RSQTR_Rig : EventHandler
 		Weapon swapW = IsGunRegion(r) && HoldsGun(pmo) ? SwapGun(pmo, cls, r, 0) : null;
 		bool takes = swapW && SwapMode(p) == 1 && !OwnHome(cls) && lockHome != r;
 		bool toWheel = swapW && !takes && lockHome < 0 && !MayEnter(pmo, cls, r);
+		// A SABER, THE WHIP OR THE SHIELDSAW NEVER GOES IN (Dedicated, 2026-12-14): refused here whatever the holster says (a
+		// full holster's gun still comes to the hand, toWheel, as for any gun with no holster)
+		if (IsGunRegion(r) && HoldsGun(pmo) && Dedicated(cls) && !toWheel) { Refused(pmo, 0, cls, r); return; }
 		// ASSIGNMENT (11-07): an unassigned gun enters only an unassigned, empty holster (and is assigned to it) -- or takes over
 		// an empty one another gun owns (MayTakeOver, 2026-11-27)
 		bool takeOver = !takes && !toWheel && lockHome < 0 && IsGunRegion(r) && HoldsGun(pmo) && !MayEnter(pmo, cls, r) && MayTakeOver(pmo, cls, r);
@@ -4515,8 +4537,10 @@ class RSQTR_Rig : EventHandler
 			for (int r = 0; r < RSQTR_Region.N; r++)
 			{
 				int k = n * RSQTR_Region.N + r;
-				if (lastPut[k] == "") { lastPut[k] = L.put[k]; lastPair[k] = L.pair[k]; }
-				if (lockCls[k] == "") lockCls[k] = L.lock[k];
+				// (2026-12-14: a saber, the whip or the ShieldSaw in a saved holster is dropped, no error: Dedicated)
+				bool gunR = IsGunRegion(r);
+				if (lastPut[k] == "" && !(gunR && Dedicated(L.put[k]))) { lastPut[k] = L.put[k]; lastPair[k] = L.pair[k]; }
+				if (lockCls[k] == "" && !OwnHome(L.lock[k])) lockCls[k] = L.lock[k];
 			}
 			// 2026-12-14 (owner: the ShieldSaw takes no holster): a mount saved by an older build (2026-11-27 to 12-13) is
 			// dropped, never restored; the shoulder is the guns' again
