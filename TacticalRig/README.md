@@ -27,9 +27,8 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze a grip just after your hand slipped out of a shoulder holster (within 10 tics) | The press still counts at that shoulder | Main grip: Secondary Button Mappings Off (engine) |
 | Bring a hand near a full holster | A small light sits in the ring: green with half a magazine or more, yellow when low or needing a reload, red and pulsing when empty. An arc round it shows how full the gun is | Ammo Light: On (default); the ring must be showing |
 | Look at a holster with a gun in it | The gun hangs there: muzzle down at the hips, across the chest, on your back over the shoulders | Show Stored Guns: On (default); a gun the rig has measured |
-| Squeeze either hand's grip, or press Use with the main hand, at the grenade spot: a pouch on your belt behind the off hand's hip (seated: beside the waist on the main hand's side) | The hand grenade comes to the hand that pressed. RSQ Grenade's grenade goes to the off hand when the off hand grips, and the main hand keeps its gun. Brutal Doom's grenade, or another game's, always comes to the main hand. RSQ Grenade's grenade also comes to the main hand when the off hand holds a lit flare, the ShieldSaw or the Zippo, or when the main hand's gun is two-handed. Only one grenade is ever out. With none left: refused. A grenade stands upright in the pouch while you have one. With a hand near, the spot's light sits on top of the grenade: green two or more, yellow one, red none (a refused press flashes it) | Grenade Spot: On (default); a hand grenade weapon loaded (Brutal Doom's, or RSQ Grenade's) |
+| Squeeze either hand's grip, or press Use with the main hand, at the grenade spot: a pouch on your belt behind the main hand's hip (seated: beside the waist on the main hand's side) | The hand grenade comes to the main hand, whichever hand pressed. With none left: refused. A grenade stands upright in the pouch while you have one. With a hand near, the spot's light sits on top of the grenade: green two or more, yellow one, red none (a refused press flashes it) | Grenade Spot: On (default); a hand grenade weapon loaded (Brutal Doom's, or RSQ Grenade's) |
 | Squeeze a grip at the grenade spot with the grenade in the main hand | The gun you held before comes back | Grenade Spot: On (default); main grip: Secondary Button Mappings Off (engine) |
-| Squeeze either grip (or press Use with the main hand) at the grenade spot with the grenade in the off hand | The grenade goes back, and the off hand gets back what it held. When the off hand throws its last grenade, it also gets back what it held | Grenade Spot: On (default); RSQ Grenade |
 | Look down at your belt, to the off hand's side of its front | The keys you carry hang on a steel ring there, up to eight, and sway as you move | Keyring: On (default) |
 | Squeeze the main hand's grip, or press Use, at the pocket on your left shoulder strap, under the collarbone at the outside of your chest, 21 cm left of your middle and 33 cm under your eyes (on the right for a left-handed layout) | A cigarette is in the main hand and a Zippo in the off hand. The pocket holds one fewer. With none left: a weak tick | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Squeeze the main grip at the pocket with the cigarette in that hand | It goes back in the pocket and both hands get back what they held | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
@@ -101,7 +100,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Tactical Rig | On | Turns the whole tactical rig on or off. |
 | Holster Reach | 1 (0.5 to 2) | Scales how big every holster's reach is. |
 | Holster Rings | On | Shows a ring round a holster when your hand comes near it. |
-| Grenade Spot | On | A grenade pouch on your belt behind the off hip: grip it for a hand grenade. |
+| Grenade Spot | On | A grenade pouch on your belt behind the main hip: grip it for a hand grenade. |
 | Ammo Pouch | On | Hand reloads take ammo from the pouch on your belt only; off lets you grab ammo anywhere. |
 | Show Stored Guns | On | Shows the guns stored in your holsters on your body. |
 | **Body** | | |
@@ -213,7 +212,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Size | 0.14 (0.05 to 0.3) | Size of the Right Hip holster's reach. |
 | **Grenade Spot** | | |
 | Forward | -0.22 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
-| Toward Off Hand | 0.24 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's). |
+| Toward Main Hand | 0.24 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your main hand's side (negative: the off hand's). |
 | Up | -0.6 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
 | Size | 0.08 (0.05 to 0.3) | Size of the Grenade Spot holster's reach. |
 | **Left Chest** | | |

@@ -8,8 +8,9 @@ penis (belt/groin area, pointing out) ... e.g. to a side pouch on the hip ... no
 PARSED, NOT COPIED: every place (RSQTR_Region DF / DL / DU / DR, the seated SDF / SDL / SDU, NADE_OLD_*) and the flashlight
 clip's offset from the flare place (TORCH_* / STORCH_*) from zscript/rsqtr/rig.zs; Rig Length's line (STRETCH_FROM) too; the
 cigarette pocket (POCKET_F / L / U / R) from zscript/rsqtr/cig.zs. Right-handed layout (RSQTR_Rig.Settings' "toward a
-hand" flips: the whip's left toward the main hand, the body's right; keyring, flare, pouch and, since 12-14, the grenade
-spot toward the off hand, the body's left). The rig's own placement math (RSQTR_Rig.BodyPoint): an offset under
+hand" flips: the whip's and, since 12-14 15:13, the grenade spot's left toward the main hand, the body's right; keyring,
+flare and pouch toward the off hand, the body's left. From 07:12 to 15:13 that day the grenade spot was behind the off hip:
+the same numbers, toward the off hand). The rig's own placement math (RSQTR_Rig.BodyPoint): an offset under
 STRETCH_FROM is moved away from that line by Rig Length (rsqtr_rig_stretch, 0.8 / 1.0 / 1.2: "heights"), then everything,
 radii too, by Body Scale (Measure Height: eye / 1.62, 0.7 .. 1.3), so a clearance at Body Scale k is k times the one at 1.
 
@@ -50,7 +51,7 @@ def places(rig, cig, seated):
     for r in range(len(df)):
         if r == 2:
             continue
-        l = -dl[r] if r == WHIP else dl[r]     # right-handed: the whip toward the main hand (the body's right)
+        l = -dl[r] if r in (WHIP, GRENADES) else dl[r]     # right-handed: the whip and (since 12-14 15:13) the grenade spot toward the main hand (the body's right)
         out[NAMES[r]] = ((df[r], l, du[r]), dr[r])
     t = tuple(const(rig, ('STORCH_' if seated else 'TORCH_') + a) for a in 'FLU')
     fl = out['Flare'][0]
@@ -113,8 +114,8 @@ def main():
                 b = search(pl, rad, line, cm(-10, 5), [-x for x in cm(20, 32)], [-x for x in cm(50, 62)])
                 print('  search (main hand side, beside the waist: f -0.10..0.05, 0.20..0.32 out, 0.50..0.62 down): best %+.3f at (%.2f, %.2f, %.2f)' % (b[0], *b[1]))
             else:
-                b = search(pl, rad, line, [-x for x in cm(16, 24)], cm(18, 28), [-x for x in cm(56, 66)])
-                print('  search (off hand side, behind the hip at belt height: f -0.24..-0.16, 0.18..0.28 out, 0.56..0.66 down): best %+.3f at (%.2f, %.2f, %.2f)' % (b[0], *b[1]))
+                b = search(pl, rad, line, [-x for x in cm(16, 24)], [-x for x in cm(18, 28)], [-x for x in cm(56, 66)])
+                print('  search (main hand side, behind the hip at belt height: f -0.24..-0.16, 0.18..0.28 out, 0.56..0.66 down): best %+.3f at (%.2f, %.2f, %.2f)' % (b[0], *b[1]))
 
 
 if __name__ == '__main__':

@@ -184,7 +184,7 @@ O = {
     'Throwaway': dict(text='Kill with a gun you threw. More if it was empty.',
                       bonus='+{0.3} on an imp, +{0.5} if it was empty', needs='RSQ Distance Grab'),
     'Iaido': dict(text='Draw the saber from its spot and kill straight away.', needs='RSQ Saber and RSQ Tactical Rig'),
-    'Pin Pulled': dict(text='Draw the grenade from your belt buckle and kill within 3 seconds.', needs='RSQ Grenade and RSQ Tactical Rig'),
+    'Pin Pulled': dict(text='Draw the grenade from the pouch behind your main hip and kill within 3 seconds.', needs='RSQ Grenade and RSQ Tactical Rig'),
     'Armory': dict(text='Three different guns, each drawn from a holster and each killing, inside 6 seconds.', needs='RSQ Tactical Rig'),
     'Cooked': dict(text='Kill with a grenade you held in your hand for a second or more.',
                    bonus='+{0.2} on an imp, +{0.1} more each half second, up to +{0.6}'),
