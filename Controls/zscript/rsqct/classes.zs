@@ -596,24 +596,26 @@ class RSQCT_Classes : EventHandler
 		if (k == R_FIT) { GunKit(mo); GrenadeKit(mo); fitHolster = false; fitDraw = false; chestFor = 0; FitStart(mo); if (!There("RSQGN_Grenade")) Step(R_FIT, 2); }
 		if (k == R_GUNS) { GunKit(mo); GunsStart(mo); twoFor = 0; if (!There("RSQML_Service")) Step(R_GUNS, 3); }
 		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; dualTic = -1; if (!There("RSQ_Dual")) Step(R_TWO, 0); }
-		if (k == R_HANDS) { punchN = 0; unkTic = 0; pairTic = -9; FistsOnly(mo); PairOn(); }
+		if (k == R_HANDS) { punchN = 0; unkTic = 0; pairTic = -9; FistsOnly(mo, true); PairOn(); }
 		if (k == R_SMOKE)
 		{
 			// two in the pocket (Tactical Rig's RSQTR_CigPack); with Cigarettes switched off the room is not asked
-			class<Inventory> cc = "RSQTR_CigPack";
+			String ccn = "RSQTR_CigPack";   // (by a String: a class this pk3 does not hold is no compile error then)
+			class<Inventory> cc = ccn;
 			let tok = cc ? mo.FindInventory(cc) : null;
 			if (tok && tok.Amount < 2) tok.Amount = 2;
 			let cv = CVar.GetCVar("rsqtr_cig", mo.player);
 			if (!cc || (cv && !cv.GetBool())) { Say(k, "CIGARETTES ARE OFF", C_GREY); OpenRoom(k, true); }
 		}
-		if (k == R_HOLD) { FistsOnly(mo); lockHeld = false; lockPunch = 0; freeUntil = 0; }
+		if (k == R_HOLD) { FistsOnly(mo, true); lockHeld = false; lockPunch = 0; freeUntil = 0; }
 		if (k == R_SHIELD) { Give(mo, "SSQ_ShieldSaw"); shotAt = level.maptime + 105; if (!There("SSQ_ScoreService")) { Step(R_SHIELD, 0); Step(R_SHIELD, 1); Step(R_SHIELD, 2); } }
 		if (k == R_SABER || k == R_FORCE)
 		{
 			// the saber in the main hand, the off hand empty (the Force is the off hand's, and the saber hand's alt fire)
 			FistsOnly(mo);
 			Give(mo, "UBQS_Saber");
-			class<Weapon> sc = "UBQS_Saber";
+			String scn = "UBQS_Saber";
+			class<Weapon> sc = scn;
 			let sw = sc ? Weapon(mo.FindInventory(sc)) : null;
 			if (sw && mo.player.ReadyWeapon != sw) mo.player.PendingWeapon = sw;
 			shotAt = level.maptime + 105; forceFree = 0; altTic = -99;
@@ -635,13 +637,28 @@ class RSQCT_Classes : EventHandler
 	{
 		// the fists of the loaded set: a slot 1 weapon that is no blade, saw or whip (RSQ Saber, RSQ ShieldSaw, RSQ Whip
 		// and Doom's chainsaw sit in slot 1 too; they come in their own rooms)
+		// (owner 2026-12-14 13:45: "you take away some weapons, including the mainhand fist": Brutal Doom's fists are
+		// Melee_Attacks, which REPLACES Fist, so the slot lists Fist and never finds them; BD22 VR's are RSQ_Hands, in no
+		// slot. Both were taken as guns. Now a fist is also known by what it is, by its name, and by what it replaces.)
+		if (!w) return false;
 		String n = String.Format("%s", w.GetClassName()).MakeLower();
 		if (n.IndexOf("saber") >= 0 || n.IndexOf("saw") >= 0 || n.IndexOf("whip") >= 0 || n.IndexOf("axe") >= 0) return false;
+		if (w is "Fist") return true;
+		if (n.IndexOf("fist") >= 0 || n.IndexOf("glove") >= 0 || n.IndexOf("melee_attacks") >= 0 || n.IndexOf("rsq_hands") >= 0 || n.IndexOf("forcehand") >= 0) return true;
 		bool found; int slot, idx;
 		[found, slot, idx] = mo.player.weapons.LocateWeapon(w.GetClass());
-		return found && slot == 1;
+		if (found && slot == 1) return true;
+		class<Weapon> rc = (class<Weapon>)(Actor.GetReplacee(w.GetClass()));
+		if (rc && rc != w.GetClass())
+		{
+			if (rc is "Fist") return true;
+			[found, slot, idx] = mo.player.weapons.LocateWeapon(rc);
+			if (found && slot == 1) return true;
+		}
+		return false;
 	}
-	void FistsOnly(PlayerPawn mo)
+	// (empty: a set with no fist at all still leaves both hands empty, and RSQ Melee punches with an empty hand)
+	void FistsOnly(PlayerPawn mo, bool empty = false)
 	{
 		Weapon fist = null;
 		Array<Inventory> go;
@@ -652,16 +669,17 @@ class RSQCT_Classes : EventHandler
 			if (IsFist(mo, w)) { if (!fist) fist = w; }
 			else go.Push(w);
 		}
-		if (!fist) return;                 // a set with no slot 1: nothing is taken
+		if (!fist && !empty) return;       // a set with no fist: nothing is taken
 		for (int i = 0; i < go.Size(); i++) mo.RemoveInventory(go[i]);
 		Fists(mo);
 	}
 	void Fists(PlayerPawn mo)
 	{
+		if (mo.player.ReadyWeapon && IsFist(mo, mo.player.ReadyWeapon)) return;      // a fist is in the main hand already
 		for (let i = mo.Inv; i; i = i.Inv)
 		{
 			let w = Weapon(i);
-			if (w && IsFist(mo, w)) { if (mo.player.ReadyWeapon != w) mo.player.PendingWeapon = w; return; }
+			if (w && IsFist(mo, w)) { mo.player.PendingWeapon = w; return; }
 		}
 	}
 
@@ -675,13 +693,24 @@ class RSQCT_Classes : EventHandler
 	// hand and a second to swap to
 	void GunKit(PlayerPawn mo)
 	{
-		int n = 0;
-		for (int s = 2; s <= 4 && n < 2; s++)
+		// A PISTOL AND A SHOTGUN (owner 13:45: "make sure we start with a shotgun and a pistol, the gun butt shove needs a
+		// two handed weapon to work"): slot 2's pistol and slot 3's shotgun by name (not a super / double / assault one),
+		// else the slot's first gun
+		for (int s = 2; s <= 3; s++)
 		{
-			if (mo.player.weapons.SlotSize(s) <= 0) continue;
-			let c = mo.player.weapons.GetWeapon(s, 0);
+			int sz = mo.player.weapons.SlotSize(s);
+			if (sz <= 0) continue;
+			class<Weapon> c = null;
+			for (int i = 0; i < sz && !c; i++)
+			{
+				let wc = mo.player.weapons.GetWeapon(s, i);
+				if (!wc) continue;
+				String wn = String.Format("%s", wc.GetClassName()).MakeLower();
+				if (s == 2 && wn.IndexOf("pistol") >= 0) c = wc;
+				if (s == 3 && (wn.IndexOf("shotgun") >= 0 || wn.IndexOf("shot_gun") >= 0) && wn.IndexOf("super") < 0 && wn.IndexOf("double") < 0 && wn.IndexOf("assault") < 0 && wn.IndexOf("ssg") < 0) c = wc;
+			}
+			if (!c) c = mo.player.weapons.GetWeapon(s, 0);
 			if (!c) continue;
-			n++;
 			if (!mo.FindInventory(c)) mo.GiveInventory(c, 1);
 			let g = Weapon(mo.FindInventory(c));
 			if (g) for (int a = 0; a < 2; a++)
