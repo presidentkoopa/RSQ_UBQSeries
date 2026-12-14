@@ -117,7 +117,7 @@ OptionMenu "RSQGC_Test"
 	// tip: Moves this gun's small card sideways and saves the spot for this gun.
 	RSQGCSpotSlider "Spot Side", 0, -100, 100, 0.5, 1
 	// tip: Moves this gun's small card in or out and saves the spot for this gun.
-	RSQGCSpotSlider "Spot In (cm)", 2, -12, 12, 2, 0
+	RSQGCSpotSlider "Spot In", 2, -12, 12, 2, 0
 	// tip: Puts this gun's small card back on the Placement spot.
 	RSQGCSpotReset "Reset This Gun", 0, "Put this gun's small card back on the Placement spot?"
 	// tip: Puts every gun's small card back on the Placement spot.
@@ -141,19 +141,19 @@ OptionMenu "RSQGC_Test"
 	// tip: A magazine at or below this share of a full one counts as low.
 	Slider "Low Ammo Share", "rsqgc_lowammo_frac", 0.0, 0.9, 0.05, 2
 	// tip: How many tics the cards take to fade in or out.
-	Slider "Fade (tics)", "rsqgc_fade", 1, 12, 1, 0
+	Slider "Fade", "rsqgc_fade", 1, 12, 1, 0
 	// tip: For When I Look: the gun must be within this many metres of your eyes.
-	Slider "Look Reach (m)", "rsqgc_glance_reach", 0.3, 1.2, 0.05, 2
+	Slider "Look Reach", "rsqgc_glance_reach", 0.3, 1.2, 0.05, 2
 	// tip: For When I Look: the gun must be within this many degrees of where you look.
-	Slider "Look Cone (deg)", "rsqgc_glance_cone", 10, 60, 1, 0
+	Slider "Look Cone", "rsqgc_glance_cone", 10, 60, 1, 0
 	// tip: How many tics a card stays after the watch check ends or the reload is let go (70 is 2 seconds).
-	Slider "Stays After (tics)", "rsqgc_linger", 0, 105, 5, 0
+	Slider "Stays After", "rsqgc_linger", 0, 105, 5, 0
 	// tip: The most Tilt to Eyes turns the card, in degrees each way.
-	Slider "Tilt Max (deg)", "rsqgc_tilt_max", 5, 45, 5, 0
+	Slider "Tilt Max", "rsqgc_tilt_max", 5, 45, 5, 0
 	// tip: The hand counts as at your eye within this many metres, pointing where you look.
-	Slider "Eye Reach (m)", "rsqgc_eye_reach", 0.15, 0.5, 0.05, 2
+	Slider "Eye Reach", "rsqgc_eye_reach", 0.15, 0.5, 0.05, 2
 	// tip: How many tics a pickup's +N stays in the reserve's place (35 is 1 second).
-	Slider "Pickup Note (tics)", "rsqgc_plus_tics", 10, 140, 5, 0
+	Slider "Pickup Note", "rsqgc_plus_tics", 10, 140, 5, 0
 	StaticText " "
 	StaticText "Debug", 1
 	// tip: Puts what the engine says about the hands on screen, for a screenshot.

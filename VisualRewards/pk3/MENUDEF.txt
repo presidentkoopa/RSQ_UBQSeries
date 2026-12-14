@@ -224,7 +224,7 @@ OptionMenu "RSQTHP_Options"
 	// tip: How many bits a kill throws.
 	Option "Bits per Kill", "rsqgb_kr_amount", "RSQ_KRAmounts"
 	// tip: Bits within this many metres fly to you (0 is off).
-	Slider "Bits Fly to Me (m)", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
+	Slider "Bits Fly to Me", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
 	// tip: Bits glow, sparkle as they fly to you and pop when you pick them up.
 	Option "Bit Sparkle", "rsqvr_kr_sparkle", "OnOff"
 	StaticText " "
@@ -377,9 +377,9 @@ OptionMenu "RSQTHP_Test"
 	// tip: During a Boss or Big Boss fight, a close or quick kill drops extra health and armour bits.
 	Option "Fight Kill Rewards", "rsqvr_fkr", "OnOff"
 	// tip: A kill this close to you counts as close (0 turns close kills off).
-	Slider "Close Kill (units)", "rsqvr_fkr_range", 0, 1024, 32, 0
+	Slider "Close Kill", "rsqvr_fkr_range", 0, 1024, 32, 0
 	// tip: A kill this soon after your last counts as quick (0 turns quick kills off).
-	Slider "Quick Kill (s)", "rsqvr_fkr_chain", 0.0, 5.0, 0.5, 1
+	Slider "Quick Kill", "rsqvr_fkr_chain", 0.0, 5.0, 0.5, 1
 	// tip: Extra health bits a close or quick kill drops.
 	Slider "Extra Health Bits", "rsqvr_fkr_health", 0, 10, 1, 0
 	// tip: Extra armour bits a close or quick kill drops.
@@ -393,7 +393,7 @@ OptionMenu "RSQTHP_Test"
 	// tip: Gold drops only from Big Bosses, Bosses and legendary champions, or from every kill.
 	Option "Gold From", "rsqvr_gold_from", "RSQVR_GoldFrom", "rsqvr_gold"
 	// tip: The percent of a kill's bits that are gold.
-	Slider "Gold Share (%)", "rsqvr_gold_share", 0, 100, 5, 0
+	Slider "Gold Share", "rsqvr_gold_share", 0, 100, 5, 0
 	// tip: The gold each bit is worth.
 	Slider "Gold per Bit", "rsqvr_gold_value", 1, 50, 1, 0
 	// tip: Gold bits a Boss throws on top of its bits.
@@ -403,11 +403,11 @@ OptionMenu "RSQTHP_Test"
 	// tip: Gold bits a Big Boss throws.
 	Slider "Big Boss Gold Fountain", "rsqvr_gold_bigboss", 0, 300, 10, 0
 	// tip: How long a gold bit stays before it vanishes.
-	Slider "Gold Bits Vanish After (s)", "rsqvr_gold_life", 5, 60, 5, 0
+	Slider "Gold Bits Vanish After", "rsqvr_gold_life", 5, 60, 5, 0
 	// tip: Steel bits repair the guns in your hands.
 	Option "Steel Bits", "rsqvr_steel", "OnOff"
 	// tip: The percent of a kill's bits that are steel.
-	Slider "Steel Share (%)", "rsqvr_steel_share", 0, 100, 5, 0
+	Slider "Steel Share", "rsqvr_steel_share", 0, 100, 5, 0
 	// tip: The condition each steel bit adds to each gun in your hands.
 	Slider "Condition per Steel Bit", "rsqvr_steel_value", 1, 10, 1, 0
 	StaticText " "
@@ -437,7 +437,7 @@ OptionMenu "RSQTHP_Test"
 	// tip: THREAT! over a LegenDoom legendary once it rises (off: its HP bar tells it).
 	Option "Threat Word", "rsqvr_ldword", "OnOff"
 	// tip: How long the legendary's word stays after it rises (0 keeps it for its life).
-	Slider "Threat Word (s)", "rsqvr_ldword_secs", 0, 10, 0.5, 1
+	Slider "Threat Word", "rsqvr_ldword_secs", 0, 10, 0.5, 1
 	// tip: The rarity and power's name over a LegenDoom drop until it is picked up.
 	Option "Drop Words", "rsqvr_lddrop", "OnOff"
 	// tip: The small ring and star burst another mod asks for.
@@ -453,7 +453,7 @@ OptionMenu "RSQTHP_Test"
 	// tip: How loud a scene's track plays.
 	Slider "Scene Music Volume", "rsqvr_scene_volume", 0.1, 1.0, 0.05, 2
 	// tip: How long a scene's track takes to come in or go.
-	Slider "Scene Crossfade (s)", "rsqvr_scene_fade", 0.5, 5.0, 0.5, 1
+	Slider "Scene Crossfade", "rsqvr_scene_fade", 0.5, 5.0, 0.5, 1
 	StaticText " "
 	StaticText "Logs", 1
 	// tip: A console line for every kill that threw gold and every gold bit picked up.

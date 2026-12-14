@@ -542,7 +542,7 @@ class RSQGN_Handler : EventHandler
 	}
 
 	// SHOOT THROWN GRENADES (owner 11-03 19:43; before it, only the Gun Bonsai VR patch's Skeet node, GBOVR_TREES.md
-	// 4.5 Style): your own shot passing within RSQGN_Thrown.ShotR() (Shot Reach (m), 0.35 m = 12 units at most) of a thrown grenade, once it is
+	// 4.5 Style): your own shot passing within RSQGN_Thrown.ShotR() (Shot Reach, 0.35 m = 12 units at most) of a thrown grenade, once it is
 	// SHOT_GRACE tics out of the hand, sets it off there (in the air: a skeet). "Shoot Grenades" off: only the
 	// Skeet node does, in the air, as before. Melee (a reach of 128 units or less) never does. Only the shooter's
 	// machine knows where VR hands point (the engine writes the pose for the camera player alone), so it tests the ray

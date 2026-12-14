@@ -32,7 +32,7 @@ Options > Radiant Silvergun Options > **RSQ FX Lab: Guns**. The master is on; ev
 | `rsqfxg_gold` | off | gold legendaries |
 | `rsqfxg_slowmo` | off | slow-mo trails |
 | `rsqfxg_saber` | **off** | saber extras: their own switch, not under the master |
-| `rsqfxg_flightning` | **off** | Force Lightning (new look): its own switch, not under the master or the saber extras |
+| `rsqfxg_flightning` | **off** | New Force Lightning: its own switch, not under the master or the saber extras |
 
 ## Cost
 
@@ -46,7 +46,7 @@ that fired is known: the one whose gun lost ammo.
 
 Pixel art per `lab/fx_lab/STYLE.md`: hard pixels at Doom scale, 6-7 step ramps, hot core and cool rim, smoke that
 erodes, flash first. RS Combat FX frames (Monsters/sprites/combatfx) go through the shared pixelize step
-(`lab/fx_lab/pixelize.py`); the rest is drawn by `tools/gen_art.py`. Force Lightning (new look) is the owner's supplied
+(`lab/fx_lab/pixelize.py`); the rest is drawn by `tools/gen_art.py`. New Force Lightning is the owner's supplied
 animation ("Animated Force Lightning", the Animated Force Lightning Vtube Asset by Jiffy Goat, free on Ko-fi:
 https://ko-fi.com/s/f8fd40a708; `source/force_lightning/`, not shipped) through the same pixelize step, by
 `tools/gen_flightning.py`, which also writes its mesh, `MODELDEF.txt` and its violet arcs, sparks and glow (`XGF*`). Sprites are `XG**` (no clash with the series,

@@ -1,4 +1,4 @@
-// RSSC_FakeLights -- FAKE LIGHTS (RSQ Glow In The Dark's "Fake Lights (faster)", rsqgd_fake_lights, default Off; owner
+// RSSC_FakeLights -- FAKE LIGHTS (RSQ Glow In The Dark's "Fake Lights", rsqgd_fake_lights, default Off; owner
 // 2026-12-14: dynamic lights are a big performance hit). ONE MASTER, tools/core/fakelight_template.zs, stamped into every
 // mod that makes a light, under that mod's prefix, by tools/core/stamp.py (never hand-edit a copy; its two sprites,
 // sprites/qfkl/QFKLA0 and QFKLB0, are stamped beside it from tools/core/fakelight/). No dependency either way: the switch

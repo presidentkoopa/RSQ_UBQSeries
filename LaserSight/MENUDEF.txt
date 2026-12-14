@@ -134,7 +134,7 @@ OptionMenu "RSQLS_Test"
 	// tip: No dot beyond this distance; 0 is as far as the trace range.
 	Slider "Dot Range Limit", "rsqls_dot_range", 0, 8192, 32, 0
 	// tip: How many tics ahead of the hand the dot is drawn.
-	Slider "Dot Lead (tics)", "rsqls_lead", 0.0, 2.0, 0.1, 1
+	Slider "Dot Lead", "rsqls_lead", 0.0, 2.0, 0.1, 1
 	StaticText " "
 	StaticText "When It Shows", 1
 	// tip: Shows the dot (no beam) on a fist, chainsaw, saber or shield too; an empty hand shows nothing.
@@ -142,7 +142,7 @@ OptionMenu "RSQLS_Test"
 	// tip: Hides the laser while switching or reloading.
 	Option "Only When Ready", "rsqls_ready_only", "OnOff"
 	// tip: Turns the laser off while the gun points down past this many degrees; 0 never.
-	Slider "Aim Down Off (deg)", "rsqls_lower_deg", 0, 90, 5, 0
+	Slider "Aim Down Off", "rsqls_lower_deg", 0, 90, 5, 0
 	// tip: The dot follows Brutal Doom's shots, down the gun's bore.
 	Option "Follow BD Shots", "rsqls_bd_bore", "OnOff"
 	StaticText " "

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_fakelight_art.py -- FAKE LIGHTS' two sprites (RSQ Glow In The Dark's "Fake Lights (faster)", 2026-12-14), the masters
+"""gen_fakelight_art.py -- FAKE LIGHTS' two sprites (RSQ Glow In The Dark's "Fake Lights", 2026-12-14), the masters
 tools/core/stamp.py copies into every mod that makes a light (sprites/qfkl/), beside its copy of fakelight_template.zs.
 
   QFKLA0  32x32  the halo: a billboard drawn AddShaded (the red channel is the strength, the light's colour the shade)

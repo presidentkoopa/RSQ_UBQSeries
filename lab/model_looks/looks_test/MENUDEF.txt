@@ -15,7 +15,7 @@ OptionMenu "RSQLT_Options"
 	// tip: White flash, squash and tier color when a monster is hit.
 	Option "Hit Flash", "rsqlt_flash", "OnOff"
 	StaticText " "
-	StaticText "Tier Looks (live)", 1
+	StaticText "Tier Looks", 1
 	Option "Green: Acid", "rsqlt_t_green", "OnOff"
 	Option "Blue: Zap", "rsqlt_t_blue", "OnOff"
 	Option "Purple: Plasma Veins", "rsqlt_t_purple", "OnOff"
@@ -29,7 +29,7 @@ OptionMenu "RSQLT_Options"
 	Option "Black: Smolder", "rsqlt_t_black", "OnOff"
 	Option "White: Boss Gold", "rsqlt_t_white", "OnOff"
 	StaticText " "
-	StaticText "Engine (restart the game to apply)", 1
+	StaticText "Engine: Restart to Apply", 1
 	// tip: The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.
 	Option "Material Shaders", "gl_customshader", "OnOff"
 }

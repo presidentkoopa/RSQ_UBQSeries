@@ -81,7 +81,7 @@ OptionMenu "RSQGN_Test"
 	StaticText " "
 	StaticText "Throw", "Gold"
 	// tip: Seconds from the spoon flying off to the blast.
-	Slider "Fuse (s)", "rsqgn_fuse", 0.5, 10.0, 0.25, 2
+	Slider "Fuse", "rsqgn_fuse", 0.5, 10.0, 0.25, 2
 	StaticText " "
 	StaticText "Flight", "Gold"
 	// tip: Speed kept off a floor.
@@ -93,13 +93,13 @@ OptionMenu "RSQGN_Test"
 	StaticText " "
 	StaticText "Shooting", "Gold"
 	// tip: How near a shot must pass a thrown grenade to set it off.
-	Slider "Shot Reach (m)", "rsqgn_shot_r", 0.10, 0.35, 0.01, 2
+	Slider "Shot Reach", "rsqgn_shot_r", 0.10, 0.35, 0.01, 2
 	StaticText " "
 	StaticText "Teeth", "Gold"
 	// tip: How close to your mouth the grenade must come to count as at your mouth.
-	Slider "Mouth Reach (m)", "rsqgn_mouth_r", 0.05, 0.30, 0.01, 2
+	Slider "Mouth Reach", "rsqgn_mouth_r", 0.05, 0.30, 0.01, 2
 	// tip: Tics it must stay at your face.
-	Slider "Hold (tics)", "rsqgn_face_hold", 2, 40, 1, 0
+	Slider "Hold", "rsqgn_face_hold", 2, 40, 1, 0
 	StaticText " "
 	StaticText "Barrels", "Gold"
 	// tip: Which explosion a barrel plays, or a random one each time.

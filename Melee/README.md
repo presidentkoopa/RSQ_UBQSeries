@@ -135,31 +135,31 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Start With Guard | Off | With Gun Bonsai VR loaded, Guard works at level 1 before it is learned. |
 | **Punch** | | |
 | Punch Damage | 10 (2 to 40) | Damage of a punch at full speed is double this. |
-| Min Speed (m/s) | 2 (0.5 to 5) | The slowest swing that counts as a punch. |
-| Full Speed (m/s) | 7 (3 to 12) | The swing speed that gives a punch its full power. |
-| Rehit Wait (tics) | 6 (1 to 20) | Tics before the same hand may punch again. |
+| Min Speed | 2 (0.5 to 5) | The slowest swing that counts as a punch. |
+| Full Speed | 7 (3 to 12) | The swing speed that gives a punch its full power. |
+| Rehit Wait | 6 (1 to 20) | Tics before the same hand may punch again. |
 | Uppercut Rise | 0.5 (0.1 to 0.95) | How much of a swing must go upward to count as an uppercut. |
-| Lift Cap (m) | 3 (0 to 10) | No launch sends a monster higher than this (0 is no cap). |
+| Lift Cap | 3 (0 to 10) | No launch sends a monster higher than this (0 is no cap). |
 | Extra Reach | 4 (0 to 16) | Extra punch reach past the glove, in map units. |
 | **Gun Butt Shove** | | |
 | Butt Strike | On | Both hands on a long gun, drive the stock forward to strike (BD22 VR Reloaded only). |
 | Pistol Whip | On | Swing a pistol or revolver into something to hit it, either hand (BD22 VR Reloaded only). |
 | Shove Slow Mo | On | A landed butt shove always slows time for a moment. |
 | Blood Mist | On | A shotgun kill in the shove's slow motion bursts the monster into blood mist. |
-| Shove Speed (m/s) | 3.6 (1 to 8) | The speed a shove must average to hit. |
-| Slow Mo Length (ms) | 300 (100 to 2000) | How long the shove's slow motion lasts. |
+| Shove Speed | 3.6 (1 to 8) | The speed a shove must average to hit. |
+| Slow Mo Length | 300 (100 to 2000) | How long the shove's slow motion lasts. |
 | Club Swing Strength | 3 (0.2 to 3) | Scales the swing both the pistol whip and the butt strike need. |
-| Butt Strike Speed (m/s) | 2.4 (1 to 6) | The speed at the stock a butt strike needs. |
+| Butt Strike Speed | 2.4 (1 to 6) | The speed at the stock a butt strike needs. |
 | Butt Forward Share | 0.5 (0 to 1) | How much of the stock's speed must point forward. |
-| Whip Speed (m/s) | 2 (2 to 10) | The speed at the muzzle a pistol whip needs. |
+| Whip Speed | 2 (2 to 10) | The speed at the muzzle a pistol whip needs. |
 | Whip Down Share | 0.25 (0 to 0.9) | How much of the muzzle's speed must point down for a whip. |
 | **Headlock** | | |
 | Headlock Combo | On | Three blows on the monster you hold build up; the third sends it flying. |
 | Extra Blood | On | A held monster that is punched bleeds more with each blow. |
-| Reach (m) | 0.3 (0.1 to 0.6) | How far from your palm a monster's body may be to grab it. |
+| Reach | 0.3 (0.1 to 0.6) | How far from your palm a monster's body may be to grab it. |
 | Heaviest | 400 (50 to 1000) | The heaviest monster you can hold (imp 100, demon 400, baron 1000). |
-| Hold Time (s) | 3 (1 to 10) | How long a monster stays held before it breaks free. |
-| Throw Weight (%) | 30 (10 to 100) | A thrown monster counts as this share of its weight. |
+| Hold Time | 3 (1 to 10) | How long a monster stays held before it breaks free. |
+| Throw Weight | 30 (10 to 100) | A thrown monster counts as this share of its weight. |
 | Off Grip Keys | "443 436" | The off grip's key codes, as Distance Grab and the Tactical Rig read them. |
 | **Doors and Switches** | | |
 | Grip Takes Door | On | A hand's grip takes hold of a door. |
@@ -168,7 +168,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Palm Flips Switches | On | A palm laid on a switch flips it. |
 | Door Commit Point | 0.4 (0.1 to 0.9) | Let go of a door past this much open and it finishes opening. |
 | Door Lift Gain | 2.5 (1 to 5) | Door travel per unit of hand travel. |
-| Door Reach (m) | 0.22 (0.08 to 0.6) | Hand lift that brings any door to its commit point. |
+| Door Reach | 0.22 (0.08 to 0.6) | Hand lift that brings any door to its commit point. |
 | Main Grip Keys | "446" | The main grip's key codes, as Distance Grab reads them. |
 | **Debug** | | |
 | Debug Log | Off | Prints each melee decision to the console. |

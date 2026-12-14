@@ -82,7 +82,7 @@ OptionMenu "RSQTR_Options"
 	// tip: What the standing rig hangs from: your eyes (the default), your measured height, or the game's fixed view height (the old way).
 	Option "Rig Anchor", "rsqtr_anchor", "RSQTR_Anchor"
 	// tip: Raises or lowers the whole rig, every holster and the torso together.
-	Slider "Rig Height (m)", "rsqtr_rig_u", -0.30, 0.30, 0.01, 2
+	Slider "Rig Height", "rsqtr_rig_u", -0.30, 0.30, 0.01, 2
 	// tip: Stretches the rig below the chest: the hips and belt go lower or higher while the shoulders stay.
 	Slider "Rig Length", "rsqtr_rig_stretch", 0.8, 1.2, 0.05, 2
 	// tip: Wear a torso that the holsters sit on.
@@ -154,11 +154,11 @@ OptionMenu "RSQTR_Test"
 	// tip: A full holster shows its gun's rounds as a small number.
 	Option "Ammo Count", "rsqtr_ammo_count", "OnOff"
 	// tip: Length every stored gun is drawn at.
-	Slider "Gun Length (m)", "rsqtr_icon_m", 0.10, 0.60, 0.01, 2
+	Slider "Gun Length", "rsqtr_icon_m", 0.10, 0.60, 0.01, 2
 	// tip: Length of a gun stored over your shoulders on your back.
-	Slider "Back Gun Length (m)", "rsqtr_icon_back_m", 0.30, 1.20, 0.05, 2
+	Slider "Back Gun Length", "rsqtr_icon_back_m", 0.30, 1.20, 0.05, 2
 	// tip: Turns every stored gun, for a pack whose models face another way.
-	Slider "Gun Turn (deg)", "rsqtr_icon_turn", -180, 180, 15, 0
+	Slider "Gun Turn", "rsqtr_icon_turn", -180, 180, 15, 0
 	// tip: Weapon class names shown turned round.
 	TextField "Flip These Guns", "rsqtr_icon_flip"
 	StaticText " "
@@ -184,17 +184,17 @@ OptionMenu "RSQTR_Test"
 	// tip: What the mirror shows: your front, your back or both.
 	Option "Mirror Shows", "rsqtr_mirror_view", "RSQTR_MirrorView"
 	// tip: A head turned further than this takes the body round with it.
-	Slider "Body Turn Angle (deg)", "rsqtr_body_turn", 10, 90, 5, 0
+	Slider "Body Turn Angle", "rsqtr_body_turn", 10, 90, 5, 0
 	// tip: How long to wait before the body turns (0 is at once).
-	Slider "Body Turn Delay (s)", "rsqtr_body_secs", 0, 3, 0.25, 2
+	Slider "Body Turn Delay", "rsqtr_body_secs", 0, 3, 0.25, 2
 	// tip: Looking further down than this never turns the torso.
-	Slider "Ignore Looking Down (deg)", "rsqtr_body_down", 0, 80, 5, 0
+	Slider "Ignore Looking Down", "rsqtr_body_down", 0, 80, 5, 0
 	// tip: How far from your eyes the mirror stands.
-	Slider "Mirror Distance (m)", "rsqtr_mirror_m", 0.5, 2.5, 0.1, 1
+	Slider "Mirror Distance", "rsqtr_mirror_m", 0.5, 2.5, 0.1, 1
 	StaticText " "
 	StaticText "Hands", "gold"
 	// tip: Tics a hand must be in a holster before a press counts.
-	Slider "Press Delay (tics)", "rsqtr_dwell", 0, 10, 1, 0
+	Slider "Press Delay", "rsqtr_dwell", 0, 10, 1, 0
 	// tip: Key codes that are the main grip.
 	TextField "Main Grip Keys", "rsqtr_keys_main"
 	// tip: Key codes that are the off grip.
@@ -204,21 +204,21 @@ OptionMenu "RSQTR_Test"
 	StaticText " "
 	StaticText "Torso Fit", "gold"
 	// tip: How far below your eyes the torso's collar sits.
-	Slider "Torso Height (m)", "rsqtr_vest_u", -0.45, 0.0, 0.01, 2
+	Slider "Torso Height", "rsqtr_vest_u", -0.45, 0.0, 0.01, 2
 	// tip: How far forward of your eyes the torso sits.
-	Slider "Torso Forward (m)", "rsqtr_vest_f", -0.20, 0.15, 0.01, 2
+	Slider "Torso Forward", "rsqtr_vest_f", -0.20, 0.15, 0.01, 2
 	// tip: Size of the torso.
 	Slider "Torso Size", "rsqtr_vest_size", 0.6, 1.5, 0.05, 2
 	// tip: Raises or lowers the helmet from where it rests.
-	Slider "Helmet Height (m)", "rsqtr_helmet_u", -0.15, 0.15, 0.01, 2
+	Slider "Helmet Height", "rsqtr_helmet_u", -0.15, 0.15, 0.01, 2
 	// tip: Health under which the torso breathes red.
-	Slider "Low Health Glow (%)", "rsqtr_vest_low", 0, 100, 5, 0
+	Slider "Low Health Glow", "rsqtr_vest_low", 0, 100, 5, 0
 	StaticText " "
 	StaticText "Cigarettes", "gold"
 	// tip: Slow motion starts as the cigarette flicks out of your mouth.
 	Option "Smoke Slows Time", "rsqtr_cig_slowmo", "OnOff"
 	// tip: How long the smoke's slow motion runs.
-	Slider "Slow Mo Time (s)", "rsqtr_cig_secs", 5, 30, 1, 0
+	Slider "Slow Mo Time", "rsqtr_cig_secs", 5, 30, 1, 0
 	// tip: You are not slowed in the smoke's slow motion.
 	Option "Full Speed Smoking", "rsqtr_cig_move", "OnOff"
 	// tip: Earn a cigarette per this many score points (0 is off).
@@ -234,35 +234,35 @@ OptionMenu "RSQTR_Test"
 	// tip: Scales the mouth zone you bring a cigarette to.
 	Slider "Mouth Zone Size", "rsqtr_cig_mouth", 0.5, 1.5, 0.1, 1
 	// tip: How far in front of your eyes the cigarette in your mouth sits.
-	Slider "In Mouth Forward (m)", "rsqtr_cig_mouth_f", 0.04, 0.25, 0.01, 2
+	Slider "In Mouth Forward", "rsqtr_cig_mouth_f", 0.04, 0.25, 0.01, 2
 	// tip: How far under your eyes the cigarette in your mouth sits.
-	Slider "In Mouth Down (m)", "rsqtr_cig_mouth_d", 0.00, 0.15, 0.01, 2
+	Slider "In Mouth Down", "rsqtr_cig_mouth_d", 0.00, 0.15, 0.01, 2
 	// tip: How long you smoke once it is lit.
-	Slider "Smoke Time (s)", "rsqtr_cig_smoke", 1, 5, 0.5, 1
+	Slider "Smoke Time", "rsqtr_cig_smoke", 1, 5, 0.5, 1
 	// tip: How long an unlit cigarette stays in your mouth before it drops.
-	Slider "Unlit Time (s)", "rsqtr_cig_unlit_secs", 3, 20, 1, 0
+	Slider "Unlit Time", "rsqtr_cig_unlit_secs", 3, 20, 1, 0
 	// tip: How slow the smoke's slow motion is, as percent speed.
-	Slider "Slow Mo Speed (%)", "rsqtr_cig_depth", 10, 90, 5, 0
+	Slider "Slow Mo Speed", "rsqtr_cig_depth", 10, 90, 5, 0
 	// tip: How many cigarettes the pocket holds.
 	Slider "Pack Size", "rsqtr_cig_count", 1, 20, 1, 0
 	StaticText " "
 	StaticText "Holster Profiles", "gold"
 	// tip: Saves your holster positions as Standing A, shown blue.
-	Command "Save Standing A (Blue)", "netevent rsqtr_prof_save 1"
+	Command "Save Blue Standing A", "netevent rsqtr_prof_save 1"
 	// tip: Saves your holster positions as Standing B, shown orange.
-	Command "Save Standing B (Orange)", "netevent rsqtr_prof_save 2"
+	Command "Save Orange Standing B", "netevent rsqtr_prof_save 2"
 	// tip: Saves your holster positions as Seated A, shown purple.
-	Command "Save Seated A (Purple)", "netevent rsqtr_prof_save 3"
+	Command "Save Purple Seated A", "netevent rsqtr_prof_save 3"
 	// tip: Saves your holster positions as Seated B, shown yellow.
-	Command "Save Seated B (Yellow)", "netevent rsqtr_prof_save 4"
+	Command "Save Yellow Seated B", "netevent rsqtr_prof_save 4"
 	// tip: Loads the holster positions saved as Standing A.
-	SafeCommand "Load Standing A (Blue)", "netevent rsqtr_prof_load 1", "Load Standing A?"
+	SafeCommand "Load Blue Standing A", "netevent rsqtr_prof_load 1", "Load Standing A?"
 	// tip: Loads the holster positions saved as Standing B.
-	SafeCommand "Load Standing B (Orange)", "netevent rsqtr_prof_load 2", "Load Standing B?"
+	SafeCommand "Load Orange Standing B", "netevent rsqtr_prof_load 2", "Load Standing B?"
 	// tip: Loads the holster positions saved as Seated A.
-	SafeCommand "Load Seated A (Purple)", "netevent rsqtr_prof_load 3", "Load Seated A?"
+	SafeCommand "Load Purple Seated A", "netevent rsqtr_prof_load 3", "Load Seated A?"
 	// tip: Loads the holster positions saved as Seated B.
-	SafeCommand "Load Seated B (Yellow)", "netevent rsqtr_prof_load 4", "Load Seated B?"
+	SafeCommand "Load Yellow Seated B", "netevent rsqtr_prof_load 4", "Load Seated B?"
 	StaticText "Holster Positions", "gold"
 	StaticText "Left Hip", gold
 	// tip: Moves the Left Hip holster forward or back.

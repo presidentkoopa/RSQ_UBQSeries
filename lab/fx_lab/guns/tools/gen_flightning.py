@@ -139,7 +139,7 @@ def sheet(frames, path):
     extra = 150
     im = Image.new('RGB', (cols * cw + 6, rows * ch + 30 + extra), (0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.text((6, 6), 'RSQ FX LAB: GUNS -- Force Lightning (new look): %d drawings, %dx%d, 3x nearest, 2 tics each, ping-pong loop'
+    d.text((6, 6), 'RSQ FX LAB: GUNS -- New Force Lightning: %d drawings, %dx%d, 3x nearest, 2 tics each, ping-pong loop'
            % (len(frames), frames[0].width, frames[0].height), fill=(220, 200, 255))
     for i, f in enumerate(frames):
         x, y = 6 + (i % cols) * cw, 26 + (i // cols) * ch

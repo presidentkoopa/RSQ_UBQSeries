@@ -63,7 +63,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | **Kill Rewards** | | |
 | Kill Rewards | On | Monsters burst into bits of health, armour and ammo when they die. |
 | Bits per Kill | $RSQ_MENU_KR_STANDARD | How many bits a kill throws. |
-| Bits Fly to Me (m) | 2 (0 to 4) | Bits within this many metres fly to you (0 is off). |
+| Bits Fly to Me | 2 (0 to 4) | Bits within this many metres fly to you (0 is off). |
 | Bit Sparkle | On | Bits glow, sparkle as they fly to you and pop when you pick them up. |
 | **Level Up** | | |
 | Player Level Up | On | The LEVEL UP band when you gain a level. |
@@ -142,22 +142,22 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Range Random | On | Range mode picks a random count between the two. |
 | **Fight Rewards** | | |
 | Fight Kill Rewards | On | During a Boss or Big Boss fight, a close or quick kill drops extra health and armour bits. |
-| Close Kill (units) | 256 (0 to 1024) | A kill this close to you counts as close (0 turns close kills off). |
-| Quick Kill (s) | 2 (0 to 5) | A kill this soon after your last counts as quick (0 turns quick kills off). |
+| Close Kill | 256 (0 to 1024) | A kill this close to you counts as close (0 turns close kills off). |
+| Quick Kill | 2 (0 to 5) | A kill this soon after your last counts as quick (0 turns quick kills off). |
 | Extra Health Bits | 2 (0 to 10) | Extra health bits a close or quick kill drops. |
 | Extra Armour Bits | 2 (0 to 10) | Extra armour bits a close or quick kill drops. |
 | Thralls Drop Health | On | In a fight, a thrall's extra health bits drop too. |
 | **Gold and Steel** | | |
 | Gold Bits | On | Gold bits bank in RSQ Score for the Boss kiosk. |
 | Gold From | Special Kills | Gold drops only from Big Bosses, Bosses and legendary champions, or from every kill. |
-| Gold Share (%) | 25 (0 to 100) | The percent of a kill's bits that are gold. |
+| Gold Share | 25 (0 to 100) | The percent of a kill's bits that are gold. |
 | Gold per Bit | 5 (1 to 50) | The gold each bit is worth. |
 | Boss Gold Fountain | 20 (0 to 100) | Gold bits a Boss throws on top of its bits. |
 | Champion Gold Fountain | 6 (0 to 50) | Gold bits a legendary champion throws on top of its bits. |
 | Big Boss Gold Fountain | 180 (0 to 300) | Gold bits a Big Boss throws. |
-| Gold Bits Vanish After (s) | 20 (5 to 60) | How long a gold bit stays before it vanishes. |
+| Gold Bits Vanish After | 20 (5 to 60) | How long a gold bit stays before it vanishes. |
 | Steel Bits | On | Steel bits repair the guns in your hands. |
-| Steel Share (%) | 15 (0 to 100) | The percent of a kill's bits that are steel. |
+| Steel Share | 15 (0 to 100) | The percent of a kill's bits that are steel. |
 | Condition per Steel Bit | 1 (1 to 10) | The condition each steel bit adds to each gun in your hands. |
 | **Level Up** | | |
 | Level Up Slow Motion | Off | A short slow motion through the level-up band. |
@@ -172,7 +172,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Word Font | Score Small | The letters of every word over a monster. |
 | Monster Word Size | 1 (0.25 to 2) | The size of every word over a monster (1.00 is the size it shipped at). |
 | Threat Word | Off | THREAT! over a LegenDoom legendary once it rises (off: its HP bar tells it). |
-| Threat Word (s) | 3 (0 to 10) | How long the legendary's word stays after it rises (0 keeps it for its life). |
+| Threat Word | 3 (0 to 10) | How long the legendary's word stays after it rises (0 keeps it for its life). |
 | Drop Words | On | The rarity and power's name over a LegenDoom drop until it is picked up. |
 | Pops | On | The small ring and star burst another mod asks for. |
 | **Banners and Music** | | |
@@ -180,7 +180,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Toasts | On | The small messages low in the view (a backfire, a repair, a reward word), with Banners on or off. |
 | Invulnerability Bar | On | The magenta bar in the top stack while you are invulnerable. |
 | Scene Music Volume | 1 (0.1 to 1) | How loud a scene's track plays. |
-| Scene Crossfade (s) | 2 (0.5 to 5) | How long a scene's track takes to come in or go. |
+| Scene Crossfade | 2 (0.5 to 5) | How long a scene's track takes to come in or go. |
 | **Logs** | | |
 | Gold Log | Off | A console line for every kill that threw gold and every gold bit picked up. |
 | Steel Log | Off | A console line for every kill that threw steel and every steel bit picked up. |

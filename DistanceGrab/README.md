@@ -128,55 +128,55 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Roll Tolerance | 30 (5 to 90) | How far off the palm roll may be and still count. |
 | Min Hand Pitch | -30 (-90 to 60) | The hand must point above this pitch to reach. |
 | Flick Strength | 5 (1 to 20) | How sharp a wrist flick must be to pull. |
-| Lock Delay (tics) | 0 (0 to 35) | Tics the cone must hold the same target before it locks. |
-| Two Hand Reach (m) | 0.2 (0 to 0.4) | An off hand this close to the gun's barrel counts as two-handing, and the grab stands down. |
-| Hand Lead (tics) | 1 (0 to 2) | Draws the beam's hand end ahead of the hand to cancel the render lag. |
-| Pose Jump Cutoff (m) | 1 (0.25 to 3) | Hand travel in one tic above this is treated as a tracking glitch. |
-| Walk Up Reach (m) | 0.3 (0.1 to 0.6) | How close your palm must be to a thing for the walk up grab. |
+| Lock Delay | 0 (0 to 35) | Tics the cone must hold the same target before it locks. |
+| Two Hand Reach | 0.2 (0 to 0.4) | An off hand this close to the gun's barrel counts as two-handing, and the grab stands down. |
+| Hand Lead | 1 (0 to 2) | Draws the beam's hand end ahead of the hand to cancel the render lag. |
+| Pose Jump Cutoff | 1 (0.25 to 3) | Hand travel in one tic above this is treated as a tracking glitch. |
+| Walk Up Reach | 0.3 (0.1 to 0.6) | How close your palm must be to a thing for the walk up grab. |
 | Main Grip Key Codes | "446" | The main grip's key codes, as the Tactical Rig reads them. |
 | Off Grip Key Codes | "443 436" | The off grip's key codes. |
 | **Pull** | | |
 | Arc Speed | 45 (10 to 90) | How fast the Arc pull covers distance in meters a second; each meter adds a share of a second to its flight. |
 | Catch Speed | 5 (1 to 15) | The speed the Arc pull's magnetic ease slows a thing to as it reaches your hand, in meters a second. |
-| Arc Gravity (g) | 1.3 (0 to 3) | The gravity of the Arc pull's throw in g; higher arcs higher (1.3: 0.3 m on a 2 m pull, 0.8 m on 15 m). |
+| Arc Gravity | 1.3 (0 to 3) | The gravity of the Arc pull's throw in g; higher arcs higher (1.3: 0.3 m on a 2 m pull, 0.8 m on 15 m). |
 | Arc Pull In | 1 (1 to 3) | Above 1 the Arc pull starts slower and speeds up to its pace. |
-| Shortest Flight (tics) | 13 (1 to 35) | Every Arc pull takes this long, plus its distance at Arc Speed. |
-| Longest Flight (tics) | 30 (10 to 70) | The longest an Arc pull may take. |
-| Catch Ease (m) | 0.5 (0 to 1.5) | How far before the catch the Arc pull brakes to the Catch Speed, in meters; 0 flies straight in. |
-| Pull Spin (turns) | 1 (0 to 3) | Turns a pulled thing makes about its own up. |
+| Shortest Flight | 13 (1 to 35) | Every Arc pull takes this long, plus its distance at Arc Speed. |
+| Longest Flight | 30 (10 to 70) | The longest an Arc pull may take. |
+| Catch Ease | 0.5 (0 to 1.5) | How far before the catch the Arc pull brakes to the Catch Speed, in meters; 0 flies straight in. |
+| Pull Spin | 1 (0 to 3) | Turns a pulled thing makes about its own up. |
 | Tumble | 1 (-2 to 2) | End over end turns across the whole pull. |
-| Lob Height (m) | 1 (0.25 to 3) | How high the Lob pull peaks. |
+| Lob Height | 1 (0.25 to 3) | How high the Lob pull peaks. |
 | Pull Speed | 12 (2 to 40) | The speed the Steer pull aims for. |
 | Steering | 40 (5 to 150) | How hard the Steer pull can turn. |
 | Pull Strength | 10 (1 to 100) | The mass the pull moves almost effortlessly; higher makes heavy things come easier. |
 | Flight Width | 2 (1 to 16) | The width a pulled thing flies with. |
-| Give Up After (tics) | 140 (35 to 350) | The least time before a pull that cannot arrive is dropped. |
+| Give Up After | 140 (35 to 350) | The least time before a pull that cannot arrive is dropped. |
 | **Catch and Carry** | | |
 | Catch Distance | 24 (8 to 64) | How close a pulled thing must come to your hand to be caught. |
-| Catch Window (tics) | 12 (1 to 16) | How long the catch window stays open. |
-| Hold Distance (m) | 0.3 (0 to 1.5) | How far ahead of your hand a held thing sits. |
+| Catch Window | 12 (1 to 16) | How long the catch window stays open. |
+| Hold Distance | 0.3 (0 to 1.5) | How far ahead of your hand a held thing sits. |
 | Hold Stiffness | 0.6 (0.1 to 0.95) | How stiffly a held thing follows your hand. |
 | Max Hold Speed | 40 (10 to 80) | The fastest a held thing may move. |
-| Break Distance (m) | 1.5 (0 to 4) | Held back this far for half a second and you let go (0 is never). |
-| Half Speed Mass (kg) | 120 (20 to 400) | Carrying this much halves your speed. |
+| Break Distance | 1.5 (0 to 4) | Held back this far for half a second and you let go (0 is never). |
+| Half Speed Mass | 120 (20 to 400) | Carrying this much halves your speed. |
 | Heavy Sag | 1 (0 to 2) | How low heavy things hang and dip when swung (0 is off). |
 | Two Hand Lift | 2 (1 to 4) | Your other palm on a held thing makes it handle this many times lighter. |
 | **Throw** | | |
 | Throw Spin | 1 (0 to 3) | How fast a thrown thing turns in the air. |
 | Flutter | 0.35 (0 to 2) | Sideways wobble of light fluttering things in the air. |
-| Air Time Limit (tics) | 1400 (140 to 4200) | How long the air holds something that never lands. |
+| Air Time Limit | 1400 (140 to 4200) | How long the air holds something that never lands. |
 | Impact Damage | 15 (2 to 60) | Energy of a thrown thing per point of damage it does. |
-| Min Impact Speed (m/s) | 3 (0 to 10) | Below this speed nothing counts as an impact. |
-| Stagger From (damage) | 20 (5 to 100) | Damage from a thrown thing that staggers a monster. |
-| Barrel Blast (m/s) | 4 (0 to 15) | A barrel thrown this fast goes off where it lands (0 is never). |
-| Swing Hits From (m/s) | 3 (1 to 8) | A held thing swung slower than this does not hit. |
+| Min Impact Speed | 3 (0 to 10) | Below this speed nothing counts as an impact. |
+| Stagger From | 20 (5 to 100) | Damage from a thrown thing that staggers a monster. |
+| Barrel Blast | 4 (0 to 15) | A barrel thrown this fast goes off where it lands (0 is never). |
+| Swing Hits From | 3 (1 to 8) | A held thing swung slower than this does not hit. |
 | **Beam and Feel** | | |
 | Beam Width | 0.25 (0.25 to 4) | Width of the grab beam. |
 | Beam Brightness | 0.8 (0.1 to 1) | Brightness of the grab beam. |
 | Dot Size | 1 (0.25 to 4) | Size of the dot. |
 | Cone Brightness | 0.45 (0.05 to 1) | Brightness of the reach cone. |
 | Glow Brightness | 1 (0.25 to 2) | Brightness of the target glow. |
-| Pulse Period (tics) | 24 (6 to 70) | Tics per full pulse of the target glow. |
+| Pulse Period | 24 (6 to 70) | Tics per full pulse of the target glow. |
 | Rumble Strength | 1 (0 to 2) | Strength of the grab's rumble. |
 | Locked Rumble | 0.15 (0 to 0.6) | The steady rumble while something is locked. |
 | **Debug** | | |

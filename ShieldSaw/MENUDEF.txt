@@ -277,7 +277,7 @@ OptionMenu "SSQ_Test"
 	// tip: The block's size while braced, as a multiple.
 	Slider "Brace Block Size", "ssq_brace_widen", 1.0, 2.0, 0.05, 2
 	// tip: How far in front of the face the blade may rest and still brace, in cm.
-	Slider "Brace Gap (cm)", "ssq_brace_gap", 0.0, 40.0, 1.0, 0
+	Slider "Brace Gap", "ssq_brace_gap", 0.0, 40.0, 1.0, 0
 	StaticText " "
 	StaticText "In the Hand", "Gold"
 	// tip: The held shield's offset on X.

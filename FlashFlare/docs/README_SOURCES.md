@@ -90,7 +90,7 @@ its function. Rows R19, R22, R29 and L14 were re-read in the working tree on 202
 | R32 | Light It By: Trigger (1): the flick is not read | H:548 | RSQFF_Handler.Hands |
 | R33 | Shoot Out Flares on: a burning flare nothing holds is shootable; any damage spends it and it takes none | B:292, B:293, B:258, B:261, B:264, C:12 | RSQFF_Flare.Tick; DamageMobj |
 | R34 | Refill Each Level on: at a new map, not a save or a revisited map, each player is topped up to rsqff_pocket_n (4) | H:817, H:819, H:821, H:823, C:17, C:18 | RSQFF_Handler.WorldLoaded |
-| R35 | Battery Never Drains on, or Battery (min) 0: the battery is not in use; no drain, no meter | Y:36, Y:104, Y:64, C:44 | RSQFF_Battery.InUse; Tick; Shown |
+| R35 | Battery Never Drains on, or Battery Minutes 0: the battery is not in use; no drain, no meter | Y:36, Y:104, Y:64, C:44 | RSQFF_Battery.InUse; Tick; Shown |
 | R36 | Beam Colour: Random (98): at each switch-on one of the six, never the one it had | T:368, T:372, T:261, C:35 | RSQFF_Torches.SetOn; Six |
 | R37 | PCVR range 640, High 896; the two-layer cone and dust on PCVR and High | T:255, T:635, T:642, C:36 | RSQFF_Torches.Range; Beam |
 | R38 | Beam Hotspot on: a sprite where the trace lands; the trace runs to 2.5 times the range and the sprite fades past the range | T:650, T:652, T:587, T:661, C:38 | RSQFF_Torches.Beam |

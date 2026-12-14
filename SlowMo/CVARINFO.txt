@@ -37,7 +37,7 @@ user int   rsqsm_gesture_hold   = 12;    // tics to hold the pose
 user bool  rsqsm_reload         = true; // a reload buys a moment of slow motion (automatic: the cooldown applies)
 user int   rsqsm_reload_ms      = 1200;
 user int   rsqsm_reload_when    = 0;     // Reload When: 0 Always, 1 only at or under Low Health At (owner 11-06)
-user int   rsqsm_reload_len     = 1;     // Reload Length (owner 11-09): 0 Fixed Time (Reload Time (ms)), 1 Until the Reload Ends (10 s at most), 2 Until It Ends, at Most the Fixed Time
+user int   rsqsm_reload_len     = 1;     // Reload Length (owner 11-09): 0 Fixed Time (Reload Time), 1 Until the Reload Ends (10 s at most), 2 Until It Ends, at Most the Fixed Time
 user int   rsqsm_reload_hand    = 1;     // Reload Hands (owner 11-09): 0 Either Hand, 1 Main Hand Only, 2 Off Hand Only, 3 Both Hands at Once
 user bool  rsqsm_haptics        = true;
 
@@ -105,7 +105,7 @@ nosave bool  rsqsm_trig_gbvr     = true; // Gun Bonsai VR patch's Adrenaline, Sh
 nosave bool  rsqsm_trig_grenade  = true; // a grenade's blast (Brutal Doom's hand grenade, RSQ Grenade's)
 nosave bool  rsqsm_trig_ou       = true; // the blast of BD22 VR's over-under 40 mm (Rifle, Machinegun secondary fire)
 nosave int   rsqsm_lowhp_at      = 25;    // Low Health At: the health line for Reload When = Low Health
-nosave int   rsqsm_blast_ms      = 3000;  // Blast Time (ms): a blast's slow motion (owner 11-06: 3 s, was 1000 ms)
+nosave int   rsqsm_blast_ms      = 3000;  // Blast Time: a blast's slow motion (owner 11-06: 3 s, was 1000 ms)
 
 // ---- BARREL CUES (owner 2026-11-07, design/SLOWMO_BARRELS.md; clock.zs BarrelCues): automatic triggers, ON -----------
 nosave bool  rsqsm_trig_barrel_lock  = true; // Locked Barrel: a locked barrel throw or uppercut lands on its locked monster and goes off (RSQ Distance Grab, by name)
@@ -155,7 +155,7 @@ user float   rsqsm_down_panelsize = 1.0;  // Panel Size (owner 11-07 08:00): mul
 user int     rsqsm_down_lines    = 0;     // Target Lines (owner 11-07 11:0x): 0 Icon ("TARGET:" + its own crosshair icon in its colour), 1 Name (the monster's name)
 // DOWN's look (owner 2026-11-09 17:42-17:45; downlook.zs, downhud.zs): run on the rig 11-09 (design/rigtest_2026-11-09)
 user bool    rsqsm_down_bw       = true;  // Black and White World: the world goes grey (your view only) while you are DOWN
-user float   rsqsm_down_bw_fade  = 1.0;   // Fade (s): how long the grey takes to come in, and to go back to colour
+user float   rsqsm_down_bw_fade  = 1.0;   // Fade: how long the grey takes to come in, and to go back to colour
 user int     rsqsm_down_fog      = 5;     // Fog Colour (owner 11-09 19:13): 0 Blood Red .. 5 Bone White, 6 Random, 7 Complementary to GITD
 user float   rsqsm_down_bw_red   = 0.6;   // Fog Tint Strength: 0 plain grey .. 1 the Fog Colour deep over the grey
 user int     rsqsm_down_bw_room  = 1;     // Targets' Room in Colour: 0 Off, 1 Small Rooms, 2 Always

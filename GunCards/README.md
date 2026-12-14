@@ -45,7 +45,7 @@ Cards on your hands that say what you hold. A small card beside the wrist shows 
 | Pick up one of RSQ VisualRewards' steel bits | Each worn gun in your hands gains the points that mod sends | Weapon Condition: On (default Off); RSQ VisualRewards |
 | Buy REPAIR at RSQ Miniboss's kiosk | Every gun you carry goes back to 100 | Weapon Condition: On (default Off); RSQ Miniboss |
 | Take a big hit with a gun that is at 0, or that the hit brings to 0 | The gun breaks: a sound, "<NAME> BROKE", and it is taken from you | Weapon Condition: On (default Off); Lose Gun at 0: On (default Off) |
-| With a gun in the main hand, open Test and Debug and move Spot Up, Spot Side or Spot In (cm) | That gun's small card moves and the spot is saved for that gun's class on this machine. Other guns keep the Placement sliders | The rows are greyed with no gun in that hand |
+| With a gun in the main hand, open Test and Debug and move Spot Up, Spot Side or Spot In | That gun's small card moves and the spot is saved for that gun's class on this machine. Other guns keep the Placement sliders | The rows are greyed with no gun in that hand |
 | Set Edit Spot For to Off Hand | The Spot rows edit the off-hand gun. BD22 VR's off-hand copy of a gun uses its gun's spot until it has its own | Edit Spot For: Off Hand (default Main Hand) |
 | Choose Reset This Gun or Reset All Spots and confirm | That gun's small card, or every gun's, goes back to the Placement sliders | |
 | Turn on Hide HUD Health or Hide HUD Ammo | Another pack's status bar setting is switched; nothing in this mod changes. The rows are greyed when no loaded pack has the setting | BD22 VR Reloaded (the setting is its own) |
@@ -118,7 +118,7 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 |  |  |  |
 | Spot Up |  | Moves this gun's small card up or down and saves the spot for this gun. |
 | Spot Side |  | Moves this gun's small card sideways and saves the spot for this gun. |
-| Spot In (cm) |  | Moves this gun's small card in or out and saves the spot for this gun. |
+| Spot In |  | Moves this gun's small card in or out and saves the spot for this gun. |
 | Reset This Gun | (button) | Puts this gun's small card back on the Placement spot. |
 | Reset All Spots | (button) | Puts every gun's small card back on the Placement spot. |
 | **Condition** | | |
@@ -130,13 +130,13 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | **Tuning** | | |
 | Panel Style | 0 (0 to 18) | Ermac's panel: 0 gives each gun its own by weapon slot, 1 to 18 one panel for all. |
 | Low Ammo Share | 0.25 (0 to 0.9) | A magazine at or below this share of a full one counts as low. |
-| Fade (tics) | 4 (1 to 12) | How many tics the cards take to fade in or out. |
-| Look Reach (m) | 0.7 (0.3 to 1.2) | For When I Look: the gun must be within this many metres of your eyes. |
-| Look Cone (deg) | 30 (10 to 60) | For When I Look: the gun must be within this many degrees of where you look. |
-| Stays After (tics) | 70 (0 to 105) | How many tics a card stays after the watch check ends or the reload is let go (70 is 2 seconds). |
-| Tilt Max (deg) | 20 (5 to 45) | The most Tilt to Eyes turns the card, in degrees each way. |
-| Eye Reach (m) | 0.3 (0.15 to 0.5) | The hand counts as at your eye within this many metres, pointing where you look. |
-| Pickup Note (tics) | 52 (10 to 140) | How many tics a pickup's +N stays in the reserve's place (35 is 1 second). |
+| Fade | 4 (1 to 12) | How many tics the cards take to fade in or out. |
+| Look Reach | 0.7 (0.3 to 1.2) | For When I Look: the gun must be within this many metres of your eyes. |
+| Look Cone | 30 (10 to 60) | For When I Look: the gun must be within this many degrees of where you look. |
+| Stays After | 70 (0 to 105) | How many tics a card stays after the watch check ends or the reload is let go (70 is 2 seconds). |
+| Tilt Max | 20 (5 to 45) | The most Tilt to Eyes turns the card, in degrees each way. |
+| Eye Reach | 0.3 (0.15 to 0.5) | The hand counts as at your eye within this many metres, pointing where you look. |
+| Pickup Note | 52 (10 to 140) | How many tics a pickup's +N stays in the reserve's place (35 is 1 second). |
 | **Debug** | | |
 | Hand Numbers | Off | Puts what the engine says about the hands on screen, for a screenshot. |
 | Debug Log | Off | Logs kills, keys, fuse counts, reloads, spots and the watch check for a test. |

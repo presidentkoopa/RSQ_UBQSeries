@@ -65,7 +65,7 @@ OptionMenu "RSQWP_Test"
 	// tip: Air drag on the thong.
 	Slider "Air Drag", "rsqwp_whip_drag", 0.0, 4.0, 0.25, 2
 	// tip: How many tics the handle trails the hand on a steady motion (0 raw).
-	Slider "Hand Smoothing (tics)", "rsqwp_whip_smooth", 0.0, 2.0, 0.1, 1
+	Slider "Hand Smoothing", "rsqwp_whip_smooth", 0.0, 2.0, 0.1, 1
 	StaticText " "
 	// tip: Logs the two moves, every tic, or the cost to the console.
 	Option "Debug Log", "rsqwp_debug", "RSQWP_Debug"

@@ -80,10 +80,10 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | **Blood** | | |
 | Blood Level | Normal | Brutal Doom's blood level a hit plays: Normal is its level 2 (today's look); Lots, Extreme and Comical add its extras. |
 | **Particles** | | |
-| Share All (%) | 50 (5 to 100) | Most live particles at Spray And Mist All on PC, as a share of the engine's particle pool. |
-| Share Some (%) | 25 (5 to 100) | The same at Some on PC. |
-| Share Quest (%) | 25 (5 to 100) | The same at All on Quest. |
-| Share None (%) | 5 (0 to 50) | The same at None. |
+| Share All | 50 (5 to 100) | Most live particles at Spray And Mist All on PC, as a share of the engine's particle pool. |
+| Share Some | 25 (5 to 100) | The same at Some on PC. |
+| Share Quest | 25 (5 to 100) | The same at All on Quest. |
+| Share None | 5 (0 to 50) | The same at None. |
 | Frame Guard PC | Off | Thins sprays and mist when frames run slow, on PC. |
 | Frame Guard Quest | On | Thins sprays and mist when frames run slow, on Quest. |
 | **Budgets** | | |
@@ -93,7 +93,7 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Floor All | 512 (0 to 2048) | Floor spots and pools kept, PC All. |
 | Floor Some | 192 (0 to 2048) | Floor spots and pools kept, PC Some. |
 | Floor Quest | 160 (0 to 2048) | Floor spots and pools kept, Quest. |
-| Floor Fade (s) | 10 (1 to 60) | At None, a floor spot fades after this many seconds. |
+| Floor Fade | 10 (1 to 60) | At None, a floor spot fades after this many seconds. |
 | Ceiling All | 128 (0 to 512) | Ceiling spots kept, PC All. |
 | Ceiling Some | 48 (0 to 512) | Ceiling spots kept, PC Some. |
 | Ceiling Quest | 48 (0 to 512) | Ceiling spots kept, Quest. |

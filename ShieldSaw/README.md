@@ -162,7 +162,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Wall Slam Stun | 8 (0 to 20) | Tics a slammed body is frozen. |
 | Hit Stop Tics | 4 (1 to 10) | How many tics a hit stop lasts. |
 | Brace Block Size | 1.3 (1 to 2) | The block's size while braced, as a multiple. |
-| Brace Gap (cm) | 15 (0 to 40) | How far in front of the face the blade may rest and still brace, in cm. |
+| Brace Gap | 15 (0 to 40) | How far in front of the face the blade may rest and still brace, in cm. |
 | **In the Hand** | | |
 | Held X | 0 (-20 to 20) | The held shield's offset on X. |
 | Held Y | 0 (-20 to 20) | The held shield's offset on Y. |

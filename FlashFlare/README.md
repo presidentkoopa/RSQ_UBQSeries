@@ -36,8 +36,8 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 | Press the grip at the clip with the flashlight in the hand | It goes back on the clip, switched off: a pickup sound. The off hand gets back what it held before | |
 | Take a flare from the pocket while holding the flashlight | The flashlight is put away. When the flare is put back, thrown or burnt out, the flashlight comes back as it was, on or off | |
 | Press the grip at the clip while holding a flare | Nothing: the off hand holds one of the two at a time | |
-| Leave the flashlight on | Its battery drains: 3 minutes of light from full. A meter of 10 steps on the flashlight's body shows it. At half and under the beam dims, lower still it narrows and flickers; at the last step the meter blinks. Empty, it clicks off by itself | Battery (min) (default 3); Battery Never Drains: Off (default) |
-| Leave the flashlight off, in the hand or on its clip | It recharges as fast as it drains. With under one second of light left it will not switch on: the click alone | Battery (min) (default 3) |
+| Leave the flashlight on | Its battery drains: 3 minutes of light from full. A meter of 10 steps on the flashlight's body shows it. At half and under the beam dims, lower still it narrows and flickers; at the last step the meter blinks. Empty, it clicks off by itself | Battery Minutes (default 3); Battery Never Drains: Off (default) |
+| Leave the flashlight off, in the hand or on its clip | It recharges as fast as it drains. With under one second of light left it will not switch on: the click alone | Battery Minutes (default 3) |
 | Kill a monster that is inside the lit beam and in your sight | The battery gets back 5% of a full charge | Battery Never Drains: Off (default) |
 | Go to the next level with the flashlight | The battery's charge is kept. A flashlight in the hand stays in the hand, switched off. Put back on its clip on the new map, the off hand still gets back the weapon it held before, if you still carry it | |
 | Throw a lit flare into a zombieman, shotgunner, chaingunner, SS, imp, or another walking monster of radius 21 or less, height 64 or less and 100 health or less | The hit is Fire damage and the monster burns for 5 seconds: 3 Fire damage every 6 tics (90 in all) with flames on its body. A LegenDoom legendary or a Champions champion burns only under 25% of its health | Brutal Doom (found by its classes BDWeaponSpawner or BrutalPistol); Boosted Ignite (default 25%) |
@@ -45,7 +45,7 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 | Flick an unlit flare down | Nothing: only the trigger lights it | Light It By: Trigger (default Either) |
 | Shoot or otherwise damage a thrown or dropped flare that still burns | It goes out and lies spent | Shoot Out Flares: On (default Off) |
 | Start a new level | Your flares are topped up to 4 | Refill Each Level: On (default Off); Refill To (default 4) |
-| Leave the flashlight on | The battery never drains and no meter is drawn | Battery Never Drains: On (default Off), or Battery (min): 0 |
+| Leave the flashlight on | The battery never drains and no meter is drawn | Battery Never Drains: On (default Off), or Battery Minutes: 0 |
 | Switch the flashlight on | The beam takes one of the six colours, never the one it had last | Beam Colour: Random (default Warm White) |
 | Point the lit flashlight | The light reaches 640 or 896 map units, the cone has two layers and dust drifts in it | Beam Quality: PCVR or High (default Quest) |
 | Point the lit flashlight | A soft spot is drawn where the beam lands, out to 2.5 times the light's reach | Beam Hotspot: On (default Off) |
@@ -72,7 +72,7 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 | **Flares** | | |
 | Flares | On | Turns the flares on or off (the flashlight has its own switch). |
 | Light It By | Either | Light a flare with a sharp flick down, with that hand's trigger, or either. |
-| Burn Time (s) | 60 (10 to 180) | Seconds a flare burns. |
+| Burn Time | 60 (10 to 180) | Seconds a flare burns. |
 | Show Flare | On | A flare you carry hangs at your pocket. |
 | Show Hand | On | Draws the hand holding the flare or the flashlight. |
 | Start With | 2 (0 to 24) | Flares you start a game with, and after dying. |
@@ -97,37 +97,37 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 | Sparks | On | Sparks fly off the burning end. |
 | Smoke | On | A thin smoke trail behind a flare. |
 | Sounds | On | Every Flash and Flare sound: the strike, the crackle, the burn-out, the bounce, the take and the click. |
-| Boosted Ignite (%) | 25 (0 to 100) | Boosted monsters (legendaries, champions) burn only below this share of their health. |
+| Boosted Ignite | 25 (0 to 100) | Boosted monsters (legendaries, champions) burn only below this share of their health. |
 | **Supply** | | |
 | Boxes a Map | 2 (0 to 8) | At most this many flare boxes a map. |
 | Refill Each Level | Off | Your pocket is topped up at each new level. |
 | Refill To | 4 (1 to 24) | How many flares the pocket is topped up to. |
 | **Flashlight** | | |
 | Beam Quality | High | Quest, PCVR or High: the beam's range, cone layers and dust. |
-| Beam Length (m) | 4 (1 to 15) | The visible cone fades out over this length; the light reaches the whole range. |
+| Beam Length | 4 (1 to 15) | The visible cone fades out over this length; the light reaches the whole range. |
 | Beam Hotspot | Off | A soft spot where the beam lands. |
 | Show Cone | On | Shows the visible tapered cone and its dust; off, the light alone. |
-| Battery (min) | 1 (0 to 60) | Minutes of light from a full battery (0 never drains). |
+| Battery Minutes | 1 (0 to 60) | Minutes of light from a full battery (0 never drains). |
 | Beam Look | Flash and Flare | The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types. |
 | DarkDoomZ Beam Type | Halogen | Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone. |
 | DarkDoomZ Spill Light | On | Under the DarkDoomZ look, a spill light beside the beam light. |
 | **Flare Light** | | |
 | Light Radius | 140 (48 to 480) | The flare light's radius in map units. |
 | Most Lit at Once | 3 (1 to 12) | At most this many lit flares give light at once; the oldest goes dark. |
-| Flicker Step (tics) | 4 (1 to 10) | Tics between flicker steps of the light's size and colour. |
+| Flicker Step | 4 (1 to 10) | Tics between flicker steps of the light's size and colour. |
 | **Hands** | | |
-| Strike Speed (m/s) | 1.4 (0.5 to 4) | Downward speed the flick must reach to strike a flare. |
+| Strike Speed | 1.4 (0.5 to 4) | Downward speed the flick must reach to strike a flare. |
 | Off Grip Keys | "443 436" | The off-hand grip's key codes. |
 | **Pocket** | | |
-| Forward (m) | 0.12 (-0.1 to 0.4) | The pocket's place forward of your chest. |
-| Toward Main Hand (m) | 0.15 (-0.4 to 0.4) | The pocket's place toward your main hand's side. |
-| Height (m) | -0.28 (-0.9 to 0.1) | The pocket's height under your eyes. |
-| Reach (m) | 0.11 (0.04 to 0.3) | How near the off hand must be to take or put back a flare. |
+| Forward | 0.12 (-0.1 to 0.4) | The pocket's place forward of your chest. |
+| Toward Main Hand | 0.15 (-0.4 to 0.4) | The pocket's place toward your main hand's side. |
+| Height | -0.28 (-0.9 to 0.1) | The pocket's height under your eyes. |
+| Reach | 0.11 (0.04 to 0.3) | How near the off hand must be to take or put back a flare. |
 | **Flashlight Clip** | | |
-| Forward (m) | 0.1 (-0.1 to 0.4) | The clip's place forward of your chest. |
-| Toward Off Hand (m) | 0.17 (-0.4 to 0.4) | The clip's place toward your off hand's side. |
-| Height (m) | -0.22 (-0.9 to 0.1) | The clip's height under your eyes. |
-| Reach (m) | 0.08 (0.04 to 0.3) | How near the off hand must be to take or put back the flashlight. |
+| Forward | 0.1 (-0.1 to 0.4) | The clip's place forward of your chest. |
+| Toward Off Hand | 0.17 (-0.4 to 0.4) | The clip's place toward your off hand's side. |
+| Height | -0.22 (-0.9 to 0.1) | The clip's height under your eyes. |
+| Reach | 0.08 (0.04 to 0.3) | How near the off hand must be to take or put back the flashlight. |
 | Debug Log | Off | Logs the lights and the hands to the console. |
 | Reset All | (button) | Puts every RSQ Flash and Flare setting back to its default. |
 

@@ -47,7 +47,7 @@ class RSQGN_Thrown : Actor
 	// slowest throw (a 2.2 m/s hand, Throw Speed; it leaves at twice that at Throw Strength 0.5) it is about 0.75 m out
 	// of the hand by then, so a gun fired from the other hand beside it, or the
 	// throwing hand's own swing, cannot set it off as it leaves.
-	const SHOT_R = 12.0;		// the largest reach (0.35 m); "Shot Reach (m)" (rsqgn_shot_r) can only tighten it
+	const SHOT_R = 12.0;		// the largest reach (0.35 m); "Shot Reach" (rsqgn_shot_r) can only tighten it
 	// the reach in map units: rsqgn_shot_r metres (0.10 to 0.35, owner 11-03 20:30: "let me tighten it some but I won't
 	// make it bigger") x vr_vunits_per_meter, never past SHOT_R
 	static double ShotR()

@@ -209,7 +209,7 @@ OptionMenu "RSQSC_Test"
 	// tip: What a new map keeps of the score: nothing, the total, the total and rewards, or everything.
 	Option "New Map Keeps", "rs_score_startmode", "RSQSC_Start"
 	// tip: The reward target's size against the map's monsters, in percent.
-	Slider "Target Size (%)", "rs_score_monsterscalar", 10, 200, 5, 0
+	Slider "Target Size", "rs_score_monsterscalar", 10, 200, 5, 0
 	// tip: The target counts at least this many monsters.
 	Slider "Fewest Monsters", "rs_score_monstermin", 0, 500, 10, 0
 	// tip: The target counts at most this many monsters.
@@ -217,9 +217,9 @@ OptionMenu "RSQSC_Test"
 	// tip: The target is rounded to this many points.
 	Slider "Round To", "rs_score_interval", 1000, 20000, 1000, 0
 	// tip: The percent of each ammo's maximum an ammo reward hands back.
-	Slider "Ammo Refill (%)", "rs_score_regenpercent", 0, 400, 10, 0
+	Slider "Ammo Refill", "rs_score_regenpercent", 0, 400, 10, 0
 	// tip: What a monster not on the map at its start (raised, spawned) pays, in percent.
-	Slider "Raised Monster Pay (%)", "rs_score_farmpercent", 0, 100, 5, 0
+	Slider "Raised Monster Pay", "rs_score_farmpercent", 0, 100, 5, 0
 	// tip: The Rank multiplier at Rank 100 (1 is off).
 	Slider "Top Rank Multiplier", "rs_score_rank_top", 1, 5, 0.1, 1
 	// tip: How many Score lives a new game starts with.
@@ -227,15 +227,15 @@ OptionMenu "RSQSC_Test"
 	StaticText " "
 	StaticText "Slow Motion", 1
 	// tip: The fewest seconds between two big-moment slow motions.
-	Slider "Cooldown (s)", "rs_score_slowmo_cooldown", 1, 30, 1, 0
+	Slider "Cooldown", "rs_score_slowmo_cooldown", 1, 30, 1, 0
 	// tip: A kill in slow motion pays this percent of its bonuses again.
-	Slider "Style Share (%)", "rs_score_slowstyle", 0, 200, 10, 0
+	Slider "Style Share", "rs_score_slowstyle", 0, 200, 10, 0
 	StaticText " "
 	StaticText "Head Shots", 1
 	// tip: Demons, cacos, pain elementals, lost souls and spiders get a head too (the top of the body).
 	Option "Heads on Demons", "rs_score_hs_headless", "OnOff"
 	// tip: Where an unknown monster's head starts, in percent of its height from the feet.
-	Slider "Unknown Head (%)", "rs_score_hs_unknown", 50, 98, 1, 0
+	Slider "Unknown Head", "rs_score_hs_unknown", 50, 98, 1, 0
 	StaticText " "
 	StaticText "Critical Hits", 1
 	// tip: The chance each player's crit shot starts with.
@@ -261,9 +261,9 @@ OptionMenu "RSQSC_Test"
 	// tip: The boosts never raise the crit chance past this.
 	Slider "Boost Cap", "rs_score_crit_boost_cap", 0.01, 1.00, 0.01, 2, "rs_score_crit_boost"
 	// tip: Losing this percent of your health within the window below puts the crit chance back to its start (0 is off).
-	Slider "Heavy Hit (%)", "rs_score_crit_boost_heavy", 0, 100, 5, 0, "rs_score_crit_boost"
+	Slider "Heavy Hit", "rs_score_crit_boost_heavy", 0, 100, 5, 0, "rs_score_crit_boost"
 	// tip: The seconds a heavy hit's damage is added up over.
-	Slider "Heavy Hit Window (s)", "rs_score_crit_boost_heavy_secs", 1, 10, 1, 0, "rs_score_crit_boost"
+	Slider "Heavy Hit Window", "rs_score_crit_boost_heavy_secs", 1, 10, 1, 0, "rs_score_crit_boost"
 	// tip: A short message when the crit chance reaches the cap or is put back.
 	Option "Boost Messages", "rs_score_crit_boost_toast", "OnOff", "rs_score_crit_boost"
 	StaticText " "

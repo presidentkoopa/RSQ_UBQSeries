@@ -147,11 +147,11 @@ OptionMenu "RSQMB_Test"
 	StaticText " "
 	StaticText "When It Comes", 1
 	// tip: Seconds after the meter fills that the Boss comes by itself (0: only when called).
-	Slider "Arrives By Itself (s)", "rsqmb_bf_auto", 0, 300, 10, 0
+	Slider "Arrives By Itself", "rsqmb_bf_auto", 0, 300, 10, 0
 	// tip: Never in a map's first this many seconds.
-	Slider "Map Start Wait (s)", "rsqmb_bf_first", 0, 300, 10, 0
+	Slider "Map Start Wait", "rsqmb_bf_first", 0, 300, 10, 0
 	// tip: Seconds after one Boss began before the next may come.
-	Slider "Cooldown (s)", "rsqmb_bf_cooldown", 0, 600, 10, 0
+	Slider "Cooldown", "rsqmb_bf_cooldown", 0, 600, 10, 0
 	// tip: The most Bosses a map.
 	Slider "Per Map Cap", "rsqmb_bf_cap1", 1, 10, 1, 0
 	// tip: The Boss waits while your health is under this.
@@ -169,7 +169,7 @@ OptionMenu "RSQMB_Test"
 	StaticText " "
 	StaticText "Landing", 1
 	// tip: Seconds of slow motion for a Classic landing (0: none).
-	Slider "Landing Slow Motion (s)", "rsqmb_bf_slow", 0, 5, 0.5, 1
+	Slider "Landing Slow Motion", "rsqmb_bf_slow", 0, 5, 0.5, 1
 	// tip: The landing's slow motion runs at the slowest speed, not Slow Depth.
 	Option "Landing At Slowest", "rsqmb_bf_slowest", "OnOff"
 	// tip: The world dims (DarkDoom Lite) through the landing.
@@ -181,27 +181,27 @@ OptionMenu "RSQMB_Test"
 	StaticText " "
 	StaticText "Arrival Around You", 1
 	// tip: Seconds of the stage turn (the landing's slow motion and dark).
-	Slider "Stage Turn (s)", "rsqmb_arr_stage", 0, 5, 0.5, 1
+	Slider "Stage Turn", "rsqmb_arr_stage", 0, 5, 0.5, 1
 	// tip: The thralls' ring round you, nearest (map units).
 	Slider "Thrall Ring Nearest", "rsqmb_arr_ring_min", 128, 1536, 32, 0
 	// tip: The thralls' ring round you, farthest (map units).
 	Slider "Thrall Ring Farthest", "rsqmb_arr_ring_max", 192, 2048, 32, 0
 	// tip: No thrall lands within this many degrees either side of where you face.
-	Slider "Clear in Front (deg)", "rsqmb_arr_front", 0, 150, 5, 0
+	Slider "Clear in Front", "rsqmb_arr_front", 0, 150, 5, 0
 	// tip: Seconds between one thrall's landing and the next, at least.
-	Slider "Thrall Gap Least (s)", "rsqmb_arr_step_min", 0.1, 3, 0.05, 2
+	Slider "Thrall Gap Least", "rsqmb_arr_step_min", 0.1, 3, 0.05, 2
 	// tip: Seconds between one thrall's landing and the next, at most.
-	Slider "Thrall Gap Most (s)", "rsqmb_arr_step_max", 0.1, 3, 0.05, 2
+	Slider "Thrall Gap Most", "rsqmb_arr_step_max", 0.1, 3, 0.05, 2
 	// tip: Seconds a thrall's landing spot is marked before it lands.
-	Slider "Spot Mark (s)", "rsqmb_arr_mark", 0.25, 2, 0.05, 2
+	Slider "Spot Mark", "rsqmb_arr_mark", 0.25, 2, 0.05, 2
 	// tip: Seconds the Boss stays invulnerable and still once it has landed.
-	Slider "Landing Invulnerable (s)", "rsqmb_arr_bossinv", 0, 5, 0.25, 2
+	Slider "Landing Invulnerable", "rsqmb_arr_bossinv", 0, 5, 0.25, 2
 	StaticText " "
 	StaticText "Fight", 1
 	// tip: Staying put too long in a fight sends the nearest thrall straight at you.
 	Option "Camping Pressure", "rsqmb_camp", "OnOff"
 	// tip: Seconds within the radius that count as camping.
-	Slider "Camping After (s)", "rsqmb_camp_secs", 2, 60, 1, 0
+	Slider "Camping After", "rsqmb_camp_secs", 2, 60, 1, 0
 	// tip: How far you may move and still be camping (map units).
 	Slider "Camping Radius", "rsqmb_camp_radius", 32, 1024, 16, 0
 	// tip: With Legion of Bones and RSQ Graveyards, a Boss calling in wakes the tombstones.
@@ -219,17 +219,17 @@ OptionMenu "RSQMB_Test"
 	// tip: The most distinct powers a Boss inherits.
 	Slider "Power Cap", "rsqmb_inherit_cap", 0, 12, 1, 0
 	// tip: Seconds a Boss is invulnerable after it loses a life.
-	Slider "Invulnerable (s)", "rsqmb_invuln", 0, 15, 0.5, 1
+	Slider "Invulnerable", "rsqmb_invuln", 0, 15, 0.5, 1
 	// tip: Boss fights send their awards to RSQ Score.
 	Option "Score Awards", "rsqmb_score", "OnOff"
 	// tip: A Boss's life lasts about Boss Life seconds of your own damage.
 	Option "Boss Life by Time", "rsqmb_boss_ttk_on", "OnOff"
 	// tip: Seconds of your own damage each Boss life is worth.
-	Slider "Boss Life (s)", "rsqmb_boss_ttk", 5, 120, 1, 0
+	Slider "Boss Life", "rsqmb_boss_ttk", 5, 120, 1, 0
 	// tip: Thralls' health multiplier at Rank 0.
-	Slider "Thrall Health (x)", "rsqmb_thrall_hp", 0.5, 5, 0.1, 1
+	Slider "Thrall Health", "rsqmb_thrall_hp", 0.5, 5, 0.1, 1
 	// tip: Thralls' health multiplier at Rank 100.
-	Slider "Top Thrall Health (x)", "rsqmb_thrall_hp_top", 0.5, 8, 0.1, 1
+	Slider "Top Thrall Health", "rsqmb_thrall_hp_top", 0.5, 8, 0.1, 1
 	// tip: A Boss steps up each life: a colour up, faster, fresh thralls.
 	Option "Boss Steps Up", "rsqmb_boss_actup", "OnOff"
 	// tip: The share of speed a Boss gains each life.
@@ -253,9 +253,9 @@ OptionMenu "RSQMB_Test"
 	// tip: The director holds a called fight while it is hot, brings it sooner when you coast, and gives a relax after.
 	Option "Director", "rsqmb_dir", "OnOff"
 	// tip: The most seconds the director holds a fight.
-	Slider "Director Hold (s)", "rsqmb_dir_hold", 0, 30, 1, 0, "rsqmb_dir"
+	Slider "Director Hold", "rsqmb_dir_hold", 0, 30, 1, 0, "rsqmb_dir"
 	// tip: Seconds of relax after a fight: no meter fill, monsters fire less from range.
-	Slider "Relax After (s)", "rsqmb_dir_relax", 0, 120, 5, 0, "rsqmb_dir"
+	Slider "Relax After", "rsqmb_dir_relax", 0, 120, 5, 0, "rsqmb_dir"
 	StaticText " "
 	StaticText "Big Attack", 1
 	// tip: The room glows red, with a red light on the Boss, while it winds up.
@@ -265,11 +265,11 @@ OptionMenu "RSQMB_Test"
 	// tip: CRITICAL! staggers the Boss's living thralls too, so they can be finished.
 	Option "Break Staggers Thralls", "rsqmb_break_thralls", "OnOff", "rsqmb_tell"
 	// tip: Seconds between wind-ups at the lowest Rank.
-	Slider "Windup Low Rank (s)", "rsqmb_tell_slow", 3, 60, 1, 0
+	Slider "Windup Low Rank", "rsqmb_tell_slow", 3, 60, 1, 0
 	// tip: Seconds between wind-ups at the top Rank.
-	Slider "Windup Top Rank (s)", "rsqmb_tell_fast", 3, 60, 1, 0
+	Slider "Windup Top Rank", "rsqmb_tell_fast", 3, 60, 1, 0
 	// tip: Seconds to break every weak point.
-	Slider "Windup Length (s)", "rsqmb_tell_windup", 1, 8, 0.5, 1
+	Slider "Windup Length", "rsqmb_tell_windup", 1, 8, 0.5, 1
 	// tip: Each later life winds up this much sooner.
 	Slider "Each Act Sooner", "rsqmb_tell_act_sooner", 0, 0.5, 0.05, 2
 	// tip: Each later life's attack is this much harder.
@@ -279,19 +279,19 @@ OptionMenu "RSQMB_Test"
 	// tip: The big attack's extra damage for each tier up.
 	Slider "Damage per Tier", "rsqmb_tell_dmg_tier", 0, 0.5, 0.01, 2
 	// tip: A Big Boss's big attack multiplier.
-	Slider "Big Boss Attack (x)", "rsqmb_tell_dmg_big", 0.5, 5, 0.1, 1
+	Slider "Big Boss Attack", "rsqmb_tell_dmg_big", 0.5, 5, 0.1, 1
 	// tip: A Boss's weak point's health.
 	Slider "Weak Point Health", "rsqmb_wp_hp", 10, 2000, 10, 0
 	// tip: A Big Boss's weak point's health.
 	Slider "Big Boss Point Health", "rsqmb_wp_hp_big", 10, 2000, 10, 0
 	// tip: Seconds a Boss staggers in CRITICAL!.
-	Slider "Break Length (s)", "rsqmb_break_secs", 0.5, 10, 0.5, 1
+	Slider "Break Length", "rsqmb_break_secs", 0.5, 10, 0.5, 1
 	// tip: The damage multiplier a Boss takes in CRITICAL!.
-	Slider "Break Damage (x)", "rsqmb_break_mult", 1, 10, 0.5, 1
+	Slider "Break Damage", "rsqmb_break_mult", 1, 10, 0.5, 1
 	// tip: Seconds a Big Boss staggers in CRITICAL!.
-	Slider "Big Boss Break (s)", "rsqmb_break_secs_big", 0.5, 10, 0.5, 1
+	Slider "Big Boss Break", "rsqmb_break_secs_big", 0.5, 10, 0.5, 1
 	// tip: The damage multiplier a Big Boss takes in CRITICAL!.
-	Slider "Big Boss Break (x)", "rsqmb_break_mult_big", 1, 10, 0.5, 1
+	Slider "Big Boss Break", "rsqmb_break_mult_big", 1, 10, 0.5, 1
 	// tip: Health dropped for each weak point broken in a fight with no thralls.
 	Slider "Point Drop Health", "rsqmb_wp_drop_health", 0, 100, 5, 0
 	// tip: Armour dropped for each weak point broken in a fight with no thralls.
@@ -303,9 +303,9 @@ OptionMenu "RSQMB_Test"
 	StaticText " "
 	StaticText "Boss Traits", 1
 	// tip: Seconds between a Summoner's casts.
-	Slider "Summon Every (s)", "rsqmb_trait_sum_secs", 3, 60, 1, 0, "rsqmb_traits"
+	Slider "Summon Every", "rsqmb_trait_sum_secs", 3, 60, 1, 0, "rsqmb_traits"
 	// tip: Seconds the rings show before the fodder lands.
-	Slider "Summon Cast (s)", "rsqmb_trait_sum_cast", 1, 5, 0.25, 2, "rsqmb_traits"
+	Slider "Summon Cast", "rsqmb_trait_sum_cast", 1, 5, 0.25, 2, "rsqmb_traits"
 	// tip: Fodder a cast, at least.
 	Slider "Summon Least", "rsqmb_trait_sum_min", 1, 8, 1, 0, "rsqmb_traits"
 	// tip: Fodder a cast, at most.
@@ -313,11 +313,11 @@ OptionMenu "RSQMB_Test"
 	// tip: The most of a Summoner's fodder alive at once.
 	Slider "Fodder Cap", "rsqmb_trait_sum_cap", 0, 24, 1, 0, "rsqmb_traits"
 	// tip: Percent of its life's health dealt during a cast that takes one ring away.
-	Slider "Cast Cut (%)", "rsqmb_trait_sum_cut", 1, 50, 1, 0, "rsqmb_traits"
+	Slider "Cast Cut", "rsqmb_trait_sum_cut", 1, 50, 1, 0, "rsqmb_traits"
 	// tip: Seconds between a Charger's charges.
-	Slider "Charge Every (s)", "rsqmb_trait_chg_secs", 3, 60, 1, 0, "rsqmb_traits"
+	Slider "Charge Every", "rsqmb_trait_chg_secs", 3, 60, 1, 0, "rsqmb_traits"
 	// tip: Seconds of the charge's wind-up.
-	Slider "Charge Windup (s)", "rsqmb_trait_chg_wind", 1, 4, 0.1, 1, "rsqmb_traits"
+	Slider "Charge Windup", "rsqmb_trait_chg_wind", 1, 4, 0.1, 1, "rsqmb_traits"
 	// tip: The rush's speed (map units a tic).
 	Slider "Charge Speed", "rsqmb_trait_chg_speed", 8, 64, 2, 0, "rsqmb_traits"
 	// tip: A charge hit's damage at the lowest tier.
@@ -325,23 +325,23 @@ OptionMenu "RSQMB_Test"
 	// tip: How far a charge hit knocks you back.
 	Slider "Charge Knockback", "rsqmb_trait_chg_push", 0, 60, 1, 0, "rsqmb_traits"
 	// tip: Seconds a Charger is stunned after a miss.
-	Slider "Charge Stun (s)", "rsqmb_trait_chg_stun", 0.5, 10, 0.5, 1, "rsqmb_traits"
+	Slider "Charge Stun", "rsqmb_trait_chg_stun", 0.5, 10, 0.5, 1, "rsqmb_traits"
 	// tip: The damage a stunned Charger takes (x).
-	Slider "Stun Damage (x)", "rsqmb_trait_chg_stun_mult", 1, 5, 0.1, 1, "rsqmb_traits"
+	Slider "Stun Damage", "rsqmb_trait_chg_stun_mult", 1, 5, 0.1, 1, "rsqmb_traits"
 	// tip: After a hit, the next charge's wait (x).
-	Slider "Charge Sooner (x)", "rsqmb_trait_chg_sooner", 0.1, 1, 0.05, 2, "rsqmb_traits"
+	Slider "Charge Sooner", "rsqmb_trait_chg_sooner", 0.1, 1, 0.05, 2, "rsqmb_traits"
 	// tip: Degrees either side of a Shielded Boss's facing that its shell blocks.
-	Slider "Shell Arc (deg)", "rsqmb_trait_shd_arc", 30, 180, 5, 0, "rsqmb_traits"
+	Slider "Shell Arc", "rsqmb_trait_shd_arc", 30, 180, 5, 0, "rsqmb_traits"
 	// tip: Points on the shell's rim.
 	Slider "Shell Points", "rsqmb_trait_shd_points", 1, 6, 1, 0, "rsqmb_traits"
 	// tip: Each shell point's health.
 	Slider "Shell Point Health", "rsqmb_trait_shd_wp_hp", 10, 1000, 10, 0, "rsqmb_traits"
 	// tip: Each split's size (x).
-	Slider "Split Size (x)", "rsqmb_trait_spl_scale", 0.3, 1, 0.05, 2, "rsqmb_traits"
+	Slider "Split Size", "rsqmb_trait_spl_scale", 0.3, 1, 0.05, 2, "rsqmb_traits"
 	// tip: A half's damage (x).
-	Slider "Split Damage (x)", "rsqmb_trait_spl_dmg", 0.1, 1, 0.05, 2, "rsqmb_traits"
+	Slider "Split Damage", "rsqmb_trait_spl_dmg", 0.1, 1, 0.05, 2, "rsqmb_traits"
 	// tip: SPLITTING! shows when this percent of its life is left (or a second of your damage).
-	Slider "Split Warning (%)", "rsqmb_trait_spl_warn", 1, 60, 1, 0, "rsqmb_traits"
+	Slider "Split Warning", "rsqmb_trait_spl_warn", 1, 60, 1, 0, "rsqmb_traits"
 	StaticText " "
 	StaticText "Finishers", 1
 	// tip: Punches, kicks and the headlock combo can finish.
@@ -365,9 +365,9 @@ OptionMenu "RSQMB_Test"
 	// tip: Score points for each VR finisher.
 	Slider "VR Finisher Score", "rsqmb_vrfin_score", 0, 2000, 25, 0
 	// tip: Seconds of slow motion for every finisher (0: none).
-	Slider "Finisher Slow (s)", "rsqmb_fin_slow", 0, 5, 0.25, 2
+	Slider "Finisher Slow", "rsqmb_fin_slow", 0, 5, 0.25, 2
 	// tip: Seconds of slow motion for a Boss finished in CRITICAL!.
-	Slider "Boss Finisher Slow (s)", "rsqmb_fin_slow_boss", 0, 5, 0.25, 2
+	Slider "Boss Finisher Slow", "rsqmb_fin_slow_boss", 0, 5, 0.25, 2
 	// tip: Health a finisher gives (a Boss's twice).
 	Slider "Finisher Health", "rsqmb_fin_health", 0, 200, 5, 0
 	// tip: Armour a finisher gives (a Boss's twice).
@@ -375,21 +375,21 @@ OptionMenu "RSQMB_Test"
 	// tip: Score points a finisher gives (a Boss's twice).
 	Slider "Finisher Score", "rsqmb_fin_score", 0, 5000, 50, 0
 	// tip: A blade blow counts within this many metres past the target's edge.
-	Slider "Blade Reach (m)", "rsqmb_fin_reach", 0.5, 10, 0.5, 1
+	Slider "Blade Reach", "rsqmb_fin_reach", 0.5, 10, 0.5, 1
 	// tip: A thrall staggers once when a blow takes it under this percent of its health (0: never).
-	Slider "Stagger Under (%)", "rsqmb_thrall_stagger_hp", 0, 90, 5, 0
+	Slider "Stagger Under", "rsqmb_thrall_stagger_hp", 0, 90, 5, 0
 	// tip: Seconds a thrall's stagger lasts.
-	Slider "Stagger Length (s)", "rsqmb_thrall_stagger_secs", 0, 10, 0.5, 1
+	Slider "Stagger Length", "rsqmb_thrall_stagger_secs", 0, 10, 0.5, 1
 	StaticText " "
 	StaticText "Big Boss", 1
 	// tip: Seconds of your own recent damage each Big Boss life is worth.
-	Slider "Big Boss Life (s)", "rsqmb_big_ttk", 30, 180, 5, 0
+	Slider "Big Boss Life", "rsqmb_big_ttk", 30, 180, 5, 0
 	// tip: Seconds a Big Boss is invulnerable after it loses a life.
-	Slider "Big Boss Act Change (s)", "rsqmb_big_actinv", 0, 10, 0.25, 2
+	Slider "Big Boss Act Change", "rsqmb_big_actinv", 0, 10, 0.25, 2
 	// tip: Your damage per second is measured over this many seconds of fighting.
-	Slider "Damage Measured Over (s)", "rsqmb_big_dpswin", 30, 900, 30, 0
+	Slider "Damage Measured Over", "rsqmb_big_dpswin", 30, 900, 30, 0
 	// tip: Under this many seconds measured, a life is the monster's spawn health.
-	Slider "Judge After (s)", "rsqmb_big_dpsmin", 1, 120, 1, 0
+	Slider "Judge After", "rsqmb_big_dpsmin", 1, 120, 1, 0
 	// tip: A Big Boss summons its own as it winds up.
 	Option "Big Boss Summons", "rsqmb_big_summons", "OnOff"
 	// tip: How many it summons (one more each later life).
@@ -399,13 +399,13 @@ OptionMenu "RSQMB_Test"
 	// tip: After EXPOSED! a Big Boss raises a guard shield while its summons attack.
 	Option "Big Boss Guard", "rsqmb_big_guard", "OnOff"
 	// tip: The guard drops after this many seconds at the latest.
-	Slider "Guard Most (s)", "rsqmb_big_guard_secs", 3, 120, 1, 0
+	Slider "Guard Most", "rsqmb_big_guard_secs", 3, 120, 1, 0
 	// tip: The Black Knight's lives are his bodies; each Big Boss life its own phase.
 	Option "Black Knight Bodies", "rsqmb_big_bodies", "OnOff"
 	// tip: The Big Boss arrival card before it drops in.
 	Option "Big Boss Arrival Card", "rsqmb_big_card", "OnOff"
 	// tip: How long the arrival card shows.
-	Slider "Arrival Card (s)", "rsqmb_big_card_secs", 1, 8, 0.1, 1
+	Slider "Arrival Card", "rsqmb_big_card_secs", 1, 8, 0.1, 1
 	// tip: Fills the Big Boss bar a quarter, as a Boss won (test).
 	Command "Fill Big Boss Bar", "netevent rsqmb_exfill -1"
 	// tip: Empties the Big Boss bar (test).
@@ -413,23 +413,23 @@ OptionMenu "RSQMB_Test"
 	StaticText " "
 	StaticText "Boss Kiosk", 1
 	// tip: Metres from the kiosk that it opens within.
-	Slider "Kiosk Range (m)", "rsqmb_kiosk_range", 1.0, 6.0, 0.5, 1
+	Slider "Kiosk Range", "rsqmb_kiosk_range", 1.0, 6.0, 0.5, 1
 	// tip: Seconds you stand still before it opens.
-	Slider "Kiosk Wait (s)", "rsqmb_kiosk_wait", 0.5, 5.0, 0.5, 1
+	Slider "Kiosk Wait", "rsqmb_kiosk_wait", 0.5, 5.0, 0.5, 1
 	// tip: How many different guns a kiosk offers, each with its own legendary effect (a Big Boss's five at 3).
 	Slider "Kiosk Choices", "rsqmb_kiosk_choices", 1, 3, 1, 0
 	// tip: The gold a Common offer costs.
-	Slider "Common Price (Gold)", "rsqmb_kiosk_price_common", 0, 2000, 10, 0
+	Slider "Common Price", "rsqmb_kiosk_price_common", 0, 2000, 10, 0
 	// tip: The gold an Uncommon offer costs.
-	Slider "Uncommon Price (Gold)", "rsqmb_kiosk_price_uncommon", 0, 3000, 10, 0
+	Slider "Uncommon Price", "rsqmb_kiosk_price_uncommon", 0, 3000, 10, 0
 	// tip: The gold a Rare offer costs.
-	Slider "Rare Price (Gold)", "rsqmb_kiosk_price_rare", 0, 5000, 10, 0
+	Slider "Rare Price", "rsqmb_kiosk_price_rare", 0, 5000, 10, 0
 	// tip: The gold an Epic offer costs.
-	Slider "Epic Price (Gold)", "rsqmb_kiosk_price_epic", 0, 8000, 10, 0
+	Slider "Epic Price", "rsqmb_kiosk_price_epic", 0, 8000, 10, 0
 	// tip: Repair: gold for each missing condition point over every gun you carry.
 	Slider "Repair Gold per Point", "rsqmb_kiosk_repair_per", 0, 10, 0.25, 2
 	// tip: Repair: the least a repair costs.
-	Slider "Repair Minimum (Gold)", "rsqmb_kiosk_repair_min", 0, 200, 5, 0
+	Slider "Repair Minimum", "rsqmb_kiosk_repair_min", 0, 200, 5, 0
 	StaticText " "
 	StaticText "Counts as Boss", 1
 	// tip: Kill Rewards treat it as a boss: the boss fountain, and it always drops.

@@ -49,8 +49,8 @@ QuestZDoom (vr_crouch_use_button on, the default; body.zs:258-267 documents this
 | Seated | `rsqtr_seated` (nosave bool) | on/off | main page (MENUDEF.txt:74) |
 | per place "Up", 13 sliders | `rsqtr_rN_u` | −1.2 to 0.2 m, step 0.01 | buried in Test and Debug > Holster Positions (MENUDEF.txt ~268-386) |
 | Move Holsters by Hand | `rsqtr_edit` | on/off | main page, Setup |
-| Torso Height (m) | `rsqtr_vest_u` −0.20 | −0.45 to 0 | Test and Debug (MENUDEF.txt:202); the torso model only |
-| Helmet Height (m) | `rsqtr_helmet_u` 0 | −0.15 to 0.15 | Test and Debug; mirror only |
+| Torso Height | `rsqtr_vest_u` −0.20 | −0.45 to 0 | Test and Debug (MENUDEF.txt:202); the torso model only |
+| Helmet Height | `rsqtr_helmet_u` 0 | −0.15 to 0.15 | Test and Debug; mirror only |
 
 There is **no single "raise or lower the whole rig" control**. To raise it you edit up to 13 "Up" sliders one by one. Editing any of them also has a side effect: a moved place is no longer "at its standing default", so it silently stops getting the seated defaults (`SeatedDefaults`, rig.zs:342-366, an exact-equality test).
 
@@ -65,7 +65,7 @@ There is **no single "raise or lower the whole rig" control**. To raise it you e
    - `RoomFloor`/`EyeUnits` (body.zs:300-313) already include vr_height_adjust and the button crouch, so the rig follows a crouch exactly as the hands do. With vr_crouch_use_button off, keep `viewz`, as ShieldSaw does.
    - Everything that hangs from `Head()` follows automatically: the mirror (mirror.zs:239/287/310), the ghost (ghost.zs:399), the helmet (`LiveHead`, vest.zs:85), the cigarette pocket and the recenter gesture (both through BodyPoint).
    - Re-check `HELMET_DROP` (vest.zs:25) and `rsqtr_vest_u` −0.20 in a mirror. Both were tuned against viewz, so the torso and helmet rise about 17 cm with the new anchor. That is probably right, because the torso was low too.
-2. **One global height offset.** Add `user float rsqtr_rig_u = 0.0;`, slider **"Rig Height (m)" from −0.30 to +0.30, step 0.01**, on the main page under Body next to Measure Height. Add it, unscaled, in `body.zs:340 At()`:
+2. **One global height offset.** Add `user float rsqtr_rig_u = 0.0;`, slider **"Rig Height" from −0.30 to +0.30, step 0.01**, on the main page under Body next to Measure Height. Add it, unscaled, in `body.zs:340 At()`:
    ```
    return h + NeckShift(pmo) + (fx * Upm(), fy * Upm(), (upMetres + rigU) * Upm() / Ps());
    ```
@@ -128,7 +128,7 @@ This runs every tic while the mirror is up, whenever the `SSQ_Prop` class exists
 ## Summary
 TacticalRig's code is careful, and I found no serious stuck-state or crash bugs. The owner's "sits too much below the shoulders" has a clear, verified cause. Standing, the rig hangs from `player.viewz` (the pawn's fixed 41-unit eye, 1.447 m; body.zs:255), while QuestZDoom places the hands from the real headset height plus vr_height_adjust. Every holster therefore sits (eye height − 1.447 m) low: 17 cm at the 1.62 m reference eye and about 30 cm for a tall player. Measure Height makes it worse, because it scales offsets downward from the same wrong anchor. Seated mode, the cigarette's mouth (cig.zs:270) and ShieldSaw's mount (HANDOFF.md:21) already use the real eyes. The fix:
 - Anchor at `RoomFloor + EyeUnits(kept standing eye)`, with a new `rsqtr_anchor` (default "Your Eyes", 0 keeps the old behaviour).
-- Add one global "Rig Height (m)" slider, `rsqtr_rig_u` −0.30..+0.30, default 0, applied in `RSQTR_Body.At`.
+- Add one global "Rig Height" slider, `rsqtr_rig_u` −0.30..+0.30, default 0, applied in `RSQTR_Body.At`.
 - Optionally add a "Rig Length" stretch for the lower places.
 - Add a cfgver migration that keeps hand-placed layouts on the old anchor.
 

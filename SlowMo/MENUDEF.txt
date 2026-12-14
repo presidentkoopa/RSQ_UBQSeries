@@ -84,9 +84,9 @@ OptionMenu "RSQSM_Test"
 	// tip: Stand down when another slow motion mod (Bullet Time X, RS_SlowMo) is loaded.
 	Option "Yield to Other Mods", "rsm_yield", "OnOff"
 	// tip: Seconds to slow down over.
-	Slider "Ease In (s)", "rsm_ramp_in", 0.0, 1.0, 0.05, 2
+	Slider "Ease In", "rsm_ramp_in", 0.0, 1.0, 0.05, 2
 	// tip: Seconds to come back to full speed over.
-	Slider "Ease Out (s)", "rsm_ramp_out", 0.0, 2.0, 0.05, 2
+	Slider "Ease Out", "rsm_ramp_out", 0.0, 2.0, 0.05, 2
 	// tip: Map units around a player that slow.
 	Slider "Range", "rsqsm_radius", 1000, 8000, 250, 0
 	// tip: How far slowed things' sounds drop in pitch.
@@ -96,7 +96,7 @@ OptionMenu "RSQSM_Test"
 	// tip: How much of the world's slowing you take with Slow Me Too: 1 as slow as the world, 0 none.
 	Slider "Slow Me Too Strength", "rsqsm_me_ratio", 0.0, 1.0, 0.1, 1
 	// tip: Seconds after an automatic slow motion before the next automatic one may start.
-	Slider "Auto Cooldown (s)", "rsqsm_auto_cooldown", 0, 60, 5, 0
+	Slider "Auto Cooldown", "rsqsm_auto_cooldown", 0, 60, 5, 0
 	StaticText " "
 	StaticText "Look", 1
 	// tip: Colours drain while time is slowed.
@@ -154,9 +154,9 @@ OptionMenu "RSQSM_Test"
 	// tip: Each training remote bolt you deflect, and the remote knocked down, slows the world.
 	Option "Training Remote", "rsqsm_trig_remote", "OnOff"
 	// tip: How close the wrists must come for the wrist cross, metres.
-	Slider "Wrist Gap (m)", "rsqsm_gesture_gap", 0.08, 0.30, 0.01, 2
+	Slider "Wrist Gap", "rsqsm_gesture_gap", 0.08, 0.30, 0.01, 2
 	// tip: Tics to hold the wrist cross.
-	Slider "Wrist Hold (tics)", "rsqsm_gesture_hold", 4, 35, 1, 0
+	Slider "Wrist Hold", "rsqsm_gesture_hold", 4, 35, 1, 0
 	StaticText " "
 	StaticText "Automatic Triggers", 1
 	// tip: A Boss's slow window, and a Boss landing.
@@ -194,17 +194,17 @@ OptionMenu "RSQSM_Test"
 	// tip: Any other mod's slow motion request.
 	Option "Other Mods", "rsqsm_auto_other", "OnOff"
 	// tip: A reload's slow motion with Fixed Time, in milliseconds.
-	Slider "Reload Time (ms)", "rsqsm_reload_ms", 300, 3000, 100, 0
+	Slider "Reload Time", "rsqsm_reload_ms", 300, 3000, 100, 0
 	// tip: How long a Close Call's slow motion holds, in milliseconds.
-	Slider "Close Call Time (ms)", "rsqsm_closecall_ms", 300, 2000, 100, 0
+	Slider "Close Call Time", "rsqsm_closecall_ms", 300, 2000, 100, 0
 	// tip: How long a blast's slow motion holds, in milliseconds.
-	Slider "Blast Time (ms)", "rsqsm_blast_ms", 300, 3000, 100, 0
+	Slider "Blast Time", "rsqsm_blast_ms", 300, 3000, 100, 0
 	// tip: The health line for Reload When set to Low Health.
 	Slider "Low Health At", "rsqsm_lowhp_at", 5, 75, 5, 0
 	StaticText " "
 	StaticText "Heavy Hits", 1
 	// tip: What one tic's damage must add up to, in percent of your max health.
-	Slider "Heavy Hit Size (%)", "rsqsm_heavy_pct", 10, 100, 5, 0, "rsqsm_trig_heavy"
+	Slider "Heavy Hit Size", "rsqsm_heavy_pct", 10, 100, 5, 0, "rsqsm_trig_heavy"
 	// tip: An Arch-Vile's flame attack counts as a heavy hit.
 	Option "Arch-Vile Blast", "rsqsm_heavy_vile", "OnOff", "rsqsm_trig_heavy"
 	// tip: A hit that throws you up counts as a heavy hit.
@@ -224,35 +224,35 @@ OptionMenu "RSQSM_Test"
 	// tip: LiveReverb's reverb is held off until you are DOWN.
 	Option "Reverb When Down", "rsqsm_down_reverb", "OnOff", "rsqsm_down"
 	// tip: The real seconds the DEATH IN clock starts at.
-	Slider "Clock (s)", "rsqsm_down_clock", 2, 30, 1, 0, "rsqsm_down"
+	Slider "Clock", "rsqsm_down_clock", 2, 30, 1, 0, "rsqsm_down"
 	// tip: Bought time pours in, but the clock still drains at least this fast.
 	Slider "Slowest Clock Drain", "rsqsm_down_drain", 0, 1, 0.05, 2, "rsqsm_down"
 	// tip: Seconds a whole humanoid, Imp or Pinky's worth of damage buys.
-	Slider "Time Small (s)", "rsqsm_down_t_small", 0, 10, 0.25, 2, "rsqsm_down"
+	Slider "Time Small", "rsqsm_down_t_small", 0, 10, 0.25, 2, "rsqsm_down"
 	// tip: Seconds a whole Lost Soul buys.
-	Slider "Time Lost Soul (s)", "rsqsm_down_t_soul", 0, 10, 0.25, 2, "rsqsm_down"
+	Slider "Time Lost Soul", "rsqsm_down_t_soul", 0, 10, 0.25, 2, "rsqsm_down"
 	// tip: Seconds a whole bigger monster buys.
-	Slider "Time Big (s)", "rsqsm_down_t_big", 0, 20, 0.25, 2, "rsqsm_down"
+	Slider "Time Big", "rsqsm_down_t_big", 0, 20, 0.25, 2, "rsqsm_down"
 	// tip: Seconds a whole Cyberdemon or Spider Mastermind buys.
-	Slider "Time Biggest (s)", "rsqsm_down_t_boss", 0, 30, 0.25, 2, "rsqsm_down"
+	Slider "Time Biggest", "rsqsm_down_t_boss", 0, 30, 0.25, 2, "rsqsm_down"
 	// tip: Seconds invulnerable after getting up from the clock's top step.
-	Slider "Invulnerable Top (s)", "rsqsm_down_inv_top", 0, 30, 0.5, 1, "rsqsm_down"
+	Slider "Invulnerable Top", "rsqsm_down_inv_top", 0, 30, 0.5, 1, "rsqsm_down"
 	// tip: Seconds invulnerable after getting up from the clock's middle step.
-	Slider "Invulnerable Middle (s)", "rsqsm_down_inv_mid", 0, 30, 0.5, 1, "rsqsm_down"
+	Slider "Invulnerable Middle", "rsqsm_down_inv_mid", 0, 30, 0.5, 1, "rsqsm_down"
 	// tip: Seconds invulnerable after getting up from the clock's bottom step.
-	Slider "Invulnerable Bottom (s)", "rsqsm_down_inv_low", 0, 30, 0.5, 1, "rsqsm_down"
+	Slider "Invulnerable Bottom", "rsqsm_down_inv_low", 0, 30, 0.5, 1, "rsqsm_down"
 	// tip: Seconds of slow motion after getting up from the clock's top step.
-	Slider "Slow After Top (s)", "rsqsm_down_slow_top", 0, 30, 0.5, 1, "rsqsm_down"
+	Slider "Slow After Top", "rsqsm_down_slow_top", 0, 30, 0.5, 1, "rsqsm_down"
 	// tip: Seconds of slow motion after getting up from the clock's middle step.
-	Slider "Slow After Middle (s)", "rsqsm_down_slow_mid", 0, 30, 0.5, 1, "rsqsm_down"
+	Slider "Slow After Middle", "rsqsm_down_slow_mid", 0, 30, 0.5, 1, "rsqsm_down"
 	// tip: Seconds of slow motion after getting up from the clock's bottom step.
-	Slider "Slow After Bottom (s)", "rsqsm_down_slow_low", 0, 30, 0.5, 1, "rsqsm_down"
+	Slider "Slow After Bottom", "rsqsm_down_slow_low", 0, 30, 0.5, 1, "rsqsm_down"
 	// tip: Armour percent you get up with from the top step when nothing is banked.
-	Slider "Armour Top (%)", "rsqsm_down_split_top", 0, 100, 1, 0, "rsqsm_down"
+	Slider "Armour Top", "rsqsm_down_split_top", 0, 100, 1, 0, "rsqsm_down"
 	// tip: Armour percent you get up with from the middle step when nothing is banked.
-	Slider "Armour Middle (%)", "rsqsm_down_split_mid", 0, 100, 1, 0, "rsqsm_down"
+	Slider "Armour Middle", "rsqsm_down_split_mid", 0, 100, 1, 0, "rsqsm_down"
 	// tip: Armour percent you get up with from the bottom step when nothing is banked.
-	Slider "Armour Bottom (%)", "rsqsm_down_split_low", 0, 100, 1, 0, "rsqsm_down"
+	Slider "Armour Bottom", "rsqsm_down_split_low", 0, 100, 1, 0, "rsqsm_down"
 	// tip: The bank pays armour up to this.
 	Slider "Bank Armour Cap", "rsqsm_down_bank_armor", 0, 500, 10, 0, "rsqsm_down"
 	// tip: The marker style pointing to a target off your view.
@@ -274,7 +274,7 @@ OptionMenu "RSQSM_Test"
 	// tip: The world goes grey (your view only) while you are DOWN.
 	Option "Grey World", "rsqsm_down_bw", "OnOff", "rsqsm_down"
 	// tip: How long the grey takes to come in and to go.
-	Slider "Fade (s)", "rsqsm_down_bw_fade", 0, 3, 0.25, 2, "rsqsm_down"
+	Slider "Fade", "rsqsm_down_bw_fade", 0, 3, 0.25, 2, "rsqsm_down"
 	// tip: How deep the fog colour lies over the grey.
 	Slider "Fog Tint Strength", "rsqsm_down_bw_red", 0, 1, 0.05, 2, "rsqsm_down"
 	// tip: The fog's colour while you are DOWN.
@@ -286,9 +286,9 @@ OptionMenu "RSQSM_Test"
 	StaticText " "
 	StaticText "Lean and Walkers", 1
 	// tip: How far the head must lean off its baseline, metres.
-	Slider "Lean Needed (m)", "rsqsm_lean_m", 0.02, 0.30, 0.01, 2
+	Slider "Lean Needed", "rsqsm_lean_m", 0.02, 0.30, 0.01, 2
 	// tip: The lean baseline follows the head over this long.
-	Slider "Lean Baseline (s)", "rsqsm_lean_secs", 0.5, 6.0, 0.25, 2
+	Slider "Lean Baseline", "rsqsm_lean_secs", 0.5, 6.0, 0.25, 2
 	// tip: Smooth Walkers' range in map units.
 	Slider "Smooth Range", "rsqsm_smooth_range", 256, 4096, 128, 0
 	// tip: Smooth Walkers moves the nearest this many walkers.
@@ -298,7 +298,7 @@ OptionMenu "RSQSM_Test"
 	// tip: Adrenaline needed to start slow motion.
 	Slider "To Start", "rsqsm_adr_min", 0, 100, 5, 0
 	// tip: A full meter lasts this many seconds.
-	Slider "Full Meter (s)", "rsqsm_adr_secs", 3, 30, 1, 0
+	Slider "Full Meter", "rsqsm_adr_secs", 3, 30, 1, 0
 	// tip: Adrenaline earned per kill.
 	Slider "Per Kill", "rsqsm_adr_kill", 0, 50, 1, 0
 	// tip: Adrenaline earned per near miss.

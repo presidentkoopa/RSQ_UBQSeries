@@ -54,7 +54,7 @@ Every fact below is read from code (LOB_v1.05.pk3, brutal22test6.pk3, Graveyard/
   - LOB `replaces DoomImpBall` everywhere.
   - Its decoration corpses (`DeadZombieMan`, etc.) never rise.
   - It has its own sounds (bone rattles, Balrog). Those exist only while LOB is loaded, so our mods can't use them.
-- Undead come from `A_SpawnItemEx`, so they were not on the map at the start. RSQ Score's "Raised Monster Pay (%)"
+- Undead come from `A_SpawnItemEx`, so they were not on the map at the start. RSQ Score's "Raised Monster Pay"
   already applies to them.
 
 **Graveyards (m8f, RSQ edition)**

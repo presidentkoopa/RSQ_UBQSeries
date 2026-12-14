@@ -26,7 +26,7 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | On the rig, with the Glossary open, set rs_score_glosstest to 1, 2, 3, 4, 5 or 6 in the console | Up, Down, Left, Right, Page Down or Page Up is pressed once, and the setting goes back to 0. With How To Play open the same, and 7 is Select | No menu row; not saved |
 | Kill a monster the level counts, a Lost Soul, or a monster that replaces a counted one | Base: its spawn health in points, to the player whose blow killed it. The points go on the total (Score: n) and on the reward bar |  |
 | Kill in a way a row below names | That row's bonus is added: a share of the base. All the bonuses of one kill together add at most 3 x base. Each shows on its own row under the bar for 35 tics, growing while it is still shown | Kill Bonus Cap (default 300); Bonus Time (default 35) |
-| Kill a monster that was not on the map by its first tic (raised, or spawned later) | Raised Monster Pay percent of its base: 100 by default, so the same as any kill | Raised Monster Pay (%) (default 100) |
+| Kill a monster that was not on the map by its first tic (raised, or spawned later) | Raised Monster Pay percent of its base: 100 by default, so the same as any kill | Raised Monster Pay (default 100) |
 | Let the level kill a monster with no blow of yours (a crusher, a floor) | Nothing |  |
 | Fill the reward bar | A Score life. The reward sound plays and the bar lights; 24 tics later the life sound plays and the faces pop. The bar's length is the map's average monster health x half its monster count (counted as 140 to 800), rounded to 10000 and never under it: on most maps a Score life every 10000 points | Reward: Life Only (default); Reward Bar: On (default) |
 | Start a new game | You hold 1 Score life | Starting Lives (default 1) |
@@ -34,15 +34,15 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Die anyway while holding lives (a telefrag, forced damage) | One life is lost; the others are kept |  |
 | Finish a map and start the next | The total and your Score lives are kept, the starting life of a new game included if you have not spent it. The reward bar starts empty | New Map Keeps: Plus Rewards (default) |
 | Walk over the gold life crate | 1 Score life, with the life sound and the faces' pop | Another mod must spawn it by name (RSQ Miniboss, when its Boss is beaten) |
-| Shoot a monster in the head: the bullet's puff or the missile lands at or above its kind's head height (a kind with no numbers: the top fifth) | More damage on that blow, from you: 30 more on zombie, sergeant, chaingunner, imp and SS kinds; the blow's damage again on baron, knight, arch-vile, revenant, mancubus and cyberdemon kinds; the larger of the two on any other | Head Shots: On (default); Heads on Demons: On (default); Unknown Head (%) (default 80) |
+| Shoot a monster in the head: the bullet's puff or the missile lands at or above its kind's head height (a kind with no numbers: the top fifth) | More damage on that blow, from you: 30 more on zombie, sergeant, chaingunner, imp and SS kinds; the blow's damage again on baron, knight, arch-vile, revenant, mancubus and cyberdemon kinds; the larger of the two on any other | Head Shots: On (default); Heads on Demons: On (default); Unknown Head (default 80) |
 | Fire a gun | Each shot has your crit chance to be a critical shot: 15 in 100 to start, raised by Crit Boost (the rows below). A critical projectile flies in Cyan. Where it lands: damage x2, the monster is held stunned for 50 tics and takes x2 from every other blow meanwhile, with the ZX Clash sound and a Blue Flash | Critical Hits: On (default); Crit Chance (default 0.15); Crit Colour (default Cyan); not while mk-crits or RandomCrits is loaded |
 | Punch, saw or kick (a melee hitscan) | No critical roll |  |
 | Kill again while your kill chain (Spree, below) is still running | **Crit Boost**: your crit chance rises by 1 in 100 for that kill, up to 40 in 100. The kill that starts a chain adds nothing | Crit Boost: On (default); Chain Kill Boost (default 0.01); Boost Cap (default 0.4) |
 | Shoot a monster in the head, and again with no body or leg hit between (the pellets of one blast count as one shot, a head if any of them was) | **Crit Boost**: your crit chance rises by 2 in 100 for every head shot of the row, the first included, up to 40 in 100 (four in a row from 15 in 100: 23 in 100). A body or leg hit ends the row; a shot that hits nothing does not. Explosions and melee blows are not counted | Crit Boost: On (default); Head Shot Boost (default 0.02); Boost Cap (default 0.4) |
-| Take half your maximum health in damage within 3 s (one hit or several), go DOWN (RSQ SlowMo), lose a Score life, or die | Your crit chance goes back to Crit Chance (default 0.15) and the head-shot row ends. Spending a life on LUCKY at the kiosk does not | Heavy Hit (%) (default 50; 0 turns it off); Heavy Hit Window (s) (default 3) |
+| Take half your maximum health in damage within 3 s (one hit or several), go DOWN (RSQ SlowMo), lose a Score life, or die | Your crit chance goes back to Crit Chance (default 0.15) and the head-shot row ends. Spending a life on LUCKY at the kiosk does not | Heavy Hit (default 50; 0 turns it off); Heavy Hit Window (default 3) |
 | Raise your crit chance to the cap, or have it put back | With RSQ VisualRewards, a short message low in the view: CRIT CHANCE MAX 40%, or CRIT CHANCE RESET to where it starts (15%, +1% a Monster Tier colour above Common) | Boost Messages: On (default) |
 | Finish a map with a raised crit chance | It is kept on the next map, as the score is; the head-shot row starts again |  |
-| Make a kill that its row calls a big moment | Score asks RSQ SlowMo for a short slow motion: 600 ms at 35 in 100 of full speed, no sooner than 6 s after the last one | Slow Motion: On (default); Cooldown (s) (default 6); RSQ SlowMo |
+| Make a kill that its row calls a big moment | Score asks RSQ SlowMo for a short slow motion: 600 ms at 35 in 100 of full speed, no sooner than 6 s after the last one | Slow Motion: On (default); Cooldown (default 6); RSQ SlowMo |
 | Look up at the top middle of your view | Score: and the total (Across 50, Down 13), the reward bar under it, one Doomguy face for each Score life (10 at most are drawn), and under the bar the bonus rows in three columns: Efficiency on the left, Style and Melee in the middle, Daring and Counterplay on the right | Show Score: On (default); Size (default 150) |
 | Open any menu, or the automap | The score line is not drawn while it is open |  |
 | Look just above the face at the bottom of your view | **The DMG readout**: DMG: and, in gold, the total damage multiplier of the gun in your hand: RSQ Miniboss's power (+10% a World Tier colour above the first, x1.5 more for the 10 s of a comeback after a REVENGE or a REVIVE) times that gun's own legendary colour bonus from BD22 VR Reloaded (none for a gun with no legendary). During a comeback the number pops and turns bright gold. Under it, CRIT: and your crit chance in percent, in cyan: bright at the Boost Cap, a red flash when the chance is put back. Numbers only, no bars. With another status bar it sits at the bottom middle. It hides with the score line | Damage Readout: On (default); Crit Readout: On (default); a mod that is not loaded adds nothing (x1.00) |
@@ -254,7 +254,7 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill a Black Boss, a White Boss or an EX with a pistol, a punch, a glove, a kick or the shove | **Tier Slayer** (Daring): +0.5 x base. A big moment | RSQ Monsters; Tier Slayer: On (default) |
 | Kill a monster of 400 spawn health or more, or make a big-moment kill | The world stops for a beat first: a pulse of 115 ms plus RSQ SlowMo's own ramp, at 5 in 100 of full speed, no more than once a second and not while the world is already slowed | Hit Stop: On (default Off); RSQ SlowMo |
 | In VR, look at your off hand | The total in small gold digits 5 cm above the off hand controller; hidden while a menu is open, and while RSQ Saber's training remote is out | Wrist Score: On (default Off); Show Score: On |
-| Fill the reward bar | 20 s of ammo coming back: in all, 40 in 100 of each ammo type's maximum. With Ammo First or Life First the two rewards take turns | Reward: Ammo Only, Ammo First or Life First (default Life Only); Ammo Refill (%) (default 40) |
+| Fill the reward bar | 20 s of ammo coming back: in all, 40 in 100 of each ammo type's maximum. With Ammo First or Life First the two rewards take turns | Reward: Ammo Only, Ammo First or Life First (default Life Only); Ammo Refill (default 40) |
 | Fill the reward bar | Nothing, and no bar is drawn | Reward: None (default Life Only) |
 | Finish a map and start the next | Nothing: the total, the reward bar and your Score lives all start again from nothing, the starting life included. Total: the total is kept, the lives are not. Everything: the total, the lives and the bar's fill are kept, the fill as the same share of the new map's bar | New Map Keeps: Nothing, Total or Everything (default Plus Rewards) |
 | Take a killing hit while you hold a life | The same revival without the fire | Revival Fire: Off (default On) |
@@ -503,20 +503,20 @@ Options > Radiant Silvergun Options > RSQ Score
 | Counterplay Cap | 0 (0 to 300) | The Counterplay family's ceiling, in percent; 0 is no cap. |
 | **Reward Target** | | |
 | New Map Keeps | Everything | What a new map keeps of the score: nothing, the total, the total and rewards, or everything. |
-| Target Size (%) | 50 (10 to 200) | The reward target's size against the map's monsters, in percent. |
+| Target Size | 50 (10 to 200) | The reward target's size against the map's monsters, in percent. |
 | Fewest Monsters | 140 (0 to 500) | The target counts at least this many monsters. |
 | Most Monsters | 800 (100 to 2000) | The target counts at most this many monsters. |
 | Round To | 10000 (1000 to 20000) | The target is rounded to this many points. |
-| Ammo Refill (%) | 40 (0 to 400) | The percent of each ammo's maximum an ammo reward hands back. |
-| Raised Monster Pay (%) | 100 (0 to 100) | What a monster not on the map at its start (raised, spawned) pays, in percent. |
+| Ammo Refill | 40 (0 to 400) | The percent of each ammo's maximum an ammo reward hands back. |
+| Raised Monster Pay | 100 (0 to 100) | What a monster not on the map at its start (raised, spawned) pays, in percent. |
 | Top Rank Multiplier | 2 (1 to 5) | The Rank multiplier at Rank 100 (1 is off). |
 | Starting Lives | 1 (0 to 9) | How many Score lives a new game starts with. |
 | **Slow Motion** | | |
-| Cooldown (s) | 6 (1 to 30) | The fewest seconds between two big-moment slow motions. |
-| Style Share (%) | 50 (0 to 200) | A kill in slow motion pays this percent of its bonuses again. |
+| Cooldown | 6 (1 to 30) | The fewest seconds between two big-moment slow motions. |
+| Style Share | 50 (0 to 200) | A kill in slow motion pays this percent of its bonuses again. |
 | **Head Shots** | | |
 | Heads on Demons | On | Demons, cacos, pain elementals, lost souls and spiders get a head too (the top of the body). |
-| Unknown Head (%) | 80 (50 to 98) | Where an unknown monster's head starts, in percent of its height from the feet. |
+| Unknown Head | 80 (50 to 98) | Where an unknown monster's head starts, in percent of its height from the feet. |
 | **Critical Hits** | | |
 | Crit Chance | 0.15 (0.01 to 1) | The chance each player's crit shot starts with. |
 | Crit per Color | 0.01 (0 to 0.05) | Added to the starting crit chance for every color the Monster Tier stands above Common (0.01: 24% at Red). |
@@ -529,8 +529,8 @@ Options > Radiant Silvergun Options > RSQ Score
 | Chain Kill Boost | 0.01 (0 to 0.1) | Each kill that keeps a kill chain going adds this much crit chance (0.01 is 1 in 100). |
 | Head Shot Boost | 0.02 (0 to 0.1) | Each head shot in a row, the first included, adds this much crit chance. A body shot ends the row. |
 | Boost Cap | 0.4 (0.01 to 1) | The boosts never raise the crit chance past this. |
-| Heavy Hit (%) | 50 (0 to 100) | Losing this percent of your health within the window below puts the crit chance back to its start (0 is off). |
-| Heavy Hit Window (s) | 3 (1 to 10) | The seconds a heavy hit's damage is added up over. |
+| Heavy Hit | 50 (0 to 100) | Losing this percent of your health within the window below puts the crit chance back to its start (0 is off). |
+| Heavy Hit Window | 3 (1 to 10) | The seconds a heavy hit's damage is added up over. |
 | Boost Messages | On | A short message when the crit chance reaches the cap or is put back. |
 | **Roster Tiers** | | |
 | Green Tier | On | The Green tier's roster bonus pays. |

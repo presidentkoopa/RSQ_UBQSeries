@@ -935,7 +935,7 @@ class RSQSM_Clock : EventHandler
 	// the bar empties evenly into the ease and reaches zero as the world reaches full speed.
 	//   a pulse (every mod, the burst, the named door)   its own ms (the burst: BurstMs, 4 s, Gun Bonsai VR's Longer 5/6/8 s)
 	//   the miniboss window                              it re-asks each second: its hold is the window's end
-	//   held on / a shootdodge in the air, Adrenaline on  the time the meter has left (adr x Full Meter (s), Longer, Cheaper):
+	//   held on / a shootdodge in the air, Adrenaline on  the time the meter has left (adr x Full Meter, Longer, Cheaper):
 	//                                                    it drains with the meter (nothing is earned meanwhile, 2026-11-25)
 	//   held on, Adrenaline off                          Slow Motion Length (rsqsm_length, real seconds, default 6)
 	//   a shootdodge alone, Adrenaline off               no set end (it ends on landing): the bar sits full until he lands
@@ -2060,7 +2060,7 @@ class RSQSM_Clock : EventHandler
 	// open) or plays its flick reload (RSQ_FlickReload); all found by state NAME on the weapon itself, nothing linked.
 	//   Reload Hands (rsqsm_reload_hand): 0 Either Hand, 1 Main Hand Only, 2 Off Hand Only, 3 Both Hands at Once (the second
 	//     hand starts while the first is still reloading).
-	//   Reload Length (rsqsm_reload_len): 0 Fixed Time (Reload Time (ms), as before); 1 Until the Reload Ends; 2 Until It
+	//   Reload Length (rsqsm_reload_len): 0 Fixed Time (Reload Time, as before); 1 Until the Reload Ends; 2 Until It
 	//     Ends, at Most the Fixed Time.
 	// A RELOAD ENDS when the hand's weapon is ready to fire again (its own A_WeaponReady: the engine's ready flag for that
 	// hand, which every state change clears) or back in its Ready sequence, and no longer reloading; or when that hand's

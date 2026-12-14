@@ -65,7 +65,7 @@ Options > Radiant Silvergun Options > RSQ Whip
 | Stiffness | 1 (0.25 to 4) | How stiff the thong bends. |
 | Damping | 1 (0 to 4) | How quickly the thong's bending settles. |
 | Air Drag | 1 (0 to 4) | Air drag on the thong. |
-| Hand Smoothing (tics) | 0.8 (0 to 2) | How many tics the handle trails the hand on a steady motion (0 raw). |
+| Hand Smoothing | 0.8 (0 to 2) | How many tics the handle trails the hand on a steady motion (0 raw). |
 | Debug Log | Off | Logs the two moves, every tic, or the cost to the console. |
 
 </details>

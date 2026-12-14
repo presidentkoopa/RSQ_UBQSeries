@@ -112,7 +112,7 @@ OptionMenu "RSQGD_Options"
 	Option "Reroll Colours", "rsqgd_reroll", "RSQGD_Reroll"
 	// rows greyed while they do nothing (GD14, 2026-11-16; menu.zs RSQGD_Cond)
 	// tip: How many minutes between new colours when Reroll Colours is Timed.
-	RSQGDCSlider "Reroll Every (min)", "rsqgd_reroll_min", 1, 30, 1, 0, "rsqgd_reroll!=4"
+	RSQGDCSlider "Reroll Minutes", "rsqgd_reroll_min", 1, 30, 1, 0, "rsqgd_reroll!=4"
 	// tip: New colours now, the same profile and look.
 	Command "Randomize Colours", "rsqgd_recolour"
 	StaticText " "
@@ -134,7 +134,7 @@ OptionMenu "RSQGD_Options"
 	// tip: While a miniboss lives, the map turns its colour and throbs.
 	Option "Boss Tint", "rsqgd_mb", "OnOff"
 	// tip: Every RSQ mod's lights become cheap fakes: a soft glow and a glow on the floor, no real light. Faster in big fights.
-	Option "Fake Lights (faster)", "rsqgd_fake_lights", "OnOff"
+	Option "Fake Lights", "rsqgd_fake_lights", "OnOff"
 	StaticText " "
 	// tip: Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log.
 	Submenu "Test and Debug", "RSQGD_Test"
@@ -227,11 +227,11 @@ OptionMenu "RSQGD_Test"
 	RSQGDCSlider "Ceiling Balance", "rsqgd_c_ceil_gain", 0, 2, 0.1, 1, "rsqgd_profile!=0"
 	// (Hue Drift turns at most 6 a minute whatever this says: nothing flashes, GD9)
 	// tip: Pulses per minute; Hue Drift turns at most 6 a minute.
-	RSQGDCSlider "Pulse Speed (/min)", "rsqgd_c_rate", 1, 90, 1, 0, "rsqgd_profile!=0|rsqgd_c_shape==0"
+	RSQGDCSlider "Pulses per Minute", "rsqgd_c_rate", 1, 90, 1, 0, "rsqgd_profile!=0|rsqgd_c_shape==0"
 	// tip: How deep the pulse goes.
 	RSQGDCSlider "Pulse Depth", "rsqgd_c_depth", 0, 1, 0.05, 2, "rsqgd_profile!=0|rsqgd_c_shape==0"
 	StaticText " "
-	StaticText "Darkness (DarkDoomZ)", 1
+	StaticText "DarkDoomZ Darkness", 1
 	// tip: Sets the darkness mode and level to the chosen profile's pairing.
 	RSQGDPairing "Pair Darkness to Profile"
 	// tip: Adjusts the initial light level.

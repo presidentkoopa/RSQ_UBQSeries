@@ -189,16 +189,16 @@ OptionMenu wr_Test
 	// tip: How much each card's rumble tick is shaped by the gun's weight.
 	Slider "Gun Weight Feel",           "wr_weight_feel",  0.0, 1.0, 0.1, 1
 	// tip: Ticks a pick must be held before it counts.
-	Slider "Hold to Pick (tics)",       "wr_hold_tics",    3, 35, 1, 0
+	Slider "Hold to Pick",       "wr_hold_tics",    3, 35, 1, 0
 	// tip: A second tap within this many tics closes the wheel and puts your last gun back (0 is off).
-	Slider "Double Tap (tics)",         "wr_doubletap",    0, 20, 1, 0
+	Slider "Double Tap",         "wr_doubletap",    0, 20, 1, 0
 	// tip: Turn more than this far away from the ring and it swings round ahead of you again (0 is never).
-	Slider "Ring Follows Past (deg)",   "wr_follow",       0, 120, 5, 0
+	Slider "Ring Follows Past",   "wr_follow",       0, 120, 5, 0
 	// tip: Tics the wheel stays up with nothing hovered before it folds away.
-	Slider "Folds After (tics)",        "wr_locktics",     35, 700, 35, 0
+	Slider "Folds After",        "wr_locktics",     35, 700, 35, 0
 	// Steps of 5 so the default (25 tics) sits on the scale.
 	// tip: Tics of warning before the wheel folds away (0 is no warning).
-	Slider "Fold Warning (tics)",       "wr_warn_tics",    0, 105, 5, 0
+	Slider "Fold Warning",       "wr_warn_tics",    0, 105, 5, 0
 	StaticText " "
 	StaticText "Look", 1
 	// tip: The ring's plates: its own Ermac style or the status bar's stone.
@@ -244,7 +244,7 @@ OptionMenu wr_Test
 	// tip: Point at a gun on the floor and the sheet shows it against what that hand holds.
 	Option "Point at a Gun",            "wr_inspect",      "OnOff"
 	// tip: Only a gun this close shows its card when you point at it.
-	Slider "Inspect Within (m)",        "wr_inspect_reach", 0.5, 10, 0.1, 1
+	Slider "Inspect Within",        "wr_inspect_reach", 0.5, 10, 0.1, 1
 	// tip: The inspect card shows the difference from your own gun.
 	Option "Compare With Yours",        "wr_inspect_delta", "OnOff"
 	StaticText " "
@@ -290,7 +290,7 @@ OptionMenu wr_Test
 	// tip: How far the other cards fade once one is hovered.
 	Slider "Others Fade To",            "wr_dim",          0.05, 1.0, 0.05, 2
 	// tip: Tics the cards take to grow out of your wrist.
-	Slider "Cards Grow In (tics)",      "wr_growtics",     0, 20, 1, 0
+	Slider "Cards Grow In",      "wr_growtics",     0, 20, 1, 0
 	// tip: Strength of the shadow behind each card.
 	Slider "Card Shadow",               "wr_shadow",       0.0, 1.0, 0.05, 2
 	// tip: How far the card shadow is offset.
@@ -306,15 +306,15 @@ OptionMenu wr_Test
 	// tip: How far the gun model stands off its card.
 	Slider "Model Stand Off",           "wr_model_lift",   0.0, 12.0, 0.5, 1
 	// tip: Tics a fan stays open after your hand strays off it.
-	Slider "Fan Close Grace (tics)",    "wr_subcards_grace", 0, 20, 1, 0
+	Slider "Fan Close Grace",    "wr_subcards_grace", 0, 20, 1, 0
 	// tip: Tics between each line of a constellation drawing in.
-	Slider "Star Line Stagger (tics)",  "wr_star_stagger", 0, 12, 1, 0
+	Slider "Star Line Stagger",  "wr_star_stagger", 0, 12, 1, 0
 	// tip: Peak brightness of the background stars.
 	Slider "Star Brightness",           "wr_stars_alpha",  0.0, 1.0, 0.05, 2
 	// tip: Size of the hover light.
 	Slider "Light Size",                "wr_light_size",   8.0, 160.0, 4.0, 0
 	// tip: Tics the hover light holds between cards.
-	Slider "Light Grace (tics)",        "wr_light_grace",  0, 12, 1, 0
+	Slider "Light Grace",        "wr_light_grace",  0, 12, 1, 0
 	// tip: Particles in the burst off a card you take (0 is off).
 	Slider "Sparks",                    "wr_sparks",       0.0, 80.0, 2.0, 0
 	// tip: Speed of the spark burst.
@@ -324,16 +324,16 @@ OptionMenu wr_Test
 	// tip: Strength of the cards' idle shimmer.
 	Slider "Idle Shimmer",              "wr_shimmer",      0.0, 1.0, 0.05, 2
 	// tip: Degrees the taken card spins as the ring folds away.
-	Slider "Taken Card Spin (deg)",     "wr_flip",        -720.0, 720.0, 30.0, 0
+	Slider "Taken Card Spin",     "wr_flip",        -720.0, 720.0, 30.0, 0
 	StaticText " "
 	StaticText "Data Sheet", 1
 	// Measured in card widths.
 	// tip: Size of the data sheet, in card widths.
 	Slider "Data Sheet Size",           "wr_sheet_scale",  0.5, 4.0, 0.05, 2
 	// tip: Tics you must point at a gun on the floor before its card shows.
-	Slider "Inspect Rest (tics)",       "wr_inspect_dwell", 0, 70, 2, 0
+	Slider "Inspect Rest",       "wr_inspect_dwell", 0, 70, 2, 0
 	// tip: Tics the wrist card pose must be held.
-	Slider "Wrist Card Hold (tics)",    "wr_watch_dwell",  2, 30, 1, 0
+	Slider "Wrist Card Hold",    "wr_watch_dwell",  2, 30, 1, 0
 	// tip: Size of the wrist card.
 	Slider "Wrist Card Size",           "wr_watch_scale",  0.5, 2.0, 0.1, 1
 	// tip: A palette added by another pk3, typed by its name.

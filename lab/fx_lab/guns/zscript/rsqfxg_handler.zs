@@ -54,7 +54,7 @@ class RSQFXG_Handler : EventHandler
 	Array<double> trLx, trLy, trLz, trAcc, trRip;
 	// RSQ Saber
 	Array<Actor> pings, sfxNew, beams;
-	Array<RSQFXG_FLSpray> flSpray;   // Force Lightning (new look): one spray per live bolt hop (rsqfxg_flightning.zs)
+	Array<RSQFXG_FLSpray> flSpray;   // New Force Lightning: one spray per live bolt hop (rsqfxg_flightning.zs)
 	Array<Actor> flTarget;           // the body each spray lands on, looked up every few tics
 	int clashTic;
 	double clashX, clashY, clashZ;

@@ -150,9 +150,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Meter Size | 1.5 (0.5 to 2.5) | The Boss meter's size. |
 | Effects | On | The original art: thrall links and markers, the fire ring and the bursts. |
 | **When It Comes** | | |
-| Arrives By Itself (s) | 60 (0 to 300) | Seconds after the meter fills that the Boss comes by itself (0: only when called). |
-| Map Start Wait (s) | 60 (0 to 300) | Never in a map's first this many seconds. |
-| Cooldown (s) | 90 (0 to 600) | Seconds after one Boss began before the next may come. |
+| Arrives By Itself | 60 (0 to 300) | Seconds after the meter fills that the Boss comes by itself (0: only when called). |
+| Map Start Wait | 60 (0 to 300) | Never in a map's first this many seconds. |
+| Cooldown | 90 (0 to 600) | Seconds after one Boss began before the next may come. |
 | Per Map Cap | 1 (1 to 10) | The most Bosses a map. |
 | Wait Under Health | 40 (0 to 100) | The Boss waits while your health is under this. |
 | Wait Over Monsters | 3 (0 to 20) | The Boss waits while more awake monsters than this are after you. |
@@ -161,23 +161,23 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Farthest Arrival | 1024 (256 to 4096) | The arrival spot is at most this far from you (map units). |
 | Exit Distance | 768 (0 to 2048) | The Boss waits while you are within this of an exit line. |
 | **Landing** | | |
-| Landing Slow Motion (s) | 3 (0 to 5) | Seconds of slow motion for a Classic landing (0: none). |
+| Landing Slow Motion | 3 (0 to 5) | Seconds of slow motion for a Classic landing (0: none). |
 | Landing At Slowest | On | The landing's slow motion runs at the slowest speed, not Slow Depth. |
 | Landing In The Dark | On | The world dims (DarkDoom Lite) through the landing. |
 | Slow Depth | -1 (0 to 90) | World speed of the landing's slow motion when Landing At Slowest is off. |
 | Boss Music | On | The Boss track plays over the fight. |
 | **Arrival Around You** | | |
-| Stage Turn (s) | 3 (0 to 5) | Seconds of the stage turn (the landing's slow motion and dark). |
+| Stage Turn | 3 (0 to 5) | Seconds of the stage turn (the landing's slow motion and dark). |
 | Thrall Ring Nearest | 400 (128 to 1536) | The thralls' ring round you, nearest (map units). |
 | Thrall Ring Farthest | 700 (192 to 2048) | The thralls' ring round you, farthest (map units). |
-| Clear in Front (deg) | 60 (0 to 150) | No thrall lands within this many degrees either side of where you face. |
-| Thrall Gap Least (s) | 0.5 (0.1 to 3) | Seconds between one thrall's landing and the next, at least. |
-| Thrall Gap Most (s) | 1 (0.1 to 3) | Seconds between one thrall's landing and the next, at most. |
-| Spot Mark (s) | 0.75 (0.25 to 2) | Seconds a thrall's landing spot is marked before it lands. |
-| Landing Invulnerable (s) | 1.5 (0 to 5) | Seconds the Boss stays invulnerable and still once it has landed. |
+| Clear in Front | 60 (0 to 150) | No thrall lands within this many degrees either side of where you face. |
+| Thrall Gap Least | 0.5 (0.1 to 3) | Seconds between one thrall's landing and the next, at least. |
+| Thrall Gap Most | 1 (0.1 to 3) | Seconds between one thrall's landing and the next, at most. |
+| Spot Mark | 0.75 (0.25 to 2) | Seconds a thrall's landing spot is marked before it lands. |
+| Landing Invulnerable | 1.5 (0 to 5) | Seconds the Boss stays invulnerable and still once it has landed. |
 | **Fight** | | |
 | Camping Pressure | On | Staying put too long in a fight sends the nearest thrall straight at you. |
-| Camping After (s) | 8 (2 to 60) | Seconds within the radius that count as camping. |
+| Camping After | 8 (2 to 60) | Seconds within the radius that count as camping. |
 | Camping Radius | 128 (32 to 1024) | How far you may move and still be camping (map units). |
 | Graves Rise | Off | With Legion of Bones and RSQ Graveyards, a Boss calling in wakes the tombstones. |
 | Graves Rise Chance | 30 (0 to 100) | How often a fight raises the dead from the graves near it. |
@@ -186,12 +186,12 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Legendary Thralls | On | With LegenDoom, every thrall is made legendary. |
 | Inherit Powers | On | The Boss inherits its thralls' powers. |
 | Power Cap | 5 (0 to 12) | The most distinct powers a Boss inherits. |
-| Invulnerable (s) | 5 (0 to 15) | Seconds a Boss is invulnerable after it loses a life. |
+| Invulnerable | 5 (0 to 15) | Seconds a Boss is invulnerable after it loses a life. |
 | Score Awards | On | Boss fights send their awards to RSQ Score. |
 | Boss Life by Time | On | A Boss's life lasts about Boss Life seconds of your own damage. |
-| Boss Life (s) | 20 (5 to 120) | Seconds of your own damage each Boss life is worth. |
-| Thrall Health (x) | 1.5 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
-| Top Thrall Health (x) | 2 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
+| Boss Life | 20 (5 to 120) | Seconds of your own damage each Boss life is worth. |
+| Thrall Health | 1.5 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
+| Top Thrall Health | 2 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
 | Boss Steps Up | On | A Boss steps up each life: a colour up, faster, fresh thralls. |
 | Each Life Faster By | 0.15 (0 to 1) | The share of speed a Boss gains each life. |
 | Fresh Thralls Each Life | 1 (0 to 6) | Fresh thralls a Boss brings each life. |
@@ -203,51 +203,51 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Rank Up per Life | 6 (0 to 24) | Rank gained for a Score life earned. |
 | Rank Down per Life | 3 (0 to 24) | Rank lost for a Score life lost. |
 | Director | On | The director holds a called fight while it is hot, brings it sooner when you coast, and gives a relax after. |
-| Director Hold (s) | 6 (0 to 30) | The most seconds the director holds a fight. |
-| Relax After (s) | 20 (0 to 120) | Seconds of relax after a fight: no meter fill, monsters fire less from range. |
+| Director Hold | 6 (0 to 30) | The most seconds the director holds a fight. |
+| Relax After | 20 (0 to 120) | Seconds of relax after a fight: no meter fill, monsters fire less from range. |
 | **Big Attack** | | |
 | Red Room | On | The room glows red, with a red light on the Boss, while it winds up. |
 | Boss Big Attack | By Kind | Which big attack a Boss uses: by its kind, or one for all. |
 | Break Staggers Thralls | On | CRITICAL! staggers the Boss's living thralls too, so they can be finished. |
-| Windup Low Rank (s) | 20 (3 to 60) | Seconds between wind-ups at the lowest Rank. |
-| Windup Top Rank (s) | 10 (3 to 60) | Seconds between wind-ups at the top Rank. |
-| Windup Length (s) | 3 (1 to 8) | Seconds to break every weak point. |
+| Windup Low Rank | 20 (3 to 60) | Seconds between wind-ups at the lowest Rank. |
+| Windup Top Rank | 10 (3 to 60) | Seconds between wind-ups at the top Rank. |
+| Windup Length | 3 (1 to 8) | Seconds to break every weak point. |
 | Each Act Sooner | 0.15 (0 to 0.5) | Each later life winds up this much sooner. |
 | Each Act Harder | 0.25 (0 to 2) | Each later life's attack is this much harder. |
 | Big Attack Damage | 15 (1 to 100) | One hit of a big attack at the lowest tier. |
 | Damage per Tier | 0.06 (0 to 0.5) | The big attack's extra damage for each tier up. |
-| Big Boss Attack (x) | 1.5 (0.5 to 5) | A Big Boss's big attack multiplier. |
+| Big Boss Attack | 1.5 (0.5 to 5) | A Big Boss's big attack multiplier. |
 | Weak Point Health | 40 (10 to 2000) | A Boss's weak point's health. |
 | Big Boss Point Health | 60 (10 to 2000) | A Big Boss's weak point's health. |
-| Break Length (s) | 3 (0.5 to 10) | Seconds a Boss staggers in CRITICAL!. |
-| Break Damage (x) | 2 (1 to 10) | The damage multiplier a Boss takes in CRITICAL!. |
-| Big Boss Break (s) | 4 (0.5 to 10) | Seconds a Big Boss staggers in CRITICAL!. |
-| Big Boss Break (x) | 3 (1 to 10) | The damage multiplier a Big Boss takes in CRITICAL!. |
+| Break Length | 3 (0.5 to 10) | Seconds a Boss staggers in CRITICAL!. |
+| Break Damage | 2 (1 to 10) | The damage multiplier a Boss takes in CRITICAL!. |
+| Big Boss Break | 4 (0.5 to 10) | Seconds a Big Boss staggers in CRITICAL!. |
+| Big Boss Break | 3 (1 to 10) | The damage multiplier a Big Boss takes in CRITICAL!. |
 | Point Drop Health | 10 (0 to 100) | Health dropped for each weak point broken in a fight with no thralls. |
 | Point Drop Armour | 10 (0 to 100) | Armour dropped for each weak point broken in a fight with no thralls. |
 | Break Drop Health | 40 (0 to 200) | Health dropped for a full CRITICAL! in a fight with no thralls. |
 | Break Drop Armour | 25 (0 to 200) | Armour dropped for a full CRITICAL! in a fight with no thralls. |
 | **Boss Traits** | | |
-| Summon Every (s) | 15 (3 to 60) | Seconds between a Summoner's casts. |
-| Summon Cast (s) | 1.5 (1 to 5) | Seconds the rings show before the fodder lands. |
+| Summon Every | 15 (3 to 60) | Seconds between a Summoner's casts. |
+| Summon Cast | 1.5 (1 to 5) | Seconds the rings show before the fodder lands. |
 | Summon Least | 2 (1 to 8) | Fodder a cast, at least. |
 | Summon Most | 3 (1 to 8) | Fodder a cast, at most. |
 | Fodder Cap | 6 (0 to 24) | The most of a Summoner's fodder alive at once. |
-| Cast Cut (%) | 10 (1 to 50) | Percent of its life's health dealt during a cast that takes one ring away. |
-| Charge Every (s) | 10 (3 to 60) | Seconds between a Charger's charges. |
-| Charge Windup (s) | 1.2 (1 to 4) | Seconds of the charge's wind-up. |
+| Cast Cut | 10 (1 to 50) | Percent of its life's health dealt during a cast that takes one ring away. |
+| Charge Every | 10 (3 to 60) | Seconds between a Charger's charges. |
+| Charge Windup | 1.2 (1 to 4) | Seconds of the charge's wind-up. |
 | Charge Speed | 26 (8 to 64) | The rush's speed (map units a tic). |
 | Charge Damage | 20 (0 to 100) | A charge hit's damage at the lowest tier. |
 | Charge Knockback | 20 (0 to 60) | How far a charge hit knocks you back. |
-| Charge Stun (s) | 2 (0.5 to 10) | Seconds a Charger is stunned after a miss. |
-| Stun Damage (x) | 1.5 (1 to 5) | The damage a stunned Charger takes (x). |
-| Charge Sooner (x) | 0.5 (0.1 to 1) | After a hit, the next charge's wait (x). |
-| Shell Arc (deg) | 90 (30 to 180) | Degrees either side of a Shielded Boss's facing that its shell blocks. |
+| Charge Stun | 2 (0.5 to 10) | Seconds a Charger is stunned after a miss. |
+| Stun Damage | 1.5 (1 to 5) | The damage a stunned Charger takes (x). |
+| Charge Sooner | 0.5 (0.1 to 1) | After a hit, the next charge's wait (x). |
+| Shell Arc | 90 (30 to 180) | Degrees either side of a Shielded Boss's facing that its shell blocks. |
 | Shell Points | 3 (1 to 6) | Points on the shell's rim. |
 | Shell Point Health | 120 (10 to 1000) | Each shell point's health. |
-| Split Size (x) | 0.7 (0.3 to 1) | Each split's size (x). |
-| Split Damage (x) | 0.75 (0.1 to 1) | A half's damage (x). |
-| Split Warning (%) | 15 (1 to 60) | SPLITTING! shows when this percent of its life is left (or a second of your damage). |
+| Split Size | 0.7 (0.3 to 1) | Each split's size (x). |
+| Split Damage | 0.75 (0.1 to 1) | A half's damage (x). |
+| Split Warning | 15 (1 to 60) | SPLITTING! shows when this percent of its life is left (or a second of your damage). |
 | **Finishers** | | |
 | Fists and Kicks | On | Punches, kicks and the headlock combo can finish. |
 | Saber | On | The saber can finish. |
@@ -259,39 +259,39 @@ Options > Radiant Silvergun Options > RSQ Boss
 | No BD22 Fatalities | On | BD22's fatality, stealth kill and execution scenes never start (the body is gibbed instead). |
 | Finisher Most Health | 1000 (100 to 10000) | Monsters over this spawn health are not finished. |
 | VR Finisher Score | 100 (0 to 2000) | Score points for each VR finisher. |
-| Finisher Slow (s) | 1 (0 to 5) | Seconds of slow motion for every finisher (0: none). |
-| Boss Finisher Slow (s) | 2 (0 to 5) | Seconds of slow motion for a Boss finished in CRITICAL!. |
+| Finisher Slow | 1 (0 to 5) | Seconds of slow motion for every finisher (0: none). |
+| Boss Finisher Slow | 2 (0 to 5) | Seconds of slow motion for a Boss finished in CRITICAL!. |
 | Finisher Health | 25 (0 to 200) | Health a finisher gives (a Boss's twice). |
 | Finisher Armour | 15 (0 to 200) | Armour a finisher gives (a Boss's twice). |
 | Finisher Score | 250 (0 to 5000) | Score points a finisher gives (a Boss's twice). |
-| Blade Reach (m) | 2.5 (0.5 to 10) | A blade blow counts within this many metres past the target's edge. |
-| Stagger Under (%) | 25 (0 to 90) | A thrall staggers once when a blow takes it under this percent of its health (0: never). |
-| Stagger Length (s) | 2 (0 to 10) | Seconds a thrall's stagger lasts. |
+| Blade Reach | 2.5 (0.5 to 10) | A blade blow counts within this many metres past the target's edge. |
+| Stagger Under | 25 (0 to 90) | A thrall staggers once when a blow takes it under this percent of its health (0: never). |
+| Stagger Length | 2 (0 to 10) | Seconds a thrall's stagger lasts. |
 | **Big Boss** | | |
-| Big Boss Life (s) | 60 (30 to 180) | Seconds of your own recent damage each Big Boss life is worth. |
-| Big Boss Act Change (s) | 2 (0 to 10) | Seconds a Big Boss is invulnerable after it loses a life. |
-| Damage Measured Over (s) | 180 (30 to 900) | Your damage per second is measured over this many seconds of fighting. |
-| Judge After (s) | 10 (1 to 120) | Under this many seconds measured, a life is the monster's spawn health. |
+| Big Boss Life | 60 (30 to 180) | Seconds of your own recent damage each Big Boss life is worth. |
+| Big Boss Act Change | 2 (0 to 10) | Seconds a Big Boss is invulnerable after it loses a life. |
+| Damage Measured Over | 180 (30 to 900) | Your damage per second is measured over this many seconds of fighting. |
+| Judge After | 10 (1 to 120) | Under this many seconds measured, a life is the monster's spawn health. |
 | Big Boss Summons | On | A Big Boss summons its own as it winds up. |
 | Summon Count | 2 (0 to 12) | How many it summons (one more each later life). |
 | Most Summons Alive | 6 (0 to 24) | Never more than this many of its summons alive. |
 | Big Boss Guard | On | After EXPOSED! a Big Boss raises a guard shield while its summons attack. |
-| Guard Most (s) | 20 (3 to 120) | The guard drops after this many seconds at the latest. |
+| Guard Most | 20 (3 to 120) | The guard drops after this many seconds at the latest. |
 | Black Knight Bodies | On | The Black Knight's lives are his bodies; each Big Boss life its own phase. |
 | Big Boss Arrival Card | On | The Big Boss arrival card before it drops in. |
-| Arrival Card (s) | 3.3 (1 to 8) | How long the arrival card shows. |
+| Arrival Card | 3.3 (1 to 8) | How long the arrival card shows. |
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
 | **Boss Kiosk** | | |
-| Kiosk Range (m) | 3 (1 to 6) | Metres from the kiosk that it opens within. |
-| Kiosk Wait (s) | 2 (0.5 to 5) | Seconds you stand still before it opens. |
+| Kiosk Range | 3 (1 to 6) | Metres from the kiosk that it opens within. |
+| Kiosk Wait | 2 (0.5 to 5) | Seconds you stand still before it opens. |
 | Kiosk Choices | 3 (1 to 3) | How many different guns a kiosk offers, each with its own legendary effect (a Big Boss's five at 3). |
-| Common Price (Gold) | 150 (0 to 2000) | The gold a Common offer costs. |
-| Uncommon Price (Gold) | 250 (0 to 3000) | The gold an Uncommon offer costs. |
-| Rare Price (Gold) | 500 (0 to 5000) | The gold a Rare offer costs. |
-| Epic Price (Gold) | 900 (0 to 8000) | The gold an Epic offer costs. |
+| Common Price | 150 (0 to 2000) | The gold a Common offer costs. |
+| Uncommon Price | 250 (0 to 3000) | The gold an Uncommon offer costs. |
+| Rare Price | 500 (0 to 5000) | The gold a Rare offer costs. |
+| Epic Price | 900 (0 to 8000) | The gold an Epic offer costs. |
 | Repair Gold per Point | 1 (0 to 10) | Repair: gold for each missing condition point over every gun you carry. |
-| Repair Minimum (Gold) | 10 (0 to 200) | Repair: the least a repair costs. |
+| Repair Minimum | 10 (0 to 200) | Repair: the least a repair costs. |
 | **Counts as Boss** | | |
 | Boss Kill Rewards | On | Kill Rewards treat it as a boss: the boss fountain, and it always drops. |
 | Legendary Boss Health | On | Made legendary, it gets the higher of LegenDoom's boss and normal legendary health. |

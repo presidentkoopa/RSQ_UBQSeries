@@ -798,10 +798,10 @@ OptionMenu "RSR_Debug"
 	Slider "Two-Hand Spread", "sv_rsq_twohand_spread", 0.0, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Grenades", 1
-	Slider "Mouth Reach (m)", "rsvpb_gn_mouth_r", 0.05, 0.30, 0.01, 2
-	Slider "Teeth Rearm (m)", "rsvpb_gn_face_far", 0.30, 1.50, 0.01, 2
-	Slider "Teeth Hold (tics)", "rsvpb_gn_face_hold", 2, 40, 1, 0
-	Slider "Shot Reach (m)", "rsvpb_gn_shot_r", 0.10, 0.35, 0.01, 2
+	Slider "Mouth Reach", "rsvpb_gn_mouth_r", 0.05, 0.30, 0.01, 2
+	Slider "Teeth Rearm", "rsvpb_gn_face_far", 0.30, 1.50, 0.01, 2
+	Slider "Teeth Hold", "rsvpb_gn_face_hold", 2, 40, 1, 0
+	Slider "Shot Reach", "rsvpb_gn_shot_r", 0.10, 0.35, 0.01, 2
 	Slider "Slow Motion Speed", "rsvpb_gn_slowmo_speed", 0.0, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Casings", 1

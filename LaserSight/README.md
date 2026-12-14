@@ -104,11 +104,11 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Glow Intensity | 1 (0.1 to 4) | How strong the dot's glow is. |
 | Trace Range | 2048 (256 to 8192) | How far the laser looks, in map units. |
 | Dot Range Limit | 0 (0 to 8192) | No dot beyond this distance; 0 is as far as the trace range. |
-| Dot Lead (tics) | 1 (0 to 2) | How many tics ahead of the hand the dot is drawn. |
+| Dot Lead | 1 (0 to 2) | How many tics ahead of the hand the dot is drawn. |
 | **When It Shows** | | |
 | Show on Melee | Off | Shows the dot (no beam) on a fist, chainsaw, saber or shield too; an empty hand shows nothing. |
 | Only When Ready | On | Hides the laser while switching or reloading. |
-| Aim Down Off (deg) | 55 (0 to 90) | Turns the laser off while the gun points down past this many degrees; 0 never. |
+| Aim Down Off | 55 (0 to 90) | Turns the laser off while the gun points down past this many degrees; 0 never. |
 | Follow BD Shots | On | The dot follows Brutal Doom's shots, down the gun's bore. |
 | **Targets** | | |
 | Color on Target | Off | The dot and the beam turn the target color on a hostile. |

@@ -5,7 +5,7 @@ Every dynamic light the RSQ series and BD22 VR Reloaded make, per mod, ranked by
 it is re-attached or moves: a moving or re-sized light re-links every surface it touches that tic). Brutal Doom's own
 GLDEFS lights are not ours and are not listed.
 
-"Fake" = what RSQ Glow In The Dark's **Fake Lights (faster)** (`rsqgd_fake_lights`, default Off) does with it: no light;
+"Fake" = what RSQ Glow In The Dark's **Fake Lights** (`rsqgd_fake_lights`, default Off) does with it: no light;
 an additive full-bright halo in the light's colour sized to its radius, plus a flat glow circle on the floor under a light
 near the floor; flicker and pulse carried by alpha (tools/core/fakelight_template.zs, stamped per mod by
 tools/core/stamp.py; each mod asks GITD's `RSQGD_Service` "lights.fake" by name). Off: every light below is made exactly

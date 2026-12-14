@@ -23,13 +23,13 @@ OptionMenu "RSQFXG_Options"
 	// tip: While time is slowed, shots leave smoke, air ripples and tracers you can watch fly.
 	Option "Slow-Mo Trails", "rsqfxg_slowmo", "OnOff", "rsqfxg_on"
 	StaticText " "
-	StaticText "RSQ Saber Extras (off by default)", 1
+	StaticText "RSQ Saber Extras", 1
 	// tip: Extra sparks and a white star on top of the saber's own clash effects (which stay as they are); extra arcs on Force Lightning.
 	Option "Extra Saber Sparks", "rsqfxg_saber", "OnOff"
 	// tip: A spray of forking violet bolts from your fingers to the target, crawling over it; adds to the saber's own lightning, which stays as it is.
-	Option "Force Lightning (new look)", "rsqfxg_flightning", "OnOff"
+	Option "New Force Lightning", "rsqfxg_flightning", "OnOff"
 	StaticText " "
-	StaticText "Engine (restart the game to apply)", 1
+	StaticText "Engine: Restart to Apply", 1
 	// tip: The engine's own switch for every material shader (Overheat and Gold use one).
 	Option "Material Shaders", "gl_customshader", "OnOff"
 }

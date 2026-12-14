@@ -120,15 +120,15 @@ OptionMenu "RSQML_Test"
 	// tip: Damage of a punch at full speed is double this.
 	Slider "Punch Damage", "rsqml_punch_damage", 2, 40, 1, 0
 	// tip: The slowest swing that counts as a punch.
-	Slider "Min Speed (m/s)", "rsqml_punch_min_speed", 0.5, 5.0, 0.25, 2
+	Slider "Min Speed", "rsqml_punch_min_speed", 0.5, 5.0, 0.25, 2
 	// tip: The swing speed that gives a punch its full power.
-	Slider "Full Speed (m/s)", "rsqml_punch_full_speed", 3.0, 12.0, 0.5, 1
+	Slider "Full Speed", "rsqml_punch_full_speed", 3.0, 12.0, 0.5, 1
 	// tip: Tics before the same hand may punch again.
-	Slider "Rehit Wait (tics)", "rsqml_punch_rehit", 1, 20, 1, 0
+	Slider "Rehit Wait", "rsqml_punch_rehit", 1, 20, 1, 0
 	// tip: How much of a swing must go upward to count as an uppercut.
 	Slider "Uppercut Rise", "rsqml_punch_uppercut_rise", 0.1, 0.95, 0.05, 2
 	// tip: No launch sends a monster higher than this (0 is no cap).
-	Slider "Lift Cap (m)", "rsqml_punch_lift_cap", 0.0, 10.0, 0.5, 1
+	Slider "Lift Cap", "rsqml_punch_lift_cap", 0.0, 10.0, 0.5, 1
 	// tip: Extra punch reach past the glove, in map units.
 	Slider "Extra Reach", "rsqml_punch_pad", 0, 16, 1, 0
 	StaticText " "
@@ -142,17 +142,17 @@ OptionMenu "RSQML_Test"
 	// tip: A shotgun kill in the shove's slow motion bursts the monster into blood mist.
 	Option "Blood Mist", "rsqml_fear_mist", "OnOff"
 	// tip: The speed a shove must average to hit.
-	Slider "Shove Speed (m/s)", "rsqml_shove_mps", 1.0, 8.0, 0.1, 1
+	Slider "Shove Speed", "rsqml_shove_mps", 1.0, 8.0, 0.1, 1
 	// tip: How long the shove's slow motion lasts.
-	Slider "Slow Mo Length (ms)", "rsqml_shove_slowmo_ms", 100, 2000, 50, 0
+	Slider "Slow Mo Length", "rsqml_shove_slowmo_ms", 100, 2000, 50, 0
 	// tip: Scales the swing both the pistol whip and the butt strike need.
 	Slider "Club Swing Strength", "rsqml_club_swing", 0.2, 3.0, 0.1, 1
 	// tip: The speed at the stock a butt strike needs.
-	Slider "Butt Strike Speed (m/s)", "rsqml_butt_speed", 1.0, 6.0, 0.1, 1
+	Slider "Butt Strike Speed", "rsqml_butt_speed", 1.0, 6.0, 0.1, 1
 	// tip: How much of the stock's speed must point forward.
 	Slider "Butt Forward Share", "rsqml_butt_fwd", 0.0, 1.0, 0.05, 2
 	// tip: The speed at the muzzle a pistol whip needs.
-	Slider "Whip Speed (m/s)", "rsqml_whip_speed", 2.0, 10.0, 0.5, 1
+	Slider "Whip Speed", "rsqml_whip_speed", 2.0, 10.0, 0.5, 1
 	// tip: How much of the muzzle's speed must point down for a whip.
 	Slider "Whip Down Share", "rsqml_whip_down", 0.0, 0.9, 0.05, 2
 	StaticText " "
@@ -162,13 +162,13 @@ OptionMenu "RSQML_Test"
 	// tip: A held monster that is punched bleeds more with each blow.
 	Option "Extra Blood", "rsqml_headlock_blood", "OnOff"
 	// tip: How far from your palm a monster's body may be to grab it.
-	Slider "Reach (m)", "rsqml_headlock_reach", 0.1, 0.6, 0.05, 2
+	Slider "Reach", "rsqml_headlock_reach", 0.1, 0.6, 0.05, 2
 	// tip: The heaviest monster you can hold (imp 100, demon 400, baron 1000).
 	Slider "Heaviest", "rsqml_headlock_mass", 50, 1000, 50, 0
 	// tip: How long a monster stays held before it breaks free.
-	Slider "Hold Time (s)", "rsqml_headlock_secs", 1, 10, 0.5, 1
+	Slider "Hold Time", "rsqml_headlock_secs", 1, 10, 0.5, 1
 	// tip: A thrown monster counts as this share of its weight.
-	Slider "Throw Weight (%)", "rsqml_headlock_weight", 10, 100, 5, 0
+	Slider "Throw Weight", "rsqml_headlock_weight", 10, 100, 5, 0
 	// tip: The off grip's key codes, as Distance Grab and the Tactical Rig read them.
 	TextField "Off Grip Keys", "rsqml_keys_off"
 	StaticText " "
@@ -187,7 +187,7 @@ OptionMenu "RSQML_Test"
 	// tip: Door travel per unit of hand travel.
 	Slider "Door Lift Gain", "rsqml_door_gain", 1.0, 5.0, 0.25, 2
 	// tip: Hand lift that brings any door to its commit point.
-	Slider "Door Reach (m)", "rsqml_door_reach", 0.08, 0.60, 0.02, 2
+	Slider "Door Reach", "rsqml_door_reach", 0.08, 0.60, 0.02, 2
 	// tip: The main grip's key codes, as Distance Grab reads them.
 	TextField "Main Grip Keys", "rsqml_keys_main"
 	StaticText " "

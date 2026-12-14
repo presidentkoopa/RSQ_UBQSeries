@@ -526,7 +526,7 @@ class RSQLS_Sight : EventHandler
 		// of the hand (a switch, a holster), draws no laser. 0 = always on.
 		double lower = RSQLS_Hand.Num("rsqls_lower_deg", p, 55.0);
 		if (lower > 0 && p.mo && RSQLS_Hand.Pitch(p.mo, h) < -lower) return false;
-		// a switch hides it whatever that row says (check 11-16 LS8: the row is "Aim Down Off (deg)"; at 0 the dot
+		// a switch hides it whatever that row says (check 11-16 LS8: the row is "Aim Down Off"; at 0 the dot
 		// stayed through a switch while the beam hid)
 		if (h == 0 && p.PendingWeapon != WP_NOCHANGE) return false;
 		if (RSQLS_Hand.Flag("rsqls_ready_only", p, false))

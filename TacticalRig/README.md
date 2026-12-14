@@ -107,7 +107,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Seated | Off | You play sitting down: the rig hangs from your seated eye height. |
 | Measure Height | (button) | Measures your eye height so the holsters fit your body. |
 | Rig Anchor | Your Eyes | What the standing rig hangs from: your eyes (the default), your measured height, or the game's fixed view height (the old way). |
-| Rig Height (m) | 0 (-0.3 to 0.3) | Raises or lowers the whole rig, every holster and the torso together. |
+| Rig Height | 0 (-0.3 to 0.3) | Raises or lowers the whole rig, every holster and the torso together. |
 | Rig Length | 1 (0.8 to 1.2) | Stretches the rig below the chest: the hips and belt go lower or higher while the shoulders stay. |
 | Torso | On | Wear a torso that the holsters sit on. |
 | Torso Style | Doom Marine | Which torso you wear. |
@@ -145,9 +145,9 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Stored Gun Size | 1 (0.25 to 3) | Size of the guns shown in your holsters. |
 | Ammo Light | On | A full holster shows its gun's ammo as green, yellow or red. |
 | Ammo Count | Off | A full holster shows its gun's rounds as a small number. |
-| Gun Length (m) | 0.25 (0.1 to 0.6) | Length every stored gun is drawn at. |
-| Back Gun Length (m) | 0.7 (0.3 to 1.2) | Length of a gun stored over your shoulders on your back. |
-| Gun Turn (deg) | 0 (-180 to 180) | Turns every stored gun, for a pack whose models face another way. |
+| Gun Length | 0.25 (0.1 to 0.6) | Length every stored gun is drawn at. |
+| Back Gun Length | 0.7 (0.3 to 1.2) | Length of a gun stored over your shoulders on your back. |
+| Gun Turn | 0 (-180 to 180) | Turns every stored gun, for a pack whose models face another way. |
 | Flip These Guns | (blank) | Weapon class names shown turned round. |
 | **Body** | | |
 | Helmet | On | A helmet on your head with the marine torso, seen only in mirrors. |
@@ -160,24 +160,24 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Recenter by Hands | On | Both hands held to your chest turn the torso to where your head faces. |
 | Recenter Torso | (key) | A key that turns the torso to where your head faces. |
 | Mirror Shows | Both | What the mirror shows: your front, your back or both. |
-| Body Turn Angle (deg) | 30 (10 to 90) | A head turned further than this takes the body round with it. |
-| Body Turn Delay (s) | 0.5 (0 to 3) | How long to wait before the body turns (0 is at once). |
-| Ignore Looking Down (deg) | 25 (0 to 80) | Looking further down than this never turns the torso. |
-| Mirror Distance (m) | 1 (0.5 to 2.5) | How far from your eyes the mirror stands. |
+| Body Turn Angle | 30 (10 to 90) | A head turned further than this takes the body round with it. |
+| Body Turn Delay | 0.5 (0 to 3) | How long to wait before the body turns (0 is at once). |
+| Ignore Looking Down | 25 (0 to 80) | Looking further down than this never turns the torso. |
+| Mirror Distance | 1 (0.5 to 2.5) | How far from your eyes the mirror stands. |
 | **Hands** | | |
-| Press Delay (tics) | 3 (0 to 10) | Tics a hand must be in a holster before a press counts. |
+| Press Delay | 3 (0 to 10) | Tics a hand must be in a holster before a press counts. |
 | Main Grip Keys | "446" | Key codes that are the main grip. |
 | Off Grip Keys | "443 436" | Key codes that are the off grip. |
 | Empty Hand Weapon | (blank) | The weapon an empty hand holds (blank is the fist). |
 | **Torso Fit** | | |
-| Torso Height (m) | -0.05 (-0.45 to 0) | How far below your eyes the torso's collar sits. |
-| Torso Forward (m) | -0.05 (-0.2 to 0.15) | How far forward of your eyes the torso sits. |
+| Torso Height | -0.05 (-0.45 to 0) | How far below your eyes the torso's collar sits. |
+| Torso Forward | -0.05 (-0.2 to 0.15) | How far forward of your eyes the torso sits. |
 | Torso Size | 0.8 (0.6 to 1.5) | Size of the torso. |
-| Helmet Height (m) | 0 (-0.15 to 0.15) | Raises or lowers the helmet from where it rests. |
-| Low Health Glow (%) | 35 (0 to 100) | Health under which the torso breathes red. |
+| Helmet Height | 0 (-0.15 to 0.15) | Raises or lowers the helmet from where it rests. |
+| Low Health Glow | 35 (0 to 100) | Health under which the torso breathes red. |
 | **Cigarettes** | | |
 | Smoke Slows Time | On | Slow motion starts as the cigarette flicks out of your mouth. |
-| Slow Mo Time (s) | 15 (5 to 30) | How long the smoke's slow motion runs. |
+| Slow Mo Time | 15 (5 to 30) | How long the smoke's slow motion runs. |
 | Full Speed Smoking | On | You are not slowed in the smoke's slow motion. |
 | Score Per Cigarette | 0 (0 to 50000) | Earn a cigarette per this many score points (0 is off). |
 | Boss Kill Cigarette | On | Killing a miniboss gives you a cigarette. |
@@ -185,21 +185,21 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Unlit Goes Away | On | A cigarette left unlit in your mouth too long drops and is used up. |
 | Show Cigarettes | On | The cigarettes left stand in the pocket on your chest. |
 | Mouth Zone Size | 1 (0.5 to 1.5) | Scales the mouth zone you bring a cigarette to. |
-| In Mouth Forward (m) | 0.12 (0.04 to 0.25) | How far in front of your eyes the cigarette in your mouth sits. |
-| In Mouth Down (m) | 0.07 (0 to 0.15) | How far under your eyes the cigarette in your mouth sits. |
-| Smoke Time (s) | 2 (1 to 5) | How long you smoke once it is lit. |
-| Unlit Time (s) | 7 (3 to 20) | How long an unlit cigarette stays in your mouth before it drops. |
-| Slow Mo Speed (%) | 25 (10 to 90) | How slow the smoke's slow motion is, as percent speed. |
+| In Mouth Forward | 0.12 (0.04 to 0.25) | How far in front of your eyes the cigarette in your mouth sits. |
+| In Mouth Down | 0.07 (0 to 0.15) | How far under your eyes the cigarette in your mouth sits. |
+| Smoke Time | 2 (1 to 5) | How long you smoke once it is lit. |
+| Unlit Time | 7 (3 to 20) | How long an unlit cigarette stays in your mouth before it drops. |
+| Slow Mo Speed | 25 (10 to 90) | How slow the smoke's slow motion is, as percent speed. |
 | Pack Size | 3 (1 to 20) | How many cigarettes the pocket holds. |
 | **Holster Profiles** | | |
-| Save Standing A (Blue) | (button) | Saves your holster positions as Standing A, shown blue. |
-| Save Standing B (Orange) | (button) | Saves your holster positions as Standing B, shown orange. |
-| Save Seated A (Purple) | (button) | Saves your holster positions as Seated A, shown purple. |
-| Save Seated B (Yellow) | (button) | Saves your holster positions as Seated B, shown yellow. |
-| Load Standing A (Blue) | (button) | Loads the holster positions saved as Standing A. |
-| Load Standing B (Orange) | (button) | Loads the holster positions saved as Standing B. |
-| Load Seated A (Purple) | (button) | Loads the holster positions saved as Seated A. |
-| Load Seated B (Yellow) | (button) | Loads the holster positions saved as Seated B. |
+| Save Blue Standing A | (button) | Saves your holster positions as Standing A, shown blue. |
+| Save Orange Standing B | (button) | Saves your holster positions as Standing B, shown orange. |
+| Save Purple Seated A | (button) | Saves your holster positions as Seated A, shown purple. |
+| Save Yellow Seated B | (button) | Saves your holster positions as Seated B, shown yellow. |
+| Load Blue Standing A | (button) | Loads the holster positions saved as Standing A. |
+| Load Orange Standing B | (button) | Loads the holster positions saved as Standing B. |
+| Load Purple Seated A | (button) | Loads the holster positions saved as Seated A. |
+| Load Yellow Seated B | (button) | Loads the holster positions saved as Seated B. |
 | **Left Hip** | | |
 | Forward | 0 (-0.5 to 0.5) | Moves the Left Hip holster forward or back. |
 | Left | 0.18 (-0.5 to 0.5) | Moves the Left Hip holster sideways. |

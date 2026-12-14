@@ -35,7 +35,7 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Play a whole map with Reroll Colours at Never | The same colours every map, from Colour Seed (default 1337). Randomize Colours writes a new seed | Reroll Colours: Never |
 | Die | New colours. Alone: when the map or a save is loaded again. In a netgame: at once | Reroll Colours: On Death |
 | Level up a gun in Gun Bonsai | New colours | Reroll Colours: Level Up; Gun Bonsai or RSQ Gun Bonsai VR |
-| Play on | New colours every Reroll Every (min) minutes (default 5), counted from the map's start | Reroll Colours: Timed |
+| Play on | New colours every Reroll Minutes minutes (default 5), counted from the map's start | Reroll Colours: Timed |
 | Look at a secret room you have not found | Its walls shimmer gold until you find it | Secret Rooms Shimmer: On (default Off) |
 | Look at a liquid | It wears the room's colour (as 1.1 did) | Liquid Colour: Room Colour (default By Profile) |
 | Look at a liquid | Always its own colour, whatever the profile says | Liquid Colour: Own Colour (default By Profile) |
@@ -43,7 +43,7 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Walk room to room | Each room's floor colour is pulled half way to its neighbours' | Blend Rooms: On (default Off) |
 | Look at health and armour (and ammo and weapons) lying in the map | Drawn at full brightness too | Keys and Pickups: Plus Health or Plus Ammo (default Keys) |
 | Look at the largest pools, or the most important items | A real light over each (as many as the row says), coloured like it | Lights Over Pools above 0 (default 0); Lights on Items above 0 (default 0) |
-| Fight a big fight with every RSQ mod's lights | No real lights from the series (flares, explosions, minibosses, graves, muzzle flashes and hits, ...): each is a soft glow in its colour, with a glow on the floor under it; this mod's pool and item lights the same | Fake Lights (faster): On (default Off) |
+| Fight a big fight with every RSQ mod's lights | No real lights from the series (flares, explosions, minibosses, graves, muzzle flashes and hits, ...): each is a soft glow in its colour, with a glow on the floor under it; this mod's pool and item lights the same | Fake Lights: On (default Off) |
 | Turn Glow In The Dark off | The map's own glow and light come back: no darkness, no lit walls, items normal | Glow In The Dark: Off |
 
 ## Keys
@@ -66,7 +66,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Strength | 1 (0.1 to 2) | The overall glow strength, on top of the profile's. |
 | **Colours** | | |
 | Reroll Colours | Every Map | New colours on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays. |
-| Reroll Every (min) | 1 (1 to 30) | How many minutes between new colours when Reroll Colours is Timed. |
+| Reroll Minutes | 1 (1 to 30) | How many minutes between new colours when Reroll Colours is Timed. |
 | Randomize Colours | (button) | New colours now, the same profile and look. |
 | **Darkness** | | |
 | Darkness Mode | Subtract | How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level. |
@@ -77,7 +77,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Switches and Exits | On | Switches, exits, locked doors and teleporter pads glow. |
 | Keys and Pickups | Keys | Keys and pickups are drawn bright: keys and powerups, plus health and armour, plus ammo and weapons. |
 | Boss Tint | On | While a miniboss lives, the map turns its colour and throbs. |
-| Fake Lights (faster) | Off | Every RSQ mod's lights become cheap fakes: a soft glow and a glow on the floor, no real light. Faster in big fights. |
+| Fake Lights | Off | Every RSQ mod's lights become cheap fakes: a soft glow and a glow on the floor, no real light. Faster in big fights. |
 | Test and Debug | (page) | Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log. |
 | Reset All | (button) | Puts every RSQ Glow In The Dark setting back to its default. |
 
@@ -124,9 +124,9 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Colour Wander | 0 (0 to 1) | How far the custom colours wander. |
 | Floor Balance | 1 (0 to 2) | The custom floor glow's balance. |
 | Ceiling Balance | 1 (0 to 2) | The custom ceiling glow's balance. |
-| Pulse Speed (/min) | 10 (1 to 90) | Pulses per minute; Hue Drift turns at most 6 a minute. |
+| Pulses per Minute | 10 (1 to 90) | Pulses per minute; Hue Drift turns at most 6 a minute. |
 | Pulse Depth | 0.3 (0 to 1) | How deep the pulse goes. |
-| **Darkness (DarkDoomZ)** | | |
+| **DarkDoomZ Darkness** | | |
 | Pair Darkness to Profile |  | Sets the darkness mode and level to the chosen profile's pairing. |
 | Pre Gain | 0 (-255 to 255) | Adjusts the initial light level. |
 | Post Gain | 0 (-255 to 255) | Adjusts the final light level. |

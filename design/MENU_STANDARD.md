@@ -10,8 +10,8 @@ Brutal Doom 22's own options menu is the model: short rows, On / Off, nothing to
 
 - **A row is a real choice a player would make.** On/off for a feature, which hand, how strong or how big in a few
   steps. Tuning numbers, thresholds, timings, internal switches and anything only a tester changes go to Test and Debug.
-- **Labels are short:** 1 to 4 words, Title Case, no punctuation, no units in prose (a unit in brackets is fine:
-  "Reach (m)").
+- **Labels are short:** 1 to 4 words, Title Case, no punctuation, no parentheses anywhere in a menu
+  (owner 2026-12-14: "i hate (this)"): no units, notes or hints in brackets ("Reach", not "Reach (m)").
 - **On / Off for every two-way choice** (`OptionValue "OnOff"`). A choice with more values only when there are really
   more than two, each value one or two words ("Main Hand", "Off Hand", "Both").
 - **No prose.** No StaticText that explains, warns or says what another mod does. Allowed: a section header of 1 to 3

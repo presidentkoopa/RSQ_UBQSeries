@@ -83,13 +83,13 @@ OptionMenu "RSQGO_Test"
 	StaticText " "
 	StaticText "Particles", 1
 	// tip: Most live particles at Spray And Mist All on PC, as a share of the engine's particle pool.
-	Slider "Share All (%)", "rsqgo_part_all", 5, 100, 5, 0
+	Slider "Share All", "rsqgo_part_all", 5, 100, 5, 0
 	// tip: The same at Some on PC.
-	Slider "Share Some (%)", "rsqgo_part_some", 5, 100, 5, 0
+	Slider "Share Some", "rsqgo_part_some", 5, 100, 5, 0
 	// tip: The same at All on Quest.
-	Slider "Share Quest (%)", "rsqgo_part_quest", 5, 100, 5, 0
+	Slider "Share Quest", "rsqgo_part_quest", 5, 100, 5, 0
 	// tip: The same at None.
-	Slider "Share None (%)", "rsqgo_part_none", 0, 50, 1, 0
+	Slider "Share None", "rsqgo_part_none", 0, 50, 1, 0
 	// tip: Thins sprays and mist when frames run slow, on PC.
 	Option "Frame Guard PC", "rsqgo_guard_pc", "OnOff"
 	// tip: Thins sprays and mist when frames run slow, on Quest.
@@ -109,7 +109,7 @@ OptionMenu "RSQGO_Test"
 	// tip: Floor spots and pools kept, Quest.
 	Slider "Floor Quest", "rsqgo_floor_quest", 0, 2048, 32, 0
 	// tip: At None, a floor spot fades after this many seconds.
-	Slider "Floor Fade (s)", "rsqgo_floor_none_fade", 1, 60, 1, 0
+	Slider "Floor Fade", "rsqgo_floor_none_fade", 1, 60, 1, 0
 	// tip: Ceiling spots kept, PC All.
 	Slider "Ceiling All", "rsqgo_ceil_all", 0, 512, 16, 0
 	// tip: Ceiling spots kept, PC Some.

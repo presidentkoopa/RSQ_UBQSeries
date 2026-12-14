@@ -124,7 +124,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Lightning Beam | On | Force Lightning is drawn as a beam per hop. |
 | **Blade** | | |
 | Block Width | 1.5 (0.5 to 6) | How far off a blade's line a shot or blade still counts as blocked. |
-| Shot Lookahead (tics) | 3 (1 to 6) | Tics of a shot's path the blade is tested against. |
+| Shot Lookahead | 3 (1 to 6) | Tics of a shot's path the blade is tested against. |
 | Swing Hum Boost | 1.1 (0 to 3) | How much louder the hum gets on a hard swing (0 steady). |
 | **Force Gestures** | | |
 | Gesture Sharpness | 2 (0.5 to 6) | How sharp a push or pull gesture must be. |

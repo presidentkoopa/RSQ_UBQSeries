@@ -29,7 +29,7 @@ OptionMenu "RSQFF_Options"
 	// tip: Light a flare with a sharp flick down, with that hand's trigger, or either.
 	Option "Light It By", "rsqff_light_by", "RSQFF_LightBy"
 	// tip: Seconds a flare burns.
-	Slider "Burn Time (s)", "rsqff_burn", 10, 180, 5, 0
+	Slider "Burn Time", "rsqff_burn", 10, 180, 5, 0
 	// tip: A flare you carry hangs at your pocket.
 	Option "Show Flare", "rsqff_show_flare", "OnOff"
 	// tip: Draws the hand holding the flare or the flashlight.
@@ -74,7 +74,7 @@ OptionMenu "RSQFF_Test"
 	// tip: Every Flash and Flare sound: the strike, the crackle, the burn-out, the bounce, the take and the click.
 	Option "Sounds", "rsqff_sound", "OnOff"
 	// tip: Boosted monsters (legendaries, champions) burn only below this share of their health.
-	Slider "Boosted Ignite (%)", "rsqff_boost_pct", 0, 100, 5, 0
+	Slider "Boosted Ignite", "rsqff_boost_pct", 0, 100, 5, 0
 	StaticText " "
 	StaticText "Supply", "Gold"
 	// tip: At most this many flare boxes a map.
@@ -88,13 +88,13 @@ OptionMenu "RSQFF_Test"
 	// tip: Quest, PCVR or High: the beam's range, cone layers and dust.
 	Option "Beam Quality", "rsqff_fl_quality", "RSQFF_BeamQuality"
 	// tip: The visible cone fades out over this length; the light reaches the whole range.
-	Slider "Beam Length (m)", "rsqff_fl_cone_m", 1, 15, 1, 0
+	Slider "Beam Length", "rsqff_fl_cone_m", 1, 15, 1, 0
 	// tip: A soft spot where the beam lands.
 	Option "Beam Hotspot", "rsqff_fl_hot", "OnOff"
 	// tip: Shows the visible tapered cone and its dust; off, the light alone.
 	Option "Show Cone", "rsqff_fl_cone", "OnOff"
 	// tip: Minutes of light from a full battery (0 never drains).
-	Slider "Battery (min)", "rsqff_fl_batt", 0, 60, 1, 0
+	Slider "Battery Minutes", "rsqff_fl_batt", 0, 60, 1, 0
 	// tip: The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types.
 	Option "Beam Look", "rsqff_fl_style", "RSQFF_LightStyle"
 	// tip: Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone.
@@ -108,11 +108,11 @@ OptionMenu "RSQFF_Test"
 	// tip: At most this many lit flares give light at once; the oldest goes dark.
 	Slider "Most Lit at Once", "rsqff_cap", 1, 12, 1, 0
 	// tip: Tics between flicker steps of the light's size and colour.
-	Slider "Flicker Step (tics)", "rsqff_flicker", 1, 10, 1, 0
+	Slider "Flicker Step", "rsqff_flicker", 1, 10, 1, 0
 	StaticText " "
 	StaticText "Hands", "Gold"
 	// tip: Downward speed the flick must reach to strike a flare.
-	Slider "Strike Speed (m/s)", "rsqff_strike", 0.5, 4.0, 0.1, 1
+	Slider "Strike Speed", "rsqff_strike", 0.5, 4.0, 0.1, 1
 	// tip: The off-hand grip's key codes.
 	TextField "Off Grip Keys", "rsqff_keys_off"
 	StaticText " "
@@ -120,23 +120,23 @@ OptionMenu "RSQFF_Test"
 	// these grey while RSQ Tactical Rig's flare holster holds the flares (the pocket is off then); the clip's place below
 	// greys while the rig hangs the flashlight beside it (Clip Reach still applies)
 	// tip: The pocket's place forward of your chest.
-	RSQFFRigSlider "Forward (m)", "rsqff_pocket_f", -0.10, 0.40, 0.01, 2, 1
+	RSQFFRigSlider "Forward", "rsqff_pocket_f", -0.10, 0.40, 0.01, 2, 1
 	// tip: The pocket's place toward your main hand's side.
-	RSQFFRigSlider "Toward Main Hand (m)", "rsqff_pocket_l", -0.40, 0.40, 0.01, 2, 1
+	RSQFFRigSlider "Toward Main Hand", "rsqff_pocket_l", -0.40, 0.40, 0.01, 2, 1
 	// tip: The pocket's height under your eyes.
-	RSQFFRigSlider "Height (m)", "rsqff_pocket_u", -0.90, 0.10, 0.01, 2, 1
+	RSQFFRigSlider "Height", "rsqff_pocket_u", -0.90, 0.10, 0.01, 2, 1
 	// tip: How near the off hand must be to take or put back a flare.
-	RSQFFRigSlider "Reach (m)", "rsqff_pocket_r", 0.04, 0.30, 0.01, 2, 1
+	RSQFFRigSlider "Reach", "rsqff_pocket_r", 0.04, 0.30, 0.01, 2, 1
 	StaticText " "
 	StaticText "Flashlight Clip", "Gold"
 	// tip: The clip's place forward of your chest.
-	RSQFFRigSlider "Forward (m)", "rsqff_fl_clip_f", -0.10, 0.40, 0.01, 2, 2
+	RSQFFRigSlider "Forward", "rsqff_fl_clip_f", -0.10, 0.40, 0.01, 2, 2
 	// tip: The clip's place toward your off hand's side.
-	RSQFFRigSlider "Toward Off Hand (m)", "rsqff_fl_clip_l", -0.40, 0.40, 0.01, 2, 2
+	RSQFFRigSlider "Toward Off Hand", "rsqff_fl_clip_l", -0.40, 0.40, 0.01, 2, 2
 	// tip: The clip's height under your eyes.
-	RSQFFRigSlider "Height (m)", "rsqff_fl_clip_u", -0.90, 0.10, 0.01, 2, 2
+	RSQFFRigSlider "Height", "rsqff_fl_clip_u", -0.90, 0.10, 0.01, 2, 2
 	// tip: How near the off hand must be to take or put back the flashlight.
-	Slider "Reach (m)", "rsqff_fl_clip_r", 0.04, 0.30, 0.01, 2
+	Slider "Reach", "rsqff_fl_clip_r", 0.04, 0.30, 0.01, 2
 	StaticText " "
 	// tip: Logs the lights and the hands to the console.
 	Option "Debug Log", "rsqff_debug", "OnOff"

@@ -64,7 +64,7 @@ class RSQVR_LDWord : EventHandler
 
 	// THE WORD IS A MOMENT, NOT A SIGN (owner 11-12 00:46: "it's redundant to say anything but we can't leave it how it
 	// is"; 11-11 23:56: "the font and presentation is lovely tho and I want it ... it is large with a large hp bar"): the
-	// word shows when the legendary rises and fades after Threat Word (s) (rsqvr_ldword_secs, 3); from then on the
+	// word shows when the legendary rises and fades after Threat Word (rsqvr_ldword_secs, 3); from then on the
 	// monster is told by its HP bar alone (its overheal strip and pips). 0 = held for its whole life, as before.
 	// THE WORD (owner 11-12 01:05: "i like what you did with legendary but lets change it to \"Threat!\""): THREAT!, in the
 	// same look and colours. Was LEGENDARY (11-11 15:30). The settings keep their rsqvr_ldword names.

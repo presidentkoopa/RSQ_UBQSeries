@@ -93,13 +93,13 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Smooth Walkers | On | Nearby walkers move a little every tic instead of in steps. |
 | Keep Adrenaline | On | The adrenaline meter carries over to the next level. |
 | Yield to Other Mods | On | Stand down when another slow motion mod (Bullet Time X, RS_SlowMo) is loaded. |
-| Ease In (s) | 0.15 (0 to 1) | Seconds to slow down over. |
-| Ease Out (s) | 0.4 (0 to 2) | Seconds to come back to full speed over. |
+| Ease In | 0.15 (0 to 1) | Seconds to slow down over. |
+| Ease Out | 0.4 (0 to 2) | Seconds to come back to full speed over. |
 | Range | 3000 (1000 to 8000) | Map units around a player that slow. |
 | Sound Follows | 1 (0 to 1) | How far slowed things' sounds drop in pitch. |
 | Round Speed | 14 (4 to 40) | A dodgeable round's speed at the set world speed, map units per tic. |
 | Slow Me Too Strength | 1 (0 to 1) | How much of the world's slowing you take with Slow Me Too: 1 as slow as the world, 0 none. |
-| Auto Cooldown (s) | 25 (0 to 60) | Seconds after an automatic slow motion before the next automatic one may start. |
+| Auto Cooldown | 25 (0 to 60) | Seconds after an automatic slow motion before the next automatic one may start. |
 | **Look** | | |
 | Colour Drain | On | Colours drain while time is slowed. |
 | Colour Drain Amount | 0.35 (0.05 to 1) | How much colour goes at full depth. |
@@ -128,8 +128,8 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | ShieldSaw Block | On | RSQ ShieldSaw's perfect block slows the world. |
 | Quick Grenade | On | A Quick Grenade throw slows the world so you can shoot it in the air. |
 | Training Remote | On | Each training remote bolt you deflect, and the remote knocked down, slows the world. |
-| Wrist Gap (m) | 0.16 (0.08 to 0.3) | How close the wrists must come for the wrist cross, metres. |
-| Wrist Hold (tics) | 12 (4 to 35) | Tics to hold the wrist cross. |
+| Wrist Gap | 0.16 (0.08 to 0.3) | How close the wrists must come for the wrist cross, metres. |
+| Wrist Hold | 12 (4 to 35) | Tics to hold the wrist cross. |
 | **Automatic Triggers** | | |
 | Boss | On | A Boss's slow window, and a Boss landing. |
 | Close Call | Off | A rocket or fireball about to hit you up close slows the world for a moment. |
@@ -148,12 +148,12 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Score New Life | On | An RSQ Score life spent or earned slows the world. |
 | Gun Bonsai VR | On | Gun Bonsai VR's Adrenaline, Showdown and Time Dilation upgrades slow the world. |
 | Other Mods | On | Any other mod's slow motion request. |
-| Reload Time (ms) | 1200 (300 to 3000) | A reload's slow motion with Fixed Time, in milliseconds. |
-| Close Call Time (ms) | 700 (300 to 2000) | How long a Close Call's slow motion holds, in milliseconds. |
-| Blast Time (ms) | 3000 (300 to 3000) | How long a blast's slow motion holds, in milliseconds. |
+| Reload Time | 1200 (300 to 3000) | A reload's slow motion with Fixed Time, in milliseconds. |
+| Close Call Time | 700 (300 to 2000) | How long a Close Call's slow motion holds, in milliseconds. |
+| Blast Time | 3000 (300 to 3000) | How long a blast's slow motion holds, in milliseconds. |
 | Low Health At | 25 (5 to 75) | The health line for Reload When set to Low Health. |
 | **Heavy Hits** | | |
-| Heavy Hit Size (%) | 75 (10 to 100) | What one tic's damage must add up to, in percent of your max health. |
+| Heavy Hit Size | 75 (10 to 100) | What one tic's damage must add up to, in percent of your max health. |
 | Arch-Vile Blast | On | An Arch-Vile's flame attack counts as a heavy hit. |
 | Blasted Off Your Feet | On | A hit that throws you up counts as a heavy hit. |
 | Hit From Behind | On | A hit from behind you counts as a heavy hit. |
@@ -163,21 +163,21 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Music | On | The red alert music loop while you are DOWN. |
 | Sounds | On | A heavy hit and ringing as you go down, a heartbeat, a relief when you get up. |
 | Reverb When Down | On | LiveReverb's reverb is held off until you are DOWN. |
-| Clock (s) | 9 (2 to 30) | The real seconds the DEATH IN clock starts at. |
+| Clock | 9 (2 to 30) | The real seconds the DEATH IN clock starts at. |
 | Slowest Clock Drain | 0.25 (0 to 1) | Bought time pours in, but the clock still drains at least this fast. |
-| Time Small (s) | 0.25 (0 to 10) | Seconds a whole humanoid, Imp or Pinky's worth of damage buys. |
-| Time Lost Soul (s) | 0.25 (0 to 10) | Seconds a whole Lost Soul buys. |
-| Time Big (s) | 0.5 (0 to 20) | Seconds a whole bigger monster buys. |
-| Time Biggest (s) | 0.5 (0 to 30) | Seconds a whole Cyberdemon or Spider Mastermind buys. |
-| Invulnerable Top (s) | 5 (0 to 30) | Seconds invulnerable after getting up from the clock's top step. |
-| Invulnerable Middle (s) | 3 (0 to 30) | Seconds invulnerable after getting up from the clock's middle step. |
-| Invulnerable Bottom (s) | 1 (0 to 30) | Seconds invulnerable after getting up from the clock's bottom step. |
-| Slow After Top (s) | 3 (0 to 30) | Seconds of slow motion after getting up from the clock's top step. |
-| Slow After Middle (s) | 1.5 (0 to 30) | Seconds of slow motion after getting up from the clock's middle step. |
-| Slow After Bottom (s) | 5 (0 to 30) | Seconds of slow motion after getting up from the clock's bottom step. |
-| Armour Top (%) | 100 (0 to 100) | Armour percent you get up with from the top step when nothing is banked. |
-| Armour Middle (%) | 66 (0 to 100) | Armour percent you get up with from the middle step when nothing is banked. |
-| Armour Bottom (%) | 33 (0 to 100) | Armour percent you get up with from the bottom step when nothing is banked. |
+| Time Small | 0.25 (0 to 10) | Seconds a whole humanoid, Imp or Pinky's worth of damage buys. |
+| Time Lost Soul | 0.25 (0 to 10) | Seconds a whole Lost Soul buys. |
+| Time Big | 0.5 (0 to 20) | Seconds a whole bigger monster buys. |
+| Time Biggest | 0.5 (0 to 30) | Seconds a whole Cyberdemon or Spider Mastermind buys. |
+| Invulnerable Top | 5 (0 to 30) | Seconds invulnerable after getting up from the clock's top step. |
+| Invulnerable Middle | 3 (0 to 30) | Seconds invulnerable after getting up from the clock's middle step. |
+| Invulnerable Bottom | 1 (0 to 30) | Seconds invulnerable after getting up from the clock's bottom step. |
+| Slow After Top | 3 (0 to 30) | Seconds of slow motion after getting up from the clock's top step. |
+| Slow After Middle | 1.5 (0 to 30) | Seconds of slow motion after getting up from the clock's middle step. |
+| Slow After Bottom | 5 (0 to 30) | Seconds of slow motion after getting up from the clock's bottom step. |
+| Armour Top | 100 (0 to 100) | Armour percent you get up with from the top step when nothing is banked. |
+| Armour Middle | 66 (0 to 100) | Armour percent you get up with from the middle step when nothing is banked. |
+| Armour Bottom | 33 (0 to 100) | Armour percent you get up with from the bottom step when nothing is banked. |
 | Bank Armour Cap | 250 (0 to 500) | The bank pays armour up to this. |
 | Turn Marker | Chevrons | The marker style pointing to a target off your view. |
 | Red Map | On | The map turns deep blood red while you are DOWN. |
@@ -188,19 +188,19 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Entrance Size | 1.6 (1 to 3) | The panel's size as it enters, times its resting size. |
 | Slow Fall | On | You go down in slow motion, the view easing down. |
 | Grey World | On | The world goes grey (your view only) while you are DOWN. |
-| Fade (s) | 1 (0 to 3) | How long the grey takes to come in and to go. |
+| Fade | 1 (0 to 3) | How long the grey takes to come in and to go. |
 | Fog Tint Strength | 0.6 (0 to 1) | How deep the fog colour lies over the grey. |
 | Fog Colour | Bone White | The fog's colour while you are DOWN. |
 | Room in Colour | Small Rooms | Your targets' room stays in colour. |
 | DarkDoomZ | Black | DarkDoomZ's darkness while you are DOWN. |
 | **Lean and Walkers** | | |
-| Lean Needed (m) | 0.06 (0.02 to 0.3) | How far the head must lean off its baseline, metres. |
-| Lean Baseline (s) | 2 (0.5 to 6) | The lean baseline follows the head over this long. |
+| Lean Needed | 0.06 (0.02 to 0.3) | How far the head must lean off its baseline, metres. |
+| Lean Baseline | 2 (0.5 to 6) | The lean baseline follows the head over this long. |
 | Smooth Range | 1024 (256 to 4096) | Smooth Walkers' range in map units. |
 | Smooth Walkers | 12 (1 to 32) | Smooth Walkers moves the nearest this many walkers. |
 | **Adrenaline** | | |
 | To Start | 25 (0 to 100) | Adrenaline needed to start slow motion. |
-| Full Meter (s) | 10 (3 to 30) | A full meter lasts this many seconds. |
+| Full Meter | 10 (3 to 30) | A full meter lasts this many seconds. |
 | Per Kill | 12 (0 to 50) | Adrenaline earned per kill. |
 | Per Near Miss | 4 (0 to 20) | Adrenaline earned per near miss. |
 | Debug Log | Off | Logs every trigger to the console: its name, the tic and what happened. |

@@ -98,11 +98,11 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Close Ends Slow Time | Off | With Time While Open on Slow: closing the wheel also ends slow time that something else started. |
 | Hold Still While Open | On | No moving or stick turning in the game while the wheel is up (walking and looking round in the room still work). |
 | Gun Weight Feel | 1 (0 to 1) | How much each card's rumble tick is shaped by the gun's weight. |
-| Hold to Pick (tics) | 9 (3 to 35) | Ticks a pick must be held before it counts. |
-| Double Tap (tics) | 10 (0 to 20) | A second tap within this many tics closes the wheel and puts your last gun back (0 is off). |
-| Ring Follows Past (deg) | 45 (0 to 120) | Turn more than this far away from the ring and it swings round ahead of you again (0 is never). |
-| Folds After (tics) | 140 (35 to 700) | Tics the wheel stays up with nothing hovered before it folds away. |
-| Fold Warning (tics) | 25 (0 to 105) | Tics of warning before the wheel folds away (0 is no warning). |
+| Hold to Pick | 9 (3 to 35) | Ticks a pick must be held before it counts. |
+| Double Tap | 10 (0 to 20) | A second tap within this many tics closes the wheel and puts your last gun back (0 is off). |
+| Ring Follows Past | 45 (0 to 120) | Turn more than this far away from the ring and it swings round ahead of you again (0 is never). |
+| Folds After | 140 (35 to 700) | Tics the wheel stays up with nothing hovered before it folds away. |
+| Fold Warning | 25 (0 to 105) | Tics of warning before the wheel folds away (0 is no warning). |
 | **Look** | | |
 | Ring Plates | Ermac Style | The ring's plates: its own Ermac style or the status bar's stone. |
 | Web View | Marine | The holster web shows the marine or the Tactical Rig's mirror of you. |
@@ -125,7 +125,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Level Kills | On | Adds a row with this level's kills and accuracy. |
 | Gun Bonsai Rows | On | Shows each gun's Gun Bonsai level and upgrades on the sheet. |
 | Point at a Gun | On | Point at a gun on the floor and the sheet shows it against what that hand holds. |
-| Inspect Within (m) | 1.7 (0.5 to 10) | Only a gun this close shows its card when you point at it. |
+| Inspect Within | 1.7 (0.5 to 10) | Only a gun this close shows its card when you point at it. |
 | Compare With Yours | Off | The inspect card shows the difference from your own gun. |
 | **Other Mods** | | |
 | LegenDoom Rarity | On | Reads LegenDoom's weapon rarity onto the cards. |
@@ -143,7 +143,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Hover Step Out | 1.5 (0 to 6) | How far the hovered card steps toward you. |
 | Hover Grow | 0.06 (0 to 0.5) | How much bigger the hovered card grows. |
 | Others Fade To | 0.55 (0.05 to 1) | How far the other cards fade once one is hovered. |
-| Cards Grow In (tics) | 6 (0 to 20) | Tics the cards take to grow out of your wrist. |
+| Cards Grow In | 6 (0 to 20) | Tics the cards take to grow out of your wrist. |
 | Card Shadow | 0.32 (0 to 1) | Strength of the shadow behind each card. |
 | Shadow Offset | 0.35 (0 to 1.5) | How far the card shadow is offset. |
 | Idle Breathing | 0.35 (0 to 2) | How much the ring rises and falls while it sits there. |
@@ -151,20 +151,20 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Model Turn Speed | 1.5 (0 to 6) | How fast the gun model turns on its card (0 holds it still). |
 | Model Size | 0.16 (0.02 to 1) | Size of the gun model on its card. |
 | Model Stand Off | 3 (0 to 12) | How far the gun model stands off its card. |
-| Fan Close Grace (tics) | 6 (0 to 20) | Tics a fan stays open after your hand strays off it. |
-| Star Line Stagger (tics) | 2 (0 to 12) | Tics between each line of a constellation drawing in. |
+| Fan Close Grace | 6 (0 to 20) | Tics a fan stays open after your hand strays off it. |
+| Star Line Stagger | 2 (0 to 12) | Tics between each line of a constellation drawing in. |
 | Star Brightness | 0.5 (0 to 1) | Peak brightness of the background stars. |
 | Light Size | 44 (8 to 160) | Size of the hover light. |
-| Light Grace (tics) | 3 (0 to 12) | Tics the hover light holds between cards. |
+| Light Grace | 3 (0 to 12) | Tics the hover light holds between cards. |
 | Sparks | 18 (0 to 80) | Particles in the burst off a card you take (0 is off). |
 | Spark Speed | 1.4 (0.2 to 4) | Speed of the spark burst. |
 | Volume | 0.65 (0 to 1) | Volume of the wheel's sounds. |
 | Idle Shimmer | 0 (0 to 1) | Strength of the cards' idle shimmer. |
-| Taken Card Spin (deg) | 360 (-720 to 720) | Degrees the taken card spins as the ring folds away. |
+| Taken Card Spin | 360 (-720 to 720) | Degrees the taken card spins as the ring folds away. |
 | **Data Sheet** | | |
 | Data Sheet Size | 1 (0.5 to 4) | Size of the data sheet, in card widths. |
-| Inspect Rest (tics) | 18 (0 to 70) | Tics you must point at a gun on the floor before its card shows. |
-| Wrist Card Hold (tics) | 8 (2 to 30) | Tics the wrist card pose must be held. |
+| Inspect Rest | 18 (0 to 70) | Tics you must point at a gun on the floor before its card shows. |
+| Wrist Card Hold | 8 (2 to 30) | Tics the wrist card pose must be held. |
 | Wrist Card Size | 0.6 (0.5 to 2) | Size of the wrist card. |
 | Palette by Name | "Hell" | A palette added by another pk3, typed by its name. |
 | Debug Log | Off | Prints diagnostics to the console when the wheel opens. |

@@ -254,7 +254,7 @@ The probe logs the summoned monster every tic (`whp_V`: pos, vel, hp); in scen 1
 - **Fix found on the way:** whip.zs RenderOverlay now also sends rsqwp_hp0/1 while roped. Without them, ArmPump read
   AttackPos.z (the interpolated eye) and logged "haul 10.7" with the hand still, pumping a 22 swing to the 30 cap.
   This applies to snag ropes too.
-- Menu: "Aimed Swing (other hand's alt-fire aims)" (`rsqwp_swing`, on) and "Whip Swing Reach (m)", both in Reset All
+- Menu: "Aimed Swing (other hand's alt-fire aims)" (`rsqwp_swing`, on) and "Whip Swing Reach", both in Reset All
   (gen_reset.py: 56 cvars).
 
 | rig run (whp_scripts.py, swing_metrics.py) | result |

@@ -101,16 +101,16 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Your Fire Burns You | Auto | Whether the Incendiary's burning ground hurts players (Auto: yes with Brutal Doom). |
 | Alt Fire Changes Type | On | The holding hand's alt fire cycles the grenade kinds. |
 | **Throw** | | |
-| Fuse (s) | 3 (0.5 to 10) | Seconds from the spoon flying off to the blast. |
+| Fuse | 3 (0.5 to 10) | Seconds from the spoon flying off to the blast. |
 | **Flight** | | |
 | Floor Bounce | 0.5 (0 to 0.9) | Speed kept off a floor. |
 | Wall Bounce | 0.25 (0 to 0.9) | Speed kept off a wall. |
 | Ground Drag | 0.82 (0.3 to 1) | Drag per tic on the floor (1 is ice). |
 | **Shooting** | | |
-| Shot Reach (m) | 0.35 (0.1 to 0.35) | How near a shot must pass a thrown grenade to set it off. |
+| Shot Reach | 0.35 (0.1 to 0.35) | How near a shot must pass a thrown grenade to set it off. |
 | **Teeth** | | |
-| Mouth Reach (m) | 0.15 (0.05 to 0.3) | How close to your mouth the grenade must come to count as at your mouth. |
-| Hold (tics) | 12 (2 to 40) | Tics it must stay at your face. |
+| Mouth Reach | 0.15 (0.05 to 0.3) | How close to your mouth the grenade must come to count as at your mouth. |
+| Hold | 12 (2 to 40) | Tics it must stay at your face. |
 | **Barrels** | | |
 | Barrel Explosion | Random | Which explosion a barrel plays, or a random one each time. |
 | Barrel Sound | Test Candidate | The barrel blast's sound set. |

@@ -13,7 +13,7 @@ Masters:
                                        rule and the aim assist, a whole file per throwing mod (BD22 VR's copy and the weapon
                                        sets' grenade too). It grew out of fling_template.zs (the <P>_Fling constants class,
                                        gone 2026-12-07 when the last mod moved onto it).
-  tools/core/fakelight_template.zs     FAKE LIGHTS (2026-12-14): RSQ Glow In The Dark's "Fake Lights (faster)" switch, asked
+  tools/core/fakelight_template.zs     FAKE LIGHTS (2026-12-14): RSQ Glow In The Dark's "Fake Lights" switch, asked
                                        by name; a whole file per mod that makes a light (and BD22 VR's), plus its two sprites
                                        (tools/core/fakelight/QFKLA0.png, QFKLB0.png -> <mod>/sprites/qfkl/, gen_fakelight_art.py).
                                        --fakelight writes only these copies.

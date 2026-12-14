@@ -809,7 +809,7 @@ class RSQML_Gloves : StaticEventHandler
 	// uppercut, this way we have a way to 'kick' barrels like in Brutal Doom, give them some lift in a forward arc";
 	// rsqml_uppercut_barrels, off). The fist meets a barrel this tic and the swing reads as an uppercut (as Deliver reads
 	// it, the same Gun Bonsai VR unlock included): the barrel takes NO damage and flies up and away from you on a 45-degree
-	// arc -- up as an uppercut lifts a monster (5 map units a tic at the slowest, 9 at full speed, under Lift Cap (m)), and as fast forward. You are its target, so its blast is yours when it goes off. A jab or a hook into a barrel
+	// arc -- up as an uppercut lifts a monster (5 map units a tic at the slowest, 9 at full speed, under Lift Cap), and as fast forward. You are its target, so its blast is yours when it goes off. A jab or a hook into a barrel
 	// does nothing, as before.
 	bool KickBarrel(PlayerPawn pmo, Weapon g, int h, RSQ_PunchHand st, double avg, double gr)
 	{
@@ -1694,7 +1694,7 @@ class RSQML_Gloves : StaticEventHandler
 		double extra = RSQML.Num("Uppercut.lift", upLv, 0, 0) + RSQML.Num("Launcher.lift", lnLv, 0, 0);
 		double up = (5.0 + 4.0 * power + extra) * heavy * liftMult;
 		// THE CAP (owner, 2026-11-02: "cap it"): at full levels the lifts stack (Uppercut 3 + Launcher 3 with Heavy Hands'
-		// knock threw an imp up at 30 map units a tic, about 16 m of air). No launch goes higher than Lift Cap (m)
+		// knock threw an imp up at 30 map units a tic, about 16 m of air). No launch goes higher than Lift Cap
 		// (rsqml_punch_lift_cap, 3 m of air): the speed whose rise, at gravity 1 a tic, is that height (v^2 / 2 map units,
 		// the vertical x pixelstretch).
 		double capM = RSQML.SV("rsqml_punch_lift_cap", 3.0);

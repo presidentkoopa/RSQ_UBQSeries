@@ -166,15 +166,15 @@ OptionMenu "RSQDG_Test"
 	// tip: How sharp a wrist flick must be to pull.
 	Slider "Flick Strength", "rsqdg_flick_deg", 1, 20, 0.5, 1
 	// tip: Tics the cone must hold the same target before it locks.
-	Slider "Lock Delay (tics)", "rsqdg_lock_dwell", 0, 35, 1, 0
+	Slider "Lock Delay", "rsqdg_lock_dwell", 0, 35, 1, 0
 	// tip: An off hand this close to the gun's barrel counts as two-handing, and the grab stands down.
-	Slider "Two Hand Reach (m)", "rsqdg_twohand_r", 0.0, 0.4, 0.05, 2
+	Slider "Two Hand Reach", "rsqdg_twohand_r", 0.0, 0.4, 0.05, 2
 	// tip: Draws the beam's hand end ahead of the hand to cancel the render lag.
-	Slider "Hand Lead (tics)", "rsqdg_lead", 0.0, 2.0, 0.1, 1
+	Slider "Hand Lead", "rsqdg_lead", 0.0, 2.0, 0.1, 1
 	// tip: Hand travel in one tic above this is treated as a tracking glitch.
-	Slider "Pose Jump Cutoff (m)", "rsqdg_jump_m", 0.25, 3.0, 0.25, 2
+	Slider "Pose Jump Cutoff", "rsqdg_jump_m", 0.25, 3.0, 0.25, 2
 	// tip: How close your palm must be to a thing for the walk up grab.
-	Slider "Walk Up Reach (m)", "rsqdg_near_m", 0.1, 0.6, 0.05, 2
+	Slider "Walk Up Reach", "rsqdg_near_m", 0.1, 0.6, 0.05, 2
 	// tip: The main grip's key codes, as the Tactical Rig reads them.
 	TextField "Main Grip Key Codes", "rsqdg_keys_main"
 	// tip: The off grip's key codes.
@@ -186,21 +186,21 @@ OptionMenu "RSQDG_Test"
 	// tip: The speed the Arc pull's magnetic ease slows a thing to as it reaches your hand, in meters a second.
 	Slider "Catch Speed", "rsqdg_path_vcatch", 1, 15, 0.5, 1
 	// tip: The gravity of the Arc pull's throw in g; higher arcs higher (1.3: 0.3 m on a 2 m pull, 0.8 m on 15 m).
-	Slider "Arc Gravity (g)", "rsqdg_path_arc", 0.0, 3.0, 0.1, 1
+	Slider "Arc Gravity", "rsqdg_path_arc", 0.0, 3.0, 0.1, 1
 	// tip: Above 1 the Arc pull starts slower and speeds up to its pace.
 	Slider "Arc Pull In", "rsqdg_path_accel", 1.0, 3.0, 0.1, 1
 	// tip: Every Arc pull takes this long, plus its distance at Arc Speed.
-	Slider "Shortest Flight (tics)", "rsqdg_path_tmin", 1, 35, 1, 0
+	Slider "Shortest Flight", "rsqdg_path_tmin", 1, 35, 1, 0
 	// tip: The longest an Arc pull may take.
-	Slider "Longest Flight (tics)", "rsqdg_path_tmax", 10, 70, 5, 0
+	Slider "Longest Flight", "rsqdg_path_tmax", 10, 70, 5, 0
 	// tip: How far before the catch the Arc pull brakes to the Catch Speed, in meters; 0 flies straight in.
-	Slider "Catch Ease (m)", "rsqdg_path_smooth", 0.0, 1.5, 0.1, 1
+	Slider "Catch Ease", "rsqdg_path_smooth", 0.0, 1.5, 0.1, 1
 	// tip: Turns a pulled thing makes about its own up.
-	Slider "Pull Spin (turns)", "rsqdg_spin", 0.0, 3.0, 0.25, 2
+	Slider "Pull Spin", "rsqdg_spin", 0.0, 3.0, 0.25, 2
 	// tip: End over end turns across the whole pull.
 	Slider "Tumble", "rsqdg_tumble", -2.0, 2.0, 0.5, 1
 	// tip: How high the Lob pull peaks.
-	Slider "Lob Height (m)", "rsqdg_arc_apex", 0.25, 3.0, 0.25, 2
+	Slider "Lob Height", "rsqdg_arc_apex", 0.25, 3.0, 0.25, 2
 	// tip: The speed the Steer pull aims for.
 	Slider "Pull Speed", "rsqdg_flight_speed", 2, 40, 1, 1
 	// tip: How hard the Steer pull can turn.
@@ -210,23 +210,23 @@ OptionMenu "RSQDG_Test"
 	// tip: The width a pulled thing flies with.
 	Slider "Flight Width", "rsqdg_flight_radius", 1, 16, 1, 0
 	// tip: The least time before a pull that cannot arrive is dropped.
-	Slider "Give Up After (tics)", "rsqdg_flight_timeout", 35, 350, 35, 0
+	Slider "Give Up After", "rsqdg_flight_timeout", 35, 350, 35, 0
 	StaticText " "
 	StaticText "Catch and Carry", 1
 	// tip: How close a pulled thing must come to your hand to be caught.
 	Slider "Catch Distance", "rsqdg_catch_radius", 8, 64, 4, 0
 	// tip: How long the catch window stays open.
-	Slider "Catch Window (tics)", "rsqdg_catch_hold", 1, 16, 1, 0
+	Slider "Catch Window", "rsqdg_catch_hold", 1, 16, 1, 0
 	// tip: How far ahead of your hand a held thing sits.
-	Slider "Hold Distance (m)", "rsqdg_hold_dist", 0.0, 1.5, 0.05, 2
+	Slider "Hold Distance", "rsqdg_hold_dist", 0.0, 1.5, 0.05, 2
 	// tip: How stiffly a held thing follows your hand.
 	Slider "Hold Stiffness", "rsqdg_hold_k", 0.1, 0.95, 0.05, 2
 	// tip: The fastest a held thing may move.
 	Slider "Max Hold Speed", "rsqdg_hold_vmax", 10, 80, 5, 0
 	// tip: Held back this far for half a second and you let go (0 is never).
-	Slider "Break Distance (m)", "rsqdg_hold_break", 0.0, 4.0, 0.25, 2
+	Slider "Break Distance", "rsqdg_hold_break", 0.0, 4.0, 0.25, 2
 	// tip: Carrying this much halves your speed.
-	Slider "Half Speed Mass (kg)", "rsqdg_burden_kg", 20, 400, 10, 0
+	Slider "Half Speed Mass", "rsqdg_burden_kg", 20, 400, 10, 0
 	// tip: How low heavy things hang and dip when swung (0 is off).
 	Slider "Heavy Sag", "rsqdg_hold_sag", 0.0, 2.0, 0.25, 2
 	// tip: Your other palm on a held thing makes it handle this many times lighter.
@@ -238,17 +238,17 @@ OptionMenu "RSQDG_Test"
 	// tip: Sideways wobble of light fluttering things in the air.
 	Slider "Flutter", "rsqdg_air_flutter", 0.0, 2.0, 0.05, 2
 	// tip: How long the air holds something that never lands.
-	Slider "Air Time Limit (tics)", "rsqdg_air_maxtics", 140, 4200, 70, 0
+	Slider "Air Time Limit", "rsqdg_air_maxtics", 140, 4200, 70, 0
 	// tip: Energy of a thrown thing per point of damage it does.
 	Slider "Impact Damage", "rsqdg_throw_j", 2, 60, 1, 0
 	// tip: Below this speed nothing counts as an impact.
-	Slider "Min Impact Speed (m/s)", "rsqdg_throw_min", 0.0, 10.0, 0.5, 1
+	Slider "Min Impact Speed", "rsqdg_throw_min", 0.0, 10.0, 0.5, 1
 	// tip: Damage from a thrown thing that staggers a monster.
-	Slider "Stagger From (damage)", "rsqdg_throw_stun", 5, 100, 5, 0
+	Slider "Stagger From", "rsqdg_throw_stun", 5, 100, 5, 0
 	// tip: A barrel thrown this fast goes off where it lands (0 is never).
-	Slider "Barrel Blast (m/s)", "rsqdg_throw_explode", 0, 15, 0.5, 1
+	Slider "Barrel Blast", "rsqdg_throw_explode", 0, 15, 0.5, 1
 	// tip: A held thing swung slower than this does not hit.
-	Slider "Swing Hits From (m/s)", "rsqdg_swing_mps", 1.0, 8.0, 0.5, 1
+	Slider "Swing Hits From", "rsqdg_swing_mps", 1.0, 8.0, 0.5, 1
 	StaticText " "
 	StaticText "Beam and Feel", 1
 	// tip: Width of the grab beam.
@@ -262,7 +262,7 @@ OptionMenu "RSQDG_Test"
 	// tip: Brightness of the target glow.
 	Slider "Glow Brightness", "rsqdg_glow_a", 0.25, 2.0, 0.25, 2
 	// tip: Tics per full pulse of the target glow.
-	Slider "Pulse Period (tics)", "rsqdg_flash", 6, 70, 2, 0
+	Slider "Pulse Period", "rsqdg_flash", 6, 70, 2, 0
 	// tip: Strength of the grab's rumble.
 	Slider "Rumble Strength", "rsqdg_rumble_gain", 0.0, 2.0, 0.1, 1
 	// tip: The steady rumble while something is locked.
