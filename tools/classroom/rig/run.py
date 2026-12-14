@@ -33,6 +33,23 @@ if mode == 'moves':
           'echo MARK down', 'warp 0 %d' % (Y[13] + 100), 'wait 500', 'kill ZombieMan', 'wait 120', 'echo MARK tiers', 'warp 0 %d' % (Y[14] + 100), 'wait 80', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 60', 'rsq_mon_worldtier',
           'echo MARK boss', 'warp 0 %d' % (Y[15] + 100), 'wait 240', 'netevent rsqmb_callin 1', 'wait 80',
           'echo MARK after', 'wait 10', 'quit']
+elif mode == 'hands':
+    # HANDS by real punches: the rig's right hand driven out and back at the teacher, as a headset's would be
+    def punch(): return ['qz_rhand "0.2 1.3 -0.1 30 0 0"', 'wait 12'] + ['qz_rhand "0.2 1.3 %.3f 30 0 0"' % (-0.1 - 0.7 * i / 5) for i in range(1, 6) for _ in (0,)] 
+    P = []
+    for i in range(4):
+        P += ['qz_rhand "0.2 1.3 -0.1 30 0 0"', 'wait 14']
+        for j in range(1, 6): P += ['qz_rhand "0.2 1.3 %.3f 30 0 0"' % (-0.1 - 0.7 * j / 5), 'wait 1']
+        P += ['wait 12']
+    def both(y, z, pit): return ['qz_rhand "0.2 %.3f %.3f %s 0 0"' % (y, z, pit), 'qz_lhand "-0.2 %.3f %.3f %s 0 0"' % (y, z, pit)]
+    Q = ['echo MARK pound'] + both(1.5, -0.3, 30) + ['wait 30']
+    for j in range(1, 6): Q += both(1.5 - 0.9 * j / 5, -0.3, 30) + ['wait 1']
+    Q += ['wait 40']
+    for pit in os.environ.get('PITS', '-20 80').split():
+        Q += ['echo MARK thrust ' + pit] + both(1.3, -0.15, pit) + ['wait 30']
+        for j in range(1, 6): Q += both(1.3, -0.15 - 0.5 * j / 5, pit) + ['wait 1']
+        Q += ['wait 40']
+    S += ['echo MARK hands', 'warp 0 %d' % (Y[5] + 70), 'wait 100', 'set rsqml_debug 1', 'warp 0 %s' % os.environ.get('HY', '2762'), 'wait 40'] + P + Q + ['wait 60', 'echo MARK after', 'wait 10', 'quit']
 else:
     for k, y in enumerate(Y):
         S += ['echo MARK room %d' % k, 'warp %d %d' % (100, y + 70), 'wait 120']

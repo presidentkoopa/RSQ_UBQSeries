@@ -127,7 +127,32 @@ class RSQCT_Classes : EventHandler
 	int wheelTic;
 	String wheelFrom, wheelOffFrom;
 	// HANDS
-	int punchN;
+	int punchN, punchTic;
+	// RSQ Melee's two-hand moves (twohand.zs: GROUND POUND, both fists down together; CLEAR OUT, both palms thrust, the
+	// two-hand shove; owner 11:09). Their rows are off in Melee without Gun Bonsai VR: on while you stand in this room,
+	// put back as you leave it. Each is seen as Melee's own event for it (rsqml_pair: 0 down, 3 palms thrust).
+	bool pairHeld, pairWas[2];
+	static const String PAIRCV[] = { "rsqml_groundpound", "rsqml_clearout" };
+	void PairOn()
+	{
+		if (pairHeld || !There("RSQML_TwoHand")) { if (!There("RSQML_TwoHand")) { Step(R_HANDS, 1); Step(R_HANDS, 2); } return; }
+		for (int i = 0; i < 2; i++) { let c = CVar.FindCVar(PAIRCV[i]); if (c) { pairWas[i] = c.GetBool(); c.SetBool(true); } }
+		pairHeld = true;
+	}
+	void PairRestore()
+	{
+		if (!pairHeld) return;
+		for (int i = 0; i < 2; i++) { let c = CVar.FindCVar(PAIRCV[i]); if (c) c.SetBool(pairWas[i]); }
+		pairHeld = false;
+	}
+	void HandsDone()
+	{
+		if (open[R_HANDS]) return;
+		if ((stepsDone[R_HANDS] & 7) == 7) OpenRoom(R_HANDS);
+		else if (!(stepsDone[R_HANDS] & 1)) Say(R_HANDS, "PUNCH ME 3 TIMES");
+		else if (!(stepsDone[R_HANDS] & 2)) Say(R_HANDS, "BOTH FISTS DOWN");
+		else Say(R_HANDS, "BOTH PALMS OUT");
+	}
 	// the room's floor pulses in its colour this many more times (a step done, a lock opened)
 	int pulses, pulseRoom, pulseRgb;
 	bool beamed[NR];
@@ -188,6 +213,7 @@ class RSQCT_Classes : EventHandler
 		MirrorDown();
 		TierRestore();
 		RankRestore();
+		PairRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
 			if ((godSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_GODMODE;
 		godSet = 0;
@@ -285,7 +311,7 @@ class RSQCT_Classes : EventHandler
 		wheelTic = -1;
 		for (int k = 0; k < NR; k++)
 		{
-			SpawnTeacher(k);
+			// (the teacher arrives when you walk in, Enter: owner 11:05)
 			// the locks' hitboxes: spot +2, and TWO HANDS' second at +5
 			for (int n = 0; n < 2; n++)
 			{
@@ -360,6 +386,7 @@ class RSQCT_Classes : EventHandler
 			if (cur >= 0) Say(cur, "");
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
+			if (cur == R_HANDS) PairRestore();
 			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); }
 			cur = at;
 			tintAt = 0;
@@ -448,6 +475,8 @@ class RSQCT_Classes : EventHandler
 		if (k < 0) return;
 		if (dark[k]) { Say(k, "NOT LOADED", C_GREY); return; }
 		if (open[k]) return;
+		// THE TEACHER ARRIVES AS YOU WALK IN, with its beam and sound (owner 11:05: "lets not have them in there already")
+		if (!teacher[k]) SpawnTeacher(k);
 		Say(k, ASK[k]);
 		FigureUp(k, mo);
 		let t = teacher[k];
@@ -459,7 +488,7 @@ class RSQCT_Classes : EventHandler
 		if (k == R_FIT) { GunKit(mo); fitHolster = false; fitDraw = false; FitStart(mo); }
 		if (k == R_GUNS) { GunKit(mo); GunsStart(mo); }
 		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; dualTic = -1; if (!There("RSQ_Dual")) Step(R_TWO, 0); }
-		if (k == R_HANDS) { punchN = 0; Fists(mo); }
+		if (k == R_HANDS) { punchN = 0; FistsOnly(mo); PairOn(); }
 		if (k == R_SHIELD) Give(mo, "SSQ_ShieldSaw");
 		if (k == R_SABER) Give(mo, "UBQS_Saber");
 		if (k == R_FIRE) GrenadeKit(mo);
@@ -711,13 +740,17 @@ class RSQCT_Classes : EventHandler
 			let ml = Svc("RSQML_Service");
 			int kind = ml ? ml.GetInt("punch.kind", "", 0, 0, e.Inflictor) : -1;
 			// a punch: RSQ Melee names it, or the blow is the player's own body (a fist of the loaded set: no missile, no puff)
-			bool punch = (kind >= 0 && kind <= 2) || (e.Inflictor && e.Inflictor == e.DamageSource && e.DamageSource is "PlayerPawn");
+			// (owner 11:05, the door never opened under Brutal Doom: its fists punch on the trigger with a projectile, which
+			// is neither. You carry only fists in this room, so ANY blow of yours that hurts it is a punch; 8 tics apart, so
+			// one blow in two parts counts once)
+			bool punch = e.DamageSource && e.DamageSource.player;
+			if (punch && level.maptime - punchTic < 8) return;
+			if (punch) punchTic = level.maptime;
 			if (punch && !open[R_HANDS])
 			{
 				punchN++;
-				Step(R_HANDS, min(punchN, 3) - 1);
 				React(e.Thing, kind >= 0 && kind <= 2 ? PUNCHES[kind] : "HIT", C_GOOD);
-				if (punchN >= 3) OpenRoom(R_HANDS);
+				if (punchN >= 3) { Step(R_HANDS, 0); HandsDone(); }
 				else Say(R_HANDS, String.Format("%d MORE", 3 - punchN));
 			}
 			else if (!punch) React(e.Thing, "USE YOUR FISTS", TCOL[R_HANDS]);
@@ -1059,6 +1092,13 @@ class RSQCT_Classes : EventHandler
 		if (e.Name ~== "rsqmb_callin" && e.Args[0] == 1 && cur == R_BOSS && bossReal == 2) { BossCalled("the Start Fight card"); return; }
 		// FITTING: a holster by the main hand: the gun in it as the event came and as the last tic ended (the rig's own
 		// handler may have taken it already), confirmed by "rig.holster" in FitTick
+		if (e.Name ~== "rsqml_pair" && cur == R_HANDS && !open[R_HANDS] && (e.Args[0] == 0 || e.Args[0] == 3))
+		{
+			Step(R_HANDS, e.Args[0] == 0 ? 1 : 2);
+			React(teacher[R_HANDS], e.Args[0] == 0 ? "GROUND POUND" : "CLEAR OUT", C_GOOD);
+			HandsDone();
+			return;
+		}
 		if (e.Name ~== "wr_alt" && cur == R_WHEEL && !open[R_WHEEL])
 		{
 			if (e.Args[0] & 1) { Step(R_WHEEL, 2); WheelDone(); }
