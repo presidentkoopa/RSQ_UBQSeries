@@ -60,29 +60,29 @@ class RSQDG_Flight : EventHandler
 	// The owner's RS_WorldHands pull (rs_distance.zs RS_Pull): a WRITTEN path, not a steered one. Each tic the object
 	// is placed on
 	//     start + (palm - start) * e
-	// lifted by the parabola 4 h e (1 - e), h = rsqdg_path_arc (0.25) x the launch distance, capped ONCE at launch by
-	// the lowest ceiling over the whole route (MeasureArc) so a low doorway gives a flatter pull that still arrives.
-	// Moved by TryMove (Z first), lifted 6/12/18 units if the first try is boxed in, and a pull that meets a wall
-	// drops there. Mass does not change it: in WorldHands it never did.
+	// lifted by the parabola 4 h e (1 - e), capped ONCE at launch by the lowest ceiling over the whole route
+	// (MeasureArc) so a low doorway gives a flatter pull that still arrives. Moved by TryMove (Z first), lifted
+	// 6/12/18 units if the first try is boxed in, and a pull that meets a wall drops there. Mass does not change it:
+	// in WorldHands it never did.
 	//
-	// THE PACE IS SOLVED BY DISTANCE (owner 2026-12-14, first desktop play: the pull flung things at him "1000 miles an
-	// hour, insane"; "a smooth arc: quick but not wild"). It was a fixed time of flight (distance / 22 m/s, 6..40 tics)
-	// on a pace curve whose cruise ran 1.23x the average: 32 m/s at the top on any pull over ~4 m, a 4 m pull done in
-	// 6 tics, and 15-28 m/s still on it as it came into the catch radius. Now the object travels ALONG the arc a speed
-	// that is the lowest of three: the TOP SPEED (rsqdg_path_speed, 14 m/s), a pick-up from a quarter of it (Arc Pull
-	// In), and the speed that still stops in time -- sqrt(vEnd^2 + 2 a d), d the arc left before the catch radius, a
-	// the Pull Smoothness's braking -- so it eases in and reaches the catch radius at the CATCH SPEED (rsqdg_path_vcatch,
-	// 3 m/s), then comes on at that speed to the palm. Never faster than the top speed, never slower than the catch
-	// speed. Shortest / Longest Flight still bound it: the top speed is scaled at launch so the solved flight fits.
+	// HALF-LIFE: ALYX'S GRAVITY GLOVES since 2026-12-14b (owner: "did you play Alyx? why do these things lumberingly
+	// launch themselves into the air in a massive arc"). The 12-14 pace (14 m/s top, eased, 26-57 tics, hump a quarter of
+	// the distance) was slow and lobbed high. Now it is a BALLISTIC throw solved for a short, fixed time of flight:
+	//   T = Shortest Flight + the distance at rsqdg_path_speed (13 tics + 1/45 s a metre), at most Longest Flight;
+	//   e runs from 0 to 1 at an even 1/T a tic -- an even pace along the line plus the parabola above IS a throw
+	//   under constant gravity -- and the hump is that gravity's: h = g T^2 / 8, g = rsqdg_path_arc x 9.81 m/s^2.
+	// So the flick POPS it up (the launch's upward speed, gT/2 plus the climb to the palm, ~5 m/s) and it flies a LOW
+	// arc straight in: 0.28 m above the line on a 2 m pull, 0.8 m on a 15 m one, 0.4-0.7 s. A ballistic arrival comes in
+	// at its launch speed (21 m/s on a 15 m pull), so a short MAGNETIC EASE (rsqdg_path_smooth metres, 0.5) before the
+	// catch radius brakes it to the catch speed (rsqdg_path_vcatch, 5 m/s) as it gets there: the catch takes it then,
+	// or it comes on at that speed to the palm. Arc Pull In (rsqdg_path_accel) above 1 starts it slower (off: 1).
 	private bool    flyPath[2];   // this flight is the WorldHands path
-	private int     flyTotal[2];  // its tics as solved at launch (the give-up time and the debug line; the pace is flyS)
-	private double  flyS[2];      // map units travelled along the arc
-	private double  flyV[2];      // its speed now, units a tic
-	private double  flyVTop[2];   // the top speed, units a tic (solved at launch, fits Shortest/Longest Flight)
-	private double  flyVEnd[2];   // the catch speed, units a tic
-	private double  flyAUp[2];    // the pick-up, units a tic per tic (0: top speed from the first tic)
-	private double  flyADn[2];    // the braking, units a tic per tic
-	private double  flyFrac[2];   // how far along the arc, 0..1 (the tumble's clock)
+	private int     flyTotal[2];  // its tics as solved at launch (the give-up time and the debug line)
+	private double  flyRate[2];   // e a tic: 1 / the time of flight
+	private double  flyRamp[2];   // Arc Pull In: tics it takes to reach that rate (0: from the first tic)
+	private double  flyVEnd[2];   // the catch speed, room units a tic
+	private double  flyAEase[2];  // the magnetic ease's braking, room units a tic per tic (0: none, a pure throw)
+	private double  flyFrac[2];   // how far along the line, e 0..1 (the tumble's clock)
 	private Vector3 flyFrom[2];   // the middle of the object at launch
 	private double  flyArcH[2];   // the arc height this pull is allowed, fixed at launch
 
@@ -1007,7 +1007,7 @@ class RSQDG_Flight : EventHandler
 			// THE ROOM DISTANCE, the same measure Near() uses,
 			// so "arrived" here and "catchable" there can never disagree.
 			double catchR = RSQDG_Reach.Num("rsqdg_catch_radius", p, 24.0);
-			bool pathDone = flyPath[h] && flyFrac[h] >= 1.0;   // the whole arc flown (by distance since 12-14)
+			bool pathDone = flyPath[h] && flyFrac[h] >= 1.0;   // the whole arc flown
 			if (flyPath[h] && !pathDone && flyDist[h] <= catchR)
 			{
 				// On its way in and already within reach of the palm: an open
@@ -1116,75 +1116,70 @@ class RSQDG_Flight : EventHandler
 
 	// ---- the WorldHands path ------------------------------------------------
 
-	// At launch: the time of flight from the distance, and the arc this route
-	// allows. All of it from rs_distance.zs RS_Pull.Start.
+	// At launch: the time of flight from the distance, the throw's arc and the ease into the hand (see the header).
 	private void StartPath(int hand, Actor a, Vector3 palm, PlayerInfo p)
 	{
 		Vector3 mid0 = MidOf(a);
 		double dist = (mid0 - palm).Length();
 		flyFrom[hand] = mid0;
-		double want = dist * RSQDG_Reach.Num("rsqdg_path_arc", p, 0.25);
+
+		// THE TIME OF FLIGHT: Shortest Flight plus the distance at Arc Speed, at most Longest Flight.
+		double upm = RSQDG_Reach.MetresToUnits(1.0);
+		double metres = RoomDist(palm - mid0) / upm;
+		double lo = max(1.0, RSQDG_Reach.Num("rsqdg_path_tmin", p, 13.0));
+		double hi = max(lo, RSQDG_Reach.Num("rsqdg_path_tmax", p, 30.0));
+		double perM = TICRATE / max(1.0, RSQDG_Reach.Num("rsqdg_path_speed", p, 45.0));
+		double tics = min(hi, lo + metres * perM);
+		flyRate[hand] = 1.0 / tics;
+		flyRamp[hand] = (clamp(RSQDG_Reach.Num("rsqdg_path_accel", p, 1.0), 1.0, 3.0) - 1.0) * 8.0;
+
+		// THE THROW'S HUMP: h = g T^2 / 8 above the line, in metres, then in map height (PIXELSTRETCH).
+		double secs = tics / TICRATE;
+		double g = max(0.0, RSQDG_Reach.Num("rsqdg_path_arc", p, 1.3)) * 9.81;
+		double want = g * secs * secs / 8.0 * upm / RSQDG_Reach.PIXELSTRETCH;
 		double cap = MeasureArc(a, mid0, palm);
 		flyArcH[hand] = (cap < 0.0) ? want : min(want, cap);
 
-		// THE PACE (see the header): m/s and m/s^2 to units a tic.
-		double upt = RSQDG_Reach.MetresToUnits(1.0) / TICRATE;
-		double vTop = max(0.1, RSQDG_Reach.Num("rsqdg_path_speed", p, 14.0) * upt);
-		double vEnd = clamp(RSQDG_Reach.Num("rsqdg_path_vcatch", p, 3.0) * upt, 0.1, vTop);
-		double acc = clamp(RSQDG_Reach.Num("rsqdg_path_accel", p, 1.6), 1.0, 3.0);
-		double sm = clamp(RSQDG_Reach.Num("rsqdg_path_smooth", p, 0.6), 0.0, 1.0);
-		double rampTics = (acc - 1.0) * 8.0;                       // 1.6: ~5 tics to the top speed; 1: none
-		flyADn[hand] = (10.0 + (1.0 - sm) * 40.0) * upt / TICRATE;  // 0.6: 26 m/s^2; 1: 10 (softest); 0: 50
-		double catchR = RSQDG_Reach.Num("rsqdg_catch_radius", p, 24.0);
-		double lo = max(1.0, RSQDG_Reach.Num("rsqdg_path_tmin", p, 10.0));
-		double hi = max(lo, RSQDG_Reach.Num("rsqdg_path_tmax", p, 60.0));
-		double len = ArcLen(mid0, palm, flyArcH[hand]);
+		// THE MAGNETIC EASE: the throw's last step is its arrival speed; braked to the catch speed over the ease length.
+		flyVEnd[hand] = max(0.1, RSQDG_Reach.Num("rsqdg_path_vcatch", p, 5.0)) * upm / TICRATE;
+		double easeLen = max(0.0, RSQDG_Reach.Num("rsqdg_path_smooth", p, 0.5)) * upm;
+		double vArr = RoomDist(ArcAt(mid0, palm, flyArcH[hand], 1.0) - ArcAt(mid0, palm, flyArcH[hand], 1.0 - flyRate[hand]));
+		flyAEase[hand] = (easeLen > 0.0 && vArr > flyVEnd[hand]) ? (vArr * vArr - flyVEnd[hand] * flyVEnd[hand]) / (2.0 * easeLen) : 0.0;
 
-		// FIT SHORTEST / LONGEST FLIGHT by scaling the top speed (and the catch speed with it if it must), three tries.
-		int tics = PathTics(len, vTop, min(vEnd, vTop), rampTics, flyADn[hand], catchR);
-		for (int i = 0; i < 3 && (tics > hi || tics < lo); i++)
-		{
-			vTop *= double(tics) / (tics > hi ? hi : lo);
-			tics = PathTics(len, vTop, min(vEnd, vTop), rampTics, flyADn[hand], catchR);
-		}
-		flyVTop[hand] = vTop;
-		flyVEnd[hand] = min(vEnd, vTop);
-		flyAUp[hand] = rampTics > 0.0 ? vTop * 0.75 / rampTics : 0.0;
-		flyV[hand] = rampTics > 0.0 ? vTop * 0.25 : vTop;
-		flyS[hand] = 0.0;
 		flyFrac[hand] = 0.0;
-		flyTotal[hand] = tics;
+		flyTotal[hand] = int(ceil(tics));
 		a.Vel = (0, 0, 0);
 		if (RSQDG_Reach.Flag("rsqdg_debug", p, false))
-			Console.Printf("[RSQDG] path: dist %.0f  arc length %.0f  %d tics  top %.1f m/s  catch %.1f m/s  arc %.0f (wanted %.0f, room %.0f)",
-				dist, len, flyTotal[hand], flyVTop[hand] / upt, flyVEnd[hand] / upt, flyArcH[hand], want, cap);
+			Console.Printf("[RSQDG] path: dist %.0f (%.1f m)  %.1f tics  arc %.0f (wanted %.0f, room %.0f)  arrival %.1f m/s  ease to %.1f m/s",
+				dist, metres, tics, flyArcH[hand], want, cap, vArr * TICRATE / upm, flyVEnd[hand] * TICRATE / upm);
 	}
 
-	// One tic's speed along the arc: the lowest of the top speed, the pick-up and the speed that still brakes to the
-	// catch speed at the catch radius; never under the catch speed (or what is left).
-	static double PathSpeed(double v, bool first, double rem, double vTop, double vEnd, double aUp, double aDn, double catchR)
+	// A point of the path: the line from `a` to `b` at e, lifted by the hump 4 hgt e (1 - e).
+	static Vector3 ArcAt(Vector3 a, Vector3 b, double hgt, double e)
 	{
-		double s = vTop;
-		if (!first && aUp > 0.0) s = min(s, v + aUp);
-		else if (aUp > 0.0) s = min(s, v);
-		s = min(s, sqrt(vEnd * vEnd + 2.0 * aDn * max(0.0, rem - catchR)));
-		return max(s, min(vEnd, rem));
+		Vector3 q = a + (b - a) * e;
+		q.z += 4.0 * hgt * e * (1.0 - e);
+		return q;
 	}
 
-	// The tics a pull of arc length `len` takes at that pace, counted as StepPath will fly it (the hand held still).
-	static int PathTics(double len, double vTop, double vEnd, double rampTics, double aDn, double catchR)
+	// The e a tic of the path reaches: the throw's even step (slower through Arc Pull In), or, braking into the catch
+	// radius, the step that keeps to v^2 = vEnd^2 + 2 a d (d the distance left to the catch radius; the catch speed
+	// inside it). `cur` is where the object is, `rem` its room distance to the palm.
+	static double PathNextE(double e, int tic, double rate, double ramp, Vector3 from, Vector3 palm, double hgt,
+		Vector3 cur, double vEnd, double aEase, double catchR)
 	{
-		double aUp = rampTics > 0.0 ? vTop * 0.75 / rampTics : 0.0;
-		double v = rampTics > 0.0 ? vTop * 0.25 : vTop;
-		double s = 0.0;
-		int n = 0;
-		while (s < len && n < 1000)
-		{
-			v = PathSpeed(v, n == 0, len - s, vTop, vEnd, aUp, aDn, catchR);
-			s += v;
-			n++;
-		}
-		return max(1, n);
+		double r = rate;
+		if (ramp > 0.0) r *= min(1.0, 0.25 + 0.75 * double(tic - 1) / ramp);
+		double en = min(1.0, e + r);
+		if (aEase <= 0.0) return en;
+		double rem = RoomDist(palm - cur);
+		if (rem < 0.001) return 1.0;
+		double d = rem - catchR;
+		double s = d > 0.0 ? sqrt(aEase * aEase + vEnd * vEnd + 2.0 * aEase * d) - aEase : vEnd;
+		s = max(s, min(vEnd, rem));
+		double sNom = RoomDist(ArcAt(from, palm, hgt, en) - cur);
+		if (s < sNom) en = min(en, e + (1.0 - e) * min(1.0, s / rem));
+		return en;
 	}
 
 	// HOW HIGH THIS PULL CAN ARC WITHOUT MEETING A CEILING (MeasureArc, verbatim
@@ -1218,18 +1213,14 @@ class RSQDG_Flight : EventHandler
 	// One tic of the path. False when the object could not move: it met a wall.
 	private bool StepPath(int h, Actor a, Vector3 palm, PlayerInfo p)
 	{
-		// THE PACE ALONG THE ARC TO WHERE THE HAND IS NOW (the header): its length re-measured to the live palm, the
-		// speed solved for what is left of it. ArcE finds the e that far along the curve (the hump climbs steepest at
-		// the start, so an even pace in e alone lurched: rig 11-05).
-		double len = ArcLen(flyFrom[h], palm, flyArcH[h]);
+		// THE THROW TO WHERE THE HAND IS NOW (the header): the line re-aimed at the live palm every tic, e on at the
+		// throw's even pace, braked by the magnetic ease into the catch radius.
 		double catchR = RSQDG_Reach.Num("rsqdg_catch_radius", p, 24.0);
-		flyV[h] = PathSpeed(flyV[h], flyS[h] <= 0.0, len - flyS[h], flyVTop[h], flyVEnd[h], flyAUp[h], flyADn[h], catchR);
-		flyS[h] = min(len, flyS[h] + flyV[h]);
-		flyFrac[h] = len > 0.001 ? clamp(flyS[h] / len, 0.0, 1.0) : 1.0;
-		double e = ArcE(flyFrom[h], palm, flyArcH[h], flyFrac[h]);
+		flyFrac[h] = PathNextE(flyFrac[h], flyTic[h], flyRate[h], flyRamp[h], flyFrom[h], palm, flyArcH[h],
+			MidOf(a), flyVEnd[h], flyAEase[h], catchR);
+		double e = flyFrac[h];
 		// HOMES TO WHERE YOUR HAND IS NOW, re-read every tic.
-		Vector3 pos = flyFrom[h] + (palm - flyFrom[h]) * e;
-		pos.z += 4.0 * flyArcH[h] * e * (1.0 - e);
+		Vector3 pos = ArcAt(flyFrom[h], palm, flyArcH[h], e);
 
 		// Z FIRST, CLAMPED TO THE ROOM, then XY by TryMove -- a real move that
 		// stops at walls, not SetOrigin, which passes through them.
@@ -1276,54 +1267,8 @@ class RSQDG_Flight : EventHandler
 		return moved;
 	}
 
-	// (The time-keyed pace, PathE / PathI with PATH_V0 0.25 and PATH_V1 0.15, owner 11-05 "the Whip's even pace", is
-	// gone 2026-12-14: its pace was solved by time, so a short pull still slammed in. The pace is now by distance:
-	// PathSpeed above. ArcE below is unchanged.)
-	// The e at which the arc from `a` to `b` with hump `hgt` has covered fraction `s` of its length (the curve
-	// sampled in ARC_N chords, the chord interpolated linearly). The same points as before, only the pacing.
-	const ARC_N = 24;
-	static double ArcLen(Vector3 a, Vector3 b, double hgt)
-	{
-		Vector3 d = b - a;
-		double sum = 0.0;
-		Vector3 prev = a;
-		for (int i = 1; i <= ARC_N; i++)
-		{
-			double e = double(i) / ARC_N;
-			Vector3 q = a + d * e;
-			q.z += 4.0 * hgt * e * (1.0 - e);
-			sum += (q - prev).Length();
-			prev = q;
-		}
-		return sum;
-	}
-	static double ArcE(Vector3 a, Vector3 b, double hgt, double s)
-	{
-		if (s <= 0.0) return 0.0;
-		if (s >= 1.0) return 1.0;
-		Vector3 d = b - a;
-		double len[25];   // ARC_N + 1
-		len[0] = 0.0;
-		Vector3 prev = a;
-		for (int i = 1; i <= ARC_N; i++)
-		{
-			double e = double(i) / ARC_N;
-			Vector3 q = a + d * e;
-			q.z += 4.0 * hgt * e * (1.0 - e);
-			len[i] = len[i - 1] + (q - prev).Length();
-			prev = q;
-		}
-		if (len[ARC_N] < 0.001) return s;
-		double want = s * len[ARC_N];
-		for (int i = 1; i <= ARC_N; i++)
-		{
-			if (len[i] < want) continue;
-			double seg = len[i] - len[i - 1];
-			double k = seg > 0.0 ? (want - len[i - 1]) / seg : 0.0;
-			return (i - 1 + k) / ARC_N;
-		}
-		return 1.0;
-	}
+	// (The time-keyed pace PathE / PathI (11-05), the by-distance PathSpeed / PathTics / ArcLen / ArcE (12-14) are gone
+	// 2026-12-14b: the pull is a throw again, e even in time, PathNextE above.)
 	// ---- the tumble ----------------------------------------------------------
 
 	private void SaveTumble(int hand, Actor a, PlayerInfo p)
@@ -1370,13 +1315,13 @@ class RSQDG_Flight : EventHandler
 	}
 
 	// KEYED ON HOW FAR ALONG: turns across the whole flight, so near and far pulls
-	// turn the same amount. The Arc uses its share of the arc flown (since 12-14,
-	// so the turning slows with the ease into the hand); a steered or lobbed pull
+	// turn the same amount. The Arc uses how far along the line it is (even in time
+	// since 12-14b, slowing only in the ease into the hand); a steered or lobbed pull
 	// uses how far along it is.
 	private void StepTumble(int h, Actor a)
 	{
 		if (tumTurns[h] == 0) return;
-		double t = flyPath[h] ? flyFrac[h] : Progress(h);   // the Arc: how far along it (by distance since 12-14)
+		double t = flyPath[h] ? flyFrac[h] : Progress(h);   // the Arc: how far along the line (even in time since 12-14b)
 		double before = a.Roll;
 		a.Roll = tumRoll[h] + tumTurns[h] * 360.0 * t;
 		// ALIVE: it spins about its own up as well as end over end, fastest mid-flight (a voxel or a model shows it)

@@ -26,7 +26,8 @@
 // event it names, rig.zs NetworkProcess -> Ask). DEMO_NAMES below; each is a path from the hand to a place on the body
 // (a holster's ring, which lights, or a point: the cigarette pocket, the lips, the chest, the watch spot) and back. While
 // one plays the holster tip waits; nothing else about the tip changed. "Show On My Body" ("mirror.show" <place>) lights
-// that place's rings and stands the mirror up for LIT_TICS (mirror.zs reads litUntil / litPlace).
+// that place's rings and stands the mirror up for LIT_TICS, or until "mirror.hide" when asked with hold tics -1
+// (2026-12-14, ShowMirror / HideMirror; mirror.zs reads MirrorLit() / litPlace).
 //
 // LOCAL ONLY: the ghost and the ring are this machine's (as the Rig's rings and icons; a subclass of RSQTR_Marker, so a
 // load clears it, ClearLocalMarks); the cvar is set only on the machine of the player who holstered.
@@ -78,6 +79,12 @@ class RSQTR_Ghost play
 	int mask;                      // the moves that can play now, a bit per DEMO_NAMES (Avail, every live tic): the menu reads it
 	bool liveNow;                  // the rig ran this tic (alive, Tactical Rig on, VR hands)
 	int litPlace, litUntil;        // Show On My Body: PLACES index, lit while level.maptime < litUntil
+	// SHOW UNTIL HIDDEN (2026-12-14, owner's notes 9 and 13: "the mirror keeps appearing and disappearing", "it must stay
+	// until the room's task is done"): a show asked with hold tics -1 stands until "mirror.hide" (hooks.zs). While held, no
+	// timer runs, a later show (held or timed, from any caller) only changes the lit place, and a tic with the rig not live
+	// does not drop it (Avail). MirrorLit() is what the mirror and the lit rings read.
+	bool litHold;
+	bool MirrorLit() { return litHold || litUntil > level.maptime; }
 	int demoMesh;                  // as meshState, for Show Me (kept apart so the tip's own first look is unchanged)
 
 	static bool Done() { let c = RSQTR_CvKeep.Find("rsqtr_tip_holster"); return !c || c.GetBool(); }
@@ -89,7 +96,7 @@ class RSQTR_Ghost play
 		bool gap = lastTic > 0 && level.maptime - lastTic > 1;
 		lastTic = level.maptime;
 		if (gap && showing) Halt(p, "the Rig was off");
-		if (litUntil > level.maptime) LightPlace(rig, pmo, p);          // How To Play's Show On My Body
+		if (MirrorLit()) LightPlace(rig, pmo, p);          // How To Play's Show On My Body (and a held mirror)
 		if (demoOn) { if (showing) Halt(p, "show me"); Demo(rig, pmo, p); return; }   // How To Play's Show Me: the tip waits
 		if (Done()) { if (showing) Halt(p, "tip done"); return; }
 		if (meshState == 0)
@@ -237,6 +244,42 @@ class RSQTR_Ghost play
 		let rig = RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig"));
 		return rig && rig.ghost && rig.ghost.liveNow && PlaceIndex(place) >= 0;
 	}
+	// a held show is taken whenever the rig is loaded and the place is known: it waits for the rig to be live
+	clearscope static bool CanHold(String place)
+	{
+		let rig = RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig"));
+		return rig && PlaceIndex(place) >= 0;
+	}
+
+	// THE MIRROR'S SHOW AND HIDE, one place for every caller (the menu's network event through Ask, and the play-scope
+	// "mirror.show" / "mirror.hide" of hooks.zs). tics: 0 the old 10 s (LIT_TICS), -1 until hidden, more than 0 that many.
+	// Returns true when taken.
+	//  - held: stays held; only the place changes. Nothing restarts, so a repeated show can never blink it.
+	//  - timed: never shortens a show already up (the later end wins), and is ignored while a hold stands (place only).
+	bool ShowMirror(int pl, int tics, PlayerInfo p)
+	{
+		if (pl < 0 || pl >= RSQTR_Ghost.PLACES.Size()) return false;
+		if (tics < 0)
+		{
+			bool was = litHold;
+			litPlace = pl;
+			litHold = true;
+			if (Dbg(p)) Console.Printf("T_GHOST t%d mirror %s: %s, until hidden", level.maptime, was ? "still held" : "held", RSQTR_Ghost.PLACES[pl]);
+			return true;
+		}
+		if (!liveNow) return false;
+		litPlace = pl;
+		if (litHold) return true;
+		litUntil = max(litUntil, level.maptime + (tics > 0 ? tics : LIT_TICS));
+		if (Dbg(p)) Console.Printf("T_GHOST t%d show on my body: %s, until t%d", level.maptime, RSQTR_Ghost.PLACES[pl], litUntil);
+		return true;
+	}
+	void HideMirror(PlayerInfo p)
+	{
+		if (Dbg(p) && MirrorLit()) Console.Printf("T_GHOST t%d mirror hidden", level.maptime);
+		litHold = false;
+		litUntil = 0;
+	}
 
 	// which hand a move is done with: 0 main, 1 off, 2 both
 	static int DemoHand(int d)
@@ -291,7 +334,10 @@ class RSQTR_Ghost play
 		let g = rig.ghost;
 		g.liveNow = on;
 		g.mask = 0;
-		if (!on) { g.demoOn = false; g.litUntil = 0; return; }
+		// (2026-12-14) a tic with the rig not live (OverrideAttackPosDir dropping for a frame, a weapon raise) no longer
+		// cuts the mirror's show short: that blinked it off for good mid-room. A timed show still ends with death; a held
+		// one ends only with "mirror.hide" (the mirror itself is not drawn while you are dead: mirror.zs want).
+		if (!on) { g.demoOn = false; if (pmo.health <= 0) g.litUntil = 0; return; }
 		if (g.demoMesh == 0) g.demoMesh = (Wads.CheckNumForFullName(HAND_MD3) >= 0 && Wads.CheckNumForFullName(HAND_PNG) >= 0) ? 1 : 2;
 		for (int d = 0; d < RSQTR_Ghost.DEMO_NAMES.Size(); d++)
 		{
@@ -314,12 +360,15 @@ class RSQTR_Ghost play
 		}
 		else if (what.IndexOf("rsqtr_mirrorshow:") == 0)
 		{
-			int pl = PlaceIndex(what.Mid(17));
-			if (pl < 0 || !liveNow) return;
-			litPlace = pl;
-			litUntil = level.maptime + LIT_TICS;
-			if (Dbg(players[consoleplayer])) Console.Printf("T_GHOST t%d show on my body: %s", level.maptime, RSQTR_Ghost.PLACES[pl]);
+			// "rsqtr_mirrorshow:<PLACE>" (the old 10 s) or "rsqtr_mirrorshow:<PLACE>:<tics>" (-1 until hidden)
+			String rest = what.Mid(17);
+			Array<String> f;
+			rest.Split(f, ":");
+			int pl = f.Size() > 0 ? PlaceIndex(f[0]) : -1;
+			int tics = f.Size() > 1 ? f[1].ToInt() : 0;
+			ShowMirror(pl, tics, players[consoleplayer]);
 		}
+		else if (what == "rsqtr_mirrorhide") HideMirror(players[consoleplayer]);
 	}
 
 	static double Ease(double x) { x = clamp(x, 0.0, 1.0); return 0.5 - 0.5 * cos(x * 180.0); }

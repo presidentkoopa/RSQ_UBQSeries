@@ -183,9 +183,6 @@ class RSQ_PunchHand play
 	bool prevValid;
 	int prevTic;
 	double prevYaw;
-	int turnHold;         // a snap turn the frames have not drawn yet: until this tic, the first tic the hand moves is dropped
-	Vector3 turnLoc;      // ... and the stale pose that tic held
-	int turnOwed;         // 2026-12-12 code read: turns stepped but not yet drawn (a snap, then RSQ Wheel handing it back)
 	Vector3 path;         // this swing's travel so far, real metres (the vertical x pixelstretch): which punch it is
 	// this hand's last landed punch (Deliver), copied onto the glove when the fist is one (RSQ_Glove's fields, same names)
 	double lastPower, lastSpeed;
@@ -229,11 +226,10 @@ class RSQML_Gloves : StaticEventHandler
 	// SuperPunchOut's QZD velocity rules (spo_qzd.zs LocalHandVel), unchanged
 	const JUMP_UNITS = 48.0;
 	const MAX_GAP = 3;
-	const SNAP_DEG = 15.0;
-	const STILL_UNITS = 0.5;  // a hand that moved less than this in a tic "did not move" (a repeated frame; HandSync packs quarter units)
-	const TURN_WAIT = 35;     // tics a stale snap tic waits for the frame that turns the hands
+	// (SNAP_DEG / STILL_UNITS / TURN_WAIT went 2026-12-14: the snap-turn rule is RSQML_TurnGuard's, core.zs)
 
 	RSQ_PunchHand hands[MAXPLAYERS * 2];
+	RSQML_TurnGuard turnG[MAXPLAYERS];   // 2026-12-14: each player's yaw steps of the last second (Read; core.zs)
 	// 2026-11-27 (owner: "i do not have a hand pose for slapping, so i never thought to use it ... can fists just smack
 	// away missiles"): THERE IS NO FIST / OPEN PALM ANY MORE. The trigger tap that flipped a hand (2026-11-02) is gone
 	// with its fields, its click and its debug line. A fist's swing swats a shot it meets AND punches a body it meets
@@ -596,6 +592,9 @@ class RSQML_Gloves : StaticEventHandler
 			let pmo = players[pn].mo;
 			if (!pmo || pmo.health <= 0) { LetGoCaught(pn, 0, true); LetGoCaught(pn, 1, true); continue; }
 			RSQML_Body.Ensure(pmo);
+			// 2026-12-14: the yaw steps, every tic whatever the hands hold (RSQML_TurnGuard, core.zs)
+			if (!turnG[pn]) turnG[pn] = new('RSQML_TurnGuard');
+			turnG[pn].Note(pmo.angle);
 			for (int h = 0; h < 2; h++)
 			{
 				Weapon g; bool fist;
@@ -631,7 +630,6 @@ class RSQML_Gloves : StaticEventHandler
 		bool had = st.prevValid;
 		Vector3 prev = st.loc;
 		double yawD = Actor.DeltaAngle(st.prevYaw, pmo.angle);
-		double yawStep = abs(yawD);
 		st.prevHand = st.hand;
 		st.hand = hp;
 		st.loc = loc;
@@ -640,38 +638,13 @@ class RSQML_Gloves : StaticEventHandler
 		st.prevValid = true;
 		st.vel = (0, 0, 0);
 		if (!had || dt < 1 || dt > MAX_GAP) return;
-		// A SNAP TURN IS NOT A PUNCH (2026-12-12, rig: /home/claude/proof/snapfire). QuestZDoom writes the hands only when it
-		// renders, so on the tic the snap reaches pawn.angle the hand often still holds the frame drawn BEFORE the turn, and
-		// the next drawn frame jumps it by the turn (9.7 m/s at 31 units out: a punch, with BD22 VR's free off fist too).
-		// Dropping only the snap tic stored that stale pose as the last one. So: if the snap tic's hand did not move, the
-		// first later tic it does move is the turn arriving, however many tics late, and is dropped too (it re-seeds).
-		// 2026-12-12 code read (combined rig check: RSQ Wheel open, 22/40 snaps threw a free-fist punch at 9.78 m/s): every
-		// yaw step OWES one hand arrival, in either direction. The Wheel's Hold Still hands a snap back the next tic (a second
-		// step, the other way). The old rule asked only "did the hand move on this step's tic?": on the hand-back tic it had
-		// (the FIRST turn's frame arriving), so the second turn's own frame, a tic later, read as a punch. Now a step whose
-		// tic the hand moved pays an earlier step's debt if one is still owed, and this step stays owed; each later tic the
-		// hand moves pays one (dropped, re-seeded) until nothing is owed, within TURN_WAIT tics. Any turn of the pawn (a
-		// snap, the Wheel's hand-back, a teleport's facing) is a step here; nothing else in the series sets the pawn's angle.
-		if (yawStep > SNAP_DEG * dt)
-		{
-			int owed = (st.turnHold > 0 && now <= st.turnHold) ? st.turnOwed : 0;
-			owed++;
-			if ((loc - prev).Length() >= STILL_UNITS) owed--;
-			st.turnOwed = min(owed, 3);
-			if (owed > 0) { st.turnHold = now + TURN_WAIT; st.turnLoc = loc; }
-			else st.turnHold = 0;
-			return;
-		}
-		if (st.turnHold > 0)
-		{
-			if (now > st.turnHold) { st.turnHold = 0; st.turnOwed = 0; }
-			else if ((loc - st.turnLoc).Length() >= STILL_UNITS)
-			{
-				st.turnLoc = loc;
-				if (--st.turnOwed <= 0) { st.turnHold = 0; st.turnOwed = 0; }
-				return;
-			}
-		}
+		// A SNAP TURN IS NOT A PUNCH (2026-12-12, rig: /home/claude/proof/snapfire; 2026-12-14 code read, owner: "snap turn
+		// still fires melee attacks when snap-turning rapidly"). QuestZDoom writes the hands only when it renders, so a snap
+		// reaches the hand a tic or more after the pawn's angle, sometimes out and back, and in a run of snaps several turns
+		// arrive in any order. The 12-12 rule counted them (each step owed one arrival, a tic the hand moved paid one, at
+		// most 3) and a run broke the count. Now every move is read with the turn taken out: RSQML_TurnGuard (core.zs) keeps
+		// the player's yaw steps of the last second and answers the turn, if any, that explains this move; what is left is
+		// the arm. No count, no cap; a still hand reads ~0 whatever the run, and a real punch in it is read as before.
 		// 2026-12-12 code read: the last tic's hand is turned by the body's yaw change before differencing, as the club reader
 		// does (club.zs RSQML_ClubSync.Fix). Measured in world axes, a smooth turn swept a held-out fist round the body at
 		// about 2 m/s from 5.5 degrees a tic, under the snap cutoff: it armed and landed punches with no arm moving.
@@ -681,6 +654,13 @@ class RSQML_Gloves : StaticEventHandler
 		Vector3 d = loc - prev;
 		Vector3 dR = loc - RSQML_ClubSync.Flat(prev, yawD);
 		if (dR.Length() < d.Length()) d = dR;
+		let tg = turnG[pmo.PlayerNumber()];
+		double ta = tg ? tg.Fit(prev, loc) : 0;
+		if (ta != 0)
+		{
+			Vector3 dT = loc - RSQML_TurnGuard.TurnBy(prev, ta);
+			if (dT.Length() < d.Length()) d = dT;
+		}
 		if (d.Length() > JUMP_UNITS * dt) return;
 		st.vel = d * (double(TICRATE) / dt);
 		CatchTick(pmo, g, h, st);

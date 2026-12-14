@@ -279,15 +279,16 @@ user bool  rsqdg_trace    = false;
 // (its CVARINFO and code), not a new number.
 //
 // The pull's path, rsqdg_flight_mode 2 (rs_distance.zs RS_Pull):
-// THE PACE IS BY DISTANCE since 2026-12-14 (owner: "1000 miles an hour, insane"; "quick but not wild"): flight.zs PathSpeed.
-nosave float rsqdg_path_speed = 14.0;   // metres/sec, the TOP speed along the arc, never passed (was 22, the AVERAGE over the
-                                        // straight line, which put the peak at 32 m/s; 15 before owner 10-31 "quicker")
-nosave float rsqdg_path_vcatch = 3.0;   // metres/sec it eases to by the catch radius and comes into the palm at (new 12-14)
-nosave float rsqdg_path_tmin  = 10.0;   // tics, the shortest flight (was 6: a 4 m pull in 6 tics)
-nosave float rsqdg_path_tmax  = 60.0;   // tics, the longest (was 40; 70 before that): a 15 m pull takes ~57 at 14 m/s
-nosave float rsqdg_path_accel = 1.6;    // 1 is top speed from the first tic, above 1 a pick-up from a quarter of it ((x-1)*8 tics)
-nosave float rsqdg_path_arc   = 0.25;   // arc height as a fraction of the launch distance, capped by the route's ceiling (was 0.15)
-nosave float rsqdg_path_smooth = 0.6;   // how softly it brakes into the catch: 10 + (1 - x) * 40 m/s^2 (0.6: 26; 1 softest)
+// HALF-LIFE: ALYX'S GRAVITY GLOVES since 2026-12-14b (owner: "lumberingly launch themselves into the air in a massive
+// arc"): a ballistic throw solved for a short time of flight, a low arc, a short magnetic ease into the catch (flight.zs
+// StartPath). 2 m: 0.4 s, 0.28 m above the line; 15 m: 0.7 s, 0.8 m. aim.zs Migrate generation 6 moves the 12-14 values.
+nosave float rsqdg_path_speed = 45.0;   // metres/sec: each metre of the pull adds 1/45 s to its time of flight (12-14: 14, the TOP speed)
+nosave float rsqdg_path_vcatch = 5.0;   // metres/sec the magnetic ease brakes it to by the catch radius, then on into the palm (12-14: 3)
+nosave float rsqdg_path_tmin  = 13.0;   // tics every pull takes, plus its distance at rsqdg_path_speed (12-14: 10, the shortest)
+nosave float rsqdg_path_tmax  = 30.0;   // tics, the longest (12-14: 60): a 20 m pull takes ~29
+nosave float rsqdg_path_accel = 1.0;    // 1 is the throw's pace from the first tic (12-14: 1.6), above 1 a pick-up from a quarter of it ((x-1)*8 tics)
+nosave float rsqdg_path_arc   = 1.3;    // the throw's gravity in g: the arc's hump is g T^2 / 8, capped by the route's ceiling (12-14: 0.25, a share of the distance)
+nosave float rsqdg_path_smooth = 0.5;   // metres of magnetic ease before the catch radius; 0 is a pure throw into the palm (12-14: 0.6, braking softness)
 nosave float rsqdg_spin       = 1.0;    // turns about its own up across a pull, as well as the tumble (0 off)
 // End-over-end turns across the whole pull, every flight mode. WorldHands' shipped
 // default 0.5 ("beautiful" in the headset); whole numbers land the way they left,

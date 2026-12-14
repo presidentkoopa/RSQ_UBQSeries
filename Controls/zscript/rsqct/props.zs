@@ -54,26 +54,26 @@ class RSQCT_Coin : Actor
 }
 
 // THE ANSWER BUTTONS (2026-12-14, the owner's first desktop play, note 6: "the player needs a way to say YES, NO or REPEAT
-// INSTRUCTIONS. Buttons, switches or shootables in the room"). Big arcade plates with their word (sprites RQBT, drawn by
-// tools/training/gen_training_props.py: A YES, B NO, C REPEAT, D SKIP, E-H the same lit; YES stands in the middle of a row,
-// NO on its left, REPEAT on its right). Shoot one, punch it, touch it
+// INSTRUCTIONS. Buttons, switches or shootables in the room"; 2026-12-14b, playtest note 9: "Buttons overall: BEGIN +
+// REPEAT only"). Big arcade plates with their word (sprites RQBT, drawn by tools/training/gen_training_props.py: A BEGIN,
+// B REPEAT, C and D the same lit; BEGIN stands in the middle of a row, REPEAT on its right). Shoot one, punch it, touch it
 // with a hand, or press Use looking at it (training.zs ButtonsTick): the room's handler is told (Answer). Solid, so walking
 // into one never answers it; it takes no damage (DamageMobj answers and returns 0: no other mod hears a hit), and only a
 // player's hit counts (a monster's stray shot does not). Not a monster: no kill count, no aim assist, never a target.
 class RSQCT_Button : Actor
 {
-	int kind;          // 1 YES, 2 NO, 3 REPEAT, 4 SKIP (RSQCT_Training.A_*)
+	int kind;          // 1 BEGIN, 2 REPEAT (RSQCT_Training.A_*)
 	int booth;         // the booth it answers for (0 the entrance)
-	bool side;         // a drill's own REPEAT / SKIP pair (the east wall), not the question's row
+	bool side;         // a drill's own REPEAT (the east wall), not the question's row
 	int litTics;
 
 	Default
 	{
-		Radius 33;
-		Height 27;
+		Radius 42;         // (the plate 42 x 17 pixels at Scale 2: 84 x 34 map units; 2026-12-14b, bigger to read)
+		Height 34;
 		Health 1000;
 		Mass 10000;
-		Scale 1.6;
+		Scale 2.0;
 		+SHOOTABLE
 		+SOLID
 		+NOGRAVITY
@@ -94,7 +94,7 @@ class RSQCT_Button : Actor
 
 	void Setup(int k, int b, bool sd)
 	{
-		kind = clamp(k, 1, 4);
+		kind = clamp(k, 1, 2);
 		booth = b;
 		side = sd;
 		frame = kind - 1;
@@ -104,7 +104,7 @@ class RSQCT_Button : Actor
 	void Flash()
 	{
 		litTics = 12;
-		frame = kind + 3;
+		frame = kind + 1;
 	}
 
 	override void Tick()

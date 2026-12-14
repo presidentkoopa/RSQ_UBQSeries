@@ -72,11 +72,142 @@ class OptionMenuItemRSQCTTrainAnswer : OptionMenuItemSubmenu
 // yes / no it asks ("$SAFEMESSAGE": the game you are in is left), then "map RSQTRAIN". Its own class only so How To
 // Play's row can find it (by the name "RSQCTTutorial") and put it under Controls; Radiant Silvergun Options would sort it
 // last otherwise (rsmenu Arrange: a row that opens no page it knows goes to the end).
+// 2026-12-14b (the owner's note 15: "a row like 'Go to Training Room'"): labelled so in MENUDEF, put FIRST in Radiant
+// Silvergun Options by How To Play's row (howto.zs OptionMenuItemRSQCTHowToLink.Ticker), and drawn in gold.
 class OptionMenuItemRSQCTTutorial : OptionMenuItemSafeCommand
 {
 	OptionMenuItemRSQCTTutorial Init(String label)
 	{
 		Super.Init(label, "map " .. RSQCT_Training.MAPNAME);
 		return self;
+	}
+
+	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)
+	{
+		drawLabel(indent, y, selected ? OptionMenuSettings.mFontColorSelection : Font.CR_GOLD);
+		return indent;
+	}
+}
+
+// THE BIG QUESTION SCREENS (2026-12-14b, the owner's playtest note 16: "can't read shit when you ask about controls"):
+// RSQ Controls' two first-launch screens, OptionMenu "RSQCT_FirstRun" (RSQoopaControls) and "RSQCT_TrainAsk" (the
+// Tutorial), drawn big: the title in the big font, every StaticText row a line of large text, and each answer row a wide
+// plate, the selected one lit gold. The rows are still the MENUDEF's own (their Activate does the work); Up / Down /
+// Enter / Back are the option menu's, a pointer (a VR controller's laser, a mouse) selects a plate and a click presses it.
+// On RSQCT_FirstRun the screen may TELL rather than ask (RSQCT_FirstRun.Tells, howto.zs: a fresh config): its own words
+// then, and the first input of any kind writes RSQoopaControls (RSQCT_FirstRun.ApplyNow: only inside a menu's input or
+// event call may a key be bound).
+class RSQCT_BigAsk : OptionMenu
+{
+	const VW = 640;
+	const VH = 400;
+	const BODY_K = 1.6;      // the body's lines: Doom's small font, x 1.6 of a 640 x 400 screen (twice the option rows)
+	const ROW_K = 2.0;       // the answer plates' words
+	const ROW_W = 560;
+	const ROW_H = 34;
+	const ROW_GAP = 10;
+	double s, ox, oy;
+
+	static const String TELL[] = {
+		"YOUR BUTTONS ARE NOW THE SERIES LAYOUT,",
+		"RSQOOPACONTROLS (AND YOU CROUCH BY CROUCHING).",
+		"THE LAYOUT: F1 > HOW TO PLAY > CONTROLS.",
+		" ",
+		"WANT YOUR OWN BUTTONS BACK? CHOOSE NO BELOW,",
+		"OR LATER: OPTIONS > RADIANT SILVERGUN OPTIONS",
+		"> CONTROLS (RSQOOPACONTROLS / MY OWN)." };
+
+	bool IsFirstRun() { return mDesc && mDesc.mMenuName == 'RSQCT_FirstRun'; }
+	bool Telling() { return IsFirstRun() && RSQCT_FirstRun.Tells(); }
+
+	void Frame()
+	{
+		double w = Screen.GetWidth(), h = Screen.GetHeight();
+		s = min(w / VW, h / VH);
+		ox = (w - VW * s) / 2;
+		oy = (h - VH * s) / 2;
+	}
+
+	// one line, centred at y (virtual), shrunk to fit the screen's width
+	void Line(Font f, int col, double y, String t, double k)
+	{
+		double tw = f.StringWidth(t) * k;
+		if (tw > VW - 40) { k *= (VW - 40) / tw; tw = VW - 40; }
+		Screen.DrawText(f, col, ox + (VW - tw) / 2 * s, oy + y * s, t, DTA_ScaleX, s * k, DTA_ScaleY, s * k);
+	}
+
+	// the body's lines and the plates, as drawn: the plates' items and their tops (virtual y)
+	void Layout(out Array<int> rows, out Array<double> tops, out double bodyTop)
+	{
+		rows.Clear(); tops.Clear();
+		int lines = 0;
+		if (Telling()) lines = TELL.Size();
+		else for (int i = 0; i < mDesc.mItems.Size(); i++) if (mDesc.mItems[i] is "OptionMenuItemStaticText") lines++;
+		for (int i = 0; i < mDesc.mItems.Size(); i++) if (mDesc.mItems[i].Selectable()) rows.Push(i);
+		double lh = smallfont.GetHeight() * BODY_K * 1.25;
+		double tall = lines * lh + 16 + rows.Size() * (ROW_H + ROW_GAP);
+		bodyTop = max(78.0, (VH + 70 - tall) / 2);
+		double y = bodyTop + lines * lh + 16;
+		for (int r = 0; r < rows.Size(); r++) { tops.Push(y); y += ROW_H + ROW_GAP; }
+	}
+
+	override void Drawer()
+	{
+		Frame();
+		Screen.Clear(0, 0, Screen.GetWidth(), Screen.GetHeight(), Color(10, 10, 10));   // (solid: Screen.Dim reads much darker under Brutal Doom, howto.zs Box)
+		String title = Telling() ? "RSQOOPACONTROLS ARE ON" : StringTable.Localize(mDesc.mTitle);
+		Line(bigfont, Font.CR_GOLD, 24, title.MakeUpper(), 1.5);
+		Array<int> rows;
+		Array<double> tops;
+		double y;
+		Layout(rows, tops, y);
+		double lh = smallfont.GetHeight() * BODY_K * 1.25;
+		if (Telling()) for (int i = 0; i < TELL.Size(); i++) { Line(smallfont, Font.CR_WHITE, y, TELL[i], BODY_K); y += lh; }
+		else for (int i = 0; i < mDesc.mItems.Size(); i++)
+		{
+			let it = mDesc.mItems[i];
+			if (!(it is "OptionMenuItemStaticText")) continue;
+			String t = StringTable.Localize(it.mLabel);
+			Line(smallfont, Font.CR_WHITE, y, t.MakeUpper(), BODY_K);
+			y += lh;
+		}
+		for (int r = 0; r < rows.Size(); r++)
+		{
+			let it = mDesc.mItems[rows[r]];
+			bool on = rows[r] == mDesc.mSelectedItem;
+			double x0 = (VW - ROW_W) / 2;
+			int bx = int(ox + x0 * s), by = int(oy + tops[r] * s), bw = int(ROW_W * s), bh = int(ROW_H * s);
+			Screen.Clear(bx, by, bx + bw, by + bh, on ? Color(255, 208, 48) : Color(70, 70, 70));
+			int e = max(2, int(2 * s));
+			Screen.Clear(bx + e, by + e, bx + bw - e, by + bh - e, on ? Color(110, 80, 10) : Color(28, 28, 28));
+			String t = StringTable.Localize(it.mLabel);
+			if (Telling() && it is "OptionMenuItemRSQCTAnswer") t = OptionMenuItemRSQCTAnswer(it).mYes ? "OK: KEEP RSQOOPACONTROLS" : "NO: MY OWN BUTTONS BACK";
+			Line(smallfont, on ? Font.CR_GOLD : Font.CR_WHITE, tops[r] + (ROW_H - smallfont.GetHeight() * ROW_K) / 2, t.MakeUpper(), ROW_K);
+		}
+	}
+
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		if (IsFirstRun()) RSQCT_FirstRun.ApplyNow();
+		return Super.MenuEvent(mkey, fromcontroller);
+	}
+
+	override bool MouseEvent(int type, int x, int y)
+	{
+		if (IsFirstRun()) RSQCT_FirstRun.ApplyNow();
+		Frame();
+		double vx = (x - ox) / s, vy = (y - oy) / s;
+		Array<int> rows;
+		Array<double> tops;
+		double bt;
+		Layout(rows, tops, bt);
+		for (int r = 0; r < rows.Size(); r++)
+		{
+			if (vx < (VW - ROW_W) / 2 || vx > (VW + ROW_W) / 2 || vy < tops[r] || vy > tops[r] + ROW_H) continue;
+			if (mDesc.mSelectedItem != rows[r]) { mDesc.mSelectedItem = rows[r]; MenuSound("menu/cursor"); }
+			if (type == MOUSE_Release) mDesc.mItems[rows[r]].Activate();
+			return true;
+		}
+		return true;
 	}
 }

@@ -11,13 +11,13 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Hold a measured gun in either hand and point it | A beam from that gun's muzzle along its barrel, brightest at the muzzle, fading to nothing over 3 m and stopping at what it hits; and a dot where it lands. Main hand red, off hand green | Laser Sight, Main Hand, Off Hand, Show Beam, Show Dot: On (default); Color Mode: Per Hand (default); Beam Fade Length (default 3) |
-| Hold any other gun (plain Doom's own, or a pack's this mod has no measurement for) | No beam. Only the dot, traced from the controller along where the hand points | Show Dot: On (default) |
+| Hold a measured gun in either hand and point it | A tapered beam from that gun's muzzle along its barrel: brightest at the muzzle, fading evenly to nothing over 5 m and stopping at what it hits. No dot, unless it lands on a live monster that is not friendly (see below). Main hand red, off hand green | Laser Sight, Main Hand, Off Hand, Show Beam, Show Dot, Dot Only on Enemies: On (default); Color Mode: Per Hand (default); Beam Fade Length (default 5) |
+| Hold any other gun (plain Doom's own, or a pack's this mod has no measurement for) | No beam. Only the dot, traced from the controller along where the hand points, and only on a live monster that is not friendly | Show Dot, Dot Only on Enemies: On (default) |
 | Hold a melee weapon or a thing that is not a gun: a saber, the whip, a glove, the ShieldSaw, the Force hand, the hand grenade, a weapon set's bare hand | No beam and no dot on that hand. The test: the weapon is flagged MELEEWEAPON, or it is flagged CHEATNOTWEAPON and is not a measured gun | Show on Melee: Off (default) |
 | Hold nothing in a hand | Nothing is drawn on that hand, whatever the settings | |
-| Point the dot at a wall, a floor or a ceiling | The dot is painted flat on that surface. It grows with distance so it looks the same size at any range. A soft bloom 1.8 times the dot lies over it and a real light of its color lights the spot | Dot Glow: Both (default); Dot Size (default 1); Glow Size (default 1.8) |
+| Point at a wall, a floor or a ceiling | No dot: the beam only | Dot Only on Enemies: On (default) |
 | Point at the sky, or at nothing within 2048 map units | No dot. The beam is still drawn, out to its fade length | Trace Range (default 2048) |
-| Put the dot on a live monster that is not friendly | The dot is drawn on its body, 1.25 times its size, swelling and shrinking by 12% at 2.2 times a second. The beam is 1.35 times brighter | Target Lock: On (default); Lock Pulse Rate (default 2.2) |
+| Point at a live monster that is not friendly | The dot is drawn on its body, 1.25 times its size, swelling and shrinking by 12% at 2.2 times a second, under a soft bloom 1.4 times the dot. It grows with distance so it looks the same size at any range. The beam is 1.35 times brighter | Target Lock: On (default); Lock Pulse Rate (default 2.2); Dot Glow: Bloom (default); Dot Size (default 0.25); Glow Size (default 1.4) |
 | Hold the muzzle of a measured gun closer than 10 cm to what it points at | The beam goes (the shortest beam is 10 cm). The dot stays | |
 | Point a gun down more than 55 degrees below level | That hand's beam and dot go off until it comes back up | Aim Down Off (default 55) |
 | Switch weapons | The main hand's beam and dot are off from the moment the switch is asked for until it is done | |
@@ -25,8 +25,8 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Raise either wrist for the watch check | The laser goes off on each hand whose gun is not aimed within 40 degrees of where you look, until the wrist comes down. A gun aimed that way keeps its laser | RSQ Gun Cards |
 | Steady the off hand's gun with both hands (the engine's two handed weapons) | The off hand's beam and dot go off while the engine marks the gun as steadied. The code's own note says only PC VR sets that mark, not the Quest | |
 | Walk from a dark room into a bright one | The beam dims with the room's light at the muzzle: in full light it is 35% of what it is in the dark | Beam in Daylight (default 0.35); Beam Brightness (default 0.8) |
-| Put the dot on water, nukage, slime, lava, blood or a fall (by the texture's name) | The dot swims: its size goes up and down by 18% and it is drawn at 75% brightness | Dot Reacts to Surface: On (default) |
-| Put the dot on metal (a texture named METAL, SUPPORT, DOOR, STEEL, SHAWN, PLAT or PIPE) | The dot's bloom and light are 1.5 times wider | Dot Reacts to Surface: On (default) |
+| Put the dot on water, nukage, slime, lava, blood or a fall (by the texture's name) | The dot swims: its size goes up and down by 18% and it is drawn at 75% brightness | Dot Reacts to Surface: On (default); Dot Only on Enemies: Off (default On) |
+| Put the dot on metal (a texture named METAL, SUPPORT, DOOR, STEEL, SHAWN, PLAT or PIPE) | The dot's bloom and light are 1.5 times wider | Dot Reacts to Surface: On (default); Dot Only on Enemies: Off (default On) |
 | Fire a gun whose shot falls under gravity (a grenade launcher) once, with that hand's fire held | The shot is learned for the rest of the session. From then on that gun's beam bends along the path the shot will fly, 24 dots mark the path, and the dot is where it lands | Grenade Arc: On (default); Arc With Beam: On (default) |
 | Die | Every beam, dot, arc and readout hides | |
 | Hold a melee weapon or a thing that is not a gun | A dot only, traced from the controller along where the hand points. Never a beam | Show on Melee: On (default Off) |
@@ -34,7 +34,7 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Put the dot on a live monster that is not friendly | The dot is smaller by that share, and still pulses | Lock Tighten above 0 (default 0) |
 | Put the dot on a monster's head | The dot and the beam pulse between their own color and the Headshot Color (white), 4 times a second | Headshot Reaction: On (default Off); Headshot Pulse: On (default); Headshot Pulse Rate (default 4) |
 | Put the dot on a monster's head | The dot and the beam turn the Headshot Color and stay it | Headshot Reaction: On (default Off); Headshot Pulse: Off (default On) |
-| Point at anything that is not a live unfriendly monster | No dot | Dot Only on Enemies: On (default Off) |
+| Point the dot at a wall, a floor or a ceiling | The dot is painted flat on that surface too, and on anything else it hits | Dot Only on Enemies: Off (default On) |
 | Point at something further than the limit | No dot | Dot Range Limit above 0 (default 0: as far as Trace Range) |
 | Point at something | The range to it is drawn as digits in the dot's color, beside the gun or over the dot: the main hand's, or the off hand's when the main hand has none. Meters show one decimal under 10 m | Show Range: At Gun or At Dot (default Off); Range Units: Meters (default), Feet or Map Units |
 | Fire a bullet gun three times with that hand's fire held | A ring at the dot shows where that gun's shots can land: the angle 95% of its seen shots fell inside | Spread Ring: On (default Off); Ring Minimum Spread (default 0.75) |
@@ -48,7 +48,7 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Hold a gun whose falling shot has been learned | Only the 24 dots mark the path. No beam is drawn on that gun at all | Arc With Beam: Off (default On) |
 | Hold a gun whose falling shot has been learned | The plain straight beam and dot, as on any gun | Grenade Arc: Off (default On) |
 | Point a gun at the floor | The laser stays on at any angle | Aim Down Off: 0 (default 55) |
-| Point the dot at a surface | No bloom and no light (Off), the bloom only (Bloom), or the light only (Light) | Dot Glow: Off, Bloom or Light (default Both) |
+| Point the dot at something | No bloom and no light (Off), a real light of its color as well as the bloom (Both), or the light only (Light) | Dot Glow: Off, Both or Light (default Bloom) |
 | Move a hand | The dot is drawn that many tics ahead of where the hand's movement carries it | Dot Lead above 0 (default 0) |
 | Hold a gun | No beam; the dot only | Show Beam: Off (default On) |
 | Hold a gun | No dot; the beam only | Show Dot: Off (default On) |

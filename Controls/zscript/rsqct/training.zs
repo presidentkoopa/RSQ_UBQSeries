@@ -1,6 +1,35 @@
 // THE TUTORIAL (the Training Room until 2026-12-14) -- RSQ Controls' arcade hall of booths, the map RSQTRAIN
 // (design/TRAINING_CONCEPT.md; phase 1 and 2, 2026-12-12; the owner's first desktop play, 2026-12-14).
 //
+// 2026-12-14 (second playtest, /notes/playtest_notes_2026-12-14b.md items 2, 3, 4, 7, 9, 12, 13, 14, 16, 20, 21): THIS
+// SECTION WINS over the older notes below where they disagree.
+//   BUTTONS: only BEGIN and REPEAT, in the whole Tutorial (RSQCT_Button: kind 1 BEGIN, 2 REPEAT). The entrance has one
+//     BEGIN under WELCOME TO THE RSQ TUTORIAL. READY TO BEGIN? (it opens the hall's door). Each booth asks with BEGIN (in
+//     the middle: the shot fired without aiming begins) and REPEAT (on its right). BEGIN plays the show, then the drill;
+//     REPEAT says the words again and plays the show again (in THE TACTICAL RIG it also brings the mirror back). The row is
+//     up only while the booth waits for the player; during the drill one REPEAT stands on the east wall. No NO, no SKIP
+//     plate or button, no AGAIN?, nothing after a pass: ONE congratulation (the host's pass line; the sign shows the
+//     score), the door opens. (The console's "netevent rsqct_answer 3" still skips a booth: the test rig's, no button.)
+//   THE MIRROR: only THE TACTICAL RIG. After its warning and the 3-2-1 it stands up and STAYS until the room's task is
+//     done, then goes (MirrorUp / MirrorKeep / MirrorDown: Tactical Rig's HELD mirror, RSQTR_RigService's play-scope
+//     "mirror.show" with intArg -1, "mirror.up", "mirror.hide"; asked again only when "mirror.up" says it is down, e.g.
+//     after a load. An older rig with no held show gets its ui show every tic, which only keeps it up: never a hide and
+//     a show). Every other booth's show is the ghost hand alone.
+//   THE TACTICAL RIG'S TASK: holster and draw with the MAIN hand and with the OFF hand, four steps counted per hand
+//     (Tactical Rig's own network events rsqtr_holster / rsqtr_holster_off, confirmed by "rig.holster"; "rig.drawtic"
+//     hand 0 and hand 1), shown on the booth's sign as they are done. The kit: two guns, one in the main hand.
+//   MONSTER TIERS is booth 2 (the stages), where the SHOOTING GALLERY was: three waves of three, the World Tier one colour
+//     up after each of the first two, the owner's words with the real numbers. The SHOOTING GALLERY (six targets, one
+//     reload) moved to booth 9. Both count monsters in their booth, so nothing spawns past what the drill needs.
+//   BIG WORDS: every word the room holds is drawn at Tutorial Text Size (rsqct_train_text, 2.0: twice Visual Rewards'
+//     normal), and each block of lines hangs on its own spot (a Board), top line first, rebuilt whole when it changes.
+//   ONLY THE AREA YOU ARE IN HAS WORDS UP (AreaOf / AreaUp / AreaDown): Visual Rewards keeps 24 words and 256 letters at
+//     once and drops the oldest held word past that, and the room used to hold about a hundred at its start (most of its
+//     signs were never drawn). Now: the entrance, one booth, the hall's middle, one wing cabinet, the gallery, the exit.
+//   LIVE BUTTON NAMES: a booth's words name a button from the player's own bindings ("{+wr_wheel}" in WHAT: KeyWords),
+//     as the controller button it is in QuestZDoom (R GRIP + R STICK CLICK); an action bound to nothing says NOT BOUND!
+//     in red, and where to bind it.
+//
 // 2026-12-14, THE OWNER'S NOTES (/notes/tutorial_feedback_2026-12-14.md; he was blocked: "I cannot progress further into
 // this training map until you make these changes"):
 //   ASK FIRST (notes 3, 6, 11). Nothing in a booth spawns until the player says so. Walk in: the booth's words stand over
@@ -128,7 +157,6 @@ class RSQCT_Training : EventHandler
 	const NT = 10;
 	// the map's numbers (tools/training/gen_training_map.py says the same: change one, change the other)
 	const TAG_FLOOR = 100;           // + k: every sector of booth k (k 0 the entrance)
-	const TAG_SKIP = 200;            // + k: booth k's SKIP plate
 	const TAG_DOOR = 300;            // + k: the door after booth k (300 the entrance's)
 	const TAG_SIDE = 400;            // + 1 the specials wing's door, + 2 the colour gallery's
 	const DOOR_HALL = 350;           // the hall's middle on to booth 5 (open from the start)
@@ -146,31 +174,42 @@ class RSQCT_Training : EventHandler
 	const TID_SIGN = 1;              // 1000k + ...: the booth's sign (over its north door)
 	const TID_HOST = 2;              //   the host's podium
 	const TID_STAND = 3;             //   where you stand for the drill
-	const TID_SKIPSIGN = 4;          //   over the SKIP plate
 	const TID_METER = 5;             //   booth 10's Boss meter
-	const TID_TARGET = 10;           //   targets: the gallery's (+0 .. +5), the bags, the dummy, the pen, the waves, the Boss
+	const TID_TARGET = 10;           //   targets: the stages' (+0 .. +5), the bags, the dummy, the pen, the gallery, the Boss
 	const TID_GUN = 20;              //   gun spots (the rack's two, the wall's four), the barrel shelf, the crate, the coin
 	const TID_TURRET = 30;           //   the heavy bag's turret
-	const TID_YES = 40;              //   the question's row (2026-12-14): + 0 YES, + 1 NO, + 2 REPEAT (the entrance: 40..)
-	const TID_SREP = 43;             //   the drill's own REPEAT and SKIP, on the east wall
-	const TID_SSKIP = 44;
+	const TID_BEGIN = 40;            //   the question's row (2026-12-14b): + 0 BEGIN (middle), + 2 REPEAT (its right)
+	const TID_REP = 42;
+	const TID_SREP = 43;             //   the drill's own REPEAT, on the east wall
 	const TID_TALK = 45;             //   the booth's words, over the row
 
-	// booth states
+	// booth states (ST_SKIPPED: only the test rig's console skip, "netevent rsqct_answer 3")
 	enum EState { ST_WAIT, ST_SHOW, ST_DO, ST_PASSED, ST_SKIPPED, ST_DARK, ST_ASK };
-	// THE QUESTIONS (2026-12-14): the buttons' answers, and what the row asks now
-	enum EAnswer { A_NONE, A_YES, A_NO, A_REPEAT, A_SKIP };
-	enum EQuestion { Q_NONE, Q_START, Q_READY, Q_AGAIN };
+	// THE QUESTIONS (2026-12-14b): the buttons' answers (A_SKIP: the console's only), and what the row asks now
+	enum EAnswer { A_NONE, A_BEGIN, A_REPEAT, A_SKIP };
+	enum EQuestion { Q_NONE, Q_START, Q_READY };
 	const ANSWER_GAP = 15;           // tics between two answers (one burst of fire answers once)
 	const ANSWER_ARM = 35;           // a row is heard only this long after it went up (a burst still firing at the last target)
 	const TOUCH_SLACK = 6;           // a hand this close to a button's box touches it
 	const COUNT_TICS = 105;          // the mirror's countdown: 3, 2, 1
 	const SHOW_PLAIN = 35;           // a show with nothing to play (no Tactical Rig, or no move for this booth)
+	const SHOW_GHOST = 80;           // a ghost hand's move (ghost.zs DEMO_TICS 70) and a breath
 
 	// the show's length: BoothDemo (the mirror's countdown, COUNT_TICS, then one ghost move, 70 tics: ghost.zs DEMO_TICS)
 	const NAG_TICS = 420;            // 12 s with nothing done: the booth's words again (never a bare READY?)
-	const SKIP_TICS = 35;            // standing on the SKIP plate this long
 	const FLARE_EVERY = 12;          // GITD's flare lasts 18 tics (handler.zs FLARE_TICS): asked again every 12, a pulse
+	const CHEER_TICS = 35;           // a cheer held over the host this long
+	const TEXT_SIZE = 2.0;           // Tutorial Text Size's default (rsqct_train_text): x Visual Rewards' size 1
+	// THE TACTICAL RIG's four steps (rigDone bits), in the order the sign lists them
+	const RIG_MAIN_HOLSTER = 1;
+	const RIG_OFF_DRAW = 2;
+	const RIG_OFF_HOLSTER = 4;
+	const RIG_MAIN_DRAW = 8;
+	const RIG_ALL = 15;
+	// MONSTER TIERS (booth 2): three waves of TIER_WAVE, the World Tier one colour up after each of the first two
+	const TIER_WAVES = 3;
+	const TIER_WAVE = 3;
+	// THE SHOOTING GALLERY (booth 9)
 	const GALLERY_KILLS = 6;
 	const GALLERY_UP = 2;            // targets up at once
 	const DRY_ROUNDS = 4;            // the gun is left this many rounds as the gallery starts ("runs dry on purpose")
@@ -193,42 +232,47 @@ class RSQCT_Training : EventHandler
 	const C_CYAN = 0x40E0FF;
 
 	// ---- THE BOOTHS' TABLE (owner 13:42 / 13:45): name on the sign, the mod it needs, its host per monster set, its lines.
-	static const String NAMES[] = { "THE TACTICAL RIG", "SHOOTING GALLERY", "HOLSTERS", "THE WHEEL", "THE HEAVY BAG",
-		"BARREL ALLEY", "THE TRENCH", "CHECK YOUR WATCH", "MONSTER TIERS", "THE BOSS" };
+	// (2026-12-14b: booth 2 is MONSTER TIERS, booth 9 the SHOOTING GALLERY: the owner's note 12)
+	static const String NAMES[] = { "THE TACTICAL RIG", "MONSTER TIERS", "HOLSTERS", "THE WHEEL", "THE HEAVY BAG",
+		"BARREL ALLEY", "THE TRENCH", "CHECK YOUR WATCH", "SHOOTING GALLERY", "THE BOSS" };
 	// WHAT TO DO (2026-12-14, owner's note 11: "label every room with what it teaches"): one or two lines under the name,
-	// shown before anything spawns
+	// shown before anything spawns. "{command}" is the button bound to that command now, by its controller name
+	// (KeyWords; NOT BOUND! when nothing is: WhatOf)
 	static const String WHAT[] = {
-		"A MIRROR WILL APPEAR IN FRONT OF YOU|TOUCH A HOLSTER ON YOUR BODY",
-		"SHOOT 6 TARGETS|RELOAD BY HAND ONCE",
+		"A MIRROR WILL APPEAR IN FRONT OF YOU|HOLSTER AND DRAW WITH EACH HAND",
+		"RSQ ARCADE HAS MANY MONSTER TIERS|THEY RANK UP OR DOWN BASED ON YOUR PLAY",
 		"GRAB A GUN OFF THE RACK|HOLSTER IT, THEN DRAW IT",
-		"OPEN THE WHEEL|PICK EACH GUN ON THE WALL",
+		"OPEN THE WHEEL: {+wr_wheel}|PICK EACH GUN ON THE WALL",
 		"PUNCH: JAB, HOOK, UPPERCUT|THEN SWAT A FIREBALL",
 		"PULL A BARREL TO YOUR HAND|THROW ONE AT THE DUMMY",
-		"PIN A GRENADE|THROW IT OVER THE WALL",
+		"PIN A GRENADE, THROW IT OVER THE WALL|QUICK GRENADE: {+user1}",
 		"LOOK AT YOUR WRIST|YOUR WATCH SHOWS YOUR CARD",
-		"RSQ ARCADE HAS MONSTER TIERS|THEY RANK UP OR DOWN WITH YOUR PLAY",
+		"SHOOT 6 TARGETS|RELOAD ONCE: {+reload}",
 		"FILL THE BOSS METER|CALL THE BOSS AND BEAT IT" };
-	const PROMPT_READY = "READY? SHOOT YES";
-	const PROMPT_AGAIN = "AGAIN? SHOOT YES OR NO";
-	static const String HOST_DOOM[] = { "DoomImp", "ZombieMan", "HellKnight", "Revenant", "LostSoul", "Demon", "Fatso",
-		"Cacodemon", "BaronOfHell", "Cyberdemon" };
-	static const String HOST_BD[] = { "Imp", "RifleZombie", "HellKnight2", "Revenant1", "TehLostSoul", "BullDemon",
-		"Mancubus", "Cacodemon_", "BaronofHell2", "TheCyberdemon" };
-	// LINES: enter | show | do | pass | skip | miss (arcade calls, three words at most; the host's)
+	const PROMPT_READY = "READY? SHOOT OR TOUCH BEGIN";
+	const WHERE_BIND = "BIND IT: OPTIONS > CUSTOMIZE CONTROLS";
+	static const String HOST_DOOM[] = { "DoomImp", "BaronOfHell", "HellKnight", "Revenant", "LostSoul", "Demon", "Fatso",
+		"Cacodemon", "ZombieMan", "Cyberdemon" };
+	static const String HOST_BD[] = { "Imp", "BaronofHell2", "HellKnight2", "Revenant1", "TehLostSoul", "BullDemon",
+		"Mancubus", "Cacodemon_", "RifleZombie", "TheCyberdemon" };
+	// LINES: enter | show | do | pass | skip | miss (arcade calls, three words at most; the host's). The pass line is the
+	// booth's ONE congratulation (2026-12-14b, owner's note 3)
 	static const String LINES[] = {
-		"PLAYER 1|WATCH!|TOUCH A HOLSTER|PERFECT!|SKIPPED|TRY AGAIN!",
-		"GET READY!|WATCH!|SHOOT!|BOOTH CLEAR!|SKIPPED|TRY AGAIN!",
+		"PLAYER 1|WATCH!|HOLSTER AND DRAW|PERFECT!|SKIPPED|TRY AGAIN!",
+		"GET READY!|WATCH!|KILL A FEW!|PERFECT!|SKIPPED|TRY AGAIN!",
 		"GET READY!|WATCH!|HOLSTER IT!|GREAT!|SKIPPED|TRY AGAIN!",
 		"GET READY!|WATCH!|PICK EACH GUN|BOOTH CLEAR!|SKIPPED|TRY AGAIN!",
 		"GET READY!|WATCH!|PUNCH IT!|KNOCKOUT!|SKIPPED|TRY AGAIN!",
 		"GET READY!|WATCH!|PULL A BARREL|BOOM!|SKIPPED|TRY AGAIN!",
 		"GET READY!|WATCH!|PIN AND THROW!|BOOM!|SKIPPED|TRY AGAIN!",
 		"GET READY!|WATCH!|CHECK YOUR WRIST|NICE!|SKIPPED|TRY AGAIN!",
-		"GET READY!|WATCH!|KILL A FEW!|PERFECT!|SKIPPED|TRY AGAIN!",
+		"GET READY!|WATCH!|SHOOT!|BOOTH CLEAR!|SKIPPED|TRY AGAIN!",
 		"INSERT COIN|WATCH!|CALL THE BOSS|YOU WIN!|SKIPPED|TRY AGAIN!" };
 	enum ELine { L_ENTER, L_SHOW, L_DO, L_PASS, L_SKIP, L_MISS };
 	static const String CHEERS[] = { "NICE!", "GREAT!", "COMBO!", "PERFECT!" };
 	static const String PUNCHES[] = { "JAB!", "HOOK!", "UPPERCUT!" };
+	// the ghost hand's move each booth shows (BoothDemo; "" none): THE TACTICAL RIG's plays with its mirror
+	static const String BOOTH_DEMO[] = { "holster", "", "holster", "", "", "", "nade", "watch", "", "pulse" };
 
 	// MONSTER TIERS' waves: the monster of each (its colour is the World Tier's, or retiered in place: RunTick)
 	static const String WAVE_DOOM[] = { "ZombieMan", "DoomImp", "ZombieMan" };
@@ -239,9 +283,9 @@ class RSQCT_Training : EventHandler
 	static const String SPEC_NAME[] = { "SABER", "SHIELDSAW", "GRAPPLE", "WHIP", "DARK ROOM", "SLOW MOTION", "LASER" };
 	static const String SPEC_CLASS[] = { "UBQS_Saber", "SSQ_ShieldSaw", "RSQGR_Service", "RSQWP_Service", "RSQFF_Service",
 		"RSQSM_Service", "RSQLS_SightService" };
-	static const String SPEC_LINES[] = { "SWING TO CUT|THROW IT ROUND", "BLOCK THE FIREBALL|THROW THE DISC",
-		"HOOK A WALL|FLY TO IT", "SWING WIDE|CRACK THE GROUND", "LIGHTS OUT!|LIGHT A FLARE", "CROSS YOUR WRISTS|TIME SLOWS",
-		"POINT YOUR GUN|FOLLOW THE DOT" };
+	static const String SPEC_LINES[] = { "SWING TO CUT|THROW IT ROUND", "SHIELDSAW: {ssq_draw}|BLOCK THE FIREBALL",
+		"HOOK A WALL: {+rsqgr_hook}|FLY TO IT", "SWING WIDE|CRACK THE GROUND", "LIGHTS OUT!|LIGHT A FLARE",
+		"CROSS YOUR WRISTS|OR {rsqsm_toggle}: TIME SLOWS", "POINT YOUR GUN|FOLLOW THE DOT" };
 	static const String SPEC_DEMO[] = { "saber", "shield", "", "whip", "flare", "", "" };
 	static const String SPEC_SHOT[] = { "", "DoomImpBall", "", "", "", "Rocket", "" };
 	const NSPEC = 7;
@@ -272,8 +316,7 @@ class RSQCT_Training : EventHandler
 	int st[NT + 1], since[NT + 1], score[NT + 1], bsecs[NT + 1];
 	int best[NT + 1];                // the saved best per booth (0 none); best[0] the best total
 	int lastDone[NT + 1];            // the tic something in the booth last went right (the idle nag counts from it)
-	int skipOn;                      // tics on the current booth's SKIP plate
-	int cur;                         // the booth the player is in (0 none / the entrance / the hall / a side room)
+	int cur;                        // the booth the player is in (0 none / the entrance / the hall / a side room)
 	int total, passed;
 	int lastTag;                     // (the debug log: the sector tag the player stands on)
 	bool finished, leaving;
@@ -281,15 +324,21 @@ class RSQCT_Training : EventHandler
 	Actor host[NT + 1];
 	String hostLine[NT + 1];         // the line held over each host now
 	int hostDance[NT + 1];           // tics left of the host's dance (a pass) or pose (the show)
-	String signLines[NT + 1];        // what each sign holds now, "|"-separated (to clear exactly what is up)
+	String signLines[NT + 1];        // what each sign holds now, "|"-separated
+	int signRgb[NT + 1];
 	String boardLines;
+	int cheerUntil[NT + 1];          // the tic the host's cheer comes down (0 none)
+	String cheerTxt[NT + 1];
+	int pendCheerK;                  // a cheer asked this tic, said as the tic ends unless the booth passed in it (one
+	String pendCheerTxt;             // congratulation per pass: owner's note 3)
 
-	// booth 1 / 3: Tactical Rig's moves seen since the booth started
-	int holsters, draws, calibs;
-	int pendHolsterTic;              // a holster event's tic, confirmed by "rig.holster" while it is recent
-	String pendHolsterGun;
-	int lastDrawTic;
-	// booth 2
+	// booth 1 / 3: Tactical Rig's moves seen since the booth started; per hand (0 main, 1 off) for THE TACTICAL RIG
+	int holsters, draws;
+	int pendHolsterTic[2];           // a holster event's tic, confirmed by "rig.holster" while it is recent
+	String pendHolsterGun[2], pendHolsterWas[2];   // the gun in that hand as the event came, and as the last tic ended
+	int lastDrawTic[2];
+	int rigDone;                     // THE TACTICAL RIG's steps done (RIG_*)
+	// booth 9 (the gallery)
 	Array<Actor> targets;
 	Array<int> targetWake;           // the tic each target's beam lets it go (dormant until then)
 	int kills, reloads, spawned, spotNext;
@@ -321,7 +370,7 @@ class RSQCT_Training : EventHandler
 	int nadeKills, penRespawn;
 	// booth 8
 	int watchTics;
-	// booth 9
+	// booth 2 (MONSTER TIERS)
 	Array<Actor> runMobs;
 	int waveNo, waveAt, runKills;
 	bool waveUp;
@@ -344,8 +393,8 @@ class RSQCT_Training : EventHandler
 	Array<int> askListTic;
 	ui int askSent;
 
-	// THE QUESTIONS (2026-12-14): the row of YES / NO / REPEAT up now (askK the booth, 0 the entrance, -1 none) and what it
-	// asks; the drill's own REPEAT / SKIP pair (sideK); the booths' words over their rows
+	// THE QUESTIONS (2026-12-14b): the row of BEGIN / REPEAT up now (askK the booth, 0 the entrance (BEGIN only), -1 none)
+	// and what it asks; the drill's own REPEAT (sideK); the booths' words over their rows
 	Array<RSQCT_Button> rowBtns, sideBtns;
 	int askK, askQ, askTic, sideK, lastAnswer;
 	int pendK, pendWhat;             // an answer heard, acted on at the next WorldTick (never inside the button's own
@@ -355,14 +404,32 @@ class RSQCT_Training : EventHandler
 	int talkRgb[NT + 1];
 	bool talkPrompt[NT + 1];
 	int showLen;                     // the show's length for the booth showing now
+	// THE BOARDS (2026-12-14b): each block of lines (a booth's words over its row, its sign, the scoreboard) hangs on its
+	// own invisible spot, its lines held top first so they read down (Visual Rewards stacks a spot's held words upward in
+	// the order they were asked); a change takes the old spot away (its words go with it) and puts up a new one
+	Actor talkBoard[NT + 1], signBoard[NT + 1];
+	Actor scoreBoard;
+	// THE AREA SHOWN (2026-12-14b): Visual Rewards keeps at most 24 words (WORD_CAP) and 256 letters (GLYPH_CAP) at once,
+	// dropping the oldest held word for each new one past that: the room held about a hundred at its start, so most of its
+	// words were never seen. Now only the area the player is in has its words up (AreaOf, AreaUp, AreaDown): the entrance,
+	// one booth, the hall's middle, one cabinet of the specials wing, the color gallery, the exit
+	int shownArea;
+	Array<Actor> areaA;
+	Array<String> areaT;
+	int cellLine;                    // the color gallery's cell whose line is up (-1 none)
+	// THE MIRROR (2026-12-14b, owner's notes 9, 13: one steady show for THE TACTICAL RIG, until its task is done).
+	// mirrorPlace "" none wanted; mirrorHeld: Tactical Rig took it as a HELD show (its play-scope "mirror.show" with intArg
+	// -1: no timer, until "mirror.hide"); mirrorLegacy: an older rig that has no held show (UiTick keeps it up)
+	String mirrorPlace;
+	bool mirrorHeld, mirrorLegacy;
 	// THE WORDS A DRILL HOLDS OVER ITS THINGS (HoldB): taken down when the thing is picked up or gone, or the booth ends
 	Array<Actor> wordA;
 	Array<String> wordT;
 	Array<int> wordK;
-	// THE MIRROR'S COUNTDOWN: where the copy of you will stand, the tic it stands up, what it lights, the ghost's move
+	// THE MIRROR'S COUNTDOWN: where the copy of you will stand, the tic it stands up, the number held there now
 	Actor mirrorSpot;
 	int mirrorAt;
-	String mirrorPlace, mirrorDemo;
+	String countHeld;
 	// HOLSTERS' rack: the pickups put out (their words go when taken), the guns taken from the player for it
 	Array<Actor> rackPicks;
 	Array<String> rackTaken;
@@ -394,11 +461,17 @@ class RSQCT_Training : EventHandler
 		active = level.MapName ~== MAPNAME;
 		if (!active) return;
 		bd = ClassThere("BDWeaponSpawner") || ClassThere("BrutalPistol");
+		// a saved game brings all of it back as it was (the rows, the boards, the area shown); THE TACTICAL RIG's held
+		// mirror is not saved by Tactical Rig: MirrorKeep asks it again (its "mirror.up" is 0)
+		if (e.IsSaveGame) return;
 		wheelTic = -1;
-		pendHolsterTic = -1;
+		pendHolsterTic[0] = -1;
+		pendHolsterTic[1] = -1;
 		askK = -1;
 		sideK = -1;
 		lastAnswer = -100;
+		shownArea = -1;
+		cellLine = -1;
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -457,7 +530,6 @@ class RSQCT_Training : EventHandler
 	static int BoothOfTag(int tag)
 	{
 		if (tag > TAG_FLOOR && tag <= TAG_FLOOR + NB) return tag - TAG_FLOOR;
-		if (tag > TAG_SKIP && tag <= TAG_SKIP + NB) return tag - TAG_SKIP;
 		if (tag == TAG_COIN) return 10;
 		return 0;
 	}
@@ -467,13 +539,13 @@ class RSQCT_Training : EventHandler
 	bool Available(int k, PlayerPawn mo)
 	{
 		if (k == 1 || k == 3) return Svc("RSQTR_RigService") != null;
-		if (k == 2) return ReloadGun(mo) != null;
+		if (k == 2) return Svc("RSQMN_RosterService") != null;   // MONSTER TIERS: RSQ Monsters' tiers are the lesson
 		if (k == 4) return Svc("wr_RigService") != null;
 		if (k == 5) return Svc("RSQML_Service") != null;
 		if (k == 6) return Svc("RSQDG_ThrowService") != null;
 		if (k == 7) return ClassThere("RSQGN_Grenade") || bd;
 		if (k == 8) return Svc("RSQGC_GCopyService") != null;
-		if (k == 9) return Svc("RSQMN_RosterService") != null;   // MONSTER TIERS: RSQ Monsters' tiers are the lesson
+		if (k == 9) return ReloadGun(mo) != null;                // THE SHOOTING GALLERY: a gun that reloads
 		return k == 10;                  // THE BOSS needs nothing but monsters
 	}
 
@@ -522,23 +594,16 @@ class RSQCT_Training : EventHandler
 		{
 			if (st[k] != ST_DARK) SetSign(k, WaitSign(k), C_GOLD);
 			SpawnHost(k);
-			let sk = Spot(1000 * k + TID_SKIPSIGN);
-			if (sk) Hold(sk, "SKIP", C_CYAN, 0.8);
 			// every booth's name and what it teaches, over its row, before you ever walk in (owner's note 11)
-			SetTalk(k, NAMES[k - 1] .. "|" .. (st[k] == ST_DARK ? "NOT LOADED" : WHAT[k - 1]), st[k] == ST_DARK ? C_GRAY : C_GOLD, false);
+			SetTalk(k, NAMES[k - 1] .. "|" .. (st[k] == ST_DARK ? "NOT LOADED" : WhatOf(k)), st[k] == ST_DARK ? C_GRAY : C_GOLD, false);
 		}
-		// the entrance's door opens on YES (EntranceAsk; 2026-12-14)
+		// the entrance's door opens on BEGIN (EntranceAsk; 2026-12-14b)
 		EntranceAsk(false);
 		// the hall's middle: the way on and the side rooms are open from the start
 		OpenTag(DOOR_HALL);
 		OpenTag(TAG_SIDE + 1);
 		OpenTag(TAG_SIDE + 2);
-		let hs = Spot(TID_HALL); if (hs) { Hold(hs, "CORE PATH", C_GOLD, 1.0); }
-		let s6 = Spot(TID_HALL + 10); if (s6) Hold(s6, "SPECIALS WING", C_CYAN, 1.0);
-		let s7 = Spot(TID_HALL + 11); if (s7) Hold(s7, "COLOR GALLERY", C_CYAN, 1.0);
-		let s8 = Spot(TID_HALL + 19); if (s8) Hold(s8, "THE COLOR LADDER", C_GOLD, 1.0);
-		let ex = Spot(TID_EXIT); if (ex) { Hold(ex, "EXIT", C_GOLD, 1.2); Hold(ex, "TO THE GAME", C_WHITE, 0.9); }
-		ArcadeWall();
+		// (the hall's, the side rooms' and the exit's words go up as the player walks in: AreaUp)
 		WingStart();
 		CellsStart();
 		Board();
@@ -578,18 +643,27 @@ class RSQCT_Training : EventHandler
 	}
 
 	// =================================================================================================================
-	// WORDS (Visual Rewards): a sign is held words over a MapSpot; one word per line, each a line of its own (words.zs
+	// WORDS (Visual Rewards): a sign is held words over a spot; one word per line, each a line of its own (words.zs
 	// stacks every held word on one actor). Without Visual Rewards nothing is drawn: the hosts' lines are printed instead.
+	// TUTORIAL TEXT SIZE (2026-12-14b, owner's note 16: "can't read shit"): every size asked here is multiplied by
+	// rsqct_train_text (2.0: twice Visual Rewards' normal word; Visual Rewards takes up to 4)
+	static double TextK()
+	{
+		let c = CVar.FindCVar("rsqct_train_text");
+		return c ? clamp(c.GetFloat(), 0.5, 3.0) : TEXT_SIZE;
+	}
 	static void Hold(Actor a, String txt, int rgb, double size)
 	{
 		let vr = Svc("RSQVR_Service");
-		if (vr && a) vr.GetInt("word.hold", txt, rgb, size, a);
+		if (vr && a) vr.GetInt("word.hold", txt, rgb, clamp(size * TextK(), 0.3, 4.0), a);
 	}
 	static void Unhold(Actor a, String txt)
 	{
 		let vr = Svc("RSQVR_Service");
 		if (vr && a) vr.GetInt("word.clear", txt, 0, 0, a);
 	}
+	// a one-off word (Visual Rewards draws these at its normal size: doubleArg is its seconds). Only for small news; what
+	// must be read is held (Hold, a Board, the host's cheer)
 	static void Once(Actor a, String txt, int rgb, double secs)
 	{
 		let vr = Svc("RSQVR_Service");
@@ -606,62 +680,192 @@ class RSQCT_Training : EventHandler
 		if (gd && a) gd.GetInt("event.wave", "", rgb, 0, a);
 	}
 
-	// a sign's lines, "|"-separated: the first in rgb, the rest white; what was up before is cleared first
+	// A BOARD (2026-12-14b): the lines ("|"-separated) of one block on a fresh invisible spot at the anchor, top line first.
+	// The old board (its spot) is taken away: its words go with it. A line may start with a colour mark: "~G" green (done),
+	// "~R" red (a warning), "~C" cyan (the question), "~W" white; else the first line is rgb and the rest white. The first
+	// line is the block's title (size big), the rest size small. Returns the new spot (null: no anchor).
+	static Actor PutBoard(Actor anchor, Actor old, String lines, int rgb, double big, double small)
+	{
+		if (old && !old.bDestroyed) old.Destroy();
+		if (!anchor) return null;
+		let b = Actor.Spawn("RSQCT_Spot", anchor.Pos);
+		if (!b) return null;
+		b.angle = anchor.angle;
+		Array<String> n;
+		lines.Split(n, "|");
+		// held from the bottom line up: Visual Rewards stacks a spot's held words upward in the order they are asked
+		for (int i = n.Size() - 1; i >= 0; i--)
+		{
+			String t = n[i];
+			int c = i == 0 ? rgb : C_WHITE;
+			if (t.Left(1) == "~" && t.Length() >= 2)
+			{
+				String m = t.Mid(1, 1);
+				if (m == "G") c = C_GREEN;
+				else if (m == "R") c = C_RED;
+				else if (m == "C") c = C_CYAN;
+				else if (m == "W") c = C_WHITE;
+				t = t.Mid(2);
+			}
+			if (t == "") continue;
+			Hold(b, t, c, i == 0 ? big : small);
+		}
+		return b;
+	}
+	static String Plain(String lines)
+	{
+		Array<String> n;
+		lines.Split(n, "|");
+		String r = "";
+		for (int i = 0; i < n.Size(); i++)
+		{
+			String t = n[i];
+			if (t.Left(1) == "~" && t.Length() >= 2) t = t.Mid(2);
+			if (t != "") r = r .. (r == "" ? "" : "\n") .. t;
+		}
+		return r;
+	}
+
+	// a sign's lines, "|"-separated: the first in rgb, the rest white (or their marks)
 	void SetSign(int k, String lines, int rgb)
 	{
-		let a = Spot(1000 * k + TID_SIGN);
-		if (!a) return;
-		SwapLines(a, signLines[k], lines, rgb);
+		bool up = signBoard[k] && !signBoard[k].bDestroyed;
+		if (lines == signLines[k] && rgb == signRgb[k] && (up || shownArea != k)) return;
 		signLines[k] = lines;
-	}
-	static void SwapLines(Actor a, String was, String now, int rgb)
-	{
-		Array<String> o, n;
-		was.Split(o, "|");
-		now.Split(n, "|");
-		for (int i = 0; i < o.Size(); i++) if (o[i] != "" && n.Find(o[i]) == n.Size()) Unhold(a, o[i]);
-		for (int i = 0; i < n.Size(); i++) if (n[i] != "") Hold(a, n[i], i == 0 ? rgb : C_WHITE, i == 0 ? 1.2 : 0.9);
+		signRgb[k] = rgb;
+		if (shownArea == k) signBoard[k] = PutBoard(Spot(1000 * k + TID_SIGN), signBoard[k], lines, rgb, 1.2, 0.9);
 	}
 
 	// THE BOOTH'S WORDS over its row (2026-12-14): its name (in rgb), what to do (white), and the question (cyan, when
-	// prompt). Without Visual Rewards they are printed on screen, in the booth you are in.
+	// prompt). A line naming an unbound button is red (WhatOf). Without Visual Rewards they are printed on screen, in the
+	// booth you are in.
 	void SetTalk(int k, String lines, int rgb, bool prompt)
 	{
-		let a = Spot(1000 * k + TID_TALK);
-		Array<String> o, n;
-		talkLines[k].Split(o, "|");
-		lines.Split(n, "|");
-		if (a)
+		String shown = lines;
+		if (prompt)
 		{
-			for (int i = 0; i < o.Size(); i++) if (o[i] != "" && n.Find(o[i]) == n.Size()) Unhold(a, o[i]);
-			for (int i = 0; i < n.Size(); i++)
+			Array<String> n;
+			lines.Split(n, "|");
+			if (n.Size() > 1 && n[n.Size() - 1].Left(1) != "~")
 			{
-				if (n[i] == "") continue;
-				int c = i == 0 ? rgb : ((prompt && i == n.Size() - 1) ? C_CYAN : C_WHITE);
-				Hold(a, n[i], c, i == 0 ? 1.1 : 0.8);
+				shown = "";
+				for (int i = 0; i < n.Size(); i++) shown = shown .. (i > 0 ? "|" : "") .. (i == n.Size() - 1 ? "~C" : "") .. n[i];
 			}
 		}
+		if (shownArea == k) talkBoard[k] = PutBoard(Spot(1000 * k + TID_TALK), talkBoard[k], shown, rgb, 1.1, 0.8);
 		talkLines[k] = lines;
 		talkRgb[k] = rgb;
 		talkPrompt[k] = prompt;
 		if (!Svc("RSQVR_Service"))
 		{
 			let mo = Player();
-			if (mo && cur == k && started) { String t = lines; t.Replace("|", "\n"); mo.A_Print(t, 6.0); }
+			if (mo && cur == k && started) mo.A_Print(Plain(lines), 6.0);
 		}
 	}
-	// the words again, with a pop (REPEAT, the idle nag)
+	// the words again, with a pop (REPEAT, the idle nag): the board put up afresh (its words come in again)
 	void TalkAgain(int k)
 	{
 		let a = Spot(1000 * k + TID_TALK);
 		if (a) Pop(a, C_GOLD, 1.2);
-		String was = talkLines[k];
-		talkLines[k] = "";
-		Array<String> n;
-		was.Split(n, "|");
-		if (a) for (int i = 0; i < n.Size(); i++) if (n[i] != "") Unhold(a, n[i]);
-		SetTalk(k, was, talkRgb[k], talkPrompt[k]);
+		SetTalk(k, talkLines[k], talkRgb[k], talkPrompt[k]);
 	}
+
+	// =================================================================================================================
+	// LIVE BUTTON NAMES (2026-12-14b, owner's note 21: "What are the controls? Why aren't they mine?"): the button bound
+	// to a command NOW, in the player's own bindings (the engine's Bindings, then DoubleBindings: "TWICE"), named as the
+	// controller button QuestZDoom sends that key from (design/controls/CONTROLS.md, the key table: VrInputDefault.cpp).
+	// The modifier is the main hand's grip. A left-handed layout (vr_control_scheme 10 and up) swaps the hands' sides and
+	// the face buttons' letters (as How To Play's Physical). "" when nothing is bound to it.
+	static String KeyWords(String cmd)
+	{
+		int k1, k2;
+		[k1, k2] = Bindings.GetKeysForCommand(cmd);
+		String twice = "";
+		if (k1 <= 0 && k2 <= 0) { [k1, k2] = DoubleBindings.GetKeysForCommand(cmd); twice = " TWICE"; }
+		if (k1 <= 0 && k2 <= 0) return "";
+		String w = Pad(k1 > 0 ? k1 : k2);
+		if (k1 > 0 && k2 > 0) { String w2 = Pad(k2); if (w2 != w) w = w .. " OR " .. w2; }
+		return w .. twice;
+	}
+	// one key's controller words
+	static String Pad(int kc)
+	{
+		String n = NoColour(Bindings.NameKeys(kc, 0));
+		static const String KEY[] = { "RTrigger", "LTrigger", "Pad_A", "LThumb", "Pad_B", "Backspace", "Enter", "Tab",
+			"Joy5", "Joy6", "MWheelUp", "MWheelDown", "Axis4Plus", "Axis4Minus", "Axis8Plus", "Axis8Minus", "MWheelLeft",
+			"MWheelRight", "Axis7Minus", "Axis7Plus", "Shift", "Alt", "Pad_X", "PgDn", "Pad_Y", "PgUp", "Space", "Home",
+			"Joy7", "Joy8", "RThumb", "DPadUp", "Axis1Plus", "Axis1Minus", "Axis2Plus", "Axis2Minus" };
+		// M main hand / O off hand, + with the modifier (the main grip), then the button
+		static const String PADW[] = { "M TRIGGER", "M+TRIGGER", "M A", "M+A", "M B", "M+B", "M STICK CLICK",
+			"M+STICK CLICK", "M THUMB REST", "M+THUMB REST", "M STICK UP", "M STICK DOWN", "M STICK UP", "M STICK DOWN",
+			"M+STICK UP", "M+STICK DOWN", "M STICK LEFT", "M STICK RIGHT", "M+STICK LEFT", "M+STICK RIGHT", "O TRIGGER",
+			"O+TRIGGER", "O X", "O+X", "O Y", "O+Y", "O STICK CLICK", "O+STICK CLICK", "O THUMB REST", "O+THUMB REST",
+			"O GRIP", "O+GRIP", "O STICK RIGHT", "O STICK LEFT", "O STICK UP", "O STICK DOWN" };
+		int at = -1;
+		for (int i = 0; i < KEY.Size(); i++) if (KEY[i] ~== n) { at = i; break; }
+		if (at < 0) return "KEY " .. n.MakeUpper();
+		let cs = CVar.FindCVar("vr_control_scheme");
+		bool left = cs && cs.GetInt() >= 10;
+		String d = PADW[at];
+		bool mainHand = d.Left(1) == "M";
+		bool modi = d.Mid(1, 1) == "+";
+		String btn = d.Mid(2);
+		String mainSide = left ? "L" : "R", offSide = left ? "R" : "L";
+		if (left)
+		{
+			if (btn == "A") btn = "X"; else if (btn == "B") btn = "Y"; else if (btn == "X") btn = "A"; else if (btn == "Y") btn = "B";
+		}
+		// a face button's letter says its hand; the rest get the hand's side
+		if (btn.Length() > 1) btn = (mainHand ? mainSide : offSide) .. " " .. btn;
+		return (modi ? mainSide .. " GRIP + " : "") .. btn;
+	}
+	// a key name with the engine's colour codes taken out (TEXTCOLOR_ESCAPE, then a letter or a [name])
+	static String NoColour(String s)
+	{
+		String r = "";
+		int n = s.Length();
+		for (int i = 0; i < n; i++)
+		{
+			int c = s.ByteAt(i);
+			if (c == 28)
+			{
+				if (i + 1 < n && s.ByteAt(i + 1) == 91) { while (i < n && s.ByteAt(i) != 93) i++; }
+				else i++;
+				continue;
+			}
+			r = r .. s.Mid(i, 1);
+		}
+		return r;
+	}
+	// lines with "{command}" put as that command's button now; a line whose button is not bound says NOT BOUND! in red,
+	// with where to bind it under it
+	static String LiveKeys(String lines)
+	{
+		Array<String> n;
+		lines.Split(n, "|");
+		String r = "";
+		for (int i = 0; i < n.Size(); i++)
+		{
+			String t = n[i];
+			bool unbound = false;
+			int a = t.IndexOf("{");
+			while (a >= 0)
+			{
+				int b = t.IndexOf("}", a);
+				if (b < 0) break;
+				String cmd = t.Mid(a + 1, b - a - 1);
+				String w = KeyWords(cmd);
+				if (w == "") { w = "NOT BOUND!"; unbound = true; }
+				t = t.Left(a) .. w .. t.Mid(b + 1);
+				a = t.IndexOf("{");
+			}
+			r = r .. (i > 0 ? "|" : "") .. (unbound ? "~R" : "") .. t;
+			if (unbound) r = r .. "|~R" .. WHERE_BIND;
+		}
+		return r;
+	}
+	// what booth k teaches, with its buttons named as they are bound now
+	String WhatOf(int k) { return LiveKeys(WHAT[clamp(k, 1, NB) - 1]); }
 
 	// A DRILL'S WORD OVER ONE OF ITS THINGS (2026-12-14, owner's note 15: the rack's words stayed hanging in the room after
 	// the guns were picked up): held as Hold does, and kept in a list with its booth, so WordsTick takes it down when the
@@ -714,8 +918,9 @@ class RSQCT_Training : EventHandler
 		String now = String.Format("TUTORIAL|SCORE %d|BOOTHS %d OF %d", total, passed, nOpen);
 		if (finished) now = now .. "|GRADE " .. Grade(nOpen);
 		if (best[0] > 0) now = now .. String.Format("|BEST %d", best[0]);
-		SwapLines(a, boardLines, now, C_GOLD);
+		if (now == boardLines && (shownArea != 0 || (scoreBoard && !scoreBoard.bDestroyed))) return;
 		boardLines = now;
+		if (shownArea == 0) scoreBoard = PutBoard(a, scoreBoard, now, C_GOLD, 1.2, 0.9);
 	}
 	// the arcade grade: the score against every open booth's 1000
 	String Grade(int nOpen)
@@ -792,18 +997,45 @@ class RSQCT_Training : EventHandler
 	void SayText(int k, String txt)
 	{
 		let h = host[k];
-		if (hostLine[k] != "" && h) Unhold(h, hostLine[k]);
+		if (hostLine[k] != "" && h && shownArea == k) Unhold(h, hostLine[k]);
 		hostLine[k] = txt;
-		if (Svc("RSQVR_Service") && h) { Hold(h, txt, C_GOLD, 1.0); return; }
+		if (Svc("RSQVR_Service")) { if (h && shownArea == k) Hold(h, txt, C_GOLD, 1.0); return; }
 		let mo = Player();
 		if (mo && cur == k) mo.A_Print(txt);     // no Visual Rewards: the line printed, only in the booth you are in
 	}
+	// A CHEER (a step of the drill done): asked now, said as the tic ends (CheerFlush), unless the booth passed in this
+	// tic: then its pass line is the one congratulation (2026-12-14b, owner's note 3: "the congratulations twice")
 	void Cheer(int k, String txt)
 	{
+		pendCheerK = k;
+		pendCheerTxt = txt;
+	}
+	void CheerFlush()
+	{
+		int k = pendCheerK;
+		String txt = pendCheerTxt;
+		pendCheerTxt = "";
+		if (txt == "" || k < 1 || k > NB || st[k] != ST_DO) return;
 		let h = host[k];
-		if (Svc("RSQVR_Service")) { if (h) Once(h, txt, C_GREEN, 1.0); }
+		if (Svc("RSQVR_Service"))
+		{
+			// held over the host for CHEER_TICS at the Tutorial's size (a one-off word is drawn small), then taken down
+			if (h)
+			{
+				if (cheerTxt[k] != "" && cheerTxt[k] != txt) Unhold(h, cheerTxt[k]);
+				Hold(h, txt, C_GREEN, 1.1);
+				cheerTxt[k] = txt;
+				cheerUntil[k] = level.maptime + CHEER_TICS;
+			}
+		}
 		else { let mo = Player(); if (mo) mo.A_Print(txt); }
 		hostDance[k] = max(hostDance[k], 24);
+	}
+	void CheerDown(int k)
+	{
+		if (cheerTxt[k] != "" && host[k]) Unhold(host[k], cheerTxt[k]);
+		cheerTxt[k] = "";
+		cheerUntil[k] = 0;
 	}
 
 	void HostTick(int k)
@@ -815,6 +1047,7 @@ class RSQCT_Training : EventHandler
 		StatueFlags(h);
 		if (h.tics != -1) h.tics = -1;            // anything that set it going is stopped again
 		int t = level.maptime;
+		if (cheerUntil[k] > 0 && t >= cheerUntil[k]) CheerDown(k);
 		if (hostDance[k] > 0)
 		{
 			hostDance[k]--;
@@ -850,6 +1083,7 @@ class RSQCT_Training : EventHandler
 		ShotsTick();
 		WordsTick();
 		MirrorTick(mo);
+		MirrorKeep();
 		if (cellsFixAt > 0 && level.maptime >= cellsFixAt) { cellsFixAt = 0; CellsFix(); }
 		if (rankRestoreAt > 0 && level.maptime >= rankRestoreAt) { rankRestoreAt = 0; RestoreRank(); }
 
@@ -870,6 +1104,8 @@ class RSQCT_Training : EventHandler
 		int stag = TagOf(mo);
 		int at = BoothOfTag(stag);
 		if (stag != lastTag) { lastTag = stag; Log(String.Format("player on sector tag %d at %.0f %.0f", stag, mo.pos.x, mo.pos.y)); }
+		int area = AreaOf(stag);
+		if (area >= 0 && area != shownArea) { AreaDown(shownArea); shownArea = area; AreaUp(area); }
 		if (at != cur)
 		{
 			int was = cur;
@@ -877,15 +1113,101 @@ class RSQCT_Training : EventHandler
 			// a booth's row goes when you walk out of it (its question is asked again when you come back)
 			if (askK > 0 && askK == was) LeaveRow(was);
 			if (at > 0 && st[at] == ST_WAIT) Enter(at, mo);
-			else if (at > 0 && (st[at] == ST_PASSED || st[at] == ST_SKIPPED)) AskAgain(at);
+			// (a passed booth asks nothing: 2026-12-14b, no AGAIN?)
 		}
 		ButtonsTick(mo);
 		if (pendWhat > 0) { int w = pendWhat; pendWhat = 0; DoAnswer(pendK, w, pendSide); }
 		if (cur > 0) BoothTick(cur, mo);
 		WingTick(mo, stag);
 		if (level.maptime % 35 == 0) CellsTick();
+		CheerFlush();
 		// THE EXIT: its floor, once booth 10 is done, takes you to the game
 		if (stag == TAG_EXIT && !leaving && (st[10] == ST_PASSED || st[10] == ST_SKIPPED)) Leave();
+	}
+
+	// THE AREA (see shownArea): 0 the entrance, k a booth, 100 the hall's middle, 200 + i cabinet i of the specials wing,
+	// 300 the color gallery, 400 the exit; -1 a door or an untagged sector (the area stays what it was)
+	static int AreaOf(int tag)
+	{
+		if (tag >= TAG_FLOOR && tag <= TAG_FLOOR + NB) return tag - TAG_FLOOR;
+		if (tag == TAG_COIN) return 10;
+		if (tag == TAG_HALLEND) return 100;
+		if (tag > TAG_WING && tag <= TAG_WING + NSPEC) return 200 + tag - TAG_WING;
+		if (tag >= TAG_GALLERY && tag <= TAG_GALLERY + NCELL) return 300;
+		if (tag == TAG_EXIT) return 400;
+		return -1;
+	}
+	// a word held for the area shown, taken down with it
+	void AreaHold(Actor a, String t, int rgb, double size)
+	{
+		if (!a) return;
+		Hold(a, t, rgb, size);
+		areaA.Push(a); areaT.Push(t);
+	}
+	void AreaUp(int area)
+	{
+		Log(String.Format("words up: area %d", area));
+		if (area >= 0 && area <= NB)
+		{
+			int k = area;
+			talkBoard[k] = null;
+			String tl = talkLines[k];
+			talkLines[k] = "";
+			if (tl != "") SetTalk(k, tl, talkRgb[k], talkPrompt[k]);
+			if (k == 0) { boardLines = ""; Board(); return; }
+			signBoard[k] = null;
+			String sl = signLines[k];
+			signLines[k] = "";
+			if (sl != "") SetSign(k, sl, signRgb[k]);
+			if (hostLine[k] != "" && host[k] && Svc("RSQVR_Service")) Hold(host[k], hostLine[k], C_GOLD, 1.0);
+			return;
+		}
+		if (area == 100)
+		{
+			AreaHold(Spot(TID_HALL), "CORE PATH", C_GOLD, 1.0);
+			AreaHold(Spot(TID_HALL + 10), "SPECIALS WING", C_CYAN, 1.0);
+			AreaHold(Spot(TID_HALL + 11), "COLOR GALLERY", C_CYAN, 1.0);
+			ArcadeWall();
+			return;
+		}
+		if (area > 200 && area <= 200 + NSPEC) { WingSign(area - 201); return; }
+		if (area == 300)
+		{
+			let t = Spot(TID_HALL + 19);
+			if (!Svc("RSQMN_RosterService")) AreaHold(t, "NEEDS RSQ MONSTERS", C_GRAY, 0.8);
+			AreaHold(t, "THE COLOR LADDER", C_GOLD, 1.0);
+			for (int i = 0; i < NCELL; i++) if (statues[i]) AreaHold(statues[i], CELL_NAME[i], CELL_RGB[i], 1.0);
+			cellLine = -1;
+			return;
+		}
+		if (area == 400)
+		{
+			let ex = Spot(TID_EXIT);
+			if (finished)
+			{
+				int nOpen = 0;
+				for (int k = 1; k <= NB; k++) if (st[k] != ST_DARK) nOpen++;
+				AreaHold(ex, "GRADE " .. Grade(nOpen), C_GOLD, 1.4);
+			}
+			AreaHold(ex, "TO THE GAME", C_WHITE, 0.9);
+			AreaHold(ex, "EXIT", C_GOLD, 1.2);
+		}
+	}
+	void AreaDown(int area)
+	{
+		for (int i = 0; i < areaA.Size(); i++) if (areaA[i] && !areaA[i].bDestroyed) Unhold(areaA[i], areaT[i]);
+		areaA.Clear(); areaT.Clear();
+		if (area == 300 && cellLine >= 0 && statues[cellLine]) Unhold(statues[cellLine], CELL_LINE[cellLine]);
+		cellLine = -1;
+		if (area < 0 || area > NB) return;
+		int k = area;
+		if (talkBoard[k] && !talkBoard[k].bDestroyed) talkBoard[k].Destroy();
+		talkBoard[k] = null;
+		if (k == 0) { if (scoreBoard && !scoreBoard.bDestroyed) scoreBoard.Destroy(); scoreBoard = null; return; }
+		if (signBoard[k] && !signBoard[k].bDestroyed) signBoard[k].Destroy();
+		signBoard[k] = null;
+		if (hostLine[k] != "" && host[k]) Unhold(host[k], hostLine[k]);
+		CheerDown(k);
 	}
 
 	int NextBooth()
@@ -900,39 +1222,32 @@ class RSQCT_Training : EventHandler
 		st[k] = ST_ASK;
 		since[k] = level.maptime;
 		lastDone[k] = level.maptime;
-		skipOn = 0;
 		SetKit(k, mo);
 		Say(k, L_ENTER);
 		AskReady(k, false);
-		Log(String.Format("enter booth %d %s: asked READY? (talk: %s)", k, NAMES[k - 1], talkLines[k]));
+		Log(String.Format("enter booth %d %s: BEGIN asked (talk: %s)", k, NAMES[k - 1], talkLines[k]));
 	}
 
 	// =================================================================================================================
-	// THE QUESTIONS (2026-12-14, owner's notes 3, 6, 11)
+	// THE QUESTIONS (2026-12-14, owner's notes 3, 6, 11; 2026-12-14b, notes 2, 3, 9: BEGIN and REPEAT only)
+	// The entrance: one BEGIN under the owner's words (note 2: "WELCOME TO THE RSQ TUTORIAL ROOM. ARE YOU READY TO BEGIN?")
 	void EntranceAsk(bool again)
 	{
-		RowUp(0, Q_START, true);
-		if (again) SetTalk(0, "TUTORIAL|SHOOT, PUNCH OR USE A BUTTON|YES: PLAY IT. NO: TO THE GAME", C_GOLD, true);
-		else SetTalk(0, "TUTORIAL|PLAY THE TUTORIAL?|SHOOT, PUNCH OR USE A BUTTON", C_GOLD, true);
+		RowUp(0, Q_START, false);
+		SetTalk(0, "WELCOME TO THE RSQ TUTORIAL.|READY TO BEGIN?|" .. LiveKeys("SHOOT OR TOUCH BEGIN, OR AIM AND PRESS {+use}"), C_GOLD, true);
 		let a = Spot(TID_TALK);
 		if (a && again) Pop(a, C_GOLD, 1.2);
-		Log(again ? "entrance: asked again" : "entrance: PLAY THE TUTORIAL? asked");
+		Log(again ? "entrance: asked again" : "entrance: READY TO BEGIN? asked");
 	}
+	// a booth: its name, what to do (its buttons named live), BEGIN and REPEAT
 	void AskReady(int k, bool again)
 	{
 		RowUp(k, Q_READY, true);
-		SetTalk(k, NAMES[k - 1] .. "|" .. WHAT[k - 1] .. "|" .. PROMPT_READY, C_GOLD, true);
+		SetTalk(k, NAMES[k - 1] .. "|" .. WhatOf(k) .. "|" .. PROMPT_READY, C_GOLD, true);
 		let a = Spot(1000 * k + TID_TALK);
 		if (a) Pop(a, C_GOLD, again ? 1.2 : 0.9);
 	}
-	void AskAgain(int k)
-	{
-		RowUp(k, Q_AGAIN, false);
-		String done = st[k] == ST_PASSED ? String.Format("PASSED! %d", score[k]) : "SKIPPED";
-		SetTalk(k, NAMES[k - 1] .. "|" .. done .. "|" .. (st[k] == ST_PASSED ? PROMPT_AGAIN : "PLAY IT? SHOOT YES OR NO"),
-			st[k] == ST_PASSED ? C_GREEN : C_GRAY, true);
-	}
-	// walked out of a booth while its row was up: the row goes; a READY? is asked again on the way back in
+	// walked out of a booth while its row was up: the row goes; BEGIN is asked again on the way back in
 	void LeaveRow(int k)
 	{
 		int q = askQ;
@@ -940,14 +1255,12 @@ class RSQCT_Training : EventHandler
 		if (q == Q_READY && st[k] == ST_ASK)
 		{
 			st[k] = ST_WAIT;
-			SetTalk(k, NAMES[k - 1] .. "|" .. WHAT[k - 1], C_GOLD, false);
+			SetTalk(k, NAMES[k - 1] .. "|" .. WhatOf(k), C_GOLD, false);
 		}
-		else if (q == Q_AGAIN) SetTalk(k, NAMES[k - 1] .. "|" .. (st[k] == ST_PASSED ? String.Format("PASSED! %d", score[k]) : "SKIPPED"),
-			st[k] == ST_PASSED ? C_GREEN : C_GRAY, false);
 	}
 
-	// the row: YES, NO and (rep) REPEAT at the booth's spots; a button that would stand in the player is not solid until
-	// he steps out of it (ButtonsTick)
+	// the row: BEGIN and (rep) REPEAT at the booth's spots; a button that would stand in the player is not solid until he
+	// steps out of it (ButtonsTick)
 	void RowUp(int k, int q, bool rep)
 	{
 		RowDown();
@@ -955,10 +1268,11 @@ class RSQCT_Training : EventHandler
 		askQ = q;
 		askTic = level.maptime;
 		let mo = Player();
-		for (int i = 0; i < 3; i++)
+		let b = PutButton(1000 * k + TID_BEGIN, A_BEGIN, k, false, mo);
+		if (b) rowBtns.Push(b);
+		if (rep)
 		{
-			if (i == 2 && !rep) continue;
-			let b = PutButton(1000 * k + TID_YES + i, A_YES + i, k, false, mo);
+			b = PutButton(1000 * k + TID_REP, A_REPEAT, k, false, mo);
 			if (b) rowBtns.Push(b);
 		}
 	}
@@ -969,14 +1283,12 @@ class RSQCT_Training : EventHandler
 		askK = -1;
 		askQ = Q_NONE;
 	}
+	// during the drill: one REPEAT on the east wall
 	void SideUp(int k)
 	{
 		SideDown();
 		sideK = k;
-		let mo = Player();
-		let b = PutButton(1000 * k + TID_SREP, A_REPEAT, k, true, mo);
-		if (b) sideBtns.Push(b);
-		b = PutButton(1000 * k + TID_SSKIP, A_SKIP, k, true, mo);
+		let b = PutButton(1000 * k + TID_SREP, A_REPEAT, k, true, Player());
 		if (b) sideBtns.Push(b);
 	}
 	void SideDown()
@@ -1047,89 +1359,72 @@ class RSQCT_Training : EventHandler
 		lastAnswer = level.maptime;
 		b.Flash();
 		b.A_StartSound("switches/normbutn", CHAN_AUTO, 0, 1.0, ATTN_NORM);
-		Pop(b, b.kind == A_YES ? C_GREEN : (b.kind == A_NO ? C_RED : C_CYAN), 0.8);
+		Pop(b, b.kind == A_BEGIN ? C_GREEN : C_CYAN, 0.8);
 		pendK = b.booth;
 		pendWhat = b.kind;
 		pendSide = b.side;
 	}
 	static String AnswerName(int what)
 	{
-		static const String N[] = { "NONE", "YES", "NO", "REPEAT", "SKIP" };
-		return N[clamp(what, 0, 4)];
+		static const String N[] = { "NONE", "BEGIN", "REPEAT", "SKIP" };
+		return N[clamp(what, 0, 3)];
 	}
 	void DoAnswer(int k, int what, bool side)
 	{
 		Log(String.Format("answer %s: %s%s", AnswerName(what), k == 0 ? "the entrance" : NAMES[clamp(k, 1, NB) - 1],
-			side ? " (the drill's REPEAT / SKIP)" : (askQ == Q_START ? " (PLAY THE TUTORIAL?)" : (askQ == Q_READY ? " (READY?)" : " (AGAIN?)"))));
+			side ? " (the drill's REPEAT)" : (askQ == Q_START ? " (READY TO BEGIN?)" : " (BEGIN?)")));
 		let mo = Player();
+		// the test rig's skip (the console's netevent rsqct_answer 3: no button says it)
+		if (what == A_SKIP)
+		{
+			if (k >= 1 && k <= NB && (st[k] == ST_ASK || st[k] == ST_SHOW || st[k] == ST_DO)) Skip(k);
+			return;
+		}
 		if (side)
 		{
-			if (k < 1 || k > NB) return;
-			if (what == A_REPEAT) Repeat(k, mo, true);
-			else if (what == A_SKIP && (st[k] == ST_ASK || st[k] == ST_SHOW || st[k] == ST_DO)) Skip(k);
+			if (k >= 1 && k <= NB && what == A_REPEAT) Repeat(k, mo, true);
 			return;
 		}
 		int q = askQ;
 		if (q == Q_START)
 		{
-			if (what == A_YES)
+			if (what == A_BEGIN)
 			{
 				RowDown();
 				entranceOpen = true;
 				OpenDoor(0);
-				SetTalk(0, "TUTORIAL|GO! FOLLOW THE LIGHTS", C_GOLD, false);
+				SetTalk(0, "THE RSQ TUTORIAL|GO! FOLLOW THE LIGHTS", C_GOLD, false);
 				let a = Spot(TID_TALK);
 				if (a) Pop(a, C_GOLD, 1.5);
 			}
-			else if (what == A_NO) { RowDown(); SetTalk(0, "TUTORIAL|TO THE GAME!", C_GOLD, false); Leave(); }
-			else if (what == A_REPEAT) EntranceAsk(true);
 			return;
 		}
 		if (k < 1 || k > NB) return;
 		if (q == Q_READY && st[k] == ST_ASK)
 		{
-			if (what == A_YES) BeginShow(k, mo);
-			else if (what == A_NO) Skip(k);
-			else if (what == A_REPEAT) AskReady(k, true);
-			return;
-		}
-		if (q == Q_AGAIN)
-		{
-			if (what == A_YES) Replay(k, mo);
-			else if (what == A_NO)
-			{
-				RowDown();
-				SetTalk(k, NAMES[k - 1] .. "|" .. (st[k] == ST_PASSED ? String.Format("PASSED! %d", score[k]) : "SKIPPED") .. "|GO ON!",
-					st[k] == ST_PASSED ? C_GREEN : C_GRAY, false);
-			}
+			if (what == A_BEGIN) BeginShow(k, mo);
+			else if (what == A_REPEAT) { AskReady(k, true); Demo(k); }
 		}
 	}
 
-	// REPEAT during the drill (or the idle nag, show false): the booth's words again, and its show again
+	// REPEAT during the drill (or the idle nag, show false): the booth's words again, and its show again (THE TACTICAL
+	// RIG: the mirror back, at once: it was announced already)
 	void Repeat(int k, PlayerPawn mo, bool show)
 	{
 		if (k < 1 || k > NB || !mo) return;
 		lastDone[k] = level.maptime;
 		TalkAgain(k);
 		Say(k, L_DO);
-		if (show && st[k] == ST_DO) BoothDemo(k, mo);
+		if (show && st[k] == ST_DO)
+		{
+			if (k == 1) { MirrorUp(); RigProgress(true); }
+			Demo(k);
+		}
 		Log(String.Format("repeat booth %d %s%s", k, NAMES[k - 1], show ? " (the show again)" : " (idle: the words again)"));
 	}
 
-	// PLAY IT AGAIN: its score comes off the total, the show and the drill run again
-	void Replay(int k, PlayerPawn mo)
-	{
-		RowDown();
-		if (st[k] == ST_PASSED) { total -= score[k]; passed--; }
-		score[k] = 0;
-		SetKit(k, mo);
-		SetSign(k, WaitSign(k), C_GOLD);
-		Board();
-		Log(String.Format("replay booth %d %s", k, NAMES[k - 1]));
-		BeginShow(k, mo);
-	}
-
-	// YES: the show (the mirror's countdown and the mirror, or the ghost hand doing the move), then the drill
+	// BEGIN: the show (THE TACTICAL RIG: the mirror's countdown, then the mirror; elsewhere the ghost hand doing the
+	// move), then the drill
 	void BeginShow(int k, PlayerPawn mo)
 	{
 		RowDown();
@@ -1137,30 +1432,36 @@ class RSQCT_Training : EventHandler
 		since[k] = level.maptime;
 		lastDone[k] = level.maptime;
 		Say(k, L_SHOW);
-		SetTalk(k, NAMES[k - 1] .. "|" .. WHAT[k - 1], C_GOLD, false);
+		SetTalk(k, NAMES[k - 1] .. "|" .. WhatOf(k), C_GOLD, false);
 		showLen = BoothDemo(k, mo);
 		Log(String.Format("show booth %d %s: %d tics", k, NAMES[k - 1], showLen));
 	}
 
-	// THE SHOW: Tactical Rig's own, asked by name. Booth 1: the mirror with your hands lit; HOLSTERS, THE TRENCH, CHECK YOUR
-	// WATCH and THE BOSS (with RSQ Boss): the mirror with the move's place lit while the ghost hand plays the move (the
-	// mirror copies the ghost hand: you see the move done on you). Every mirror comes after a countdown where it will
-	// stand (owner's note 2). Returns the show's length in tics.
+	// THE SHOW: Tactical Rig's own, asked by name. Booth 1: the warning was its words; a 3-2-1 where the copy of you will
+	// stand, then the mirror, which stays until the booth's task is done (MirrorUp / MirrorDown), the ghost hand
+	// holstering in it. Every other booth: the ghost hand plays its move on your body, no mirror (2026-12-14b, owner's
+	// note 7: "the mirror shows up in every room"). Returns the show's length in tics.
 	int BoothDemo(int k, PlayerPawn mo)
 	{
 		if (!Svc("RSQTR_RigService") || !mo) return SHOW_PLAIN;
-		if (k == 1) { MirrorCountdown(mo, "BOTH", ""); return COUNT_TICS + 35; }
-		if (k == 3) { MirrorCountdown(mo, "MAIN", "holster"); return COUNT_TICS + 70; }
-		if (k == 7) { MirrorCountdown(mo, "BELT", "nade"); return COUNT_TICS + 70; }
-		if (k == 8) { MirrorCountdown(mo, "OFF", "watch"); return COUNT_TICS + 70; }
-		if (k == 10 && Svc("RSQMB_Service")) { MirrorCountdown(mo, "OFF", "pulse"); return COUNT_TICS + 70; }
+		if (k == 1) { MirrorCountdown(mo); return COUNT_TICS + 35; }
+		if (Demo(k)) return SHOW_GHOST;
 		return SHOW_PLAIN;
+	}
+	// the booth's ghost move, once (false: none for this booth). THE BOSS's pulse only with RSQ Boss (its call)
+	bool Demo(int k)
+	{
+		if (k < 1 || k > NB || !Svc("RSQTR_RigService")) return false;
+		String d = BOOTH_DEMO[k - 1];
+		if (d == "" || (k == 10 && !Svc("RSQMB_Service"))) return false;
+		Ask("ghost.demo", d);
+		return true;
 	}
 
 	// THE MIRROR'S COUNTDOWN (owner's note 2: "the player mirror pops up with no warning. It scared him and he walked right
-	// past it"): 3, 2, 1 pop where the copy of you will stand (Tactical Rig puts its mirror rsqtr_mirror_m in front of you;
-	// your copy stands twice as far), then the mirror. The ghost's move plays as it stands up, and once more after.
-	void MirrorCountdown(PlayerPawn mo, String place, String demo)
+	// past it"): 3, 2, 1 held where the copy of you will stand (Tactical Rig puts its mirror rsqtr_mirror_m in front of you;
+	// your copy stands twice as far), then the mirror (MirrorUp), the ghost hand holstering in it.
+	void MirrorCountdown(PlayerPawn mo)
 	{
 		if (mirrorSpot && !mirrorSpot.bDestroyed) mirrorSpot.Destroy();
 		double upm = 34, m = 1.0;
@@ -1171,17 +1472,19 @@ class RSQCT_Training : EventHandler
 		Vector3 at = mo.pos + (cos(mo.angle) * m * upm * 2, sin(mo.angle) * m * upm * 2, mo.height * 0.6);
 		mirrorSpot = Actor.Spawn("RSQCT_Spot", at);
 		mirrorAt = level.maptime + COUNT_TICS;
-		mirrorPlace = place;
-		mirrorDemo = demo;
+		countHeld = "";
+		if (mirrorSpot) Hold(mirrorSpot, "MIRROR HERE", C_GOLD, 1.0);
 		CountWord(mo, 3);
-		Log(String.Format("mirror countdown: %s%s, at %.0f %.0f", place, demo != "" ? " with the ghost's " .. demo : "", at.x, at.y));
+		Log(String.Format("mirror countdown at %.0f %.0f", at.x, at.y));
 	}
+	// the countdown's number, held big where the copy will stand (the one before taken down)
 	void CountWord(PlayerPawn mo, int n)
 	{
 		if (mirrorSpot && Svc("RSQVR_Service"))
 		{
-			if (n == 3) Once(mirrorSpot, "MIRROR HERE", C_GOLD, 3.0);
-			Once(mirrorSpot, String.Format("%d", n), C_CYAN, 0.9);
+			if (countHeld != "") Unhold(mirrorSpot, countHeld);
+			countHeld = String.Format("%d", n);
+			Hold(mirrorSpot, countHeld, C_CYAN, 1.5);
 			Pop(mirrorSpot, C_CYAN, 1.0 + 0.3 * (3 - n));
 		}
 		else if (mo) mo.A_Print(String.Format("A MIRROR IN FRONT OF YOU IN %d", n), 1.0);
@@ -1193,12 +1496,12 @@ class RSQCT_Training : EventHandler
 		if (left > 0 && left < COUNT_TICS && left % 35 == 0) CountWord(mo, left / 35);
 		if (left == 0)
 		{
-			Ask("mirror.show", mirrorPlace);
-			if (mirrorDemo != "") Ask("ghost.demo", mirrorDemo);
-			if (mirrorSpot) Pop(mirrorSpot, C_GOLD, 2.0);
-			Log("mirror up: " .. mirrorPlace);
+			MirrorUp();
+			Demo(1);
+			if (mirrorSpot) { if (countHeld != "") Unhold(mirrorSpot, countHeld); Unhold(mirrorSpot, "MIRROR HERE"); Pop(mirrorSpot, C_GOLD, 2.0); }
+			countHeld = "";
 		}
-		if (left == -90 && mirrorDemo != "") Ask("ghost.demo", mirrorDemo);
+		if (left == -90 && st[1] == ST_DO) Ask("ghost.demo", "offdraw");
 		if (left <= -100)
 		{
 			if (mirrorSpot && !mirrorSpot.bDestroyed) mirrorSpot.Destroy();
@@ -1207,24 +1510,115 @@ class RSQCT_Training : EventHandler
 		}
 	}
 
+	// THE MIRROR, UP AND DOWN (2026-12-14b, owner's notes 9 and 13, "TOP PRIORITY: ... make it one steady show for the
+	// room"). Tactical Rig's HELD mirror (RSQTR_RigService, play scope, by name): GetInt("mirror.show", place, -1, 0, pawn)
+	// stands it up until GetInt("mirror.hide", "", 0, 0, pawn); no timer, it survives the rig's non-live tics, a repeated
+	// show only changes the lit place (never a restart or a blink), and it stays where it first stood. The ONLY places the
+	// room asks the mirror for anything:
+	//   MirrorUp    THE TACTICAL RIG: its countdown ends (MirrorTick), and its REPEAT during the task (Repeat: a no-op when
+	//               it is up)
+	//   MirrorKeep  every tic while it is wanted: Tactical Rig's "mirror.up" 0 (a held show is lost on a save's load or a
+	//               map change) asks it again; nothing when it is up
+	//   MirrorDown  THE TACTICAL RIG's task done (Pass), or the booth ended otherwise (EndBooth): the hide, once
+	// No other booth, the wing, a ghost demo or a timer touches it. An older Tactical Rig (no held show: "mirror.show" in
+	// play answers -1) gets its ui show every tic instead (UiTick), which only pushes its 10 s on: never a hide and a show.
+	void MirrorUp()
+	{
+		mirrorPlace = "BOTH";
+		MirrorAsk();
+		Log(String.Format("mirror up (BOTH hands lit): %s", mirrorHeld ? "held" : (mirrorLegacy ? "older rig, kept up from UiTick" : "not taken yet")));
+	}
+	void MirrorAsk()
+	{
+		let rig = Svc("RSQTR_RigService");
+		let mo = Player();
+		if (!rig || !mo || mirrorPlace == "") return;
+		int r = rig.GetInt("mirror.show", mirrorPlace, -1, 0, mo);
+		mirrorHeld = r == 1;
+		mirrorLegacy = r < 0 && rig.GetInt("mirror.up", "", 0, 0, mo) < 0;
+	}
+	void MirrorKeep()
+	{
+		if (mirrorPlace == "") return;
+		// (an older rig: UiTick keeps it up; asked again now and then in case the rig was only not there yet)
+		if (mirrorLegacy) { if (level.maptime % 35 == 0) MirrorAsk(); return; }
+		let rig = Svc("RSQTR_RigService");
+		let mo = Player();
+		if (!rig || !mo) return;
+		if (!mirrorHeld || rig.GetInt("mirror.up", "", 0, 0, mo) == 0) MirrorAsk();
+	}
+	void MirrorDown()
+	{
+		if (mirrorPlace == "") return;
+		mirrorPlace = "";
+		let rig = Svc("RSQTR_RigService");
+		let mo = Player();
+		if (rig && mo && !mirrorLegacy) rig.GetInt("mirror.hide", "", 0, 0, mo);
+		mirrorHeld = false;
+		mirrorLegacy = false;
+		Log("mirror down");
+	}
+
 	void Ask(String what, String arg) { askList.Push(what .. "|" .. arg); askListTic.Push(level.maptime); }
 
 	// THE KIT (2026-12-14, owner's note 16: "other rooms tell him to pick up a gun he already has, and he can't progress"):
-	// what the player carries, set as a booth starts. Every gun he owns gets rounds; the gallery puts its reloading gun in
-	// his hand; MONSTER TIERS and THE BOSS add a shotgun when Doom's pistol would be all. As the drills start (after YES):
+	// what the player carries, set as a booth starts. Every gun he owns gets rounds; THE TACTICAL RIG gives two guns (its
+	// slots 2 and 3: one for each hand) and puts one in the main hand (2026-12-14b); the gallery puts its reloading gun in
+	// his hand; MONSTER TIERS and THE BOSS add a shotgun when Doom's pistol would be all. As the drills start (after BEGIN):
 	// HOLSTERS takes its rack's two guns from him so its pickups are real, and gives back any not picked up when it ends
 	// (RackGuns, RackBack; one he still holds gets no pickup: it already counts), THE WHEEL gives its four guns and counts
 	// one in a hand as picked (WallGuns), THE TRENCH gives its grenades (TrenchUp).
 	void SetKit(int k, PlayerPawn mo)
 	{
 		if (!mo || !mo.player) return;
-		TopUp(mo, k >= 9);
-		if (k == 2)
+		TopUp(mo, k == 2 || k == 10);
+		if (k == 1) RigKit(mo);
+		if (k == 9)
 		{
 			let w = ReloadGun(mo);
 			if (w && mo.player.ReadyWeapon != w) mo.A_SelectWeapon((class<Weapon>)(w.GetClass()));
 		}
 		Log(String.Format("kit booth %d: in hand %s", k, Cls(mo.player.ReadyWeapon)));
+	}
+	// THE TACTICAL RIG's kit: the first gun of slots 2 and 3 (the loaded set's), with rounds; the main hand holds a gun
+	void RigKit(PlayerPawn mo)
+	{
+		Array<String> g;
+		SlotGuns(mo, 2, 3, g);
+		for (int i = 0; i < g.Size(); i++) GiveGun(mo, g[i]);
+		let w = mo.player.ReadyWeapon;
+		bool gunIn = false;
+		if (w)
+		{
+			bool found; int sl, ix;
+			[found, sl, ix] = mo.player.weapons.LocateWeapon((class<Weapon>)(w.GetClass()));
+			gunIn = found && sl >= 2;
+		}
+		if (!gunIn && g.Size() > 0)
+		{
+			class<Weapon> c = g[0];
+			if (c) mo.A_SelectWeapon(c);
+		}
+	}
+	// a gun he lacks is given, with rounds for it: the Wheel refuses a gun with no ammo anywhere (a dry click, its README),
+	// and a gun given bare can come with none (rig 2026-12-12: Brutal Doom's Incendiary Launcher could never be picked)
+	static void GiveGun(PlayerPawn mo, String cn)
+	{
+		class<Inventory> c = cn;
+		if (!c) return;
+		if (!mo.FindInventory(c)) mo.GiveInventory(c, 1);
+		let g = Weapon(mo.FindInventory(c));
+		if (!g) return;
+		for (int a = 0; a < 2; a++)
+		{
+			let at = a == 0 ? g.AmmoType1 : g.AmmoType2;
+			if (!at) continue;
+			let am = mo.FindInventory(at);
+			let def = GetDefaultByType(at);
+			int want = max(1, def.MaxAmount / 4);
+			if (!am) mo.GiveInventory(at, want);
+			else if (am.Amount < want) am.Amount = want;
+		}
 	}
 
 	// the show is over: the move is yours
@@ -1235,10 +1629,24 @@ class RSQCT_Training : EventHandler
 		lastDone[k] = level.maptime;
 		Say(k, L_DO);
 		SideUp(k);
-		holsters = 0; draws = 0; calibs = 0;
+		holsters = 0; draws = 0;
 		let rig = Svc("RSQTR_RigService");
-		lastDrawTic = rig ? rig.GetInt("rig.drawtic", "", 0, 0, mo) : -1;
-		if (k == 2)
+		for (int h = 0; h < 2; h++)
+		{
+			lastDrawTic[h] = rig ? rig.GetInt("rig.drawtic", "", h, 0, mo) : -1;
+			pendHolsterTic[h] = -1;
+		}
+		// (THE TACTICAL RIG: the steps are on its sign, the words over the row only its name: Visual Rewards' letters
+		// are few, AreaOf)
+		if (k == 1) { rigDone = 0; SetTalk(1, NAMES[0], C_GOLD, false); RigProgress(false); }
+		if (k == 2) TiersUp(mo);
+		if (k == 3) RackGuns(mo);
+		if (k == 4) WallGuns(mo);
+		if (k == 5) BagsUp(mo);
+		if (k == 6) AlleyUp(mo);
+		if (k == 7) TrenchUp(mo);
+		if (k == 8) { watchTics = 0; SetLight(TAG_FLOOR + 8, DIM); SetSign(8, NAMES[7] .. "|~CLOOK AT YOUR WRIST", C_GOLD); }
+		if (k == 9)
 		{
 			kills = 0; reloads = 0; spawned = 0; spotNext = 0;
 			// THE GUN RUNS DRY ON PURPOSE: the gun in the hand keeps DRY_ROUNDS, its reserve at least half full, so the
@@ -1253,34 +1661,18 @@ class RSQCT_Training : EventHandler
 				res.Amount = max(res.Amount, res.MaxAmount / 2);
 			}
 		}
-		if (k == 3) RackGuns(mo);
-		if (k == 4) WallGuns(mo);
-		if (k == 5) BagsUp(mo);
-		if (k == 6) AlleyUp(mo);
-		if (k == 7) TrenchUp(mo);
-		if (k == 8) { watchTics = 0; SetLight(TAG_FLOOR + 8, DIM); let sp = Spot(8000 + TID_SIGN); if (sp) HoldB(8, sp, "LOOK AT YOUR WRIST", C_CYAN, 1.0); }
-		if (k == 9) TiersUp(mo);
 		if (k == 10) { coinPhase = 0; coinAt = level.maptime; meterShown = -1; TopUp(mo, true); CloseDoor(9); }
 	}
 
 	void BoothTick(int k, PlayerPawn mo)
 	{
 		if (st[k] == ST_SHOW && level.maptime - since[k] >= showLen) BeginDo(k, mo);
-		if (st[k] != ST_ASK && st[k] != ST_SHOW && st[k] != ST_DO) return;
-		// SKIP: on the plate for a second
-		int tag = TagOf(mo);
-		if (tag == TAG_SKIP + k) { if (++skipOn >= SKIP_TICS) { Skip(k); return; } }
-		else skipOn = 0;
 		if (st[k] != ST_DO) return;
 		// idle: the booth's words again (2026-12-14: never a bare READY?)
 		if (level.maptime - lastDone[k] >= NAG_TICS) Repeat(k, mo, false);
 
-		if (k == 1 && (holsters + draws + calibs) > 0) Pass(k, mo);
-		else if (k == 2)
-		{
-			GalleryTick(mo);
-			if (kills >= GALLERY_KILLS && reloads >= 1) Pass(k, mo);
-		}
+		if (k == 1 && rigDone == RIG_ALL) Pass(k, mo);
+		else if (k == 2) RunTick(mo);
 		else if (k == 3 && holsters > 0 && draws > 0) Pass(k, mo);
 		else if (k == 4 && wantGuns.Size() > 0)
 		{
@@ -1292,8 +1684,42 @@ class RSQCT_Training : EventHandler
 		else if (k == 6) { AlleyTick(mo); if (pulls >= 1 && throwKills >= 1) Pass(k, mo); }
 		else if (k == 7) { TrenchTick(mo); if (nadeKills >= 1) Pass(k, mo); }
 		else if (k == 8) WatchTick(mo);
-		else if (k == 9) RunTick(mo);
+		else if (k == 9)
+		{
+			GalleryTick(mo);
+			if (kills >= GALLERY_KILLS && reloads >= 1) Pass(k, mo);
+		}
 		else if (k == 10) CoinTick(mo);
+	}
+
+	// THE TACTICAL RIG'S PROGRESS (2026-12-14b, owner's note 9: "holster and retrieve something with the main hand AND the
+	// off hand before continuing"), on the booth's sign: the four steps in the order that moves one gun round both hands
+	// (the main hand holsters it, the off hand draws it, holsters it, the main hand draws it), each green and DONE! as it
+	// is done, in any order. The main hand holsters and draws with Use (its grip is the engine's modifier), the off hand
+	// with its grip (Tactical Rig's README). again: put up afresh (REPEAT)
+	void RigProgress(bool again)
+	{
+		String use = KeyWords("+use");
+		String mainHow = use != "" ? "PRESS " .. use : "USE: NOT BOUND!";
+		String l1 = (rigDone & RIG_MAIN_HOLSTER) ? "~G1 MAIN HAND HOLSTER: DONE!" : (use != "" ? "" : "~R") .. "1 MAIN HAND: HOLSTER IT, " .. mainHow;
+		String l2 = (rigDone & RIG_OFF_DRAW) ? "~G2 OFF HAND DRAW: DONE!" : "2 OFF HAND: DRAW IT, SQUEEZE GRIP";
+		String l3 = (rigDone & RIG_OFF_HOLSTER) ? "~G3 OFF HAND HOLSTER: DONE!" : "3 OFF HAND: HOLSTER IT, SQUEEZE GRIP";
+		String l4 = (rigDone & RIG_MAIN_DRAW) ? "~G4 MAIN HAND DRAW: DONE!" : (use != "" ? "" : "~R") .. "4 MAIN HAND: DRAW IT, " .. mainHow;
+		String now = NAMES[0] .. "|" .. l1 .. "|" .. l2 .. "|" .. l3 .. "|" .. l4;
+		if (use == "") now = now .. "|~R" .. WHERE_BIND;
+		if (again) signLines[1] = "";
+		SetSign(1, now, C_GOLD);
+	}
+	void RigStep(int bit, String what)
+	{
+		if (cur != 1 || st[1] != ST_DO || (rigDone & bit)) return;
+		rigDone |= bit;
+		lastDone[1] = level.maptime;
+		RigProgress(false);
+		let sg = Spot(1000 + TID_SIGN);
+		if (sg) Pop(sg, C_GREEN, 1.2);
+		Cheer(1, "NICE!");
+		Log(String.Format("rig step: %s (%d of 4)", what, (rigDone & 1) + ((rigDone >> 1) & 1) + ((rigDone >> 2) & 1) + ((rigDone >> 3) & 1)));
 	}
 
 	// =================================================================================================================
@@ -1315,27 +1741,28 @@ class RSQCT_Training : EventHandler
 		if (sc) sc.GetInt("award", "Training", score[k], 0, mo);
 		bool newBest = score[k] > best[k];
 		if (newBest) { best[k] = score[k]; SaveBest(); }
-		SetSign(k, String.Format("%s|PASSED|%d  %dS|%s", NAMES[k - 1], score[k], bsecs[k], newBest ? "NEW BEST!" : String.Format("BEST %d", best[k])), C_GREEN);
+		// ONE CONGRATULATION (2026-12-14b, owner's note 3): the host's pass line (a cheer asked in this tic is dropped:
+		// CheerFlush). The sign keeps the numbers (no second "PASSED"), the words over the row only point on, no AGAIN?
+		SetSign(k, String.Format("%s|SCORE %d  %dS|%s", NAMES[k - 1], score[k], bsecs[k], newBest ? "NEW BEST!" : String.Format("BEST %d", best[k])), C_GREEN);
 		Say(k, L_PASS);
 		hostDance[k] = 70;
 		EndBooth(k);
 		if (k == NB) Finish(mo);
 		Board();
-		// AGAIN? (YES plays it again), while you are still in it
-		if (cur == k) AskAgain(k);
-		else SetTalk(k, NAMES[k - 1] .. String.Format("|PASSED! %d", score[k]), C_GREEN, false);
-		Log(String.Format("PASSED booth %d %s score %d time %d s%s (holsters %d draws %d calib %d kills %d reloads %d picks %d punches %d swats %d pulls %d throwkills %d nades %d watch %d wave %d runkills %d)",
-			k, NAMES[k - 1], score[k], bsecs[k], newBest ? " NEW BEST" : "", holsters, draws, calibs, kills, reloads, pickedGuns.Size(),
+		SetTalk(k, NAMES[k - 1] .. (k < NB ? "|ON TO THE NEXT ROOM" : "|ON TO THE EXIT"), C_GREEN, false);
+		Log(String.Format("PASSED booth %d %s score %d time %d s%s (holsters %d draws %d rig %d kills %d reloads %d picks %d punches %d swats %d pulls %d throwkills %d nades %d watch %d wave %d runkills %d)",
+			k, NAMES[k - 1], score[k], bsecs[k], newBest ? " NEW BEST" : "", holsters, draws, rigDone, kills, reloads, pickedGuns.Size(),
 			punchKinds, swats, pulls, throwKills, nadeKills, watchTics, waveNo, runKills));
 	}
 
+	// the test rig's skip (the console's netevent rsqct_answer 3; no button, no plate since 2026-12-14b)
 	void Skip(int k)
 	{
 		if (askK == k) RowDown();
 		st[k] = ST_SKIPPED;
 		OpenDoor(k);
 		SetSign(k, NAMES[k - 1] .. "|SKIPPED", C_GRAY);
-		SetTalk(k, NAMES[k - 1] .. "|SKIPPED|GO ON!", C_GRAY, false);
+		SetTalk(k, NAMES[k - 1] .. "|SKIPPED", C_GRAY, false);
 		Say(k, L_SKIP);
 		EndBooth(k);
 		if (k == NB) Finish(Player());
@@ -1354,7 +1781,7 @@ class RSQCT_Training : EventHandler
 		int nOpen = 0;
 		for (int k = 1; k <= NB; k++) if (st[k] != ST_DARK) nOpen++;
 		let ex = Spot(TID_EXIT);
-		if (ex) { Once(ex, "GRADE " .. Grade(nOpen), C_GOLD, 3.0); Pop(ex, C_GOLD, 2.0); }
+		if (ex) { if (shownArea == 400) AreaHold(ex, "GRADE " .. Grade(nOpen), C_GOLD, 1.4); Pop(ex, C_GOLD, 2.0); }
 		Log(String.Format("FINISHED: score %d, passed %d of %d, grade %s%s", total, passed, nOpen, Grade(nOpen), newBest ? ", NEW BEST TOTAL" : ""));
 	}
 
@@ -1372,8 +1799,10 @@ class RSQCT_Training : EventHandler
 	{
 		if (sideK == k) SideDown();
 		WordsClear(k);
+		CheerDown(k);
+		if (k == 1) MirrorDown();       // THE TACTICAL RIG's task done: its mirror goes (the only hide)
+		if (k == 2) TierRestore();
 		if (k == 3) RackBack(Player());
-		if (k == 9) TierRestore();
 		for (int i = 0; i < targets.Size(); i++) if (targets[i] && targets[i].health > 0) targets[i].Destroy();
 		targets.Clear(); targetWake.Clear();
 		for (int i = 0; i < shownGuns.Size(); i++) if (shownGuns[i] && !shownGuns[i].bDestroyed && k == 4) shownGuns[i].Destroy();
@@ -1382,7 +1811,7 @@ class RSQCT_Training : EventHandler
 		// the alley's barrels stay where they are (one may be in a hand: Distance Grab keeps its own hold on it); their signs go
 		// (their words: WordsClear above)
 		barrels.Clear(); barrelSpot.Clear();
-		if (k == 9 || k == 10) OpenDoor(k - 1);
+		if (k == 10) OpenDoor(k - 1);
 		if (dummy && !dummy.bDestroyed) dummy.Destroy();
 		dummy = null;
 		if (coin && !coin.bDestroyed) coin.Destroy();
@@ -1390,7 +1819,7 @@ class RSQCT_Training : EventHandler
 		if (boss && !boss.bDestroyed && boss.health > 0) boss.Destroy();
 		boss = null;
 		if (k == 8) SetLight(TAG_FLOOR + 8, LIGHT);
-		// (the watch's sign, the Boss meter's words: WordsClear above)
+		// (the Boss meter's words: WordsClear above; the watch's sign: Pass / Skip put the sign up afresh)
 	}
 	static void Clear(out Array<Actor> a)
 	{
@@ -1447,8 +1876,9 @@ class RSQCT_Training : EventHandler
 		int tics = vr.GetInt("beam", kind, rgb, 0, a);
 		return tics > 0 ? tics : 1;
 	}
-	// the hostile monsters alive in the core path's booths (the waves and the Boss: counted, so a swapped body counts)
-	int Hostiles()
+	// the hostile monsters alive in booth k (MONSTER TIERS' waves, the gallery's targets, the Boss: counted, never
+	// tracked, so a body RSQ Monsters swapped still counts, and a drill never spawns past what it needs)
+	int Hostiles(int k)
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create("Actor");
@@ -1456,7 +1886,7 @@ class RSQCT_Training : EventHandler
 		while (a = Actor(it.Next()))
 		{
 			if (!a.bISMONSTER || a.health <= 0 || a.bFRIENDLY || IsHost(a)) continue;
-			if (BoothOfTag(TagOf(a)) >= 9) n++;
+			if (BoothOfTag(TagOf(a)) == k) n++;
 		}
 		return n;
 	}
@@ -1467,30 +1897,35 @@ class RSQCT_Training : EventHandler
 	}
 
 	// =================================================================================================================
-	// BOOTH 2: THE SHOOTING GALLERY. Targets arrive two at a time over the stages, each on a Visual Rewards beam (hidden
-	// and dormant until the beam lets it go; dormant also means it takes no damage, so it cannot die unseen), TARGET!
-	// held over it, Common colour by RSQ Monsters' own retier. Brutal Doom's zombie when it is loaded, Doom's otherwise.
+	// BOOTH 9: THE SHOOTING GALLERY (booth 2 until 2026-12-14b). Targets arrive two at a time over the north half, each on
+	// a Visual Rewards beam (hidden and dormant until the beam lets it go; dormant also means it takes no damage, so it
+	// cannot die unseen), TARGET! held over it, at the World Tier as it stands (no retier: a retier may swap a body for
+	// another, and the old gallery lost count of those and spawned on and on: owner's note 14). Six in all: a new one
+	// only while the kills and the ones up are under six (Hostiles: counted in the booth). Brutal Doom's zombie when it
+	// is loaded, Doom's otherwise.
 	void GalleryTick(PlayerPawn mo)
 	{
-		int up = 0;
 		for (int i = targets.Size() - 1; i >= 0; i--)
 		{
 			let t = targets[i];
 			if (!t || t.bDestroyed) { targets.Delete(i); targetWake.Delete(i); continue; }
 			if (t.health <= 0) continue;
-			up++;
-			if (t.bDORMANT && level.maptime >= targetWake[i]) { t.bDORMANT = false; HoldB(2, t, "TARGET!", C_RED, 1.0); }
+			if (t.bDORMANT && level.maptime >= targetWake[i]) { t.bDORMANT = false; HoldB(9, t, "TARGET!", C_RED, 1.0); }
 		}
-		if (up < GALLERY_UP && kills + up < GALLERY_KILLS && level.maptime % 10 == 0) SpawnTarget(mo);
-		if (reloads == 0 && kills >= 1 && level.maptime % 140 == 0) SayText(2, "RELOAD!");
+		if (level.maptime % 10 == 0)
+		{
+			int up = Hostiles(9);
+			if (up < GALLERY_UP && kills + up < GALLERY_KILLS) SpawnTarget(mo);
+		}
+		if (reloads == 0 && kills >= 1 && level.maptime % 140 == 0) SayText(9, "RELOAD!");
 	}
 
 	void SpawnTarget(PlayerPawn mo)
 	{
-		let spot = Spot(2000 + TID_TARGET + spotNext % 6);
+		let spot = Spot(9000 + TID_TARGET + spotNext % 6);
 		spotNext++;
 		if (!spot) return;
-		let t = Fighter("ZombieMan", "RifleZombie", spot.Pos, mo, 1);
+		let t = Fighter("ZombieMan", "RifleZombie", spot.Pos, mo, 0);
 		if (!t) return;
 		t.bDORMANT = true;
 		spawned++;
@@ -1501,14 +1936,14 @@ class RSQCT_Training : EventHandler
 	{
 		if (!active || !e.Thing) return;
 		let a = e.Thing;
-		// booth 2
-		int i = targets.Find(a);
-		if (i < targets.Size() && cur == 2 && st[2] == ST_DO)
+		int i;
+		// booth 9, the gallery: any monster of it (counted, not tracked)
+		if (a.bISMONSTER && !IsHost(a) && !a.bFRIENDLY && st[9] == ST_DO && BoothOfTag(TagOf(a)) == 9)
 		{
 			kills++;
-			lastDone[2] = level.maptime;
+			lastDone[9] = level.maptime;
 			Pop(a, C_GOLD, 1.0);
-			Cheer(2, kills >= GALLERY_KILLS ? "PERFECT!" : CHEERS[(kills - 1) % 3]);
+			Cheer(9, CHEERS[(kills - 1) % 3]);
 			Log(String.Format("gallery kill %d", kills));
 			return;
 		}
@@ -1536,11 +1971,11 @@ class RSQCT_Training : EventHandler
 			else SayText(7, "USE A GRENADE!");
 			return;
 		}
-		// booth 9 and 10: any monster of the fight (counted, not tracked: a Colourful Hell body may have been swapped)
+		// booth 2 and 10: any monster of the fight (counted, not tracked: a Colourful Hell body may have been swapped)
 		if (a.bISMONSTER && !IsHost(a) && !a.bFRIENDLY)
 		{
 			int b = BoothOfTag(TagOf(a));
-			if (b == 9 && st[9] == ST_DO) { runKills++; lastDone[9] = level.maptime; Pop(a, CELL_RGB[clamp(tierNow, 1, 13) - 1], 1.0); Log(String.Format("wave %d kill (%d)", waveNo + 1, runKills)); }
+			if (b == 2 && st[2] == ST_DO) { runKills++; lastDone[2] = level.maptime; Pop(a, CELL_RGB[clamp(tierNow, 1, 13) - 1], 1.0); Log(String.Format("wave %d kill (%d)", waveNo + 1, runKills)); }
 			if (b == 10 && st[10] == ST_DO && coinPhase == 2) { Pop(a, C_GOLD, 2.5); Log("the Boss is down"); }
 		}
 		// the wing's dummies
@@ -1556,12 +1991,12 @@ class RSQCT_Training : EventHandler
 		Class<Weapon> wc = null;
 		if (w) wc = w.GetClass();
 		if (!mag || !res) { lastGun = wc; lastMag = -1; return; }
-		if (wc == lastGun && lastMag >= 0 && mag.Amount > lastMag && res.Amount < lastRes && cur == 2 && st[2] == ST_DO)
+		if (wc == lastGun && lastMag >= 0 && mag.Amount > lastMag && res.Amount < lastRes && cur == 9 && st[9] == ST_DO)
 		{
 			reloads++;
-			lastDone[2] = level.maptime;
-			Cheer(2, "GREAT!");
-			if (hostLine[2] == "RELOAD!") SayText(2, "SHOOT!");
+			lastDone[9] = level.maptime;
+			Cheer(9, "GREAT!");
+			if (hostLine[9] == "RELOAD!") SayText(9, "SHOOT!");
 			Log(String.Format("reload %d (%s: magazine %d -> %d, reserve %d -> %d)", reloads, w.GetClassName(), lastMag, mag.Amount, lastRes, res.Amount));
 		}
 		lastGun = wc; lastMag = mag.Amount; lastRes = res.Amount;
@@ -1577,22 +2012,26 @@ class RSQCT_Training : EventHandler
 		if (!active || e.Player < 0 || e.Player >= MAXPLAYERS || !playeringame[e.Player]) return;
 		let mo = players[e.Player].mo;
 		if (!mo) return;
-		// the console's answer (the rig; a key can be bound to it): netevent rsqct_answer 1 YES, 2 NO, 3 REPEAT, 4 SKIP
+		// the console's answer (the rig; a key can be bound to it): netevent rsqct_answer 1 BEGIN, 2 REPEAT, 3 SKIP (the
+		// test rig's only: no button skips)
 		if (e.Name == "rsqct_answer")
 		{
 			int what = e.Args[0];
-			if (what == A_SKIP || (what == A_REPEAT && askK < 0)) { if (sideK > 0) DoAnswer(sideK, what, true); }
-			else if (askK >= 0 && what >= A_YES && what <= A_REPEAT) DoAnswer(askK, what, false);
+			if (what == A_SKIP) { int sk = askK > 0 ? askK : (sideK > 0 ? sideK : cur); if (sk > 0) DoAnswer(sk, what, false); }
+			else if (what == A_REPEAT && askK < 0) { if (sideK > 0) DoAnswer(sideK, what, true); }
+			else if (askK >= 0 && (what == A_BEGIN || what == A_REPEAT)) DoAnswer(askK, what, false);
 			else Log(String.Format("answer %d: no question up", what));
 			return;
 		}
+		// a holster by either hand: the gun in that hand as the event came and as the last tic ended (the rig's own
+		// handler may have taken it already), confirmed by "rig.holster" in GunWatch
 		if (e.Name == "rsqtr_holster" || e.Name == "rsqtr_holster_off")
 		{
-			let w = e.Name == "rsqtr_holster" ? mo.player.ReadyWeapon : mo.player.OffhandWeapon;
-			pendHolsterGun = Cls(w);
-			pendHolsterTic = level.maptime;
+			int h = e.Name == "rsqtr_holster" ? 0 : 1;
+			pendHolsterGun[h] = Cls(h == 0 ? mo.player.ReadyWeapon : mo.player.OffhandWeapon);
+			pendHolsterWas[h] = h == 0 ? prevReady : prevOff;
+			pendHolsterTic[h] = level.maptime;
 		}
-		else if (e.Name == "rsqtr_calib") { calibs++; Log("measure height"); }
 		else if (e.Name == "wr_grab" || e.Name == "wr_webpick" || e.Name == "wr_drag")
 		{
 			wheelTic = level.maptime;
@@ -1609,21 +2048,34 @@ class RSQCT_Training : EventHandler
 		let rig = Svc("RSQTR_RigService");
 		if (rig)
 		{
-			if (pendHolsterTic >= 0 && level.maptime - pendHolsterTic <= 8 && pendHolsterGun != "None"
-				&& rig.GetInt("rig.holster", pendHolsterGun, 0, 0, mo) >= 0)
+			// a holster, per hand (0 main, 1 off): the event, then the rig says the gun hangs in a holster
+			for (int h = 0; h < 2; h++)
 			{
-				pendHolsterTic = -1;
-				if (live) { holsters++; lastDone[cur] = level.maptime; if (cur == 3 && draws == 0) SayText(3, "NOW DRAW!"); Cheer(cur, "NICE!"); }
-				Log(String.Format("holster %s", pendHolsterGun));
+				if (pendHolsterTic[h] < 0) continue;
+				if (level.maptime - pendHolsterTic[h] > 8) { pendHolsterTic[h] = -1; continue; }
+				bool inIt = (pendHolsterGun[h] != "None" && rig.GetInt("rig.holster", pendHolsterGun[h], 0, 0, mo) >= 0)
+					|| (pendHolsterWas[h] != "None" && pendHolsterWas[h] != "" && rig.GetInt("rig.holster", pendHolsterWas[h], 0, 0, mo) >= 0);
+				if (!inIt) continue;
+				pendHolsterTic[h] = -1;
+				Log(String.Format("holster, %s hand: %s", h == 1 ? "off" : "main", pendHolsterGun[h] != "None" ? pendHolsterGun[h] : pendHolsterWas[h]));
+				if (!live) continue;
+				holsters++;
+				lastDone[cur] = level.maptime;
+				if (cur == 1) RigStep(h == 1 ? RIG_OFF_HOLSTER : RIG_MAIN_HOLSTER, h == 1 ? "off hand holster" : "main hand holster");
+				else { if (cur == 3 && draws == 0) SayText(3, "NOW DRAW!"); Cheer(cur, "NICE!"); }
 			}
-			int dt = rig.GetInt("rig.drawtic", "", 0, 0, mo);
-			int dt2 = rig.GetInt("rig.drawtic", "", 1, 0, mo);
-			dt = max(dt, dt2);
-			if (dt != lastDrawTic && dt >= 0)
+			// a draw, per hand ("rig.drawtic" moves: synced play state, set by the draw itself)
+			for (int h = 0; h < 2; h++)
 			{
-				lastDrawTic = dt;
-				if (live) { draws++; lastDone[cur] = level.maptime; if (cur == 3 && holsters == 0) SayText(3, "HOLSTER IT!"); Cheer(cur, "NICE!"); }
-				Log("draw");
+				int dt = rig.GetInt("rig.drawtic", "", h, 0, mo);
+				if (dt == lastDrawTic[h] || dt < 0) continue;
+				lastDrawTic[h] = dt;
+				Log(String.Format("draw, %s hand", h == 1 ? "off" : "main"));
+				if (!live) continue;
+				draws++;
+				lastDone[cur] = level.maptime;
+				if (cur == 1) RigStep(h == 1 ? RIG_OFF_DRAW : RIG_MAIN_DRAW, h == 1 ? "off hand draw" : "main hand draw");
+				else { if (cur == 3 && holsters == 0) SayText(3, "HOLSTER IT!"); Cheer(cur, "NICE!"); }
 			}
 		}
 		// THE WHEEL: a take, then the gun in that hand changes (a pick: the Wheel puts the gun up through the engine's
@@ -1744,26 +2196,14 @@ class RSQCT_Training : EventHandler
 		{
 			class<Inventory> c = wantGuns[i];
 			if (!c) continue;
-			if (!mo.FindInventory(c)) mo.GiveInventory(c, 1);
-			// and rounds for it: the Wheel refuses a gun with no ammo anywhere (a dry click, its README), and a gun given
-			// bare can come with none (rig 2026-12-12: Brutal Doom's Incendiary Launcher could never be picked)
-			let g = Weapon(mo.FindInventory(c));
-			if (g) for (int a = 0; a < 2; a++)
-			{
-				let at = a == 0 ? g.AmmoType1 : g.AmmoType2;
-				if (!at) continue;
-				let am = mo.FindInventory(at);
-				let def = GetDefaultByType(at);
-				int want = max(1, def.MaxAmount / 4);
-				if (!am) mo.GiveInventory(at, want);
-				else if (am.Amount < want) am.Amount = want;
-			}
+			GiveGun(mo, wantGuns[i]);
 			let spot = Spot(4000 + TID_GUN + i);
 			if (!spot) continue;
 			let a = Actor.Spawn(c, spot.Pos);
 			if (!a) continue;
 			a.bSPECIAL = false;      // not a pickup: a picture of the gun
 			a.bNOGRAVITY = true;
+			a.bBRIGHT = true;        // full bright (2026-12-14b, owner's note 20: the guns on the wall were too dark to see)
 			a.angle = spot.angle;
 			shownGuns.Push(a);
 			HoldB(4, a, a.GetTag(), C_GOLD, 0.8);
@@ -2029,7 +2469,11 @@ class RSQCT_Training : EventHandler
 	}
 
 	// =================================================================================================================
-	// BOOTH 9: MONSTER TIERS (was THE COLOUR RUN; 2026-12-14, owner's note 12: the room "should explain, in order: RSQ
+	// BOOTH 2: MONSTER TIERS (booth 9 until 2026-12-14b, playtest note 12: "the room labeled SHOOTING GALLERY is meant to
+	// teach MONSTER TIERS"; note 14: "only a few are needed, enough for two or three tiers ... rank up after 2-3 kills").
+	// Three waves of TIER_WAVE on the stages (blockmonsters keep them there), Common, Green, Blue: the World Tier one colour
+	// up after each of the first two waves. A wave comes only when the one before is cleared (counted in the booth:
+	// Hostiles(2)), so nothing spawns on. (was THE COLOUR RUN; 2026-12-14, owner's note 12: the room "should explain, in order: RSQ
 	// Arcade has many monster tiers; they rank up or down based on your play. Let's rank up by killing a few. On rank-up:
 	// you've ranked up! Monsters are now BLUE tier: faster, stronger. But you do X% more damage and have X% crit chance
 	// (use the real numbers)").
@@ -2070,7 +2514,6 @@ class RSQCT_Training : EventHandler
 	{
 		waveNo = -1; waveUp = false; runKills = 0; tierShowAt = 0;
 		TopUp(mo, true);
-		CloseDoor(8);
 		ladder = TierLadder();
 		if (ladder)
 		{
@@ -2084,7 +2527,7 @@ class RSQCT_Training : EventHandler
 			SetWorld(1);
 		}
 		else tierNow = 1;
-		SetTalk(9, "MONSTER TIERS|LET'S RANK UP:|KILL A FEW", C_GOLD, false);
+		SetTalk(2, "MONSTER TIERS|LET'S RANK UP|BY KILLING A FEW", C_GOLD, false);
 		waveAt = level.maptime + 70;
 		Log(String.Format("monster tiers: %s, World Tier was %d, now Common", ladder ? "the World Tier moves" : "no ladder (each wave retiered)", tierSaved));
 	}
@@ -2103,26 +2546,28 @@ class RSQCT_Training : EventHandler
 		if (ladder) SetWorld(to);
 		else tierNow = to;
 		tierShowAt = level.maptime + 40;
-		SayText(9, "RANK UP!");
-		let sg = Spot(9000 + TID_SIGN);
+		SayText(2, "RANK UP!");
+		let sg = Spot(2000 + TID_SIGN);
 		if (sg) { Pop(sg, CELL_RGB[to - 1], 2.0); Wave(sg, CELL_RGB[to - 1]); }
 		Log(String.Format("rank up: World Tier %d %s", to, CELL_NAME[to - 1]));
 	}
 	void RankedUpWords(PlayerPawn mo)
 	{
 		int t = clamp(tierNow, 1, 13);
-		String s = "RANKED UP!|MONSTERS ARE NOW " .. CELL_NAME[t - 1] .. ":|FASTER, STRONGER";
+		// the owner's words (note 12): "You've ranked up! Monsters are now BLUE tier: faster, stronger. But you do X% more
+		// damage and have X% crit chance"
+		String s = "YOU'VE RANKED UP!|MONSTERS ARE NOW " .. CELL_NAME[t - 1] .. " TIER:|FASTER, STRONGER";
 		int dmg = -1, crit = -1;
 		let mb = Svc("RSQMB_Service");
 		if (mb) { int v = mb.GetInt("power.colour", "", 0, 0, mo); if (v > 0) dmg = (v - 1000 + 5) / 10; }
 		let sc = Svc("RS_ScoreService");
 		if (sc) { int v = sc.GetInt("crit.chance.base", "", 0, 0, mo); if (v >= 0) crit = (v + 5) / 10; }
-		if (dmg >= 0 && crit >= 0) s = s .. String.Format("|YOU DEAL +%d%% DAMAGE, %d%% CRIT", dmg, crit);
-		else if (dmg >= 0) s = s .. String.Format("|YOU DEAL +%d%% DAMAGE", dmg);
-		else if (crit >= 0) s = s .. String.Format("|YOUR CRIT CHANCE: %d%%", crit);
-		s = s .. "|KILL THEM!";
-		SetTalk(9, s, CELL_RGB[t - 1], false);
-		let a = Spot(9000 + TID_TALK);
+		if (dmg >= 0 && crit >= 0) s = s .. String.Format("|BUT YOU DO %d%% MORE DAMAGE|AND HAVE %d%% CRIT CHANCE", dmg, crit);
+		else if (dmg >= 0) s = s .. String.Format("|BUT YOU DO %d%% MORE DAMAGE", dmg);
+		else if (crit >= 0) s = s .. String.Format("|BUT YOU HAVE %d%% CRIT CHANCE", crit);
+		s = s .. (waveNo + 1 < TIER_WAVES - 1 ? "|KILL A FEW MORE!" : "|ONE LAST WAVE!");
+		SetTalk(2, s, CELL_RGB[t - 1], false);
+		let a = Spot(2000 + TID_TALK);
 		if (a) Pop(a, CELL_RGB[t - 1], 1.5);
 		Log(String.Format("ranked up to %s (World Tier now %d): damage %+d%%, crit %d%% (-1: not loaded)", CELL_NAME[t - 1], WorldTierNow(), dmg, crit));
 	}
@@ -2133,7 +2578,7 @@ class RSQCT_Training : EventHandler
 			if (level.maptime < tierShowAt) return;
 			tierShowAt = 0;
 			RankedUpWords(mo);
-			waveAt = level.maptime + 140;
+			waveAt = level.maptime + 210;      // 6 s to read it before the next wave
 			return;
 		}
 		int t = clamp(tierNow, 1, 13);
@@ -2143,26 +2588,26 @@ class RSQCT_Training : EventHandler
 			for (int i = 0; i < runMobs.Size(); i++)
 			{
 				let a = runMobs[i];
-				if (a && !a.bDestroyed && a.bDORMANT && level.maptime >= waveAt) { a.bDORMANT = false; HoldB(9, a, CELL_NAME[t - 1], CELL_RGB[t - 1], 0.9); }
+				if (a && !a.bDestroyed && a.bDORMANT && level.maptime >= waveAt) { a.bDORMANT = false; HoldB(2, a, CELL_NAME[t - 1], CELL_RGB[t - 1], 0.9); }
 			}
-			if (level.maptime % 8 == 0 && level.maptime > waveAt + 10 && Hostiles() == 0)
+			if (level.maptime % 8 == 0 && level.maptime > waveAt + 10 && Hostiles(2) == 0)
 			{
 				waveUp = false;
 				runMobs.Clear();
 				Log(String.Format("wave %d %s cleared", waveNo + 1, CELL_NAME[t - 1]));
-				if (waveNo >= 2) { Pass(9, mo); return; }
-				Cheer(9, "WAVE CLEAR!");
+				if (waveNo >= TIER_WAVES - 1) { Pass(2, mo); return; }
+				Cheer(2, "WAVE CLEAR!");
 				RankUp(mo);
 			}
 			return;
 		}
-		if (level.maptime < waveAt) return;
+		if (level.maptime < waveAt || waveNo >= TIER_WAVES - 1) return;
 		waveNo++;
 		waveUp = true;
 		int beam = 1;
-		for (int i = 0; i < 3; i++)
+		for (int i = 0; i < TIER_WAVE; i++)
 		{
-			let spot = Spot(9000 + TID_TARGET + (waveNo * 2 + i) % 6);
+			let spot = Spot(2000 + TID_TARGET + (waveNo * TIER_WAVE + i) % 6);
 			if (!spot) continue;
 			// the World Tier moving: a monster spawned now stands at it (tier 0, nothing asked); otherwise retiered in place
 			let a = Fighter(WAVE_DOOM[waveNo], WAVE_BD[waveNo], spot.Pos, mo, ladder ? 0 : t);
@@ -2173,9 +2618,9 @@ class RSQCT_Training : EventHandler
 			beam = max(beam, Beam(a, waveNo == 0 ? "v1" : "v2", CELL_RGB[t - 1]));
 		}
 		waveAt = level.maptime + beam;
-		let sg = Spot(9000 + TID_SIGN);
-		if (sg) { Once(sg, CELL_NAME[t - 1] .. "!", CELL_RGB[t - 1], 2.0); Pop(sg, CELL_RGB[t - 1], 2.0); }
-		SayText(9, String.Format("WAVE %d", waveNo + 1));
+		let sg = Spot(2000 + TID_SIGN);
+		if (sg) Pop(sg, CELL_RGB[t - 1], 2.0);
+		SayText(2, String.Format("WAVE %d: %s", waveNo + 1, CELL_NAME[t - 1]));
 		Log(String.Format("wave %d %s: %d up (World Tier %d)", waveNo + 1, CELL_NAME[t - 1], runMobs.Size(), WorldTierNow()));
 	}
 
@@ -2244,7 +2689,7 @@ class RSQCT_Training : EventHandler
 		{
 			if (boss && !boss.bDestroyed && boss.bDORMANT && level.maptime >= bossAt) { boss.bDORMANT = false; HoldB(10, boss, "BOSS!", C_RED, 1.4); }
 			if (boss && !boss.bDestroyed && boss.health > BOSS_HP && level.maptime < bossAt + 70) boss.health = BOSS_HP;
-			if (level.maptime > bossAt + 10 && level.maptime % 8 == 0 && Hostiles() == 0)
+			if (level.maptime > bossAt + 10 && level.maptime % 8 == 0 && Hostiles(10) == 0)
 			{
 				coinPhase = 3;
 				Pass(10, mo);
@@ -2264,8 +2709,9 @@ class RSQCT_Training : EventHandler
 			bool on = ClassThere(ARCADE_CLASS[i]);
 			Array<String> l;
 			ARCADE[i].Split(l, "|");
-			Hold(a, l[0], on ? C_GOLD : C_GRAY, 1.0);
-			if (l.Size() > 1) Hold(a, on ? l[1] : "NOT LOADED", on ? C_WHITE : C_GRAY, 0.7);
+			// (the line under first: held words stack upward, so the title reads on top)
+			if (l.Size() > 1) AreaHold(a, on ? l[1] : "NOT LOADED", on ? C_WHITE : C_GRAY, 0.7);
+			AreaHold(a, l[0], on ? C_GOLD : C_GRAY, 1.0);
 		}
 	}
 
@@ -2276,18 +2722,27 @@ class RSQCT_Training : EventHandler
 		{
 			specOn[i] = ClassThere(SPEC_CLASS[i]);
 			specDead[i] = -100;
-			let sg = Spot(TID_WING + 10 * i + 1);
 			if (!specOn[i]) SetLight(TAG_WING + 1 + i, DIM);
-			if (!sg) continue;
-			if (specOn[i])
-			{
-				Array<String> l;
-				SPEC_LINES[i].Split(l, "|");
-				Hold(sg, SPEC_NAME[i], C_GOLD, 1.1);
-				for (int j = 0; j < l.Size(); j++) Hold(sg, l[j], C_WHITE, 0.8);
-			}
-			else { Hold(sg, SPEC_NAME[i], C_GRAY, 1.1); Hold(sg, "NOT LOADED", C_GRAY, 0.8); }
 		}
+	}
+	// cabinet i's sign (AreaUp, as the player walks into it): its name and two lines, gold when its mod is loaded
+	void WingSign(int i)
+	{
+		let sg = Spot(TID_WING + 10 * i + 1);
+		if (!sg) return;
+		if (specOn[i])
+		{
+			// (its buttons by the player's own bindings: LiveKeys; a line whose button is not bound is red)
+			Array<String> l;
+			LiveKeys(SPEC_LINES[i]).Split(l, "|");
+			for (int j = l.Size() - 1; j >= 0; j--)
+			{
+				bool red = l[j].Left(2) == "~R";
+				AreaHold(sg, red ? l[j].Mid(2) : l[j], red ? C_RED : C_WHITE, 0.8);
+			}
+			AreaHold(sg, SPEC_NAME[i], C_GOLD, 1.1);
+		}
+		else { AreaHold(sg, "NOT LOADED", C_GRAY, 0.8); AreaHold(sg, SPEC_NAME[i], C_GRAY, 1.1); }
 	}
 	void WingTick(PlayerPawn mo, int stag)
 	{
@@ -2349,10 +2804,7 @@ class RSQCT_Training : EventHandler
 			if (!a) continue;
 			Pose(a, "Spawn", 0);
 			statues[i] = a;
-			Hold(a, CELL_NAME[i], CELL_RGB[i], 1.0);
-			Hold(a, CELL_LINE[i], C_WHITE, 0.6);
 		}
-		if (!mn) { let t = Spot(TID_HALL + 19); if (t) Hold(t, "NEEDS RSQ MONSTERS", C_GRAY, 0.8); }
 	}
 	// after the World Tier moved (MONSTER TIERS): every kit monster followed it, the statues too; each back to its colour
 	void CellsFix()
@@ -2379,26 +2831,58 @@ class RSQCT_Training : EventHandler
 			StatueFlags(a);
 			if (a.tics != -1) a.tics = -1;
 		}
+		// in the gallery: the line of the cell nearest the player (the names are up: AreaUp; thirteen lines would pass
+		// Visual Rewards' letters)
+		let mo = Player();
+		if (shownArea != 300 || !mo) return;
+		int near = -1;
+		double nd = 1e9;
+		for (int i = 0; i < NCELL; i++)
+		{
+			let a = statues[i];
+			if (!a || a.bDestroyed) continue;
+			double d = (a.pos.xy - mo.pos.xy).Length();
+			if (d < nd) { nd = d; near = i; }
+		}
+		if (near == cellLine) return;
+		if (cellLine >= 0 && statues[cellLine]) Unhold(statues[cellLine], CELL_LINE[cellLine]);
+		cellLine = near;
+		if (near >= 0)
+		{
+			// (the name is held again after it, so the line reads under it)
+			Unhold(statues[near], CELL_NAME[near]);
+			Hold(statues[near], CELL_LINE[near], C_WHITE, 0.6);
+			Hold(statues[near], CELL_NAME[near], CELL_RGB[near], 1.0);
+		}
 	}
 
 	// =================================================================================================================
-	// THE GHOST HAND AND THE MIRROR: Tactical Rig answers "ghost.demo" / "mirror.show" in ui scope with the network event
-	// that plays it (hooks.zs, as How To Play's SHOW ME rows ask it); sent once per ask, by the console player's machine
+	// THE GHOST HAND: Tactical Rig answers "ghost.demo" in ui scope with the network event that plays it (hooks.zs, as How
+	// To Play's SHOW ME rows ask it); each ask sent once by the console player's machine. THE MIRROR is asked in play
+	// (MirrorUp / MirrorKeep / MirrorDown), except for an older Tactical Rig with no held show (mirrorLegacy): its ui
+	// "mirror.show" every tic while the room wants it, which only pushes its timer on (never a hide and a show in turn).
 	override void UiTick()
 	{
-		if (!active || askSent >= askList.Size()) return;
-		int from = askSent;
-		askSent = askList.Size();
+		if (!active) return;
 		let rig = Svc("RSQTR_RigService");
-		if (!rig) return;
-		for (int i = from; i < askList.Size(); i++)
+		if (askSent < askList.Size())
 		{
-			if (askListTic[i] < level.maptime - 2) continue;     // an old ask (a load): not played again
-			Array<String> f;
-			askList[i].Split(f, "|");
-			if (f.Size() < 2) continue;
-			String ev = rig.GetStringUI(f[0], f[1]);
-			if (ev.Length() > 0) EventHandler.SendNetworkEvent(ev);
+			int from = askSent;
+			askSent = askList.Size();
+			if (rig) for (int i = from; i < askList.Size(); i++)
+			{
+				if (askListTic[i] < level.maptime - 2) continue;     // an old ask (a load): not played again
+				Array<String> f;
+				askList[i].Split(f, "|");
+				if (f.Size() < 2) continue;
+				String ev = rig.GetStringUI(f[0], f[1]);
+				if (ev.Length() > 0) EventHandler.SendNetworkEvent(ev);
+			}
+		}
+		if (rig && mirrorLegacy && mirrorPlace != "")
+		{
+			String sh = rig.GetStringUI("mirror.show", mirrorPlace);
+			if (sh.Length() > 0) EventHandler.SendNetworkEvent(sh);
 		}
 	}
 }

@@ -27,7 +27,7 @@
 // your left), shrunk so the highest and lowest gun holsters land where the Wheel asks, its front at the panel's middle.
 class RSQTR_MirrorView play
 {
-	Actor mBody, mBreath, mHelmet;
+	Actor mBody, mBreath, mHelmet, mMouthCig;
 	Actor mMark[RSQTR_Region.N];
 	Actor mIcon[RSQTR_Region.N];
 	Actor mHand[2];
@@ -187,6 +187,9 @@ class RSQTR_MirrorView play
 		mBreath = Copy(mBreath, tor ? tor.breath : null);
 		mHelmet = Copy(mHelmet, tor ? tor.helmet : null);
 		if (mHelmet) mHelmet.bONLYVISIBLEINMIRRORS = false;     // the copy IS the mirror
+		// the mouth cigarette on the helmet's mouthpiece, not your real mouth (vest.zs PlaceMouthCig, owner's note 23)
+		mMouthCig = Copy(mMouthCig, tor ? tor.mouthCig : null);
+		if (mMouthCig) mMouthCig.bONLYVISIBLEINMIRRORS = false;
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			mMark[r] = Copy(mMark[r], rig.marker[r]);
@@ -287,6 +290,7 @@ class RSQTR_MirrorView play
 		if (mBody) mBody.bINVISIBLE = true;
 		if (mBreath) mBreath.bINVISIBLE = true;
 		if (mHelmet) mHelmet.bINVISIBLE = true;
+		if (mMouthCig) mMouthCig.bINVISIBLE = true;
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			if (mMark[r]) mMark[r].bINVISIBLE = true;
@@ -311,9 +315,17 @@ class RSQTR_Mirror : EventHandler
 	// a real one: it does not follow your head or body round (it did: "it keeps spinning all
 	// around me"). It is put back in front of you when you walk 3 m from it or turn more than
 	// 100 degrees away from it.
+	// STEADY (2026-12-14, owner's notes 9 and 13, "the mirror keeps appearing and disappearing"): each of those must now
+	// hold for MOVE_TICS in a row (a look over the shoulder, or a step past the line and back, no longer throws the mirror
+	// round in front of you, which read as it vanishing and coming back), and a mirror held until hidden ("mirror.show"
+	// with -1, hooks.zs) is never moved for a turn at all: it stands where it stood up (where the Tutorial's countdown said
+	// it would), and only a walk away from it moves it. A tic or a few without the mirror (LOST_TICS) keep its place.
+	const MOVE_TICS = 35;
+	const LOST_TICS = 35;
 	private transient bool anchored;
 	private transient Vector2 aPlane, aN;
 	private transient double aYaw;
+	private transient int farFor, lostFor;
 
 	// THE WEB'S MIRROR (hooks.zs "mirror.web"): shown while RSQ Wheel asks for it, every tic; hidden the tic it stops
 	private transient RSQTR_MirrorView webView;
@@ -378,22 +390,31 @@ class RSQTR_Mirror : EventHandler
 		let p = players[consoleplayer];
 		let rig = RSQTR_Rig.Get();
 		int mode = (p && p.mo) ? RSQTR_Rig.Opt("rsqtr_mirror", p, 1) : 0;
-		// How To Play's Show On My Body (ghost.zs): the mirror stands for its 10 s whatever Mirror says
+		// How To Play's Show On My Body (ghost.zs): the mirror stands for its 10 s whatever Mirror says; a held show
+		// (MirrorLit with litHold, "mirror.show" -1) until "mirror.hide"
 		RSQTR_Ghost gh = rig ? rig.ghost : null;
-		bool asked = gh && gh.litUntil > level.maptime;
+		bool asked = gh && gh.MirrorLit();
+		bool held = gh && gh.litHold;
 		bool want = rig && p.mo && p.mo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true)
 			&& (asked || mode == 2 || (mode == 1 && RSQTR_Rig.Flag("rsqtr_edit", p, false)));
 		int view = want ? RSQTR_Rig.Opt("rsqtr_mirror_view", p, 2) : -1;
 		let pmo = want ? p.mo : null;
-		if (!want) anchored = false;
+		if (!want)
+		{
+			// a short gap keeps the mirror's place: it comes back where it was
+			if (anchored && ++lostFor > LOST_TICS) anchored = false;
+			farFor = 0;
+		}
 		else
 		{
+			lostFor = 0;
 			double by = rig.BodyYaw(pmo);
 			Vector3 h3 = RSQTR_Body.Head(pmo);
 			Vector2 hd = h3.xy;
 			double dist = RSQTR_Rig.Num("rsqtr_mirror_m", p, 1.0) * RSQTR_Body.Upm();
-			if (anchored && ((hd - aPlane).Length() > 3.0 * RSQTR_Body.Upm() + dist || abs(Actor.DeltaAngle(aYaw, by)) > 100))
-				anchored = false;
+			bool away = anchored && ((hd - aPlane).Length() > 3.0 * RSQTR_Body.Upm() + dist || (!held && abs(Actor.DeltaAngle(aYaw, by)) > 100));
+			farFor = away ? farFor + 1 : 0;
+			if (farFor >= MOVE_TICS) { anchored = false; farFor = 0; }
 			if (!anchored)
 			{
 				aYaw = by;
@@ -421,7 +442,7 @@ class RSQTR_Mirror : EventHandler
 			if (asked)
 			{
 				String pl = RSQTR_Ghost.PLACES[clamp(gh.litPlace, 0, RSQTR_Ghost.PLACES.Size() - 1)];
-				if (pl == "MOUTH") { v.litPt[0] = RSQTR_Cig.Mouth(pmo); v.litN = 1; }
+				if (pl == "MOUTH") { v.litPt[0] = tor ? tor.MirrorMouth(pmo) : RSQTR_Cig.Mouth(pmo); v.litN = 1; }   // the helmet's mouth (2026-12-14)
 				else if (pl == "CHEST") { let cg = RSQTR_Cig.Get(); if (cg && RSQTR_Rig.Flag("rsqtr_cig", p, false)) { v.litPt[0] = cg.Pocket(pmo); v.litN = 1; } }
 				else if (pl == "MAIN") v.litHand = 1;
 				else if (pl == "OFF") v.litHand = 2;

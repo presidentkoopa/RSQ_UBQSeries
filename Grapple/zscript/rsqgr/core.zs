@@ -154,7 +154,22 @@ class RSQGR_Core : EventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		Migrate();
 		for (int i = 0; i < MAXPLAYERS; i++) { lastKick[i] = -1; }
+	}
+
+	// SETTINGS GENERATIONS, each once (rsqgr_cfgver; FindCVar, the values the config saves), as RSQ Distance Grab's.
+	// 1 (2026-12-14b, owner: the Grapple "fires from the off hand", he wants the MAIN hand): Hook Hand's default is now
+	// Main Hand; a saved 0 (the old default, written to every config that ran it) moves to 1, once. Chosen later, it stays.
+	static void Migrate()
+	{
+		let ver = RSQGR_CvKeep.Find("rsqgr_cfgver");
+		if (!ver) return;
+		if (ver.GetInt() < 1)
+		{
+			let c = RSQGR_CvKeep.Find("rsqgr_hand"); if (c && c.GetInt() == 0) c.SetInt(1);
+			ver.SetInt(1);
+		}
 	}
 
 	void Log(int pn, String s)

@@ -9,8 +9,9 @@ THE PROPS (Controls/zscript/rsqct/props.zs has their actors; Controls/VOXELDEF.t
   RQDU  the target dummy (RSQCT_Dummy): a post on a round foot, a straw body with a red and white target on its chest,
         a sack head with two stitched eyes. 56 tall, as a Doom zombie. Barrel Alley's target, the specials wing's dummies.
   RQCN  the coin (RSQCT_Coin): a gold coin with a raised rim and a star, 16 across, standing on edge (INSERT COIN).
-  RQBT  the answer buttons (RSQCT_Button, 2026-12-14, owner's note 6: "a way to say YES, NO or REPEAT"): an arcade plate with
-        its word, frames A YES (green), B NO (red), C REPEAT (gold), D SKIP (cyan); E-H the same lit (a hit). NOT a voxel:
+  RQBT  the answer buttons (RSQCT_Button, 2026-12-14, owner's note 6: "a way to say YES, NO or REPEAT"; 2026-12-14b,
+        playtest note 9: "BEGIN + REPEAT only"): an arcade plate with its word, frames A BEGIN (green), B REPEAT (gold);
+        C, D the same lit (a hit). The old frames (YES, NO, REPEAT, SKIP and their lit E-H) are taken off disk. NOT a voxel:
         a word must read the right way round from wherever it is seen, and a sprite always faces you (a voxel's letters
         read backwards from behind). PNG only, 5x7 pixel letters drawn here.
 Each voxel prop also gets a sprite (the voxel seen from the front, one PNG with its grAb offset), so the actor has a picture where
@@ -119,10 +120,13 @@ GLYPH = {
     "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
     "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
     "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    "G": [".####", "#....", "#....", "#.###", "#...#", "#...#", ".###."],
 }
 # word, plate colour, its shade (the rim)
-BUTTONS = [("YES", (40, 170, 60), (18, 90, 30)), ("NO", (200, 40, 40), (110, 18, 18)),
-           ("REPEAT", (220, 160, 30), (120, 84, 10)), ("SKIP", (40, 170, 200), (16, 84, 104))]
+BUTTONS = [("BEGIN", (40, 170, 60), (18, 90, 30)), ("REPEAT", (220, 160, 30), (120, 84, 10))]
+# frames no longer drawn (2026-12-14b: YES / NO / REPEAT / SKIP were A-D, lit E-H): removed from disk when writing
+GONE = ["RQBT%s0.png" % f for f in "EFGH"]
 BW, BH = 42, 17     # the plate, pixels (the actor's Scale makes it 67 x 27 map units)
 
 
@@ -236,24 +240,28 @@ def files():
     X, Y, Z, v = coin()
     out[os.path.join(VOX, "rqctcoin.kvx")] = kvx(X, Y, Z, v, zpivot=Z / 2.0)
     out[os.path.join(SPR, "RQCNA0.png")] = png(X, Y, Z, v, X // 2, Z // 2)
-    # the answer buttons: frames A-D, lit E-H; the origin at the plate's foot, in the middle
+    # the answer buttons: frames A, B, lit C, D; the origin at the plate's foot, in the middle
     for lit in (0, 1):
         for i, (word, col, shade) in enumerate(BUTTONS):
-            fr = "ABCDEFGH"[lit * 4 + i]
+            fr = "ABCD"[lit * len(BUTTONS) + i]
             out[os.path.join(SPR, "RQBT%s0.png" % fr)] = png_image(button(word, col, shade, lit), BW // 2, BH - 1)
     return out
 
 
 def main():
     out = files()
+    gone = [os.path.join(SPR, g) for g in GONE if os.path.exists(os.path.join(SPR, g))]
     if "--check" in sys.argv:
-        bad = [p for p, d in out.items() if not os.path.exists(p) or open(p, "rb").read() != d]
+        bad = [p for p, d in out.items() if not os.path.exists(p) or open(p, "rb").read() != d] + gone
         print("props are %s" % ("current" if not bad else "STALE: " + ", ".join(os.path.relpath(p, HUB) for p in bad)))
         sys.exit(1 if bad else 0)
     for p, d in out.items():
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "wb").write(d)
         print("wrote %s (%d bytes)" % (os.path.relpath(p, HUB), len(d)))
+    for p in gone:
+        os.remove(p)
+        print("removed %s (no longer drawn)" % os.path.relpath(p, HUB))
 
 
 if __name__ == "__main__":

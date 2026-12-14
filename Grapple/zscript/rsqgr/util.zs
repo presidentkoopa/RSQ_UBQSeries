@@ -13,12 +13,13 @@ class RSQGR_Util
 	const OFF = 1;               // the off hand's controller field (OffhandPos); 0 is the main hand's (AttackPos)
 
 	// HOOK HAND (C7, owner 2026-11-16: "Let me pick the hand"): rsqgr_hand, a USER cvar read for the pawn's own player.
-	// 0 Off Hand (the hook as it always was), 1 Main Hand. Answers the controller field the hook reads: 1 OffhandPos,
-	// 0 AttackPos. The air spike reads both hands either way.
+	// 0 Off Hand (the hook as it always was), 1 Main Hand (the default since 2026-12-14b, the owner's own). Answers the
+	// controller field the hook reads: 1 OffhandPos, 0 AttackPos; no cvar to read is the default, the main hand. The air
+	// spike reads both hands either way.
 	static clearscope int HookCtrl(PlayerPawn pmo)
 	{
 		let c = (pmo && pmo.player) ? RSQGR_CvKeep.Get("rsqgr_hand", pmo.player) : null;
-		return (c && c.GetInt() == 1) ? 0 : OFF;
+		return (c && c.GetInt() == 0) ? OFF : 0;
 	}
 	static clearscope Vector3 HookRaw(PlayerPawn pmo) { return HookCtrl(pmo) == 0 ? pmo.AttackPos : pmo.OffhandPos; }
 

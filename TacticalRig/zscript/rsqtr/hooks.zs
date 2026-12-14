@@ -93,6 +93,24 @@ class RSQTR_Hooks play
 	}
 }
 
+// THE MIRROR'S API (2026-12-14, owner's notes 4, 9, 13: the Tutorial's mirror "keeps appearing and disappearing" and
+// "must stay until the room's task is done"). The mirror (mirror.zs) is local: it is the console player's, on his own
+// machine. One show, held steadily until one hide:
+//   GetInt("mirror.show", "<PLACE>", holdTics, 0, pawn)  play scope, acts at once. holdTics -1: UNTIL HIDDEN (no timer;
+//                         a later show of any kind only changes the lit place, never restarts or blinks it; a tic with
+//                         the rig not live does not drop it; it stands where it first stood and is not moved when you
+//                         turn away, only after you walk 3 m from it for a second). 0: the old 10 s Show On My Body.
+//                         >0: that many tics (a later timed show only ever lengthens it). Returns 1 taken, 0 not (another
+//                         player's pawn, an unknown place, or a timed show while the rig is not live). <PLACE>: MOUTH,
+//                         LSH, RSH, CHEST, BELT, LHIP, RHIP, OFF, MAIN, BOTH (what is lit on the copy).
+//   GetInt("mirror.hide", "", 0, 0, pawn)                ends a held or timed show at once. Returns 1.
+//   GetInt("mirror.up", "", 0, 0, pawn)                  2 held, 1 a timed show is up, 0 none.
+//   The menu's ui route is unchanged for existing callers: GetIntUI / GetStringUI("mirror.show", "<PLACE>") with intArg 0
+//   is the old 10 s event "rsqtr_mirrorshow:<PLACE>"; intArg -1 (or tics) gives "rsqtr_mirrorshow:<PLACE>:-1";
+//   GetStringUI("mirror.hide") gives "rsqtr_mirrorhide". Send the event with EventHandler.SendNetworkEvent.
+// Pawn: the asker's player (null = the console player). Settings still apply: Mirror (rsqtr_mirror) Off does not stop a
+// show (a show stands "whatever Mirror says", as Show On My Body always did); Tactical Rig off, or death, keeps it from
+// being drawn, and a held show comes back when the rig is on again.
 class RSQTR_RigService : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
@@ -103,6 +121,19 @@ class RSQTR_RigService : Service
 		let who = PlayerPawn(objectArg);
 		bool local = !who || (who.player && who.player == players[consoleplayer]);
 		if (request == "rig.region") return local ? rig.HoverRegion(h) : -1;
+		// THE MIRROR, SHOWN UNTIL HIDDEN (2026-12-14; the API is described above the class, THE MIRROR'S API). The mirror
+		// is this machine's own (local, as the rings): a pawn that is not the console player's is answered 0 and changes
+		// nothing, so a play-scope caller that runs on every machine may simply ask for its player.
+		if (request == "mirror.show" || request == "mirror.hide" || request == "mirror.up")
+		{
+			if (!local) return 0;
+			if (!rig.ghost) rig.ghost = new("RSQTR_Ghost");
+			let g = rig.ghost;
+			let mp = players[consoleplayer];
+			if (request == "mirror.hide") { g.HideMirror(mp); return 1; }
+			if (request == "mirror.up") return g.litHold ? 2 : (g.MirrorLit() ? 1 : 0);
+			return g.ShowMirror(RSQTR_Ghost.PlaceIndex(stringArg), intArg, mp) ? 1 : 0;
+		}
 		// THE FLARES' ONE HOME (owner 11-11 15:19, rig.zs FlareHome): 1 this player's flares live in the flare holster and RSQ
 		// FnF's chest pocket is off, 0 FnF's pocket is their home. objectArg: the pawn.
 		if (request == "flare.home")
@@ -259,19 +290,29 @@ class RSQTR_RigService : Service
 	//                                        no ring
 	//   GetStringUI("ghost.demo", "<move>")  the network event that plays it once ("" when it cannot)
 	//   GetIntUI / GetStringUI("mirror.show", "<place>")  the same for Show On My Body: the mirror stands up for 10 s with
-	//                                        that place lit (MOUTH, LSH, RSH, CHEST, BELT, LHIP, RHIP, OFF, MAIN, BOTH)
+	//                                        that place lit (MOUTH, LSH, RSH, CHEST, BELT, LHIP, RHIP, OFF, MAIN, BOTH);
+	//                                        intArg -1 holds it until "mirror.hide" (THE MIRROR'S API, above the class)
 	// Answered from what the rig cached on its last tic (ghost.zs Avail); ui code reads it and never calls play code.
+	// (2026-12-14) intArg on "mirror.show" is the hold: 0 (what every existing caller passes) the old 10 s, -1 until
+	// "mirror.hide", more than 0 that many tics. "mirror.hide": GetIntUI 1, GetStringUI the event that hides it.
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "ghost.demo") return RSQTR_Ghost.CanDemo(stringArg) ? 1 : 0;
-		if (request == "mirror.show") return RSQTR_Ghost.CanLight(stringArg) ? 1 : 0;
+		if (request == "mirror.show") return (intArg < 0 ? RSQTR_Ghost.CanHold(stringArg) : RSQTR_Ghost.CanLight(stringArg)) ? 1 : 0;
+		if (request == "mirror.hide") return RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig")) ? 1 : 0;
 		return 0;
 	}
 
 	override String GetStringUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "ghost.demo") return RSQTR_Ghost.CanDemo(stringArg) ? "rsqtr_ghostdemo:" .. stringArg.MakeLower() : "";
-		if (request == "mirror.show") return RSQTR_Ghost.CanLight(stringArg) ? "rsqtr_mirrorshow:" .. stringArg.MakeUpper() : "";
+		if (request == "mirror.show")
+		{
+			if (!(intArg < 0 ? RSQTR_Ghost.CanHold(stringArg) : RSQTR_Ghost.CanLight(stringArg))) return "";
+			String ev = "rsqtr_mirrorshow:" .. stringArg.MakeUpper();
+			return intArg == 0 ? ev : ev .. String.Format(":%d", intArg);
+		}
+		if (request == "mirror.hide") return RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig")) ? "rsqtr_mirrorhide" : "";
 		return "";
 	}
 

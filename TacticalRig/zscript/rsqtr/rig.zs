@@ -802,7 +802,7 @@ class RSQTR_Rig : EventHandler
 		let pmo = players[n].mo;
 		// HOW TO PLAY'S SHOW ME / SHOW ON MY BODY (ghost.zs Ask): the menu asked by name (hooks.zs "ghost.demo" / "mirror.show")
 		// and sent the event it was told; the ghost and the lit rings are the console player's own machine's
-		if (e.Name.IndexOf("rsqtr_ghostdemo:") == 0 || e.Name.IndexOf("rsqtr_mirrorshow:") == 0)
+		if (e.Name.IndexOf("rsqtr_ghostdemo:") == 0 || e.Name.IndexOf("rsqtr_mirrorshow:") == 0 || e.Name == "rsqtr_mirrorhide")
 		{
 			if (n == consoleplayer) { if (!ghost) ghost = new("RSQTR_Ghost"); ghost.Ask(e.Name); }
 			return;
@@ -3380,6 +3380,15 @@ class RSQTR_Rig : EventHandler
 			}
 			ver.SetInt(12);
 		}
+		// settings version 13 (2026-12-14, owner's note 9: "a little space between the helmet and torso, this is meshed
+		// together now"): Torso Height still at a shipped default (0, the 12-14 default, or -0.20 before it: "the torso
+		// sits too low", notes 5 and 6) moves to -0.05; one set by hand is kept
+		if (ver && ver.GetInt() < 13)
+		{
+			let vu = RSQTR_CvKeep.Find("rsqtr_vest_u");
+			if (vu && (abs(vu.GetFloat()) < 0.001 || abs(vu.GetFloat() + 0.20) < 0.001)) vu.SetFloat(-0.05);
+			ver.SetInt(13);
+		}
 	}
 
 	private void SaveEdit(PlayerPawn pmo, PlayerInfo p)
@@ -4567,7 +4576,7 @@ class RSQTR_Rig : EventHandler
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
-			if (a is "RSQTR_Marker" || a is "RSQTR_Icon" || a is "RSQTR_TorsoPart" || a is "RSQTR_MarinePart" || a is "RSQTR_HelmetPart" || a is "RSQTR_HeldShow" || a is "RSQTR_AmmoDigit"
+			if (a is "RSQTR_Marker" || a is "RSQTR_Icon" || a is "RSQTR_TorsoPart" || a is "RSQTR_MarinePart" || a is "RSQTR_HelmetPart" || a is "RSQTR_MirrorCig" || a is "RSQTR_HeldShow" || a is "RSQTR_AmmoDigit"
 				|| a.GetClassName() == 'RSQWP_Stowed' || a.GetClassName() == 'RSQFF_Stowed' || a is "RSQTR_CigStowed" || a is "RSQTR_NadeShow" || a is "RSQTR_PouchShow"
 				|| a.special2 == RSQTR_MirrorView.MIRROR_MARK) a.Destroy();
 	}

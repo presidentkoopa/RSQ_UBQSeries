@@ -31,10 +31,10 @@ ListMenu "RSQCT_HowTo"
 AddOptionMenu "RSQ_RSOptions"
 {
 	RSQCTHowToLink "How To Play", "RSQCT_HowTo"
-	// THE TUTORIAL'S ROW (2026-12-14, owner's note 4: "he exited to the main menu and couldn't get back into the room"):
-	// the engine's own yes / no, then the map RSQTRAIN (zscript/rsqct/trainask.zs). The How To Play row puts it third,
-	// under Controls.
-	RSQCTTutorial "Tutorial"
+	// THE TUTORIAL'S ROW (2026-12-14, owner's note 4: "he exited to the main menu and couldn't get back into the room";
+	// 2026-12-14b, note 15: the owner's wording, "Go to Training Room", and prominent): the engine's own yes / no, then the
+	// map RSQTRAIN (zscript/rsqct/trainask.zs). The How To Play row puts it FIRST, in gold, over How To Play and Controls.
+	RSQCTTutorial "Go to Training Room"
 }
 // ----------------------------------------------------------------------------------------------------
 
@@ -42,8 +42,12 @@ AddOptionMenu "RSQ_RSOptions"
 // Opened once per layout by RSQCT_FirstRun. Yes saves the player's own buttons, then writes every line of
 // design/controls/rsq_standard_controls.ini, as Options > Radiant Silvergun Options > Controls does when it switches to
 // RSQoopaControls (the same row switches back to his own); No (or Back) changes nothing.
+// 2026-12-14b (owner's notes 16, 21, 25): drawn big (RSQCT_BigAsk, zscript/rsqct/trainask.zs). On a fresh config it
+// TELLS instead (its own words, in RSQCT_BigAsk): RSQoopaControls is written on its first input, Back keeps it, No puts
+// the player's own buttons back (RSQCT_FirstRun, howto.zs). The rows below are the ask's words.
 OptionMenu "RSQCT_FirstRun" protected
 {
+	Class "RSQCT_BigAsk"
 	Title "RSQOOPACONTROLS"
 	StaticText " "
 	StaticText "Set every button to the series layout, RSQoopaControls,"
@@ -65,6 +69,7 @@ OptionMenu "RSQCT_FirstRun" protected
 // changes nothing: it is always on How To Play's TUTORIAL tab and the Tutorial row of Radiant Silvergun Options.
 OptionMenu "RSQCT_TrainAsk" protected
 {
+	Class "RSQCT_BigAsk"
 	Title "PLAY THE TUTORIAL?"
 	StaticText " "
 	StaticText "THE TUTORIAL: 10 MINUTES."
@@ -72,7 +77,8 @@ OptionMenu "RSQCT_TrainAsk" protected
 	StaticText "watch it, then do it. High scores on every booth."
 	StaticText " "
 	StaticText "Always there later: F1, the TUTORIAL tab,"
-	StaticText "or Options > Radiant Silvergun Options > Tutorial."
+	StaticText "or Options > Radiant Silvergun Options >"
+	StaticText "Go to Training Room."
 	StaticText " "
 	RSQCTTrainAnswer "Yes: play the tutorial", 1
 	RSQCTTrainAnswer "No: not now", 0

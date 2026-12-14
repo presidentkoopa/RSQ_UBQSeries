@@ -181,3 +181,31 @@ textures align to each room's corner.
 - Ask on first load, or only offer it on F1?
 - Voice lines? Score's announcer style if there's a voice, otherwise words, chimes and light.
 - The order of the core path, and which moves are core vs side room.
+
+## 2026-12-14b: the second playtest's changes (playtest notes 2, 3, 4, 7, 9, 12-16, 20, 21, 25)
+
+Code: `Controls/zscript/rsqct/training.zs` (its top section lists them), `props.zs`, `trainask.zs`, `howto.zs` (from
+`tools/howtoplay/howto_template.zs`), `tools/training/gen_training_map.py`, `gen_training_props.py`.
+
+- **Buttons: BEGIN and REPEAT only.** The entrance: WELCOME TO THE RSQ TUTORIAL. READY TO BEGIN? over one BEGIN plate.
+  Each booth: BEGIN (middle) and REPEAT (right) while it waits; during the drill one REPEAT on the east wall. No NO, no
+  SKIP plate or button, no AGAIN?, no prompt after a pass. One congratulation per pass: the host's pass line (a cheer in
+  the same tic is dropped); the sign shows SCORE / time / BEST.
+- **The mirror: THE TACTICAL RIG only.** Warning, 3-2-1, then Tactical Rig's held mirror (`mirror.show` with -1) until
+  the room's task is done (`mirror.hide`); re-asked only when `mirror.up` says it is down (a load). REPEAT re-shows it
+  (a no-op when up). Other booths: the ghost hand alone.
+- **THE TACTICAL RIG's task:** main hand holsters, off hand draws, off hand holsters, main hand draws (any order, counted
+  per hand from Tactical Rig's events and `rig.drawtic` per hand), shown on the sign, each step turning green. Kit: the
+  first guns of slots 2 and 3, one in the main hand.
+- **MONSTER TIERS is booth 2** (the stages; was SHOOTING GALLERY): three waves of three, World Tier Common -> Green ->
+  Blue, the owner's words with the live numbers (RSQ Boss `power.colour`, RSQ Score `crit.chance.base`). **The SHOOTING
+  GALLERY is booth 9** (six targets, one reload). Both count the monsters in their booth: nothing spawns past need.
+- **Words:** Tutorial Text Size (`rsqct_train_text`, 2.0) on every word; each block of lines is a board, top line first;
+  only the area you are in has its words up (Visual Rewards keeps 24 words / 256 letters at once: the room used to hold
+  ~100 at its start, so most never showed). Buttons are named from the live bindings as controller buttons
+  (`{+wr_wheel}` -> R GRIP + R STICK CLICK), NOT BOUND! in red with where to bind it.
+- **The Wheel's room** is lit 240 and its wall guns are full bright.
+- **Options:** "Go to Training Room" is the first row of Radiant Silvergun Options, in gold.
+- **RSQoopaControls by default:** on a fresh config the first-launch screen tells instead of asking: the layout is
+  written on its first input (a key, a button, a pointer move: only a menu's input may bind), Back keeps it, No puts the
+  player's own buttons back. Both first-launch screens are drawn big (`RSQCT_BigAsk`).

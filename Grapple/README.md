@@ -9,7 +9,7 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Press Fire Hook (you bind it: Customize Controls > RSQ Grapple) | A claw flies from the off hand along the line a gun in that hand would fire, 40 units a tic, out to 780 units (about 23 m). It bites the first wall, floor, ceiling or live monster it reaches | Hook Hand: Off Hand (default), Firing Line: On (default), Range (default 780) |
+| Press Fire Hook (you bind it: Customize Controls > RSQ Grapple) | A claw flies from the hook hand (the main hand by default) along the line a gun in that hand would fire, 40 units a tic, out to 780 units (about 23 m). It bites the first wall, floor, ceiling or live monster it reaches | Hook Hand: Main Hand (default), Firing Line: On (default), Range (default 780) |
 | Let go of Fire Hook | Nothing. The hook is one press | |
 | Hold the hook hand out while the hook is ready | A small dot sits where the claw would bite: cyan on the world, gold on a monster | Aim Dot: On (default) |
 | Hook a wall, floor or ceiling | One shove toward the bite is added to your speed, harder the farther away it is and upward when it is above you. The claw stays shut 16 tics, then comes back | |
@@ -33,7 +33,7 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 | Hold a gun with both hands and press Fire Hook | The claw flies down the steadied gun's line. Aim Trim is not applied | Firing Line: On (default) |
 | Land | The kick count ends, the marks are cleared, and the double jump is yours again | |
 | Die | The claw is removed and the kick count ends | |
-| Press Fire Hook with Hook Hand set to Main Hand | The claw flies from the main hand and along its line | Hook Hand: Main Hand (default Off Hand) |
+| Press Fire Hook with Hook Hand set to Off Hand | The claw flies from the off hand and along its line | Hook Hand: Off Hand (default Main Hand) |
 | Move Aim Trim Sideways or Aim Trim Vertical | The claw's line and the dot turn left or right, up or down, by up to 15 degrees | Aim Trim Sideways, Aim Trim Vertical (default 0) |
 | Press Fire Hook with Firing Line off | The claw follows the hand's own yaw and pitch instead of the gun's line; two-handing, it flies where you look | Firing Line: Off (default On) |
 | Move Range | The claw reaches that far, and the dot, the double jump's marks and Aim Assist reach as far | Range (default 780, 256 to 2048) |
@@ -60,7 +60,7 @@ Options > Radiant Silvergun Options > RSQ Grapple
 | Double Jump Always | On | One double jump in any jump or fall until you land, with no slow motion. |
 | Ledge: Floor Tops Count | On | Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it. |
 | **Controls** | | |
-| Hook Hand | Off Hand | Which hand fires the hook. |
+| Hook Hand | Main Hand | Which hand fires the hook. |
 | Aim Dot | Off | While the hook is ready, a small dot shows where the claw would bite. |
 | Fire Hook | (key) | The key or button that fires the hook. |
 | Test and Debug | (page) | Aim trims, range and the debug log. |

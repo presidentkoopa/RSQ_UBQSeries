@@ -178,7 +178,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Off Grip Keys | "443 436" | Key codes that are the off grip. |
 | Empty Hand Weapon | (blank) | The weapon an empty hand holds (blank is the fist). |
 | **Torso Fit** | | |
-| Torso Height (m) | 0 (-0.45 to 0) | How far below your eyes the torso's collar sits. |
+| Torso Height (m) | -0.05 (-0.45 to 0) | How far below your eyes the torso's collar sits. The default leaves a small gap under the helmet (at 0 they meshed together). |
 | Torso Forward (m) | -0.05 (-0.2 to 0.15) | How far forward of your eyes the torso sits. |
 | Torso Size | 0.8 (0.6 to 1.5) | Size of the torso. |
 | Helmet Height (m) | 0 (-0.15 to 0.15) | Raises or lowers the helmet from where it rests. |
@@ -324,7 +324,10 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 | GetString `mirror.web` (panel numbers, show) | Draws the rig's mirror small on a panel and answers where each place sits in it |
 | GetIntUI `ghost.demo` (move) | 1 the ghost hand can show that move now: holster, draw, offdraw, nade, cig, mouth, recenter, saber, offsaber, whip, flare, keyring, watch, pulse, shield; else 0 (the rig off, dead, out of VR, the place not there, or no hand model for a move with no ring). The series' How To Play lists a Show Me row only on a 1 |
 | GetStringUI `ghost.demo` (move) | The network event that plays it once on your body ("" when it cannot) |
-| GetIntUI / GetStringUI `mirror.show` (place) | The same for Show On My Body: the mirror stands for 10 s with that place lit (MOUTH, LSH, RSH, CHEST, BELT, LHIP, RHIP, OFF, MAIN, BOTH) |
+| GetIntUI / GetStringUI `mirror.show` (place, hold) | The same for Show On My Body: the mirror stands for 10 s with that place lit (MOUTH, LSH, RSH, CHEST, BELT, LHIP, RHIP, OFF, MAIN, BOTH). Hold -1: the event holds it until hidden |
+| GetInt `mirror.show` (place, hold, pawn) | Puts the mirror up at once on your machine. Hold -1 keeps it up steadily until `mirror.hide`: asking again only changes the lit place, and it is not moved when you turn away (only after you walk 3 m from it for a second). Hold 0 is the old 10 s. 1 taken, 0 not |
+| GetInt `mirror.hide` (pawn) / GetStringUI `mirror.hide` | Takes the mirror down (the ui form answers the network event that does it) |
+| GetInt `mirror.up` (pawn) | 2 the mirror is held up, 1 a timed show is up, 0 none |
 | GetDouble `region.x`, `region.y`, `region.z` (place, pawn) | That place's center in the map, or 1e9 |
 | GetDouble `torch.x`, `torch.y`, `torch.z` (pawn) | Where FnF's flashlight clip hangs, or 1e9 |
 | `RSQTR_BodyService` GetDouble `body.yaw`, `body.recenter` (pawn) | The torso's heading in degrees (999 if unknown); `body.recenter` recenters it first |

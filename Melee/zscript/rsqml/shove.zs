@@ -44,9 +44,6 @@
 class RSQML_Shove : StaticEventHandler
 {
 	const RING = 9;           // tics of hand movement kept (~250 ms)
-	const SNAP = 8.0;         // a body turn this many degrees in one tic is a snap turn: forget motion
-	const STILL_M = 0.004;    // a hand that moved less than this (metres) in a tic "did not move": a repeated frame
-	const TURN_WAIT = 35;     // tics a stale snap tic waits for the frame that turns the hands
 	const ARM_M = 0.15;       // metres of travel before a swing counts (SuperPunchOut's)
 	const IN_MPS = 0.25;      // m/s that still counts as coming in
 	const MAX_TICS = 14;      // longer than this is two motions
@@ -67,12 +64,10 @@ class RSQML_Shove : StaticEventHandler
 	Vector3 prevRel[2];
 	double rvx[18], rvy[18], rvz[18];
 	int ringAt[2], ringN[2];
-	double prevAngle;
-	// a snap turn the frames had not drawn on its tic, per hand: the stale pose, and until when its first move is the turn
-	bool turnStale[2];
-	Vector3 turnRel[2], prevBody[2];
-	int turnTo[2];
-	int turnOwed[2];   // 2026-12-12 code read: turns stepped but not yet drawn (a snap, then RSQ Wheel handing it back: Read)
+	// 2026-12-14 code read: the hand against the body (map units) last tic, and the console player's yaw steps of the last
+	// second (RSQML_TurnGuard, core.zs: the snap-turn rule, Read)
+	Vector3 prevBody[2];
+	RSQML_TurnGuard turnG;
 	// the main hand's swing
 	bool pArmed;
 	double pTravel;
@@ -159,12 +154,15 @@ class RSQML_Shove : StaticEventHandler
 	{
 		let pmo = Me();
 		if (!pmo) { live[0] = false; live[1] = false; ringN[0] = 0; ringN[1] = 0; return; }
-		// A SNAP TURN IS NOT A SHOVE (2026-12-12, rig: /home/claude/proof/snapfire). The hands are written per rendered frame,
-		// so on the snap tic a hand often still holds the pre-turn frame and the next drawn frame jumps it by the turn: wiping
-		// the ring on the snap tic alone kept that jump as the swing's first velocity. A hand that did not move on the snap
-		// tic is wiped again on the first tic it moves (the turn arriving, however late).
-		bool snapNow = abs(Actor.DeltaAngle(prevAngle, pmo.Angle)) >= SNAP;
-		prevAngle = pmo.Angle;
+		// A SNAP TURN IS NOT A SHOVE (2026-12-12, rig: /home/claude/proof/snapfire; 2026-12-14 code read, owner: "snap turn
+		// still fires melee attacks when snap-turning rapidly"). The hands are written per rendered frame, so a snap reaches
+		// them a tic or more after the pawn's angle, and in a run of snaps several turns arrive in any order; the 12-12 rule
+		// wiped the ring on each step and counted the arrivals (each step owed one, a tic the hand moved paid one, at most 3),
+		// and a run broke the count. Now every tic's move is read with the turn taken out: RSQML_TurnGuard (core.zs) keeps the
+		// yaw steps of the last second and answers the turn, if any, that explains the hand's move round the body; the
+		// velocity is what is left. No count, no cap: a still hand reads ~0 whatever the run; a real shove is read as before.
+		if (!turnG) turnG = new('RSQML_TurnGuard');
+		turnG.Note(pmo.Angle);
 		Vector3 eye = RSQML_Hands.EyePos(pmo);
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
 		for (int h = 0; h < 2; h++)
@@ -174,42 +172,27 @@ class RSQML_Shove : StaticEventHandler
 			if (!ok) { live[h] = false; ringN[h] = 0; continue; }
 			Vector3 d = hp - eye;
 			Vector3 rel = (d.x, d.y, d.z * ps) / u;
-			// "did not move" against the body (HandSync's Body: the pawn and viewz), not the eye: the eye carries the headset's
-			// own height, which moves on its own every tic
-			Vector3 bodyRel = (hp - RSQML_HandSync.Body(pmo)) / u;
-			// 2026-12-12 code read (combined rig check, RSQ Wheel open: the snap handed back the next tic): every yaw step owes
-			// one arrival, either way round. A step whose tic the hand moved only paid an EARLIER step's debt if one was owed
-			// (the snap's frame arriving on the Wheel's hand-back tic), so it stays owed itself; every later move pays one.
-			if (snapNow)
-			{
-				int owed = (turnStale[h] && level.maptime <= turnTo[h]) ? turnOwed[h] : 0;
-				owed++;
-				if (!live[h] || (bodyRel - prevBody[h]).Length() >= STILL_M) owed--;
-				turnOwed[h] = clamp(owed, 0, 3);
-				turnStale[h] = owed > 0;
-				turnRel[h] = bodyRel; turnTo[h] = level.maptime + TURN_WAIT;
-				live[h] = false; ringN[h] = 0;
-			}
-			else if (turnStale[h])
-			{
-				if (level.maptime > turnTo[h]) { turnStale[h] = false; turnOwed[h] = 0; }
-				else if ((bodyRel - turnRel[h]).Length() >= STILL_M)
-				{
-					turnRel[h] = bodyRel;
-					if (--turnOwed[h] <= 0) { turnStale[h] = false; turnOwed[h] = 0; }
-					live[h] = false; ringN[h] = 0;
-				}
-			}
-			prevBody[h] = bodyRel;
+			// the turn is found against the body (HandSync's Body: the pawn and viewz, the axis the hands turn round), not the
+			// eye: the eye carries the headset's own height and place, which move on their own every tic
+			Vector3 bodyNow = hp - RSQML_HandSync.Body(pmo);
 			if (live[h])
 			{
-				Vector3 v = (rel - prevRel[h]) * TICRATE;
+				Vector3 step = rel - prevRel[h];
+				double ta = turnG.Fit(prevBody[h], bodyNow);
+				if (ta != 0)
+				{
+					Vector3 turned = RSQML_TurnGuard.TurnBy(prevBody[h], ta) - prevBody[h];   // the turn's own move (flat: no z)
+					Vector3 left = step - (turned.x, turned.y, 0) / u;
+					if (left.Length() < step.Length()) step = left;
+				}
+				Vector3 v = step * TICRATE;
 				int at = (ringAt[h] + 1) % RING;
 				ringAt[h] = at;
 				rvx[h * RING + at] = v.x; rvy[h * RING + at] = v.y; rvz[h * RING + at] = v.z;
 				if (ringN[h] < RING) ringN[h]++;
 			}
 			prevRel[h] = rel;
+			prevBody[h] = bodyNow;
 			live[h] = true;
 		}
 		if (Quiet(pmo)) { pArmed = false; Reset(); return; }

@@ -1478,7 +1478,10 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 				String cn = d.mItems[i].GetClassName();
 				if (cn.IndexOf("RSQCTTutorial") >= 0) { tu = i; break; }
 			}
-			if (at == 0 && sc == 1 && (tu < 0 || tu == 2)) return;
+			// GO TO TRAINING ROOM FIRST (2026-12-14b, the owner's note 15: "a row like 'Go to Training Room'", made
+			// prominent): the Tutorial row, then this one, then Controls
+			int want = tu >= 0 ? 1 : 0;
+			if (at == want && sc == want + 1 && (tu < 0 || tu == 0)) return;
 			OptionMenuItem std, tut;
 			if (sc >= 0) std = d.mItems[sc];
 			else std = new("OptionMenuItemRSQCTStdControls").Init(OptionMenuItemRSQCTStdControls.LABEL);
@@ -1487,10 +1490,11 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 				if (d.mItems[i] == self || d.mItems[i] == std || (tut && d.mItems[i] == tut)) d.mItems.Delete(i);
 			int last = d.mItems.Size() - 1;
 			if (last >= 0 && IsBlank(d.mItems[last])) d.mItems.Delete(last);
-			d.mItems.Insert(0, self);
-			d.mItems.Insert(1, std);
-			int nx = 2;
-			if (tut) { d.mItems.Insert(2, tut); nx = 3; }
+			int nx = 0;
+			if (tut) { d.mItems.Insert(0, tut); nx = 1; }
+			d.mItems.Insert(nx, self);
+			d.mItems.Insert(nx + 1, std);
+			nx += 2;
 			if (d.mItems.Size() > nx && !IsBlank(d.mItems[nx])) d.mItems.Insert(nx, new("OptionMenuItemStaticText").Init(" "));
 			d.mSelectedItem = 0;
 			d.mScrollPos = 0;
@@ -1938,12 +1942,23 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 // included (src/g_game.cpp:1429 G_Ticker: primaryLevel->localEventManager->UiTick(), which calls the static handlers
 // first, src/events.cpp:640, :675-678). Once the game has run WAIT tics and no menu is open, it opens the screen with
 // Menu.SetMenu (wadsrc/static/zscript/engine/ui/menu/menu.zs:144).
+// RSQOOPACONTROLS BY DEFAULT (2026-12-14b, the owner's playtest notes 21 and 25: "What are the controls? Why aren't they
+// mine?" -- on a fresh ini his layout was only applied if he said Yes, so QuestZDoom's stock buttons stayed). On a FRESH
+// config (rsqct_layout_asked 0: never asked) and for a player whose last set was RSQoopaControls (a new layout id), the
+// screen no longer asks: it TELLS. RSQoopaControls is written on the screen's first input of any kind (a key, a button, a
+// pointer move: ApplyNow, called by the screen, RSQCT_BigAsk, from its own menu event and mouse calls, where binding is
+// allowed), Back keeps it, and its No row ("keep my own buttons") writes his own set back (the one UseOurs saved). The
+// engine allows no binding outside a menu's input call, so this is the nearest to "apply without asking" there is: the
+// screen opens by itself and the first thing he does with it applies the layout. A player who chose his own set before is
+// asked as ever (Yes is the row first selected).
 class RSQCT_FirstRun : StaticEventHandler
 {
 	const WAIT = 35;         // a second after the first tic: the title is up
 	const ASKED = "rsqct_layout_asked";
 	ui int mTics;            // ui: the handler is play scope (events.zs:147) and UiTick writes these
 	ui bool mDone;
+	ui bool mFresh;          // the screen opened TELLS (a fresh config, or RSQoopaControls was his set): see above
+	ui bool mApplied;        // ...and RSQoopaControls has been written by it
 
 	override void UiTick()
 	{
@@ -1954,8 +1969,22 @@ class RSQCT_FirstRun : StaticEventHandler
 		if (gamestate != GS_DEMOSCREEN && gamestate != GS_TITLELEVEL && gamestate != GS_LEVEL) return;
 		if (Menu.GetCurrentMenu()) return;   // a menu is open: wait until it closes
 		mDone = true;
+		mFresh = cv.GetInt() == 0 || OptionMenuItemRSQCTStdControls.OnOurs() == 1;
+		mApplied = false;
 		cv.SetInt(OptionMenuItemRSQCTStdControls.LAYOUT_ID);
 		Menu.SetMenu('RSQCT_FirstRun');
+	}
+
+	static ui RSQCT_FirstRun Get() { return RSQCT_FirstRun(StaticEventHandler.Find("RSQCT_FirstRun")); }
+	// the screen tells (it does not ask)
+	static ui bool Tells() { let fr = Get(); return fr && fr.mFresh; }
+	// the screen's first input: RSQoopaControls written, once (only from a menu's input or event call: SetBind)
+	static ui void ApplyNow()
+	{
+		let fr = Get();
+		if (!fr || !fr.mFresh || fr.mApplied) return;
+		fr.mApplied = true;
+		OptionMenuItemRSQCTStdControls.UseOurs();
 	}
 }
 
@@ -1973,12 +2002,19 @@ class OptionMenuItemRSQCTAnswer : OptionMenuItemSubmenu
 
 	override bool Activate()
 	{
+		let fr = RSQCT_FirstRun.Get();
+		bool applied = fr && fr.mApplied;
 		if (mYes)
 		{
-			OptionMenuItemRSQCTStdControls.UseOurs();
+			if (!applied) OptionMenuItemRSQCTStdControls.UseOurs();
 			Menu.MenuSound("menu/choose");
 		}
-		else Menu.MenuSound("menu/backup");
+		else
+		{
+			// the screen told and wrote RSQoopaControls (ApplyNow): No puts his own set back
+			if (applied) { OptionMenuItemRSQCTStdControls.UseOwn(); fr.mApplied = false; }
+			Menu.MenuSound("menu/backup");
+		}
 		let m = Menu.GetCurrentMenu();
 		if (m) m.Close();
 		return true;

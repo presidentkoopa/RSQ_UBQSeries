@@ -514,6 +514,23 @@ class RSQDG_Aim : EventHandler
 			c = RSQDG_CvKeep.Find("rsqdg_path_tmax");  if (c && c.GetFloat() == 40.0) c.SetFloat(60.0);
 			ver.SetInt(5);
 		}
+		// 6 (2026-12-14b, owner: "did you play Alyx? ... lumberingly launch themselves into the air in a massive arc"): the
+		// Arc pull is a gravity-glove throw (flight.zs StartPath). Four rows MEAN something new, so they take the new value
+		// whatever they hold (an old value read the new way would be wrong): Arc Speed (14 m/s top -> 45, the distance rate),
+		// Shortest Flight (10 -> 13 tics, now every pull's base), Arc Height -> Arc Gravity (0.25 of the distance -> 1.3 g),
+		// Pull Smoothness -> Catch Ease (0.6 -> 0.5 m). Three keep their meaning and move only from the 12-14 default:
+		// Catch Speed 3 -> 5 m/s, Longest Flight 60 -> 30 tics, Arc Pull In 1.6 -> 1 (off).
+		if (ver.GetInt() < 6)
+		{
+			c = RSQDG_CvKeep.Find("rsqdg_path_speed");  if (c) c.SetFloat(45.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_tmin");   if (c) c.SetFloat(13.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_arc");    if (c) c.SetFloat(1.3);
+			c = RSQDG_CvKeep.Find("rsqdg_path_smooth"); if (c) c.SetFloat(0.5);
+			c = RSQDG_CvKeep.Find("rsqdg_path_vcatch"); if (c && c.GetFloat() == 3.0) c.SetFloat(5.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_tmax");   if (c && c.GetFloat() == 60.0) c.SetFloat(30.0);
+			c = RSQDG_CvKeep.Find("rsqdg_path_accel");  if (c && abs(c.GetFloat() - 1.6) < 0.001) c.SetFloat(1.0);
+			ver.SetInt(6);
+		}
 	}
 
 	override void WorldLoaded(WorldEvent e)

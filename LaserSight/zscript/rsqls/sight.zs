@@ -931,8 +931,9 @@ class RSQLS_Sight : EventHandler
 		// ---- the spot: painted on what it hit ----------------------------------
 		double dist = (end - muzzle).Length();
 		double dotRange = RSQLS_Hand.Num("rsqls_dot_range", p, 0.0);
-		// DOT ONLY ON ENEMIES (owner 2026-11-06, BUGS_1.0 #38, off by default): the dot shows only on a live hostile monster
-		bool enemyOnly = RSQLS_Hand.Flag("rsqls_dot_enemy", p, false);
+		// DOT ONLY ON ENEMIES (owner 2026-11-06, BUGS_1.0 #38; ON by default since 2026-12-14, owner: "no dot by default, just
+		// a tapered beam, and the dot on enemies only"): the dot shows only on a live hostile monster, never on walls or floors
+		bool enemyOnly = RSQLS_Hand.Flag("rsqls_dot_enemy", p, true);
 		// LASER IN SCOPE (ScopeFov, above): 2 hides the dot while the scope's picture is up on this hand
 		double scopeFov = ScopeFov(h, p);
 		if (scopeFov > 0 && RSQLS_Hand.Opt("rsqls_scope_dot", p, 1) == 2) wantDot = false;

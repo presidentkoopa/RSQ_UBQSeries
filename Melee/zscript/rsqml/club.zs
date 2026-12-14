@@ -275,6 +275,8 @@ class RSQML_Club : StaticEventHandler
 	RSQML_ClubHand offHands[MAXPLAYERS];
 	RSQML_BDPunch punchMain[MAXPLAYERS];
 	RSQML_BDPunch punchOff[MAXPLAYERS];
+	Vector3 punchB0[MAXPLAYERS], punchB1[MAXPLAYERS];   // 2026-12-14: both hands in the body frame last tic (Punches)
+	int punchBAt[MAXPLAYERS];
 	bool wasOn;
 
 	static RSQML_Club Get() { return RSQML_Club(StaticEventHandler.Find("RSQML_Club")); }
@@ -440,8 +442,26 @@ class RSQML_Club : StaticEventHandler
 		let fw = mc ? Weapon(mo.FindInventory(mc)) : null;
 		bool mainFist = vr && p.ReadyWeapon && fw && p.ReadyWeapon == fw;
 		bool offFist = vr && OffFist(mo);
-		punchMain[n].Tick(mo, RSQML_ClubVR.HandPos(mo), mainFist);
-		punchOff[n].Tick(mo, RSQML_ClubVR.OffPos(mo), offFist);
+		Vector3 hm = RSQML_ClubVR.HandPos(mo);
+		Vector3 ho = RSQML_ClubVR.OffPos(mo);
+		// 2026-12-14 code read (the weapon sets' fists.zs FrameTurned, rig round 3b): both hands turning round the body
+		// together in a tic with no yaw step seen (RSQ Wheel's hand-back ordered first) is the frame: that turn and its undoing
+		// go to both hands' RSQML_TurnGuard (core.zs), so neither arrival is a blow
+		Vector3 b0 = RSQML_BDPunch.BodyOf(mo, hm), b1 = RSQML_BDPunch.BodyOf(mo, ho);
+		if (punchBAt[n] == level.maptime - 1)
+		{
+			double a = RSQML_TurnGuard.Rigid(punchB0[n], b0, punchB1[n], b1);
+			if (a != 0)
+				for (int h = 0; h < 2; h++)
+				{
+					let ph = h == 0 ? punchMain[n] : punchOff[n];
+					if (!ph.turnG) ph.turnG = new('RSQML_TurnGuard');
+					if (!ph.turnG.Active()) { ph.turnG.Add(a); ph.turnG.Add(-a); }
+				}
+		}
+		punchB0[n] = b0; punchB1[n] = b1; punchBAt[n] = level.maptime;
+		punchMain[n].Tick(mo, hm, mainFist);
+		punchOff[n].Tick(mo, ho, offFist);
 	}
 	// BD22 VR's RSQ_Hands.OffFist: its off-hand weapon, in the off hand, on its free closed hand ("AmmoH" on the free-hand
 	// layer 2200: the state its freeFist is set from), read off the psprite because the field cannot be read unlinked
@@ -475,19 +495,17 @@ class RSQML_ClubHand play
 	const BUTT_PAD = 16.0;
 	const BUTT_LEAD = 1.25;
 	const WHIP_USE = 30.0;
-	// A SNAP TURN IS NOT A BUTT STRIKE OR A PISTOL WHIP (2026-12-12, rig: /home/claude/proof/snapfire; gloves.zs / shove.zs
-	// the same rule): a body yaw step of SNAP_DEG or more a tic re-seeds; if the striking point did not move on that tic (the
-	// frame drawn before the turn, still held), the first later tic it moves (the turn arriving) re-seeds too
-	// The club reads the hand through two events, a tic each (RSQML_ClubSync's per-frame offset, then the pose spine's
-	// sample), so the turn reaches it up to TURN_LAG tics after the body's yaw step: on the rig the false strike came 2 tics
-	// after every snap, at 1.8-2 frames a tic. Every sample through TURN_LAG re-seeds; then a hand that did not move on the
-	// last of them re-seeds once more on the first tic it moves (a late frame)
+	// A SNAP TURN IS NOT A BUTT STRIKE OR A PISTOL WHIP (2026-12-12, rig: /home/claude/proof/snapfire; 2026-12-14 code read,
+	// owner: "snap turn still fires melee attacks when snap-turning rapidly"). The club reads the hand through two events, a
+	// tic each, so a turn reaches it a tic or more after the body's yaw step, the hands' heading sometimes a tic before their
+	// place, and in a run of snaps several turns arrive in any order. The 12-12 rule counted them (every yaw step owed one
+	// arrival; TURN_LAG re-seed tics; a tic the hand moved paid one; at most 3; a YawLedger of steps) and a run of snaps
+	// broke the count. Now every sample is read with the turn taken out, the hand's PLACE and the gun's HEADING apart (each
+	// may arrive on its own tic): RSQML_TurnGuard (core.zs) keeps the yaw steps of the last second (the live yaw every tic,
+	// Tick; or both hands' places turning round the body by vr_snapTurn when no step was seen: FrameTurn) and answers the
+	// turn, if any, that explains each move; the striking points' speed is what is left. No count, no cap.
 	const SNAP_DEG = 10.0;
-	const STILL_UNITS = 0.5;
-	const TURN_LAG = 2;
-	const TURN_WAIT = 35;
-	const FRAME_TOL = 3.0;   // 2026-12-12 code read: degrees the hands' frame turn may miss vr_snapTurn by (TurnSteps)
-	const YAW_KEEP = 8;      // 2026-12-12 code read (round 4): tics a step YawLedger counted waits to be taken (a frame at 8 Hz is ~4.4)
+	const FRAME_TOL = 3.0;   // degrees the hands' frame turn may miss vr_snapTurn by (FrameTurn)
 
 	double tx[HIST], ty[HIST], tz[HIST];
 	double px[HIST], py[HIST], pz[HIST];
@@ -498,22 +516,7 @@ class RSQML_ClubHand play
 	Vector3 prevIn, prevH, prevOut, prevPos, prevRel, prevRelIn;
 	int prevStamp;
 	double prevByaw;
-	bool turnStale;
-	Vector3 turnRel;
-	int turnTo, turnLagTo;
-	int turnOwed;   // 2026-12-12 code read: turns stepped but not yet arrived (a snap, then RSQ Wheel handing it back: Tick)
-	// 2026-12-12 code read (TurnSteps): the last Tick's sample body yaw, the pawn's LIVE yaw, its tic and stamp, both hands' frame yaw
-	double markByaw, markLive, markHY0, markHY1;
-	int markAt, markStamp;
-	bool markHY;
-	int turnHow;    // what the last step was read from (TurnSteps: 2 the yaw ledger, 3 the hands' frame)
-	// 2026-12-12 code read (combined rig round 4, lo 23; YawLedger, Tick): the yaw this hand has counted turns up to, the steps
-	// counted and not yet taken and the tic of the last, whether one was the live yaw stepping this tic (a snap before this
-	// reader: its frame comes a tic later than one a sample shows), and the HAND's place in the body frame last tic
-	double yawSeen;
-	bool yawHave;
-	int yawSteps, yawStepAt;
-	bool yawLive, turnLate;
+	RSQML_TurnGuard turnG;   // 2026-12-14 code read: the yaw steps of the last second (Tick; core.zs)
 	Vector3 prevHandRel;
 	int poseFrame, placeK, lastPoseFrame;
 	int swingTics, calmTics, whooshWait, scrapeWait;
@@ -712,92 +715,30 @@ class RSQML_ClubHand play
 		return (d.x * c + d.y * s, -d.x * s + d.y * c, d.z);
 	}
 
-	// 2026-12-12 code read (combined rig round 3, lo 22; Tick's snap-turn rule, BD22 VR Reloaded melee.zs's twin): EVERY YAW
-	// STEP, EITHER WAY, INCLUDING ONE UNDONE IN ITS OWN TIC. pByaw is the pawn's angle when the pose event is processed, at
-	// the start of a tic: a snap lands after it, and RSQ Wheel's hand-back (wr_TurnBack, ordered last) undoes it before the
-	// next -- so with the ring up no sample shows a step, while QuestZDoom's frames drawn between still turn the hands by the
-	// snap and back. Read three ways, the most steps any of them saw:
-	//   1. the samples' body yaw, as before;
-	//   2. the pawn's LIVE yaw at the last Tick, between that tic's sample and this one: a step each side of it (the snap
-	//      before, the hand-back after: two steps, two hand arrivals). Without the Wheel the next sample carries the snap, so
-	//      1 and 2 agree;
-	//   3. no yaw at all (a hand-back that ran before this handler hides the snap from every pawn read): both hands' frame yaw
-	//      (the pose's F) and both hands' places round the body turning by vr_snapTurn (within FRAME_TOL) in one sample -- the
-	//      tracking space turning, which no arm does -- counted only when no turn is owed (an owed turn's arrival looks alike).
-	// 2026-12-12 code read (combined rig round 4; BD22 VR Reloaded melee.zs's twin, lo 22 at 8 Hz: 2/9 turns struck, no re-seed
-	// logged): 1 and 2 needed a sample every tic (2's chain). Below ~35 fps the pose events come in bunches, a frame's worth on
-	// one tic, so 2 never chained and 1 saw no step (the Wheel undoes each before a sample). 1 and 2 are one ledger now,
-	// YawLedger, run every tic before anything returns: a step to the yaw a sample taken this tic carries (a turn after the
-	// last reader: the Wheel's hand-back) and a step to the live yaw (a snap this tic, before this reader), each counted once
-	// whenever samples come. A plain snap is one step, the Wheel's snap and hand-back two.
-	void YawLedger(PlayerPawn mo)
+	// 2026-12-14 code read: a snap the pawn's yaw never showed (RSQ Wheel's hand-back ordered before this handler undoes it
+	// in its own tic, while the frames drawn between still turned the hands): both hands' places, in the two newest samples
+	// of the same stamps, turning round the body together by vr_snapTurn (within FRAME_TOL), their distance and height kept
+	// -- the tracking space turning, which no pair of arms does. Answers the angle, 0 otherwise. Asked only with no step kept.
+	double FrameTurn(PlayerPawn mo)
 	{
-		if (!yawHave) { yawSeen = mo.angle; yawHave = true; return; }
-		let ph = RSQML_Club.PoseOf(mo, off ? RSQML_ClubPose.OFF : RSQML_ClubPose.MAIN);
-		if (ph && ph.count > 0 && ph.stamp[0] == level.maptime && abs(Actor.DeltaAngle(yawSeen, ph.byaw[0])) >= SNAP_DEG)
-		{
-			yawSteps = min(yawSteps + 1, 3); yawStepAt = level.maptime;
-			yawSeen = ph.byaw[0];
-		}
-		if (abs(Actor.DeltaAngle(yawSeen, mo.angle)) >= SNAP_DEG)
-		{
-			yawSteps = min(yawSteps + 1, 3); yawStepAt = level.maptime;
-			yawLive = true;
-		}
-		yawSeen = mo.angle;
-	}
-
-	void TurnMark(PlayerPawn mo)
-	{
-		markByaw = pByaw;
-		markLive = mo.angle;
-		markAt = level.maptime;
-		markStamp = pStamp;
-		let m = RSQML_Club.PoseOf(mo, RSQML_ClubPose.MAIN);
-		let o = RSQML_Club.PoseOf(mo, RSQML_ClubPose.OFF);
-		markHY = m && o && m.count > 0 && o.count > 0 && m.stamp[0] == pStamp && o.stamp[0] == pStamp;
-		if (markHY) { markHY0 = atan2(m.F.y, m.F.x); markHY1 = atan2(o.F.y, o.F.x); }
-	}
-
-	int TurnSteps(PlayerPawn mo, bool pending)
-	{
-		int steps = 0;
-		turnHow = 0;
-		turnLate = false;
-		// 1 and 2: the ledger's steps (YawLedger), taken once; older than YAW_KEEP they were the last weapon's
-		if (yawSteps > 0 && level.maptime - yawStepAt <= YAW_KEEP) { steps = yawSteps; turnHow = 2; turnLate = yawLive; }
-		yawSteps = 0; yawLive = false;
-		bool chain = markAt == level.maptime - 1 && pStamp == markStamp + 1;
-		if (steps > 0 || pending || !chain || !markHY) return steps;
 		let cv = CVar.FindCVar('vr_snapTurn');
 		double snap = cv ? cv.GetFloat() : 45.0;
 		if (snap <= SNAP_DEG) return 0;
 		let m = RSQML_Club.PoseOf(mo, RSQML_ClubPose.MAIN);
 		let o = RSQML_Club.PoseOf(mo, RSQML_ClubPose.OFF);
 		if (!m || !o || m.count < 2 || o.count < 2 || m.stamp[0] != pStamp || o.stamp[0] != pStamp
-			|| m.stamp[1] != markStamp || o.stamp[1] != markStamp) return 0;
-		double d0 = Actor.DeltaAngle(markHY0, atan2(m.F.y, m.F.x));
-		double d1 = Actor.DeltaAngle(markHY1, atan2(o.F.y, o.F.x));
-		if (abs(abs(d0) - snap) > FRAME_TOL || abs(d1 - d0) > FRAME_TOL) return 0;
-		if (!Orbit(m, d0) || !Orbit(o, d0)) return 0;
-		turnHow = 3;
-		return 1;
-	}
-
-	// the hand's place round the body (its last two samples) turned by d degrees, within FRAME_TOL
-	static bool Orbit(RSQML_ClubPose ph, double d)
-	{
-		Vector3 a = ph.pos[1] - ph.bod[1];
-		Vector3 b = ph.pos[0] - ph.bod[0];
-		if (a.xy.Length() < 4 || b.xy.Length() < 4) return false;
-		return abs(Actor.DeltaAngle(VectorAngle(a.x, a.y), VectorAngle(b.x, b.y)) - d) <= FRAME_TOL;
+			|| m.stamp[1] != pStamp - 1 || o.stamp[1] != pStamp - 1) return 0;
+		double a = RSQML_TurnGuard.Rigid(m.pos[1] - m.bod[1], m.pos[0] - m.bod[0], o.pos[1] - o.bod[1], o.pos[0] - o.bod[0]);
+		if (abs(abs(a) - snap) > FRAME_TOL) return 0;
+		return a;
 	}
 
 	void Tick(PlayerPawn mo)
 	{
 		if (whooshWait > 0) whooshWait--;
 		if (scrapeWait > 0) scrapeWait--;
-		YawLedger(mo);	// 2026-12-12 code read (round 4): every tic, the club ready or not (TurnSteps)
+		if (!turnG) turnG = new('RSQML_TurnGuard');
+		turnG.Note(mo.angle);	// 2026-12-14 code read: every tic, the club ready or not (the yaw steps; core.zs)
 		int k = KindFor(mo);
 		if (k != kind)
 		{
@@ -831,83 +772,28 @@ class RSQML_ClubHand play
 			prevStamp = pStamp;
 			prevByaw = pByaw;
 			prevHandRel = BodyFrame(mo, fH);
-			TurnMark(mo);
 			havePrev = true;
 			return;
 		}
-		// the snap turn (SNAP_DEG above): re-seed on the turn, and on the stale turn's arrival
-		Vector3 relNow = BodyFrame(mo, bout);
-		bool reseed = false;
-		// 2026-12-12 code read (combined rig check, RSQ Wheel open: its Hold Still hands the snap back the next tic, a second
-		// step the other way): every yaw step owes one arrival. A step inside another's lag or wait adds to the debt; a tic
-		// in the lag the hand moved pays one; the lag's last tic leaves the rest owed (and, as before, one if the hand did not
-		// move on it); then every later tic it moves pays one and re-seeds, within TURN_WAIT. Before, the second step cleared
-		// the first's state and the late second arrival read as a strike.
-		// 2026-12-12 code read (combined rig round 4, lo 23: Wheel open + rifle butt while walking, 1 strike at 72 Hz, 3 tics
-		// after the hand-back; BD22 VR Reloaded's axe, lo 22, the same at 90 / 72 Hz): ONE ARRIVAL CAME IN TWO TICS. The hands'
-		// heading comes back a tic before their place (rig: RSQ Wheel's "hands 45.0 45.0" at t60932, SFP POSE's step at
-		// t60933), so the heading alone turned the gun round the hand on the lag's last tic and paid the hand-back's debt, and
-		// the place arrived after the lag as a 7.99 m/s butt strike. An arrival is now read off the HAND's place in the body
-		// frame (a turn of the tracking space moves it; a wrist turning the gun does not), and the hand-back -- a step while one
-		// is owed -- or a snap the live yaw showed before any sample (turnLate) gets one more lag tic, the measured lag.
+		// THE SNAP TURN (SNAP_DEG above, 2026-12-14): the last sample's striking points, turned by the turn that has arrived
+		// since -- the hand's place by the turn that explains the hand's move, the gun's heading (hand -> point) by the turn
+		// that explains the gun's -- so a turn arriving, whole or in parts, adds nothing to the speed
 		Vector3 handNow = BodyFrame(mo, fH);
-		bool movedNow = (handNow - prevHandRel).Length() >= STILL_UNITS;
-		prevHandRel = handNow;
-		// 2026-12-12 code read (combined rig round 3, lo 22: BD22 VR Reloaded's axe, this rule's twin, + RSQ Wheel open: 20/40
-		// snaps at 90 and 72 Hz struck the dummy the tic after the Wheel's hand-back, no re-seed logged; the club reads the
-		// same way and was not on the rig with the ring up): the step was read only off the sample's body yaw, taken in
-		// NetworkProcess at the START of a tic -- before the snap reaches the pawn and after the Wheel (wr_TurnBack, ordered
-		// last) handed the last one back. A snap handed back in its own tic is in no sample, while the frame drawn between
-		// still turned the hands. TurnSteps counts the steps between the samples too (the live yaw at the last Tick) and,
-		// seen by no yaw at all, the hands' own frame turning by a snap.
-		bool pending = level.maptime <= turnLagTo || (turnStale && level.maptime <= turnTo);
-		int steps = TurnSteps(mo, pending);
-		TurnMark(mo);
-		if (steps > 0)
+		if (!turnG.Active() && pStamp != prevStamp)
 		{
-			turnOwed = min((pending ? turnOwed : 0) + steps, 3);
-			turnLagTo = max(pending ? turnLagTo : 0, level.maptime + TURN_LAG + ((pending || turnLate) ? 1 : 0));
-			turnStale = false;
-			reseed = true;
+			double ft = FrameTurn(mo);
+			if (ft != 0) { turnG.Add(ft); turnG.Add(-ft); }
 		}
-		else if (level.maptime <= turnLagTo)
+		double tH = turnG.Fit(prevHandRel, handNow);
+		double tW = turnG.Fit(prevRel - prevHandRel, BodyFrame(mo, bout) - handNow);
+		if (tH != 0 || tW != 0)
 		{
-			// the turn still on its way through the events: re-seed; on the last of these tics, a hand that did not move is
-			// still waiting for its frame
-			if (movedNow && turnOwed > 0) turnOwed--;
-			if (level.maptime == turnLagTo)
-			{
-				if (!movedNow) turnOwed = max(turnOwed, 1);
-				turnStale = turnOwed > 0;
-				turnRel = handNow; turnTo = level.maptime + TURN_WAIT;	// round 4: the hand, as movedNow
-			}
-			reseed = true;
-		}
-		else if (turnStale)
-		{
-			if (level.maptime > turnTo) { turnStale = false; turnOwed = 0; }
-			else if ((handNow - turnRel).Length() >= STILL_UNITS)
-			{
-				turnRel = handNow;
-				if (--turnOwed <= 0) { turnStale = false; turnOwed = 0; }
-				reseed = true;
-			}
-		}
-		if (reseed)
-		{
+			prevRel = RSQML_TurnGuard.TurnBy(prevHandRel, tH) + RSQML_TurnGuard.TurnBy(prevRel - prevHandRel, tW);
+			prevRelIn = RSQML_TurnGuard.TurnBy(prevHandRel, tH) + RSQML_TurnGuard.TurnBy(prevRelIn - prevHandRel, tW);
 			if (RSQML.Debug() >= 2)
-			{
-				String how = "";
-				if (steps > 0 && turnHow == 2) how = String.Format(" (%d steps, live yaw)", steps);
-				else if (steps > 0 && turnHow == 3) how = " (hands' frame turned)";
-				Console.Printf("\c[Gold]rsqml club: %s hand re-seeded on a snap turn%s%s (t%d)", off ? "off" : "main", turnStale ? ", pose stale" : "", how, level.maptime);
-			}
-			prevIn = bin; prevH = fH; prevOut = bout; prevPos = mo.pos;
-			prevRel = relNow; prevRelIn = BodyFrame(mo, bin);
-			prevStamp = pStamp; prevByaw = pByaw;
-			swingTics = 0; calmTics = 0;
-			return;
+				Console.Printf("\c[Gold]rsqml club: %s hand, a snap turn taken out (place %.0f, heading %.0f) (t%d)", off ? "off" : "main", tH, tW, level.maptime);
 		}
+		prevHandRel = handNow;
 		prevByaw = pByaw;
 
 		bool isButt = IsButt(k);
@@ -1229,9 +1115,24 @@ class RSQML_BDPunch play
 	bool ready;
 	double peak;
 	int handIdx;
+	// 2026-12-14 code read (owner: "snap turn still fires melee attacks when snap-turning rapidly"): BD22 VR's punch had no
+	// snap rule here. The hand is turned into the body's frame by the pawn's live angle, so a snap whose frame is late swings
+	// it round the body (and back when the frame lands), in a run of snaps several times. RSQML_TurnGuard (core.zs) keeps the
+	// yaw steps of the last second; a move it explains as a turn turns the history with it, so only the arm is read.
+	RSQML_TurnGuard turnG;
+
+	// a hand in the body's frame (forward, left, up), turned by the pawn's live angle
+	static Vector3 BodyOf(PlayerPawn mo, Vector3 hand)
+	{
+		Vector3 d = hand - RSQML_ClubSync.Body(mo);
+		double c = cos(mo.angle), s = sin(mo.angle);
+		return (d.x * c + d.y * s, -d.x * s + d.y * c, d.z);
+	}
 
 	void Tick(PlayerPawn mo, Vector3 hand, bool on)
 	{
+		if (!turnG) turnG = new('RSQML_TurnGuard');
+		turnG.Note(mo.angle);
 		if (!on) { count = 0; ready = false; return; }
 		let cv = RSQML_CvKeep.Find('vr_vunits_per_meter');
 		double vu = cv ? cv.GetFloat() : 34;
@@ -1241,6 +1142,18 @@ class RSQML_BDPunch play
 		double lf = d.x * c + d.y * s;
 		double ll = -d.x * s + d.y * c;
 		double lu = d.z;
+		// a turn arriving (a snap, one of a run, the Wheel's hand-back): the history is turned with it, so only the arm is read
+		if (count > 0)
+		{
+			double ta = turnG.Fit((fx[head], fy[head], fz[head]), (lf, ll, lu));
+			if (ta != 0)
+				for (int i = 0; i < count; i++)
+				{
+					int k = (head - i + HIST) % HIST;
+					Vector3 r = RSQML_TurnGuard.TurnBy((fx[k], fy[k], fz[k]), ta);
+					fx[k] = r.x; fy[k] = r.y;
+				}
+		}
 		// a step faster than any arm (the engine re-syncing its VR yaw on a map load) is the frame moving: start again
 		if (count > 0 && (lf - fx[head], ll - fy[head], lu - fz[head]).Length() > JUMP * vu) { count = 0; ready = false; }
 		int prev = head;

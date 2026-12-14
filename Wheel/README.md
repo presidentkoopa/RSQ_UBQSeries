@@ -49,11 +49,13 @@ Options > Customize Controls > RSQ Wheel
 
 | Key | Default bind | Command |
 |---|---|---|
-| Open Wheel | LThumb | `+wr_wheel` |
+| Open Wheel | Tab | `+wr_wheel` |
 <!-- /GEN:keys -->
 
-LThumb is the Wheel's own default bind (`KEYCONF:35`). RSQoopaControls (RSQ Controls) puts Open Wheel on right grip +
-right stick click (Tab).
+Tab is the Wheel's own default bind, the owner's (`KEYCONF`; LThumb, the left stick click, before 2026-12-14b). On the
+Quest, Tab is right grip + right stick click, where RSQoopaControls (RSQ Controls) puts Open Wheel too. A default bind
+never takes a key that is already bound, and QuestZDoom's own defaults bind Tab to the automap (`togglemap`), so on a
+stock config the Wheel's Tab comes from the RSQoopaControls layout; otherwise bind it in Customize Controls > RSQ Wheel.
 
 ## Options
 

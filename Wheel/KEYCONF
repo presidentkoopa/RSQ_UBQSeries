@@ -15,16 +15,19 @@ addkeysection "RSQ Wheel" RSQWheel
 
 // -- the ring itself.
 //
-// The one default bind in this package: LThumb (Hold, Point, Release). Everything further down
-// is unbound (the [ / ] toggle binds inherited from REMA's wheel went 11-10).
+// The one default bind in this package: Tab, the owner's own (2026-12-14b: RSQoopaControls binds Tab
+// to +wr_wheel, which on the Quest is the modifier (right grip) + right stick click; it was LThumb, the
+// left stick click). Everything further down is unbound (the [ / ] toggle binds inherited from REMA's
+// wheel went 11-10).
 //
 // A defaultbind never overwrites a key that is already bound (FKeyBindings::DefaultBind
-// refuses it), so where the engine's or another mod's defaults already use LThumb, it does
-// nothing and the bind is made in Controls instead.
+// refuses it, "Key already bound"), and KEYCONF runs after the engine's own default binds. QuestZDoom's
+// VR defaults (engine/vr/commonbinds.txt) bind Tab to togglemap -- as they bound LThumb to crouch -- so on
+// a stock config this line does nothing and the bind comes from RSQ Controls' RSQoopaControls layout
+// (Controls/RSQoopaControls.cfg: bind Tab "+wr_wheel"). It takes Tab only where nothing holds it.
 // RSQ: HOLD, POINT, RELEASE. One button: hold it, point either hand at a card, let go to take it;
-// tap it to leave the ring up; tap twice to go back to the last gun. Left thumbstick click by
-// default (nothing in brutal22test6, BD22 VR-Reloaded 2.0.3h or its hotfix binds it; a key
-// already bound is never overwritten).
+// tap it to leave the ring up; tap twice to go back to the last gun. Tab by default (the owner's
+// layout; no other defaultbind in the series uses Tab; a key already bound is never overwritten).
 alias +wr_wheel "netevent wr_press 1"
 alias -wr_wheel "netevent wr_press 0"
 // 11-27 (owner): letting go takes nothing any more. The key opens the ring and closes it; a card is chosen with the
@@ -32,7 +35,7 @@ alias -wr_wheel "netevent wr_press 0"
 // ONE KEY (owner 11-10, design/KEYBINDS_PLAN.md): Open Wheel. The toggles below stay as console
 // commands (the rig's probes use them) with no key and no menu row.
 addmenukey "Open Wheel" +wr_wheel
-defaultbind LThumb +wr_wheel
+defaultbind Tab +wr_wheel
 
 // RSQ: one button for the ring both hands pick from (wr_either_hand), tap to open, tap to close.
 alias wr_toggle_any  "netevent wr_toggle_any"

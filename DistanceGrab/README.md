@@ -14,7 +14,7 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 | Turn a palm out and point the hand | A blue beam and a dot where it lands are drawn from that palm. The grab takes what lies within 12 degrees either side of the hand's line, out to 512 units (about 15 m); with Reach Cone on, a faint cone shows that volume | Distance Grab: On (default); Beam, Dot, Show When Idle: On (default); Reach Cone: Off (default) |
 | Point the palm at a pickup, a gun, a barrel or a flare inside the cone, with nothing in the way | It is locked at once: it glows green and breathes, the beam turns green and runs to it, one tick in that hand, then a low hum while it stays locked. The thing nearest the hand's line wins; barrels, guns, keys and flares win ties over ammo, health and armor | Line of Sight: On (default); Target Glow: On (default); Haptics: On (default) |
 | Keep the palm out and point or look elsewhere | The lock stays on that thing. It ends when the palm turns back, when the thing is taken or can no longer be grabbed, or when it is more than 640 units (1.25 times Reach) from the palm | |
-| With a lock, tip the wrist up sharply (5 degrees in one tic or faster) and roll the palm back within a fifth of a second | The thing flies to that hand on an arc: it picks up speed over about 5 tics, never goes faster than 14 m/s, and eases off so it is down to 3 m/s by the time it is 24 units from the palm (a 4 m pull takes about half a second to reach the catch distance, a 15 m pull about a second and a half; at least 10 tics, at most 60). It turns end over end once, slowing as it settles, and leaves a faint green trail. A tick in the hand, then a rumble that builds as it comes | Flight Path: Arc (default); Arc Speed (default 14 m/s); Catch Speed (default 3 m/s); Flick Strength (default 5) |
+| With a lock, tip the wrist up sharply (5 degrees in one tic or faster) and roll the palm back within a fifth of a second | The thing pops up and flies to that hand like Half-Life: Alyx's gravity gloves: a quick, low throw solved to land on the palm in 13 tics plus 1/45 s a meter (at most 30 tics), so a 2 m pull takes about 0.4 s and peaks about 0.3 m above the straight line, and a 15 m pull takes about 0.7 s and peaks about 0.8 m above it (lower under a low ceiling). Over the last 0.5 m before the catch distance it is braked magnetically to 5 m/s, so it reaches 24 units from the palm at a catchable speed. It turns end over end once, slowing as it settles, and leaves a faint green trail. A tick in the hand, then a rumble that builds as it comes | Flight Path: Arc (default); Arc Speed (default 45 m/s); Arc Gravity (default 1.3 g); Catch Speed (default 5 m/s); Catch Ease (default 0.5 m); Flick Strength (default 5) |
 | With a lock, roll the palm back without the flick | The lock is let go. Nothing moves | |
 | Turn the palm out again before the pulled thing arrives, and hold it there | Caught when it comes within 24 units of the palm: a thud, a strong tick (two for a heavy thing) and a green bloom at the palm | Catch Distance (default 24); Catch Flash: On (default); Sounds: On (default) |
 | Leave the palm turned away as the pulled thing arrives | It waits on the palm for 12 tics (about 1/3 s), then drops from there | Catch Window (default 12 tics) |
@@ -135,13 +135,13 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Main Grip Key Codes | "446" | The main grip's key codes, as the Tactical Rig reads them. |
 | Off Grip Key Codes | "443 436" | The off grip's key codes. |
 | **Pull** | | |
-| Arc Speed | 14 (4 to 40) | Top speed of the Arc pull in meters a second; it never goes faster. |
-| Catch Speed | 3 (1 to 10) | The speed a pulled thing slows to as it reaches your hand, in meters a second. |
-| Arc Height | 0.25 (0 to 0.5) | Height of the Arc pull as a share of its distance. |
-| Arc Pull In | 1.6 (1 to 3) | Above 1 the Arc pull starts slower and speeds up to its top speed. |
-| Shortest Flight (tics) | 10 (1 to 35) | The shortest an Arc pull may take. |
-| Longest Flight (tics) | 60 (10 to 140) | The longest an Arc pull may take. |
-| Pull Smoothness | 0.6 (0 to 1) | How softly the Arc pull brakes into your hand; higher is softer. |
+| Arc Speed | 45 (10 to 90) | How fast the Arc pull covers distance in meters a second; each meter adds a share of a second to its flight. |
+| Catch Speed | 5 (1 to 15) | The speed the Arc pull's magnetic ease slows a thing to as it reaches your hand, in meters a second. |
+| Arc Gravity (g) | 1.3 (0 to 3) | The gravity of the Arc pull's throw in g; higher arcs higher (1.3: 0.3 m on a 2 m pull, 0.8 m on 15 m). |
+| Arc Pull In | 1 (1 to 3) | Above 1 the Arc pull starts slower and speeds up to its pace. |
+| Shortest Flight (tics) | 13 (1 to 35) | Every Arc pull takes this long, plus its distance at Arc Speed. |
+| Longest Flight (tics) | 30 (10 to 70) | The longest an Arc pull may take. |
+| Catch Ease (m) | 0.5 (0 to 1.5) | How far before the catch the Arc pull brakes to the Catch Speed, in meters; 0 flies straight in. |
 | Pull Spin (turns) | 1 (0 to 3) | Turns a pulled thing makes about its own up. |
 | Tumble | 1 (-2 to 2) | End over end turns across the whole pull. |
 | Lob Height (m) | 1 (0.25 to 3) | How high the Lob pull peaks. |
