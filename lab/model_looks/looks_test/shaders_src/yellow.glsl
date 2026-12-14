@@ -1,8 +1,8 @@
-// YELLOW: on fire. Flames lick up over the top half, orange to white-hot, lighting it from inside.
+// YELLOW: on fire. Flames lick up the lower half (the face stays clear, owner 2026-12-14), orange to white-hot, lighting it from inside.
 void LT_Look(inout Material m, vec2 uv, vec2 ts, vec2 px)
 {
 	float up = 1.0 - px.y / ts.y;                      // 1 at the top of the frame
-	float zone = smoothstep(0.35, 0.8, up);
+	float zone = 1.0 - smoothstep(0.2, 0.55, up);             // the legs and waist burn; fades out below the chest
 	vec2 q = vec2(px.x / 4.0, px.y / 4.0 + timer * 3.5); // the pattern rises
 	float f = LT_Noise(q) * 0.65 + LT_Noise(q * 2.1 + 5.0) * 0.35;
 	float heat = f * (0.45 + 0.75 * zone) * zone;

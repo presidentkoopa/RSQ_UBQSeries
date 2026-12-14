@@ -54,7 +54,7 @@ still work, and the recoloring looks leave brightmapped pixels alone. A hit-flas
 | Purple | **Plasma Veins**: violet-pink veins crawl over the darker skin, with a pulse running up them. |
 | Cyan | **Frost**: ice patches creep over the body, with a bright frost front, a frosty rim and glinting crystals. |
 | Brown | **Healing Pulse**: a green heartbeat rim, and a healing ring that swells out from the chest. |
-| Yellow | **On Fire**: flames lick up over the top half, orange to white-hot. |
+| Yellow | **On Fire**: flames lick up the lower half (the face stays clear), orange to white-hot. |
 | FireBlu | **Twin Flame**: a flickering rim, orange fire on one side and blue on the other. |
 | Gray | **Stone**: desaturated, gritty, with dark cracks. No glow and no motion. |
 | Red | **Rage**: a two-thump heartbeat pumps red light through the red parts, the veins flare and the outline burns. |
