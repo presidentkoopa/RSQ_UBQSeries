@@ -33,7 +33,7 @@ user   bool   rsqmb_bf_hud        = true;   // the meter on the HUD
 user   float  rsqmb_bf_hud_size   = 1.5;    // its size
 nosave int    rsqmb_thralls       = 3;      // thralls per miniboss (1-8)
 // CUT 2026-11-12 (owner): the classic pick at level load and its rsqmb_classic, rsqmb_per_map, rsqmb_map_chance, rsqmb_radius.
-nosave bool   rsqmb_legend_thralls = false;  // with LegenDoom: every thrall is made legendary (owner 11-10); off: a Bossfight's thralls get the plain health boost
+nosave bool   rsqmb_legend_thralls = true;  // with LegenDoom: every thrall is made legendary (owner 11-10); off: a Bossfight's thralls get the plain health boost
 nosave bool   rsqmb_inherit       = true;   // the miniboss inherits its thralls' powers
 nosave int    rsqmb_inherit_cap   = 5;      // most distinct powers inherited (legendary not counted). Was rsqmb_inherit_max, whose old default 4 was read as 5 so a saved 4 would not hold, which made the menu's 4 do nothing; renamed instead (2026-12-07), as rsqmb_bf_cap1 was
 nosave int    rsqmb_lives         = 3;      // lives in all (3 = it dies on the third)
@@ -45,7 +45,7 @@ nosave float  rsqmb_invuln        = 5.0;    // seconds invulnerable after a lost
 nosave int    rsqmb_slow_depth    = -1;     // world speed % of the landing's slow motion when Landing At Slowest is off; -1 = RSQ_SlowMo's own (rsm_depth)
 nosave bool   rsqmb_bf_slowest    = true;   // Landing At Slowest (owner 11-09): the landing slow-mo at SlowMo's slowest (0.05), not Slow Depth
 nosave bool   rsqmb_bf_dark       = true;   // Landing In The Dark (owner 11-09): RSQ Glow In The Dark holds DarkDoomZ at DarkDoom Lite through the landing (Black until 2026-12-12: dim, not black, the comfort fix)
-nosave bool   rsqmb_bf_music      = false;   // Bossfight Music (2026-11-09): the owner's track over the fight (RSQ VisualRewards' scene music; its Scene Music row turns it off per player)
+nosave bool   rsqmb_bf_music      = true;   // Bossfight Music (2026-11-09): the owner's track over the fight (RSQ VisualRewards' scene music; its Scene Music row turns it off per player)
 nosave bool   rsqmb_score         = true;   // push awards to RSQ_Score
 server bool   rsqmb_tierup        = true;   // the Boss fight's colour step: a Boss won is one colour up, a Boss lost one down (tierup.zs; with Rank on, from Rank's colour). No menu row since 2026-11-24 (owner: "it seems pointless"): it is how Rank moves on a Boss, not a rule of its own
 // THE ARRIVAL, AROUND YOU (design/BOSS_REWORK.md 2, 2026-11-23; arrival2.zs). Code only, not run.

@@ -59,7 +59,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Option | Default | What it does |
 |---|---|---|
 | Glow In The Dark | On | Turns the whole glow on or off. |
-| Profile | 0 | The colour profile the map's glow uses: a named one, a random one, or Custom. |
+| Profile | 1 | The colour profile the map's glow uses: a named one, a random one, or Custom. |
 | Shuffle Profile | (button) | Switches to a different named profile now (its own colours, pulse and look); on Custom or Random Profile, new colours only. |
 | Randomize Look | (button) | Makes up a whole new look now (colours, pulse, strength) and switches Profile to Custom. |
 | Strength | 1 (0.1 to 2) | The overall glow strength, on top of the profile's. |

@@ -75,7 +75,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Blocked Shots | Returned | Blocked projectiles are cancelled or sent back. |
 | Shield Bash | On | Shoving the shield into a monster bashes it. |
 | Wall Slam | On | A bashed monster that hits a wall is slammed and stunned. |
-| Catch on Return | Off | The thrown disc comes back into your hand. |
+| Return to Hand | On | The thrown disc comes back into your hand. |
 | **Controls** | | |
 | Draw and Put Back | (key) | The key that draws, puts back or recalls the shield. |
 | Test and Debug | (page) | Every number, the finer block, bash and throw choices and the debug views. |

@@ -165,7 +165,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Landing At Slowest | On | The landing's slow motion runs at the slowest speed, not Slow Depth. |
 | Landing In The Dark | On | The world dims (DarkDoom Lite) through the landing. |
 | Slow Depth | -1 (0 to 90) | World speed of the landing's slow motion when Landing At Slowest is off. |
-| Boss Music | Off | The Boss track plays over the fight. |
+| Boss Music | On | The Boss track plays over the fight. |
 | **Arrival Around You** | | |
 | Stage Turn (s) | 3 (0 to 5) | Seconds of the stage turn (the landing's slow motion and dark). |
 | Thrall Ring Nearest | 400 (128 to 1536) | The thralls' ring round you, nearest (map units). |
@@ -183,7 +183,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Graves Rise Chance | 30 (0 to 100) | How often a fight raises the dead from the graves near it. |
 | Graves Rise Mode | Single Map | One risen per stone or the thrall count per stone, over the map or within the radius. |
 | Graves Radius | 1024 | Graves Rise's radius (map units). |
-| Legendary Thralls | Off | With LegenDoom, every thrall is made legendary. |
+| Legendary Thralls | On | With LegenDoom, every thrall is made legendary. |
 | Inherit Powers | On | The Boss inherits its thralls' powers. |
 | Power Cap | 5 (0 to 12) | The most distinct powers a Boss inherits. |
 | Invulnerable (s) | 5 (0 to 15) | Seconds a Boss is invulnerable after it loses a life. |

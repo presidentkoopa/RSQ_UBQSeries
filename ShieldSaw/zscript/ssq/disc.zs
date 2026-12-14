@@ -439,7 +439,8 @@ class SSQ_Disc : Actor
 			if (dist <= sp * 1.2)
 			{
 				if (crumbAt >= 0) { crumbAt--; }
-				else { Done(false); return; }
+				// owner 2026-12-14: "just make it always return to hand" -- with Return to Hand on (default) it lands in the hand
+				else { Done(SSQ_Handler.SVI('ssq_catch', 1) != 0); return; }
 			}
 			else vel = d / dist * sp;
 			// shortcut: skip crumbs the disc can already see past

@@ -95,7 +95,7 @@ OptionMenu "SSQ_Options"
 	// tip: A bashed monster that hits a wall is slammed and stunned.
 	Option "Wall Slam", "ssq_slam", "OnOff"
 	// tip: The thrown disc comes back into your hand.
-	Option "Catch on Return", "ssq_catch", "OnOff"
+	Option "Return to Hand", "ssq_catch", "OnOff"
 	StaticText " "
 	StaticText "Controls", "Gold"
 	// tip: The key that draws, puts back or recalls the shield.

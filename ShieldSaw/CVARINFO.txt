@@ -38,7 +38,7 @@ nosave float ssq_cruise_gain    = 0.05;   // how fast a flying disc winds up whi
 nosave float ssq_cruise_max     = 34.0;   // units/tic it will wind up to
 nosave int   ssq_home_patience  = 105;    // tics of returning before it ignores geometry and flies straight home
 nosave float ssq_catch_radius   = 24.0;   // hand within this of the returning disc = caught
-nosave bool  ssq_catch          = false;   // back in hand on return
+nosave bool  ssq_catch          = true;   // Return to Hand (owner 2026-12-14: always comes back to the hand; no catching needed)
 nosave bool  ssq_perfect        = true;   // meeting a shot with a moving plate: the turned shot leaves 1.6x faster, a melee attacker always staggers and is shoved twice as far, a double knock and a higher ring
 nosave float ssq_perfect_speed  = 25.0;   // units/sec the plate must be moving INTO the attack: a parry flick, arm only
 nosave int   ssq_crumb_every    = 4;      // tics between breadcrumbs on the way out
