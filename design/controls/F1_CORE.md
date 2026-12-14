@@ -27,7 +27,7 @@ Rules (the generator --check enforces the first three):
 | HANDS | Melee | FISTS | SWING THE GUN: SHOVE | MAIN | |
 | HANDS | DistanceGrab | GRAB | PALM OUT, POINT, FLICK: IT COMES | MAIN OFF | |
 | HANDS | DistanceGrab | GRAB | GRIP IT UP CLOSE: TAKE IT | MAIN OFF | |
-| HANDS | DistanceGrab | GRAB | SWING AND LET GO: THROW | MAIN OFF | |
+| HANDS | DistanceGrab | GRAB | SWING A BARREL, LET GO: THROW | MAIN OFF | |
 | HANDS | Grenade | GRENADE | PULL THE RING, OR BITE IT | MOUTH OFF | |
 | HANDS | Grenade | GRENADE | SWING AND LET GO: THROW | MAIN | |
 | HANDS | QuestSaber | SABER | SWING THE BLADE: CUT | MAIN | saber |

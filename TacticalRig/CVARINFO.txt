@@ -20,7 +20,7 @@ user float  rsqtr_icon_turn   = 0;       // degrees: turn every stored weapon (f
 user bool   rsqtr_haptics     = true;
 user bool   rsqtr_messages    = false;
 user float  rsqtr_reach       = 1.0;     // scales every region's radius
-user bool   rsqtr_yield_shield = true;   // RSQ ShieldSaw's saw can be mounted on the off shoulder gun holster (2026-11-27, owner: "we can optionally mount it on the offhand shoulder"; it was: leave that shoulder to the shield stowed there). Off: no mount
+user bool   rsqtr_yield_shield = true;   // RETIRED 2026-12-14 (owner: the ShieldSaw takes no holster): read by nothing. Was: RSQ ShieldSaw's saw can be mounted on the off shoulder gun holster (2026-11-27, owner: "we can optionally mount it on the offhand shoulder"; it was: leave that shoulder to the shield stowed there). Off: no mount
 user float  rsqtr_eye_m       = 0;       // your eye height in metres ("Measure my height"; 0 = the 1.62 m the defaults are made for)
 user int    rsqtr_anchor      = 1;       // Rig Anchor (2026-12-12): what the standing rig hangs from: 0 Game View (the pawn's fixed 1.45 m eye, as before), 1 Your Eyes (the room floor + your kept standing eye height), 2 Measured Height (rsqtr_eye_m). Settings version 12 sets 0 for a hand-placed layout or a saved profile
 user float  rsqtr_rig_u       = 0.0;     // Rig Height (2026-12-12): metres the whole rig is raised (+) or lowered (-), -0.30 to 0.30, not scaled by Measure Height
@@ -116,13 +116,8 @@ user bool  rsqtr_keep        = true;    // what each holster holds is kept from 
 user bool  rsqtr_ammo_light  = true;    // a full holster shows its gun's ammo: green, yellow (low / reload), red (empty)
 user bool  rsqtr_grenades    = true;    // the grenade spot, a side pouch behind the off hip (the belt buckle until 2026-12-14): grip it for the pack's hand grenade (BD's HandGrenades)
 user bool  rsqtr_nade_show   = true;    // a grenade hangs at the grenade spot while you have one and it is not in your hand (11-03)
-user bool  rsqtr_throw       = false;   // OFF by default (owner 11-05 01:53: not happy with it; settings version 8 turned a saved On off once); its rows are back so it can be switched on (owner 11-05). grip with the hand swinging fast, outside a holster: the gun in it is thrown away
-user bool  rsqtr_throw_use   = false;   // OFF by default (owner 11-05). the MAIN hand also throws on a Use press with that swing (its grip is the gun's own; owner 11-03)
 user bool  rsqtr_keyring     = true;    // the keys you carry hang on a ring on your belt
-user bool  rsqtr_throw_hurt  = true;    // a thrown gun that hits a monster hurts and staggers it, by the gun's weight and the throw speed
-user float rsqtr_throw_damage = 1.0;   // the thrown-gun hit's damage, as a multiple
 user bool  rsqtr_key_doors   = false;   // grip the keyring to take the keys, touch them to a locked door to open it
 user bool  rsqtr_ammo_count  = false;   // a full gun holster shows its gun's rounds as a small number while its ring shows
 user float rsqtr_r3_f = -0.22; user float rsqtr_r3_l = 0.24; user float rsqtr_r3_u = -0.60; user float rsqtr_r3_rad = 0.08;   // 2026-12-14 (owner's note 32): a side pouch behind the off hip, "left" toward the off hand (was 0.12 / 0 / -0.62, the buckle)
-user bool rsqtr_debug_throw = false;
 user bool  rsqtr_down_lift  = true;    // Holsters Ride Up When Down (owner 11-12): while RSQ SlowMo's DOWN holds the view low, the places under the head squeeze up so none is under the floor (rig.zs DownLift)

@@ -190,7 +190,7 @@ Updated and made compatible with LegenDoom 3.0! Be sure to load LD3.0 BEFORE BD2
 
 [RSQ Melee - Main Page](Melee/README.md)
 
-A robust melee system with punches and combos: jab, hook and uppercut. Two handed weapons can melee enemies away, slowing time and allowing you time to shotgun them for memories of F.E.A.R. Two hand weapons will shove, one handed weapons pistol whip, and you can grab a monster in a Headlock with your offhand and then punch or throw, and punch away a monster's shot like a reverse Hadouken. It has no keys of its own: every move is a swing, a grip or a held trigger. Punch or melee shove barrels that seek out the closest enemy.
+A robust melee system with punches and combos: jab, hook and uppercut. Two handed weapons can melee enemies away, slowing time and allowing you time to shotgun them for memories of F.E.A.R. Two hand weapons will shove, one handed weapons pistol whip, and you can grab a monster in a Headlock with your offhand and then punch it, or throw it by letting go of the grip mid-swing, and punch away a monster's shot like a reverse Hadouken. It has no keys of its own: every move is a swing, a grip or a held trigger. Punch or melee shove barrels that seek out the closest enemy.
 
 <p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/aaa1.png" alt="RSQ Melee, in the game" width="807"></p>
 
@@ -216,7 +216,7 @@ Dark Ages Shieldsaw. Assignable to offhand shoulder, or give it an instant-offha
 
 [RSQ Distance Grab - Main Page](DistanceGrab/README.md)
 
-Extend your arm towards something: a gun or a barrel or a key across the room, turn your wrist to the side, and flick. It flies to your hand. Pickups are used as they land; barrels are carried and thrown. Up close the grip takes things straight off the floor. (Lifting doors and flipping switches by hand are RSQ Melee's.)
+Extend your arm towards something: a gun or a barrel or a key across the room, turn your wrist to the side, and flick. It flies to your hand. Pickups are used as they land; barrels are carried and thrown (only barrels: anything else you carry is set down when you let go). Up close the grip takes things straight off the floor. (Lifting doors and flipping switches by hand are RSQ Melee's.)
 
 <p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/aa3.png" alt="RSQ Distance Grab, in the game" width="803"></p>
 
@@ -580,7 +580,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | pk3 | What it does |
 |---|---|
 | RSQ_Grapple.pk3 | A hook from the off hand on one key: walls and ledges carry you, monsters pull you in for a kick, then the air spike. No rope. |
-| RSQ_DistanceGrab.pk3 | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw it. |
+| RSQ_DistanceGrab.pk3 | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw a barrel. |
 | RSQ_LaserSight.pk3 | A beam out of the gun's muzzle in each hand, and a dot where it lands. It bends into the grenade launcher's arc. |
 
 **Game**

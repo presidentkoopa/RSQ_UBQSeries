@@ -73,8 +73,6 @@ OptionMenu "RSQTR_Options"
 	Option "Ammo Pouch", "rsqtr_pouch", "OnOff"
 	// tip: Shows the guns stored in your holsters on your body.
 	Option "Show Stored Guns", "rsqtr_icons", "OnOff"
-	// tip: Grip with your hand swinging fast to throw the gun in it.
-	Option "Throw Guns", "rsqtr_throw", "OnOff"
 	StaticText " "
 	StaticText "Body", "gold"
 	// tip: You play sitting down: the rig hangs from your seated eye height.
@@ -143,8 +141,6 @@ OptionMenu "RSQTR_Test"
 	Option "Show Ammo Pouch", "rsqtr_pouch_show", "OnOff"
 	// tip: While slow motion holds the view low, the holsters under your head squeeze up above the floor.
 	Option "Holsters Ride Up", "rsqtr_down_lift", "OnOff"
-	// tip: The ShieldSaw can be mounted on the off shoulder holster.
-	Option "Shoulder for Shield", "rsqtr_yield_shield", "OnOff"
 	// tip: The keys you carry hang on a ring on your belt.
 	Option "Keyring", "rsqtr_keyring", "OnOff"
 	// tip: Grip the keyring to take the keys and touch them to a locked door to open it.
@@ -165,14 +161,6 @@ OptionMenu "RSQTR_Test"
 	Slider "Gun Turn (deg)", "rsqtr_icon_turn", -180, 180, 15, 0
 	// tip: Weapon class names shown turned round.
 	TextField "Flip These Guns", "rsqtr_icon_flip"
-	StaticText " "
-	StaticText "Gun Throwing", "gold"
-	// tip: Your main hand also throws on a Use press with a fast swing.
-	Option "Throw With Use", "rsqtr_throw_use", "OnOff", "rsqtr_throw"
-	// tip: A thrown gun that hits a monster hurts and staggers it.
-	Option "Thrown Guns Hurt", "rsqtr_throw_hurt", "OnOff", "rsqtr_throw"
-	// tip: Damage of a thrown gun's hit, as a multiple.
-	Slider "Thrown Gun Damage", "rsqtr_throw_damage", 0.0, 4.0, 0.1, 1, "rsqtr_throw"
 	StaticText " "
 	StaticText "Body", "gold"
 	// tip: A helmet on your head with the marine torso, seen only in mirrors.
@@ -405,8 +393,4 @@ OptionMenu "RSQTR_Test"
 	Slider "Up", "rsqtr_r13_u", -1.2, 0.2, 0.01, 2
 	// tip: Size of the Ammo Pouch holster's reach.
 	Slider "Size", "rsqtr_r13_rad", 0.03, 0.30, 0.005, 3
-	StaticText " "
-	StaticText "Debug", "gold"
-	// tip: Logs each gun throw to the console.
-	Option "Throw Debug Log", "rsqtr_debug_throw", "OnOff"
 }

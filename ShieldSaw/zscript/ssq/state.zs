@@ -2,22 +2,24 @@
 //
 // 2026-11-27 (owner: "the saw is a weapon we start with available in the wheel. it lives in the offhand. it gets there
 // with a button press. we can optionally mount it on the offhand shoulder ... it does not live anywhere by default"):
-//   STOWED   away: not in a hand and not on the body. MOUNTED (assigned to RSQ Tactical Rig's off shoulder holster from
-//            RSQ Wheel's holster assignment screen; asked by name, MountTick) it hangs on that shoulder (a world prop).
+//   STOWED   away: not in a hand and not on the body. (2026-12-14, owner: the ShieldSaw takes no Tactical Rig holster;
+//            the key is enough. The off shoulder mount is gone: MountTick.)
 //   DRAWN    in your off hand: SSQ_ShieldSaw is the off-hand weapon
 //   FLYING   thrown. Your previous off-hand weapon is already back, so you are never
 //            empty-handed. The disc comes home along the way it went; a hand near it on the
 //            way back catches it (DRAWN), otherwise it goes to the shoulder (mounted) or away (STOWED).
 //
 // THE INPUT (owner 2026-11-27: "ONE BUTTON TO PUT SAW IN OFFHAND OR SWAP FOR PREVIOUS WEAPON. MAINHAND FIRE TO PAINT
-// TARGET, FLICK TO THROW, HARDER THROW TO THROW HARDER AND MORE DAMAGE. OFFHAND FIRE REV / UNLOCK TARGET."):
+// TARGET, HARDER THROW TO THROW HARDER AND MORE DAMAGE. OFFHAND FIRE REV / UNLOCK TARGET."; 2026-12-14, over his 11-27
+// "no throw button": HOLD THE GRIP, LET GO MID-SWING TO THROW, as Half-Life: Alyx / Boneworks / Blade & Sorcery):
 //   the key (ssq_draw, netevent ssq-draw)             -> away: into the off hand. In the off hand: away, and the off
 //                                                        hand gets the weapon it held before. In flight: it comes home
 //   MAIN hand primary fire held, saw in the off hand  -> rings over what the MAIN hand aims at (LocksTick; the gun fires too)
 //   OFF hand primary fire held                        -> the saw revs (shield.zs)
 //   OFF hand primary fire pressed                     -> every ring is cleared
-//   a forward swing of the off arm at Throw Speed     -> throw, at the ringed targets in order, else along the swing
-//                                                        (FlickTick; no button)
+//   OFF GRIP let go with the arm swinging (1.5 m/s)   -> throw, at the ringed targets in order, else along the swing
+//                                                        (ReleaseTick). Moving with the grip held never throws; a slow
+//                                                        let-go, or no grip at all, keeps the saw in the hand
 //   hand near the returning disc (Catch on Return)    -> caught
 // The decision runs here, in WorldTick, from the SYNCED pose (pose.zs).
 
@@ -32,18 +34,14 @@ class SSQ_Handler : EventHandler
 	class<Weapon> mPrevOff[MAXPLAYERS];	// what the draw displaced (null: nothing)
 	class<Weapon> mPrevMain[MAXPLAYERS];	// the main-hand weapon a two-handed conflict lowered
 	bool  mGripWas[MAXPLAYERS];		// off primary fire last tic (its press clears the rings, 2026-11-27)
-	// 2026-11-27 (owner: "FLICK TO THROW"; "there should not be a throw button"): no throw for the first tics after the saw
-	// comes into the hand (Draw), and the tic a forward swing was seen (maptime + 1; 0 none): it throws the tic after,
-	// unless the bash took it (FlickTick)
+	// no throw for the first tics after the saw comes into the hand (Draw)
 	int   mThrowHold[MAXPLAYERS];
-	int   mFlickTic[MAXPLAYERS];
-	// the first tic whose pose samples a throw may be read from (FlickTick): a swing made while throws were held off (the
-	// draw's THROW_HOLD, a bash's cooldown, a shove at a body in reach) is never thrown later from the history
+	// the first tic whose pose samples the shove may be read from (ShoveAtBody): the draw's motion is not a shove
 	int   mSwingFrom[MAXPLAYERS];
-	bool  mSwingCarry[MAXPLAYERS];	// the arm was moving when throws were held off: that swing's tail is not a new swing
-	double mFlickPeak[MAXPLAYERS];	// the swing's reading so far, past MIN_MPS (FlickTick: the throw goes at its peak)
-	int   mFlickSince[MAXPLAYERS];	// when it passed MIN_MPS
-	int   mShoveWait[MAXPLAYERS];	// tics a face-first swing at a body in reach still waits for its bash (ShoveAtBody)
+	// HOLD AND RELEASE (2026-12-14): the off hand's grip as the player's own machine last said (netevent ssq-grip, read
+	// raw in InputProcess as RSQ Tactical Rig and Distance Grab read it), and a let-go waiting for its pose (ReleaseTick)
+	bool  mGrip[MAXPLAYERS];
+	SSQ_ThrowRelease mRelease[MAXPLAYERS];
 	// 2026-11-27 (owner: "MAINHAND FIRE TO PAINT TARGET"): where the MAIN hand is and points, as the player's own machine
 	// last said (netevent ssq-aim, SendAim), and when (maptime + 1; 0 never)
 	Vector3 mMainFrom[MAXPLAYERS], mMainAim[MAXPLAYERS];
@@ -219,9 +217,13 @@ class SSQ_Handler : EventHandler
 	// Asked of RSQ Tactical Rig by name, every tic, for every player: RSQTR_RigService "rig.locked" for "SSQ_ShieldSaw"
 	// gives the holster the saw is assigned to (-1: none, or no Rig: no mount), "region.x" / ".y" / ".z" where that
 	// holster is. The assignment is made and cleared on RSQ Wheel's holster assignment screen and kept by the Rig.
+	// 2026-12-14 (owner: "the ShieldSaw must NOT occupy a Tactical Rig holster slot; the quick equip/put-away button is
+	// enough"): no mount. Nothing is asked of the Rig any more (an older Rig pk3 with a saved mount hangs nothing);
+	// mMounted stays false, so the saw away is nowhere and the returning disc that is not caught goes away (DiscHome).
 	void MountTick(int i, PlayerPawn mo)
 	{
 		mMounted[i] = false;
+		return;
 		let it = SSQ_Lookup.Find("RSQTR_RigService");
 		Service sv;
 		while (sv = it.Next())
@@ -328,13 +330,13 @@ class SSQ_Handler : EventHandler
 
 	// 2026-11-27 (owner: "there should not be a throw button (maybe for rsq access)"; "OFFHAND REVS AND UNLOCKS"): the
 	// Throw Button and Lock On With choices (SecHeld, LockHeld) and MigrateLocks are gone. The rings go on with the MAIN
-	// hand's primary fire (LocksTick), the throw is the off arm's swing (FlickTick), and off primary fire revs
+	// hand's primary fire (LocksTick), the throw is the off grip let go mid-swing (ReleaseTick), and off primary fire revs
 	// (shield.zs) and, on its press, clears the rings (WorldTick).
 
 	// ---- lifecycle ----------------------------------------------------------------
 	override void OnRegister()
 	{
-		for (int i = 0; i < MAXPLAYERS; i++) mPose[i] = new('SSQ_Pose');
+		for (int i = 0; i < MAXPLAYERS; i++) { mPose[i] = new('SSQ_Pose'); mRelease[i] = new('SSQ_ThrowRelease'); }
 		Migrate();
 	}
 
@@ -507,9 +509,9 @@ class SSQ_Handler : EventHandler
 			// clears the rings; holding off primary fire revs the saw AND rings targets along the off hand's line (LocksTick).
 			bool off = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;
 			mGripWas[i] = off;
-			// FLICK TO THROW (owner 2026-11-27), no button
+			// HOLD AND RELEASE (2026-12-14): the off grip let go mid-swing throws
 			if (mThrowHold[i] > 0) mThrowHold[i]--;
-			FlickTick(i);
+			ReleaseTick(i);
 
 			if (mState[i] == SS_DRAWN && UVI(p, 'ssq_debug', 0) != 0 && (Level.maptime % 35) == 0)
 			{
@@ -530,10 +532,19 @@ class SSQ_Handler : EventHandler
 	// NEXT / PREV OFFHAND WEAPON, as a key (ssq_offhand_cycle): a key whose binding is QuestZDoom's off-hand weapon cycle
 	// ("weapnext 1" / "weapprev 1") going down sends one network event (the way RSQ Tactical Rig's cigarette reads the same
 	// keys). The key is never eaten: the engine's own switch still runs.
+	// THE OFF GRIP (2026-12-14, HOLD AND RELEASE): read raw, exactly as RSQ Tactical Rig (rig.zs InputProcess) and Distance
+	// Grab (near.zs) read it. QuestZDoom sends the off-hand grip as a key, KEY_PAD_RTHUMB (443), or KEY_PAD_DPAD_UP (436)
+	// while the main grip is held as a shift (ssq_keys_off). Every change goes out as one network event (ssq-grip); the
+	// sim decides from that. Never eaten: the Rig's shoulder grip, the engine's two-hand steadying and the rest still see it.
+	transient ui Array<int> gripKeys;
+	transient ui String gripKeysFrom;
+	transient ui bool gripState;
 	override bool InputProcess(InputEvent e)
 	{
-		if (e.Type != InputEvent.Type_KeyDown) return false;
+		if (e.Type != InputEvent.Type_KeyDown && e.Type != InputEvent.Type_KeyUp) return false;
 		if (consoleplayer < 0 || consoleplayer >= MAXPLAYERS || !playeringame[consoleplayer]) return false;
+		GripKey(e);
+		if (e.Type != InputEvent.Type_KeyDown) return false;
 		if (UVI(players[consoleplayer], 'ssq_offhand_cycle', 0) == 0) return false;
 		String b = Bindings.GetBinding(e.KeyScan);
 		b = b.MakeLower();
@@ -541,113 +552,101 @@ class SSQ_Handler : EventHandler
 		else if (b.IndexOf("weapprev 1") >= 0) EventHandler.SendNetworkEvent("ssq-cycle", -1);
 		return false;
 	}
-
-	// FLICK TO THROW, NO BUTTON (owner 2026-11-27: "FLICK TO THROW, HARDER THROW TO THROW HARDER AND MORE DAMAGE"; "there
-	// should not be a throw button"). With the saw in the off hand, a forward swing of the off arm at Throw Speed
-	// (ssq_throw_arm) or more throws it: at the ringed monsters in order when there are rings, else along the swing
-	// (disc.zs Launch, its flight rules as they were). How hard the arm swings is the throw's bonus (disc.zs Launch).
-	// It was the release of the throw button, and with rings on a slower swing toward the first ring; the button is gone
-	// and one swing does for both.
-	// SO IT DOES NOT FIRE BY ACCIDENT:
-	//   - not in the first THROW_HOLD tics after the saw comes into the hand (Draw sets mThrowHold: the key, the Wheel,
-	//     the shoulder, a catch), longer than the pose history the swing is read from;
-	//   - A BASH IS A BASH: the swing seen this tic throws on the NEXT tic, and only if the bash did not take it. The
-	//     bash runs after this in the same tic (guard.zs HeldTick, from the weapon's own tic) and starts its cooldown
-	//     (bashCool) only when the shove landed on a body in reach; while that cooldown runs nothing is thrown.
-	const THROW_HOLD = 10;
-	void FlickTick(int i)
+	ui void GripKey(InputEvent e)
 	{
-		bool seen = mFlickTic[i] > 0 && Level.maptime - (mFlickTic[i] - 1) == 1;	// a swing was seen last tic
-		mFlickTic[i] = 0;
-		if (mState[i] != SS_DRAWN) return;
+		let cv = SSQ_CvKeep.Get('ssq_keys_off', players[consoleplayer]);
+		String ks = cv ? cv.GetString() : "443 436";
+		if (ks != gripKeysFrom)
+		{
+			gripKeysFrom = ks;
+			gripKeys.Clear();
+			Array<String> w;
+			ks.Split(w, " ", TOK_SKIPEMPTY);
+			for (int k = 0; k < w.Size(); k++) gripKeys.Push(w[k].ToInt());
+		}
+		if (gripKeys.Find(e.KeyScan) >= gripKeys.Size()) return;
+		bool down = e.Type == InputEvent.Type_KeyDown;
+		if (gripState == down) return;
+		gripState = down;
+		EventHandler.SendNetworkEvent("ssq-grip", down ? 1 : 0, 0);
+	}
+	// A MENU EATS THE LET-GO (Distance Grab's rule, near.zs UiTick): key events go to an open menu, never to InputProcess,
+	// so a grip held when a menu opens counts as let go -- a let-go that never throws (Args[1] 1)
+	override void UiTick()
+	{
+		if (gripState && menuactive != Menu.Off)
+		{
+			gripState = false;
+			EventHandler.SendNetworkEvent("ssq-grip", 0, 1);
+		}
+	}
+
+	// HOLD AND RELEASE (owner 2026-12-14, over his 2026-11-27 "there should not be a throw button": "flies out of my hand at
+	// the slightest movement ... I was simply raising my hand and it launched out"). As Half-Life: Alyx, Boneworks and Blade
+	// & Sorcery: with the saw in the off hand you hold the OFF GRIP, and letting go of it during a swing throws.
+	//   - a hand moving with the grip held never throws, however fast (a raise, a block, a bash, a snap turn);
+	//   - no grip held at all: the saw stays in the hand and is never thrown;
+	//   - the let-go is read as the series' release velocity (SSQ_Throw.Read: the hand averaged over its last 4 tics of real
+	//     samples, a let-go up to 2 tics after the peak still reading the swing, late poses skipped, snap turns and travel
+	//     taken out); under RELEASE_MPS (1.5 m/s) the let-go is ignored and the saw stays in the hand. A pose that comes late
+	//     waits at most a tic (SSQ_ThrowRelease);
+	//   - a let-go in the first THROW_HOLD tics after the saw comes into the hand is ignored;
+	//   - A BASH NEVER THROWS: a let-go while a landed bash's cooldown runs (bashCool), or with the plate's face leading
+	//     into a body in reach (ShoveAtBody: the bash's, which lands this tic or the next), is ignored;
+	//   - a let-go with the off hand inside an RSQ Tactical Rig place (a holster, the pouch, the belt; the pose says, bit 1)
+	//     is the Rig's, never a throw;
+	//   - a throw goes away from you (the series' rule): overhand, underhand, sidearm count; a let-go while lifting,
+	//     dropping or pulling the arm back reads 0 and the saw stays in the hand.
+	// The throw then goes at the ringed targets in order, else along the swing, its line 70% the arm and 30% where the hand
+	// points (disc.zs Launch); a harder swing throws faster and hits harder.
+	const THROW_HOLD = 10;
+	void ReleaseTick(int i)
+	{
+		if (!mRelease[i]) mRelease[i] = new('SSQ_ThrowRelease');
+		let rel = mRelease[i];
+		if (mState[i] != SS_DRAWN) { rel.Cancel(); return; }
 		let p = players[i];
 		let mo = p.mo;
-		let pose = mPose[i];
-		// HELD OFF IS NOT STORED (rig check 2026-11-27 ShieldSaw #12): the swing is read from the last 7 pose samples, so a
-		// swing made inside the draw's THROW_HOLD (or a bash's cooldown) was still in that history the tic the hold ended,
-		// and it threw then -- 10 tics after the draw, with the arm long still. While throws are held off, the samples are
-		// marked unreadable (mSwingFrom), and ThrowVel reads only windows that start after them.
-		if (mSwingFrom[i] > Level.maptime + THROW_HOLD + 1) mSwingFrom[i] = 0;	// a stamp from another level's clock
-		if (mThrowHold[i] > 0) { HoldOff(i); return; }
-		if (!pose.Fresh(Level.maptime)) return;	// (the throw's own reading skips late poses itself: nothing is forgotten here)
+		bool dbg = UVI(p, 'ssq_debug', 0) != 0;
+		if (!rel.Due(mo)) return;
+		if (mThrowHold[i] > 0)
+		{
+			if (dbg) Console.Printf("ssq: p%d grip let go in the draw's first tics: no throw", i);
+			return;
+		}
 		let g = SSQ_Guard(mo.FindInventory('SSQ_Guard'));
 		if (g && g.bashCool > 0)
 		{
-			if ((seen || mShoveWait[i] > 0) && UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: p%d the swing was a bash, not a throw", i);
-			mShoveWait[i] = 0;
-			HoldOff(i);
+			if (dbg) Console.Printf("ssq: p%d grip let go in a bash: no throw", i);
 			return;
 		}
-		if (mShoveWait[i] > 0)
+		let pose = mPose[i];
+		if (pose.inRig)
 		{
-			if (--mShoveWait[i] > 0) return;
-			if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: p%d the shove reached nobody: thrown", i);
-			Throw(i);
+			if (dbg) Console.Printf("ssq: p%d grip let go in a Tactical Rig place: the Rig's, no throw", i);
 			return;
 		}
-		// A SHOVE AT A BODY IN REACH IS A BASH (rig check 2026-11-27 ShieldSaw #13): the swing seen last tic threw this tic
-		// unless the bash had already landed -- and a face-first shove at an imp a little further off reaches it a tic or
-		// two AFTER the arm passes Throw Speed, so it threw. A swing with the face leading, at a body the plate can reach
-		// on this shove, waits up to SHOVE_LEAD tics for its bash (guard.zs HeldTick); a bash takes it (above), and only
-		// a shove that reached nobody is thrown after all.
-		int shoveAt = seen ? ShoveAtBody(i, mo, pose) : 0;
-		// 2026-12-12 rig proof (lead): a shove at an ALLY only (the bash skips allies now) waited for a bash that never
-		// came and then threw the shield. A face-first swing at an ally is a shove that does nothing: not a throw.
-		if (shoveAt == 2)
-		{
-			if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: p%d the swing is a shove at an ally: no throw, no bash", i);
-			HoldOff(i);
-			return;
-		}
-		if (shoveAt == 1)
-		{
-			if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: p%d the swing is a shove at a body in reach: waiting for the bash", i);
-			mShoveWait[i] = SHOVE_LEAD;
-			return;
-		}
-		if (seen) { Throw(i); return; }
-		// AND A SWING STILL GOING WHEN THE HOLD ENDS IS THE SAME SWING: its tail is not read as a new one. The hold ends
-		// for it once the hand has slowed under 1 m/s for a tic (SSQ_Throw.MARK_MPS).
-		if (mSwingCarry[i])
-		{
-			if (pose.Vel().Length() * TICRATE / max(SSQ_Hand.VU(), 1.0) >= SSQ_Throw.MARK_MPS) { HoldOff(i); return; }
-			mSwingCarry[i] = false;
-		}
-		// ONE STANDARD THROW (2026-12-07): the arm's speed is the series' one reading (SSQ_Throw.Read: the fastest 2-tic burst
-		// of the last 8 tics, late poses skipped). There is no button, so the release is the stroke's PEAK: once the arm is
-		// past MIN_MPS going where you look, the throw goes on the first fresh tic the reading stops rising (the arm has
-		// begun to slow), or FLICK_LONGEST tics after it passed MIN_MPS. It went the tic the arm passed 2.2 m/s, so it read
-		// the start of the stroke, not its speed.
 		double ms; Vector3 hv; bool ahead, fresh;
 		[ms, hv, ahead, fresh] = SSQ_Throw.Read(mo, 1);
-		if (ms < SSQ_Throw.MIN_MPS) { mFlickPeak[i] = 0; mFlickSince[i] = 0; return; }
-		// A THROW IS A FORWARD SNAP, NOT ANY FAST HAND. The end of a block, a backhand or a chop must not launch the
-		// shield. The hand has to be going out the way you are looking: within about 70 degrees (FORWARD_COS).
-		Vector3 look = (cos(mo.angle) * cos(mo.pitch), sin(mo.angle) * cos(mo.pitch), -sin(mo.pitch));
-		bool forward = (SSQ_Throw.RealDir(mo, hv) dot look) >= FORWARD_COS;
-		if (!forward) { mFlickPeak[i] = 0; mFlickSince[i] = 0; return; }
-		if (mFlickSince[i] <= 0) mFlickSince[i] = Level.maptime;
-		bool rising = ms > mFlickPeak[i] * 1.01 || !fresh;
-		mFlickPeak[i] = max(mFlickPeak[i], ms);
-		if (rising && Level.maptime - mFlickSince[i] < FLICK_LONGEST) return;
-		if (UVI(p, 'ssq_debug', 0)) Console.Printf("ssq: swing p%d speed %.2f m/s, %d locked, forward %d (t%d, bash cool %d)", i, ms, mLocks[i].Size(), forward, Level.maptime, g ? g.bashCool : -1);
-		mFlickPeak[i] = 0; mFlickSince[i] = 0;
-		mFlickTic[i] = Level.maptime + 1;
-	}
-	const FORWARD_COS = 0.35;	// about 70 degrees from where you look (it was the Aim Forward row, ssq_throw_forward)
-	const FLICK_LONGEST = 6;	// tics past MIN_MPS at most before a still-rising swing throws
-
-	// throws held off: the hand's history is forgotten (SSQ_Throw.Forget), so a swing made meanwhile is never read later
-	void HoldOff(int i)
-	{
-		mSwingFrom[i] = max(mSwingFrom[i], Level.maptime + 1); mSwingCarry[i] = true; mFlickPeak[i] = 0; mFlickSince[i] = 0;
-		if (players[i].mo) SSQ_Throw.Forget(players[i].mo, 1);
+		if (ms < SSQ_Throw.RELEASE_MPS)
+		{
+			if (dbg) Console.Printf("ssq: p%d grip let go at %.2f m/s (under %.1f, or not away from you): the saw stays in the hand", i, ms, SSQ_Throw.RELEASE_MPS);
+			return;
+		}
+		int shove = ShoveAtBody(i, mo, pose);
+		if (shove != 0)
+		{
+			if (dbg) Console.Printf("ssq: p%d grip let go face first into %s in reach: a shove, no throw", i, shove == 1 ? "a body" : "an ally");
+			return;
+		}
+		if (dbg) Console.Printf("ssq: p%d grip let go at %.2f m/s: THROW (%d locked, t%d)", i, ms, mLocks[i].Size(), Level.maptime);
+		Throw(i, ms, hv);
 	}
 
 	// THE SHOVE'S TARGET: the swing (ThrowVel) leads with the plate's face (within 60 degrees of its normal) and a live
 	// body in sight lies in front of the face, within the bash's reach of the plate (guard.zs HeldTick: the disc's radius
 	// x ssq_bash_reach across, the body's depth x ssq_bash_reach ahead) plus how far this swing carries the plate in the
-	// next SHOVE_LEAD tics. Shield Bash off: never (the swing throws, as before).
+	// next SHOVE_LEAD tics. A grip let go on such a swing is the bash's, not a throw (ReleaseTick). Shield Bash off: never.
 	const SHOVE_LEAD = 3;
 	// 0 nobody in reach, 1 a foe (wait for the bash), 2 only allies (a shove that does nothing)
 	int ShoveAtBody(int i, PlayerPawn mo, SSQ_Pose pose)
@@ -981,10 +980,9 @@ class SSQ_Handler : EventHandler
 		// (it sees PendingWeapon, lowers, raises the next) -- and the zone took that layer away.
 		mo.BringUpWeapon();
 		mDrawGrace[i] = 8;	// the raise takes a few tics; do not read an empty slot as eviction
-		mThrowHold[i] = THROW_HOLD;	// no flick throws it in its first tics in the hand (FlickTick, 2026-11-27)
-		mFlickTic[i] = 0;
+		mThrowHold[i] = THROW_HOLD;	// no let-go throws it in its first tics in the hand (ReleaseTick)
 		mSwingFrom[i] = Level.maptime + THROW_HOLD;
-		mShoveWait[i] = 0;
+		if (mRelease[i]) mRelease[i].Cancel();
 		mState[i] = SS_DRAWN;
 		mo.A_StartSound("ssq/draw", CHAN_6);
 		SSQ_FX.Buzz(mo, 0.5, 6);
@@ -1053,7 +1051,8 @@ class SSQ_Handler : EventHandler
 		if (UVI(players[i], 'ssq_debug', 0)) Console.Printf("ssq: p%d STOW", i);
 	}
 
-	void Throw(int i)
+	// handMps / hv: the let-go's reading (ReleaseTick: SSQ_Throw.Read), real m/s and its world map velocity
+	void Throw(int i, double handMps, Vector3 hv)
 	{
 		let p = players[i];
 		let mo = p.mo;
@@ -1063,7 +1062,7 @@ class SSQ_Handler : EventHandler
 		let d = SSQ_Disc(Actor.Spawn('SSQ_Disc', pose.pos[0]));
 		if (!d) { mState[i] = SS_STOWED; ClearLocks(i); return; }
 		d.Claim(saw);
-		d.Launch(mo, pose);	// (2026-11-27: the rev no longer goes with it; the swing is the bonus, disc.zs Launch)
+		d.Launch(mo, pose, handMps, hv);	// (2026-11-27: the rev no longer goes with it; the swing is the bonus, disc.zs Launch)
 		ClearLocks(i);
 		mDisc[i] = d;
 		mState[i] = SS_FLYING;
@@ -1311,8 +1310,22 @@ class SSQ_Handler : EventHandler
 			// BodyKeep sends ssq-body before SendPose in the same WorldTick, so this tic's yaw is already in mBodyYaw here
 			// on every machine; off VR (and before the first ssq-body) it is mo.angle, as before.
 			mPose[i].Push(bodyNow + SSQ_Hand.UnpackPos(e.Args[0]), bodyNow, BodyYaw(mo), yaw, pitch, roll, grip != 0, Level.maptime);
-			// Args[2]: bit 0 left-handed
+			// Args[2]: bit 0 left-handed, bit 1 the off hand is in a Tactical Rig place
 			mPose[i].left = (e.Args[2] & 1) != 0;
+			mPose[i].inRig = (e.Args[2] & 2) != 0;
+		}
+		else if (e.Name == "ssq-grip")
+		{
+			// HOLD AND RELEASE (2026-12-14): the off grip from the player's own machine (InputProcess). A let-go is decided
+			// in WorldTick (ReleaseTick), so a grip taken again in the same tic (the engine switching the grip's key between
+			// 443 and 436 as the main grip is pressed or let go) is no let-go. Args[1] 1: a menu took it, never a throw.
+			bool down = e.Args[0] != 0;
+			bool was = mGrip[i];
+			mGrip[i] = down;
+			if (!mRelease[i]) mRelease[i] = new('SSQ_ThrowRelease');
+			if (down) mRelease[i].Cancel();
+			else if (was && e.Args[1] == 0 && mState[i] == SS_DRAWN) mRelease[i].Begin(mo, 1);
+			if (UVI(players[i], 'ssq_debug', 0)) Console.Printf("ssq: p%d off grip %s%s (t%d)", i, down ? "held" : "let go", e.Args[1] != 0 ? " (a menu)" : "", Level.maptime);
 		}
 		else if (e.Name == "ssq-aim")
 		{
@@ -1573,6 +1586,14 @@ class SSQ_Handler : EventHandler
 		double pitch = asin(clamp(F.z, -1, 1));
 		double roll = SSQ_Hand.RollOf(F, L);
 		int extra = LocalLeftHanded() ? 1 : 0;
+		// bit 1 (2026-12-14, HOLD AND RELEASE): the off hand is inside an RSQ Tactical Rig place (asked by name; the hands
+		// are this machine's own): a grip let go there is the Rig's, never a throw (ReleaseTick)
+		if (mState[consoleplayer] == SS_DRAWN)
+		{
+			let rit = SSQ_Lookup.Find("RSQTR_RigService");
+			Service rs;
+			while (rs = rit.Next()) if (rs.GetInt("rig.region", "", 1, 0, mo) >= 0) { extra |= 2; break; }
+		}
 		// 2026-11-03 (owner: "strafing left and right causes the melee 'whoosh'"): the frame's hand carried to where the body
 		// is this tic, measured from the body at the VIEW's height (SSQ_HandSync): a tic with no frame read a still hand as
 		// a step-long swing, and a stair's view dip as a drop of the hand

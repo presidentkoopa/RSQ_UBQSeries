@@ -184,18 +184,18 @@ class SSQ_Disc : Actor
 
 	// ---- launch -------------------------------------------------------------------
 	const DISC_KG = 5.0;	// the disc's weight for the speed rule: 31/35 of the hand's x 3 (it was the Disc Weight row)
-	void Launch(PlayerPawn mo, SSQ_Pose pose)
+	// handMps / hv: the grip let-go's reading (state.zs ReleaseTick, SSQ_Throw.Read: the hand averaged over its last 4
+	// tics), real m/s and its world map velocity
+	void Launch(PlayerPawn mo, SSQ_Pose pose, double handMps, Vector3 hv)
 	{
 		thrower = mo;
-		// ONE STANDARD THROW (owner 2026-12-07): the arm's reading (SSQ_Throw.Read, the stroke's peak: state.zs FlickTick),
-		// the throw's line 70% the arm and 30% where the hand points, the hand's speed x 3 x the weight factor (DISC_KG),
-		// never past 30 m/s, the run on top; a flying weapon: no gravity, and never slower than SSQ_Throw.DISC_MIN.
-		// It was 4x the hand x Throw Speed / Disc Weight, plus up to 60% more speed at twice Throw Speed.
-		double handMps; Vector3 hv; bool ahead, fresh;
-		[handMps, hv, ahead, fresh] = SSQ_Throw.Read(mo, 1);
-		// HARDER THROW, MORE DAMAGE (owner 2026-11-27): the swing's bonus is the damage's only now (CutDamage): none at
-		// MIN_MPS, all of Rev Throw Bonus at twice it, a straight line between
-		revFrac = clamp((handMps - SSQ_Throw.MIN_MPS) / SSQ_Throw.MIN_MPS, 0, 1);
+		// ONE STANDARD THROW (owner 2026-12-07): the throw's line 70% the arm and 30% where the hand points, the hand's speed
+		// x 3 x the weight factor (DISC_KG), never past 30 m/s, the run on top; a flying weapon: no gravity, and never slower
+		// than SSQ_Throw.DISC_MIN. 2026-12-14 (HOLD AND RELEASE): the reading is the grip let-go's, not the stroke's peak.
+		// HARDER THROW, MORE DAMAGE (owner 2026-11-27): the swing's bonus is the damage's only (CutDamage): none at the
+		// slowest throw (RELEASE_MPS, 1.5 m/s), all of Rev Throw Bonus at 4.4 m/s (twice MIN_MPS, as before), a straight
+		// line between
+		revFrac = clamp((handMps - SSQ_Throw.RELEASE_MPS) / (2 * SSQ_Throw.MIN_MPS - SSQ_Throw.RELEASE_MPS), 0, 1);
 		Vector3 line = SSQ_Throw.Line(mo, 1, hv);
 		Vector3 lv = SSQ_Throw.LaunchVel(mo, line, SSQ_Throw.LeaveMps(handMps, DISC_KG), false);
 		double sp = max(lv.Length(), SSQ_Throw.DISC_MIN);
@@ -214,8 +214,8 @@ class SSQ_Disc : Actor
 		{
 			Vector3 td = (shown[0].pos + (0, 0, shown[0].height * 0.5)) - pose.pos[0];
 			double tl = td.Length();
-			// IT CURVES IN (2026-11-25, ONE THROW's middle ground): a marked throw is the arm's forward swing (state.zs
-			// FlickTick), so it leaves halfway between the arm's line and the mark and the steering below bends it the rest
+			// IT CURVES IN (2026-11-25, ONE THROW's middle ground): a marked throw is the arm's swing (state.zs
+			// ReleaseTick), so it leaves halfway between the arm's line and the mark and the steering below bends it the rest
 			// of the way. It snapped straight at the mark, and a slow flick was boosted to a 2.5 m/s throw's speed: a shot.
 			if (tl > 1 && ((td / tl) dot dir) > 0) dir = SSQ_Throw.Halfway(dir, td);
 		}

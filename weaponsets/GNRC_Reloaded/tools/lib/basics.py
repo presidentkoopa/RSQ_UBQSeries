@@ -66,8 +66,13 @@ def standard_throw(t):
     t = _must(t, '\t\tSample(pmo);\n', '', 1, w)
     t = _must(t, '\t\tbool squeezeUp = !squeeze && squeezePrev;\n\t\tsqueezePrev = squeeze;\n',
               '\t\tbool squeezeUp = !squeeze && squeezePrev;\n\t\tsqueezePrev = squeeze;\n'
+              '\t\t// A LET-GO INSIDE A WAIT IS KEPT (2026-12-14, audit; RSQ Grenade hand.zs): kept until the Wait ends, read then\n'
+              '\t\tif (squeeze) upKept = false;\n\t\telse if (upKept) squeezeUp = true;\n'
               '\t\t// A LET-GO IS READ WHEN ITS POSE HAS COME (ONE STANDARD THROW: on its tic, or the next when that tic\'s pose was late)\n'
-              '\t\tif (rel && rel.pending)\n\t\t{\n\t\t\tif (!rel.Due(pmo)) return;\n\t\t\tReleased(pmo, n, h, Debug(p));\n\t\t\treturn;\n\t\t}\n', 1, w)
+              '\t\tif (rel && rel.pending)\n\t\t{\n\t\t\tif (!rel.Due(pmo)) { if (squeezeUp) upKept = true; return; }\n\t\t\tupKept = false;\n\t\t\tReleased(pmo, n, h, Debug(p));\n\t\t\treturn;\n\t\t}\n', 1, w)
+    t = _must(t, '\t\tif (level.maptime < waitUntil && armed[n] == waitArmed && spoon[n] == waitSpoon) return;\n\t\twaitUntil = 0;\n',
+              '\t\tif (level.maptime < waitUntil && armed[n] == waitArmed && spoon[n] == waitSpoon) { if (squeezeUp) upKept = true; return; }\n\t\twaitUntil = 0;\n\t\tupKept = false;\n', 1, w)
+    t = _must(t, 'squeezePrev, standNoted;\n', 'squeezePrev, standNoted;\n\tprivate transient bool upKept;\t// a let-go that came while a Wait ran, kept for when it ends (2026-12-14)\n', 1, w)
     a = t.index('\t\t\tif (dbg && squeeze && level.maptime % 3 == 0)\n')
     b = t.index('\t// THE TEETH', a)
     t = t[:a] + ('\t\t\tif (dbg && squeeze && level.maptime % 3 == 0)\n'

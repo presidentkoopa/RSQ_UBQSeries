@@ -86,9 +86,9 @@ are the constants in Melee's own two-hand reader (gestcopy.zs).
 | H26 | Each monster it meets: 10 to 150 by its speed, shoved along, staggered 24 tics | H:667, H:673, H:675, H:676, H:637 | RSQML_Bowl.Tick |
 | H27 | Any damage of yours on the monster you hold: its pain sound and its pain frame for 6 tics | H:576, H:578, H:579, H:392 | RSQML_Headlock.WorldThingDamaged |
 | H27 | Extra blood 0.3, 0.6, then 1.0 of the blow; rsqml_headlock_blood (true) | H:581, H:584, H:587, CVARINFO.txt:87 | RSQML_Headlock.WorldThingDamaged |
-| H28 | The off palm against the body, across the ground within 60 degrees of facing; a peak of rsqml_headlock_throw (3.0) then under 0.6 of the peak | H:434, H:455, H:460, H:462, CVARINFO.txt:86 | RSQML_Headlock.ThrowSwing |
-| H28 | Let go, in its Pain state; its velocity the hand's (fastest 2-tic average of the last 6); counted as rsqml_headlock_weight (30) percent | H:465, H:466, H:467, H:472, H:494, CVARINFO.txt:88 | RSQML_Headlock.ThrowSwing; PalmVel |
-| H28 | Melee's own toss: a wall or a body met at 3 m/s or more hurts it and the body by the energy over 15 joules a point | H:500, H:724, H:704, H:731, H:734, H:735 | RSQML_Headlock.ThrowSwing; RSQML_Tossed.DoEffect |
+| H28 | Holding the off grip never throws; letting it go reads the series' release velocity (RSQML_Throw.Read, 0 unless away from you): 1.5 m/s or more throws; else it is dropped | headlock.zs LetGoTick | RSQML_Headlock.NetworkProcess; TickCollars; LetGoTick |
+| H28 | Let go, in its Pain state; its velocity the let-go's reading; counted as rsqml_headlock_weight (30) percent | headlock.zs ThrowHeld, CVARINFO.txt:88 | RSQML_Headlock.ThrowHeld |
+| H28 | Melee's own toss: a wall or a body met at 3 m/s or more hurts it and the body by the energy over 15 joules a point | H:500, H:724, H:704, H:731, H:734, H:735 | RSQML_Headlock.ThrowHeld; RSQML_Tossed.DoEffect |
 | H29 | The club runs only with BrutalWeapon, RSVR_MeleeHandler and RSVR_MeleeYield present; the eight long guns with rsqml_butt (1) | K:288, K:289, K:557, K:559, K:566, CVARINFO.txt:69 | RSQML_Club.On; RSQML_ClubHand.KindOf |
 | H29 | Needs the engine's two-hand steadying, rsqml_butt_speed (2.4 m/s) at the stock, rsqml_butt_fwd (0.5) of it forward, not muzzle-led | K:726, K:748, K:749, K:750, CVARINFO.txt:70, CVARINFO.txt:71 | RSQML_ClubHand.Tick |
 | H29 | Bodies on the gun's path and within 90 units ahead of the stock (pad 16): the shove's hit, no damage; the pulse once a swing; a line worked | K:766, K:771, K:474, K:475, K:907, K:928, K:774 | RSQML_ClubHand.Tick; Sweep; Strike |
@@ -129,7 +129,7 @@ are the constants in Melee's own two-hand reader (gestcopy.zs).
 | H46 | No damage; the attacker knocked back and staggered | D:222, D:224, D:233 | RSQML_Guard.Soak |
 | H47 | rsqml_pair kind 1 (both hands apart): the Guard's charge released if there is one, else the Taunt | T:74, T:78, D:289, D:290, D:303, D:307 | RSQML_TwoHand.NetworkProcess; RSQML_Guard.Release |
 | H47 | Taunt: a player node; monsters in range that see you target you; the next punch in the window does double | T:100, T:113, T:114, T:105, G:1502 | RSQML_TwoHand.Taunt; RSQML_Gloves.Deliver |
-| H48 | Slam: the off glove's level; the off hand's move this tic 0.7 or more downward at the node's speed | H:444, H:449, H:451 | RSQML_Headlock.ThrowSwing |
+| H48 | Slam: the off glove's level; the off hand's move this tic 0.7 or more downward at the node's speed | H:444, H:449, H:451 | RSQML_Headlock.SlamSwing |
 | H48 | Let go, put on the floor, hurt by mass, weight share and speed squared; monsters round it staggered | H:536, H:538, H:543, H:558, H:562 | RSQML_Headlock.Slam |
 | H49 | Headlock Uppercut: the off glove's level, an uppercut on the monster you hold: more damage, let go, a higher launch | G:1488, G:1489, G:1542, G:1551 | RSQML_Gloves.Deliver |
 | H50 | Brutal Doom Fists off: Melee_Attacks (and what is made from it) and RSQ_Hands are not fists | G:444, G:447, G:467 | RSQML_Gloves.IsFist; BDFistsOn |
@@ -145,10 +145,10 @@ are the constants in Melee's own two-hand reader (gestcopy.zs).
 | W1 | Gun Bonsai VR: RSQ_MeleeUpgradeService, only while it answers loaded 1; numbers by upgrade.num | C:62, C:63, C:145 | RSQML.GBAny; GB; Num |
 | W1 | With it: the row off is level 0, else the glove's or the player's level; a fist that is no glove plays the row; the Uppercut on a glove is its level | C:75, C:76, C:77, C:103, C:113, G:1443 | RSQML.MoveLevel; UnlockLevel; FistLevel; RSQML_Gloves.Deliver |
 | W1 | The greyed rows and the answer behind them; Start With Guard | MENUDEF.txt:56, MENUDEF.txt:58, MENUDEF.txt:62, MENUDEF.txt:66, MENUDEF.txt:68, V:80, D:73 | MENUDEF RSQML_Options; RSQML_Service.GetIntUI; RSQML_Guard.GuardLevel |
-| W1 | Its other nodes read here by name | G:1609, G:648, G:1507, G:1285, G:1157, D:95, T:138, H:129, H:337, H:480, S:593, S:598 | RSQML_Gloves.Launch; Swing; Deliver; Swat; ReturnFire; RSQML_Guard.WorldTick; RSQML_TwoHand.Pound; RSQML_Headlock.FindMonster; TickCollars; ThrowSwing; RSQML_Shove.GunHand |
+| W1 | Its other nodes read here by name | G:1609, G:648, G:1507, G:1285, G:1157, D:95, T:138, H:129, H:337, H:480, S:593, S:598 | RSQML_Gloves.Launch; Swing; Deliver; Swat; ReturnFire; RSQML_Guard.WorldTick; RSQML_TwoHand.Pound; RSQML_Headlock.FindMonster; TickCollars; SlamSwing; RSQML_Shove.GunHand |
 | W1 | A glove is its own inflictor; other blows of a glove are claimed for it | G:495, C:154 | RSQML_Gloves.FistInflictor; RSQML.Claim |
 | W2 | Distance Grab: near.dist decides the press; -2 means the hand is Distance Grab's | H:182, H:184, H:185, H:186 | RSQML_Headlock.ClaimNow |
-| W2 | The throw handed to headlock.throw; headlock.caught for the catch | H:482, H:248 | RSQML_Headlock.ThrowSwing; StartCollar |
+| W2 | The throw handed to headlock.throw; headlock.caught for the catch | H:482, H:248 | RSQML_Headlock.ThrowHeld; StartCollar |
 | W2 | Barrel Lock-On: lockon.kick takes the uppercut's barrel unless that hand has painted a monster; lockon.on turns the kick on | G:795, G:797, G:826, G:713 | RSQML_Gloves.KickBarrel; LockOnKicks; Swing |
 | W3 | SlowMo: rsm_pulse; start.barrel and stop; slowmo.active; scale | S:418, B:106, B:160, S:564, P:353, P:396, P:456, H:654 | RSQML_Shove.Pulse; FearTick; RSQML_FlyingBarrel.Launch; Boom; RSQML_Clock.W; RSQML_Ring.Tick; RSQML_PixelWave.Tick; RSQML_Bowl.Tick |
 | W3 | The butt strike asks for the same pulse | K:928 | RSQML_ClubHand.Strike |

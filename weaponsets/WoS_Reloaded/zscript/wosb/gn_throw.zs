@@ -7,11 +7,19 @@
 //   * Every tic each hand is recorded against the body -- ahead, to the left, up, the vertical squash taken out -- with the
 //     tic it was seen on. The engine writes a hand only when it draws a frame, so a hand field that did not change since the
 //     last tic is a LATE (repeated) pose: it is skipped, never counted as a still hand.
-//   * The throw is the fastest 2-tic burst of the last WINDOW (8) tics, preferring bursts within 60 degrees of ahead
-//     across the ground (a wind-up faster than the throw never leaves the hand). Speed = the distance between two real
-//     samples divided by the REAL tics between them (a late pose inside a fixed "2 tics" read 3 tics of motion as 2: up to
-//     1.5x over the hand). A burst that starts on a pose after a gap counts no faster than its neighbours allow (Scan):
-//     a late pose that looks fresh cannot make a spike.
+//   * THE RELEASE VELOCITY (2026-12-14, owner; as Half-Life: Alyx, Boneworks, Blade & Sorcery): the hand's velocity
+//     AVERAGED over its last RELEASE_TICS (4, ~0.11 s) tics of real samples before the let-go (Release / Avg). A small peak
+//     tolerance: the 4-tic stretches ending on the newest sample and on the PEAK_LAG (2) before it are read and the fastest
+//     throwing one counts, so a let-go a tic or two after the peak still reads the swing. Speed = the distance between two
+//     real samples divided by the REAL tics between them, never faster than the window's fastest 2-tic burst, where a burst
+//     that starts on a pose after a gap counts no faster than its neighbours allow (Scan): a late pose cannot stretch it.
+//     (Until 2026-12-14 the throw was the fastest 2-tic burst of the last WINDOW (8) tics.)
+//   * A THROW GOES AWAY FROM YOU (2026-12-14, owner: he throws "like a baseball or softball, sometimes like a frisbee"):
+//     overhand, underhand, sidearm. A stretch counts only when it goes within 60 degrees of ahead across the ground
+//     (AHEAD_COS) AND ahead is at least FWD_SHARE (half) of its whole speed (within 60 degrees of level): an underhand toss may leave rising, a sidearm
+//     frisbee across the body counts, a mostly vertical LIFT (or a drop, or a pull back) is no throw at all -- the reading is
+//     0 and the thing stays in the hand (a grenade cooks; one already cooking drops from the hand). There is no
+//     any-direction fallback any more (it threw a lifted hand's thing upward).
 //   * Released on a tic whose pose is late: the reading waits at most LATE_WAIT (1) tic for the pose (WOSB_GN_ThrowRelease).
 //   * A SNAP TURN IS NOT A THROW (owner 2026-12-08: "the shieldsaw flies out during snap turn"). The hand is measured
 //     against the body's yaw of the tic it is read on, while its pose can come from a frame before the turn: a 45 degree
@@ -55,6 +63,8 @@
 //   * the speed is always the player's; the search is local (the blockmap round the hand, CONE_RANGE), never the whole map.
 // PER OBJECT, only where the physics differ: falling things FALL_GRAVITY (0.35 of Doom's), steepest FALL_MAX_UP (40
 //   degrees), no added lift; flying weapons no gravity and a least flight speed (DISC_MIN, SABER_MIN map units a tic).
+// RSQ ShieldSaw's hold-and-release (2026-12-14) throws from RELEASE_MPS (1.5 m/s): a grip let go is deliberate, so it
+//   needs less margin than a trigger's MIN_MPS. Every other trigger keeps MIN_MPS.
 // RIG: with the throw rig's probe loaded (tools/throwrig, its cvar tpr_on), Log prints one RSQTHROW line a throw.
 class WOSB_GN_Throw play
 {
@@ -87,6 +97,10 @@ class WOSB_GN_Throw play
 	const DISC_MIN = 12.0;		// the ShieldSaw disc flies at least this fast (map units a tic)
 	const SABER_MIN = 14.0;		// the saber too
 	const SABER_CAP = 44.0;		// the saber's own top speed (map units a tic, about 45 m/s): the owner's exception
+	const RELEASE_TICS = 4;		// the release velocity: the hand averaged over this many tics before the let-go (Release)
+	const PEAK_LAG = 2;			// ... read also ending this many samples back: a let-go just after the peak reads the swing
+	const FWD_SHARE = 0.5;		// a throw: ahead is at least half the hand's whole speed (within 60 degrees of level: a lift is no throw)
+	const RELEASE_MPS = 1.5;	// RSQ ShieldSaw's grip let-go: slower than this is no throw
 
 	// ---- units: map units a tic <-> real m/s. Across the ground a map unit is 1 / vu metres; up and down the engine's
 	// vertical squash (pixelstretch) makes it ps / vu.
@@ -96,16 +110,33 @@ class WOSB_GN_Throw play
 	clearscope static double Mps(Actor a, Vector3 v) { return (v.x, v.y, v.z * Ps(a)).Length() / Vu() * TICRATE; }
 
 	// ---- THE MEASUREMENT -------------------------------------------------------------------------------------------
-	// The fastest burst of hand h (0 main, 1 off) in the last WINDOW tics. Returns: real m/s, its velocity in the WORLD
-	// (map units a tic, as a thing would fly it), whether it went ahead, and whether this tic's pose was a fresh one.
+	// THE RELEASE VELOCITY of hand h (0 main, 1 off): see THE RELEASE VELOCITY and A THROW GOES AWAY FROM YOU above. Returns:
+	// real m/s (0: no throwing motion), its velocity in the WORLD (map units a tic, as a thing would fly it), whether it went
+	// ahead (true whenever the speed is above 0), and whether this tic's pose was a fresh one.
 	static double, Vector3, bool, bool Read(PlayerPawn pmo, int h)
 	{
 		let s = WOSB_GN_ThrowSampler.Get();
 		if (!s || !pmo || !pmo.player) return 0, (0, 0, 0), false, false;
 		s.Look(pmo);
 		double m; Vector3 v; bool ahead, fresh;
-		[m, v, ahead, fresh] = s.Burst(pmo, h);
+		[m, v, ahead, fresh] = s.Release(pmo, h);
 		return m, v, ahead, fresh;
+	}
+
+	// a grip let-go's reading: the same release velocity as Read (kept by name for the callers that ask for it)
+	static double, Vector3, bool, bool ReadRelease(PlayerPawn pmo, int h)
+	{
+		double m; Vector3 v; bool ahead, fresh;
+		[m, v, ahead, fresh] = Read(pmo, h);
+		return m, v, ahead, fresh;
+	}
+
+	// a velocity in the body's frame (ahead, left, up; real scale) that throws: within 60 degrees of ahead across the
+	// ground, and ahead at least FWD_SHARE of the whole (A THROW GOES AWAY FROM YOU)
+	clearscope static bool Throwing(Vector3 b)
+	{
+		double fl = b.xy.Length(), l = b.Length();
+		return fl > 0.000001 && b.x >= AHEAD_COS * fl && b.x >= FWD_SHARE * l;
 	}
 
 	// the speed only (m/s), for a mod that asks "is this hand throwing now?" without a release (the disc's flick)
@@ -574,7 +605,71 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 		return m, v;
 	}
 
-	// preferAhead: the fastest burst that went ahead, else the fastest of all; otherwise the fastest of all.
+	// THE RELEASE VELOCITY (header): the fastest throwing 4-tic average among those ending on the newest sample and the
+	// PEAK_LAG before it, each held to the window's fastest burst (Scan: a late pose cannot stretch an average)
+	double, Vector3, bool, bool Release(PlayerPawn mo, int h)
+	{
+		int i = mo.PlayerNumber();
+		if (i < 0 || i >= MAXPLAYERS || h < 0 || h > 1) return 0, (0, 0, 0), false, false;
+		int hi = i * 2 + h;
+		bool fresh = st[hi * N + head[hi]] == mo.Level.maptime + 1;
+		double pk; Vector3 pv; bool pa, pf;
+		[pk, pv, pa, pf] = Scan(mo, h, false);
+		double best = 0;
+		Vector3 bv = (0, 0, 0);
+		for (int j = 0; j <= WOSB_GN_Throw.PEAK_LAG; j++)
+		{
+			double m; Vector3 v; bool ok;
+			[m, v, ok] = Avg(mo, h, j, WOSB_GN_Throw.RELEASE_TICS);
+			if (!ok) break;
+			if (m > pk) { if (m > 0) v = v * (pk / m); m = pk; }
+			if (m > best && WOSB_GN_Throw.Throwing(v)) { best = m; bv = v; }
+		}
+		double c = cos(mo.angle), s = sin(mo.angle);
+		Vector3 w = (bv.x * c - bv.y * s, bv.x * s + bv.y * c, bv.z / WOSB_GN_Throw.Ps(mo));
+		return best, w, best > 0, fresh;
+	}
+
+	// hand h's motion over at most `tics` tics ending on the sample j back from the newest (which must be no older than
+	// `tics`): real m/s and its velocity in the body's frame (ahead, left, up; real scale, map units a tic). The travel
+	// allowance is a burst's (the late one when a tic in between had no pose). ok false: no such stretch of BURST tics.
+	double, Vector3, bool Avg(PlayerPawn mo, int h, int j, int tics)
+	{
+		int i = mo.PlayerNumber();
+		int hi = i * 2 + h, base = hi * N;
+		int now = mo.Level.maptime + 1;
+		if (j < 0 || j >= N - 1) return 0, (0, 0, 0), false;
+		int kb = (head[hi] - j + N) % N, tb = st[base + kb];
+		if (tb <= 0 || now - tb > tics) return 0, (0, 0, 0), false;
+		if (j > 0 && st[base + (head[hi] - j + 1 + N) % N] <= tb) return 0, (0, 0, 0), false;	// not in order: history restarted
+		int ka = -1, ta = 0, prev = tb;
+		bool gap = false;
+		for (int na = j + 1; na < N; na++)
+		{
+			int k = (head[hi] - na + N) % N;
+			int t = st[base + k];
+			if (t <= 0 || t >= prev || tb - t > tics) break;
+			if (prev - t > 1) gap = true;
+			ka = k; ta = t; prev = t;
+		}
+		if (ka < 0 || tb - ta < WOSB_GN_Throw.BURST) return 0, (0, 0, 0), false;
+		Vector3 dsp = ((sx[base + kb] - sx[base + ka]), (sy[base + kb] - sy[base + ka]), (sz[base + kb] - sz[base + ka]));
+		Vector3 ma = (mx[base + ka], my[base + ka], mz[base + ka]), mb = (mx[base + kb], my[base + kb], mz[base + kb]);
+		double allow = max(ma.Length(), mb.Length()) * (gap ? WOSB_GN_Throw.TRAVEL_SLACK_LATE : WOSB_GN_Throw.TRAVEL_SLACK);
+		Vector3 mv = ma + mb;
+		double ml = mv.Length();
+		if (allow > 0.000001 && ml > 0.000001)
+		{
+			Vector3 u = mv / ml;
+			double along = dsp dot u;
+			double kept = along > 0 ? max(0.0, along - allow) : min(0.0, along + allow);
+			dsp += (kept - along) * u;
+		}
+		Vector3 v = dsp / (tb - ta);
+		return v.Length() / WOSB_GN_Throw.Vu() * TICRATE, v, true;
+	}
+
+	// preferAhead: the fastest burst that throws (Throwing), else nothing (2026-12-14); otherwise the fastest of all.
 	// A BURST FROM A POSE THAT MAY HAVE COME LATE IS HELD TO ITS NEIGHBOURS (the rig, 2026-12-07: ShieldSaw at 30 frames a
 	// second with the late copy read a 4.0 m/s swing as 5.44). A late pose right after a tic with no frame cannot be told
 	// from a fresh one: it looks new, but it may be a tic older than its tic says, so a burst that starts on it can read 3
@@ -624,7 +719,7 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 				Vector3 v = dsp / dt;
 				double fl = v.xy.Length();
 				bm.Push(v.Length() / vu * TICRATE); bx.Push(v.x); by.Push(v.y); bz.Push(v.z);
-				ba.Push(fl > 0.000001 && v.x >= WOSB_GN_Throw.AHEAD_COS * fl);
+				ba.Push(WOSB_GN_Throw.Throwing(v));
 				bg.Push(gap);
 				break;
 			}
@@ -650,7 +745,8 @@ class WOSB_GN_ThrowSampler : StaticEventHandler
 			if (m > bestM && ba[k]) { bestM = m; best = v; }
 		}
 		bool ahead = bestM > 0 && (preferAhead || bestM >= anyM);
-		if (!preferAhead || bestM <= 0) { bestM = anyM; best = any; }
+		// (2026-12-14: no any-direction fallback for a throw -- A THROW GOES AWAY FROM YOU; FastestAny still reads any way)
+		if (!preferAhead) { bestM = anyM; best = any; }
 		// back into the world: the body's yaw now, and the vertical squash put back for a map velocity
 		double c = cos(mo.angle), s = sin(mo.angle);
 		Vector3 w = (best.x * c - best.y * s, best.x * s + best.y * c, best.z / WOSB_GN_Throw.Ps(mo));

@@ -36,8 +36,9 @@
 // as in Marine. The panel steps back behind the copy (it is solid),
 // so the rings stay where Marine has them. Without an answer from the Rig (it is off, or out of VR) the web is Marine.
 //
-// THE SHIELDSAW'S SHOULDER (owner 10:31; 2026-11-27: "SAW CAN BE SELECTED VIA WHEEL BUT ONLY GOES TO OFFHAND. CAN BE
-// ASSIGNED BUT ONLY TO OFFHAND SHOULDER."): the ShieldSaw's own card opens the web like a gun's, but only the off shoulder
+// THE SHIELDSAW TAKES NO HOLSTER (owner 2026-12-14): its card opens no web (webAlt: a dull tick), and the Rig never names
+// a ring as the ShieldSaw's. Before that (owner 10:31; 2026-11-27: "SAW CAN BE SELECTED VIA WHEEL BUT ONLY GOES TO
+// OFFHAND. CAN BE ASSIGNED BUT ONLY TO OFFHAND SHOULDER."): the ShieldSaw's own card opens the web like a gun's, but only the off shoulder
 // ring takes it (the Rig says which, "rig.lockable" asked for "SSQ_ShieldSaw"); every other ring gives the dull tick.
 // Assigned there (mounted), the Rig answers that the holster is the ShieldSaw's ("rig.claim"): that ring shows the
 // ShieldSaw's own card art (the Wheel's WRISSAW, as its card) and no gun can be assigned there (a dull tick). Clear on
@@ -338,6 +339,14 @@ extend class wr_Rig
 		webResetFold();
 		if (h == 0)
 		{
+			// THE SHIELDSAW TAKES NO HOLSTER (owner 2026-12-14: "the ShieldSaw must NOT occupy a Tactical Rig holster slot;
+			// the quick equip/put-away button is enough"): its card opens no assignment screen, a dull tick
+			if (isShieldSaw(c))
+			{
+				webTick(0, true);
+				if (dbg) Console.Printf("RSQ Wheel web: main-hand alt-fire on %s: the ShieldSaw takes no holster, a dull tick", c.GetClassName());
+				return;
+			}
 			if (!webSvc())
 			{
 				webTick(0, true);

@@ -330,6 +330,7 @@ class RSQDG_Hold : EventHandler
 	//
 	// THE RELEASE DECIDES, by the same rule the launch uses: open your hand while
 	// it is moving and the object is thrown; open it at rest and it simply drops.
+	// A BARREL ONLY (2026-12-14, Throwable): anything else is always set down.
 	// One act, two meanings, and which one you got is decided by whether your arm
 	// was doing anything. `canThrow` false is a set-down whatever the arm did --
 	// the path for a hold that broke.
@@ -337,6 +338,11 @@ class RSQDG_Hold : EventHandler
 	{
 		Actor a = held[hand];
 		if (!a) return;
+		// ONLY A BARREL IS THROWN (owner 2026-12-14: "why would i want to throw anything i pull towards me? ... i would only
+		// throw a barrel"). Anything else carried -- ammo, a gun, health, armor, a key, a powerup, a flare, a corpse -- is
+		// SET DOWN where the hand lets go, with no speed of its own, whatever the arm did (the hold-broke path): a pickup is
+		// then collected or lies there, never launched. A barrel (Throwable) throws exactly as before.
+		if (!Throwable(a)) canThrow = false;
 
 		// ONE STANDARD THROW (owner 2026-12-07). A let-go on a tic whose pose came late waits one tic for it (lateAt).
 		if (canThrow && p.mo && lateAt[hand] == 0 && !RSQDGT_Throw.Fresh(p.mo, hand)) { lateAt[hand] = level.maptime; return; }
@@ -398,7 +404,7 @@ class RSQDG_Hold : EventHandler
 		// PAINTED BY RSQ MELEE'S TRIGGER (ONE STANDARD THROW: a painted release throws with the arm at 1 m/s or more toward
 		// the mark): a let-go too slow for a throw is still offered to Melee, for its painted monster only ("toward": Melee
 		// checks the arm's way against the mark), along the arm at the standard's speed
-		bool meleePaint = !thrown && !meleeOwns && canThrow && p.mo && ms >= RSQDGT_Throw.MARK_MPS;
+		bool meleePaint = !thrown && !meleeOwns && canThrow && p.mo && Throwable(a) && ms >= RSQDGT_Throw.MARK_MPS;
 		if (meleePaint)
 		{
 			line = RSQDGT_Throw.Line(p.mo, hand, hv);
@@ -472,6 +478,14 @@ class RSQDG_Hold : EventHandler
 
 		let feel = RSQDG_Feel.Get();
 		if (feel) feel.OnRelease(hand, a, thrown);
+	}
+
+	// A THING A HAND MAY THROW (owner 2026-12-14: "i would only throw a barrel"): a barrel, by its MASSDEF row's `impact
+	// explode` (RSQDG_Mass.FLIGHT_EXPLODE: ExplosiveBarrel, BurningBarrel and what inherits them), the same mark the Barrel
+	// Lock-On's IsBarrel reads (without its health and shootable test, so a barrel throws exactly as it always did).
+	static bool Throwable(Actor a)
+	{
+		return a && !a.bISMONSTER && (RSQDG_Mass.Flags(a) & RSQDG_Mass.FLIGHT_EXPLODE);
 	}
 
 	// 2026-11-27 (owner: "i feel like melee should have throwing barrels"; before it, "can triggers do targeting for
@@ -559,6 +573,8 @@ class RSQDG_Hold : EventHandler
 	void LetGoPalm(int hand, PlayerInfo p)
 	{
 		if ((hand != 0 && hand != 1) || !held[hand]) return;
+		// not a barrel: no throw to wait for, it is set down now (Throwable, owner 2026-12-14)
+		if (!Throwable(held[hand])) { Release(hand, p, false); return; }
 		let aim = RSQDG_Aim.Get();
 		if (!p || !p.mo || !aim || !aim.PoseGood() || frozen[hand]) { Release(hand, p); return; }
 		double nowMps = RSQDG_Reach.Metres(aim.StepWorld(hand)) * TICRATE;

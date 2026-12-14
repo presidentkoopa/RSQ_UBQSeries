@@ -8,10 +8,11 @@
 //   order: the Tactical Rig moves a gun between hands -- holster with one, draw with the other.)
 //   WALK-UP GRAB the grip with the palm within rsqdg_near_m of a thing takes it straight into the
 //                hand: a pickup is used (as a caught pull is, rsqdg_catch_takes), a barrel or corpse
-//                is carried until the grip is let go (moving: thrown). A hand on a door face is RSQ Melee's door
+//                is carried until the grip is let go (a barrel moving: thrown; anything else: set down). A hand on a door face is RSQ Melee's door
 //                lift's (moved there 2026-12-12; asked by name, MeleeDoor): we leave that press alone.
 //   GRIP TAKES A CARRY (owner 11-07) the grip squeezed while the hand carries a thing the palm caught makes
-//                it the grip's, as a walk-up grab: held until the grip is let go (moving: thrown).
+//                it the grip's, as a walk-up grab: held until the grip is let go (a barrel moving: thrown; only a barrel is ever
+//                thrown, owner 2026-12-14, hold.zs Throwable: anything else is set down).
 //   (HEADLOCK, the off hand's grip on a living monster, moved to RSQ Melee on 2026-11-01: its headlock.zs.
 //                ONE MOD DECIDES each off-grip press: Melee takes it when a holdable monster is nearer the palm
 //                than anything this grab would take and this hand is not already ours. We ask Melee
@@ -113,7 +114,7 @@ class RSQDG_Near : EventHandler
 	// is read only on its press, so a grip squeezed during the pull -- with nothing yet to take, so not ours, and left
 	// to the engine -- never took the barrel that then landed in that hand. Now a grip still held while the hand carries
 	// a thing the grip does not own presses for us: the grip owns it from here, exactly as a walk-up grab, and letting the
-	// grip go throws it or sets it down. The engine saw that press, so it sees the let-go too (lateEat).
+	// grip go throws it (a barrel) or sets it down. The engine saw that press, so it sees the let-go too (lateEat).
 	override void UiTick()
 	{
 		for (int h = 0; h < 2; h++)
@@ -286,6 +287,13 @@ class RSQDG_Near : EventHandler
 			// TWO-HANDING (reach.zs TwoHanding): the off grip is steadying the gun, not reaching for
 			// what is next to it. A grip already held, or a hand already carrying, keeps what it has.
 			if (two && !gripDown[k] && (!hold || !hold.HandIsFull(h))) continue;
+			// THE OFF GRIP HOLDS RSQ SHIELDSAW'S SAW (2026-12-14: hold the grip, let go mid-swing to throw): with the saw in
+			// the off hand a squeeze there is the saw's, never a walk-up grab (by class name: no link to ShieldSaw)
+			if (h == 1 && !gripDown[k] && (!hold || !hold.HandIsFull(h)) && p.OffhandWeapon)
+			{
+				String own = p.OffhandWeapon.GetClassName();
+				if (own.MakeLower().IndexOf("ssq_") == 0) continue;
+			}
 			// a press RSQ Melee's Headlock takes is not ours (one mod decides; see the header)
 			// a pulled carry the palm caught: the grip takes it over (owner 11-07)
 			ready[h] = gripDown[k]
@@ -331,7 +339,7 @@ class RSQDG_Near : EventHandler
 		if (pmo.health <= 0) return;
 		// A CARRY THE PALM CAUGHT IS TAKEN OVER BY THE GRIP (owner 2026-11-07): squeeze while a pulled thing is in
 		// this hand and the grip owns it, exactly as a walk-up grab: the palm no longer matters (grab.zs skips a
-		// hand we own), and letting the grip go throws it at the hand's speed or, gently, sets it down.
+		// hand we own), and letting the grip go throws a barrel at the hand's speed or, gently or anything else, sets it down.
 		if (hold && hold.HandIsFull(h))
 		{
 			if (!owns[k] && RSQDG_Reach.Flag("rsqdg_debug", p, false))
@@ -375,6 +383,6 @@ class RSQDG_Near : EventHandler
 		}
 	}
 
-	// (The HEADLOCK -- StartCollar, EndCollar, TickCollars, ThrowSwing and the release-on-load -- moved to RSQ
+	// (The HEADLOCK -- StartCollar, EndCollar, TickCollars, the throw and the release-on-load -- moved to RSQ
 	// Melee's headlock.zs on 2026-11-01. The flight of a monster it throws is still ours: throw.zs "headlock.throw".)
 }

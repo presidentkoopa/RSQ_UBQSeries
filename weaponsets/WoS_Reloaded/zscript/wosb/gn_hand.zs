@@ -171,6 +171,7 @@ class WOSB_GN_Handler : EventHandler
 
 	// ---- the console player's hands (local) ----
 	private transient bool ringHeld, grabPrev, trigPrev, faceReady, altPrev, squeezePrev, standNoted;
+	private transient bool upKept;	// a let-go that came while a Wait ran, kept for when it ends (2026-12-14)
 	private transient int faceTic, faceMiss, lastHand, waitUntil;
 	private transient bool waitArmed, waitSpoon;
 	private transient WOSB_GN_ThrowRelease rel;	// a let-go waiting (at most a tic) for its pose (ONE STANDARD THROW)
@@ -795,10 +796,16 @@ class WOSB_GN_Handler : EventHandler
 		bool squeeze = trig || alt;
 		bool squeezeUp = !squeeze && squeezePrev;
 		squeezePrev = squeeze;
+		// A LET-GO INSIDE A WAIT IS KEPT (2026-12-14, audit): the squeeze's last tic was read above, then a Wait (4 tics after
+		// the pin, the teeth, a throw) returned before anything used it, and the let-go was lost: the grenade stayed in the
+		// hand. It is kept until the Wait ends (squeezed again meanwhile: forgotten) and read then.
+		if (squeeze) upKept = false;
+		else if (upKept) squeezeUp = true;
 		// A LET-GO IS READ WHEN ITS POSE HAS COME (ONE STANDARD THROW: on its tic, or the next when that tic's pose was late)
 		if (rel && rel.pending)
 		{
-			if (!rel.Due(pmo)) return;
+			if (!rel.Due(pmo)) { if (squeezeUp) upKept = true; return; }
+			upKept = false;
 			Released(pmo, n, h, Debug(p));
 			return;
 		}
@@ -814,8 +821,9 @@ class WOSB_GN_Handler : EventHandler
 				Console.Printf("RSQGN alt t%d: no cycle (%s)", level.maptime, !cyc ? "Alt Fire Cycles Grenade Types is off" : biting ? "at the mouth: the teeth's squeeze" : "no other kind owned");
 		}
 		if (!grab) ringHeld = false;
-		if (level.maptime < waitUntil && armed[n] == waitArmed && spoon[n] == waitSpoon) return;
+		if (level.maptime < waitUntil && armed[n] == waitArmed && spoon[n] == waitSpoon) { if (squeezeUp) upKept = true; return; }
 		waitUntil = 0;
+		upKept = false;
 
 		Vector3 ring = WOSB_GN_Geo.Pos(pmo, h) + WOSB_GN_Geo.FromHand(pmo, h, (RING_F, RING_L, RING_U));
 		double d = WOSB_GN_Geo.Metres(pmo, WOSB_GN_Geo.Pos(pmo, o) - ring) * 100.0;

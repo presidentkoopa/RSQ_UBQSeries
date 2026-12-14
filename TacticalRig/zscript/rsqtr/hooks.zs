@@ -3,13 +3,12 @@
 // Nothing here links against another mod: a class name looked up at run time is
 // null when that mod is absent, and the hook simply never fires.
 //
-//   RS_ShieldSawQ  2026-11-27 (owner: "we can optionally mount it on the offhand shoulder. when
-//                  doing so, it takes the left shoulder slot ... it does not live anywhere by
-//                  default"): the saw can be ASSIGNED to the off shoulder gun holster from RSQ
-//                  Wheel's holster assignment screen (rig.zs sawMount). Mounted, that holster is
-//                  the saw's (ShieldHolster, "rig.claim"): no gun goes in it, and the off hand's
-//                  grip there draws the saw or puts it back (rig.zs Press, its own "ssq-draw").
-//                  Shoulder for Shield off (rsqtr_yield_shield): no mount.
+//   RS_ShieldSawQ  2026-12-14 (owner: "the ShieldSaw must NOT occupy a Tactical Rig holster slot; the
+//                  quick equip/put-away button is enough"): the saw takes NO holster. SawSlot is -1
+//                  for everyone, so it can never be mounted (it could be assigned to the off shoulder
+//                  from 2026-11-27): ShieldHolster, "rig.claim", "rig.locked" and "rig.lockable" never
+//                  name it, and a mount saved by an older build is dropped on load (rig.zs
+//                  RestoreLoadout). Shoulder for Shield (rsqtr_yield_shield) is read by nothing.
 //
 // Other mods can ask the rig what it holds, through RSQTR_RigService:
 //   GetInt("rig.region", "", hand)          region the hand is in, or -1
@@ -46,8 +45,10 @@ class RSQTR_Hooks play
 	// off shoulder gun holster -- the left shoulder (4) for a right-handed player, the right (5) left-handed, as the
 	// ShieldSaw follows handedness (the engine's vr_control_scheme) -- while RSQ
 	// ShieldSaw is loaded, this player carries the saw, and Shoulder for Shield is on. -1: none. By name only.
+	// 2026-12-14 (owner): the ShieldSaw takes no holster: never a slot (the rest is kept, read by nothing)
 	static int SawSlot(PlayerPawn pmo)
 	{
+		return -1;
 		if (!pmo || !pmo.player) return -1;
 		// SHOULDER TO SHIELDSAW OFF GIVES THE SHOULDER BACK TO THE GUNS (2026-11-16, owner: "Fix it")
 		if (!RSQTR_Rig.Flag("rsqtr_yield_shield", pmo.player, true)) return -1;

@@ -17,5 +17,3 @@ rsqtr/zipclose  rtzpclos
 $alias rsqtr/ciglight rsqtr/ziplight
 rsqtr/inhale    rtinhale
 rsqtr/exhale    rtexhale
-// A thrown gun striking a body: stock Doom's punch (doom2.wad DSPUNCH), no new sound.
-rsqtr/gunhit   dspunch

@@ -248,7 +248,7 @@ class RSQTR_Cig : EventHandler
 		}
 	}
 
-	// Other files: the main hand is at the cigarette pocket and the pocket is live (rig.zs: a press there is no gun throw).
+	// Other files: the main hand is at the cigarette pocket and the pocket is live (rig.zs; it was no gun throw there until guns stopped being thrown, 2026-12-14).
 	static bool AtPocket(PlayerPawn pmo)
 	{
 		let c = Get();
@@ -351,7 +351,7 @@ class RSQTR_Cig : EventHandler
 	static bool InMouthZone(PlayerPawn pmo) { return MouthDist(pmo) < ZoneRadius(pmo); }
 	// The main controller alone against the zone (pulling an unlit cigarette back out of the mouth with the main hand).
 	static bool HandAtMouth(PlayerPawn pmo) { return ZoneDist(pmo, RSQTR_Body.Hand(pmo, 0)) < ZoneRadius(pmo); }
-	// Other files: a main-hand grip here now pulls the unlit cigarette out of the mouth (rig.zs: so it is no gun throw).
+	// Other files: a main-hand grip here now pulls the unlit cigarette out of the mouth (rig.zs; it was no gun throw either until guns stopped being thrown, 2026-12-14).
 	static bool PullAtMouth(PlayerPawn pmo)
 	{
 		let c = Get();

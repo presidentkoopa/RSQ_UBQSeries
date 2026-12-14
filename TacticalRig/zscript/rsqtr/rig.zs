@@ -202,7 +202,6 @@ class RSQTR_Rig : EventHandler
 	private transient int  hoverR[2];          // region each hand is in, -1 none
 	private transient bool pressWas[2];
 	private transient bool useWas;
-	private transient int pressLate[2];       // a throw press whose pose came late: the tic it was pressed (read the tic after)
 	private transient Vector3 rawHand[2];
 
 	transient Actor marker[RSQTR_Region.N];   // read by the mirror (mirror.zs)
@@ -229,11 +228,11 @@ class RSQTR_Rig : EventHandler
 
 	// ---- THE GUN BONSAI VR PATCH'S LEVELS (GBOVR_TREES.md 4.8), asked by name once a second per player ----------------
 	// Without the patch Gb is -1 and every row works as before. With it, Smoker lengthens the smoke's slow motion and makes
-	// you untouchable through it (cig.zs); Chain Smoker adds to the pack; Gun Toss and Boomerang Gun act on a thrown gun.
+	// you untouchable through it (cig.zs); Chain Smoker adds to the pack. (Gun Toss and Boomerang Gun acted on a thrown gun:
+	// read by nothing since gun throwing was removed, 2026-12-14.)
 	// (Owner, 11-03: Ammo Count, Keys to Doors and Cigarettes are menu rows, never unlocks; the cigarette is yours from the
 	// start.)
 	transient int gbTic[MAXPLAYERS], gbSmoker[MAXPLAYERS], gbChain[MAXPLAYERS];
-	transient int gbToss[MAXPLAYERS], gbBoom[MAXPLAYERS];
 	transient bool gbOn;
 	void GbRefresh(int n)
 	{
@@ -243,13 +242,11 @@ class RSQTR_Rig : EventHandler
 		let svc = RSQTR_Lookup.Find("RSQ_MeleeUpgradeService").Next();
 		if (svc && svc.GetInt("loaded") != 1) svc = null;   // its Unlock RSQ Features off (owner 2026-11-22): as without it
 		gbOn = svc != null;
-		gbSmoker[n] = 0; gbChain[n] = 0; gbToss[n] = 0; gbBoom[n] = 0;
+		gbSmoker[n] = 0; gbChain[n] = 0;
 		if (!svc) return;
 		let pmo = players[n].mo;
 		gbSmoker[n] = max(0, svc.GetInt("plevel", "Smoker", 0, 0, pmo));
 		gbChain[n]  = max(0, svc.GetInt("plevel", "ChainSmoker", 0, 0, pmo));
-		gbToss[n]   = max(0, svc.GetInt("plevel", "GunToss", 0, 0, pmo));
-		gbBoom[n]   = max(0, svc.GetInt("plevel", "BoomerangGun", 0, 0, pmo));
 	}
 	// that player's level of a node, -1 without the patch
 	static int Gb(PlayerInfo p, Name what)
@@ -262,8 +259,6 @@ class RSQTR_Rig : EventHandler
 		{
 		case 'Smoker':       return me.gbSmoker[n];
 		case 'ChainSmoker':  return me.gbChain[n];
-		case 'GunToss':      return me.gbToss[n];
-		case 'BoomerangGun': return me.gbBoom[n];
 		}
 		return -1;
 	}
@@ -883,9 +878,6 @@ class RSQTR_Rig : EventHandler
 		if (e.Name == "rsqtr_holster") { String gw = RSQTR_Ghost.Snap(self, n); bool gg = HoldsGun(pmo); Holster(pmo, e.Args[0]); RSQTR_Ghost.ByHand(self, pmo, gw, gg, 0); }
 		else if (e.Name == "rsqtr_draw") Draw(pmo, e.Args[0], e.Args[1]);
 		else if (e.Name == "rsqtr_nade") Nade(pmo, e.Args[0] & 1);     // (the hand that gripped, 2026-12-14: the off hand takes its own)
-		else if (e.Name == "rsqtr_throwat") throwAt[n] = (e.Args[0], e.Args[1], e.Args[2]) / 8.0;
-		else if (e.Name == "rsqtr_throwv") throwVel[n] = (e.Args[0], e.Args[1], e.Args[2]) / 100.0;
-		else if (e.Name == "rsqtr_throw") ThrowGun(pmo, e.Args[0] & 1);
 		else if (e.Name == "rsqtr_watchmove") WatchMoveApply(pmo, e.Args[0] & 1);
 	}
 
@@ -1036,8 +1028,8 @@ class RSQTR_Rig : EventHandler
 	// One feel per thing that happens at a holster, the same everywhere: a hand ENTERING a ring one short light pulse; a
 	// STORE one pulse; a DRAW one pulse; a REFUSED press (nothing happens: an assigned holster, an empty one, the other
 	// hand's spot, no grenades left, a lit flare) the ONLY double pulse (RSQTR_Buzzer.Refuse), with Doom's own use-fail
-	// sound ("*usefail"). All on the pressing machine only. (The watch move, cigarette, recenter, throw and Move Holsters
-	// by Hand keep their own buzzes.)
+	// sound ("*usefail"). All on the pressing machine only. (The watch move, cigarette, recenter and Move Holsters by Hand
+	// keep their own buzzes.)
 	const ENTER_AMP = 0.18;
 	const ENTER_TICS = 3;
 	void StoreDrawFeel(PlayerPawn pmo, int h, bool draw)
@@ -1226,7 +1218,7 @@ class RSQTR_Rig : EventHandler
 	//     the gun's own pickup picture appears just above it.
 	//   REFUSE: a gun refused at a holster (Refused): the ring flashes red and the picture of the gun that owns the holster
 	//     (or the ShieldSaw's, on its shoulder) appears above it.
-	//   FREE: a holster freed (its gun thrown, the axes run out): the ring flashes white and the former owner's picture
+	//   FREE: a holster freed (the axes run out): the ring flashes white and the former owner's picture
 	//     appears and fades. (2026-11-27, owner: "Remove the hold": no longer by a hand held there.)
 	//   HOME: a gun sent home to its own holster from another (LockedHome): a streak of light runs from the hand to the home
 	//     holster (StreakTick, particles, STREAK_TICS).
@@ -1786,237 +1778,11 @@ class RSQTR_Rig : EventHandler
 		}
 	}
 
-	// THROW THE GUN AWAY (owner 2026-10-31): grip with the hand swinging fast (the series' 2.2 m/s, ONE STANDARD THROW), outside every
-	// holster, and the gun in that hand leaves it: it flies from the hand with the hand's speed and lands as a pickup
-	// you can take again. The hand is empty after. Its holster (if it had one) forgets it.
-	Vector3 throwAt[MAXPLAYERS], throwVel[MAXPLAYERS];
-	private void ThrowGun(PlayerPawn pmo, int h)
-	{
-		let p = pmo.player;
-		int n = pmo.PlayerNumber();
-		Weapon w = h == 0 ? p.ReadyWeapon : p.OffhandWeapon;
-		if (!w || (h == 0 && !HoldsGun(pmo)) || (h == 1 && !OffHoldsGun(pmo))) return;
-		class<Weapon> wc = w.GetClass();
-		String cls = w.GetClassName();
-		String main = MainOf(cls);      // (2026-11-27: BD22 VR's off-hand copy is filed and assigned as its gun)
-		int home = -1;	// BOOMERANG GUN: the holster it came from, to go back to
-		for (int k = 0; k < RSQTR_Region.N; k++)
-			if (lastPut[n * RSQTR_Region.N + k] ~== main) { home = k; lastPut[n * RSQTR_Region.N + k] = ""; lastPair[n * RSQTR_Region.N + k] = false; }
-		// A THROWN GUN IS GONE (owner 2026-11-27: "if i throw a gun i don't have it anymore"): its holster is freed, unless
-		// Gun Bonsai's Boomerang Gun brings it back (then it keeps its holster and goes home on arrival); and BD22 VR's other
-		// version of it, carried in no hand, goes with it -- left behind it still counted as the gun, so it was never gone
-		bool boomer = Gb(p, 'BoomerangGun') > 0;
-		{
-			Array<String> other;
-			for (let it = pmo.Inv; it; it = it.Inv)
-			{
-				let o = Weapon(it);
-				if (o && o != w && o != p.ReadyWeapon && o != p.OffhandWeapon && MainOf(o.GetClassName()) ~== main) other.Push(o.GetClassName());
-			}
-			for (int i = 0; i < other.Size(); i++) { class<Inventory> oc = other[i]; if (oc) pmo.TakeInventory(oc, 1); }
-			if (!boomer)
-				for (int k = 0; k < RSQTR_Region.N; k++)
-					if (lockCls[n * RSQTR_Region.N + k] ~== main)
-					{
-						lockCls[n * RSQTR_Region.N + k] = "";
-						ShowRule(pmo, k, RULE_FREE, main);
-						if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_THROWN t%d: %s thrown: %s is free", level.maptime, main, RSQTR_Region.NAMES[k]);
-					}
-		}
-		// the hand goes empty first, so the engine is not left holding a gun that is gone
-		if (h == 0) { let empty = EmptyHand(pmo); if (empty && empty != w) p.PendingWeapon = empty; }
-		else EmptyOff(pmo);
-		Inventory thrown = pmo.DropInventory(w, 1);
-		if (FlagC("rsqtr_debug_throw", p, false)) Console.Printf("T_THROWN t%d %s", level.maptime, cls);
-		if (!thrown)
-		{
-			// a pack that will not let it drop: the same gun as a pickup that gives no ammo, the hand's copy taken
-			let g = Weapon(Actor.Spawn(wc, throwAt[n], NO_REPLACE));
-			if (g) { g.AmmoGive1 = 0; g.AmmoGive2 = 0; g.bDROPPED = true; }
-			thrown = g;
-			if (p.ReadyWeapon == w) p.ReadyWeapon = null;
-			if (p.OffhandWeapon == w) { p.SetPsprite(PSP_OFFHANDWEAPON, null); p.OffhandWeapon = null; }
-			pmo.TakeInventory(wc, 1);
-		}
-		if (thrown)
-		{
-			thrown.SetOrigin(throwAt[n], false);
-			thrown.vel = throwVel[n];
-			thrown.Gravity = RSQTR_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's (DropThrown puts it back)
-			thrown.angle = atan2(throwVel[n].y, throwVel[n].x);
-			ArmThrown(thrown, n, home);
-		}
-		pmo.A_StartSound("rsqtr/radial", CHAN_AUTO, 0, 0.9);
-		if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG threw %s t%d from (%.0f %.0f %.0f) at %.1f a tic -> %s", cls, level.maptime, throwAt[n].x, throwAt[n].y, throwAt[n].z, throwVel[n].Length(), thrown ? thrown.GetClassName() : 'nothing');
-	}
-
-	// ---- A THROWN GUN HITS (owner's pick 16, 2026-10-31) -----------------------------------------------------
-	// A dropped gun is a pickup: not solid, not a missile, and not our class, so the engine's own impact callback
-	// (+SKULLFLY -> Slam, Quest teardown surveys/06_GRAB_INTERACTION.md 4.4) cannot be put on it. So the rig watches
-	// it instead, in the sim on every machine: each tic, the path it flew last tic (WorldTick runs before the
-	// thinkers move it) is tested against the bodies near it; the first live one it passes through is hit, once.
-	// THE HIT, 06_GRAB 4.4's form: damage = speed^2 (units a tic) x weight x 0.2 x rsqtr_throw_damage, 1..60.
-	// THE WEIGHT IS MEASURED OFF THE GUN: the area of its own pickup sprite as it lies, against Doom's shotgun
-	// pickup (SHOTA0, 63 x 12 = 756 px): a pistol is about a quarter, a BFG two and a half (clamped 0.25..3).
-	// THE STAGGER, 01_MELEE.md 4.7: the plain pain state forced (not Pain.Melee, which Brutal Doom turns into its
-	// stealth-kill cutscene on an unaware monster), 3 tics frozen, a shove along the throw by weight and the
-	// victim's mass. The gun drops off it (06_GRAB 4.4: the velocity x -0.2).
-	Array<Actor>  thrownGun;
-	Array<int>    thrownBy, thrownUntil, thrownFrom;
-	Array<double> thrownW, thrownPX, thrownPY, thrownPZ;
-
-	const GUN_KG = 3.0;	// a gun's weight for the speed rule (31/33 of the hand's x 3: about a shotgun)
-	static double GunWeight(Actor g)
-	{
-		if (!g || !g.curstate) return 1.0;
-		let tex = g.curstate.GetSpriteTexture(0);
-		if (!tex.IsValid()) return 1.0;
-		Vector2 sz = TexMan.GetScaledSize(tex);
-		double area = sz.x * abs(g.Scale.X) * sz.y * abs(g.Scale.Y);
-		return area > 0 ? clamp(area / 756.0, 0.25, 3.0) : 1.0;
-	}
-
-	// public for a probe (as RSQ Melee's Deliver is): a gun that is flying, armed to hit as a thrown one
-	void ArmThrown(Actor g, int n, int home = -1)
-	{
-		if (!FlagC("rsqtr_throw_hurt", players[n], true)) return;
-		if (thrownGun.Size() >= 16) DropThrown(0);
-		double w = GunWeight(g);
-		thrownGun.Push(g); thrownBy.Push(n); thrownUntil.Push(level.maptime + 70); thrownW.Push(w); thrownFrom.Push(home);
-		thrownPX.Push(g.pos.x); thrownPY.Push(g.pos.y); thrownPZ.Push(g.pos.z);
-		if (FlagC("rsqtr_debug_throw", players[n], false)) Console.Printf("T_ARMED t%d %s weight %.2f (sprite) speed %.1f a tic", level.maptime, g.GetClassName(), w, g.vel.Length());
-	}
-
-	private void DropThrown(int k)
-	{
-		if (thrownGun[k]) thrownGun[k].Gravity = thrownGun[k].Default.Gravity;	// its own fall again, lying where it landed
-		thrownGun.Delete(k); thrownBy.Delete(k); thrownUntil.Delete(k); thrownW.Delete(k); thrownPX.Delete(k); thrownPY.Delete(k); thrownPZ.Delete(k);
-		if (k < thrownFrom.Size()) thrownFrom.Delete(k);
-	}
-
-	private void ThrownTick()
-	{
-		for (int k = thrownGun.Size() - 1; k >= 0; k--)
-		{
-			let g = Inventory(thrownGun[k]);
-			int n = thrownBy[k];
-			Vector3 from = (thrownPX[k], thrownPY[k], thrownPZ[k]);
-			if (!g || g.Owner || level.maptime > thrownUntil[k] || !playeringame[n]) { DropThrown(k); continue; }
-			Vector3 to = g.pos;
-			thrownPX[k] = to.x; thrownPY[k] = to.y; thrownPZ[k] = to.z;
-			Vector3 d = to - from;
-			double spd = d.Length();
-			if (spd < 2.0) { if (g.vel.Length() < 2.0) DropThrown(k); continue; }   // landed: a gun on the floor hurts nobody
-			let thrower = players[n].mo;
-			Vector3 mid = from + d * 0.5;
-			let it = BlockThingsIterator.CreateFromPos(mid.x, mid.y, mid.z, 0, spd * 0.5 + 64, false);
-			Actor hit = null; double hitAt = 2.0;
-			while (it.Next())
-			{
-				let t = it.thing;
-				if (!t || t == g || t == thrower || !t.bShootable || t.health <= 0 || t.bMissile) continue;
-				if (t.player && !deathmatch) continue;
-				// 2026-12-12 code read: no friendly test, so a thrown gun passing an ally (an MBF friendly marine, another mod's
-				// summoned helper) hurt, froze and pushed it, and Boomerang Gun flew back from it. The series' foe rule (Melee
-				// IsFoe) skips friendlies; shootable things that are not monsters (barrels) are still hit.
-				if (t.bFriendly && !t.player) continue;
-				// the closest point of the flight to the body's axis, across the ground
-				Vector2 a = t.pos.xy - from.xy;
-				double dd = d.xy dot d.xy;
-				double f = dd > 0 ? clamp((a dot d.xy) / dd, 0.0, 1.0) : 0.0;
-				Vector3 q = from + d * f;
-				if ((q.xy - t.pos.xy).Length() > t.radius + 6) continue;
-				if (q.z < t.pos.z - 4 || q.z > t.pos.z + t.height + 4) continue;
-				if (f < hitAt) { hitAt = f; hit = t; }
-			}
-			if (!hit) continue;
-			double w = thrownW[k];
-			// GUN TOSS (Gun Bonsai VR): the hit x1.5, 2.0, 2.5 and a stagger 10 tics a level longer
-			int toss = max(Gb(players[n], 'GunToss'), 0);
-			double tk = toss >= 3 ? 2.5 : toss == 2 ? 2.0 : toss == 1 ? 1.5 : 1.0;
-			int dmg = int(clamp(spd * spd * w * 0.2 * NumC("rsqtr_throw_damage", players[n], 1.0) * tk, 1, 60 * tk));
-			int hp = hit.health;
-			hit.DamageMobj(g, thrower, dmg, 'Melee');
-			if (toss > 0 && hit) { let sc = RSQTR_Lookup.Find("RS_ScoreService").Next(); if (sc) sc.GetInt("touch", "gun.toss", n, 0, hit); }
-			if (hit && hit.health > 0)
-			{
-				hit.TriggerPainChance('None', true);
-				hit.freezetics = max(hit.freezetics, 3 + 10 * toss);
-				double mk = clamp(100.0 / max(hit.Mass, 1.0), 0.05, 2.0);
-				if (!hit.bDontThrust && hit.Mass < 0x7FFFFFFF) hit.Thrust(clamp(spd * w * 0.5, 1.0, 10.0) * mk, atan2(d.y, d.x));
-			}
-			if (FlagC("rsqtr_debug_throw", players[n], false))
-				Console.Printf("T_HIT t%d %s hit %s at %.1f a tic, weight %.2f: dmg %d (hp %d -> %d)", level.maptime, g.GetClassName(), hit ? hit.GetClassName() : 'gone', spd, w, dmg, hp, hit ? hit.health : 0);
-			g.A_StartSound("rsqtr/gunhit", CHAN_AUTO, 0, 0.8);
-			// BOOMERANG GUN (Gun Bonsai VR): it flies back -- to the holster it came from (2: to your hand)
-			int boom = max(Gb(players[n], 'BoomerangGun'), 0);
-			if (boom > 0 && thrower) StartReturn(g, n, k < thrownFrom.Size() ? thrownFrom[k] : -1, boom);
-			else g.vel *= -0.2;
-			DropThrown(k);
-		}
-	}
-
-	// ---- BOOMERANG GUN (Gun Bonsai VR, GBOVR_TREES.md 4.8): the way back ---------------------------------------------
-	// The gun that hit flies back to its thrower (steered at his chest, no gravity, two seconds at most); arrived, it is
-	// taken back: into the holster it came from or the first empty gun holster (level 1), or into the main hand (level 2).
-	Array<Actor> retGun;
-	Array<int>   retBy, retFrom, retLv, retUntil;
-	private void StartReturn(Actor g, int n, int home, int lv)
-	{
-		if (!g) return;
-		g.bNoGravity = true;
-		retGun.Push(g); retBy.Push(n); retFrom.Push(home); retLv.Push(lv); retUntil.Push(level.maptime + 70);
-		if (FlagC("rsqtr_debug_throw", players[n], false)) Console.Printf("T_BOOMERANG t%d %s comes back (level %d, from holster %d)", level.maptime, g.GetClassName(), lv, home);
-	}
-	private void ReturnTick()
-	{
-		for (int k = retGun.Size() - 1; k >= 0; k--)
-		{
-			let g = Inventory(retGun[k]);
-			int n = retBy[k];
-			let pmo = playeringame[n] ? players[n].mo : null;
-			if (!g || !pmo || pmo.health <= 0) { if (g) g.bNoGravity = false; DropReturn(k); continue; }
-			Vector3 to = pmo.pos + (0, 0, pmo.height * 0.6);
-			Vector3 d = to - g.pos;
-			if (g.Owner || d.Length() < 40 || level.maptime > retUntil[k]) { Arrive(g, pmo, n, retFrom[k], retLv[k]); DropReturn(k); continue; }
-			g.vel = d.Unit() * min(18.0, d.Length() * 0.4 + 6.0);
-		}
-	}
-	private void DropReturn(int k) { retGun.Delete(k); retBy.Delete(k); retFrom.Delete(k); retLv.Delete(k); retUntil.Delete(k); }
-	private void Arrive(Inventory g, PlayerPawn pmo, int n, int home, int lv)
-	{
-		let p = pmo.player;
-		String cls = g.GetClassName();
-		class<Weapon> wc = cls;
-		if (!g.Owner) { g.bNoGravity = false; if (!g.CallTryPickup(pmo)) return; }
-		let w = wc ? Weapon(pmo.FindInventory(wc)) : null;
-		if (!w) return;
-		if (lv >= 2) p.PendingWeapon = w;
-		else
-		{
-			if (p.PendingWeapon == w) p.PendingWeapon = WP_NOCHANGE;	// a pickup may want to switch to it: it goes to the holster
-			// THE HOLSTER IT CAME FROM (C1, 11-16). A draw clears lastPut, so the "home" read at the throw was always -1 and
-			// the gun went to the first empty gun holster: one assigned to another gun, or the ShieldSaw's shoulder. Now, in
-			// order: the holster the gun is ASSIGNED to (LockedTo); the one it was still filed in at the throw (home); and
-			// only then the first empty gun holster it may enter (MayEnter: unassigned, or its own). Never the ShieldSaw's
-			// shoulder while the ShieldSaw claims it (ShieldHolster). None free: it stays in the inventory, unholstered.
-			int r = -1, shield = RSQTR_Hooks.ShieldHolster(pmo);
-			int mine = LockedTo(n, cls);
-			if (mine >= 0 && IsGunRegion(mine) && mine != shield && Content(pmo, mine) == "") r = mine;
-			if (r < 0 && home >= 0 && IsGunRegion(home) && home != shield && Content(pmo, home) == "" && MayEnter(pmo, cls, home)) r = home;
-			for (int k = 0; r < 0 && k < RSQTR_Region.N; k++)
-				if (IsGunRegion(k) && k != shield && Content(pmo, k) == "" && MayEnter(pmo, cls, k)) r = k;
-			if (r >= 0) lastPut[n * RSQTR_Region.N + r] = cls;
-			if (FlagC("rsqtr_debug_throw", p, false))
-				Console.Printf("T_BOOMERANG_HOME t%d %s: assigned %s, filed at the throw %s, ShieldSaw shoulder %s -> %s", level.maptime, cls,
-					mine >= 0 ? RSQTR_Region.NAMES[mine] : "none", home >= 0 ? RSQTR_Region.NAMES[home] : "none",
-					shield >= 0 ? RSQTR_Region.NAMES[shield] : "none", r >= 0 ? RSQTR_Region.NAMES[r] : "no free holster (kept unholstered)");
-		}
-		let sc = RSQTR_Lookup.Find("RS_ScoreService").Next();
-		if (sc) sc.GetInt("touch", "boomerang.gun", n, 0, pmo);
-		pmo.A_StartSound("rsqtr/radial", CHAN_AUTO, 0, 0.7);
-		if (FlagC("rsqtr_debug_throw", p, false)) Console.Printf("T_BOOMERANG t%d %s back %s", level.maptime, cls, lv >= 2 ? "in the hand" : "in a holster");
-	}
+	// GUN THROWING IS REMOVED (owner 2026-12-14: "Guns are never thrown"; throws work as Half-Life: Alyx, by a release, and a
+	// gun is never one). The grip or Use (A) press outside every holster that threw the gun in that hand (Throw Guns,
+	// rsqtr_throw; Throw With Use, rsqtr_throw_use; since 2026-10-31), the thrown gun's hit (Thrown Guns Hurt, Thrown Gun
+	// Damage) and Gun Bonsai VR's Gun Toss and Boomerang Gun that acted on it went with it. That press now does what it
+	// always did when no throw was read: nothing of the rig's (the gun's own grip, or the engine's Use).
 
 	// The gun in gun holster r for player n: what was put there, while you still own it. A whip filed in a gun holster
 	// before the whip holster existed (or while it was off) is not there while the whip holster is on: it is home.
@@ -2858,9 +2624,7 @@ class RSQTR_Rig : EventHandler
 	override void WorldTick()
 	{
 		for (int gn = 0; gn < MAXPLAYERS; gn++) GbRefresh(gn);
-		ThrownTick();
 		AxeTick();
-		ReturnTick();
 		TickPairs();
 		NadeOffTick();      // (2026-12-14: the off hand's grenade)
 		ReconcileTick();
@@ -2994,40 +2758,9 @@ class RSQTR_Rig : EventHandler
 			bool pressNow = gripNow || (usePress && useDown && h == 0);   // Use (A) is the MAIN hand's alone (owner 2026-11-27 19:20: "a is on mainhand"); the off hand uses its grip
 			bool edge = pressNow && !pressWas[h] && (gripNow || useEdge);
 			if (edge && r >= 0) StrugglePress(p, h);
-			// THROW THE GUN: the grip pressed (not Use) with the hand swinging fast, outside every holster.
-			// ONE STANDARD THROW (owner 2026-12-07): the hand's reading is the series' one (RSQTR_Throw.Read: the fastest 2-tic
-			// burst of the last 8 tics against the body, late poses skipped; it was this file's own 6-sample window across
-			// the ground, read over a fixed 2 tics), and a press on a tic whose pose came late is read the tic after.
-			double handMs; Vector3 handV; bool handAhead, handFresh;
-			[handMs, handV, handAhead, handFresh] = RSQTR_Throw.Read(pmo, h);
+			// (THROW THE GUN, the grip or Use pressed with the hand swinging fast outside every holster, is removed: owner
+			// 2026-12-14, guns are never thrown. That press goes on below as any other.)
 			rawHand[h] = hp;	// (the shoulder grace above reads last tic's: kept here as the old SwingPeak kept it)
-			if (h == 0 && FlagC("rsqtr_debug_throw", p, false)) Console.Printf("T_SWING t%d hand %.1f %.1f %.1f pawn %.1f %.1f peak %.2f grip %d", level.maptime, hp.x, hp.y, hp.z, pmo.Pos.x, pmo.Pos.y, handMs, gripOk && gripDown[n * 2 + h]);
-			// (a main-hand grip at the mouth with an unlit cigarette in it is the cigarette's pull, cig.zs, never a throw; nor is
-			// a main-hand press at the cigarette pocket, which takes one: 4fb3b1ca9's throw on Use threw the gun in the hand
-			// there, rig 11-03, T_THROWN on the same tic as the take)
-			// THE MAIN HAND THROWS ON USE TOO (owner, 11-03: its grip is the gun's own, so the swing-and-grip throw was the off
-			// hand's in practice): a Use press with the same fast swing, outside every holster (rsqtr_throw_use). The off hand
-			// throws on its grip as before. Use while the cigarette is out is the cigarette's (usePress is false then).
-			bool throwPress = (gripNow && !pressWas[h]) || (h == 0 && useEdge && usePress && FlagC("rsqtr_throw_use", p, true));
-			if (pressLate[h] > 0 && level.maptime > pressLate[h]) { throwPress = true; pressLate[h] = 0; }
-			else if (throwPress && !handFresh && pressLate[h] == 0 && FlagC("rsqtr_throw", p, true)) { pressLate[h] = level.maptime; throwPress = false; }
-			if (throwPress && r < 0 && FlagC("rsqtr_throw", p, true) && handMs >= RSQTR_Throw.MIN_MPS
-				&& (h == 0 ? gunIn0 : gunIn1) && !(h == 0 && (RSQTR_Cig.PullAtMouth(pmo) || RSQTR_Cig.AtPocket(pmo))))
-			{
-				// the series' speed rule: the hand x 3 x 31/(30 + GUN_KG), at most 30 m/s, along 70% the arm and 30% where the
-				// hand points, no steeper than 40 degrees, the run on top; a monster within 12 degrees turns its heading
-				// (it was the hand x 1.6 + the run, uncapped)
-				Vector3 line = RSQTR_Throw.Line(pmo, h, handV);
-				Vector3 tv = RSQTR_Throw.LaunchVel(pmo, line, RSQTR_Throw.LeaveMps(handMs, GUN_KG), true);
-				tv = RSQTR_Throw.Bend(pmo, tv, hp, RSQTR_Throw.Cone(pmo, hp, line));
-				RSQTR_Throw.Log(pmo, h, "thrown", handMs, RSQTR_Throw.Mps(pmo, tv - pmo.vel));
-				EventHandler.SendNetworkEvent("rsqtr_throwat", int(hp.x * 8), int(hp.y * 8), int(hp.z * 8));
-				EventHandler.SendNetworkEvent("rsqtr_throwv", int(tv.x * 100), int(tv.y * 100), int(tv.z * 100));
-				EventHandler.SendNetworkEvent("rsqtr_throw", h);
-				RSQTR_Buzzer.Start(pmo, h, 0.5, 4);
-				pressWas[h] = pressNow;
-				continue;
-			}
 			bool release = !pressNow && pressWas[h];
 			pressWas[h] = pressNow;
 
@@ -3469,9 +3202,7 @@ class RSQTR_Rig : EventHandler
 		// with it"): gun throwing goes off, whatever was saved (its rows came back to the menu later, off by default)
 		if (ver && ver.GetInt() < 8)
 		{
-			let th = RSQTR_CvKeep.Find("rsqtr_throw"), tu = RSQTR_CvKeep.Find("rsqtr_throw_use");
-			if (th) th.SetBool(false);
-			if (tu) tu.SetBool(false);
+			// (2026-12-14: gun throwing and its two settings are removed; the step only moves the version on)
 			ver.SetInt(8);
 		}
 		// settings version 9 (owner 2026-11-11 13:54, "Cigarettes: default 15"): Smoke Slow-Mo Time still at its old
@@ -4735,7 +4466,9 @@ class RSQTR_Rig : EventHandler
 				if (lastPut[k] == "") { lastPut[k] = L.put[k]; lastPair[k] = L.pair[k]; }
 				if (lockCls[k] == "") lockCls[k] = L.lock[k];
 			}
-			if (L.saw[n]) sawMount[n] = true;     // (2026-11-27: the ShieldSaw's mount is kept with the holsters)
+			// 2026-12-14 (owner: the ShieldSaw takes no holster): a mount saved by an older build (2026-11-27 to 12-13) is
+			// dropped, never restored; the shoulder is the guns' again
+			sawMount[n] = false; L.saw[n] = false;
 		}
 	}
 

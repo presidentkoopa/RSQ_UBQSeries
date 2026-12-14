@@ -70,9 +70,6 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Squeeze the main grip at the keyring, hold it, and touch the keys to a locked door | The keys are in that hand while the grip is held. The door is used through the game's own lock check: it opens if you have the key | Keys Open Doors: On (default Off); a key carried |
 | Hold the off grip at the keyring, bring the keys within 25 cm of a locked door and press the off hand's fire | The door is used the same way. The off hand's weapon does not fire while it holds the keys | Keys Open Doors: On (default Off) |
 | Holding the keys in the off hand at a locked door, hold the off hand's alt fire and raise the hand 12 cm | The door is used. With RSQ Melee the door lifts with your hand instead | Keys Open Doors: On (default Off) |
-| Press a grip with that hand swinging at 2.2 meters a second or more (the series' one throw: its fastest 2 tics of the last 8), outside every place | The gun in that hand is thrown at 3 times the hand's speed less a little for its weight (at most 30 m/s), along the arm bent a little toward where the hand points, no steeper than 40 degrees, your own movement added, falling at 0.35 of Doom's gravity; a monster you can see within 12 degrees of the throw turns its heading. It lands as a pickup. Its holster is freed, and the hand goes to its fist | Throw Guns: On (default Off); main grip: Secondary Button Mappings Off (engine) |
-| Press Use with the main hand swinging that fast, outside every place | The main hand's gun is thrown the same way | Throw Guns: On and Throw With Use: On (both default Off) |
-| Hit a monster with a thrown gun within 2 seconds of the throw | It is hurt by the gun's size and speed (1 to 60), flinches, freezes for 3 tics and is shoved. The gun drops off it | Throw Guns: On (default Off); Thrown Guns Hurt: On (default) |
 | Put any gun into another gun's full holster | That holster's gun comes to your hand and your gun goes in: the holster is now your gun's, and the other gun has none | Swap At Holster: Take Holster (default To Wheel) |
 | Hold the watch check pose with a hand and press Use | That hand's gun moves to the other hand. A gun in the other hand comes back the other way | Move Gun at Watch: On (default Off); no hand in a place |
 | Play sitting down | The rig hangs from your seated eyes, not your standing eyes | Seated: On (default Off) |
@@ -82,7 +79,6 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Bring a hand near a full holster | The gun's rounds show as a small number at the ring's far edge from you, facing you | Ammo Count: On (default Off) |
 | Put a gun into another gun's full holster with Quick Swap off | The same swap, after the press delay | Quick Swap: Off (default On) |
 | Turn your head and both hands together, or hold your head turned | The torso turns with them at once (Head and Hands Turn), or eases round after the Body Turn Delay once past the Body Turn Angle (Torso Catches Up) | Head and Hands Turn: On or Torso Catches Up: On (both default Off) |
-| Squeeze the off grip at the off shoulder holster with RSQ ShieldSaw's saw mounted there | Saw on the shoulder: it comes into the off hand. Saw in the off hand: it goes back to the shoulder. Saw thrown: refused. Use there does nothing for the saw | RSQ ShieldSaw, its saw mounted from RSQ Wheel's holster assignment screen; Shoulder for Shield: On (default) |
 
 ## Keys
 
@@ -108,7 +104,6 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Grenade Spot | On | A grenade pouch on your belt behind the off hip: grip it for a hand grenade. |
 | Ammo Pouch | On | Hand reloads take ammo from the pouch on your belt only; off lets you grab ammo anywhere. |
 | Show Stored Guns | On | Shows the guns stored in your holsters on your body. |
-| Throw Guns | Off | Grip with your hand swinging fast to throw the gun in it. |
 | **Body** | | |
 | Seated | Off | You play sitting down: the rig hangs from your seated eye height. |
 | Measure Height | (button) | Measures your eye height so the holsters fit your body. |
@@ -124,7 +119,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Test and Debug | (page) | Opens the rarer switches, holster profiles, positions, numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Tactical Rig setting on both pages back to its default, the profile in use too (Standing A). |
 
-<details><summary>RSQ Tactical Rig: Test And Debug (127 rows)</summary>
+<details><summary>RSQ Tactical Rig: Test And Debug (122 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -145,7 +140,6 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Pouch Reaches Out | On | The ammo pouch eases toward your off hand as it comes near. |
 | Show Ammo Pouch | On | The ammo pouch is drawn on your belt with a light for the gun's reserve. |
 | Holsters Ride Up | On | While slow motion holds the view low, the holsters under your head squeeze up above the floor. |
-| Shoulder for Shield | On | The ShieldSaw can be mounted on the off shoulder holster. |
 | Keyring | On | The keys you carry hang on a ring on your belt. |
 | Keys Open Doors | Off | Grip the keyring to take the keys and touch them to a locked door to open it. |
 | **Stored Guns** | | |
@@ -156,10 +150,6 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Back Gun Length (m) | 0.7 (0.3 to 1.2) | Length of a gun stored over your shoulders on your back. |
 | Gun Turn (deg) | 0 (-180 to 180) | Turns every stored gun, for a pack whose models face another way. |
 | Flip These Guns | (blank) | Weapon class names shown turned round. |
-| **Gun Throwing** | | |
-| Throw With Use | Off | Your main hand also throws on a Use press with a fast swing. |
-| Thrown Guns Hurt | On | A thrown gun that hits a monster hurts and staggers it. |
-| Thrown Gun Damage | 1 (0 to 4) | Damage of a thrown gun's hit, as a multiple. |
 | **Body** | | |
 | Helmet | On | A helmet on your head with the marine torso, seen only in mirrors. |
 | Torso Fades | On | The torso fades as you look down. |
@@ -276,8 +266,6 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Toward Off Hand | 0.18 (-0.5 to 0.5) | Moves the Ammo Pouch holster sideways. |
 | Up | -0.64 (-1.2 to 0.2) | Moves the Ammo Pouch holster up or down. |
 | Size | 0.11 (0.03 to 0.3) | Size of the Ammo Pouch holster's reach. |
-| **Debug** | | |
-| Throw Debug Log | Off | Logs each gun throw to the console. |
 
 </details>
 <!-- /GEN:options -->
@@ -287,7 +275,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Mod | What changes |
 |---|---|
 | RSQ Wheel | Its holster web assigns a gun to a holster and clears it. Assigned from the web, a gun in a hand stays in that hand and goes there the next time you holster it; a gun in neither hand goes into the holster at once. The rig tells the Wheel which holster each gun has, whose each holster is, and draws its mirror small on the web's panel |
-| RSQ ShieldSaw | Its saw can be mounted on the off shoulder holster, and only there, from RSQ Wheel's holster assignment screen; Clear there un-mounts it. While it is mounted that shoulder holster is the saw's: a gun put there is refused, a gun that had it loses it, and the off hand's grip there draws the saw or puts it back. The mount is kept between levels with the holsters. Shoulder for Shield: Off gives the shoulder back to the guns (no mount). The rig answers where the holster is and the torso's heading by name, so the saw hangs there and turns with the holsters |
+| RSQ ShieldSaw | The saw takes no holster (its own key draws it and puts it away); a mount saved by an older build is dropped on load. A gun drawn into the off hand from a holster sends the saw away. The rig tells it, by name, when the off hand is in a holster, so letting go of the off grip there never throws the saw. The rig answers the torso's heading by name |
 | RSQ Saber | The two saber spots exist. The second saber's spot works only while the Saber's own settings allow a second saber. Stored sabers show unless the Saber's own Show setting is off |
 | RSQ Whip | The whip holster exists. The whip never goes into a gun holster, and is drawn into the hand the Whip's own setting names. It shows coiled on the hip unless the Whip's own Show setting is off |
 | RSQ FnF | The flare holster exists and takes and returns FnF's flares. The rig tells FnF the flares live there, and where to hang its flashlight clip: behind the flare holster. The rig draws rings at the pocket and clip FnF reports. A lit flare is refused at every place |
@@ -295,9 +283,9 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Brutal Doom | The grenade spot hands out its hand grenades. Its two-gun weapons (Dual...) go into a holster as the single gun |
 | Brutal Doom 22 VR Reloaded | The off hand goes to its hands weapon when empty. A gun's off hand version is filed as the gun itself. The ammo pouch is live for its reloads. The axe's holster hands out an axe to a hand that holds none while its axe count lasts, and is freed at 0 axes. A launcher open for loading takes the press at the grenade spot. Its Dual key, with a gun in the off hand only, gives the main hand the same gun |
 | RSQ SlowMo | The cigarette's flick asks it for slow time, and tells it whether you keep full speed (Full Speed Smoking). While it holds you DOWN, the places under your head squeeze up above the floor (Holsters Ride Up). Getting up puts one cigarette back in the pocket |
-| RSQ Score | Score Per Cigarette (default 0, off) earns a cigarette per that many points. A Gun Toss hit and a Boomerang Gun return are reported to it. It can ask when each hand last drew from a holster |
+| RSQ Score | Score Per Cigarette (default 0, off) earns a cigarette per that many points. It can ask when each hand last drew from a holster |
 | RSQ Miniboss | Killing a miniboss gives one cigarette (Boss Kill Cigarette). A Bossfight ready to call takes the watch check and Use press, so the gun does not move |
-| RSQ Gun Bonsai VR | Smoker: 2 more seconds of slow time a level, and nothing hurts you during it. Chain Smoker: one more cigarette in the pack a level. Gun Toss: a thrown gun hits 1.5, 2 or 2.5 times as hard and freezes 10 tics longer a level. Boomerang Gun: a thrown gun keeps its holster and, after it hits, flies back into it (level 2: into your main hand) |
+| RSQ Gun Bonsai VR | Smoker: 2 more seconds of slow time a level, and nothing hurts you during it. Chain Smoker: one more cigarette in the pack a level. (Gun Toss and Boomerang Gun do nothing here: guns are never thrown) |
 | RSQ Gun Cards | Its watch check reader is asked before the rig's own |
 | RSQ Melee (doors) | A hand lifting one of its doors counts as busy. The keys in the off hand lift a locked door through it |
 | RSQ VisualRewards | With Messages on, the rig's short messages show as its toasts |
@@ -313,8 +301,8 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 | GetInt `rig.region` (hand) | The place that hand is in, or -1 |
 | GetInt `rig.busy` (hand, pawn) | 1 while the hand is in a place, the main hand is at the cigarette pocket or holds the cigarette, the off hand's Zippo is out, or the hand lifts an RSQ Melee door; else 0 |
 | GetInt `rig.holster` (weapon class, pawn) | The place that gun is in now, or -1. The whip: 11 while it is home |
-| GetInt `rig.locked` (weapon class, pawn) | The holster that gun is assigned to, or -1. For "SSQ_ShieldSaw": the shoulder the saw is mounted on, or -1 |
-| GetInt `rig.lockable` (place, pawn) | 1 for a gun holster, else 0. Asked with "SSQ_ShieldSaw": 1 only for the off shoulder holster the saw may be mounted on |
+| GetInt `rig.locked` (weapon class, pawn) | The holster that gun is assigned to, or -1. For "SSQ_ShieldSaw": always -1 (it takes no holster) |
+| GetInt `rig.lockable` (place, pawn) | 1 for a gun holster, else 0. Asked with "SSQ_ShieldSaw": always 0 |
 | GetInt `rig.profile` (pawn) | The holster profile in use, 1 to 4 |
 | GetInt `rig.drawtic` (hand, pawn) | The tic of that hand's last draw from a place this map, or -1 |
 | GetInt `pouch.at` (hand, pawn) | 1 the hand is in the ammo pouch, 0 it is not, -1 no pouch |
@@ -323,7 +311,7 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 | GetString `rig.drawn` (hand, pawn) | The weapon class that hand's last draw brought up |
 | GetString `rig.regionname` (place) | The place's name: "Left hip", "Right hip", "Grenades", "Left shoulder", "Right shoulder", "Left chest", "Right chest", "Keyring", "Left saber", "Right saber", "Whip", "Flare", "Ammo pouch" |
 | GetString `rig.owner` (place, pawn) | The gun that holster is assigned to, or "" |
-| GetString `rig.claim` (place, pawn) | "SSQ_ShieldSaw" for the shoulder the ShieldSaw's saw is mounted on, else "" |
+| GetString `rig.claim` (place, pawn) | The item another mod holds that holster with; "" (nothing does since the ShieldSaw stopped taking one) |
 | GetString `mirror.web` (panel numbers, show) | Draws the rig's mirror small on a panel and answers where each place sits in it |
 | GetIntUI `ghost.demo` (move) | 1 the ghost hand can show that move now: holster, draw, offdraw, nade, cig, mouth, recenter, saber, offsaber, whip, flare, keyring, watch, pulse, shield; else 0 (the rig off, dead, out of VR, the place not there, or no hand model for a move with no ring). The series' How To Play lists a Show Me row only on a 1 |
 | GetStringUI `ghost.demo` (move) | The network event that plays it once on your body ("" when it cannot) |
@@ -341,8 +329,9 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 
 - The rig runs only while you are alive, Tactical Rig is on, and the game has real hand poses (VR). Otherwise everything is hidden and no hand counts as being in a place.
 - Hands are read on the headset's own machine only. Other players' rings, stored guns, torso and mirror are not drawn.
-- The fist (the empty hand's weapon) is never holstered or thrown. In the off hand, only a gun that was moved there, or Brutal Doom 22 VR's off hand version of a gun, is.
-- The flashlight, the flare, the grenade, the cigarette, the Zippo, the whip and the saber never go into a gun holster and are never assigned one. The ShieldSaw's saw can be mounted on the off shoulder holster and on no other.
+- Guns are never thrown: a grip or Use press outside every place does nothing of the rig's, however fast the hand moves.
+- The fist (the empty hand's weapon) is never holstered. In the off hand, only a gun that was moved there, or Brutal Doom 22 VR's off hand version of a gun, is.
+- The flashlight, the flare, the grenade, the cigarette, the Zippo, the whip and the saber never go into a gun holster and are never assigned one. The ShieldSaw's saw takes no holster.
 - A stored gun is drawn on the body only if the rig has measured it: Doom's own guns and the packs in its table. Any other gun holsters and draws the same but shows nothing.
 - The main grip is read as key code 446 and the off grip as 443 and 436 (Main Grip Keys, Off Grip Keys). The settings file notes that QuestZDoom sends 446 only with its secondary button mappings off; Use works for the main hand either way.
 - The rig has no next or previous weapon handling of its own. It reads those keys only to end the cigarette.
@@ -350,7 +339,6 @@ Service `RSQTR_RigService`. The hands are known only on the machine wearing the 
 - The keyring is not a holster. Without Keys Open Doors its grip does nothing.
 - A draw into the off hand waits while the main hand is still switching, and while the game is steadying a two-handed gun with the off grip.
 - Cigarettes do not refill on a new level unless Refill Each Level is on. What was left carries over.
-- A thrown gun can hurt for 2 seconds after the throw. It hurts other players only in deathmatch.
 - "Grenades: none", "No flares left", a place's "empty" or "nothing here" and "Torso recentered" show only with Messages on (default Off).
 - Recenter Torso has no key until you bind one.
 

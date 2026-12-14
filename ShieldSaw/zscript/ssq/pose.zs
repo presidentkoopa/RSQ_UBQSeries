@@ -25,6 +25,7 @@ class SSQ_Pose play
 	double byaw[8];
 	bool grip;			// written with the pose; not read (always false since 2026-11-27: Use and the off alt are not the shield's)
 	bool left;			// the sender plays left-handed (the engine's vr_control_scheme >= 10)
+	bool inRig;			// the off hand is inside an RSQ Tactical Rig place (2026-12-14: a grip let go there is no throw)
 	int count;
 	int readFrom;		// ThrowVel's default `from` (SSQ_Handler.Throw sets it: the launch reads the swing that threw)
 
@@ -116,7 +117,7 @@ class SSQ_Pose play
 	// THE ONE THROW FEEL (owner 2026-11-22; the throw itself is SSQ_Throw now): the fastest window that goes AWAY from you wins, judged in
 	// the body's own frame (Rel: x ahead, y to the left), so a wind-up or a backhand faster than the throw is never what
 	// leaves the hand; with none such the fastest of all, as before (the release's own forward test still decides).
-	// `from`: a window that starts before this tic is not read (FlickTick: a swing made while throws were held off)
+	// `from`: a window that starts before this tic is not read (ShoveAtBody: the draw's motion is not a shove)
 	Vector3 ThrowVel(double ps, int from = -1)
 	{
 		if (from < 0) from = readFrom;

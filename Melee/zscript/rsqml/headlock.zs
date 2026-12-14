@@ -10,9 +10,12 @@
 //           Slam (the off hand swung DOWN hard while holding: the monster hits the floor, a shockwave round it),
 //           Throw Into (the throw hits harder; Melee's own toss bends onto a monster), Chokehold (a held monster is
 //           hurt every second), Headlock Uppercut (gloves.zs: an uppercut on the monster you hold launches it).
-//   THROW   swing the off hand hard while it holds one and it is thrown (the owner's pick 23): across the ground,
-//           within 60 degrees of where you face, past the series' 2.2 m/s (ONE STANDARD THROW) and at its peak (as a
-//           real throw lets go). It counts as rsqml_headlock_weight % of its weight. With RSQ Distance Grab loaded the
+//   THROW   HOLD AND RELEASE (owner 2026-12-14, as Half-Life: Alyx: "release, not speed alone"): holding the off grip
+//           carries the monster and NEVER throws it, whatever the hand does. LETTING GO of the grip mid-swing throws it,
+//           read as the series' release velocity at the let-go (RSQML_Throw.Read, as RSQ ShieldSaw's hold-and-release and
+//           the Grenade read theirs; a late pose waits a tic, RSQML_ThrowRelease); a let-go under RELEASE_MPS (1.5 m/s), or
+//           not away from you, just drops it. (It was: a hand swung 2.2 m/s ahead with the grip held threw it at the swing's peak.) The
+//           throw history is forgotten when the grab starts. It counts as rsqml_headlock_weight % of its weight. With RSQ Distance Grab loaded the
 //           thrown monster is handed to its throw code (RSQDG_ThrowService "headlock.throw": its strength, weight and
 //           boost settings, aim assist, the flight and the impact, exactly as before the move). Without it, a simple
 //           toss of Melee's own: Distance Grab's default strength, and an impact by the same joules.
@@ -37,12 +40,10 @@ class RSQML_Headlock : StaticEventHandler
 	int flinchEnd[MAXPLAYERS];    // the held monster shows its pain frame until this tic (a punch's flinch)
 	bool holdInit[MAXPLAYERS];
 	int heldSprite[MAXPLAYERS], heldFrame[MAXPLAYERS];   // the frame it was caught in: shown between flinches
-	// the throw: the off hand's last palm and body, the arm's recent top speed (m/s), and its last per-tic movements
+	// the Slam's reading: the off hand's last palm and body, and its last per-tic movements
 	Vector3 cPalm[MAXPLAYERS], cBody[MAXPLAYERS];
 	bool cHave[MAXPLAYERS];
-	double cPeak[MAXPLAYERS];
-	int cSince[MAXPLAYERS];		// when the throw's reading passed MIN_MPS (ThrowSwing)
-	const PEAK_LONGEST = 6;		// tics past MIN_MPS at most before a still-rising swing throws
+	RSQML_ThrowRelease rel[MAXPLAYERS];	// a grip let go with a monster held, waiting (at most a tic) for its pose (LetGoTick)
 	const VWIN = 6;
 	Vector3 armRing[VWIN];
 	int armAt, armN;
@@ -178,6 +179,14 @@ class RSQML_Headlock : StaticEventHandler
 		if (!pmo || pmo.health <= 0 || pmo.PlayerNumber() != consoleplayer) return false;
 		if (gripDown[consoleplayer]) return true;
 		if (RigBusy(pmo)) return false;     // holsters first
+		// THE OFF GRIP HOLDS RSQ SHIELDSAW'S SAW (2026-12-14: hold the grip, let go mid-swing to throw): with the saw in the
+		// off hand a squeeze is the saw's, never a headlock (by class name: no link to ShieldSaw)
+		let ow = pmo.player ? pmo.player.OffhandWeapon : null;
+		if (ow)
+		{
+			String own = ow.GetClassName();
+			if (own.MakeLower().IndexOf("ssq_") == 0) return false;
+		}
 		// 2026-12-12: an off hand on a door face is the door lift's grip (door.zs, moved here from Distance Grab, whose
 		// "near.dist" used to answer -2 for it)
 		let door = RSQML_Door.Get();
@@ -207,7 +216,18 @@ class RSQML_Headlock : StaticEventHandler
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		let pmo = players[n].mo;
 		if (!pmo) return;
-		if (e.Args[0] == 0) { gripDown[n] = false; if (collar[n]) EndCollar(n); return; }
+		if (e.Args[0] == 0)
+		{
+			gripDown[n] = false;
+			if (!collar[n]) return;
+			// HOLD AND RELEASE: the let-go is read on the machine that has the hand poses (a throw or a drop, LetGoTick); the
+			// hold goes on until it is read, a tic at most
+			if (n != consoleplayer || pmo.health <= 0) { EndCollar(n); return; }
+			if (!rel[n]) rel[n] = new("RSQML_ThrowRelease");
+			rel[n].Begin(pmo, 1);
+			if (rel[n].Due(pmo)) LetGoTick(n, pmo, collar[n]);
+			return;
+		}
 		gripDown[n] = true;
 		if (pmo.health <= 0) return;
 		Actor a; double d;
@@ -237,8 +257,10 @@ class RSQML_Headlock : StaticEventHandler
 		a.bFORCEINFIGHTING = true;
 		a.Vel = (0, 0, 0);
 		cHave[n] = false;
-		cPeak[n] = 0;
 		armN = 0;
+		if (rel[n]) rel[n].Cancel();
+		// the grab is no throw: the off hand's throw history starts here (ONE STANDARD THROW's Forget)
+		RSQML_Throw.Forget(pmo, 1);
 		bool shield = ShieldOn(pmo);
 		collarEnd[n] = level.maptime + (shield ? 60 * TICRATE : int(Num("rsqml_headlock_secs", 3.0) * TICRATE));
 		collarPing[n] = 0;
@@ -314,6 +336,7 @@ class RSQML_Headlock : StaticEventHandler
 	{
 		let a = collar[n];
 		collar[n] = null;
+		if (rel[n]) rel[n].Cancel();
 		if (!a) return;
 		if (a.CurState) { a.sprite = a.CurState.sprite; a.frame = a.CurState.Frame; }   // its own frame again
 		let tok = RSQML_Held(a.FindInventory("RSQML_Held"));
@@ -328,11 +351,14 @@ class RSQML_Headlock : StaticEventHandler
 			let a = collar[n];
 			if (!a) continue;
 			let p = players[n];
-			if (!playeringame[n] || !p.mo || p.mo.health <= 0 || a.Health <= 0 || level.maptime >= collarEnd[n] || !gripDown[n]) { EndCollar(n); continue; }
+			// a let-go waiting for its pose keeps the hold this tic (HOLD AND RELEASE)
+			bool letting = !gripDown[n] && rel[n] && rel[n].pending;
+			if (!playeringame[n] || !p.mo || p.mo.health <= 0 || a.Health <= 0 || level.maptime >= collarEnd[n] || (!gripDown[n] && !letting)) { EndCollar(n); continue; }
+			if (letting && rel[n].Due(p.mo)) { LetGoTick(n, p.mo, a); continue; }
 			Vector3 hp; bool ok;
 			[hp, ok] = RSQML_Hands.Pos(p.mo, 1);
 			if (!ok) hp = (p.mo.pos.x, p.mo.pos.y, p.mo.player.viewz - 8);
-			if (n == consoleplayer && ok && ThrowSwing(n, p, a, hp)) continue;
+			if (n == consoleplayer && ok && !letting && SlamSwing(n, p, a, hp)) continue;
 			if (!Hold(n, p.mo, a, hp)) { EndCollar(n); continue; }   // no room for it (a wall at your hand)
 			// freezetics, re-asserted every tic before the thinkers run: the monster's Tick returns early (no states,
 			// movement or AI) but it KEEPS its blockmap link, so it stays solid and shootable. RSQ HP Bars reads this
@@ -431,7 +457,9 @@ class RSQML_Headlock : StaticEventHandler
 		return best;
 	}
 
-	private bool ThrowSwing(int n, PlayerInfo p, Actor a, Vector3 hp)
+	// the off hand's swing while it holds one: only the SLAM reads it (a downward smash, not a throw). The grip held never
+	// throws (HOLD AND RELEASE, owner 2026-12-14): the throw is the let-go's (LetGoTick).
+	private bool SlamSwing(int n, PlayerInfo p, Actor a, Vector3 hp)
 	{
 		let pmo = p.mo;
 		Vector3 arm = (0, 0, 0);
@@ -458,18 +486,31 @@ class RSQML_Headlock : StaticEventHandler
 				return true;
 			}
 		}
-		// ONE STANDARD THROW (owner 2026-12-07: "headlock throw at 2.2"): the off hand's reading is the series' one
-		// (RSQML_Throw.Read), and the throw goes at the stroke's peak: once it reads MIN_MPS (2.2 m/s) or more AHEAD (across
-		// the ground within 60 degrees of where you face), on the first fresh tic the reading stops rising, or PEAK_LONGEST
-		// tics on. It was its own 1-tic reading past rsqml_headlock_throw (3 m/s) and then under 60% of its peak.
+		return false;
+	}
+
+	// HOLD AND RELEASE (owner 2026-12-14, as Half-Life: Alyx): the off grip let go with a monster held. Read as the series'
+	// release velocity (RSQML_Throw.Read: 0 unless the hand moved away from you), the same reading and the same RELEASE_MPS
+	// (1.5 m/s) as RSQ ShieldSaw's grip let-go: under it the monster is only dropped (the hold ends where it is); else it is
+	// thrown.
+	private void LetGoTick(int n, PlayerPawn pmo, Actor a)
+	{
+		if (!a || !pmo || a.health <= 0) { EndCollar(n); return; }
 		double ms; Vector3 hand; bool ahead, fresh;
 		[ms, hand, ahead, fresh] = RSQML_Throw.Read(pmo, 1);
-		if (ms < RSQML_Throw.MIN_MPS || !ahead) { cPeak[n] = 0; cSince[n] = 0; return false; }
-		if (cSince[n] <= 0) cSince[n] = level.maptime;
-		bool rising = ms > cPeak[n] * 1.01 || !fresh;
-		cPeak[n] = max(cPeak[n], ms);
-		if (rising && level.maptime - cSince[n] < PEAK_LONGEST) return false;
-		cPeak[n] = 0; cSince[n] = 0;
+		if (ms < RSQML_Throw.RELEASE_MPS)
+		{
+			if (RSQML.Debug() > 0) Console.Printf("RSQML headlock: grip let go at %.2f m/s (under %.1f, or not away from you): dropped %s", ms, RSQML_Throw.RELEASE_MPS, a.GetClassName());
+			RSQML_Throw.Log(pmo, 1, "headlock dropped", ms, 0);
+			EndCollar(n);
+			return;
+		}
+		ThrowHeld(n, pmo, a, ms, hand);
+	}
+
+	// THE THROW of the monster held, by the let-go's reading: ms its real m/s, hand its world map velocity
+	private void ThrowHeld(int n, PlayerPawn pmo, Actor a, double ms, Vector3 hand)
+	{
 		double pct = clamp(Num("rsqml_headlock_weight", 30.0), 1.0, 100.0);
 		EndCollar(n);
 		// let go of the freeze NOW, not in two tics: a frozen actor's Tick returns before it moves
@@ -489,7 +530,7 @@ class RSQML_Headlock : StaticEventHandler
 		if (dg && dg.GetInt("headlock.throw", "", n, pct, a) == 1)
 		{
 			if (RSQML.Debug() > 0) Console.Printf("RSQML headlock: threw %s through Distance Grab (hand %.1f m/s)", a.GetClassName(), ms);
-			return true;
+			return;
 		}
 		// WITHOUT IT, MELEE'S OWN TOSS by ONE STANDARD THROW: the hand's speed x 3 x 31/(30 + the counted kilograms), at
 		// most 30 m/s, along the arm bent 30% toward where the off hand points, the run on top; the 12-degree cone bends its
@@ -510,7 +551,7 @@ class RSQML_Headlock : StaticEventHandler
 		RSQ_Buzz.Start(pmo, 1, 0.6, 5);
 		if (RSQML.Debug() > 0) Console.Printf("RSQML headlock: tossed %s at %.1f m/s (counted as %.0f kg of its %.0f; hand %.1f m/s)", a.GetClassName(),
 			RSQML.Metres(v - pmo.Vel) * TICRATE, kg, realKg, RSQML.Metres(hand) * TICRATE);
-		return true;
+		return;
 	}
 
 	// THROW INTO's bend: the throw turned onto the monster nearest its line within BEND degrees and BEND_RANGE

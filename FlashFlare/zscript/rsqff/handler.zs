@@ -68,6 +68,7 @@ class RSQFF_Handler : EventHandler
 
 	// ---- the console player's hands (local) ----
 	private transient bool gripPrev, trigPrev;
+	private transient bool upKept;	// a trigger let-go that came while a Wait ran, kept for when it ends (2026-12-14)
 	private transient int waitUntil, strikeQuiet, strikeAt, trigKeySeen, refusedAt;
 	private transient double myBodyYaw;
 	private transient bool bodyPrimed;
@@ -440,8 +441,14 @@ class RSQFF_Handler : EventHandler
 		trigKeySeen = trigKeyTic[n];
 		if (tkey && !trigEdge && trigPrev) tkey = false;  // the command or the key already held it: the same press
 		trigEdge = trigEdge || tkey;
-		if (!RSQFF_Geo.InVR(pmo) || pmo.health <= 0) return;
-		if (level.maptime < waitUntil) return;
+		if (!RSQFF_Geo.InVR(pmo) || pmo.health <= 0) { upKept = false; return; }
+		// A LET-GO INSIDE A WAIT IS KEPT (2026-12-14, audit): trigPrev was updated above, then the Wait (after lighting,
+		// a take, a throw) returned before the let-go was used, and it was lost: the lit flare stayed in the hand. It is kept
+		// until the Wait ends (the trigger squeezed again meanwhile: forgotten) and read then.
+		if (trig) upKept = false;
+		else if (upKept) trigUp = true;
+		if (level.maptime < waitUntil) { if (trigUp) upKept = true; return; }
+		upKept = false;
 		bool dbg = Debug(p);
 
 		// BodyYaw every tic, as before: without the rig it eases our own body under the head, and the rig's body is brought up

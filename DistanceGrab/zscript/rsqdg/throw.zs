@@ -936,7 +936,7 @@ class RSQDG_ThrowService : Service play
 	}
 
 	// THROWING THE MONSTER RSQ MELEE'S HEADLOCK HELD (owner pick 23, 2026-10-31; was near.zs ThrowSwing until 11-01).
-	// Melee decides when (the off hand swung hard, peak passed) and hands the monster over with the hand's velocity in
+	// Melee decides when (the off grip let go mid-swing: its HOLD AND RELEASE, 2026-12-14) and hands the monster over with the hand's velocity in
 	// its Vel. From here it is thrown as a heavy object is thrown from a hand (hold.zs Release): times the throw's
 	// strength, times arm/(arm + its counted kilograms) -- a monster's kilograms are its Doom Mass (mass.zs) x Melee's
 	// Headlock Throw Weight % (BD's zombies are Mass 300, a knockback number, not a weight: D37) -- times the boost,
