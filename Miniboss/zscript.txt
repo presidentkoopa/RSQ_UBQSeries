@@ -1,6 +1,7 @@
 version "4.14"
 
 #include "zscript/rsqmb/lookup.zs"   // RSQMB_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
+#include "zscript/rsqmb/fakelight.zs"   // RSQMB_FakeLights: RSQ Glow In The Dark's Fake Lights, asked by name (tools/core/fakelight_template.zs, stamped)
 #include "zscript/rsqmb/cvkeep.zs"   // RSQMB_CvKeep: settings by name, each cvar object looked up once and kept (tools/cvkeep)
 #include "zscript/rsqmb/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/rsqmb/menurows.zs" // two rows of its own: Slow Depth ("SlowMo's" at 0), Graves Radius (greyed but for the radius modes)
@@ -40,6 +41,7 @@ version "4.14"
 #include "zscript/rsqmb/rank.zs"         // RANK AND THE DIRECTOR (design/BOSS_REWORK.md 1, Phase C, 2026-11-23): Rank 0-100 drives the World Tier; the director times the Boss
 #include "zscript/rsqmb/rankshow.zs"     // RANK YOU CAN SEE (2026-12-07): the HUD line flashes as Rank moves, MAX at the map's top, RANK UP! / RANK DOWN on a new colour
 #include "zscript/rsqmb/mapchain.zs"     // THE WAD'S OWN MAP ORDER (2026-12-07): where a map stands in its set, for Rank's ceiling
+#include "zscript/rsqmb/champaura.zs"     // CHAMPION AURA (2026-12-14): a pixel ring under a boosted legendary champion, a burst on its power
 #include "zscript/rsqmb/finisher.zs"     // THE MELEE FINISHERS (design/BOSS_REWORK.md 4): a melee strike on a staggered thrall or a Boss in BREAK!
 
 // ---- Mikk-'s mk_champions (2021-03-09), brought into RSQ Miniboss intact but for four null checks

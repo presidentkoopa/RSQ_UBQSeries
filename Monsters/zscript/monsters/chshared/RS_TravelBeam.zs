@@ -223,7 +223,7 @@ class RS_TravelBeam : Actor
 		int c2 = int(col2) & 0xFFFFFF, c1 = int(col1) & 0xFFFFFF;
 		coreCol = c2 ? col2 : (c1 ? col1 : Color(255, 255, 255, 255));
 		SetShade(coreCol);
-		A_AttachLight('RSTravelBeam', DynamicLight.PointLight, coreCol, 48, 48, DynamicLight.LF_ATTENUATE);
+		RSQMN_FakeLights.Attach(self, 'RSTravelBeam', DynamicLight.PointLight, coreCol, 48, 48, DynamicLight.LF_ATTENUATE);
 		spawnStep = sparsity < 1 ? 32 : sparsity;   // P_DrawRailTrail's spacing for spawn actors
 		partStep = max(3 * sparsity, 0.5);         // and for particles (r_rail_spiralsparsity / trailsparsity 1)
 		spiralDeg = spiralOfs;
@@ -497,7 +497,7 @@ class RS_TravelBeam : Actor
 		phase = 2;
 		double k = WorldScale();
 		for (int i = 0; i < chA.Size(); i++) DrawCore(i, FADETICS, true, k);
-		A_RemoveLight('RSTravelBeam');
+		RSQMN_FakeLights.Remove(self, 'RSTravelBeam');
 	}
 
 	void Particle(Color c, int flags, int ttl, double size, Vector3 p, Vector3 v, Vector3 acc, double k)

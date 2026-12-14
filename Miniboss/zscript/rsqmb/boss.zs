@@ -403,7 +403,7 @@ class RSQMB_Boss : Thinker
 		// group's one light is the Boss's (bossfight.zs Boost)
 		int rgb = h ? h.ColourOf(a, idx) : (int(col) & 0xFFFFFF);
 		if (role < 0 || !RSQMB_Handler.FxLight())
-			a.A_AttachLight('RSQMB_Boost', DynamicLight.PointLight, Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255),
+			RSQMB_FakeLights.Attach(a, 'RSQMB_Boost', DynamicLight.PointLight, Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255),
 				int(max(64, a.radius * 3)), 0, 0, (0, 0, a.Height * 0.6));
 		a.bBRIGHT = true;
 		wordState = -9;

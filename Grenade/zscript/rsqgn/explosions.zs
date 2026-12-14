@@ -908,14 +908,14 @@ class RSQGN_Boom : Actor
 		if (col == lastCol && s100 == lastStr && rad == lastRad) return;
 		lastCol = col; lastStr = s100; lastRad = rad;
 		Color c = Color(255, int(((col >> 16) & 255) * str), int(((col >> 8) & 255) * str), int((col & 255) * str));
-		A_AttachLight('RSQGNBlast', DynamicLight.PointLight, c, rad, 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, lightZ));
+		RSQGN_FakeLights.Attach(self, 'RSQGNBlast', DynamicLight.PointLight, c, rad, 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, lightZ));
 	}
 
 	void LightOff()
 	{
 		if (!lit) return;
 		lit = false;
-		A_RemoveLight('RSQGNBlast');
+		RSQGN_FakeLights.Remove(self, 'RSQGNBlast');
 		let bk = RSQGN_BarrelBook.Get();
 		if (bk && bk.lights > 0) bk.lights--;
 	}

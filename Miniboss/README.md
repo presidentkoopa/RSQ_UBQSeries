@@ -137,7 +137,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Test and Debug | (page) | The meter, arrival, fight, rank, big attack, finisher, Big Boss, kiosk and Champions numbers, and the logs. |
 | Reset All | (button) | Puts every RSQ Boss setting back to its default. |
 
-<details><summary>RSQ Boss: Test And Debug (196 rows)</summary>
+<details><summary>RSQ Boss: Test And Debug (197 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -305,6 +305,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Health Bonus Style | Food | Champions' health bonuses as Doom's or as food items. |
 | Champion Colours | On | Champions are coloured by their kind. |
 | Champion Particles | On | Champions give off particles. |
+| Champion Aura | On | A glowing ring in its colour under each boosted legendary Champion, and a burst when it uses its power. |
 | Flat Creep Sprites | On | Champions' creep is drawn as flat sprites. |
 | Champion Icons | On | An icon over each Champion. |
 | Icon Size | 0.2 (0 to 1) | The Champion icon's size. |

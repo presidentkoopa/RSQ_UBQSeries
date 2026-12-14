@@ -13,6 +13,10 @@ Masters:
                                        rule and the aim assist, a whole file per throwing mod (BD22 VR's copy and the weapon
                                        sets' grenade too). It grew out of fling_template.zs (the <P>_Fling constants class,
                                        gone 2026-12-07 when the last mod moved onto it).
+  tools/core/fakelight_template.zs     FAKE LIGHTS (2026-12-14): RSQ Glow In The Dark's "Fake Lights (faster)" switch, asked
+                                       by name; a whole file per mod that makes a light (and BD22 VR's), plus its two sprites
+                                       (tools/core/fakelight/QFKLA0.png, QFKLB0.png -> <mod>/sprites/qfkl/, gen_fakelight_art.py).
+                                       --fakelight writes only these copies.
   tools/gestcopy                       the gesture readers, checked by their own generator (gen_gestcopy.py --check)
 Plus the values that once lived in other code and must agree with ONE THROW's MIN_MPS if they come back: the saber's
 throw-speed row (QuestSaber CVARINFO) and BD22 VR's RSVR_Hand.THROW_MIN (both gone with ONE STANDARD THROW).
@@ -62,6 +66,28 @@ BD22_THROW_COPIES = [
     ('src/zscript/rsvr/throw.zs', 'RSVR'),
 ]
 
+# FAKE LIGHTS: (the copy's path, class prefix, the mod's sprites folder for QFKLA0 / QFKLB0)
+FAKELIGHT = os.path.join(HUB, 'tools', 'core', 'fakelight_template.zs')
+FAKELIGHT_ART = os.path.join(HUB, 'tools', 'core', 'fakelight')
+FAKELIGHT_COPIES = [
+    ('GlowInTheDark/zscript/rsqgd/fakelight.zs', 'RSQGD', 'GlowInTheDark/sprites/qfkl'),
+    ('FlashFlare/zscript/rsqff/fakelight.zs', 'RSQFF', 'FlashFlare/sprites/qfkl'),
+    ('TacticalRig/zscript/rsqtr/fakelight.zs', 'RSQTR', 'TacticalRig/sprites/qfkl'),
+    ('LaserSight/zscript/rsqls/fakelight.zs', 'RSQLS', 'LaserSight/sprites/qfkl'),
+    ('Wheel/zscript/wheel/fakelight.zs', 'RSQWR', 'Wheel/sprites/qfkl'),
+    ('QuestSaber/zscript/ubqs_fakelight.zs', 'UBQS', 'QuestSaber/sprites/qfkl'),
+    ('Miniboss/zscript/rsqmb/fakelight.zs', 'RSQMB', 'Miniboss/sprites/qfkl'),
+    ('Grenade/zscript/rsqgn/fakelight.zs', 'RSQGN', 'Grenade/sprites/qfkl'),
+    ('SlowMo/zscript/rsqsm/fakelight.zs', 'RSQSM', 'SlowMo/sprites/qfkl'),
+    ('Score/zscript/rsscore/fakelight.zs', 'RSSC', 'Score/sprites/qfkl'),
+    ('Monsters/zscript/monsters/rsqmn_fakelight.zs', 'RSQMN', 'Monsters/sprites/qfkl'),
+    ('GunCards/zscript/rsqgc/fakelight.zs', 'RSQGC', 'GunCards/sprites/qfkl'),
+    ('Graveyard/zscript/rsqgy/fakelight.zs', 'RSQGY', 'Graveyard/sprites/qfkl'),
+]
+BD22_FAKELIGHT_COPIES = [
+    ('src/zscript/rsvr/fakelight.zs', 'RSVR', 'src/sprites/qfkl'),
+]
+
 SABER_CVARINFO = 'QuestSaber/CVARINFO'
 SABER_CVAR = 'ubqs_throw_min'
 
@@ -99,9 +125,35 @@ def throw_file(prefix):
     return read(THROW).replace('@P@', prefix)
 
 
+def fakelights(check, bad):
+    for root, copies, what in ((HUB, FAKELIGHT_COPIES, ''), (BD22, BD22_FAKELIGHT_COPIES, 'BD22 VR ')):
+        if not root:
+            continue
+        for rel, p, spr in copies:
+            if not os.path.isdir(os.path.join(root, rel.split('/')[0])):
+                continue   # a sparse checkout: that mod is not here
+            path = os.path.join(root, rel)
+            want = read(FAKELIGHT).replace('@P@', p)
+            if not os.path.exists(path) or read(path) != want:
+                if check: bad.append(what + rel + ' (fake lights)')
+                else: write(path, want); print('wrote', what + rel)
+            for n in ('QFKLA0.png', 'QFKLB0.png'):
+                src, dst = os.path.join(FAKELIGHT_ART, n), os.path.join(root, spr, n)
+                art = open(src, 'rb').read()
+                if not os.path.exists(dst) or open(dst, 'rb').read() != art:
+                    if check: bad.append(what + spr + '/' + n + ' (fake lights)')
+                    else:
+                        os.makedirs(os.path.dirname(dst), exist_ok=True)
+                        open(dst, 'wb').write(art); print('wrote', what + spr + '/' + n)
+
+
 def main():
     check = '--check' in sys.argv
     bad = []
+    fakelights(check, bad)
+    if '--fakelight' in sys.argv:
+        if bad: print('\n'.join(bad)); sys.exit(1)
+        return
     for rel, p in HANDSYNC_COPIES:
         path = os.path.join(HUB, rel)
         if not os.path.isdir(os.path.join(HUB, rel.split('/')[0])):

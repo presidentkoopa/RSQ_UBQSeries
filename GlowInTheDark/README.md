@@ -43,6 +43,7 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Walk room to room | Each room's floor colour is pulled half way to its neighbours' | Blend Rooms: On (default Off) |
 | Look at health and armour (and ammo and weapons) lying in the map | Drawn at full brightness too | Keys and Pickups: Plus Health or Plus Ammo (default Keys) |
 | Look at the largest pools, or the most important items | A real light over each (as many as the row says), coloured like it | Lights Over Pools above 0 (default 0); Lights on Items above 0 (default 0) |
+| Fight a big fight with every RSQ mod's lights | No real lights from the series (flares, explosions, minibosses, graves, muzzle flashes and hits, ...): each is a soft glow in its colour, with a glow on the floor under it; this mod's pool and item lights the same | Fake Lights (faster): On (default Off) |
 | Turn Glow In The Dark off | The map's own glow and light come back: no darkness, no lit walls, items normal | Glow In The Dark: Off |
 
 ## Keys
@@ -76,6 +77,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Switches and Exits | On | Switches, exits, locked doors and teleporter pads glow. |
 | Keys and Pickups | Keys | Keys and pickups are drawn bright: keys and powerups, plus health and armour, plus ammo and weapons. |
 | Boss Tint | On | While a miniboss lives, the map turns its colour and throbs. |
+| Fake Lights (faster) | Off | Every RSQ mod's lights become cheap fakes: a soft glow and a glow on the floor, no real light. Faster in big fights. |
 | Test and Debug | (page) | Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log. |
 | Reset All | (button) | Puts every RSQ Glow In The Dark setting back to its default. |
 
@@ -156,6 +158,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Gun Bonsai | Without RSQ Gun Bonsai VR, its own "bonsai-level-up" event for a weapon makes the same wave |
 | RSQ Grenade | Asks "enabled" and reads the room's glow colour for its Room Complement explosion colour and the Neon Crescent |
 | RSQ Flashlight & Flare | Nothing read either way. DarkDoomZ's flashlight (and its spill light) was taken out of this copy; that mod draws DarkDoomZ's beam types itself |
+| Every RSQ mod that makes a light, and BD22 VR | Each asks "lights.fake" (`RSQGD_Service`, found by name, kept) before it makes a light; with Fake Lights on it makes a fake instead (tools/core/fakelight_template.zs, stamped into each). The flashlight's beam stays a real light (its spill light goes). The full list: lab/fx_lab/LIGHTS_AUDIT.md |
 | DarkDoomZ | Built in, with its own settings names (`ddz_*`), so mods that read or write them keep working. The separate darkdoomz.pk3 must not be loaded with this mod |
 | RSQ Gun Bonsai VR (menu) | The shared menu code looks for `RSQ_MeleeUpgradeService`; no row of this page is gated |
 | Every series mod | One "Radiant Silvergun Options" entry; this mod adds the RSQ Glow In The Dark page to it |

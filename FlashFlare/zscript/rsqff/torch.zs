@@ -616,7 +616,7 @@ class RSQFF_Torches : EventHandler
 			s.SpotInnerAngle = inner;
 			s.SpotOuterAngle = outer;
 		}
-		if (ddz && RSQFF_DdzLight.Spill())
+		if (ddz && RSQFF_DdzLight.Spill() && !RSQFF_FakeLights.On())   // Fake Lights: the beam's one light only, no spill
 		{
 			if (!spill[n]) spill[n] = RSQFF_TorchSpill(Actor.Spawn("RSQFF_TorchSpill", lens, NO_REPLACE));
 			if (spill[n]) RSQFF_DdzLight.PlaceSpill(spill[n], ddz, lightAt, lightYaw, lightPitch);   // 2026-11-27: led with the light

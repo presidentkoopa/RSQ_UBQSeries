@@ -428,7 +428,7 @@ class RSQLS_Sight : EventHandler
 		if (spot[h])
 		{
 			spot[h].bINVISIBLE = true;
-			if (lightOn[h]) { spot[h].A_RemoveLight('RSQLS'); lightOn[h] = false; }
+			if (lightOn[h]) { RSQLS_FakeLights.Remove(spot[h], 'RSQLS'); lightOn[h] = false; }
 		}
 		Hide(glow[h]);
 		spotShown[h] = false;
@@ -1059,12 +1059,12 @@ class RSQLS_Sight : EventHandler
 			int lc = RSQLS_Colors.Mix(0, dotRgb, clamp(gint, 0.0, 1.0));
 			if (!lightOn[h] || lightColor[h] != lc || abs(lightRadius[h] - rad) > 2)
 			{
-				s.A_AttachLight('RSQLS', DynamicLight.PointLight, lc, rad, rad,
+				RSQLS_FakeLights.Attach(s, 'RSQLS', DynamicLight.PointLight, lc, rad, rad,
 					DynamicLight.LF_ATTENUATE);
 				lightOn[h] = true; lightColor[h] = lc; lightRadius[h] = rad;
 			}
 		}
-		else if (lightOn[h]) { s.A_RemoveLight('RSQLS'); lightOn[h] = false; }
+		else if (lightOn[h]) { RSQLS_FakeLights.Remove(s, 'RSQLS'); lightOn[h] = false; }
 	}
 
 	// Where a ray from m through e (the trace's hit on the actor's collision square) shows on the actor's

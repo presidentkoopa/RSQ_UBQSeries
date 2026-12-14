@@ -456,6 +456,8 @@ OptionMenu "RSQMB_Test"
 	Option "Champion Colours", "champion_Colours", "OnOff"
 	// tip: Champions give off particles.
 	Option "Champion Particles", "champion_Particles", "OnOff"
+	// tip: A glowing ring in its colour under each boosted legendary Champion, and a burst when it uses its power.
+	Option "Champion Aura", "rsqmb_champ_aura", "OnOff"
 	// tip: Champions' creep is drawn as flat sprites.
 	Option "Flat Creep Sprites", "champion_flatsprites", "OnOff"
 	// tip: An icon over each Champion.

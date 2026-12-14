@@ -290,5 +290,6 @@ nosave bool rsqmb_trim_kiosk = true;       // the kiosk rebuilds only the counte
 nosave bool rsqmb_trim_ghosts = true;      // LegenDoom Lite's red afterimage not made in the tics Boss Effects Light hides it
 nosave bool rsqmb_trim_alternator = true;  // LegenDoom Lite's afterimage alternator as a field, not an item given and taken
 nosave bool rsqmb_trim_beads = true;       // the thrall trails' beads as pooled VisualThinkers, not actors warped each tic
+nosave bool rsqmb_champ_aura = true;       // Champion Aura (owner-approved look 2026-12-14): a pixel ring on the floor under a boosted legendary champion in its color, a burst on its power (champaura.zs). Off: as before
 nosave bool rsqmb_trim_midas = true;       // the Gold Champion's touch skips monsters already gold (it did nothing to them)
 nosave bool rsqmb_trim_creep = true;       // a Champion's flat creep is not moved when it already lies on the floor

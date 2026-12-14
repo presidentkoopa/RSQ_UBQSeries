@@ -2,7 +2,8 @@
 // ADDITIVE COLOUR of the wall part that carries them -- a sidedef tier's own colour, no light, nothing per tic but
 // a few pulsing lines), keys and pickups (their sprite drawn at full brightness; optionally a small light), and the
 // few real lights over the largest pools. Dynamic lights are the one costly thing here: hard-capped (Quest 0 by
-// default), spawned once per map or attached once per item, never per tic, no shadows.
+// default), spawned once per map or attached once per item, never per tic, no shadows. Fake Lights (rsqgd_fake_lights):
+// each is a fake instead (fakelight.zs, the series' stamped helper), the pools' a glow on the floor only.
 
 class RSQGD_Light : PointLight
 {
@@ -220,7 +221,7 @@ extend class RSQGD_Handler
 		if (!a) return;
 		bool want = ItemWanted(k) && !Inventory(a).Owner;
 		a.bBright = want ? true : itmWasBright[k];
-		if (!want && itmLit[k]) { a.A_RemoveLight('RSQGDItem'); itmLit[k] = false; }
+		if (!want && itmLit[k]) { RSQGD_FakeLights.Remove(a, 'RSQGDItem'); itmLit[k] = false; }
 	}
 
 	int LiveLights()
@@ -241,12 +242,12 @@ extend class RSQGD_Handler
 			if (a)
 			{
 				a.bBright = itmWasBright[k];
-				if (itmLit[k]) a.A_RemoveLight('RSQGDItem');
+				if (itmLit[k]) RSQGD_FakeLights.Remove(a, 'RSQGDItem');
 			}
 			itm.Delete(k); itmCol.Delete(k); itmPri.Delete(k); itmWasBright.Delete(k); itmLit.Delete(k);
 		}
-		String ls = String.Format("%d %d %d %d %d", I("rsqgd_item_lights", 0), I("rsqgd_liq_lights", 0), I("rsqgd_light_style", 1),
-			I("rsqgd_items", 1), B("rsqgd_enabled", true));
+		String ls = String.Format("%d %d %d %d %d %d", I("rsqgd_item_lights", 0), I("rsqgd_liq_lights", 0), I("rsqgd_light_style", 1),
+			I("rsqgd_items", 1), B("rsqgd_enabled", true), B("rsqgd_fake_lights", false));   // Fake Lights switched: the lights made again
 		if (ls != lightCfg) { RefreshLights(); }
 		int cap = B("rsqgd_enabled", true) ? clamp(I("rsqgd_item_lights", 0), 0, 32) : 0;
 		int lit = 0;
@@ -259,7 +260,7 @@ extend class RSQGD_Handler
 				bool soft = I("rsqgd_light_style", 1) == 1;
 				int col = soft ? Scale(itmCol[k], 0.5) : itmCol[k];
 				int rad = soft ? 96 : 48;
-				itm[k].A_AttachLight('RSQGDItem', DynamicLight.PointLight, col, rad, 0, DynamicLight.LF_ATTENUATE, (0, 0, 16));
+				RSQGD_FakeLights.Attach(itm[k], 'RSQGDItem', DynamicLight.PointLight, col, rad, 0, DynamicLight.LF_ATTENUATE, (0, 0, 16));
 				itmLit[k] = true;
 				lit++;
 			}
@@ -269,11 +270,11 @@ extend class RSQGD_Handler
 	// the lights and the item glow follow their settings (also re-capped when a cap falls)
 	void RefreshLights()
 	{
-		lightCfg = String.Format("%d %d %d %d %d", I("rsqgd_item_lights", 0), I("rsqgd_liq_lights", 0), I("rsqgd_light_style", 1),
-			I("rsqgd_items", 1), B("rsqgd_enabled", true));
+		lightCfg = String.Format("%d %d %d %d %d %d", I("rsqgd_item_lights", 0), I("rsqgd_liq_lights", 0), I("rsqgd_light_style", 1),
+			I("rsqgd_items", 1), B("rsqgd_enabled", true), B("rsqgd_fake_lights", false));
 		for (int k = 0; k < itm.Size(); k++)
 		{
-			if (itmLit[k] && itm[k]) itm[k].A_RemoveLight('RSQGDItem');
+			if (itmLit[k] && itm[k]) RSQGD_FakeLights.Remove(itm[k], 'RSQGDItem');
 			itmLit[k] = false;
 			GlowItem(k);
 		}
@@ -313,10 +314,12 @@ extend class RSQGD_Handler
 			Sector s = Level.Sectors[i];
 			Vector2 c = s.centerspot;
 			double z = s.floorplane.ZatPoint(c) + 40;
-			let li = RSQGD_Light(Actor.Spawn("RSQGD_Light", (c.x, c.y, z)));
-			if (!li) continue;
 			int col = Scale(RSQGD_Liquid.Colour(RSQGD_Liquid.ClassOf(liq0[i])), soft ? 0.35 : 0.7);
 			int rad = int(clamp(sqrt(area[j]) * 0.35, 64.0, 256.0)) * (soft ? 2 : 1);
+			// Fake Lights: the pool's glow on its floor only (no halo hanging over it), no light
+			if (RSQGD_FakeLights.On()) { liqLights.Push(RSQGD_FakeLights.Put((c.x, c.y, z), col, rad, false)); continue; }
+			let li = RSQGD_Light(Actor.Spawn("RSQGD_Light", (c.x, c.y, z)));
+			if (!li) continue;
 			li.args[DynamicLight.LIGHT_RED] = (col >> 16) & 255;
 			li.args[DynamicLight.LIGHT_GREEN] = (col >> 8) & 255;
 			li.args[DynamicLight.LIGHT_BLUE] = col & 255;

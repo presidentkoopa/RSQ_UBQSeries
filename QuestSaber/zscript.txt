@@ -1,6 +1,7 @@
 version "4.10"
 
 #include "zscript/ubqs_lookup.zs"   // UBQS_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
+#include "zscript/ubqs_fakelight.zs"   // UBQS_FakeLights: RSQ Glow In The Dark's Fake Lights, asked by name (tools/core/fakelight_template.zs, stamped)
 #include "zscript/ubqs_rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/ubqs_handsync.zs" // UBQS_HandSync: the hands where the last frame put them, carried to the body now (tools/handsync)
 #include "zscript/ubqs_throw.zs"    // UBQS_Throw: ONE STANDARD THROW, the series' throw (tools/core/throw_template.zs, stamped)
@@ -317,8 +318,8 @@ class UBQS_Light : Actor
 		if (rgb == litRgb && r == litRad) return;
 		litRgb = rgb;
 		litRad = r;
-		A_RemoveLight('UBQS');
-		if (r > 0) A_AttachLight('UBQS', DynamicLight.PointLight, rgb, r, 0, DynamicLight.LF_ATTENUATE);
+		UBQS_FakeLights.Remove(self, 'UBQS');
+		if (r > 0) UBQS_FakeLights.Attach(self, 'UBQS', DynamicLight.PointLight, rgb, r, 0, DynamicLight.LF_ATTENUATE);
 	}
 	void Dark() { Look(0, 0); }
 	States { Spawn: UBQL A -1; Stop; }
@@ -4496,8 +4497,8 @@ class UBQS_Thrown : Actor
 		if (rgb == litRgb && rad == litRad) return;
 		litRgb = rgb;
 		litRad = rad;
-		A_RemoveLight('UBQS');
-		if (rad > 0) A_AttachLight('UBQS', DynamicLight.PointLight, rgb, rad, 0, DynamicLight.LF_ATTENUATE);
+		UBQS_FakeLights.Remove(self, 'UBQS');
+		if (rad > 0) UBQS_FakeLights.Attach(self, 'UBQS', DynamicLight.PointLight, rgb, rad, 0, DynamicLight.LF_ATTENUATE);
 	}
 
 	// THE TRAIL: a blade that reaches a wall, the floor or the ceiling as it spins scorches it (no sparks --

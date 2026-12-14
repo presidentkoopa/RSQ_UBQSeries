@@ -17,6 +17,7 @@ version "4.10"
 
 #include "zscript/wheel/handsync.zs"   // RSQWR_HandSync: the frame's hand carried to the body this tic (tools/handsync)
 #include "zscript/wheel/lookup.zs"   // RSQWR_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
+#include "zscript/wheel/fakelight.zs"   // RSQWR_FakeLights: RSQ Glow In The Dark's Fake Lights, asked by name (tools/core/fakelight_template.zs, stamped)
 #include "zscript/wheel/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/wheel/wr_q_pallum.zs"
 #include "zscript/wheel/wr_q_shim.zs"

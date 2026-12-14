@@ -238,7 +238,7 @@ extend class RSQMB_Tele
 		int rgb = RSQMB_Handler.LadderRGB(t);
 		b.col = Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
 		b.glowSent = -1;
-		mb.A_AttachLight('RSQMB_Boost', DynamicLight.PointLight, Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255), int(max(64, mb.radius * 3)), 0, 0, (0, 0, mb.Height * 0.6));
+		RSQMB_FakeLights.Attach(mb, 'RSQMB_Boost', DynamicLight.PointLight, Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255), int(max(64, mb.radius * 3)), 0, 0, (0, 0, mb.Height * 0.6));
 		// fresh thralls of its own thralls' kind
 		Class<Actor> tc = null;
 		for (int i = 0; i < b.thr.Size() && !tc; i++) if (b.thr[i]) tc = b.thr[i].GetClass();

@@ -72,6 +72,9 @@ nosave int rsqgd_budget = 128;           // rooms re-written per tic at most whi
 nosave int rsqgd_liq_lights = 0;         // real lights over the largest pools (Quest 0, PCVR 4)
 nosave int rsqgd_item_lights = 0;        // small lights on the most important items (Quest 0, PCVR 6)
 nosave int rsqgd_light_style = 1;        // our lights: 0 Normal, 1 Subdued (double radius, half brightness)
+nosave bool rsqgd_fake_lights = false;   // FAKE LIGHTS (2026-12-14): every series light (this mod's, and every mod that asks
+                                         //   "lights.fake" of RSQGD_Service by name) is a cheap fake instead: an additive
+                                         //   halo and a glow on the floor (tools/core/fakelight_template.zs)
 
 // ---- housekeeping ----
 nosave int rsqgd_ddz_mode_saved = -9999; // DarkDoomZ's own mode while another mod's drop darkness held it at DarkDoom Lite (put back after)

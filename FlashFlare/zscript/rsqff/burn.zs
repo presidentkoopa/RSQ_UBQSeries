@@ -71,7 +71,7 @@ class RSQFF_Burner : Actor
 
 	void LightOff()
 	{
-		if (lightOn) A_RemoveLight('rsqff');
+		if (lightOn) RSQFF_FakeLights.Remove(self, 'rsqff');
 		lightOn = false;
 	}
 
@@ -141,7 +141,7 @@ class RSQFF_Burner : Actor
 		if (SFlag("rsqff_subdued", false)) { rad *= 2; bright *= 0.5; }
 		if (rad < 4) { LightOff(); return; }
 		Color c = Color(255, int(255 * bright), int(green * bright), int(26 * bright));
-		A_AttachLight('rsqff', DynamicLight.PointLight, c, int(rad), 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, LightZ()));
+		RSQFF_FakeLights.Attach(self, 'rsqff', DynamicLight.PointLight, c, int(rad), 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, LightZ()));
 		lightOn = true;
 	}
 

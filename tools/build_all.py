@@ -56,8 +56,8 @@ MODS = {
     'Melee':        ('RSQ_Melee.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'KEYCONF.txt',
                      'SNDINFO.txt', 'LANGUAGE.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sounds', 'sprites', 'credits']),
     'GlowInTheDark': ('RSQ_GlowInTheDark.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt', 'GLDEFS.txt',
-                     'CREDITS.txt', 'README.md', 'zscript',
-                     'CVARINFO.ddz', 'MENUDEF.ddz', 'DarkDoomZ']),   # DarkDoomZ (Caligari87, zlib) built in
+                     'CREDITS.txt', 'README.md', 'zscript', 'sprites',
+                     'CVARINFO.ddz', 'MENUDEF.ddz', 'DarkDoomZ']),   # DarkDoomZ (Caligari87, zlib) built in; sprites/qfkl: Fake Lights' halo and floor glow (tools/core/stamp.py)
     'FlashFlare':   ('RSQ_FnF.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt',
                      'SNDINFO.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sprites', 'graphics',
                      'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch']),

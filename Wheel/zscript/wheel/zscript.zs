@@ -10352,7 +10352,7 @@ class wr_Rig : EventHandler
 		// Re-attached under the same id every tic, which is how the colour and
 		// radius change at all -- A_AttachLight replaces a light with a matching
 		// id rather than stacking a second one on top.
-		mLight.A_AttachLight('wrcard', DynamicLight.PointLight,
+		RSQWR_FakeLights.Attach(mLight, 'wrcard', DynamicLight.PointLight,
 			lightHue, r1, int(r1 * 0.35),
 			DynamicLight.LF_ATTENUATE);
 	}

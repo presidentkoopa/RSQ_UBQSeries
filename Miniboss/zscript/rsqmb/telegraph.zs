@@ -534,9 +534,9 @@ class RSQMB_Tele : Thinker
 	{
 		let mb = b ? b.mb : null;
 		if (!mb) return;
-		if (!on) { mb.A_RemoveLight('RSQMB_Tell'); return; }
+		if (!on) { RSQMB_FakeLights.Remove(mb, 'RSQMB_Tell'); return; }
 		int rad = 300 + int(80 * sin(level.maptime * 24.0));
-		mb.A_AttachLight('RSQMB_Tell', DynamicLight.PointLight, Color(255, 255, 24, 16), rad, 0, 0, (0, 0, mb.height * 0.6));
+		RSQMB_FakeLights.Attach(mb, 'RSQMB_Tell', DynamicLight.PointLight, Color(255, 255, 24, 16), rad, 0, 0, (0, 0, mb.height * 0.6));
 	}
 
 	// ---- MISS: the attack fires ---------------------------------------------------------------------------------------
@@ -865,7 +865,7 @@ class RSQMB_WeakPoint : Actor
 		if (gun) { SetStateLabel("Gun"); SetShade(Color(255, 200, 230, 255)); A_SetScale(1.6, 1.6); }
 		else { SetShade(Color(255, 255, 80, 32)); A_SetScale(radius / 20.0, radius / 20.0); }
 		baseS = scale.x;
-		if (!fewLights) A_AttachLight('RSQMB_WP', DynamicLight.PointLight, Color(255, 255, 90, 30), int(radius * 5), 0, 0, (0, 0, height / 2));
+		if (!fewLights) RSQMB_FakeLights.Attach(self, 'RSQMB_WP', DynamicLight.PointLight, Color(255, 255, 90, 30), int(radius * 5), 0, 0, (0, 0, height / 2));
 	}
 
 	Actor Need(Actor a)
@@ -917,7 +917,7 @@ class RSQMB_WeakPoint : Actor
 	{
 		if (mark) { mark.Destroy(); mark = null; }
 		for (int k = 0; k < 3; k++) if (fly[k]) { fly[k].Destroy(); fly[k] = null; }
-		A_RemoveLight('RSQMB_WP');
+		RSQMB_FakeLights.Remove(self, 'RSQMB_WP');
 		if (quiet) { Destroy(); return; }
 		broken = true;
 		bSHOOTABLE = false;

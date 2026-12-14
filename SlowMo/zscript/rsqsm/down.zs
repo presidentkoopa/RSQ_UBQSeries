@@ -1229,7 +1229,7 @@ class RSQSM_Down : EventHandler
 			bMon.Push(m); bSX.Push(m.Scale.X); bSY.Push(m.Scale.Y); bBright.Push(m.bBRIGHT ? 1 : 0); bOwn.Push(own ? 1 : 0);
 			int add = ld ? 0 : max(1, m.GetSpawnHealth() / 2);
 			bHp.Push(add);
-			m.A_AttachLight('RSQSM_DownMark', DynamicLight.PointLight, Color(255, (col >> 16) & 255, (col >> 8) & 255, col & 255),
+			RSQSM_FakeLights.Attach(m, 'RSQSM_DownMark', DynamicLight.PointLight, Color(255, (col >> 16) & 255, (col >> 8) & 255, col & 255),
 				int(max(64, m.radius * 3)), 0, 0, (0, 0, m.Height * 0.6));
 			m.bBRIGHT = true;
 			if (own) m.A_SetTranslation('RSQSM_DownMark');
@@ -1244,7 +1244,7 @@ class RSQSM_Down : EventHandler
 	{
 		int i = bMon.Find(m);
 		if (i == bMon.Size() || !m) return;
-		m.A_RemoveLight('RSQSM_DownMark');
+		RSQSM_FakeLights.Remove(m, 'RSQSM_DownMark');
 		m.bBRIGHT = bBright[i] != 0;
 		if (bOwn[i]) m.Translation = GetDefaultByType(m.GetClass()).Translation;
 		m.A_SetScale(bSX[i], bSY[i]);
@@ -1269,7 +1269,7 @@ class RSQSM_Down : EventHandler
 				{
 					tCol[i] = cc; tChWait[i] = 0;
 					tName[i] = NameOf(m);      // its colour words (RSQ Score's monster.name) come with the token
-					m.A_AttachLight('RSQSM_DownMark', DynamicLight.PointLight, Color(255, (cc >> 16) & 255, (cc >> 8) & 255, cc & 255),
+					RSQSM_FakeLights.Attach(m, 'RSQSM_DownMark', DynamicLight.PointLight, Color(255, (cc >> 16) & 255, (cc >> 8) & 255, cc & 255),
 						int(max(64, m.radius * 3)), 0, 0, (0, 0, m.Height * 0.6));
 					Log(String.Format("target %s: Champions gave its colour %06X (%s), %d tics after it became a target; plate name \"%s\"", m.GetClassName(), cc, ChampWhat(m), level.maptime - tBorn[i], tName[i]));
 				}

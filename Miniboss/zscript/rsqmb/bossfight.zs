@@ -1610,7 +1610,7 @@ extend class RSQMB_Handler
 		// (a Champion: Land spawns it as one, by Champions' own roll; ChampionFallback covers one Champions would not take)
 		// its light (Boss Effects Light, rsqmb_bossfx: one light a group, the Boss's; a thrall keeps BRIGHT and its colour)
 		if (isBoss || !FxLight())
-			a.A_AttachLight('RSQMB_Boost', DynamicLight.PointLight, Color(255, (col >> 16) & 255, (col >> 8) & 255, col & 255),
+			RSQMB_FakeLights.Attach(a, 'RSQMB_Boost', DynamicLight.PointLight, Color(255, (col >> 16) & 255, (col >> 8) & 255, col & 255),
 				int(max(64, a.radius * 3)), 0, 0, (0, 0, a.Height * 0.6));
 		a.bBRIGHT = true;
 		if (!isBoss) a.A_SetScale(a.Scale.X * TH_SCALE, a.Scale.Y * TH_SCALE);

@@ -12,6 +12,8 @@
 //   liquids        1 when liquids glow
 //   liquid         intArg = sector index: 1 if its floor or ceiling is a liquid, else 0 (intArg < 0: how many)
 //   darkdoomz      always 1: DarkDoomZ is built in (ddz.zs)
+//   lights.fake    1 when Fake Lights is on (rsqgd_fake_lights, answered with or without the handler): every mod's
+//                  lights are fakes then (tools/core/fakelight_template.zs, stamped into each mod that makes a light)
 //   profile        the profile showing now (its row; Random Profile answers the row it drew)
 //   GetString("profile") its name
 //
@@ -29,6 +31,7 @@ class RSQGD_Service : Service
 {
 	override int GetIntData(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		if (request ~== "lights.fake") return RSQGD_Handler.B("rsqgd_fake_lights", false) ? 1 : 0;
 		let h = RSQGD_Handler(EventHandler.Find("RSQGD_Handler"));
 		if (!h) return -1;
 		if (request ~== "version") return 2;

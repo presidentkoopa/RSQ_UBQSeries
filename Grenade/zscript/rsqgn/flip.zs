@@ -61,7 +61,7 @@ class RSQGN_Flip : Actor
 
 	void Show()
 	{
-		if (t >= n) { if (lit) A_RemoveLight('rsqgnflip'); Destroy(); return; }
+		if (t >= n) { if (lit) RSQGN_FakeLights.Remove(self, 'rsqgnflip'); Destroy(); return; }
 		if (spr.Size() == 0) Names();
 		int it = int(t);
 		int ni = it / 26;
@@ -85,13 +85,13 @@ class RSQGN_Flip : Actor
 			{
 				double g = step / 10.0;
 				int c = RSQGN_FlipData.GlowCol(seq);
-				A_AttachLight('rsqgnflip', DynamicLight.PointLight, Color(255, int(((c >> 16) & 255) * g), int(((c >> 8) & 255) * g), int((c & 255) * g)),
+				RSQGN_FakeLights.Attach(self, 'rsqgnflip', DynamicLight.PointLight, Color(255, int(((c >> 16) & 255) * g), int(((c >> 8) & 255) * g), int((c & 255) * g)),
 					int(RSQGN_FlipData.GlowRad(seq) * Scale.X / RSQGN_FlipData.Scale(seq)), 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, 24));
 				lastStep = step;
 			}
 			lit = true;
 		}
-		else if (lit) { A_RemoveLight('rsqgnflip'); lit = false; lastStep = 0; }
+		else if (lit) { RSQGN_FakeLights.Remove(self, 'rsqgnflip'); lit = false; lastStep = 0; }
 	}
 
 	override void Tick()

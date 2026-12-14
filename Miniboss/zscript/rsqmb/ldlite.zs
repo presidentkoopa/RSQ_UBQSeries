@@ -211,17 +211,27 @@ class RSQMB_LDLMon : Inventory
 	// ONE LIGHT ON THE MONSTER, the one his afterimages carried for its colour (his VisualEffectMaker's order of tests)
 	static void Glow(Actor o, bool on)
 	{
-		if (!on) { o.A_RemoveLight('RSQMB_LDLGlow'); return; }
+		if (!on) { RSQMB_FakeLights.Remove(o, 'RSQMB_LDLGlow'); return; }
 		static const String COL[] = { "DarkRed", "Red", "Orange", "Yellow", "DarkGreen", "Green", "Cyan", "Blue", "Indigo", "Violet",
 			"Pink", "Magenta", "Black", "Grey", "White", "Bronze", "Silver", "Gold" };
+		// Fake Lights (RSQ Glow In The Dark): the same light's colour, sizes and flicker, read off GLDEFS.ldlite, as a fake
+		static const int FCOL[] = { 0x800000, 0xFF0000, 0xFF9936, 0xFFDE00, 0x008000, 0x00FF00, 0xBAFFFF, 0x5959FF, 0x9E80FC, 0x800080,
+			0xFF828F, 0xFF0080, 0x666666, 0xBFBFBF, 0xFFFFFF, 0x9C6640, 0xCFFFFF, 0xFFED00 };
+		static const int FKIND[] = { 2, 2, 3, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1, 2, 1, 1, 1, 1 };   // 1 pulse, 2 flicker, 3 random flicker
+		static const double FPRM[] = { 0.1, 0.1, 0.01, 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 0.1, 3.5, 0.1, 5.0, 0.1, 1.0, 1.0, 1.0, 1.0 };
 		String ln = "LDMonsterGlowStandard1";
+		int fi = -1;
 		for (int i = 0; i < COL.Size(); i++)
 		{
 			String tn = "champion_" .. COL[i] .. "Token";
 			class<Inventory> tc = tn;
-			if (tc && o.FindInventory(tc)) { ln = "LDMonsterGlow" .. COL[i]; break; }
+			if (tc && o.FindInventory(tc)) { ln = "LDMonsterGlow" .. COL[i]; fi = i; break; }
 		}
-		bool ok = o.A_AttachLightDef('RSQMB_LDLGlow', ln);   // his GLDEFS light (GLDEFS.ldlite), by its name
+		bool ok;
+		if (RSQMB_FakeLights.On())
+			ok = fi < 0 ? RSQMB_FakeLights.Attach(o, 'RSQMB_LDLGlow', DynamicLight.FlickerLight, 0xB30000, 80, 100, 0, (0, 0, 0), 0.3)
+				: RSQMB_FakeLights.Attach(o, 'RSQMB_LDLGlow', FKIND[fi], FCOL[fi], fi == 2 ? 50 : 80, fi == 2 ? 140 : 100, 0, (0, 0, 0), FPRM[fi]);
+		else ok = o.A_AttachLightDef('RSQMB_LDLGlow', ln);   // his GLDEFS light (GLDEFS.ldlite), by its name
 		if (RSQMB_LDL.CI("rsqmb_ldl_legendarydebug", 0)) Console.Printf("RSQMB LegenDoom Lite: %s glows %s (%s)", o.GetClassName(), ln, ok ? "attached" : "NOT attached");
 	}
 }

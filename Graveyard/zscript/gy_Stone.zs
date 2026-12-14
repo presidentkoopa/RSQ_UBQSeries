@@ -295,8 +295,8 @@ class gy_Stone : Actor
     {
       if (_hasLight)
       {
-        A_RemoveLight('gy_grave_light');
-        A_RemoveLight('gy_gold_core');
+        RSQGY_FakeLights.Remove(self, 'gy_grave_light');
+        RSQGY_FakeLights.Remove(self, 'gy_gold_core');
         _hasLight   = false;
         _lastRadius = -1;
       }
@@ -320,7 +320,7 @@ class gy_Stone : Actor
     if (_hasLight && radius == _lastRadius && lc == _lastColor) { return; }
     _lastColor = lc;
 
-    A_AttachLight( 'gy_grave_light'
+    RSQGY_FakeLights.Attach(self, 'gy_grave_light'
                  , DynamicLight.PointLight
                  , lc
                  , radius
@@ -333,7 +333,7 @@ class gy_Stone : Actor
     // same spot, so the glow round the stone is twice as strong (one light is capped at full colour)
     if (_kind == 2)
     {
-      A_AttachLight('gy_gold_core', DynamicLight.PointLight, lc, max(1, int(radius * GOLD_CORE)), 0, DynamicLight.LF_ATTENUATE, (0, 0, 24));
+      RSQGY_FakeLights.Attach(self, 'gy_gold_core', DynamicLight.PointLight, lc, max(1, int(radius * GOLD_CORE)), 0, DynamicLight.LF_ATTENUATE, (0, 0, 24));
     }
 
     _hasLight   = true;

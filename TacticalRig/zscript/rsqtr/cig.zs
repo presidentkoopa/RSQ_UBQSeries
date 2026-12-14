@@ -1368,8 +1368,8 @@ class RSQTR_CigProp : RSQTR_HandProp
 	// the draw's flare: the ember blazes and throws sparks
 	void Flare()
 	{
-		A_RemoveLight("rsqtr_ember");
-		A_AttachLight("rsqtr_ember", DynamicLight.PointLight, "FF7A20", 10, 0, DYNAMICLIGHT.LF_ATTENUATE);
+		RSQTR_FakeLights.Remove(self, "rsqtr_ember");
+		RSQTR_FakeLights.Attach(self, "rsqtr_ember", DynamicLight.PointLight, "FF7A20", 10, 0, DYNAMICLIGHT.LF_ATTENUATE);
 		for (int i = 0; i < 6; i++)
 		{
 			let s = Actor.Spawn("RSQTR_Smoke", Tip());
@@ -1380,7 +1380,7 @@ class RSQTR_CigProp : RSQTR_HandProp
 	void SetLit()
 	{
 		burning = true; SetStateLabel("Lit");
-		A_AttachLight("rsqtr_ember", DynamicLight.PulseLight, "FF6020", 2, 4, DYNAMICLIGHT.LF_ATTENUATE, (0, 0, 0), 0.4);
+		RSQTR_FakeLights.Attach(self, "rsqtr_ember", DynamicLight.PulseLight, "FF6020", 2, 4, DYNAMICLIGHT.LF_ATTENUATE, (0, 0, 0), 0.4);
 	}
 
 	// The burning end: Ermac's mesh runs 9.5 units along X; at scale 0.3, ~1.7 forward.
@@ -1437,7 +1437,7 @@ class RSQTR_ZippoProp : RSQTR_HandProp
 		if (age == 7)
 		{
 			A_StartSound("rsqtr/ziplight", CHAN_AUTO, 0, 0.8);
-			A_AttachLight("rsqtr_zippo", DynamicLight.RandomFlickerLight, "FFF4A1", 7, 10, DYNAMICLIGHT.LF_ATTENUATE, (0, 0, 2));
+			RSQTR_FakeLights.Attach(self, "rsqtr_zippo", DynamicLight.RandomFlickerLight, "FFF4A1", 7, 10, DYNAMICLIGHT.LF_ATTENUATE, (0, 0, 2));
 		}
 	}
 
@@ -1475,7 +1475,7 @@ class RSQTR_Butt : Actor
 	// the tiny ember: a small orange light and a spark or two as it goes
 	void Ember()
 	{
-		A_AttachLight("rsqtr_flick", DynamicLight.PointLight, "FF6A1A", 2, 0, DYNAMICLIGHT.LF_ATTENUATE);
+		RSQTR_FakeLights.Attach(self, "rsqtr_flick", DynamicLight.PointLight, "FF6A1A", 2, 0, DYNAMICLIGHT.LF_ATTENUATE);
 	}
 
 	virtual class<Actor> LyingClass() { return "RSQTR_ButtLying"; }
@@ -1599,7 +1599,7 @@ class RSQTR_Cue : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		A_AttachLight("rsqtr_cue", DynamicLight.PointLight, "FF8030", 3, 0, DYNAMICLIGHT.LF_ATTENUATE);
+		RSQTR_FakeLights.Attach(self, "rsqtr_cue", DynamicLight.PointLight, "FF8030", 3, 0, DYNAMICLIGHT.LF_ATTENUATE);
 	}
 	States
 	{

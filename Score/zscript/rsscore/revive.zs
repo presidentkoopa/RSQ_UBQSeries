@@ -156,7 +156,7 @@ class RS_ScoreReviveFire : Actor
 
 		// one light for the whole fire, steady (no flicker)
 		lightCol = soul ? 0x60A0FF : 0xFF7A30;
-		A_AttachLight('RSScoreRevive', 0, lightCol, 160, 0, 8, (0, 0, 8));   // point light, LF_ATTENUATE
+		RSSC_FakeLights.Attach(self, 'RSScoreRevive', 0, lightCol, 160, 0, 8, (0, 0, 8));   // point light, LF_ATTENUATE
 	}
 
 	// a tongue born at the feet at tic t0, with a new build, size and timing
@@ -266,8 +266,8 @@ class RS_ScoreReviveFire : Actor
 		if (step > FIRE_END - 24 && step % 3 == 0)
 		{
 			int rad = int(160 * (1.0 - double(step - (FIRE_END - 24)) / 25.0));
-			if (rad > 8) A_AttachLight('RSScoreRevive', 0, lightCol, rad, 0, 8, (0, 0, 8));
-			else A_RemoveLight('RSScoreRevive');
+			if (rad > 8) RSSC_FakeLights.Attach(self, 'RSScoreRevive', 0, lightCol, rad, 0, 8, (0, 0, 8));
+			else RSSC_FakeLights.Remove(self, 'RSScoreRevive');
 		}
 	}
 

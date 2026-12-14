@@ -287,7 +287,7 @@ class RSQMB_Trait : Thinker
 		if (relight)
 		{
 			double pulse = flare ? 1.5 + 0.35 * sin(now * 30.0) : 1.0;
-			a.A_AttachLight('RSQMB_Trait', DynamicLight.PointLight, c, int(max(48, a.radius * 2.4) * pulse), 0, 0, (0, 0, 8));
+			RSQMB_FakeLights.Attach(a, 'RSQMB_Trait', DynamicLight.PointLight, c, int(max(48, a.radius * 2.4) * pulse), 0, 0, (0, 0, 8));
 		}
 		if ((now + b.idx) % 3 != 0) return;
 		int n = RSQMB_Handler.FxLight() ? 10 : 18;
@@ -1096,7 +1096,7 @@ class RSQMB_Trait : Thinker
 		spl.Clear();
 		if (b && b.mb)
 		{
-			b.mb.A_RemoveLight('RSQMB_Trait');
+			RSQMB_FakeLights.Remove(b.mb, 'RSQMB_Trait');
 			if (splWarn) { let vr = h ? h.VrService() : null; if (vr) vr.GetInt("word.clear", "SPLITTING!", 0, 0, b.mb); }
 		}
 		if (h && h.debug) Console.Printf("RSQMB trait t%d: boss %d %s: the fight is over, its fodder and copies go", level.maptime, b ? b.idx : -1, NameOf(kind));

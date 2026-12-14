@@ -133,6 +133,8 @@ OptionMenu "RSQGD_Options"
 	Option "Keys and Pickups", "rsqgd_items", "RSQGD_Items"
 	// tip: While a miniboss lives, the map turns its colour and throbs.
 	Option "Boss Tint", "rsqgd_mb", "OnOff"
+	// tip: Every RSQ mod's lights become cheap fakes: a soft glow and a glow on the floor, no real light. Faster in big fights.
+	Option "Fake Lights (faster)", "rsqgd_fake_lights", "OnOff"
 	StaticText " "
 	// tip: Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log.
 	Submenu "Test and Debug", "RSQGD_Test"

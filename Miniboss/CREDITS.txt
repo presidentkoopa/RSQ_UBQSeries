@@ -72,3 +72,8 @@ Food Sprites					- 	food barrel on realm667 credit to Yuyu3 & RPGMaker XP ( http
 Undying Champ Heart 			-	Binding of Isaac Rebirth - Edmund McMillen / Nicalis 
 Explosion / Projectile / Gibs	- 	Resources from Freedoom, various authors. Explosion sprite by Amuscaria
 balloon sprite					- 	Trickster Online, ripped by Dazz: https://www.spriters-resource.com/fullview/28482/
+
+THE CHAMPION AURA'S EFFECTS (2026-12-14, Champion Aura)
+  Drawn for this pack by Miniboss/tools/gen_champ_aura.py (Python, nearest-neighbor pixel art on the FX Lab's ramps,
+  lab/fx_lab/pixelize.py; no stock art): the floor ring CXR1-CXR4 and the power burst CXB1-CXB4, one frame per Champions
+  color, its ramps taken from Mikk-'s particle colors for each color.

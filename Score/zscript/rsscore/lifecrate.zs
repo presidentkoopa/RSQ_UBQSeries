@@ -58,7 +58,7 @@ class RSQ_ScoreLifeCrate : Inventory
 		home = pos;
 		homeFloor = floorz;
 		A_SetTranslation('RSQSC_LifeGold');
-		A_AttachLight('RSQSC_Life', DynamicLight.PointLight, Color(255, 255, 200, 48), 96, 0, 0, (0, 0, 20));
+		RSSC_FakeLights.Attach(self, 'RSQSC_Life', DynamicLight.PointLight, Color(255, 255, 200, 48), 96, 0, 0, (0, 0, 20));
 		voxel = Wads.CheckNumForName("PSTRA", Wads.ns_voxels) >= 0 || Wads.CheckNumForName("PSTRA0", Wads.ns_voxels) >= 0;
 		baseScaleX = Scale.X;
 		for (int i = 0; i < 16; i++) coreSpr[i] = GetSpriteIndex(String.Format("QLB%c", 65 + i));   // QLBA..QLBP
