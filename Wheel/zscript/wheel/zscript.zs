@@ -10873,6 +10873,12 @@ class wr_Rig : EventHandler
 	{
 		if (want == null || pmo == null) return want, hand;
 		if (isFistClass(want)) { let f = fistFor(pmo, hand); if (f) want = f; }
+		// THE OFF HAND PICKS THE SABER (owner 2026-12-14): RSQ Saber's second blade, in the off hand, when you carry it
+		if (hand == 1 && descends(want, clsNamed('UBQS_Saber')))
+		{
+			let sc = (Class<Weapon>)(clsNamed('UBQS_SaberOff'));
+			if (sc && pmo.FindInventory(sc)) return sc, 1;
+		}
 		int home = homeHandOf(want);
 		if (home >= 0) return want, home;
 		Class<Weapon> main = mainOfCopy(want);
@@ -10923,6 +10929,8 @@ class wr_Rig : EventHandler
 		// RSQ ShieldSaw: only its own Draw puts the shield in the hand (its handler takes back a shield anything else
 		// puts there), so the ring asks it by its network event, "ssq-draw", by name. Nothing to do if it is in hand.
 		bool viaSaw = isShieldSaw(want);
+		// RSQ Saber's second blade: only its own "ubqs_dual_out" brings it out (its handler keeps the pair in order)
+		bool viaSaber2 = want == (Class<Weapon>)(clsNamed('UBQS_SaberOff'));
 
 		let weap = Weapon(pmo.FindInventory(want));
 		// RSQ: the fist's card is always on the ring (ensureFistCards); a player without that fist is given it
@@ -10965,7 +10973,7 @@ class wr_Rig : EventHandler
 		// and both hands ended holding the pistol. The same gun is the same card (cardOf): that hand's version counts.
 		let otherW = otherHandWeapon();
 		bool sameGun = otherW != null && (weap == otherW || cardOf(weap.GetClass()) == cardOf(otherW.GetClass()));
-		if (!viaSaw && sameGun)
+		if (!viaSaw && !viaSaber2 && sameGun)
 		{
 			let twin = freeTwinOf(pmo, want);
 			if (twin != null)
@@ -11099,6 +11107,10 @@ class wr_Rig : EventHandler
 		{
 			if (pmo.player.OffhandWeapon != weap) EventHandler.SendNetworkEvent("ssq-draw");
 			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: ShieldSaw picked by hand %d: %s", mPokeHand, pmo.player.OffhandWeapon != weap ? "ssq-draw sent" : "already in the off hand");
+		}
+		else if (viaSaber2)
+		{
+			if (pmo.player.OffhandWeapon != weap) EventHandler.SendNetworkEvent("ubqs_dual_out");
 		}
 		else if (!swapped) equipInstantly(pmo, weap, mRigHand);
 		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: pick %s (card %s) -> hand %d%s", weap.GetClassName(), cardCls ? cardCls.GetClassName() : 'none', mRigHand, mKeepOpen ? " (the wheel stays open)" : "");
