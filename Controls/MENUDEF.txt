@@ -71,7 +71,7 @@ OptionMenu "RSQCT_TrainAsk" protected
 	Class "RSQCT_BigAsk"
 	Title "PLAY THE TUTORIAL?"
 	StaticText " "
-	StaticText "Sixteen rooms, one move each,"
+	StaticText "Seventeen rooms, one mod each,"
 	StaticText "taught by the colored monsters."
 	StaticText " "
 	StaticText "Always there later: F1, the TUTORIAL tab,"

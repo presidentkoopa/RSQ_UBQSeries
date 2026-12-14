@@ -16,8 +16,12 @@ import rig
 CTL = REPO + '/pk3/RSQ_Controls.pk3'
 names = ['VisualRewards', 'GlowInTheDark', 'Monsters', 'Score', 'Melee', 'DistanceGrab', 'Grenade', 'Grapple', 'SlowMo', 'TacticalRig', 'ShieldSaw', 'Saber', 'GunCards', 'Miniboss']
 files = ([REPO + '/pk3/RSQ_%s.pk3' % n for n in names] if mode != 'alone' else []) + [CTL]
-L = [384, 448, 448, 640, 512, 512, 640, 576, 512, 512, 576, 640, 512, 512, 640, 512]
-Y = [sum(L[:i]) + 16 * i for i in range(len(L))]
+import json
+RJ = json.load(open(REPO + '/tools/classroom/rooms.json'))
+NRM = len(RJ)
+Y = [RJ[str(k)][0] for k in range(NRM)]          # each room's south wall, by room number
+ZB = [RJ[str(k)][2] for k in range(NRM)]
+ORDER = sorted(range(NRM), key=lambda k: Y[k])   # the rooms as you walk them
 S = ['wait 30', 'vr_control_scheme 0', 'set rsqct_training_debug 1', 'set rsqmb_debug 1', 'qz_hmd "0 1.6 0 0 0 0"', 'qz_rhand "0.25 1.3 -0.3 0 0 0"', 'qz_lhand "-0.25 1.3 -0.3 30 0 0"',
      'echo MARK map', 'map RSQCLASS', 'wait 80']
 if mode == 'moves':
@@ -39,14 +43,70 @@ elif mode == 'door':
     for j in range(1, 6): P += ['qz_rhand "0.1 1.0 %.3f 30 0 0"' % (-0.1 - 0.7 * j / 5), 'wait 1']
     S += ['echo MARK button', 'set rsqml_debug 1', 'warp 52 %s' % os.environ.get('BY', '350'), 'wait 40'] + P + ['wait 40', 'echo MARK use button', '+use', 'wait 4', '-use', 'wait 30',
           'echo MARK door', 'warp 176 360', 'wait 20', '+use', 'wait 4', '-use', 'wait 80', 'echo MARK after', 'wait 10', 'quit']
+elif mode == 'guns':
+    # GUNS' extras: both hands on the gun, then the gun butt shove into the teacher (pad at -170, y0 + 200)
+    y3 = Y[3]
+    S += ['echo MARK guns', 'set rsqml_debug 1', 'warp 0 %d' % (y3 + 70), 'wait 100', 'slot 2', 'wait 40',
+          'echo MARK two hands on the gun', 'qz_rhand "0.2 1.3 -0.3 30 0 0"', 'qz_lhand "0.2 1.3 -0.6 30 0 0"', 'wait 40', 'qz_lhand "-0.25 1.3 -0.3 30 0 0"',
+          'echo MARK shove', 'warp -170 %d' % (y3 + 200 - 50), 'wait 30']
+    for rep in range(2):
+        S += ['qz_rhand "0.2 1.3 -0.1 30 0 0"', 'wait 14'] + ['qz_rhand "0.2 1.3 %.3f 30 0 0"' % (-0.1 - 0.6 * j / 5) for j in range(1, 6)]
+        S = S[:-5] + sum([[x, 'wait 1'] for x in S[-5:]], []) + ['wait 30']
+    S += ['echo MARK after', 'wait 10', 'quit']
+elif mode == 'chest':
+    # HOLSTERS' recenter: both hands flat on the chest for half a second
+    S += ['echo MARK holsters', 'warp 0 %d' % (Y[2] + 70), 'wait 100', 'echo MARK chest', 'qz_rhand "0.07 1.3 -0.12 30 0 0"', 'qz_lhand "-0.07 1.3 -0.12 30 0 0"', 'wait 40',
+          'echo MARK after', 'wait 10', 'quit']
+elif mode == 'headlock':
+    # HEADLOCK: the off hand on the teacher (pad at 0, y0 + 280) with the off grip (key 443) held; three punches; the throw
+    y16 = Y[16]
+    def rsweep(a, b, n=5):
+        out = ['qz_rhand "%.3f %.3f %.3f 30 0 0"' % a, 'wait 14']
+        for j in range(1, n + 1): out += ['qz_rhand "%.3f %.3f %.3f 30 0 0"' % (a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n), 'wait 1']
+        return out + ['wait 10']
+    S += ['echo MARK headlock', 'set rsqml_debug 1', 'warp 0 %d' % (y16 + 70), 'wait 100', 'warp 0 %d' % (y16 + 280 - 46), 'wait 30',
+          'echo MARK grab', 'qz_lhand "-0.1 1.2 -0.55 30 0 0"', 'wait 10', 'rig_key #443 down', 'wait 20', 'qz_lhand "-0.3 1.2 -0.5 30 0 0"', 'wait 10']
+    for i in range(3): S += ['echo MARK punch %d' % i] + rsweep((0.25, 1.3, -0.1), (-0.2, 1.25, -0.6))
+    S += ['wait 60', 'rig_key #443 up', 'wait 60', 'echo MARK grab again', 'qz_lhand "-0.1 1.2 -0.55 30 0 0"', 'wait 10', 'rig_key #443 down', 'wait 20', 'echo MARK throw']
+    for j in range(1, 5): S += ['qz_lhand "%.3f 1.3 %.3f 30 0 0"' % (-0.1 + 0.1 * j, -0.3 - 0.12 * j), 'wait 1']
+    S += ['rig_key #443 up'] + ['qz_lhand "0.4 1.3 -0.9 30 0 0"', 'wait 60', 'echo MARK after', 'wait 10', 'quit']
+elif mode == 'rest':
+    # one run, four rooms: SHIELDSAW's block and bash, FIRE AND LIGHT's next type, OFF THE FLOOR's hook on the monster,
+    # REACH's punched barrel
+    def lsweep(a, b, n=5, hand='qz_lhand'):
+        out = ['%s "%.3f %.3f %.3f 30 0 0"' % ((hand,) + a), 'wait 14']
+        for j in range(1, n + 1): out += ['%s "%.3f %.3f %.3f 30 0 0"' % (hand, a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n), 'wait 1']
+        return out + ['wait 14']
+    y7, y10, y11, y9 = Y[7], Y[10], Y[11], Y[9]
+    S += ['set rsqml_debug 1', 'echo MARK shield', 'warp -150 %d' % (y7 + 70), 'wait 60', 'set ssq_debug 1', 'warp -150 %d' % (y7 + 150), 'wait 100', 'qz_lhand "0 1.3 -0.4 30 -90 0"', 'wait 300',
+          'echo MARK bash', 'warp -150 %d' % (y7 + 260 - 50), 'wait 20'] + ['qz_lhand "0 1.2 -0.1 30 -90 0"', 'wait 14'] + sum([['qz_lhand "0 1.2 %.3f 30 -90 0"' % (-0.1 - 0.65 * j / 5), 'wait 1'] for j in range(1, 6)], []) + ['wait 20']
+    S += ['qz_lhand "-0.25 1.3 -0.3 30 0 0"', 'echo MARK fire', 'warp 0 %d' % (y10 + 70), 'wait 80', 'slot 9', 'wait 50', '+altattack', 'wait 4', '-altattack', 'wait 30']
+    S += ['echo MARK floor', 'warp -90 %d' % (y11 + 70), 'wait 80', 'set rsqgr_debug 1', 'qz_rhand "0.2 1.3 -0.3 %s 0 0"' % os.environ.get('HP', '48'), 'wait 10', 'netevent rsqgr_fire', 'wait 160', 'qz_rhand "0.2 1.3 -0.3 30 0 0"']
+    S += ['echo MARK reach', 'warp 0 %d' % (y9 + 70), 'wait 80', 'warp -200 %d' % (y9 + 140 - 44), 'wait 30'] + lsweep((0.2, 0.7, -0.1), (0.2, 0.7, -0.8), hand='qz_rhand') + ['wait 120']
+    S += ['echo MARK after', 'wait 10', 'quit']
+elif mode == 'shield':
+    y7 = Y[7]
+    S += ['set ssq_debug 1', 'echo MARK shield', 'warp -150 %d' % (y7 + 70), 'wait 60', 'warp -150 %d' % (y7 + 150), 'wait 100', 'qz_lhand "0 1.3 -0.4 30 -90 0"', 'wait 400',
+          'echo MARK bash', 'warp -150 %d' % (y7 + 260 - 50), 'wait 20']
+    for r in range(2):
+        S += ['qz_lhand "0 1.2 -0.1 30 -90 0"', 'wait 14'] + sum([['qz_lhand "0 1.2 %.3f 30 -90 0"' % (-0.1 - 0.65 * j / 5), 'wait 1'] for j in range(1, 6)], []) + ['wait 20']
+    S += ['echo MARK after', 'wait 10', 'quit']
+elif mode == 'floor':
+    y11 = Y[11]
+    S += ['echo MARK floor', 'warp -90 %d' % (y11 + 70), 'wait 80', 'set rsqgr_debug 1']
+    for hp in os.environ.get('HP', '39').split():
+        S += ['echo MARK aim ' + hp, 'warp -90 %d' % (y11 + 70), 'wait 20', 'qz_rhand "0.2 1.3 -0.3 %s 0 0"' % hp, 'wait 10', 'netevent rsqgr_fire', 'wait 130']
+    S += ['echo MARK after', 'wait 10', 'quit']
 elif mode == 'hands':
     # HANDS by real punches: the rig's right hand driven out and back at the teacher, as a headset's would be
     def punch(): return ['qz_rhand "0.2 1.3 -0.1 30 0 0"', 'wait 12'] + ['qz_rhand "0.2 1.3 %.3f 30 0 0"' % (-0.1 - 0.7 * i / 5) for i in range(1, 6) for _ in (0,)] 
-    P = []
-    for i in range(4):
-        P += ['qz_rhand "0.2 1.3 -0.1 30 0 0"', 'wait 14']
-        for j in range(1, 6): P += ['qz_rhand "0.2 1.3 %.3f 30 0 0"' % (-0.1 - 0.7 * j / 5), 'wait 1']
-        P += ['wait 12']
+    def sweep(a, b, n=5, hand='qz_rhand'):
+        out = ['%s "%.3f %.3f %.3f 30 0 0"' % ((hand,) + a), 'wait 14']
+        for j in range(1, n + 1): out += ['%s "%.3f %.3f %.3f 30 0 0"' % (hand, a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n), 'wait 1']
+        return out + ['wait 14']
+    P = ['echo MARK jab'] + sweep((0.2, 1.3, -0.1), (0.2, 1.3, -0.8))
+    P += ['echo MARK hook'] + sweep((0.6, 1.3, -0.35), (-0.1, 1.3, -0.8))
+    P += ['echo MARK uppercut'] + sweep((0.15, 0.8, -0.35), (0.15, 1.5, -0.8))
     def both(y, z, pit): return ['qz_rhand "0.2 %.3f %.3f %s 0 0"' % (y, z, pit), 'qz_lhand "-0.2 %.3f %.3f %s 0 0"' % (y, z, pit)]
     Q = ['echo MARK pound'] + both(1.5, -0.3, 30) + ['wait 30']
     for j in range(1, 6): Q += both(1.5 - 0.9 * j / 5, -0.3, 30) + ['wait 1']
@@ -55,9 +115,10 @@ elif mode == 'hands':
         Q += ['echo MARK thrust ' + pit] + both(1.3, -0.15, pit) + ['wait 30']
         for j in range(1, 6): Q += both(1.3, -0.15 - 0.5 * j / 5, pit) + ['wait 1']
         Q += ['wait 40']
-    S += ['echo MARK hands', 'warp 0 %d' % (Y[5] + 70), 'wait 100', 'set rsqml_debug 1', 'warp 0 %s' % os.environ.get('HY', '2762'), 'wait 40'] + P + Q + ['wait 60', 'echo MARK after', 'wait 10', 'quit']
+    S += ['echo MARK hands', 'warp 0 %d' % (Y[5] + 70), 'wait 100', 'set rsqml_debug 1', 'warp 0 %d' % (Y[5] + 250), 'wait 40'] + P + Q + ['wait 60', 'echo MARK after', 'wait 10', 'quit']
 else:
-    for k, y in enumerate(Y):
+    for k in ORDER:
+        y = Y[k]
         S += ['echo MARK room %d' % k, 'warp %d %d' % (100, y + 70), 'wait 120']
         S += ['netevent rsqct_class_open %d' % k, 'wait 90']
     S += ['echo MARK exit', 'warp 0 %d' % (Y[15] + 512 + 16 + 100), 'wait 60', 'echo MARK after', 'wait 10', 'quit']

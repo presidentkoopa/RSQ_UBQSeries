@@ -6,7 +6,7 @@ The series' buttons and its How To Play. RSQ_Controls.pk3 is the pk3 that sets t
 **RSQoopaControls**, the owner's controller layout, once when it first loads, and any time from Radiant Silvergun
 Options, where the same row switches back to **your own controls** (saved the moment you switched away from them).
 It also carries the series' one How To Play page, "HOW TO RIP AND TEAR": core moves only, five tabs (CONTROLS,
-BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: sixteen rooms, each taught by one of the colored monsters, each
+BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: seventeen rooms, each taught by one of the colored monsters, each
 opened by making that room's move.
 
 <a name="how-to-play"></a>
@@ -26,7 +26,7 @@ opened by making that room's move.
 | Start a new game | About 5 seconds into the first map, one line: "HOW TO PLAY: OPTIONS > RADIANT SILVERGUN OPTIONS", once that game | |
 | Open How To Play and press Left on the CONTROLS tab | The TUTORIAL tab: one row, PLAY THE TUTORIAL. Select asks yes / no; Yes starts the Tutorial (the map RSQCLASS) | |
 | Press Go to Tutorial (Options > Radiant Silvergun Options, the first row, in gold), then Yes | The Tutorial starts (from the title screen or a game: the game you are in is left) | |
-| Type `map RSQCLASS` in the console | The Tutorial starts: sixteen rooms (THE DOOR, THE WHEEL, HOLSTERS, GUNS, TWO HANDS, HANDS, SEND IT BACK, SHIELDSAW, SABER, REACH, FIRE AND LIGHT, OFF THE FLOOR, SLOW, DOWN, MONSTER TIERS, THE BOSS). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
+| Type `map RSQCLASS` in the console | The Tutorial starts: seventeen rooms (THE DOOR, THE WHEEL, HOLSTERS, GUNS, TWO HANDS, HANDS, HEADLOCK, SEND IT BACK, SHIELDSAW, SABER, REACH, FIRE AND LIGHT, OFF THE FLOOR, SLOW, DOWN, MONSTER TIERS, THE BOSS). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
 | Start the Tutorial without a room's mod | That room is open from the start, its teacher says NOT LOADED | |
 
 ## Keys
