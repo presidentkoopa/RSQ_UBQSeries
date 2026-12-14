@@ -7,7 +7,7 @@
 
 Every number comes from the code: the layout constants and the figure's chips from tools/howtoplay/howto_template.zs,
 the rows, the controller picture's words and parts, the body's MOVES and the section pictures from RSQ Controls'
-generated howto_data.zs (Controls/zscript/rsqct) and graphics/RSQCTPAD.png, the letters from RSQ Score's own fonts
+generated howto_data.zs (Controls/zscript/rsqct) and graphics/RSQCTTL.png / RSQCTTR.png (Meta's controllers), the letters from RSQ Score's own fonts
 (RSSCFON / RSSCFN2, FON2) and Visual Rewards' (RSQVRBF1), the colours from Score's TEXTCOLO and RSQ Monsters' TRNSLATE.
 It follows the page's Drawer step by step. The game's sprites come from an IWAD read here (never copied into the repo
 or a pk3; the pictures in design/howtoplay_preview are made with it). Assumed for the pictures: every series mod loaded,
@@ -685,14 +685,15 @@ def draw_art(P, sec, x, y, w, h):
 
 
 # the CONTROLS tab, as DrawControls / CtlSide draw it
-PAD = os.path.join(HUB, gen.PAD_PNG)
+PADS = {s: os.path.join(HUB, gen.PAD_PNGS[s]) for s in "LR"}
 
 
 def draw_controls(P, handed, view):
     VW, LISTX, PANELB = C["VW"], C["LISTX"], C["PANELB"]
     t = data_text()
     pw0, ph0 = int_const(t, "PAD_W"), int_const(t, "PAD_H")
-    AX, AY = int_array(t, "PAD_AX"), int_array(t, "PAD_AY")
+    AX = {s: int_array(t, "PAD%s_AX" % s) for s in "LR"}
+    AY = {s: int_array(t, "PAD%s_AY" % s) for s in "LR"}
     calls = str_array(t, "CTL_CALL")
     notes = [unz(re.search(r'const %s = "((?:[^"\\]|\\.)*)";' % n, t).group(1)) for n in ("CTL_NOTE", "CTL_NOTE2")]
     CTLY, STRIPH, NV = C["CTLY"], C["CTLSTRIPH"], int(C["CTLVIEWS"])
@@ -711,19 +712,13 @@ def draw_controls(P, handed, view):
     PADY, PADVH, PADLX, PADRX = C["PADY"], C["PADVH"], C["PADLX"], C["PADRX"]
     kv = PADVH / ph0
     pw = pw0 * kv
-    pad = Image.open(PAD).convert("RGBA").resize((round(pw * S), round(PADVH * S)), Image.LANCZOS)
-    P.im.paste(pad, (round(PADLX * S), round(PADY * S)), pad)
-    fl = pad.transpose(Image.FLIP_LEFT_RIGHT)
-    P.im.paste(fl, (round(PADRX * S), round(PADY * S)), fl)
+    for s, x0 in (("L", PADLX), ("R", PADRX)):
+        pad = Image.open(PADS[s]).convert("RGBa").resize((round(pw * S), round(PADVH * S)), Image.LANCZOS).convert("RGBA")
+        P.im.paste(pad, (round(x0 * S), round(PADY * S)), pad)
 
     def part(left, p):
-        x = PADLX + AX[p] * kv if left else PADRX + (pw0 - AX[p]) * kv
-        return x, PADY + AY[p] * kv
-    for side in (0, 1):
-        for p in (5, 6):
-            lt = ("Y" if p == 5 else "X") if side == 0 else ("B" if p == 5 else "A")
-            ax, ay = part(side == 0, p)
-            P.txt(SMALL, "RSScore_White", ax - SMALL.width(lt) / 2, ay - SMALL.h / 2, lt, 1.0, 0.9)
+        s = "L" if left else "R"
+        return (PADLX if left else PADRX) + AX[s][p] * kv, PADY + AY[s][p] * kv
     LR, RL, CW = C["CALLLR"], C["CALLRL"], C["CALLW"]
     TOP, BOT, NH, LH, GAP = C["CALLTOP"], C["CALLBOT"], C["CALLNAMEH"], C["CALLLINEH"], C["CALLGAP"]
 
@@ -760,7 +755,7 @@ def draw_controls(P, handed, view):
             for k, l in enumerate(ln):
                 text("RSScore_White", left, y + NH + k * LH, l, 1.1)
     nk, w = 0.85, VW - 2 * LISTX
-    ny = PADY + PADVH + 4
+    ny = BOT + 4
     P.fit(SMALL, "RSScore_Gold", LISTX + max(0, (w - SMALL.width(notes[0]) * nk) / 2), ny, w, notes[0], nk, 0.6)
     P.fit(SMALL, "RSScore_White", LISTX + max(0, (w - SMALL.width(notes[1]) * nk) / 2), ny + SMALL.h * nk + 3, w, notes[1], nk, 0.6, 0.8)
 

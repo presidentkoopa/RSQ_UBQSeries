@@ -26,9 +26,11 @@ in a headset. Look at the pictures in `design/howtoplay_preview/` (`tools/howtop
   strip under the tabs, in the family colours), the entries its rows, Bonus and Needs its detail. A change to the
   Glossary makes `--check` fail until the page is regenerated. Score's own "Glossary" row still opens the Glossary.
 - **The CONTROLS tab comes first** (owner 11:33; redrawn 2026-12-13, owner: "we have access to quest control
-  diagrams"): the two Touch controllers as the front README's `keys_controllers.png` draws them, from the same drawing
-  code (`design/readme_art/quest_touch.py`; the generator renders the left one alone, no words, to
-  `Controls/graphics/RSQCTPAD.png`, and the page draws it twice, the right one flipped). Each button's words stand
+  diagrams"; 2026-12-14: Meta's own pictures in place of our drawing): the left and right Touch controllers as Meta
+  draws them, the same pictures as the front README's `keys_controllers.png` (`design/readme_art/touch_official.py`:
+  the source art in `design/readme_art/touch/` with Meta's image terms, `ATTRIBUTION_META.txt`, and where each part is;
+  the generator scales them, never redrawn or mirrored, to `Controls/graphics/RSQCTTL.png` and `RSQCTTR.png`). Meta is
+  credited in the README's credits only, nothing in the game. Each button's words stand
   beside its controller with a gold line to the button, in the game's font (sharp in the headset), one view at a time:
   PRESS, RIGHT GRIP + PRESS, DOUBLE PRESS (Up / Down or the strip); a button with nothing in a view is left out, the
   modifier grip says HOLD IT FOR THESE in the grip view. Under them "OPTIONS > RADIANT SILVERGUN OPTIONS > CONTROLS

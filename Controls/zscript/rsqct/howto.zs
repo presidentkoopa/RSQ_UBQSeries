@@ -98,19 +98,19 @@ class RSQCT_HowToMenu : ListMenu
 	const BODYROWH = 22;     // the body tab's list
 	const BODYROWS = 4;
 	const PANELB = 376;      // the panels' foot
-	// the CONTROLS tab (2026-12-13, owner: "we have access to quest control diagrams"): the two Touch controllers
-	// (graphics/RSQCTPAD.png, the left one; the right one is it flipped) with each button's words beside them, one view at
-	// a time (CTLVIEWS: press, grip + press, double press; Up / Down or the strip)
+	// the CONTROLS tab (2026-12-13, owner: "we have access to quest control diagrams"): the two Touch controllers as Meta
+	// draws them (2026-12-14: graphics/RSQCTTL.png and RSQCTTR.png) with each button's words beside them, one view at a
+	// time (CTLVIEWS: press, grip + press, double press; Up / Down or the strip)
 	const CTLY = 94;         // the view strip
 	const CTLSTRIPH = 18;
 	const CTLVIEWS = 3;
-	const PADY = 120;        // the pictures' top and height
-	const PADVH = 230;
-	const PADLX = 190;       // the left picture's left edge; the right (flipped) one's
-	const PADRX = 323;
-	const CALLLR = 182;      // the left words' right edge, the right words' left edge, their width
-	const CALLRL = 458;
-	const CALLW = 166;
+	const PADY = 142;        // the pictures' top and height (Meta's pictures are wider than they are tall: 140 wide)
+	const PADVH = 174;
+	const PADLX = 179;       // the left picture's left edge; the right one's
+	const PADRX = 321;
+	const CALLLR = 174;      // the left words' right edge, the right words' left edge, their width
+	const CALLRL = 466;
+	const CALLW = 158;
 	const CALLTOP = 134;     // the words' column, under its title (LEFT / RIGHT CONTROLLER), down to CALLBOT
 	const CALLBOT = 350;
 	const CALLNAMEH = 10;    // a part's name line and each of its word lines
@@ -873,8 +873,9 @@ class RSQCT_HowToMenu : ListMenu
 	}
 
 	// THE CONTROLS TAB (owner 2026-12-13: "we have access to quest control diagrams"; it was RSQoopaControls' two tables,
-	// owner 2026-11-27 11:33): the two Touch controllers as the front page draws them (graphics/RSQCTPAD.png, made from
-	// design/readme_art/quest_touch.py by tools/howtoplay/gen_howtoplay.py; the right one is the same picture flipped),
+	// owner 2026-11-27 11:33): the two Touch controllers as Meta draws them (owner 2026-12-14; graphics/RSQCTTL.png and
+	// RSQCTTR.png, scaled from design/readme_art/touch/ by tools/howtoplay/gen_howtoplay.py, the same pictures as the
+	// front page's; their buttons carry their own letters),
 	// each button's words beside its controller with a line to the button, one view at a time: PRESS, RIGHT GRIP + PRESS,
 	// DOUBLE PRESS (Up / Down, or the strip). The words are GENERATED from the ini in the picture's own words
 	// (RSQCT_HowToData.CTL_CALL), drawn in the game's font so they stay sharp; a button with nothing in a view is left out.
@@ -903,31 +904,20 @@ class RSQCT_HowToMenu : ListMenu
 		// the controllers
 		double kv = PADVH / double(RSQCT_HowToData.PAD_H);
 		double pw = RSQCT_HowToData.PAD_W * kv;
-		TextureID pad = TexMan.CheckForTexture("RSQCTPAD", TexMan.Type_Any);
-		if (pad.IsValid())
-		{
-			Screen.DrawTexture(pad, false, ox + PADLX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
+		TextureID padL = TexMan.CheckForTexture("RSQCTTL", TexMan.Type_Any);
+		TextureID padR = TexMan.CheckForTexture("RSQCTTR", TexMan.Type_Any);
+		if (padL.IsValid())
+			Screen.DrawTexture(padL, false, ox + PADLX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
 				DTA_LeftOffset, 0, DTA_TopOffset, 0);
-			Screen.DrawTexture(pad, false, ox + PADRX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
-				DTA_LeftOffset, 0, DTA_TopOffset, 0, DTA_FlipX, true);
-		}
-		// the letters on the face buttons (point 5 the upper one's centre, 6 the lower one's): the controllers' own
-		for (int side = 0; side < 2; side++)
-		{
-			for (int p = 5; p <= 6; p++)
-			{
-				String lt = side == 0 ? (p == 5 ? "Y" : "X") : (p == 5 ? "B" : "A");
-				double ax, ay;
-				[ax, ay] = PadPart(side == 0, p);
-				Txt(fSmall, white, ax - fSmall.StringWidth(lt) / 2.0, ay - fSmall.GetHeight() / 2.0, lt, 1.0, 0.9);
-			}
-		}
+		if (padR.IsValid())
+			Screen.DrawTexture(padR, false, ox + PADRX * s, oy + PADY * s, DTA_DestWidthF, pw * s, DTA_DestHeightF, PADVH * s,
+				DTA_LeftOffset, 0, DTA_TopOffset, 0);
 		CtlSide(true, white, gold);
 		CtlSide(false, white, gold);
 
 		double nk = 0.85, w = VW - 2 * LISTX;
 		String n1 = RSQCT_HowToData.CTL_NOTE, n2 = RSQCT_HowToData.CTL_NOTE2;
-		double ny = PADY + PADVH + 4;
+		double ny = CALLBOT + 4;
 		Fit(fSmall, gold, LISTX + max(0, (w - fSmall.StringWidth(n1) * nk) / 2), ny, w, n1, nk, 0.6);
 		Fit(fSmall, white, LISTX + max(0, (w - fSmall.StringWidth(n2) * nk) / 2), ny + fSmall.GetHeight() * nk + 3, w, n2, nk, 0.6, 0.8);
 	}
@@ -940,13 +930,13 @@ class RSQCT_HowToMenu : ListMenu
 	}
 
 	// a part's point on a controller picture (virtual): 0 trigger, 1 upper button, 2 lower button, 3 stick, 4 grip (where
-	// a line ends); 5, 6 the upper and lower buttons' centres
+	// a line ends); each picture has its own (PADL_ the left one's, PADR_ the right one's)
 	double, double PadPart(bool leftPad, int p)
 	{
 		double kv = PADVH / double(RSQCT_HowToData.PAD_H);
-		double px = RSQCT_HowToData.PAD_AX[p], py = RSQCT_HowToData.PAD_AY[p];
-		double x = leftPad ? PADLX + px * kv : PADRX + (RSQCT_HowToData.PAD_W - px) * kv;
-		return x, PADY + py * kv;
+		double px = leftPad ? RSQCT_HowToData.PADL_AX[p] : RSQCT_HowToData.PADR_AX[p];
+		double py = leftPad ? RSQCT_HowToData.PADL_AY[p] : RSQCT_HowToData.PADR_AY[p];
+		return (leftPad ? PADLX : PADRX) + px * kv, PADY + py * kv;
 	}
 
 	// one controller's words: its title, then each part's name (green) and lines (white), as near its part's height as

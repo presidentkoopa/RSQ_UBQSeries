@@ -32,10 +32,13 @@ def rows(press=None,dbl=None,mod=None):
     if mod: out.append((RG,mod))
     return out
 # ---------------------------------------------------------------- look
-S=3; H=860; YO=110
+H=860; IT=96; IH=600   # the canvas's height; the controllers' pictures' top and height
 BG=(14,11,20); LINE=(214,162,48)
-# the controller itself: design/readme_art/quest_touch.py (also drawn in-game by tools/howtoplay/gen_howtoplay.py)
-sys.path.insert(0,REPO+'/design/readme_art'); from quest_touch import draw_controller
+# the controllers: Meta's own pictures (owner 2026-12-14), design/readme_art/touch_official.py, the same as How To Play's
+# CONTROLS tab (tools/howtoplay/gen_howtoplay.py). (c) Meta (Oculus), under Meta's image terms
+# (design/readme_art/touch/ATTRIBUTION_META.txt); credited in the README's credits. Scaled, never redrawn.
+sys.path.insert(0,REPO+'/design/readme_art'); import touch_official as TO
+IK=IH/TO.SIZE[1]; IW=round(TO.SIZE[0]*IK)
 WH=((205,205,215),(255,255,255)); TAG=((140,140,155),(175,175,190))
 def T(s,look,sc=2): m=mask(s,F2); return paint(m,*look).resize((m.width*sc,m.height*sc),Image.NEAREST)
 def Big(s,look,sc=2): im=boxed(paint(mask(s,F1),*look),1); return im.resize((im.width*sc,im.height*sc),Image.NEAREST)
@@ -64,31 +67,34 @@ BL=dict(lt=block('TRIGGER',rows(b('Shift'),None,b('Alt'))),
         ra=block('A',rows(b('Pad_A'),d('Pad_A'),b('LThumb'))),
         rg=block('GRIP',[('HOLD','MODIFIER')]))
 wd=lambda *k: max(BL[x][0].width for x in k)
-cxL=40+wd('lt','ls')+70+160
-ix=cxL+190
-cxR=ix+wd('ly','lx','lg')+90+wd('rb','ra','rg')+190
-W=cxR+230+wd('rt','rs')+40
-big=Image.new('RGB',(W*S,H*S),BG); g=ImageDraw.Draw(big)
-L=draw_controller(g,S,YO,cxL,1); R=draw_controller(g,S,YO,cxR,-1)
-img=big.resize((W,H),Image.LANCZOS).convert('RGBA'); dr=ImageDraw.Draw(img)
-for anc,lt in ((L['up'],'Y'),(L['lo'],'X'),(R['up'],'B'),(R['lo'],'A')):
-    t=T(lt,WH); img.alpha_composite(t,(int(anc[0]-t.width/2),int(anc[1]+YO-t.height/2)))
+xL=40+wd('lt','ls')+120                       # the left picture's left edge
+ix=xL+IW+40                                    # the left controller's inner column
+xR=ix+wd('ly','lx','lg')+60+wd('rb','ra','rg')+40+40   # the right picture's left edge
+W=xR+IW+120+wd('rt','rs')+40
+img=Image.new('RGBA',(W,H),BG+(255,)); dr=ImageDraw.Draw(img)
+for side,x0 in (('L',xL),('R',xR)): img.alpha_composite(TO.scaled(side,IW,IH),(x0,IT))
+def pt(side,name):
+    x,y=TO.POINTS[side][name]; return ((xL if side=='L' else xR)+x*IK, IT+y*IK)
 def place(bk,x,y,anchor,line_from_right):
     im,hh=bk; img.alpha_composite(im,(int(x),int(y)))
     ey=int(y+hh/2); ex=int(x+im.width+16) if line_from_right else int(x-16)
-    ax,ay=anchor[0],anchor[1]+YO
+    ax,ay=anchor
     elbow=ax-40 if line_from_right else ax+40
     dr.line([(ex,ey),(elbow,ey),(ax,ay)],fill=LINE,width=3,joint='curve')
     dr.ellipse([ax-6,ay-6,ax+6,ay+6],fill=LINE)
     return im
-place(BL['lt'],40,YO+70,L['TRIG_OUT'],True); place(BL['ls'],40,YO+300,L['STICK_OUT'],True)
-place(BL['ly'],ix,YO+150,L['UP_IN'],False); place(BL['lx'],ix,YO+330,L['LO_IN'],False); place(BL['lg'],ix,YO+500,L['GRIP_IN'],False)
-place(BL['rt'],W-40-BL['rt'][0].width,YO+70,R['TRIG_OUT'],False); place(BL['rs'],W-40-BL['rs'][0].width,YO+260,R['STICK_OUT'],False)
-def rplace(bk,y,anc): place(bk,cxR-190-bk[0].width,y,anc,True)
-rplace(BL['rb'],YO+150,R['UP_IN']); rplace(BL['ra'],YO+330,R['LO_IN']); rplace(BL['rg'],YO+500,R['GRIP_IN'])
+def column(items,x_of,from_right):
+    """blocks top to bottom, each headed as near its part's height as it fits under the one above"""
+    y=IT+20
+    for key,anc in sorted(items,key=lambda t:t[1][1]):
+        bk=BL[key]; y=max(y,anc[1]-bk[1]/2); place(bk,x_of(bk),y,anc,from_right); y+=bk[0].height+24
+column([('lt',pt('L','trig')),('ls',pt('L','stick'))],lambda bk:40,True)
+column([('ly',pt('L','up_in')),('lx',pt('L','lo_in')),('lg',pt('L','grip_in'))],lambda bk:ix,False)
+column([('rt',pt('R','trig')),('rs',pt('R','stick'))],lambda bk:W-40-bk[0].width,False)
+column([('rb',pt('R','up_in')),('ra',pt('R','lo_in')),('rg',pt('R','grip_in'))],lambda bk:xR-40-bk[0].width,True)
 top=Big('RSQOOPACONTROLS',COL['gold'],3); img.alpha_composite(top,((W-top.width)//2,26))
-for cx,t in ((cxL,'LEFT'),(cxR,'RIGHT')):
-    tt=Big(t,COL['red']); img.alpha_composite(tt,(cx-tt.width//2+10,YO+640))
-note=T('DASHED = UNDER YOUR FINGERS     HOLD RIGHT GRIP FOR EVERY  RIGHT GRIP +  LINE',TAG)
+for x0,t in ((xL,'LEFT'),(xR,'RIGHT')):
+    tt=Big(t,COL['red']); img.alpha_composite(tt,(x0+IW//2-tt.width//2,IT+IH+14))
+note=T('HOLD RIGHT GRIP FOR EVERY  RIGHT GRIP +  LINE',TAG)
 img.alpha_composite(note,((W-note.width)//2,H-50))
 img.convert('RGB').save(os.path.join(OUTDIR,'keys_controllers.png')); print(img.size)

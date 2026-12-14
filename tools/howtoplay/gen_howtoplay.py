@@ -198,46 +198,39 @@ def section_art(problems):
     return out
 
 
-# THE CONTROLLER PICTURE (2026-12-13, owner: "we have access to quest control diagrams"): the same Touch controller the
-# front page's keys_controllers.png draws (design/readme_art/quest_touch.py), the left one alone, no words, as the
-# graphic Controls/graphics/RSQCTPAD.png. The page draws it twice (the right one flipped) and writes the buttons' words
-# over it in the game's own font, so they stay sharp in the headset and come from the same ini (CTL_CALL).
-# PAD_SCALE: its pixels per drawing unit (the front page's is 1). Needs Pillow; without it the picture is neither
-# written nor checked (its anchors still are).
-PAD_PNG = os.path.join("Controls", "graphics", "RSQCTPAD.png")
-PAD_SCALE = 1.25
-PAD_PARTS = ("trig", "up", "lo", "stick", "grip")   # CTL_CALL's part numbers, in this order
-PAD_POINTS = PAD_PARTS + ("upc", "loc")             # PAD_AX / PAD_AY: the parts, then the face buttons' centres
+# THE CONTROLLER PICTURES (2026-12-13, owner: "we have access to quest control diagrams"; 2026-12-14 the owner: Meta's
+# own Touch controller images in place of our drawing): design/readme_art/touch_official.py's two pictures, the left and
+# the right controller as Meta draws them, scaled to PAD_LUMP_W wide (alpha kept, never redrawn or mirrored) as the
+# graphics Controls/graphics/RSQCTTL.png and RSQCTTR.png. The page draws each beside its words and writes the buttons'
+# words in the game's own font, so they stay sharp in the headset and come from the same ini (CTL_CALL). Where each part
+# is: touch_official.POINTS, measured on the source pictures, scaled here to the lumps' pixels. Needs Pillow for the
+# pictures; without it they are neither written nor checked (their anchors still are).
+# Meta's image terms: design/readme_art/touch/ATTRIBUTION_META.txt, credited in the README's credits only.
+PAD_PNGS = {"L": os.path.join("Controls", "graphics", "RSQCTTL.png"), "R": os.path.join("Controls", "graphics", "RSQCTTR.png")}
+PAD_PNG = PAD_PNGS["L"]                             # the wiring check's message names one
+PAD_LUMP_W = 512                                    # 2/3 of the source: sharp at the page's size in a headset
+PAD_PARTS = ("trig", "up", "lo", "stick", "grip")   # CTL_CALL's part numbers, in this order; PAD_?X / PAD_?Y: these
 
 
 def pad_art():
-    """(the picture as a PIL image, or None without Pillow; (w, h); {part: (x, y)} in its pixels)"""
+    """({side: the picture as a PIL image} or None without Pillow; (w, h); {side: {part: (x, y)} in its pixels})"""
     sys.path.insert(0, os.path.join(HUB, "design", "readme_art"))
-    import quest_touch as qt
-    E, S, pad = qt.EXTENT, 3, 4
-    w, h = E["right"] - E["left"] + 2 * pad, E["bottom"] - E["top"] + 2 * pad
-    cx, yo = -E["left"] + pad, -E["top"] + pad
-    W, H = int(round(w * PAD_SCALE)), int(round(h * PAD_SCALE))
+    import touch_official as to
+    sw, sh = to.SIZE
+    W, H = PAD_LUMP_W, int(round(sh * PAD_LUMP_W / float(sw)))
+    k = W / float(sw)
+    anchors = {s: {p: (int(round(to.POINTS[s][p][0] * k)), int(round(to.POINTS[s][p][1] * k))) for p in PAD_PARTS}
+               for s in "LR"}
     try:
-        from PIL import Image, ImageDraw
+        import PIL  # noqa: F401
     except ImportError:
-        Image = None
-    if Image:
-        big = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
-        pts = qt.draw_controller(ImageDraw.Draw(big), S, yo, cx, 1)
-        img = big.convert("RGBa").resize((W, H), Image.LANCZOS).convert("RGBA")
-    else:
-        class Nothing:
-            def __getattr__(self, n):
-                return lambda *a, **k: None
-        pts, img = qt.draw_controller(Nothing(), S, yo, cx, 1), None
-    # a face button's line ends at its edge on the stick's side (towards its words), so its letter stays readable
-    # (upc, loc: the face buttons' centres, where their letters go)
-    edge = {"up": -25, "lo": -25}
-    anchors = {k: (int(round((pts[k][0] + edge.get(k, 0)) * PAD_SCALE)), int(round((pts[k][1] + yo) * PAD_SCALE))) for k in PAD_PARTS}
-    for k in ("up", "lo"):
-        anchors[k + "c"] = (int(round(pts[k][0] * PAD_SCALE)), int(round((pts[k][1] + yo) * PAD_SCALE)))
-    return img, (W, H), anchors
+        return None, (W, H), anchors
+    imgs = {}
+    for s in "LR":
+        if to.load(s).size != (sw, sh):
+            sys.exit("%s is not %dx%d (touch_official.SIZE; its POINTS are measured on it)" % (to.SRC[s], sw, sh))
+        imgs[s] = to.scaled(s, W, H)
+    return imgs, (W, H), anchors
 
 
 def pad_calls():
@@ -246,6 +239,7 @@ def pad_calls():
     the rest of its button ("UP: JUMP"), LEFT and RIGHT on one line when they say the same."""
     off, main = controls_panels()
     img, size, anc = pad_art()
+    anc = anc["L"]   # top to bottom: both pictures' parts stand in the same order
 
     def part(b):
         if b.startswith("STICK"):
@@ -786,13 +780,14 @@ def data_file(builds):
     L.append("\tconst CTL_NOTE2 = %s;" % zstr(clean(crouch_words())))
     L.append("")
     img, (pw, ph), anc = pad_art()
-    L.append("\t// THE CONTROLLER PICTURE: graphics/RSQCTPAD.png, the left Touch controller (design/readme_art/quest_touch.py), its")
-    L.append("\t// size and where each part is in its pixels (trig, up, lo, stick, grip: where a line ends; then the upper and")
-    L.append("\t// lower face buttons' centres, for their letters); the right one is it flipped")
+    L.append("\t// THE CONTROLLER PICTURES: graphics/RSQCTTL.png and RSQCTTR.png, the left and right Touch controllers as")
+    L.append("\t// Meta draws them (design/readme_art/touch_official.py), their size and where each part is in their pixels")
+    L.append("\t// (trig, up, lo, stick, grip: where a line ends), the left one's (PADL_) and the right one's (PADR_)")
     L.append("\tconst PAD_W = %d;" % pw)
     L.append("\tconst PAD_H = %d;" % ph)
-    L.append("\tstatic const int PAD_AX[] = { %s };" % ", ".join(str(anc[k][0]) for k in PAD_POINTS))
-    L.append("\tstatic const int PAD_AY[] = { %s };" % ", ".join(str(anc[k][1]) for k in PAD_POINTS))
+    for s in "LR":
+        L.append("\tstatic const int PAD%s_AX[] = { %s };" % (s, ", ".join(str(anc[s][k][0]) for k in PAD_PARTS)))
+        L.append("\tstatic const int PAD%s_AY[] = { %s };" % (s, ", ".join(str(anc[s][k][1]) for k in PAD_PARTS)))
     L.append("\t// its words: HAND|VIEW (0 press, 1 grip + press, 2 double press)|PART|NAME|line~line, top to bottom")
     probs = []
     for nm, rows, head in (("CTL_CALL", pad_calls(), ""),
@@ -993,7 +988,7 @@ def controls_wiring():
             bad.append("%s: %s is not in AddEventHandlers" % (CTL_MAPINFO, h))
     # the controller picture is a graphic lump: the pk3 must carry Controls/graphics/
     if not re.search(r"'Controls':\s*\('RSQ_Controls\.pk3',\s*'list',\s*\[[^\]]*'graphics'", read("tools/build_all.py")):
-        bad.append("tools/build_all.py: RSQ Controls' list has no 'graphics' (%s, the CONTROLS tab's picture)" % PAD_PNG)
+        bad.append("tools/build_all.py: RSQ Controls' list has no 'graphics' (%s, the CONTROLS tab's pictures)" % ", ".join(PAD_PNGS.values()))
     cv = read("Controls/CVARINFO.txt")
     if not re.search(r"\brsqct_layout_asked\b", cv):
         bad.append("Controls/CVARINFO.txt: no rsqct_layout_asked")
@@ -1040,22 +1035,30 @@ def main():
                 os.makedirs(os.path.dirname(full), exist_ok=True)
                 with open(full, "w", encoding="utf-8", newline="\n") as f:
                     f.write(text)
-    # the controller picture (pad_art): compared by its pixels, not its file's bytes (Pillow's PNG writer may differ)
-    img, size, anc = pad_art()
-    if img is None:
-        print("NOTE: no Pillow (python3 -m pip install pillow): %s neither written nor checked" % PAD_PNG)
+    # the controller pictures (pad_art): compared by their pixels, not their files' bytes (Pillow's PNG writer may differ)
+    imgs, size, anc = pad_art()
+    if imgs is None:
+        print("NOTE: no Pillow (python3 -m pip install pillow): %s neither written nor checked" % ", ".join(PAD_PNGS.values()))
     else:
         from PIL import Image
-        full = os.path.join(HUB, PAD_PNG)
-        same = False
-        if os.path.exists(full):
-            had = Image.open(full).convert("RGBA")
-            same = had.size == img.size and had.tobytes() == img.tobytes()
-        if not same:
-            stale.append(PAD_PNG)
+        for side in "LR":
+            img, rel = imgs[side], PAD_PNGS[side]
+            full = os.path.join(HUB, rel)
+            same = False
+            if os.path.exists(full):
+                had = Image.open(full).convert("RGBA")
+                same = had.size == img.size and had.tobytes() == img.tobytes()
+            if not same:
+                stale.append(rel)
+                if not check:
+                    os.makedirs(os.path.dirname(full), exist_ok=True)
+                    img.save(full, optimize=True)
+        # the drawn controller the page used before 2026-12-14: gone from the pk3
+        gone = os.path.join("Controls", "graphics", "RSQCTPAD.png")
+        if os.path.exists(os.path.join(HUB, gone)):
+            stale.append(gone + " (no longer used)")
             if not check:
-                os.makedirs(os.path.dirname(full), exist_ok=True)
-                img.save(full, optimize=True)
+                os.remove(os.path.join(HUB, gone))
     problems += controls_wiring()
     for b in mods:
         problems += leftovers(b)
