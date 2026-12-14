@@ -93,9 +93,14 @@ class RSQCT_HowToData ui
 		"GRAB|BAR1A0|-|-",
 		"GRENADE|QGN3A0|-|-",
 		"SHIELDSAW|CSAWA0|-|-",
+		"SABER|WRISABER|-|-",
+		"WHIP|#CRACK!|-|-",
+		"GRAPPLE|RSGHA3A7|-|-",
+		"SLOW MOTION|RSQSMHG|-|-",
+		"YOUR WATCH|#12:00|-|-",
 		"FLARE AND LIGHT|TLP2A0/CANDA0|-|-",
 		"THE WHEEL|SHOTA0 SGN2A0 MGUNA0 LAUNA0|- - - -|- - - -",
-		"SCORE|MEGAA0 SOULA0|- -|- -",
+		"SCORE|#12500 #COMBO!|- -|- -",
 		"BOSS|CYBRA1/SPIDA1|-|-",
 		"MONSTERS|TROOA1 TROOA1 TROOA1 TROOA1 TROOA1|- rs_bdtier_green rs_bdtier_blue rs_bdtier_red rs_bdtier_abyss|COMMON GREEN BLUE RED ABYSS",
 		"GUN LEVELS|PISTA0 SHOTA0 SGN2A0|- - -|- - -"
@@ -153,7 +158,7 @@ class RSQCT_HowToData ui
 		r.Push("BOSS||BREAK WEAK POINTS: CRITICAL!||||||RSQMB_LDLHandler");
 		r.Push("BOSS||WIN: TIER UP, 1UP, KIOSK||||||RSQMB_LDLHandler");
 		r.Push("BOSS||GOLD BUYS GUNS AT THE KIOSK||||||RSSC_HandSync");
-		r.Push("MONSTERS||COLOUR SAYS HOW TOUGH||||||RS_RetierHandler");
+		r.Push("MONSTERS||COLOR SAYS HOW TOUGH||||||RS_RetierHandler");
 		r.Push("MONSTERS||BEAT A BOSS: THEY GET TOUGHER||||||RS_RetierHandler");
 		r.Push("GUN LEVELS||KILLS LEVEL UP YOUR GUNS||||||RSQUI_Handler");
 	}

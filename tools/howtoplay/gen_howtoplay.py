@@ -172,6 +172,10 @@ def body_moves(problems):
 
 # THE PICTURES BESIDE THE MOVES (2026-12-13): F1_CORE.md's Section table, as SECTION|ART|TINTS|WORDS
 SPRITE_NAME = re.compile(r"[A-Z0-9]{4}[A-Z\[\]\\][0-9]([A-Z\[\]\\][0-9])?\Z")
+# 2026-12-14 (the Hands pages' missing art): also a graphic's lump name (a series mod's graphics/: QuestSaber's WRISABER,
+# SlowMo's RSQSMHG), and "#WORD", a picture drawn as a word (DrawArt, ArtFont: "_" a space)
+GRAPHIC_NAME = re.compile(r"[A-Z0-9_]{1,8}\Z")
+WORD_ART = re.compile(r"#[A-Z0-9!:+%._]{1,10}\Z")
 
 
 def section_art(problems):
@@ -187,8 +191,8 @@ def section_art(problems):
             problems.append("F1_CORE.md: section %r: %d pictures, %d tints" % (sec, len(pics), len(tints)))
         for p in pics:
             for n in p.split("/"):
-                if not SPRITE_NAME.match(n):
-                    problems.append("F1_CORE.md: section %r: %r is not a sprite name" % (sec, n))
+                if not (SPRITE_NAME.match(n) or GRAPHIC_NAME.match(n) or WORD_ART.match(n)):
+                    problems.append("F1_CORE.md: section %r: %r is not a sprite or graphic name, or a #WORD" % (sec, n))
         for n in tints:
             if n != "-" and not CVAR_NAME.match(n):
                 problems.append("F1_CORE.md: section %r: %r is not a translation name" % (sec, n))

@@ -13,3 +13,7 @@ Phase 2 (2026-12-12): python3 run.py alone p2   Controls only: the first-load qu
 python3 run.py full p2      phase 1's script, then the side rooms and booths 5-10 (zs/moves.zs: scripted swings for the
   punches and throws, the pull's flick, the watch sweep, the swat; the aim bot and the magazine robot for the fights).
 python3 run.py full p2only  the same with booths 1-4 SKIPPED on their plates (shorter).
+2026-12-14 (the Tutorial rework, code only): every booth and the entrance now ask before they start; the scripts answer
+  with the console's "netevent rsqct_answer N" (1 YES, 2 NO, 3 REPEAT, 4 SKIP) after each booth's warp (Y in run.py).
+  Booth 9 (MONSTER TIERS) needs RSQ Monsters now: dark in "alone". rsq_mon_bdtier_debug 1 in "full" prints RSQ Monsters'
+  "BDTIER: world tier N" lines as the booth ranks up.

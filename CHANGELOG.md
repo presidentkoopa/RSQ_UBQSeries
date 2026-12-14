@@ -3,6 +3,23 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-14: the Tutorial
+
+The Training Room is now the **Tutorial**, reworked from the owner's first play. Code only so far, not yet run.
+
+- Nothing in a booth starts until you say so: its name and what to do stand over three big buttons, YES, NO and
+  REPEAT. Shoot, punch or touch one, or press Use on it. A REPEAT and a SKIP button stand by every drill, and a passed
+  booth asks AGAIN?.
+- Every booth gives you what it needs as it starts; nothing asks you to pick up a gun you already hold, and the words
+  over a gun go when you take it.
+- The mirror warns you first (a countdown where it will stand) and shows your hands, not green spheres. It shows the
+  ghost hand's move in the HOLSTERS, TRENCH and WATCH booths.
+- MONSTER TIERS (was THE COLOUR RUN) explains the tiers and ranks you up for real, with your damage and crit at each
+  color, read from the game.
+- A way back in: Options > Radiant Silvergun Options > Tutorial, and F1's TUTORIAL tab.
+- Floors and wall textures line up with each room. F1: pictures for the Saber, Whip, Grapple, Slow Motion and Watch
+  moves; Score's icons are now its score and a COMBO!. US spelling in the Tutorial and F1.
+
 ## 2026-12-12: the code read
 
 Every mod and the weapon sets read end to end; about 140 bugs fixed, one commit per mod. The whole list, the reasons and

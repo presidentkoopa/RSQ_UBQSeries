@@ -253,7 +253,7 @@ def sprite(name, tint="-"):
     for root, dirs, files in os.walk(HUB):
         if "/." in root or "/pk3" in root.replace(HUB, "") or "/weaponsets" in root:
             continue
-        if "sprites" in root and name + ".png" in files:
+        if ("sprites" in root or "graphics" in root) and name + ".png" in files:   # (graphics/: F1_CORE.md's graphic art)
             return Image.open(os.path.join(root, name + ".png")).convert("RGBA")
     w = wad()
     got = w.patch(name) if w else None
@@ -358,7 +358,7 @@ def build(handed=False):
     hand (every Show row listed)"""
     tabs = mod_tabs()
     T = ([dict(name="CONTROLS", col="RSScore_Gold", body=False, ctl=True), dict(name="BODY", col="RSScore_Counter", body=True)]
-         + [dict(name=t[0], col=t[1], body=False) for t in tabs] + [dict(name="TRAINING", col="RSScore_Gold", body=False)])
+         + [dict(name=t[0], col=t[1], body=False) for t in tabs] + [dict(name="TUTORIAL", col="RSScore_Gold", body=False)])
     R = []
     def add(**kw):
         R.append(kw)
@@ -391,7 +391,7 @@ def build(handed=False):
                                  para=CONSTS["SHOWBODY_TEXT"], pairs=""))
     tt = len(T) - 1
     add(tab=tt, kind=3, sec="", col="RSScore_Gold", label=CONSTS["TRAINING"], value=CONSTS["TRAINING_MAP"], places="", demo="",
-        para=CONSTS["TRAINING_TEXT"], pairs="DO:~WALK IN. WATCH. DO IT.~GET:~A SCORE AND A HIGH SCORE")
+        para=CONSTS["TRAINING_TEXT"], pairs="DO:~WALK IN. SHOOT YES. WATCH. DO IT.~GET:~A SCORE AND A HIGH SCORE")
     stops = []
     for ti in range(len(T)):
         secs = []
@@ -663,7 +663,13 @@ def draw_art(P, sec, x, y, w, h):
     if not row:
         return
     pics, tints, wds = row[1].split(), row[2].split(), row[3].split()
-    got = [(first_sprite(p, tints[i] if i < len(tints) else "-"), wds[i] if i < len(wds) else "-") for i, p in enumerate(pics)]
+    # a "#WORD" picture (2026-12-14): the word itself, in Score's big font here (the game: its SOTN font, ArtFont)
+    def art(p, t):
+        n0 = p.split("/")[0]
+        if n0.startswith("#"):
+            return n0[1:].replace("_", " ")
+        return first_sprite(p, t)
+    got = [(art(p, tints[i] if i < len(tints) else "-"), wds[i] if i < len(wds) else "-") for i, p in enumerate(pics)]
     words = [("" if w == "-" else w) for g, w in got if g is not None]
     got = [g for g, w in got if g is not None]
     if not got:
@@ -672,13 +678,19 @@ def draw_art(P, sec, x, y, w, h):
         h -= 12
     n = len(got)
     cw, sc = w / n, 3.0
+    size = lambda g: (BIG.width(g), BIG.h) if isinstance(g, str) else (g.width, g.height)
     for g in got:
-        sc = min(sc, (cw - 8) / g.width, (h - 4) / g.height)
+        gw, gh = size(g)
+        sc = min(sc, (cw - 8) / max(1, gw), (h - 4) / max(1, gh))
     foot = y + h
     P.box(0x404040, 1.0, x, foot + 1, w, 1)
     for i, g in enumerate(got):
-        dw, dh = g.width * sc, g.height * sc
-        paste(P, g, x + cw * (i + 0.5) - dw / 2, foot - dh, dw, dh)
+        gw, gh = size(g)
+        dw, dh = gw * sc, gh * sc
+        if isinstance(g, str):
+            P.txt(BIG, "RSScore_Gold", x + cw * (i + 0.5) - dw / 2, foot - dh, g, sc)
+        else:
+            paste(P, g, x + cw * (i + 0.5) - dw / 2, foot - dh, dw, dh)
         if words[i]:
             wk = min(1.0, (cw - 4) / max(1, SMALL.width(words[i])))
             P.txt(SMALL, "RSScore_White", x + cw * (i + 0.5) - SMALL.width(words[i]) * wk / 2, foot + 5, words[i], wk, 0.85)
@@ -788,9 +800,15 @@ def main():
         ("f1_hands_holsters.png", stop_of("HANDS", "HOLSTERS"), "GUN INTO A HOLSTER", 0, False),
         ("f1_hands_grab.png", stop_of("HANDS", "GRAB"), "PALM OUT", 0, False),
         ("f1_hands_wheel.png", stop_of("HANDS", "THE WHEEL"), "FOREARM", 0, False),
-        ("f1_arcade_monsters.png", stop_of("ARCADE", "MONSTERS"), "COLOUR SAYS", 0, False),
+        ("f1_hands_saber.png", stop_of("HANDS", "SABER"), "SWING THE BLADE", 0, False),
+        ("f1_hands_whip.png", stop_of("HANDS", "WHIP"), "SWING WIDE", 0, False),
+        ("f1_hands_grapple.png", stop_of("HANDS", "GRAPPLE"), "FIRE THE HOOK", 0, False),
+        ("f1_hands_slowmo.png", stop_of("HANDS", "SLOW MOTION"), "CROSS YOUR", 0, False),
+        ("f1_hands_watch.png", stop_of("HANDS", "YOUR WATCH"), "LOOK AT YOUR", 0, False),
+        ("f1_arcade_score.png", stop_of("ARCADE", "SCORE"), "EVERY KILL", 0, False),
+        ("f1_arcade_monsters.png", stop_of("ARCADE", "MONSTERS"), "COLOR SAYS", 0, False),
         ("f1_arcade_boss.png", stop_of("ARCADE", "BOSS"), "KILLS FILL", 0, False),
-        ("f1_training.png", stop_of("TRAINING"), "PLAY THE TRAINING", 3, False),
+        ("f1_training.png", stop_of("TUTORIAL"), "PLAY THE TUTORIAL", 3, False),
     ]
     for name, st, lab, kind, handed in shots:
         if lab is None:

@@ -3,8 +3,8 @@
 The source of How To Play's HANDS and ARCADE tabs, the BODY tab's MOVES and the pictures beside the moves
 (tools/howtoplay/gen_howtoplay.py reads the tables below; never edit Controls/zscript/rsqct/howto_data.zs by hand). The page is now five tabs, the concept's "F1 rebuilt"
 (design/TRAINING_CONCEPT.md): **CONTROLS** (your controllers, RSQoopaControls' two panels), **BODY** (the places on your
-body, from the Where column), **HANDS** (what you do with your hands), **ARCADE** (the game around it), **TRAINING** (the
-room, where every one of these is shown and then yours). Everything else (edge cases, NEEDS, defaults, timings) stays in
+body, from the Where column), **HANDS** (what you do with your hands), **ARCADE** (the game around it), **TUTORIAL** (the
+room, where every one of these is shown and then yours; TRAINING until 2026-12-14). Everything else (edge cases, NEEDS, defaults, timings) stays in
 each mod's README and its own options page.
 
 Rules (the generator --check enforces the first three):
@@ -52,7 +52,7 @@ Rules (the generator --check enforces the first three):
 | ARCADE | Miniboss | BOSS | BREAK WEAK POINTS: CRITICAL! | | |
 | ARCADE | Miniboss | BOSS | WIN: TIER UP, 1UP, KIOSK | | |
 | ARCADE | Score | BOSS | GOLD BUYS GUNS AT THE KIOSK | | |
-| ARCADE | Monsters | MONSTERS | COLOUR SAYS HOW TOUGH | | |
+| ARCADE | Monsters | MONSTERS | COLOR SAYS HOW TOUGH | | |
 | ARCADE | Monsters | MONSTERS | BEAT A BOSS: THEY GET TOUGHER | | |
 | ARCADE | GunBonsaiOffhandVR | GUN LEVELS | KILLS LEVEL UP YOUR GUNS | | |
 
@@ -76,7 +76,10 @@ when no button has it). Empty: no button (natural crouch, the ini's [CVars]). **
 
 The picture beside a HANDS or ARCADE move: sprites from the loaded game, drawn live by name (nothing copied into the
 pk3), side by side. **Art**: sprite names, one per picture; "A/B" draws A, or B when A is not loaded; none found, no
-picture. **Tint**: one translation per picture ("-" none): RSQ Monsters' own ladder colours (its TRNSLATE rs_bdtier_*,
+picture. Since 2026-12-14 (the owner: the Hands pages' Watch, Slow Motion, Grapple, Whip and Saber had no picture, and
+Score's two icons did not read) also a graphic's name (a series mod's graphics/ art: QuestSaber's WRISABER, SlowMo's
+RSQSMHG hourglass), and **#WORD**, a picture drawn as a word in RSQ Score's arcade font ("_" a space; ten characters at
+most): what has no picture of its own. **Tint**: one translation per picture ("-" none): RSQ Monsters' own ladder colours (its TRNSLATE rs_bdtier_*,
 there when RSQ Monsters is loaded, which the MONSTERS rows need anyway). **Words**: one word under each picture ("-"
 none).
 
@@ -87,9 +90,14 @@ none).
 | GRAB | BAR1A0 | - | - |
 | GRENADE | QGN3A0 | - | - |
 | SHIELDSAW | CSAWA0 | - | - |
+| SABER | WRISABER | - | - |
+| WHIP | #CRACK! | - | - |
+| GRAPPLE | RSGHA3A7 | - | - |
+| SLOW MOTION | RSQSMHG | - | - |
+| YOUR WATCH | #12:00 | - | - |
 | FLARE AND LIGHT | TLP2A0/CANDA0 | - | - |
 | THE WHEEL | SHOTA0 SGN2A0 MGUNA0 LAUNA0 | - - - - | - - - - |
-| SCORE | MEGAA0 SOULA0 | - - | - - |
+| SCORE | #12500 #COMBO! | - - | - - |
 | BOSS | CYBRA1/SPIDA1 | - | - |
 | MONSTERS | TROOA1 TROOA1 TROOA1 TROOA1 TROOA1 | - rs_bdtier_green rs_bdtier_blue rs_bdtier_red rs_bdtier_abyss | COMMON GREEN BLUE RED ABYSS |
 | GUN LEVELS | PISTA0 SHOTA0 SGN2A0 | - - - | - - - |

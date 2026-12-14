@@ -1,4 +1,4 @@
-# THE TRAINING ROOM (concept, 2026-12-12, revised)
+# THE TUTORIAL, once THE TRAINING ROOM (concept, 2026-12-12, revised; renamed 2026-12-14)
 
 **Owner's decisions (12-12, 13:34):** the name is **Training Room**. It lives in **RSQ Controls**. It may use the
 **entire series**. Brutal Doom's monsters when Brutal Doom is loaded (Doom's own otherwise), coloured by RSQ Monsters.
@@ -164,6 +164,17 @@ F1 keeps its engine and is cut to five tabs, CONTROLS, BODY, HANDS, ARCADE, TRAI
 `design/controls/F1_CORE.md` (six words at most). Not done: IN YOUR HANDS reading what you hold right now (HANDS lists
 every loaded mod's moves), the controller drawing (CONTROLS keeps its two panels), each gallery cell showing its colour's
 power.
+
+**State (2026-12-14, the owner's first desktop play, notes in /notes/tutorial_feedback_2026-12-14.md; code only):**
+renamed **Tutorial** (map title, signs, F1 tab, first-load question, a Tutorial row in Radiant Silvergun Options).
+Rule 3 ("detect, don't ask") now has one exception the owner asked for: a booth ASKS before it starts (YES / NO /
+REPEAT buttons, shootable, punchable, touchable, Use; SKIP and REPEAT by every drill; AGAIN? after a pass); the pass
+itself is still detected. Each booth sets the player's kit as it starts (nothing asks for a gun he holds) and takes
+its words down when their thing is picked up. The mirror counts down where it will stand and shows hands (Tactical
+Rig's mirror.zs); HOLSTERS, THE TRENCH, CHECK YOUR WATCH and THE BOSS show the ghost hand's move in it. Booth names:
+THE TACTICAL RIG, SHOOTING GALLERY, HOLSTERS, THE WHEEL, THE HEAVY BAG, BARREL ALLEY, THE TRENCH, CHECK YOUR WATCH,
+MONSTER TIERS (the real World Tier moved, explained with the real damage and crit numbers), THE BOSS. Flats and wall
+textures align to each room's corner.
 
 ## For the owner to decide
 

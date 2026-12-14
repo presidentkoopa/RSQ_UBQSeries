@@ -31,6 +31,10 @@ ListMenu "RSQCT_HowTo"
 AddOptionMenu "RSQ_RSOptions"
 {
 	RSQCTHowToLink "How To Play", "RSQCT_HowTo"
+	// THE TUTORIAL'S ROW (2026-12-14, owner's note 4: "he exited to the main menu and couldn't get back into the room"):
+	// the engine's own yes / no, then the map RSQTRAIN (zscript/rsqct/trainask.zs). The How To Play row puts it third,
+	// under Controls.
+	RSQCTTutorial "Tutorial"
 }
 // ----------------------------------------------------------------------------------------------------
 
@@ -57,19 +61,20 @@ OptionMenu "RSQCT_FirstRun" protected
 // ----------------------------------------------------------------------------------------------------
 
 // ---- The first-load question (RSQCT_TrainAsk, zscript/rsqct/trainask.zs) -------------------------------------------
-// Opened once, after the RSQoopaControls screen has been answered. Yes starts the Training Room (map RSQTRAIN); No (or
-// Back) changes nothing: it is always on How To Play's TRAINING tab.
+// Opened once, after the RSQoopaControls screen has been answered. Yes starts the Tutorial (map RSQTRAIN); No (or Back)
+// changes nothing: it is always on How To Play's TUTORIAL tab and the Tutorial row of Radiant Silvergun Options.
 OptionMenu "RSQCT_TrainAsk" protected
 {
-	Title "PLAY THE TRAINING?"
+	Title "PLAY THE TUTORIAL?"
 	StaticText " "
-	StaticText "THE TRAINING ROOM: 10 MINUTES."
+	StaticText "THE TUTORIAL: 10 MINUTES."
 	StaticText "A hall of arcade booths, one move each:"
 	StaticText "watch it, then do it. High scores on every booth."
 	StaticText " "
-	StaticText "Always there later: How To Play, the TRAINING tab."
+	StaticText "Always there later: F1, the TUTORIAL tab,"
+	StaticText "or Options > Radiant Silvergun Options > Tutorial."
 	StaticText " "
-	RSQCTTrainAnswer "Yes: play the training", 1
+	RSQCTTrainAnswer "Yes: play the tutorial", 1
 	RSQCTTrainAnswer "No: not now", 0
 }
 // ----------------------------------------------------------------------------------------------------

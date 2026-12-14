@@ -9,7 +9,11 @@ THE PROPS (Controls/zscript/rsqct/props.zs has their actors; Controls/VOXELDEF.t
   RQDU  the target dummy (RSQCT_Dummy): a post on a round foot, a straw body with a red and white target on its chest,
         a sack head with two stitched eyes. 56 tall, as a Doom zombie. Barrel Alley's target, the specials wing's dummies.
   RQCN  the coin (RSQCT_Coin): a gold coin with a raised rim and a star, 16 across, standing on edge (INSERT COIN).
-Each also gets a sprite (the voxel seen from the front, one PNG with its grAb offset), so the actor has a picture where
+  RQBT  the answer buttons (RSQCT_Button, 2026-12-14, owner's note 6: "a way to say YES, NO or REPEAT"): an arcade plate with
+        its word, frames A YES (green), B NO (red), C REPEAT (gold), D SKIP (cyan); E-H the same lit (a hit). NOT a voxel:
+        a word must read the right way round from wherever it is seen, and a sprite always faces you (a voxel's letters
+        read backwards from behind). PNG only, 5x7 pixel letters drawn here.
+Each voxel prop also gets a sprite (the voxel seen from the front, one PNG with its grAb offset), so the actor has a picture where
 voxels are switched off.
 
 THE KVX FORMAT (Ken Silverman's, as GZDoom reads it, src/common/models/voxels.cpp): one mip level: int32 bytes that
@@ -102,6 +106,73 @@ def coin():
     return X, Y, Z, v
 
 
+# THE BUTTONS' LETTERS: 5 x 7, "#" a pixel
+GLYPH = {
+    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+    "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+}
+# word, plate colour, its shade (the rim)
+BUTTONS = [("YES", (40, 170, 60), (18, 90, 30)), ("NO", (200, 40, 40), (110, 18, 18)),
+           ("REPEAT", (220, 160, 30), (120, 84, 10)), ("SKIP", (40, 170, 200), (16, 84, 104))]
+BW, BH = 42, 17     # the plate, pixels (the actor's Scale makes it 67 x 27 map units)
+
+
+def button(word, col, shade, lit):
+    """an arcade plate: a dark rim, a light top edge, the word in white with a dark drop shadow, centred"""
+    from PIL import Image
+    im = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+    p = im.load()
+    face = tuple(min(255, c + 70) for c in col) if lit else col
+    for x in range(BW):
+        for y in range(BH):
+            edge = x == 0 or y == 0 or x == BW - 1 or y == BH - 1
+            corner = (x in (0, BW - 1)) and (y in (0, BH - 1))
+            if corner:
+                continue
+            if edge:
+                p[x, y] = shade + (255,)
+            elif y == 1:
+                p[x, y] = tuple(min(255, c + 60) for c in face) + (255,)
+            elif y == BH - 2:
+                p[x, y] = tuple(c * 3 // 4 for c in face) + (255,)
+            else:
+                p[x, y] = face + (255,)
+    tw = len(word) * 6 - 1
+    x0, y0 = (BW - tw) // 2, (BH - 7) // 2
+    for i, ch in enumerate(word):
+        for gy, row in enumerate(GLYPH[ch]):
+            for gx, c in enumerate(row):
+                if c != "#":
+                    continue
+                X, Y = x0 + i * 6 + gx, y0 + gy
+                if X + 1 < BW - 1 and Y + 1 < BH - 1:
+                    p[X + 1, Y + 1] = shade + (255,)
+    for i, ch in enumerate(word):
+        for gy, row in enumerate(GLYPH[ch]):
+            for gx, c in enumerate(row):
+                if c == "#":
+                    p[x0 + i * 6 + gx, y0 + gy] = (255, 255, 255, 255)
+    return im
+
+
+def png_image(im, xoff, yoff):
+    from PIL.PngImagePlugin import PngInfo
+    info = PngInfo()
+    info.add(b"grAb", struct.pack(">ii", xoff, yoff))
+    out = io.BytesIO()
+    im.save(out, "PNG", pnginfo=info)
+    return out.getvalue()
+
+
 def kvx(X, Y, Z, v, zpivot=None):
     cols = []
     for x in range(X):
@@ -165,6 +236,11 @@ def files():
     X, Y, Z, v = coin()
     out[os.path.join(VOX, "rqctcoin.kvx")] = kvx(X, Y, Z, v, zpivot=Z / 2.0)
     out[os.path.join(SPR, "RQCNA0.png")] = png(X, Y, Z, v, X // 2, Z // 2)
+    # the answer buttons: frames A-D, lit E-H; the origin at the plate's foot, in the middle
+    for lit in (0, 1):
+        for i, (word, col, shade) in enumerate(BUTTONS):
+            fr = "ABCDEFGH"[lit * 4 + i]
+            out[os.path.join(SPR, "RQBT%s0.png" % fr)] = png_image(button(word, col, shade, lit), BW // 2, BH - 1)
     return out
 
 

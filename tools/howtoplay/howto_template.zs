@@ -148,8 +148,9 @@ class @P@_HowToMenu : ListMenu
 	const SHOWME_TEXT = "THE MENU CLOSES AND A GHOST HAND DOES THE MOVE AT THE REAL PLACE ON YOUR BODY.";
 	const SHOWBODY = "SHOW ON MY BODY";
 	const SHOWBODY_TEXT = "THE MENU CLOSES AND THE TACTICAL RIG'S MIRROR STANDS IN FRONT OF YOU WITH THIS PLACE LIT.";
-	// the TRAINING tab's one row (2026-12-12): the hall of booths, map RSQTRAIN (RSQ Controls' maps/RSQTRAIN.wad)
-	const TRAINING = "PLAY THE TRAINING";
+	// the TUTORIAL tab's one row (2026-12-12; the Training Room is the Tutorial since 2026-12-14): the hall of booths, map
+	// RSQTRAIN (RSQ Controls' maps/RSQTRAIN.wad)
+	const TRAINING = "PLAY THE TUTORIAL";
 	const TRAINING_MAP = "RSQTRAIN";
 	const TRAINING_TEXT = "AN ARCADE HALL OF BOOTHS. EACH SHOWS ONE MOVE, THEN IT IS YOURS. HIGH SCORES ON EVERY BOOTH.";
 
@@ -302,11 +303,11 @@ class @P@_HowToMenu : ListMenu
 		// one press to it. One row: select asks the engine's own yes / no, Yes starts the map RSQTRAIN (Act, RunTraining).
 		// Placed after the body tab went in, so no Insert above moves it.
 		int tt = tName.Size();
-		tName.Push("TRAINING");
+		tName.Push("TUTORIAL");
 		tColour.Push("RSScore_Gold");
 		tKind.Push(3);
 		AddRow(tt, tt, 3, "", "RSScore_Gold", TRAINING, TRAINING_MAP, "", "", TRAINING_TEXT,
-			"DO:~WALK IN. WATCH. DO IT.~GET:~A SCORE AND A HIGH SCORE");
+			"DO:~WALK IN. SHOOT YES. WATCH. DO IT.~GET:~A SCORE AND A HIGH SCORE");
 
 		// the stops: a tab with sections (Score's families, the body's places) has one per section
 		for (int t = 0; t < tName.Size(); t++)
@@ -1222,6 +1223,37 @@ class @P@_HowToMenu : ListMenu
 		}
 		return "";
 	}
+	// A SECTION'S PICTURE BY NAME (2026-12-14, the owner's F1 notes: the Hands pages' missing art): a sprite, else a
+	// graphic of that name (QuestSaber's WRISABER, SlowMo's hourglass RSQSMHG: series art kept as graphics/, not sprites/),
+	// else nothing; "#WORD" is drawn as a word (ArtFont), for what has no picture of its own (the whip's CRACK!, the
+	// watch's face, Score's numbers)
+	static TextureID ArtTex(String nm)
+	{
+		TextureID t = TexMan.CheckForTexture(nm, TexMan.Type_Sprite);
+		if (!t.IsValid()) t = TexMan.CheckForTexture(nm, TexMan.Type_MiscPatch);
+		if (!t.IsValid()) t = TexMan.CheckForTexture(nm, TexMan.Type_Any);
+		return t;
+	}
+	static String FirstArtName(String names)
+	{
+		Array<String> alt;
+		names.Split(alt, "/", TOK_SKIPEMPTY);
+		for (int i = 0; i < alt.Size(); i++)
+		{
+			if (alt[i].Left(1) == "#") return alt[i];
+			if (ArtTex(alt[i]).IsValid()) return alt[i];
+		}
+		return "";
+	}
+	// a "#WORD" picture's font: RSQ Score's arcade numbers font when it is loaded, else Visual Rewards' word font, else the
+	// page's big font
+	Font ArtFont()
+	{
+		Font f = Font.GetFont("RSSCSOTN");
+		if (!f) f = Font.GetFont("RSQVRBF1");
+		if (!f) f = fBig;
+		return f;
+	}
 	static TextureID FirstSprite(String names)
 	{
 		String nm = FirstSpriteName(names);
@@ -1329,7 +1361,7 @@ class @P@_HowToMenu : ListMenu
 		bool anyWord = false;
 		for (int i = 0; i < pics.Size(); i++)
 		{
-			String nm = FirstSpriteName(pics[i]);
+			String nm = FirstArtName(pics[i]);
 			if (nm.Length() == 0) continue;
 			found.Push(nm);
 			tint.Push(i < tints.Size() ? tints[i] : "-");
@@ -1341,16 +1373,37 @@ class @P@_HowToMenu : ListMenu
 		if (n == 0) return;
 		if (anyWord) h -= 12;   // a word under each picture
 		double cw = w / n, sc = 3.0;
+		Font af = ArtFont();
 		for (int i = 0; i < n; i++)
 		{
-			Vector2 sz = TexMan.GetScaledSize(TexMan.CheckForTexture(found[i], TexMan.Type_Sprite));
+			if (found[i].Left(1) == "#")
+			{
+				String wd = found[i].Mid(1);
+				wd.Replace("_", " ");
+				sc = min(sc, min((cw - 8) / max(1, af.StringWidth(wd)), (h - 4) / max(1, af.GetHeight())));
+				continue;
+			}
+			Vector2 sz = TexMan.GetScaledSize(ArtTex(found[i]));
 			sc = min(sc, min((cw - 8) / max(1, sz.x), (h - 4) / max(1, sz.y)));
 		}
 		double foot = y + h;
 		Box(0x404040, 1.0, x, foot + 1, w, 1);
 		for (int i = 0; i < n; i++)
 		{
-			TextureID tx = TexMan.CheckForTexture(found[i], TexMan.Type_Sprite);
+			if (found[i].Left(1) == "#")
+			{
+				String wd = found[i].Mid(1);
+				wd.Replace("_", " ");
+				double tw = af.StringWidth(wd) * sc, th = af.GetHeight() * sc;
+				Txt(af, Col("RSScore_Gold"), x + cw * (i + 0.5) - tw / 2, foot - th, wd, sc);
+				if (word[i].Length() > 0)
+				{
+					double wk = min(1.0, (cw - 4) / max(1, fSmall.StringWidth(word[i])));
+					Txt(fSmall, Col("RSScore_White"), x + cw * (i + 0.5) - fSmall.StringWidth(word[i]) * wk / 2, foot + 5, word[i], wk, 0.85);
+				}
+				continue;
+			}
+			TextureID tx = ArtTex(found[i]);
 			Vector2 sz = TexMan.GetScaledSize(tx);
 			double dw = sz.x * sc, dh = sz.y * sc;
 			double dx = x + cw * (i + 0.5) - dw / 2, dy = foot - dh;
@@ -1417,16 +1470,28 @@ class OptionMenuItem@P@HowToLink : OptionMenuItemSubmenu
 				String cn = d.mItems[i].GetClassName();
 				if (cn.IndexOf("StdControls") >= 0) { sc = i; break; }
 			}
-			if (at == 0 && sc == 1) return;
-			OptionMenuItem std;
-			if (sc >= 0) { std = d.mItems[sc]; d.mItems.Delete(sc); }
+			// and the Tutorial row (RSQ Controls' trainask.zs, 2026-12-14) under that, when there is one
+			int tu = -1;
+			for (int i = 0; i < d.mItems.Size(); i++)
+			{
+				if (!d.mItems[i]) continue;
+				String cn = d.mItems[i].GetClassName();
+				if (cn.IndexOf("RSQCTTutorial") >= 0) { tu = i; break; }
+			}
+			if (at == 0 && sc == 1 && (tu < 0 || tu == 2)) return;
+			OptionMenuItem std, tut;
+			if (sc >= 0) std = d.mItems[sc];
 			else std = new("OptionMenuItem@P@StdControls").Init(OptionMenuItem@P@StdControls.LABEL);
-			for (int i = 0; i < d.mItems.Size(); i++) if (d.mItems[i] == self) { d.mItems.Delete(i); break; }
+			if (tu >= 0) tut = d.mItems[tu];
+			for (int i = d.mItems.Size() - 1; i >= 0; i--)
+				if (d.mItems[i] == self || d.mItems[i] == std || (tut && d.mItems[i] == tut)) d.mItems.Delete(i);
 			int last = d.mItems.Size() - 1;
 			if (last >= 0 && IsBlank(d.mItems[last])) d.mItems.Delete(last);
 			d.mItems.Insert(0, self);
 			d.mItems.Insert(1, std);
-			if (d.mItems.Size() > 2 && !IsBlank(d.mItems[2])) d.mItems.Insert(2, new("OptionMenuItemStaticText").Init(" "));
+			int nx = 2;
+			if (tut) { d.mItems.Insert(2, tut); nx = 3; }
+			if (d.mItems.Size() > nx && !IsBlank(d.mItems[nx])) d.mItems.Insert(nx, new("OptionMenuItemStaticText").Init(" "));
 			d.mSelectedItem = 0;
 			d.mScrollPos = 0;
 		}
