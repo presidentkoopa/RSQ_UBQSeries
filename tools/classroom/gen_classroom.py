@@ -176,7 +176,7 @@ BOARD = {
          ["CROSS YOUR WRISTS IN FRONT OF YOUR FACE, OR CLICK THE LEFT STICK", "HIT IT WHILE TIME IS SLOW", "CRISIS DIVE: HOLD RIGHT GRIP, CLICK THE LEFT STICK"]),
     13: ("DOWN", "BROWN", "A KILLING HIT PUTS YOU DOWN, NOT DEAD", ["LET IT HIT YOU", "SHOOT YOUR TARGET TO GET UP"]),
     14: ("MONSTER TIERS", "COMMON", "COLOR SAYS HOW TOUGH. THEY RANK UP WITH YOUR PLAY", ["KILL THE COMMON WAVE", "KILL THE GREEN WAVE", "KILL THE BLUE WAVE"]),
-    15: ("THE BOSS", "RED", "IN A GAME, KILLS FILL THE BOSS METER",
+    15: ("THE BOSS", "RED", "IN A GAME, KILLS FILL THE BOSS METER. THIS SQUAD CANNOT SEE YOU",
          ["TURN THE INSIDE OF YOUR OFF WRIST TO YOUR EYES", "PRESS A ON THE GOLD START FIGHT CARD"]),
     16: ("HEADLOCK", "GRAY", "YOUR OFF HAND CAN TAKE HOLD OF A MONSTER",
          ["OFF HAND ON THE MONSTER, SQUEEZE AND HOLD THE OFF GRIP", "HOLDING IT, PUNCH IT 3 TIMES: THE THIRD SENDS IT FLYING",
@@ -312,6 +312,9 @@ def build():
     k = 17; y0 = y
     y = room(k, y0, 448, "FIREBLU", "WHITE", WALL, zb=zb)
     pad(-150, y0 + 260, "0TECHB06", zb=zb, half=40, tag=100 + k); T(-150, y0 + 260, tid=100 * k + 1, z=zb)
+    # ---- RSQ Miniboss's roster (classes.zs Start): a sealed room behind the start, three dormant monsters it builds a squad from
+    R(-96, -400, 96, -272, floor=0, ceil=128, wall=WALL, light=96)
+    for i, x in enumerate((-60, 0, 60)): T(x, -336, tid=991 + i, angle=90)
     # ---- the way out
     TINT[0] = None
     R(-W, y, W, y + 256, floor=zb, ceil=zb + CEIL, tag=190, wall=WALL, ftex="0TECHB07", light=224)

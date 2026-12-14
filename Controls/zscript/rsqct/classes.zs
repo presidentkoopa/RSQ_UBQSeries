@@ -124,7 +124,7 @@ class RSQCT_Classes : EventHandler
 	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "" };
 
 	bool active, started, bd, leaving;
-	int godSet;
+	int godSet, notSet;
 	Actor teacher[NR];
 	Vector3 home[NR];
 	bool open[NR], dark[NR];
@@ -252,7 +252,11 @@ class RSQCT_Classes : EventHandler
 		RankRestore();
 		PairRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
+		{
 			if ((godSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_GODMODE;
+			if ((notSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_NOTARGET;
+		}
+		notSet = 0;
 		godSet = 0;
 	}
 	PlayerPawn Player()
@@ -368,6 +372,20 @@ class RSQCT_Classes : EventHandler
 		started = true;
 		FistsOnly(mo);
 		if (There("RSQML_TwoHand")) PairOn();
+		// THE BOSS's SQUAD COMES FROM THESE (owner 15:41: "let me call in non hostile minibosses"): RSQ Miniboss builds a
+		// fight from the map's own monster types (bossfight.zs BfScan at tic 10: living, kill-counted, not friendly), and the
+		// teachers are none of those. Three types wait, dormant, in a sealed room behind the start (spots 991 to 993)
+		static const String ROSTER[] = { "ZombieMan", "DoomImp", "HellKnight" };
+		static const String ROSTER_BD[] = { "RifleZombie", "Imp", "HellKnight2" };
+		for (int r = 0; r < 3; r++)
+		{
+			let sp = Spot(991 + r);
+			String cn = (bd && There(ROSTER_BD[r])) ? ROSTER_BD[r] : ROSTER[r];
+			class<Actor> c = cn;
+			if (!sp || !c) continue;
+			let a = Actor.Spawn(c, sp.pos, bd ? NO_REPLACE : ALLOW_REPLACE);
+			if (a) { a.bDORMANT = true; a.angle = sp.angle; }
+		}
 		wheelTic = -1;
 		for (int k = 0; k < NR; k++)
 		{
@@ -432,6 +450,9 @@ class RSQCT_Classes : EventHandler
 			// inventory sees it (gzdoom p_interaction.cpp: the CF_GODMODE check, then AbsorbDamage), so the ShieldSaw's held
 			// block and the saber's never ran. In these rooms no god mode: your health is kept full instead
 			bool blocks = started && (cur == R_SHIELD || cur == R_SABER || cur == R_BACK);
+			// THE BOSS: the fight you call cannot see you (notarget), and is gone when you leave the room
+			if (started && cur == R_BOSS) { if (!(players[i].cheats & CF_NOTARGET)) { players[i].cheats |= CF_NOTARGET; notSet |= 1 << i; } }
+			else if (notSet & (1 << i)) { players[i].cheats &= ~CF_NOTARGET; notSet &= ~(1 << i); }
 			if (lesson || blocks) { if (godSet & (1 << i)) players[i].cheats &= ~CF_GODMODE; }
 			else if (!(players[i].cheats & CF_GODMODE)) { players[i].cheats |= CF_GODMODE; godSet |= 1 << i; }
 			if (blocks && players[i].mo.health > 0 && players[i].mo.health < 100) { players[i].mo.health = 100; players[i].health = 100; }
@@ -451,6 +472,7 @@ class RSQCT_Classes : EventHandler
 			if (cur >= 0) Say(cur, "");
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
+			if (cur == R_BOSS) SquadGone();
 			if (cur == R_HOLD) { lockHeld = false; freeUntil = 0; }
 			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); }
 			cur = at;
@@ -1444,13 +1466,24 @@ class RSQCT_Classes : EventHandler
 			if (rd && rd.GetInt("pulse", "", 1, 0, mo) == 2) Step(R_BOSS, 0);
 		}
 	}
+	// every monster a Bossfight brought (RSQMB_Service "bossfight": miniboss and thralls, landed or arriving)
+	void SquadGone()
+	{
+		let sv = Svc("RSQMB_Service");
+		if (!sv) return;
+		Array<Actor> go;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bISMONSTER && !a.player && sv.GetInt("bossfight", "", 0, 0, a) == 1) go.Push(a);
+		for (int i = 0; i < go.Size(); i++) if (go[i]) { Actor.Spawn("TeleportFog", go[i].pos, ALLOW_REPLACE); go[i].Destroy(); }
+		if (go.Size()) Log(String.Format("the Boss: %d of the squad sent away", go.Size()));
+	}
 	void BossCalled(String how)
 	{
 		if (open[R_BOSS]) return;
 		Log(String.Format("the Boss: called (%s)", how));
 		React(teacher[R_BOSS], "FIGHT CALLED", C_GOOD, 2.0);
-		bossFill = 0;             // the meter is emptied again: nothing is left waiting to land
-		bossReal = 0;
+		bossReal = 0;             // (the meter is left as RSQ Miniboss leaves it: a fill of 0 here un-readied the called fight)
 		OpenRoom(R_BOSS);
 	}
 
