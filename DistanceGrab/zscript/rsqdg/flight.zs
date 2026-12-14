@@ -1012,8 +1012,10 @@ class RSQDG_Flight : EventHandler
 			{
 				// On its way in and already within reach of the palm: an open
 				// hand takes it now. The path keeps placing it otherwise.
+				// A PICKUP IS TAKEN WITH OR WITHOUT THE PALM STILL OUT (owner 2026-12-14 15:21: "i can't pickup keys on first
+				// try now"): an item you pulled is an item you meant to take; only a carry (a barrel, a corpse) needs the hand.
 				let g0 = RSQDG_Grab.Get();
-				if (g0 && g0.Held(h) && Catch(hand: h, pmo: pmo, p: p)) continue;
+				if (g0 && (g0.Held(h) || Inventory(a)) && Catch(hand: h, pmo: pmo, p: p)) continue;
 			}
 			if (flyPath[h] ? pathDone : (flyDist[h] <= catchR))
 			{
@@ -1036,7 +1038,7 @@ class RSQDG_Flight : EventHandler
 				// it, which is the honest version of the skill: keep your hand
 				// where the thing is coming.
 				let g = RSQDG_Grab.Get();
-				if (g && g.Held(h) && Catch(hand: h, pmo: pmo, p: p))
+				if (g && (g.Held(h) || Inventory(a)) && Catch(hand: h, pmo: pmo, p: p))   // a pickup: palm or not (above)
 					continue;
 
 				if (flyHold[h] < int(RSQDG_Reach.Num("rsqdg_catch_hold", p, 12.0)))
