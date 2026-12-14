@@ -8,8 +8,8 @@
 // OFFHAND OR SWAP FOR PREVIOUS WEAPON"): the rows Take It From, Draw With Use, Mount Marker, Lock On With, Throw Button, On
 // Manual Store, Chest Recenter, Body Turns With Hands, Body Catches Up and the mount's place and reach sliders are gone
 // (their cvars are RETIRED in CVARINFO).
-// 2026-12-14 (owner: the ShieldSaw takes no RSQ Tactical Rig holster; the key is enough; the throw is HOLD THE OFF GRIP,
-// LET GO MID-SWING): Show ShieldSaw, Block While Holstered and the Mount section (Back Yaw / Pitch / Roll / Size) are gone
+// 2026-12-14 (owner: the ShieldSaw takes no RSQ Tactical Rig holster; the key is enough; the throw is HOLD, LET GO
+// MID-SWING, on the off trigger: the off grip near the main gun is the engine's two-hand brace): Show ShieldSaw, Block While Holstered and the Mount section (Back Yaw / Pitch / Roll / Size) are gone
 // with the shoulder mount (their cvars stay, read by nothing that can happen).
 // ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
 // The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
@@ -99,7 +99,7 @@ OptionMenu "SSQ_Options"
 	Option "Return to Hand", "ssq_catch", "OnOff"
 	StaticText " "
 	StaticText "Controls", "Gold"
-	// tip: The key that draws, puts back or recalls the shield. To throw: hold the off grip, let go mid-swing.
+	// tip: The key that draws, puts back or recalls the shield. To throw: hold the off trigger, let go mid-swing.
 	Control "Draw and Put Back", "ssq_draw"    // the one key (owner 11-10; 2026-11-27: "ONE BUTTON TO PUT SAW IN OFFHAND OR SWAP FOR PREVIOUS WEAPON"; in flight it calls the saw home)
 	StaticText " "
 	// tip: Every number, the finer block, bash and throw choices and the debug views.
@@ -112,7 +112,7 @@ OptionMenu "SSQ_Options"
 OptionMenu "SSQ_Test"
 {
 	Title "RSQ SHIELDSAW: TEST AND DEBUG"
-	// tip: Prints grip edges, pose and decisions to the console.
+	// tip: Prints trigger let-gos, pose and decisions to the console.
 	Option "Debug Log", "ssq_debug", "OnOff"
 	// tip: Draws the blocking plate as particles every tic.
 	Option "Show Block Area", "ssq_debug_ring", "OnOff"

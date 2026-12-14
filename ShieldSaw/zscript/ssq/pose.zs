@@ -25,7 +25,7 @@ class SSQ_Pose play
 	double byaw[8];
 	bool grip;			// written with the pose; not read (always false since 2026-11-27: Use and the off alt are not the shield's)
 	bool left;			// the sender plays left-handed (the engine's vr_control_scheme >= 10)
-	bool inRig;			// the off hand is inside an RSQ Tactical Rig place (2026-12-14: a grip let go there is no throw)
+	bool inRig;			// the off hand is inside an RSQ Tactical Rig place (2026-12-14: an off trigger let go there is no throw)
 	int count;
 	int readFrom;		// ThrowVel's default `from` (SSQ_Handler.Throw sets it: the launch reads the swing that threw)
 

@@ -16,14 +16,14 @@ A round shield with a saw in its rim, held in your off hand. In the hand it bloc
 | Press the ShieldSaw key while the disc is out | The disc turns for home at once | |
 | Hold off primary fire with the shield in the off hand, and point the shield at monsters | The saw revs, and a ring goes on the monster nearest the off hand's line, one every 3 tics, up to 5, each with a tick in the off hand. Within 25 degrees, 1200 units and in sight | Max Locks above 0 (default 5) |
 | Let go of off primary fire | The rings stay for 5 seconds | Rings Kept (default 175 tics) |
-| Hold off primary fire with the shield in hand | The saw revs: full speed after 21 tics, the blades come out and the sound rises. Let go and it winds down twice as fast | |
+| Hold off primary fire with the shield in hand | The saw revs: full speed after 21 tics, the blades come out and the sound rises, and the shield is held ready to throw. Let go with the hand slow and it winds down twice as fast, the shield still in the hand | |
 | Hold the fully revved shield on a monster | Grind: 6 damage to each body on the plate, each at most once every 4 tics, with blood, sparks and a buzz | Grind Damage above 0 (default 6) |
-| Hold the off grip, swing the off arm and let go of the grip mid-swing (1.5 m/s or more), with rings on | Throw. The disc leaves halfway between the swing and the first ringed monster, turns in at up to 9 degrees a tic, visits each ringed monster in the order you ringed them, then comes home | |
-| Hold the off grip, swing and let go the same way with nothing ringed | Throw along the swing (bent a little toward where the hand points). The disc takes up to 5 monsters within 12 degrees of its line; with none it flies on for 2 seconds, bouncing off up to 3 walls, then comes home | |
+| Hold off primary fire, swing the off arm and let go of the trigger mid-swing (1.5 m/s or more), with rings on | Throw. The disc leaves halfway between the swing and the first ringed monster, turns in at up to 9 degrees a tic, visits each ringed monster in the order you ringed them, then comes home | |
+| Hold off primary fire, swing and let go the same way with nothing ringed | Throw along the swing (bent a little toward where the hand points). The disc takes up to 5 monsters within 12 degrees of its line; with none it flies on for 2 seconds, bouncing off up to 3 walls, then comes home | |
 | Swing harder before you let go | The disc leaves faster: 3 times the hand's speed over the last 4 tics before the let-go, less a little for its weight (at most 30 m/s, never under 12 units a tic), your own movement added. It hits harder too: nothing extra at 1.5 m/s, up to 60% more damage at 4.4 m/s or over | Rev Throw Bonus (default 0.6) |
-| Move, raise or swing the shield with the off grip held, or without holding it at all | No throw: only letting go of the grip mid-swing throws | |
-| Let go of the off grip with the hand slow (under 1.5 m/s), lifting, dropping or pulling the arm back (a throw goes away from you: overhand, underhand or sidearm), in the first 10 tics after the shield comes into the hand, or with the hand in an RSQ Tactical Rig holster | No throw: the shield stays in the hand | |
-| Swing the shield face first into a monster in reach | A bash, not a throw, grip held or not. Letting go of the grip in that shove or in the 10 tics after a bash lands throws nothing | Shield Bash: On (default) |
+| Move, raise or swing the shield with off primary fire held, or without holding it at all | No throw: only letting go of the trigger mid-swing throws | |
+| Let go of off primary fire with the hand slow (under 1.5 m/s), lifting, dropping or pulling the arm back (a throw goes away from you: overhand, underhand or sidearm), in the first 10 tics after the shield comes into the hand, with the hand in an RSQ Tactical Rig holster, or while a menu is open | No throw: the saw stops revving and the shield stays in the hand | |
+| Swing the shield face first into a monster in reach | A bash, not a throw, trigger held or not. Letting go of the trigger in that shove or in the 10 tics after a bash lands throws nothing | Shield Bash: On (default) |
 | Hit a monster with the thrown disc | 70 health or less: cut in two, the disc flies on. Up to 600: the disc sticks in it for 21 tics and grinds. More, or a boss: a glancing hit at 40% and the disc bounces away | Hit Tiers: On (default) |
 | Hold the off hand within 24 units of the returning disc | Caught: the shield is back in the off hand with a strong buzz. Otherwise it goes away | Catch on Return: On (default) |
 | Hold the shield so its face is between you and an attack | The hit does no damage: a spark where it crossed the face, a thud and a buzz in the hand | Shield Blocks: On (default) |
@@ -72,7 +72,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Wall Slam | On | A bashed monster that hits a wall is slammed and stunned. |
 | Return to Hand | On | The thrown disc comes back into your hand. |
 | **Controls** | | |
-| Draw and Put Back | (key) | The key that draws, puts back or recalls the shield. To throw: hold the off grip, let go mid-swing. |
+| Draw and Put Back | (key) | The key that draws, puts back or recalls the shield. To throw: hold the off trigger, let go mid-swing. |
 | Test and Debug | (page) | Every number, the finer block, bash and throw choices and the debug views. |
 | Reset All | (button) | Puts every RSQ ShieldSaw setting back to its default. |
 
@@ -80,7 +80,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 
 | Option | Default | What it does |
 |---|---|---|
-| Debug Log | Off | Prints grip edges, pose and decisions to the console. |
+| Debug Log | Off | Prints trigger let-gos, pose and decisions to the console. |
 | Show Block Area | Off | Draws the blocking plate as particles every tic. |
 | **Shield** | | |
 | Offhand Weapon Cycle | On | Next and Previous Offhand Weapon reach the shield too. |
@@ -179,7 +179,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 
 | Mod | What changes |
 |---|---|
-| RSQ Tactical Rig | The shield takes no holster: the ShieldSaw key draws it and puts it away. A gun drawn into the off hand from a holster sends the shield away. Letting go of the off grip with the hand in a Rig holster never throws |
+| RSQ Tactical Rig | The shield takes no holster: the ShieldSaw key draws it and puts it away. A gun drawn into the off hand from a holster sends the shield away. Letting go of off primary fire with the hand in a Rig holster never throws |
 | RSQ Gun Bonsai VR | Bash, grind, disc and returned shot damage is credited to the ShieldSaw. Nothing else is asked of it (since 2026-11-25 it unlocks nothing; the upgrade reads went 2026-12-07), so no row is greyed |
 | RSQ SlowMo | With Perfect Block Slow Motion on (default off), a perfect block asks SlowMo for half a second of slow motion |
 | RSQ Score | The bash, the wall slam and the upgrade moves are reported to Score as they land, and Score can ask the ShieldSaw what was blocked, perfectly blocked, turned back, ringed or ground |
@@ -195,8 +195,8 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 - The shield is an off hand weapon only. It cannot be moved to the main hand.
 - The shield does not live anywhere: away, it is not on your body and is not drawn. It takes no RSQ Tactical Rig holster; the ShieldSaw key draws it and puts it away.
 - Off VR no hand is read: the shield in the hand does not block, nothing is ringed and it is never thrown. The ShieldSaw key still works.
-- Buttons read: off primary fire (the rev and the rings) and the off grip (the throw: its key codes are ssq_keys_off, 443 and 436, as RSQ Tactical Rig reads them). Main primary fire is the main gun's alone. Use, the secondary fires and the main grip are not read.
-- The throw is the off grip: hold it, let go mid-swing. With the grip held, or never held, no motion throws the shield. A let-go is read from the hand's last 4 tics and throws at 1.5 m/s or more.
+- Buttons read: off primary fire (the rev, the rings and, let go mid-swing, the throw). Main primary fire is the main gun's alone. Use, the secondary fires and both grips are not read: the off grip near the main gun is the engine's two-hand brace, and does nothing of the shield's.
+- The throw is off primary fire: hold it, let go mid-swing. With the trigger held, or never held, no motion throws the shield. A let-go is read from the hand's last 4 tics and throws at 1.5 m/s or more; slower, the saw only stops revving.
 - Off primary fire does not call the disc home. Only the ShieldSaw key does.
 - The shield blocks nothing while it is thrown, and nothing while it is away.
 - Your own shots are never blocked. Outside deathmatch the disc, the bash and the grind do not hurt other players, and rings do not go on players or friendly monsters.
@@ -204,7 +204,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 - The bash and the grind do not reach a monster you have no line of sight to (Bash Needs Sight).
 - A disc on its way home for more than 3 seconds flies straight to you through walls. A disc out for 12 seconds is ended wherever it is, and the shield is away.
 - A new map starts with the shield away, even if it was in your hand at the exit (unless Start in Hand is on).
-- There is one key, the ShieldSaw key. The throw is the off grip; there is no key for the rings.
+- There is one key, the ShieldSaw key. The throw is the off trigger's let-go; there is no key for the rings.
 
 ## Credits
 

@@ -56,7 +56,7 @@ nosave float ssq_glance_scale   = 0.4;
 nosave int   ssq_rev_tics       = 21;     // tics from still to full speed
 nosave int   ssq_grind_damage   = 6;      // per hit while revved and something is in the blades
 nosave int   ssq_grind_every    = 4;      // tics between grind hits ON THE SAME BODY (per victim, not a global gate)
-nosave float ssq_rev_throw_bonus = 0.6;   // a throw at 4.4 m/s (twice the series' 2.2) adds this fraction of damage (ONE STANDARD THROW 2026-12-07: no longer speed), none at the slowest throw (1.5 m/s, the grip let-go's RELEASE_MPS, 2026-12-14), a straight line between (owner 2026-11-27: "HARDER THROW TO THROW HARDER AND MORE DAMAGE"; it was a full rev's bonus, and the name is kept)
+nosave float ssq_rev_throw_bonus = 0.6;   // a throw at 4.4 m/s (twice the series' 2.2) adds this fraction of damage (ONE STANDARD THROW 2026-12-07: no longer speed), none at the slowest throw (1.5 m/s, the off trigger let-go's RELEASE_MPS, 2026-12-14), a straight line between (owner 2026-11-27: "HARDER THROW TO THROW HARDER AND MORE DAMAGE"; it was a full rev's bonus, and the name is kept)
 
 // the block
 nosave bool  ssq_guard          = true;
@@ -131,7 +131,6 @@ nosave float ssq_roll_sign      = 1.0;    // flip if the ring rolls the wrong wa
 user bool  ssq_start_drawn      = false;  // start with the shield in hand
 user bool  ssq_feedback         = true;   // block feedback and haptics
 user bool  ssq_spatial          = true;   // contacts are heard where they happen, not at your feet
-user string ssq_keys_off        = "443 436";   // the OFF grip's key codes (hold it, let go mid-swing to throw; 2026-12-14). As RSQ Tactical Rig and Distance Grab read them: 443 KEY_PAD_RTHUMB, 436 KEY_PAD_DPAD_UP with the main grip held
 
 // 2026-11-27 (owner: "the saw ... lives in the offhand. it gets there with a button press. we can optionally mount it on
 // the offhand shoulder ... it does not live anywhere by default"): ShieldSaw has no spot of its own on the body. Mounted
@@ -182,7 +181,7 @@ user float ssq_held_roll        = 0.0;
 user int   ssq_held_world       = 2;
 
 // ---- presentation / debug -----------------------------------------------------
-user bool  ssq_debug            = false;  // grip edges, pose, decisions to the console
+user bool  ssq_debug            = false;  // trigger let-gos, pose, decisions to the console
 user bool  ssq_debug_ring       = false;  // draw the guard plate as particles every tic
 nosave int   ssq_bounces        = 3;      // walls a thrown disc bounces off on its way to the ringed targets (0 = the first wall sends it home)
 user int    ssq_cfgver         = 0;      // settings generation (not a setting): each fix to old settings runs once
