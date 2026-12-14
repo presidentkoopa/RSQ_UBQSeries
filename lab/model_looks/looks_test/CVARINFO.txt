@@ -1,0 +1,15 @@
+// RSQ Looks Test switches. server: one value for the game, kept between sessions.
+server bool rsqlt_on = true;      // master: hit flash and every tier look
+server bool rsqlt_flash = true;   // the hit flash
+server bool rsqlt_t_green = true;
+server bool rsqlt_t_blue = true;
+server bool rsqlt_t_purple = true;
+server bool rsqlt_t_cyan = true;
+server bool rsqlt_t_brown = true;
+server bool rsqlt_t_yellow = true;
+server bool rsqlt_t_fireblu = true;
+server bool rsqlt_t_gray = true;
+server bool rsqlt_t_red = true;
+server bool rsqlt_t_abyss = true;
+server bool rsqlt_t_black = true;
+server bool rsqlt_t_white = true;

@@ -1,0 +1,35 @@
+// RSQ Looks Test: one row under Options > Radiant Silvergun Options (the series' protected menu, made by RSQ Monsters
+// and the other series pk3s loaded before this one).
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	Submenu "RSQ Looks Test", "RSQLT_Options"
+}
+
+OptionMenu "RSQLT_Options"
+{
+	Title "RSQ LOOKS TEST"
+	StaticText " "
+	// tip: Everything below at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight.
+	Option "Looks", "rsqlt_on", "OnOff"
+	// tip: White flash, squash and tier color when a monster is hit.
+	Option "Hit Flash", "rsqlt_flash", "OnOff"
+	StaticText " "
+	StaticText "Tier Looks (live)", 1
+	Option "Green: Acid", "rsqlt_t_green", "OnOff"
+	Option "Blue: Zap", "rsqlt_t_blue", "OnOff"
+	Option "Purple: Plasma Veins", "rsqlt_t_purple", "OnOff"
+	Option "Cyan: Frost", "rsqlt_t_cyan", "OnOff"
+	Option "Brown: Healing Pulse", "rsqlt_t_brown", "OnOff"
+	Option "Yellow: On Fire", "rsqlt_t_yellow", "OnOff"
+	Option "FireBlu: Twin Flame", "rsqlt_t_fireblu", "OnOff"
+	Option "Gray: Stone", "rsqlt_t_gray", "OnOff"
+	Option "Red: Rage", "rsqlt_t_red", "OnOff"
+	Option "Abyss: Phasing", "rsqlt_t_abyss", "OnOff"
+	Option "Black: Smolder", "rsqlt_t_black", "OnOff"
+	Option "White: Boss Gold", "rsqlt_t_white", "OnOff"
+	StaticText " "
+	StaticText "Engine (restart the game to apply)", 1
+	// tip: The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.
+	Option "Material Shaders", "gl_customshader", "OnOff"
+}

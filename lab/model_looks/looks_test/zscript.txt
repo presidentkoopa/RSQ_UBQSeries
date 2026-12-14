@@ -1,0 +1,4 @@
+version "4.14"
+
+// RSQ Looks Test: the hit flash and the tier shader switches (zscript/rsqlt_handler.zs)
+#include "zscript/rsqlt_handler.zs"
