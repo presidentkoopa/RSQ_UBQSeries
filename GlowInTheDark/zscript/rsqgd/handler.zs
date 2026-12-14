@@ -205,6 +205,35 @@ class RSQGD_Handler : EventHandler
 	}
 
 	// ---- map start -------------------------------------------------------------------------------------
+	// THE OWNER'S DEFAULTS, ONCE (2026-12-14 16:09-16:14: "gitd default is darkdoom lite, change it plz ... default random
+	// profile ... MAKE THE CHANGES"): Profile Random Profile and Darkness Mode Subtract (the shipped defaults), put over
+	// whatever a config held, once per install (rsqgd_defaults_gen). A DarkDoom mode left in a config by a landing or a
+	// DOWN that never handed it back is gone with it.
+	const DEFAULTS_GEN = 1;
+	void OwnerDefaults()
+	{
+		let g = CVar.FindCVar("rsqgd_defaults_gen");
+		if (!g || g.GetInt() >= DEFAULTS_GEN) return;
+		let pc = CVar.FindCVar("rsqgd_profile"), dm = CVar.FindCVar("ddz_mode"), dp = CVar.FindCVar("ddz_preset"), ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
+		if (pc) pc.SetInt(1);
+		if (dm) dm.SetInt(1);
+		if (dp) dp.SetInt(1);
+		if (ds) ds.SetInt(-9999);
+		g.SetInt(DEFAULTS_GEN);
+	}
+
+	// A LEVEL ENDED INSIDE A LANDING'S DARKNESS (owner 16:09): the player's own mode goes back now, not at the next map's
+	// start, so a quit there (or a map that never starts this mod again) never leaves DarkDoom Lite in the config
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (!ddzModeHeld) return;
+		let m = CVar.FindCVar("ddz_mode");
+		if (m && ddzModeSaved >= 0 && ddzModeSaved <= 12) m.SetInt(ddzModeSaved);
+		let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
+		if (ds) ds.SetInt(-9999);
+		ddzModeHeld = false;
+	}
+
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
@@ -270,6 +299,7 @@ class RSQGD_Handler : EventHandler
 		deathsSeen = ses ? ses.deaths : 0;
 		lastRollTic = 0;
 		live = true;
+		OwnerDefaults();
 		CacheSettings();
 		RestoreDarkDoomZ();
 		RebuildLook();

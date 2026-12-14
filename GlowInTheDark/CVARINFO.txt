@@ -8,6 +8,7 @@
 
 // ---- the main page ----
 nosave bool rsqgd_enabled = true;        // the whole mod
+nosave int rsqgd_defaults_gen = 0;      // the owner's defaults put over a config once (handler.zs OwnerDefaults; 1: 2026-12-14)
 nosave int rsqgd_profile = 1;            // 0 Custom, 1 Random Profile, 2 Classic (1.1), 3.. named (zscript/rsqgd/profiles.zs)
 nosave int rsqgd_reroll = 1;             // new colours: 0 Never, 1 Every Map (1.1), 2 On Each Death, 3 On Each Level-Up, 4 Every N Minutes
 nosave int rsqgd_reroll_min = 1;         //   N for Every N Minutes
