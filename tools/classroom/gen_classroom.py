@@ -67,8 +67,36 @@ def R(x0, y0, x1, y1, floor=0, ceil=CEIL, ftex="0HEXAA01", ctex_="OBKMTD01", lig
     used.update([ftex, ctex_, wall, d["side"]] + ([k["mid"]] if k.get("mid") else []))
     return d
 
-def T(x, y, tid=0, ttype=MAPSPOT, angle=270, z=0):
-    things.append(dict(x=x, y=y, type=ttype, tid=tid, angle=angle, z=z))
+def T(x, y, tid=0, ttype=MAPSPOT, angle=270, z=0, args=None):
+    things.append(dict(x=x, y=y, type=ttype, tid=tid, angle=angle, z=z, args=args))
+
+POINTLIGHT = 9800   # GZDoom's dynamic point light: arg0..2 the colour, arg3 its radius
+TECHLAMP = 85       # Doom's tall tech lamp
+def light(x, y, z, rgb, radius):
+    T(x, y, ttype=POINTLIGHT, z=z, args=((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, radius))
+
+# THE DRESSING (owner 2026-12-14 16:02: "clinical, otex, but some detail, some dynamic lights - this tiny map can afford
+# it"): every room the same small kit, in its own colour
+#   two light coffers down the middle of the ceiling (OTEX's tube panel 0LGHTD01, 16 up), each with a white point light
+#   light ribs on the side walls (an 8 deep column faced with OTEX's light strip OLGHTB01), each with a small light in
+#   the room's colour
+#   a green EXIT sign hung over the exit (OEXITB02, a 16 tall drop of the ceiling in front of the door)
+#   Doom's tall tech lamps in the two corners you come in by
+def dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out):
+    y1 = y0 + length
+    rgb = TIER[colour][1]
+    soft = lean(colour, 0.35)
+    for a, b in ((0.18, 0.42), (0.58, 0.82)):
+        ya, yb = int(y0 + length * a), int(y0 + length * b)
+        R(-48, ya, 48, yb, floor=zb, ceil=zb + ceil + 16, ftex=floor, ctex_="0LGHTD01", tag=100 + k, light=min(255, LIGHT + 24))
+        light(0, (ya + yb) // 2, zb + ceil - 8, soft, 224)
+    for xs, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
+        for ry in (y0 + 72, y1 - 72):
+            R(xa, ry - 8, xb, ry + 8, floor=zb + ceil, ceil=zb + ceil, ftex=floor, tag=100 + k, side="OLGHTB01", light=255)
+            light(xa + (12 if xs == x0 else -4), ry, zb + 110, rgb, 72)
+    R(door_out - 32, y1 - 8, door_out + 32, y1, floor=zb, ceil=zb + ceil - 16, ftex=floor, tag=100 + k, side="OEXITB02", light=255)
+    light(door_out, y1 - 24, zb + ceil - 20, 0x40FF60, 48)
+    for lx in (x0 + 24, x1 - 24): T(lx, y0 + 24, ttype=TECHLAMP, angle=90, z=zb)
 
 def strip(x0, y0, x1, y1, colour, zb, room_wall):
     """a piece of the colour line: a recess 2 deep, 104..110 over the floor"""
@@ -104,6 +132,7 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
     for (dx, yy) in ((door_in, y0 - 2), (door_out, y1)):
         if dx - DOORW - 8 > x0: strip(x0, yy, dx - DOORW - 8, yy + 2, colour, zb, wall)
         if dx + DOORW + 8 < x1: strip(dx + DOORW + 8, yy, x1, yy + 2, colour, zb, wall)
+    dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out)
     # the big board on the wall you face, west of the door (2 units of height a unit of width, as its texture)
     if nb: R(nb[0], y1, nb[1], y1 + 2, floor=zout + 36, ceil=zout + 36 + (nb[1] - nb[0]) // 2, light=255, wall="RQB%02d00" % k, side=wall,
              wscale=1024.0 / (nb[1] - nb[0]), lid=900 + k)
@@ -480,7 +509,7 @@ def udmf():
             r["floor"], r["ceil"], r["ftex"], r["ctex"], r["light"], ((" id = %d;" % r["tag"]) if r["tag"] else "") + ((" lightcolor = %d;" % r["tint"]) if r.get("tint") else "") + ((" xscalefloor = %.2f; yscalefloor = %.2f;" % (r["fscale"], r["fscale"])) if r.get("fscale") else "")))
     for t in things:
         out.append("thing { x = %d.0; y = %d.0; height = %d.0; angle = %d; type = %d;%s skill1 = true; skill2 = true; skill3 = true; skill4 = true; skill5 = true; single = true; coop = true; dm = true; }" % (
-            t["x"], t["y"], t["z"], t["angle"], t["type"], (" id = %d;" % t["tid"]) if t["tid"] else ""))
+            t["x"], t["y"], t["z"], t["angle"], t["type"], ((" id = %d;" % t["tid"]) if t["tid"] else "") + ((" arg0 = %d; arg1 = %d; arg2 = %d; arg3 = %d;" % t["args"]) if t.get("args") else "")))
     return "\n".join(out) + "\n", len(V), len(L), len(live)
 
 def wad(textmap):
