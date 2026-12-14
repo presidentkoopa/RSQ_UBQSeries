@@ -78,10 +78,10 @@ def sign(x, y, n, zb, room_wall, facing="s"):
     """the room's wall sign: 128 x 64, a recess 1 deep in the north wall at x (its west end), 72..136 over the floor"""
     R(x, y, x + 128, y + 1, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % n, side=room_wall, wscale=4.0)
 
-def switch(x, y, tex, zb, room_wall, special, args, hazard=True):
+def switch(x, y, tex, zb, room_wall, special, args, hazard=True, wscale=2.0, lid=0):
     """a 64 x 64 switch let into the north wall at x: the line across its mouth carries the special (Use, or a punch)"""
     if hazard: R(x - 8, y, x + 72, y + 2, floor=zb + 32, ceil=zb + 112, light=255, wall="0WRNGA01", side=room_wall)
-    R(x, y, x + 64, y + 2, floor=zb + 40, ceil=zb + 104, light=255, wall=tex, side=room_wall, wscale=2.0,
+    R(x, y, x + 64, y + 2, floor=zb + 40, ceil=zb + 104, light=255, wall=tex, side=room_wall, wscale=wscale, lid=lid,
       use=dict(special=special, args=args))
 
 def plate(x, y, zb, room_wall, lo=88):
@@ -138,12 +138,13 @@ SIGNS = []   # (n, name, colour, [lines])
 # RQBkkmm, room kk, mm the done steps as hex bits; the board's line carries the id 900 + k). Every step is something the
 # script can see happen (classes.zs Step). Buttons are RSQ Controls' own.
 BOARD = {
-    0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS", ["PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
+    0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS. A WORKS ON BOTH TOO",
+        ["LAY AN OPEN PALM ON THE RED BUTTON, OR PUNCH IT", "PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
     1: ("THE WHEEL", "FIREBLU", "HOLD RIGHT GRIP, CLICK THE RIGHT STICK: THE WHEEL OPENS",
         ["MAIN HAND: POINT IT AT A GUN CARD, PULL ITS TRIGGER", "OPEN IT AGAIN. OFF HAND: POINT AT A GUN CARD, PULL ITS TRIGGER",
          "OPEN IT. HOLD RIGHT GRIP, PULL THE OFF TRIGGER ON A CARD: IT GOES TO THE OFF HAND AND THE WHEEL STAYS OPEN",
          "HOLD RIGHT GRIP, PULL THE MAIN TRIGGER ON A CARD, THEN THE TRIGGER ON A HOLSTER: THE GUN LIVES THERE"]),
-    2: ("FITTING", "BROWN", "THE FIGURE IS YOU. ITS HANDS SHOW EACH MOVE",
+    2: ("HOLSTERS", "BROWN", "TACTICAL RIG: HOLSTERS AT YOUR HIPS, CHEST AND SHOULDERS. THE FIGURE IS YOU",
         ["MAIN HAND: HOLD THE GUN AT A HOLSTER, PRESS A", "OFF HAND: EMPTY HAND AT THAT HOLSTER, SQUEEZE GRIP"]),
     3: ("GUNS", "PURPLE", "YOUR GUN HAS 4 ROUNDS LEFT", ["SHOOT THE RED LOCK 8 TIMES", "RELOAD WHEN IT IS EMPTY"]),
     4: ("TWO HANDS", "FIREBLU", "EACH HAND FIRES ITS OWN GUN",
@@ -172,12 +173,15 @@ def build():
     # ---- 0 THE DOOR (Common): fists only; a door with no switch: a hand lifts it (RSQ Melee), Use opens it
     k = 0; y0 = y
     y = room(k, y0, 384, "COMMON", "FIREBLU", WALL, door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
+    # a button by the door (owner's table 12:12: palm on a switch, punch a switch): Light_ChangeToValue on this room, which
+    # the script hears as the line's use (special 112, value 254) and turns the button green (line id 950)
+    switch(20, y0 + 384, "OSWTCHB1", 0, WALL, 112, (100, 254, 0), wscale=0.5, lid=950)
     T(0, y0 + 96, ttype=1, angle=90); T(-120, y0 + 300, tid=1)
     # ---- 1 THE WHEEL (FireBlu): the guns are on the Wheel; take one
     k = 1; y0 = y
     y = room(k, y0, 448, "FIREBLU", "BROWN", WALL)
     pad(-120, y0 + 300, "0TECHB06", half=40, tag=100 + k); T(-120, y0 + 300, tid=100 * k + 1)
-    # ---- 2 FITTING (Brown): Tactical Rig. The figure on the pad; holster with the main hand, draw with the off hand
+    # ---- 2 HOLSTERS (Brown): Tactical Rig. The figure on the pad; holster with the main hand, draw with the off hand
     k = 2; y0 = y
     y = room(k, y0, 448, "BROWN", "PURPLE", WALL)
     pad(0, y0 + 250, "0HEXAA08", half=48, tag=100 + k); T(0, y0 + 250, tid=100 * k + 7, angle=90)

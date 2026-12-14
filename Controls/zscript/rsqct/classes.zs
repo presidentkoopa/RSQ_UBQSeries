@@ -8,7 +8,7 @@
 // move opens, so nothing here has to judge the player: the door opens because the move was made.
 //    0 THE DOOR        Common   a door with no switch: a hand lifts it (RSQ Melee's Lift Doors), Use opens it
 //    1 THE WHEEL       FireBlu  you came in with fists only; your guns are on the Wheel: open it and take one
-//      FITTING         Brown    Tactical Rig's mirror stands up; holster with the main hand, draw with the off hand
+//      HOLSTERS         Brown    Tactical Rig's mirror stands up; holster with the main hand, draw with the off hand
 //    2 GUNS            Purple   the lock takes eight hits and the gun is left four rounds: a reload on the way
 //    3 TWO HANDS       FireBlu  two locks, each must be hit with a different gun (a holster, or the Wheel)
 //      HANDS           Gray     punch the teacher three times (RSQ Melee names each blow): the door opens
@@ -62,7 +62,7 @@ class RSQCT_Classes : EventHandler
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
 	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS };
 
-	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "FITTING", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
+	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
 		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS" };
 	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
@@ -71,7 +71,7 @@ class RSQCT_Classes : EventHandler
 		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2" };
-	static const String ASK[] = { "LIFT THE DOOR", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME 3 TIMES",
+	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME 3 TIMES",
 		"SWAT IT BACK", "THROW THE DISC", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
 		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER" };
 	// the class a room needs ("" none)
@@ -81,7 +81,7 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 1, 4, 2, 2, 3, 3, 2, 2, 1, 3, 2, 2, 2, 2, 3, 2 };
+	static const int NSTEP[] = { 2, 4, 2, 2, 3, 3, 2, 2, 1, 3, 2, 2, 2, 2, 3, 2 };
 	int stepsDone[NR];
 	void Step(int k, int bit)
 	{
@@ -102,7 +102,7 @@ class RSQCT_Classes : EventHandler
 	// THE FIGURE (owner 2026-12-14 09:40: "any room that needs to show the rig has to have it always in one place when we
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms Tactical Rig's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
-	// hand plays the room's move over and over ("" no figure). FITTING: the holster, then the off hand's draw.
+	// hand plays the room's move over and over ("" no figure). HOLSTERS: the holster, then the off hand's draw.
 	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse" };
 
 	bool active, started, bd, leaving;
@@ -115,7 +115,7 @@ class RSQCT_Classes : EventHandler
 	int cur;                        // the room the player is in (-1 none)
 	int tintAt, lastTag;
 	String prevReady, prevOff;      // the guns in the hands as the last tic ended
-	// FITTING
+	// HOLSTERS
 	bool mirrorOn, fitHolster, fitDraw;
 	int pendTic;
 	String pendGun, pendWas;
@@ -608,7 +608,7 @@ class RSQCT_Classes : EventHandler
 		else if ((stepsDone[R_WHEEL] & 3) == 3) Say(R_WHEEL, (stepsDone[R_WHEEL] & 4) ? "GRIP + MAIN TRIGGER" : "GRIP + OFF TRIGGER");
 	}
 
-	// ---- 2 FITTING: Tactical Rig's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
+	// ---- 2 HOLSTERS: Tactical Rig's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
 	void FitStart(PlayerPawn mo)
 	{
 		let rig = Svc("RSQTR_RigService");
@@ -667,7 +667,7 @@ class RSQCT_Classes : EventHandler
 
 	// THE GHOST HAND'S LOOP (owner 09:28: "have the ghost hands repeating their holstering loop until the player does it"):
 	// Tactical Rig answers "ghost.demo" in ui scope with the network event that plays the move once (as How To Play's SHOW
-	// ME rows ask it); asked again every 100 tics (a move is 70) while FITTING waits: the holster, then the off hand's draw
+	// ME rows ask it); asked again every 100 tics (a move is 70) while HOLSTERS waits: the holster, then the off hand's draw
 	ui int ghostAt, fillSent, callSent;
 	override void UiTick()
 	{
@@ -722,6 +722,18 @@ class RSQCT_Classes : EventHandler
 	}
 
 	// ---- 4 HANDS: the teacher names each blow (RSQ Melee's "punch.kind"); 11 SLOW: a hit while the world is slowed ------
+	// THE DOOR's button (the map's line special 112 with value 254; its faces are line id 950): pressed by a palm, a punch
+	// or Use (RSQ Melee's Palm Flips Switches and Melee Opens Switches use the line as Use does), it turns green
+	override void WorldLineActivated(WorldEvent e)
+	{
+		if (!active || !e.ActivatedLine || e.ActivatedLine.special != 112 || e.ActivatedLine.args[1] != 254) return;
+		let it = level.CreateLineIdIterator(950);
+		int i;
+		let green = TexMan.CheckForTexture("OSWTCHB0", TexMan.Type_Any);
+		while ((i = it.Next()) >= 0) level.lines[i].sidedef[0].SetTexture(Side.mid, green);
+		if (!(stepsDone[R_DOOR] & 1)) { Step(R_DOOR, 0); React(teacher[R_DOOR], "PRESSED", C_GOOD); Say(R_DOOR, "NOW LIFT THE DOOR"); }
+	}
+
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!active || !e.Thing) return;
@@ -1090,7 +1102,7 @@ class RSQCT_Classes : EventHandler
 		if (e.Name == "rsqct_class_open" && e.Args[0] >= 0 && e.Args[0] < NR) { OpenRoom(e.Args[0]); return; }
 		// THE BOSS: RSQ Boss's Start Fight card was pressed (its own event, heard here as every handler hears it)
 		if (e.Name ~== "rsqmb_callin" && e.Args[0] == 1 && cur == R_BOSS && bossReal == 2) { BossCalled("the Start Fight card"); return; }
-		// FITTING: a holster by the main hand: the gun in it as the event came and as the last tic ended (the rig's own
+		// HOLSTERS: a holster by the main hand: the gun in it as the event came and as the last tic ended (the rig's own
 		// handler may have taken it already), confirmed by "rig.holster" in FitTick
 		if (e.Name ~== "rsqml_pair" && cur == R_HANDS && !open[R_HANDS] && (e.Args[0] == 0 || e.Args[0] == 3))
 		{
