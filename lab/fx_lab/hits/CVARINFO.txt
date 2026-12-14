@@ -7,3 +7,4 @@ server bool rsqfxh_boom = false;    // explosions (barrels, rockets, grenades, t
                                     // flash, fireball and smoke; never Ground Pound's rocks and cracks; nothing at the sky
 server bool rsqfxh_sparks = false;  // tier-colored hit sparks
 server int rsqfxh_cap = 120;        // FX Lab pieces alive at once; past it the oldest goes
+server int rsqfxh_reset = 0;          // 1 once every effect has been put back to Off over values saved by the first build (owner 2026-12-14 16:49)

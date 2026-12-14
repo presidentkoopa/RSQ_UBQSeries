@@ -21,6 +21,22 @@
 
 class RSQFXH_Handler : EventHandler
 {
+	// the first build shipped every effect On, and the game kept those saved values when the defaults went Off; once,
+	// every effect goes back to Off (owner 2026-12-14 16:49: "i already asked you to turn this shit off once")
+	void ResetOnce()
+	{
+		let r = CVar.FindCVar("rsqfxh_reset");
+		if (!r || r.GetInt() >= 1) return;
+		CVar.FindCVar("rsqfxh_deaths").SetBool(false);
+		CVar.FindCVar("rsqfxh_boss").SetBool(false);
+		CVar.FindCVar("rsqfxh_splat").SetBool(false);
+		CVar.FindCVar("rsqfxh_boom").SetBool(false);
+		CVar.FindCVar("rsqfxh_sparks").SetBool(false);
+		r.SetInt(1);
+	}
+
+	override void WorldLoaded(WorldEvent e) { ResetOnce(); }
+
 	Array<RSQFXH_Bit> live;
 	Array<Actor> booms;             // explosive missiles in flight
 	Array<int> boomKind;            // 1 explosive, 2 incendiary, 3 a grenade (may go off without leaving MISSILE)
@@ -146,7 +162,11 @@ class RSQFXH_Handler : EventHandler
 		for (int i = booms.Size() - 1; i >= 0; i--)
 		{
 			let m = booms[i];
-			if (!m || !m.bMissile)
+			// gone off = gone, or in its Death state. A grenade that only came to rest or stuck to a wall also clears
+			// MISSILE (RSQ Grenade's RSQGN_Thrown does), and that is not a blast (owner 2026-12-14 16:48: "explosion and
+			// debris before it blows up")
+			bool wentOff = !m || (!m.bMissile && m.InStateSequence(m.CurState, m.FindState("Death")));
+			if (wentOff)
 			{
 				// gone off: MISSILE cleared; or gone: a grenade that blew itself away (a rocket into the sky is just gone)
 				// never at the sky: a missile into the sky is removed without exploding (GZDoom), and a SKYEXPLODE one
@@ -242,6 +262,8 @@ class RSQFXH_Handler : EventHandler
 		int v = 0;
 		String n = m.GetClassName();
 		n = n.MakeLower();
+		// RSQ Grenade's own grenades, bomblets and blast pieces have their own explosion: never a second one on top
+		if (n.IndexOf("rsqgn_") == 0) { kindCls.Push(c); kindVal.Push(0); return 0; }
 		bool named = n.IndexOf("rocket") >= 0 || n.IndexOf("grenade") >= 0 || n.IndexOf("missile") >= 0;
 		bool trail = n.IndexOf("smoke") >= 0 || n.IndexOf("trail") >= 0 || n.IndexOf("backblast") >= 0
 			|| n.IndexOf("cas") >= 0 || n.IndexOf("shrapnel") >= 0 || n.IndexOf("particle") >= 0 || n.IndexOf("spark") >= 0

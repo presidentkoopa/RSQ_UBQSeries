@@ -127,7 +127,22 @@ class RSQFXG_Handler : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e) { ready = false; }
+	// the first build shipped every effect On, and the game kept those saved values when the defaults went Off; once,
+	// every effect goes back to Off (owner 2026-12-14 16:49: "i already asked you to turn this shit off once")
+	void ResetOnce()
+	{
+		let r = CVar.FindCVar("rsqfxg_reset");
+		if (!r || r.GetInt() >= 1) return;
+		CVar.FindCVar("rsqfxg_overheat").SetBool(false);
+		CVar.FindCVar("rsqfxg_legend").SetBool(false);
+		CVar.FindCVar("rsqfxg_slowmo").SetBool(false);
+		CVar.FindCVar("rsqfxg_saber").SetBool(false);
+		CVar.FindCVar("rsqfxg_gold").SetBool(false);
+		CVar.FindCVar("rsqfxg_flightning").SetBool(false);
+		r.SetInt(1);
+	}
+
+	override void WorldLoaded(WorldEvent e) { ready = false; ResetOnce(); }
 
 	override void WorldUnloaded(WorldEvent e)
 	{

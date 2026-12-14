@@ -10,3 +10,4 @@ server bool rsqfxg_saber = false;     // OFF, its own switch (not under the mast
 server bool rsqfxg_gold = false;      // legendary guns wear gold
 server bool rsqfxg_flightning = false; // OFF, its own switch (not under the master): Force Lightning's new look, a spray of
                                       // forking violet bolts drawn on top of RSQ Saber's own lightning (never replacing it)
+server int rsqfxg_reset = 0;          // 1 once every effect has been put back to Off over values saved by the first build (owner 2026-12-14 16:49)
