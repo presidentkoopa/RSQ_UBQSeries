@@ -779,6 +779,61 @@ mixin class RSQ_KRBit
 		return false;
 	}
 
+	// SLEEPING BITS (perf 12-14, owner approved): a bit resting on the floor, out of every player's reach, skips the engine's
+	// tick (only its frame animation is run here) and looks for players every few tics. Anything that moves it, a floor
+	// change, a player coming near or its owner / flags changing wakes it. Its life and vanish run every tic as before.
+	bool asleep;
+	Vector3 sleepPos;
+	double sleepFloor;
+	int lookAt;
+	// the tics until a player could be inside the reach; 0: now
+	int ReachSlack()
+	{
+		double reach = MagnetC() * 34.0;
+		double near = 1e9;
+		for (int p = 0; p < MAXPLAYERS; ++p)
+		{
+			if (!playeringame[p] || !players[p].mo) continue;
+			near = min(near, Distance3D(players[p].mo));
+		}
+		if (reach <= 0) return 8;
+		return clamp(int((near - reach) / 40.0), 0, 8);   // 40: more than a player covers in a tic
+	}
+	bool CanSleep(Vector3 was)
+	{
+		if (Owner || !bSpecial || bankFor != 0 || bankGiven || bNoGravity || DropTime != 0) return false;
+		if (!(vel == (0, 0, 0)) || !(pos == was) || pos.z > floorz) return false;
+		int sl = ReachSlack();
+		if (sl <= 0) return false;
+		asleep = true; sleepPos = pos; sleepFloor = floorz; lookAt = level.maptime + sl;
+		return true;
+	}
+	// true: it slept this tic (the engine's tick is skipped)
+	bool Dozing()
+	{
+		if (!asleep) return false;
+		if (Owner || !bSpecial || bankFor != 0 || bNoGravity || DropTime != 0 || !(vel == (0, 0, 0)) || !(pos == sleepPos) || floorz != sleepFloor)
+		{ asleep = false; return false; }
+		if (level.maptime >= lookAt)
+		{
+			int sl = ReachSlack();
+			if (sl <= 0) { asleep = false; return false; }
+			lookAt = level.maptime + sl;
+		}
+		// Actor.Tick's part that still does something here: the frames (and a hit-stop / freeze holds them)
+		if (freezetics > 0) freezetics--;
+		else if (!isFrozen() && tics != -1 && --tics <= 0) SetState(CurState.NextState);
+		return true;
+	}
+	// the tick of a sleeping bit: BitTick's life and vanish (the rest of BitTick finds nothing to do for it)
+	void SleepBitTick()
+	{
+		if (!cvLife) cvLife = RSQTHP_CvKeep.Find("rsqgb_kr_life");
+		int life = cvLife ? cvLife.GetInt() : 7;
+		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, RSQ_KRHandler.SVI("rsqvr_gold_life", 20));
+		if (life > 0 && ++bitLife >= life * TICRATE) { Destroy(); return; }
+		if (life > 0) VanishTick(life * TICRATE - bitLife);
+	}
 	void BitTick()
 	{
 		// a bit already picked up (owned, or no longer SPECIAL: its last tic in the world, HoldAndDestroy) neither times out
@@ -839,7 +894,7 @@ class RSQ_KRHealthBit : Health
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;        // never left lying because you are full; it heals what it can
 	}
-	override void Tick() { Super.Tick(); if (!bDestroyed) BitTick(); }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 	override bool TryPickup(in out Actor toucher)
 	{
 		// the base 25, x its worth over the cap (2026-11-27: Rich Bits removed, F3)
@@ -860,7 +915,7 @@ class RSQ_KRArmorBit : BasicArmorBonus
 		Armor.SaveAmount 10;
 		Armor.MaxSaveAmount 250;
 	}
-	override void Tick() { Super.Tick(); if (!bDestroyed) BitTick(); }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 	override bool TryPickup(in out Actor toucher)
 	{
 		SaveAmount = 10 * W();
@@ -884,7 +939,7 @@ class RSQ_KRAmmoBit : Inventory
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;
 	}
-	override void Tick() { Super.Tick(); if (!bDestroyed) BitTick(); }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
 	static void AmmoOf(Weapon w, Array<Class<Ammo> > list)
 	{
@@ -991,7 +1046,7 @@ class RSQ_KRGoldBit : Inventory
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;
 	}
-	override void Tick() { Super.Tick(); if (!bDestroyed) BitTick(); }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
 	static bool LogOn() { return RSQ_KRHandler.SVB("rsqvr_gold_log", false); }
 	static int Value() { return max(0, RSQ_KRHandler.SVI("rsqvr_gold_value", 5)); }
@@ -1096,7 +1151,7 @@ class RSQ_KRSteelBit : Inventory
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;
 	}
-	override void Tick() { Super.Tick(); if (!bDestroyed) BitTick(); }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
 	static bool LogOn() { return RSQ_KRHandler.SVB("rsqvr_steel_log", false); }
 	static int Value() { return max(0, RSQ_KRHandler.SVI("rsqvr_steel_value", 1)); }

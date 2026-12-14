@@ -15,7 +15,7 @@ class RSQ_KRBatteryBit : Inventory
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;
 	}
-	override void Tick() { Super.Tick(); if (!bDestroyed) BitTick(); }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
 	override bool TryPickup(in out Actor toucher)
 	{

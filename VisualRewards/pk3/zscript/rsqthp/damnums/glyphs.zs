@@ -28,9 +28,11 @@ class RSQTHP_Glyph : VisualThinker
 	void Put(Vector3 newPos, Vector3 lastPos)
 	{
 		Prev = lastPos;
+		if (Pos == newPos) return;      // not moved: its sector is the same (perf 12-14)
 		Pos = newPos;
 		UpdateSector();
 	}
+	void Place(Vector3 p) { Prev = p; Pos = p; UpdateSector(); }
 	void Hide() { Alpha = 0; }
 	void Look(TextureID t, Name trans)
 	{

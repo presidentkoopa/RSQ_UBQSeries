@@ -236,10 +236,24 @@ class RSQDG_Aim : EventHandler
 		// chest for as long as the menu stayed open.
 		if (!poseTrusted) return;
 
-		target[0] = RSQDG_Cone.Best(pmo, p, 0);
-		target[1] = RSQDG_Cone.Best(pmo, p, 1);
+		// one walk for both hands when both palms are out (RSQDG_Cone.Gather)
+		bool ok0 = RSQDG_Reach.PalmOk(pmo, p, 0), ok1 = RSQDG_Reach.PalmOk(pmo, p, 1);
+		double reach = RSQDG_Reach.Num("rsqdg_reach", p, 512.0);
+		if (ok0 && ok1 && reach > 0)
+		{
+			RSQDG_Cone.Gather(pmo, RSQDG_Reach.Palm(pmo, 0), RSQDG_Reach.Palm(pmo, 1), reach, mCand);
+			target[0] = RSQDG_Cone.BestFrom(pmo, p, 0, mCand);
+			target[1] = RSQDG_Cone.BestFrom(pmo, p, 1, mCand);
+			mCand.Clear();
+		}
+		else
+		{
+			target[0] = ok0 ? RSQDG_Cone.Best(pmo, p, 0) : null;
+			target[1] = ok1 ? RSQDG_Cone.Best(pmo, p, 1) : null;
+		}
 	}
 
+	private transient Array<Actor> mCand;   // this tic's cone candidates (Gather), emptied after use
 	private bool wasSame;          // last tic both hands were written to one point (a collapse)
 	private Vector3 lastRel[2];   // palm relative to the pawn, in the tracking frame
 	private bool    primed[2];

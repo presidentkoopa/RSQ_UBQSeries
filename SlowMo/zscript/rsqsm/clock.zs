@@ -1636,12 +1636,25 @@ class RSQSM_Clock : EventHandler
 				Drop(i);
 				continue;
 			}
-			double want = FactorFor(a, baseSpeed[i]);
+			// (FactorFor for a non-missile, inline: Refresh ran this tic already)
+			double want = a.bMISSILE ? FactorFor(a, baseSpeed[i]) : (scale >= 0.9999 ? 1.0 : (NearAPlayer(a) ? scale : 1.0));
 			double f = fac[i];
 
 			// A script that set its own gravity or speed since last tic (Brutal Doom's gibs
 			// do, in their first state) is taken as the new base, not overwritten.
 			if (abs(a.Gravity - baseGrav[i] * f * f) > 0.000001) baseGrav[i] = a.Gravity / (f * f);
+
+			// SETTLED (performance 2026-12-14): a still thing (a landed gib, a casing, a parked actor) in the same state and
+			// count as last tic, at its factor already: the push, state, factor and friction steps below would change
+			// nothing, so only the pitch and the drop test run. Any move or state change takes the full path that tic.
+			if (!a.bMISSILE && abs(want - f) <= 0.0001 && a.vel.x == 0 && a.vel.y == 0 && a.vel.z == 0
+				&& lvx[i] == 0 && lvy[i] == 0 && lvz[i] == 0 && a.CurState == lastState[i] && a.tics == lastTics[i] && a.tics != 1
+				&& (a.bNOGRAVITY || a.pos.z <= a.floorz + 0.01))
+			{
+				if (doPitch) Repitch(a, want < 0.9999 ? 1.0 - (1.0 - want) * follow : 1.0);
+				if (want >= 0.9999 && (!Active() || !NearAPlayer(a))) Drop(i);
+				continue;
+			}
 			if (a.bMISSILE && abs(a.Speed - baseSpeed[i] * f) > 0.0001) baseSpeed[i] = a.Speed / f;
 			if (f < 0.9999) Impulses(a, i, f);
 

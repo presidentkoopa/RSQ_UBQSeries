@@ -74,6 +74,10 @@ class RSQTHP_DnNum play
 	int laidValue, laidHits, laidWords, laidFont, laidQ;
 	bool laidOut;
 	bool drawn;
+	// each glyph's texture and size, looked up once per layout (perf 12-14)
+	transient Array<TextureID> gTx;
+	transient Array<double> gTw, gTh;
+	transient bool texOk;
 
 	void Free(RSQTHP_DamNumHandler hnd)
 	{
@@ -153,6 +157,7 @@ class RSQTHP_DnNum play
 		if (laidOut && (kind == K_BANNER || kind == K_TAG) && hnd.q == laidQ) return;
 		laidOut = true; laidValue = v; laidHits = hs; laidWords = words; laidFont = hnd.face; laidQ = hnd.q;
 		ClearLayout();
+		texOk = false;
 		int font = hnd.face;
 		double H = RSQTHP_DnFonts.BASEH[font];
 		switch (kind)
@@ -239,6 +244,20 @@ class RSQTHP_DnNum play
 		return y + rh * 1.1;
 	}
 
+	void ResolveTex(RSQTHP_DamNumHandler hnd)
+	{
+		texOk = true;
+		gTx.Clear(); gTw.Clear(); gTh.Clear();
+		for (int i = 0; i < gCode.Size(); i++)
+		{
+			double w, h;
+			TextureID tx;
+			if (gTex[i] == T_GLYPH) tx = hnd.fonts.Glyph(gFont[i], hnd.q, gCode[i], w, h);
+			else tx = hnd.PlateTex(gTex[i], w, h);
+			gTx.Push(tx); gTw.Push(w); gTh.Push(h);
+		}
+	}
+
 	// fit the pool's glyphs to the layout; false: the pool is out of glyphs
 	bool Fit(RSQTHP_DamNumHandler hnd)
 	{
@@ -247,7 +266,7 @@ class RSQTHP_DnNum play
 		{
 			let g = hnd.Acquire(at);
 			if (!g) return false;
-			g.Prev = at; g.Pos = at;
+			g.Place(at);
 			gl.Push(g);
 		}
 		return true;

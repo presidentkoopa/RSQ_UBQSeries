@@ -473,9 +473,27 @@ class RSQGC_GunCard : EventHandler
 	static bool HasMagazine(Weapon w)
 	{
 		if (!w || !w.Ammo1) return false;
+		int real, m, cap, res; bool has;
+		[real, m, cap, res, has] = MagAll(w);
+		return has;
+	}
+	// RealMag and MagFrom together, kept per weapon for the rest of WorldTick (perf 12-14: a hand read them ten times a tic)
+	transient bool mMemo;
+	transient Array<Weapon> mmW;
+	transient Array<int> mmV;
+	static int, int, int, int, bool MagAll(Weapon w)
+	{
+		let gc = Get();
+		if (gc && gc.mMemo)
+		{
+			int i = gc.mmW.Find(w);
+			if (i < gc.mmW.Size()) { int b = i * 5; return gc.mmV[b], gc.mmV[b + 1], gc.mmV[b + 2], gc.mmV[b + 3], gc.mmV[b + 4] != 0; }
+		}
 		int real, m, cap, res;
 		[real, m, cap, res] = RealMag(w);
-		return MagFrom(w, real);
+		bool has = MagFrom(w, real);
+		if (gc && gc.mMemo) { gc.mmW.Push(w); gc.mmV.Push(real); gc.mmV.Push(m); gc.mmV.Push(cap); gc.mmV.Push(res); gc.mmV.Push(has ? 1 : 0); }
+		return real, m, cap, res, has;
 	}
 	// HasMagazine's answer for a w with an Ammo1, from RealMag's first answer already in hand (performance, 2026-11-27):
 	// Loaded, LoadedCap and Reserve each asked RealMag and then HasMagazine, which asked RealMag again at once, with nothing
@@ -528,27 +546,27 @@ class RSQGC_GunCard : EventHandler
 	static int Loaded(Weapon w)
 	{
 		if (!w || !w.Ammo1) return -1;
-		int real, m, cap, res;
-		[real, m, cap, res] = RealMag(w);
+		int real, m, cap, res; bool has;
+		[real, m, cap, res, has] = MagAll(w);
 		if (real == 1) return m;
-		if (MagFrom(w, real)) return w.Ammo2.Amount;
+		if (has) return w.Ammo2.Amount;
 		return w.Ammo1.Amount;
 	}
 	static int LoadedCap(Weapon w)
 	{
 		if (!w || !w.Ammo1) return 0;
-		int real, m, cap, res;
-		[real, m, cap, res] = RealMag(w);
+		int real, m, cap, res; bool has;
+		[real, m, cap, res, has] = MagAll(w);
 		if (real == 1) return cap;
-		if (MagFrom(w, real)) return w.Ammo2.MaxAmount;
+		if (has) return w.Ammo2.MaxAmount;
 		return w.Ammo1.MaxAmount;
 	}
 	static int Reserve(Weapon w)
 	{
 		if (!w || !w.Ammo1) return -1;   // HasMagazine's own first test
-		int real, m, cap, res;
-		[real, m, cap, res] = RealMag(w);
-		if (!MagFrom(w, real)) return -1;
+		int real, m, cap, res; bool has;
+		[real, m, cap, res, has] = MagAll(w);
+		if (!has) return -1;
 		// in rounds that can be loaded (PerRound: the Brutal Revolver's 3 a round), rounded down
 		return real == 1 ? res : w.Ammo1.Amount / PerRound(w);
 	}
@@ -945,7 +963,7 @@ class RSQGC_GunCard : EventHandler
 	// reader, gestcopy.zs), 4 on reload
 	private bool Wanted(PlayerPawn pmo, int hand)
 	{
-		int mode = ci("rsqgc_card", 1);
+		int mode = sCard;
 		if (mode <= 0) return false;
 		if (mode == 1) return true;
 		if (mode == 4)
@@ -954,13 +972,13 @@ class RSQGC_GunCard : EventHandler
 			// reload per hand (BT_MAINHANDRELOAD 1<<20, BT_OFFHANDRELOAD 1<<28) and the shared one (BT_RELOAD), which
 			// reloads both hands (p_pspr.cpp:103-115); teardown 00_CAPABILITIES 1.5.
 			int bits = BT_RELOAD | (hand == 1 ? BT_OFFHANDRELOAD : BT_MAINHANDRELOAD);
-			if (pmo.player.cmd.buttons & bits) mReloadTill[hand] = level.maptime + ci("rsqgc_linger", 70);
+			if (pmo.player.cmd.buttons & bits) mReloadTill[hand] = level.maptime + sLinger;
 			return level.maptime < mReloadTill[hand];
 		}
 		if (mode == 3)
 		{
 			// the watch check, as Watching reads it (2026-11-27: Gun Cards' own reader; it always answers)
-			if (Inspect(pmo, hand) >= 2) mInspectTill[hand] = level.maptime + ci("rsqgc_linger", 70);
+			if (Inspect(pmo, hand) >= 2) mInspectTill[hand] = level.maptime + sLinger;
 			return level.maptime < mInspectTill[hand];
 		}
 		return Glance(pmo, hand);
@@ -1002,7 +1020,7 @@ class RSQGC_GunCard : EventHandler
 	// the chest, the wrist 15-50 cm before the eyes, 45 degrees of roll).
 	private bool Watching(PlayerPawn pmo, int hand)
 	{
-		if (Inspect(pmo, hand) >= 2) mInspectTill[hand] = level.maptime + ci("rsqgc_linger", 70);
+		if (Inspect(pmo, hand) >= 2) mInspectTill[hand] = level.maptime + sLinger;
 		return level.maptime < mInspectTill[hand];
 	}
 
@@ -1097,6 +1115,76 @@ class RSQGC_GunCard : EventHandler
 		return num >= 10 ? num - 2 : num - 1;
 	}
 
+	// ---- this tic's settings, read once at the top of WorldTick (perf 12-14) ----------------------------------
+	int sShowHands, sWatch, sCard, sLook, sHands, sHideEye, sWorld, sDebug, sFade, sWatchShows, sTint, sColor, sStyle;
+	int sSmallFont, sLabel, sTextQ, sTilt, sScheme, sLinger, sLowWarn;
+	bool sAliveOff;
+	double sAlpha, sTiltMax, sVUnits, sLowFrac;
+	int mFuse[2];
+	void ReadTic()
+	{
+		sShowHands = ci("rsqgc_show_hands", 0); sWatch = ci("rsqgc_watch", 1); sCard = ci("rsqgc_card", 1);
+		sLook = ci("rsqgc_look", 1); sHands = ci("rsqgc_hands", 0); sHideEye = ci("rsqgc_hide_eye", 0);
+		sWorld = ci("rsqgc_world", 0); sDebug = ci("rsqgc_debug_log", 0); sFade = ci("rsqgc_fade", 4);
+		sWatchShows = ci("rsqgc_watch_shows", 0); sTint = ci("rsqgc_tint", 0); sColor = ci("rsqgc_color", 0);
+		sStyle = ci("rsqgc_style", 0); sSmallFont = ci("rsqgc_small_font", 0); sLabel = ci("rsqgc_label", 1);
+		sTextQ = ci("rsqgc_text_q", 0); sTilt = ci("rsqgc_tilt", 0); sScheme = ci("vr_control_scheme", 0);
+		sLinger = ci("rsqgc_linger", 70); sLowWarn = ci("rsqgc_lowwarn", 1);
+		let c = RSQGC_CvKeep.Find("rsqgc_alive");
+		sAliveOff = c && !c.GetBool();
+		sAlpha = cv("rsqgc_alpha", 0.85); sTiltMax = cv("rsqgc_tilt_max", 20); sVUnits = cv("vr_vunits_per_meter", 34);
+		sLowFrac = cv("rsqgc_lowammo_frac", 0.25);
+	}
+	// the statics above, from this tic's settings
+	double AlphaT(int hand)
+	{
+		if (sLook == 0) return 1.0;
+		if (sAliveOff) return sAlpha;
+		double ph = (level.maptime % 70) * (360.0 / 70.0) + (hand ? 180.0 : 0.0);
+		return sAlpha * (0.91 + 0.09 * sin(ph));
+	}
+	int QualityT() { return clamp(sTextQ, 0, 1); }
+	bool MirroredT(PlayerInfo p, int hand)
+	{
+		bool rightHanded = sScheme < 10;
+		bool physLeft = hand == 1 ? rightHanded : !rightHanded;
+		if (!physLeft) return false;
+		Weapon w = hand == 1 ? p.OffhandWeapon : p.ReadyWeapon;
+		return !(w && w.bNoAutoReverse);
+	}
+	int StyleForT(PlayerInfo p, Weapon w)
+	{
+		int st = sStyle;
+		if (st > 0) return clamp(st, 1, RSQGC_MC.STYLES) - 1;
+		int slot = 0;
+		if (w)
+		{
+			bool found; int sl, idx;
+			[found, sl, idx] = p.weapons.LocateWeapon(w.GetClass());
+			if (found) slot = sl;
+		}
+		int num = RSQGC_GunCard.SLOT_STYLE[clamp(slot, 0, 9)];
+		return num >= 10 ? num - 2 : num - 1;
+	}
+	int CardColourT(PlayerInfo p, Weapon w)
+	{
+		int pick = sColor;
+		if (pick == COLOR_AMMO) { int c = AmmoColour(w); if (c >= 0) return c; }
+		if (pick > 0 && pick < RSQGC_GunCard.PICK_COL.Size()) return RSQGC_GunCard.PICK_COL[pick];
+		return RSQGC_GunCard.STYLE_COL[clamp(StyleForT(p, w), 0, 17)];
+	}
+	int MagColourT(Weapon w, int loaded)
+	{
+		if (!w || loaded < 0 || !sLowWarn) return -1;
+		if (loaded == 0) return MAG_RED;
+		if (!HasMagazine(w)) return -1;
+		int cap = LoadedCap(w);
+		if (cap <= 0) return -1;
+		if (loaded <= cap * sLowFrac) return MAG_RED;
+		if (loaded * 2 <= cap) return MAG_YELLOW;
+		return MAG_GREEN;
+	}
+
 	// ---- the tic ----------------------------------------------------------------------------------------------
 	// HAND NUMBERS ON SCREEN (rsqgc_show_hands): what the engine tells the mods about the hands, for a screenshot
 	// when something sits wrong in a headset. No console needed.
@@ -1119,21 +1207,30 @@ class RSQGC_GunCard : EventHandler
 
 	override void WorldTick()
 	{
+		ReadTic();
+		mmW.Clear(); mmV.Clear();
+		mMemo = true;
+		TickCards();
+		mMemo = false;
+		mmW.Clear(); mmV.Clear();
+	}
+	private void TickCards()
+	{
 		let p = players[consoleplayer];
 		let pmo = PlayerPawn(p.mo);
 		if (!pmo) return;
-		if (ci("rsqgc_show_hands", 0)) ShowHands(pmo);
-		int watchMode = ci("rsqgc_watch", 1);     // 0 off, 1 when you check your watch, 2 always (owner 2026-10-31)
+		if (sShowHands) ShowHands(pmo);
+		int watchMode = sWatch;     // 0 off, 1 when you check your watch, 2 always (owner 2026-10-31)
 		bool watchOn = watchMode > 0;
 		bool always = watchMode == 2;
-		if (p.playerstate != PST_LIVE || (ci("rsqgc_card", 1) <= 0 && !watchOn)) { ClearAll(p); GlowLights(pmo); return; }
+		if (p.playerstate != PST_LIVE || (sCard <= 0 && !watchOn)) { ClearAll(p); GlowLights(pmo); return; }
 
 		let item = RSQGC_CardItem(pmo.FindInventory("RSQGC_CardItem"));
 		if (!item) item = RSQGC_CardItem(pmo.GiveInventoryType("RSQGC_CardItem"));
 		if (!item) return;
 
 		// see-through: rsqgc_look 0 solid, 1 glass, 2 glow
-		int look = ci("rsqgc_look", 1);
+		int look = sLook;
 		item.mStyle = look == 2 ? STYLE_Add : (look == 1 || look == 3) ? STYLE_Translucent : 0;   // 3: No Background, the text as glass
 		// the helper that gives new layers their flags runs for every look (GC10 / GC14, 2026-11-16: with Solid from the start
 		// it never ran, so the pending list only grew and was saved with the item)
@@ -1149,7 +1246,8 @@ class RSQGC_GunCard : EventHandler
 		// WHICH CARD. Checking your watch with a gun shows that gun's watch card (rsqgc_watch); otherwise the small
 		// card shows when rsqgc_card says.
 		Track(p);
-		bool both = ci("rsqgc_hands", 0) == 1;
+		mFuse[0] = FuseCount(p, 0); mFuse[1] = FuseCount(p, 1);
+		bool both = sHands == 1;
 		bool watching[2], status[2];
 		for (int hand = 0; hand < 2; hand++)
 		{
@@ -1186,17 +1284,17 @@ class RSQGC_GunCard : EventHandler
 			gun[hand] = w;
 			other[hand] = null;
 			// GC1 (Option): the small card hides while the gun is up at your eye
-			bool eyeHide = ci("rsqgc_hide_eye", 0) && AtEye(pmo, hand);
+			bool eyeHide = sHideEye && AtEye(pmo, hand);
 			show[hand] = status[hand] || itemCard[hand] || (watching[hand] ? w != null : (w && !eyeHide && Wanted(pmo, hand)));
 			// (edge on or from behind, a watch card is a line of dashes: not drawn, FaceDot)
-			if (show[hand] && (watching[hand] || status[hand] || itemCard[hand]) && !ci("rsqgc_world", 0))
+			if (show[hand] && (watching[hand] || status[hand] || itemCard[hand]) && !sWorld)
 			{
 				double fd = FaceDot(pmo, hand), go = GazeOff(pmo, hand);
 				// (11-12 14:11, "the watch card does not show up anymore": a real check tilts the wrist only 45-80 degrees, which
 				// measures under FACE_MIN, so the test hid every checked card. A card whose own hand is being checked now, by
 				// Watching's pose, is always drawn; the face and gaze test is for the rest: Always On, a lingering card.)
 				bool cull = !wchk[hand] && (fd < FACE_MIN || go > GAZE_MAX);
-				if (ci("rsqgc_debug_log", 0) && (level.maptime % 10) == 0) Console.Printf("rsqgc: hand %d watch card face %.2f, %.0f degrees off your gaze%s", hand, fd, go, cull ? " (not drawn)" : "");
+				if (sDebug && (level.maptime % 10) == 0) Console.Printf("rsqgc: hand %d watch card face %.2f, %.0f degrees off your gaze%s", hand, fd, go, cull ? " (not drawn)" : "");
 				// WATCH CARD ALWAYS ON (GC1, 2026-11-16): a watch card turned away falls back to the small card (as Show Cards
 				// says), never to nothing; a hand being checked is never culled (above)
 				if (cull)
@@ -1213,11 +1311,11 @@ class RSQGC_GunCard : EventHandler
 			// 2 s while a fight waits to be called): this hand's watch card fades out for it, and back in after (by name)
 			if (hand == 1 && watching[1] && FightCardUp()) show[1] = false;
 			// a cooking grenade's count shows whatever Show Cards says, unless it says Off
-			if (!show[hand] && w && ci("rsqgc_card", 1) > 0 && FuseCount(p, hand) >= 0) show[hand] = true;
+			if (!show[hand] && w && sCard > 0 && mFuse[hand] >= 0) show[hand] = true;
 			// THE LEVEL CARD IN ITS PLACE (owner 11-12; Level-Up Card Replaces Small Card, rsqgc_lvlcard): the small card fades
 			// out while RSQ VisualRewards' weapon level card shows at this hand, and fades back in after. A watch check, the
 			// status card and a cooking grenade's count still show.
-			if (show[hand] && level.maptime < mLvHide[hand] && !watching[hand] && !status[hand] && !itemCard[hand] && FuseCount(p, hand) < 0) show[hand] = false;
+			if (show[hand] && level.maptime < mLvHide[hand] && !watching[hand] && !status[hand] && !itemCard[hand] && mFuse[hand] < 0) show[hand] = false;
 		}
 		// both guns on the main-hand small card (rsqgc_hands): the off hand's stands down. A host hand with nothing
 		// to count carries the other gun alone. A hand you are checking shows its watch card instead.
@@ -1230,7 +1328,7 @@ class RSQGC_GunCard : EventHandler
 		}
 		for (int hand = 0; hand < 2; hand++)
 		{
-			double step = 1.0 / max(1, ci("rsqgc_fade", 4));
+			double step = 1.0 / max(1, sFade);
 			mShow[hand] = clamp(mShow[hand] + (show[hand] ? step : -step), 0.0, 1.0);
 			// FADING OUT, a card stays the card it was (fixed 2026-10-31: when a watch check ended, the watch card
 			// vanished at once and the small card flashed in for the fade's tics, even with Show Cards off)
@@ -1246,12 +1344,12 @@ class RSQGC_GunCard : EventHandler
 			bool bareOff = hand == 1 && !p.OffhandWeapon;
 			// (2026-11-27, owner "Watch card with real lines": only the items with a card of their own, items.zs OwnCard, show
 			// the Status card in the world now; any other weapon with no ammo pile has the Weapon card there, below)
-			if (mShow[hand] > 0 && ((ci("rsqgc_world", 0) && (stat || (full && itm[hand] && RSQGC_Items.OwnCard(itm[hand])))) || (bareOff && stat)))
+			if (mShow[hand] > 0 && ((sWorld && (stat || (full && itm[hand] && RSQGC_Items.OwnCard(itm[hand])))) || (bareOff && stat)))
 			{
 				WorldStatus(p, pmo, hand);
 				continue;
 			}
-			if (stat && mShow[hand] > 0 && owner && !ci("rsqgc_world", 0))
+			if (stat && mShow[hand] > 0 && owner && !sWorld)
 			{
 				// GC5: the status card, flat on the wrist like the watch card
 				World(hand).Hide(); ClearHand(p, hand);
@@ -1259,24 +1357,24 @@ class RSQGC_GunCard : EventHandler
 				continue;
 			}
 			if (mShow[hand] <= 0 || !(full ? fw : w) || !owner) { World(hand).Hide(); ClearHand(p, hand); Side(hand).Remove(p); continue; }
-			if (ci("rsqgc_world", 0))
+			if (sWorld)
 			{
 				// in the world: no layers on the gun at all
 				ClearHand(p, hand); Side(hand).Remove(p);
 				let wc = World(hand);
 				bool wantFull = full;
 				// Watch Card Shows in the world too (fixed 2026-11-10: the world watch card was always the Weapon card)
-				int shows = wantFull ? ci("rsqgc_watch_shows", 0) : 0;
+				int shows = wantFull ? sWatchShows : 0;
 				if (shows == 1) { WorldStatus(p, pmo, hand); continue; }
 				if (!wc.Shown() || wc.full != wantFull || wc.status) wc.Show(pmo.pos, wantFull);
 				// the card's weapon: on a watch check also a weapon with no ammo pile (fw; 2026-11-27)
 				Weapon cw = wantFull ? fw : w;
 				// Both Guns on One Card: the other gun's rounds in the small number, as on the hand-drawn card (fixed
 				// 2026-11-10: in the world they showed nowhere)
-				wc.Fill(pmo, cw, CardColour(p, cw), self, other[hand], shows);
+				wc.Fill(pmo, cw, CardColourT(p, cw), self, other[hand], shows);
 				double sSide, sUp, sIn;
 				[sSide, sUp, sIn] = RSQGC_Spots.SpotFor(cw.GetClassName());   // this gun's spot (spots.zs)
-				wc.Place(pmo, cv("rsqgc_world_scale", 1.4), wantFull ? WatchNudge(true) : sUp, wantFull ? WatchNudge(false) : sSide, mShow[hand] * CardAlpha(hand), wantFull ? 0 : sIn);
+				wc.Place(pmo, cv("rsqgc_world_scale", 1.4), wantFull ? WatchNudge(true) : sUp, wantFull ? WatchNudge(false) : sSide, mShow[hand] * AlphaT(hand), wantFull ? 0 : sIn);
 				continue;
 			}
 			World(hand).Hide();
@@ -1286,7 +1384,7 @@ class RSQGC_GunCard : EventHandler
 				// still shows as rsqgc_card says, beside it
 				// Watch Card Shows (owner 2026-11-03): 0 the Weapon card, 1 the Status card, 2 both on one card; an item has
 				// its item card for 0 and 2 (items.zs)
-				int shows = ci("rsqgc_watch_shows", 0);
+				int shows = sWatchShows;
 				if (shows == 1) DrawStatus(p, pmo, hand, owner);
 				else DrawSide(p, pmo, hand, owner, fw, shows);
 				if (always && w && Wanted(pmo, hand)) Draw(p, pmo, hand, owner, w, other[hand], other[hand] != null);
@@ -1300,7 +1398,7 @@ class RSQGC_GunCard : EventHandler
 		for (int hand = 0; hand < 2; hand++)
 		{
 			Weapon w = gun[hand];
-			mLightCol[hand] = (status[hand] || mWasStatus[hand] || !w) ? 0x8A8A8A : CardColour(p, w);
+			mLightCol[hand] = (status[hand] || mWasStatus[hand] || !w) ? 0x8A8A8A : CardColourT(p, w);
 		}
 		GlowLights(pmo);
 	}
@@ -1322,7 +1420,7 @@ class RSQGC_GunCard : EventHandler
 		let wc = World(hand);
 		if (!wc.Shown() || !wc.full || !wc.status) { wc.Show(pmo.pos, true); wc.status = true; }
 		wc.FillStatus(pmo, 0x8A8A8A, self);
-		wc.Place(pmo, cv("rsqgc_world_scale", 1.4), WatchNudge(true), WatchNudge(false), mShow[hand] * CardAlpha(hand), 0);
+		wc.Place(pmo, cv("rsqgc_world_scale", 1.4), WatchNudge(true), WatchNudge(false), mShow[hand] * AlphaT(hand), 0);
 	}
 
 	// ---- the watch card ---------------------------------------------------------------------------------------
@@ -1340,26 +1438,26 @@ class RSQGC_GunCard : EventHandler
 	{
 		// one card, on the back-of-the-hand side (the palm side faces away in a watch check, 2026-11-02)
 		let c = Side(hand);
-		bool mir = Mirrored(p, hand);
+		bool mir = MirroredT(p, hand);
 		int rot = SideRot(pmo, hand);
-		int style = StyleFor(p, w);
-		int q = Quality();
+		int style = StyleForT(p, w);
+		int q = QualityT();
 		// the item card is for the five items with a card of their own (items.zs OwnCard); any other weapon with no ammo
 		// pile has the Weapon card, its name in the counts' place (owner 2026-11-27: "Watch card with real lines")
 		bool isItem = RSQGC_Items.OwnCard(w);
-		string sig = Signature(pmo, w, 9, style) .. (mir ? " m" : "") .. String.Format(" c%d q%d v%d b%d w%d %.2f", ci("rsqgc_color", 0), q, shows, ci("rsqgc_watch_bonsai", 0), ci("rsqgc_lowwarn", 1), cv("rsqgc_lowammo_frac", 0.25))
-			.. ExtraSig(pmo, hand, w) .. (shows == 2 || isItem ? StatusSig(pmo) : "") .. (isItem ? RSQGC_Items.Sig(w) .. String.Format(" s%d", ci("vr_control_scheme", 0)) : "") .. RSQGC_Glow.Sig();
+		string sig = Signature(pmo, w, 9, style) .. (mir ? " m" : "") .. String.Format(" c%d q%d v%d b%d w%d %.2f", sColor, q, shows, ci("rsqgc_watch_bonsai", 0), sLowWarn, sLowFrac)
+			.. ExtraSig(pmo, hand, w) .. (shows == 2 || isItem ? StatusSig(pmo) : "") .. (isItem ? RSQGC_Items.Sig(w) .. String.Format(" s%d", sScheme) : "") .. RSQGC_Glow.Sig();
 		if (sig != c.sig || c.mir != mir || c.rot != rot)
 		{
 			c.sig = sig; c.mir = mir; c.rot = rot; c.quality = q;
 			// the item card's words go in the half of the card nearer the elbow (side.zs BuildItem): which half, from
 			// which wrist this is physically (as Mirrored)
-			bool physLeft = hand == 1 ? ci("vr_control_scheme", 0) < 10 : ci("vr_control_scheme", 0) >= 10;
-			if (isItem) c.BuildItem(pmo, w, CardColour(p, w), self, physLeft);
-			else c.Build(pmo, hand, w, CardColour(p, w), self, shows);
-			if (ci("rsqgc_debug_log", 0)) Console.Printf("rsqgc: watch card hand %d built: %s loaded %d reserve %d (Ammo1 %s %d, Ammo2 %s %d) shows %d, pieces %d (cap %d), missing %d", hand, w ? w.GetClassName() : 'none', Loaded(w), Reserve(w), w && w.Ammo1 ? w.Ammo1.GetClassName() : 'none', w && w.Ammo1 ? w.Ammo1.Amount : -1, w && w.Ammo2 ? w.Ammo2.GetClassName() : 'none', w && w.Ammo2 ? w.Ammo2.Amount : -1, shows, c.ops.Size(), RSQGC_SideCard.MAXL, c.missing);
+			bool physLeft = hand == 1 ? sScheme < 10 : sScheme >= 10;
+			if (isItem) c.BuildItem(pmo, w, CardColourT(p, w), self, physLeft);
+			else c.Build(pmo, hand, w, CardColourT(p, w), self, shows);
+			if (sDebug) Console.Printf("rsqgc: watch card hand %d built: %s loaded %d reserve %d (Ammo1 %s %d, Ammo2 %s %d) shows %d, pieces %d (cap %d), missing %d", hand, w ? w.GetClassName() : 'none', Loaded(w), Reserve(w), w && w.Ammo1 ? w.Ammo1.GetClassName() : 'none', w && w.Ammo1 ? w.Ammo1.Amount : -1, w && w.Ammo2 ? w.Ammo2.GetClassName() : 'none', w && w.Ammo2 ? w.Ammo2.Amount : -1, shows, c.ops.Size(), RSQGC_SideCard.MAXL, c.missing);
 		}
-		c.Sync(p, owner, mShow[hand] * CardAlpha(hand), WatchNudge(true), self);
+		c.Sync(p, owner, mShow[hand] * AlphaT(hand), WatchNudge(true), self);
 	}
 
 	// WHICH WAY UP (2026-11-02, owner in the headset: "I look at the back of my wrist, not my pulse ... the card is upside
@@ -1394,7 +1492,7 @@ class RSQGC_GunCard : EventHandler
 		double k = (up dot sUp) / l;
 		if (k > 0.15) mRot[hand] = 1;
 		else if (k < -0.15) mRot[hand] = 0;
-		if (ci("rsqgc_show_hands", 0) && level.maptime % 35 == 0)
+		if (sShowHands && level.maptime % 35 == 0)
 			Console.Printf("rsqgc: watch card hand %d: top on screen %.2f -> turn %d", hand, k, mRot[hand]);
 		return mRot[hand];
 	}
@@ -1402,9 +1500,9 @@ class RSQGC_GunCard : EventHandler
 	// ---- the status card (GC5) ----------------------------------------------------------------------------------
 	private void DrawStatus(PlayerInfo p, PlayerPawn pmo, int hand, Actor owner)
 	{
-		bool mir = Mirrored(p, hand);
+		bool mir = MirroredT(p, hand);
 		int rot = SideRot(pmo, hand);
-		int q = Quality();
+		int q = QualityT();
 		string sig = "status" .. StatusSig(pmo) .. String.Format(" q%d", q) .. (mir ? " m" : "") .. RSQGC_Glow.Sig();
 		let c = Side(hand);
 		if (sig != c.sig || c.mir != mir || c.rot != rot)
@@ -1412,15 +1510,15 @@ class RSQGC_GunCard : EventHandler
 			c.sig = sig; c.mir = mir; c.rot = rot; c.quality = q;
 			c.BuildStatus(pmo, hand, 0x8A8A8A, self);
 		}
-		c.Sync(p, owner, mShow[hand] * CardAlpha(hand), WatchNudge(true), self);
+		c.Sync(p, owner, mShow[hand] * AlphaT(hand), WatchNudge(true), self);
 	}
 
 	// ---- the small card ---------------------------------------------------------------------------------------
 	private void Draw(PlayerInfo p, PlayerPawn pmo, int hand, Actor owner, Weapon w, Weapon other, bool both)
 	{
-		bool mir = Mirrored(p, hand);
+		bool mir = MirroredT(p, hand);
 		int base = L_FIRST + hand * PER_HAND;
-		double alpha = mShow[hand] * CardAlpha(hand);
+		double alpha = mShow[hand] * AlphaT(hand);
 		// THE CARD IS DRAWN BY MODELS (owner 2026-11-15, option B, and 07:32 "do all that in this style"; modelcard.zs): each
 		// piece a model whose frames are its glyphs; one set serves both hands. The off hand's card needs its gun's blocks (in
 		// the gun's own pack): a gun without them has no small card in the off hand.
@@ -1431,10 +1529,10 @@ class RSQGC_GunCard : EventHandler
 		// the magazine big, the reserve small under it (owner 02:47); on a both-guns card the small row is the other gun
 		int reserve = both ? (other ? Loaded(other) : -1) : Reserve(w);
 
-		int tinted = ci("rsqgc_tint", 0);
+		int tinted = sTint;
 		int tPanel = -1, tDigits = -1;
-		int pick = ci("rsqgc_color", 0);
-		if (pick > 0) tPanel = TransFor(CardColour(p, w));
+		int pick = sColor;
+		if (pick > 0) tPanel = TransFor(CardColourT(p, w));
 		if (tinted)
 		{
 			tPanel = TransFor(RSQGC_Look.Role(RSQGC_Look.R_SHEET_ACCENT));
@@ -1443,19 +1541,19 @@ class RSQGC_GunCard : EventHandler
 		// JFO (2026-11-03): the digits and the word are drawn white / light grey unless the Wheel palette tints them; the
 		// magazine's count green / yellow / red (MagColour, under Low Ammo Colour)
 		// SMALL CARD FONT (owner 07:58, rsqgc_small_font): 0 JFO, 1 Ermac's lettering and digits in their own colours
-		bool ermac = ci("rsqgc_small_font", 0) == 1;
+		bool ermac = sSmallFont == 1;
 		if (tDigits < 0 && !ermac) tDigits = TransFor(0xF0F0F0);
 		int tLabel = tPanel >= 0 || ermac ? tPanel : TransFor(0xC8C8C8);
-		int mc = MagColour(w, loaded);
+		int mc = MagColourT(w, loaded);
 		int tLow = mc >= 0 ? TransFor(mc) : -1;
-		int q = Quality();
+		int q = QualityT();
 		// COOK SENSE 3: the cooking grenade's seconds left take the big number, amber then red
-		int fc = FuseCount(p, hand);
+		int fc = mFuse[hand];
 		if (fc >= 0)
 		{
 			loaded = fc;
 			tLow = TransFor(FuseAmber(p) ? 0xFFB428 : 0xFF3020);
-			if (ci("rsqgc_debug_log", 0)) Console.Printf("rsqgc: fuse count %d (%s)", fc, FuseAmber(p) ? "amber" : "red");
+			if (sDebug) Console.Printf("rsqgc: fuse count %d (%s)", fc, FuseAmber(p) ? "amber" : "red");
 		}
 		// THIS GUN'S SPOT (owner 11-06, spots.zs): its saved Up / Side / In, else the Placement sliders
 		double spS, spU, spI;
@@ -1464,11 +1562,11 @@ class RSQGC_GunCard : EventHandler
 		TiltTo(pmo, hand, mir);
 		mCurTilt = hand;
 		McIn(Depth());
-		bool word = ci("rsqgc_label", 1) != 0;
+		bool word = sLabel != 0;
 		int font = ermac ? 2 : q;   // the model card's fonts: 0 JFO Quest, 1 JFO PCVR, 2 Ermac
 
 		// the panel
-		int style = StyleFor(p, w);
+		int style = StyleForT(p, w);
 		// with the AMMO / MAGAZINE word off the panel is the short one (owner 08:40): no empty strip, the numbers stay put
 		// NO BACKGROUND (Material: No Background, owner 11-06): the panel is left out, only the words and numbers show
 		if (RSQGC_Glow.NoPanel()) Kill(p, base + P_PANEL);
@@ -1486,7 +1584,7 @@ class RSQGC_GunCard : EventHandler
 		if (!reloadNow) mEmptySince[hand] = 0;
 		else if (mEmptySince[hand] <= 0) mEmptySince[hand] = level.maptime + 1;
 		int flip = reloadNow ? ((level.maptime + 1 - mEmptySince[hand]) / RELOAD_FLIP) % 2 : 0;
-		if (reloadNow && flip + 1 != mFlipWas[hand] && ci("rsqgc_debug_log", 0))
+		if (reloadNow && flip + 1 != mFlipWas[hand] && sDebug)
 			Console.Printf("rsqgc: hand %d empty magazine: %s at tic %d (emptied at %d)", hand, flip ? "0" : "RELOAD", level.maptime, mEmptySince[hand] - 1);
 		mFlipWas[hand] = reloadNow ? flip + 1 : 0;
 		if (reloadNow && flip == 0)
@@ -1569,7 +1667,7 @@ class RSQGC_GunCard : EventHandler
 	void TiltTo(PlayerPawn pmo, int hand, bool mir)
 	{
 		mTiltX[hand] = 0; mTiltY[hand] = 0;
-		if (!ci("rsqgc_tilt", 0) || !pmo.OverrideAttackPosDir || !pmo.player) return;
+		if (!sTilt || !pmo.OverrideAttackPosDir || !pmo.player) return;
 		double ps = level.pixelstretch;
 		double hYaw = hand == 1 ? pmo.OffhandAngle : pmo.AttackAngle;
 		double hPitch = hand == 1 ? pmo.OffhandPitch : pmo.AttackPitch;
@@ -1581,12 +1679,12 @@ class RSQGC_GunCard : EventHandler
 		Vector3 rt = rt0 * cos(rl) - up0 * sin(rl);
 		Vector3 up = rt0 * sin(rl) + up0 * cos(rl);
 		Vector3 bk = -(cos(hPitch) * cos(hYaw + 90), cos(hPitch) * sin(hYaw + 90), sin(hPitch));     // toward the player along the hand
-		double cm = cv("vr_vunits_per_meter", 34) / 100.0;
+		double cm = sVUnits / 100.0;
 		double sx = mir ? -1 : 1;                                                // where the card sits: right of a main hand
 		Vector3 eye = (pmo.pos.xy, pmo.player.viewz);
 		Vector3 ox = (0, 5, 30);                                                 // the model origin, hand-local cm
 		Vector3 c0 = (6.6 * sx, -11.3, -16.9 + mSpotIn[hand]);                   // the card about it (this gun's In)
-		double lim = clamp(cv("rsqgc_tilt_max", 20), 0, 60);
+		double lim = clamp(sTiltMax, 0, 60);
 		double a = 0, b = 0;
 		for (int it = 0; it < 3; it++)
 		{

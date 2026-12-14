@@ -64,19 +64,43 @@ class RSQTR_LayerTable play
 
 	// The MODELDEF Scale (x y z) and Offset (x y z) the engine draws class c's sprite frame with,
 	// left in sc and off (this VM passes no vectors by reference).
+	// (performance 2026-12-14: each class's rows are split once, on its first Find, into the arrays below; same answers)
 	Vector3 sc, off;
-	bool Find(Name c, SpriteID spr, int frame)
+	Map<Name, int> runAt;            // class -> its parsed rows (start) in the arrays
+	Map<Name, int> runN;             // ... and how many
+	Array<int> eSpr, eLo;            // sprite index; frames listed, bit k = letter 65 + k (k < 32)
+	Array<String> eFr;               // the frames as written (a frame past bit 31)
+	Array<double> eSx, eSy, eSz, eOx, eOy, eOz;
+	private void Parse(Name c)
 	{
-		if (!first.CheckKey(c)) return false;
-		String fr = String.Format("%c", 65 + frame);
+		int at = eSpr.Size(), n = 0;
 		for (int i = first.Get(c); i < lines.Size(); i++)
 		{
 			Array<String> t;
 			lines[i].Split(t, " ", TOK_SKIPEMPTY);
 			if (t.Size() < 9 || Name(t[0]) != c) break;
-			if (Actor.GetSpriteIndex(Name(t[1])) != spr || t[2].IndexOf(fr) < 0) continue;
-			sc = (t[3].ToDouble(), t[4].ToDouble(), t[5].ToDouble());
-			off = (t[6].ToDouble(), t[7].ToDouble(), t[8].ToDouble());
+			int lo = 0;
+			for (int k = 0; k < t[2].Length(); k++) { int b = t[2].ByteAt(k) - 65; if (b >= 0 && b < 32) lo |= 1 << b; }
+			eSpr.Push(Actor.GetSpriteIndex(Name(t[1]))); eLo.Push(lo); eFr.Push(t[2]);
+			eSx.Push(t[3].ToDouble()); eSy.Push(t[4].ToDouble()); eSz.Push(t[5].ToDouble());
+			eOx.Push(t[6].ToDouble()); eOy.Push(t[7].ToDouble()); eOz.Push(t[8].ToDouble());
+			n++;
+		}
+		runAt.Insert(c, at); runN.Insert(c, n);
+	}
+	bool Find(Name c, SpriteID spr, int frame)
+	{
+		if (!first.CheckKey(c)) return false;
+		if (!runAt.CheckKey(c)) Parse(c);
+		int at = runAt.Get(c), end = at + runN.Get(c);
+		String fr = "";
+		if (frame < 0 || frame >= 32) fr = String.Format("%c", 65 + frame);
+		for (int i = at; i < end; i++)
+		{
+			if (eSpr[i] != spr) continue;
+			if (fr == "" ? (eLo[i] & (1 << frame)) == 0 : eFr[i].IndexOf(fr) < 0) continue;
+			sc = (eSx[i], eSy[i], eSz[i]);
+			off = (eOx[i], eOy[i], eOz[i]);
 			return true;
 		}
 		return false;

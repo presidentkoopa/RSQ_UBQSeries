@@ -23,13 +23,42 @@ class RSQDG_Cone play
 	// closer to your hand.
 	static Actor Best(PlayerPawn pmo, PlayerInfo p, int hand)
 	{
+		if (!RSQDG_Reach.PalmOk(pmo, p, hand)) return null;
+		double reach = RSQDG_Reach.Num("rsqdg_reach", p, 512.0);
+		if (reach <= 0) return null;
+		Vector3 o = RSQDG_Reach.Palm(pmo, hand);
+		Array<Actor> cand;
+		Gather(pmo, o, o, reach, cand);
+		return BestFrom(pmo, p, hand, cand);
+	}
+
+	// THE WALK, ONCE FOR BOTH HANDS (perf 12-14): every actor near either palm that the scoring below could take, in
+	// one box around both palms' reach boxes. The same cheap refusals as the scoring (it skips them first anyway).
+	static void Gather(PlayerPawn pmo, Vector3 o0, Vector3 o1, double reach, out Array<Actor> cand)
+	{
+		cand.Clear();
+		Vector3 m = (o0 + o1) * 0.5;
+		double half = max(abs(o0.x - o1.x), abs(o0.y - o1.y)) * 0.5;
+		double z = min(o0.z, o1.z);
+		BlockThingsIterator it = BlockThingsIterator.CreateFromPos(m.x, m.y, z, reach + abs(o0.z - o1.z), reach + half + 1, false);
+		while (it.Next())
+		{
+			Actor a = it.thing;
+			if (!a || a == pmo) continue;
+			if (a.bNOINTERACTION || a.bMISSILE || a.bINVISIBLE || a.player || (a.bISMONSTER && a.Health > 0)) continue;
+			cand.Push(a);
+		}
+	}
+
+	// Best's scoring over gathered candidates (Gather)
+	static Actor BestFrom(PlayerPawn pmo, PlayerInfo p, int hand, Array<Actor> cand)
+	{
 		// THE PALM GATE IS ON THE TARGET, not on the drawing, and that is the
 		// whole point of it. Gating only the beam would hide the ray and leave
 		// the grab reaching exactly as before -- the hand still pulling things
 		// across the room from a gun grip, with nothing on screen to say it was
 		// about to. No target means no beam, no lock and no pull, all from one
-		// test.
-		if (!RSQDG_Reach.PalmOk(pmo, p, hand)) return null;
+		// test. (The callers, Best and RSQDG_Aim, ask PalmOk before this.)
 
 		double reach  = RSQDG_Reach.Num("rsqdg_reach",  p, 512.0);
 		double spread = RSQDG_Reach.Num("rsqdg_spread", p, 12.0);
@@ -85,11 +114,9 @@ class RSQDG_Cone play
 		// vertical-span idiom that looks like it bounds the search is a no-op,
 		// and a cone that trusted it would happily pick targets three floors
 		// up. Every Z test in this function is done below, by hand.
-		BlockThingsIterator it =
-			BlockThingsIterator.CreateFromPos(origin.x, origin.y, origin.z, reach, reach, false);
-		while (it.Next())
+		for (int ci = 0; ci < cand.Size(); ci++)
 		{
-			Actor a = it.thing;
+			Actor a = cand[ci];
 			if (!a || a == pmo) continue;
 			// WHAT THE POLICY ALWAYS REFUSES, TURNED AWAY BEFORE THE GEOMETRY (performance, 2026-11-27). The walk is every
 			// actor within the reach, and in a fight most are living monsters and their shots. RSQDG_Policy.Decide returns

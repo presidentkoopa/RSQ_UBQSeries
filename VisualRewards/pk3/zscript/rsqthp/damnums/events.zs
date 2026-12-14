@@ -533,6 +533,25 @@ class RSQTHP_DamNumHandler : EventHandler
 		if (g) peakGlyphs = max(peakGlyphs, pool.Size() - freeG.Size());
 		return g;
 	}
+	transient Array<TextureID> plTx;
+	transient Array<double> plW, plH;
+	// the band / tag plates' textures (T_BAND, T_SWEEP: RQNBAND; T_TAGF; T_TAGB), looked up once
+	TextureID PlateTex(int tex, out double w, out double h)
+	{
+		if (plTx.Size() < 3)
+		{
+			plTx.Clear(); plW.Clear(); plH.Clear();
+			for (int k = 0; k < 3; k++)
+			{
+				TextureID t = TexMan.CheckForTexture(k == 0 ? "RQNBAND" : (k == 1 ? "RQNTAGF" : "RQNTAGB"), TexMan.Type_Any);
+				int iw, ih; [iw, ih] = TexMan.GetSize(t);
+				plTx.Push(t); plW.Push(iw); plH.Push(ih);
+			}
+		}
+		int j = (tex == RSQTHP_DnNum.T_BAND || tex == RSQTHP_DnNum.T_SWEEP) ? 0 : (tex == RSQTHP_DnNum.T_TAGF ? 1 : 2);
+		w = plW[j]; h = plH[j];
+		return plTx[j];
+	}
 	void Release(RSQTHP_Glyph g)
 	{
 		if (!g) return;
@@ -1408,24 +1427,25 @@ class RSQTHP_DamNumHandler : EventHandler
 		double u = 1.0 - 2.0 * n.t / (n.dur > 0 ? n.dur : BANNER_DUR);
 		double u3 = u * u * u;
 		int ng = min(n.gl.Size(), n.gCode.Size());
+		if (!n.texOk || n.gTx.Size() != n.gCode.Size()) n.ResolveTex(self);
+		// what is the same for every glyph of this number, once
+		bool headLife = (n.kind == RSQTHP_DnNum.K_HIT && n.head && headW) || (n.special && n.kind != RSQTHP_DnNum.K_BANNER);
+		int coolAge = level.maptime - n.lastHit;
+		bool cooling = n.kind == RSQTHP_DnNum.K_TOTAL && n.st == RSQTHP_DnNum.S_LIVE;
+		int totFm = n.fam >= 0 ? n.fam : (n.ramp.Size() >= 4 ? n.ramp[n.ComboStep()] : 0);
+		bool headFlash = headLife && flash && n.t < 2.5 && !n.frozen;
 		for (int i = 0; i < ng; i++)
 		{
 			let g = n.gl[i];
 			if (!g) continue;
 			int part = n.gPart[i];
 			double ox = 0, oy = 0, k = 1, depth = 0, ga = a;
-			double w, h;
-			TextureID tx;
 			Name tr;
 			int tex = n.gTex[i];
 			bool newG = first;
 			// its texture
-			if (tex == RSQTHP_DnNum.T_GLYPH) tx = fonts.Glyph(n.gFont[i], q, n.gCode[i], w, h);
-			else
-			{
-				tx = TexMan.CheckForTexture((tex == RSQTHP_DnNum.T_BAND || tex == RSQTHP_DnNum.T_SWEEP) ? "RQNBAND" : (tex == RSQTHP_DnNum.T_TAGF ? "RQNTAGF" : "RQNTAGB"), TexMan.Type_Any);
-				int iw, ih; [iw, ih] = TexMan.GetSize(tx); w = iw; h = ih;
-			}
+			TextureID tx = n.gTx[i];
+			double w = n.gTw[i], h = n.gTh[i];
 			if (!tx.IsValid() || h <= 0) { g.Alpha = 0; continue; }
 			// its place
 			switch (n.kind)
@@ -1476,25 +1496,20 @@ class RSQTHP_DamNumHandler : EventHandler
 			}
 			// its colour
 			int fm = n.gFam[i] >= 0 ? n.gFam[i] : n.fam;
-			if (n.kind == RSQTHP_DnNum.K_TOTAL && n.gFam[i] < 0)
-			{
-				fm = n.fam >= 0 ? n.fam : (n.ramp.Size() >= 4 ? n.ramp[n.ComboStep()] : 0);
-			}
+			if (n.kind == RSQTHP_DnNum.K_TOTAL && n.gFam[i] < 0) fm = totFm;
 			// calm by default (headset 11-03 18:29): plain hits, totals and gains hold one colour; the Castlevania life (flash,
 			// cycling, letters bobbing) is for HEADSHOTS (and crits later), and the level-up displays
-			bool headLife = (n.kind == RSQTHP_DnNum.K_HIT && n.head && headW) || (n.special && n.kind != RSQTHP_DnNum.K_BANNER);
 			int sh = 1;
 			if (headLife) sh = Shade(i, true);
 			else if ((n.kind == RSQTHP_DnNum.K_BANNER && part == RSQTHP_DnNum.P_DIG) || (n.kind == RSQTHP_DnNum.K_TAG && part == RSQTHP_DnNum.P_LV)) sh = Shade(i);
 			if (n.kind == RSQTHP_DnNum.K_TAG && part == RSQTHP_DnNum.P_NEW) sh = ((int(n.t) / 3) & 1) ? 3 : 1;   // the green flicker
-			if (n.kind == RSQTHP_DnNum.K_TOTAL && n.st == RSQTHP_DnNum.S_LIVE)
+			if (cooling)
 			{
 				// cooling down: the colour drains, then greys and fades
-				int age = level.maptime - n.lastHit;
-				if (age > FADE_FROM) { fm = GREY; sh = 1; }
-				else if (age > DRAIN_FROM) sh = 0;
+				if (coolAge > FADE_FROM) { fm = GREY; sh = 1; }
+				else if (coolAge > DRAIN_FROM) sh = 0;
 			}
-			if (headLife && flash && n.t < 2.5 && !n.frozen) flashNow = true;
+			if (headFlash) flashNow = true;
 			// a headshot's letters bob, one after another (gentle: 0.1 of a digit, about 1.4 cycles a second)
 			if (headLife && cycle) oy += 0.1 * n.gH[i] * sin(n.t * 14.0 - i * 55.0);
 			if (tex == RSQTHP_DnNum.T_BAND) tr = PalName(n.famWord, 0);

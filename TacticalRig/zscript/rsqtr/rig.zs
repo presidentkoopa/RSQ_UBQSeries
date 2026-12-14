@@ -1268,8 +1268,10 @@ class RSQTR_Rig : EventHandler
 	const GLOW_BACK = 0.04;        // metres the glow sits behind the picture, at least
 	const GLOW_FADE = 6;           // tics into the picture's fade the glow is gone
 	transient Array<RSQTR_RulePicGlow> ruleGlow;           // [r * GLOW_N + k]
+	private transient bool ruleUp[RSQTR_Region.N];     // a picture or glow may be up at r (ClearRulePic has work)
 	void ClearRulePic(int r)
 	{
+		ruleUp[r] = false;
 		if (rulePic[r]) { rulePic[r].Destroy(); rulePic[r] = null; }
 		if (ruleGlow.Size() < RSQTR_Region.N * GLOW_N) return;
 		for (int k = 0; k < GLOW_N; k++)
@@ -1284,10 +1286,11 @@ class RSQTR_Rig : EventHandler
 	}
 	private void DrawRulePic(PlayerPawn pmo, int r, Vector3 at, double rad, double f)
 	{
-		if (f <= 0 || ruleCls[r] == "") { ClearRulePic(r); return; }
+		if (f <= 0 || ruleCls[r] == "") { if (ruleUp[r]) ClearRulePic(r); return; }
 		TextureID tx; double pm;
 		[tx, pm] = RSQTR_RulePic.PicOf(ruleCls[r]);
 		if (!tx.IsValid()) { ClearRulePic(r); return; }
+		ruleUp[r] = true;
 		bool fresh = !rulePic[r];
 		if (fresh) rulePic[r] = RSQTR_RulePic(Actor.Spawn("RSQTR_RulePic", at));
 		let q = rulePic[r];
@@ -1788,11 +1791,42 @@ class RSQTR_Rig : EventHandler
 	// before the whip holster existed (or while it was off) is not there while the whip holster is on: it is home.
 	String Content(PlayerPawn pmo, int r)
 	{
-		if (!pmo || !IsGunRegion(r)) return "";
+		Weapon g;
+		String c;
+		[c, g] = ContentGun(pmo, r);
+		return c;
+	}
+	// Content and the gun it found (GunFor of it). Inside DrawMarkers (ctOn) each place is worked out once: nothing there
+	// changes lastPut or the inventory.
+	private transient bool ctOn;
+	private transient PlayerPawn ctPmo;
+	private transient bool ctOk[RSQTR_Region.N];
+	private transient String ctCls[RSQTR_Region.N];
+	private transient Weapon ctGun[RSQTR_Region.N];
+	String, Weapon ContentGun(PlayerPawn pmo, int r)
+	{
+		if (!pmo || !IsGunRegion(r)) return "", null;
+		if (ctOn && pmo == ctPmo)
+		{
+			if (!ctOk[r])
+			{
+				String c; Weapon g;
+				[c, g] = ContentNow(pmo, r);
+				ctCls[r] = c; ctGun[r] = g; ctOk[r] = true;
+			}
+			return ctCls[r], ctGun[r];
+		}
+		String c2; Weapon g2;
+		[c2, g2] = ContentNow(pmo, r);
+		return c2, g2;
+	}
+	String, Weapon ContentNow(PlayerPawn pmo, int r)
+	{
 		String c = lastPut[pmo.PlayerNumber() * RSQTR_Region.N + r];
-		if (c == "") return "";
-		if (c ~== WHIP_CLASS && WhipHolsterOn(pmo.player)) return "";
-		return GunFor(pmo, c) ? c : "";
+		if (c == "") return "", null;
+		if (c ~== WHIP_CLASS && WhipHolsterOn(pmo.player)) return "", null;
+		let g = GunFor(pmo, c);
+		return g ? c : "", g;
 	}
 
 	// THE GUN A HOLSTER'S NAME STANDS FOR (bugfix 2026-11-27, owner's pick "Rig accepts the copy"): the weapon cls itself if
@@ -3977,6 +4011,8 @@ class RSQTR_Rig : EventHandler
 	{
 		int mode = RingMode(p);
 		for (int r = 0; r < RSQTR_Region.N; r++) if (!RSQTR_Region.Retired(r)) drawAt[r] = RegionAt(pmo, r);
+		ctOn = true; ctPmo = pmo;
+		for (int r = 0; r < RSQTR_Region.N; r++) ctOk[r] = false;
 		ClutterPass(pmo, p);
 		bool icons = FlagC("rsqtr_icons", p, true);
 		for (int r = 0; r < RSQTR_Region.N; r++)
@@ -4035,51 +4071,57 @@ class RSQTR_Rig : EventHandler
 			// THE AMMO LIGHT (owner 2026-10-31, "holster ammo"): with the ring showing, a full holster has a small
 			// sphere in its middle: green half full or more, yellow low or needing a reload, red empty. Not by
 			// colour alone: an empty one is smaller and blinks.
-			String inIt = (live && IsGunRegion(r)) ? Content(pmo, r) : "";
-			class<Weapon> pc = inIt;
-			let pw = pc ? GunFor(pmo, inIt) : null;
+			String inIt = "";
+			Weapon pw = null;
+			if (live && IsGunRegion(r)) { [inIt, pw] = ContentGun(pmo, r); }     // (pw: GunFor(inIt), as before)
 			int nades = (live && IsGrenadeRegion(r)) ? GrenadesNow(pmo) : -1;
 			// RED AT NONE (2026-11-27, rig check round 2 TacticalRig #30): with none left the spot does nothing, so the
 			// clutter filter (ringFilter) hid its ring, and the light went with it: a hand near an empty spot saw nothing,
 			// never the red. The grenade spot's light follows the hand's nearness alone (the ring's own alpha unfiltered).
 			double la = (nades >= 0 && live) ? max(a, RingAlpha(pmo, mode, r, at, rad, inMask, false)) : a;
-			if ((pw || nades >= 0) && la > 0.01 && FlagC("rsqtr_ammo_light", p, true) && (nades >= 0 || AmmoState(pw) >= 0))
+			// (performance 2026-12-14: light, arc and count stay hidden while la is 0 and they were hidden last time)
+			bool quiet = la <= 0.01;
+			if (!quiet || ammoUp[r])
 			{
-				int st = nades >= 0 ? (nades >= 2 ? 0 : (nades == 1 ? 1 : 2)) : AmmoState(pw);
-				if (!pip[r]) pip[r] = Actor.Spawn("RSQTR_AmmoPip", at);
-				let q = pip[r];
-				if (q)
+				if ((pw || nades >= 0) && la > 0.01 && FlagC("rsqtr_ammo_light", p, true) && (nades >= 0 || AmmoState(pw) >= 0))
 				{
-					q.frame = st;
-					double ps = rad * RSQTR_Body.Upm() * (st == 2 ? 0.18 : 0.26);
-					// THE GRENADE SPOT'S LIGHT SITS ON TOP OF ITS GRENADE (rig 2026-11-27, TacticalRig.md row 30): the hanging
-					// grenade (DrawNade, NADE_M tall, centred on the spot) is solid and the light was its own size at the same
-					// centre, so it was drawn inside the mesh and never seen (rig F3_TV2: pip green / yellow per the count, no
-					// light in the frame). Lifted half the grenade's height and its own radius, it sits between the eyes and
-					// the grenade, which are almost straight above it.
-					Vector3 pat = at;
-					if (nades >= 0 && nadeShow && !nadeShow.bINVISIBLE)
-						pat.z += NADE_M * NumC("rsqtr_icon_scale", p, 1.0) * 0.5 * RSQTR_Body.Upm() / RSQTR_Body.Ps() + ps;
-					q.SetOrigin(pat, true);
-					q.Scale = (ps, ps);
-					q.bINVISIBLE = false;
-					q.Alpha = clamp(la + 0.2, 0.0, 1.0);
-					if (st == 2) q.Alpha *= EmptyPulse();
-					// THE KIND'S COLOUR (owner 11-02): with RSQ Grenade's kind in hand not the frag, the grenade spot glows in
-					// its colour; the count still reads -- empty is the small blinking light, one left pulses slowly
-					int kc = nades >= 0 ? KindColourOf(pmo, (pmo && pmo.player) ? NadeW() : "") : -1;
-					if (kc >= 0)
+					int st = nades >= 0 ? (nades >= 2 ? 0 : (nades == 1 ? 1 : 2)) : AmmoState(pw);
+					if (!pip[r]) pip[r] = Actor.Spawn("RSQTR_AmmoPip", at);
+					let q = pip[r];
+					if (q)
 					{
-						q.A_SetRenderStyle(q.Alpha, STYLE_AddShaded);
-						q.SetShade(kc);
-						if (st == 1) q.Alpha *= 0.55 + 0.45 * sin(level.maptime * 9.0);
+						q.frame = st;
+						double ps = rad * RSQTR_Body.Upm() * (st == 2 ? 0.18 : 0.26);
+						// THE GRENADE SPOT'S LIGHT SITS ON TOP OF ITS GRENADE (rig 2026-11-27, TacticalRig.md row 30): the hanging
+						// grenade (DrawNade, NADE_M tall, centred on the spot) is solid and the light was its own size at the same
+						// centre, so it was drawn inside the mesh and never seen (rig F3_TV2: pip green / yellow per the count, no
+						// light in the frame). Lifted half the grenade's height and its own radius, it sits between the eyes and
+						// the grenade, which are almost straight above it.
+						Vector3 pat = at;
+						if (nades >= 0 && nadeShow && !nadeShow.bINVISIBLE)
+							pat.z += NADE_M * NumC("rsqtr_icon_scale", p, 1.0) * 0.5 * RSQTR_Body.Upm() / RSQTR_Body.Ps() + ps;
+						q.SetOrigin(pat, true);
+						q.Scale = (ps, ps);
+						q.bINVISIBLE = false;
+						q.Alpha = clamp(la + 0.2, 0.0, 1.0);
+						if (st == 2) q.Alpha *= EmptyPulse();
+						// THE KIND'S COLOUR (owner 11-02): with RSQ Grenade's kind in hand not the frag, the grenade spot glows in
+						// its colour; the count still reads -- empty is the small blinking light, one left pulses slowly
+						int kc = nades >= 0 ? KindColourOf(pmo, (pmo && pmo.player) ? NadeW() : "") : -1;
+						if (kc >= 0)
+						{
+							q.A_SetRenderStyle(q.Alpha, STYLE_AddShaded);
+							q.SetShade(kc);
+							if (st == 1) q.Alpha *= 0.55 + 0.45 * sin(level.maptime * 9.0);
+						}
+						else if (q.GetRenderStyle() != STYLE_Add) q.A_SetRenderStyle(q.Alpha, STYLE_Add);
 					}
-					else if (q.GetRenderStyle() != STYLE_Add) q.A_SetRenderStyle(q.Alpha, STYLE_Add);
 				}
+				else if (pip[r]) pip[r].bINVISIBLE = true;
+				DrawAmmoArc(pmo, p, r, at, rad, pw);
+				AmmoCount(pmo, p, r, at, rad, a, pw);
+				ammoUp[r] = !quiet;
 			}
-			else if (pip[r]) pip[r].bINVISIBLE = true;
-			DrawAmmoArc(pmo, p, r, at, rad, pw);
-			AmmoCount(pmo, p, r, at, rad, a, pw);
 
 			// WHAT IS STORED THERE: exactly what you put there, nothing chosen for you (the owner,
 			// 10-27: "impossible to keep track what is where").
@@ -4094,8 +4136,7 @@ class RSQTR_Rig : EventHandler
 			// model of its own here (BD's hand grenades are a flat sprite), and a flat sprite
 			// floating at the chest is just a picture by your face (the owner, 10-27, asked
 			// three times what the little grenade icons were).
-			let fitT = GetFit();
-			int fitAt = put != "" ? fitT.Find(put) : -1;      // its row, handed on to Hang (Icon.Fit looked it up again)
+			int fitAt = FitRow(r, put);      // its row, handed on to Hang (Icon.Fit looked it up again)
 			if (put != "" && fitAt < 0) put = "";
 			// EACH SABER HAS ITS HOLSTER and shows there whenever it is not in its hand: the main
 			// saber in the home holster unless the main hand holds it, the second saber in the
@@ -4110,7 +4151,7 @@ class RSQTR_Rig : EventHandler
 					let sw = Weapon(pmo.FindInventory(own[k]));
 					if (sw && sw != p.ReadyWeapon && sw != p.OffhandWeapon) { put = own[k]; break; }
 				}
-				fitAt = put != "" ? fitT.Find(put) : -1;
+				fitAt = FitRow(r, put);
 				if (put != "" && fitAt < 0) put = "";
 				// SHOW SABERS (owner 11-04 menu pass): RSQ Saber's own row (ubqs_show, by name; on without it) decides
 				if (!FlagC("ubqs_show", p, true)) put = "";
@@ -4137,8 +4178,20 @@ class RSQTR_Rig : EventHandler
 			else if (icon[r]) icon[r].bINVISIBLE = true;
 			if (IsGrenadeRegion(r)) DrawNade(pmo, p, at, live, nades);
 		}
+		ctOn = false;
 		DrawFnFMarkers(pmo, p, mode);
 		StreakTick(pmo);
+	}
+	private transient bool ammoUp[RSQTR_Region.N];     // r's light, arc or count may be showing
+	// the fit table's row for put at place r (fitT.Find), kept per place while put stays the same (the table never changes)
+	private transient String fitPut[RSQTR_Region.N];
+	private transient int fitRowAt[RSQTR_Region.N];
+	private transient bool fitOk[RSQTR_Region.N];
+	int FitRow(int r, String put)
+	{
+		if (put == "") return -1;
+		if (!fitOk[r] || !(fitPut[r] == put)) { fitPut[r] = put; fitRowAt[r] = GetFit().Find(put); fitOk[r] = true; }
+		return fitRowAt[r];
 	}
 
 	// EVERY GRAB ZONE ON THE BODY SHOWS THE SPHERE (owner 11-04 19:07: "I would expect all of my holsters to have that
