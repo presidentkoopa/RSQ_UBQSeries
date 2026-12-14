@@ -1,0 +1,8 @@
+// RSQ FX Lab: Hits. All on by default.
+server bool rsqfxh_on = true;       // master
+server bool rsqfxh_deaths = true;   // tier deaths
+server bool rsqfxh_boss = true;     // boss death finale
+server bool rsqfxh_splat = true;    // wall splat cracks
+server bool rsqfxh_boom = true;     // explosions (barrels, rockets, grenades, the Incendiary Launcher's fire)
+server bool rsqfxh_sparks = true;   // tier-colored hit sparks
+server int rsqfxh_cap = 120;        // FX Lab pieces alive at once; past it the oldest goes

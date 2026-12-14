@@ -1,0 +1,26 @@
+RSQ FX LAB: HITS -- CREDITS
+
+THE EFFECTS' ART (2026-12-14)
+  Drawn by the series' own generators (Python, nearest-neighbor pixel art, no stock art), run by
+  lab/fx_lab/hits/tools/gen_hits_art.py with our own seeds and ramps:
+  - PSX Doom fire: tools/revivefire/gen_revivefire.py (RSQ Score's revive fire; the algorithm PSX Doom drew its title
+    fire with, as Fabien Sanglard's write-up describes it; the code and the 37-color ramp are ours): the tongues and
+    ember rings HXO1-HXO4 (its own ramp), HXB1-HXB4 (its blue soul fire), HXG1-HXG4 (an acid green).
+  - Rocks and cracks: Melee/tools/groundpound/gen_rocks.py and gen_cracks.py (RSQ Melee's Ground Pound): stone chunks
+    HXR1-HXR4, ice shards HXI1-HXI4 (the same renderer, stretched, in ice tones), floor cracks HXC1-HXC3 and the wall
+    crack decals graphics/HXWC1-3, HXWG1-3.
+  - The loot beam: tools/lifebeam/gen_lifebeam.py's core skin (RSQ Score's life crate), pixelized gray: HXBM.
+  - Melee's rainbow pixel wave RQSW (Melee/sprites/rsqml), copied as HXSW.
+  - Our own small pixel drawings in gen_hits_art.py: the bolts HXL3, the implosion HXP1, the healing motes HXM1, the
+    gold stars HXY2, the dust ring HXE3, the abyss vortex HXV1.
+
+  From RS Combat FX (presidentkoopa's own effect library, the owner's pack), as RSQ Monsters carries it
+  (Monsters/sprites/combatfx/), copied and renamed so this pack works without RSQ Monsters, and put through the FX Lab's
+  pixelize step (lab/fx_lab/pixelize.py: downsampled to Doom scale, quantized to one color ramp, hard alpha) so it
+  matches the pixel style (lab/fx_lab/STYLE.md): the lightning burst RSL0 (HXL1) and ground arc RSL2 (HXL2), the
+  smoke RSK8 (frost puff HXF1), RSK6 (dust puff HXE2) and RSK1 (black smoke HXK1), the ice star ICEY (HXF2), the acid
+  splash RSA0 (HXA1), the plasma pop RSP9 (HXP2), the radial sparks RSS3 (plasma sparks HXP3 and the twelve tier-colored
+  hit sparks HXHA-HXHL), the red ring RSF9 (HXD1), the burst RSEC (HXD2), the dust explosion RSE1 (HXE1) and the
+  sparkle RSU5 (HXY1). Where the library's art comes from: RSQ Melee's CREDITS.txt (FISTS TREE SOUNDS; which file
+  came from which game is not recorded yet). RSQ Monsters' CREDITS.txt states no separate terms for RS Combat FX; it is
+  the owner's own pack, credited here as RSQ Melee and RSQ Grenade credit it.

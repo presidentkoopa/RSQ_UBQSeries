@@ -1,0 +1,5 @@
+// RSQ FX Lab: Hits
+GameInfo
+{
+	AddEventHandlers = "RSQFXH_Handler"
+}
