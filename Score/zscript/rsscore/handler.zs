@@ -1418,13 +1418,14 @@ class RS_ScoreHandler : EventHandler
 				// life, right? ... i wanted an optimized version of that"). Dakka's Score_CheckRevival, parsed: the
 				// revive sound, DakkaReviveExplosion (A_Explode(384, 256), no self-damage, and its ring and column of
 				// fire) and RevivalIntervention (no damage while it plays). Here: the same sound, the same blast and
-				// the guard, and the fire drawn by a pool of 32 flames spawned once (revive.zs) instead of ~1,150
-				// flames each spawning a sprite a tic. "Revival Fire" (rs_score_revivefire, on) turns the fire off;
-				// the blast and the guard stay, they are the revival.
+				// the guard, and the fire (12-14: PSX Doom fire tongues spiraling out from the feet, a fixed pool
+				// spawned once, revive.zs; blue soul fire when this spends the last life, so the lives left go with
+				// it). "Revival Fire" (rs_score_revivefire, on) turns the fire off; the blast and the guard stay,
+				// they are the revival.
 				// THE WHOLE-VIEW TINT is off by default, like the reward's (396300e8e: a blend is two full-eye passes
 				// per eye in VR): "Revival Tint" (rs_score_reviveflash), under Screen Flash.
 				mo.A_StartSound("rsscore/revive", CHAN_VOICE, CHANF_LOCAL, 1.0, ATTN_NONE);
-				RS_ScoreReviveFire.Begin(mo, ReviveFire(mo));
+				RS_ScoreReviveFire.Begin(mo, ReviveFire(mo), tr.extraLives);
 				mo.GiveInventory("RS_ScoreReviveGuard", 1);
 				if (ReviveFlash(mo)) mo.A_SetBlend("FF C0 60", 0.45, 20, "FF 60 20", 0.0);
 				// TIME TO FIND YOUR FEET (design/DOWN_LIVES_MINIBOSS_TIERS.md 3, owner 2026-11-16 00:58-01:00): on top of the

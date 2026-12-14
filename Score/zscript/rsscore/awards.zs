@@ -92,7 +92,7 @@ class RS_ScoreService : Service
 		}
 		// RSQ SLOWMO'S DOWN v3 (owner 11-07, design/NEAR_DEATH.md): the TOP tier's getting up fires Score's Revival Fire --
 		//   "revivefire"  objectArg the player's pawn -> 1: the revival's sound, its blast and (Revival Fire row on) its
-		//   column of fire (revive.zs), no life spent, no other change
+		//   spiral of fire (revive.zs; no life spent, so the lives left are not passed: soul fire 1 time in 6), no other change
 		if (request == "revivefire")
 		{
 			let pawn = Actor(objectArg);

@@ -1,54 +1,69 @@
 // ============================================================================
 // THE REVIVAL FIRE (owner 11-05: "the score, it fires off a column of fire like in the original when we use a life,
-// right? ... i wanted an optimized version of that").
+// right? ... i wanted an optimized version of that"; 12-14: "i would expect this to fire out from us in 6 directions,
+// spiraling, for a small radius, i'd love more variety to it, but i love this psx1 visual").
 //
-// THE ORIGINAL, parsed from Dakka's decorate/main/scorestuff.dec and acs/score/score_reward.h (ijon, WTFPL):
-// Score_CheckRevival spawns DakkaReviveExplosion 32 above the player and gives RevivalIntervention (all damage x0,
-// Powerup.Duration -2 = 70 tics). The explosion plays dakka/revive, does A_Explode(384, 256, no self-damage), then for
-// 71 tics turns 2.5 degrees a tic and each tic spawns 8 RevivalFlame (one per 45-degree spoke, 80 out, on the floor,
-// rising 2.5 a tic, +-0.5 sideways, alive 48 tics) and 8 RevivalFlameGround (80 out, sliding 0.8..1.2 a tic along the
-// ring, 12 tics), then a last burst of 32 rising at 2.0. Every one of those flames spawns a RevivalFlameVisual (a 5-tic
-// sprite) every tic it lives: about 1,150 flames and, at the peak, over a thousand sprites alive at once.
+// THE BLAST AND THE GUARD are the original's, parsed from Dakka's decorate/main/scorestuff.dec and
+// acs/score/score_reward.h (ijon, WTFPL): Score_CheckRevival spawns DakkaReviveExplosion 32 above the player and gives
+// RevivalIntervention (all damage x0). The explosion plays dakka/revive and does A_Explode(384, 256, no self-damage).
+// Here: the same blast from this controller, the same sound (the caller), and RS_ScoreReviveGuard below.
 //
-// THIS ONE draws the same picture with a fixed pool: 16 rising flames (2 per spoke, half a climb apart) and 16 ground
-// flames (one every 22.5 degrees, wide and low, so they join into a ring), spawned ONCE when the revival starts and moved by this controller every tic -- each flame climbs, and at the
-// top it is sent back to the floor at the ring's angle of that moment, so the climbing flames lag the turning ring and
-// the column twists like the original's. The last burst re-launches the same 16 at 22.5-degree steps. 33 actors in all
-// (the controller and its 32 flames), one dynamic light, nothing spawned after the first tic. The flames do not deal
-// damage of their own (the original's did 1 or 2 a tic inside 64 of each flame); the blast is the original's.
+// THE FIRE is PSX Doom's: flame tongues pre-rendered by our own tool, tools/revivefire/gen_revivefire.py, from the PSX
+// Doom fire algorithm (Fabien Sanglard's write-up), into Score/sprites/revivefire/: RVF1-RVF6 (thin, fat, short,
+// medium, forked, tall; 16 frames each), RVF7 the ember ring (8 frames, a flat sprite), RVF8 the scorch marks, and
+// RVB1-RVB7 the same in a blue "soul fire" palette. No fire is worked out at run time: each tongue is a sprite whose
+// frame, place, size and alpha this controller sets once a tic.
 //
-// The sprite is doom2.wad's Arch-vile fire (FIRE A-H): Dakka's flame sprite DFLM is not ijon's (its CREDITS give the
-// minigun flames as Duke Nukem 3D / Hexen), so it is not carried. Fullbright, additive.
+// THE LOOK: 5 to 7 arms (6 most often) spiral out from the player's feet to 96 units (2.5 m), all turning left or all
+// right (random each time), one arm in three revivals reaching 128. Three tongues ride each arm at staggered phases:
+// each is born small at the feet, grows to its full size a third of the way out, then shrinks and fades by the arm's
+// end, and is born again at the feet while the arms last (64 tics). Each tongue picks its build (thin, fat, short,
+// medium, forked), size, width, mirror, start frame, speed and a small twist of its own every time it is born. A faint
+// ember ring sweeps out along the floor with each wave. Each arm leaves a small scorch mark where it ends, fading over
+// about 4 s. The finale (from tic 56): four tall tongues burst up round the player, 36 units out, twisting the arms'
+// way as they climb, and fade by tic 97.
+//   SOUL FIRE: the blue set burns when the revival spends the player's last life (the caller passes the lives left; 0),
+// and 1 time in 6 when the caller does not know (RSQ SlowMo's DOWN, which spends no life).
 //
-// The rising flames are drawn tall (scale 0.6 x 1.0) so the two on a spoke overlap into one tongue of fire.
-// (A first pool, 16 + 8 flames all at scale 0.5 / 0.32, read as scattered flames beside the original's solid ring on
-// the rig, 11-05; this one is denser. Its ring of flames shown on the rig 2026-11-09 (design/rigtest_2026-11-09/followup))
+// COST: one controller and a fixed pool spawned on the first tic and never again: 3 tongues an arm (15 to 21), 4 column
+// tongues, 1 ember ring, 1 scorch mark an arm (5 to 7): 26 to 34 actors (the 8-spoke ring it replaces was 33). One
+// dynamic light, the same one as before (orange; pale blue for soul fire), easing out over the finale.
 //
-// IN VR the player stands inside the ring: the ring follows the player and keeps its 80-unit radius (2.5 m), so no
-// flame comes nearer the eyes than about 68 units even when the player walks during it.
+// IN VR the arms start at the feet and stay low while they are near (a newborn tongue is about 13 units tall); a tongue
+// is full height (30 to 50 units) only some 40 units out, and the finale's column stands 36 units round the player, never
+// on him. Everything follows the player while it burns, as before; the scorch marks stay where they fell.
 // ============================================================================
 
 class RS_ScoreReviveFire : Actor
 {
-	const FIRE_SPOKES    = 8;
-	const FIRE_RISERS    = 16;     // 2 per spoke
-	const FIRE_GROUNDS   = 16;     // 2 per spoke, every 22.5 degrees
-	const FIRE_CLIMB     = 24;     // a rising flame's climb, tics (half the original's 48 at the same 2.5 a tic: a sprite is
-	                          // much taller than one of the original's particles, so the column reaches the same height)
-	const FIRE_GLIDE     = 12;     // a ground flame's slide, tics (the original's 12)
-	const FIRE_TICS = 70;     // the original's firestep > 70
-	const FIRE_R    = 80.0;
-	const FIRE_SPIN      = 2.5;    // degrees a tic
-	const FIRE_RISE      = 2.5;    // units a tic while the ring turns, 2.0 in the last burst (the original's)
-	const FIRE_BURSTUP  = 2.0;
+	const ARM_MAX   = 7;
+	const PER_ARM   = 3;
+	const TONGUE_N  = 21;        // ARM_MAX * PER_ARM
+	const COLUMN_N  = 4;
+	const ARM_TICS  = 64;        // tongues are born at the feet until this tic
+	const ARM_R0    = 12.0;      // where a tongue is born
+	const ARM_R     = 96.0;      // where it dies
+	const ARM_LONG  = 128.0;     // the long arm, when there is one
+	const SPIRAL    = 140.0;     // how far an arm turns from the feet to its end, degrees
+	const COL_START = 56;
+	const COL_R     = 36.0;
+	const SWEEP     = 32;        // the ember ring's sweep, tics (one a wave)
+	const RING_PX   = 54.0;      // the ember ring sprite's radius, pixels
+	const FIRE_END  = 98;        // the last column tongue is out by 97
 
-	Actor riser[FIRE_RISERS];
-	Actor ground[FIRE_GROUNDS];
-	double rAng[FIRE_RISERS], rOut[FIRE_RISERS], rSide[FIRE_RISERS], rK[FIRE_RISERS];
-	double gAng[FIRE_GROUNDS], gSide[FIRE_GROUNDS];
-	int step;
-	double spin;
-	bool fire;
+	Actor tongF[TONGUE_N];
+	Actor colF[COLUMN_N];
+	Actor ring;
+	Actor scorch[ARM_MAX];
+	int tStart[TONGUE_N], tLife[TONGUE_N], tFrame[TONGUE_N], tSpeed[TONGUE_N];
+	double tPeak[TONGUE_N], tWide[TONGUE_N], tTwist[TONGUE_N];
+	int cStart[COLUMN_N], cLife[COLUMN_N], cFrame[COLUMN_N];
+	double cPeak[COLUMN_N], cAng[COLUMN_N];
+	bool laid[ARM_MAX];
+	int sprTongue[6];
+	int arms, longArm, step, lightCol;
+	double dir, base;
+	bool fire, soul;
 
 	Default
 	{
@@ -71,40 +86,102 @@ class RS_ScoreReviveFire : Actor
 	}
 
 	// The revival: the blast now, and the fire if this player has it on ("Revival Fire", rs_score_revivefire).
-	static RS_ScoreReviveFire Begin(Actor who, bool withFire)
+	// livesLeft: the Score lives the player holds after this revival (0: it spent his last, soul fire), -1 not known.
+	static RS_ScoreReviveFire Begin(Actor who, bool withFire, int livesLeft = -1)
 	{
 		if (!who) return null;
 		let c = RS_ScoreReviveFire(Actor.Spawn("RS_ScoreReviveFire", who.pos + (0, 0, 32), ALLOW_REPLACE));
 		if (!c) return null;
 		c.target = who;            // the blast's source: the player, who it never hurts (no XF_HURTSOURCE, as the original)
 		c.angle  = who.angle;
-		c.spin   = who.angle;
 		c.fire   = withFire;
 		c.A_Explode(384, 256, 0);
-		if (withFire) c.MakePool();
+		if (withFire) c.MakePool(livesLeft);
 		return c;
 	}
 
-	private void MakePool()
+	private void MakePool(int livesLeft)
 	{
-		for (int i = 0; i < FIRE_RISERS; i++)
+		soul = livesLeft == 0 || (livesLeft < 0 && random(1, 6) == 1);
+		for (int v = 0; v < 6; v++)
 		{
-			riser[i] = Actor.Spawn("RS_ScoreReviveFlame", pos, NO_REPLACE);
-			if (riser[i]) riser[i].bInvisible = true;
+			Name nm = String.Format("%s%d", soul ? "RVB" : "RVF", v + 1);
+			sprTongue[v] = GetSpriteIndex(nm);
 		}
-		for (int i = 0; i < FIRE_GROUNDS; i++)
+
+		// this revival's own shape
+		arms    = random(0, 3) == 0 ? (random(0, 1) ? 5 : 7) : 6;
+		dir     = random(0, 1) ? 1.0 : -1.0;
+		base    = angle + frandom(-30.0, 30.0);
+		longArm = random(1, 3) == 1 ? random(0, arms - 1) : -1;
+
+		for (int k = 0; k < arms; k++)
 		{
-			ground[i] = Actor.Spawn("RS_ScoreReviveFlame", pos, NO_REPLACE);
-			if (ground[i]) { ground[i].bInvisible = true; ground[i].Scale = (0.6, 0.4); }
+			for (int j = 0; j < PER_ARM; j++)
+			{
+				int i = k * PER_ARM + j;
+				tongF[i] = Actor.Spawn("RS_ScoreReviveFlame", pos, NO_REPLACE);
+				if (!tongF[i]) continue;
+				tongF[i].bInvisible = true;
+				Launch(i, 1 + j * 10 + k + random(0, 2));   // the first wave leaves the feet arm by arm
+			}
+			scorch[k] = Actor.Spawn("RS_ScoreReviveScorch", pos, NO_REPLACE);
+			if (scorch[k])
+			{
+				scorch[k].bInvisible = true;
+				scorch[k].frame = random(0, 2);
+				scorch[k].angle = frandom(0, 360);
+				scorch[k].Scale = (frandom(0.8, 1.2), frandom(0.8, 1.2));
+			}
 		}
-		// one light for the whole column, steady (no flicker)
-		A_AttachLight('RSScoreRevive', 0, 0xFF7A30, 160, 0, 8, (0, 0, 8));   // point light, LF_ATTENUATE
+		for (int c = 0; c < COLUMN_N; c++)
+		{
+			colF[c] = Actor.Spawn("RS_ScoreReviveFlame", pos, NO_REPLACE);
+			if (!colF[c]) continue;
+			colF[c].bInvisible = true;
+			colF[c].sprite = sprTongue[5];
+			colF[c].bXFlip = random(0, 1);
+			cStart[c] = COL_START + c * 2 + random(0, 1);
+			cLife[c]  = random(30, 34);
+			cFrame[c] = random(0, 15);
+			cPeak[c]  = frandom(0.9, 1.15);
+			cAng[c]   = base + c * 90.0 + frandom(-20.0, 20.0);
+		}
+		ring = Actor.Spawn("RS_ScoreReviveRing", pos, NO_REPLACE);
+		if (ring)
+		{
+			ring.bInvisible = true;
+			ring.sprite = GetSpriteIndex(soul ? 'RVB7' : 'RVF7');
+		}
+
+		// one light for the whole fire, steady (no flicker)
+		lightCol = soul ? 0x60A0FF : 0xFF7A30;
+		A_AttachLight('RSScoreRevive', 0, lightCol, 160, 0, 8, (0, 0, 8));   // point light, LF_ATTENUATE
+	}
+
+	// a tongue born at the feet at tic t0, with a new build, size and timing
+	private void Launch(int i, int t0)
+	{
+		let f = tongF[i];
+		if (!f) return;
+		int v = random(0, 4);
+		f.sprite  = sprTongue[v];
+		f.bXFlip  = random(0, 1);
+		tStart[i] = t0;
+		tLife[i]  = random(26, 34);
+		tFrame[i] = random(0, 15);
+		tSpeed[i] = random(0, 3) == 0 ? 1 : 2;            // tics a frame: now and then a quicker, angrier tongue
+		tPeak[i]  = frandom(0.5, 0.8) * (v == 2 ? 1.25 : 1.0);
+		tWide[i]  = frandom(0.85, 1.15);
+		tTwist[i] = frandom(-10.0, 10.0);
 	}
 
 	override void OnDestroy()
 	{
-		for (int i = 0; i < FIRE_RISERS; i++) if (riser[i]) riser[i].Destroy();
-		for (int i = 0; i < FIRE_GROUNDS; i++) if (ground[i]) ground[i].Destroy();
+		for (int i = 0; i < TONGUE_N; i++) if (tongF[i]) tongF[i].Destroy();
+		for (int c = 0; c < COLUMN_N; c++) if (colF[c]) colF[c].Destroy();
+		if (ring) ring.Destroy();
+		for (int k = 0; k < ARM_MAX; k++) if (scorch[k] && scorch[k].bInvisible) scorch[k].Destroy();   // laid ones fade on their own
 		Super.OnDestroy();
 	}
 
@@ -113,89 +190,111 @@ class RS_ScoreReviveFire : Actor
 		if (IsFrozen()) return;
 		step++;
 
-		// the ring stays round the player (VR: the player is always inside it, never in the flames)
+		// the fire stays round the player
 		if (target) SetOrigin(target.pos + (0, 0, 32), true);
 		double floor = target ? target.floorz : pos.z - 32;
 
-		if (!fire || step > FIRE_TICS + 1 + FIRE_CLIMB)
+		if (!fire || step > FIRE_END)
 		{
 			if (step > 8) Destroy();   // the original held its explosion 8 tics past the last flame launch
 			return;
 		}
 
-		spin += FIRE_SPIN;
-		bool ring = step <= FIRE_TICS;
-
-		// the rising flames
-		for (int i = 0; i < FIRE_RISERS; i++)
+		// the arms
+		for (int k = 0; k < arms; k++)
 		{
-			let f = riser[i];
-			if (!f) continue;
-			int s = i % FIRE_SPOKES, j = i / FIRE_SPOKES;
-			int ph;
-			double up;
-			if (ring)
+			double len = k == longArm ? ARM_LONG : ARM_R;
+			double armAng = base + k * 360.0 / arms;
+			for (int j = 0; j < PER_ARM; j++)
 			{
-				ph = step - 1 - j * (FIRE_CLIMB / 2);
-				if (ph < 0) continue;
-				ph %= FIRE_CLIMB;
-				up = FIRE_RISE;
-				if (ph == 0) Launch(i, spin + 45.0 * s, 0.5);
+				int i = k * PER_ARM + j;
+				let f = tongF[i];
+				if (!f) continue;
+				int age = step - tStart[i];
+				if (age < 0) continue;
+				if (age >= tLife[i])
+				{
+					if (j == 0 && !laid[k]) LayScorch(k, armAng + dir * SPIRAL + tTwist[i], len);
+					if (step >= ARM_TICS) { f.bInvisible = true; continue; }
+					Launch(i, step);
+					age = 0;
+				}
+				double u = double(age) / tLife[i];
+				double g = u < 0.4 ? 0.35 + 0.65 * u / 0.4 : 1.0 - 0.6 * (u - 0.4) / 0.6;   // grows, then shrinks
+				f.Scale = (tPeak[i] * g * tWide[i], tPeak[i] * g);
+				f.Alpha = u < 0.7 ? 1.0 : max(0.0, (1.0 - u) / 0.3);                      // and fades by the end
+				f.frame = (tFrame[i] + age / tSpeed[i]) % 16;
+				Place(f, armAng + dir * SPIRAL * u + tTwist[i], ARM_R0 + (len - ARM_R0) * u, 0, age == 0);
 			}
-			else
-			{
-				ph = step - FIRE_TICS - 1;
-				up = FIRE_BURSTUP;
-				if (ph == 0) Launch(i, spin + 45.0 * s + 22.5 * j, 0.5);
-				if (ph >= FIRE_CLIMB) { f.bInvisible = true; continue; }
-			}
-			double t = ph * rK[i];
-			Place(f, rAng[i], FIRE_R + rOut[i] * t, rSide[i] * t, floor + up * t, ph == 0);
-			f.frame = clamp(ph * 8 / FIRE_CLIMB, 0, 7);
 		}
 
-		// the ground flames, sliding along the ring while it turns
-		for (int i = 0; i < FIRE_GROUNDS; i++)
+		// the finale: tall tongues burst up round the player
+		for (int c = 0; c < COLUMN_N; c++)
 		{
-			let f = ground[i];
+			let f = colF[c];
 			if (!f) continue;
-			if (!ring) { f.bInvisible = true; continue; }
-			int ph = (step - 1 + i * 3) % FIRE_GLIDE;
-			bool fresh = ph == 0 || step == 1;   // the first tic sets every one, whatever its phase
-			if (fresh) { gAng[i] = spin + 22.5 * i; gSide[i] = frandom(0.8, 1.2); }
-			Place(f, gAng[i], FIRE_R, gSide[i] * ph, floor, fresh);
-			f.frame = clamp(ph * 3 / FIRE_GLIDE, 0, 2);
+			int age = step - cStart[c];
+			if (age < 0) continue;
+			if (age >= cLife[c]) { f.bInvisible = true; continue; }
+			double u = double(age) / cLife[c];
+			double g = u < 0.2 ? 0.3 + 0.7 * u / 0.2 : (u < 0.65 ? 1.0 : 1.0 - 0.5 * (u - 0.65) / 0.35);
+			f.Scale = (cPeak[c] * g, cPeak[c] * g);
+			f.Alpha = u < 0.65 ? 1.0 : max(0.0, (1.0 - u) / 0.35);
+			f.frame = (cFrame[c] + age / 2) % 16;
+			Place(f, cAng[c] + dir * 90.0 * u, COL_R, 20.0 * u, age == 0);
 		}
 
-		// the light eases out over the last burst
-		if (!ring && (step - FIRE_TICS) % 3 == 0)
+		// the ember ring, sweeping out with each wave
+		if (ring)
 		{
-			int rad = int(160 * (1.0 - double(step - FIRE_TICS) / (FIRE_CLIMB + 1)));
-			if (rad > 8) A_AttachLight('RSScoreRevive', 0, 0xFF7A30, rad, 0, 8, (0, 0, 8));
+			if (step <= ARM_TICS)
+			{
+				double u = double((step - 1) % SWEEP) / SWEEP;
+				double r = ARM_R0 + (ARM_R - ARM_R0) * u;
+				ring.Scale = (r / RING_PX, r / RING_PX);
+				ring.Alpha = 0.5 * (1.0 - u);
+				ring.frame = (step / 2) % 8;
+				ring.angle += dir * 3.0;
+				ring.SetOrigin((pos.x, pos.y, floor + 1.0), (step - 1) % SWEEP != 0);
+				if ((step - 1) % SWEEP == 0) ring.ClearInterpolation();
+				ring.bInvisible = false;
+			}
+			else ring.bInvisible = true;
+		}
+
+		// the light eases out over the finale
+		if (step > FIRE_END - 24 && step % 3 == 0)
+		{
+			int rad = int(160 * (1.0 - double(step - (FIRE_END - 24)) / 25.0));
+			if (rad > 8) A_AttachLight('RSScoreRevive', 0, lightCol, rad, 0, 8, (0, 0, 8));
 			else A_RemoveLight('RSScoreRevive');
 		}
 	}
 
-	private void Launch(int i, double a, double spread)
+	// a scorch mark where arm k ends, once; it fades on its own
+	private void LayScorch(int k, double a, double r)
 	{
-		rAng[i]  = a;
-		rOut[i]  = frandom(-spread, spread);    // the original's x velocity, frandom(-0.5, 0.5)
-		rSide[i] = frandom(-spread, spread);    // and its y velocity
-		rK[i]    = frandom(0.9, 1.1);           // A_ScaleVelocity(random(90, 110) / 100.0)
+		laid[k] = true;
+		let s = scorch[k];
+		if (!s) return;
+		double x = pos.x + cos(a) * r, y = pos.y + sin(a) * r;
+		s.SetOrigin((x, y, GetZAt(x, y, 0, GZF_ABSOLUTEPOS) + 0.5), false);
+		s.ClearInterpolation();
+		s.bInvisible = false;
 	}
 
-	// a flame at angle a, r out from the centre, `side` along the ring, at height z
-	private void Place(Actor f, double a, double r, double side, double z, bool jump)
+	// a tongue at angle a, r out from the center, `up` above the floor under it
+	private void Place(Actor f, double a, double r, double up, bool jump)
 	{
-		double c = cos(a), s = sin(a);
-		Vector3 at = (pos.x + c * r - s * side, pos.y + s * r + c * side, z);
-		f.SetOrigin(at, !jump);
+		double x = pos.x + cos(a) * r, y = pos.y + sin(a) * r;
+		f.SetOrigin((x, y, GetZAt(x, y, 0, GZF_ABSOLUTEPOS) + up), !jump);
 		if (jump) f.ClearInterpolation();
 		f.bInvisible = false;
 	}
 }
 
-// One flame of the pool: a sprite and nothing else. The controller places it and picks its frame every tic.
+// One flame tongue of the pool: a sprite and nothing else. The controller places it and picks its sprite, frame, size
+// and alpha every tic. Fullbright; Translucent so the PSX palette's colors stay as drawn and the alpha can fade it.
 class RS_ScoreReviveFlame : Actor
 {
 	Default
@@ -207,24 +306,95 @@ class RS_ScoreReviveFlame : Actor
 		+DONTSPLASH
 		Radius 1;
 		Height 1;
-		RenderStyle "Add";
-		Alpha 0.85;
-		XScale 0.6;
-		YScale 1.0;
+		RenderStyle "Translucent";
+		Alpha 1.0;
+		Scale 0.6;
 	}
 
 	States
 	{
 	Spawn:
-		FIRE A -1 Bright;
+		RVF1 A -1 Bright;
+		Stop;
+	// never entered: names every frame the controller sets, so the engine loads them
+	Cache:
+		RVF1 ABCDEFGHIJKLMNOP 0 Bright;
+		RVF2 ABCDEFGHIJKLMNOP 0 Bright;
+		RVF3 ABCDEFGHIJKLMNOP 0 Bright;
+		RVF4 ABCDEFGHIJKLMNOP 0 Bright;
+		RVF5 ABCDEFGHIJKLMNOP 0 Bright;
+		RVF6 ABCDEFGHIJKLMNOP 0 Bright;
+		RVF7 ABCDEFGH 0 Bright;
+		RVB1 ABCDEFGHIJKLMNOP 0 Bright;
+		RVB2 ABCDEFGHIJKLMNOP 0 Bright;
+		RVB3 ABCDEFGHIJKLMNOP 0 Bright;
+		RVB4 ABCDEFGHIJKLMNOP 0 Bright;
+		RVB5 ABCDEFGHIJKLMNOP 0 Bright;
+		RVB6 ABCDEFGHIJKLMNOP 0 Bright;
+		RVB7 ABCDEFGH 0 Bright;
 		Stop;
 	}
 
 	override void Tick() {}   // no movement, no states: the controller does everything (a pooled sprite costs nothing to think)
 }
 
-// The original's RevivalIntervention: no damage at all while the revival plays (70 tics there; here until the last
-// burst is done, 70 + 24). The player is in buddha too while lives are held.
+// The ember ring: one flat sprite on the floor, scaled out from the feet to the arms' end by the controller.
+class RS_ScoreReviveRing : RS_ScoreReviveFlame
+{
+	Default
+	{
+		+FLATSPRITE
+		RenderStyle "Add";
+		Alpha 0.5;
+	}
+
+	States
+	{
+	Spawn:
+		RVF7 A -1 Bright;
+		Stop;
+	}
+}
+
+// A scorch mark: flat on the floor where an arm ended, held a second, then faded out over about 3 s. Not bright.
+class RS_ScoreReviveScorch : Actor
+{
+	int age;
+
+	Default
+	{
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOTONAUTOMAP
+		+DONTSPLASH
+		+FLATSPRITE
+		Radius 1;
+		Height 1;
+		RenderStyle "Translucent";
+		Alpha 0.6;
+	}
+
+	States
+	{
+	Spawn:
+		RVF8 A -1;
+		Stop;
+	Cache:
+		RVF8 ABC 0;
+		Stop;
+	}
+
+	override void Tick()
+	{
+		if (bInvisible || IsFrozen()) return;
+		if (++age < 35) return;
+		Alpha -= 0.006;
+		if (Alpha <= 0) Destroy();
+	}
+}
+
+// The original's RevivalIntervention: no damage at all while the revival plays (70 tics there; here 95, the length of the
+// 8-spoke fire it was set for, kept as it was when the fire was rebuilt). The player is in buddha too while lives are held.
 class RS_ScoreReviveGuard : Powerup
 {
 	Default
