@@ -1735,7 +1735,7 @@ class RSQTR_Rig : EventHandler
 	private void NadeOffBack(PlayerPawn pmo, int n, Weapon w)
 	{
 		let p = pmo.player;
-		if (offNext[n] ~== w.GetClassName()) offNext[n] = "";
+		if (offNext[n] ~== String(w.GetClassName())) offNext[n] = "";
 		String pc = nadeOffPrev[n];
 		nadeOffPrev[n] = "";
 		if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG grenade back t%d from the OFF hand (it gets %s)", level.maptime, pc == "" ? "nothing" : pc);
@@ -1773,7 +1773,7 @@ class RSQTR_Rig : EventHandler
 			String gn = RSQ_GRENADE;
 			class<Weapon> wc = gn;               // run-time (RSQ Grenade may not be loaded)
 			let w = wc ? Weapon(pmo.FindInventory(wc)) : null;
-			if (w && pmo.health > 0 && (p.OffhandWeapon == w || offNext[n] ~== w.GetClassName() || (p.PendingWeapon == w && w.bOffhandWeapon))) continue;
+			if (w && pmo.health > 0 && (p.OffhandWeapon == w || offNext[n] ~== String(w.GetClassName()) || (p.PendingWeapon == w && w.bOffhandWeapon))) continue;
 			nadeOffOut[n] = false;
 			if (w && p.ReadyWeapon != w && p.PendingWeapon != w) w.bOffhandWeapon = false;
 			String pc = nadeOffPrev[n];
