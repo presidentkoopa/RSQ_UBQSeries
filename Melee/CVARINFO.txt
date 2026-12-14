@@ -57,6 +57,8 @@ nosave bool  rsqml_wallsplat = false;   // a monster punched into a wall slams i
 nosave bool  rsqml_heavyhands = false;  // a landed punch freezes the monster for a beat and knocks it further
 nosave bool  rsqml_guard_start = false; // with RSQ Gun Bonsai VR: Guard at level 1 before it is learned (owner, 11-02)
 nosave bool  rsqml_groundpound = true;  // both fists swung down together: a shockwave round you (Melee reads both hands itself, gestcopy.zs)
+nosave int   rsqml_pound_fx = 1;      // Pound Effects (owner 2026-12-14): 0 Classic (the thud, the rainbow wave, the dust, the shake), 1 Full (those plus glowing cracks, rocks, a dust wall, sparks: pound.zs)
+nosave bool  rsqml_pound_bounce = true; // Pound Bounce (owner 2026-12-14, "monsters bounce up"): what the Ground Pound hits pops up off the floor (no boss, nothing of mass 1000 or more; twohand.zs Pop)
 nosave bool  rsqml_clearout = true;     // both palms thrust forward together: everything in front shoved back (Melee reads both hands itself, gestcopy.zs)
 
 // ---- THE GUN-BUTT SHOVE (shove.zs) -- user settings, as they were in RSQ Gestures --------------------------------

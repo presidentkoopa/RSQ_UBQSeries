@@ -25,6 +25,19 @@ THE PIXEL SHOCKWAVE (2026-11-10)
   Ground Pound's ring: sprites/rsqml/RQSW*, RSQ Grenade's dashed pixel ring (its blast QE09, frames C-T, drawn for
   RSQ Grenade's explosions), copied grey and renamed so Melee works without Grenade.
 
+THE GROUND POUND'S EFFECTS (2026-12-14)
+  From RS Combat FX (presidentkoopa's own effect library, the owner's pack), as RSQ Monsters carries it
+  (Monsters/sprites/combatfx/), copied into sprites/rsqml/pound/ and renamed so Melee works without RSQ Monsters
+  (Melee/tools/groundpound/gen_copy.py is the record of each copy): the star flash RSS1 (MZSF), the burst RSU1 (MZSU),
+  the orange swirl ground shock RSE6 (MZSE), the dust puffs RSK6-RSK8 (MZK6-MZK8, multiplied by one dusty tint), the
+  dust explosion RSE1 (MZE1) and the radial sparks RSS2, RSS3 (MZS2, MZS3). Nothing repainted. Where the library's
+  art comes from: the owner's list under FISTS TREE SOUNDS below (which file came from which game is not recorded
+  yet). RSQ Monsters' CREDITS.txt states no separate terms for RS Combat FX; it is the owner's own pack, credited here
+  as RSQ Grenade credits it.
+  Drawn for this pack by Melee/tools/groundpound (Python, nearest-neighbor pixel art, no stock art): the floor cracks
+  MZC1-MZC6 (gen_cracks.py) and the rock debris MZR1-MZR6 (gen_rocks.py: our own low-poly rocks, rendered by its own
+  small software rasterizer and pixelated).
+
 THE GUN-BUTT SHOVE AND ITS SLOW-MO (from RSQ Gestures)
   The gun butt shove is BD22 VR Reloaded's butt shove (the owner's own mod; zscript/rsvr/melee.zs: the swing
   speed, reach, wait and the blow it lands), ported. Numbers taken from Brutal Doom (Sergeant Mark IV;

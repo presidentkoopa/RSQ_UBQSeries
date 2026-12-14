@@ -14,7 +14,9 @@
 // a glove is its own Gun Bonsai record, any other fist plays the row at level 1), and a glove's blow is paid to that
 // glove (RSQML.Blow). Without RSQ Gun Bonsai VR the rows Ground Pound and Clear Out (on since 2026-12-14, owner: "yes default on") play each at level 1.
 //   GROUND POUND  both fists swung down hard together: a shockwave round you; with Knockdown on that glove, what it hits
-//                 that is no boss goes down for a count of 2 (Gun Bonsai VR's "knockdown"), else it staggers
+//                 that is no boss goes down for a count of 2 (Gun Bonsai VR's "knockdown"), else it staggers; Pound
+//                 Bounce pops what it hits up off the floor (Pop); Pound Effects Full adds cracks, rocks, a dust wall
+//                 (pound.zs)
 //   CLEAR OUT     both palms thrust forward together, nothing but fists in either hand: everything in a 90-degree
 //                 wedge in front is shoved back hard (and is armed for that glove's Wallflower), hurt, staggered
 class RSQML_TwoHand : StaticEventHandler
@@ -99,6 +101,18 @@ class RSQML_TwoHand : StaticEventHandler
 		return o.bBoss ? k * 0.3 : k;
 	}
 
+	// POUND BOUNCE (owner 2026-12-14, his pick "monsters bounce up"; rsqml_pound_bounce): what the shockwave hits pops up,
+	// hardest at your feet and down to 40% at the edge of the reach (dist: from you, map units; r: the reach), lighter
+	// for a heavier monster. None (0) for a boss, a monster of mass 1000 or more, one that flies, or one already off the
+	// floor (it is not popped again while it is up there). The damage is unchanged.
+	const POP_VZ = 9.0;
+	static double Pop(Actor o, double dist, double r)
+	{
+		if (o.bBoss || o.mass >= 1000 || o.bNoGravity || o.bFloat || o.pos.z > o.floorz + 2.0) return 0;
+		double f = 1.0 - 0.6 * clamp(dist / max(r, 1.0), 0.0, 1.0);
+		return POP_VZ * f * clamp(sqrt(300.0 / max(o.mass, 1.0)), 0.55, 1.0);
+	}
+
 	// TAUNT (Gun Bonsai VR's player node, GBOVR_TREES.md 4.1 H): Melee's hands or an empty hand, both thrown apart: every monster
 	// within Taunt.range that can see you turns on you, and your next punch inside Taunt.tics does double; at level 3
 	// what stands within TAUNT_NEAR m staggers.
@@ -143,6 +157,7 @@ class RSQML_TwoHand : StaticEventHandler
 		int dmg = int(RSQML.Num("GroundPound.damage", lv, 0, 30));
 		let gb = RSQML.GB();
 		bool kd = RSQML.GBLevel(g, "Knockdown") > 0;
+		bool bounce = RSQML.SVI("rsqml_pound_bounce", 1) != 0;
 		Actor inf = RSQML.Blow(pmo, g, pmo.pos);
 		int n = 0;
 		let it = BlockThingsIterator.Create(pmo, r);
@@ -160,7 +175,9 @@ class RSQML_TwoHand : StaticEventHandler
 				Vector2 d = o.pos.xy - pmo.pos.xy;
 				double l = d.Length();
 				if (l > 0.5) o.vel.xy += d / l * 4.0 * Heft(o);
-				o.vel.z += 3.0 * Heft(o);
+				double pop = bounce ? Pop(o, l, r) : 0;
+				if (pop > 0) o.vel.z = max(o.vel.z, pop);   // POUND BOUNCE: set, never added, so pops do not stack
+				else if (!bounce) o.vel.z += 3.0 * Heft(o);
 			}
 			if (!(kd && gb && !o.bBoss && gb.GetInt("knockdown", "", 2, 0, o) == 1)) RSQML.Stagger(o, POUND_STAGGER);
 		}
@@ -168,6 +185,7 @@ class RSQML_TwoHand : StaticEventHandler
 		RSQML_Burst.At("RSQML_Burst5", pmo.pos + (0, 0, 4), 1.5, RSQML_Burst.ByLevel(lv, 3));
 		RSQML_Spark.Dust(pmo.pos + (0, 0, 4), 1.5);   // the dust cloud (sparks.zs)
 		RSQML_PixelWave.At(pmo.pos, r);   // THE SHOCKWAVE (owner 11-10): the rainbow pixel ring along the floor out to the reach (sparks.zs)
+		if (RSQML.SVI("rsqml_pound_fx", 1) > 0) RSQML_Pound.Fire(pmo, (pmo.pos.xy, pmo.floorz), r, lv);   // the cracks, rocks, dust wall and the rest (pound.zs)
 		pmo.A_QuakeEx(1, 1, 2, 8, 0, r, "", QF_SCALEDOWN);
 		RSQ_Buzz.Start(pmo, 0, 1.0, 10);
 		RSQ_Buzz.Start(pmo, 1, 1.0, 10);

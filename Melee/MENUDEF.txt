@@ -73,6 +73,11 @@ OptionMenu "RSQML_Options"
 	Option "Heavy Hands", "rsqml_heavyhands", "OnOff"
 	// tip: Both fists swung down together send a shockwave round you (a Gun Bonsai upgrade when it is loaded).
 	RSQMLGbOption "Ground Pound", "rsqml_groundpound", "OnOff", "RSQML_Service", "GroundPound"
+	// 2026-12-14 (owner: "spice it up"; his picks: glowing floor cracks, pixel debris and a dust wall, monsters bounce up).
+	// tip: Classic is the thud, rainbow wave and dust; Full adds glowing floor cracks, flying rocks, a dust wall and sparks.
+	Option "Pound Effects", "rsqml_pound_fx", "RSQML_PoundFX", "rsqml_groundpound"
+	// tip: Monsters the Ground Pound hits bounce up off the floor (not bosses or the heaviest).
+	Option "Pound Bounce", "rsqml_pound_bounce", "OnOff", "rsqml_groundpound"
 	// tip: Both palms thrust forward together shove back everything in front (a Gun Bonsai upgrade when it is loaded).
 	RSQMLGbOption "Clear Out", "rsqml_clearout", "OnOff", "RSQML_Service", "ClearOut"
 	StaticText " "
@@ -201,6 +206,12 @@ OptionValue "RSQML_Debug"
 	0, "Off"
 	1, "Decisions"
 	2, "Plus FEAR"
+}
+
+OptionValue "RSQML_PoundFX"
+{
+	0, "Classic"
+	1, "Full"
 }
 
 OptionValue "RSQML_ImpactStyle"
