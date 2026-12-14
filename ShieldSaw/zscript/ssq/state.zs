@@ -581,9 +581,9 @@ class SSQ_Handler : EventHandler
 	//   - a hand moving with the trigger held never throws, however fast (a raise, a block, a bash, a snap turn);
 	//   - the trigger never held: the saw stays in the hand and is never thrown;
 	//   - a let-go while a menu is open never throws (UiTick, ssq-menu);
-	//   - the let-go is read as the series' release velocity (SSQ_Throw.Read: the hand averaged over its last 4 tics of real
-	//     samples, a let-go up to 2 tics after the peak still reading the swing, late poses skipped, snap turns and travel
-	//     taken out); under RELEASE_MPS (1.5 m/s) the let-go is ignored and the saw stays in the hand. A pose that comes late
+	//   - the let-go is read as the series' release velocity (SSQ_Throw.Read, a tic after the let-go: the hand's velocity AT
+	//     the release, a let-go a tic or two after the peak still reading the swing, late poses skipped, snap turns and
+	//     travel taken out); under RELEASE_MPS (1.5 m/s) the let-go is ignored and the saw stays in the hand. A pose that comes late
 	//     waits at most a tic (SSQ_ThrowRelease);
 	//   - a let-go in the first THROW_HOLD tics after the saw comes into the hand is ignored;
 	//   - A BASH NEVER THROWS: a let-go while a landed bash's cooldown runs (bashCool), or with the plate's face leading
@@ -592,8 +592,8 @@ class SSQ_Handler : EventHandler
 	//     is never a throw;
 	//   - a throw goes away from you (the series' rule): overhand, underhand, sidearm count; a let-go while lifting,
 	//     dropping or pulling the arm back reads 0 and the saw stays in the hand.
-	// The throw then goes at the ringed targets in order, else along the swing, its line 70% the arm and 30% where the hand
-	// points (disc.zs Launch); a harder swing throws faster and hits harder.
+	// The throw then goes at the ringed targets in order, else along the swing, its line the arm's own motion (disc.zs
+	// Launch; 70% the arm and 30% where the hand pointed until 2026-12-14 evening); a harder swing throws faster and hits harder.
 	const THROW_HOLD = 10;
 	void ReleaseTick(int i)
 	{

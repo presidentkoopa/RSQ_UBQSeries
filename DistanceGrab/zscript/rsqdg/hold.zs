@@ -344,10 +344,19 @@ class RSQDG_Hold : EventHandler
 		// then collected or lies there, never launched. A barrel (Throwable) throws exactly as before.
 		if (!Throwable(a)) canThrow = false;
 
-		// ONE STANDARD THROW (owner 2026-12-07). A let-go on a tic whose pose came late waits one tic for it (lateAt).
-		if (canThrow && p.mo && lateAt[hand] == 0 && !RSQDGT_Throw.Fresh(p.mo, hand)) { lateAt[hand] = level.maptime; return; }
+		// ONE STANDARD THROW (owner 2026-12-07). 2026-12-14 evening (THE RELEASE VELOCITY, the series' throw): a let-go is
+		// read FOLLOW (1) tic on, so the hand AT the release is seen, or a tic more when that tic's pose came late (lateAt;
+		// the barrel stays in the hand meanwhile, as RSQDGT_ThrowRelease would keep it). Only when a reading can be made: a
+		// bad or frozen pose sets it down at once, as before.
+		let aimNow = RSQDG_Aim.Get();
+		if (canThrow && p.mo && aimNow && aimNow.PoseGood() && !frozen[hand])
+		{
+			if (lateAt[hand] == 0 || level.maptime < lateAt[hand]) { lateAt[hand] = max(level.maptime, 1); return; }
+			int waited = level.maptime - lateAt[hand];
+			if (waited < RSQDGT_Throw.FOLLOW + RSQDGT_Throw.LATE_WAIT && !(waited >= RSQDGT_Throw.FOLLOW && RSQDGT_Throw.Fresh(p.mo, hand))) return;
+		}
 		lateAt[hand] = 0;
-		// THE READING: the series' one (RSQDGT_Throw.Read: the fastest 2-tic burst of the last 8 tics against the body). A BAD
+		// THE READING: the series' one (RSQDGT_Throw.Read: the hand's velocity at the release, against the body). A BAD
 		// POSE THROWS NOTHING: the collapse to the body position would otherwise read as the hardest throw of the session.
 		double ms = 0;
 		Vector3 hv = (0, 0, 0);
@@ -376,7 +385,7 @@ class RSQDG_Hold : EventHandler
 		bool meleeOwns = canThrow && p.mo && RSQDG_LockOn.IsBarrel(a) && MeleePoints(p);
 		if (meleeOwns) { thrown = false; painted = false; }
 		// THE SPEED RULE: the hand's speed x 3 x the weight factor 31/(30 + kg) (EffKg: two hands carry half), at most
-		// 30 m/s, along 70% the arm's motion and 30% where the hand points, no steeper than 40 degrees, the run on top.
+		// 30 m/s, along the arm's motion (RSQDGT_Throw.Line), no steeper than 40 degrees, the run on top.
 		// (It was the hand x 30/(30 + kg) x Throw Boost 2.5 x Throw Strength, uncapped, along the arm alone.)
 		Vector3 v = hv;
 		Vector3 body = (0, 0, 0);
@@ -567,7 +576,7 @@ class RSQDG_Hold : EventHandler
 	const PALM_STROKE_MPS = 1.0;    // a forward stroke worth waiting for, m/s of the hand
 	const PALM_STILL_MPS = 0.5;     // Release's own line between a throw and a set-down
 	private int palmWait[2];        // tics the palm's let-go has waited for the stroke (0: none waiting)
-	private int lateAt[2];          // a let-go whose pose came late: the tic it was asked (Release reads it the tic after)
+	private int lateAt[2];          // a let-go waiting to be read: the tic it was asked (Release reads it a tic on, two when that pose came late)
 	private double palmStroke[2];   // the fastest forward speed of the hand seen since the wrist turned, m/s
 
 	void LetGoPalm(int hand, PlayerInfo p)
@@ -734,7 +743,7 @@ class RSQDG_Hold : EventHandler
 				SwingReseed(h, 4);
 			}
 
-			// A LET-GO WHOSE POSE CAME LATE (ONE STANDARD THROW): read one tic on
+			// A LET-GO WAITING TO BE READ (ONE STANDARD THROW): a tic on, two when that pose came late (Release)
 			if (lateAt[h] > 0 && level.maptime > lateAt[h]) { Release(h, p); continue; }
 			// THE PALM'S LET-GO, WAITING FOR THE STROKE (LetGoPalm): the palm back out or the grip taking it keeps it held
 			if (palmWait[h] > 0)

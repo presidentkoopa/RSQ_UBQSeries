@@ -10,6 +10,9 @@ debug line, or the shared core's RSQTHROW line), the speed it left at, and where
 
   --set A    at the given qz_hz: 4 peaks x 3 lines standing, walking and turning (3.0, 4.0 and no swing), the late copy
   --set B    the clean and the late copy straight ahead, 4 peaks (run it at --hz 30)
+  --set BB   BASEBALL (2026-12-14): overhand fastballs (released going forward and DOWN), overhand lobs, a long toss,
+             sidearm, underhand tosses (forward-UP), flicks, a gentle lob, a fastball let go 1-2 tics late / early, a lob
+             let go late, and two with the late copy; each against T_BALL, a real ball from that release (9.81 m/s^2)
   --pk3dir   where the series' pk3s are (default $TPR_PK3DIR, else this repo's pk3/); BD22 VR's newest pk3/03_* from $RSQ_BD22
              (default ../rsq_bd_vr_reloaded), or the file $TPR_BD22PK3 (a build not yet in pk3/)
 Env: WS_IWAD (doom2.wad), RSQ_GAMEDATA (brutal22test6.pk3 for BD22 VR), RIG_LOCK (flock file, default /home/claude/rig.lock
@@ -126,6 +129,14 @@ def arena(out):
     subprocess.run([sys.executable, os.path.join(HERE, 'mkarena.py'), out], check=True)
 
 
+# BASEBALL: (kind, peak x 100, let-go offset in tics, late copy) -- probe/zscript.txt BASEBALL SWINGS
+BB_NAMES = {10: 'fastball', 11: 'lob', 12: 'sidearm', 13: 'underhand', 14: 'flick', 15: 'steepUnder', 16: 'gentleLob', 17: 'longToss'}
+BB_CASES = [(10, 1000, 0, 0), (10, 1200, 0, 0), (10, 800, 0, 0), (11, 400, 0, 0), (11, 300, 0, 0), (17, 900, 0, 0),
+            (12, 700, 0, 0), (12, 500, 0, 0), (13, 400, 0, 0), (13, 600, 0, 0), (15, 300, 0, 0), (14, 250, 0, 0),
+            (14, 200, 0, 0), (16, 160, 0, 0), (10, 1000, 1, 0), (10, 1000, 2, 0), (10, 1000, -1, 0), (10, 1000, -2, 0),
+            (11, 400, 1, 0), (11, 400, 2, 0), (10, 1000, 0, 1), (11, 400, 0, 1)]
+
+
 def cases(which):
     c = []
     if which in ('A', 'all'):
@@ -138,6 +149,9 @@ def cases(which):
             c.append(('turn', p, 0, 0))
         for p in (200, 300, 400, 550):
             c.append(('late', p, 0, 1))
+    if which == 'BB':
+        for kind, p, off, m in BB_CASES:
+            c.append(('bb', p, kind + 100 * (off + 2), m))
     if which == 'Q':
         c = [('stand', 400, 0, 0), ('stand', 200, 0, 0), ('stand', 550, 1, 0)]
     if which in ('B', 'all'):
@@ -171,11 +185,15 @@ def parse(log, t):
         m = re.search(r'TCASE (\d+) (\w+) (\d+) (\d+) (\d+)', ln)
         if m and 'netevent' not in ln and not ln.startswith('echo'):
             cur = dict(kind=m.group(2), peak=int(m.group(3)) / 100.0, dir=int(m.group(4)), late=int(m.group(5)), read=None, core=None,
-                       leave=None, lraw=None, elev=None, head=None, dist=None, why=None, cls=None, none=False, turned=None, a0=None, what='')
+                       leave=None, lraw=None, elev=None, head=None, dist=None, why=None, cls=None, none=False, turned=None, a0=None, what='', bb=None)
             rows.append(cur)
             continue
         if not cur:
             continue
+        m = re.search(r'T_BALL t\d+ kind (\d+) off (-?\d+) true ([0-9.]+) m/s elev ([-0-9.]+) heading ([-0-9.]+) from ([-0-9.]+) m up: lands ([0-9.]+) m', ln)
+        if m:
+            cur['bb'] = dict(kind=int(m.group(1)), off=int(m.group(2)), true=float(m.group(3)), elev=float(m.group(4)),
+                             head=float(m.group(5)), h0=float(m.group(6)), lands=float(m.group(7)))
         m = re.search(t['read'], ln) if t.get('read') else None
         if m and cur['read'] is None:
             cur['read'] = float(m.group(1))
@@ -199,7 +217,32 @@ def parse(log, t):
     return rows
 
 
+def dir_err(e1, h1, e2, h2):
+    import math
+    r = math.radians
+    a = (math.cos(r(e1)) * math.cos(r(h1)), math.cos(r(e1)) * math.sin(r(h1)), math.sin(r(e1)))
+    b = (math.cos(r(e2)) * math.cos(r(h2)), math.cos(r(e2)) * math.sin(r(h2)), math.sin(r(e2)))
+    return math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b))))))
+
+
+def fmt_bb(rows, name):
+    out = ['%-9s %-22s | %6s %6s %6s | %5s %6s %6s | %6s %6s %6s | %-7s' % ('thrower', 'swing', 'true', 'read', 'core', 'leave', 'elev', 'tElev', 'dirErr', 'ball', 'dist', 'miss')]
+    f = lambda v, w='%6.2f': (w % v) if v is not None else '     -'
+    for r in rows:
+        b = r.get('bb') or {}
+        lab = '%s %.1f%s%s' % (BB_NAMES.get(b.get('kind'), '?'), r['peak'], (' let go %+d' % b['off']) if b.get('off') else '', ' latecopy' if r['late'] else '')
+        de = dir_err(r['elev'], r['head'], b['elev'], b['head']) if (b and r['elev'] is not None) else None
+        miss = abs(r['dist'] - b['lands']) if (b and r['dist'] is not None and not r['none']) else None
+        out.append('%-9s %-22s | %s %s %s | %s %s %s %s | %s %s %s | %-7s%s' % (
+            name, lab, f(b.get('true')), f(r['read']), f(r['core']), f(r['leave'], '%5.2f'), f(r['elev'], '%6.1f'), f(b.get('elev'), '%6.1f'),
+            f(de, '%6.1f'), f(b.get('lands')), f(r['dist'] if not r['none'] else None), f(miss), 'NOTHING' if r['none'] else (r['why'] or '?'),
+            '  [%s]' % r['what'] if r['what'] else ''))
+    return '\n'.join(out)
+
+
 def fmt(rows, name):
+    if rows and rows[0].get('bb') is not None:
+        return fmt_bb(rows, name)
     out = ['%-9s %-6s %5s %4s | %6s %6s | %6s %5s %6s | %6s %-7s' % ('thrower', 'case', 'peak', 'line', 'read', 'core', 'leave', 'elev', 'head', 'dist', 'landed')]
     f = lambda v, w='%6.2f': (w % v) if v is not None else '     -'
     for r in rows:
@@ -251,7 +294,7 @@ def main():
         log = open(os.path.join(os.environ['WS_RUNS'], name + '.log.out'), errors='replace').read()
         errs = [l for l in log.splitlines() if re.search(r'Script error|VM abort|aborted|ZScript|^\s*Error', l) and 'engine OK' not in l]
         rows = parse(log, t)
-        txt = fmt(rows, n)
+        txt = fmt_bb(rows, n) if which == 'BB' else fmt(rows, n)
         with open(os.path.join(os.environ['WS_RUNS'], name + '.txt'), 'w') as fo:
             fo.write('# %s, qz_hz %d, set %s\n' % (n, hz, which) + txt + '\n')
             if errs: fo.write('# ERRORS\n' + '\n'.join(errs[:20]) + '\n')

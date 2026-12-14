@@ -186,7 +186,7 @@ class GNRCB_GN_Handler : EventHandler
 	private transient bool upKept;	// a let-go that came while a Wait ran, kept for when it ends (2026-12-14)
 	private transient int faceTic, faceMiss, lastHand, waitUntil;
 	private transient bool waitArmed, waitSpoon;
-	private transient GNRCB_GN_ThrowRelease rel;	// a let-go waiting (at most a tic) for its pose (ONE STANDARD THROW)
+	private transient GNRCB_GN_ThrowRelease rel;	// a let-go read a tic on (two when that pose came late): ONE STANDARD THROW
 	private transient bool relSpoon;			// the spoon was already off when it was let go
 
 	// SHOOT THROWN GRENADES: the live missiles that are not this mod's own (projectiles are not in the blockmap, so a
@@ -883,7 +883,7 @@ class GNRCB_GN_Handler : EventHandler
 		if (squeezeUp) LetGo(pmo, n, h, dbg);
 	}
 
-	// the squeeze let go: read now, or on the next tic when this tic's pose came late (GNRCB_GN_ThrowRelease)
+	// the squeeze let go: read a tic on, or two when that tic's pose came late (GNRCB_GN_ThrowRelease)
 	private void LetGo(PlayerPawn pmo, int n, int h, bool dbg)
 	{
 		if (!rel) rel = new("GNRCB_GN_ThrowRelease");
@@ -892,7 +892,7 @@ class GNRCB_GN_Handler : EventHandler
 		if (rel.Due(pmo)) Released(pmo, n, h, dbg);
 	}
 
-	// ONE STANDARD THROW's too-slow rule: under MIN_MPS the spoon flies and it cooks in the hand; a grenade already
+	// THE BALL RULE's too-slow rule: under LOB_MPS (1.2 m/s) the spoon flies and it cooks in the hand; a grenade already
 	// cooking is thrown at any speed
 	private void Released(PlayerPawn pmo, int n, int h, bool dbg)
 	{
@@ -905,8 +905,8 @@ class GNRCB_GN_Handler : EventHandler
 		}
 		else
 		{
-			if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, GNRCB_GN_Throw.MIN_MPS);
-			if (ms >= GNRCB_GN_Throw.MIN_MPS) SendThrow(pmo, h, ms, v);
+			if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, GNRCB_GN_Throw.LOB_MPS);
+			if (ms >= GNRCB_GN_Throw.LOB_MPS) SendThrow(pmo, h, ms, v);
 			else { Send("gnrcb_gn_cook", int(ms * 100)); GNRCB_GN_Throw.Log(pmo, h, "cooks", ms, 0); }
 		}
 		Wait(n);
@@ -965,15 +965,17 @@ class GNRCB_GN_Handler : EventHandler
 		}
 	}
 
-	// WHAT LEAVES THE HAND (ONE STANDARD THROW): along the throw's line (70% the arm, 30% where the hand points), at the
-	// hand's speed x 3 x the weight factor (NADE_KG), at most 30 m/s, the run on top, no steeper than 40 degrees, falling
-	// at 0.35 of Doom's gravity (Throw); a monster within 12 degrees of the line turns its heading
+	// WHAT LEAVES THE HAND (THE BALL RULE, RSQ Grenade's): along the arm's motion at the release, in full 3D, at the
+	// hand's own speed scaled so it lands where a real ball would (BallMps) x the weight factor (NADE_KG), at most 40 m/s,
+	// up to 75 degrees, the run on top, falling at 0.35 of Doom's gravity (Throw); a monster a few degrees off the throw
+	// pulls heading and arc onto it (Assist)
 	const NADE_KG = 0.4;
 	static Vector3 LaunchVel(PlayerPawn pmo, int h, double ms, Vector3 v, Vector3 at)
 	{
 		Vector3 line = GNRCB_GN_Throw.Line(pmo, h, v);
-		Vector3 tv = GNRCB_GN_Throw.LaunchVel(pmo, line, GNRCB_GN_Throw.LeaveMps(ms, NADE_KG), true);
-		return GNRCB_GN_Throw.Bend(pmo, tv, at, GNRCB_GN_Throw.Cone(pmo, at, line));
+		double lm = GNRCB_GN_Throw.BallMps(pmo, ms, NADE_KG, GNRCB_GN_Throw.FALL_GRAVITY);
+		Vector3 tv = GNRCB_GN_Throw.LaunchVel(pmo, line, lm, true, GNRCB_GN_Throw.BALL_MAX_UP);
+		return GNRCB_GN_Throw.Assist(pmo, tv, at, GNRCB_GN_Throw.FALL_GRAVITY);
 	}
 
 	private void SendThrow(PlayerPawn pmo, int h, double ms, Vector3 v)

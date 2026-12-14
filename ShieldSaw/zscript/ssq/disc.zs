@@ -184,12 +184,12 @@ class SSQ_Disc : Actor
 
 	// ---- launch -------------------------------------------------------------------
 	const DISC_KG = 5.0;	// the disc's weight for the speed rule: 31/35 of the hand's x 3 (it was the Disc Weight row)
-	// handMps / hv: the off trigger let-go's reading (state.zs ReleaseTick, SSQ_Throw.Read: the hand averaged over its last 4
-	// tics), real m/s and its world map velocity
+	// handMps / hv: the off trigger let-go's reading (state.zs ReleaseTick, SSQ_Throw.Read: the hand's velocity at the
+	// release), real m/s and its world map velocity
 	void Launch(PlayerPawn mo, SSQ_Pose pose, double handMps, Vector3 hv)
 	{
 		thrower = mo;
-		// ONE STANDARD THROW (owner 2026-12-07): the throw's line 70% the arm and 30% where the hand points, the hand's speed
+		// ONE STANDARD THROW (owner 2026-12-07): the throw's line the arm's motion (SSQ_Throw.Line), the hand's speed
 		// x 3 x the weight factor (DISC_KG), never past 30 m/s, the run on top; a flying weapon: no gravity, and never slower
 		// than SSQ_Throw.DISC_MIN. 2026-12-14 (HOLD AND RELEASE): the reading is the off trigger let-go's, not the stroke's peak.
 		// HARDER THROW, MORE DAMAGE (owner 2026-11-27): the swing's bonus is the damage's only (CutDamage): none at the

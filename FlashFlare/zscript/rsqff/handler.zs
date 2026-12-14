@@ -569,7 +569,7 @@ class RSQFF_Handler : EventHandler
 	}
 
 	// WHAT LEAVES THE HAND (ONE STANDARD THROW, owner 2026-12-07; it was 4x the hand along the hand's motion plus a lift of
-	// 0.35 of its ground speed): along the throw's line (70% the arm, 30% where the hand points) at the hand's speed x 3 x
+	// 0.35 of its ground speed): along the throw's line (the arm's motion, RSQFF_Throw.Line) at the hand's speed x 3 x
 	// the weight factor (FLARE_KG), never past 30 m/s, the run on top; no steeper than 40 degrees, falling at 0.35 of
 	// Doom's gravity (Release). A monster within 12 degrees of the line turns its heading.
 	const FLARE_KG = 0.2;

@@ -2,8 +2,9 @@ version "4.14"
 #include "tcore_throw.zs"
 // TEST ONLY (tools/throwrig): ONE STANDARD THROW alone, on no mod. tools/core/throw_template.zs stamped as TCORE (throwrig.py
 // writes tcore_throw.zs into the pk3), and a thrower that does nothing but the template's rules: the main trigger held is the
-// hold, its let-go the release (waiting for a late pose, TCORE_ThrowRelease), a 0.4 kg ball that falls (FALL_GRAVITY,
-// FALL_MAX_UP), or nothing under MIN_MPS. The core's own RSQTHROW lines are the readings.
+// hold, its let-go the release (read a tic on, TCORE_ThrowRelease), a 0.4 kg ball that falls (FALL_GRAVITY) thrown by THE
+// BALL RULE as the grenades are (BallMps, BALL_MAX_UP, Assist), or nothing under LOB_MPS. The core's own RSQTHROW lines
+// are the readings.
 class TCORE_Ball : Actor
 {
 	Default { Radius 3; Height 6; Projectile; -NOGRAVITY; +NOBLOCKMAP; Gravity 0.35; BounceType "Doom"; BounceFactor 0.4; WallBounceFactor 0.4; }
@@ -24,11 +25,12 @@ class TCORE_Test : EventHandler
 		if (!rel.Due(pmo)) return;
 		double m; Vector3 v; bool ahead, fresh;
 		[m, v, ahead, fresh] = TCORE_Throw.Read(pmo, 0);
-		if (m < TCORE_Throw.MIN_MPS) { TCORE_Throw.Log(pmo, 0, "kept", m, 0); return; }
+		if (m < TCORE_Throw.LOB_MPS) { TCORE_Throw.Log(pmo, 0, "kept", m, 0); return; }
 		Vector3 line = TCORE_Throw.Line(pmo, 0, v);
-		double lm = TCORE_Throw.LeaveMps(m, 0.4);
+		double lm = TCORE_Throw.BallMps(pmo, m, 0.4, TCORE_Throw.FALL_GRAVITY);
 		Vector3 from = pmo.AttackPos;
-		Vector3 lv = TCORE_Throw.LaunchVel(pmo, line, lm, true);
+		Vector3 lv = TCORE_Throw.LaunchVel(pmo, line, lm, true, TCORE_Throw.BALL_MAX_UP);
+		lv = TCORE_Throw.Assist(pmo, lv, from, TCORE_Throw.FALL_GRAVITY);
 		let b = Actor.Spawn("TCORE_Ball", from);
 		if (b) { b.target = pmo; b.vel = lv; }
 		TCORE_Throw.Log(pmo, 0, String.Format("thrown%s%s", ahead ? "" : " (not ahead)", fresh ? "" : " (late, waited)"), m, lm);

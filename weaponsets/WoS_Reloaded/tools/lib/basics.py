@@ -45,9 +45,11 @@ def _must(t, a, b, n=1, what=''):
 # ONE STANDARD THROW (owner 2026-12-07, the RSQ series): the basic grenade throws by the series' one standard throw, as RSQ
 # Grenade does. The pinned hand.zs keeps everything else; its throw is patched here onto the core (tools/core/
 # throw_template.zs of the repo this file is in, written as gn_throw.zs under RSQB_GN_ and renamed with the rest by
-# ownname.py): the hand read against the body with late poses skipped, the fastest 2-tic burst of the last 8 tics; under
-# 2.2 m/s it cooks; thrown at 3x the hand (x 31/30.4), at most 30 m/s, 70% the arm and 30% where the hand points, no
-# steeper than 40 degrees, the run on top, 0.35 of Doom's gravity, a monster within 12 degrees turning its heading.
+# ownname.py): the hand read against the body with late poses skipped. 2026-12-14 evening, THE BALL RULE (RSQ Grenade's;
+# owner: "do you not know what throwing a baseball is?"): read a tic after the let-go, the hand's velocity at the release
+# in full 3D; under 1.2 m/s (LOB_MPS) it cooks; thrown along the arm's motion at the hand's own speed scaled so it lands
+# where a real ball would (BallMps, about 1.3x at 0.35 of Doom's gravity), at most 40 m/s, up to 75 degrees, the run on
+# top, a monster a few degrees off pulling heading and arc onto it (Assist).
 REPO_LIVE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
 THROW_TEMPLATE = os.path.join(REPO_LIVE, 'tools', 'core', 'throw_template.zs')
 
@@ -62,7 +64,7 @@ def standard_throw(t):
     """the pinned hand.zs (RSQB_GN_ names) with its throw on the series' core"""
     w = 'hand (one standard throw)'
     t = _must(t, '\tprivate transient bool wasSame;\n\tprivate transient Vector3 relHist[2 * WIN];\t// the hand in the body\'s frame, a tic each (Sample)\n\tprivate transient bool relOk[2 * WIN];\n\tprivate transient int histAt[2];\n',
-              '\tprivate transient RSQB_GN_ThrowRelease rel;\t// a let-go waiting (at most a tic) for its pose (ONE STANDARD THROW)\n\tprivate transient bool relSpoon;\t\t\t// the spoon was already off when it was let go\n', 1, w)
+              '\tprivate transient RSQB_GN_ThrowRelease rel;\t// a let-go read a tic on (two when that pose came late): ONE STANDARD THROW\n\tprivate transient bool relSpoon;\t\t\t// the spoon was already off when it was let go\n', 1, w)
     t = _must(t, '\t\tSample(pmo);\n', '', 1, w)
     t = _must(t, '\t\tbool squeezeUp = !squeeze && squeezePrev;\n\t\tsqueezePrev = squeeze;\n',
               '\t\tbool squeezeUp = !squeeze && squeezePrev;\n\t\tsqueezePrev = squeeze;\n'
@@ -78,27 +80,29 @@ def standard_throw(t):
     t = t[:a] + ('\t\t\tif (dbg && squeeze && level.maptime % 3 == 0)\n'
                  '\t\t\t\tConsole.Printf("RSQGN squeeze t%d: hand %d trigger %d alt %d, swing %.2f m/s", level.maptime, h, trig, alt, RSQB_GN_Throw.Speed(pmo, h));\n'
                  '\t\t\tif (squeezeUp) LetGo(pmo, n, h, dbg);\n\t\t\treturn;\n\t\t}\n\t\tif (squeezeUp) LetGo(pmo, n, h, dbg);\n\t}\n\n'
-                 '\t// the squeeze let go: read now, or on the next tic when this tic\'s pose came late (RSQB_GN_ThrowRelease)\n'
+                 '\t// the squeeze let go: read a tic on, or two when that tic\'s pose came late (RSQB_GN_ThrowRelease)\n'
                  '\tprivate void LetGo(PlayerPawn pmo, int n, int h, bool dbg)\n\t{\n\t\tif (!rel) rel = new("RSQB_GN_ThrowRelease");\n'
                  '\t\trelSpoon = spoon[n];\n\t\trel.Begin(pmo, h);\n\t\tif (rel.Due(pmo)) Released(pmo, n, h, dbg);\n\t}\n\n'
-                 '\t// ONE STANDARD THROW\'s too-slow rule: under MIN_MPS the spoon flies and it cooks in the hand; a grenade already\n'
+                 '\t// THE BALL RULE\'s too-slow rule: under LOB_MPS (1.2 m/s) the spoon flies and it cooks in the hand; a grenade already\n'
                  '\t// cooking is thrown at any speed\n'
                  '\tprivate void Released(PlayerPawn pmo, int n, int h, bool dbg)\n\t{\n\t\tdouble ms; Vector3 v; bool ahead, fresh;\n'
                  '\t\t[ms, v, ahead, fresh] = RSQB_GN_Throw.Read(pmo, h);\n\t\tif (relSpoon)\n\t\t{\n'
                  '\t\t\tif (dbg) Console.Printf("RSQGN release t%d (cooking): swing %.2f m/s, thrown", level.maptime, ms);\n\t\t\tSendThrow(pmo, h, ms, v);\n\t\t}\n\t\telse\n\t\t{\n'
-                 '\t\t\tif (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, RSQB_GN_Throw.MIN_MPS);\n'
-                 '\t\t\tif (ms >= RSQB_GN_Throw.MIN_MPS) SendThrow(pmo, h, ms, v);\n'
+                 '\t\t\tif (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)", level.maptime, ms, RSQB_GN_Throw.LOB_MPS);\n'
+                 '\t\t\tif (ms >= RSQB_GN_Throw.LOB_MPS) SendThrow(pmo, h, ms, v);\n'
                  '\t\t\telse { Send("rsqb_gn_cook", int(ms * 100)); RSQB_GN_Throw.Log(pmo, h, "cooks", ms, 0); }\n\t\t}\n\t\tWait(n);\n\t}\n\n') + t[b:]
     a = t.index('\t// what leaves the hand for a hand velocity v (map units a tic)')
     b = t.index('// It went off in the hand', a)
-    t = t[:a] + ('\t// WHAT LEAVES THE HAND (ONE STANDARD THROW): along the throw\'s line (70% the arm, 30% where the hand points), at the\n'
-                 '\t// hand\'s speed x 3 x the weight factor (NADE_KG), at most 30 m/s, the run on top, no steeper than 40 degrees, falling\n'
-                 '\t// at 0.35 of Doom\'s gravity (Throw); a monster within 12 degrees of the line turns its heading\n'
+    t = t[:a] + ('\t// WHAT LEAVES THE HAND (THE BALL RULE, RSQ Grenade\'s): along the arm\'s motion at the release, in full 3D, at the\n'
+                 '\t// hand\'s own speed scaled so it lands where a real ball would (BallMps) x the weight factor (NADE_KG), at most 40 m/s,\n'
+                 '\t// up to 75 degrees, the run on top, falling at 0.35 of Doom\'s gravity (Throw); a monster a few degrees off the throw\n'
+                 '\t// pulls heading and arc onto it (Assist)\n'
                  '\tconst NADE_KG = 0.4;\n'
                  '\tstatic Vector3 LaunchVel(PlayerPawn pmo, int h, double ms, Vector3 v, Vector3 at)\n\t{\n'
                  '\t\tVector3 line = RSQB_GN_Throw.Line(pmo, h, v);\n'
-                 '\t\tVector3 tv = RSQB_GN_Throw.LaunchVel(pmo, line, RSQB_GN_Throw.LeaveMps(ms, NADE_KG), true);\n'
-                 '\t\treturn RSQB_GN_Throw.Bend(pmo, tv, at, RSQB_GN_Throw.Cone(pmo, at, line));\n\t}\n\n'
+                 '\t\tdouble lm = RSQB_GN_Throw.BallMps(pmo, ms, NADE_KG, RSQB_GN_Throw.FALL_GRAVITY);\n'
+                 '\t\tVector3 tv = RSQB_GN_Throw.LaunchVel(pmo, line, lm, true, RSQB_GN_Throw.BALL_MAX_UP);\n'
+                 '\t\treturn RSQB_GN_Throw.Assist(pmo, tv, at, RSQB_GN_Throw.FALL_GRAVITY);\n\t}\n\n'
                  '\tprivate void SendThrow(PlayerPawn pmo, int h, double ms, Vector3 v)\n\t{\n'
                  '\t\tVector3 at = RSQB_GN_Geo.Pos(pmo, h) + RSQB_GN_Geo.FromHand(pmo, h, (NADE_F, NADE_L, NADE_U));\n'
                  '\t\tVector3 tv = LaunchVel(pmo, h, ms, v, at);\n'

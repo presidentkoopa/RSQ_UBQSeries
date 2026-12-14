@@ -12,6 +12,16 @@ version "4.14"
 //   s 38..67  back to READY; s 68: the button goes back to the console's own (-1)
 // The line: 0 straight ahead, 1 20 degrees up, 2 30 degrees out to the hand's side. PEAK 0 = no swing at all (the
 // hand held at READY, the button let go at s 33: walking or turning must throw nothing).
+// BASEBALL SWINGS (2026-12-14, line 10..17; tools/throwrig/ballsim.py's paths): line = kind + 100 x (release offset + 2).
+//   The hand runs an arc whose direction turns as it goes (over the top for overhand, round the body for sidearm, up out
+//   of the pendulum's bottom for underhand), a wind-up back along it, then the throw's speed bell peaking 10 ms after the
+//   release meant (s 33); the button comes up at s 33 + offset (late +1 / +2, early -1 / -2). The controller points
+//   where a fist round a ball points (the motion turned up for overhand, down for underhand, out for sidearm).
+//   10 fastball (release going 8 deg DOWN at 1.80 m), 11 overhand lob (+30 at 1.85 m), 12 sidearm (+3 at 1.20 m),
+//   13 underhand (+35 at 1.00 m), 14 flick (+10 at 1.45 m, a short forearm/wrist arc), 15 steep underhand (+55),
+//   16 gentle lob (+35 at 1.30 m), 17 long toss (+25 at 1.85 m). PEAK is the bell's top.
+//   T_BALL (logged at tpr_go) is what a real ball does from the release (the swing meant; an early let-go: where the hand
+//   really was then): its speed, elevation, heading against the facing, and where it lands under 9.81 m/s^2.
 // LATE (tpr_go arg 3 bit 1): every third pose is the one before it again (a pose that came late), from s 0 on.
 // GRIP PRESS (tpr_btn 4): no hold; the grip is pressed at s 33 and let go 6 tics later (RSQ Tactical Rig throws on a press).
 // GRIP THROUGH (tpr_btn 5): the grip held to s 60 (RSQ Melee's Headlock throws at the swing's peak, no release).
@@ -45,6 +55,9 @@ class TPR_Probe : EventHandler
 	bool trackDone, trackAir;
 	int noneAt;
 	String clsWant;
+	// BASEBALL SWINGS: the path precomputed per swing tic (stage metres), the controller's aim, the release offset
+	int bbKind, bbOff;
+	Array<double> bpx, bpy, bpz, bax, bay, baz;
 
 	const READY_X = 0.22;
 	const READY_Y = 1.30;
@@ -146,6 +159,7 @@ class TPR_Probe : EventHandler
 	// the pose at swing tic s, and whether the button is held
 	String, bool Pose(int s)
 	{
+		if (bbKind > 0) { String bp; bool bh; [bp, bh] = BallPose(s); return bp, bh; }
 		double peak = peak100 / 100.0;
 		Vector3 d = Line();
 		Vector3 sh = (hand == 1 ? -SH_X : SH_X, SH_Y, SH_Z);
@@ -169,6 +183,121 @@ class TPR_Probe : EventHandler
 		// aimed along the line: stage pitch = 30 + elevation (vr_weaponRotate -30), yaw = the line's own
 		double elev = asin(d.y), az = atan2(-d.x, -d.z);
 		return String.Format("%.4f %.4f %.4f %.2f %.2f 0", p.x, p.y, p.z, 30 + elev, az), held;
+	}
+
+	// ---- BASEBALL SWINGS (see the header) ----
+	// kind -> release pitch (deg), release height (stage m), arc radius (m), the way it turns (0 down, 1 up, 2 round the body),
+	// bell width (s), wind-up speed (m/s), the controller's turn from the motion (deg, toward the opposite of the turn)
+	static const double BB_PITCH[] = { -8, 30, 3, 35, 10, 55, 35, 25 };
+	static const double BB_H[] = { 1.80, 1.85, 1.20, 1.00, 1.45, 1.05, 1.30, 1.85 };
+	static const double BB_R[] = { 0.80, 0.80, 0.70, 0.65, 0.25, 0.65, 0.40, 0.80 };
+	static const int BB_TURN[] = { 0, 0, 2, 1, 0, 1, 0, 0 };
+	static const double BB_SIG[] = { 0.075, 0.12, 0.09, 0.13, 0.055, 0.14, 0.12, 0.08 };
+	static const double BB_WIND[] = { 1.2, 1.2, 1.2, 1.2, 0.6, 1.2, 0.4, 1.2 };
+	static const double BB_AIM[] = { 45, 40, 50, -55, 30, -55, 30, 45 };
+	const BB_TPK = 0.010;
+	const BB_SUB = 20;
+
+	double BallSpeed(double t)
+	{
+		int k = bbKind - 10;
+		double sg = BB_SIG[k];
+		double a = (t - BB_TPK) / sg, b = (t - BB_TPK + 4.5 * sg + 0.12) / 0.09;
+		double v = peak100 / 100.0 * exp(-a * a);
+		v -= BB_WIND[k] * exp(-b * b);
+		return v;
+	}
+	Vector3 BallE1() { int k = bbKind - 10; double p = BB_PITCH[k]; return (0, sin(p), -cos(p)); }
+	Vector3 BallE2()
+	{
+		int k = bbKind - 10;
+		Vector3 e1 = BallE1();
+		Vector3 e2 = (0, -1, 0);
+		if (BB_TURN[k] == 1) e2 = (0, 1, 0);
+		else if (BB_TURN[k] == 2) e2 = (hand == 1 ? 1 : -1, 0, 0);
+		e2 = e2 - e1 * (e2 dot e1);
+		return e2.Unit();
+	}
+	Vector3 BallDir(double sArc)
+	{
+		double a = sArc / BB_R[bbKind - 10] * 57.29577951;
+		return BallE1() * cos(a) + BallE2() * sin(a);
+	}
+
+	// the path at every swing tic 0..75: integrated from the release meant (s 33, t 0) both ways
+	void BuildBall(PlayerPawn pmo)
+	{
+		int k = bbKind - 10;
+		bpx.Clear(); bpy.Clear(); bpz.Clear(); bax.Clear(); bay.Clear(); baz.Clear();
+		for (int i = 0; i <= 75; i++) { bpx.Push(0); bpy.Push(0); bpz.Push(0); bax.Push(0); bay.Push(0); baz.Push(0); }
+		Vector3 rel = (hand == 1 ? -0.20 : 0.20, BB_H[k], -0.30);
+		double dt = 1.0 / TICRATE / BB_SUB;
+		Vector3 e2 = BallE2();
+		double r = BB_AIM[k];
+		for (int dir = 1; dir >= -1; dir -= 2)
+		{
+			Vector3 p = rel; double sArc = 0;
+			for (int i = 33; i >= 0 && i <= 75; i += dir)
+			{
+				if (i != 33)
+				{
+					for (int j = 0; j < BB_SUB; j++)
+					{
+						double t = ((i - dir - 33) + dir * (j + 0.5) / BB_SUB) / TICRATE;
+						double sp = BallSpeed(t);
+						p += BallDir(sArc) * sp * dt * dir;
+						sArc += sp * dt * dir;
+					}
+				}
+				Vector3 d = BallDir(sArc);
+				Vector3 aim = d * cos(r) - e2 * sin(r);
+				bpx[i] = p.x; bpy[i] = p.y; bpz[i] = p.z; bax[i] = aim.x; bay[i] = aim.y; baz[i] = aim.z;
+			}
+		}
+		// THE REAL BALL from the release (the swing meant; an early let-go: the hand then)
+		int ri = 33 + min(bbOff, 0);
+		double tr = (ri - 33) / double(TICRATE);
+		Vector3 rp = (bpx[ri], bpy[ri], bpz[ri]);
+		// the hand's true velocity there: the path's slope (a short central difference over the precomputed tics is too coarse; re-integrate)
+		Vector3 rv = BallVelAt(tr);
+		double ahead = -rv.z, left = -rv.x, up = rv.y;
+		double sp = rv.Length();
+		double eyeM = (pmo.player.viewz - pmo.floorz) * Ps() / Vu();
+		double h0 = eyeM + (rp.y - 1.6);
+		double g = 9.81;
+		double tl = (up + sqrt(up * up + 2 * g * max(h0, 0.0))) / g;
+		double fx = -rp.z + ahead * tl, fy = -rp.x + left * tl;
+		Console.Printf("T_BALL t%d kind %d off %d true %.2f m/s elev %.1f heading %.1f from %.2f m up: lands %.2f m (ahead %.2f)", level.maptime, bbKind, bbOff,
+			sp, atan2(up, sqrt(ahead * ahead + left * left)), atan2(left, ahead), h0, sqrt(fx * fx + fy * fy), fx);
+	}
+	// the hand's velocity (stage m/s) at t, integrating from the release meant
+	Vector3 BallVelAt(double t)
+	{
+		double dt = 1.0 / TICRATE / BB_SUB / 4;
+		double sArc = 0;
+		int n = int(abs(t) / dt + 0.5);
+		double dir = t >= 0 ? 1 : -1;
+		for (int j = 0; j < n; j++) { double tt = dir * (j + 0.5) * dt; sArc += BallSpeed(tt) * dt * dir; }
+		return BallDir(sArc) * BallSpeed(t);
+	}
+
+	String, bool BallPose(int s)
+	{
+		Vector3 ready = (hand == 1 ? -READY_X : READY_X, READY_Y, READY_Z);
+		int i = clamp(s, 0, 75);
+		Vector3 path = (bpx[i], bpy[i], bpz[i]);
+		Vector3 aim = (bax[i], bay[i], baz[i]);
+		Vector3 p = path;
+		double u = 1;
+		if (s < 6) u = 0;
+		else if (s < 14) { u = (s - 5) / 9.0; u = u * u * (3 - 2 * u); }
+		else if (s >= 45 && s < 68) { u = 1 - (s - 44) / 24.0; u = u * u * (3 - 2 * u); }
+		else if (s >= 68) u = 0;
+		p = ready + (path - ready) * u;
+		if (u < 1) aim = (aim * u + (0, sin(-30), -cos(-30)) * (1 - u));
+		aim = aim.Length() > 0.001 ? aim.Unit() : (0, 0, -1);
+		double elev = asin(clamp(aim.y, -1, 1)), az = atan2(-aim.x, -aim.z);
+		return String.Format("%.4f %.4f %.4f %.2f %.2f 0", p.x, p.y, p.z, 30 + elev, az), s < 33 + bbOff;
 	}
 
 	override void WorldTick()
@@ -210,7 +339,7 @@ class TPR_Probe : EventHandler
 			let it = BlockThingsIterator.Create(pmo, 512);
 			while (it.Next()) { let a = it.thing; if (a && a != pmo) { seenA.Push(a); seenV.Push(a.vel.Length()); } }
 		}
-		if (s == 33)
+		if (s == 33 + bbOff)
 		{
 			relPos = pmo.pos; relAngle = pmo.angle;
 			Console.Printf("T_REL t%d at (%.1f %.1f %.1f) ang %.2f hand(%.1f %.1f %.1f) vel %.2f", level.maptime, pmo.pos.x, pmo.pos.y, pmo.pos.z, pmo.angle, hf.x, hf.y, hf.z, pmo.vel.xy.Length());

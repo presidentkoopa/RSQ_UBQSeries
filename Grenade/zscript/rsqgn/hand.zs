@@ -198,7 +198,7 @@ class RSQGN_Handler : EventHandler
 	private transient bool upKept;	// a let-go that came while a Wait ran, kept for when it ends (2026-12-14)
 	private transient int faceTic, faceMiss, lastHand, waitUntil;
 	private transient bool waitArmed, waitSpoon;
-	private transient RSQGN_ThrowRelease rel;	// a let-go waiting (at most a tic) for its pose (ONE STANDARD THROW)
+	private transient RSQGN_ThrowRelease rel;	// a let-go read a tic on (two when that pose came late): ONE STANDARD THROW
 	private transient bool relSpoon;			// the spoon was already off when it was let go (a cooking grenade throws at any speed)
 
 	// SHOOT THROWN GRENADES: the live missiles that are not this mod's own (projectiles are not in the blockmap, so a
@@ -1005,7 +1005,7 @@ class RSQGN_Handler : EventHandler
 		if (squeezeUp) LetGo(pmo, n, h, dbg);
 	}
 
-	// the squeeze let go: read now, or on the next tic when this tic's pose came late (RSQGN_ThrowRelease)
+	// the squeeze let go: read a tic on, or two when that tic's pose came late (RSQGN_ThrowRelease)
 	private void LetGo(PlayerPawn pmo, int n, int h, bool dbg)
 	{
 		if (!rel) rel = new("RSQGN_ThrowRelease");
@@ -1014,8 +1014,10 @@ class RSQGN_Handler : EventHandler
 		if (rel.Due(pmo)) Released(pmo, n, h, dbg);
 	}
 
-	// ONE STANDARD THROW's too-slow rule: under MIN_MPS the spoon flies and it cooks in the hand; a grenade already cooking
-	// is thrown at any speed (the fuse is burning: letting go is letting go)
+	// THE BALL RULE's too-slow rule (2026-12-14 evening; MIN_MPS 2.2 until then, and a gentle lob cooked): under LOB_MPS
+	// (1.2 m/s) the spoon flies and it cooks in the hand; a grenade already cooking is thrown at any speed (the fuse is
+	// burning: letting go is letting go). The reading comes a tic after the let-go (RSQGN_ThrowRelease: the hand AT the
+	// release).
 	private void Released(PlayerPawn pmo, int n, int h, bool dbg)
 	{
 		double ms; Vector3 v; bool ahead, fresh;
@@ -1027,8 +1029,8 @@ class RSQGN_Handler : EventHandler
 		}
 		else
 		{
-			if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)%s", level.maptime, ms, RSQGN_Throw.MIN_MPS, fresh ? "" : " (its pose came late)");
-			if (ms >= RSQGN_Throw.MIN_MPS) SendThrow(pmo, h, ms, v);
+			if (dbg) Console.Printf("RSQGN release t%d: swing %.2f m/s (throws from %.2f)%s", level.maptime, ms, RSQGN_Throw.LOB_MPS, fresh ? "" : " (its pose came late)");
+			if (ms >= RSQGN_Throw.LOB_MPS) SendThrow(pmo, h, ms, v);
 			else { Send("rsqgn_cook", int(ms * 100)); RSQGN_Throw.Log(pmo, h, "cooks", ms, 0); }
 		}
 		Wait(n);
@@ -1087,18 +1089,20 @@ class RSQGN_Handler : EventHandler
 		}
 	}
 
-	// WHAT LEAVES THE HAND (ONE STANDARD THROW, owner 2026-12-07; it was 2x the hand along the hand's own motion, Throw
-	// Strength 0.5, Arc 0): along the throw's line (70% the arm's motion, 30% where the hand points), at the hand's speed x 3
-	// x the weight factor (NADE_KG: 1.02), never past 30 m/s, the run you were in on top; laid down to 40 degrees at the
-	// steepest (a hard overhand goes out, not into the ceiling), falling at 0.35 of Doom's gravity (Throw). Nothing painted
-	// here: a monster within 12 degrees of the line turns its heading (RSQGN_Throw.Cone).
+	// WHAT LEAVES THE HAND (THE BALL RULE, 2026-12-14 evening; owner: "do you not know what throwing a baseball is?"): the
+	// way the hand was going at the release, in full 3D (a fastball forward-and-down, a lob or an underhand toss up), at the
+	// hand's own speed, scaled only so it lands where a real ball from that release would land (it falls at 0.35 of Doom's
+	// gravity, 1.54 x real: RSQGN_Throw.BallMps, about 1.3 x), x the weight factor (NADE_KG: 1.02), at most 40 m/s, up to 75
+	// degrees, the run you were in on top; a monster a few degrees off the throw is pulled onto, heading and arc
+	// (RSQGN_Throw.Assist). Until then: the hand x 3 along 70% the arm and 30% where the hand points, laid down to 40
+	// degrees, a 12-degree heading-only cone, over a reading that averaged the stroke a tic before the release.
 	const NADE_KG = 0.4;
 	static Vector3 LaunchVel(PlayerPawn pmo, int h, double ms, Vector3 v, Vector3 at)
 	{
 		Vector3 line = RSQGN_Throw.Line(pmo, h, v);
-		double lm = RSQGN_Throw.LeaveMps(ms, NADE_KG);
-		Vector3 tv = RSQGN_Throw.LaunchVel(pmo, line, lm, true);
-		return RSQGN_Throw.Bend(pmo, tv, at, RSQGN_Throw.Cone(pmo, at, line));
+		double lm = RSQGN_Throw.BallMps(pmo, ms, NADE_KG, RSQGN_Throw.FALL_GRAVITY);
+		Vector3 tv = RSQGN_Throw.LaunchVel(pmo, line, lm, true, RSQGN_Throw.BALL_MAX_UP);
+		return RSQGN_Throw.Assist(pmo, tv, at, RSQGN_Throw.FALL_GRAVITY);
 	}
 
 	private void SendThrow(PlayerPawn pmo, int h, double ms, Vector3 v)
