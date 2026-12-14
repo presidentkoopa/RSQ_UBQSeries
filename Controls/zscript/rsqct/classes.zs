@@ -913,7 +913,7 @@ class RSQCT_Classes : EventHandler
 	}
 	void GunsStart(PlayerPawn mo)
 	{
-		gunHits = 0; reloads = 0; lastMag = -1; dryGun = null;
+		gunHits = 0; reloads = 0; lastMag = -1; driedGun = null;
 		// nothing to reload only when no gun you carry has a magazine (it was asked of the gun in hand as you came in: take
 		// another from the Wheel and the step could never be done)
 		bool any = false;
@@ -922,15 +922,15 @@ class RSQCT_Classes : EventHandler
 		DryGun(mo);
 	}
 	// the gun in hand is left with 4 rounds (once a gun, until the reload is done), so a reload comes soon whichever you hold
-	Class<Weapon> dryGun;
+	Class<Weapon> driedGun;
 	void DryGun(PlayerPawn mo)
 	{
 		let w = mo.player.ReadyWeapon;
-		if (!w || (stepsDone[R_GUNS] & 2) || w.GetClass() == dryGun) return;
+		if (!w || (stepsDone[R_GUNS] & 2) || w.GetClass() == driedGun) return;
 		Inventory mag, res;
 		[mag, res] = MagRes(w);
 		if (!mag || !res) return;
-		dryGun = w.GetClass();
+		driedGun = w.GetClass();
 		mag.Amount = min(mag.Amount, DRY_ROUNDS); res.Amount = max(res.Amount, res.MaxAmount / 2);
 	}
 	void GunsTick(PlayerPawn mo)
