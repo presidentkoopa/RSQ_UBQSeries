@@ -19,10 +19,11 @@ RSQ Saber, their parts simply never fire.
 | Slow-mo trails | While RSQ SlowMo has time slowed: rockets and bullets leave smoke, plasma and BFG shots their glow, every projectile throws air ripples, and hitscan shots draw tracers that fly at the world's speed, so you can watch them go. | `RSQSM_Service` `"scale"`, asked by name. |
 | Muzzle stars | A pixel star at the muzzle on every shot: yellow bullets, PSX-fire orange shotguns, rockets and flames, blue plasma and rail, green BFG and its kin. | One a tic per shooter, at the shot's start. |
 | Saber extras (**off by default**) | An extra spark shower and white-hot star on RSQ Saber's clashes and blocked shots; extra arcs and crackle on Force Lightning. | Added on top of the saber's own effects, which stay exactly as they are (owner: "anything you make should be a second option not replacing the main"). Read from the saber's own actors by name (`UBQS_Ping` playing a clash sound, its `UXST` clash star, `UBQS_LightningBeam`); nothing of the saber is changed or hidden. |
+| Force Lightning, new look (**off by default**) | Palpatine-style lightning on RSQ Saber's Force Lightning: a spray of forking violet bolts with a white core from your casting fingers, fanning out onto the target, arcs crawling over its body, sparks where it lands, a violet glow at the fingers. Drawn on top of the saber's own lightning, which stays as it is. | The owner's Force Lightning animation ("Animated Force Lightning" by Jiffy Goat), pixelized (`tools/gen_flightning.py`: 23 of its 46 frames, 64x139, a 6-step violet ramp) and drawn on a generated mesh of 3 crossed planes (`RSQFXG_FLSpray`, `MODELDEF.txt`), one per hop of the saber's bolt: it follows that hop's `UBQS_LightningBeam` every tic (angle, pitch, length up to the saber's 1024 range), each drawing held 2 tics and played forth and back. Gone with the beam when the cast ends. |
 
 ## Switches
 
-Options > Radiant Silvergun Options > **RSQ FX Lab: Guns**. All on, but the saber extras.
+Options > Radiant Silvergun Options > **RSQ FX Lab: Guns**. All on, but the saber extras and Force Lightning (new look).
 
 | Cvar | Default | |
 |---|---|---|
@@ -33,6 +34,7 @@ Options > Radiant Silvergun Options > **RSQ FX Lab: Guns**. All on, but the sabe
 | `rsqfxg_slowmo` | on | slow-mo trails |
 | `rsqfxg_muzzle` | on | muzzle stars |
 | `rsqfxg_saber` | **off** | saber extras: their own switch, not under the master |
+| `rsqfxg_flightning` | **off** | Force Lightning (new look): its own switch, not under the master or the saber extras |
 
 ## Cost
 
@@ -46,7 +48,10 @@ that fired is known: the one whose gun lost ammo.
 
 Pixel art per `lab/fx_lab/STYLE.md`: hard pixels at Doom scale, 6-7 step ramps, hot core and cool rim, smoke that
 erodes, flash first. RS Combat FX frames (Monsters/sprites/combatfx) go through the shared pixelize step
-(`lab/fx_lab/pixelize.py`); the rest is drawn by `tools/gen_art.py`. Sprites are `XG**` (no clash with the series,
+(`lab/fx_lab/pixelize.py`); the rest is drawn by `tools/gen_art.py`. Force Lightning (new look) is the owner's supplied
+animation ("Animated Force Lightning", the Animated Force Lightning Vtube Asset by Jiffy Goat, free on Ko-fi:
+https://ko-fi.com/s/f8fd40a708; `source/force_lightning/`, not shipped) through the same pixelize step, by
+`tools/gen_flightning.py`, which also writes its mesh, `MODELDEF.txt` and its violet arcs, sparks and glow (`XGF*`). Sprites are `XG**` (no clash with the series,
 BD22, BD22 VR Reloaded or doom2.wad). Contact sheet: `tools/gen_sheet.py`. Credits: `CREDITS.txt`.
 
 ## What stock could not do, and how it is done instead

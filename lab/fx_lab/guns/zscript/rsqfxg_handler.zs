@@ -20,6 +20,11 @@
 //                   sound, its UBQS_ClashFlash star) get an extra spark shower and white-hot star; Force Lightning
 //                   (its UBQS_LightningBeam) extra crackle. The saber's own actors are read, never changed or hidden.
 //   MUZZLE STAR     every shot, a pixel star at the muzzle in the gun family's color.
+//   FORCE LIGHTNING (NEW LOOK) OFF BY DEFAULT, rsqfxg_flightning, its own switch (not under the master, not the saber
+//                   extras): the owner's Force Lightning animation, pixelized, as a spray of forking violet bolts laid
+//                   from the casting hand along each of RSQ Saber's UBQS_LightningBeam hops (RSQFXG_FLSpray, a 3-plane
+//                   mesh: rsqfxg_flightning.zs), arcs crawling over the struck body, sparks where it lands and a glow
+//                   at the fingers. Drawn on top of the saber's own lightning, which is never changed or hidden.
 // Switches: rsqfxg_on (master of the guns' effects), rsqfxg_overheat, rsqfxg_legend, rsqfxg_slowmo, rsqfxg_muzzle,
 // rsqfxg_gold (all on); rsqfxg_saber (off, its own). Shots are read one tic late (the tic's hitscans and new missiles are queued and resolved at the next
 // WorldTick), so the hand that fired is known: the one whose gun lost ammo.
@@ -46,6 +51,8 @@ class RSQFXG_Handler : EventHandler
 	Array<double> trLx, trLy, trLz, trAcc, trRip;
 	// RSQ Saber
 	Array<Actor> pings, sfxNew, beams;
+	Array<RSQFXG_FLSpray> flSpray;   // Force Lightning (new look): one spray per live bolt hop (rsqfxg_flightning.zs)
+	Array<Actor> flTarget;           // the body each spray lands on, looked up every few tics
 	int clashTic;
 	double clashX, clashY, clashZ;
 
@@ -67,6 +74,7 @@ class RSQFXG_Handler : EventHandler
 	transient double w;
 	transient Array<int> sStar, sDash, sGlow;
 	transient int sSpark, sArc, sBurst, sSmoke, sWisp, sRing, sHaze, sClashStar, sTNT;
+	transient int sFArc, sFBurst, sFSpark, sFGlow;
 	transient Array<int> allowKeys, allowAt, allowN, otherSpr, otherAt, otherN;   // per table row, built on first use
 	transient Array<Name> tCls;
 
@@ -97,6 +105,10 @@ class RSQFXG_Handler : EventHandler
 		sHaze = Actor.GetSpriteIndex('XGHZ');
 		sClashStar = Actor.GetSpriteIndex('UXST');   // RSQ Saber's clash flash (UBQS_ClashFlash); -1 without the saber
 		sTNT = Actor.GetSpriteIndex('TNT1');
+		sFArc = Actor.GetSpriteIndex('XGFA');
+		sFBurst = Actor.GetSpriteIndex('XGFB');
+		sFSpark = Actor.GetSpriteIndex('XGFS');
+		sFGlow = Actor.GetSpriteIndex('XGFH');
 		tCls.Clear();
 		allowAt.Clear(); allowN.Clear(); otherAt.Clear(); otherN.Clear(); allowKeys.Clear(); otherSpr.Clear();
 		for (int i = 0; i < RSQFXG_Table.Cls.Size(); i++)
@@ -216,11 +228,12 @@ class RSQFXG_Handler : EventHandler
 			}
 			return;
 		}
-		if (!rsqfxg_saber) return;
+		if (!rsqfxg_saber && !rsqfxg_flightning) return;
 		Name cn = t.GetClassName();
+		if (cn == 'UBQS_LightningBeam') { if (beams.Size() < 16) beams.Push(t); return; }
+		if (!rsqfxg_saber) return;
 		if (cn == 'UBQS_Ping') { if (pings.Size() < 32) pings.Push(t); }
 		else if (cn == 'UBQS_FX') { if (sfxNew.Size() < 96) sfxNew.Push(t); }
-		else if (cn == 'UBQS_LightningBeam') { if (beams.Size() < 16) beams.Push(t); }
 	}
 
 	override void WorldHitscanFired(WorldEvent e)
@@ -235,9 +248,9 @@ class RSQFXG_Handler : EventHandler
 	{
 		// the saber layer has its own switch, apart from the master (owner 2026-12-14 15:02: an extra on top of the
 		// saber's own clash and Force effects, which stay exactly as they are; off unless asked for)
-		if (!rsqfxg_on && !rsqfxg_saber)
+		if (!rsqfxg_on && !rsqfxg_saber && !rsqfxg_flightning)
 		{
-			if (live.Size() || modded.Size()) Shutdown();
+			if (live.Size() || modded.Size() || flSpray.Size()) Shutdown();
 			return;
 		}
 		Init();
@@ -256,6 +269,7 @@ class RSQFXG_Handler : EventHandler
 		}
 		else if (modded.Size() || trMis.Size() || hsBy.Size() || misNew.Size()) GunsOff();
 		Saber();
+		FLightning();
 	}
 
 	// the guns' side off (the master): skins back, shots and trails forgotten; effects already out play out
@@ -277,6 +291,7 @@ class RSQFXG_Handler : EventHandler
 		modded.Clear();
 		for (int i = 0; i < applied.Size(); i++) applied[i] = 0;
 		hsBy.Clear(); misNew.Clear(); trMis.Clear(); pings.Clear(); sfxNew.Clear(); beams.Clear();
+		FLOff();
 		hsAx.Clear(); hsAy.Clear(); hsAz.Clear(); hsBx.Clear(); hsBy2.Clear(); hsBz.Clear(); misX.Clear(); misY.Clear(); misZ.Clear();
 		trCol.Clear(); trRar.Clear(); trLx.Clear(); trLy.Clear(); trLz.Clear(); trAcc.Clear(); trRip.Clear();
 	}
@@ -620,7 +635,8 @@ class RSQFXG_Handler : EventHandler
 	{
 		if (!rsqfxg_saber)
 		{
-			pings.Clear(); sfxNew.Clear(); beams.Clear();
+			pings.Clear(); sfxNew.Clear();
+			if (!rsqfxg_flightning) beams.Clear();
 			return;
 		}
 		// clashes and blocked shots: the saber's sound emitter, playing a clash

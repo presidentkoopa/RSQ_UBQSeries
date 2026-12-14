@@ -4,3 +4,4 @@ version "4.10"
 #include "zscript/rsqfxg_table.zs"     // GENERATED (tools/gen_skins.py): the guns' skins and the frames that draw them
 #include "zscript/rsqfxg_fx.zs"        // the effect actor and the world's clock
 #include "zscript/rsqfxg_handler.zs"   // everything else
+#include "zscript/rsqfxg_flightning.zs" // Force Lightning (new look): the spray and its handler half

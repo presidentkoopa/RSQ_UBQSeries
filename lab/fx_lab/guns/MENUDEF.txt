@@ -27,6 +27,8 @@ OptionMenu "RSQFXG_Options"
 	StaticText "RSQ Saber Extras (off by default)", 1
 	// tip: Extra sparks and a white star on top of the saber's own clash effects (which stay as they are); extra arcs on Force Lightning.
 	Option "Extra Saber Sparks", "rsqfxg_saber", "OnOff"
+	// tip: A spray of forking violet bolts from your fingers to the target, crawling over it; adds to the saber's own lightning, which stays as it is.
+	Option "Force Lightning (new look)", "rsqfxg_flightning", "OnOff"
 	StaticText " "
 	StaticText "Engine (restart the game to apply)", 1
 	// tip: The engine's own switch for every material shader (Overheat and Gold use one).

@@ -80,6 +80,10 @@ class RSQFXG_Sprites : Actor
 		XGK2 ABCDEFGH 0;
 		XGRW ABCDEF 0;
 		XGHZ ABCDEF 0;
+		XGFA ABCDEF 0;
+		XGFB ABCDEFGH 0;
+		XGFS ABCDEFG 0;
+		XGFH ABCD 0;
 		Stop;
 	}
 }

@@ -2,7 +2,7 @@
 """Build pk3/RSQ_FXLab_Guns.pk3 from this folder (RSQ FX Lab: Guns, experimental).
 
   python3 lab/fx_lab/guns/build.py [--gen] [out.pk3]
-    --gen   first redraw the art (tools/gen_art.py) and the skins, GLDEFS and gun table (tools/gen_skins.py, which reads
+    --gen   first redraw the art (tools/gen_art.py, tools/gen_flightning.py) and the skins, GLDEFS and gun table (tools/gen_skins.py, which reads
             BD22 VR Reloaded's built pk3)
 Everything in the pk3 is a file of this folder, as it is; nothing is written to the repo but the pk3.
 """
@@ -12,13 +12,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 args = [a for a in sys.argv[1:] if a != '--gen']
 OUT = args[0] if args else os.path.join(REPO, 'pk3', 'RSQ_FXLab_Guns.pk3')
-TOP = ['zscript.txt', 'CVARINFO.txt', 'MAPINFO.txt', 'MENUDEF.txt', 'GLDEFS.txt', 'README.md', 'CREDITS.txt']
+TOP = ['zscript.txt', 'CVARINFO.txt', 'MAPINFO.txt', 'MENUDEF.txt', 'GLDEFS.txt', 'README.md', 'CREDITS.txt', 'MODELDEF.txt']
 DIRS = ['zscript', 'sprites', 'models', 'shaders']
 
 
 def main():
     if '--gen' in sys.argv:
-        for t in ('gen_art.py', 'gen_skins.py'):
+        for t in ('gen_art.py', 'gen_skins.py', 'gen_flightning.py'):
             subprocess.check_call([sys.executable, '-I', os.path.join(HERE, 'tools', t)])
     tmp = OUT + '.tmp'
     n = 0

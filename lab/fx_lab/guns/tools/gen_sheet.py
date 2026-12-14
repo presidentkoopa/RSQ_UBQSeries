@@ -11,15 +11,18 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/mnt/user-data/outputs/firemock/fxl
 SPR = os.path.join(GUNS, 'sprites', 'rsqfxg')
 LABEL = {'XGS': 'muzzle star', 'XGT': 'tracer dash', 'XGE': 'legendary trail', 'XGPS': 'saber sparks',
          'XGLA': 'force arc', 'XGLB': 'force crackle', 'XGK1': 'slow-mo smoke', 'XGK2': 'barrel wisp',
-         'XGRW': 'air ripple', 'XGHZ': 'heat haze'}
+         'XGRW': 'air ripple', 'XGHZ': 'heat haze', 'XGFA': 'force arc (new look)',
+         'XGFB': 'force crackle (new look)', 'XGFS': 'force sparks (new look)', 'XGFH': 'force finger glow (new look)'}
 Z = 4
 
 
 def main():
     groups = {}
     for f in sorted(glob.glob(os.path.join(SPR, 'XG*.png'))):
+        if os.path.basename(f).startswith('XGFL'):
+            continue   # the Force Lightning spray's placeholders (its drawings are skins: tools/gen_flightning.py)
         groups.setdefault(os.path.basename(f)[:4], []).append(f)
-    order = sorted(groups, key=lambda g: ('XGS', 'XGT', 'XGE', 'XGK', 'XGR', 'XGH', 'XGP', 'XGL').index(g[:3]))
+    order = sorted(groups, key=lambda g: ('XGS', 'XGT', 'XGE', 'XGK', 'XGR', 'XGH', 'XGP', 'XGL', 'XGF').index(g[:3]))
     rows = []
     for g in order:
         ims = []

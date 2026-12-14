@@ -8,3 +8,5 @@ server bool rsqfxg_saber = false;     // OFF, its own switch (not under the mast
                                       // and extra Force Lightning arcs, on top of the saber's own (never replacing them)
 server bool rsqfxg_muzzle = true;     // a pixel star at the muzzle on every shot
 server bool rsqfxg_gold = true;       // legendary guns wear gold
+server bool rsqfxg_flightning = false; // OFF, its own switch (not under the master): Force Lightning's new look, a spray of
+                                      // forking violet bolts drawn on top of RSQ Saber's own lightning (never replacing it)
