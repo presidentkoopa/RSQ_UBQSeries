@@ -57,7 +57,7 @@ def ctex(colour): return "RQCL%02d" % TIER[colour][0]
 
 rects, things, used = [], [], set()
 
-def R(x0, y0, x1, y1, floor=0, ceil=CEIL, ftex="0HEXAA01", ctex_="OBKMTD01", light=LIGHT, tag=0, wall=WALL,
+def R(x0, y0, x1, y1, floor=0, ceil=CEIL, ftex="0HEXAA01", ctex_="0CONCD01", light=LIGHT, tag=0, wall=WALL,
       side=None, **k):
     """a sector. wall: its one-sided walls. side: what its step faces show from outside (default: wall)"""
     d = dict(x0=x0, y0=y0, x1=x1, y1=y1, floor=floor, ceil=ceil, ftex=ftex, ctex=ctex_, light=light, tag=tag, wall=wall,
@@ -71,24 +71,25 @@ def T(x, y, tid=0, ttype=MAPSPOT, angle=270, z=0, args=None):
     things.append(dict(x=x, y=y, type=ttype, tid=tid, angle=angle, z=z, args=args))
 
 POINTLIGHT = 9800   # GZDoom's dynamic point light: arg0..2 the colour, arg3 its radius
-TECHLAMP = 85       # Doom's tall tech lamp
+TECHLAMP = 86       # Doom's short tech lamp: under Brutal Doom 22 with its voxel pack a voxel (TechLamp21 / TLP2; owner 16:55)
 def light(x, y, z, rgb, radius):
     T(x, y, ttype=POINTLIGHT, z=z, args=((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, radius))
 
 # THE DRESSING (owner 2026-12-14 16:02: "clinical, otex, but some detail, some dynamic lights - this tiny map can afford
 # it"): every room the same small kit, in its own colour
-#   two light coffers down the middle of the ceiling (OTEX's tube panel 0LGHTD01, 16 up), each with a white point light
+#   two light panels down the middle of the ceiling (OTEX's white diffuser 0LGHTI01, 8 up), each with a white point light;
+#   the ceiling a plain light concrete (0CONCD01; owner 16:55 "questionable texture work": it was a dark speckled metal)
 #   light ribs on the side walls (an 8 deep column faced with OTEX's light strip OLGHTB01), each with a small light in
 #   the room's colour
 #   a green EXIT sign hung over the exit (OEXITB02, a 16 tall drop of the ceiling in front of the door)
-#   Doom's tall tech lamps in the two corners you come in by
+#   Doom's short tech lamps in the two corners you come in by (voxels with BD22's voxel pack)
 def dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out):
     y1 = y0 + length
     rgb = TIER[colour][1]
     soft = lean(colour, 0.35)
     for a, b in ((0.18, 0.42), (0.58, 0.82)):
         ya, yb = int(y0 + length * a), int(y0 + length * b)
-        R(-48, ya, 48, yb, floor=zb, ceil=zb + ceil + 16, ftex=floor, ctex_="0LGHTD01", tag=100 + k, light=min(255, LIGHT + 24))
+        R(-48, ya, 48, yb, floor=zb, ceil=zb + ceil + 8, ftex=floor, ctex_="0LGHTI01", tag=100 + k, light=min(255, LIGHT + 24))
         light(0, (ya + yb) // 2, zb + ceil - 8, soft, 224)
     for xs, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
         for ry in (y0 + 72, y1 - 72):

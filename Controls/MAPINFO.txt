@@ -7,9 +7,17 @@ GameInfo
 }
 
 // THE TUTORIAL (2026-12-14): maps/RSQCLASS.wad, written by tools/classroom/gen_classroom.py; zscript/rsqct/classes.zs.
-// In no episode: reached from How To Play's TUTORIAL tab, the Tutorial row of Options > Radiant Silvergun Options, the
-// console (map RSQCLASS) and the first-load question. The old Tutorial (RSQTRAIN) is gone (owner 2026-12-14 08:48).
-map RSQCLASS "Tutorial"
+// Its own episode in New Game (owner 2026-12-14 17:01: "when we start new game and pick difficulty, we need episode
+// selection where we can choose to play this RSQ Arcade Tutorial"), added beside the game's own (no clearepisodes); also
+// reached from How To Play's TUTORIAL tab, the Tutorial row of Options > Radiant Silvergun Options, the console (map
+// RSQCLASS) and the first-load question. The old Tutorial (RSQTRAIN) is gone (owner 2026-12-14 08:48).
+episode RSQCLASS
+{
+	name = "RSQ Arcade Tutorial"
+	key = "r"
+}
+
+map RSQCLASS "RSQ Arcade Tutorial"
 {
 	sky1 = "SKY1"
 	nointermission
