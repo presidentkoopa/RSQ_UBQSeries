@@ -513,7 +513,9 @@ class SSQ_Handler : EventHandler
 			// the synced usercmd, exactly as the rev reads it (shield.zs A_SSQ_Held), against its own last tic, every tic
 			// whatever the state, so no let-go is missed. A press forgets a let-go still waiting for its pose (the series'
 			// "squeezed again meanwhile: forgotten"); a let-go is begun only with the saw in the hand and no menu open.
-			bool off = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;
+			// the off controller's trigger: QZD sends it as alt fire (ltrigger +altattack, the stock and the owner's bind);
+			// BT_OFFHANDATTACK only came with the grip held (owner 15:16: "why am i still needing to use grip to throw")
+			bool off = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
 			bool offUp = !off && mTrigWas[i];
 			mTrigWas[i] = off;
 			if (!mRelease[i]) mRelease[i] = new('SSQ_ThrowRelease');
