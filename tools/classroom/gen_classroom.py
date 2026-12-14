@@ -133,6 +133,14 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
         if dx - DOORW - 8 > x0: strip(x0, yy, dx - DOORW - 8, yy + 2, colour, zb, wall)
         if dx + DOORW + 8 < x1: strip(dx + DOORW + 8, yy, x1, yy + 2, colour, zb, wall)
     dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out)
+    # THE CONTROLLER CHART ON A WALL IN EVERY ROOM (owner 2026-12-14 16:35: "we need this on a wall in every room"): How To
+    # Play's chart (tools/classroom/controls_chart.png, the owner's picture; texture RQCTRL01) let into the west wall, the
+    # middle of the room, between the light ribs; 2 deep like the band, so the band stops either side of it
+    cw = min(288, length - 176)
+    ch = cw * CHART_H // CHART_W
+    ym = y0 + length // 2
+    R(x0 - 2, ym - cw // 2, x0, ym + cw // 2, floor=zb + 30, ceil=zb + 30 + ch, light=255, wall="RQCTRL01", side=wall,
+      wscale=CHART_W / cw)
     # the big board on the wall you face, west of the door (2 units of height a unit of width, as its texture)
     if nb: R(nb[0], y1, nb[1], y1 + 2, floor=zout + 36, ceil=zout + 36 + (nb[1] - nb[0]) // 2, light=255, wall="RQB%02d00" % k, side=wall,
              wscale=1024.0 / (nb[1] - nb[0]), lid=900 + k)
@@ -387,6 +395,13 @@ def fits(k, name, info, steps):
     yy = 112 + rows(info, 944) * (TH + 6) + 14
     for ln in steps: yy += rows(ln, 884) * (TH + 6) + 12
     LAST[0] = yy
+CHART_W, CHART_H = 794, 327
+def write_chart():
+    d = os.path.join(CTL, "textures", "class"); os.makedirs(d, exist_ok=True)
+    im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "controls_chart.png")).convert("RGB")
+    assert im.size == (CHART_W, CHART_H), im.size
+    im.save(os.path.join(d, "RQCTRL01.png"))
+
 def write_boards():
     d = os.path.join(CTL, "textures", "class"); os.makedirs(d, exist_ok=True)
     for f in glob.glob(os.path.join(d, "RQKB*.png")) + glob.glob(os.path.join(d, "RQB*.png")): os.remove(f)
@@ -534,6 +549,7 @@ def copy_textures():
 def main():
     build()
     write_boards()
+    write_chart()
     import json
     json.dump({str(k): v for k, v in ROOMY.items()}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rooms.json"), "w"))
     missing = copy_textures()
