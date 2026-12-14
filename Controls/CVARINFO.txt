@@ -10,3 +10,14 @@ nosave string rsqct_own_controls = "";
 // 0 the player's own, -1 not known (set by an older build). rsqct_own_controls is saved only from a set known to be his,
 // so a new layout never saves the old RSQoopaControls over his own buttons (OptionMenuItemRSQCTStdControls.MaySave).
 nosave int rsqct_on_ours = -1;
+// RSQ Controls, the Training Room (2026-12-12, zscript/rsqct/training.zs): 1 prints what the booths see and do to the
+// console ("RSQCT TRAIN t<tic> ...": a booth entered, a holster, a draw, a reload, a kill, a pick, PASSED / SKIPPED). For
+// the test rig and for tuning; no menu row.
+server noarchive bool rsqct_training_debug = false;
+// RSQ Controls, the Training Room's first-load question (2026-12-12 phase 2, zscript/rsqct/trainask.zs): 1 once it has
+// been asked (PLAY THE TRAINING? yes or no); it is never asked again.
+user int rsqct_train_asked = 0;
+// RSQ Controls, the Training Room's high scores (2026-12-12 phase 2, zscript/rsqct/training.zs LoadBest / SaveBest): each
+// booth's best score, 1 to 10, then the best total, space-separated ("" none yet). nosave: kept in the engine's ini, never
+// in a savegame (a load never takes a best away).
+nosave string rsqct_train_best = "";

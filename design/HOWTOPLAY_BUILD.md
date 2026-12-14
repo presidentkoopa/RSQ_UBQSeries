@@ -25,18 +25,34 @@ in a headset. Look at the pictures in `design/howtoplay_preview/` (`tools/howtop
   RSQ Controls loads without Score, so it cannot call Score's code. Its six families are the tab's sections (a second
   strip under the tabs, in the family colours), the entries its rows, Bonus and Needs its detail. A change to the
   Glossary makes `--check` fail until the page is regenerated. Score's own "Glossary" row still opens the Glossary.
-- **The CONTROLS tab comes first** (owner 11:33): RSQoopaControls as the front README's table picture
-  (`design/readme_art/screens/keys_buttons.png`) draws it. Two panels, LEFT CONTROLLER over RIGHT CONTROLLER, columns
-  BUTTON / PRESS / DOUBLE PRESS / RIGHT GRIP + PRESS, a dash where nothing is (never "FREE", owner 11:33), and under
-  them "OPTIONS > RADIANT SILVERGUN OPTIONS > USE RSQOOPACONTROLS SETS THESE." and the natural crouch line. The rows
-  are generated from the ini in the picture's own words: WORD, LEFT and RIGHT are read from
-  `design/readme_art/make_controls_table.py` with `ast` (never run, never edited), so the picture and the game say the
-  same thing; the generator stops on a command without words, an ini line on neither panel, or "FREE". Left-handed
-  (`vr_control_scheme` 10 or more) QuestZDoom swaps the hands (questzdoom `QzDoom_OpenXR.cpp:397-416` hands
-  `HandleInput_Default` the left controller as the dominant one, with X / Y as its buttons; the dominant grip is the
-  modifier, `VrInputDefault.cpp:51-55`), so the LEFT CONTROLLER panel then shows the main hand's rows, X / Y stand where
-  A / B stood and the last column reads LEFT GRIP + PRESS. Fits the 640 x 400 page at the list's font size 1.0 (the
-  preview: `howtoplay_controls_tab.png`, `howtoplay_controls_tab_lefthanded.png`).
+- **The CONTROLS tab comes first** (owner 11:33; redrawn 2026-12-13, owner: "we have access to quest control
+  diagrams"; 2026-12-14: Meta's own pictures in place of our drawing): the left and right Touch controllers as Meta
+  draws them, the same pictures as the front README's `keys_controllers.png` (`design/readme_art/touch_official.py`:
+  the source art in `design/readme_art/touch/` with Meta's image terms, `ATTRIBUTION_META.txt`, and where each part is;
+  the generator scales them, never redrawn or mirrored, to `Controls/graphics/RSQCTTL.png` and `RSQCTTR.png`). Meta is
+  credited in the README's credits only, nothing in the game. Each button's words stand
+  beside its controller with a gold line to the button, in the game's font (sharp in the headset), one view at a time:
+  PRESS, RIGHT GRIP + PRESS, DOUBLE PRESS (Up / Down or the strip); a button with nothing in a view is left out, the
+  modifier grip says HOLD IT FOR THESE in the grip view. Under them "OPTIONS > RADIANT SILVERGUN OPTIONS > CONTROLS
+  SETS THESE." and the natural crouch line. The words are generated from the ini in the picture's own words: WORD,
+  LEFT and RIGHT are read from `design/readme_art/make_controls_table.py` with `ast` (never run, never edited), grouped
+  per button by `pad_calls` (the stick's rows one part: "UP: JUMP", LEFT and RIGHT joined when they say the same), so
+  the picture and the game say the same thing; the generator stops on a command without words, an ini line on neither
+  panel, or "FREE". Left-handed (`vr_control_scheme` 10 or more) QuestZDoom swaps the hands (questzdoom
+  `QzDoom_OpenXR.cpp:397-416` hands `HandleInput_Default` the left controller as the dominant one, with X / Y as its
+  buttons; the dominant grip is the modifier, `VrInputDefault.cpp:51-55`), so the left controller then carries the main
+  hand's words, X / Y stand where A / B stood and the view reads LEFT GRIP + PRESS; the letters on the buttons are the
+  controllers' own and never move (the preview: `f1_controls_press.png`, `f1_controls_grip.png`,
+  `f1_controls_double.png`, `f1_controls_press_lefthanded.png`).
+- **The Body tab's MOVES** (2026-12-13, its first stop): crouch, jump, kick, dive, each drawn live with the loaded
+  game's own player sprite (PLAYA1 squashed for the crouch as the engine squashes a crouching player, raised over its
+  shadow for the jump, the side view PLAY rotation 3 for the kick and, tipped with fading copies, the dive), the button
+  named by handedness ("R STICK UP"). From `design/controls/F1_CORE.md`'s Move table; the generator finds each move's
+  button by the picture's word. A MOVES chip on the places' figure goes back to it (preview `f1_body_moves_jump.png`).
+- **The HANDS and ARCADE moves' detail** (2026-12-13): the section in Visual Rewards' word font (RSQVRBF1, the game's
+  own without it), the move in big letters, WHERE on the body, and the section's picture: the loaded game's sprites by
+  name (F1_CORE.md's Section table: a pistol and a shotgun for HOLSTERS, a barrel for GRAB, five imps in RSQ Monsters'
+  own ladder translations for MONSTERS, the Cyberdemon for BOSS...), never copied into the pk3.
 - **The Body tab** comes second (after CONTROLS) whenever a loaded mod has a row done at a place on the body. A flat figure (boxes, no 3D
   model) with ten places: mouth, each shoulder, chest, belt, each hip, off hand, main hand, both hands. Left / Right walk
   the places; a click on a place picks it. On the right: the place's moves from every loaded mod (name in the mod's

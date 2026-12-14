@@ -74,6 +74,203 @@ MODS = [
 # engine's own colours when Score is not loaded
 GROUP_COLOUR = {0: "RSScore_Efficiency", 1: "RSScore_Daring", 2: "RSScore_Melee", 3: "RSScore_Style"}
 
+# ---------------------------------------------------------------------------------------------------- F1, CORE ONLY
+# (owner 2026-12-12 15:32: "Ensure our f1 menu isn't full of bullshit. Right? Core shit only.") The page's move tabs are
+# HANDS and ARCADE, read from design/controls/F1_CORE.md (Tab | Mod | Section | Do | Where | Show); each row carries its
+# mod's probe class, so it shows only when that mod is loaded. The READMEs' How to play tables stay the manual: they are
+# still read (the wiring and leftovers checks), no longer shown. Do: six words at most.
+CORE = os.path.join(HUB, "design", "controls", "F1_CORE.md")
+CORE_TABS = [("HANDS", "IN YOUR HANDS", "RSScore_Daring"), ("ARCADE", "THE ARCADE", "RSScore_Gold")]
+CORE_PLACES = {"MOUTH", "LSH", "RSH", "CHEST", "BELT", "LHIP", "RHIP", "MAIN", "OFF", "BOTH", "MSH", "OSH", "MHIP", "OHIP"}
+CORE_DEMOS = {"holster", "draw", "offdraw", "nade", "cig", "mouth", "recenter", "saber", "offsaber", "whip", "flare",
+              "keyring", "watch", "pulse", "shield"}
+
+
+def core_builds(problems):
+    probes = {m[0]: probe_of(m) for m in MODS}
+    rows = {t: [] for t, _, _ in CORE_TABS}
+    report = {t: [] for t, _, _ in CORE_TABS}
+    table = ""
+    for line in read(os.path.relpath(CORE, HUB)).splitlines():
+        if line.startswith("| Tab ") or line.startswith("| Move ") or line.startswith("| Section "):
+            table = line.split("|")[1].strip()
+            continue
+        if table != "Tab" or not line.startswith("|") or line.startswith("|---"):
+            continue
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) != 6:
+            problems.append("F1_CORE.md: not six cells: %s" % line)
+            continue
+        tab, mod, sec, do, where, show = c
+        if tab not in rows:
+            problems.append("F1_CORE.md: tab %r is not HANDS or ARCADE" % tab)
+            continue
+        if mod not in probes:
+            problems.append("F1_CORE.md: %r is not a series folder" % mod)
+            continue
+        if len(do.split()) > 6 or do != do.upper() or clean(do) != do:
+            problems.append("F1_CORE.md: %r: six words at most, upper case, plain ASCII" % do)
+        bad = [p for p in where.split() if p not in CORE_PLACES]
+        if bad or (show and show not in CORE_DEMOS):
+            problems.append("F1_CORE.md: %r: unknown place %s / move %r" % (do, bad, show))
+        rows[tab].append("|".join([clean(sec), "", clean(do), "", where, show, "", "", probes[mod]]))
+        report[tab].append((do, where.split(), show, mod))
+    return [dict(mod=("Core" + t.title(), "", "", "", "", "", "", 0, 3), name=name, tab=t, rows=rows[t], report=report[t],
+                 left_out=[], probe="", colour=col) for t, name, col in CORE_TABS]
+
+
+def core_table(name, ncells, problems):
+    """the rows of F1_CORE.md's table whose first head is `name` (Move, Section): lists of ncells stripped cells"""
+    out, table = [], ""
+    for line in read(os.path.relpath(CORE, HUB)).splitlines():
+        if line.startswith("| Tab ") or line.startswith("| Move ") or line.startswith("| Section "):
+            table = line.split("|")[1].strip()
+            continue
+        if table != name or not line.startswith("|") or line.startswith("|---"):
+            continue
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) != ncells:
+            problems.append("F1_CORE.md: not %d cells: %s" % (ncells, line))
+            continue
+        out.append(c)
+    return out
+
+
+# THE BODY TAB'S MOVES (2026-12-13, owner: "we have in-engine art like the player sprite"): F1_CORE.md's Move table. Each
+# row: MOVE|DO|POSE|HAND|BUTTON|VIEW|PROBE; HAND OFF or MAIN and BUTTON a CONTROLS panel's button, found by the Word;
+# VIEW 0 press, 1 grip + press, 2 double press (the page names the button by handedness); no Word: no button, VIEW -1.
+BODY_POSES = {"crouch", "jump", "kick", "dive"}
+
+
+def body_moves(problems):
+    probes = {m[0]: probe_of(m) for m in MODS}
+    off, main = controls_panels()
+    out = []
+    for move, mod, do, pose, wd in core_table("Move", 5, problems):
+        if mod and mod not in probes:
+            problems.append("F1_CORE.md: move %r: %r is not a series folder" % (move, mod))
+            continue
+        if len(do.split()) > 6 or do != do.upper() or clean(do) != do or len(move.split()) > 2 or clean(move) != move:
+            problems.append("F1_CORE.md: move %r / %r: six words at most, upper case, plain ASCII" % (move, do))
+        if pose not in BODY_POSES:
+            problems.append("F1_CORE.md: move %r: pose %r is not one of %s" % (move, pose, sorted(BODY_POSES)))
+        hand, button, view = "", "", -1
+        if wd:
+            for hn, rows in (("OFF", off), ("MAIN", main)):
+                for r in rows:
+                    f = r.split("|")
+                    for v, col in ((0, 1), (1, 3), (2, 2)):
+                        if f[col] == clean(wd) and view < 0:
+                            hand, button, view = hn, f[0], v
+            if view < 0:
+                problems.append("F1_CORE.md: move %r: no RSQoopaControls button says %r" % (move, wd))
+        out.append("|".join([move, do, pose, hand, button, str(view), probes[mod] if mod else ""]))
+    if not out:
+        problems.append("F1_CORE.md: no Move rows (the page needs one at least)")
+    return out
+
+
+# THE PICTURES BESIDE THE MOVES (2026-12-13): F1_CORE.md's Section table, as SECTION|ART|TINTS|WORDS
+SPRITE_NAME = re.compile(r"[A-Z0-9]{4}[A-Z\[\]\\][0-9]([A-Z\[\]\\][0-9])?\Z")
+
+
+def section_art(problems):
+    secs = {r.split("|")[0] for b in core_builds([]) for r in b["rows"]}
+    out = []
+    for sec, art, tint, words in core_table("Section", 4, problems):
+        pics, tints, wds = art.split(), tint.split(), words.split()
+        if len(wds) != len(pics) or any(clean(w) != w or len(w) > 10 for w in wds):
+            problems.append("F1_CORE.md: section %r: one word (upper case, 10 letters at most) or - per picture" % sec)
+        if sec not in secs:
+            problems.append("F1_CORE.md: section art for %r: no HANDS or ARCADE section of that name" % sec)
+        if len(pics) != len(tints) or not pics:
+            problems.append("F1_CORE.md: section %r: %d pictures, %d tints" % (sec, len(pics), len(tints)))
+        for p in pics:
+            for n in p.split("/"):
+                if not SPRITE_NAME.match(n):
+                    problems.append("F1_CORE.md: section %r: %r is not a sprite name" % (sec, n))
+        for n in tints:
+            if n != "-" and not CVAR_NAME.match(n):
+                problems.append("F1_CORE.md: section %r: %r is not a translation name" % (sec, n))
+        out.append("|".join([sec, art, tint, words]))
+    if not out:
+        problems.append("F1_CORE.md: no Section rows (the page needs one at least)")
+    return out
+
+
+# THE CONTROLLER PICTURES (2026-12-13, owner: "we have access to quest control diagrams"; 2026-12-14 the owner: Meta's
+# own Touch controller images in place of our drawing): design/readme_art/touch_official.py's two pictures, the left and
+# the right controller as Meta draws them, scaled to PAD_LUMP_W wide (alpha kept, never redrawn or mirrored) as the
+# graphics Controls/graphics/RSQCTTL.png and RSQCTTR.png. The page draws each beside its words and writes the buttons'
+# words in the game's own font, so they stay sharp in the headset and come from the same ini (CTL_CALL). Where each part
+# is: touch_official.POINTS, measured on the source pictures, scaled here to the lumps' pixels. Needs Pillow for the
+# pictures; without it they are neither written nor checked (their anchors still are).
+# Meta's image terms: design/readme_art/touch/ATTRIBUTION_META.txt, credited in the README's credits only.
+PAD_PNGS = {"L": os.path.join("Controls", "graphics", "RSQCTTL.png"), "R": os.path.join("Controls", "graphics", "RSQCTTR.png")}
+PAD_PNG = PAD_PNGS["L"]                             # the wiring check's message names one
+PAD_LUMP_W = 512                                    # 2/3 of the source: sharp at the page's size in a headset
+PAD_PARTS = ("trig", "up", "lo", "stick", "grip")   # CTL_CALL's part numbers, in this order; PAD_?X / PAD_?Y: these
+
+
+def pad_art():
+    """({side: the picture as a PIL image} or None without Pillow; (w, h); {side: {part: (x, y)} in its pixels})"""
+    sys.path.insert(0, os.path.join(HUB, "design", "readme_art"))
+    import touch_official as to
+    sw, sh = to.SIZE
+    W, H = PAD_LUMP_W, int(round(sh * PAD_LUMP_W / float(sw)))
+    k = W / float(sw)
+    anchors = {s: {p: (int(round(to.POINTS[s][p][0] * k)), int(round(to.POINTS[s][p][1] * k))) for p in PAD_PARTS}
+               for s in "LR"}
+    try:
+        import PIL  # noqa: F401
+    except ImportError:
+        return None, (W, H), anchors
+    imgs = {}
+    for s in "LR":
+        if to.load(s).size != (sw, sh):
+            sys.exit("%s is not %dx%d (touch_official.SIZE; its POINTS are measured on it)" % (to.SRC[s], sw, sh))
+        imgs[s] = to.scaled(s, W, H)
+    return imgs, (W, H), anchors
+
+
+def pad_calls():
+    """the words on the picture: HAND|VIEW|PART|NAME|line~line, per hand and view the parts top to bottom. A part's
+    lines are its panel rows' words in that view (a "-" left out); the stick's rows are one part, each line named by
+    the rest of its button ("UP: JUMP"), LEFT and RIGHT on one line when they say the same."""
+    off, main = controls_panels()
+    img, size, anc = pad_art()
+    anc = anc["L"]   # top to bottom: both pictures' parts stand in the same order
+
+    def part(b):
+        if b.startswith("STICK"):
+            return "stick"
+        return {"TRIGGER": "trig", "GRIP": "grip", "Y": "up", "B": "up", "X": "lo", "A": "lo"}[b]
+    out = []
+    for hand, rows in (("OFF", off), ("MAIN", main)):
+        for view, col in ((0, 1), (1, 3), (2, 2)):
+            groups = {}
+            for r in rows:
+                f = r.split("|")
+                if f[col] == "-":
+                    # the grip + press view: the grip that is the modifier says so (its press is the picture's MODIFIER)
+                    if view == 1 and f[1] == "MODIFIER":
+                        groups.setdefault(part(f[0]), []).append(["", "HOLD IT FOR THESE"])
+                    continue
+                p = part(f[0])
+                groups.setdefault(p, []).append([f[0][5:].strip() if p == "stick" else "", f[col]])
+            for p in sorted(groups, key=lambda k: anc[k][1]):
+                lines = groups[p]
+                for a in lines:
+                    for b in lines:
+                        if a[0] == "LEFT" and b[0] == "RIGHT" and a[1] == b[1]:
+                            a[0], b[0] = "LEFT/RIGHT", None
+                words = [(s + ": " if s else "") + v for s, v in lines if s is not None]
+                name = {"trig": "TRIGGER", "grip": "GRIP", "stick": "STICK"}.get(p) or \
+                    [r.split("|")[0] for r in rows if part(r.split("|")[0]) == p][0]
+                out.append("|".join([hand, str(view), str(PAD_PARTS.index(p)), name, "~".join(words)]))
+    return out
+
+
 # ---------------------------------------------------------------------------------------------------- SHOW ME
 # A row of the Tactical Rig done at a place on the body gets a "Show Me" row: the Rig plays its ghost hand doing it
 # (RSQTR_RigService "ghost.demo", ghost.zs). (mod, start of "Do this", demo name). --check fails if a key matches no row.
@@ -554,19 +751,20 @@ def data_file(builds):
     off, main = controls_panels()
     label = menu_label()
     L = []
-    L.append("// GENERATED by tools/howtoplay/gen_howtoplay.py from every series mod's README.md, Score's glossary_data.zs,")
+    L.append("// GENERATED by tools/howtoplay/gen_howtoplay.py from design/controls/F1_CORE.md,")
     L.append("// design/controls/rsq_standard_controls.ini and design/readme_art/make_controls_table.py: do not edit, re-run it.")
     L.append("// Every tab of the series' How To Play (howto.zs, design/HOWTOPLAY_BUILD.md), carried by RSQ Controls alone.")
-    L.append("// A row: section|colour|label|value|places|demo|paragraph|label~text~label~text...")
+    L.append("// A row: section|colour|label|value|places|demo|paragraph|label~text~label~text...|probe (the row's mod; shown when loaded)")
+    L.append("// The move tabs are HANDS and ARCADE, from design/controls/F1_CORE.md (F1, core only: owner 2026-12-12).")
     L.append("")
     L.append("class %s_HowToData ui" % CTL_PREFIX)
     L.append("{")
-    L.append("\t// one tab per series mod, in the Options menu's order (tools/rsmenu Rank); a tab shows when its PROBE class exists")
+    L.append("\t// the move tabs (HANDS, ARCADE); a tab shows when any of its rows' probe classes exists (PROBE \"\": no tab-wide probe)")
     L.append("\tconst NMODS = %d;" % len(builds))
     for nm, key in (("PROBE", "probe"), ("TAB", "tab"), ("MODNAME", "name")):
         vals = [b[key] if key == "probe" else clean(b[key]) for b in builds]
         L.append("\tstatic const String %s[] = { %s };" % (nm, ", ".join(zstr(v) for v in vals)))
-    cols = ["RSScore_Gold" if b["mod"][0] == "Score" else GROUP_COLOUR[b["mod"][8]] for b in builds]
+    cols = [b.get("colour") or ("RSScore_Gold" if b["mod"][0] == "Score" else GROUP_COLOUR[b["mod"][8]]) for b in builds]
     L.append("\tstatic const String COLOUR[] = { %s };" % ", ".join(zstr(v) for v in cols))
     L.append("")
     L.append("\t// THE CONTROLS TAB: RSQoopaControls, BUTTON|PRESS|DOUBLE PRESS|RIGHT GRIP + PRESS, the picture's words")
@@ -581,6 +779,30 @@ def data_file(builds):
     L.append("\tconst CTL_NOTE = %s;" % zstr(clean("Options > Radiant Silvergun Options > %s sets these. Switch back to your own there." % label)))
     L.append("\tconst CTL_NOTE2 = %s;" % zstr(clean(crouch_words())))
     L.append("")
+    img, (pw, ph), anc = pad_art()
+    L.append("\t// THE CONTROLLER PICTURES: graphics/RSQCTTL.png and RSQCTTR.png, the left and right Touch controllers as")
+    L.append("\t// Meta draws them (design/readme_art/touch_official.py), their size and where each part is in their pixels")
+    L.append("\t// (trig, up, lo, stick, grip: where a line ends), the left one's (PADL_) and the right one's (PADR_)")
+    L.append("\tconst PAD_W = %d;" % pw)
+    L.append("\tconst PAD_H = %d;" % ph)
+    for s in "LR":
+        L.append("\tstatic const int PAD%s_AX[] = { %s };" % (s, ", ".join(str(anc[s][k][0]) for k in PAD_PARTS)))
+        L.append("\tstatic const int PAD%s_AY[] = { %s };" % (s, ", ".join(str(anc[s][k][1]) for k in PAD_PARTS)))
+    L.append("\t// its words: HAND|VIEW (0 press, 1 grip + press, 2 double press)|PART|NAME|line~line, top to bottom")
+    probs = []
+    for nm, rows, head in (("CTL_CALL", pad_calls(), ""),
+                           ("BODYMOVES", body_moves(probs), "THE BODY TAB'S MOVES (F1_CORE.md Move table): MOVE|DO|POSE|HAND|BUTTON|VIEW|PROBE"),
+                           ("SECART", section_art(probs), "THE PICTURES BESIDE THE MOVES (F1_CORE.md Section table): SECTION|SPRITES (\"A/B\": A, else B)|TINTS|WORDS")):
+        if head:
+            L.append("\t// " + head)
+        L.append("\tstatic const String %s[] =" % nm)
+        L.append("\t{")
+        for i, r in enumerate(rows):
+            L.append("\t\t%s%s" % (zstr(r), "," if i < len(rows) - 1 else ""))
+        L.append("\t};")
+    if probs:
+        sys.exit("\n".join(probs))
+    L.append("")
     L.append("\tstatic void Rows(int m, out Array<String> r)")
     L.append("\t{")
     L.append("\t\tswitch (m)")
@@ -591,8 +813,7 @@ def data_file(builds):
     L.append("\t}")
     for b in builds:
         L.append("")
-        L.append("\t// %s (%s/README.md%s)" % (b["name"], b["mod"][0],
-                 "; its Glossary, Score/zscript/rsscore/glossary_data.zs" if b["mod"][0] == "Score" else ""))
+        L.append("\t// %s (design/controls/F1_CORE.md, tab %s)" % (b["name"], b["tab"]))
         L.append("\tstatic void Rows%s(out Array<String> r)" % b["mod"][0])
         L.append("\t{")
         for r in b["rows"]:
@@ -765,6 +986,9 @@ def controls_wiring():
     for h in ("%s_HowToStart" % p, "%s_FirstRun" % p):
         if '"%s"' % h not in mi:
             bad.append("%s: %s is not in AddEventHandlers" % (CTL_MAPINFO, h))
+    # the controller picture is a graphic lump: the pk3 must carry Controls/graphics/
+    if not re.search(r"'Controls':\s*\('RSQ_Controls\.pk3',\s*'list',\s*\[[^\]]*'graphics'", read("tools/build_all.py")):
+        bad.append("tools/build_all.py: RSQ Controls' list has no 'graphics' (%s, the CONTROLS tab's pictures)" % ", ".join(PAD_PNGS.values()))
     cv = read("Controls/CVARINFO.txt")
     if not re.search(r"\brsqct_layout_asked\b", cv):
         bad.append("Controls/CVARINFO.txt: no rsqct_layout_asked")
@@ -799,14 +1023,9 @@ def main():
         print("no template:", TEMPLATE)
         return 1
     stale, problems, total = [], [], 0
-    builds = [build(m) for m in MODS]
-    # every override still names a row
-    for table, label in ((DEMOS, "DEMOS"), (PLACE_FIX, "PLACE_FIX")):
-        for entry in table:
-            mod, start = entry[0], entry[1]
-            folder = [m for m in MODS if m[0] == mod]
-            if not folder or not any(r[0].startswith(start) for r in how_rows(mod)):
-                problems.append("%s: %s / %r matches no README row" % (label, mod, start))
+    # the mods (their READMEs, probes, leftovers) are still read; the page shows the core rows only
+    mods = [build(m) for m in MODS]
+    builds = core_builds(problems)
     for path, text in targets(builds):
         full = os.path.join(HUB, path)
         old = open(full, encoding="utf-8").read() if os.path.exists(full) else None
@@ -816,9 +1035,34 @@ def main():
                 os.makedirs(os.path.dirname(full), exist_ok=True)
                 with open(full, "w", encoding="utf-8", newline="\n") as f:
                     f.write(text)
+    # the controller pictures (pad_art): compared by their pixels, not their files' bytes (Pillow's PNG writer may differ)
+    imgs, size, anc = pad_art()
+    if imgs is None:
+        print("NOTE: no Pillow (python3 -m pip install pillow): %s neither written nor checked" % ", ".join(PAD_PNGS.values()))
+    else:
+        from PIL import Image
+        for side in "LR":
+            img, rel = imgs[side], PAD_PNGS[side]
+            full = os.path.join(HUB, rel)
+            same = False
+            if os.path.exists(full):
+                had = Image.open(full).convert("RGBA")
+                same = had.size == img.size and had.tobytes() == img.tobytes()
+            if not same:
+                stale.append(rel)
+                if not check:
+                    os.makedirs(os.path.dirname(full), exist_ok=True)
+                    img.save(full, optimize=True)
+        # the drawn controller the page used before 2026-12-14: gone from the pk3
+        gone = os.path.join("Controls", "graphics", "RSQCTPAD.png")
+        if os.path.exists(os.path.join(HUB, gone)):
+            stale.append(gone + " (no longer used)")
+            if not check:
+                os.remove(os.path.join(HUB, gone))
     problems += controls_wiring()
-    for b in builds:
+    for b in mods:
         problems += leftovers(b)
+    for b in builds:
         total += len(b["rows"])
         if report:
             print("== %s (%s): tab %r, %d rows, probe %s" % (b["mod"][0], b["mod"][1], b["tab"], len(b["rows"]), b["probe"]))

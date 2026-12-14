@@ -1,0 +1,3 @@
+version "4.10"
+#include "zs/bot.zs"
+#include "zs/moves.zs"

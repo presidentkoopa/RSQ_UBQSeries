@@ -80,7 +80,7 @@ Doom Arcade stands on other people's mods and ties them into one game: **Brutal 
 <p align="center"><img src="design/readme_art/screens/keys_body.png" alt="Where on your body: mouth, in front of your face, shoulders, chest, the back of either wrist, the inside of the off wrist, belt, hips, and the moves made with the hands" width="900"></p>
 <p align="center"><sub>RSQ DoomVR Arcade uses gestures to deliver a ton of features with few keybind requirements.</sub></p>
 
-<p align="center"><img src="design/howtoplay_preview/howtoplay_controls_tab.png" alt="How To Play's CONTROLS tab, drawn from the code: the left and right controller, each button's press, double press and right grip + press, a dash where nothing is bound; under them, Options > Radiant Silvergun Options > Controls sets these, switch back to your own there" width="880"></p>
+<p align="center"><img src="design/howtoplay_preview/f1_controls_press.png" alt="How To Play's CONTROLS tab, drawn from the code: the left and right Touch controllers with a line from each button to what it does (trigger: fire, stick: move, jump, kick, snap turn, grapple, A: use, B: recenter torso); Up / Down switch to right grip + press and double press; under them, Options > Radiant Silvergun Options > Controls sets these, switch back to your own there" width="880"></p>
 <p align="center"><sub>Press F1 in-game to access the index.</sub></p>
 
 RSQ comes with a standardized set of controls (optional) and an in-game controls page and glossary which is based on these controls. Reason: to 'two hand' a weapon in QZD needs offhand grip within X units from the mainhand weapon.
@@ -808,3 +808,7 @@ file came from which game is not recorded):
 - **Whip:** Moses C. Nah and MIT Newman Lab's Whip Project (BSD 3-Clause): the thong's numbers. runevision's Eye of the
   Temple devlog (the first version's idea). The cracks and swishes from Pixabay. BD22 VR Reloaded's FBX hand.
 - **Optimization:** NoMoreHitScans by JekyllGrimPayne.
+- **Controls (the Training Room):** OTEX 1.1 by Ola Björling (ukiro), a few of its textures and flats, names kept
+  (doom.ukiro.com). The room's voxel props are the series' own. Touch controller images © Meta (Oculus), used under
+  Meta's image terms (How To Play's CONTROLS tab and this page's controller picture); see
+  `design/readme_art/touch/ATTRIBUTION_META.txt`.

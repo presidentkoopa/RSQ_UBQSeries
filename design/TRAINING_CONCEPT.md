@@ -157,6 +157,14 @@ holster and squeeze its grip, or press Use".
 Each step proven on the rig: one batched run that plays the room with the ghost hand and real moves and checks every
 booth passes, and that every booth opens when its mod isn't loaded.
 
+**State (2026-12-12):** 1 built (phase 1, commit 65089c9e3). 2 and 3 built (phase 2): booths 5-10, the specials wing,
+the colour gallery, the arcade wall, per-booth high scores (`rsqct_train_best`), the first-load question, the exit to
+MAP01; props as voxels drawn in code, a few OTEX 1.1 textures. 4 done the cheap way (owner 15:32, "core shit only"):
+F1 keeps its engine and is cut to five tabs, CONTROLS, BODY, HANDS, ARCADE, TRAINING, the move rows written by hand in
+`design/controls/F1_CORE.md` (six words at most). Not done: IN YOUR HANDS reading what you hold right now (HANDS lists
+every loaded mod's moves), the controller drawing (CONTROLS keeps its two panels), each gallery cell showing its colour's
+power.
+
 ## For the owner to decide
 
 - Ask on first load, or only offer it on F1?

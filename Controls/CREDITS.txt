@@ -1,0 +1,14 @@
+RSQ Controls -- credits
+
+The layout (RSQoopaControls), How To Play and the Training Room: presidentkoopa's design, the series' code.
+The engine: QuestZDoom (Emawind and Team Beef).
+
+The Training Room (maps/RSQTRAIN.wad, 2026-12-12)
+  OTEX 1.1 by Ola Bjorling (ukiro) -- doom.ukiro.com, ukiro@ukiro.com
+    A few of its textures and flats, their names kept: textures/otex/ (OMETLC33, OCOMPA00, ODOORE01, OBKMTD01,
+    OSPRTD14, OLGHTC01) and flats/otex/ (0CRPTA01, 0HEXAA01, 0WRNGA01, 0TLPTA01, 0LGHTD05, 0STARA01, 0GRATA01).
+    OTEX's terms: free to use in free (non-commercial) levels, with credit; partial redistribution allowed; lump and
+    texture names kept.
+  Doom's own textures, flats and monsters, read from the loaded IWAD by name (none are shipped).
+  The voxel props (the target dummy RQDU, the coin RQCN): the series' own, drawn in code by
+  tools/training/gen_training_props.py.

@@ -1,6 +1,19 @@
 // RSQ Controls. RSQCT_HowToStart: How To Play's first-run line (5 s into a new game, once). RSQCT_FirstRun: the
 // first-launch screen that offers RSQoopaControls (once per layout). Both in zscript/rsqct/howto.zs.
+// RSQCT_Training: the Training Room's booths (zscript/rsqct/training.zs); a map handler that does nothing on any map but
+// RSQTRAIN. RSQCT_TrainAsk: the first-load question, PLAY THE TRAINING? (zscript/rsqct/trainask.zs), after RSQCT_FirstRun's.
 GameInfo
 {
-	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun"
+	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Training"
+}
+
+// THE TRAINING ROOM (2026-12-12, design/TRAINING_CONCEPT.md): maps/RSQTRAIN.wad, written by tools/training/gen_training_map.py.
+// In no episode and no cluster, so every game's episode list stays as it was: it is reached from How To Play's TRAINING tab
+// or the console (map RSQTRAIN), and the first-load question. Its exit (past INSERT COIN) changes to MAP01 (E1M1 without
+// one) with a new game's inventory and health (training.zs Leave).
+map RSQTRAIN "Training Room"
+{
+	sky1 = "SKY1"
+	nointermission
+	noautosavehint
 }
