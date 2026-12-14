@@ -855,6 +855,11 @@ class RSQCT_Classes : EventHandler
 	{
 		let rig = Svc("RSQTR_RigService");
 		if (!rig) return;
+		// THE TEST HOLSTER IS A SHOULDER (owner 15:49): the gun in the main hand lives on the main hand's shoulder while the
+		// holster step waits (Tactical Rig "rig.assign"; the ghost shows a gun's own holster), so the figure, the board and
+		// where the gun goes agree
+		let gw = mo.player.ReadyWeapon;
+		if (!fitHolster && gw && !IsFist(mo, gw) && level.maptime % 10 == 0) rig.GetInt("rig.assign", gw.GetClassName(), -1, 0, mo);
 		// the mirror is not saved by Tactical Rig: asked again when it says it is down (a load)
 
 		// a holster: the event (NetworkProcess), then the rig says that gun hangs in a holster

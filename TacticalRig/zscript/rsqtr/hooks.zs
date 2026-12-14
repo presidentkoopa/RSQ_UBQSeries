@@ -199,6 +199,17 @@ class RSQTR_RigService : Service
 		// THE SHIELDSAW (owner 2026-11-27: "CAN BE ASSIGNED BUT ONLY TO OFFHAND SHOULDER"): asked for "SSQ_ShieldSaw",
 		// "rig.locked" is the shoulder it is mounted on (-1 not mounted) and "rig.lockable" is 1 only for the off shoulder
 		// (hooks.zs SawSlot). RSQ ShieldSaw and RSQ Wheel ask both by name.
+		// "rig.assign" (2026-12-14, RSQ Controls' Tutorial, owner 15:49: "lets have the target test holster be one of the
+		// shoulders"): stringArg a gun class is assigned to gun holster intArg (-1: the main hand's shoulder), as a hand puts it
+		// there the first time (rig.zs Assign). Returns the holster it is assigned to now, -1 none (the holster web off)
+		if (request == "rig.assign")
+		{
+			int n = who ? who.PlayerNumber() : consoleplayer;
+			if (n < 0 || n >= MAXPLAYERS || !playeringame[n] || stringArg == "") return -1;
+			int r = intArg >= 0 ? intArg : (RSQTR_Body.LeftHanded() ? 4 : 5);
+			rig.Assign(n, stringArg, r, false);
+			return rig.LockedTo(n, stringArg);
+		}
 		if (request == "rig.locked")
 		{
 			int n = who ? who.PlayerNumber() : consoleplayer;

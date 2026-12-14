@@ -295,8 +295,22 @@ class RSQTR_Ghost play
 	{
 		bool lh = RSQTR_Body.LeftHanded();
 		int r = -1;
-		if (d == D_HOLSTER || d == D_DRAW) r = lh ? 0 : 1;
-		else if (d == D_OFFDRAW) r = lh ? 1 : 0;
+		// (2026-12-14, owner 15:49: the ghost asked for the thigh while the gun went home to its shoulder) the holster and the
+		// draw show the gun's OWN holster when it has one (a gun put in another holster goes home: rig.zs), and the off hand's
+		// draw the holster that holds a gun; the hips as before otherwise
+		if (d == D_HOLSTER || d == D_DRAW)
+		{
+			r = lh ? 0 : 1;
+			let w = pmo.player ? pmo.player.ReadyWeapon : null;
+			int own = w ? rig.LockedTo(pmo.PlayerNumber(), w.GetClassName()) : -1;
+			if (own >= 0) r = own;
+		}
+		else if (d == D_OFFDRAW)
+		{
+			r = lh ? 1 : 0;
+			for (int k = 0; k < RSQTR_Region.N; k++)
+				if (RSQTR_Rig.IsGunRegion(k) && rig.RegionLive(pmo, k) && k != RSQTR_Hooks.ShieldHolster(pmo) && rig.Content(pmo, k) != "") { r = k; break; }
+		}
 		else if (d == D_NADE) r = RSQTR_Region.GRENADES;
 		else if (d == D_SABER) r = lh ? RSQTR_Region.SABER_L : RSQTR_Region.SABER_R;
 		else if (d == D_OFFSABER) r = lh ? RSQTR_Region.SABER_R : RSQTR_Region.SABER_L;
