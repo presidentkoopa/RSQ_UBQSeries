@@ -25,7 +25,7 @@ nosave float ssq_cut_damage     = 1.0;    // thrown-disc damage scale
 // ONE STANDARD THROW (owner 2026-12-07): the throw's speed rows (Throw Speed, Throw Strength, Arm or Aim, Aim Forward,
 // Slowest Throw, Disc Weight) are gone: the series' one rule decides (zscript/ssq/throw.zs).
 nosave int   ssq_locks          = 5;      // targets one throw visits
-nosave float ssq_lock_cone      = 25.0;   // half-angle from the MAIN hand's aim in which a target is ringed (2026-11-27; with no rings, from the throw's line at launch)
+nosave float ssq_lock_cone      = 16;   // half-angle from the MAIN hand's aim in which a target is ringed (2026-11-27; with no rings, from the throw's line at launch)
 nosave int   ssq_lock_button    = 2;   // RETIRED 2026-11-27 (owner): read by nothing (was Throw Button; "there should not be a throw button": the throw is the off arm's swing)
 nosave float ssq_lock_mark_scale = 1.0;   // size of the ring over a locked target
 nosave float ssq_lock_range     = 1200.0;
@@ -38,14 +38,14 @@ nosave float ssq_cruise_gain    = 0.05;   // how fast a flying disc winds up whi
 nosave float ssq_cruise_max     = 34.0;   // units/tic it will wind up to
 nosave int   ssq_home_patience  = 105;    // tics of returning before it ignores geometry and flies straight home
 nosave float ssq_catch_radius   = 24.0;   // hand within this of the returning disc = caught
-nosave bool  ssq_catch          = true;   // back in hand on return
+nosave bool  ssq_catch          = false;   // back in hand on return
 nosave bool  ssq_perfect        = true;   // meeting a shot with a moving plate: the turned shot leaves 1.6x faster, a melee attacker always staggers and is shoved twice as far, a double knock and a higher ring
 nosave float ssq_perfect_speed  = 25.0;   // units/sec the plate must be moving INTO the attack: a parry flick, arm only
 nosave int   ssq_crumb_every    = 4;      // tics between breadcrumbs on the way out
 
 // what a thrown disc does, by the victim's authored health (SpawnHealth), never by class name
 nosave bool  ssq_tiers          = true;
-nosave bool  ssq_bd22           = false;  // Brutal Doom v22 monster compatibility: hit tiers for its tougher monsters (slice <= 250, grind <= 1200)
+nosave bool  ssq_bd22           = true;  // Brutal Doom v22 monster compatibility: hit tiers for its tougher monsters (slice <= 250, grind <= 1200)
 nosave int   ssq_tier_fodder    = 70;     // at or under: bisected
 nosave int   ssq_tier_mid       = 600;    // at or under: the disc embeds and grinds
 nosave int   ssq_embed_tics     = 21;
@@ -62,7 +62,7 @@ nosave float ssq_rev_throw_bonus = 0.6;   // a throw at twice the series' 2.2 m/
 nosave bool  ssq_guard          = true;
 nosave bool  ssq_block_double   = false;  // Double Block Radius: the blocking plate is twice as wide (the shield you see is unchanged); on, it is double at once; off, with Gun Bonsai's VR patch unlocking, the plate grows by its Broadening upgrade (guard.zs)
 nosave int   ssq_store_to       = 0;   // RETIRED 2026-11-27 (owner): read by nothing (was On Manual Store; "ONE BUTTON TO PUT SAW IN OFFHAND OR SWAP FOR PREVIOUS WEAPON": always the weapon it held before)
-nosave bool  ssq_guard_stowed   = false;  // off: a shield mounted on the shoulder does not block (2026-11-27: away and not mounted it never does; with RSQ Gun Bonsai VR its Back Plate upgrade replaces this row)
+nosave bool  ssq_guard_stowed   = true;  // off: a shield mounted on the shoulder does not block (2026-11-27: away and not mounted it never does; with RSQ Gun Bonsai VR its Back Plate upgrade replaces this row)
 nosave int   ssq_yield_offhand  = 0;      // 0 pin the hands (v0.6 behaviour); 1 let switchhand take the off hand and stow the shield
 nosave int   ssq_deflect        = 1;      // blocked projectiles: 0 cancelled, 1 return to sender
 nosave int   ssq_deflect_aim    = 3;      // a turned shot goes: 0 back at the shooter, 1 where you LOOK, 2 mirrored off the face,
@@ -87,7 +87,7 @@ nosave bool  ssq_bash           = true;
 // 45 u/s is about 1.3 m/s of arm along the face for a snap. A steady LEAN gets there too: the
 // path sum decays at 0.75 a tic, so a sustained push counts about 2.4x itself at ssq_bash_sustain
 // 0.6 -- roughly 19 u/s held, which is a deliberate press and not a drift.
-nosave float ssq_bash_speed     = 45.0;   // units/sec of arm along the face
+nosave float ssq_bash_speed     = 70;   // units/sec of arm along the face
 nosave float ssq_bash_damage    = 1.0;
 nosave float ssq_bash_reach     = 1.2;    // the bash opens the plate and its depth by this much, for the shove only
 nosave bool  ssq_bash_los       = true;   // the bash and the grind cannot reach through a wall or a door
@@ -118,13 +118,13 @@ nosave float ssq_brace_gap      = 15.0;   // cm in front of the face the blade m
 // QZD 17.3 HUD model chain -- the derivation is in guard.zs. The face points outward, -L.
 // ssq_debug_ring draws it, which is how these get checked in a headset.
 nosave float ssq_plate_f        = -15.4;
-nosave float ssq_plate_l        = -7.5;   // to the controller's RIGHT: the arm sits on the plate's +L side
+nosave float ssq_plate_l        = 8.4;   // to the controller's RIGHT: the arm sits on the plate's +L side
 nosave float ssq_plate_u        = -5.0;
-nosave float ssq_plate_radius   = 29.2;   // cm, measured rim; the blades add ssq_plate_blades when revved
+nosave float ssq_plate_radius   = 28.5;   // cm, measured rim; the blades add ssq_plate_blades when revved
 nosave float ssq_plate_thick    = 4.0;    // cm either side of the face that still counts as the shield (was 25: a slab
                                           // half a metre thick; the plate is a few cm)
-nosave float ssq_plate_blades   = 6.0;    // deployed tips measure 35.2 cm
-nosave float ssq_shield_scale   = 1.0;    // the whole shield, model and plate together: 1.0 .. 1.5
+nosave float ssq_plate_blades   = 2.5;    // deployed tips measure 35.2 cm
+nosave float ssq_shield_scale   = 1.5;    // the whole shield, model and plate together: 1.0 .. 1.5
 nosave float ssq_roll_sign      = 1.0;    // flip if the ring rolls the wrong way
 
 // ---- per player (user: userinfo, travels) ---------------------------------------
@@ -139,8 +139,8 @@ user float ssq_mount_fwd        = -27.0;   // RETIRED 2026-11-27 (owner): read b
 user float ssq_mount_side       = 12.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_mount_up         = -30.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_mount_reach      = 30.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-nosave float ssq_zone_scale     = 1.6;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user int   ssq_mount_spot       = 1;   // RETIRED 2026-11-27 (owner): read by nothing (was Take It From; "it does not live anywhere by default": the spots on the body are gone)
+nosave float ssq_zone_scale     = 2.2;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
+user int   ssq_mount_spot       = 2;   // RETIRED 2026-11-27 (owner): read by nothing (was Take It From; "it does not live anywhere by default": the spots on the body are gone)
 user float ssq_back_fwd         = -30.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_back_side        = 10.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_back_up          = -62.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
@@ -163,10 +163,10 @@ user float ssq_back_yaw        = 0.0;
 user float ssq_back_pitch      = 0.0;
 user float ssq_back_roll       = 0.0;
 user float ssq_mount_scale      = 1.0;
-user bool  ssq_shoulder_use     = true;   // RETIRED 2026-11-27 (owner): read by nothing (was Draw With Use; "it does not live anywhere by default": the spots on the body are gone)
-user bool  ssq_offhand_cycle    = false;  // Next / Prev Offhand Weapon (QuestZDoom's "weapnext 1" / "weapprev 1") reach the shield too, besides every other way to draw it (owner, BUGS_1.0 item 17)
+user bool  ssq_shoulder_use     = false;   // RETIRED 2026-11-27 (owner): read by nothing (was Draw With Use; "it does not live anywhere by default": the spots on the body are gone)
+user bool  ssq_offhand_cycle    = true;  // Next / Prev Offhand Weapon (QuestZDoom's "weapnext 1" / "weapprev 1") reach the shield too, besides every other way to draw it (owner, BUGS_1.0 item 17)
 user int   ssq_lock_input       = 2;   // RETIRED 2026-11-27 (owner): read by nothing (was Lock On With; "MAINHAND FIRE TO PAINT TARGET")
-user int   ssq_marker           = 1;   // RETIRED 2026-11-27 (owner): read by nothing (was Mount Marker; "it does not live anywhere by default": the spots on the body are gone)
+user int   ssq_marker           = 0;   // RETIRED 2026-11-27 (owner): read by nothing (was Mount Marker; "it does not live anywhere by default": the spots on the body are gone)
 
 // the held shield's placement: read live by the hook every frame (cm and degrees)
 user float ssq_held_x           = 0.0;

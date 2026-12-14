@@ -32,7 +32,7 @@ nosave int rsq_monster_set = 1;
 //   rsq_mon_bf_thralls 0 Same as Boss (a Brutal Doom or Vanilla Boss gets ColorfulHell thralls),
 //                      1 ColorfulHell, 4 Map's Own Monsters (an old 2 or 3: ColorfulHell)
 nosave int rsq_mon_bf_boss = 1;     // ColorfulHell (owner 11-13 19:30: "we will use the CH stuff for encounters and minibosses")
-nosave int rsq_mon_bf_thralls = 0;
+nosave int rsq_mon_bf_thralls = 1;
 
 // On tier change (RS_Retier.FullHealth): 0 keep the share of health already lost, 1 full health on an instant change
 // only and the share on a flashed one (Hackfraud's rule), 2 always full health.
@@ -64,7 +64,7 @@ nosave int rs_ch_colorblind = 0;    // CH: CH_ColorBlind
 //   rsq_mon_ch_extras  Extra Colours: 0 Off, 1 On, 2 Half  (rs_ch_cyan / brown / abyss / fireblu / gray)
 // (The Drops row, rsq_mon_ch_drops, and the seven rs_ch_*drops settings it wrote are gone with Colourful Hell's drops:
 // owner 2026-11-27, "bits and rewards only".)
-nosave int rsq_mon_ch_extras = 0;
+nosave int rsq_mon_ch_extras = 1;
 
 // ---- Test and Debug rows ---------------------------------------------------------------------------
 
@@ -96,17 +96,17 @@ nosave int rs_roster_mastermind = 1;
 // Colourful Hell alongside never defines one twice. Its own values and defaults.
 // The extra colours: 1 = off (CH's default; the spawn re-rolls into the ordinary set), any other value = on.
 // Brown, Cyan and Abyss also have 3 = half (half become the colour, half re-roll); FireBlu and Gray test 1 only.
-nosave int rs_ch_brown = 1;         // CH: CH_Brown        (1 off / 2 on / 3 half)
-nosave int rs_ch_cyan = 1;          // CH: CH_Cyan         (1 off / 2 on / 3 half)
-nosave int rs_ch_fireblu = 1;       // CH: CH_FireBLU      (1 off / else on)
-nosave int rs_ch_gray = 1;          // CH: CH_Gray         (1 off / else on)
-nosave int rs_ch_abyss = 1;         // CH: CH_Abyss        (1 off / 2 on / 3 half)
+nosave int rs_ch_brown = 2;         // CH: CH_Brown        (1 off / 2 on / 3 half)
+nosave int rs_ch_cyan = 2;          // CH: CH_Cyan         (1 off / 2 on / 3 half)
+nosave int rs_ch_fireblu = 2;       // CH: CH_FireBLU      (1 off / else on)
+nosave int rs_ch_gray = 2;          // CH: CH_Gray         (1 off / else on)
+nosave int rs_ch_abyss = 2;         // CH: CH_Abyss        (1 off / 2 on / 3 half)
 // The boss gates: 1 = the boss spawns (CH's default); else Black becomes Red, White becomes Black.
 nosave int rs_ch_blackboss = 1;     // CH: CH_BlackBoss
 nosave int rs_ch_whiteboss = 1;     // CH: CH_WhiteBoss
 // The EX roll, read inside the boss gate (Black; White for the Shotgunner and the Lost Soul) and by "set.class.ex":
 // 1 = 24 in 256 of those bosses are EX, 2 = half, 3 = always, any other value (CH's menu uses 4) = never.
-nosave int rs_ch_exboss = 1;        // CH: CH_EXBoss
+nosave int rs_ch_exboss = 2;        // CH: CH_EXBoss
 // 1 = markers on Abyss projectiles.
 nosave int rs_ch_abyssmark = 0;     // CH: CH_AbyssMark
 // 1 = the Cyan Shotgunner does not jump-dodge (CH's default 0 = it dodges).

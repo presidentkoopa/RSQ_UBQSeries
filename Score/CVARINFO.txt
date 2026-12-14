@@ -37,7 +37,7 @@ nosave int  rs_score_rewardtypes     = 3;
 // 2026-11-27: THE DEFAULT IS 2, the menu's "Plus Rewards" (owner, asked what a new map does to Score lives: "Keep lives
 // and total"). It was 0, the original's, which set the lives to 0 on every new map, the starting life of a new game
 // included. A saved 0 is moved to 2 once (rs_score_cfgver 4, hud.zs Migrate); Nothing can be chosen again after that.
-nosave int  rs_score_startmode       = 2;
+nosave int  rs_score_startmode       = 3;
 
 // How much base a monster pays if it was NOT on the map when it loaded -- spawned by
 // a script, raised by an Arch-vile, a Lost Soul thrown by a Pain Elemental.
@@ -82,7 +82,7 @@ nosave int  rs_score_slowstyle       = 50;
 
 // HIT-STOP ON BIG KILLS (owner's pick 57, off): a big kill stops the world for a beat -- an RSQ_SlowMo pulse at
 // 5 % held 115 ms past SlowMo's ease-in (handler.zs BigMomentPulse). Nothing without SlowMo.
-nosave bool rs_score_hitstop         = false;
+nosave bool rs_score_hitstop         = true;
 
 nosave noarchive bool rs_score_debug = false;
 

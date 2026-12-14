@@ -7,7 +7,7 @@
 // version and shadow (down.zs WorldLoaded; downlook.zs DdzLoaded puts DarkDoomZ's mode back after a load). Kept server: none.
 
 // ---- the world's (RS_SlowMo's names)
-nosave float rsm_depth        = 0.25;   // how slow: 0.05 near-freeze .. 0.95; 0.25 quarter speed (the World Speed slider; every trigger without its own)
+nosave float rsm_depth        = 0.2;   // how slow: 0.05 near-freeze .. 0.95; 0.25 quarter speed (the World Speed slider; every trigger without its own)
 nosave float rsm_ramp_in      = 0.15;   // seconds to slow down over
 nosave float rsm_ramp_out     = 0.40;   // seconds to come back over
 nosave bool  rsm_yield        = true;   // stand down if Xortts' BTX (or RS_SlowMo) is loaded
@@ -34,11 +34,11 @@ nosave bool  rsqsm_adr_keep     = true;  // the meter carries over to the next l
 user bool  rsqsm_gesture        = true;  // cross your wrists in front of your face to toggle
 user float rsqsm_gesture_gap    = 0.16;  // how close the wrists, metres
 user int   rsqsm_gesture_hold   = 12;    // tics to hold the pose
-user bool  rsqsm_reload         = false; // a reload buys a moment of slow motion (automatic: the cooldown applies)
+user bool  rsqsm_reload         = true; // a reload buys a moment of slow motion (automatic: the cooldown applies)
 user int   rsqsm_reload_ms      = 1200;
 user int   rsqsm_reload_when    = 0;     // Reload When: 0 Always, 1 only at or under Low Health At (owner 11-06)
-user int   rsqsm_reload_len     = 0;     // Reload Length (owner 11-09): 0 Fixed Time (Reload Time (ms)), 1 Until the Reload Ends (10 s at most), 2 Until It Ends, at Most the Fixed Time
-user int   rsqsm_reload_hand    = 0;     // Reload Hands (owner 11-09): 0 Either Hand, 1 Main Hand Only, 2 Off Hand Only, 3 Both Hands at Once
+user int   rsqsm_reload_len     = 1;     // Reload Length (owner 11-09): 0 Fixed Time (Reload Time (ms)), 1 Until the Reload Ends (10 s at most), 2 Until It Ends, at Most the Fixed Time
+user int   rsqsm_reload_hand    = 1;     // Reload Hands (owner 11-09): 0 Either Hand, 1 Main Hand Only, 2 Off Hand Only, 3 Both Hands at Once
 user bool  rsqsm_haptics        = true;
 
 // ---- the owner's picks from the Quest teardown (2026-10-31): the body in slow motion (body.zs, smooth.zs)
@@ -48,14 +48,14 @@ nosave float rsqsm_lean_secs    = 2.0;   // the baseline follows the head over t
 nosave bool  rsqsm_smooth       = true;  // 27: nearby walkers move a little every tic, not a step ~3 times a second (apply/05 §4)
 nosave float rsqsm_smooth_range = 1024;  // map units from a player
 nosave int   rsqsm_smooth_max   = 12;    // the nearest this many walkers
-user bool    rsqsm_drain        = false; // 28: colours drain while time is slowed (a post-process pass)
+user bool    rsqsm_drain        = true; // 28: colours drain while time is slowed (a post-process pass)
 user float   rsqsm_drain_amt    = 0.35;  // how much colour goes at full depth, 0..1
 // the countdown bar (owner 2026-11-03 19:06; 11-05 03:55 "use our new slowdown timer bar for all slowmo"; countdown.zs):
 // every slow motion, whatever started it: a green bar under RSQ Score's bar starts full and counts down the real time left
 user bool    rsqsm_cdbar        = true;  // Real-Time Countdown Bar
 user bool    rsqsm_cdbar_anim   = true;  // Bar Animation: the sweeping band, the breathing edge, the refill glint
 user float   rsqsm_cdbar_size   = 1.5;   // Bar Size: x 0.8 of RSQ Score's bar thickness / 1.5, never wider than Score's bar (without RSQ Miniboss)
-user int     rsqsm_cdbar_color  = 15;    // Bar Colour: the series palette (RSQSM_CdColors), 15 Green, 98 Random (fresh each time)
+user int     rsqsm_cdbar_color  = 14;    // Bar Colour: the series palette (RSQSM_CdColors), 15 Green, 98 Random (fresh each time)
 // (owner 11-06: with Adrenaline on, the countdown bar shows only while the game slowed time by itself; with it off, for
 // every slow motion; the stored bar is back at its left)
 user bool    rsqsm_storebar     = true;  // Stored Slow-Mo Bar: the adrenaline meter (with Adrenaline on): fills as you earn, drains as you spend
@@ -63,7 +63,7 @@ user bool    rsqsm_storebar     = true;  // Stored Slow-Mo Bar: the adrenaline m
 // ---- the owner's QoL round (2026-10-31): options, off by default
 nosave bool  rsqsm_closecall    = false; // SM2: a rocket or fireball about to hit you up close sets off a short slow-mo pulse (automatic)
 nosave int   rsqsm_closecall_ms = 700;   // how long that pulse holds, ms (it eases in and out on the clock's own ramps)
-user bool    rsqsm_gesture_burst = false; // SM7: the wrist cross starts a 4 s slow-mo burst instead of toggling
+user bool    rsqsm_gesture_burst = true; // SM7: the wrist cross starts a 4 s slow-mo burst instead of toggling
 
 // ---- automatic triggers (owner 2026-11-02: "it's firing all the fuckin time"; clock.zs Trigger) -------
 // A deliberate start (the key, the wrist cross, the Wheel, Melee's shove, the cigarette, a perfect parry or
@@ -102,8 +102,8 @@ nosave bool  rsqsm_trig_life     = true; // RSQ Score's new-life slow motion: a 
 nosave bool  rsqsm_trig_gbvr     = true; // Gun Bonsai VR patch's Adrenaline, Showdown and Time Dilation perks (automatic)
 
 // ---- more automatic triggers (owner 2026-11-06, BUGS_1.0 #10; clock.zs Blasts): off by default ---------
-nosave bool  rsqsm_trig_grenade  = false; // a grenade's blast (Brutal Doom's hand grenade, RSQ Grenade's)
-nosave bool  rsqsm_trig_ou       = false; // the blast of BD22 VR's over-under 40 mm (Rifle, Machinegun secondary fire)
+nosave bool  rsqsm_trig_grenade  = true; // a grenade's blast (Brutal Doom's hand grenade, RSQ Grenade's)
+nosave bool  rsqsm_trig_ou       = true; // the blast of BD22 VR's over-under 40 mm (Rifle, Machinegun secondary fire)
 nosave int   rsqsm_lowhp_at      = 25;    // Low Health At: the health line for Reload When = Low Health
 nosave int   rsqsm_blast_ms      = 3000;  // Blast Time (ms): a blast's slow motion (owner 11-06: 3 s, was 1000 ms)
 
@@ -156,7 +156,7 @@ user int     rsqsm_down_lines    = 0;     // Target Lines (owner 11-07 11:0x): 0
 // DOWN's look (owner 2026-11-09 17:42-17:45; downlook.zs, downhud.zs): run on the rig 11-09 (design/rigtest_2026-11-09)
 user bool    rsqsm_down_bw       = true;  // Black and White World: the world goes grey (your view only) while you are DOWN
 user float   rsqsm_down_bw_fade  = 1.0;   // Fade (s): how long the grey takes to come in, and to go back to colour
-user int     rsqsm_down_fog      = 0;     // Fog Colour (owner 11-09 19:13): 0 Blood Red .. 5 Bone White, 6 Random, 7 Complementary to GITD
+user int     rsqsm_down_fog      = 5;     // Fog Colour (owner 11-09 19:13): 0 Blood Red .. 5 Bone White, 6 Random, 7 Complementary to GITD
 user float   rsqsm_down_bw_red   = 0.6;   // Fog Tint Strength: 0 plain grey .. 1 the Fog Colour deep over the grey
 user int     rsqsm_down_bw_room  = 1;     // Targets' Room in Colour: 0 Off, 1 Small Rooms, 2 Always
 nosave int   rsqsm_down_ddz      = 1;     // DarkDoomZ When Down: 0 Off, 1 DarkDoom Black, 2 DarkDoom Classic (single player)

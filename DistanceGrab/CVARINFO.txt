@@ -115,7 +115,7 @@ user bool  rsqdg_yield    = true;
 // simply raised palm out beside the gun (hands 30-45 cm apart) and hid its beam; an archived cvar keeps its old value
 // in every player's ini, so the rule could only change under a new name.
 user float rsqdg_twohand_r = 0.2;
-user bool  rsqdg_lightup  = false;   // recolour the target itself (translation)
+user bool  rsqdg_lightup  = true;   // recolour the target itself (translation)
 user bool  rsqdg_glow     = true;    // light the target in its own silhouette
 user float rsqdg_glow_a   = 1.0;     // glow brightness multiplier
 user bool  rsqdg_voxel_flash = true; // a voxel-drawn target flashes its colour instead of the glow twin (G7)
@@ -188,7 +188,7 @@ user bool  rsqdg_dust        = true;   // a hard landing kicks up dust
 user bool  rsqdg_lockon = true;        // Barrel Lock-On (owner 11-07, ON): a free palm locks a monster; barrels thrown or uppercut (RSQ Melee) go to it
 user bool  rsqdg_swing        = true;   // a held thing swung into a monster hits it (by its weight and the swing's speed)
 user float rsqdg_swing_mps    = 3.0;    // m/s of the held thing's own travel below which a swing is not a hit
-user int   rsqdg_hitstop      = 0;      // OPTION: tics a monster a thrown thing hits freezes for (0 = off; 3 tap, 4, 6 heavy)
+user int   rsqdg_hitstop      = 3;      // OPTION: tics a monster a thrown thing hits freezes for (0 = off; 3 tap, 4, 6 heavy)
 user bool  rsqdg_sounds      = true;   // whoosh on a throw (higher the faster), thud on a catch and a landing (deeper the heavier)
 user float rsqdg_two_hand    = 2.0;    // the other palm on a held thing: it handles as if this many times lighter (1 = off)
 user bool  rsqdg_body_shield = true;   // a held corpse or barrel stops shots and fireballs (a barrel goes off when it is hit)
@@ -228,9 +228,9 @@ user bool  rsqdg_beam        = true;
 // the old pack still says rsqdg_beam_yield=true and changing its default changed nothing for those players. The
 // old name is no longer declared, so its stale ini line is ignored.
 user bool  rsqdg_ls_yield    = false;
-user float rsqdg_beam_w      = 1.0;    // width multiplier
+user float rsqdg_beam_w      = 0.25;    // width multiplier
 user float rsqdg_beam_a      = 0.8;
-user bool  rsqdg_dot         = true;
+user bool  rsqdg_dot         = false;
 user float rsqdg_dot_size    = 1.0;
 user bool  rsqdg_cone        = false;  // OFF by default (owner 2026-12-14: "should it just be the beam?"); an option
 user float rsqdg_cone_a      = 0.45;   // faint on purpose: it surrounds your view
@@ -238,7 +238,7 @@ user float rsqdg_lead        = 1.0;    // TICS the hand end is drawn AHEAD of th
                                        // hand, cancelling the renderer's one-tic
                                        // interpolation lag. 0 off. Overshoots a
                                        // little when a fast swing stops dead
-user bool  rsqdg_laser_idle  = true;   // draw even when it has found nothing.
+user bool  rsqdg_laser_idle  = false;   // draw even when it has found nothing.
                                        // You cannot aim an invisible thing
 
 // ---- feedback (feel.zs) --------------------------------------------------

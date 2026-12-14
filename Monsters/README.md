@@ -95,12 +95,12 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | On Tier Change | Instant Full | When a monster changes tier: keep the health it lost, full health on an instant change, or always full. |
 | **Boss** | | |
 | Boss From | ColorfulHell | Where a miniboss fight's Boss comes from: the monster set or ColorfulHell. |
-| Thralls From | As Boss | Where the Boss's thralls come from: as the Boss, ColorfulHell, or the map's own monsters. |
+| Thralls From | ColorfulHell | Where the Boss's thralls come from: as the Boss, ColorfulHell, or the map's own monsters. |
 | **ColorfulHell** | | |
-| Extra Colours | Off | ColorfulHell's extra colours (Cyan, Brown, Abyss, FireBlu, Gray): off, on, or half as often. |
+| Extra Colours | On | ColorfulHell's extra colours (Cyan, Brown, Abyss, FireBlu, Gray): off, on, or half as often. |
 | Black Boss | On | Black bosses spawn; off, they become Red. |
 | White Boss | On | White bosses spawn; off, they become Black. |
-| EX Bosses | Rare | How often a Black or White boss is an EX boss: never, rare, half or always. |
+| EX Bosses | Half | How often a Black or White boss is an EX boss: never, rare, half or always. |
 | Test and Debug | (page) | Every other setting: monster diagnostics, spawn caps, ColorfulHell's own switches and logs. |
 | Reset All | (button) | Puts every RSQ Monsters setting back to its default. |
 
@@ -159,11 +159,11 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Cyberdemon | 1 (1 to 13) | The highest colour Cyberdemons spawn at. |
 | Spider Mastermind | 1 (1 to 13) | The highest colour Spider Masterminds spawn at. |
 | **ColorfulHell Switches** | | |
-| Cyan | Off | Cyan monsters: off, on, or half as often. |
-| Brown | Off | Brown monsters: off, on, or half as often. |
-| Abyss | Off | Abyss monsters: off, on, or half as often. |
-| FireBlu | Off | FireBlu monsters on or off. |
-| Gray | Off | Gray monsters on or off. |
+| Cyan | On | Cyan monsters: off, on, or half as often. |
+| Brown | On | Brown monsters: off, on, or half as often. |
+| Abyss | On | Abyss monsters: off, on, or half as often. |
+| FireBlu | On | FireBlu monsters on or off. |
+| Gray | On | Gray monsters on or off. |
 | Abyss Shot Markers | Off | Puts markers on Abyss monsters' shots. |
 | Cyan Monsters Dodge | On | Cyan monsters jump to dodge. |
 | Lead-Aimed Shots | On | Some monsters aim their shots ahead of where you are moving. |

@@ -467,7 +467,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Reward | Life Only | What filling the reward bar pays: ammo, a life, both in turn, or nothing. |
 | **Big Moments** | | |
 | Slow Motion | On | A big moment (a Fatality, a Perfect Riposte, Swan Song) gives a short pulse of slow motion. |
-| Hit Stop | Off | A big kill stops the world for a beat. |
+| Hit Stop | On | A big kill stops the world for a beat. |
 | Revival Fire | On | A column of fire when a life is spent. |
 | Screen Flash | On | The master switch for every whole-view tint Score makes. |
 | **Combat** | | |
@@ -500,7 +500,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Melee Cap | 0 (0 to 300) | The Melee family's ceiling, in percent; 0 is no cap. |
 | Counterplay Cap | 0 (0 to 300) | The Counterplay family's ceiling, in percent; 0 is no cap. |
 | **Reward Target** | | |
-| New Map Keeps | Plus Rewards | What a new map keeps of the score: nothing, the total, the total and rewards, or everything. |
+| New Map Keeps | Everything | What a new map keeps of the score: nothing, the total, the total and rewards, or everything. |
 | Target Size (%) | 50 (10 to 200) | The reward target's size against the map's monsters, in percent. |
 | Fewest Monsters | 140 (0 to 500) | The target counts at least this many monsters. |
 | Most Monsters | 800 (100 to 2000) | The target counts at most this many monsters. |

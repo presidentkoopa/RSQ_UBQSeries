@@ -68,14 +68,14 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Start With Shield | On | Every player spawns with the ShieldSaw. |
 | Start in Hand | Off | You start with the shield in your hand. |
 | Show ShieldSaw | On | The shield mounted on your shoulder is drawn there. |
-| Shield Size | 1 (1 to 1.5) | The size of the whole shield, model and blocking plate together. |
+| Shield Size | 1.5 (1 to 1.5) | The size of the whole shield, model and blocking plate together. |
 | **Fighting** | | |
 | Shield Blocks | On | The shield in your hand blocks shots and attacks. |
 | Perfect Block | On | Meeting an attack with a moving shield turns shots faster and staggers melee attackers. |
 | Blocked Shots | Returned | Blocked projectiles are cancelled or sent back. |
 | Shield Bash | On | Shoving the shield into a monster bashes it. |
 | Wall Slam | On | A bashed monster that hits a wall is slammed and stunned. |
-| Catch on Return | On | The thrown disc comes back into your hand. |
+| Catch on Return | Off | The thrown disc comes back into your hand. |
 | **Controls** | | |
 | Draw and Put Back | (key) | The key that draws, puts back or recalls the shield. |
 | Test and Debug | (page) | Every number, the finer block, bash and throw choices and the debug views. |
@@ -88,9 +88,9 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Debug Log | Off | Prints grip edges, pose and decisions to the console. |
 | Show Block Area | Off | Draws the blocking plate as particles every tic. |
 | **Shield** | | |
-| Offhand Weapon Cycle | Off | Next and Previous Offhand Weapon reach the shield too. |
+| Offhand Weapon Cycle | On | Next and Previous Offhand Weapon reach the shield too. |
 | **Block** | | |
-| Block While Holstered | Off | A shield mounted on your shoulder still blocks. |
+| Block While Holstered | On | A shield mounted on your shoulder still blocks. |
 | Double Block Size | Off | The blocking plate is twice as wide; the shield you see is unchanged. |
 | Turned Shots Go | Mirror Swing | Where a turned shot goes: the shooter, where you look, mirrored off the face, or mirrored and steered by your swing. |
 | Turn Shots Early | On | Turns shots that cross the plate before they reach you, not only ones that would hit. |
@@ -105,7 +105,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | **Throw** | | |
 | Max Locks | 5 (0 to 5) | How many targets one throw visits. |
 | Hit Tiers | On | Weak monsters are cut in two, middling ones get the disc embedded, big ones a glance. |
-| BD22 Monsters | Off | Hit tiers fit Brutal Doom 22's tougher monsters. |
+| BD22 Monsters | On | Hit tiers fit Brutal Doom 22's tougher monsters. |
 | **Hands and Body** | | |
 | Off Hand Switch | Keep Shield | Whether switching hands may take the off hand and stow the shield. |
 | Turn With the Rig | On | The shield hangs on the Tactical Rig's body, so shield and holsters turn together. |
@@ -122,9 +122,9 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Bullet Return Damage | 1 (0 to 3) | A returned bullet's damage, as a multiple of the one you blocked. |
 | **Shield Fit** | | |
 | Disc Forward | -15.4 (-40 to 10) | The blocking plate's place forward of the controller. |
-| Disc Side | -7.5 (-25 to 25) | The blocking plate's place to the side of the controller. |
+| Disc Side | 8.4 (-25 to 25) | The blocking plate's place to the side of the controller. |
 | Disc Up | -5 (-25 to 25) | The blocking plate's place up from the controller. |
-| Block Radius | 29.2 (10 to 60) | The blocking plate's radius in cm. |
+| Block Radius | 28.5 (10 to 60) | The blocking plate's radius in cm. |
 | Block Depth | 4 (2 to 60) | How far either side of the face still counts as the shield, in cm. |
 | **Throw and Disc** | | |
 | Disc Wind Up | 0.05 (0 to 0.2) | How fast a flying disc winds up while it has a target. |
@@ -141,10 +141,10 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Rev Time | 21 (1 to 70) | Tics for the blades to rev from still to full speed. |
 | Grind Gap | 4 (1 to 20) | Tics between grind hits on the same body. |
 | Rev Throw Bonus | 0.6 (0 to 2) | Extra damage of a throw at 4.4 m/s; none at 2.2 m/s. |
-| Revved Blade Reach | 6 (0 to 15) | How far the revved blades reach past the rim. |
+| Revved Blade Reach | 2.5 (0 to 15) | How far the revved blades reach past the rim. |
 | Wall Bounces | 3 (0 to 6) | Walls a thrown disc bounces off on its way to its targets (0: the first wall sends it home). |
 | **Lock-On** | | |
-| Lock Cone | 25 (2 to 60) | Half-angle from the off hand's aim in which targets lock on. |
+| Lock Cone | 16 (2 to 60) | Half-angle from the off hand's aim in which targets lock on. |
 | Lock Range | 1200 (128 to 4000) | How far away a target can lock on. |
 | Lock Keep Angle | 60 (10 to 120) | A lock is kept out to this angle, wider than the cone it was gained in. |
 | Out of Sight Grace | 105 (0 to 350) | Tics a lock may stay out of the cone or out of sight before it drops. |
@@ -159,7 +159,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Turned Shot Speed | 1 (0.25 to 3) | Speed a turned shot leaves at, as a multiple of its own. |
 | Melee Shove | 12 (0 to 40) | How far a blocked melee attacker is shoved. |
 | Perfect Block Speed | 25 (10 to 150) | How fast the shield must move into an attack for a perfect block. |
-| Bash Speed | 45 (10 to 400) | How fast the arm must push along the face for a bash. |
+| Bash Speed | 70 (10 to 400) | How fast the arm must push along the face for a bash. |
 | Bash Reach | 1.2 (1 to 2) | The bash opens the plate and its depth by this much, for the shove only. |
 | Leaned Bash | 0.6 (0 to 1) | How much of a sustained push counts as a bash (0 fast shoves only). |
 | Bash Knockback | 1.35 (0 to 3) | How far a bashed body goes. |

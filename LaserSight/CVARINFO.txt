@@ -12,22 +12,22 @@ nosave bool  rsqls_main         = true;   // per hand on/off (the menu; no keys:
 nosave bool  rsqls_off          = true;
 nosave bool  rsqls_pointer      = true;   // the dot where it lands
 nosave bool  rsqls_show_melee   = false;  // the dot (no beam) on a fist, chainsaw, saber or shield (an empty hand shows nothing)
-nosave bool  rsqls_ready_only   = false;  // hide while switching/reloading
+nosave bool  rsqls_ready_only   = true;  // hide while switching/reloading
 user float  rsqls_lower_deg    = 55.0;   // off while the gun points down past this many degrees (0 = never); a switch hides it whatever this says
-nosave float rsqls_spot_size    = 1.0;
+nosave float rsqls_spot_size    = 0.25;
 nosave float rsqls_spot_a       = 1.0;
-nosave int   rsqls_glow         = 3;      // 0 off, 1 bloom, 2 real light, 3 both
-nosave float rsqls_glow_scale   = 1.8;    // bloom size (times the dot), and the light's reach
+nosave int   rsqls_glow         = 1;      // 0 off, 1 bloom, 2 real light, 3 both
+nosave float rsqls_glow_scale   = 1.4;    // bloom size (times the dot), and the light's reach
 nosave float rsqls_glow_int     = 1.0;
 nosave bool  rsqls_ir           = false;  // only visible through light amplification goggles
 
 // ---- laser beam -----------------------------------------------------------------
 nosave bool  rsqls_beam         = true;
-nosave float rsqls_beam_a       = 0.8;    // brightness at the muzzle
-nosave float rsqls_beam_len     = 3.0;    // metres it takes to fade to nothing (0.5 .. 6)
-nosave float rsqls_beam_daylight= 0.35;   // beam brightness in FULL light, as a share of
+nosave float rsqls_beam_a       = 1;    // brightness at the muzzle
+nosave float rsqls_beam_len     = 5;    // metres it takes to fade to nothing (0.5 .. 6)
+nosave float rsqls_beam_daylight= 0.7;   // beam brightness in FULL light, as a share of
                                         // the dark: real beams show in the dark
-nosave float rsqls_lead         = 0.0;    // tics the SPOT is drawn ahead of the hand (it is a 35 Hz
+nosave float rsqls_lead         = 1;    // tics the SPOT is drawn ahead of the hand (it is a 35 Hz
                                         // world actor; the beam rides the gun). 0 off
 
 // ---- target lock -----------------------------------------------------------------
@@ -43,8 +43,8 @@ nosave color rsqls_col_target    = "ff e0 20";
 
 // ---- colours -----------------------------------------------------------------------
 nosave int   rsqls_color_mode    = 1;     // 0 one colour, 1 per hand, 2 beam and dot separately
-nosave color rsqls_col_main      = "ff 20 10";
-nosave color rsqls_col_off       = "20 ff 30";
+nosave color rsqls_col_main      = "d6 42 a8";
+nosave color rsqls_col_off       = "8f 8f ff";
 nosave color rsqls_col_dot_main  = "ff 20 10";
 nosave color rsqls_col_dot_off   = "20 ff 30";
 nosave bool  rsqls_col_per_slot  = false;
@@ -65,16 +65,16 @@ nosave float rsqls_cycle_speed   = 60.0;  // degrees of hue a second
 nosave bool  rsqls_cycle_dot     = true;
 
 // ---- headshot reaction --------------------------------------------------------------
-nosave bool  rsqls_head          = false; // the dot on a monster's head shows (what a head is: head.zs, per monster set)
+nosave bool  rsqls_head          = true; // the dot on a monster's head shows (what a head is: head.zs, per monster set)
 nosave color rsqls_col_head      = "ff ff ff";
 nosave bool  rsqls_head_pulse    = true;
 nosave float rsqls_head_pulse_hz = 4.0;
 
 // ---- phase 3: learned from each gun, the pack's muzzles, the range readout ----
-nosave bool  rsqls_arc          = true;    // a gun that lobs its shot (a grenade launcher) shows its arc, once it has fired once (the hand grenade is not measured: no arc)
-nosave bool  rsqls_arc_beam     = true;    // the beam as well as the arc's dots, bent along the arc (owner 11-06; it was straight). ON by default (owner 11-06 06:59)
+nosave bool  rsqls_arc          = false;    // a gun that lobs its shot (a grenade launcher) shows its arc, once it has fired once (the hand grenade is not measured: no arc)
+nosave bool  rsqls_arc_beam     = false;    // the beam as well as the arc's dots, bent along the arc (owner 11-06; it was straight). ON by default (owner 11-06 06:59)
 user   bool  rsqls_beam_sparkle = false;   // Beam Sparkle (owner 11-07, built 11-10): the Quest beam's outer shell sparkles gently; off
-nosave bool  rsqls_dot_enemy    = false;   // Dot Only on Enemies (owner 11-06): the dot shows only on a live hostile monster
+nosave bool  rsqls_dot_enemy    = true;   // Dot Only on Enemies (owner 11-06): the dot shows only on a live hostile monster
 nosave int   rsqls_scope_dot    = 1;       // Laser in Scope (2026-12-14): while Brutal Doom VR's scope picture is up on that hand (RSQ_ScopeService): 0 as usual, 1 a small point (1/24 of the scope's field, no bloom, no light), 2 hidden
 nosave float rsqls_arc_size     = 1.0;     // arc dot size
 nosave float rsqls_arc_a        = 0.8;     // arc dot brightness

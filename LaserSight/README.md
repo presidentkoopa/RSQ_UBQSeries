@@ -74,13 +74,13 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | **Look** | | |
 | Show Beam | On | Draws the beam from the muzzle. |
 | Show Dot | On | Draws the dot where the laser lands. |
-| Dot Size | 1 (0.25 to 4) | How big the dot is. |
-| Laser Color | ff 20 10 | The laser's color (the main hand's, or the only one when Color Mode is Single). |
+| Dot Size | 0.25 (0.25 to 4) | How big the dot is. |
+| Laser Color | d6 42 a8 | The laser's color (the main hand's, or the only one when Color Mode is Single). |
 | **Targets** | | |
 | Target Lock | On | The dot reacts when it is on a live hostile monster. |
-| Headshot Reaction | Off | The dot and the beam change when the dot is on a monster's head. |
+| Headshot Reaction | On | The dot and the beam change when the dot is on a monster's head. |
 | **Extras** | | |
-| Grenade Arc | On | A gun that lobs its shot, such as a grenade launcher, shows its arc once it has fired once. |
+| Grenade Arc | Off | A gun that lobs its shot, such as a grenade launcher, shows its arc once it has fired once. |
 | Show Range | Off | Shows the range to what the laser hits, by the gun or at the dot. |
 | Test and Debug | (page) | Every other setting: colors, when it shows, tuning numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Laser Sight setting back to its default. |
@@ -91,23 +91,23 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 |---|---|---|
 | **Beam and Dot** | | |
 | Beam Sparkle | Off | The Quest beam's outer shell sparkles gently. |
-| Dot Only on Enemies | Off | The dot shows only on a live hostile monster. |
-| Dot Glow | Both | The dot's glow: bloom, a real light, or both. |
+| Dot Only on Enemies | On | The dot shows only on a live hostile monster. |
+| Dot Glow | Bloom | The dot's glow: bloom, a real light, or both. |
 | Dot Reacts to Surface | On | The dot swims on liquids (water, slime, lava, nukage, blood) and glints on metal. |
 | Laser in Scope | Small Point | While a gun's scope shows its view (Brutal Doom VR's sniper rifle and railgun), the dot is a small point with no glow, hidden, or as usual. |
 | Infrared Only | Off | The laser is visible only through light amplification goggles. |
-| Beam Fade Length | 3 (0.5 to 6) | How many meters the beam takes to fade to nothing. |
-| Beam Brightness | 0.8 (0.1 to 1) | The beam's brightness at the muzzle. |
-| Beam in Daylight | 0.35 (0 to 1) | The beam's brightness in full light, as a share of its brightness in the dark. |
+| Beam Fade Length | 5 (0.5 to 6) | How many meters the beam takes to fade to nothing. |
+| Beam Brightness | 1 (0.1 to 1) | The beam's brightness at the muzzle. |
+| Beam in Daylight | 0.7 (0 to 1) | The beam's brightness in full light, as a share of its brightness in the dark. |
 | Dot Brightness | 1 (0 to 1) | How bright the dot is. |
-| Glow Size | 1.8 (1.1 to 4) | The bloom's size, times the dot, and the light's reach. |
+| Glow Size | 1.4 (1.1 to 4) | The bloom's size, times the dot, and the light's reach. |
 | Glow Intensity | 1 (0.1 to 4) | How strong the dot's glow is. |
 | Trace Range | 2048 (256 to 8192) | How far the laser looks, in map units. |
 | Dot Range Limit | 0 (0 to 8192) | No dot beyond this distance; 0 is as far as the trace range. |
-| Dot Lead (tics) | 0 (0 to 2) | How many tics ahead of the hand the dot is drawn. |
+| Dot Lead (tics) | 1 (0 to 2) | How many tics ahead of the hand the dot is drawn. |
 | **When It Shows** | | |
 | Show on Melee | Off | Shows the dot (no beam) on a fist, chainsaw, saber or shield too; an empty hand shows nothing. |
-| Only When Ready | Off | Hides the laser while switching or reloading. |
+| Only When Ready | On | Hides the laser while switching or reloading. |
 | Aim Down Off (deg) | 55 (0 to 90) | Turns the laser off while the gun points down past this many degrees; 0 never. |
 | Follow BD Shots | On | The dot follows Brutal Doom's shots, down the gun's bore. |
 | **Targets** | | |
@@ -120,7 +120,7 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Headshot Pulse Rate | 4 (0.5 to 20) | How fast the dot pulses on a head, in Hz. |
 | **Colors** | | |
 | Color Mode | Per Hand | One color for both hands, one per hand, or separate beam and dot colors. |
-| Off Hand Color | 20 ff 30 | The off hand's laser color. |
+| Off Hand Color | 8f 8f ff | The off hand's laser color. |
 | Main Hand Dot | ff 20 10 | The main hand's dot color, when Color Mode is Beam Dot. |
 | Off Hand Dot | 20 ff 30 | The off hand's dot color, when Color Mode is Beam Dot. |
 | Cycle Colors | Off | The laser cycles through the colors. |
@@ -138,7 +138,7 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Slot 9 | ff ff ff | The laser color for slot 9. |
 | Slot 0 | ff 20 10 | The laser color for slot 0. |
 | **Extras** | | |
-| Arc With Beam | On | The beam bends along the grenade arc as well as its dots. |
+| Arc With Beam | Off | The beam bends along the grenade arc as well as its dots. |
 | Spread Ring | Off | A ring at the dot shows where this gun's shots can land. |
 | Range Units | Meters | The range readout in meters, feet or map units. |
 | Arc Dot Size | 1 (0.25 to 4) | The size of the arc's dots. |

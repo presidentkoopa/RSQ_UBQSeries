@@ -120,7 +120,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Option | Default | What it does |
 |---|---|---|
 | **Hands** | | |
-| VR Punch | Off | A forward jab with BD22's fists lands BD22 VR's own punch (BD22 VR Reloaded only). |
+| VR Punch | On | A forward jab with BD22's fists lands BD22 VR's own punch (BD22 VR Reloaded only). |
 | Melee Opens Switches | On | Your punches, the gun butt shove, the pistol whip, the butt strike and the VR punch work a switch or door they hit. |
 | Swat Bullets | On | A monster's bullet met by your fist: the swat knocks it away, the Hadouken sends it back. |
 | Barrel Slow Mo | On | RSQ SlowMo slows the world until a launched barrel goes off, 3 seconds at most. |
@@ -146,12 +146,12 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Pistol Whip | On | Swing a pistol or revolver into something to hit it, either hand (BD22 VR Reloaded only). |
 | Shove Slow Mo | On | A landed butt shove always slows time for a moment. |
 | Blood Mist | On | A shotgun kill in the shove's slow motion bursts the monster into blood mist. |
-| Shove Speed (m/s) | 3 (1 to 8) | The speed a shove must average to hit. |
-| Slow Mo Length (ms) | 1000 (100 to 2000) | How long the shove's slow motion lasts. |
-| Club Swing Strength | 1 (0.2 to 3) | Scales the swing both the pistol whip and the butt strike need. |
+| Shove Speed (m/s) | 3.6 (1 to 8) | The speed a shove must average to hit. |
+| Slow Mo Length (ms) | 300 (100 to 2000) | How long the shove's slow motion lasts. |
+| Club Swing Strength | 3 (0.2 to 3) | Scales the swing both the pistol whip and the butt strike need. |
 | Butt Strike Speed (m/s) | 2.4 (1 to 6) | The speed at the stock a butt strike needs. |
 | Butt Forward Share | 0.5 (0 to 1) | How much of the stock's speed must point forward. |
-| Whip Speed (m/s) | 5 (2 to 10) | The speed at the muzzle a pistol whip needs. |
+| Whip Speed (m/s) | 2 (2 to 10) | The speed at the muzzle a pistol whip needs. |
 | Whip Down Share | 0.25 (0 to 0.9) | How much of the muzzle's speed must point down for a whip. |
 | **Headlock** | | |
 | Headlock Combo | On | Three blows on the monster you hold build up; the third sends it flying. |

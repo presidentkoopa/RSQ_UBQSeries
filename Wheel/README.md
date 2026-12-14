@@ -62,16 +62,16 @@ Options > Radiant Silvergun Options > RSQ Wheel
 
 | Option | Default | What it does |
 |---|---|---|
-| Weapon Wheel | On | Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. |
+| Weapon Wheel | Off | Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. |
 | Open Wheel | (key) | The key that opens and closes the wheel. Choose a card with the trigger. |
 | Either Hand | On | Either hand can point at a card and the gun goes into that hand; off, only the hand that opened it picks. |
-| Ring Layout | Always Group | Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns. |
+| Ring Layout | When Crowded | Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns. |
 | Skip Holstered Guns | Off | Next and previous weapon skip guns that have a holster; the guns they do reach get a gold light on their card. |
 | Wheel Size | 1 (0.3 to 3) | Size of the whole wheel: distance, cards and reach together. |
 | **Time** | | |
 | Time While Open | Frozen | What time does while the wheel is open: runs, slows, or stops. Slow uses RSQ SlowMo; without it, time stops. |
 | **Look** | | |
-| Palette | Standard | The wheel's colour scheme. |
+| Palette | Hell | The wheel's colour scheme. |
 | Card Look | By Gun | By Gun colours each card in its gun's colour with lit stone and halos; Classic is the ring as it was. |
 | Gun Models | On | Each card shows the gun's turning voxel model instead of its icon. |
 | Data Sheet | On | A data sheet with the hovered gun's stats opens beside the wheel. |
@@ -87,11 +87,11 @@ Options > Radiant Silvergun Options > RSQ Wheel
 |---|---|---|
 | **Picking** | | |
 | Opens On | Main Hand | Which hand the Open Wheel key opens the ring in front of. |
-| Own Cards Up To | 10 (0 to 99) | With When Crowded, up to this many weapons each get their own card; past it, one card per slot. |
+| Own Cards Up To | 15 (0 to 99) | With When Crowded, up to this many weapons each get their own card; past it, one card per slot. |
 | Keep Out of Walls | On | Where the ring would open into a wall it slides away, steps toward you, or shrinks to fit. |
 | Two Hands Compare | Off | A different gun's card under your other hand turns the sheet into a side by side comparison. |
 | Open on Your Gun | Off | The ring opens with your gun's card under your hand. |
-| Wrist Card | Off | Bring a forearm up across your chest as if checking a watch, and that hand's gun shows its card. |
+| Wrist Card | On | Bring a forearm up across your chest as if checking a watch, and that hand's gun shows its card. |
 | Open at Level Start | Off | The wheel opens at the start of every map (for testing). |
 | Close Ends Slow Time | Off | With Time While Open on Slow: closing the wheel also ends slow time that something else started. |
 | Hold Still While Open | On | No moving or stick turning in the game while the wheel is up (walking and looking round in the room still work). |
@@ -111,8 +111,8 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Slot Numbers | On | Shows each card's slot number. |
 | Cards Face You | On | Cards turn to face you, making the ring a shallow bowl. |
 | Crowded Slot Style | Fan | A crowded slot unfolds as a fan or as stars round the card. |
-| Hover Halo Breathes | Off | The hovered card's halo breathes. |
-| Edge Sweep | Off | A spark runs round each card's edge. |
+| Hover Halo Breathes | On | The hovered card's halo breathes. |
+| Edge Sweep | On | A spark runs round each card's edge. |
 | Flash on Pick | On | The ring flashes when a fan opens or a pick is confirmed. |
 | Spark Colour | Slot Colour | Colour of the burst off the card you take. |
 | Hover Light | On | The hovered card lights the room with one light. |
@@ -120,7 +120,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | **Data Sheet** | | |
 | Condition and Fire Mode | On | The data sheet shows the gun's condition (with RSQ Gun Cards' Weapon Condition) and its fire mode. |
 | Track Kills and Accuracy | On | Counts kills and accuracy per weapon as you play. |
-| Level Kills | Off | Adds a row with this level's kills and accuracy. |
+| Level Kills | On | Adds a row with this level's kills and accuracy. |
 | Gun Bonsai Rows | On | Shows each gun's Gun Bonsai level and upgrades on the sheet. |
 | Point at a Gun | On | Point at a gun on the floor and the sheet shows it against what that hand holds. |
 | Inspect Within (m) | 1.7 (0.5 to 10) | Only a gun this close shows its card when you point at it. |
@@ -164,7 +164,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Inspect Rest (tics) | 18 (0 to 70) | Tics you must point at a gun on the floor before its card shows. |
 | Wrist Card Hold (tics) | 8 (2 to 30) | Tics the wrist card pose must be held. |
 | Wrist Card Size | 0.6 (0.5 to 2) | Size of the wrist card. |
-| Palette by Name | "Standard" | A palette added by another pk3, typed by its name. |
+| Palette by Name | "Hell" | A palette added by another pk3, typed by its name. |
 | Debug Log | Off | Prints diagnostics to the console when the wheel opens. |
 
 </details>

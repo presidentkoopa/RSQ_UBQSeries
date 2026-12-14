@@ -113,7 +113,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Hold (tics) | 12 (2 to 40) | Tics it must stay at your face. |
 | **Barrels** | | |
 | Barrel Explosion | Random | Which explosion a barrel plays, or a random one each time. |
-| Barrel Sound | Kinetic | The barrel blast's sound set. |
+| Barrel Sound | Test Candidate | The barrel blast's sound set. |
 | Replace BD Barrels | On | Our barrels replace Brutal Doom's barrels too. |
 | Barrel Explosion Size | 2 (0.5 to 4) | The size of the barrel blast's art (the look only). |
 | Barrel Blast Radius | 1.5 (1 to 3) | The barrel blast's reach. |
@@ -123,7 +123,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Chain Mega Every | 3 (0 to 10) | Every Nth barrel down a chain is the mega blast (0 never). |
 | Mega Explosion Size | 0.6 (0.25 to 1.5) | Size of the mega blast; the mushroom mega is half again as big. |
 | Chain Mushroom Every | 5 (0 to 10) | Every Nth barrel down a chain is the mushroom mega (0 never). |
-| Screen Kick on Chains | Off | A small short quake from the third link of a chain up. Off by default: nothing shakes the camera unasked in VR. |
+| Screen Kick on Chains | On | A small short quake from the third link of a chain up. |
 | Big Blasts Outdoors Only | On | With no sky above, a barrel never plays the big explosions. |
 | **Explosions** | | |
 | Grenade Sound | Kinetic | The grenade blast's sound set. |

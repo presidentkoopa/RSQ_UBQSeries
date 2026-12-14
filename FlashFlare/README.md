@@ -77,12 +77,12 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Show Hand | On | Draws the hand holding the flare or the flashlight. |
 | Start With | 2 (0 to 24) | Flares you start a game with, and after dying. |
 | Boxes in Levels | On | Boxes of six flares lie beside a map's items. |
-| Shoot Out Flares | Off | A dropped or thrown flare is put out by a shot. |
+| Shoot Out Flares | On | A dropped or thrown flare is put out by a shot. |
 | **Flashlight** | | |
 | Flashlight | On | Turns the flashlight on the clip on or off. |
 | Show Flashlight | On | The flashlight hangs on its clip while it is not in your hand. |
-| Beam Size | Medium | How wide the beam is. |
-| Beam Colour | Warm White | The beam's colour, or a random one of the six each time it is switched on. |
+| Beam Size | Narrow | How wide the beam is. |
+| Beam Colour | Pink | The beam's colour, or a random one of the six each time it is switched on. |
 | Battery Never Drains | Off | The battery never drains and no meter shows. |
 | Bones Drop Battery Bits | Off | Legion of Bones kills drop battery bits (needs RSQ VisualRewards). |
 | Test and Debug | (page) | Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log. |
@@ -93,9 +93,9 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Option | Default | What it does |
 |---|---|---|
 | **Flares** | | |
-| Soft Light | Off | Double the light's radius at half the brightness. |
+| Soft Light | On | Double the light's radius at half the brightness. |
 | Sparks | On | Sparks fly off the burning end. |
-| Smoke | Off | A thin smoke trail behind a flare. |
+| Smoke | On | A thin smoke trail behind a flare. |
 | Sounds | On | Every FnF sound: the strike, the crackle, the burn-out, the bounce, the take and the click. |
 | Boosted Ignite (%) | 25 (0 to 100) | Boosted monsters (legendaries, champions) burn only below this share of their health. |
 | **Supply** | | |
@@ -103,11 +103,11 @@ Options > Radiant Silvergun Options > RSQ FnF (Flash and Flare)
 | Refill Each Level | Off | Your pocket is topped up at each new level. |
 | Refill To | 4 (1 to 24) | How many flares the pocket is topped up to. |
 | **Flashlight** | | |
-| Beam Quality | Quest | Quest, PCVR or High: the beam's range, cone layers and dust. |
+| Beam Quality | High | Quest, PCVR or High: the beam's range, cone layers and dust. |
 | Beam Length (m) | 4 (1 to 15) | The visible cone fades out over this length; the light reaches the whole range. |
 | Beam Hotspot | Off | A soft spot where the beam lands. |
 | Show Cone | On | Shows the visible tapered cone and its dust; off, the light alone. |
-| Battery (min) | 3 (0 to 60) | Minutes of light from a full battery (0 never drains). |
+| Battery (min) | 1 (0 to 60) | Minutes of light from a full battery (0 never drains). |
 | Beam Look | FnF | The beam's look: FnF's own, or DarkDoomZ's flashlight types. |
 | DarkDoomZ Beam Type | Halogen | Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone. |
 | DarkDoomZ Spill Light | On | Under the DarkDoomZ look, a spill light beside the beam light. |

@@ -11,8 +11,8 @@
 // RSQ Glow In The Dark (2026-12-07): DarkDoomZ's own were server; nosave here, its names, types and defaults unchanged.
 // separate darkdoomz.pk3 must NOT be loaded together with RSQ_GlowInTheDark.pk3 (GITD carries DarkDoomZ now).
 
-nosave int ddz_mode = 2;
-nosave int ddz_preset = 3;
+nosave int ddz_mode = 1;
+nosave int ddz_preset = 8;
 nosave int ddz_pregain = 0;
 nosave int ddz_postgain = 0;
 nosave float ddz_skymode = 1.0;

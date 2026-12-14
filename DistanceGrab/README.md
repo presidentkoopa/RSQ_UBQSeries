@@ -107,17 +107,17 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Pull Trail | On | A faint trail behind a pulled thing. |
 | Tip With Wrist | On | A held thing tips with your wrist. |
 | Swing Hits | On | A held thing swung into a monster hits it. |
-| Hit Stop | Off | A monster hit by a thrown thing freezes for a moment. |
+| Hit Stop | Tap | A monster hit by a thrown thing freezes for a moment. |
 | Sounds | On | Whoosh on a throw and a thud on a catch or landing. |
 | Landing Dust | On | A hard landing kicks up dust. |
 | **Beam and Feel** | | |
-| Dot | On | A glow where the grab line lands. |
+| Dot | Off | A glow where the grab line lands. |
 | Reach Cone | Off | Shows the cone the grab reaches through. Off by default: the beam alone. |
-| Show When Idle | On | Draws the beam even when it has found nothing. |
+| Show When Idle | Off | Draws the beam even when it has found nothing. |
 | Yield to Laser | Off | Hides the grab beam on a hand the Laser Sight is already lighting. |
 | Target Glow | On | The target lights up in its own silhouette. |
 | Voxel Flash | On | A voxel target flashes its color instead of the glow. |
-| Recolor Target | Off | Recolors the target itself. |
+| Recolor Target | On | Recolors the target itself. |
 | Catch Flash | On | A green bloom at your palm on a catch. |
 | Rumble | On | Uses the rumble route for haptics; off uses the fixed buzz (turn off if Quake Haptics is 0). |
 | Approach Ping | On | A ping that speeds up as a pulled thing closes in. |
@@ -170,7 +170,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Barrel Blast (m/s) | 4 (0 to 15) | A barrel thrown this fast goes off where it lands (0 is never). |
 | Swing Hits From (m/s) | 3 (1 to 8) | A held thing swung slower than this does not hit. |
 | **Beam and Feel** | | |
-| Beam Width | 1 (0.25 to 4) | Width of the grab beam. |
+| Beam Width | 0.25 (0.25 to 4) | Width of the grab beam. |
 | Beam Brightness | 0.8 (0.1 to 1) | Brightness of the grab beam. |
 | Dot Size | 1 (0.25 to 4) | Size of the dot. |
 | Cone Brightness | 0.45 (0.05 to 1) | Brightness of the reach cone. |

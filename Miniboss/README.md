@@ -112,13 +112,13 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Bosses | On | Boss fights: the meter fills and a Boss with its thralls arrives. |
 | Call It In | On | Use on the gold Start Fight card calls a full meter's Boss in; the watch check does not (off: it only comes by itself). |
 | Wrist Card | On | A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on). |
-| Boss Effects | Light | Light draws fewer of the repeated effect pieces (same art); Full draws every one. |
+| Boss Effects | Full | Light draws fewer of the repeated effect pieces (same art); Full draws every one. |
 | **Fight** | | |
 | Thralls | 3 (1 to 8) | Thralls that come with each Boss. |
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Difficulty | On | Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it. |
-| Rank Ceiling | On | On: the map sets how high Rank can go: Green on the first map up to Red on the second-to-last, counted in the WAD's own map order; your play moves it in the eight colours under. Off: no map limit. What you set yourself stays. |
+| Rank Ceiling | On | On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colours under. Off: no map limit. What you set yourself stays. |
 | Your Damage a Colour | 0.1 (0 to 0.3) | Your damage goes up this much for each colour the monsters are above Common. |
 | Comeback Damage | 1.5 (1 to 3) | A REVENGE or a REVIVE multiplies your damage by this for a few seconds. |
 | Comeback Seconds | 10 (0 to 30) | How long the comeback damage lasts, in seconds (0: none). |
@@ -156,16 +156,16 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Per Map Cap | 1 (1 to 10) | The most Bosses a map. |
 | Wait Under Health | 40 (0 to 100) | The Boss waits while your health is under this. |
 | Wait Over Monsters | 3 (0 to 20) | The Boss waits while more awake monsters than this are after you. |
-| Ignore Spawn Restrictions | Off | A due Boss comes regardless of the map start, low health, the exit, busy fights and room. |
+| Ignore Spawn Restrictions | On | A due Boss comes regardless of the map start, low health, the exit, busy fights and room. |
 | Nearest Arrival | 384 (128 to 2048) | The arrival spot is at least this far from you (map units). |
 | Farthest Arrival | 1024 (256 to 4096) | The arrival spot is at most this far from you (map units). |
 | Exit Distance | 768 (0 to 2048) | The Boss waits while you are within this of an exit line. |
 | **Landing** | | |
-| Landing Slow Motion (s) | 4 (0 to 5) | Seconds of slow motion for a Classic landing (0: none). |
+| Landing Slow Motion (s) | 3 (0 to 5) | Seconds of slow motion for a Classic landing (0: none). |
 | Landing At Slowest | On | The landing's slow motion runs at the slowest speed, not Slow Depth. |
 | Landing In The Dark | On | The world dims (DarkDoom Lite) through the landing. |
 | Slow Depth | -1 (0 to 90) | World speed of the landing's slow motion when Landing At Slowest is off. |
-| Boss Music | On | The Boss track plays over the fight. |
+| Boss Music | Off | The Boss track plays over the fight. |
 | **Arrival Around You** | | |
 | Stage Turn (s) | 3 (0 to 5) | Seconds of the stage turn (the landing's slow motion and dark). |
 | Thrall Ring Nearest | 400 (128 to 1536) | The thralls' ring round you, nearest (map units). |
@@ -183,7 +183,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Graves Rise Chance | 30 (0 to 100) | How often a fight raises the dead from the graves near it. |
 | Graves Rise Mode | Single Map | One risen per stone or the thrall count per stone, over the map or within the radius. |
 | Graves Radius | 1024 | Graves Rise's radius (map units). |
-| Legendary Thralls | On | With LegenDoom, every thrall is made legendary. |
+| Legendary Thralls | Off | With LegenDoom, every thrall is made legendary. |
 | Inherit Powers | On | The Boss inherits its thralls' powers. |
 | Power Cap | 5 (0 to 12) | The most distinct powers a Boss inherits. |
 | Invulnerable (s) | 5 (0 to 15) | Seconds a Boss is invulnerable after it loses a life. |
@@ -200,7 +200,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a colour for a perfect clear of a map). |
 | Rank | -1 (-1 to 100) | The Rank itself (-1: starts from the Monster Tier). |
 | Starting Rank | 0 (0 to 100) | The Rank a new game starts at. |
-| Rank Up per Life | 6 (0 to 24) | Rank gained for a Score life earned (a Score milestone). |
+| Rank Up per Life | 6 (0 to 24) | Rank gained for a Score life earned. |
 | Rank Down per Life | 3 (0 to 24) | Rank lost for a Score life lost. |
 | Director | On | The director holds a called fight while it is hot, brings it sooner when you coast, and gives a relax after. |
 | Director Hold (s) | 6 (0 to 30) | The most seconds the director holds a fight. |
@@ -299,8 +299,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | No Morph | Off | It can't be morphed. |
 | Mapwide Roar | Off | Its sight and death sounds at full volume across the map. |
 | **Champions** | | |
-| Champion Chance | 0, Never Spawn (-1 Difficulty Based, to 256) | The chance a monster is a Champion (read at each spawn; the type weights take effect on the next map). |
-| Mutation Chance | 16 (0 to 256) | The chance a Champion gets a mutation. |
+| Champion Chance | 0 (-1 to 256) | The chance a monster is a Champion (read at each spawn; the type weights take effect on the next map). |
+| Mutation Chance | 25 (0 to 256) | The chance a Champion gets a mutation. |
 | Item Bundles | On | Champions drop item bundles. |
 | Health Bonus Style | Food | Champions' health bonuses as Doom's or as food items. |
 | Champion Colours | On | Champions are coloured by their kind. |
@@ -314,7 +314,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Projectile Glow | Off | Champions' projectiles glow in their colour (experimental). |
 | Projectile Creep | Off | Champions' projectiles spawn creep (experimental). |
 | Force Champion Type | off | Forces every Champion to one type (debug). |
-| LegenDoom Champions | On | Champions work with LegenDoom's legendaries (the built-in LegenDoom Lite's too). |
+| LegenDoom Champions | On | Champions work with LegenDoom's legendaries. |
 | Boosted Legendaries | On | Transformed legendary Champions get boosted abilities. |
 | Dormant Legendaries | On | Legendary monsters become Champions after transforming. |
 | Colourblind Icons | Off | Colourblind icons for Colourful Hell beside the Champion icons. |

@@ -23,14 +23,14 @@ nosave int   ubqs_dual_start    = 0;      // "Second Saber Starts" (owner 11-02)
 nosave float ubqs_damage        = 30.0;   // the cut. The menu runs 15-60, which is 0.5x to 2.0x of this
 user  int    ubqs_locks         = 5;      // lock-on targets; the code clamps 1-8, the menu offers 1-5
 
-user  int    ubqs_color         = 0;      // main blade
-user  float  ubqs_size          = 1.0;    // main blade length. FIVE VALUES EXIST AND NO OTHERS:
+user  int    ubqs_color         = 3;      // main blade
+user  float  ubqs_size          = 1.3;    // main blade length. FIVE VALUES EXIST AND NO OTHERS:
                                           // 0.70 0.85 1.00 1.15 1.30, which are 54 65 76 88 99 cm at
                                           // vr_vunits_per_meter 34. ResolveSizeIdx snaps anything else
                                           // to the nearest of them (zscript.txt:30, :466-478), so a
                                           // value between two of them silently becomes one of them.
 user  int    ubqs_color_off     = 2;      // off blade
-user  float  ubqs_size_off      = -1.0;   // off blade length; -1 the same as the main hand
+user  float  ubqs_size_off      = 1.3;   // off blade length; -1 the same as the main hand
 user  bool   ubqs_lights_offhand = true;  // NEW. The off blade's own dynamic light. It replaces the
                                           // hand-distance merge that used to decide this for you:
                                           // "only the main hand's light when your blades are close
@@ -79,7 +79,7 @@ user  bool   ubqs_world_saber   = false;  // the whole saber drawn in the world 
                                           // (zscript.txt:1662-1663). It is also the lever for the
                                           // SteamVR two-hand-grip fix (03_SABER_AND_SAW.md 2.6).
                                           // Not a row because it should not be a choice.
-user  int    ubqs_lights        = 1;      // blade light detail: 0 none, 1 one light per blade (Quest),
+user  int    ubqs_lights        = 3;      // blade light detail: 0 none, 1 one light per blade (Quest),
                                           // 2 two per blade, 3 three (PC); the menu offers all four
 user  int    ubqs_deflect_aim   = 1;      // where a turned shot goes: 1 where you look, 0 at the
                                           // shooter, 2 a true mirror off the blade. Three real answers
@@ -101,7 +101,7 @@ nosave int   ubqs_lightning_beam = 1;     // (owner, 11-03) Force Lightning draw
 user  float  ubqs_force_gesture = 2.0;    // how sharp a push or pull gesture must be
 user  float  ubqs_gesture_straight = 0.55; // and how straight (a dot, not degrees -- 0.55 is not the
                                           // cosine of any round number)
-user  int    ubqs_saber_sound   = 0;      // 0 Graflex, 1 Vader (Rogue One), 2 Rogue Rebel
+user  int    ubqs_saber_sound   = 1;      // 0 Graflex, 1 Vader (Rogue One), 2 Rogue Rebel
 user  int    ubqs_haptics       = 1;      // controller buzz at all. The cut and the clash used to have
                                           // their own switches; they were subsets of this one
 user  int    ubqs_lefty         = -1;     // which controller the rumble goes to: -1 follow the engine's

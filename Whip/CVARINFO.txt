@@ -17,7 +17,7 @@ nosave bool   rsqwp_whip_hardcrit = true;   // RETIRED 2026-11-27 (owner: tone t
 nosave bool   rsqwp_whip_stunhold = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave bool   rsqwp_lockwhip      = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave bool   rsqwp_whip_wrap     = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-nosave bool   rsqwp_whip_pull     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_pull     = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave bool   rsqwp_whip_stun     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave bool   rsqwp_rope_jump     = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave bool   rsqwp_lock_goldcrack = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
@@ -59,7 +59,7 @@ nosave bool   rsqwp_whip_flail    = true;   // RETIRED 2026-11-27 (owner: tone t
 nosave bool   rsqwp_whip_fireball = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave bool   rsqwp_whip_hitstop  = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave bool   rsqwp_whip_marklock = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
-nosave bool   rsqwp_whip_yankgrace = false;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
+nosave bool   rsqwp_whip_yankgrace = true;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 nosave int    rsqwp_whip_fireball_knock = 0;   // RETIRED 2026-11-27 (owner: tone this thing down): read by nothing
 // the thong's physics (11-02, on the MIT reference whip: whip.zs)
 nosave float  rsqwp_whip_bend     = 1.0;    // bend stiffness, x the reference whip's leather (1 = the reference)

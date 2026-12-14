@@ -87,10 +87,10 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Dual Sabers | On | Start with a second saber as the off hand's weapon. |
 | Show Sabers | On | Each saber you own and do not hold is drawn where it hangs. |
 | **Blades** | | |
-| Main Colour | Blue | The main blade's colour. |
-| Main Length | 76 cm | The main blade's length. |
+| Main Colour | Purple | The main blade's colour. |
+| Main Length | 99 cm | The main blade's length. |
 | Off Colour | Red | The off blade's colour. |
-| Saber Sound | Graflex | The saber's sound set. |
+| Saber Sound | Vader | The saber's sound set. |
 | **Fighting** | | |
 | Damage | 30 (15 to 60) | How hard a cut hits. |
 | Rumble | On | Controller rumble on cuts and clashes. |
@@ -107,8 +107,8 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Second Saber Starts | Put Away | Whether the second saber starts put away or in your hand. |
 | Hand on the Hilt | On | Draws a hand gripping the hilt. |
 | Sword Becomes Saber | On | Brutal Doom's sword is replaced by the saber. |
-| Off Length | Same | The off blade's length, or the same as the main blade. |
-| Blade Light | Low | How many dynamic lights each blade casts. |
+| Off Length | 99 cm | The off blade's length, or the same as the main blade. |
+| Blade Light | High | How many dynamic lights each blade casts. |
 | Off Blade Light | On | The off blade casts its own dynamic light. |
 | **Fighting** | | |
 | Swing to Cut | 8 (3 to 20) | How fast the blade must travel to cut. |

@@ -39,7 +39,7 @@ nosave int    rsqgn_barrel_kind = 0;      // 0 Random (one of the five each time
 // down; on, ours replace both ExplosiveBarrel and BD's ExplosiveBarrel1 (barrel.zs RSQGN_BarrelSwap says how and the limits)
 nosave bool   rsqgn_barrel_replace_bd = true;    // on by default (owner 11-10: every barrel ours, so BD's grow down a chain too)
 user   int    rsqgn_cfgver = 0;               // settings generations done once on this machine (barrel.zs RSQGN_BarrelSwap.OnRegister)
-nosave int    rsqgn_barrel_sound = 2;     // 2 Kinetic (owner 11-10: his set, a boom and pops), 0 Combat FX (QGBX1-3), 1 Test Candidate (ST0E_U0_00001, QGBT1)
+nosave int    rsqgn_barrel_sound = 1;     // 2 Kinetic (owner 11-10: his set, a boom and pops), 0 Combat FX (QGBX1-3), 1 Test Candidate (ST0E_U0_00001, QGBT1)
 nosave int    rsqgn_grenade_sound = 0;    // Grenade Sound: 0 Kinetic (the owner's set), 1 Original (the pack's bangs)
 nosave float  rsqgn_barrel_size = 2.0;    // Barrel Explosion Size (owner 11-12): the barrel blasts' art, x what it was (the look only)
 nosave float  rsqgn_barrel_radius = 1.5;  // Barrel Blast Radius (owner 11-12): the blast's reach, x what it was (128 map units a lone barrel: 192 at 1.5)
@@ -64,6 +64,6 @@ nosave int    rsqgn_chain_mega = 3;       // Chain Mega Every (owner 11-10): eve
 nosave int    rsqgn_chain_mush = 5;       // Chain Mushroom Every (owner 11-10): every Nth is the mushroom mega, big (0 never; wins over the mega)
 nosave bool   rsqgn_big_outdoors = true;   // Big Explosions: Outdoors Only (owner 2026-11-23 09:58): with no sky over it a barrel never plays the big ones (the chain's mega and mushroom, #6 Heavy, chain growth past x1): #5 Snap instead
 nosave bool   rsqgn_chain_escalate = true; // Chain Escalation: each link blows bigger (#5, #5 x1.25, #6, #6 x1.2, the finale) and blinks shorter (10 8 6 6 4 tics; it stands longer, the blast keeps stock's timing)
-nosave bool   rsqgn_chain_kick  = false;  // Screen Kick on Chains: a small short quake from the third link up (2026-12-12 code read: off by default, owner-approved comfort fix: a camera shake is never on unasked in VR; the option stays)
+nosave bool   rsqgn_chain_kick  = true;  // Screen Kick on Chains: a small short quake from the third link up (owner 2026-12-14: on by default, his own setting)
 nosave bool rsqgn_bd_launchers = true;   // Brutal Doom's Launchers (owner 11-09): BD's rocket and grenade launcher shots go off with our blast (bdlaunch.zs)
 nosave int    rsqgn_ceilfit = 2;            // Explosions Under the Ceiling (owner 2026-11-23: "some of our explosions clip through ceilings"): 0 Off, 1 RSQ Grenade's, 2 Every Mod's (explosions.zs RSQGN_CeilFit / RSQGN_CeilWatch)

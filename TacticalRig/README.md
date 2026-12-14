@@ -111,7 +111,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | **Body** | | |
 | Seated | Off | You play sitting down: the rig hangs from your seated eye height. |
 | Measure Height | (button) | Measures your eye height so the holsters fit your body. |
-| Rig Anchor | Your Eyes | What the standing rig hangs from: Your Eyes (your headset's standing height), Measured Height, or Game View (the game's fixed 1.45 m view height, the old way). A holster layout you placed by hand, or a saved profile, keeps Game View when you update. |
+| Rig Anchor | Your Eyes | What the standing rig hangs from: your eyes (the default), your measured height, or the game's fixed view height (the old way). |
 | Rig Height (m) | 0 (-0.3 to 0.3) | Raises or lowers the whole rig, every holster and the torso together. |
 | Rig Length | 1 (0.8 to 1.2) | Stretches the rig below the chest: the hips and belt go lower or higher while the shoulders stay. |
 | Torso | On | Wear a torso that the holsters sit on. |
@@ -178,9 +178,9 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Off Grip Keys | "443 436" | Key codes that are the off grip. |
 | Empty Hand Weapon | (blank) | The weapon an empty hand holds (blank is the fist). |
 | **Torso Fit** | | |
-| Torso Height (m) | -0.2 (-0.45 to 0) | How far below your eyes the torso's collar sits. |
-| Torso Forward (m) | -0.04 (-0.2 to 0.15) | How far forward of your eyes the torso sits. |
-| Torso Size | 1 (0.6 to 1.5) | Size of the torso. |
+| Torso Height (m) | 0 (-0.45 to 0) | How far below your eyes the torso's collar sits. |
+| Torso Forward (m) | -0.05 (-0.2 to 0.15) | How far forward of your eyes the torso sits. |
+| Torso Size | 0.8 (0.6 to 1.5) | Size of the torso. |
 | Helmet Height (m) | 0 (-0.15 to 0.15) | Raises or lowers the helmet from where it rests. |
 | Low Health Glow (%) | 35 (0 to 100) | Health under which the torso breathes red. |
 | **Cigarettes** | | |

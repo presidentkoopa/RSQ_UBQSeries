@@ -16,11 +16,11 @@ nosave int    rsqmb_bf_cooldown   = 90;     // seconds after one began before th
 nosave int    rsqmb_bf_cap1       = 1;      // most Bossfights a map (owner 2026-11-25: "limit minibosses to one per map?"; renamed from rsqmb_bf_cap, 2, so a saved 2 does not hold)
 nosave int    rsqmb_bf_minhp      = 40;     // it waits while your health is under this
 nosave int    rsqmb_bf_busy       = 3;      // it waits while more awake monsters than this are after you within 1536
-nosave bool   rsqmb_bf_ignore     = false;  // Ignore Spawn Restrictions (owner 11-06): a due Bossfight comes regardless of Too Early, Low Health, Near Exit, Too Busy and No Room (bossfight.zs Guard / PlanArrival)
+nosave bool   rsqmb_bf_ignore     = true;  // Ignore Spawn Restrictions (owner 11-06): a due Bossfight comes regardless of Too Early, Low Health, Near Exit, Too Busy and No Room (bossfight.zs Guard / PlanArrival)
 nosave float  rsqmb_bf_near       = 384;    // the arrival spot: at least this far from you (map units; 32 = 1 m)
 nosave float  rsqmb_bf_far        = 1024;   // and at most this far
 nosave float  rsqmb_bf_exit       = 768;    // it waits within this of an exit line
-nosave float  rsqmb_bf_slow       = 4.0;    // seconds of RSQ SlowMo for the landing (0: none; at most 5). 4 since the staggered arrival (2026-11-09: the thralls one by one, then the miniboss, all inside it)
+nosave float  rsqmb_bf_slow       = 3;    // seconds of RSQ SlowMo for the landing (0: none; at most 5). 4 since the staggered arrival (2026-11-09: the thralls one by one, then the miniboss, all inside it)
 nosave float  rsqmb_bf_style      = 0.25;   // meter points a RSQ Score style point
 nosave float  rsqmb_bf_xp         = 0.2;    // meter points a Gun Bonsai XP point
 nosave int    rsqmb_bf_from       = 2;      // Bossfight Meter Fills From: 0 Score (style), 1 Gun Bonsai (XP), 2 Both; kills, chains and time always (owner 11-05)
@@ -33,7 +33,7 @@ user   bool   rsqmb_bf_hud        = true;   // the meter on the HUD
 user   float  rsqmb_bf_hud_size   = 1.5;    // its size
 nosave int    rsqmb_thralls       = 3;      // thralls per miniboss (1-8)
 // CUT 2026-11-12 (owner): the classic pick at level load and its rsqmb_classic, rsqmb_per_map, rsqmb_map_chance, rsqmb_radius.
-nosave bool   rsqmb_legend_thralls = true;  // with LegenDoom: every thrall is made legendary (owner 11-10); off: a Bossfight's thralls get the plain health boost
+nosave bool   rsqmb_legend_thralls = false;  // with LegenDoom: every thrall is made legendary (owner 11-10); off: a Bossfight's thralls get the plain health boost
 nosave bool   rsqmb_inherit       = true;   // the miniboss inherits its thralls' powers
 nosave int    rsqmb_inherit_cap   = 5;      // most distinct powers inherited (legendary not counted). Was rsqmb_inherit_max, whose old default 4 was read as 5 so a saved 4 would not hold, which made the menu's 4 do nothing; renamed instead (2026-12-07), as rsqmb_bf_cap1 was
 nosave int    rsqmb_lives         = 3;      // lives in all (3 = it dies on the third)
@@ -45,7 +45,7 @@ nosave float  rsqmb_invuln        = 5.0;    // seconds invulnerable after a lost
 nosave int    rsqmb_slow_depth    = -1;     // world speed % of the landing's slow motion when Landing At Slowest is off; -1 = RSQ_SlowMo's own (rsm_depth)
 nosave bool   rsqmb_bf_slowest    = true;   // Landing At Slowest (owner 11-09): the landing slow-mo at SlowMo's slowest (0.05), not Slow Depth
 nosave bool   rsqmb_bf_dark       = true;   // Landing In The Dark (owner 11-09): RSQ Glow In The Dark holds DarkDoomZ at DarkDoom Lite through the landing (Black until 2026-12-12: dim, not black, the comfort fix)
-nosave bool   rsqmb_bf_music      = true;   // Bossfight Music (2026-11-09): the owner's track over the fight (RSQ VisualRewards' scene music; its Scene Music row turns it off per player)
+nosave bool   rsqmb_bf_music      = false;   // Bossfight Music (2026-11-09): the owner's track over the fight (RSQ VisualRewards' scene music; its Scene Music row turns it off per player)
 nosave bool   rsqmb_score         = true;   // push awards to RSQ_Score
 server bool   rsqmb_tierup        = true;   // the Boss fight's colour step: a Boss won is one colour up, a Boss lost one down (tierup.zs; with Rank on, from Rank's colour). No menu row since 2026-11-24 (owner: "it seems pointless"): it is how Rank moves on a Boss, not a rule of its own
 // THE ARRIVAL, AROUND YOU (design/BOSS_REWORK.md 2, 2026-11-23; arrival2.zs). Code only, not run.
@@ -78,7 +78,7 @@ user   bool   rsqmb_fx            = true;   // the original Minibosses!' art: th
 // fallback bursts, and LegenDoom's legendary after-images (a ghost and its flicker light spawned every tic on every
 // transformed legendary: LegenDoom's own, not editable) cut to two tics in four, every legendary's. A server setting: what
 // is spawned is the same on every machine.
-nosave int    rsqmb_bossfx        = 0;
+nosave int    rsqmb_bossfx        = 1;
 nosave noarchive bool rsqmb_debug = false;  // console lines for every rule as it fires
 server noarchive string rsqmb_ex_force = "";   // TEST: the Big Boss class to call (empty: the usual pick)
 user bool     rsqmb_wristcard     = true;   // Start Fight Card (owner 11-12; inside the off-hand wrist from 11-15, "like looking at pulse"): always shown when you turn the inside of the off wrist to your eyes, grey until the fight can be called (and always with Call It In off, 2026-11-27), gold then; Use on the gold card calls the fight in
@@ -273,7 +273,7 @@ nosave int champion_weight_Silver		= 2;
 nosave int champion_weight_Gold			= 1;
 
 // Mutation control
-nosave int champion_Mutations			= 16;
+nosave int champion_Mutations			= 25;
 
 nosave int champion_weight_Titan		= 2;
 nosave int champion_weight_Undying		= 1;

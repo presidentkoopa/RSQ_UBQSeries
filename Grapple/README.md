@@ -61,7 +61,7 @@ Options > Radiant Silvergun Options > RSQ Grapple
 | Ledge: Floor Tops Count | On | Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it. |
 | **Controls** | | |
 | Hook Hand | Off Hand | Which hand fires the hook. |
-| Aim Dot | On | While the hook is ready, a small dot shows where the claw would bite. |
+| Aim Dot | Off | While the hook is ready, a small dot shows where the claw would bite. |
 | Fire Hook | (key) | The key or button that fires the hook. |
 | Test and Debug | (page) | Aim trims, range and the debug log. |
 | Reset All | (button) | Puts every RSQ Grapple setting back to its default. |
@@ -76,7 +76,7 @@ Options > Radiant Silvergun Options > RSQ Grapple
 | Firing Line | On | The claw rides the line a gun in the hook hand fires, its roll included. |
 | Gun Bore | On | The firing line uses Brutal Doom VR's bore offset, as its guns and lasers do. |
 | **Tuning** | | |
-| Range | 780 (256 to 2048) | How far the hook reaches, in map units. |
+| Range | 1024 (256 to 2048) | How far the hook reaches, in map units. |
 | Debug Log | Off | Prints every bite, kick and slow-motion event to the console. |
 
 </details>

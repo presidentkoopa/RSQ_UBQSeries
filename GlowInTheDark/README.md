@@ -59,17 +59,17 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Option | Default | What it does |
 |---|---|---|
 | Glow In The Dark | On | Turns the whole glow on or off. |
-| Profile | 2 | The colour profile the map's glow uses: a named one, a random one, or Custom. |
+| Profile | 0 | The colour profile the map's glow uses: a named one, a random one, or Custom. |
 | Shuffle Profile | (button) | Switches to a different named profile now (its own colours, pulse and look); on Custom or Random Profile, new colours only. |
 | Randomize Look | (button) | Makes up a whole new look now (colours, pulse, strength) and switches Profile to Custom. |
 | Strength | 1 (0.1 to 2) | The overall glow strength, on top of the profile's. |
 | **Colours** | | |
 | Reroll Colours | Every Map | New colours on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays. |
-| Reroll Every (min) | 5 (1 to 30) | How many minutes between new colours when Reroll Colours is Timed. |
+| Reroll Every (min) | 1 (1 to 30) | How many minutes between new colours when Reroll Colours is Timed. |
 | Randomize Colours | (button) | New colours now, the same profile and look. |
 | **Darkness** | | |
-| Darkness Mode | Compress | How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level. |
-| Darkness Level | Dismal | How dark the built-in DarkDoomZ makes the map. |
+| Darkness Mode | Subtract | How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level. |
+| Darkness Level | Pure | How dark the built-in DarkDoomZ makes the map. |
 | **Glow Types** | | |
 | Floors and Ceilings | On | Floors and ceilings glow on every room's walls. |
 | Liquids Glow | On | Liquids glow. |
@@ -90,10 +90,10 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Splash Flares | On | Something dying in a liquid flares the pool. |
 | Guess Liquids by Name | On | Also glows flats whose name says liquid, for unknown map packs. |
 | Hurt Floors Throb Red | On | Floors that hurt and are not a known liquid throb red. |
-| Secret Rooms Shimmer | Off | Secret rooms shimmer gold until found. |
+| Secret Rooms Shimmer | On | Secret rooms shimmer gold until found. |
 | Stronger in the Dark | On | The glow is stronger in dark rooms. |
-| One Colour Per | By Profile | One colour per tag group or per room, or as the profile decides. |
-| Blend Rooms | Off | Blends neighbouring rooms' colours for seamless walls. |
+| One Colour Per | Each Room | One colour per tag group or per room, or as the profile decides. |
+| Blend Rooms | On | Blends neighbouring rooms' colours for seamless walls. |
 | Ordinary Doors Too | On | Ordinary doors get a faint cool edge too. |
 | Things Strength | 1 (0.2 to 2) | How strongly switches, exits and doors glow. |
 | **Reactions** | | |

@@ -68,7 +68,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Slow Motion Key | (key) | The key that starts and ends your slow motion. |
 | Crisis Dive Key | (key) | The key for the Crisis Dive: a leap with the world slowed. |
 | Crisis Dive Air Time | 1.5 (1 to 3) | How many times longer the dive stays in the air than at 1. It lands just as far. |
-| World Speed | 0.25 (0.05 to 0.95) | How slow the world goes (0.25 is a quarter speed). |
+| World Speed | 0.2 (0.05 to 0.95) | How slow the world goes (0.25 is a quarter speed). |
 | **Slow Motion** | | |
 | Adrenaline | On | Your held slow motion spends an adrenaline meter you fill with kills, near misses and the damage you take. |
 | Dodgeable Bullets | On | Enemy bullets become slow rounds you can see and dodge. |
@@ -101,13 +101,13 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Slow Me Too Strength | 1 (0 to 1) | How much of the world's slowing you take with Slow Me Too: 1 as slow as the world, 0 none. |
 | Auto Cooldown (s) | 25 (0 to 60) | Seconds after an automatic slow motion before the next automatic one may start. |
 | **Look** | | |
-| Colour Drain | Off | Colours drain while time is slowed. |
+| Colour Drain | On | Colours drain while time is slowed. |
 | Colour Drain Amount | 0.35 (0.05 to 1) | How much colour goes at full depth. |
 | Shot Trails | On | Your shots leave a fading trail. |
 | Missile Wakes | On | Slowed missiles leave a wake. |
 | Stored Bar | On | The adrenaline meter's bar: fills as you earn, drains as you spend. |
 | Bar Animation | On | The countdown bar's sweeping band, breathing edge and refill glint. |
-| Bar Colour | Green | The countdown bar's colour. |
+| Bar Colour | Teal | The countdown bar's colour. |
 | Bar Size | 1.5 (0.5 to 2.5) | The countdown bar's thickness. |
 | **Crisis Dive** | | |
 | World Speed | 0.1 (0.05 to 0.95) | The world's speed through a Crisis Dive. |
@@ -118,7 +118,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | **Your Triggers** | | |
 | Slow Motion Key | On | Your bound Slow Motion key starts slow motion. |
 | Crisis Dive | On | Your bound Crisis Dive key starts a dive. |
-| Wrist Cross Bursts | Off | The wrist cross starts a 4 second burst instead of toggling. |
+| Wrist Cross Bursts | On | The wrist cross starts a 4 second burst instead of toggling. |
 | Burst | On | The wrist cross's 4 second burst can start. |
 | Wheel | On | Opening RSQ Wheel slows the world. |
 | Gun Butt Shove | On | RSQ Melee's gun butt shove slows the world. |
@@ -133,12 +133,12 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | **Automatic Triggers** | | |
 | Boss | On | A Boss's slow window, and a Boss landing. |
 | Close Call | Off | A rocket or fireball about to hit you up close slows the world for a moment. |
-| Reload | Off | A reload by hand buys a moment of slow motion. A reload from the Reload button does not. |
+| Reload | On | A reload by hand buys a moment of slow motion. A reload from the Reload button does not. |
 | Reload When | Always | Reload slow motion always, or only at low health. |
-| Reload Length | Fixed Time | How long a reload's slow motion lasts. |
-| Reload Hands | Either Hand | Whose reload counts: either hand, one hand, or both at once. |
-| Grenade Blast | Off | A grenade's blast slows the world. |
-| Over Under Blast | Off | The over-under 40 mm's blast slows the world. |
+| Reload Length | Whole Reload | How long a reload's slow motion lasts. |
+| Reload Hands | Main Hand | Whose reload counts: either hand, one hand, or both at once. |
+| Grenade Blast | On | A grenade's blast slows the world. |
+| Over Under Blast | On | The over-under 40 mm's blast slows the world. |
 | Locked Barrel | On | A locked barrel throw or uppercut landing on its monster slows the world. |
 | Barrel Multi Kill | On | One barrel's blast killing 2 or more monsters slows the world. |
 | Chain Reaction | On | A barrel's blast setting off another barrel slows the world. |
@@ -190,7 +190,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Grey World | On | The world goes grey (your view only) while you are DOWN. |
 | Fade (s) | 1 (0 to 3) | How long the grey takes to come in and to go. |
 | Fog Tint Strength | 0.6 (0 to 1) | How deep the fog colour lies over the grey. |
-| Fog Colour | Blood Red | The fog's colour while you are DOWN. |
+| Fog Colour | Bone White | The fog's colour while you are DOWN. |
 | Room in Colour | Small Rooms | Your targets' room stays in colour. |
 | DarkDoomZ | Black | DarkDoomZ's darkness while you are DOWN. |
 | **Lean and Walkers** | | |

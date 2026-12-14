@@ -72,12 +72,12 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 |---|---|---|
 | Show Cards | Always | When the small card on the gun shows: never, always, when you look at the gun, on the watch check (with Watch Card off: on, the watch card takes the check) or on reload. |
 | Watch Card | On Check | The full card flat on the back of the wrist: off, when you check your watch, or always. |
-| Watch Shows | Weapon | What the watch card shows with a gun in hand: the Weapon card, the Status card or both on one card. |
+| Watch Shows | Both | What the watch card shows with a gun in hand: the Weapon card, the Status card or both on one card. |
 | **Look** | | |
-| Card Colour | Per Gun | The cards' colour: each gun its own, by ammo type, or one colour for all. |
+| Card Colour | Cyan | The cards' colour: each gun its own, by ammo type, or one colour for all. |
 | Material | Glass | The card's material: solid, glass, glow, or no background panel. |
-| Card Opacity | 0.85 (0.1 to 1) | How solid the glass and glow cards are. |
-| Card Glow | Off | Makes the cards fullbright (Quest), or fullbright with a small light at the hand (PCVR). |
+| Card Opacity | 0.8 (0.1 to 1) | How solid the glass and glow cards are. |
+| Card Glow | PCVR | Makes the cards fullbright (Quest), or fullbright with a small light at the hand (PCVR). |
 | Key Icons | On | Shows the key icons on the Status card, lit when you hold the key. |
 | **HUD** | | |
 | Hide HUD Health |  | Removes health and armor from the status bar, since the cards show them. |
@@ -92,14 +92,14 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | Option | Default | What it does |
 |---|---|---|
 | **Cards** | | |
-| Gun Bonsai on Card | Off | Shows Gun Bonsai's level, XP and upgrades below the Weapon card on the watch. |
+| Gun Bonsai on Card | On | Shows Gun Bonsai's level, XP and upgrades below the Weapon card on the watch. |
 | Both Guns One Card | Off | Puts both guns on the main hand's small card, the off hand's rounds in the small row. |
 | Small Card Colours | Ermac | The small card's colours: Ermac's own or the Wheel's palette. |
 | Small Card Font | JFO | The small card's font: JFO or Ermac's. |
 | Text Quality | Quest | Quest draws the text at half resolution with fewer voxels; PCVR draws it at full resolution. |
 | Cards Alive | On | The cards breathe slowly, like the slow-motion bars; off keeps them steady. |
 | Level Card Swap | On | The small card fades out while the weapon level card shows at that hand. |
-| Ammo Word | On | Shows the AMMO or MAGAZINE word on the card. |
+| Ammo Word | Off | Shows the AMMO or MAGAZINE word on the card. |
 | Low Ammo Colour | On | Colours the magazine count green, yellow, then red as it runs low. |
 | Map Keys Only | On | Shows only the key kinds this map has; off always shows all six. |
 | **Behaviour** | | |
@@ -108,8 +108,8 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | Hide at Eye | Off | Hides the small card while the gun is up at your eye for sights or a scope. |
 | **Placement** | | |
 | Small Card Up | 0 (-100 to 100) | Moves the small card up or down about the hand, in degrees. |
-| Small Card Side | 0 (-100 to 100) | Moves the small card sideways about the hand, in degrees. |
-| Small Card In | 0 (-12 to 12) | Moves the small card in toward you along the forearm or out, in cm. |
+| Small Card Side | -1 (-100 to 100) | Moves the small card sideways about the hand, in degrees. |
+| Small Card In | -6 (-12 to 12) | Moves the small card in toward you along the forearm or out, in cm. |
 | Watch Card Up | 0 (-30 to 30) | Moves the watch card up or down as it reads. |
 | Watch Card Side | 0 (-30 to 30) | Moves the watch card sideways; only when Draw in World is on, since the hand-drawn watch card cannot move sideways. |
 | World Card Size | 1.4 (0.5 to 2.5) | The size of the cards drawn in the world. |
