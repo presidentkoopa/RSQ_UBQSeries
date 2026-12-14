@@ -94,8 +94,6 @@ OptionMenu "RSQML_Test"
 	Option "Swat Bullets", "rsqml_bullets", "OnOff"
 	// tip: RSQ SlowMo slows the world until a launched barrel goes off, 3 seconds at most.
 	Option "Barrel Slow Mo", "rsqml_barrel_slowmo", "OnOff", "rsqml_barrel_launch"
-	// tip: An uppercut into a barrel lifts it up and away like Brutal Doom's kick.
-	Option "Uppercut Barrels", "rsqml_uppercut_barrels", "OnOff"
 	// tip: A glowing ring shows where a barrel will land: red on a monster, amber on the floor.
 	Option "Landing Ring", "rsqml_barrel_ring", "OnOff", "rsqml_barrel_launch"
 	// tip: BOOM! over the monster a barrel will hit (needs RSQ VisualRewards).

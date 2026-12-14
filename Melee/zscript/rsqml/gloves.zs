@@ -753,7 +753,7 @@ class RSQML_Gloves : StaticEventHandler
 				int pk = ClassifySwing(sw, st.path, (cos(pmo.angle), sin(pmo.angle)), RSQML.SV("rsqml_punch_uppercut_rise", 0.5));
 				used = RSQML_BarrelAim.Struck(pmo, st.prevHand, st.hand, pk == PK_UPPER ? "uppercut" : pk == PK_HOOK ? "hook" : "jab", h);
 			}
-			else used = (RSQML.SVI("rsqml_barrel_launch", 1) != 0 || RSQML.SVI("rsqml_uppercut_barrels", 0) != 0 || LockOnKicks(pmo)) && KickBarrel(pmo, g, h, st, avg, gr);
+			else used = (RSQML.SVI("rsqml_barrel_launch", 1) != 0 || LockOnKicks(pmo))   /* (Uppercut Barrels, its own row, is gone: owner 2026-12-14 13:59) */ && KickBarrel(pmo, g, h, st, avg, gr);
 			// A SWITCH OR A DOOR the fist meets this tic (any punch: jab, hook, uppercut): worked as a Use press
 			// (core.zs UseLineAlong). Not when BD22 VR's own punching deals this fist's blow: its punch works the line itself
 			// (its fists.zs PunchUse), and two would flip a repeatable switch twice.
