@@ -72,7 +72,7 @@ class RSQCT_Classes : EventHandler
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
-		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
+		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
 		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
@@ -427,8 +427,13 @@ class RSQCT_Classes : EventHandler
 		{
 			if (!playeringame[i] || !players[i].mo) continue;
 			bool lesson = started && cur == R_DOWN && !open[R_DOWN] && !dark[R_DOWN];
-			if (lesson) { if (godSet & (1 << i)) players[i].cheats &= ~CF_GODMODE; }
+			// BLOCKS LAND ON YOU (owner 15:17, "the shieldsaw does not block"): god mode returns from the damage before any
+			// inventory sees it (gzdoom p_interaction.cpp: the CF_GODMODE check, then AbsorbDamage), so the ShieldSaw's held
+			// block and the saber's never ran. In these rooms no god mode: your health is kept full instead
+			bool blocks = started && (cur == R_SHIELD || cur == R_SABER || cur == R_BACK);
+			if (lesson || blocks) { if (godSet & (1 << i)) players[i].cheats &= ~CF_GODMODE; }
 			else if (!(players[i].cheats & CF_GODMODE)) { players[i].cheats |= CF_GODMODE; godSet |= 1 << i; }
+			if (blocks && players[i].mo.health > 0 && players[i].mo.health < 100) { players[i].mo.health = 100; players[i].health = 100; }
 		}
 		if (!started) { if (level.maptime >= 2) Start(mo); return; }
 		for (int k = 0; k < NR; k++) Hold(k);
@@ -946,6 +951,12 @@ class RSQCT_Classes : EventHandler
 			if (ps && level.maptime >= painUntil[k]) { t.SetState(ps, true); t.tics = 10; painUntil[k] = level.maptime + 10; t.A_StartSound(t.PainSound, CHAN_VOICE); }
 			Pop(t, TCOL[k], 1.0);
 		}
+		// SABER: cut the monster (owner 15:18: "why am i cutting locks with the saber and not a test enemy"); SHIELDSAW: hit it
+		// with the thrown disc. Each goes green on the board as it lands (15:19: it waited until the rest were done)
+		if (e.Thing == teacher[R_SABER] && cur == R_SABER && e.DamageType == 'Saber' && e.DamageSource && e.DamageSource.player && !open[R_SABER])
+		{ Step(R_SABER, 0); React(e.Thing, "CUT", C_GOOD); Finish(R_SABER); }
+		if (e.Thing == teacher[R_SHIELD] && cur == R_SHIELD && Named(e.Inflictor, "ssq_disc") && !open[R_SHIELD])
+		{ Step(R_SHIELD, 3); Step(R_SHIELD, 4); React(e.Thing, "HIT", C_GOOD); Finish(R_SHIELD); }
 		// SHIELDSAW's bash: the shield shoved into the teacher (its blow is 'Melee', yours)
 		// GUNS' pistol whip (RSQ Melee club.zs, with BD22 VR Reloaded: Brutal Doom's own punch, MeleeStrike..., flies from the
 		// swung pistol): that blow on the teacher
@@ -1457,7 +1468,7 @@ class RSQCT_Classes : EventHandler
 		else if (room == R_SABER) { ok = mod == 'Saber'; if (!ok && pl) hint = "USE THE SABER"; }
 		else if (room == R_FIRE) { ok = Named(inflictor, "grenade") || Named(inflictor, "rsqgn_"); if (!ok && pl) hint = "USE A GRENADE"; }
 		Log(String.Format("lock %d.%d hit by %s (%s, %s): %s", room, slot, Cls(inflictor), Cls(source), mod, ok ? "opens" : "no"));
-		if (ok) { if (room == R_SHIELD) Step(R_SHIELD, 4); Finish(room); }
+		if (ok) { Step(room, 0); if (room == R_SHIELD) Step(R_SHIELD, 4); Finish(room); }
 		else if (hint != "" && t) React(t, hint, TCOL[room]);
 		return ok;
 	}

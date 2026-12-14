@@ -161,9 +161,9 @@ BOARD = {
         ["PUNCH THE SHOT: IT FLIES BACK", "THEN ITS BULLETS: IT COUNTS 3, 2, 1. PUNCH ACROSS YOUR CHEST AS THEY REACH YOU"]),
     7: ("SHIELDSAW", "BLACK", "THE SHIELD IS IN YOUR OFF HAND",
         ["BLOCK: HOLD ITS FACE BETWEEN YOU AND THE SHOT", "BASH: SHOVE ITS FACE INTO THE MONSTER", "HOLD THE OFF TRIGGER, POINT IT AT THE MONSTER: A RING",
-         "HOLD THE OFF TRIGGER, SWING, LET GO: THE DISC FLIES", "HIT THE RED LOCK WITH THE DISC"]),
+         "HOLD THE OFF TRIGGER, SWING, LET GO: THE DISC FLIES", "HIT THE MONSTER WITH THE DISC"]),
     8: ("SABER", "WHITE", "THE SABER IS IN YOUR MAIN HAND",
-        ["SWING THE BLADE THROUGH THE RED LOCK", "BLOCK: HOLD THE BLADE ACROSS THE SHOT'S WAY", "THROW: HOLD THE TRIGGER, SWING, LET GO. IT COMES BACK"]),
+        ["CUT THE MONSTER: SWING THE BLADE THROUGH IT", "BLOCK: HOLD THE BLADE ACROSS THE SHOT'S WAY", "THROW: HOLD THE TRIGGER, SWING, LET GO. IT COMES BACK"]),
     9: ("REACH", "ABYSS", "THE KEY IS BEHIND THE BARS ON YOUR RIGHT",
         ["PALM OUT AT THE KEY, FLICK YOUR WRIST BACK: IT COMES", "GRIP THE BARREL UP CLOSE AND CARRY IT", "SWING IT AT THE BRICK WALL AND LET GO",
          "PUNCH THE NEXT BARREL WHERE IT STANDS: IT FLIES"]),
@@ -240,13 +240,11 @@ def build():
     # ---- 7 SHIELDSAW (Black): the lock takes only the thrown disc
     k = 7; y0 = y
     y = room(k, y0, 576, "BLACK", "WHITE", WALL)
-    plate(40, y0 + 576, 0, WALL); lockspot(k, 40, y0 + 576, 16)
     pad(-150, y0 + 260, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 260, tid=100 * k + 1)
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 8 SABER (White): the lock takes only the blade
     k = 8; y0 = y
     y = room(k, y0, 512, "WHITE", "WHITE", WALL)
-    plate(40, y0 + 512, 0, WALL); lockspot(k, 40, y0 + 512, 16)
     pad(-150, y0 + 240, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 240, tid=100 * k + 1)
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 18 THE FORCE (White), standing here after SABER: push, pull, grip, the Force jump
