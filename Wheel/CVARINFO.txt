@@ -42,7 +42,7 @@
 // wr_suppress_native_wheel itself is declared further down, in the block that
 // came across with the rest of the wheel's cvars. It is `user bool` and ON by
 // default. Do not declare it twice.
-user int  wr_wheel_mode = 0;
+user int  wr_wheel_mode = 1;
 
 // RSQ: ONE RING, EITHER HAND. On: whichever hand points at (or reaches into) a card picks it, and
 // the gun goes into that hand; one bind (Wheel: open) raises it. Off: REMA's wheel per hand --

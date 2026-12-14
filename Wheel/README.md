@@ -64,7 +64,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 
 | Option | Default | What it does |
 |---|---|---|
-| Weapon Wheel | Off | Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. |
+| Weapon Wheel | On | Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. |
 | Open Wheel | (key) | The key that opens and closes the wheel. Choose a card with the trigger. |
 | Either Hand | On | Either hand can point at a card and the gun goes into that hand; off, only the hand that opened it picks. |
 | Ring Layout | When Crowded | Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns. |
