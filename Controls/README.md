@@ -6,7 +6,7 @@ The series' buttons and its How To Play. RSQ_Controls.pk3 is the pk3 that sets t
 **RSQoopaControls**, the owner's controller layout, once when it first loads, and any time from Radiant Silvergun
 Options, where the same row switches back to **your own controls** (saved the moment you switched away from them).
 It also carries the series' one How To Play page, "HOW TO RIP AND TEAR": core moves only, five tabs (CONTROLS,
-BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: seven rooms, each taught by one of the colored monsters, each
+BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: thirteen rooms, each taught by one of the colored monsters, each
 opened by making that room's move.
 
 <a name="how-to-play"></a>
@@ -26,7 +26,7 @@ opened by making that room's move.
 | Start a new game | About 5 seconds into the first map, one line: "HOW TO PLAY: OPTIONS > RADIANT SILVERGUN OPTIONS", once that game | |
 | Open How To Play and press Left on the CONTROLS tab | The TUTORIAL tab: one row, PLAY THE TUTORIAL. Select asks yes / no; Yes starts the Tutorial (the map RSQCLASS) | |
 | Press Go to Tutorial (Options > Radiant Silvergun Options, the first row, in gold), then Yes | The Tutorial starts (from the title screen or a game: the game you are in is left) | |
-| Type `map RSQCLASS` in the console | The Tutorial starts: seven rooms (THE DOOR, HANDS, SEND IT BACK, REACH, FIRE AND LIGHT, OFF THE FLOOR, SLOW). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
+| Type `map RSQCLASS` in the console | The Tutorial starts: thirteen rooms (THE DOOR, FITTING, GUNS, TWO HANDS, HANDS, SEND IT BACK, SHIELDSAW, SABER, REACH, FIRE AND LIGHT, OFF THE FLOOR, SLOW, THE BOSS). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
 | Start the Tutorial without a room's mod | That room is open from the start, its teacher says NOT LOADED | |
 | Take the side doors in the hall's middle (past THE WHEEL) | East: the SPECIALS WING, seven cabinets (Saber, ShieldSaw, Grapple, Whip, the dark room, SlowMo, Laser), each lit only when its mod is loaded, with a target dummy, the ghost hand's move where there is one, a fireball or rocket turret in the ShieldSaw and SlowMo cabinets, and the dark room's lights going out. West: the COLOR GALLERY, the ladder Common to White behind glass, a statue at each color with its name and one line. The hall's walls are the ARCADE WALL: six screens, one line each | Each cabinet its mod; the gallery's colors RSQ Monsters |
 

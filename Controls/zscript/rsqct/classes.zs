@@ -1,52 +1,74 @@
-// THE TUTORIAL'S CLASSES -- the map RSQCLASS (2026-12-14; the owner: "the visualrewards system and in game letters can be
-// used to give our colored monsters some instructive capacity", "it's just a tutorial for a ton of new systems", "use GITD
-// to give some color and life to what you make, visual rewards, etc"). The map is written by tools/classroom/gen_classroom.py.
+// THE TUTORIAL -- the map RSQCLASS (2026-12-14; the owner: "the visualrewards system and in game letters can be used to
+// give our colored monsters some instructive capacity", "it's just a tutorial for a ton of new systems", "use GITD to
+// give some color and life to what you make, visual rewards, etc"). The map is written by tools/classroom/gen_classroom.py.
 //
 // WHAT IT IS. A path of rooms. In each stands a TEACHER: a monster of RSQ Monsters' ladder at one colour, held still. Its
 // colour is the room's: the line round the walls, the one instruction over its head (Visual Rewards' held word, three
-// words at most), Glow In The Dark's lean, flare and wave. The room's way out is shut by a LOCK that only the class's move
-// opens, so nothing here has to judge the player: the door opens because the move was made.
-//   0 THE DOOR        Common   a door with no switch: a hand lifts it (RSQ Melee's Lift Doors), Use opens it
-//   1 HANDS           Gray     punch the teacher (RSQ Melee names each blow); the lock is a switch you punch
-//   2 SEND IT BACK    Blue     it throws slow shots; the lock behind it breaks only to its own shot, sent back
-//   3 REACH           Abyss    the key is behind bars: pull it to your hand (RSQ Distance Grab); then a barrel thrown at
-//                              the brick panel
-//   4 FIRE AND LIGHT  Yellow   the lock is behind a chest-high wall: only a grenade's blast reaches it
-//   5 OFF THE FLOOR   Green    acid wall to wall, the exit on a ledge 96 up: the grapple. (No RSQ Grapple: the stairs)
-//   6 SLOW            Cyan     it slides along its ice too fast to hit; with the world slowed (RSQ SlowMo) a hit opens
+// words or so), Glow In The Dark's lean, flare and wave. The room's way out is shut by a LOCK that only the class's
+// move opens, so nothing here has to judge the player: the door opens because the move was made.
+//    0 THE DOOR        Common   a door with no switch: a hand lifts it (RSQ Melee's Lift Doors), Use opens it
+//    1 FITTING         Brown    Tactical Rig's mirror stands up; holster with the main hand, draw with the off hand
+//    2 GUNS            Purple   the lock takes eight hits and the gun is left four rounds: a reload on the way
+//    3 TWO HANDS       FireBlu  two locks, each must be hit with a different gun (a holster, or the Wheel)
+//    4 HANDS           Gray     punch the teacher (RSQ Melee names each blow); the lock is a switch you punch
+//    5 SEND IT BACK    Blue     it throws slow shots; the lock behind it breaks only to its own shot, sent back
+//    6 SHIELDSAW       Black    the lock takes only the thrown disc (damage type Saw)
+//    7 SABER           White    the lock takes only the blade (damage type Saber)
+//    8 REACH           Abyss    the key is behind bars: pull it to your hand (RSQ Distance Grab); then a barrel thrown at
+//                               the brick panel
+//    9 FIRE AND LIGHT  Yellow   the lock is behind a chest-high wall: only a grenade's blast reaches it
+//   10 OFF THE FLOOR   Green    acid wall to wall, the exit on a ledge 96 up: the grapple. (No RSQ Grapple: the stairs)
+//   11 SLOW            Cyan     it slides along its ice too fast to hit; with the world slowed (RSQ SlowMo) a hit opens
+//   12 THE BOSS        Red      stand on the plate (or RSQ Boss's own call: the off wrist to your eyes, and Use): the
+//                               teacher is let go and is the Boss; the door opens when it is down
 // One wall sign per room (its name, what clears it) is the map's own texture. No score, no timer, no grade.
-// NEVER STUCK: god mode; "netevent rsqct_class_open <k>" opens room k (the rig's, and the console's way past anything).
+// NEVER STUCK: god mode; "netevent rsqct_class_open <k>" opens room k (the console's way past anything).
 // A CLASS WHOSE MOD IS NOT LOADED is open from the start and its teacher says NOT LOADED in grey.
 //
 // WHAT IT ASKS OF THE SERIES, BY NAME (Svc; a missing answer only takes that touch away):
-//   RSQVR_Service        "word.hold" / "word.clear" (the instruction), "word" (a reaction), "pop", "beam"
+//   RSQVR_Service        "word.hold" / "word.clear" (the instruction), "word" (a reaction), "pop"
 //   RSQGD_Service        "event.tint" (the map's glow leans to the teacher's colour while you are in its room),
 //                        "event.flare" (the open exit pulses in the NEXT teacher's colour), "event.wave" (a lock opened)
 //   RSQMN_RosterService  "retier" (the teacher's colour, RSQ Monsters' own)
+//   RSQTR_RigService     "mirror.show" (held: intArg -1) / "mirror.up" / "mirror.hide", "rig.holster", "rig.drawtic"; its
+//                        network event rsqtr_holster is heard here as every handler hears it
 //   RSQML_Service        "punch.kind" (0 jab, 1 hook, 2 uppercut), "returned.by" (a shot a hand sent back)
 //   RSQSM_Service        "slowmo.active"
-//   RSQ Distance Grab, RSQ Grenade, RSQ Grapple are told by class name only: their moves open the locks by themselves.
+//   RSQGC_GCopyService / RSQMB_GCopyService  "pulse" (the Boss call's pose)
+//   RSQ Distance Grab, RSQ Grenade, RSQ Grapple, RSQ ShieldSaw and RSQ Saber are told by class name only: their moves
+//   open the locks by themselves.
 
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 7;
+	const NR = 13;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
 	const TAG_EXIT = 190;
+	const TAG_CALL = 150;            // THE BOSS's plate
 	const C_GREY = 0x909090;
 	const C_GOOD = 0x40FF60;
-	enum ERoom { R_DOOR, R_HANDS, R_BACK, R_REACH, R_FIRE, R_FLOOR, R_SLOW };
+	const GUN_HITS = 8;              // GUNS: hits the lock takes
+	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
+	const BOSS_HP = 1200;
+	enum ERoom { R_DOOR, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_BOSS };
 
-	static const String NAMES[] = { "THE DOOR", "HANDS", "SEND IT BACK", "REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW" };
-	static const int TIERS[] = { 1, 9, 3, 11, 7, 2, 5 };
-	static const int TCOL[] = { 0xE0E0E0, 0xA0A0A0, 0x4090FF, 0x8040C0, 0xFFE040, 0x40FF40, 0x40FFFF };
-	static const String BODY[] = { "ZombieMan", "HellKnight", "DoomImp", "DoomImp", "Fatso", "Cacodemon", "Cacodemon" };
-	static const String BODY_BD[] = { "RifleZombie", "HellKnight2", "Imp", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_" };
-	static const String ASK[] = { "LIFT THE DOOR", "HIT ME", "SWAT IT BACK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE", "CROSS YOUR WRISTS" };
+	static const String NAMES[] = { "THE DOOR", "FITTING", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
+		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "THE BOSS" };
+	static const int TIERS[] = { 1, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 10 };
+	static const int TCOL[] = { 0xE0E0E0, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
+		0xFFE040, 0x40FF40, 0x40FFFF, 0xFF3030 };
+	static const String BODY[] = { "ZombieMan", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
+		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "BaronOfHell" };
+	static const String BODY_BD[] = { "RifleZombie", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
+		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "BaronofHell2" };
+	static const String ASK[] = { "LIFT THE DOOR", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "TWO GUNS, TWO LOCKS", "HIT ME",
+		"SWAT IT BACK", "THROW THE DISC", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
+		"CROSS YOUR WRISTS", "CALL THE BOSS" };
 	// the class a room needs ("" none)
-	static const String NEEDS[] = { "", "RSQML_Service", "RSQML_Service", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service" };
+	static const String NEEDS[] = { "", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 
 	bool active, started, bd, leaving;
@@ -57,6 +79,17 @@ class RSQCT_Classes : EventHandler
 	String said[NR];
 	int cur;                        // the room the player is in (-1 none)
 	int tintAt, lastTag;
+	String prevReady, prevOff;      // the guns in the hands as the last tic ended
+	// FITTING
+	bool mirrorOn, fitHolster, fitDraw;
+	int pendTic;
+	String pendGun, pendWas;
+	int lastDraw[2];
+	// GUNS
+	int gunHits, reloads, lastMag, lastRes;
+	Class<Weapon> lastGun;
+	// TWO HANDS
+	String lockGun[2];
 	// SEND IT BACK
 	Array<Actor> shots;
 	int shotAt;
@@ -64,10 +97,10 @@ class RSQCT_Classes : EventHandler
 	bool gotKey;
 	Actor barrel;
 	int barrelGone;
-	// FIRE AND LIGHT
-	bool kitted;
 	// SLOW
 	double slide;
+	// THE BOSS
+	bool bossLive, useWas;
 
 	static clearscope bool Debug() { let c = CVar.FindCVar("rsqct_training_debug"); return c && c.GetBool(); }
 	void Log(String s) { if (Debug()) Console.Printf("RSQCT CLASS t%d %s", level.maptime, s); }
@@ -81,6 +114,7 @@ class RSQCT_Classes : EventHandler
 	static bool There(String n) { Class<Object> c = n; return c != null; }
 	static Actor Spot(int tid) { let it = level.CreateActorIterator(tid); return it.Next(); }
 	static bool Named(Actor a, String part) { return a && String.Format("%s", a.GetClassName()).MakeLower().IndexOf(part) >= 0; }
+	static String Cls(Actor a) { return a ? String.Format("%s", a.GetClassName()) : "None"; }
 
 	override void WorldLoaded(WorldEvent e)
 	{
@@ -88,10 +122,12 @@ class RSQCT_Classes : EventHandler
 		if (!active) return;
 		bd = There("BDWeaponSpawner") || There("BrutalPistol");
 		cur = -1;
+		pendTic = -1;
 	}
 	override void WorldUnloaded(WorldEvent e)
 	{
 		if (!active) return;
+		MirrorDown();
 		for (int i = 0; i < MAXPLAYERS; i++)
 			if ((godSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_GODMODE;
 		godSet = 0;
@@ -164,6 +200,7 @@ class RSQCT_Classes : EventHandler
 	{
 		let t = teacher[k];
 		if (!t || t.bDestroyed) { teacher[k] = null; return; }
+		if (k == R_BOSS && bossLive) return;
 		t.bFRIENDLY = true; t.bNEVERTARGET = true; t.bNOPAIN = true; t.bDONTTHRUST = true; t.bNOTAUTOAIMED = true;
 		t.bNOINFIGHTING = true;
 		t.target = null; t.vel = (0, 0, 0);
@@ -182,12 +219,21 @@ class RSQCT_Classes : EventHandler
 		for (int k = 0; k < NR; k++)
 		{
 			SpawnTeacher(k);
+			// the locks' hitboxes: spot +2, and TWO HANDS' second at +5
+			for (int n = 0; n < 2; n++)
+			{
+				let sp = Spot(100 * k + (n == 0 ? 2 : 5));
+				if (!sp) continue;
+				let l = RSQCT_Lock(Actor.Spawn("RSQCT_Lock", sp.pos));
+				if (l) { l.room = k; l.slot = n; Log(String.Format("lock %d.%d at %.0f %.0f %.0f", k, n, l.pos.x, l.pos.y, l.pos.z)); }
+			}
 			dark[k] = !Loaded(k);
 			if (dark[k]) { OpenRoom(k, true); if (teacher[k]) teacher[k].A_SetRenderStyle(0.4, STYLE_Translucent); }
 		}
-		Log(String.Format("start: brutal doom %d, words %d, glow %d, monsters %d, melee %d, grab %d, grenade %d, grapple %d, slowmo %d",
-			bd, Svc("RSQVR_Service") != null, Svc("RSQGD_Service") != null, Svc("RSQMN_RosterService") != null,
-			There("RSQML_Service"), There("RSQDG_ThrowService"), There("RSQGN_Grenade"), There("RSQGR_Service"), There("RSQSM_Service")));
+		Log(String.Format("start: brutal doom %d, words %d, glow %d, monsters %d, rig %d, melee %d, shield %d, saber %d, grab %d, grenade %d, grapple %d, slowmo %d",
+			bd, Svc("RSQVR_Service") != null, Svc("RSQGD_Service") != null, Svc("RSQMN_RosterService") != null, There("RSQTR_RigService"),
+			There("RSQML_Service"), There("SSQ_ShieldSaw"), There("UBQS_Saber"), There("RSQDG_ThrowService"), There("RSQGN_Grenade"),
+			There("RSQGR_Service"), There("RSQSM_Service")));
 	}
 
 	// the lock is open: the door (and the room's second door), the teacher's last word, the colours
@@ -198,7 +244,12 @@ class RSQCT_Classes : EventHandler
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR + k, 32);          // Door_Open: stays open
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR2 + k, 32);
 		Log(String.Format("room %d %s open%s", k, NAMES[k], quiet ? " (not loaded)" : ""));
+		if (k == R_FIT) MirrorDown();
 		if (quiet) return;
+		Done(k);
+	}
+	void Done(int k)
+	{
 		let t = teacher[k];
 		Say(k, "");
 		React(t, "GOOD", C_GOOD);
@@ -222,15 +273,22 @@ class RSQCT_Classes : EventHandler
 		int tag = mo.CurSector ? mo.CurSector.GetTag(0) : 0;
 		if (tag != lastTag) { lastTag = tag; Log(String.Format("player on tag %d at %.0f %.0f %.0f", tag, mo.pos.x, mo.pos.y, mo.pos.z)); }
 		if (tag == TAG_EXIT && !leaving) { Leave(); return; }
-		int at = (tag >= TAG_ROOM && tag < TAG_ROOM + NR) ? tag - TAG_ROOM : cur;
+		int at = (tag >= TAG_ROOM && tag < TAG_ROOM + NR) ? tag - TAG_ROOM : (tag == TAG_CALL ? R_BOSS : cur);
 		if (at != cur)
 		{
 			if (cur >= 0) Say(cur, "");
+			if (cur == R_FIT) MirrorDown();
 			cur = at;
 			tintAt = 0;
 			Enter(cur, mo);
 		}
-		if (cur < 0) return;
+		if (cur >= 0) RoomTick(mo, tag);
+		prevReady = Cls(mo.player.ReadyWeapon);
+		prevOff = Cls(mo.player.OffhandWeapon);
+	}
+
+	void RoomTick(PlayerPawn mo, int tag)
+	{
 		// the map's glow leans to this teacher's colour while you are here (asked again every 8 s)
 		if (level.maptime >= tintAt)
 		{
@@ -241,12 +299,15 @@ class RSQCT_Classes : EventHandler
 		// an open exit pulses in the next teacher's colour
 		if (open[cur] && level.maptime % 12 == 0) Flare(TAG_DOOR + cur, cur + 1 < NR ? TCOL[cur + 1] : 0xFFFFFF);
 		// a door that is up counts, however it was opened (THE DOOR is lifted by hand; HANDS' switch is the map's own line)
-		if (!open[cur] && DoorUp(TAG_DOOR + cur)) { open[cur] = true; Say(cur, ""); React(teacher[cur], "GOOD", C_GOOD); Pop(teacher[cur], TCOL[cur], 2.0); Wave(teacher[cur], TCOL[cur]); Log(String.Format("room %d %s: its door is up", cur, NAMES[cur])); }
+		if (!open[cur] && DoorUp(TAG_DOOR + cur)) { open[cur] = true; Done(cur); Log(String.Format("room %d %s: its door is up", cur, NAMES[cur])); }
 		if (open[cur] || dark[cur]) return;
-		if (cur == R_BACK) BackTick(mo);
+		if (cur == R_FIT) FitTick(mo);
+		else if (cur == R_GUNS) GunsTick(mo);
+		else if (cur == R_BACK) BackTick(mo);
 		else if (cur == R_REACH) ReachTick(mo);
-		else if (cur == R_FIRE) FireTick(mo);
+		else if (cur == R_FIRE) { if (level.maptime % 350 == 0) GrenadeKit(mo); }
 		else if (cur == R_SLOW) SlowTick(mo);
+		else if (cur == R_BOSS) BossTick(mo, tag);
 	}
 
 	static bool DoorUp(int tag)
@@ -267,13 +328,144 @@ class RSQCT_Classes : EventHandler
 		let t = teacher[k];
 		Pop(t, TCOL[k], 1.5);
 		Wave(t, TCOL[k]);
-		if (k == R_FIRE) Kit(mo);
+		if (k == R_FIT) { GunKit(mo); fitHolster = false; fitDraw = false; FitStart(mo); }
+		if (k == R_GUNS) { GunKit(mo); GunsStart(mo); }
+		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; }
+		if (k == R_SHIELD) Give(mo, "SSQ_ShieldSaw");
+		if (k == R_SABER) Give(mo, "UBQS_Saber");
+		if (k == R_FIRE) GrenadeKit(mo);
 		if (k == R_REACH) { gotKey = mo.FindInventory("YellowCard") != null; barrelGone = level.maptime - 100; }
 		if (k == R_BACK) shotAt = level.maptime + 70;
 		Log(String.Format("enter room %d %s", k, NAMES[k]));
 	}
 
-	// ---- 1 HANDS: the teacher names each blow (RSQ Melee's "punch.kind") ------------------------------------------------
+	// ---- what a class puts in your hands ---------------------------------------------------------------------------------
+	static void Give(PlayerPawn mo, String cn)
+	{
+		class<Inventory> c = cn;
+		if (c && !mo.FindInventory(c)) mo.GiveInventory(c, 1);
+	}
+	// two guns of the loaded set (the first of slots 2 to 4 that have one), with rounds: every gun class needs one in the
+	// hand and a second to swap to
+	void GunKit(PlayerPawn mo)
+	{
+		int n = 0;
+		for (int s = 2; s <= 4 && n < 2; s++)
+		{
+			if (mo.player.weapons.SlotSize(s) <= 0) continue;
+			let c = mo.player.weapons.GetWeapon(s, 0);
+			if (!c) continue;
+			n++;
+			if (!mo.FindInventory(c)) mo.GiveInventory(c, 1);
+			let g = Weapon(mo.FindInventory(c));
+			if (g) for (int a = 0; a < 2; a++)
+			{
+				class<Inventory> at = a == 0 ? g.AmmoType1 : g.AmmoType2;
+				if (!at) continue;
+				let am = mo.FindInventory(at);
+				int want = max(1, GetDefaultByType(at).MaxAmount / 2);
+				if (!am) mo.GiveInventory(at, want);
+				else if (am.Amount < want) am.Amount = want;
+			}
+		}
+	}
+	void GrenadeKit(PlayerPawn mo)
+	{
+		if (!There("RSQGN_Grenade")) return;
+		Give(mo, "RSQGN_Grenade");
+		String an = "RSQGN_Ammo";
+		class<Inventory> ac = an;
+		let am = ac ? mo.FindInventory(ac) : null;
+		if (ac && !am) mo.GiveInventory(ac, 6);
+		else if (am && am.Amount < 6) am.Amount = 6;
+	}
+
+	// ---- 1 FITTING: Tactical Rig's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
+	void FitStart(PlayerPawn mo)
+	{
+		let rig = Svc("RSQTR_RigService");
+		if (!rig) return;
+		for (int h = 0; h < 2; h++) lastDraw[h] = rig.GetInt("rig.drawtic", "", h, 0, mo);
+		rig.GetInt("mirror.show", "BOTH", -1, 0, mo);
+		mirrorOn = true;
+	}
+	void MirrorDown()
+	{
+		if (!mirrorOn) return;
+		mirrorOn = false;
+		let rig = Svc("RSQTR_RigService");
+		let mo = Player();
+		if (rig && mo) rig.GetInt("mirror.hide", "", 0, 0, mo);
+	}
+	void FitTick(PlayerPawn mo)
+	{
+		let rig = Svc("RSQTR_RigService");
+		if (!rig) return;
+		// the mirror is not saved by Tactical Rig: asked again when it says it is down (a load)
+		if (mirrorOn && level.maptime % 35 == 0 && rig.GetInt("mirror.up", "", 0, 0, mo) == 0) rig.GetInt("mirror.show", "BOTH", -1, 0, mo);
+		// a holster: the event (NetworkProcess), then the rig says that gun hangs in a holster
+		if (pendTic >= 0)
+		{
+			if (level.maptime - pendTic > 8) pendTic = -1;
+			else if ((pendGun != "None" && rig.GetInt("rig.holster", pendGun, 0, 0, mo) >= 0)
+				|| (pendWas != "None" && pendWas != "" && rig.GetInt("rig.holster", pendWas, 0, 0, mo) >= 0))
+			{
+				pendTic = -1;
+				fitHolster = true;
+				React(teacher[R_FIT], "HOLSTERED", C_GOOD);
+				if (!fitDraw) Say(R_FIT, "OFF HAND: DRAW IT");
+				Log("fitting: main hand holster");
+			}
+		}
+		// a draw, per hand ("rig.drawtic" moves: synced play state, set by the draw itself)
+		for (int h = 0; h < 2; h++)
+		{
+			int dt = rig.GetInt("rig.drawtic", "", h, 0, mo);
+			if (dt == lastDraw[h] || dt < 0) continue;
+			lastDraw[h] = dt;
+			Log(String.Format("fitting: draw, %s hand", h == 1 ? "off" : "main"));
+			if (h == 1) { fitDraw = true; React(teacher[R_FIT], "DRAWN", C_GOOD); if (!fitHolster) Say(R_FIT, "MAIN HAND: HOLSTER IT"); }
+		}
+		if (fitHolster && fitDraw) OpenRoom(R_FIT);
+	}
+
+	// ---- 2 GUNS: the lock counts hits; the gun is left a few rounds so the reload comes. A reload, by hand or the set's
+	// own: the magazine (of a gun's two ammo types the one with the smaller cap) goes UP in the tic its reserve goes DOWN
+	static bool CanReload(Weapon w) { return w && w.FindState("Reload") && w.AmmoType1 && w.AmmoType2 && w.AmmoType1 != w.AmmoType2; }
+	static Inventory, Inventory MagRes(Weapon w)
+	{
+		if (!CanReload(w) || !w.Ammo1 || !w.Ammo2) return null, null;
+		if (w.Ammo2.MaxAmount <= w.Ammo1.MaxAmount) return w.Ammo2, w.Ammo1;
+		return w.Ammo1, w.Ammo2;
+	}
+	void GunsStart(PlayerPawn mo)
+	{
+		gunHits = 0; reloads = 0; lastMag = -1;
+		Inventory mag, res;
+		[mag, res] = MagRes(mo.player.ReadyWeapon);
+		if (mag && res) { mag.Amount = min(mag.Amount, DRY_ROUNDS); res.Amount = max(res.Amount, res.MaxAmount / 2); }
+	}
+	void GunsTick(PlayerPawn mo)
+	{
+		let w = mo.player.ReadyWeapon;
+		Inventory mag, res;
+		[mag, res] = MagRes(w);
+		Class<Weapon> wc = null;
+		if (w) wc = w.GetClass();
+		if (!mag || !res) { lastGun = wc; lastMag = -1; return; }
+		if (wc == lastGun && lastMag >= 0 && mag.Amount > lastMag && res.Amount < lastRes)
+		{
+			reloads++;
+			React(teacher[R_GUNS], "RELOADED", C_GOOD);
+			Say(R_GUNS, ASK[R_GUNS]);
+			Log(String.Format("guns: reload %d", reloads));
+			if (gunHits >= GUN_HITS) OpenRoom(R_GUNS);
+		}
+		else if (mag.Amount == 0 && lastMag > 0) Say(R_GUNS, "EMPTY: RELOAD");
+		lastGun = wc; lastMag = mag.Amount; lastRes = res.Amount;
+	}
+
+	// ---- 4 HANDS: the teacher names each blow (RSQ Melee's "punch.kind"); 11 SLOW: a hit while the world is slowed ------
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!active || !e.Thing) return;
@@ -283,7 +475,6 @@ class RSQCT_Classes : EventHandler
 			int kind = ml ? ml.GetInt("punch.kind", "", 0, 0, e.Inflictor) : -1;
 			if (kind >= 0 && kind <= 2) { React(e.Thing, PUNCHES[kind], TCOL[R_HANDS]); if (!open[R_HANDS]) Say(R_HANDS, "NOW THE SWITCH"); }
 		}
-		// 6 SLOW: a hit on the teacher while the world is slowed
 		if (e.Thing == teacher[R_SLOW] && cur == R_SLOW && !open[R_SLOW])
 		{
 			let sm = Svc("RSQSM_Service");
@@ -291,9 +482,21 @@ class RSQCT_Classes : EventHandler
 			else React(e.Thing, "TOO SLOW", TCOL[R_SLOW]);
 		}
 	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!active || !e.Thing) return;
+		if (bossLive && e.Thing == teacher[R_BOSS])
+		{
+			Log("the Boss is down");
+			Pop(e.Thing, TCOL[R_BOSS], 3.0);
+			Wave(e.Thing, TCOL[R_BOSS]);
+			teacher[R_BOSS] = null;
+			OpenRoom(R_BOSS);
+		}
+	}
 
-	// ---- 2 SEND IT BACK: a slow shot every 2.5 s, Doom's own missile aimed by hand; the lock takes only a shot of ours
-	// that a hand sent back (RSQCT_Lock asks ShotBack) ----------------------------------------------------------------------
+	// ---- 5 SEND IT BACK: a slow shot every 2.5 s, Doom's own missile aimed by hand; the lock takes only a shot of ours
+	// that a hand sent back ---------------------------------------------------------------------------------------------------
 	void BackTick(PlayerPawn mo)
 	{
 		for (int i = shots.Size() - 1; i >= 0; i--) if (!shots[i] || shots[i].bDestroyed) shots.Delete(i);
@@ -311,8 +514,6 @@ class RSQCT_Classes : EventHandler
 		m.vel = d.Unit() * m.speed * 0.45;
 		shots.Push(m);
 		React(t, "HEADS UP", TCOL[R_BACK]);
-		// the lock's hitbox, once
-		if (!Spot(100 * R_BACK + 9)) { let sp = Spot(100 * R_BACK + 2); if (sp) { let l = Actor.Spawn("RSQCT_Lock", sp.pos); if (l) { l.ChangeTid(100 * R_BACK + 9); RSQCT_Lock(l).room = R_BACK; } } }
 	}
 	bool ShotBack(Actor inflictor)
 	{
@@ -321,7 +522,7 @@ class RSQCT_Classes : EventHandler
 		return (ml && ml.GetInt("returned.by", "", 0, 0, inflictor) >= 0) || (inflictor.target is "PlayerPawn");
 	}
 
-	// ---- 3 REACH: the key, then a barrel at the brick panel --------------------------------------------------------------
+	// ---- 8 REACH: the key, then a barrel at the brick panel --------------------------------------------------------------
 	void ReachTick(PlayerPawn mo)
 	{
 		if (!gotKey && mo.FindInventory("YellowCard"))
@@ -347,25 +548,7 @@ class RSQCT_Classes : EventHandler
 		}
 	}
 
-	// ---- 4 FIRE AND LIGHT: the lock behind the wall takes only a grenade's blast ----------------------------------------
-	void Kit(PlayerPawn mo)
-	{
-		if (!There("RSQGN_Grenade")) return;
-		String gn = "RSQGN_Grenade", an = "RSQGN_Ammo";
-		class<Inventory> gc = gn;
-		class<Inventory> ac = an;
-		if (gc && !mo.FindInventory(gc)) mo.GiveInventory(gc, 1);
-		let am = ac ? mo.FindInventory(ac) : null;
-		if (ac && !am) mo.GiveInventory(ac, 6);
-		else if (am && am.Amount < 6) am.Amount = 6;
-	}
-	void FireTick(PlayerPawn mo)
-	{
-		if (!Spot(100 * R_FIRE + 9)) { let sp = Spot(100 * R_FIRE + 2); if (sp) { let l = Actor.Spawn("RSQCT_Lock", sp.pos); if (l) { l.ChangeTid(100 * R_FIRE + 9); RSQCT_Lock(l).room = R_FIRE; } } }
-		if (level.maptime % 350 == 0) Kit(mo);
-	}
-
-	// ---- 6 SLOW: the teacher slides along its ice, far too fast to hit; slowed with the world --------------------------
+	// ---- 11 SLOW: the teacher slides along its ice, far too fast to hit; slowed with the world --------------------------
 	void SlowTick(PlayerPawn mo)
 	{
 		let t = teacher[R_SLOW];
@@ -379,24 +562,86 @@ class RSQCT_Classes : EventHandler
 		else if (!slow && said[R_SLOW] == "NOW HIT IT") Say(R_SLOW, ASK[R_SLOW]);
 	}
 
-	// what a lock was hit by: true opens it
-	bool LockHit(int room, Actor inflictor, Actor source, Name mod)
+	// ---- 12 THE BOSS: called from the plate, or by RSQ Boss's own call (the pulse check's pose, and Use). The teacher is
+	// let go: it is the Boss, at BOSS_HP ------------------------------------------------------------------------------------
+	void BossTick(PlayerPawn mo, int tag)
 	{
-		if (open[room]) return false;
+		if (bossLive) return;
+		bool use = (mo.player.cmd.buttons & BT_USE) != 0;
+		bool call = tag == TAG_CALL;
+		if (!call && use && !useWas)
+		{
+			let rd = Svc("RSQGC_GCopyService");
+			if (!rd) rd = Svc("RSQMB_GCopyService");
+			if (rd && rd.GetInt("pulse", "", 1, 0, mo) == 2) call = true;
+		}
+		useWas = use;
+		if (!call) return;
+		let t = teacher[R_BOSS];
+		if (!t) { OpenRoom(R_BOSS); return; }
+		bossLive = true;
+		Say(R_BOSS, "");
+		React(t, "BOSS!", TCOL[R_BOSS]);
+		Pop(t, TCOL[R_BOSS], 3.0);
+		Wave(t, TCOL[R_BOSS]);
+		t.bFRIENDLY = false; t.bNEVERTARGET = false; t.bNOPAIN = false; t.bDONTTHRUST = false; t.bNOINFIGHTING = false;
+		t.health = BOSS_HP;
+		t.target = mo;
+		let s = t.FindState("See");
+		if (s) t.SetState(s);
+		Log("the Boss is called");
+	}
+
+	// what a lock was hit by: true opens it
+	bool LockHit(int room, int slot, Actor inflictor, Actor source, Name mod)
+	{
+		if (open[room] || cur != room) return false;
+		let pl = PlayerPawn(source);
+		let t = teacher[room];
 		bool ok = false;
-		if (room == R_BACK) ok = inflictor && ShotBack(inflictor);
-		if (room == R_FIRE) ok = Named(inflictor, "grenade") || Named(inflictor, "rsqgn_");
-		Log(String.Format("lock %d hit by %s (%s): %s", room, inflictor ? inflictor.GetClassName() : 'None', source ? source.GetClassName() : 'None', ok ? "opens" : "no"));
+		String hint = "";
+		if (room == R_GUNS && pl)
+		{
+			gunHits++;
+			bool needReload = CanReload(pl.player.ReadyWeapon) && reloads < 1;
+			if (gunHits >= GUN_HITS && !needReload) ok = true;
+			else if (gunHits >= GUN_HITS) hint = "NOW RELOAD";
+			else if (gunHits % 2 == 0) React(t, String.Format("%d", GUN_HITS - gunHits), TCOL[room]);
+		}
+		else if (room == R_TWO && pl)
+		{
+			String g = Cls(pl.player.ReadyWeapon);
+			if (lockGun[1 - slot] == g) hint = "A DIFFERENT GUN";
+			else
+			{
+				lockGun[slot] = g;
+				if (lockGun[0] != "" && lockGun[1] != "") ok = true;
+				else { React(t, "ONE", C_GOOD); Say(room, "OTHER GUN, OTHER LOCK"); }
+			}
+		}
+		else if (room == R_BACK) ok = inflictor && ShotBack(inflictor);
+		else if (room == R_SHIELD) { ok = mod == 'Saw'; if (!ok && pl) hint = "USE THE DISC"; }
+		else if (room == R_SABER) { ok = mod == 'Saber'; if (!ok && pl) hint = "USE THE SABER"; }
+		else if (room == R_FIRE) { ok = Named(inflictor, "grenade") || Named(inflictor, "rsqgn_"); if (!ok && pl) hint = "USE A GRENADE"; }
+		Log(String.Format("lock %d.%d hit by %s (%s, %s): %s", room, slot, Cls(inflictor), Cls(source), mod, ok ? "opens" : "no"));
 		if (ok) OpenRoom(room);
-		else if (room == R_FIRE && source is "PlayerPawn" && teacher[room]) React(teacher[room], "USE A GRENADE", TCOL[room]);
+		else if (hint != "" && t) React(t, hint, TCOL[room]);
 		return ok;
 	}
 
-	// the rig's and the console's way past a lock: netevent rsqct_class_open <room>
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (!active) return;
-		if (e.Name == "rsqct_class_open" && e.Args[0] >= 0 && e.Args[0] < NR) OpenRoom(e.Args[0]);
+		// the console's way past a lock: netevent rsqct_class_open <room>
+		if (e.Name == "rsqct_class_open" && e.Args[0] >= 0 && e.Args[0] < NR) { OpenRoom(e.Args[0]); return; }
+		// FITTING: a holster by the main hand: the gun in it as the event came and as the last tic ended (the rig's own
+		// handler may have taken it already), confirmed by "rig.holster" in FitTick
+		if (e.Name == "rsqtr_holster" && cur == R_FIT && e.Player >= 0 && e.Player < MAXPLAYERS && players[e.Player].mo)
+		{
+			pendGun = Cls(players[e.Player].ReadyWeapon);
+			pendWas = prevReady;
+			pendTic = level.maptime;
+		}
 	}
 
 	void Leave()
@@ -412,7 +657,7 @@ class RSQCT_Classes : EventHandler
 // takes no harm; whatever hits it is shown to the room, which opens the lock or does not.
 class RSQCT_Lock : Actor
 {
-	int room;
+	int room, slot;
 	Default
 	{
 		Radius 28;
@@ -436,7 +681,7 @@ class RSQCT_Lock : Actor
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
 		let h = RSQCT_Classes(EventHandler.Find("RSQCT_Classes"));
-		if (h && h.active) h.LockHit(room, inflictor, source, mod);
+		if (h && h.active) h.LockHit(room, slot, inflictor, source, mod);
 		return 0;
 	}
 }

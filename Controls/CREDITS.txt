@@ -14,7 +14,9 @@ The Tutorial (maps/RSQCLASS.wad, 2026-12-14)
   tools/training/gen_training_props.py.
 
   The Tutorial's classes map (RSQCLASS, 2026-12-14) adds these OTEX 1.1 textures, names kept, same terms:
-    textures/otex/ OCOMPA34, OCONCA49, OCRATA01, OLASRA16, OMETLC58, OSWTCHE7, OTUDRB20
-    flats/otex/    0GOOPY01, 0ICYWA01, 0LAVAD03, 0NUKEA01, 0TECHB02, 0TECHB06, 0TECHB07, 0TLPTA14
+    textures/otex/ OBASEK48, OBASEQ33, OCOMPA34, OCOMPA91, OCONCA01, OCONCA49, OCRATA01, OIRONJ23, OLASRA16, OMETLC58,
+                   OMETLH33, OSWTCHE7, OTUDRB20
+    flats/otex/    0GOOPY01, 0ICYWA01, 0LAVAD03, 0NUKEA01, 0TECHB01, 0TECHB02, 0TECHB04, 0TECHB06, 0TECHB07, 0TLPTA01,
+                   0TLPTA14
   textures/class/: the series' own (the colour-line flats RQCLnn and the wall signs RQKSnn, drawn by
     tools/classroom/gen_classroom.py in Visual Rewards' Score Small letters).
