@@ -152,6 +152,8 @@ class RSQCT_Classes : EventHandler
 	int shieldAsks, shieldAskAt;
 	// HEADLOCK
 	Actor dummy; Vector3 dummyHome; int dummyRest, heldFor;
+	bool boxHeld, boxWas;
+	void BoxRestore() { if (!boxHeld) return; let bx = CVar.FindCVar("rsqml_boxing"); if (bx) bx.SetBool(boxWas); boxHeld = false; }
 	bool lockHeld; int lockPunch, lockPunchTic, freeUntil;
 	// HANDS
 	int punchN, punchTic, unkTic, pairTic;
@@ -251,6 +253,7 @@ class RSQCT_Classes : EventHandler
 		TierRestore();
 		RankRestore();
 		PairRestore();
+		BoxRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if ((godSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_GODMODE;
@@ -473,6 +476,7 @@ class RSQCT_Classes : EventHandler
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
 			if (cur == R_BOSS) SquadGone();
+			if (cur == R_HOLD) BoxRestore();
 			if (cur == R_HOLD) { lockHeld = false; freeUntil = 0; }
 			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); }
 			cur = at;
@@ -648,10 +652,11 @@ class RSQCT_Classes : EventHandler
 		if (k == R_HOLD)
 		{
 			FistsOnly(mo, true); lockHeld = false; lockPunch = 0; freeUntil = 0; heldFor = 0;
-			// the Guard is the boxing gloves' (guard.zs): asked only of a player who has them
-			bool gloves = false;
-			for (let i = mo.Inv; i; i = i.Inv) if (Weapon(i) && Named(i, "glove")) gloves = true;
-			if (!gloves) Step(R_HOLD, 5);
+			// THE BOXING GLOVES GO ON HERE (owner 15:53): RSQ Melee's Boxing Gloves row, turned on, puts them on both hands at
+			// once (slappers.zs); put back as you leave. The Guard is theirs (guard.zs)
+			let bx = CVar.FindCVar("rsqml_boxing");
+			if (bx) { if (!boxHeld) { boxWas = bx.GetBool(); boxHeld = true; } bx.SetBool(true); }
+			else Step(R_HOLD, 5);
 			if (!dummy)
 			{
 				// the one by the wall, for the Wall Splat: it can be knocked about (a teacher cannot)

@@ -521,11 +521,13 @@ class @P@_GCopy : StaticEventHandler
 	const TWO_CHEST_M = 0.40;
 	const TWO_CHEST_R = 0.50;
 	const TWO_FRONT_M = 0.25;
-	const TWO_THRUST_MPS = 2.5;
+	const TWO_THRUST_MPS = 2.0;      // (2.5 until 2026-12-14, owner 15:53: "why is clear out SO hard to pull off"; Ground Pound's)
 	const TWO_THRUST_FRAC = 0.6;
 	const TWO_THRUST_PITCH = 20.0;
 	const TWO_PALMS_PITCH = 40.0;
 	const TWO_PALMS_GAP = 0.25;
+	const TWO_THRUST_GAP = 0.15;     // the thrust's own: hands this far apart sideways (it was the palms' 0.25)
+	const TWO_THRUST_WINDOW_MS = 200.0;   // the thrust's own window for the two hands (it was the pairs' 120)
 	const TWO_HOLD_MS = 400.0;
 	const STILL_MPS = 0.3;
 	static clearscope bool IsBraced(PlayerInfo p) { return p && (p.WeaponState & WF_TWOHANDSTABILIZED) != 0; }
@@ -582,7 +584,7 @@ class @P@_GCopy : StaticEventHandler
 
 			double fwd = vel.x * fc + vel.y * fs;
 			if (doThrust && peakAt > NEVER && peakAt > saidAt[PAIR_THRUST] + SAME_PEAK && fwd >= TWO_THRUST_MPS && speed > 0.0001
-				&& fwd / speed >= TWO_THRUST_FRAC && rel.z >= -hipM && Actor.Normalize180(@P@_GPose.Pitch(pmo, h)) >= TWO_THRUST_PITCH)
+				&& fwd / speed >= TWO_THRUST_FRAC && rel.z >= -hipM)   // (no tilt test since 2026-12-14: a fist thrown straight counts; TWO_THRUST_PITCH unread)
 			{
 				thrustAt[h] = peakAt;
 				thrustMps[h] = fwd;
@@ -606,7 +608,8 @@ class @P@_GCopy : StaticEventHandler
 
 		Vector3 b0 = @P@_GPose.Body(pmo, 0), b1 = @P@_GPose.Body(pmo, 1);
 		bool apartEnough = abs(b0.y - b1.y) >= TWO_PALMS_GAP;
-		if (doThrust && apartEnough && Together(thrustAt[0], thrustAt[1], windowMs, now, liveMs))
+		bool thrustApart = abs(b0.y - b1.y) >= TWO_THRUST_GAP;
+		if (doThrust && thrustApart && Together(thrustAt[0], thrustAt[1], TWO_THRUST_WINDOW_MS, now, capMs + TWO_THRUST_WINDOW_MS))
 		{
 			if (Announce(PAIR_THRUST, min(thrustMps[0], thrustMps[1]), now, repeatMs)) { thrustAt[0] = NEVER; thrustAt[1] = NEVER; }
 		}
