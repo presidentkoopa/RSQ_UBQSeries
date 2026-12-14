@@ -213,6 +213,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 - A barrel's target is painted only while the trigger is held: let go before the uppercut, the shove or the whip lands, or before the throw leaves the hand, and the barrel flies the way it was hit or thrown. The ring and a light buzz are the only cues; there is no sound.
 - The Guard works only with the boxing gloves in the main hand and with Boxing Gloves or Slappers Only on. It does not stop a hazard with no attacker (slime, a crusher).
 - Ground Pound and Clear Out take any fist: Brutal Doom's fists count only while Brutal Doom Fists is on; a saber, the ShieldSaw or a gun in either hand stops them.
+- No Ground Pound around a grenade: never while either hand holds, draws or puts away a grenade (RSQ Grenade's, Brutal Doom's), during Brutal Doom's Toss Grenade, nor for 20 tics after a grenade was drawn from RSQ Tactical Rig's pouch, thrown or quick-thrown (the quick throw counts from its key press). A grenade throw's swing is never a pound.
 - The Headlock does not take a boss, a player, or a monster heavier than Heaviest. A wall at your hand with no room for the monster ends the hold.
 - The Headlock's grip, its throw, the gun butt shove and the two-hand moves are read only for the player at this machine.
 - Without RSQ SlowMo the shove slows nothing and the F.E.A.R. window closes after 4 tics. It is never open longer than 5 seconds.

@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GUNS = os.path.normpath(os.path.join(HERE, '..'))
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/mnt/user-data/outputs/firemock/fxlab_guns_art.png'
 SPR = os.path.join(GUNS, 'sprites', 'rsqfxg')
-LABEL = {'XGS': 'muzzle star', 'XGT': 'tracer dash', 'XGE': 'legendary trail', 'XGPS': 'saber sparks',
+LABEL = {'XGS': 'saber clash star', 'XGT': 'tracer dash', 'XGE': 'legendary trail', 'XGPS': 'saber sparks',
          'XGLA': 'force arc', 'XGLB': 'force crackle', 'XGK1': 'slow-mo smoke', 'XGK2': 'barrel wisp',
          'XGRW': 'air ripple', 'XGHZ': 'heat haze', 'XGFA': 'force arc (new look)',
          'XGFB': 'force crackle (new look)', 'XGFS': 'force sparks (new look)', 'XGFH': 'force finger glow (new look)'}

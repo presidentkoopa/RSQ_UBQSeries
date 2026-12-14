@@ -5,8 +5,9 @@ Two kinds of art (owner: "our repos first; anything new from our own generators,
   * RS COMBAT FX frames (presidentkoopa's own effect library, as RSQ Monsters carries it: Monsters/sprites/combatfx/),
     copied under our own names and run through the FX Lab's shared pixelize step (lab/fx_lab/pixelize.py, STYLE.md
     rule 7: downsample to Doom scale, quantize to one ramp, hard alpha cut). The record of each copy:
-      RSS1 A        -> XGS? A-D   the muzzle star's core, one ramp per gun family / rarity (frames: flash, hold,
-                              shrink, ember); its 1-pixel rays are drawn here (add_rays)
+      RSS1 A        -> XGSY, XGSW A-D   the saber clash's star core, yellow and white (frames: flash, hold, shrink,
+                              ember); its 1-pixel rays are drawn here (add_rays). (The muzzle star is gone, owner
+                              2026-12-14: it did not sit on the VR gun's muzzle.)
       RSS3 A-G      -> XGPS A-G   the saber clash's spark shower
       RSL2 G-L      -> XGLA A-F   Force Lightning's arc
       RSL0 A-H      -> XGLB A-H   Force Lightning's crackle where a bolt lands
@@ -127,9 +128,10 @@ def add_rays(img, ramp, arm, diag):
     return Image.fromarray(a, 'RGBA')
 
 
-def muzzle_stars():
+def clash_stars():
     star = src('sparks', 'RSS1A0')
-    for c, ramp in RAMP.items():
+    for c in 'YW':
+        ramp = RAMP[c]
         a = add_rays(crop(PX.pixelize(star, 0.12, ramp, cut=0.2, additive=True, lift=0.08)), ramp, 11, 5)
         b = step_down(add_rays(crop(PX.pixelize(star, 0.12, ramp, cut=0.2, additive=True)), ramp, 8, 4), ramp, 1)
         cc = step_down(add_rays(crop(PX.pixelize(star, 0.09, ramp, cut=0.2, additive=True)), ramp, 5, 2), ramp, 1)
@@ -231,7 +233,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, 'XG*.png')):
         os.remove(f)
-    muzzle_stars()
+    clash_stars()
     tracer_dashes()
     spark_shower()
     lightning()

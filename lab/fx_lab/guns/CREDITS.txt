@@ -5,13 +5,13 @@ THE EFFECTS' ART (2026-12-14)
   (Monsters/sprites/combatfx/), copied into sprites/rsqfxg/ under this pack's own XG** names so it works without RSQ
   Monsters (tools/gen_art.py is the record of each copy), and run through the FX Lab's shared pixelize step
   (lab/fx_lab/pixelize.py: downsampled to Doom scale, quantized to one ramp, hard alpha cut; lab/fx_lab/STYLE.md):
-  the star flash RSS1 (the muzzle stars' core, XGS*), the radial sparks RSS3 (the saber's spark shower, XGPS), the
+  the star flash RSS1 (the saber clash star's core, XGSY and XGSW), the radial sparks RSS3 (the saber's spark shower, XGPS), the
   lightning arcs RSL2 (XGLA) and burst RSL0 (XGLB), the smoke puffs RSK1 and RSK2 (the slow-motion smoke XGK1 and the
   hot barrel's wisp XGK2, eroded) and the glow RST1 (the legendary trail XGE*). Nothing repainted beyond that step.
   Where the library's art comes from: the owner's list in Melee/CREDITS.txt (which file came from which game is not
   recorded yet). RSQ Monsters' CREDITS.txt states no separate terms for RS Combat FX; it is the owner's own pack,
   credited here as RSQ Melee and RSQ Grenade credit it.
-  Drawn for this pack by tools/gen_art.py (Python, nearest-neighbor pixel art, no stock art): the muzzle stars' 1-pixel
+  Drawn for this pack by tools/gen_art.py (Python, nearest-neighbor pixel art, no stock art): the clash star's 1-pixel
   rays, the tracer dashes XGT*, the air ripple XGRW and the heat haze XGHZ.
 
 FORCE LIGHTNING ANIMATION FRAMES (2026-12-14)

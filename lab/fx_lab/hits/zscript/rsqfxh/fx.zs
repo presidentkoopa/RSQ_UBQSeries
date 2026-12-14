@@ -294,25 +294,39 @@ extend class RSQFXH_Handler
 	}
 
 	// ------------------------------------------------------------------ 4. EXPLOSIONS
+	// The explosion's OWN look (owner 2026-12-14: "why does throwing grenade trigger ground pound?"): no rocks, floor
+	// cracks or dust ring, which are Ground Pound's. STYLE.md 6: the flash first, the fireball peaks early, a fire
+	// column off the ground, hot sparks, then black smoke that erodes (rule 5) and stays low (never a cloud in the sky).
 	void Boom(Vector3 at, double fz, double cz, bool incendiary)
 	{
 		bool low = at.z - fz < 56;
 		Vector3 ground = (at.x, at.y, fz);
-		Piece(at, 'HXE1', RSQFXH_Art.N_HXE1, 2, 1.4, STYLE_Normal);
-		for (int i = 0; i < 2; i++)
-		{
-			double a = Rnd(0, 360);
-			let b = Piece(at + (cos(a) * 10, sin(a) * 10, 4), 'HXE2', RSQFXH_Art.N_HXE2, 3, 1.2, STYLE_Normal);
-			if (b) b.v = (cos(a) * 0.9, sin(a) * 0.9, 0.3);
-		}
+		Piece(at, 'HXX3', RSQFXH_Art.N_HXX3, 1, 1.5);
+		let fb = Piece(at, 'HXX1', RSQFXH_Art.N_HXX1, 2, 1.15);
+		if (fb) fb.roll = random[RSQFXH](0, 3) * 90;
 		if (low)
 		{
-			let r = Piece(ground + (0, 0, 1), 'HXE3', RSQFXH_Art.N_HXE3, 2, 1.5, STYLE_Normal);
-			if (r) { r.bFlatSprite = true; r.angle = Rnd(0, 360); }
-			Crack(ground, 0.7, 60);
-			Debris(at + (0, 0, 6), fz, 5, false, 4.5, 1.0, 0, 0);
+			let col = Piece(ground, 'HXX2', RSQFXH_Art.N_HXX2, 2, 0.85);
+			if (col) { col.bForceYBillboard = true; col.delay = 1; col.bInvisible = true; }
 		}
-		else Debris(at, fz, 3, false, 3.5, 1.0, 0, 0);
+		for (int i = 0; i < 2; i++)
+		{
+			let sp = Piece(at, 'HXX4', RSQFXH_Art.N_HXX4, 2, Rnd(1.1, 1.5));
+			if (sp) sp.roll = Rnd(0, 360);
+		}
+		// smoke: a few puffs that start after the fire, drift a little and erode away under the ceiling
+		double top = min(at.z + 24, cz - 24);
+		for (int i = 0; i < 3; i++)
+		{
+			double a = i * 120 + Rnd(-30, 30);
+			Vector3 sat = (at.x + cos(a) * 8, at.y + sin(a) * 8, max(fz + 8, min(at.z + Rnd(0, 8), top)));
+			let b = Piece(sat, 'HXK1', RSQFXH_Art.N_HXK1, 3, Rnd(0.9, 1.2), STYLE_Normal);
+			if (!b) continue;
+			b.delay = 8 + i * 2; b.bInvisible = true;
+			b.v = (cos(a) * 0.4, sin(a) * 0.4, at.z + 8 < top ? 0.15 : 0);
+			b.roll = Rnd(0, 360);
+			b.fadeT = 3;
+		}
 		if (incendiary && at.z - fz < 160)
 		{
 			// the Incendiary Launcher's fire stays burning on the ground about 3 s
@@ -338,6 +352,7 @@ extend class RSQFXH_Handler
 			d = l > 0 ? d / l : (1, 0);
 			at = mo.pos + (d.x * mo.radius * 0.8, d.y * mo.radius * 0.8, mo.height * 0.6);
 		}
+		if (SkyAt(at, 4)) return;
 		let b = Piece(at, SPARKSPR[t - 2], RSQFXH_Art.N_HXHA, 1, Rnd(0.5, 0.7));
 		if (b) b.roll = Rnd(0, 360);
 	}

@@ -14,19 +14,21 @@
 //                   purple, orange); its hitscan shots draw a pixel tracer dash from the muzzle to the puff.
 //   SLOWMO TRAILS   while RSQ SlowMo has time slowed (RSQSM_Service "scale"), projectiles leave smoke and air ripples
 //                   and hitscan shots draw tracers that fly at the world's speed.
+//   THE SKY         (owner 2026-12-14: "what is this sky smoke stuff? i hate it") no tracer is drawn to a shot that ends
+//                   at the sky, no trail piece or ripple is laid near a sky ceiling or high in a sky sector's air, and the
+//                   trails are short and thin (gone in about 8 to 10 tics); Force Lightning's crackle skips the sky too.
 //   SABER EXTRAS    OFF BY DEFAULT, its own switch apart from the master (owner 2026-12-14 15:02: he likes the saber's
 //                   own clash effects, crossing the sabers above all; anything here is a second option, never a
 //                   replacement). Only ADDS: RSQ Saber's clashes and blocked shots (its UBQS_Ping playing a clash
 //                   sound, its UBQS_ClashFlash star) get an extra spark shower and white-hot star; Force Lightning
 //                   (its UBQS_LightningBeam) extra crackle. The saber's own actors are read, never changed or hidden.
-//   MUZZLE STAR     every shot, a pixel star at the muzzle in the gun family's color.
 //   FORCE LIGHTNING (NEW LOOK) OFF BY DEFAULT, rsqfxg_flightning, its own switch (not under the master, not the saber
 //                   extras): the owner's Force Lightning animation, pixelized, as a spray of forking violet bolts laid
 //                   from the casting hand along each of RSQ Saber's UBQS_LightningBeam hops (RSQFXG_FLSpray, a 3-plane
 //                   mesh: rsqfxg_flightning.zs), arcs crawling over the struck body, sparks where it lands and a glow
 //                   at the fingers. Drawn on top of the saber's own lightning, which is never changed or hidden.
-// Switches: rsqfxg_on (master of the guns' effects), rsqfxg_overheat, rsqfxg_legend, rsqfxg_slowmo, rsqfxg_muzzle,
-// rsqfxg_gold (all on); rsqfxg_saber (off, its own). Shots are read one tic late (the tic's hitscans and new missiles are queued and resolved at the next
+// Switches: rsqfxg_on (master of the guns' effects, on), rsqfxg_overheat, rsqfxg_legend, rsqfxg_slowmo, rsqfxg_gold
+// (each off until the owner turns it on); rsqfxg_saber, rsqfxg_flightning (off, their own). Shots are read one tic late (the tic's hitscans and new missiles are queued and resolved at the next
 // WorldTick), so the hand that fired is known: the one whose gun lost ammo.
 
 class RSQFXG_Handler : EventHandler
@@ -36,7 +38,8 @@ class RSQFXG_Handler : EventHandler
 	const HANDS = 16;         // MAXPLAYERS * 2
 	const LEN = 72.0;         // the tracer dash: XGT? is 24 pixels, drawn 3 units each
 	const SPEED = 150.0;      // the tracer's speed, map units a tic at full world speed
-	const SPACE = 14.0;       // trail puffs: one per this much flight
+	const SPACE = 24.0;       // trail puffs: one per this much flight (thin: owner 2026-12-14, no smoke clouds)
+	const HIGH = 128.0;       // in a sector under the sky, no trail piece higher than this above the floor
 
 	Array<RSQFXG_Fx> live;
 
@@ -72,7 +75,7 @@ class RSQFXG_Handler : EventHandler
 	transient bool ready;
 	transient Service sm, ld;
 	transient double w;
-	transient Array<int> sStar, sDash, sGlow;
+	transient Array<int> sStar, sDash, sGlow;   // sStar: the saber clash's star, 0 yellow, 5 white (others -1)
 	transient int sSpark, sArc, sBurst, sSmoke, sWisp, sRing, sHaze, sClashStar, sTNT;
 	transient int sFArc, sFBurst, sFSpark, sFGlow;
 	transient Array<int> allowKeys, allowAt, allowN, otherSpr, otherAt, otherN;   // per table row, built on first use
@@ -86,13 +89,13 @@ class RSQFXG_Handler : EventHandler
 		sm = RSQFXG_Clock.Find();
 		let it = ServiceIterator.Find("RSLDP_Service");
 		ld = it.Next();
-		static const Name STAR[] = { 'XGSY', 'XGSO', 'XGSB', 'XGSG', 'XGSP', 'XGSW' };
+		static const Name STAR[] = { 'XGSY', 'None', 'None', 'None', 'None', 'XGSW' };
 		static const Name DASH[] = { 'XGTY', 'XGTO', 'XGTB', 'XGTG', 'XGTP', 'XGTW' };
 		static const Name GLOW[] = { 'XGEO', 'XGEO', 'XGEB', 'XGEG', 'XGEP', 'XGEB' };
 		sStar.Clear(); sDash.Clear(); sGlow.Clear();
 		for (int i = 0; i < 6; i++)
 		{
-			sStar.Push(Actor.GetSpriteIndex(STAR[i]));
+			sStar.Push(STAR[i] == 'None' ? -1 : Actor.GetSpriteIndex(STAR[i]));
 			sDash.Push(Actor.GetSpriteIndex(DASH[i]));
 			sGlow.Push(Actor.GetSpriteIndex(GLOW[i]));
 		}
@@ -463,12 +466,52 @@ class RSQFXG_Handler : EventHandler
 		return h;
 	}
 
-	void MuzzleStar(Actor mo, Vector3 at, Vector3 dir, int c, int h)
+	// where the shot started, kept for Overheat's barrel smoke (nothing is drawn here: the muzzle star is gone, owner
+	// 2026-12-14 "muzzle star not lined up with weapon")
+	void NoteMuzzle(Actor mo, Vector3 at, int h)
 	{
 		mRelX[h] = at.x - mo.pos.x; mRelY[h] = at.y - mo.pos.y; mRelZ[h] = at.z - mo.pos.z; mAng[h] = mo.angle;
-		if (!rsqfxg_muzzle) return;
-		double sc = c == 3 ? 1.5 : c == 1 ? 1.1 : 0.85;
-		Fx(at + dir * 5, sStar[c], 4, 1.5, sc, 1.0, (0, 0, 0), 1.0, 2);
+	}
+
+	// ---------------------------------------------------------------------------------------------- the sky
+	// a point at (or within tol of) a sky ceiling or sky floor, or outside its sector's heights
+	static bool SkyAt(Vector3 p, double tol)
+	{
+		Sector s = level.PointInSector(p.xy);
+		if (!s) return true;
+		double cz = s.ceilingplane.ZatPoint(p.xy);
+		double fz = s.floorplane.ZatPoint(p.xy);
+		if (s.GetTexture(Sector.ceiling) == skyflatnum && p.z >= cz - tol) return true;
+		if (s.GetTexture(Sector.floor) == skyflatnum && p.z <= fz + tol) return true;
+		return p.z > cz + 1 || p.z < fz - 1;
+	}
+
+	// a trail piece may not hang in the air of a sector under the sky: near its sky or high over its floor
+	static bool SkyAir(Vector3 p)
+	{
+		Sector s = level.PointInSector(p.xy);
+		if (!s) return true;
+		if (SkyAt(p, 32)) return true;
+		return s.GetTexture(Sector.ceiling) == skyflatnum && p.z - s.floorplane.ZatPoint(p.xy) > HIGH;
+	}
+
+	static bool SkyLine(Line l)
+	{
+		return l && l.frontsector && l.backsector && l.frontsector.GetTexture(Sector.ceiling) == skyflatnum
+			&& l.backsector.GetTexture(Sector.ceiling) == skyflatnum;
+	}
+
+	// a shot ending at b, heading dir: did it end at the sky (a sky ceiling or floor, a sky-to-sky upper wall)
+	static bool SkyEnd(Actor by, Vector3 b, Vector3 dir)
+	{
+		if (SkyAt(b, 8)) return true;
+		if (!by) return false;
+		FLineTraceData d;
+		Vector3 from = b - dir * 8;
+		by.LineTrace(VectorAngle(dir.x, dir.y), 32, -atan2(dir.z, dir.xy.Length()), TRF_ABSPOSITION | TRF_THRUACTORS,
+			from.z, from.x, from.y, d);
+		if ((d.HitType == TRACE_HitCeiling || d.HitType == TRACE_HitFloor) && d.HitTexture == skyflatnum) return true;
+		return d.HitType == TRACE_HitWall && d.LinePart == Side.top && SkyLine(d.HitLine);
 	}
 
 	// the pixel tracer: a dash (two crossed sprites laid along the shot) flying from the muzzle to the hit, at the
@@ -520,9 +563,9 @@ class RSQFXG_Handler : EventHandler
 			Vector3 d = level.Vec3Diff(a, b);
 			double l = d.Length();
 			Vector3 dir = l > 0.01 ? d / l : (0, 0, 1);
-			if (first) MuzzleStar(mo, a, dir, c, h);
+			if (first) NoteMuzzle(mo, a, h);
 			int r = Rarity(wpn);
-			if (perShooter < 2 && ((rsqfxg_legend && r >= 0) || (rsqfxg_slowmo && slow)))
+			if (perShooter < 2 && ((rsqfxg_legend && r >= 0) || (rsqfxg_slowmo && slow)) && !SkyEnd(mo, b, dir))
 			{
 				Tracer(a, b, r >= 0 ? RarCol(r) : 5);
 				perShooter++;
@@ -547,9 +590,7 @@ class RSQFXG_Handler : EventHandler
 			if (mo != lastMo)
 			{
 				lastMo = mo;
-				Vector3 v = m.vel;
-				double l = v.Length();
-				MuzzleStar(mo, at, l > 0.01 ? v / l : (0, 0, 0), c, h);
+				NoteMuzzle(mo, at, h);
 			}
 			if (trMis.Size() >= MAXTRACK) continue;
 			trMis.Push(m); trCol.Push(c); trRar.Push(Rarity(wpn));
@@ -585,19 +626,20 @@ class RSQFXG_Handler : EventHandler
 				trAcc[i] -= SPACE;
 				n++;
 				Vector3 at = level.Vec3Offset(last, d * clamp(1.0 - trAcc[i] / max(l, 0.01), 0.0, 1.0));
+				if (SkyAir(at)) continue;
+				// short and thin (owner 2026-12-14: no smoke clouds hanging in the air): about 8 to 10 tics, no growth
 				if (leg)
-					Fx(at, sGlow[RarCol(trRar[i])], 4, 3, 1.3, 0.9,
-						(frandom[RSQFXG](-0.3, 0.3), frandom[RSQFXG](-0.3, 0.3), frandom[RSQFXG](-0.1, 0.4)), 1.0, 3);
+					Fx(at, sGlow[RarCol(trRar[i])], 4, 2, 1.0, 0.85, (0, 0, 0), 1.0, 2);
 				if (slow)
 				{
 					if (trCol[i] == 2 || trCol[i] == 3)
-						Fx(at, sGlow[trCol[i]], 4, 4, 1.0, 0.7, (0, 0, 0.15), 1.0, 3);
+						Fx(at, sGlow[trCol[i]], 4, 2, 0.8, 0.65, (0, 0, 0), 1.0, 2);
 					else
-						Fx(at, sSmoke, 8, 3, 0.55, 0.7, (frandom[RSQFXG](-0.15, 0.15), frandom[RSQFXG](-0.15, 0.15), 0.25), 1.012, 4, true);
+						Fx(at, sSmoke, 5, 2, 0.4, 0.55, (0, 0, 0), 1.0, 3, true, 3);
 				}
 			}
 			if (trAcc[i] > SPACE) trAcc[i] = 0;
-			if (slow && trRip[i] >= 64)
+			if (slow && trRip[i] >= 96 && !SkyAir(m.pos))
 			{
 				trRip[i] = 0;
 				let f = Fx(m.pos, sRing, 6, 2, 1.0, 0.55, (0, 0, 0), 1.0, 2);
@@ -669,10 +711,12 @@ class RSQFXG_Handler : EventHandler
 			Vector3 dir = (cos(el) * cos(b.angle), cos(el) * sin(b.angle), sin(el));
 			double len = b.scale.y * 256.0;
 			Vector3 at = level.Vec3Offset(b.pos, dir * len * frandom[RSQFXG](0.2, 0.85));
+			if (SkyAt(at, 8)) continue;
 			let a = Fx(at, sArc, 6, 1, frandom[RSQFXG](0.45, 0.7), 1.0, (0, 0, 0), 1.0, 2);
 			if (a) a.roll = frandom[RSQFXG](0, 360);
-			if (((level.maptime >> 1) + i) % 3 == 0)
-				Fx(level.Vec3Offset(b.pos, dir * len), sBurst, 8, 1, 0.3, 0.9, (0, 0, 0), 1.0, 2);
+			Vector3 end = level.Vec3Offset(b.pos, dir * len);
+			if (((level.maptime >> 1) + i) % 3 == 0 && !SkyAt(end, 8))
+				Fx(end, sBurst, 8, 1, 0.3, 0.9, (0, 0, 0), 1.0, 2);
 		}
 	}
 }

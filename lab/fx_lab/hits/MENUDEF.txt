@@ -13,13 +13,14 @@ OptionMenu "RSQFXH_Options"
 	// tip: Every effect below at once.
 	Option "FX Lab: Hits", "rsqfxh_on", "OnOff"
 	StaticText " "
+	StaticText "Each effect is off until you turn it on", 1
 	// tip: Each RSQ Monsters tier color dies its own way.
 	Option "Tier Deaths", "rsqfxh_deaths", "OnOff"
 	// tip: RSQ Miniboss's boss: beam, fire ring, rocks, cracks, rainbow wave, quake.
 	Option "Boss Finale", "rsqfxh_boss", "OnOff"
 	// tip: RSQ Melee's Wall Splat leaves a crack in the wall.
 	Option "Wall Splat Cracks", "rsqfxh_splat", "OnOff"
-	// tip: Rocks, cracks and dust on barrels, rockets and grenades; the Incendiary Launcher's fire stays on the floor.
+	// tip: A flash, a fireball, sparks and smoke on barrels, rockets and grenades; the Incendiary Launcher's fire stays on the floor.
 	Option "Explosions", "rsqfxh_boom", "OnOff"
 	// tip: Bullets and punches on a tiered monster spark in its tier color.
 	Option "Tier Hit Sparks", "rsqfxh_sparks", "OnOff"

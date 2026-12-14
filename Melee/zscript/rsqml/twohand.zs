@@ -19,8 +19,29 @@
 //                 (pound.zs)
 //   CLEAR OUT     both palms thrust forward together, nothing but fists in either hand: everything in a 90-degree
 //                 wedge in front is shoved back hard (and is armed for that glove's Wallflower), hurt, staggered
+//
+// NO GROUND POUND AROUND A GRENADE (owner 2026-12-14: "why does throwing grenade trigger ground pound?"). BothFists sees
+// only ReadyWeapon and OffhandWeapon, and an empty hand or fists count, so a grenade throw read as "both hands down"
+// passed it whenever the grenade was not, that tic, the weapon in a hand: reaching down to RSQ Tactical Rig's grenade
+// pouch behind the main hip (0.60 m under the eyes, the pound's own hip line) while the grenade is still only the
+// PendingWeapon and the fist or empty hand is still the ReadyWeapon; the last grenade thrown (RSQ Grenade's Empty
+// puts the fist back the same tic); a Quick Grenade (RSQ Grenade's key or BD22's Toss Grenade +user1 thrown from the
+// fists, the hands never holding a grenade). Now a pound never fires while either hand holds, raises or lowers a
+// grenade, nor for NADE_QUIET tics after one was drawn, thrown or quick-thrown. All asked BY NAME (Melee works without
+// RSQ Grenade or Brutal Doom): the held grenade weapons RSQGN_Grenade (RSQ Grenade) and HandGrenades (BD22, BD22 VR
+// Reloaded's VR grenade) in either hand or pending; BD22's toss on the weapon layer (its GRTH frames, the FiredGrenade
+// and TossGrenade tokens); RSQ Grenade's "rsqgn_quick" and RSQ Tactical Rig's "rsqtr_nade" events; a thrown
+// RSQGN_Thrown / HandGrenade / HandGrenadeAlt whose thrower is the player.
 class RSQML_TwoHand : StaticEventHandler
 {
+	const NADE_QUIET = 20;        // tics after a grenade was drawn, thrown or quick-thrown with no Ground Pound
+	const NADE_QUICK_OUT = 17;    // a Quick Grenade leaves the hand this many tics after the press (RSQ Grenade's and BD22's)
+	int nadeUntil[MAXPLAYERS];    // no Ground Pound for that player before this tic
+	Array<Actor> nadeNew;         // grenades thrown this tic: their thrower is set after the spawn, read next tic
+	transient bool nadeLooked;
+	transient Class<Inventory> nadeFired, nadeToss;
+	transient int nadeGRTH;
+
 	const ASK_EVERY = 17;
 	const POUND_STAGGER = 15;     // without Knockdown, what the shockwave does to what it hits
 	const POUND_HEIGHT = 64.0;    // map units above or below your feet that the shockwave still reaches
@@ -57,8 +78,90 @@ class RSQML_TwoHand : StaticEventHandler
 		return a && b;
 	}
 
+	override void WorldLoaded(WorldEvent e)
+	{
+		for (int i = 0; i < MAXPLAYERS; i++) nadeUntil[i] = 0;
+		nadeNew.Clear();
+		nadeLooked = false;
+	}
+
+	// ---- THE GRENADE WATCH (NO GROUND POUND AROUND A GRENADE, above) -------------------------------------------------
+	static bool IsNadeWeapon(Weapon w)
+	{
+		if (!w) return false;
+		for (class<Object> c = w.GetClass(); c; c = c.GetParentClass())
+		{
+			Name n = c.GetClassName();
+			if (n == 'RSQGN_Grenade' || n == 'HandGrenades') return true;
+		}
+		return false;
+	}
+
+	static bool IsThrownNade(Actor a)
+	{
+		Name n = a.GetClassName();
+		return n == 'RSQGN_Thrown' || n == 'HandGrenade' || n == 'HandGrenadeAlt';
+	}
+
+	// a grenade in either hand now, on its way into one, or BD22's toss playing on the weapon layer
+	bool NadeInHands(PlayerPawn pmo)
+	{
+		let p = pmo.player;
+		if (!p) return false;
+		if (IsNadeWeapon(p.ReadyWeapon) || IsNadeWeapon(p.OffhandWeapon)) return true;
+		if (p.PendingWeapon && p.PendingWeapon != WP_NOCHANGE && IsNadeWeapon(p.PendingWeapon)) return true;
+		if (!nadeLooked)
+		{
+			nadeLooked = true;
+			String fn = "FiredGrenade", tn = "TossGrenade";   // BD22's toss tokens (DEFAULTWEAPON.dec TossGrenade), by name
+			nadeFired = fn;
+			nadeToss = tn;
+			nadeGRTH = Actor.GetSpriteIndex('GRTH');           // BD22's toss frames; -1 without Brutal Doom
+		}
+		if ((nadeFired && pmo.CountInv(nadeFired) > 0) || (nadeToss && pmo.CountInv(nadeToss) > 0)) return true;
+		if (nadeGRTH >= 0)
+		{
+			let ps = p.FindPSprite(PSP_WEAPON);
+			if (ps && ps.Sprite == nadeGRTH) return true;
+		}
+		return false;
+	}
+
+	void NadeQuiet(int pn, int tics) { if (pn >= 0 && pn < MAXPLAYERS) nadeUntil[pn] = max(nadeUntil[pn], level.maptime + tics); }
+
+	bool NadeBusy(PlayerPawn pmo)
+	{
+		int pn = pmo.PlayerNumber();
+		return NadeInHands(pmo) || (pn >= 0 && level.maptime < nadeUntil[pn]);
+	}
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let a = e.Thing;
+		if (a && a.bMissile && IsThrownNade(a) && nadeNew.Size() < 16) nadeNew.Push(a);
+	}
+
+	void NadeTick()
+	{
+		for (int i = 0; i < nadeNew.Size(); i++)
+		{
+			let a = nadeNew[i];
+			if (a && a.target && a.target.player) NadeQuiet(a.target.PlayerNumber(), NADE_QUIET);
+		}
+		nadeNew.Clear();
+		for (int pn = 0; pn < MAXPLAYERS; pn++)
+		{
+			if (!playeringame[pn] || !players[pn].mo) continue;
+			let p = players[pn];
+			if (NadeInHands(p.mo)) NadeQuiet(pn, NADE_QUIET);
+			// BD22's Toss Grenade key (+user1): its grenade (or RSQ Grenade's quick one) leaves 17 tics after the press
+			if ((p.cmd.buttons & BT_USER1) && !(p.oldbuttons & BT_USER1)) NadeQuiet(pn, NADE_QUICK_OUT + NADE_QUIET);
+		}
+	}
+
 	override void WorldTick()
 	{
+		NadeTick();
 		if (level.maptime % ASK_EVERY) return;
 		let own = RSQML_GCopy.Get();
 		if (!own) return;
@@ -79,6 +182,9 @@ class RSQML_TwoHand : StaticEventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		// a grenade on its way: RSQ Grenade's Quick Grenade key, RSQ Tactical Rig's grenade pouch (by name)
+		if (e.Name == "rsqgn_quick") { NadeQuiet(e.Player, NADE_QUICK_OUT + NADE_QUIET); return; }
+		if (e.Name == "rsqtr_nade") { NadeQuiet(e.Player, NADE_QUIET); return; }
 		if (e.Name != "rsqml_pair") return;
 		int pn = e.Player;
 		if (pn < 0 || pn >= MAXPLAYERS || !playeringame[pn]) return;
@@ -146,12 +252,20 @@ class RSQML_TwoHand : StaticEventHandler
 	void Pound(PlayerPawn pmo, double mps)
 	{
 		if (!BothFists(pmo)) return;   // both fists (any fist, owner 2026-12-07)
+		bool dbg = RSQML.Debug() > 0;
+		if (NadeBusy(pmo))
+		{
+			// a grenade in a hand, or one drawn or thrown in the last NADE_QUIET tics: a throw, not a pound
+			if (dbg) Console.Printf("RSQML ground pound: not with a grenade (in hand, or %d tics since one)", NADE_QUIET);
+			return;
+		}
 		Weapon g;
 		int lv;
 		[g, lv] = Best(pmo, "GroundPound", "rsqml_groundpound");
 		if (lv <= 0) return;
+		// both hands down TOGETHER (RSQML_GCopy.TwoHand): each hand's own downward peak of 2 m/s or more, the two peaks
+		// within 120 ms of each other, and mps is the SLOWER hand's: both must pass this row's speed
 		double need = RSQML.Num("GroundPound.speed", lv, 0, 3.0);
-		bool dbg = RSQML.Debug() > 0;
 		if (mps < need) { if (dbg) Console.Printf("RSQML ground pound: both hands down at %.2f m/s, needs %.1f", mps, need); return; }
 		double r = RSQML.Num("GroundPound.radius", lv, 0, 2.5) * RSQML.UnitsPerMetre();
 		int dmg = int(RSQML.Num("GroundPound.damage", lv, 0, 30));

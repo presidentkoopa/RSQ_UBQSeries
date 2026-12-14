@@ -57,6 +57,10 @@ class RSQFXH_Art
 	const N_HXR4 = 16;  // stone chunk 10 px, tumbling (16)
 	const N_HXSW = 18;  // Melee's rainbow pixel wave RQSW, copied (18), flat, AddShaded
 	const N_HXV1 = 12;  // abyss vortex, our own (12): dark spiral arms, a black core
+	const N_HXX1 = 12;  // explosion fireball (CombatFX RSE1 in the fire ramp)
+	const N_HXX2 = 13;  // explosion fire column (CombatFX RSE0 in the fire ramp)
+	const N_HXX3 = 3;   // explosion flash, our own (3): white core, fire rim
+	const N_HXX4 = 7;   // explosion sparks (CombatFX RSS3 in the fire ramp)
 	const N_HXY1 = 10;  // gold sparkle scatter (CombatFX RSU5)
 	const N_HXY2 = 6;   // gold sparkle star, our own (6)
 }
@@ -120,6 +124,10 @@ class RSQFXH_SpriteNames : Actor
 		HXR4 A 0;
 		HXSW A 0;
 		HXV1 A 0;
+		HXX1 A 0;
+		HXX2 A 0;
+		HXX3 A 0;
+		HXX4 A 0;
 		HXY1 A 0;
 		HXY2 A 0;
 		Stop;

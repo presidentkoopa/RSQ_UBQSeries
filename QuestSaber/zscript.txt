@@ -5507,6 +5507,16 @@ class UBQS_Force : Inventory
 		}
 		airTics++;
 		slamFall = min(slamFall, owner.vel.z);
+		// THE LAUNCH (owner 2026-12-14 16:08: "make sure force jump is higher, it is almost no different"): the boost below
+		// only ran while the jump button stayed held, and a VR jump is a tap of the stick, so most jumps got nothing. Now the
+		// first air tic of a jump taken with the Force out adds one big push, held or not: about 2.5x the plain jump's height
+		// (6 units a tic on top of the jump's 8; a jump's height goes with its speed squared). Holding still adds the rest.
+		if (airTics == 1 && boostOk && owner.vel.z > 0)
+		{
+			owner.vel.z += 6.0 * FScale(uJump);
+			if (uJump >= 2) slamArmed = true;
+			owner.A_StartSound("ubqs/push", CHAN_AUTO, 0, 0.35, ATTN_NORM, 1.6);
+		}
 		if (!jump) { boostOk = false; return; }
 		double pw = 1.0 /* fixed: was ubqs_jump_power, never a setting */;
 		// ubqs_jump_hold is the whole HEIGHT of a Force jump -- ubqs_jump_power only changes the rate inside the
@@ -5517,8 +5527,7 @@ class UBQS_Force : Inventory
 		if (boostOk && owner.vel.z > 0 && airTics <= jhold)
 		{
 			if (uJump >= 2) slamArmed = true;
-			owner.vel.z += 0.55 * pw;
-			if (airTics == 1) owner.A_StartSound("ubqs/push", CHAN_AUTO, 0, 0.35 * 1.0 /* fixed: was ubqs_vol_force, never a setting */, ATTN_NORM, 1.6);
+			if (airTics > 1) owner.vel.z += 0.55 * pw;   // tic 1 is the launch above
 		}
 		else
 		{

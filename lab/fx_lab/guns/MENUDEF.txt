@@ -13,6 +13,7 @@ OptionMenu "RSQFXG_Options"
 	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
 	Option "FX Lab: Guns", "rsqfxg_on", "OnOff"
 	StaticText " "
+	StaticText "Each effect is off until you turn it on", 1
 	// tip: The Minigun and Plasma Gun glow hotter the longer you fire, then smoke and shimmer.
 	Option "Overheat", "rsqfxg_overheat", "OnOff", "rsqfxg_on"
 	// tip: A legendary gun's shots leave trails and tracers in its rarity's color.
@@ -21,8 +22,6 @@ OptionMenu "RSQFXG_Options"
 	Option "Gold Legendaries", "rsqfxg_gold", "OnOff", "rsqfxg_on"
 	// tip: While time is slowed, shots leave smoke, air ripples and tracers you can watch fly.
 	Option "Slow-Mo Trails", "rsqfxg_slowmo", "OnOff", "rsqfxg_on"
-	// tip: A pixel star at the muzzle on every shot, colored by the gun.
-	Option "Muzzle Stars", "rsqfxg_muzzle", "OnOff", "rsqfxg_on"
 	StaticText " "
 	StaticText "RSQ Saber Extras (off by default)", 1
 	// tip: Extra sparks and a white star on top of the saber's own clash effects (which stay as they are); extra arcs on Force Lightning.

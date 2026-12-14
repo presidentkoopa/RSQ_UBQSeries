@@ -18,9 +18,10 @@ WHERE EACH PIECE COMES FROM (nothing stock; nothing is drawn by hand):
                      tinted in the game
   CombatFX           RS Combat FX (Monsters/sprites/combatfx), each frame through lab/fx_lab/pixelize.py (downsample to
                      Doom scale, one ramp, hard alpha): lightning RSL0/RSL2, ice ICEY, smoke RSK1/RSK6/RSK8, acid RSA0,
-                     plasma RSP9, radial sparks RSS3, blood ring RSF9, burst RSEC, dust explosion RSE1, sparkle RSU5
+                     plasma RSP9, radial sparks RSS3, blood ring RSF9, burst RSEC, dust explosion RSE1, sparkle RSU5;
+                     the explosions' own fireball RSE1, fire column RSE0 and sparks RSS3 in the fire ramp (HXX1/2/4)
   our own pixels     bolts (HXL3), implosion (HXP1), heal motes (HXM1), gold stars (HXY2), dust ring (HXE3),
-                     abyss vortex (HXV1): small procedural drawings on the pixel grid, one ramp each
+                     abyss vortex (HXV1), explosion flash (HXX3): small procedural drawings on the pixel grid, one ramp each
 """
 import os, sys, math, random, shutil
 sys.dont_write_bytecode = True               # no __pycache__ left in the generators we borrow from
@@ -308,6 +309,31 @@ def dust_ring():
     put('HXE3', out, 'center', 'dust ring, our own (10), flat, eroding')
 
 
+def blast():
+    """the explosions' own look (owner 2026-12-14: a grenade must not look like Ground Pound): a flash, a fireball, a
+    rising fire column and hot sparks, all in the PSX fire ramp (STYLE 3, 4, 8: additive light)"""
+    R = PX.RAMPS
+    put('HXX1', [PX.pixelize(im, 0.75, R['fire'], cut=0.1, additive=True, lift=0.1) for im in cfx('explosions', 'RSE1', range(0, 24, 2))],
+        'center', 'explosion fireball (CombatFX RSE1 in the fire ramp)')
+    put('HXX2', [PX.pixelize(im, 0.75, R['fire'], cut=0.1, additive=True, lift=0.1) for im in cfx('explosions', 'RSE0', range(0, 26, 2))],
+        'bottom', 'explosion fire column (CombatFX RSE0 in the fire ramp)')
+    put('HXX4', [PX.pixelize(im, 0.3, R['fire'], cut=0.08, additive=True, lift=0.3) for im in cfx('sparks', 'RSS3')],
+        'center', 'explosion sparks (CombatFX RSS3 in the fire ramp)')
+    out = []
+    N = 40
+    c = N / 2
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.hypot(xx + 0.5 - c, yy + 0.5 - c)
+    ang = np.arctan2(yy + 0.5 - c, xx + 0.5 - c)
+    for k, (r, top) in enumerate(((9, 6), (16, 6), (19, 4))):
+        rr = r + 2.0 * np.cos(ang * 8) * (k + 1) / 3          # a hard eight-point flash, widening
+        m = d < rr
+        idx = np.full((N, N), -1, int)
+        idx[m] = np.clip((top + 0.99 - d[m] / max(rr.max(), 1) * 3.5).astype(int), 0, 6)
+        out.append(PX.ramp_image(idx, R['fire']))
+    put('HXX3', out, 'center', 'explosion flash, our own (3): white core, fire rim')
+
+
 def vortex():
     out = []
     N = 64
@@ -395,7 +421,7 @@ def sheet():
 
 
 def main():
-    fire(); rocks(); cracks(); copies(); combatfx(); bolt(); implode(); motes(); dust_ring(); vortex()
+    fire(); rocks(); cracks(); copies(); combatfx(); bolt(); implode(); motes(); dust_ring(); vortex(); blast()
     write()
     if '--sheet' in sys.argv:
         sheet()

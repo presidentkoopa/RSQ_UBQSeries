@@ -8,7 +8,10 @@
 //   WALL SPLAT     WorldThingDamaged: RSQ Melee's slam (its inflictor RSQ_SplatHit, or the punching player with
 //                  DMG_THRUSTLESS 'Melee' damage while the monster's MovementBlockingLine is set) -> a crack decal there
 //   EXPLOSIONS     missiles that explode (WorldThingSpawned keeps the explosive ones; WorldTick sees MISSILE cleared,
-//                  which P_ExplodeMissile does) and barrels that die (WorldThingDied)
+//                  which P_ExplodeMissile does) and barrels that die (WorldThingDied). Their OWN look (flash, fireball,
+//                  fire column, sparks, eroding smoke), never Ground Pound's rocks, cracks and dust ring. NEVER at the
+//                  sky (owner 2026-12-14: "what is this sky smoke stuff? i hate it"): a missile that met a sky ceiling,
+//                  floor or upper wall, or vanished into one, draws nothing (SkyHit, SkyAt, SkyTrace)
 //   HIT SPARKS     WorldThingDamaged: a player's bullet or punch on a tiered monster, at most one a monster each 4 tics
 //
 // COST: no per-tic search. WorldTick reads SlowMo's scale (one service call) and walks the few live explosive missiles.
@@ -22,6 +25,7 @@ class RSQFXH_Handler : EventHandler
 	Array<Actor> booms;             // explosive missiles in flight
 	Array<int> boomKind;            // 1 explosive, 2 incendiary, 3 a grenade (may go off without leaving MISSILE)
 	Array<double> boomX, boomY, boomZ, boomF;   // where each was last tic, and its ground
+	Array<double> boomVX, boomVY, boomVZ;       // and its speed (where it was heading when it vanished)
 	Array<Actor> sparkMo;           // the hit sparks' rate limit: the last monsters sparked and when
 	Array<int> sparkTic;
 	Array<int> sparkTier;
@@ -145,13 +149,28 @@ class RSQFXH_Handler : EventHandler
 			if (!m || !m.bMissile)
 			{
 				// gone off: MISSILE cleared; or gone: a grenade that blew itself away (a rocket into the sky is just gone)
+				// never at the sky: a missile into the sky is removed without exploding (GZDoom), and a SKYEXPLODE one
+				// clears MISSILE up there; either way nothing is drawn
 				bool fire = rsqfxh_on && rsqfxh_boom && boomsNow < BOOMS_A_TIC;
-				if (fire && m) { boomsNow++; Boom(m.pos, m.floorz, m.ceilingz, boomKind[i] == 2); }
-				else if (fire && boomKind[i] == 3) { boomsNow++; Boom((boomX[i], boomY[i], boomZ[i]), boomF[i], boomZ[i] + 128, false); }
+				if (fire && m)
+				{
+					if (!SkyHit(m)) { boomsNow++; Boom(m.pos, m.floorz, m.ceilingz, boomKind[i] == 2); }
+				}
+				else if (fire && boomKind[i] == 3)
+				{
+					Vector3 last = (boomX[i], boomY[i], boomZ[i]);
+					Vector3 vel = (boomVX[i], boomVY[i], boomVZ[i]);
+					double sp = vel.Length();
+					bool sky = SkyAt(last, 16) || SkyAt(last + vel, 16)
+						|| (sp > 0.01 && SkyTrace(last, vel / sp, sp * 2 + 24));
+					if (!sky) { boomsNow++; Boom(last, boomF[i], boomZ[i] + 128, false); }
+				}
 				booms.Delete(i); boomKind.Delete(i); boomX.Delete(i); boomY.Delete(i); boomZ.Delete(i); boomF.Delete(i);
+				boomVX.Delete(i); boomVY.Delete(i); boomVZ.Delete(i);
 				continue;
 			}
 			boomX[i] = m.pos.x; boomY[i] = m.pos.y; boomZ[i] = m.pos.z; boomF[i] = m.floorz;
+			boomVX[i] = m.vel.x; boomVY[i] = m.vel.y; boomVZ[i] = m.vel.z;
 		}
 	}
 
@@ -164,6 +183,52 @@ class RSQFXH_Handler : EventHandler
 		booms.Push(m);
 		boomKind.Push(k);
 		boomX.Push(m.pos.x); boomY.Push(m.pos.y); boomZ.Push(m.pos.z); boomF.Push(m.floorz);
+		boomVX.Push(m.vel.x); boomVY.Push(m.vel.y); boomVZ.Push(m.vel.z);
+	}
+
+	// ------------------------------------------------------------------ the sky: nothing is drawn there
+	// a point at (or within tol of) a sky ceiling or sky floor, or outside its sector's heights (in the sky above a
+	// sky-to-sky upper wall)
+	static bool SkyAt(Vector3 p, double tol)
+	{
+		Sector s = level.PointInSector(p.xy);
+		if (!s) return true;
+		double cz = s.ceilingplane.ZatPoint(p.xy);
+		double fz = s.floorplane.ZatPoint(p.xy);
+		if (s.GetTexture(Sector.ceiling) == skyflatnum && p.z >= cz - tol) return true;
+		if (s.GetTexture(Sector.floor) == skyflatnum && p.z <= fz + tol) return true;
+		return p.z > cz + 1 || p.z < fz - 1;
+	}
+
+	// a two-sided line whose upper part is sky (both ceilings sky): the engine's own sky-wall test (p_trace.cpp)
+	static bool SkyLine(Line l)
+	{
+		return l && l.frontsector && l.backsector && l.frontsector.GetTexture(Sector.ceiling) == skyflatnum
+			&& l.backsector.GetTexture(Sector.ceiling) == skyflatnum;
+	}
+
+	// a missile that has stopped: did it stop on the sky
+	static bool SkyHit(Actor m)
+	{
+		if (m.BlockingCeiling && m.BlockingCeiling.GetTexture(Sector.ceiling) == skyflatnum) return true;
+		if (m.BlockingFloor && m.BlockingFloor.GetTexture(Sector.floor) == skyflatnum) return true;
+		if (m.BlockingLine && SkyLine(m.BlockingLine) && m.pos.z + m.height >= min(m.BlockingLine.frontsector.ceilingplane.ZatPoint(m.pos.xy),
+			m.BlockingLine.backsector.ceilingplane.ZatPoint(m.pos.xy)) - 2) return true;
+		return SkyAt(m.pos, max(m.height, 8.0) + 4);
+	}
+
+	// does a short trace from `from` along dir meet the sky within dist (a sky ceiling, floor or sky upper wall)
+	static bool SkyTrace(Vector3 from, Vector3 dir, double dist)
+	{
+		Actor by = null;
+		for (int i = 0; i < MAXPLAYERS && !by; i++) if (playeringame[i]) by = players[i].mo;
+		if (!by) return false;
+		FLineTraceData d;
+		by.LineTrace(VectorAngle(dir.x, dir.y), dist, -atan2(dir.z, dir.xy.Length()), TRF_ABSPOSITION | TRF_THRUACTORS,
+			from.z, from.x, from.y, d);
+		if ((d.HitType == TRACE_HitCeiling || d.HitType == TRACE_HitFloor) && d.HitTexture == skyflatnum) return true;
+		if (d.HitType == TRACE_HitWall && d.LinePart == Side.top && SkyLine(d.HitLine)) return true;
+		return false;
 	}
 
 	// which missiles explode: Brutal Doom's (DamageType Explosive: its Rocket2 family, grenades, the Incendiary

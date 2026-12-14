@@ -15,24 +15,22 @@ RSQ Saber, their parts simply never fire.
 |---|---|---|
 | Overheat | The Minigun and the Plasma Gun (and their Purist and off-hand copies) glow hotter the longer you fire: four heat steps creeping from the muzzle back, then smoke wisps and heat haze off the barrel after a long burst. | Each shot (ammo leaving that gun) adds heat; it cools after a pause, on the world's clock. The gun's model skin is swapped with `A_ChangeModel` (QZD 17.3 has it) through four copies, each with the **Overheat material shader** at a fixed `RS_HEAT_LEVEL` 0.25 / 0.5 / 0.75 / 1.0 and a heat mask drawn from the gun's own md3 (`tools/gen_skins.py`). The heat is also banded into the copies, so it shows with material shaders off. |
 | Gold legendaries | A gun holding a LegenDoom legendary wears gold with the **Gold Shimmer** shader's sweeping glint (when it is not hot). | The same skin swap, to a 256-pixel gold copy of that gun's skin (25 skins). The legendary is asked of BD22 VR Reloaded's `RSLDP_Service` `"ld_legend"`. |
-| Legendary trails | A legendary gun's projectiles leave a glow trail in the rarity's color (LegenDoom's green, blue, purple, orange); its hitscan shots draw a pixel tracer dash from the muzzle to the puff. | Projectiles are followed (24 at most); hitscans come from the engine's `WorldHitscanFired`. |
-| Slow-mo trails | While RSQ SlowMo has time slowed: rockets and bullets leave smoke, plasma and BFG shots their glow, every projectile throws air ripples, and hitscan shots draw tracers that fly at the world's speed, so you can watch them go. | `RSQSM_Service` `"scale"`, asked by name. |
-| Muzzle stars | A pixel star at the muzzle on every shot: yellow bullets, PSX-fire orange shotguns, rockets and flames, blue plasma and rail, green BFG and its kin. | One a tic per shooter, at the shot's start. |
+| Legendary trails | A legendary gun's projectiles leave a glow trail in the rarity's color (LegenDoom's green, blue, purple, orange); its hitscan shots draw a pixel tracer dash from the muzzle to the puff. The trail is short and thin (each piece about 8 tics). | Projectiles are followed (24 at most); hitscans come from the engine's `WorldHitscanFired`. Nothing at the sky: no tracer to a shot that ends on a sky ceiling, floor or sky wall, no trail piece near a sky or more than 128 units over the floor under an open sky. |
+| Slow-mo trails | While RSQ SlowMo has time slowed: rockets and bullets leave smoke, plasma and BFG shots their glow, every projectile throws air ripples, and hitscan shots draw tracers that fly at the world's speed, so you can watch them go. Short, thin pieces (about 10 tics, no growing smoke). | `RSQSM_Service` `"scale"`, asked by name. The same sky rule as the legendary trails. |
 | Saber extras (**off by default**) | An extra spark shower and white-hot star on RSQ Saber's clashes and blocked shots; extra arcs and crackle on Force Lightning. | Added on top of the saber's own effects, which stay exactly as they are (owner: "anything you make should be a second option not replacing the main"). Read from the saber's own actors by name (`UBQS_Ping` playing a clash sound, its `UXST` clash star, `UBQS_LightningBeam`); nothing of the saber is changed or hidden. |
 | Force Lightning, new look (**off by default**) | Palpatine-style lightning on RSQ Saber's Force Lightning: a spray of forking violet bolts with a white core from your casting fingers, fanning out onto the target, arcs crawling over its body, sparks where it lands, a violet glow at the fingers. Drawn on top of the saber's own lightning, which stays as it is. | The owner's Force Lightning animation ("Animated Force Lightning" by Jiffy Goat), pixelized (`tools/gen_flightning.py`: 23 of its 46 frames, 64x139, a 6-step violet ramp) and drawn on a generated mesh of 3 crossed planes (`RSQFXG_FLSpray`, `MODELDEF.txt`), one per hop of the saber's bolt: it follows that hop's `UBQS_LightningBeam` every tic (angle, pitch, length up to the saber's 1024 range), each drawing held 2 tics and played forth and back. Gone with the beam when the cast ends. |
 
 ## Switches
 
-Options > Radiant Silvergun Options > **RSQ FX Lab: Guns**. All on, but the saber extras and Force Lightning (new look).
+Options > Radiant Silvergun Options > **RSQ FX Lab: Guns**. The master is on; every effect is off by default, to be turned on one at a time.
 
 | Cvar | Default | |
 |---|---|---|
 | `rsqfxg_on` | on | master of the gun effects |
-| `rsqfxg_overheat` | on | Overheat |
-| `rsqfxg_legend` | on | legendary trails and tracers |
-| `rsqfxg_gold` | on | gold legendaries |
-| `rsqfxg_slowmo` | on | slow-mo trails |
-| `rsqfxg_muzzle` | on | muzzle stars |
+| `rsqfxg_overheat` | off | Overheat |
+| `rsqfxg_legend` | off | legendary trails and tracers |
+| `rsqfxg_gold` | off | gold legendaries |
+| `rsqfxg_slowmo` | off | slow-mo trails |
 | `rsqfxg_saber` | **off** | saber extras: their own switch, not under the master |
 | `rsqfxg_flightning` | **off** | Force Lightning (new look): its own switch, not under the master or the saber extras |
 
@@ -40,7 +38,7 @@ Options > Radiant Silvergun Options > **RSQ FX Lab: Guns**. All on, but the sabe
 
 Every effect is one actor of one class (`RSQFXG_Fx`) with an empty `Tick`: the handler advances them all in one loop
 a tic, on the world's clock (Melee's `RSQML_Clock` pattern), so they slow with SlowMo. **At most 150 alive; the oldest
-goes first.** Pre-drawn frames only, lifetimes of 2 to 24 tics, no engine particles, no dynamic lights, nothing traced.
+goes first.** Pre-drawn frames only, lifetimes of 2 to 24 tics (trail pieces 8 to 10), no engine particles, no dynamic lights, nothing traced.
 A skin is swapped only when its heat step changes. Shots are read one tic late (queued, then resolved), so the hand
 that fired is known: the one whose gun lost ammo.
 

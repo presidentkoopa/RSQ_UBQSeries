@@ -1,8 +1,9 @@
-// RSQ FX Lab: Hits. All on by default.
+// RSQ FX Lab: Hits. The master is on; every effect is OFF until the owner turns it on, one at a time (2026-12-14).
 server bool rsqfxh_on = true;       // master
-server bool rsqfxh_deaths = true;   // tier deaths
-server bool rsqfxh_boss = true;     // boss death finale
-server bool rsqfxh_splat = true;    // wall splat cracks
-server bool rsqfxh_boom = true;     // explosions (barrels, rockets, grenades, the Incendiary Launcher's fire)
-server bool rsqfxh_sparks = true;   // tier-colored hit sparks
+server bool rsqfxh_deaths = false;  // tier deaths
+server bool rsqfxh_boss = false;    // boss death finale
+server bool rsqfxh_splat = false;   // wall splat cracks
+server bool rsqfxh_boom = false;    // explosions (barrels, rockets, grenades, the Incendiary Launcher's fire): their own
+                                    // flash, fireball and smoke; never Ground Pound's rocks and cracks; nothing at the sky
+server bool rsqfxh_sparks = false;  // tier-colored hit sparks
 server int rsqfxh_cap = 120;        // FX Lab pieces alive at once; past it the oldest goes
