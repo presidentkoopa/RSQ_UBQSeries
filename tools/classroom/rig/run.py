@@ -127,6 +127,20 @@ elif mode == 'smoke':
     for q in os.environ.get('ZP', '0 1.50 -0.20;0 1.52 -0.14;0 1.48 -0.25;0.03 1.53 -0.18').split(';'):
         S += ['echo MARK zippo ' + q, 'qz_lhand "%s 30 0 0"' % q, 'wait 15', 'rig_key Shift down', 'wait 4', 'rig_key Shift up', 'wait 30']
     S += ['wait 260', 'echo MARK after', 'wait 10', 'quit']
+elif mode == 'force':
+    # THE FORCE: push (main alt fire), pull (off alt fire held, the off hand yanked back), grip (held still on it), jump
+    y18 = Y[18]
+    S += ['echo MARK force', 'set ubqs_debug 1', 'warp 0 %d' % (y18 + 70), 'wait 100', 'warp 0 %d' % (y18 + 190), 'wait 30', 'qz_rhand "0.2 1.3 -0.3 42 0 0"', 'qz_lhand "-0.2 1.3 -0.5 42 0 0"', 'wait 20',
+          'echo MARK push', '+altattack', 'wait 6', '-altattack', 'wait 90',
+          'echo MARK pull', 'rig_key Alt down', 'wait 6'] + sum([['qz_lhand "-0.2 1.3 %.3f 42 0 0"' % (-0.5 + 0.1 * j), 'wait 1'] for j in range(1, 5)], []) + ['wait 4', 'rig_key Alt up', 'wait 90',
+          ] + sum([['echo MARK grip ' + q, 'qz_lhand "0 1.3 -0.5 %s 0 0"' % q, 'wait 20', 'rig_key Alt down', 'wait 40', 'rig_key Alt up', 'wait 90'] for q in os.environ.get('GP', '38 34 30 26').split()], []) + [
+          'echo MARK jump', '+jump', 'wait 30', '-jump', 'wait 60', 'echo MARK after', 'wait 10', 'quit']
+elif mode == 'saber':
+    y8 = Y[8]
+    S += ['echo MARK saber', 'warp -150 %d' % (y8 + 70), 'wait 100', 'warp -150 %d' % (y8 + 120), 'wait 20']
+    for q in os.environ.get('BP', '0 1.2 -0.45 120 0 0;0 1.0 -0.45 120 0 0;0 1.2 -0.45 30 90 0;0.3 1.2 -0.45 30 90 0').split(';'):
+        S += ['echo MARK blade ' + q, 'qz_rhand "%s"' % q, 'wait 190']
+    S += ['echo MARK throw', 'qz_rhand "0.2 1.3 -0.2 42 0 0"', 'wait 10', '+attack', 'wait 10'] + sum([['qz_rhand "0.2 1.3 %.3f 42 0 0"' % (-0.2 - 0.12 * j), 'wait 1'] for j in range(1, 5)], []) + ['-attack', 'wait 100', 'echo MARK after', 'wait 10', 'quit']
 elif mode == 'hands':
     # HANDS by real punches: the rig's right hand driven out and back at the teacher, as a headset's would be
     def punch(): return ['qz_rhand "0.2 1.3 -0.1 30 0 0"', 'wait 12'] + ['qz_rhand "0.2 1.3 %.3f 30 0 0"' % (-0.1 - 0.7 * i / 5) for i in range(1, 6) for _ in (0,)] 

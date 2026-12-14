@@ -162,7 +162,8 @@ BOARD = {
     7: ("SHIELDSAW", "BLACK", "THE SHIELD IS IN YOUR OFF HAND",
         ["BLOCK: HOLD ITS FACE BETWEEN YOU AND THE SHOT", "BASH: SHOVE ITS FACE INTO THE MONSTER", "HOLD THE OFF TRIGGER, POINT IT AT THE MONSTER: A RING",
          "HOLD OFF GRIP, SWING, LET GO: THE DISC FLIES", "HIT THE RED LOCK WITH THE DISC"]),
-    8: ("SABER", "WHITE", "THE SABER IS IN YOUR MAIN HAND", ["SWING THE BLADE THROUGH THE RED LOCK"]),
+    8: ("SABER", "WHITE", "THE SABER IS IN YOUR MAIN HAND",
+        ["SWING THE BLADE THROUGH THE RED LOCK", "BLOCK: HOLD THE BLADE ACROSS THE SHOT'S WAY", "THROW: HOLD THE TRIGGER, SWING, LET GO. IT COMES BACK"]),
     9: ("REACH", "ABYSS", "THE KEY IS BEHIND THE BARS ON YOUR RIGHT",
         ["PALM OUT AT THE KEY, FLICK YOUR WRIST BACK: IT COMES", "GRIP THE BARREL UP CLOSE AND CARRY IT", "SWING IT AT THE BRICK WALL AND LET GO",
          "PUNCH THE NEXT BARREL WHERE IT STANDS: IT FLIES"]),
@@ -183,6 +184,9 @@ BOARD = {
     17: ("SMOKE BREAK", "FIREBLU", "THE LAST THING: A SMOKE SLOWS TIME",
          ["MAIN HAND AT THE POCKET ON YOUR CHEST STRAP, OFF HAND'S SIDE: SQUEEZE GRIP", "CIGARETTE TO YOUR LIPS, PRESS A",
           "ZIPPO'S FLAME TO ITS TIP, PULL THE OFF TRIGGER", "SMOKE IT: TIME SLOWS WHEN IT IS DONE"]),
+    18: ("THE FORCE", "WHITE", "SABER IN THE MAIN HAND, OFF HAND EMPTY. ALT FIRE IS RIGHT GRIP + A TRIGGER",
+         ["PUSH: RIGHT GRIP + THE SABER HAND'S TRIGGER", "PULL: HOLD RIGHT GRIP + OFF TRIGGER, YANK THE OFF HAND BACK TO YOU",
+          "GRIP: HOLD RIGHT GRIP + OFF TRIGGER, POINT THE OFF HAND AT IT, HOLD STILL", "FORCE JUMP: HOLD THE RIGHT STICK UP"]),
 }
 def lockspot(k, x, y, lo, zb=0, n=2):
     T(x, y - 16, tid=100 * k + n, z=zb + lo)
@@ -239,10 +243,14 @@ def build():
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 8 SABER (White): the lock takes only the blade
     k = 8; y0 = y
-    y = room(k, y0, 512, "WHITE", "ABYSS", WALL)
+    y = room(k, y0, 512, "WHITE", "WHITE", WALL)
     plate(40, y0 + 512, 0, WALL, lo=40); lockspot(k, 40, y0 + 512, 40)
     pad(-150, y0 + 240, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 240, tid=100 * k + 1)
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
+    # ---- 18 THE FORCE (White), standing here after SABER: push, pull, grip, the Force jump
+    k = 18; y0 = y
+    y = room(k, y0, 576, "WHITE", "ABYSS", WALL)
+    pad(0, y0 + 330, "0TECHB07", half=48, tag=100 + k); T(0, y0 + 330, tid=100 * k + 1)
     # ---- 9 REACH (Abyss): the key in a cage let into the east wall; then a barrel to the brick panel
     k = 9; y0 = y
     y = room(k, y0, 512, "ABYSS", "YELLOW", WALL, nb=(-250, -70))

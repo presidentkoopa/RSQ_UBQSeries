@@ -50,7 +50,7 @@
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 18;
+	const NR = 19;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
@@ -60,31 +60,31 @@ class RSQCT_Classes : EventHandler
 	const C_GOOD = 0x40FF60;
 	const GUN_HITS = 8;              // GUNS: hits the lock takes
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
-	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
+	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
 
 	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
-		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK" };
-	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8 };
+		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE" };
+	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
-		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF };
+		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF };
 	static const String BODY[] = { "ZombieMan", "DoomImp", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
-		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp" };
+		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
-		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp" };
+		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
 		"SWAT IT BACK", "BLOCK MY SHOT", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
-		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE" };
+		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
-		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService" };
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 4, 4, 3, 5, 3, 5, 1, 4, 3, 3, 3, 2, 3, 2, 3, 4 };
+	static const int NSTEP[] = { 2, 4, 4, 4, 3, 5, 3, 5, 3, 4, 3, 3, 3, 2, 3, 2, 3, 4, 4 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
-	static const int XTRA[] = { 0, 0, 12, 12, 0, 0, 4, 7, 0, 8, 4, 4, 4, 0, 0, 0, 0, 0 };
+	static const int XTRA[] = { 0, 0, 12, 12, 0, 0, 4, 7, 6, 8, 4, 4, 4, 0, 0, 0, 0, 0, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -121,7 +121,7 @@ class RSQCT_Classes : EventHandler
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms Tactical Rig's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
 	// hand plays the room's move over and over ("" no figure). HOLSTERS: the holster, then the off hand's draw.
-	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "" };
+	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "" };
 
 	bool active, started, bd, leaving;
 	int godSet;
@@ -147,6 +147,8 @@ class RSQCT_Classes : EventHandler
 	// HOLSTERS' chest pose, GUNS' two-hand hold, FIRE AND LIGHT's grenade type, the barrel RSQ Melee launched in REACH
 	int chestFor, twoFor, fireKind;
 	Actor fly; bool flyOn, flyPunched; Vector3 flyPos, barrelPos;
+	// THE FORCE: the teacher is let move until this tic; the last tic a saber hand's or the off hand's alt fire was down
+	int forceFree, altTic, airFor;
 	// HEADLOCK
 	bool lockHeld; int lockPunch, lockPunchTic, freeUntil;
 	// HANDS
@@ -329,6 +331,14 @@ class RSQCT_Classes : EventHandler
 		t.bFRIENDLY = false;
 		// HEADLOCK: carried in your off hand, or flying from a throw: not held to its spot
 		if (k == R_HOLD && (lockHeld || level.maptime < freeUntil)) { if (t.health > 0) t.health = 100000; return; }
+		// THE FORCE moves only what can be thrust (QuestSaber Push / Pull / Grip pass a DONTTHRUST monster): this teacher can
+		// be, and is left alone while gripped, pulled or flying from a push
+		if (k == R_FORCE)
+		{
+			if (t.health > 0) t.health = 100000;
+			t.bNEVERTARGET = true; t.bNOPAIN = true; t.bDONTTHRUST = false; t.bNOTAUTOAIMED = true; t.bNOINFIGHTING = true; t.target = null;
+			if (cur == k && ForceTick(t)) return;
+		}
 		// GUNS: RSQ Melee's gun butt shove thrusts what it meets and lands no damage (shove.zs ShoveHit); nothing else can
 		// move a teacher (DONTTHRUST), so one that moves while you hold a gun was shoved
 		if (k == R_GUNS && cur == k && t.vel.xy.Length() > 0.5)
@@ -338,6 +348,7 @@ class RSQCT_Classes : EventHandler
 		}
 		t.bNEVERTARGET = true; t.bNOPAIN = true; t.bDONTTHRUST = true; t.bNOTAUTOAIMED = true;
 		t.bNOINFIGHTING = true;
+		if (k == R_FORCE) t.bDONTTHRUST = false;
 		t.target = null; t.vel = (0, 0, 0);
 		if (t.health > 0) t.health = 100000;
 		if (level.maptime < painUntil[k]) return;
@@ -524,6 +535,22 @@ class RSQCT_Classes : EventHandler
 			let ft = teacher[R_FLOOR];
 			if (gr && (gr.GetInt("g2.mode", "", 0, 0, mo) == 5 || (ft && gr.GetInt("g2.kicked", "", 0, 0, ft) >= 0))) Extra(R_FLOOR, 2, "KICKED");
 		}
+		else if (cur == R_SABER)
+		{
+			// the blade stops a shot ("blocked": tics since the saber stopped that monster's attack; a turned shot is yours),
+			// and the saber thrown (QuestSaber's UBQS_Thrown in the air)
+			let sv = Svc("UBQS_SaberService");
+			let t = teacher[R_SABER];
+			if (!(stepsDone[R_SABER] & 2)) BackTick(mo, R_SABER);
+			if (sv && t)
+			{
+				int b = sv.GetInt("blocked", "", 0, 0, t);
+				bool turned = false;
+				for (int i = 0; i < shots.Size(); i++) if (shots[i] && shots[i].target is "PlayerPawn") turned = true;
+				if (turned || (b >= 0 && b < 35)) Extra(R_SABER, 1, "BLOCKED");
+			}
+			if (level.maptime % 5 == 0 && Flying("ubqs_thrown")) Extra(R_SABER, 2, "THROWN");
+		}
 		else if (cur == R_SLOW) SlowTick(mo);
 		else if (cur == R_DOWN) DownTick(mo);
 		else if (cur == R_RANK) RankTick(mo);
@@ -581,7 +608,16 @@ class RSQCT_Classes : EventHandler
 		}
 		if (k == R_HOLD) { FistsOnly(mo); lockHeld = false; lockPunch = 0; freeUntil = 0; }
 		if (k == R_SHIELD) { Give(mo, "SSQ_ShieldSaw"); shotAt = level.maptime + 105; if (!There("SSQ_ScoreService")) { Step(R_SHIELD, 0); Step(R_SHIELD, 1); Step(R_SHIELD, 2); } }
-		if (k == R_SABER) Give(mo, "UBQS_Saber");
+		if (k == R_SABER || k == R_FORCE)
+		{
+			// the saber in the main hand, the off hand empty (the Force is the off hand's, and the saber hand's alt fire)
+			FistsOnly(mo);
+			Give(mo, "UBQS_Saber");
+			class<Weapon> sc = "UBQS_Saber";
+			let sw = sc ? Weapon(mo.FindInventory(sc)) : null;
+			if (sw && mo.player.ReadyWeapon != sw) mo.player.PendingWeapon = sw;
+			shotAt = level.maptime + 105; forceFree = 0; altTic = -99;
+		}
 		if (k == R_FIRE) { GrenadeKit(mo); fireKind = -1; if (!There("RSQGN_Service")) Step(R_FIRE, 2); }
 		if (k == R_REACH && !There("RSQML_FlyingBarrel")) Step(R_REACH, 3);
 		if (k == R_REACH) { gotKey = mo.FindInventory("YellowCard") != null; barrelGone = level.maptime - 100; }
@@ -1028,6 +1064,27 @@ class RSQCT_Classes : EventHandler
 		if (pose && (mo.AttackPos - mo.OffhandPos).Length() > 0.30 * upm) pose = false;
 		if (pose) { if (++chestFor >= 14) Extra(R_FIT, 3, "CENTERED"); }
 		else chestFor = 0;
+	}
+
+	// ---- THE FORCE (QuestSaber; UBQS_SaberService "gripped" 1 while a grip holds it, "pulled" tics since a Pull took it).
+	// A push is the teacher thrust away while an alt fire was just down (a cut thrusts it a little too). True: leave it be.
+	bool ForceTick(Actor t)
+	{
+		let mo = Player();
+		let sv = Svc("UBQS_SaberService");
+		if (!mo || !sv) return false;
+		if (mo.player.cmd.buttons & (BT_ALTATTACK | BT_OFFHANDALTATTACK)) altTic = level.maptime;
+		bool grip = sv.GetInt("gripped", "", 0, 0, t) == 1;
+		int pl = sv.GetInt("pulled", "", 0, 0, t);
+		if (grip) { Extra(R_FORCE, 2, "GRIPPED"); forceFree = level.maptime + 50; }
+		else if (pl >= 0 && pl < 20) { Extra(R_FORCE, 1, "PULLED"); forceFree = level.maptime + 40; }
+		else if (t.vel.xy.Length() > 1.5 && level.maptime - altTic < 12 && level.maptime >= forceFree) { Extra(R_FORCE, 0, "PUSHED"); forceFree = level.maptime + 40; }
+		// the Force jump: jump held with the saber out lifts you far faster than a jump (Doom's is 8 a tic)
+		// (QuestSaber ForceJump: you keep rising for the first 8 tics; Doom's own jump has stopped rising by then)
+		if (mo.player.onground) airFor = 0; else airFor++;
+		if ((mo.player.cmd.buttons & BT_JUMP) && airFor >= 6 && airFor <= 8 && mo.vel.z >= 4) Extra(R_FORCE, 3, "JUMPED");
+		if ((stepsDone[R_FORCE] & 15) == 15 && !grip) { OpenRoom(R_FORCE); return false; }
+		return grip || level.maptime < forceFree;
 	}
 
 	// ---- HEADLOCK (RSQ Melee headlock.zs): the off grip on a monster takes it; three blows of your own are its combo and
