@@ -69,7 +69,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Randomize Colours | (button) | New colours now, the same profile and look. |
 | **Darkness** | | |
 | Darkness Mode | Subtract | How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level. |
-| Darkness Level | Pure | How dark the built-in DarkDoomZ makes the map. |
+| Darkness Level | Dim | How dark the built-in DarkDoomZ makes the map. |
 | **Glow Types** | | |
 | Floors and Ceilings | On | Floors and ceilings glow on every room's walls. |
 | Liquids Glow | On | Liquids glow. |

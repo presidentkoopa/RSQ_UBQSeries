@@ -12,7 +12,7 @@
 // separate darkdoomz.pk3 must NOT be loaded together with RSQ_GlowInTheDark.pk3 (GITD carries DarkDoomZ now).
 
 nosave int ddz_mode = 1;
-nosave int ddz_preset = 8;
+nosave int ddz_preset = 1;
 nosave int ddz_pregain = 0;
 nosave int ddz_postgain = 0;
 nosave float ddz_skymode = 1.0;
