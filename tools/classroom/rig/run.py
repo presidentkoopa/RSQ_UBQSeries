@@ -16,7 +16,8 @@ import rig
 CTL = REPO + '/pk3/RSQ_Controls.pk3'
 names = ['VisualRewards', 'GlowInTheDark', 'Monsters', 'Score', 'Melee', 'DistanceGrab', 'Grenade', 'Grapple', 'SlowMo', 'TacticalRig', 'ShieldSaw', 'Saber', 'GunCards', 'Miniboss']
 files = ([REPO + '/pk3/RSQ_%s.pk3' % n for n in names] if mode != 'alone' else []) + [CTL]
-Y = [0, 400, 864, 1520, 2048, 2576, 3232, 3824, 4352, 4880, 5472, 6128, 6656, 7184, 7840]
+L = [384, 448, 448, 640, 512, 512, 640, 576, 512, 512, 576, 640, 512, 512, 640, 512]
+Y = [sum(L[:i]) + 16 * i for i in range(len(L))]
 S = ['wait 30', 'vr_control_scheme 0', 'set rsqct_training_debug 1', 'set rsqmb_debug 1', 'qz_hmd "0 1.6 0 0 0 0"', 'qz_rhand "0.25 1.3 -0.3 0 0 0"', 'qz_lhand "-0.25 1.3 -0.3 30 0 0"',
      'echo MARK map', 'map RSQCLASS', 'wait 80']
 if mode == 'moves':
@@ -25,18 +26,18 @@ if mode == 'moves':
     def shots(n, gap=22): return sum([['+attack', 'wait 3', '-attack', 'wait %d' % gap] for i in range(n)], [])
     # (the rig's flat shots pass under a lock's plate, 88 up: rockets at the wall under it, their blast reaches it)
     S += ['echo MARK door', 'warp 0 360', 'wait 20', '+use', 'wait 4', '-use', 'wait 60',
-          'echo MARK guns', 'warp 40 %d' % (Y[2] + 400), 'wait 40', 'give RocketLauncher', 'give RocketAmmo', 'give RocketAmmo', 'slot 5', 'wait 60'] + shots(9, 40)
-    S += ['wait 40', 'echo MARK two hands', 'warp 0 %d' % (Y[3] + 300), 'wait 40'] + shots(1, 50) + [
-          'warp 206 %d' % (Y[3] + 300), 'wait 20'] + shots(1, 50) + ['wait 40',
-          'echo MARK hands', 'warp 152 %d' % (Y[4] + 485), 'wait 20', '+use', 'wait 4', '-use', 'wait 60',
-          'echo MARK down', 'warp 0 %d' % (Y[12] + 100), 'wait 500', 'kill ZombieMan', 'wait 120', 'echo MARK tiers', 'warp 0 %d' % (Y[13] + 100), 'wait 80', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 60', 'rsq_mon_worldtier',
-          'echo MARK boss', 'warp 0 %d' % (Y[14] + 100), 'wait 240', 'netevent rsqmb_callin 1', 'wait 80',
+          'echo MARK guns', 'warp 40 %d' % (Y[3] + 400), 'wait 40', 'give RocketLauncher', 'give RocketAmmo', 'give RocketAmmo', 'slot 5', 'wait 60'] + shots(9, 40)
+    S += ['wait 40', 'echo MARK two hands', 'warp 0 %d' % (Y[4] + 300), 'wait 40'] + shots(1, 50) + [
+          'warp 52 %d' % (Y[4] + 300), 'wait 20'] + shots(1, 50) + ['wait 40',
+          
+          'echo MARK down', 'warp 0 %d' % (Y[13] + 100), 'wait 500', 'kill ZombieMan', 'wait 120', 'echo MARK tiers', 'warp 0 %d' % (Y[14] + 100), 'wait 80', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 120', 'kill ZombieMan', 'kill DoomImp', 'wait 60', 'rsq_mon_worldtier',
+          'echo MARK boss', 'warp 0 %d' % (Y[15] + 100), 'wait 240', 'netevent rsqmb_callin 1', 'wait 80',
           'echo MARK after', 'wait 10', 'quit']
 else:
     for k, y in enumerate(Y):
-        S += ['echo MARK room %d' % k, 'warp %d %d' % (0 if k != 8 else -120, y + 70), 'wait 120']
+        S += ['echo MARK room %d' % k, 'warp %d %d' % (100, y + 70), 'wait 120']
         S += ['netevent rsqct_class_open %d' % k, 'wait 90']
-    S += ['echo MARK exit', 'warp 0 8724', 'wait 60', 'echo MARK after', 'wait 10', 'quit']
+    S += ['echo MARK exit', 'warp 0 %d' % (Y[15] + 512 + 16 + 100), 'wait 60', 'echo MARK after', 'wait 10', 'quit']
 t = rig.run('class_' + mode, files, '; '.join(S), secs=600)
 bad = [l for l in t.splitlines() if re.search(r'Script error|VM execution aborted|address zero|exception|Unknown (class|identifier|function|texture|flat)|Call to unknown|error:|could not continue|Fatal|warning', l, re.I)]
 print('problems:', len(bad))

@@ -7,10 +7,11 @@
 // words or so), Glow In The Dark's lean, flare and tierMobs. The room's way out is shut by a LOCK that only the class's
 // move opens, so nothing here has to judge the player: the door opens because the move was made.
 //    0 THE DOOR        Common   a door with no switch: a hand lifts it (RSQ Melee's Lift Doors), Use opens it
-//    1 FITTING         Brown    Tactical Rig's mirror stands up; holster with the main hand, draw with the off hand
+//    1 THE WHEEL       FireBlu  you came in with fists only; your guns are on the Wheel: open it and take one
+//      FITTING         Brown    Tactical Rig's mirror stands up; holster with the main hand, draw with the off hand
 //    2 GUNS            Purple   the lock takes eight hits and the gun is left four rounds: a reload on the way
 //    3 TWO HANDS       FireBlu  two locks, each must be hit with a different gun (a holster, or the Wheel)
-//    4 HANDS           Gray     punch the teacher (RSQ Melee names each blow); the lock is a switch you punch
+//      HANDS           Gray     punch the teacher three times (RSQ Melee names each blow): the door opens
 //    5 SEND IT BACK    Blue     it throws slow shots; the lock behind it breaks only to its own shot, sent back
 //    6 SHIELDSAW       Black    the lock takes only the thrown disc (damage type Saw)
 //    7 SABER           White    the lock takes only the blade (damage type Saber)
@@ -49,7 +50,7 @@
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 15;
+	const NR = 16;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
@@ -59,29 +60,29 @@ class RSQCT_Classes : EventHandler
 	const C_GOOD = 0x40FF60;
 	const GUN_HITS = 8;              // GUNS: hits the lock takes
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
-	enum ERoom { R_DOOR, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS };
+	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS };
 
-	static const String NAMES[] = { "THE DOOR", "FITTING", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
+	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "FITTING", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
 		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS" };
-	static const int TIERS[] = { 1, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10 };
-	static const int TCOL[] = { 0xE0E0E0, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
+	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10 };
+	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
 		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030 };
-	static const String BODY[] = { "ZombieMan", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
+	static const String BODY[] = { "ZombieMan", "DoomImp", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
 		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell" };
-	static const String BODY_BD[] = { "RifleZombie", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
+	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2" };
-	static const String ASK[] = { "LIFT THE DOOR", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "ONE LOCK EACH GUN", "PUNCH ME",
+	static const String ASK[] = { "LIFT THE DOOR", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "ONE LOCK EACH GUN", "PUNCH ME 3 TIMES",
 		"SWAT IT BACK", "THROW THE DISC", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
 		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER" };
 	// the class a room needs ("" none)
-	static const String NEEDS[] = { "", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
+	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
 		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 	// THE FIGURE (owner 2026-12-14 09:40: "any room that needs to show the rig has to have it always in one place when we
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms Tactical Rig's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
 	// hand plays the room's move over and over ("" no figure). FITTING: the holster, then the off hand's draw.
-	static const String DEMO[] = { "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse" };
+	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse" };
 
 	bool active, started, bd, leaving;
 	int godSet;
@@ -101,6 +102,14 @@ class RSQCT_Classes : EventHandler
 	// GUNS
 	int gunHits, reloads, lastMag, lastRes;
 	Class<Weapon> lastGun;
+	// THE WHEEL
+	int wheelTic;
+	String wheelFrom, wheelOffFrom;
+	// HANDS
+	int punchN;
+	// the room's floor pulses in its colour this many more times (a step done, a lock opened)
+	int pulses, pulseRoom, pulseRgb;
+	bool beamed[NR];
 	// TWO HANDS
 	String lockGun[2];
 	int fireMain, fireOff;      // the tic each hand's trigger was last down
@@ -184,6 +193,7 @@ class RSQCT_Classes : EventHandler
 	{
 		let vr = Svc("RSQVR_Service");
 		if (vr && a) vr.GetInt("word", txt, rgb, secs, a);
+		if (rgb == C_GOOD && cur >= 0) Pulse(cur, C_GOOD, 2);
 	}
 	void Pop(Actor a, int rgb, double size)
 	{
@@ -195,6 +205,9 @@ class RSQCT_Classes : EventHandler
 		let gd = Svc("RSQGD_Service");
 		if (gd && a) gd.GetInt("event.wave", "", rgb, 0, a);
 	}
+	// GLOW IN THE DARK AS THE ROOM'S ANSWER (owner 10:11: "GITD is being super underused"): the room's whole floor flares
+	// in a colour n times, 12 tics apart: its teacher's colour as you come in, green for each step done and for the lock
+	void Pulse(int k, int rgb, int n) { pulseRoom = k; pulseRgb = rgb; pulses = n; }
 	void Flare(int tag, int rgb)
 	{
 		let gd = Svc("RSQGD_Service");
@@ -244,6 +257,8 @@ class RSQCT_Classes : EventHandler
 	void Start(PlayerPawn mo)
 	{
 		started = true;
+		FistsOnly(mo);
+		wheelTic = -1;
 		for (int k = 0; k < NR; k++)
 		{
 			SpawnTeacher(k);
@@ -286,6 +301,10 @@ class RSQCT_Classes : EventHandler
 		React(t, "GOOD", C_GOOD);
 		Pop(t, TCOL[k], 2.0);
 		Wave(t, TCOL[k]);
+		Pulse(k, C_GOOD, 5);
+		let vr = Svc("RSQVR_Service");
+		let mo = Player();
+		if (vr && mo) vr.GetInt("toast", NAMES[k] .. ": DONE", C_GOOD, 0, mo);
 	}
 
 	override void WorldTick()
@@ -302,6 +321,7 @@ class RSQCT_Classes : EventHandler
 		}
 		if (!started) { if (level.maptime >= 2) Start(mo); return; }
 		for (int k = 0; k < NR; k++) Hold(k);
+		if (pulses > 0 && level.maptime % 12 == 0) { pulses--; Flare(TAG_ROOM + pulseRoom, pulseRgb); }
 		if (level.maptime % 35 == 0) Recolour();
 		if (rankRestoreAt > 0 && level.maptime >= rankRestoreAt) { rankRestoreAt = 0; RankRestore(); }
 
@@ -342,7 +362,8 @@ class RSQCT_Classes : EventHandler
 		if (open[cur] || dark[cur]) return;
 		// the figure is not saved by Tactical Rig: asked again when it says it is down (a load)
 		if (mirrorOn && level.maptime % 35 == 0) { let rg = Svc("RSQTR_RigService"); if (rg && rg.GetInt("mirror.up", "", 0, 0, mo) == 0) FigureUp(cur, mo); }
-		if (cur == R_FIT) FitTick(mo);
+		if (cur == R_WHEEL) WheelTick(mo);
+		else if (cur == R_FIT) FitTick(mo);
 		else if (cur == R_GUNS) GunsTick(mo);
 		else if (cur == R_BACK) BackTick(mo);
 		else if (cur == R_REACH) ReachTick(mo);
@@ -370,12 +391,15 @@ class RSQCT_Classes : EventHandler
 		Say(k, ASK[k]);
 		FigureUp(k, mo);
 		let t = teacher[k];
+		if (t && !beamed[k]) { beamed[k] = true; let vr = Svc("RSQVR_Service"); if (vr) vr.GetInt("beam", "v2", TCOL[k], 0, t); }
+		Pulse(k, TCOL[k], 2);
 		Pop(t, TCOL[k], 1.5);
 		Wave(t, TCOL[k]);
+		if (k == R_WHEEL) { bool f = mo.player.ReadyWeapon && IsFist(mo, mo.player.ReadyWeapon); GunKit(mo); if (f) Fists(mo); wheelTic = -1; }
 		if (k == R_FIT) { GunKit(mo); fitHolster = false; fitDraw = false; FitStart(mo); }
 		if (k == R_GUNS) { GunKit(mo); GunsStart(mo); }
 		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; }
-		if (k == R_HANDS) { let f = Weapon(mo.FindInventory("Fist")); if (f && mo.player.ReadyWeapon != f) mo.player.PendingWeapon = f; }
+		if (k == R_HANDS) { punchN = 0; Fists(mo); }
 		if (k == R_SHIELD) Give(mo, "SSQ_ShieldSaw");
 		if (k == R_SABER) Give(mo, "UBQS_Saber");
 		if (k == R_FIRE) GrenadeKit(mo);
@@ -385,6 +409,43 @@ class RSQCT_Classes : EventHandler
 		if (k == R_RANK) { GunKit(mo); RankStart(); }
 		if (k == R_BOSS) { GunKit(mo); BossStart(); }
 		Log(String.Format("enter room %d %s", k, NAMES[k]));
+	}
+
+	// THE ARSENAL COMES AS IT IS NEEDED (owner 2026-12-14 10:10: "consider limiting the player arsenal until we need it ...
+	// the first thing we should do is start with fists"): the Tutorial starts with slot 1 only (the fists of the loaded
+	// set); THE WHEEL gives two guns to take from the Wheel; the shield, the saber and the grenades come in their rooms.
+	static bool IsFist(PlayerPawn mo, Weapon w)
+	{
+		// the fists of the loaded set: a slot 1 weapon that is no blade, saw or whip (RSQ Saber, RSQ ShieldSaw, RSQ Whip
+		// and Doom's chainsaw sit in slot 1 too; they come in their own rooms)
+		String n = String.Format("%s", w.GetClassName()).MakeLower();
+		if (n.IndexOf("saber") >= 0 || n.IndexOf("saw") >= 0 || n.IndexOf("whip") >= 0 || n.IndexOf("axe") >= 0) return false;
+		bool found; int slot, idx;
+		[found, slot, idx] = mo.player.weapons.LocateWeapon(w.GetClass());
+		return found && slot == 1;
+	}
+	void FistsOnly(PlayerPawn mo)
+	{
+		Weapon fist = null;
+		Array<Inventory> go;
+		for (let i = mo.Inv; i; i = i.Inv)
+		{
+			let w = Weapon(i);
+			if (!w) continue;
+			if (IsFist(mo, w)) { if (!fist) fist = w; }
+			else go.Push(w);
+		}
+		if (!fist) return;                 // a set with no slot 1: nothing is taken
+		for (int i = 0; i < go.Size(); i++) mo.RemoveInventory(go[i]);
+		Fists(mo);
+	}
+	void Fists(PlayerPawn mo)
+	{
+		for (let i = mo.Inv; i; i = i.Inv)
+		{
+			let w = Weapon(i);
+			if (w && IsFist(mo, w)) { if (mo.player.ReadyWeapon != w) mo.player.PendingWeapon = w; return; }
+		}
 	}
 
 	// ---- what a class puts in your hands ---------------------------------------------------------------------------------
@@ -428,7 +489,20 @@ class RSQCT_Classes : EventHandler
 		else if (am && am.Amount < 6) am.Amount = 6;
 	}
 
-	// ---- 1 FITTING: Tactical Rig's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
+	// ---- 1 THE WHEEL: a take from RSQ Wheel (its network events wr_grab / wr_webpick / wr_drag, heard here), then the gun in
+	// a hand changes (the Wheel puts the gun up through the engine's own switch: up to a second with Brutal Doom's)
+	void WheelTick(PlayerPawn mo)
+	{
+		if (wheelTic < 0) return;
+		if (level.maptime - wheelTic > 70) { wheelTic = -1; return; }
+		let pw = mo.player.PendingWeapon;
+		String pn = (pw && pw != WP_NOCHANGE) ? Cls(pw) : "None";
+		String rn = Cls(mo.player.ReadyWeapon), on = Cls(mo.player.OffhandWeapon);
+		bool took = (pn != "None" && pn != wheelFrom) || (rn != "None" && rn != wheelFrom) || (on != "None" && on != wheelOffFrom);
+		if (took) { Log("the wheel: a gun taken"); OpenRoom(R_WHEEL); }
+	}
+
+	// ---- 2 FITTING: Tactical Rig's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
 	void FitStart(PlayerPawn mo)
 	{
 		let rig = Svc("RSQTR_RigService");
@@ -556,8 +630,16 @@ class RSQCT_Classes : EventHandler
 		{
 			let ml = Svc("RSQML_Service");
 			int kind = ml ? ml.GetInt("punch.kind", "", 0, 0, e.Inflictor) : -1;
-			if (kind >= 0 && kind <= 2) { React(e.Thing, PUNCHES[kind], TCOL[R_HANDS]); if (!open[R_HANDS]) Say(R_HANDS, "NOW PUNCH THE SWITCH"); }
-			else React(e.Thing, "USE YOUR FISTS", TCOL[R_HANDS]);
+			// a punch: RSQ Melee names it, or the blow is the player's own body (a fist of the loaded set: no missile, no puff)
+			bool punch = (kind >= 0 && kind <= 2) || (e.Inflictor && e.Inflictor == e.DamageSource && e.DamageSource is "PlayerPawn");
+			if (punch && !open[R_HANDS])
+			{
+				punchN++;
+				React(e.Thing, kind >= 0 && kind <= 2 ? PUNCHES[kind] : "HIT", C_GOOD);
+				if (punchN >= 3) OpenRoom(R_HANDS);
+				else Say(R_HANDS, String.Format("%d MORE", 3 - punchN));
+			}
+			else if (!punch) React(e.Thing, "USE YOUR FISTS", TCOL[R_HANDS]);
 		}
 		if (e.Thing == teacher[R_SLOW] && cur == R_SLOW && !open[R_SLOW])
 		{
@@ -878,6 +960,7 @@ class RSQCT_Classes : EventHandler
 		if (e.Name ~== "rsqmb_callin" && e.Args[0] == 1 && cur == R_BOSS && bossReal == 2) { BossCalled("the Start Fight card"); return; }
 		// FITTING: a holster by the main hand: the gun in it as the event came and as the last tic ended (the rig's own
 		// handler may have taken it already), confirmed by "rig.holster" in FitTick
+		if ((e.Name == "wr_grab" || e.Name == "wr_webpick" || e.Name == "wr_drag") && cur == R_WHEEL) { wheelTic = level.maptime; wheelFrom = prevReady; wheelOffFrom = prevOff; return; }
 		if (e.Name == "rsqtr_holster" && cur == R_FIT && e.Player >= 0 && e.Player < MAXPLAYERS && players[e.Player].mo)
 		{
 			pendGun = Cls(players[e.Player].ReadyWeapon);
