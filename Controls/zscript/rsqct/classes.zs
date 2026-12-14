@@ -71,7 +71,7 @@ class RSQCT_Classes : EventHandler
 		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2" };
-	static const String ASK[] = { "LIFT THE DOOR", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "ONE LOCK EACH GUN", "PUNCH ME 3 TIMES",
+	static const String ASK[] = { "LIFT THE DOOR", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME 3 TIMES",
 		"SWAT IT BACK", "THROW THE DISC", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
 		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER" };
 	// the class a room needs ("" none)
@@ -81,7 +81,7 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 1, 4, 2, 2, 2, 3, 2, 2, 1, 3, 2, 2, 2, 2, 3, 2 };
+	static const int NSTEP[] = { 1, 4, 2, 2, 3, 3, 2, 2, 1, 3, 2, 2, 2, 2, 3, 2 };
 	int stepsDone[NR];
 	void Step(int k, int bit)
 	{
@@ -133,6 +133,8 @@ class RSQCT_Classes : EventHandler
 	bool beamed[NR];
 	// TWO HANDS
 	String lockGun[2];
+	int dualTic;                // the tic the Dual key went down (-1 none)
+	String dualOff;             // the off hand's gun as it did
 	int fireMain, fireOff;      // the tic each hand's trigger was last down
 	// SEND IT BACK
 	Array<Actor> shots;
@@ -386,7 +388,20 @@ class RSQCT_Classes : EventHandler
 		if (open[cur] || dark[cur]) return;
 		// the figure is not saved by Tactical Rig: asked again when it says it is down (a load)
 		if (mirrorOn && level.maptime % 35 == 0) { let rg = Svc("RSQTR_RigService"); if (rg && rg.GetInt("mirror.up", "", 0, 0, mo) == 0) FigureUp(cur, mo); }
-		if (cur == R_WHEEL) WheelTick(mo);
+		if (cur == R_TWO)
+		{
+			// DUAL (the weapon sets' RSQ_Dual: BD22 VR, GNRC Reloaded, WoS Reloaded; Brutal Doom's Dual key, +user3): the key
+			// goes down, then the off hand holds another gun. Without a set that has it the step is not asked (Enter)
+			if (mo.player.cmd.buttons & BT_USER3) { if (dualTic < 0) dualOff = prevOff; dualTic = level.maptime; }
+			if (dualTic >= 0 && !(stepsDone[R_TWO] & 1))
+			{
+				String on = Cls(mo.player.OffhandWeapon);
+				if (on != "None" && on != dualOff) { Step(R_TWO, 0); React(teacher[R_TWO], "DUAL", C_GOOD); dualTic = -1; }
+				else if (level.maptime - dualTic > 70) dualTic = -1;
+			}
+			if ((stepsDone[R_TWO] & 7) == 7) OpenRoom(R_TWO);
+		}
+		else if (cur == R_WHEEL) WheelTick(mo);
 		else if (cur == R_FIT) FitTick(mo);
 		else if (cur == R_GUNS) GunsTick(mo);
 		else if (cur == R_BACK) BackTick(mo);
@@ -443,7 +458,7 @@ class RSQCT_Classes : EventHandler
 		if (k == R_WHEEL) { bool f = mo.player.ReadyWeapon && IsFist(mo, mo.player.ReadyWeapon); GunKit(mo); if (f) Fists(mo); wheelTic = -1; }
 		if (k == R_FIT) { GunKit(mo); fitHolster = false; fitDraw = false; FitStart(mo); }
 		if (k == R_GUNS) { GunKit(mo); GunsStart(mo); }
-		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; }
+		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; dualTic = -1; if (!There("RSQ_Dual")) Step(R_TWO, 0); }
 		if (k == R_HANDS) { punchN = 0; Fists(mo); }
 		if (k == R_SHIELD) Give(mo, "SSQ_ShieldSaw");
 		if (k == R_SABER) Give(mo, "UBQS_Saber");
@@ -1020,8 +1035,8 @@ class RSQCT_Classes : EventHandler
 			else
 			{
 				lockGun[slot] = g;
-				Step(R_TWO, slot);
-				if (lockGun[0] != "" && lockGun[1] != "") ok = true;
+				Step(R_TWO, slot + 1);
+				if (lockGun[0] != "" && lockGun[1] != "") { if (stepsDone[R_TWO] & 1) ok = true; else Say(room, "NOW DUAL: GRIP + A"); }
 				else { React(t, "ONE", C_GOOD); Say(room, "OTHER GUN, OTHER LOCK"); }
 			}
 		}
