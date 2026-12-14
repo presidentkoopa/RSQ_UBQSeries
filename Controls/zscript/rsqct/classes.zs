@@ -12,7 +12,7 @@
 //    2 GUNS            Purple   the lock takes eight hits and the gun is left four rounds: a reload on the way
 //    3 TWO HANDS       FireBlu  two locks, each must be hit with a different gun (a holster, or the Wheel)
 //      HANDS           Gray     punch the teacher three times (RSQ Melee names each blow): the door opens
-//    5 SEND IT BACK    Blue     it throws slow shots; the lock behind it breaks only to its own shot, sent back
+//    5 SWAT            Blue     it throws slow shots: swat one; then its bullets
 //    6 SHIELDSAW       Black    the lock takes only the thrown disc (damage type Saw)
 //    7 SABER           White    the lock takes only the blade (damage type Saber)
 //    8 REACH           Abyss    the key is behind bars: pull it to your hand (RSQ Distance Grab); then a barrel thrown at
@@ -62,7 +62,7 @@ class RSQCT_Classes : EventHandler
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
 	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
 
-	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "SEND IT BACK", "SHIELDSAW", "SABER",
+	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "HADOUKEN", "SHIELDSAW", "SABER",
 		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE" };
 	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
@@ -72,7 +72,7 @@ class RSQCT_Classes : EventHandler
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
-		"SWAT IT BACK", "BLOCK MY SHOT", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
+		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT THE LOCK", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
 		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
@@ -81,10 +81,10 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 4, 4, 3, 5, 3, 5, 3, 4, 3, 3, 3, 2, 3, 2, 3, 4, 4 };
+	static const int NSTEP[] = { 2, 4, 4, 5, 3, 5, 2, 5, 3, 4, 3, 3, 3, 2, 3, 2, 6, 4, 4 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
-	static const int XTRA[] = { 0, 0, 12, 12, 0, 0, 4, 7, 6, 8, 4, 4, 4, 0, 0, 0, 0, 0, 0 };
+	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 7, 6, 8, 4, 4, 4, 0, 0, 0, 0, 0, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -150,6 +150,7 @@ class RSQCT_Classes : EventHandler
 	// THE FORCE: the teacher is let move until this tic; the last tic a saber hand's or the off hand's alt fire was down
 	int forceFree, altTic, airFor;
 	// HEADLOCK
+	Actor dummy; Vector3 dummyHome; int dummyRest, heldFor;
 	bool lockHeld; int lockPunch, lockPunchTic, freeUntil;
 	// HANDS
 	int punchN, punchTic, unkTic, pairTic;
@@ -162,18 +163,19 @@ class RSQCT_Classes : EventHandler
 	// RSQ Melee's two-hand moves (twohand.zs: GROUND POUND, both fists down together; CLEAR OUT, both palms thrust, the
 	// two-hand shove; owner 11:09). Their rows are on by default since 2026-12-14; a player who switched them off has them on while he stands in this room,
 	// put back as you leave it. Each is seen as Melee's own event for it (rsqml_pair: 0 down, 3 palms thrust).
-	bool pairHeld, pairWas[2];
-	static const String PAIRCV[] = { "rsqml_groundpound", "rsqml_clearout" };
+	// (13:59: with them RSQ Melee's other rows that were Gun Bonsai VR upgrades, all on by default now; on for the whole Tutorial)
+	bool pairHeld, pairWas[7];
+	static const String PAIRCV[] = { "rsqml_groundpound", "rsqml_clearout", "rsqml_hadouken", "rsqml_wallsplat", "rsqml_heavyhands", "rsqml_guard", "rsqml_headlock_shield" };
 	void PairOn()
 	{
 		if (pairHeld || !There("RSQML_TwoHand")) { if (!There("RSQML_TwoHand")) { Step(R_HANDS, 3); Step(R_HANDS, 4); } return; }
-		for (int i = 0; i < 2; i++) { let c = CVar.FindCVar(PAIRCV[i]); if (c) { pairWas[i] = c.GetBool(); c.SetBool(true); } }
+		for (int i = 0; i < 7; i++) { let c = CVar.FindCVar(PAIRCV[i]); if (c) { pairWas[i] = c.GetBool(); c.SetBool(true); } }
 		pairHeld = true;
 	}
 	void PairRestore()
 	{
 		if (!pairHeld) return;
-		for (int i = 0; i < 2; i++) { let c = CVar.FindCVar(PAIRCV[i]); if (c) c.SetBool(pairWas[i]); }
+		for (int i = 0; i < 7; i++) { let c = CVar.FindCVar(PAIRCV[i]); if (c) c.SetBool(pairWas[i]); }
 		pairHeld = false;
 	}
 	void HandsDone()
@@ -195,7 +197,7 @@ class RSQCT_Classes : EventHandler
 	int dualTic;                // the tic the Dual key went down (-1 none)
 	String dualOff;             // the off hand's gun as it did
 	int fireMain, fireOff;      // the tic each hand's trigger was last down
-	// SEND IT BACK
+	// SWAT
 	Array<Actor> shots;
 	int shotAt;
 	// REACH
@@ -364,6 +366,7 @@ class RSQCT_Classes : EventHandler
 	{
 		started = true;
 		FistsOnly(mo);
+		if (There("RSQML_TwoHand")) PairOn();
 		wheelTic = -1;
 		for (int k = 0; k < NR; k++)
 		{
@@ -442,7 +445,6 @@ class RSQCT_Classes : EventHandler
 			if (cur >= 0) Say(cur, "");
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
-			if (cur == R_HANDS) PairRestore();
 			if (cur == R_HOLD) { lockHeld = false; freeUntil = 0; }
 			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); }
 			cur = at;
@@ -594,7 +596,14 @@ class RSQCT_Classes : EventHandler
 		Wave(t, TCOL[k]);
 		if (k == R_WHEEL) { bool f = mo.player.ReadyWeapon && IsFist(mo, mo.player.ReadyWeapon); GunKit(mo); if (f) Fists(mo); wheelTic = -1; }
 		if (k == R_FIT) { GunKit(mo); GrenadeKit(mo); fitHolster = false; fitDraw = false; chestFor = 0; FitStart(mo); if (!There("RSQGN_Grenade")) Step(R_FIT, 2); }
-		if (k == R_GUNS) { GunKit(mo); GunsStart(mo); twoFor = 0; if (!There("RSQML_Service")) Step(R_GUNS, 3); }
+		if (k == R_GUNS)
+		{
+			GunKit(mo); GunsStart(mo); twoFor = 0;
+			let gm = Svc("RSQML_Service");
+			if (!gm) Step(R_GUNS, 3);
+			// the pistol whip is RSQ Melee's only while it does BD22 VR Reloaded's ("owns" "club"): not asked without
+			if (!gm || gm.GetInt("owns", "club", 0, 0, null) != 1) Step(R_GUNS, 4);
+		}
 		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; dualTic = -1; if (!There("RSQ_Dual")) Step(R_TWO, 0); }
 		if (k == R_HANDS) { punchN = 0; unkTic = 0; pairTic = -9; FistsOnly(mo, true); PairOn(); }
 		if (k == R_SMOKE)
@@ -607,7 +616,23 @@ class RSQCT_Classes : EventHandler
 			let cv = CVar.GetCVar("rsqtr_cig", mo.player);
 			if (!cc || (cv && !cv.GetBool())) { Say(k, "CIGARETTES ARE OFF", C_GREY); OpenRoom(k, true); }
 		}
-		if (k == R_HOLD) { FistsOnly(mo, true); lockHeld = false; lockPunch = 0; freeUntil = 0; }
+		if (k == R_HOLD)
+		{
+			FistsOnly(mo, true); lockHeld = false; lockPunch = 0; freeUntil = 0; heldFor = 0;
+			// the Guard is the boxing gloves' (guard.zs): asked only of a player who has them
+			bool gloves = false;
+			for (let i = mo.Inv; i; i = i.Inv) if (Weapon(i) && Named(i, "glove")) gloves = true;
+			if (!gloves) Step(R_HOLD, 5);
+			if (!dummy)
+			{
+				// the one by the wall, for the Wall Splat: it can be knocked about (a teacher cannot)
+				let sp = Spot(100 * R_HOLD + 3);
+				String cn = (bd && There(BODY_BD[R_HOLD])) ? BODY_BD[R_HOLD] : BODY[R_HOLD];
+				class<Actor> dc = cn;
+				if (sp && dc) { dummy = Actor.Spawn(dc, sp.pos, bd ? NO_REPLACE : ALLOW_REPLACE); dummyHome = sp.pos; }
+				if (dummy) { dummy.ClearCounters(); dummy.angle = sp.angle; }
+			}
+		}
 		if (k == R_SHIELD) { Give(mo, "SSQ_ShieldSaw"); shotAt = level.maptime + 105; if (!There("SSQ_ScoreService")) { Step(R_SHIELD, 0); Step(R_SHIELD, 1); Step(R_SHIELD, 2); } }
 		if (k == R_SABER || k == R_FORCE)
 		{
@@ -918,10 +943,18 @@ class RSQCT_Classes : EventHandler
 			Pop(t, TCOL[k], 1.0);
 		}
 		// SHIELDSAW's bash: the shield shoved into the teacher (its blow is 'Melee', yours)
+		// GUNS' pistol whip (RSQ Melee club.zs, with BD22 VR Reloaded: Brutal Doom's own punch, MeleeStrike..., flies from the
+		// swung pistol): that blow on the teacher
+		if (e.Thing == teacher[R_GUNS] && cur == R_GUNS && e.DamageSource && e.DamageSource.player && Named(e.Inflictor, "meleestrike"))
+			Extra(R_GUNS, 4, "WHIPPED");
 		let mlq = Svc("RSQML_Service");
 		if (e.Thing == teacher[R_SHIELD] && cur == R_SHIELD && e.DamageType == 'Melee' && e.DamageSource && e.DamageSource.player
 			&& Named(e.DamageSource.player.OffhandWeapon, "ssq_") && (!mlq || mlq.GetInt("punch.kind", "", 0, 0, e.Inflictor) < 0))
 		{ Extra(R_SHIELD, 1, "BASHED"); Say(R_SHIELD, "OFF TRIGGER: RING ME"); }
+		// WALL SPLAT (splat.zs): the slam is a 'Melee' blow of yours that is no punch: its inflictor is you or the RSQ_SplatHit
+		if (e.Thing == dummy && dummy && cur == R_HOLD && e.DamageType == 'Melee' && e.DamageSource && e.DamageSource.player
+			&& (e.Inflictor == e.DamageSource || Named(e.Inflictor, "splathit")) && !(stepsDone[R_HOLD] & 16))
+		{ Step(R_HOLD, 4); React(dummy, "SPLAT", C_GOOD); }
 		// HEADLOCK's combo: your blows on the monster you hold (6 tics apart: a blow and its extra blood are one)
 		if (e.Thing == teacher[R_HOLD] && cur == R_HOLD && lockHeld && e.DamageSource && e.DamageSource.player && level.maptime - lockPunchTic >= 6)
 		{
@@ -962,7 +995,7 @@ class RSQCT_Classes : EventHandler
 			else React(e.Thing, "TOO SLOW", TCOL[R_SLOW]);
 		}
 	}
-	// ---- 5 SEND IT BACK: a slow shot every 2.5 s, Doom's own missile aimed by hand; the lock takes only a shot of ours
+	// ---- 5 SWAT: a slow shot every 2.5 s, Doom's own missile aimed by hand; the lock takes only a shot of ours
 	// that a hand sent back ---------------------------------------------------------------------------------------------------
 	// ITS BULLETS (owner 13:01; RSQ Melee gloves.zs WorldHitscanPreFired: a fist at swat speed whose path this tic crosses
 	// the shot's line, between the shooter and you, cancels it). A bullet has no flight, so the fist must be moving on the
@@ -976,7 +1009,7 @@ class RSQCT_Classes : EventHandler
 	void BulletTick(PlayerPawn mo)
 	{
 		let t = teacher[R_BACK];
-		if (!t || (stepsDone[R_BACK] & 4)) return;
+		if (!t || (stepsDone[R_BACK] & 2)) return;
 		for (int i = shots.Size() - 1; i >= 0; i--) if (!shots[i] || shots[i].bDestroyed) shots.Delete(i);
 		if (bulletAt <= 0) bulletAt = level.maptime + 20;
 		int d = level.maptime - bulletAt;
@@ -1001,7 +1034,11 @@ class RSQCT_Classes : EventHandler
 		for (int i = shots.Size() - 1; i >= 0; i--)
 		{
 			if (!shots[i] || shots[i].bDestroyed) { shots.Delete(i); continue; }
-			if (k == R_BACK && !(stepsDone[R_BACK] & 1) && ((mlb && mlb.GetInt("returned.by", "", 0, 0, shots[i]) >= 0) || shots[i].target is "PlayerPawn")) Step(R_BACK, 0);
+			if (k == R_BACK && !(stepsDone[R_BACK] & 1) && ((mlb && mlb.GetInt("returned.by", "", 0, 0, shots[i]) >= 0) || shots[i].target is "PlayerPawn"))
+			{
+				// swatting it is the whole ask (owner 13:49: "asking me to hit an imp fireball into a specific location is too much")
+				Step(R_BACK, 0); React(teacher[R_BACK], "HADOUKEN", C_GOOD); Finish(R_BACK);
+			}
 		}
 		if (level.maptime < shotAt || shots.Size() > 0) return;
 		shotAt = level.maptime + 88;
@@ -1070,7 +1107,7 @@ class RSQCT_Classes : EventHandler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		if (active && cur == R_BACK && core[R_BACK] && e.Thing && shots.Size() == 0 && (e.Thing.GetClassName() == 'RSQML_HitOM' || e.Thing.GetClassName() == 'RSQML_HitVM'))
-		{ Log("back: a swat's spark"); Extra(R_BACK, 2, "SWATTED"); return; }
+		{ Log("back: a swat's spark"); Extra(R_BACK, 1, "SWATTED"); return; }
 		if (!active || cur != R_REACH || !e.Thing || !(e.Thing.GetClassName() == 'RSQML_FlyingBarrel')) return;
 		let bsp = Spot(100 * R_REACH + 3);
 		fly = e.Thing; flyOn = true; flyPos = e.Thing.pos;
@@ -1140,7 +1177,21 @@ class RSQCT_Classes : EventHandler
 		lockHeld = h;
 		// let go in a swing (not the combo's own launch): thrown
 		if (!h && level.maptime < freeUntil && lockPunch < 3 && t.vel.Length() > 6) { Step(R_HOLD, 2); React(t, "THROWN", C_GOOD); }
-		if ((stepsDone[R_HOLD] & 7) == 7 && !h) OpenRoom(R_HOLD);
+		// HUMAN SHIELD: a headlock lets go by itself after 3 s; held past 4 it is the shield (headlock.zs)
+		heldFor = h ? heldFor + 1 : 0;
+		if (heldFor >= 140 && !(stepsDone[R_HOLD] & 8)) { Step(R_HOLD, 3); React(t, "SHIELD", C_GOOD); }
+		// THE GUARD (boxing gloves): RSQML_Service "guard", tics it has been up
+		if (ml.GetInt("guard", "", 0, 0, mo) > 0 && !(stepsDone[R_HOLD] & 32)) { Step(R_HOLD, 5); React(t, "GUARD", C_GOOD); }
+		// the one by the wall: frozen, nobody's friend, never dead; back on its spot once it has lain still 2 s
+		if (dummy && !dummy.bDestroyed)
+		{
+			dummy.bFRIENDLY = false; dummy.bNEVERTARGET = true; dummy.bNOPAIN = true; dummy.bNOTAUTOAIMED = true; dummy.bNOINFIGHTING = true; dummy.target = null;
+			if (dummy.health > 0) dummy.health = 100000;
+			if (dummy.tics != -1 && dummy.freezetics <= 0) { let ss = dummy.FindState("See"); if (!ss) ss = dummy.SpawnState; dummy.SetState(ss, true); dummy.tics = -1; }
+			if (dummy.vel.Length() > 0.2) dummyRest = 0;
+			else if (++dummyRest >= 70 && (dummy.pos - dummyHome).Length() > 1) { dummy.SetOrigin(dummyHome, false); dummyRest = 0; }
+		}
+		if ((stepsDone[R_HOLD] & 63) == 63 && !h) OpenRoom(R_HOLD);
 	}
 
 	// ---- 11 SLOW: the teacher slides along its ice, far too fast to hit; slowed with the world --------------------------
