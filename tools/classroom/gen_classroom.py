@@ -78,13 +78,13 @@ def sign(x, y, n, zb, room_wall, facing="s"):
     """the room's wall sign: 128 x 64, a recess 1 deep in the north wall at x (its west end), 72..136 over the floor"""
     R(x, y, x + 128, y + 1, floor=zb + 72, ceil=zb + 136, light=255, wall="RQKS%02d" % n, side=room_wall, wscale=4.0)
 
-def switch(x, y, tex, zb, room_wall, special, args, hazard=True, wscale=2.0, lid=0):
+def switch(x, y, tex, zb, room_wall, special, args, hazard=True, wscale=2.0, lid=0, lo=40):
     """a 64 x 64 switch let into the north wall at x: the line across its mouth carries the special (Use, or a punch)"""
-    if hazard: R(x - 8, y, x + 72, y + 2, floor=zb + 32, ceil=zb + 112, light=255, wall="0WRNGA01", side=room_wall)
-    R(x, y, x + 64, y + 2, floor=zb + 40, ceil=zb + 104, light=255, wall=tex, side=room_wall, wscale=wscale, lid=lid,
+    if hazard: R(x - 8, y, x + 72, y + 2, floor=zb + lo - 8, ceil=zb + lo + 72, light=255, wall="0WRNGA01", side=room_wall)
+    R(x, y, x + 64, y + 2, floor=zb + lo, ceil=zb + lo + 64, light=255, wall=tex, side=room_wall, wscale=wscale, lid=lid,
       use=dict(special=special, args=args))
 
-def plate(x, y, zb, room_wall, lo=88):
+def plate(x, y, zb, room_wall, lo=16):   # (owner 14:16 "too high to touch": was 88)
     """a lock plate on the north wall: the red star in hazard stripes (the script's lock stands in front of it)"""
     R(x - 44, y, x + 44, y + 2, floor=zb + lo - 12, ceil=zb + lo + 76, light=255, wall="0WRNGA01", side=room_wall)
     R(x - 32, y, x + 32, y + 2, floor=zb + lo, ceil=zb + lo + 64, light=255, wall="0TLPTA14", side=room_wall)
@@ -199,7 +199,8 @@ def build():
     y = room(k, y0, 384, "COMMON", "FIREBLU", WALL, door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
     # a button by the door (owner's table 12:12: palm on a switch, punch a switch): Light_ChangeToValue on this room, which
     # the script hears as the line's use (special 112, value 254) and turns the button green (line id 950)
-    switch(20, y0 + 384, "OSWTCHB1", 0, WALL, 112, (100, 254, 0), wscale=0.5, lid=950)
+    switch(20, y0 + 384, "OSWTCHB1", 0, WALL, 112, (100, 254, 0), wscale=0.5, lid=950, lo=16)
+    lockspot(k, 52, y0 + 384, 16)   # any blow on the button presses it too (a saber, a shot)
     T(0, y0 + 96, ttype=1, angle=90); T(-120, y0 + 300, tid=1)
     # ---- 1 THE WHEEL (FireBlu): the guns are on the Wheel; take one
     k = 1; y0 = y
@@ -213,13 +214,13 @@ def build():
     # ---- 3 GUNS (Purple): the lock takes more rounds than the gun is left with
     k = 3; y0 = y
     y = room(k, y0, 640, "PURPLE", "FIREBLU", WALL)
-    plate(40, y0 + 640, 0, WALL); lockspot(k, 40, y0 + 640, 88)
+    plate(40, y0 + 640, 0, WALL); lockspot(k, 40, y0 + 640, 16)
     pad(-170, y0 + 200, "0TECHB02", half=48, tag=100 + k); T(-170, y0 + 200, tid=100 * k + 1)
     # ---- 4 TWO HANDS (FireBlu): two locks; each wants a different gun
     k = 4; y0 = y
     y = room(k, y0, 512, "FIREBLU", "GRAY", WALL, nb=(-250, -90))
-    plate(-40, y0 + 512, 0, WALL); lockspot(k, -40, y0 + 512, 88)
-    plate(52, y0 + 512, 0, WALL); lockspot(k, 52, y0 + 512, 88, n=5)
+    plate(-40, y0 + 512, 0, WALL); lockspot(k, -40, y0 + 512, 16)
+    plate(52, y0 + 512, 0, WALL); lockspot(k, 52, y0 + 512, 16, n=5)
     pad(-150, y0 + 230, "0TECHB06", half=48, tag=100 + k); T(-150, y0 + 230, tid=100 * k + 1)
     # ---- 5 HANDS (Gray): punch the teacher three times
     k = 5; y0 = y
@@ -239,13 +240,13 @@ def build():
     # ---- 7 SHIELDSAW (Black): the lock takes only the thrown disc
     k = 7; y0 = y
     y = room(k, y0, 576, "BLACK", "WHITE", WALL)
-    plate(40, y0 + 576, 0, WALL); lockspot(k, 40, y0 + 576, 88)
+    plate(40, y0 + 576, 0, WALL); lockspot(k, 40, y0 + 576, 16)
     pad(-150, y0 + 260, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 260, tid=100 * k + 1)
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 8 SABER (White): the lock takes only the blade
     k = 8; y0 = y
     y = room(k, y0, 512, "WHITE", "WHITE", WALL)
-    plate(40, y0 + 512, 0, WALL, lo=40); lockspot(k, 40, y0 + 512, 40)
+    plate(40, y0 + 512, 0, WALL); lockspot(k, 40, y0 + 512, 16)
     pad(-150, y0 + 240, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 240, tid=100 * k + 1)
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 18 THE FORCE (White), standing here after SABER: push, pull, grip, the Force jump
