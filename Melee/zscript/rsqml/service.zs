@@ -67,6 +67,12 @@
 //                             the barrel flies to what that player looks at (the gaze ring), as a punched one does:
 //                             1 launched (the barrel actor is gone: a flying one took its place), 0 not (the asker deals
 //                             its own blow as before). One launch per hand per 8 tics.
+// 2026-12-14 (owner: "melee needs to take over from bd22 and legendoompatch needs to be aware of it"; "fists are fists"),
+// asked by BD22 VR Reloaded 3.0.5.4 and later (its rsq/fists.zs RSQ_Fists.TakeOver):
+//   GetInt "fists"            1: Melee's hands are the fists. BD22 VR then takes Brutal Doom's fists (Melee_Attacks) from the
+//                             inventory and the main hand's fist is Melee's glove (RSQ_Glove, "Melee Hands", slot 1); its
+//                             LegenDoom mode carries the fists' legendary on both gloves and on its free off fist, and
+//                             reads a glove's punch ("punch.hand") as a punch of that hand's fist. 0 from an older Melee.
 // RSQ Gun Bonsai VR's glove upgrades read "punch.*" in ModifyDamageDealt (the glove is the inflictor there).
 class RSQML_Service : Service
 {
@@ -100,6 +106,7 @@ class RSQML_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "loaded") return 1;
+		if (request ~== "fists") return 1;
 		if (request ~== "owns") return Owns(stringArg);
 		if (request.Left(6) == "punch.")
 		{

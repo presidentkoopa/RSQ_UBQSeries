@@ -105,7 +105,9 @@ class RSQML_Slappers : StaticEventHandler
 		bool slap = On();
 		// ONE SET OF HANDS (owner 2026-11-24: "I ONLY NEED ONE SET OF HANDS"): Melee's own hands are no longer handed out
 		// beside Brutal Doom's fist (Start With Melee Hands, rsqml_gloves, is gone). The punch
-		// reader works on any fist. Melee's hands now come only as the boxing gloves (Boxing Gloves, Slappers Only).
+		// reader works on any fist. Melee's hands come as the boxing gloves (Boxing Gloves, Slappers Only), and since
+		// 2026-12-14 ("fists are fists") as the main hand's fist in BD22 VR Reloaded, which gives the glove in place of
+		// Brutal Doom's fists (service.zs "fists"; DropSpareHands keeps it there).
 		bool box = RSQML.SVI("rsqml_boxing", 0) != 0;
 		bool gloves = slap || box;
 		// BOXING GLOVES TURNED ON IN THE MENU ARE PUT ON AT ONCE (owner 2026-12-07): given and raised in both hands, as
@@ -152,12 +154,22 @@ class RSQML_Slappers : StaticEventHandler
 		}
 	}
 
-	// a save from before carries Melee's hands as a second pair: they go at the level start (not from a hand holding them)
+	// a save from before carries Melee's hands as a second pair: they go at the level start (not from a hand holding them).
+	// 2026-12-14 (owner: "melee needs to take over from bd22", "fists are fists"): the main-hand glove stays while it is the
+	// only fist weapon (Doom's Fist and Brutal Doom's Melee_Attacks gone: BD22 VR Reloaded 3.0.5.4 and later take Brutal
+	// Doom's fists away and the glove is the fists, asking "fists", service.zs)
 	static void DropSpareHands(PlayerPawn pmo)
 	{
 		static const String H[] = { "RSQ_Glove", "RSQ_GloveOff" };
+		bool otherFist = false;
+		for (let it = pmo.Inv; it && !otherFist; it = it.Inv)
+		{
+			let w = Weapon(it);
+			if (w && (w is "Fist" || RSQML_Gloves.IsBDFistClass(w.GetClass()))) otherFist = true;
+		}
 		for (int i = 0; i < 2; i++)
 		{
+			if (i == 0 && !otherFist) continue;
 			let w = Weapon(pmo.FindInventory(H[i]));
 			if (!w || pmo.player.ReadyWeapon == w || pmo.player.OffhandWeapon == w || pmo.player.PendingWeapon == w) continue;
 			pmo.RemoveInventory(w);

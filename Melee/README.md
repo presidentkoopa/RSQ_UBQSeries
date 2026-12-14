@@ -11,6 +11,7 @@ Fighting with your body in VR Doom. A hand that holds a fist punches when you sw
 
 | Do this | What happens | Needs |
 |---|---|---|
+| Play with BD22 VR Reloaded 3.0.5.4 or later | Melee's hands are your fists: Brutal Doom's fists leave your inventory and Melee Hands take their place in the main hand, in weapon slot 1. The off hand keeps BD22 VR's free off fist, which is also its hand on your guns. A legendary fist from that pack's LegenDoom mode works on Melee Hands, on Melee's off-hand glove and on the free off fist, on every punch | BD22 VR Reloaded 3.0.5.4 or later |
 | Hold a fist in a hand (either hand) | That hand is read for punches, the swat, the Hadouken and the barrel target. A hand with any other weapon is not | Brutal Doom Fists: On (default) for Brutal Doom's fists and BD22 VR's free off fist |
 | Start a swing with a fist: the hand slower than 1.2 m/s, then 0.15 m of travel in at most 14 tics, averaging 2.0 m/s or more | The swing is a punch from that tic. A swing going forward or up plays a whoosh, hit or miss | Min Speed (default 2.0 m/s) |
 | Carry that swing into a monster, the fist within 9 cm plus 4 units of its body, driving toward it | It is punched: 10 damage at 2 m/s rising to 20 at 7 m/s, blood, a spark sized by the speed, a buzz in that hand, and a knock the way the fist went (2 to 8 units a tic for a 100-mass monster, less for a heavier one). That hand punches again after 6 tics | Punch Damage (default 10); Full Speed (default 7); Rehit Wait (default 6); Extra Reach (default 4) |
@@ -193,10 +194,11 @@ Options > Radiant Silvergun Options > RSQ Melee
 | RSQ Wheel | No gun butt shove, and no two-hand move from Melee's own reader, while the Wheel is open, and for 9 tics after |
 | RSQ Miniboss | A miniboss with its "Can't Be Headlocked" on is refused by the Headlock as a boss is |
 | BD22 VR Reloaded 2.0.4u or later (found by its class RSVR_MeleeYield, with Brutal Doom) | Melee does that pack's butt strike, pistol whip and VR punch (it asks `owns` and stands its own down), measured on its gun models, and Melee's own gun butt shove leaves those guns alone. On the first map with both loaded that pack's swing settings are copied into Melee's once. Melee's bare-hand look uses its FBX hand and its Hand Skin Tone |
+| BD22 VR Reloaded 3.0.5.4 or later (it asks `fists`) | Melee Hands replace Brutal Doom's fists, and its LegenDoom mode carries the fists' legendary on Melee's gloves and reads their punches |
 | BD22 VR Reloaded before 2.0.4u (no RSVR_MeleeYield) | Melee's gun butt shove stands down and that pack keeps its own strike. Melee only watches for its strike to ask for the slow motion |
 | Brutal Doom | Its fists and anything made from them punch with Melee's reader (Brutal Doom Fists). Its barrels are launched like Doom's. The blood mist is Brutal Doom's own mist in the monster's blood colour. The shove's swing sound is Brutal Doom's |
 | SuperPunchOut | Its boxing gloves (SPO_Glove) count as gloves here |
-| Any mod, by name | `RSQML_Service` answers: `loaded`, `owns`, the last punch (`punch.kind`, `punch.power`, `punch.speed` and the rest), `guard`, `guarded`, `headlock.claim`, `headlock.holding`, `headlock.by`, `headlock.shield`, `returned.by`, `launch.age`, `barrel.kicked`, `barrel.throw`, `fear`, `autopunch`, `dizzy`, and the menu's `menu.locked`. `RSQML_GCopyService` answers `reader`, `pair.reader` and `pair.ago` |
+| Any mod, by name | `RSQML_Service` answers: `loaded`, `owns`, `fists`, the last punch (`punch.kind`, `punch.power`, `punch.speed` and the rest), `guard`, `guarded`, `headlock.claim`, `headlock.holding`, `headlock.by`, `headlock.shield`, `returned.by`, `launch.age`, `barrel.kicked`, `barrel.throw`, `fear`, `autopunch`, `dizzy`, and the menu's `menu.locked`. `RSQML_GCopyService` answers `reader`, `pair.reader` and `pair.ago` |
 
 ## Limits
 
