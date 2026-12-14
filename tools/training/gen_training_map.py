@@ -98,6 +98,14 @@ ROW_DEFAULT = 352
 OWN_ORIGIN = {"circle", "coin", "podium", "rack", "stage", "wall", "cell", "door"}
 ORIGIN = [None]    # the room being built: (x, y) of its south-west corner
 rects = []         # dicts: x0 y0 x1 y1 floor ceil ftex ctex light tag wall kind
+# THE WALL SIGNS (2026-12-14, the owner at 06:25: "ONE SIGN ON THE WALL per room ... Nothing else floating"): textures
+# drawn by gen_training_signs.py (4 pixels a map unit: the side's scale 4), each on one line's front side. A booth's sign is
+# its north door's face (the upper texture of the booth's side: it rises with the door), line id 900 + k (training.zs
+# SIGN_LINE swaps its state); the specials wing's cabinets 920 + i (their north walls), the hall's two and the colour
+# gallery's (930 ..) on walls. (p, q): the line's ends as the room's edge runs (its front side the room's)
+SIGN_LINE = 900
+SIGNS = []         # dicts: p q tex part ("top" a door's face, "mid" a wall) id
+EXTRA_CUTS = set() # wall corners added only to cut a sign's piece out of a longer wall
 things = []
 
 
@@ -218,9 +226,10 @@ def booth(k, y0):
 def answer_row(base, y, repeat=True):
     """the question's row: BEGIN in the middle (straight ahead as you walk in north: the shot you fire without aiming
     begins), REPEAT on its right (none at the entrance); the booth's words over BEGIN"""
-    thing(0, y, tid=base + TID_BEGIN, angle=270, z=16)
+    # (2026-12-14: chest height, 14 .. 48: under the eye (44), so the plates never hide the door's sign behind them)
+    thing(0, y, tid=base + TID_BEGIN, angle=270, z=14)
     if repeat:
-        thing(REP_X, y, tid=base + TID_REP, angle=270, z=16)
+        thing(REP_X, y, tid=base + TID_REP, angle=270, z=14)
     thing(0, y, tid=base + TID_TALK, angle=270, z=60)
 
 
@@ -228,6 +237,9 @@ def side_rooms(y):
     """the hall's middle (y .. y + ROOM) and the two side rooms off it: the specials wing east, the colour gallery west"""
     door(y + 192, TAG_SIDE + 1, x0=W, x1=W + DOOR, along_y=False)
     door(y + 192, TAG_SIDE + 2, x0=-W - DOOR, x1=-W, along_y=False)
+    # the hall's signs by the side doors (their north pieces of the side walls), facing in
+    SIGNS.append(dict(p=(W, y + ROOM), q=(W, y + 320), tex="RQSG3000", part="mid", id=SIGN_LINE + 30))
+    SIGNS.append(dict(p=(-W, y + 320), q=(-W, y + ROOM), tex="RQSG3100", part="mid", id=SIGN_LINE + 31))
     thing(W - 8, y + 256, tid=TID_HALL + 10, angle=180, z=100)       # SPECIALS WING
     thing(-W + 8, y + 256, tid=TID_HALL + 11, angle=0, z=100)        # COLOUR GALLERY
     thing(0, y + ROOM - 8, tid=TID_HALL, angle=270, z=150)           # over door 350
@@ -241,6 +253,7 @@ def side_rooms(y):
         rect(x, y, x + WING_W, y + ROOM, ftex="0GRATA01", ctex="CEIL3_5", tag=TAG_WING + 1 + i, wall="OSPRTD14")
         cx = x + WING_W // 2
         thing(cx, y + ROOM - 8, tid=TID_WING + 10 * i + 1, angle=270, z=100)
+        SIGNS.append(dict(p=(x, y + ROOM), q=(x + WING_W, y + ROOM), tex="RQSG%02d00" % (20 + i), part="mid", id=SIGN_LINE + 20 + i))
         thing(cx, y + 360, tid=TID_WING + 10 * i + 2, angle=270)
         thing(cx, y + ROOM - 24, tid=TID_WING + 10 * i + 3, angle=270, z=40)
         x += WING_W
@@ -254,11 +267,16 @@ def side_rooms(y):
              kind="cell")
         thing(cx0 + CELL_W // 2, y + 420, tid=TID_CELL + i, angle=270)
     thing(x1 - 64, y + 160, tid=TID_HALL + 19, angle=180, z=110)      # the gallery's own title, inside its door
+    # its sign: on the walk's south wall by its door, facing the cells
+    EXTRA_CUTS.add((x1 - 192, y))
+    SIGNS.append(dict(p=(x1, y), q=(x1 - 192, y), tex="RQSG3200", part="mid", id=SIGN_LINE + 32))
 
 
 def build():
     rects.clear()
     things.clear()
+    SIGNS.clear()
+    EXTRA_CUTS.clear()
     # ENTRANCE (WELCOME TO THE RSQ TUTORIAL. READY TO BEGIN? and one BEGIN, before door 300 opens)
     rect(-W, 0, W, ROOM, ftex="0CRPTA01", tag=TAG_FLOOR + 0, wall="OCOMPA00")
     thing(0, 64, ttype=1, angle=90)
@@ -266,6 +284,7 @@ def build():
     answer_row(0, 320, repeat=False)
     y = ROOM
     door(y, TAG_DOOR + 0)
+    SIGNS.append(dict(p=(-DOOR_W, y), q=(DOOR_W, y), tex="RQSG0000", part="top", id=SIGN_LINE))
     y += DOOR
     for k in range(1, NBOOTH + 1):
         if k == 5:
@@ -276,6 +295,7 @@ def build():
             y += ROOM + DOOR
         y1 = booth(k, y)
         door(y1, TAG_DOOR + k)
+        SIGNS.append(dict(p=(-DOOR_W, y1), q=(DOOR_W, y1), tex="RQSG%02d00" % k, part="top", id=SIGN_LINE + k))
         y = y1 + DOOR
     # THE EXIT: past booth 10's door, a room that takes you to the first map
     rect(-W, y, W, y + 256, ftex="0LGHTD05", tag=TAG_EXIT, light=208, wall="OLGHTC01")
@@ -305,13 +325,28 @@ def udmf():
     corners = set()
     for r in rects:
         corners.update([(r["x0"], r["y0"]), (r["x0"], r["y1"]), (r["x1"], r["y0"]), (r["x1"], r["y1"])])
+    corners.update(EXTRA_CUTS)
+    sign_of = {(sg["p"], sg["q"]): sg for sg in SIGNS}
+    signs_put = set()
 
     S, L = [], []
     done = set()
 
     def side(sec, other, a, b):
         """a side of sector sec running from a to b; its texture's x offset is the line's place along its wall (x or y,
-        signed by the way it runs), so a wall split by a corner runs on without a restart"""
+        signed by the way it runs), so a wall split by a corner runs on without a restart. A sign's side (SIGNS, its ends
+        as a to b): its texture at scale 4 from the line's start"""
+        sg = sign_of.get((a, b))
+        if sg:
+            signs_put.add(sg["id"])
+            r = rects[sec]
+            o = rects[other] if other >= 0 else None
+            top = sg["tex"] if sg["part"] == "top" else ("ODOORE01" if (o and o["kind"] == "door") else r["wall"])
+            mid = sg["tex"] if sg["part"] == "mid" else ("-" if o else r["wall"])
+            sc = "scalex_%s = 4.0; scaley_%s = 4.0;" % (sg["part"], sg["part"])
+            S.append('sidedef { sector = %d; texturemiddle = "%s"; texturetop = "%s"; texturebottom = "%s"; offsetx = 0; %s }'
+                     % (sec, mid, top, "STEP1" if o else r["wall"], sc))
+            return len(S) - 1
         r = rects[sec]
         o = rects[other] if other >= 0 else None
         top = "ODOORE01" if (o and o["kind"] == "door") else r["wall"]
@@ -350,8 +385,9 @@ def udmf():
                     continue
                 done.add(key)
                 flags = ""
+                sid = (" id = %d;" % sign_of[(p, q)]["id"]) if (p, q) in sign_of else ""
                 if o < 0:
-                    L.append('linedef { v1 = %d; v2 = %d; sidefront = %d; blocking = true; }' % (vid(p), vid(q), side(i, -1, p, q)))
+                    L.append('linedef { v1 = %d; v2 = %d; sidefront = %d; blocking = true;%s }' % (vid(p), vid(q), side(i, -1, p, q), sid))
                     continue
                 kinds = {r["kind"], rects[o]["kind"]}
                 if "stage" in kinds:
@@ -360,8 +396,11 @@ def udmf():
                     flags += " blocking = true;"   # the gallery's glass (and the walls between cells)
                 if "door" in kinds:
                     flags += " dontpegtop = false;"
-                L.append('linedef { v1 = %d; v2 = %d; sidefront = %d; sideback = %d; twosided = true;%s }'
-                         % (vid(p), vid(q), side(i, o, p, q), side(o, i, q, p), flags))
+                L.append('linedef { v1 = %d; v2 = %d; sidefront = %d; sideback = %d; twosided = true;%s%s }'
+                         % (vid(p), vid(q), side(i, o, p, q), side(o, i, q, p), flags, sid))
+    missing = [sg["id"] for sg in SIGNS if sg["id"] not in signs_put]
+    if missing:
+        raise SystemExit("signs not placed (no line runs exactly there): %s" % missing)
     out = ['namespace = "zdoom";']
     for t in things:
         s = 'thing { x = %.1f; y = %.1f; type = %d; angle = %d; height = %.1f; ' % (t["x"], t["y"], t["type"], t["angle"], t["z"])

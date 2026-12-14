@@ -17,12 +17,13 @@ server noarchive bool rsqct_training_debug = false;
 // RSQ Controls, the Training Room's first-load question (2026-12-12 phase 2, zscript/rsqct/trainask.zs): 1 once it has
 // been asked (PLAY THE TRAINING? yes or no); it is never asked again.
 user int rsqct_train_asked = 0;
-// RSQ Controls, the Training Room's high scores (2026-12-12 phase 2, zscript/rsqct/training.zs LoadBest / SaveBest): each
+// (2026-12-14, the owner's note 27: no longer read or written: the Tutorial keeps no scores.) RSQ Controls, the Training Room's high scores (2026-12-12 phase 2, zscript/rsqct/training.zs LoadBest / SaveBest): each
 // booth's best score, 1 to 10, then the best total, space-separated ("" none yet). nosave: kept in the engine's ini, never
 // in a savegame (a load never takes a best away).
 nosave string rsqct_train_best = "";
 // RSQ Controls, the Tutorial's text size (2026-12-14b, the owner's playtest note 16: "the default HUD/text is too tiny to
 // read"): every word the Tutorial holds in the world (Visual Rewards' words: its signs, the booths' words, the hosts'
-// lines, the countdown) is drawn this many times Visual Rewards' normal word size, 0.5 to 3 (training.zs TextK). 2.0 by
-// default: twice what it was. No menu row.
-user float rsqct_train_text = 2.0;
+// lines, the countdown) is drawn this many times Visual Rewards' normal word size, 0.5 to 3 (training.zs TextK). 1.0 by
+// default (2026-12-14, the owner's note 30: 2.0 was "too large, moving like crazy"); since the owner's 06:25 design the
+// Tutorial's words are wall signs (textures), so almost nothing reads this any more. No menu row.
+user float rsqct_train_text = 1.0;
