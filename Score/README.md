@@ -8,6 +8,8 @@ RSQ Score turns every kill into points and names how you made it. Every kill pay
 ## How to play
 
 Score has no keys. It watches your kills and names them. "Base" is the killed monster's spawn health, in points. A bonus written "+0.3 x base" adds three tenths of that. The word in brackets is the row's family: its colour and its column on the HUD. "A big moment" means the kill also asks for the short slow motion of its own row below. 1 s is 35 tics.
+<p align="center"><img src="../design/readme_art/mods/score_revive_fire.gif" alt="The revive fire: PSX Doom fire spiraling out from you when a Score life is spent" width="480"></p>
+
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -263,8 +265,6 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill anything | No bonus rows are drawn under the bar | Bonus Time: 0 (default 35) |
 | Kill a roster monster | The row whose switch is Off gives nothing | Any row under Roster Tiers or Roster Bonuses: Off (default On) |
 | Kill with many bonuses of one family | That family's bonuses are scaled down to its cap | Efficiency, Style, Daring, Melee or Counterplay Cap above 0 (default 0: no cap) |
-
-<p align="center"><img src="../design/readme_art/mods/score_revive_fire.gif" alt="The revive fire: PSX Doom fire spiraling out from you when a Score life is spent" width="480"></p>
 
 <details><summary>The 171 named combos (one row each)</summary>
 
