@@ -982,7 +982,7 @@ class RSQTR_Rig : EventHandler
 			// a profile saved with the grenade spot at the buckle (its default until 2026-12-14) or at the hip pouch (its default
 			// from 07:12 to 17:22 that day): the new default, beside the ammo pouch (settings version 16). One placed by hand
 			// keeps its numbers
-			if (r == RSQTR_Region.GRENADES && RSQTR_Region.NadeRetiredPlace(f[0].ToDouble(), f[1].ToDouble(), f[2].ToDouble()))
+			if (r == RSQTR_Region.GRENADES && (RSQTR_Region.NadeRetiredPlace(f[0].ToDouble(), f[1].ToDouble(), f[2].ToDouble()) || f[1].ToDouble() > -0.05))   // 2026-12-15: a profile's spot off the main hand's side too (settings version 18)
 			{
 				static const String NR[] = { "f", "l", "u" };
 				for (int j = 0; j < 3; j++) RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_%s", r, NR[j])).ResetToDefault();
@@ -3351,6 +3351,19 @@ class RSQTR_Rig : EventHandler
 				nf.SetFloat(RSQTR_Region.DF[g]); nl.SetFloat(RSQTR_Region.DL[g]); nu.SetFloat(RSQTR_Region.DU[g]);
 			}
 			ver.SetInt(17);
+		}
+		// settings version 18 (2026-12-15 02:34, owner: "i asked you to move grenade to same place as ammo pouch on right
+		// side, why didn't you?"): version 17 kept a spot placed by hand, and his stayed where it was. Now every grenade spot
+		// not already on the main hand's side (its "left", toward the off hand, above -0.05) takes the new default.
+		if (ver && ver.GetInt() < 18)
+		{
+			let nf = RSQTR_CvKeep.Find("rsqtr_r3_f"), nl = RSQTR_CvKeep.Find("rsqtr_r3_l"), nu = RSQTR_CvKeep.Find("rsqtr_r3_u");
+			int g = RSQTR_Region.GRENADES;
+			if (nf && nl && nu && (RSQTR_Region.NadeRetiredPlace(nf.GetFloat(), nl.GetFloat(), nu.GetFloat()) || nl.GetFloat() > -0.05))
+			{
+				nf.SetFloat(RSQTR_Region.DF[g]); nl.SetFloat(RSQTR_Region.DL[g]); nu.SetFloat(RSQTR_Region.DU[g]);
+			}
+			ver.SetInt(18);
 		}
 	}
 	// the grenade spot's setting at a shipped default: the hip pouch's of versions 14 and 15 (NADE_HIP_*) or today's (DF)
