@@ -11,6 +11,9 @@
 // its ~20 tics. 18 flames and 6 sparks a blast.
 // SIZE: FLXB is 128 x 128, so a scale of 1 is a 128-unit flame. The flamethrower's grow to ~1.0 while flying 50 units a tic;
 // a blast's stay near it, so they stay smaller: the ring's end near 0.45 (~58 units), the core's near 0.8 (~100).
+// ONLY THE HOT FRAMES (owner 15:39: "three or four crimson plumes ... i do not care for those"): BD's flame burns down to
+// dark crimson smoke from frame M on (FLXBM-T); these stop at L, fading out over their last 5 tics, and grow faster to
+// reach the same size in 12 tics.
 class RSQGN_FireBloom : Actor
 {
 	double grow;
@@ -50,7 +53,7 @@ class RSQGN_FireBloom : Actor
 			if (!f) continue;
 			double a = frandom[RSQGN_Bloom](0, 360);
 			f.vel = (cos(a), sin(a), frandom[RSQGN_Bloom](0.6, 1.6)) * frandom[RSQGN_Bloom](0.5, 1.5);
-			f.Start(0.3 * rk, 0.026 * rk, random[RSQGN_Bloom](0, 3));
+			f.Start(0.3 * rk, 0.04 * rk, random[RSQGN_Bloom](0, 3));
 		}
 		// the ring: fourteen thrown out low and wide, a few up
 		for (int i = 0; i < 14; i++)
@@ -60,7 +63,7 @@ class RSQGN_FireBloom : Actor
 			double a = i * (360.0 / 14) + frandom[RSQGN_Bloom](-12, 12);
 			double sp = frandom[RSQGN_Bloom](5.0, 9.0) * rk;
 			f.vel = (cos(a) * sp, sin(a) * sp, frandom[RSQGN_Bloom](0.5, 3.5));
-			f.Start(0.12 * rk, 0.017 * rk, random[RSQGN_Bloom](0, 2));
+			f.Start(0.12 * rk, 0.028 * rk, random[RSQGN_Bloom](0, 2));
 		}
 		// the flamethrower's own sparks, by name
 		Name spn = 'Shotgunparticles2';
@@ -79,7 +82,7 @@ class RSQGN_FireBloom : Actor
 	{
 		A_SetScale(s, s);
 		grow = g;
-		life = 20 - skip;
+		life = 12 - skip;
 		// a few start a frame or two in, so the flames are not in step
 		for (int i = 0; i < skip && CurState; i++) SetState(CurState.NextState);
 		if (random[RSQGN_Bloom](0, 1)) scale.x = -scale.x;   // mirrored half the time, as BD's impact flames are
@@ -96,7 +99,7 @@ class RSQGN_FireBloom : Actor
 		scale.x = scale.x < 0 ? -sx : sx;
 		scale.y += grow;
 		life--;
-		if (life < 7) alpha = max(0.0, 0.9 * life / 7.0);
+		if (life < 5) alpha = max(0.0, 0.9 * life / 5.0);
 		if (life <= 0) { Destroy(); return; }
 		if (tics != -1 && --tics <= 0) { if (!SetState(CurState.NextState)) return; }
 	}
@@ -104,7 +107,7 @@ class RSQGN_FireBloom : Actor
 	States
 	{
 	Spawn:
-		FLXB ABCDEFGHIJKLMNOPQRST 1 Bright;
+		FLXB ABCDEFGHIJKL 1 Bright;
 		Stop;
 	}
 }
