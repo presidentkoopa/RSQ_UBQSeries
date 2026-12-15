@@ -222,6 +222,9 @@ void SetupMaterial(inout Material material)
 	// a floor or ceiling faces up or down (GL y is up); anything else is a wall (a fall)
 	vec3 n = cross(dpx, dpy);
 	bool isFlat = abs(n.y) > 0.7 * length(n);
+	// CEILINGS stay plain (owner 2026-12-15: stars and smoke on ceilings). A flat is seen only from its own side, so a
+	// flat above this eye is a ceiling: lava-rock and slime flats (RROCK05-08, SLIME09-12) are often ceilings.
+	if (isFlat && pixelpos.y > uCameraPos.y) return;
 	float t = timer;
 	float td = t * drift;
 	vec2 p = isFlat ? pixelpos.xz : vec2(pixelpos.x + pixelpos.z, pixelpos.y + t * LQ_FALL * max(drift, 0.3));
