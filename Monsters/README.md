@@ -10,7 +10,7 @@ The Monster Set picks which monsters the maps get: Brutal Doom's and XMVE's own 
 
 <p align="center"><img src="../design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ Monsters' tier looks, in the game: one Baron per tier, each in its look" width="600"></p>
 
-**The BDXM Bestiary:** every tier, Colourful Hell's roster, the arrival beams and the 18 Big Bosses, shot in the engine: [the PDF](docs/bestiary/RSQ_BDXM_Bestiary.pdf), and its [ModDB images](docs/bestiary/), with [Tier Looks](docs/bestiary/RSQ_BDXM_11_Tier_Looks.webp) (animated; [still](docs/bestiary/RSQ_BDXM_11_Tier_Looks.png)).
+**The BDXM Bestiary:** every tier, Colourful Hell's roster, the arrival beams and the 18 Big Bosses, shot in the engine: [the PDF](docs/bestiary/RSQ_BDXM_Bestiary.pdf), and its [ModDB images](docs/bestiary/), the animated pages with the tier looks running ([Cover](docs/bestiary/RSQ_BDXM_01_Cover_Tier_Looks.gif), [The Ladder](docs/bestiary/RSQ_BDXM_02_Color_Ladder.gif), [BD XMVE Tiers](docs/bestiary/RSQ_BDXM_03_BD_Tiers.gif), [XMVE Tiers](docs/bestiary/RSQ_BDXM_04_XMVE_Tiers.gif), [Tier Looks](docs/bestiary/RSQ_BDXM_11_Tier_Looks.gif), [Arcade Finish](docs/bestiary/RSQ_BDXM_12_Arcade_Finish.gif)), and the [release page](https://www.moddb.com/mods/brutal-doom/downloads/rsq-bd-xmve-monstertiers-complete).
 
 <a name="how-to-play"></a>
 ## How to play
