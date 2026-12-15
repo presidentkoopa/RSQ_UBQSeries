@@ -1,0 +1,23 @@
+// RSQ FX Lab: Hits -- the Wall Splat's crack (graphics/HXWC*: the cooled crack, drawn by Melee/tools/groundpound/gen_cracks.py
+// through lab/fx_lab/hits/tools/gen_hits_art.py; graphics/HXWG*: its hot glow, added on top and fading out).
+
+fader RSQFXHGlowFade
+{
+	DecayStart 0.3
+	DecayTime 1.4
+}
+
+decal RSQFXHCrackCold1 { pic HXWC1 x-scale 0.5 y-scale 0.5 }
+decal RSQFXHCrackCold2 { pic HXWC2 x-scale 0.5 y-scale 0.5 }
+decal RSQFXHCrackCold3 { pic HXWC3 x-scale 0.5 y-scale 0.5 }
+
+decal RSQFXHCrackHot1 { pic HXWG1 x-scale 0.5 y-scale 0.5 add 1.0 fullbright animator RSQFXHGlowFade lowerdecal RSQFXHCrackCold1 }
+decal RSQFXHCrackHot2 { pic HXWG2 x-scale 0.5 y-scale 0.5 add 1.0 fullbright animator RSQFXHGlowFade lowerdecal RSQFXHCrackCold2 }
+decal RSQFXHCrackHot3 { pic HXWG3 x-scale 0.5 y-scale 0.5 add 1.0 fullbright animator RSQFXHGlowFade lowerdecal RSQFXHCrackCold3 }
+
+decalgroup RSQFXHWallCrack
+{
+	RSQFXHCrackHot1 1
+	RSQFXHCrackHot2 1
+	RSQFXHCrackHot3 1
+}

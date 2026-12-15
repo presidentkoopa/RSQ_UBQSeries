@@ -1,0 +1,14 @@
+// RSQ FX Lab: Hits (EXPERIMENTAL). New names (rsqhx_*), so every switch starts On even where the old pack's Off values
+// are saved in the config. nosave: the same on every machine, kept through every load, written to the config.
+nosave bool rsqhx_on = true;        // master
+nosave bool rsqhx_deaths = true;    // tier deaths
+nosave bool rsqhx_boss = true;      // boss death finale
+nosave bool rsqhx_splat = true;     // wall splat cracks
+nosave bool rsqhx_boom = true;      // explosions (barrels, rockets, grenades, the Incendiary Launcher's fire): their own
+                                    // flash, fireball and smoke; never Ground Pound's rocks and cracks; nothing at the sky
+nosave bool rsqhx_sparks = true;    // tier-colored hit sparks
+nosave bool rsqhx_dissolve = true;  // dissolve deaths: a tier monster's body burns off in its tier colour, top to bottom
+nosave bool rsqhx_echo_cyan = true; // Cyan's sideways hop leaves an ice-blue trail of copies
+nosave bool rsqhx_echo_abyss = true;// Abyss: a blink leaves a violet ghost where it was; while phased it sheds ghosts
+nosave bool rsqhx_glints = true;    // RSQ Miniboss weak points glint gold; a hit pings, a break bursts
+nosave int rsqhx_cap = 120;         // FX Lab pieces alive at once; past it the oldest goes (no menu row)
