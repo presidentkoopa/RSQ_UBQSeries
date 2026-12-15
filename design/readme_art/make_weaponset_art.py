@@ -151,15 +151,24 @@ def series_map():
     H += 40
     im = Image.new('RGBA', (W, H), BG + (255,)); A.frame_box(im, (0, 0, W - 1, H - 1), (150, 110, 40), w=3)
     im.alpha_composite(head, ((W - head.width) // 2, MG)); y = MG + head.height + 10
+    os.makedirs(os.path.join(OUT, 'series'), exist_ok=True)
+    head.save(os.path.join(OUT, 'series', 'title.png'), optimize=True)
     for gname, look, mods in groups:
         col = COL[look][1]
         A.small(im, (MG, y + 14), gname, col, cell=2, shadow=(0, 0, 0))
         ImageDraw.Draw(im).line((MG + A.text_w(gname, 2) + 12, y + 15, W - MG, y + 15), fill=A.mix(col, BG, 0.6) + (255,), width=2)
+        hd = Image.new('RGBA', (W - 2 * MG, 28), BG + (255,))
+        A.small(hd, (0, 14), gname, col, cell=2, shadow=(0, 0, 0))
+        ImageDraw.Draw(hd).line((A.text_w(gname, 2) + 12, 15, W - 2 * MG, 15), fill=A.mix(col, BG, 0.6) + (255,), width=2)
+        hd.convert('RGB').save(os.path.join(OUT, 'series', 'h_' + gname.split(':')[0].lower().replace(' ', '_') + '.png'), optimize=True)
         y += 34
         items = [(Image.open(os.path.join(HERE, 'mods', '%s_icon.png' % k)).convert('RGBA'), n, l) for k, n, l in mods] if mods \
             else [(f(), n, l) for f, n, l in WEAPONS]
         for i, (pic, n, l) in enumerate(items):
             tile(im, MG + (i % COLS) * (TW + G), y + (i // COLS) * (TH + G), TW, TH, pic, n, l, col)
+            # the front page draws the map as one linked picture per card (owner 2026-12-15: "should this be links?")
+            one = Image.new('RGBA', (TW, TH), BG + (255,)); tile(one, 0, 0, TW, TH, pic, n, l, col)
+            one.convert('RGB').save(os.path.join(OUT, 'series', ''.join(c for c in n.lower().rstrip(' .0123456789') if c.isalnum()) + '.png'), optimize=True)
         y += ((len(items) + COLS - 1) // COLS) * (TH + G)
     A.small(im, (MG, H - 24), '* needs Gun Bonsai 0.10.6. Every other pk3 plays alone and finds the others by name.', (170, 164, 156), cell=2)
     im.convert('RGB').save(os.path.join(OUT, 'series_map.png'), optimize=True)

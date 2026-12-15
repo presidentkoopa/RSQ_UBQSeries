@@ -181,8 +181,26 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 
 [Individual (and the most recent) pk3s can be found here.](pk3/)
 
-<p align="center"><img src="design/readme_art/cards/series_map.png" alt="The series map: every RSQ pk3 by group with one line on what it does. Controls and body: Controls, Tactical Rig. Hands: Saber, ShieldSaw, Melee, Whip, Grenade, FnF. Reach: Grapple, Distance Grab, Laser Sight. Game: SlowMo, Score, Miniboss, Visual Rewards, Gun Cards, Wheel, Glow In The Dark, Gun Bonsai VR, Monsters, Graveyard, Optimization, PlayLog. Weapon packs, load one: BD22 VR Reloaded, WoS Reloaded 1.3, GNRC Reloaded 1.0, Brutal Wolf VR (test)" width="900"></p>
-<p align="center"><sub>Every pk3 in the series, grouped as in <a href="#the-pk3s-list">The pk3s</a>. Only Gun Bonsai VR needs another mod. Drawn by <code>design/readme_art/make_weaponset_art.py</code>.</sub></p>
+<p align="center"><img src="design/readme_art/cards/series/title.png" alt="The series"></p>
+
+<table>
+<tr><td colspan="3"><img src="design/readme_art/cards/series/h_controls_and_body.png" alt="Controls and body"></td></tr>
+<tr><td><a href="Controls/README.md"><img src="design/readme_art/cards/series/controls.png" alt="Controls" width="330"></a></td><td><a href="TacticalRig/README.md"><img src="design/readme_art/cards/series/tacticalrig.png" alt="Tactical Rig" width="330"></a></td><td></td></tr>
+<tr><td colspan="3"><img src="design/readme_art/cards/series/h_hands.png" alt="Hands"></td></tr>
+<tr><td><a href="QuestSaber/README.md"><img src="design/readme_art/cards/series/saber.png" alt="Saber" width="330"></a></td><td><a href="ShieldSaw/README.md"><img src="design/readme_art/cards/series/shieldsaw.png" alt="ShieldSaw" width="330"></a></td><td><a href="Melee/README.md"><img src="design/readme_art/cards/series/melee.png" alt="Melee" width="330"></a></td></tr>
+<tr><td><a href="Whip/README.md"><img src="design/readme_art/cards/series/whip.png" alt="Whip" width="330"></a></td><td><a href="Grenade/README.md"><img src="design/readme_art/cards/series/grenade.png" alt="Grenade" width="330"></a></td><td><a href="FlashFlare/README.md"><img src="design/readme_art/cards/series/fnf.png" alt="Flash and Flare" width="330"></a></td></tr>
+<tr><td colspan="3"><img src="design/readme_art/cards/series/h_reach.png" alt="Reach"></td></tr>
+<tr><td><a href="Grapple/README.md"><img src="design/readme_art/cards/series/grapple.png" alt="Grapple" width="330"></a></td><td><a href="DistanceGrab/README.md"><img src="design/readme_art/cards/series/distancegrab.png" alt="Distance Grab" width="330"></a></td><td><a href="LaserSight/README.md"><img src="design/readme_art/cards/series/lasersight.png" alt="Laser Sight" width="330"></a></td></tr>
+<tr><td colspan="3"><img src="design/readme_art/cards/series/h_game.png" alt="Game"></td></tr>
+<tr><td><a href="SlowMo/README.md"><img src="design/readme_art/cards/series/slowmo.png" alt="SlowMo" width="330"></a></td><td><a href="Score/README.md"><img src="design/readme_art/cards/series/score.png" alt="Score" width="330"></a></td><td><a href="Miniboss/README.md"><img src="design/readme_art/cards/series/miniboss.png" alt="Miniboss" width="330"></a></td></tr>
+<tr><td><a href="VisualRewards/README.md"><img src="design/readme_art/cards/series/visualrewards.png" alt="Visual Rewards" width="330"></a></td><td><a href="GunCards/README.md"><img src="design/readme_art/cards/series/guncards.png" alt="Gun Cards" width="330"></a></td><td><a href="Wheel/README.md"><img src="design/readme_art/cards/series/wheel.png" alt="Wheel" width="330"></a></td></tr>
+<tr><td><a href="GlowInTheDark/README.md"><img src="design/readme_art/cards/series/glowinthedark.png" alt="Glow In The Dark" width="330"></a></td><td><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/cards/series/gunbonsaivr.png" alt="Gun Bonsai VR" width="330"></a></td><td><a href="Monsters/README.md"><img src="design/readme_art/cards/series/monsters.png" alt="Monsters" width="330"></a></td></tr>
+<tr><td><a href="Graveyard/README.md"><img src="design/readme_art/cards/series/graveyard.png" alt="Graveyard" width="330"></a></td><td><a href="Gore/README.md"><img src="design/readme_art/cards/series/optimization.png" alt="Optimization" width="330"></a></td><td><a href="PlayLog/README.md"><img src="design/readme_art/cards/series/playlog.png" alt="PlayLog" width="330"></a></td></tr>
+<tr><td colspan="3"><img src="design/readme_art/cards/series/h_weapon_packs.png" alt="Weapon packs: load one"></td></tr>
+<tr><td><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/cards/series/bd22vrreloaded.png" alt="BD22 VR Reloaded" width="330"></a></td><td><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/cards/series/wosreloaded.png" alt="WoS Reloaded 1.3" width="330"></a></td><td><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/cards/series/gnrcreloaded.png" alt="GNRC Reloaded 1.0" width="330"></a></td></tr>
+<tr><td><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/cards/series/brutalwolfvr.png" alt="Brutal Wolf VR" width="330"></a></td><td></td><td></td></tr>
+</table>
+<p align="center"><sub>Every pk3 in the series, grouped as in <a href="#the-pk3s-list">The pk3s</a>; each card opens its page. Only Gun Bonsai VR needs another mod (Gun Bonsai 0.10.6). Drawn by <code>design/readme_art/make_weaponset_art.py</code>.</sub></p>
 
 <a name="bd22-vr-reloaded"></a>
 ### BD22 VR Reloaded 3.0
@@ -665,8 +683,8 @@ one Test and Debug page, and a Reset All at the foot. Each mod's README lists ev
 
 <table>
 <tr>
-<td align="center" width="38%"><img src="design/readme_art/screens/rs_options.png" alt="Radiant Silvergun Options in the game: Go to Tutorial, How To Play, Controls, then a row for every series mod loaded" width="340"></td>
-<td align="center" width="62%"><img src="design/readme_art/screens/options_tooltip.png" alt="RSQ Saber's page in the game with Main Color highlighted: a panel beside the list in the mod's color says what the row does, Blade and returned fire color, and its default, Purple, with Changed in gold" width="560"></td>
+<td align="center" width="38%"><img src="design/readme_art/screens/rs_options.png" alt="Radiant Silvergun Options in the game: Go to Tutorial, How To Play, Controls, then a row for every series mod loaded" width="300"></td>
+<td align="center" width="62%"><img src="design/readme_art/screens/options_tooltip.png" alt="RSQ Saber's page in the game with Main Color highlighted: a panel beside the list in the mod's color says what the row does, Blade and returned fire color, and its default, Purple, with Changed in gold" width="600"></td>
 </tr>
 </table>
 <p align="center"><sub>Every front page has a panel beside the list: what the highlighted row does and its default, in the mod's own color.</sub></p>
