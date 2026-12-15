@@ -19,7 +19,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   asks for a grenade; GRENADES is the first place you touch one.
 - THE DOOR: the button unlocks the door, and no longer presses as you walk up to it.
 - REACH: the key stands on a pedestal and comes through the bars; your main hand stays.
-- GRAPPLE (was OFF THE FLOOR): kick, double jump to a second hook, then the wall and the ledge.
+- GRAPPLE (was OFF THE FLOOR): kick, double jump to a second hook, the air spike (both hands swung down hard in the
+  air after a kick drive the monster into the floor), then the wall and the ledge.
 - SHIELDSAW: a perfect block is a step.
 - DOWN: a chaingunner puts you down in about a second, and the target you shoot to get up is a plain monster.
 - MONSTER TIERS: waves clear again under Brutal Doom.

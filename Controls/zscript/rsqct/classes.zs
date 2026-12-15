@@ -81,12 +81,12 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 4, 3, 2, 3, 2, 6, 4, 4, 4 };
+	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 6, 4, 4, 4 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
 	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's first two, the kick and the chain, are asked for the door as the rest are)
-	static const int XTRA[] = { 0, 0, 4, 28, 0, 0, 2, 39, 6, 8, 12, 3, 4, 0, 0, 0, 0, 0, 0, 7 };
+	static const int XTRA[] = { 0, 0, 4, 28, 0, 0, 2, 39, 6, 8, 12, 7, 4, 0, 0, 0, 0, 0, 0, 7 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -436,6 +436,21 @@ class RSQCT_Classes : EventHandler
 			}
 		}
 	}
+	// AIR-SPIKED: RSQ Grapple takes a spiked monster down by position, 30 units a tic, and you hang until it is on the
+	// floor (core.zs TickSpike). Held to its spot it would never land, so GRAPPLE's two monsters are let go from the
+	// spike until a second after it lands, then go back up over the acid
+	const SPIKE_DOWN = 35;
+	bool Spiked(Actor a)
+	{
+		let gr = Svc("RSQGR_Service");
+		if (!gr || !a) return false;
+		int at = gr.GetInt("g2.spiked", "", 0, 0, a);
+		if (at < 0 || level.maptime - at > 105 + SPIKE_DOWN) return false;
+		let mo = Player();
+		if (mo && gr.GetInt("g2.mode", "", 0, 0, mo) == 4) return true;
+		int land = mo ? gr.GetInt("g2.last", "spike.land", 0, 0, mo) : -1;
+		return land >= at && level.maptime - land < SPIKE_DOWN;
+	}
 	Actor buddy;
 	Vector3 buddyHome;
 	int floorFrom;       // the tic you came into GRAPPLE: a chain counts from then
@@ -448,6 +463,7 @@ class RSQCT_Classes : EventHandler
 		b.target = null; b.vel = (0, 0, 0);
 		if (b.health > 0) b.health = 100000;
 		if (b.tics != -1) { let st = b.FindState("See"); if (!st) st = b.SpawnState; b.SetState(st, true); b.tics = -1; }
+		if (Spiked(b)) return;
 		if ((b.pos - buddyHome).Length() > 0.5) b.SetOrigin(buddyHome, true);
 		let mo = Player();
 		if (mo && cur == R_FLOOR) b.angle = b.AngleTo(mo);
@@ -483,6 +499,7 @@ class RSQCT_Classes : EventHandler
 		t.target = null; t.vel = (0, 0, 0);
 		if (t.health > 0) t.health = 100000;
 		if (level.maptime < painUntil[k]) return;
+		if (k == R_FLOOR && Spiked(t)) return;
 		if (t.tics != -1) { let s = t.FindState("See"); if (!s) s = t.SpawnState; t.SetState(s, true); t.tics = -1; }
 		if (k != R_SLOW && (t.pos - home[k]).Length() > 0.5) t.SetOrigin(home[k], true);
 		let mo = Player();
@@ -721,8 +738,8 @@ class RSQCT_Classes : EventHandler
 			// (step 3: RSQ Grapple's own "bite.wall" event; being in the air is no sign of it now, a kick-off is that too)
 			// and the ledge (step 4), which opens the door when the first two are done
 			let gw = Svc("RSQGR_Service");
-			if (gw ? (floorFrom > 0 && gw.GetInt("g2.last", "bite.wall", 0, 0, mo) >= floorFrom) : (up > 24 && mo.vel.Length() > 4)) Step(R_FLOOR, 2);
-			if (mo.CurSector.floorplane.ZatPoint(mo.pos.xy) >= 90 && up < 4) { Step(R_FLOOR, 3); Finish(R_FLOOR); }
+			if (gw ? (floorFrom > 0 && gw.GetInt("g2.last", "bite.wall", 0, 0, mo) >= floorFrom) : (up > 24 && mo.vel.Length() > 4)) Step(R_FLOOR, 3);
+			if (mo.CurSector.floorplane.ZatPoint(mo.pos.xy) >= 90 && up < 4) { Step(R_FLOOR, 4); Finish(R_FLOOR); }
 			// the hook on a monster: you fly to it and kick (RSQGR_Service "g2.mode" 5 the fly-to, "g2.kicked" the monster)
 			let gr = Svc("RSQGR_Service");
 			let ft = teacher[R_FLOOR];
@@ -731,7 +748,12 @@ class RSQCT_Classes : EventHandler
 			// in reach are marked), then hook a marked one. RSQ Grapple's "marker" event is that hook (core.zs MARKER HOOKED)
 			if (gr && floorFrom > 0 && gr.GetInt("g2.last", "marker", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 1, "CHAIN!");
 			if ((stepsDone[R_FLOOR] & 1) && !(stepsDone[R_FLOOR] & 2) && said[R_FLOOR] != "JUMP IN THE AIR, HOOK THE OTHER ONE") Say(R_FLOOR, "JUMP IN THE AIR, HOOK THE OTHER ONE");
-			if ((stepsDone[R_FLOOR] & 3) == 3 && !(stepsDone[R_FLOOR] & 8) && said[R_FLOOR] != "NOW HOOK THE WALL OVER THE LEDGE") Say(R_FLOOR, "NOW HOOK THE WALL OVER THE LEDGE");
+			// THE AIR SPIKE (owner 2026-12-15 14:22: "lets teach this, ok? i've never seen it and it sounds awesome"): in the
+			// air, on the way to a hooked monster or right after the kick, both hands swung down hard together drive it into
+			// the floor (RSQ Grapple core.zs StartSpike, its "airspike" event). The board's third line; asked for the door
+			if (gr && floorFrom > 0 && gr.GetInt("g2.last", "airspike", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 2, "SPIKED!");
+			if ((stepsDone[R_FLOOR] & 3) == 3 && !(stepsDone[R_FLOOR] & 4) && said[R_FLOOR] != "KICK ONE, THEN BOTH HANDS DOWN HARD") Say(R_FLOOR, "KICK ONE, THEN BOTH HANDS DOWN HARD");
+			if ((stepsDone[R_FLOOR] & 7) == 7 && !(stepsDone[R_FLOOR] & 16) && said[R_FLOOR] != "NOW HOOK THE WALL OVER THE LEDGE") Say(R_FLOOR, "NOW HOOK THE WALL OVER THE LEDGE");
 		}
 		else if (cur == R_FORCE) SaberBack(mo);
 		else if (cur == R_SABER)
