@@ -225,7 +225,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Forward | 0.22 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
 | Toward Off Hand | -0.18 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's). |
 | Up | -0.64 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
-| Size | 0.08 (0.05 to 0.3) | Size of the Grenade Spot holster's reach. |
+| Size | 0.11 (0.05 to 0.3) | Size of the Grenade Spot holster's reach. |
 | **Left Chest** | | |
 | Forward | 0.1 (-0.5 to 0.5) | Moves the Left Chest holster forward or back. |
 | Left | 0.12 (-0.5 to 0.5) | Moves the Left Chest holster sideways. |

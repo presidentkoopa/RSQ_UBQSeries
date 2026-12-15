@@ -59,7 +59,7 @@ with nearly two dozen modular aspects of itself.
 
 <a name="in-short"></a><img src="design/readme_art/h_in_short.gif" alt="In short" height="44">
 
-An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 0.9.3 version of [LED GNRC Weapon Set VR Reloaded](weaponsets/GNRC_Reloaded/) and a 1.0.1 version of [Weapons of Saturn VR Reloaded](weaponsets/WoS_Reloaded/) for those who prefer a less Brutal Experience.
+An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 1.0 version of [LED GNRC Weapon Set VR Reloaded](weaponsets/GNRC_Reloaded/) and a 1.3 version of [Weapons of Saturn VR Reloaded](weaponsets/WoS_Reloaded/) for those who prefer a less Brutal Experience.
 
 All of Brutal Doom's monsters, as well as the community-developed XMVE add-on, have been colored and tiered in a way which allows them to present a larger or smaller challenge depending on how you play.
 
@@ -77,11 +77,18 @@ Doom Arcade stands on other people's mods and ties them into one game: **Brutal 
 <a name="keys"></a><a name="controls"></a>
 <p align="center"><a href="Controls/README.md"><img src="design/readme_art/mods/controls_title.gif" alt="RSQ Controls"></a></p>
 
-<p align="center"><img src="design/readme_art/screens/keys_body.png" alt="Where on your body: mouth, in front of your face, shoulders, chest, the back of either wrist, the inside of the off wrist, belt, hips, and the moves made with the hands" width="900"></p>
+<p align="center"><img src="design/readme_art/screens/howto_body.png" alt="How To Play's BODY tab in the game: the marine with every place on your body the mods use (mouth, shoulders, off hand, main hand, chest, belt, hips, both hands); the chest is picked and lists its moves: Show on my body, gun into a holster, Show me, empty hand in holster" width="900"></p>
 <p align="center"><sub>RSQ DoomVR Arcade uses gestures to deliver a ton of features with few keybind requirements.</sub></p>
 
-<p align="center"><img src="design/howtoplay_preview/howtoplay_controls_tab.png" alt="How To Play's CONTROLS tab, drawn from the code: two tables, LEFT CONTROLLER and RIGHT CONTROLLER, with the columns BUTTON, PRESS, DOUBLE PRESS and RIGHT GRIP + PRESS, one row per button (trigger, grip, stick, stick click, X, Y; trigger, grip, stick up, down, left, right, stick click, A, B), a dash where nothing is bound; under them, Options > Radiant Silvergun Options > Controls sets these, switch back to your own there" width="880"></p>
+<p align="center"><img src="design/readme_art/screens/howto_controls.png" alt="How To Play's CONTROLS tab in the game: LEFT CONTROLLER and RIGHT CONTROLLER, each button's press, double press and right grip + press" width="900"></p>
 <p align="center"><sub>Press F1 in-game to access the index.</sub></p>
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="design/readme_art/screens/howto_hands.png" alt="How To Play's HANDS tab: one page per mod; The Wheel, grip + stick click" width="440"><br><sub>HANDS: a page for every mod you loaded</sub></td>
+<td align="center" width="50%"><img src="design/readme_art/screens/howto_arcade.png" alt="How To Play's ARCADE tab: Monsters, color says how tough, Common to Abyss" width="440"><br><sub>ARCADE: Score, the Boss and the Monster tiers</sub></td>
+</tr>
+</table>
 
 RSQ comes with a standardized set of controls (optional) and an in-game controls page and glossary which is based on these controls. Reason: to 'two hand' a weapon in QZD needs offhand grip within X units from the mainhand weapon.
 
@@ -93,6 +100,14 @@ In this sense, each controller retains a dedicated button to 'interact', using o
 
 <p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/dcfsdfdsfasdfsafasdf.png" alt="How To Play's ghost-hand demonstration of a gesture" width="900"></p>
 <p align="center"><sub>Press F1 in-game to access a 'ghost-hand' demonstration of gestures and movements.</sub></p>
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="design/readme_art/screens/tutorial_door.png" alt="The Tutorial's first booth, THE DOOR: punch the red button or turn your fist out against it, or put a hand on the door and lift" width="440"></td>
+<td align="center" width="50%"><img src="design/readme_art/screens/tutorial_chart.png" alt="The Tutorial's wall chart: LEFT CONTROLLER and RIGHT CONTROLLER, the RSQoopaControls layout" width="440"></td>
+</tr>
+</table>
+<p align="center"><sub>The Tutorial (How To Play > TUTORIAL): an arcade hall of booths. Each shows one move, then it is yours. The wall chart follows your handedness.</sub></p>
 
 <details>
 <summary><b>Every button: RSQoopaControls, the full layout and how to switch it on and off</b></summary>
@@ -155,8 +170,8 @@ monster that hears it is alerted; it plays in the main hand. The second click ru
 command, so SlowMo stays on and the grapple hook stays out (taunt in slow motion, or on the way in on the hook).
 
 Every key is on its mod's page and in Customize Controls. The two RSQoopaControls pictures are made by
-`design/readme_art/make_controls_table.py` and `make_controls_quest2.py` from the ini; the body picture by
-`design/readme_art/make_keys_art.py`.
+`design/readme_art/make_controls_table.py` and `make_controls_quest2.py` from the ini; the How To Play and Tutorial pictures
+are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screens/howto_*.png, tutorial_*.png).
 
 </details>
 
@@ -168,7 +183,7 @@ Every key is on its mod's page and in Customize Controls. The two RSQoopaControl
 
 [Individual (and the most recent) pk3s can be found here.](pk3/)
 
-<p align="center"><img src="design/readme_art/cards/series_map.png" alt="The series map: every RSQ pk3 by group with one line on what it does. Controls and body: Controls, Tactical Rig. Hands: Saber, ShieldSaw, Melee, Whip, Grenade, FnF. Reach: Grapple, Distance Grab, Laser Sight. Game: SlowMo, Score, Miniboss, Visual Rewards, Gun Cards, Wheel, Glow In The Dark, Gun Bonsai VR, Monsters, Graveyard, Optimization, PlayLog. Weapon packs, load one: BD22 VR Reloaded, WoS Reloaded 1.0.1, GNRC Reloaded 0.9.3, Brutal Wolf VR (test)" width="900"></p>
+<p align="center"><img src="design/readme_art/cards/series_map.png" alt="The series map: every RSQ pk3 by group with one line on what it does. Controls and body: Controls, Tactical Rig. Hands: Saber, ShieldSaw, Melee, Whip, Grenade, FnF. Reach: Grapple, Distance Grab, Laser Sight. Game: SlowMo, Score, Miniboss, Visual Rewards, Gun Cards, Wheel, Glow In The Dark, Gun Bonsai VR, Monsters, Graveyard, Optimization, PlayLog. Weapon packs, load one: BD22 VR Reloaded, WoS Reloaded 1.3, GNRC Reloaded 1.0, Brutal Wolf VR (test)" width="900"></p>
 <p align="center"><sub>Every pk3 in the series, grouped as in <a href="#the-pk3s-list">The pk3s</a>. Only Gun Bonsai VR needs another mod. Drawn by <code>design/readme_art/make_weaponset_art.py</code>.</sub></p>
 
 <a name="bd22-vr-reloaded"></a>
@@ -181,8 +196,6 @@ Updated and made compatible with LegenDoom 3.0! Be sure to load LD3.0 BEFORE BD2
 - **On:** legendary weapons come only from Boss fights. You buy them at the kiosks dropped by successful Bossfights. LegenDoom's own random legendary drops are switched off, so legendaries only show up through the fights. This also needs the Miniboss fights loaded.
 - **Off:** LegenDoom works the way it normally does, dropping legendaries on its own. The kiosks never open.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/sdmkfdsjlkghasjghfdsjghfsdjhsdf.png" alt="BD22 VR Reloaded with LegenDoom 3.0, in the game" width="721"></p>
-
 <p align="center"><img src="design/readme_art/mods/melee_divider.png" alt=""></p>
 
 <a name="melee"></a>
@@ -191,8 +204,6 @@ Updated and made compatible with LegenDoom 3.0! Be sure to load LD3.0 BEFORE BD2
 [RSQ Melee - Main Page](Melee/README.md)
 
 A robust melee system with punches and combos: jab, hook and uppercut. Two handed weapons can melee enemies away, slowing time and allowing you time to shotgun them for memories of F.E.A.R. Two hand weapons will shove, one handed weapons pistol whip, and you can grab a monster in a Headlock with your offhand and then punch it, or throw it by letting go of the grip mid-swing, and punch away a monster's shot like a reverse Hadouken. It has no keys of its own: every move is a swing, a grip or a held trigger. Punch or melee shove barrels that seek out the closest enemy.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/aaa1.png" alt="RSQ Melee, in the game" width="807"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -205,8 +216,6 @@ A robust melee system with punches and combos: jab, hook and uppercut. Two hande
 
 Dark Ages Shieldsaw. Assignable to offhand shoulder, or give it an instant-offhand key. It blocks shots, bullets and claws. Returns to sender, bashes what you arc your arm into, and grinds what you hold it against while the saw runs. Thrown, it flies to the monsters you've tagged, one after another, and comes home.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/aaa2.png" alt="RSQ ShieldSaw, in the game" width="735"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/distancegrab_divider.png" alt=""></p>
@@ -217,8 +226,6 @@ Dark Ages Shieldsaw. Assignable to offhand shoulder, or give it an instant-offha
 [RSQ Distance Grab - Main Page](DistanceGrab/README.md)
 
 Extend your arm towards something: a gun or a barrel or a key across the room, turn your wrist to the side, and flick. It flies to your hand. Pickups are used as they land; barrels are carried and thrown (only barrels: anything else you carry is set down when you let go). Up close the grip takes things straight off the floor. (Lifting doors and flipping switches by hand are RSQ Melee's.)
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/aa3.png" alt="RSQ Distance Grab, in the game" width="803"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -235,8 +242,6 @@ Four Boss fights fill the Big Boss bar, and a Big Boss comes alone. The menu cal
 
 LegenDoom Lite and Mikk-'s Champions are built in.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/minibo.png" alt="RSQ MiniBoss, in the game" width="811"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/grapple_divider.png" alt=""></p>
@@ -247,8 +252,6 @@ LegenDoom Lite and Mikk-'s Champions are built in.
 [RSQ Grapple - Main Page](Grapple/README.md)
 
 A hook on a chain fired down the firing line from your chosen hand. Hook a wall and you are thrown toward it. Hook a ledge and you are carried onto it. Hook a monster and you fly to it, kick it to stun it, and are thrown back up into the air, where you can double jump for time to find and hook the next one. There is no rope to hold: every bite is one move, then the claw lets go.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/poo.png" alt="RSQ Grapple, in the game" width="659"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -261,8 +264,6 @@ A hook on a chain fired down the firing line from your chosen hand. Hook a wall 
 
 A road flare and a flashlight you take off your own body with the off hand. The flare is lit by a flick or the trigger, held up for light, and thrown; it burns for a minute wherever it lies. The flashlight hangs on a clip, switches with the trigger and runs on a battery that drains while it is on and refills while it is off.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/adadadad.png" alt="RSQ FlashAndFlare, in the game" width="821"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
@@ -272,9 +273,7 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 
 [RSQ Glow In The Dark - Main Page](GlowInTheDark/README.md)
 
-Every room's walls glow in colour, from the floor up and the ceiling down; liquids glow and breathe in their own colours; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and the glow answers what happens: a boss, slow motion, a kill chain, a level up. Despite being darker, there is more to see than ever thanks to SnakieJackie's MoreLights.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/ccccz.png" alt="RSQ Glow In The Dark, in the game" width="812"></p>
+Every room's walls glow in color, from the floor up and the ceiling down; liquids glow and breathe in their own colors; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and the glow answers what happens: a boss, slow motion, a kill chain, a level up. Despite being darker, there is more to see than ever thanks to SnakieJackie's MoreLights.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -287,8 +286,6 @@ Every room's walls glow in colour, from the floor up and the ceiling down; liqui
 
 A hand grenade you hold, arm and throw with your own hands! Either pull the ring with the other hand or with your teeth, squeeze, swing and let go. It comes in nine types, can be cooked in the hand, and can be shot out of the air. The same mod gives Doom's barrels a lit blink and new explosions, and draws every grenade and barrel blast. Option to override BD Grenade so it can be used with the underbarrel launchers.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/fffa.png" alt="RSQ Grenade, in the game" width="764"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/graveyard_divider.png" alt=""></p>
@@ -300,8 +297,6 @@ A hand grenade you hold, arm and throw with your own hands! Either pull the ring
 
 Where a player died, a gravestone stands the next time that map comes up, with a small candle light. The stones are kept between games. Press Use on a stone to read who died there and what killed them. With Legion of Bones loaded, a dead monster can get up again as its undead. Rebuild of m8f's Graveyard.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/qqqqqqw.png" alt="RSQ Graveyard, in the game" width="816"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/visualrewards_divider.png" alt=""></p>
@@ -311,9 +306,7 @@ Where a player died, a gravestone stands the next time that map comes up, with a
 
 [RSQ Visual Rewards - Main Page](VisualRewards/README.md)
 
-RSQ Visual Rewards is several mods' worth of feedback in one. Health bars stand over every monster you hit (built on coldcite's Top HP Bars), with a running total and an xN combo that heats from white to red. Damage numbers (built on Xaser's damnums) jet off every hit, with HEADSHOT in gold on a Brutal Doom head, OVERKILL past zero, and a slam on the killing blow. Kill rewards (built on SoM's Universal Kill Rewards) burst every dead monster into small bits of health, armour and ammo that fly to you: one ammo bit in five is light green, for the guns you carry but don't hold, bosses and legendary champions drop gold for RSQ Score's bank, and there are steel bits for RSQ Gun Cards' condition and batteries for RSQ FnF. Every health, armour and ammo pickup sends a "+N" to your wrist. And it is the series' stage: Symphony of the Night style banners and words (LEVEL UP!, BOSS INCOMING!, REVIVE!, REVENGE!, 1UP), toasts low in the view, legendary drop names, the invulnerability bar with Doomguy's god face, and the arrival beams of RSQ Miniboss's bosses: whatever the other RSQ mods ask it to show.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/dqdqdqdqd.png" alt="RSQ Visual Rewards, in the game" width="816"></p>
+RSQ Visual Rewards is several mods' worth of feedback in one. Health bars stand over every monster you hit (built on coldcite's Top HP Bars), with a running total and an xN combo that heats from white to red. Damage numbers (built on Xaser's damnums) jet off every hit, with HEADSHOT in gold on a Brutal Doom head, OVERKILL past zero, and a slam on the killing blow. Kill rewards (built on SoM's Universal Kill Rewards) burst every dead monster into small bits of health, armor and ammo that fly to you: one ammo bit in five is light green, for the guns you carry but don't hold, bosses and legendary champions drop gold for RSQ Score's bank, and there are steel bits for RSQ Gun Cards' condition and batteries for RSQ FnF. Every health, armor and ammo pickup sends a "+N" to your wrist. And it is the series' stage: Symphony of the Night style banners and words (LEVEL UP!, BOSS INCOMING!, REVIVE!, REVENGE!, 1UP), toasts low in the view, legendary drop names, the invulnerability bar with Doomguy's god face, and the arrival beams of RSQ Miniboss's bosses: whatever the other RSQ mods ask it to show.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -326,8 +319,6 @@ RSQ Visual Rewards is several mods' worth of feedback in one. Health bars stand 
 
 A ring of cards that opens in the air in front of your hand, one card for each weapon slot or weapon you carry. The data sheet in the middle of the ring tracks your mainhand and offhand weapons and tells you about the gun you are pointing at. Select an offhand weapon with alt-fire to keep the wheel open for your main, or alt-fire with your main to assign a weapon to a holster on your body.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/tttttr.jpg" alt="RSQ Wheel, in the game" width="825"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/tacticalrig_divider.png" alt=""></p>
@@ -338,8 +329,6 @@ A ring of cards that opens in the air in front of your hand, one card for each w
 [RSQ Tactical Rig - Main Page](TacticalRig/README.md)
 
 Six holsters (both hips, both sides of the chest, and one over each shoulder) can be assigned to hold the weapon you put there, and each hand holsters and draws for itself with its grip, or with Use. The belt carries a grenade spot, your keys on a ring and an ammo pouch, and there are spots for the saber, the whip and the flare when those mods are loaded. You wear a torso the holsters sit on, and a pocket of time-slowing cigarettes on the chest. RSQ DOES NOT CONDONE SMOKING.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/tacrig.png" alt="RSQ Tactical Rig, in the game" width="820"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -352,8 +341,6 @@ Six holsters (both hips, both sides of the chest, and one over each shoulder) ca
 
 A dynamic, contextual and player-triggered slowmo executed by keypress or a wrist-cross gesture. **Crisis Dive** throws you into a leap with the world at a tenth of its speed, or light a **timesmoke** from RSQ Tactical Rig's chest pocket and you get a user-set number of seconds at a quarter speed that only your death or going DOWN can end. While time is slowed, monsters' bullets become rounds you can see and step out of. The game also slows on its own at big moments, other mods ask for it by name, and Be Quick or Be Dead (Last Stand in the menu, DOWN in the code) turns a monster's killing hit into 1 HP and a few seconds to kill a marked target and get up. Dozens of on/off contextual options ensure you're in charge of the clock.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/slowmo.png" alt="RSQ SlowMo, in the game" width="823"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/guncards_divider.png" alt=""></p>
@@ -363,9 +350,7 @@ A dynamic, contextual and player-triggered slowmo executed by keypress or a wris
 
 [RSQ GunCards - Main Page](GunCards/README.md)
 
-A small card beside the wrist shows the rounds in the gun and the reserve. Check your watch and a full card lies on the back of that wrist: the gun's counts, grenades and kills, or your health, armour and keys when the hand is empty.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/cards.png" alt="RSQ GunCards, in the game" width="819"></p>
+A small card beside the wrist shows the rounds in the gun and the reserve. Check your watch and a full card lies on the back of that wrist: the gun's counts, grenades and kills, or your health, armor and keys when the hand is empty.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -380,8 +365,6 @@ A bullwhip you hold as a weapon in slot 1. Its thong is simulated: it hangs coil
 
 I ain't gonna lie. This mod kinda sucks. It isn't really a useful weapon, and has no uses as a tool. It IS a technical achievement for DoomVR modding - as IMO it's the coolest VR whip outside of Eye of the Temple. My plan is to adapt it for the Castlevania doom mod and maybe a few others if they have a whip. I've no fkin clue what to do with this, but it IS cool. The whip exists in the world while the handle is on the sprite-layer. REMA, my engine, handles this better but this is the best it can get in QZD. If you were to skip any of these mods, skip this. I hate to say it, because a whip and shield combo sounds cool. Or a whip and pistol to be a doom-marine-indiana-jones, but it isn't there.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/whip.png" alt="RSQ Whip, in the game" width="677"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/score_divider.png" alt=""></p>
@@ -392,8 +375,6 @@ I ain't gonna lie. This mod kinda sucks. It isn't really a useful weapon, and ha
 [RSQ Score - Main Page](Score/README.md)
 
 RSQ Score turns every kill into points and names how you made it. Every kill breaks into bonus rows under the score line in five families (Efficiency, Style, Daring, Melee, Counterplay), up to 3 x base a kill; hit one monster with the right moves in order, no more than 3 s apart, and a named combo pays on top. Fill the reward bar and you hold a Score life: a hit that would kill you is caught instead, holding you at 1 health, setting you to full and setting off a blast round you, and the gold life crate gives another. It judges head shots for every kind of monster, rolls critical shots that double a hit, keeps the gold bank RSQ Miniboss's Boss kiosk spends, and lists every row, its bonus and what it needs in its Glossary, on its own page and as the SCORE tab of How To Play (RSQ Controls).
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/SKORE.png" alt="RSQ Score, in the game" width="818"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -406,8 +387,6 @@ RSQ Score turns every kill into points and names how you made it. Every kill bre
 
 A lightsaber for your own hands: it cuts what your real swing passes it through, harder the faster, and a blade held in the way stops shots, bolts and claws. Hold a hand's fire to lock on to monsters and let go on a swing to throw the saber round them and back to your hand. A second saber lives in the off hand, the Force (Push, Pull, Grip, a Force jump) comes with the saber, and a training remote stings you for practice.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/sabers.png" alt="RSQ Saber, in the game" width="739"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/monsters_divider.png" alt=""></p>
@@ -419,7 +398,7 @@ A lightsaber for your own hands: it cuts what your real swing passes it through,
 
 [ColorfulHell](https://forum.zdoom.org/viewtopic.php?t=47980), Re-Built in Real-Time.
 
-Every monster stands on one ladder of thirteen colors, numbered by strength, from Common through Green, Blue, Purple, Cyan, Brown, Yellow, FireBlu, Gray, Red and Abyss to the two boss colors, Black and White. One setting, the Monster Tier, sets the colour the monsters stand at: every monster on the map moves to it, every new one spawns at it, and RSQ Miniboss raises it for a Boss won and lowers it for a Boss lost. Brutal Doom's and XMVE's monsters keep their bodies and get each colour's kit: more health, damage and speed, and a power of their own, from Green's acid and Cyan's ice to Red's rage and Abyss's phasing, drawn from painted frames in their colour. Colorful Hell's monsters, 17 families in 13 colours with Black and White bosses and 16 EX bosses, are where RSQ Miniboss's Bosses and thralls come from, and their railguns fire a beam you can step out of.
+Every monster stands on one ladder of thirteen colors, numbered by strength, from Common through Green, Blue, Purple, Cyan, Brown, Yellow, FireBlu, Gray, Red and Abyss to the two boss colors, Black and White. One setting, the Monster Tier, sets the color the monsters stand at: every monster on the map moves to it, every new one spawns at it, and RSQ Miniboss raises it for a Boss won and lowers it for a Boss lost. Brutal Doom's and XMVE's monsters keep their bodies and get each color's kit: more health, damage and speed, and a power of their own, from Green's acid and Cyan's ice to Red's rage and Abyss's phasing, drawn from painted frames in their color. Colorful Hell's monsters, 17 families in 13 colors with Black and White bosses and 16 EX bosses, are where RSQ Miniboss's Bosses and thralls come from, and their railguns fire a beam you can step out of.
 
 Optionally, [ALL of BD's and the XMVE monsters have been colored and added to the tier system](pk3/). Their separate downloads total nearly 700mb. Super worth it to take advantage of the full Doom Arcade experience, but this thing is bloated enough as it is.
 
@@ -436,8 +415,6 @@ It makes Gun Bonsai work with a weapon in each hand. It also draws Gun Bonsai's 
 
 NOTE: My long-term plan for GBOVR was to use it to gate mod-features behind upgrade paths. The inspiration I suppose was something akin to Vampire Survivors. For example, the Shieldsaw can lock on to up to five, but at first you'd have to level it to unlock the throw at all. I had gotten far into that before electing to strip the system completely because it felt very AI to me (which is hilarious given the credits of this pack). What this means is, the screenshots of various mods' options screens may say something akin to "Gated behind GBOVR". That isn't true. I've excised all custom level-ups and have kept the stock GBOVR experience, just expanded it to the offhand.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/gbovr.png" alt="RSQ GBOVR, in the game" width="846"></p>
-
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/lasersight_divider.png" alt=""></p>
@@ -448,8 +425,6 @@ NOTE: My long-term plan for GBOVR was to use it to gate mod-features behind upgr
 [RSQ Laser Sight - Main Page](LaserSight/README.md)
 
 A laser on the gun in each hand: a beam from the muzzle along the barrel, and a dot where it lands. It only draws: it changes no shot, no damage and no aim. It has no keys, no gestures and no button of its own. You hold a gun and point it.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/lasers.png" alt="RSQ Laser Sight, in the game" width="705"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -463,8 +438,6 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization (formerly RSQ Gore; renamed 2026-12-03) takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do, then rest, the oldest recycled past a cap; a death's whole spray is replayed in one call; and XMVE's head and leg hit targets become one sensor each in RSQ Score. The rest of Brutal Doom's effects (RSQ FX): bullet impacts, the flares, sparks and flames of map decorations (made only in sight), and a fight's flame trails, sparks, smoke and debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hit (Monster Rounds), and monster hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at 46-56. Every part is on by default and has its own switch.
 
 **Updating from RSQ Gore:** take `RSQ_Gore.pk3` out of your load order; `RSQ_Optimization.pk3` replaces it.
-
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/asssss.png" alt="RSQ Optimization, in the game" width="900"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -593,15 +566,15 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | RSQ_VisualRewards.pk3 | Health bars, damage numbers, kill bits, banners, toasts, words over monsters, reward words in the world and the arrival beams. |
 | RSQ_GunCards.pk3 | The small card beside each wrist, the watch card when you look at your wrist, and Weapon Condition (off by default). |
 | RSQ_Wheel.pk3 | A ring of weapon cards in front of your hand, with a data sheet; with RSQ Tactical Rig, the holster assignment. |
-| RSQ_GlowInTheDark.pk3 | Coloured light up every wall, liquids that breathe, lit switches, exits and locked doors, and DarkDoomZ's darkness built in. |
+| RSQ_GlowInTheDark.pk3 | Colored light up every wall, liquids that breathe, lit switches, exits and locked doors, and DarkDoomZ's darkness built in. |
 | RSQ_GunBonsaiVR.pk3 | Gun Bonsai for two hands: each hand's weapon earns its own XP, with its own gauge and screens. |
-| RSQ_Monsters.pk3 | The owner's RS Monsters, Quest edition: one thirteen-colour ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new colour before it changes. |
+| RSQ_Monsters.pk3 | The owner's RS Monsters, Quest edition: one thirteen-color ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new color before it changes. |
 | RSQ_Graveyard.pk3 | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
 | RSQ_Optimization.pk3 | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors (formerly RSQ_Gore.pk3: remove that one). On by default; load it after Brutal Doom 22 and XMVE. |
 | RSQ_PlayLog.pk3 | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
 
-**Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Colour>.pk3`**, twelve of them, one per colour: the painted colour art for
-Brutal Doom's and XMVE's monsters on the colour ladder, loaded after RSQ Monsters (RSQ Monsters' README).
+**Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
+Brutal Doom's and XMVE's monsters on the color ladder, loaded after RSQ Monsters (RSQ Monsters' README).
 
 ### The weapon sets
 
@@ -616,11 +589,10 @@ monsters and maps, and picks up the Series mods it knows when they are loaded. L
 
 <a name="status"></a><img src="design/readme_art/heads/front/status.gif" alt="Status" height="44">
 
-<p align="center"><img src="design/readme_art/cards/status_board.png" alt="Status board: each RSQ pk3 and both weapon sets with the date of its last commit and its size. Every pk3 was built from its code as it is now. WoS Reloaded 1.0.1 and GNRC Reloaded 0.9.3: rig suites passed 2026-12-05, " width="900"></p>
+<p align="center"><img src="design/readme_art/cards/status_board.png" alt="Status board: each RSQ pk3 and both weapon sets, WoS Reloaded 1.3 and GNRC Reloaded 1.0, with the date of its last commit and its size; green where no code in its folder changed after the build" width="900"></p>
 
-Read from git on 2026-12-07 by `design/readme_art/make_weaponset_art.py`: the date is each pk3's last commit, and green
-means no code in its folder changed after it. Every pk3 here was built from its code as it is now. The two weapon sets
-passed their rig suites on 2026-12-05 and have not been checked in a headset yet.
+Read from git on 2026-12-15 by `design/readme_art/make_weaponset_art.py`: the date is each pk3's last commit, and green
+means no code in its folder changed after it.
 
 <p align="center"><img src="design/readme_art/mods/front_divider.png" alt=""></p>
 
@@ -674,9 +646,9 @@ Each mod's own README has its full "Works with" list.
 <a name="its-all-connected"></a><img src="design/readme_art/h_connected.gif" alt="It's all connected" height="44">
 
 Every pk3 loads and plays alone. Load them together and they find each other by name and ask each other for things.
-One string for each mod that asks another mod's service, counted from the code: 117 strings between 20 mods.
+One string for each mod that asks another mod's service, counted from the code: 123 strings between 20 mods.
 
-<p align="center"><img src="design/readme_art/mod_web.gif" alt="A corkboard of the 20 mods as pinned photographs of monsters, joined by 117 red strings, one per mod that asks another's service; notes pick out the busiest: 15 mods ask Score, 14 ask Gun Bonsai VR, 12 ask Visual Rewards, 12 ask SlowMo, 10 ask the Boss, and Score asks 14" width="1000"></p>
+<p align="center"><img src="design/readme_art/mod_web.gif" alt="A corkboard of the 20 mods as pinned photographs of monsters, joined by 123 red strings, one per mod that asks another's service; the busiest: 15 mods ask Score, 13 ask Gun Bonsai VR, 12 each ask Visual Rewards, Glow In The Dark and SlowMo, 10 ask the Boss, and Score asks 14" width="1000"></p>
 
 *How to read it: a string from A to B means A's code names a service B declares and asks it for something (counted by
 `design/readme_art/mod_web_edges.py`). The options-menu code every mod shares is left out, and so is RSQ Monsters' own
@@ -689,8 +661,17 @@ counted, so there is more talking than this. Each mod's README says what each co
 
 Every series pk3 adds its page to one shared menu: **Options > Radiant Silvergun Options**. Options shows that row
 once, however many series pk3s you load, in any order. Inside, each loaded mod has one row; a mod you did not load adds
-no row. With RSQ_Controls.pk3 loaded, the first two rows are its own: How To Play, and Controls (RSQoopaControls / My Own). Each mod's front page holds its settings, with the rarely needed ones on one Test and Debug page, and a Reset
-All at the foot. Each mod's README lists every option with its default.
+no row. With RSQ_Controls.pk3 loaded, the first rows are its own: Go to Tutorial, How To Play, and Controls
+(RSQoopaControls / My Own). Each mod's front page holds the settings a player changes, with the rarely needed ones on
+one Test and Debug page, and a Reset All at the foot. Each mod's README lists every option with its default.
+
+<table>
+<tr>
+<td align="center" width="38%"><img src="design/readme_art/screens/rs_options.png" alt="Radiant Silvergun Options in the game: Go to Tutorial, How To Play, Controls, then a row for every series mod loaded" width="340"></td>
+<td align="center" width="62%"><img src="design/readme_art/screens/options_tooltip.png" alt="RSQ Saber's page in the game with Main Color highlighted: a panel beside the list in the mod's color says what the row does, Blade and returned fire color, and its default, Purple, with Changed in gold" width="560"></td>
+</tr>
+</table>
+<p align="center"><sub>Every front page has a panel beside the list: what the highlighted row does and its default, in the mod's own color.</sub></p>
 
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 

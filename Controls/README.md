@@ -43,7 +43,13 @@ the CONTROLS tab.
 ## Options
 
 <!-- GEN:options -->
-This mod has no options page.
+Options > Radiant Silvergun Options > Play The Tutorial?
+
+| Option | Default | What it does |
+|---|---|---|
+| **Go to Tutorial.** | | |
+| Yes: play the tutorial |  |  |
+| No: not now |  |  |
 <!-- /GEN:options -->
 
 Its two rows sit first in Options > Radiant Silvergun Options, put there by the How To Play row itself:

@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| **Download** | [GNRC_Reloaded_0.9.3.pk3](../../pk3/GNRC_Reloaded_0.9.3.pk3) (33 MB) |
+| **Download** | [GNRC_Reloaded_1.0.pk3](../../pk3/GNRC_Reloaded_1.0.pk3) (33 MB) |
 | **Plays on** | QuestZDoom 17.3, on Doom II, Doom or Freedoom. No engine changes, no ACS. |
 | **Needs** | Nothing else. The [RSQ UBQ Series](../../README.md) mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)). |
 | **What it is** | Led's Generic Weapon Mod, rebuilt in ZScript for VR on QuestZDoom. |
@@ -27,7 +27,7 @@
 <a name="install"></a><img src="../../design/readme_art/heads/gnrc_reloaded/install.gif" alt="Install" height="44">
 
 ```
-doom2.wad  ->  your monster mod (optional)  ->  GNRC_Reloaded_0.9.3.pk3  ->  HUDs, effects, RSQ series pk3s
+doom2.wad  ->  your monster mod (optional)  ->  GNRC_Reloaded_1.0.pk3  ->  HUDs, effects, RSQ series pk3s
 ```
 
 - **Load only one weapon mod.** Not with Brutal Doom, not with WoS Reloaded.
@@ -215,9 +215,7 @@ All optional. Each is found by name at run time; without it nothing happens and 
 
 <a name="status"></a><img src="../../design/readme_art/heads/gnrc_reloaded/status.gif" alt="Status" height="44">
 
-Version 0.9.3, built 2026-12-05. `tools/suite.py` and `tools/suite09.py` passed on the QuestZDoom 17.3 Linux rig
-(`HANDOFF.md`). **Rig only.** Sounds were checked in the engine's sound log, not heard. Open
-items are in [`../NEXT.md`](../NEXT.md).
+Version 1.0: `pk3/GNRC_Reloaded_1.0.pk3`, committed 2026-12-14. Open items are in [`../NEXT.md`](../NEXT.md).
 
 Build it yourself: `python3 tools/gen_gnrc.py`, `python3 tools/build.py`, `python3 tools/compile_check.py out/tree`,
 `python3 tools/suite.py`, then `python3 tools/build.py --pk3`. The build refuses a pk3 without a passing suite.

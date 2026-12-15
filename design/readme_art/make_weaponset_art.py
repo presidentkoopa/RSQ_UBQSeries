@@ -115,7 +115,7 @@ SERIES = [
                       ('wheel', 'Wheel', 'A ring of weapon cards'),
                       ('glowinthedark', 'Glow In The Dark', 'Glowing walls, darker maps'),
                       ('gunbonsaioffhandvr', 'Gun Bonsai VR', 'Gun Bonsai for two hands *'),
-                      ('monsters', 'Monsters', 'One 13-colour monster ladder'),
+                      ('monsters', 'Monsters', 'One 13-color monster ladder'),
                       ('graveyard', 'Graveyard', 'Gravestones where you died'),
                       ('gore', 'Optimization', "BD22's gore, far cheaper"),
                       ('playlog', 'PlayLog', 'A play recorder for tuning')]),
@@ -128,8 +128,8 @@ def gun_icon(setdir, cls, spr, frm, w=96, h=60, flip=1):
 
 WEAPONS = [  # (picture, name, line)
     (lambda: gun_icon('WoS_Reloaded', 'RSQWS_MachineRifle', 'RIFG', 'A'), 'BD22 VR Reloaded', "BD22's guns in VR; own repo"),
-    (lambda: Image.open(os.path.join(HERE, 'mods', 'wos_reloaded_icon.png')).convert('RGBA'), 'WoS Reloaded 1.0.1', 'Weapons of Saturn for VR'),
-    (lambda: Image.open(os.path.join(HERE, 'mods', 'gnrc_reloaded_icon.png')).convert('RGBA'), 'GNRC Reloaded 0.9.3', "Led's Generic Weapons, for VR"),
+    (lambda: Image.open(os.path.join(HERE, 'mods', 'wos_reloaded_icon.png')).convert('RGBA'), 'WoS Reloaded 1.3', 'Weapons of Saturn for VR'),
+    (lambda: Image.open(os.path.join(HERE, 'mods', 'gnrc_reloaded_icon.png')).convert('RGBA'), 'GNRC Reloaded 1.0', "Led's Generic Weapons, for VR"),
     (lambda: gun_icon('WoS_Reloaded', 'RSQWS_1911', 'PIST', 'E'), 'Brutal Wolf VR', 'Test build; needs Brutal Wolf II'),
 ]
 
@@ -189,11 +189,10 @@ def status_board():
         f = 'pk3/RSQ_%s.pk3' % name; pt, pd = last(f); st, _ = last(folder, True)
         size = int(git('cat-file', '-s', '%s:%s' % (REV, f)) or 0)
         rows.append((key, 'RSQ_' + name, pd, size, st <= pt, 'up to date with its code' if st <= pt else 'code changed after this build'))
-    for setdir, ver, key, note in (('WoS_Reloaded', '1.0.1', 'wos_reloaded', 'rig suites passed 12-05; '),
-                                   ('GNRC_Reloaded', '0.9.3', 'gnrc_reloaded', 'rig suites passed 12-05; ')):
-        f = 'weaponsets/%s/%s_%s.pk3' % (setdir, setdir, ver); pt, pd = last(f); st, _ = last('weaponsets/' + setdir, True)
+    for setdir, ver, key in (('WoS_Reloaded', '1.3', 'wos_reloaded'), ('GNRC_Reloaded', '1.0', 'gnrc_reloaded')):
+        f = 'pk3/%s_%s.pk3' % (setdir, ver); pt, pd = last(f); st, _ = last('weaponsets/' + setdir, True)
         size = int(git('cat-file', '-s', '%s:%s' % (REV, f)) or 0)
-        rows.append((key, '%s %s' % (setdir, ver), pd, size, st <= pt, note))
+        rows.append((key, '%s %s' % (setdir, ver), pd, size, st <= pt, 'up to date with its code' if st <= pt else 'code changed after this build'))
     COLS, RW, RH, G, MG = 2, 520, 50, 6, 22
     n = (len(rows) + COLS - 1) // COLS          # no title: the page's own STATUS heading stands over it
     W = 2 * MG + COLS * RW + (COLS - 1) * 14; top = MG
@@ -215,8 +214,8 @@ def status_board():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    print('wos', armoury('WoS_Reloaded', WOS, 5, 'WEAPONS OF SATURN VR 1.0.1', 'purple', 'wos_armoury.png'))
-    print('gnrc', armoury('GNRC_Reloaded', GNRC, 4, 'GNRC RELOADED VR 0.9.3', 'gold', 'gnrc_armoury.png'))
+    print('wos', armoury('WoS_Reloaded', WOS, 5, 'WEAPONS OF SATURN VR 1.3', 'purple', 'wos_armoury.png'))
+    print('gnrc', armoury('GNRC_Reloaded', GNRC, 4, 'GNRC RELOADED VR 1.0', 'gold', 'gnrc_armoury.png'))
     print('map', series_map())
     size, rows = status_board(); print('status', size)
     for r in rows: print('  ', r[1:])
