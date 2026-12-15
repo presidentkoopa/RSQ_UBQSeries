@@ -162,7 +162,6 @@ class RSQML_TwoHand : StaticEventHandler
 	override void WorldTick()
 	{
 		NadeTick();
-		DiveTick();
 		if (level.maptime % ASK_EVERY) return;
 		let own = RSQML_GCopy.Get();
 		if (!own) return;
@@ -268,70 +267,43 @@ class RSQML_TwoHand : StaticEventHandler
 		// within 120 ms of each other, and mps is the SLOWER hand's: both must pass this row's speed
 		double need = RSQML.Num("GroundPound.speed", lv, 0, 3.0);
 		if (mps < need) { if (dbg) Console.Printf("RSQML ground pound: both hands down at %.2f m/s, needs %.1f", mps, need); return; }
-		// FROM HIGH (owner 2026-12-15 15:32, in place of RSQ Grapple's air spike: "change it to be a extra strong ground
-		// pound because that actually works. let's double the radius and effects when coming down from high"): the same
-		// swing made HIGH_UNITS or more above the floor under you drives you straight down, and the pound lands when you
-		// do, at twice the reach, twice the damage and twice the show (DiveTick)
+		// IN THE AIR (owner 2026-12-15 15:32: "change it to be a extra strong ground pound ... double the radius and effects
+		// when coming down from high"; 16:21: "I SAID GROUND POUND WHILE IN AIR"; 16:22: "GROUND POUND STRAIGHT DOWN ...
+		// WHO SAID DIVE"): a pound made off the floor lands at once on the floor straight under you, at twice the reach,
+		// twice the damage and twice the show. You are not moved (the dive of 15:32 to 16:22 is gone).
 		int pn = pmo.PlayerNumber();
 		double up = pmo.pos.z - pmo.floorz;
-		if (up >= HIGH_UNITS)
+		if (up >= HIGH_UNITS && !pmo.player.onground)
 		{
-			diveUntil[pn] = level.maptime + DIVE_TICS;
-			diveMps[pn] = mps;
-			pmo.vel.z = min(pmo.vel.z, -DIVE_VZ);
-			pmo.A_StartSound("rsqml/fx/thud", CHAN_AUTO, CHANF_OVERLAP, 0.5, ATTN_NORM, 1.6);
-			if (dbg) Console.Printf("RSQML ground pound FROM HIGH: %.0f units up at %.2f m/s, diving", up, mps);
+			highTic[pn] = level.maptime;
+			Strike(pmo, g, lv, mps, 2.0);
 			return;
 		}
 		Strike(pmo, g, lv, mps, 1.0);
 	}
 
-	const HIGH_UNITS = 48.0;     // this far above the floor under you (1.5 m) the pound is a dive
-	const DIVE_VZ = 24.0;        // the dive, map units a tic downward
-	const DIVE_TICS = 140;       // a dive that has not landed by then is forgotten
-	int diveUntil[MAXPLAYERS];
-	double diveMps[MAXPLAYERS];
-	int highTic[MAXPLAYERS];     // the tic of your last pound from high, 0 never (service.zs "pound.high")
-
-	void DiveTick()
-	{
-		for (int pn = 0; pn < MAXPLAYERS; pn++)
-		{
-			if (diveUntil[pn] <= 0) continue;
-			if (!playeringame[pn] || !players[pn].mo || players[pn].mo.health <= 0 || level.maptime > diveUntil[pn]) { diveUntil[pn] = 0; continue; }
-			let pmo = players[pn].mo;
-			if (pmo.pos.z > pmo.floorz + 1.0 && !pmo.player.onground)
-			{
-				pmo.vel.z = min(pmo.vel.z, -DIVE_VZ);
-				continue;
-			}
-			diveUntil[pn] = 0;
-			Weapon g;
-			int lv;
-			[g, lv] = Best(pmo, "GroundPound", "rsqml_groundpound");
-			if (lv <= 0 || !BothFists(pmo)) continue;
-			highTic[pn] = level.maptime;
-			Strike(pmo, g, lv, diveMps[pn], 2.0);
-		}
-	}
+	const HIGH_UNITS = 8.0;      // this far above the floor under you, and not standing on anything: in the air
+	int highTic[MAXPLAYERS];     // the tic of your last pound in the air, 0 never (service.zs "pound.high")
 
 	// the pound itself, where you stand. k: 1 the plain pound, 2 from high (reach, damage and the show all times k)
 	void Strike(PlayerPawn pmo, Weapon g, int lv, double mps, double k)
 	{
 		bool dbg = RSQML.Debug() > 0;
+		// where it lands: your feet, or from the air the floor straight under you
+		Vector3 at = (pmo.pos.xy, k > 1.0 ? pmo.floorz : pmo.pos.z);
 		double r = RSQML.Num("GroundPound.radius", lv, 0, 2.5) * RSQML.UnitsPerMetre() * k;
 		int dmg = int(RSQML.Num("GroundPound.damage", lv, 0, 30) * k);
 		let gb = RSQML.GB();
 		bool kd = RSQML.GBLevel(g, "Knockdown") > 0;
 		bool bounce = RSQML.SVI("rsqml_pound_bounce", 1) != 0;
-		Actor inf = RSQML.Blow(pmo, g, pmo.pos);
+		Actor inf = RSQML.Blow(pmo, g, at);
 		int n = 0;
 		let it = BlockThingsIterator.Create(pmo, r);
 		while (it.Next())
 		{
 			let o = it.thing;
 			if (!RSQML.IsFoe(pmo, o) || pmo.Distance2D(o) > r + o.radius) continue;
-			if (o.pos.z > pmo.pos.z + POUND_HEIGHT || o.pos.z + o.height < pmo.pos.z - POUND_HEIGHT) continue;
+			if (o.pos.z > pmo.pos.z + POUND_HEIGHT || o.pos.z + o.height < at.z - POUND_HEIGHT) continue;   // from the floor it lands on up to you
 			n++;
 			RSQML.Touch("pound", pmo, o);
 			o.DamageMobj(inf, pmo, dmg, 'Melee', DMG_THRUSTLESS);
@@ -348,23 +320,23 @@ class RSQML_TwoHand : StaticEventHandler
 			if (!(kd && gb && !o.bBoss && gb.GetInt("knockdown", "", 2, 0, o) == 1)) RSQML.Stagger(o, POUND_STAGGER);
 		}
 		pmo.A_StartSound("rsqml/fx/thud", CHAN_AUTO, CHANF_OVERLAP, 1.0);
-		RSQML_Burst.At("RSQML_Burst5", pmo.pos + (0, 0, 4), 1.5 * k, RSQML_Burst.ByLevel(lv, 3));
-		RSQML_Spark.Dust(pmo.pos + (0, 0, 4), 1.5 * k);   // the dust cloud (sparks.zs)
+		RSQML_Burst.At("RSQML_Burst5", at + (0, 0, 4), 1.5 * k, RSQML_Burst.ByLevel(lv, 3));
+		RSQML_Spark.Dust(at + (0, 0, 4), 1.5 * k);   // the dust cloud (sparks.zs)
 		if (k > 1.0)
 		{
 			// from high: a second, deeper thud, the white burst over the first, and the shock ring flat on the floor
 			pmo.A_StartSound("rsqml/fx/thud", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM, 0.7);
-			RSQML_Burst.At("RSQML_BurstE", pmo.pos + (0, 0, 8), 1.5 * k, 0);
-			RSQML_Ring.At(pmo.pos + (0, 0, 2), true, r, 0.85, 1);
-			RSQML_Ring.At(pmo.pos + (0, 0, 2), true, r * 0.6, 0.7, 2);
+			RSQML_Burst.At("RSQML_BurstE", at + (0, 0, 8), 1.5 * k, 0);
+			RSQML_Ring.At(at + (0, 0, 2), true, r, 0.85, 1);
+			RSQML_Ring.At(at + (0, 0, 2), true, r * 0.6, 0.7, 2);
 		}
-		RSQML_PixelWave.At(pmo.pos, r);   // THE SHOCKWAVE (owner 11-10): the rainbow pixel ring along the floor out to the reach (sparks.zs)
-		if (RSQML.SVI("rsqml_pound_fx", 1) > 0) RSQML_Pound.Fire(pmo, (pmo.pos.xy, pmo.floorz), r, lv);   // the cracks, rocks, dust wall and the rest (pound.zs)
+		RSQML_PixelWave.At(at, r);   // THE SHOCKWAVE (owner 11-10): the rainbow pixel ring along the floor out to the reach (sparks.zs)
+		if (RSQML.SVI("rsqml_pound_fx", 1) > 0) RSQML_Pound.Fire(pmo, (at.xy, pmo.floorz), r, lv);   // the cracks, rocks, dust wall and the rest (pound.zs)
 		int q = k > 1.0 ? 2 : 1;
 		pmo.A_QuakeEx(q, q, 2 * q, 8 * q, 0, r, "", QF_SCALEDOWN);
 		RSQ_Buzz.Start(pmo, 0, 1.0, 10 * q);
 		RSQ_Buzz.Start(pmo, 1, 1.0, 10 * q);
-		if (dbg) Console.Printf("RSQML ground pound%s: level %d at %.2f m/s, %.0f units round, %d each, %d hit%s", k > 1.0 ? " FROM HIGH" : "", lv, mps, r, dmg, n, kd ? " (knockdown)" : "");
+		if (dbg) Console.Printf("RSQML ground pound%s: level %d at %.2f m/s, %.0f units round, %d each, %d hit%s", k > 1.0 ? " IN THE AIR" : "", lv, mps, r, dmg, n, kd ? " (knockdown)" : "");
 	}
 
 	void ClearOut(PlayerPawn pmo, double mps)

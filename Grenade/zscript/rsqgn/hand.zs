@@ -1103,10 +1103,13 @@ class RSQGN_Handler : EventHandler
 	// (RSQGN_Throw.Assist). Until then: the hand x 3 along 70% the arm and 30% where the hand points, laid down to 40
 	// degrees, a 12-degree heading-only cone, over a reading that averaged the stroke a tic before the release.
 	const NADE_KG = 0.4;
+	const NADE_GAIN = 2.0;
 	static Vector3 LaunchVel(PlayerPawn pmo, int h, double ms, Vector3 v, Vector3 at)
 	{
 		Vector3 line = RSQGN_Throw.Line(pmo, h, v);
-		double lm = RSQGN_Throw.BallMps(pmo, ms, NADE_KG, RSQGN_Throw.FALL_GRAVITY);
+		// TWICE AS HARD (owner 2026-12-15 16:23: "why is grenade throw weak as shit, i said baseball not waterballoon"): the
+		// ball rule's speed x NADE_GAIN, still under 40 m/s
+		double lm = min(40.0, RSQGN_Throw.BallMps(pmo, ms, NADE_KG, RSQGN_Throw.FALL_GRAVITY) * NADE_GAIN);
 		Vector3 tv = RSQGN_Throw.LaunchVel(pmo, line, lm, true, RSQGN_Throw.BALL_MAX_UP);
 		return RSQGN_Throw.Assist(pmo, tv, at, RSQGN_Throw.FALL_GRAVITY);
 	}

@@ -47,5 +47,5 @@ nosave bool   rsqff_fl_bits     = false;  // Bones Drop Battery Bits (owner 11-0
 user   float  rsqff_fl_clip_f   = 0.10;   // m: the flashlight clip, forward of the chest line (body frame); with RSQ Tactical Rig on, the rig places the clip behind its flare holster and these three are not used (owner 11-11)
 user   float  rsqff_fl_clip_l   = 0.17;   // m: ...toward your OFF hand's side (the flare pocket's mirror)
 user   float  rsqff_fl_clip_u   = -0.22;  // m: ...under the eyes
-user   float  rsqff_fl_clip_r   = 0.08;   // m: how near the off hand must be to take or put back (0.12 until 11-11: the 12 cm light's half-length plus 2 cm now; cfgver 4)
+user   float  rsqff_fl_clip_r   = 0.14;   // m: how near the off hand must be to take or put back (0.12 until 11-11: the 12 cm light's half-length plus 2 cm now; cfgver 4)
 user   int    rsqff_cfgver      = 0;      // settings version this machine has been moved to (internal; handler.zs Migrate)

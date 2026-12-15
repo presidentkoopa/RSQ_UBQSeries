@@ -85,7 +85,7 @@ class RSQGR_Core : EventHandler
 	const SNAP_KEEP = 8.0;         // ... and your momentum's direction is given back, at most this fast (KICK_OUT's speed)
 	// THE AIR SPIKE IS OFF (owner 2026-12-15 15:32: "air spike doesn't work ... just change it to be a extra strong
 	// ground pound because that actually works. let's double the radius and effects when coming down from high"): the
-	// same swing, both hands down hard in the air, is RSQ Melee's Ground Pound from high now (Melee twohand.zs DiveTick).
+	// same swing, both hands down hard in the air, is RSQ Melee's Ground Pound in the air now (Melee twohand.zs Pound).
 	// The spike's code below is not called while this is 0.
 	const SPIKE_ON = 0;
 	const SPIKE_MPS = 3.0;         // both hands down at least this fast

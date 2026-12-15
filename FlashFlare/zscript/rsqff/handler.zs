@@ -695,7 +695,7 @@ class RSQFF_Handler : EventHandler
 	//     STANDARD THROW, 2026-12-07: Throw Speed, Throw Strength and Arc are the series' one rule now).
 	//   6 (owner 2026-12-15: "our flashlight just needs to be an optimized as hell ... if that means we lose the cool cone
 	//     then so be it"): Show Cone on -> off (rsqff_fl_cone; on was the old default). The beam is one small light now.
-	const CFG_VERSION = 6;
+	const CFG_VERSION = 7;
 	private transient bool migrated;
 	private void Migrate()
 	{
@@ -726,6 +726,13 @@ class RSQFF_Handler : EventHandler
 		{
 			let sc = RSQFF_CvKeep.Find("rsqff_fl_cone");
 			if (sc && sc.GetBool()) sc.SetBool(false);
+		}
+		// settings version 7 (2026-12-15 16:23, owner: "why is it so hard to grab a flare or flashlight"): the clip's
+		// reach is 0.14 m (was 0.08); a saved reach under that grows to it
+		if (ver.GetInt() < 7)
+		{
+			let cr = RSQFF_CvKeep.Find("rsqff_fl_clip_r");
+			if (cr && cr.GetFloat() < 0.14) cr.SetFloat(0.14);
 		}
 		ver.SetInt(CFG_VERSION);
 	}

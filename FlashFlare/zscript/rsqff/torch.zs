@@ -873,7 +873,7 @@ class RSQFF_Torches : EventHandler
 		bool dbg = Debug(p);
 		Vector3 cp = Clip(pmo, BodyYaw(pmo));
 		double d = RSQFF_Geo.Metres(pmo, RSQFF_Geo.Pos(pmo, 1) - cp);
-		double reach = clamp(LNum("rsqff_fl_clip_r", 0.08), 0.04, 0.4);
+		double reach = clamp(LNum("rsqff_fl_clip_r", 0.14), 0.04, 0.4);
 		bool rig = RigHasHand(pmo);
 		bool atClip = d <= reach && !rig;
 		if (phase[n] == T_NONE)

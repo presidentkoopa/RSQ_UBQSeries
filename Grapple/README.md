@@ -17,7 +17,7 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 | Get thrown by a wall or floor bite into any other ledge's lip along the way | The same snap onto it | |
 | Reach a lip with no room to stand on top (the ceiling is too low, or something stands there) | No snap: you are left to the throw | |
 | Hook a live monster | You fly straight to it. Arriving is a kick: 30 damage, it is knocked back and stunned, and you are thrown off it, away and about 1.5 m up | |
-| Swing both hands down hard together while you are in the air | Nothing from the Grapple: the air spike is switched off (2026-12-15). With RSQ Melee and a fist in both hands the same swing is its Ground Pound from high: you dive, and it lands at twice its reach, damage and effects | RSQ Melee |
+| Swing both hands down hard together while you are in the air | Nothing from the Grapple: the air spike is switched off (2026-12-15). With RSQ Melee and a fist in both hands the same swing is its Ground Pound in the air: it lands straight under you at twice its reach, damage and effects | RSQ Melee |
 | Swing both hands down while you stand on the ground | Nothing | |
 | Aim at the sky, or at nothing within reach | The claw comes back empty | |
 | Press Fire Hook again while a claw is still flying | That claw is cancelled and a new one flies: one claw at a time | |

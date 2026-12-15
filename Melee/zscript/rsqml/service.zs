@@ -106,8 +106,8 @@ class RSQML_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "loaded") return 1;
-		// "pound.high"  objectArg a player's pawn -> the tic (level.maptime) of that player's last Ground Pound from high
-		//               (twohand.zs DiveTick), -1 never
+		// "pound.high"  objectArg a player's pawn -> the tic (level.maptime) of that player's last Ground Pound made in the air
+		//               (twohand.zs Pound), -1 never
 		if (request == "pound.high")
 		{
 			let pw = PlayerPawn(objectArg);

@@ -781,7 +781,7 @@ class RSQCT_Classes : EventHandler
 			let ml = Svc("RSQML_Service");
 			if (!ml) Step(R_FLOOR, 2);
 			else if (floorFrom > 0 && ml.GetInt("pound.high", "", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 2, "POUND!");
-			if ((stepsDone[R_FLOOR] & 3) == 3 && !(stepsDone[R_FLOOR] & 4) && said[R_FLOOR] != "IN THE AIR: BOTH FISTS DOWN HARD") Say(R_FLOOR, "IN THE AIR: BOTH FISTS DOWN HARD");
+			if ((stepsDone[R_FLOOR] & 3) == 3 && !(stepsDone[R_FLOOR] & 4) && said[R_FLOOR] != "GROUND POUND WHILE IN THE AIR") Say(R_FLOOR, "GROUND POUND WHILE IN THE AIR");
 			if ((stepsDone[R_FLOOR] & 7) == 7 && !(stepsDone[R_FLOOR] & 16) && said[R_FLOOR] != "NOW HOOK THE WALL OVER THE LEDGE") Say(R_FLOOR, "NOW HOOK THE WALL OVER THE LEDGE");
 		}
 		else if (cur == R_FORCE) SaberBack(mo);
