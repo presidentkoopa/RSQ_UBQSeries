@@ -324,16 +324,26 @@ OptionMenu "RSQGD_Test"
 // ---- RSQ GITD Neon, merged in (2026-12-15) ----
 OptionMenu "RSQNE_Options"
 {
-	Class "RSQNE_LiveMenu"   // live: each row shows its change behind the page (2026-12-15, handler.zs UiTick)
+	Class "RSQNE_LiveMenu"   // live: each row shows its change behind the page (2026-12-15, handler.zs UiTick); the tooltip panel too
 	Title "RSQ GLOW IN THE DARK: NEON"
-	Option "Neon Walls", "rsqne_neon", "OnOff"             // tip: a neon line in the glow's own colour where walls meet floor and ceiling, breathing with the profile
-	Option "Living Liquids", "rsqne_liquids", "OnOff"      // tip: liquids and computer screens glow, breathe and ripple
-	Option "Liquid Variety", "rsqne_variety", "OnOff"      // tip: every pool takes one of 13 looks a map: green, blue, purple, ice, amber, gold, fire-blue, quicksilver, blood, abyss, ember black, ghost white, molten
-	Option "Explosions", "rsqne_blast", "OnOff"            // tip: a blast heats its room through Doom's fire (white, yellow, orange, red) and ripples out
-	Option "DOWN Pain Red", "rsqne_down", "OnOff"          // tip: the map drains to Doom's pain red while you are DOWN; a revive sweeps it white to gold
-	Option "Splash Flares", "rsqne_splash", "OnOff"        // tip: a death in a liquid flares the pool
-	Option "Muzzle Pulse", "rsqne_muzzle", "OnOff"         // tip: every shot flashes your room's neon
-	Option "Boss Heartbeat", "rsqne_boss", "OnOff"         // tip: while a miniboss lives the neon beats red
-	Option "Monsters Take the Glow", "rsqne_roomglow", "OnOff"   // tip: monsters and items pick up the room's floor glow; RSQ Monsters' tier monsters get a glow band from the feet
-	Option "Showcase", "rsqne_showcase", "OnOff"           // tip: plays a blast, the heartbeat, muzzle flashes and DOWN round you every 9 seconds
+	// tip: A neon line in the glow's own color where walls meet the floor and ceiling. It breathes with the profile.
+	Option "Neon Walls", "rsqne_neon", "OnOff"
+	// tip: Liquids and computer screens glow, breathe and ripple.
+	Option "Living Liquids", "rsqne_liquids", "OnOff"
+	// tip: Each pool takes one of 13 looks a map: green, blue, purple, ice, amber, gold, fire-blue, quicksilver, blood, abyss, ember black, ghost white, molten.
+	Option "Liquid Variety", "rsqne_variety", "OnOff"
+	// tip: A blast heats its room through Doom's fire colors, white to red, and ripples out into the next rooms.
+	Option "Explosions", "rsqne_blast", "OnOff"
+	// tip: With RSQ SlowMo: the map drains to Doom's pain red while you are DOWN. A revive sweeps it white to gold.
+	Option "DOWN Pain Red", "rsqne_down", "OnOff"
+	// tip: A death in a liquid flares the pool.
+	Option "Splash Flares", "rsqne_splash", "OnOff"
+	// tip: Every shot flashes your room's neon.
+	Option "Muzzle Pulse", "rsqne_muzzle", "OnOff"
+	// tip: With RSQ Miniboss: while a miniboss lives, the neon beats red.
+	Option "Boss Heartbeat", "rsqne_boss", "OnOff"
+	// tip: Monsters and items pick up the room's floor glow. RSQ Monsters' tier monsters get a glow band from the feet.
+	Option "Monsters Take the Glow", "rsqne_roomglow", "OnOff"
+	// tip: Plays a blast, the heartbeat, muzzle flashes and DOWN around you every 9 seconds, to see them all.
+	Option "Showcase", "rsqne_showcase", "OnOff"
 }

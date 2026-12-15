@@ -512,6 +512,6 @@ class OptionMenuItemRSQNEResetAll : OptionMenuItemSafeCommand
 }
 
 // LIVE MENU (owner 2026-12-15): the class of the RSQ GITD Neon page; RSQNE_Handler.UiTick looks for it.
-class RSQNE_LiveMenu : OptionMenu
+class RSQNE_LiveMenu : RSQGD_TipMenu   // the tooltip panel too (owner 2026-12-15 11:45)
 {
 }

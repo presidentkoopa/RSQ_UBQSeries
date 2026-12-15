@@ -123,16 +123,37 @@ def build(folder, mt):
         out.append('RSTIP_%s__ICON = "graphics/rstip/%s.png";' % (front, front))
     missing = []
     root = rows[0][3] if rows else folder
-    for k, a, tip, _ in rows:
-        if not mt.is_row(k): continue
-        if not tip: missing.append(a[0] if a else k); continue
-        kk = key(front, a[0])
-        out.append('%s = "%s";' % (kk, esc(tip)))
-        d = default_of(k, a, defs, ovals)
-        if d:
-            out.append('%s_D = "%s";' % (kk, esc(d[0])))
-            out.append('%s_V = "%s";' % (kk, d[1]))
+    def emit(page, prow):
+        for k, a, tip, _ in prow:
+            if not mt.is_row(k): continue
+            if not tip: missing.append(a[0] if a else k); continue
+            kk = key(page, a[0])
+            out.append('%s = "%s";' % (kk, esc(tip)))
+            d = default_of(k, a, defs, ovals)
+            if d:
+                out.append('%s_D = "%s";' % (kk, esc(d[0])))
+                out.append('%s_V = "%s";' % (kk, d[1]))
+    emit(front, rows)
+    # (2026-12-15, owner: "GITD Neon submenu might need tooltips") any other page of this mod whose Class is a tooltip
+    # panel (<P>_TipMenu, or a class named ..LiveMenu built on one) gets its rows too, in the front page's look
+    for page in extra_pages(md, front):
+        out.append('')
+        out.append('RSTIP_%s__ACCENT = "%s";' % (page, accent))
+        if icon_src and os.path.exists(icon_src):
+            out.append('RSTIP_%s__ICON = "graphics/rstip/%s.png";' % (page, front))
+        emit(page, raw_rows(md, page, mt.ITEM, mt.args_of))
     return root, front, '\n'.join(out) + '\n', icon_src, missing
+
+def extra_pages(paths, front):
+    """pages other than the front page whose Class is a tooltip panel (..TipMenu or ..LiveMenu), in file order"""
+    found = []
+    for p in paths:
+        t = open(p, encoding='utf-8', errors='replace').read()
+        for m in re.finditer(r'OptionMenu\s+"?(\w+)"?\s*(?:protected)?\s*\{\s*Class\s+"?(\w+)"?', t):
+            page, cls = m.group(1), m.group(2)
+            if page != front and (cls.endswith('_TipMenu') or cls.endswith('_LiveMenu')) and page not in found:
+                found.append(page)
+    return found
 
 def icon_image(src):
     im = Image.open(src).convert('RGBA')

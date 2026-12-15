@@ -170,6 +170,25 @@ OptionValue "RSQMN_TierNames"
 }
 
 // Page 1: Radiant Silvergun Options > RSQ Monsters
+OptionValue "RSQMN_LineupMon"
+{
+	0, "Zombieman"
+	1, "Shotgunner"
+	2, "Chaingunner"
+	3, "Imp"
+	4, "Pinky"
+	5, "Cacodemon"
+	6, "Lost Soul"
+	7, "Pain Elemental"
+	8, "Hell Knight"
+	9, "Baron of Hell"
+	10, "Revenant"
+	11, "Mancubus"
+	12, "Arachnotron"
+	13, "Cyberdemon"
+	14, "Spider Mastermind"
+}
+
 OptionMenu "RSQMN_Options"
 {
 	Class "RSQMN_TipMenu"
@@ -251,6 +270,21 @@ OptionMenu "RSQMN_Test"
 	Option "Tier Looks", "rsqlt_on", "OnOff"
 	// tip: The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.
 	Option "Material Shaders", "gl_customshader", "OnOff"
+	StaticText " "
+	StaticText "Tier Looks Lineup", 1
+	// the row for screenshots (zscript/rsqlt/lineup.zs, owner 2026-12-15 11:42)
+	// tip: Which monster the lineup shows. Brutal Doom and XMVE replace it as they do on a map.
+	Option "Lineup Monster", "rsqlt_lineup_mon", "RSQMN_LineupMon"
+	// tip: That monster in all 13 colors in a row in front of you, standing still. Stand on open floor.
+	Command "Spawn Lineup", "netevent rsqlt_lineup"
+	// tip: A light shot into each one's chest: the hit burst, then its ring.
+	Command "Hit Them", "netevent rsqlt_lineup_hit"
+	// tip: Each one steps down a color and back up: the tier-up wipe.
+	Command "Tier-up Wipe", "netevent rsqlt_lineup_wipe"
+	// tip: Each one to 40% health: Red rages, Gray cracks.
+	Command "Hurt Them", "netevent rsqlt_lineup_hurt"
+	// tip: Removes the lineup.
+	Command "Remove Lineup", "netevent rsqlt_lineup_clear"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// tip: Monsters are drawn from painted art in their tier color where it exists; off uses the tint only.
 	Option "Painted Color Art", "rsq_mon_art", "OnOff"

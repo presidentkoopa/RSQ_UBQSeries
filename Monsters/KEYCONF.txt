@@ -1,0 +1,6 @@
+// RSQ Monsters: console words for the Tier Looks lineup (zscript/rsqlt/lineup.zs). Also on Test and Debug.
+alias rsqlt_lineup "netevent rsqlt_lineup"
+alias rsqlt_lineup_hit "netevent rsqlt_lineup_hit"
+alias rsqlt_lineup_wipe "netevent rsqlt_lineup_wipe"
+alias rsqlt_lineup_hurt "netevent rsqlt_lineup_hurt"
+alias rsqlt_lineup_clear "netevent rsqlt_lineup_clear"

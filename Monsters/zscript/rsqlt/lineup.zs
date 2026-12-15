@@ -1,0 +1,203 @@
+// RSQ Monsters: THE TIER LOOKS LINEUP (owner 2026-12-15 11:42: show the new effects off; screenshots on his own PC).
+//
+// One monster in all thirteen colours, in a row in front of you, facing you, standing still (dormant, no pain frames),
+// so you can walk round them and take your own screenshots. Then play the looks on the whole row on demand.
+//
+//   netevent rsqlt_lineup        the row: the monster in Test and Debug > Lineup Monster (rsqlt_lineup_mon), Common to
+//                                White, left to right. Replaces a row already standing.
+//   netevent rsqlt_lineup_hit    a 1-damage shot from you into each one's chest: the hit burst, then its ring
+//   netevent rsqlt_lineup_wipe   each one steps down one colour and back up: the Tier-up Wipe (Common has no step)
+//   netevent rsqlt_lineup_hurt   each one to 40% health: State Looks that follow health (Red's rage, Gray's cracks)
+//   netevent rsqlt_lineup_clear  removes the row
+//
+// The monster is asked for by Doom's name, so Brutal Doom and XMVE replace it as they do on a map; the first one
+// spawned shows what that replacement became, and the other twelve are that same class (one random XMVE pick, not
+// thirteen). Each is then set to its colour at once (RS_Retier.RequestKit, instant), as One Tier Up does.
+// The painted art and the looks need the twelve RSQ_BDXMTiers packs; without them the row shows the tier tints.
+// Play code from network events, so every machine does the same.
+
+class RSQLT_LineupMark : Inventory
+{
+	int slot;
+	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
+}
+
+// the row being put up: waits for the first spawn's replacement to show itself, then spawns the rest
+class RSQLT_LineupJob : Thinker
+{
+	PlayerPawn who;
+	Vector3 at[13];
+	double face[13];
+	Actor first;
+	Actor made;             // the first monster spawned after the first spawn (WorldThingSpawned)
+	class<Actor> cls;
+	int wait, phase;
+
+	override void Tick()
+	{
+		if (!who) { Destroy(); return; }
+		if (phase == 0)
+		{
+			// the first spawn may be a spawner (Brutal Doom's, XMVE's random picks): the monster it made is the first one
+			// spawned after it (RSQLT_Lineup.WorldThingSpawned), never one already on the map
+			Actor got = null;
+			if (first && first.bIsMonster && first.health > 0 && !(first is 'RandomSpawner')) got = first;
+			else got = made;
+			if (!got && ++wait < 12) return;
+			if (!got) { Console.Printf("RSQ Monsters lineup: nothing spawned there. Try an open floor."); Destroy(); return; }
+			cls = got.GetClass();
+			RSQLT_Lineup.Take(got, 0, face[0]);
+			for (int i = 1; i < 13; i++)
+			{
+				let mo = Actor.Spawn(cls, at[i], NO_REPLACE);
+				if (!mo) continue;
+				if (!mo.TestMobjLocation()) { mo.Destroy(); Console.Printf("RSQ Monsters lineup: no room for %s", RSQLT_Lineup.TIERNAME[i]); continue; }
+				RSQLT_Lineup.Take(mo, i, face[i]);
+			}
+			Console.Printf("RSQ Monsters lineup: %s, Common to White", cls.GetClassName());
+			phase = 1; wait = 0;
+			return;
+		}
+		// a tic later every kit is on: set each to its colour at once
+		if (++wait < 2) return;
+		let ti = ThinkerIterator.Create('Actor');
+		Actor a;
+		while (a = Actor(ti.Next()))
+		{
+			let m = RSQLT_LineupMark(a.FindInventory('RSQLT_LineupMark'));
+			if (m) RSQLT_Lineup.SetTier(a, m.slot + 1, true);
+		}
+		Destroy();
+	}
+}
+
+class RSQLT_Lineup : EventHandler
+{
+	static const String TIERNAME[] = { "Common", "Green", "Blue", "Purple", "Cyan", "Brown", "Yellow", "FireBlu", "Gray",
+		"Red", "Abyss", "Black", "White" };
+	static const Name MONS[] = { 'Zombieman', 'ShotgunGuy', 'ChaingunGuy', 'DoomImp', 'Demon', 'Cacodemon', 'LostSoul',
+		'PainElemental', 'HellKnight', 'BaronOfHell', 'Revenant', 'Fatso', 'Arachnotron', 'Cyberdemon', 'SpiderMastermind' };
+
+	int wipeAt;            // the tic the wipe's step back up is due (0 none)
+	RSQLT_LineupJob job;   // the row being put up
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!job || job.phase != 0 || job.made) return;
+		let a = e.Thing;
+		if (a && a != job.first && a.bIsMonster && !a.player) job.made = a;
+	}
+
+	static void Take(Actor mo, int slot, double face)
+	{
+		mo.angle = face;
+		mo.bDORMANT = true;      // stands still: no walking, no attacks (RS_Diagnostics does the same)
+		mo.bNOPAIN = true;       // keeps its pose when the hit plays
+		mo.target = null;
+		let m = RSQLT_LineupMark(mo.GiveInventoryType('RSQLT_LineupMark'));
+		if (m) m.slot = slot;
+	}
+
+	static void SetTier(Actor mo, int rung, bool instant)
+	{
+		RS_Retier.RequestKit(mo, rung, instant);
+	}
+
+	static void Each(out Array<Actor> row)
+	{
+		let ti = ThinkerIterator.Create('Actor');
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.FindInventory('RSQLT_LineupMark') && a.health > 0) row.Push(a);
+	}
+
+	void Clear()
+	{
+		let ti = ThinkerIterator.Create('Actor');
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.FindInventory('RSQLT_LineupMark')) a.Destroy();
+		let tj = ThinkerIterator.Create('RSQLT_LineupJob', Thinker.STAT_DEFAULT);
+		Thinker t;
+		while (t = tj.Next()) t.Destroy();
+		wipeAt = 0;
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Player < 0 || e.Player >= MAXPLAYERS || !playeringame[e.Player]) return;
+		let pmo = players[e.Player].mo;
+		if (!pmo) return;
+		if (e.Name ~== "rsqlt_lineup_clear") { Clear(); return; }
+		if (e.Name ~== "rsqlt_lineup")
+		{
+			Clear();
+			let cv = CVar.FindCVar('rsqlt_lineup_mon');
+			int k = cv ? clamp(cv.GetInt(), 0, MONS.Size() - 1) : 9;
+			class<Actor> want = MONS[k];
+			if (!want) return;
+			let def = GetDefaultByType(want);
+			double r = def ? def.radius : 24;
+			double sp = max(r * 2 + 16, 48);
+			double dist = max(224, 6 * sp + 64);
+			Vector2 fwd = (cos(pmo.angle), sin(pmo.angle));
+			Vector2 side = (fwd.y, -fwd.x);   // to the right of where you face
+			job = new('RSQLT_LineupJob');
+			job.who = pmo;
+			for (int i = 0; i < 13; i++)
+			{
+				Vector2 p = pmo.pos.xy + fwd * dist + side * ((i - 6) * sp);
+				job.at[i] = (p, 0);
+				job.at[i].z = level.PointInSector(p).floorplane.ZatPoint(p);
+				job.face[i] = VectorAngle(pmo.pos.x - p.x, pmo.pos.y - p.y);
+			}
+			job.first = Actor.Spawn(want, job.at[0], ALLOW_REPLACE);
+			if (job.first && !(job.first is 'RandomSpawner')) job.first.angle = job.face[0];
+			return;
+		}
+		Array<Actor> row;
+		Each(row);
+		if (!row.Size()) { if (e.Name.Left(12) ~== "rsqlt_lineup") Console.Printf("RSQ Monsters lineup: no row standing (netevent rsqlt_lineup)"); return; }
+		if (e.Name ~== "rsqlt_lineup_hit")
+		{
+			for (int i = 0; i < row.Size(); i++)
+			{
+				let mo = row[i];
+				// a dormant monster takes no damage: awake for the one shot, dormant again at once
+				mo.bDORMANT = false;
+				double h = mo.pos.z + mo.height * 0.6;
+				double ang = pmo.AngleTo(mo);
+				double pit = -atan2(h - (pmo.pos.z + pmo.player.viewheight), pmo.Distance2D(mo));
+				pmo.LineAttack(ang, pmo.Distance3D(mo) + 64, pit, 1, 'None', 'BulletPuff', LAF_NORANDOMPUFFZ);
+				mo.bDORMANT = true;
+				mo.target = null;
+			}
+		}
+		else if (e.Name ~== "rsqlt_lineup_wipe")
+		{
+			for (int i = 0; i < row.Size(); i++)
+			{
+				let m = RSQLT_LineupMark(row[i].FindInventory('RSQLT_LineupMark'));
+				if (m && m.slot > 0) SetTier(row[i], m.slot, true);   // one colour down, at once
+			}
+			wipeAt = level.maptime + 2;                                     // and back up, the way a tier-up plays
+		}
+		else if (e.Name ~== "rsqlt_lineup_hurt")
+		{
+			for (int i = 0; i < row.Size(); i++) row[i].health = max(1, int(row[i].GetSpawnHealth() * 0.4));
+		}
+	}
+
+	override void WorldTick()
+	{
+		if (!wipeAt || level.maptime < wipeAt) return;
+		wipeAt = 0;
+		Array<Actor> row;
+		Each(row);
+		for (int i = 0; i < row.Size(); i++)
+		{
+			let m = RSQLT_LineupMark(row[i].FindInventory('RSQLT_LineupMark'));
+			if (m && m.slot > 0) SetTier(row[i], m.slot + 1, false);
+		}
+	}
+
+	override void WorldUnloaded(WorldEvent e) { wipeAt = 0; }
+}
