@@ -1,25 +1,24 @@
-# RSQ FX Lab: Enemies (`pk3/RSQ_FXLab_Enemies.pk3`)
+# RSQ Monsters: Tier Looks (was RSQ FX Lab: Enemies)
 
-The only FX Lab Enemies build (the experimental one took the plain name 2026-12-15), with **a number per monster in its tier shader**. Stock QuestZDoom 17.3 has no per-actor shader uniform,
-so this pack sends one through the monster's own sprite: a lean of a fraction of a degree that its tier shader measures
-back. Every look below rides on it. Build: `python3 -I build.py` (reads the tier packs from the series repo).
+Folded into the monster packs 2026-12-15 (owner: "FX Lab Enemies needs to be put into the monster packs"). **A number per
+monster in its tier shader**: stock QuestZDoom 17.3 has no per-actor shader uniform, so RSQ Monsters sends one through the
+monster's own sprite, a lean of a fraction of a degree that its tier shader measures back. Every look below rides on it.
 
-## Load order
-
-Load it last:
-
-```
-Brutal Doom 22, BD22 VR Reloaded, ...the RSQ series..., RSQ_Monsters.pk3, RSQ_BDXMTiers_*.pk3 (all twelve),
-RSQ_FXLab_Enemies.pk3
-```
+Where it lives now:
+- the handler, the RS sprite bus and the hit flash: `Monsters/zscript/rsqlt/` (in RSQ_Monsters.pk3)
+- the rows: RSQ Monsters' own page (Hits, Tier Looks, Per-Monster); the master switch and Material Shaders on its Test and Debug page
+- each tier's shader and a material block per painted living frame: in that tier's `RSQ_BDXMTiers_<Colour>.pk3`, written by
+  `tools/build_monster_art.py` from `Monsters/tools/tierlooks/` (a material that names a frame that is not loaded always prints
+  an error, so the blocks travel with the frames). With RSQ Monsters' Tier Looks off, or no code sent, the shader draws stock.
+- `python3 Monsters/tools/tierlooks/build.py` rewrites `zscript/rsqlt/dead.zs`; `python3 tools/build_monster_art.py` rebuilds the tier packs.
 
 ## Switches
 
-Options > Radiant Silvergun Options > **FX Lab: Enemies**. Every row is On/Off and live.
+Options > Radiant Silvergun Options > **RSQ Monsters**. Every row is On/Off and live.
 
 | Row | Cvar | Default | What it does |
 |---|---|---|---|
-| FX Lab: Enemies | `rsqlt_on` | On | Everything: the hit flash, the twelve tier looks, the channel |
+| Tier Looks (Test and Debug) | `rsqlt_on` | On | Everything: the hit flash, the twelve tier looks, the channel |
 | Hit Flash | `rsqlt_flash` | On | The hit flash (white, squash, tier colour) |
 | Green .. White (12 rows) | `rsqlt_t_<colour>` | On | Each tier's look |
 | **Per-Monster Looks** | `rsqlt_x_bus` | On | Leans each near tier monster a hair so its shader knows which monster it draws. The four rows under it need it |
@@ -147,10 +146,11 @@ the game.
 - Tier colours (the shader flash's ring, Arcade Finish, the tier-up wipe, the stencil flash's tier tics, and the White,
   FireBlu and Black looks) are RSQ Monsters' ladder colours.
 - RSQ Monsters' Rage, Brown heal and Abyss rise are recognized by their effects (health, pain, revive), not read out of
-  RSQ Monsters, so one pk3 never needs the other.
-- The twelve tier rows are sent as FX Lab Enemies always sent them: a code in each sector's additive sprite colour, 0
-  with every tier on. With a tier row off, other sprites in the map are lifted by at most 15/255 near black, as in FX
-  Lab Enemies. Arcade Finish and Channel Debug never touch the sector colour.
+  RSQ Monsters' other code.
+- The twelve tier rows are sent as a code in each sector's additive sprite colour: a bit set per tier whose look is on
+  (since 2026-12-15; before, a bit per tier off). 0 means nothing sent, and the shaders in the tier packs draw stock.
+  While any tier is on, other sprites in the map are lifted by at most 15/255 near black. Arcade Finish and Channel
+  Debug never touch the sector colour.
 - A monster the bus does not own (past 8192 units, restyled, or rolled by another mod) shows no Arcade Finish whatever
   its switch says, and no debug tint.
 - Single player, like the rest of the series: the shader flash checks this machine's `gl_customshader`.

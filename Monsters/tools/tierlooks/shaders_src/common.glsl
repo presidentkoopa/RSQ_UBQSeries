@@ -1,4 +1,4 @@
-// RSQ FX Lab Enemies (EXPERIMENTAL): shared part of every tier shader (build.py puts it at the top of each .fp, after
+// RSQ Monsters Tier Looks (was RSQ Monsters Tier Looks): shared part of every tier shader (build.py puts it at the top of each .fp, after
 // the tier's own defines: LT_BIT, LT_COL, LT_PERIOD).
 // Engine inputs (QZD 17.3 / GZDoom 4.14 main.fp): vTexCoord, tex, timer, pixelpos, ViewMatrix, uTextureMode, uAddColor,
 // uObjectColor, SetMaterialProps, Material. Floats are written with a dot everywhere: Quest compiles this as GLSL ES 3.10.
@@ -79,19 +79,21 @@ float LT_Keep(Material m)
 
 // THE SWITCHES. A material shader cannot read a cvar, so the handler writes the twelve tier switches into every
 // sector's additive sprite colour (Sector.SetAdditiveColor, slot sprites): 12 bits, 4 per channel, values 0..15 of 255,
-// exactly as FX Lab Enemies does. All looks on is 0, the map's own value. This reads them back and takes the code back
-// out of the texel. A channel above 15 is a mapper's own colour: looks stay on there. (Arcade Finish and Channel
-// Debug do not go here: they ride each monster's own lean, so no switch ever touches any other sprite.)
+// a bit SET for each tier whose look is ON. This reads them back and takes the code back out of the texel.
+// 0 is "nothing sent": these shaders ship in the tier packs (RSQ_BDXMTiers_<Colour>.pk3, owner 2026-12-15 10:59), so
+// without Tier Looks loaded no sector carries a code and every tier frame draws stock. A channel above 15 is a
+// mapper's own colour, which the handler never touches: stock there too. (Arcade Finish and Channel Debug do not go
+// here: they ride each monster's own lean, so no switch ever touches any other sprite.)
 bool LT_On(inout Material m, int bit)
 {
 	ivec3 c = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
-	if (c.r > 15 || c.g > 15 || c.b > 15) return true;
+	if (c.r > 15 || c.g > 15 || c.b > 15) return false;
 	int bits = c.r | (c.g << 4) | (c.b << 8);
-	if (bits == 0) return true;
+	if (bits == 0) return false;
 #ifndef SHADER_LITE
 	m.Base.rgb = max(m.Base.rgb - uAddColor.rgb * uObjectColor.rgb, vec3(0.0));
 #endif
-	return (bits & (1 << bit)) == 0;
+	return (bits & (1 << bit)) != 0;
 }
 
 // ---------------------------------------------------------------- RS SPRITE BUS: the decode

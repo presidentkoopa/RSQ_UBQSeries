@@ -199,7 +199,7 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 <tr><td><a href="GlowInTheDark/README.md"><img src="design/readme_art/cards/series/glowinthedark.png" alt="Glow In The Dark" width="330"></a></td><td><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/cards/series/gunbonsaivr.png" alt="Gun Bonsai VR" width="330"></a></td><td><a href="Monsters/README.md"><img src="design/readme_art/cards/series/monsters.png" alt="Monsters" width="330"></a></td></tr>
 <tr><td><a href="Graveyard/README.md"><img src="design/readme_art/cards/series/graveyard.png" alt="Graveyard" width="330"></a></td><td><a href="Gore/README.md"><img src="design/readme_art/cards/series/optimization.png" alt="Optimization" width="330"></a></td><td><a href="PlayLog/README.md"><img src="design/readme_art/cards/series/playlog.png" alt="PlayLog" width="330"></a></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_fx_lab.png" alt="FX Lab: load last"></td></tr>
-<tr><td><a href="#fxlab-guns"><img src="design/readme_art/cards/series/fxlabguns.png" alt="FX Lab: Guns" width="330"></a></td><td><a href="#fxlab-hits"><img src="design/readme_art/cards/series/fxlabhits.png" alt="FX Lab: Hits" width="330"></a></td><td><a href="#fxlab-enemies"><img src="design/readme_art/cards/series/fxlabenemies.png" alt="FX Lab: Enemies" width="330"></a></td></tr>
+<tr><td><a href="#fxlab-guns"><img src="design/readme_art/cards/series/fxlabguns.png" alt="FX Lab: Guns" width="330"></a></td><td><a href="#fxlab-hits"><img src="design/readme_art/cards/series/fxlabhits.png" alt="FX Lab: Hits" width="330"></a></td><td></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_weapon_packs.png" alt="Weapon packs: load one"></td></tr>
 <tr><td><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/cards/series/bd22vrreloaded.png" alt="BD22 VR Reloaded" width="330"></a></td><td><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/cards/series/wosreloaded.png" alt="WoS Reloaded 1.3" width="330"></a></td><td><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/cards/series/gnrcreloaded.png" alt="GNRC Reloaded 1.0" width="330"></a></td></tr>
 <tr><td><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/cards/series/vanillaplus.png" alt="Vanilla+ 0.8" width="330"></a></td><td><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/cards/series/brutalwolfvr.png" alt="Brutal Wolf VR" width="330"></a></td><td></td></tr>
@@ -426,6 +426,10 @@ Every monster stands on one ladder of thirteen colors, numbered by strength, fro
 
 Optionally, [ALL of BD's and the XMVE monsters have been colored and added to the tier system](pk3/). Their separate downloads total nearly 700mb. Super worth it to take advantage of the full Doom Arcade experience, but this thing is bloated enough as it is.
 
+With those tier packs loaded, every tier color also gets its own look drawn on the monster: Green's acid drips, Blue's arcs, Purple's veins, Cyan's frost, Brown's healing pulse, Yellow's fire, FireBlu's twin flame, Gray's cracked stone, Red's heartbeat, Abyss's phase, Black's embers and White's shine, plus a hit burst or ring and a wipe when a monster goes up a tier. Each look is a row on RSQ Monsters' page. The picture: one Baron per tier, down, and each look, across.
+
+<p align="center"><img src="design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ Monsters' tier looks, in the game: one Baron per tier, each in its look" width="600"></p>
+
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
@@ -498,19 +502,6 @@ Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color. A leg
 Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's clock so they slow with SlowMo. A tiered monster dies in a burst of its own frame and color; Cyan leaves ice echoes when it hops, Abyss leaves violet ghosts when it blinks. Left: a Red-tier Hell Knight. Right: its death.
 
 <p align="center"><img src="design/readme_art/screens/fxlab_hits.png" alt="RSQ FX Lab: Hits, in the game" width="900"></p>
-
-<p align="right"><a href="#contents">contents &uarr;</a></p>
-
-<p align="center"><img src="design/readme_art/mods/fxlabenemies_divider.png" alt=""></p>
-
-<a name="fxlab-enemies"></a>
-<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3"><img src="design/readme_art/mods/fxlabenemies_title.gif" alt="RSQ FX Lab: Enemies"></a></p>
-
-[RSQ FX Lab: Enemies - Main Page](lab/fx_lab/experimental/fxlab_enemies/README.md) &nbsp;&middot;&nbsp; Download: [pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3)
-
-A shader for every monster tier, on RSQ Monsters and the twelve RSQ_BDXMTiers packs: each color gets its own look, a synthwave edge, a hit burst or ring, and a wipe when a monster goes up a tier. The picture: one Baron per tier, down, and each look, across.
-
-<p align="center"><img src="design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ FX Lab: Enemies, in the game" width="600"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -649,11 +640,10 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_PlayLog.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3) | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
 | [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns. |
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
-| [RSQ_FXLab_Enemies.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3) | FX Lab: a shader per monster tier with a number per monster. |
 | [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
-Brutal Doom's and XMVE's monsters on the color ladder, loaded after RSQ Monsters (RSQ Monsters' README).
+Brutal Doom's and XMVE's monsters on the color ladder, and each color's tier look, loaded after RSQ Monsters (RSQ Monsters' README).
 
 ### The weapon sets
 

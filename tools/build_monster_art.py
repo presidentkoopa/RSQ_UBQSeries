@@ -7,14 +7,14 @@
                                                            (re)write MonsterRecolour/brightmaps.txt from a load order
 
 Writes pk3/RSQ_BDXMTiers_<Colour>.pk3: rsrecolour/<colour>/<LUMP>.png (whatever families are painted at the time),
-rsrecolour/<colour>/sprites.txt (the sprite names that have art: the driver's quick test) and a GLDEFS.txt giving each painted frame its source sprite's brightmap (MonsterRecolour/brightmaps.txt, read once from
+rsrecolour/<colour>/sprites.txt (the sprite names that have art: the driver's quick test), shaders/rsqlt/<colour>.fp and a GLDEFS.txt giving each painted frame its source sprite's brightmap and each living frame RSQ Monsters' Tier Looks material (stock unless RSQ Monsters' Tier Looks code is sent) (MonsterRecolour/brightmaps.txt, read once from
 Brutal Doom 22 + XMVE's own GLDEFS by --brightmaps, so this build needs nothing outside the repo). RSQ Monsters'
 RS_BDArt.zs finds the frames by full path; load the art pk3s after RSQ_Monsters.pk3.
 
 Why one pk3 per colour: all of Brutal Doom 22 + XMVE is about 11,300 lumps x 12 colours (about 135,000 PNGs, 300 MB);
 a plain zip holds 65,535 entries, and GitHub takes no file over 100 MB. The build stops if a colour's pk3 would break
 either. PNGs are stored, not deflated (they are compressed already)."""
-import os, sys, zipfile
+import os, sys, zipfile, importlib.util
 
 HUB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(HUB, 'MonsterRecolour', 'rsrecolour')
@@ -56,7 +56,17 @@ def read_brightmaps():
     return bm
 
 
-def build(col, bm):
+def fxlab():
+    """Monsters/tools/tierlooks/build.py: each tier's Tier Looks shader and material blocks go in its own pack
+    (owner 2026-12-15 10:59), so nothing names a frame that is not loaded"""
+    p = os.path.join(HUB, 'Monsters', 'tools', 'tierlooks', 'build.py')
+    spec = importlib.util.spec_from_file_location('rsqlt_build', p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def build(col, bm, fx):
     d = os.path.join(ART, col)
     pngs = sorted(f for f in os.listdir(d) if f.lower().endswith('.png')) if os.path.isdir(d) else []
     out = os.path.join(OUT, pk3_name(col))
@@ -72,6 +82,8 @@ def build(col, bm):
         lump = f[:-4].upper()
         if lump in bm:
             gl.append('brightmap texture "rsrecolour/%s/%s" { %s }' % (col, f, bm[lump])); nb += 1
+    fp, fptext, mats, nmat, ndead = fx.tier_gldefs(col, pngs)
+    gl += mats
     # the sprite names that have art in this colour: RS_BDArt.zs reads it once, so a frame of a sprite with no art here
     # costs one Map lookup a tic, not a texture lookup
     sprites = sorted(set(f[:4].upper() for f in pngs))
@@ -79,6 +91,7 @@ def build(col, bm):
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_STORED) as z:
         z.writestr(zipfile.ZipInfo('GLDEFS.txt', (2026, 11, 13, 0, 0, 0)), '\n'.join(gl) + '\n', zipfile.ZIP_DEFLATED)
         z.writestr(zipfile.ZipInfo('rsrecolour/%s/sprites.txt' % col, (2026, 11, 13, 0, 0, 0)), ' '.join(sprites) + '\n', zipfile.ZIP_DEFLATED)
+        z.writestr(zipfile.ZipInfo(fp, (2026, 11, 13, 0, 0, 0)), fptext, zipfile.ZIP_DEFLATED)
         for f in pngs:
             zi = zipfile.ZipInfo('rsrecolour/%s/%s' % (col, f), (2026, 11, 13, 0, 0, 0))
             with open(os.path.join(d, f), 'rb') as fh:
@@ -88,7 +101,8 @@ def build(col, bm):
         os.remove(tmp)
         sys.exit('%s: %.1f MB: over GitHub\'s 100 MB file limit (split the colour by family)' % (col, size / 1e6))
     os.replace(tmp, out)
-    print('built pk3/%s (%d frames of %d sprites, %d brightmaps, %.1f MB)' % (pk3_name(col), len(pngs), len(sprites), nb, size / 1e6))
+    print('built pk3/%s (%d frames of %d sprites, %d brightmaps, %d Tier Looks blocks, %d death-only frames stock, %.1f MB)' % (
+        pk3_name(col), len(pngs), len(sprites), nb, nmat, ndead, size / 1e6))
 
 
 if __name__ == '__main__':
@@ -101,5 +115,6 @@ if __name__ == '__main__':
         if c not in COLOURS: sys.exit('unknown colour: %s (one of: %s)' % (c, ', '.join(COLOURS)))
     os.makedirs(OUT, exist_ok=True)
     bm = read_brightmaps()
+    fx = fxlab()
     for c in want:
-        build(c, bm)
+        build(c, bm, fx)

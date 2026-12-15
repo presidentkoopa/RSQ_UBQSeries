@@ -41,7 +41,6 @@ LOOK = {
     'gitd_experimental': ('40E0B0', 'glowinthedark'),   # glow green
     'fxguns':     ('FFB040', 'fxlabguns'),    # legendary orange-gold
     'fxhits':     ('E04040', 'fxlabhits'),    # hit red
-    'fxlab_enemies': ('9060FF', 'fxlabenemies'),   # Abyss violet
 }
 DEFAULT_ACCENT = 'D070E0'                     # Gun Bonsai VR's DESCRIPTION magenta
 

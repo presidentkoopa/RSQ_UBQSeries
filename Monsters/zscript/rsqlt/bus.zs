@@ -1,4 +1,4 @@
-// RSQ FX Lab Enemies (EXPERIMENTAL): THE RS SPRITE BUS -- a number per monster, read by its tier shader.
+// RSQ Monsters Tier Looks (was RSQ Monsters Tier Looks): THE RS SPRITE BUS -- a number per monster, read by its tier shader.
 //
 // Stock QZD 17.3 has no per-actor shader uniform. But a sprite's own geometry reaches the shader: the handler leans each
 // monster it owns by (1 + code) x 0.15 degrees (+ROLLSPRITE, with +STRETCHPIXELS so its size does not change), and the

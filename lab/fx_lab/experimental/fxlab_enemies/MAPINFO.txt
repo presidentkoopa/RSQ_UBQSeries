@@ -1,5 +1,0 @@
-// RSQ Looks Test
-gameinfo
-{
-	AddEventHandlers = "RSQLT_Handler"
-}

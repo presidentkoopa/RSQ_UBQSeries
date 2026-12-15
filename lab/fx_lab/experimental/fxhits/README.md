@@ -4,7 +4,7 @@ The only FX Lab Hits build (the experimental one took the plain name 2026-12-15)
 `rsqhx_*` and are saved between sessions. On by default: Dissolve Deaths, Glints, Cyan Echoes, Abyss Ghosts. Off by
 default: Tier Deaths, Boss Finale, Wall Cracks, Explosions, Hit Sparks.
 
-Added to this build (the monster effects left out of FX Lab: Enemies):
+Added to this build (the monster effects left out of RSQ Monsters' Tier Looks, once FX Lab: Enemies):
 
 | Effect | When | What you see |
 |---|---|---|

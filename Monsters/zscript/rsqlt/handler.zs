@@ -22,7 +22,9 @@
 //
 // SWITCHES: rsqlt_on (master), rsqlt_flash, rsqlt_t_<colour>. Arcade Finish and Channel Debug ride the bus. A material shader cannot read a cvar, so the tier
 // switches go to the shaders as a code in every sector's additive sprite colour (0..15 per channel; see
-// shaders_src/common.glsl LT_On). All on = 0 = untouched. Written only when a switch changes and on a map's start.
+// shaders_src/common.glsl LT_On): a bit set for each tier whose look is on, so 0 (Tier Looks not loaded, or every
+// tier off) draws stock; the shaders ship in the tier packs (owner 2026-12-15 10:59). Written only when a switch changes
+// and on a map's start.
 
 class RSQLT_Hit play
 {
@@ -95,27 +97,27 @@ class RSQLT_Handler : EventHandler
 	// ---------------------------------------------------------------- switches
 	static int SwitchCode()
 	{
-		// the twelve tier switches only, as FX Lab Enemies sends them (Arcade Finish and Channel Debug ride each
+		// the twelve tier switches only, as Tier Looks sends them (Arcade Finish and Channel Debug ride each
 		// monster's lean instead: zscript/rsqlt_bus.zs BusWrite)
 		return TierBits();
 	}
 
 	static int TierBits()
 	{
-		if (!rsqlt_on) return 0xFFF;
+		if (!rsqlt_on) return 0;
 		int b = 0;
-		if (!rsqlt_t_green)   b |= 1 << 0;
-		if (!rsqlt_t_blue)    b |= 1 << 1;
-		if (!rsqlt_t_purple)  b |= 1 << 2;
-		if (!rsqlt_t_cyan)    b |= 1 << 3;
-		if (!rsqlt_t_brown)   b |= 1 << 4;
-		if (!rsqlt_t_yellow)  b |= 1 << 5;
-		if (!rsqlt_t_fireblu) b |= 1 << 6;
-		if (!rsqlt_t_gray)    b |= 1 << 7;
-		if (!rsqlt_t_red)     b |= 1 << 8;
-		if (!rsqlt_t_abyss)   b |= 1 << 9;
-		if (!rsqlt_t_black)   b |= 1 << 10;
-		if (!rsqlt_t_white)   b |= 1 << 11;
+		if (rsqlt_t_green)   b |= 1 << 0;
+		if (rsqlt_t_blue)    b |= 1 << 1;
+		if (rsqlt_t_purple)  b |= 1 << 2;
+		if (rsqlt_t_cyan)    b |= 1 << 3;
+		if (rsqlt_t_brown)   b |= 1 << 4;
+		if (rsqlt_t_yellow)  b |= 1 << 5;
+		if (rsqlt_t_fireblu) b |= 1 << 6;
+		if (rsqlt_t_gray)    b |= 1 << 7;
+		if (rsqlt_t_red)     b |= 1 << 8;
+		if (rsqlt_t_abyss)   b |= 1 << 9;
+		if (rsqlt_t_black)   b |= 1 << 10;
+		if (rsqlt_t_white)   b |= 1 << 11;
 		return b;
 	}
 
@@ -164,7 +166,7 @@ class RSQLT_Handler : EventHandler
 	// ---------------------------------------------------------------- which frames the tier shaders draw
 	// The tier (2..13) whose material shader draws the frame mo shows now, else 0. Only RSQ Monsters' painted art carries
 	// one: picnum at rsrecolour/<colour>/<LUMP>.png (RS_BDArt), a living frame (build.py gives death-only frames no
-	// material block: rsqlt_dead.zs, generated from death_frames.txt). One answer per texture, kept.
+	// material block: rsqlt/dead.zs, generated from death_frames.txt). One answer per texture, kept.
 	int FrameTier(Actor mo)
 	{
 		if (!mo || !mo.picnum.IsValid()) return 0;

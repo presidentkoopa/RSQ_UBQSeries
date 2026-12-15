@@ -90,14 +90,39 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Monster Tier | Common | How tough every monster is, by color. Beating a Boss raises it. |
 | Monster Set | BD22 XMVE | Which monsters you fight: vanilla, Brutal Doom and XMVE, or ColorfulHell. |
 | Tier Icons | Off | A gem over each monster shows its tier. Colorblind aid. |
+| **Hits** | | |
+| Hit Flash | On | A hit flashes the monster white, squashes it, and shows its tier color. |
+| **Tier Looks** | | |
+| Green Acid | On | Green: acid drips run down the body, light parts glisten toxic. |
+| Blue Zap | On | Blue: jagged arcs jump across the body, white-hot cores, a crackling outline. |
+| Purple Veins | On | Purple: violet-pink plasma veins crawl over the skin, a pulse running up them. |
+| Cyan Frost | On | Cyan: ice patches creep over the body, a frosty rim, glinting crystals. |
+| Brown Heal | On | Brown: a green heartbeat rim and a healing ring swelling from the chest. |
+| Yellow Fire | On | Yellow: flames lick up the lower half, orange to white-hot. The face stays clear. |
+| FireBlu Flame | On | FireBlu: twin flame, blue on one side and red on the other. No orange. |
+| Gray Stone | On | Gray: gritty stone skin with dark cracks. No glow, no motion. |
+| Red Rage | On | Red: a two-thump heartbeat pumps red light through it, veins flare, the outline burns. |
+| Abyss Phase | On | Abyss: violet scanlines, a phase band that screen-doors the body, stars in its dark parts. |
+| Black Smolder | On | Black: darker, a smoky rim, slow ember veins glowing up through the skin. |
+| White Shine | On | White: a pulsing white rim, the body lifted toward white, a glint sweeping across. |
+| **Per-Monster** | | |
+| Per-Monster Looks | On | Leans each near tier monster a hair (at most 2.33 degrees) so its shader knows which monster it is drawing. Everything below needs it. |
+| Own Clock | On | Each monster's look runs on its own clock, so a pack stops pulsing in step. |
+| State Looks | On | Looks react: Red at half health goes full blast, Brown flashes green when it heals, Gray cracks as it is hurt, the rest flare winding up an attack. |
+| Shader Hit Flash | On | The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier color. Brightmaps stay lit. |
+| Tier-up Wipe | On | A monster that tiers up: its top half turns hologram over a burning line in its new color. |
+| Arcade Finish | Off | A hard one-pixel outline in the tier's color, shades crawling up it like Doom's cycling flats. |
+| Room Glow | On | With Glow In The Dark: the room's floor glow lights tier monsters from the feet up. |
 | Test and Debug | (page) | Monster diagnostics, spawn caps, ColorfulHell's switches and logs. |
 | Reset All | (button) | Puts every RSQ Monsters setting back to its default. Asks first. |
 
-<details><summary>RSQ Monsters: Test And Debug (79 rows)</summary>
+<details><summary>RSQ Monsters: Test And Debug (81 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **Basics** | | |
+| Tier Looks | On | Tier Looks at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight. |
+| Material Shaders |  | The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart. |
 | Painted Color Art | On | Monsters are drawn from painted art in their tier color where it exists; off uses the tint only. |
 | Tiers | On | Monsters take the Monster Tier's color; off, every monster stays as its mod ships it. |
 | On Tier Change | Instant Full | When a monster changes tier: keep the health it lost, full health on an instant change, or always full. |

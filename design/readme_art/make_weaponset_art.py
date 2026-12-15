@@ -115,13 +115,12 @@ SERIES = [
                       ('wheel', 'Wheel', 'A ring of weapon cards'),
                       ('glowinthedark', 'Glow In The Dark', 'Glowing walls, darker maps'),
                       ('gunbonsaioffhandvr', 'Gun Bonsai VR', 'Gun Bonsai for two hands *'),
-                      ('monsters', 'Monsters', 'One 13-color monster ladder'),
+                      ('monsters', 'Monsters', '13-color ladder, a look per tier'),
                       ('graveyard', 'Graveyard', 'Gravestones where you died'),
                       ('gore', 'Optimization', "BD22's gore, far cheaper"),
                       ('playlog', 'PlayLog', 'A play recorder for tuning')]),
     ('FX LAB: LOAD LAST', 'pink', [('fxlabguns', 'FX Lab: Guns', 'Rarity colors, elements, ammo glitch'),
-                      ('fxlabhits', 'FX Lab: Hits', 'Pixel hits and tier deaths'),
-                      ('fxlabenemies', 'FX Lab: Enemies', 'A shader for every monster tier')]),
+                      ('fxlabhits', 'FX Lab: Hits', 'Pixel hits and tier deaths')]),
 ]
 
 def gun_icon(setdir, cls, spr, frm, w=96, h=60, flip=1):
@@ -186,8 +185,7 @@ PK3 = [('Controls', 'Controls', 'controls'), ('TacticalRig', 'TacticalRig', 'tac
        ('Miniboss', 'Miniboss', 'miniboss'), ('VisualRewards', 'VisualRewards', 'visualrewards'), ('GunCards', 'GunCards', 'guncards'),
        ('Wheel', 'Wheel', 'wheel'), ('GlowInTheDark', 'lab/fx_lab/experimental/gitd_experimental', 'glowinthedark'), ('GunBonsaiVR', 'GunBonsaiOffhandVR', 'gunbonsaioffhandvr'),
        ('Monsters', 'Monsters', 'monsters'), ('Graveyard', 'Graveyard', 'graveyard'), ('Optimization', 'Gore', 'gore'), ('PlayLog', 'PlayLog', 'playlog'),
-       ('FXLab_Guns', 'lab/fx_lab/experimental/fxguns', 'fxlabguns'), ('FXLab_Hits', 'lab/fx_lab/experimental/fxhits', 'fxlabhits'),
-       ('FXLab_Enemies', 'lab/fx_lab/experimental/fxlab_enemies', 'fxlabenemies')]
+       ('FXLab_Guns', 'lab/fx_lab/experimental/fxguns', 'fxlabguns'), ('FXLab_Hits', 'lab/fx_lab/experimental/fxhits', 'fxlabhits')]
 REV = os.environ.get('UBQS_REV', 'HEAD')
 SRC_SKIP = [':!*.md', ':!*/docs/*', ':!*.png', ':!*.gif', ':!*.jpg', ':!*/tools/*', ':!*/renders/*', ':!*.pk3', ':!*/rigtest*']
 

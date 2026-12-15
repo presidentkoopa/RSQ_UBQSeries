@@ -32,4 +32,3 @@ gen RSQMN  Monsters/zscript/monsters/RSQ_MonsterMenu.zs
 gen RSQGO  Gore/zscript/rsqgo/rsmenu.zs
 gen RSQFXG lab/fx_lab/experimental/fxguns/zscript/rsqfxg_rsmenu.zs
 gen RSQFXH lab/fx_lab/experimental/fxhits/zscript/rsqfxh/rsmenu.zs
-gen RSQLT  lab/fx_lab/experimental/fxlab_enemies/zscript/rsqlt_rsmenu.zs

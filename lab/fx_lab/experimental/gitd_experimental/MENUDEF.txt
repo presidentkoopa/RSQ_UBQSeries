@@ -334,6 +334,6 @@ OptionMenu "RSQNE_Options"
 	Option "Splash Flares", "rsqne_splash", "OnOff"        // tip: a death in a liquid flares the pool
 	Option "Muzzle Pulse", "rsqne_muzzle", "OnOff"         // tip: every shot flashes your room's neon
 	Option "Boss Heartbeat", "rsqne_boss", "OnOff"         // tip: while a miniboss lives the neon beats red
-	Option "Monsters Take the Glow", "rsqne_roomglow", "OnOff"   // tip: monsters and items pick up the room's floor glow; RSQ FX Lab Enemies' tier monsters get a glow band from the feet
+	Option "Monsters Take the Glow", "rsqne_roomglow", "OnOff"   // tip: monsters and items pick up the room's floor glow; RSQ Monsters' tier monsters get a glow band from the feet
 	Option "Showcase", "rsqne_showcase", "OnOff"           // tip: plays a blast, the heartbeat, muzzle flashes and DOWN round you every 9 seconds
 }

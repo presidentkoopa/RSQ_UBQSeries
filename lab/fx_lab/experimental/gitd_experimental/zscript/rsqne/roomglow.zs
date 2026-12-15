@@ -3,12 +3,12 @@
 // that sector by it, hw_sprites.cpp:186-195, main.fp:248-251) is pulled a quarter of the way from white toward the
 // sector's floor glow colour. Live: the whole map is read again every 4 tics (and so in front of the live menu page).
 //
-// THE CODE (read back by RSQ FX Lab Enemies' tier shaders, common.glsl RS_GlowRead): the tint t = 255 - K x (255 - glow)
+// THE CODE (read back by RSQ Monsters' tier shaders (in the tier packs), common.glsl RS_GlowRead): the tint t = 255 - K x (255 - glow)
 // per channel, K = 0.25, then
 //   blue's lowest bit set   = this colour was written here (not the map's own),
-//   red's lowest bit        = the floor-glow band on the tier monsters is on (RSQ FX Lab Enemies' "Room Glow" row).
+//   red's lowest bit        = the floor-glow band on the tier monsters is on (RSQ Monsters' "Room Glow" row).
 // A room with no floor glow is left plain white. A sector whose map set its own sprite colour is never touched.
-// Slots: RSQ FX Lab Enemies owns the sprite ADDITIVE colour (its switch code); this writes only the sprite SPECIAL colour.
+// Slots: RSQ Monsters' Tier Looks owns the sprite ADDITIVE colour (its switch code); this writes only the sprite SPECIAL colour.
 
 class RSQNE_RoomGlow : EventHandler
 {
@@ -60,7 +60,7 @@ class RSQNE_RoomGlow : EventHandler
 			was = false;
 			return;
 		}
-		bool band = B("rsqlt_roomglow", true);   // RSQ FX Lab Enemies' Room Glow row (absent: on)
+		bool band = B("rsqlt_roomglow", true);   // RSQ Monsters' Room Glow row (absent: on)
 		bool all = !was;
 		was = true;
 		for (int i = all ? 0 : phase; i < n; i += all ? 1 : PASS) Put(i, Tint(Level.Sectors[i], band));

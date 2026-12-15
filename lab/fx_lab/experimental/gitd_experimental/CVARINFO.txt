@@ -101,4 +101,4 @@ nosave bool rsqne_muzzle = true;     // Muzzle Pulse: every shot flashes your ro
 nosave bool rsqne_boss = true;       // Boss Heartbeat: while a miniboss lives every neon line and liquid beats red
 nosave bool rsqne_variety = true;    // Liquid Variety: each pool takes one of 13 looks a map (tier-ladder colours, each its own motion)
 nosave bool rsqne_showcase = false;  // Showcase: every 9 seconds a blast, the heartbeat, muzzle flashes or DOWN and revive play round you
-nosave bool rsqne_roomglow = true;  // Monsters Take the Glow: everything standing in a room picks up its floor glow (and RSQ FX Lab Enemies' tier monsters a glow band from the feet)
+nosave bool rsqne_roomglow = true;  // Monsters Take the Glow: everything standing in a room picks up its floor glow (and RSQ Monsters' tier monsters a glow band from the feet)

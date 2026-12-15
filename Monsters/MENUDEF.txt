@@ -181,9 +181,54 @@ OptionMenu "RSQMN_Options"
 	// tip: A gem over each monster shows its tier. Colorblind aid.
 	Option "Tier Icons", "rs_ch_colorblind", "OnOff"
 
+	// TIER LOOKS (was the separate pk3 RSQ FX Lab Enemies; owner 2026-12-15 10:59 / 11:04: folded into the monster packs).
+	// The shaders and their material blocks ship in RSQ_BDXMTiers_<Colour>.pk3; the handler is zscript/rsqlt/.
 	StaticText " "
-
+	StaticText "Hits", 1
+	// tip: A hit flashes the monster white, squashes it, and shows its tier color.
+	Option "Hit Flash", "rsqlt_flash", "OnOff"
 	StaticText " "
+	StaticText "Tier Looks", 1
+	// tip: Green: acid drips run down the body, light parts glisten toxic.
+	Option "Green Acid", "rsqlt_t_green", "OnOff"
+	// tip: Blue: jagged arcs jump across the body, white-hot cores, a crackling outline.
+	Option "Blue Zap", "rsqlt_t_blue", "OnOff"
+	// tip: Purple: violet-pink plasma veins crawl over the skin, a pulse running up them.
+	Option "Purple Veins", "rsqlt_t_purple", "OnOff"
+	// tip: Cyan: ice patches creep over the body, a frosty rim, glinting crystals.
+	Option "Cyan Frost", "rsqlt_t_cyan", "OnOff"
+	// tip: Brown: a green heartbeat rim and a healing ring swelling from the chest.
+	Option "Brown Heal", "rsqlt_t_brown", "OnOff"
+	// tip: Yellow: flames lick up the lower half, orange to white-hot. The face stays clear.
+	Option "Yellow Fire", "rsqlt_t_yellow", "OnOff"
+	// tip: FireBlu: twin flame, blue on one side and red on the other. No orange.
+	Option "FireBlu Flame", "rsqlt_t_fireblu", "OnOff"
+	// tip: Gray: gritty stone skin with dark cracks. No glow, no motion.
+	Option "Gray Stone", "rsqlt_t_gray", "OnOff"
+	// tip: Red: a two-thump heartbeat pumps red light through it, veins flare, the outline burns.
+	Option "Red Rage", "rsqlt_t_red", "OnOff"
+	// tip: Abyss: violet scanlines, a phase band that screen-doors the body, stars in its dark parts.
+	Option "Abyss Phase", "rsqlt_t_abyss", "OnOff"
+	// tip: Black: darker, a smoky rim, slow ember veins glowing up through the skin.
+	Option "Black Smolder", "rsqlt_t_black", "OnOff"
+	// tip: White: a pulsing white rim, the body lifted toward white, a glint sweeping across.
+	Option "White Shine", "rsqlt_t_white", "OnOff"
+	StaticText " "
+	StaticText "Per-Monster", 1
+	// tip: Leans each near tier monster a hair (at most 2.33 degrees) so its shader knows which monster it is drawing. Everything below needs it.
+	Option "Per-Monster Looks", "rsqlt_x_bus", "OnOff"
+	// tip: Each monster's look runs on its own clock, so a pack stops pulsing in step.
+	Option "Own Clock", "rsqlt_x_clock", "OnOff"
+	// tip: Looks react: Red at half health goes full blast, Brown flashes green when it heals, Gray cracks as it is hurt, the rest flare winding up an attack.
+	Option "State Looks", "rsqlt_x_state", "OnOff"
+	// tip: The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier color. Brightmaps stay lit.
+	Option "Shader Hit Flash", "rsqlt_x_flash", "OnOff"
+	// tip: A monster that tiers up: its top half turns hologram over a burning line in its new color.
+	Option "Tier-up Wipe", "rsqlt_x_wipe", "OnOff"
+	// tip: A hard one-pixel outline in the tier's color, shades crawling up it like Doom's cycling flats.
+	Option "Arcade Finish", "rsqlt_x_arcade", "OnOff"
+	// tip: With Glow In The Dark: the room's floor glow lights tier monsters from the feet up.
+	Option "Room Glow", "rsqlt_roomglow", "OnOff"
 
 	// RESERVED: the "Second Colour" section goes here (design/SECOND_COLOUR.md; its own build, owner 11-16 09:58).
 
@@ -201,6 +246,11 @@ OptionMenu "RSQMN_Test"
 {
 	Title "RSQ MONSTERS: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
+	// Tier Looks (was FX Lab Enemies' own Test and Debug page, 2026-12-15)
+	// tip: Tier Looks at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight.
+	Option "Tier Looks", "rsqlt_on", "OnOff"
+	// tip: The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.
+	Option "Material Shaders", "gl_customshader", "OnOff"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// tip: Monsters are drawn from painted art in their tier color where it exists; off uses the tint only.
 	Option "Painted Color Art", "rsq_mon_art", "OnOff"

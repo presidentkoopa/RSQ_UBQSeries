@@ -342,6 +342,6 @@ Open the RSQ GITD Neon page in a game alone and the game keeps running behind it
 
 Neon page, on by default. Everything standing in a room picks up that room's floor glow: monsters, items and
 decorations are pulled a quarter of the way toward its colour, and follow it live (profiles, rerolls, reactions,
-the live menu). With RSQ FX Lab Enemies (experimental) loaded, its tier monsters also get a band of that colour
+the live menu). With RSQ Monsters and its tier packs loaded, the tier monsters also get a band of that colour
 lighting them from the feet up, 64 units like the wall band (its own "Room Glow" row turns the band off). A room
 with no floor glow stays plain, and a map's own sprite colour is never touched.
