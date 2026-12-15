@@ -427,6 +427,15 @@ With those tier packs loaded, every tier color also gets its own look drawn on t
 
 <p align="center"><img src="design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ Monsters' tier looks, in the game: one Baron per tier, each in its look" width="600"></p>
 
+**The BDXM Bestiary.** Every tier, Colorful Hell's roster, the Boss fights and the Big Bosses, shot in the engine ([the PDF](Monsters/docs/bestiary/RSQ_BDXM_Bestiary.pdf)):
+
+<table>
+<tr><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_01_Cover.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_01_Cover.png" alt="RSQ BDXM Bestiary: Cover" width="290"></a></td><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_02_Color_Ladder.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_02_Color_Ladder.png" alt="RSQ BDXM Bestiary: The Ladder" width="290"></a></td><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_03_BD_Tiers.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_03_BD_Tiers.png" alt="RSQ BDXM Bestiary: BD Tiers" width="290"></a></td></tr>
+<tr><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_04_XMVE_Tiers.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_04_XMVE_Tiers.png" alt="RSQ BDXM Bestiary: XMVE Tiers" width="290"></a></td><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_11_Tier_Looks.gif"><img src="Monsters/docs/bestiary/RSQ_BDXM_11_Tier_Looks.gif" alt="RSQ BDXM Bestiary: Tier Looks" width="290"></a></td><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_05_Colorful_Hell_1.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_05_Colorful_Hell_1.png" alt="RSQ BDXM Bestiary: Colorful Hell 1" width="290"></a></td></tr>
+<tr><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_06_Colorful_Hell_2.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_06_Colorful_Hell_2.png" alt="RSQ BDXM Bestiary: Colorful Hell 2" width="290"></a></td><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_07_Boss_Incoming.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_07_Boss_Incoming.png" alt="RSQ BDXM Bestiary: Boss Incoming!" width="290"></a></td><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_08_Big_Bosses.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_08_Big_Bosses.png" alt="RSQ BDXM Bestiary: Big Bosses" width="290"></a></td></tr>
+<tr><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_09_Weak_Point.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_09_Weak_Point.png" alt="RSQ BDXM Bestiary: Weak Point" width="290"></a></td><td align="center" width="33%"><a href="Monsters/docs/bestiary/RSQ_BDXM_10_Stay_Competitive.png"><img src="Monsters/docs/bestiary/RSQ_BDXM_10_Stay_Competitive.png" alt="RSQ BDXM Bestiary: Stay Competitive" width="290"></a></td><td></td></tr>
+</table>
+
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
