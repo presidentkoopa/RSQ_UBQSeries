@@ -693,7 +693,9 @@ class RSQFF_Handler : EventHandler
 	//     (RSQFF_Fling): Throw Speed 2.0 -> the new default (1.5 then, MIN_MPS 2.2 since 11-25). Throw Strength stays 1.0.
 	//     Since 11-25 the setting is rsqff_throw_min (it was rsqff_swing). Steps 2 and 5 are gone with their rows (ONE
 	//     STANDARD THROW, 2026-12-07: Throw Speed, Throw Strength and Arc are the series' one rule now).
-	const CFG_VERSION = 5;
+	//   6 (owner 2026-12-15: "our flashlight just needs to be an optimized as hell ... if that means we lose the cool cone
+	//     then so be it"): Show Cone on -> off (rsqff_fl_cone; on was the old default). The beam is one small light now.
+	const CFG_VERSION = 6;
 	private transient bool migrated;
 	private void Migrate()
 	{
@@ -719,6 +721,11 @@ class RSQFF_Handler : EventHandler
 		{
 			let cr = RSQFF_CvKeep.Find("rsqff_fl_clip_r");
 			if (cr && abs(cr.GetFloat() - 0.12) < 0.001) cr.SetFloat(0.08);
+		}
+		if (ver.GetInt() < 6)
+		{
+			let sc = RSQFF_CvKeep.Find("rsqff_fl_cone");
+			if (sc && sc.GetBool()) sc.SetBool(false);
 		}
 		ver.SetInt(CFG_VERSION);
 	}

@@ -85,9 +85,11 @@ OptionMenu "RSQFF_Test"
 	Slider "Refill To", "rsqff_pocket_n", 1, 24, 1, 0
 	StaticText " "
 	StaticText "Flashlight", "Gold"
-	// tip: Quest, PCVR or High: the beam's range, cone layers and dust.
+	// tip: Quest, PCVR or High: how far the light reaches, how big its pool can grow, and the cone's layers and dust.
 	Option "Beam Quality", "rsqff_fl_quality", "RSQFF_BeamQuality"
-	// tip: The visible cone fades out over this length; the light reaches the whole range.
+	// tip: How far the light trails a fast turn of the hand before it settles on the beam.
+	Option "Beam Weight", "rsqff_fl_weight", "RSQFF_BeamWeight"
+	// tip: The visible cone fades out over this length; the light reaches further.
 	Slider "Beam Length", "rsqff_fl_cone_m", 1, 15, 1, 0
 	// tip: A soft spot where the beam lands.
 	Option "Beam Hotspot", "rsqff_fl_hot", "OnOff"
@@ -97,10 +99,8 @@ OptionMenu "RSQFF_Test"
 	Slider "Battery Minutes", "rsqff_fl_batt", 0, 60, 1, 0
 	// tip: The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types.
 	Option "Beam Look", "rsqff_fl_style", "RSQFF_LightStyle"
-	// tip: Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone.
+	// tip: Under the DarkDoomZ look, its type sets the light's color, pool size and reach; Beam Quality still sets the cone.
 	Option "DarkDoomZ Beam Type", "rsqff_fl_ddz_type", "RSQFF_DdzType", "rsqff_fl_style", 0, 0
-	// tip: Under the DarkDoomZ look, a spill light beside the beam light.
-	Option "DarkDoomZ Spill Light", "rsqff_fl_ddz_spill", "OnOff", "rsqff_fl_style", 0, 0
 	StaticText " "
 	StaticText "Flare Light", "Gold"
 	// tip: The flare light's radius in map units.
@@ -157,6 +157,14 @@ OptionValue "RSQFF_BeamQuality"
 	0, "Quest"
 	1, "PCVR"
 	2, "High"
+}
+
+OptionValue "RSQFF_BeamWeight"
+{
+	0, "Off"
+	1, "Light"
+	2, "Medium"
+	3, "Heavy"
 }
 
 // six (owner 11-06): Warm White, White and RSQ Miniboss's four Bossfight colours; Random draws one of the six

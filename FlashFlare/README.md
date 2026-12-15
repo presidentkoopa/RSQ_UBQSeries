@@ -32,7 +32,7 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 | Leave the level with a flare in the hand | Unlit: it is back in your count on the next map. Lit: it is used up. Either way the off hand gets back the weapon it held before the flare, if you still carry it | |
 | Bring the off hand within 8 cm of the flashlight clip (on the chest toward the off hand's side: 10 cm ahead of, 17 cm to the side of and 22 cm under your eyes) and press the grip | The flashlight is in the off hand and switched on: a pickup sound, a click and a short buzz | Flashlight: On (default) |
 | Pull the trigger with the flashlight in the hand | It switches off, or on again: a click and a short buzz | |
-| Point the lit flashlight | One spot light shines from the lens along the flashlight for 448 map units (10 degrees bright, 22 to its edge), Warm White, with a see-through cone 4 m long that stops at the first wall or monster | Beam Size: Medium, Beam Colour: Warm White, Beam Quality: Quest, Beam Length: 4 m, Show Cone: On (all defaults) |
+| Point the lit flashlight | One pool of light where the beam lands on a wall, floor or monster, out to 1152 map units. The pool grows with the distance as a beam of 10 degrees each side would (6 bright, 14 to its edge), up to a lit sphere of 320 units, and dims with the distance until it is gone at the reach; pointed at nothing that near, there is no light. On a fast turn of the hand the pool trails a few tics behind and settles onto the beam with no bounce. At the click it comes up over 5 tics with one small dip. Pink. No cone is drawn | Beam Size: Narrow, Beam Colour: Pink, Beam Quality: High, Beam Weight: Medium, Show Cone: Off (all defaults) |
 | Press the grip at the clip with the flashlight in the hand | It goes back on the clip, switched off: a pickup sound. The off hand gets back what it held before | |
 | Take a flare from the pocket while holding the flashlight | The flashlight is put away. When the flare is put back, thrown or burnt out, the flashlight comes back as it was, on or off | |
 | Press the grip at the clip while holding a flare | Nothing: the off hand holds one of the two at a time | |
@@ -47,9 +47,11 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 | Start a new level | Your flares are topped up to 4 | Refill Each Level: On (default Off); Refill To (default 4) |
 | Leave the flashlight on | The battery never drains and no meter is drawn | Battery Never Drains: On (default Off), or Battery Minutes: 0 |
 | Switch the flashlight on | The beam takes one of the six colours, never the one it had last | Beam Colour: Random (default Warm White) |
-| Point the lit flashlight | The light reaches 640 or 896 map units, the cone has two layers and dust drifts in it | Beam Quality: PCVR or High (default Quest) |
-| Point the lit flashlight | A soft spot is drawn where the beam lands, out to 2.5 times the light's reach | Beam Hotspot: On (default Off) |
-| Point the lit flashlight | The light takes that DarkDoomZ type's colour, angles and reach; Beam Size and Beam Colour no longer apply. With the spill light on, a second wider light is added | Beam Look: DarkDoomZ (default FnF); DarkDoomZ Beam Type (default Halogen); DarkDoomZ Spill Light (default On) |
+| Point the lit flashlight | The light reaches 640 or 896 map units and its pool lights a sphere of 192 or 256 units at most | Beam Quality: Quest or PCVR (default High) |
+| Turn the lit flashlight fast | The pool keeps up with the beam at once (Off), or trails it less or more before it settles | Beam Weight: Off, Light or Heavy (default Medium) |
+| Point the lit flashlight | A see-through cone 4 m long shines from the lens along the flashlight and stops at the first wall or monster; at PCVR and High it has two layers and dust drifts in it. It stays on the flashlight, so on a fast turn the pool trails it | Show Cone: On (default Off); Beam Length (default 4 m); Beam Quality |
+| Point the lit flashlight | A soft spot is drawn where the beam lands, fading out over the last quarter of the reach | Beam Hotspot: On (default Off) |
+| Point the lit flashlight | The light takes that DarkDoomZ type's color, its beam and spill angles averaged for the pool's size and twice its averaged radius for the reach (DarkDoomZ's Simple quality: one light); Beam Size and Beam Colour no longer apply | Beam Look: DarkDoomZ (default Flash and Flare); DarkDoomZ Beam Type (default Halogen) |
 | Kill a Legion of Bones monster | 8 times in 100 it drops one battery bit; a legendary or champion always drops 3. Each bit picked up gives 15% of a full charge | Bones Drop Battery Bits: On (default Off); Legion of Bones; RSQ VisualRewards; Battery Never Drains: Off |
 | Press the grip at the pocket | Nothing. No flares are given or scattered and none hangs at the pocket; a flare in the hand is put away (unlit: back to your count; lit: it falls burning). The flashlight still works | Flares: Off (default On) |
 | Press the grip at the clip | Nothing. A flashlight in the hand is put away | Flashlight: Off (default On) |
@@ -103,14 +105,14 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 | Refill Each Level | Off | Your pocket is topped up at each new level. |
 | Refill To | 4 (1 to 24) | How many flares the pocket is topped up to. |
 | **Flashlight** | | |
-| Beam Quality | High | Quest, PCVR or High: the beam's range, cone layers and dust. |
-| Beam Length | 4 (1 to 15) | The visible cone fades out over this length; the light reaches the whole range. |
+| Beam Quality | High | Quest, PCVR or High: how far the light reaches, how big its pool can grow, and the cone's layers and dust. |
+| Beam Weight | Medium | How far the light trails a fast turn of the hand before it settles on the beam. |
+| Beam Length | 4 (1 to 15) | The visible cone fades out over this length; the light reaches further. |
 | Beam Hotspot | Off | A soft spot where the beam lands. |
-| Show Cone | On | Shows the visible tapered cone and its dust; off, the light alone. |
+| Show Cone | Off | Shows the visible tapered cone and its dust; off, the light alone. |
 | Battery Minutes | 1 (0 to 60) | Minutes of light from a full battery (0 never drains). |
 | Beam Look | Flash and Flare | The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types. |
-| DarkDoomZ Beam Type | Halogen | Under the DarkDoomZ look, its type sets how far the light reaches; Beam Quality still sets the cone. |
-| DarkDoomZ Spill Light | On | Under the DarkDoomZ look, a spill light beside the beam light. |
+| DarkDoomZ Beam Type | Halogen | Under the DarkDoomZ look, its type sets the light's color, pool size and reach; Beam Quality still sets the cone. |
 | **Flare Light** | | |
 | Light Radius | 140 (48 to 480) | The flare light's radius in map units. |
 | Most Lit at Once | 3 (1 to 12) | At most this many lit flares give light at once; the oldest goes dark. |
@@ -166,11 +168,11 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 - Only boxes are scattered. Single flares are not placed in maps, and boxes are not scattered again on a saved game or a hub map you come back to.
 - A hand further than 96 units from your body throws from your body; a hand pushed through a wall throws from where the wall stops it.
 - A thrown flare's upward angle is not capped.
-- The beam is placed 35 times a second from the hand, ahead of it by the hand's last move and turn (the cone a whole step, drawn smoothly between steps; the light half a step, and it jumps from step to step). A hand that stops or turns back sharply is overshot for one step.
+- The beam is placed 35 times a second. The cone is placed ahead of the hand by its last move and turn and drawn smoothly between steps; a hand that stops or turns back sharply overshoots it for one step. The pool steps 35 times a second and trails the hand by its Beam Weight on purpose; a sideways step under 1.5 map units is not made, and a hand held still is traced again only every 4 tics.
 - The battery refills by itself while the flashlight is off; there is no battery pickup in this mod.
 - In slow motion the flare in your hand burns at full speed; only a thrown or dropped flare and a monster's burn slow.
 - In a network game the clip of every other player is drawn at your own clip settings.
-- One spot light for each flashlight (two under the DarkDoomZ look with the spill light), and one point light for each flare, none with a shadow map.
+- One point light for each lit flashlight, where its beam lands, and one point light for each flare, none with a shadow map. The flashlight's light stays a real light with RSQ Glow In The Dark's Fake Lights on.
 
 ## Credits
 

@@ -158,7 +158,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Gun Bonsai | Without RSQ Gun Bonsai VR, its own "bonsai-level-up" event for a weapon makes the same wave |
 | RSQ Grenade | Asks "enabled" and reads the room's glow colour for its Room Complement explosion colour and the Neon Crescent |
 | RSQ Flashlight & Flare | Nothing read either way. DarkDoomZ's flashlight (and its spill light) was taken out of this copy; that mod draws DarkDoomZ's beam types itself |
-| Every RSQ mod that makes a light, and BD22 VR | Each asks "lights.fake" (`RSQGD_Service`, found by name, kept) before it makes a light; with Fake Lights on it makes a fake instead (tools/core/fakelight_template.zs, stamped into each). The flashlight's beam stays a real light (its spill light goes). The full list: lab/fx_lab/LIGHTS_AUDIT.md |
+| Every RSQ mod that makes a light, and BD22 VR | Each asks "lights.fake" (`RSQGD_Service`, found by name, kept) before it makes a light; with Fake Lights on it makes a fake instead (tools/core/fakelight_template.zs, stamped into each). The flashlight's beam stays a real light: one small light where the beam lands. The full list: lab/fx_lab/LIGHTS_AUDIT.md |
 | DarkDoomZ | Built in, with its own settings names (`ddz_*`), so mods that read or write them keep working. The separate darkdoomz.pk3 must not be loaded with this mod |
 | RSQ Gun Bonsai VR (menu) | The shared menu code looks for `RSQ_MeleeUpgradeService`; no row of this page is gated |
 | Every series mod | One "Radiant Silvergun Options" entry; this mod adds the RSQ Glow In The Dark page to it |

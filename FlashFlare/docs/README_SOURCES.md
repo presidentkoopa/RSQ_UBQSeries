@@ -64,7 +64,7 @@ its function. Rows R19, R22, R29 and L14 were re-read in the working tree on 202
 | R20 | The clip without the Rig: 0.10 m forward, 0.17 m toward the off hand's side, 0.22 m under the eyes | T:765, T:766, T:767, T:768, C:46, C:47, C:48 | RSQFF_Torches.Clip |
 | R20 | The take: needs Flashlight on; raised in the off hand; a sound; a buzz; switched on at once (a click) | T:327, T:335, T:339, T:340, T:342, T:377, C:33 | RSQFF_Torches.Take; SetOn |
 | R21 | A trigger press with the flashlight out toggles it; a click and a buzz of 0.15 for 2 tics | T:745, T:321, T:367, T:377, T:378 | RSQFF_Torches.Hands; NetworkProcess; SetOn |
-| R22 | One spot light at the lens, turned along the flashlight, its intensity the range | T:485, T:561, T:565, T:566, T:571 | RSQFF_Torches.Beam |
+| R22 | One point light where the beam lands, its lit sphere grown with the distance up to Beam Quality's cap, dimmed by the distance to nothing at the reach; the aim a spring behind the hand (2026-12-15) | T:126, T:284, T:285, T:626, T:639, T:651, T:783, T:786, T:790 | RSQFF_TorchPool; RSQFF_Torches.Range; PoolMax; Beam; PlacePool |
 | R22 | Quest range 448; Medium 10 and 22 degrees; Warm White FFDCA8 | T:255, T:250, T:272, C:34, C:35, C:36 | RSQFF_Torches.Range; SizeAngles; Rgb |
 | R22 | The cone is Beam Length (4 m) long, cut at what one trace meets first (walls, solid actors); Show Cone off removes it | T:627, T:632, T:678, T:604, C:37, C:42 | RSQFF_Torches.Beam; Trace |
 | R23 | Grip at the clip with it out: the back event; put away, lights off, the off hand gets back what it had, a sound | T:744, T:320, T:348, T:350, T:351, T:352 | RSQFF_Torches.Hands; NetworkProcess; Back |
@@ -95,7 +95,7 @@ its function. Rows R19, R22, R29 and L14 were re-read in the working tree on 202
 | R37 | PCVR range 640, High 896; the two-layer cone and dust on PCVR and High | T:255, T:635, T:642, C:36 | RSQFF_Torches.Range; Beam |
 | R38 | Beam Hotspot on: a sprite where the trace lands; the trace runs to 2.5 times the range and the sprite fades past the range | T:650, T:652, T:587, T:661, C:38 | RSQFF_Torches.Beam |
 | R39 | Beam Look: DarkDoomZ (1) replaces the colour, angles and range with the type's; Halogen is the default type | D:51, T:512, T:515, D:58, D:67, D:68, C:39, C:40 | RSQFF_DdzLight.On; RSQFF_Torches.Beam; RSQFF_DdzLight.Get |
-| R39 | The spill light is a second spot light, with the spill row on; off, one light at the average | D:52, T:575, T:577, D:95, C:41 | RSQFF_DdzLight.Spill; RSQFF_Torches.Beam; RSQFF_DdzLight.Main |
+| R39 | Under DarkDoomZ, one light from the average of beam and spill, its reach twice the averaged radius (the spill light is gone since 2026-12-15) | D:54, D:87, D:91, C:41 | RSQFF_DdzLight.Kind; RSQFF_DdzLight.Main |
 | R39 | Beam Size and Beam Colour are greyed under the DarkDoomZ look | M:48, M:50 | MENUDEF RSQFF_Options |
 | R40 | Bones Drop Battery Bits on, a Legion of Bones monster by class name: 8 in 100 one bit, 3 when boosted, asked of RSQ VisualRewards | Y:203, Y:205, Y:30, Y:31, Y:210, Y:159, Y:166, C:45 | RSQFF_Battery.Died; LobLoaded; IsLob |
 | R40 | A bit adds 15%: VisualRewards asks "battery.add" with its own share | T:826, VisualRewards/pk3/zscript/rsqvr/batterybit.zs:26 | RSQFF_TorchService.GetInt; RSQ_KRBatteryBit.TryPickup |
@@ -159,4 +159,4 @@ its function. Rows R19, R22, R29 and L14 were re-read in the working tree on 202
 | L15 | The battery recharges whenever the flashlight is not on; the only other refills are the kill and the bits | Y:114, Y:199, T:826 | RSQFF_Battery.Tick; Died; RSQFF_TorchService.GetInt |
 | L16 | The clip's place is read from this machine's settings, for every player | T:765, T:235, S:54 | RSQFF_Torches.Clip; LNum; RSQFF_Shown.WorldTick |
 | L17 | SlowMo's speed is asked only by the monster's burn; a flare's burn counts one tic a tic | F:115, B:91 | RSQFF_OnFire.W; RSQFF_Burner.BurnTick |
-| L18 | One spot light a flashlight, a spill light under DarkDoomZ; one point light a flare; no shadow maps | T:561, T:577, T:129, D:120, B:132 | RSQFF_Torches.Beam; RSQFF_TorchSpot Default; RSQFF_TorchSpill Default; RSQFF_Burner.Lamp |
+| L18 | One point light a lit flashlight, where its beam lands; one point light a flare; no shadow maps | T:790, T:130, B:132 | RSQFF_Torches.PlacePool; RSQFF_TorchPool Default; RSQFF_Burner.Lamp |

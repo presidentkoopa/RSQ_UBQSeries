@@ -4,13 +4,15 @@
 // ALTERED SOURCE. This file is NOT the original DarkDoomZ. It is a rewrite, for RSQ FnF, of the flashlight part of
 // DarkDoomZ's zscript.zsc (github.com/caligari87/darkdoomz, classes DarkDoomZ_Flashlight and DarkDoomZ_Spotlight):
 //   CARRIED: its four flashlight types (Incandescent, Halogen, LED, Red Filter) with their colours, beam and spill angles
-//     and radii, number for number; its two qualities (Simple: one spot light averaging beam and spill; Fancy: a beam
-//     light plus a spill light at 0.75 of the colour); attenuated spot lights.
-//   CHANGED: the lights hang on OUR flashlight model's lens and point along it (torch.zs Beam), never on the player;
-//     switched by our flashlight's trigger, not an inventory item; no shadow maps (Quest cost).
-//   NOT CARRIED: the damped-spring follow and its mounts (handheld / shoulders / helmet: in VR the hand is the mount, and
-//     a spring would make the light trail the hand and our cone), the toggle key, the item given to every player, the
-//     click sound (mshahen's, CC BY 3.0: the series uses stock Doom sounds only) and all of DarkDoomZ's darkness.
+//     and radii, number for number; its Simple quality (one light from the average of beam and spill).
+//   CHANGED: the light is FnF's own (torch.zs PlacePool, 2026-12-15): one attenuated point light where our flashlight's
+//     beam lands, from OUR flashlight model's lens, never on the player; the type's averaged angles size the pool and
+//     twice its averaged radius is the reach (the engine lights twice a light's intensity). Switched by our flashlight's
+//     trigger, not an inventory item; no shadow maps. Our own spring on the light's aim (torch.zs, THE WEIGHT) stands
+//     in for DarkDoomZ's damped-spring follow.
+//   NOT CARRIED: its Fancy quality (a second, spill light: dropped 2026-12-15, one light only), its mounts (handheld /
+//     shoulders / helmet: in VR the hand is the mount), the toggle key, the item given to every player, the click sound
+//     (mshahen's, CC BY 3.0: the series uses stock Doom sounds only) and all of DarkDoomZ's darkness.
 // Original credits (DarkDoomZ credits.md): Caligari87 (Sterling Parker); code by Kinsie, Gutawer, FishyClockwork,
 // phantombeta, Marisa Kirisame, Accensus; testing Fort of Hard Knox, a1337spy, Orange Bomb.
 // Class names are RSQFF_ only: DarkDoomZ itself can load alongside.
@@ -49,14 +51,13 @@ class RSQFF_DdzLight play
 {
 	// Light Style row: 0 FnF's own beam, 1 DarkDoomZ's
 	static bool On() { let c = RSQFF_CvKeep.Find("rsqff_fl_style"); return c && c.GetInt() == 1; }
-	static bool Spill() { let c = RSQFF_CvKeep.Find("rsqff_fl_ddz_spill"); return !c || c.GetBool(); }
+	static int Kind() { let c = RSQFF_CvKeep.Find("rsqff_fl_ddz_type"); return c ? clamp(c.GetInt(), 0, 3) : 1; }
 
+	// a new object: the flashlight keeps it while the type stays the same (torch.zs Beam)
 	static RSQFF_DdzType Get()
 	{
 		let t = new("RSQFF_DdzType");
-		let c = RSQFF_CvKeep.Find("rsqff_fl_ddz_type");
-		int k = c ? clamp(c.GetInt(), 0, 3) : 1;
-		switch (k)
+		switch (Kind())
 		{
 		case 0: // Incandescent
 			t.r = 255; t.g = 214; t.b = 170;
@@ -82,42 +83,18 @@ class RSQFF_DdzLight play
 		return t;
 	}
 
-	// the main light: Fancy (spill on) the beam; Simple the average of beam and spill (DarkDoomZ quality 0)
-	static void Main(RSQFF_DdzType t, out Color col, out double inner, out double outer, out int radius)
+	// the light: DarkDoomZ's Simple quality, the average of beam and spill; the reach is twice the averaged radius
+	static void Main(RSQFF_DdzType t, out Color col, out double inner, out double outer, out int reach)
 	{
 		col = Color(255, t.r, t.g, t.b);
-		if (Spill())
-		{
-			inner = t.beamInner; outer = t.beamOuter; radius = int(t.beamRadius);
-		}
-		else
-		{
-			inner = (t.beamInner + t.spillInner) / 2; outer = (t.beamOuter + t.spillOuter) / 2;
-			radius = int((t.beamRadius + t.spillRadius) / 2);
-		}
-	}
-
-	// the spill light (Fancy only), placed and turned with the main one
-	static void PlaceSpill(RSQFF_TorchSpill sp, RSQFF_DdzType t, Vector3 lens, double yaw, double pitch)
-	{
-		sp.SetOrigin(lens, true);
-		sp.angle = yaw;
-		sp.pitch = pitch;
-		sp.args[DynamicLight.LIGHT_RED] = int(t.r * 0.75);
-		sp.args[DynamicLight.LIGHT_GREEN] = int(t.g * 0.75);
-		sp.args[DynamicLight.LIGHT_BLUE] = int(t.b * 0.75);
-		sp.args[DynamicLight.LIGHT_INTENSITY] = int(t.spillRadius);
-		sp.SpotInnerAngle = t.spillInner;
-		sp.SpotOuterAngle = t.spillOuter;
+		inner = (t.beamInner + t.spillInner) / 2; outer = (t.beamOuter + t.spillOuter) / 2;
+		reach = int(t.beamRadius + t.spillRadius);
 	}
 }
 
-// DarkDoomZ's spill light (its SelfLight2), from our lens
+// DarkDoomZ's old spill light (until 2026-12-15), kept by name only so a savegame made with it on still loads: such a
+// light goes out on its first tic
 class RSQFF_TorchSpill : SpotLight
 {
-	Default
-	{
-		+DYNAMICLIGHT.NOSHADOWMAP
-		+DYNAMICLIGHT.ATTENUATE
-	}
+	override void Tick() { Destroy(); }
 }

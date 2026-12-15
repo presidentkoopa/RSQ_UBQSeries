@@ -14,10 +14,11 @@
 // HELD in Brutal Doom 22 VR Reloaded's shotgun pump / forend support hand (fbx_s192_L.md3 frame 1; tools/gen_torch.py),
 // drawn in BD22 VR's off-hand MODELDEF placement (as the flare is), toned by its Hand Skin Tone (model slot 7).
 //
-// BUDGET (FLASHLIGHT_PROPOSAL.md 2: a spot light costs like a point light of its whole range): ONE spot light per flashlight,
-// no shadow map, its range set by Beam Quality (Quest 448, PCVR 640, High 896). The cone is one model, unlit (additive,
-// full bright, drawn AddStencil in the beam's colour); the hotspot one sprite, no light; one LineTrace a tic (every 2nd tic
-// on Quest). Dust (PCVR, High) is particles, no actors.
+// BUDGET, 2026-12-15 (owner: "our flashlight just needs to be an optimized as hell ... if that means we lose the cool cone
+// then so be it ... a optimized, good vr flashlight that feels like the light has some weight to it"): ONE small point light
+// where the beam lands (THE POOL, Beam), no shadow map, no spot light from the hand. The cone is one model, unlit (additive,
+// full bright, drawn AddStencil in the beam's colour), now off by default (Show Cone); the hotspot one sprite, no light;
+// at most one LineTrace a tic. Dust (PCVR, High, cone on) is particles, no actors.
 // THE CONE IS A WORLD ACTOR, NEVER AN OVERLAY OF THE HAND (owner 11-05 06:02: "the flashlight hides enemy sprites when over
 // them?"): in VR QuestZDoom 17.3 draws the player's HUD models after the opaque scene and before the translucent pass
 // (hw_drawinfo.cpp: DrawPlayerSprites ahead of RenderTranslucent when RenderPlayerSpritesInScene) with depth writes on and
@@ -120,14 +121,22 @@ class RSQFF_Torch : Weapon
 	}
 }
 
-// the beam's one light: a spot light at the lens, turned to the beam each tic
-class RSQFF_TorchSpot : SpotLight
+// THE BEAM'S ONE LIGHT (2026-12-15): a point light just in front of where the beam lands, sized and dimmed by the distance
+// (RSQFF_Torches.Pool). No shadow map; attenuated, so the pool is brightest where the beam meets the surface square on.
+class RSQFF_TorchPool : PointLight
 {
 	Default
 	{
 		+DYNAMICLIGHT.NOSHADOWMAP
 		+DYNAMICLIGHT.ATTENUATE
 	}
+}
+
+// the old beam light (a spot light from the lens, until 2026-12-15), kept by name only so a savegame made with the
+// flashlight on still loads: such a light goes out on its first tic
+class RSQFF_TorchSpot : SpotLight
+{
+	override void Tick() { Destroy(); }
 }
 
 // the visible beam: tools/gen_torch.py's cone (along model +Z), turned by pitch + 90, its frame the length (A-Z, 1/26 steps),
@@ -193,9 +202,15 @@ class RSQFF_Torches : EventHandler
 	// 2026-11-27 (owner: "the flashlight beam not lagging with the flashlight mesh"; Beam, "THE BEAM AHEAD OF THE HAND")
 	const LEAD_JUMP = 24.0;    // map units the lens moves in one tic that is no hand moving (a teleport, a new level)
 	const LEAD_COS = 0.9;      // the beam turned further than this in one tic (about 26 degrees: a snap turn) is not led
-	const LIGHT_LEAD = 0.5;    // tics the light is placed ahead of the hand (the engine holds a light still for a tic)
 	const BODY_JUMP = 64.0;    // 2026-12-12: the body moved this much further than its velocity carried it (a teleport, a new level)
 	const HOT_JUMP = 32.0;     // 2026-12-12: the hotspot moved this far between traces (the beam crossed an edge): not led
+	// THE POOL (2026-12-15; Pool)
+	const POOL_MIN = 64.0;     // the smallest lit sphere (map units; the engine lights twice the light's intensity)
+	const POOL_BACK = 0.3;     // the light stands this share of its sphere in front of what the beam meets
+	const POOL_STEP = 4;       // its intensity moves in these steps ...
+	const POOL_HYST = 6;       // ... and only once it is this far off (a new size re-links the light: a_dynlight.cpp)
+	const POOL_MOVE = 1.5;     // map units: a smaller sideways move is not made (a move across the map re-links it)
+	const RETRACE = 4;         // tics: a still hand traces again at least this often (a monster walking into the beam)
 
 	// ---- synced ----
 	int phase[MAXPLAYERS];
@@ -203,8 +218,12 @@ class RSQFF_Torches : EventHandler
 	String prevOff[MAXPLAYERS];
 	int pick[MAXPLAYERS];             // the colour picked at the last switch-on (Random)
 	bool gripDown[MAXPLAYERS];
-	RSQFF_TorchSpot spot[MAXPLAYERS];
-	RSQFF_TorchSpill spill[MAXPLAYERS];   // Light Style DarkDoomZ, Fancy: its spill light (ddzlight.zs)
+	RSQFF_TorchPool pool[MAXPLAYERS];   // the beam's one light (2026-12-15)
+	int poolI[MAXPLAYERS];              // its intensity as last set (0: none yet)
+	int onTic[MAXPLAYERS];              // when it was last switched on (the warm-up)
+	Vector3 aim[MAXPLAYERS], aimVel[MAXPLAYERS];   // THE WEIGHT: the light's direction, a spring behind the hand's
+	bool aimOk[MAXPLAYERS];
+	Vector3 traceLens[MAXPLAYERS], traceDir[MAXPLAYERS];   // the last trace's start and direction (a still hand is not re-traced)
 	RSQFF_TorchCone cone[MAXPLAYERS];
 	RSQFF_TorchHot hot[MAXPLAYERS];
 	Vector3 lastLens[MAXPLAYERS];     // the lens a tic ago (the cone is moved a tic ahead of the hand)
@@ -223,7 +242,7 @@ class RSQFF_Torches : EventHandler
 	bool lastLensOk[MAXPLAYERS];
 	double hitDist[MAXPLAYERS];       // map units along the beam to what it meets (0: nothing in reach)
 	Vector3 hitPos[MAXPLAYERS], hitNorm[MAXPLAYERS];
-	int traceAt[MAXPLAYERS];
+	int traceAt[MAXPLAYERS];          // the tic of the last trace (0: trace now)
 	int takeWant[MAXPLAYERS];         // a take asked for while the engine steadies the gun (level.maptime + 1), as the flare's (handler.zs)
 	int offKeyTic[MAXPLAYERS];        // when a key bound to +oh_attack last went down with the flashlight out (InputProcess)
 	int lightsPeak;
@@ -232,6 +251,9 @@ class RSQFF_Torches : EventHandler
 	private transient bool gripPrev, trigPrev, bodyPrimed;
 	private transient int waitUntil, offKeySeen;
 	private transient double myBodyYaw;
+	// DarkDoomZ's numbers for the type in use, made once and kept (not a new object a tic)
+	private transient RSQFF_DdzType ddzKept;
+	private transient int ddzKeptKind;
 
 	static RSQFF_Torches Get() { return RSQFF_Torches(RSQFF_CvKeep.Handler("RSQFF_Torches")); }
 	static bool FlOn() { let c = RSQFF_CvKeep.Find("rsqff_fl_on"); return !c || c.GetBool(); }
@@ -255,9 +277,18 @@ class RSQFF_Torches : EventHandler
 		else if (s == 1) { inner = 10; outer = 22; }
 		else { inner = 16; outer = 32; }
 	}
-	// Beam Quality: Quest / PCVR / High -- the light's range, the cone, its brightness, dust, the trace's rate
+	// Beam Quality: Quest / PCVR / High -- how far the light reaches (map units along the beam; the pool fades out by then),
+	// the largest sphere its pool may light, the cone's layers and dust. 2026-12-15: the reach was the spot light's
+	// intensity 448 / 640 / 896, which lit a sphere of twice that round the hand.
 	static int Quality() { return clamp(SInt("rsqff_fl_quality", 0), 0, 2); }
-	static int Range() { int q = Quality(); return q == 0 ? 448 : (q == 1 ? 640 : 896); }
+	static int Range() { int q = Quality(); return q == 0 ? 640 : (q == 1 ? 896 : 1152); }
+	static double PoolMax() { int q = Quality(); return q == 0 ? 192.0 : (q == 1 ? 256.0 : 320.0); }
+	// Beam Weight (2026-12-15): the spring's smooth time in tics, Off / Light / Medium / Heavy
+	static double WeightTics()
+	{
+		int w = clamp(SInt("rsqff_fl_weight", 2), 0, 3);
+		return w == 0 ? 0.0 : (w == 1 ? 1.2 : (w == 2 ? 2.0 : 3.5));
+	}
 
 	// BEAM COLOUR: SIX (owner 2026-11-06: "Warm White, White, and the four Bossfight colours", no special powers): 20 Warm White
 	// (the default), 0 White, and RSQ Miniboss's PALETTE (handler.zs): 21 Pink FF3CC8, 22 Cyan 40E0FF, 23 Amber FFB020, 24 Violet
@@ -378,6 +409,7 @@ class RSQFF_Torches : EventHandler
 			pick[n] = nw;
 		}
 		if (!on) LightsOff(n);
+		else onTic[n] = level.maptime;
 		traceAt[n] = 0;
 		if (SInt("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
 		RSQFF_Buzzer.Start(pmo, 1, 0.15, 2);
@@ -423,12 +455,14 @@ class RSQFF_Torches : EventHandler
 
 	private void LightsOff(int n)
 	{
-		if (spot[n]) spot[n].Destroy();
-		if (spill[n]) spill[n].Destroy();
-		spill[n] = null;
+		if (pool[n]) pool[n].Destroy();
 		if (cone[n]) cone[n].Destroy();
 		if (hot[n]) hot[n].Destroy();
-		spot[n] = null; cone[n] = null; hot[n] = null;
+		pool[n] = null; cone[n] = null; hot[n] = null;
+		poolI[n] = 0;
+		aimOk[n] = false;
+		aimVel[n] = (0, 0, 0);
+		traceAt[n] = 0;
 		lastLensOk[n] = false;
 		hitDist[n] = 0;
 		hotMv[n] = (0, 0, 0);
@@ -446,7 +480,7 @@ class RSQFF_Torches : EventHandler
 			if (!playeringame[n] || !players[n].mo) { if (phase[n] != T_NONE) { phase[n] = T_NONE; LightsOff(n); } continue; }
 			Keep(players[n].mo, n);
 			RSQFF_Battery.Tick(self, players[n].mo, n);
-			if (spot[n]) live++;
+			if (pool[n]) live++;
 		}
 		lightsPeak = max(lightsPeak, live);
 		let me = players[consoleplayer];
@@ -513,28 +547,22 @@ class RSQFF_Torches : EventHandler
 		}
 		double dl = dir.Length();
 		dir = dl > 0 ? dir / dl : (cos(pmo.angle), sin(pmo.angle), 0);    // map units
-		double yaw = atan2(dir.y, dir.x);
-		double mapPitch = -asin(clamp(dir.z, -1, 1));
-		Vector3 rd = (dir.x, dir.y, dir.z * ps);
-		rd /= rd.Length();                                                   // the real direction (the cone is drawn in it)
-		double realPitch = -asin(clamp(rd.z, -1, 1));
 
 		double inner, outer; SizeAngles(inner, outer);
 		int q = Quality();
 		int range = Range();
-		beamDir[n] = dir;
 		beamLens[n] = lens;
 		int c = SInt("rsqff_fl_color", 20);
 		Color col = Shade(c == RANDOM_COL ? pick[n] : c);
 		// LIGHT STYLE DARKDOOMZ (owner 11-06, item 9; ddzlight.zs, a zlib rewrite of DarkDoomZ's flashlight): its type's
-		// colour, angles and radius, its spill light, from our lens
-		RSQFF_DdzType ddz = null;
+		// colour, angles and reach (one light since 2026-12-15: DarkDoomZ's own Simple quality)
 		if (RSQFF_DdzLight.On())
 		{
-			ddz = RSQFF_DdzLight.Get();
-			RSQFF_DdzLight.Main(ddz, col, inner, outer, range);
+			int kind = RSQFF_DdzLight.Kind();
+			if (!ddzKept || ddzKeptKind != kind) { ddzKept = RSQFF_DdzLight.Get(); ddzKeptKind = kind; }
+			RSQFF_DdzLight.Main(ddzKept, col, inner, outer, range);
 		}
-		// LOW BATTERY (battery.zs, Ermac's dim and flicker): the light's reach and the spot's angles, the cone fainter with it
+		// LOW BATTERY (battery.zs, Ermac's dim and flicker): the light's reach and the beam's angles, the cone fainter with it
 		double dimI = 1.0, dimIn = 1.0, dimOut = 1.0;
 		[dimI, dimIn, dimOut] = RSQFF_Battery.Dim(n);
 		range = max(16, int(ceil(range * dimI)));
@@ -544,36 +572,23 @@ class RSQFF_Torches : EventHandler
 		beamOuter[n] = outer;
 
 		// THE BEAM AHEAD OF THE HAND (owner 2026-11-27: "figure a way to get the flashlight beam not lagging with the
-		// flashlight mesh"). WHY IT LAGGED: the engine draws the flashlight in the hand from the controller's pose of each
-		// rendered frame; this runs once a tic (WorldTick), from the pose the last frame before the tic left in the pawn's
-		// OffhandPos / OffhandAngle / OffhandPitch / OffhandRoll (RSQFF_Geo.HandPoint; no network event in between).
-		//   THE CONE: its place was already led a tic (below), but its direction was set to the hand's at the tic and the
-		//     engine drew it at exactly that until the next tic (a model's angles are only blended between tics with
-		//     +INTERPOLATEANGLES, which the cone did not have): up to a tic behind a turning wrist, in 35 steps a second,
-		//     and worst at the cone's far end. Now its angles are led as its place is: PrevAngles = the beam now (set
-		//     through ClearInterpolation), Angles = the beam one tic on, so between tics the engine draws now + f x the
-		//     last tic's turn, where a steadily turning hand is (RSQ Distance Grab's laser.zs, "LEADING THE HAND").
-		//   THE LIGHT: the engine copies a dynamic light's place from its actor once a tic and never blends it between
-		//     tics (a_dynlight.cpp UpdateLocation; hw_dynlightdata.cpp AddLightToList), so SetOrigin's `moving` does
-		//     nothing for it and it stood where the lens was at the tic: 0 to 1 tic behind the hand, half a tic on
-		//     average. It is now placed and turned LIGHT_LEAD (half) a tic ahead, so it is as often ahead as behind. It
-		//     still steps 35 times a second: ZScript cannot move a light between tics.
-		// A jump (a teleport, a new level, a snap turn) is led nowhere. What the beam meets (Trace) and a kill in the beam
-		// (beamLens / beamDir, battery.zs) still use the hand as it is this tic. Code only, not run.
-		// 2026-12-12 code read: the lead was the lens's whole WORLD move last tic, cut at LEAD_JUMP (24 units) -- so a Grapple
-		// pull, a Distance Grab flight, a strafe-run or a fast lift (the body alone 24+ units a tic) dropped the lead and the
-		// beam sat a full tic behind exactly when moving fastest (flicking led / not led near the line), and on every stop
-		// it was still led a tic of walking ahead, then snapped back. Now the body is led by the move it makes THIS tic (its
-		// Vel.xy: the players think before WorldTick, the pawn moves after it, p_tick.cpp) and the hand by its own move
-		// against the body; a jump is the body landing far from where its velocity sent it (a teleport, a new level), the
-		// hand jumping against the body, or a snap turn. Exact with the HandSync'd lens (RSQFF_Geo.HandPoint).
+		// flashlight mesh"), for THE CONE only since 2026-12-15 (the light trails the hand on purpose now: THE WEIGHT).
+		// The engine draws the flashlight in the hand from the controller's pose of each rendered frame; this runs once a
+		// tic (WorldTick), from the pose the last frame before the tic left in the pawn's OffhandPos / OffhandAngle /
+		// OffhandPitch / OffhandRoll (RSQFF_Geo.HandPoint). The cone's place and angles are led a tic: PrevAngles = the beam
+		// now (set through ClearInterpolation), Angles = the beam one tic on, so between tics the engine draws now + f x the
+		// last tic's turn, where a steadily turning hand is (RSQ Distance Grab's laser.zs, "LEADING THE HAND").
+		// 2026-12-12: the body is led by the move it makes THIS tic (its Vel.xy: the players think before WorldTick, the
+		// pawn moves after it, p_tick.cpp) and the hand by its own move against the body; a jump is the body landing far
+		// from where its velocity sent it (a teleport, a new level), the hand jumping against the body, or a snap turn.
 		Vector3 mv = (0, 0, 0), dv = (0, 0, 0);
 		Vector3 body = RSQFF_HandSync.Body(pmo);
+		bool jump = !lastLensOk[n];
 		if (lastLensOk[n])
 		{
 			Vector3 bodyMv = body - lastBody[n];
 			Vector3 handMv = (lens - body) - (lastLens[n] - lastBody[n]);
-			bool jump = (bodyMv.xy - lastVel[n]).Length() >= BODY_JUMP || handMv.Length() >= LEAD_JUMP || (dir dot lastDir[n]) < LEAD_COS;
+			jump = (bodyMv.xy - lastVel[n]).Length() >= BODY_JUMP || handMv.Length() >= LEAD_JUMP || (dir dot lastDir[n]) < LEAD_COS;
 			if (!jump)
 			{
 				mv = handMv + (pmo.Vel.x, pmo.Vel.y, bodyMv.z);
@@ -585,66 +600,74 @@ class RSQFF_Torches : EventHandler
 		lastLens[n] = lens;
 		lastDir[n] = dir;
 		lastLensOk[n] = true;
-		Vector3 lightAt = lens + mv * LIGHT_LEAD;
-		Vector3 ld = dir + dv * LIGHT_LEAD;
-		double ldl = ld.Length();
-		ld = ldl > 0.000001 ? ld / ldl : dir;
-		double lightYaw = atan2(ld.y, ld.x);
-		double lightPitch = -asin(clamp(ld.z, -1, 1));
 
-		// the light
-		// 2026-12-12 code read (ENGINE LIMIT, no fix here): the pool of light still steps 35 times a second -- QZD copies a
-		// light's place from its actor once a tic (a_dynlight.cpp UpdateLocation) and draws it unblended
-		// (hw_dynlightdata.cpp), so next to the cone (blended every frame) a fast wrist sweep shows the pool stepping.
-		// LIGHT_LEAD only centres the error. Only an engine change (an interpolated position for actor lights) removes it.
-		if (!spot[n]) spot[n] = RSQFF_TorchSpot(Actor.Spawn("RSQFF_TorchSpot", lens, NO_REPLACE));
-		let s = spot[n];
-		if (s)
+		// THE WEIGHT (owner 2026-12-15: "feels like the light has some weight to it"): the light's direction is a critically
+		// damped spring behind the hand's (the closed-form "smooth damp" step, one tic at a time: stable at any setting, no
+		// overshoot). A fast flick leaves the pool a few tics behind and it settles onto the beam's line with no bounce; the
+		// hand's small tremor is smoothed out of it. Only the direction is weighted: the pool starts from the lens where it is,
+		// so walking never drags it. A snap turn, a teleport or a new level puts it straight on the beam. Beam Weight sets the
+		// spring's smooth time (Off, Light 1.2, Medium 2, Heavy 3.5 tics).
+		double wt = WeightTics();
+		if (!aimOk[n] || jump || wt <= 0)
 		{
-			s.SetOrigin(lightAt, true);
-			s.angle = lightYaw;
-			s.pitch = lightPitch;
-			s.args[DynamicLight.LIGHT_RED] = col.r;
-			s.args[DynamicLight.LIGHT_GREEN] = col.g;
-			s.args[DynamicLight.LIGHT_BLUE] = col.b;
-			// 2026-12-12 code read: the engine lights (and links every surface within) a sphere of TWICE the intensity
-			// (a_dynlight.cpp UpdateLocation: radius = intensity * 2; GetRadius() = m_currentRadius * 2), so Range()
-			// 448 / 640 / 896 lights 896 / 1280 / 1792 units: 4x the area FLASHLIGHT_PROPOSAL.md budgeted, re-linked every
-			// tic the lens moves. KEPT as it is (lead): that reach is the look the owner tuned by eye; halving it would
-			// halve the beam. If the frame rate in big rooms needs it, (range + 1) / 2 here is the switch.
-			s.args[DynamicLight.LIGHT_INTENSITY] = range;
-			s.SpotInnerAngle = inner;
-			s.SpotOuterAngle = outer;
+			aim[n] = dir;
+			aimVel[n] = (0, 0, 0);
+			aimOk[n] = true;
 		}
-		if (ddz && RSQFF_DdzLight.Spill() && !RSQFF_FakeLights.On())   // Fake Lights: the beam's one light only, no spill
+		else
 		{
-			if (!spill[n]) spill[n] = RSQFF_TorchSpill(Actor.Spawn("RSQFF_TorchSpill", lens, NO_REPLACE));
-			if (spill[n]) RSQFF_DdzLight.PlaceSpill(spill[n], ddz, lightAt, lightYaw, lightPitch);   // 2026-11-27: led with the light
+			double w = 2.0 / wt;
+			double e = 1.0 / (1.0 + w + 0.48 * w * w + 0.235 * w * w * w);
+			Vector3 ch = aim[n] - dir;
+			Vector3 tmp = aimVel[n] + ch * w;
+			aimVel[n] = (aimVel[n] - tmp * w) * e;
+			Vector3 a = dir + (ch + tmp) * e;
+			double al = a.Length();
+			aim[n] = al > 0.000001 ? a / al : dir;
 		}
-		else if (spill[n]) { spill[n].Destroy(); spill[n] = null; }
+		Vector3 ad0 = aim[n];
+		beamDir[n] = ad0;   // a kill in the beam (battery.zs) is judged along the light
 
-		// the trace: every tic (PCVR, High) or every 2nd (Quest); what the beam meets first, a wall or a monster
-		int every = q == 0 ? 2 : 1;
-		if (traceAt[n] <= level.maptime)
+		// THE TRACE: what the light's line meets first, a wall, a floor or a monster, out to the reach. A hand held still
+		// (the light turned under 0.1 degree and the lens moved under half a unit) is traced again only every RETRACE tics.
+		bool still = traceAt[n] > 0 && (ad0 dot traceDir[n]) > 0.9999985 && (lens - traceLens[n]).Length() < 0.5;
+		int since = level.maptime - traceAt[n];
+		if (traceAt[n] <= 0 || !still || since >= RETRACE)
 		{
-			traceAt[n] = level.maptime + every;
 			Vector3 oldHit = hitPos[n];
 			double oldDist = hitDist[n];
-			Trace(pmo, n, lens, yaw, mapPitch, range * 2.5);
+			Trace(pmo, n, lens, atan2(ad0.y, ad0.x), -asin(clamp(ad0.z, -1, 1)), range);
+			traceLens[n] = lens;
+			traceDir[n] = ad0;
 			// 2026-12-12: the hotspot's move a tic, for its lead (below); a jump (the beam crossing an edge) is not led
 			hotMv[n] = (0, 0, 0);
-			if (oldDist > 0 && hitDist[n] > 0)
+			if (traceAt[n] > 0 && oldDist > 0 && hitDist[n] > 0 && since > 0)
 			{
 				Vector3 hm = hitPos[n] - oldHit;
-				if (hm.Length() < HOT_JUMP) hotMv[n] = hm / every;
+				if (hm.Length() < HOT_JUMP) hotMv[n] = hm / since;
 			}
+			traceAt[n] = max(1, level.maptime);
 		}
+		PlacePool(n, lens, ad0, range, inner, outer, col, dimI);
 
 		// the cone, a tic ahead: Pos = the lens plus its last tic's move, Prev = the lens now, so the engine's interpolation
 		// (Prev -> Pos over the tic) draws it where the hand is drawn, not a tic behind (owner 11-05 00:43: "The flashlight
 		// cone lags"). A jump (a teleport, a new level) is not carried ahead.
 		// 2026-11-27 (owner: "the flashlight beam not lagging with the flashlight mesh"): its direction a tic ahead as well
 		// (mv and dv: THE BEAM AHEAD OF THE HAND, above), in the real direction the cone is drawn in
+		// SHOW CONE (owner 11-06: "our tapered cone as an optional visual"): off, no cone and no dust; the light stays.
+		// Off by default since 2026-12-15 (owner: "if that means we lose the cool cone then so be it"); it stays on the
+		// flashlight's own line, so on a fast flick the pool trails it (THE WEIGHT).
+		if (SInt("rsqff_fl_cone", 0) <= 0)
+		{
+			if (cone[n]) { cone[n].Destroy(); cone[n] = null; }
+		}
+		else
+		{
+		double yaw = atan2(dir.y, dir.x);
+		Vector3 rd = (dir.x, dir.y, dir.z * ps);
+		rd /= rd.Length();                                                   // the real direction (the cone is drawn in it)
+		double realPitch = -asin(clamp(rd.z, -1, 1));
 		Vector3 ahead = lens + mv;
 		Vector3 ad = dir + dv;
 		ad = (ad.x, ad.y, ad.z * ps);
@@ -653,13 +676,6 @@ class RSQFF_Torches : EventHandler
 		double aheadYaw = atan2(ad.y, ad.x);
 		double aheadPitch = -asin(clamp(ad.z, -1, 1));
 		double half = (inner + outer) * 0.5;
-		// SHOW CONE (owner 11-06: "our tapered cone as an optional visual"): off, no cone and no dust; the light stays
-		if (SInt("rsqff_fl_cone", 1) <= 0)
-		{
-			if (cone[n]) { cone[n].Destroy(); cone[n] = null; }
-		}
-		else
-		{
 		if (!cone[n]) cone[n] = RSQFF_TorchCone(Actor.Spawn("RSQFF_TorchCone", lens, NO_REPLACE));
 		let k = cone[n];
 		if (k)
@@ -696,10 +712,9 @@ class RSQFF_Torches : EventHandler
 		}
 		}
 
-		// the hotspot where it lands: sized by the distance, fainter on a glancing wall; it reaches past the light (to 2.5 x its
-		// range, fading from 1 x), so a far wall still shows where the beam lands for no light
+		// the hotspot where it lands: sized by the distance, fainter on a glancing wall and toward the end of the reach
 		// the hotspot is an Option, off by default (owner 11-05 08:30: "it doesn't seem like it lights anything, just slaps
-		// some kind of 'lit' texture on things"): the spot light does the lighting; this sprite only marks where it lands
+		// some kind of 'lit' texture on things"): the pool light does the lighting; this sprite only marks where it lands
 		if (hitDist[n] > 0 && SInt("rsqff_fl_hot", 0) > 0)
 		{
 			if (!hot[n]) hot[n] = RSQFF_TorchHot(Actor.Spawn("RSQFF_TorchHot", hitPos[n], NO_REPLACE));
@@ -708,16 +723,17 @@ class RSQFF_Torches : EventHandler
 			{
 				double d = hitDist[n];
 				// 2026-12-12 code read: SetOrigin(hit, true) drew it sliding from last tic's hit to this tic's, a full tic
-				// behind the beam (two on Quest, which traces every 2nd tic). Led as the cone is: Prev = the hit now (carried
-				// on by its move on a tic with no trace), Pos = a tic on.
-				int age = level.maptime + every - traceAt[n];
-				Vector3 hotAt = hitPos[n] + hotMv[n] * age - dir * 2;
+				// behind the beam. Led as the cone is: Prev = the hit now (carried on by its move on a tic with no trace),
+				// Pos = a tic on.
+				int age = level.maptime - traceAt[n];
+				Vector3 hotAt = hitPos[n] + hotMv[n] * age - ad0 * 2;
 				t.SetOrigin(hotAt + hotMv[n], true);
 				t.Prev = hotAt;
 				double r = d * tan(outer) * 0.75;
 				t.Scale.X = t.Scale.Y = clamp(r / 32.0, 0.08, 6.0);
-				double face = abs(dir dot hitNorm[n]);
-				double fade = d <= range ? 1.0 : clamp(1.0 - (d - range) / (1.5 * range), 0.0, 1.0);   // the hotspot reaches past the light
+				double face = abs(ad0 dot hitNorm[n]);
+				double fade = clamp(1.0 - d / range, 0.0, 1.0) * 4.0;   // it fades out over the last quarter of the reach
+				fade = min(fade, 1.0);
 				t.alpha = (0.25 + 0.45 * face) * fade * (d < 24 ? d / 24.0 : 1.0);
 				t.SetShade(col);
 				t.bInvisible = t.alpha <= 0.01;
@@ -725,6 +741,72 @@ class RSQFF_Torches : EventHandler
 		}
 		else if (hot[n]) hot[n].bInvisible = true;
 
+	}
+
+	// THE POOL (2026-12-15): the beam's one light, a small point light just in front of what the beam meets.
+	// WHY NOT THE SPOT LIGHT FROM THE HAND (QuestZDoom 17.3 source read, src/playsim/a_dynlight.cpp and
+	// src/rendering/hwrenderer/hw_dynlightdata.cpp, wadsrc shaders material_normal.fp):
+	//   - The engine lights a sphere of TWICE a light's intensity (UpdateLocation: radius = intensity * 2), spot or point
+	//     alike: a spot's cone only darkens pixels in the shader, it links and lights every surface in the whole sphere.
+	//     The old spot (intensity 448 / 640 / 896) lit a sphere of 896 / 1280 / 1792 units round the hand: every wall,
+	//     floor and ceiling within up to 56 m ran the light's maths for every pixel, in both eyes.
+	//   - A light whose place moves sideways (X or Y) or whose size changes is re-linked (LinkLight: a walk out over every
+	//     map section within that sphere, its light lists rebuilt). A hand never holds still, so the old spot re-linked
+	//     every tic over that whole sphere; a move in Z alone does not re-link.
+	//   - NOSHADOWMAP skips the shadow map (CollectWithinRadius: shadowmapped only without it); kept.
+	// So: one point light where the beam lands, its sphere just the pool's size (64 up to 192 / 256 / 320 units by Beam
+	// Quality: at most a fifth of the old sphere's width, a thirtieth of its volume), placed POOL_BACK of that sphere in
+	// front of the surface so the pool is brightest square on and soft at its edge. Its size grows with the distance as a
+	// cone's footprint does (Beam Size's angles), its brightness falls off with the distance and is gone by the reach. It
+	// is only re-linked when it moves sideways more than POOL_MOVE units or its size changes by POOL_HYST or more, set in
+	// POOL_STEP steps; its colour (the dimming) is set freely, which re-links nothing. Pointed at nothing within the reach
+	// it goes out (no light at all) and comes back when the beam meets something.
+	// THE WARM-UP: at switch-on the light comes up over five tics with one small dip, as a bulb that catches.
+	private void PlacePool(int n, Vector3 lens, Vector3 ad, int range, double inner, double outer, Color col, double dimI)
+	{
+		double d = hitDist[n];
+		double t = clamp(d / max(range, 1), 0.0, 1.0);
+		double bright = d > 0 ? (1.0 - t * t) * (1.0 - 0.3 * t) * dimI : 0.0;
+		int on = level.maptime - onTic[n];
+		if (on >= 0 && on < 5)
+		{
+			static const int WARM[] = { 30, 65, 50, 85, 95 };   // percent, tic by tic after the click
+			bright *= WARM[on] * 0.01;
+		}
+		int r = int(col.r * bright), g = int(col.g * bright), b = int(col.b * bright);
+		if (r + g + b < 6)
+		{
+			if (pool[n]) { pool[n].Destroy(); pool[n] = null; poolI[n] = 0; }
+			return;
+		}
+		double half = (inner + outer) * 0.5;
+		double sphere = clamp(2.0 * d * tan(half) + 32.0, POOL_MIN, PoolMax());
+		int want = int(sphere * 0.5 / POOL_STEP + 0.5) * POOL_STEP;
+		double back = min(sphere * POOL_BACK, max(d - 4.0, 0.0));
+		Vector3 at = lens + ad * (d - back);
+		let p = pool[n];
+		if (!p)
+		{
+			p = RSQFF_TorchPool(Actor.Spawn("RSQFF_TorchPool", at, NO_REPLACE));
+			pool[n] = p;
+			if (!p) return;
+			poolI[n] = 0;
+		}
+		else
+		{
+			// a small sideways move is not made (it would re-link); up and down is free
+			Vector3 was = p.pos;
+			if ((at.xy - was.xy).Length() < POOL_MOVE) at = (was.x, was.y, at.z);
+			if (at != was) p.SetOrigin(at, false);
+		}
+		if (poolI[n] <= 0 || abs(want - poolI[n]) >= POOL_HYST)
+		{
+			poolI[n] = want;
+			p.args[DynamicLight.LIGHT_INTENSITY] = want;
+		}
+		p.args[DynamicLight.LIGHT_RED] = r;
+		p.args[DynamicLight.LIGHT_GREEN] = g;
+		p.args[DynamicLight.LIGHT_BLUE] = b;
 	}
 
 	private void Trace(PlayerPawn pmo, int n, Vector3 lens, double yaw, double pitch, double dist)
