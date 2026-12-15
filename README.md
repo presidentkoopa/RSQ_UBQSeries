@@ -200,7 +200,6 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 <tr><td><a href="Graveyard/README.md"><img src="design/readme_art/cards/series/graveyard.png" alt="Graveyard" width="330"></a></td><td><a href="Gore/README.md"><img src="design/readme_art/cards/series/optimization.png" alt="Optimization" width="330"></a></td><td><a href="PlayLog/README.md"><img src="design/readme_art/cards/series/playlog.png" alt="PlayLog" width="330"></a></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_fx_lab.png" alt="FX Lab: load last"></td></tr>
 <tr><td><a href="#fxlab-guns"><img src="design/readme_art/cards/series/fxlabguns.png" alt="FX Lab: Guns" width="330"></a></td><td><a href="#fxlab-hits"><img src="design/readme_art/cards/series/fxlabhits.png" alt="FX Lab: Hits" width="330"></a></td><td><a href="#fxlab-enemies"><img src="design/readme_art/cards/series/fxlabenemies.png" alt="FX Lab: Enemies" width="330"></a></td></tr>
-<tr><td><a href="#gitd-experimental"><img src="design/readme_art/cards/series/gitdexperimental.png" alt="GITD Experimental" width="330"></a></td><td></td><td></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_weapon_packs.png" alt="Weapon packs: load one"></td></tr>
 <tr><td><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/cards/series/bd22vrreloaded.png" alt="BD22 VR Reloaded" width="330"></a></td><td><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/cards/series/wosreloaded.png" alt="WoS Reloaded 1.3" width="330"></a></td><td><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/cards/series/gnrcreloaded.png" alt="GNRC Reloaded 1.0" width="330"></a></td></tr>
 <tr><td><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/cards/series/vanillaplus.png" alt="Vanilla+ 0.8" width="330"></a></td><td><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/cards/series/brutalwolfvr.png" alt="Brutal Wolf VR" width="330"></a></td><td></td></tr>
@@ -292,9 +291,13 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 <a name="glow-in-the-dark"></a>
 <p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3"><img src="design/readme_art/mods/glowinthedark_title.gif" alt="RSQ Glow In The Dark"></a></p>
 
-[RSQ Glow In The Dark - Main Page](GlowInTheDark/README.md)
+[RSQ Glow In The Dark - Main Page](lab/fx_lab/experimental/gitd_experimental/README.md)
 
 Every room's walls glow in color, from the floor up and the ceiling down; liquids glow and breathe in their own colors; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and the glow answers what happens: a boss, slow motion, a kill chain, a level up. Despite being darker, there is more to see than ever thanks to SnakieJackie's MoreLights.
+
+Its Neon page adds a neon line where every wall meets the floor and ceiling, living liquids, explosion and DOWN flashes, a muzzle pulse, a boss heartbeat and beacons; Variety colors each room by its textures.
+
+<p align="center"><img src="design/readme_art/screens/gitd_experimental.jpg" alt="RSQ Glow In The Dark in the game: MAP01 with neon lines where the walls meet the floor and ceiling" width="700"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -508,19 +511,6 @@ Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's c
 A shader for every monster tier, on RSQ Monsters and the twelve RSQ_BDXMTiers packs: each color gets its own look, a synthwave edge, a hit burst or ring, and a wipe when a monster goes up a tier. The picture: one Baron per tier, down, and each look, across.
 
 <p align="center"><img src="design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ FX Lab: Enemies, in the game" width="600"></p>
-
-<p align="right"><a href="#contents">contents &uarr;</a></p>
-
-<p align="center"><img src="design/readme_art/mods/gitdexperimental_divider.png" alt=""></p>
-
-<a name="gitd-experimental"></a>
-<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3"><img src="design/readme_art/mods/gitdexperimental_title.gif" alt="RSQ Glow In The Dark with Neon"></a></p>
-
-[RSQ Glow In The Dark (with Neon) - Main Page](lab/fx_lab/experimental/gitd_experimental/README.md)
-
-Glow In The Dark with Neon merged in: a neon line where every wall meets the floor and ceiling, random room colors, and the darker map.
-
-<p align="center"><img src="design/readme_art/screens/gitd_experimental.jpg" alt="RSQ Glow In The Dark Experimental, in the game" width="700"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 

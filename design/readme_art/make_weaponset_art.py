@@ -119,10 +119,9 @@ SERIES = [
                       ('graveyard', 'Graveyard', 'Gravestones where you died'),
                       ('gore', 'Optimization', "BD22's gore, far cheaper"),
                       ('playlog', 'PlayLog', 'A play recorder for tuning')]),
-    ('FX LAB: LOAD LAST', 'pink', [('fxlabguns', 'FX Lab: Guns', 'Ammo, empty and head shot colors'),
+    ('FX LAB: LOAD LAST', 'pink', [('fxlabguns', 'FX Lab: Guns', 'Rarity colors, elements, ammo glitch'),
                       ('fxlabhits', 'FX Lab: Hits', 'Pixel hits and tier deaths'),
-                      ('fxlabenemies', 'FX Lab: Enemies', 'A shader for every monster tier'),
-                      ('gitdexperimental', 'GITD Experimental', 'Neon edges, random colors')]),
+                      ('fxlabenemies', 'FX Lab: Enemies', 'A shader for every monster tier')]),
 ]
 
 def gun_icon(setdir, cls, spr, frm, w=96, h=60, flip=1):
