@@ -83,7 +83,8 @@ class RSQMB_Handler : EventHandler
 		let keep = RSQMB_CvKeep.Find("rsqmb_champ_was");
 		if (!keep) return;
 		bool held = keep.GetInt() != -2;
-		if (held != (arrPhase != 0)) ChampForce(arrPhase != 0);
+		bool want = arrPhase != 0 || level.maptime < waveForceUntil;     // (a thrall wave holds it too, waves.zs)
+		if (held != want) ChampForce(want);
 	}
 
 	private void FindServices()

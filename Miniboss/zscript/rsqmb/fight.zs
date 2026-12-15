@@ -128,6 +128,7 @@ extend class RSQMB_Handler
 		{
 			let b = bosses[i];
 			if (!b || b.done || !b.mb) continue;
+			WaveStep(b);       // waves.zs: a thrall wave asked for lands, and its Champion fallback
 			WordsStep(b);
 			RoomGlow(b);
 		}

@@ -5,20 +5,53 @@
 // each life: 2 at its second life, 1 at its third), in the dead thralls' places, so never more alive than it landed
 // with: with fewer than two dead, fewer come; on its list, each of its own class, beamed in (RSQ VisualRewards' V1, else teleport fog)
 // 128 to 320 units from the Boss where you can see it, boosted as the first wave was (Boost, the thrall health). They give
-// it no Champion power back. Thrall Waves (rsqmb_thrall_waves, on) on RSQ Boss's page.
+// it no Champion power back.
+// THEY COME BACK BOOSTED LEGENDARY CHAMPIONS (owner 2026-12-15 10:40: "miniboss thralls don't come back as boosted
+// legendary champions, they should"). Legendary they were (Boost: LegenDoom's guaranteed pickup); a Champion only by
+// luck, since the first wave's is forced by Champions' own Override Chance held at 256 through the arrival (bossfight.zs
+// ChampForce) and nothing held it for a wave. Now a wave holds it too: asked for when the life is lost, the thralls
+// land CHAMP_LEAD tics on (a server cvar takes a tic to bite), Champions rolls on each as it spawns, and CHAMP_AT tics
+// after that any it did not take gets a colour token by name (ChampionFallback), as a landing thrall does. Thrall Waves (rsqmb_thrall_waves, on) on RSQ Boss's page.
 
 extend class RSQMB_Boss
 {
 	Array<Name> thrCls;    // each thrall's class as it was bound (handler.zs), the wave sends the same
 	int wavesSent;
+	int wavePendAt;        // the tic a wave asked for lands (0 none)
+	int waveFbAt;          // the tic its thralls get the Champion fallback (0 none)
+	Array<Actor> waveNew;  // the thralls of the wave just landed
 }
 
 extend class RSQMB_Handler
 {
+	int waveForceUntil;    // Champions' Override Chance is held at 256 until this tic for a wave (ChampGuard)
 	void ThrallWave(RSQMB_Boss b)
 	{
 		if (!b || !b.mb || b.big || b.thr.Size() == 0 || !CI('rsqmb_thrall_waves', 1)) return;
 		b.wavesSent++;
+		if (!Loaded("champion_Token")) { WaveLand(b); return; }
+		waveForceUntil = level.maptime + CHAMP_LEAD + CHAMP_AT + 2;
+		ChampForce(true);
+		b.wavePendAt = level.maptime + CHAMP_LEAD;
+	}
+	// fight.zs FightTick, every tic, each Boss
+	void WaveStep(RSQMB_Boss b)
+	{
+		int now = level.maptime;
+		if (b.wavePendAt > 0 && now >= b.wavePendAt) { b.wavePendAt = 0; WaveLand(b); b.waveFbAt = now + CHAMP_AT; }
+		if (b.waveFbAt > 0 && now >= b.waveFbAt)
+		{
+			b.waveFbAt = 0;
+			int made = 0;
+			for (int i = 0; i < b.waveNew.Size(); i++) if (b.waveNew[i] && b.waveNew[i].health > 0) { if (!IsChampion(b.waveNew[i])) made++; ChampionFallback(b.waveNew[i]); }
+			if (debug) Console.Printf("RSQMB thrall wave t%d: %d back, %d of them given a Champion colour by name (the rest Champions took itself)", now, b.waveNew.Size(), made);
+			b.waveNew.Clear();
+		}
+	}
+	void WaveLand(RSQMB_Boss b)
+	{
+		if (!b || !b.mb || b.done) return;
+		b.waveNew.Clear();
 		int want = clamp(CI('rsqmb_thrall_wave_n', 2), 1, 8);   // two a life (2026-12-15); only dead thralls' places are filled
 		PlayerPawn p = null;
 		double best = 1e9;
@@ -52,6 +85,7 @@ extend class RSQMB_Handler
 			let tok = RSQMB_Thrall(a.GiveInventoryType("RSQMB_Thrall"));
 			if (tok) tok.boss = b;
 			b.thr[i] = a;
+			b.waveNew.Push(a);
 			b.thrState[i] = RSQMB_Boss.ST_ALIVE;
 			if (i < b.thrPeak.Size()) b.thrPeak[i] = a.health;
 			int r = vr ? vr.GetInt("beam", "v1", col, 1.0, a, 'thrall') : 0;
