@@ -125,3 +125,9 @@ QZD 17.3 Linux engine (`tools/rig/bin`, PINS 9afc7509), load order above plus th
 | `proof/*.png`, `proof/triangles.md` | engine frames and the per-model triangle table |
 | `test/make_testpack.py`, `test/RSVT_Show.pk3`, `test/RSVT_Tint.pk3` | TEST ONLY show pack (`rsvt_mode` 1/2 grid KVX/MD3, 3 real items, 4/5 timing field, 6 empty, 7/8 culled grid; `rsvt_light 1`) and the magenta tint pack |
 | `test/rig_run.sh` | one engine run on the load order above, keeps the last frame |
+
+## Where the models ship (2026-12-15 08:20)
+
+The converted models are inside BD22 VR Reloaded itself (its `MODELDEF.rsqvox`, `models/rsqvoxmd3/`), together with the
+voxel pack's actors and lights, so neither the voxel pack nor a separate model pack is loaded. Re-run `tools/kvx2md3.py pack`
+against the voxel pack and write its MODELDEF into Reloaded's `src/MODELDEF.rsqvox` when the voxel list changes.
