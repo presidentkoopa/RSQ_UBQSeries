@@ -203,52 +203,52 @@ OptionValue "RSQVR_GoldFrom"
 // so every series pk3's menu order still knows it.
 OptionMenu "RSQTHP_Options"
 {
+	Class "RSQTHP_TipMenu"
 	Title "RSQ VISUALREWARDS"
 	StaticText "HP Bars", 1
-	// tip: Health bars over monsters.
+	// tip: Health bars over every monster you hit.
 	Option "HP Bars", "rsqthp_on", "OnOff"
-	// tip: The bars' colour scheme, colour-blind schemes included.
-	Option "Bar Colours", "rsqthp_scheme", "RSQTHP_Schemes"
-	// tip: How big the bars are.
+	// tip: The bars' colors, colorblind schemes included.
+	Option "Bar Colors", "rsqthp_scheme", "RSQTHP_Schemes"
+	// tip: How big the health bars are.
 	Slider "Bar Size", "rsqthp_scale", 0.05, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Damage Numbers", 1
-	// tip: Numbers rise off a monster for each hit.
+	// tip: Numbers pop off a monster for each hit.
 	Option "Damage Numbers", "rsqthp_dmg", "OnOff"
 	// tip: How big the damage numbers are.
 	Slider "Number Size", "rsqthp_dn_size", 0.25, 3.0, 0.05, 2
 	StaticText " "
-	StaticText "Kill Rewards", 1
-	// tip: Monsters burst into bits of health, armour and ammo when they die.
-	Option "Kill Rewards", "rsqgb_kr_enabled", "OnOff"
-	// tip: How many bits a kill throws.
-	Option "Bits per Kill", "rsqgb_kr_amount", "RSQ_KRAmounts"
-	// tip: Bits within this many metres fly to you (0 is off).
-	Slider "Bits Fly to Me", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
-	// tip: Bits glow, sparkle as they fly to you and pop when you pick them up.
-	Option "Bit Sparkle", "rsqvr_kr_sparkle", "OnOff"
-	StaticText " "
-	StaticText "Level Up", 1
-	// tip: The LEVEL UP band when you gain a level.
-	Option "Player Level Up", "rsqthp_lvl", "OnOff"
-	// tip: A tag off the gun when a weapon gains a level.
-	Option "Weapon Level Up", "rsqthp_lvl_wpn", "OnOff"
-	StaticText " "
 	StaticText "Banners", 1
-	// tip: The big banners: REVIVE, -1UP, BOSS DEFEATED!, BOSS WINS!, +1UP.
-	Option "Banners", "rsqvr_banners", "OnOff"
-	// tip: A scene's own track (a Boss's) crossfades over the level music.
+	// tip: A Boss's own track fades in over the level music.
 	Option "Scene Music", "rsqvr_scene_music", "OnOff"
 	StaticText " "
-	// tip: Every look and number of the bars, damage numbers, bits, gold, steel, words and banners, and the logs.
+	// tip: Every look and number of bars, numbers, bits and banners, and the logs.
 	Submenu "Test and Debug", "RSQTHP_Test"
-	// tip: Puts every RSQ VisualRewards setting back to its default.
+	// tip: Puts every RSQ VisualRewards setting back to its default. Asks first.
 	RSQTHPResetAll "Reset All", "Reset every RSQ VisualRewards setting?"
 }
 
 OptionMenu "RSQTHP_Test"
 {
 	Title "RSQ VISUALREWARDS: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Monsters burst into bits of health, armor and ammo when they die.
+	Option "Kill Rewards", "rsqgb_kr_enabled", "OnOff"
+	// tip: How many bits a kill throws.
+	Option "Bits per Kill", "rsqgb_kr_amount", "RSQ_KRAmounts"
+	// tip: Bits within this many meters fly to you (0 is off).
+	Slider "Bits Fly to Me", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
+	// tip: Bits glow, sparkle as they fly to you and pop when you pick them up.
+	Option "Bit Sparkle", "rsqvr_kr_sparkle", "OnOff"
+	// tip: The LEVEL UP band when you gain a level.
+	Option "Player Level Up", "rsqthp_lvl", "OnOff"
+	// tip: A tag off the gun when a weapon gains a level.
+	Option "Weapon Level Up", "rsqthp_lvl_wpn", "OnOff"
+	// tip: The big banners: REVIVE, -1UP, BOSS DEFEATED!, BOSS WINS!, +1UP.
+	Option "Banners", "rsqvr_banners", "OnOff"
+	StaticText " "
 	StaticText "HP Bars", 1
 	// tip: Bars ignore the sector's light.
 	Option "Full Bright", "rsqthp_bright", "OnOff"
@@ -286,18 +286,18 @@ OptionMenu "RSQTHP_Test"
 	Slider "Word Size", "rsqthp_dn_wordsize", 0.25, 3.0, 0.05, 2
 	// tip: Quest draws half-resolution glyphs; PCVR draws full ones.
 	Option "Text Quality", "rsqthp_dmg_q", "RSQTHP_DmgQuality"
-	// tip: How a hit's number is coloured: by damage type, by hit strength, Classic, or one colour.
-	Option "Hit Colours", "rsqthp_dn_hitcol", "RSQTHP_HitCol"
-	// tip: The number colour when Hit Colours is Classic.
-	Option "Classic Colour", "rsqthp_dmg_colour", "RSQTHP_DmgColours"
-	// tip: With Hit Colours on Classic, fire is orange, plasma cyan and so on.
-	Option "Classic Type Colours", "rsqthp_dmg_types", "OnOff"
-	// tip: The running total's colour.
-	Option "Total Colours", "rsqthp_dn_totcol", "RSQTHP_TotCol"
-	// tip: The colour ramp the combo steps through.
-	Option "Combo Colours", "rsqthp_dn_ramp", "RSQTHP_Ramps"
-	// tip: A headshot number's colour.
-	Option "Headshot Colour", "rsqthp_dn_headcol", "RSQTHP_Col"
+	// tip: How a hit's number is colored: by damage type, by hit strength, Classic, or one color.
+	Option "Hit Colors", "rsqthp_dn_hitcol", "RSQTHP_HitCol"
+	// tip: The number color when Hit Colors is Classic.
+	Option "Classic Color", "rsqthp_dmg_colour", "RSQTHP_DmgColours"
+	// tip: With Hit Colors on Classic, fire is orange, plasma cyan and so on.
+	Option "Classic Type Colors", "rsqthp_dmg_types", "OnOff"
+	// tip: The running total's color.
+	Option "Total Colors", "rsqthp_dn_totcol", "RSQTHP_TotCol"
+	// tip: The color ramp the combo steps through.
+	Option "Combo Colors", "rsqthp_dn_ramp", "RSQTHP_Ramps"
+	// tip: A headshot number's color.
+	Option "Headshot Color", "rsqthp_dn_headcol", "RSQTHP_Col"
 	// tip: A number flashes white, snaps out, then jets up and over.
 	Option "Pop and Settle", "rsqthp_dmg_pop", "OnOff"
 	// tip: How numbers move with Pop and Settle off: tossed or floating.
@@ -324,7 +324,7 @@ OptionMenu "RSQTHP_Test"
 	Option "Headshot Cycling", "rsqthp_dn_cycle", "OnOff"
 	// tip: One number per pellet instead of one per target per tic.
 	Option "Shotgun Spray", "rsqthp_dmg_spray", "OnOff"
-	// tip: Health, armour and ammo gains rise from the pickup and fly to your wrist.
+	// tip: Health, armor and ammo gains rise from the pickup and fly to your wrist.
 	Option "Gains on You", "rsqthp_dmg_gains", "OnOff"
 	// tip: A number on a monster in a hit stop holds until it ends.
 	Option "Freeze in Hit Stop", "rsqthp_dmg_hitstop", "OnOff"
@@ -340,7 +340,7 @@ OptionMenu "RSQTHP_Test"
 	StaticText "Kill Rewards", 1
 	// tip: A Boss throws this many times the bits.
 	Option "Boss Fountain", "rsqgb_kr_boss", "RSQ_KRBoss"
-	// tip: The mix of health, armour and ammo bits.
+	// tip: The mix of health, armor and ammo bits.
 	Option "What Drops", "rsqgb_kr_mix", "RSQ_KRMixes"
 	// tip: How long bits stay before they vanish.
 	Option "Bits Vanish After", "rsqgb_kr_life", "RSQ_KRLives"
@@ -356,8 +356,8 @@ OptionMenu "RSQTHP_Test"
 	Slider "Drop Chance", "rsqgb_kr_chance", 0, 100, 5, 0
 	// tip: With What Drops on Custom, the health weight.
 	Slider "Mix Health", "rsqgb_kr_ratio_health", 0, 100, 5, 0
-	// tip: With What Drops on Custom, the armour weight.
-	Slider "Mix Armour", "rsqgb_kr_ratio_armor", 0, 100, 5, 0
+	// tip: With What Drops on Custom, the armor weight.
+	Slider "Mix Armor", "rsqgb_kr_ratio_armor", 0, 100, 5, 0
 	// tip: With What Drops on Custom, the ammo weight.
 	Slider "Mix Ammo", "rsqgb_kr_ratio_ammo", 0, 100, 5, 0
 	// tip: One ammo bit in five is light green: 5 rounds for each gun you carry but do not hold (all in hand: as an ammo bit).
@@ -374,7 +374,7 @@ OptionMenu "RSQTHP_Test"
 	Option "Range Random", "rsqgb_kr_rnd", "OnOff"
 	StaticText " "
 	StaticText "Fight Rewards", 1
-	// tip: During a Boss or Big Boss fight, a close or quick kill drops extra health and armour bits.
+	// tip: During a Boss or Big Boss fight, a close or quick kill drops extra health and armor bits.
 	Option "Fight Kill Rewards", "rsqvr_fkr", "OnOff"
 	// tip: A kill this close to you counts as close (0 turns close kills off).
 	Slider "Close Kill", "rsqvr_fkr_range", 0, 1024, 32, 0
@@ -382,8 +382,8 @@ OptionMenu "RSQTHP_Test"
 	Slider "Quick Kill", "rsqvr_fkr_chain", 0.0, 5.0, 0.5, 1
 	// tip: Extra health bits a close or quick kill drops.
 	Slider "Extra Health Bits", "rsqvr_fkr_health", 0, 10, 1, 0
-	// tip: Extra armour bits a close or quick kill drops.
-	Slider "Extra Armour Bits", "rsqvr_fkr_armor", 0, 10, 1, 0
+	// tip: Extra armor bits a close or quick kill drops.
+	Slider "Extra Armor Bits", "rsqvr_fkr_armor", 0, 10, 1, 0
 	// tip: In a fight, a thrall's extra health bits drop too.
 	Option "Thralls Drop Health", "rsqvr_fkr_thrallhp", "OnOff", "rsqvr_fkr"
 	StaticText " "
@@ -414,14 +414,14 @@ OptionMenu "RSQTHP_Test"
 	StaticText "Level Up", 1
 	// tip: A short slow motion through the level-up band.
 	Option "Level Up Slow Motion", "rsqthp_lvl_slow", "OnOff", "rsqvr_banners", 0, 1
-	// tip: The level-up band's colour (REVENGE and REVIVE use it too).
-	Option "Band Colour", "rsqthp_lvl_bandcol", "RSQTHP_Col"
-	// tip: The LEVEL UP text's colour.
-	Option "Text Colour", "rsqthp_lvl_textcol", "RSQTHP_Col", "rsqvr_banners", 0, 1
+	// tip: The level-up band's color (REVENGE and REVIVE use it too).
+	Option "Band Color", "rsqthp_lvl_bandcol", "RSQTHP_Col"
+	// tip: The LEVEL UP text's color.
+	Option "Text Color", "rsqthp_lvl_textcol", "RSQTHP_Col", "rsqvr_banners", 0, 1
 	// tip: On, a small tag at the hand for about a second; off, the full tag rising off the gun.
 	Option "Wrist Toast", "rsqthp_lvl_wpn_toast", "OnOff", "rsqvr_banners", 0, 1
-	// tip: The weapon tag's border colour.
-	Option "Weapon Tag Colour", "rsqthp_lvl_tagcol", "RSQTHP_Col", "rsqvr_banners", 0, 1
+	// tip: The weapon tag's border color.
+	Option "Weapon Tag Color", "rsqthp_lvl_tagcol", "RSQTHP_Col", "rsqvr_banners", 0, 1
 	StaticText " "
 	StaticText "Words", 1
 	// tip: Monsters another mod brings in arrive on a beam.

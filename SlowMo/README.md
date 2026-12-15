@@ -65,27 +65,28 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Option | Default | What it does |
 |---|---|---|
 |  |  |  |
-| Slow Motion Key | (key) | The key that starts and ends your slow motion. |
-| Crisis Dive Key | (key) | The key for the Crisis Dive: a leap with the world slowed. |
-| Crisis Dive Air Time | 1.5 (1 to 3) | How many times longer the dive stays in the air than at 1. It lands just as far. |
-| World Speed | 0.2 (0.05 to 0.95) | How slow the world goes (0.25 is a quarter speed). |
+| World Speed | 0.2 (0.05 to 0.95) | How slow the world goes. 0.25 is quarter speed. |
 | **Slow Motion** | | |
-| Adrenaline | On | Your held slow motion spends an adrenaline meter you fill with kills, near misses and the damage you take. |
-| Dodgeable Bullets | On | Enemy bullets become slow rounds you can see and dodge. |
-| Slow Me Too | On | Your own walking, jumping and falling slow with the world (head and hands never). |
-| Wrist Cross | On | Cross your wrists in front of your face to start or end slow motion. |
-| Countdown Bar | On | A bar that counts down the real time left in a slow motion. |
-| Haptics | On | Controller rumble for slow motion. |
+| Adrenaline | On | Held slow motion burns a meter you refill with kills, near misses and hits taken. |
+| Slow Me Too | On | Your walking and jumping slow with the world. Head and hands never do. |
+| Wrist Cross | On | Cross your wrists in front of your face to start or stop slow motion. |
+| Haptics | On | Rumble for slow motion. |
 | BE QUICK OR BE DEAD |  |  |
-| Last Stand | On | A monster's killing hit leaves you DOWN at 1 HP with seconds to kill your marked targets and get up. |
-| Heavy Hit Slowdown | On | A heavy hit (from a big demon, a Boss, a champion) slows the world for a moment. |
-| Test and Debug | (page) | Every trigger, Be Quick or Be Dead's look and numbers, the raw numbers and the debug log. |
-| Reset All | (button) | Puts every RSQ SlowMo setting back to its default. |
+| Last Stand | On | A killing hit leaves you DOWN at 1 HP. Kill your marked targets to get up. |
+| Test and Debug | (page) | Every trigger, Be Quick or Be Dead, raw numbers and the debug log. |
+| Reset All | (button) | Puts every RSQ SlowMo setting back to its default. Asks first. |
 
-<details><summary>RSQ SlowMo: Test And Debug (109 rows)</summary>
+<details><summary>RSQ SlowMo: Test And Debug (115 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Slow Motion Key | (key) | The key that starts and ends your slow motion. |
+| Crisis Dive Key | (key) | The key for the Crisis Dive: a leap with the world slowed. |
+| Crisis Dive Air Time | 1.5 (1 to 3) | How many times longer the dive stays in the air than at 1. It lands just as far. |
+| Dodgeable Bullets | On | Enemy bullets become slow rounds you can see and dodge. |
+| Countdown Bar | On | A bar that counts down the real time left in a slow motion. |
+| Heavy Hit Slowdown | On | A heavy hit (from a big demon, a Boss, a champion) slows the world for a moment. |
 | **Slow Motion** | | |
 | Slow Motion Length | 6 (1 to 30) | With Adrenaline off, your held slow motion lets go after this many real seconds. |
 | Lean Out of Bullets | On | Leaning out of a slowed round's path makes it miss. |
@@ -101,13 +102,13 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Slow Me Too Strength | 1 (0 to 1) | How much of the world's slowing you take with Slow Me Too: 1 as slow as the world, 0 none. |
 | Auto Cooldown | 25 (0 to 60) | Seconds after an automatic slow motion before the next automatic one may start. |
 | **Look** | | |
-| Colour Drain | On | Colours drain while time is slowed. |
-| Colour Drain Amount | 0.35 (0.05 to 1) | How much colour goes at full depth. |
+| Color Drain | On | Colors drain while time is slowed. |
+| Color Drain Amount | 0.35 (0.05 to 1) | How much color goes at full depth. |
 | Shot Trails | On | Your shots leave a fading trail. |
 | Missile Wakes | On | Slowed missiles leave a wake. |
 | Stored Bar | On | The adrenaline meter's bar: fills as you earn, drains as you spend. |
 | Bar Animation | On | The countdown bar's sweeping band, breathing edge and refill glint. |
-| Bar Colour | Teal | The countdown bar's colour. |
+| Bar Color | Teal | The countdown bar's color. |
 | Bar Size | 1.5 (0.5 to 2.5) | The countdown bar's thickness. |
 | **Crisis Dive** | | |
 | World Speed | 0.1 (0.05 to 0.95) | The world's speed through a Crisis Dive. |
@@ -128,7 +129,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | ShieldSaw Block | On | RSQ ShieldSaw's perfect block slows the world. |
 | Quick Grenade | On | A Quick Grenade throw slows the world so you can shoot it in the air. |
 | Training Remote | On | Each training remote bolt you deflect, and the remote knocked down, slows the world. |
-| Wrist Gap | 0.16 (0.08 to 0.3) | How close the wrists must come for the wrist cross, metres. |
+| Wrist Gap | 0.16 (0.08 to 0.3) | How close the wrists must come for the wrist cross, meters. |
 | Wrist Hold | 12 (4 to 35) | Tics to hold the wrist cross. |
 | **Automatic Triggers** | | |
 | Boss | On | A Boss's slow window, and a Boss landing. |
@@ -157,7 +158,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Arch-Vile Blast | On | An Arch-Vile's flame attack counts as a heavy hit. |
 | Blasted Off Your Feet | On | A hit that throws you up counts as a heavy hit. |
 | Hit From Behind | On | A hit from behind you counts as a heavy hit. |
-| Armour Broken | On | A hit that takes your last armour counts as a heavy hit. |
+| Armor Broken | On | A hit that takes your last armor counts as a heavy hit. |
 | Cooldown | No Limit | How often Heavy Hit Slowdown may fire. |
 | **Last Stand** | | |
 | Music | On | The red alert music loop while you are DOWN. |
@@ -175,10 +176,10 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Slow After Top | 3 (0 to 30) | Seconds of slow motion after getting up from the clock's top step. |
 | Slow After Middle | 1.5 (0 to 30) | Seconds of slow motion after getting up from the clock's middle step. |
 | Slow After Bottom | 5 (0 to 30) | Seconds of slow motion after getting up from the clock's bottom step. |
-| Armour Top | 100 (0 to 100) | Armour percent you get up with from the top step when nothing is banked. |
-| Armour Middle | 66 (0 to 100) | Armour percent you get up with from the middle step when nothing is banked. |
-| Armour Bottom | 33 (0 to 100) | Armour percent you get up with from the bottom step when nothing is banked. |
-| Bank Armour Cap | 250 (0 to 500) | The bank pays armour up to this. |
+| Armor Top | 100 (0 to 100) | Armor percent you get up with from the top step when nothing is banked. |
+| Armor Middle | 66 (0 to 100) | Armor percent you get up with from the middle step when nothing is banked. |
+| Armor Bottom | 33 (0 to 100) | Armor percent you get up with from the bottom step when nothing is banked. |
+| Bank Armor Cap | 250 (0 to 500) | The bank pays armor up to this. |
 | Turn Marker | Chevrons | The marker style pointing to a target off your view. |
 | Red Map | On | The map turns deep blood red while you are DOWN. |
 | Lower View | Off | Your view drops while you are DOWN. |
@@ -187,14 +188,14 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Clock Entrance | Sink | How the DEATH IN panel comes on screen. |
 | Entrance Size | 1.6 (1 to 3) | The panel's size as it enters, times its resting size. |
 | Slow Fall | On | You go down in slow motion, the view easing down. |
-| Grey World | On | The world goes grey (your view only) while you are DOWN. |
-| Fade | 1 (0 to 3) | How long the grey takes to come in and to go. |
-| Fog Tint Strength | 0.6 (0 to 1) | How deep the fog colour lies over the grey. |
-| Fog Colour | Bone White | The fog's colour while you are DOWN. |
-| Room in Colour | Small Rooms | Your targets' room stays in colour. |
+| Gray World | On | The world goes gray (your view only) while you are DOWN. |
+| Fade | 1 (0 to 3) | How long the gray takes to come in and to go. |
+| Fog Tint Strength | 0.6 (0 to 1) | How deep the fog color lies over the gray. |
+| Fog Color | Bone White | The fog's color while you are DOWN. |
+| Room in Color | Small Rooms | Your targets' room stays in color. |
 | DarkDoomZ | Black | DarkDoomZ's darkness while you are DOWN. |
 | **Lean and Walkers** | | |
-| Lean Needed | 0.06 (0.02 to 0.3) | How far the head must lean off its baseline, metres. |
+| Lean Needed | 0.06 (0.02 to 0.3) | How far the head must lean off its baseline, meters. |
 | Lean Baseline | 2 (0.5 to 6) | The lean baseline follows the head over this long. |
 | Smooth Range | 1024 (256 to 4096) | Smooth Walkers' range in map units. |
 | Smooth Walkers | 12 (1 to 32) | Smooth Walkers moves the nearest this many walkers. |

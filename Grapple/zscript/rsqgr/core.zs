@@ -235,19 +235,20 @@ class RSQGR_Core : EventHandler
 		// 2026-12-12 code read: claws stacked -- every claw already bitten and held or coming back to the hand kept its
 		// whole chain laid every tic while the new one flew. Those are only for show by now (a press is ignored while a
 		// pull, a snap or a spike plays, so none of them is moving you), so a new press takes them away. Claws still
-		// FLYING stay: README "Press Fire Hook again while a claw is still flying: another claw flies as well".
+		// ONE CLAW AT A TIME (owner 2026-12-15: "firing a second cancels the one in play"): a claw still flying goes too, so
+		// a new press always replaces the last one (it was jp's "another claw flies as well").
 		let ci = ThinkerIterator.Create("RSQGR_Claw");
 		Array<RSQGR_Claw> spent;
 		RSQGR_Claw oc;
-		while ((oc = RSQGR_Claw(ci.Next()))) if (oc.pn == pn && !oc.Flying()) spent.Push(oc);
+		while ((oc = RSQGR_Claw(ci.Next()))) if (oc.pn == pn) spent.Push(oc);
 		for (int i = 0; i < spent.Size(); i++) { if (claw[pn] == spent[i]) claw[pn] = null; spent[i].Destroy(); }
-		int already = 0;
-		for (int i = 0; i < flyers.Size(); i++) if (flyers[i] && flyers[i].pn == pn) already++;
+		for (int i = flyers.Size() - 1; i >= 0; i--) if (!flyers[i] || flyers[i].pn == pn) flyers.Delete(i);
+		int already = spent.Size();
 		let c = RSQGR_Claw.Launch(pmo, pn, org, dir, range, ++clawIds);
 		if (!c) return;
 		flyers.Push(c);
 		Log(pn, String.Format("FIRE claw #%d from (%.0f %.0f %.0f) dir (%.2f %.2f %.2f) %s: flies %.0f a tic out to %.0f%s", c.clawId, org.x, org.y, org.z, dir.x, dir.y, dir.z,
-			air ? "in the air" : "on the ground", FLY_SPEED, range, already > 0 ? String.Format(" (%d other claw%s still flying: jp fires another)", already, already > 1 ? "s" : "") : ""));
+			air ? "in the air" : "on the ground", FLY_SPEED, range, already > 0 ? String.Format(" (%d earlier claw%s cancelled)", already, already > 1 ? "s" : "") : ""));
 		// HANG UNTIL IT BITES: fired in the air during a kick-chain, you hang where you are from this press
 		if (air && airChain[pn])
 		{
@@ -1249,6 +1250,7 @@ class RSQGR_Core : EventHandler
 	}
 	void TickMarkers()
 	{
+		if (markOn.Size() == 0) return;   // 2026-12-15 code review: the service lookup below ran every tic for nothing
 		bool vr = RSQGR_Util.Svc("RSQVR_Service") != null;
 		for (int i = markOn.Size() - 1; i >= 0; i--)
 		{
@@ -1269,6 +1271,7 @@ class RSQGR_Core : EventHandler
 			if (!pmo || pmo.health <= 0)
 			{
 				if (mode[pn] != M_NONE || claw[pn]) { EndVictim(pn, "you died"); SetMode(pn, M_NONE); HangEnd(pn); if (claw[pn]) claw[pn].Destroy(); claw[pn] = null; }
+				ClearMarkers(pn);   // 2026-12-15 code review: the marks outlived you (a respawn kept snapping to them)
 				chain[pn] = 0; airChain[pn] = false; djReady[pn] = false; flung[pn] = false; cancelFall[pn] = false;
 				lipWatch[pn] = false; lCand[pn] = false;
 				spikeMon[pn] = null;
@@ -1307,12 +1310,16 @@ class RSQGR_Core : EventHandler
 	void AirTick(int pn, PlayerPawn pmo)
 	{
 		bool ground = RSQGR_Util.OnGround(pmo);
+		// 2026-12-15 code review: swimming (waterlevel 2+), flying or noclip never touches a floor, so "Chain Cancelled"
+		// asked for slow motion every tic and the kick-chain (marks, aim assist, the hang on every press) never ended.
+		// These end a chain as a landing does.
+		bool settled = ground || pmo.waterlevel >= 2 || pmo.bFLY || (pmo.player.cheats & CF_NOCLIP2) != 0;
 		if (cancelFall[pn])
 		{
-			if (ground || mode[pn] != M_NONE || airWait[pn])
+			if (settled || mode[pn] != M_NONE || airWait[pn])
 			{
 				cancelFall[pn] = false;
-				Log(pn, String.Format("CHAIN CANCELLED fall over: %s at z %.1f; the slow ends in %d tics", ground ? "landed" : "the hook took you", pmo.Pos.z, CANCEL_KEEP));
+				Log(pn, String.Format("CHAIN CANCELLED fall over: %s at z %.1f; the slow ends in %d tics", ground ? "landed" : settled ? "in water or flying" : "the hook took you", pmo.Pos.z, CANCEL_KEEP));
 			}
 			else RSQGR_Util.SlowMo("g2.slow", "Chain Cancelled!", CANCEL_KEEP, pmo);
 		}
@@ -1330,7 +1337,7 @@ class RSQGR_Core : EventHandler
 				if (vz <= 0) rising[pn] = false;
 			}
 		}
-		if (ground) djUsed[pn] = false;
+		if (settled) djUsed[pn] = false;
 		// DOUBLE JUMP ALWAYS (owner 2026-11-24 14:51: "maybe we should have a doublejump all the time (no slow mo, just when
 		// we do it from kickoff)"): in the air with no kick-off's double jump waiting, a fresh jump press is one double
 		// jump until you land: the same rise, no slow motion, no markers (rsqgr_dj_always, On). Not in water or flying.
@@ -1372,9 +1379,9 @@ class RSQGR_Core : EventHandler
 		// WorldTick, before the pawn has moved (the engine moves it in RunThinkers, after us), so you still read as on the
 		// ground here and this cleared flung on the bite tic itself: past Fling's 2-tic FullSpeed the throw then ran at
 		// RSQ SlowMo's slowed speed and fell short. The bite tic and the next are not a landing.
-		if (ground && mode[pn] == M_NONE && !rising[pn] && !airWait[pn] && !(flingTic[pn] > 0 && level.maptime <= flingTic[pn] + 1))
+		if (settled && mode[pn] == M_NONE && !rising[pn] && !airWait[pn] && !(flingTic[pn] > 0 && level.maptime <= flingTic[pn] + 1))
 		{
-			EndChain(pn, "LANDED");
+			EndChain(pn, ground ? "LANDED" : "IN WATER OR FLYING");
 			flung[pn] = false;
 		}
 	}

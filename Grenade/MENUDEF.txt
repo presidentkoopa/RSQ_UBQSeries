@@ -27,46 +27,48 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQGN_Options"
 {
+	Class "RSQGN_TipMenu"
 	Title "RSQ GRENADE"
 	StaticText "Grenades", "Gold"
-	// tip: Turns the whole grenade on or off (the barrels have their own switch).
-	Option "Grenades", "rsqgn_on", "OnOff"
-	// tip: How many grenades you start with in a new game or after dying.
-	Slider "Start With", "rsqgn_start", 0, 8, 1, 0
-	// tip: Scatters grenades beside each map's items.
+	// tip: Extra grenades scattered next to each map's items.
 	Option "Grenades in Levels", "rsqgn_scatter", "OnOff"
 	StaticText " "
 	StaticText "Throwing", "Gold"
-	// tip: The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws.
-	Option "Quick Grenade", "rsqgn_quick", "OnOff"
-	// tip: The key or button that throws a quick grenade.
-	Control "Quick Grenade Key", "rsqgn_quickthrow"
-	// tip: Pull the pin by bringing the grenade to your mouth.
+	// tip: Bring the grenade to your mouth and hold fire to pull the pin with your teeth.
 	Option "Pin With Your Teeth", "rsqgn_face", "OnOff"
-	// tip: All Types lets the alt fire cycle every grenade kind; Frag Only keeps the frag alone.
+	// tip: All Types: alt fire cycles all nine kinds. Frag Only: just the frag.
 	RSQGNGbOption "Grenade Types", "rsqgn_kinds_free", "RSQGN_KindsFree", "RSQGN_Service", "KindsFree"
-	// tip: A player's shot sets off a thrown grenade on the spot (in the air, a skeet).
+	// tip: Shoot a thrown grenade to set it off. Skeet it in the air.
 	Option "Shoot Grenades", "rsqgn_shoot", "OnOff"
 	StaticText " "
-	StaticText "Explosions", "Gold"
-	// tip: Our barrels, with a blink and one of the new explosions; off leaves the stock barrel.
-	Option "Barrels", "rsqgn_barrel_on", "OnOff"
-	// tip: The grenade's blast art: the new pixel-art blast or the original; the damage is the same.
-	Option "Grenade Explosion", "rsqgn_blast_style", "RSQGN_BlastStyle"
-	// tip: The colour of barrel and grenade blasts (Room Complement needs Glow In The Dark, Kill Colour RSQ Monsters).
-	Option "Explosion Colour", "rsqgn_fx_colour", "RSQGN_FxColour"
-	// tip: The light each blast casts: none, one flash, or stepped.
-	Option "Explosion Lights", "rsqgn_fx_lights", "RSQGN_FxLights"
-	StaticText " "
-	// tip: Brutal Doom tie-ins, grenade kinds, barrels, blast contexts, throw numbers, rows for other mods and the debug log.
+	// tip: Brutal Doom tie-ins, grenade kinds, barrels, throw numbers and the debug log.
 	Submenu "Test and Debug", "RSQGN_Test"
-	// tip: Puts every RSQ Grenade setting back to its default.
+	// tip: Puts every RSQ Grenade setting back to its default. Asks first.
 	RSQGNResetAll "Reset All", "Reset all RSQ Grenade settings?"
 }
 
 OptionMenu "RSQGN_Test"
 {
 	Title "RSQ GRENADE: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Turns the whole grenade on or off (the barrels have their own switch).
+	Option "Grenades", "rsqgn_on", "OnOff"
+	// tip: How many grenades you start with in a new game or after dying.
+	Slider "Start With", "rsqgn_start", 0, 8, 1, 0
+	// tip: The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws.
+	Option "Quick Grenade", "rsqgn_quick", "OnOff"
+	// tip: The key or button that throws a quick grenade.
+	Control "Quick Grenade Key", "rsqgn_quickthrow"
+	// tip: Our barrels, with a blink and one of the new explosions; off leaves the stock barrel.
+	Option "Barrels", "rsqgn_barrel_on", "OnOff"
+	// tip: The grenade's blast art: the new pixel-art blast or the original; the damage is the same.
+	Option "Grenade Explosion", "rsqgn_blast_style", "RSQGN_BlastStyle"
+	// tip: The color of barrel and grenade blasts (Room Complement needs Glow In The Dark, Kill Color RSQ Monsters).
+	Option "Explosion Color", "rsqgn_fx_colour", "RSQGN_FxColour"
+	// tip: The light each blast casts: none, one flash, or stepped.
+	Option "Explosion Lights", "rsqgn_fx_lights", "RSQGN_FxLights"
+	StaticText " "
 	StaticText "Grenades", "Gold"
 	// tip: On, this grenade runs with Brutal Doom VR loaded and its own grenade stands down.
 	Option "Replace BD Grenade", "rsqgn_replace_bd", "OnOff"
@@ -167,8 +169,8 @@ OptionMenu "RSQGN_Test"
 	Slider "Slow Motion Speed", "rsqgn_slowmo_speed", 0.0, 1.0, 0.05, 2
 	// tip: Needs RSQ Gun Bonsai VR's Skeet Window: its slow motion after a throw.
 	RSQGNGbOption "Skeet Slow Motion", "rsqgn_skeet_window", "OnOff", "RSQGN_Service", "SkeetWindow"
-	// tip: Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark colour; off keeps it pink.
-	Option "Neon Room Colour", "rsqgn_neon_room", "OnOff"
+	// tip: Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark color; off keeps it pink.
+	Option "Neon Room Color", "rsqgn_neon_room", "OnOff"
 	StaticText " "
 	// tip: Logs the pin, fuse, flashes, throw and scatter to the console.
 	Option "Debug Log", "rsqgn_debug", "OnOff"
@@ -230,7 +232,7 @@ OptionValue "RSQGN_FxColour"
 {
 	0, "Normal"
 	1, "Room Complement"
-	2, "Kill Colour"
+	2, "Kill Color"
 	3, "Grenade Kind"
 }
 

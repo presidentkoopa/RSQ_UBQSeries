@@ -101,7 +101,6 @@ nosave int   ubqs_lightning_beam = 1;     // (owner, 11-03) Force Lightning draw
 user  float  ubqs_force_gesture = 2.0;    // how sharp a push or pull gesture must be
 user  float  ubqs_gesture_straight = 0.55; // and how straight (a dot, not degrees -- 0.55 is not the
                                           // cosine of any round number)
-user  int    ubqs_saber_sound   = 1;      // 0 Graflex, 1 Vader (Rogue One), 2 Rogue Rebel
 user  int    ubqs_haptics       = 1;      // controller buzz at all. The cut and the clash used to have
                                           // their own switches; they were subsets of this one
 user  int    ubqs_lefty         = -1;     // which controller the rumble goes to: -1 follow the engine's

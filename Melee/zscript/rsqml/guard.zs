@@ -5,8 +5,8 @@
 // (rsqml_guard, off) plays it at level 1.
 //
 // Both hands up at your face for HOLD tics, no gun in either hand (empty hands, fists, the gloves, a melee weapon:
-// RSQML.IsSlapperClass), and a blow from in front (within ARC degrees of where you face) is soaked -- you take 60% at
-// level 1 (Gun Bonsai VR: 10% less a level, down to 30%) -- and pushes you back a step, with a knock in both hands.
+// RSQML.IsSlapperClass), and a blow from in front (within ARC degrees of where you face) is blocked outright (owner
+// 2026-12-15; it was 60% at level 1) and pushes you back a step, with a knock in both hands.
 // A blow too big for the guard (35 at level 1, +10 a level) breaks it: full damage, and no guard for STUN tics.
 class RSQML_Guard : StaticEventHandler
 {
@@ -22,6 +22,7 @@ class RSQML_Guard : StaticEventHandler
 	const GUARD_ABOVE_M = 0.15;
 
 	int guardTics[MAXPLAYERS], guardBrokenUntil[MAXPLAYERS];
+	int poseTics[MAXPLAYERS];   // tics in the guard box without the gloves up (Slappers / Boxing Gloves put them on)
 
 	// THE GUARD'S TREE (GBOVR_TREES.md 4.1 D; Gun Bonsai VR player nodes after Guard, owner 11-02):
 	//   START WITH GUARD  row rsqml_guard_start: with Gun Bonsai VR, Guard at level 1 before it is learned
@@ -72,7 +73,7 @@ class RSQML_Guard : StaticEventHandler
 	// 2026-12-12 code read: upTic is reset here too. It was kept across a map change or a load, so after loading a save
 	// with an earlier maptime it lay in the future and the Parry's "Guard was up" test always passed: a two-hand push
 	// parried with no Guard raised.
-	override void WorldLoaded(WorldEvent e) { gdV.Clear(); gdPn.Clear(); gdTic.Clear(); for (int i = 0; i < MAXPLAYERS; i++) { guardTics[i] = 0; guardBrokenUntil[i] = 0; pushTic[i] = -1000; upTic[i] = -1000; charge[i] = 0; pushOk[i * 2] = false; pushOk[i * 2 + 1] = false; } }
+	override void WorldLoaded(WorldEvent e) { gdV.Clear(); gdPn.Clear(); gdTic.Clear(); for (int i = 0; i < MAXPLAYERS; i++) { guardTics[i] = 0; poseTics[i] = 0; guardBrokenUntil[i] = 0; pushTic[i] = -1000; upTic[i] = -1000; charge[i] = 0; pushOk[i * 2] = false; pushOk[i * 2 + 1] = false; } }
 
 	// THE GUARD'S LEVEL: Gun Bonsai VR's (the player's), or the Guard row's level 1 without it; with Gun Bonsai VR and
 	// Start With Guard on, level 1 until it is learned
@@ -111,7 +112,8 @@ class RSQML_Guard : StaticEventHandler
 	// offset from the headset (01_MELEE 3.3), and viewz follows the headset's height.
 	void Pose(int pn, PlayerPawn pmo)
 	{
-		bool up = level.maptime >= guardBrokenUntil[pn] && GuardHands(pmo);
+		bool gloves = GuardHands(pmo);
+		bool up = level.maptime >= guardBrokenUntil[pn];
 		if (up)
 		{
 			double upm = RSQML.UnitsPerMetre();
@@ -126,6 +128,25 @@ class RSQML_Guard : StaticEventHandler
 				if ((hp.xy - pmo.pos.xy).Length() > GUARD_XY_M * upm || dz < -GUARD_BELOW_M * zpm || dz > GUARD_ABOVE_M * zpm) up = false;
 			}
 		}
+		// GLOVES UP (owner 2026-12-15: "when we go to guard position ... the gloves are put on while we are in that
+		// gesture"): with Slappers Only or Boxing Gloves on, hands held in the guard box with something else up (Doom's
+		// bare fist) put the gloves on both hands, then the Guard counts from there
+		if (up && !gloves)
+		{
+			poseTics[pn]++;
+			if (poseTics[pn] == HOLD && RSQML_HandLook.Gloved())
+			{
+				let sl = RSQML_Slappers(StaticEventHandler.Find("RSQML_Slappers"));
+				if (sl && sl.equipStage[pn] == 0)
+				{
+					RSQML_Slappers.GiveGloves(pmo);
+					sl.StartEquip(pn);
+					if (RSQML.Debug() > 0) Console.Printf("RSQML guard: gloves on from the guard pose at t%d", level.maptime);
+				}
+			}
+			up = false;
+		}
+		else poseTics[pn] = 0;
 		// PARRY's push: both hands driven forward (where you face) at PARRY_MPS or more this tic
 		double upm = RSQML.UnitsPerMetre();
 		Vector2 fwd = (cos(pmo.angle), sin(pmo.angle));
@@ -275,8 +296,9 @@ class RSQML_Guard : StaticEventHandler
 		pawn.A_StartSound("rsqml/punch", CHAN_AUTO, 0, 0.5);
 		RSQ_Buzz.Start(pawn, 0, 0.6, 6);
 		RSQ_Buzz.Start(pawn, 1, 0.6, 6);
-		double k = RSQML.Num("Guard.soak", lv, 0, 0.6);
-		int left = int(round(damage * k));
+		// A FULL BLOCK (owner 2026-12-15, tooltip sheet: "blocks incoming forward damage"): nothing gets through. It was
+		// 60% at level 1 (Gun Bonsai VR's Guard.soak, 10% less a level); a blow over Guard.break still breaks it, above.
+		int left = 0;
 		if (absLv > 0) AddCharge(pn, absLv, damage - left);
 		if (dbg) Console.Printf("RSQML guard: soaked %d -> %d from %s", damage, left, from.GetClassName());
 		RSQML.Touch("guard", pawn, source);

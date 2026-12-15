@@ -50,45 +50,49 @@ OptionValue "RSQ_HudMirror"
 
 OptionMenu "RSQ_MeleeOptions"
 {
+	Class "RSQGBV_TipMenu"
 	Title "RSQ GUN BONSAI VR"
 	StaticText "Levels", 1
 	// owner 2026-12-07 10:53: 2000 (Gun Bonsai's own is 1200); 0 uses Gun Bonsai's
-	// tip: XP a gun needs for level 1; level 2 costs twice this, level 3 three times. 0 uses Gun Bonsai's own (1200).
+	// tip: XP a gun needs to level up. Each level after costs more. 0: Gun Bonsai's own.
 	Slider "XP per Level", "rsq_gb_level_cost", 0, 10000, 100, 0
 	StaticText " "
 	StaticText "HUD", 1
-	// On: the Mockup's screens, bottom row and breathing XP bars; Off: Gun Bonsai's own (rsq/ui/skin.zs)
-	// tip: The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own.
-	Option "GBOVR Menus and HUD", "rsq_ui_skin", "OnOff"
-	// tip: Shows the ammo and health row at the bottom of the HUD.
+	// tip: Ammo for each hand, Doom's face, health and armor along the bottom.
 	Option "Ammo and Health Row", "rsq_ui_bottom", "OnOff", "rsq_ui_skin"
 	// sizes the Ammo and Health Row only (draw.zs HudFrame); Gun Bonsai's XP
 	// gauges keep Gun Bonsai's own HUD size (bonsai_hud_size, its own menu)
-	// tip: The size of the ammo and health row.
+	// tip: How big the ammo and health row is.
 	Slider "Row Size", "rsq_ui_hud_scale", 0.5, 2.0, 0.05, 2
-	// tip: Draws a HUD for each hand instead of a single one.
+	// tip: An XP gauge for each hand's gun. Off: one gauge.
 	Option "Dual HUD", "bonsai_vr_dual_hud", "OnOff"
-	// greyed rows (QZD 17.3 graycheck, its last number the value that greys, as FlashFlare's rows): Single HUD Follows
-	// is only read with Dual HUD off (EventHandler.zsc RenderOverlay), and the six HUD Position rows only with it on
-	// (DrawForHand)
-	// tip: With Dual HUD off, which hand the single HUD follows: main, off, or the last to earn XP.
-	Option "Single HUD Follows", "bonsai_vr_hud_hand", "RSQ_HudHand", "bonsai_vr_dual_hud", 0, 1
-	// Colour Cycle per hand (ca.ancilla.bonsai/HUD.zsc CycleOr; the sliders also tune the level-up cycle, so not greyed)
-	// tip: The main hand's HUD cycles its colours.
-	Option "Main HUD Colour Cycle", "bonsai_vr_hud_main_cycle", "OnOff"
-	// tip: The off hand's HUD cycles its colours.
-	Option "Off HUD Colour Cycle", "bonsai_vr_hud_off_cycle", "OnOff"
 	StaticText " "
-	// tip: Every other setting: HUD position and colour tuning.
+	// tip: HUD position and color tuning.
 	Submenu "More Settings", "RSQ_MeleeAdvanced"
 	// Every cvar a row names on both pages.
-	// tip: Puts every RSQ Gun Bonsai VR setting back to its default.
+	// tip: Puts every RSQ Gun Bonsai VR setting back to its default. Asks first.
 	RSQGBVResetAll "Reset All", "$RSQ_MENU_RESETALL_Q"
 }
 
 OptionMenu "RSQ_MeleeAdvanced"
 {
 	Title "RSQ GUN BONSAI VR: MORE SETTINGS"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// On: the Mockup's screens, bottom row and breathing XP bars; Off: Gun Bonsai's own (rsq/ui/skin.zs)
+	// tip: The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own.
+	Option "GBOVR Menus and HUD", "rsq_ui_skin", "OnOff"
+	// greyed rows (QZD 17.3 graycheck, its last number the value that greys, as FlashFlare's rows): Single HUD Follows
+	// is only read with Dual HUD off (EventHandler.zsc RenderOverlay), and the six HUD Position rows only with it on
+	// (DrawForHand)
+	// tip: With Dual HUD off, which hand the single HUD follows: main, off, or the last to earn XP.
+	Option "Single HUD Follows", "bonsai_vr_hud_hand", "RSQ_HudHand", "bonsai_vr_dual_hud", 0, 1
+	// Colour Cycle per hand (ca.ancilla.bonsai/HUD.zsc CycleOr; the sliders also tune the level-up cycle, so not greyed)
+	// tip: The main hand's HUD cycles its colors.
+	Option "Main HUD Color Cycle", "bonsai_vr_hud_main_cycle", "OnOff"
+	// tip: The off hand's HUD cycles its colors.
+	Option "Off HUD Color Cycle", "bonsai_vr_hud_off_cycle", "OnOff"
+	StaticText " "
 	StaticText "LegenDoom", 1
 	// the LegenDoom HUD, direction D (rsq/ui/legendoom.zs): each off brings LegenDoom's own back
 	// tip: LegenDoom's pickup card in this HUD's style; off brings LegenDoom's own back.
@@ -113,18 +117,18 @@ OptionMenu "RSQ_MeleeAdvanced"
 	Option "Off HUD Mirror", "bonsai_vr_hud_off_mirror", "RSQ_HudMirror", "bonsai_vr_dual_hud"
 	StaticText " "
 	// (the sliders also tune the level-up cycle, so not greyed)
-	StaticText "HUD Colour Cycle", 1
-	// tip: How fast the main HUD's colours cycle (also the level-up cycle).
+	StaticText "HUD Color Cycle", 1
+	// tip: How fast the main HUD's colors cycle (also the level-up cycle).
 	Slider "Main Cycle Speed", "bonsai_vr_hud_main_cyclespeed", 0.0, 3.0, 0.1, 1
-	// tip: How widely the main HUD's colours spread across it.
+	// tip: How widely the main HUD's colors spread across it.
 	Slider "Main Cycle Spread", "bonsai_vr_hud_main_gradient", 0.0, 3.0, 0.1, 1
-	// tip: How strong the main HUD's colour cycle is.
+	// tip: How strong the main HUD's color cycle is.
 	Slider "Main Cycle Intensity", "bonsai_vr_hud_main_intensity", 0.0, 2.0, 0.1, 1
-	// tip: How fast the off HUD's colours cycle (also the level-up cycle).
+	// tip: How fast the off HUD's colors cycle (also the level-up cycle).
 	Slider "Off Cycle Speed", "bonsai_vr_hud_off_cyclespeed", 0.0, 3.0, 0.1, 1
-	// tip: How widely the off HUD's colours spread across it.
+	// tip: How widely the off HUD's colors spread across it.
 	Slider "Off Cycle Spread", "bonsai_vr_hud_off_gradient", 0.0, 3.0, 0.1, 1
-	// tip: How strong the off HUD's colour cycle is.
+	// tip: How strong the off HUD's color cycle is.
 	Slider "Off Cycle Intensity", "bonsai_vr_hud_off_intensity", 0.0, 2.0, 0.1, 1
 	StaticText " "
 }

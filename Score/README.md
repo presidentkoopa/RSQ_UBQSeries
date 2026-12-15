@@ -459,32 +459,32 @@ Options > Radiant Silvergun Options > RSQ Score
 
 | Option | Default | What it does |
 |---|---|---|
-| Show Score | On | Shows the score line on your view. |
+| Show Score | On | The score line on your view. |
 | Size | 150 (50 to 200) | How big the score line is. |
-| Wrist Score | Off | The running total in small gold digits above the off-hand controller (VR only). |
-| Damage Readout | On | DMG and the gun in your hand's damage multiplier, just above the status bar's face. |
-| Crit Readout | On | Under the damage readout, CRIT: and your crit chance in percent. |
-| **Rewards** | | |
-| Reward Bar | On | Shows the bar that fills toward the next reward. |
-| Reward | Life Only | What filling the reward bar pays: ammo, a life, both in turn, or nothing. |
+| Points per Life | By Map | Points to earn a life. By Map: bigger maps ask for more. |
+| Wrist Score | Off | Your total in small gold digits above the off hand. |
+| Damage Readout | On | DMG and your gun's damage multiplier, above the face. |
+| Crit Readout | On | Your crit chance, under the damage readout. |
 | **Big Moments** | | |
-| Slow Motion | On | A big moment (a Fatality, a Perfect Riposte, Swan Song) gives a short pulse of slow motion. |
-| Hit Stop | On | A big kill stops the world for a beat. |
-| Revival Fire | On | PSX Doom fire spiraling out from you when a life is spent. |
-| Screen Flash | On | The master switch for every whole-view tint Score makes. |
-| **Combat** | | |
-| Head Shots | On | Head shots do extra damage, judged by our own head check on every monster. |
-| XMVE Hit Sensors | On | XMVE monsters' head and leg hit areas become one sensor each instead of a stream of hit-box actors. |
-| Critical Hits | On | Random coloured critical shots that land a critical hit. |
-| Crit Boost | On | Kill chains and head shots in a row raise your crit chance; a heavy hit, going DOWN or losing a life puts it back. |
-| Glossary | (page) | What each bonus and combo is, what it is worth and what it needs. |
-| Test and Debug | (page) | The score's position and look, the reward numbers, bonus caps, crit tuning, the roster bonuses and the logs. |
-| Reset All | (button) | Puts every RSQ Score setting back to its default. |
+| Screen Flash | On | Full-view color flashes from Score. |
+| Glossary | (page) | Every bonus and combo: what it is, what it's worth, what it needs. |
+| Test and Debug | (page) | Score position and look, reward numbers, caps, crit tuning and the logs. |
+| Reset All | (button) | Puts every RSQ Score setting back to its default. Asks first. |
 
-<details><summary>RSQ Score: Test And Debug (64 rows)</summary>
+<details><summary>RSQ Score: Test And Debug (73 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Reward Bar | On | Shows the bar that fills toward the next reward. |
+| Reward | Life Only | What filling the reward bar pays: ammo, a life, both in turn, or nothing. |
+| Slow Motion | On | A big moment (a Fatality, a Perfect Riposte, Swan Song) gives a short pulse of slow motion. |
+| Hit Stop | On | A big kill stops the world for a beat. |
+| Revival Fire | On | A column of fire when a life is spent. |
+| Head Shots | On | Head shots do extra damage, judged by our own head check on every monster. |
+| XMVE Hit Sensors | On | XMVE monsters' head and leg hit areas become one sensor each instead of a stream of hit-box actors. |
+| Critical Hits | On | Random colored critical shots that land a critical hit. |
+| Crit Boost | On | Kill chains and head shots in a row raise your crit chance; a heavy hit, going DOWN or losing a life puts it back. |
 | **Display** | | |
 | Across | 50 (0 to 100) | How far across your view the score line sits (percent). |
 | Down | 13 (0 to 100) | How far down your view the score line sits (percent). |
@@ -520,7 +520,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | **Critical Hits** | | |
 | Crit Chance | 0.15 (0.01 to 1) | The chance each player's crit shot starts with. |
 | Crit per Color | 0.01 (0 to 0.05) | Added to the starting crit chance for every color the Monster Tier stands above Common (0.01: 24% at Red). |
-| Crit Colour | Cyan | The colour of a crit shot. |
+| Crit Color | Cyan | The color of a crit shot. |
 | Damage Multiplier | 2 (1 to 10) | The critical blow's damage multiplier. |
 | Stunned Multiplier | 2 (1 to 10) | Every other blow's damage multiplier while the monster is stunned. |
 | Crit Sound | ZX Clash | The sound a critical hit plays. |
@@ -549,7 +549,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | **Roster Bonuses** | | |
 | Rarity | On | The Rarity roster bonus pays. |
 | Full Spectrum | On | The Full Spectrum roster bonus pays. |
-| Colour Chain | On | The Colour Chain roster bonus pays. |
+| Color Chain | On | The Color Chain roster bonus pays. |
 | Keep the Change | On | The Keep the Change roster bonus pays. |
 | Fresh Paint | On | The Fresh Paint roster bonus pays. |
 | Upset | On | The Upset roster bonus pays. |

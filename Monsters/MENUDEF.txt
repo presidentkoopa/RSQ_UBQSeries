@@ -172,49 +172,27 @@ OptionValue "RSQMN_TierNames"
 // Page 1: Radiant Silvergun Options > RSQ Monsters
 OptionMenu "RSQMN_Options"
 {
+	Class "RSQMN_TipMenu"
 	Title "RSQ MONSTERS"
-	// tip: How tough every monster is, by colour. Changes the monsters on the map now. Beating a Boss raises it.
+	// tip: How tough every monster is, by color. Beating a Boss raises it.
 	Option "Monster Tier", "rsq_mon_worldtier", "RSQMN_TierNames"
-	// tip: Which monsters the maps get: vanilla, Brutal Doom and XMVE on the colour tiers, or ColorfulHell.
+	// tip: Which monsters you fight: vanilla, Brutal Doom and XMVE, or ColorfulHell.
 	Option "Monster Set", "rsq_monster_set", "RSQMN_MonsterSet"
-	// tip: Monsters are drawn from painted art in their tier colour where it exists; off uses the tint only.
-	Option "Painted Colour Art", "rsq_mon_art", "OnOff"
-	// tip: A gem showing each monster's tier floats above it (ColorfulHell's colour-blind aid).
+	// tip: A gem over each monster shows its tier. Colorblind aid.
 	Option "Tier Icons", "rs_ch_colorblind", "OnOff"
-	// rsq_mon_bdtier: Brutal Doom / XMVE / plain monsters' colours AND the World Tier everywhere (off: it counts as 1 for
-	// ColorfulHell spawns and RSQ Miniboss's Boss too, and a Boss won or lost does not move it). Was "Colour Ladder On BD
-	// Monsters" (11-16 bugfix N-MO2: the name said BD monsters only)
-	// tip: Monsters take the Monster Tier's colour; off, every monster stays as its mod ships it.
-	Option "Tiers", "rsq_mon_bdtier", "OnOff"
-	// tip: When a monster changes tier: keep the health it lost, full health on an instant change, or always full.
-	Option "On Tier Change", "rsq_mon_retier_health", "RSQMN_RetierHealth"
 
 	StaticText " "
-	StaticText "Boss", 1
-	// tip: Where a miniboss fight's Boss comes from: the monster set or ColorfulHell.
-	Option "Boss From", "rsq_mon_bf_boss", "RSQMN_BfBoss"
-	// tip: Where the Boss's thralls come from: as the Boss, ColorfulHell, or the map's own monsters.
-	Option "Thralls From", "rsq_mon_bf_thralls", "RSQMN_BfThralls"
 
 	StaticText " "
-	StaticText "ColorfulHell", 1
-	// tip: ColorfulHell's extra colours (Cyan, Brown, Abyss, FireBlu, Gray): off, on, or half as often.
-	RSQMNGroup "Extra Colours", "rsq_mon_ch_extras", "RSQMN_Extras"
-	// tip: Black bosses spawn; off, they become Red.
-	Option "Black Boss", "rs_ch_blackboss", "OnOff"
-	// tip: White bosses spawn; off, they become Black.
-	Option "White Boss", "rs_ch_whiteboss", "OnOff"
-	// tip: How often a Black or White boss is an EX boss: never, rare, half or always.
-	Option "EX Bosses", "rs_ch_exboss", "RSQMN_EXBoss"
 
 	// RESERVED: the "Second Colour" section goes here (design/SECOND_COLOUR.md; its own build, owner 11-16 09:58).
 
 	StaticText " "
-	// tip: Every other setting: monster diagnostics, spawn caps, ColorfulHell's own switches and logs.
+	// tip: Monster diagnostics, spawn caps, ColorfulHell's switches and logs.
 	Submenu "Test and Debug", "RSQMN_Test"
 	// every setting is a row on this page or on Test and Debug (the five Extra Colours ones and the three Plus boss bodies since
 	// 11-16), so Reset All finds them all by their rows
-	// tip: Puts every RSQ Monsters setting back to its default.
+	// tip: Puts every RSQ Monsters setting back to its default. Asks first.
 	RSQMNResetAll "Reset All", "Reset all RSQ Monsters settings?"
 }
 
@@ -222,6 +200,30 @@ OptionMenu "RSQMN_Options"
 OptionMenu "RSQMN_Test"
 {
 	Title "RSQ MONSTERS: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Monsters are drawn from painted art in their tier color where it exists; off uses the tint only.
+	Option "Painted Color Art", "rsq_mon_art", "OnOff"
+	// rsq_mon_bdtier: Brutal Doom / XMVE / plain monsters' colours AND the World Tier everywhere (off: it counts as 1 for
+	// ColorfulHell spawns and RSQ Miniboss's Boss too, and a Boss won or lost does not move it). Was "Colour Ladder On BD
+	// Monsters" (11-16 bugfix N-MO2: the name said BD monsters only)
+	// tip: Monsters take the Monster Tier's color; off, every monster stays as its mod ships it.
+	Option "Tiers", "rsq_mon_bdtier", "OnOff"
+	// tip: When a monster changes tier: keep the health it lost, full health on an instant change, or always full.
+	Option "On Tier Change", "rsq_mon_retier_health", "RSQMN_RetierHealth"
+	// tip: Where a miniboss fight's Boss comes from: the monster set or ColorfulHell.
+	Option "Boss From", "rsq_mon_bf_boss", "RSQMN_BfBoss"
+	// tip: Where the Boss's thralls come from: as the Boss, ColorfulHell, or the map's own monsters.
+	Option "Thralls From", "rsq_mon_bf_thralls", "RSQMN_BfThralls"
+	// tip: ColorfulHell's extra colors (Cyan, Brown, Abyss, FireBlu, Gray): off, on, or half as often.
+	RSQMNGroup "Extra Colors", "rsq_mon_ch_extras", "RSQMN_Extras"
+	// tip: Black bosses spawn; off, they become Red.
+	Option "Black Boss", "rs_ch_blackboss", "OnOff"
+	// tip: White bosses spawn; off, they become Black.
+	Option "White Boss", "rs_ch_whiteboss", "OnOff"
+	// tip: How often a Black or White boss is an EX boss: never, rare, half or always.
+	Option "EX Bosses", "rs_ch_exboss", "RSQMN_EXBoss"
+	StaticText " "
 	StaticText "World", 1
 	// tip: Toggles god mode, for testing.
 	Command "God Mode", "god"
@@ -288,41 +290,41 @@ OptionMenu "RSQMN_Test"
 
 	StaticText " "
 	StaticText "ColorfulHell Spawn Caps", 1
-	// tip: Caps the highest colour each ColorfulHell family may spawn at.
+	// tip: Caps the highest color each ColorfulHell family may spawn at.
 	Option "Caps On", "rs_roster_enable", "OnOff"
-	// tip: The highest colour Zombiemen spawn at (1 Common, 13 White, the full roster).
+	// tip: The highest color Zombiemen spawn at (1 Common, 13 White, the full roster).
 	Slider "Zombieman", "rs_roster_zombieman", 1, 13, 1, 0
-	// tip: The highest colour Shotgunners spawn at.
+	// tip: The highest color Shotgunners spawn at.
 	Slider "Shotgunner", "rs_roster_shotgunner", 1, 13, 1, 0
-	// tip: The highest colour Chaingunners spawn at.
+	// tip: The highest color Chaingunners spawn at.
 	Slider "Chaingunner", "rs_roster_chaingunner", 1, 13, 1, 0
-	// tip: The highest colour Imps spawn at.
+	// tip: The highest color Imps spawn at.
 	Slider "Imp", "rs_roster_imp", 1, 13, 1, 0
-	// tip: The highest colour Demons spawn at.
+	// tip: The highest color Demons spawn at.
 	Slider "Demon", "rs_roster_demon", 1, 13, 1, 0
-	// tip: The highest colour Spectres spawn at.
+	// tip: The highest color Spectres spawn at.
 	Slider "Spectre", "rs_roster_spectre", 1, 13, 1, 0
-	// tip: The highest colour Cacodemons spawn at.
+	// tip: The highest color Cacodemons spawn at.
 	Slider "Cacodemon", "rs_roster_cacodemon", 1, 13, 1, 0
-	// tip: The highest colour Lost Souls spawn at.
+	// tip: The highest color Lost Souls spawn at.
 	Slider "Lost Soul", "rs_roster_lostsoul", 1, 13, 1, 0
-	// tip: The highest colour Pain Elementals spawn at.
+	// tip: The highest color Pain Elementals spawn at.
 	Slider "Pain Elemental", "rs_roster_painelemental", 1, 13, 1, 0
-	// tip: The highest colour Hell Knights spawn at.
+	// tip: The highest color Hell Knights spawn at.
 	Slider "Hell Knight", "rs_roster_hellknight", 1, 13, 1, 0
-	// tip: The highest colour Barons of Hell spawn at.
+	// tip: The highest color Barons of Hell spawn at.
 	Slider "Baron of Hell", "rs_roster_baron", 1, 13, 1, 0
-	// tip: The highest colour Revenants spawn at.
+	// tip: The highest color Revenants spawn at.
 	Slider "Revenant", "rs_roster_revenant", 1, 13, 1, 0
-	// tip: The highest colour Mancubi spawn at.
+	// tip: The highest color Mancubi spawn at.
 	Slider "Mancubus", "rs_roster_fatso", 1, 13, 1, 0
-	// tip: The highest colour Arachnotrons spawn at.
+	// tip: The highest color Arachnotrons spawn at.
 	Slider "Arachnotron", "rs_roster_arachnotron", 1, 13, 1, 0
-	// tip: The highest colour Arch-Viles spawn at.
+	// tip: The highest color Arch-Viles spawn at.
 	Slider "Arch-Vile", "rs_roster_archvile", 1, 13, 1, 0
-	// tip: The highest colour Cyberdemons spawn at.
+	// tip: The highest color Cyberdemons spawn at.
 	Slider "Cyberdemon", "rs_roster_cyberdemon", 1, 13, 1, 0
-	// tip: The highest colour Spider Masterminds spawn at.
+	// tip: The highest color Spider Masterminds spawn at.
 	Slider "Spider Mastermind", "rs_roster_mastermind", 1, 13, 1, 0
 
 	StaticText " "
@@ -378,10 +380,10 @@ OptionMenu "RSQMN_Test"
 
 	StaticText " "
 	StaticText "Logs", 1
-	// tip: Logs the colour ladder's work, for the rig.
+	// tip: Logs the color ladder's work, for the rig.
 	Option "Tier Log", "rsq_mon_bdtier_debug", "OnOff"
 	// tip: Logs what the painted art draws and its time a tic.
 	Option "Painted Art Log", "rsq_mon_art_debug", "OnOff"
-	// tip: Logs the White Arch-Vile EX's armour steal.
+	// tip: Logs the White Arch-Vile EX's armor steal.
 	Option "Plus Boss Log", "rsq_mon_plus_debug", "OnOff"
 }

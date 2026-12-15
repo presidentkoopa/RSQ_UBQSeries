@@ -26,6 +26,7 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQGO_Options"
 {
+	Class "RSQGO_TipMenu"
 	Title "RSQ OPTIMIZATION"
 	// tip: Takes Brutal Doom's blood and gore over with the same look at a fraction of the cost; Off is Brutal Doom's own gore.
 	Option "Gore Takeover", "rsqgo_on", "OnOff"
@@ -116,7 +117,7 @@ OptionMenu "RSQGO_Test"
 	Slider "Ceiling Some", "rsqgo_ceil_some", 0, 512, 16, 0
 	// tip: Ceiling spots kept, Quest.
 	Slider "Ceiling Quest", "rsqgo_ceil_quest", 0, 512, 16, 0
-	// tip: A new floor spot inside or near one of its colour grows that spot instead of adding another.
+	// tip: A new floor spot inside or near one of its color grows that spot instead of adding another.
 	Option "Merge Spots", "rsqgo_merge", "OnOff"
 	// tip: Bloody boots for every player who walks through a spot, not only the one it saw first.
 	Option "Smear Everyone", "rsqgo_smear_all", "OnOff"

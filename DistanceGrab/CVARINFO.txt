@@ -212,7 +212,7 @@ user float rsqdg_hold_k      = 0.6;    // spring stiffness for a weightless thin
 user float rsqdg_hold_vmax   = 40.0;   // map units/tic, ever
 user float rsqdg_hold_break  = 1.5;    // metres held back for half a second and
                                        // you let go. 0 never
-user bool  rsqdg_burden      = true;   // heavy things slow you down
+user bool  rsqdg_heavy       = false;  // Heavy Slows You: heavy things slow you down. Off (owner 2026-12-15, "NO I DO NOT WANT THIS"); renamed from rsqdg_burden so a config holding the old On does not bring it back
 user float rsqdg_burden_kg   = 120.0;  // carrying this much halves your speed
 
 // ---- the laser, the dot, the cone (laser.zs) ---------------------------

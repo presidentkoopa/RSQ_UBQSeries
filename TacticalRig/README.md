@@ -101,31 +101,32 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Option | Default | What it does |
 |---|---|---|
 | **Holsters** | | |
+| Ammo Pouch | On | Hand reloads take ammo from your belt pouch only. Off: grab ammo anywhere. |
+| **Body** | | |
+| Seated | Off | Playing sitting down? The rig hangs from your seated eye height. |
+| Measure Height | (button) | Stand straight and press: fits the holsters to your height. |
+| Rig Height | 0 (-0.3 to 0.3) | Raise or lower the whole rig. |
+| Rig Length | 1 (0.8 to 1.2) | Hips and belt lower or higher. Shoulders stay put. |
+| Torso | On | A torso your holsters sit on. |
+| Torso Style | Doom Marine | Which torso you wear. |
+| **Setup** | | |
+| Move Holsters by Hand | Off | Grip a holster, carry it where you want it, let go. |
+| Mirror | While Moving | A mirror in front of you: while moving holsters, always, or never. |
+| Test and Debug | (page) | Rarer switches, holster profiles, positions, numbers and the debug log. |
+| Reset All | (button) | Puts every RSQ Tactical Rig setting back to its default. Asks first. |
+
+<details><summary>RSQ Tactical Rig: Test And Debug (135 rows)</summary>
+
+| Option | Default | What it does |
+|---|---|---|
+| **Basics** | | |
 | Tactical Rig | On | Turns the whole tactical rig on or off. |
 | Holster Reach | 1 (0.5 to 2) | Scales how big every holster's reach is. |
 | Holster Rings | On | Shows a ring round a holster when your hand comes near it. |
 | Grenade Spot | On | A grenade pouch on your belt behind the main hip: grip it for a hand grenade. |
-| Ammo Pouch | On | Hand reloads take ammo from the pouch on your belt only; off lets you grab ammo anywhere. |
 | Show Stored Guns | On | Shows the guns stored in your holsters on your body. |
-| **Body** | | |
-| Seated | Off | You play sitting down: the rig hangs from your seated eye height. |
-| Measure Height | (button) | Measures your eye height so the holsters fit your body. |
 | Rig Anchor | Your Eyes | What the standing rig hangs from: your eyes (the default), your measured height, or the game's fixed view height (the old way). |
-| Rig Height | 0 (-0.3 to 0.3) | Raises or lowers the whole rig, every holster and the torso together. |
-| Rig Length | 1 (0.8 to 1.2) | Stretches the rig below the chest: the hips and belt go lower or higher while the shoulders stay. |
-| Torso | On | Wear a torso that the holsters sit on. |
-| Torso Style | Doom Marine | Which torso you wear. |
 | Cigarettes | On | A pocket of cigarettes on your left chest; smoking one can slow time. |
-| **Setup** | | |
-| Move Holsters by Hand | Off | Move the holsters with your hands: grip one, carry it, let go. |
-| Mirror | While Moving | A mirror in front of you, while moving holsters or always. |
-| Test and Debug | (page) | Opens the rarer switches, holster profiles, positions, numbers and the debug log. |
-| Reset All | (button) | Puts every RSQ Tactical Rig setting on both pages back to its default, the profile in use too (Standing A). |
-
-<details><summary>RSQ Tactical Rig: Test And Debug (128 rows)</summary>
-
-| Option | Default | What it does |
-|---|---|---|
 | **Holsters** | | |
 | Grip Holsters | On | The grip buttons draw and holster guns. |
 | Use Holsters | On | The Use button draws and holsters guns too. |
@@ -221,9 +222,9 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Up | -0.7 (-1.2 to 0.2) | Moves the Right Hip holster up or down. |
 | Size | 0.14 (0.05 to 0.3) | Size of the Right Hip holster's reach. |
 | **Grenade Spot** | | |
-| Forward | 0.24 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
-| Toward Off Hand | 0.11 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's). |
-| Up | -0.66 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
+| Forward | 0.22 (-0.5 to 0.5) | Moves the Grenade Spot holster forward or back. |
+| Toward Off Hand | -0.18 (-0.5 to 0.5) | Moves the Grenade Spot holster toward your off hand's side (negative: the main hand's). |
+| Up | -0.64 (-1.2 to 0.2) | Moves the Grenade Spot holster up or down. |
 | Size | 0.08 (0.05 to 0.3) | Size of the Grenade Spot holster's reach. |
 | **Left Chest** | | |
 | Forward | 0.1 (-0.5 to 0.5) | Moves the Left Chest holster forward or back. |

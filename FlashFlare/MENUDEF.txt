@@ -22,8 +22,31 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQFF_Options"
 {
+	Class "RSQFF_TipMenu"
 	Title "RSQ FLASH AND FLARE"
 	StaticText "Flares", "Gold"
+	// tip: Boxes of six flares next to each map's items.
+	Option "Boxes in Levels", "rsqff_scatter", "OnOff"
+	StaticText " "
+	StaticText "Flashlight", "Gold"
+	// tip: How wide the flashlight beam is.
+	Option "Beam Size", "rsqff_fl_size", "RSQFF_BeamSize", "rsqff_fl_style", 0, 1
+	// tip: The beam's color, or a random one each time you switch it on.
+	Option "Beam Color", "rsqff_fl_color", "RSQFF_BeamColour", "rsqff_fl_style", 0, 1
+	// tip: Infinite battery. No meter.
+	Option "Battery Never Drains", "rsqff_fl_batt_inf", "OnOff"
+	StaticText " "
+	// tip: Flare and beam details, hand speeds, pocket and clip spots, and the debug log.
+	Submenu "Test and Debug", "RSQFF_Test"
+	// tip: Puts every RSQ Flash and Flare setting back to its default. Asks first.
+	RSQFFResetAll "Reset All", "Reset all RSQ Flash and Flare settings?"
+}
+
+OptionMenu "RSQFF_Test"
+{
+	Title "RSQ FLASH AND FLARE: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// tip: Turns the flares on or off (the flashlight has its own switch).
 	Option "Flares", "rsqff_on", "OnOff"
 	// tip: Light a flare with a sharp flick down, with that hand's trigger, or either.
@@ -36,34 +59,15 @@ OptionMenu "RSQFF_Options"
 	Option "Show Hand", "rsqff_hand", "OnOff"
 	// tip: Flares you start a game with, and after dying.
 	Slider "Start With", "rsqff_start", 0, 24, 1, 0
-	// tip: Boxes of six flares lie beside a map's items.
-	Option "Boxes in Levels", "rsqff_scatter", "OnOff"
 	// tip: A dropped or thrown flare is put out by a shot.
 	Option "Shoot Out Flares", "rsqff_shootout", "OnOff"
-	StaticText " "
-	StaticText "Flashlight", "Gold"
 	// tip: Turns the flashlight on the clip on or off.
 	Option "Flashlight", "rsqff_fl_on", "OnOff"
 	// tip: The flashlight hangs on its clip while it is not in your hand.
 	Option "Show Flashlight", "rsqff_show_torch", "OnOff"
-	// tip: How wide the beam is.
-	Option "Beam Size", "rsqff_fl_size", "RSQFF_BeamSize", "rsqff_fl_style", 0, 1
-	// tip: The beam's colour, or a random one of the six each time it is switched on.
-	Option "Beam Colour", "rsqff_fl_color", "RSQFF_BeamColour", "rsqff_fl_style", 0, 1
-	// tip: The battery never drains and no meter shows.
-	Option "Battery Never Drains", "rsqff_fl_batt_inf", "OnOff"
 	// tip: Legion of Bones kills drop battery bits (needs RSQ VisualRewards).
 	Option "Bones Drop Battery Bits", "rsqff_fl_bits", "OnOff"
 	StaticText " "
-	// tip: Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log.
-	Submenu "Test and Debug", "RSQFF_Test"
-	// tip: Puts every RSQ Flash and Flare setting back to its default.
-	RSQFFResetAll "Reset All", "Reset all RSQ Flash and Flare settings?"
-}
-
-OptionMenu "RSQFF_Test"
-{
-	Title "RSQ FLASH AND FLARE: TEST AND DEBUG"
 	StaticText "Flares", "Gold"
 	// tip: Double the light's radius at half the brightness.
 	Option "Soft Light", "rsqff_subdued", "OnOff"
@@ -107,7 +111,7 @@ OptionMenu "RSQFF_Test"
 	Slider "Light Radius", "rsqff_radius", 48, 480, 4, 0
 	// tip: At most this many lit flares give light at once; the oldest goes dark.
 	Slider "Most Lit at Once", "rsqff_cap", 1, 12, 1, 0
-	// tip: Tics between flicker steps of the light's size and colour.
+	// tip: Tics between flicker steps of the light's size and color.
 	Slider "Flicker Step", "rsqff_flicker", 1, 10, 1, 0
 	StaticText " "
 	StaticText "Hands", "Gold"

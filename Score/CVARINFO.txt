@@ -15,7 +15,10 @@
 nosave int  rs_score_monstermin      = 140;
 nosave int  rs_score_monstermax      = 800;
 nosave int  rs_score_monsterscalar   = 50;
-nosave int  rs_score_interval        = 10000;   // owner 2026-12-07 10:53: "score to 10000" (was 5000): the bar's least size and its step
+nosave int  rs_score_interval        = 10000;
+// POINTS PER LIFE (owner 2026-12-15: "has to be forward facing 'this much to get a life'"): 0 sizes the target from the
+// map's monsters (the census below, never less than rs_score_interval); any other value is the target itself, every map.
+nosave int  rs_score_life_points     = 0;   // owner 2026-12-07 10:53: "score to 10000" (was 5000): the bar's least size and its step
 
 // What crossing the threshold pays out.
 //   0  ammo regen first, then a life, alternating

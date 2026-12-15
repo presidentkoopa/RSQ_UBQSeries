@@ -24,7 +24,33 @@ class RSQML play
 {
 	// ---- settings ------------------------------------------------------------------------------------------
 	static clearscope double SV(String n, double fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
-	static clearscope int SVI(String n, int fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetInt() : fb; }
+	static clearscope int SVI(String n, int fb)
+	{
+		let c = RSQML_CvKeep.Find(n);
+		int v = c ? c.GetInt() : fb;
+		if (v == 0) return 0;
+		// REAL MELEE (rsqml_on, owner 2026-12-15: one switch, "there is only one" set of hands): off, every move's row
+		// reads off, so nothing of Melee's acts and a held move ends where its own row would end it
+		if (IsMove(n) && !On()) return 0;
+		// ONE HADOUKEN ROW (owner 2026-12-15, "we have this twice now?"): the front page's Hadouken is the swat; sending
+		// a shot back at its shooter (rsqml_hadouken, Test and Debug) needs it on too
+		if (n == "rsqml_hadouken" && SVI("rsqml_swat", 1) == 0) return 0;
+		return v;
+	}
+	static clearscope bool On() { let c = RSQML_CvKeep.Find("rsqml_on"); return !c || c.GetInt() != 0; }
+	// the rows Real Melee switches off with it (every move and both glove rows; tuning numbers are left as they are)
+	static clearscope bool IsMove(String n)
+	{
+		static const String MOVES[] = {
+			"rsqml_swat", "rsqml_bullets", "rsqml_hadouken", "rsqml_barrel_launch", "rsqml_barrel_point",
+			"rsqml_barrel_anyblow", "rsqml_barrel_slowmo", "rsqml_door", "rsqml_shove", "rsqml_headlock",
+			"rsqml_headlock_shield", "rsqml_guard", "rsqml_guard_start", "rsqml_wallsplat", "rsqml_heavyhands",
+			"rsqml_groundpound", "rsqml_clearout", "rsqml_boxing", "rsqml_slappers", "rsqml_punch_use",
+			"rsqml_palm_switch"
+		};
+		for (int i = 0; i < MOVES.Size(); i++) if (n == MOVES[i]) return true;
+		return false;
+	}
 	static int Debug() { return SVI("rsqml_debug", 0); }
 
 	static clearscope double UnitsPerMetre()

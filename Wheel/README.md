@@ -64,29 +64,30 @@ Options > Radiant Silvergun Options > RSQ Wheel
 
 | Option | Default | What it does |
 |---|---|---|
-| Weapon Wheel | On | Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. |
-| Open Wheel | (key) | The key that opens and closes the wheel. Choose a card with the trigger. |
-| Either Hand | On | Either hand can point at a card and the gun goes into that hand; off, only the hand that opened it picks. |
-| Ring Layout | When Crowded | Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns. |
-| Skip Holstered Guns | Off | Next and previous weapon skip guns that have a holster; the guns they do reach get a gold light on their card. |
-| Wheel Size | 1 (0.3 to 3) | Size of the whole wheel: distance, cards and reach together. |
+| Either Hand | On | Either hand can take a gun from the wheel. Off: only the hand that opened it. |
+| Skip Holstered Guns | Off | Next and previous weapon skip guns that have a holster. |
+| Wheel Size | 1 (0.3 to 3) | How big the whole wheel is. |
 | **Time** | | |
-| Time While Open | Frozen | What time does while the wheel is open: runs, slows, or stops. Slow uses RSQ SlowMo; without it, time stops. |
+| Time While Open | Frozen | While the wheel is open, time runs, slows or stops. |
 | **Look** | | |
-| Palette | Hell | The wheel's colour scheme. |
-| Card Look | By Gun | By Gun colours each card in its gun's colour with lit stone and halos; Classic is the ring as it was. |
-| Gun Models | On | Each card shows the gun's turning voxel model instead of its icon. |
-| Data Sheet | On | A data sheet with the hovered gun's stats opens beside the wheel. |
+| Palette | Hell | The wheel's colors. |
+| Card Look | By Gun | By Gun: each card in its gun's color. Classic: the old ring. |
 | **Feel** | | |
-| Sound | On | Clicks on hover, expand, pick and close. |
-| Rumble | 1 (0 to 2) | Strength of the controller rumble (QuestZDoom's own haptics switch still overrules it). |
-| Test and Debug | (page) | Opens the rarer switches, every raw number and the debug log. |
-| Reset All | (button) | Puts every RSQ Wheel setting on both pages back to its default. |
+| Rumble | 1 (0 to 2) | How strong the wheel's rumble is. |
+| Test and Debug | (page) | Rarer switches, raw numbers and the debug log. |
+| Reset All | (button) | Puts every RSQ Wheel setting back to its default. Asks first. |
 
-<details><summary>RSQ Wheel: Test And Debug (74 rows)</summary>
+<details><summary>RSQ Wheel: Test And Debug (80 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Weapon Wheel | On | Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. |
+| Open Wheel | (key) | The key that opens and closes the wheel. Choose a card with the trigger. |
+| Ring Layout | When Crowded | Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns. |
+| Gun Models | On | Each card shows the gun's turning voxel model instead of its icon. |
+| Data Sheet | On | A data sheet with the hovered gun's stats opens beside the wheel. |
+| Sound | On | Clicks on hover, expand, pick and close. |
 | **Picking** | | |
 | Opens On | Main Hand | Which hand the Open Wheel key opens the ring in front of. |
 | Own Cards Up To | 15 (0 to 99) | With When Crowded, up to this many weapons each get their own card; past it, one card per slot. |
@@ -108,7 +109,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Web View | Marine | The holster web shows the marine or the Tactical Rig's mirror of you. |
 | Ammo Counts | On | Shows each weapon's ammo under its name. |
 | Ammo Readout | LED | How the ammo count is drawn. |
-| Rarity Colours | On | Cards are coloured by the weapon's rarity tier. |
+| Rarity Colors | On | Cards are colored by the weapon's rarity tier. |
 | Mark Guns You Hold | On | Marks the cards of guns you are already holding. |
 | Slot Numbers | On | Shows each card's slot number. |
 | Cards Face You | On | Cards turn to face you, making the ring a shallow bowl. |
@@ -116,7 +117,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Hover Halo Breathes | On | The hovered card's halo breathes. |
 | Edge Sweep | On | A spark runs round each card's edge. |
 | Flash on Pick | On | The ring flashes when a fan opens or a pick is confirmed. |
-| Spark Colour | Slot Colour | Colour of the burst off the card you take. |
+| Spark Color | Slot Color | Color of the burst off the card you take. |
 | Hover Light | On | The hovered card lights the room with one light. |
 | Background Stars | 0 (0 to 200) | How many quiet stars twinkle behind the ring. |
 | **Data Sheet** | | |

@@ -52,26 +52,24 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 
 | Option | Default | What it does |
 |---|---|---|
-| **Animation** | | |
-| Animate Gravestones | On | Gravestones breathe with a slow squash and bounce. |
-| Pop In on Spawn | On | A new gravestone pops in instead of just appearing. |
-| **Grave Light** | | |
-| Grave Light | On | Each gravestone gives off a small light. |
-| Candle Flicker | On | The grave light flickers like a candle. |
-| Living Stones | On | Each stone's light and tint breathe slowly. |
-| **Bones** | | |
-| Bones Bridge | On | A dead monster's Legion of Bones undead rises from its corpse (Doom's own, Brutal Doom's or XMVE's). |
-| Rise Chance | 15 (0 to 100) | The share of corpses that rise, rolled once at the death; a corpse that loses stays dead. |
 | **Controls** | | |
-| Remove Map Gravestones | (button) | Removes every gravestone on this map. |
-| Remove All Gravestones | (button) | Removes every stored gravestone on every map. |
-| Test and Debug | (page) | Every other setting: animation and light tuning, the Living Stones mode and the Bones rules. |
-| Reset All | (button) | Puts every RSQ Graveyards setting back to its default; the stored stones are kept. |
+| Remove Map Gravestones | (button) | Clears every gravestone on this map. |
+| Remove All Gravestones | (button) | Clears every gravestone on every map. |
+| Test and Debug | (page) | Animation and light tuning, Living Stones and the Bones rules. |
+| Reset All | (button) | Puts every RSQ Graveyard setting back to its default. Your stones stay. Asks first. |
 
-<details><summary>RSQ Graveyards: Test And Debug (8 rows)</summary>
+<details><summary>RSQ Graveyards: Test And Debug (15 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Animate Gravestones | On | Gravestones breathe with a slow squash and bounce. |
+| Pop In on Spawn | On | A new gravestone pops in instead of just appearing. |
+| Grave Light | On | Each gravestone gives off a small light. |
+| Candle Flicker | On | The grave light flickers like a candle. |
+| Living Stones | On | Each stone's light and tint breathe slowly. |
+| Bones Bridge | On | A dead monster's Legion of Bones undead rises from its corpse (Doom's own, Brutal Doom's or XMVE's). |
+| Rise Chance | 15 (0 to 100) | The share of corpses that rise, rolled once at the death; a corpse that loses stays dead. |
 | **Animation** | | |
 | Bounce Amount | 0.05 (0 to 0.25) | How deep the gravestones' squash goes; 0 is perfectly still. |
 | Bounce Speed | 1.5 (0.2 to 8) | How fast the gravestones breathe (1.5 is about a seven second breath). |

@@ -66,29 +66,30 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 |---|---|---|
 | RSQ Gun Bonsai VR | (page) |  |
 
-<details><summary>RSQ Gun Bonsai VR (10 rows)</summary>
+<details><summary>RSQ Gun Bonsai VR (6 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **Levels** | | |
-| XP per Level | 2000 (0 to 10000) | XP a gun needs for level 1; level 2 costs twice this, level 3 three times. 0 uses Gun Bonsai's own (1200). |
+| XP per Level | 2000 (0 to 10000) | XP a gun needs to level up. Each level after costs more. 0: Gun Bonsai's own. |
 | **HUD** | | |
-| GBOVR Menus and HUD | On | The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own. |
-| Ammo and Health Row | On | Shows the ammo and health row at the bottom of the HUD. |
-| Row Size | 1.5 (0.5 to 2) | The size of the ammo and health row. |
-| Dual HUD | On | Draws a HUD for each hand instead of a single one. |
-| Single HUD Follows | Main Hand | With Dual HUD off, which hand the single HUD follows: main, off, or the last to earn XP. |
-| Main HUD Colour Cycle | On | The main hand's HUD cycles its colours. |
-| Off HUD Colour Cycle | On | The off hand's HUD cycles its colours. |
-| More Settings | (page) | Every other setting: HUD position and colour tuning. |
-| Reset All | (button) | Puts every RSQ Gun Bonsai VR setting back to its default. |
+| Ammo and Health Row | On | Ammo for each hand, Doom's face, health and armor along the bottom. |
+| Row Size | 1.5 (0.5 to 2) | How big the ammo and health row is. |
+| Dual HUD | On | An XP gauge for each hand's gun. Off: one gauge. |
+| More Settings | (page) | HUD position and color tuning. |
+| Reset All | (button) | Puts every RSQ Gun Bonsai VR setting back to its default. Asks first. |
 
 </details>
 
-<details><summary>RSQ Gun Bonsai Vr: More Settings (15 rows)</summary>
+<details><summary>RSQ Gun Bonsai Vr: More Settings (19 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| GBOVR Menus and HUD | On | The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own. |
+| Single HUD Follows | Main Hand | With Dual HUD off, which hand the single HUD follows: main, off, or the last to earn XP. |
+| Main HUD Color Cycle | On | The main hand's HUD cycles its colors. |
+| Off HUD Color Cycle | On | The off hand's HUD cycles its colors. |
 | **LegenDoom** | | |
 | LegenDoom Card | On | LegenDoom's pickup card in this HUD's style; off brings LegenDoom's own back. |
 | LegenDoom Gauge Row | On | LegenDoom's gauge row in this HUD's style; off brings LegenDoom's own back. |
@@ -100,13 +101,13 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 | Off HUD Across | 0.01 (0 to 1) | Where the off hand's HUD sits across the view (Dual HUD only). |
 | Off HUD Down | 0.02 (0 to 1) | Where the off hand's HUD sits down the view (Dual HUD only). |
 | Off HUD Mirror | Vertical | Mirrors the off hand's HUD horizontally, vertically or both. |
-| **HUD Colour Cycle** | | |
-| Main Cycle Speed | 1 (0 to 3) | How fast the main HUD's colours cycle (also the level-up cycle). |
-| Main Cycle Spread | 1 (0 to 3) | How widely the main HUD's colours spread across it. |
-| Main Cycle Intensity | 1 (0 to 2) | How strong the main HUD's colour cycle is. |
-| Off Cycle Speed | 1 (0 to 3) | How fast the off HUD's colours cycle (also the level-up cycle). |
-| Off Cycle Spread | 1 (0 to 3) | How widely the off HUD's colours spread across it. |
-| Off Cycle Intensity | 1 (0 to 2) | How strong the off HUD's colour cycle is. |
+| **HUD Color Cycle** | | |
+| Main Cycle Speed | 1 (0 to 3) | How fast the main HUD's colors cycle (also the level-up cycle). |
+| Main Cycle Spread | 1 (0 to 3) | How widely the main HUD's colors spread across it. |
+| Main Cycle Intensity | 1 (0 to 2) | How strong the main HUD's color cycle is. |
+| Off Cycle Speed | 1 (0 to 3) | How fast the off HUD's colors cycle (also the level-up cycle). |
+| Off Cycle Spread | 1 (0 to 3) | How widely the off HUD's colors spread across it. |
+| Off Cycle Intensity | 1 (0 to 2) | How strong the off HUD's color cycle is. |
 
 </details>
 <!-- /GEN:options -->

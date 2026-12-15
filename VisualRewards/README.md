@@ -54,30 +54,29 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Option | Default | What it does |
 |---|---|---|
 | **HP Bars** | | |
-| HP Bars | On | Health bars over monsters. |
-| Bar Colours | Classic | The bars' colour scheme, colour-blind schemes included. |
-| Bar Size | 0.3 (0.05 to 1) | How big the bars are. |
+| HP Bars | On | Health bars over every monster you hit. |
+| Bar Colors | Classic | The bars' colors, colorblind schemes included. |
+| Bar Size | 0.3 (0.05 to 1) | How big the health bars are. |
 | **Damage Numbers** | | |
-| Damage Numbers | On | Numbers rise off a monster for each hit. |
+| Damage Numbers | On | Numbers pop off a monster for each hit. |
 | Number Size | 1 (0.25 to 3) | How big the damage numbers are. |
-| **Kill Rewards** | | |
-| Kill Rewards | On | Monsters burst into bits of health, armour and ammo when they die. |
-| Bits per Kill | $RSQ_MENU_KR_STANDARD | How many bits a kill throws. |
-| Bits Fly to Me | 2 (0 to 4) | Bits within this many metres fly to you (0 is off). |
-| Bit Sparkle | On | Bits glow, sparkle as they fly to you and pop when you pick them up. |
-| **Level Up** | | |
-| Player Level Up | On | The LEVEL UP band when you gain a level. |
-| Weapon Level Up | On | A tag off the gun when a weapon gains a level. |
 | **Banners** | | |
-| Banners | On | The big banners: REVIVE, -1UP, BOSS DEFEATED!, BOSS WINS!, +1UP. |
-| Scene Music | On | A scene's own track (a Boss's) crossfades over the level music. |
-| Test and Debug | (page) | Every look and number of the bars, damage numbers, bits, gold, steel, words and banners, and the logs. |
-| Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. |
+| Scene Music | On | A Boss's own track fades in over the level music. |
+| Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
+| Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 
-<details><summary>RSQ VisualRewards: Test And Debug (98 rows)</summary>
+<details><summary>RSQ VisualRewards: Test And Debug (105 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Kill Rewards | On | Monsters burst into bits of health, armor and ammo when they die. |
+| Bits per Kill | $RSQ_MENU_KR_STANDARD | How many bits a kill throws. |
+| Bits Fly to Me | 2 (0 to 4) | Bits within this many meters fly to you (0 is off). |
+| Bit Sparkle | On | Bits glow, sparkle as they fly to you and pop when you pick them up. |
+| Player Level Up | On | The LEVEL UP band when you gain a level. |
+| Weapon Level Up | On | A tag off the gun when a weapon gains a level. |
+| Banners | On | The big banners: REVIVE, -1UP, BOSS DEFEATED!, BOSS WINS!, +1UP. |
 | **HP Bars** | | |
 | Full Bright | Off | Bars ignore the sector's light. |
 | Fade With Stealth | On | Bars fade with a see-through monster. |
@@ -97,12 +96,12 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Number Font | JFO Metal | The digits' font. |
 | Word Size | 1 (0.25 to 3) | How big HEADSHOT, OVERKILL, the combo and the level-up text are. |
 | Text Quality | Quest | Quest draws half-resolution glyphs; PCVR draws full ones. |
-| Hit Colours | Damage Type | How a hit's number is coloured: by damage type, by hit strength, Classic, or one colour. |
-| Classic Colour | $C_DEFAULT | The number colour when Hit Colours is Classic. |
-| Classic Type Colours | On | With Hit Colours on Classic, fire is orange, plasma cyan and so on. |
-| Total Colours | Follow Combo | The running total's colour. |
-| Combo Colours | Fire | The colour ramp the combo steps through. |
-| Headshot Colour | Gold | A headshot number's colour. |
+| Hit Colors | Damage Type | How a hit's number is colored: by damage type, by hit strength, Classic, or one color. |
+| Classic Color | $C_DEFAULT | The number color when Hit Colors is Classic. |
+| Classic Type Colors | On | With Hit Colors on Classic, fire is orange, plasma cyan and so on. |
+| Total Colors | Follow Combo | The running total's color. |
+| Combo Colors | Fire | The color ramp the combo steps through. |
+| Headshot Color | Gold | A headshot number's color. |
 | Pop and Settle | On | A number flashes white, snaps out, then jets up and over. |
 | Motion Without Pop | Toss | How numbers move with Pop and Settle off: tossed or floating. |
 | Size by Hit | Off | Bigger hits show a little bigger. |
@@ -116,7 +115,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Headshot Flash | On | A headshot's number is white for its first tics. |
 | Headshot Cycling | On | Headshot numbers shimmer and their letters bob. |
 | Shotgun Spray | Off | One number per pellet instead of one per target per tic. |
-| Gains on You | On | Health, armour and ammo gains rise from the pickup and fly to your wrist. |
+| Gains on You | On | Health, armor and ammo gains rise from the pickup and fly to your wrist. |
 | Freeze in Hit Stop | On | A number on a monster in a hit stop holds until it ends. |
 | Numbers in Slow Motion | World Time | Numbers slow with the world, or move at your speed. |
 | Out of Your Face | On | Numbers never come nearer than about 1 m, and stay off your guns' aim. |
@@ -124,7 +123,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Most Numbers | 12 | Only this many nearest numbers show. |
 | **Kill Rewards** | | |
 | Boss Fountain | x3 | A Boss throws this many times the bits. |
-| What Drops | $RSQ_MENU_KR_CUSTOM | The mix of health, armour and ammo bits. |
+| What Drops | $RSQ_MENU_KR_CUSTOM | The mix of health, armor and ammo bits. |
 | Bits Vanish After | 7 s | How long bits stay before they vanish. |
 | Bits Vanish As | Blink Out | Bits blink out or fade out when their time is up. |
 | Ammo Bits Give | $RSQ_MENU_KR_GUNINHAND | Ammo bits fill the guns in your hands, or any gun you carry. |
@@ -132,7 +131,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Health per Bit | 10 (1 to 100) | With Bits per Kill on Custom, one bit per this much health. |
 | Drop Chance | 50 (0 to 100) | The chance each bit drops, in percent (a Boss always drops). |
 | Mix Health | 15 (0 to 100) | With What Drops on Custom, the health weight. |
-| Mix Armour | 20 (0 to 100) | With What Drops on Custom, the armour weight. |
+| Mix Armor | 20 (0 to 100) | With What Drops on Custom, the armor weight. |
 | Mix Ammo | 65 (0 to 100) | With What Drops on Custom, the ammo weight. |
 | Ammo for Other Guns | On | One ammo bit in five is light green: 5 rounds for each gun you carry but do not hold (all in hand: as an ammo bit). |
 | Ammo Type 1 Counts | On | A gun's first ammo type counts for ammo bits. |
@@ -141,11 +140,11 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Range Most | 3 (1 to 25) | Range mode's most bits. |
 | Range Random | On | Range mode picks a random count between the two. |
 | **Fight Rewards** | | |
-| Fight Kill Rewards | On | During a Boss or Big Boss fight, a close or quick kill drops extra health and armour bits. |
+| Fight Kill Rewards | On | During a Boss or Big Boss fight, a close or quick kill drops extra health and armor bits. |
 | Close Kill | 256 (0 to 1024) | A kill this close to you counts as close (0 turns close kills off). |
 | Quick Kill | 2 (0 to 5) | A kill this soon after your last counts as quick (0 turns quick kills off). |
 | Extra Health Bits | 2 (0 to 10) | Extra health bits a close or quick kill drops. |
-| Extra Armour Bits | 2 (0 to 10) | Extra armour bits a close or quick kill drops. |
+| Extra Armor Bits | 2 (0 to 10) | Extra armor bits a close or quick kill drops. |
 | Thralls Drop Health | On | In a fight, a thrall's extra health bits drop too. |
 | **Gold and Steel** | | |
 | Gold Bits | On | Gold bits bank in RSQ Score for the Boss kiosk. |
@@ -161,10 +160,10 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Condition per Steel Bit | 1 (1 to 10) | The condition each steel bit adds to each gun in your hands. |
 | **Level Up** | | |
 | Level Up Slow Motion | Off | A short slow motion through the level-up band. |
-| Band Colour | Gold | The level-up band's colour (REVENGE and REVIVE use it too). |
-| Text Colour | Gold | The LEVEL UP text's colour. |
+| Band Color | Gold | The level-up band's color (REVENGE and REVIVE use it too). |
+| Text Color | Gold | The LEVEL UP text's color. |
 | Wrist Toast | On | On, a small tag at the hand for about a second; off, the full tag rising off the gun. |
-| Weapon Tag Colour | Gold | The weapon tag's border colour. |
+| Weapon Tag Color | Gold | The weapon tag's border color. |
 | **Words** | | |
 | Arrival Beams | On | Monsters another mod brings in arrive on a beam. |
 | Monster Words | On | Words over a monster: GUARD!, TARGET! and the like. |

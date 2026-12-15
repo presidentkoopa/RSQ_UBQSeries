@@ -31,26 +31,30 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQWP_Options"
 {
+	Class "RSQWP_TipMenu"
 	Title "RSQ WHIP"
 	StaticText "Whip", "Gold"
-	// tip: Turns the whip on or off; while off nobody is given it.
-	Option "Whip", "rsqwp_on", "OnOff"
-	// tip: Every player carries the whip weapon in slot 1.
-	Option "Whip in Slot 1", "rsqwp_whip_weapon", "OnOff"
-	// tip: Which hand holds the whip.
+	// tip: Which hand holds the whip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters.
 	Option "Whip In", "rsqwp_whip_hand", "RSQWP_WhipHand"
-	// tip: The whip hangs coiled at your hip while you own it and hold it in neither hand.
-	Option "Show Whip", "rsqwp_show", "OnOff"
 	StaticText " "
-	// tip: The hand on the handle, how the thong moves, and the debug log.
+	// tip: The hand on the handle, how the whip moves, and the debug log.
 	Submenu "Test and Debug", "RSQWP_Test"
-	// tip: Puts every RSQ Whip setting back to its default.
+	// tip: Puts every RSQ Whip setting back to its default. Asks first.
 	RSQWPResetAll "Reset All", "Reset all RSQ Whip settings?"
 }
 
 OptionMenu "RSQWP_Test"
 {
 	Title "RSQ WHIP: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: The bullwhip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters.
+	Option "Whip", "rsqwp_on", "OnOff"
+	// tip: Spawn with the whip in weapon slot 1.
+	Option "Whip in Slot 1", "rsqwp_whip_weapon", "OnOff"
+	// tip: The whip hangs coiled at your hip when you're not holding it.
+	Option "Show Whip", "rsqwp_show", "OnOff"
+	StaticText " "
 	StaticText "Whip", "Gold"
 	// tip: Draws a hand gripping the whip's handle.
 	Option "Hand on the Handle", "rsqwp_hand_handle", "OnOff"

@@ -21,7 +21,7 @@ extend class RSQSC_GlossaryMenu
 		Add(1, "Body Blow", "A corpse you threw kills it.", "+18 on an imp", "RSQ Distance Grab");
 		Add(1, "Bowling", "A monster you threw out of the Headlock hits it.", "+30 on an imp", "RSQ Melee");
 		Add(1, "Cluster Bomb", "Kill with a Cluster bomblet.", "+15 on an imp", "RSQ Grenade");
-		Add(1, "Colour Chain", "Kill the same colour again and again.", "+9 on an imp for each kill past two, up to +45", "RSQ Monsters");
+		Add(1, "Color Chain", "Kill the same color again and again.", "+9 on an imp for each kill past two, up to +45", "RSQ Monsters");
 		Add(1, "Contact", "An Impact grenade bursts on it.", "+24 on an imp", "RSQ Grenade");
 		Add(1, "Curveball", "Kill a monster that cannot see you: round a corner, over a ledge, through a door.", "+12 on an imp", "nothing extra");
 		Add(1, "Darwin", "A monster kills itself. You did not do it, you set it up. Every player gets it.", "+120 on an imp", "nothing extra");
@@ -77,7 +77,7 @@ extend class RSQSC_GlossaryMenu
 		Add(2, "EX Boss", "Kill an EX boss. This comes on top of its tier.", "+30 on an imp", "RSQ Monsters");
 		Add(2, "FireBlu Tier", "Kill a FireBlu tier monster. The higher the tier, the bigger the bonus.", "+18 on an imp", "RSQ Monsters");
 		Add(2, "Fool's Gold", "Kill a monster a Gold champion gilded.", "+12 on an imp", "Champions");
-		Add(2, "Full Spectrum", "Kill all 13 colours yourself in one map. Given once.", "+120 on an imp once", "RSQ Monsters");
+		Add(2, "Full Spectrum", "Kill all 13 colors yourself in one map. Given once.", "+120 on an imp once", "RSQ Monsters");
 		Add(2, "Ghost", "Kill a Ghost champion.", "+15 on an imp", "Champions");
 		Add(2, "Glass", "A sniper rifle or railgun kill from very far away, aimed down the gun.", "+24 on an imp; +36 from twice as far", "nothing extra");
 		Add(2, "Glass Cannon", "Kill a Black champion in one blow from full health.", "+21 on an imp", "Champions");
@@ -85,7 +85,7 @@ extend class RSQSC_GlossaryMenu
 		Add(2, "Gray Tier", "Kill a Gray tier monster. The higher the tier, the bigger the bonus.", "+21 on an imp", "RSQ Monsters");
 		Add(2, "Green Champion", "Kill a Green champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Green Tier", "Kill a Green tier monster. The higher the tier, the bigger the bonus.", "+6 on an imp", "RSQ Monsters");
-		Add(2, "Grey Champion", "Kill a Grey champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
+		Add(2, "Gray Champion", "Kill a Gray champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Headshot", "The killing blow is a head shot. More with the sniper rifle or the revolver.", "+15 on an imp; +24 with the sniper rifle or the revolver", "nothing extra");
 		Add(2, "Heartbreaker", "Kill an Undying champion within 2 seconds of its heart.", "+21 on an imp", "Champions");
 		Add(2, "Hold My Beer", "A grenade that went off in your hand kills it. More if you live.", "+30 on an imp, +48 if you live", "RSQ Grenade or Brutal Doom VR");
@@ -109,9 +109,9 @@ extend class RSQSC_GlossaryMenu
 		Add(2, "Pop!", "Kill a Balloon champion with anything but a gun.", "+18 on an imp", "Champions");
 		Add(2, "Purple Tier", "Kill a Purple tier monster. The higher the tier, the bigger the bonus.", "+15 on an imp", "RSQ Monsters");
 		Add(2, "Quick Draw", "Kill with the gun you just drew from a holster, within 1.2 seconds.", "+21 on an imp", "RSQ Tactical Rig");
-		Add(2, "Rainbow", "Kill champions of 5, 10 and all 14 colours in one map. Each step is given once.", "+30 on an imp at 5 colours, +60 at 10, +120 at all 14", "Champions");
+		Add(2, "Rainbow", "Kill champions of 5, 10 and all 14 colors in one map. Each step is given once.", "+30 on an imp at 5 colors, +60 at 10, +120 at all 14", "Champions");
 		Add(2, "Rank", "RSQ Miniboss's Rank raises every bonus, up to twice as much at Rank 100. The extra shows on this row.", "up to twice the kill at Rank 100", "RSQ Miniboss");
-		Add(2, "Rarity", "The rarer the monster's colour, the bigger the bonus.", "+6 on an imp at 1 in 20, up to +60", "RSQ Monsters");
+		Add(2, "Rarity", "The rarer the monster's color, the bigger the bonus.", "+6 on an imp at 1 in 20, up to +60", "RSQ Monsters");
 		Add(2, "Red Champion", "Kill a Red champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Red Tier", "Kill a Red tier monster. The higher the tier, the bigger the bonus.", "+24 on an imp", "RSQ Monsters");
 		Add(2, "Redline", "Kill while your health is 25 or less. The lower your health, the bigger the bonus.", "+1 on an imp at 25 health, up to +30 at 1", "nothing extra");
@@ -151,7 +151,7 @@ extend class RSQSC_GlossaryMenu
 		Add(3, "Combo", "Kill with different melee moves within 4 seconds.", "+6 on an imp for each move past the first, up to +24", "a melee mod");
 		Add(3, "Counter", "A melee blow kills it in the middle of its attack.", "+18 on an imp", "a melee mod");
 		Add(3, "Cut Loose", "Kill with the Headlock Uppercut.", "+24 on an imp", "RSQ Melee");
-		Add(3, "Death from Above", "A melee kill as you fall onto it from a metre above its head.", "+24 on an imp", "nothing extra");
+		Add(3, "Death from Above", "A melee kill as you fall onto it from a meter above its head.", "+24 on an imp", "nothing extra");
 		Add(3, "Deflect", "Knock a bolt back into RSQ Saber's training remote.", "points from RSQ Saber", "RSQ Saber");
 		Add(3, "Dempsey Roll", "A run of hooks, left and right in turn.", "+9 on an imp for each hook past two, up to +36", "RSQ Melee");
 		Add(3, "Double Throw", "Throw both sabers, each killing within a second of the other.", "+24 on an imp", "RSQ Saber");

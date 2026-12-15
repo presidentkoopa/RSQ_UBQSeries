@@ -26,25 +26,18 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQGR_Options"
 {
+	Class "RSQGR_TipMenu"
 	Title "RSQ GRAPPLE"
 	// tip: After a kick and a double jump, the hook snaps to the marked monster nearest your aim.
 	Option "Aim Assist", "rsqgr_aim_assist", "OnOff"
-	// tip: One double jump in any jump or fall until you land, with no slow motion.
+	// tip: One double jump in any jump or fall, not just after a kick.
 	Option "Double Jump Always", "rsqgr_dj_always", "OnOff"
-	// tip: Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it.
-	Option "Ledge: Floor Tops Count", "rsqgr_ledge_tops", "OnOff"
-	StaticText " "
-	StaticText "Controls", 1
-	// tip: Which hand fires the hook.
-	Option "Hook Hand", "rsqgr_hand", "RSQGR_HookHand"
-	// tip: While the hook is ready, a small dot shows where the claw would bite.
+	// tip: A small dot shows where the claw will bite.
 	Option "Aim Dot", "rsqgr_aim_dot", "OnOff"
-	// tip: The key or button that fires the hook.
-	Control "Fire Hook", "+rsqgr_hook"
 	StaticText " "
 	// tip: Aim trims, range and the debug log.
 	Submenu "Test and Debug", "RSQGR_Test"
-	// tip: Puts every RSQ Grapple setting back to its default.
+	// tip: Puts every RSQ Grapple setting back to its default. Asks first.
 	RSQGRResetAll "Reset All", "Reset all RSQ Grapple settings?"
 }
 
@@ -52,6 +45,15 @@ OptionMenu "RSQGR_Options"
 OptionMenu "RSQGR_Test"
 {
 	Title "RSQ GRAPPLE: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it.
+	Option "Ledge: Floor Tops Count", "rsqgr_ledge_tops", "OnOff"
+	// tip: Which hand fires the hook.
+	Option "Hook Hand", "rsqgr_hand", "RSQGR_HookHand"
+	// tip: The key or button that fires the hook.
+	Control "Fire Hook", "+rsqgr_hook"
+	StaticText " "
 	StaticText "Aim", 1
 	// tip: Turns the claw's line left (+) or right (-) of the hook hand's, in degrees.
 	Slider "Aim Trim Sideways", "rsqgr_aim_yaw", -15, 15, 0.5, 1

@@ -28,41 +28,30 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQSM_Options"
 {
+	Class "RSQSM_TipMenu"
 	Title "RSQ SLOWMO"
 	RSQSMGbLine ""
 	StaticText " "
-	// tip: The key that starts and ends your slow motion.
-	Control "Slow Motion Key", "rsqsm_toggle"
-	// tip: The key for the Crisis Dive: a leap with the world slowed.
-	Control "Crisis Dive Key", "rsqsm_dodge"
-	// tip: How many times longer the dive stays in the air than at 1. It lands just as far.
-	Slider "Crisis Dive Air Time", "rsqsm_dodge_air", 1.0, 3.0, 0.1, 1
-	// tip: How slow the world goes (0.25 is a quarter speed).
+	// tip: How slow the world goes. 0.25 is quarter speed.
 	Slider "World Speed", "rsm_depth", 0.05, 0.95, 0.05, 2
 	StaticText " "
 	StaticText "Slow Motion", 1
-	// tip: Your held slow motion spends an adrenaline meter you fill with kills, near misses and the damage you take.
+	// tip: Held slow motion burns a meter you refill with kills, near misses and hits taken.
 	Option "Adrenaline", "rsqsm_adrenaline", "OnOff"
-	// tip: Enemy bullets become slow rounds you can see and dodge.
-	Option "Dodgeable Bullets", "rsqsm_rounds", "OnOff"
-	// tip: Your own walking, jumping and falling slow with the world (head and hands never).
+	// tip: Your walking and jumping slow with the world. Head and hands never do.
 	Option "Slow Me Too", "rsqsm_me", "OnOff"
-	// tip: Cross your wrists in front of your face to start or end slow motion.
+	// tip: Cross your wrists in front of your face to start or stop slow motion.
 	Option "Wrist Cross", "rsqsm_gesture", "OnOff"
-	// tip: A bar that counts down the real time left in a slow motion.
-	Option "Countdown Bar", "rsqsm_cdbar", "OnOff"
-	// tip: Controller rumble for slow motion.
+	// tip: Rumble for slow motion.
 	Option "Haptics", "rsqsm_haptics", "OnOff"
 	StaticText " "
 	RSQSMBreathTitle "BE QUICK OR BE DEAD"
-	// tip: A monster's killing hit leaves you DOWN at 1 HP with seconds to kill your marked targets and get up.
+	// tip: A killing hit leaves you DOWN at 1 HP. Kill your marked targets to get up.
 	Option "Last Stand", "rsqsm_down", "OnOff"
-	// tip: A heavy hit (from a big demon, a Boss, a champion) slows the world for a moment.
-	Option "Heavy Hit Slowdown", "rsqsm_trig_heavy", "OnOff"
 	StaticText " "
-	// tip: Every trigger, Be Quick or Be Dead's look and numbers, the raw numbers and the debug log.
+	// tip: Every trigger, Be Quick or Be Dead, raw numbers and the debug log.
 	Submenu "Test and Debug", "RSQSM_Test"
-	// tip: Puts every RSQ SlowMo setting back to its default.
+	// tip: Puts every RSQ SlowMo setting back to its default. Asks first.
 	RSQSMResetAll "Reset All", "Reset all RSQ SlowMo settings?"
 }
 
@@ -70,6 +59,21 @@ OptionMenu "RSQSM_Options"
 OptionMenu "RSQSM_Test"
 {
 	Title "RSQ SLOWMO: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: The key that starts and ends your slow motion.
+	Control "Slow Motion Key", "rsqsm_toggle"
+	// tip: The key for the Crisis Dive: a leap with the world slowed.
+	Control "Crisis Dive Key", "rsqsm_dodge"
+	// tip: How many times longer the dive stays in the air than at 1. It lands just as far.
+	Slider "Crisis Dive Air Time", "rsqsm_dodge_air", 1.0, 3.0, 0.1, 1
+	// tip: Enemy bullets become slow rounds you can see and dodge.
+	Option "Dodgeable Bullets", "rsqsm_rounds", "OnOff"
+	// tip: A bar that counts down the real time left in a slow motion.
+	Option "Countdown Bar", "rsqsm_cdbar", "OnOff"
+	// tip: A heavy hit (from a big demon, a Boss, a champion) slows the world for a moment.
+	Option "Heavy Hit Slowdown", "rsqsm_trig_heavy", "OnOff"
+	StaticText " "
 	StaticText "Slow Motion", 1
 	// tip: With Adrenaline off, your held slow motion lets go after this many real seconds.
 	Slider "Slow Motion Length", "rsqsm_length", 1, 30, 1, 0, "rsqsm_adrenaline", 1
@@ -99,10 +103,10 @@ OptionMenu "RSQSM_Test"
 	Slider "Auto Cooldown", "rsqsm_auto_cooldown", 0, 60, 5, 0
 	StaticText " "
 	StaticText "Look", 1
-	// tip: Colours drain while time is slowed.
-	Option "Colour Drain", "rsqsm_drain", "OnOff"
-	// tip: How much colour goes at full depth.
-	Slider "Colour Drain Amount", "rsqsm_drain_amt", 0.05, 1.0, 0.05, 2
+	// tip: Colors drain while time is slowed.
+	Option "Color Drain", "rsqsm_drain", "OnOff"
+	// tip: How much color goes at full depth.
+	Slider "Color Drain Amount", "rsqsm_drain_amt", 0.05, 1.0, 0.05, 2
 	// tip: Your shots leave a fading trail.
 	Option "Shot Trails", "rsqsm_trails", "OnOff"
 	// tip: Slowed missiles leave a wake.
@@ -111,8 +115,8 @@ OptionMenu "RSQSM_Test"
 	Option "Stored Bar", "rsqsm_storebar", "OnOff", "rsqsm_adrenaline"
 	// tip: The countdown bar's sweeping band, breathing edge and refill glint.
 	Option "Bar Animation", "rsqsm_cdbar_anim", "OnOff", "rsqsm_cdbar"
-	// tip: The countdown bar's colour.
-	Option "Bar Colour", "rsqsm_cdbar_color", "RSQSM_CdColors", "rsqsm_cdbar"
+	// tip: The countdown bar's color.
+	Option "Bar Color", "rsqsm_cdbar_color", "RSQSM_CdColors", "rsqsm_cdbar"
 	// tip: The countdown bar's thickness.
 	Slider "Bar Size", "rsqsm_cdbar_size", 0.5, 2.5, 0.1, 1
 	StaticText " "
@@ -153,7 +157,7 @@ OptionMenu "RSQSM_Test"
 	Option "Quick Grenade", "rsqsm_trig_quicknade", "OnOff"
 	// tip: Each training remote bolt you deflect, and the remote knocked down, slows the world.
 	Option "Training Remote", "rsqsm_trig_remote", "OnOff"
-	// tip: How close the wrists must come for the wrist cross, metres.
+	// tip: How close the wrists must come for the wrist cross, meters.
 	Slider "Wrist Gap", "rsqsm_gesture_gap", 0.08, 0.30, 0.01, 2
 	// tip: Tics to hold the wrist cross.
 	Slider "Wrist Hold", "rsqsm_gesture_hold", 4, 35, 1, 0
@@ -211,8 +215,8 @@ OptionMenu "RSQSM_Test"
 	Option "Blasted Off Your Feet", "rsqsm_heavy_blasted", "OnOff", "rsqsm_trig_heavy"
 	// tip: A hit from behind you counts as a heavy hit.
 	Option "Hit From Behind", "rsqsm_heavy_behind", "OnOff", "rsqsm_trig_heavy"
-	// tip: A hit that takes your last armour counts as a heavy hit.
-	Option "Armour Broken", "rsqsm_heavy_armour", "OnOff", "rsqsm_trig_heavy"
+	// tip: A hit that takes your last armor counts as a heavy hit.
+	Option "Armor Broken", "rsqsm_heavy_armour", "OnOff", "rsqsm_trig_heavy"
 	// tip: How often Heavy Hit Slowdown may fire.
 	Option "Cooldown", "rsqsm_heavy_cool", "RSQSM_HeavyCool", "rsqsm_trig_heavy"
 	StaticText " "
@@ -247,14 +251,14 @@ OptionMenu "RSQSM_Test"
 	Slider "Slow After Middle", "rsqsm_down_slow_mid", 0, 30, 0.5, 1, "rsqsm_down"
 	// tip: Seconds of slow motion after getting up from the clock's bottom step.
 	Slider "Slow After Bottom", "rsqsm_down_slow_low", 0, 30, 0.5, 1, "rsqsm_down"
-	// tip: Armour percent you get up with from the top step when nothing is banked.
-	Slider "Armour Top", "rsqsm_down_split_top", 0, 100, 1, 0, "rsqsm_down"
-	// tip: Armour percent you get up with from the middle step when nothing is banked.
-	Slider "Armour Middle", "rsqsm_down_split_mid", 0, 100, 1, 0, "rsqsm_down"
-	// tip: Armour percent you get up with from the bottom step when nothing is banked.
-	Slider "Armour Bottom", "rsqsm_down_split_low", 0, 100, 1, 0, "rsqsm_down"
-	// tip: The bank pays armour up to this.
-	Slider "Bank Armour Cap", "rsqsm_down_bank_armor", 0, 500, 10, 0, "rsqsm_down"
+	// tip: Armor percent you get up with from the top step when nothing is banked.
+	Slider "Armor Top", "rsqsm_down_split_top", 0, 100, 1, 0, "rsqsm_down"
+	// tip: Armor percent you get up with from the middle step when nothing is banked.
+	Slider "Armor Middle", "rsqsm_down_split_mid", 0, 100, 1, 0, "rsqsm_down"
+	// tip: Armor percent you get up with from the bottom step when nothing is banked.
+	Slider "Armor Bottom", "rsqsm_down_split_low", 0, 100, 1, 0, "rsqsm_down"
+	// tip: The bank pays armor up to this.
+	Slider "Bank Armor Cap", "rsqsm_down_bank_armor", 0, 500, 10, 0, "rsqsm_down"
 	// tip: The marker style pointing to a target off your view.
 	Option "Turn Marker", "rsqsm_down_marker", "RSQSM_TurnMarker", "rsqsm_down"
 	// tip: The map turns deep blood red while you are DOWN.
@@ -271,21 +275,21 @@ OptionMenu "RSQSM_Test"
 	Slider "Entrance Size", "rsqsm_down_entry_size", 1, 3, 0.1, 1, "rsqsm_down"
 	// tip: You go down in slow motion, the view easing down.
 	Option "Slow Fall", "rsqsm_down_slowfall", "OnOff", "rsqsm_down"
-	// tip: The world goes grey (your view only) while you are DOWN.
-	Option "Grey World", "rsqsm_down_bw", "OnOff", "rsqsm_down"
-	// tip: How long the grey takes to come in and to go.
+	// tip: The world goes gray (your view only) while you are DOWN.
+	Option "Gray World", "rsqsm_down_bw", "OnOff", "rsqsm_down"
+	// tip: How long the gray takes to come in and to go.
 	Slider "Fade", "rsqsm_down_bw_fade", 0, 3, 0.25, 2, "rsqsm_down"
-	// tip: How deep the fog colour lies over the grey.
+	// tip: How deep the fog color lies over the gray.
 	Slider "Fog Tint Strength", "rsqsm_down_bw_red", 0, 1, 0.05, 2, "rsqsm_down"
-	// tip: The fog's colour while you are DOWN.
-	Option "Fog Colour", "rsqsm_down_fog", "RSQSM_DownFog", "rsqsm_down"
-	// tip: Your targets' room stays in colour.
-	Option "Room in Colour", "rsqsm_down_bw_room", "RSQSM_DownRoom", "rsqsm_down"
+	// tip: The fog's color while you are DOWN.
+	Option "Fog Color", "rsqsm_down_fog", "RSQSM_DownFog", "rsqsm_down"
+	// tip: Your targets' room stays in color.
+	Option "Room in Color", "rsqsm_down_bw_room", "RSQSM_DownRoom", "rsqsm_down"
 	// tip: DarkDoomZ's darkness while you are DOWN.
 	Option "DarkDoomZ", "rsqsm_down_ddz", "RSQSM_DownDdz", "rsqsm_down"
 	StaticText " "
 	StaticText "Lean and Walkers", 1
-	// tip: How far the head must lean off its baseline, metres.
+	// tip: How far the head must lean off its baseline, meters.
 	Slider "Lean Needed", "rsqsm_lean_m", 0.02, 0.30, 0.01, 2
 	// tip: The lean baseline follows the head over this long.
 	Slider "Lean Baseline", "rsqsm_lean_secs", 0.5, 6.0, 0.25, 2

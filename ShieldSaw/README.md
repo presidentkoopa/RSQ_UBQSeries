@@ -61,30 +61,26 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Option | Default | What it does |
 |---|---|---|
 | **Shield** | | |
-| Start With Shield | On | Every player spawns with the ShieldSaw. |
-| Start in Hand | Off | You start with the shield in your hand. |
-| Shield Size | 1.5 (1 to 1.5) | The size of the whole shield, model and blocking plate together. |
-| **Fighting** | | |
-| Shield Blocks | On | The shield in your hand blocks shots and attacks. |
-| Perfect Block | On | Meeting an attack with a moving shield turns shots faster and staggers melee attackers. |
-| Blocked Shots | Returned | Blocked projectiles are cancelled or sent back. |
-| Shield Bash | On | Shoving the shield into a monster bashes it. |
-| Wall Slam | On | A bashed monster that hits a wall is slammed and stunned. |
-| Return to Hand | On | The thrown disc comes back into your hand. |
-| **Controls** | | |
-| Draw and Put Back | (key) | The key that draws, puts back or recalls the shield. To throw: hold the off trigger, let go mid-swing. |
-| Test and Debug | (page) | Every number, the finer block, bash and throw choices and the debug views. |
-| Reset All | (button) | Puts every RSQ ShieldSaw setting back to its default. |
+| Start in Hand | Off | Spawn with the shield already in your off hand. |
+| Shield Size | 1.5 (1 to 1.5) | Increase the size / area of the shield. Bigger shield, bigger block. |
+| Test and Debug | (page) | Every number, plus finer block, bash and throw choices and the debug views. |
+| Reset All | (button) | Puts every RSQ ShieldSaw setting back to its default. Asks first. |
 
-<details><summary>RSQ ShieldSaw: Test And Debug (79 rows)</summary>
+<details><summary>RSQ ShieldSaw: Test And Debug (87 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Start With Shield | On | Enable the ShieldSaw. Equip and put away with Pad X. |
+| Perfect Block | On | A well-timed block will stagger a melee attacker, or send back a fireball faster. |
+| Blocked Shots | Returned | Returned: fireballs bounce back at monsters. Cancelled: they just stop. |
 | Debug Log | Off | Prints trigger let-gos, pose and decisions to the console. |
 | Show Block Area | Off | Draws the blocking plate as particles every tic. |
 | **Shield** | | |
+| Draw and Put Back | (key) | The key that draws, puts back or recalls the shield. To throw: hold the off trigger, let go mid-swing. |
 | Offhand Weapon Cycle | On | Next and Previous Offhand Weapon reach the shield too. |
 | **Block** | | |
+| Shield Blocks | On | The shield in your hand blocks shots and attacks. |
 | Double Block Size | Off | The blocking plate is twice as wide; the shield you see is unchanged. |
 | Turned Shots Go | Mirror Swing | Where a turned shot goes: the shooter, where you look, mirrored off the face, or mirrored and steered by your swing. |
 | Turn Shots Early | On | Turns shots that cross the plate before they reach you, not only ones that would hit. |
@@ -94,9 +90,12 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | Saber Over Shield | On | A blade resting across the shield in front of your face braces it, widening the block. |
 | Blocked Melee | Stun Shove | What a blocked melee attack does to the attacker. |
 | **Bash** | | |
+| Shield Bash | On | Shoving the shield into a monster bashes it. |
+| Wall Slam | On | A bashed monster that hits a wall is slammed and stunned. |
 | Bash Needs Sight | On | The bash and the grind cannot reach through a wall or a door. |
 | Hit Stop | Off | A bash freezes the moment for a few tics. |
 | **Throw** | | |
+| Return to Hand | On | The thrown disc comes back into your hand. |
 | Max Locks | 5 (0 to 5) | How many targets one throw visits. |
 | Hit Tiers | On | Weak monsters are cut in two, middling ones get the disc embedded, big ones a glance. |
 | BD22 Monsters | On | Hit tiers fit Brutal Doom 22's tougher monsters. |

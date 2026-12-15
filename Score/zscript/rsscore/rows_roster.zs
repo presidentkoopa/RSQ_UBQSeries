@@ -261,7 +261,7 @@ class RS_RR_ColourChain : RS_RosterRow
 	const MAXMULT = 0.75;
 	override Name RowCvar() const { return 'rs_score_rr_chain'; }
 	override int Family() const { return FAM_STYLE; }
-	override String DisplayName() const { return "Colour Chain"; }
+	override String DisplayName() const { return "Color Chain"; }
 	override double Ask(RS_ScoreEvent ev)
 	{
 		int p = ev.killerNum;

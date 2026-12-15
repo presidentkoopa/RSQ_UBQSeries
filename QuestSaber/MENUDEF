@@ -95,12 +95,6 @@ OptionValue "UBQS_Lights"
 	2, "Medium"
 	3, "High"
 }
-OptionValue "UBQS_Sound"
-{
-	0, "Graflex"
-	1, "Vader"
-	2, "Rogue Rebel"
-}
 OptionValue "UBQS_DeflectAim"
 {
 	1, "Your Aim"
@@ -124,46 +118,46 @@ OptionValue "UBQS_Diag"
 
 OptionMenu "UBQS_Options"
 {
+	Class "UBQS_TipMenu"
 	Title "RSQ SABER"
 	StaticText "Sabers", "Gold"
-	// tip: Turns the saber on or off.
-	Option "Sabers", "ubqs_on", "OnOff"
-	// tip: You begin holding a saber; off, you find it and pick it up.
-	Option "Start With Saber", "ubqs_start", "OnOff"
-	// tip: Start with a second saber as the off hand's weapon.
+	// tip: Offhand hip saber. Cross blades to block incoming damage.
 	Option "Dual Sabers", "ubqs_dual_mode", "UBQS_DualStart"
-	// tip: Each saber you own and do not hold is drawn where it hangs.
-	Option "Show Sabers", "ubqs_show", "OnOff"
 	StaticText " "
 	StaticText "Blades", "Gold"
-	// tip: The main blade's colour.
-	Option "Main Colour", "ubqs_color", "UBQS_Colors"
-	// tip: The main blade's length.
-	Option "Main Length", "ubqs_size", "UBQS_Length"
-	// tip: The off blade's colour.
-	Option "Off Colour", "ubqs_color_off", "UBQS_Colors"
-	// tip: The saber's sound set.
-	Option "Saber Sound", "ubqs_saber_sound", "UBQS_Sound"
+	// tip: Blade and returned fire color.
+	Option "Main Color", "ubqs_color", "UBQS_Colors"
+	// tip: Offhand blade and returned fire color.
+	Option "Off Color", "ubqs_color_off", "UBQS_Colors"
 	StaticText " "
 	StaticText "Fighting", "Gold"
-	// tip: How hard a cut hits.
-	Slider "Damage", "ubqs_damage", 15, 60, 3, 0
-	// tip: Controller rumble on cuts and clashes.
+	// tip: Lightsaber haptics on or off.
 	Option "Rumble", "ubqs_haptics", "OnOff"
-	// tip: The Force at all: push, pull, choke and jump.
+	// tip: Push, Pull, Grip and Force jump. Alt fire on the mainsaber for push. Hold off hand alt fire: thrust, yank or hold still.
 	Option "The Force", "ubqs_force", "OnOff"
-	// tip: Summons the training remote, or sends it away.
+	// tip: Hokey religions and ancient weapons are no match for a good blaster at your side, kid.
 	Command "Training Remote", "ubqs_remote_toggle"    // a menu button (owner 11-10: no keys; the second blade is a wrist twist)
 	StaticText " "
-	// tip: Second saber and blade details, cut and Force choices, raw numbers and the debug view.
+	// tip: Fine tuning: the second saber and its blade, swing and block feel, Force gestures, raw numbers and the debug view.
 	Submenu "Test and Debug", "UBQS_Test"
-	// tip: Puts every RSQ Saber setting back to its default.
+	// tip: Puts every RSQ Saber setting back to its default. Asks first.
 	UBQSResetAll "Reset All", "Reset all RSQ Saber settings?", "ubqs_world_saber"
 }
 
 OptionMenu "UBQS_Test"
 {
 	Title "RSQ SABER: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Enable / Disable Lightsabers and The Force
+	Option "Sabers", "ubqs_on", "OnOff"
+	// tip: Lightsaber at your mainhand hip. Can deflect enemy shots and be thrown.
+	Option "Start With Saber", "ubqs_start", "OnOff"
+	// tip: Enable sabers to be shown on your hips.
+	Option "Show Sabers", "ubqs_show", "OnOff"
+	// tip: Slow swing: half damage. Hard swing: 2x. Stab: 1.5x.
+	Slider "Damage", "ubqs_damage", 15, 60, 3, 0
+	StaticText " "
 	StaticText "Sabers", "Gold"
 	// tip: Whether the second saber starts put away or in your hand.
 	Option "Second Saber Starts", "ubqs_dual_start", "UBQS_DualStartPlace"
@@ -171,6 +165,9 @@ OptionMenu "UBQS_Test"
 	Option "Hand on the Hilt", "ubqs_hilt_hand", "OnOff"
 	// tip: Brutal Doom's sword is replaced by the saber.
 	Option "Sword Becomes Saber", "ubqs_bd_sword", "OnOff"
+	// owner 2026-12-15: off the front page ("we dont need to adjust saber length")
+	// tip: The main blade's length.
+	Option "Main Length", "ubqs_size", "UBQS_Length"
 	// tip: The off blade's length, or the same as the main blade.
 	Option "Off Length", "ubqs_size_off", "UBQS_LengthOff"
 	// tip: How many dynamic lights each blade casts.

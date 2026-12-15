@@ -95,7 +95,7 @@ class RSQGC_WorldCard play
 		{
 			// BOTH ON ONE CARD (as side.zs Build): health (red at 25 or less) and armour, the map's keys, grenades
 			int hp = max(pmo.Health, 0);
-			txt.Push(String.Format("HEALTH %d   ARMOUR %d", clamp(hp, 0, 999), clamp(RSQGC_GunCard.ArmorOf(pmo), 0, 999))); col.Push(hp <= 25 ? 0xFF5A46 : 0xF0F0F0);
+			txt.Push(String.Format("HEALTH %d   ARMOR %d", clamp(hp, 0, 999), clamp(RSQGC_GunCard.ArmorOf(pmo), 0, 999))); col.Push(hp <= 25 ? 0xFF5A46 : 0xF0F0F0);
 			KeyRows(pmo, gc, txt, col);
 			int bc = RSQGC_Cnd.CardValue(w);   // Weapon Condition (cnd.zs)
 			if (bc >= 0) { txt.Push(String.Format("CND %s %d", RSQGC_Cnd.Bar(bc, 10), bc)); col.Push(RSQGC_Cnd.Colour(bc)); }
@@ -175,7 +175,7 @@ class RSQGC_WorldCard play
 		sig = s;
 		int hp = max(pmo.Health, 0), ar = RSQGC_GunCard.ArmorOf(pmo);
 		RSQGC_BB.Update(plate, 0, panelCol);
-		RSQGC_BB.SetText(title, "HEALTH        ARMOUR");
+		RSQGC_BB.SetText(title, "HEALTH        ARMOR");
 		RSQGC_BB.Update(title, 0, 0xF0F0F0);
 		RSQGC_BB.Update(big, clamp(hp, 0, 999), hp <= 25 ? 0xFF5A46 : 0xFFFFFF);
 		RSQGC_BB.Update(small, clamp(ar, 0, 999), 0x6EA0FF);

@@ -73,27 +73,27 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Option | Default | What it does |
 |---|---|---|
 | **Grenades** | | |
-| Grenades | On | Turns the whole grenade on or off (the barrels have their own switch). |
-| Start With | 3 (0 to 8) | How many grenades you start with in a new game or after dying. |
-| Grenades in Levels | On | Scatters grenades beside each map's items. |
+| Grenades in Levels | On | Extra grenades scattered next to each map's items. |
 | **Throwing** | | |
-| Quick Grenade | On | The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws. |
-| Quick Grenade Key | (key) | The key or button that throws a quick grenade. |
-| Pin With Your Teeth | On | Pull the pin by bringing the grenade to your mouth. |
-| Grenade Types | All Types | All Types lets the alt fire cycle every grenade kind; Frag Only keeps the frag alone. |
-| Shoot Grenades | On | A player's shot sets off a thrown grenade on the spot (in the air, a skeet). |
-| **Explosions** | | |
-| Barrels | On | Our barrels, with a blink and one of the new explosions; off leaves the stock barrel. |
-| Grenade Explosion | New | The grenade's blast art: the new pixel-art blast or the original; the damage is the same. |
-| Explosion Colour | Normal | The colour of barrel and grenade blasts (Room Complement needs Glow In The Dark, Kill Colour RSQ Monsters). |
-| Explosion Lights | Full | The light each blast casts: none, one flash, or stepped. |
-| Test and Debug | (page) | Brutal Doom tie-ins, grenade kinds, barrels, blast contexts, throw numbers, rows for other mods and the debug log. |
-| Reset All | (button) | Puts every RSQ Grenade setting back to its default. |
+| Pin With Your Teeth | On | Bring the grenade to your mouth and hold fire to pull the pin with your teeth. |
+| Grenade Types | All Types | All Types: alt fire cycles all nine kinds. Frag Only: just the frag. |
+| Shoot Grenades | On | Shoot a thrown grenade to set it off. Skeet it in the air. |
+| Test and Debug | (page) | Brutal Doom tie-ins, grenade kinds, barrels, throw numbers and the debug log. |
+| Reset All | (button) | Puts every RSQ Grenade setting back to its default. Asks first. |
 
-<details><summary>RSQ Grenade: Test And Debug (43 rows)</summary>
+<details><summary>RSQ Grenade: Test And Debug (51 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Grenades | On | Turns the whole grenade on or off (the barrels have their own switch). |
+| Start With | 3 (0 to 8) | How many grenades you start with in a new game or after dying. |
+| Quick Grenade | On | The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws. |
+| Quick Grenade Key | (key) | The key or button that throws a quick grenade. |
+| Barrels | On | Our barrels, with a blink and one of the new explosions; off leaves the stock barrel. |
+| Grenade Explosion | New | The grenade's blast art: the new pixel-art blast or the original; the damage is the same. |
+| Explosion Color | Normal | The color of barrel and grenade blasts (Room Complement needs Glow In The Dark, Kill Color RSQ Monsters). |
+| Explosion Lights | Full | The light each blast casts: none, one flash, or stepped. |
 | **Grenades** | | |
 | Replace BD Grenade | On | On, this grenade runs with Brutal Doom VR loaded and its own grenade stands down. |
 | Singles a Map | 4 (0 to 16) | At most this many single grenades scattered a map. |
@@ -144,7 +144,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Faster in Slow Motion | Off | Needs RSQ SlowMo: in slow motion a thrown grenade runs faster than the world. |
 | Slow Motion Speed | 0.5 (0 to 1) | Needs RSQ SlowMo: how far from the world's speed up to real speed a thrown grenade runs in slow motion. |
 | Skeet Slow Motion | On | Needs RSQ Gun Bonsai VR's Skeet Window: its slow motion after a throw. |
-| Neon Room Colour | On | Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark colour; off keeps it pink. |
+| Neon Room Color | On | Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark color; off keeps it pink. |
 | Debug Log | Off | Logs the pin, fuse, flashes, throw and scatter to the console. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. |
 

@@ -46,37 +46,20 @@ OptionValue "RSQDG_HitStop"
 
 OptionMenu "RSQDG_Options"
 {
+	Class "RSQDG_TipMenu"
 	Title "RSQ DISTANCE GRAB"
-	// tip: Turns the whole distance grab on or off.
-	Option "Distance Grab", "rsqdg_on", "OnOff"
 	// tip: How far away you can pull things from.
 	Slider "Reach", "rsqdg_reach", 64, 2048, 32, 0
-	// tip: How precisely you have to point at a thing to grab it (wider is easier).
+	// tip: How exactly you have to point. Wider is easier.
 	Slider "Aim Width", "rsqdg_spread", 2, 45, 1, 0
-	// tip: Lets you grab corpses and carry them as props.
-	Option "Corpses", "rsqdg_corpses", "OnOff"
-	StaticText " "
-	StaticText "Pull and Throw", 1
-	// tip: How a pulled thing flies to you: Steer homes on your palm, Lob throws it in a lob, Arc follows a smooth arc.
-	Option "Flight Path", "rsqdg_flight_mode", "RSQDG_FlightMode"
-	// tip: A caught pickup is used at once (a gun equipped, a medikit healing you); off carries it instead.
-	Option "Use On Catch", "rsqdg_catch_takes", "OnOff"
-	// tip: Carrying heavy things slows you down.
-	Option "Heavy Slows You", "rsqdg_burden", "OnOff"
-	// tip: A held corpse or barrel stops shots and fireballs (a barrel goes off when hit).
-	Option "Body Shield", "rsqdg_body_shield", "OnOff"
-	// tip: A free palm locks onto a monster, and barrels you throw or uppercut fly to it.
-	Option "Barrel Lock On", "rsqdg_lockon", "OnOff"
 	StaticText " "
 	StaticText "Show and Feel", 1
-	// tip: Draws the grab beam from your palm to what it points at.
-	Option "Beam", "rsqdg_beam", "OnOff"
-	// tip: The controllers rumble and tick as you lock, pull and catch.
+	// tip: Rumble and ticks as you lock, pull and catch.
 	Option "Haptics", "rsqdg_haptics", "OnOff"
 	StaticText " "
-	// tip: Opens the tuning numbers, the rarer switches and the debug logs.
+	// tip: Tuning numbers, rarer switches and the debug logs.
 	Submenu "Test and Debug", "RSQDG_Test"
-	// tip: Puts every RSQ Distance Grab setting on both pages back to its default.
+	// tip: Puts every RSQ Distance Grab setting back to its default. Asks first.
 	RSQDGResetAll "Reset All", "Reset all RSQ Distance Grab settings?"
 }
 
@@ -84,6 +67,25 @@ OptionMenu "RSQDG_Options"
 OptionMenu "RSQDG_Test"
 {
 	Title "RSQ DISTANCE GRAB: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Turns the whole distance grab on or off.
+	Option "Distance Grab", "rsqdg_on", "OnOff"
+	// tip: Lets you grab corpses and carry them as props.
+	Option "Corpses", "rsqdg_corpses", "OnOff"
+	// tip: How a pulled thing flies to you: Steer homes on your palm, Lob throws it in a lob, Arc follows a smooth arc.
+	Option "Flight Path", "rsqdg_flight_mode", "RSQDG_FlightMode"
+	// tip: A caught pickup is used at once (a gun equipped, a medikit healing you); off carries it instead.
+	Option "Use On Catch", "rsqdg_catch_takes", "OnOff"
+	// tip: Carrying heavy things slows you down.
+	Option "Heavy Slows You", "rsqdg_heavy", "OnOff"
+	// tip: A held corpse or barrel stops shots and fireballs (a barrel goes off when hit).
+	Option "Body Shield", "rsqdg_body_shield", "OnOff"
+	// tip: A free palm locks onto a monster, and barrels you throw or uppercut fly to it.
+	Option "Barrel Lock On", "rsqdg_lockon", "OnOff"
+	// tip: Draws the grab beam from your palm to what it points at.
+	Option "Beam", "rsqdg_beam", "OnOff"
+	StaticText " "
 	StaticText "Controls", 1
 	// tip: A hand holding a melee weapon or another mod's hand does not reach.
 	Option "Not With Melee", "rsqdg_yield", "OnOff"

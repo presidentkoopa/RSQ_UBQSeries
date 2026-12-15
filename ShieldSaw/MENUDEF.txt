@@ -75,36 +75,17 @@ OptionValue "SSQ_RollSign"
 
 OptionMenu "SSQ_Options"
 {
+	Class "SSQ_TipMenu"
 	Title "RSQ SHIELDSAW"
 	StaticText "Shield", "Gold"
-	// tip: Every player spawns with the ShieldSaw.
-	Option "Start With Shield", "ssq_start", "OnOff"
-	// tip: You start with the shield in your hand.
+	// tip: Spawn with the shield already in your off hand.
 	Option "Start in Hand", "ssq_start_drawn", "OnOff"
-	// tip: The size of the whole shield, model and blocking plate together.
+	// tip: Increase the size / area of the shield. Bigger shield, bigger block.
 	Slider "Shield Size", "ssq_shield_scale", 1.0, 1.5, 0.125, 3
 	StaticText " "
-	StaticText "Fighting", "Gold"
-	// tip: The shield in your hand blocks shots and attacks.
-	Option "Shield Blocks", "ssq_guard", "OnOff"
-	// tip: Meeting an attack with a moving shield turns shots faster and staggers melee attackers.
-	Option "Perfect Block", "ssq_perfect", "OnOff"
-	// tip: Blocked projectiles are cancelled or sent back.
-	Option "Blocked Shots", "ssq_deflect", "SSQ_Deflect"
-	// tip: Shoving the shield into a monster bashes it.
-	Option "Shield Bash", "ssq_bash", "OnOff"
-	// tip: A bashed monster that hits a wall is slammed and stunned.
-	Option "Wall Slam", "ssq_slam", "OnOff"
-	// tip: The thrown disc comes back into your hand.
-	Option "Return to Hand", "ssq_catch", "OnOff"
-	StaticText " "
-	StaticText "Controls", "Gold"
-	// tip: The key that draws, puts back or recalls the shield. To throw: hold the off trigger, let go mid-swing.
-	Control "Draw and Put Back", "ssq_draw"    // the one key (owner 11-10; 2026-11-27: "ONE BUTTON TO PUT SAW IN OFFHAND OR SWAP FOR PREVIOUS WEAPON"; in flight it calls the saw home)
-	StaticText " "
-	// tip: Every number, the finer block, bash and throw choices and the debug views.
+	// tip: Every number, plus finer block, bash and throw choices and the debug views.
 	Submenu "Test and Debug", "SSQ_Test"
-	// tip: Puts every RSQ ShieldSaw setting back to its default.
+	// tip: Puts every RSQ ShieldSaw setting back to its default. Asks first.
 	SSQResetAll "Reset All", "Reset all RSQ ShieldSaw settings?"
 }
 
@@ -112,16 +93,31 @@ OptionMenu "SSQ_Options"
 OptionMenu "SSQ_Test"
 {
 	Title "RSQ SHIELDSAW: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Enable the ShieldSaw. Equip and put away with Pad X.
+	Option "Start With Shield", "ssq_start", "OnOff"
+	// tip: A well-timed block will stagger a melee attacker, or send back a fireball faster.
+	Option "Perfect Block", "ssq_perfect", "OnOff"
+	// tip: Returned: fireballs bounce back at monsters. Cancelled: they just stop.
+	Option "Blocked Shots", "ssq_deflect", "SSQ_Deflect"
+	StaticText " "
 	// tip: Prints trigger let-gos, pose and decisions to the console.
 	Option "Debug Log", "ssq_debug", "OnOff"
 	// tip: Draws the blocking plate as particles every tic.
 	Option "Show Block Area", "ssq_debug_ring", "OnOff"
 	StaticText " "
 	StaticText "Shield", "Gold"
+	// owner 2026-12-15: off the front page (tooltip sheet: "not convinced this should be an option"; RSQ Controls binds it to Pad X)
+	// tip: The key that draws, puts back or recalls the shield. To throw: hold the off trigger, let go mid-swing.
+	Control "Draw and Put Back", "ssq_draw"    // the one key (owner 11-10; 2026-11-27: "ONE BUTTON TO PUT SAW IN OFFHAND OR SWAP FOR PREVIOUS WEAPON"; in flight it calls the saw home)
 	// tip: Next and Previous Offhand Weapon reach the shield too.
 	Option "Offhand Weapon Cycle", "ssq_offhand_cycle", "OnOff"
 	StaticText " "
 	StaticText "Block", "Gold"
+	// owner 2026-12-15: off the front page (tooltip sheet: "who would turn this off? remove this option")
+	// tip: The shield in your hand blocks shots and attacks.
+	Option "Shield Blocks", "ssq_guard", "OnOff"
 	// tip: The blocking plate is twice as wide; the shield you see is unchanged.
 	Option "Double Block Size", "ssq_block_double", "OnOff"
 	// tip: Where a turned shot goes: the shooter, where you look, mirrored off the face, or mirrored and steered by your swing.
@@ -140,12 +136,20 @@ OptionMenu "SSQ_Test"
 	Option "Blocked Melee", "ssq_melee", "SSQ_Melee"
 	StaticText " "
 	StaticText "Bash", "Gold"
+	// owner 2026-12-15: off the front page (tooltip sheet: "who would turn this off? remove this option")
+	// tip: Shoving the shield into a monster bashes it.
+	Option "Shield Bash", "ssq_bash", "OnOff"
+	// tip: A bashed monster that hits a wall is slammed and stunned.
+	Option "Wall Slam", "ssq_slam", "OnOff"
 	// tip: The bash and the grind cannot reach through a wall or a door.
 	Option "Bash Needs Sight", "ssq_bash_los", "OnOff"
 	// tip: A bash freezes the moment for a few tics.
 	SSQGbOption "Hit Stop", "ssq_hitstop", "OnOff", "SSQ_ScoreService", "BashHitStop"
 	StaticText " "
 	StaticText "Throw", "Gold"
+	// owner 2026-12-15: off the front page (tooltip sheet: "who would turn this off? remove this option")
+	// tip: The thrown disc comes back into your hand.
+	Option "Return to Hand", "ssq_catch", "OnOff"
 	// tip: How many targets one throw visits.
 	Slider "Max Locks", "ssq_locks", 0, 5, 1, 0
 	// tip: Weak monsters are cut in two, middling ones get the disc embedded, big ones a glance.

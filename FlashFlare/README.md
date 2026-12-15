@@ -72,28 +72,29 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 | Option | Default | What it does |
 |---|---|---|
 | **Flares** | | |
+| Boxes in Levels | On | Boxes of six flares next to each map's items. |
+| **Flashlight** | | |
+| Beam Size | Narrow | How wide the flashlight beam is. |
+| Beam Color | Pink | The beam's color, or a random one each time you switch it on. |
+| Battery Never Drains | Off | Infinite battery. No meter. |
+| Test and Debug | (page) | Flare and beam details, hand speeds, pocket and clip spots, and the debug log. |
+| Reset All | (button) | Puts every RSQ Flash and Flare setting back to its default. Asks first. |
+
+<details><summary>RSQ Flash and Flare: Test And Debug (41 rows)</summary>
+
+| Option | Default | What it does |
+|---|---|---|
+| **Basics** | | |
 | Flares | On | Turns the flares on or off (the flashlight has its own switch). |
 | Light It By | Either | Light a flare with a sharp flick down, with that hand's trigger, or either. |
 | Burn Time | 60 (10 to 180) | Seconds a flare burns. |
 | Show Flare | On | A flare you carry hangs at your pocket. |
 | Show Hand | On | Draws the hand holding the flare or the flashlight. |
 | Start With | 2 (0 to 24) | Flares you start a game with, and after dying. |
-| Boxes in Levels | On | Boxes of six flares lie beside a map's items. |
 | Shoot Out Flares | On | A dropped or thrown flare is put out by a shot. |
-| **Flashlight** | | |
 | Flashlight | On | Turns the flashlight on the clip on or off. |
 | Show Flashlight | On | The flashlight hangs on its clip while it is not in your hand. |
-| Beam Size | Narrow | How wide the beam is. |
-| Beam Colour | Pink | The beam's colour, or a random one of the six each time it is switched on. |
-| Battery Never Drains | Off | The battery never drains and no meter shows. |
 | Bones Drop Battery Bits | Off | Legion of Bones kills drop battery bits (needs RSQ VisualRewards). |
-| Test and Debug | (page) | Flare look and supply, beam details, DarkDoomZ beam, hand speeds, pocket and clip places and the debug log. |
-| Reset All | (button) | Puts every RSQ Flash and Flare setting back to its default. |
-
-<details><summary>RSQ Flash and Flare: Test And Debug (31 rows)</summary>
-
-| Option | Default | What it does |
-|---|---|---|
 | **Flares** | | |
 | Soft Light | On | Double the light's radius at half the brightness. |
 | Sparks | On | Sparks fly off the burning end. |
@@ -116,7 +117,7 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 | **Flare Light** | | |
 | Light Radius | 140 (48 to 480) | The flare light's radius in map units. |
 | Most Lit at Once | 3 (1 to 12) | At most this many lit flares give light at once; the oldest goes dark. |
-| Flicker Step | 4 (1 to 10) | Tics between flicker steps of the light's size and colour. |
+| Flicker Step | 4 (1 to 10) | Tics between flicker steps of the light's size and color. |
 | **Hands** | | |
 | Strike Speed | 1.4 (0.5 to 4) | Downward speed the flick must reach to strike a flare. |
 | Off Grip Keys | "443 436" | The off-hand grip's key codes. |

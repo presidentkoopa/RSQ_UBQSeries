@@ -68,27 +68,27 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 
 | Option | Default | What it does |
 |---|---|---|
-| Laser Sight | On | Turns the whole laser sight on or off. |
-| Main Hand | On | The laser on the gun in your main hand. |
-| Off Hand | On | The laser on the gun in your off hand. |
+| Main Hand | On | Laser on your main hand's gun. |
+| Off Hand | On | Laser on your off hand's gun. |
 | **Look** | | |
-| Show Beam | On | Draws the beam from the muzzle. |
-| Show Dot | On | Draws the dot where the laser lands. |
+| Show Beam | On | The beam from the muzzle. |
+| Show Dot | On | The dot where the laser lands. |
 | Dot Size | 0.25 (0.25 to 4) | How big the dot is. |
-| Laser Color | d6 42 a8 | The laser's color (the main hand's, or the only one when Color Mode is Single). |
-| **Targets** | | |
-| Target Lock | On | The dot reacts when it is on a live hostile monster. |
-| Headshot Reaction | On | The dot and the beam change when the dot is on a monster's head. |
+| Laser Color | d6 42 a8 | The laser's color. |
 | **Extras** | | |
-| Grenade Arc | Off | A gun that lobs its shot, such as a grenade launcher, shows its arc once it has fired once. |
-| Show Range | Off | Shows the range to what the laser hits, by the gun or at the dot. |
-| Test and Debug | (page) | Every other setting: colors, when it shows, tuning numbers and the debug log. |
-| Reset All | (button) | Puts every RSQ Laser Sight setting back to its default. |
+| Grenade Arc | Off | Grenade launchers show their arc after the first shot. |
+| Test and Debug | (page) | Colors, when it shows, tuning numbers and the debug log. |
+| Reset All | (button) | Puts every RSQ Laser Sight setting back to its default. Asks first. |
 
-<details><summary>RSQ Laser Sight: Test And Debug (53 rows)</summary>
+<details><summary>RSQ Laser Sight: Test And Debug (57 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Laser Sight | On | Turns the whole laser sight on or off. |
+| Target Lock | On | The dot reacts when it is on a live hostile monster. |
+| Headshot Reaction | On | The dot and the beam change when the dot is on a monster's head. |
+| Show Range | Off | Shows the range to what the laser hits, by the gun or at the dot. |
 | **Beam and Dot** | | |
 | Beam Sparkle | Off | The Quest beam's outer shell sparkles gently. |
 | Dot Only on Enemies | On | The dot shows only on a live hostile monster. |

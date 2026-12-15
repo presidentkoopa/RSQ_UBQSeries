@@ -9,9 +9,9 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Press Fire Hook (you bind it: Customize Controls > RSQ Grapple) | A claw flies from the hook hand (the main hand by default) along the line a gun in that hand would fire, 40 units a tic, out to 780 units (about 23 m). It bites the first wall, floor, ceiling or live monster it reaches | Hook Hand: Main Hand (default), Firing Line: On (default), Range (default 780) |
+| Press Fire Hook (you bind it: Customize Controls > RSQ Grapple) | A claw flies from the hook hand (the main hand by default) along the line a gun in that hand would fire, 40 units a tic, out to 1024 units (about 30 m). It bites the first wall, floor, ceiling or live monster it reaches | Hook Hand: Main Hand (default), Firing Line: On (default), Range (default 780) |
 | Let go of Fire Hook | Nothing. The hook is one press | |
-| Hold the hook hand out while the hook is ready | A small dot sits where the claw would bite: cyan on the world, gold on a monster | Aim Dot: On (default) |
+| Hold the hook hand out while the hook is ready | A small dot sits where the claw would bite: cyan on the world, gold on a monster | Aim Dot: On (default Off) |
 | Hook a wall, floor or ceiling | One shove toward the bite is added to your speed, harder the farther away it is and upward when it is above you. The claw stays shut 16 tics, then comes back | |
 | Hook the face of a step within 40 units under its top, or the top of a floor too high to step onto | The same throw as a wall. If the throw brings you to that ledge's lip (your feet no more than 40 units under its top, in the air or still sliding from the throw), you snap up and onto it in 9 tics (about a quarter second), a little in from the edge, still heading the way you were going. If the throw falls short, you just fall | Ledge: Floor Tops Count: On (default) for the top of a floor |
 | Get thrown by a wall or floor bite into any other ledge's lip along the way | The same snap onto it | |
@@ -21,7 +21,7 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 | Swing both hands down the same way within 15 tics (0.43 s) after a kick, while you are in the air | The same air spike, on the monster you just kicked. Not if the kick killed it, and not while you hang for a claw | Both hands tracked in VR |
 | Swing both hands down while you stand on the ground | Nothing | |
 | Aim at the sky, or at nothing within reach | The claw comes back empty | |
-| Press Fire Hook again while a claw is still flying | Another claw flies as well. Each one acts on what it reaches | |
+| Press Fire Hook again while a claw is still flying | That claw is cancelled and a new one flies: one claw at a time | |
 | Press Fire Hook while flying to a monster, snapping up onto a ledge, or while a spiked monster falls | Nothing: the press is ignored. A claw that arrives during any of them lets go and comes back | |
 | Kick a second monster before you land | The kick counts up (2, 3, ...). Landing sets the count back to none | |
 | Press Fire Hook in the air after a kick, before you land | You stop and hang where you are until the claw bites, then the bite plays as usual. If it reaches nothing you drop and the kick count ends | |
@@ -36,7 +36,7 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 | Press Fire Hook with Hook Hand set to Off Hand | The claw flies from the off hand and along its line | Hook Hand: Off Hand (default Main Hand) |
 | Move Aim Trim Sideways or Aim Trim Vertical | The claw's line and the dot turn left or right, up or down, by up to 15 degrees | Aim Trim Sideways, Aim Trim Vertical (default 0) |
 | Press Fire Hook with Firing Line off | The claw follows the hand's own yaw and pitch instead of the gun's line; two-handing, it flies where you look | Firing Line: Off (default On) |
-| Move Range | The claw reaches that far, and the dot, the double jump's marks and Aim Assist reach as far | Range (default 780, 256 to 2048) |
+| Move Range | The claw reaches that far, and the dot, the double jump's marks and Aim Assist reach as far | Range (default 1024, 256 to 2048) |
 | Type `netevent rsqgr_fire` in the console | The hook fires from the hand as it is now, the same as the key | |
 
 ## Keys
@@ -57,19 +57,19 @@ Options > Radiant Silvergun Options > RSQ Grapple
 | Option | Default | What it does |
 |---|---|---|
 | Aim Assist | On | After a kick and a double jump, the hook snaps to the marked monster nearest your aim. |
-| Double Jump Always | On | One double jump in any jump or fall until you land, with no slow motion. |
-| Ledge: Floor Tops Count | On | Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it. |
-| **Controls** | | |
-| Hook Hand | Main Hand | Which hand fires the hook. |
-| Aim Dot | Off | While the hook is ready, a small dot shows where the claw would bite. |
-| Fire Hook | (key) | The key or button that fires the hook. |
+| Double Jump Always | On | One double jump in any jump or fall, not just after a kick. |
+| Aim Dot | Off | A small dot shows where the claw will bite. |
 | Test and Debug | (page) | Aim trims, range and the debug log. |
-| Reset All | (button) | Puts every RSQ Grapple setting back to its default. |
+| Reset All | (button) | Puts every RSQ Grapple setting back to its default. Asks first. |
 
-<details><summary>RSQ Grapple: Test And Debug (6 rows)</summary>
+<details><summary>RSQ Grapple: Test And Debug (9 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Ledge: Floor Tops Count | On | Hooking the top of a platform too high to step onto marks it as your ledge: reach its edge on the throw and you snap up onto it. |
+| Hook Hand | Main Hand | Which hand fires the hook. |
+| Fire Hook | (key) | The key or button that fires the hook. |
 | **Aim** | | |
 | Aim Trim Sideways | 0 (-15 to 15) | Turns the claw's line left (+) or right (-) of the hook hand's, in degrees. |
 | Aim Trim Vertical | 0 (-15 to 15) | Turns the claw's line up (+) or down (-), in degrees. |

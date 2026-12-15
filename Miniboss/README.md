@@ -109,39 +109,38 @@ Options > Radiant Silvergun Options > RSQ Boss
 
 | Option | Default | What it does |
 |---|---|---|
-| Bosses | On | Boss fights: the meter fills and a Boss with its thralls arrives. |
-| Call It In | On | Use on the gold Start Fight card calls a full meter's Boss in; the watch check does not (off: it only comes by itself). |
-| Wrist Card | On | A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on). |
-| Boss Effects | Full | Light draws fewer of the repeated effect pieces (same art); Full draws every one. |
+| Call It In | On | Use on the gold Start Fight card to call the Boss. Off: it comes by itself. |
+| Boss Effects | Full | Full draws every effect. Light draws fewer, for speed. |
 | **Fight** | | |
+| Rank Difficulty | On | Play well and Rank rises, struggle and it falls. Rank sets the difficulty. |
+| LegenDoom Lite |  | Legendary monsters without LegenDoom. Stands down when LegenDoom is loaded. |
+| Test and Debug | (page) | Meter, arrival, fight, rank, Big Boss, kiosk and Champions numbers, and the logs. |
+| Reset All | (button) | Puts every RSQ Boss setting back to its default. Asks first. |
+
+<details><summary>RSQ Boss: Test And Debug (216 rows)</summary>
+
+| Option | Default | What it does |
+|---|---|---|
+| **Basics** | | |
+| Bosses | On | Boss fights: the meter fills and a Boss with its thralls arrives. |
+| Wrist Card | On | A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on). |
 | Thralls | 3 (1 to 8) | Thralls that come with each Boss. |
-| Thrall Waves | On | A Boss that loses a life calls its thralls back, one fewer each life, beamed in near it. |
+| Thrall Waves | On |  |
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
-| Rank Difficulty | On | Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it. |
-| Rank Ceiling | On | On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colours under. Off: no map limit. What you set yourself stays. |
-| Your Damage a Colour | 0.1 (0 to 0.3) | Your damage goes up this much for each colour the monsters are above Common. |
+| Rank Ceiling | On | On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays. |
+| Your Damage a Color | 0.1 (0 to 0.3) | Your damage goes up this much for each color the monsters are above Common. |
 | Comeback Damage | 1.5 (1 to 3) | A REVENGE or a REVIVE multiplies your damage by this for a few seconds. |
 | Comeback Seconds | 10 (0 to 30) | How long the comeback damage lasts, in seconds (0: none). |
 | Telegraphed Attack | On | Every so often a Boss winds up a big attack with weak points; break them all in time for CRITICAL!. |
-| Melee Finishers | On | A melee strike on a staggered thrall or a Boss in CRITICAL! finishes it for health, armour and Score. |
-| **Boss Traits** | | |
+| Melee Finishers | On | A melee strike on a staggered thrall or a Boss in CRITICAL! finishes it for health, armor and Score. |
 | Boss Traits | On | Each Boss (not a Big Boss) comes with one trait, named under its bar. |
 | Summoner | On | It casts and green rings mark where its fodder lands; hurt it during the cast and fewer land. |
 | Charger | On | Two stamps and a line on the floor, then it rushes along the line; sidestep it and it is stunned. |
 | Shielded | On | A shell blocks hits from the front; hit it from behind or break the points on the shell's rim. |
 | Splitter | On | Each life it loses, it splits into two smaller halves; both must die. |
-| **Big Boss** | | |
 | Big Boss | On | A bar that fills a quarter for every Boss you beat; full, a Big Boss comes. |
 | Boss Kiosk | On | A Boss won drops a kiosk of legendary weapons to buy with gold. |
-| LegenDoom Lite |  | Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded. |
-| Test and Debug | (page) | The meter, arrival, fight, rank, big attack, finisher, Big Boss, kiosk and Champions numbers, and the logs. |
-| Reset All | (button) | Puts every RSQ Boss setting back to its default. |
-
-<details><summary>RSQ Boss: Test And Debug (197 rows)</summary>
-
-| Option | Default | What it does |
-|---|---|---|
 | **Boss Meter** | | |
 | Meter Speed | 1 (0.25 to 4) | Multiplies everything that fills the Boss meter. |
 | Meter Fills From | Both | What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both. |
@@ -193,12 +192,12 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Life | 20 (5 to 120) | Seconds of your own damage each Boss life is worth. |
 | Thrall Health | 3 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
 | Top Thrall Health | 4 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
-| Boss Steps Up | On | A Boss steps up each life: a colour up, faster, fresh thralls. |
+| Boss Steps Up | On | A Boss steps up each life: a color up, faster, fresh thralls. |
 | Each Life Faster By | 0.15 (0 to 1) | The share of speed a Boss gains each life. |
 | Fresh Thralls Each Life | 1 (0 to 6) | Fresh thralls a Boss brings each life. |
 | **Rank and Director** | | |
-| Show Rank | On | "RANK nn" in its colour under the Boss meter; it flashes as Rank moves and reads MAX at the map's top. |
-| Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a colour for a perfect clear of a map). |
+| Show Rank | On | "RANK nn" in its color under the Boss meter; it flashes as Rank moves and reads MAX at the map's top. |
+| Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a color for a perfect clear of a map). |
 | Rank | -1 (-1 to 100) | The Rank itself (-1: starts from the Monster Tier). |
 | Starting Rank | 0 (0 to 100) | The Rank a new game starts at. |
 | Rank Up per Life | 6 (0 to 24) | Rank gained for a Score life earned. |
@@ -225,9 +224,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Big Boss Break | 4 (0.5 to 10) | Seconds a Big Boss staggers in CRITICAL!. |
 | Big Boss Break | 3 (1 to 10) | The damage multiplier a Big Boss takes in CRITICAL!. |
 | Point Drop Health | 10 (0 to 100) | Health dropped for each weak point broken in a fight with no thralls. |
-| Point Drop Armour | 10 (0 to 100) | Armour dropped for each weak point broken in a fight with no thralls. |
+| Point Drop Armor | 10 (0 to 100) | Armor dropped for each weak point broken in a fight with no thralls. |
 | Break Drop Health | 40 (0 to 200) | Health dropped for a full CRITICAL! in a fight with no thralls. |
-| Break Drop Armour | 25 (0 to 200) | Armour dropped for a full CRITICAL! in a fight with no thralls. |
+| Break Drop Armor | 25 (0 to 200) | Armor dropped for a full CRITICAL! in a fight with no thralls. |
 | **Boss Traits** | | |
 | Summon Every | 15 (3 to 60) | Seconds between a Summoner's casts. |
 | Summon Cast | 1.5 (1 to 5) | Seconds the rings show before the fodder lands. |
@@ -245,7 +244,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Charge Sooner | 0.5 (0.1 to 1) | After a hit, the next charge's wait (x). |
 | Shell Arc | 90 (30 to 180) | Degrees either side of a Shielded Boss's facing that its shell blocks. |
 | Shell Points | 3 (1 to 6) | Points on the shell's rim. |
-| Shell Point Health | 20 (10 to 1000) | Each shell point's health: one or two hits. |
+| Shell Point Health | 20 (10 to 1000) | Each shell point's health. |
 | Split Size | 0.7 (0.3 to 1) | Each split's size (x). |
 | Split Damage | 0.75 (0.1 to 1) | A half's damage (x). |
 | Split Warning | 15 (1 to 60) | SPLITTING! shows when this percent of its life is left (or a second of your damage). |
@@ -263,9 +262,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Finisher Slow | 1 (0 to 5) | Seconds of slow motion for every finisher (0: none). |
 | Boss Finisher Slow | 2 (0 to 5) | Seconds of slow motion for a Boss finished in CRITICAL!. |
 | Finisher Health | 25 (0 to 200) | Health a finisher gives (a Boss's twice). |
-| Finisher Armour | 15 (0 to 200) | Armour a finisher gives (a Boss's twice). |
+| Finisher Armor | 15 (0 to 200) | Armor a finisher gives (a Boss's twice). |
 | Finisher Score | 250 (0 to 5000) | Score points a finisher gives (a Boss's twice). |
-| Blade Reach | 2.5 (0.5 to 10) | A blade blow counts within this many metres past the target's edge. |
+| Blade Reach | 2.5 (0.5 to 10) | A blade blow counts within this many meters past the target's edge. |
 | Stagger Under | 25 (0 to 90) | A thrall staggers once when a blow takes it under this percent of its health (0: never). |
 | Stagger Length | 2 (0 to 10) | Seconds a thrall's stagger lasts. |
 | **Big Boss** | | |
@@ -284,7 +283,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
 | **Boss Kiosk** | | |
-| Kiosk Range | 3 (1 to 6) | Metres from the kiosk that it opens within. |
+| Kiosk Range | 3 (1 to 6) | Meters from the kiosk that it opens within. |
 | Kiosk Wait | 2 (0.5 to 5) | Seconds you stand still before it opens. |
 | Kiosk Choices | 3 (1 to 3) | How many different guns a kiosk offers, each with its own legendary effect (a Big Boss's five at 3). |
 | Common Price | 150 (0 to 2000) | The gold a Common offer costs. |
@@ -304,22 +303,22 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Mutation Chance | 25 (0 to 256) | The chance a Champion gets a mutation. |
 | Item Bundles | On | Champions drop item bundles. |
 | Health Bonus Style | Food | Champions' health bonuses as Doom's or as food items. |
-| Champion Colours | On | Champions are coloured by their kind. |
+| Champion Colors | On | Champions are colored by their kind. |
 | Champion Particles | On | Champions give off particles. |
-| Champion Aura | On | A glowing ring in its colour under each boosted legendary Champion, and a burst when it uses its power. |
+| Champion Aura | On | A glowing ring in its color under each boosted legendary Champion, and a burst when it uses its power. |
 | Flat Creep Sprites | On | Champions' creep is drawn as flat sprites. |
 | Champion Icons | On | An icon over each Champion. |
 | Icon Size | 0.2 (0 to 1) | The Champion icon's size. |
 | Icon Alpha | 0.75 (0 to 1) | The Champion icon's opacity. |
-| New Ice Colour | On | A new ice colour (experimental). |
+| New Ice Color | On | A new ice color (experimental). |
 | Friendly Champions | Off | Friendly monsters can be Champions (experimental). |
-| Projectile Glow | Off | Champions' projectiles glow in their colour (experimental). |
+| Projectile Glow | Off | Champions' projectiles glow in their color (experimental). |
 | Projectile Creep | Off | Champions' projectiles spawn creep (experimental). |
 | Force Champion Type | off | Forces every Champion to one type (debug). |
 | LegenDoom Champions | On | Champions work with LegenDoom's legendaries. |
 | Boosted Legendaries | On | Transformed legendary Champions get boosted abilities. |
 | Dormant Legendaries | On | Legendary monsters become Champions after transforming. |
-| Colourblind Icons | Off | Colourblind icons for Colourful Hell beside the Champion icons. |
+| Colorblind Icons | Off | Colorblind icons for Colorful Hell beside the Champion icons. |
 | **Champion Weights** | | |
 | Reset Weights | (button) | Puts every Champion weight back to its default. |
 | Dark Red | 10 (0 to 10) | Dark Red: respawns if its corpse is not disposed of. |
@@ -334,7 +333,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Violet | 10 (0 to 10) | Violet: fires extra projectiles at random. |
 | Pink | 10 (0 to 10) | Pink: resurrects enemies at the cost of its own life. |
 | Black | 10 (0 to 10) | Black: deals double damage. |
-| Grey | 10 (0 to 10) | Grey: dodges your attacks. |
+| Gray | 10 (0 to 10) | Gray: dodges your attacks. |
 | White | 10 (0 to 10) | White: leaves a trail of slowing creep. |
 | Bronze | 3 (0 to 10) | Bronze: slower, stronger and less hurt by pain. |
 | Silver | 2 (0 to 10) | Silver: pulls you in with a magnetic field. |

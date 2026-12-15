@@ -25,52 +25,54 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQGC_Options"
 {
+	Class "RSQGC_TipMenu"
 	Title "RSQ GUN CARDS"
-	// tip: When the small card on the gun shows: never, always, when you look at the gun, on the watch check (with Watch Card off: on, the watch card takes the check) or on reload.
+	// tip: When the small gun card shows: never, always, when you look, on the watch check, or on reload.
 	Option "Show Cards", "rsqgc_card", "RSQGC_Show"
-	// tip: The full card flat on the back of the wrist: off, when you check your watch, or always.
+	// tip: The full card on the back of your wrist: off, when you check your watch, or always.
 	Option "Watch Card", "rsqgc_watch", "RSQGC_WatchModes"
-	// tip: What the watch card shows with a gun in hand: the Weapon card, the Status card or both on one card.
+	// tip: What the watch card shows: the gun, your status, or both.
 	Option "Watch Shows", "rsqgc_watch_shows", "RSQGC_WatchShows"
 	StaticText " "
 	StaticText "Look", 1
-	// tip: The cards' colour: each gun its own, by ammo type, or one colour for all.
-	Option "Card Colour", "rsqgc_color", "RSQGC_Colors"
-	// tip: The card's material: solid, glass, glow, or no background panel.
+	// tip: Each gun its own color, by ammo type, or one color for all.
+	Option "Card Color", "rsqgc_color", "RSQGC_Colors"
+	// tip: Solid, glass, glow, or no panel.
 	Option "Material", "rsqgc_look", "RSQGC_Looks"
-	// tip: How solid the glass and glow cards are.
+	// tip: How see-through glass and glow cards are.
 	Slider "Card Opacity", "rsqgc_alpha", 0.1, 1.0, 0.05, 2
-	// tip: Makes the cards fullbright (Quest), or fullbright with a small light at the hand (PCVR).
+	// tip: Quest: fullbright. PCVR: fullbright plus a small light at the hand.
 	Option "Card Glow", "rsqgc_glow", "RSQGC_Glow"
-	// tip: Shows the key icons on the Status card, lit when you hold the key.
-	Option "Key Icons", "rsqgc_keys", "OnOff"
-	StaticText " "
-	StaticText "HUD", 1
-	// tip: Removes health and armor from the status bar, since the cards show them.
-	RSQGCOtherOption "Hide HUD Health", "rsq_hud_nohp", "OnOff"   // owner 2026-11-12 15:36; the cvar is BD22 VR Reloaded's (2.0.4o+, its status bar); greyed without the pack that owns it (menurows.zs, GC2)
-	// tip: Removes the ammo count from the status bar, since the cards show it.
-	RSQGCOtherOption "Hide HUD Ammo", "rsq_hud_noammo", "OnOff"   // owner 2026-11-13; the cvar is BD22 VR Reloaded's (2.0.4x+, its status bar)
 	StaticText " "
 	StaticText "Gameplay", 1
-	// tip: Big hits wear the guns in your hands; worn guns hit weaker, fire slower and (with BD22 VR) spread wider, can backfire under 60, and under 30 turn wild; steel bits and the Boss kiosk repair them.
+	// tip: Big hits wear your guns down: weaker, slower, wild under 30. Steel bits and the kiosk repair them.
 	Option "Weapon Condition", "rsqgc_cnd", "OnOff"
 	StaticText " "
-	// tip: Every other setting: card details, placement, condition tuning and test logs.
+	// tip: Card details, placement, condition tuning and test logs.
 	Submenu "Test and Debug", "RSQGC_Test"
-	// tip: Puts every RSQ Gun Cards setting back to its default. Saved card spots are kept.
+	// tip: Puts every RSQ Gun Cards setting back to its default. Asks first.
 	RSQGCResetAll "Reset All", "Reset all RSQ Gun Cards settings?", "rsqgc_cnd_force"   // + the test cvar with no row (GC14)
 }
 
 OptionMenu "RSQGC_Test"
 {
 	Title "RSQ GUN CARDS: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Shows the key icons on the Status card, lit when you hold the key.
+	Option "Key Icons", "rsqgc_keys", "OnOff"
+	// tip: Removes health and armor from the status bar, since the cards show them.
+	RSQGCOtherOption "Hide HUD Health", "rsq_hud_nohp", "OnOff"   // owner 2026-11-12 15:36; the cvar is BD22 VR Reloaded's (2.0.4o+, its status bar); greyed without the pack that owns it (menurows.zs, GC2)
+	// tip: Removes the ammo count from the status bar, since the cards show it.
+	RSQGCOtherOption "Hide HUD Ammo", "rsq_hud_noammo", "OnOff"   // owner 2026-11-13; the cvar is BD22 VR Reloaded's (2.0.4x+, its status bar)
+	StaticText " "
 	StaticText "Cards", 1
 	// tip: Shows Gun Bonsai's level, XP and upgrades below the Weapon card on the watch.
 	Option "Gun Bonsai on Card", "rsqgc_watch_bonsai", "OnOff"
 	// tip: Puts both guns on the main hand's small card, the off hand's rounds in the small row.
 	Option "Both Guns One Card", "rsqgc_hands", "OnOff"
-	// tip: The small card's colours: Ermac's own or the Wheel's palette.
-	Option "Small Card Colours", "rsqgc_tint", "RSQGC_Tints"
+	// tip: The small card's colors: Ermac's own or the Wheel's palette.
+	Option "Small Card Colors", "rsqgc_tint", "RSQGC_Tints"
 	// tip: The small card's font: JFO or Ermac's.
 	Option "Small Card Font", "rsqgc_small_font", "RSQGC_SmallFont"
 	// tip: Quest draws the text at half resolution with fewer voxels; PCVR draws it at full resolution.
@@ -81,12 +83,12 @@ OptionMenu "RSQGC_Test"
 	Option "Level Card Swap", "rsqgc_lvlcard", "OnOff"
 	// tip: Shows the AMMO or MAGAZINE word on the card.
 	Option "Ammo Word", "rsqgc_label", "OnOff"
-	// tip: Colours the magazine count green, yellow, then red as it runs low.
-	Option "Low Ammo Colour", "rsqgc_lowwarn", "OnOff"
+	// tip: Colors the magazine count green, yellow, then red as it runs low.
+	Option "Low Ammo Color", "rsqgc_lowwarn", "OnOff"
 	// tip: Shows only the key kinds this map has; off always shows all six.
 	Option "Map Keys Only", "rsqgc_keys_map", "OnOff"
 	StaticText " "
-	StaticText "Behaviour", 1
+	StaticText "Behavior", 1
 	// tip: Draws the cards in the world at the hand, so no gun covers them (they may trail a fast hand).
 	Option "Draw in World", "rsqgc_world", "OnOff"
 	// tip: The small card turns toward your eyes every tic.
@@ -142,7 +144,7 @@ OptionMenu "RSQGC_Test"
 	Slider "Low Ammo Share", "rsqgc_lowammo_frac", 0.0, 0.9, 0.05, 2
 	// tip: How many tics the cards take to fade in or out.
 	Slider "Fade", "rsqgc_fade", 1, 12, 1, 0
-	// tip: For When I Look: the gun must be within this many metres of your eyes.
+	// tip: For When I Look: the gun must be within this many meters of your eyes.
 	Slider "Look Reach", "rsqgc_glance_reach", 0.3, 1.2, 0.05, 2
 	// tip: For When I Look: the gun must be within this many degrees of where you look.
 	Slider "Look Cone", "rsqgc_glance_cone", 10, 60, 1, 0
@@ -150,7 +152,7 @@ OptionMenu "RSQGC_Test"
 	Slider "Stays After", "rsqgc_linger", 0, 105, 5, 0
 	// tip: The most Tilt to Eyes turns the card, in degrees each way.
 	Slider "Tilt Max", "rsqgc_tilt_max", 5, 45, 5, 0
-	// tip: The hand counts as at your eye within this many metres, pointing where you look.
+	// tip: The hand counts as at your eye within this many meters, pointing where you look.
 	Slider "Eye Reach", "rsqgc_eye_reach", 0.15, 0.5, 0.05, 2
 	// tip: How many tics a pickup's +N stays in the reserve's place (35 is 1 second).
 	Slider "Pickup Note", "rsqgc_plus_tics", 10, 140, 5, 0
@@ -214,7 +216,7 @@ OptionValue "RSQGC_Colors"
 	0, "Per Gun"
 	11, "By Ammo"
 	1, "White"
-	2, "Grey"
+	2, "Gray"
 	3, "Red"
 	4, "Gold"
 	5, "Green"

@@ -47,17 +47,18 @@ Options > Radiant Silvergun Options > RSQ Whip
 | Option | Default | What it does |
 |---|---|---|
 | **Whip** | | |
-| Whip | On | Turns the whip on or off; while off nobody is given it. |
-| Whip in Slot 1 | On | Every player carries the whip weapon in slot 1. |
-| Whip In | Main Hand | Which hand holds the whip. |
-| Show Whip | On | The whip hangs coiled at your hip while you own it and hold it in neither hand. |
-| Test and Debug | (page) | The hand on the handle, how the thong moves, and the debug log. |
-| Reset All | (button) | Puts every RSQ Whip setting back to its default. |
+| Whip In | Main Hand | Which hand holds the whip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters. |
+| Test and Debug | (page) | The hand on the handle, how the whip moves, and the debug log. |
+| Reset All | (button) | Puts every RSQ Whip setting back to its default. Asks first. |
 
-<details><summary>RSQ Whip: Test And Debug (7 rows)</summary>
+<details><summary>RSQ Whip: Test And Debug (10 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Whip | On | The bullwhip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters. |
+| Whip in Slot 1 | On | Spawn with the whip in weapon slot 1. |
+| Show Whip | On | The whip hangs coiled at your hip when you're not holding it. |
 | **Whip** | | |
 | Hand on the Handle | On | Draws a hand gripping the whip's handle. |
 | **Thong** | | |

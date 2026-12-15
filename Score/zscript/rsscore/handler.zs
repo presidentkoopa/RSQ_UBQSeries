@@ -211,6 +211,23 @@ class RS_ScoreHandler : EventHandler
 	// The formula, from score_levelstart.h. The average monster is worth the
 	// same everywhere; what changes is how many of them a map asks you to get
 	// through before a reward.
+	// POINTS PER LIFE CHANGED MID-MAP (owner 2026-12-15): the front page's Points per Life takes effect at once, not at
+	// the next map. Checked once a second; the share of the way to the next life is kept, as at a new map.
+	private int lastLifePts;
+	private void LifePointsChanged()
+	{
+		if (CvarInt("rs_score_life_points", 0) == lastLifePts) return;
+		int before = threshold;
+		ComputeThreshold();
+		if (threshold == before) return;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) { continue; }
+			let tr = GetTracker(players[i].mo);
+			if (tr) tr.score = int(threshold * tr.scorePercent);
+		}
+	}
+
 	private void ComputeThreshold()
 	{
 		int avg = (totalMonsters > 0) ? (totalPoints / totalMonsters) : 0;
@@ -224,6 +241,9 @@ class RS_ScoreHandler : EventHandler
 		int    pts  = int(round(avg * mult));
 
 		threshold = max(interval, ((pts + interval / 2) / interval) * interval);
+		int fixedPts = CvarInt("rs_score_life_points", 0);   // Points per Life, the front page (owner 2026-12-15)
+		if (fixedPts > 0) threshold = fixedPts;
+		lastLifePts = fixedPts;
 
 		utKillsNeeded = clamp(totalMonsters / 10,   20,    100);
 		utHPNeeded    = clamp(totalPoints   / 10, 2000,  10000);
@@ -1199,6 +1219,7 @@ class RS_ScoreHandler : EventHandler
 	override void WorldTick()
 	{
 		CensusAfterFirstTic();   // [11-09 score-fix] once, at maptime 1, before the percentage below is re-read
+		if (level.maptime % 35 == 17) LifePointsChanged();   // Points per Life changed in the menu mid-map
 		if (pendWho.Size() > 0) SettleAwards(-1, 0);
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{

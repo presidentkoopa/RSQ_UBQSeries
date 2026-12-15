@@ -68,26 +68,26 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 
 | Option | Default | What it does |
 |---|---|---|
-| Distance Grab | On | Turns the whole distance grab on or off. |
 | Reach | 512 (64 to 2048) | How far away you can pull things from. |
-| Aim Width | 12 (2 to 45) | How precisely you have to point at a thing to grab it (wider is easier). |
-| Corpses | Off | Lets you grab corpses and carry them as props. |
-| **Pull and Throw** | | |
-| Flight Path | Arc | How a pulled thing flies to you: Steer homes on your palm, Lob throws it in a lob, Arc follows a smooth arc. |
-| Use On Catch | On | A caught pickup is used at once (a gun equipped, a medikit healing you); off carries it instead. |
-| Heavy Slows You | On | Carrying heavy things slows you down. |
-| Body Shield | On | A held corpse or barrel stops shots and fireballs (a barrel goes off when hit). |
-| Barrel Lock On | On | A free palm locks onto a monster, and barrels you throw or uppercut fly to it. |
+| Aim Width | 12 (2 to 45) | How exactly you have to point. Wider is easier. |
 | **Show and Feel** | | |
-| Beam | On | Draws the grab beam from your palm to what it points at. |
-| Haptics | On | The controllers rumble and tick as you lock, pull and catch. |
-| Test and Debug | (page) | Opens the tuning numbers, the rarer switches and the debug logs. |
-| Reset All | (button) | Puts every RSQ Distance Grab setting on both pages back to its default. |
+| Haptics | On | Rumble and ticks as you lock, pull and catch. |
+| Test and Debug | (page) | Tuning numbers, rarer switches and the debug logs. |
+| Reset All | (button) | Puts every RSQ Distance Grab setting back to its default. Asks first. |
 
-<details><summary>RSQ Distance Grab: Test And Debug (84 rows)</summary>
+<details><summary>RSQ Distance Grab: Test And Debug (92 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Distance Grab | On | Turns the whole distance grab on or off. |
+| Corpses | Off | Lets you grab corpses and carry them as props. |
+| Flight Path | Arc | How a pulled thing flies to you: Steer homes on your palm, Lob throws it in a lob, Arc follows a smooth arc. |
+| Use On Catch | On | A caught pickup is used at once (a gun equipped, a medikit healing you); off carries it instead. |
+| Heavy Slows You | Off | Carrying heavy things slows you down. |
+| Body Shield | On | A held corpse or barrel stops shots and fireballs (a barrel goes off when hit). |
+| Barrel Lock On | On | A free palm locks onto a monster, and barrels you throw or uppercut fly to it. |
+| Beam | On | Draws the grab beam from your palm to what it points at. |
 | **Controls** | | |
 | Not With Melee | On | A hand holding a melee weapon or another mod's hand does not reach. |
 | Line of Sight | On | Only things you can see can be grabbed, not things through a wall. |

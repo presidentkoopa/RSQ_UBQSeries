@@ -97,7 +97,7 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Ceiling All | 128 (0 to 512) | Ceiling spots kept, PC All. |
 | Ceiling Some | 48 (0 to 512) | Ceiling spots kept, PC Some. |
 | Ceiling Quest | 48 (0 to 512) | Ceiling spots kept, Quest. |
-| Merge Spots | On | A new floor spot inside or near one of its colour grows that spot instead of adding another. |
+| Merge Spots | On | A new floor spot inside or near one of its color grows that spot instead of adding another. |
 | Smear Everyone | Off | Bloody boots for every player who walks through a spot, not only the one it saw first. |
 | Meat All | 160 (0 to 512) | Landed meat and limbs kept, PC All. |
 | Meat Some | 64 (0 to 512) | Landed meat and limbs kept, PC Some. |

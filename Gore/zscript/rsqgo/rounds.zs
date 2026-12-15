@@ -369,7 +369,7 @@ extend class RSQGO_Manager
 	//   ShieldSaw: owns SSQ_ShieldSaw, ssq_guard on, and the shield in a hand (or on the way to one) or ssq_guard_stowed on
 	//   Melee: either hand empty, a glove (SPO_Glove* / RSQ_Glove*), Doom's Fist, Brutal Doom's fists (Melee_Attacks and
 	//     what derives from or replaces it) or BD22 VR's free hand (RSQ_Hands on its free-hand layer 2200, open or
-	//     closed: a fist closes in a tic) while rsqml_bdfists is on, or RSQML_Service "guard" above 0
+	//     closed: a fist closes in a tic) while rsqml_on (Real Melee) is on, or RSQML_Service "guard" above 0
 	//   a saber in a hand (UBQS_Saber*): its blade is not read here, so it counts as ready
 	//   Distance Grab: RSQDG_ThrowService "hold.full" for either hand (it answers for the console player only, so a net
 	//     game counts every player as ready: no machine can disagree)
@@ -396,7 +396,7 @@ extend class RSQGO_Manager
 		rgGrabSvc = it.Next();
 		rgCvGuard = CVar.FindCVar("ssq_guard");
 		rgCvStowed = CVar.FindCVar("ssq_guard_stowed");
-		rgCvBDFists = CVar.FindCVar("rsqml_bdfists");
+		rgCvBDFists = CVar.FindCVar("rsqml_on");   // RSQ Melee's Real Melee (rsqml_bdfists went 2026-12-15)
 	}
 
 	bool RdGuardOf(int pn)

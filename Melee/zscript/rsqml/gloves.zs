@@ -423,7 +423,7 @@ class RSQML_Gloves : StaticEventHandler
 	//   Doom's Fist and anything made from it (plain Doom 2)
 	//   Brutal Doom's fists, Melee_Attacks (brutal22test6 actors/Weapons/Melee.dec: "Replaces Fist", not a subclass), and
 	//     since 11-09 anything made from it or put in its place (IsBDFistClass); these and RSQ_Hands below only while
-	//     Brutal Doom Fists is on (rsqml_bdfists, on)
+	//     Real Melee is on (rsqml_on, on; Brutal Doom Fists went 2026-12-15)
 	//   BD22 VR's off hand, RSQ_Hands, while it is BD22 VR's free fist: its free-hand layer (2200, hands.zs
 	//     RSQ_Layers.FREEHAND) on its "AmmoH" state, the closed hand -- BD22 VR's own OffFist() test, read off the psprite
 	//     because its freeFist field cannot be read without linking. Not while it supports a gun, reloads or is hidden.
@@ -440,6 +440,7 @@ class RSQML_Gloves : StaticEventHandler
 	}
 	static bool IsFist(PlayerPawn pmo, Weapon w)
 	{
+		if (!RSQML.On()) return false;   // Real Melee off: no hand is read for a punch, swat or Hadouken
 		if (!w) return true;
 		String n = w.GetClassName();
 		if (RSQML.IsGloveName(n) || w is "Fist") return true;
@@ -466,9 +467,10 @@ class RSQML_Gloves : StaticEventHandler
 	// swing: Brutal Doom has none for it) and leaves Brutal Doom's button punch exactly as it is (it stays Brutal Doom's
 	// own blow, which RSQ Score reads as a plain punch). BD22 VR Reloaded's No Trigger Punch (on by default,
 	// fists.zs:252-297) already stops that button punch in VR. BD22 VR's own VR Punching: BD22Punches below.
-	// Brutal Doom Fists (rsqml_bdfists, on) switches this: off, Melee leaves Brutal Doom's fists and BD22 VR's
+	// Real Melee (rsqml_on, on) switches this (Brutal Doom Fists, rsqml_bdfists, went 2026-12-15): off, Melee leaves Brutal Doom's fists and BD22 VR's
 	// free off fist alone (no punch reader, swat, Hadouken or bullet catch on them), and Brutal Doom punches as it ships.
-	static bool BDFistsOn() { return RSQML.SVI("rsqml_bdfists", 1) != 0; }
+	// 2026-12-15 (owner: "there is only one" set of hands): the Brutal Doom Fists row is gone; they are fists while Real Melee is on
+	static bool BDFistsOn() { return RSQML.On(); }
 	// Melee_Attacks, anything made from it, or a weapon another mod puts in its place ("replaces Melee_Attacks"), followed
 	// up the replacement chain the way IsBarrel does. Without Brutal Doom no class has that name: always false.
 	static bool IsBDFistClass(Class<Actor> c)

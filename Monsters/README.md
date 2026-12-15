@@ -87,27 +87,26 @@ Options > Radiant Silvergun Options > RSQ Monsters
 
 | Option | Default | What it does |
 |---|---|---|
-| Monster Tier | Common | How tough every monster is, by colour. Changes the monsters on the map now. Beating a Boss raises it. |
-| Monster Set | BD22 XMVE | Which monsters the maps get: vanilla, Brutal Doom and XMVE on the colour tiers, or ColorfulHell. |
-| Painted Colour Art | On | Monsters are drawn from painted art in their tier colour where it exists; off uses the tint only. |
-| Tier Icons | Off | A gem showing each monster's tier floats above it (ColorfulHell's colour-blind aid). |
-| Tiers | On | Monsters take the Monster Tier's colour; off, every monster stays as its mod ships it. |
-| On Tier Change | Instant Full | When a monster changes tier: keep the health it lost, full health on an instant change, or always full. |
-| **Boss** | | |
-| Boss From | ColorfulHell | Where a miniboss fight's Boss comes from: the monster set or ColorfulHell. |
-| Thralls From | ColorfulHell | Where the Boss's thralls come from: as the Boss, ColorfulHell, or the map's own monsters. |
-| **ColorfulHell** | | |
-| Extra Colours | On | ColorfulHell's extra colours (Cyan, Brown, Abyss, FireBlu, Gray): off, on, or half as often. |
-| Black Boss | On | Black bosses spawn; off, they become Red. |
-| White Boss | On | White bosses spawn; off, they become Black. |
-| EX Bosses | Half | How often a Black or White boss is an EX boss: never, rare, half or always. |
-| Test and Debug | (page) | Every other setting: monster diagnostics, spawn caps, ColorfulHell's own switches and logs. |
-| Reset All | (button) | Puts every RSQ Monsters setting back to its default. |
+| Monster Tier | Common | How tough every monster is, by color. Beating a Boss raises it. |
+| Monster Set | BD22 XMVE | Which monsters you fight: vanilla, Brutal Doom and XMVE, or ColorfulHell. |
+| Tier Icons | Off | A gem over each monster shows its tier. Colorblind aid. |
+| Test and Debug | (page) | Monster diagnostics, spawn caps, ColorfulHell's switches and logs. |
+| Reset All | (button) | Puts every RSQ Monsters setting back to its default. Asks first. |
 
-<details><summary>RSQ Monsters: Test And Debug (70 rows)</summary>
+<details><summary>RSQ Monsters: Test And Debug (79 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Painted Color Art | On | Monsters are drawn from painted art in their tier color where it exists; off uses the tint only. |
+| Tiers | On | Monsters take the Monster Tier's color; off, every monster stays as its mod ships it. |
+| On Tier Change | Instant Full | When a monster changes tier: keep the health it lost, full health on an instant change, or always full. |
+| Boss From | ColorfulHell | Where a miniboss fight's Boss comes from: the monster set or ColorfulHell. |
+| Thralls From | ColorfulHell | Where the Boss's thralls come from: as the Boss, ColorfulHell, or the map's own monsters. |
+| Extra Colors | On | ColorfulHell's extra colors (Cyan, Brown, Abyss, FireBlu, Gray): off, on, or half as often. |
+| Black Boss | On | Black bosses spawn; off, they become Red. |
+| White Boss | On | White bosses spawn; off, they become Black. |
+| EX Bosses | Half | How often a Black or White boss is an EX boss: never, rare, half or always. |
 | **World** | | |
 | God Mode | (button) | Toggles god mode, for testing. |
 | **Monster Diagnostics** | | |
@@ -140,24 +139,24 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | One Tier Up | (button) | Moves the monster you aim at one tier up. |
 | Map One Tier Up | (button) | Moves every monster on the map one tier up. |
 | **ColorfulHell Spawn Caps** | | |
-| Caps On | On | Caps the highest colour each ColorfulHell family may spawn at. |
-| Zombieman | 1 (1 to 13) | The highest colour Zombiemen spawn at (1 Common, 13 White, the full roster). |
-| Shotgunner | 1 (1 to 13) | The highest colour Shotgunners spawn at. |
-| Chaingunner | 1 (1 to 13) | The highest colour Chaingunners spawn at. |
-| Imp | 1 (1 to 13) | The highest colour Imps spawn at. |
-| Demon | 1 (1 to 13) | The highest colour Demons spawn at. |
-| Spectre | 1 (1 to 13) | The highest colour Spectres spawn at. |
-| Cacodemon | 1 (1 to 13) | The highest colour Cacodemons spawn at. |
-| Lost Soul | 1 (1 to 13) | The highest colour Lost Souls spawn at. |
-| Pain Elemental | 1 (1 to 13) | The highest colour Pain Elementals spawn at. |
-| Hell Knight | 1 (1 to 13) | The highest colour Hell Knights spawn at. |
-| Baron of Hell | 1 (1 to 13) | The highest colour Barons of Hell spawn at. |
-| Revenant | 1 (1 to 13) | The highest colour Revenants spawn at. |
-| Mancubus | 1 (1 to 13) | The highest colour Mancubi spawn at. |
-| Arachnotron | 1 (1 to 13) | The highest colour Arachnotrons spawn at. |
-| Arch-Vile | 1 (1 to 13) | The highest colour Arch-Viles spawn at. |
-| Cyberdemon | 1 (1 to 13) | The highest colour Cyberdemons spawn at. |
-| Spider Mastermind | 1 (1 to 13) | The highest colour Spider Masterminds spawn at. |
+| Caps On | On | Caps the highest color each ColorfulHell family may spawn at. |
+| Zombieman | 1 (1 to 13) | The highest color Zombiemen spawn at (1 Common, 13 White, the full roster). |
+| Shotgunner | 1 (1 to 13) | The highest color Shotgunners spawn at. |
+| Chaingunner | 1 (1 to 13) | The highest color Chaingunners spawn at. |
+| Imp | 1 (1 to 13) | The highest color Imps spawn at. |
+| Demon | 1 (1 to 13) | The highest color Demons spawn at. |
+| Spectre | 1 (1 to 13) | The highest color Spectres spawn at. |
+| Cacodemon | 1 (1 to 13) | The highest color Cacodemons spawn at. |
+| Lost Soul | 1 (1 to 13) | The highest color Lost Souls spawn at. |
+| Pain Elemental | 1 (1 to 13) | The highest color Pain Elementals spawn at. |
+| Hell Knight | 1 (1 to 13) | The highest color Hell Knights spawn at. |
+| Baron of Hell | 1 (1 to 13) | The highest color Barons of Hell spawn at. |
+| Revenant | 1 (1 to 13) | The highest color Revenants spawn at. |
+| Mancubus | 1 (1 to 13) | The highest color Mancubi spawn at. |
+| Arachnotron | 1 (1 to 13) | The highest color Arachnotrons spawn at. |
+| Arch-Vile | 1 (1 to 13) | The highest color Arch-Viles spawn at. |
+| Cyberdemon | 1 (1 to 13) | The highest color Cyberdemons spawn at. |
+| Spider Mastermind | 1 (1 to 13) | The highest color Spider Masterminds spawn at. |
 | **ColorfulHell Switches** | | |
 | Cyan | On | Cyan monsters: off, on, or half as often. |
 | Brown | On | Brown monsters: off, on, or half as often. |
@@ -182,9 +181,9 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Abyss Walk Splashes | On | Walking Abyss monsters splash once or twice a walk cycle; off: every step. |
 | Tentacle Dirt Once | On | A hidden Deep Tentacle throws its dirt once; off: every 10 tics while it waits. |
 | **Logs** | | |
-| Tier Log | Off | Logs the colour ladder's work, for the rig. |
+| Tier Log | Off | Logs the color ladder's work, for the rig. |
 | Painted Art Log | Off | Logs what the painted art draws and its time a tic. |
-| Plus Boss Log | Off | Logs the White Arch-Vile EX's armour steal. |
+| Plus Boss Log | Off | Logs the White Arch-Vile EX's armor steal. |
 
 </details>
 <!-- /GEN:options -->

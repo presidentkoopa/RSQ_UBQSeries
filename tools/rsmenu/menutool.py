@@ -211,8 +211,15 @@ def main():
         if len(sys.argv) > 3:   # a list of cvars that had rows before: each must still have one
             for c in open(sys.argv[3]).read().split():
                 if c not in named: print(f'  LOST ROW for cvar {c}'); bad += 1
+        # the tooltip panel (2026-12-15): a front page whose Class is <P>_TipMenu needs a current language.rstips
+        if any(re.search(r'Class\s+"\w+_TipMenu"', open(p, encoding='utf-8', errors='replace').read()) for p in md):
+            import rstips
+            bad += rstips.run(folder, sys.modules[__name__], check=True)
         print('  OK' if not bad else f'  {bad} problem(s)')
         return 1 if bad else 0
+    elif cmd == 'tips':   # writes <front page folder>/language.rstips from the front page's "// tip:" comments
+        import rstips
+        return rstips.run(sys.argv[2], sys.modules[__name__])
     elif cmd == 'named':   # cvars named by rows in a mod's pages (for the before list)
         md, cv = mod_files(sys.argv[2])
         menus, adds, ovals, order = read_menudefs(md)

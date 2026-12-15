@@ -85,7 +85,8 @@ def build(folder):
     out = os.path.join(OUT, name)
     entries = []
     if mode == 'list':
-        for item in spec:
+        # the tooltip panel's text and icon (tools/rsmenu/menutool.py tips) ship with every listed pack that has them
+        for item in spec + [x for x in ('language.rstips', 'graphics/rstip') if x not in spec and not ('graphics' in spec and x.startswith('graphics/'))]:
             p = os.path.join(src, item)
             if os.path.isfile(p):
                 entries.append((p, item))

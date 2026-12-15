@@ -64,39 +64,30 @@ OptionValue "RSQLS_Units"
 
 OptionMenu "RSQLS_Options"
 {
+	Class "RSQLS_TipMenu"
 	Title "RSQ LASER SIGHT"
-	// tip: Turns the whole laser sight on or off.
-	Option "Laser Sight", "rsqls_on", "OnOff"
-	// tip: The laser on the gun in your main hand.
+	// tip: Laser on your main hand's gun.
 	Option "Main Hand", "rsqls_main", "OnOff", "rsqls_on"
-	// tip: The laser on the gun in your off hand.
+	// tip: Laser on your off hand's gun.
 	Option "Off Hand", "rsqls_off", "OnOff", "rsqls_on"
 	StaticText " "
 	StaticText "Look", 1
-	// tip: Draws the beam from the muzzle.
+	// tip: The beam from the muzzle.
 	Option "Show Beam", "rsqls_beam", "OnOff"
-	// tip: Draws the dot where the laser lands.
+	// tip: The dot where the laser lands.
 	Option "Show Dot", "rsqls_pointer", "OnOff"
 	// tip: How big the dot is.
 	Slider "Dot Size", "rsqls_spot_size", 0.25, 4.0, 0.05, 2, "rsqls_pointer"
-	// tip: The laser's color (the main hand's, or the only one when Color Mode is Single).
+	// tip: The laser's color.
 	ColorPicker "Laser Color", "rsqls_col_main"
 	StaticText " "
-	StaticText "Targets", 1
-	// tip: The dot reacts when it is on a live hostile monster.
-	RSQLSGbOption "Target Lock", "rsqls_lock", "OnOff", "RSQLS_SightService", "TargetLock"
-	// tip: The dot and the beam change when the dot is on a monster's head.
-	RSQLSGbOption "Headshot Reaction", "rsqls_head", "OnOff", "RSQLS_SightService", "Headshot"
-	StaticText " "
 	StaticText "Extras", 1
-	// tip: A gun that lobs its shot, such as a grenade launcher, shows its arc once it has fired once.
+	// tip: Grenade launchers show their arc after the first shot.
 	Option "Grenade Arc", "rsqls_arc", "OnOff"
-	// tip: Shows the range to what the laser hits, by the gun or at the dot.
-	Option "Show Range", "rsqls_readout", "RSQLS_Readout"
 	StaticText " "
-	// tip: Every other setting: colors, when it shows, tuning numbers and the debug log.
+	// tip: Colors, when it shows, tuning numbers and the debug log.
 	Submenu "Test and Debug", "RSQLS_Test"
-	// tip: Puts every RSQ Laser Sight setting back to its default.
+	// tip: Puts every RSQ Laser Sight setting back to its default. Asks first.
 	RSQLSResetAll "Reset All", "Reset all RSQ Laser Sight settings?"
 }
 
@@ -104,6 +95,17 @@ OptionMenu "RSQLS_Options"
 OptionMenu "RSQLS_Test"
 {
 	Title "RSQ LASER SIGHT: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Turns the whole laser sight on or off.
+	Option "Laser Sight", "rsqls_on", "OnOff"
+	// tip: The dot reacts when it is on a live hostile monster.
+	RSQLSGbOption "Target Lock", "rsqls_lock", "OnOff", "RSQLS_SightService", "TargetLock"
+	// tip: The dot and the beam change when the dot is on a monster's head.
+	RSQLSGbOption "Headshot Reaction", "rsqls_head", "OnOff", "RSQLS_SightService", "Headshot"
+	// tip: Shows the range to what the laser hits, by the gun or at the dot.
+	Option "Show Range", "rsqls_readout", "RSQLS_Readout"
+	StaticText " "
 	StaticText "Beam and Dot", 1
 	// tip: The Quest beam's outer shell sparkles gently.
 	Option "Beam Sparkle", "rsqls_beam_sparkle", "OnOff", "rsqls_beam"

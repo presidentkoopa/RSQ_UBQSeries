@@ -1148,7 +1148,7 @@ class RSQDG_Hold : EventHandler
 	private void UpdateBurden(PlayerPawn pmo, PlayerInfo p)
 	{
 		double factor = 1.0;
-		if (RSQDG_Reach.Flag("rsqdg_burden", p, true) && pmo.Health > 0)
+		if (RSQDG_Reach.Flag("rsqdg_heavy", p, false) && pmo.Health > 0)
 		{
 			// Half speed at rsqdg_burden_kg; a clip is nothing, a barrel is
 			// felt, two barrels are a struggle.

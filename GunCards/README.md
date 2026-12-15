@@ -70,39 +70,39 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 
 | Option | Default | What it does |
 |---|---|---|
-| Show Cards | Always | When the small card on the gun shows: never, always, when you look at the gun, on the watch check (with Watch Card off: on, the watch card takes the check) or on reload. |
-| Watch Card | On Check | The full card flat on the back of the wrist: off, when you check your watch, or always. |
-| Watch Shows | Both | What the watch card shows with a gun in hand: the Weapon card, the Status card or both on one card. |
+| Show Cards | Always | When the small gun card shows: never, always, when you look, on the watch check, or on reload. |
+| Watch Card | On Check | The full card on the back of your wrist: off, when you check your watch, or always. |
+| Watch Shows | Both | What the watch card shows: the gun, your status, or both. |
 | **Look** | | |
-| Card Colour | Cyan | The cards' colour: each gun its own, by ammo type, or one colour for all. |
-| Material | Glass | The card's material: solid, glass, glow, or no background panel. |
-| Card Opacity | 0.8 (0.1 to 1) | How solid the glass and glow cards are. |
-| Card Glow | PCVR | Makes the cards fullbright (Quest), or fullbright with a small light at the hand (PCVR). |
-| Key Icons | On | Shows the key icons on the Status card, lit when you hold the key. |
-| **HUD** | | |
-| Hide HUD Health |  | Removes health and armor from the status bar, since the cards show them. |
-| Hide HUD Ammo |  | Removes the ammo count from the status bar, since the cards show it. |
+| Card Color | Cyan | Each gun its own color, by ammo type, or one color for all. |
+| Material | Glass | Solid, glass, glow, or no panel. |
+| Card Opacity | 0.8 (0.1 to 1) | How see-through glass and glow cards are. |
+| Card Glow | PCVR | Quest: fullbright. PCVR: fullbright plus a small light at the hand. |
 | **Gameplay** | | |
-| Weapon Condition | Off | Big hits wear the guns in your hands; worn guns hit weaker, fire slower and (with BD22 VR) spread wider, can backfire under 60, and under 30 turn wild; steel bits and the Boss kiosk repair them. |
-| Test and Debug | (page) | Every other setting: card details, placement, condition tuning and test logs. |
-| Reset All | (button) | Puts every RSQ Gun Cards setting back to its default. Saved card spots are kept. |
+| Weapon Condition | Off | Big hits wear your guns down: weaker, slower, wild under 30. Steel bits and the kiosk repair them. |
+| Test and Debug | (page) | Card details, placement, condition tuning and test logs. |
+| Reset All | (button) | Puts every RSQ Gun Cards setting back to its default. Asks first. |
 
-<details><summary>RSQ Gun Cards: Test And Debug (43 rows)</summary>
+<details><summary>RSQ Gun Cards: Test And Debug (46 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Key Icons | On | Shows the key icons on the Status card, lit when you hold the key. |
+| Hide HUD Health |  | Removes health and armor from the status bar, since the cards show them. |
+| Hide HUD Ammo |  | Removes the ammo count from the status bar, since the cards show it. |
 | **Cards** | | |
 | Gun Bonsai on Card | On | Shows Gun Bonsai's level, XP and upgrades below the Weapon card on the watch. |
 | Both Guns One Card | Off | Puts both guns on the main hand's small card, the off hand's rounds in the small row. |
-| Small Card Colours | Ermac | The small card's colours: Ermac's own or the Wheel's palette. |
+| Small Card Colors | Ermac | The small card's colors: Ermac's own or the Wheel's palette. |
 | Small Card Font | JFO | The small card's font: JFO or Ermac's. |
 | Text Quality | Quest | Quest draws the text at half resolution with fewer voxels; PCVR draws it at full resolution. |
 | Cards Alive | On | The cards breathe slowly, like the slow-motion bars; off keeps them steady. |
 | Level Card Swap | On | The small card fades out while the weapon level card shows at that hand. |
 | Ammo Word | Off | Shows the AMMO or MAGAZINE word on the card. |
-| Low Ammo Colour | On | Colours the magazine count green, yellow, then red as it runs low. |
+| Low Ammo Color | On | Colors the magazine count green, yellow, then red as it runs low. |
 | Map Keys Only | On | Shows only the key kinds this map has; off always shows all six. |
-| **Behaviour** | | |
+| **Behavior** | | |
 | Draw in World | Off | Draws the cards in the world at the hand, so no gun covers them (they may trail a fast hand). |
 | Tilt to Eyes | Off | The small card turns toward your eyes every tic. |
 | Hide at Eye | Off | Hides the small card while the gun is up at your eye for sights or a scope. |
@@ -131,11 +131,11 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | Panel Style | 0 (0 to 18) | Ermac's panel: 0 gives each gun its own by weapon slot, 1 to 18 one panel for all. |
 | Low Ammo Share | 0.25 (0 to 0.9) | A magazine at or below this share of a full one counts as low. |
 | Fade | 4 (1 to 12) | How many tics the cards take to fade in or out. |
-| Look Reach | 0.7 (0.3 to 1.2) | For When I Look: the gun must be within this many metres of your eyes. |
+| Look Reach | 0.7 (0.3 to 1.2) | For When I Look: the gun must be within this many meters of your eyes. |
 | Look Cone | 30 (10 to 60) | For When I Look: the gun must be within this many degrees of where you look. |
 | Stays After | 70 (0 to 105) | How many tics a card stays after the watch check ends or the reload is let go (70 is 2 seconds). |
 | Tilt Max | 20 (5 to 45) | The most Tilt to Eyes turns the card, in degrees each way. |
-| Eye Reach | 0.3 (0.15 to 0.5) | The hand counts as at your eye within this many metres, pointing where you look. |
+| Eye Reach | 0.3 (0.15 to 0.5) | The hand counts as at your eye within this many meters, pointing where you look. |
 | Pickup Note | 52 (10 to 140) | How many tics a pickup's +N stays in the reserve's place (35 is 1 second). |
 | **Debug** | | |
 | Hand Numbers | Off | Puts what the engine says about the hands on screen, for a screenshot. |

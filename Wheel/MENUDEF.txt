@@ -76,7 +76,7 @@ OptionValue wr_FanStyle
 // Slot colour first: the burst comes out the card's own hue, so it confirms which one you hit.
 OptionValue wr_SparkColors
 {
-	0, "Slot Colour"
+	0, "Slot Color"
 	1, "White Hot"
 	2, "Rainbow"
 }
@@ -118,52 +118,56 @@ OptionValue wr_CardLook
 
 OptionMenu wr_Options
 {
+	Class "RSQWH_TipMenu"
 	Title "RSQ WHEEL"
-	// wr_wheel_mode is mirrored onto wr_suppress_native_wheel (REMA) as (mode != 2), so Off never
-	// hands back an engine wheel.
-	// tip: Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card.
-	Option "Weapon Wheel",              "wr_wheel_mode",   "wr_WheelMode"
-	// tip: The key that opens and closes the wheel. Choose a card with the trigger.
-	Control "Open Wheel",               "+wr_wheel"    // owner 11-10: one key; the toggles went. 11-27: it opens and closes, the trigger chooses
-	// tip: Either hand can point at a card and the gun goes into that hand; off, only the hand that opened it picks.
+	// tip: Either hand can take a gun from the wheel. Off: only the hand that opened it.
 	Option "Either Hand",               "wr_either_hand",  "OnOff"
-	// tip: Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns.
-	Option "Ring Layout",               "wr_ring_layout",  "wr_RingLayout"
-	// tip: Next and previous weapon skip guns that have a holster; the guns they do reach get a gold light on their card.
+	// tip: Next and previous weapon skip guns that have a holster.
 	Option "Skip Holstered Guns",       "wr_cycle_skip_holstered", "OnOff"
-	// tip: Size of the whole wheel: distance, cards and reach together.
+	// tip: How big the whole wheel is.
 	Slider "Wheel Size",                "wr_scale",        0.3, 3.0, 0.05, 2
 	StaticText " "
 	StaticText "Time", 1
-	// tip: What time does while the wheel is open: runs, slows, or stops. Slow uses RSQ SlowMo; without it, time stops.
+	// tip: While the wheel is open, time runs, slows or stops.
 	Option "Time While Open",           "wr_time",         "wr_TimeOpen"
 	StaticText " "
 	StaticText "Look", 1
-	// tip: The wheel's colour scheme.
+	// tip: The wheel's colors.
 	Option "Palette",                   "wr_palette",      "wr_Palettes"
-	// tip: By Gun colours each card in its gun's colour with lit stone and halos; Classic is the ring as it was.
+	// tip: By Gun: each card in its gun's color. Classic: the old ring.
 	Option "Card Look",                 "wr_look2",        "wr_CardLook"
-	// tip: Each card shows the gun's turning voxel model instead of its icon.
-	Option "Gun Models",                "wr_models",       "OnOff"
-	// tip: A data sheet with the hovered gun's stats opens beside the wheel.
-	Option "Data Sheet",                "wr_sheet",        "OnOff"
 	StaticText " "
 	StaticText "Feel", 1
-	// tip: Clicks on hover, expand, pick and close.
-	Option "Sound",                     "wr_sound",        "OnOff"
-	// tip: Strength of the controller rumble (QuestZDoom's own haptics switch still overrules it).
+	// tip: How strong the wheel's rumble is.
 	Slider "Rumble",                    "wr_haptics",      0.0, 2.0, 0.1, 1
 	StaticText " "
-	// tip: Opens the rarer switches, every raw number and the debug log.
+	// tip: Rarer switches, raw numbers and the debug log.
 	Submenu "Test and Debug",           "wr_Test"
 	// Reset All: every cvar a row names on both pages, plus (third argument) the ones with no row, as wr_reset does.
-	// tip: Puts every RSQ Wheel setting on both pages back to its default.
+	// tip: Puts every RSQ Wheel setting back to its default. Asks first.
 	RSQWHResetAll "Reset All", "Reset all RSQ Wheel settings?", "wr_suppress_native_wheel wr_vbeam wr_vbeam_inner wr_vbeam_outer wr_vbeam_density wr_vbeam_dust wr_sweep wr_sweep_reach wr_sweep_bright wr_fog wr_fog_rise wr_fog_scatter wr_sdf wr_plate_radius wr_plate_border wr_floor wr_floor_kind wr_floor_count wr_floor_space wr_floor_spin wr_floor_thick wr_floor_bright wr_floor_seam wr_canvas wr_canvas_bleed wr_canvas_shadow wr_canvas_scan wr_glow wr_wave wr_wave_len wr_wave_speed wr_wave_sharp wr_scan_crawl wr_dbl_compat wr_pand_compat wr_gc_compat wr_bd_compat wr_di_compat"
 }
 
 OptionMenu wr_Test
 {
 	Title "RSQ WHEEL: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// wr_wheel_mode is mirrored onto wr_suppress_native_wheel (REMA) as (mode != 2), so Off never
+	// hands back an engine wheel.
+	// tip: Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card.
+	Option "Weapon Wheel",              "wr_wheel_mode",   "wr_WheelMode"
+	// tip: The key that opens and closes the wheel. Choose a card with the trigger.
+	Control "Open Wheel",               "+wr_wheel"    // owner 11-10: one key; the toggles went. 11-27: it opens and closes, the trigger chooses
+	// tip: Every gun its own card, a card per slot only when crowded, or always a card per slot that opens to its guns.
+	Option "Ring Layout",               "wr_ring_layout",  "wr_RingLayout"
+	// tip: Each card shows the gun's turning voxel model instead of its icon.
+	Option "Gun Models",                "wr_models",       "OnOff"
+	// tip: A data sheet with the hovered gun's stats opens beside the wheel.
+	Option "Data Sheet",                "wr_sheet",        "OnOff"
+	// tip: Clicks on hover, expand, pick and close.
+	Option "Sound",                     "wr_sound",        "OnOff"
+	StaticText " "
 	// Every one is live: the next tic has it.
 	StaticText "Picking", 1
 	// tip: Which hand the Open Wheel key opens the ring in front of.
@@ -209,8 +213,8 @@ OptionMenu wr_Test
 	Option "Ammo Counts",               "wr_ammo",         "OnOff"
 	// tip: How the ammo count is drawn.
 	Option "Ammo Readout",              "wr_readout",      "wr_Readouts"
-	// tip: Cards are coloured by the weapon's rarity tier.
-	Option "Rarity Colours",            "wr_tier_color",   "OnOff"
+	// tip: Cards are colored by the weapon's rarity tier.
+	Option "Rarity Colors",            "wr_tier_color",   "OnOff"
 	// tip: Marks the cards of guns you are already holding.
 	Option "Mark Guns You Hold",        "wr_marker",       "OnOff"
 	// tip: Shows each card's slot number.
@@ -225,8 +229,8 @@ OptionMenu wr_Test
 	Option "Edge Sweep",                "wr_edge_sweep",   "OnOff"
 	// tip: The ring flashes when a fan opens or a pick is confirmed.
 	Option "Flash on Pick",             "wr_flash",        "OnOff"
-	// tip: Colour of the burst off the card you take.
-	Option "Spark Colour",              "wr_spark_color",  "wr_SparkColors"
+	// tip: Color of the burst off the card you take.
+	Option "Spark Color",              "wr_spark_color",  "wr_SparkColors"
 	// tip: The hovered card lights the room with one light.
 	Option "Hover Light",               "wr_light",        "OnOff"
 	// tip: How many quiet stars twinkle behind the ring.

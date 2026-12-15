@@ -82,31 +82,31 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Option | Default | What it does |
 |---|---|---|
 | **Sabers** | | |
-| Sabers | On | Turns the saber on or off. |
-| Start With Saber | On | You begin holding a saber; off, you find it and pick it up. |
-| Dual Sabers | On | Start with a second saber as the off hand's weapon. |
-| Show Sabers | On | Each saber you own and do not hold is drawn where it hangs. |
+| Dual Sabers | On | Offhand hip saber. Cross blades to block incoming damage. |
 | **Blades** | | |
-| Main Colour | Purple | The main blade's colour. |
-| Main Length | 99 cm | The main blade's length. |
-| Off Colour | Red | The off blade's colour. |
-| Saber Sound | Vader | The saber's sound set. |
+| Main Color | Purple | Blade and returned fire color. |
+| Off Color | Red | Offhand blade and returned fire color. |
 | **Fighting** | | |
-| Damage | 30 (15 to 60) | How hard a cut hits. |
-| Rumble | On | Controller rumble on cuts and clashes. |
-| The Force | On | The Force at all: push, pull, choke and jump. |
-| Training Remote | (button) | Summons the training remote, or sends it away. |
-| Test and Debug | (page) | Second saber and blade details, cut and Force choices, raw numbers and the debug view. |
-| Reset All | (button) | Puts every RSQ Saber setting back to its default. |
+| Rumble | On | Lightsaber haptics on or off. |
+| The Force | On | Push, Pull, Grip and Force jump. Alt fire on the mainsaber for push. Hold off hand alt fire: thrust, yank or hold still. |
+| Training Remote | (button) | Hokey religions and ancient weapons are no match for a good blaster at your side, kid. |
+| Test and Debug | (page) | Fine tuning: the second saber and its blade, swing and block feel, Force gestures, raw numbers and the debug view. |
+| Reset All | (button) | Puts every RSQ Saber setting back to its default. Asks first. |
 
-<details><summary>RSQ Saber: Test And Debug (25 rows)</summary>
+<details><summary>RSQ Saber: Test And Debug (30 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Sabers | On | Enable / Disable Lightsabers and The Force |
+| Start With Saber | On | Lightsaber at your mainhand hip. Can deflect enemy shots and be thrown. |
+| Show Sabers | On | Enable sabers to be shown on your hips. |
+| Damage | 30 (15 to 60) | Slow swing: half damage. Hard swing: 2x. Stab: 1.5x. |
 | **Sabers** | | |
 | Second Saber Starts | Put Away | Whether the second saber starts put away or in your hand. |
 | Hand on the Hilt | On | Draws a hand gripping the hilt. |
 | Sword Becomes Saber | On | Brutal Doom's sword is replaced by the saber. |
+| Main Length | 99 cm | The main blade's length. |
 | Off Length | 99 cm | The off blade's length, or the same as the main blade. |
 | Blade Light | High | How many dynamic lights each blade casts. |
 | Off Blade Light | On | The off blade casts its own dynamic light. |

@@ -66,17 +66,37 @@ OptionValue "RSQMB_TellAttack"
 
 OptionMenu "RSQMB_Options"
 {
+	Class "RSQMB_TipMenu"
 	Title "RSQ BOSS"
-	// tip: Boss fights: the meter fills and a Boss with its thralls arrives.
-	Option "Bosses", "rsqmb_enabled", "OnOff"
-	// tip: Use on the gold Start Fight card calls a full meter's Boss in; the watch check does not (off: it only comes by itself).
+	// tip: Use on the gold Start Fight card to call the Boss. Off: it comes by itself.
 	Option "Call It In", "rsqmb_bf_callin", "OnOff"
-	// tip: A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on).
-	Option "Wrist Card", "rsqmb_wristcard", "OnOff"
-	// tip: Light draws fewer of the repeated effect pieces (same art); Full draws every one.
+	// tip: Full draws every effect. Light draws fewer, for speed.
 	Option "Boss Effects", "rsqmb_bossfx", "RSQMB_BossFx"
 	StaticText " "
 	StaticText "Fight", 1
+	// tip: Play well and Rank rises, struggle and it falls. Rank sets the difficulty.
+	Option "Rank Difficulty", "rsqmb_rank_on", "OnOff"
+	StaticText " "
+	// tip: Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded.
+	// (With LegenDoom loaded the row reads "Off: LegenDoom" and opens nothing: none of its settings would do anything;
+	// menurows.zs RSQMBLDLiteLink.)
+	// tip: Legendary monsters without LegenDoom. Stands down when LegenDoom is loaded.
+	RSQMBLDLiteLink "LegenDoom Lite", "RSQMB_LDLite"
+	// tip: Meter, arrival, fight, rank, Big Boss, kiosk and Champions numbers, and the logs.
+	Submenu "Test and Debug", "RSQMB_Test"
+	// tip: Puts every RSQ Boss setting back to its default. Asks first.
+	RSQMBResetAll "Reset All", "Reset all RSQ Boss settings?"
+}
+
+OptionMenu "RSQMB_Test"
+{
+	Title "RSQ BOSS: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Boss fights: the meter fills and a Boss with its thralls arrives.
+	Option "Bosses", "rsqmb_enabled", "OnOff"
+	// tip: A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on).
+	Option "Wrist Card", "rsqmb_wristcard", "OnOff"
 	// tip: Thralls that come with each Boss.
 	Slider "Thralls", "rsqmb_thralls", 1, 8, 1, 0
 	Option "Thrall Waves", "rsqmb_thrall_waves", "OnOff"
@@ -84,22 +104,18 @@ OptionMenu "RSQMB_Options"
 	Slider "Lives", "rsqmb_lives", 1, 9, 1, 0
 	// tip: Around You lands the thralls at your sides and behind; Classic lands all in front after a charge.
 	Option "Arrival", "rsqmb_arrival", "RSQMB_Arrival"
-	// tip: Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it.
-	Option "Rank Difficulty", "rsqmb_rank_on", "OnOff"
-	// tip: On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colours under. Off: no map limit. What you set yourself stays.
+	// tip: On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays.
 	Option "Rank Ceiling", "rsqmb_rank_ceiling", "OnOff", "rsqmb_rank_on"
-	// tip: Your damage goes up this much for each colour the monsters are above Common.
-	Slider "Your Damage a Colour", "rsqmb_power_step", 0, 0.3, 0.02, 2
+	// tip: Your damage goes up this much for each color the monsters are above Common.
+	Slider "Your Damage a Color", "rsqmb_power_step", 0, 0.3, 0.02, 2
 	// tip: A REVENGE or a REVIVE multiplies your damage by this for a few seconds.
 	Slider "Comeback Damage", "rsqmb_comeback_mult", 1, 3, 0.1, 1
 	// tip: How long the comeback damage lasts, in seconds (0: none).
 	Slider "Comeback Seconds", "rsqmb_comeback_secs", 0, 30, 1, 0
 	// tip: Every so often a Boss winds up a big attack with weak points; break them all in time for CRITICAL!.
 	Option "Telegraphed Attack", "rsqmb_tell", "OnOff"
-	// tip: A melee strike on a staggered thrall or a Boss in CRITICAL! finishes it for health, armour and Score.
+	// tip: A melee strike on a staggered thrall or a Boss in CRITICAL! finishes it for health, armor and Score.
 	Option "Melee Finishers", "rsqmb_fin", "OnOff"
-	StaticText " "
-	StaticText "Boss Traits", 1
 	// tip: Each Boss (not a Big Boss) comes with one trait, named under its bar.
 	Option "Boss Traits", "rsqmb_traits", "OnOff"
 	// tip: It casts and green rings mark where its fodder lands; hurt it during the cast and fewer land.
@@ -110,26 +126,11 @@ OptionMenu "RSQMB_Options"
 	Option "Shielded", "rsqmb_trait_shielded", "OnOff", "rsqmb_traits"
 	// tip: Each life it loses, it splits into two smaller halves; both must die.
 	Option "Splitter", "rsqmb_trait_splitter", "OnOff", "rsqmb_traits"
-	StaticText " "
-	StaticText "Big Boss", 1
 	// tip: A bar that fills a quarter for every Boss you beat; full, a Big Boss comes.
 	Option "Big Boss", "rsqmb_ex", "OnOff"
 	// tip: A Boss won drops a kiosk of legendary weapons to buy with gold.
 	Option "Boss Kiosk", "rsqmb_kiosk", "OnOff"
 	StaticText " "
-	// tip: Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded.
-	// (With LegenDoom loaded the row reads "Off: LegenDoom" and opens nothing: none of its settings would do anything;
-	// menurows.zs RSQMBLDLiteLink.)
-	RSQMBLDLiteLink "LegenDoom Lite", "RSQMB_LDLite"
-	// tip: The meter, arrival, fight, rank, big attack, finisher, Big Boss, kiosk and Champions numbers, and the logs.
-	Submenu "Test and Debug", "RSQMB_Test"
-	// tip: Puts every RSQ Boss setting back to its default.
-	RSQMBResetAll "Reset All", "Reset all RSQ Boss settings?"
-}
-
-OptionMenu "RSQMB_Test"
-{
-	Title "RSQ BOSS: TEST AND DEBUG"
 	StaticText "Boss Meter", 1
 	// tip: Multiplies everything that fills the Boss meter.
 	Slider "Meter Speed", "rsqmb_bf_speed", 0.25, 4, 0.25, 2
@@ -231,7 +232,7 @@ OptionMenu "RSQMB_Test"
 	Slider "Thrall Health", "rsqmb_thrall_hp", 0.5, 5, 0.1, 1
 	// tip: Thralls' health multiplier at Rank 100.
 	Slider "Top Thrall Health", "rsqmb_thrall_hp_top", 0.5, 8, 0.1, 1
-	// tip: A Boss steps up each life: a colour up, faster, fresh thralls.
+	// tip: A Boss steps up each life: a color up, faster, fresh thralls.
 	Option "Boss Steps Up", "rsqmb_boss_actup", "OnOff"
 	// tip: The share of speed a Boss gains each life.
 	Slider "Each Life Faster By", "rsqmb_boss_act_speed", 0, 1, 0.05, 2
@@ -239,9 +240,9 @@ OptionMenu "RSQMB_Test"
 	Slider "Fresh Thralls Each Life", "rsqmb_boss_act_thralls", 0, 6, 1, 0
 	StaticText " "
 	StaticText "Rank and Director", 1
-	// tip: "RANK nn" in its colour under the Boss meter; it flashes as Rank moves and reads MAX at the map's top.
+	// tip: "RANK nn" in its color under the Boss meter; it flashes as Rank moves and reads MAX at the map's top.
 	Option "Show Rank", "rsqmb_rank_hud", "OnOff"
-	// tip: How fast play moves Rank (1: about a colour for a perfect clear of a map).
+	// tip: How fast play moves Rank (1: about a color for a perfect clear of a map).
 	Slider "Rank Speed", "rsqmb_rank_speed", 0, 4, 0.25, 2, "rsqmb_rank_on"
 	// tip: The Rank itself (-1: starts from the Monster Tier).
 	Slider "Rank", "rsqmb_rank", -1, 100, 1, 0
@@ -295,12 +296,12 @@ OptionMenu "RSQMB_Test"
 	Slider "Big Boss Break", "rsqmb_break_mult_big", 1, 10, 0.5, 1
 	// tip: Health dropped for each weak point broken in a fight with no thralls.
 	Slider "Point Drop Health", "rsqmb_wp_drop_health", 0, 100, 5, 0
-	// tip: Armour dropped for each weak point broken in a fight with no thralls.
-	Slider "Point Drop Armour", "rsqmb_wp_drop_armor", 0, 100, 5, 0
+	// tip: Armor dropped for each weak point broken in a fight with no thralls.
+	Slider "Point Drop Armor", "rsqmb_wp_drop_armor", 0, 100, 5, 0
 	// tip: Health dropped for a full CRITICAL! in a fight with no thralls.
 	Slider "Break Drop Health", "rsqmb_break_drop_health", 0, 200, 5, 0
-	// tip: Armour dropped for a full CRITICAL! in a fight with no thralls.
-	Slider "Break Drop Armour", "rsqmb_break_drop_armor", 0, 200, 5, 0
+	// tip: Armor dropped for a full CRITICAL! in a fight with no thralls.
+	Slider "Break Drop Armor", "rsqmb_break_drop_armor", 0, 200, 5, 0
 	StaticText " "
 	StaticText "Boss Traits", 1
 	// tip: Seconds between a Summoner's casts.
@@ -371,11 +372,11 @@ OptionMenu "RSQMB_Test"
 	Slider "Boss Finisher Slow", "rsqmb_fin_slow_boss", 0, 5, 0.25, 2
 	// tip: Health a finisher gives (a Boss's twice).
 	Slider "Finisher Health", "rsqmb_fin_health", 0, 200, 5, 0
-	// tip: Armour a finisher gives (a Boss's twice).
-	Slider "Finisher Armour", "rsqmb_fin_armor", 0, 200, 5, 0
+	// tip: Armor a finisher gives (a Boss's twice).
+	Slider "Finisher Armor", "rsqmb_fin_armor", 0, 200, 5, 0
 	// tip: Score points a finisher gives (a Boss's twice).
 	Slider "Finisher Score", "rsqmb_fin_score", 0, 5000, 50, 0
-	// tip: A blade blow counts within this many metres past the target's edge.
+	// tip: A blade blow counts within this many meters past the target's edge.
 	Slider "Blade Reach", "rsqmb_fin_reach", 0.5, 10, 0.5, 1
 	// tip: A thrall staggers once when a blow takes it under this percent of its health (0: never).
 	Slider "Stagger Under", "rsqmb_thrall_stagger_hp", 0, 90, 5, 0
@@ -413,7 +414,7 @@ OptionMenu "RSQMB_Test"
 	Command "Empty Big Boss Bar", "netevent rsqmb_exfill 0"
 	StaticText " "
 	StaticText "Boss Kiosk", 1
-	// tip: Metres from the kiosk that it opens within.
+	// tip: Meters from the kiosk that it opens within.
 	Slider "Kiosk Range", "rsqmb_kiosk_range", 1.0, 6.0, 0.5, 1
 	// tip: Seconds you stand still before it opens.
 	Slider "Kiosk Wait", "rsqmb_kiosk_wait", 0.5, 5.0, 0.5, 1
@@ -453,11 +454,11 @@ OptionMenu "RSQMB_Test"
 	Option "Item Bundles", "champion_Bundles", "OnOff"
 	// tip: Champions' health bonuses as Doom's or as food items.
 	Option "Health Bonus Style", "champion_HealthFoods", "FoodsOption"
-	// tip: Champions are coloured by their kind.
-	Option "Champion Colours", "champion_Colours", "OnOff"
+	// tip: Champions are colored by their kind.
+	Option "Champion Colors", "champion_Colours", "OnOff"
 	// tip: Champions give off particles.
 	Option "Champion Particles", "champion_Particles", "OnOff"
-	// tip: A glowing ring in its colour under each boosted legendary Champion, and a burst when it uses its power.
+	// tip: A glowing ring in its color under each boosted legendary Champion, and a burst when it uses its power.
 	Option "Champion Aura", "rsqmb_champ_aura", "OnOff"
 	// tip: Champions' creep is drawn as flat sprites.
 	Option "Flat Creep Sprites", "champion_flatsprites", "OnOff"
@@ -467,11 +468,11 @@ OptionMenu "RSQMB_Test"
 	Slider "Icon Size", "champion_IconScale", 0.0, 1.0, 0.1
 	// tip: The Champion icon's opacity.
 	Slider "Icon Alpha", "champion_IconAlpha", 0.0, 1.0, 0.1
-	// tip: A new ice colour (experimental).
-	Option "New Ice Colour", "champion_IceColour", "OnOff"
+	// tip: A new ice color (experimental).
+	Option "New Ice Color", "champion_IceColour", "OnOff"
 	// tip: Friendly monsters can be Champions (experimental).
 	Option "Friendly Champions", "champion_friendlies", "OnOff"
-	// tip: Champions' projectiles glow in their colour (experimental).
+	// tip: Champions' projectiles glow in their color (experimental).
 	Option "Projectile Glow", "champion_MissileColours", "OnOff"
 	// tip: Champions' projectiles spawn creep (experimental).
 	Option "Projectile Creep", "champion_ProjectileCreep", "OnOff"
@@ -483,8 +484,8 @@ OptionMenu "RSQMB_Test"
 	Option "Boosted Legendaries", "champion_Booster", "OnOff", "champion_Legendoom"
 	// tip: Legendary monsters become Champions after transforming.
 	Option "Dormant Legendaries", "champion_Dormant", "OnOff", "champion_Legendoom"
-	// tip: Colourblind icons for Colourful Hell beside the Champion icons.
-	Option "Colourblind Icons", "champion_CHextra", "OnOff"
+	// tip: Colorblind icons for Colorful Hell beside the Champion icons.
+	Option "Colorblind Icons", "champion_CHextra", "OnOff"
 	StaticText " "
 	StaticText "Champion Weights", 1
 	// tip: Puts every Champion weight back to its default.
@@ -513,8 +514,8 @@ OptionMenu "RSQMB_Test"
 	ScaleSlider "Pink", "champion_weight_Pink", 0, 10, 1, "Never Spawn"
 	// tip: Black: deals double damage.
 	ScaleSlider "Black", "champion_weight_Black", 0, 10, 1, "Never Spawn"
-	// tip: Grey: dodges your attacks.
-	ScaleSlider "Grey", "champion_weight_Grey", 0, 10, 1, "Never Spawn"
+	// tip: Gray: dodges your attacks.
+	ScaleSlider "Gray", "champion_weight_Grey", 0, 10, 1, "Never Spawn"
 	// tip: White: leaves a trail of slowing creep.
 	ScaleSlider "White", "champion_weight_White", 0, 10, 1, "Never Spawn"
 	// tip: Bronze: slower, stronger and less hurt by pain.
@@ -583,7 +584,7 @@ OptionValue "colours"
     9, "Violet"
     10, "Pink"
     11, "Black"
-    12, "Grey"
+    12, "Gray"
     13, "White"
     14, "Bronze"
     15, "Silver"

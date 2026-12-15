@@ -30,10 +30,13 @@ Brutal Doom 22's own options menu is the model: short rows, On / Off, nothing to
   the front page goes there, grouped under short headers. Nothing is lost: every cvar that had a row keeps one.
 - The same rules for labels apply there (short, On / Off), but it may be long.
 
-## Tooltips (later)
+## Tooltips (live from 2026-12-15, one mod at a time)
 
-Above every row, keep or write ONE comment line `// tip: <what it does, one plain sentence>`. A later pass shows these in
-a tooltip window (Gun Bonsai's), so no explanation is lost when prose comes off the page.
+Above every row, keep or write ONE comment line `// tip: <what it does>`. A front page shows them in a panel left of
+its rows: `Class "<P>_TipMenu"` on the front page (tools/rsmenu/rsmenu_template.zs), and
+`python3 tools/rsmenu/menutool.py tips <Mod>` writes the mod's `language.rstips` from the comments (menutool `check`
+fails when it is stale). The owner approves each mod's text in his tooltip sheet first; Test and Debug gets no panel.
+The panel's accent and icon per mod: `LOOK` in tools/rsmenu/rstips.py. Done: RSQ Saber, ShieldSaw, Melee, Whip, Grenade, Flash and Flare, Grapple, Distance Grab, Laser Sight, Tactical Rig, SlowMo, Score, Boss, VisualRewards, Gun Cards, Wheel, Gun Bonsai VR, Monsters, Graveyard, Optimization (every row kept, owner 2026-12-15).
 
 ## What a menu pass does not do
 
