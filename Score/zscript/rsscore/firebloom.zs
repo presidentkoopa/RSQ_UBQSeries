@@ -1,10 +1,9 @@
-// THE REVIVAL FIRE'S FLAMETHROWER BURSTS (owner 2026-12-15 15:41: "spice up the grenades please and the revive fire", after
-// RSQ Grenade took Brutal Doom 22's flamethrower glow into its blasts). Brutal Doom 22's own flame -- the FLXB animation
-// drawn Add, growing as it goes, where overlapping flames add toward white -- thrown in three beats of the revival
-// (revive.zs): the blast (a white-hot burst at the feet and flames racing out along every arm of the shape), the second
-// wave (one flame down each arm), the finale (flames shooting up round the column). Soul fire burns them pale blue
-// (AddShaded). Only the hot frames (A-L): BD's flame ends in crimson smoke (owner 15:39, the grenade's "crimson plumes").
-// Brutal Doom 22 only (its art); without it the revival is as before. A look: no damage, nothing that thinks past ~12 tics.
+// THE REVIVAL FIRE'S FLAMETHROWER BURSTS (owner 2026-12-15 15:41: "spice up ... the revive fire"; 15:47: "i didn't say go
+// get sgt 4s art over MINE"). Brutal Doom 22's flamethrower TECHNIQUE -- flames drawn Add, growing as they go, adding toward
+// white-hot where they overlap -- on the revival fire's OWN PSX tongues (RVF1-RVF6, tools/revivefire; soul fire RVB1-RVB6),
+// thrown in three beats of the revival (revive.zs): the blast (a white-hot burst at the feet and flames racing out along
+// every arm of the shape), the second wave (one flame down each arm), the finale (flames shooting up round the column).
+// Works with or without Brutal Doom. A look: no damage, nothing that thinks past ~12 tics.
 class RS_ScoreFireBloom : Actor
 {
 	double grow;
@@ -23,12 +22,7 @@ class RS_ScoreFireBloom : Actor
 		Scale 0.2;
 	}
 
-	static bool On()
-	{
-		Name n = 'FlamethrowerProjectileNew';   // by name at run time: a literal would not compile without Brutal Doom
-		class<Actor> bd = n;
-		return bd != null;
-	}
+	static bool On() { return true; }   // our own art: always
 
 	static RS_ScoreFireBloom Flame(Vector3 p, Vector3 v, double s, double g, bool soul)
 	{
@@ -37,11 +31,12 @@ class RS_ScoreFireBloom : Actor
 		f.vel = v;
 		f.A_SetScale(s, s);
 		f.grow = g;
-		int skip = random[RS_ScoreBloom](0, 2);
-		f.life = 12 - skip;
-		for (int i = 0; i < skip && f.CurState; i++) f.SetState(f.CurState.NextState);
+		f.life = 12;
+		// one of the six tongue builds (thin, fat, short, medium, forked, tall), blue for soul fire, from a random frame
+		Name nm = String.Format("%s%d", soul ? "RVB" : "RVF", random[RS_ScoreBloom](1, 6));
+		f.sprite = GetSpriteIndex(nm);
+		f.frame = random[RS_ScoreBloom](0, 15);
 		if (random[RS_ScoreBloom](0, 1)) f.scale.x = -f.scale.x;
-		if (soul) { f.A_SetRenderStyle(0.9, STYLE_AddShaded); f.SetShade(0x60A0FF); }
 		return f;
 	}
 
@@ -56,7 +51,7 @@ class RS_ScoreFireBloom : Actor
 			for (int i = 0; i < 6; i++)
 			{
 				double a = i * 60.0 + frandom[RS_ScoreBloom](-15, 15);
-				Flame(feet + (cos(a) * 20, sin(a) * 20, 6), (cos(a) * 1.5, sin(a) * 1.5, frandom[RS_ScoreBloom](0.3, 1.0)), 0.3, 0.04, soul);
+				Flame(feet + (cos(a) * 20, sin(a) * 20, 6), (cos(a) * 1.5, sin(a) * 1.5, frandom[RS_ScoreBloom](0.3, 1.0)), 0.5, 0.05, soul);
 			}
 			// two flames racing out along each arm, low over the floor, curling the arms' way
 			for (int k = 0; k < arms; k++)
@@ -64,7 +59,7 @@ class RS_ScoreFireBloom : Actor
 				{
 					double a = base + k * 360.0 / arms + dir * (10 + 25 * j);
 					double sp = 7.0 + 3.0 * j + frandom[RS_ScoreBloom](0, 2);
-					Flame(feet + (cos(a) * 16, sin(a) * 16, 4), (cos(a) * sp, sin(a) * sp, frandom[RS_ScoreBloom](0.3, 1.5)), 0.14, 0.03, soul);
+					Flame(feet + (cos(a) * 16, sin(a) * 16, 4), (cos(a) * sp, sin(a) * sp, frandom[RS_ScoreBloom](0.3, 1.5)), 0.3, 0.05, soul);
 				}
 		}
 		else if (beat == 1)
@@ -73,7 +68,7 @@ class RS_ScoreFireBloom : Actor
 			{
 				double a = base + k * 360.0 / arms + dir * 40;
 				double sp = 8.0 + frandom[RS_ScoreBloom](0, 2);
-				Flame(feet + (cos(a) * 16, sin(a) * 16, 4), (cos(a) * sp, sin(a) * sp, 0.8), 0.12, 0.028, soul);
+				Flame(feet + (cos(a) * 16, sin(a) * 16, 4), (cos(a) * sp, sin(a) * sp, 0.8), 0.28, 0.045, soul);
 			}
 		}
 		else
@@ -84,7 +79,7 @@ class RS_ScoreFireBloom : Actor
 				double a = i * 45.0 + frandom[RS_ScoreBloom](-10, 10);
 				Vector3 p = feet + (cos(a) * 36, sin(a) * 36, 8);
 				Vector3 side = (-sin(a), cos(a), 0) * dir * 1.2;
-				Flame(p, side + (0, 0, frandom[RS_ScoreBloom](4.0, 6.0)), 0.16, 0.032, soul);
+				Flame(p, side + (0, 0, frandom[RS_ScoreBloom](4.0, 6.0)), 0.35, 0.05, soul);
 			}
 		}
 	}
@@ -101,13 +96,13 @@ class RS_ScoreFireBloom : Actor
 		life--;
 		if (life < 5) alpha = max(0.0, 0.9 * life / 5.0);
 		if (life <= 0) { Destroy(); return; }
-		if (tics != -1 && --tics <= 0) { if (!SetState(CurState.NextState)) return; }
+		frame = (frame + 1) % 16;   // the tongue's 16 frames, a frame a tic
 	}
 
 	States
 	{
 	Spawn:
-		FLXB ABCDEFGHIJKL 1 Bright;
+		RVF1 A -1 Bright;   // the sprite and frame are set in Flame and stepped in Tick
 		Stop;
 	}
 }
