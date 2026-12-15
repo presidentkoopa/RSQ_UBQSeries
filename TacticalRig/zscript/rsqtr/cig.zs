@@ -1738,7 +1738,7 @@ class RSQTR_CigPack : Inventory
 	int godLeft;                 // Smoker: tics of the untouchable spell left when the last level ended (0 none)
 	int perkLeft;                // the 80s moment (smoke80.zs): tics of its window left when the last level ended (0 none)
 	int perkFlagsCarried;        // ...and its parts
-	int soundLast;               // the last smoke's sound (smoke80.zs SmokeLit: 1 epic synth, 2 pad, 3 drop)
+	int soundLast;               // the last smoke's sound (smoke80.zs SmokeLit: 1 epic synth, 2 pad, 3 drop, 4 rise)
 	bool godWasCarried;          // ...and what bINVULNERABLE was before the spell
 
 	Default

@@ -31,7 +31,7 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
   Pixabay ("freesound_community", Pixabay Content License; chosen by the owner, 2026-11-01)
       The Zippo and cigarette sounds: "zippo-lighter-open-light-close" (rtzpopen, rtzplite,
       rtzpclos) and "cigarette-suck" (rtinhale, rtexhale), trimmed and converted to mono OGG.
-      The smoke's bass drop: "synth bass drop impact" (rtsmdrop; chosen by the owner, 2026-12-15),
+      The smoke's bass drop: "synth bass drop impact" (rtsmdrop, and rtsmrise: the same drop with a reversed swell in front; chosen by the owner, 2026-12-15),
       unedited, converted to OGG.
   Pixabay ("Dragon_Studio", Pixabay Content License; chosen by the owner, 2026-12-15)
       The smoke's synths: "epic synth sound" (rtsmepic) and "dramatic synth pad" (rtsmpad),

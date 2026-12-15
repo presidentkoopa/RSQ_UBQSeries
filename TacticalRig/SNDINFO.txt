@@ -24,3 +24,6 @@ rsqtr/exhale    rtexhale
 rsqtr/smokeepic  rtsmepic
 rsqtr/smokedrop  rtsmdrop
 rsqtr/smokepad   rtsmpad
+// the rise: the same bass drop with a reversed swell in front (edited for the owner 2026-12-15), started 0.8 s after
+// lighting so its dip is the spit and its hit lands as slow time starts
+rsqtr/smokerise  rtsmrise

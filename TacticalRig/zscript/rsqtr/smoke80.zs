@@ -151,13 +151,18 @@ extend class RSQTR_Cig
 	const SND_STING = 61;          // the synths' own channels on the smoker (stopped by channel on death)
 	const SND_PAD = 62;
 	const SND_DROP = 63;
+	const SND_RISE = 64;
+	// the rise (owner 2026-12-15 02:03: the edited drop, "build up then dip and then big hit ... inhale, spit out cig, go to
+	// action"): its swell is the inhale, its dip (0.86 s in) the spit, its hit (full at 1.2 s in) lands as slow time starts
+	const RISE_TICS = 28;          // 0.8 s after lighting: the hit at 2.0 s
 
 	int  perkUntil[MAXPLAYERS];    // the window's end (maptime), 0 none
 	int  perkFlags[MAXPLAYERS];    // the parts on in this window (PK_*)
 	Actor perkCig[MAXPLAYERS];     // the lit cigarette kept in the mouth for the window
 	bool perkCigDone[MAXPLAYERS];  // ...flicked already (a new cigarette came out): not drawn again
 	bool mayAsked[MAXPLAYERS];     // the beat (the pad or the drop, the mayhem) came for this smoke
-	int  sndPick[MAXPLAYERS];      // this smoke's sound: 1 epic synth, 2 pad, 3 drop, 0 none
+	int  sndPick[MAXPLAYERS];      // this smoke's sound: 1 epic synth, 2 pad, 3 drop, 4 rise, 0 none
+	bool riseDone[MAXPLAYERS];     // the rise has started for this smoke
 	int  litFlags[MAXPLAYERS];     // the parts read as it lit (the drop and the mayhem's timing)
 
 	// a boss to Big Hits: the BOSS flag, 1000 spawn health or more, or RSQ Miniboss's miniboss (by name)
@@ -186,21 +191,23 @@ extend class RSQTR_Cig
 	{
 		litFlags[n] = SmokeParts(pmo.player);
 		mayAsked[n] = false;
-		// the draw: 1 the epic synth, 2 the pad, 3 the drop; never the last smoke's (synced: every machine draws the same)
+		// the draw: 1 the epic synth, 2 the pad, 3 the drop, 4 the rise; never the last smoke's (synced: every machine draws the same)
+		riseDone[n] = false;
 		let tok = RSQTR_CigPack(pmo.FindInventory("RSQTR_CigPack"));
 		int last = tok ? tok.soundLast : 0;
-		int pick = random[RSQTRSmokeSnd](1, 2);
-		if (last >= 1 && last <= 3) { if (pick >= last) pick++; }
-		else pick = random[RSQTRSmokeSnd](1, 3);
+		int pick = random[RSQTRSmokeSnd](1, 3);
+		if (last >= 1 && last <= 4) { if (pick >= last) pick++; }
+		else pick = random[RSQTRSmokeSnd](1, 4);
 		if (tok) tok.soundLast = pick;
 		sndPick[n] = (litFlags[n] & PK_SND) ? pick : 0;
-		if (RSQTR_Rig.Flag("rsqtr_messages", pmo.player, false)) Console.Printf("T_CIG t%d smoke sound: %s (last %d)", level.maptime, sndPick[n] == 1 ? "epic synth now" : (sndPick[n] == 2 ? "pad at 1.25 s" : (sndPick[n] == 3 ? "drop at 1.25 s" : "off")), last);
+		if (RSQTR_Rig.Flag("rsqtr_messages", pmo.player, false)) Console.Printf("T_CIG t%d smoke sound: %s (last %d)", level.maptime, sndPick[n] == 1 ? "epic synth now" : (sndPick[n] == 2 ? "pad at 1.25 s" : (sndPick[n] == 3 ? "drop at 1.25 s" : (sndPick[n] == 4 ? "rise at 0.8 s" : "off"))), last);
 		if (sndPick[n] == 1) pmo.A_StartSound("rsqtr/smokeepic", SND_STING, CHANF_LOCAL, 0.85, ATTN_NONE);
 	}
 
 	// every tic of the smoke (Steps, PH_SMOKE): 1.25 s after lighting, the beat
 	void SmokeTick(PlayerPawn pmo, int n, int age)
 	{
+		if (age >= RISE_TICS && sndPick[n] == 4 && !riseDone[n]) Rise(pmo, n);
 		if (age >= MAYHEM_TICS && !mayAsked[n]) SmokeBeat(pmo, n, (smokeTics[n] - age) / double(TICRATE) + SmokeSecs(pmo.player));
 	}
 	// THE BEAT (1.25 s after lighting, or the slow time's start if the smoke ended sooner): the lights come down (the
@@ -210,7 +217,14 @@ extend class RSQTR_Cig
 		mayAsked[n] = true;
 		if (sndPick[n] == 2) pmo.A_StartSound("rsqtr/smokepad", SND_PAD, CHANF_LOCAL, 0.85, ATTN_NONE);
 		if (sndPick[n] == 3) pmo.A_StartSound("rsqtr/smokedrop", SND_DROP, CHANF_LOCAL, 0.9, ATTN_NONE);
+		if (sndPick[n] == 4 && !riseDone[n]) Rise(pmo, n);   // a smoke ended before 0.8 s
 		if (litFlags[n] & PK_MAYHEM) AskMayhem(pmo, n, secs);
+	}
+
+	void Rise(PlayerPawn pmo, int n)
+	{
+		riseDone[n] = true;
+		pmo.A_StartSound("rsqtr/smokerise", SND_RISE, CHANF_LOCAL, 0.9, ATTN_NONE);
 	}
 
 	// the mayhem, asked of RSQ Glow In The Dark by name (nothing without it)
@@ -306,7 +320,7 @@ extend class RSQTR_Cig
 		pmo.TakeInventory("RSQTR_SmokeAmmo", 999);
 		pmo.TakeInventory("RSQTR_SmokeTough", 999);
 		pmo.TakeInventory("RSQTR_SmokeHits", 999);
-		if (f & PK_SND) { if (!flick) { pmo.A_StopSound(SND_STING); pmo.A_StopSound(SND_PAD); pmo.A_StopSound(SND_DROP); } }
+		if (f & PK_SND) { if (!flick) { pmo.A_StopSound(SND_STING); pmo.A_StopSound(SND_PAD); pmo.A_StopSound(SND_DROP); pmo.A_StopSound(SND_RISE); } }
 		if (f & PK_LIT)
 		{
 			bool had = perkCig[n] != null;
