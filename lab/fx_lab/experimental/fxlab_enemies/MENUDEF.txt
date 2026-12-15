@@ -45,7 +45,6 @@ OptionMenu "RSQLT_Options"
 	// tip: With Glow In The Dark (experimental) loaded, a band of the room's floor glow lights each tier monster from the feet up.
 	Option "Room Glow", "rsqlt_roomglow", "OnOff"
 	// tip: Tints each monster by the number its shader reads. Red and white stripes: a bad read.
-	Option "Channel Debug", "rsqlt_x_debug", "OnOff"
 	StaticText " "
 	StaticText "Engine: Restart to Apply", 1
 	// tip: The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.

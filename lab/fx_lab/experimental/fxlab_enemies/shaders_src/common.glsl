@@ -117,6 +117,11 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 {
 	side = true;
 	halfStep = false;
+	// only a sprite standing up carries the bus (owner 2026-12-15, rainbow stripes): a flat sprite (a body on the
+	// floor) or anything tilted reads a different lean on every pixel, so it reads as code 0, the plain look
+	vec3 qn = cross(dPx, dPy);
+	float ql = length(qn);
+	if (ql < 1.0e-12 || abs(qn.y) > 0.17 * ql) return 0;
 	vec3 E = (ViewMatrix * vec4(pixelpos.xyz, 1.0)).xyz;
 	if (E.z > -1.0) return 0;
 	mat3 At = transpose(mat3(ViewMatrix));
@@ -163,9 +168,10 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 	side = tn * RS_BUS_SIGN >= 0.0;
 	float deg = degrees(atan(abs(tn)));
 	float k = deg / RS_BUS_STEP;
-	halfStep = abs(fract(k) - 0.5) < 0.25;
-	float n = halfStep ? floor(k) : floor(k + 0.5);
-	if (n < 0.5) return halfStep ? -1 : 0;
+	// no half steps any more: Channel Debug is gone (it rode the lean and a misread turned it on, 2026-12-15)
+	if (abs(fract(k) - 0.5) < 0.2) return 0;      // between two steps: not a clean read, the plain look
+	float n = floor(k + 0.5);
+	if (n < 0.5) return 0;
 	if (n > 15.5) return -1;                        // not one of ours (another mod's roll), or a bad read
 	return int(n);
 }
@@ -358,7 +364,7 @@ void SetupMaterial(inout Material material)
 	int rsN = RS_BusDecode(rsDu, rsDv, rsPx, rsPy, rsSide, rsHalf);
 	LT_Code = rsN > 0 ? rsN - 1 : rsN;           // owned: 0..14; not owned: 0; a bad read: -1
 	LT_Arc = rsN > 0 && rsSide;                 // a monster the bus does not own: no finish (the default)
-	LT_Dbg = rsN > 0 && rsHalf;
+	LT_Dbg = false;   // Channel Debug removed (2026-12-15)
 	LT_Unpack();
 	vec2 ts = LT_Size();
 	vec2 px = floor(vTexCoord.st * ts) + 0.5;   // texel centre; y grows downward (top of the frame is 0)

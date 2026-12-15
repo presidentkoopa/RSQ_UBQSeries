@@ -154,7 +154,7 @@ extend class RSQLT_Handler
 	void BusWrite(RSQLT_BusMon b, int code)
 	{
 		bool syn = rsqlt_x_arcade;
-		bool dbg = rsqlt_x_debug;
+		bool dbg = false;   // Channel Debug removed (2026-12-15): it rode the lean and a misread turned it on
 		b.code = code | (syn ? 0 : 16) | (dbg ? 32 : 0);
 		double mag = (1 + code + (dbg ? 0.5 : 0.0)) * BUS_STEP;
 		b.sRoll = syn ? mag * BUS_SIGN : -mag * BUS_SIGN;
@@ -302,7 +302,7 @@ extend class RSQLT_Handler
 		// someone else rolled it, or took +ROLLSPRITE away, since the bus wrote: theirs wins
 		if (mo.Roll != b.sRoll || !mo.bRollSprite) { Yield(b); return; }
 		int c = BusCode(b);
-		int key = c | (rsqlt_x_arcade ? 0 : 16) | (rsqlt_x_debug ? 32 : 0);
+		int key = c | (rsqlt_x_arcade ? 0 : 16) | 0;
 		if (key != b.code) BusWrite(b, c);
 	}
 
