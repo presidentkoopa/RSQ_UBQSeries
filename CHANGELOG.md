@@ -3,6 +3,58 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-15: the Tutorial, played through
+
+The Tutorial (the training hall, map `RSQCLASS` in RSQ Controls) was played start to finish in the headset and fixed
+room by room. Twenty rooms now. If you tried the series before today, this is the update to take: copy every RSQ pk3.
+
+**The Tutorial**
+
+- Offered on a new game: keep your own controls, RSQ Controls right-handed, or RSQ Controls left-handed. The boards and
+  How To Play read for the hand you picked.
+- Your kit is reset as you walk into each room, so one room's leftovers never break the next.
+- HOLSTERS comes before THE WHEEL. Its mirror shows the step you are on (holster, off-hand draw, recenter) and leaves
+  when you are done. The mirror shows what is in your hands, the ShieldSaw included.
+- New room: FLASHLIGHT AND FLARE, after GRENADES (was FIRE AND LIGHT, which only taught grenades). HOLSTERS no longer
+  asks for a grenade; GRENADES is the first place you touch one.
+- THE DOOR: the button unlocks the door, and no longer presses as you walk up to it.
+- REACH: the key stands on a pedestal and comes through the bars; your main hand stays.
+- GRAPPLE (was OFF THE FLOOR): kick, double jump to a second hook, then the wall and the ledge.
+- SHIELDSAW: a perfect block is a step.
+- DOWN: a chaingunner puts you down in about a second, and the target you shoot to get up is a plain monster.
+- MONSTER TIERS: waves clear again under Brutal Doom.
+- THE BOSS: the squad stands still inside the room and will not attack; the Boss has two lives, your damage and crit
+  are at their top, and a second board explains thralls and lives once the fight is called. Walking after a thrall
+  no longer resets the room.
+- SMOKE BREAK: the board says what a smoke gives you over plain slow motion.
+- The rooms are darker, so each glows in its teacher's color with RSQ Glow In The Dark loaded.
+- A room whose mod is not loaded opens by itself and says NOT LOADED.
+
+**Fixes you get outside the Tutorial**
+
+- RSQ Tactical Rig: holstering works under Brutal Doom (the main hand let go of what it had just holstered). The
+  grenade spot's grab zone is as big as the ammo pouch's. The cigarette is spat as slow time begins.
+- RSQ Controls: you can jump with natural crouch on at any head height.
+- RSQ SlowMo: the Crisis Dive works with your head low.
+- RSQ Grapple: a kick-off and a chain's double jump slow with the world.
+- RSQ Distance Grab: an empty main hand reaches under the Tactical Rig.
+- RSQ Melee: a carried barrel's landing ring goes where you look. A palm on a known button or switch picture
+  (Doom's, OTEX's, EDAY VANILLA's lift panels and switches) presses it, or the nearest thing it works: Button
+  Pictures Press.
+- RSQ Miniboss: SHIELDED is a timed shell (closed 3 s every 12 s, nothing to break). Two thralls come back each life,
+  as boosted legendary Champions. New: Boss Thrall Health (Double or Normal), a safe zone around the kiosk, and the
+  kiosk leaves after one purchase.
+- Gun Bonsai VR: no crash when a weapon is taken out of your hand.
+- RSQ Glow In The Dark: the cigarette's black plunge and deep red are back, and a Boss landing dims the map without
+  going black.
+
+**Also today, in their own READMEs:** FX Lab Guns and Hits, Glow In The Dark's Neon look and tooltips, the monster tier
+packs (FX Lab Enemies is now inside them: delete `RSQ_FXLab_Enemies.pk3`), Grenade's Quick Grenade row, the tooltip
+panel on every front page.
+
+Tested on the Linux rig with Brutal Doom 22 and BD22 VR Reloaded loaded. Not yet felt in a headset: the timed shell,
+the kiosk changes, Button Pictures Press, the smoke's red in this Glow build.
+
 ## 2026-12-14: the Tutorial
 
 The Training Room is now the **Tutorial**, reworked from the owner's first play. Code only so far, not yet run.
