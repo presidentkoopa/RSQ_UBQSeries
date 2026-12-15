@@ -516,6 +516,7 @@ class RSQCT_Classes : EventHandler
 	{
 		if (open[k]) return;
 		open[k] = true;
+		if (k == R_DOOR) DoorUnlock();
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR + k, 32);          // Door_Open: stays open
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR2 + k, 32);
 		level.ExecuteSpecial(37, null, null, false, TAG_DOOR2 + k, 16, 0, 0);   // Floor_MoveToValue: FIRE AND LIGHT's piece of the wall sinks
@@ -636,6 +637,7 @@ class RSQCT_Classes : EventHandler
 			}
 			if ((stepsDone[R_TWO] & 7) == 7) OpenRoom(R_TWO);
 		}
+		else if (cur == R_DOOR) DoorLock();
 		else if (cur == R_WHEEL) WheelTick(mo);
 		else if (cur == R_FIT) { FitExtra(mo); FitTick(mo); }
 		else if (cur == R_HOLD) LockTick(mo);
@@ -1210,8 +1212,67 @@ class RSQCT_Classes : EventHandler
 		if (!active || !e.ActivatedLine || e.ActivatedLine.special != 112 || e.ActivatedLine.args[1] != 254) return;
 		PressButton();
 	}
+	// THE BUTTON UNLOCKS THE DOOR (owner 2026-12-15 06:33: "why does the button in the first room do nothing, and why does
+	// it trigger when i walk close to it"; 07:07 "fix the button"). Until then the door lifted whether the button was
+	// pressed or not. Now the door's lines lose their special (Door_Raise 12) until the press gives it back, with the
+	// switch's sound; RSQ Melee's hand lift and Use both go by that special, so neither moves the door before.
+	Array<int> doorLocked;
+	bool doorLockTried;
+	void DoorLock()
+	{
+		if (doorLockTried) return;
+		doorLockTried = true;
+		if ((stepsDone[R_DOOR] & 1) || open[R_DOOR]) return;
+		let st = level.CreateSectorTagIterator(TAG_DOOR + R_DOOR);
+		int si;
+		while ((si = st.Next()) >= 0)
+		{
+			Sector sec = level.sectors[si];
+			for (int i = 0; i < sec.lines.Size(); i++)
+			{
+				Line l = sec.lines[i];
+				if (l.special != 12) continue;
+				l.special = 0;
+				doorLocked.Push(l.Index());
+			}
+		}
+		Log(String.Format("the door: %d lines locked until the button is pressed", doorLocked.Size()));
+	}
+	void DoorUnlock()
+	{
+		for (int i = 0; i < doorLocked.Size(); i++) level.lines[doorLocked[i]].special = 12;
+		doorLocked.Clear();
+	}
+	// A BLOW ON THE BUTTON IS A HAND AT THE BUTTON. The lock that hears blows stands 44 units into the room, and a hand
+	// carried through it at walking speed counted as a punch: the button "pressed" as you walked up. Now a blow of your
+	// own hands counts only with a hand within BTN_REACH of the wall the button is in; a shot or a thrown thing counts
+	// as before.
+	const BTN_REACH = 20.0;
+	bool AtButton(Actor lock, Actor inflictor, Actor source)
+	{
+		let mo = PlayerPawn(source);
+		if (!mo || !lock) return false;
+		if (inflictor && inflictor != source && !(inflictor is "Weapon")) return true;
+		if (!mo.OverrideAttackPosDir) return true;   // flat play: no hands to place
+		double wallY = lock.pos.y + 16;
+		double reach = BTN_REACH;
+		let w = mo.player.ReadyWeapon;
+		if (w) { String wn = w.GetClassName(); wn = wn.MakeLower(); if (wn.IndexOf("saber") >= 0) reach = 64; }
+		for (int h = 0; h < 2; h++)
+		{
+			Vector3 hp = h == 0 ? mo.AttackPos : mo.OffhandPos;
+			if (wallY - hp.y <= reach && abs(hp.x - lock.pos.x) <= 40) return true;
+		}
+		return false;
+	}
 	void PressButton()
 	{
+		if (doorLocked.Size() > 0)
+		{
+			DoorUnlock();
+			let pm = Player();
+			if (pm) pm.A_StartSound("switches/normbutn", CHAN_AUTO);
+		}
 		let it = level.CreateLineIdIterator(950);
 		int i;
 		let green = TexMan.CheckForTexture("OSWTCHB0", TexMan.Type_Any);
@@ -1806,10 +1867,10 @@ class RSQCT_Classes : EventHandler
 	}
 
 	// what a lock was hit by: true opens it
-	bool LockHit(int room, int slot, Actor inflictor, Actor source, Name mod)
+	bool LockHit(int room, int slot, Actor inflictor, Actor source, Name mod, Actor lock = null)
 	{
 		// THE DOOR's button: any blow of yours on it presses it (owner 14:16: a saber swing was not seen; it uses no line)
-		if (room == R_DOOR) { if (source && source.player) PressButton(); return false; }
+		if (room == R_DOOR) { if (source && source.player && AtButton(lock, inflictor, source)) PressButton(); return false; }
 		if (open[room] || cur != room) return false;
 		let pl = PlayerPawn(source);
 		let t = teacher[room];
@@ -1933,7 +1994,7 @@ class RSQCT_Lock : Actor
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
 		let h = RSQCT_Classes(EventHandler.Find("RSQCT_Classes"));
-		if (h && h.active) h.LockHit(room, slot, inflictor, source, mod);
+		if (h && h.active) h.LockHit(room, slot, inflictor, source, mod, self);
 		return 0;
 	}
 }

@@ -127,7 +127,10 @@ class RSQML_BarrelAim : StaticEventHandler
 				carrying = true;
 				// 2026-12-12 code read (combined rig round 4, B2): in VR, no ring until the hand's own aim has come -- the
 				// eyes' ray stood in for it on the catch tic and ringed the dummy the hand was not pointing at (HandRay)
-				if (!HandRay(pmo, h) && RSQML_ClubVR.InVR(pmo)) { Hide(s); continue; }
+				// THE RING GOES WHERE YOU LOOK, CARRIED OR NOT (owner 2026-12-15 06:26: "when i pick up the barrel with offhand
+				// i control it with offhand? i can't aim it like this"; 07:07: "it should always go where im looking"). Until
+				// then a carried barrel's ring followed the carrying hand's ray (HandRay); now the eyes', as a floor barrel's.
+				GazeRay(pmo);
 				Solve(s, pmo, rayFrom, rayDir);
 				Show(s, pmo);
 			}
@@ -233,6 +236,11 @@ class RSQML_BarrelAim : StaticEventHandler
 	}
 
 	// the press arrives (play): Distance Grab lets go, the barrel flies to the ring
+	void GazeRay(PlayerPawn pmo)
+	{
+		rayFrom = RSQML_Hands.EyePos(pmo);
+		rayDir = GazeDir(pmo);
+	}
 	void TriggerThrow(int pn, int h)
 	{
 		if (!playeringame[pn] || !PointOn()) return;
@@ -245,10 +253,10 @@ class RSQML_BarrelAim : StaticEventHandler
 		// The ring's monster is picked every PICK_EVERY tics, so a ring with none is picked again now on the same ray (a
 		// monster that came into the cone since); and the target is read BEFORE Distance Grab lets go -- the hand-off
 		// may end this hand's carry, and nothing it sets off may leave the launch a stale point.
-		if (!live[s]) { HandRay(pmo, h); Solve(s, pmo, rayFrom, rayDir); }
+		if (!live[s]) { GazeRay(pmo); Solve(s, pmo, rayFrom, rayDir); }
 		else if (!tMon[s] || tMon[s].health <= 0)
 		{
-			HandRay(pmo, h);
+			GazeRay(pmo);
 			pickTic[s] = level.maptime - PICK_EVERY;
 			Solve(s, pmo, rayFrom, rayDir);
 		}
