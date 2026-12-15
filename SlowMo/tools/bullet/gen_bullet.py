@@ -6,6 +6,7 @@ closed lathe along +X (the nose at +X, the way the actor flies). Drawn additive 
 brightness is the look: a white-hot nose and body, the tail fading from orange to nothing. Head on: a bright round bullet with
 a glow round it; from the side: a bullet and its streak. Units are map units (MODELDEF Scale 1).
     python3 tools/bullet/gen_bullet.py   ->  models/rsqsm/bullet.obj, models/rsqsm/bullet.png
+RSQ Melee (models/rsqml) and BD22 VR Reloaded's True Bullets (src/models/rsb) carry copies of the same two files.
 """
 import math, os
 from PIL import Image
@@ -39,16 +40,16 @@ def mesh():
 
 def skin():
     W, H = 64, 8
-    im = Image.new('RGB', (W, H))
+    im = Image.new('RGBA', (W, H))   # alpha fades the tail too, for mods that draw it Normal (BD22 VR's True Bullets)
     for x in range(W):
         u = x / (W - 1)
         if u < 0.32:            # the bullet: white-hot nose easing to a hot yellow body
             t = u / 0.32
-            c = (255, int(255 - 40 * t), int(235 - 150 * t))
-        else:                   # the tracer: orange to red to nothing (additive: black is invisible)
+            c = (255, int(255 - 40 * t), int(235 - 150 * t), 255)
+        else:                   # the tracer: orange to red to nothing (additive: black is invisible; alpha for Normal)
             t = (u - 0.32) / 0.68
             k = (1 - t) ** 1.6
-            c = (int(255 * k), int((150 - 110 * t) * k), int(40 * k * (1 - t)))
+            c = (int(255 * k), int((150 - 110 * t) * k), int(40 * k * (1 - t)), int(255 * k))
         for y in range(H):
             im.putpixel((x, y), c)
     im.save(os.path.join(OUT, 'bullet.png'))

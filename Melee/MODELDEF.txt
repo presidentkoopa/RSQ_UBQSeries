@@ -83,14 +83,15 @@ Model RSQ_GloveOff
 	FrameIndex TNT1 A 0 0
 }
 
-// The round sent back by the Hadouken or the swat (gloves.zs RSQML_Round): RS_Ballistics' tracer mesh (80 x 7 units
-// along X), scaled to a 14-unit streak, as RSQ SlowMo draws its round.
+// The round sent back by the Hadouken or the swat (gloves.zs RSQML_Round): RSQ SlowMo's bullet model (a solid round with a
+// tracer tail, nose along +X; SlowMo/tools/bullet/gen_bullet.py), as SlowMo draws its round (owner 2026-12-15 15:10: the
+// crossed-plane tracer that read as a + is gone).
 Model RSQML_Round
 {
 	Path "models/rsqml"
-	Model 0 "btracer.obj"
-	Skin 0 "btracer.png"
-	Scale 0.18 0.18 0.18
+	Model 0 "bullet.obj"
+	Skin 0 "bullet.png"
+	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	FrameIndex RMLR A 0 0
 }
