@@ -125,7 +125,7 @@ class RSQML_HandLook play
 	// the frame for this hand now
 	static int Look(PlayerPawn pmo, int h)
 	{
-		if (Gloved() || RSQML_Guard.PoseGloved(pmo.PlayerNumber())) return LK_GLOVE;   // the setting, or fists up in the guard pose
+		if (Gloved()) return LK_GLOVE;
 		return UseFbx(pmo.player) ? LK_FBX_FIST : LK_ERMAC_FIST;
 	}
 

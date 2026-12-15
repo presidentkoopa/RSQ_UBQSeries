@@ -561,8 +561,9 @@ class RSQCT_Classes : EventHandler
 			{
 				let sp = Spot(100 * k + (n == 0 ? 2 : 5));
 				if (!sp) continue;
-				let l = RSQCT_Lock(Actor.Spawn("RSQCT_Lock", sp.pos));
-				if (l) { l.room = k; l.slot = n; Log(String.Format("lock %d.%d at %.0f %.0f %.0f", k, n, l.pos.x, l.pos.y, l.pos.z)); }
+				// THE DOOR's button has its own small target, flat against the wall (RSQCT_ButtonLock below)
+				let l = RSQCT_Lock(k == R_DOOR ? Actor.Spawn("RSQCT_ButtonLock", sp.pos + (0, 4, 0)) : Actor.Spawn("RSQCT_Lock", sp.pos));
+				if (l) { l.ClearCounters(); l.room = k; l.slot = n; Log(String.Format("lock %d.%d at %.0f %.0f %.0f", k, n, l.pos.x, l.pos.y, l.pos.z)); }
 			}
 			dark[k] = !Loaded(k);
 			if (dark[k]) { OpenRoom(k, true); if (teacher[k]) teacher[k].A_SetRenderStyle(0.4, STYLE_Translucent); }
@@ -866,7 +867,7 @@ class RSQCT_Classes : EventHandler
 		if (k == R_LIGHT) { FlareKit(mo); torchHad = false; }
 		if (k == R_GUNS)
 		{
-			GunKit(mo); GunsStart(mo); twoFor = 0;
+			GunKit(mo); GunsHand(mo); GunsStart(mo); twoFor = 0;
 			let gm = Svc("RSQML_Service");
 			if (!gm) Step(R_GUNS, 3);
 			// the pistol whip is RSQ Melee's only while it does BD22 VR Reloaded's ("owns" "club"): not asked without
@@ -1171,11 +1172,21 @@ class RSQCT_Classes : EventHandler
 	void FitShoulder(PlayerPawn mo)
 	{
 		let rig = Svc("RSQTR_RigService");
+		// THE SHOTGUN COMES UP (owner 2026-12-15 16:15: "change the holster weapon to a shotgun"; 11:44: the pistol drew
+		// giant on the mirror's shoulder): the kit's shotgun (GunKit's own pick, by name), else any slot 3 gun you hold,
+		// else the pistol as before
 		Weapon g = null;
-		for (int i = 0; i < mo.player.weapons.SlotSize(2) && !g; i++)
+		for (int pass = 0; pass < 3 && !g; pass++)
 		{
-			let wc = mo.player.weapons.GetWeapon(2, i);
-			if (wc) g = Weapon(mo.FindInventory(wc));
+			int slot = pass < 2 ? 3 : 2;
+			for (int i = 0; i < mo.player.weapons.SlotSize(slot) && !g; i++)
+			{
+				let wc = mo.player.weapons.GetWeapon(slot, i);
+				if (!wc) continue;
+				String wn = String.Format("%s", wc.GetClassName()).MakeLower();
+				if (pass == 0 && !((wn.IndexOf("shotgun") >= 0 || wn.IndexOf("shot_gun") >= 0) && wn.IndexOf("super") < 0 && wn.IndexOf("double") < 0 && wn.IndexOf("assault") < 0 && wn.IndexOf("ssg") < 0)) continue;
+				g = Weapon(mo.FindInventory(wc));
+			}
 		}
 		if (g && mo.player.ReadyWeapon != g) mo.player.PendingWeapon = g;
 		if (rig) rig.GetInt("ghost.home", "", -1, 0, mo);
@@ -1303,6 +1314,25 @@ class RSQCT_Classes : EventHandler
 		if (w.Ammo2.MaxAmount <= w.Ammo1.MaxAmount) return w.Ammo2, w.Ammo1;
 		return w.Ammo1, w.Ammo2;
 	}
+	// THE PISTOL IS IN YOUR HAND AS YOU COME IN (owner 2026-12-15 16:16: "you disarm me when i go to the shoot the lock
+	// room and i have to go get a gun from the wheel but im told i have 4 shots and i dont"): the kit reset left you on
+	// fists with the guns only in the inventory. The kit's pistol comes up in the main hand (slot 2, by name, else its
+	// first gun you hold), and the gun in hand is SET to 4 rounds, not capped at 4 (DryGun: a gun given with an empty
+	// magazine stayed empty under a board that says it has 4)
+	void GunsHand(PlayerPawn mo)
+	{
+		Weapon g = null;
+		for (int pass = 0; pass < 2 && !g; pass++)
+			for (int i = 0; i < mo.player.weapons.SlotSize(2) && !g; i++)
+			{
+				let wc = mo.player.weapons.GetWeapon(2, i);
+				if (!wc) continue;
+				if (pass == 0 && String.Format("%s", wc.GetClassName()).MakeLower().IndexOf("pistol") < 0) continue;
+				g = Weapon(mo.FindInventory(wc));
+			}
+		if (g && mo.player.ReadyWeapon != g) mo.player.PendingWeapon = g;
+		Log(String.Format("guns: %s comes up in the main hand", g ? Cls(g) : "no slot 2 gun to bring up"));
+	}
 	void GunsStart(PlayerPawn mo)
 	{
 		gunHits = 0; reloads = 0; lastMag = -1; driedGun = null;
@@ -1323,7 +1353,8 @@ class RSQCT_Classes : EventHandler
 		[mag, res] = MagRes(w);
 		if (!mag || !res) return;
 		driedGun = w.GetClass();
-		mag.Amount = min(mag.Amount, DRY_ROUNDS); res.Amount = max(res.Amount, res.MaxAmount / 2);
+		mag.Amount = min(DRY_ROUNDS, max(mag.MaxAmount, DRY_ROUNDS)); res.Amount = max(res.Amount, res.MaxAmount / 2);
+		Log(String.Format("guns: %s left with %d rounds, %d in reserve", Cls(w), mag.Amount, res.Amount));
 	}
 	void GunsTick(PlayerPawn mo)
 	{
@@ -1371,7 +1402,7 @@ class RSQCT_Classes : EventHandler
 		// any swing of a hand, so walking up with your arms moving pressed it. In VR the press counts only with a hand
 		// within BTN_REACH of the button's wall (as a blow on it already had to be, AtButton)
 		let pm = PlayerPawn(e.Thing);
-		if (pm && pm.player && !AtButton(Spot(100 * R_DOOR + 2), null, pm)) { Log("the door's button: used from too far, not pressed"); return; }
+		if (pm && pm.player && !AtButton(ButtonLock(), null, pm, BTN_TOUCH)) { Log("the door's button: used from too far, not pressed"); return; }
 		PressButton();
 	}
 	// SMOKE BREAK'S KEY (owner 2026-12-15 15:34 and 15:35: "the cig room should have a key in it and teach us to use the
@@ -1434,15 +1465,22 @@ class RSQCT_Classes : EventHandler
 	// carried through it at walking speed counted as a punch: the button "pressed" as you walked up. Now a blow of your
 	// own hands counts only with a hand within BTN_REACH of the wall the button is in; a shot or a thrown thing counts
 	// as before.
-	const BTN_REACH = 20.0;
-	bool AtButton(Actor lock, Actor inflictor, Actor source)
+	// PUNCHABLE AGAIN (owner 2026-12-15 16:13: "make it punchable"). Since 06:59 a blow counted only with the hand within
+	// 20 units of the wall, but the target that hears blows was 56 wide and stood 16 out: a fist met it 51 units from the
+	// wall, so no real punch ever passed (only RSQ Melee's use from the body did, the one that pressed it from a walk,
+	// and 15:34 shut that out too). Now the button's target is 24 wide, flat on the wall over the button
+	// (RSQCT_ButtonLock), so a fist that meets it is a fist at the button, and the hand may be BTN_REACH (40) from the
+	// wall when it lands. A use of the switch's line (a palm, Melee Opens Switches) wants a hand within BTN_TOUCH (12).
+	const BTN_REACH = 40.0;
+	const BTN_TOUCH = 12.0;
+	bool AtButton(Actor lock, Actor inflictor, Actor source, double reach0 = BTN_REACH)
 	{
 		let mo = PlayerPawn(source);
 		if (!mo || !lock) return false;
 		if (inflictor && inflictor != source && !(inflictor is "Weapon")) return true;
 		if (!mo.OverrideAttackPosDir) return true;   // flat play: no hands to place
-		double wallY = lock.pos.y + 16;
-		double reach = BTN_REACH;
+		double wallY = lock.pos.y + lock.radius;   // the target stands against the wall
+		double reach = reach0;
 		let w = mo.player.ReadyWeapon;
 		if (w) { String wn = w.GetClassName(); wn = wn.MakeLower(); if (wn.IndexOf("saber") >= 0) reach = 64; }
 		for (int h = 0; h < 2; h++)
@@ -1451,6 +1489,11 @@ class RSQCT_Classes : EventHandler
 			if (wallY - hp.y <= reach && abs(hp.x - lock.pos.x) <= 40) return true;
 		}
 		return false;
+	}
+	Actor ButtonLock()
+	{
+		let it = ThinkerIterator.Create("RSQCT_ButtonLock");
+		return Actor(it.Next());
 	}
 	void PressButton()
 	{
@@ -2412,6 +2455,15 @@ class RSQCT_Classes : EventHandler
 
 // A LOCK's hitbox: it stands unseen in front of the lock's plate on the wall (the map's texture is what you see) and
 // takes no harm; whatever hits it is shown to the room, which opens the lock or does not.
+// THE DOOR's button: a target 24 wide and 40 high, flat against the wall over the button.
+// +ISMONSTER: RSQ Melee's punch lands only on a monster (core.zs IsFoe), so until 2026-12-15 16:20 no punch ever touched
+// the button's target; a "punch" pressed it only through Melee Opens Switches, the use from 64 units out. It counts for
+// nothing (ClearCounters at spawn) and nothing targets it.
+class RSQCT_ButtonLock : RSQCT_Lock
+{
+	Default { Radius 12; Height 40; +ISMONSTER -COUNTKILL }
+}
+
 class RSQCT_Lock : Actor
 {
 	int room, slot;

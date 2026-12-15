@@ -17,7 +17,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   when you are done. The mirror shows what is in your hands, the ShieldSaw included.
 - New room: FLASHLIGHT AND FLARE, after GRENADES (was FIRE AND LIGHT, which only taught grenades). HOLSTERS no longer
   asks for a grenade; GRENADES is the first place you touch one.
-- THE DOOR: the button unlocks the door, and no longer presses as you walk up to it.
+- THE DOOR: the button unlocks the door, takes a real punch, and no longer presses as you walk up to it.
+- HOLSTERS hands you the shotgun. GUNS puts the pistol in your hand with 4 rounds in it as you walk in.
 - REACH: the key stands on a pedestal and comes through the bars; your main hand stays.
 - GRAPPLE (was OFF THE FLOOR): kick, double jump to a second hook, a Ground Pound from high (in the air, both fists
   swung down hard: you dive and it lands double), then the wall and the ledge.
@@ -42,8 +43,7 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - RSQ Grapple: a kick-off and a chain's double jump slow with the world. The air spike is off: the same swing is RSQ Melee's Ground
   Pound from high.
 - RSQ Distance Grab: an empty main hand reaches under the Tactical Rig.
-- RSQ Melee: fists held up at your face put the boxing gloves on and the Guard works, with no setting to turn on;
-  lower them and your own hands come back. A Ground Pound swung from 1.5 m or more above the floor is a dive that lands at twice the reach, damage
+- RSQ Melee: a Ground Pound swung from 1.5 m or more above the floor is a dive that lands at twice the reach, damage
   and effects. A carried barrel's landing ring goes where you look. A palm on a known button or switch picture
   (Doom's, OTEX's, EDAY VANILLA's lift panels and switches) presses it, or the nearest thing it works: Button
   Pictures Press.
