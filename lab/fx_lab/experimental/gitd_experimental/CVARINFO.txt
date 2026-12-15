@@ -80,7 +80,7 @@ user int rsqgd_debug = 0;                // 1: a line per map; 2: + a line per s
 
 // ---- VARIETY (EXPERIMENTAL, branch gitd-variety, owner 2026-12-07; zscript/rsqgd/variety.zs). Scope nosave (owner
 // 2026-12-07: settings must survive loads). Decoration only: nothing here shows gameplay. ----
-nosave int rsqgd_variety = 0;            // 0 Off (the profile decides colours and pulses: owner 2026-12-15 09:59, "all of our profiles are pointless now"), 1 Experimental (the set in
+nosave int rsqgd_variety = 1;            // 0 Off (the profile decides colours and pulses: owner 2026-12-15 09:59, "all of our profiles are pointless now"), 1 Experimental (the set in
                                          //   variety.zs VarietySettings), 2 My Settings (the five rows below)
 nosave int rsqgd_roomcol = 0;            // Room Colours: 0 Random (as before), 1 By Texture, 2 Mixed (texture hue, profile's mood)
 nosave int rsqgd_harmony = 0;            // Colour Harmony: 0 Off, 1 Analogous, 2 Complementary, 3 Triad, 4 Split, 5 Mono, 6 Random
