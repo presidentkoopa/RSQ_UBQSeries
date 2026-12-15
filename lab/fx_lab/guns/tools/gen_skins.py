@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GUNS = os.path.normpath(os.path.join(HERE, '..'))
-BDVR = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/rsq_brutaldoom_reloaded/pk3/1.2_BD22_VR-Reloaded_3.0.5.4.pk3'
+BDVR = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/rsq_brutaldoom_reloaded/pk3/1.2_BD22_VR-Reloaded_3.0.6.1.pk3'
 OUTM = os.path.join(GUNS, 'models', 'rsqfxg')
 
 # LegenDoom's gun families as BD22 VR Reloaded's rsld lists them (src/zscript/rsld/data.zs RSLD_Data.Family)
