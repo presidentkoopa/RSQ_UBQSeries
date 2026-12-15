@@ -408,15 +408,122 @@ class RSQML_Door : StaticEventHandler
 		return best;
 	}
 
+	// ---- BUTTON PICTURES (owner 2026-12-15 10:55: "there are textures in here for buttons and switches i want our RSQ to
+	// know about so we can press them too, same for OTEX"; 11:03: "just get the rsq to recognize the textures"). Until
+	// now a palm flipped a line only by its special, and only one that takes Use. Now RSQ Melee also KNOWS the textures
+	// that are buttons and switches, by name (the lump RSQMLBTN: Doom's SW1 / SW2, OTEX's OSWTCH, EDAY VANILLA's lift
+	// panels CALL / UP / DOWN and the rest of its switch definitions; any pk3 may add a lump of that name), and a palm
+	// laid on a wall that wears one presses it:
+	//   its line has a special that takes Push or Impact (a shoot switch, a push panel): worked that way;
+	//   its line has no special at all (the picture of a button beside a lift or a door): the nearest line within
+	//   BTN_NEAR units that does take a press is worked in its place.
+	// Button Pictures Press (rsqml_button_tex, on). A line that takes Use is flipped as before, whatever it wears.
+	const BTN_NEAR = 96.0;
+	Map<Name, int> btnExact;
+	Array<String> btnPre;
+	bool btnLoaded;
+	void LoadButtons()
+	{
+		if (btnLoaded) return;
+		btnLoaded = true;
+		int lmp = -1;
+		while ((lmp = Wads.FindLump("RSQMLBTN", lmp + 1, Wads.AnyNamespace)) >= 0)
+		{
+			Array<String> ls;
+			Wads.ReadLump(lmp).Split(ls, "\n");
+			for (int i = 0; i < ls.Size(); i++)
+			{
+				String s = ls[i];
+				s.StripRight();
+				s.StripLeft();
+				if (s.Length() == 0 || s.Left(2) == "//") continue;
+				s = s.MakeUpper();
+				if (s.Mid(s.Length() - 1, 1) == "*") btnPre.Push(s.Left(s.Length() - 1));
+				else btnExact.Insert(s, 1);
+			}
+		}
+	}
+	bool ButtonName(TextureID t)
+	{
+		if (!t.IsValid()) return false;
+		String n = TexMan.GetName(t);
+		if (n.Length() == 0) return false;
+		n = n.MakeUpper();
+		if (btnExact.CheckKey(n)) return true;
+		for (int i = 0; i < btnPre.Size(); i++) if (n.Left(btnPre[i].Length()) == btnPre[i]) return true;
+		return false;
+	}
+	bool ButtonTex(Line l)
+	{
+		if (!l || !l.sidedef[0]) return false;
+		LoadButtons();
+		let sd = l.sidedef[0];
+		return ButtonName(sd.GetTexture(Side.mid)) || ButtonName(sd.GetTexture(Side.top)) || ButtonName(sd.GetTexture(Side.bottom));
+	}
+	// the wall wearing a button picture this palm lies on (its front face), and the line to work for it (null: none near)
+	Line, Line FindButton(Vector3 hand)
+	{
+		let it = BlockLinesIterator.CreateFromPos(hand, 8, TOUCH * 2);
+		Line best = null;
+		double bestD = TOUCH;
+		Vector2 bestAt = (0, 0);
+		while (it.Next())
+		{
+			Line l = it.CurLine;
+			if (!l || !l.frontsector || Level.PointOnLineSide(hand.xy, l) != 0) continue;
+			if (IsDoorSpecial(l.special) && l.args[0] == 0 && l.backsector) continue;   // the door lift's
+			Vector2 a = l.v1.p, d = l.delta;
+			double len2 = d dot d;
+			if (len2 < 1) continue;
+			double t = clamp(((hand.xy - a) dot d) / len2, 0.0, 1.0);
+			Vector2 at = a + d * t;
+			double dist = (hand.xy - at).Length();
+			if (dist >= bestD) continue;
+			if (hand.z < l.frontsector.floorplane.ZatPoint(at) || hand.z > l.frontsector.ceilingplane.ZatPoint(at)) continue;
+			if (!ButtonTex(l)) continue;
+			bestD = dist; best = l; bestAt = at;
+		}
+		if (!best) return null, null;
+		if (RSQML.LineUseType(best)) return best, best;
+		// the picture's own line does nothing: the nearest line that takes a press
+		let it2 = BlockLinesIterator.CreateFromPos((bestAt, hand.z), 8, BTN_NEAR);
+		Line act = null;
+		double actD = BTN_NEAR;
+		while (it2.Next())
+		{
+			Line l = it2.CurLine;
+			if (!l || l == best || !RSQML.LineUseType(l)) continue;
+			if (IsDoorSpecial(l.special) && l.args[0] == 0 && l.backsector) continue;
+			Vector2 a = l.v1.p, d = l.delta;
+			double len2 = d dot d;
+			if (len2 < 1) continue;
+			double t = clamp(((bestAt - a) dot d) / len2, 0.0, 1.0);
+			double dist = (bestAt - (a + d * t)).Length();
+			if (dist < actD) { actD = dist; act = l; }
+		}
+		return best, act;
+	}
+
 	private void PalmSwitch(PlayerPawn pmo, PlayerInfo p, int h, Vector3 hp, bool inRegion)
 	{
 		if (!Flag("rsqml_palm_switch", p, true)) { swTried[h] = -1; return; }
-		Line l = null;
-		if (held[h] < 0 && !onFace[h] && !inRegion && PalmOut(pmo, h)) l = FindSwitch(hp);
+		Line l = null, act = null;
+		bool can = held[h] < 0 && !onFace[h] && !inRegion && PalmOut(pmo, h);
+		if (can) { l = FindSwitch(hp); act = l; }
+		bool pic = false;
+		if (can && !l && Flag("rsqml_button_tex", p, true)) { [l, act] = FindButton(hp); pic = true; }
 		if (!l) { swTried[h] = -1; return; }
 		if (l.Index() == swTried[h]) return;
 		swTried[h] = l.Index();
-		EventHandler.SendNetworkEvent("rsqml_switch", l.Index(), h);
+		if (!act)
+		{
+			if (RSQML.Debug() >= 1) Console.Printf("RSQML switch t%d: hand %d palm on a button picture (line %d): no line near it takes a press", level.maptime, h, l.Index());
+			return;
+		}
+		if (pic && RSQML.Debug() >= 1 && l.sidedef[0])
+			Console.Printf("RSQML switch t%d: the button picture on line %d: mid %s, top %s, bottom %s", level.maptime, l.Index(),
+				TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)), TexMan.GetName(l.sidedef[0].GetTexture(Side.top)), TexMan.GetName(l.sidedef[0].GetTexture(Side.bottom)));
+		EventHandler.SendNetworkEvent("rsqml_switch", act.Index(), h, pic ? 1 + l.Index() : 0);
 	}
 
 	// THIS DOOR'S GAIN: Door Lift Gain, or more for a tall door, so Door Reach metres of lift reach its commit point
@@ -532,11 +639,17 @@ class RSQML_Door : StaticEventHandler
 		if (e.Name == "rsqml_switch")
 		{
 			// every machine runs the line's own special, as a Use press would (PalmSwitch above)
-			if (l.special == 0 || !(l.activation & (SPAC_Use | SPAC_UseThrough))) return;
+			// (a button picture, Args[2] its wall's line + 1: the line is worked by the series' one rule, Use, UseThrough,
+			// Push, else Impact, core.zs LineUseType)
+			int type = e.Args[2] > 0 ? RSQML.LineUseType(l) : ((l.activation & SPAC_Use) ? SPAC_Use : ((l.activation & SPAC_UseThrough) ? SPAC_UseThrough : 0));
+			if (l.special == 0 || !type) return;
 			int sp = l.special;
-			bool ok = l.Activate(pmo, 0, (l.activation & SPAC_Use) ? SPAC_Use : SPAC_UseThrough);
+			bool ok = l.Activate(pmo, 0, type);
 			if (RSQML.Debug() >= 1)
-				Console.Printf("RSQML switch t%d: hand %d palm on switch line %d (special %d): %s", level.maptime, e.Args[1], li, sp, ok ? "flipped" : "refused");
+			{
+				if (e.Args[2] > 0) Console.Printf("RSQML switch t%d: hand %d palm on a button picture (line %d): line %d worked (special %d): %s", level.maptime, e.Args[1], e.Args[2] - 1, li, sp, ok ? "flipped" : "refused");
+				else Console.Printf("RSQML switch t%d: hand %d palm on switch line %d (special %d): %s", level.maptime, e.Args[1], li, sp, ok ? "flipped" : "refused");
+			}
 			if (ok && n == consoleplayer) Feel(pmo, e.Args[1] & 1, 0.7, 5);
 			return;
 		}

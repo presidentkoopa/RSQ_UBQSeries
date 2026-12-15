@@ -186,6 +186,8 @@ OptionMenu "RSQML_Test"
 	// 2026-12-12: moved from RSQ Distance Grab with the palm switch (owner: doors and switches by hand, both in Melee).
 	// tip: A palm laid on a switch flips it.
 	Option "Palm Flips Switches", "rsqml_palm_switch", "OnOff"
+	// tip: A palm on a button or switch picture presses it, or the nearest thing it works.
+	Option "Button Pictures Press", "rsqml_button_tex", "OnOff", "rsqml_palm_switch"
 	// tip: Let go of a door past this much open and it finishes opening.
 	Slider "Door Commit Point", "rsqml_door_commit", 0.1, 0.9, 0.05, 2
 	// tip: Door travel per unit of hand travel.

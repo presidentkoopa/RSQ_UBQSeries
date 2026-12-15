@@ -121,6 +121,7 @@ user bool    rsqml_door_palm    = true;    // Palm Takes Door: a palm turned out
 user float   rsqml_door_commit  = 0.40;    // let go past this much open and the door finishes opening
 user float   rsqml_door_gain    = 2.5;     // door travel per unit of hand travel
 user float   rsqml_door_reach   = 0.22;    // Door Reach (owner 2026-11-23, "i play seated and big doors only lift a little"): metres of hand lift that bring ANY door to its commit point (a tall door's gain grows to match)
+user bool    rsqml_button_tex   = true;    // Button Pictures Press (owner 2026-12-15 10:55): a palm on a wall wearing a known button or switch texture (lump RSQMLBTN) presses it, or the nearest line that takes a press
 user bool    rsqml_palm_switch  = true;    // Palm Flips Switches: a palm laid on a switch flips it (the line's own special, as Use; moved from RSQ Distance Grab's rsqdg_palm_switch 2026-12-12)
 user string  rsqml_keys_main    = "446";   // the main grip's key codes (as RSQ Distance Grab reads them; the off grip's are rsqml_keys_off)
 user int     rsqml_door_migrated = 0;      // 1 once an older Distance Grab's or BD22 VR's door values were copied in (door.zs Migrate)

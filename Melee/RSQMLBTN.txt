@@ -1,0 +1,57 @@
+// RSQMLBTN -- textures RSQ Melee knows as BUTTONS AND SWITCHES (owner 2026-12-15 10:55: "there are textures in here for
+// buttons and switches i want our RSQ to know about so we can press them too, same for OTEX"; 11:03 "just get the rsq to
+// recognize the textures"). One name a line; a name ending in * is every texture that starts so. Read by name (door.zs
+// ButtonTex): any pk3 may ship a lump of this name with more, and every one of them is read.
+//
+// Doom's own switches, and every WAD's that keeps the naming
+SW1*
+SW2*
+// OTEX 1.1 (Ola Bjorling): its switch family
+OSWTCH*
+// EDAY VANILLA .17's switch definitions (its ANIMDEFS): the lift panels CALL / UP / DOWN, doors, screens, consoles,
+// vending machines, vents: each with the picture it flips to
+STOR07
+STORB1
+STOR08
+TVB1
+TVC1
+TVD1
+SPACOM1
+SPACOM5
+SPACEW3
+SPACOM6
+VEND1
+VEND2
+VEND3
+VEND4
+COMPSTA2
+COMPG0
+COMPSTA1
+ZMONITV
+ZMONITV2
+LIFT06A
+LIFT06B
+LIFT07A
+LIFT07B
+LIFT08A
+LIFT08B
+DOOR19
+DOOR19B
+DOOR20
+DOOR20B
+DOOR21
+DOOR21B
+DOOR22
+DOOR22B
+FAUCET3
+FAUCET3B
+GRATE07
+GRATE07B
+VENT2
+VENT5
+VENT6
+VENT4
+VENT7
+VENT7B
+DNXFAN01
+DNXFAN05

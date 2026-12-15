@@ -14,7 +14,7 @@ OUT = os.path.join(HUB, 'pk3')
 
 PACK_LIST_FILES = ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'TRNSLATE.txt', 'KEYCONF.txt', 'MENUDEF.txt',
                    'MODELDEF.txt', 'SNDINFO.txt', 'MASSDEF.txt', 'ANIMDEFS.txt', 'TEXTURES.txt', 'GLDEFS.txt',
-                   'RSQTRFIT.txt', 'RSQTRLAY.txt', 'CREDITS.txt']
+                   'RSQTRFIT.txt', 'RSQTRLAY.txt', 'RSQMLBTN.txt', 'CREDITS.txt']
 
 # folder -> (pk3 name, mode, spec)
 #   'list': the named files and folders (missing ones skipped)
@@ -53,7 +53,7 @@ MODS = {
                      'sprites', 'graphics']),   # DECALDEF + graphics/: the explosions' wall scorch (11-09); MODELDEF.guncards.txt,
                                                 # RSQGCOFF.txt, models/rsqgn/gcmc: Gun Cards' small card in the off hand (11-16,
                                                 # GunCards/tools/gen_modelcard.py; was the RSQ_GunCards_Grenade.pk3 bridge)
-    'Melee':        ('RSQ_Melee.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'KEYCONF.txt',
+    'Melee':        ('RSQ_Melee.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'KEYCONF.txt', 'RSQMLBTN.txt',
                      'SNDINFO.txt', 'LANGUAGE.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sounds', 'sprites', 'credits']),
     'GlowInTheDark': ('RSQ_GlowInTheDark.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt', 'GLDEFS.txt',
                      'CREDITS.txt', 'README.md', 'zscript', 'sprites',
