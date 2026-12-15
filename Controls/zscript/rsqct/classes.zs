@@ -1990,11 +1990,46 @@ class RSQCT_Classes : EventHandler
 			squadN++;
 			a.speed = 0;
 			a.vel.x = 0; a.vel.y = 0;
+			SquadInside(a);
 		}
 		if (squadN > squadPeak) squadPeak = squadN;
 		return squadN;
 	}
 	bool SquadLives() { return SquadCount() > 0; }
+	// THE SQUAD STANDS INSIDE THE ROOM (owner 2026-12-15 09:45: "miniboss thralls spawn outside of miniboss room"; rig,
+	// his load order: the Boss landed at x -384, 128 units outside the room's west wall, in no sector at all, where
+	// nothing can hit it). The room's box is taken from the lines of its own sectors (tag TAG_ROOM + R_BOSS); one of the
+	// squad found outside it is set down inside, on the floor, at the nearest place its radius fits.
+	bool boxSet;
+	double boxX0, boxY0, boxX1, boxY1;
+	void SquadInside(Actor a)
+	{
+		if (!boxSet)
+		{
+			boxSet = true;
+			boxX0 = 1e9; boxY0 = 1e9; boxX1 = -1e9; boxY1 = -1e9;
+			let st = level.CreateSectorTagIterator(TAG_ROOM + R_BOSS);
+			int si;
+			while ((si = st.Next()) >= 0)
+			{
+				Sector sec = level.sectors[si];
+				for (int i = 0; i < sec.lines.Size(); i++)
+				{
+					Line l = sec.lines[i];
+					boxX0 = min(boxX0, min(l.v1.p.x, l.v2.p.x)); boxX1 = max(boxX1, max(l.v1.p.x, l.v2.p.x));
+					boxY0 = min(boxY0, min(l.v1.p.y, l.v2.p.y)); boxY1 = max(boxY1, max(l.v1.p.y, l.v2.p.y));
+				}
+			}
+		}
+		if (boxX1 <= boxX0) return;
+		double m = a.radius + 12;
+		double x = clamp(a.pos.x, boxX0 + m, boxX1 - m), y = clamp(a.pos.y, boxY0 + m, boxY1 - m);
+		if (x == a.pos.x && y == a.pos.y) return;
+		let sec = level.PointInSector((x, y));
+		double z = sec ? sec.floorplane.ZAtPoint((x, y)) : a.pos.z;
+		Log(String.Format("the Boss: %s was outside the room at %.0f %.0f %.0f, set down at %.0f %.0f %.0f", Cls(a), a.pos.x, a.pos.y, a.pos.z, x, y, z));
+		a.SetOrigin((x, y, z), false);
+	}
 	void SquadTick()
 	{
 		if (!fightOn) return;

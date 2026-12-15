@@ -233,10 +233,10 @@ BOARD = {
     # the board to say that thralls reduce its damage taken ... kill the thralls to kill the boss easier, each time you
     # bring down the boss bar it gets reinforcements and ... invuln or phrase it succinctly"). The numbers are RSQ
     # Miniboss's own (its README: the Boss takes 20% of each blow with every thrall up, 100% with none; 3 lives; a life
-    # lost: 5 s it cannot be hurt, rsqmb_invuln, and one fresh thrall). Key 115: textures RQB115mm; no room of its own.
+    # lost: 5 s it cannot be hurt, rsqmb_invuln, and its thralls come back, rig 12-15). Key 115: textures RQB115mm; no room of its own.
     115: ("THE BOSS", "RED", "THIS SQUAD STANDS STILL AND WILL NOT ATTACK. THE BOSS HAS 3 LIVES",
           ["KILL THE THRALLS: WHILE ALL LIVE THE BOSS TAKES ONLY 20% OF EACH BLOW",
-           "KILL THE BOSS: EACH LIFE LOST, IT CANNOT BE HURT FOR 5 S AND A FRESH THRALL LANDS"]),
+           "KILL THE BOSS: EACH LIFE LOST, IT CANNOT BE HURT FOR 5 S AND ITS THRALLS COME BACK"]),
     16: ("HEADLOCK", "GRAY", "YOUR OFF HAND CAN TAKE HOLD OF A MONSTER",
          ["OFF HAND ON THE MONSTER, SQUEEZE AND HOLD THE OFF GRIP", "HOLDING IT, PUNCH IT 3 TIMES: THE THIRD SENDS IT FLYING",
           "TAKE IT AGAIN, SWING YOUR OFF ARM, LET GO OF THE GRIP: THROWN", "HUMAN SHIELD: TAKE IT AND KEEP HOLDING FOR 4 SECONDS",
