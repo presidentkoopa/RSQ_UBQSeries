@@ -174,7 +174,7 @@ OptionMenu "RSQGD_Options"
 	RSQGDVOption "Sky Tint", "rsqgd_skytint", "OnOff", 1
 	StaticText " "
 	// tip: Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log.
-	// tip: Neon lines where walls meet floor and ceiling, living liquids, explosion and DOWN flashes, muzzle pulse, boss heartbeat, beacons.
+	// tip: Neon lines where walls meet floor and ceiling, living liquids, explosion and DOWN flashes, muzzle pulse, boss heartbeat.
 	Submenu "Neon", "RSQNE_Options"
 	// tip: Profile details, Custom colors, DarkDoomZ fog and advanced, Variety: My Settings, the logs.
 	Submenu "Test and Debug", "RSQGD_Test"
@@ -334,6 +334,5 @@ OptionMenu "RSQNE_Options"
 	Option "Muzzle Pulse", "rsqne_muzzle", "OnOff"         // tip: every shot flashes your room's neon
 	Option "Boss Heartbeat", "rsqne_boss", "OnOff"         // tip: while a miniboss lives the neon beats red
 	Option "Monsters Take the Glow", "rsqne_roomglow", "OnOff"   // tip: monsters and items pick up the room's floor glow; RSQ FX Lab Enemies' tier monsters get a glow band from the feet
-	Option "Beacons", "rsqne_beacons", "OnOff"             // tip: lights on walk-over exits, teleport exits and secrets
 	Option "Showcase", "rsqne_showcase", "OnOff"           // tip: plays a blast, the heartbeat, muzzle flashes and DOWN round you every 9 seconds
 }

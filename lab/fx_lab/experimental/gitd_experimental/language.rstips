@@ -53,6 +53,6 @@ RSTIP_RSQGD_Options_MixedPulses_V = "0";
 RSTIP_RSQGD_Options_SkyTint = "Rooms under the sky take the sky's color.";
 RSTIP_RSQGD_Options_SkyTint_D = "Off";
 RSTIP_RSQGD_Options_SkyTint_V = "0";
-RSTIP_RSQGD_Options_Neon = "Neon lines where walls meet floor and ceiling, living liquids, explosion and DOWN flashes, muzzle pulse, boss heartbeat, beacons.";
+RSTIP_RSQGD_Options_Neon = "Neon lines where walls meet floor and ceiling, living liquids, explosion and DOWN flashes, muzzle pulse, boss heartbeat.";
 RSTIP_RSQGD_Options_TestandDebug = "Profile details, Custom colors, DarkDoomZ fog and advanced, Variety: My Settings, the logs.";
 RSTIP_RSQGD_Options_ResetAll = "Puts every RSQ Glow In The Dark setting back to its default. Asks first.";

@@ -99,7 +99,6 @@ nosave bool rsqne_down = true;       // DOWN Pain Red: while a player is DOWN th
 nosave bool rsqne_splash = true;     // Splash Flares: a death in a liquid flares the pool and the walls round it
 nosave bool rsqne_muzzle = true;     // Muzzle Pulse: every shot flashes your room's neon
 nosave bool rsqne_boss = true;       // Boss Heartbeat: while a miniboss lives every neon line and liquid beats red
-nosave bool rsqne_beacons = true;    // Beacons: rings and light columns on walk-over exits, teleport exits and unfound secrets
 nosave bool rsqne_variety = true;    // Liquid Variety: each pool takes one of 13 looks a map (tier-ladder colours, each its own motion)
 nosave bool rsqne_showcase = false;  // Showcase: every 9 seconds a blast, the heartbeat, muzzle flashes or DOWN and revive play round you
 nosave bool rsqne_roomglow = true;  // Monsters Take the Glow: everything standing in a room picks up its floor glow (and RSQ FX Lab Enemies' tier monsters a glow band from the feet)

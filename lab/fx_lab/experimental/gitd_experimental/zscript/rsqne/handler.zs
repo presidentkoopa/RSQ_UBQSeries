@@ -76,7 +76,7 @@ class RSQNE_Handler : EventHandler
 		cBoss = B("rsqne_boss", true);
 		cSplash = B("rsqne_splash", true);
 		cMuzzle = B("rsqne_muzzle", true);
-		cBeacons = B("rsqne_beacons", true);
+		cBeacons = false;   // Beacons are off for good (owner 2026-12-15 10:09: "well intentioned but disgusting", "just turn it off")
 		cBlast = B("rsqne_blast", true);
 		cDown = B("rsqne_down", true);
 		cShow = B("rsqne_showcase", false);
@@ -197,6 +197,7 @@ class RSQNE_Handler : EventHandler
 		AssignLooks();
 		// a saved game keeps its beacons (they are thinkers); a new map gets its own
 		if (!e.IsSaveGame && cBeacons) RSQNE_Beacons.SpawnAll();
+		if (e.IsSaveGame) RSQNE_Beacons.Toggle(false);   // a save made while they were on: its beacons go
 	}
 
 	override void WorldTick()

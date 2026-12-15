@@ -260,7 +260,6 @@ Options > Radiant Silvergun Options > **RSQ GITD Neon**. Every row is On / Off. 
 | Splash Flares | Something dying in a liquid flares that pool and the walls round it. |
 | Muzzle Pulse | Every shot, from either hand, flashes your room's neon, and the next rooms less. |
 | Boss Heartbeat | While a miniboss lives (RSQ Miniboss), every neon line and liquid beats in the Red tier's colour, 72 a minute. |
-| Beacons | A turning ring and a light column mark the places GITD cannot light: walk-over exits (Green tier), teleport exits (Cyan tier) and secrets not yet found (Yellow tier, gone once found). Up to 24 a map. |
 | Showcase | Off by default. Plays a blast, the heartbeat, muzzle flashes or DOWN and its revive around you every 9 seconds, so you can see every reaction just by walking around. |
 
 ## How to see it
@@ -283,7 +282,6 @@ What to look for:
 - **DOWN:** the whole map goes dark blood red and throbs; the revive sweep clears it.
 - **Pools:** a nukage or lava pool's own surface glows and drifts in a dark room.
 - **Liquid Variety:** in a map with several pools, each pool has its own colour and moves its own way. `test/RSNEVAR.pk3` is a room with 12 pools (map RSNEVAR) for seeing them side by side; `shots/engine_liquid_variety.png` shows two deals from the rig. Change GITD's profile or press Randomize Colours from its menu and the walls and the pools change together, live.
-- **Beacons:** walk-over exits, teleport exits and unfound secrets each carry a ring and a light column.
 
 ## How it works (reusable tricks)
 
