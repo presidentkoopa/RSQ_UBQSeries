@@ -31,8 +31,10 @@ class RSQGN_FireBloom : Actor
 
 	static bool On()
 	{
-		// Brutal Doom 22's flamethrower flame, by name: its art is the bloom's
-		class<Actor> bd = "FlamethrowerProjectileNew";
+		// Brutal Doom 22's flamethrower flame, by name at run time (a class written as a literal is checked when the
+		// script compiles, and without Brutal Doom it does not exist): its art is the bloom's
+		Name n = 'FlamethrowerProjectileNew';
+		class<Actor> bd = n;
 		return bd != null;
 	}
 
@@ -61,7 +63,8 @@ class RSQGN_FireBloom : Actor
 			f.Start(0.12 * rk, 0.017 * rk, random[RSQGN_Bloom](0, 2));
 		}
 		// the flamethrower's own sparks, by name
-		class<Actor> sp = "Shotgunparticles2";
+		Name spn = 'Shotgunparticles2';
+		class<Actor> sp = spn;
 		if (sp) for (int i = 0; i < 6; i++)
 		{
 			let s = Actor.Spawn(sp, c);
