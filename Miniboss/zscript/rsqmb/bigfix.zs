@@ -169,7 +169,7 @@ extend class RSQMB_Handler
 	// THE THRALLS, TOUGHER (the same pick): x1.5 health at Rank 0 up to x2 at Rank 100 (rsqmb_thrall_hp, rsqmb_thrall_hp_top)
 	static double ThrallHpMult()
 	{
-		double a = clamp(CF('rsqmb_thrall_hp', 1.5), 0.5, 5.0), z = clamp(CF('rsqmb_thrall_hp_top', 2.0), 0.5, 8.0);
+		double a = clamp(CF('rsqmb_thrall_hp', 3.0), 0.5, 5.0), z = clamp(CF('rsqmb_thrall_hp_top', 4.0), 0.5, 8.0);
 		return a + (z - a) * RankFrac();
 	}
 

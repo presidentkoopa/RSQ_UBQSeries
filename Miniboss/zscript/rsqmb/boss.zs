@@ -326,6 +326,7 @@ class RSQMB_Boss : Thinker
 		// Big Boss) loses throws BOSS_UP_AMMO ammo bits at its feet, asked of RSQ VisualRewards by name ("burst.ammo"); without
 		// it, nothing. Here, at the life lost itself, so it comes whatever Boss Steps Up and Telegraphed Attack are set to.
 		if (h && !big) { let vr = h.VrService(); if (vr) vr.GetInt("burst.ammo", "", BOSS_UP_AMMO, 0, mb); }
+		if (h && !big) h.ThrallWave(self);   // waves.zs: a fresh wave of its thralls, one fewer each life
 		// (no tier-up: nothing in the fight changes colour, owner 2026-11-17; Tier Up Each Life is gone)
 		if (h && h.debug) Console.Printf("RSQMB life lost: boss %d lives %d hp %d invuln %d tics", idx, lives, mb.health, invulUntil - level.maptime);
 	}

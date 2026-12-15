@@ -79,6 +79,7 @@ OptionMenu "RSQMB_Options"
 	StaticText "Fight", 1
 	// tip: Thralls that come with each Boss.
 	Slider "Thralls", "rsqmb_thralls", 1, 8, 1, 0
+	Option "Thrall Waves", "rsqmb_thrall_waves", "OnOff"
 	// tip: A Boss's lives in all (3: it dies on the third).
 	Slider "Lives", "rsqmb_lives", 1, 9, 1, 0
 	// tip: Around You lands the thralls at your sides and behind; Classic lands all in front after a charge.

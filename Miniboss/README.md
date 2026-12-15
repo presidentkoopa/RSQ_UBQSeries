@@ -115,6 +115,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Effects | Full | Light draws fewer of the repeated effect pieces (same art); Full draws every one. |
 | **Fight** | | |
 | Thralls | 3 (1 to 8) | Thralls that come with each Boss. |
+| Thrall Waves | On | A Boss that loses a life calls its thralls back, one fewer each life, beamed in near it. |
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Difficulty | On | Rank (0-100) rises with good play and falls when you struggle and sets the difficulty; off, the Monster Tier stays where you set it. |
@@ -190,8 +191,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Score Awards | On | Boss fights send their awards to RSQ Score. |
 | Boss Life by Time | On | A Boss's life lasts about Boss Life seconds of your own damage. |
 | Boss Life | 20 (5 to 120) | Seconds of your own damage each Boss life is worth. |
-| Thrall Health | 1.5 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
-| Top Thrall Health | 2 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
+| Thrall Health | 3 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
+| Top Thrall Health | 4 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
 | Boss Steps Up | On | A Boss steps up each life: a colour up, faster, fresh thralls. |
 | Each Life Faster By | 0.15 (0 to 1) | The share of speed a Boss gains each life. |
 | Fresh Thralls Each Life | 1 (0 to 6) | Fresh thralls a Boss brings each life. |
