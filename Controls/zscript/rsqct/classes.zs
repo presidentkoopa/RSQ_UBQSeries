@@ -125,6 +125,8 @@ class RSQCT_Classes : EventHandler
 
 	bool active, started, bd, leaving;
 	int godSet, notSet, jumpAt;
+	int exWas;   // the Big Boss bar (permille) as THE BOSS found it, -1 none kept (Start)
+	bool exShown; int fightOnAt;
 	Actor teacher[NR];
 	Vector3 home[NR];
 	bool open[NR], dark[NR];
@@ -372,6 +374,7 @@ class RSQCT_Classes : EventHandler
 
 	void Start(PlayerPawn mo)
 	{
+		exWas = -1; exShown = false; fightOnAt = 0;
 		started = true;
 		FistsOnly(mo);
 		if (There("RSQML_TwoHand")) PairOn();
@@ -489,6 +492,7 @@ class RSQCT_Classes : EventHandler
 		if (Debug() && (mo.player.cmd.buttons & BT_JUMP) && !(mo.player.oldbuttons & BT_JUMP)) jumpAt = level.maptime;
 		if (Debug() && jumpAt > 0 && level.maptime - jumpAt == 4)
 			Log(String.Format("jump: %.1f over the floor, vel z %.1f, onground %d, jumpz %.1f, level allows %d", mo.pos.z - mo.floorz, mo.vel.z, mo.player.onground, mo.JumpZ, level.IsJumpingAllowed()));
+		if (cur == R_BOSS) BigBarTick();
 		if (cur >= 0) RoomTick(mo, tag);
 		prevReady = Cls(mo.player.ReadyWeapon);
 		prevOff = Cls(mo.player.OffhandWeapon);
@@ -647,6 +651,7 @@ class RSQCT_Classes : EventHandler
 		if (k == R_HANDS) { punchN = 0; unkTic = 0; pairTic = -9; FistsOnly(mo, true); PairOn(); }
 		if (k == R_SMOKE)
 		{
+			if (exWas >= 0) { EventHandler.SendNetworkEvent("rsqmb_exfill", exWas); Log(String.Format("the Big Boss bar back to %d%%", exWas / 10)); exWas = -1; }
 			// two in the pocket (Tactical Rig's RSQTR_CigPack); with Cigarettes switched off the room is not asked
 			String ccn = "RSQTR_CigPack";   // (by a String: a class this pk3 does not hold is no compile error then)
 			class<Inventory> cc = ccn;
@@ -714,7 +719,15 @@ class RSQCT_Classes : EventHandler
 		if (k == R_BACK) { shotAt = level.maptime + 70; bulletAt = 0; }
 		if (k == R_DOWN) { GunKit(mo); wasDown = false; }
 		if (k == R_RANK) { GunKit(mo); RankStart(); }
-		if (k == R_BOSS) { GunKit(mo); BossStart(); }
+		// THE BIG BOSS BAR (owner 2026-12-15 01:23: "we could have it count as a way to illustrate the big boss meter, and then
+		// just reset it in the next room"): the fight you call here counts (RSQ Miniboss fills the Big Boss bar 25% a fight);
+		// the bar as it was is kept, and SMOKE BREAK puts it back (netevent rsqmb_exfill <permille>)
+		if (k == R_BOSS)
+		{
+			GunKit(mo); BossStart();
+			let ms = Svc("RSQMB_Service");
+			if (ms && exWas < 0) exWas = ms.GetInt("ex", "", 0, 0, mo);
+		}
 		Log(String.Format("enter room %d %s", k, NAMES[k]));
 	}
 
@@ -1503,6 +1516,24 @@ class RSQCT_Classes : EventHandler
 	// sentence"): RSQ Boss's real meter fills, its Start Fight card turns gold on the inside of your off wrist, and pressing
 	// Use on it (RSQ Boss's own "rsqmb_callin" 1, heard in NetworkProcess) opens the door. No Boss is fought here, and no
 	// Big Boss can come: the room never touches the Big Boss bar. The plate on the floor opens the door too.
+	// (every tic in THE BOSS, open or not: the room opens as the fight is called)
+	void BigBarTick()
+	{
+		// the Big Boss bar takes the fight's quarter 5 s after the fight is on (it counts a fight once it ends with a player's
+		// kill, and this squad is sent away instead): shown while you stand here, put back in SMOKE BREAK
+		let ms = Svc("RSQMB_Service");
+		if (ms && !exShown)
+		{
+			if (fightOnAt == 0 && ms.GetInt("bossfight", "", 0, 0, null) == 1) fightOnAt = level.maptime;
+			if (fightOnAt > 0 && level.maptime - fightOnAt >= 175)
+			{
+				EventHandler.SendNetworkEvent("rsqmb_exfill", -1);
+				exShown = true;
+				React(teacher[R_BOSS], "BIG BOSS BAR +25%", C_GOOD, 2.0);
+				Log("the Big Boss bar: +25% for the fight");
+			}
+		}
+	}
 	void BossTick(PlayerPawn mo, int tag)
 	{
 		if (bossReal == 1 && level.maptime >= bossFillAt)
