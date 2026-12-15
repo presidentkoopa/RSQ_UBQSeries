@@ -45,34 +45,34 @@ with nearly two dozen modular aspects of itself.
 
 <p align="center"><a href="#in-short"><b>In short</b></a> &middot; <a href="#keys"><b>Controls</b></a> &middot; <a href="#the-mods"><b>The mods</b></a> &middot; <a href="#fx-lab"><b>FX Lab</b></a> &middot; <a href="#load-order-and-install">Load order and install</a> &middot; <a href="#the-pk3s-list">The pk3s</a> &middot; <a href="#status">Status</a> &middot; <a href="#what-needs-what">What needs what</a> &middot; <a href="#its-all-connected">It's all connected</a> &middot; <a href="#radiant-silvergun-options">Options</a> &middot; <a href="#notes">Notes from PK</a> &middot; <a href="#credits">Credits</a></p>
 
-**Brutal Doom VR Weapons 3.0 and Radiant Silvergun 2.0: Doom Arcade Edition.** Built for and tested on [QuestZDoom v17.3](https://github.com/emawind84/QuestZDoom/releases/download/qzd17.3/qzdoom-17-3-Windows-64bit.zip) on PCVR via VDXR and SteamVR.
+**Brutal Doom VR Weapons 3.0 and Radiant Silvergun 2.0: Doom Arcade Edition.** Built for and tested on [QuestZDoom 17.3](https://github.com/emawind84/QuestZDoom/releases/download/qzd17.3/qzdoom-17-3-Windows-64bit.zip) on PCVR (VDXR and SteamVR).
 
 *Project conceptualized, directed and coordinated by PresidentKoopa. All coding done by agentic Claude.*
 
-| | |
-|---|---|
-| **Download the whole pack** | [BD VR Reloaded 3.0 + RSQ Arcade 2.0 on ModDB](https://www.moddb.com/mods/brutal-doom/downloads/bd-vr-reloaded-30-rsq-arcade-20) (about 207 MB) |
-| **Individual and newest pk3s** | [`pk3/`](pk3/) |
-| **Changelog** | [RSQ series](CHANGELOG.md) &middot; [BD22 VR Weapons 2.0.4.h to now](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md) |
+<table>
+<tr><td><b>The whole pack</b></td><td><a href="https://www.moddb.com/mods/brutal-doom/downloads/bd-vr-reloaded-30-rsq-arcade-20">BD VR Reloaded 3.0 + RSQ Arcade 2.0 on ModDB</a> (about 207 MB)</td></tr>
+<tr><td><b>Newest pk3s, one by one</b></td><td><a href="#the-pk3s-list">The pk3s</a> (each name downloads it) &middot; <a href="pk3/">the pk3 folder</a></td></tr>
+<tr><td><b>Changelog</b></td><td><a href="CHANGELOG.md">RSQ series</a> &middot; <a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md">BD22 VR Weapons 2.0.4.h to now</a></td></tr>
+</table>
 
-> **Updated 2026-12-04.** Creation of RSQ Optimization, a series-wide and BD and XMVE optimization pass for big performance increases! Nearly all of RSQ, BD and XMVE hit with new rendering tricks! ALL PK3S updated!! **RSQ Gore is RETIRED in favor of RSQ Optimization.**
+> **Updated 2026-12-15.** Every mod's options page now shows only the settings you would change, with a panel beside the list that says what each row does. RSQ Controls has How To Play (F1) and a Tutorial map. New: the [FX Lab](#fx-lab) packs and [Vanilla+ 0.8](weaponsets/VanillaPlus/README.md).
+>
+> **2026-12-04.** RSQ Optimization replaces RSQ Gore: Brutal Doom's and XMVE's gore at a fraction of the cost.
 
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
 <a name="in-short"></a><img src="design/readme_art/h_in_short.gif" alt="In short" height="44">
 
-An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 1.0 version of [LED GNRC Weapon Set VR Reloaded](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3) and a 1.3 version of [Weapons of Saturn VR Reloaded](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/WoS_Reloaded_1.3.pk3) for those who prefer a less Brutal Experience.
+An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind. For a less brutal game there are three more weapon sets: [LED GNRC Weapon Set VR Reloaded 1.0](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3), [Weapons of Saturn VR Reloaded 1.3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/WoS_Reloaded_1.3.pk3) and [Vanilla+ 0.8](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/VanillaPlus_0.8.pk3).
 
-All of Brutal Doom's monsters, as well as the community-developed XMVE add-on, have been colored and tiered in a way which allows them to present a larger or smaller challenge depending on how you play.
+All of Brutal Doom's monsters, and the community's XMVE add-on, are colored and tiered, so they can be a bigger or smaller challenge depending on how you play.
 
-Weapons level up with the damage they do, and your skill and style score points for lives and gold while filling a Boss meter whose fight you can call yourself, or wait for the inevitable.
+Weapons level up with the damage they do. Your skill and style score points for lives and gold, and fill a Boss meter: call the fight in yourself, or wait for the inevitable.
 
-Doom Arcade stands on other people's mods and ties them into one game: **Brutal Doom 22** (Sergeant Mark IV) and its voxel pack, **BD22 VR Reloaded** (the BD22 VR Reloaded weapon set), **LegenDoom 3.0** (legendary weapons and their effects), **XMVE** (the community's extra Brutal Doom monsters), **Gun Bonsai** (ToxicFrog), **Legion of Bones** (SpacemanStrife), and **Colorful Hell** (HedgeCactus) on [QuestZDoom 17.3](https://github.com/emawind84/QuestZDoom/releases/tag/qzd17.3) (emawind84's fork of the TeamBeef original).
+Doom Arcade ties other people's mods into one game: **Brutal Doom 22** (Sergeant Mark IV) and its voxel pack, **BD22 VR Reloaded**, **LegenDoom 3.0** (legendary weapons), **XMVE** (extra Brutal Doom monsters), **Gun Bonsai** (ToxicFrog), **Legion of Bones** (SpacemanStrife) and **Colorful Hell** (HedgeCactus), on [QuestZDoom 17.3](https://github.com/emawind84/QuestZDoom/releases/tag/qzd17.3) (emawind84's fork of the TeamBeef original). Full credits are [at the bottom of the page](#credits).
 
-**Complete credits are listed at the bottom of the page. This package includes numerous smaller gameplay mods as well as a larger variety of unique additions.**
-
-- [Doom Arcade VR is strongly encouraged to be paired with SynthDoom Enchanted Mix.](https://www.moddb.com/games/doom-ii/addons/synthdoom-enchanted-mix)
-- [You are encouraged to download the optional colorful tiers of the BD and XMVE monsters.](pk3/)
+- Pair it with [SynthDoom Enchanted Mix](https://www.moddb.com/games/doom-ii/addons/synthdoom-enchanted-mix).
+- Optional: the colored tier art for Brutal Doom's and XMVE's monsters, `RSQ_BDXMTiers_<Color>.pk3`, twelve of them in [pk3/](pk3/), loaded after RSQ Monsters.
 
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
