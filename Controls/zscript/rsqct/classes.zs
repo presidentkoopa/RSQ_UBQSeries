@@ -18,7 +18,7 @@
 //    8 REACH           Abyss    the key is behind bars: pull it to your hand (RSQ Distance Grab); then a barrel thrown at
 //                               the brick panel
 //    9 FIRE AND LIGHT  Yellow   the lock is behind a chest-high wall: only a grenade's blast reaches it
-//   10 OFF THE FLOOR   Green    acid wall to wall, the exit on a ledge 96 up: the grapple. (No RSQ Grapple: the stairs)
+//   10 GRAPPLE (was OFF THE FLOOR until 2026-12-15 05:49, owner: "it could say GRAPPLE TEST or something")   Green    acid wall to wall, the exit on a ledge 96 up: the grapple. (No RSQ Grapple: the stairs)
 //   11 SLOW            Cyan     it slides along its ice too fast to hit; with the world slowed (RSQ SlowMo) a hit opens
 //   12 DOWN            Brown    god mode is off here and you are left little health: its monster's killing hit puts you
 //                               DOWN (RSQ SlowMo's Last Stand); kill your target and you get up. The room kills the target
@@ -63,7 +63,7 @@ class RSQCT_Classes : EventHandler
 	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
 
 	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "HADOUKEN", "SHIELDSAW", "SABER",
-		"REACH", "FIRE AND LIGHT", "OFF THE FLOOR", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE" };
+		"REACH", "FIRE AND LIGHT", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE" };
 	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
 		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF };
@@ -81,10 +81,12 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 4, 5, 3, 5, 2, 5, 3, 4, 4, 3, 3, 2, 3, 2, 6, 4, 4 };
+	static const int NSTEP[] = { 2, 4, 4, 5, 3, 5, 2, 6, 3, 4, 4, 4, 3, 2, 3, 2, 6, 4, 4 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
-	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 7, 6, 8, 12, 4, 4, 0, 0, 0, 0, 0, 0 };
+	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
+	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's fourth, bit 3, are asked for the door as the rest are)
+	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 39, 6, 8, 12, 12, 4, 0, 0, 0, 0, 0, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -385,10 +387,44 @@ class RSQCT_Classes : EventHandler
 		Hold(k);
 		let mn = Svc("RSQMN_RosterService");
 		if (mn && TIERS[k] > 1) for (int i = 0; i < 10 && mn.GetInt("tier", "", 0, 0, t) != TIERS[k]; i++) mn.GetInt("retier", "", TIERS[k], 1.0, t);
+		// GRAPPLE'S SECOND MONSTER (owner 2026-12-15 05:38: "double jump slowmo hook another ... should be tested"): the
+		// chain needs another monster to hook after the kick and the double jump. It hangs over the acid across the room
+		// from the teacher, the same body and tier, held to its spot the same way (BuddyHold)
+		if (k == R_FLOOR && (!buddy || buddy.bDestroyed))
+		{
+			buddyHome = sp.pos + (190, 70, 24);
+			let b = Actor.Spawn(c, buddyHome, bd ? NO_REPLACE : ALLOW_REPLACE);
+			if (b)
+			{
+				b.ClearCounters();
+				b.bCOUNTKILL = true;
+				b.angle = sp.angle;
+				buddy = b;
+				BuddyHold();
+				if (mn && TIERS[k] > 1) for (int i = 0; i < 10 && mn.GetInt("tier", "", 0, 0, b) != TIERS[k]; i++) mn.GetInt("retier", "", TIERS[k], 1.0, b);
+			}
+		}
+	}
+	Actor buddy;
+	Vector3 buddyHome;
+	int floorFrom;       // the tic you came into GRAPPLE: a chain counts from then
+	void BuddyHold()
+	{
+		let b = buddy;
+		if (!b || b.bDestroyed) { buddy = null; return; }
+		b.bFRIENDLY = false;
+		b.bNEVERTARGET = true; b.bNOPAIN = true; b.bDONTTHRUST = true; b.bNOTAUTOAIMED = true; b.bNOINFIGHTING = true;
+		b.target = null; b.vel = (0, 0, 0);
+		if (b.health > 0) b.health = 100000;
+		if (b.tics != -1) { let st = b.FindState("See"); if (!st) st = b.SpawnState; b.SetState(st, true); b.tics = -1; }
+		if ((b.pos - buddyHome).Length() > 0.5) b.SetOrigin(buddyHome, true);
+		let mo = Player();
+		if (mo && cur == R_FLOOR) b.angle = b.AngleTo(mo);
 	}
 	void Hold(int k)
 	{
 		let t = teacher[k];
+		if (k == R_FLOOR) BuddyHold();
 		if (!t || t.bDestroyed) { teacher[k] = null; return; }
 		// (RSQ Melee's fists and shove, the ShieldSaw's bash and rings and the Grapple's hook never take a friendly monster:
 		// no teacher is anybody's friend. It is frozen, and nothing targets it)
@@ -616,7 +652,8 @@ class RSQCT_Classes : EventHandler
 			bool inHand = Named(mo.player.OffhandWeapon, "ssq_");
 			if (inHand) shieldAsks = 2;
 			else if (shieldAsks < 2 && level.maptime >= shieldAskAt && !Flying("ssq_disc")) { EventHandler.SendNetworkEvent("ssq-draw"); shieldAsks++; shieldAskAt = level.maptime + 70; }
-			if (!(stepsDone[R_SHIELD] & 1) && inHand) BackTick(mo, R_SHIELD);
+			// (shots go on until a PERFECT block too, step 6: owner 2026-12-15 05:38 "the shield perfect block should be tested")
+			if ((stepsDone[R_SHIELD] & 33) != 33 && inHand) BackTick(mo, R_SHIELD);
 			if (ss && t)
 			{
 				// blocked at the body ("blocked"), or turned in the air by the plate's sweep (guard.zs: the shot is yours then)
@@ -625,6 +662,9 @@ class RSQCT_Classes : EventHandler
 				for (int i = 0; i < shots.Size(); i++) if (shots[i] && (shots[i].target is "PlayerPawn" || ss.GetInt("returned", "", 0, 0, shots[i]) == 0)) turned = true;
 				if (turned || (b >= 0 && b < 35)) { if (!(stepsDone[R_SHIELD] & 1)) Say(R_SHIELD, "NOW BASH ME"); Extra(R_SHIELD, 0, "BLOCKED"); }
 				if (ss.GetInt("locked", "", 0, 0, t) == 1) Extra(R_SHIELD, 2, "RINGED");
+				// a PERFECT block: the plate was moving into the shot as it landed (SSQ_ScoreService "perfect", tics since)
+				int pf = ss.GetInt("perfect", "", 0, 0, t);
+				if (pf >= 0 && pf < 35) Extra(R_SHIELD, 5, "PERFECT!");
 			}
 			if (level.maptime % 10 == 0 && Flying("ssq_disc")) Step(R_SHIELD, 3);
 		}
@@ -639,6 +679,10 @@ class RSQCT_Classes : EventHandler
 			let gr = Svc("RSQGR_Service");
 			let ft = teacher[R_FLOOR];
 			if (gr && (gr.GetInt("g2.mode", "", 0, 0, mo) == 5 || (ft && gr.GetInt("g2.kicked", "", 0, 0, ft) >= 0))) Extra(R_FLOOR, 2, "KICKED");
+			// THE CHAIN (owner 2026-12-15 05:38): after a kick, jump in the air (the double jump: slow motion, and the monsters
+			// in reach are marked), then hook a marked one. RSQ Grapple's "marker" event is that hook (core.zs MARKER HOOKED)
+			if (gr && floorFrom > 0 && gr.GetInt("g2.last", "marker", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 3, "CHAIN!");
+			if ((stepsDone[R_FLOOR] & 4) && !(stepsDone[R_FLOOR] & 8) && said[R_FLOOR] != "JUMP IN THE AIR, HOOK THE OTHER ONE") Say(R_FLOOR, "JUMP IN THE AIR, HOOK THE OTHER ONE");
 		}
 		else if (cur == R_FORCE) SaberBack(mo);
 		else if (cur == R_SABER)
@@ -756,7 +800,8 @@ class RSQCT_Classes : EventHandler
 				if (dummy) { dummy.ClearCounters(); dummy.angle = sp.angle; }
 			}
 		}
-		if (k == R_SHIELD) { shieldAsks = 0; shieldAskAt = level.maptime + 10; Give(mo, "SSQ_ShieldSaw"); shotAt = level.maptime + 105; if (!There("SSQ_ScoreService")) { Step(R_SHIELD, 0); Step(R_SHIELD, 1); Step(R_SHIELD, 2); } }
+		if (k == R_FLOOR) floorFrom = level.maptime;
+		if (k == R_SHIELD) { shieldAsks = 0; shieldAskAt = level.maptime + 10; Give(mo, "SSQ_ShieldSaw"); shotAt = level.maptime + 105; if (!There("SSQ_ScoreService")) { Step(R_SHIELD, 0); Step(R_SHIELD, 1); Step(R_SHIELD, 2); Step(R_SHIELD, 5); } }
 		if (k == R_SABER || k == R_FORCE)
 		{
 			// the saber in the main hand, the off hand empty (the Force is the off hand's, and the saber hand's alt fire)

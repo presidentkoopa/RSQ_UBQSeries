@@ -25,7 +25,7 @@ laid on the grid of all their edges, and every grid edge between two different r
 becomes a line. No nodes: the engine builds its own. UDMF, namespace zdoom.
 
 NUMBERS (classes.zs says the same). Room k: every floor sector tag 100+k; its exit door tag 200+k; a second door 300+k
-(FIRE AND LIGHT's gap in the wall, OFF THE FLOOR's stairs). MapSpots: 100k+1 the teacher, +2 the lock, +3 +4 props."""
+(FIRE AND LIGHT's gap in the wall, GRAPPLE's stairs). MapSpots: 100k+1 the teacher, +2 the lock, +3 +4 props."""
 import os, sys, struct, glob, shutil
 from PIL import Image
 
@@ -199,7 +199,8 @@ BOARD = {
         ["PUNCH THE SHOT: IT FLIES BACK", "THEN ITS BULLETS: IT COUNTS 3, 2, 1. PUNCH ACROSS YOUR CHEST AS THEY REACH YOU"]),
     7: ("SHIELDSAW", "BLACK", "THE SHIELD IS IN YOUR OFF HAND",
         ["BLOCK: HOLD ITS FACE BETWEEN YOU AND THE SHOT", "BASH: SHOVE ITS FACE INTO THE MONSTER", "HOLD THE OFF TRIGGER, POINT IT AT THE MONSTER: A RING",
-         "HOLD THE OFF TRIGGER, SWING, LET GO: THE DISC FLIES", "HIT THE MONSTER WITH THE DISC"]),
+         "HOLD THE OFF TRIGGER, SWING, LET GO: THE DISC FLIES", "HIT THE MONSTER WITH THE DISC",
+         "PERFECT BLOCK: PUSH THE SHIELD INTO THE SHOT AS IT LANDS"]),
     8: ("SABER", "WHITE", "THE SABER IS IN YOUR MAIN HAND",
         ["CUT THE MONSTER: SWING THE BLADE THROUGH IT", "BLOCK: HOLD THE BLADE ACROSS THE SHOT'S WAY", "THROW: HOLD THE TRIGGER, SWING, LET GO. IT COMES BACK"]),
     9: ("REACH", "ABYSS", "THE KEY IS BEHIND THE BARS ON YOUR RIGHT",
@@ -208,8 +209,9 @@ BOARD = {
     10: ("FIRE AND LIGHT", "YELLOW", "GRENADES ARE ON YOUR BELT",
          ["MAIN HAND TO THE FRONT OF YOUR BELT, MAIN HAND SIDE, PRESS A. PULL THE RING, SWING, LET GO", "LAND ONE BEHIND THE WALL, AT THE RED LOCK",
           "PIN STILL IN: HOLD GRIP, PULL THE TRIGGER OF THE GRENADE HAND: THE NEXT TYPE", "PIN WITH YOUR TEETH: GRENADE TO YOUR MOUTH, HOLD ITS TRIGGER"]),
-    11: ("OFF THE FLOOR", "GREEN", "THE DOOR IS UP ON THE LEDGE",
-         ["AIM AT THE WALL OVER THE LEDGE, CLICK THE RIGHT STICK", "FLY UP ONTO THE LEDGE", "AIM AT THE MONSTER, CLICK THE RIGHT STICK: YOU FLY TO IT AND KICK"]),
+    11: ("GRAPPLE", "GREEN", "THE DOOR IS UP ON THE LEDGE",
+         ["AIM AT THE WALL OVER THE LEDGE, CLICK THE RIGHT STICK", "FLY UP ONTO THE LEDGE", "AIM AT THE MONSTER, CLICK THE RIGHT STICK: YOU FLY TO IT AND KICK",
+          "CHAIN: JUMP IN THE AIR AFTER THE KICK, THEN HOOK THE OTHER MONSTER"]),
     12: ("SLOW", "CYAN", "IT IS TOO FAST TO HIT. SLOW MOTION SPENDS ADRENALINE; KILLS REFILL IT",
          ["CROSS YOUR WRISTS IN FRONT OF YOUR FACE, OR CLICK THE LEFT STICK", "HIT IT WHILE TIME IS SLOW", "CRISIS DIVE: HOLD RIGHT GRIP, CLICK THE LEFT STICK"]),
     13: ("DOWN", "BROWN", "A KILLING HIT PUTS YOU DOWN, NOT DEAD", ["LET IT HIT YOU", "SHOOT YOUR TARGET TO GET UP"]),
@@ -323,7 +325,7 @@ def build():
     crate(-200, y0 + 130, 0, 100 + k)
     pad(60, y0 + 170, "0HEXAA08", half=40, tag=100 + k); T(60, y0 + 170, tid=100 * k + 7, angle=90)
     T(-100, y0 + 190, tid=100 * k + 1)
-    # ---- 11 OFF THE FLOOR (Green): acid wall to wall, the exit on a ledge 96 up
+    # ---- 11 GRAPPLE (Green): acid wall to wall, the exit on a ledge 96 up
     k = 11; y0 = y
     y = room(k, y0, 640, "GREEN", "CYAN", WALL, ceil=288, zout=96)
     R(-W, y0 + 160, W, y0 + 448, floor=-24, ceil=288, ftex="0NUKEA01", light=255, tag=100 + k, wall=WALL, side=WALL)
