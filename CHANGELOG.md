@@ -36,8 +36,9 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   fights do not count against one Boss a map, and the meter does not leave the Tutorial with you.
 - Leaving the Tutorial starts you as a new game does: one life, weapons at level 0, Rank not set. Until now the score,
   lives, weapon levels and Rank you built up in the hall came with you.
-- DOWN: the target you shoot to get up is never boosted. THE BOSS has no mirror. Legion of Bones monsters are kept out
-  of the Tutorial.
+- DOWN: the target you shoot to get up is never boosted. THE BOSS has no mirror. Legion of Bones is kept out of the
+  Tutorial: its rooms hold Brutal Doom's own monsters even with it loaded (the first guard looked for the wrong class
+  names and stopped nothing).
 - The rooms are darker, so each glows in its teacher's color with RSQ Glow In The Dark loaded.
 - A room whose mod is not loaded opens by itself and says NOT LOADED.
 

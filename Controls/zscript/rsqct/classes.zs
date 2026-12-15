@@ -1762,21 +1762,75 @@ class RSQCT_Classes : EventHandler
 	}
 
 	// NO LEGION OF BONES IN THE TUTORIAL (owner 2026-12-15 17:13: "the training map needs to not have legion of bones
-	// compatability ... i can't kill these tiers of color monsters"). Its monsters (LOB..., put in by its skills in place of
-	// Doom's own) get back up as undead after they die, so a wave never ends. In this map one of its monsters is swapped
-	// at once for the plain monster it is made from (its parent class), and anything else of its LOB... kind is removed.
-	void NoBones(Actor a)
+	// compatability"; 18:21: "legion of bones spawns still in here"). Legion of Bones (v1.05) replaces every Doom monster
+	// with a spawner of its own skeleton kind (SkullZombieSpawner replaces ZombieMan, and so on: its DECORATE), and being
+	// loaded after Brutal Doom and XMVE its replacement is the one the engine takes. The first guard here looked for
+	// classes named LOB...: its monsters are not named that (SkullZombie, SkeletonImp, Balrog...), so it stopped nothing.
+	// Now the replacement itself is answered: on this map, a Doom class Legion of Bones would replace becomes Brutal
+	// Doom's own class for it (RifleZombie for ZombieMan...: brutal22test6 and XMVE use the same names), or stays Doom's
+	// when Brutal Doom is not loaded. Nothing changes on any other map.
+	static const String LOB_FOR[] = {
+		"ZombieMan", "RifleZombie", "ShotgunGuy", "ShotgunGuy1", "DoomImp", "Imp", "ChaingunGuy", "ChaingunGuy1",
+		"Demon", "BullDemon", "Spectre", "Spectro", "LostSoul", "TehLostSoul", "HellKnight", "HellKnight2",
+		"BaronOfHell", "BaronofHell2", "Cacodemon", "Cacodemon_", "PainElemental", "PainElemental1",
+		"Revenant", "Revenant1", "Fatso", "Mancubus", "Arachnotron", "Arachnotron1", "Archvile", "TehArchvile",
+		"SpiderMastermind", "TheSpiderMastermind", "WolfensteinSS", "EvilMarine", "DoomImpBall", "FireBall_",
+		"DeadZombieMan", "DeadZombieman1", "DeadShotgunGuy", "DeadShotgunGuy1", "DeadDoomImp", "DeadImp" };
+	// Legion of Bones' own spawners and monsters, and the Doom monster each stands in for
+	static const String LOB_IS[] = {
+		"SkullZombieSpawner", "ZombieMan", "SkullShotgunnerSpawner", "ShotgunGuy", "SkeletonImpSpawner", "DoomImp",
+		"SkullChaingunnerSpawner", "ChaingunGuy", "SkeletonDemonSpawner", "Demon", "GhostSpectreSpawner", "Spectre",
+		"DragonSoulSpawner", "LostSoul", "SlayerKnightSpawner", "HellKnight", "BalrogSpawner", "BaronOfHell",
+		"CacoLichSpawner", "Cacodemon", "PainbringerSpawner", "PainElemental", "PhantomRevenantSpawner", "Revenant",
+		"AbhorrentSpawner", "Fatso", "ArachnoboneSpawner", "Arachnotron", "ReaperSpawner", "Archvile",
+		"ConquerorSpawner", "SpiderMastermind", "RetroSkeletonSpawner", "WolfensteinSS", "SkeletonImpBall", "DoomImpBall",
+		"LOBDeadZombieMan", "DeadZombieMan", "LOBDeadShotgunGuy", "DeadShotgunGuy", "LOBDeadDoomImp", "DeadDoomImp",
+		"SkullZombie", "ZombieMan", "SkullZombieSpawn", "ZombieMan", "SkullShotgunner", "ShotgunGuy", "SkullShotgunnerSpawn", "ShotgunGuy",
+		"SkeletonImp", "DoomImp", "SkeletonImpSpawn", "DoomImp", "SkullChaingunner", "ChaingunGuy", "SkullChaingunnerSpawn", "ChaingunGuy",
+		"SkeletonDemon", "Demon", "SkeletonDemonSpawn", "Demon", "GhostSpectre", "Spectre", "GhostSpectreSpawn", "Spectre", "FakeGhostSpectre", "Spectre",
+		"DragonSoul", "LostSoul", "SlayerKnight", "HellKnight", "SlayerKnightSpawn", "HellKnight", "Balrog", "BaronOfHell", "BalrogSpawn", "BaronOfHell",
+		"CacoLich", "Cacodemon", "CacoLichSpawn", "Cacodemon", "Painbringer", "PainElemental", "PhantomRevenant", "Revenant", "PhantomRevenant2", "Revenant",
+		"PhantomRevenantSpawn", "Revenant", "Abhorrent", "Fatso", "AbhorrentSpawn", "Fatso", "Arachnobone", "Arachnotron", "ArachnoboneSpawn", "Arachnotron",
+		"Reaper", "Archvile", "ReaperSpawn", "Archvile", "Conqueror", "SpiderMastermind", "ConquerorSpawn", "SpiderMastermind", "RetroSkeleton", "WolfensteinSS",
+		"LOBZombieMan", "ZombieMan", "LOBShotgunGuy", "ShotgunGuy", "LOBDoomImp", "DoomImp", "LOBChaingunGuy", "ChaingunGuy", "LOBDemon", "Demon",
+		"LOBSpectre", "Spectre", "LOBLostSoul", "LostSoul", "LOBHellKnight", "HellKnight", "LOBBaronOfHell", "BaronOfHell", "LOBCacodemon", "Cacodemon",
+		"LOBRevenant", "Revenant", "LOBMancubus", "Fatso", "LOBArachnotron", "Arachnotron", "LOBArchvile", "Archvile", "LOBSpiderMastermind", "SpiderMastermind" };
+	// the Doom class a Legion of Bones class stands in for ("" when it is not one of its)
+	clearscope String BonesOf(String n)
+	{
+		for (int i = 0; i + 1 < LOB_IS.Size(); i += 2) if (LOB_IS[i] ~== n) return LOB_IS[i + 1];
+		return "";
+	}
+	// what that Doom class is without Legion of Bones: Brutal Doom's class for it, or Doom's own
+	clearscope class<Actor> Unboned(String doom)
+	{
+		for (int i = 0; i + 1 < LOB_FOR.Size(); i += 2)
+		{
+			if (!(LOB_FOR[i] ~== doom)) continue;
+			class<Actor> bd = LOB_FOR[i + 1];
+			if (bd) return bd;
+		}
+		class<Actor> d = doom;
+		return d;
+	}
+	override void CheckReplacement(ReplaceEvent e)
+	{
+		if (!e.Replacement || !(level.MapName ~== "RSQCLASS")) return;
+		String doom = BonesOf(e.Replacement.GetClassName());
+		if (doom == "") return;
+		let c = Unboned(doom);
+		if (c) { e.Replacement = c; e.IsFinal = true; }
+	}
+	// one that got in some other way (spawned by name): the same swap, where it stands
+	void NoBones(Actor a, String doom)
 	{
 		if (!a || a.bDestroyed) return;
 		String n = a.GetClassName();
-		class<Actor> pc = (class<Actor>)(a.GetParentClass());
-		if (a.bIsMonster && pc && pc != "Actor")
-		{
-			let b = Actor.Spawn(pc, a.pos, NO_REPLACE);
-			if (b) { b.angle = a.angle; b.ChangeTid(a.tid); b.target = a.target; }
-			Log(String.Format("no Legion of Bones here: %s swapped for %s", n, b ? Cls(b) : "nothing"));
-		}
-		else Log(String.Format("no Legion of Bones here: %s removed", n));
+		let c = Unboned(doom);
+		Actor b = null;
+		if (c && (a.bIsMonster || a is "RandomSpawner")) b = Actor.Spawn(c, a.pos, NO_REPLACE);
+		if (b) { b.angle = a.angle; b.ChangeTid(a.tid); b.target = a.target; }
+		Log(String.Format("no Legion of Bones here: %s swapped for %s", n, b ? Cls(b) : "nothing"));
 		a.ClearCounters();
 		a.Destroy();
 	}
@@ -1784,8 +1838,8 @@ class RSQCT_Classes : EventHandler
 	{
 		if (active && e.Thing)
 		{
-			String ln = e.Thing.GetClassName();
-			if (ln.Left(3) == "LOB") { NoBones(e.Thing); return; }
+			String doom = BonesOf(e.Thing.GetClassName());
+			if (doom != "") { NoBones(e.Thing, doom); return; }
 		}
 		if (active && cur == R_BACK && core[R_BACK] && e.Thing && shots.Size() == 0 && (e.Thing.GetClassName() == 'RSQML_HitOM' || e.Thing.GetClassName() == 'RSQML_HitVM'))
 		{ Log("back: a swat's spark"); Extra(R_BACK, 1, "SWATTED"); return; }
