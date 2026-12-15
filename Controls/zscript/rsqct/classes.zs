@@ -581,7 +581,7 @@ class RSQCT_Classes : EventHandler
 		// (debug) a jump: the button, and how far over the floor 4 tics on (owner 16:52: "why can i not jump at all")
 		if (Debug() && (mo.player.cmd.buttons & BT_JUMP) && !(mo.player.oldbuttons & BT_JUMP)) jumpAt = level.maptime;
 		if (Debug() && jumpAt > 0 && level.maptime - jumpAt == 4)
-			Log(String.Format("jump: %.1f over the floor, vel z %.1f, onground %d, jumpz %.1f, level allows %d", mo.pos.z - mo.floorz, mo.vel.z, mo.player.onground, mo.JumpZ, level.IsJumpingAllowed()));
+			Log(String.Format("jump: %.1f over the floor, vel z %.1f, onground %d, jumpz %.1f, level allows %d, crouch factor %.2f (under 0.75 the engine's own jump is refused; RSQCT_LowJump makes it)", mo.pos.z - mo.floorz, mo.vel.z, mo.player.onground, mo.JumpZ, level.IsJumpingAllowed(), mo.player.crouchfactor));
 		if (cur == R_BOSS) BigBarTick();
 		if (cur >= 0) RoomTick(mo, tag);
 		prevReady = Cls(mo.player.ReadyWeapon);

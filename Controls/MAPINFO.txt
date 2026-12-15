@@ -3,7 +3,7 @@
 // RSQCT_TrainAsk: the first-load question, PLAY THE TUTORIAL? (zscript/rsqct/trainask.zs), after RSQCT_FirstRun's.
 GameInfo
 {
-	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Classes"
+	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Classes", "RSQCT_LowJump"
 }
 
 // THE TUTORIAL (2026-12-14): maps/RSQCLASS.wad, written by tools/classroom/gen_classroom.py; zscript/rsqct/classes.zs.
