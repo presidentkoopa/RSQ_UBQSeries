@@ -468,16 +468,16 @@ Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimiza
 ### FX Lab
 
 Experimental looks for the series, made to be loaded last and taken out again: nothing in a shipped mod changes. Each
-pack's banner downloads it. Where there is an EXPERIMENTAL build, load that one or the plain one, never both.
+pack's banner downloads it (the EXPERIMENTAL build, where there is one). Load the EXPERIMENTAL build or the plain one, never both.
 
 <p align="center"><img src="design/readme_art/mods/fxlabguns_divider.png" alt=""></p>
 
 <a name="fxlab-guns"></a>
 <p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabguns_title.gif" alt="RSQ FX Lab: Guns"></a></p>
 
-[RSQ FX Lab: Guns - Main Page](lab/fx_lab/experimental/fxguns/README.md) &nbsp;&middot;&nbsp; banner: the EXPERIMENTAL build
+[RSQ FX Lab: Guns - Main Page](lab/fx_lab/experimental/fxguns/README.md) &nbsp;&middot;&nbsp; Download: [EXPERIMENTAL](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns_EXPERIMENTAL.pk3) (every effect on) or [plain](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) (load one, not both)
 
-Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color: the gun turns red as its magazine runs low, shows a red glitch when it is empty, pulses cyan on a head shot, has a white band sweep down it on a Gun Bonsai level up, and pulses pale ice when you gain a life. Legendaries keep their own colors and gold. Plain build: [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3), every effect off until you turn it on.
+Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color: the gun turns red as its magazine runs low, shows a red glitch when it is empty, pulses cyan on a head shot, has a white band sweep down it on a Gun Bonsai level up, and pulses pale ice when you gain a life. Legendaries keep their own colors and gold.
 
 <p align="center"><img src="design/readme_art/screens/fxlab_guns_experimental.png" alt="RSQ FX Lab: Guns, in the game" width="680"></p>
 
@@ -488,9 +488,9 @@ Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color: the g
 <a name="fxlab-hits"></a>
 <p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabhits_title.gif" alt="RSQ FX Lab: Hits"></a></p>
 
-[RSQ FX Lab: Hits - Main Page](lab/fx_lab/experimental/fxhits/README.md) &nbsp;&middot;&nbsp; banner: the EXPERIMENTAL build
+[RSQ FX Lab: Hits - Main Page](lab/fx_lab/experimental/fxhits/README.md) &nbsp;&middot;&nbsp; Download: [EXPERIMENTAL](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits_EXPERIMENTAL.pk3) (every effect on) or [plain](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) (load one, not both)
 
-Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's clock so they slow with SlowMo. A tiered monster dies in a burst of its own frame and color; Cyan leaves ice echoes when it hops, Abyss leaves violet ghosts when it blinks. Left: a Red-tier Hell Knight. Right: its death. Plain build: [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3).
+Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's clock so they slow with SlowMo. A tiered monster dies in a burst of its own frame and color; Cyan leaves ice echoes when it hops, Abyss leaves violet ghosts when it blinks. Left: a Red-tier Hell Knight. Right: its death.
 
 <p align="center"><img src="design/readme_art/screens/fxlab_hits.png" alt="RSQ FX Lab: Hits, in the game" width="900"></p>
 
@@ -501,9 +501,9 @@ Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's c
 <a name="fxlab-enemies"></a>
 <p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabenemies_title.gif" alt="RSQ FX Lab: Enemies"></a></p>
 
-[RSQ FX Lab: Enemies - Main Page](lab/fx_lab/experimental/fxlab_enemies/README.md) &nbsp;&middot;&nbsp; banner: the EXPERIMENTAL build
+[RSQ FX Lab: Enemies - Main Page](lab/fx_lab/experimental/fxlab_enemies/README.md) &nbsp;&middot;&nbsp; Download: [EXPERIMENTAL](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies_EXPERIMENTAL.pk3) (every effect on) or [plain](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3) (load one, not both)
 
-A shader for every monster tier, on RSQ Monsters and the twelve RSQ_BDXMTiers packs: each color gets its own look, a synthwave edge, a hit burst or ring, and a wipe when a monster goes up a tier. The picture: one Baron per tier, down, and each look, across. Plain build: [RSQ_FXLab_Enemies.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3).
+A shader for every monster tier, on RSQ Monsters and the twelve RSQ_BDXMTiers packs: each color gets its own look, a synthwave edge, a hit burst or ring, and a wipe when a monster goes up a tier. The picture: one Baron per tier, down, and each look, across.
 
 <p align="center"><img src="design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ FX Lab: Enemies, in the game" width="600"></p>
 
