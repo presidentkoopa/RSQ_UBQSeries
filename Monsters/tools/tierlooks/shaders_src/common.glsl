@@ -108,14 +108,57 @@ bool LT_On(inout Material m, int bit)
 //   view stretches world y by 1.2, hw_drawinfo.cpp:422).
 //   uh, the sprite's horizontal axis: normalize(up x Nu), or where that plane is blind (the line of constant v level
 //   with the eye) the horizontal part of the world gradient of u; tan(roll) = -Nv.y / (1.2 * Nv.uh).
-// Mirrored frames flip u: the same lines, the same answer. Head roll and pitch are in ViewMatrix. Square pixels assumed.
+// Mirrored frames flip u: the same lines, the same answer. Head roll and pitch are in ViewMatrix. A pixel that is not
+// as wide as it is tall in the eye's tangent plane is allowed for (RS_PixelShape below).
 // Simulated with the engine's own matrices in float32 (out/fxlab/sim): worst error 0.03 degree at 32..3000 units,
 // map coordinates to 12000, against a half step of 0.075.
 // du, dv: the gradients of u and v at this pixel, taken at the very top of SetupMaterial, before any branch or discard.
 const float RS_BUS_STEP = 0.15;    // degrees per step: |lean| = (1 + code) steps, + half a step for Channel Debug
 const float RS_BUS_SIGN = 1.0;     // the side a positive Roll leans to, as this decode sees it (tools/gpu_check.py side)
 
-int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool halfStep)
+// THE SHAPE OF A PIXEL (owner 2026-12-15 15:18 and 16:43, screenshots: upright strips of the hit flash's cyan and white
+// on a monster; 18:05: "we have a problem in our monster shader ... your solution was to turn off the shader. you fixed
+// it in a bad way. and your solution is to revert everything"). The decode takes a line's direction on the screen,
+// (x, y) in pixels, as its direction in the eye's own x and y. That is only true when a pixel is as wide as it is tall
+// in the eye's tangent plane, and a headset's eye picture need not be (its field of view is not the same left, right,
+// up and down, and its target is not square). Simulated (tools/tierlooks/sim/bus_sim.py, the decode below on the CPU
+// with float32 pixelpos, head pitch to 25 degrees and roll to 8): pixels 1% off square misread 57 of 100 of a
+// monster's pixels, 3% off 85, and because the lines of a sprite lean differently across it when you look up or down
+// at it, the misread comes in upright strips.
+// The answer: how many times taller than wide a pixel is, in the tangent plane. It is the same number everywhere in
+// the picture, so it is not measured between neighbouring pixels (the 16:59 try did that: pixelpos is float32, a step
+// of one pixel is lost in its rounding, and 3 pixels in 10 read a wrong code: the "fuzzy" monsters of 17:54). It is
+// read across the whole picture instead: ProjectionMatrix gives the picture's width and height in tangents, and this
+// pixel's own place in the picture (gl_FragCoord, exact) against where the projection puts it gives the picture's
+// width and height in pixels. Simulated: every pixel right, on square and on not-square pictures alike.
+// Square pixels: the answer is 1 and nothing changes. A picture that does not start at the target's corner (a status
+// bar, two eyes side by side) would give a wrong size: the size is checked against the rough one from the
+// neighbouring pixels (good to a few percent), and when they disagree the pixel is taken as square, as before.
+float RS_PixelShape(vec3 E, vec4 J)
+{
+	vec4 c = ProjectionMatrix * vec4(E, 1.0);
+	if (abs(c.w) < 1.0e-6) return 1.0;
+	vec2 n = c.xy / c.w + vec2(1.0);
+	if (n.x < 1.0e-3 || n.y < 1.0e-3) return 1.0;
+	vec2 wh = 2.0 * gl_FragCoord.xy / n;                    // the picture's width and height in pixels
+	float px = abs(ProjectionMatrix[0][0]) * wh.x, py = abs(ProjectionMatrix[1][1]) * wh.y;
+	if (px < 1.0e-6 || py < 1.0e-6) return 1.0;
+	float r = px / py;
+	if (!(r > 0.5 && r < 2.0)) return 1.0;
+	float jx = abs(J.x), jy = abs(J.w);
+	if (jx < 1.0e-12 || jy < 1.0e-12) return 1.0;
+	float rd = jy / jx;
+	if (abs(r - rd) > 0.08 * rd) return 1.0;
+	return r;
+}
+vec3 RS_EyeDir(float r, vec2 s)
+{
+	vec2 t = vec2(s.x, s.y * r);
+	float l = length(t);
+	return l > 0.0 ? vec3(t / l, 0.0) : vec3(s, 0.0);
+}
+
+int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, float shape, out bool side, out bool halfStep)
 {
 	side = true;
 	halfStep = false;
@@ -127,8 +170,8 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 	vec3 E = (ViewMatrix * vec4(pixelpos.xyz, 1.0)).xyz;
 	if (E.z > -1.0) return 0;
 	mat3 At = transpose(mat3(ViewMatrix));
-	vec3 Nv = At * cross(E, vec3(-du.y, du.x, 0.0));
-	vec3 Nu = At * cross(E, vec3(-dv.y, dv.x, 0.0));
+	vec3 Nv = At * cross(E, RS_EyeDir(shape, vec2(-du.y, du.x)));
+	vec3 Nu = At * cross(E, RS_EyeDir(shape, vec2(-dv.y, dv.x)));
 	float lv = length(Nv), lu = length(Nu);
 	if (lv < 1.0e-12 || lu < 1.0e-12) return 0;
 	// the sprite's horizontal axis, two ways:
@@ -350,6 +393,10 @@ void SetupMaterial(inout Material material)
 	vec2 rsDu = (vec2(dFdx(rsAu), dFdy(rsAu)) - vTexCoord.s * rsDw) / rsW;
 	vec2 rsDv = (vec2(dFdx(rsAv), dFdy(rsAv)) - vTexCoord.t * rsDw) / rsW;
 	vec3 rsPx = dFdx(pixelpos.xyz), rsPy = dFdy(pixelpos.xyz);
+	// for RS_PixelShape's check only: a rough screen-to-tangent-plane step from the neighbouring pixels
+	vec3 rsE = (ViewMatrix * vec4(pixelpos.xyz, 1.0)).xyz;
+	vec2 rsTan = rsE.xy / max(-rsE.z, 0.001);
+	vec4 rsJ = vec4(dFdx(rsTan.x), dFdy(rsTan.x), dFdx(rsTan.y), dFdy(rsTan.y));
 	SetMaterialProps(material, vTexCoord.st);
 	// Stencil, shaded, inverse (invulnerability), fog layer: draw what the engine asked for (the stencil hit flash).
 	int mode = uTextureMode & 0xffff;
@@ -363,7 +410,7 @@ void SetupMaterial(inout Material material)
 	bool rsRoom = RS_GlowRead(rsGlow, rsBand);
 	if (rsRoom) material.Base.rgb = material.Base.rgb / max(uObjectColor.rgb, vec3(0.01)) * mix(vec3(1.0), uObjectColor.rgb, 0.5);
 	bool rsSide, rsHalf;
-	int rsN = RS_BusDecode(rsDu, rsDv, rsPx, rsPy, rsSide, rsHalf);
+	int rsN = RS_BusDecode(rsDu, rsDv, rsPx, rsPy, RS_PixelShape(rsE, rsJ), rsSide, rsHalf);
 	LT_Code = rsN > 0 ? rsN - 1 : rsN;           // owned: 0..14; not owned: 0; a bad read: -1
 	LT_Arc = rsN > 0 && rsSide;                 // a monster the bus does not own: no finish (the default)
 	LT_Dbg = false;   // Channel Debug removed (2026-12-15)
