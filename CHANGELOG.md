@@ -66,6 +66,9 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   shape is now read from the projection, the same for every pixel. Checked by simulation (`Monsters/tools/tierlooks/sim`)
   and on the rig; not yet seen in a headset.
 - RSQ Melee: the boxing gloves are gone; the Guard works with bare fists.
+- RSQ FX Lab Guns: Low Ammo starts at a quarter of a magazine (was half) and is the lab's Glitch and Dissolve together:
+  the gun tears, throws magenta and cyan blocks and burns away in holes, five steps, worst at the last round. An
+  empty gun is matte red; the white glint sweeping over it is gone.
 - Radiant Silvergun Options opens on the row you were last on, not on Go to Tutorial every time.
 - RSQ Glow In The Dark: Darkness Mode's default is DarkDoom Lite (an install still on the old default, Compress, moves
   to it once).

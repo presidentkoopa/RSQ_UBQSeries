@@ -255,21 +255,23 @@ def main():
                     '\tShader "shaders/rsqfxg/RS_Overheat.fp"', '\tSpeed 1.0',
                     '\tTexture "RSHeatMask" "models/rsqfxg/heat/%s_mask.png"' % k,
                     '\tDefine "RS_HEAT_LEVEL" = "%.2f"' % (lv / 4.0), '}', '']
-    add += ['// ---- the empty glitch (red) ----', '']
+    add += ['// ---- empty: matte red (RS_EmptyRed.fp; owner 2026-12-15 18:42: the shimmer was too shiny) ----', '']
     for b, c in BANDS.items():
         tint = 'vec3(%.3f, %.3f, %.3f)' % tuple(v / 255.0 for v in c)
         for f in sorted(gold_src):
+            # owner 2026-12-15 18:42: the red shimmer was too shiny; matte red, no glint (RS_EmptyRed.fp)
             add += ['HardwareShader "models/rsqfxg/band/%s/%s"' % (b, f), '{',
-                    '\tShader "shaders/rsqfxg/RS_GoldShimmer.fp"', '\tSpeed 1.0',
-                    '\tDefine "RS_GOLD_MIX" = "0.55"', '\tDefine "RS_GOLD_TINT" = "%s"' % tint, '}', '']
-    # Ammo Red: the lab's glitch (lab/model_looks RS_Glitch.fp, unchanged) in two reds, stronger each step
-    RATE, AMT = (5.0, 7.0, 9.0, 12.0, 15.0), (0.15, 0.22, 0.30, 0.40, 0.50)
-    add += ['// ---- EXPERIMENTAL: Ammo Red, the lab glitch (lab/model_looks RS_Glitch.fp) in two reds, stronger each step ----', '']
+                    '\tShader "shaders/rsqfxg/RS_EmptyRed.fp"', '\tSpeed 1.0', '}', '']
+    # Low Ammo (owner 2026-12-15 18:42): the lab's Glitch and Dissolve in one shader, stronger each step, from a quarter of
+    # the magazine to its last round; red is for empty
+    RATE, AMT, DIS = (6.0, 8.0, 10.0, 13.0, 16.0), (0.15, 0.25, 0.35, 0.45, 0.60), (0.00, 0.08, 0.16, 0.26, 0.38)
+    add += ["// ---- Low Ammo: the lab's Glitch and Dissolve in one shader (RS_AmmoOut.fp), stronger each step (owner 2026-12-15 18:42) ----", '']
     for f in sorted(os.listdir(os.path.join(OUTM, 'ammo'))):
         n = int(f[-5]) - 1
-        add += ['HardwareShader "models/rsqfxg/ammo/%s"' % f, '{', '\tShader "shaders/rsqfxg/RS_Glitch.fp"', '\tSpeed 1.0',
+        add += ['HardwareShader "models/rsqfxg/ammo/%s"' % f, '{', '\tShader "shaders/rsqfxg/RS_AmmoOut.fp"', '\tSpeed 1.0',
+                '\tTexture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"',
                 '\tDefine "RS_GLITCH_RATE" = "%.1f"' % RATE[n], '\tDefine "RS_GLITCH_AMOUNT" = "%.2f"' % AMT[n],
-                '\tDefine "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"', '\tDefine "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"', '}', '']
+                '\tDefine "RS_DISSOLVE_FIXED" = "%.2f"' % DIS[n], '}', '']
     # the event beats glow: a white brightmap, so a pulse reads in a dark room
     Image.new('L', (8, 8), 255).save(os.path.join(OUTM, 'event', 'white8.png'))
     add += ['// ---- EXPERIMENTAL: the event beats (head shot, level-up, life) are fullbright ----', '']

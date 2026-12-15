@@ -620,9 +620,12 @@ class RSQFXG_Handler : EventHandler
 		let m = wpn ? wpn.Ammo2 : null;
 		if (!m || m.MaxAmount <= 1) return 0;
 		if (m.Amount <= 0) return 6;
+		// owner 2026-12-15 18:42: "when a weapon has 25% or less remaining and we ramp up more and more until out of
+		// ammo then we turn red": five steps from a quarter of the magazine down, the last round always the fifth
 		double f = double(m.Amount) / m.MaxAmount;
-		if (f >= 0.5) return 0;
-		return clamp(int((0.5 - f) / 0.5 * 5.0) + 1, 1, 5);
+		if (f > 0.25) return 0;
+		if (m.Amount == 1) return 5;
+		return clamp(int((0.25 - f) / 0.25 * 5.0) + 1, 1, 5);
 	}
 
 	// ---------------------------------------------------------------------------------------------- the beats

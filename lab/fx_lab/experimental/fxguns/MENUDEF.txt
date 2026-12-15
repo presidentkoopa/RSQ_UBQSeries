@@ -27,7 +27,7 @@ OptionMenu "RSQFXG_Options"
 	Class "RSQFXG_TipMenu"
 	Title "RSQ FX LAB: GUNS"
 	StaticText "Gun", 1
-	// tip: Under half a magazine, red neon glitch tears through the gun, five steps to nearly constant at the last round. A reload calms it.
+	// tip: At a quarter of a magazine the gun starts to glitch and burn away, five steps, worst at the last round. Empty, it turns red.
 	Option "Low Ammo", "rsqfxgx_ammored", "OnOff", "rsqfxgx_on"
 	// tip: Empty magazine: the gun goes red glitch, steady, until you reload.
 	Option "Empty", "rsqfxgx_empty", "OnOff", "rsqfxgx_on"

@@ -204,202 +204,152 @@ HardwareShader "models/rsqfxg/gold/g24.png"
 
 HardwareShader "models/rsqfxg/band/red/g00.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g01.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g02.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g03.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g04.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g05.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g06.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g07.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g08.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g09.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g10.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g11.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g12.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g13.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g14.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g15.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g16.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g17.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g18.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g19.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g20.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g21.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g22.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g23.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 HardwareShader "models/rsqfxg/band/red/g24.png"
 {
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
 	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
 
 // ---- EXPERIMENTAL: the event beats (head shot, level-up, life) are fullbright ----
@@ -606,1256 +556,1256 @@ material texture "models/rsqfxg/event/s243.png" { brightmap "models/rsqfxg/event
 material texture "models/rsqfxg/event/s244.png" { brightmap "models/rsqfxg/event/white8.png" }
 
 
-// ---- EXPERIMENTAL: Ammo Red, the lab glitch (lab/model_looks RS_Glitch.fp) in two reds, stronger each step ----
+// ---- Low Ammo: the lab's Glitch and Dissolve in one shader (RS_AmmoOut.fp), stronger each step (owner 2026-12-15 18:42) ----
 
 HardwareShader "models/rsqfxg/ammo/a001.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a002.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a003.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a004.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a005.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a011.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a012.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a013.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a014.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a015.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a021.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a022.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a023.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a024.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a025.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a031.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a032.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a033.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a034.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a035.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a041.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a042.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a043.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a044.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a045.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a051.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a052.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a053.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a054.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a055.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a061.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a062.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a063.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a064.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a065.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a071.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a072.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a073.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a074.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a075.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a081.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a082.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a083.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a084.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a085.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a091.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a092.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a093.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a094.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a095.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a101.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a102.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a103.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a104.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a105.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a111.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a112.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a113.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a114.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a115.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a121.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a122.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a123.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a124.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a125.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a131.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a132.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a133.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a134.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a135.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a141.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a142.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a143.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a144.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a145.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a151.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a152.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a153.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a154.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a155.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a161.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a162.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a163.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a164.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a165.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a171.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a172.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a173.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a174.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a175.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a181.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a182.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a183.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a184.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a185.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a191.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a192.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a193.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a194.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a195.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a201.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a202.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a203.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a204.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a205.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a211.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a212.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a213.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a214.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a215.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a221.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a222.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a223.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a224.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a225.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a231.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a232.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a233.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a234.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a235.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 HardwareShader "models/rsqfxg/ammo/a241.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "5.0"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
 	Define "RS_GLITCH_AMOUNT" = "0.15"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
 }
 
 HardwareShader "models/rsqfxg/ammo/a242.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "7.0"
-	Define "RS_GLITCH_AMOUNT" = "0.22"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
 }
 
 HardwareShader "models/rsqfxg/ammo/a243.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "9.0"
-	Define "RS_GLITCH_AMOUNT" = "0.30"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
 }
 
 HardwareShader "models/rsqfxg/ammo/a244.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "12.0"
-	Define "RS_GLITCH_AMOUNT" = "0.40"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
 }
 
 HardwareShader "models/rsqfxg/ammo/a245.png"
 {
-	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
 	Speed 1.0
-	Define "RS_GLITCH_RATE" = "15.0"
-	Define "RS_GLITCH_AMOUNT" = "0.50"
-	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
-	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
 }
 
 // ---- the standing look (RS_LegendFX.fp): rarity base + Gun Bonsai elements, one block per gun per combination;
