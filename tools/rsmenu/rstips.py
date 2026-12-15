@@ -37,6 +37,11 @@ LOOK = {
     'Monsters':   ('8CD448', 'monsters'),     # the Green tier
     'Graveyard':  ('E8B04A', 'graveyard'),    # candle light
     'Gore':       ('C81E1E', 'gore'),         # blood
+    # the shipped Glow In The Dark and the FX Lab packs build from lab/fx_lab/experimental/ (2026-12-15)
+    'gitd_experimental': ('40E0B0', 'glowinthedark'),   # glow green
+    'fxguns':     ('FFB040', 'fxlabguns'),    # legendary orange-gold
+    'fxhits':     ('E04040', 'fxlabhits'),    # hit red
+    'fxlab_enemies': ('9060FF', 'fxlabenemies'),   # Abyss violet
 }
 DEFAULT_ACCENT = 'D070E0'                     # Gun Bonsai VR's DESCRIPTION magenta
 

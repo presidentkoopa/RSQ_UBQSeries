@@ -1,9 +1,10 @@
-# RSQ FX Lab: Hits (EXPERIMENTAL build, 2026-12-15)
+# RSQ FX Lab: Hits (`pk3/RSQ_FXLab_Hits.pk3`)
 
-**This file replaces RSQ_FXLab_Hits.pk3: load one or the other, never both.** Its switches have new names (`rsqhx_*`), so
-every effect starts **On** in this build, even where the old pack's Off values are saved in your config.
+The only FX Lab Hits build (the experimental one took the plain name 2026-12-15). Load it last. Its switches are
+`rsqhx_*` and are saved between sessions. On by default: Dissolve Deaths, Glints, Cyan Echoes, Abyss Ghosts. Off by
+default: Tier Deaths, Boss Finale, Wall Cracks, Explosions, Hit Sparks.
 
-New in this build (the monster effects left out of FX Lab: Enemies):
+Added to this build (the monster effects left out of FX Lab: Enemies):
 
 | Effect | When | What you see |
 |---|---|---|
@@ -20,7 +21,7 @@ Tier). Shoot near a Cyan to make it hop, hit an Abyss until it blinks, and kill 
 
 ---
 
-# RSQ FX Lab: Hits (EXPERIMENTAL)
+# RSQ FX Lab: Hits
 
 Arcade, Doom-flavored pixel-art hit and death effects for the RSQ series. Owner, 2026-12-14: "feel free to get wild,
 this is an experimental mod anyway". Every piece is a pre-drawn sprite on a short-lived actor (no particles, no

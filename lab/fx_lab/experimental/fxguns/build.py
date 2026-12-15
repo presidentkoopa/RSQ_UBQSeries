@@ -12,8 +12,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 args = [a for a in sys.argv[1:] if a != '--gen']
 OUT = args[0] if args else os.path.join(REPO, 'pk3', 'RSQ_FXLab_Guns.pk3')
-TOP = ['zscript.txt', 'CVARINFO.txt', 'MAPINFO.txt', 'MENUDEF.txt', 'GLDEFS.txt', 'TEXTURES.rsqfxg', 'README.md', 'CREDITS.txt', 'MODELDEF.txt']
-DIRS = ['zscript', 'sprites', 'models', 'shaders']
+TOP = ['zscript.txt', 'CVARINFO.txt', 'MAPINFO.txt', 'MENUDEF.txt', 'GLDEFS.txt', 'TEXTURES.rsqfxg', 'README.md', 'CREDITS.txt', 'MODELDEF.txt',
+       'language.rstips']   # the menu's tooltip text (tools/rsmenu/menutool.py tips, 2026-12-15)
+DIRS = ['zscript', 'sprites', 'models', 'shaders', 'graphics']   # graphics/rstip: the tooltip panel's icon
 
 
 def main():

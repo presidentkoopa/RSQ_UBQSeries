@@ -952,7 +952,7 @@ class RSQGD_Handler : EventHandler
 		// SHUFFLE and RANDOMIZE stand down while a sequence owns the glow, as the Randomize Colours button does (GD7, 2026-11-16)
 		if ((e.Name ~== "rsqgd_shuffle" || e.Name ~== "rsqgd_randomize") && SequenceBusySynced())
 		{
-			if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colours held during a Boss fight or sequence");
+			if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colors held during a Boss fight or sequence");
 			return;
 		}
 		if (e.Name ~== "rsqgd_shuffle")
@@ -982,7 +982,7 @@ class RSQGD_Handler : EventHandler
 		{
 			if (SequenceBusySynced())
 			{
-				if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colours held during a Boss fight or sequence");
+				if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colors held during a Boss fight or sequence");
 				return;
 			}
 			Reroll();

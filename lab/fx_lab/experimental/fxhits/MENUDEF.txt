@@ -24,27 +24,28 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQFXH_Options"
 {
+	Class "RSQFXH_TipMenu"
 	Title "RSQ FX LAB: HITS"
 	StaticText " "
 	// tip: Every effect below at once.
 	Option "FX Lab: Hits", "rsqhx_on", "OnOff"
 	StaticText " "
-	// tip: Each RSQ Monsters tier color dies its own way.
+	// tip: Each tier dies its own way: Blue lightning, Cyan shatters to ice, Green acid fire, Red a shockwave ring, Gray stone chunks, Abyss a dark vortex.
 	Option "Tier Deaths", "rsqhx_tdeaths", "OnOff"
-	// tip: A tier monster's body burns off in its tier colour, top to bottom, shedding pixels; the corpse is left as it was.
+	// tip: A tier monster's body burns off top to bottom in its tier color, shedding square pixels. The corpse stays.
 	Option "Dissolve Deaths", "rsqhx_dissolve", "OnOff"
-	// tip: When an RSQ Miniboss fight is over: a fire ring, rocks, cracks and a rainbow wave.
+	// tip: When a Miniboss fight is won: a rainbow pixel wave, floor cracks, a ring of fire, thrown rocks and a dust ring.
 	Option "Boss Finale", "rsqhx_bossfin", "OnOff"
-	// tip: RSQ Miniboss weak points glint gold; a hit pings, a break bursts.
+	// tip: Miniboss weak points glint gold. A hit pings gold, a break bursts.
 	Option "Glints", "rsqhx_glints", "OnOff"
 	// tip: Cyan's sideways hop leaves an ice-blue trail of copies of itself.
 	Option "Cyan Echoes", "rsqhx_echo_cyan", "OnOff"
-	// tip: Abyss: a blink leaves a violet ghost where it was, and while phased it sheds ghosts.
+	// tip: Abyss leaves a violet ghost where it blinks from, and sheds ghosts while phased.
 	Option "Abyss Ghosts", "rsqhx_echo_abyss", "OnOff"
-	// tip: RSQ Melee's Wall Splat leaves a crack in the wall.
+	// tip: Melee's Wall Splat leaves a glowing crack in the wall, with dust and rock chips.
 	Option "Wall Cracks", "rsqhx_wsplat", "OnOff"
-	// tip: A flash, a fireball, sparks and smoke on barrels, rockets and grenades; the Incendiary Launcher's fire stays on the floor.
+	// tip: Rockets, grenades and barrels: a fire flash, a fireball, a fire column, sparks, black smoke.
 	Option "Explosions", "rsqhx_booms", "OnOff"
-	// tip: Bullets and punches on a tiered monster spark in its tier color.
+	// tip: Your bullets and punches spark in a tier monster's color.
 	Option "Hit Sparks", "rsqhx_hsparks", "OnOff"
 }

@@ -1,12 +1,12 @@
-# RSQ FX Lab: Enemies (EXPERIMENTAL) (`RSQ_FXLab_Enemies.pk3`)
+# RSQ FX Lab: Enemies (`pk3/RSQ_FXLab_Enemies.pk3`)
 
-FX Lab Enemies with **a number per monster in its tier shader**. Stock QuestZDoom 17.3 has no per-actor shader uniform,
+The only FX Lab Enemies build (the experimental one took the plain name 2026-12-15), with **a number per monster in its tier shader**. Stock QuestZDoom 17.3 has no per-actor shader uniform,
 so this pack sends one through the monster's own sprite: a lean of a fraction of a degree that its tier shader measures
 back. Every look below rides on it. Build: `python3 -I build.py` (reads the tier packs from the series repo).
 
 ## Load order
 
-This pack **replaces** RSQ_FXLab_Enemies.pk3. Do not load both (same settings, same classes). Load it last:
+Load it last:
 
 ```
 Brutal Doom 22, BD22 VR Reloaded, ...the RSQ series..., RSQ_Monsters.pk3, RSQ_BDXMTiers_*.pk3 (all twelve),
@@ -15,14 +15,14 @@ RSQ_FXLab_Enemies.pk3
 
 ## Switches
 
-Options > Radiant Silvergun Options > **RSQ FX Lab: Enemies (Experimental)**. Every row is On/Off and live.
+Options > Radiant Silvergun Options > **FX Lab: Enemies**. Every row is On/Off and live.
 
 | Row | Cvar | Default | What it does |
 |---|---|---|---|
-| Looks | `rsqlt_on` | On | Everything: the hit flash, the twelve tier looks, the channel |
+| FX Lab: Enemies | `rsqlt_on` | On | Everything: the hit flash, the twelve tier looks, the channel |
 | Hit Flash | `rsqlt_flash` | On | The hit flash (white, squash, tier colour) |
 | Green .. White (12 rows) | `rsqlt_t_<colour>` | On | Each tier's look |
-| **Per-Monster Channel** | `rsqlt_x_bus` | On | Leans each near tier monster a hair so its shader knows which monster it draws. The four rows under it need it |
+| **Per-Monster Looks** | `rsqlt_x_bus` | On | Leans each near tier monster a hair so its shader knows which monster it draws. The four rows under it need it |
 | **Own Clock** | `rsqlt_x_clock` | On | Each monster's look runs on its own clock: a pack stops pulsing in step |
 | **State Looks** | `rsqlt_x_state` | On | The look follows what the monster does (table below) |
 | **Shader Hit Flash** | `rsqlt_x_flash` | On | The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier colour. Opaque, depth-correct, brightmaps (eyes, fire) stay lit. The squash stays. Only on a frame that carries a tier material (RSQ Monsters' painted art); a Colourful Hell body, an EX boss, a kit frame with no art, or a frame that loses its art mid-flash gets the stencil flash. Off: the stencil flash as before |

@@ -24,38 +24,40 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQFXG_Options"
 {
+	Class "RSQFXG_TipMenu"
 	Title "RSQ FX LAB: GUNS"
 	StaticText " "
 	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
 	Option "FX Lab: Guns", "rsqfxgx_on", "OnOff"
 	StaticText " "
 	StaticText "Gun", 1
-	// tip: Below half a magazine a red neon glitch starts to break through the gun, wilder each step to the last round; a reload calms it.
+	// tip: Under half a magazine, red neon glitch tears through the gun, five steps to nearly constant at the last round. A reload calms it.
 	Option "Low Ammo", "rsqfxgx_ammored", "OnOff", "rsqfxgx_on"
-	// tip: An empty magazine shows the red glitch, steady, until you reload.
+	// tip: Empty magazine: the gun goes red glitch, steady, until you reload.
 	Option "Empty", "rsqfxgx_empty", "OnOff", "rsqfxgx_on"
-	// tip: A head shot pulses the gun that fired once, in Score's crit cyan.
+	// tip: A head shot pulses the gun that fired, once, in Score's crit cyan.
 	Option "Headshot", "rsqfxgx_hspulse", "OnOff", "rsqfxgx_on"
-	// tip: When a gun's Gun Bonsai level fills, one white sweep runs down it.
+	// tip: A Gun Bonsai level up runs one white band down the gun, muzzle to stock.
 	Option "Level Up", "rsqfxgx_lvsweep", "OnOff", "rsqfxgx_on"
-	// tip: A Score life pulses both guns once, in Score's +1UP colour.
+	// tip: Every extra life pulses both guns pale ice, Score's +1UP color.
 	Option "Extra Life", "rsqfxgx_lifepulse", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Legendaries", 1
+	// tip: A legendary gun's shots leave a short glow trail in its rarity color: green, blue, purple, orange.
 	Option "Legendary Trails", "rsqfxgx_legtrails", "OnOff", "rsqfxgx_on"
-	// tip: A legendary gun wears its rarity colour, Common green, Uncommon blue, Rare purple, Epic orange, with a sweeping glint.
-	Option "Legendary Colours", "rsqfxgx_gold", "OnOff", "rsqfxgx_on"
-	// tip: With Gun Bonsai, a gun with fire, lightning, acid or poison wears it: burning or crackling veins, creeping acid or poison.
+	// tip: A legendary gun wears its LegenDoom rarity color with a sweeping glint: Common green, Uncommon blue, Rare purple, Epic orange.
+	Option "Legendary Colors", "rsqfxgx_gold", "OnOff", "rsqfxgx_on"
+	// tip: With Gun Bonsai, the gun shows its element: fire or lightning as crawling veins, acid or poison as a creeping coat.
 	Option "Elements", "rsqfxgx_elem", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Fight", 1
-	// tip: While time is slowed, shots leave smoke, air ripples and tracers you can watch fly.
+	// tip: While SlowMo has time slowed, shots leave smoke, glow, air ripples and tracers you can watch fly.
 	Option "Slow-Mo Trails", "rsqfxgx_slowtrails", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Saber", 1
-	// tip: Extra sparks and a white star on top of the saber's own clash effects (which stay as they are); extra arcs on Force Lightning.
+	// tip: Extra spark showers and a white-hot star on saber clashes and blocked shots. The saber's own effects stay.
 	Option "Saber Sparks", "rsqfxgx_saber", "OnOff"
-	// tip: A spray of forking violet bolts from your fingers to the target, crawling over it; adds to the saber's own lightning, which stays as it is.
+	// tip: Palpatine-style: forking violet bolts with white cores from your fingers, crawling over the target.
 	Option "Force Lightning", "rsqfxgx_flightning", "OnOff"
 	StaticText " "
 	StaticText "Engine", 1

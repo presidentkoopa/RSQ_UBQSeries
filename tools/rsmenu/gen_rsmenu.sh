@@ -25,6 +25,7 @@ gen RSQGN  Grenade/zscript/rsqgn/rsmenu.zs
 gen RSQML  Melee/zscript/rsqml/rsmenu.zs
 gen RSQFF  FlashFlare/zscript/rsqff/rsmenu.zs
 gen RSQGD  GlowInTheDark/zscript/rsqgd/rsmenu.zs
+gen RSQGD  lab/fx_lab/experimental/gitd_experimental/zscript/rsqgd/rsmenu.zs   # the build that ships as RSQ_GlowInTheDark.pk3
 gen RSQGY  Graveyard/zscript/rsqgy/rsmenu.zs
 gen RSQCT  Controls/zscript/rsqct/rsmenu.zs
 gen RSQMN  Monsters/zscript/monsters/RSQ_MonsterMenu.zs

@@ -468,7 +468,7 @@ Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimiza
 ### FX Lab
 
 Experimental looks for the series, made to be loaded last and taken out again: nothing in a shipped mod changes. Each
-pack's banner downloads it (the EXPERIMENTAL build, where there is one). Load the EXPERIMENTAL build or the plain one, never both.
+pack's banner downloads it.
 
 <p align="center"><img src="design/readme_art/mods/fxlabguns_divider.png" alt=""></p>
 
@@ -477,9 +477,11 @@ pack's banner downloads it (the EXPERIMENTAL build, where there is one). Load th
 
 [RSQ FX Lab: Guns - Main Page](lab/fx_lab/experimental/fxguns/README.md) &nbsp;&middot;&nbsp; Download: [pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3)
 
-Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color: the gun turns red as its magazine runs low, shows a red glitch when it is empty, pulses cyan on a head shot, has a white band sweep down it on a Gun Bonsai level up, and pulses pale ice when you gain a life. Legendaries keep their own colors and gold.
+Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color. A legendary wears its LegenDoom rarity color with a sweeping glint (Common green, Uncommon blue, Rare purple, Epic orange), and with Gun Bonsai its element rides on top: fire and lightning as crawling veins, acid and poison as a creeping coat. Under half a magazine a red neon glitch breaks through the gun, steady once it is empty; a head shot pulses it cyan, a Gun Bonsai level up runs a white band down it, an extra life pulses both guns pale ice.
 
-<p align="center"><img src="design/readme_art/screens/fxlab_guns_experimental.png" alt="RSQ FX Lab: Guns, in the game" width="680"></p>
+<p align="center"><img src="design/readme_art/screens/fxlab_guns_legendaries.png" alt="RSQ FX Lab: Guns in the game: BD22 VR Reloaded rifles in each legendary rarity color with the glint, then with Gun Bonsai elements on top: fire and lightning veins, acid and poison coats" width="760"></p>
+<p align="center"><img src="design/readme_art/screens/fxlab_guns_looks.png" alt="RSQ FX Lab: Guns in the game: a row of BD22 VR Reloaded rifles in the pack's looks, the red neon glitch among them" width="900"></p>
+<p align="center"><sub>Rarity colors (top), elements on top of them (below), and the pack's other looks.</sub></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 

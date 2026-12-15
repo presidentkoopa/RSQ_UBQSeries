@@ -94,8 +94,10 @@ def main():
         + ' };\n}\n')
     tmp = OUT + '.tmp'
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md']:
+        for f in ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'language.rstips']:
             z.write(os.path.join(HERE, f), f)
+        for f in sorted(os.listdir(os.path.join(HERE, 'graphics', 'rstip'))):   # the tooltip panel's icon (2026-12-15)
+            z.write(os.path.join(HERE, 'graphics', 'rstip', f), 'graphics/rstip/' + f)
         for f in sorted(os.listdir(os.path.join(HERE, 'zscript'))):
             z.write(os.path.join(HERE, 'zscript', f), 'zscript/' + f)
         for n in sorted(files):
