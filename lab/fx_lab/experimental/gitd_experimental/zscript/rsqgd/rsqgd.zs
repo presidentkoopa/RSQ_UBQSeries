@@ -6,6 +6,7 @@
 #include "zscript/rsqgd/handler.zs"    // the core: map-start pass, look, writer
 #include "zscript/rsqgd/variety.zs"    // VARIETY (experimental): texture colours, harmony, drift, mixed and new pulses, sky tint
 #include "zscript/rsqgd/react.zs"      // reactions to other mods (by name)
+#include "zscript/rsqgd/mayhem.zs"     // the cigarette's smoke mayhem (RSQ Tactical Rig, by name; brought into this build 2026-12-15, owner 12:02)
 #include "zscript/rsqgd/things.zs"     // doors, switches, exits, items, the few lights
 #include "zscript/rsqgd/service.zs"    // RSQGD_Service
 #include "zscript/rsqgd/menu.zs"       // menu rows that read the profile table

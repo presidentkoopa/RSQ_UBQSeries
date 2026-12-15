@@ -42,6 +42,7 @@ class RSQGD_Service : Service
 		if (request ~== "liquid") return intArg < 0 ? h.CountLiquidSectors() : (h.IsLiquid(intArg) ? 1 : 0);
 		if (request ~== "darkdoomz") return 1;   // built in (ddz.zs): always there
 		if (request ~== "profile") return h.activeProfile;
+		if (request ~== "mayhem") return h.MayhemOn() ? 1 : 0;   // the cigarette's smoke mayhem is on (mayhem.zs)
 		if (request ~== "look.serial") return h.lookSerial;   // 2026-12-15
 		if (request ~== "live.menu") return 1;               // 2026-12-15
 		if (request ~== "seed") return h.seed & 0x7FFFFFFF;     // 2026-12-15
@@ -77,6 +78,10 @@ class RSQGD_Service : Service
 			if (request ~== "event.lifeflash") { h.StartLifeFlash(doubleArg > 0 ? doubleArg : 5.0); return 1; }
 			// (Re-roll Colours: Never is honoured: a Boss's death asks this 2 s after it, GD2 2026-11-16; Never keeps its seed)
 			if (request ~== "event.reroll") { if (RSQGD_Handler.I("rsqgd_reroll", 1) == 0) return 0; h.Reroll(); return 1; }
+			// THE SMOKE MAYHEM (RSQ Tactical Rig's cigarette, mayhem.zs): black plunge, deep red, flashes, for doubleArg
+			// seconds (0 = 15 s) from objectArg (the smoker); "event.mayhem.stop" ends it now and gives everything back
+			if (request ~== "event.mayhem") { if (!h.cOn) return 0; h.StartMayhem(doubleArg > 0 ? doubleArg : 15.0, a); return 1; }
+			if (request ~== "event.mayhem.stop") { h.StopMayhem(stringArg != "" ? stringArg : "asked"); return 1; }
 			if (request ~== "event.dark")
 			{
 				h.darkUntil = max(h.darkUntil, Level.maptime + int((doubleArg > 0 ? doubleArg : 4.0) * 35));
