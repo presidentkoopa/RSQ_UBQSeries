@@ -452,12 +452,36 @@ class RSQCT_Classes : EventHandler
 		return land >= at && level.maptime - land < SPIKE_DOWN;
 	}
 	Actor buddy;
+	int buddyBackAt;
 	Vector3 buddyHome;
 	int floorFrom;       // the tic you came into GRAPPLE: a chain counts from then
 	void BuddyHold()
 	{
 		let b = buddy;
-		if (!b || b.bDestroyed) { buddy = null; return; }
+		// (GRAPPLE's second monster comes back the same way, as a copy of the teacher)
+		if (b && !b.bDestroyed && b.health <= 0) b = null;
+		if (!b || b.bDestroyed)
+		{
+			buddy = null;
+			let t = teacher[R_FLOOR];
+			if (started && cur == R_FLOOR && t && !t.bDestroyed && t.health > 0 && level.maptime >= buddyBackAt)
+			{
+				buddyBackAt = level.maptime + 10;
+				let nb = Actor.Spawn(t.GetClass(), buddyHome, NO_REPLACE);
+				if (nb)
+				{
+					nb.ClearCounters();
+					nb.bCOUNTKILL = true;
+					nb.angle = t.angle;
+					buddy = nb;
+					let mn = Svc("RSQMN_RosterService");
+					if (mn && TIERS[R_FLOOR] > 1) for (int i = 0; i < 10 && mn.GetInt("tier", "", 0, 0, nb) != TIERS[R_FLOOR]; i++) mn.GetInt("retier", "", TIERS[R_FLOOR], 1.0, nb);
+					Log("room 11 GRAPPLE: its second monster was gone, a new one is on the spot");
+				}
+			}
+			if (!buddy) return;
+			b = buddy;
+		}
 		b.bFRIENDLY = false;
 		b.bNEVERTARGET = true; b.bNOPAIN = true; b.bDONTTHRUST = true; b.bNOTAUTOAIMED = true; b.bNOINFIGHTING = true;
 		b.target = null; b.vel = (0, 0, 0);
@@ -468,11 +492,28 @@ class RSQCT_Classes : EventHandler
 		let mo = Player();
 		if (mo && cur == R_FLOOR) b.angle = b.AngleTo(mo);
 	}
+	int backAt[NR];
 	void Hold(int k)
 	{
 		let t = teacher[k];
 		if (k == R_FLOOR) BuddyHold();
-		if (!t || t.bDestroyed) { teacher[k] = null; return; }
+		// A TEACHER THAT DIED COMES STRAIGHT BACK (owner 2026-12-15 15:27: "sometimes i kill an enemy in the training room
+		// and i have to leave the room and come back, can we just instant spawn another so we don't confuse players").
+		// A teacher is topped up to 100000 health every tic, but one blow can still kill it or swap it for a death actor
+		// (a fatality, a finisher). The dead one is let go to play out its death; a new one arrives on the spot at once,
+		// in the room you are standing in (at most one every 10 tics, in case something kills it as it lands)
+		if (t && !t.bDestroyed && t.health <= 0) { t = null; teacher[k] = null; }
+		if (!t || t.bDestroyed)
+		{
+			teacher[k] = null;
+			if (started && k == cur && !dark[k] && level.maptime >= backAt[k])
+			{
+				backAt[k] = level.maptime + 10;
+				SpawnTeacher(k);
+				if (teacher[k]) Log(String.Format("room %d %s: its teacher was gone, a new one is on the spot", k, NAMES[k]));
+			}
+			return;
+		}
 		// (RSQ Melee's fists and shove, the ShieldSaw's bash and rings and the Grapple's hook never take a friendly monster:
 		// no teacher is anybody's friend. It is frozen, and nothing targets it)
 		t.bFRIENDLY = false;
