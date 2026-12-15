@@ -17,7 +17,7 @@ OptionMenu "RSQFXH_Options"
 	Option "Tier Deaths", "rsqhx_tdeaths", "OnOff"
 	// tip: A tier monster's body burns off in its tier colour, top to bottom, shedding pixels; the corpse is left as it was.
 	Option "Dissolve Deaths", "rsqhx_dissolve", "OnOff"
-	// tip: RSQ Miniboss's boss: beam, fire ring, rocks, cracks, rainbow wave, quake.
+	// tip: When an RSQ Miniboss fight is over: a fire ring, rocks, cracks and a rainbow wave.
 	Option "Boss Finale", "rsqhx_bossfin", "OnOff"
 	// tip: RSQ Miniboss weak points glint gold; a hit pings, a break bursts.
 	Option "Glints", "rsqhx_glints", "OnOff"
