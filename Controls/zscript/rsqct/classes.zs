@@ -81,7 +81,7 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 6, 4, 4, 4 };
+	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 6, 6, 4, 4 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
@@ -436,21 +436,6 @@ class RSQCT_Classes : EventHandler
 			}
 		}
 	}
-	// AIR-SPIKED: RSQ Grapple takes a spiked monster down by position, 30 units a tic, and you hang until it is on the
-	// floor (core.zs TickSpike). Held to its spot it would never land, so GRAPPLE's two monsters are let go from the
-	// spike until a second after it lands, then go back up over the acid
-	const SPIKE_DOWN = 35;
-	bool Spiked(Actor a)
-	{
-		let gr = Svc("RSQGR_Service");
-		if (!gr || !a) return false;
-		int at = gr.GetInt("g2.spiked", "", 0, 0, a);
-		if (at < 0 || level.maptime - at > 105 + SPIKE_DOWN) return false;
-		let mo = Player();
-		if (mo && gr.GetInt("g2.mode", "", 0, 0, mo) == 4) return true;
-		int land = mo ? gr.GetInt("g2.last", "spike.land", 0, 0, mo) : -1;
-		return land >= at && level.maptime - land < SPIKE_DOWN;
-	}
 	Actor buddy;
 	int buddyBackAt;
 	Vector3 buddyHome;
@@ -487,7 +472,6 @@ class RSQCT_Classes : EventHandler
 		b.target = null; b.vel = (0, 0, 0);
 		if (b.health > 0) b.health = 100000;
 		if (b.tics != -1) { let st = b.FindState("See"); if (!st) st = b.SpawnState; b.SetState(st, true); b.tics = -1; }
-		if (Spiked(b)) return;
 		if ((b.pos - buddyHome).Length() > 0.5) b.SetOrigin(buddyHome, true);
 		let mo = Player();
 		if (mo && cur == R_FLOOR) b.angle = b.AngleTo(mo);
@@ -540,7 +524,6 @@ class RSQCT_Classes : EventHandler
 		t.target = null; t.vel = (0, 0, 0);
 		if (t.health > 0) t.health = 100000;
 		if (level.maptime < painUntil[k]) return;
-		if (k == R_FLOOR && Spiked(t)) return;
 		if (t.tics != -1) { let s = t.FindState("See"); if (!s) s = t.SpawnState; t.SetState(s, true); t.tics = -1; }
 		if (k != R_SLOW && (t.pos - home[k]).Length() > 0.5) t.SetOrigin(home[k], true);
 		let mo = Player();
@@ -789,14 +772,19 @@ class RSQCT_Classes : EventHandler
 			// in reach are marked), then hook a marked one. RSQ Grapple's "marker" event is that hook (core.zs MARKER HOOKED)
 			if (gr && floorFrom > 0 && gr.GetInt("g2.last", "marker", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 1, "CHAIN!");
 			if ((stepsDone[R_FLOOR] & 1) && !(stepsDone[R_FLOOR] & 2) && said[R_FLOOR] != "JUMP IN THE AIR, HOOK THE OTHER ONE") Say(R_FLOOR, "JUMP IN THE AIR, HOOK THE OTHER ONE");
-			// THE AIR SPIKE (owner 2026-12-15 14:22: "lets teach this, ok? i've never seen it and it sounds awesome"): in the
-			// air, on the way to a hooked monster or right after the kick, both hands swung down hard together drive it into
-			// the floor (RSQ Grapple core.zs StartSpike, its "airspike" event). The board's third line; asked for the door
-			if (gr && floorFrom > 0 && gr.GetInt("g2.last", "airspike", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 2, "SPIKED!");
-			if ((stepsDone[R_FLOOR] & 3) == 3 && !(stepsDone[R_FLOOR] & 4) && said[R_FLOOR] != "KICK ONE, THEN BOTH HANDS DOWN HARD") Say(R_FLOOR, "KICK ONE, THEN BOTH HANDS DOWN HARD");
+			// THE POUND FROM HIGH (owner 2026-12-15 15:32, in place of the air spike taught here since 14:22: "air spike
+			// doesn't work ... change it to be a extra strong ground pound ... double the radius and effects when coming down
+			// from high"): in the air, both fists swung down hard: you dive and the Ground Pound lands at twice its size
+			// (RSQ Melee twohand.zs DiveTick, its "pound.high"). The board's third line; asked for the door. Without RSQ
+			// Melee there is no pound: the line is ticked for you
+			let ml = Svc("RSQML_Service");
+			if (!ml) Step(R_FLOOR, 2);
+			else if (floorFrom > 0 && ml.GetInt("pound.high", "", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 2, "POUND!");
+			if ((stepsDone[R_FLOOR] & 3) == 3 && !(stepsDone[R_FLOOR] & 4) && said[R_FLOOR] != "IN THE AIR: BOTH FISTS DOWN HARD") Say(R_FLOOR, "IN THE AIR: BOTH FISTS DOWN HARD");
 			if ((stepsDone[R_FLOOR] & 7) == 7 && !(stepsDone[R_FLOOR] & 16) && said[R_FLOOR] != "NOW HOOK THE WALL OVER THE LEDGE") Say(R_FLOOR, "NOW HOOK THE WALL OVER THE LEDGE");
 		}
 		else if (cur == R_FORCE) SaberBack(mo);
+		else if (cur == R_SMOKE) SmokeKey(mo);
 		else if (cur == R_SABER)
 		{
 			SaberBack(mo);
@@ -1378,7 +1366,38 @@ class RSQCT_Classes : EventHandler
 	override void WorldLineActivated(WorldEvent e)
 	{
 		if (!active || !e.ActivatedLine || e.ActivatedLine.special != 112 || e.ActivatedLine.args[1] != 254) return;
+		// NOT FROM ACROSS THE ROOM (owner 2026-12-15 15:34: "the first room the button presses itself before we get too
+		// close"): RSQ Melee's Melee Opens Switches works a switch the way Use does, from the pawn and 64 units out, on
+		// any swing of a hand, so walking up with your arms moving pressed it. In VR the press counts only with a hand
+		// within BTN_REACH of the button's wall (as a blow on it already had to be, AtButton)
+		let pm = PlayerPawn(e.Thing);
+		if (pm && pm.player && !AtButton(Spot(100 * R_DOOR + 2), null, pm)) { Log("the door's button: used from too far, not pressed"); return; }
 		PressButton();
+	}
+	// SMOKE BREAK'S KEY (owner 2026-12-15 15:34 and 15:35: "the cig room should have a key in it and teach us to use the
+	// key on the door to get out"; "a pedestal that raises with a key on it once we light a cigarette and thats how we
+	// exit"): lighting the cigarette raises the pedestal (the map's sector 400 + R_SMOKE, 40 up) with a red card on it
+	// (spot 100k + 3); the room's door is locked for that card and yours to lift (RSQ Melee's hand lift and Use both ask
+	// the engine's key check). Taking the key is the board's fifth line; the door going up finishes the room.
+	bool keyUp;
+	void RaiseKey()
+	{
+		if (keyUp) return;
+		keyUp = true;
+		level.ExecuteSpecial(23, null, null, false, 400 + R_SMOKE, 8, 40);   // Floor_RaiseByValue
+		let sp = Spot(100 * R_SMOKE + 3);
+		if (sp)
+		{
+			let key = Actor.Spawn("RedCard", sp.pos, ALLOW_REPLACE);
+			if (key) key.ClearCounters();
+			Log(String.Format("smoke break: the pedestal rises with the key (%s at %.0f %.0f %.0f)", Cls(key), sp.pos.x, sp.pos.y, sp.pos.z));
+		}
+		else Log("smoke break: the pedestal rises (no spot for the key)");
+	}
+	void SmokeKey(PlayerPawn mo)
+	{
+		if (!keyUp || open[R_SMOKE] || (stepsDone[R_SMOKE] & 16) || level.maptime % 7) return;
+		if (mo.CheckKeys(1, false, true)) { Step(R_SMOKE, 4); Say(R_SMOKE, "LIFT THE DOOR"); }
 	}
 	// THE BUTTON UNLOCKS THE DOOR (owner 2026-12-15 06:33: "why does the button in the first room do nothing, and why does
 	// it trigger when i walk close to it"; 07:07 "fix the button"). Until then the door lifted whether the button was
@@ -2354,9 +2373,9 @@ class RSQCT_Classes : EventHandler
 		{
 			if (e.Name ~== "rsqtr_cigtake") { Step(R_SMOKE, 0); Say(R_SMOKE, "TO YOUR LIPS, PRESS A"); }
 			else if (e.Name ~== "rsqtr_ciglock") { Step(R_SMOKE, 1); Say(R_SMOKE, "LIGHT IT: OFF TRIGGER"); }
-			else if (e.Name ~== "rsqtr_ciglight") { Step(R_SMOKE, 2); Say(R_SMOKE, "SMOKE IT"); }
+			else if (e.Name ~== "rsqtr_ciglight") { Step(R_SMOKE, 2); Say(R_SMOKE, "SMOKE IT"); RaiseKey(); }
 			// the smoke's own slow time (Tactical Rig: rsqtr_cigslowmo, and the rsm_pulse it asks RSQ SlowMo for), once it is lit
-			else if ((e.Name ~== "rsqtr_cigslowmo" || e.Name ~== "rsm_pulse") && (stepsDone[R_SMOKE] & 4)) { Step(R_SMOKE, 3); OpenRoom(R_SMOKE); }
+			else if ((e.Name ~== "rsqtr_cigslowmo" || e.Name ~== "rsm_pulse") && (stepsDone[R_SMOKE] & 4)) { Step(R_SMOKE, 3); RaiseKey(); Say(R_SMOKE, (stepsDone[R_SMOKE] & 16) ? "LIFT THE DOOR" : "TAKE THE KEY"); }
 		}
 		if (e.Name ~== "rsqml_pair" && cur == R_HANDS && !open[R_HANDS] && (e.Args[0] == 0 || e.Args[0] == 3))
 		{

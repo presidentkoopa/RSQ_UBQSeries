@@ -19,15 +19,17 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   asks for a grenade; GRENADES is the first place you touch one.
 - THE DOOR: the button unlocks the door, and no longer presses as you walk up to it.
 - REACH: the key stands on a pedestal and comes through the bars; your main hand stays.
-- GRAPPLE (was OFF THE FLOOR): kick, double jump to a second hook, the air spike (both hands swung down hard in the
-  air after a kick drive the monster into the floor), then the wall and the ledge.
+- GRAPPLE (was OFF THE FLOOR): kick, double jump to a second hook, a Ground Pound from high (in the air, both fists
+  swung down hard: you dive and it lands double), then the wall and the ledge.
 - SHIELDSAW: a perfect block is a step.
 - DOWN: a chaingunner puts you down in about a second, and the target you shoot to get up is a plain monster.
 - MONSTER TIERS: waves clear again under Brutal Doom.
 - THE BOSS: the squad stands still inside the room and will not attack; the Boss has two lives, your damage and crit
   are at their top, and a second board explains thralls and lives once the fight is called. Walking after a thrall
   no longer resets the room.
-- SMOKE BREAK: the board says what a smoke gives you over plain slow motion.
+- SMOKE BREAK: the board says what a smoke gives you over plain slow motion. Lighting the cigarette raises a pedestal
+  with a key on it; the way out is a locked door that opens for that key.
+- A teacher you kill comes straight back.
 - The rooms are darker, so each glows in its teacher's color with RSQ Glow In The Dark loaded.
 - A room whose mod is not loaded opens by itself and says NOT LOADED.
 
@@ -37,9 +39,11 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   grenade spot's grab zone is as big as the ammo pouch's. The cigarette is spat as slow time begins.
 - RSQ Controls: you can jump with natural crouch on at any head height.
 - RSQ SlowMo: the Crisis Dive works with your head low.
-- RSQ Grapple: a kick-off and a chain's double jump slow with the world.
+- RSQ Grapple: a kick-off and a chain's double jump slow with the world. The air spike is off: the same swing is RSQ Melee's Ground
+  Pound from high.
 - RSQ Distance Grab: an empty main hand reaches under the Tactical Rig.
-- RSQ Melee: a carried barrel's landing ring goes where you look. A palm on a known button or switch picture
+- RSQ Melee: a Ground Pound swung from 1.5 m or more above the floor is a dive that lands at twice the reach, damage
+  and effects. A carried barrel's landing ring goes where you look. A palm on a known button or switch picture
   (Doom's, OTEX's, EDAY VANILLA's lift panels and switches) presses it, or the nearest thing it works: Button
   Pictures Press.
 - RSQ Miniboss: SHIELDED is a timed shell (closed 3 s every 12 s, nothing to break). Two thralls come back each life,
@@ -48,6 +52,7 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - Gun Bonsai VR: no crash when a weapon is taken out of your hand.
 - RSQ Score: the Revival Fire is bigger and chunkier: more and larger flames, five shapes (spiral, star, vortex,
   crossfire, pulse), square embers thrown up from your feet, and a finale of two rings of tall flames.
+- The monster tier packs: a tier monster seen steeply from the side up close no longer shows strips of its hit flash.
 - RSQ Glow In The Dark: the cigarette's black plunge and deep red are back, and a Boss landing dims the map without
   going black.
 

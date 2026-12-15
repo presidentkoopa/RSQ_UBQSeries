@@ -17,8 +17,7 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 | Get thrown by a wall or floor bite into any other ledge's lip along the way | The same snap onto it | |
 | Reach a lip with no room to stand on top (the ceiling is too low, or something stands there) | No snap: you are left to the throw | |
 | Hook a live monster | You fly straight to it. Arriving is a kick: 30 damage, it is knocked back and stunned, and you are thrown off it, away and about 1.5 m up | |
-| Swing both hands down hard together (each at 3 m/s or more) while you are in the air and flying to a hooked monster | The air spike. You stop and hang where you are, the claw lets go, and the monster is driven straight down, 30 units a tic, to the floor under it. Where it lands: blood, six flames, and a ring that shoves and stuns every live monster within 160 units. Then you fall. There is no kick | Both hands tracked in VR. The explosion needs RSQ Grenade and the slow motion RSQ SlowMo (see Works with) |
-| Swing both hands down the same way within 15 tics (0.43 s) after a kick, while you are in the air | The same air spike, on the monster you just kicked. Not if the kick killed it, and not while you hang for a claw | Both hands tracked in VR |
+| Swing both hands down hard together while you are in the air | Nothing from the Grapple: the air spike is switched off (2026-12-15). With RSQ Melee and a fist in both hands the same swing is its Ground Pound from high: you dive, and it lands at twice its reach, damage and effects | RSQ Melee |
 | Swing both hands down while you stand on the ground | Nothing | |
 | Aim at the sky, or at nothing within reach | The claw comes back empty | |
 | Press Fire Hook again while a claw is still flying | That claw is cancelled and a new one flies: one claw at a time | |

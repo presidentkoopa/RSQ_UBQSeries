@@ -106,6 +106,16 @@ class RSQML_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "loaded") return 1;
+		// "pound.high"  objectArg a player's pawn -> the tic (level.maptime) of that player's last Ground Pound from high
+		//               (twohand.zs DiveTick), -1 never
+		if (request == "pound.high")
+		{
+			let pw = PlayerPawn(objectArg);
+			let th = RSQML_TwoHand.Get();
+			if (!pw || !pw.player || !th) return -1;
+			int ht = th.highTic[pw.PlayerNumber()];
+			return ht > 0 ? ht : -1;
+		}
 		if (request ~== "fists") return 1;
 		if (request ~== "owns") return Owns(stringArg);
 		if (request.Left(6) == "punch.")

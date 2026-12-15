@@ -210,7 +210,7 @@ BOARD = {
          "PERFECT BLOCK: PUSH THE SHIELD INTO THE SHOT AS IT LANDS"]),
     8: ("SABER", "WHITE", "THE SABER IS IN YOUR MAIN HAND",
         ["CUT THE MONSTER: SWING THE BLADE THROUGH IT", "BLOCK: HOLD THE BLADE ACROSS THE SHOT'S WAY", "THROW: HOLD THE TRIGGER, SWING, LET GO. IT COMES BACK"]),
-    9: ("REACH", "ABYSS", "THE KEY IS BEHIND THE BARS ON YOUR RIGHT",
+    9: ("REACH", "ABYSS", "THE KEY IS BEHIND THE BARS ON YOUR RIGHT. A KEY MAY REFUSE THE FIRST PULL, A SEQUENCE SAFETY: PULL AGAIN",
         ["FIST OUT AT THE KEY, FLICK YOUR WRIST BACK: IT COMES", "GRIP THE BARREL UP CLOSE AND CARRY IT", "SWING IT AT THE BRICK WALL AND LET GO",
          "PUNCH THE NEXT BARREL WHERE IT STANDS: IT FLIES"]),
     10: ("GRENADES", "YELLOW", "GRENADES ARE ON YOUR BELT",
@@ -226,7 +226,7 @@ BOARD = {
           "FLARE: OFF HAND AT YOUR OFF HIP, SQUEEZE GRIP. PULL THE OFF TRIGGER: IT LIGHTS", "THROW IT: HOLD THE OFF TRIGGER, SWING, LET GO"]),
     11: ("GRAPPLE", "GREEN", "THE DOOR IS UP ON THE LEDGE",
          ["AIM AT THE MONSTER, CLICK THE RIGHT STICK: YOU FLY TO IT AND KICK", "CHAIN: JUMP IN THE AIR AFTER THE KICK, THEN HOOK THE OTHER MONSTER",
-          "AIR SPIKE: RIGHT AFTER A KICK, STILL IN THE AIR, SWING BOTH HANDS DOWN HARD",
+          "POUND FROM HIGH: STILL IN THE AIR, SWING BOTH FISTS DOWN HARD. YOU DIVE; IT LANDS DOUBLE",
           "THEN AIM AT THE WALL OVER THE LEDGE, CLICK THE RIGHT STICK", "FLY UP ONTO THE LEDGE"]),
     12: ("SLOW", "CYAN", "IT IS TOO FAST TO HIT. SLOW MOTION SPENDS ADRENALINE; KILLS REFILL IT",
          ["CROSS YOUR WRISTS IN FRONT OF YOUR FACE, OR CLICK THE LEFT STICK", "HIT IT WHILE TIME IS SLOW", "CRISIS DIVE: HOLD RIGHT GRIP, CLICK THE LEFT STICK"]),
@@ -251,7 +251,8 @@ BOARD = {
     # taken x0.25, your hits x1.5, 15 s)
     17: ("SMOKE BREAK", "FIREBLU", "A SMOKE IS MORE THAN SLOW MO. FOR ITS 15 S: NO RELOADS, YOU TAKE A QUARTER OF THE DAMAGE, YOUR HITS LAND x1.5",
          ["MAIN HAND AT THE POCKET ON YOUR CHEST STRAP, OFF HAND'S SIDE: SQUEEZE GRIP", "CIGARETTE TO YOUR LIPS, PRESS A",
-          "ZIPPO'S FLAME TO ITS TIP, PULL THE OFF TRIGGER", "SMOKE IT. IT FLICKS OUT: 15 SECONDS OF SLOW TIME"]),
+          "ZIPPO'S FLAME TO ITS TIP, PULL THE OFF TRIGGER", "SMOKE IT. IT FLICKS OUT: 15 SECONDS OF SLOW TIME",
+          "A KEY RISES WHEN IT IS LIT: TAKE IT", "A LOCKED DOOR OPENS FOR ITS KEY: LIFT THE DOOR, THE WAY OUT"]),
     18: ("THE FORCE", "WHITE", "SABER IN THE MAIN HAND, OFF HAND EMPTY. ALT FIRE IS RIGHT GRIP + A TRIGGER",
          ["PUSH: RIGHT GRIP + THE SABER HAND'S TRIGGER", "PULL: HOLD RIGHT GRIP + OFF TRIGGER, YANK THE OFF HAND BACK TO YOU",
           "GRIP: HOLD RIGHT GRIP + OFF TRIGGER, POINT THE OFF HAND AT IT, HOLD STILL", "FORCE JUMP: HOLD THE RIGHT STICK UP"]),
@@ -403,8 +404,15 @@ def build():
     pad(-160, y0 + 330, "0TECHB04", zb=zb, half=40, tag=100 + k); T(-160, y0 + 330, tid=100 * k + 1, z=0)
     # ---- 17 SMOKE BREAK (FireBlu), the last room (owner 13:01: "have time-smokes be the last thing for the player to do")
     k = 17; y0 = y
-    y = room(k, y0, 448, "FIREBLU", "WHITE", WALL, zb=zb)
+    # THE WAY OUT IS A LOCKED DOOR (owner 2026-12-15 15:34: "the cig room should have a key in it and teach us to use the
+    # key on the door to get out"; 15:35: "a pedestal that raises with a key on it once we light a cigarette and thats how
+    # we exit"): the room's door is Door_LockedRaise for the red card (special 13, lock 1), yours to lift. The pedestal is
+    # a 32 x 32 block flush with the floor (tag 400 + k) that the script raises 40 with the key on it (spot 100k + 3) when
+    # the cigarette is lit (classes.zs SmokeKey)
+    y = room(k, y0, 448, "FIREBLU", "WHITE", WALL, zb=zb, door_use=dict(special=13, args=(0, 16, 150, 1)))
     pad(-150, y0 + 260, "0TECHB06", zb=zb, half=40, tag=100 + k); T(-150, y0 + 260, tid=100 * k + 1, z=0)
+    R(44, y0 + 244, 76, y0 + 276, floor=zb, ceil=zb + CEIL, ftex="0TECHB02", light=255, tag=400 + k, wall=WALL, side="0WRNGA01", nobars=True)
+    T(60, y0 + 260, tid=100 * k + 3, z=0)
     # ---- RSQ Miniboss's roster (classes.zs Start): a sealed room behind the start, three dormant monsters it builds a squad from
     R(-96, -400, 96, -272, floor=0, ceil=128, wall=WALL, light=96)
     for i, x in enumerate((-60, 0, 60)): T(x, -336, tid=991 + i, angle=90)
@@ -590,6 +598,7 @@ def udmf():
                 if use and use["special"]:
                     props += " special = %d; arg0 = %d; arg1 = %d; arg2 = %d; playeruse = true; repeatspecial = true;" % (
                         use["special"], use["args"][0], use["args"][1], use["args"][2])
+                    if len(use["args"]) > 3: props += " arg3 = %d;" % use["args"][3]
                 # BARS STOP THE PLAYER ONLY (owner 2026-12-15 06:59: "fix why we can't grab past the beams"): they were
                 # blockmonsters too, and the engine stops EVERY thing that is not a player or a missile at such a line,
                 # the key Distance Grab was pulling included (rig: "lost YellowCard -- blocked on tic 2/21").

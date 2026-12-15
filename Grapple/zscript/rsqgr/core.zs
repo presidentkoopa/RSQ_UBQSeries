@@ -83,6 +83,11 @@ class RSQGR_Core : EventHandler
 	const SNAP_TICS = 9;           // the snap: "about a quarter second (~8-9 tics)" (owner)
 	const SNAP_UP = 4;             // ... its first tics pop you up to the top; the rest carry you in over the lip
 	const SNAP_KEEP = 8.0;         // ... and your momentum's direction is given back, at most this fast (KICK_OUT's speed)
+	// THE AIR SPIKE IS OFF (owner 2026-12-15 15:32: "air spike doesn't work ... just change it to be a extra strong
+	// ground pound because that actually works. let's double the radius and effects when coming down from high"): the
+	// same swing, both hands down hard in the air, is RSQ Melee's Ground Pound from high now (Melee twohand.zs DiveTick).
+	// The spike's code below is not called while this is 0.
+	const SPIKE_ON = 0;
 	const SPIKE_MPS = 3.0;         // both hands down at least this fast
 	const SPIKE_FALL = 30.0;       // the spiked monster's fall, units a tic (chosen)
 	const SHOCK_R = 160.0;         // the shockwave's reach (chosen)
@@ -810,7 +815,7 @@ class RSQGR_Core : EventHandler
 		let v = spikeMon[pn];
 		if (!v || v.health <= 0 || level.maptime > spikeUntil[pn]) { spikeMon[pn] = null; return; }
 		if (airWait[pn]) return;
-		if (SpikeSwing(pn, pmo, v)) StartSpike(pn, pmo, v);
+		if (SPIKE_ON != 0 && SpikeSwing(pn, pmo, v)) StartSpike(pn, pmo, v);
 	}
 
 	void TickSpike(int pn, PlayerPawn pmo)
@@ -911,7 +916,7 @@ class RSQGR_Core : EventHandler
 		// THE AIR SPIKE, DURING THE FLY-TO (owner 2026-11-27: "The spike works again during the fly-to and right after the
 		// kick"): in the air, both hands down hard together spike the monster you are flying to; the pull ends there.
 		// (Yank Picks' test stood here; deleted with the pull-to-you, owner 2026-11-24 "no more yank".)
-		if (SpikeSwing(pn, pmo, v)) { StartSpike(pn, pmo, v); return; }
+		if (SPIKE_ON != 0 && SpikeSwing(pn, pmo, v)) { StartSpike(pn, pmo, v); return; }
 		Vector3 d = FacePoint(pmo, v) - pmo.Pos;
 		double l = d.Length();
 		// THE BOOT'S WHOOSH (the owner's sounds, 2026-11-16, design/MELEE_SOUNDS.md): punch10's 108 ms lead-in, once a pull,
