@@ -38,7 +38,7 @@ with nearly two dozen modular aspects of itself.
 <td align="center" width="14%"><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/mods/wos_reloaded_icon_set.png" alt="Weapon set"><br><b>WoS Reloaded</b></a></td>
 <td align="center" width="14%"><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/mods/bd22_reloaded_icon_sprite.png" alt="Weapon set"><br><b>BD22 VR Reloaded</b></a></td>
 <td align="center" width="14%"><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/mods/bwolf_reloaded_icon_sprite.png" alt="Weapon set"><br><b>Brutal Wolf VR Reloaded</b></a></td>
-<td align="center" width="14%"><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/mods/vanillaplus_icon.png" alt="Weapon set"><br><b>Vanilla+</b></a></td>
+<td align="center" width="14%"><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/mods/vanillaplus_icon_set.png" alt="Weapon set"><br><b>Vanilla+</b></a></td>
 <td align="center" width="14%"><a href="#fx-lab"><img src="design/readme_art/mods/fxlabguns_icon.png" alt=""><br><b>FX Lab</b></a></td>
 </tr>
 </table>
