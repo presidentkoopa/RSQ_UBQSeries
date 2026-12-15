@@ -3,7 +3,7 @@
 # RSQ PlayLog
 
 A recorder for tuning the series. With Record Play Log on it writes lines starting `RSQLOG` to the console: each map,
-each hand swing and how fast it was, each kill, each hit you take, each death, each time something moves you without the stick, and the frame rate. The engine's log
+each hand swing and how fast it was, each kill, each hit you take, each death, each time something moves you without the stick, your movement and button presses each second, and the frame rate. The engine's log
 file can copy the console to a text file to send back. It changes nothing in the game.
 
 <a name="how-to-play"></a>
@@ -22,6 +22,7 @@ file can copy the console to a text file to send back. It changes nothing in the
 | Get hurt | `HURT`: how much, by what, the damage type, the health left | Record Play Log: On (default Off) |
 | Die | `DIED`: by what, and the monster that was fighting you | Record Play Log: On (default Off) |
 | Get moved without the stick, or against it, by 0.25 m or more | `PUSH`: how far in metres, which way against your facing (back, back-left...), over how many tics, the top speed, on the floor or in the air, both hands' weapons, the last thing that hurt you, the sector and its floor, keepmomentum and vr_momentum, and the three nearest monsters. A teleport is not a push | Record Play Log: On (default Off) |
+| Move or press anything | `MOVE` once a second: how far you went and which way against your facing, how much of it went backward and how much of that came while the stick was not pulled back, what the stick sent (average forward and side), the tics the stick pulled back and the tics the +back key was held, every button pressed that second, your speed. It catches a slow creep that `PUSH` misses | Record Play Log: On (default Off) |
 | Play on | `FPS` once a second: how many times the screen was drawn and the longest wait between two draws in ms. `HITCH` for each wait of 50 ms or more, at most 3 a second | Record Play Log: On (default Off) |
 | Press Reset All | Record Play Log goes back to Off | |
 
@@ -38,7 +39,7 @@ Options > Radiant Silvergun Options > RSQ Play Log
 
 | Option | Default | What it does |
 |---|---|---|
-| Record Play Log | Off | Writes how you really play (swings, kills, hurts, deaths, maps) to the console for tuning; it changes nothing in the game. |
+| Record Play Log | Off | Writes how you really play (movement, button presses, swings, kills, hurts, deaths, maps) to the console for tuning; it changes nothing in the game. |
 | Start Log File | (button) | Starts writing the console to rsqplay.txt in the game's own folder; starting it again starts the file over. |
 | Stop Log File | (button) | Stops writing the log file. |
 | Reset All | (button) | Puts every RSQ Play Log setting back to its default. |

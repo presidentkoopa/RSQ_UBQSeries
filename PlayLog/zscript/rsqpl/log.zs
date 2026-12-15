@@ -24,6 +24,12 @@
 //           weapons, the nearest three monsters, the last thing that hurt you, the floor and the sector, keepmomentum
 //           and vr_momentum. A teleport is not a push.
 //   HITCH   one wait between draws of 50 ms or more: how long, and the map time
+//   MOVE    (2026-12-15, owner 09:56: "does it not record my movement and input presses? i'm being forced backwards
+//           constantly") once a second while you moved or touched anything: how far the body went and which way against
+//           your facing, how much of it went backward and how much of that backward part came while the stick was NOT
+//           pulled back (the part something else did), what the stick sent (average forward and side, 12800 = a full
+//           run), how many tics the stick pulled back, how many tics the +back key was held, the buttons pressed
+//           that second, your speed, on the floor or not. PUSH misses a slow creep (under 0.5 m/s); MOVE does not.
 // Code only, not run in the headset.
 
 class RSQPL_Log : EventHandler
@@ -53,6 +59,12 @@ class RSQPL_Log : EventHandler
 	int hurtTic;
 	string hurtBy;
 
+	// MOVE: one second's movement and input (MoveTick, MoveWrite)
+	Vector2 mPos, mSum;
+	bool mHave;
+	double mPath, mBack, mBackFree;
+	int mTics, mStick, mStickBack, mKeyBack, mFwd, mSide, mPressed, mOldButtons;
+
 	int mapStart, deaths;
 	int wristLast, wristAt;   // the last WRIST states (watch * 10 + pulse) and when it was written
 
@@ -74,6 +86,7 @@ class RSQPL_Log : EventHandler
 		deaths = 0;
 		for (int h = 0; h < 2; h++) { haveLast[h] = false; inSwing[h] = false; }
 		pHave = false; pTics = 0; hurtTic = 0;
+		mHave = false; MoveClear();
 		if (!On() || e.IsSaveGame) return;
 		Console.Printf("RSQLOG t%d MAP %s \"%s\" monsters %d skill %d", level.maptime, level.MapName, level.LevelName, level.total_monsters, CVar.FindCVar("skill") ? CVar.FindCVar("skill").GetInt() : -1);
 	}
@@ -89,8 +102,9 @@ class RSQPL_Log : EventHandler
 	{
 		if (!On()) return;
 		let pmo = players[consoleplayer].mo;
-		if (!pmo || !pmo.player || pmo.health <= 0) { pHave = false; return; }
+		if (!pmo || !pmo.player || pmo.health <= 0) { pHave = false; mHave = false; return; }
 		Push(pmo);
+		MoveTick(pmo);
 		if (!pmo.OverrideAttackPosDir || pmo.AttackPos == pmo.OffhandPos) return;   // no VR hands
 		Wrist(pmo);
 		double vu = Vu();
@@ -153,6 +167,60 @@ class RSQPL_Log : EventHandler
 		else if (pTics > 0 && ++pQuiet >= 3) PushEnd(pmo);
 		SaveInput(pmo);
 	}
+	// MOVE (see the top). Counted every tic, written once a second.
+	void MoveClear()
+	{
+		mSum = (0, 0); mPath = 0; mBack = 0; mBackFree = 0;
+		mTics = 0; mStick = 0; mStickBack = 0; mKeyBack = 0; mFwd = 0; mSide = 0; mPressed = 0;
+	}
+	void MoveTick(PlayerPawn pmo)
+	{
+		let c = pmo.player.cmd;
+		Vector2 at = pmo.pos.xy;
+		if (!mHave) { mPos = at; mHave = true; mOldButtons = c.buttons; MoveClear(); return; }
+		Vector2 d = at - mPos;
+		mPos = at;
+		double len = d.Length();
+		bool stickBack = c.forwardmove < -1;
+		if (len < PUSH_TELE)
+		{
+			mSum += d; mPath += len;
+			if (len > 0.05 && (d / len) dot (cos(pmo.angle), sin(pmo.angle)) < -0.3)
+			{
+				mBack += len;
+				if (!stickBack) mBackFree += len;
+			}
+		}
+		mTics++;
+		if (abs(c.forwardmove) > 1 || abs(c.sidemove) > 1) mStick++;
+		if (stickBack) mStickBack++;
+		if (c.buttons & BT_BACK) mKeyBack++;
+		mFwd += c.forwardmove; mSide += c.sidemove;
+		mPressed |= c.buttons & ~mOldButtons;
+		mOldButtons = c.buttons;
+		if (mTics >= TICRATE) { MoveWrite(pmo); MoveClear(); }
+	}
+	void MoveWrite(PlayerPawn pmo)
+	{
+		double vu = Vu();
+		if (mPath < 0.02 * vu && mStick == 0 && mKeyBack == 0 && mPressed == 0) return;   // stood still, touched nothing
+		static const string WAY[] = { "ahead", "ahead-left", "left", "back-left", "back", "back-right", "right", "ahead-right" };
+		double rel = mSum.Length() > 0.01 ? Actor.deltaangle(pmo.angle, VectorAngle(mSum.x, mSum.y)) : 0;
+		int k = int(floor(((rel + 360 + 22.5) % 360) / 45)) % 8;
+		static const int BIT[] = { BT_ATTACK, BT_ALTATTACK, BT_OFFHANDATTACK, BT_OFFHANDALTATTACK, BT_USE, BT_JUMP, BT_CROUCH,
+			BT_RELOAD, BT_MAINHANDRELOAD, BT_OFFHANDRELOAD, BT_ZOOM, BT_TURN180, BT_SPEED, BT_RUN, BT_FORWARD, BT_BACK,
+			BT_MOVELEFT, BT_MOVERIGHT, BT_USER1, BT_USER2, BT_USER3, BT_USER4 };
+		static const string BNAME[] = { "fire", "altfire", "offfire", "offaltfire", "use", "jump", "crouch",
+			"reload", "mainreload", "offreload", "zoom", "turn180", "speed", "run", "+forward", "+back",
+			"+moveleft", "+moveright", "user1", "user2", "user3", "user4" };
+		string pr = "";
+		for (int i = 0; i < BIT.Size(); i++) if (mPressed & BIT[i]) pr = pr .. (pr == "" ? "" : " ") .. BNAME[i];
+		Console.Printf("RSQLOG t%d MOVE %.2f m %s (%.0f deg), walked %.2f m, backward %.2f m (%.2f m of it without the stick back) | stick %d/%d tics, avg fwd %d side %d, pulled back %d tics, +back key %d tics | pressed: %s | vel %.1f, %s",
+			level.maptime, mSum.Length() / vu, WAY[k], rel, mPath / vu, mBack / vu, mBackFree / vu,
+			mStick, mTics, mFwd / max(mTics, 1), mSide / max(mTics, 1), mStickBack, mKeyBack, pr == "" ? "nothing" : pr,
+			pmo.vel.xy.Length(), pmo.pos.z <= pmo.floorz + 0.5 ? "on floor" : "in air");
+	}
+
 	void SaveInput(PlayerPawn pmo)
 	{
 		let c = pmo.player.cmd;

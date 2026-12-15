@@ -6,7 +6,7 @@ AddOptionMenu "OptionsMenu"
 OptionMenu "RSQPL_Menu"
 {
 	Title "RSQ PLAY LOG"
-	// tip: Writes how you really play (swings, kills, hurts, deaths, maps) to the console for tuning; it changes nothing in the game.
+	// tip: Writes how you really play (movement, button presses, swings, kills, hurts, deaths, maps) to the console for tuning; it changes nothing in the game.
 	Option "Record Play Log", "rsqpl_on", "OnOff"
 	// tip: Starts writing the console to rsqplay.txt in the game's own folder; starting it again starts the file over.
 	SafeCommand "Start Log File", "logfile rsqplay.txt"
