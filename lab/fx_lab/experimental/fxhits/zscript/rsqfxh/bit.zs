@@ -107,13 +107,17 @@ class RSQFXH_Bit : Actor
 }
 
 // THE BOSS FINALE'S CONDUCTOR: one invisible actor that lays the finale down over a second and a half of world time
-// (finale.zs). Not a piece: not counted, nothing drawn.
+// (finale.zs). Not a piece: not counted, nothing drawn. It first waits for RSQ Miniboss to say the fight is over
+// (FightOver), at most FIN_WAIT tics (its WorldThingDied may run before or after this pack's); still on by then (a body
+// the fight goes on past, CYBERTRON's first): gone, nothing drawn.
 class RSQFXH_Finale : Actor
 {
+	const FIN_WAIT = 3;
 	RSQFXH_Handler h;
 	int step;
 	double clk;
-	Color col;
+	bool armed;
+	int waited;
 	double reach, hgt;
 
 	Default
@@ -126,6 +130,16 @@ class RSQFXH_Finale : Actor
 	override void Tick()
 	{
 		if (isFrozen()) return;
+		if (!armed)
+		{
+			if (!h) { Destroy(); return; }
+			if (!h.FightOver())
+			{
+				if (++waited > FIN_WAIT) Destroy();
+				return;
+			}
+			armed = true;
+		}
 		clk += h ? h.clockW : 1.0;
 		while (clk >= 1.0)
 		{

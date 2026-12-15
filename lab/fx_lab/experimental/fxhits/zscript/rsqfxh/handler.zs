@@ -4,7 +4,8 @@
 // fires. The recipes (what each effect is made of) are in fx.zs, the boss finale in finale.zs.
 //
 //   TIER DEATHS    WorldThingDied: RSQMN_RosterService "tier" (the Looks Test's way) -> the tier's own death
-//   BOSS FINALE    WorldThingDied: the corpse carries RSQMB_Ward and RSQMB_Service "wasboss" is 1 -> the finale
+//   BOSS FINALE    WorldThingDied: the corpse carries RSQMB_Ward and RSQMB_Service "wasboss" is 1, and RSQMB_Service
+//                  "bossfight" (no monster) says the fight is over -> the finale (finale.zs)
 //   WALL SPLAT     WorldThingDamaged: RSQ Melee's slam (its inflictor RSQ_SplatHit, or the punching player with
 //                  DMG_THRUSTLESS 'Melee' damage while the monster's MovementBlockingLine is set) -> a crack decal there
 //   EXPLOSIONS     missiles that explode (WorldThingSpawned keeps the explosive ones; WorldTick sees MISSILE cleared,

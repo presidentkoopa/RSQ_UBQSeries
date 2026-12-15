@@ -25,7 +25,7 @@ Options > Radiant Silvergun Options > **RSQ FX Lab: Enemies (Experimental)**. Ev
 | **Per-Monster Channel** | `rsqlt_x_bus` | On | Leans each near tier monster a hair so its shader knows which monster it draws. The four rows under it need it |
 | **Own Clock** | `rsqlt_x_clock` | On | Each monster's look runs on its own clock: a pack stops pulsing in step |
 | **State Looks** | `rsqlt_x_state` | On | The look follows what the monster does (table below) |
-| **Shader Hit Flash** | `rsqlt_x_flash` | On | The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier colour. Opaque, depth-correct, brightmaps (eyes, fire) stay lit. The squash stays. Off: the stencil flash as before |
+| **Shader Hit Flash** | `rsqlt_x_flash` | On | The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier colour. Opaque, depth-correct, brightmaps (eyes, fire) stay lit. The squash stays. Only on a frame that carries a tier material (RSQ Monsters' painted art); a Colourful Hell body, an EX boss, a kit frame with no art, or a frame that loses its art mid-flash gets the stencil flash. Off: the stencil flash as before |
 | **Tier-up Wipe** | `rsqlt_x_wipe` | On | A monster that steps up the ladder: for a third of a second the top half of its body shows as a hologram above a burning line in its new tier's colour |
 | **Arcade Finish** | `rsqlt_x_arcade` | Off | On top of every tier's own look: a hard one-texel outline in the tier's own colour, stepping through four shades of it that crawl up the outline like Doom's cycling flats (Gray's stay still). The shader hit flash's ring steps out through Doom's fire colours, white to red |
 | **Channel Debug** | `rsqlt_x_debug` | Off | Tints each monster by the number its shader reads (a colour per code). A pixel that reads badly is left untinted |
@@ -40,7 +40,7 @@ Options > Radiant Silvergun Options > **RSQ FX Lab: Enemies (Experimental)**. Ev
 | Gray | always: by how much health is gone (8 steps) | new cracks open, the deep ones glow like a kiln |
 | Abyss | its second life (it died and rose) | a second phase band sweeping up, the body half gone |
 | Blue | winding up an attack | the charge: arcs always on, the body hums |
-| Green, Purple, Cyan, Yellow, FireBlu, Black, White | winding up an attack | the tell: acid boils over, veins flare, ice spreads, fire climbs to the chest (never the face), flames run inside, embers flare, gold lights up |
+| Green, Purple, Cyan, Yellow, FireBlu, Black, White | winding up an attack | the tell: acid boils over, veins flare, ice spreads, fire climbs to the chest (never the face), flames run inside, embers flare, white lights up |
 
 `preview_tiers.png` (next to this pack's build) is a contact sheet drawn by the real shaders on a real GPU: each tier
 as it is, with Arcade Finish, state on, both halves of the hit flash, the tier-up wipe and Channel Debug.
@@ -138,7 +138,14 @@ the game.
 - At touching range (16 to 24 units), a few scattered pixels can read one code off: a speck of another clock, or of
   the other half of the hit flash.
 - A kill flash stays the stencil: a dying monster is on its death frames at once, and those are drawn stock.
-- Spectres and other restyled monsters are not owned.
+- Spectres and other restyled monsters are not owned. Translucent at full alpha counts as plain: RSQ Miniboss's built-in
+  Champions puts every monster on that style as it spawns.
+- The channel takes only a monster whose frame carries a tier material (RSQ Monsters' painted art); Colourful Hell
+  bodies and EX bosses are never leaned.
+- A live RSQ Miniboss Boss gets no squash: Miniboss resizes it from its current scale (ceiling fit, SPLITTER). Any other
+  scale change during a flash wins, and the flash lets go without writing.
+- Tier colours (the shader flash's ring, Arcade Finish, the tier-up wipe, the stencil flash's tier tics, and the White,
+  FireBlu and Black looks) are RSQ Monsters' ladder colours.
 - RSQ Monsters' Rage, Brown heal and Abyss rise are recognized by their effects (health, pain, revive), not read out of
   RSQ Monsters, so one pk3 never needs the other.
 - The twelve tier rows are sent as FX Lab Enemies always sent them: a code in each sector's additive sprite colour, 0

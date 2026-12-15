@@ -117,7 +117,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | Show When Idle | Off | Draws the beam even when it has found nothing. |
 | Yield to Laser | Off | Hides the grab beam on a hand the Laser Sight is already lighting. |
 | Target Glow | On | The target lights up in its own silhouette. |
-| Voxel Flash | On | A voxel target flashes its color instead of the glow. |
+| Voxel Flash | On | A voxel or model target flashes its color instead of the glow. |
 | Recolor Target | On | Recolors the target itself. |
 | Catch Flash | On | A green bloom at your palm on a catch. |
 | Rumble | On | Uses the rumble route for haptics; off uses the fixed buzz (turn off if Quake Haptics is 0). |
@@ -202,7 +202,7 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | RSQ Gun Bonsai VR | Nothing. The grab has no upgrade tree and no row is grayed |
 | BD22 VR Reloaded | Its two-hand holds (RSQ_TwoHandAimed, RSQ_TwoHandRifle, RSVR_MeleeTwo) count as two-handing. A hand holding its axe (BrutalAxe, RSQ_Off_BrutalAxe) reaches. Its empty hand (RSQ_Hands) is never moved between hands |
 | Brutal Doom | Its floor guns (BDWeaponSpawner) count as weapons, its barrels count as barrels by what they replace, its invisible spawner leftovers are never locked, its fists reach, its head hitboxes are not hit twice or aimed at, and its burning barrel is set off by a hard throw |
-| Voxel packs (VOXELDEF, voxels/) | A thing drawn as a voxel flashes its color and gets no glow twin, tumbles in a pull, and turns all three ways in the hand |
+| Voxel packs (VOXELDEF, voxels/) and models (MODELDEF) | A thing drawn as a voxel or a model flashes its color and gets no glow twin, tumbles in a pull, and turns all three ways in the hand. That includes BD22 VR Reloaded's voxels (its RSV_ holders), while their Voxel Options row is on |
 | Any pk3 with a MASSDEF lump | Its weights are read; a later line for the same class wins. A weapons pack with RS_WeaponWeightService gives measured gun weights |
 | Any mod with a GrabEventService | It is told every lock, pull, catch, drop, throw, hit and block ("grab.event"). It is also asked about each pickup before the game is ("pickup.first": 1 it gave the thing itself, -1 it refuses it as AMMO FULL) and after a refusal ("pickup.claim") |
 | An engine that offers RSLaserService | The beam and dot are drawn by the engine's laser; stock QuestZDoom draws the model beam and sprite dot |

@@ -200,7 +200,9 @@ def main():
         k = f[1:3]
         base = cap(Image.open(io.BytesIO(z.read(lower[skin]))).convert('RGB'), EV)
         for i, t in enumerate(AMMO_T):
-            G.save_png(reddened(base, t), os.path.join(OUTM, 'ammo', 'a%s%d.png' % (k, i + 1)))
+            # owner 2026-12-15 07:51: the red tint read as rust and blood; the gun keeps its own colours and
+            # the lab glitch RS_Glitch.fp (GLDEFS below) brings the living red neon glitch, stronger each step
+            G.save_png(base, os.path.join(OUTM, 'ammo', 'a%s%d.png' % (k, i + 1)))
         G.save_png(tinted(base, CYAN, 0.78, 0.35), os.path.join(OUTM, 'event', 'c%s1.png' % k))
         G.save_png(tinted(base, CYAN, 0.42, 0.2), os.path.join(OUTM, 'event', 'c%s2.png' % k))
         G.save_png(tinted(base, LIFE, 0.80, 0.35), os.path.join(OUTM, 'event', 'l%s1.png' % k))
@@ -260,6 +262,14 @@ def main():
             add += ['HardwareShader "models/rsqfxg/band/%s/%s"' % (b, f), '{',
                     '\tShader "shaders/rsqfxg/RS_GoldShimmer.fp"', '\tSpeed 1.0',
                     '\tDefine "RS_GOLD_MIX" = "0.55"', '\tDefine "RS_GOLD_TINT" = "%s"' % tint, '}', '']
+    # Ammo Red: the lab's glitch (lab/model_looks RS_Glitch.fp, unchanged) in two reds, stronger each step
+    RATE, AMT = (5.0, 7.0, 9.0, 12.0, 15.0), (0.15, 0.22, 0.30, 0.40, 0.50)
+    add += ['// ---- EXPERIMENTAL: Ammo Red, the lab glitch (lab/model_looks RS_Glitch.fp) in two reds, stronger each step ----', '']
+    for f in sorted(os.listdir(os.path.join(OUTM, 'ammo'))):
+        n = int(f[-5]) - 1
+        add += ['HardwareShader "models/rsqfxg/ammo/%s"' % f, '{', '\tShader "shaders/rsqfxg/RS_Glitch.fp"', '\tSpeed 1.0',
+                '\tDefine "RS_GLITCH_RATE" = "%.1f"' % RATE[n], '\tDefine "RS_GLITCH_AMOUNT" = "%.2f"' % AMT[n],
+                '\tDefine "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"', '\tDefine "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"', '}', '']
     # the event beats glow: a white brightmap, so a pulse reads in a dark room
     Image.new('L', (8, 8), 255).save(os.path.join(OUTM, 'event', 'white8.png'))
     add += ['// ---- EXPERIMENTAL: the event beats (head shot, level-up, life) are fullbright ----', '']

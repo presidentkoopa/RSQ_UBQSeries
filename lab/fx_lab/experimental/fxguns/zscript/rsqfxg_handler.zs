@@ -1,7 +1,7 @@
 // RSQ FX Lab: Guns -- THE GUN'S COLOURS (owner 2026-12-15 06:44-06:45). One meaning per colour, never shared:
 //   reserved   LegenDoom's legendary bands and the gold skin: green, blue, purple, orange, gold (a legendary's look only)
 //   (orange    Heat: removed 2026-12-15; orange is a legendary colour and there is no heat mechanic)
-//   red        Ammo Red: the magazine below half turns the gun slowly red, deepening to very red at its last rounds;
+//   red        Ammo Red: below half a magazine a red neon glitch (lab RS_Glitch.fp) breaks through, wilder each step to the last round;
 //              Empty Glitch: the empty magazine keeps the red glitch skin (red band + Gold Shimmer shader), steady
 //   cyan       Headshot Pulse: one quick pulse on the gun that fired (RS Score's crit cyan, Score/TEXTCOLO.txt:84 #40E0F0)
 //   white      Level-Up Sweep: one white sweep down the gun whose Gun Bonsai level filled
@@ -17,10 +17,13 @@
 //                   the Overheat material shader at a fixed RS_HEAT_LEVEL (GLDEFS): a stock material shader cannot read
 //                   a cvar or an actor, so the heat lives here and the skin is the dial. After a long burst the barrel
 //                   smokes and shimmers.
+//   ELEMENTS        a gun with a Gun Bonsai element (via GBOVR's RSQGB_Service) wears it: fire and lightning as the lab's
+//                   Plasma Veins, acid and poison as the lab's Frost creep, each in Gun Bonsai's own particle colours
 //   GOLD SHIMMER    a gun holding a LegenDoom legendary (BD22 VR Reloaded's rsld: RSLDP_Service "ld_legend") wears a
 //                   gold copy of its skin under the Gold Shimmer shader (the same skin swap), when it is not hot.
 //                   A skin override is per actor, so the swap is made only while every layer the gun owns shows the
-//                   gun's own mesh (rsqfxg_table.zs): its fist, kick, grenade, hands and Gun Cards' card keep theirs.
+//                   gun's own mesh (rsqfxg_table.zs): its fist, kick, grenade and hands keep theirs. Gun Cards' card on
+//                   the off-hand gun keeps its own from model slot 6 (LayersOk, CardsShareSlot).
 //   LEGENDARY TRAILS a legendary gun's projectiles leave a glow trail in the rarity's color (LegenDoom's: green, blue,
 //                   purple, orange); its hitscan shots draw a pixel tracer dash from the muzzle to the puff.
 //   SLOWMO TRAILS   while RSQ SlowMo has time slowed (RSQSM_Service "scale"), projectiles leave smoke and air ripples
@@ -78,6 +81,7 @@ class RSQFXG_Handler : EventHandler
 	// the event beats (2026-12-15): per hand, the beat playing (EV_*) and the tic it began; per player, the Score lives
 	// last seen (-1 not read yet); blows by a player, checked with Score one tic later (its verdict covers this tic or the last)
 	Array<int> evKind, evStart;
+	Array<int> elKind, elTic;   // the Gun Bonsai element on each hand's gun (0 none), asked every 35 tics
 	Array<int> lastLives;
 	Array<Actor> hdMon;
 	Array<int> hdPn, hdTic;
@@ -98,6 +102,8 @@ class RSQFXG_Handler : EventHandler
 	transient int sFArc, sFBurst, sFSpark, sFGlow;
 	transient Array<int> allowKeys, allowAt, allowN, otherSpr, otherAt, otherN;   // per table row, built on first use
 	transient Array<Name> tCls;
+	transient Array<bool> isCard;   // by sprite index: Gun Cards' small card (RSQFXG_Table.Cards)
+	transient int cardShare;        // the loaded card in the guns' model slot 0: -1 not read yet, 0 no, 1 yes
 
 	// ---------------------------------------------------------------------------------------------- setup
 	void Init()
@@ -138,12 +144,25 @@ class RSQFXG_Handler : EventHandler
 			tCls.Push(n);
 			allowAt.Push(-1); allowN.Push(0); otherAt.Push(-1); otherN.Push(0);
 		}
+		isCard.Clear();
+		cardShare = -1;
+		Array<string> cs;
+		string cards = RSQFXG_Table.Cards;
+		cards.Split(cs, " ", TOK_SKIPEMPTY);
+		for (int i = 0; i < cs.Size(); i++)
+		{
+			int s = Actor.GetSpriteIndex(Name(cs[i]));
+			if (s < 0) continue;
+			while (isCard.Size() <= s) isCard.Push(false);
+			isCard[s] = true;
+		}
 		while (hw.Size() < HANDS)
 		{
 			hw.Push(null); la1.Push(-1); la2.Push(-1); applied.Push(0); tIdx.Push(-1); lastShot.Push(-999);
 			dropT.Push(-999); heat.Push(0); mRelX.Push(0); mRelY.Push(0); mRelZ.Push(0); mAng.Push(0);
 		}
 		while (evKind.Size() < HANDS) { evKind.Push(0); evStart.Push(-999); }
+		while (elKind.Size() < HANDS) { elKind.Push(0); elTic.Push(-999); }
 		while (lastLives.Size() < MAXPLAYERS) lastLives.Push(-1);
 	}
 
@@ -378,6 +397,28 @@ class RSQFXG_Handler : EventHandler
 		otherN[r] = otherSpr.Size() - otherAt[r];
 	}
 
+	// THE OFF HAND AND GUN CARDS (2026-12-15: the off hand's gun never showed Ammo Red, Empty Glitch, the beats or gold).
+	// Gun Cards' small card in the off hand is drawn by the off-hand gun's own layers (the engine puts a layer on the off
+	// hand only when the off-hand gun owns it: models.cpp RenderHUDModel), from blocks keyed by that gun's class
+	// (BD22 VR Reloaded's MODELDEF.rsqgc). The main hand's card belongs to RSQGC_CardItem. A skin override is per actor and
+	// per model slot, so with the card in slot 0 beside the gun every skin here would paint the card too, and LayersOk
+	// refused the off-hand gun whenever its card was up: always, with the card on. GunCards/tools/gen_modelcard.py now
+	// writes the card in model slot 6; this reads which one the loaded MODELDEF.rsqgc has, once a map, so a BD22 VR
+	// Reloaded built before that keeps the refusal and its card is never painted.
+	bool CardsShareSlot()
+	{
+		if (cardShare >= 0) return cardShare == 1;
+		cardShare = 0;
+		int l = Wads.CheckNumForFullName("MODELDEF.rsqgc");
+		if (l >= 0)
+		{
+			string md = Wads.ReadLump(l);
+			// the card's panel mesh in slot 0 (gen_modelcard.py before CARD_SLOT wrote 'Model 0 "panel_t.md3"')
+			if (md.IndexOf("Model 0 \"panel_") >= 0) cardShare = 1;
+		}
+		return cardShare == 1;
+	}
+
 	// may this gun wear another skin now: every layer it owns shows its own mesh (or a sprite with no model 0 mesh)
 	bool LayersOk(PlayerInfo p, Weapon wpn, int r)
 	{
@@ -387,6 +428,12 @@ class RSQFXG_Handler : EventHandler
 			if (ps.Caller != wpn) continue;
 			int s = ps.Sprite;
 			if (s == sTNT || s < 0) continue;
+			// Gun Cards' card: in its own model slot it keeps its skins whatever the gun wears (CardsShareSlot)
+			if (s < isCard.Size() && isCard[s])
+			{
+				if (CardsShareSlot()) return false;
+				continue;
+			}
 			int key = s * 64 + ps.Frame;
 			bool own = false;
 			int e = allowAt[r] + allowN[r];
@@ -406,6 +453,7 @@ class RSQFXG_Handler : EventHandler
 	const SK_HEAD = 21;      // event/cNN1-2.png: the head-shot pulse, strong then soft
 	const SK_SWEEP = 31;     // event/sNN1-4.png: the level-up sweep, muzzle to stock
 	const SK_LIFE = 41;      // event/lNN1-2.png: the life pulse, strong then soft
+	const SK_ELEM = 51;      // elem/eNN1-4.png: Gun Bonsai's fire, lightning, acid, poison on the gun
 	// the beats
 	const EV_HEAD = 1;       // 2 tics strong, 3 soft
 	const EV_SWEEP = 2;      // 4 frames, 2 tics each
@@ -431,6 +479,8 @@ class RSQFXG_Handler : EventHandler
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("c%s%d.png", key, what - SK_HEAD + 1));
 		else if (what >= SK_SWEEP && what < SK_SWEEP + 4)
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("s%s%d.png", key, what - SK_SWEEP + 1));
+		else if (what >= SK_ELEM && what < SK_ELEM + 4)
+			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/elem", String.Format("e%s%d.png", key, what - SK_ELEM + 1));
 		else if (what >= SK_LIFE && what < SK_LIFE + 2)
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("l%s%d.png", key, what - SK_LIFE + 1));
 		else if (what == 5) { sk = RSQFXG_Table.Gold[r]; wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/gold", sk); }
@@ -464,6 +514,7 @@ class RSQFXG_Handler : EventHandler
 			hw[h] = wpn;
 			applied[h] = 0;
 			evKind[h] = 0;
+			elTic[h] = -999;
 			tIdx[h] = TableRow(wpn);
 			heat[h] = wpn ? KeptHeat(wpn) : 0;
 			la1[h] = (wpn && wpn.Ammo1) ? wpn.Ammo1.Amount : -1;
@@ -508,6 +559,12 @@ class RSQFXG_Handler : EventHandler
 		// the base look: a legendary's gold, under a warm barrel
 		if (heatOn && hk != "" && lv > 0) want = lv;
 		else if (band && rsqfxgx_gold && Rarity(wpn) >= 0) want = 5;
+		// a Gun Bonsai element: the gun wears it steadily, under the magazine and the beats (a legendary's gold stays on top)
+		else if (band && rsqfxgx_elem)
+		{
+			int el = Element(pn, off, h);
+			if (el > 0) want = SK_ELEM + el - 1;
+		}
 		// the magazine (BD22 VR Reloaded keeps the loaded rounds in AmmoType2, its MaxAmount the magazine's size:
 		// RSQ_BrutalDoom_Reloaded actors/Weapons/Rifle.dec:5 and :980-987, Pistol.dec:5); a gun with none shows nothing here
 		int mag = MagStep(wpn);
@@ -562,6 +619,41 @@ class RSQFXG_Handler : EventHandler
 	{
 		if (!scoreLooked) { scoreLooked = true; let it = ServiceIterator.Find("RS_ScoreService"); scoreSvc = it.Next(); }
 		return scoreSvc;
+	}
+
+	// Gun Bonsai's element on this hand's gun, from GBOVR's RSQGB_Service "upgrades" (pawn + hand,
+	// GunBonsaiOffhandVR/rsq/zscript/service.zs:26-37): "Name:level:max:Class:on:Colour|...". The element base upgrades
+	// (Gun Bonsai 0.10.6 ca.ancilla.bonsai/upgrades): 1 fire IncendiaryShots, 2 lightning ShockingInscription,
+	// 3 acid CorrosiveShots, 4 poison PoisonShots. Switched-off upgrades don't count; the highest level wins.
+	int Element(int pn, int off, int h)
+	{
+		if (level.maptime - elTic[h] < 35) return elKind[h];
+		elTic[h] = level.maptime;
+		elKind[h] = 0;
+		let sv = FindBonsai();
+		let mo = players[pn].mo;
+		if (!sv || !mo) return 0;
+		string s = sv.GetString("upgrades", "", off, 0, mo);
+		if (s == "") return 0;
+		static const Name CLS[] = { 'TFLV_Upgrade_IncendiaryShots', 'TFLV_Upgrade_ShockingInscription',
+			'TFLV_Upgrade_CorrosiveShots', 'TFLV_Upgrade_PoisonShots' };
+		Array<string> ups;
+		s.Split(ups, "|");
+		int best = 0;
+		for (int i = 0; i < ups.Size(); ++i)
+		{
+			Array<string> f;
+			ups[i].Split(f, ":");
+			if (f.Size() < 5 || f[4] != "1") continue;
+			Name c = f[3];
+			for (int k = 0; k < 4; ++k)
+			{
+				if (c != CLS[k]) continue;
+				int lv = f[1].ToInt();
+				if (lv > best) { best = lv; elKind[h] = k + 1; }
+			}
+		}
+		return elKind[h];
 	}
 
 	Service FindBonsai()

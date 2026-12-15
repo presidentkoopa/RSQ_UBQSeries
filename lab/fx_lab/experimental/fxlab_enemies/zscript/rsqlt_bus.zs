@@ -7,7 +7,9 @@
 // A monster not owned leans 0: the shared look exactly as before.
 //
 // One owner: this handler. The hit flash writes through it. It owns only living tier monsters (RSQ Monsters' "tier"
-// 2..13) drawn plainly within BUS_RANGE of a player (the BUS_MAX nearest when BUS_MAX > 0), and lets go of a monster:
+// 2..13) drawn plainly within BUS_RANGE of a player (the BUS_MAX nearest when BUS_MAX > 0), and takes one only while its
+// frame carries a tier material (FrameTier: RSQ Monsters' painted art), so a Colourful Hell body, an EX boss or a kit
+// monster with no painted art is never leaned and keeps the stencil hit flash. It lets go of a monster:
 //   - when it dies (its roll and flags put back; dead frames are drawn stock anyway),
 //   - when anything else changes its roll or its +ROLLSPRITE (Distance Grab, Melee, RS_Zombieman...): the other mod wins,
 //     and the bus keeps its hands off that monster for BUS_YIELD tics,
@@ -223,7 +225,10 @@ extend class RSQLT_Handler
 	{
 		if (kind == 2 || !rsqlt_x_flash || !BusOn() || !CustomShaders()) return false;
 		let b = BusFind(mo);
-		if (!b || !b.owned || b.tier == 0 || !TierOn(b.tier)) return false;
+		if (!b || !b.owned || b.tier == 0) return false;
+		// only a frame the tier shader draws (RSQ Monsters' painted art, its tier row on); RSQLT_Late hands the flash to
+		// the stencil if the frame drawn this tic has no tier material
+		if (!ShaderDraws(mo)) return false;
 		b.flashOn = true;
 		b.flashStart = level.maptime;
 		busFlashTic = level.maptime;
@@ -381,7 +386,7 @@ extend class RSQLT_Handler
 			{
 				// another mod's roll is in use, or it is drawn other than plainly: not ours to touch
 				if (mo.bRollSprite && mo.Roll != 0) continue;
-				if (mo.GetRenderStyle() != STYLE_Normal) continue;
+				if (!Plain(mo)) continue;
 			}
 			double d = 1e9;
 			for (int p = 0; p < MAXPLAYERS; p++)
@@ -392,6 +397,8 @@ extend class RSQLT_Handler
 			if (d > BUS_RANGE) continue;
 			if (t - b.tierAt > (b.owned ? 35 : 105)) AskTier(b);
 			if (b.tier == 0) continue;
+			// only a monster whose frame carries a tier material is taken (no shader on it: nothing to send)
+			if (!b.owned && !FrameTier(mo)) continue;
 			if (BUS_MAX <= 0) { pick.Push(b); continue; }   // no cap: every one in range
 			// keep the nearest BUS_MAX, sorted
 			int k = pd.Size();

@@ -15,7 +15,7 @@
 // TIER DEATH BURST: a tier monster's death throws out its tier's power at once (gore.zs Burst).
 // CHAIN DEATH: a kill of tier 10 (Red) or higher, a +BOSS monster, RSBXDATA "big", or RSQ Miniboss's Boss ("wasboss").
 // THE SCREEN (RenderOverlay, ui, this machine's own view; colour only): RSBX_Grade (GLDEFS.txt), off whenever idle.
-// TEST (rig only; the Showcase row shows everything in play): netevent rsbx_test_blast / rsbx_test_down / rsbx_test_up /
+// TEST (console netevents; the Showcase row shows everything in play): netevent rsbx_test_blast / rsbx_test_down / rsbx_test_up /
 //   rsbx_test_fail / rsbx_test_chain.
 
 class RSBX_Handler : EventHandler

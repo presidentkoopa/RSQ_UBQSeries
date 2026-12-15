@@ -605,3 +605,2259 @@ material texture "models/rsqfxg/event/s242.png" { brightmap "models/rsqfxg/event
 material texture "models/rsqfxg/event/s243.png" { brightmap "models/rsqfxg/event/white8.png" }
 material texture "models/rsqfxg/event/s244.png" { brightmap "models/rsqfxg/event/white8.png" }
 
+
+// ---- EXPERIMENTAL: Ammo Red, the lab glitch (lab/model_looks RS_Glitch.fp) in two reds, stronger each step ----
+
+HardwareShader "models/rsqfxg/ammo/a001.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a002.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a003.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a004.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a005.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a011.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a012.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a013.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a014.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a015.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a021.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a022.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a023.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a024.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a025.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a031.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a032.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a033.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a034.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a035.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a041.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a042.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a043.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a044.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a045.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a051.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a052.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a053.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a054.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a055.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a061.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a062.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a063.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a064.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a065.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a071.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a072.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a073.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a074.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a075.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a081.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a082.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a083.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a084.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a085.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a091.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a092.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a093.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a094.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a095.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a101.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a102.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a103.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a104.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a105.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a111.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a112.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a113.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a114.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a115.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a121.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a122.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a123.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a124.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a125.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a131.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a132.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a133.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a134.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a135.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a141.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a142.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a143.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a144.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a145.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a151.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a152.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a153.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a154.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a155.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a161.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a162.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a163.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a164.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a165.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a171.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a172.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a173.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a174.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a175.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a181.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a182.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a183.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a184.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a185.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a191.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a192.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a193.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a194.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a195.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a201.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a202.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a203.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a204.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a205.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a211.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a212.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a213.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a214.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a215.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a221.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a222.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a223.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a224.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a225.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a231.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a232.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a233.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a234.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a235.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a241.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "5.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a242.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "7.0"
+	Define "RS_GLITCH_AMOUNT" = "0.22"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a243.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "9.0"
+	Define "RS_GLITCH_AMOUNT" = "0.30"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a244.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "12.0"
+	Define "RS_GLITCH_AMOUNT" = "0.40"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+HardwareShader "models/rsqfxg/ammo/a245.png"
+{
+	Shader "shaders/rsqfxg/RS_Glitch.fp"
+	Speed 1.0
+	Define "RS_GLITCH_RATE" = "15.0"
+	Define "RS_GLITCH_AMOUNT" = "0.50"
+	Define "RS_GLITCH_COLOR_A" = "vec3(1.0, 0.08, 0.12)"
+	Define "RS_GLITCH_COLOR_B" = "vec3(1.0, 0.42, 0.30)"
+}
+
+
+// ---- EXPERIMENTAL: Gun Bonsai elements on the gun, in Gun Bonsai's own particle colours (lab looks) ----
+
+HardwareShader "models/rsqfxg/elem/e001.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e002.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e003.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e004.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e011.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e012.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e013.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e014.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e021.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e022.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e023.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e024.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e031.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e032.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e033.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e034.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e041.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e042.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e043.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e044.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e051.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e052.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e053.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e054.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e061.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e062.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e063.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e064.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e071.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e072.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e073.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e074.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e081.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e082.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e083.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e084.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e091.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e092.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e093.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e094.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e101.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e102.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e103.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e104.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e111.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e112.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e113.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e114.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e121.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e122.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e123.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e124.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e131.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e132.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e133.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e134.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e141.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e142.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e143.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e144.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e151.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e152.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e153.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e154.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e161.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e162.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e163.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e164.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e171.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e172.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e173.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e174.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e181.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e182.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e183.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e184.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e191.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e192.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e193.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e194.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e201.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e202.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e203.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e204.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e211.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e212.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e213.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e214.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e221.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e222.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e223.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e224.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e231.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e232.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e233.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e234.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e241.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(1.0, 0.27, 0.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(1.0, 0.85, 0.2)"
+	Define "RS_VEIN_SPEED" = "0.12"
+}
+
+HardwareShader "models/rsqfxg/elem/e242.png"
+{
+	Shader "shaders/rsqfxg/RS_PlasmaVeins.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_VEIN_COLOR_A" = "vec3(0.0, 0.75, 1.0)"
+	Define "RS_VEIN_COLOR_B" = "vec3(0.75, 0.95, 1.0)"
+	Define "RS_VEIN_SPEED" = "0.35"
+	Define "RS_VEIN_SHARP" = "14.0"
+	Define "RS_VEIN_PULSE_SPEED" = "18.0"
+}
+
+HardwareShader "models/rsqfxg/elem/e243.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.63, 0.13, 0.94)"
+	Define "RS_FROST_PERIOD" = "2.5"
+}
+
+HardwareShader "models/rsqfxg/elem/e244.png"
+{
+	Shader "shaders/rsqfxg/RS_Frost.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Define "RS_FROST_COLOR" = "vec3(0.0, 0.85, 0.2)"
+	Define "RS_FROST_PERIOD" = "4.0"
+}
+

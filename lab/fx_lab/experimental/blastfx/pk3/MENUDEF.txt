@@ -17,23 +17,23 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	Submenu "RSQ BlastFX", "RSBX_Options"
+	Submenu "FX Lab: BlastFX", "RSBX_Options"
 }
 // ----------------------------------------------------------------------------------------------------
 
 OptionMenu "RSBX_Options"
 {
 	Title "RSQ BLASTFX"
-	Option "BlastFX", "rsbx_on", "OnOff"
+	Option "FX Lab: BlastFX", "rsbx_on", "OnOff"
 	Option "Showcase", "rsbx_showcase", "OnOff"
 	StaticText ""
 	Option "Bigger Fire", "rsbx_fire", "OnOff"
-	Option "Embers and Sparks", "rsbx_embers", "OnOff"
+	Option "Embers", "rsbx_embers", "OnOff"
 	Option "Smoke", "rsbx_smoke", "OnOff"
 	Option "Heat Shimmer", "rsbx_heat", "OnOff"
 	Option "Fire Flash", "rsbx_flash", "OnOff"
 	Option "Tier Gore", "rsbx_tiergore", "OnOff"
-	Option "Tier Death Burst", "rsbx_burst", "OnOff"
+	Option "Death Burst", "rsbx_burst", "OnOff"
 	Option "Chain Death", "rsbx_chain", "OnOff"
 	Option "DOWN Heartbeat", "rsbx_down", "OnOff"
 	Option "Revive Burst", "rsbx_revive", "OnOff"

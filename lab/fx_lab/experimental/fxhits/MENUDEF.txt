@@ -3,7 +3,7 @@
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	Submenu "RSQ FX Lab: Hits", "RSQFXH_Options"
+	Submenu "FX Lab: Hits", "RSQFXH_Options"
 }
 
 OptionMenu "RSQFXH_Options"
@@ -20,15 +20,15 @@ OptionMenu "RSQFXH_Options"
 	// tip: RSQ Miniboss's boss: beam, fire ring, rocks, cracks, rainbow wave, quake.
 	Option "Boss Finale", "rsqhx_bossfin", "OnOff"
 	// tip: RSQ Miniboss weak points glint gold; a hit pings, a break bursts.
-	Option "Weak Point Glints", "rsqhx_glints", "OnOff"
+	Option "Glints", "rsqhx_glints", "OnOff"
 	// tip: Cyan's sideways hop leaves an ice-blue trail of copies of itself.
 	Option "Cyan Echoes", "rsqhx_echo_cyan", "OnOff"
 	// tip: Abyss: a blink leaves a violet ghost where it was, and while phased it sheds ghosts.
-	Option "Abyss Phase Ghosts", "rsqhx_echo_abyss", "OnOff"
+	Option "Abyss Ghosts", "rsqhx_echo_abyss", "OnOff"
 	// tip: RSQ Melee's Wall Splat leaves a crack in the wall.
-	Option "Wall Splat Cracks", "rsqhx_wsplat", "OnOff"
+	Option "Wall Cracks", "rsqhx_wsplat", "OnOff"
 	// tip: A flash, a fireball, sparks and smoke on barrels, rockets and grenades; the Incendiary Launcher's fire stays on the floor.
 	Option "Explosions", "rsqhx_booms", "OnOff"
 	// tip: Bullets and punches on a tiered monster spark in its tier color.
-	Option "Tier Hit Sparks", "rsqhx_hsparks", "OnOff"
+	Option "Hit Sparks", "rsqhx_hsparks", "OnOff"
 }

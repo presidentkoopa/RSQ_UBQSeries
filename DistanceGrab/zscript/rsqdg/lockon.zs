@@ -458,7 +458,7 @@ class RSQDG_LockOn : EventHandler
 		if (th)
 		{
 			double mps = RSQDG_Reach.Metres(v) * TICRATE;
-			th.Air(b, clamp(mps * 3.0, 4.0, 28.0) * RSQDG_Reach.Num("rsqdg_throw_spin", p, 1.0));
+			th.Air(b, clamp(mps * 3.0, 4.0, 28.0) * RSQDG_Reach.Num("rsqdg_throw_spin", p, 1.0), p);
 			th.Watch(b, p.mo, 0, (0, 0));
 		}
 		return true;

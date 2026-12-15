@@ -466,7 +466,7 @@ class RSQDG_Flight : EventHandler
 		if (a.Radius > thin) a.A_SetSize(thin, a.Height);
 		// Still in the air, so still tumbling -- the flags go back on WITHOUT
 		// re-saving (the saved ones are the truth; these are the flight's).
-		ArmTumble(hand, a);
+		ArmTumble(hand, a, p);
 
 		if (RSQDG_Reach.Flag("rsqdg_trace", p, false))
 			Console.Printf("[RSQDG] hand %d could not take %s -- still flying",
@@ -1284,17 +1284,17 @@ class RSQDG_Flight : EventHandler
 		tumOfs[hand]    = a.WorldOffset;
 		tumVoxel[hand]  = false;
 		tumTurns[hand]  = RSQDG_Reach.Num("rsqdg_tumble", p, 1.0);
-		ArmTumble(hand, a);
+		ArmTumble(hand, a, p);
 	}
 
 	// The flags back ON without re-saving: the refused catch, still in the air.
-	private void ArmTumble(int hand, Actor a)
+	private void ArmTumble(int hand, Actor a, PlayerInfo p)
 	{
 		if (tumTurns[hand] == 0) return;   // 0 is off, and off means untouched
 		a.bROLLSPRITE = true;
 		a.bROLLCENTER = true;
 		a.bINTERPOLATEANGLES = true;
-		if (RSQDG_Voxels.Drawn(a))
+		if (RSQDG_Voxels.Drawn(a, p))
 		{
 			a.SetModelFlag(MDL_USEACTORROLL);
 			tumVoxel[hand] = true;

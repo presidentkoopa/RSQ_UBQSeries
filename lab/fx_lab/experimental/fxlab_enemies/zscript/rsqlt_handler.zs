@@ -6,13 +6,19 @@
 //   head shot (RSQ Score's verdict, asked by name through RSQ Monsters): tic 0-1 cyan instead of white
 //   kill: tics 0-1 white, squash on tic 0 (the killing hit only; a corpse, or a piece out of a dead body, never flashes)
 //   One list in this handler, no thinker per hit. A new hit on a flashing monster restarts its flash and keeps the
-//   look saved from before the first one. The style is changed only on a monster drawn Normal: a spectre (fuzzy),
+//   look saved from before the first one. The style is changed only on a monster drawn plainly (Plain: Normal, or
+//   Translucent at full alpha, as RSQ Miniboss's Champions leaves every monster): a spectre (fuzzy),
 //   a translucent or additive monster, or one another mod has restyled, gets the squash only. If anything else
-//   changes its style or scale during the flash, that change wins and the flash lets go of it.
+//   changes its style or scale during the flash, that change wins and the flash lets go of it without writing.
+//   The squash never puts back a stale scale: a new hit takes the scale it finds when the flash no longer holds it.
+//   A live RSQ Miniboss Boss (it carries RSQMB_Ward) gets no squash: Miniboss resizes it from its current scale (the
+//   ceiling fit, SPLITTER's split), which would bake a squash in.
 //
 // EXPERIMENTAL: the RS sprite bus (zscript/rsqlt_bus.zs) gives each near tier monster its own number in its shader:
 //   its own clock, a state look, the hit flash drawn by the shader (then this handler keeps only the squash) and a
-//   tier-up wipe. Switches rsqlt_x_*.
+//   tier-up wipe. Switches rsqlt_x_*. The shader draws a flash only while the monster's frame carries a tier material
+//   (RSQ Monsters' painted art, FrameTier); any other monster, frame or tic (Colourful Hell bodies, EX bosses, kit frames
+//   with no art) gets the stencil flash, checked after RSQ Monsters has picked the frame (RSQLT_Late).
 //
 // SWITCHES: rsqlt_on (master), rsqlt_flash, rsqlt_t_<colour>. Arcade Finish and Channel Debug ride the bus. A material shader cannot read a cvar, so the tier
 // switches go to the shaders as a code in every sector's additive sprite colour (0..15 per channel; see
@@ -39,6 +45,20 @@ class RSQLT_Hit play
 	bool shader;            // this flash is drawn by the tier shader through the bus: no stencil, the squash only
 }
 
+// Runs after every actor and after RSQ Monsters' painted-art driver (RS_BDArt, statnum 120), so it sees the frame this tic
+// will draw: a shader flash on a frame with no tier material goes over to the stencil at once.
+class RSQLT_Late : Thinker
+{
+	const STAT_LATE = 121;
+	transient RSQLT_Handler h;
+
+	override void Tick()
+	{
+		if (!h) h = RSQLT_Handler(EventHandler.Find("RSQLT_Handler"));
+		if (h) h.LateCheck();
+	}
+}
+
 class RSQLT_Handler : EventHandler
 {
 	Array<RSQLT_Hit> flashes;
@@ -54,12 +74,18 @@ class RSQLT_Handler : EventHandler
 	int busFlashTic;             // the tic a shader hit flash last started (a hitscan then places it)
 	transient Service rosterSvc;
 	transient bool rosterLooked;
+	transient Map<int, int> matTier;          // texture index -> the tier whose material draws it (FrameTier), 0 none
+	transient Map<String, String> deadOnly;   // painted sprite (lower case) -> its death-only frame letters
+	transient bool deadBuilt;
+	static const String MATCOL[] = { "green", "blue", "purple", "cyan", "brown", "yellow", "fireblu", "gray", "red",
+		"abyss", "black", "white" };          // build.py TIERS: ladder tiers 2..13
 
-	// colour ladder 2..13: green blue purple cyan brown yellow fireblu gray red abyss black white
+	// colour ladder 2..13: green blue purple cyan brown yellow fireblu gray red abyss black white, RSQ Monsters' own
+	// palette (Monsters/TRNSLATE.txt rs_tier_flashNN, RSQ Miniboss fight.zs LadderRGB); build.py COL is the same table
 	static const int TIERRGB[] = {
 		0, 0,
-		0x50FF50, 0x5A8CFF, 0xC060FF, 0x50F0FF, 0xD09050, 0xFFDC40,
-		0xFF7A28, 0xC8C8D2, 0xFF3C32, 0x7A50FF, 0x6A3C8C, 0xFFF0C8 };
+		0x3CDC46, 0x3C78FF, 0xAA46E6, 0x3CF0F0, 0x8C5A28, 0xFFC828,
+		0x28A0DC, 0x828282, 0xE62828, 0x46146E, 0x505058, 0xFFFFFF };
 
 	override void OnRegister()
 	{
@@ -110,6 +136,12 @@ class RSQLT_Handler : EventHandler
 	{
 		// a saved game keeps the sectors' colours; a new map starts at 0
 		if (!e.IsSaveGame) lastCode = 0;
+		let lit = ThinkerIterator.Create("RSQLT_Late", RSQLT_Late.STAT_LATE);
+		if (!lit.Next())
+		{
+			let lt = new("RSQLT_Late");
+			lt.ChangeStatNum(RSQLT_Late.STAT_LATE);
+		}
 		int code = SwitchCode();
 		if (code != lastCode) WriteCode(code);
 		// a hub map came back, or the bus has nothing yet: find the monsters already there (once)
@@ -127,6 +159,95 @@ class RSQLT_Handler : EventHandler
 		flashes.Clear();
 		BusReleaseAll();
 		bus.Clear();
+	}
+
+	// ---------------------------------------------------------------- which frames the tier shaders draw
+	// The tier (2..13) whose material shader draws the frame mo shows now, else 0. Only RSQ Monsters' painted art carries
+	// one: picnum at rsrecolour/<colour>/<LUMP>.png (RS_BDArt), a living frame (build.py gives death-only frames no
+	// material block: rsqlt_dead.zs, generated from death_frames.txt). One answer per texture, kept.
+	int FrameTier(Actor mo)
+	{
+		if (!mo || !mo.picnum.IsValid()) return 0;
+		int key = int(mo.picnum);
+		int v; bool ok;
+		[v, ok] = matTier.CheckValue(key);
+		if (ok) return v;
+		v = 0;
+		String nm = TexMan.GetName(mo.picnum).MakeLower();
+		if (nm.Left(11) == "rsrecolour/")
+		{
+			int sl = nm.IndexOf("/", 11);
+			int ext = nm.RightIndexOf(".");
+			if (sl > 11 && ext > sl)
+			{
+				String col = nm.Mid(11, sl - 11);
+				String lump = nm.Mid(sl + 1, ext - sl - 1);
+				for (int i = 0; i < MATCOL.Size(); i++) if (MATCOL[i] == col) { v = i + 2; break; }
+				if (v && !LivingLump(lump)) v = 0;
+			}
+		}
+		matTier.Insert(key, v);
+		return v;
+	}
+
+	// build.py living(): a painted lump (SPRTFR or SPRTFRFR) has a material unless every frame letter in it is death-only
+	bool LivingLump(String lump)
+	{
+		if (lump.Length() < 5) return false;
+		if (!deadBuilt)
+		{
+			deadBuilt = true;
+			for (int i = 0; i < RSQLT_Dead.LIST.Size(); i++)
+			{
+				String ln = RSQLT_Dead.LIST[i];
+				int sp = ln.IndexOf(" ");
+				if (sp > 0) deadOnly.Insert(ln.Left(sp).MakeLower(), ln.Mid(sp + 1).MakeLower());
+			}
+		}
+		String dead; bool ok;
+		[dead, ok] = deadOnly.CheckValue(lump.Left(4));
+		if (!ok) return true;
+		if (dead.IndexOf(lump.Mid(4, 1)) < 0) return true;
+		return lump.Length() >= 8 && dead.IndexOf(lump.Mid(6, 1)) < 0;
+	}
+
+	// whether the tier shader draws mo's frame now (its tier's row on)
+	bool ShaderDraws(Actor mo)
+	{
+		int t = FrameTier(mo);
+		return t && TierOn(t);
+	}
+
+	// RSQLT_Late, every tic after RS_BDArt: a shader flash whose monster shows a frame with no tier material now (a
+	// pain frame with no painted art, art switched off) goes over to the stencil for the rest of its flash
+	void LateCheck()
+	{
+		for (int i = 0; i < flashes.Size(); i++)
+		{
+			let f = flashes[i];
+			if (!f.shader || !f.mo || ShaderDraws(f.mo)) continue;
+			f.shader = false;
+			let b = BusFind(f.mo);
+			if (b && b.flashOn) { b.flashOn = false; if (b.owned) BusApply(b); }
+			Frame(f);       // this tic's step again, as the stencil (the squash is already where it is)
+		}
+	}
+
+	// Drawn plainly: Normal, or Translucent at full alpha. RSQ Miniboss's built-in Champions puts EVERY monster on
+	// Translucent at its own alpha as it spawns (champions/handler.txt, "changes spectres from fuzz to trans"); at alpha 1
+	// that draws exactly as Normal, and counting only Normal left every monster with no colour flash and no channel
+	// whenever Miniboss was loaded. A spectre (alpha under 1) still is not plain.
+	static bool Plain(Actor mo)
+	{
+		int st = mo.GetRenderStyle();
+		return st == STYLE_Normal || (st == STYLE_Translucent && mo.Alpha >= 1.0);
+	}
+
+	// RSQ Miniboss resizes a live Boss from its current scale (boss.zs FitCeiling, traits.zs SPLITTER): asked by name
+	static bool ScaledByMiniboss(Actor mo)
+	{
+		for (let i = mo.Inv; i; i = i.Inv) if (i.GetClassName() == 'RSQMB_Ward') return true;
+		return false;
 	}
 
 	// ---------------------------------------------------------------- hit flash
@@ -171,8 +292,8 @@ class RSQLT_Handler : EventHandler
 			f.oFill = mo.fillcolor;
 			f.oScale = mo.Scale;
 			// only a plainly drawn, visible monster is restyled; the rest get the squash only
-			f.styleOwned = f.oStyle == STYLE_Normal && !mo.bInvisible && !mo.bShadow;
-			f.scaleOwned = !mo.bInvisible;
+			f.styleOwned = Plain(mo) && !mo.bInvisible && !mo.bShadow;
+			f.scaleOwned = !mo.bInvisible && !ScaledByMiniboss(mo);
 			f.hasTier = false;
 			let rs = Roster();
 			if (rs)
@@ -181,6 +302,13 @@ class RSQLT_Handler : EventHandler
 				if (t >= 2 && t <= 13) { f.hasTier = true; f.tierCol = TIERRGB[t]; }
 			}
 			flashes.Push(f);
+		}
+		else if (!f.scaleSet)
+		{
+			// the squash does not hold its scale now (put back, or let go): what is on it now is its own, never the
+			// scale saved at an earlier hit (someone may have resized it since)
+			f.oScale = mo.Scale;
+			f.scaleOwned = !mo.bInvisible && !ScaledByMiniboss(mo);
 		}
 		f.kind = max(f.kind, kind);   // a kill beats a head shot beats a hit
 		f.step = 0;

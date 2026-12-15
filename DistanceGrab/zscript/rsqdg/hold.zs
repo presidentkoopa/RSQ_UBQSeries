@@ -282,7 +282,7 @@ class RSQDG_Hold : EventHandler
 		a.bINTERPOLATEANGLES = true;
 		double before = a.Roll;
 		a.Roll = tRoll[h] - RSQDG_Reach.NormDeg(RSQDG_Reach.Roll(pmo, h) - tRef[h]);
-		if (RSQDG_Voxels.Drawn(a))
+		if (RSQDG_Voxels.Drawn(a, p))
 		{
 			if (!tVoxel[h])
 			{
@@ -463,7 +463,7 @@ class RSQDG_Hold : EventHandler
 		let air = RSQDG_Throw.Get();
 		double mps = RSQDG_Reach.Metres(v - body) * TICRATE;
 		double spin = thrown ? clamp(mps * 3.0, 4.0, 28.0) * (FRandom[RSQDGSpin](0, 1) < 0.5 ? -1 : 1) * RSQDG_Reach.Num("rsqdg_throw_spin", p, 1.0) : 0.0;
-		if (air) air.Air(a, spin);
+		if (air) air.Air(a, spin, p);
 		if (thrown) RSQDG_Feel.Whoosh(a, p, mps, RSQDG_Mass.Heft(a));
 
 		if (RSQDG_Reach.Flag("rsqdg_debug", p, false))

@@ -116,7 +116,7 @@ class RSQDG_Throw : EventHandler
 	// shows it) and, for a flat sprite, rolled end over end; both settle when it lands. 0: set down, no spin.
 	private double airSpin[MAX_AIR];
 	private bool airRolled[MAX_AIR], airWasRoll[MAX_AIR];
-	void Air(Actor a, double spinDeg = 0)
+	void Air(Actor a, double spinDeg = 0, PlayerInfo p = null)
 	{
 		if (!a) return;
 		int slot = -1, oldest = 0;
@@ -131,7 +131,7 @@ class RSQDG_Throw : EventHandler
 		airTics[slot] = 0;
 		airSpin[slot] = spinDeg;
 		airRolled[slot] = false;
-		if (spinDeg != 0 && !RSQDG_Voxels.Drawn(a))
+		if (spinDeg != 0 && !RSQDG_Voxels.Drawn(a, p))
 		{
 			airWasRoll[slot] = a.bROLLSPRITE;
 			a.bROLLSPRITE = true; a.bROLLCENTER = true;

@@ -108,7 +108,7 @@ class RSQDG_Tell : EventHandler
 		// Only while the glow is on: it flashes INSTEAD of the glow, so with the
 		// glow switched off a voxel is left alone like everything else (review).
 		return RSQDG_Reach.Flag("rsqdg_glow", p, true)
-			&& RSQDG_Reach.Flag("rsqdg_voxel_flash", p, true) && RSQDG_Voxels.Drawn(a);
+			&& RSQDG_Reach.Flag("rsqdg_voxel_flash", p, true) && RSQDG_Voxels.Drawn(a, p);
 	}
 
 	private void ClearMark(int h)

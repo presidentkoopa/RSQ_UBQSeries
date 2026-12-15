@@ -14,7 +14,7 @@ Reads BD22 VR Reloaded's built pk3 (never changes it) and writes, inside lab/fx_
   GLDEFS.txt                                    the HardwareShader blocks for all of the above
   zscript/rsqfxg_table.zs                       per gun class: its heat skin set, its gold skin and the sprite frames
         that draw the gun's own mesh (the only frames a swapped skin may show on: the same class also keys its fist,
-        grenade and kick meshes as model 0, which must keep their own skins)
+        grenade and kick meshes as model 0, which must keep their own skins), and Gun Cards' card sprites (Cards)
 Usage: python3 lab/fx_lab/guns/tools/gen_skins.py [BD22_VR-Reloaded.pk3]
 """
 import io, os, re, sys, zipfile, struct
@@ -147,6 +147,10 @@ def main():
     for n in z.namelist():
         if os.path.basename(n).upper().startswith('MODELDEF'):
             blocks += parse_modeldef(z.read(n).decode('latin1'))
+    # Gun Cards' small card: its blocks in this pack (Path models/rsq/gcmc, MODELDEF.rsqgc), in whatever model slot. Its
+    # layers belong to the gun in the off hand, so a skin on that gun reaches the card when the two share a slot; the
+    # handler reads the slot from the loaded MODELDEF.rsqgc (RSQFXG_Handler.CardsShareSlot), these are the sprites it asks for
+    cards = sorted(set(s for cls, path, models, skins, frames in blocks if '/gcmc' in path.lower() for s, f, mi in frames))
     # per class: skin file -> its model-0 frames
     per = {}
     for cls, path, models, skins, frames in blocks:
@@ -221,6 +225,9 @@ def main():
         zs.append('\t\t"%s",' % ' '.join(r[4]))
     zs[-1] = zs[-1].rstrip(',')
     zs.append('\t};')
+    zs.append('\t// Gun Cards\' small card on these guns (MODELDEF.rsqgc, any model slot): one of these blocks a swap only while the')
+    zs.append('\t// loaded card shares the gun\'s model slot 0 (RSQFXG_Handler.LayersOk, CardsShareSlot)')
+    zs.append('\tconst Cards = "%s";' % ' '.join(cards))
     zs.append('}')
     open(os.path.join(GUNS, 'zscript', 'rsqfxg_table.zs'), 'w').write('\n'.join(zs) + '\n')
     print('%d gun classes (%d heat), %d gold skins' % (len(rows), sum(1 for r in rows if r[1]), len(gold_files)))
