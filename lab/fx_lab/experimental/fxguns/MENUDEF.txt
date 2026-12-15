@@ -8,7 +8,7 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionMenu "RSQFXG_Options"
 {
-	Title "RSQ FX LAB: GUNS (EXPERIMENTAL)"
+	Title "RSQ FX LAB: GUNS"
 	StaticText " "
 	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
 	Option "FX Lab: Guns", "rsqfxgx_on", "OnOff"
