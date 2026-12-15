@@ -126,5 +126,5 @@ user bool  rsqtr_nade_show   = true;    // a grenade hangs at the grenade spot w
 user bool  rsqtr_keyring     = true;    // the keys you carry hang on a ring on your belt
 user bool  rsqtr_key_doors   = false;   // grip the keyring to take the keys, touch them to a locked door to open it
 user bool  rsqtr_ammo_count  = false;   // a full gun holster shows its gun's rounds as a small number while its ring shows
-user float rsqtr_r3_f = 0.24; user float rsqtr_r3_l = 0.11; user float rsqtr_r3_u = -0.66; user float rsqtr_r3_rad = 0.08;   // 2026-12-14 17:22: beside the ammo pouch on its buckle side, "left" toward the off hand, the main hand's alone (07:12 to 17:22 -0.22 / 0.24 / -0.60, a pouch behind a hip; was 0.12 / 0 / -0.62, the buckle)
+user float rsqtr_r3_f = 0.22; user float rsqtr_r3_l = -0.18; user float rsqtr_r3_u = -0.64; user float rsqtr_r3_rad = 0.08;   // 2026-12-15 02:18: the ammo pouch's mirror on the main hand's side (2026-12-14 17:22 to 02:18 0.24 / 0.11 / -0.66, beside the pouch), "left" toward the off hand, the main hand's alone (07:12 to 17:22 -0.22 / 0.24 / -0.60, a pouch behind a hip; was 0.12 / 0 / -0.62, the buckle)
 user bool  rsqtr_down_lift  = true;    // Holsters Ride Up When Down (owner 11-12): while RSQ SlowMo's DOWN holds the view low, the places under the head squeeze up so none is under the floor (rig.zs DownLift)

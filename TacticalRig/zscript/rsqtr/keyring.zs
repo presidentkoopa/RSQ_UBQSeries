@@ -1,5 +1,5 @@
 // THE KEYRING (owner 2026-10-31: "yes, i like this ... there are 3 keycards and 3 skull keys"): a steel ring on the
-// front of your belt, beside the grenade spot on your off-hand side, with every key you carry hanging from it as the key
+// front of your belt, by the ammo pouch on your off-hand side, with every key you carry hanging from it as the key
 // itself -- its own pickup sprite, the voxel a voxel pack gives it, or a weapon pack's model of it -- small, in a
 // little fan, swinging as you move. Look down and you see what you can open. Only you see it (it is this machine's
 // own drawing); nothing about the keys changes. rsqtr_keyring.

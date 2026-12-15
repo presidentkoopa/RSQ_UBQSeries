@@ -133,12 +133,17 @@ class RSQTR_Region
 	// grenade spot (+0.017), the off chest (+0.004), the off saber spot (+0.074) and the flare holster (+0.164). A 0.12 sphere
 	// (x3.4) overlapped the off hip by 0.03-0.05 at every spot tried: not taken. The reach assist (PouchReach) adds up to
 	// 3.5 cm toward the off hand on top.
-	static const double DF[] = {  0.00,  0.00, 0,  0.24, -0.08, -0.08,  0.10,  0.10,  0.14,  0.02,  0.02, -0.06, -0.12,  0.22 };
-	static const double DL[] = {  0.18, -0.18, 0,  0.11,  0.18, -0.18,  0.12, -0.12,  0.13,  0.21, -0.21,  0.30,  0.34,  0.18 };
+	// THE GRENADE, MIRRORED (owner 2026-12-15 02:18: "grenade needs to live where ammo pouch lives but on right side of
+	// body"): the ammo pouch's place on the main hand's side, (0.22, -0.18 toward the off hand, -0.64), radius 0.08, the
+	// main hand's alone. Standing clearances: the main hip 0.008, the main chest holster 0.014, the main saber spot 0.084,
+	// the keyring and the pouch far off. Seated stays as version 16 set it (the seated pouch sits on the middle line, so its
+	// mirror would be on top of it): (0.35, -0.05, -0.52), already on the main hand's side.
+	static const double DF[] = {  0.00,  0.00, 0,  0.22, -0.08, -0.08,  0.10,  0.10,  0.14,  0.02,  0.02, -0.06, -0.12,  0.22 };
+	static const double DL[] = {  0.18, -0.18, 0, -0.18,  0.18, -0.18,  0.12, -0.12,  0.13,  0.21, -0.21,  0.30,  0.34,  0.18 };
 	// 12 THE FLARE, MOVED (owner 2026-11-24 22:53: "the offhandsaber and the flare are very close together"): from (-0.06,
 	// 0.30, -0.84), 0.12 m from the off saber spot's centre (radii 0.10 + 0.09: overlapping by 0.07), to (-0.12, 0.34, -0.88):
 	// 0.195 m from it (clear by 0.005), 0.27 from the off hip (clear by 0.04). The flashlight clip behind it (TORCH_F -0.18).
-	static const double DU[] = { -0.70, -0.70, 0, -0.66, -0.10, -0.10, -0.46, -0.46, -0.70, -0.84, -0.84, -0.84, -0.88, -0.64 };
+	static const double DU[] = { -0.70, -0.70, 0, -0.64, -0.10, -0.10, -0.46, -0.46, -0.70, -0.84, -0.84, -0.84, -0.88, -0.64 };
 	// the chest pair 0.13 since 2026-11-23 (owner: "the two chest holsters on the tactical rig aren't as responsive as i'd
 	// like"; 0.11 before, and a config from 10-31 still at 0.08): 0.01 short of the hips' and shoulders' 0.14, so a gun held
 	// at the chest still does not sit in one. It now touches the ammo pouch and the grenade spot a little: a gun holster wins
@@ -190,7 +195,12 @@ class RSQTR_Region
 	const NADE_HIP_L = 0.24;
 	const NADE_HIP_U = -0.60;
 	static bool NadeHipPlace(double f, double l, double u) { return abs(f - NADE_HIP_F) < 0.0005 && abs(l - NADE_HIP_L) < 0.0005 && abs(u - NADE_HIP_U) < 0.0005; }
-	static bool NadeRetiredPlace(double f, double l, double u) { return NadeOldPlace(f, l, u) || NadeHipPlace(f, l, u); }
+	// 2026-12-14 17:22 to 2026-12-15 02:18: beside the pouch on its buckle side (settings version 16)
+	const NADE_V16_F = 0.24;
+	const NADE_V16_L = 0.11;
+	const NADE_V16_U = -0.66;
+	static bool NadeV16Place(double f, double l, double u) { return abs(f - NADE_V16_F) < 0.0005 && abs(l - NADE_V16_L) < 0.0005 && abs(u - NADE_V16_U) < 0.0005; }
+	static bool NadeRetiredPlace(double f, double l, double u) { return NadeOldPlace(f, l, u) || NadeHipPlace(f, l, u) || NadeV16Place(f, l, u); }
 }
 
 class RSQTR_Rig : EventHandler
@@ -3328,6 +3338,19 @@ class RSQTR_Rig : EventHandler
 				else if (!NadeAtDefault(nf, nl, nu)) nl.SetFloat(-nl.GetFloat());
 			}
 			ver.SetInt(16);
+		}
+		// settings version 17 (2026-12-15 02:18, owner: "grenade needs to live where ammo pouch lives but on right side of
+		// body"): the grenade spot is the ammo pouch's mirror on the main hand's side (RSQTR_Region's note). A spot still at
+		// version 16's default takes the new one; one placed by hand stays.
+		if (ver && ver.GetInt() < 17)
+		{
+			let nf = RSQTR_CvKeep.Find("rsqtr_r3_f"), nl = RSQTR_CvKeep.Find("rsqtr_r3_l"), nu = RSQTR_CvKeep.Find("rsqtr_r3_u");
+			int g = RSQTR_Region.GRENADES;
+			if (nf && nl && nu && RSQTR_Region.NadeRetiredPlace(nf.GetFloat(), nl.GetFloat(), nu.GetFloat()))
+			{
+				nf.SetFloat(RSQTR_Region.DF[g]); nl.SetFloat(RSQTR_Region.DL[g]); nu.SetFloat(RSQTR_Region.DU[g]);
+			}
+			ver.SetInt(17);
 		}
 	}
 	// the grenade spot's setting at a shipped default: the hip pouch's of versions 14 and 15 (NADE_HIP_*) or today's (DF)

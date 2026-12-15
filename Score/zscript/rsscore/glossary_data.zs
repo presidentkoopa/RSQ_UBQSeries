@@ -102,7 +102,7 @@ extend class RSQSC_GlossaryMenu
 		Add(2, "No-Look", "Your shot leaves more than 60 degrees away from where your head faces.", "+18 on an imp", "nothing extra");
 		Add(2, "One-Tap Legend", "Kill a legendary from full health in one blow. It takes the place of Legend Denied.", "+60 on an imp", "LegenDoom");
 		Add(2, "Orange Champion", "Kill an Orange champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
-		Add(2, "Pin Pulled", "Draw the grenade from the front of your belt with your main hand and kill within 3 seconds.", "+18 on an imp", "RSQ Grenade and RSQ Tactical Rig");
+		Add(2, "Pin Pulled", "Draw the grenade from the main hand side of your belt and kill within 3 seconds.", "+18 on an imp", "RSQ Grenade and RSQ Tactical Rig");
 		Add(2, "Pinata", "Gib a champion.", "+15 on an imp", "Champions");
 		Add(2, "Pink Champion", "Kill a Pink champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Point-Blank", "Kill a monster right up close, almost touching it.", "+6 on an imp", "nothing extra");
