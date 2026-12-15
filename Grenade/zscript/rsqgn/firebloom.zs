@@ -41,8 +41,10 @@ class RSQGN_FireBloom : Actor
 		return bd != null;
 	}
 
-	// a blast at `at`: the bloom, sized by BIG BANG's radius factor (rk)
-	static void Burst(Actor at, double rk = 1.0)
+	// a blast at `at`: the bloom, sized by BIG BANG's radius factor (rk). shade: 0 the flame's own colours (the fireball
+	// kinds), else the kind's colour (owner 2026-12-15 15:41 "spice up the grenades": freeze, stun, flash, charm and infight
+	// burst in their own colour -- AddShaded: the flame's shape in that colour, adding toward white where they overlap)
+	static void Burst(Actor at, double rk = 1.0, int shade = 0)
 	{
 		if (!at || !On()) return;
 		Vector3 c = at.pos + (0, 0, 12);
@@ -54,6 +56,7 @@ class RSQGN_FireBloom : Actor
 			double a = frandom[RSQGN_Bloom](0, 360);
 			f.vel = (cos(a), sin(a), frandom[RSQGN_Bloom](0.6, 1.6)) * frandom[RSQGN_Bloom](0.5, 1.5);
 			f.Start(0.3 * rk, 0.04 * rk, random[RSQGN_Bloom](0, 3));
+			f.Tint(shade);
 		}
 		// the ring: fourteen thrown out low and wide, a few up
 		for (int i = 0; i < 14; i++)
@@ -64,6 +67,7 @@ class RSQGN_FireBloom : Actor
 			double sp = frandom[RSQGN_Bloom](5.0, 9.0) * rk;
 			f.vel = (cos(a) * sp, sin(a) * sp, frandom[RSQGN_Bloom](0.5, 3.5));
 			f.Start(0.12 * rk, 0.028 * rk, random[RSQGN_Bloom](0, 2));
+			f.Tint(shade);
 		}
 		// the flamethrower's own sparks, by name
 		Name spn = 'Shotgunparticles2';
@@ -76,6 +80,31 @@ class RSQGN_FireBloom : Actor
 			double v = frandom[RSQGN_Bloom](4, 10);
 			s.vel = (cos(a) * v, sin(a) * v, frandom[RSQGN_Bloom](2, 8));
 		}
+	}
+
+	void Tint(int shade)
+	{
+		if (shade == 0) return;
+		A_SetRenderStyle(alpha, STYLE_AddShaded);
+		SetShade(shade);
+	}
+
+	// THE FUSE'S LAST SECOND (owner 15:41 "spice up the grenades"): a lit grenade spits the flamethrower's sparks, faster as
+	// it runs out -- every 4 tics in its last second, every 2 in its last half second. Brutal Doom 22 only.
+	static void FuseSparks(Actor nade, int fuse)
+	{
+		if (!nade || fuse > TICRATE || !On()) return;
+		int every = fuse > TICRATE / 2 ? 4 : 2;
+		if (level.maptime % every) return;
+		Name spn = 'Shotgunparticles2';
+		class<Actor> sp = spn;
+		if (!sp) return;
+		let s = Actor.Spawn(sp, nade.pos + (0, 0, 3));
+		if (!s) return;
+		double a = frandom[RSQGN_Bloom](0, 360);
+		double v = frandom[RSQGN_Bloom](1.5, 4.0);
+		s.vel = (cos(a) * v, sin(a) * v, frandom[RSQGN_Bloom](2.0, 5.0));
+		s.A_SetScale(0.06);
 	}
 
 	void Start(double s, double g, int skip)

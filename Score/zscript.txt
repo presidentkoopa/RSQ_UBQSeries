@@ -34,6 +34,7 @@ version "4.14"
 #include "zscript/rsscore/rows_melee2.zs"  // [11-09] the melee audit's new rows (design/SCORE_EXPANSION.md E)
 #include "zscript/rsscore/rows_panels.zs"  // [11-09] Justice Shot, Read It and their watcher RS_ScorePanels (D)
 #include "zscript/rsscore/revive.zs"   // the revival's blast and column of fire (owner 11-05)
+#include "zscript/rsscore/firebloom.zs"   // ...and Brutal Doom 22's flamethrower fire in its three beats (owner 2026-12-15 15:41)
 #include "zscript/rsscore/lifecrate.zs" // the life crate (owner 11-07: a Bossfight win drops it; RSQ SlowMo DOWN v3)
 #include "zscript/rsscore/handler.zs"
 #include "zscript/rsscore/gold.zs"    // the gold bank the Boss kiosk spends (design/KIOSK.md, 11-16)

@@ -154,6 +154,7 @@ class RSQGN_Thrown : Actor
 			int burn = int(fuseAcc);
 			fuseAcc -= burn;
 			fuse = max(fuse - burn, 0);
+			RSQGN_FireBloom.FuseSparks(self, fuse);   // the last second spits sparks (firebloom.zs)
 			if (level.maptime >= flashNext)
 			{
 				int per = RSQGN_Handler.FlashPeriod(fuse, fuseTotal);

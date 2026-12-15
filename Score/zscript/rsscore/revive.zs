@@ -262,6 +262,14 @@ class RS_ScoreReviveFire : Actor
 			return;
 		}
 
+		// BRUTAL DOOM 22'S FLAMETHROWER FIRE in three beats (firebloom.zs, owner 2026-12-15 15:41): the blast, the second wave,
+		// the finale. Thrown from the feet; they do not follow the player
+		if (step == 1 || step == SWEEP + 1 || step == COL_START)
+		{
+			Vector3 feet = target ? target.pos : pos - (0, 0, 32);
+			RS_ScoreFireBloom.Beat(feet, step == 1 ? 0 : (step == COL_START ? 2 : 1), soul, base, arms, dir);
+		}
+
 		// the arms
 		for (int k = 0; k < arms; k++)
 		{
