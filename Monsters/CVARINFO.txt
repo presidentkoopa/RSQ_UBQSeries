@@ -162,3 +162,4 @@ server bool rsqlt_x_arcade = false;  // Arcade Finish: a hard texel rim in the t
 server bool rsqlt_x_debug = false;   // Channel Debug: each code tints its monster its own colour
 server bool rsqlt_roomglow = true;  // Room Glow: with Glow In The Dark (experimental) loaded, a band of the room's floor glow lights each tier monster from the feet up
 user int rsqlt_lineup_mon = 9;    // Tier Looks lineup: which monster (RSQLT_Lineup.MONS: 9 Baron of Hell)
+user string rsqlt_lineup_class = "";   // Tier Looks lineup: a monster class name to use instead (empty: the Lineup Monster row)

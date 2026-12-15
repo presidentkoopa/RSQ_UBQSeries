@@ -1,6 +1,6 @@
 // RSQ Monsters: THE TIER LOOKS LINEUP (owner 2026-12-15 11:42: show the new effects off; screenshots on his own PC).
 //
-// One monster in all thirteen colours, in a row in front of you, facing you, standing still (dormant, no pain frames),
+// One monster in all thirteen colours, in a row in front of you, all facing back the way you look, standing still (dormant, no pain frames),
 // so you can walk round them and take your own screenshots. Then play the looks on the whole row on demand.
 //
 //   netevent rsqlt_lineup        the row: the monster in Test and Debug > Lineup Monster (rsqlt_lineup_mon), Common to
@@ -9,12 +9,20 @@
 //   netevent rsqlt_lineup_wipe   each one steps down one colour and back up: the Tier-up Wipe (Common has no step)
 //   netevent rsqlt_lineup_hurt   each one to 40% health: State Looks that follow health (Red's rage, Gray's cracks)
 //   netevent rsqlt_lineup_clear  removes the row
+//   rsqlt_lineup_class <name>    (a cvar) any monster by its class name instead of the Lineup Monster row, unreplaced
 //
 // The monster is asked for by Doom's name, so Brutal Doom and XMVE replace it as they do on a map; the first one
 // spawned shows what that replacement became, and the other twelve are that same class (one random XMVE pick, not
 // thirteen). Each is then set to its colour at once (RS_Retier.RequestKit, instant), as One Tier Up does.
 // The painted art and the looks need the twelve RSQ_BDXMTiers packs; without them the row shows the tier tints.
 // Play code from network events, so every machine does the same.
+
+// the lineup's shot: no spark, no smoke, no sound, so the picture is the hit flash alone
+class RSQLT_LineupPuff : Actor
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +PUFFONACTORS +NOINTERACTION; RenderStyle "None"; }
+	States { Spawn: TNT1 A 1; Stop; }
+}
 
 class RSQLT_LineupMark : Inventory
 {
@@ -133,6 +141,17 @@ class RSQLT_Lineup : EventHandler
 			let cv = CVar.FindCVar('rsqlt_lineup_mon');
 			int k = cv ? clamp(cv.GetInt(), 0, MONS.Size() - 1) : 9;
 			class<Actor> want = MONS[k];
+			// rsqlt_lineup_class: any monster by its own class name (an XMVE kind, Brutal Doom's own Baron...), spawned as it
+			// is, so every row of it is the same monster (for screenshots taken over several sittings)
+			bool exact = false;
+			let cc = CVar.GetCVar('rsqlt_lineup_class', players[e.Player]);
+			String cn = cc ? cc.GetString() : "";
+			if (cn != "")
+			{
+				class<Actor> c = cn;
+				if (c && GetDefaultByType(c).bIsMonster) { want = c; exact = true; }
+				else Console.Printf("RSQ Monsters lineup: no monster class \"%s\"; using the Lineup Monster row", cn);
+			}
 			if (!want) return;
 			let def = GetDefaultByType(want);
 			double r = def ? def.radius : 24;
@@ -147,9 +166,9 @@ class RSQLT_Lineup : EventHandler
 				Vector2 p = pmo.pos.xy + fwd * dist + side * ((i - 6) * sp);
 				job.at[i] = (p, 0);
 				job.at[i].z = level.PointInSector(p).floorplane.ZatPoint(p);
-				job.face[i] = VectorAngle(pmo.pos.x - p.x, pmo.pos.y - p.y);
+				job.face[i] = pmo.angle + 180;   // all facing back the way you look: a straight lineup, not a fan
 			}
-			job.first = Actor.Spawn(want, job.at[0], ALLOW_REPLACE);
+			job.first = Actor.Spawn(want, job.at[0], exact ? NO_REPLACE : ALLOW_REPLACE);
 			if (job.first && !(job.first is 'RandomSpawner')) job.first.angle = job.face[0];
 			return;
 		}
@@ -163,10 +182,13 @@ class RSQLT_Lineup : EventHandler
 				let mo = row[i];
 				// a dormant monster takes no damage: awake for the one shot, dormant again at once
 				mo.bDORMANT = false;
+				bool nb = mo.bNOBLOOD;
+				mo.bNOBLOOD = true;       // no blood spray over the picture
 				double h = mo.pos.z + mo.height * 0.6;
 				double ang = pmo.AngleTo(mo);
 				double pit = -atan2(h - (pmo.pos.z + pmo.player.viewheight), pmo.Distance2D(mo));
-				pmo.LineAttack(ang, pmo.Distance3D(mo) + 64, pit, 1, 'None', 'BulletPuff', LAF_NORANDOMPUFFZ);
+				pmo.LineAttack(ang, pmo.Distance3D(mo) + 64, pit, 1, 'None', 'RSQLT_LineupPuff', LAF_NORANDOMPUFFZ);
+				mo.bNOBLOOD = nb;
 				mo.bDORMANT = true;
 				mo.target = null;
 			}
