@@ -12,14 +12,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 args = [a for a in sys.argv[1:] if a != '--gen']
 OUT = args[0] if args else os.path.join(REPO, 'pk3', 'RSQ_FXLab_Guns.pk3')
-TOP = ['zscript.txt', 'CVARINFO.txt', 'MAPINFO.txt', 'MENUDEF.txt', 'GLDEFS.txt', 'TEXTURES.rsqfxg', 'README.md', 'CREDITS.txt', 'MODELDEF.txt',
-       'language.rstips']   # the menu's tooltip text (tools/rsmenu/menutool.py tips, 2026-12-15)
-DIRS = ['zscript', 'sprites', 'models', 'shaders', 'graphics']   # graphics/rstip: the tooltip panel's icon
+TOP = ['zscript.txt', 'CVARINFO.txt', 'MAPINFO.txt', 'MENUDEF.txt', 'GLDEFS.txt', 'TEXTURES.rsqfxg', 'README.md', 'CREDITS.txt', 'MODELDEF.txt']
+DIRS = ['zscript', 'sprites', 'models', 'shaders']
 
 
 def main():
     if '--gen' in sys.argv:
-        for t in ('gen_art.py', 'gen_skins_x.py', 'gen_looks.py', 'gen_flightning.py'):   # gen_skins_x runs gen_skins first
+        for t in ('gen_art.py', 'gen_skins_x.py', 'gen_clear.py', 'gen_looks.py', 'gen_flightning.py'):   # gen_skins_x runs gen_skins first
             subprocess.check_call([sys.executable, '-I', os.path.join(HERE, 'tools', t)])
     tmp = OUT + '.tmp'
     n = 0

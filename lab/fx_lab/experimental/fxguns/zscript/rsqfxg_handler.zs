@@ -460,35 +460,49 @@ class RSQFXG_Handler : EventHandler
 	const EV_SWEEP = 2;      // 4 frames, 2 tics each
 	const EV_LIFE = 3;       // 3 tics strong, 4 soft
 
+	// A skin on the gun's model 0, AND per surface (owner 2026-12-15 10:02: glowing guns showed their magazine while
+	// reloading). BD22 VR Reloaded hides parts of a mesh in some frames with a clear SurfaceSkin (MODELDEF.rsr: the
+	// magazine in the hand). A whole-model skin alone drops every MODELDEF surface skin (r_data/models.cpp:502-525:
+	// they are merged in only when the actor has per-surface skins too), so the glow goes on every surface the gun never
+	// hides (CMDL_USESURFACESKIN), and the ones it does hide (RSQFXG_Table.Clear, tools/gen_clear.py) are left empty, so
+	// the MODELDEF's clear skin wins there in the frames that hide them and the glow (the model skin) in the others.
+	const SURF_MAX = 16;
+	void Wear(Weapon wpn, String path, Name sk, int r)
+	{
+		wpn.A_ChangeModel("", 0, "", "", 0, path, sk);
+		int clear = r >= 0 ? RSQFXG_Table.Clear[r] : 0;
+		int n = r >= 0 ? min(RSQFXG_Table.Surfs[r], SURF_MAX) : SURF_MAX;
+		for (int i = 0; i < n; i++)
+			wpn.A_ChangeModel("", 0, "", "", i, (clear & (1 << i)) ? "" : path, (clear & (1 << i)) ? 'None' : sk, CMDL_USESURFACESKIN);
+	}
+
 	void SetSkin(Weapon wpn, int what, int r)
 	{
 		if (!wpn) return;
 		if (what <= 0 || r < 0)
 		{
 			wpn.A_ChangeModel("", 0, "", "", 0, "", "");
+			for (int i = 0; i < SURF_MAX; i++) wpn.A_ChangeModel("", 0, "", "", i, "", 'None', CMDL_USESURFACESKIN);
 			let i = modded.Find(wpn);
 			if (i < modded.Size()) modded.Delete(i);
 			return;
 		}
-		Name sk;
 		String gf = RSQFXG_Table.Gold[r];
 		String key = gf.Mid(1, 2);                        // gNN.png -> NN: the ammo and event skins share the gold set's key
-		if (what == SK_EMPTY) { sk = RSQFXG_Table.Gold[r]; wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/band/red", sk); }
-		else if (what >= SK_AMMO && what < SK_AMMO + 5)
-			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/ammo", String.Format("a%s%d.png", key, what - SK_AMMO + 1));
-		else if (what >= SK_HEAD && what < SK_HEAD + 2)
-			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("c%s%d.png", key, what - SK_HEAD + 1));
-		else if (what >= SK_SWEEP && what < SK_SWEEP + 4)
-			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("s%s%d.png", key, what - SK_SWEEP + 1));
-		else if (what >= SK_LIFE && what < SK_LIFE + 2)
-			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("l%s%d.png", key, what - SK_LIFE + 1));
+		String path; Name sk;
+		if (what == SK_EMPTY) { path = "models/rsqfxg/band/red"; sk = gf; }
+		else if (what >= SK_AMMO && what < SK_AMMO + 5) { path = "models/rsqfxg/ammo"; sk = String.Format("a%s%d.png", key, what - SK_AMMO + 1); }
+		else if (what >= SK_HEAD && what < SK_HEAD + 2) { path = "models/rsqfxg/event"; sk = String.Format("c%s%d.png", key, what - SK_HEAD + 1); }
+		else if (what >= SK_SWEEP && what < SK_SWEEP + 4) { path = "models/rsqfxg/event"; sk = String.Format("s%s%d.png", key, what - SK_SWEEP + 1); }
+		else if (what >= SK_LIFE && what < SK_LIFE + 2) { path = "models/rsqfxg/event"; sk = String.Format("l%s%d.png", key, what - SK_LIFE + 1); }
 		else if (what >= SK_LOOK)
 		{
 			int c = what - SK_LOOK;
-			wpn.A_ChangeModel("", 0, "", "", 0, "", String.Format("RX%s%d%d%d", key, c / 16, (c / 4) % 4, c % 4));
+			path = ""; sk = String.Format("RX%s%d%d%d", key, c / 16, (c / 4) % 4, c % 4);
 		}
-		else if (what == 5) { sk = RSQFXG_Table.Gold[r]; wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/gold", sk); }
-		else { sk = String.Format("%s%d.png", RSQFXG_Table.Heat[r], what); wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/heat", sk); }
+		else if (what == 5) { path = "models/rsqfxg/gold"; sk = gf; }
+		else { path = "models/rsqfxg/heat"; sk = String.Format("%s%d.png", RSQFXG_Table.Heat[r], what); }
+		Wear(wpn, path, sk, r);
 		if (modded.Find(wpn) >= modded.Size()) modded.Push(wpn);
 	}
 
