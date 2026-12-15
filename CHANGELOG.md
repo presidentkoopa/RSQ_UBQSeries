@@ -54,6 +54,9 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - RSQ Score: the Revival Fire is bigger and chunkier: more and larger flames, five shapes (spiral, star, vortex,
   crossfire, pulse), square embers thrown up from your feet, and a finale of two rings of tall flames.
 - The monster tier packs: a tier monster seen steeply from the side up close no longer shows strips of its hit flash.
+- RSQ Visual Rewards: the Boss fight's music and the DOWN's music are heard. They were played as a sound over the
+  silenced level music and never came out; now each is played as the music itself, and the level's music comes back
+  from its start after.
 - RSQ Glow In The Dark: the cigarette's black plunge and deep red are back, and a Boss landing dims the map without
   going black.
 

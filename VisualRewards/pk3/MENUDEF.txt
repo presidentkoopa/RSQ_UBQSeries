@@ -221,7 +221,7 @@ OptionMenu "RSQTHP_Options"
 	Slider "Number Size", "rsqthp_dn_size", 0.25, 3.0, 0.05, 2
 	StaticText " "
 	StaticText "Banners", 1
-	// tip: A Boss's own track fades in over the level music.
+	// tip: A Boss fight and being DOWN play their own track in place of the level music.
 	Option "Scene Music", "rsqvr_scene_music", "OnOff"
 	StaticText " "
 	// tip: Every look and number of bars, numbers, bits and banners, and the logs.

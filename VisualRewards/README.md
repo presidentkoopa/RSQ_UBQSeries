@@ -61,7 +61,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Damage Numbers | On | Numbers pop off a monster for each hit. |
 | Number Size | 1 (0.25 to 3) | How big the damage numbers are. |
 | **Banners** | | |
-| Scene Music | On | A Boss's own track fades in over the level music. |
+| Scene Music | On | A Boss fight and being DOWN play their own track in place of the level music; the level music comes back from its start after. |
 | Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
 | Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 
@@ -179,7 +179,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Toasts | On | The small messages low in the view (a backfire, a repair, a reward word), with Banners on or off. |
 | Invulnerability Bar | On | The magenta bar in the top stack while you are invulnerable. |
 | Scene Music Volume | 1 (0.1 to 1) | How loud a scene's track plays. |
-| Scene Crossfade | 2 (0.5 to 5) | How long a scene's track takes to come in or go. |
+| Scene Crossfade | 2 (0.5 to 5) | How long a scene's track takes to come up to full volume. |
 | **Logs** | | |
 | Gold Log | Off | A console line for every kill that threw gold and every gold bit picked up. |
 | Steel Log | Off | A console line for every kill that threw steel and every steel bit picked up. |
