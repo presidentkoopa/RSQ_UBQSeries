@@ -82,6 +82,8 @@ OptionMenu "RSQMB_Options"
 	StaticText "Fight", 1
 	// tip: Play well and Rank rises, struggle and it falls. Rank sets the difficulty.
 	Option "Rank Difficulty", "rsqmb_rank_on", "OnOff"
+	// tip: The Boss track takes over the music during a Boss fight. Off: the level's music keeps playing.
+	Option "Boss Music", "rsqmb_bf_music", "OnOff"
 	StaticText " "
 	// tip: Legendary monsters for players without LegenDoom. Stands down by itself while LegenDoom is loaded.
 	// (With LegenDoom loaded the row reads "Off: LegenDoom" and opens nothing: none of its settings would do anything;
@@ -186,8 +188,6 @@ OptionMenu "RSQMB_Test"
 	Option "Landing In The Dark", "rsqmb_bf_dark", "OnOff"
 	// tip: World speed of the landing's slow motion when Landing At Slowest is off.
 	RSQMBDepthSlider "Slow Depth", "rsqmb_slow_depth", 0, 90, 5, 0, "SlowMo's"
-	// tip: The Boss track plays over the fight.
-	Option "Boss Music", "rsqmb_bf_music", "OnOff"
 	StaticText " "
 	StaticText "Arrival Around You", 1
 	// tip: Seconds of the stage turn (the landing's slow motion and dark).

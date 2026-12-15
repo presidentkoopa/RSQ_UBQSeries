@@ -113,11 +113,12 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Effects | Full | Full draws every effect. Light draws fewer, for speed. |
 | **Fight** | | |
 | Rank Difficulty | On | Play well and Rank rises, struggle and it falls. Rank sets the difficulty. |
+| Boss Music | On | The Boss track takes over the music during a Boss fight. Off: the level's music keeps playing. |
 | LegenDoom Lite |  | Legendary monsters without LegenDoom. Stands down when LegenDoom is loaded. |
 | Test and Debug | (page) | Meter, arrival, fight, rank, Big Boss, kiosk and Champions numbers, and the logs. |
 | Reset All | (button) | Puts every RSQ Boss setting back to its default. Asks first. |
 
-<details><summary>RSQ Boss: Test And Debug (216 rows)</summary>
+<details><summary>RSQ Boss: Test And Debug (219 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -125,8 +126,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Bosses | On | Boss fights: the meter fills and a Boss with its thralls arrives. |
 | Wrist Card | On | A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on). |
 | Thralls | 3 (1 to 8) | Thralls that come with each Boss. |
-| Thrall Waves | On | A Boss that loses a life calls thralls back. |
-| Thralls Back Each Life | 2 (1 to 8) | Thralls that come back each time the Boss loses a life, in its dead thralls' places. |
+| Thrall Waves | On |  |
+| Thralls Back Each Life | 2 (1 to 8) | Thralls that come back each time the Boss loses a life. |
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Ceiling | On | On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays. |
@@ -138,7 +139,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Traits | On | Each Boss (not a Big Boss) comes with one trait, named under its bar. |
 | Summoner | On | It casts and green rings mark where its fodder lands; hurt it during the cast and fewer land. |
 | Charger | On | Two stamps and a line on the floor, then it rushes along the line; sidestep it and it is stunned. |
-| Shielded | On | Every 12 s a shell closes round it for 3 s and blocks everything; hit it between shells. |
+| Shielded | On | A shell blocks hits from the front; hit it from behind or break the points on the shell's rim. |
 | Splitter | On | Each life it loses, it splits into two smaller halves; both must die. |
 | Big Boss | On | A bar that fills a quarter for every Boss you beat; full, a Big Boss comes. |
 | Boss Kiosk | On | A Boss won drops a kiosk of legendary weapons to buy with gold. |
@@ -166,7 +167,6 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Landing At Slowest | On | The landing's slow motion runs at the slowest speed, not Slow Depth. |
 | Landing In The Dark | On | The world dims (DarkDoom Lite) through the landing. |
 | Slow Depth | -1 (0 to 90) | World speed of the landing's slow motion when Landing At Slowest is off. |
-| Boss Music | On | The Boss track plays over the fight. |
 | **Arrival Around You** | | |
 | Stage Turn | 3 (0 to 5) | Seconds of the stage turn (the landing's slow motion and dark). |
 | Thrall Ring Nearest | 400 (128 to 1536) | The thralls' ring round you, nearest (map units). |
@@ -191,11 +191,12 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Score Awards | On | Boss fights send their awards to RSQ Score. |
 | Boss Life by Time | On | A Boss's life lasts about Boss Life seconds of your own damage. |
 | Boss Life | 20 (5 to 120) | Seconds of your own damage each Boss life is worth. |
+| Boss Thrall Health | Double | Double: thralls as tough as set below. Normal: half that. |
 | Thrall Health | 3 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
 | Top Thrall Health | 4 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
 | Boss Steps Up | On | A Boss steps up each life: a color up, faster, fresh thralls. |
 | Each Life Faster By | 0.15 (0 to 1) | The share of speed a Boss gains each life. |
-| Fresh Thralls Each Life | 0 (0 to 6) | Extra thralls a Boss brings each life on top of the ones that come back, never more alive than the fight began with. |
+| Fresh Thralls Each Life | 0 (0 to 6) | Fresh thralls a Boss brings each life. |
 | **Rank and Director** | | |
 | Show Rank | On | "RANK nn" in its color under the Boss meter; it flashes as Rank moves and reads MAX at the map's top. |
 | Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a color for a perfect clear of a map). |
@@ -285,6 +286,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 | **Boss Kiosk** | | |
 | Kiosk Range | 3 (1 to 6) | Meters from the kiosk that it opens within. |
 | Kiosk Wait | 2 (0.5 to 5) | Seconds you stand still before it opens. |
+| Kiosk Safe Zone | On | Nothing hurts you near a kiosk. Off during a Boss fight. |
+| Kiosk Safe Zone Reach | 3 (1 to 8) | How far from the kiosk the safe zone reaches, in metres. |
+| Kiosk Leaves After A Purchase | On | The kiosk leaves once you buy a weapon from it. |
 | Kiosk Choices | 3 (1 to 3) | How many different guns a kiosk offers, each with its own legendary effect (a Big Boss's five at 3). |
 | Common Price | 150 (0 to 2000) | The gold a Common offer costs. |
 | Uncommon Price | 250 (0 to 3000) | The gold an Uncommon offer costs. |
