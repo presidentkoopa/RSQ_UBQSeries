@@ -306,6 +306,14 @@ class RSQCT_Classes : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		active = level.MapName ~== MAPNAME;
+		// a Boss Thrall Health left at Normal by a quit inside THE BOSS (rig 2026-12-15: the setting is kept in the config)
+		let tw = CVar.FindCVar("rsqct_thrall_was");
+		if (tw && tw.GetInt() >= 0)
+		{
+			let c = CVar.FindCVar("rsqmb_thrall_health");
+			if (c) c.SetInt(tw.GetInt());
+			tw.SetInt(-1);
+		}
 		if (!active) return;
 		bd = There("BDWeaponSpawner") || There("BrutalPistol");
 		cur = -1;
@@ -1906,6 +1914,8 @@ class RSQCT_Classes : EventHandler
 		let c = CVar.FindCVar("rsqmb_thrall_health");
 		if (!c || thrallHeld) return;
 		thrallWas = c.GetInt(); thrallHeld = true;
+		let tw = CVar.FindCVar("rsqct_thrall_was");
+		if (tw) tw.SetInt(thrallWas);
 		c.SetInt(1);
 		Log(String.Format("the Boss: thrall health Normal for this room (was %d)", thrallWas));
 	}
@@ -1915,6 +1925,8 @@ class RSQCT_Classes : EventHandler
 		thrallHeld = false;
 		let c = CVar.FindCVar("rsqmb_thrall_health");
 		if (c) c.SetInt(thrallWas);
+		let tw = CVar.FindCVar("rsqct_thrall_was");
+		if (tw) tw.SetInt(-1);
 	}
 	void BossStart()
 	{

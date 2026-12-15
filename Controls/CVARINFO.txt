@@ -18,3 +18,7 @@ server noarchive bool rsqct_training_debug = false;
 user int rsqct_train_asked = 0;
 // The first-load offers' generation (trainask.zs OFFER_GEN): below it, the Tutorial and the layout are offered once more.
 user int rsqct_offer_gen = 0;
+// THE BOSS room's borrowed setting (classes.zs ThrallNormal): RSQ Boss's Boss Thrall Health as it was before the room set
+// it to Normal, -1 when nothing is held. Kept here because the setting itself is kept in the config: quit the game inside
+// the room and it would stay Normal for good; the next map loaded puts it back from this.
+nosave int rsqct_thrall_was = -1;

@@ -24,12 +24,15 @@
 //              rsqmb_trait_chg_stun_mult (1.5) damage (the telegraph's weak points belong to its wind-up, so the stun
 //              is a stagger and a multiplier). HIT: rsqmb_trait_chg_dmg and knocked back rsqmb_trait_chg_push, and its
 //              next charge comes x rsqmb_trait_chg_sooner (0.5) the wait. A body rush, no hitscan.
-//   SHIELDED   (steel blue) a shell over its front half: a blow from within rsqmb_trait_shd_arc (90) degrees of where it
-//              faces is turned (where a missile or a splash came from, else where the attacker stands): sparks, and
-//              "BLOCKED" in grey at most once a second. From behind: full damage. rsqmb_trait_shd_points (3) WEAK!
-//              points on the shell's rim (the telegraph's own RSQMB_WeakPoint, its crosshair and WEAK!): break them all
-//              and the shell shatters, full damage for the rest of that life; a new life brings the shell back. (My
-//              rule: a BREAK! stagger opens the shell too, so its x2 can land.)
+//   SHIELDED   (steel blue) A TIMED SHELL (owner 2026-12-15 10:15: "i thought shielded had something wrong with it. it
+//              keeps throwing up targets on itself and i thought i had to break a shield to do damage to it. i need
+//              shielded changed to something different"; his pick: the timed shield). Every rsqmb_trait_shd_secs (12 s):
+//              SHIELD! over it and its aura flares for 1 s, then a shell closes all round it for rsqmb_trait_shd_up
+//              (3 s): every blow from any side is turned (sparks, BLOCKED in grey at most once a second). Then it drops
+//              (OPEN!) and the Boss takes damage as ever until the next. Nothing to break and no facing: wait it out.
+//              A life lost drops the shell and starts the wait again; a BREAK! stagger opens it (its x2 lands).
+//              Until 2026-12-15 it was a shell over the front half for the whole life, with WEAK! points on its rim to
+//              break; the rim's code is kept below, never called (rsqmb_trait_shd_arc / _points / _wp_hp unread).
 //   SPLITTER   (purple) near the end of each life but the last (1 s ahead: its life's health left under the players'
 //              damage per second x 1 s, or under rsqmb_trait_spl_warn % of it): SPLITTING! held over it and a glowing
 //              crack up its front. On losing the life it becomes two: itself and a copy of its own class beside it,
@@ -161,7 +164,8 @@ class RSQMB_Trait : Thinker
 	double chgDX, chgDY, chgLen, chgRun, chgSpd;
 	bool chgLocked, chgSoon;
 	// SHIELDED
-	bool shdUp;
+	bool shdUp;                 // the shell is closed now
+	int  shdNext, shdRaise, shdDown;   // the tic the next tell starts; the tic this tell ends (0 none); the tic the shell drops
 	int  shdWordAt, shdSndAt;
 	Array<RSQMB_RimPoint> rim;
 	// SPLITTER
@@ -196,7 +200,6 @@ class RSQMB_Trait : Thinker
 		t.lostSeen = b.lifeLostAt;
 		t.splK = 1.0;
 		b.trt = t;
-		if (t.kind == TR_SHIELDED) t.shdUp = true;
 		return t;
 	}
 
@@ -312,7 +315,7 @@ class RSQMB_Trait : Thinker
 		{
 		case TR_SUMMONER: if (sumAt) SumEnd(h, "a life lost"); break;
 		case TR_CHARGER:  if (chg != CH_IDLE) ChgEnd(h, "a life lost"); break;
-		case TR_SHIELDED: ShellUp(h, "a new life"); break;
+		case TR_SHIELDED: ShellDown(h, "a life lost"); break;
 		case TR_SPLITTER: Split(h, now); break;
 		}
 	}
@@ -726,19 +729,27 @@ class RSQMB_Trait : Thinker
 	// =====================================================================================================================
 	void ShdStep(RSQMB_Handler h, int now, PlayerPawn p)
 	{
-		if (!shdUp) return;
-		// its rim points: made once the telegraph is there (their crosshair is its), placed every tic
-		if (rim.Size() == 0 && b.tele) MakeRim(h, p);
-		int left = 0;
-		for (int i = 0; i < rim.Size(); i++)
+		let mb = b.mb;
+		int every = int(clamp(CF('rsqmb_trait_shd_secs', 12.0), 4.0, 60.0) * TICRATE);
+		if (shdNext == 0) shdNext = now + every / 2;       // the first one comes half a wait in
+		if (shdUp)
 		{
-			let w = rim[i];
-			if (!w || w.broken || w.health <= 0) continue;
-			left++;
-			PlaceRim(w, p);
+			ShellFx(now);
+			if (now >= shdDown) ShellDown(h, "its time is up");
+			return;
 		}
-		if (rim.Size() > 0 && left == 0) { Shatter(h); return; }
-		ShellFx(now);
+		if (shdRaise > 0)
+		{
+			if (now >= shdRaise) ShellUp(h, "the tell is over");
+			return;
+		}
+		// the tell, 1 s ahead; never while it cannot be hurt anyway (a life just lost, its landing)
+		if (now < shdNext || b.Invulnerable() || b.guardUp) return;
+		shdRaise = now + TICRATE;
+		Flare(TICRATE);
+		Say(h, "SHIELD!", RGBOf(TR_SHIELDED), 1.0, mb);
+		mb.A_StartSound("champion/silver/shield", CHAN_AUTO, CHANF_OVERLAP, 0.7, ATTN_NORM, 1.3);
+		Dbg(h, "SHIELD!: the shell closes in 1 s");
 	}
 
 	void MakeRim(RSQMB_Handler h, PlayerPawn p)
@@ -787,7 +798,7 @@ class RSQMB_Trait : Thinker
 		if (b.tele) b.tele.Crosshair(w, p);
 	}
 
-	// the shell: a half dome of steel-blue points over its front, every third tic
+	// the shell: a dome of steel-blue points all round it while it is closed, every third tic
 	void ShellFx(int now)
 	{
 		if ((now + b.idx) % 3 != 1) return;
@@ -795,8 +806,7 @@ class RSQMB_Trait : Thinker
 		int rgb = RGBOf(TR_SHIELDED);
 		Color c = Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
 		bool few = RSQMB_Handler.FxLight();
-		int rows = few ? 3 : 4, cols = few ? 7 : 11;
-		double arc = clamp(CF('rsqmb_trait_shd_arc', 90.0), 30.0, 180.0);
+		int rows = few ? 3 : 4, cols = few ? 10 : 16;
 		double r = mb.radius * 1.15;
 		for (int ri = 0; ri < rows; ri++)
 		{
@@ -804,7 +814,7 @@ class RSQMB_Trait : Thinker
 			double rr = r * (0.75 + 0.25 * sin(up * 180.0));
 			for (int ci = 0; ci < cols; ci++)
 			{
-				double a = mb.angle - arc + 2 * arc * ci / (cols - 1);
+				double a = mb.angle + 360.0 * ci / cols + ri * 17.0;      // all round it (the timed shell, 2026-12-15)
 				RSQMB_Boss.P(mb.pos + (cos(a) * rr, sin(a) * rr, mb.height * up), c, 3, 4, 0.4);
 			}
 		}
@@ -819,16 +829,16 @@ class RSQMB_Trait : Thinker
 		Actor from = null;
 		if (inflictor && inflictor != mb && (inflictor.bMISSILE || !source)) from = inflictor;
 		else if (source && source != mb) from = source;
-		if (!from) return false;
-		Vector2 d = level.Vec2Diff(mb.pos.xy, from.pos.xy);
-		if (d.Length() < 1) return false;
-		double arc = clamp(CF('rsqmb_trait_shd_arc', 90.0), 30.0, 180.0);
-		if (abs(Actor.deltaangle(mb.angle, atan2(d.y, d.x))) > arc) return false;
-		// turned: sparks where it struck the shell, BLOCKED at most once a second
+		// the closed shell turns a blow from ANY side (2026-12-15: no front, no arc). Sparks where it struck, when there is
+		// a place it came from; BLOCKED at most once a second
 		int now = level.maptime;
+		Vector2 d = from ? level.Vec2Diff(mb.pos.xy, from.pos.xy) : (0, 0);
 		double l = d.Length();
-		Vector3 at = mb.pos + (d.x / l * mb.radius * 1.15, d.y / l * mb.radius * 1.15, clamp(from.pos.z - mb.pos.z + from.height * 0.5, 4.0, mb.height));
-		RSQMB_Boss.Burst(at, Color(255, 0xD8, 0xE8, 0xFF), RSQMB_Handler.FxLight() ? 4 : 8, 3.0, 3);
+		if (from && l >= 1)
+		{
+			Vector3 at = mb.pos + (d.x / l * mb.radius * 1.15, d.y / l * mb.radius * 1.15, clamp(from.pos.z - mb.pos.z + from.height * 0.5, 4.0, mb.height));
+			RSQMB_Boss.Burst(at, Color(255, 0xD8, 0xE8, 0xFF), RSQMB_Handler.FxLight() ? 4 : 8, 3.0, 3);
+		}
 		if (now - shdSndAt >= 6) { shdSndAt = now; mb.A_StartSound("plats/pt1_stop", CHAN_AUTO, CHANF_OVERLAP, 0.6, ATTN_NORM, 1.5); }
 		if (now - shdWordAt >= TICRATE)
 		{
@@ -869,11 +879,23 @@ class RSQMB_Trait : Thinker
 	{
 		ClearRim(true);
 		shdUp = true;
+		shdRaise = 0;
+		shdDown = level.maptime + int(clamp(CF('rsqmb_trait_shd_up', 3.0), 1.0, 10.0) * TICRATE);
 		if (b.mb) b.mb.A_StartSound("champion/silver/shield", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);
-		Flare(TICRATE);
-		Dbg(h, "the shell is back (" .. why .. ")");
+		Dbg(h, String.Format("the shell is closed for %d tics (%s)", shdDown - level.maptime, why));
 	}
-
+	// the shell drops, and the wait for the next begins
+	void ShellDown(RSQMB_Handler h, String why)
+	{
+		bool was = shdUp;
+		shdUp = false;
+		shdRaise = 0;
+		shdNext = level.maptime + int(clamp(CF('rsqmb_trait_shd_secs', 12.0), 4.0, 60.0) * TICRATE);
+		if (!was || !b.mb) return;
+		b.mb.A_StartSound("plats/pt1_stop", CHAN_AUTO, CHANF_OVERLAP, 0.8, ATTN_NORM, 0.8);
+		Say(h, "OPEN!", 0xFFD030, 0.8, b.mb, false);
+		Dbg(h, "the shell drops (" .. why .. "): the next tell in " .. (shdNext - level.maptime) .. " tics");
+	}
 	void ClearRim(bool quiet)
 	{
 		let h = RSQMB_Handler.Get();

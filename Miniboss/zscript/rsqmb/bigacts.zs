@@ -224,6 +224,7 @@ extend class RSQMB_Tele
 	// as every thrall, 2026-11-27). Each life lost also throws a burst of ammo bits at its feet through RSQ VisualRewards
 	// (boss.zs LoseLife, owner 2026-11-27: "Ammo burst when the Boss steps up").
 	double actBaseSpeed;
+	int actThr0;                  // the thralls the fight began with
 	void BossActUp(RSQMB_Handler h)
 	{
 		let mb = b.mb;
@@ -242,7 +243,11 @@ extend class RSQMB_Tele
 		// fresh thralls of its own thralls' kind
 		Class<Actor> tc = null;
 		for (int i = 0; i < b.thr.Size() && !tc; i++) if (b.thr[i]) tc = b.thr[i].GetClass();
-		int n = clamp(CI('rsqmb_boss_act_thralls', 1), 0, 6);
+		// THE LIFE'S THRALLS ARE THE WAVE'S TWO (waves.zs ThrallWave, owner 2026-12-15 10:21: "how about every life spawns 2
+		// thralls"); these extras are 0 by default now, and never take the living over what the fight began with
+		if (actThr0 <= 0) actThr0 = b.thr.Size();        // the first step up: nothing has been added yet
+		int n = clamp(CI('rsqmb_boss_act_extra', 0), 0, 6);     // (rsqmb_boss_act_thralls until 2026-12-15: saved configs hold its old 1)
+		n = clamp(actThr0 - b.Living(), 0, n);
 		let p = Victim();
 		if (h.debug) Console.Printf("RSQMB act t%d: fresh thralls: %d of %s for %s", level.maptime, n, tc ? tc.GetClassName() : 'none', p ? p.GetClassName() : 'nobody');
 		int got = 0;

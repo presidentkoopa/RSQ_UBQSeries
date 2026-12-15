@@ -1,7 +1,9 @@
 // THRALLS COME BACK EACH LIFE (owner 2026-12-15 01:34: "should we bring the thralls back between lives? some of these thralls
 // drop instantly and it's like they don't even matter"; 01:36 "yes"): a Boss (not a Big Boss, who comes alone) that loses a
-// life calls a fresh wave of its thralls, one fewer each life (3 thralls: 2 at its second life, 1 at its third; never under
-// 1), in the dead thralls' places on its list, each of its own class, beamed in (RSQ VisualRewards' V1, else teleport fog)
+// life calls a fresh wave of its thralls, TWO EACH LIFE (owner 2026-12-15 10:21: "do we need all thralls spawning between
+// lives or diminishing numbers of them? how about every life spawns 2 thralls"; rsqmb_thrall_wave_n; until then one fewer
+// each life: 2 at its second life, 1 at its third), in the dead thralls' places, so never more alive than it landed
+// with: with fewer than two dead, fewer come; on its list, each of its own class, beamed in (RSQ VisualRewards' V1, else teleport fog)
 // 128 to 320 units from the Boss where you can see it, boosted as the first wave was (Boost, the thrall health). They give
 // it no Champion power back. Thrall Waves (rsqmb_thrall_waves, on) on RSQ Boss's page.
 
@@ -17,7 +19,7 @@ extend class RSQMB_Handler
 	{
 		if (!b || !b.mb || b.big || b.thr.Size() == 0 || !CI('rsqmb_thrall_waves', 1)) return;
 		b.wavesSent++;
-		int want = max(1, b.thrCls.Size() - b.wavesSent);   // (thrCls: the thralls it landed with; total and thr grow with swaps)
+		int want = clamp(CI('rsqmb_thrall_wave_n', 2), 1, 8);   // two a life (2026-12-15); only dead thralls' places are filled
 		PlayerPawn p = null;
 		double best = 1e9;
 		for (int k = 0; k < MAXPLAYERS; k++)

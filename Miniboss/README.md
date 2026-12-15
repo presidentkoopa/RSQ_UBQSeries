@@ -41,14 +41,14 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 |---|---|---|
 | Watch your sides and back when the fight comes | 3 s of slow motion and dark. Each thrall's spot is marked by its crosshair 0.75 s before it lands, at your sides and behind, 400 to 700 units out, 0.5 to 1 s apart; each fights the moment it lands. The Boss lands in front last, 1.25x size, and cannot be hurt for 1.5 s | Arrival: Around You (default); slow motion RSQ SlowMo, dark RSQ Glow In The Dark |
 | Kill the thralls | While thralls live the Boss takes 20% of each blow (every thrall up) to 100% (none left), and its ring of fire burns. Each thrall's death takes away the Champion power it gave the Boss | Thralls (default 3, up to 3 more by world tier) |
-| Shoot the Boss | It has 3 lives (X3 on its bar). Each life lasts about 20 s of your own recent damage (never under its own health). A life lost: it refills, cannot be hurt for 5 s (GUARD on its bar), throws 6 ammo bits at its feet, and steps up: its bar's colour one up, 15% faster, one fresh thrall (it drops no gun, as every thrall) | Lives (default 3); Boss Life by Time: On (default); Boss Steps Up: On (default); the ammo bits: RSQ VisualRewards with Kill Rewards on |
+| Shoot the Boss | It has 3 lives (X3 on its bar). Each life lasts about 20 s of your own recent damage (never under its own health). A life lost: it refills, cannot be hurt for 5 s (GUARD on its bar), throws 6 ammo bits at its feet, and steps up: its bar's colour one up, 15% faster, and up to 2 of its dead thralls come back (it drops no gun, as every thrall) | Lives (default 3); Boss Life by Time: On (default); Boss Steps Up: On (default); the ammo bits: RSQ VisualRewards with Kill Rewards on |
 | Shoot the WEAK! points while the Boss winds up | Every 20 s (Rank 0) to 10 s (Rank 100) it roars, the room goes red and 2 WEAK! points (40 health each) with gold crosshairs show on its front for 3 s. Break both: CRITICAL!, it staggers 3 s taking x2 damage, and its thralls stagger as long | Telegraphed Attack: On (default) |
 | Miss, and dodge what comes | The attack fires: a fan of big shots aimed at you, a fire ring along the floor with two gaps (step into a gap or jump it), or a slow ball aimed where you stood. 15 damage a hit at the lowest tier, more each tier and life | Telegraphed Attack: On (default) |
 | Hit a staggered thrall or the Boss in CRITICAL! with melee (punch, kick, headlock, saber, ShieldSaw, whip, BD22's axe, chainsaw or sword) | Finisher: +25 health, +15 armour, 250 Score points (the Boss: twice), a 1 s slow (Boss 2 s); the thrall dies. A thrall staggers 2 s, once, when a blow takes it under 25% of its most health | Melee Finishers: On (default) |
 | Stand within 4 m of one spot for 8 s in a fight | The nearest living thrall is sent straight at you, roaring, and shoots less while it closes | Camping Pressure: On (default) |
 | Hurt a SUMMONER! while it casts (green rings on the floor, 1.5 s) | Every 10% of its life's health you deal takes one ring away; what is left lands as 2 to 3 lower monsters (at most 6 alive), every 15 s | Boss Traits and Summoner: On (default) |
 | Sidestep a CHARGER! after its two stamps and the line on the floor | It rushes the line, hits the wall or skids, and is stunned 2 s taking x1.5 damage. Caught: 20 damage, knocked back, and the next charge comes sooner | Boss Traits and Charger: On (default) |
-| Hit a SHIELDED! Boss from behind, or break its 3 WEAK! rim points | Blows within 90 degrees of its front are BLOCKED. All three points broken: the shell shatters for the rest of that life. CRITICAL! opens it too | Boss Traits and Shielded: On (default) |
+| Wait out a SHIELDED! Boss's shell | Every 12 s: SHIELD! and its aura flares for 1 s, then a shell closes all round it for 3 s and every blow from any side is BLOCKED. Then OPEN!: it takes damage as ever until the next. Nothing to break. A life lost drops the shell; CRITICAL! opens it | Boss Traits and Shielded: On (default) |
 | Kill both halves of a SPLITTER! | SPLITTING! warns near the end of each life but the last; it becomes two at 0.7 size dealing x0.75, the life's health split between them; the life ends when both are down | Boss Traits and Splitter: On (default) |
 | Kill the Boss | BOSS DEFEATED!; the world tier goes up one; Score's Miniboss Called row (1500); RSQ Score's life crate where it died; the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
 | Walk over the life crate | +1 Score life (RSQ Score's own crate) | RSQ Score |
@@ -125,7 +125,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Bosses | On | Boss fights: the meter fills and a Boss with its thralls arrives. |
 | Wrist Card | On | A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on). |
 | Thralls | 3 (1 to 8) | Thralls that come with each Boss. |
-| Thrall Waves | On |  |
+| Thrall Waves | On | A Boss that loses a life calls thralls back. |
+| Thralls Back Each Life | 2 (1 to 8) | Thralls that come back each time the Boss loses a life, in its dead thralls' places. |
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Ceiling | On | On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays. |
@@ -137,7 +138,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Traits | On | Each Boss (not a Big Boss) comes with one trait, named under its bar. |
 | Summoner | On | It casts and green rings mark where its fodder lands; hurt it during the cast and fewer land. |
 | Charger | On | Two stamps and a line on the floor, then it rushes along the line; sidestep it and it is stunned. |
-| Shielded | On | A shell blocks hits from the front; hit it from behind or break the points on the shell's rim. |
+| Shielded | On | Every 12 s a shell closes round it for 3 s and blocks everything; hit it between shells. |
 | Splitter | On | Each life it loses, it splits into two smaller halves; both must die. |
 | Big Boss | On | A bar that fills a quarter for every Boss you beat; full, a Big Boss comes. |
 | Boss Kiosk | On | A Boss won drops a kiosk of legendary weapons to buy with gold. |
@@ -194,7 +195,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Top Thrall Health | 4 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
 | Boss Steps Up | On | A Boss steps up each life: a color up, faster, fresh thralls. |
 | Each Life Faster By | 0.15 (0 to 1) | The share of speed a Boss gains each life. |
-| Fresh Thralls Each Life | 1 (0 to 6) | Fresh thralls a Boss brings each life. |
+| Fresh Thralls Each Life | 0 (0 to 6) | Extra thralls a Boss brings each life on top of the ones that come back, never more alive than the fight began with. |
 | **Rank and Director** | | |
 | Show Rank | On | "RANK nn" in its color under the Boss meter; it flashes as Rank moves and reads MAX at the map's top. |
 | Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a color for a perfect clear of a map). |
@@ -242,9 +243,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Charge Stun | 2 (0.5 to 10) | Seconds a Charger is stunned after a miss. |
 | Stun Damage | 1.5 (1 to 5) | The damage a stunned Charger takes (x). |
 | Charge Sooner | 0.5 (0.1 to 1) | After a hit, the next charge's wait (x). |
-| Shell Arc | 90 (30 to 180) | Degrees either side of a Shielded Boss's facing that its shell blocks. |
-| Shell Points | 3 (1 to 6) | Points on the shell's rim. |
-| Shell Point Health | 20 (10 to 1000) | Each shell point's health. |
+| Shell Every | 12 (4 to 60) | Seconds between a Shielded Boss's shells. |
+| Shell Lasts | 3 (1 to 10) | Seconds the shell stays closed. Nothing hurts it then. |
 | Split Size | 0.7 (0.3 to 1) | Each split's size (x). |
 | Split Damage | 0.75 (0.1 to 1) | A half's damage (x). |
 | Split Warning | 15 (1 to 60) | SPLITTING! shows when this percent of its life is left (or a second of your damage). |

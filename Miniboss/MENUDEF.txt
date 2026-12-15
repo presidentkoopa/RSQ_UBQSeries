@@ -105,6 +105,8 @@ OptionMenu "RSQMB_Test"
 	// tip: Thralls that come with each Boss.
 	Slider "Thralls", "rsqmb_thralls", 1, 8, 1, 0
 	Option "Thrall Waves", "rsqmb_thrall_waves", "OnOff"
+	// tip: Thralls that come back each time the Boss loses a life.
+	Slider "Thralls Back Each Life", "rsqmb_thrall_wave_n", 1, 8, 1, 0, "rsqmb_thrall_waves"
 	// tip: A Boss's lives in all (3: it dies on the third).
 	Slider "Lives", "rsqmb_lives", 1, 9, 1, 0
 	// tip: Around You lands the thralls at your sides and behind; Classic lands all in front after a charge.
@@ -244,7 +246,7 @@ OptionMenu "RSQMB_Test"
 	// tip: The share of speed a Boss gains each life.
 	Slider "Each Life Faster By", "rsqmb_boss_act_speed", 0, 1, 0.05, 2
 	// tip: Fresh thralls a Boss brings each life.
-	Slider "Fresh Thralls Each Life", "rsqmb_boss_act_thralls", 0, 6, 1, 0
+	Slider "Fresh Thralls Each Life", "rsqmb_boss_act_extra", 0, 6, 1, 0
 	StaticText " "
 	StaticText "Rank and Director", 1
 	// tip: "RANK nn" in its color under the Boss meter; it flashes as Rank moves and reads MAX at the map's top.
@@ -339,12 +341,10 @@ OptionMenu "RSQMB_Test"
 	Slider "Stun Damage", "rsqmb_trait_chg_stun_mult", 1, 5, 0.1, 1, "rsqmb_traits"
 	// tip: After a hit, the next charge's wait (x).
 	Slider "Charge Sooner", "rsqmb_trait_chg_sooner", 0.1, 1, 0.05, 2, "rsqmb_traits"
-	// tip: Degrees either side of a Shielded Boss's facing that its shell blocks.
-	Slider "Shell Arc", "rsqmb_trait_shd_arc", 30, 180, 5, 0, "rsqmb_traits"
-	// tip: Points on the shell's rim.
-	Slider "Shell Points", "rsqmb_trait_shd_points", 1, 6, 1, 0, "rsqmb_traits"
-	// tip: Each shell point's health.
-	Slider "Shell Point Health", "rsqmb_trait_shd_wp_hp", 10, 1000, 10, 0, "rsqmb_traits"
+	// tip: Seconds between a Shielded Boss's shells.
+	Slider "Shell Every", "rsqmb_trait_shd_secs", 4, 60, 1, 0, "rsqmb_traits"
+	// tip: Seconds the shell stays closed. Nothing hurts it then.
+	Slider "Shell Lasts", "rsqmb_trait_shd_up", 1, 10, 0.5, 1, "rsqmb_traits"
 	// tip: Each split's size (x).
 	Slider "Split Size", "rsqmb_trait_spl_scale", 0.3, 1, 0.05, 2, "rsqmb_traits"
 	// tip: A half's damage (x).
