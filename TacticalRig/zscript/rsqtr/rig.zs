@@ -816,6 +816,14 @@ class RSQTR_Rig : EventHandler
 			if (wc) { let w = Weapon(pmo.FindInventory(wc)); if (w) return w; }
 		}
 		Weapon best = null;
+		// NO SLOT-1 FIST IS NOT NO EMPTY HAND (2026-12-15, owner 03:35: "why can't i holster anything"; found on the rig with
+		// brutal22test6 + BD22 VR Reloaded 3.0.6.1): that load order leaves the main hand no slot-1 weapon at all. Brutal
+		// Doom's KEYCONF sets slot 1 itself, so RSQ Melee's glove (RSQ_Glove, SlotNumber 1, in no KEYCONF slot since 11-11)
+		// is not found in it, and the kit has no Melee_Attacks. This answered null, Holster then had nothing to put in the
+		// hand, the gun stayed there and two tics later the holster let go of it: a holster press did nothing unless the
+		// holster already held another gun to swap. So when no slot-1 weapon is found, a fist known by what it is answers:
+		// Brutal Doom's or Doom's own fists first, then RSQ Melee's main-hand glove.
+		Weapon fist = null, glove = null;
 		for (let it = pmo.Inv; it; it = it.Inv)
 		{
 			let w = Weapon(it);
@@ -824,10 +832,18 @@ class RSQTR_Rig : EventHandler
 			if (!w || w.bOffhandWeapon || IsSaber(w) || IsSeriesTool(w)) continue;   // the saber is not an empty hand
 			bool found; int slot, idx;
 			[found, slot, idx] = pmo.player.weapons.LocateWeapon(w.GetClass());
-			if (!found || slot != 1) continue;
+			if (!found || slot != 1)
+			{
+				String wn = w.GetClassName();
+				wn = wn.MakeLower();
+				if (wn == "rsq_glove") glove = w;
+				else if (w is "Fist" || wn == "melee_attacks") fist = w;
+				continue;
+			}
 			if (!best || w.SelectionOrder > best.SelectionOrder) best = w;
 		}
-		return best;
+		if (best) return best;
+		return fist ? fist : glove;
 	}
 
 	// ---- input: the grips ----------------------------------------------------------
