@@ -185,11 +185,10 @@ PK3 = [('Controls', 'Controls', 'controls'), ('TacticalRig', 'TacticalRig', 'tac
        ('FnF', 'FlashFlare', 'flashflare'), ('Grapple', 'Grapple', 'grapple'), ('DistanceGrab', 'DistanceGrab', 'distancegrab'),
        ('LaserSight', 'LaserSight', 'lasersight'), ('SlowMo', 'SlowMo', 'slowmo'), ('Score', 'Score', 'score'),
        ('Miniboss', 'Miniboss', 'miniboss'), ('VisualRewards', 'VisualRewards', 'visualrewards'), ('GunCards', 'GunCards', 'guncards'),
-       ('Wheel', 'Wheel', 'wheel'), ('GlowInTheDark', 'GlowInTheDark', 'glowinthedark'), ('GunBonsaiVR', 'GunBonsaiOffhandVR', 'gunbonsaioffhandvr'),
+       ('Wheel', 'Wheel', 'wheel'), ('GlowInTheDark', 'lab/fx_lab/experimental/gitd_experimental', 'glowinthedark'), ('GunBonsaiVR', 'GunBonsaiOffhandVR', 'gunbonsaioffhandvr'),
        ('Monsters', 'Monsters', 'monsters'), ('Graveyard', 'Graveyard', 'graveyard'), ('Optimization', 'Gore', 'gore'), ('PlayLog', 'PlayLog', 'playlog'),
        ('FXLab_Guns', 'lab/fx_lab/experimental/fxguns', 'fxlabguns'), ('FXLab_Hits', 'lab/fx_lab/experimental/fxhits', 'fxlabhits'),
-       ('FXLab_Enemies', 'lab/fx_lab/experimental/fxlab_enemies', 'fxlabenemies'),
-       ('GlowInTheDark_EXPERIMENTAL', 'lab/fx_lab/experimental/gitd_experimental', 'gitdexperimental')]
+       ('FXLab_Enemies', 'lab/fx_lab/experimental/fxlab_enemies', 'fxlabenemies')]
 REV = os.environ.get('UBQS_REV', 'HEAD')
 SRC_SKIP = [':!*.md', ':!*/docs/*', ':!*.png', ':!*.gif', ':!*.jpg', ':!*/tools/*', ':!*/renders/*', ':!*.pk3', ':!*/rigtest*']
 
