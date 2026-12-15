@@ -7,6 +7,8 @@
 //                                White, left to right. Replaces a row already standing.
 //   netevent rsqlt_lineup_hit    a 1-damage shot from you into each one's chest: the hit burst, then its ring
 //   netevent rsqlt_lineup_wipe   each one steps down one colour and back up: the Tier-up Wipe (Common has no step)
+//   netevent rsqlt_lineup_view N stands you square in front of colour N (0 Common .. 12 White), framed for a screenshot;
+//                                rsqlt_lineup_view N 1 hides the others while you look
 //   netevent rsqlt_lineup_hurt   each one to 40% health: State Looks that follow health (Red's rage, Gray's cracks)
 //   netevent rsqlt_lineup_clear  removes the row
 //   rsqlt_lineup_class <name>    (a cvar) any monster by its class name instead of the Lineup Monster row, unreplaced
@@ -27,6 +29,8 @@ class RSQLT_LineupPuff : Actor
 class RSQLT_LineupMark : Inventory
 {
 	int slot;
+	Vector3 spot;    // where it stands
+	double face;     // the way it faces (held every tic: some monsters' idle frames turn them)
 	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
 }
 
@@ -87,6 +91,7 @@ class RSQLT_Lineup : EventHandler
 		'PainElemental', 'HellKnight', 'BaronOfHell', 'Revenant', 'Fatso', 'Arachnotron', 'Cyberdemon', 'SpiderMastermind' };
 
 	int wipeAt;            // the tic the wipe's step back up is due (0 none)
+	bool standing;         // a row is up: only then does WorldTick look for it (no cost in normal play)
 	RSQLT_LineupJob job;   // the row being put up
 
 	override void WorldThingSpawned(WorldEvent e)
@@ -103,7 +108,7 @@ class RSQLT_Lineup : EventHandler
 		mo.bNOPAIN = true;       // keeps its pose when the hit plays
 		mo.target = null;
 		let m = RSQLT_LineupMark(mo.GiveInventoryType('RSQLT_LineupMark'));
-		if (m) m.slot = slot;
+		if (m) { m.slot = slot; m.spot = mo.pos; m.face = face; }
 	}
 
 	static void SetTier(Actor mo, int rung, bool instant)
@@ -127,6 +132,7 @@ class RSQLT_Lineup : EventHandler
 		Thinker t;
 		while (t = tj.Next()) t.Destroy();
 		wipeAt = 0;
+		standing = false;
 	}
 
 	override void NetworkProcess(ConsoleEvent e)
@@ -160,6 +166,7 @@ class RSQLT_Lineup : EventHandler
 			Vector2 fwd = (cos(pmo.angle), sin(pmo.angle));
 			Vector2 side = (fwd.y, -fwd.x);   // to the right of where you face
 			job = new('RSQLT_LineupJob');
+			standing = true;
 			job.who = pmo;
 			for (int i = 0; i < 13; i++)
 			{
@@ -206,6 +213,40 @@ class RSQLT_Lineup : EventHandler
 			}
 			wipeAt = level.maptime + 2;                                     // and back up, the way a tier-up plays
 		}
+		else if (e.Name ~== "rsqlt_lineup_view")
+		{
+			// stand you square in front of colour N (0 Common .. 12 White), far enough back that it fills the view
+			// a second number 1: the others step out of the picture (hidden) until the next view or Remove Lineup
+			for (int i = 0; i < row.Size(); i++)
+			{
+				let o = row[i];
+				let om = RSQLT_LineupMark(o.FindInventory('RSQLT_LineupMark'));
+				o.bINVISIBLE = e.Args[1] == 1 && om && om.slot != e.Args[0];
+			}
+			for (int i = 0; i < row.Size(); i++)
+			{
+				let mo = row[i];
+				let m = RSQLT_LineupMark(mo.FindInventory('RSQLT_LineupMark'));
+				if (!m || m.slot != e.Args[0]) continue;
+				// its size: the largest of its class and the classes it comes from (Brutal Doom gives some, its Cyberdemon and
+				// Mancubus, a small box; Doom's own Cyberdemon and Mancubus behind them have the real one)
+				double r = mo.radius, h = mo.height;
+				for (class<Actor> c = mo.GetClass(); c && c != 'Actor'; c = (class<Actor>)(c.GetParentClass()))
+				{
+					let d = GetDefaultByType(c);
+					r = max(r, d.radius); h = max(h, d.height);
+				}
+				double back = max(h, r * 2.2) * 2.9 + r;
+				mo.angle = m.face;
+				Vector2 at = m.spot.xy + (cos(m.face), sin(m.face)) * back;
+				pmo.SetOrigin((at, level.PointInSector(at).floorplane.ZatPoint(at)), false);
+				pmo.angle = m.face + 180;
+				pmo.pitch = 0;
+				pmo.vel = (0, 0, 0);
+				Console.Printf("RSQ Monsters lineup: in front of %s", TIERNAME[m.slot]);
+				break;
+			}
+		}
 		else if (e.Name ~== "rsqlt_lineup_hurt")
 		{
 			for (int i = 0; i < row.Size(); i++) row[i].health = max(1, int(row[i].GetSpawnHealth() * 0.4));
@@ -214,6 +255,19 @@ class RSQLT_Lineup : EventHandler
 
 	override void WorldTick()
 	{
+		// hold each one's facing (and its spot): some monsters' idle frames turn or nudge them, and a lineup is for pictures
+		if (standing && level.maptime % 4 == 0)
+		{
+			let ti = ThinkerIterator.Create('RSQLT_LineupMark', Thinker.STAT_INVENTORY);
+			RSQLT_LineupMark m;
+			while (m = RSQLT_LineupMark(ti.Next()))
+			{
+				let o = m.owner;
+				if (!o || o.health <= 0) continue;
+				o.angle = m.face;
+				if ((o.pos.xy - m.spot.xy).Length() > 1) o.SetOrigin(m.spot, true);
+			}
+		}
 		if (!wipeAt || level.maptime < wipeAt) return;
 		wipeAt = 0;
 		Array<Actor> row;
@@ -225,5 +279,5 @@ class RSQLT_Lineup : EventHandler
 		}
 	}
 
-	override void WorldUnloaded(WorldEvent e) { wipeAt = 0; }
+	override void WorldUnloaded(WorldEvent e) { wipeAt = 0; standing = false; }
 }
