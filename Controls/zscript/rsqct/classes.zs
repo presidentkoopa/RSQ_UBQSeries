@@ -314,6 +314,13 @@ class RSQCT_Classes : EventHandler
 			if (c) c.SetInt(tw.GetInt());
 			tw.SetInt(-1);
 		}
+		let lw = CVar.FindCVar("rsqct_lives_was");
+		if (lw && lw.GetInt() > 0)
+		{
+			let c = CVar.FindCVar("rsqmb_lives");
+			if (c) c.SetInt(lw.GetInt());
+			lw.SetInt(-1);
+		}
 		if (!active) return;
 		bd = There("BDWeaponSpawner") || There("BrutalPistol");
 		cur = -1;
@@ -327,6 +334,7 @@ class RSQCT_Classes : EventHandler
 		RankRestore();
 		PairRestore();
 		ThrallRestore();
+		NeverOff();
 		BoxRestore();
 		ReachRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -593,7 +601,7 @@ class RSQCT_Classes : EventHandler
 			if (cur >= 0) Say(cur, "");
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
-			if (cur == R_BOSS) { SquadGone(); ThrallRestore(); }
+			if (cur == R_BOSS) { SquadGone(); ThrallRestore(); NeverOff(); }
 			if (cur == R_FIT) { let rg = Svc("RSQTR_RigService"); if (rg) rg.GetInt("ghost.home", "", -2, 0, mo); }
 			if (cur == R_HOLD) BoxRestore();
 			if (cur == R_REACH) ReachRestore();
@@ -1685,6 +1693,29 @@ class RSQCT_Classes : EventHandler
 	// on DEATH IN). God mode is off while the lesson runs (WorldTick) and the player is held at a little health, so the
 	// room's monster (Common, unhurt until you are DOWN) lands a killing hit. DOWN: KILL YOUR TARGET ("down.target").
 	// Up again: the door opens. With two seconds left on the clock the room kills the target in the player's name.
+	// A PLAIN ENEMY (owner 2026-12-15 10:34: "our DOWN enemy can't be a boosted legendary champion or we maybe can't kill
+	// it in time to revive"). The room's monster, and the TARGET RSQ SlowMo stands up in its place, are stripped of what
+	// other mods add as a monster spawns: every Champions token (champion_...Token) and LegenDoom's legendary tokens
+	// (LDLegendary...: without them it has no second form to rise as) are taken, RSQ Monsters' tier is set to Common, and
+	// its health and size are its class's own again.
+	Actor plainDone;
+	void Plain(Actor a)
+	{
+		if (!a || a.bDestroyed) return;
+		Array<Inventory> go;
+		for (let i = a.Inv; i; i = i.Inv)
+		{
+			String n = String.Format("%s", i.GetClassName()).MakeLower();
+			if ((n.IndexOf("champion_") == 0 && n != "champion_nulltoken") || n.IndexOf("ldlegendary") == 0) go.Push(i);
+		}
+		for (int i = 0; i < go.Size(); i++) if (go[i]) { a.RemoveInventory(go[i]); go[i].Destroy(); }
+		let mn = Svc("RSQMN_RosterService");
+		if (mn && mn.GetInt("tier", "", 0, 0, a) > 1) mn.GetInt("retier", "", 1, 1.0, a);
+		let def = GetDefaultByType(a.GetClass());
+		if (a.health > def.health) a.health = def.health;
+		a.scale = def.scale;
+		if (go.Size()) Log(String.Format("down: %s made plain (%d boost tokens taken, health %d)", Cls(a), go.Size(), a.health));
+	}
 	void DownTick(PlayerPawn mo)
 	{
 		let sm = Svc("RSQSM_Service");
@@ -1696,6 +1727,17 @@ class RSQCT_Classes : EventHandler
 			// room's monster is gone by now, and the target is asked for by name)
 			if (!wasDown) { wasDown = true; Step(R_DOWN, 0); Say(R_DOWN, "KILL YOUR TARGET"); Log("down: the player is DOWN"); }
 			int left = sm.GetInt("down.left", "", mo.PlayerNumber(), 0, null);
+			if (level.maptime % 5 == 0)
+			{
+				let pit = ThinkerIterator.Create("Actor");
+				Actor pa;
+				while (pa = Actor(pit.Next()))
+				{
+					if (!pa.bISMONSTER || pa.health <= 0 || pa.bFRIENDLY || pa == plainDone || sm.GetInt("down.target", "", 0, 0, pa) <= 0) continue;
+					Plain(pa);
+					plainDone = pa;
+				}
+			}
 			if (left >= 0 && left < 70 && level.maptime % 5 == 0)
 			{
 				let it = ThinkerIterator.Create("Actor");
@@ -1744,6 +1786,7 @@ class RSQCT_Classes : EventHandler
 			if (downMob) { downMob.ClearCounters(); downMob.angle = downMob.AngleTo(mo); downMob.reactiontime = 0; Pop(downMob, 0xE0E0E0, 1.5); }
 			return;
 		}
+		if (level.maptime % 7 == 0) Plain(downMob);
 		downMob.health = 100000;
 		downMob.target = mo;
 		downMob.reactiontime = 0;
@@ -1907,7 +1950,9 @@ class RSQCT_Classes : EventHandler
 	// THE ROOM'S FIGHT HAS NORMAL THRALLS (owner 2026-12-15 08:00: "tutorial miniboss fight drags on since we don't do much
 	// damage and can't be killed"): RSQ Boss's Boss Thrall Health (rsqmb_thrall_health) is set to Normal while you are
 	// in THE BOSS, and put back as you leave the room or the map.
-	int thrallWas;
+	// ...AND ITS BOSS HAS TWO LIVES (owner 2026-12-15 10:34: "demo miniboss should only have two lives"): RSQ Boss's Lives
+	// (rsqmb_lives) is 2 while you are in the room, held and put back the same way (rsqct_lives_was).
+	int thrallWas, livesWas;
 	bool thrallHeld;
 	void ThrallNormal()
 	{
@@ -1916,6 +1961,10 @@ class RSQCT_Classes : EventHandler
 		thrallWas = c.GetInt(); thrallHeld = true;
 		let tw = CVar.FindCVar("rsqct_thrall_was");
 		if (tw) tw.SetInt(thrallWas);
+		let lv = CVar.FindCVar("rsqmb_lives");
+		let lw = CVar.FindCVar("rsqct_lives_was");
+		livesWas = lv ? lv.GetInt() : -1;
+		if (lv) { if (lw) lw.SetInt(livesWas); lv.SetInt(2); }
 		c.SetInt(1);
 		Log(String.Format("the Boss: thrall health Normal for this room (was %d)", thrallWas));
 	}
@@ -1927,6 +1976,10 @@ class RSQCT_Classes : EventHandler
 		if (c) c.SetInt(thrallWas);
 		let tw = CVar.FindCVar("rsqct_thrall_was");
 		if (tw) tw.SetInt(-1);
+		let lv = CVar.FindCVar("rsqmb_lives");
+		if (lv && livesWas > 0) lv.SetInt(livesWas);
+		let lw = CVar.FindCVar("rsqct_lives_was");
+		if (lw) lw.SetInt(-1);
 	}
 	void BossStart()
 	{
@@ -2000,9 +2053,11 @@ class RSQCT_Classes : EventHandler
 		{
 			if (!a.bISMONSTER || a.player || a.health <= 0 || sv.GetInt("bossfight", "", 0, 0, a) != 1) continue;
 			squadN++;
-			a.speed = 0;
-			a.vel.x = 0; a.vel.y = 0;
-			SquadInside(a);
+			if (squadA.Find(a) == squadA.Size())
+			{
+				SquadInside(a);
+				squadA.Push(a); squadX.Push(a.pos.x); squadY.Push(a.pos.y);
+			}
 		}
 		if (squadN > squadPeak) squadPeak = squadN;
 		return squadN;
@@ -2042,10 +2097,42 @@ class RSQCT_Classes : EventHandler
 		Log(String.Format("the Boss: %s was outside the room at %.0f %.0f %.0f, set down at %.0f %.0f %.0f", Cls(a), a.pos.x, a.pos.y, a.pos.z, x, y, z));
 		a.SetOrigin((x, y, z), false);
 	}
+	// HELD WHERE IT LANDED, EVERY TIC (owner 2026-12-15 10:34: "minibosses do not freeze in place"). A speed of 0 five
+	// times a second stopped a monster that only walks. One you had shot took you as its target all the same (a blow
+	// sets it, notarget or not) and then attacked, dodged, leapt and charged by its own thrusts. Now each of the squad is
+	// set back on the spot it landed on every tic, its sideways motion and speed zeroed and a player dropped as its
+	// target; and while the squad lives the player is +NEVERTARGET, so a blow of yours gives it no target at all.
+	Array<Actor> squadA;
+	Array<double> squadX, squadY;
+	bool neverSet;
+	void SquadPin(PlayerPawn mo)
+	{
+		for (int i = 0; i < squadA.Size(); i++)
+		{
+			let a = squadA[i];
+			if (!a || a.bDestroyed || a.health <= 0) continue;
+			if (a.pos.x != squadX[i] || a.pos.y != squadY[i]) a.SetOrigin((squadX[i], squadY[i], a.pos.z), true);
+			a.vel.x = 0; a.vel.y = 0;
+			a.speed = 0;
+			if (a.target && a.target.player) a.target = null;
+		}
+		if (mo && squadN > 0 && !mo.bNEVERTARGET) { mo.bNEVERTARGET = true; neverSet = true; }
+		else if (squadN == 0) NeverOff();
+	}
+	void NeverOff()
+	{
+		if (!neverSet) return;
+		neverSet = false;
+		let mo = Player();
+		if (mo) mo.bNEVERTARGET = false;
+	}
 	void SquadTick()
 	{
-		if (!fightOn) return;
 		int n = SquadCount();
+		SquadPin(Player());
+		// (a fight that came by itself, not by the card or the plate: the board and the hold begin with its first monster)
+		if (!fightOn && n > 0) { fightOn = true; fightBits = 0; squadPeak = n; BoardShow(R_BOSS); Log("the Boss: a fight is here uncalled"); }
+		if (!fightOn) return;
 		int bits = fightBits;
 		if (squadPeak > 1 && n <= 1) bits |= 1;
 		if (squadPeak > 0 && n == 0) bits |= 3;
@@ -2070,6 +2157,7 @@ class RSQCT_Classes : EventHandler
 		bossReal = 0;             // (the meter is left as RSQ Miniboss leaves it: a fill of 0 here un-readied the called fight)
 		OpenRoom(R_BOSS);
 		fightOn = true; fightBits = 0; squadPeak = 0; squadAt = 0;
+		squadA.Clear(); squadX.Clear(); squadY.Clear();
 		BoardShow(R_BOSS);
 	}
 

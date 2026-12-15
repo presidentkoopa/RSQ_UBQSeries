@@ -232,9 +232,9 @@ BOARD = {
     # THE BOSS'S SECOND BOARD, shown once the fight is called (owner 2026-12-15 09:47: "once the boss comes in we can change
     # the board to say that thralls reduce its damage taken ... kill the thralls to kill the boss easier, each time you
     # bring down the boss bar it gets reinforcements and ... invuln or phrase it succinctly"). The numbers are RSQ
-    # Miniboss's own (its README: the Boss takes 20% of each blow with every thrall up, 100% with none; 3 lives; a life
+    # Miniboss's own (its README: the Boss takes 20% of each blow with every thrall up, 100% with none; 2 lives in this room, owner 10:34; a life
     # lost: 5 s it cannot be hurt, rsqmb_invuln, and its thralls come back, rig 12-15). Key 115: textures RQB115mm; no room of its own.
-    115: ("THE BOSS", "RED", "THIS SQUAD STANDS STILL AND WILL NOT ATTACK. THE BOSS HAS 3 LIVES",
+    115: ("THE BOSS", "RED", "THIS SQUAD STANDS STILL AND WILL NOT ATTACK. THIS BOSS HAS 2 LIVES",
           ["KILL THE THRALLS: WHILE ALL LIVE THE BOSS TAKES ONLY 20% OF EACH BLOW",
            "KILL THE BOSS: EACH LIFE LOST, IT CANNOT BE HURT FOR 5 S AND UP TO 2 THRALLS COME BACK"]),
     16: ("HEADLOCK", "GRAY", "YOUR OFF HAND CAN TAKE HOLD OF A MONSTER",

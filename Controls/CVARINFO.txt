@@ -22,3 +22,5 @@ user int rsqct_offer_gen = 0;
 // it to Normal, -1 when nothing is held. Kept here because the setting itself is kept in the config: quit the game inside
 // the room and it would stay Normal for good; the next map loaded puts it back from this.
 nosave int rsqct_thrall_was = -1;
+// ...and RSQ Boss's Lives the same way (THE BOSS's fight has two): its value before the room, -1 when nothing is held.
+nosave int rsqct_lives_was = -1;
