@@ -2,8 +2,7 @@
 
 # RSQ Optimization
 
-Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization (formerly RSQ Gore; renamed
-2026-12-03) takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays
+Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays
 them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light
 visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do,
 then rest, the oldest recycled past a cap; a death's whole spray is replayed in one call; and XMVE's head and leg hit
@@ -12,9 +11,6 @@ flares, sparks and flames of map decorations (made only in sight), and a fight's
 debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hit (Monster Rounds, below), and monster
 hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at
 46-56. Every part is on by default and has its own switch.
-
-**Updating from RSQ Gore:** take `RSQ_Gore.pk3` out of your load order; `RSQ_Optimization.pk3` replaces it (both
-together define every class twice and the game will not start). Your settings carry over: their names did not change.
 
 <a name="how-to-play"></a>
 ## How to play

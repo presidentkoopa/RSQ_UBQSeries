@@ -55,9 +55,6 @@ with nearly two dozen modular aspects of itself.
 <tr><td><b>Changelog</b></td><td><a href="CHANGELOG.md">RSQ series</a> &middot; <a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md">BD22 VR Weapons 2.0.4.h to now</a></td></tr>
 </table>
 
-> **Updated 2026-12-15.** Every mod's options page now shows only the settings you would change, with a panel beside the list that says what each row does. RSQ Controls has How To Play (F1) and a Tutorial map. New: the [FX Lab](#fx-lab) packs and [Vanilla+ 0.8](weaponsets/VanillaPlus/README.md).
->
-> **2026-12-04.** RSQ Optimization replaces RSQ Gore: Brutal Doom's and XMVE's gore at a fraction of the cost.
 
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
@@ -463,9 +460,7 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 
 [RSQ Optimization - Main Page](Gore/README.md)
 
-Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization (formerly RSQ Gore; renamed 2026-12-03) takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do, then rest, the oldest recycled past a cap; a death's whole spray is replayed in one call; and XMVE's head and leg hit targets become one sensor each in RSQ Score. The rest of Brutal Doom's effects (RSQ FX): bullet impacts, the flares, sparks and flames of map decorations (made only in sight), and a fight's flame trails, sparks, smoke and debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hit (Monster Rounds), and monster hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at 46-56. Every part is on by default and has its own switch.
-
-**Updating from RSQ Gore:** take `RSQ_Gore.pk3` out of your load order; `RSQ_Optimization.pk3` replaces it.
+Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do, then rest, the oldest recycled past a cap; a death's whole spray is replayed in one call; and XMVE's head and leg hit targets become one sensor each in RSQ Score. The rest of Brutal Doom's effects (RSQ FX): bullet impacts, the flares, sparks and flames of map decorations (made only in sight), and a fight's flame trails, sparks, smoke and debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hit (Monster Rounds), and monster hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at 46-56. Every part is on by default and has its own switch.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -543,22 +538,34 @@ RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edit
 4.0  - GunBonsai 0.10.6
 4.1  - ShotgunSpawner
 4.2  - RegenShield
--- LOAD RSQ MODS IN ANY ORDER, AS MANY OR AS FEW AS YOU LIKE --
-RSQ BDXMTiers Abyss / Black / Blue / Brown / Cyan / FireBlu / Gray / Green / Purple / Red / White / Yellow
+-- RSQ MODS: ANY ORDER, AS MANY OR AS FEW AS YOU LIKE --
 RSQ Controls
 RSQ DistanceGrab
 RSQ FnF
-RSQ Glow In The Dark
-RSQ Optimization
+RSQ GlowInTheDark
 RSQ Grapple
 RSQ Graveyard
 RSQ Grenade
-RSQ GunBonsaiVR
+RSQ GunBonsaiVR          (needs Gun Bonsai)
 RSQ GunCards
 RSQ LaserSight
 RSQ Melee
 RSQ Miniboss
 RSQ Monsters
+RSQ BDXMTiers Abyss      (all twelve need RSQ Monsters)
+RSQ BDXMTiers Black
+RSQ BDXMTiers Blue
+RSQ BDXMTiers Brown
+RSQ BDXMTiers Cyan
+RSQ BDXMTiers FireBlu
+RSQ BDXMTiers Gray
+RSQ BDXMTiers Green
+RSQ BDXMTiers Purple
+RSQ BDXMTiers Red
+RSQ BDXMTiers White
+RSQ BDXMTiers Yellow
+RSQ Optimization
+RSQ PlayLog
 RSQ Saber
 RSQ Score
 RSQ ShieldSaw
@@ -567,6 +574,9 @@ RSQ TacticalRig
 RSQ VisualRewards
 RSQ Wheel
 RSQ Whip
+-- FX LAB: LOAD LAST --
+RSQ FXLab Guns
+RSQ FXLab Hits
 ```
 
 
@@ -574,16 +584,11 @@ To install: take the pk3s you want from [pk3/](pk3/), put them with your other Q
 load order after Gun Bonsai. Take one or take them all. Plain Doom II with RSQ pk3s and nothing else works too. Take
 RSQ_Controls.pk3 with them: it sets the buttons and it is the only one that has How To Play.
 
-**Take these out of an old load order.** They are old names of pk3s in this list, and two copies of one mod do not
-load together: UltraBadassQuestSaber.pk3 (now RSQ_Saber), UltraBadassShieldSaw.pk3 (now RSQ_ShieldSaw),
-RSQ_TopHPBars.pk3 and RSQ_HPBars.pk3 (now RSQ_VisualRewards), Gameplay_GB_VR_Offhand_Patch.0.10.6.pk3 (now
-RSQ_GunBonsaiVR), RSQ_Gore.pk3 (now RSQ_Optimization). Do not load darkdoomz.pk3 with RSQ_GlowInTheDark either: DarkDoomZ is built in.
+Do not load darkdoomz.pk3 with RSQ_GlowInTheDark: DarkDoomZ is built in.
 
-**The engine's sprite-frame cap.** QuestZDoom 17.3 counts sprite frames in 16 bits, so the whole load order has to stay
-under 65,535. Past the cap, sprites share frame slots and draw the wrong picture. On 2026-11-12 the owner's full order
-read 71,572; RSQ Laser Sight's PC VR halo (7,344 frames) was removed for it, and the order read 64,228. Anything baked
-from here is counted first. It is the likely cause of the rogue voxels and the Imp that vanishes before it throws,
-seen in the owner's headset on 11-12.
+**The engine's sprite-frame cap.** QuestZDoom 17.3 holds at most 65,535 sprite frames across the whole load order. Past
+that, sprites draw the wrong picture: a stray voxel, or an Imp that vanishes before it throws. If you see that, take out
+a pk3 with a lot of sprites.
 
 <p align="center"><img src="design/readme_art/mods/front_divider.png" alt=""></p>
 
@@ -636,7 +641,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_GunBonsaiVR.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3) | Gun Bonsai for two hands: each hand's weapon earns its own XP, with its own gauge and screens. |
 | [RSQ_Monsters.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Monsters.pk3) | The owner's RS Monsters, Quest edition: one thirteen-color ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new color before it changes. |
 | [RSQ_Graveyard.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3) | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
-| [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors (formerly RSQ_Gore.pk3: remove that one). On by default; load it after Brutal Doom 22 and XMVE. |
+| [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors. On by default; load it after Brutal Doom 22 and XMVE. |
 | [RSQ_PlayLog.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3) | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
 | [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns. |
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
