@@ -58,8 +58,6 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - Gun Bonsai VR: no crash when a weapon is taken out of your hand.
 - RSQ Score: the Revival Fire is bigger and chunkier: more and larger flames, five shapes (spiral, star, vortex,
   crossfire, pulse), square embers thrown up from your feet, and a finale of two rings of tall flames.
-- The monster tier packs: the tier shader reads each monster's look correctly when the picture's pixels are not
-  square (a headset eye, the desktop mirror): no strips of the hit flash's white and cyan across a monster.
 - RSQ Melee: the boxing gloves are gone; the Guard works with bare fists.
 - RSQ Grenade: thrown twice as hard; a lit grenade no longer spits sparks in your face.
 - RSQ Tactical Rig and Flash and Flare: bigger grab zones for the grenade spot, the flare and the flashlight.
