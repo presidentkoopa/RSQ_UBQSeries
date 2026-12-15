@@ -978,7 +978,22 @@ class RSQGD_Handler : EventHandler
 			WriteNow();
 			return;
 		}
-		if (e.Name ~== "rsqgd_randomize") { RandomizeLook(); return; }
+		// THE BUTTON ALTERNATES (owner 2026-12-15 17:19: "can the GITD button alternate between what it is now, and
+		// selecting a profile? i'm doing random too much and missing our profiles"): on a named profile it makes a random
+		// look, as before (that leaves the profile on Custom); on Custom it picks one of the named profiles at random. So
+		// every other press is one of the profiles.
+		if (e.Name ~== "rsqgd_randomize")
+		{
+			int cp = I("rsqgd_profile", 2);
+			if (cp >= RSQGD_Profiles.FIRST_NAMED) { RandomizeLook(); if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: a random look"); return; }
+			int nn = RSQGD_Profiles.Count() - RSQGD_Profiles.FIRST_NAMED;
+			int np = RSQGD_Profiles.FIRST_NAMED + random[RSQGDSeed](0, max(0, nn - 1));
+			let pc = CVar.FindCVar("rsqgd_profile");
+			if (pc) pc.SetInt(np);
+			shuffleAt = Level.maptime + 2;   // the profile's own colours, once the setting has landed (as Shuffle Profile)
+			if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: profile %s", RSQGD_Profiles.NameOf(np));
+			return;
+		}
 		// RANDOMIZE COLOURS KEY (owner 2026-11-09 08:44: "GITD needs a keybind to randomize current colors, but stands down
 		// in favor of this sequence and maybe others"): new colours now (the same re-roll a death or level-up makes, the
 		// profile kept), unless a sequence owns the glow: a miniboss's tint (RSQ Miniboss), DOWN's red map (RSQ SlowMo), or
