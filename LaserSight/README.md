@@ -12,6 +12,9 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Do this | What happens | Needs |
 |---|---|---|
 | Hold a measured gun in either hand and point it | A tapered beam from that gun's muzzle along its barrel: brightest at the muzzle, fading evenly to nothing over 5 m and stopping at what it hits. No dot, unless it lands on a live monster that is not friendly (see below). Main hand red, off hand green | Laser Sight, Main Hand, Off Hand, Show Beam, Show Dot, Dot Only on Enemies: On (default); Color Mode: Per Hand (default); Beam Fade Length (default 5) |
+| Hold a measured gun in the main hand | Bright packets run down its beam from the muzzle to what it hits, a few at a time | Visual Flair on Beam: On (default) |
+| Hold a measured gun in the main hand with a quarter of its magazine or less left, or none | Its beam glitches in reds: pieces drop out and tear sideways, flickering red and white every 2 tics. The magazine is the one RSQ Gun Cards counts, and with Gun Cards loaded its Low Ammo Share is the line | Visual Flair on Beam: On (default) |
+| Hold a measured gun in the main hand with Gun Bonsai VR's fire, lightning, acid or poison on it | Fire: flame crawls along the beam. Lightning: the beam arcs and jumps. Acid: lime drips fall off it. Poison: violet drips. With more than one, they take turns every 2 seconds. Low ammo's glitch comes first | Visual Flair on Beam: On (default); RSQ Gun Bonsai VR |
 | Hold any other gun (plain Doom's own, or a pack's this mod has no measurement for) | No beam. Only the dot, traced from the controller along where the hand points, and only on a live monster that is not friendly | Show Dot, Dot Only on Enemies: On (default) |
 | Hold a melee weapon or a thing that is not a gun: a saber, the whip, a glove, the ShieldSaw, the Force hand, the hand grenade, a weapon set's bare hand | No beam and no dot on that hand. The test: the weapon is flagged MELEEWEAPON, or it is flagged CHEATNOTWEAPON and is not a measured gun | Show on Melee: Off (default) |
 | Hold nothing in a hand | Nothing is drawn on that hand, whatever the settings | |
@@ -50,6 +53,7 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Point a gun at the floor | The laser stays on at any angle | Aim Down Off: 0 (default 55) |
 | Point the dot at something | No bloom and no light (Off), a real light of its color as well as the bloom (Both), or the light only (Light) | Dot Glow: Off, Both or Light (default Bloom) |
 | Move a hand | The dot is drawn that many tics ahead of where the hand's movement carries it | Dot Lead above 0 (default 0) |
+| Hold a measured gun in the main hand | The plain beam: no pulses, no glitch, no element | Visual Flair on Beam: Off (default On) |
 | Hold a gun | No beam; the dot only | Show Beam: Off (default On) |
 | Hold a gun | No dot; the beam only | Show Dot: Off (default On) |
 | Hold a gun in the main hand, or in the off hand | Nothing on that hand | Main Hand: Off, or Off Hand: Off (default On) |
@@ -72,6 +76,7 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Off Hand | On | Laser on your off hand's gun. |
 | **Look** | | |
 | Show Beam | On | The beam from the muzzle. |
+| Visual Flair on Beam | On | Visual flair on the beam. Pulses, low ammo glitch, element looks. |
 | Show Dot | On | The dot where the laser lands. |
 | Dot Size | 0.25 (0.25 to 4) | How big the dot is. |
 | Laser Color | d6 42 a8 | The laser's color. |
@@ -161,9 +166,9 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | RSQ Wheel | The Wheel asks `"laser.beam"` and `"laser.line"` (the Wheel's own code): a hand whose beam this mod drew points at the cards along that beam and the Wheel draws no beam of its own there. A hand with no beam from this mod (any melee weapon, an empty hand, a gun that is not measured and has no learned arc) answers 0 |
 | RSQ Distance Grab | It asks `"laser.beam"` and, with its own setting on (`rsqdg_ls_yield`, default Off), hides its grab beam on a hand this mod's beam is on (Distance Grab's own code) |
 | RSQ VisualRewards | It asks `"muzzle.at"` of any service named ...MuzzleService (its own code) |
-| RSQ Gun Cards | Its watch check (`RSQGC_GCopyService` `"inspect"`) turns the lasers off, as the row above |
+| RSQ Gun Cards | Its watch check (`RSQGC_GCopyService` `"inspect"`) turns the lasers off, as the row above. Its Low Ammo Share (`rsqgc_lowammo_frac`) is where Visual Flair on Beam's low ammo glitch starts; without Gun Cards, a quarter of the magazine |
 | RSQ Score | Headshot Reaction asks Score first what a head is (`RS_ScoreService` `"head.at"`), so the color follows what Score pays. Score's own head sensor (`RS_ScoreHeadSensor`) counts as its monster's head |
-| RSQ Gun Bonsai VR | Nothing: this mod no longer asks it anything (since 2026-11-25 it unlocks nothing); Target Lock, Color on Target and Headshot Reaction are decided by their rows |
+| RSQ Gun Bonsai VR | Visual Flair on Beam asks `RSQGB_Service` `"upgrades"` (intArg the hand, objectArg the pawn) once a second, as RSQ FX Lab: Guns does, for the main hand's gun's fire, lightning, acid and poison. It unlocks nothing (since 2026-11-25): Target Lock, Color on Target and Headshot Reaction are decided by their rows |
 | BD22 VR Reloaded 2.0 and later | While its muzzle handler (`RSQ_Muzzle`) runs, the dot is traced from that pack's own muzzle for the gun, 3.85 degrees left and 3.36 degrees up of the controller: the line its shots fly (Follow BD Shots, default On). Its off hand copies (RSQ_Off_ classes) are measured guns, so they have a beam |
 | BD22 VR Reloaded after 3.0.5.4 (its scope) | While its sniper rifle's or railgun's scope shows the view down the bore (asked by name: `RSQ_ScopeService` "scope.up" / "scope.fov"), the dot that hand draws is a small point 1/24 of the scope's field across, with no glow and no light, so the target shows through the glass (Laser in Scope, default Small Point; Hidden or As Usual). The beam is not seen in the scope either way |
 | Brutal Doom and XMVE monsters | Headshot Reaction uses Brutal Doom's own head rules: its head boxes (`HeadHitbox`, `HeadshotTargetBase`) and the head heights of its bloods |
@@ -184,6 +189,7 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 - The arc is followed for at most 140 tics (4 seconds) of flight and stops at the first wall, floor or body.
 - The beam's width has no setting. Its length is the longest of 72 fixed lengths, 10 cm to 6 m, that does not pass what it hits.
 - The beam is drawn on the gun every frame; the dot is a thing in the world moved once a tic.
+- Visual Flair on Beam is on the main hand's beam only. The off hand's beam is drawn plain: the engine puts a layer on the off controller only when the off hand's gun calls it, and then its model must be named for that gun's class, which only the pack that makes the gun can carry.
 - The range digits show one hand at a time. Under At Dot, with the dot hidden, they are drawn beside the gun.
 - While Laser Sight is On, QuestZDoom's own laser is held off even when Main Hand and Off Hand, or Show Beam and Show Dot, are all Off here.
 - Everything is drawn for the player at this machine only.

@@ -25,6 +25,7 @@ nosave bool  rsqls_ir           = false;  // only visible through light amplific
 nosave bool  rsqls_beam         = true;
 nosave float rsqls_beam_a       = 1;    // brightness at the muzzle
 nosave float rsqls_beam_len     = 5;    // metres it takes to fade to nothing (0.5 .. 6)
+nosave bool  rsqls_beam_flair   = true;  // Visual Flair on Beam (owner 2026-12-15 13:58): pulses, the low ammo glitch, Gun Bonsai VR's element looks (beam.zs LookFor); off: the plain beam
 nosave float rsqls_beam_daylight= 0.7;   // beam brightness in FULL light, as a share of
                                         // the dark: real beams show in the dark
 nosave float rsqls_lead         = 1;    // tics the SPOT is drawn ahead of the hand (it is a 35 Hz

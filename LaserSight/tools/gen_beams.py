@@ -9,11 +9,16 @@ Ready frame, and is it a melee weapon" (lines `PR <Class> <SPRITELUMP> <frame> <
 dump RSQ_TacticalRig's measure_pickups.py --held reads). Nothing here is typed in by hand: every
 number comes from a mesh or a MODELDEF block in those files.
 
+    python3 tools/gen_beams.py --rods
+        the md3 rods only, from the shipped tables (no pk3s needed): THE MD3 ROD, below
+
 WHAT IT WRITES
-  VOXELDEF.txt                     one entry per (gun placement, beam length): the beam rod
+  VOXELDEF.txt                     one entry per (gun placement, beam length): the OFF hand's beam rod
   models/rsqls/beam/pNNkMM.kvx     the rod itself (see below), pivot = that gun's muzzle
   zscript/rsqls/muzzles.zs         class -> placement, ready-pose frames, muzzle and barrel
   docs/MUZZLES.txt                 the per-gun table, for people
+  then, as --rods (2026-12-15): models/rsqls/rod/pNNN.md3 (the MAIN hand's rod, one per placement, a frame per length),
+  MODELDEF.rods, the strip and the clear skin (models/rsqls/rod/*.lmp), TEXTURES.rsqls and GLDEFS.rsqls (the looks)
 
 THE BEAM IS A HUD MODEL CALLED BY THE GUN. A psprite layer whose caller is the gun is drawn by
 the renderer on that gun's controller every rendered frame (models.cpp RenderHUDModel: hand =
@@ -21,7 +26,9 @@ caller == OffhandWeapon), with the gun's own layer offset turn (hw_weapon.cpp, P
 Its model is found by (caller class, sprite, frame) -- or, for any caller at all, by a VOXEL
 assigned to the sprite frame (models.cpp FindModelFrameRaw: the voxel branch looks at the sprite
 only). A MODELDEF block for a gun class would be a fatal "Unknown actor type" with that gun's
-mod absent, so the beam is a voxel: it loads over vanilla, Brutal Doom and BD22Q alike.
+mod absent, so the beam is a voxel: it loads over vanilla, Brutal Doom and BD22Q alike. (2026-12-15: the MAIN hand's
+layer is now called by our own item, so its rod is an md3 keyed to that item, THE MD3 ROD below; the off hand's still
+must be called by its gun, so it keeps these voxels.)
 
 THE ENGINE'S CHAIN, models.cpp RenderHUDModel, in the controller's HUD frame (centimetres,
 x / y up / z back; the hand transform, then scale 0.01 and translate (0, 5, 30)):
@@ -425,7 +432,232 @@ def b36(i):
     s = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
     return s[i // 36] + s[i % 36]
 
+# ---- THE MD3 ROD (owner 2026-12-15 13:58: "for laser sight i like the pulses and low ammo, the elements are nice too") ----
+# The main hand's beam is ONE md3 per placement (models/rsqls/rod/pNNN.md3) whose 72 frames are the 72 lengths, where it
+# was 72 KVX rods per placement. Written from the SHIPPED tables (muzzles.zs, sets.zs, rsqbw.zs PLACE), so every
+# placement keeps its muzzle and angles exactly: `python3 tools/gen_beams.py --rods`. The measuring run (main, below),
+# gen_sets.py and gen_rsqbw.py rewrite those tables; run --rods after any of them.
+#
+# WHO DRAWS IT. A MODELDEF block is found by the CALLER's class (models.cpp FindModelFrameRaw), and a block for a class
+# that is not loaded is a fatal "Unknown actor type" (models.cpp ParseModelDefLump), so the blocks cannot be keyed to the
+# guns. The main hand's layer stays called by OUR item, RSQLS_BeamLayer, for every gun (one block per placement, keyed
+# to it, as Gun Cards' RSQGC_CardItem owns its main-hand card): the engine puts a layer whose caller is not the off-hand
+# weapon on the MAIN controller (models.cpp RenderHUDModel: hand = caller == OffhandWeapon), and beam.zs copies the gun
+# layer's offset onto the layer itself (PSPF_ADDWEAPON would add the OFF hand's: hw_weapon.cpp GetWeaponPosition3D).
+# THE OFF HAND CANNOT BE DRAWN THIS WAY: its layer must be called by the off-hand gun itself or the engine puts it on
+# the main controller, and then its block must be keyed to that gun's class, which only the pack that defines the gun can
+# carry (Brutal Doom's and BD22 VR Reloaded's guns are DECORATE; a stand-in class of ours with the same name would rename
+# theirs whenever this pack loads first: thingdef_parse.cpp CreateNewActor). So the off hand keeps its voxel rods
+# (VOXELDEF.txt, .sets, .rsqbw: a voxel is found by sprite frame for any caller) until each gun pack carries the blocks.
+# The same sprite frames serve both: the md3 block wins for our item (MODELDEF is looked up before the voxel), the
+# voxel for a gun.
+#
+# ONE LAYER OF LIGHT. A HUD model is culled only when the PLAYER's render style is not normal or the block says
+# ForceCullBackfaces (hw_models.cpp BeginDrawHUDModel), so without it the additive box drew its far faces over its near
+# ones: half again as bright as the voxel rod (rig 2026-12-15). Every block forces it; the core's faces are wound for the
+# engine's front (clockwise seen from outside, as kvx2md3.py), the flair planes both ways.
+#
+# MODEL SPACE. The voxel rod and the md3 share it (models_voxel.cpp AddFace: (x - px, -(z - pz), -(y - py)); models_md3.cpp
+# BuildVertexBuffer: (x, z, y)), so an md3 vertex is (x - px, -(y - py), -(z - pz)) of the KVX's own voxel coordinates
+# (lab/voxmd3/tools/kvx2md3.py does the same). MD3 stores 1/64 units in shorts (+-512): the 6 m rod is 1500 voxels, so the
+# md3 is in eighths of a voxel and MODELDEF Scale is 8 x the voxel's 0.4 (3.2): the same rod in the same place. Offset =
+# the gun's turning point and AngleOffset = 90 + VOXELDEF's (voxeldef.cpp adds the 90 that MODELDEF does not).
+#
+# THE ROD'S TWO SURFACES. 0, the core: the voxel rod's box, 1 x 1 voxel, muzzle to length. 1, the flair: two planes along
+# the rod, upright (FLAIR_UP over it, FLAIR_DOWN under it) and flat (FLAIR_SIDE each side), each drawn from both sides,
+# where the looks draw what leaves the beam (torn pieces, flames, arcs, drips); a clear skin (none.lmp) when no look draws
+# there. UV: u runs muzzle to end, texel centre to texel centre of the strip (ROD_U0..ROD_U1); v is the row (0.5) on the
+# core and, on the flair, 0..0.5 down the upright plane (top first), 0.5..1 across the flat one. The shaders
+# (shaders/rsqls/*.fp) read these the same way.
+#
+# THE STRIP (models/rsqls/rod/strip.lmp): 256 x 1, a Doom patch, so its pixels are palette INDICES as they are (a PNG's
+# colours would be matched to the palette): texel j is index j + 1 for j < 254, the last two index 254. beam.zs builds the
+# translation per colour, brightness, fade length AND rod length: texel j is j / 253 of the rod from the muzzle.
+ROD_SCALE = 3.2              # MODELDEF Scale: voxel 0.4 cm x 8 (the md3 is in eighths of a voxel)
+ROD_UNIT = 0.125             # md3 units per voxel
+ROD_W = 256                  # the strip's width
+ROD_U0 = 0.5 / ROD_W         # u at the muzzle (texel 0's centre)
+ROD_U1 = 253.5 / ROD_W       # u at the rod's end (texel 253's centre)
+FLAIR_UP, FLAIR_DOWN, FLAIR_SIDE = 4.0, 14.0, 4.0   # voxels (beam widths): the flair planes' reach from the beam's middle
+ROD_PATH = 'models/rsqls/rod'
+
+def read_tables():
+    """The shipped placement tables, in beam.zs's global numbering: muzzles.zs's, then sets.zs's own (when it has any:
+    beam.zs NSets), then rsqbw.zs's. -> [(sprites, rows)] per table, rows = 10 numbers per placement."""
+    out = []
+    for fn, cls in (('muzzles.zs', 'RSQLS_Muzzles'), ('sets.zs', 'RSQLS_Sets'), ('rsqbw.zs', 'RSQLS_RSQBW')):
+        t = open(os.path.join(ROOT, 'zscript', 'rsqls', fn), encoding='latin-1').read()
+        t = t[t.index('class ' + cls):]
+        sp = re.search(r'SPRITES\[\]\s*=\s*\{([^}]*)\}', t).group(1)
+        sprites = re.findall(r'"([^"]+)"', sp)
+        pl = re.search(r'PLACE\[\]\s*=\s*\{([^}]*)\}', t).group(1)
+        nums = [float(x) for x in re.findall(r'-?\d+(?:\.\d+)?', strip_comments(pl))]
+        rows = [nums[i:i + 10] for i in range(0, len(nums) - 9, 10)]
+        if fn == 'sets.zs' and sprites and sprites[0] == 'TNT1': rows = []
+        out.append((sprites, rows))
+    return out
+
+def rod_pivot(q0, d):
+    """the KVX pivot the voxel rod of this placement carries (main(), below: one formula for both)"""
+    theta, phi = rod_angles(d)
+    t = mul(Ry(-theta, Rx(-phi, q0)), 1.0 / BEAM_S)
+    return (-t[0], t[2] + 0.5, t[1] + 0.5), theta, phi
+
+def _md3_vert(p, pivot):
+    x, y, z = p
+    return ((x - pivot[0]) * ROD_UNIT, -(y - pivot[1]) * ROD_UNIT, -(z - pivot[2]) * ROD_UNIT)
+
+def write_rod_md3(path, pivot):
+    """the rod of one placement: 72 frames (LENGTHS), surface 0 the core box, surface 1 the flair planes"""
+    K = len(LENGTHS)
+    # surface 0: box corners, index = (end, y, z); end 0 at the muzzle
+    core_c = [(e, yy, zz) for e in (0, 1) for yy in (0, 1) for zz in (0, 1)]
+    core_uv = [((ROD_U0, ROD_U1)[e], 0.5) for e, yy, zz in core_c]
+    faces = [  # 4 corner indices per face, and its outward direction in voxel space
+        ([0, 1, 3, 2], (-1, 0, 0)), ([4, 6, 7, 5], (1, 0, 0)),
+        ([0, 4, 5, 1], (0, -1, 0)), ([2, 3, 7, 6], (0, 1, 0)),
+        ([0, 2, 6, 4], (0, 0, -1)), ([1, 5, 7, 3], (0, 0, 1))]
+    def vox(c, n):
+        e, yy, zz = c
+        return (n if e else 0, yy, zz)
+    # the engine's front face is clockwise seen from outside (kvx2md3.py): order each face's triangles by that, in md3
+    # space, from the longest frame (a rod 1 voxel long winds the same)
+    piv = pivot
+    tris0 = []
+    for idx, (dx, dy, dz) in faces:
+        P = [np.array(_md3_vert(vox(core_c[i], 100), piv)) for i in idx]
+        nrm = np.array((dx * ROD_UNIT, -dy * ROD_UNIT, -dz * ROD_UNIT))
+        tri = [(idx[0], idx[1], idx[2]), (idx[0], idx[2], idx[3])]
+        if np.dot(np.cross(P[1] - P[0], P[2] - P[0]), nrm) > 0:
+            tri = [(a, c, b) for a, b, c in tri]
+        tris0 += tri
+    # surface 1: the upright plane (v 0 top .. 0.5 bottom), the flat plane (v 0.5 .. 1), both sides
+    fl_c = [(e, 0.5, 0.5 - FLAIR_UP) for e in (0, 1)] + [(e, 0.5, 0.5 + FLAIR_DOWN) for e in (0, 1)] + \
+           [(e, 0.5 - FLAIR_SIDE, 0.5) for e in (0, 1)] + [(e, 0.5 + FLAIR_SIDE, 0.5) for e in (0, 1)]
+    fl_uv = [((ROD_U0, ROD_U1)[e], v) for (e, _, _), v in zip(fl_c, (0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0))]
+    tris1 = []
+    for a, b, c, d2 in ((0, 1, 3, 2), (4, 5, 7, 6)):
+        tris1 += [(a, b, c), (a, c, d2), (a, c, b), (a, d2, c)]
+    def frame_verts(corners, n):
+        return [_md3_vert(vox(c, n), piv) for c in corners]
+    frames0, frames1 = [], []
+    for L in LENGTHS:
+        n = max(1, int(round(L / BEAM_S)))
+        frames0.append(frame_verts(core_c, n))
+        frames1.append(frame_verts(fl_c, n))
+    def surf(name, frames, uvs, tris):
+        nv, nt = len(uvs), len(tris)
+        o_tri = 108; o_sh = o_tri + nt * 12; o_st = o_sh + 68; o_xyz = o_st + nv * 8; o_end = o_xyz + K * nv * 8
+        s = b'IDP3' + name.encode().ljust(64, b'\0') + struct.pack('<10i', 0, K, 1, nv, nt, o_tri, o_sh, o_st, o_xyz, o_end)
+        s += b''.join(struct.pack('<3i', *t) for t in tris)
+        s += b'\0' * 64 + struct.pack('<i', 0)
+        s += b''.join(struct.pack('<2f', *uv) for uv in uvs)
+        for fv in frames:
+            for v in fv:
+                q = [int(round(c * 64)) for c in v]
+                if max(abs(c) for c in q) > 32767: raise ValueError('%s: rod too long for MD3 shorts' % path)
+                s += struct.pack('<4h', q[0], q[1], q[2], 64)      # normal: straight up (lat 0, lng 64); the rod is unlit
+        return s
+    s0 = surf('core', frames0, core_uv, tris0)
+    s1 = surf('flair', frames1, fl_uv, tris1)
+    frh = b''
+    for k in range(K):
+        pts = np.array(frames0[k] + frames1[k])
+        mn, mx = pts.min(0), pts.max(0)
+        rad = float(np.sqrt((np.maximum(np.abs(mn), np.abs(mx)) ** 2).sum()))
+        frh += struct.pack('<3f3f3ff', *mn, *mx, 0, 0, 0, rad) + ('k%02d' % k).encode().ljust(16, b'\0')
+    o_fr = 108; o_tags = o_fr + len(frh); o_surf = o_tags; o_end = o_surf + len(s0) + len(s1)
+    head = b'IDP3' + struct.pack('<i', 15) + b'rsqls_rod'.ljust(64, b'\0') + \
+        struct.pack('<9i', 0, K, 0, 2, 0, o_fr, o_tags, o_surf, o_end)
+    with open(path, 'wb') as f:
+        f.write(head + frh + s0 + s1)
+
+def doom_patch(cols, h):
+    """a Doom-format patch: cols = per column a list of palette indices (h long) or None for a clear column"""
+    w = len(cols)
+    body, offs = b'', []
+    base = 8 + 4 * w
+    for c in cols:
+        offs.append(base + len(body))
+        if c is not None:
+            body += bytes([0, h, 0]) + bytes(c) + bytes([0])
+        body += b'\xff'
+    return struct.pack('<4h', w, h, 0, 0) + struct.pack('<%dI' % w, *offs) + body
+
+# THE LOOKS: one texture name per look and surface, all on the strip (or the clear one), each with its shader (GLDEFS);
+# beam.zs swaps them onto the rod by name (A_ChangeModel, per surface). Plain: the as-shipped beam, no shader.
+# (name suffix, shader file or None) per look; the core's name ends C, the flair's F. LOOKS order = beam.zs LK_* order.
+LOOKS = [('0', None, None), ('P', 'pulse', None), ('G', 'glitch', 'glitch'), ('F', 'fire', 'fire'),
+         ('L', 'bolt', 'bolt'), ('A', None, 'drip'), ('X', None, 'drip')]
+DEFINES = {'A': {'RSLS_ACID': '1'}, 'X': {'RSLS_POISON': '1'}}
+
+def write_rods():
+    """the md3 rods, their MODELDEF, the strip, the looks' TEXTURES and GLDEFS, from the shipped tables"""
+    tables = read_tables()
+    K = len(LENGTHS)
+    rdir = os.path.join(ROOT, ROD_PATH)
+    os.makedirs(rdir, exist_ok=True)
+    for f in os.listdir(rdir):
+        if f.endswith('.md3'): os.remove(os.path.join(rdir, f))
+    open(os.path.join(rdir, 'strip.lmp'), 'wb').write(doom_patch([[min(j + 1, 254)] for j in range(ROD_W)], 1))
+    open(os.path.join(rdir, 'none.lmp'), 'wb').write(doom_patch([None], 1))
+    md = ['// GENERATED by tools/gen_beams.py --rods -- edit that, not this.',
+          '// The MAIN hand\'s beam: one md3 rod per gun placement, its 72 frames the 72 lengths (tools/gen_beams.py, THE MD3',
+          '// ROD). Keyed to RSQLS_BeamLayer, the item that calls the main hand\'s beam layer for every gun (beam.zs). The off',
+          '// hand\'s layer is called by its gun and finds the voxel rods on the same sprite frames (VOXELDEF.*).',
+          '// Surface 0 the core, surface 1 the flair planes; beam.zs swaps their skins for the looks (TEXTURES.rsqls).',
+          '// Lengths (cm): ' + ' '.join('%g' % L for L in LENGTHS), '']
+    gi = 0
+    for ti, (sprites, rows) in enumerate(tables):
+        for j, r in enumerate(rows):
+            off, q0, d = tuple(r[0:3]), tuple(r[3:6]), tuple(r[6:9])
+            pivot, theta, phi = rod_pivot(q0, d)
+            # the voxel rod's own pivot when it is there (its KVX header, 1/256 voxel): the md3 sits exactly where it did
+            kvx = os.path.join(ROOT, 'models', 'rsqls', 'beam', '%s%02dk00.kvx' % ('psb'[ti], j))
+            if os.path.exists(kvx):
+                pivot = tuple(v / 256.0 for v in struct.unpack_from('<3i', open(kvx, 'rb').read(), 16))
+            fn = 'p%03d.md3' % gi
+            write_rod_md3(os.path.join(rdir, fn), pivot)
+            md += ['// placement %d (%s %d): muzzle %.2f %.2f %.2f from Offset %.2f %.2f %.2f; yaw %.3f, pitch %.3f (beam layer y %.2f)'
+                   % (gi, ('muzzles', 'sets', 'rsqbw')[ti], j, q0[0], q0[1], q0[2], off[0], off[1], off[2], theta, phi, r[9]),
+                   'Model RSQLS_BeamLayer', '{',
+                   '\tPath "%s"' % ROD_PATH,
+                   '\tModel 0 "%s"' % fn,
+                   '\tSurfaceSkin 0 0 "strip.lmp"',
+                   '\tSurfaceSkin 0 1 "none.lmp"',
+                   '\tScale %.4f %.4f %.4f' % (ROD_SCALE, ROD_SCALE, ROD_SCALE),
+                   '\tOffset %.4f %.4f %.4f' % (off[0], off[2], off[1]),
+                   '\tAngleOffset %.4f' % (90.0 - theta),
+                   '\tForceCullBackfaces']
+            for k in range(K):
+                g = j * K + k
+                md.append('\tFrameIndex %s %s 0 %d' % (sprites[g // 26], chr(65 + g % 26), k))
+            md += ['}', '']
+            gi += 1
+    open(os.path.join(ROOT, 'MODELDEF.rods'), 'w').write('\n'.join(md))
+    tx = ['// GENERATED by tools/gen_beams.py --rods: the beam looks (Visual Flair on Beam), a name per look and surface,',
+          '// each the one strip (or the clear one), so each can carry its own shader (GLDEFS.rsqls). beam.zs RSQLS_Beams.LOOK.', '']
+    gl = ['// GENERATED by tools/gen_beams.py --rods: the beam looks\' shaders (shaders/rsqls). A shader binds to a texture, so',
+          '// each look has its own names (TEXTURES.rsqls); blocks with the same file and defines share one program.', '']
+    for suf, sc, sf in LOOKS:
+        for surf, shader in (('C', sc), ('F', sf)):
+            name = 'RSLB%s%s' % (suf, surf)
+            src = 'strip.lmp' if (surf == 'C' or shader) else 'none.lmp'
+            w = ROD_W if src == 'strip.lmp' else 1
+            tx.append('Texture "%s", %d, 1 { Patch "%s/%s", 0, 0 }' % (name, w, ROD_PATH, src))
+            if shader:
+                gl += ['HardwareShader texture "%s"' % name, '{', '\tShader "shaders/rsqls/%s.fp"' % shader, '\tSpeed 1.0']
+                defs = dict(DEFINES.get(suf, {}))
+                if surf == 'F': defs['RSLS_FLAIR'] = '1'
+                for dk, dv in sorted(defs.items()): gl.append('\tDefine "%s" = "%s"' % (dk, dv))
+                gl += ['}', '']
+    open(os.path.join(ROOT, 'TEXTURES.rsqls'), 'w').write('\n'.join(tx) + '\n')
+    open(os.path.join(ROOT, 'GLDEFS.rsqls'), 'w').write('\n'.join(gl))
+    print('wrote %d md3 rods (%s), MODELDEF.rods, TEXTURES.rsqls, GLDEFS.rsqls' % (gi, ROD_PATH))
+
 def main():
+    if '--rods' in sys.argv:
+        write_rods(); return
     ap = argparse.ArgumentParser()
     ap.add_argument('--ready', required=True)
     ap.add_argument('--dry', action='store_true', help='measure and print only')
@@ -593,9 +825,7 @@ def main():
           '// Lengths (cm): ' + ' '.join('%g' % L for L in LENGTHS), '']
     sprites = []
     for pi, (key, off, q0, d) in enumerate(placements):
-        theta, phi = rod_angles(d)
-        t = mul(Ry(-theta, Rx(-phi, q0)), 1.0 / BEAM_S)
-        pivot = (-t[0], t[2] + 0.5, t[1] + 0.5)     # (px, py, pz): see the module notes
+        pivot, theta, phi = rod_pivot(q0, d)        # (px, py, pz): see the module notes
         vd.append('// placement %d: muzzle %.2f %.2f %.2f cm (x y z, HUD frame) from Offset %.2f %.2f %.2f; yaw %.3f, pitch %.3f (layer y %.2f)'
                   % (pi, q0[0], q0[1], q0[2], off[0], off[1], off[2], theta, phi, -4 * phi))
         for k, L in enumerate(LENGTHS):
@@ -641,10 +871,11 @@ def main():
           '// THE BEAM LAYER\'S STATES, on an item the player carries. The layer is MADE with this item as',
           '// its caller, so the first state\'s action passes the VM\'s invoker check (an action of class X',
           '// refuses an invoker that is not an X) and sets the layer additive -- A_Overlay* only work from',
-          '// a psprite action. beam.zs then hands the layer to the GUN (PSprite.Caller), which the',
-          '// renderer reads for the controller and the turn; the -1 state never runs an action again.',
+          '// a psprite action. beam.zs then hands the OFF hand\'s layer to its GUN (PSprite.Caller), which the renderer reads',
+          '// for the controller and the turn; the main hand\'s stays the item\'s (its md3 rod is keyed to this class:',
+          '// MODELDEF.rods). The -1 state never runs an action again.',
           '// Its sprite and frame are written per tic to pick the rod. The Rods states exist so every',
-          '// rod sprite name exists (VOXELDEF only takes a sprite some state names).',
+          '// rod sprite name exists (VOXELDEF and MODELDEF.rods\' FrameIndex take only a sprite some state names).',
           'class RSQLS_BeamLayer : Inventory', '{',
           '\tDefault { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE +INVENTORY.QUIET }',
           '\t// an ACTION function (self: the player, invoker: this item), called with no arguments so',
@@ -674,6 +905,7 @@ def main():
         t.append('  %-26s %s' % (cls, why))
     open(os.path.join(ROOT, 'docs', 'MUZZLES.txt'), 'w').write('\n'.join(t) + '\n')
     print('wrote %d rods, VOXELDEF.txt, muzzles.zs, docs/MUZZLES.txt' % (len(placements) * K))
+    write_rods()
 
 if __name__ == '__main__':
     main()

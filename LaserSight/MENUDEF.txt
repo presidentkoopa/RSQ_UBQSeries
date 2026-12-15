@@ -23,6 +23,7 @@ AddOptionMenu "OptionsMenu"
 AddOptionMenu "RSQ_RSOptions"
 {
 	Submenu "RSQ Laser Sight", "RSQLS_Options"
+	RSQLSResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
 // ----------------------------------------------------------------------------------------------------
 
@@ -74,6 +75,9 @@ OptionMenu "RSQLS_Options"
 	StaticText "Look", 1
 	// tip: The beam from the muzzle.
 	Option "Show Beam", "rsqls_beam", "OnOff"
+	// owner 2026-12-15 13:58: "same deal in options 'Visual Flair on Beam: On / Off' and a tooltip explaining"
+	// tip: Visual flair on the beam. Pulses, low ammo glitch, element looks.
+	Option "Visual Flair on Beam", "rsqls_beam_flair", "OnOff", "rsqls_beam"
 	// tip: The dot where the laser lands.
 	Option "Show Dot", "rsqls_pointer", "OnOff"
 	// tip: How big the dot is.

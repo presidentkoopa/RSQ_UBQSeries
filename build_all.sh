@@ -49,8 +49,8 @@ echo "built pk3/RSQ_Saber.pk3"
 # LaserSight: its explicit include list (its build.sh); tools/ and docs/ stay out.
 cd "$HUB/LaserSight"
 rm -f "$OUT/RSQ_LaserSight.pk3"
-zip -q -r -X "$OUT/RSQ_LaserSight.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt MODELDEF.txt CREDITS.txt README.md \
-	VOXELDEF.txt VOXELDEF.halo VOXELDEF.sets ANIMDEFS.txt zscript sprites graphics models/rsqls
+zip -q -r -X "$OUT/RSQ_LaserSight.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt MODELDEF.txt CREDITS.txt README.md language.rstips \
+	VOXELDEF.txt VOXELDEF.halo VOXELDEF.sets MODELDEF.rods TEXTURES.rsqls GLDEFS.rsqls ANIMDEFS.txt zscript sprites graphics models/rsqls shaders
 echo "built pk3/RSQ_LaserSight.pk3"
 
 # Grapple: its explicit include list (jp_original/ is source material and does not ship).

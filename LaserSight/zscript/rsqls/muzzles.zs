@@ -382,10 +382,11 @@ class RSQLS_Muzzles abstract
 // THE BEAM LAYER'S STATES, on an item the player carries. The layer is MADE with this item as
 // its caller, so the first state's action passes the VM's invoker check (an action of class X
 // refuses an invoker that is not an X) and sets the layer additive -- A_Overlay* only work from
-// a psprite action. beam.zs then hands the layer to the GUN (PSprite.Caller), which the
-// renderer reads for the controller and the turn; the -1 state never runs an action again.
+// a psprite action. beam.zs then hands the OFF hand's layer to its GUN (PSprite.Caller), which the renderer reads
+// for the controller and the turn; the main hand's stays the item's (its md3 rod is keyed to this class:
+// MODELDEF.rods). The -1 state never runs an action again.
 // Its sprite and frame are written per tic to pick the rod. The Rods states exist so every
-// rod sprite name exists (VOXELDEF only takes a sprite some state names).
+// rod sprite name exists (VOXELDEF and MODELDEF.rods' FrameIndex take only a sprite some state names).
 class RSQLS_BeamLayer : Inventory
 {
 	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE +INVENTORY.QUIET }

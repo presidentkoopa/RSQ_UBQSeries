@@ -17,8 +17,10 @@ $out  = Join-Path $root 'RSQ_LaserSight.pk3'
 # docs/ and tools/ stay out: docs is prose, and the generators in tools/ WRITE lumps, they are not lumps.
 # models/rsqls (the arc segment and its skins) and graphics/rsqls (the range readout's glyphs) are packed.
 $required = @('zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt')
-$optional = @('TRNSLATE.txt', 'KEYCONF.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'VOXELDEF.txt', 'SNDINFO.txt', 'MASSDEF.txt', 'VOXELDEF.halo', 'VOXELDEF.sets', 'VOXELDEF.rsqbw')
-$dirs     = @('zscript', 'graphics', 'sprites', 'sounds', 'models/rsqls')
+$optional = @('TRNSLATE.txt', 'KEYCONF.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'VOXELDEF.txt', 'SNDINFO.txt', 'MASSDEF.txt', 'VOXELDEF.halo', 'VOXELDEF.sets',
+              'MODELDEF.rods', 'TEXTURES.rsqls', 'GLDEFS.rsqls', 'language.rstips', 'CREDITS.txt')
+# MODELDEF.rods, TEXTURES.rsqls, GLDEFS.rsqls, shaders/rsqls: the main hand's md3 beam and its looks (tools/gen_beams.py --rods)
+$dirs     = @('zscript', 'graphics', 'sprites', 'sounds', 'models/rsqls', 'shaders')
 
 $files = @()
 foreach ($f in $required) {

@@ -927,8 +927,10 @@ class RSQLS_Sight : EventHandler
 				double litFade = RSQLS_Hand.Num("rsqls_beam_daylight", p, 0.35);
 				double a = RSQLS_Hand.Num("rsqls_beam_a", p, 0.8) * (1.0 - (1.0 - litFade) * lit);
 				if (hostile && Lock(p)) a *= 1.35;
-				// the plain beam (Laser: PC VR's halo look went 2026-11-12, its code 2026-12-07)
-				bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm));
+				// the plain beam (Laser: PC VR's halo look went 2026-11-12, its code 2026-12-07); the main hand's md3 rod
+				// takes a table per length and wears a look (Visual Flair on Beam, owner 2026-12-15: beam.zs LookFor)
+				if (h == 0) bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm, k), bt.LookFor(p, h, w));
+				else bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm));
 				if (RSQLS_Hand.Flag("rsqls_beam_sparkle", p, false))
 					Sparkle(h, beamAt, beamDir, (hitCm >= 0 ? min(hitCm, fadeCm) : fadeCm) * RSQLS_Hand.Upm() / 100.0, beamRgb, a);
 				beamOn = true;
