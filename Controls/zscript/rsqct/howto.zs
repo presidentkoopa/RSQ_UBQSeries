@@ -1352,6 +1352,8 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 		return self;
 	}
 
+	OptionMenuItem lastRow;   // the row the cursor was on in Radiant Silvergun Options, and the scroll
+	int lastScroll;
 	override void Ticker()
 	{
 		let m = OptionMenu(Menu.GetCurrentMenu());
@@ -1381,7 +1383,16 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 			// GO TO TRAINING ROOM FIRST (2026-12-14b, the owner's note 15: "a row like 'Go to Training Room'", made
 			// prominent): the Tutorial row, then this one, then Controls
 			int want = tu >= 0 ? 1 : 0;
-			if (at == want && sc == want + 1 && (tu < 0 || tu == 0)) return;
+			// THE ROW YOU WERE ON (owner 2026-12-15 18:38: "every time i go into the options menu it puts me at the top of our
+			// options menu when zdoom remembers everything else ... muscle memory is sending me to the tutorial over and over").
+			// Each time the menu opens, rsmenu's Arrange sorts these three rows to the bottom and the code below moves them
+			// back to the top, and both set the cursor to the first row. So the row under the cursor is kept here, every
+			// tic the menu stands in order, and put back after the move.
+			if (at == want && sc == want + 1 && (tu < 0 || tu == 0))
+			{
+				if (d.mSelectedItem >= 0 && d.mSelectedItem < d.mItems.Size()) { lastRow = d.mItems[d.mSelectedItem]; lastScroll = d.mScrollPos; }
+				return;
+			}
 			OptionMenuItem std, tut;
 			if (sc >= 0) std = d.mItems[sc];
 			else std = new("OptionMenuItemRSQCTStdControls").Init(OptionMenuItemRSQCTStdControls.LABEL);
@@ -1398,6 +1409,8 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 			if (d.mItems.Size() > nx && !IsBlank(d.mItems[nx])) d.mItems.Insert(nx, new("OptionMenuItemStaticText").Init(" "));
 			d.mSelectedItem = 0;
 			d.mScrollPos = 0;
+			for (int i = 0; lastRow && i < d.mItems.Size(); i++)
+				if (d.mItems[i] == lastRow && lastRow.Selectable()) { d.mSelectedItem = i; d.mScrollPos = max(0, lastScroll); break; }
 		}
 		else if (MenuDescriptor.GetDescriptor('RSQ_RSOptions'))
 		{

@@ -10,7 +10,7 @@ nosave int    rsqthp_scheme   = 0;      // 0 Classic (coldcite's A), 1 Red (cold
 nosave float  rsqthp_scale    = 0.3;    // bar size (coldcite's Scale)
 nosave float  rsqthp_far      = 2.0;    // size multiplier reached at range: 1 = off; grows from 256 to 1024 units
 nosave float  rsqthp_offset   = 0.1;    // height above the sprite, as a fraction of its height (coldcite's)
-nosave bool   rsqthp_bright   = false;  // ignore sector light (High Contrast always does)
+nosave bool   rsqthp_bright   = true;   // ignore sector light (High Contrast always does; a dark room always does: bar.zs). On by default since 2026-12-15
 nosave bool   rsqthp_stealth  = true;   // follow the monster's translucency (coldcite's Allow Stealth)
 nosave bool   rsqthp_overheal = true;   // strip above the bar for health over spawn health
 nosave bool   rsqthp_markers  = true;   // hooked / stunned / locked / gripped icons from the series' mods, and the frozen /

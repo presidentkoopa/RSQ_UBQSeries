@@ -304,7 +304,10 @@ class RSQTHP_Bar : Actor
 		}
 		if (lenK <= 0) lenK = LenOf(who.SpawnHealth());
 		Scale = (s * lenK, s);
-		bBright = h.bright || h.set == 4;
+		// IN THE DARK (owner 2026-12-15 18:39: "i cannot see healthbars in darkdoom lite classic or dark"): the bar is a
+		// sprite in the world, so a darkened room darkened it too. Under light 160 it is drawn full bright whatever Full
+		// Bright says (DarkDoom Lite takes 96 off every room, Classic 128, Black all of it)
+		bBright = h.bright || h.set == 4 || (who && who.CurSector && who.CurSector.lightlevel < 160);
 
 		// your own bar in first person, Aimed Only, Nearest 24, Distance Limit (HideNow, shared with LiteTic)
 		bool hide = HideNow(cam, camD);

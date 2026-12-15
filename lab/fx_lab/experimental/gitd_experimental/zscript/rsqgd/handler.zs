@@ -222,6 +222,10 @@ class RSQGD_Handler : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (preview) { Level.setFrozen(previewWasFrozen != 0); preview = false; }
+		// THE NEW DEFAULT, ONCE (owner 2026-12-15 18:38: "darkdoom default change to darkdoom lite"): an install that still
+		// holds the old default, Compress, moves to DarkDoom Lite one time; any other choice is the player's and stays
+		let lo = CVar.FindCVar("rsqgd_ddz_lite_once"), lm = CVar.FindCVar("ddz_mode");
+		if (lo && lm && !lo.GetBool()) { if (lm.GetInt() == 2) lm.SetInt(10); lo.SetBool(true); }
 		if (e.IsSaveGame) return;
 		int n = Level.Sectors.Size();
 		origCol0.Clear(); origCol1.Clear(); origH0.Clear(); origH1.Clear(); liq0.Clear(); liq1.Clear(); group.Clear();

@@ -66,6 +66,11 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   shape is now read from the projection, the same for every pixel. Checked by simulation (`Monsters/tools/tierlooks/sim`)
   and on the rig; not yet seen in a headset.
 - RSQ Melee: the boxing gloves are gone; the Guard works with bare fists.
+- Radiant Silvergun Options opens on the row you were last on, not on Go to Tutorial every time.
+- RSQ Glow In The Dark: Darkness Mode's default is DarkDoom Lite (an install still on the old default, Compress, moves
+  to it once).
+- RSQ Visual Rewards: monster health bars are drawn full bright in a dark room, so they show under DarkDoom Lite,
+  Classic and Black; Full Bright is on by default.
 - RSQ Grenade: thrown twice as hard; a lit grenade no longer spits sparks in your face.
 - RSQ Tactical Rig and Flash and Flare: bigger grab zones for the grenade spot, the flare and the flashlight.
 - RSQ Visual Rewards: the Boss fight's music and the DOWN's music are heard. They were played as a sound over the

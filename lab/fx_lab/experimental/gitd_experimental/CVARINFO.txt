@@ -74,6 +74,7 @@ nosave int rsqgd_item_lights = 0;        // small lights on the most important i
 nosave int rsqgd_light_style = 1;        // our lights: 0 Normal, 1 Subdued (double radius, half brightness)
 
 // ---- housekeeping ----
+nosave bool rsqgd_ddz_lite_once = false; // the 2026-12-15 default change has been applied to this install (handler.zs WorldLoaded)
 nosave int rsqgd_ddz_mode_saved = -9999; // DarkDoomZ's own mode while another mod's drop darkness held it at Black (put back after)
 nosave int rsqgd_ddz_saved = -9999;      // DarkDoomZ's post-gain while a big moment darkened the map (put back after)
 user int rsqgd_debug = 0;                // 1: a line per map; 2: + a line per second (ms per tic, writes, lights)
