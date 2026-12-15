@@ -59,7 +59,7 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 
 <a name="in-short"></a><img src="design/readme_art/h_in_short.gif" alt="In short" height="44">
 
-An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind. For a less brutal game there are three more weapon sets: [LED GNRC Weapon Set VR Reloaded 1.0](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3), [Weapons of Saturn VR Reloaded 1.3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/WoS_Reloaded_1.3.pk3) and [Vanilla+ 0.8](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/VanillaPlus_0.8.pk3).
+Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind. For a less brutal game there are three more weapon sets: [LED GNRC Weapon Set VR Reloaded 1.0](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3), [Weapons of Saturn VR Reloaded 1.3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/WoS_Reloaded_1.3.pk3) and [Vanilla+ 0.8](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/VanillaPlus_0.8.pk3).
 
 All of Brutal Doom's monsters, and the community's XMVE add-on, are colored and tiered, so they can be a bigger or smaller challenge depending on how you play.
 
