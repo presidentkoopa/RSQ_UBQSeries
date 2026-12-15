@@ -151,7 +151,19 @@ class RSQMB_Handler : EventHandler
 	}
 
 	// Leaving the level with a fight on is a loss (tierup.zs LossOnLeave, rule doc 4, 2026-11-16).
-	override void WorldUnloaded(WorldEvent e) { LossOnLeave(e); TierUpFlush(); }
+	override void WorldUnloaded(WorldEvent e) { LossOnLeave(e); TierUpFlush(); TutorialMeterOff(); }
+	// Leaving the Tutorial (owner 2026-12-15 17:58): the meter its BOSS room filled does not come out with you, so the
+	// first real map never opens on a Boss you did not earn there.
+	void TutorialMeterOff()
+	{
+		if (!(level.MapName ~== "RSQCLASS")) return;
+		for (int pn = 0; pn < MAXPLAYERS; pn++)
+		{
+			if (!playeringame[pn] || !players[pn].mo) continue;
+			let m = MeterOf(players[pn].mo);
+			if (m) { m.fill = 0; m.ready = false; m.called = false; m.force = false; }
+		}
+	}
 
 	// THE BIG BOSS BAR KEPT THROUGH A DEATH'S RELOAD (bigboss.zs ExKeepLoad), asked on the FIRST TIC after this level began or
 	// was loaded: this handler is saved with the level, and on a savegame load it gets no WorldLoaded (rig 2026-11-16 gd3 and

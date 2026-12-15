@@ -208,6 +208,10 @@ extend class RSQMB_Handler
 	void Fill(RSQMB_Meter m, double pts, String why)
 	{
 		if (!m || m.ready || pts <= 0 || BfBusy() || !BfOn() || DirRelaxing()) return;   // rank.zs: not in the director's relax
+		// THE TUTORIAL (owner 2026-12-15 17:58: "why does the miniboss bar fill during the trial map. why do i get a boss
+		// fight outside of the tutorial one"): in RSQCLASS nothing you do fills the meter. Its BOSS room sets it by the
+		// meter's own door (netevent rsqmb_fill, handler.zs), which does not come through here.
+		if (level.MapName ~== "RSQCLASS") return;
 		// ONE BOSS A MAP, THEN THE BIG BOSS BAR (owner 2026-11-25): once this map's Boss has come (Per Map Cap reached), the
 		// meter fills no more this map (the HUD shows the Big Boss bar in its place, hud.zs); it starts again on the next map
 		if (MapBossDone()) return;
