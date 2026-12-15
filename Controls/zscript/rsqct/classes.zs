@@ -50,7 +50,7 @@
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 19;
+	const NR = 20;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
@@ -60,33 +60,33 @@ class RSQCT_Classes : EventHandler
 	const C_GOOD = 0x40FF60;
 	const GUN_HITS = 8;              // GUNS: hits the lock takes
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
-	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
+	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE, R_LIGHT };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
 
 	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "HADOUKEN", "SHIELDSAW", "SABER",
-		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE" };
-	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13 };
+		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE", "FLASHLIGHT AND FLARE" };
+	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13, 13 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
-		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF };
+		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF, 0xFFFFFF };
 	static const String BODY[] = { "ZombieMan", "DoomImp", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
-		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp" };
+		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
-		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp" };
+		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
 		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK ME, THEN KICK",
-		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME" };
+		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "TAKE THE FLASHLIGHT" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
-		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService" };
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 4, 5, 3, 5, 2, 6, 3, 4, 4, 4, 3, 2, 3, 2, 6, 4, 4 };
+	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 4, 3, 2, 3, 2, 6, 4, 4, 4 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
 	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's first two, the kick and the chain, are asked for the door as the rest are)
-	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 39, 6, 8, 12, 3, 4, 0, 0, 0, 0, 0, 0 };
+	static const int XTRA[] = { 0, 0, 4, 28, 0, 0, 2, 39, 6, 8, 12, 3, 4, 0, 0, 0, 0, 0, 0, 7 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -170,7 +170,7 @@ class RSQCT_Classes : EventHandler
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms Tactical Rig's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
 	// hand plays the room's move over and over ("" no figure). HOLSTERS: the holster, then the off hand's draw.
-	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "" };
+	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "", "flare" };
 
 	bool active, started, bd, leaving;
 	int godSet, notSet, jumpAt;
@@ -316,6 +316,7 @@ class RSQCT_Classes : EventHandler
 		TierRestore();
 		RankRestore();
 		PairRestore();
+		ThrallRestore();
 		BoxRestore();
 		ReachRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -578,7 +579,7 @@ class RSQCT_Classes : EventHandler
 			if (cur >= 0) Say(cur, "");
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
-			if (cur == R_BOSS) SquadGone();
+			if (cur == R_BOSS) { SquadGone(); ThrallRestore(); }
 			if (cur == R_FIT) { let rg = Svc("RSQTR_RigService"); if (rg) rg.GetInt("ghost.home", "", -2, 0, mo); }
 			if (cur == R_HOLD) BoxRestore();
 			if (cur == R_REACH) ReachRestore();
@@ -602,7 +603,7 @@ class RSQCT_Classes : EventHandler
 
 	// THE MAP'S ORDER (HOLSTERS before THE WHEEL, owner 2026-12-15 02:58: "we need to learn holstering before the wheel has
 	// us assign a weapon to a holster"; HEADLOCK after HANDS, THE FORCE after SABER, SMOKE BREAK last)
-	static const int MAPORDER[] = { R_DOOR, R_FIT, R_WHEEL, R_GUNS, R_TWO, R_HANDS, R_HOLD, R_BACK, R_SHIELD, R_SABER, R_FORCE, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_SMOKE };
+	static const int MAPORDER[] = { R_DOOR, R_FIT, R_WHEEL, R_GUNS, R_TWO, R_HANDS, R_HOLD, R_BACK, R_SHIELD, R_SABER, R_FORCE, R_REACH, R_FIRE, R_LIGHT, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_SMOKE };
 	int NextRoom(int k)
 	{
 		for (int i = 0; i + 1 < NR; i++) if (MAPORDER[i] == k) return MAPORDER[i + 1];
@@ -645,6 +646,7 @@ class RSQCT_Classes : EventHandler
 		else if (cur == R_GUNS) GunsTick(mo);
 		else if (cur == R_BACK) { if (core[R_BACK]) BulletTick(mo); else BackTick(mo, R_BACK); }
 		else if (cur == R_REACH) ReachTick(mo);
+		else if (cur == R_LIGHT) LightTick(mo);
 		else if (cur == R_FIRE)
 		{
 			if (level.maptime % 350 == 0) GrenadeKit(mo);
@@ -780,7 +782,10 @@ class RSQCT_Classes : EventHandler
 		}
 		// THE WHEEL: the guns are on the Wheel, your hands start as fists
 		if (k == R_WHEEL) { GunKit(mo); FistsUp(mo); wheelTic = -1; }
-		if (k == R_FIT) { GunKit(mo); GrenadeKit(mo); fitHolster = false; fitDraw = false; chestFor = 0; FitStart(mo); FitShoulder(mo); if (!There("RSQGN_Grenade")) Step(R_FIT, 2); }
+		// (HOLSTERS asked for a grenade until 2026-12-15 08:02, owner: "remove the first grenade grab prompt from the holster
+		// room, and save grenades until this grenade room")
+		if (k == R_FIT) { GunKit(mo); fitHolster = false; fitDraw = false; chestFor = 0; FitStart(mo); FitShoulder(mo); }
+		if (k == R_LIGHT) { FlareKit(mo); torchHad = false; }
 		if (k == R_GUNS)
 		{
 			GunKit(mo); GunsStart(mo); twoFor = 0;
@@ -1000,6 +1005,38 @@ class RSQCT_Classes : EventHandler
 			}
 		}
 	}
+	// ---- 19 FLASHLIGHT AND FLARE (RSQ FnF, owner 2026-12-15 08:02). All by name: the flashlight is the off hand's
+	// RSQFF_Torch, the flare's state is RSQFF_Service "flare.phase" (2 lit), a thrown flare is an RSQFF_Flare in flight.
+	// Take the flashlight, put it back, light a flare, throw it (the throw is the room's own move).
+	bool torchHad;
+	void FlareKit(PlayerPawn mo)
+	{
+		String an = "RSQFF_Ammo";
+		class<Inventory> ac = an;
+		if (!ac) return;
+		let am = mo.FindInventory(ac);
+		if (!am) mo.GiveInventory(ac, 2);
+		else if (am.Amount < 2) am.Amount = 2;
+	}
+	void LightTick(PlayerPawn mo)
+	{
+		if (level.maptime % 175 == 0) FlareKit(mo);
+		bool torch = Named(mo.player.OffhandWeapon, "rsqff_torch");
+		if (torch)
+		{
+			torchHad = true;
+			if (!(stepsDone[R_LIGHT] & 1)) Say(R_LIGHT, "NOW PUT IT BACK");
+			Extra(R_LIGHT, 0, "LIGHT");
+		}
+		else if (torchHad && !(stepsDone[R_LIGHT] & 2)) { Extra(R_LIGHT, 1, "CLIPPED"); Say(R_LIGHT, "NOW A FLARE"); }
+		let fs = Svc("RSQFF_Service");
+		if (fs && fs.GetInt("flare.phase", "", mo.PlayerNumber(), 0, null) == 2)
+		{
+			if (!(stepsDone[R_LIGHT] & 4)) Say(R_LIGHT, "THROW IT");
+			Extra(R_LIGHT, 2, "LIT");
+		}
+		if (level.maptime % 5 == 0 && !(stepsDone[R_LIGHT] & 8) && Flying("rsqff_flare")) { Step(R_LIGHT, 3); Finish(R_LIGHT); }
+	}
 	void GrenadeKit(PlayerPawn mo)
 	{
 		if (!There("RSQGN_Grenade")) return;
@@ -1087,14 +1124,14 @@ class RSQCT_Classes : EventHandler
 	// with all four done nothing is lit and the ghost is still.
 	int FitNext()
 	{
-		for (int b = 0; b < 4; b++) if (!(stepsDone[R_FIT] & (1 << b))) return b;
+		for (int b = 0; b < 3; b++) if (!(stepsDone[R_FIT] & (1 << b))) return b;
 		return -1;
 	}
 	String FitLit()
 	{
 		int b = FitNext();
 		if (b == 0 || b == 1) { let cs = CVar.FindCVar("vr_control_scheme"); return (cs && cs.GetInt() >= 10) ? "LSH" : "RSH"; }
-		return b == 2 ? "BELT" : b == 3 ? "CHEST" : "";
+		return b == 2 ? "CHEST" : "";
 	}
 	String fitLitWas;
 	void FitMirror(PlayerPawn mo)
@@ -1168,9 +1205,9 @@ class RSQCT_Classes : EventHandler
 		String move = DEMO[cur];
 		if (cur == R_FIT)
 		{
-			static const String FITMOVE[] = { "holster", "offdraw", "nade", "recenter" };
+			static const String FITMOVE[] = { "holster", "offdraw", "recenter" };
 			int nb = -1;
-			for (int b = 0; b < 4 && nb < 0; b++) if (!(stepsDone[R_FIT] & (1 << b))) nb = b;
+			for (int b = 0; b < 3 && nb < 0; b++) if (!(stepsDone[R_FIT] & (1 << b))) nb = b;
 			if (nb < 0) return;
 			move = FITMOVE[nb];
 		}
@@ -1516,7 +1553,6 @@ class RSQCT_Classes : EventHandler
 	void FitExtra(PlayerPawn mo)
 	{
 		let p = mo.player;
-		if (Named(p.ReadyWeapon, "grenade") || Named(p.OffhandWeapon, "grenade") || Named(p.ReadyWeapon, "rsqgn_") || Named(p.OffhandWeapon, "rsqgn_")) Extra(R_FIT, 2, "GRENADE");
 		if (!mo.OverrideAttackPosDir) return;
 		let uc = CVar.FindCVar("vr_vunits_per_meter");
 		double upm = uc ? uc.GetFloat() : 34.0;
@@ -1530,7 +1566,7 @@ class RSQCT_Classes : EventHandler
 			if ((hp.xy - eye.xy).Length() > 0.32 * upm || dz < 0.10 * upm || dz > 0.50 * upm) pose = false;
 		}
 		if (pose && (mo.AttackPos - mo.OffhandPos).Length() > 0.30 * upm) pose = false;
-		if (pose) { if (++chestFor >= 14) Extra(R_FIT, 3, "CENTERED"); }
+		if (pose) { if (++chestFor >= 14) Extra(R_FIT, 2, "CENTERED"); }
 		else chestFor = 0;
 	}
 
@@ -1841,8 +1877,29 @@ class RSQCT_Classes : EventHandler
 	}
 
 	// ---- 14 THE BOSS ---------------------------------------------------------------------------------------------------
+	// THE ROOM'S FIGHT HAS NORMAL THRALLS (owner 2026-12-15 08:00: "tutorial miniboss fight drags on since we don't do much
+	// damage and can't be killed"): RSQ Boss's Boss Thrall Health (rsqmb_thrall_health) is set to Normal while you are
+	// in THE BOSS, and put back as you leave the room or the map.
+	int thrallWas;
+	bool thrallHeld;
+	void ThrallNormal()
+	{
+		let c = CVar.FindCVar("rsqmb_thrall_health");
+		if (!c || thrallHeld) return;
+		thrallWas = c.GetInt(); thrallHeld = true;
+		c.SetInt(1);
+		Log(String.Format("the Boss: thrall health Normal for this room (was %d)", thrallWas));
+	}
+	void ThrallRestore()
+	{
+		if (!thrallHeld) return;
+		thrallHeld = false;
+		let c = CVar.FindCVar("rsqmb_thrall_health");
+		if (c) c.SetInt(thrallWas);
+	}
 	void BossStart()
 	{
+		ThrallNormal();
 		bossReal = 1; bossFill = 0; bossFillAt = level.maptime + 35;
 		Log("the Boss: its meter fills");
 	}

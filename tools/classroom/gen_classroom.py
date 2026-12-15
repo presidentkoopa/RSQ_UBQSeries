@@ -189,7 +189,7 @@ BOARD = {
          "HOLD RIGHT GRIP, PULL THE MAIN TRIGGER ON A CARD, THEN THE TRIGGER ON A HOLSTER: THE GUN LIVES THERE"]),
     2: ("HOLSTERS", "BROWN", "TACTICAL RIG: HOLSTERS AT YOUR HIPS, CHEST AND SHOULDERS. THE FIGURE IS YOU",
         ["MAIN HAND: HOLD THE GUN AT YOUR SHOULDER, PRESS A", "OFF HAND: EMPTY HAND AT THAT SHOULDER, SQUEEZE GRIP",
-         "GRENADE: MAIN HAND TO THE FRONT OF YOUR BELT, MAIN HAND SIDE, PRESS A", "RECENTER THE RIG: BOTH HANDS FLAT ON YOUR CHEST, HOLD STILL"]),
+         "RECENTER THE RIG: BOTH HANDS FLAT ON YOUR CHEST, HOLD STILL"]),
     3: ("GUNS", "PURPLE", "YOUR GUN HAS 4 ROUNDS LEFT",
         ["SHOOT THE RED LOCK 8 TIMES", "RELOAD WHEN IT IS EMPTY", "STEADY IT: OFF HAND ON THE GUN, AHEAD OF THE TRIGGER HAND",
          "GUN BUTT SHOVE: SHOVE THE SHOTGUN INTO THE MONSTER", "PISTOL WHIP: SWING THE PISTOL DOWN ONTO THE MONSTER"]),
@@ -212,6 +212,14 @@ BOARD = {
     10: ("GRENADES", "YELLOW", "GRENADES ARE ON YOUR BELT",
          ["MAIN HAND TO THE FRONT OF YOUR BELT, MAIN HAND SIDE, PRESS A. PULL THE RING, SWING, LET GO", "LAND ONE BEHIND THE WALL, AT THE RED LOCK",
           "PIN STILL IN: HOLD GRIP, PULL THE TRIGGER OF THE GRENADE HAND: THE NEXT TYPE", "PIN WITH YOUR TEETH: GRENADE TO YOUR MOUTH, HOLD ITS TRIGGER"]),
+    # FLASHLIGHT AND FLARE (owner 2026-12-15 08:02: "save grenades until this grenade room, then after it we have the
+    # Flashlight and Flare room"): RSQ FnF's own moves, worded from its README and the Tactical Rig's (the flashlight clip
+    # on the chest toward the off hand, the Flare holster on the off hand's hip)
+    # (with the Tactical Rig, which HOLSTERS already needs, both hang at the off hip: the flare in its holster, the
+    # flashlight's clip behind it; rig 12-15: the chest clip of FnF's own README is not used then)
+    19: ("FLASHLIGHT AND FLARE", "WHITE", "BOTH HANG AT YOUR OFF HIP: THE FLARE, AND THE FLASHLIGHT BEHIND IT. THE OFF HAND TAKES THEM",
+         ["FLASHLIGHT: OFF HAND BEHIND YOUR OFF HIP, SQUEEZE GRIP. ITS TRIGGER SWITCHES IT", "PUT IT BACK: OFF HAND THERE AGAIN, SQUEEZE GRIP",
+          "FLARE: OFF HAND AT YOUR OFF HIP, SQUEEZE GRIP. PULL THE OFF TRIGGER: IT LIGHTS", "THROW IT: HOLD THE OFF TRIGGER, SWING, LET GO"]),
     11: ("GRAPPLE", "GREEN", "THE DOOR IS UP ON THE LEDGE",
          ["AIM AT THE MONSTER, CLICK THE RIGHT STICK: YOU FLY TO IT AND KICK", "CHAIN: JUMP IN THE AIR AFTER THE KICK, THEN HOOK THE OTHER MONSTER",
           "THEN AIM AT THE WALL OVER THE LEDGE, CLICK THE RIGHT STICK", "FLY UP ONTO THE LEDGE"]),
@@ -325,7 +333,7 @@ def build():
     # THE BOARD HANGS HIGHER HERE, AND THE ROOM IS NAMED FOR WHAT IT TEACHES (owner 2026-12-15 07:54: "wall is too high cannot
     # read bottom instruction, also for a room called fire and light it seems to be about the grenade"): the 44-high wall
     # across the room hid the board's bottom rows (board 36 to 156); now 68 to 188, under the 192 ceiling. FIRE AND LIGHT until then.
-    y = room(k, y0, 576, "YELLOW", "GREEN", WALL, floor="0STARA01", nblo=68)
+    y = room(k, y0, 576, "YELLOW", "WHITE", WALL, floor="0STARA01", nblo=68)
     R(-W, y0 + 300, W, y0 + 576, ftex="0GRATA01", tag=100 + k, wall=WALL)
     R(-W, y0 + 300, W, y0 + 332, ftex="0LAVAD03", tag=100 + k, wall=WALL, light=255)
     # (the wall 32 high, was 44: at a 1.2 m eye it stood level with the eyes and cut the board's last row even raised; rig 12-15)
@@ -335,6 +343,11 @@ def build():
     crate(-200, y0 + 130, 0, 100 + k)
     pad(60, y0 + 170, "0HEXAA08", half=40, tag=100 + k); T(60, y0 + 170, tid=100 * k + 7, angle=90)
     T(-100, y0 + 190, tid=100 * k + 1)
+    # ---- 19 FLASHLIGHT AND FLARE (White), standing here after GRENADES: a dim room, the figure on its pad
+    k = 19; y0 = y
+    y = room(k, y0, 512, "WHITE", "GREEN", WALL, light=144)
+    pad(-150, y0 + 240, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 240, tid=100 * k + 1)
+    pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 11 GRAPPLE (Green): acid wall to wall, the exit on a ledge 96 up
     k = 11; y0 = y
     y = room(k, y0, 640, "GREEN", "CYAN", WALL, ceil=288, zout=96)

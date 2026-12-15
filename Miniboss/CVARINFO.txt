@@ -124,6 +124,7 @@ nosave float  rsqmb_rank_life_lost = 3.0;    // a Score life lost: Rank - this (
 nosave bool   rsqmb_boss_ttk_on    = true;   // a Boss's life lasts about rsqmb_boss_ttk of the players' own damage (never under its own health)
 nosave float  rsqmb_boss_ttk       = 20.0;   // ...seconds a life
 nosave float  rsqmb_thrall_hp      = 3.0;    // thralls' health x this at Rank 0... (1.5 until 2026-12-15, owner 01:34: "some of these thralls drop instantly")
+nosave int    rsqmb_thrall_health  = 0;      // Boss Thrall Health (owner 2026-12-15 08:00): 0 Double (the two multipliers as set), 1 Normal (half of them)
 nosave float  rsqmb_thrall_hp_top  = 4.0;    // ...rising to x this at Rank 100 (2.0 until 2026-12-15)
 nosave bool   rsqmb_thrall_waves   = true;   // Thrall Waves: a Boss that loses a life calls its thralls back, one fewer each life (waves.zs)
 nosave bool   rsqmb_boss_actup     = true;   // a Boss steps up each life: a colour up (bar, glow, light), faster, fresh thralls

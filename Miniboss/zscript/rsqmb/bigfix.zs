@@ -170,7 +170,11 @@ extend class RSQMB_Handler
 	static double ThrallHpMult()
 	{
 		double a = clamp(CF('rsqmb_thrall_hp', 3.0), 0.5, 5.0), z = clamp(CF('rsqmb_thrall_hp_top', 4.0), 0.5, 8.0);
-		return a + (z - a) * RankFrac();
+		// BOSS THRALL HEALTH (owner 2026-12-15 08:00: "Boss Thrall Health: Double (what we have now) and Normal (half of
+		// what we have now)"): Normal halves the multiplier, never under the monster's own health
+		double m = a + (z - a) * RankFrac();
+		if (CI('rsqmb_thrall_health', 0) == 1) m = max(1.0, m * 0.5);
+		return m;
 	}
 
 	// at the bind (ArrivalStep): its first life

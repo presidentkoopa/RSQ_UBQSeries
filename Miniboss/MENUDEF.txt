@@ -33,6 +33,11 @@ OptionValue "RSQMB_FillFrom"
 	2, "Both"
 }
 
+OptionValue "RSQMB_ThrallHealth"
+{
+	0, "Double"
+	1, "Normal"
+}
 OptionValue "RSQMB_BossFx"
 {
 	1, "Full"
@@ -228,6 +233,8 @@ OptionMenu "RSQMB_Test"
 	Option "Boss Life by Time", "rsqmb_boss_ttk_on", "OnOff"
 	// tip: Seconds of your own damage each Boss life is worth.
 	Slider "Boss Life", "rsqmb_boss_ttk", 5, 120, 1, 0
+	// tip: Double: thralls as tough as set below. Normal: half that.
+	Option "Boss Thrall Health", "rsqmb_thrall_health", "RSQMB_ThrallHealth"
 	// tip: Thralls' health multiplier at Rank 0.
 	Slider "Thrall Health", "rsqmb_thrall_hp", 0.5, 5, 0.1, 1
 	// tip: Thralls' health multiplier at Rank 100.
