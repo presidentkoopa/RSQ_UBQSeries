@@ -1356,7 +1356,9 @@ extend class RSQMB_Handler
 		}
 		Graves(arrTier, mb, th.Size());
 		bfBoss = b;
-		if (!arrBig) bfCount++;
+		// the Tutorial's fights are not counted against Per Map Cap (owner 2026-12-15 18:01: "i can't do the tutorial boss
+		// fight now because one per level and i did one already"): its BOSS room can be played again and again
+		if (!arrBig && !(level.MapName ~== "RSQCLASS")) bfCount++;
 		bfAny = true;
 		bfLastTic = level.maptime;
 		let m = MeterOf(p);
