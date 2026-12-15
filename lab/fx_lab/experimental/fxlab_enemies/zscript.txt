@@ -1,5 +1,7 @@
 version "4.14"
 
+#include "zscript/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
+
 // RSQ FX Lab Enemies (EXPERIMENTAL): the hit flash, the tier shader switches, and the RS sprite bus
 #include "zscript/rsqlt_handler.zs"
 #include "zscript/rsqlt_bus.zs"

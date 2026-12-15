@@ -453,6 +453,7 @@ class RSQFXG_Handler : EventHandler
 	const SK_HEAD = 21;      // event/cNN1-2.png: the head-shot pulse, strong then soft
 	const SK_SWEEP = 31;     // event/sNN1-4.png: the level-up sweep, muzzle to stock
 	const SK_LIFE = 41;      // event/lNN1-2.png: the life pulse, strong then soft
+	const SK_RAR = 61;       // band/<green|blue|purple|orange>/gNN.png: a legendary in its LegenDoom rarity's colour
 	const SK_ELEM = 51;      // elem/eNN1-4.png: Gun Bonsai's fire, lightning, acid, poison on the gun
 	// the beats
 	const EV_HEAD = 1;       // 2 tics strong, 3 soft
@@ -483,6 +484,11 @@ class RSQFXG_Handler : EventHandler
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/elem", String.Format("e%s%d.png", key, what - SK_ELEM + 1));
 		else if (what >= SK_LIFE && what < SK_LIFE + 2)
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("l%s%d.png", key, what - SK_LIFE + 1));
+		else if (what >= SK_RAR && what < SK_RAR + 4)
+		{
+			static const string RARB[] = { "green", "blue", "purple", "orange" };
+			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/band/" .. RARB[what - SK_RAR], RSQFXG_Table.Gold[r]);
+		}
 		else if (what == 5) { sk = RSQFXG_Table.Gold[r]; wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/gold", sk); }
 		else { sk = String.Format("%s%d.png", RSQFXG_Table.Heat[r], what); wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/heat", sk); }
 		if (modded.Find(wpn) >= modded.Size()) modded.Push(wpn);
@@ -556,10 +562,12 @@ class RSQFXG_Handler : EventHandler
 		int want = 0;
 		int lv = heat[h] >= 0.85 ? 4 : heat[h] >= 0.6 ? 3 : heat[h] >= 0.38 ? 2 : heat[h] >= 0.16 ? 1 : 0;
 		bool band = RSQFXG_Table.Gold[r] != "";   // the guns with a gold set: the ammo, empty and event skins are made for them
-		// the base look: a legendary's gold, under a warm barrel
+		// the base look: a legendary in its rarity's colour (LegenDoom 0 Common green, 1 Uncommon blue, 2 Rare purple,
+		// 3 Epic orange; RSLDP_Service "ld_legend"), with the lab's shimmer and glint
+		int rar = (band && rsqfxgx_gold) ? Rarity(wpn) : -1;
 		if (heatOn && hk != "" && lv > 0) want = lv;
-		else if (band && rsqfxgx_gold && Rarity(wpn) >= 0) want = 5;
-		// a Gun Bonsai element: the gun wears it steadily, under the magazine and the beats (a legendary's gold stays on top)
+		else if (rar >= 0) want = SK_RAR + clamp(rar, 0, 3);
+		// a Gun Bonsai element: the gun wears it steadily, under the magazine and the beats (a legendary's colour stays on top)
 		else if (band && rsqfxgx_elem)
 		{
 			int el = Element(pn, off, h);

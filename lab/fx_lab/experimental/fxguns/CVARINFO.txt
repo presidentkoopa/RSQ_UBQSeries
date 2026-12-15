@@ -7,7 +7,7 @@ server bool rsqfxgx_heatall = true;    // Heat: every gun glows hotter the longe
 server bool rsqfxgx_legtrails = false;  // OFF (owner had it off; 2026-12-15 the experimental default on drew smoke and rings)     // legendary guns' trails and tracers in the rarity's color
 server bool rsqfxgx_slowtrails = false; // OFF (owner had it off; 2026-12-15 its smoke puffs and air-ripple rings collected on ceilings)     // trails and tracers while RSQ SlowMo slows time
 server bool rsqfxgx_elem = true;       // Gun Bonsai Elements: fire, lightning, acid, poison show on the gun
-server bool rsqfxgx_gold = true;       // legendary guns wear gold
+server bool rsqfxgx_gold = true;       // legendary guns wear their rarity colour (green, blue, purple, orange)
 // THE GUN'S COLOURS (owner 2026-12-15): green, blue, purple, orange and gold belong to legendaries; one meaning each.
 server bool rsqfxgx_ammored = true;    // Ammo Red: below half a magazine a red neon glitch breaks through, wilder toward empty
 server bool rsqfxgx_empty = true;      // Empty Glitch: an empty magazine shows the red glitch skin, steady

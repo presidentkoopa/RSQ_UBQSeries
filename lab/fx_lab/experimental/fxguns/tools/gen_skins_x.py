@@ -32,7 +32,9 @@ OUTM = G.OUTM
 #   cyan     a head shot                                 RS Score's crit cyan, Score/TEXTCOLO.txt:84 (#40E0F0)
 #   white    a Gun Bonsai level-up sweep                 (gold would be a legendary's colour)
 #   ice      a Score life (+1UP)                         RS Score's own +1UP flash, Score/zscript/rsscore/handler.zs:1115 (C0 E0 FF)
-BANDS = {'red': (0xFF, 0x3C, 0x32)}
+BANDS = {'red': (0xFF, 0x3C, 0x32),     # the empty glitch
+         # a legendary's LegenDoom rarity (owner 2026-12-15 08:44): Common, Uncommon, Rare, Epic
+         'green': (0x50, 0xFF, 0x50), 'blue': (0x5A, 0x8C, 0xFF), 'purple': (0xC0, 0x60, 0xFF), 'orange': (0xFF, 0x8C, 0x1E)}
 CYAN = (0x40, 0xE0, 0xF0)
 LIFE = (0xC0, 0xE0, 0xFF)
 WHITE = (0xFF, 0xFF, 0xFF)
@@ -181,7 +183,7 @@ def main():
     # BAND SKINS
     import shutil
     if os.path.isdir(os.path.join(OUTM, 'band')):
-        shutil.rmtree(os.path.join(OUTM, 'band'))          # green, blue, purple were legendary colours: gone (06:45)
+        shutil.rmtree(os.path.join(OUTM, 'band'))
     for d in ('ammo', 'event'):
         if os.path.isdir(os.path.join(OUTM, d)):
             shutil.rmtree(os.path.join(OUTM, d))
@@ -255,7 +257,7 @@ def main():
                     '\tShader "shaders/rsqfxg/RS_Overheat.fp"', '\tSpeed 1.0',
                     '\tTexture "RSHeatMask" "models/rsqfxg/heat/%s_mask.png"' % k,
                     '\tDefine "RS_HEAT_LEVEL" = "%.2f"' % (lv / 4.0), '}', '']
-    add += ['// ---- EXPERIMENTAL: the empty magazine glitch (red only; green, blue, purple are legendary colours) ----', '']
+    add += ['// ---- the empty glitch (red) and the legendary rarity colours (green, blue, purple, orange) ----', '']
     for b, c in BANDS.items():
         tint = 'vec3(%.3f, %.3f, %.3f)' % tuple(v / 255.0 for v in c)
         for f in sorted(gold_src):

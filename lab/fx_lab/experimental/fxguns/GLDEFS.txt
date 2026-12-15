@@ -2861,3 +2861,806 @@ HardwareShader "models/rsqfxg/elem/e244.png"
 	Define "RS_FROST_PERIOD" = "4.0"
 }
 
+
+// ---- Legendary colours: each LegenDoom rarity wears its own colour (Common green, Uncommon blue, Rare purple, Epic orange) ----
+
+HardwareShader "models/rsqfxg/band/green/g00.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g01.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g02.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g03.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g04.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g05.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g06.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g07.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g08.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g09.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g10.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g11.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g12.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g13.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g14.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g15.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g16.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g17.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g18.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g19.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g20.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g21.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g22.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g23.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/green/g24.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g00.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g01.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g02.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g03.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g04.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g05.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g06.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g07.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g08.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g09.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g10.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g11.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g12.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g13.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g14.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g15.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g16.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g17.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g18.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g19.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g20.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g21.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g22.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g23.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/blue/g24.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g00.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g01.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g02.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g03.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g04.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g05.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g06.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g07.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g08.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g09.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g10.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g11.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g12.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g13.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g14.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g15.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g16.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g17.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g18.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g19.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g20.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g21.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g22.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g23.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/purple/g24.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g00.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g01.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g02.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g03.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g04.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g05.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g06.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g07.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g08.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g09.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g10.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g11.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g12.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g13.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g14.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g15.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g16.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g17.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g18.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g19.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g20.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g21.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g22.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g23.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+
+HardwareShader "models/rsqfxg/band/orange/g24.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+	Define "RS_GOLD_TINT" = "vec3(1.000, 0.549, 0.118)"
+}
+

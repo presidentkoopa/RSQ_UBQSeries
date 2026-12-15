@@ -1,10 +1,26 @@
-// RSQ FX Lab: Guns EXPERIMENTAL: one row under Options > Radiant Silvergun Options (the series' protected menu, made by
-// the series pk3s loaded before this one). On / Off rows only.
+// FX Lab: Guns: its row under Options > Radiant Silvergun Options. Loads alone: it carries the series' shared block.
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQFXG_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQFXGRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
 
 AddOptionMenu "RSQ_RSOptions"
 {
 	Submenu "FX Lab: Guns", "RSQFXG_Options"
 }
+// ----------------------------------------------------------------------------------------------------
 
 OptionMenu "RSQFXG_Options"
 {
@@ -27,8 +43,8 @@ OptionMenu "RSQFXG_Options"
 	StaticText " "
 	StaticText "Legendaries", 1
 	Option "Legendary Trails", "rsqfxgx_legtrails", "OnOff", "rsqfxgx_on"
-	// tip: A legendary gun wears gold with a sweeping glint.
-	Option "Legendary Gold", "rsqfxgx_gold", "OnOff", "rsqfxgx_on"
+	// tip: A legendary gun wears its rarity colour, Common green, Uncommon blue, Rare purple, Epic orange, with a sweeping glint.
+	Option "Legendary Colours", "rsqfxgx_gold", "OnOff", "rsqfxgx_on"
 	// tip: With Gun Bonsai, a gun with fire, lightning, acid or poison wears it: burning or crackling veins, creeping acid or poison.
 	Option "Elements", "rsqfxgx_elem", "OnOff", "rsqfxgx_on"
 	StaticText " "

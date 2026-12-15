@@ -1,5 +1,7 @@
 version "4.10"
 
+#include "zscript/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
+
 // RSQ FX Lab: Guns (experimental). Load it LAST, after the RSQ UBQ Series and BD22 VR Reloaded. README.md says what it does.
 #include "zscript/rsqfxg_table.zs"     // GENERATED (tools/gen_skins.py): the guns' skins and the frames that draw them
 #include "zscript/rsqfxg_fx.zs"        // the effect actor and the world's clock

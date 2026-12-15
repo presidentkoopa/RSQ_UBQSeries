@@ -1,10 +1,26 @@
-// RSQ Looks Test: one row under Options > Radiant Silvergun Options (the series' protected menu, made by RSQ Monsters
-// and the other series pk3s loaded before this one).
+// FX Lab: Enemies: its row under Options > Radiant Silvergun Options. Loads alone: it carries the series' shared block.
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQLT_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQLTRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
 
 AddOptionMenu "RSQ_RSOptions"
 {
 	Submenu "FX Lab: Enemies", "RSQLT_Options"
 }
+// ----------------------------------------------------------------------------------------------------
 
 OptionMenu "RSQLT_Options"
 {
