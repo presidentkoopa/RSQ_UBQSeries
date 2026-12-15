@@ -86,6 +86,7 @@ class RSQTR_Ghost play
 	bool litHold;
 	bool MirrorLit() { return litHold || litUntil > level.maptime; }
 	int demoMesh;                  // as meshState, for Show Me (kept apart so the tip's own first look is unchanged)
+	int homeR1;                    // holster + 1 the holster / draw / off draw moves show (hooks.zs "ghost.home"); 0: their own rule
 
 	static bool Done() { let c = RSQTR_CvKeep.Find("rsqtr_tip_holster"); return !c || c.GetBool(); }
 	static bool Dbg(PlayerInfo p) { return RSQTR_Rig.Flag("rsqtr_messages", p, false); }
@@ -298,7 +299,9 @@ class RSQTR_Ghost play
 		// (2026-12-14, owner 15:49: the ghost asked for the thigh while the gun went home to its shoulder) the holster and the
 		// draw show the gun's OWN holster when it has one (a gun put in another holster goes home: rig.zs), and the off hand's
 		// draw the holster that holds a gun; the hips as before otherwise
-		if (d == D_HOLSTER || d == D_DRAW)
+		// (2026-12-15, owner 02:58: "make the demo holster spot a shoulder") a caller may pin the holster these moves show
+		if ((d == D_HOLSTER || d == D_DRAW || d == D_OFFDRAW) && rig.ghost && rig.ghost.homeR1 > 0) r = rig.ghost.homeR1 - 1;
+		else if (d == D_HOLSTER || d == D_DRAW)
 		{
 			r = lh ? 0 : 1;
 			let w = pmo.player ? pmo.player.ReadyWeapon : null;

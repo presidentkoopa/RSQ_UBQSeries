@@ -210,6 +210,15 @@ class RSQTR_RigService : Service
 			rig.Assign(n, stringArg, r, false);
 			return rig.LockedTo(n, stringArg);
 		}
+		// "ghost.home" (2026-12-15, RSQ Controls' Tutorial, owner 02:58): the holster the ghost's holster, draw and off draw
+		// show: intArg a gun holster, -1 the main hand's shoulder, -2 back to their own rule. Returns the holster, -1 none
+		if (request == "ghost.home")
+		{
+			if (!rig.ghost) rig.ghost = new("RSQTR_Ghost");
+			int r = intArg == -1 ? (RSQTR_Body.LeftHanded() ? 4 : 5) : intArg;
+			rig.ghost.homeR1 = (r >= 0 && r < RSQTR_Region.N) ? r + 1 : 0;
+			return rig.ghost.homeR1 - 1;
+		}
 		if (request == "rig.locked")
 		{
 			int n = who ? who.PlayerNumber() : consoleplayer;

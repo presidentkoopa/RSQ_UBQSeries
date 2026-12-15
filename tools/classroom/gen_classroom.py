@@ -234,21 +234,21 @@ def build():
     y = 0
     # ---- 0 THE DOOR (Common): fists only; a door with no switch: a hand lifts it (RSQ Melee), Use opens it
     k = 0; y0 = y
-    y = room(k, y0, 384, "COMMON", "FIREBLU", WALL, door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
+    y = room(k, y0, 384, "COMMON", "BROWN", WALL, door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
     # a button by the door (owner's table 12:12: palm on a switch, punch a switch): Light_ChangeToValue on this room, which
     # the script hears as the line's use (special 112, value 254) and turns the button green (line id 950)
     switch(20, y0 + 384, "OSWTCHB1", 0, WALL, 112, (100, 254, 0), wscale=0.5, lid=950, lo=16)
     lockspot(k, 52, y0 + 384, 16)   # any blow on the button presses it too (a saber, a shot)
     T(0, y0 + 96, ttype=1, angle=90); T(-120, y0 + 300, tid=1)
-    # ---- 1 THE WHEEL (FireBlu): the guns are on the Wheel; take one
-    k = 1; y0 = y
-    y = room(k, y0, 448, "FIREBLU", "BROWN", WALL)
-    pad(-120, y0 + 300, "0TECHB06", half=40, tag=100 + k); T(-120, y0 + 300, tid=100 * k + 1)
-    # ---- 2 HOLSTERS (Brown): Tactical Rig. The figure on the pad; holster with the main hand, draw with the off hand
+    # ---- 2 HOLSTERS (Brown), before THE WHEEL (owner 2026-12-15 02:58: holstering before the Wheel assigns a holster): Tactical Rig. The figure on the pad; holster with the main hand, draw with the off hand
     k = 2; y0 = y
-    y = room(k, y0, 448, "BROWN", "PURPLE", WALL)
+    y = room(k, y0, 448, "BROWN", "FIREBLU", WALL)
     pad(0, y0 + 250, "0HEXAA08", half=48, tag=100 + k); T(0, y0 + 250, tid=100 * k + 7, angle=90)
     pad(-180, y0 + 370, "0TECHB01", half=36, tag=100 + k); T(-180, y0 + 370, tid=100 * k + 1)
+    # ---- 1 THE WHEEL (FireBlu): the guns are on the Wheel; take one
+    k = 1; y0 = y
+    y = room(k, y0, 448, "FIREBLU", "PURPLE", WALL)
+    pad(-120, y0 + 300, "0TECHB06", half=40, tag=100 + k); T(-120, y0 + 300, tid=100 * k + 1)
     # ---- 3 GUNS (Purple): the lock takes more rounds than the gun is left with
     k = 3; y0 = y
     y = room(k, y0, 640, "PURPLE", "FIREBLU", WALL)

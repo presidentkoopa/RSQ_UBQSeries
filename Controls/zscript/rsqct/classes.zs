@@ -479,6 +479,7 @@ class RSQCT_Classes : EventHandler
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
 			if (cur == R_BOSS) SquadGone();
+			if (cur == R_FIT) { let rg = Svc("RSQTR_RigService"); if (rg) rg.GetInt("ghost.home", "", -2, 0, mo); }
 			if (cur == R_HOLD) BoxRestore();
 			if (cur == R_HOLD) { lockHeld = false; freeUntil = 0; }
 			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); }
@@ -498,6 +499,14 @@ class RSQCT_Classes : EventHandler
 		prevOff = Cls(mo.player.OffhandWeapon);
 	}
 
+	// THE MAP'S ORDER (HOLSTERS before THE WHEEL, owner 2026-12-15 02:58: "we need to learn holstering before the wheel has
+	// us assign a weapon to a holster"; HEADLOCK after HANDS, THE FORCE after SABER, SMOKE BREAK last)
+	static const int MAPORDER[] = { R_DOOR, R_FIT, R_WHEEL, R_GUNS, R_TWO, R_HANDS, R_HOLD, R_BACK, R_SHIELD, R_SABER, R_FORCE, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_SMOKE };
+	int NextRoom(int k)
+	{
+		for (int i = 0; i + 1 < NR; i++) if (MAPORDER[i] == k) return MAPORDER[i + 1];
+		return -1;
+	}
 	void RoomTick(PlayerPawn mo, int tag)
 	{
 		// the map's glow leans to this teacher's colour while you are here (asked again every 8 s)
@@ -508,7 +517,7 @@ class RSQCT_Classes : EventHandler
 			if (gd) gd.GetInt("event.tint", "", TCOL[cur], 9.0, null);
 		}
 		// an open exit pulses in the next teacher's colour
-		if (open[cur] && level.maptime % 12 == 0) Flare(TAG_DOOR + cur, cur + 1 < NR ? TCOL[cur + 1] : 0xFFFFFF);
+		if (open[cur] && level.maptime % 12 == 0) { int nx = NextRoom(cur); Flare(TAG_DOOR + cur, nx >= 0 ? TCOL[nx] : 0xFFFFFF); }
 		// a door that is up counts, however it was opened (THE DOOR is lifted by hand; HANDS' switch is the map's own line)
 		if (!open[cur] && DoorUp(TAG_DOOR + cur)) { open[cur] = true; for (int b = 0; b < NSTEP[cur]; b++) stepsDone[cur] |= 1 << b; BoardShow(cur); Done(cur); Log(String.Format("room %d %s: its door is up", cur, NAMES[cur])); }
 		if (open[cur] || dark[cur]) return;
@@ -638,7 +647,7 @@ class RSQCT_Classes : EventHandler
 		Pop(t, TCOL[k], 1.5);
 		Wave(t, TCOL[k]);
 		if (k == R_WHEEL) { bool f = mo.player.ReadyWeapon && IsFist(mo, mo.player.ReadyWeapon); GunKit(mo); if (f) Fists(mo); wheelTic = -1; }
-		if (k == R_FIT) { GunKit(mo); GrenadeKit(mo); fitHolster = false; fitDraw = false; chestFor = 0; FitStart(mo); if (!There("RSQGN_Grenade")) Step(R_FIT, 2); }
+		if (k == R_FIT) { GunKit(mo); GrenadeKit(mo); fitHolster = false; fitDraw = false; chestFor = 0; FitStart(mo); FitShoulder(mo); if (!There("RSQGN_Grenade")) Step(R_FIT, 2); }
 		if (k == R_GUNS)
 		{
 			GunKit(mo); GunsStart(mo); twoFor = 0;
@@ -873,13 +882,33 @@ class RSQCT_Classes : EventHandler
 		if (!rig) return;
 		for (int h = 0; h < 2; h++) lastDraw[h] = rig.GetInt("rig.drawtic", "", h, 0, mo);
 	}
+	// THE TEST HOLSTER IS THE MAIN HAND'S SHOULDER (owner 15:49, again 2026-12-15 02:58: "i told you once to make the demo
+	// holster spot a shoulder, so do it this time"): the kit's pistol comes up in the main hand and lives on that shoulder
+	// at once (Tactical Rig "rig.assign"), and the ghost's holster and draws are pinned there ("ghost.home") until you leave
+	void FitShoulder(PlayerPawn mo)
+	{
+		let rig = Svc("RSQTR_RigService");
+		Weapon g = null;
+		for (int i = 0; i < mo.player.weapons.SlotSize(2) && !g; i++)
+		{
+			let wc = mo.player.weapons.GetWeapon(2, i);
+			if (wc) g = Weapon(mo.FindInventory(wc));
+		}
+		if (g && mo.player.ReadyWeapon != g) mo.player.PendingWeapon = g;
+		if (!rig) return;
+		if (g) rig.GetInt("rig.assign", g.GetClassName(), -1, 0, mo);
+		rig.GetInt("ghost.home", "", -1, 0, mo);
+	}
 	void FigureUp(int k, PlayerPawn mo)
 	{
 		let rig = Svc("RSQTR_RigService");
 		let sp = Spot(100 * k + 7);
 		if (!rig || !sp || DEMO[k] == "") return;
 		rig.GetInt("mirror.at", "", 0, 0, sp);
-		rig.GetInt("mirror.show", "BOTH", -1, 0, mo);
+		// HOLSTERS lights the main hand's shoulder, the test holster (owner 02:58)
+		String lit = "BOTH";
+		if (k == R_FIT) { let cs = CVar.FindCVar("vr_control_scheme"); lit = (cs && cs.GetInt() >= 10) ? "LSH" : "RSH"; }
+		rig.GetInt("mirror.show", lit, -1, 0, mo);
 		mirrorOn = true;
 	}
 	void MirrorDown()
