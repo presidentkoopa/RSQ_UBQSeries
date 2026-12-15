@@ -1,7 +1,6 @@
 <p align="center"><img src="design/readme_art/title_banner.gif" alt="Radiant Silvergun Quest: Doom Arcade VR" width="960"></p>
 
-Intended to bring a sense of arcade-ness to Doom, RS leverages the strengths of a number of existing mods in tandem
-with nearly two dozen modular aspects of itself.
+over two dozen modular but interconnected pk3s meant to bring some arcade-ness to DoomVR
 
 <a name="contents"></a>
 <table>
