@@ -755,6 +755,28 @@ one Test and Debug page, and a Reset All at the foot. Each mod's README lists ev
 
 I've been at this for almost a year. Nearly daily to some degree or another. It might be cool, it might suck... in truth it might be overwhelming. Point is, Doom VR has been suffering for a long time from lack of attention and I am endeavoring to close that gap. The way I do it might not be what you're wanting, but it is inarguable that we now have more than we did: a shieldsaw, "proper" VR distance interaction and melee, laser sights, door / switch / hand interaction... But in conceptualizing and directing this my goal has always been modularity. I'm all about options and customization. I know this is a lot to dump on you. But it's ALL here, I promise. Every mod has an uncomfortable number of options hidden in its Test and Debug. The player-facing ones are what I chose for you to see at first, but if you want to REALLY customize your perfect Brutal Doom / Doom (GNRC WPN SET 0.8), the options are ALL there. I firmly believe in choice, and while I'd like to dump my preferred playstyle on you, I would never want my choices taken from me - and it fuckin matters to me that I don't take yours from you.
 
+This Monster Pack is for [The RSQ Arcade Modpack](https://www.moddb.com/mods/brutal-doom/downloads/bd-vr-reloaded-30-rsq-arcade-20), although most of it isn't specific to VR. It needs Brutal Doom 22 (BD22TestV6, not the VR weapon pack) and XMVE Monsters.
+
+**Playing on desktop / flatscreen.** Run QuestZDoom 17.3 on PC without the headset (`QZDoom.bat` starts it flat). GZDoom and UZDoom won't work: these mods use QuestZDoom's VR hand data, and the game won't start without it (RSQ Graveyard is the one exception). Load these:
+
+- RSQ Monsters, with its 12 RSQ BDXMTiers packs
+- RSQ Miniboss
+- RSQ Score
+- RSQ GlowInTheDark
+- RSQ Grapple (bind Fire Hook in Customize Controls)
+- RSQ Graveyard
+- RSQ Optimization
+- RSQ VisualRewards
+- RSQ SlowMo (bind Slow Motion and Crisis Dive)
+- Maybe RSQ Wheel (opens with Tab, though there are good desktop wheels) and RSQ Grenade (bind Quick Grenade)
+- Brutal Doom 22 and XMVE Monsters
+
+Every RSQ mod loads without the others and alongside other gameplay mods and weapon sets. RSQ Optimization only does anything with Brutal Doom 22, and the painted tier colors need Brutal Doom 22.
+
+**In short, to play the RSQ Series on desktop, skip:** RSQ Whip, RSQ TacticalRig, RSQ ShieldSaw, RSQ Saber, RSQ Melee, RSQ LaserSight, RSQ GunCards, RSQ GunBonsaiVR, RSQ FnF, RSQ DistanceGrab, RSQ PlayLog, RSQ FXLab Guns, and RSQ Controls (keep it if you want the F1 How To Play pages; say No when it offers to set your buttons).
+
+Thank you for your time and attention. Credits listed down below. Play more QZD. Thank you TeamBeef and Emawind84 for QuestZDoom 17.3. One day soon we will rip and tear together, either with my crappy modset or something actually made by a person with more than just vision.
+
 -PK
 
 <p align="center"><img src="design/readme_art/mods/front_divider.png" alt=""></p>
