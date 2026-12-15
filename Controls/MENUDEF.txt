@@ -34,6 +34,7 @@ AddOptionMenu "RSQ_RSOptions"
 	// THE TUTORIAL'S ROW: the engine's own yes / no, then the map RSQCLASS (zscript/rsqct/trainask.zs). The How To Play row
 	// puts it FIRST, in gold, over How To Play and Controls.
 	RSQCTTutorial "Go to Tutorial"
+	RSQCTResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
 // ----------------------------------------------------------------------------------------------------
 

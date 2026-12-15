@@ -30,6 +30,7 @@ AddOptionMenu "OptionsMenu"
 AddOptionMenu "RSQ_RSOptions"
 {
 	Submenu "RSQ ShieldSaw", "SSQ_Options"
+	SSQResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
 // ----------------------------------------------------------------------------------------------------
 

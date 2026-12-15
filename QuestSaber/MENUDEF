@@ -28,6 +28,7 @@ AddOptionMenu "OptionsMenu"
 AddOptionMenu "RSQ_RSOptions"
 {
 	Submenu "RSQ Saber", "UBQS_Options"
+	UBQSResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
 // ----------------------------------------------------------------------------------------------------
 

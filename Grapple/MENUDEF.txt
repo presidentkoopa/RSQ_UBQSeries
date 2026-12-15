@@ -21,6 +21,7 @@ AddOptionMenu "OptionsMenu"
 AddOptionMenu "RSQ_RSOptions"
 {
 	Submenu "RSQ Grapple", "RSQGR_Options"
+	RSQGRResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
 // ----------------------------------------------------------------------------------------------------
 

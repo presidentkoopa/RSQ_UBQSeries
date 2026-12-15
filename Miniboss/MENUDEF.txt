@@ -23,6 +23,7 @@ AddOptionMenu "OptionsMenu"
 AddOptionMenu "RSQ_RSOptions"
 {
 	Submenu "RSQ Boss", "RSQMB_Options"
+	RSQMBResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
 // ----------------------------------------------------------------------------------------------------
 

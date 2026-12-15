@@ -97,6 +97,10 @@ class @P@_RSMenu : OptionMenu
 			3, 3, 3, 3, 3, 3,
 			3, 3, 3, 3
 		};
+		// Reset All RSQ Mods to Default (@P@ResetSeries, below): last, set apart
+		String cn = it.GetClassName();
+		cn = cn.MakeLower();
+		if (cn.IndexOf("resetseries") >= 0) { grp = 4; return 1000; }
 		Name a = it.GetAction();
 		for (int i = 0; i < PAGES.Size(); i++) if (a == PAGES[i]) { grp = GROUPS[i]; return i; }
 		grp = 3;
@@ -508,6 +512,78 @@ class OptionMenuItem@P@ResetAll : OptionMenuItemSafeCommand
 				Add(names, String.Format("%s", a));
 			}
 		}
+	}
+}
+
+// ---- Reset All RSQ Mods to Default (owner 2026-12-15 14:28: "i want it now. with an Are You Sure? check"; 14:29: "RSQ
+// Options -> Reset All RSQ Mods to Default") -----------------------------------------------------------------------
+// One row at the foot of Radiant Silvergun Options, for a player whose ini still holds an older install's settings (the
+// series' settings live in the ini, not in savegames). It asks first (its prompt); on yes it presses every loaded mod's
+// own Reset All: the @P@ResetAll row on each front page the parent opens, so each mod resets exactly what its own row
+// resets, its extra cvars included. A page with no Reset All row is reset the same way by a copy made here. Settings
+// generations (*_cfgver) have no row and are left alone. Every mod's MENUDEF adds the row; like the link row it removes
+// any earlier copy of itself as it is added, so it shows once however many series pk3s load.
+class OptionMenuItem@P@ResetSeries : OptionMenuItemSafeCommand
+{
+	OptionMenuItem@P@ResetSeries Init(OptionMenuDescriptor desc, String label, String prompt = "")
+	{
+		if (desc)
+		{
+			for (int i = desc.mItems.Size() - 1; i >= 0; i--)
+			{
+				let it = desc.mItems[i];
+				if (!it) continue;
+				String c = it.GetClassName();
+				c = c.MakeLower();
+				if (c.IndexOf("resetseries") >= 0) desc.mItems.Delete(i);
+			}
+		}
+		Super.Init(label, 'none', prompt);
+		return self;
+	}
+
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		if (mkey == Menu.MKEY_MBYes)
+		{
+			int n = ResetEvery();
+			Console.Printf("Reset All RSQ Mods to Default: %d mods reset", n);
+			return true;
+		}
+		return Super.MenuEvent(mkey, fromcontroller);
+	}
+
+	// every mod page the parent opens, reset by its own Reset All; how many pages were reset
+	static int ResetEvery()
+	{
+		let top = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('RSQ_RSOptions'));
+		if (!top) return 0;
+		int n = 0;
+		for (int i = 0; i < top.mItems.Size(); i++)
+		{
+			let it = top.mItems[i];
+			if (!it || !(it is "OptionMenuItemSubmenu") || (it is "OptionMenuItemCommand")) continue;
+			let page = OptionMenuDescriptor(MenuDescriptor.GetDescriptor(it.GetAction()));
+			if (!page) continue;
+			bool done = false;
+			for (int j = 0; j < page.mItems.Size() && !done; j++)
+			{
+				let r = page.mItems[j];
+				if (!r) continue;
+				String c = r.GetClassName();
+				c = c.MakeLower();
+				if (c.IndexOf("resetall") < 0) continue;
+				r.MenuEvent(Menu.MKEY_MBYes, false);
+				done = true;
+			}
+			if (!done)
+			{
+				let r = new("OptionMenuItem@P@ResetAll").Init(page, "");
+				r.ResetNow();
+			}
+			n++;
+		}
+		return n;
 	}
 }
 
