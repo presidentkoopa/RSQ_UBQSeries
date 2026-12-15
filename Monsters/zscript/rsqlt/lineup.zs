@@ -172,9 +172,13 @@ class RSQLT_Lineup : EventHandler
 			if (job.first && !(job.first is 'RandomSpawner')) job.first.angle = job.face[0];
 			return;
 		}
+		// performance (2026-12-15, TestRig/proftool on Concern E1M2's arena: 72 us an event, ~7 events a tic, 0.6 ms/tic): every
+		// mod's network event comes here, and Each walks every actor in the map. Everything below acts only on an
+		// "rsqlt_lineup..." name (the message too), so any other event leaves before the walk: the same behaviour.
+		if (!(e.Name.Left(12) ~== "rsqlt_lineup")) return;
 		Array<Actor> row;
 		Each(row);
-		if (!row.Size()) { if (e.Name.Left(12) ~== "rsqlt_lineup") Console.Printf("RSQ Monsters lineup: no row standing (netevent rsqlt_lineup)"); return; }
+		if (!row.Size()) { Console.Printf("RSQ Monsters lineup: no row standing (netevent rsqlt_lineup)"); return; }
 		if (e.Name ~== "rsqlt_lineup_hit")
 		{
 			for (int i = 0; i < row.Size(); i++)
