@@ -8,7 +8,7 @@ unchanged. Nothing in BD22 VR Reloaded or the voxel pack is changed.
 
 ## Load order
 ```
-brutal22test6.pk3 -> 02_BD22_VoxelPack.pk3 -> 1.2_BD22_VR-Reloaded_3.0.6.1.pk3 -> RSQ_BD22_VoxelMD3_TEST.pk3
+brutal22test6.pk3 -> 02_BD22_VoxelPack.pk3 -> 1.2_BD22_VR-Reloaded_3.0.6.1.pk3 -> RSQ_BD22_VoxelMD3.pk3
 ```
 It must come after BD22 VR Reloaded: its `MODELDEF.rsqvoxmd3` repeats each voxel block (same holder, frames, Scale,
 AngleOffset, Rotating, Rotation-Speed) with Model 0 and Skin 0 pointing at the MD3 and its atlas. For the same class,
@@ -21,7 +21,7 @@ Without the voxel pack or BD22 VR Reloaded loaded first the pack does nothing us
 ## How it is made: `tools/kvx2md3.py`
 ```
 python3 -I tools/kvx2md3.py pack --pk3 02_BD22_VoxelPack.pk3 --pk3 1.2_BD22_VR-Reloaded_3.0.6.1.pk3 \
-        --out <dir> --zip RSQ_BD22_VoxelMD3_TEST.pk3 --table proof/triangles.md      (19 s)
+        --out <dir> --zip RSQ_BD22_VoxelMD3.pk3 --table proof/triangles.md      (19 s)
 python3 -I tools/kvx2md3.py check (same --pk3 list) --out <dir>                    (202 of 202 exact)
 python3 -I tools/kvx2md3.py one FILE.kvx OUT.md3 OUT.png [--skin 16x16.png]
 ```
@@ -120,7 +120,7 @@ QZD 17.3 Linux engine (`tools/rig/bin`, PINS 9afc7509), load order above plus th
 ## Files
 | Path | What |
 |---|---|
-| `RSQ_BD22_VoxelMD3_TEST.pk3` | the pack |
+| `RSQ_BD22_VoxelMD3.pk3` | the pack |
 | `tools/kvx2md3.py` | converter, checker, MODELDEF generator |
 | `proof/*.png`, `proof/triangles.md` | engine frames and the per-model triangle table |
 | `test/make_testpack.py`, `test/RSVT_Show.pk3`, `test/RSVT_Tint.pk3` | TEST ONLY show pack (`rsvt_mode` 1/2 grid KVX/MD3, 3 real items, 4/5 timing field, 6 empty, 7/8 culled grid; `rsvt_light 1`) and the magenta tint pack |
