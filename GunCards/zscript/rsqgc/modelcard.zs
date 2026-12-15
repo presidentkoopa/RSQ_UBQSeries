@@ -22,6 +22,7 @@
 extend class RSQGC_GunCard
 {
 	transient Array<Name> mMcOff;
+	transient Array<Name> mMcFxOff;   // those whose pack's blocks put the card's text in its own slot ("#cardfx" in RSQGCOFF)
 	transient bool mMcRead;
 	int mMcTics;            // the tics left to give each piece drawn this tic (Put), 0 none
 	bool mMcNeg;            // this tic's In is below 0: the pieces blend toward -14
@@ -29,6 +30,7 @@ extend class RSQGC_GunCard
 	private void McRead()
 	{
 		mMcOff.Clear();
+		mMcFxOff.Clear();
 		int lump = -1;
 		while ((lump = Wads.FindLump("RSQGCOFF", lump + 1)) >= 0)
 		{
@@ -36,12 +38,18 @@ extend class RSQGC_GunCard
 			String txt = Wads.ReadLump(lump);
 			txt.Replace("\r", "");
 			txt.Split(lines, "\n");
+			// "#cardfx": this pack's blocks have the card's panel and text in slots of their own (gen_modelcard.py,
+			// 2026-12-15), so Card Effects can swap their skins; an older pack's card keeps its own (cardfx.zs McFxOk)
+			bool fx = false;
+			int first = mMcOff.Size();
 			for (int i = 0; i < lines.Size(); i++)
 			{
 				String s = lines[i];
 				s.StripRight();
-				if (s.Length() > 0 && s.Left(2) != "//") mMcOff.Push(Name(s));
+				if (s.Left(7) == "#cardfx") fx = true;
+				else if (s.Length() > 0 && s.Left(2) != "//") mMcOff.Push(Name(s));
 			}
+			if (fx) for (int i = first; i < mMcOff.Size(); i++) mMcFxOff.Push(mMcOff[i]);
 		}
 		mMcRead = true;
 		if (ci("rsqgc_debug_log", 0)) Console.Printf("rsqgc: off-hand guns with a small card (their packs' RSQGCOFF): %d", mMcOff.Size());
@@ -58,6 +66,15 @@ extend class RSQGC_GunCard
 		if (!ok && ci("rsqgc_debug_log", 0) && level.maptime % 70 == 0)
 			Console.Printf("rsqgc: no off-hand small card for %s (no pack carries its blocks)", owner.GetClassName());
 		return ok;
+	}
+
+	// may Card Effects swap the skins of this hand's card (cardfx.zs)? The main hand's is Gun Cards' own; the off hand's only
+	// when its pack's blocks are this version's (the text in its own slot), or the panel's effect skin would land on the text
+	bool McFxOk(int hand, Actor owner)
+	{
+		if (hand == 0) return true;
+		if (!mMcRead) McRead();
+		return owner && mMcFxOff.Find(owner.GetClassName()) != mMcFxOff.Size();
 	}
 
 	// this tic's In: depth is card.zs Depth()'s place, 0..DEPTHS-1

@@ -17,6 +17,8 @@ user int    rsqgc_text_q = 0;          // Text Quality: 0 Quest (JFO glyphs at h
 user int    rsqgc_world = 0;           // 1: the cards drawn in the world at the hand (no gun can cover them; may trail a fast hand)
 user int    rsqgc_hide_eye = 0;        // QoL GC1 (Option): 1 = the small card hides while the gun is up at your eye (sights or a scope)
 user int    rsqgc_tilt = 0;            // 1: the small card turns toward your eyes every tic (it swings a little round the wrist as it turns)
+user bool   rsqgc_fx = true;           // Card Effects (owner 2026-12-15 13:58, cardfx.zs): the small card glitches in reds when low, counts up and fills
+                                       // after a reload, a legendary's panel shines in its rarity's colour with its Gun Bonsai element round the edge; off: as before
 
 // ---- placement
 user float  rsqgc_up = 0;              // the small card: up (+) or down, degrees about the hand (~0.45 cm a degree)

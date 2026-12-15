@@ -43,6 +43,8 @@ OptionMenu "RSQGC_Options"
 	Slider "Card Opacity", "rsqgc_alpha", 0.1, 1.0, 0.05, 2
 	// tip: Quest: fullbright. PCVR: fullbright plus a small light at the hand.
 	Option "Card Glow", "rsqgc_glow", "RSQGC_Glow"
+	// tip: Visual flair on cards. Reload glitch, ammo fill, rarity shine.
+	Option "Card Effects", "rsqgc_fx", "OnOff"   // owner 2026-12-15 13:58 (cardfx.zs): low ammo glitch, reload count-up and fill, rarity shine and elements
 	StaticText " "
 	StaticText "Gameplay", 1
 	// tip: Big hits wear your guns down: weaker, slower, wild under 30. Steel bits and the kiosk repair them.

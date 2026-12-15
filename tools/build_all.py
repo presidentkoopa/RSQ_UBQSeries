@@ -45,8 +45,8 @@ MODS = {
                      'SNDINFO.txt', 'MODELDEF.txt', 'TEXTURES.txt', 'WRPALS.txt', 'WRFONTS.txt', 'CREDITS.txt', 'README.md',
                      'zscript', 'sounds', 'models', 'sprites', 'graphics']),
     'GunCards':     ('RSQ_GunCards.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
-                     'MODELDEF.txt', 'TEXTURES.txt', 'VOXELDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models',
-                     'sprites', 'graphics', 'voxels']),
+                     'MODELDEF.txt', 'TEXTURES.txt', 'GLDEFS.txt', 'VOXELDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models',
+                     'sprites', 'graphics', 'voxels', 'shaders']),   # GLDEFS + shaders: Card Effects (2026-12-15, cardfx.zs)
     'Grenade':      ('RSQ_Grenade.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt', 'MODELDEF.txt', 'MODELDEF.kinds.txt',
                      'MODELDEF.guncards.txt', 'RSQGCOFF.txt',
                      'SNDINFO.txt', 'TRNSLATE.txt', 'DECALDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sounds',

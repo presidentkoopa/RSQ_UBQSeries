@@ -27,6 +27,7 @@ version "4.10"
 #include "zscript/rsqgc/card.zs"         // the small card, and which card shows when
 #include "zscript/rsqgc/cnd.zs"          // Weapon Condition (design/WEAPON_CONDITION.md): every gun's condition, its curve, wear and repair; off by default
 #include "zscript/rsqgc/modelcard.zs"    // the small card drawn by models (owner 11-15, option B): which off-hand guns, the In blend
+#include "zscript/rsqgc/cardfx.zs"       // Card Effects (owner 2026-12-15): low ammo glitch, reload fill, rarity shine and elements on the small card
 #include "zscript/rsqgc/side.zs"         // the watch card on the back of the wrist
 #include "zscript/rsqgc/worldcard.zs"    // the same cards drawn in the world (rsqgc_world)
 #include "zscript/rsqgc/glow.zs"         // Card Glow (Quest: fullbright; PCVR: and a small light), No Background

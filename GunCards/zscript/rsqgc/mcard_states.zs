@@ -12,6 +12,15 @@ class RSQGC_MC
 	const SLOTS = 5;
 	const DEPTHS = 13;    // the In slider's places (rsqgc_in), DEPTH_STEP cm apart, the middle one at 0
 	const DEPTH_STEP = 2;
+	// the pieces' model slots (a skin swap is per actor and per slot; cardfx.zs): RSQGC_CardItem's, and the off-hand
+	// gun's in its own pack
+	const SLOT_PANEL = 1;
+	const SLOT_TEXT = 2;
+	const SLOT_PANEL_OFF = 6;
+	const SLOT_TEXT_OFF = 5;
+	// CARD EFFECTS' skins (TEXTURES.txt, GLDEFS.txt): GCXT / GCXS + the panel code (cardfx.zs FxPanelCode), GCXF + font
+	const FX_FILLS = 9;   // the reload fill's steps
+	const FX_ELEMS = 5;   // 0 none, 1 fire, 2 lightning, 3 acid, 4 poison
 }
 
 class RSQGC_MCStates : Weapon

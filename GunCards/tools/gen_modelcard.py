@@ -51,9 +51,20 @@ block for a class that is not loaded. So THE PACK THAT DEFINES THE GUNS CARRIES 
     slot 0 beside the gun, every skin swapped onto the gun painted the card too, so RSQ FX Lab: Guns had to refuse the off
     hand's gun whenever its card was up (its Ammo Red, Empty Glitch and beats never showed there). In its own slot the
     card keeps its skins whatever the gun wears, as BD22 VR's FBX hands do in slot 7 (its tools/handtone_build.py).
-    Gun Cards' own RSQGC_CardItem blocks stay in slot 0: that actor draws nothing else.
+    Gun Cards' own RSQGC_CardItem blocks are in slots 1 and 2 (MAIN_SLOTS; slot 0 until 2026-12-15): that actor also
+    draws the watch card's voxels, in slot 0.
+  - THE TEXT IN A SLOT OF ITS OWN (TEXT_SLOT, 2026-12-15, Card Effects): the panel and the text have their own atlases,
+    and Card Effects swaps each to its own effect skin, so they cannot share a slot.
 Without Gun Cards nothing ever sets those layers and the blocks draw nothing. Rerun this (with --bd22vr) whenever the card's
 models, sprites or letters change, and rebuild both packs, or their off-hand card falls out of step with Gun Cards'.
+
+CARD EFFECTS (owner 2026-12-15 13:58: "low ammo glitching, yes, reload count up, yes, epic fire yes"; card_effects below,
+zscript/rsqgc/cardfx.zs, shaders/rsqgc/cardfx.fp). Each panel sits in its atlas cell with PANEL_PAD clear pixels round it
+and its quad covers the whole cell, so the elements (flames, sparks, drips) can reach off the panel's edge; the pad is
+see-through, so with the effects off the card looks as before. The fonts' atlases leave GUTTER px between glyphs, more
+than the glitch slides a band. Each atlas also gets a 1x copy (models/rsqgc/mc/fx/) that the effect skins are made of.
+RSQGC_CardItem's pieces are in model slots 1 (panel) and 2 (text), not 0: the watch card's voxels are drawn on the same
+actor in slot 0.
 
 Coordinates as gen_cards.py: model cm, X + the player's left (right hand), Y + toward the player, Z up. An MD3 vertex is
 (x, y, z) = (-X, Y, Z): the engine maps a voxel and an MD3 to the same model space (models_voxel.cpp AddFace,
@@ -108,12 +119,22 @@ PACKS = {
 }
 
 UP_JFO_Q, UP_JFO_P, UP_ERMAC, UP_PANEL = 4, 2, 8, 4   # skins upscaled (nearest): the blocky voxel look survives filtering
-GUTTER = 4
+GUTTER = 16               # px between the glyphs of a font atlas: more than CARD EFFECTS' glitch slides a band (3 card px, 15 atlas px in JFO PCVR)
+PANEL_PAD = 8             # px of clear room round each panel in its atlas cell; the panel's quad covers the whole cell, so
+                          # CARD EFFECTS' elements (flames, sparks, drips) have room to reach off the panel's edge
+TEXT_SLOT = 5             # the model slot of the card's text blocks in the gun packs (CARD_SLOT is its panel's)
+MAIN_SLOTS = (1, 2)       # RSQGC_CardItem's panel and text slots: not 0, where the watch card's voxels are drawn on the same
+                          # actor (a skin swapped onto slot 0 would paint them)
+FXDIR = os.path.join(MDIR, 'fx')
+FXPATH = PATH + '/fx'
+FX_FILLS = 9              # the reload fill's steps, 2 tics each (cardfx.zs FILL_TICS = 18)
+FX_ELEMS = 5              # 0 none, 1 fire, 2 lightning, 3 acid, 4 poison
 MC_TICS = 2000            # each state's tics (modelcard.zs MC_TICS): the blend's resolution, 24 cm / 2000
 ENDS = (0.0, 14.0, -14.0) # the In places each glyph is baked at (cm along the forearm, + toward the player); In = t * 14
 ECH = '012'
 LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 CARD, FRONT, PANEL_S = gc.CARD, gc.FRONT, gc.PANEL_S
+PANEL_COLS, PANEL_ROWS = 6, 3   # the panel atlases' grid (Ermac's 18 panels); cardfx.fp finds a texel's cell by it
 GLYPHS = gc.GLYPHS        # 0-9, plus
 JFO_CUT, ERMAC_CUT = 100, 60   # the voxels' alpha cut-outs (jfo_piece, card_piece)
 FONTS = ('q', 'p', 'e')   # JFO Quest, JFO PCVR, Ermac
@@ -175,7 +196,7 @@ def atlas(font, pcs):
         p = pcs[n][0]; im.alpha_composite(cut(p, c), (GUTTER // 2, y)); pos[n] = (GUTTER // 2, y, p.size); y += p.size[1] + GUTTER
     k = {'q': UP_JFO_Q, 'p': UP_JFO_P, 'e': UP_ERMAC}[font]
     uv = {n: (x0 / W, y0 / H, (x0 + w) / W, (y0 + h) / H) for n, (x0, y0, (w, h)) in pos.items()}
-    return up(im, k), uv
+    return up(im, k), uv, im
 
 
 def drawn(im, cut_at):
@@ -291,6 +312,69 @@ class Quads:
         return out
 
 
+# ---- CARD EFFECTS (owner 2026-12-15 13:58) -----------------------------------------------------------------------------------
+FX_A0, FX_A1 = '// >>> CARD EFFECTS', '// <<< CARD EFFECTS'
+
+
+def fx_panel_code(g, f, s, e):
+    """the panel skin's number: g the low-ammo glitch (0/1), f the reload fill's step (0 none, 1..FX_FILLS), s the rarity
+    shine (0/1), e the element (0..FX_ELEMS-1); cardfx.zs FxPanelCode builds the same"""
+    return ((g * (FX_FILLS + 1) + f) * 2 + s) * FX_ELEMS + e
+
+
+def combo(path, r, g, b):
+    """a 1x1 picture whose colour tells cardfx.fp which look (RSComboTex): each channel a number x 16"""
+    Image.new('RGBA', (1, 1), (r * 16, g * 16, b * 16, 255)).save(path)
+
+
+def card_effects(fxsize, fxunit):
+    """CARD EFFECTS' skins. A shader binds to a texture, and the card's look changes per hand and per tic, so every look is
+    its own texture: a TEXTURES copy of the 1x atlas (fx/fx_*.png) under its own name, each with a GLDEFS block on the one
+    shader (shaders/rsqgc/cardfx.fp) and a 1x1 RSComboTex saying which look (RSQ FX Lab: Guns' RS_LegendFX.fp way: blocks
+    with the same file and defines share one GL program, r_data/gldefs.cpp:1491-1499). cardfx.zs puts the look's name on
+    the card's panel and text slots with A_ChangeModel. The copies are the 1x atlas (the shader reads whole texels, so
+    the pixels stay hard) at XScale / YScale 2, which keeps the engine's texture upscaler off them (hqresize.cpp
+    calcShouldUpscale: a texture scaled 2 or more is never resized): its smoothing would blur the pixels."""
+    tex, gl, n = [], [], 0
+    def block(name, img, size, comb):
+        tex.append('Texture "%s", %d, %d { XScale 2.0 YScale 2.0 Patch "%s/%s", 0, 0 }' % (name, size[0], size[1], FXPATH, img))
+        gl.extend(['HardwareShader texture "%s"' % name, '{', '\tShader "shaders/rsqgc/cardfx.fp"', '\tSpeed 1.0',
+                   '\tTexture "RSComboTex" "%s/%s"' % (FXPATH, comb),
+                   '\tDefine "GC_COLS" = "%d.0"' % PANEL_COLS, '\tDefine "GC_ROWS" = "%d.0"' % PANEL_ROWS,
+                   '\tDefine "GC_PAD" = "%d.0"' % PANEL_PAD, '}'])
+    # the panel: kind 0; R = shine * 2 + glitch, G = the fill's step, B = the element
+    for g in (0, 1):
+        for f in range(FX_FILLS + 1):
+            for s_ in (0, 1):
+                for e in range(FX_ELEMS):
+                    c = fx_panel_code(g, f, s_, e)
+                    if c == 0: continue                 # no effect: the card keeps its own skin
+                    comb = 'c%03d.png' % c
+                    combo(os.path.join(FXDIR, comb), s_ * 2 + g, f, e)
+                    for k in 'ts':
+                        block('GCX%s%03d' % (k.upper(), c), 'fx_panels_%s.png' % k, fxsize['panels_%s' % k], comb)
+                        n += 1
+    # the text (the word, RELOAD, the digits): kind 1, the glitch only; G = the font's atlas px per card px
+    for font in FONTS:
+        comb = 'f_%s.png' % font
+        combo(os.path.join(FXDIR, comb), 4 + 1, fxunit[font], 0)
+        block('GCXF%s' % font.upper(), 'fx_font_%s.png' % font, fxsize['font_%s' % font], comb)
+        n += 1
+    tp = os.path.join(ROOT, 'TEXTURES.txt')
+    old = open(tp).read()
+    pre = old.split(FX_A0, 1)[0].rstrip('\n') if FX_A0 in old else old.rstrip('\n')
+    post = old.rsplit(FX_A1, 1)[1] if FX_A1 in old else '\n'
+    open(tp, 'w').write(pre + '\n\n' + '\n'.join(
+        [FX_A0 + ' (tools/gen_modelcard.py card_effects) -- the small card\'s effect skins: GCXT / GCXS + the panel code',
+         '// (the card with the word / the short card), GCXF + the font; each a 1x atlas copy for GLDEFS.txt\'s shader.'] + tex)
+        + '\n' + FX_A1 + post)
+    open(os.path.join(ROOT, 'GLDEFS.txt'), 'w').write('\n'.join(
+        ['// GENERATED by tools/gen_modelcard.py (card_effects) -- do not edit. RSQ Gun Cards\' Card Effects (owner 2026-12-15):',
+         '// the small card\'s effect skins (TEXTURES.txt GCX*), all on shaders/rsqgc/cardfx.fp; RSComboTex says which look.',
+         '// One GL program: every block has the same file and defines.', ''] + gl) + '\n')
+    return n
+
+
 # ---- the build -------------------------------------------------------------------------------------------------------------
 def main(argv):
     roots = {k: p['root'] for k, p in PACKS.items()}
@@ -304,6 +388,11 @@ def main(argv):
     os.makedirs(MDIR, exist_ok=True)
     for f in os.listdir(MDIR):
         if f.endswith(('.md3', '.png', '.txt')): os.remove(os.path.join(MDIR, f))
+    os.makedirs(FXDIR, exist_ok=True)
+    for f in os.listdir(FXDIR):
+        if f.endswith('.png'): os.remove(os.path.join(FXDIR, f))
+    fxsize = {}          # CARD EFFECTS: each atlas's 1x size (TEXTURES)
+    fxunit = {}          # CARD EFFECTS: atlas px per card px, per font
     total = 0
     blocks = []          # (comment, model, skin, [(sprite, letter, frame)])
 
@@ -322,21 +411,26 @@ def main(argv):
             im = Image.open(gc.short_panel(src) if short else src).convert('RGBA')
             if not short: im = im.resize((gc.PANEL_W, gc.PANEL_H), Image.LANCZOS)
             cells.append(cut(im, ERMAC_CUT))
-        cols = 6
-        cw, ch = gc.PANEL_W + GUTTER, h_px + GUTTER
+        # each panel in a cell with PANEL_PAD clear px round it, and its quad covers the whole cell (CARD EFFECTS: room
+        # for the elements off the panel's edge; the pad is see-through, so the card looks as it did)
+        cols = PANEL_COLS
+        cw, ch = gc.PANEL_W + 2 * PANEL_PAD, h_px + 2 * PANEL_PAD
         at = Image.new('RGBA', (cols * cw, ((len(cells) + cols - 1) // cols) * ch), (0, 0, 0, 0))
+        assert at.size[1] == PANEL_ROWS * ch
         q = Quads()
         for i, c in enumerate(cells):
-            x0, y0 = (i % cols) * cw + GUTTER // 2, (i // cols) * ch + GUTTER // 2
-            at.alpha_composite(c, (x0, y0))
-            q.add((x0 / at.size[0], y0 / at.size[1], (x0 + c.size[0]) / at.size[0], (y0 + c.size[1]) / at.size[1]))
+            x0, y0 = (i % cols) * cw, (i // cols) * ch
+            at.alpha_composite(c, (x0 + PANEL_PAD, y0 + PANEL_PAD))
+            q.add((x0 / at.size[0], y0 / at.size[1], (x0 + cw) / at.size[0], (y0 + ch) / at.size[1]))
         skin = 'panels_%s.png' % 'ts'[short]
         up(at, UP_PANEL).save(os.path.join(MDIR, skin))
+        at.save(os.path.join(FXDIR, 'fx_panels_%s.png' % 'ts'[short]))   # the 1x copy CARD EFFECTS' skins are made of
+        fxsize['panels_%s' % 'ts'[short]] = at.size
         lz = (gc.SHORT_TOP - gc.PANEL_H * PANEL_S / 2.0) / 2.0 - gc.SHORT_DROP if short else 0.0
         frames, idx = [], []
         for e, dy in enumerate(ENDS):
             for s in range(len(bgs)):
-                frames.append(q.frame({s: (CARD[0], CARD[1] + dy + PANEL_S / 2, CARD[2] + lz, gc.PANEL_W * PANEL_S, h_px * PANEL_S, PANEL_S)},
+                frames.append(q.frame({s: (CARD[0], CARD[1] + dy + PANEL_S / 2, CARD[2] + lz, cw * PANEL_S, ch * PANEL_S, PANEL_S)},
                                       (CARD[0], CARD[1] + dy, CARD[2])))
                 idx.append(('QP' + 'TS'[short] + ECH[e], LETTERS[s], len(frames) - 1))
         mname = 'panel_%s.md3' % 'ts'[short]
@@ -345,10 +439,13 @@ def main(argv):
 
     for fi, font in enumerate(FONTS):
         pcs = pieces(font)
-        im, uv = atlas(font, pcs)
+        im, uv, im1 = atlas(font, pcs)
+        im1.save(os.path.join(FXDIR, 'fx_font_%s.png' % font))   # the 1x copy CARD EFFECTS' skins are made of
         skin = 'font_%s.png' % font
         im.save(os.path.join(MDIR, skin))
         big_z, rel_z = middle(font, pcs)
+        fxsize['font_%s' % font] = im1.size
+        fxunit[font] = max(1, int(round(gc.BIG_S / pcs['g0'][1])))   # atlas px to a card px (0.13 cm): CARD EFFECTS' glitch step
         fname = {'q': 'JFO Quest', 'p': 'JFO PCVR', 'e': 'Ermac'}[font]
 
         # THE WORD: Q L W <end>, letters font * 2 + word (A AMMO, B MAGAZINE; C D PCVR; E F Ermac)
@@ -401,9 +498,13 @@ def main(argv):
                 blocks.append(('%s digit slot %d, %s' % ('big' if kind == 'B' else 'small', si, fname), mname, skin, idx))
 
     # ---- MODELDEF ----
-    def modeldef(cls, path=PATH, slot=0):
+    def modeldef(cls, path, pslot, tslot):
+        """the blocks for cls: the panel in model slot pslot, the text (the word, RELOAD, the digits) in tslot. Two slots
+        because a skin swap (A_ChangeModel) is per actor and per slot, and the panel and the text have their own atlases:
+        CARD EFFECTS swaps each to its own effect skin (cardfx.zs)"""
         out = []
         for c, m, s, idx in blocks:
+            slot = pslot if m.startswith('panel_') else tslot
             out += ['// %s' % c, 'Model %s' % cls, '{', '\tPath "%s"' % path, '\tModel %d "%s"' % (slot, m),
                     '\tSkin %d "%s"' % (slot, s), '\tScale 1.0 1.0 1.0', '\tAngleOffset 90', '\tForceCullBackfaces']
             out += ['\tFrameIndex %s %s %d %d' % (sp, le, slot, fr) for sp, le, fr in idx]
@@ -419,8 +520,9 @@ def main(argv):
     post = old.rsplit(a1, 1)[1] if a1 in old else '\n'
     body = [head, '// layers, for every gun. The off hand\'s blocks are keyed by the off-hand gun\'s class and ship in that gun\'s pack',
             '// (gen_modelcard.py PACKS: BD22 VR Reloaded\'s MODELDEF.rsqgc, RSQ Grenade\'s MODELDEF.guncards.txt).'] \
-        + modeldef('RSQGC_CardItem')
+        + modeldef('RSQGC_CardItem', PATH, *MAIN_SLOTS)
     open(mpath, 'w').write(pre + '\n\n' + '\n'.join(body) + a1 + post)
+    nfx = card_effects(fxsize, fxunit)
 
     # ---- the states: per sprite pair (In 0, then +14 or -14) a chain, each letter's two states in turn ----
     sprites = []
@@ -465,6 +567,13 @@ def main(argv):
            '\tconst SLOTS = %d;' % len(gc.BIG_AT),
            '\tconst DEPTHS = %d;    // the In slider\'s places (rsqgc_in), DEPTH_STEP cm apart, the middle one at 0' % len(gc.DEPTHS),
            '\tconst DEPTH_STEP = %g;' % (gc.DEPTHS[1] - gc.DEPTHS[0]),
+           '\t// the pieces\' model slots (a skin swap is per actor and per slot; cardfx.zs): RSQGC_CardItem\'s, and the off-hand',
+           '\t// gun\'s in its own pack',
+           '\tconst SLOT_PANEL = %d;' % MAIN_SLOTS[0], '\tconst SLOT_TEXT = %d;' % MAIN_SLOTS[1],
+           '\tconst SLOT_PANEL_OFF = %d;' % CARD_SLOT, '\tconst SLOT_TEXT_OFF = %d;' % TEXT_SLOT,
+           '\t// CARD EFFECTS\' skins (TEXTURES.txt, GLDEFS.txt): GCXT / GCXS + the panel code (cardfx.zs FxPanelCode), GCXF + font',
+           '\tconst FX_FILLS = %d;   // the reload fill\'s steps' % FX_FILLS,
+           '\tconst FX_ELEMS = %d;   // 0 none, 1 fire, 2 lightning, 3 acid, 4 poison' % FX_ELEMS,
            '}', '']
     open(os.path.join(ROOT, 'zscript', 'rsqgc', 'mcard_states.zs'), 'w').write(
         '\n'.join(hdr + zs('RSQGC_MCStates', False) + zs('RSQGC_MCStatesB', True)))
@@ -492,12 +601,15 @@ def main(argv):
               '// not loaded, so the pack that defines the guns carries the blocks. The models and skins are this pack\'s own copy',
               '// (%s, byte-for-byte Gun Cards\' models/rsqgc/mc) and the sprites are named by %s (%s), so this' % (pk['path'], pk['cls'], pk['zs']),
               '// loads without Gun Cards; without it nothing sets these layers and nothing is drawn. The card is in model slot',
-              '// %d, not the gun\'s 0, so a skin swapped onto the gun (A_ChangeModel: per actor, per slot) never paints it.' % CARD_SLOT, '']
-        for cls in OFF[key]: md += modeldef(cls, pk['path'], CARD_SLOT)
+              '// %d and its text in slot %d, not the gun\'s 0, so a skin swapped onto the gun (A_ChangeModel: per actor, per' % (CARD_SLOT, TEXT_SLOT),
+              '// slot) never paints it, and Gun Cards\' Card Effects swap each to its own effect skin.', '']
+        for cls in OFF[key]: md += modeldef(cls, pk['path'], CARD_SLOT, TEXT_SLOT)
         open(os.path.join(r, pk['modeldef']), 'w').write('\n'.join(md))
         open(os.path.join(r, pk['offlist']), 'w').write(
             '// GENERATED by the RSQ UBQ Series\' GunCards/tools/gen_modelcard.py -- do not edit. The off-hand guns whose small card\n'
-            '// this pack carries (%s); read by RSQ Gun Cards (modelcard.zs).\n' % pk['modeldef'] + '\n'.join(OFF[key]) + '\n')
+            '// this pack carries (%s); read by RSQ Gun Cards (modelcard.zs). "#cardfx": the card\'s panel and text are in\n'
+            '// model slots of their own (%d, %d), so Gun Cards\' Card Effects may swap their skins.\n#cardfx\n' % (pk['modeldef'], CARD_SLOT, TEXT_SLOT)
+            + '\n'.join(OFF[key]) + '\n')
         z = [gen, '// RSQ Gun Cards\' small card: these states only NAME the card\'s sprites, so %s\'s MODELDEF blocks' % pk['modeldef'],
              '// for it parse without Gun Cards (FrameIndex stops with a fatal "Unknown sprite" on a sprite no state names). Never',
              '// spawned. The sprites have no graphics, so they make no sprite frames.', '',
@@ -513,6 +625,7 @@ def main(argv):
     print('model card: %d MD3s (%d bytes), %d skins, %d blocks, %d FrameIndex entries per class, %d sprites; packs written: %s'
           % (len([f for f in os.listdir(MDIR) if f.endswith('.md3')]), total, len([f for f in os.listdir(MDIR) if f.endswith('.png')]),
              len(blocks), entries, len(sprites) * 3, ', '.join(done) or 'none'))
+    print('card effects: %d effect skins (TEXTURES.txt), %d shader blocks (GLDEFS.txt), one program' % (nfx, nfx))
 
 
 if __name__ == '__main__':

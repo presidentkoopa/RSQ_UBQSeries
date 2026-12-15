@@ -1134,6 +1134,7 @@ class RSQGC_GunCard : EventHandler
 		sAliveOff = c && !c.GetBool();
 		sAlpha = cv("rsqgc_alpha", 0.85); sTiltMax = cv("rsqgc_tilt_max", 20); sVUnits = cv("vr_vunits_per_meter", 34);
 		sLowFrac = cv("rsqgc_lowammo_frac", 0.25);
+		sFx = ci("rsqgc_fx", 1);
 	}
 	// the statics above, from this tic's settings
 	double AlphaT(int hand)
@@ -1555,6 +1556,11 @@ class RSQGC_GunCard : EventHandler
 			tLow = TransFor(FuseAmber(p) ? 0xFFB428 : 0xFF3020);
 			if (sDebug) Console.Printf("rsqgc: fuse count %d (%s)", fc, FuseAmber(p) ? "amber" : "red");
 		}
+		// CARD EFFECTS (owner 2026-12-15, cardfx.zs): this tic's look, and the count shown (it counts up after a reload); a
+		// legendary's panel in its rarity's colour (the frame takes it: the word keeps its own colour, set above)
+		int shown = FxTick(hand, w, loaded, fc < 0);
+		int rarCol = FxPanelColour(hand);
+		if (rarCol >= 0) tPanel = TransFor(rarCol);
 		// THIS GUN'S SPOT (owner 11-06, spots.zs): its saved Up / Side / In, else the Placement sliders
 		double spS, spU, spI;
 		[spS, spU, spI] = RSQGC_Spots.SpotFor(w.GetClassName());
@@ -1596,7 +1602,7 @@ class RSQGC_GunCard : EventHandler
 			Put(p, base + P_BIG, McGlyph(base + P_BIG, 3, 0, font * 2 + (word ? 0 : 1)), owner, alpha, TransFor(MAG_RED));
 		}
 		else if (reloadNow) Digits(p, 2, base + P_BIG, owner, "0", alpha, TransFor(MAG_RED), font, word);
-		else Digits(p, 2, base + P_BIG, owner, clamp(loaded, 0, 999).."", alpha, tLow >= 0 ? tLow : tDigits, font, word);
+		else Digits(p, 2, base + P_BIG, owner, clamp(shown, 0, 999).."", alpha, FxFilling(hand) ? TransFor(FILL_DIGITS) : (tLow >= 0 ? tLow : tDigits), font, word);
 		// the small number: the reserve (or the other gun's rounds on a both-guns card); GC2: "+N" for a moment after
 		// ammo for this gun is picked up
 		int plus = both ? 0 : PlusNow(hand);
@@ -1604,6 +1610,8 @@ class RSQGC_GunCard : EventHandler
 		// THE RESERVE IN GOLD (owner 2026-11-03 08:31), both fonts; the Wheel palette (Small Card Colours) keeps its own
 		else if (reserve >= 0) Digits(p, 3, base + P_SMALL, owner, clamp(reserve, 0, 999).."", alpha, tinted ? tDigits : TransFor(RESERVE_GOLD), font, word);
 		else for (int k = 0; k < RSQGC_MC.SLOTS; k++) Kill(p, base + P_SMALL + k);
+		// CARD EFFECTS: this tic's look on the card's skins (cardfx.zs)
+		FxApply(hand, owner, word, font, !RSQGC_Glow.NoPanel());
 		mTransM = false;
 		mMcTics = 0;
 	}
@@ -1737,6 +1745,7 @@ class RSQGC_GunCard : EventHandler
 	{
 		int base = L_FIRST + hand * PER_HAND;
 		for (int i = 0; i < PER_HAND; i++) Kill(p, base + i);
+		FxClear(hand);   // Card Effects: the card's own skins back (cardfx.zs)
 	}
 	private void ClearAll(PlayerInfo p)
 	{
