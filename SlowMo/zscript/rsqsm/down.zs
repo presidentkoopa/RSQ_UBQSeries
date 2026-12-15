@@ -830,7 +830,12 @@ class RSQSM_Down : EventHandler
 		bool seen = src.CheckSight(pmo, SF_IGNOREVISIBILITY);
 		bool inFight = src.health > 0 && (d <= FIGHT_NEAR || (seen && d <= FIGHT_FAR));
 		String cls = src.GetClassName();
-		if (inFight && ChampionsOn() && !IsChampion(src))
+		// PLAIN TARGETS (owner 2026-12-15 10:34: "our DOWN enemy can't be a boosted legendary champion or we maybe cant kill it
+		// in time to revive"; 17:12: "why is our down enemy a boosted legendary champion"): while "down.plain" is asked (the
+		// Tutorial's DOWN room), the monster that downed you is the target as it stands: no swap for a Champion, no boost,
+		// no legendary. The Tutorial stripped the boost after the fact until now, and with more monster mods loaded it stuck.
+		if (plainOnly && src.health > 0) AddTarget(n, src, false, "the monster that downed him, plain (asked)");
+		else if (inFight && ChampionsOn() && !IsChampion(src))
 		{
 			// NOT A CHAMPION, CHAMPIONS LOADED (owner 11-07 11:1x): swapped for a REAL Champion copy of it, next tic (not inside
 			// the hit that downed him): it vanishes in teleport fog and the copy Champions makes appears where it stood
@@ -887,6 +892,7 @@ class RSQSM_Down : EventHandler
 	}
 	int MbAsk(String what, Actor a) { let s = MbSvc(); return s ? s.GetInt(what, "", 0, 0, a) : -1; }
 
+	bool plainOnly;   // "down.plain" (clock.zs): targets are not swapped or boosted
 	private void AddTarget(int n, Actor m, bool spawned, String why, int icon = 0, bool fight = false)
 	{
 		if (icon <= 0) icon = DealIcon(n);
@@ -901,6 +907,7 @@ class RSQSM_Down : EventHandler
 			how = "a miniboss fight's own monster: not boosted";
 			wait = false;
 		}
+		else if (plainOnly) { col = DOWN_RED; how = "plain (asked): not boosted"; wait = false; }
 		else [col, how, wait] = Boost(m);
 		tMon.Push(m); tPn.Push(n); tIcon.Push(icon); tSpawned.Push(spawned ? 1 : 0); tDead.Push(0); tCol.Push(col);
 		tBorn.Push(level.maptime); tDeadTic.Push(0); tName.Push(NameOf(m)); tChWait.Push(wait ? 1 : 0); tHurt.Push(0);

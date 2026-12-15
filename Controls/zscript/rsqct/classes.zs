@@ -339,6 +339,7 @@ class RSQCT_Classes : EventHandler
 		DgDebugOff();
 		BoxRestore();
 		ReachRestore();
+		DownPlain(false);
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if ((godSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_GODMODE;
@@ -415,6 +416,10 @@ class RSQCT_Classes : EventHandler
 		t.angle = sp.angle;
 		teacher[k] = t;
 		home[k] = sp.pos;
+		// (GRAPPLE's second monster's place, set BEFORE the first Hold: since 15:35 Hold itself brings a missing second
+		// monster back, and with its place still unset it put it at the map's origin, in THE DOOR's room, and the room had
+		// one monster. Owner 2026-12-15 17:10: "there is one monster in this room")
+		if (k == R_FLOOR) { buddyHome = sp.pos + (190, 70, 24); buddyHomeSet = true; }
 		Hold(k);
 		let mn = Svc("RSQMN_RosterService");
 		if (mn && TIERS[k] > 1) for (int i = 0; i < 10 && mn.GetInt("tier", "", 0, 0, t) != TIERS[k]; i++) mn.GetInt("retier", "", TIERS[k], 1.0, t);
@@ -423,7 +428,6 @@ class RSQCT_Classes : EventHandler
 		// from the teacher, the same body and tier, held to its spot the same way (BuddyHold)
 		if (k == R_FLOOR && (!buddy || buddy.bDestroyed))
 		{
-			buddyHome = sp.pos + (190, 70, 24);
 			let b = Actor.Spawn(c, buddyHome, bd ? NO_REPLACE : ALLOW_REPLACE);
 			if (b)
 			{
@@ -437,6 +441,7 @@ class RSQCT_Classes : EventHandler
 		}
 	}
 	Actor buddy;
+	bool buddyHomeSet;
 	int buddyBackAt;
 	Vector3 buddyHome;
 	int floorFrom;       // the tic you came into GRAPPLE: a chain counts from then
@@ -449,7 +454,7 @@ class RSQCT_Classes : EventHandler
 		{
 			buddy = null;
 			let t = teacher[R_FLOOR];
-			if (started && cur == R_FLOOR && t && !t.bDestroyed && t.health > 0 && level.maptime >= buddyBackAt)
+			if (started && buddyHomeSet && cur == R_FLOOR && t && !t.bDestroyed && t.health > 0 && level.maptime >= buddyBackAt)
 			{
 				buddyBackAt = level.maptime + 10;
 				let nb = Actor.Spawn(t.GetClass(), buddyHome, NO_REPLACE);
@@ -644,7 +649,7 @@ class RSQCT_Classes : EventHandler
 		{
 			if (cur >= 0) Say(cur, "");
 			MirrorDown();
-			if (cur == R_DOWN) DownEnd(mo);
+			if (cur == R_DOWN) { DownEnd(mo); DownPlain(false); }
 			if (cur == R_BOSS) { SquadGone(); ThrallRestore(); NeverOff(); EdgeOff(mo); }
 			if (cur == R_REACH) DgDebugOff();
 			if (cur == R_FIT) { let rg = Svc("RSQTR_RigService"); if (rg) rg.GetInt("ghost.home", "", -2, 0, mo); }
@@ -957,7 +962,7 @@ class RSQCT_Classes : EventHandler
 			FistsOnly(mo, true);
 		}
 		if (k == R_BACK) { shotAt = level.maptime + 70; bulletAt = 0; }
-		if (k == R_DOWN) { GunKit(mo); wasDown = false; }
+		if (k == R_DOWN) { GunKit(mo); wasDown = false; DownPlain(true); }
 		if (k == R_RANK) { GunKit(mo); RankStart(); }
 		// THE BIG BOSS BAR (owner 2026-12-15 01:23: "we could have it count as a way to illustrate the big boss meter, and then
 		// just reset it in the next room"): the fight you call here counts (RSQ Miniboss fills the Big Boss bar 25% a fight);
@@ -1197,6 +1202,8 @@ class RSQCT_Classes : EventHandler
 		let rig = Svc("RSQTR_RigService");
 		let sp = Spot(100 * k + 7);
 		if (!rig || !sp || DEMO[k] == "") return;
+		// NO MIRROR IN THE BOSS'S ROOM (owner 2026-12-15 09:44 and 17:14: "wtf is a mirror of me doing in the boss room")
+		if (k == R_BOSS) return;
 		rig.GetInt("mirror.at", "", 0, 0, sp);
 		// HOLSTERS lights the main hand's shoulder, the test holster (owner 02:58)
 		String lit = "BOTH";
@@ -1754,8 +1761,32 @@ class RSQCT_Classes : EventHandler
 		}
 	}
 
+	// NO LEGION OF BONES IN THE TUTORIAL (owner 2026-12-15 17:13: "the training map needs to not have legion of bones
+	// compatability ... i can't kill these tiers of color monsters"). Its monsters (LOB..., put in by its skills in place of
+	// Doom's own) get back up as undead after they die, so a wave never ends. In this map one of its monsters is swapped
+	// at once for the plain monster it is made from (its parent class), and anything else of its LOB... kind is removed.
+	void NoBones(Actor a)
+	{
+		if (!a || a.bDestroyed) return;
+		String n = a.GetClassName();
+		class<Actor> pc = (class<Actor>)(a.GetParentClass());
+		if (a.bIsMonster && pc && pc != "Actor")
+		{
+			let b = Actor.Spawn(pc, a.pos, NO_REPLACE);
+			if (b) { b.angle = a.angle; b.ChangeTid(a.tid); b.target = a.target; }
+			Log(String.Format("no Legion of Bones here: %s swapped for %s", n, b ? Cls(b) : "nothing"));
+		}
+		else Log(String.Format("no Legion of Bones here: %s removed", n));
+		a.ClearCounters();
+		a.Destroy();
+	}
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (active && e.Thing)
+		{
+			String ln = e.Thing.GetClassName();
+			if (ln.Left(3) == "LOB") { NoBones(e.Thing); return; }
+		}
 		if (active && cur == R_BACK && core[R_BACK] && e.Thing && shots.Size() == 0 && (e.Thing.GetClassName() == 'RSQML_HitOM' || e.Thing.GetClassName() == 'RSQML_HitVM'))
 		{ Log("back: a swat's spark"); Extra(R_BACK, 1, "SWATTED"); return; }
 		if (!active || cur != R_REACH || !e.Thing || !(e.Thing.GetClassName() == 'RSQML_FlyingBarrel')) return;
@@ -1903,6 +1934,13 @@ class RSQCT_Classes : EventHandler
 	// (LDLegendary...: without them it has no second form to rise as) are taken, RSQ Monsters' tier is set to Common, and
 	// its health and size are its class's own again.
 	Actor plainDone;
+	// THE DOWN ROOM'S TARGET IS PLAIN FROM THE START (owner 2026-12-15 17:12): RSQ SlowMo is asked not to swap or boost
+	// its target while you are in the room ("down.plain"); put back as you leave, and at every map start
+	void DownPlain(bool on)
+	{
+		let sm = Svc("RSQSM_Service");
+		if (sm) sm.GetInt("down.plain", "", on ? 1 : 0, 0, null);
+	}
 	void Plain(Actor a)
 	{
 		if (!a || a.bDestroyed) return;

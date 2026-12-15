@@ -2821,6 +2821,15 @@ class RSQSM_Service : Service
 		// Unknown Mods switch; "stop" stringArg the trigger's name: that slow, if it is the one running, ends now.
 		// "down.target" objectArg a monster: 0 not a DOWN target; else 1 + the step of the bar its player is in now (1 the
 		// bottom third, 2 the middle, 3 the top). BD22 VR Reloaded's LegenDoom drops ask at its death (owner 11-12 14:11).
+		// "down.plain" intArg 1 / 0: while 1, a DOWN's target is the monster that downed you as it stands, not swapped for a
+		// Champion and not boosted (down.zs plainOnly; the Tutorial's DOWN room asks). 1 set, 0 no DOWN handler
+		if (request ~== "down.plain")
+		{
+			let dp = RSQSM_Down(RSQSM_CvKeep.Handler("RSQSM_Down"));
+			if (!dp) return 0;
+			dp.plainOnly = intArg != 0;
+			return 1;
+		}
 		if (request ~== "down.target")
 		{
 			let dn = RSQSM_Down(RSQSM_CvKeep.Handler("RSQSM_Down"));
@@ -2832,6 +2841,15 @@ class RSQSM_Service : Service
 		}
 		if (request ~== "start.barrel")
 			return c.Trigger("barrel", RSQSM_Clock.CAT_OTHER, intArg > 0 ? intArg : 3000, doubleArg > 0 ? clamp(doubleArg, 0.05, 1.0) : c.Depth(), true, -1, "BARREL", false) ? 1 : 0;
+		// "stop.any" (owner 2026-12-15 17:11: "ground pound should cancel slow mo"): whatever game slow is running ends
+		// now, whoever asked for it (RSQ Melee's Ground Pound in the air: the kick's slow motion ends as you drop). 1
+		// ended, 0 none was running
+		if (request ~== "stop.any")
+		{
+			if (c.pulseUntil <= level.maptime) return 0;
+			c.pulseUntil = level.maptime;
+			return 1;
+		}
 		if (request ~== "stop")
 		{
 			if (c.pulseUntil <= level.maptime || !(c.pulseSrc ~== stringArg)) return 0;

@@ -32,6 +32,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - SMOKE BREAK: the board says what a smoke gives you over plain slow motion. Lighting the cigarette raises a pedestal
   with a key on it; the way out is a locked door that opens for that key.
 - A teacher you kill comes straight back.
+- DOWN: the target you shoot to get up is never boosted. THE BOSS has no mirror. Legion of Bones monsters are kept out
+  of the Tutorial.
 - The rooms are darker, so each glows in its teacher's color with RSQ Glow In The Dark loaded.
 - A room whose mod is not loaded opens by itself and says NOT LOADED.
 
@@ -44,8 +46,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - RSQ Grapple: a kick-off and a chain's double jump slow with the world. The air spike is off: the same swing is RSQ Melee's Ground
   Pound in the air.
 - RSQ Distance Grab: an empty main hand reaches under the Tactical Rig.
-- RSQ Melee: a Ground Pound made while you are in the air lands straight under you at twice the reach, damage and
-  effects. A carried barrel's landing ring goes where you look. A palm on a known button or switch picture
+- RSQ Melee: a Ground Pound made while you are in the air ends the slow motion, sends you straight down fast and
+  lands at twice the reach, damage and effects. It works after a Grapple kick. A carried barrel's landing ring goes where you look. A palm on a known button or switch picture
   (Doom's, OTEX's, EDAY VANILLA's lift panels and switches) presses it, or the nearest thing it works: Button
   Pictures Press.
 - RSQ Miniboss: SHIELDED is a timed shell (closed 3 s every 12 s, nothing to break). Two thralls come back each life,

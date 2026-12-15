@@ -162,6 +162,7 @@ class RSQML_TwoHand : StaticEventHandler
 	override void WorldTick()
 	{
 		NadeTick();
+		DropTick();
 		if (level.maptime % ASK_EVERY) return;
 		let own = RSQML_GCopy.Get();
 		if (!own) return;
@@ -268,22 +269,55 @@ class RSQML_TwoHand : StaticEventHandler
 		double need = RSQML.Num("GroundPound.speed", lv, 0, 3.0);
 		if (mps < need) { if (dbg) Console.Printf("RSQML ground pound: both hands down at %.2f m/s, needs %.1f", mps, need); return; }
 		// IN THE AIR (owner 2026-12-15 15:32: "change it to be a extra strong ground pound ... double the radius and effects
-		// when coming down from high"; 16:21: "I SAID GROUND POUND WHILE IN AIR"; 16:22: "GROUND POUND STRAIGHT DOWN ...
-		// WHO SAID DIVE"): a pound made off the floor lands at once on the floor straight under you, at twice the reach,
-		// twice the damage and twice the show. You are not moved (the dive of 15:32 to 16:22 is gone).
+		// when coming down from high"; 16:21: "I SAID GROUND POUND WHILE IN AIR"; 17:11: "GROUND POUND SHOULD CANCEL SLOW MO
+		// AND SEND US VERTICALLY DOWN, QUICKLY"): a pound made off the floor ends the slow motion that is running (RSQ
+		// SlowMo "stop.any": the Grapple kick's), stops you in the air and sends you straight down at DROP_VZ; the pound
+		// lands when you do, at twice the reach, twice the damage and twice the show (DropTick). It counts from the swing
+		// ("pound.high").
 		int pn = pmo.PlayerNumber();
 		double up = pmo.pos.z - pmo.floorz;
 		if (up >= HIGH_UNITS && !pmo.player.onground)
 		{
 			highTic[pn] = level.maptime;
-			Strike(pmo, g, lv, mps, 2.0);
+			dropUntil[pn] = level.maptime + DROP_TICS;
+			dropMps[pn] = mps;
+			let sm = RSQML_Lookup.Find("RSQSM_Service").Next();
+			int stopped = sm ? sm.GetInt("stop.any", "", 0, 0, pmo) : -1;
+			pmo.vel = (0, 0, -DROP_VZ);
+			pmo.A_StartSound("rsqml/fx/thud", CHAN_AUTO, CHANF_OVERLAP, 0.5, ATTN_NORM, 1.6);
+			if (dbg) Console.Printf("RSQML ground pound IN THE AIR: %.0f units up at %.2f m/s, straight down at %.0f a tic, slow motion stopped %d", up, mps, DROP_VZ, stopped);
 			return;
 		}
 		Strike(pmo, g, lv, mps, 1.0);
 	}
 
 	const HIGH_UNITS = 8.0;      // this far above the floor under you, and not standing on anything: in the air
+	const DROP_VZ = 30.0;        // straight down, map units a tic
+	const DROP_TICS = 140;       // a drop that has not landed by then is forgotten
+	int dropUntil[MAXPLAYERS];
+	double dropMps[MAXPLAYERS];
 	int highTic[MAXPLAYERS];     // the tic of your last pound in the air, 0 never (service.zs "pound.high")
+
+	void DropTick()
+	{
+		for (int pn = 0; pn < MAXPLAYERS; pn++)
+		{
+			if (dropUntil[pn] <= 0) continue;
+			if (!playeringame[pn] || !players[pn].mo || players[pn].mo.health <= 0 || level.maptime > dropUntil[pn]) { dropUntil[pn] = 0; continue; }
+			let pmo = players[pn].mo;
+			if (pmo.pos.z > pmo.floorz + 1.0 && !pmo.player.onground)
+			{
+				pmo.vel = (0, 0, min(pmo.vel.z, -DROP_VZ));   // straight down: nothing sideways
+				continue;
+			}
+			dropUntil[pn] = 0;
+			Weapon g;
+			int lv;
+			[g, lv] = Best(pmo, "GroundPound", "rsqml_groundpound");
+			if (lv <= 0) continue;
+			Strike(pmo, g, lv, dropMps[pn], 2.0);
+		}
+	}
 
 	// the pound itself, where you stand. k: 1 the plain pound, 2 from high (reach, damage and the show all times k)
 	void Strike(PlayerPawn pmo, Weapon g, int lv, double mps, double k)
