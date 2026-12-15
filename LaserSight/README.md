@@ -12,9 +12,9 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Do this | What happens | Needs |
 |---|---|---|
 | Hold a measured gun in either hand and point it | A tapered beam from that gun's muzzle along its barrel: brightest at the muzzle, fading evenly to nothing over 5 m and stopping at what it hits. No dot, unless it lands on a live monster that is not friendly (see below). Main hand red, off hand green | Laser Sight, Main Hand, Off Hand, Show Beam, Show Dot, Dot Only on Enemies: On (default); Color Mode: Per Hand (default); Beam Fade Length (default 5) |
-| Hold a measured gun in the main hand | Bright packets run down its beam from the muzzle to what it hits, a few at a time | Visual Flair on Beam: On (default) |
-| Hold a measured gun in the main hand with a quarter of its magazine or less left, or none | Its beam glitches in reds: pieces drop out and tear sideways, flickering red and white every 2 tics. The magazine is the one RSQ Gun Cards counts, and with Gun Cards loaded its Low Ammo Share is the line | Visual Flair on Beam: On (default) |
-| Hold a measured gun in the main hand with Gun Bonsai VR's fire, lightning, acid or poison on it | Fire: flame crawls along the beam. Lightning: the beam arcs and jumps. Acid: lime drips fall off it. Poison: violet drips. With more than one, they take turns every 2 seconds. Low ammo's glitch comes first | Visual Flair on Beam: On (default); RSQ Gun Bonsai VR |
+| Hold a measured gun in either hand | Bright packets run down its beam from the muzzle to what it hits, a few at a time | Visual Flair on Beam: On (default) |
+| Hold a measured gun in either hand with a quarter of its magazine or less left, or none | Its beam glitches in reds: pieces drop out, flickering red and white every 2 tics. The magazine is the one RSQ Gun Cards counts, and with Gun Cards loaded its Low Ammo Share is the line | Visual Flair on Beam: On (default) |
+| Hold a measured gun in either hand with Gun Bonsai VR's fire, lightning, acid or poison on it | Fire: flame crawls along the beam. Lightning: the beam flickers blue and white and breaks up. Acid: lime blobs slide down the beam. Poison: violet blobs. With more than one, they take turns every 2 seconds. Low ammo's glitch comes first | Visual Flair on Beam: On (default); RSQ Gun Bonsai VR |
 | Hold any other gun (plain Doom's own, or a pack's this mod has no measurement for) | No beam. Only the dot, traced from the controller along where the hand points, and only on a live monster that is not friendly | Show Dot, Dot Only on Enemies: On (default) |
 | Hold a melee weapon or a thing that is not a gun: a saber, the whip, a glove, the ShieldSaw, the Force hand, the hand grenade, a weapon set's bare hand | No beam and no dot on that hand. The test: the weapon is flagged MELEEWEAPON, or it is flagged CHEATNOTWEAPON and is not a measured gun | Show on Melee: Off (default) |
 | Hold nothing in a hand | Nothing is drawn on that hand, whatever the settings | |
@@ -189,7 +189,8 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 - The arc is followed for at most 140 tics (4 seconds) of flight and stops at the first wall, floor or body.
 - The beam's width has no setting. Its length is the longest of 72 fixed lengths, 10 cm to 6 m, that does not pass what it hits.
 - The beam is drawn on the gun every frame; the dot is a thing in the world moved once a tic.
-- Visual Flair on Beam is on the main hand's beam only. The off hand's beam is drawn plain: the engine puts a layer on the off controller only when the off hand's gun calls it, and then its model must be named for that gun's class, which only the pack that makes the gun can carry.
+- The off hand's beam is the md3 rod with Visual Flair on Beam only on guns whose pack carries the rod for them (BD22 VR Reloaded's guns, from tools/gen_offrods.py): the engine puts a layer on the off controller only when the off hand's gun calls it, and then its model must be named for that gun's class, which only the pack that makes the gun can carry. Any other gun in the off hand keeps the plain voxel beam.
+- Every look is drawn on the beam itself (owner 2026-12-15 15:11): flat sheets beside it read as a rectangle that hides on one side in the headset.
 - The range digits show one hand at a time. Under At Dot, with the dot hidden, they are drawn beside the gun.
 - While Laser Sight is On, QuestZDoom's own laser is held off even when Main Hand and Off Hand, or Show Beam and Show Dot, are all Off here.
 - Everything is drawn for the player at this machine only.

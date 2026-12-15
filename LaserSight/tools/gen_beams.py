@@ -588,7 +588,7 @@ def doom_patch(cols, h):
 # beam.zs swaps them onto the rod by name (A_ChangeModel, per surface). Plain: the as-shipped beam, no shader.
 # (name suffix, shader file or None) per look; the core's name ends C, the flair's F. LOOKS order = beam.zs LK_* order.
 LOOKS = [('0', None, None), ('P', 'pulse', None), ('G', 'glitch', 'glitch'), ('F', 'fire', 'fire'),
-         ('L', 'bolt', 'bolt'), ('A', None, 'drip'), ('X', None, 'drip')]
+         ('L', 'bolt', 'bolt'), ('A', 'drip', 'drip'), ('X', 'drip', 'drip')]
 DEFINES = {'A': {'RSLS_ACID': '1'}, 'X': {'RSLS_POISON': '1'}}
 
 def write_rods():
@@ -645,6 +645,7 @@ def write_rods():
             src = 'strip.lmp' if (surf == 'C' or shader) else 'none.lmp'
             w = ROD_W if src == 'strip.lmp' else 1
             tx.append('Texture "%s", %d, 1 { Patch "%s/%s", 0, 0 }' % (name, w, ROD_PATH, src))
+            if surf == 'F': shader = 'clear'   # no flair sheets (owner 2026-12-15 15:11): the second surface never draws
             if shader:
                 gl += ['HardwareShader texture "%s"' % name, '{', '\tShader "shaders/rsqls/%s.fp"' % shader, '\tSpeed 1.0']
                 defs = dict(DEFINES.get(suf, {}))
@@ -652,6 +653,8 @@ def write_rods():
                 for dk, dv in sorted(defs.items()): gl.append('\tDefine "%s" = "%s"' % (dk, dv))
                 gl += ['}', '']
     open(os.path.join(ROOT, 'TEXTURES.rsqls'), 'w').write('\n'.join(tx) + '\n')
+    # the rod's clear skin as MODELDEF names it, before beam.zs first swaps a look on: never drawn either
+    gl += ['HardwareShader texture "%s/none.lmp"' % ROD_PATH, '{', '\tShader "shaders/rsqls/clear.fp"', '\tSpeed 1.0', '}', '']
     open(os.path.join(ROOT, 'GLDEFS.rsqls'), 'w').write('\n'.join(gl))
     print('wrote %d md3 rods (%s), MODELDEF.rods, TEXTURES.rsqls, GLDEFS.rsqls' % (gi, ROD_PATH))
 

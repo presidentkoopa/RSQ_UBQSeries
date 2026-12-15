@@ -67,6 +67,15 @@ vec4 ProcessTexel()
 	vec3 col = h > head - 1.5 ? RSLS_HEAD : RSLS_TAIL;
 	return vec4(col * m0 * (1.0 - 0.7 * ph) * max(1.0 - x, 0.3), 1.0);
 #else
-	return getTexel(vTexCoord.st);
+	// on the beam itself (no sheets, owner 2026-12-15 15:11): blobs of the element's colour sliding down the beam, 2 cm
+	// long, one per 12 cm, falling toward the muzzle's far end at the drip pace
+	vec4 t = getTexel(vTexCoord.st);
+	float f2 = rsls_f();
+	float m2 = rsls_max(rsls_beam(0.0));
+	float x2 = f2 * rsls_ratio(m2);
+	float cm = x2 * RSLS_FADE - timer * 30.0;
+	float k2 = mod(cm, 12.0);
+	if (k2 < 2.0) t.rgb = (k2 < 1.0 ? RSLS_HEAD : RSLS_TAIL) * m2 * max(1.0 - x2, 0.35);
+	return t;
 #endif
 }

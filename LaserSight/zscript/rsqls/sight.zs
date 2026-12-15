@@ -930,7 +930,12 @@ class RSQLS_Sight : EventHandler
 				// the plain beam (Laser: PC VR's halo look went 2026-11-12, its code 2026-12-07); the main hand's md3 rod
 				// takes a table per length and wears a look (Visual Flair on Beam, owner 2026-12-15: beam.zs LookFor)
 				if (h == 0) bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm, k), bt.LookFor(p, h, w));
-				else bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm));
+				else
+				{
+					// the off hand: the md3 rod and its looks when its pack carries it (beam.zs OffRod), else the voxel rod
+					bool md = bt.OffRod(w);
+					bt.Show(p, h, w, row, gp, k, bt.Tint(beamRgb, a, fadeCm, md ? k : -1), md ? bt.LookFor(p, h, w) : RSQLS_Beams.LK_PLAIN, md);
+				}
 				if (RSQLS_Hand.Flag("rsqls_beam_sparkle", p, false))
 					Sparkle(h, beamAt, beamDir, (hitCm >= 0 ? min(hitCm, fadeCm) : fadeCm) * RSQLS_Hand.Upm() / 100.0, beamRgb, a);
 				beamOn = true;

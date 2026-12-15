@@ -300,7 +300,7 @@ class RSQLS_Beams : StaticEventHandler
 
 	// Put the beam layer on hand h's gun: placement pi, rod k, tint (the main hand's per length: Tint's k), following gun
 	// layer gp; look: LK_*, worn by the main hand's rod.
-	void Show(PlayerInfo p, int h, Weapon w, int ci, PSprite gp, int k, TranslationID tint, int look = LK_PLAIN)
+	void Show(PlayerInfo p, int h, Weapon w, int ci, PSprite gp, int k, TranslationID tint, int look = LK_PLAIN, bool offMd3 = false)
 	{
 		int id = (h == 0) ? LAYER_MAIN : LAYER_OFF;
 		if (!beamState || !p.mo) return;
@@ -360,6 +360,8 @@ class RSQLS_Beams : StaticEventHandler
 			// A mirrored gun model turns the other way sideways: cancel the gun layer's x twice
 			if (mir) { psp.x = -2 * gp.x; psp.oldx = -2 * gp.oldx; }
 			else { psp.x = 0; psp.oldx = 0; }
+			// the off hand's md3 rod (its pack carries it in model slot OFF_SLOT: OffRod) wears the looks on the gun itself
+			if (offMd3) Wear(1, w, look, OFF_SLOT);
 			return;
 		}
 		// THE MAIN HAND: the gun layer's offset copied (the sum ADDWEAPON makes for a gun's own layer, see the top) with the
@@ -392,13 +394,52 @@ class RSQLS_Beams : StaticEventHandler
 	// the look on the rod's two surfaces, by name, one surface at a time (CMDL_USESURFACESKIN: the item's MODELDEF surface
 	// skins are replaced each, r_data/models.cpp CalcModelOverrides), only when it changes. The item draws nothing else,
 	// so nothing else swaps its skins (RSQ FX Lab: Guns swaps the GUNS').
-	private void Wear(int h, Actor on, int look)
+	// NO FLAIR SHEETS (owner 2026-12-15 15:11: the beam showed a rectangle on one side and not the other): the rod's second
+	// surface, two flat sheets along the beam the looks used to paint tears, sparks, flames and drips on, always wears
+	// the clear skin (RSLB0F, shaders/rsqls/clear.fp: never a pixel). Every look is drawn on the beam's own core.
+	// slot: the rod's model slot on `on` (0 the main hand's item; the off hand's gun: OFF_SLOT).
+	private void Wear(int h, Actor on, int look, int slot = 0)
 	{
 		look = clamp(look, LK_PLAIN, LK_POISON);
 		if (!on || (lookAt[h] == on && lookOn[h] == look)) return;
-		on.A_ChangeModel("", 0, "", "", 0, "", CORE[look], CMDL_USESURFACESKIN);
-		on.A_ChangeModel("", 0, "", "", 1, "", FLAIR[look], CMDL_USESURFACESKIN);
+		on.A_ChangeModel("", slot, "", "", 0, "", CORE[look], CMDL_USESURFACESKIN);
+		on.A_ChangeModel("", slot, "", "", 1, "", FLAIR[LK_PLAIN], CMDL_USESURFACESKIN);
 		lookAt[h] = on; lookOn[h] = look;
+	}
+
+	// THE OFF HAND'S MD3 ROD (owner 2026-12-15 15:08: "get the fucking other laser sight"; 15:09 "what part of vr means one
+	// fucking controller"). A layer on the off controller must be called by the off-hand gun, and MODELDEF finds its model
+	// by that gun's class, so the pack that defines the guns carries the blocks (tools/gen_offrods.py: BD22 VR Reloaded's
+	// MODELDEF.rsqls, model slot 4) and lists the classes in a lump RSQLSOFF. A listed off-hand gun gets the md3 rod, its
+	// rod tint and the looks, as the main hand; any other keeps the voxel rod (VOXELDEF), its own block winning over the
+	// voxel on the same sprite frame (models.cpp FindModelFrameRaw).
+	const OFF_SLOT = 4;
+	private transient Array<Name> offRods;
+	private transient bool offRead;
+	bool OffRod(Weapon w)
+	{
+		if (!w) return false;
+		if (!offRead)
+		{
+			offRead = true;
+			int lump = -1;
+			while ((lump = Wads.FindLump("RSQLSOFF", lump + 1)) >= 0)
+			{
+				Array<String> lines;
+				String txt = Wads.ReadLump(lump);
+				txt.Replace("\r", "");
+				txt.Split(lines, "\n");
+				for (int i = 0; i < lines.Size(); i++)
+				{
+					String l = lines[i];
+					l.StripRight();
+					if (l.Length() > 0 && l.Left(2) != "//" && l.Left(1) != "#") offRods.Push(Name(l));
+				}
+			}
+		}
+		Name c = w.GetClassName();
+		for (int i = 0; i < offRods.Size(); i++) if (offRods[i] == c) return true;
+		return false;
 	}
 
 	// Which look hand h's beam wears now: low ammo's glitch over the elements over the pulses; plain with Visual Flair on
