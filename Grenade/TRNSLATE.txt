@@ -41,3 +41,6 @@ RSQGN_H09 = "0:255=%[0,0,0]:[1.21,0.57,1.85]"   // hue 270 #9226FF
 RSQGN_H10 = "0:255=%[0,0,0]:[1.85,0.57,1.85]"   // hue 300 #FF26FF
 RSQGN_H11 = "0:255=%[0,0,0]:[1.85,0.57,1.21]"   // hue 330 #FF2692
 // ---- end of the generated block ----
+// Extra Blast Looks (vx.zs, 2026-12-15): Charm's twinkles and Infight's marks, softer than K7 / K8 so the pixel frames keep their shading
+RSQGN_VxPink = "0:255=%[0,0,0]:[1.10,0.45,0.85]"
+RSQGN_VxGreen = "0:255=%[0,0,0]:[0.45,1.10,0.55]"

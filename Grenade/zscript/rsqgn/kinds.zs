@@ -100,7 +100,9 @@ class RSQGN_Kind play
 	{
 		at.A_AlertMonsters();
 		bool newBlast = RSQGN_Fx.NewGrenade();
-		if (newBlast && (Fireball(k) || RSQGN_Fx.ColourMode() == 3)) RSQGN_Boom.ForGrenade(at, k);
+		RSQGN_Boom boom = null;
+		if (newBlast && (Fireball(k) || RSQGN_Fx.ColourMode() == 3)) boom = RSQGN_Boom.ForGrenade(at, k);
+		RSQGN_Vx.ForKind(at, k, by, boom);   // Extra Blast Looks (vx.zs): on half the blasts, beside all of the below
 		if (Fireball(k))
 		{
 			if (RSQGN_Fx.Kinetic(false))

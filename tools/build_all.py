@@ -50,7 +50,7 @@ MODS = {
     'Grenade':      ('RSQ_Grenade.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt', 'MODELDEF.txt', 'MODELDEF.kinds.txt',
                      'MODELDEF.guncards.txt', 'RSQGCOFF.txt',
                      'SNDINFO.txt', 'TRNSLATE.txt', 'DECALDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sounds',
-                     'sprites', 'graphics']),   # DECALDEF + graphics/: the explosions' wall scorch (11-09); MODELDEF.guncards.txt,
+                     'sprites', 'graphics', 'TEXTURES.txt', 'GLDEFS.txt', 'shaders']),   # TEXTURES/GLDEFS/shaders: the extra blast looks (vx.zs, tools/gen_vx.py)   # DECALDEF + graphics/: the explosions' wall scorch (11-09); MODELDEF.guncards.txt,
                                                 # RSQGCOFF.txt, models/rsqgn/gcmc: Gun Cards' small card in the off hand (11-16,
                                                 # GunCards/tools/gen_modelcard.py; was the RSQ_GunCards_Grenade.pk3 bridge)
     'Melee':        ('RSQ_Melee.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'KEYCONF.txt', 'RSQMLBTN.txt',

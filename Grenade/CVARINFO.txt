@@ -68,3 +68,16 @@ nosave bool   rsqgn_chain_escalate = true; // Chain Escalation: each link blows 
 nosave bool   rsqgn_chain_kick  = true;  // Screen Kick on Chains: a small short quake from the third link up (owner 2026-12-14: on by default, his own setting)
 nosave bool rsqgn_bd_launchers = true;   // Brutal Doom's Launchers (owner 11-09): BD's rocket and grenade launcher shots go off with our blast (bdlaunch.zs)
 nosave int    rsqgn_ceilfit = 2;            // Explosions Under the Ceiling (owner 2026-11-23: "some of our explosions clip through ceilings"): 0 Off, 1 RSQ Grenade's, 2 Every Mod's (explosions.zs RSQGN_CeilFit / RSQGN_CeilWatch)
+
+// EXTRA BLAST LOOKS (owner 2026-12-15 13:12, "all of them"; zscript/rsqgn/vx.zs): each on, its look plays on half of
+// those blasts at random, beside the original (the other half: the original alone); off, the original every time
+nosave bool   rsqgn_vx_barrel     = true;   // Barrel Ring and Chunks: a floor shockwave ring out to the blast's reach, 7 hot chunks (#5-#9)
+nosave bool   rsqgn_vx_frag       = true;   // Frag Chunks: 6 hot chunks thrown out, growing as they fly
+nosave bool   rsqgn_vx_incendiary = true;   // Incendiary: the PS1 fire -- a fire column, a ring of burning fuel, 9 burning globs, more flames on the ground
+nosave bool   rsqgn_vx_freeze     = true;   // Freeze: a cold-snap ring, frost creep, a crown of 10 big crystals that shatter, 14 big glinting shards
+nosave bool   rsqgn_vx_impact     = true;   // Impact: hit-stop (the blast holds 3 tics), a streak star, three shock rings, rubble
+nosave bool   rsqgn_vx_stun       = true;   // Stun: jumping pixel lightning, torn on the glitch beats, two pulse rings
+nosave bool   rsqgn_vx_smoke      = true;   // Smoke: a burst at once, puffs rolling out low and a hissing column, mesh see-through
+nosave bool   rsqgn_vx_flash      = true;   // Flash: a hard pixel star, 8 rays, a negative afterimage
+nosave bool   rsqgn_vx_charm      = true;   // Charm: pink twinkles spiralling up, two slow pink rings
+nosave bool   rsqgn_vx_infight    = true;   // Infight: anger marks popping, green arcs, two fast green rings

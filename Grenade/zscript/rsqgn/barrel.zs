@@ -513,6 +513,7 @@ class RSQGN_BarrelLayer : RSQGN_BarrelBit
 	{
 		if (IsFrozen()) return;
 		ClearInterpolation();
+		if (fx && fx.boss && fx.boss.Held()) return;   // hit-stop (Extra Blast Looks, Impact: vx.zs)
 		age += RSQGN_Clock.W();
 		if (age >= RSQGN_BarrelData.L_TLEN(idx)) { Destroy(); return; }
 		Apply();
@@ -718,6 +719,7 @@ class RSQGN_BarrelFX : Actor
 	override void Tick()
 	{
 		if (IsFrozen()) return;
+		if (boss && boss.Held()) return;   // hit-stop (Extra Blast Looks, Impact: vx.zs)
 		// its layers, embers and debris start on the sequence's own tics: in slow motion a tic of it every 1/w real tics
 		clk += RSQGN_Clock.W();
 		while (clk >= 1.0)

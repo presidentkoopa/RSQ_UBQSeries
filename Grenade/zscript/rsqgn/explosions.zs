@@ -484,6 +484,10 @@ class RSQGN_Boom : Actor
 	// ---- THE SHRAPNEL (seqg.Shrapnel; under water ctx_g.WaterShrapnel) ----
 	Array<double> shX, shY, shZ, shVX, shVY, shVZ, shGone, shWallAt, shWNX, shWNY;
 	Array<int> shT0, shLife, shBig, shHit, shRetrace, shOn;
+	// ---- HIT-STOP (Extra Blast Looks, Impact: vx.zs) -- the blast's own layers hold still for a few tics on the hit ----
+	int holdFrom, holdUntil;
+	void HoldFor(int n) { holdFrom = level.maptime + 1; holdUntil = holdFrom + n; }
+	bool Held() { return holdUntil > 0 && level.maptime >= holdFrom && level.maptime < holdUntil; }
 	// ---- THE BUBBLES (ctx_a.Bubbles) ----
 	Array<double> buX, buY, buZ, buV, buS;
 	Array<int> buT;
@@ -671,6 +675,7 @@ class RSQGN_Boom : Actor
 			}
 		}
 		else RSQGN_BarrelFX.PlayFX(pos, s, self, k, !waterOn);
+		if (isBarrel && !finale && !waterOn) RSQGN_Vx.ForBarrel(self);   // Extra Blast Looks: Barrel Ring and Chunks (vx.zs)
 		if (!waterOn)
 		{
 			if (skeet) RSQGN_BarrelFX.PlayFX(pos, RSQGN_BarrelData.G_SKEET, self, 1.0);

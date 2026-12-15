@@ -143,6 +143,19 @@ OptionMenu "RSQGN_Test"
 	// tip: Most explosion effects alive at once; past it a blast shows its first tic only.
 	Slider "Effects Cap", "rsqgn_barrel_cap", 100, 2000, 50, 0
 	StaticText " "
+	// (owner 2026-12-15 13:12) Extra Blast Looks, vx.zs: each on, half of those blasts get it beside the original
+	StaticText "Extra Blast Looks", "Gold"
+	Option "Barrel Ring and Chunks", "rsqgn_vx_barrel", "OnOff"
+	Option "Frag Chunks", "rsqgn_vx_frag", "OnOff"
+	Option "Incendiary", "rsqgn_vx_incendiary", "OnOff"
+	Option "Freeze", "rsqgn_vx_freeze", "OnOff"
+	Option "Impact", "rsqgn_vx_impact", "OnOff"
+	Option "Stun", "rsqgn_vx_stun", "OnOff"
+	Option "Smoke", "rsqgn_vx_smoke", "OnOff"
+	Option "Flash", "rsqgn_vx_flash", "OnOff"
+	Option "Charm", "rsqgn_vx_charm", "OnOff"
+	Option "Infight", "rsqgn_vx_infight", "OnOff"
+	StaticText " "
 	StaticText "Contexts", "Gold"
 	// tip: The room changes a blast (the rows below); off, every blast is as in the open.
 	Option "Contexts", "rsqgn_ctx", "OnOff"
