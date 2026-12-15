@@ -2208,10 +2208,20 @@ class RSQCT_Classes : EventHandler
 		livesWas = lv ? lv.GetInt() : -1;
 		if (lv) { if (lw) lw.SetInt(livesWas); lv.SetInt(2); }
 		c.SetInt(1);
+		// AN IMP WITH HUMANOID THRALLS (owner 2026-12-15 17:18): RSQ Miniboss's forced squad for this map
+		let fb = CVar.FindCVar("rsqmb_force_boss"), ft = CVar.FindCVar("rsqmb_force_thrall");
+		if (fb && ft)
+		{
+			fb.SetString((bd && There("Imp")) ? "Imp" : "DoomImp");
+			ft.SetString((bd && There("RifleZombie")) ? "RifleZombie" : "ZombieMan");
+		}
 		Log(String.Format("the Boss: thrall health Normal for this room (was %d)", thrallWas));
 	}
 	void ThrallRestore()
 	{
+		let fb = CVar.FindCVar("rsqmb_force_boss"), ft = CVar.FindCVar("rsqmb_force_thrall");
+		if (fb) fb.SetString("");
+		if (ft) ft.SetString("");
 		if (!thrallHeld) return;
 		thrallHeld = false;
 		let c = CVar.FindCVar("rsqmb_thrall_health");

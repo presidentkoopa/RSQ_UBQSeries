@@ -302,3 +302,7 @@ nosave bool rsqmb_trim_beads = true;       // the thrall trails' beads as pooled
 nosave bool rsqmb_champ_aura = true;       // Champion Aura (owner-approved look 2026-12-14): a pixel ring on the floor under a boosted legendary champion in its color, a burst on its power (champaura.zs). Off: as before
 nosave bool rsqmb_trim_midas = true;       // the Gold Champion's touch skips monsters already gold (it did nothing to them)
 nosave bool rsqmb_trim_creep = true;       // a Champion's flat creep is not moved when it already lies on the floor
+// The Tutorial's own squad (owner 2026-12-15 17:18): class names RSQ Controls sets while you are in its THE BOSS room;
+// read only in the map RSQCLASS (bossfight.zs PlanArrival). Empty: the usual pick.
+nosave string rsqmb_force_boss = "";
+nosave string rsqmb_force_thrall = "";

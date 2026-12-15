@@ -859,20 +859,34 @@ extend class RSQMB_Handler
 		// jobs; a pick with no room gives way to the next. Without it (or a Big Boss): the map's own roster as before.
 		bool mix = MixOn(big);
 		Array<String> cand;
-		if (mix) MixBosses(p, tier, cand);
+		// THE TUTORIAL'S OWN SQUAD (owner 2026-12-15 17:18: "training miniboss should be a imp with humanoid thralls, 2
+		// lives"): in the Tutorial's map only, the Boss is the class named in rsqmb_force_boss and every thrall the class
+		// in rsqmb_force_thrall (RSQ Controls sets both as you enter THE BOSS and clears them as you leave)
+		String fbn = "", ftn = "";
+		if (!big && level.MapName ~== "RSQCLASS")
+		{
+			let fbv = CVar.FindCVar('rsqmb_force_boss'), ftv = CVar.FindCVar('rsqmb_force_thrall');
+			fbn = fbv ? fbv.GetString() : ""; ftn = ftv ? ftv.GetString() : "";
+			class<Actor> fbc = fbn, ftc = ftn;
+			if (!fbc || !ftc) { fbn = ""; ftn = ""; }
+		}
+		bool forced = fbn != "";
+		if (forced) { mix = false; cand.Push(fbn); if (debug) Console.Printf("RSQMB the Tutorial's squad: Boss %s, thralls %s", fbn, ftn); }
+		else if (mix) MixBosses(p, tier, cand);
 		if (cand.Size() == 0) { mix = false; cand.Push(rosterCls[clamp(bi, 0, n - 1)]); }
 		for (int ci = 0; ci < cand.Size(); ci++)
 		{
 			class<Actor> bc = cand[ci];
 			if (!bc) continue;
 			Array<String> tc;
-			if (mix) MixThralls(cand[ci], want, tier, tc);
+			if (forced) { for (int i = 0; i < want; i++) tc.Push(ftn); }
+			else if (mix) MixThralls(cand[ci], want, tier, tc);
 			else
 			{
 				int lo = int(bi * max(0.0, 0.25 + 0.1 * tier));
 				for (int i = 0; i < want; i++) tc.Push(rosterCls[bi > 0 ? random[rsqmbbf](min(lo, bi - 1), bi - 1) : 0]);
 			}
-			bc = ApplyFrom(bc, tc, p);   // RSQ Monsters > Bossfight: Miniboss From / Thralls From (fight.zs)
+			if (!forced) bc = ApplyFrom(bc, tc, p);   // RSQ Monsters > Bossfight: Miniboss From / Thralls From (fight.zs)
 			if (!bc) continue;
 			if (mix) MixLog(tc);
 			// A BIG BOSS (bigboss.zs): the same thralls; the monster an EX-tier one of RSQ Monsters (without it: the map's
