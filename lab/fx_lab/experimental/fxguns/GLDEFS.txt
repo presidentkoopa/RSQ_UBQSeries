@@ -1003,607 +1003,7 @@ HardwareShader "models/rsqfxg/heat/h244.png"
 	Define "RS_HEAT_LEVEL" = "1.00"
 }
 
-// ---- EXPERIMENTAL: the tier ladder bands (Rarity Colours, Kill Streak, Low Ammo) ----
-
-HardwareShader "models/rsqfxg/band/green/g00.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g01.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g02.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g03.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g04.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g05.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g06.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g07.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g08.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g09.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g10.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g11.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g12.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g13.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g14.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g15.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g16.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g17.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g18.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g19.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g20.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g21.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g22.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g23.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/green/g24.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.314, 1.000, 0.314)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g00.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g01.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g02.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g03.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g04.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g05.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g06.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g07.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g08.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g09.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g10.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g11.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g12.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g13.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g14.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g15.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g16.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g17.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g18.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g19.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g20.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g21.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g22.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g23.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/blue/g24.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.353, 0.549, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g00.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g01.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g02.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g03.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g04.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g05.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g06.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g07.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g08.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g09.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g10.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g11.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g12.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g13.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g14.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g15.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g16.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g17.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g18.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g19.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g20.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g21.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g22.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g23.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
-
-HardwareShader "models/rsqfxg/band/purple/g24.png"
-{
-	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
-	Speed 1.0
-	Define "RS_GOLD_MIX" = "0.55"
-	Define "RS_GOLD_TINT" = "vec3(0.753, 0.376, 1.000)"
-}
+// ---- EXPERIMENTAL: the empty magazine glitch (red only; green, blue, purple are legendary colours) ----
 
 HardwareShader "models/rsqfxg/band/red/g00.png"
 {
@@ -1804,4 +1204,207 @@ HardwareShader "models/rsqfxg/band/red/g24.png"
 	Define "RS_GOLD_MIX" = "0.55"
 	Define "RS_GOLD_TINT" = "vec3(1.000, 0.235, 0.196)"
 }
+
+// ---- EXPERIMENTAL: the event beats (head shot, level-up, life) are fullbright ----
+
+material texture "models/rsqfxg/event/c001.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c002.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c011.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c012.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c021.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c022.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c031.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c032.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c041.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c042.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c051.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c052.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c061.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c062.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c071.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c072.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c081.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c082.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c091.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c092.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c101.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c102.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c111.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c112.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c121.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c122.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c131.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c132.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c141.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c142.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c151.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c152.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c161.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c162.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c171.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c172.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c181.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c182.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c191.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c192.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c201.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c202.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c211.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c212.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c221.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c222.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c231.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c232.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c241.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c242.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l001.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l002.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l011.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l012.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l021.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l022.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l031.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l032.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l041.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l042.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l051.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l052.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l061.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l062.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l071.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l072.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l081.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l082.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l091.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l092.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l101.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l102.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l111.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l112.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l121.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l122.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l131.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l132.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l141.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l142.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l151.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l152.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l161.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l162.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l171.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l172.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l181.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l182.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l191.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l192.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l201.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l202.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l211.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l212.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l221.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l222.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l231.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l232.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l241.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l242.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s001.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s002.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s003.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s004.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s011.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s012.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s013.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s014.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s021.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s022.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s023.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s024.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s031.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s032.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s033.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s034.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s041.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s042.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s043.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s044.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s051.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s052.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s053.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s054.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s061.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s062.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s063.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s064.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s071.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s072.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s073.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s074.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s081.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s082.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s083.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s084.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s091.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s092.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s093.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s094.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s101.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s102.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s103.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s104.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s111.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s112.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s113.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s114.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s121.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s122.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s123.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s124.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s131.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s132.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s133.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s134.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s141.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s142.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s143.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s144.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s151.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s152.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s153.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s154.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s161.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s162.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s163.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s164.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s171.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s172.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s173.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s174.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s181.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s182.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s183.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s184.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s191.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s192.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s193.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s194.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s201.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s202.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s203.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s204.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s211.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s212.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s213.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s214.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s221.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s222.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s223.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s224.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s231.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s232.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s233.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s234.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s241.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s242.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s243.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s244.png" { brightmap "models/rsqfxg/event/white8.png" }
 

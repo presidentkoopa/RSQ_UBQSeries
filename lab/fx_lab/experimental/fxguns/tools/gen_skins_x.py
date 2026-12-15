@@ -26,8 +26,18 @@ import gen_skins as G  # noqa: E402
 BDVR = sys.argv[1] if len(sys.argv) > 1 else G.BDVR
 OUTM = G.OUTM
 
-# the tier ladder's colours (RSQ Monsters / FXLab Enemies TIERRGB): green 2, blue 3, purple 4, red 10
-BANDS = {'green': (0x50, 0xFF, 0x50), 'blue': (0x5A, 0x8C, 0xFF), 'purple': (0xC0, 0x60, 0xFF), 'red': (0xFF, 0x3C, 0x32)}
+# COLOURS (owner 2026-12-15 06:45: legendary colours are reserved, every colour keeps one meaning)
+#   reserved for legendaries: LegenDoom's bands and the gold skin (green, blue, purple, orange, gold): nothing here uses them
+#   red      ammo running out and the empty glitch      RSQ Monsters' red tier colour, the series' danger red
+#   cyan     a head shot                                 RS Score's crit cyan, Score/TEXTCOLO.txt:84 (#40E0F0)
+#   white    a Gun Bonsai level-up sweep                 (gold would be a legendary's colour)
+#   ice      a Score life (+1UP)                         RS Score's own +1UP flash, Score/zscript/rsscore/handler.zs:1115 (C0 E0 FF)
+BANDS = {'red': (0xFF, 0x3C, 0x32)}
+CYAN = (0x40, 0xE0, 0xF0)
+LIFE = (0xC0, 0xE0, 0xFF)
+WHITE = (0xFF, 0xFF, 0xFF)
+AMMO_T = (0.18, 0.34, 0.50, 0.66, 0.82)     # Ammo Red: the five steps from half a magazine to its last round
+EV = 256                                     # event and ammo skins are capped at this (small, swapped for a few tics)
 
 
 def ramp(c, n=8):
@@ -85,6 +95,64 @@ def muzzle_mask(surfs, size=256):
     return Image.merge('RGB', (R, Gm, Image.new('L', (size, size), 0)))
 
 
+def axis_map(surfs, size=256):
+    """R: where each triangle sits along the gun's long axis, 0 at the breech end .. 255 at the muzzle; G: covered"""
+    xs = np.array([v[0] for s in surfs for v in s[3]])
+    yz = np.array([(v[1], v[2]) for s in surfs for v in s[3]])
+    lo, hi = xs.min(), xs.max()
+    span = max(hi - lo, 1e-3)
+
+    def cross(sel):
+        p = yz[sel]
+        if len(p) < 3:
+            return 1e9
+        return float(np.ptp(p[:, 0]) * np.ptp(p[:, 1]) + 1e-3)
+    plus = cross(xs > hi - 0.12 * span) <= cross(xs < lo + 0.12 * span)
+    R = Image.new('L', (size, size), 0)
+    Gm = Image.new('L', (size, size), 0)
+    dr, dg = ImageDraw.Draw(R), ImageDraw.Draw(Gm)
+    for name, tris, st, xyz in surfs:
+        for t in tris:
+            cx = sum(xyz[i][0] for i in t) / 3.0
+            u = (cx - lo) / span if plus else (hi - cx) / span
+            poly = [((st[i][0] % 1.0) * size, (st[i][1] % 1.0) * size) for i in t]
+            dr.polygon(poly, fill=int(255 * min(1.0, max(0.0, u))))
+            dg.polygon(poly, fill=255)
+    return R.filter(ImageFilter.MaxFilter(5)), Gm.filter(ImageFilter.MaxFilter(5))
+
+
+def tinted(base, col, t, lift=0.0):
+    """the skin pulled toward `col` by t, keeping its own light and dark (the colour's ramp indexed by the skin's light)"""
+    a = np.asarray(base.convert('RGB'), np.float32)
+    lum = (a @ np.array([0.299, 0.587, 0.114], np.float32)) / 255.0
+    lum = np.clip(lum * (1.0 - lift) + lift, 0, 0.9999)
+    rp = np.array(ramp(col), np.float32)
+    tgt = rp[(lum * len(rp)).astype(int)]
+    return Image.fromarray(np.clip(a * (1 - t) + tgt * t, 0, 255).astype(np.uint8), 'RGB')
+
+
+def reddened(base, t):
+    """Ammo Red: the skin's own colour drains as red comes in, so it reads red, never orange (orange is heat's and a
+    legendary's): grey by 2t (all grey by mid ramp), then red scaled by the skin's own light, mixed by t"""
+    a = np.asarray(base.convert('RGB'), np.float32)
+    lum = (a @ np.array([0.299, 0.587, 0.114], np.float32))[..., None]
+    g = min(1.0, 2.0 * t)                                   # the colour is gone by mid ramp
+    d = a * (1 - g) + lum * g
+    red = np.clip(lum * np.array([1.25, 0.22, 0.18], np.float32), 0, 255)
+    return Image.fromarray(np.clip(d * (1 - t) + red * t, 0, 255).astype(np.uint8), 'RGB')
+
+
+def sweep(base, R, Gm, c, width=0.14):
+    """one frame of the level-up sweep: a white band across the gun at `c` along its axis (0 breech .. 1 muzzle)"""
+    a = np.asarray(base.convert('RGB'), np.float32)
+    u = np.asarray(R.resize(base.size, Image.NEAREST), np.float32) / 255.0
+    g = np.asarray(Gm.resize(base.size, Image.NEAREST), np.float32) / 255.0
+    k = np.clip(1.0 - np.abs(u - c) / width, 0, 1) * (g > 0.5)
+    k = np.floor(k * 3.0) / 3.0                              # three hard steps, pixel style (lab/fx_lab/STYLE.md)
+    out = a + (255.0 - a) * (0.85 * k)[..., None]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGB')
+
+
 def cap(img, n=512):
     if max(img.size) <= n:
         return img
@@ -111,14 +179,48 @@ def main():
         if line.startswith('HardwareShader "models/rsqfxg/gold/') and i > 0 and gl[i - 1].startswith('// '):
             gold_src[line.split('/')[-1].rstrip('"')] = gl[i - 1][3:].strip().lower()
     # BAND SKINS
+    import shutil
+    if os.path.isdir(os.path.join(OUTM, 'band')):
+        shutil.rmtree(os.path.join(OUTM, 'band'))          # green, blue, purple were legendary colours: gone (06:45)
+    for d in ('ammo', 'event'):
+        if os.path.isdir(os.path.join(OUTM, d)):
+            shutil.rmtree(os.path.join(OUTM, d))
+        os.makedirs(os.path.join(OUTM, d))
     for b in BANDS:
         os.makedirs(os.path.join(OUTM, 'band', b), exist_ok=True)
-        for f in os.listdir(os.path.join(OUTM, 'band', b)):
-            os.remove(os.path.join(OUTM, 'band', b, f))
     for f in sorted(gold_src):
         g = Image.open(os.path.join(OUTM, 'gold', f))
         for b in BANDS:
             G.save_png(band_skin(g, b), os.path.join(OUTM, 'band', b, f), 0)
+    # AMMO RED, THE EVENT BEATS: per gold-capable skin (the same guns the gold and the empty glitch reach)
+    swept = 0
+    for f, skin in sorted(gold_src.items()):
+        if skin not in lower:
+            continue
+        k = f[1:3]
+        base = cap(Image.open(io.BytesIO(z.read(lower[skin]))).convert('RGB'), EV)
+        for i, t in enumerate(AMMO_T):
+            G.save_png(reddened(base, t), os.path.join(OUTM, 'ammo', 'a%s%d.png' % (k, i + 1)))
+        G.save_png(tinted(base, CYAN, 0.78, 0.35), os.path.join(OUTM, 'event', 'c%s1.png' % k))
+        G.save_png(tinted(base, CYAN, 0.42, 0.2), os.path.join(OUTM, 'event', 'c%s2.png' % k))
+        G.save_png(tinted(base, LIFE, 0.80, 0.35), os.path.join(OUTM, 'event', 'l%s1.png' % k))
+        G.save_png(tinted(base, LIFE, 0.45, 0.2), os.path.join(OUTM, 'event', 'l%s2.png' % k))
+        R = Gm = None
+        mdl = skin_md3.get(skin)
+        if mdl and mdl in lower and mdl.endswith('.md3'):
+            try:
+                R, Gm = axis_map(G.md3(z.read(lower[mdl])), EV)
+            except Exception as ex:
+                print('  sweep: no axis for', skin, ex)
+        for i, c in enumerate((0.92, 0.66, 0.40, 0.14)):    # muzzle to stock, one frame every 2 tics
+            if R is not None:
+                img = sweep(base, R, Gm, c)
+            else:                                           # no mesh this reader takes: a white pulse instead
+                img = tinted(base, WHITE, (0.7, 0.5, 0.3, 0.15)[i], 0.3)
+            G.save_png(img, os.path.join(OUTM, 'event', 's%s%d.png' % (k, i + 1)))
+        swept += R is not None
+    print('ammo/event skins for %d guns (%d with a mesh sweep)' % (len(gold_src), swept))
+
     # HEAT ON EVERY GUN: one set per gold-capable skin not already hand-made (mg, pl)
     hand = {h[0].lower(): k for k, h in G.HEAT.items()}
     heat_key = {}
@@ -151,13 +253,20 @@ def main():
                     '\tShader "shaders/rsqfxg/RS_Overheat.fp"', '\tSpeed 1.0',
                     '\tTexture "RSHeatMask" "models/rsqfxg/heat/%s_mask.png"' % k,
                     '\tDefine "RS_HEAT_LEVEL" = "%.2f"' % (lv / 4.0), '}', '']
-    add += ['// ---- EXPERIMENTAL: the tier ladder bands (Rarity Colours, Kill Streak, Low Ammo) ----', '']
+    add += ['// ---- EXPERIMENTAL: the empty magazine glitch (red only; green, blue, purple are legendary colours) ----', '']
     for b, c in BANDS.items():
         tint = 'vec3(%.3f, %.3f, %.3f)' % tuple(v / 255.0 for v in c)
         for f in sorted(gold_src):
             add += ['HardwareShader "models/rsqfxg/band/%s/%s"' % (b, f), '{',
                     '\tShader "shaders/rsqfxg/RS_GoldShimmer.fp"', '\tSpeed 1.0',
                     '\tDefine "RS_GOLD_MIX" = "0.55"', '\tDefine "RS_GOLD_TINT" = "%s"' % tint, '}', '']
+    # the event beats glow: a white brightmap, so a pulse reads in a dark room
+    Image.new('L', (8, 8), 255).save(os.path.join(OUTM, 'event', 'white8.png'))
+    add += ['// ---- EXPERIMENTAL: the event beats (head shot, level-up, life) are fullbright ----', '']
+    for f in sorted(os.listdir(os.path.join(OUTM, 'event'))):
+        if f != 'white8.png':
+            add += ['material texture "models/rsqfxg/event/%s" { brightmap "models/rsqfxg/event/white8.png" }' % f]
+    add += ['']
     with open(os.path.join(GUNS, 'GLDEFS.txt'), 'a') as fh:
         fh.write('\n'.join(add) + '\n')
     # the table: Heat[] gets the new set for every gun whose gold skin has one

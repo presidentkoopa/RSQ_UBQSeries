@@ -2,15 +2,17 @@
 // (rsqfxgx_, not the shipped pack's rsqfxg_), so this build starts with its own defaults: every gun effect ON. The
 // saber extras stay OFF unless asked for (owner 2026-12-14 15:02: a second option, never replacing the saber's own).
 server bool rsqfxgx_on = true;         // master of the guns' effects (not the saber extras)
-server bool rsqfxgx_overheat = true;   // the Minigun and Plasma Gun glow hotter the longer they fire, then smoke
-server bool rsqfxgx_heatall = true;    // EXPERIMENTAL: every other gun heats too (its own heat set, drawn from its mesh)
+server bool rsqfxgx_overheat = true;   // (kept for the one-time reset only: the Heat row is rsqfxgx_heatall, every gun)
+server bool rsqfxgx_heatall = true;    // Heat: every gun glows hotter the longer it fires (its own heat set), then smokes
 server bool rsqfxgx_legend = true;     // legendary guns' trails and tracers in the rarity's color
 server bool rsqfxgx_slowmo = true;     // trails and tracers while RSQ SlowMo slows time
 server bool rsqfxgx_gold = true;       // legendary guns wear gold
-server bool rsqfxgx_rarity = true;     // EXPERIMENTAL: legendary guns wear their rarity's band (green, blue, purple; gold at the top)
-server bool rsqfxgx_streak = true;     // EXPERIMENTAL: a kill chain lights the gun green, blue, purple, then gold
-server bool rsqfxgx_reload = true;     // EXPERIMENTAL: a finished reload flashes the gun gold for a moment
-server bool rsqfxgx_lowammo = true;    // EXPERIMENTAL: a gun low on ammo pulses red
+// THE GUN'S COLOURS (owner 2026-12-15): green, blue, purple, orange and gold belong to legendaries; one meaning each.
+server bool rsqfxgx_ammored = true;    // Ammo Red: the magazine below half turns the gun slowly red, very red near empty
+server bool rsqfxgx_empty = true;      // Empty Glitch: an empty magazine shows the red glitch skin, steady
+server bool rsqfxgx_hspulse = true;    // Headshot Pulse: one quick cyan pulse (RS Score's crit cyan) on the gun that fired
+server bool rsqfxgx_lvsweep = true;    // Level-Up Sweep: one white sweep down the gun whose Gun Bonsai level filled
+server bool rsqfxgx_lifepulse = true;  // Life-Up Pulse: one pulse in Score's +1UP colour (pale ice) on both guns
 server bool rsqfxgx_saber = false;     // OFF, its own switch (not under the master): extra sparks on RSQ Saber's clashes
                                        // and extra Force Lightning arcs, on top of the saber's own (never replacing them)
 server bool rsqfxgx_flightning = false; // OFF, its own switch (not under the master): Force Lightning's new look

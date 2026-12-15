@@ -13,11 +13,19 @@ OptionMenu "RSQFXG_Options"
 	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
 	Option "FX Lab: Guns", "rsqfxgx_on", "OnOff"
 	StaticText " "
-	StaticText "Heat", 1
-	// tip: The Minigun and Plasma Gun glow hotter the longer you fire, then smoke and shimmer.
-	Option "Overheat", "rsqfxgx_overheat", "OnOff", "rsqfxgx_on"
-	// tip: Every other gun heats too, from the muzzle back: bullets slowly, shotguns and rockets fast, the BFG at once.
-	Option "Heat on Every Gun", "rsqfxgx_heatall", "OnOff", "rsqfxgx_on"
+	StaticText "The Gun's Colours", 1
+	// tip: Every gun glows hotter the longer you fire, from the muzzle back, then smokes and shimmers.
+	Option "Heat", "rsqfxgx_heatall", "OnOff", "rsqfxgx_on"
+	// tip: Below half a magazine the gun turns slowly red, very red at its last rounds; a reload drains it away.
+	Option "Ammo Red", "rsqfxgx_ammored", "OnOff", "rsqfxgx_on"
+	// tip: An empty magazine shows the red glitch, steady, until you reload.
+	Option "Empty Glitch", "rsqfxgx_empty", "OnOff", "rsqfxgx_on"
+	// tip: A head shot pulses the gun that fired once, in Score's crit cyan.
+	Option "Headshot Pulse", "rsqfxgx_hspulse", "OnOff", "rsqfxgx_on"
+	// tip: When a gun's Gun Bonsai level fills, one white sweep runs down it.
+	Option "Level-Up Sweep", "rsqfxgx_lvsweep", "OnOff", "rsqfxgx_on"
+	// tip: A Score life pulses both guns once, in Score's +1UP colour.
+	Option "Life-Up Pulse", "rsqfxgx_lifepulse", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Legendaries", 1
 	Option "Legendary Trails", "rsqfxgx_legend", "OnOff", "rsqfxgx_on"
@@ -35,6 +43,6 @@ OptionMenu "RSQFXG_Options"
 	Option "New Force Lightning", "rsqfxgx_flightning", "OnOff"
 	StaticText " "
 	StaticText "Engine: Restart to Apply", 1
-	// tip: The engine's own switch for every material shader (the heat and band looks use one).
+	// tip: The engine's own switch for every material shader (every look here but the beats' brightmaps uses one).
 	Option "Material Shaders", "gl_customshader", "OnOff"
 }

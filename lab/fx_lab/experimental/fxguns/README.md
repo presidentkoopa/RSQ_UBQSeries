@@ -6,28 +6,32 @@ effect **on**; the two saber extras stay off unless you turn them on.
 
 Options > Radiant Silvergun Options > **RSQ FX Lab: Guns (Experimental)**. Every row is On / Off.
 
-## New in this build
+## The gun's colours (owner 2026-12-15)
 
-| Row | What you see |
-|---|---|
-| Heat on Every Gun | Every BD22 gun heats when it fires, not just the Minigun and Plasma Gun: the glow creeps back from the muzzle in four steps, then smoke and shimmer off the barrel after a long burst. Bullets heat slowly, shotguns, rockets and flames fast, the BFG, Unmaker and nuke nearly at once. Each gun's heat map is drawn from its own mesh (the thinner end of the model is the muzzle). |
-| Rarity Colours | A legendary gun wears its LegenDoom rarity's band, in the tier ladder's colours: green, blue, purple. The top rarity keeps gold. Off: every legendary wears gold (Gold Legendaries). |
-| Kill Streak | Kills within 3 seconds of each other light your guns: 3 kills green, 5 blue, 8 purple, 12 gold, with the sweeping glint. It lets go 3 seconds after the last kill. |
-| Reload Ready Flash | The moment a reload finishes the gun flashes gold: ready. |
-| Low Ammo Pulse | Under a fifth of the magazine or the reserve left, the gun pulses red. |
+One meaning per colour, never shared. Legendaries own their colours: LegenDoom's bands and the gold skin (green, blue,
+purple, orange, gold) are used for nothing else.
 
-One look shows at a time, the most urgent first: ready flash, a hot barrel (heat steps 3 and 4), low ammo, the kill
-streak, a warm barrel (steps 1 and 2), the legendary's colour.
+| Colour | Row | What you see | What it reads |
+|---|---|---|---|
+| orange | Heat | The barrel glows hotter the longer you fire, creeping back from the muzzle; smoke and shimmer after a long burst. Every gun, its own heat map. | shots: ammo leaving the gun |
+| red | Ammo Red | Below half a magazine the gun turns slowly red, five steps, very red at its last rounds. No blinking. A reload drains it away as the magazine fills. | the magazine: the gun's `AmmoType2` and its MaxAmount (BD22 VR Reloaded `actors/Weapons/Rifle.dec:5`, `:980-987`, `Pistol.dec:5`). A gun with no magazine shows nothing. |
+| red | Empty Glitch | An empty magazine shows the red glitch skin (red copy + Gold Shimmer shader), steady, until you reload. | the same, at 0 |
+| cyan | Headshot Pulse | One quick pulse on the gun that fired (2 tics strong, 3 soft), fullbright. | RS Score's verdict, asked by name one tic later: `RS_ScoreService` `"headshot"` (Score `zscript/rsscore/awards.zs:133-140`). Colour: Score's crit cyan #40E0F0 (`Score/TEXTCOLO.txt:84`). |
+| white | Level-Up Sweep | One white band sweeps down the gun, muzzle to stock (4 frames, 2 tics each), fullbright. | Gun Bonsai's network event `"bonsai-level-up"` (the one VisualRewards reads, `rsqthp/damnums/events.zs:210-215`); the hand from `RSQGB_Service` `"level"` (`GunBonsaiOffhandVR/rsq/zscript/service.zs:17`, `:125`). White, because gold is a legendary's. |
+| pale ice | Life-Up Pulse | One pulse on both guns (3 tics strong, 4 soft), fullbright. | RS Score `"lives"` going up (`awards.zs:248`); every life comes through it: Score's target, the life crate, any mod's `"givelife"` (`awards.zs:110-122`). Colour: Score's own +1UP flash, C0 E0 FF (`Score/zscript/rsscore/handler.zs:1115`). |
 
-All of it is the shipped pack's own dial: a copy of the gun's skin with a material shader on it, swapped onto the gun
-with `A_ChangeModel` while every layer the gun owns shows its own mesh. The band skins are the gold skins re-ramped
-(same pixels, the tier ladder's colours), so they cost almost nothing. `tools/gen_skins_x.py` makes all of them from
-BD22 VR Reloaded's pk3. The muzzle star stays out (owner 2026-12-14: "muzzle star not lined up with weapon").
+States are slow and steady; a beat plays once over them and is gone. Order: a beat, then the empty glitch, then Ammo
+Red, then heat, then a legendary's gold. Streak, rarity, reload-flash and low-ammo colours are gone.
 
-Checked in the QuestZDoom 17.3 rig: boots clean with the series; a stub gun with one of the table's class names was
-fired, reloaded, given a 13-kill chain and run low on ammo, and the handler chose heat 1 to 3, the gold ready flash,
-green, blue, purple, gold, and the red pulse in turn; `shots/engine_showroom.png` is four real BD22 VR Reloaded guns
-drawn by the engine in all ten looks.
+All of it is a skin swap (`A_ChangeModel`) while every layer the gun owns shows its own mesh. `tools/gen_skins_x.py`
+makes the skins from BD22 VR Reloaded's pk3: Ammo Red drains the skin's own colour to grey as the red comes in, so it
+never passes through orange; the sweep's band follows each gun's long axis from its own md3.
+
+Checked in the QuestZDoom 17.3 rig with Score: boots clean; a stub gun with a magazine (`rigtest/`) ran from 30 rounds
+down to 0 and back, and the handler chose Ammo Red 1 to 5, the empty glitch, then its own skin; the head-shot beat, Gun
+Bonsai's own netevent and a Score life (`"givelife"`) each played their beat once. `shots/ammo_events.png`: four real
+BD22 VR Reloaded guns drawn by the engine in each new look. Score's real head-shot verdict needs a real head hit and was
+not produced in the rig.
 
 ---
 
@@ -55,8 +59,8 @@ RSQ Saber, their parts simply never fire.
 
 ## Switches
 
-In this build: the rows above, all On by default (cvars `rsqfxgx_on`, `_overheat`, `_heatall`, `_legend`, `_gold`,
-`_rarity`, `_streak`, `_reload`, `_lowammo`, `_slowmo`), and the two saber extras (`rsqfxgx_saber`,
+In this build: the rows above, all On by default (cvars `rsqfxgx_on`, `_heatall` (Heat), `_ammored`, `_empty`,
+`_hspulse`, `_lvsweep`, `_lifepulse`, `_legend`, `_gold`, `_slowmo`), and the two saber extras (`rsqfxgx_saber`,
 `rsqfxgx_flightning`) Off, each their own switch outside the master.
 
 ## Cost

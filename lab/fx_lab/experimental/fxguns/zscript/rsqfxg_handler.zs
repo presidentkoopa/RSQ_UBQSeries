@@ -1,5 +1,14 @@
-// RSQ FX Lab: Guns -- the handler (2026-12-15, owner: the gun flashed every colour. Rarity Colours, Kill Streak, Reload
-// Ready Flash and Low Ammo Pulse are taken out: they all painted the whole gun. Heat stays.)
+// RSQ FX Lab: Guns -- THE GUN'S COLOURS (owner 2026-12-15 06:44-06:45). One meaning per colour, never shared:
+//   reserved   LegenDoom's legendary bands and the gold skin: green, blue, purple, orange, gold (a legendary's look only)
+//   orange     Heat: the barrel warms as it fires (the shipped heat ramp)
+//   red        Ammo Red: the magazine below half turns the gun slowly red, deepening to very red at its last rounds;
+//              Empty Glitch: the empty magazine keeps the red glitch skin (red band + Gold Shimmer shader), steady
+//   cyan       Headshot Pulse: one quick pulse on the gun that fired (RS Score's crit cyan, Score/TEXTCOLO.txt:84 #40E0F0)
+//   white      Level-Up Sweep: one white sweep down the gun whose Gun Bonsai level filled
+//   ice        Life-Up Pulse: one pulse on both guns for a Score life (Score's own +1UP flash, Score/.../handler.zs:1115
+//              "C0 E0 FF"; pale, near white, none of the reserved colours)
+// States are slow and steady (nothing blinks while shooting); events are single beats over the top, then gone. A reload
+// has no look of its own: the red drains as the magazine fills. Streak, rarity, reload-flash and low-ammo colours are gone.
 // RSQ FX Lab: Guns -- the handler: every effect of the pack, found by name, never by a hard dependency.
 //
 //   OVERHEAT        BD22 VR Reloaded's Minigun and Plasma Gun (and their Purist and off-hand copies) heat as they fire:
@@ -66,10 +75,12 @@ class RSQFXG_Handler : EventHandler
 	Array<int> la1, la2, applied, tIdx, lastShot, dropT;
 	Array<double> heat, mRelX, mRelY, mRelZ, mAng;
 	Array<Weapon> modded;     // guns wearing one of our skins now
-	// EXPERIMENTAL (2026-12-15): per hand, the reload it was in last tic and the tic its ready flash ends;
-	// per player, the kill chain (kills, and the tic of the last one)
-	Array<int> reloadSt, readyUntil;
-	Array<int> stN, stT;
+	// the event beats (2026-12-15): per hand, the beat playing (EV_*) and the tic it began; per player, the Score lives
+	// last seen (-1 not read yet); blows by a player, checked with Score one tic later (its verdict covers this tic or the last)
+	Array<int> evKind, evStart;
+	Array<int> lastLives;
+	Array<Actor> hdMon;
+	Array<int> hdPn, hdTic;
 	// heat kept per gun while it is put away
 	Array<Weapon> keptW;
 	Array<double> keptH;
@@ -79,7 +90,8 @@ class RSQFXG_Handler : EventHandler
 	Array<int> ldRar, ldTic;
 
 	transient bool ready;
-	transient Service sm, ld;
+	transient Service sm, ld, scoreSvc, gbSvc;
+	transient bool scoreLooked, gbLooked;
 	transient double w;
 	transient Array<int> sStar, sDash, sGlow;   // sStar: the saber clash's star, 0 yellow, 5 white (others -1)
 	transient int sSpark, sArc, sBurst, sSmoke, sWisp, sRing, sHaze, sClashStar, sTNT;
@@ -131,8 +143,8 @@ class RSQFXG_Handler : EventHandler
 			hw.Push(null); la1.Push(-1); la2.Push(-1); applied.Push(0); tIdx.Push(-1); lastShot.Push(-999);
 			dropT.Push(-999); heat.Push(0); mRelX.Push(0); mRelY.Push(0); mRelZ.Push(0); mAng.Push(0);
 		}
-		while (reloadSt.Size() < HANDS) { reloadSt.Push(0); readyUntil.Push(-999); }
-		while (stN.Size() < MAXPLAYERS) { stN.Push(0); stT.Push(-999); }
+		while (evKind.Size() < HANDS) { evKind.Push(0); evStart.Push(-999); }
+		while (lastLives.Size() < MAXPLAYERS) lastLives.Push(-1);
 	}
 
 	// the first build shipped every effect On, and the game kept those saved values when the defaults went Off; once,
@@ -150,7 +162,13 @@ class RSQFXG_Handler : EventHandler
 		r.SetInt(1);
 	}
 
-	override void WorldLoaded(WorldEvent e) { ready = false; ResetOnce(); }
+	override void WorldLoaded(WorldEvent e)
+	{
+		ready = false;
+		ResetOnce();
+		for (int i = 0; i < lastLives.Size(); i++) lastLives[i] = -1;   // a new map or a load: lives read fresh, no beat
+		hdMon.Clear(); hdPn.Clear(); hdTic.Clear();
+	}
 
 	override void WorldUnloaded(WorldEvent e)
 	{
@@ -290,6 +308,8 @@ class RSQFXG_Handler : EventHandler
 				Hand(pn, 0);
 				Hand(pn, 1);
 			}
+			HeadShots();
+			Lives();
 			ResolveShots();
 			Trails();
 		}
@@ -380,6 +400,17 @@ class RSQFXG_Handler : EventHandler
 
 	// 0 the gun's own skin, 1-4 heat, 5 gold; EXPERIMENTAL 6 green, 7 blue, 8 purple, 9 red (the tier ladder's bands,
 	// the gold skins re-ramped by tools/gen_skins_x.py: models/rsqfxg/band/<band>/<the gold file>)
+	// the skins (applied[] values): 0 own, 1-4 heat, 5 gold (legendary), and these (models/rsqfxg/..., tools/gen_skins_x.py)
+	const SK_EMPTY = 9;      // band/red/gNN.png: the empty glitch
+	const SK_AMMO = 11;      // ammo/aNN1-5.png: Ammo Red's five steps
+	const SK_HEAD = 21;      // event/cNN1-2.png: the head-shot pulse, strong then soft
+	const SK_SWEEP = 31;     // event/sNN1-4.png: the level-up sweep, muzzle to stock
+	const SK_LIFE = 41;      // event/lNN1-2.png: the life pulse, strong then soft
+	// the beats
+	const EV_HEAD = 1;       // 2 tics strong, 3 soft
+	const EV_SWEEP = 2;      // 4 frames, 2 tics each
+	const EV_LIFE = 3;       // 3 tics strong, 4 soft
+
 	void SetSkin(Weapon wpn, int what, int r)
 	{
 		if (!wpn) return;
@@ -391,12 +422,17 @@ class RSQFXG_Handler : EventHandler
 			return;
 		}
 		Name sk;
-		if (what >= 6)
-		{
-			static const string BAND[] = { "green", "blue", "purple", "red" };
-			sk = RSQFXG_Table.Gold[r];
-			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/band/" .. BAND[clamp(what - 6, 0, 3)], sk);
-		}
+		String gf = RSQFXG_Table.Gold[r];
+		String key = gf.Mid(1, 2);                        // gNN.png -> NN: the ammo and event skins share the gold set's key
+		if (what == SK_EMPTY) { sk = RSQFXG_Table.Gold[r]; wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/band/red", sk); }
+		else if (what >= SK_AMMO && what < SK_AMMO + 5)
+			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/ammo", String.Format("a%s%d.png", key, what - SK_AMMO + 1));
+		else if (what >= SK_HEAD && what < SK_HEAD + 2)
+			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("c%s%d.png", key, what - SK_HEAD + 1));
+		else if (what >= SK_SWEEP && what < SK_SWEEP + 4)
+			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("s%s%d.png", key, what - SK_SWEEP + 1));
+		else if (what >= SK_LIFE && what < SK_LIFE + 2)
+			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("l%s%d.png", key, what - SK_LIFE + 1));
 		else if (what == 5) { sk = RSQFXG_Table.Gold[r]; wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/gold", sk); }
 		else { sk = String.Format("%s%d.png", RSQFXG_Table.Heat[r], what); wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/heat", sk); }
 		if (modded.Find(wpn) >= modded.Size()) modded.Push(wpn);
@@ -427,8 +463,7 @@ class RSQFXG_Handler : EventHandler
 			}
 			hw[h] = wpn;
 			applied[h] = 0;
-			reloadSt[h] = 0;
-			readyUntil[h] = -999;
+			evKind[h] = 0;
 			tIdx[h] = TableRow(wpn);
 			heat[h] = wpn ? KeptHeat(wpn) : 0;
 			la1[h] = (wpn && wpn.Ammo1) ? wpn.Ammo1.Amount : -1;
@@ -449,7 +484,7 @@ class RSQFXG_Handler : EventHandler
 		if (r < 0) return;
 		string hk = RSQFXG_Table.Heat[r];
 		// the shipped two (mg, pl) answer to Overheat; every other gun's generated set (hNN) to Heat on Every Gun
-		bool heatOn = (hk == "mg" || hk == "pl") ? rsqfxgx_overheat : rsqfxgx_heatall;
+		bool heatOn = rsqfxgx_heatall;   // one Heat row for every gun (the shipped two included)
 		// heat: in on each shot, out after a pause, both on the world's clock
 		if (hk != "")
 		{
@@ -466,27 +501,23 @@ class RSQFXG_Handler : EventHandler
 				Fx(at + (0, 0, 6), sHaze, 6, 2, 0.8, a * 0.6, (0, 0, 0.9), 1.0, 3);
 			}
 		}
-		// EXPERIMENTAL: a reload that just ended
 		int now = level.maptime;
-		bool rl = false && InReload(p, wpn);
-		if (!rl && reloadSt[h]) readyUntil[h] = now + 10;
-		reloadSt[h] = rl;
 		int want = 0;
 		int lv = heat[h] >= 0.85 ? 4 : heat[h] >= 0.6 ? 3 : heat[h] >= 0.38 ? 2 : heat[h] >= 0.16 ? 1 : 0;
-		bool band = RSQFXG_Table.Gold[r] != "";
-		int sb = false ? StreakBand(pn) : 0;
-		// one skin at a time, the most urgent first: the ready flash, a hot barrel, low ammo, the kill chain, a warm
-		// barrel, the legendary's own colour
-		if (band && false && readyUntil[h] > now) want = 5;
-		else if (heatOn && hk != "" && lv >= 3) want = lv;
-		else if (band && false && LowAmmo(wpn) && ((now / 6) & 1)) want = 9;
-		else if (band && sb > 0) want = sb;
-		else if (heatOn && hk != "" && lv > 0) want = lv;
-		else if (band && (rsqfxgx_gold || false))
-		{
-			int rr = Rarity(wpn);
-			if (rr >= 0) want = (false && rr < 3) ? 6 + rr : 5;
-		}
+		bool band = RSQFXG_Table.Gold[r] != "";   // the guns with a gold set: the ammo, empty and event skins are made for them
+		// the base look: a legendary's gold, under a warm barrel
+		if (heatOn && hk != "" && lv > 0) want = lv;
+		else if (band && rsqfxgx_gold && Rarity(wpn) >= 0) want = 5;
+		// the magazine (BD22 VR Reloaded keeps the loaded rounds in AmmoType2, its MaxAmount the magazine's size:
+		// RSQ_BrutalDoom_Reloaded actors/Weapons/Rifle.dec:5 and :980-987, Pistol.dec:5); a gun with none shows nothing here
+		int mag = MagStep(wpn);
+		if (band && mag == 6 && rsqfxgx_empty) want = SK_EMPTY;
+		else if (band && mag >= 1 && mag <= 5 && rsqfxgx_ammored) want = SK_AMMO + mag - 1;
+		// a beat, over everything, then gone
+		int e = evKind[h], t = now - evStart[h];
+		if (band && e == EV_HEAD) { if (t < 2) want = SK_HEAD; else if (t < 5) want = SK_HEAD + 1; else evKind[h] = 0; }
+		else if (band && e == EV_SWEEP) { if (t < 8) want = SK_SWEEP + t / 2; else evKind[h] = 0; }
+		else if (band && e == EV_LIFE) { if (t < 3) want = SK_LIFE; else if (t < 7) want = SK_LIFE + 1; else evKind[h] = 0; }
 		if (want && !LayersOk(p, wpn, r)) want = 0;
 		if (want != applied[h])
 		{
@@ -496,8 +527,6 @@ class RSQFXG_Handler : EventHandler
 	}
 
 	// ---------------------------------------------------------------------------------------------- EXPERIMENTAL
-	const STREAK = 105;   // a kill chain: each kill within 3 seconds of the last
-
 	// heat a shot adds to a gun with a generated heat set, by its family (bullets little, a rocket or a BFG shot a lot)
 	static double HeatGain(Weapon wpn)
 	{
@@ -510,46 +539,103 @@ class RSQFXG_Handler : EventHandler
 		return 0.018;               // bullets
 	}
 
-	// the gun's own layers are in its Reload sequence (a gun with none never is)
-	static bool InReload(PlayerInfo p, Weapon wpn)
+	// Ammo Red's step from the magazine: 0 at half or more (or no magazine), 1-5 from half down to the last round, 6 empty
+	static int MagStep(Weapon wpn)
 	{
-		State rs = wpn.FindState("Reload");
-		if (!rs) return false;
-		for (let ps = p.psprites; ps; ps = ps.Next)
-			if (ps.Caller == wpn && ps.CurState && ps.CurState.InStateSequence(rs)) return true;
-		return false;
+		let m = wpn ? wpn.Ammo2 : null;
+		if (!m || m.MaxAmount <= 1) return 0;
+		if (m.Amount <= 0) return 6;
+		double f = double(m.Amount) / m.MaxAmount;
+		if (f >= 0.5) return 0;
+		return clamp(int((0.5 - f) / 0.5 * 5.0) + 1, 1, 5);
 	}
 
-	// under a fifth of any of its ammo left (a magazine as much as the reserve)
-	static bool LowAmmo(Weapon wpn)
+	// ---------------------------------------------------------------------------------------------- the beats
+	void Beat(int h, int kind)
 	{
-		double f = 2;
-		if (wpn.Ammo1 && wpn.Ammo1.MaxAmount > 0) f = min(f, double(wpn.Ammo1.Amount) / wpn.Ammo1.MaxAmount);
-		if (wpn.Ammo2 && wpn.Ammo2.MaxAmount > 0) f = min(f, double(wpn.Ammo2.Amount) / wpn.Ammo2.MaxAmount);
-		return f < 0.2;
+		if (h < 0 || h >= evKind.Size()) return;
+		evKind[h] = kind;
+		evStart[h] = level.maptime;
 	}
 
-	// the kill chain's band (the tier ladder's order): 3 kills green, 5 blue, 8 purple, 12 gold; 0 when it has lapsed
-	int StreakBand(int pn)
+	Service FindScore()
 	{
-		if (pn < 0 || pn >= stN.Size() || level.maptime - stT[pn] > STREAK) return 0;
-		int n = stN[pn];
-		return n >= 12 ? 5 : n >= 8 ? 8 : n >= 5 ? 7 : n >= 3 ? 6 : 0;
+		if (!scoreLooked) { scoreLooked = true; let it = ServiceIterator.Find("RS_ScoreService"); scoreSvc = it.Next(); }
+		return scoreSvc;
 	}
 
-	// a monster a player killed (the killer is its target, set just before this event: p_interaction.cpp:413-419)
-	override void WorldThingDied(WorldEvent e)
+	Service FindBonsai()
 	{
-		let t = e.Thing;
-		if (!t || !t.bIsMonster || !rsqfxgx_on || !false || stN.Size() < MAXPLAYERS) return;
-		Actor k = t.target;
-		if (!k || !k.player) k = (e.Inflictor && e.Inflictor.player) ? e.Inflictor : null;
-		if (!k) return;
-		int pn = k.PlayerNumber();
+		if (!gbLooked) { gbLooked = true; let it = ServiceIterator.Find("RSQGB_Service"); gbSvc = it.Next(); }
+		return gbSvc;
+	}
+
+	// a player's blow on a monster: asked of RS Score next tic ("headshot", objectArg the monster -> 1 its newest blow,
+	// this tic or the last, was a head shot: Score/zscript/rsscore/awards.zs:133-140)
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!rsqfxgx_on || !rsqfxgx_hspulse || !e.Thing || !e.Thing.bIsMonster) return;
+		let src = e.DamageSource;
+		if (!src || !src.player || hdMon.Size() >= 32) return;
+		int pn = src.PlayerNumber();
 		if (pn < 0) return;
-		if (level.maptime - stT[pn] > STREAK) stN[pn] = 0;
-		stN[pn]++;
-		stT[pn] = level.maptime;
+		hdMon.Push(e.Thing); hdPn.Push(pn); hdTic.Push(level.maptime);
+	}
+
+	void HeadShots()
+	{
+		let sv = FindScore();
+		for (int i = hdMon.Size() - 1; i >= 0; i--)
+		{
+			if (hdTic[i] >= level.maptime) continue;          // next tic, after Score has judged it
+			let mo = hdMon[i];
+			int pn = hdPn[i];
+			if (sv && mo && rsqfxgx_hspulse && sv.GetInt("headshot", "", 0, 0, mo) == 1)
+			{
+				// the gun that fired: the hand that last spent ammo (within 3 tics); a blow with neither (a punch) shows none
+				int h0 = pn * 2, h1 = h0 + 1, now = level.maptime;
+				bool r0 = now - lastShot[h0] <= 3, r1 = now - lastShot[h1] <= 3;
+				if (r0 || r1) Beat((r1 && (!r0 || lastShot[h1] > lastShot[h0])) ? h1 : h0, EV_HEAD);
+			}
+			hdMon.Delete(i); hdPn.Delete(i); hdTic.Delete(i);
+		}
+	}
+
+	// a Score life gained: RS Score "lives" (objectArg the pawn -> its extra lives: awards.zs:248) went up. Every life
+	// comes through there (Score's target, the life crate, another mod's "givelife": awards.zs:110-122)
+	void Lives()
+	{
+		let sv = FindScore();
+		if (!sv) return;
+		for (int pn = 0; pn < MAXPLAYERS; pn++)
+		{
+			if (!playeringame[pn] || !players[pn].mo) continue;
+			int n = sv.GetInt("lives", "", 0, 0, players[pn].mo);
+			if (n < 0) continue;
+			if (lastLives[pn] >= 0 && n > lastLives[pn] && rsqfxgx_lifepulse) { Beat(pn * 2, EV_LIFE); Beat(pn * 2 + 1, EV_LIFE); }
+			lastLives[pn] = n;
+		}
+	}
+
+	// Gun Bonsai's level-up: its network event "bonsai-level-up" (Args[0] 1 a gun / 0 the player, Args[1] the new level;
+	// sent by Gun Bonsai and RSQ Gun Bonsai VR, read the same way by VisualRewards/pk3/zscript/rsqthp/damnums/events.zs:210-215).
+	// Which hand: RSQGB_Service "level" per hand (GunBonsaiOffhandVR/rsq/zscript/service.zs:17, :125), the hand at the new
+	// level or one below (its own record still pending), as VisualRewards does (events.zs:231-235). The player's level: the main hand.
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "bonsai-level-up") || !rsqfxgx_on || !rsqfxgx_lvsweep) return;
+		int pn = e.Player;
+		if (pn < 0 || pn >= MAXPLAYERS || !players[pn].mo) return;
+		Init();
+		int hand = 0;
+		let sv = FindBonsai();
+		if (e.Args[0] == 1 && sv)
+		{
+			int lv = e.Args[1];
+			int l0 = sv.GetInt("level", "", 0, 0, players[pn].mo), l1 = sv.GetInt("level", "", 1, 0, players[pn].mo);
+			if (!(l0 == lv || l0 == lv - 1) && (l1 == lv || l1 == lv - 1)) hand = 1;
+		}
+		Beat(pn * 2 + hand, EV_SWEEP);
 	}
 
 	// where that hand's muzzle was at its last shot, carried along with the body since
