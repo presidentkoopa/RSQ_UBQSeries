@@ -119,7 +119,7 @@ SERIES = [
                       ('graveyard', 'Graveyard', 'Gravestones where you died'),
                       ('gore', 'Optimization', "BD22's gore, far cheaper"),
                       ('playlog', 'PlayLog', 'A play recorder for tuning')]),
-    ('FX LAB: LOAD LAST', 'pink', [('fxlabguns', 'FX Lab: Guns', 'Rarity colors, elements, ammo glitch'),
+    ('FX LAB', 'pink', [('fxlabguns', 'FX Lab: Guns', 'Rarity colors, elements, ammo glitch'),
                       ('fxlabhits', 'FX Lab: Hits', 'Pixel hits and tier deaths')]),
 ]
 

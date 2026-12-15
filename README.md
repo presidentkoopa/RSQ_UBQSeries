@@ -194,7 +194,7 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 <tr><td><a href="VisualRewards/README.md"><img src="design/readme_art/cards/series/visualrewards.png" alt="Visual Rewards" width="330"></a></td><td><a href="GunCards/README.md"><img src="design/readme_art/cards/series/guncards.png" alt="Gun Cards" width="330"></a></td><td><a href="Wheel/README.md"><img src="design/readme_art/cards/series/wheel.png" alt="Wheel" width="330"></a></td></tr>
 <tr><td><a href="GlowInTheDark/README.md"><img src="design/readme_art/cards/series/glowinthedark.png" alt="Glow In The Dark" width="330"></a></td><td><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/cards/series/gunbonsaivr.png" alt="Gun Bonsai VR" width="330"></a></td><td><a href="Monsters/README.md"><img src="design/readme_art/cards/series/monsters.png" alt="Monsters" width="330"></a></td></tr>
 <tr><td><a href="Graveyard/README.md"><img src="design/readme_art/cards/series/graveyard.png" alt="Graveyard" width="330"></a></td><td><a href="Gore/README.md"><img src="design/readme_art/cards/series/optimization.png" alt="Optimization" width="330"></a></td><td><a href="PlayLog/README.md"><img src="design/readme_art/cards/series/playlog.png" alt="PlayLog" width="330"></a></td></tr>
-<tr><td colspan="3"><img src="design/readme_art/cards/series/h_fx_lab.png" alt="FX Lab: load last"></td></tr>
+<tr><td colspan="3"><img src="design/readme_art/cards/series/h_fx_lab.png" alt="FX Lab"></td></tr>
 <tr><td><a href="#fxlab-guns"><img src="design/readme_art/cards/series/fxlabguns.png" alt="FX Lab: Guns" width="330"></a></td><td><a href="#fxlab-hits"><img src="design/readme_art/cards/series/fxlabhits.png" alt="FX Lab: Hits" width="330"></a></td><td></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_weapon_packs.png" alt="Weapon packs: load one"></td></tr>
 <tr><td><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/cards/series/bd22vrreloaded.png" alt="BD22 VR Reloaded" width="330"></a></td><td><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/cards/series/wosreloaded.png" alt="WoS Reloaded 1.3" width="330"></a></td><td><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/cards/series/gnrcreloaded.png" alt="GNRC Reloaded 1.0" width="330"></a></td></tr>
@@ -541,6 +541,8 @@ RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edit
 RSQ Controls
 RSQ DistanceGrab
 RSQ FnF
+RSQ FXLab Guns
+RSQ FXLab Hits
 RSQ GlowInTheDark
 RSQ Grapple
 RSQ Graveyard
@@ -573,9 +575,6 @@ RSQ TacticalRig
 RSQ VisualRewards
 RSQ Wheel
 RSQ Whip
--- FX LAB: LOAD LAST --
-RSQ FXLab Guns
-RSQ FXLab Hits
 ```
 
 

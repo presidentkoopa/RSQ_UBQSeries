@@ -5,8 +5,8 @@ to get wild, this is an experimental mod anyway". It changes no shipped mod: eve
 name. Build: `python3 lab/fx_lab/guns/build.py` (add `--gen` to redraw the art and skins first) writes
 `pk3/RSQ_FXLab_Guns.pk3`.
 
-**Load order: last**, after the RSQ UBQ Series pk3s and BD22 VR Reloaded (its menu row goes into the series' Radiant
-Silvergun Options menu, and its skin table names BD22 VR Reloaded's guns). Without SlowMo, the rsld legendaries or
+**Load order: any.** It carries the series' Radiant Silvergun Options block like every RSQ pk3, and finds BD22 VR
+Reloaded's guns by name while you play. Without SlowMo, the rsld legendaries or
 RSQ Saber, their parts simply never fire.
 
 ## The effects

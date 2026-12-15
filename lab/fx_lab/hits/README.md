@@ -11,8 +11,7 @@ Build: `python3 lab/fx_lab/hits/build.py` writes `pk3/RSQ_FXLab_Hits.pk3` (it ru
 
 ## Load order
 
-**Last**: after the series pk3s and BD22 VR (Brutal Doom 22, BD22 VR Reloaded, the RSQ pk3s, then this). Its menu row
-goes into the series' Options > Radiant Silvergun Options menu, which the series pk3s make.
+Any order, like every RSQ pk3: it carries the series' Radiant Silvergun Options block itself.
 
 ## The effects
 
