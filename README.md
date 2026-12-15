@@ -75,7 +75,7 @@ Doom Arcade stands on other people's mods and ties them into one game: **Brutal 
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
 <a name="keys"></a><a name="controls"></a>
-<p align="center"><a href="Controls/README.md"><img src="design/readme_art/mods/controls_title.gif" alt="RSQ Controls"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3"><img src="design/readme_art/mods/controls_title.gif" alt="RSQ Controls"></a></p>
 
 <p align="center"><img src="design/readme_art/screens/howto_body.png" alt="How To Play's BODY tab in the game: the marine with every place on your body the mods use (mouth, shoulders, off hand, main hand, chest, belt, hips, both hands); the chest is picked and lists its moves: Show on my body, gun into a holster, Show me, empty hand in holster" width="900"></p>
 <p align="center"><sub>RSQ DoomVR Arcade uses gestures to deliver a ton of features with few keybind requirements.</sub></p>
@@ -215,7 +215,7 @@ Updated and made compatible with LegenDoom 3.0! Be sure to load LD3.0 BEFORE BD2
 <p align="center"><img src="design/readme_art/mods/melee_divider.png" alt=""></p>
 
 <a name="melee"></a>
-<p align="center"><a href="Melee/README.md"><img src="design/readme_art/mods/melee_title.gif" alt="RSQ Melee"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Melee.pk3"><img src="design/readme_art/mods/melee_title.gif" alt="RSQ Melee"></a></p>
 
 [RSQ Melee - Main Page](Melee/README.md)
 
@@ -226,7 +226,7 @@ A robust melee system with punches and combos: jab, hook and uppercut. Two hande
 <p align="center"><img src="design/readme_art/mods/shieldsaw_divider.png" alt=""></p>
 
 <a name="shieldsaw"></a>
-<p align="center"><a href="ShieldSaw/README.md"><img src="design/readme_art/mods/shieldsaw_title.gif" alt="RSQ ShieldSaw"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ShieldSaw.pk3"><img src="design/readme_art/mods/shieldsaw_title.gif" alt="RSQ ShieldSaw"></a></p>
 
 [RSQ ShieldSaw - Main Page](ShieldSaw/README.md)
 
@@ -237,7 +237,7 @@ Dark Ages Shieldsaw. Assignable to offhand shoulder, or give it an instant-offha
 <p align="center"><img src="design/readme_art/mods/distancegrab_divider.png" alt=""></p>
 
 <a name="distance-grab"></a>
-<p align="center"><a href="DistanceGrab/README.md"><img src="design/readme_art/mods/distancegrab_title.gif" alt="RSQ Distance Grab"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_DistanceGrab.pk3"><img src="design/readme_art/mods/distancegrab_title.gif" alt="RSQ Distance Grab"></a></p>
 
 [RSQ Distance Grab - Main Page](DistanceGrab/README.md)
 
@@ -248,7 +248,7 @@ Extend your arm towards something: a gun or a barrel or a key across the room, t
 <p align="center"><img src="design/readme_art/mods/miniboss_divider.png" alt=""></p>
 
 <a name="miniboss"></a>
-<p align="center"><a href="Miniboss/README.md"><img src="design/readme_art/mods/miniboss_title.gif" alt="RSQ Miniboss"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Miniboss.pk3"><img src="design/readme_art/mods/miniboss_title.gif" alt="RSQ Miniboss"></a></p>
 
 [RSQ MiniBoss - Main Page](Miniboss/README.md)
 
@@ -263,7 +263,7 @@ LegenDoom Lite and Mikk-'s Champions are built in.
 <p align="center"><img src="design/readme_art/mods/grapple_divider.png" alt=""></p>
 
 <a name="grapple"></a>
-<p align="center"><a href="Grapple/README.md"><img src="design/readme_art/mods/grapple_title.gif" alt="RSQ Grapple"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grapple.pk3"><img src="design/readme_art/mods/grapple_title.gif" alt="RSQ Grapple"></a></p>
 
 [RSQ Grapple - Main Page](Grapple/README.md)
 
@@ -274,7 +274,7 @@ A hook on a chain fired down the firing line from your chosen hand. Hook a wall 
 <p align="center"><img src="design/readme_art/mods/flashflare_divider.png" alt=""></p>
 
 <a name="fnf"></a>
-<p align="center"><a href="FlashFlare/README.md"><img src="design/readme_art/mods/flashflare_title.gif" alt="RSQ FnF"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FnF.pk3"><img src="design/readme_art/mods/flashflare_title.gif" alt="RSQ FnF"></a></p>
 
 [RSQ FlashAndFlare - Main Page](FlashFlare/README.md)
 
@@ -285,7 +285,7 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 <p align="center"><img src="design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
 
 <a name="glow-in-the-dark"></a>
-<p align="center"><a href="GlowInTheDark/README.md"><img src="design/readme_art/mods/glowinthedark_title.gif" alt="RSQ Glow In The Dark"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3"><img src="design/readme_art/mods/glowinthedark_title.gif" alt="RSQ Glow In The Dark"></a></p>
 
 [RSQ Glow In The Dark - Main Page](GlowInTheDark/README.md)
 
@@ -296,7 +296,7 @@ Every room's walls glow in color, from the floor up and the ceiling down; liquid
 <p align="center"><img src="design/readme_art/mods/grenade_divider.png" alt=""></p>
 
 <a name="grenade"></a>
-<p align="center"><a href="Grenade/README.md"><img src="design/readme_art/mods/grenade_title.gif" alt="RSQ Grenade"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grenade.pk3"><img src="design/readme_art/mods/grenade_title.gif" alt="RSQ Grenade"></a></p>
 
 [RSQ Grenade - Main Page](Grenade/README.md)
 
@@ -307,7 +307,7 @@ A hand grenade you hold, arm and throw with your own hands! Either pull the ring
 <p align="center"><img src="design/readme_art/mods/graveyard_divider.png" alt=""></p>
 
 <a name="graveyard"></a>
-<p align="center"><a href="Graveyard/README.md"><img src="design/readme_art/mods/graveyard_title.gif" alt="RSQ Graveyard"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3"><img src="design/readme_art/mods/graveyard_title.gif" alt="RSQ Graveyard"></a></p>
 
 [RSQ Graveyard - Main Page](Graveyard/README.md)
 
@@ -318,7 +318,7 @@ Where a player died, a gravestone stands the next time that map comes up, with a
 <p align="center"><img src="design/readme_art/mods/visualrewards_divider.png" alt=""></p>
 
 <a name="visual-rewards"></a>
-<p align="center"><a href="VisualRewards/README.md"><img src="design/readme_art/mods/visualrewards_title.gif" alt="RSQ Visual Rewards"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_VisualRewards.pk3"><img src="design/readme_art/mods/visualrewards_title.gif" alt="RSQ Visual Rewards"></a></p>
 
 [RSQ Visual Rewards - Main Page](VisualRewards/README.md)
 
@@ -329,7 +329,7 @@ RSQ Visual Rewards is several mods' worth of feedback in one. Health bars stand 
 <p align="center"><img src="design/readme_art/mods/wheel_divider.png" alt=""></p>
 
 <a name="wheel"></a>
-<p align="center"><a href="Wheel/README.md"><img src="design/readme_art/mods/wheel_title.gif" alt="RSQ Wheel"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3"><img src="design/readme_art/mods/wheel_title.gif" alt="RSQ Wheel"></a></p>
 
 [RSQ Wheel - Main Page](Wheel/README.md)
 
@@ -340,7 +340,7 @@ A ring of cards that opens in the air in front of your hand, one card for each w
 <p align="center"><img src="design/readme_art/mods/tacticalrig_divider.png" alt=""></p>
 
 <a name="tactical-rig"></a>
-<p align="center"><a href="TacticalRig/README.md"><img src="design/readme_art/mods/tacticalrig_title.gif" alt="RSQ Tactical Rig"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3"><img src="design/readme_art/mods/tacticalrig_title.gif" alt="RSQ Tactical Rig"></a></p>
 
 [RSQ Tactical Rig - Main Page](TacticalRig/README.md)
 
@@ -351,7 +351,7 @@ Six holsters (both hips, both sides of the chest, and one over each shoulder) ca
 <p align="center"><img src="design/readme_art/mods/slowmo_divider.png" alt=""></p>
 
 <a name="slowmo"></a>
-<p align="center"><a href="SlowMo/README.md"><img src="design/readme_art/mods/slowmo_title.gif" alt="RSQ SlowMo"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_SlowMo.pk3"><img src="design/readme_art/mods/slowmo_title.gif" alt="RSQ SlowMo"></a></p>
 
 [RSQ SlowMo - Main Page](SlowMo/README.md)
 
@@ -362,7 +362,7 @@ A dynamic, contextual and player-triggered slowmo executed by keypress or a wris
 <p align="center"><img src="design/readme_art/mods/guncards_divider.png" alt=""></p>
 
 <a name="gun-cards"></a>
-<p align="center"><a href="GunCards/README.md"><img src="design/readme_art/mods/guncards_title.gif" alt="RSQ Gun Cards"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunCards.pk3"><img src="design/readme_art/mods/guncards_title.gif" alt="RSQ Gun Cards"></a></p>
 
 [RSQ GunCards - Main Page](GunCards/README.md)
 
@@ -373,7 +373,7 @@ A small card beside the wrist shows the rounds in the gun and the reserve. Check
 <p align="center"><img src="design/readme_art/mods/whip_divider.png" alt=""></p>
 
 <a name="whip"></a>
-<p align="center"><a href="Whip/README.md"><img src="design/readme_art/mods/whip_title.gif" alt="RSQ Whip"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Whip.pk3"><img src="design/readme_art/mods/whip_title.gif" alt="RSQ Whip"></a></p>
 
 [RSQ Whip - Main Page](Whip/README.md)
 
@@ -386,7 +386,7 @@ I ain't gonna lie. This mod kinda sucks. It isn't really a useful weapon, and ha
 <p align="center"><img src="design/readme_art/mods/score_divider.png" alt=""></p>
 
 <a name="score"></a>
-<p align="center"><a href="Score/README.md"><img src="design/readme_art/mods/score_title.gif" alt="RSQ Score"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Score.pk3"><img src="design/readme_art/mods/score_title.gif" alt="RSQ Score"></a></p>
 
 [RSQ Score - Main Page](Score/README.md)
 
@@ -397,7 +397,7 @@ RSQ Score turns every kill into points and names how you made it. Every kill bre
 <p align="center"><img src="design/readme_art/mods/questsaber_divider.png" alt=""></p>
 
 <a name="saber"></a>
-<p align="center"><a href="QuestSaber/README.md"><img src="design/readme_art/mods/questsaber_title.gif" alt="RSQ Saber"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Saber.pk3"><img src="design/readme_art/mods/questsaber_title.gif" alt="RSQ Saber"></a></p>
 
 [RSQ Saber - Main Page](QuestSaber/README.md)
 
@@ -408,7 +408,7 @@ A lightsaber for your own hands: it cuts what your real swing passes it through,
 <p align="center"><img src="design/readme_art/mods/monsters_divider.png" alt=""></p>
 
 <a name="monsters"></a>
-<p align="center"><a href="Monsters/README.md"><img src="design/readme_art/mods/monsters_title.gif" alt="RSQ Monsters"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Monsters.pk3"><img src="design/readme_art/mods/monsters_title.gif" alt="RSQ Monsters"></a></p>
 
 [RSQ Monsters - Main Page](Monsters/README.md)
 
@@ -423,7 +423,7 @@ Optionally, [ALL of BD's and the XMVE monsters have been colored and added to th
 <p align="center"><img src="design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
 
 <a name="gun-bonsai-vr"></a>
-<p align="center"><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/mods/gunbonsaioffhandvr_title.gif" alt="RSQ Gun Bonsai VR"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3"><img src="design/readme_art/mods/gunbonsaioffhandvr_title.gif" alt="RSQ Gun Bonsai VR"></a></p>
 
 [RSQ GBOVR - Main Page](GunBonsaiOffhandVR/README.md)
 
@@ -436,7 +436,7 @@ NOTE: My long-term plan for GBOVR was to use it to gate mod-features behind upgr
 <p align="center"><img src="design/readme_art/mods/lasersight_divider.png" alt=""></p>
 
 <a name="laser-sight"></a>
-<p align="center"><a href="LaserSight/README.md"><img src="design/readme_art/mods/lasersight_title.gif" alt="RSQ Laser Sight"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_LaserSight.pk3"><img src="design/readme_art/mods/lasersight_title.gif" alt="RSQ Laser Sight"></a></p>
 
 [RSQ Laser Sight - Main Page](LaserSight/README.md)
 
@@ -447,7 +447,7 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 <p align="center"><img src="design/readme_art/mods/gore_divider.png" alt=""></p>
 
 <a name="gore"></a><a name="optimization"></a>
-<p align="center"><a href="Gore/README.md"><img src="design/readme_art/mods/gore_title.gif" alt="RSQ Optimization"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3"><img src="design/readme_art/mods/gore_title.gif" alt="RSQ Optimization"></a></p>
 
 [RSQ Optimization - Main Page](Gore/README.md)
 
