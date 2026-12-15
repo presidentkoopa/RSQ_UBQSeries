@@ -2571,6 +2571,30 @@ class RSQCT_Classes : EventHandler
 		leaving = true;
 		String m = LevelInfo.MapExists("MAP01") ? "MAP01" : "E1M1";
 		Log("exit to " .. m);
+		// YOU LEAVE AS A NEW GAME STARTS (owner 2026-12-15 17:17: "i left the training map with 8 lives, 14 weapon levels,
+		// and rank 28"). The exit already reset your inventory and health, but three things are kept through that by
+		// their mods: RSQ Score's tracker (score, lives), Gun Bonsai's weapon levels (its stats item) and RSQ Miniboss's
+		// Rank (a server setting). The first two are taken away here, so their mods make them new on the next map; the
+		// Rank goes back to "not set" (-1: it starts from the World Tier, as a new game's does).
+		static const String GONE[] = { "RS_ScoreTracker", "TFLV_PerPlayerStatsProxy" };
+		for (int pn = 0; pn < MAXPLAYERS; pn++)
+		{
+			if (!playeringame[pn] || !players[pn].mo) continue;
+			let pm = players[pn].mo;
+			let scs = Svc("RS_ScoreService");
+			if (scs) scs.GetInt("newgame", "", 0, 0, pm);   // the next map gives the starting life again
+			for (int g = 0; g < GONE.Size(); g++)
+			{
+				class<Inventory> gc = GONE[g];
+				let it = gc ? pm.FindInventory(gc) : null;
+				if (!it) continue;
+				pm.RemoveInventory(it);
+				it.Destroy();
+				Log(String.Format("exit: player %d's %s taken (a new one on the next map)", pn, GONE[g]));
+			}
+		}
+		let rk = CVar.FindCVar("rsqmb_rank");
+		if (rk && rk.GetFloat() >= 0) { Log(String.Format("exit: Rank %.1f back to not set", rk.GetFloat())); rk.SetFloat(-1); }
 		level.ChangeLevel(m, 0, CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH);
 	}
 }

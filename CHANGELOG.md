@@ -32,6 +32,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - SMOKE BREAK: the board says what a smoke gives you over plain slow motion. Lighting the cigarette raises a pedestal
   with a key on it; the way out is a locked door that opens for that key.
 - A teacher you kill comes straight back.
+- Leaving the Tutorial starts you as a new game does: one life, weapons at level 0, Rank not set. Until now the score,
+  lives, weapon levels and Rank you built up in the hall came with you.
 - DOWN: the target you shoot to get up is never boosted. THE BOSS has no mirror. Legion of Bones monsters are kept out
   of the Tutorial.
 - The rooms are darker, so each glows in its teacher's color with RSQ Glow In The Dark loaded.

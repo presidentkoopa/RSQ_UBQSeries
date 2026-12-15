@@ -107,6 +107,17 @@ class RS_ScoreService : Service
 		// Added the way an earned life is (CheckRewards: extraLives += 1, no cap; LIVES_MAX only caps the pips drawn), with
 		// an earned life's cue: the bar lit blue, then the life sound and the pips' pop (RunRewardCue, next tic). No
 		// whole-view tint unless "Reward Tint" (rs_score_rewardflash) is on. Play scope only.
+		//   "newgame"   objectArg the player's pawn -> 1: that player's next map start counts as a new game's (the starting
+		//               lives, rs_score_start_lives, are given again). RSQ Controls asks as you leave the Tutorial, after
+		//               taking the tracker away (owner 2026-12-15 17:17).
+		if (request == "newgame")
+		{
+			let npw = PlayerPawn(objectArg);
+			let ng = RS_ScoreNewGame(StaticEventHandler.Find("RS_ScoreNewGame"));
+			if (!npw || !npw.player || !ng) return 0;
+			ng.fresh[npw.PlayerNumber()] = true;
+			return 1;
+		}
 		if (request == "givelife")
 		{
 			let pawn = Actor(objectArg);
