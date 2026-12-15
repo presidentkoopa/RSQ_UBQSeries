@@ -115,6 +115,11 @@ class RSQGN_Kind play
 			else at.A_StartSound("rsqgn/explode", CHAN_AUTO);
 			at.A_StartSound("rsqgn/farexpl", CHAN_7);
 			if (!newBlast) at.A_SpawnItemEx("RSQGN_Blast", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION);
+			// THE FIRE BLOOM (firebloom.zs, owner 2026-12-15 15:30): Brutal Doom 22's flamethrower glow, thrown out of the blast
+			{
+				int bbl = RSQGN_Upg.Lv(by, "BigBang");
+				RSQGN_FireBloom.Burst(at, bbl > 0 ? RSQGN_Upg.Num("BigBang.mult", bbl, 1.0) : 1.0);
+			}
 			// BIG BANG: a bigger fireball over the frag's, and the blast's low end (RS Combat FX RSI9, RS Ballistics big1)
 			int bb = RSQGN_Upg.Lv(by, "BigBang");
 			if (bb > 0)
