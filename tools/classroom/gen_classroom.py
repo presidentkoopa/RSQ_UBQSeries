@@ -33,7 +33,11 @@ HUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 CTL = os.path.join(HUB, "Controls")
 OUT = os.path.join(CTL, "maps", "RSQCLASS.wad")
 PACK = next((a for a in sys.argv[1:] if not a.startswith("--")), None)
-W, CEIL, LIGHT, DOORW, GAP = 256, 192, 208, 64, 16
+# THE ROOMS COME DOWN IN THE DARK (owner 2026-12-15 11:55: "the rooms can come down some in darkness ... it should be fun
+# visually, the distance grab room is a nice deep purple"): the rooms' light 128 (208 until then), their pads 176 (224),
+# FLASHLIGHT AND FLARE 80, so Glow In The Dark's lean to each teacher's colour carries the room. Boards, signs, switches,
+# light panels and liquids stay full bright.
+W, CEIL, LIGHT, DOORW, GAP = 256, 192, 128, 64, 16
 # THE LOOK (owner 2026-12-14 09:46: "some of your mockups were clean, clinical ... i miss the color band"): every room is
 # the same clean tile (OTEX OCONCA49) over the dark hex floor, as the SLOW mockup; a room's colour comes from its band
 # (16 tall now) and from a light lean of the room's own light toward the teacher's colour (the sector's lightcolor: no
@@ -169,7 +173,7 @@ def crate(x, y, zb, tag):
 
 def pad(x, y, tex, zb=0, half=64, tag=0):
     R(x - half - 16, y - half - 16, x + half + 16, y + half + 16, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=tag)
-    R(x - half, y - half, x + half, y + half, floor=zb, ceil=zb + CEIL, ftex=tex, tag=tag, light=224)
+    R(x - half, y - half, x + half, y + half, floor=zb, ceil=zb + CEIL, ftex=tex, tag=tag, light=176)
 
 SIGNS = []   # (n, name, colour, [lines])
 # THE BOARDS (owner 2026-12-14 09:28: "we are wasting wall real estate when we could have clear instructions"): one big
@@ -356,7 +360,7 @@ def build():
     T(-100, y0 + 190, tid=100 * k + 1)
     # ---- 19 FLASHLIGHT AND FLARE (White), standing here after GRENADES: a dim room, the figure on its pad
     k = 19; y0 = y
-    y = room(k, y0, 512, "WHITE", "GREEN", WALL, light=144)
+    y = room(k, y0, 512, "WHITE", "GREEN", WALL, light=80)
     pad(-150, y0 + 240, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 240, tid=100 * k + 1)
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
     # ---- 11 GRAPPLE (Green): acid wall to wall, the exit on a ledge 96 up

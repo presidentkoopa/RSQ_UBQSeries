@@ -642,6 +642,8 @@ class RSQCT_Classes : EventHandler
 			tintAt = level.maptime + 280;
 			let gd = Svc("RSQGD_Service");
 			if (gd) gd.GetInt("event.tint", "", TCOL[cur], 9.0, null);
+			// (the rooms' own darkness is the map's, gen_classroom.py LIGHT, owner 2026-12-15 11:55. Not asked of Glow In The
+			// Dark's "event.dark": the GITD build on main that day held DarkDoom BLACK for it, the whole view black, rig.)
 		}
 		// an open exit pulses in the next teacher's colour
 		if (open[cur] && level.maptime % 12 == 0) { int nx = NextRoom(cur); Flare(TAG_DOOR + cur, nx >= 0 ? TCOL[nx] : 0xFFFFFF); }
