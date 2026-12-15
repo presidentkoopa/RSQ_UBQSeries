@@ -40,7 +40,7 @@ CFX, RSBS = (os.path.join(INP, 'cfx'), os.path.join(INP, 'rsbs')) if INP else ('
 CASE45 = os.path.join(INP, 'rsb_models/casings/casing_45.md3') if INP else '/home/claude/rs_ballistics/models/casings/casing_45.md3'
 GRENADE = '/home/claude/presidentkoopa/rsq_ubqseries/Grenade/models/rsqgn'
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'WoS_Reloaded', '1.0.1'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
+NAME, VERSION = 'WoS_Reloaded', '1.3'	# owner 2026-11-16 03:51: the next release is 0.8 (WoS_Reloaded_0.8.pk3)
 
 # ------------------------------------------------------------------------------------------------ the guns (SPEC.md)
 # class -> the BD22 gun whose mesh / tables it uses (SPEC "Meshes"); the 1911 is BrutalPistol's tables with its own mesh + row 19

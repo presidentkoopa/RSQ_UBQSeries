@@ -80,7 +80,7 @@ OptionValue "RSQ_HandTone"
 OptionMenu "RSQ_Options"
 {
 	Class "GNRCB_SeriesMenu"	// rows that need an RSQ mod show only when it is loaded (src/zscript/*/seriesmenu.zs)
-	Title "GNRC RELOADED VR 0.9.3"
+	Title "GNRC RELOADED VR 1.0"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
 	// tip: Changes the color of your VR hands.

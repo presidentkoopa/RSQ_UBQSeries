@@ -80,7 +80,7 @@ OptionValue "RSQ_HandTone"
 OptionMenu "RSQ_Options"
 {
 	Class "WOSB_SeriesMenu"	// rows that need an RSQ mod show only when it is loaded (src/zscript/*/seriesmenu.zs)
-	Title "WEAPONS OF SATURN VR 1.0.1"
+	Title "WEAPONS OF SATURN VR 1.3"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
 	// tip: Changes the color of your VR hands.
