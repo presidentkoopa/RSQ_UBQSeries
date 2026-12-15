@@ -105,8 +105,65 @@ class RSQMB_KWordSpot : Actor
 	States { Spawn: TNT1 A -1; Stop; }
 }
 
+// THE KIOSK'S SAFE ZONE (owner 2026-12-15 09:48: "sometimes it spawns in lava or ooze and that is bad, so we need invuln
+// while we shop near it"): on a player standing near a kiosk; while it is fresh (the kiosk renews it every tic, SafeTick)
+// every damage he would take is 0. Three tics after the last renewal it is gone.
+class RSQMB_KioskSafe : Inventory
+{
+	int safeTo;
+	Default { +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; Inventory.MaxAmount 1; }
+	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
+	{
+		if (passive && damage > 0 && level.maptime <= safeTo) newdamage = 0;
+	}
+	override void DoEffect()
+	{
+		Super.DoEffect();
+		if (level.maptime > safeTo) Destroy();
+	}
+}
+
 class RSQMB_Kiosk : Actor
 {
+	// ONE PURCHASE, THEN IT LEAVES (owner 2026-12-15 09:48: "it goes away after 1 purchase"): a weapon bought, the kiosk
+	// shows SOLD! for two seconds, folds as it does when you walk away, and is removed (Kiosk Leaves After A Purchase).
+	int leaveAt, goneAt;
+	void LeaveTick()
+	{
+		if (leaveAt > 0 && level.maptime >= leaveAt)
+		{
+			leaveAt = 0;
+			if (open) Close("a weapon was bought: the kiosk leaves");
+			goneAt = level.maptime + 6 * POPT + 4;
+		}
+		if (goneAt > 0 && level.maptime >= goneAt)
+		{
+			if (LogOn()) Console.Printf("RSQMB kiosk t%d: gone (one purchase a kiosk)", level.maptime);
+			HideBeam();
+			if (pip) pip.Destroy();
+			for (int g = 0; g < G_NUM; g++) Clear(g);
+			let h = RSQMB_KioskInput(RSQMB_CvKeep.Handler("RSQMB_KioskInput"));
+			if (h && h.kiosk == self) { h.kiosk = null; h.hover[0] = -1; h.hover[1] = -1; }
+			Destroy();
+		}
+	}
+	// the safe zone: every living player within its reach, while no Boss fight lands or runs
+	void SafeTick()
+	{
+		if (CF('rsqmb_kiosk_safe', 1) == 0) return;
+		let fh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
+		if (fh && fh.BfBusy()) return;
+		double reach = CF('rsqmb_kiosk_safe_m', 3.0) * 32.0;
+		for (int n = 0; n < MAXPLAYERS; n++)
+		{
+			if (!playeringame[n] || !players[n].mo || players[n].mo.health <= 0) continue;
+			let mo = players[n].mo;
+			if ((mo.pos.xy - home.xy).Length() > reach) continue;
+			let s = RSQMB_KioskSafe(mo.FindInventory("RSQMB_KioskSafe"));
+			if (!s) { mo.GiveInventory("RSQMB_KioskSafe", 1); s = RSQMB_KioskSafe(mo.FindInventory("RSQMB_KioskSafe")); }
+			if (s) s.safeTo = level.maptime + 3;
+		}
+	}
 	// ---- the layout, in the mockup's pixels (kiosk_anim.py: a 540 canvas; the counter's top at y 292, its middle x 271)
 	const K = 0.20;           // map units a mockup pixel
 	const CT = 34.0;          // the counter's top, map units above the floor (about a metre)
@@ -1168,7 +1225,10 @@ class RSQMB_Kiosk : Actor
 	override void Tick()
 	{
 		if (!built) return;
-		Watch();
+		SafeTick();
+		if (leaveAt > 0 || goneAt > 0) { LeaveTick(); if (bDestroyed) return; }
+		if (goneAt > 0) { hover[0] = -1; hover[1] = -1; }
+		else Watch();
 		if (open) Interact();
 		else { hover[0] = -1; hover[1] = -1; }
 		StripTick();
@@ -1561,6 +1621,7 @@ class RSQMB_Kiosk : Actor
 			hand ? "off" : "main", lg.GetString("gun", offer[i], 0, 0, null), RarName(rarity[i]), lg.GetString("effect", offer[i], 0, 0, null),
 			price[i], bank, after, got == 1 ? "taken" : (got == 2 ? "left lying (he already carries one on that gun)" : "not made"));
 		if (got == 2) Toast("YOU HAVE ONE: IT WAITS AT YOUR FEET");
+		if (CF('rsqmb_kiosk_once', 1) != 0) leaveAt = level.maptime + 70;
 	}
 
 	void Lucky(int i, int hand)

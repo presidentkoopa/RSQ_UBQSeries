@@ -227,8 +227,16 @@ BOARD = {
          ["CROSS YOUR WRISTS IN FRONT OF YOUR FACE, OR CLICK THE LEFT STICK", "HIT IT WHILE TIME IS SLOW", "CRISIS DIVE: HOLD RIGHT GRIP, CLICK THE LEFT STICK"]),
     13: ("DOWN", "BROWN", "A KILLING HIT PUTS YOU DOWN, NOT DEAD", ["LET IT HIT YOU", "SHOOT YOUR TARGET TO GET UP"]),
     14: ("MONSTER TIERS", "COMMON", "COLOR SAYS HOW TOUGH. THEY RANK UP WITH YOUR PLAY", ["KILL THE COMMON WAVE", "KILL THE GREEN WAVE", "KILL THE BLUE WAVE"]),
-    15: ("THE BOSS", "RED", "KILLS FILL THE BOSS METER. EACH FIGHT: A QUARTER OF THE BIG BOSS BAR. ITS THRALLS COME BACK EACH LIFE. THIS SQUAD CANNOT SEE YOU",
+    15: ("THE BOSS", "RED", "KILLS FILL THE BOSS METER. EACH FIGHT: A QUARTER OF THE BIG BOSS BAR. ITS THRALLS COME BACK EACH LIFE. THIS SQUAD STANDS STILL AND WILL NOT ATTACK",
          ["TURN THE INSIDE OF YOUR OFF WRIST TO YOUR EYES", "PRESS A ON THE GOLD START FIGHT CARD"]),
+    # THE BOSS'S SECOND BOARD, shown once the fight is called (owner 2026-12-15 09:47: "once the boss comes in we can change
+    # the board to say that thralls reduce its damage taken ... kill the thralls to kill the boss easier, each time you
+    # bring down the boss bar it gets reinforcements and ... invuln or phrase it succinctly"). The numbers are RSQ
+    # Miniboss's own (its README: the Boss takes 20% of each blow with every thrall up, 100% with none; 3 lives; a life
+    # lost: 5 s it cannot be hurt, rsqmb_invuln, and one fresh thrall). Key 115: textures RQB115mm; no room of its own.
+    115: ("THE BOSS", "RED", "THIS SQUAD STANDS STILL AND WILL NOT ATTACK. THE BOSS HAS 3 LIVES",
+          ["KILL THE THRALLS: WHILE ALL LIVE THE BOSS TAKES ONLY 20% OF EACH BLOW",
+           "KILL THE BOSS: EACH LIFE LOST, IT CANNOT BE HURT FOR 5 S AND A FRESH THRALL LANDS"]),
     16: ("HEADLOCK", "GRAY", "YOUR OFF HAND CAN TAKE HOLD OF A MONSTER",
          ["OFF HAND ON THE MONSTER, SQUEEZE AND HOLD THE OFF GRIP", "HOLDING IT, PUNCH IT 3 TIMES: THE THIRD SENDS IT FLYING",
           "TAKE IT AGAIN, SWING YOUR OFF ARM, LET GO OF THE GRIP: THROWN", "HUMAN SHIELD: TAKE IT AND KEEP HOLDING FOR 4 SECONDS",

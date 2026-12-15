@@ -156,7 +156,9 @@ class RSQCT_Classes : EventHandler
 	void BoardShow(int k)
 	{
 		let tx = TexMan.CheckForTexture(String.Format("RQB%02d%02X", k, stepsDone[k]), TexMan.Type_Any);
-		if (Lefty())
+		// THE BOSS, once its fight is called: the second board (gen_classroom.py BOARD 115), its two lines ticked by fightBits
+		if (k == R_BOSS && fightOn) { let fx = TexMan.CheckForTexture(String.Format("RQB115%02X", fightBits), TexMan.Type_Any); if (fx.IsValid()) tx = fx; }
+		if (Lefty() && !(k == R_BOSS && fightOn))
 		{
 			let lx = TexMan.CheckForTexture(String.Format("RQL%02d%02X", k, stepsDone[k]), TexMan.Type_Any);
 			if (lx.IsValid()) tx = lx;
@@ -574,6 +576,10 @@ class RSQCT_Classes : EventHandler
 		if (tag != lastTag) { lastTag = tag; Log(String.Format("player on tag %d at %.0f %.0f %.0f", tag, mo.pos.x, mo.pos.y, mo.pos.z)); }
 		if (tag == TAG_EXIT && !leaving) { Leave(); return; }
 		int at = (tag >= TAG_ROOM && tag < TAG_ROOM + NR) ? tag - TAG_ROOM : (tag == TAG_CALL ? R_BOSS : cur);
+		// THE BOSS'S ROOM IS WHEREVER ITS SQUAD IS (owner 2026-12-15 09:45: "miniboss thralls spawn outside of miniboss room
+		// and when i go to kill them room resets"): stepping out of the room sent the whole squad away in fog (SquadGone,
+		// below) and the next room began. While any of the called fight still lives, you are still in THE BOSS.
+		if (at != cur && cur == R_BOSS && SquadLives()) at = cur;
 		if (at != cur)
 		{
 			if (cur >= 0) Say(cur, "");
@@ -584,7 +590,7 @@ class RSQCT_Classes : EventHandler
 			if (cur == R_HOLD) BoxRestore();
 			if (cur == R_REACH) ReachRestore();
 			if (cur == R_HOLD) { lockHeld = false; freeUntil = 0; }
-			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); tierAtX.Clear(); tierAtY.Clear(); tierAtZ.Clear(); }
+			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); tierAtX.Clear(); tierAtY.Clear(); tierAtZ.Clear(); tierBorn.Clear(); tierHp.Clear(); }
 			cur = at;
 			tintAt = 0;
 			Enter(cur, mo);
@@ -595,7 +601,7 @@ class RSQCT_Classes : EventHandler
 		if (Debug() && (mo.player.cmd.buttons & BT_JUMP) && !(mo.player.oldbuttons & BT_JUMP)) jumpAt = level.maptime;
 		if (Debug() && jumpAt > 0 && level.maptime - jumpAt == 4)
 			Log(String.Format("jump: %.1f over the floor, vel z %.1f, onground %d, jumpz %.1f, level allows %d, crouch factor %.2f (under 0.75 the engine's own jump is refused; RSQCT_LowJump makes it)", mo.pos.z - mo.floorz, mo.vel.z, mo.player.onground, mo.JumpZ, level.IsJumpingAllowed(), mo.player.crouchfactor));
-		if (cur == R_BOSS) BigBarTick();
+		if (cur == R_BOSS) { BigBarTick(); SquadTick(); }
 		if (cur >= 0) RoomTick(mo, tag);
 		prevReady = Cls(mo.player.ReadyWeapon);
 		prevOff = Cls(mo.player.OffhandWeapon);
@@ -1199,6 +1205,7 @@ class RSQCT_Classes : EventHandler
 		// ready), "rsqmb_callin" 1 calls the fight from a full meter as its own wrist card does (no guardrail holds it back)
 		if (bossFill != fillSent) { fillSent = bossFill; EventHandler.SendNetworkEvent("rsqmb_fill", bossFill); }
 		if (cur < 0 || DEMO[cur] == "" || open[cur] || dark[cur] || level.maptime < ghostAt) return;
+		if (cur == R_BOSS && (stepsDone[R_BOSS] & 1)) return;
 		ghostAt = level.maptime + 100;
 		let rig = Svc("RSQTR_RigService");
 		if (!rig) return;
@@ -1721,14 +1728,17 @@ class RSQCT_Classes : EventHandler
 					return;
 				}
 			}
-			String cn = (bd && There("RifleZombie")) ? "RifleZombie" : "ZombieMan";
+			// A REAL ENEMY (owner 2026-12-15 09:42: "down room needs a real enemy. one pistol guy takes forever to drop me"):
+			// a chaingunner, who fires at once and keeps firing. A zombieman until then, Brutal Doom's often its pistol one.
+			String cn = (bd && There("ChaingunGuy1")) ? "ChaingunGuy1" : "ChaingunGuy";
 			class<Actor> c = cn;
 			downMob = (sp && c) ? Actor.Spawn(c, (sp.pos.xy, sp.floorz), bd ? NO_REPLACE : ALLOW_REPLACE) : null;
-			if (downMob) { downMob.ClearCounters(); downMob.angle = downMob.AngleTo(mo); Pop(downMob, 0xE0E0E0, 1.5); }
+			if (downMob) { downMob.ClearCounters(); downMob.angle = downMob.AngleTo(mo); downMob.reactiontime = 0; Pop(downMob, 0xE0E0E0, 1.5); }
 			return;
 		}
 		downMob.health = 100000;
 		downMob.target = mo;
+		downMob.reactiontime = 0;
 	}
 	void DownEnd(PlayerPawn mo)
 	{
@@ -1794,15 +1804,24 @@ class RSQCT_Classes : EventHandler
 	}
 	// (Brutal Doom swaps a spawned RifleZombie for a PistolZombie, DownTick's note: a wave monster that is GONE, not dead,
 	// hands its place to the live monster standing where it stood, so a wave is not "cleared" by a swap)
+	// ONLY A SWAP AT SPAWN HAS AN HEIR (owner 2026-12-15 09:43: "none of your monster tiers die until i alt tab out";
+	// 09:44: "these brutal doom monsters have last stand states which is fucking this up"). The rule above took ANY live
+	// monster standing where a wave monster had been, whenever that monster was gone: so a wave monster you had killed,
+	// once Brutal Doom removed its body and stood a dying, crawling or last-stand actor in its place, handed the wave to
+	// that actor, and the wave was never cleared. Now a monster has an heir only if it was gone ALIVE (its health, last
+	// seen, above 0) and within HEIR_TICS of joining the wave: the spawn swap, nothing later.
+	const HEIR_TICS = 35;
 	Array<double> tierAtX, tierAtY, tierAtZ;
+	Array<int> tierBorn, tierHp;
 	void RankHeirs()
 	{
-		while (tierAtX.Size() < tierMobs.Size()) { tierAtX.Push(0); tierAtY.Push(0); tierAtZ.Push(-99999); }
+		while (tierAtX.Size() < tierMobs.Size()) { tierAtX.Push(0); tierAtY.Push(0); tierAtZ.Push(-99999); tierBorn.Push(level.maptime); tierHp.Push(1); }
 		for (int i = 0; i < tierMobs.Size(); i++)
 		{
 			let m = tierMobs[i];
-			if (m && !m.bDestroyed) { tierAtX[i] = m.pos.x; tierAtY[i] = m.pos.y; tierAtZ[i] = m.pos.z; continue; }
+			if (m && !m.bDestroyed) { tierAtX[i] = m.pos.x; tierAtY[i] = m.pos.y; tierAtZ[i] = m.pos.z; tierHp[i] = m.health; continue; }
 			if (tierAtZ[i] < -90000) continue;
+			if (tierHp[i] <= 0 || level.maptime - tierBorn[i] > HEIR_TICS) { tierAtZ[i] = -99999; continue; }
 			let it = BlockThingsIterator.CreateFromPos(tierAtX[i], tierAtY[i], tierAtZ[i], 128, 56, false);
 			while (it.Next())
 			{
@@ -1823,7 +1842,7 @@ class RSQCT_Classes : EventHandler
 		if (!waveWait && alive == 0)
 		{
 			Log(String.Format("monster tiers: wave %d %s cleared", waveNo + 1, WAVE_NAME[waveNo]));
-			tierMobs.Clear(); tierAtX.Clear(); tierAtY.Clear(); tierAtZ.Clear();
+			tierMobs.Clear(); tierAtX.Clear(); tierAtY.Clear(); tierAtZ.Clear(); tierBorn.Clear(); tierHp.Clear();
 			Step(R_RANK, waveNo);
 			if (waveNo >= 2) { OpenRoom(R_RANK); return; }
 			tierNow++;
@@ -1939,10 +1958,52 @@ class RSQCT_Classes : EventHandler
 		{
 			let rd = Svc("RSQGC_GCopyService");
 			if (!rd) rd = Svc("RSQMB_GCopyService");
-			if (rd && rd.GetInt("pulse", "", 1, 0, mo) == 2) Step(R_BOSS, 0);
+			if (rd && rd.GetInt("pulse", "", 1, 0, mo) == 2)
+			{
+				// the figure is here to show the wrist turn, and goes once you have made it (owner 2026-12-15 09:44: "why is
+				// there a tac rig mirror in the miniboss room")
+				if (!(stepsDone[R_BOSS] & 1)) MirrorDown();
+				Step(R_BOSS, 0);
+			}
 		}
 	}
 	// every monster a Bossfight brought (RSQMB_Service "bossfight": miniboss and thralls, landed or arriving)
+	// THE SQUAD STANDS STILL AND DOES NOT ATTACK (owner 2026-12-15 09:45 "why are they moving around so much", 09:47 "just
+	// have it be non hostile and not moving"): it cannot see you (notarget in this room, WorldTick), and every 7 tics each
+	// living one of the called fight has its speed set to 0 and its sideways motion stopped, so it neither wanders nor
+	// walks out of the door. The same count ticks the second board: the thralls dead (one left: the Boss), then all.
+	int squadAt, squadN, squadPeak;
+	bool fightOn;
+	int fightBits;
+	int SquadCount()
+	{
+		if (level.maptime < squadAt) return squadN;     // (counted 5 times a second at most)
+		squadAt = level.maptime + 7;
+		squadN = 0;
+		let sv = Svc("RSQMB_Service");
+		if (!sv) return 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bISMONSTER || a.player || a.health <= 0 || sv.GetInt("bossfight", "", 0, 0, a) != 1) continue;
+			squadN++;
+			a.speed = 0;
+			a.vel.x = 0; a.vel.y = 0;
+		}
+		if (squadN > squadPeak) squadPeak = squadN;
+		return squadN;
+	}
+	bool SquadLives() { return SquadCount() > 0; }
+	void SquadTick()
+	{
+		if (!fightOn) return;
+		int n = SquadCount();
+		int bits = fightBits;
+		if (squadPeak > 1 && n <= 1) bits |= 1;
+		if (squadPeak > 0 && n == 0) bits |= 3;
+		if (bits != fightBits) { fightBits = bits; BoardShow(R_BOSS); Log(String.Format("the Boss: the fight's board %d (%d of the squad alive, most %d)", bits, n, squadPeak)); }
+	}
 	void SquadGone()
 	{
 		let sv = Svc("RSQMB_Service");
@@ -1961,6 +2022,8 @@ class RSQCT_Classes : EventHandler
 		React(teacher[R_BOSS], "FIGHT CALLED", C_GOOD, 2.0);
 		bossReal = 0;             // (the meter is left as RSQ Miniboss leaves it: a fill of 0 here un-readied the called fight)
 		OpenRoom(R_BOSS);
+		fightOn = true; fightBits = 0; squadPeak = 0; squadAt = 0;
+		BoardShow(R_BOSS);
 	}
 
 	// what a lock was hit by: true opens it
