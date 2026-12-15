@@ -241,6 +241,10 @@ OptionMenu "RSQMN_Options"
 	Option "Own Clock", "rsqlt_x_clock", "OnOff"
 	// tip: Looks react: Red at half health goes full blast, Brown flashes green when it heals, Gray cracks as it is hurt, the rest flare winding up an attack.
 	Option "State Looks", "rsqlt_x_state", "OnOff"
+	// tip: The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier color. Brightmaps stay lit.
+	Option "Shader Hit Flash", "rsqlt_x_flash", "OnOff"
+	// tip: A monster that tiers up: its top half turns hologram over a burning line in its new color.
+	Option "Tier-up Wipe", "rsqlt_x_wipe", "OnOff"
 	// tip: A hard one-pixel outline in the tier's color, shades crawling up it like Doom's cycling flats.
 	Option "Arcade Finish", "rsqlt_x_arcade", "OnOff"
 	// tip: With Glow In The Dark: the room's floor glow lights tier monsters from the feet up.

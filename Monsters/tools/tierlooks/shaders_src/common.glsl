@@ -115,7 +115,25 @@ bool LT_On(inout Material m, int bit)
 const float RS_BUS_STEP = 0.15;    // degrees per step: |lean| = (1 + code) steps, + half a step for Channel Debug
 const float RS_BUS_SIGN = 1.0;     // the side a positive Roll leans to, as this decode sees it (tools/gpu_check.py side)
 
-int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool halfStep)
+// A SCREEN DIRECTION AS AN EYE-SPACE DIRECTION ON THE IMAGE PLANE (owner 2026-12-15 15:18 and 16:43, screenshots: upright
+// strips of the hit flash's cyan and white on a monster; 16:56: "fix what is broken, do not take shit out"). The decode
+// below took a line's direction on the screen, (x, y) in pixels, as its direction in the eye's own x and y. That is
+// only true when a pixel is as wide as it is tall in the eye's tangent space. A headset's eye picture, and the desktop
+// mirror window, are not: their pixels are a few percent (the mirror: far more) wider or taller. A line leaning L
+// degrees then reads L times that ratio: nothing for the small leans of the living codes, but up to half a step and
+// more at the 9 to 15 steps of the hit flash and the wipe, so strips of the sprite read the next code over (cyan: the
+// head-shot flash; white: the body flash; plain: no clean read). J is the exact map from a step on the screen to a step
+// in the eye's tangent plane at this pixel, measured (the derivatives of E.xy / -E.z, taken at the top of
+// SetupMaterial): it carries any pixel shape, any off-centre view and a flipped picture. Square pixels: J is a plain
+// scale and nothing changes (the Linux rig's picture, where the strips never showed).
+vec3 RS_EyeDir(vec4 J, vec2 s)
+{
+	vec2 t = vec2(J.x * s.x + J.y * s.y, J.z * s.x + J.w * s.y);
+	float l = length(t);
+	return l > 0.0 ? vec3(t / l, 0.0) : vec3(s, 0.0);
+}
+
+int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, vec4 J, out bool side, out bool halfStep)
 {
 	side = true;
 	halfStep = false;
@@ -127,16 +145,8 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 	vec3 E = (ViewMatrix * vec4(pixelpos.xyz, 1.0)).xyz;
 	if (E.z > -1.0) return 0;
 	mat3 At = transpose(mat3(ViewMatrix));
-	// SEEN FROM THE SIDE (owner 2026-12-15 15:18, a screenshot from the Tutorial's HANDS room: a Gray teacher cut into
-	// upright strips, some washed white and one cyan, the shader hit flash's colours): in VR your head moves round a
-	// sprite that only turns with the view, so up close you look along its face. There the lean is a small difference
-	// of large numbers (den below goes to 0) and the GPU's own rounding of the gradients reads a different step in each
-	// strip of pixels. A sprite seen more than 60 degrees off square is not read: code 0, the tier's plain look.
-	vec3 vd = At * E;
-	float lvd = length(vd);
-	if (lvd < 1.0e-6 || abs(dot(qn, vd)) < 0.5 * ql * lvd) return 0;
-	vec3 Nv = At * cross(E, vec3(-du.y, du.x, 0.0));
-	vec3 Nu = At * cross(E, vec3(-dv.y, dv.x, 0.0));
+	vec3 Nv = At * cross(E, RS_EyeDir(J, vec2(-du.y, du.x)));
+	vec3 Nu = At * cross(E, RS_EyeDir(J, vec2(-dv.y, dv.x)));
 	float lv = length(Nv), lu = length(Nu);
 	if (lv < 1.0e-12 || lu < 1.0e-12) return 0;
 	// the sprite's horizontal axis, two ways:
@@ -157,7 +167,7 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 	vec2 hh = normalize(mix(ud, up2, wp));
 	vec3 uh = vec3(hh.x, 0.0, hh.y);
 	float den = dot(Nv, uh);
-	if (abs(den) < 0.5 * lv) return 0;             // the same guard on the number the lean is divided by (was 1e-4)
+	if (abs(den) < 1.0e-4 * lv) return 0;
 	float tn = -Nv.y / (1.2 * den);
 	if (wp > 0.0)
 	{
@@ -168,7 +178,7 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 		{
 			vec3 uh2 = normalize(uh + (wp * (tn / 1.2) * Nu.y / dn) * nh);
 			float den2 = dot(Nv, uh2);
-			if (abs(den2) > 0.5 * lv) tn = -Nv.y / (1.2 * den2);
+			if (abs(den2) > 1.0e-4 * lv) tn = -Nv.y / (1.2 * den2);
 		}
 	}
 	// which way it leans, seen from this eye: uh pointed to the camera's right (horizontal, from forward)
@@ -358,6 +368,10 @@ void SetupMaterial(inout Material material)
 	vec2 rsDu = (vec2(dFdx(rsAu), dFdy(rsAu)) - vTexCoord.s * rsDw) / rsW;
 	vec2 rsDv = (vec2(dFdx(rsAv), dFdy(rsAv)) - vTexCoord.t * rsDw) / rsW;
 	vec3 rsPx = dFdx(pixelpos.xyz), rsPy = dFdy(pixelpos.xyz);
+	// the screen-to-tangent-plane map (RS_EyeDir): the eye's tangent coordinates are affine on the screen, so exact
+	vec3 rsE = (ViewMatrix * vec4(pixelpos.xyz, 1.0)).xyz;
+	vec2 rsTan = rsE.xy / max(-rsE.z, 0.001);
+	vec4 rsJ = vec4(dFdx(rsTan.x), dFdy(rsTan.x), dFdx(rsTan.y), dFdy(rsTan.y));
 	SetMaterialProps(material, vTexCoord.st);
 	// Stencil, shaded, inverse (invulnerability), fog layer: draw what the engine asked for (the stencil hit flash).
 	int mode = uTextureMode & 0xffff;
@@ -371,11 +385,8 @@ void SetupMaterial(inout Material material)
 	bool rsRoom = RS_GlowRead(rsGlow, rsBand);
 	if (rsRoom) material.Base.rgb = material.Base.rgb / max(uObjectColor.rgb, vec3(0.01)) * mix(vec3(1.0), uObjectColor.rgb, 0.5);
 	bool rsSide, rsHalf;
-	int rsN = RS_BusDecode(rsDu, rsDv, rsPx, rsPy, rsSide, rsHalf);
+	int rsN = RS_BusDecode(rsDu, rsDv, rsPx, rsPy, rsJ, rsSide, rsHalf);
 	LT_Code = rsN > 0 ? rsN - 1 : rsN;           // owned: 0..14; not owned: 0; a bad read: -1
-	// NO FLASH, NO WIPE (owner 2026-12-15 16:43, bus.zs): codes 8 to 14 are never sent now, so one read here is a misread:
-	// it draws the plain living look
-	if (LT_Code >= 8) LT_Code = 0;
 	LT_Arc = rsN > 0 && rsSide;                 // a monster the bus does not own: no finish (the default)
 	LT_Dbg = false;   // Channel Debug removed (2026-12-15)
 	LT_Unpack();
