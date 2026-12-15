@@ -4,8 +4,8 @@
 server bool rsqfxgx_on = true;         // master of the guns' effects (not the saber extras)
 server bool rsqfxgx_overheat = true;   // (kept for the one-time reset only: the Heat row is rsqfxgx_heatall, every gun)
 server bool rsqfxgx_heatall = true;    // Heat: every gun glows hotter the longer it fires (its own heat set), then smokes
-server bool rsqfxgx_legend = true;     // legendary guns' trails and tracers in the rarity's color
-server bool rsqfxgx_slowmo = true;     // trails and tracers while RSQ SlowMo slows time
+server bool rsqfxgx_legtrails = false;  // OFF (owner had it off; 2026-12-15 the experimental default on drew smoke and rings)     // legendary guns' trails and tracers in the rarity's color
+server bool rsqfxgx_slowtrails = false; // OFF (owner had it off; 2026-12-15 its smoke puffs and air-ripple rings collected on ceilings)     // trails and tracers while RSQ SlowMo slows time
 server bool rsqfxgx_gold = true;       // legendary guns wear gold
 // THE GUN'S COLOURS (owner 2026-12-15): green, blue, purple, orange and gold belong to legendaries; one meaning each.
 server bool rsqfxgx_ammored = true;    // Ammo Red: the magazine below half turns the gun slowly red, very red near empty

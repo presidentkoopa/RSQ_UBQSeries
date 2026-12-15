@@ -55,15 +55,15 @@ Options > Radiant Silvergun Options > RSQ FX Lab: Hits. On / Off rows only; ever
 | Cvar | Row |
 |---|---|
 | `rsqhx_on` | FX Lab: Hits (master) |
-| `rsqhx_deaths` | Tier Deaths |
+| `rsqhx_tdeaths` | Tier Deaths |
 | `rsqhx_dissolve` | Dissolve Deaths |
-| `rsqhx_boss` | Boss Finale |
+| `rsqhx_bossfin` | Boss Finale |
 | `rsqhx_glints` | Weak Point Glints |
 | `rsqhx_echo_cyan` | Cyan Echoes |
 | `rsqhx_echo_abyss` | Abyss Phase Ghosts |
-| `rsqhx_splat` | Wall Splat Cracks |
-| `rsqhx_boom` | Explosions |
-| `rsqhx_sparks` | Tier Hit Sparks |
+| `rsqhx_wsplat` | Wall Splat Cracks |
+| `rsqhx_booms` | Explosions |
+| `rsqhx_hsparks` | Tier Hit Sparks |
 | `rsqhx_cap` | (no row) pieces alive at once, 120 |
 
 ## Files

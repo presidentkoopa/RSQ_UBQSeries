@@ -26,13 +26,13 @@ OptionMenu "RSQFXG_Options"
 	Option "Life-Up Pulse", "rsqfxgx_lifepulse", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Legendaries", 1
-	Option "Legendary Trails", "rsqfxgx_legend", "OnOff", "rsqfxgx_on"
+	Option "Legendary Trails", "rsqfxgx_legtrails", "OnOff", "rsqfxgx_on"
 	// tip: A legendary gun wears gold with a sweeping glint.
 	Option "Gold Legendaries", "rsqfxgx_gold", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "In the Fight", 1
 	// tip: While time is slowed, shots leave smoke, air ripples and tracers you can watch fly.
-	Option "Slow-Mo Trails", "rsqfxgx_slowmo", "OnOff", "rsqfxgx_on"
+	Option "Slow-Mo Trails", "rsqfxgx_slowtrails", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "RSQ Saber Extras", 1
 	// tip: Extra sparks and a white star on top of the saber's own clash effects (which stay as they are); extra arcs on Force Lightning.

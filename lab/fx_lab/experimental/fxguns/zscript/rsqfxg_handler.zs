@@ -38,7 +38,7 @@
 //                   from the casting hand along each of RSQ Saber's UBQS_LightningBeam hops (RSQFXG_FLSpray, a 3-plane
 //                   mesh: rsqfxgx_flightning.zs), arcs crawling over the struck body, sparks where it lands and a glow
 //                   at the fingers. Drawn on top of the saber's own lightning, which is never changed or hidden.
-// Switches: rsqfxgx_on (master of the guns' effects, on), rsqfxgx_overheat, rsqfxgx_legend, rsqfxgx_slowmo, rsqfxgx_gold
+// Switches: rsqfxgx_on (master of the guns' effects, on), rsqfxgx_overheat, rsqfxgx_legtrails, rsqfxgx_slowtrails, rsqfxgx_gold
 // (each off until the owner turns it on); rsqfxgx_saber, rsqfxgx_flightning (off, their own). Shots are read one tic late (the tic's hitscans and new missiles are queued and resolved at the next
 // WorldTick), so the hand that fired is known: the one whose gun lost ammo.
 
@@ -154,8 +154,8 @@ class RSQFXG_Handler : EventHandler
 		let r = CVar.FindCVar("rsqfxgx_reset");
 		if (!r || r.GetInt() >= 1) return;
 		CVar.FindCVar("rsqfxgx_overheat").SetBool(false);
-		CVar.FindCVar("rsqfxgx_legend").SetBool(false);
-		CVar.FindCVar("rsqfxgx_slowmo").SetBool(false);
+		CVar.FindCVar("rsqfxgx_legtrails").SetBool(false);
+		CVar.FindCVar("rsqfxgx_slowtrails").SetBool(false);
 		CVar.FindCVar("rsqfxgx_saber").SetBool(false);
 		CVar.FindCVar("rsqfxgx_gold").SetBool(false);
 		CVar.FindCVar("rsqfxgx_flightning").SetBool(false);
@@ -759,7 +759,7 @@ class RSQFXG_Handler : EventHandler
 			Vector3 dir = l > 0.01 ? d / l : (0, 0, 1);
 			if (first) NoteMuzzle(mo, a, h);
 			int r = Rarity(wpn);
-			if (perShooter < 2 && ((rsqfxgx_legend && r >= 0) || (rsqfxgx_slowmo && slow)) && !SkyEnd(mo, b, dir))
+			if (perShooter < 2 && ((rsqfxgx_legtrails && r >= 0) || (rsqfxgx_slowtrails && slow)) && !SkyEnd(mo, b, dir))
 			{
 				Tracer(a, b, r >= 0 ? RarCol(r) : 5);
 				perShooter++;
@@ -796,7 +796,7 @@ class RSQFXG_Handler : EventHandler
 	// ---------------------------------------------------------------------------------------------- trails
 	void Trails()
 	{
-		bool slow = w < 0.999 && rsqfxgx_slowmo;
+		bool slow = w < 0.999 && rsqfxgx_slowtrails;
 		for (int i = 0; i < trMis.Size(); i++)
 		{
 			let m = trMis[i];
@@ -807,7 +807,7 @@ class RSQFXG_Handler : EventHandler
 				i--;
 				continue;
 			}
-			bool leg = rsqfxgx_legend && trRar[i] >= 0;
+			bool leg = rsqfxgx_legtrails && trRar[i] >= 0;
 			if (!leg && !slow) { trLx[i] = m.pos.x; trLy[i] = m.pos.y; trLz[i] = m.pos.z; continue; }
 			Vector3 last = (trLx[i], trLy[i], trLz[i]);
 			Vector3 d = level.Vec3Diff(last, m.pos);

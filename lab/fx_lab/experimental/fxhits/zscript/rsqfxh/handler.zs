@@ -151,7 +151,7 @@ class RSQFXH_Handler : EventHandler
 			let pm = pendMo[0];
 			int pt = pendTier[0];
 			pendMo.Delete(0); pendTier.Delete(0);
-			if (pm && rsqhx_on && rsqhx_deaths) { deathsNow++; TierDeath(pm, pt); }
+			if (pm && rsqhx_on && rsqhx_tdeaths) { deathsNow++; TierDeath(pm, pt); }
 		}
 		// explosive missiles: P_ExplodeMissile clears MISSILE the moment one goes off
 		for (int i = booms.Size() - 1; i >= 0; i--)
@@ -166,7 +166,7 @@ class RSQFXH_Handler : EventHandler
 				// gone off: MISSILE cleared; or gone: a grenade that blew itself away (a rocket into the sky is just gone)
 				// never at the sky: a missile into the sky is removed without exploding (GZDoom), and a SKYEXPLODE one
 				// clears MISSILE up there; either way nothing is drawn
-				bool fire = rsqhx_on && rsqhx_boom && boomsNow < BOOMS_A_TIC;
+				bool fire = rsqhx_on && rsqhx_booms && boomsNow < BOOMS_A_TIC;
 				if (fire && m)
 				{
 					if (!SkyHit(m)) { boomsNow++; Boom(m.pos, m.floorz, m.ceilingz, boomKind[i] == 2); }
@@ -193,7 +193,7 @@ class RSQFXH_Handler : EventHandler
 	{
 		let m = e.Thing;
 		MoreFx().Spawned(m);
-		if (!m || !m.bMissile || !rsqhx_on || !rsqhx_boom) return;
+		if (!m || !m.bMissile || !rsqhx_on || !rsqhx_booms) return;
 		int k = BoomKindOf(m);
 		if (k <= 0 || booms.Size() >= MAX_MISSILES) return;
 		booms.Push(m);
@@ -282,7 +282,7 @@ class RSQFXH_Handler : EventHandler
 		if (!mo.bIsMonster)
 		{
 			// barrels: anything named a barrel that dies (Doom's, Brutal Doom's ExplosiveBarrel1, Melee's thrown ones)
-			if (!rsqhx_boom) return;
+			if (!rsqhx_booms) return;
 			String n = mo.GetClassName();
 			n = n.MakeLower();
 			if (n.IndexOf("barrel") < 0 || n.IndexOf("burning") >= 0) return;
@@ -292,8 +292,8 @@ class RSQFXH_Handler : EventHandler
 			return;
 		}
 		int t = TierOf(mo);
-		if (rsqhx_boss && IsBoss(mo)) Finale(mo, t);
-		if (rsqhx_deaths && t >= 2 && t <= 13)
+		if (rsqhx_bossfin && IsBoss(mo)) Finale(mo, t);
+		if (rsqhx_tdeaths && t >= 2 && t <= 13)
 		{
 			if (deathsNow < DEATHS_A_TIC) { deathsNow++; TierDeath(mo, t); }
 			else if (pendMo.Size() < MAX_PENDING) { pendMo.Push(mo); pendTier.Push(t); }
@@ -316,8 +316,8 @@ class RSQFXH_Handler : EventHandler
 		if (!mo || !rsqhx_on || !mo.bIsMonster) return;
 		let src = e.DamageSource;
 		if (!src || !src.player) return;
-		if (rsqhx_splat && e.DamageType == 'Melee' && IsSplat(e)) WallSplat(mo);
-		if (!rsqhx_sparks || e.DamageIsRadius || sparksNow >= SPARKS_A_TIC) return;
+		if (rsqhx_wsplat && e.DamageType == 'Melee' && IsSplat(e)) WallSplat(mo);
+		if (!rsqhx_hsparks || e.DamageIsRadius || sparksNow >= SPARKS_A_TIC) return;
 		if (e.DamageType == 'Fire' || e.DamageType == 'Explosive' || e.DamageType == 'Slime' || e.DamageType == 'Drowning') return;
 		// rate limit: one spark a monster each SPARK_GAP tics
 		for (int i = 0; i < sparkMo.Size(); i++)
