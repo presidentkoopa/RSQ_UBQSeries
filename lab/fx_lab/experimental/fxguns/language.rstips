@@ -4,9 +4,6 @@
 
 RSTIP_RSQFXG_Options__ACCENT = "FFB040";
 RSTIP_RSQFXG_Options__ICON = "graphics/rstip/RSQFXG_Options.png";
-RSTIP_RSQFXG_Options_FXLabGuns = "Every gun effect below at once (not the saber extras, which have their own switch).";
-RSTIP_RSQFXG_Options_FXLabGuns_D = "On";
-RSTIP_RSQFXG_Options_FXLabGuns_V = "1";
 RSTIP_RSQFXG_Options_LowAmmo = "Under half a magazine, red neon glitch tears through the gun, five steps to nearly constant at the last round. A reload calms it.";
 RSTIP_RSQFXG_Options_LowAmmo_D = "On";
 RSTIP_RSQFXG_Options_LowAmmo_V = "1";
@@ -40,4 +37,5 @@ RSTIP_RSQFXG_Options_SaberSparks_V = "0";
 RSTIP_RSQFXG_Options_ForceLightning = "Palpatine-style: forking violet bolts with white cores from your fingers, crawling over the target.";
 RSTIP_RSQFXG_Options_ForceLightning_D = "Off";
 RSTIP_RSQFXG_Options_ForceLightning_V = "0";
-RSTIP_RSQFXG_Options_MaterialShaders = "The engine's own switch for every material shader (every look here but the beats' brightmaps uses one).";
+RSTIP_RSQFXG_Options_TestandDebug = "The master switch and the engine's Material Shaders switch.";
+RSTIP_RSQFXG_Options_ResetAll = "Puts every FX Lab: Guns setting back to its default. Asks first.";

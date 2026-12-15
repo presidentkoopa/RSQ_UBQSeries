@@ -121,8 +121,6 @@ OptionMenu "RSQGD_Options"
 {
 	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK"
-	// tip: Turns the whole glow on or off.
-	Option "Glow In The Dark", "rsqgd_enabled", "OnOff"
 	// tip: 36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group.
 	RSQGDProfile "Profile", "rsqgd_profile"
 	// THE FOUR COLOUR ROWS ON THIS PAGE (owner 2026-11-24 23:36: "why aren't they on the main gitd page? i specifically
@@ -144,8 +142,6 @@ OptionMenu "RSQGD_Options"
 	Command "Randomize Colors", "rsqgd_recolour"
 	StaticText " "
 	StaticText "Darkness", 1
-	// tip: How DarkDoomZ darkens the map.
-	Option "Darkness Mode", "ddz_mode", "RSQGD_DDZ_Modes"   // DarkDoomZ, built in (MENUDEF.ddz; its own pages folded in 11-24)
 	// tip: How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625.
 	Option "Darkness Level", "ddz_preset", "RSQGD_DDZ_Levels"
 	StaticText " "
@@ -191,6 +187,13 @@ OptionMenu "RSQGD_Test"
 {
 	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Turns the whole glow on or off.
+	Option "Glow In The Dark", "rsqgd_enabled", "OnOff"
+	// tip: How DarkDoomZ darkens the map.
+	Option "Darkness Mode", "ddz_mode", "RSQGD_DDZ_Modes"   // DarkDoomZ, built in (MENUDEF.ddz; its own pages folded in 11-24)
+	StaticText " "
 	StaticText "Glow", 1
 	// (Reroll Colours, Reroll Every, Randomize Colours, Shuffle Profile and Randomize Look are on the first page since 2026-11-24)
 	// tip: The glow's height up the walls; 64 is the profile as written.

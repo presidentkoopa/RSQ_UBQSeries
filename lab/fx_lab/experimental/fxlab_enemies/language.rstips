@@ -4,9 +4,6 @@
 
 RSTIP_RSQLT_Options__ACCENT = "9060FF";
 RSTIP_RSQLT_Options__ICON = "graphics/rstip/RSQLT_Options.png";
-RSTIP_RSQLT_Options_FXLabEnemies = "Everything below at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight.";
-RSTIP_RSQLT_Options_FXLabEnemies_D = "On";
-RSTIP_RSQLT_Options_FXLabEnemies_V = "1";
 RSTIP_RSQLT_Options_HitFlash = "A hit flashes the monster white, squashes it, and shows its tier color.";
 RSTIP_RSQLT_Options_HitFlash_D = "On";
 RSTIP_RSQLT_Options_HitFlash_V = "1";
@@ -67,4 +64,5 @@ RSTIP_RSQLT_Options_ArcadeFinish_V = "0";
 RSTIP_RSQLT_Options_RoomGlow = "With Glow In The Dark: the room's floor glow lights tier monsters from the feet up.";
 RSTIP_RSQLT_Options_RoomGlow_D = "On";
 RSTIP_RSQLT_Options_RoomGlow_V = "1";
-RSTIP_RSQLT_Options_MaterialShaders = "The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.";
+RSTIP_RSQLT_Options_TestandDebug = "The master switch and the engine's Material Shaders switch.";
+RSTIP_RSQLT_Options_ResetAll = "Puts every FX Lab: Enemies setting back to its default. Asks first.";

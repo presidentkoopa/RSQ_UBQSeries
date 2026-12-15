@@ -26,10 +26,6 @@ OptionMenu "RSQFXH_Options"
 {
 	Class "RSQFXH_TipMenu"
 	Title "RSQ FX LAB: HITS"
-	StaticText " "
-	// tip: Every effect below at once.
-	Option "FX Lab: Hits", "rsqhx_on", "OnOff"
-	StaticText " "
 	// tip: Each tier dies its own way: Blue lightning, Cyan shatters to ice, Green acid fire, Red a shockwave ring, Gray stone chunks, Abyss a dark vortex.
 	Option "Tier Deaths", "rsqhx_tdeaths", "OnOff"
 	// tip: A tier monster's body burns off top to bottom in its tier color, shedding square pixels. The corpse stays.
@@ -48,4 +44,20 @@ OptionMenu "RSQFXH_Options"
 	Option "Explosions", "rsqhx_booms", "OnOff"
 	// tip: Your bullets and punches spark in a tier monster's color.
 	Option "Hit Sparks", "rsqhx_hsparks", "OnOff"
+	StaticText " "
+	// tip: The master switch.
+	Submenu "Test and Debug", "RSQFXH_Test"
+	// tip: Puts every FX Lab: Hits setting back to its default. Asks first.
+	RSQFXHResetAll "Reset All", "Reset all FX Lab: Hits settings?"
+}
+
+// owner 2026-12-15 ("yes, but not too many cuts"): the master switch and the engine's shader switch, off the front page
+OptionMenu "RSQFXH_Test"
+{
+	Title "RSQ FX LAB: HITS: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Every effect below at once.
+	Option "FX Lab: Hits", "rsqhx_on", "OnOff"
+	StaticText " "
 }

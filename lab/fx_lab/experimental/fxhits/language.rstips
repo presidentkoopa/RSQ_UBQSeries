@@ -4,9 +4,6 @@
 
 RSTIP_RSQFXH_Options__ACCENT = "E04040";
 RSTIP_RSQFXH_Options__ICON = "graphics/rstip/RSQFXH_Options.png";
-RSTIP_RSQFXH_Options_FXLabHits = "Every effect below at once.";
-RSTIP_RSQFXH_Options_FXLabHits_D = "On";
-RSTIP_RSQFXH_Options_FXLabHits_V = "1";
 RSTIP_RSQFXH_Options_TierDeaths = "Each tier dies its own way: Blue lightning, Cyan shatters to ice, Green acid fire, Red a shockwave ring, Gray stone chunks, Abyss a dark vortex.";
 RSTIP_RSQFXH_Options_TierDeaths_D = "Off";
 RSTIP_RSQFXH_Options_TierDeaths_V = "0";
@@ -34,3 +31,5 @@ RSTIP_RSQFXH_Options_Explosions_V = "0";
 RSTIP_RSQFXH_Options_HitSparks = "Your bullets and punches spark in a tier monster's color.";
 RSTIP_RSQFXH_Options_HitSparks_D = "Off";
 RSTIP_RSQFXH_Options_HitSparks_V = "0";
+RSTIP_RSQFXH_Options_TestandDebug = "The master switch.";
+RSTIP_RSQFXH_Options_ResetAll = "Puts every FX Lab: Hits setting back to its default. Asks first.";

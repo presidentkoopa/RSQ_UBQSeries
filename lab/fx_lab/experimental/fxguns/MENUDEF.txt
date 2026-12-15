@@ -26,10 +26,6 @@ OptionMenu "RSQFXG_Options"
 {
 	Class "RSQFXG_TipMenu"
 	Title "RSQ FX LAB: GUNS"
-	StaticText " "
-	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
-	Option "FX Lab: Guns", "rsqfxgx_on", "OnOff"
-	StaticText " "
 	StaticText "Gun", 1
 	// tip: Under half a magazine, red neon glitch tears through the gun, five steps to nearly constant at the last round. A reload calms it.
 	Option "Low Ammo", "rsqfxgx_ammored", "OnOff", "rsqfxgx_on"
@@ -60,7 +56,21 @@ OptionMenu "RSQFXG_Options"
 	// tip: Palpatine-style: forking violet bolts with white cores from your fingers, crawling over the target.
 	Option "Force Lightning", "rsqfxgx_flightning", "OnOff"
 	StaticText " "
-	StaticText "Engine", 1
+	// tip: The master switch and the engine's Material Shaders switch.
+	Submenu "Test and Debug", "RSQFXG_Test"
+	// tip: Puts every FX Lab: Guns setting back to its default. Asks first.
+	RSQFXGResetAll "Reset All", "Reset all FX Lab: Guns settings?"
+}
+
+// owner 2026-12-15 ("yes, but not too many cuts"): the master switch and the engine's shader switch, off the front page
+OptionMenu "RSQFXG_Test"
+{
+	Title "RSQ FX LAB: GUNS: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
+	Option "FX Lab: Guns", "rsqfxgx_on", "OnOff"
 	// tip: The engine's own switch for every material shader (every look here but the beats' brightmaps uses one).
 	Option "Material Shaders", "gl_customshader", "OnOff"
+	StaticText " "
 }

@@ -4,9 +4,6 @@
 
 RSTIP_RSQGD_Options__ACCENT = "40E0B0";
 RSTIP_RSQGD_Options__ICON = "graphics/rstip/RSQGD_Options.png";
-RSTIP_RSQGD_Options_GlowInTheDark = "Turns the whole glow on or off.";
-RSTIP_RSQGD_Options_GlowInTheDark_D = "On";
-RSTIP_RSQGD_Options_GlowInTheDark_V = "1";
 RSTIP_RSQGD_Options_Profile = "36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group.";
 RSTIP_RSQGD_Options_ShuffleProfile = "Jump to another named profile at random, with new colors.";
 RSTIP_RSQGD_Options_RandomizeLook = "Make up a new look now: colors, pulse, strength and liquids. Profile becomes Custom.";
@@ -20,9 +17,6 @@ RSTIP_RSQGD_Options_RerollEverymin = "Minutes between new colors, when Reroll Co
 RSTIP_RSQGD_Options_RerollEverymin_D = "5";
 RSTIP_RSQGD_Options_RerollEverymin_V = "5";
 RSTIP_RSQGD_Options_RandomizeColors = "New colors now. Same profile.";
-RSTIP_RSQGD_Options_DarknessMode = "How DarkDoomZ darkens the map.";
-RSTIP_RSQGD_Options_DarknessMode_D = "Compress";
-RSTIP_RSQGD_Options_DarknessMode_V = "2";
 RSTIP_RSQGD_Options_DarknessLevel = "How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625.";
 RSTIP_RSQGD_Options_DarknessLevel_D = "Dismal";
 RSTIP_RSQGD_Options_DarknessLevel_V = "3";

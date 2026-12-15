@@ -26,9 +26,6 @@ OptionMenu "RSQLT_Options"
 {
 	Class "RSQLT_TipMenu"
 	Title "RSQ FX LAB: ENEMIES"
-	StaticText " "
-	// tip: Everything below at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight.
-	Option "FX Lab: Enemies", "rsqlt_on", "OnOff"
 	// tip: A hit flashes the monster white, squashes it, and shows its tier color.
 	Option "Hit Flash", "rsqlt_flash", "OnOff"
 	StaticText " "
@@ -74,7 +71,21 @@ OptionMenu "RSQLT_Options"
 	// tip: With Glow In The Dark: the room's floor glow lights tier monsters from the feet up.
 	Option "Room Glow", "rsqlt_roomglow", "OnOff"
 	StaticText " "
-	StaticText "Engine", 1
+	// tip: The master switch and the engine's Material Shaders switch.
+	Submenu "Test and Debug", "RSQLT_Test"
+	// tip: Puts every FX Lab: Enemies setting back to its default. Asks first.
+	RSQLTResetAll "Reset All", "Reset all FX Lab: Enemies settings?"
+}
+
+// owner 2026-12-15 ("yes, but not too many cuts"): the master switch and the engine's shader switch, off the front page
+OptionMenu "RSQLT_Test"
+{
+	Title "RSQ FX LAB: ENEMIES: TEST AND DEBUG"
+	StaticText "Basics", "Gold"
+	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
+	// tip: Everything below at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight.
+	Option "FX Lab: Enemies", "rsqlt_on", "OnOff"
 	// tip: The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.
 	Option "Material Shaders", "gl_customshader", "OnOff"
+	StaticText " "
 }
