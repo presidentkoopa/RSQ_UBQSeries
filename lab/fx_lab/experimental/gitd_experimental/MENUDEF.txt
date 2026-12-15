@@ -142,6 +142,9 @@ OptionMenu "RSQGD_Options"
 	Command "Randomize Colors", "rsqgd_recolour"
 	StaticText " "
 	StaticText "Darkness", 1
+	// owner 2026-12-15 10:38: back on the front page (a player-facing DarkDoomZ setting; it was wrongly cut to Test and Debug)
+	// tip: How DarkDoomZ darkens the map. Compress is the default; the three DarkDoom modes ignore Darkness Level.
+	Option "Darkness Mode", "ddz_mode", "RSQGD_DDZ_Modes"   // DarkDoomZ, built in (MENUDEF.ddz; its own pages folded in 11-24)
 	// tip: How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625.
 	Option "Darkness Level", "ddz_preset", "RSQGD_DDZ_Levels"
 	StaticText " "
@@ -191,8 +194,6 @@ OptionMenu "RSQGD_Test"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// tip: Turns the whole glow on or off.
 	Option "Glow In The Dark", "rsqgd_enabled", "OnOff"
-	// tip: How DarkDoomZ darkens the map.
-	Option "Darkness Mode", "ddz_mode", "RSQGD_DDZ_Modes"   // DarkDoomZ, built in (MENUDEF.ddz; its own pages folded in 11-24)
 	StaticText " "
 	StaticText "Glow", 1
 	// (Reroll Colours, Reroll Every, Randomize Colours, Shuffle Profile and Randomize Look are on the first page since 2026-11-24)
