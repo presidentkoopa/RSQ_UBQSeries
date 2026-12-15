@@ -85,7 +85,9 @@ extend class RSQGC_GunCard
 			if (a == "") continue;
 			Array<string> f;
 			a.Split(f, "|");
-			r = clamp(f[0].ToInt(), 0, 3);
+			// a gun with no legendary answers too, as rarity 0 with an empty effect ("0||0"): it is not a Common legendary
+			// (owner 2026-12-15 18:53; the same reading painted plain guns green in RSQ FX Lab Guns)
+			if (f.Size() >= 2 && f[1] != "") r = clamp(f[0].ToInt(), 0, 3);
 			break;
 		}
 		if (i < mRarCls.Size()) { mRarVal[i] = r; mRarTic[i] = level.maptime; }

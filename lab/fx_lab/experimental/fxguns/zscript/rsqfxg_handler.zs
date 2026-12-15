@@ -271,7 +271,12 @@ class RSQFXG_Handler : EventHandler
 		{
 			Array<string> p;
 			s.Split(p, "|");
-			r = clamp(p[0].ToInt(), 0, 3);
+			// NO EFFECT, NO LEGENDARY (owner 2026-12-15 18:53, a plain green pistol: "it isn't a legendary at all look at
+			// the wheel"). BD22 VR Reloaded answers "<rarity>|<effect>|<level>" for every gun it has a row for, and a gun
+			// with no legendary has a row too: rarity 0 and an empty effect ("0||0"; rsld/handler.zs Legend, where its own
+			// Scale() tests the empty effect). Rarity 0 is Common, green, so every plain gun was painted green and its
+			// shots trailed green. A legendary is an answer with an effect in it.
+			if (p.Size() >= 2 && p[1] != "") r = clamp(p[0].ToInt(), 0, 3);
 		}
 		if (i < ldCls.Size()) { ldRar[i] = r; ldTic[i] = level.maptime; }
 		else { ldCls.Push(c); ldRar.Push(r); ldTic.Push(level.maptime); }
