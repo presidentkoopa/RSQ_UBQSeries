@@ -42,7 +42,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - RSQ Grapple: a kick-off and a chain's double jump slow with the world. The air spike is off: the same swing is RSQ Melee's Ground
   Pound from high.
 - RSQ Distance Grab: an empty main hand reaches under the Tactical Rig.
-- RSQ Melee: a Ground Pound swung from 1.5 m or more above the floor is a dive that lands at twice the reach, damage
+- RSQ Melee: fists held up at your face put the boxing gloves on and the Guard works, with no setting to turn on;
+  lower them and your own hands come back. A Ground Pound swung from 1.5 m or more above the floor is a dive that lands at twice the reach, damage
   and effects. A carried barrel's landing ring goes where you look. A palm on a known button or switch picture
   (Doom's, OTEX's, EDAY VANILLA's lift panels and switches) presses it, or the nearest thing it works: Button
   Pictures Press.

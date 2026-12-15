@@ -98,7 +98,7 @@ class RSQML_Guard : StaticEventHandler
 			let pmo = players[pn].mo;
 			RSQML_Body.Ensure(pmo);
 			if (charge[pn] > 0) charge[pn] = max(0.0, charge[pn] - DRAIN_PER_SEC / TICRATE);
-			if (GuardLevel(pmo) <= 0) { guardTics[pn] = 0; continue; }
+			if (GuardLevel(pmo) <= 0) { guardTics[pn] = 0; if (autoGlove[pn]) Unglove(pn, pmo); continue; }
 			Pose(pn, pmo);
 			if (guardTics[pn] >= HOLD)
 			{
@@ -110,9 +110,96 @@ class RSQML_Guard : StaticEventHandler
 
 	// THE GUARD POSE. The pawn's position IS the head across: both hand poses are the pawn's position minus the hand's
 	// offset from the headset (01_MELEE 3.3), and viewz follows the headset's height.
+	// THE GLOVES ARE THE GUARD'S (owner 2026-12-15 15:27: "maybe we just use the gloves for the guard position, ok?";
+	// 15:47: "go on gloves, just do it"). With Boxing Gloves and Slappers Only both off, fists held up in the guard box
+	// put the boxing gloves on both hands and the Guard works; fists lowered for GLOVE_OFF tics take them off again:
+	// the main hand wears its own look, the off hand gets back what it held (BD22 VR's free hand). autoGlove says the
+	// gloves on now are the pose's, autoMain / autoOff what the hands held before (class names, "" nothing to give back).
+	const GLOVE_OFF = 12;
+	bool autoGlove[MAXPLAYERS];
+	String autoMain[MAXPLAYERS], autoOff[MAXPLAYERS];
+	int lowTics[MAXPLAYERS], tidyAt[MAXPLAYERS];
+	static clearscope bool PoseGloved(int pn)
+	{
+		let g = RSQML_Guard(StaticEventHandler.Find("RSQML_Guard"));
+		return g && pn >= 0 && pn < MAXPLAYERS && g.autoGlove[pn];
+	}
+	// hands the pose may glove: a fist in the main hand (Melee's, Doom's, Brutal Doom's), and in the off hand nothing,
+	// a fist or BD22 VR's free hand
+	static bool PoseHands(PlayerPawn pmo)
+	{
+		let p = pmo.player;
+		if (!p || !p.ReadyWeapon) return false;
+		String mn = p.ReadyWeapon.GetClassName();
+		if (!RSQML.IsGloveName(mn) && !(p.ReadyWeapon is "Fist") && !RSQML_Gloves.IsBDFistClass(p.ReadyWeapon.GetClass())) return false;
+		let o = p.OffhandWeapon;
+		if (!o) return true;
+		String on = o.GetClassName();
+		return RSQML.IsGloveName(on) || o is "Fist" || on ~== "RSQ_Hands" || RSQML_Gloves.IsBDFistClass(o.GetClass());
+	}
+	void Unglove(int pn, PlayerPawn pmo)
+	{
+		autoGlove[pn] = false;
+		lowTics[pn] = 0;
+		let p = pmo.player;
+		let sl = RSQML_Slappers(StaticEventHandler.Find("RSQML_Slappers"));
+		if (sl) sl.equipStage[pn] = 0;
+		// the main hand first, then the off hand once the main has settled (RSQML_Slappers.RestoreTick)
+		if (autoMain[pn] != "" && p.ReadyWeapon && RSQML.IsGloveName(p.ReadyWeapon.GetClassName()))
+		{
+			Class<Weapon> mc = autoMain[pn];
+			let mw = mc ? Weapon(pmo.FindInventory(mc)) : null;
+			if (mw) p.PendingWeapon = mw;
+		}
+		if (autoOff[pn] != "")
+		{
+			if (sl) { sl.restoreOff[pn] = autoOff[pn]; sl.restoreStage[pn] = 1; sl.restoreTic[pn] = level.maptime; }
+		}
+		else if (p.OffhandWeapon && p.OffhandWeapon.GetClassName() == 'RSQ_GloveOff')
+		{
+			// the off hand held nothing before: it holds nothing again
+			p.SetPsprite(PSP_OFFHANDWEAPON, null);
+			p.OffhandWeapon = null;
+		}
+		tidyAt[pn] = level.maptime + 70;
+		if (RSQML.Debug() > 0) Console.Printf("RSQML guard: gloves off at t%d (main back to %s, off hand back to %s)", level.maptime, autoMain[pn] == "" ? "its own look" : autoMain[pn], autoOff[pn] == "" ? "nothing" : autoOff[pn]);
+	}
+
 	void Pose(int pn, PlayerPawn pmo)
 	{
+		bool boxOn = RSQML_HandLook.Gloved();
+		if (boxOn && autoGlove[pn]) autoGlove[pn] = false;   // the setting has them on now: they stay
 		bool gloves = GuardHands(pmo);
+		bool inBox = true;
+		{
+			double upm0 = RSQML.UnitsPerMetre();
+			double zpm0 = upm0 / RSQML.Stretch();
+			double eye0 = pmo.player.viewz;
+			for (int h = 0; h < 2 && inBox; h++)
+			{
+				Vector3 hp; bool ok;
+				[hp, ok] = RSQML_Hands.Pos(pmo, h);
+				if (!ok) { inBox = false; break; }
+				double dz = hp.z - eye0;
+				if ((hp.xy - pmo.pos.xy).Length() > GUARD_XY_M * upm0 || dz < -GUARD_BELOW_M * zpm0 || dz > GUARD_ABOVE_M * zpm0) inBox = false;
+			}
+		}
+		if (autoGlove[pn])
+		{
+			let sl0 = RSQML_Slappers(StaticEventHandler.Find("RSQML_Slappers"));
+			bool putting = sl0 && sl0.equipStage[pn] != 0;
+			let rw = pmo.player.ReadyWeapon;
+			// fists lowered, or another weapon drawn: the gloves come off
+			if (inBox) lowTics[pn] = 0;
+			else if (++lowTics[pn] >= GLOVE_OFF) Unglove(pn, pmo);
+			if (autoGlove[pn] && !putting && (!rw || !RSQML.IsGloveName(rw.GetClassName()))) { autoMain[pn] = ""; Unglove(pn, pmo); }
+		}
+		if (tidyAt[pn] > 0 && level.maptime >= tidyAt[pn])
+		{
+			tidyAt[pn] = 0;
+			if (!autoGlove[pn] && !RSQML_HandLook.Gloved()) RSQML_Slappers.DropSpareHands(pmo);   // the off glove out of the inventory
+			if (RSQML.Debug() > 0) Console.Printf("RSQML guard: after the gloves, main %s, off %s", pmo.player.ReadyWeapon ? pmo.player.ReadyWeapon.GetClassName() : 'None', pmo.player.OffhandWeapon ? pmo.player.OffhandWeapon.GetClassName() : 'None');
+		}
 		bool up = level.maptime >= guardBrokenUntil[pn];
 		if (up)
 		{
@@ -134,11 +221,23 @@ class RSQML_Guard : StaticEventHandler
 		if (up && !gloves)
 		{
 			poseTics[pn]++;
-			if (poseTics[pn] == HOLD && RSQML_HandLook.Gloved())
+			if (poseTics[pn] == HOLD && (boxOn || (!autoGlove[pn] && PoseHands(pmo))))
 			{
 				let sl = RSQML_Slappers(StaticEventHandler.Find("RSQML_Slappers"));
 				if (sl && sl.equipStage[pn] == 0)
 				{
+					if (!boxOn)
+					{
+						let p0 = pmo.player;
+						if (RSQML.Debug() > 0) Console.Printf("RSQML guard: before the gloves, main %s, off %s", p0.ReadyWeapon ? p0.ReadyWeapon.GetClassName() : 'None', p0.OffhandWeapon ? p0.OffhandWeapon.GetClassName() : 'None');
+						String mn0 = p0.ReadyWeapon ? String.Format("%s", p0.ReadyWeapon.GetClassName()) : "";
+						autoMain[pn] = RSQML.IsGloveName(mn0) ? "" : mn0;
+						String on0 = p0.OffhandWeapon ? String.Format("%s", p0.OffhandWeapon.GetClassName()) : "";
+						autoOff[pn] = RSQML.IsGloveName(on0) ? "" : on0;
+						autoGlove[pn] = true;
+						lowTics[pn] = 0;
+						sl.restoreStage[pn] = 0;
+					}
 					RSQML_Slappers.GiveGloves(pmo);
 					sl.StartEquip(pn);
 					if (RSQML.Debug() > 0) Console.Printf("RSQML guard: gloves on from the guard pose at t%d", level.maptime);
@@ -189,7 +288,7 @@ class RSQML_Guard : StaticEventHandler
 	static bool GuardHands(PlayerPawn pmo)
 	{
 		let p = pmo.player;
-		if (!p || !RSQML_HandLook.Gloved()) return false;
+		if (!p || (!RSQML_HandLook.Gloved() && !PoseGloved(pmo.PlayerNumber()))) return false;   // or put on by the pose (autoGlove)
 		if (!p.ReadyWeapon || !RSQML.IsGloveName(p.ReadyWeapon.GetClassName())) return false;
 		if (p.OffhandWeapon && !RSQML.IsGloveName(p.OffhandWeapon.GetClassName())) return false;
 		return true;
