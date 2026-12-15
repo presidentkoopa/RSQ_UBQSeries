@@ -101,7 +101,7 @@ user float rsqtr_cig_mouth_d = 0.07;    // Mouth Cigarette Down: metres under yo
 user bool  rsqtr_cig_ammo    = true;    // Bottomless Magazine: no reloads and no ammo used
 user bool  rsqtr_cig_tough   = true;    // Hard to Kill: a quarter of the damage, and nothing pushes you
 user bool  rsqtr_cig_hits    = true;    // Big Hits: monsters take more, fly farther, gib more easily
-user bool  rsqtr_cig_lit     = true;    // Lit Through Slow Mo: it stays lit in your mouth for the slow time, then the flick and the exhale
+user bool  rsqtr_cig_lit     = false;    // Lit Through Slow Mo: it stays lit in your mouth for the slow time, then the flick and the exhale
 user bool  rsqtr_cig_sounds  = true;    // Smoke Sounds: one synth a smoke, never the last one's (epic at the light; pad or drop at 1.25 s)
 user bool  rsqtr_cig_mayhem  = true;    // Smoke Mayhem: RSQ Glow In The Dark's black plunge and deep red, asked by name
 

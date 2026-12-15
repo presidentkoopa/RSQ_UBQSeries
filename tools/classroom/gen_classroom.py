@@ -25,7 +25,7 @@ laid on the grid of all their edges, and every grid edge between two different r
 becomes a line. No nodes: the engine builds its own. UDMF, namespace zdoom.
 
 NUMBERS (classes.zs says the same). Room k: every floor sector tag 100+k; its exit door tag 200+k; a second door 300+k
-(FIRE AND LIGHT's gap in the wall, GRAPPLE's stairs). MapSpots: 100k+1 the teacher, +2 the lock, +3 +4 props."""
+(GRENADES's gap in the wall, GRAPPLE's stairs). MapSpots: 100k+1 the teacher, +2 the lock, +3 +4 props."""
 import os, sys, struct, glob, shutil
 from PIL import Image
 
@@ -123,7 +123,7 @@ def plate(x, y, zb, room_wall, lo=16):   # (owner 14:16 "too high to touch": was
 
 ROOMY = {}
 def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, door_in=DX, door_out=DX, zout=None,
-         x0=-W, x1=W, light=LIGHT, nb=(-250, -10), door_use=None):
+         x0=-W, x1=W, light=LIGHT, nb=(-250, -10), door_use=None, nblo=36):
     """room k's shell: floor, the colour line, the exit's jambs and door. Returns the y the next room starts at"""
     y1 = y0 + length
     ROOMY[k] = (y0, length, zb)
@@ -146,7 +146,7 @@ def room(k, y0, length, colour, nxt, wall, floor="0HEXAA01", zb=0, ceil=CEIL, do
     R(x0 - 2, ym - cw // 2, x0, ym + cw // 2, floor=zb + 30, ceil=zb + 30 + ch, light=255, wall="RQCTRL01", side=wall,
       wscale=CHART_W / cw)
     # the big board on the wall you face, west of the door (2 units of height a unit of width, as its texture)
-    if nb: R(nb[0], y1, nb[1], y1 + 2, floor=zout + 36, ceil=zout + 36 + (nb[1] - nb[0]) // 2, light=255, wall="RQB%02d00" % k, side=wall,
+    if nb: R(nb[0], y1, nb[1], y1 + 2, floor=zout + nblo, ceil=zout + nblo + (nb[1] - nb[0]) // 2, light=255, wall="RQB%02d00" % k, side=wall,
              wscale=1024.0 / (nb[1] - nb[0]), lid=900 + k)
     # the exit: jambs in the next teacher's colour, the door (shut: its ceiling on its floor)
     for jx in (door_out - DOORW - 8, door_out + DOORW):
@@ -209,7 +209,7 @@ BOARD = {
     9: ("REACH", "ABYSS", "THE KEY IS BEHIND THE BARS ON YOUR RIGHT",
         ["FIST OUT AT THE KEY, FLICK YOUR WRIST BACK: IT COMES", "GRIP THE BARREL UP CLOSE AND CARRY IT", "SWING IT AT THE BRICK WALL AND LET GO",
          "PUNCH THE NEXT BARREL WHERE IT STANDS: IT FLIES"]),
-    10: ("FIRE AND LIGHT", "YELLOW", "GRENADES ARE ON YOUR BELT",
+    10: ("GRENADES", "YELLOW", "GRENADES ARE ON YOUR BELT",
          ["MAIN HAND TO THE FRONT OF YOUR BELT, MAIN HAND SIDE, PRESS A. PULL THE RING, SWING, LET GO", "LAND ONE BEHIND THE WALL, AT THE RED LOCK",
           "PIN STILL IN: HOLD GRIP, PULL THE TRIGGER OF THE GRENADE HAND: THE NEXT TYPE", "PIN WITH YOUR TEETH: GRENADE TO YOUR MOUTH, HOLD ITS TRIGGER"]),
     11: ("GRAPPLE", "GREEN", "THE DOOR IS UP ON THE LEDGE",
@@ -320,13 +320,17 @@ def build():
     R(272, y0 + 199, 304, y0 + 231, floor=40, ftex="0TECHB02", light=255, tag=100 + k, wall=WALL, side="0WRNGA01", nobars=True)
     T(-80, y0 + 250, tid=100 * k + 1); T(288, y0 + 215, ttype=6)
     T(-200, y0 + 140, tid=100 * k + 3); T(14, y0 + 470, tid=100 * k + 4)
-    # ---- 10 FIRE AND LIGHT (Yellow): a chest-high wall across the room, the lock low behind it
+    # ---- 10 GRENADES (Yellow): a waist-high wall across the room, the lock low behind it
     k = 10; y0 = y
-    y = room(k, y0, 576, "YELLOW", "GREEN", WALL, floor="0STARA01")
+    # THE BOARD HANGS HIGHER HERE, AND THE ROOM IS NAMED FOR WHAT IT TEACHES (owner 2026-12-15 07:54: "wall is too high cannot
+    # read bottom instruction, also for a room called fire and light it seems to be about the grenade"): the 44-high wall
+    # across the room hid the board's bottom rows (board 36 to 156); now 68 to 188, under the 192 ceiling. FIRE AND LIGHT until then.
+    y = room(k, y0, 576, "YELLOW", "GREEN", WALL, floor="0STARA01", nblo=68)
     R(-W, y0 + 300, W, y0 + 576, ftex="0GRATA01", tag=100 + k, wall=WALL)
     R(-W, y0 + 300, W, y0 + 332, ftex="0LAVAD03", tag=100 + k, wall=WALL, light=255)
-    R(-W, y0 + 268, W, y0 + 300, floor=44, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
-    R(112, y0 + 268, 240, y0 + 300, floor=44, ftex="0GRATA01", tag=300 + k, wall=WALL, side=WALL)   # sinks to the floor (the script)
+    # (the wall 32 high, was 44: at a 1.2 m eye it stood level with the eyes and cut the board's last row even raised; rig 12-15)
+    R(-W, y0 + 268, W, y0 + 300, floor=32, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
+    R(112, y0 + 268, 240, y0 + 300, floor=32, ftex="0GRATA01", tag=300 + k, wall=WALL, side=WALL)   # sinks to the floor (the script)
     plate(40, y0 + 576, 0, WALL, lo=14); lockspot(k, 40, y0 + 576, 14)
     crate(-200, y0 + 130, 0, 100 + k)
     pad(60, y0 + 170, "0HEXAA08", half=40, tag=100 + k); T(60, y0 + 170, tid=100 * k + 7, angle=90)

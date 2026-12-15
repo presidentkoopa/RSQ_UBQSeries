@@ -17,7 +17,7 @@
 //    7 SABER           White    the lock takes only the blade (damage type Saber)
 //    8 REACH           Abyss    the key is behind bars: pull it to your hand (RSQ Distance Grab); then a barrel thrown at
 //                               the brick panel
-//    9 FIRE AND LIGHT  Yellow   the lock is behind a chest-high wall: only a grenade's blast reaches it
+//    9 GRENADES  Yellow   the lock is behind a waist-high wall: only a grenade's blast reaches it
 //   10 GRAPPLE (was OFF THE FLOOR until 2026-12-15 05:49, owner: "it could say GRAPPLE TEST or something")   Green    acid wall to wall, the exit on a ledge 96 up: the grapple. (No RSQ Grapple: the stairs)
 //   11 SLOW            Cyan     it slides along its ice too fast to hit; with the world slowed (RSQ SlowMo) a hit opens
 //   12 DOWN            Brown    god mode is off here and you are left little health: its monster's killing hit puts you
@@ -63,7 +63,7 @@ class RSQCT_Classes : EventHandler
 	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
 
 	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "HADOUKEN", "SHIELDSAW", "SABER",
-		"REACH", "FIRE AND LIGHT", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE" };
+		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE" };
 	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
 		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF };
@@ -198,7 +198,7 @@ class RSQCT_Classes : EventHandler
 	// THE WHEEL
 	int wheelTic;
 	String wheelFrom, wheelOffFrom;
-	// HOLSTERS' chest pose, GUNS' two-hand hold, FIRE AND LIGHT's grenade type, the barrel RSQ Melee launched in REACH
+	// HOLSTERS' chest pose, GUNS' two-hand hold, GRENADES's grenade type, the barrel RSQ Melee launched in REACH
 	int chestFor, twoFor, fireKind;
 	Actor fly; bool flyOn, flyPunched; Vector3 flyPos, barrelPos;
 	// THE FORCE: the teacher is let move until this tic; the last tic a saber hand's or the off hand's alt fire was down
@@ -519,7 +519,7 @@ class RSQCT_Classes : EventHandler
 		if (k == R_DOOR) DoorUnlock();
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR + k, 32);          // Door_Open: stays open
 		level.ExecuteSpecial(11, null, null, false, TAG_DOOR2 + k, 32);
-		level.ExecuteSpecial(37, null, null, false, TAG_DOOR2 + k, 16, 0, 0);   // Floor_MoveToValue: FIRE AND LIGHT's piece of the wall sinks
+		level.ExecuteSpecial(37, null, null, false, TAG_DOOR2 + k, 16, 0, 0);   // Floor_MoveToValue: GRENADES's piece of the wall sinks
 		Log(String.Format("room %d %s open%s", k, NAMES[k], quiet ? " (not loaded)" : ""));
 		for (int b = 0; b < NSTEP[k]; b++) stepsDone[k] |= 1 << b;
 		BoardShow(k);
@@ -1961,7 +1961,7 @@ class RSQCT_Classes : EventHandler
 		// handler may have taken it already), confirmed by "rig.holster" in FitTick
 		if (e.Name == "rsqct_class_core" && e.Args[0] >= 0 && e.Args[0] < NR) { Finish(e.Args[0]); return; }
 		// SLOW: the Crisis Dive (RSQ SlowMo's key: netevent rsqsm_dodge; RSQ Controls: right grip + left stick click)
-		// FIRE AND LIGHT: the pin pulled with your teeth (RSQ Grenade's own event: rsqgn_pin, arg 1 the teeth)
+		// GRENADES: the pin pulled with your teeth (RSQ Grenade's own event: rsqgn_pin, arg 1 the teeth)
 		if (e.Name ~== "rsqgn_pin" && e.Args[0] == 1 && cur == R_FIRE) { Extra(R_FIRE, 3, "TEETH"); return; }
 		if (e.Name ~== "rsqsm_dodge" && cur == R_SLOW) { Extra(R_SLOW, 2, "DIVE"); return; }
 		// SMOKE BREAK: Tactical Rig's cigarette, each move its own event (cig.zs): out of the pocket, in the mouth, lit, smoked

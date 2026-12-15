@@ -77,7 +77,7 @@ elif mode == 'headlock':
         S += ['qz_rhand "0.3 1.2 -0.05 30 0 0"', 'wait 14'] + sum([['qz_rhand "%.3f 1.2 -0.05 30 0 0"' % (0.3 - 1.0 * j / 5), 'wait 1'] for j in range(1, 6)], []) + ['wait 60']
     S += ['echo MARK after', 'wait 10', 'quit']
 elif mode == 'rest':
-    # one run, four rooms: SHIELDSAW's block and bash, FIRE AND LIGHT's next type, OFF THE FLOOR's hook on the monster,
+    # one run, four rooms: SHIELDSAW's block and bash, GRENADES's next type, OFF THE FLOOR's hook on the monster,
     # REACH's punched barrel
     def lsweep(a, b, n=5, hand='qz_lhand'):
         out = ['%s "%.3f %.3f %.3f 30 0 0"' % ((hand,) + a), 'wait 14']

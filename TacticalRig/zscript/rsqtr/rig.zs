@@ -3389,6 +3389,16 @@ class RSQTR_Rig : EventHandler
 			if (nr && nr.GetFloat() < RSQTR_Region.DR[RSQTR_Region.GRENADES]) nr.SetFloat(RSQTR_Region.DR[RSQTR_Region.GRENADES]);
 			ver.SetInt(19);
 		}
+		// settings version 20 (2026-12-15 07:58, owner: "smoking is supposed to last for 2 seconds then the cig is spat out then
+		// bullet time begins, right? right now it stays the whole time"; 02:03: "inhale, spit out cig, go to action"): Lit
+		// Through The Slow Time is Off by default and is switched off once here, so the cigarette is spat as the slow time
+		// begins. The row stays on the Cigarettes page for whoever wants it lit throughout.
+		if (ver && ver.GetInt() < 20)
+		{
+			let cl = RSQTR_CvKeep.Find("rsqtr_cig_lit");
+			if (cl) cl.SetBool(false);
+			ver.SetInt(20);
+		}
 	}
 	// the grenade spot's setting at a shipped default: the hip pouch's of versions 14 and 15 (NADE_HIP_*) or today's (DF)
 	static bool NadeAtDefault(CVar nf, CVar nl, CVar nu)

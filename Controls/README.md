@@ -27,7 +27,7 @@ opened by making that room's move.
 | Start a new game | About 5 seconds into the first map, one line: "HOW TO PLAY: OPTIONS > RADIANT SILVERGUN OPTIONS", once that game | |
 | Open How To Play and press Left on the CONTROLS tab | The TUTORIAL tab: one row, PLAY THE TUTORIAL. Select asks yes / no; Yes starts the Tutorial (the map RSQCLASS) | |
 | Press Go to Tutorial (Options > Radiant Silvergun Options, the first row, in gold), then Yes | The Tutorial starts (from the title screen or a game: the game you are in is left) | |
-| Type `map RSQCLASS` in the console | The Tutorial starts: nineteen rooms (THE DOOR, HOLSTERS, THE WHEEL, GUNS, TWO HANDS, HANDS, HEADLOCK, HADOUKEN, SHIELDSAW, SABER, THE FORCE, REACH, FIRE AND LIGHT, GRAPPLE, SLOW, DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
+| Type `map RSQCLASS` in the console | The Tutorial starts: nineteen rooms (THE DOOR, HOLSTERS, THE WHEEL, GUNS, TWO HANDS, HANDS, HEADLOCK, HADOUKEN, SHIELDSAW, SABER, THE FORCE, REACH, GRENADES, GRAPPLE, SLOW, DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
 | Start the Tutorial without a room's mod | That room is open from the start, its teacher says NOT LOADED | |
 
 ## Keys

@@ -19,7 +19,7 @@
 //      from the hit), and a kill by a hit of HITS_GIB_SHARE of the monster's spawn health or more is a gib (its health
 //      pushed under its gib health before it dies; NOEXTREMEDEATH monsters and bosses as ever). A kill buzzes the main hand.
 //   4. LIT THROUGH THE SLOW TIME (rsqtr_cig_lit)  the cigarette stays in your mouth, lit, the ember glowing and smoking,
-//      for the whole window; at its end it flicks out and you exhale a big puff. Off: it flicks out as the slow time
+//      for the whole window; at its end it flicks out and you exhale a big puff. Off (the default since 12-15 07:58): it is spat as the slow time
 //      begins (as before).
 //      SMOKE SOUNDS (rsqtr_cig_sounds): the synths belong to the 2 s smoke (owner 01:56: "all the sounds i sent you end
 //      at 2 seconds"; 01:57-02:00: the epic synth "when we start smoking", the drop and the pad when Glow In The Dark
@@ -180,7 +180,7 @@ extend class RSQTR_Cig
 		if (RSQTR_Rig.Flag("rsqtr_cig_ammo", p, true)) f |= PK_AMMO;
 		if (RSQTR_Rig.Flag("rsqtr_cig_tough", p, true)) f |= PK_TOUGH;
 		if (RSQTR_Rig.Flag("rsqtr_cig_hits", p, true)) f |= PK_HITS;
-		if (RSQTR_Rig.Flag("rsqtr_cig_lit", p, true)) f |= PK_LIT;
+		if (RSQTR_Rig.Flag("rsqtr_cig_lit", p, false)) f |= PK_LIT;
 		if (RSQTR_Rig.Flag("rsqtr_cig_mayhem", p, true)) f |= PK_MAYHEM;
 		if (RSQTR_Rig.Flag("rsqtr_cig_sounds", p, true)) f |= PK_SND;
 		return f;
