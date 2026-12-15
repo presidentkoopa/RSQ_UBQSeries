@@ -473,9 +473,9 @@ pack's banner downloads it (the EXPERIMENTAL build, where there is one). Load th
 <p align="center"><img src="design/readme_art/mods/fxlabguns_divider.png" alt=""></p>
 
 <a name="fxlab-guns"></a>
-<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabguns_title.gif" alt="RSQ FX Lab: Guns"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3"><img src="design/readme_art/mods/fxlabguns_title.gif" alt="RSQ FX Lab: Guns"></a></p>
 
-[RSQ FX Lab: Guns - Main Page](lab/fx_lab/experimental/fxguns/README.md) &nbsp;&middot;&nbsp; Download: [EXPERIMENTAL](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns_EXPERIMENTAL.pk3) (every effect on) or [plain](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) (load one, not both)
+[RSQ FX Lab: Guns - Main Page](lab/fx_lab/experimental/fxguns/README.md) &nbsp;&middot;&nbsp; Download: [pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3)
 
 Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color: the gun turns red as its magazine runs low, shows a red glitch when it is empty, pulses cyan on a head shot, has a white band sweep down it on a Gun Bonsai level up, and pulses pale ice when you gain a life. Legendaries keep their own colors and gold.
 
@@ -486,9 +486,9 @@ Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color: the g
 <p align="center"><img src="design/readme_art/mods/fxlabhits_divider.png" alt=""></p>
 
 <a name="fxlab-hits"></a>
-<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabhits_title.gif" alt="RSQ FX Lab: Hits"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3"><img src="design/readme_art/mods/fxlabhits_title.gif" alt="RSQ FX Lab: Hits"></a></p>
 
-[RSQ FX Lab: Hits - Main Page](lab/fx_lab/experimental/fxhits/README.md) &nbsp;&middot;&nbsp; Download: [EXPERIMENTAL](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits_EXPERIMENTAL.pk3) (every effect on) or [plain](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) (load one, not both)
+[RSQ FX Lab: Hits - Main Page](lab/fx_lab/experimental/fxhits/README.md) &nbsp;&middot;&nbsp; Download: [pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3)
 
 Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's clock so they slow with SlowMo. A tiered monster dies in a burst of its own frame and color; Cyan leaves ice echoes when it hops, Abyss leaves violet ghosts when it blinks. Left: a Red-tier Hell Knight. Right: its death.
 
@@ -499,9 +499,9 @@ Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's c
 <p align="center"><img src="design/readme_art/mods/fxlabenemies_divider.png" alt=""></p>
 
 <a name="fxlab-enemies"></a>
-<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabenemies_title.gif" alt="RSQ FX Lab: Enemies"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3"><img src="design/readme_art/mods/fxlabenemies_title.gif" alt="RSQ FX Lab: Enemies"></a></p>
 
-[RSQ FX Lab: Enemies - Main Page](lab/fx_lab/experimental/fxlab_enemies/README.md) &nbsp;&middot;&nbsp; Download: [EXPERIMENTAL](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies_EXPERIMENTAL.pk3) (every effect on) or [plain](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3) (load one, not both)
+[RSQ FX Lab: Enemies - Main Page](lab/fx_lab/experimental/fxlab_enemies/README.md) &nbsp;&middot;&nbsp; Download: [pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3)
 
 A shader for every monster tier, on RSQ Monsters and the twelve RSQ_BDXMTiers packs: each color gets its own look, a synthwave edge, a hit burst or ring, and a wipe when a monster goes up a tier. The picture: one Baron per tier, down, and each look, across.
 
@@ -525,11 +525,11 @@ Explosions, tier gore, chain deaths and the DOWN revive, Doom-flavored and made 
 <p align="center"><img src="design/readme_art/mods/gitdexperimental_divider.png" alt=""></p>
 
 <a name="gitd-experimental"></a>
-<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/gitdexperimental_title.gif" alt="RSQ Glow In The Dark Experimental"></a></p>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3"><img src="design/readme_art/mods/gitdexperimental_title.gif" alt="RSQ Glow In The Dark with Neon"></a></p>
 
-[RSQ Glow In The Dark Experimental - Main Page](lab/fx_lab/experimental/gitd_experimental/README.md)
+[RSQ Glow In The Dark (with Neon) - Main Page](lab/fx_lab/experimental/gitd_experimental/README.md)
 
-Glow In The Dark with Neon merged in: a neon line where every wall meets the floor and ceiling, random room colors, and the darker map. It replaces RSQ_GlowInTheDark.pk3; load one or the other.
+Glow In The Dark with Neon merged in: a neon line where every wall meets the floor and ceiling, random room colors, and the darker map.
 
 <p align="center"><img src="design/readme_art/screens/gitd_experimental.jpg" alt="RSQ Glow In The Dark Experimental, in the game" width="700"></p>
 
@@ -663,20 +663,16 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_VisualRewards.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_VisualRewards.pk3) | Health bars, damage numbers, kill bits, banners, toasts, words over monsters, reward words in the world and the arrival beams. |
 | [RSQ_GunCards.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunCards.pk3) | The small card beside each wrist, the watch card when you look at your wrist, and Weapon Condition (off by default). |
 | [RSQ_Wheel.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3) | A ring of weapon cards in front of your hand, with a data sheet; with RSQ Tactical Rig, the holster assignment. |
-| [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Colored light up every wall, liquids that breathe, lit switches, exits and locked doors, and DarkDoomZ's darkness built in. |
 | [RSQ_GunBonsaiVR.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3) | Gun Bonsai for two hands: each hand's weapon earns its own XP, with its own gauge and screens. |
 | [RSQ_Monsters.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Monsters.pk3) | The owner's RS Monsters, Quest edition: one thirteen-color ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new color before it changes. |
 | [RSQ_Graveyard.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3) | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
 | [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors (formerly RSQ_Gore.pk3: remove that one). On by default; load it after Brutal Doom 22 and XMVE. |
 | [RSQ_PlayLog.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3) | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
-| [RSQ_FXLab_Guns_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns_EXPERIMENTAL.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns, every effect on. Replaces RSQ_FXLab_Guns.pk3 (load one). |
-| [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: the same gun effects, every one off until you turn it on. |
-| [RSQ_FXLab_Hits_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits_EXPERIMENTAL.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. Replaces RSQ_FXLab_Hits.pk3 (load one). |
-| [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and deaths. |
-| [RSQ_FXLab_Enemies_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies_EXPERIMENTAL.pk3) | FX Lab: a shader per monster tier with a number per monster. Replaces RSQ_FXLab_Enemies.pk3 (load one). |
-| [RSQ_FXLab_Enemies.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3) | FX Lab: a shader per monster tier and a hit flash. |
+| [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns. |
+| [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
+| [RSQ_FXLab_Enemies.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3) | FX Lab: a shader per monster tier with a number per monster. |
 | [RSQ_FXLab_BlastFX.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_BlastFX.pk3) | FX Lab: blasts, tier gore, chain deaths and the DOWN revive; a Showcase switch plays them. |
-| [RSQ_GlowInTheDark_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_EXPERIMENTAL.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. Replaces RSQ_GlowInTheDark.pk3 (load one). |
+| [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
 Brutal Doom's and XMVE's monsters on the color ladder, loaded after RSQ Monsters (RSQ Monsters' README).

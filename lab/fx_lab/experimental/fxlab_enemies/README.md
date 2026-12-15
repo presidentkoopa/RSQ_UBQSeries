@@ -1,4 +1,4 @@
-# RSQ FX Lab: Enemies (EXPERIMENTAL) (`RSQ_FXLab_Enemies_EXPERIMENTAL.pk3`)
+# RSQ FX Lab: Enemies (EXPERIMENTAL) (`RSQ_FXLab_Enemies.pk3`)
 
 FX Lab Enemies with **a number per monster in its tier shader**. Stock QuestZDoom 17.3 has no per-actor shader uniform,
 so this pack sends one through the monster's own sprite: a lean of a fraction of a degree that its tier shader measures
@@ -10,7 +10,7 @@ This pack **replaces** RSQ_FXLab_Enemies.pk3. Do not load both (same settings, s
 
 ```
 Brutal Doom 22, BD22 VR Reloaded, ...the RSQ series..., RSQ_Monsters.pk3, RSQ_BDXMTiers_*.pk3 (all twelve),
-RSQ_FXLab_Enemies_EXPERIMENTAL.pk3
+RSQ_FXLab_Enemies.pk3
 ```
 
 ## Switches

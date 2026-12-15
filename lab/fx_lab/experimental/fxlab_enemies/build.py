@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build RSQ_FXLab_Enemies_EXPERIMENTAL.pk3 from this folder (a copy of lab/model_looks/looks_test with the RS sprite bus).
+"""Build RSQ_FXLab_Enemies.pk3 from this folder (a copy of lab/model_looks/looks_test with the RS sprite bus).
 
   shaders_src/common.glsl + shaders_src/<colour>.glsl  ->  shaders/rsqlt/<colour>.fp (one per tier, LT_BIT set)
   pk3/RSQ_BDXMTiers_<Colour>.pk3 file lists            ->  rsqlt/gldefs_<colour>.txt: a material block per painted
@@ -17,7 +17,7 @@ import os, re, sys, zipfile, zlib, struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 # the tier packs are read from the series repo (RSQ_UBQSERIES, default the checkout next to this build); nothing is written there
 REPO = os.environ.get('RSQ_UBQSERIES', '/home/claude/rsq_ubqseries')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'RSQ_FXLab_Enemies_EXPERIMENTAL.pk3')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'RSQ_FXLab_Enemies.pk3')
 
 # the colour ladder 2..13 (RSQ Monsters RS_BDArt.COLOUR); bit = ladder tier - 2
 TIERS = ['green', 'blue', 'purple', 'cyan', 'brown', 'yellow', 'fireblu', 'gray', 'red', 'abyss', 'black', 'white']

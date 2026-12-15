@@ -240,7 +240,7 @@ owns walls, floors and ceilings only; sprites, particles and the screen belong t
 Load it **after** RSQ Glow In The Dark:
 
 ```
-...the RSQ series..., RSQ_GlowInTheDark_EXPERIMENTAL.pk3, RSQ_GITD_Neon_EXPERIMENTAL.pk3
+...the RSQ series..., RSQ_GlowInTheDark.pk3, RSQ_GITD_Neon_EXPERIMENTAL.pk3
 ```
 
 It also loads and runs without GITD. The neon band lines need GITD's glow, so they are missing without it; everything
