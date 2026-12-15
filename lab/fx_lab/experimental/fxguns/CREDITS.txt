@@ -1,0 +1,36 @@
+RSQ FX LAB: GUNS -- CREDITS
+
+THE EFFECTS' ART (2026-12-14)
+  From RS Combat FX (presidentkoopa's own effect library, the owner's pack), as RSQ Monsters carries it
+  (Monsters/sprites/combatfx/), copied into sprites/rsqfxg/ under this pack's own XG** names so it works without RSQ
+  Monsters (tools/gen_art.py is the record of each copy), and run through the FX Lab's shared pixelize step
+  (lab/fx_lab/pixelize.py: downsampled to Doom scale, quantized to one ramp, hard alpha cut; lab/fx_lab/STYLE.md):
+  the star flash RSS1 (the saber clash star's core, XGSY and XGSW), the radial sparks RSS3 (the saber's spark shower, XGPS), the
+  lightning arcs RSL2 (XGLA) and burst RSL0 (XGLB), the smoke puffs RSK1 and RSK2 (the slow-motion smoke XGK1 and the
+  hot barrel's wisp XGK2, eroded) and the glow RST1 (the legendary trail XGE*). Nothing repainted beyond that step.
+  Where the library's art comes from: the owner's list in Melee/CREDITS.txt (which file came from which game is not
+  recorded yet). RSQ Monsters' CREDITS.txt states no separate terms for RS Combat FX; it is the owner's own pack,
+  credited here as RSQ Melee and RSQ Grenade credit it.
+  Drawn for this pack by tools/gen_art.py (Python, nearest-neighbor pixel art, no stock art): the clash star's 1-pixel
+  rays, the tracer dashes XGT*, the air ripple XGRW and the heat haze XGHZ.
+
+FORCE LIGHTNING ANIMATION FRAMES (2026-12-14)
+  Force Lightning animation frames: supplied by the owner. "Animated Force Lightning" (Animated Force Lightning Vtube
+  Asset) by Jiffy Goat, free on Ko-fi: https://ko-fi.com/s/f8fd40a708 . Its 46 frames (source/force_lightning/, kept in
+  the repo, not shipped) are pixelized by tools/gen_flightning.py: every second frame, downsampled to 64x139, quantized
+  to a 6-step violet ramp, hard alpha cut (models/rsqfxg/flight/fl00..fl22.png). The target's arcs, crackle, sparks and
+  the fingers' glow (XGFA, XGFB, XGFS, XGFH) are RS Combat FX's RSL2, RSL0, RSS3 and RST1 through the same step, violet.
+
+THE GUNS' SKINS (2026-12-14)
+  BD22 VR Reloaded's Minigun and Plasma Gun skins (models/bd/Minigun/Minigun.png, models/bd/Plasma_Gun/Plasma.png) and
+  each legendary-capable gun's skin, read from BD22 VR Reloaded's pk3 by tools/gen_skins.py: copied with heat banded
+  in (models/rsqfxg/heat/) or quantized to a gold ramp (models/rsqfxg/gold/). The models and skins are Brutal Doom's
+  (Sergeant Mark IV and the Brutal Doom team) as BD22 VR Reloaded (the owner's) ships them; their credits are that
+  pack's. The heat masks are drawn by gen_skins.py from the guns' own md3s.
+
+THE MATERIAL SHADERS
+  RS_Overheat.fp and RS_GoldShimmer.fp: the RSQ UBQ Series' own (lab/model_looks/shaders), copied unchanged.
+
+THE HOOKS (read by name, nothing of theirs is shipped)
+  RSQ SlowMo's RSQSM_Service "scale"; BD22 VR Reloaded's LegenDoom layer (rsld) RSLDP_Service "ld_legend"; RSQ Saber's
+  UBQS_Ping, UBQS_FX (its UXST clash star) and UBQS_LightningBeam actors and its clash sounds.

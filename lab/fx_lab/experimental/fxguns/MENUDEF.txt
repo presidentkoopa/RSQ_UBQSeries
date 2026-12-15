@@ -1,0 +1,49 @@
+// RSQ FX Lab: Guns EXPERIMENTAL: one row under Options > Radiant Silvergun Options (the series' protected menu, made by
+// the series pk3s loaded before this one). On / Off rows only.
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	Submenu "RSQ FX Lab: Guns (Experimental)", "RSQFXG_Options"
+}
+
+OptionMenu "RSQFXG_Options"
+{
+	Title "RSQ FX LAB: GUNS (EXPERIMENTAL)"
+	StaticText " "
+	// tip: Every gun effect below at once (not the saber extras, which have their own switch).
+	Option "FX Lab: Guns", "rsqfxgx_on", "OnOff"
+	StaticText " "
+	StaticText "Heat", 1
+	// tip: The Minigun and Plasma Gun glow hotter the longer you fire, then smoke and shimmer.
+	Option "Overheat", "rsqfxgx_overheat", "OnOff", "rsqfxgx_on"
+	// tip: Every other gun heats too, from the muzzle back: bullets slowly, shotguns and rockets fast, the BFG at once.
+	Option "Heat on Every Gun", "rsqfxgx_heatall", "OnOff", "rsqfxgx_on"
+	StaticText " "
+	StaticText "Legendaries", 1
+	// tip: A legendary gun's shots leave trails and tracers in its rarity's color.
+	Option "Legendary Trails", "rsqfxgx_legend", "OnOff", "rsqfxgx_on"
+	// tip: A legendary gun wears gold with a sweeping glint.
+	Option "Gold Legendaries", "rsqfxgx_gold", "OnOff", "rsqfxgx_on"
+	// tip: A legendary gun wears its rarity's band instead: green, blue, purple; the top rarity keeps gold.
+	Option "Rarity Colours", "rsqfxgx_rarity", "OnOff", "rsqfxgx_on"
+	StaticText " "
+	StaticText "In the Fight", 1
+	// tip: Kills within 3 seconds of each other light your guns: 3 green, 5 blue, 8 purple, 12 gold.
+	Option "Kill Streak", "rsqfxgx_streak", "OnOff", "rsqfxgx_on"
+	// tip: When a reload finishes the gun flashes gold for a moment: ready.
+	Option "Reload Ready Flash", "rsqfxgx_reload", "OnOff", "rsqfxgx_on"
+	// tip: A gun with under a fifth of its magazine or reserve left pulses red.
+	Option "Low Ammo Pulse", "rsqfxgx_lowammo", "OnOff", "rsqfxgx_on"
+	// tip: While time is slowed, shots leave smoke, air ripples and tracers you can watch fly.
+	Option "Slow-Mo Trails", "rsqfxgx_slowmo", "OnOff", "rsqfxgx_on"
+	StaticText " "
+	StaticText "RSQ Saber Extras", 1
+	// tip: Extra sparks and a white star on top of the saber's own clash effects (which stay as they are); extra arcs on Force Lightning.
+	Option "Extra Saber Sparks", "rsqfxgx_saber", "OnOff"
+	// tip: A spray of forking violet bolts from your fingers to the target, crawling over it; adds to the saber's own lightning, which stays as it is.
+	Option "New Force Lightning", "rsqfxgx_flightning", "OnOff"
+	StaticText " "
+	StaticText "Engine: Restart to Apply", 1
+	// tip: The engine's own switch for every material shader (the heat and band looks use one).
+	Option "Material Shaders", "gl_customshader", "OnOff"
+}
