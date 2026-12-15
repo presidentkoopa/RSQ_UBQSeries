@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| **Download** | [GNRC_Reloaded_1.0.pk3](../../pk3/GNRC_Reloaded_1.0.pk3) (33 MB) |
+| **Download** | [GNRC_Reloaded_1.0.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3) (33 MB) |
 | **Plays on** | QuestZDoom 17.3, on Doom II, Doom or Freedoom. No engine changes, no ACS. |
 | **Needs** | Nothing else. The [RSQ UBQ Series](../../README.md) mods are optional; the ones it knows are picked up by name ([below](#with-the-rsq-series)). |
 | **What it is** | Led's Generic Weapon Mod, rebuilt in ZScript for VR on QuestZDoom. |

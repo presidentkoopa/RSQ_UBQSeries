@@ -59,7 +59,7 @@ with nearly two dozen modular aspects of itself.
 
 <a name="in-short"></a><img src="design/readme_art/h_in_short.gif" alt="In short" height="44">
 
-An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 1.0 version of [LED GNRC Weapon Set VR Reloaded](weaponsets/GNRC_Reloaded/) and a 1.3 version of [Weapons of Saturn VR Reloaded](weaponsets/WoS_Reloaded/) for those who prefer a less Brutal Experience.
+An attempt to bring some numbers into nineties nostalgia. Doom Arcade VR / Radiant Silvergun Quest Edition was designed with Brutal Doom in mind, but you are provided a 1.0 version of [LED GNRC Weapon Set VR Reloaded](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3) and a 1.3 version of [Weapons of Saturn VR Reloaded](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/WoS_Reloaded_1.3.pk3) for those who prefer a less Brutal Experience.
 
 All of Brutal Doom's monsters, as well as the community-developed XMVE add-on, have been colored and tiered in a way which allows them to present a larger or smaller challenge depending on how you play.
 
@@ -545,49 +545,49 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 
 | pk3 | What it does |
 |---|---|
-| RSQ_Controls.pk3 | Sets the buttons: offers RSQoopaControls, the owner's controller layout, the first time it loads and from Radiant Silvergun Options, and switches back to your own controls there. Holds How To Play for every series mod, with the layout on its CONTROLS tab. |
+| [RSQ_Controls.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3) | Sets the buttons: offers RSQoopaControls, the owner's controller layout, the first time it loads and from Radiant Silvergun Options, and switches back to your own controls there. Holds How To Play for every series mod, with the layout on its CONTROLS tab. |
 
 **Body**
 
 | pk3 | What it does |
 |---|---|
-| RSQ_TacticalRig.pk3 | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
+| [RSQ_TacticalRig.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3) | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
 
 **Hands**
 
 | pk3 | What it does |
 |---|---|
-| RSQ_Saber.pk3 | A lightsaber in each hand: cut, block shots and bullets, lock on and throw it. The Force on alt fire: Push, Pull, Grip, a Force jump. |
-| RSQ_ShieldSaw.pk3 | A shield with a saw in its rim, in the off hand: block, bash, rev, ring targets and throw it round the room. One key draws it and calls it home. |
-| RSQ_Melee.pk3 | Fighting with your body: jabs, hooks and uppercuts, fists that knock shots away, the gun-butt shove, the Headlock, barrels sent at the monster your trigger paints, doors lifted by hand and switches flipped with a palm. |
-| RSQ_Whip.pk3 | A bullwhip with two moves: a Wide Swing and a Ground Crack. |
-| RSQ_Grenade.pk3 | A hand grenade: pull the pin, cook it, throw it with your arm. Nine types. Also the series' barrels and explosions. |
-| RSQ_FnF.pk3 | Flash and Flare: a road flare you strike and throw by hand, and a flashlight on a clip. |
+| [RSQ_Saber.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Saber.pk3) | A lightsaber in each hand: cut, block shots and bullets, lock on and throw it. The Force on alt fire: Push, Pull, Grip, a Force jump. |
+| [RSQ_ShieldSaw.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ShieldSaw.pk3) | A shield with a saw in its rim, in the off hand: block, bash, rev, ring targets and throw it round the room. One key draws it and calls it home. |
+| [RSQ_Melee.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Melee.pk3) | Fighting with your body: jabs, hooks and uppercuts, fists that knock shots away, the gun-butt shove, the Headlock, barrels sent at the monster your trigger paints, doors lifted by hand and switches flipped with a palm. |
+| [RSQ_Whip.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Whip.pk3) | A bullwhip with two moves: a Wide Swing and a Ground Crack. |
+| [RSQ_Grenade.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grenade.pk3) | A hand grenade: pull the pin, cook it, throw it with your arm. Nine types. Also the series' barrels and explosions. |
+| [RSQ_FnF.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FnF.pk3) | Flash and Flare: a road flare you strike and throw by hand, and a flashlight on a clip. |
 
 **Reach**
 
 | pk3 | What it does |
 |---|---|
-| RSQ_Grapple.pk3 | A hook from the off hand on one key: walls and ledges carry you, monsters pull you in for a kick, then the air spike. No rope. |
-| RSQ_DistanceGrab.pk3 | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw a barrel. |
-| RSQ_LaserSight.pk3 | A beam out of the gun's muzzle in each hand, and a dot where it lands. It bends into the grenade launcher's arc. |
+| [RSQ_Grapple.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grapple.pk3) | A hook from the off hand on one key: walls and ledges carry you, monsters pull you in for a kick, then the air spike. No rope. |
+| [RSQ_DistanceGrab.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_DistanceGrab.pk3) | Palm out at a thing across the room, flick your wrist, and it flies to your hand. Carry it, swing it, throw a barrel. |
+| [RSQ_LaserSight.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_LaserSight.pk3) | A beam out of the gun's muzzle in each hand, and a dot where it lands. It bends into the grenade launcher's arc. |
 
 **Game**
 
 | pk3 | What it does |
 |---|---|
-| RSQ_SlowMo.pk3 | The world slows, you don't: an adrenaline meter, rounds you can see and dodge, a Crisis Dive, and Be Quick or Be Dead. Other mods slow the world through it. |
-| RSQ_Score.pk3 | Points for every kill and bonus rows for how you made it, Score lives that catch a killing hit, head shots, the gold bank and the Glossary. Built on ijon's Dakka scoring. |
-| RSQ_Miniboss.pk3 | The Boss fight you earn and call in from the Start Fight card, its thralls, the world tier step, the kiosk and the Big Boss. Champions and LegenDoom Lite built in. Built on Tartlman's Minibosses!. |
-| RSQ_VisualRewards.pk3 | Health bars, damage numbers, kill bits, banners, toasts, words over monsters, reward words in the world and the arrival beams. |
-| RSQ_GunCards.pk3 | The small card beside each wrist, the watch card when you look at your wrist, and Weapon Condition (off by default). |
-| RSQ_Wheel.pk3 | A ring of weapon cards in front of your hand, with a data sheet; with RSQ Tactical Rig, the holster assignment. |
-| RSQ_GlowInTheDark.pk3 | Colored light up every wall, liquids that breathe, lit switches, exits and locked doors, and DarkDoomZ's darkness built in. |
-| RSQ_GunBonsaiVR.pk3 | Gun Bonsai for two hands: each hand's weapon earns its own XP, with its own gauge and screens. |
-| RSQ_Monsters.pk3 | The owner's RS Monsters, Quest edition: one thirteen-color ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new color before it changes. |
-| RSQ_Graveyard.pk3 | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
-| RSQ_Optimization.pk3 | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors (formerly RSQ_Gore.pk3: remove that one). On by default; load it after Brutal Doom 22 and XMVE. |
-| RSQ_PlayLog.pk3 | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
+| [RSQ_SlowMo.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_SlowMo.pk3) | The world slows, you don't: an adrenaline meter, rounds you can see and dodge, a Crisis Dive, and Be Quick or Be Dead. Other mods slow the world through it. |
+| [RSQ_Score.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Score.pk3) | Points for every kill and bonus rows for how you made it, Score lives that catch a killing hit, head shots, the gold bank and the Glossary. Built on ijon's Dakka scoring. |
+| [RSQ_Miniboss.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Miniboss.pk3) | The Boss fight you earn and call in from the Start Fight card, its thralls, the world tier step, the kiosk and the Big Boss. Champions and LegenDoom Lite built in. Built on Tartlman's Minibosses!. |
+| [RSQ_VisualRewards.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_VisualRewards.pk3) | Health bars, damage numbers, kill bits, banners, toasts, words over monsters, reward words in the world and the arrival beams. |
+| [RSQ_GunCards.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunCards.pk3) | The small card beside each wrist, the watch card when you look at your wrist, and Weapon Condition (off by default). |
+| [RSQ_Wheel.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3) | A ring of weapon cards in front of your hand, with a data sheet; with RSQ Tactical Rig, the holster assignment. |
+| [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Colored light up every wall, liquids that breathe, lit switches, exits and locked doors, and DarkDoomZ's darkness built in. |
+| [RSQ_GunBonsaiVR.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3) | Gun Bonsai for two hands: each hand's weapon earns its own XP, with its own gauge and screens. |
+| [RSQ_Monsters.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Monsters.pk3) | The owner's RS Monsters, Quest edition: one thirteen-color ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new color before it changes. |
+| [RSQ_Graveyard.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3) | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
+| [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors (formerly RSQ_Gore.pk3: remove that one). On by default; load it after Brutal Doom 22 and XMVE. |
+| [RSQ_PlayLog.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3) | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
 Brutal Doom's and XMVE's monsters on the color ladder, loaded after RSQ Monsters (RSQ Monsters' README).
@@ -599,9 +599,9 @@ monsters and maps, and picks up the Series mods it knows when they are loaded. L
 
 | pk3 | What it is |
 |---|---|
-| [GNRC_Reloaded_1.0.pk3](pk3/GNRC_Reloaded_1.0.pk3) | **GNRC Reloaded VR 1.0:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
-| [WoS_Reloaded_1.3.pk3](pk3/WoS_Reloaded_1.3.pk3) | **Weapons of Saturn Reloaded 1.3:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
-| [RSQBW-test27.pk3](pk3/RSQBW-test27.pk3) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. |
+| [GNRC_Reloaded_1.0.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3) | **GNRC Reloaded VR 1.0:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
+| [WoS_Reloaded_1.3.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/WoS_Reloaded_1.3.pk3) | **Weapons of Saturn Reloaded 1.3:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
+| [RSQBW-test27.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQBW-test27.pk3) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. |
 
 <a name="status"></a><img src="design/readme_art/heads/front/status.gif" alt="Status" height="44">
 
