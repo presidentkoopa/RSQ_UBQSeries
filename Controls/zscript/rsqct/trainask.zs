@@ -152,9 +152,9 @@ class RSQCT_BigAsk : OptionMenu
 		"RSQOOPACONTROLS (AND YOU CROUCH BY CROUCHING).",
 		"THE LAYOUT: F1 > HOW TO PLAY > CONTROLS.",
 		" ",
-		"WANT YOUR OWN BUTTONS BACK? CHOOSE NO BELOW,",
-		"OR LATER: OPTIONS > RADIANT SILVERGUN OPTIONS",
-		"> CONTROLS (RSQOOPACONTROLS / MY OWN)." };
+		"PICK YOUR MAIN HAND BELOW, OR NO FOR YOUR OWN BUTTONS.",
+		"LATER: OPTIONS > RADIANT SILVERGUN OPTIONS",
+		"> CONTROLS (RIGHT HAND / LEFT HAND / MY OWN)." };
 
 	bool IsFirstRun() { return mDesc && mDesc.mMenuName == 'RSQCT_FirstRun'; }
 	bool Telling() { return IsFirstRun() && RSQCT_FirstRun.Tells(); }
@@ -220,7 +220,12 @@ class RSQCT_BigAsk : OptionMenu
 			int e = max(2, int(2 * s));
 			Screen.Clear(bx + e, by + e, bx + bw - e, by + bh - e, on ? Color(110, 80, 10) : Color(28, 28, 28));
 			String t = StringTable.Localize(it.mLabel);
-			if (Telling() && it is "OptionMenuItemRSQCTAnswer") t = OptionMenuItemRSQCTAnswer(it).mYes ? "OK: KEEP RSQOOPACONTROLS" : "NO: MY OWN BUTTONS BACK";
+			if (Telling() && it is "OptionMenuItemRSQCTAnswer")
+			{
+				// (a plate for each hand, owner 2026-12-15 03:22)
+				int ans = OptionMenuItemRSQCTAnswer(it).mAns;
+				t = ans == 2 ? "OK: RSQ CONTROLS, LEFT-HANDED" : (ans == 1 ? "OK: RSQ CONTROLS, RIGHT-HANDED" : "NO: MY OWN BUTTONS BACK");
+			}
 			Line(smallfont, on ? Font.CR_GOLD : Font.CR_WHITE, tops[r] + (ROW_H - smallfont.GetHeight() * ROW_K) / 2, t.MakeUpper(), ROW_K);
 		}
 	}

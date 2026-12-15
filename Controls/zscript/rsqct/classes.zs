@@ -109,9 +109,56 @@ class RSQCT_Classes : EventHandler
 		if (!open[k]) { Pulse(k, C_GOOD, 2); Pop(teacher[k], C_GOOD, 1.0); }
 		Log(String.Format("room %d %s: step %d done", k, NAMES[k], bit + 1));
 	}
+	// LEFT-HANDED (owner 2026-12-15 03:19: "the boards need to change with the control scheme, we advertise left hand
+	// support"): QuestZDoom's left-handed scheme (vr_control_scheme 10 or more) swaps the hands, so the modifier is the LEFT
+	// grip, the main hand's stick is the LEFT one and its buttons are X / Y (howto.zs DrawControls says from where). A room
+	// whose board names a controller has a second set of textures, RQLkkmm (tools/classroom/gen_classroom.py lefty), and
+	// the wall chart a second picture, RQCTRL02; a room that names none has only RQB. Looked at once a second (HandSkin):
+	// change the scheme in the menu and the walls follow.
+	static bool Lefty() { let cs = CVar.FindCVar("vr_control_scheme"); return cs && cs.GetInt() >= 10; }
+	// the teacher's words: the main hand's first button is A, X when left-handed
+	static String Hand(String txt)
+	{
+		if (!Lefty()) return txt;
+		txt.Replace("GRIP + A", "GRIP + X");
+		txt.Replace("PRESS A", "PRESS X");
+		return txt;
+	}
+	transient int skin;   // 0 not looked at yet (a load asks again), 1 right-handed walls, 2 left-handed
+	void HandSkin()
+	{
+		int want = Lefty() ? 2 : 1;
+		if (skin == want) return;
+		skin = want;
+		TextureID c1 = TexMan.CheckForTexture("RQCTRL01", TexMan.Type_Any);
+		TextureID c2 = TexMan.CheckForTexture("RQCTRL02", TexMan.Type_Any);
+		if (c1.IsValid() && c2.IsValid())
+		{
+			TextureID to = want == 2 ? c2 : c1;
+			for (int i = 0; i < level.Lines.Size(); i++)
+			{
+				for (int sd = 0; sd < 2; sd++)
+				{
+					Side d = level.Lines[i].sidedef[sd];
+					if (!d) continue;
+					TextureID m = d.GetTexture(Side.mid);
+					if ((m == c1 || m == c2) && m != to) d.SetTexture(Side.mid, to);
+				}
+			}
+		}
+		for (int k = 0; k < NR; k++) BoardShow(k);
+		// a word a teacher is holding that names a button is said again in the other hand's words (its room's colour)
+		for (int k = 0; k < NR; k++) if (said[k] != "" && Hand(said[k]) != saidAs[k]) Say(k, said[k]);
+		Log(String.Format("the walls are %s-handed", want == 2 ? "left" : "right"));
+	}
 	void BoardShow(int k)
 	{
 		let tx = TexMan.CheckForTexture(String.Format("RQB%02d%02X", k, stepsDone[k]), TexMan.Type_Any);
+		if (Lefty())
+		{
+			let lx = TexMan.CheckForTexture(String.Format("RQL%02d%02X", k, stepsDone[k]), TexMan.Type_Any);
+			if (lx.IsValid()) tx = lx;
+		}
 		if (!tx.IsValid()) return;
 		let it = level.CreateLineIdIterator(900 + k);
 		int i;
@@ -131,6 +178,9 @@ class RSQCT_Classes : EventHandler
 	Vector3 home[NR];
 	bool open[NR], dark[NR];
 	String said[NR];
+	String saidAs[NR];    // ...as it was shown (Hand: the left-handed words)
+	int kitRoom;          // the room (+1) whose kit reset has been done (Enter)
+	String heldWas;       // the gun in the main hand as that reset began
 	int painUntil[NR];              // a teacher that was hit shows it: its pain frames until this tic
 	int cur;                        // the room the player is in (-1 none)
 	int tintAt, lastTag;
@@ -276,13 +326,15 @@ class RSQCT_Classes : EventHandler
 		let vr = Svc("RSQVR_Service");
 		let t = teacher[k];
 		if (rgb < 0) rgb = TCOL[k];
+		String shown = Hand(txt);
 		if (vr && t)
 		{
-			if (said[k] != "" && said[k] != txt) vr.GetInt("word.clear", said[k], 0, 0, t);
-			if (txt != "") vr.GetInt("word.hold", txt, rgb, 1.0, t);
+			if (saidAs[k] != "" && saidAs[k] != shown) vr.GetInt("word.clear", saidAs[k], 0, 0, t);
+			if (shown != "") vr.GetInt("word.hold", shown, rgb, 1.0, t);
 		}
-		else if (!vr && txt != "" && txt != said[k]) { let mo = Player(); if (mo) mo.A_Print(txt); }
+		else if (!vr && shown != "" && shown != saidAs[k]) { let mo = Player(); if (mo) mo.A_Print(shown); }
 		said[k] = txt;
+		saidAs[k] = shown;
 	}
 	void React(Actor a, String txt, int rgb, double secs = 1.0)
 	{
@@ -467,6 +519,7 @@ class RSQCT_Classes : EventHandler
 		for (int k = 0; k < NR; k++) Hold(k);
 		if (pulses > 0 && level.maptime % 12 == 0) { pulses--; Flare(TAG_ROOM + pulseRoom, pulseRgb); }
 		if (level.maptime % 35 == 0) Recolour();
+		if (skin == 0 || level.maptime % 35 == 0) HandSkin();
 		if (rankRestoreAt > 0 && level.maptime >= rankRestoreAt) { rankRestoreAt = 0; RankRestore(); }
 
 		int tag = mo.CurSector ? mo.CurSector.GetTag(0) : 0;
@@ -646,7 +699,23 @@ class RSQCT_Classes : EventHandler
 		Pulse(k, TCOL[k], 2);
 		Pop(t, TCOL[k], 1.5);
 		Wave(t, TCOL[k]);
-		if (k == R_WHEEL) { bool f = mo.player.ReadyWeapon && IsFist(mo, mo.player.ReadyWeapon); GunKit(mo); if (f) Fists(mo); wheelTic = -1; }
+		// A CLEAN KIT FOR EVERY ROOM (owner 2026-12-15 03:19: "if wheel and holsters have inventory issues just reset the
+		// inventory between rooms"): the first time you come into a room that is still shut, every gun holster is empty and
+		// unassigned again (Tactical Rig "rig.clear") and every weapon but the fists goes; then the room hands out its own
+		// kit, below. So THE WHEEL's holster step starts from a bare rig, whatever HOLSTERS left on your shoulder
+		bool fresh = kitRoom != k + 1;
+		if (fresh)
+		{
+			kitRoom = k + 1;
+			let hw = mo.player.ReadyWeapon;
+			heldWas = (hw && !IsFist(mo, hw)) ? Cls(hw) : "";
+			let rg = Svc("RSQTR_RigService");
+			int had = rg ? rg.GetInt("rig.clear", "", 0, 0, mo) : -1;
+			FistsOnly(mo, true);
+			Log(String.Format("room %d %s: kit reset (%d holsters cleared)", k, NAMES[k], had));
+		}
+		// THE WHEEL: the guns are on the Wheel, your hands start as fists
+		if (k == R_WHEEL) { GunKit(mo); FistsUp(mo); wheelTic = -1; }
 		if (k == R_FIT) { GunKit(mo); GrenadeKit(mo); fitHolster = false; fitDraw = false; chestFor = 0; FitStart(mo); FitShoulder(mo); if (!There("RSQGN_Grenade")) Step(R_FIT, 2); }
 		if (k == R_GUNS)
 		{
@@ -737,6 +806,14 @@ class RSQCT_Classes : EventHandler
 			let ms = Svc("RSQMB_Service");
 			if (ms && exWas < 0) exWas = ms.GetInt("ex", "", 0, 0, mo);
 		}
+		// the gun you walked in with is back in your hand when this room's kit has it too (the reset took it; a kit's last
+		// gun would come up instead). THE WHEEL starts on fists and HOLSTERS raises its pistol: not there
+		if (fresh && heldWas != "" && k != R_WHEEL && k != R_FIT)
+		{
+			class<Weapon> hc = heldWas;
+			let back = hc ? Weapon(mo.FindInventory(hc)) : null;
+			if (back && mo.player.ReadyWeapon != back) mo.player.PendingWeapon = back;
+		}
 		Log(String.Format("enter room %d %s", k, NAMES[k]));
 	}
 
@@ -782,6 +859,18 @@ class RSQCT_Classes : EventHandler
 		if (!fist && !empty) return;       // a set with no fist: nothing is taken
 		for (int i = 0; i < go.Size(); i++) mo.RemoveInventory(go[i]);
 		Fists(mo);
+	}
+	// the fists in the main hand whatever was coming up (a gun just given may be on its way to the hand)
+	void FistsUp(PlayerPawn mo)
+	{
+		for (let i = mo.Inv; i; i = i.Inv)
+		{
+			let w = Weapon(i);
+			if (!w || !IsFist(mo, w)) continue;
+			if (mo.player.ReadyWeapon == w) mo.player.PendingWeapon = WP_NOCHANGE;
+			else mo.player.PendingWeapon = w;
+			return;
+		}
 	}
 	void Fists(PlayerPawn mo)
 	{
@@ -882,9 +971,11 @@ class RSQCT_Classes : EventHandler
 		if (!rig) return;
 		for (int h = 0; h < 2; h++) lastDraw[h] = rig.GetInt("rig.drawtic", "", h, 0, mo);
 	}
-	// THE TEST HOLSTER IS THE MAIN HAND'S SHOULDER (owner 15:49, again 2026-12-15 02:58: "i told you once to make the demo
-	// holster spot a shoulder, so do it this time"): the kit's pistol comes up in the main hand and lives on that shoulder
-	// at once (Tactical Rig "rig.assign"), and the ghost's holster and draws are pinned there ("ghost.home") until you leave
+	// THE DEMO SPOT IS THE MAIN HAND'S SHOULDER, AND NOTHING IS ASSIGNED (owner 15:49 and 2026-12-15 02:58: "make the demo
+	// holster spot a shoulder"; 03:42: "why does the shoulder belong to the pistol"): the kit's pistol comes up in the main
+	// hand and the ghost's holster and draws are shown at that shoulder ("ghost.home") until you leave. No gun is given a
+	// holster by the room: an assigned holster takes only its own gun (Tactical Rig), so the shotgun was refused at the lit
+	// shoulder. Any gun into any empty holster is the step.
 	void FitShoulder(PlayerPawn mo)
 	{
 		let rig = Svc("RSQTR_RigService");
@@ -895,9 +986,7 @@ class RSQCT_Classes : EventHandler
 			if (wc) g = Weapon(mo.FindInventory(wc));
 		}
 		if (g && mo.player.ReadyWeapon != g) mo.player.PendingWeapon = g;
-		if (!rig) return;
-		if (g) rig.GetInt("rig.assign", g.GetClassName(), -1, 0, mo);
-		rig.GetInt("ghost.home", "", -1, 0, mo);
+		if (rig) rig.GetInt("ghost.home", "", -1, 0, mo);
 	}
 	void FigureUp(int k, PlayerPawn mo)
 	{
@@ -923,11 +1012,8 @@ class RSQCT_Classes : EventHandler
 	{
 		let rig = Svc("RSQTR_RigService");
 		if (!rig) return;
-		// THE TEST HOLSTER IS A SHOULDER (owner 15:49): the gun in the main hand lives on the main hand's shoulder while the
-		// holster step waits (Tactical Rig "rig.assign"; the ghost shows a gun's own holster), so the figure, the board and
-		// where the gun goes agree
-		let gw = mo.player.ReadyWeapon;
-		if (!fitHolster && gw && !IsFist(mo, gw) && level.maptime % 10 == 0) rig.GetInt("rig.assign", gw.GetClassName(), -1, 0, mo);
+		// (the room assigned the main hand's gun to the shoulder here every 10 tics until 2026-12-15 03:42: removed, see
+		// FitShoulder. The ghost is pinned to the shoulder by "ghost.home", not by an assignment)
 		// the mirror is not saved by Tactical Rig: asked again when it says it is down (a load)
 
 		// a holster: the event (NetworkProcess), then the rig says that gun hangs in a holster

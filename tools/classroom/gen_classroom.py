@@ -227,6 +227,20 @@ BOARD = {
          ["PUSH: RIGHT GRIP + THE SABER HAND'S TRIGGER", "PULL: HOLD RIGHT GRIP + OFF TRIGGER, YANK THE OFF HAND BACK TO YOU",
           "GRIP: HOLD RIGHT GRIP + OFF TRIGGER, POINT THE OFF HAND AT IT, HOLD STILL", "FORCE JUMP: HOLD THE RIGHT STICK UP"]),
 }
+# THE LEFT-HANDED BOARDS (owner 2026-12-15 03:19: "the boards need to change with the control scheme, we advertise left
+# hand support"). QuestZDoom's left-handed scheme swaps the hands (questzdoom a85c819 QzDoom_OpenXR.cpp:397-416): the
+# modifier is the LEFT grip, the main hand's stick is the LEFT one, the off hand's the RIGHT one, and the main hand's
+# buttons are X / Y. A board that names a controller is drawn a second time in those words, RQLkkmm beside RQBkkmm
+# (classes.zs BoardShow takes RQL when the scheme is left-handed and the room has one). Only a CONTROLLER's words are
+# swapped, each by its own phrase: "THE LEFT RED LOCK", "THE BARS ON YOUR RIGHT" and "4 ROUNDS LEFT" are places and
+# counts, and "RIGHT GRIP + A TRIGGER" keeps its "A" (the word, not the button).
+LEFTY_WORDS = (("RIGHT GRIP", "LEFT GRIP"), ("RIGHT STICK", "LEFT STICK"), ("LEFT STICK", "RIGHT STICK"),
+               ("PRESS A", "PRESS X"), ("A WORKS ON BOTH", "X WORKS ON BOTH"))
+def lefty(text):
+    for i, (a, b) in enumerate(LEFTY_WORDS): text = text.replace(a, "\x00%d\x00" % i)
+    for i, (a, b) in enumerate(LEFTY_WORDS): text = text.replace("\x00%d\x00" % i, b)
+    return text
+
 def lockspot(k, x, y, lo, zb=0, n=2):
     T(x, y - 16, tid=100 * k + n, z=zb + lo)
 
@@ -399,10 +413,10 @@ def fits(k, name, info, steps):
 # THE CONTROLLER CHART (owner 16:35; 16:39 "wait you used my screenshot?"): drawn from the layout itself, as the front page's
 # picture is (design/readme_art/make_controls_table.py reads design/controls/rsq_standard_controls.ini), its title cut off
 # so the two controllers fill the wall. A layout change shows on the walls the next time this runs.
-def chart_image():
+def chart_image(left=False):
     import subprocess, tempfile
     with tempfile.TemporaryDirectory() as td:
-        subprocess.run([sys.executable, os.path.join(HUB, "design", "readme_art", "make_controls_table.py"), HUB, td],
+        subprocess.run([sys.executable, os.path.join(HUB, "design", "readme_art", "make_controls_table.py"), HUB, td] + (["left"] if left else []),
                        check=True, capture_output=True)
         im = Image.open(os.path.join(td, "keys_buttons.png")).convert("RGB")
     px = im.load()
@@ -414,14 +428,24 @@ CHART_W, CHART_H = CHART.size
 def write_chart():
     d = os.path.join(CTL, "textures", "class"); os.makedirs(d, exist_ok=True)
     CHART.save(os.path.join(d, "RQCTRL01.png"))
+    # the chart as a left-handed player holds it (classes.zs HandSkin puts it on the walls); the same size, so the map's
+    # lines fit both
+    left = chart_image(True)
+    assert left.size == CHART.size, "the left-handed chart is another size: %s, %s" % (left.size, CHART.size)
+    left.save(os.path.join(d, "RQCTRL02.png"))
 
 def write_boards():
     d = os.path.join(CTL, "textures", "class"); os.makedirs(d, exist_ok=True)
-    for f in glob.glob(os.path.join(d, "RQKB*.png")) + glob.glob(os.path.join(d, "RQB*.png")): os.remove(f)
+    for f in glob.glob(os.path.join(d, "RQKB*.png")) + glob.glob(os.path.join(d, "RQB*.png")) + glob.glob(os.path.join(d, "RQL*.png")): os.remove(f)
     for name, (n, rgb) in TIER.items():
         Image.new("RGB", (8, 8), ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)).save(os.path.join(d, "RQCL%02d.png" % n))
     GREEN, WHITE, DIM = (64, 255, 96), (240, 240, 240), (150, 150, 150)
+    both = []
     for k, (name, colour, info, steps) in BOARD.items():
+        both.append((k, "RQB", name, colour, info, steps))
+        li, ls = lefty(info), [lefty(x) for x in steps]
+        if li != info or ls != steps: both.append((k, "RQL", name, colour, li, ls))
+    for k, pre, name, colour, info, steps in both:
         rgb = TIER[colour][1]; c = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
         for th in (32, 28, 24, 20):
             TH_OF[k] = th; fits(k, name, info, steps)
@@ -462,7 +486,7 @@ def write_boards():
                         for py in range(by + 8, by + sz - 8): im.putpixel((px, py), col)
                 yy = lines(ln, 100, yy, 884, col) + 12
             LAST[0] = yy
-            im.convert("P", palette=Image.ADAPTIVE, colors=16).save(os.path.join(d, "RQB%02d%02X.png" % (k, mask)))
+            im.convert("P", palette=Image.ADAPTIVE, colors=16).save(os.path.join(d, "%s%02d%02X.png" % (pre, k, mask)))
 
 # ---- rectangles to lines ---------------------------------------------------------------------------------------------------
 def udmf():

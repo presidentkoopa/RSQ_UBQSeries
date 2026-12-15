@@ -3,6 +3,10 @@
 # words for each command (WORD); a command missing from WORD stops the script.
 #   keys_buttons.png:     a table: each button, press / double press / right grip + press. "-" = nothing there.
 #   keys_controllers.png: both Quest 2 controllers with lines to each button.
+# make_controls_table.py <repo> <out dir> left: keys_buttons.png as a LEFT-HANDED player holds it (2026-12-15, for the
+#   Tutorial's wall chart RQCTRL02): QuestZDoom's left-handed scheme swaps the hands, so the LEFT CONTROLLER panel has the
+#   main hand's rows with X / Y where A / B were, the RIGHT CONTROLLER panel the off hand's with A / B, and the modifier
+#   is the left grip (as How To Play's CONTROLS tab draws it, tools/howtoplay/howto_template.zs DrawControls).
 import sys,os,re
 REPO=sys.argv[1]; OUTDIR=sys.argv[2]; HERE=REPO+'/design/readme_art'
 exec(open(os.path.join(HERE,'readme_art_lib.py')).read().split("if __name__")[0])
@@ -28,6 +32,9 @@ LEFT=[('TRIGGER','Shift',None,'Alt'),('GRIP','#GRABS GUN','RThumb',None),('STICK
 RIGHT=[('TRIGGER','RTrigger',None,'LTrigger'),('GRIP','#MODIFIER',None,None),('STICK UP','MWheelUp','#DOUBLE JUMP','Axis8Plus'),
        ('STICK DOWN','MWheelDown',None,'Axis8Minus'),('STICK LEFT','#SNAP TURN',None,'Axis7Minus'),('STICK RIGHT','#SNAP TURN',None,'Axis7Plus'),
        ('STICK CLICK','Enter','Enter','Tab'),('A','Pad_A','Pad_A','LThumb'),('B','Pad_B','Pad_B','Backspace')]
+LEFTY=len(sys.argv)>3 and sys.argv[3]=='left'
+PHYS={'A':'X','B':'Y','X':'A','Y':'B'}
+def held(rows): return [(PHYS.get(b,b),p,dd,m) for (b,p,dd,m) in rows]
 def cell(k,d):
     if k is None: return '-'
     if k.startswith('#'): return k[1:]
@@ -43,7 +50,7 @@ def panel(title,rows):
     d.rectangle([0,0,W-1,H-1],outline=EDGE,width=3)
     t=Big(title,COL['red']); im.alpha_composite(t,((W-t.width)//2,PAD))
     y=PAD+60; x=PAD
-    for i,h in enumerate(['BUTTON','PRESS','DOUBLE PRESS','RIGHT GRIP + PRESS']):
+    for i,h in enumerate(['BUTTON','PRESS','DOUBLE PRESS','LEFT GRIP + PRESS' if LEFTY else 'RIGHT GRIP + PRESS']):
         im.alpha_composite(T(h,HEAD),(x,y)); x+=COLW[i]
     y+=ROWH
     for n,(b,p,dd,m) in enumerate(rows):
@@ -54,7 +61,8 @@ def panel(title,rows):
             im.alpha_composite(T(v,look),(x,y)); x+=COLW[i]
         y+=ROWH
     return im
-L=panel('LEFT CONTROLLER',LEFT); R=panel('RIGHT CONTROLLER',RIGHT)
+if LEFTY: L=panel('LEFT CONTROLLER',held(RIGHT)); R=panel('RIGHT CONTROLLER',held(LEFT))
+else: L=panel('LEFT CONTROLLER',LEFT); R=panel('RIGHT CONTROLLER',RIGHT)
 top=Big('RSQOOPACONTROLS',COL['gold'],3)
 W=max(L.width,top.width)+80; H=40+top.height+30+L.height+30+R.height+40
 out=Image.new('RGBA',(W,H),BG+(255,)); y=40

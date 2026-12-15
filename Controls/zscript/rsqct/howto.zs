@@ -1417,8 +1417,8 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 // To Play in Radiant Silvergun Options (the How To Play row above puts it there). ONE row, drawn as the engine's Option
 // rows are (OptionMenuItemOptionBase.Draw, gzdoom qzd17.3 wadsrc/static/zscript/engine/ui/menu/optionmenuitems.zs:
 // 353-361; the series' own pages are Option rows): the label "Controls", and in the value colour which set is on now,
-// "RSQoopaControls" or "My Own". One press, then the engine's own yes / no prompt, worded as OptionMenuItemSafeCommand
-// words it (optionmenuitems.zs:287-297, "$SAFEMESSAGE"), switches to the other set.
+// "RSQ Controls (Right Hand)", "RSQ Controls (Left Hand)" or "My Own". One press, then the engine's own yes / no prompt,
+// worded as OptionMenuItemSafeCommand words it (optionmenuitems.zs:287-297, "$SAFEMESSAGE"), steps to the next set.
 // - TO RSQOOPACONTROLS (UseOurs; also the first-launch screen's Yes): first the player's own set is saved, then every
 //   line of design/controls/rsq_standard_controls.ini is written: [Doom.Bindings] into the engine's binds,
 //   [Doom.DoubleBindings] into its double-press binds (a line with nothing after "=" empties that button), [CVars] sets
@@ -1457,6 +1457,15 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 	const LABEL = "Controls";
 	const OURS = "RSQ Controls";
 	const OWN = "My Own";
+	// RIGHT HAND AND LEFT HAND (owner 2026-12-15 03:22: "we need to offer right and left hand RSQ Controls, and the board
+	// and how to play need to be correct for it"): the layout's key names belong to a hand's ROLE, and QuestZDoom's
+	// left-handed scheme swaps the hands under them (questzdoom a85c819 QzDoom_OpenXR.cpp:397-416), so the left-hand RSQ
+	// Controls are the same lines with the engine's own control scheme on left-handed (vr_control_scheme 10; 0 is
+	// right-handed). The row shows which hand is on and steps Right Hand -> Left Hand -> My Own; the first-launch screen
+	// has a Yes for each hand. How To Play (mHanded) and the Tutorial's walls (classes.zs Lefty) read the same CVar.
+	const OURS_R = "RSQ Controls (Right Hand)";
+	const OURS_L = "RSQ Controls (Left Hand)";
+	const HAND = "vr_control_scheme";
 	const SAVED = "rsqct_own_controls";
 	// 2026-12-12 code read: which set was last written, so the player's own save is never taken from an RSQoopaControls
 	// layout. IsOurs only knows the CURRENT ini: after a layout change (a new LAYOUT_ID, the first-launch screen asks
@@ -1518,7 +1527,7 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 		"vr_crouch_use_button=false"
 	};
 
-	bool mToOwn;     // what the open yes / no asks: true back to My Own, false to RSQoopaControls
+	int mNext;       // what the open yes / no asks: 0 back to My Own, 1 RSQ Controls right-handed, 2 left-handed
 	bool mOurs;      // RSQoopaControls is on (IsOurs), looked at every REFRESH tics while the menu is open
 	bool mOld;       // not, but an older RSQoopaControls layout was the last set written (OnOurs)
 	int mTics;
@@ -1552,20 +1561,35 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)
 	{
 		drawLabel(indent, y, selected ? OptionMenuSettings.mFontColorSelection : OptionMenuSettings.mFontColor);
-		drawValue(indent, y, OptionMenuSettings.mFontColorValue, mOurs ? OURS : (mOld ? OLD : OWN), false, false);
+		drawValue(indent, y, OptionMenuSettings.mFontColorValue, mOurs ? (LeftHand() ? OURS_L : OURS_R) : (mOld ? OLD : OWN), false, false);
 		return indent;
 	}
 
+	// the engine's control scheme is the left-handed one
+	static bool LeftHand()
+	{
+		let cv = CVar.FindCVar(HAND);
+		return cv && cv.GetInt() >= 10;
+	}
+
+	// the hand on: written only when it changes side (another right- or left-handed scheme is left as it is). An engine
+	// CVar: only from a menu's event call, as SetCVar
+	static void SetHand(bool left)
+	{
+		let cv = CVar.FindCVar(HAND);
+		if (!cv) { Console.Printf("%s: no CVar named %s", OURS, HAND); return; }
+		if ((cv.GetInt() >= 10) != left) cv.SetInt(left ? 10 : 0);
+	}
+
+	// one press steps to the next set: My Own -> Right Hand -> Left Hand -> My Own (nothing of his own saved: the two
+	// hands only)
 	override bool Activate()
 	{
 		Look();
-		if (mOurs && !HasSaved())
-		{
-			Menu.StartMessage(String.Format("%sNothing of your own is saved yet.%s\n\nYour own buttons are saved\nwhen you switch from them\nto %s.", TEXTCOLOR_WHITE, TEXTCOLOR_NORMAL, OURS), 1);
-			return true;
-		}
-		mToOwn = mOurs;
-		String target = mToOwn ? "My Own Controls" : OURS;
+		if (!mOurs) mNext = 1;
+		else if (!LeftHand()) mNext = 2;
+		else mNext = HasSaved() ? 0 : 1;
+		String target = mNext == 0 ? "My Own Controls" : (mNext == 2 ? OURS_L : OURS_R);
 		Menu.StartMessage(String.Format("%sSwitch to %s%s\n\n%s", TEXTCOLOR_WHITE, target, TEXTCOLOR_NORMAL, StringTable.Localize("$SAFEMESSAGE")), 0);
 		return true;
 	}
@@ -1574,8 +1598,8 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 	{
 		if (mkey == Menu.MKEY_MBYes)
 		{
-			if (mToOwn) UseOwn();
-			else UseOurs();
+			if (mNext == 0) UseOwn();
+			else UseOurs(mNext == 2 ? 1 : 0);
 			Look();
 			Menu.MenuSound("menu/choose");
 			return true;
@@ -1760,6 +1784,9 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 			let c = CVar.FindCVar(name);
 			if (c) s.AppendFormat("C:%s=%s|", name, Esc(c.GetString()));
 		}
+		// his hand too: My Own puts it back (RestoreOwn sets any "C:" line)
+		let hc = CVar.FindCVar(HAND);
+		if (hc) s.AppendFormat("C:%s=%d|", HAND, hc.GetInt());
 		cv.SetString(s);
 		Console.PrintfEx(PRINT_LOG, "%s: your own controls saved: %s", OURS, s);
 	}
@@ -1792,10 +1819,12 @@ class OptionMenuItemRSQCTStdControls : OptionMenuItemSubmenu
 
 	// to RSQoopaControls: the player's own set saved first (unless RSQoopaControls is already on), then every ini line.
 	// Only from a menu's event call (KeyBindings.SetBind and an engine CVar's Set refuse outside one: see above)
-	static void UseOurs()
+	// hand: 0 right-handed, 1 left-handed, -1 the hand that is on stays
+	static void UseOurs(int hand = -1)
 	{
 		if (!IsOurs() && MaySave()) SaveOwn();
 		ApplyAll();
+		if (hand >= 0) SetHand(hand == 1);
 		SetOnOurs(true);
 		Console.PrintfEx(PRINT_LOG, "%s: on", OURS);
 	}
@@ -1888,15 +1917,16 @@ class RSQCT_FirstRun : StaticEventHandler
 	}
 }
 
-// the first-launch screen's two rows: RSQCTAnswer "Yes ...", 1  and  RSQCTAnswer "No ...", 0  (RSQ Controls' MENUDEF)
+// the first-launch screen's rows: RSQCTAnswer "Yes ... right-handed", 1,  RSQCTAnswer "Yes ... left-handed", 2  and
+// RSQCTAnswer "No ...", 0  (RSQ Controls' MENUDEF). A Yes also sets the hand (owner 2026-12-15 03:22)
 class OptionMenuItemRSQCTAnswer : OptionMenuItemSubmenu
 {
-	bool mYes;
+	int mAns;   // 0 No, 1 Yes right-handed, 2 Yes left-handed
 
 	OptionMenuItemRSQCTAnswer Init(String label, int yes)
 	{
 		Super.Init(label, 'None');
-		mYes = yes != 0;
+		mAns = yes;
 		return self;
 	}
 
@@ -1904,9 +1934,10 @@ class OptionMenuItemRSQCTAnswer : OptionMenuItemSubmenu
 	{
 		let fr = RSQCT_FirstRun.Get();
 		bool applied = fr && fr.mApplied;
-		if (mYes)
+		if (mAns > 0)
 		{
-			if (!applied) OptionMenuItemRSQCTStdControls.UseOurs();
+			if (!applied) OptionMenuItemRSQCTStdControls.UseOurs(mAns == 2 ? 1 : 0);
+			else OptionMenuItemRSQCTStdControls.SetHand(mAns == 2);
 			Menu.MenuSound("menu/choose");
 		}
 		else

@@ -55,10 +55,13 @@ OptionMenu "RSQCT_FirstRun" protected
 	StaticText "The layout: How To Play, its CONTROLS tab."
 	StaticText "Your own buttons are saved first: you can switch back to"
 	StaticText "your own controls in Options > Radiant Silvergun Options,"
-	StaticText "the Controls row: RSQ Controls or My Own."
+	StaticText "the Controls row: Right Hand, Left Hand or My Own."
 	StaticText "Asked once; again only if the layout changes."
 	StaticText " "
-	RSQCTAnswer "Yes: use RSQ Controls", 1
+	// a Yes for each hand (owner 2026-12-15 03:22): left-handed is the same layout with the engine's control scheme on
+	// left-handed (vr_control_scheme 10), which swaps the hands under it
+	RSQCTAnswer "Yes: RSQ Controls, right-handed", 1
+	RSQCTAnswer "Yes: RSQ Controls, left-handed", 2
 	RSQCTAnswer "No: keep my buttons", 0
 }
 // ----------------------------------------------------------------------------------------------------

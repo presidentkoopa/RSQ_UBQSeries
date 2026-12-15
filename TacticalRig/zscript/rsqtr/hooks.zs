@@ -219,6 +219,23 @@ class RSQTR_RigService : Service
 			rig.ghost.homeR1 = (r >= 0 && r < RSQTR_Region.N) ? r + 1 : 0;
 			return rig.ghost.homeR1 - 1;
 		}
+		// "rig.clear" (2026-12-15, RSQ Controls' Tutorial, owner 03:19: "just reset the inventory between rooms"): every gun
+		// holster of this player is empty and unassigned again (lockCls, lastPut, lastPair), as a fresh rig. The ShieldSaw's
+		// mount and the saber spots are not touched. Returns how many holsters held or owned something
+		if (request == "rig.clear")
+		{
+			int n = who ? who.PlayerNumber() : consoleplayer;
+			if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return -1;
+			int c = 0;
+			for (int r = 0; r < RSQTR_Region.N; r++)
+			{
+				if (!RSQTR_Rig.IsGunRegion(r)) continue;
+				int k = n * RSQTR_Region.N + r;
+				if (rig.lockCls[k] != "" || rig.lastPut[k] != "") c++;
+				rig.lockCls[k] = ""; rig.lastPut[k] = ""; rig.lastPair[k] = false;
+			}
+			return c;
+		}
 		if (request == "rig.locked")
 		{
 			int n = who ? who.PlayerNumber() : consoleplayer;

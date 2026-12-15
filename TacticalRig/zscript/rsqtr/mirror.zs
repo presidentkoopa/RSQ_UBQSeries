@@ -35,6 +35,43 @@ class RSQTR_MirrorView play
 	// mirror"): the held gun's own pickup, unseen by play (no pickup, no gravity, no collision), at the copy's hand
 	Actor mGun[2];
 	class<Actor> mGunCls[2];
+	// THE HELD GUN AS YOU HOLD IT (owner 2026-12-15 03:42: "it would be extremely helpful if we could see weapons in hand
+	// in mirror"): a set whose guns are models (BD22 VR Reloaded, the saber) has a stand-in for every held layer, at the
+	// controller, in the layer's own frame (mirrorbody.zs RSQTR_HeldShow); the copy wears each one's image, reflected in
+	// the front view as a hand is (Reflect) and carried over in the back view. A hand with a stand-in drops the pickup
+	// above; a gun drawn as a flat sprite has none and keeps the pickup.
+	Array<RSQTR_HeldShow> mHeld;
+	RSQTR_HeldShow Held(RSQTR_HeldShow m, RSQTR_HeldShow s)
+	{
+		if (!m || m.bDestroyed)
+		{
+			m = RSQTR_HeldShow(Actor.Spawn("RSQTR_HeldShow", head));
+			if (!m) return null;
+			m.bONLYVISIBLEINMIRRORS = false;     // the copy IS the mirror
+		}
+		if (m.wearing != s.wearing)
+		{
+			m.wearing = s.wearing;
+			m.A_ChangeModel(s.wearing);
+			m.SetModelFlag(MDL_USEACTORPITCH | MDL_USEACTORROLL);
+		}
+		m.sprite = s.sprite;
+		m.frame = s.frame;
+		Vector3 F, L, U;
+		[F, L, U] = RSQTR_Fit.Basis(s.angle, s.pitch, s.roll);
+		double sy = s.Scale.Y;
+		if (!back) { F = Refl(F); L = Refl(L); sy = -sy; }
+		m.angle = atan2(F.y, F.x);
+		m.pitch = -asin(clamp(F.z, -1.0, 1.0));
+		Vector3 F0, L0, U0;
+		[F0, L0, U0] = RSQTR_Fit.Basis(m.angle, m.pitch, 0);
+		m.roll = atan2(L dot U0, L dot L0);
+		m.Scale = (s.Scale.X, sy);
+		m.SetOrigin(Map(s.pos), true);
+		m.Alpha = s.Alpha;
+		m.bINVISIBLE = false;
+		return m;
+	}
 	// THE REST OF WHAT YOU WEAR (11-03, the owner: "the torso rig will need to always show cigarette, whip, grenade, sabers,
 	// shieldsaw"): the grenade beside the ammo pouch (rig.nadeShow), the cigarettes in the pocket (RSQTR_Cig.packShow) and RSQ
 	// ShieldSaw's shield on your back (its SSQ_Prop, found by name within EXTRA_NEAR of you). The stowed guns, sabers,
@@ -233,9 +270,24 @@ class RSQTR_MirrorView play
 		if (handMesh == 0)
 			handMesh = (Wads.CheckNumForFullName(RSQTR_Ghost.HAND_MD3) >= 0 && Wads.CheckNumForFullName(RSQTR_Ghost.HAND_PNG) >= 0) ? 1 : 2;
 		bool meshHands = handMesh == 1 && !web;
+		// what the hands hold, as models (Held above)
+		bool model[2];
+		int nh = 0;
+		let mb = web ? null : RSQTR_MirrorBody(RSQTR_CvKeep.Handler("RSQTR_MirrorBody"));
+		for (int i = 0; mb && i < mb.shows.Size(); i++)
+		{
+			let s = mb.shows[i];
+			if (!s || s.bDestroyed || !s.used || s.bINVISIBLE) continue;
+			if (nh >= mHeld.Size()) mHeld.Push(null);
+			mHeld[nh] = Held(mHeld[nh], s);
+			if (!mHeld[nh]) continue;
+			model[s.offHand ? 1 : 0] = true;
+			nh++;
+		}
+		for (int i = nh; i < mHeld.Size(); i++) if (mHeld[i] && !mHeld[i].bDestroyed) mHeld[i].bINVISIBLE = true;
 		for (int h = 0; h < 2; h++)
 		{
-			Weapon hw = (pmo.player && !web) ? (h == 0 ? pmo.player.ReadyWeapon : pmo.player.OffhandWeapon) : null;
+			Weapon hw = (pmo.player && !web && !model[h]) ? (h == 0 ? pmo.player.ReadyWeapon : pmo.player.OffhandWeapon) : null;
 			class<Actor> hc = null;
 			if (hw) hc = hw.GetClass();
 			if (mGun[h] && (mGunCls[h] != hc || mGun[h].bDestroyed)) { if (!mGun[h].bDestroyed) mGun[h].Destroy(); mGun[h] = null; }
@@ -326,12 +378,14 @@ class RSQTR_MirrorView play
 		}
 		for (int k = 0; k < NEXTRA; k++) if (mExtra[k]) mExtra[k].bINVISIBLE = true;
 		for (int k = 0; k < LIT_N; k++) if (mLit[k]) mLit[k].bINVISIBLE = true;
+		for (int i = 0; i < mHeld.Size(); i++) if (mHeld[i] && !mHeld[i].bDestroyed) mHeld[i].bINVISIBLE = true;
 	}
 }
 
 class RSQTR_Mirror : EventHandler
 {
 	private transient RSQTR_MirrorView views[2];
+	transient int upTic;       // the last tic a copy of you was drawn (mirrorbody.zs makes the held guns' stand-ins while it is)
 	// THE MIRROR STANDS STILL. Placed in front of you when it appears and left there, like
 	// a real one: it does not follow your head or body round (it did: "it keeps spinning all
 	// around me"). It is put back in front of you when you walk 3 m from it or turn more than
@@ -489,6 +543,7 @@ class RSQTR_Mirror : EventHandler
 				else if (pl == "OFF") v.litHand = 2;
 				else if (pl == "BOTH") v.litHand = 3;
 			}
+			upTic = level.maptime;
 			v.Update(pmo, rig, tor);
 		}
 	}
