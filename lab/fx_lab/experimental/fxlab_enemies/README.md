@@ -147,3 +147,12 @@ the game.
 - A monster the bus does not own (past 8192 units, restyled, or rolled by another mod) shows no Arcade Finish whatever
   its switch says, and no debug tint.
 - Single player, like the rest of the series: the shader flash checks this machine's `gl_customshader`.
+
+## Room Glow (with Glow In The Dark, experimental)
+
+Row **Room Glow**, on by default. With the experimental Glow In The Dark loaded (its Neon page row "Monsters Take the
+Glow" on), every tier monster is lit by its room's floor glow: a band of that colour from the feet up, 64 units like
+GITD's wall band, fading in hard steps. GITD tints every sprite in a room a quarter of the way toward the room's glow
+(the sector's sprite colour); the tier shaders take that plain tint back out of their own frames (half stays as the
+room's ambient) and draw the band instead. Blue's lowest bit marks the colour as GITD's, red's lowest bit carries this
+row. Without GITD, nothing changes.

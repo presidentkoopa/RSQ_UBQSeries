@@ -290,6 +290,44 @@ void LT_ArcadeFinish(inout Material m, vec2 uv, vec2 ts, vec2 px)
 	LT_Emit(m, LT_TierRamp(i), 0.8 * (1.0 - LT_Keep(m)));
 }
 
+// ---------------------------------------------------------------- ROOM GLOW (with Glow In The Dark, experimental)
+// GITD's "Monsters Take the Glow" pulls each sector's sprite colour (uObjectColor here) a quarter of the way from white
+// toward the room's floor glow: t = 1 - K (1 - glow). Blue's lowest bit marks the colour as GITD's (not a map's own),
+// red's lowest bit says the band is on (this pack's Room Glow row; zscript/rsqne/roomglow.zs in GITD writes both).
+const float RS_GLOW_K = 0.25;
+
+bool RS_GlowRead(out vec3 glow, out bool band)
+{
+	ivec3 ic = ivec3(floor(uObjectColor.rgb * 255.0 + 0.5));
+	glow = vec3(0.0);
+	band = false;
+	if ((ic.b & 1) == 0 || (ic.r >= 255 && ic.g >= 255 && ic.b >= 255)) return false;
+	if (ic.r < 190 || ic.g < 190 || ic.b < 190) return false;
+	glow = clamp(vec3(1.0) - (vec3(1.0) - vec3(ic) / 255.0) / RS_GLOW_K, 0.0, 1.0);
+	band = (ic.r & 1) == 1;
+	return true;
+}
+
+// The band: the room's floor glow lighting the monster from its feet up, 64 units like GITD's own wall band, fading
+// in hard steps (palette shades, not a smooth ramp). The height above the frame's bottom comes from the sprite's own
+// world quad: the gradient of pixelpos along v (the same derivatives the bus reads).
+void RS_GlowBand(inout Material m, vec2 ts, vec2 px, vec2 du, vec2 dv, vec3 dPx, vec3 dPy, vec3 glow)
+{
+	float det = du.x * dv.y - du.y * dv.x;
+	if (abs(det) < 1.0e-20) return;
+	vec3 Jv = (dPy * du.x - dPx * du.y) / det;   // world change per unit of v (v runs down the frame)
+	float hFull = -Jv.y;                          // the frame's world height (pixelpos.y is world up)
+	if (hFull <= 0.0) return;
+	float h = (1.0 - px.y / ts.y) * hFull;        // this texel row's height above the frame's bottom
+	float b = 1.0 - smoothstep(0.0, 64.0, h);
+	b = floor(b * 5.0 + 0.5) / 5.0;
+	if (b <= 0.0) return;
+	float keep = LT_Keep(m);
+	vec3 lit = min(m.Base.rgb + glow * b * (0.3 + 0.7 * LT_Luma(m.Base.rgb)), vec3(1.0));
+	m.Base.rgb = mix(m.Base.rgb, lit, 1.0 - 0.5 * keep);
+	m.Bright.rgb = max(m.Bright.rgb, vec3(0.45 * b));
+}
+
 void LT_Look(inout Material m, vec2 uv, vec2 ts, vec2 px);
 
 void SetupMaterial(inout Material material)
@@ -311,6 +349,11 @@ void SetupMaterial(inout Material material)
 	// Most of a sprite's quad is empty: no work there.
 	if (material.Base.a <= 0.01) return;
 	if (!LT_On(material, LT_BIT)) return;
+	// Room Glow: take GITD's plain tint back out of the tier frame (half of it stays as the room's ambient), the band below
+	vec3 rsGlow;
+	bool rsBand;
+	bool rsRoom = RS_GlowRead(rsGlow, rsBand);
+	if (rsRoom) material.Base.rgb = material.Base.rgb / max(uObjectColor.rgb, vec3(0.01)) * mix(vec3(1.0), uObjectColor.rgb, 0.5);
 	bool rsSide, rsHalf;
 	int rsN = RS_BusDecode(rsDu, rsDv, rsPx, rsPy, rsSide, rsHalf);
 	LT_Code = rsN > 0 ? rsN - 1 : rsN;           // owned: 0..14; not owned: 0; a bad read: -1
@@ -321,6 +364,7 @@ void SetupMaterial(inout Material material)
 	vec2 px = floor(vTexCoord.st * ts) + 0.5;   // texel centre; y grows downward (top of the frame is 0)
 	LT_Look(material, vTexCoord.st, ts, px);
 	if (LT_Arc) LT_ArcadeFinish(material, vTexCoord.st, ts, px);
+	if (rsRoom && rsBand) RS_GlowBand(material, ts, px, rsDu, rsDv, rsPx, rsPy, rsGlow);
 	if (LT_Code >= 14) LT_Wipe(material, ts, px);
 	else if (LT_Code >= 8) LT_HitFlash(material, ts, px);
 	if (LT_Dbg) LT_Debug(material, ts, px);

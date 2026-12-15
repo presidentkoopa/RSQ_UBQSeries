@@ -42,6 +42,8 @@ OptionMenu "RSQLT_Options"
 	Option "Tier-up Wipe", "rsqlt_x_wipe", "OnOff"
 	// tip: A hard one-pixel outline in the tier's own colour, stepping through its shades like Doom's cycling flats. The hit ring steps through Doom's fire colours.
 	Option "Arcade Finish", "rsqlt_x_arcade", "OnOff"
+	// tip: With Glow In The Dark (experimental) loaded, a band of the room's floor glow lights each tier monster from the feet up.
+	Option "Room Glow", "rsqlt_roomglow", "OnOff"
 	// tip: Tints each monster by the number its shader reads. Red and white stripes: a bad read.
 	Option "Channel Debug", "rsqlt_x_debug", "OnOff"
 	StaticText " "

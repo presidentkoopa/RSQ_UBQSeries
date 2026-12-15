@@ -102,3 +102,4 @@ nosave bool rsqne_boss = true;       // Boss Heartbeat: while a miniboss lives e
 nosave bool rsqne_beacons = true;    // Beacons: rings and light columns on walk-over exits, teleport exits and unfound secrets
 nosave bool rsqne_variety = true;    // Liquid Variety: each pool takes one of 13 looks a map (tier-ladder colours, each its own motion)
 nosave bool rsqne_showcase = false;  // Showcase: every 9 seconds a blast, the heartbeat, muzzle flashes or DOWN and revive play round you
+nosave bool rsqne_roomglow = true;  // Monsters Take the Glow: everything standing in a room picks up its floor glow (and RSQ FX Lab Enemies' tier monsters a glow band from the feet)
