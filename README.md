@@ -98,8 +98,6 @@ In order to maximize the number of bindable button combinations, QZD needs you t
 
 In this sense, each controller retains a dedicated button to 'interact', using offhand grip and pad_a for most of your world and gamesystem interactions.
 
-<p align="center"><img src="https://media.moddb.com/images/members/5/4684/4683787/profile/dcfsdfdsfasdfsafasdf.png" alt="How To Play's ghost-hand demonstration of a gesture" width="900"></p>
-<p align="center"><sub>Press F1 in-game to access a 'ghost-hand' demonstration of gestures and movements.</sub></p>
 
 <table>
 <tr>
