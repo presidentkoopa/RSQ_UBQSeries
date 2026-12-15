@@ -17,8 +17,9 @@
 //                   the Overheat material shader at a fixed RS_HEAT_LEVEL (GLDEFS): a stock material shader cannot read
 //                   a cvar or an actor, so the heat lives here and the skin is the dial. After a long burst the barrel
 //                   smokes and shimmers.
-//   ELEMENTS        a gun with a Gun Bonsai element (via GBOVR's RSQGB_Service) wears it: fire and lightning as the lab's
-//                   Plasma Veins, acid and poison as the lab's Frost creep, each in Gun Bonsai's own particle colours
+//   STANDING LOOK   a legendary's LegenDoom rarity is the base colour (lab shimmer and glint); Gun Bonsai's elements
+//                   (via GBOVR's RSQGB_Service) ride on top: fire and lightning as veins, acid and poison as a creeping
+//                   coat, in Gun Bonsai's own colours; two of one kind take turns. RS_LegendFX.fp draws every combination.
 //   GOLD SHIMMER    a gun holding a LegenDoom legendary (BD22 VR Reloaded's rsld: RSLDP_Service "ld_legend") wears a
 //                   gold copy of its skin under the Gold Shimmer shader (the same skin swap), when it is not hot.
 //                   A skin override is per actor, so the swap is made only while every layer the gun owns shows the
@@ -453,8 +454,7 @@ class RSQFXG_Handler : EventHandler
 	const SK_HEAD = 21;      // event/cNN1-2.png: the head-shot pulse, strong then soft
 	const SK_SWEEP = 31;     // event/sNN1-4.png: the level-up sweep, muzzle to stock
 	const SK_LIFE = 41;      // event/lNN1-2.png: the life pulse, strong then soft
-	const SK_RAR = 61;       // band/<green|blue|purple|orange>/gNN.png: a legendary in its LegenDoom rarity's colour
-	const SK_ELEM = 51;      // elem/eNN1-4.png: Gun Bonsai's fire, lightning, acid, poison on the gun
+	const SK_LOOK = 1000;    // 1000 + rarity*16 + veins*4 + creep: the standing look, TEXTURES RX<gun><r><v><c> (RS_LegendFX.fp)
 	// the beats
 	const EV_HEAD = 1;       // 2 tics strong, 3 soft
 	const EV_SWEEP = 2;      // 4 frames, 2 tics each
@@ -480,14 +480,12 @@ class RSQFXG_Handler : EventHandler
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("c%s%d.png", key, what - SK_HEAD + 1));
 		else if (what >= SK_SWEEP && what < SK_SWEEP + 4)
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("s%s%d.png", key, what - SK_SWEEP + 1));
-		else if (what >= SK_ELEM && what < SK_ELEM + 4)
-			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/elem", String.Format("e%s%d.png", key, what - SK_ELEM + 1));
 		else if (what >= SK_LIFE && what < SK_LIFE + 2)
 			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/event", String.Format("l%s%d.png", key, what - SK_LIFE + 1));
-		else if (what >= SK_RAR && what < SK_RAR + 4)
+		else if (what >= SK_LOOK)
 		{
-			static const string RARB[] = { "green", "blue", "purple", "orange" };
-			wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/band/" .. RARB[what - SK_RAR], RSQFXG_Table.Gold[r]);
+			int c = what - SK_LOOK;
+			wpn.A_ChangeModel("", 0, "", "", 0, "", String.Format("RX%s%d%d%d", key, c / 16, (c / 4) % 4, c % 4));
 		}
 		else if (what == 5) { sk = RSQFXG_Table.Gold[r]; wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/gold", sk); }
 		else { sk = String.Format("%s%d.png", RSQFXG_Table.Heat[r], what); wpn.A_ChangeModel("", 0, "", "", 0, "models/rsqfxg/heat", sk); }
@@ -562,17 +560,15 @@ class RSQFXG_Handler : EventHandler
 		int want = 0;
 		int lv = heat[h] >= 0.85 ? 4 : heat[h] >= 0.6 ? 3 : heat[h] >= 0.38 ? 2 : heat[h] >= 0.16 ? 1 : 0;
 		bool band = RSQFXG_Table.Gold[r] != "";   // the guns with a gold set: the ammo, empty and event skins are made for them
-		// the base look: a legendary in its rarity's colour (LegenDoom 0 Common green, 1 Uncommon blue, 2 Rare purple,
-		// 3 Epic orange; RSLDP_Service "ld_legend"), with the lab's shimmer and glint
+		// the standing look (owner 2026-12-15 08:52): the legendary's rarity is the base colour (LegenDoom 0 Common green,
+		// 1 Uncommon blue, 2 Rare purple, 3 Epic orange; RSLDP_Service "ld_legend"), Gun Bonsai's elements ride on top:
+		// fire and lightning as veins, acid and poison as a creeping coat; two of one kind take turns. One shader draws it all.
 		int rar = (band && rsqfxgx_gold) ? Rarity(wpn) : -1;
+		int el = (band && rsqfxgx_elem) ? Element(pn, off, h) : 0;
+		int vk = (el & 1 ? 1 : 0) + (el & 2 ? 2 : 0);
+		int ck = (el & 4 ? 1 : 0) + (el & 8 ? 2 : 0);
 		if (heatOn && hk != "" && lv > 0) want = lv;
-		else if (rar >= 0) want = SK_RAR + clamp(rar, 0, 3);
-		// a Gun Bonsai element: the gun wears it steadily, under the magazine and the beats (a legendary's colour stays on top)
-		else if (band && rsqfxgx_elem)
-		{
-			int el = Element(pn, off, h);
-			if (el > 0) want = SK_ELEM + el - 1;
-		}
+		else if (rar >= 0 || vk || ck) want = SK_LOOK + (rar >= 0 ? clamp(rar, 0, 3) + 1 : 0) * 16 + vk * 4 + ck;
 		// the magazine (BD22 VR Reloaded keeps the loaded rounds in AmmoType2, its MaxAmount the magazine's size:
 		// RSQ_BrutalDoom_Reloaded actors/Weapons/Rifle.dec:5 and :980-987, Pistol.dec:5); a gun with none shows nothing here
 		int mag = MagStep(wpn);
@@ -629,10 +625,10 @@ class RSQFXG_Handler : EventHandler
 		return scoreSvc;
 	}
 
-	// Gun Bonsai's element on this hand's gun, from GBOVR's RSQGB_Service "upgrades" (pawn + hand,
+	// Gun Bonsai's elements on this hand's gun, from GBOVR's RSQGB_Service "upgrades" (pawn + hand,
 	// GunBonsaiOffhandVR/rsq/zscript/service.zs:26-37): "Name:level:max:Class:on:Colour|...". The element base upgrades
-	// (Gun Bonsai 0.10.6 ca.ancilla.bonsai/upgrades): 1 fire IncendiaryShots, 2 lightning ShockingInscription,
-	// 3 acid CorrosiveShots, 4 poison PoisonShots. Switched-off upgrades don't count; the highest level wins.
+	// (Gun Bonsai 0.10.6 ca.ancilla.bonsai/upgrades): fire IncendiaryShots, lightning ShockingInscription, acid
+	// CorrosiveShots, poison PoisonShots. A bitmask of the ones switched on: 1 fire, 2 lightning, 4 acid, 8 poison.
 	int Element(int pn, int off, int h)
 	{
 		if (level.maptime - elTic[h] < 35) return elKind[h];
@@ -647,19 +643,13 @@ class RSQFXG_Handler : EventHandler
 			'TFLV_Upgrade_CorrosiveShots', 'TFLV_Upgrade_PoisonShots' };
 		Array<string> ups;
 		s.Split(ups, "|");
-		int best = 0;
 		for (int i = 0; i < ups.Size(); ++i)
 		{
 			Array<string> f;
 			ups[i].Split(f, ":");
-			if (f.Size() < 5 || f[4] != "1") continue;
+			if (f.Size() < 5 || f[4] != "1" || f[1].ToInt() < 1) continue;
 			Name c = f[3];
-			for (int k = 0; k < 4; ++k)
-			{
-				if (c != CLS[k]) continue;
-				int lv = f[1].ToInt();
-				if (lv > best) { best = lv; elKind[h] = k + 1; }
-			}
+			for (int k = 0; k < 4; ++k) if (c == CLS[k]) elKind[h] |= 1 << k;
 		}
 		return elKind[h];
 	}

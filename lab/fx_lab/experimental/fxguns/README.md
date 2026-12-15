@@ -92,3 +92,13 @@ BD22, BD22 VR Reloaded or doom2.wad). Contact sheet: `tools/gen_sheet.py`. Credi
 - **A billboard sprite cannot lie along a line.** The tracer dash is two sprites: a wall sprite turned along the
   heading and rolled to the shot's slope, and a flat sprite pitched along it, so one of the two faces you from any side.
 - **A hitscan has no hand.** The hand that fired is the one whose gun lost ammo that tic.
+
+## The standing look (2026-12-15)
+
+A legendary gun wears its LegenDoom rarity as the base colour (Common green, Uncommon blue, Rare purple, Epic orange) with the
+lab's shimmer and sweeping glint. Gun Bonsai's elements ride on top in Gun Bonsai's own colours: fire and lightning as crawling
+veins, acid and poison as a creeping coat in patches (half strength, so it never reads as a rarity); two elements of one kind
+take turns. One shader (`shaders/rsqfxg/RS_LegendFX.fp`) draws every combination: QZD shares a material shader between texture
+blocks with the same file and defines (r_data/gldefs.cpp:1491-1499), so each combination is only a TEXTURES name on the gun's own
+image (`TEXTURES.rsqfxg`, `RX<gun><rarity><veins><creep>`; model skins fall back to texture names, models/model.cpp:116-124) and a
+1x1 code texture (`models/rsqfxg/fx/cRVC.png`). Low ammo, empty and the beats show over it.
