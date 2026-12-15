@@ -1,10 +1,11 @@
-// The round: RS_Ballistics' tracer mesh (80 x 7 units along X), scaled to a 14-unit streak.
+// The round: a solid bullet with a tracer tail (tools/bullet/gen_bullet.py; owner 2026-12-15 15:05). It replaced RS_Ballistics'
+// tracer mesh, six crossed planes that read as a "+" coming straight at you. Nose along +X, the way it flies; map units.
 Model RSQSM_Round
 {
 	Path "models/rsqsm"
-	Model 0 "btracer.obj"
-	Skin 0 "btracer.png"
-	Scale 0.18 0.18 0.18
+	Model 0 "bullet.obj"
+	Skin 0 "bullet.png"
+	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	FrameIndex RSQR A 0 0
 }
