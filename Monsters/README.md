@@ -12,13 +12,6 @@ The Monster Set picks which monsters the maps get: Brutal Doom's and XMVE's own 
 
 **The BDXM Bestiary:** every tier, Colourful Hell's roster, the arrival beams and the 18 Big Bosses, shot in the engine: [the PDF](docs/bestiary/RSQ_BDXM_Bestiary.pdf), and its [ModDB images](docs/bestiary/), with [Tier Looks](docs/bestiary/RSQ_BDXM_11_Tier_Looks.webp) (animated; [still](docs/bestiary/RSQ_BDXM_11_Tier_Looks.png)).
 
-<table>
-<tr><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_01_Cover.png"><img src="docs/bestiary/RSQ_BDXM_01_Cover.png" alt="RSQ BDXM Bestiary: Cover" width="290"></a></td><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_02_Color_Ladder.png"><img src="docs/bestiary/RSQ_BDXM_02_Color_Ladder.png" alt="RSQ BDXM Bestiary: The Ladder" width="290"></a></td><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_03_BD_Tiers.png"><img src="docs/bestiary/RSQ_BDXM_03_BD_Tiers.png" alt="RSQ BDXM Bestiary: BD Tiers" width="290"></a></td></tr>
-<tr><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_04_XMVE_Tiers.png"><img src="docs/bestiary/RSQ_BDXM_04_XMVE_Tiers.png" alt="RSQ BDXM Bestiary: XMVE Tiers" width="290"></a></td><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_11_Tier_Looks.gif"><img src="docs/bestiary/RSQ_BDXM_11_Tier_Looks.gif" alt="RSQ BDXM Bestiary: Tier Looks" width="290"></a></td><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_05_Colorful_Hell_1.png"><img src="docs/bestiary/RSQ_BDXM_05_Colorful_Hell_1.png" alt="RSQ BDXM Bestiary: Colorful Hell 1" width="290"></a></td></tr>
-<tr><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_06_Colorful_Hell_2.png"><img src="docs/bestiary/RSQ_BDXM_06_Colorful_Hell_2.png" alt="RSQ BDXM Bestiary: Colorful Hell 2" width="290"></a></td><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_07_Boss_Incoming.png"><img src="docs/bestiary/RSQ_BDXM_07_Boss_Incoming.png" alt="RSQ BDXM Bestiary: Boss Incoming!" width="290"></a></td><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_08_Big_Bosses.png"><img src="docs/bestiary/RSQ_BDXM_08_Big_Bosses.png" alt="RSQ BDXM Bestiary: Big Bosses" width="290"></a></td></tr>
-<tr><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_09_Weak_Point.png"><img src="docs/bestiary/RSQ_BDXM_09_Weak_Point.png" alt="RSQ BDXM Bestiary: Weak Point" width="290"></a></td><td align="center" width="33%"><a href="docs/bestiary/RSQ_BDXM_10_Stay_Competitive.png"><img src="docs/bestiary/RSQ_BDXM_10_Stay_Competitive.png" alt="RSQ BDXM Bestiary: Stay Competitive" width="290"></a></td><td></td></tr>
-</table>
-
 <a name="how-to-play"></a>
 ## How to play
 
