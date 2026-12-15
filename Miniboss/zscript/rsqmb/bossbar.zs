@@ -141,6 +141,7 @@ extend class RSQMB_Handler
 	ui bool   bbWas;
 	ui double bbStart;
 	ui double bbLag, bbLast, bbMbT;
+	ui double bbGuardMax;   // the longest time left seen in this guard (its grey drains from it to nothing)
 	ui double bbThrT[8];
 	ui double bbThrMax[8];
 	ui int    bbThrIc[8];
@@ -203,6 +204,28 @@ extend class RSQMB_Handler
 
 	// the slanted bar at mockup x, y, w, h (leaning 26 degrees about its middle), rim rim: the trail to lag, the fill to frac
 	// (light top, c, deep foot), a white flash over it all; grow scales it across about its middle
+	// the guard's grey over the fill, from the left, as BBBar lays its rows (the same lean and rim), the glass-tube shading
+	ui void BBGreyOver(TextureID wh, double mx, double my, double mw, double mh, double rim, double frac, Color top, Color c, Color bot, double grow = 1.0)
+	{
+		if (frac <= 0.001) return;
+		int rows = max(4, int(mh / 2.0));
+		double rh = mh / rows;
+		double w = mw * grow, x0 = mx + (mw - w) * 0.5;
+		for (int r = 0; r < rows; r++)
+		{
+			double yy = my + r * rh, ym = yy + rh * 0.5;
+			double off = (mh * 0.5 - (ym - my)) * BB_LEAN;
+			if (ym - my < rim || my + mh - ym < rim) continue;
+			double ix = x0 + off + rim, iw = w - 2 * rim;
+			if (iw <= 0) continue;
+			double k = (ym - my - rim) / max(1.0, mh - 2 * rim);
+			double hl = (k - 0.3) / 0.13; hl = 1.0 / (1.0 + hl * hl * hl * hl);
+			double ed = abs(k - 0.5) * 2.0; ed *= ed;
+			Color fc = Mix(Mix(c, Color(255, 0, 0, 0), 0.55 * ed), Color(255, 255, 255, 255), 0.5 * hl);
+			BBBox(wh, ix, yy, iw * min(frac, 1.0), rh + 0.4, fc, 1.0);
+		}
+	}
+
 	ui void BBBar(TextureID wh, double mx, double my, double mw, double mh, double rim, double frac, Color top, Color c,
 		Color bot, double lag, double flash, double grow = 1.0, double a = 1.0, bool tube = false)
 	{
@@ -385,7 +408,7 @@ extend class RSQMB_Handler
 		Color lite = Mix(col, Color(255, 255, 255, 255), 0.5), deep = Mix(col, Color(255, 0, 0, 0), 0.25);
 		Color g1 = Color(255, 0xB9, 0xBD, 0xC8), g2 = Color(255, 0x8A, 0x8F, 0x9C), g3 = Color(255, 0x6A, 0x6E, 0x7A);
 
-		double frac = 0, flash = 0, clock = -1;
+		double frac = 0, flash = 0, clock = -1, gLeft = 0;
 		bool guard = false;
 		if (b)
 		{
@@ -412,6 +435,11 @@ extend class RSQMB_Handler
 					bbLag = 0;
 				}
 				guard = b.Invulnerable() || b.guardUp;   // it cannot be hurt (a lost life; a Big Boss's GUARD, bigacts.zs)
+				// THE GUARD DRAINS (owner 2026-12-15 01:32: "grey it out during guard moments and have the bar's grey quickly
+				// drain so the player knows when the guard is down"): its time left, against the most seen in this guard
+				double gEnd = max(b.invulUntil, b.guardUp ? b.guardUntil : 0);
+				gLeft = guard ? max(0.0, gEnd - t) : 0.0;
+				if (gLeft > bbGuardMax) bbGuardMax = gLeft;
 				if (bbLag < frac) bbLag = frac;
 				else bbLag = max(frac, bbLag - dt * 0.012);
 			}
@@ -426,8 +454,16 @@ extend class RSQMB_Handler
 			double sh = SHL[int(step) % SHL.Size()];
 			col = sh >= 0 ? Mix(col, Color(255, 255, 255, 255), sh) : Mix(col, Color(255, 0, 0, 0), -sh);
 		}
-		if (guard) BBBar(wh, 186, 90, 540, 30, 4, frac, g1, g2, g3, bbLag, flash, g, 1.0, true);
-		else       BBBar(wh, 186, 90, 540, 30, 4, frac, lite, col, deep, bbLag, flash, g, 1.0, true);
+		// a guard with a time on it: the bar in its colour, the grey over its fill shrinking toward the left as the guard runs
+		// out; gone, it can be hurt. The landing's charge (no time on its guard here) stays all grey, filling, as before
+		bool drain = guard && gLeft > 0 && bbGuardMax > 0;
+		if (!guard) bbGuardMax = 0;
+		if (guard && !drain) BBBar(wh, 186, 90, 540, 30, 4, frac, g1, g2, g3, bbLag, flash, g, 1.0, true);
+		else
+		{
+			BBBar(wh, 186, 90, 540, 30, 4, frac, lite, col, deep, bbLag, flash, g, 1.0, true);
+			if (drain) BBGreyOver(wh, 186, 90, 540, 30, 4, frac * clamp(gLeft / bbGuardMax, 0.0, 1.0), g1, g2, g3, g);
+		}
 
 		// ---- GUARD, silver, over the bar's right end while it cannot be hurt; it SHAKES when a blow on it is shrugged off
 		// (owner 15:56: "the word GUARD in the healthbar shakes and vibrates when the guarded miniboss is hit ... to help give
