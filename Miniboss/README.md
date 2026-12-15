@@ -244,7 +244,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Charge Sooner | 0.5 (0.1 to 1) | After a hit, the next charge's wait (x). |
 | Shell Arc | 90 (30 to 180) | Degrees either side of a Shielded Boss's facing that its shell blocks. |
 | Shell Points | 3 (1 to 6) | Points on the shell's rim. |
-| Shell Point Health | 120 (10 to 1000) | Each shell point's health. |
+| Shell Point Health | 20 (10 to 1000) | Each shell point's health: one or two hits. |
 | Split Size | 0.7 (0.3 to 1) | Each split's size (x). |
 | Split Damage | 0.75 (0.1 to 1) | A half's damage (x). |
 | Split Warning | 15 (1 to 60) | SPLITTING! shows when this percent of its life is left (or a second of your damage). |

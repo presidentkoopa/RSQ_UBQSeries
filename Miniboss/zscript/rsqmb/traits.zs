@@ -747,7 +747,7 @@ class RSQMB_Trait : Thinker
 		int n = clamp(CI('rsqmb_trait_shd_points', 3), 1, 6);
 		double arc = clamp(CF('rsqmb_trait_shd_arc', 90.0), 30.0, 180.0);
 		double r = clamp(mb.radius * 0.3, 8.0, 18.0);
-		int hp = max(1, CI('rsqmb_trait_shd_wp_hp', 120));
+		int hp = max(1, CI('rsqmb_trait_shd_wp_hp', 20));
 		let vr = h ? h.VrService() : null;
 		for (int i = 0; i < n; i++)
 		{

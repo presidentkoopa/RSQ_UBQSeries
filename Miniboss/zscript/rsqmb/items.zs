@@ -33,7 +33,20 @@ class RSQMB_Ward : RSQMB_Token
 		if (!boss || boss.done || damage <= 0) return;
 		if (passive)
 		{
-			if (boss.Invulnerable() || boss.guardUp) { newdamage = 0; boss.guardHitTic = level.maptime; return; }   // guardUp: GUARD after EXPOSED! (bigacts.zs)
+			if (boss.Invulnerable() || boss.guardUp)
+			{
+				newdamage = 0;
+				// GUARD! over it when a blow of yours is shrugged off (owner 2026-12-15 01:32: "shots on them register a
+				// 'Immune!' or 'Guard!' pop"): RSQ VisualRewards' one-off word, grey, at most every 8 tics
+				if (source && source.player && level.maptime - boss.guardHitTic >= 8 && boss.mb)
+				{
+					let h = RSQMB_Handler.Get();
+					let vr = h ? h.VrService() : null;
+					if (vr) vr.GetInt("word", "GUARD!", 0xB9BDC8, 0.5, boss.mb);
+				}
+				boss.guardHitTic = level.maptime;
+				return;
+			}   // guardUp: GUARD after EXPOSED! (bigacts.zs)
 			// BOSS TRAITS (traits.zs): SHIELDED's shell turns a blow from its front
 			if (boss.TraitBlocks(inflictor, source)) { newdamage = 0; return; }
 			// BREAK! (telegraph.zs; BOSS_REWORK.md 3, 9.3): x2 a Boss, x3 a Big Boss while it staggers, on top of the cut;
