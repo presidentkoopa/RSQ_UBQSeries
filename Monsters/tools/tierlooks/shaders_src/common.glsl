@@ -127,6 +127,14 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 	vec3 E = (ViewMatrix * vec4(pixelpos.xyz, 1.0)).xyz;
 	if (E.z > -1.0) return 0;
 	mat3 At = transpose(mat3(ViewMatrix));
+	// SEEN FROM THE SIDE (owner 2026-12-15 15:18, a screenshot from the Tutorial's HANDS room: a Gray teacher cut into
+	// upright strips, some washed white and one cyan, the shader hit flash's colours): in VR your head moves round a
+	// sprite that only turns with the view, so up close you look along its face. There the lean is a small difference
+	// of large numbers (den below goes to 0) and the GPU's own rounding of the gradients reads a different step in each
+	// strip of pixels. A sprite seen more than 60 degrees off square is not read: code 0, the tier's plain look.
+	vec3 vd = At * E;
+	float lvd = length(vd);
+	if (lvd < 1.0e-6 || abs(dot(qn, vd)) < 0.5 * ql * lvd) return 0;
 	vec3 Nv = At * cross(E, vec3(-du.y, du.x, 0.0));
 	vec3 Nu = At * cross(E, vec3(-dv.y, dv.x, 0.0));
 	float lv = length(Nv), lu = length(Nu);
@@ -149,7 +157,7 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 	vec2 hh = normalize(mix(ud, up2, wp));
 	vec3 uh = vec3(hh.x, 0.0, hh.y);
 	float den = dot(Nv, uh);
-	if (abs(den) < 1.0e-4 * lv) return 0;
+	if (abs(den) < 0.5 * lv) return 0;             // the same guard on the number the lean is divided by (was 1e-4)
 	float tn = -Nv.y / (1.2 * den);
 	if (wp > 0.0)
 	{
@@ -160,7 +168,7 @@ int RS_BusDecode(vec2 du, vec2 dv, vec3 dPx, vec3 dPy, out bool side, out bool h
 		{
 			vec3 uh2 = normalize(uh + (wp * (tn / 1.2) * Nu.y / dn) * nh);
 			float den2 = dot(Nv, uh2);
-			if (abs(den2) > 1.0e-4 * lv) tn = -Nv.y / (1.2 * den2);
+			if (abs(den2) > 0.5 * lv) tn = -Nv.y / (1.2 * den2);
 		}
 	}
 	// which way it leans, seen from this eye: uh pointed to the camera's right (horizontal, from forward)
