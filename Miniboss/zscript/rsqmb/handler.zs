@@ -222,6 +222,7 @@ class RSQMB_Handler : EventHandler
 			// tougher thralls (bigfix.zs ThrallHpMult; owner 2026-11-23 "make miniboss fights tougher")
 			if (t && t.health > 0) t.health = max(1, int(t.health * ThrallHpMult()));
 			b.thr.Push(t);
+			b.thrCls.Push(t ? t.GetClassName() : 'None');
 			b.thrState.Push(RSQMB_Boss.ST_ALIVE);
 			let tok = RSQMB_Thrall(t.GiveInventoryType("RSQMB_Thrall"));
 			if (tok) tok.boss = b;
