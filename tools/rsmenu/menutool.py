@@ -212,7 +212,7 @@ def main():
             for c in open(sys.argv[3]).read().split():
                 if c not in named: print(f'  LOST ROW for cvar {c}'); bad += 1
         # the tooltip panel (2026-12-15): a front page whose Class is <P>_TipMenu needs a current language.rstips
-        if any(re.search(r'Class\s+"\w+_TipMenu"', open(p, encoding='utf-8', errors='replace').read()) for p in md):
+        if any(re.search(r'Class\s+"\w+_(?:TipMenu|SeriesMenu)"', open(p, encoding='utf-8', errors='replace').read()) for p in md):
             import rstips
             bad += rstips.run(folder, sys.modules[__name__], check=True)
         print('  OK' if not bad else f'  {bad} problem(s)')

@@ -83,39 +83,39 @@ OptionMenu "RSQ_Options"
 	Title "GNRC RELOADED VR 0.9.3"
 	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
-	// tip: Recolours the VR hands.
+	// tip: Changes the color of your VR hands.
 	Option "Hand Skin Tone", "rsq_hand_tone", "RSQ_HandTone"
 	// tip: Shows the magazine and the reserve on the HUD, or the reserve only.
 	Option "HUD Ammo", "rsq_hud_ammo", "RSQ_HudAmmo"
 	// tip: Takes the ammo counts off the HUD.
 	Option "Remove HUD Ammo", "rsq_hud_noammo", "OnOff"
-	// tip: Takes health and armour off the HUD; the face stays.
+	// tip: Takes health and armor off the HUD; the face stays.
 	Option "Remove HUD Health", "rsq_hud_nohp", "OnOff"
 	StaticText " "
 	StaticText "Reloading", 1
-	// tip: Reload by hand in VR; Off uses the gun's own reload on the reload button.
+	// tip: Reload with your hands in VR. Off, the reload button reloads the gun for you.
 	Option "VR Reloading", "rsr_reload", "OnOff"
-	// tip: Point the gun down and pull its trigger to reload, or flick it down (the old way).
+	// tip: How the reload gesture works: point the gun down and pull its trigger, or flick it down.
 	Option "Reload Gesture", "rsq_reload_gesture", "RSQ_ReloadGesture"
-	// tip: Which button the off hand uses to take hold of ammo.
+	// tip: Which off-hand button takes hold of ammo: the trigger, the grip or the Use key.
 	Option "Grab Ammo With", "rsr_grab_with", "RSR_GrabWith"
-	// tip: Where a new magazine is taken from: anywhere near the gun, low by the belt, or RSQ Tactical Rig's pouch.
+	// tip: Where your hand takes a new magazine: anywhere near the gun, low on your body, or RSQ Tactical Rig's pouch.
 	Option "Magazine From", "rsr_pouch", "RSR_Pouch"
-	// tip: How many shells one insert loads into a shotgun.
+	// tip: How many shells go into a shotgun each time you push one in.
 	Option "Shells Per Insert", "rsr_shell_credit", "RSR_ShellCredit"
 	// tip: With both barrels empty, the double barrel takes two shells at once.
 	Option "SSG Two Shells", "rsr_ssg_pair", "OnOff"
-	// tip: The pump shotgun also takes shells through its ejection port.
+	// tip: The pump shotgun also takes shells through the opening on its side.
 	Option "Shotgun Side Port", "rsr_sideport", "OnOff"
-	// tip: With a gun in each hand, a reload gesture reloads that gun.
+	// tip: With a gun in each hand, the reload gesture reloads each gun.
 	Option "Dual Reload Gesture", "rsq_flick", "OnOff"
 	StaticText " "
 	StaticText "Combat", 1
-	// tip: Shots fly as real rounds; Off uses the mod's own instant hitscan.
+	// tip: Shots fly as bullets you can see. Off, they hit at once.
 	Option "True Bullets", "sv_rsq_true_bullets", "OnOff"
-	// tip: Shot effects and sounds; Stock is the mod's own.
+	// tip: How shots look and sound: Stock keeps the guns' own; Low and Max add more effects and sounds.
 	Option "Ballistics", "rsq_ballistics", "RSQ_Ballistics"
-	// tip: A real jab, hook or uppercut with a free fist lands a hit.
+	// tip: Punch with a free hand: a real jab, hook or uppercut lands a hit.
 	Option "VR Punching", "rsqb_punch", "OnOff"
 	// tip: Weapons change at once, with no raise or lower.
 	Option "Instant Switch", "rsq_instant_switch", "OnOff"
@@ -123,45 +123,45 @@ OptionMenu "RSQ_Options"
 	StaticText "Weapons", 1
 	// tip: The pistol fires one shot per trigger pull.
 	Option "Pistol Semi Auto", "rsa_pistol_semi", "OnOff"
-	// tip: The Riot Shotgun's alt fire shoots a slug.
+	// tip: The Riot Shotgun's alt fire shoots a slug: one heavy round instead of pellets.
 	Option "Shotgun Slug", "rsa_sg_slug", "OnOff"
-	// tip: The rifle's underbarrel launcher: the off trigger on the handguard launches a grenade for one rocket.
+	// tip: Puts a grenade launcher under the rifle: with your off hand on the handguard, its trigger fires a grenade for one rocket.
 	Option "Rifle Launcher", "rsqgw_rifle_gl", "OnOff"
-	// tip: Doom's own damage and fire rates instead of GNRC's.
+	// tip: The guns deal Doom's own damage, and fire at Doom's rate where that matters, instead of GNRC's.
 	Option "Vanilla Damage", "rsqgw_vanilla_damage", "OnOff"
-	// tip: The pump shotgun's pellet spread: the mod's own or tighter.
+	// tip: The pump shotgun's pellet spread: the gun's own, or tighter.
 	Option "Pump Spread", "rsq_pump_spread", "RSQ_PumpSpread"
 	StaticText " "
 	StaticText "Bullets", 1
-	// tip: Two-hand steadying also tightens shotgun pellet patterns.
+	// tip: Steadying a shotgun with your off hand tightens its pellets too.
 	Option "Two-Hand Shotguns", "sv_rsq_twohand_shotguns", "OnOff"
-	// tip: QuestZDoom's own two-handed grip switch (the same one as in VR Options).
+	// tip: Lets your off hand grip the gun to steady it (the same switch as in VR Options).
 	Option "Two-Hand Grip", "vr_two_handed_weapons", "OnOff"
 	StaticText " "
 	StaticText "Grenades", 1
-	// tip: The hand grenade: pull the pin, throw it with your arm.
+	// tip: Turns the hand grenade on: pull the pin and throw it with your arm.
 	Option "VR Throwing", "rsqb_gn_on", "OnOff"
-	// tip: The Quick Grenade key throws one without drawing it.
+	// tip: The Quick Grenade key throws a grenade without drawing it first.
 	Option "Quick Grenade", "rsqb_gn_quick", "OnOff"
-	// tip: Hold a grenade at your mouth with the trigger to pull the pin with your teeth.
+	// tip: Hold a grenade at your mouth and squeeze the trigger to pull the pin with your teeth.
 	Option "Pin With Teeth", "rsqb_gn_face", "OnOff"
-	// tip: A shot passing near a thrown grenade sets it off.
+	// tip: Shoot a thrown grenade to set it off, even in the air.
 	Option "Shoot Grenades", "rsqb_gn_shoot", "OnOff"
-	// tip: Thrown grenades can be shot only while slow motion is on (RSQ SlowMo).
+	// tip: Thrown grenades can be shot only while slow motion is on.
 	Option "Slow Motion Only", "rsqb_gn_shoot_slowmo", "OnOff"
-	// tip: In slow motion a thrown grenade moves faster than the world (RSQ SlowMo).
+	// tip: In slow motion, thrown grenades move faster than everything else.
 	Option "Slow Motion Boost", "rsqb_gn_slowmo_fast", "OnOff"
 	StaticText " "
 	StaticText "Casings", 1
-	// tip: Spent casings are drawn as 3D models.
+	// tip: Spent casings are 3D models. Off, they are flat sprites.
 	Option "Casing Models", "rsq_casing_models", "OnOff"
 	StaticText " "
-	// tip: Which guns you can hold one of in each hand.
+	// tip: Start with two pistols, and which guns you can hold one of in each hand.
 	Submenu "Dual Wield", "RSQ_DualOptions"
-	// tip: Which pickups are drawn as voxels.
+	// tip: Which pickups are drawn as 3D voxels.
 	Submenu "Voxels", "RSQ_VoxelOptions"
 	StaticText " "
-	// tip: The fine-tuning sliders and the debug switches.
+	// tip: Fine-tuning sliders and debug switches.
 	Submenu "Test and Debug", "RSR_Debug"
 }
 OptionMenu "RSR_Debug"
@@ -169,44 +169,45 @@ OptionMenu "RSR_Debug"
 	Class "GNRCB_SeriesMenu"	// rows that need an RSQ mod show only when it is loaded (src/zscript/*/seriesmenu.zs)
 	Title "TEST AND DEBUG"
 	StaticText "Reloading", 1
-	// tip: Scales how close the hand must be for each reload step; higher is easier.
+	// tip: How close your hand must get for each reload step; higher is easier.
 	Slider "Reload Assist", "rsr_assist", 0.5, 3.0, 0.1
-	// tip: How far below your view a gun must point to count as off-screen (degrees).
+	// tip: How far below where you look a gun must point for the reload gesture, in degrees.
 	Slider "Point Down Angle", "rsq_offscreen_deg", 40, 85, 1, 0
 	StaticText " "
 	StaticText "Bullets", 1
-	// tip: How fast true bullets fly (map units a tic; 80 is the standard).
+	// tip: How fast true bullets fly; 80 is the standard.
 	Slider "True Bullet Speed", "sv_rsq_round_speed", 20, 900, 10, 0
-	// tip: Spread is multiplied by this while the off hand steadies the gun; 1 is the mod's own.
+	// tip: How much spread is left while your off hand steadies the gun: 1 is no change, 0.5 is half.
 	Slider "Two-Hand Spread", "sv_rsq_twohand_spread", 0.0, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Grenades", 1
-	// tip: How close to your mouth the grenade must be to pull the pin (metres).
+	// tip: How close to your mouth the grenade must be to pull the pin, in meters.
 	Slider "Mouth Reach", "rsqb_gn_mouth_r", 0.05, 0.30, 0.01, 2
-	// tip: How far the grenade must leave your mouth before the teeth can pull again (metres).
+	// tip: How far the grenade must move away from your mouth before your teeth can pull again, in meters.
 	Slider "Teeth Rearm", "rsqb_gn_face_far", 0.30, 1.50, 0.01, 2
-	// tip: How long the grenade must stay at your mouth (tics).
+	// tip: How long the grenade must stay at your mouth (35 is one second).
 	Slider "Teeth Hold", "rsqb_gn_face_hold", 2, 40, 1, 0
-	// tip: How close a shot must pass to set off a thrown grenade (metres).
+	// tip: How close a shot must pass a thrown grenade to set it off, in meters.
 	Slider "Shot Reach", "rsqb_gn_shot_r", 0.10, 0.35, 0.01, 2
-	// tip: How far a grenade's speed in slow motion goes towards real speed.
+	// tip: With Slow Motion Boost on, how fast thrown grenades move in slow motion: 0 as slow as the world, 1 full speed.
 	Slider "Slow Motion Speed", "rsqb_gn_slowmo_speed", 0.0, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Casings", 1
-	// tip: The size of the spent casing models.
+	// tip: How big the 3D spent casings are.
 	Slider "Casing Size", "rsq_casing_size", 0.5, 2.5, 0.1, 1
 	StaticText " "
 	StaticText "Debug", 1
-	// tip: Shows the zones the hand must reach during a reload.
+	// tip: Shows the spots your hand must reach during a reload.
 	Option "Show Capture Zones", "rsr_assist_debug", "OnOff"
-	// tip: Prints each reload step and every key code to the console.
+	// tip: Prints each reload step and every button press to the console.
 	Option "Print Reload Steps", "rsr_debug", "OnOff"
 }
 OptionMenu "RSQ_VoxelOptions"
 {
+	Class "GNRCB_SeriesMenu"	// every page: the tooltip panel, and the rows that need an RSQ mod only when it is loaded
 	Title "VOXELS"
-	// tip: Weapon pickups are drawn as voxels; Off draws the mod's own sprites.
+	// tip: Weapon pickups are drawn as voxels. Off, they are flat sprites.
 	Option "Weapons", "rsq_vox_weapons", "OnOff"
-	// tip: Ammo pickups are drawn as voxels; Off draws the mod's own sprites.
+	// tip: Ammo pickups are drawn as voxels. Off, they are flat sprites.
 	Option "Ammo", "rsq_vox_ammo", "OnOff"
 }

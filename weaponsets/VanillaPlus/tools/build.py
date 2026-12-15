@@ -152,6 +152,15 @@ def main(want_pk3):
     fx_sprites()
     sounds()
     wire(png)
+    # the options' tooltip panel (2026-12-15): language.rstips and the panel's icon (graphics/rstip) from the built
+    # MENUDEF's "// tip:" lines, by the series' own tools/rsmenu/rstips.py in this set's look (its LOOK entry)
+    sys.path.insert(0, os.path.join(ROOT, '..', '..', 'tools', 'rsmenu'))
+    import menutool, rstips
+    untipped = rstips.build(TREE, menutool, NAME)[4]
+    if untipped:
+        raise SystemExit('tooltips: rows without a "// tip:" line: %s' % ', '.join(untipped))
+    rstips.run(TREE, menutool, look=NAME)
+    note('tooltips: language.rstips and graphics/rstip written')
     shutil.copyfile(os.path.join(ROOT, 'README.md'), os.path.join(TREE, 'README.md'))
     # 3. report and pk3
     open(os.path.join(OUT, 'BUILD_REPORT.txt'), 'w').write('\n'.join(REPORT) + '\n')
@@ -548,7 +557,8 @@ def wire(png):
     wr('CVARINFO.rsq', open(os.path.join(TREE, 'CVARINFO.rsq'), encoding='latin-1').read() + '\n// Vanilla+ dual wield, per gun (RSQ_DualOptions)\n' + '\n'.join(D_on) + '\n\n' + CVARS.replace('%SWAPCVARS%', '\n'.join('server int %s = 0;\t// %s, %% of pickups (Vanilla+)' % (cv, lab) for pc, gn, cv, lab in plus.SWAPS)))
     wr('KEYCONF.rsvp', 'addkeysection "Vanilla+" rsvpkeys\naddmenukey "Dual Wield" rsq_dualkey\nalias rsq_dualkey "netevent rsq_dual"\n'
        'alias rsvpb_gn_quickthrow "netevent rsvpb_gn_quick"\naddmenukey "Quick Grenade" rsvpb_gn_quickthrow\n')
-    wr('MENUDEF.rsvp', MENU.replace('%DUAL%', '\n'.join('\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[3], k) for k, d in enumerate(D))).replace('%VERSION%', VERSION).replace('%SWAPMENU%', '\n'.join('\tSlider "%s", "%s", 0, 100, 25, 0' % (lab, cv) for pc, gn, cv, lab in plus.SWAPS)))
+    wr('MENUDEF.rsvp', MENU.replace('%DUAL%', '\n'.join('\t// tip: You can hold one of these in each hand.\n\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[3], k) for k, d in enumerate(D))).replace('%VERSION%', VERSION).replace('%SWAPMENU%', '\n'.join(
+        '\t// tip: How often a %s on the map becomes the %s: 0 never, 100 always.\n\tSlider "%s", "%s", 0, 100, 25, 0' % (tuple(lab.split(' -> ')) + (lab, cv)) for pc, gn, cv, lab in plus.SWAPS)))
     # MAPINFO: the classes, and every handler (WoS's order, RSQ_Switch last; ours ahead of it)
     hs = [h for h in handlers if h != 'RSQ_Switch'] + ['RSVP_Handler', 'RSQ_Switch']
     wr('MAPINFO.rsvp', 'gameinfo\n{\n\tPlayerClasses = "RSVP_PlayerVanilla", "RSVP_PlayerPlus"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in hs))
@@ -705,57 +715,91 @@ OptionMenu "RSQ_Options"
 	Title "VANILLA+ %VERSION%"
 	StaticText "New Game: Vanilla is Doom's guns, exactly. Vanilla+ is RS VR Weapons' set.", 1
 	StaticText " "
+	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsq_hands", "OnOff"
+	// tip: Changes the color of your VR hands.
 	Option "Hand Skin Tone", "rsq_hand_tone", "RSQ_HandTone"
+	// tip: Shows the magazine and the reserve on the HUD, or the reserve only.
 	Option "HUD Ammo", "rsq_hud_ammo", "RSQ_HudAmmo"
+	// tip: Takes the ammo counts off the HUD.
 	Option "Remove HUD Ammo", "rsq_hud_noammo", "OnOff"
+	// tip: Takes health and armor off the HUD; the face stays.
 	Option "Remove HUD Health", "rsq_hud_nohp", "OnOff"
 	StaticText " "
 	StaticText "Pickups", 1
+	// tip: Guns on the floor near you are shown as 3D models.
 	Option "3D Pickups", "rsvp_pickup3d", "OnOff"
+	// tip: How near a floor gun must be to show in 3D; farther out it fades to the flat picture.
 	Option "3D Pickup Range", "rsvp_pickup3d_range", "RSVP_Range3D"
+	// tip: How big the 3D floor guns are, compared with their size in your hand.
 	Slider "3D Pickup Size %", "rsvp_pickup3d_size", 30, 100, 5, 0
+	// tip: Guns that monsters drop fade away after this long, leaving their ammo behind.
 	Option "Clear Dropped Guns", "rsvp_dropped_clear", "RSVP_DropClear"
+	// tip: How often a gun on the map is one of Vanilla+'s other guns instead.
 	Submenu "Vanilla+ Gun Swaps", "RSVP_SwapOptions"
 	StaticText " "
 	StaticText "Vanilla", 1
+	// tip: Vanilla's guns fire on every new trigger pull; holding the trigger keeps Doom's rate.
 	Option "Unlock Fire Rates", "rsvp_vanilla_unlock", "OnOff"
-	StaticText "Every new trigger pull fires at once; holding keeps Doom's rate.", 1
 	StaticText " "
 	StaticText "Reloading", 1
+	// tip: Reload with your hands in VR. Off, the reload button reloads the gun for you.
 	Option "VR Reloading", "rsr_reload", "OnOff"
+	// tip: How the reload gesture works: point the gun down and pull its trigger, or flick it down.
 	Option "Reload Gesture", "rsq_reload_gesture", "RSQ_ReloadGesture"
+	// tip: Which off-hand button takes hold of ammo: the trigger, the grip or the Use key.
 	Option "Grab Ammo With", "rsr_grab_with", "RSR_GrabWith"
+	// tip: Where your hand takes a new magazine: anywhere near the gun, low on your body, or RSQ Tactical Rig's pouch.
 	Option "Magazine From", "rsr_pouch", "RSR_Pouch"
+	// tip: How many shells go into a shotgun each time you push one in.
 	Option "Shells Per Insert", "rsr_shell_credit", "RSR_ShellCredit"
+	// tip: With both barrels empty, the double barrel takes two shells at once.
 	Option "SSG Two Shells", "rsr_ssg_pair", "OnOff"
+	// tip: With a gun in each hand, the reload gesture reloads each gun.
 	Option "Dual Reload Gesture", "rsq_flick", "OnOff"
 	StaticText " "
 	StaticText "Combat", 1
+	// tip: Shots fly as bullets you can see. Off, they hit at once.
 	Option "True Bullets", "sv_rsq_true_bullets", "OnOff"
+	// tip: How shots look and sound: Stock keeps the guns' own; Low and Max add more effects and sounds.
 	Option "Ballistics", "rsq_ballistics", "RSQ_Ballistics"
+	// tip: Punch with a free hand: a real jab, hook or uppercut lands a hit.
 	Option "VR Punching", "rsvpb_punch", "OnOff"
+	// tip: With both hands on a long gun, drive it forward to hit with the stock.
 	Option "Butt Strike", "rsvp_butt", "OnOff"
+	// tip: Weapons change at once, with no raise or lower.
 	Option "Instant Switch", "rsq_instant_switch", "OnOff"
+	// tip: Hold the RPG's alt fire to lock on to up to three enemies, then let go to fire.
 	Option "Rocket Lock-On", "rsa_rl_lock", "OnOff"
 	StaticText " "
 	StaticText "Bullets", 1
+	// tip: Steadying a shotgun with your off hand tightens its pellets too.
 	Option "Two-Hand Shotguns", "sv_rsq_twohand_shotguns", "OnOff"
+	// tip: Lets your off hand grip the gun to steady it (the same switch as in VR Options).
 	Option "Two-Hand Grip", "vr_two_handed_weapons", "OnOff"
 	StaticText " "
 	StaticText "Grenades", 1
+	// tip: Turns the hand grenade on: pull the pin and throw it with your arm.
 	Option "VR Throwing", "rsvpb_gn_on", "OnOff"
+	// tip: The Quick Grenade key throws a grenade without drawing it first.
 	Option "Quick Grenade", "rsvpb_gn_quick", "OnOff"
+	// tip: Hold a grenade at your mouth and squeeze the trigger to pull the pin with your teeth.
 	Option "Pin With Teeth", "rsvpb_gn_face", "OnOff"
+	// tip: Shoot a thrown grenade to set it off, even in the air.
 	Option "Shoot Grenades", "rsvpb_gn_shoot", "OnOff"
+	// tip: Thrown grenades can be shot only while slow motion is on.
 	Option "Slow Motion Only", "rsvpb_gn_shoot_slowmo", "OnOff"
+	// tip: In slow motion, thrown grenades move faster than everything else.
 	Option "Slow Motion Boost", "rsvpb_gn_slowmo_fast", "OnOff"
 	StaticText " "
 	StaticText "Casings", 1
+	// tip: Spent casings are 3D models. Off, they are flat sprites.
 	Option "Casing Models", "rsq_casing_models", "OnOff"
 	StaticText " "
+	// tip: Which guns you can hold one of in each hand.
 	Submenu "Dual Wield", "RSQ_DualOptions"
 	StaticText " "
+	// tip: Fine-tuning sliders and debug switches.
 	Submenu "Test and Debug", "RSR_Debug"
 }
 OptionValue "RSVP_Range3D"
@@ -774,6 +818,7 @@ OptionValue "RSVP_DropClear"
 }
 OptionMenu "RSVP_SwapOptions"
 {
+	Class "RSVPB_SeriesMenu"	// every page: the tooltip panel, and the rows that need an RSQ mod only when it is loaded
 	Title "VANILLA+ GUN SWAPS"
 	StaticText "How often a gun on the map is the other one, in Vanilla+.", 1
 	StaticText "0 never, 100 always. Rolled when the pickup appears.", 1
@@ -782,6 +827,7 @@ OptionMenu "RSVP_SwapOptions"
 }
 OptionMenu "RSQ_DualOptions"
 {
+	Class "RSVPB_SeriesMenu"	// every page: the tooltip panel, and the rows that need an RSQ mod only when it is loaded
 	Title "DUAL WIELD"
 %DUAL%
 }
@@ -790,25 +836,37 @@ OptionMenu "RSR_Debug"
 	Class "RSVPB_SeriesMenu"
 	Title "TEST AND DEBUG"
 	StaticText "Reloading", 1
+	// tip: How close your hand must get for each reload step; higher is easier.
 	Slider "Reload Assist", "rsr_assist", 0.5, 3.0, 0.1
+	// tip: How far below where you look a gun must point for the reload gesture, in degrees.
 	Slider "Point Down Angle", "rsq_offscreen_deg", 40, 85, 1, 0
 	StaticText " "
 	StaticText "Bullets", 1
+	// tip: How fast true bullets fly; 80 is the standard.
 	Slider "True Bullet Speed", "sv_rsq_round_speed", 20, 900, 10, 0
+	// tip: How much spread is left while your off hand steadies the gun: 1 is no change, 0.5 is half.
 	Slider "Two-Hand Spread", "sv_rsq_twohand_spread", 0.0, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Grenades", 1
+	// tip: How close to your mouth the grenade must be to pull the pin, in meters.
 	Slider "Mouth Reach", "rsvpb_gn_mouth_r", 0.05, 0.30, 0.01, 2
+	// tip: How far the grenade must move away from your mouth before your teeth can pull again, in meters.
 	Slider "Teeth Rearm", "rsvpb_gn_face_far", 0.30, 1.50, 0.01, 2
+	// tip: How long the grenade must stay at your mouth (35 is one second).
 	Slider "Teeth Hold", "rsvpb_gn_face_hold", 2, 40, 1, 0
+	// tip: How close a shot must pass a thrown grenade to set it off, in meters.
 	Slider "Shot Reach", "rsvpb_gn_shot_r", 0.10, 0.35, 0.01, 2
+	// tip: With Slow Motion Boost on, how fast thrown grenades move in slow motion: 0 as slow as the world, 1 full speed.
 	Slider "Slow Motion Speed", "rsvpb_gn_slowmo_speed", 0.0, 1.0, 0.05, 2
 	StaticText " "
 	StaticText "Casings", 1
+	// tip: How big the 3D spent casings are.
 	Slider "Casing Size", "rsq_casing_size", 0.5, 2.5, 0.1, 1
 	StaticText " "
 	StaticText "Debug", 1
+	// tip: Shows the spots your hand must reach during a reload.
 	Option "Show Capture Zones", "rsr_assist_debug", "OnOff"
+	// tip: Prints each reload step and every button press to the console.
 	Option "Print Reload Steps", "rsr_debug", "OnOff"
 }
 """

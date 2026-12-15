@@ -196,6 +196,8 @@ brightmaps/RHTFA0.png
 brightmaps/RHTFB0.png
 brightmaps/ZMFLA0.png
 graphics/decals/SAWMARK
+graphics/rstip/RSQ_Options.png
+language.rstips
 models/bd/BFG/BFG.md3
 models/bd/BFG/BFG.png
 models/bd/BrutalPistol/BrutalPistol.md3
@@ -4068,6 +4070,7 @@ zscript/gnrc/melee.zs
 zscript/gnrc/ogsnd.gen.zs
 zscript/gnrc/pistol.zs
 zscript/gnrc/rifle.zs
+zscript/gnrc/rsmenu.zs
 zscript/gnrc/seriesmenu.zs
 zscript/gnrc/shotguns.zs
 zscript/gnrcb/common.zs

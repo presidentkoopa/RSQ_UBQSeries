@@ -1,5 +1,17 @@
 # Vanilla+ (QZD): where it stands
 
+## VanillaPlus_0.8: the options' tooltip panel (2026-12-15)
+- Every page (front, Gun Swaps, Dual Wield, Test and Debug) shows the series' tooltip panel for the highlighted row: the
+  set's accent and README icon, the line to the row, the default. RSVPB_SeriesMenu (still dropping the rows that need RSQ
+  SlowMo when it is absent) is now built on RSVPB_TipMenu, stamped from tools/rsmenu/rsmenu_template.zs by gen_rsmenu.sh
+  (src/zscript/rsvp/rsmenu.zs; RSVPB_SeriesMenu is WoS_Reloaded's, renamed by systems.py; the tips are found by page and label, so hidden rows leave them in line).
+- Every row has a "// tip:" line (plain, American spelling); the build writes language.rstips and graphics/rstip from them
+  (tools/rsmenu/rstips.py, LOOK['VanillaPlus']) and stops on a row without one.
+- pk3/VanillaPlus_0.8.pk3: MENUDEF, ZSCRIPT.zs, seriesmenu.zs replaced and rsmenu.zs, language.rstips, graphics/rstip/RSQ_Options.png
+  added in place (version unchanged). Rig: loads with no new script error, alone and with 20 series pk3s; menu frames checked.
+- The Vanilla line under Unlock Fire Rates ("Every new trigger pull fires at once...") is its tip now: as text it ran
+  under the panel. The four grenade sliders lost their "(m)" / "(tics)" (build.py already had them so; the tips say the unit).
+
 ## 0.1 (2026-12-08 02:40, owner's second headset list done in code). Rig only; the owner checks in the headset.
 - **Two sets on New Game** (owner's roster, 02:13). Vanilla: fist, chainsaw, black pistol (RS's Pistolet mesh, its own
   slide animation), shotgun, SSG, chaingun, rocket launcher, plasma, BFG: Doom's guns exactly (zscript/rsvp/vanilla.zs).

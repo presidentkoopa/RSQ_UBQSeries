@@ -1,5 +1,15 @@
 # HANDOFF (latest first)
 
+## WoS_Reloaded_1.3: the options' tooltip panel (2026-12-15)
+- Every page (front, Dual Wield, Voxels, Test and Debug) shows the series' tooltip panel for the highlighted row: the
+  set's accent and README icon, the line to the row, the default. WOSB_SeriesMenu (still dropping the rows that need RSQ
+  SlowMo when it is absent) is now built on WOSB_TipMenu, stamped from tools/rsmenu/rsmenu_template.zs by gen_rsmenu.sh
+  (src/zscript/.../rsmenu.zs; the tips are found by page and label, so hidden rows leave them in line).
+- Every row has a "// tip:" line (plain, American spelling); the build writes language.rstips and graphics/rstip from them
+  (tools/rsmenu/rstips.py, LOOK['WoS_Reloaded']) and stops on a row without one.
+- pk3/WoS_Reloaded_1.3.pk3: MENUDEF, ZSCRIPT.zs, seriesmenu.zs replaced and rsmenu.zs, language.rstips, graphics/rstip/RSQ_Options.png
+  added in place (version unchanged). Rig: loads with no new script error, alone and with 20 series pk3s; menu frames checked.
+
 ## 1.0.1, grenade on ONE STANDARD THROW (2026-12-07)
 - The basic grenade's throw is the RSQ series' one standard throw (owner-approved 2026-12-07), as RSQ Grenade's: the hand
   read against the body with late poses skipped, the fastest 2-tic burst of the last 8 tics; under 2.2 m/s it cooks;

@@ -520,8 +520,8 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     wr('MAPINFO.rsq', 'gameinfo\n{\n\tPlayerClasses = "RSQWS_PistolShotgunPlayer", "RSQWS_Pistol1911Player", "RSQWS_ShotgunMP40Player"\n\tAddEventHandlers = %s\n}\n' % ', '.join('"%s"' % h for h in H))
     dc = ['user bool rsq_dual_start = true;\t// Start With Both Guns: the class\'s second gun in the off hand at the start (RSQWS_Handler)'] + ['user bool rsq_dual_%d = %s;\t// dual %s' % (k, 'true' if d[5] else 'false', d[4]) for k, d in enumerate(D)]
     wr('CVARINFO.rsq', rd(os.path.join(HERE, 'lib/CVARINFO.base')) + '\n'.join(dc) + '\n')
-    dm = ['', 'OptionMenu "RSQ_DualOptions"', '{', '\tTitle "DUAL WIELD"', '\t// tip: You start with your class\'s two guns, one in each hand (one pistol class: a pistol in each hand).\n\tOption "Start With Both Guns", "rsq_dual_start", "OnOff"'] + \
-         ['\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[4], k) for k, d in enumerate(D)] + ['}', '']
+    dm = ['', 'OptionMenu "RSQ_DualOptions"', '{', '\tClass "WOSB_SeriesMenu"\t// every page: the tooltip panel, and the rows that need an RSQ mod only when it is loaded', '\tTitle "DUAL WIELD"', '\t// tip: You start with your class\'s two guns, one in each hand.\n\tOption "Start With Both Guns", "rsq_dual_start", "OnOff"'] + \
+         ['\t// tip: You can hold one of these in each hand.\n\tOption "%s", "rsq_dual_%d", "OnOff"' % (d[4], k) for k, d in enumerate(D)] + ['}', '']
     wr('MENUDEF.rsq', rd(os.path.join(HERE, 'lib/MENUDEF.base')) + '\n'.join(dm))
     wr('KEYCONF.rsq', 'addkeysection "Weapons of Saturn VR" rsqwsvr\naddmenukey "Quick Kick" rsqws_kickkey\nalias rsqws_kickkey "netevent rsqws_kick"\n'
        'addmenukey "Dual Wield" rsq_dualkey\nalias rsq_dualkey "netevent rsq_dual"\n')
@@ -590,6 +590,16 @@ flickerlight RSQWS_NOVA_X5 { color 0.3 0.15 0.05 size 72 secondarySize 84 chance
     # 6b. owner 2026-12-05: the basics are this set's own, not RSQ's (tools/lib/ownname.py)
     import ownname
     ownname.run(TREE, 'WOSB', note)
+
+    # 6c. the options' tooltip panel (2026-12-15): language.rstips and the panel's icon (graphics/rstip) from the built
+    # MENUDEF's "// tip:" lines, by the series' own tools/rsmenu/rstips.py in this set's look (its LOOK entry)
+    sys.path.insert(0, os.path.join(ROOT, '..', '..', 'tools', 'rsmenu'))
+    import menutool, rstips
+    untipped = rstips.build(TREE, menutool, NAME)[4]
+    if untipped:
+        raise SystemExit('tooltips: rows without a "// tip:" line: %s' % ', '.join(untipped))
+    rstips.run(TREE, menutool, look=NAME)
+    note('tooltips: language.rstips and graphics/rstip written')
 
     # 7. the tree's fingerprint (the suite records which tree it passed), the report, and the pk3 only on a pass
     h = hashlib.sha256()

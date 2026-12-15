@@ -922,6 +922,8 @@ SURFACES.rsq
 TEXTURES.rsqvox
 TRNSLATE.rsqws
 ZSCRIPT.zs
+graphics/rstip/RSQ_Options.png
+language.rstips
 models/bd/Boot/Boot.md3
 models/bd/Boot/Boot.png
 models/bd/BrutalPistol/BrutalPistol.md3
@@ -4231,6 +4233,7 @@ zscript/wos/og_actors.gen.zs
 zscript/wos/ogsnd.gen.zs
 zscript/wos/pistols.zs
 zscript/wos/players.zs
+zscript/wos/rsmenu.zs
 zscript/wos/seriesmenu.zs
 zscript/wos/shotguns.zs
 zscript/wos/smgs.zs
