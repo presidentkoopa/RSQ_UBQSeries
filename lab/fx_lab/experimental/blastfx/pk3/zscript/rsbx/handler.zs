@@ -4,11 +4,11 @@
 //   1. a barrel dies (RSBXDATA "barrel", ExplosiveBarrel or what replaces it, or a non-monster whose name says "barrel")
 //   2. an explosive missile goes off (RSBXDATA "explosive", Rocket / Grenade or what replaces them, or its name says rocket,
 //      grenade, bomb, nuke or explo; gone off when MF_MISSILE clears, p_mobj.cpp:1721, or it enters its Death states)
-//   3. anything hurt by explosion damage (DMG_EXPLOSION) marks a blast at the inflictor
+//   (explosion damage alone no longer counts, 2026-12-15: a jump or stomp that pushes with an explosion set one off)
 // THE BLAST'S OWN ART: a blast is drawn 2 tics after it is found, so the explosion actors the blast spawned have appeared:
 //   the frames of the nearest explosion-art actor spawned there (RSBXDATA "art", or a name that says explosion / explo /
 //   kaboom / boom / blast / fireball and not smoke, spawners, splashes, flares, trails or debris), else the exploding
-//   missile's own Death frames, else Doom's MISL / BEXP frames. The last blast's art is kept for chain deaths.
+//   missile's own Death frames; a barrel falls back to Doom's BEXP; anything else with no art draws no fire. The last blast's art is kept for chain deaths.
 // GORE: monsters hurt or killed in the last 8 tics are remembered with their tier (RSQ Monsters' "tier", by name) and
 //   blood class. A thing that spawns near one and is gore (its blood class, RSBXDATA "gore", or a gore name: gore.zs IsGore)
 //   takes the tier's colour and power. Brutal Doom's own gore is never removed or moved.
@@ -251,7 +251,8 @@ class RSBX_Handler : EventHandler
 		let fr = FxNear(at);
 		if (fr) lastFr = fr;
 		else if (pFr[i]) { fr = pFr[i]; lastFr = fr; }
-		else fr = Fallback(pKind[i]);
+		else if (pKind[i] == 1) fr = Fallback(1);   // a barrel: Doom's barrel blast is its own art
+		if (!fr) return;                             // no art of its own: no stand-in rocket blast (2026-12-15)
 		if (rsbx_on) RSBX_FireFX.Go(at, fr, pSize[i]);
 	}
 
@@ -329,10 +330,9 @@ class RSBX_Handler : EventHandler
 		if (!rsbx_on) return;
 		let a = e.Thing;
 		if (a && a.bIsMonster && !a.player && a.health > 0 && rsbx_tiergore) RememberHit(a, false);
-		if (!(e.DamageFlags & DMG_EXPLOSION)) return;
-		let src = e.Inflictor ? e.Inflictor : e.DamageSource;
-		if (!src || src == e.Thing) return;
-		Blast(src.pos + (0, 0, src.height * 0.5), BlastSize(src, 3), 3);
+		// (2026-12-15, owner: "a rocket explosion when i jump") explosion DAMAGE no longer makes a blast: any mod that
+		// pushes or hurts with an explosion (a jump, a stomp, a ground pound) set one off at the player in Doom's rocket
+		// art. Blasts come only from a barrel dying and an explosive missile going off.
 	}
 
 	override void WorldTick()
@@ -418,7 +418,7 @@ class RSBX_Handler : EventHandler
 			{
 				double side = (cyc & 1) ? 25.0 : -25.0;
 				showAt = RoomSpot(pmo, pmo.angle + side, 256, 32);
-				Blast(showAt, 1.0, 2);
+				Blast(showAt, 1.0, 1);
 			}
 			if (ph == 50 && rsbx_burst)
 			{
@@ -505,7 +505,7 @@ class RSBX_Handler : EventHandler
 		if (pn < 0 || pn >= MAXPLAYERS || !playeringame[pn]) return;
 		let pmo = players[pn].mo;
 		if (!pmo) return;
-		if (e.Name ~== "rsbx_test_blast") Blast(pmo.Vec3Angle(200, pmo.angle, 32), 1.0, 2);
+		if (e.Name ~== "rsbx_test_blast") Blast(pmo.Vec3Angle(200, pmo.angle, 32), 1.0, 1);
 		else if (e.Name ~== "rsbx_test_down")
 		{
 			if (fakeDown[pn]) fakeDown[pn] = false;
