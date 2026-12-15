@@ -14,8 +14,6 @@ OptionMenu "RSQFXG_Options"
 	Option "FX Lab: Guns", "rsqfxgx_on", "OnOff"
 	StaticText " "
 	StaticText "The Gun's Colours", 1
-	// tip: Every gun glows hotter the longer you fire, from the muzzle back, then smokes and shimmers.
-	Option "Heat", "rsqfxgx_heatall", "OnOff", "rsqfxgx_on"
 	// tip: Below half a magazine the gun turns slowly red, very red at its last rounds; a reload drains it away.
 	Option "Ammo Red", "rsqfxgx_ammored", "OnOff", "rsqfxgx_on"
 	// tip: An empty magazine shows the red glitch, steady, until you reload.

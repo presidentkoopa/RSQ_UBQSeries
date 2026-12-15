@@ -1,6 +1,6 @@
 // RSQ FX Lab: Guns -- THE GUN'S COLOURS (owner 2026-12-15 06:44-06:45). One meaning per colour, never shared:
 //   reserved   LegenDoom's legendary bands and the gold skin: green, blue, purple, orange, gold (a legendary's look only)
-//   orange     Heat: the barrel warms as it fires (the shipped heat ramp)
+//   (orange    Heat: removed 2026-12-15; orange is a legendary colour and there is no heat mechanic)
 //   red        Ammo Red: the magazine below half turns the gun slowly red, deepening to very red at its last rounds;
 //              Empty Glitch: the empty magazine keeps the red glitch skin (red band + Gold Shimmer shader), steady
 //   cyan       Headshot Pulse: one quick pulse on the gun that fired (RS Score's crit cyan, Score/TEXTCOLO.txt:84 #40E0F0)
@@ -484,7 +484,7 @@ class RSQFXG_Handler : EventHandler
 		if (r < 0) return;
 		string hk = RSQFXG_Table.Heat[r];
 		// the shipped two (mg, pl) answer to Overheat; every other gun's generated set (hNN) to Heat on Every Gun
-		bool heatOn = rsqfxgx_heatall;   // one Heat row for every gun (the shipped two included)
+		bool heatOn = false;   // HEAT REMOVED (owner 2026-12-15: "ditch orange for heat, no heat mechanics here")
 		// heat: in on each shot, out after a pause, both on the world's clock
 		if (hk != "")
 		{
