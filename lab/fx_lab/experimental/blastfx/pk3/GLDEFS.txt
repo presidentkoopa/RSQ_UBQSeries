@@ -1,0 +1,64 @@
+// RSQ BlastFX -- the screen grade (one colour-only pass per eye, off whenever nothing shows; handler.zs).
+HardwareShader PostProcess scene
+{
+	Name "RSBX_Grade"
+	Shader "shaders/rsbx/grade.fp" 330
+	Uniform float sxFlash
+	Uniform float sxAge
+	Uniform float sxDrain
+	Uniform float sxPulse
+	Uniform float sxUp
+	Uniform float sxUpAge
+	Uniform float sxFail
+}
+
+// Heat Shimmer on Doom 2's explosion, fireball, flame and fog frames (Brutal Doom 22 draws its own art under these names
+// where it replaces them). Only BlastFX's own fire copies ripple; everything else on these textures draws as stock (heat.fp).
+material sprite "MISLB0" { shader "shaders/rsbx/heat.fp" }
+material sprite "MISLC0" { shader "shaders/rsbx/heat.fp" }
+material sprite "MISLD0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BEXPB0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BEXPC0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BEXPD0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BEXPE0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL1C0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL1D0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL1E0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL2C0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL2D0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL2E0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL7C0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL7D0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BAL7E0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BFE1A0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BFE1B0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BFE1C0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BFE1D0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BFE1E0" { shader "shaders/rsbx/heat.fp" }
+material sprite "BFE1F0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FBXPA0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FBXPB0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FBXPC0" { shader "shaders/rsbx/heat.fp" }
+material sprite "PLSEA0" { shader "shaders/rsbx/heat.fp" }
+material sprite "PLSEB0" { shader "shaders/rsbx/heat.fp" }
+material sprite "PLSEC0" { shader "shaders/rsbx/heat.fp" }
+material sprite "PLSED0" { shader "shaders/rsbx/heat.fp" }
+material sprite "PLSEE0" { shader "shaders/rsbx/heat.fp" }
+material sprite "APBXA0" { shader "shaders/rsbx/heat.fp" }
+material sprite "APBXB0" { shader "shaders/rsbx/heat.fp" }
+material sprite "APBXC0" { shader "shaders/rsbx/heat.fp" }
+material sprite "APBXD0" { shader "shaders/rsbx/heat.fp" }
+material sprite "APBXE0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIREA0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIREB0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIREC0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIRED0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIREE0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIREF0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIREG0" { shader "shaders/rsbx/heat.fp" }
+material sprite "FIREH0" { shader "shaders/rsbx/heat.fp" }
+material sprite "IFOGA0" { shader "shaders/rsbx/heat.fp" }
+material sprite "IFOGB0" { shader "shaders/rsbx/heat.fp" }
+material sprite "IFOGC0" { shader "shaders/rsbx/heat.fp" }
+material sprite "IFOGD0" { shader "shaders/rsbx/heat.fp" }
+material sprite "IFOGE0" { shader "shaders/rsbx/heat.fp" }

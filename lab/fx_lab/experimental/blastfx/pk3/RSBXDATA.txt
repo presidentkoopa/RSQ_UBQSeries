@@ -1,0 +1,20 @@
+// RSQ BlastFX -- the class table. One entry per line: a kind, then an actor class name. A class not loaded is skipped,
+// so entries for mods you do not run cost nothing. Any other pk3 can carry its own RSBXDATA lump: every one is read.
+// Kinds:
+//   explosive <class>   a missile that blows up (also found by behaviour: it is or replaces Rocket or Grenade, or its name
+//                       says rocket, grenade, bomb, nuke or explo)
+//   barrel <class>      a thing that blows up when it dies (also: is or replaces ExplosiveBarrel, or its name says barrel)
+//   art <class>         an actor whose frames ARE the fireball (also: name says explosion, explo, kaboom, boom, blast or
+//                       fireball, and not smoke, spawner, trail, flare, debris and the rest, handler.zs IsFxName)
+//   gore <class>        blood or a gib (also: the monster's own blood class, or a gore name, gore.zs IsGore)
+//   big <class>         a monster that always gets a Chain Death (also: tier 10 and up, +BOSS, RSQ Miniboss's Boss)
+//
+// Doom's own:
+explosive Rocket
+explosive Grenade
+barrel ExplosiveBarrel
+gore Blood
+// BD22 VR Reloaded (RSQ_BD_VR_Reloaded) weapon blasts:
+art FragGrenadeExplosion
+art NuclearExplosion
+// Brutal Doom 22: add its explosion, missile, barrel and gore classes here once read from brutal22test6.pk3.

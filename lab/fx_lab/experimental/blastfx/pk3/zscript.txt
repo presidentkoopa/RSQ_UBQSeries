@@ -1,0 +1,14 @@
+version "4.14"
+
+// RSQ BlastFX (experimental) -- Brutal Doom 22 first. Blasts drawn as Doom fire done bigger (the blast's own frames
+// layered, embers, sparks, smoke, heat shimmer, a Doom fire-ramp flash), tier-coloured gore carrying each tier's power,
+// chain deaths on high tiers and Bosses, a pain-red heartbeat while DOWN and a soulsphere / megasphere revive.
+// Looks only: nothing here changes damage, health or time. Loads after the series; works alone too.
+// Which classes count as explosives, explosion art and gore: the RSBXDATA lump (data.zs), plus behaviour and name patterns.
+#include "zscript/rsbx/lookup.zs"
+#include "zscript/rsbx/rsmenu.zs"
+#include "zscript/rsbx/data.zs"
+#include "zscript/rsbx/fire.zs"
+#include "zscript/rsbx/gore.zs"
+#include "zscript/rsbx/down.zs"
+#include "zscript/rsbx/handler.zs"

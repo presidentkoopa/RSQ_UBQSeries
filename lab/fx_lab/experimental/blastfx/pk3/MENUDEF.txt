@@ -1,0 +1,40 @@
+// RSQ BlastFX -- options. Options -> Radiant Silvergun Options -> RSQ BlastFX. Every row is On / Off.
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing; the link row removes
+// any earlier copy of itself, so Options shows one row however many series pk3s load.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSBX_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSBXRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	Submenu "RSQ BlastFX", "RSBX_Options"
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSBX_Options"
+{
+	Title "RSQ BLASTFX"
+	Option "BlastFX", "rsbx_on", "OnOff"
+	Option "Showcase", "rsbx_showcase", "OnOff"
+	StaticText ""
+	Option "Bigger Fire", "rsbx_fire", "OnOff"
+	Option "Embers and Sparks", "rsbx_embers", "OnOff"
+	Option "Smoke", "rsbx_smoke", "OnOff"
+	Option "Heat Shimmer", "rsbx_heat", "OnOff"
+	Option "Fire Flash", "rsbx_flash", "OnOff"
+	Option "Tier Gore", "rsbx_tiergore", "OnOff"
+	Option "Tier Death Burst", "rsbx_burst", "OnOff"
+	Option "Chain Death", "rsbx_chain", "OnOff"
+	Option "DOWN Heartbeat", "rsbx_down", "OnOff"
+	Option "Revive Burst", "rsbx_revive", "OnOff"
+}

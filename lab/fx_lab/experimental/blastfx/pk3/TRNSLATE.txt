@@ -1,0 +1,15 @@
+// RSQ BlastFX -- Tier Gore: a tier monster's blood and gibs keep their own dark-to-light shading and take the tier's hue.
+// One ramp per tier, 2 Green .. 13 White (RSQ Monsters' numbering; Common keeps Brutal Doom's own colour).
+// %[dark]:[light] maps each colour's brightness onto the ramp (values 0..2).
+RSBX_T2  = "0:255=%[0.00,0.08,0.00]:[0.90,2.00,0.60]"
+RSBX_T3  = "0:255=%[0.00,0.02,0.12]:[0.70,1.15,2.00]"
+RSBX_T4  = "0:255=%[0.08,0.00,0.12]:[1.60,0.80,2.00]"
+RSBX_T5  = "0:255=%[0.00,0.06,0.10]:[1.00,1.90,2.00]"
+RSBX_T6  = "0:255=%[0.08,0.04,0.00]:[1.60,1.10,0.60]"
+RSBX_T7  = "0:255=%[0.12,0.04,0.00]:[2.00,1.70,0.50]"
+RSBX_T8  = "0:255=%[0.12,0.02,0.00]:[2.00,1.10,0.30]"
+RSBX_T9  = "0:255=%[0.05,0.05,0.06]:[1.45,1.45,1.52]"
+RSBX_T10 = "0:255=%[0.16,0.00,0.00]:[2.00,0.40,0.30]"
+RSBX_T11 = "0:255=%[0.02,0.00,0.06]:[0.85,0.45,1.70]"
+RSBX_T12 = "0:255=%[0.01,0.01,0.02]:[0.60,0.44,0.72]"
+RSBX_T13 = "0:255=%[0.18,0.16,0.12]:[2.00,1.95,1.75]"
