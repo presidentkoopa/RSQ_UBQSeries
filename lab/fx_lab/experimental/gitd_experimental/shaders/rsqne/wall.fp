@@ -155,7 +155,8 @@ void NE_Blast(inout Material m, float hot, float amount)
 // It reshapes Glow In The Dark's own glow band, which the engine hands to every wall: uGlowBottomColor /
 // uGlowTopColor (rgb the colour, a the height, hw_walls.cpp:224-226) and glowdist (x: under the ceiling, y: over the
 // floor, main.vp:73-79). So it follows every GITD colour, profile, drift and reaction with no work of its own.
-//   a hard neon line at the band's front edge (1.2 units, world space: the same in both eyes)
+//   a hard neon line where the wall meets the floor (and the ceiling), 1.4 units, world space (2026-12-15, owner: the
+//   line at the band's top edge broke into dashes wherever the floor changed height; at the seam it follows the room)
 //   light texels inside the band glow in the band's colour
 //   a slow scan line climbs the band
 // The line is the glow's own colour: whatever GITD (or its profile, drift or reaction) puts there.
@@ -172,7 +173,7 @@ void NE_Band(inout Material m, vec4 g, float d, float w, float plain, float hot,
 	c = mix(c, NE_PlainCol(plain), min(plain * 1.5, 1.0) * 0.6);
 	c = mix(c, NE_HotCol(hot), hot);
 	float aa = max(w, 0.02) * 1.5;
-	float line = 1.0 - smoothstep(0.6, 0.6 + aa, abs(d - g.a));
+	float line = 1.0 - smoothstep(1.4, 1.4 + aa, d);   // the seam with the floor (or ceiling): d is 0 there
 	float inside = clamp(1.0 - d / g.a, 0.0, 1.0);
 	float s = fract(timer * 0.16 + phase) * g.a;
 	float scan = (1.0 - smoothstep(0.4, 0.4 + aa + 0.8, abs(d - s))) * inside;
