@@ -97,6 +97,13 @@ nosave bool rsqtr_cig_show   = true;    // the cigarettes left in the pocket sta
 user float rsqtr_cig_mouth   = 1.0;     // Mouth Zone Size: scales the mouth zone's 0.08 m radius (0.5-1.5)
 user float rsqtr_cig_mouth_f = 0.12;    // Mouth Cigarette Forward: metres from your eyes to the cigarette in your mouth (11-03: in view)
 user float rsqtr_cig_mouth_d = 0.07;    // Mouth Cigarette Down: metres under your eyes
+// The smoke's 80s action movie moment (owner 2026-12-15, zscript/rsqtr/smoke80.zs): each part for the smoke's slow time
+user bool  rsqtr_cig_ammo    = true;    // Bottomless Magazine: no reloads and no ammo used
+user bool  rsqtr_cig_tough   = true;    // Hard to Kill: a quarter of the damage, and nothing pushes you
+user bool  rsqtr_cig_hits    = true;    // Big Hits: monsters take more, fly farther, gib more easily
+user bool  rsqtr_cig_lit     = true;    // Lit Through Slow Mo: it stays lit in your mouth for the slow time, then the flick and the exhale
+user bool  rsqtr_cig_sounds  = true;    // Smoke Sounds: one synth a smoke, never the last one's (epic at the light; pad or drop at 1.25 s)
+user bool  rsqtr_cig_mayhem  = true;    // Smoke Mayhem: RSQ Glow In The Dark's black plunge and deep red, asked by name
 
 // The torso (optional).
 user bool  rsqtr_vest       = true;    // wear a torso the holsters sit on. ON by default since 2026-11-16 (owner: "Torso on")

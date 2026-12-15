@@ -57,21 +57,32 @@ extend class RSQGD_Handler
 	// the landing (the Boss's glow and the markers still carry it) but nothing goes black. A player whose own mode is
 	// already a DarkDoom one (Lite, Classic, Black) keeps it: the landing never brightens his map. RSQ Miniboss's
 	// "Landing In The Dark" still switches it.
+	// THE SMOKE MAYHEM'S BLACK PLUNGE (owner 2026-12-15, mayhem.zs) is the same hold at DarkDoom Black (12) for its window;
+	// a landing inside it stays black, and the hold moves from Lite to Black if the mayhem starts inside a landing.
+	transient int ddzHeldAt;   // the mode this hold last wrote (0: none written yet this session)
 	void DropDark()
 	{
-		int dropMode = 10;   // DarkDoom Lite
+		bool may = MayhemOn() && cOn;
+		int dropMode = may ? 12 : 10;   // DarkDoom Black for the mayhem, DarkDoom Lite for a landing
 		let m = CVar.FindCVar("ddz_mode");
 		if (!m) return;
-		bool want = !multiplayer && darkUntil > Level.maptime;
+		bool want = !multiplayer && (darkUntil > Level.maptime || may);
 		if (want && !ddzModeHeld)
 		{
 			if (AnyDown()) { darkUntil = 0; return; }
 			ddzModeSaved = m.GetInt();
 			ddzModeHeld = true;
-			if (ddzModeSaved < dropMode || ddzModeSaved > 12) m.SetInt(dropMode);
+			ddzHeldAt = 0;
 			let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
 			if (ds) ds.SetInt(ddzModeSaved);
-			if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] drop darkness: DarkDoomZ mode %d kept, DarkDoom Lite (or his own DarkDoom mode)", ddzModeSaved);
+			if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] drop darkness: DarkDoomZ mode %d kept, %s (or his own darker DarkDoom mode)", ddzModeSaved, may ? "DarkDoom Black (smoke mayhem)" : "DarkDoom Lite");
+		}
+		if (want && ddzModeHeld && ddzHeldAt != dropMode)
+		{
+			// his own DarkDoom mode stays if it is as dark already (Lite 10, Classic 11, Black 12)
+			if (ddzModeSaved < dropMode || ddzModeSaved > 12) m.SetInt(dropMode);
+			else m.SetInt(ddzModeSaved);
+			ddzHeldAt = dropMode;
 		}
 		else if (!want && ddzModeHeld)
 		{
@@ -198,6 +209,7 @@ extend class RSQGD_Handler
 			if (s && s.GetInt("active") > 0) scale = s.GetInt("scale");
 			if (testSm > 0) scale = min(scale, testSm);
 			target = clamp((1000 - scale) / 1000.0 * 1.6, 0.0, 0.8);
+			if (MayhemOn()) target = 0;   // the smoke's slow time is red, not grey (mayhem.zs)
 		}
 		double was = smMix;
 		smMix = smMix < target ? min(target, smMix + 0.08) : max(target, smMix - 0.05);

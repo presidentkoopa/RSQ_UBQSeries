@@ -37,7 +37,10 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Press Use with the cigarette in the hand, anywhere else | It is flicked away and used up | Cigarettes: On (default) |
 | Press Use at a door, a switch or a holster while a cigarette is out | Nothing: Use is the cigarette's until the ritual ends | Cigarettes: On (default) |
 | Press the off hand's fire with the Zippo away from the cigarette's tip | The Zippo flicks open and lit, or shut | Cigarettes: On (default) |
-| Press the off hand's fire with the Zippo's flame at the tip of the cigarette in your mouth | It lights. You smoke for 2 seconds, then it flicks out of your mouth and you exhale. RSQ SlowMo is asked for 15 seconds of slow time at 25% speed | Cigarettes: On (default); Smoke Slows Time: On (default) and RSQ SlowMo for the slow time |
+| Press the off hand's fire with the Zippo's flame at the tip of the cigarette in your mouth | It lights and you smoke for 2 seconds. One synth plays each smoke, never the same as the last one: an epic synth as it lights, or a dramatic pad or a bass drop at 1.25 seconds. At 1.25 seconds, with RSQ Glow In The Dark, the world plunges to black and deep red. At 2 seconds the slow time begins: RSQ SlowMo is asked for 15 seconds of slow time at 25% speed, and for those 15 seconds you get the action movie moment below. The cigarette stays lit in your mouth until it ends, then it flicks out and you exhale | Cigarettes: On (default); Smoke Slows Time: On (default) and RSQ SlowMo for the slow time; Smoke Sounds, Smoke Mayhem, Lit Through Slow Mo: On (default) |
+| Shoot during the smoke's slow time | No reloads and no ammo used: the magazines of the guns in both hands stay full (an empty one gets a round) | Bottomless Magazine: On (default). Works without RSQ SlowMo too |
+| Get hit during the smoke's slow time | You take a quarter of the damage, and blasts and hits do not push you | Hard to Kill: On (default) |
+| Hit monsters during the smoke's slow time | They take 1.5 times the damage (1.15 times for bosses and minibosses), fly farther, and a kill by a hit of over a third of their starting health gibs them. A kill buzzes your main hand | Big Hits: On (default) |
 | Press Use while smoking | It flicks out now. The slow time starts the same way | Cigarettes: On (default) |
 | Squeeze the main grip at your mouth with an unlit cigarette in it | It comes back out into the main hand | Cigarettes: On (default); main grip: Secondary Button Mappings Off (engine) |
 | Leave a cigarette unlit in your mouth for 7 seconds | It drops and is used up. No slow time | Unlit Goes Away: On (default) |
@@ -101,7 +104,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Tactical Rig | On | Turns the whole tactical rig on or off. |
 | Holster Reach | 1 (0.5 to 2) | Scales how big every holster's reach is. |
 | Holster Rings | On | Shows a ring round a holster when your hand comes near it. |
-| Grenade Spot | On | A grenade on the front of your belt, beside the ammo pouch: grip it with the main hand for a hand grenade. |
+| Grenade Spot | On | A grenade pouch on your belt behind the main hip: grip it for a hand grenade. |
 | Ammo Pouch | On | Hand reloads take ammo from the pouch on your belt only; off lets you grab ammo anywhere. |
 | Show Stored Guns | On | Shows the guns stored in your holsters on your body. |
 | **Body** | | |
@@ -119,7 +122,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Test and Debug | (page) | Opens the rarer switches, holster profiles, positions, numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Tactical Rig setting on both pages back to its default, the profile in use too (Standing A). |
 
-<details><summary>RSQ Tactical Rig: Test And Debug (122 rows)</summary>
+<details><summary>RSQ Tactical Rig: Test And Debug (128 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -192,6 +195,12 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Unlit Time | 7 (3 to 20) | How long an unlit cigarette stays in your mouth before it drops. |
 | Slow Mo Speed | 25 (10 to 90) | How slow the smoke's slow motion is, as percent speed. |
 | Pack Size | 3 (1 to 20) | How many cigarettes the pocket holds. |
+| Bottomless Magazine | On | While the smoke's slow time runs, no reloads and no ammo used. |
+| Hard to Kill | On | While the smoke's slow time runs, you take a quarter of the damage and nothing pushes you. |
+| Big Hits | On | While the smoke's slow time runs, monsters you hit take more damage, fly farther and gib more easily. |
+| Lit Through Slow Mo | On | The cigarette stays lit in your mouth through the slow time, then you flick it and exhale. |
+| Smoke Sounds | On | A synth plays as you smoke, a different one from the last smoke. |
+| Smoke Mayhem | On | With Glow In The Dark loaded, the world goes black and deep red until the slow time ends. |
 | **Holster Profiles** | | |
 | Save Blue Standing A | (button) | Saves your holster positions as Standing A, shown blue. |
 | Save Orange Standing B | (button) | Saves your holster positions as Standing B, shown orange. |
@@ -285,6 +294,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | RSQ SlowMo | The cigarette's flick asks it for slow time, and tells it whether you keep full speed (Full Speed Smoking). While it holds you DOWN, the places under your head squeeze up above the floor (Holsters Ride Up). Getting up puts one cigarette back in the pocket |
 | RSQ Score | Score Per Cigarette (default 0, off) earns a cigarette per that many points. It can ask when each hand last drew from a holster |
 | RSQ Miniboss | Killing a miniboss gives one cigarette (Boss Kill Cigarette). A Bossfight ready to call takes the watch check and Use press, so the gun does not move |
+| RSQ Glow In The Dark | Smoke Mayhem: 1.25 seconds after the cigarette lights, the rig asks it by name (`RSQGD_Service` "event.mayhem") for the black plunge and the deep red until the smoke's slow time ends; it is told when that ends early ("event.mayhem.stop"). Your own Glow In The Dark look comes back after |
 | RSQ Gun Bonsai VR | Smoker: 2 more seconds of slow time a level, and nothing hurts you during it. Chain Smoker: one more cigarette in the pack a level. (Gun Toss and Boomerang Gun do nothing here: guns are never thrown) |
 | RSQ Gun Cards | Its watch check reader is asked before the rig's own |
 | RSQ Melee (doors) | A hand lifting one of its doors counts as busy. The keys in the off hand lift a locked door through it |
@@ -353,7 +363,8 @@ The full list, with every file and its source, is in **CREDITS.txt**.
   recolored in presidentkoopa's RS_VRBody) and the Quake Grunt torso (cut by Vittorio Romeo's original Quake VR mod,
   recolored in RS_VRBody).
 - **presidentkoopa:** the holster spheres (his RS_Holsters) and the holster, draw and foley sounds (his RS_CombatFX).
-- **Pixabay** ("freesound_community", Pixabay Content License): the Zippo and cigarette sounds.
+- **Pixabay** ("freesound_community", Pixabay Content License): the Zippo and cigarette sounds, and the smoke's "synth bass drop impact".
+- **Pixabay** ("Dragon_Studio", Pixabay Content License): the smoke's "epic synth sound" and "dramatic synth pad".
 - **QuestZDoom** (Emawind and Team Beef): the engine, and the off-hand weapon and hand-pose API the rig reads.
 
 ---

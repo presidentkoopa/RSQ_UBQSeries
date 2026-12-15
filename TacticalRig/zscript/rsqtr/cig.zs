@@ -17,7 +17,9 @@
 //      and also caught as the key going down (InputProcess, a tap shorter than a tic); nothing in the series eats it
 //      while the Zippo is in the hand (RSQ Whip's OffFree never counts the Zippo as an empty hand).
 //   3. Smoke for rsqtr_cig_smoke seconds (1 to 5). Use while smoking ends it early.
-//   4. It flicks out of the mouth and you exhale; RSQ_SlowMo starts (its "rsm_pulse" network event, asked by name).
+//   4. RSQ_SlowMo starts (its "rsm_pulse" network event, asked by name) and the 80s moment's window opens (smoke80.zs:
+//      bottomless magazine, hard to kill, big hits, Glow In The Dark's mayhem); with Lit Cigarette and Sting on it stays
+//      lit in the mouth to the window's end, then flicks out and you exhale; with it off it flicks out now.
 //
 // THE MOUTH CIGARETTE, ALWAYS IN THE SAME PLACE IN THE VIEW (owner 11-03: "it never is in the same place in the face,
 // I can't see it from the headset"). It is placed every tic from the eyes in the head's own frame: the pawn's place
@@ -190,6 +192,7 @@ class RSQTR_Cig : EventHandler
 		{
 			phase[i] = PH_NONE; zipOpen[i] = false; zipSeen[i] = false; swGone[i] = 0; mainWant[i] = ""; offDue[i] = false; exitTic[i] = 0;
 			mouthProp[i] = null; spitTic[i] = -100; restore[i] = false; cigScoreMark[i] = -1;
+			perkUntil[i] = 0; perkFlags[i] = 0; perkCig[i] = null; perkCigDone[i] = false; mayAsked[i] = false;
 			if (!playeringame[i] || !players[i].mo) continue;
 			let pmo = players[i].mo;
 			let p = players[i];
@@ -217,6 +220,13 @@ class RSQTR_Cig : EventHandler
 						Console.Printf("T_CIG smoker: player %d untouchable again on the new level for %d tics (until t%d), then back to %d", i, tok.godLeft, godUntil[i], godWas[i]);
 				}
 				tok.godLeft = 0;
+				// THE 80s MOMENT GOES ON (smoke80.zs): its powers given again by PerkTick, the lit cigarette back in the mouth
+				if (tok.perkLeft > 0 && pmo.health > 0)
+				{
+					perkUntil[i] = level.maptime + tok.perkLeft;
+					perkFlags[i] = tok.perkFlagsCarried;
+				}
+				tok.perkLeft = 0;
 			}
 			// still in a hand from the last level: the hands get their guns back on the first tic
 			restore[i] = (p.ReadyWeapon is "RSQTR_CigWeapon") || (p.PendingWeapon is "RSQTR_CigWeapon") || (p.OffhandWeapon is "RSQTR_ZippoWeapon");
@@ -235,6 +245,13 @@ class RSQTR_Cig : EventHandler
 	{
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
+			// the 80s moment goes on too (smoke80.zs): what is left of its window, on the pocket's token
+			if (perkUntil[i] > 0 && playeringame[i] && players[i].mo)
+			{
+				let ptok = RSQTR_CigPack(players[i].mo.FindInventory("RSQTR_CigPack"));
+				int pleft = perkUntil[i] - level.maptime;
+				if (ptok && pleft > 0 && players[i].mo.health > 0) { ptok.perkLeft = pleft; ptok.perkFlagsCarried = perkFlags[i]; }
+			}
 			if (godUntil[i] <= 0 || !playeringame[i] || !players[i].mo) continue;
 			let pmo = players[i].mo;
 			int left = godUntil[i] - level.maptime;
@@ -894,6 +911,7 @@ class RSQTR_Cig : EventHandler
 		{
 			if (phase[n] != PH_NONE || Packs(pmo) <= 0) return;
 			pmo.TakeInventory("RSQTR_CigPack", 1);
+			PerkCigOut(pmo, n, true);   // the last smoke's cigarette still in the mouth (its slow time on): flicked out now
 			// what the hands hold, or are about to (a gun still on its way back from the last cigarette counts)
 			let rig = RSQTR_Rig.Get();
 			Weapon pm = p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon && !p.PendingWeapon.bOffhandWeapon ? p.PendingWeapon : p.ReadyWeapon;
@@ -984,6 +1002,7 @@ class RSQTR_Cig : EventHandler
 			SetPhase(n, PH_SMOKE);
 			pmo.A_StartSound("rsqtr/ciglight", CHAN_AUTO, 0, 0.7);
 			pmo.A_StartSound("rsqtr/inhale", CHAN_AUTO, 0, 0.9);
+			SmokeLit(pmo, n);      // the synth sting (smoke80.zs)
 			if (n == consoleplayer) RSQTR_Buzzer.Start(pmo, 1, 0.5, 6);
 			if (RSQTR_Rig.Flag("rsqtr_messages", p, false)) Console.Printf("T_CIG lit t%d: smoking %d tics (%.1f s)", level.maptime, smokeTics[n], smokeTics[n] / double(TICRATE));
 		}
@@ -1031,6 +1050,9 @@ class RSQTR_Cig : EventHandler
 				godUntil[n] = 0;
 				if (msg) Console.Printf("T_CIG smoker: untouchable spell over t%d, bINVULNERABLE back to %d", level.maptime, pmo.bINVULNERABLE);
 			}
+
+			// the smoke's 80s moment: its powers, the lit cigarette in the mouth, its end (smoke80.zs)
+			PerkTick(pmo, n);
 
 			// a level change found them still in a hand: the guns back, once the rig is up
 			if (restore[n] && level.maptime > 1)
@@ -1090,6 +1112,7 @@ class RSQTR_Cig : EventHandler
 			{
 				if (age == ZIP_SHUT_TICS && zipOpen[n]) { zipOpen[n] = false; pmo.A_StartSound("rsqtr/zipclose", CHAN_AUTO, 0, 0.6); }
 				if (age > 0 && age % PUFF_TICS == 0) Puff(pmo, 3, 0.6);
+				SmokeTick(pmo, n, age);   // 1.25 s in: the pad and the mayhem (smoke80.zs)
 				if (age >= smokeTics[n]) Spit(pmo, n, true, null, "smoked");
 			}
 
@@ -1196,13 +1219,25 @@ class RSQTR_Cig : EventHandler
 	// SMOKED: it flicks out of the mouth, you exhale, the Zippo goes and the hands are as they were; RSQ_SlowMo starts on
 	// this tic (WorldTick, the console player), unless slowmo is false (Cigarettes turned off mid-smoke). A switch or a
 	// holster mid-smoke counts as smoked (EndBySwitch, owner 11-11).
+	// THE 80s MOMENT (smoke80.zs): with slow motion the window starts here; with Lit Cigarette and Sting on the cigarette
+	// stays in the mouth, lit, to the window's end (then the flick and the exhale), so nothing flicks out now.
 	private void Spit(PlayerPawn pmo, int n, bool slowmo, Weapon target = null, String why = "smoked")
 	{
-		Flick(pmo, n, true);
-		if (mouthProp[n]) mouthProp[n].Destroy();
-		mouthProp[n] = null;
-		Puff(pmo, 8, 2.0);
-		pmo.A_StartSound("rsqtr/exhale", CHAN_AUTO, 0, 0.9);
+		bool keep = slowmo && PerkStart(pmo, n);
+		if (keep && mouthProp[n])
+		{
+			perkCig[n] = mouthProp[n];
+			mouthProp[n] = null;
+		}
+		else
+		{
+			Flick(pmo, n, true);
+			if (mouthProp[n]) mouthProp[n].Destroy();
+			mouthProp[n] = null;
+			Puff(pmo, 8, 2.0);
+			pmo.A_StartSound("rsqtr/exhale", CHAN_AUTO, 0, 0.9);
+		}
+		if (!slowmo) { pmo.A_StopSound(SND_STING); pmo.A_StopSound(SND_PAD); pmo.A_StopSound(SND_DROP); }
 		HandsBack(pmo, n, target, why);
 		if (slowmo) spitTic[n] = level.maptime;
 		// SMOKER (Gun Bonsai VR; owner, 11-03: "extend given slowmo and also allow godmode during it"): for the flick's slow
@@ -1701,6 +1736,9 @@ class RSQTR_CigPack : Inventory
 	int held;                    // what was out when this was last written (RSQTR_Cig.PH_*), for a level change
 	String prevMain, prevOff;    // the guns the hands had before the cigarette came out
 	int godLeft;                 // Smoker: tics of the untouchable spell left when the last level ended (0 none)
+	int perkLeft;                // the 80s moment (smoke80.zs): tics of its window left when the last level ended (0 none)
+	int perkFlagsCarried;        // ...and its parts
+	int soundLast;               // the last smoke's sound (smoke80.zs SmokeLit: 1 epic synth, 2 pad, 3 drop)
 	bool godWasCarried;          // ...and what bINVULNERABLE was before the spell
 
 	Default

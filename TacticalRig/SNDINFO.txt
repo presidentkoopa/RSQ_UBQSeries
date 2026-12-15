@@ -17,3 +17,10 @@ rsqtr/zipclose  rtzpclos
 $alias rsqtr/ciglight rsqtr/ziplight
 rsqtr/inhale    rtinhale
 rsqtr/exhale    rtexhale
+// THE SMOKE'S 80s MOMENT (owner 2026-12-15, zscript/rsqtr/smoke80.zs): synths from Pixabay, chosen by the owner. The epic
+// synth as the cigarette lights; the bass drop and the dramatic pad 1.25 s later, as Glow In The Dark brings the lights
+// down. Dragon_Studio "epic synth sound" and "dramatic synth pad", freesound_community "synth bass drop impact"
+// (unedited), converted to OGG.
+rsqtr/smokeepic  rtsmepic
+rsqtr/smokedrop  rtsmdrop
+rsqtr/smokepad   rtsmpad

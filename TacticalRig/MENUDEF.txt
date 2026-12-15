@@ -245,6 +245,18 @@ OptionMenu "RSQTR_Test"
 	Slider "Slow Mo Speed", "rsqtr_cig_depth", 10, 90, 5, 0
 	// tip: How many cigarettes the pocket holds.
 	Slider "Pack Size", "rsqtr_cig_count", 1, 20, 1, 0
+	// tip: While the smoke's slow time runs, no reloads and no ammo used.
+	Option "Bottomless Magazine", "rsqtr_cig_ammo", "OnOff"
+	// tip: While the smoke's slow time runs, you take a quarter of the damage and nothing pushes you.
+	Option "Hard to Kill", "rsqtr_cig_tough", "OnOff"
+	// tip: While the smoke's slow time runs, monsters you hit take more damage, fly farther and gib more easily.
+	Option "Big Hits", "rsqtr_cig_hits", "OnOff"
+	// tip: The cigarette stays lit in your mouth through the slow time, then you flick it and exhale.
+	Option "Lit Through Slow Mo", "rsqtr_cig_lit", "OnOff"
+	// tip: A synth plays as you smoke, a different one from the last smoke.
+	Option "Smoke Sounds", "rsqtr_cig_sounds", "OnOff"
+	// tip: With Glow In The Dark loaded, the world goes black and deep red until the slow time ends.
+	Option "Smoke Mayhem", "rsqtr_cig_mayhem", "OnOff"
 	StaticText " "
 	StaticText "Holster Profiles", "gold"
 	// tip: Saves your holster positions as Standing A, shown blue.

@@ -153,6 +153,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 |---|---|
 | RSQ Miniboss | While a miniboss lives (`RSQMB_Service` "miniboss"), the map's glow turns its own colour (else blood red) and throbs like a heart, and the map loses 48 light (Boss Tint, Darken the Map). It also asks this mod: "event.tint" (the glow beats red while a fight waits; a steady grey in the fight room), "event.dark" (DarkDoom Lite for its landing: the map dims, never black; alone only), "event.wave" when it dies, "event.reroll" 2 seconds later (refused with Reroll Colours at Never) |
 | RSQ SlowMo | While time is slowed (`RSQSM_Service` "active", "scale") the glow drains toward cold grey (SlowMo Drain). While you are DOWN with its red map ("down.redmap") every room goes deep blood red and beats. Any player DOWN ("down.any") holds the three colour buttons. SlowMo asks "ddz.original" so its own darkness keeps your Darkness Mode |
+| RSQ Tactical Rig | Smoke Mayhem: 1.25 seconds after you light the cigarette it asks "event.mayhem" until the smoke's slow time ends (15 seconds of it by default). The map plunges to DarkDoom Black (alone only), every room goes deep red and throbs, a red wave rolls out from you every 3 seconds, a kill flares its room red and kicks the red brighter, and a big kill (a gib, or a monster of 300 health or more) flares its room white, at most one flash every 12 tics. It is no profile: your colors and Darkness Mode come back after, and on death, a level change or a load. Nothing happens with Glow In The Dark off |
 | RSQ Score | Each scored kill within 4 seconds of the last (`RS_ScoreService` "kill.serial") makes the glow 8% stronger, up to 10 kills (Combo Glow); it fades after 4 seconds. When a Score life is spent Score asks "event.lifeflash": 3 seconds of grey and white, then the map's own colours strongly to 5 seconds, then 1 second back |
 | RSQ Gun Bonsai VR | When a gun's XP bar fills (`RSQGB_Service` "name", "level", "xp.permille", each hand) a gold wave rolls across the map's glow from you (Level Up Wave), once a level |
 | Gun Bonsai | Without RSQ Gun Bonsai VR, its own "bonsai-level-up" event for a weapon makes the same wave |
@@ -162,14 +163,14 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | DarkDoomZ | Built in, with its own settings names (`ddz_*`), so mods that read or write them keep working. The separate darkdoomz.pk3 must not be loaded with this mod |
 | RSQ Gun Bonsai VR (menu) | The shared menu code looks for `RSQ_MeleeUpgradeService`; no row of this page is gated |
 | Every series mod | One "Radiant Silvergun Options" entry; this mod adds the RSQ Glow In The Dark page to it |
-| (its own service) | `RSQGD_Service` answers "version" (2), "enabled", "planes", "liquids", "liquid" (a sector, or how many), "darkdoomz" (always 1), "profile" (its row, or its name as a string), "ddz.original"; and takes "event.wave", "event.flare", "event.tint", "event.reroll", "event.dark", "event.lifeflash" |
+| (its own service) | `RSQGD_Service` answers "version" (2), "enabled", "planes", "liquids", "liquid" (a sector, or how many), "darkdoomz" (always 1), "profile" (its row, or its name as a string), "ddz.original", "mayhem"; and takes "event.wave", "event.flare", "event.tint", "event.reroll", "event.dark", "event.lifeflash", "event.mayhem", "event.mayhem.stop" |
 
 ## Limits
 
 - Glow is drawn on walls: a floor's or ceiling's own face never glows. Real lights are off by default (Lights Over Pools and Lights on Items at 0).
 - An exit you walk over (not a switch) has no wall to light, so it is not lit.
 - DarkDoomZ re-lights every room from its light at the map's start whenever a darkness setting moves (and while a boss darkens the map), so a room the map lit since (a switch, a script) goes back.
-- The drop darkness ("event.dark") happens only playing alone.
+- The drop darkness ("event.dark") and the smoke mayhem's black plunge happen only playing alone.
 - Reroll Colours: Timed counts from the start of each map.
 - The three colour buttons do nothing while a boss tint, a timed tint, a life flash or any player's DOWN is on.
 - Do not load the separate darkdoomz.pk3: the engine stops at start-up because both define the same settings.

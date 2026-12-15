@@ -340,7 +340,7 @@ class RSQGD_Handler : EventHandler
 	// (SlowMo's "down.any", synced play state); the miniboss tint and a timed tint are synced already.
 	bool SequenceBusySynced()
 	{
-		if (mbMix > 0.001 || tintUntil > Level.maptime || lfEnd + LF_SETTLE > Level.maptime) return true;
+		if (mbMix > 0.001 || tintUntil > Level.maptime || lfEnd + LF_SETTLE > Level.maptime || MayhemOn()) return true;
 		let s = FindSvc("RSQSM_Service");
 		return s && s.GetInt("down.any") == 1;
 	}
@@ -418,7 +418,7 @@ class RSQGD_Handler : EventHandler
 	// ---- one plane -------------------------------------------------------------------------------------
 	bool Touched(int i)
 	{
-		if (mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || combo > 0.001 || flareUntil[i] > Level.maptime) return true;
+		if (mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || mayMix > 0.001 || combo > 0.001 || flareUntil[i] > Level.maptime) return true;
 		// a timed tint (another mod's "event.tint": the Boss meter's heartbeat, a Big Boss due) and the life flash reach the
 		// planes with no glow of their own too, as the Boss tint does (GD3, 2026-11-16)
 		if (tintUntil > Level.maptime || lfEnd + LF_SETTLE > Level.maptime) return true;
@@ -544,6 +544,7 @@ class RSQGD_Handler : EventHandler
 			c = Mix(c, Scale(DOWN_RED, 0.55 + 0.6 * beat), dnMix);
 			hh += dnMix * (48 + 72 * beat);
 		}
+		if (mayMix > 0) MayhemPlane(c, hh, t);   // the cigarette's smoke mayhem (mayhem.zs)
 		if (lfEnd + LF_SETTLE > Level.maptime) LifeFlash(c, hh, ownC);
 		if (waveOn)
 		{
@@ -617,7 +618,7 @@ class RSQGD_Handler : EventHandler
 
 	bool Animating()
 	{
-		return (look && look.shape > 0) || mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
+		return (look && look.shape > 0) || mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || mayMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
 			|| lfEnd + LF_SETTLE > Level.maptime - 2;
 		// (Secret Rooms Shimmer no longer keeps the whole map animating, GD16: its rooms are written with the other
 		// specials, WorldTick)
@@ -714,6 +715,7 @@ class RSQGD_Handler : EventHandler
 		if (now % 4 == 1) { PollSlowMo(); PollScore(); }
 		Darken(mbLive > 0 && B("rsqgd_mb_darken", true) && B("rsqgd_mb", true));
 		DropDark();
+		MayhemTick();
 		double mbT = (mbLive > 0 && B("rsqgd_mb", true)) ? 0.85 : 0.0;
 		if (mbMix != mbT) { mbMix = mbMix < mbT ? min(mbT, mbMix + 0.03) : max(mbT, mbMix - 0.02); if (mbMix < 0.001) dirty = true; }
 		if (combo > 0 && now - comboTic > 35 * 4) { combo = max(0.0, combo - 0.01); if (combo == 0) dirty = true; }
@@ -880,6 +882,8 @@ class RSQGD_Handler : EventHandler
 
 	override void PlayerDied(PlayerEvent e)
 	{
+		// the smoker died: the smoke mayhem ends now (the darkness goes back with it, DropDark)
+		if (mayUntil > 0 && (!mayWho || (e.PlayerNumber >= 0 && e.PlayerNumber < MAXPLAYERS && players[e.PlayerNumber].mo == mayWho))) StopMayhem("the smoker died");
 		if (I("rsqgd_reroll", 1) == 2 && multiplayer) Reroll();   // single player: the reload re-rolls
 	}
 
@@ -894,6 +898,7 @@ class RSQGD_Handler : EventHandler
 
 	override void WorldThingDied(WorldEvent e)
 	{
+		if (ready && e.thing) MayhemKill(e.thing);   // the smoke mayhem's kill flashes (mayhem.zs)
 		if (!ready || !e.thing || !cSplash || !cOn) return;
 		let s = e.thing.CurSector;
 		if (!s || e.thing.pos.z - e.thing.floorz > 24) return;
@@ -905,9 +910,9 @@ class RSQGD_Handler : EventHandler
 	}
 
 	// ---- the level-up wave -----------------------------------------------------------------------------
-	void StartWave(Vector2 at, int col)
+	void StartWave(Vector2 at, int col, bool mayhem = false)
 	{
-		if (!B("rsqgd_enabled", true) || !B("rsqgd_wave", true)) return;
+		if (!B("rsqgd_enabled", true) || (!mayhem && !B("rsqgd_wave", true))) return;   // (the smoke mayhem's waves are its own: mayhem.zs)
 		int n = group.Size();
 		wdist.Clear();
 		waveMax = 0;

@@ -19,6 +19,7 @@ version "4.14"
 #include "zscript/rsqtr/ghost.zs"    // the holster tip's ghost hand (11-08)
 #include "zscript/rsqtr/hooks.zs"
 #include "zscript/rsqtr/cig.zs"
+#include "zscript/rsqtr/smoke80.zs"   // the smoke's 80s action movie moment (owner 2026-12-15)
 #include "zscript/rsqtr/keyring.zs"
 #include "zscript/rsqtr/vest.zs"
 #include "zscript/rsqtr/mirror.zs"
