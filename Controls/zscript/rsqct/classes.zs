@@ -335,6 +335,8 @@ class RSQCT_Classes : EventHandler
 		PairRestore();
 		ThrallRestore();
 		NeverOff();
+		EdgeOff(Player());
+		DgDebugOff();
 		BoxRestore();
 		ReachRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -601,7 +603,8 @@ class RSQCT_Classes : EventHandler
 			if (cur >= 0) Say(cur, "");
 			MirrorDown();
 			if (cur == R_DOWN) DownEnd(mo);
-			if (cur == R_BOSS) { SquadGone(); ThrallRestore(); NeverOff(); }
+			if (cur == R_BOSS) { SquadGone(); ThrallRestore(); NeverOff(); EdgeOff(mo); }
+			if (cur == R_REACH) DgDebugOff();
 			if (cur == R_FIT) { let rg = Svc("RSQTR_RigService"); if (rg) rg.GetInt("ghost.home", "", -2, 0, mo); }
 			if (cur == R_HOLD) BoxRestore();
 			if (cur == R_REACH) ReachRestore();
@@ -617,7 +620,7 @@ class RSQCT_Classes : EventHandler
 		if (Debug() && (mo.player.cmd.buttons & BT_JUMP) && !(mo.player.oldbuttons & BT_JUMP)) jumpAt = level.maptime;
 		if (Debug() && jumpAt > 0 && level.maptime - jumpAt == 4)
 			Log(String.Format("jump: %.1f over the floor, vel z %.1f, onground %d, jumpz %.1f, level allows %d, crouch factor %.2f (under 0.75 the engine's own jump is refused; RSQCT_LowJump makes it)", mo.pos.z - mo.floorz, mo.vel.z, mo.player.onground, mo.JumpZ, level.IsJumpingAllowed(), mo.player.crouchfactor));
-		if (cur == R_BOSS) { BigBarTick(); SquadTick(); }
+		if (cur == R_BOSS) { BigBarTick(); SquadTick(); EdgeTick(mo); }
 		if (cur >= 0) RoomTick(mo, tag);
 		prevReady = Cls(mo.player.ReadyWeapon);
 		prevOff = Cls(mo.player.OffhandWeapon);
@@ -667,7 +670,7 @@ class RSQCT_Classes : EventHandler
 		else if (cur == R_HANDS) HandsTick();
 		else if (cur == R_GUNS) GunsTick(mo);
 		else if (cur == R_BACK) { if (core[R_BACK]) BulletTick(mo); else BackTick(mo, R_BACK); }
-		else if (cur == R_REACH) ReachTick(mo);
+		else if (cur == R_REACH) { DgDebugOn(mo); ReachTick(mo); }
 		else if (cur == R_LIGHT) LightTick(mo);
 		else if (cur == R_FIRE)
 		{
@@ -1981,6 +1984,68 @@ class RSQCT_Classes : EventHandler
 		let lw = CVar.FindCVar("rsqct_lives_was");
 		if (lw) lw.SetInt(-1);
 	}
+	// THE ROOM'S FIGHT IS FOUGHT AT THE TOP OF YOUR DAMAGE AND YOUR CRIT (owner 2026-12-15 11:44: "can we set player damage
+	// to 1.2 or whatever the max is and crit to max for the test miniboss fight just to help speed things along"). While
+	// you are in THE BOSS: your hits deal x EDGE_DMG, what RSQ Boss's Your Damage a Colour gives at the top colour (x1.9
+	// at Red, power.zs), by an item of the Tutorial's own (RSQCT_BossEdge, renewed every tic, gone 3 tics after you
+	// leave); and RSQ Score's crit chance is held at Crit Boost's cap (rs_score_crit_boost_cap, 40%), by name
+	// ("crit.chance.set"), and put back to what it was as you leave.
+	const EDGE_DMG = 1.9;
+	bool edgeOn;
+	int edgeCritWas;
+	void EdgeTick(PlayerPawn mo)
+	{
+		if (!mo) return;
+		let e = RSQCT_BossEdge(mo.FindInventory("RSQCT_BossEdge"));
+		if (!e) { mo.GiveInventory("RSQCT_BossEdge", 1); e = RSQCT_BossEdge(mo.FindInventory("RSQCT_BossEdge")); }
+		if (e) { e.keep = level.maptime + 3; e.mult = EDGE_DMG; }
+		let sc = Svc("RS_ScoreService");
+		let cc = CVar.FindCVar("rs_score_crit_boost_cap");
+		int cap = cc ? int(clamp(cc.GetFloat(), 0.0, 1.0) * 1000 + 0.5) : 400;
+		if (!edgeOn)
+		{
+			edgeOn = true;
+			edgeCritWas = sc ? sc.GetInt("crit.chance", "", 0, 0, mo) : -1;
+			if (sc) sc.GetInt("crit.chance.set", "", cap, 0, mo);
+			Log(String.Format("the Boss: your damage x%.1f and crit %d%% in this room (crit was %d permille)", EDGE_DMG, cap / 10, edgeCritWas));
+			React(teacher[R_BOSS], String.Format("HERE: YOU DEAL +%d%% DAMAGE, %d%% CRIT", int((EDGE_DMG - 1) * 100 + 0.5), cap / 10), TCOL[R_BOSS], 4.0);
+		}
+		else if (sc && level.maptime % 35 == 0 && sc.GetInt("crit.chance", "", 0, 0, mo) < cap) sc.GetInt("crit.chance.set", "", cap, 0, mo);
+	}
+	void EdgeOff(PlayerPawn mo)
+	{
+		if (!edgeOn) return;
+		edgeOn = false;
+		let sc = Svc("RS_ScoreService");
+		if (mo && sc && edgeCritWas >= 0) sc.GetInt("crit.chance.set", "", edgeCritWas, 0, mo);
+	}
+	// REACH TELLS THE LOG WHY (owner 2026-12-15 11:44: "the key refuses a first time distance grab but comes on the second,
+	// is that right?" It is not meant to; the rig's first pull took it, and his log held no Distance Grab lines to say
+	// why his did not). With the Tutorial's own debug on, RSQ Distance Grab's debug and its refusal trace are on while
+	// you are in REACH, and put back as you leave.
+	bool dgHeld, dgDbgWas, dgTraceWas;
+	void DgDebugOn(PlayerPawn mo)
+	{
+		if (dgHeld || !Debug() || !mo || !mo.player) return;
+		let d = CVar.FindCVar("rsqdg_debug");
+		let t = CVar.FindCVar("rsqdg_trace");
+		if (!d) return;
+		dgHeld = true;
+		dgDbgWas = d.GetBool(); dgTraceWas = t && t.GetBool();
+		d.SetBool(true);
+		if (t) t.SetBool(true);
+	}
+	void DgDebugOff()
+	{
+		if (!dgHeld) return;
+		dgHeld = false;
+		let mo = Player();
+		if (!mo || !mo.player) return;
+		let d = CVar.FindCVar("rsqdg_debug");
+		let t = CVar.FindCVar("rsqdg_trace");
+		if (d) d.SetBool(dgDbgWas);
+		if (t) t.SetBool(dgTraceWas);
+	}
 	void BossStart()
 	{
 		ThrallNormal();
@@ -2291,5 +2356,23 @@ class RSQCT_Lock : Actor
 		let h = RSQCT_Classes(EventHandler.Find("RSQCT_Classes"));
 		if (h && h.active) h.LockHit(room, slot, inflictor, source, mod, self);
 		return 0;
+	}
+}
+
+
+// THE BOSS room's damage edge (RSQCT_Classes.EdgeTick): the damage its owner DEALS x mult while the room renews it.
+class RSQCT_BossEdge : Inventory
+{
+	int keep;
+	double mult;
+	Default { +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; Inventory.MaxAmount 1; }
+	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
+	{
+		if (!passive && damage > 0 && mult > 1 && level.maptime <= keep) newdamage = int(damage * mult + 0.5);
+	}
+	override void DoEffect()
+	{
+		Super.DoEffect();
+		if (level.maptime > keep) Destroy();
 	}
 }
