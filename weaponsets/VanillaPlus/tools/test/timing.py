@@ -1,6 +1,6 @@
 """fire one shot of each gun (and Doom's own) and measure the ticks from trigger to Ready: Doom-exact check"""
 import sys, re; sys.path.insert(0,'/home/claude/repos/RSQ_UBQSeries/weaponsets/rigws'); import rig
-VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.1.pk3'
+VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.8.pk3'
 pairs=[('Pistol','RSVP_Pistol'),('Shotgun','RSVP_Shotgun'),('SuperShotgun','RSVP_SuperShotgun'),('Chaingun','RSVP_Chaingun'),('RocketLauncher','RSVP_RocketLauncher'),('PlasmaRifle','RSVP_PlasmaRifle'),('BFG9000','RSVP_BFG9000'),('Fist','RSVP_Fist'),('Chainsaw','RSVP_Chainsaw')]
 def measure(pk3s, gun, tag):
     s='wait 60; god; notarget; give ammo; give %s; wait 2; use %s; wait 70; netevent vp_fire:1; +attack; wait 1; -attack; wait 130; quit' % (gun, gun)

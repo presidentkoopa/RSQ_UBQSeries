@@ -16,7 +16,10 @@ M={ # folder: (title, sprite prefix, colour)
 'Gore':('RSQ OPTIMIZATION','FATT','red'),'Melee':('RSQ MELEE','SARG','red'),'ShieldSaw':('RSQ SHIELDSAW','BSPI','brown'),'Wheel':('RSQ WHEEL','SPID','white'),'Whip':('RSQ WHIP','SKEL','brown'),'Grapple':('RSQ GRAPPLE','TROO','abyss'),
 # the other READMEs (key: title, sprite, colour)
 'MonsterRecolour':('RSQ MONSTER RECOLOUR','CYBR','red'),'GNRC_Reloaded':('GNRC RELOADED VR','CPOS','yellow'),'WoS_Reloaded':('WOS RELOADED','SPOS','purple'),
-'WADs':('WADS','SARG','green'),'Renders':('RENDERS','HEAD','red'),'TestRig':('TESTRIG','BSPI','cyan'),'front':('RSQ UBQ SERIES','TROO','yellow')}
+'WADs':('WADS','SARG','green'),
+# the FX Lab packs and Vanilla+ (2026-12-15)
+'FXLabGuns':('RSQ FX LAB GUNS','CPOS','fireblu'),'FXLabHits':('RSQ FX LAB HITS','HEAD','red'),'FXLabEnemies':('RSQ FX LAB ENEMIES','BOSS','abyss'),
+'FXLabBlastFX':('RSQ FX LAB BLASTFX','FATT','fireblu'),'GITDExperimental':('GLOW IN THE DARK EXPERIMENTAL','PAIN','cyan'),'VanillaPlus':('VANILLA PLUS','SPOS','green'),'Renders':('RENDERS','HEAD','red'),'TestRig':('TESTRIG','BSPI','cyan'),'front':('RSQ UBQ SERIES','TROO','yellow')}
 def walk(col,pre,hmax):
     names=[pre+x for x in ('A1','B1','C1','D1')]
     if not os.path.exists(RC+col+'/'+names[0]+'.png'): names=[pre+x for x in ('A1D1','B1E1','C1F1','B1E1')]

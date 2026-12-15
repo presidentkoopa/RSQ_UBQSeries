@@ -38,10 +38,12 @@ with nearly two dozen modular aspects of itself.
 <td align="center" width="14%"><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/mods/wos_reloaded_icon_set.png" alt="Weapon set"><br><b>WoS Reloaded</b></a></td>
 <td align="center" width="14%"><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/mods/bd22_reloaded_icon_sprite.png" alt="Weapon set"><br><b>BD22 VR Reloaded</b></a></td>
 <td align="center" width="14%"><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/mods/bwolf_reloaded_icon_sprite.png" alt="Weapon set"><br><b>Brutal Wolf VR Reloaded</b></a></td>
+<td align="center" width="14%"><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/mods/vanillaplus_icon.png" alt="Weapon set"><br><b>Vanilla+</b></a></td>
+<td align="center" width="14%"><a href="#fx-lab"><img src="design/readme_art/mods/fxlabguns_icon.png" alt=""><br><b>FX Lab</b></a></td>
 </tr>
 </table>
 
-<p align="center"><a href="#in-short"><b>In short</b></a> &middot; <a href="#keys"><b>Controls</b></a> &middot; <a href="#the-mods"><b>The mods</b></a> &middot; <a href="#load-order-and-install">Load order and install</a> &middot; <a href="#the-pk3s-list">The pk3s</a> &middot; <a href="#status">Status</a> &middot; <a href="#what-needs-what">What needs what</a> &middot; <a href="#its-all-connected">It's all connected</a> &middot; <a href="#radiant-silvergun-options">Options</a> &middot; <a href="#notes">Notes from PK</a> &middot; <a href="#credits">Credits</a></p>
+<p align="center"><a href="#in-short"><b>In short</b></a> &middot; <a href="#keys"><b>Controls</b></a> &middot; <a href="#the-mods"><b>The mods</b></a> &middot; <a href="#fx-lab"><b>FX Lab</b></a> &middot; <a href="#load-order-and-install">Load order and install</a> &middot; <a href="#the-pk3s-list">The pk3s</a> &middot; <a href="#status">Status</a> &middot; <a href="#what-needs-what">What needs what</a> &middot; <a href="#its-all-connected">It's all connected</a> &middot; <a href="#radiant-silvergun-options">Options</a> &middot; <a href="#notes">Notes from PK</a> &middot; <a href="#credits">Credits</a></p>
 
 **Brutal Doom VR Weapons 3.0 and Radiant Silvergun 2.0: Doom Arcade Edition.** Built for and tested on [QuestZDoom v17.3](https://github.com/emawind84/QuestZDoom/releases/download/qzd17.3/qzdoom-17-3-Windows-64bit.zip) on PCVR via VDXR and SteamVR.
 
@@ -196,9 +198,12 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 <tr><td><a href="VisualRewards/README.md"><img src="design/readme_art/cards/series/visualrewards.png" alt="Visual Rewards" width="330"></a></td><td><a href="GunCards/README.md"><img src="design/readme_art/cards/series/guncards.png" alt="Gun Cards" width="330"></a></td><td><a href="Wheel/README.md"><img src="design/readme_art/cards/series/wheel.png" alt="Wheel" width="330"></a></td></tr>
 <tr><td><a href="GlowInTheDark/README.md"><img src="design/readme_art/cards/series/glowinthedark.png" alt="Glow In The Dark" width="330"></a></td><td><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/cards/series/gunbonsaivr.png" alt="Gun Bonsai VR" width="330"></a></td><td><a href="Monsters/README.md"><img src="design/readme_art/cards/series/monsters.png" alt="Monsters" width="330"></a></td></tr>
 <tr><td><a href="Graveyard/README.md"><img src="design/readme_art/cards/series/graveyard.png" alt="Graveyard" width="330"></a></td><td><a href="Gore/README.md"><img src="design/readme_art/cards/series/optimization.png" alt="Optimization" width="330"></a></td><td><a href="PlayLog/README.md"><img src="design/readme_art/cards/series/playlog.png" alt="PlayLog" width="330"></a></td></tr>
+<tr><td colspan="3"><img src="design/readme_art/cards/series/h_fx_lab.png" alt="FX Lab: load last"></td></tr>
+<tr><td><a href="#fxlab-guns"><img src="design/readme_art/cards/series/fxlabguns.png" alt="FX Lab: Guns" width="330"></a></td><td><a href="#fxlab-hits"><img src="design/readme_art/cards/series/fxlabhits.png" alt="FX Lab: Hits" width="330"></a></td><td><a href="#fxlab-enemies"><img src="design/readme_art/cards/series/fxlabenemies.png" alt="FX Lab: Enemies" width="330"></a></td></tr>
+<tr><td><a href="#fxlab-blastfx"><img src="design/readme_art/cards/series/fxlabblastfx.png" alt="FX Lab: BlastFX" width="330"></a></td><td><a href="#gitd-experimental"><img src="design/readme_art/cards/series/gitdexperimental.png" alt="GITD Experimental" width="330"></a></td><td></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_weapon_packs.png" alt="Weapon packs: load one"></td></tr>
 <tr><td><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/cards/series/bd22vrreloaded.png" alt="BD22 VR Reloaded" width="330"></a></td><td><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/cards/series/wosreloaded.png" alt="WoS Reloaded 1.3" width="330"></a></td><td><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/cards/series/gnrcreloaded.png" alt="GNRC Reloaded 1.0" width="330"></a></td></tr>
-<tr><td><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/cards/series/brutalwolfvr.png" alt="Brutal Wolf VR" width="330"></a></td><td></td><td></td></tr>
+<tr><td><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/cards/series/vanillaplus.png" alt="Vanilla+ 0.8" width="330"></a></td><td><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/cards/series/brutalwolfvr.png" alt="Brutal Wolf VR" width="330"></a></td><td></td></tr>
 </table>
 <p align="center"><sub>Every pk3 in the series, grouped as in <a href="#the-pk3s-list">The pk3s</a>; each card opens its page. Only Gun Bonsai VR needs another mod (Gun Bonsai 0.10.6). Drawn by <code>design/readme_art/make_weaponset_art.py</code>.</sub></p>
 
@@ -459,6 +464,82 @@ Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimiza
 
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
+<a name="fx-lab"></a>
+### FX Lab
+
+Experimental looks for the series, made to be loaded last and taken out again: nothing in a shipped mod changes. Each
+pack's banner downloads it. Where there is an EXPERIMENTAL build, load that one or the plain one, never both.
+
+<p align="center"><img src="design/readme_art/mods/fxlabguns_divider.png" alt=""></p>
+
+<a name="fxlab-guns"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabguns_title.gif" alt="RSQ FX Lab: Guns"></a></p>
+
+[RSQ FX Lab: Guns - Main Page](lab/fx_lab/experimental/fxguns/README.md) &nbsp;&middot;&nbsp; banner: the EXPERIMENTAL build
+
+Pixel effects on BD22 VR Reloaded's own gun models, one meaning per color: the gun turns red as its magazine runs low, shows a red glitch when it is empty, pulses cyan on a head shot, has a white band sweep down it on a Gun Bonsai level up, and pulses pale ice when you gain a life. Legendaries keep their own colors and gold. Plain build: [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3), every effect off until you turn it on.
+
+<p align="center"><img src="design/readme_art/screens/fxlab_guns_experimental.png" alt="RSQ FX Lab: Guns, in the game" width="680"></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/mods/fxlabhits_divider.png" alt=""></p>
+
+<a name="fxlab-hits"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabhits_title.gif" alt="RSQ FX Lab: Hits"></a></p>
+
+[RSQ FX Lab: Hits - Main Page](lab/fx_lab/experimental/fxhits/README.md) &nbsp;&middot;&nbsp; banner: the EXPERIMENTAL build
+
+Pre-drawn pixel-art hits and deaths on short-lived sprites, run on the world's clock so they slow with SlowMo. A tiered monster dies in a burst of its own frame and color; Cyan leaves ice echoes when it hops, Abyss leaves violet ghosts when it blinks. Left: a Red-tier Hell Knight. Right: its death. Plain build: [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3).
+
+<p align="center"><img src="design/readme_art/screens/fxlab_hits.png" alt="RSQ FX Lab: Hits, in the game" width="900"></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/mods/fxlabenemies_divider.png" alt=""></p>
+
+<a name="fxlab-enemies"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/fxlabenemies_title.gif" alt="RSQ FX Lab: Enemies"></a></p>
+
+[RSQ FX Lab: Enemies - Main Page](lab/fx_lab/experimental/fxlab_enemies/README.md) &nbsp;&middot;&nbsp; banner: the EXPERIMENTAL build
+
+A shader for every monster tier, on RSQ Monsters and the twelve RSQ_BDXMTiers packs: each color gets its own look, a synthwave edge, a hit burst or ring, and a wipe when a monster goes up a tier. The picture: one Baron per tier, down, and each look, across. Plain build: [RSQ_FXLab_Enemies.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3).
+
+<p align="center"><img src="design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ FX Lab: Enemies, in the game" width="600"></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/mods/fxlabblastfx_divider.png" alt=""></p>
+
+<a name="fxlab-blastfx"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_BlastFX.pk3"><img src="design/readme_art/mods/fxlabblastfx_title.gif" alt="RSQ FX Lab: BlastFX"></a></p>
+
+[RSQ FX Lab: BlastFX - Main Page](lab/fx_lab/experimental/blastfx/pk3/README.md)
+
+Explosions, tier gore, chain deaths and the DOWN revive, Doom-flavored and made for Brutal Doom 22 and the BD22 weapons. Looks only: nothing changes damage, health or time. Turn on **Showcase** in its menu to see each one near you every 10 seconds. The picture: a blast, a tier death burst, a chain death and the revive, from the Showcase.
+
+<p align="center"><img src="design/readme_art/screens/fxlab_blastfx.jpg" alt="RSQ FX Lab: BlastFX, in the game" width="900"></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/mods/gitdexperimental_divider.png" alt=""></p>
+
+<a name="gitd-experimental"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_EXPERIMENTAL.pk3"><img src="design/readme_art/mods/gitdexperimental_title.gif" alt="RSQ Glow In The Dark Experimental"></a></p>
+
+[RSQ Glow In The Dark Experimental - Main Page](lab/fx_lab/experimental/gitd_experimental/README.md)
+
+Glow In The Dark with Neon merged in: a neon line where every wall meets the floor and ceiling, random room colors, and the darker map. It replaces RSQ_GlowInTheDark.pk3; load one or the other.
+
+<p align="center"><img src="design/readme_art/screens/gitd_experimental.jpg" alt="RSQ Glow In The Dark Experimental, in the game" width="700"></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/screens/model_looks_shaders.jpg" alt="RS Model Looks: the QuestZDoom 17.3 material shaders the FX Lab draws from, each on a gun, a lit sphere and a flat swatch" width="900"></p>
+<p align="center"><sub>The shader library the FX Lab draws from (<a href="lab/model_looks/">lab/model_looks</a>).</sub></p>
+
+<p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
+
 <a name="load-order-and-install"></a><img src="design/readme_art/heads/front/load-order-and-install.gif" alt="Load order and install">
 
 RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edition](https://www.moddb.com/games/doom-ii/addons/synthdoom-enchanted-mix).
@@ -588,6 +669,14 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_Graveyard.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3) | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
 | [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors (formerly RSQ_Gore.pk3: remove that one). On by default; load it after Brutal Doom 22 and XMVE. |
 | [RSQ_PlayLog.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3) | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
+| [RSQ_FXLab_Guns_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns_EXPERIMENTAL.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns, every effect on. Replaces RSQ_FXLab_Guns.pk3 (load one). |
+| [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: the same gun effects, every one off until you turn it on. |
+| [RSQ_FXLab_Hits_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits_EXPERIMENTAL.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. Replaces RSQ_FXLab_Hits.pk3 (load one). |
+| [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and deaths. |
+| [RSQ_FXLab_Enemies_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies_EXPERIMENTAL.pk3) | FX Lab: a shader per monster tier with a number per monster. Replaces RSQ_FXLab_Enemies.pk3 (load one). |
+| [RSQ_FXLab_Enemies.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3) | FX Lab: a shader per monster tier and a hit flash. |
+| [RSQ_FXLab_BlastFX.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_BlastFX.pk3) | FX Lab: blasts, tier gore, chain deaths and the DOWN revive; a Showcase switch plays them. |
+| [RSQ_GlowInTheDark_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_EXPERIMENTAL.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. Replaces RSQ_GlowInTheDark.pk3 (load one). |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
 Brutal Doom's and XMVE's monsters on the color ladder, loaded after RSQ Monsters (RSQ Monsters' README).
@@ -601,6 +690,7 @@ monsters and maps, and picks up the Series mods it knows when they are loaded. L
 |---|---|
 | [GNRC_Reloaded_1.0.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/GNRC_Reloaded_1.0.pk3) | **GNRC Reloaded VR 1.0:** Led's Generic Weapon Mod rebuilt for VR. Doom's ten weapons in your hands, reloaded by hand (magazines, a pump, a break-open double barrel), dual wield, 3D guns. Vanilla+. |
 | [WoS_Reloaded_1.3.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/WoS_Reloaded_1.3.pk3) | **Weapons of Saturn Reloaded 1.3:** Lippeth's Weapons of Saturn rebuilt for VR. Twelve guns you hold, reload by hand and fire from the muzzle you see; between vanilla Doom and Brutal Doom. |
+| [VanillaPlus_0.8.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/VanillaPlus_0.8.pk3) | **Vanilla+ 0.8:** RS VR Weapons' Vanilla and Vanilla+ sets rebuilt for QuestZDoom 17.3: Doom's guns in your hands, reloaded by hand. Stands alone on Doom II. [Its page](weaponsets/VanillaPlus/README.md). |
 | [RSQBW-test27.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQBW-test27.pk3) | **RSQ Brutal Wolf VR, test build:** a VR hand-reloading 3D weapon pack for Brutal Wolfenstein II v0.2 (load `ZMC-BWIIv0.2.pk3` first). Its source is the RS_BrutalWolf repo. |
 
 <a name="status"></a><img src="design/readme_art/heads/front/status.gif" alt="Status" height="44">

@@ -1,5 +1,5 @@
 import sys, re; sys.path.insert(0,'/home/claude/repos/RSQ_UBQSeries/weaponsets/rigws'); import rig
-VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.1.pk3'
+VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.8.pk3'
 P='/home/claude/repos/RSQ_UBQSeries/pk3/'
 mods=[m for m in sys.argv[1].split(',') if m and m != 'none']
 pk=[VP]+[P+'RSQ_%s.pk3'%m for m in mods]+['/home/claude/vp_tests/probe.pk3']

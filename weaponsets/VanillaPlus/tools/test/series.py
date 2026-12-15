@@ -1,6 +1,6 @@
 """Vanilla+ with RSQ series pk3s: compile + a short play (guns, dual, grenade). series.py <tag> <pk3 names comma or ALL>"""
 import sys, os, re; sys.path.insert(0,'/home/claude/repos/RSQ_UBQSeries/weaponsets/rigws'); import rig
-VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.1.pk3'
+VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.8.pk3'
 P='/home/claude/repos/RSQ_UBQSeries/pk3/'
 ALL=['DistanceGrab','FnF','GlowInTheDark','Grapple','Graveyard','Grenade','GunCards','LaserSight','Melee','Miniboss','Monsters','Optimization','PlayLog','Saber','Score','ShieldSaw','SlowMo','TacticalRig','VisualRewards','Wheel','Whip']
 tag, which = sys.argv[1], sys.argv[2]

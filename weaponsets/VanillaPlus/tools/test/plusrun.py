@@ -1,6 +1,6 @@
 """each Vanilla+ gun: fire, alt fire, reload; the target's health shows the hits. plusrun.py <tag> <gun,...>"""
 import sys, re, os; sys.path.insert(0,'/home/claude/repos/RSQ_UBQSeries/weaponsets/rigws'); import rig
-VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.1.pk3'
+VP='/home/claude/repos/RSQ_UBQSeries/weaponsets/VanillaPlus/out/VanillaPlus_0.8.pk3'
 tag, guns = sys.argv[1], sys.argv[2].split(',')
 s='wait 60; set rsr_reload 0; god; notarget; netevent vp_spawn:Cacodemon:128; wait 2; '
 for g in guns:

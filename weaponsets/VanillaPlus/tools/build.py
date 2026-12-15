@@ -34,7 +34,7 @@ RSW = os.environ.get('RSVP_RSW', '/home/claude/rs_vr_weapons')
 BD = os.environ.get('RSVP_BD', '/home/claude/repos/RSQ_BD_VR_Reloaded')
 RSB = os.environ.get('RSVP_RSB', '/home/claude/rs_ballistics')	# RS Ballistics checkout (its flipbook generator, flame and casing sounds)
 OUT = os.path.join(ROOT, 'out'); TREE = os.path.join(OUT, 'tree')
-NAME, VERSION = 'VanillaPlus', '0.1'
+NAME, VERSION = 'VanillaPlus', '0.8'   # owner 2026-12-15: "it's more like 0.8"
 REMA_UNITS = 0.34            # RS_VR_Weapons' follow-hand frame: its Scale = QZD's Scale x 0.34
 
 # ------------------------------------------------------------------------------------------------ the guns' meshes

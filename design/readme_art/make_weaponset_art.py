@@ -119,6 +119,11 @@ SERIES = [
                       ('graveyard', 'Graveyard', 'Gravestones where you died'),
                       ('gore', 'Optimization', "BD22's gore, far cheaper"),
                       ('playlog', 'PlayLog', 'A play recorder for tuning')]),
+    ('FX LAB: LOAD LAST', 'pink', [('fxlabguns', 'FX Lab: Guns', 'Ammo, empty and head shot colors'),
+                      ('fxlabhits', 'FX Lab: Hits', 'Pixel hits and tier deaths'),
+                      ('fxlabenemies', 'FX Lab: Enemies', 'A shader for every monster tier'),
+                      ('fxlabblastfx', 'FX Lab: BlastFX', 'Blasts, chain deaths, the revive'),
+                      ('gitdexperimental', 'GITD Experimental', 'Neon edges, random colors')]),
 ]
 
 def gun_icon(setdir, cls, spr, frm, w=96, h=60, flip=1):
@@ -130,6 +135,7 @@ WEAPONS = [  # (picture, name, line)
     (lambda: gun_icon('WoS_Reloaded', 'RSQWS_MachineRifle', 'RIFG', 'A'), 'BD22 VR Reloaded', "BD22's guns in VR; own repo"),
     (lambda: Image.open(os.path.join(HERE, 'mods', 'wos_reloaded_icon.png')).convert('RGBA'), 'WoS Reloaded 1.3', 'Weapons of Saturn for VR'),
     (lambda: Image.open(os.path.join(HERE, 'mods', 'gnrc_reloaded_icon.png')).convert('RGBA'), 'GNRC Reloaded 1.0', "Led's Generic Weapons, for VR"),
+    (lambda: Image.open(os.path.join(HERE, 'mods', 'vanillaplus_icon.png')).convert('RGBA'), 'Vanilla+ 0.8', 'Vanilla guns, rebuilt for VR'),
     (lambda: gun_icon('WoS_Reloaded', 'RSQWS_1911', 'PIST', 'E'), 'Brutal Wolf VR', 'Test build; needs Brutal Wolf II'),
 ]
 
@@ -168,7 +174,7 @@ def series_map():
             tile(im, MG + (i % COLS) * (TW + G), y + (i // COLS) * (TH + G), TW, TH, pic, n, l, col)
             # the front page draws the map as one linked picture per card (owner 2026-12-15: "should this be links?")
             one = Image.new('RGBA', (TW, TH), BG + (255,)); tile(one, 0, 0, TW, TH, pic, n, l, col)
-            one.convert('RGB').save(os.path.join(OUT, 'series', ''.join(c for c in n.lower().rstrip(' .0123456789') if c.isalnum()) + '.png'), optimize=True)
+            one.convert('RGB').save(os.path.join(OUT, 'series', ''.join(c for c in n.lower().replace('+', 'plus').rstrip(' .0123456789') if c.isalnum()) + '.png'), optimize=True)
         y += ((len(items) + COLS - 1) // COLS) * (TH + G)
     A.small(im, (MG, H - 24), '* needs Gun Bonsai 0.10.6. Every other pk3 plays alone and finds the others by name.', (170, 164, 156), cell=2)
     im.convert('RGB').save(os.path.join(OUT, 'series_map.png'), optimize=True)
@@ -181,7 +187,10 @@ PK3 = [('Controls', 'Controls', 'controls'), ('TacticalRig', 'TacticalRig', 'tac
        ('LaserSight', 'LaserSight', 'lasersight'), ('SlowMo', 'SlowMo', 'slowmo'), ('Score', 'Score', 'score'),
        ('Miniboss', 'Miniboss', 'miniboss'), ('VisualRewards', 'VisualRewards', 'visualrewards'), ('GunCards', 'GunCards', 'guncards'),
        ('Wheel', 'Wheel', 'wheel'), ('GlowInTheDark', 'GlowInTheDark', 'glowinthedark'), ('GunBonsaiVR', 'GunBonsaiOffhandVR', 'gunbonsaioffhandvr'),
-       ('Monsters', 'Monsters', 'monsters'), ('Graveyard', 'Graveyard', 'graveyard'), ('Optimization', 'Gore', 'gore'), ('PlayLog', 'PlayLog', 'playlog')]
+       ('Monsters', 'Monsters', 'monsters'), ('Graveyard', 'Graveyard', 'graveyard'), ('Optimization', 'Gore', 'gore'), ('PlayLog', 'PlayLog', 'playlog'),
+       ('FXLab_Guns_EXPERIMENTAL', 'lab/fx_lab/experimental/fxguns', 'fxlabguns'), ('FXLab_Hits_EXPERIMENTAL', 'lab/fx_lab/experimental/fxhits', 'fxlabhits'),
+       ('FXLab_Enemies_EXPERIMENTAL', 'lab/fx_lab/experimental/fxlab_enemies', 'fxlabenemies'), ('FXLab_BlastFX', 'lab/fx_lab/experimental/blastfx', 'fxlabblastfx'),
+       ('GlowInTheDark_EXPERIMENTAL', 'lab/fx_lab/experimental/gitd_experimental', 'gitdexperimental')]
 REV = os.environ.get('UBQS_REV', 'HEAD')
 SRC_SKIP = [':!*.md', ':!*/docs/*', ':!*.png', ':!*.gif', ':!*.jpg', ':!*/tools/*', ':!*/renders/*', ':!*.pk3', ':!*/rigtest*']
 
@@ -198,7 +207,7 @@ def status_board():
         f = 'pk3/RSQ_%s.pk3' % name; pt, pd = last(f); st, _ = last(folder, True)
         size = int(git('cat-file', '-s', '%s:%s' % (REV, f)) or 0)
         rows.append((key, 'RSQ_' + name, pd, size, st <= pt, 'up to date with its code' if st <= pt else 'code changed after this build'))
-    for setdir, ver, key in (('WoS_Reloaded', '1.3', 'wos_reloaded'), ('GNRC_Reloaded', '1.0', 'gnrc_reloaded')):
+    for setdir, ver, key in (('WoS_Reloaded', '1.3', 'wos_reloaded'), ('GNRC_Reloaded', '1.0', 'gnrc_reloaded'), ('VanillaPlus', '0.8', 'vanillaplus')):
         f = 'pk3/%s_%s.pk3' % (setdir, ver); pt, pd = last(f); st, _ = last('weaponsets/' + setdir, True)
         size = int(git('cat-file', '-s', '%s:%s' % (REV, f)) or 0)
         rows.append((key, '%s %s' % (setdir, ver), pd, size, st <= pt, 'up to date with its code' if st <= pt else 'code changed after this build'))

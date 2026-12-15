@@ -1,4 +1,4 @@
-# Vanilla+ 0.1
+# Vanilla+ 0.8
 
 RS VR Weapons' Vanilla and Vanilla+ sets, rebuilt for **QuestZDoom 17.3**. Stock engine, no engine changes, no ACS.
 
@@ -6,7 +6,7 @@ RS VR Weapons' Vanilla and Vanilla+ sets, rebuilt for **QuestZDoom 17.3**. Stock
 mods are optional; the ones it knows find it by name.
 
 ```
-doom2.wad  ->  your maps and monster mods  ->  VanillaPlus_0.1.pk3  ->  HUDs, effects, RSQ series pk3s
+doom2.wad  ->  your maps and monster mods  ->  VanillaPlus_0.8.pk3  ->  HUDs, effects, RSQ series pk3s
 ```
 
 - **Load only one weapon mod.** Not with Brutal Doom, WoS Reloaded or GNRC Reloaded.
