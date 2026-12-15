@@ -148,7 +148,7 @@ class RSQTR_Region
 	// like"; 0.11 before, and a config from 10-31 still at 0.08): 0.01 short of the hips' and shoulders' 0.14, so a gun held
 	// at the chest still does not sit in one. It now touches the ammo pouch and the grenade spot a little: a gun holster wins
 	// there (OVERLAP PRIORITY, WorldTick)
-	static const double DR[] = {  0.14,  0.14, 0,  0.08,  0.14,  0.14,  0.13,  0.13,  0.12,  0.10,  0.10,  0.08,  0.09,  0.11 };
+	static const double DR[] = {  0.14,  0.14, 0,  0.11,  0.14,  0.14,  0.13,  0.13,  0.12,  0.10,  0.10,  0.08,  0.09,  0.11 };
 	// RSQ FnF'S FLASHLIGHT BESIDE THE FLARE (owner 11-11 15:19: "lets move the flashlight adjacent to the flare, you pick
 	// where ... the problem is that i cant get to the cigarettes"). FnF's flashlight clip hung on the left chest (FnF's
 	// 0.10 forward, 0.17 toward the off hand, 0.22 under the eyes, grab radius 0.12): its centre 0.037 m from the cigarette
@@ -3380,6 +3380,14 @@ class RSQTR_Rig : EventHandler
 				nf.SetFloat(RSQTR_Region.DF[g]); nl.SetFloat(RSQTR_Region.DL[g]); nu.SetFloat(RSQTR_Region.DU[g]);
 			}
 			ver.SetInt(18);
+		}
+		// settings version 19 (2026-12-15 07:13, owner: "grenade grab zone too small"): the grenade spot's zone is the size
+		// of the ammo pouch's, its mirror (0.11 m, was 0.08: 2.6 times the room). A saved zone smaller than that grows to it.
+		if (ver && ver.GetInt() < 19)
+		{
+			let nr = RSQTR_CvKeep.Find("rsqtr_r3_rad");
+			if (nr && nr.GetFloat() < RSQTR_Region.DR[RSQTR_Region.GRENADES]) nr.SetFloat(RSQTR_Region.DR[RSQTR_Region.GRENADES]);
+			ver.SetInt(19);
 		}
 	}
 	// the grenade spot's setting at a shipped default: the hip pouch's of versions 14 and 15 (NADE_HIP_*) or today's (DF)

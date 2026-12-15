@@ -639,7 +639,7 @@ class RSQCT_Classes : EventHandler
 		}
 		else if (cur == R_DOOR) DoorLock();
 		else if (cur == R_WHEEL) WheelTick(mo);
-		else if (cur == R_FIT) { FitExtra(mo); FitTick(mo); }
+		else if (cur == R_FIT) { FitExtra(mo); FitTick(mo); FitMirror(mo); }
 		else if (cur == R_HOLD) LockTick(mo);
 		else if (cur == R_HANDS) HandsTick();
 		else if (cur == R_GUNS) GunsTick(mo);
@@ -1073,9 +1073,40 @@ class RSQCT_Classes : EventHandler
 		rig.GetInt("mirror.at", "", 0, 0, sp);
 		// HOLSTERS lights the main hand's shoulder, the test holster (owner 02:58)
 		String lit = "BOTH";
-		if (k == R_FIT) { let cs = CVar.FindCVar("vr_control_scheme"); lit = (cs && cs.GetInt() >= 10) ? "LSH" : "RSH"; }
+		if (k == R_FIT) lit = FitLit();
+		if (lit == "") return;
 		rig.GetInt("mirror.show", lit, -1, 0, mo);
 		mirrorOn = true;
+		fitLitWas = lit;
+	}
+	// HOLSTERS SHOWS THE STEP YOU ARE ON, AND STOPS WHEN IT IS DONE (owner 2026-12-15 07:13: "holster room mirror keeps
+	// doing holster gesture over and over even after i do it, keeps shoulder holster brightly lit entire time even after i
+	// pass checks"). Until then the ghost looped the holster or the off draw, and the shoulder stayed lit, until the
+	// room's door opened, the grenade and the recenter still to do. Now the next step not done decides both: the shoulder
+	// and the holster move, the shoulder and the off hand's draw, the belt and the grenade, the chest and the recenter;
+	// with all four done nothing is lit and the ghost is still.
+	int FitNext()
+	{
+		for (int b = 0; b < 4; b++) if (!(stepsDone[R_FIT] & (1 << b))) return b;
+		return -1;
+	}
+	String FitLit()
+	{
+		int b = FitNext();
+		if (b == 0 || b == 1) { let cs = CVar.FindCVar("vr_control_scheme"); return (cs && cs.GetInt() >= 10) ? "LSH" : "RSH"; }
+		return b == 2 ? "BELT" : b == 3 ? "CHEST" : "";
+	}
+	String fitLitWas;
+	void FitMirror(PlayerPawn mo)
+	{
+		if (!mirrorOn) return;
+		String lit = FitLit();
+		if (lit == fitLitWas) return;
+		fitLitWas = lit;
+		let rig = Svc("RSQTR_RigService");
+		if (!rig) return;
+		if (lit == "") MirrorDown();
+		else rig.GetInt("mirror.show", lit, -1, 0, mo);
 	}
 	void MirrorDown()
 	{
@@ -1134,7 +1165,16 @@ class RSQCT_Classes : EventHandler
 		ghostAt = level.maptime + 100;
 		let rig = Svc("RSQTR_RigService");
 		if (!rig) return;
-		String ev = rig.GetStringUI("ghost.demo", (cur == R_FIT && fitHolster) ? "offdraw" : DEMO[cur]);
+		String move = DEMO[cur];
+		if (cur == R_FIT)
+		{
+			static const String FITMOVE[] = { "holster", "offdraw", "nade", "recenter" };
+			int nb = -1;
+			for (int b = 0; b < 4 && nb < 0; b++) if (!(stepsDone[R_FIT] & (1 << b))) nb = b;
+			if (nb < 0) return;
+			move = FITMOVE[nb];
+		}
+		String ev = rig.GetStringUI("ghost.demo", move);
 		if (ev.Length() > 0) EventHandler.SendNetworkEvent(ev);
 	}
 
