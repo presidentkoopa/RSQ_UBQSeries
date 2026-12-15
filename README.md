@@ -200,7 +200,7 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 <tr><td><a href="Graveyard/README.md"><img src="design/readme_art/cards/series/graveyard.png" alt="Graveyard" width="330"></a></td><td><a href="Gore/README.md"><img src="design/readme_art/cards/series/optimization.png" alt="Optimization" width="330"></a></td><td><a href="PlayLog/README.md"><img src="design/readme_art/cards/series/playlog.png" alt="PlayLog" width="330"></a></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_fx_lab.png" alt="FX Lab: load last"></td></tr>
 <tr><td><a href="#fxlab-guns"><img src="design/readme_art/cards/series/fxlabguns.png" alt="FX Lab: Guns" width="330"></a></td><td><a href="#fxlab-hits"><img src="design/readme_art/cards/series/fxlabhits.png" alt="FX Lab: Hits" width="330"></a></td><td><a href="#fxlab-enemies"><img src="design/readme_art/cards/series/fxlabenemies.png" alt="FX Lab: Enemies" width="330"></a></td></tr>
-<tr><td><a href="#fxlab-blastfx"><img src="design/readme_art/cards/series/fxlabblastfx.png" alt="FX Lab: BlastFX" width="330"></a></td><td><a href="#gitd-experimental"><img src="design/readme_art/cards/series/gitdexperimental.png" alt="GITD Experimental" width="330"></a></td><td></td></tr>
+<tr><td><a href="#gitd-experimental"><img src="design/readme_art/cards/series/gitdexperimental.png" alt="GITD Experimental" width="330"></a></td><td></td><td></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_weapon_packs.png" alt="Weapon packs: load one"></td></tr>
 <tr><td><a href="https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded"><img src="design/readme_art/cards/series/bd22vrreloaded.png" alt="BD22 VR Reloaded" width="330"></a></td><td><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/cards/series/wosreloaded.png" alt="WoS Reloaded 1.3" width="330"></a></td><td><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/cards/series/gnrcreloaded.png" alt="GNRC Reloaded 1.0" width="330"></a></td></tr>
 <tr><td><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/cards/series/vanillaplus.png" alt="Vanilla+ 0.8" width="330"></a></td><td><a href="https://github.com/presidentkoopa/RS_BrutalWolf"><img src="design/readme_art/cards/series/brutalwolfvr.png" alt="Brutal Wolf VR" width="330"></a></td><td></td></tr>
@@ -509,19 +509,6 @@ A shader for every monster tier, on RSQ Monsters and the twelve RSQ_BDXMTiers pa
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
-<p align="center"><img src="design/readme_art/mods/fxlabblastfx_divider.png" alt=""></p>
-
-<a name="fxlab-blastfx"></a>
-<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_BlastFX.pk3"><img src="design/readme_art/mods/fxlabblastfx_title.gif" alt="RSQ FX Lab: BlastFX"></a></p>
-
-[RSQ FX Lab: BlastFX - Main Page](lab/fx_lab/experimental/blastfx/pk3/README.md)
-
-Explosions, tier gore, chain deaths and the DOWN revive, Doom-flavored and made for Brutal Doom 22 and the BD22 weapons. Looks only: nothing changes damage, health or time. Turn on **Showcase** in its menu to see each one near you every 10 seconds. The picture: a blast, a tier death burst, a chain death and the revive, from the Showcase.
-
-<p align="center"><img src="design/readme_art/screens/fxlab_blastfx.jpg" alt="RSQ FX Lab: BlastFX, in the game" width="900"></p>
-
-<p align="right"><a href="#contents">contents &uarr;</a></p>
-
 <p align="center"><img src="design/readme_art/mods/gitdexperimental_divider.png" alt=""></p>
 
 <a name="gitd-experimental"></a>
@@ -671,7 +658,6 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns. |
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
 | [RSQ_FXLab_Enemies.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Enemies.pk3) | FX Lab: a shader per monster tier with a number per monster. |
-| [RSQ_FXLab_BlastFX.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_BlastFX.pk3) | FX Lab: blasts, tier gore, chain deaths and the DOWN revive; a Showcase switch plays them. |
 | [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for

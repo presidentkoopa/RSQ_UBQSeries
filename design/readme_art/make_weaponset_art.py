@@ -122,7 +122,6 @@ SERIES = [
     ('FX LAB: LOAD LAST', 'pink', [('fxlabguns', 'FX Lab: Guns', 'Ammo, empty and head shot colors'),
                       ('fxlabhits', 'FX Lab: Hits', 'Pixel hits and tier deaths'),
                       ('fxlabenemies', 'FX Lab: Enemies', 'A shader for every monster tier'),
-                      ('fxlabblastfx', 'FX Lab: BlastFX', 'Blasts, chain deaths, the revive'),
                       ('gitdexperimental', 'GITD Experimental', 'Neon edges, random colors')]),
 ]
 
@@ -188,8 +187,8 @@ PK3 = [('Controls', 'Controls', 'controls'), ('TacticalRig', 'TacticalRig', 'tac
        ('Miniboss', 'Miniboss', 'miniboss'), ('VisualRewards', 'VisualRewards', 'visualrewards'), ('GunCards', 'GunCards', 'guncards'),
        ('Wheel', 'Wheel', 'wheel'), ('GlowInTheDark', 'GlowInTheDark', 'glowinthedark'), ('GunBonsaiVR', 'GunBonsaiOffhandVR', 'gunbonsaioffhandvr'),
        ('Monsters', 'Monsters', 'monsters'), ('Graveyard', 'Graveyard', 'graveyard'), ('Optimization', 'Gore', 'gore'), ('PlayLog', 'PlayLog', 'playlog'),
-       ('FXLab_Guns_EXPERIMENTAL', 'lab/fx_lab/experimental/fxguns', 'fxlabguns'), ('FXLab_Hits_EXPERIMENTAL', 'lab/fx_lab/experimental/fxhits', 'fxlabhits'),
-       ('FXLab_Enemies_EXPERIMENTAL', 'lab/fx_lab/experimental/fxlab_enemies', 'fxlabenemies'), ('FXLab_BlastFX', 'lab/fx_lab/experimental/blastfx', 'fxlabblastfx'),
+       ('FXLab_Guns', 'lab/fx_lab/experimental/fxguns', 'fxlabguns'), ('FXLab_Hits', 'lab/fx_lab/experimental/fxhits', 'fxlabhits'),
+       ('FXLab_Enemies', 'lab/fx_lab/experimental/fxlab_enemies', 'fxlabenemies'),
        ('GlowInTheDark_EXPERIMENTAL', 'lab/fx_lab/experimental/gitd_experimental', 'gitdexperimental')]
 REV = os.environ.get('UBQS_REV', 'HEAD')
 SRC_SKIP = [':!*.md', ':!*/docs/*', ':!*.png', ':!*.gif', ':!*.jpg', ':!*/tools/*', ':!*/renders/*', ':!*.pk3', ':!*/rigtest*']
