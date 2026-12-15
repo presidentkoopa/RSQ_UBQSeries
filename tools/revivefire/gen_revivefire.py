@@ -15,7 +15,9 @@ What it writes (all fullbright in the game, transparent background, PNG grAb off
                     6 tall (the finale's column)
   RVF7        A-H   the ember ring, a flat sprite: the same fire run round a circle, licking outward, centered
   RVF8        A-C   scorch marks, flat, centered (shared by both sets)
-  RVB1..RVB7        the same tongues and ring in the blue "soul fire" palette
+  RVF9        A-L   chunks: square embers of big pixels (2 x 2 each), 3 shapes x 4 heats (white-hot, yellow, orange,
+                    deep red), centered
+  RVB1..RVB7, RVB9  the same tongues, ring and chunks in the blue "soul fire" palette
 """
 import os, sys, math, random, struct
 import numpy as np
@@ -152,6 +154,26 @@ def scorch(seed, size=40):
     return rgba
 
 
+def chunks():
+    """3 shapes x 4 heats, 8 x 8 px of 2 x 2 cells: frame = shape * 4 + heat. A cell cools from the middle outward."""
+    out = []
+    heats = [(36, 30), (30, 22), (20, 12), (10, 4)]            # (core, rim) palette indices for each heat
+    for sh in range(3):
+        rng = random.Random(900 + sh)
+        on = [[rng.random() < (0.95 if (1 <= cx <= 2 and 1 <= cy <= 2) else 0.45) for cx in range(4)] for cy in range(4)]
+        rim = [[rng.random() < 0.5 for _ in range(4)] for _ in range(4)]
+        for core, edge in heats:
+            img = np.zeros((8, 8), int)
+            for cy in range(4):
+                for cx in range(4):
+                    if not on[cy][cx]: continue
+                    inner = 1 <= cx <= 2 and 1 <= cy <= 2
+                    v = core if inner else (edge if rim[cy][cx] else (core + edge) // 2)
+                    img[cy * 2:cy * 2 + 2, cx * 2:cx * 2 + 2] = v
+            out.append(img)
+    return out
+
+
 def to_rgba(heat, pal):
     h = np.clip(heat, 0, 36)
     rgba = np.zeros(h.shape + (4,), np.uint8)
@@ -196,6 +218,10 @@ def main():
         save(to_rgba(fr, P), 'RVF7%s0' % LETTERS[i], 64, 64)
         save(to_rgba(fr, BLUE), 'RVB7%s0' % LETTERS[i], 64, 64)
     print('ember ring 128x128, %d frames' % len(rings))
+    for i, fr in enumerate(chunks()):
+        save(to_rgba(fr, P), 'RVF9%s0' % LETTERS[i], 4, 4)
+        save(to_rgba(fr, BLUE), 'RVB9%s0' % LETTERS[i], 4, 4)
+    print('chunks: 12')
     for i in range(3):
         save(scorch(30 + i), 'RVF8%s0' % LETTERS[i], 20, 20)
     print('scorch marks: 3')

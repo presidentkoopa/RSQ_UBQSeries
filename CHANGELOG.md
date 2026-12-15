@@ -46,6 +46,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   as boosted legendary Champions. New: Boss Thrall Health (Double or Normal), a safe zone around the kiosk, and the
   kiosk leaves after one purchase.
 - Gun Bonsai VR: no crash when a weapon is taken out of your hand.
+- RSQ Score: the Revival Fire is bigger and chunkier: more and larger flames, five shapes (spiral, star, vortex,
+  crossfire, pulse), square embers thrown up from your feet, and a finale of two rings of tall flames.
 - RSQ Glow In The Dark: the cigarette's black plunge and deep red are back, and a Boss landing dims the map without
   going black.
 
