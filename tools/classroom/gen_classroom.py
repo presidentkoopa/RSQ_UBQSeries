@@ -186,7 +186,7 @@ SIGNS = []   # (n, name, colour, [lines])
 # script can see happen (classes.zs Step). Buttons are RSQ Controls' own.
 BOARD = {
     0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS. A WORKS ON BOTH TOO",
-        ["PUNCH THE RED BUTTON, OR TURN YOUR FIST OUT AGAINST IT", "PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
+        ["PUT YOUR FIST ON THE RED BUTTON", "PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
     1: ("THE WHEEL", "FIREBLU", "HOLD RIGHT GRIP, CLICK THE RIGHT STICK: THE WHEEL OPENS",
         ["MAIN HAND: POINT IT AT A GUN CARD, PULL ITS TRIGGER", "OPEN IT AGAIN. OFF HAND: POINT AT A GUN CARD, PULL ITS TRIGGER",
          "OPEN IT. HOLD RIGHT GRIP, PULL THE OFF TRIGGER ON A CARD: IT GOES TO THE OFF HAND AND THE WHEEL STAYS OPEN",
@@ -245,7 +245,7 @@ BOARD = {
     16: ("HEADLOCK", "GRAY", "YOUR OFF HAND CAN TAKE HOLD OF A MONSTER",
          ["OFF HAND ON THE MONSTER, SQUEEZE AND HOLD THE OFF GRIP", "HOLDING IT, PUNCH IT 3 TIMES: THE THIRD SENDS IT FLYING",
           "TAKE IT AGAIN, SWING YOUR OFF ARM, LET GO OF THE GRIP: THROWN", "HUMAN SHIELD: TAKE IT AND KEEP HOLDING FOR 4 SECONDS",
-          "WALL SPLAT: PUNCH THE ONE BY THE WALL INTO THE WALL", "GUARD: THE BOXING GLOVES ARE ON. BOTH FISTS UP AT YOUR FACE"]),
+          "WALL SPLAT: PUNCH THE ONE BY THE WALL INTO THE WALL", "GUARD: BOTH FISTS UP AT YOUR FACE"]),
     # (owner 2026-12-15 11:44: "can we note that smoking slow mo is different than regular slow mo, more advantageous, and
     # don't we get unlimited mags or something else?": the window's own parts, Tactical Rig smoke80.zs: no reloads, damage
     # taken x0.25, your hits x1.5, 15 s)
@@ -279,10 +279,13 @@ def build():
     # ---- 0 THE DOOR (Common): fists only; a door with no switch: a hand lifts it (RSQ Melee), Use opens it
     k = 0; y0 = y
     y = room(k, y0, 384, "COMMON", "BROWN", WALL, door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
-    # a button by the door (owner's table 12:12: palm on a switch, punch a switch): Light_ChangeToValue on this room, which
-    # the script hears as the line's use (special 112, value 254) and turns the button green (line id 950)
-    switch(20, y0 + 384, "OSWTCHB1", 0, WALL, 112, (100, 254, 0), wscale=0.5, lid=950, lo=16)
-    lockspot(k, 52, y0 + 384, 16)   # any blow on the button presses it too (a saber, a shot)
+    # THE BUTTON, NORMAL SIZE (owner 2026-12-15 16:38: "can't make a normal size button out of a giant body size button",
+    # "can't make it not trigger itself"). It was 64 x 64 (2 m square) in an 80 x 80 hazard frame, a switch line any use
+    # from 64 units out could work, with a target in front of it that heard blows. Now: 10 x 10 (30 cm) at chest height
+    # (37 to 47 over the floor) in a 14 x 14 frame, NO special on its line and no target: the script presses it when a
+    # hand is on it, or on Use / A beside it (classes.zs ButtonTick). Its faces keep line id 950 (the script finds it by them).
+    R(45, y0 + 384, 59, y0 + 386, floor=35, ceil=49, light=255, wall="0WRNGA01", side=WALL)
+    R(47, y0 + 384, 57, y0 + 386, floor=37, ceil=47, light=255, wall="OSWTCHB1", side=WALL, wscale=3.2, lid=950)
     T(0, y0 + 96, ttype=1, angle=90); T(-120, y0 + 300, tid=1)
     # ---- 2 HOLSTERS (Brown), before THE WHEEL (owner 2026-12-15 02:58: holstering before the Wheel assigns a holster): Tactical Rig. The figure on the pad; holster with the main hand, draw with the off hand
     k = 2; y0 = y

@@ -189,10 +189,15 @@ class RSQML_Guard : StaticEventHandler
 	static bool GuardHands(PlayerPawn pmo)
 	{
 		let p = pmo.player;
-		if (!p || !RSQML_HandLook.Gloved()) return false;
-		if (!p.ReadyWeapon || !RSQML.IsGloveName(p.ReadyWeapon.GetClassName())) return false;
-		if (p.OffhandWeapon && !RSQML.IsGloveName(p.OffhandWeapon.GetClassName())) return false;
-		return true;
+		// (2026-12-15 16:40, owner: the boxing gloves are out of the game. The Guard is bare fists' now: Melee's hands or
+		// another fist in the main hand, and in the off hand nothing, a fist or BD22 VR's free hand)
+		if (!p || !p.ReadyWeapon) return false;
+		String mn = p.ReadyWeapon.GetClassName();
+		if (!RSQML.IsGloveName(mn) && !(p.ReadyWeapon is "Fist") && !RSQML_Gloves.IsBDFistClass(p.ReadyWeapon.GetClass())) return false;
+		let o = p.OffhandWeapon;
+		if (!o) return true;
+		String on = o.GetClassName();
+		return RSQML.IsGloveName(on) || o is "Fist" || on ~== "RSQ_Hands" || RSQML_Gloves.IsBDFistClass(o.GetClass());
 	}
 
 	// THE GUARD FLASH (the owner's pick, 2026-11-02): where the blow is stopped -- between it and your face, 12 map

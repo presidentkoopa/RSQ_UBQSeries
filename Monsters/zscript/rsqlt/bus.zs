@@ -223,6 +223,12 @@ extend class RSQLT_Handler
 	// monster is on its death frames at once, and those are drawn stock.
 	bool BusFlash(Actor mo, int kind, WorldEvent e)
 	{
+		// THE SHADER DRAWS NO HIT FLASH AND NO WIPE (owner 2026-12-15 15:18 and 16:43, screenshots: an upright strip of the
+		// flash's cyan and white on a teacher up close, still there after the side-view guard). The flash and the wipe are
+		// the codes a misread strip of pixels can land on, so they are never sent and the shader no longer draws them
+		// (common.glsl); a hit flashes the old way, by stencil, on every frame.
+		bool noShaderFlash = true;
+		if (noShaderFlash) return false;
 		if (kind == 2 || !rsqlt_x_flash || !BusOn() || !CustomShaders()) return false;
 		let b = BusFind(mo);
 		if (!b || !b.owned || b.tier == 0) return false;
@@ -356,7 +362,7 @@ extend class RSQLT_Handler
 		// drop the gone
 		for (int i = bus.Size() - 1; i >= 0; i--) if (!bus[i].mo) bus.Delete(i);
 		if ((t & 7) == 0) BusSelect();
-		bool wipes = rsqlt_x_wipe && Roster() != null;
+		bool wipes = false;   // no shader wipe (above); was rsqlt_x_wipe && Roster() != null
 		for (int i = 0; i < bus.Size(); i++)
 		{
 			let b = bus[i];

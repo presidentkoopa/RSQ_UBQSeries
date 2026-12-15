@@ -207,7 +207,7 @@ class RSQCT_Classes : EventHandler
 	int forceFree, altTic, airFor;
 	int shieldAsks, shieldAskAt;
 	// HEADLOCK
-	Actor dummy; Vector3 dummyHome; int dummyRest, heldFor;
+	Actor dummy; Vector3 dummyHome; int dummyRest, heldFor, dummyBackAt;
 	bool boxHeld, boxWas;
 	void BoxRestore() { if (!boxHeld) return; let bx = CVar.FindCVar("rsqml_boxing"); if (bx) bx.SetBool(boxWas); boxHeld = false; }
 	// REACH: RSQ Melee's Boxing Gloves and Slappers Only are held off while you are in the room, and put back as you leave
@@ -707,7 +707,7 @@ class RSQCT_Classes : EventHandler
 			}
 			if ((stepsDone[R_TWO] & 7) == 7) OpenRoom(R_TWO);
 		}
-		else if (cur == R_DOOR) DoorLock();
+		else if (cur == R_DOOR) { DoorLock(); ButtonTick(mo); }
 		else if (cur == R_WHEEL) WheelTick(mo);
 		else if (cur == R_FIT) { FitExtra(mo); FitTick(mo); FitMirror(mo); }
 		else if (cur == R_HOLD) LockTick(mo);
@@ -891,10 +891,11 @@ class RSQCT_Classes : EventHandler
 			FistsOnly(mo, true); lockHeld = false; lockPunch = 0; freeUntil = 0; heldFor = 0;
 			// THE BOXING GLOVES GO ON HERE (owner 15:53): RSQ Melee's Boxing Gloves row, turned on, puts them on both hands at
 			// once (slappers.zs); put back as you leave. The Guard is theirs (guard.zs)
-			let bx = CVar.FindCVar("rsqml_boxing");
-			if (bx) { if (!boxHeld) { boxWas = bx.GetBool(); boxHeld = true; } bx.SetBool(true); }
-			else Step(R_HOLD, 5);
-			if (!dummy)
+			// (the boxing gloves went on here until 2026-12-15 16:40; owner: "GET THEM OUT". The room no longer touches RSQ
+			// Melee's Boxing Gloves setting; the Guard is bare fists')
+			BoxRestore();
+			if (!There("RSQML_Guard")) Step(R_HOLD, 5);
+			if (!dummy || dummy.bDestroyed || dummy.health <= 0)
 			{
 				// the one by the wall, for the Wall Splat: it can be knocked about (a teacher cannot)
 				let sp = Spot(100 * R_HOLD + 3);
@@ -1490,6 +1491,68 @@ class RSQCT_Classes : EventHandler
 		}
 		return false;
 	}
+	// A HAND ON THE BUTTON PRESSES IT, AND NOTHING ELSE DOES (owner 2026-12-15 16:38: "can't make it not trigger
+	// itself"). The button's line has no special and there is no target in front of it now, so no use from a distance
+	// and no blow can press it. Each tic the two hands are read where they are: one inside the button's own face
+	// (BTN_PAD units round it), from BTN_NEAR in front of the wall to BTN_DEEP behind it, is the press: a punch, a palm,
+	// a knuckle laid on it. Without tracked hands, or with Use / A pressed within BTN_USE units of it: the press too.
+	const BTN_PAD = 6.0;
+	const BTN_NEAR = 14.0;   // from the back of its 2-deep recess: 12 in front of the wall
+	const BTN_DEEP = 12.0;
+	const BTN_USE = 56.0;
+	Vector3 btnAt;
+	double btnHalf;
+	bool btnFound;
+	void ButtonFind()
+	{
+		btnFound = true;
+		btnHalf = -1;
+		let it = level.CreateLineIdIterator(950);
+		int i, n = 0;
+		Vector2 sum = (0, 0);
+		double z0 = 0, z1 = 0;
+		while ((i = it.Next()) >= 0)
+		{
+			Line l = level.lines[i];
+			sum += l.v1.p + l.v2.p; n += 2;
+			Sector sec = l.frontsector;
+			if (sec) { z0 = sec.floorplane.ZatPoint(sec.centerspot); z1 = sec.ceilingplane.ZatPoint(sec.centerspot); }
+		}
+		if (n == 0 || z1 <= z0) { Log("the door's button: not found in the map"); return; }
+		sum /= n;
+		// the wall's face is the southmost of its lines (the room is south of it)
+		double wy = sum.y;
+		it = level.CreateLineIdIterator(950);
+		while ((i = it.Next()) >= 0) { Line l = level.lines[i]; wy = min(wy, min(l.v1.p.y, l.v2.p.y)); }
+		btnAt = (sum.x, wy, (z0 + z1) * 0.5);
+		btnHalf = (z1 - z0) * 0.5;
+		Log(String.Format("the door's button: at %.0f %.0f %.0f, %.0f across", btnAt.x, btnAt.y, btnAt.z, btnHalf * 2));
+	}
+	void ButtonTick(PlayerPawn mo)
+	{
+		if ((stepsDone[R_DOOR] & 1) || open[R_DOOR]) return;
+		if (!btnFound) ButtonFind();
+		if (btnHalf <= 0) return;
+		if (mo.OverrideAttackPosDir)
+		{
+			for (int h = 0; h < 2; h++)
+			{
+				Vector3 d = (h == 0 ? mo.AttackPos : mo.OffhandPos) - btnAt;
+				if (abs(d.x) <= btnHalf + BTN_PAD && abs(d.z) <= btnHalf + BTN_PAD && d.y >= -BTN_NEAR && d.y <= BTN_DEEP)
+				{
+					Log(String.Format("the door's button: %s hand on it (%.1f %.1f %.1f from its centre)", h ? "off" : "main", d.x, d.y, d.z));
+					PressButton();
+					return;
+				}
+			}
+		}
+		int b = mo.player.cmd.buttons, ob = mo.player.oldbuttons;
+		if ((b & BT_USE) && !(ob & BT_USE) && (mo.pos.xy - btnAt.xy).Length() <= BTN_USE)
+		{
+			Log("the door's button: Use beside it");
+			PressButton();
+		}
+	}
 	Actor ButtonLock()
 	{
 		let it = ThinkerIterator.Create("RSQCT_ButtonLock");
@@ -1790,6 +1853,17 @@ class RSQCT_Classes : EventHandler
 		if (heldFor >= 140 && !(stepsDone[R_HOLD] & 8)) { Step(R_HOLD, 3); React(t, "SHIELD", C_GOOD); }
 		// THE GUARD (boxing gloves): RSQML_Service "guard", tics it has been up
 		if (ml.GetInt("guard", "", 0, 0, mo) > 0 && !(stepsDone[R_HOLD] & 32)) { Step(R_HOLD, 5); React(t, "GUARD", C_GOOD); }
+		// THE ONE BY THE WALL COMES BACK (owner 2026-12-15 16:42: "the wall splat imp does not respawn"): killed, or swapped
+		// for a death actor, a new one stands on its spot at once (at most one every 10 tics)
+		if ((!dummy || dummy.bDestroyed || dummy.health <= 0) && cur == R_HOLD && level.maptime >= dummyBackAt)
+		{
+			dummyBackAt = level.maptime + 10;
+			let sp = Spot(100 * R_HOLD + 3);
+			String cn = (bd && There(BODY_BD[R_HOLD])) ? BODY_BD[R_HOLD] : BODY[R_HOLD];
+			class<Actor> dc = cn;
+			dummy = (sp && dc) ? Actor.Spawn(dc, sp.pos, bd ? NO_REPLACE : ALLOW_REPLACE) : null;
+			if (dummy) { dummyHome = sp.pos; dummy.ClearCounters(); dummy.angle = sp.angle; dummyRest = 0; Log("room 16 HEADLOCK: the one by the wall was gone, a new one is on the spot"); }
+		}
 		// the one by the wall: frozen, nobody's friend, never dead; back on its spot once it has lain still 2 s
 		if (dummy && !dummy.bDestroyed)
 		{

@@ -373,6 +373,9 @@ void SetupMaterial(inout Material material)
 	bool rsSide, rsHalf;
 	int rsN = RS_BusDecode(rsDu, rsDv, rsPx, rsPy, rsSide, rsHalf);
 	LT_Code = rsN > 0 ? rsN - 1 : rsN;           // owned: 0..14; not owned: 0; a bad read: -1
+	// NO FLASH, NO WIPE (owner 2026-12-15 16:43, bus.zs): codes 8 to 14 are never sent now, so one read here is a misread:
+	// it draws the plain living look
+	if (LT_Code >= 8) LT_Code = 0;
 	LT_Arc = rsN > 0 && rsSide;                 // a monster the bus does not own: no finish (the default)
 	LT_Dbg = false;   // Channel Debug removed (2026-12-15)
 	LT_Unpack();

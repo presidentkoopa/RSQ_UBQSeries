@@ -108,7 +108,7 @@ class RSQML_Slappers : StaticEventHandler
 		// reader works on any fist. Melee's hands come as the boxing gloves (Boxing Gloves, Slappers Only), and since
 		// 2026-12-14 ("fists are fists") as the main hand's fist in BD22 VR Reloaded, which gives the glove in place of
 		// Brutal Doom's fists (service.zs "fists"; DropSpareHands keeps it there).
-		bool box = RSQML.SVI("rsqml_boxing", 0) != 0;
+		bool box = false;   // Boxing Gloves is out of the game (owner 2026-12-15 16:40; gloves.zs Gloved): never read
 		bool gloves = slap || box;
 		// BOXING GLOVES TURNED ON IN THE MENU ARE PUT ON AT ONCE (owner 2026-12-07): given and raised in both hands, as
 		// Slappers Only does, with nothing stashed (your guns stay in your inventory). A map start or a load is no flip:

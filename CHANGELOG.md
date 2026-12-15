@@ -17,7 +17,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   when you are done. The mirror shows what is in your hands, the ShieldSaw included.
 - New room: FLASHLIGHT AND FLARE, after GRENADES (was FIRE AND LIGHT, which only taught grenades). HOLSTERS no longer
   asks for a grenade; GRENADES is the first place you touch one.
-- THE DOOR: the button unlocks the door, takes a real punch, and no longer presses as you walk up to it.
+- THE DOOR: the button is a normal size, at chest height. A hand on it presses it (or A beside it); nothing else does.
+- HEADLOCK: no boxing gloves; the Guard is bare fists. The one by the wall comes back if you kill it.
 - HOLSTERS hands you the shotgun. GUNS puts the pistol in your hand with 4 rounds in it as you walk in.
 - REACH: the key stands on a pedestal and comes through the bars; your main hand stays.
 - GRAPPLE (was OFF THE FLOOR): kick, double jump to a second hook, a Ground Pound while in the air (both fists
@@ -53,7 +54,11 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - Gun Bonsai VR: no crash when a weapon is taken out of your hand.
 - RSQ Score: the Revival Fire is bigger and chunkier: more and larger flames, five shapes (spiral, star, vortex,
   crossfire, pulse), square embers thrown up from your feet, and a finale of two rings of tall flames.
-- The monster tier packs: a tier monster seen steeply from the side up close no longer shows strips of its hit flash.
+- The monster tier packs and RSQ Monsters: no strips of white and cyan on a tier monster up close. The tier shader no
+  longer draws the hit flash or the tier-up wipe; a hit flashes the older way.
+- RSQ Melee: the boxing gloves are gone; the Guard works with bare fists.
+- RSQ Grenade: thrown twice as hard; a lit grenade no longer spits sparks in your face.
+- RSQ Tactical Rig and Flash and Flare: bigger grab zones for the grenade spot, the flare and the flashlight.
 - RSQ Visual Rewards: the Boss fight's music and the DOWN's music are heard. They were played as a sound over the
   silenced level music and never came out; now each is played as the music itself, and the level's music comes back
   from its start after.

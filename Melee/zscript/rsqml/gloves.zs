@@ -111,7 +111,11 @@ class RSQML_HandLook play
 	                      // only while the FBX look is up and taken off when another look comes up)
 
 	static bool BD22VR() { return RSQML.Has("RSQ_HandTone"); }
-	static bool Gloved() { return RSQML.SVI("rsqml_slappers", 0) != 0 || RSQML.SVI("rsqml_boxing", 0) != 0; }
+	// NO BOXING GLOVES (owner 2026-12-15 16:14 and 16:40: "GET THE GLOVES OUT OF THE GAME ... I SEE THEM EVERYWHERE", "I SAID
+	// GET THEM OUT"): the glove look is never drawn (Look), the Boxing Gloves row is gone from the menu and its setting
+	// is read as off everywhere (it was left on in the config by the Tutorial's HEADLOCK room). Slappers Only still
+	// puts Melee's hands on both hands; they wear the hand look.
+	static bool Gloved() { return RSQML.SVI("rsqml_slappers", 0) != 0; }
 
 	static bool UseFbx(PlayerInfo p)
 	{
@@ -125,8 +129,7 @@ class RSQML_HandLook play
 	// the frame for this hand now
 	static int Look(PlayerPawn pmo, int h)
 	{
-		if (Gloved()) return LK_GLOVE;
-		return UseFbx(pmo.player) ? LK_FBX_FIST : LK_ERMAC_FIST;
+		return UseFbx(pmo.player) ? LK_FBX_FIST : LK_ERMAC_FIST;   // never LK_GLOVE (above)
 	}
 
 	// the Ready state for the look this hand should have now; null to stay (the current one is right)

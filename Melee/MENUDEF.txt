@@ -36,8 +36,6 @@ OptionMenu "RSQML_Options"
 	StaticText "Hands", "Gold"
 	// tip: Hook, jab, uppercut a monster. Headlock or Meatshield, punch a barrel, lift a door, hit a switch.
 	Option "Real Melee", "rsqml_on", "OnOff"
-	// tip: Thupreme.
-	Option "Boxing Gloves", "rsqml_boxing", "OnOff"
 	// tip: 00 Agent difficulty. No big head mode.... yet...
 	Option "Slappers Only", "rsqml_slappers", "OnOff"
 	StaticText " "

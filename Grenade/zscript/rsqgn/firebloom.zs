@@ -69,12 +69,17 @@ class RSQGN_FireBloom : Actor
 		if (!nade || fuse > TICRATE) return;
 		int every = fuse > TICRATE / 2 ? 4 : 2;
 		if (level.maptime % every) return;
+		// NOT IN YOUR FACE (owner 2026-12-15 16:45, a screenshot: "why am i firing massive particle streams out of my
+		// grenade"): a spark an arm's length from the eye fills the view, and a fast grenade leaves a stream of them. None
+		// while it is within 96 units of a player or still flying fast; and they are two thirds the size
+		if (nade.vel.Length() > 6.0) return;
+		for (int i = 0; i < MAXPLAYERS; i++) if (playeringame[i] && players[i].mo && nade.Distance3D(players[i].mo) < 96.0) return;
 		let f = RSQGN_FireBloom(Actor.Spawn("RSQGN_FireBloom", nade.pos + (0, 0, 3)));
 		if (!f) return;
 		double a = frandom[RSQGN_Bloom](0, 360);
 		double v = frandom[RSQGN_Bloom](0.8, 2.0);
 		f.vel = (cos(a) * v, sin(a) * v, frandom[RSQGN_Bloom](1.0, 2.5));
-		f.Start(0.12, 0.0, 2);
+		f.Start(0.08, 0.0, 2);
 	}
 
 	void Start(double s, double g, int skip)
