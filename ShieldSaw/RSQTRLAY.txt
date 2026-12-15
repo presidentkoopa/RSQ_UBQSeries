@@ -1,0 +1,16 @@
+// RSQTRLAY for RSQ ShieldSaw: the held shield's model rows, so RSQ Tactical Rig's mirror shows it in your hand
+// (owner 2026-12-15 07:47: "shieldsaw not seen on player rig mirror"). Class, sprite, frames, MODELDEF Scale x y z,
+// Offset x y z: copied from this mod's MODELDEF.txt (every Model SSQ_ShieldSaw block). Read by name; without the
+// Tactical Rig nothing reads it.
+SSQ_ShieldSaw SSQH ABCDEFGH -1 1 1 0 -24 -10
+SSQ_ShieldSaw SSQJ ABCDEFGH 1 1 1 0 -24 -10
+SSQ_ShieldSaw SSH1 ABCDEFGH -1 1 1 0 -24 -10
+SSQ_ShieldSaw SSJ1 ABCDEFGH 1 1 1 0 -24 -10
+SSQ_ShieldSaw SSH2 ABCDEFGH -1 1 1 0 -24 -10
+SSQ_ShieldSaw SSJ2 ABCDEFGH 1 1 1 0 -24 -10
+SSQ_ShieldSaw SSH3 ABCDEFGH -1 1 1 0 -24 -10
+SSQ_ShieldSaw SSJ3 ABCDEFGH 1 1 1 0 -24 -10
+SSQ_ShieldSaw SSH4 ABCDEFGH -1 1 1 0 -24 -10
+SSQ_ShieldSaw SSJ4 ABCDEFGH 1 1 1 0 -24 -10
+SSQ_ShieldSaw SSH5 ABCDEFGH -1 1 1 0 -24 -10
+SSQ_ShieldSaw SSJ5 ABCDEFGH 1 1 1 0 -24 -10
