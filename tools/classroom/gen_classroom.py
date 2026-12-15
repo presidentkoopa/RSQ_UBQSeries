@@ -67,6 +67,9 @@ def R(x0, y0, x1, y1, floor=0, ceil=CEIL, ftex="0HEXAA01", ctex_="0CONCD01", lig
     used.update([ftex, ctex_, wall, d["side"]] + ([k["mid"]] if k.get("mid") else []))
     return d
 
+# z IS THE HEIGHT OVER THE FLOOR THE THING STANDS ON (UDMF "height"), never the room's own floor height: until 2026-12-15
+# the raised rooms (SLOW onward, zb 96) passed zb here too, so every teacher, spawn spot, lamp and light in them hung 96
+# units in the air (owner 06:30: "every monster in the DOWN room appear hovering in air").
 def T(x, y, tid=0, ttype=MAPSPOT, angle=270, z=0, args=None):
     things.append(dict(x=x, y=y, type=ttype, tid=tid, angle=angle, z=z, args=args))
 
@@ -90,14 +93,14 @@ def dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out):
     for a, b in ((0.18, 0.42), (0.58, 0.82)):
         ya, yb = int(y0 + length * a), int(y0 + length * b)
         R(-48, ya, 48, yb, floor=zb, ceil=zb + ceil + 8, ftex=floor, ctex_="0LGHTI01", tag=100 + k, light=min(255, LIGHT + 24))
-        light(0, (ya + yb) // 2, zb + ceil - 8, soft, 224)
+        light(0, (ya + yb) // 2, ceil - 8, soft, 224)
     for xs, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
         for ry in (y0 + 72, y1 - 72):
             R(xa, ry - 8, xb, ry + 8, floor=zb + ceil, ceil=zb + ceil, ftex=floor, tag=100 + k, side="OLGHTB01", light=255)
-            light(xa + (12 if xs == x0 else -4), ry, zb + 110, rgb, 72)
+            light(xa + (12 if xs == x0 else -4), ry, 110, rgb, 72)
     R(door_out - 32, y1 - 8, door_out + 32, y1, floor=zb, ceil=zb + ceil - 16, ftex=floor, tag=100 + k, side="OEXITB02", light=255)
-    light(door_out, y1 - 24, zb + ceil - 20, 0x40FF60, 48)
-    for lx in (x0 + 24, x1 - 24): T(lx, y0 + 24, ttype=TECHLAMP, angle=90, z=zb)
+    light(door_out, y1 - 24, ceil - 20, 0x40FF60, 48)
+    for lx in (x0 + 24, x1 - 24): T(lx, y0 + 24, ttype=TECHLAMP, angle=90, z=0)
 
 def strip(x0, y0, x1, y1, colour, zb, room_wall):
     """a piece of the colour line: a recess 2 deep, 104..110 over the floor"""
@@ -210,8 +213,8 @@ BOARD = {
          ["MAIN HAND TO THE FRONT OF YOUR BELT, MAIN HAND SIDE, PRESS A. PULL THE RING, SWING, LET GO", "LAND ONE BEHIND THE WALL, AT THE RED LOCK",
           "PIN STILL IN: HOLD GRIP, PULL THE TRIGGER OF THE GRENADE HAND: THE NEXT TYPE", "PIN WITH YOUR TEETH: GRENADE TO YOUR MOUTH, HOLD ITS TRIGGER"]),
     11: ("GRAPPLE", "GREEN", "THE DOOR IS UP ON THE LEDGE",
-         ["AIM AT THE WALL OVER THE LEDGE, CLICK THE RIGHT STICK", "FLY UP ONTO THE LEDGE", "AIM AT THE MONSTER, CLICK THE RIGHT STICK: YOU FLY TO IT AND KICK",
-          "CHAIN: JUMP IN THE AIR AFTER THE KICK, THEN HOOK THE OTHER MONSTER"]),
+         ["AIM AT THE MONSTER, CLICK THE RIGHT STICK: YOU FLY TO IT AND KICK", "CHAIN: JUMP IN THE AIR AFTER THE KICK, THEN HOOK THE OTHER MONSTER",
+          "THEN AIM AT THE WALL OVER THE LEDGE, CLICK THE RIGHT STICK", "FLY UP ONTO THE LEDGE"]),
     12: ("SLOW", "CYAN", "IT IS TOO FAST TO HIT. SLOW MOTION SPENDS ADRENALINE; KILLS REFILL IT",
          ["CROSS YOUR WRISTS IN FRONT OF YOUR FACE, OR CLICK THE LEFT STICK", "HIT IT WHILE TIME IS SLOW", "CRISIS DIVE: HOLD RIGHT GRIP, CLICK THE LEFT STICK"]),
     13: ("DOWN", "BROWN", "A KILLING HIT PUTS YOU DOWN, NOT DEAD", ["LET IT HIT YOU", "SHOOT YOUR TARGET TO GET UP"]),
@@ -244,7 +247,7 @@ def lefty(text):
     return text
 
 def lockspot(k, x, y, lo, zb=0, n=2):
-    T(x, y - 16, tid=100 * k + n, z=zb + lo)
+    T(x, y - 16, tid=100 * k + n, z=lo)
 
 def build():
     y = 0
@@ -312,7 +315,10 @@ def build():
     pad(-80, y0 + 250, "0TECHB02", half=56, tag=100 + k)
     R(-62, y0 + 512, 90, y0 + 514, floor=0, ceil=140, light=224, wall="0WRNGA01", side=WALL)
     R(-50, y0 + 512, 78, y0 + 514, floor=0, ceil=128, light=224, wall="OTUDRB20", side=WALL)
-    T(-80, y0 + 250, tid=100 * k + 1); T(304, y0 + 215, ttype=6)
+    # THE KEY ON A PEDESTAL (owner 2026-12-15 06:46: "just put the key on a raised pedestal"): it lay on the cage floor,
+    # behind the bars and under the palm's line; now chest high (40) on a lit block just inside the bars
+    R(272, y0 + 199, 304, y0 + 231, floor=40, ftex="0TECHB02", light=255, tag=100 + k, wall=WALL, side="0WRNGA01", nobars=True)
+    T(-80, y0 + 250, tid=100 * k + 1); T(288, y0 + 215, ttype=6)
     T(-200, y0 + 140, tid=100 * k + 3); T(14, y0 + 470, tid=100 * k + 4)
     # ---- 10 FIRE AND LIGHT (Yellow): a chest-high wall across the room, the lock low behind it
     k = 10; y0 = y
@@ -342,30 +348,30 @@ def build():
     y = room(k, y0, 512, "CYAN", "BROWN", WALL, zb=zb)
     R(-W, y0 + 232, W, y0 + 360, floor=zb, ceil=zb + CEIL, ftex="0ICYWA01", light=255, tag=100 + k, wall=WALL)
     R(-W, y0 + 216, W, y0 + 232, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall=WALL)
-    T(0, y0 + 296, tid=100 * k + 1, z=zb + 28)
+    T(0, y0 + 296, tid=100 * k + 1, z=28)
     # ---- 13 DOWN (Brown): a monster's killing hit puts you DOWN (RSQ SlowMo); kill your target to get up
     k = 13; y0 = y
     y = room(k, y0, 512, "BROWN", "COMMON", WALL, zb=zb)
     pad(0, y0 + 400, "0TLPTA14", zb=zb, half=40, tag=100 + k)
     pad(-170, y0 + 170, "0TECHB01", zb=zb, half=40, tag=100 + k)
-    T(-170, y0 + 170, tid=100 * k + 1, z=zb); T(0, y0 + 400, tid=100 * k + 6, z=zb)
+    T(-170, y0 + 170, tid=100 * k + 1, z=0); T(0, y0 + 400, tid=100 * k + 6, z=0)
     # ---- 14 MONSTER TIERS (Common, then Green, then Blue): three waves; the real World Tier goes up after each
     k = 14; y0 = y
     y = room(k, y0, 640, "COMMON", "RED", WALL, zb=zb)
     R(-W, y0 + 384, W, y0 + 400, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall=WALL)
-    for i, x in enumerate((-160, 0, 160)): T(x, y0 + 520, tid=100 * k + 6 + i, z=zb)
-    pad(-180, y0 + 150, "0TECHB07", zb=zb, half=40, tag=100 + k); T(-180, y0 + 150, tid=100 * k + 1, z=zb)
+    for i, x in enumerate((-160, 0, 160)): T(x, y0 + 520, tid=100 * k + 6 + i, z=0)
+    pad(-180, y0 + 150, "0TECHB07", zb=zb, half=40, tag=100 + k); T(-180, y0 + 150, tid=100 * k + 1, z=0)
     # ---- 15 THE BOSS (Red): the Start Fight button; the plate in the middle opens the door too
     k = 15; y0 = y
     y = room(k, y0, 512, "RED", "FIREBLU", WALL, zb=zb)
     R(-48, y0 + 300, 48, y0 + 396, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=100 + k, wall=WALL)
     R(-32, y0 + 316, 32, y0 + 380, floor=zb, ceil=zb + CEIL, ftex="0TLPTA01", light=255, tag=150, wall=WALL)
-    pad(120, y0 + 170, "0HEXAA08", zb=zb, half=40, tag=100 + k); T(120, y0 + 170, tid=100 * k + 7, angle=90, z=zb)
-    pad(-160, y0 + 330, "0TECHB04", zb=zb, half=40, tag=100 + k); T(-160, y0 + 330, tid=100 * k + 1, z=zb)
+    pad(120, y0 + 170, "0HEXAA08", zb=zb, half=40, tag=100 + k); T(120, y0 + 170, tid=100 * k + 7, angle=90, z=0)
+    pad(-160, y0 + 330, "0TECHB04", zb=zb, half=40, tag=100 + k); T(-160, y0 + 330, tid=100 * k + 1, z=0)
     # ---- 17 SMOKE BREAK (FireBlu), the last room (owner 13:01: "have time-smokes be the last thing for the player to do")
     k = 17; y0 = y
     y = room(k, y0, 448, "FIREBLU", "WHITE", WALL, zb=zb)
-    pad(-150, y0 + 260, "0TECHB06", zb=zb, half=40, tag=100 + k); T(-150, y0 + 260, tid=100 * k + 1, z=zb)
+    pad(-150, y0 + 260, "0TECHB06", zb=zb, half=40, tag=100 + k); T(-150, y0 + 260, tid=100 * k + 1, z=0)
     # ---- RSQ Miniboss's roster (classes.zs Start): a sealed room behind the start, three dormant monsters it builds a squad from
     R(-96, -400, 96, -272, floor=0, ceil=128, wall=WALL, light=96)
     for i, x in enumerate((-60, 0, 60)): T(x, -336, tid=991 + i, angle=90)
@@ -527,7 +533,7 @@ def udmf():
             mid = r["wall"]
             if r.get("wscale"): extra = " scalex_mid = %.3f; scaley_mid = %.3f;" % (r["wscale"], r["wscale"])
             return 'sidedef { sector = %d; texturemiddle = "%s";%s }' % (sec[n], mid, extra)
-        mid = r.get("mid") or o.get("mid")
+        mid = None if (r.get("nobars") or o.get("nobars")) else (r.get("mid") or o.get("mid"))
         if o.get("sscale"): extra = " scalex_bottom = %.3f; scaley_bottom = %.3f; scalex_top = %.3f; scaley_top = %.3f;" % ((o["sscale"],) * 4)
         return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s";%s%s }' % (
             sec[n], o["side"], o["side"], (' texturemiddle = "%s";' % mid) if mid else "", extra)
@@ -551,7 +557,11 @@ def udmf():
                 if use and use["special"]:
                     props += " special = %d; arg0 = %d; arg1 = %d; arg2 = %d; playeruse = true; repeatspecial = true;" % (
                         use["special"], use["args"][0], use["args"][1], use["args"][2])
-                if ra.get("mid") or rb.get("mid"): props += " blockplayers = true; blockmonsters = true; wrapmidtex = true;"
+                # BARS STOP THE PLAYER ONLY (owner 2026-12-15 06:59: "fix why we can't grab past the beams"): they were
+                # blockmonsters too, and the engine stops EVERY thing that is not a player or a missile at such a line,
+                # the key Distance Grab was pulling included (rig: "lost YellowCard -- blocked on tic 2/21").
+                if (ra.get("mid") or rb.get("mid")) and not (ra.get("nobars") or rb.get("nobars")):
+                    props += " blockplayers = true; wrapmidtex = true;"
                 if ra.get("door") or rb.get("door"): props += " dontpegtop = false;"
             L.append("linedef { %s }" % props)
     out = ['namespace = "zdoom";']

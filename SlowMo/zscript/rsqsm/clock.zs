@@ -1116,7 +1116,14 @@ class RSQSM_Clock : EventHandler
 			if (!pend) continue;
 			if (StoodDown()) { Log("shootdodge", "refused: stood down (another slow-motion mod)"); continue; }
 			if (!CatOn(CAT_DODGE, n)) { Log("shootdodge", "refused: its switch is off (Crisis Dive)"); continue; }
-			if (pmo.health <= 0 || !p.onground || p.crouchfactor < 0.75 || pmo.waterlevel >= 2 || !level.IsJumpingAllowed())
+			// A LOW HEAD IS NOT A CROUCH BUTTON (owner 2026-12-15 06:29: "why did you disable crisis dive? nothing happens
+			// when i press the button"). The engine's own jump is refused while the crouch factor is under 0.75 (qzdoom.pk3
+			// player.zs CheckJump), so the dive was too, here and again in the leap's CheckJump. With natural crouch on (RSQ
+			// Controls sets vr_crouch_use_button false) that factor is the headset's height over the standing height: his
+			// own log read 0.70, and every dive was refused as "not standing on the ground". Now only a crouch BUTTON held
+			// refuses; a low head dives, and the leap makes the jump the engine would refuse (below).
+			bool low = p.crouchfactor < 0.75;
+			if (pmo.health <= 0 || !p.onground || (low && (p.cmd.buttons & BT_CROUCH)) || pmo.waterlevel >= 2 || !level.IsJumpingAllowed())
 			{
 				// the same refusal cue as a dive refused for adrenaline (FINDINGS 2026-11-27 SlowMo F2: it said nothing)
 				if (pmo.health > 0) { RSQSM_Buzz.Start(pmo, 0, 0.25, 3); pmo.A_StartSound("*usefail", CHAN_AUTO, CHANF_LOCAL, 0.6); }
@@ -1133,7 +1140,19 @@ class RSQSM_Clock : EventHandler
 			// THE LEAP: the engine's own jump, then a thrust the way the stick points (forward if it is centred)
 			p.cmd.buttons |= BT_JUMP;
 			p.jumpTics = 0;
-			pmo.CheckJump();
+			if (!low) pmo.CheckJump();
+			else
+			{
+				// the engine's jump, made here (CheckJump's own lines: JumpZ, the best PowerHighJump, jumpTics -1)
+				double jv = pmo.JumpZ * 35.0 / TICRATE;
+				double jf = 0;
+				for (let hi = pmo.Inv; hi; hi = hi.Inv) { let hj = PowerHighJump(hi); if (hj && hj.Strength > jf) jf = hj.Strength; }
+				if (jf > 0) jv *= jf;
+				pmo.Vel.Z += jv;
+				pmo.bOnMobj = false;
+				p.jumpTics = -1;
+				pmo.A_StartSound("*jump", CHAN_BODY);
+			}
 			double a = pmo.angle;
 			Vector2 fwd = (cos(a), sin(a)), right = (sin(a), -cos(a));
 			Vector2 st = (p.cmd.forwardmove, p.cmd.sidemove);

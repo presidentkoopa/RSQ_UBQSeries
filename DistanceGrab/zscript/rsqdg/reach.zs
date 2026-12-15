@@ -220,6 +220,11 @@ class RSQDG_Reach
 		// distance grabbing working at all"): Brutal Doom's fists (Melee_Attacks, +MELEEWEAPON) are
 		// what the main hand holds once its gun is holstered, and the vanilla Fist the same. They reach.
 		if (n == "fist" || (w.bMELEEWEAPON && w.bCHEATNOTWEAPON)) return "";
+		// RSQ MELEE'S GLOVE IS THE BARE HAND TOO (owner 2026-12-15 06:23: "i need to be able to get the key"): RSQ_Glove is
+		// what the Tactical Rig leaves in an emptied main hand, and it is +MELEEWEAPON, so the test below refused it as
+		// "holding a melee weapon (RSQ_Glove)" (rig, REACH room, full load). Boxing Gloves and Slappers Only still stand
+		// the hand down: MeleeHand, above, has already answered for those.
+		if (n.IndexOf("rsq_glove") == 0) return "";
 		// BD22 VR RELOADED'S AXE (owner 2026-11-12, its 2.0.4r axe pool: throw, Distance Grab it back, throw): after a throw
 		// the next axe is already in the hand, and that hand reaches for the one it threw. A swing still stands the reach
 		// down (the punch-speed rule above).

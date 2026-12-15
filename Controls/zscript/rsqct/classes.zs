@@ -72,7 +72,7 @@ class RSQCT_Classes : EventHandler
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
-		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK UP THERE",
+		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK ME, THEN KICK",
 		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
@@ -85,8 +85,8 @@ class RSQCT_Classes : EventHandler
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
-	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's fourth, bit 3, are asked for the door as the rest are)
-	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 39, 6, 8, 12, 12, 4, 0, 0, 0, 0, 0, 0 };
+	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's first two, the kick and the chain, are asked for the door as the rest are)
+	static const int XTRA[] = { 0, 0, 12, 28, 0, 0, 2, 39, 6, 8, 12, 3, 4, 0, 0, 0, 0, 0, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -208,6 +208,15 @@ class RSQCT_Classes : EventHandler
 	Actor dummy; Vector3 dummyHome; int dummyRest, heldFor;
 	bool boxHeld, boxWas;
 	void BoxRestore() { if (!boxHeld) return; let bx = CVar.FindCVar("rsqml_boxing"); if (bx) bx.SetBool(boxWas); boxHeld = false; }
+	// REACH: RSQ Melee's Boxing Gloves and Slappers Only are held off while you are in the room, and put back as you leave
+	bool reachHeld, reachBoxWas, reachSlapWas;
+	void ReachRestore()
+	{
+		if (!reachHeld) return;
+		let bx = CVar.FindCVar("rsqml_boxing"); if (bx) bx.SetBool(reachBoxWas);
+		let sl = CVar.FindCVar("rsqml_slappers"); if (sl) sl.SetBool(reachSlapWas);
+		reachHeld = false;
+	}
 	bool lockHeld; int lockPunch, lockPunchTic, freeUntil;
 	// HANDS
 	int punchN, punchTic, unkTic, pairTic;
@@ -308,6 +317,7 @@ class RSQCT_Classes : EventHandler
 		RankRestore();
 		PairRestore();
 		BoxRestore();
+		ReachRestore();
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if ((godSet & (1 << i)) && playeringame[i]) players[i].cheats &= ~CF_GODMODE;
@@ -570,8 +580,9 @@ class RSQCT_Classes : EventHandler
 			if (cur == R_BOSS) SquadGone();
 			if (cur == R_FIT) { let rg = Svc("RSQTR_RigService"); if (rg) rg.GetInt("ghost.home", "", -2, 0, mo); }
 			if (cur == R_HOLD) BoxRestore();
+			if (cur == R_REACH) ReachRestore();
 			if (cur == R_HOLD) { lockHeld = false; freeUntil = 0; }
-			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); }
+			if (cur == R_RANK) { TierRestore(); for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && tierMobs[i].health > 0) tierMobs[i].Destroy(); tierMobs.Clear(); tierAtX.Clear(); tierAtY.Clear(); tierAtZ.Clear(); }
 			cur = at;
 			tintAt = 0;
 			Enter(cur, mo);
@@ -673,16 +684,23 @@ class RSQCT_Classes : EventHandler
 			// up on the ledge (96 over the room's floor): the door there opens. In the air on the way: the hook bit
 			let sp = Spot(100 * R_FLOOR + 1);
 			double up = mo.pos.z - mo.CurSector.floorplane.ZatPoint(mo.pos.xy);
-			if (up > 24 && mo.vel.Length() > 4) Step(R_FLOOR, 0);
-			if (mo.CurSector.floorplane.ZatPoint(mo.pos.xy) >= 90 && up < 4) { Step(R_FLOOR, 1); Finish(R_FLOOR); }
+			// THE ORDER (owner 2026-12-15 06:25: "grapple room needs to test grapple kick and double jump and second kick
+			// before we latch to top of room, otherwise we have to turn around"): the monsters hang over the acid between you
+			// and the ledge, so the board asks the kick (step 1) and the chain (step 2) first, then the wall over the ledge
+			// (step 3: RSQ Grapple's own "bite.wall" event; being in the air is no sign of it now, a kick-off is that too)
+			// and the ledge (step 4), which opens the door when the first two are done
+			let gw = Svc("RSQGR_Service");
+			if (gw ? (floorFrom > 0 && gw.GetInt("g2.last", "bite.wall", 0, 0, mo) >= floorFrom) : (up > 24 && mo.vel.Length() > 4)) Step(R_FLOOR, 2);
+			if (mo.CurSector.floorplane.ZatPoint(mo.pos.xy) >= 90 && up < 4) { Step(R_FLOOR, 3); Finish(R_FLOOR); }
 			// the hook on a monster: you fly to it and kick (RSQGR_Service "g2.mode" 5 the fly-to, "g2.kicked" the monster)
 			let gr = Svc("RSQGR_Service");
 			let ft = teacher[R_FLOOR];
-			if (gr && (gr.GetInt("g2.mode", "", 0, 0, mo) == 5 || (ft && gr.GetInt("g2.kicked", "", 0, 0, ft) >= 0))) Extra(R_FLOOR, 2, "KICKED");
+			if (gr && (gr.GetInt("g2.mode", "", 0, 0, mo) == 5 || (ft && gr.GetInt("g2.kicked", "", 0, 0, ft) >= 0))) Extra(R_FLOOR, 0, "KICKED");
 			// THE CHAIN (owner 2026-12-15 05:38): after a kick, jump in the air (the double jump: slow motion, and the monsters
 			// in reach are marked), then hook a marked one. RSQ Grapple's "marker" event is that hook (core.zs MARKER HOOKED)
-			if (gr && floorFrom > 0 && gr.GetInt("g2.last", "marker", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 3, "CHAIN!");
-			if ((stepsDone[R_FLOOR] & 4) && !(stepsDone[R_FLOOR] & 8) && said[R_FLOOR] != "JUMP IN THE AIR, HOOK THE OTHER ONE") Say(R_FLOOR, "JUMP IN THE AIR, HOOK THE OTHER ONE");
+			if (gr && floorFrom > 0 && gr.GetInt("g2.last", "marker", 0, 0, mo) >= floorFrom) Extra(R_FLOOR, 1, "CHAIN!");
+			if ((stepsDone[R_FLOOR] & 1) && !(stepsDone[R_FLOOR] & 2) && said[R_FLOOR] != "JUMP IN THE AIR, HOOK THE OTHER ONE") Say(R_FLOOR, "JUMP IN THE AIR, HOOK THE OTHER ONE");
+			if ((stepsDone[R_FLOOR] & 3) == 3 && !(stepsDone[R_FLOOR] & 8) && said[R_FLOOR] != "NOW HOOK THE WALL OVER THE LEDGE") Say(R_FLOOR, "NOW HOOK THE WALL OVER THE LEDGE");
 		}
 		else if (cur == R_FORCE) SaberBack(mo);
 		else if (cur == R_SABER)
@@ -826,15 +844,27 @@ class RSQCT_Classes : EventHandler
 		if (k == R_REACH)
 		{
 			gotKey = mo.FindInventory("YellowCard") != null; barrelGone = level.maptime - 100;
-			// FREE HANDS (owner 15:57: "i can't grab this key"): Distance Grab stands a hand down while it wears RSQ Melee's
-			// gloves (HEADLOCK puts them on) or holds another mod's hand (THE FORCE leaves QuestSaber's Force hand in the off
-			// hand) or the shield (its reach.zs BusyWhyNow). Those go; the hands are left with the set's fists, or empty
+			// FREE HANDS (owner 15:57: "i can't grab this key"): Distance Grab stands a hand down while it holds another mod's
+			// hand (THE FORCE leaves QuestSaber's Force hand in the off hand) or the shield (its reach.zs BusyWhyNow). Those go.
+			// THE GLOVE STAYS (owner 2026-12-15 06:21: "why did you decide to remove my main hand in the distance grab room"):
+			// until then every weapon named "glove" went too, and with BD22 VR Reloaded RSQ Melee's RSQ_Glove is the main hand's
+			// only fist: it left that hand with no weapon, so no hand was drawn. Distance Grab does not stand down for the
+			// glove's class, only while Boxing Gloves or Slappers Only is on (reach.zs MeleeHand), so those two are held off
+			// here instead and put back as you leave (ReachRestore).
 			Array<Inventory> go;
 			for (let i = mo.Inv; i; i = i.Inv)
 			{
 				if (!Weapon(i)) continue;
 				String wn = String.Format("%s", i.GetClassName()).MakeLower();
-				if (wn.IndexOf("glove") >= 0 || wn.IndexOf("forcehand") >= 0 || wn.IndexOf("ubqs_") == 0 || wn.IndexOf("ssq_") == 0) go.Push(i);
+				if (wn.IndexOf("forcehand") >= 0 || wn.IndexOf("ubqs_") == 0 || wn.IndexOf("ssq_") == 0) go.Push(i);
+			}
+			if (!reachHeld)
+			{
+				let bx = CVar.FindCVar("rsqml_boxing");
+				let sl = CVar.FindCVar("rsqml_slappers");
+				reachBoxWas = bx && bx.GetBool(); reachSlapWas = sl && sl.GetBool(); reachHeld = true;
+				if (bx) bx.SetBool(false);
+				if (sl) sl.SetBool(false);
 			}
 			for (int i = 0; i < go.Size(); i++) mo.RemoveInventory(go[i]);
 			FistsOnly(mo, true);
@@ -1534,9 +1564,29 @@ class RSQCT_Classes : EventHandler
 		if (!downMob || downMob.bDestroyed || downMob.health <= 0)
 		{
 			let sp = Spot(100 * R_DOWN + 6);
+			// BRUTAL DOOM SWAPS ITS ZOMBIE (owner 2026-12-15 06:30: "every monster in the DOWN room appear hovering in air and
+			// stay there not doing anything"; reproduced on the rig with his load order): a RifleZombie, two tics after it
+			// spawns, has 140 chances in 256 to put a PistolZombie in its place and remove itself (brutal22test6
+			// actors/Enemies/Zombiemen.dec Spawn, "ReplacePistol"). The room saw its monster gone and spawned another, every
+			// time: five PistolZombies inside each other at the spot within a second, none of them the room's, none given you
+			// as its target. Now the monster standing at the spot when the room's own is gone IS the room's monster; a new
+			// one is spawned only onto an empty spot, and on the floor.
+			if (sp)
+			{
+				let it = BlockThingsIterator.CreateFromPos(sp.pos.x, sp.pos.y, sp.pos.z, 128, 72, false);
+				while (it.Next())
+				{
+					let a = it.thing;
+					if (!a || a.bDestroyed || !a.bISMONSTER || a.health <= 0 || a == teacher[R_DOWN] || a.player) continue;
+					downMob = a;
+					downMob.ClearCounters();
+					Log(String.Format("down: the room's monster is now %s (the one standing at its spot)", Cls(a)));
+					return;
+				}
+			}
 			String cn = (bd && There("RifleZombie")) ? "RifleZombie" : "ZombieMan";
 			class<Actor> c = cn;
-			downMob = (sp && c) ? Actor.Spawn(c, sp.pos, bd ? NO_REPLACE : ALLOW_REPLACE) : null;
+			downMob = (sp && c) ? Actor.Spawn(c, (sp.pos.xy, sp.floorz), bd ? NO_REPLACE : ALLOW_REPLACE) : null;
 			if (downMob) { downMob.ClearCounters(); downMob.angle = downMob.AngleTo(mo); Pop(downMob, 0xE0E0E0, 1.5); }
 			return;
 		}
@@ -1605,14 +1655,38 @@ class RSQCT_Classes : EventHandler
 			if (mn.GetInt("tier", "", 0, 0, t) != TIERS[k]) mn.GetInt("retier", "", TIERS[k], 1.0, t);
 		}
 	}
+	// (Brutal Doom swaps a spawned RifleZombie for a PistolZombie, DownTick's note: a wave monster that is GONE, not dead,
+	// hands its place to the live monster standing where it stood, so a wave is not "cleared" by a swap)
+	Array<double> tierAtX, tierAtY, tierAtZ;
+	void RankHeirs()
+	{
+		while (tierAtX.Size() < tierMobs.Size()) { tierAtX.Push(0); tierAtY.Push(0); tierAtZ.Push(-99999); }
+		for (int i = 0; i < tierMobs.Size(); i++)
+		{
+			let m = tierMobs[i];
+			if (m && !m.bDestroyed) { tierAtX[i] = m.pos.x; tierAtY[i] = m.pos.y; tierAtZ[i] = m.pos.z; continue; }
+			if (tierAtZ[i] < -90000) continue;
+			let it = BlockThingsIterator.CreateFromPos(tierAtX[i], tierAtY[i], tierAtZ[i], 128, 56, false);
+			while (it.Next())
+			{
+				let a = it.thing;
+				if (!a || a.bDestroyed || !a.bISMONSTER || a.health <= 0 || a.player || a == teacher[R_RANK] || tierMobs.Find(a) != tierMobs.Size()) continue;
+				tierMobs[i] = a;
+				Log(String.Format("monster tiers: wave monster %d is now %s (the one standing in its place)", i + 1, Cls(a)));
+				break;
+			}
+			tierAtZ[i] = -99999;
+		}
+	}
 	void RankTick(PlayerPawn mo)
 	{
+		RankHeirs();
 		int alive = 0;
 		for (int i = 0; i < tierMobs.Size(); i++) if (tierMobs[i] && !tierMobs[i].bDestroyed && tierMobs[i].health > 0) alive++;
 		if (!waveWait && alive == 0)
 		{
 			Log(String.Format("monster tiers: wave %d %s cleared", waveNo + 1, WAVE_NAME[waveNo]));
-			tierMobs.Clear();
+			tierMobs.Clear(); tierAtX.Clear(); tierAtY.Clear(); tierAtZ.Clear();
 			Step(R_RANK, waveNo);
 			if (waveNo >= 2) { OpenRoom(R_RANK); return; }
 			tierNow++;

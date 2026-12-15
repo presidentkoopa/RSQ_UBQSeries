@@ -1076,7 +1076,14 @@ class RSQGR_Core : EventHandler
 		djReady[pn] = true;
 		rising[pn] = true;
 		ceilCut[pn] = h < want - 0.5;
-		flung[pn] = true;
+		// THE KICK-OFF'S AIR IS SLOW (owner 2026-12-15 06:27: "why does double jump not slow us, it brings up a context
+		// slow mo bar but im moving full speed? i should be moving slow as shit so i have time to get another target").
+		// Until then flung was set here and at the chain's double jump, and AirTick asked RSQ SlowMo for full-speed
+		// movement every tic until you landed: the world slowed and you did not. Now only the launch itself is at full
+		// speed (FullSpeed above, 2 tics, so the velocity set is the one flown); after it your rise and fall slow with the
+		// world (RSQ SlowMo's Slow Me Too), which is the time to pick the next monster. A fling to a wall, a ledge or the
+		// floor keeps its full-speed flight (flung there, as before).
+		flung[pn] = false;
 		Log(pn, String.Format("KICK-OFF: out (%.2f %.2f) at %.0f, up %.1f of %.1f units (room %.1f)%s, vel.z %.2f", d.x, d.y, KICK_OUT, h, want, room, ceilCut[pn] ? " CEILING CUT at launch" : "", pmo.vel.z));
 	}
 
@@ -1368,7 +1375,7 @@ class RSQGR_Core : EventHandler
 				pmo.player.keepmomentum = true;
 				pmo.vel.z = sqrt(2 * max(0.01, pmo.GetGravity()) * h);
 				rising[pn] = true;
-				flung[pn] = true;          // at full speed until you land
+				flung[pn] = false;         // slow with the world from here (the kick-off's note, KickOff)
 				int r = RSQGR_Util.SlowMo("g2.addtime", "DoubleJump!", DJ_TICS, pmo);
 				Log(pn, String.Format("DOUBLE JUMP: up %.1f units (vel.z %.2f), +0.5 s g2.addtime -> %d", h, pmo.vel.z, r));
 				Event(pn, "doublejump");
