@@ -42,25 +42,30 @@ float rsls_across()
 
 vec4 ProcessTexel()
 {
+	// LOW AMMO, GLITCHY AND SPORADIC (owner 2026-12-15 15:22: "less 'gone' and more 'glitchy and sporadic'"). The beam
+	// stays on: a red throb along its whole length. In irregular bursts (2-tic beats, some on, some off, in clumps) it
+	// crackles: 6 cm pieces flicker white, hot red or dim, a few small ones break out, and now and then the whole beam
+	// stutters out for one beat. The bursts come and go at random, so it never settles into a pattern.
 	float f = rsls_f();
 	float m0 = rsls_max(rsls_beam(0.0));
 	float x = f * rsls_ratio(m0);
 	float dcm = x * RSLS_FADE;
-	float seg = floor(timer * 17.5);
-	float piece = floor((dcm + mod(seg * 3.0, 23.0) * 0.7) / 16.0);
-	vec2 k = vec2(piece, seg);
-	bool drop = rsls_hash(k + vec2(0.0, 0.31)) < 0.28;
-	bool tear = !drop && rsls_hash(k + vec2(7.1, 0.0)) < 0.25;
-	vec3 col = rsls_hash(k + vec2(3.3, 5.7)) < 0.7 ? vec3(1.0, 0.12, 0.08) : vec3(1.0, 0.78, 0.78);
+	float tk = floor(timer * 35.0);
+	float beat = floor(timer * 17.5);
 	float b = m0 * max(1.0 - x, 0.5);
-#ifdef RSLS_FLAIR
-	if (!tear) discard;
-	float side = rsls_hash(k + vec2(1.9, 2.3)) < 0.5 ? 0.0 : 1.0;           // which plane it tore along
-	float off = (rsls_hash(k + vec2(4.4, 9.2)) < 0.5 ? 2.0 : 3.0) * (rsls_hash(k + vec2(8.8, 1.1)) < 0.5 ? -1.0 : 1.0);
-	if (rsls_plane() != side || abs(rsls_across() - off) > 0.5) discard;
-	return vec4(col * b, 1.0);
-#else
-	if (drop || tear) discard;
-	return vec4(col * b, 1.0);
-#endif
+	float throb = 0.8 + 0.2 * step(0.5, fract(timer * 3.0));
+	vec3 col = vec3(1.0, 0.16, 0.1) * b * throb;
+	bool burst = rsls_hash(vec2(beat, 1.3)) < 0.5 && rsls_hash(vec2(floor(timer * 3.0), 7.7)) < 0.7;
+	if (burst)
+	{
+		if (rsls_hash(vec2(beat, 9.1)) < 0.07) discard;                       // the whole beam stutters out
+		float piece = floor((dcm + rsls_hash(vec2(beat, 4.2)) * 6.0) / 6.0);
+		float r = rsls_hash(vec2(piece, beat));
+		if (r < 0.12) discard;                                                 // a small break
+		float j = 0.6 + 0.8 * rsls_hash(vec2(piece + 3.0, tk));                // brightness jitter, every tic
+		if (r < 0.4) col = vec3(1.0, 0.86, 0.86) * b * j;                      // white
+		else if (r < 0.6) col = vec3(1.0, 0.08, 0.04) * min(1.0, b * 1.5) * j; // hot red
+		else col = vec3(0.7, 0.08, 0.05) * b * j;                              // dim red
+	}
+	return vec4(col, 1.0);
 }

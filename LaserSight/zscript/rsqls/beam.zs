@@ -497,11 +497,10 @@ class RSQLS_Beams : StaticEventHandler
 		return elBits[h];
 	}
 
-	// LOW AMMO: the gun's magazine at or below RSQ Gun Cards' Low Ammo Share (rsqgc_lowammo_frac) when Gun Cards is loaded,
-	// else a quarter of the magazine; any gun when it is empty. The magazine is read as Gun Cards reads it (its
-	// zscript/rsqgc/card.zs RealMag, MagFrom, NoMag, Loaded, LoadedCap): BD22 VR Reloaded's real magazine (RSQ_Mag_<gun>,
-	// with its hand reload on), else a second ammo pile (Brutal Doom keeps the magazine in Ammo2) outside Brutal Doom's
-	// no-reloading play; a gun with no magazine counts its one pile.
+	// LOW AMMO: 3 shots or fewer left (owner 2026-12-15 15:22), any gun when it is empty. The magazine is read as RSQ Gun
+	// Cards reads it (its zscript/rsqgc/card.zs RealMag, MagFrom, NoMag, Loaded, LoadedCap): BD22 VR Reloaded's real
+	// magazine (RSQ_Mag_<gun>, with its hand reload on), else a second ammo pile (Brutal Doom keeps the magazine in Ammo2)
+	// outside Brutal Doom's no-reloading play; a gun with no magazine counts its one pile.
 	static bool LowAmmo(PlayerInfo p, Weapon w)
 	{
 		if (!w || !w.Ammo1 || !p || !p.mo) return false;
@@ -524,10 +523,10 @@ class RSQLS_Beams : StaticEventHandler
 		{
 			loaded = w.Ammo2.Amount; cap = w.Ammo2.MaxAmount; has = true;
 		}
+		// 3 SHOTS LEFT (owner 2026-12-15 15:22: "the lasser needs to start breaking up / reloading warning with 3 shots
+		// left"): the rounds loaded (the magazine, or the gun's one pile when it has none) over what a shot takes
 		if (loaded <= 0) return true;
-		if (!has || cap <= 0) return false;
-		let sh = CVar.GetCVar("rsqgc_lowammo_frac", p);
-		return loaded <= cap * (sh ? sh.GetFloat() : 0.25);
+		return loaded / max(1, w.AmmoUse1) <= 3;
 	}
 	// Brutal Doom's no-reloading play (Gun Cards' NoMag): NoReloading, or IsPlayingAsPurist on any gun but the SSG and the
 	// grenade launcher (those keep their magazine)
