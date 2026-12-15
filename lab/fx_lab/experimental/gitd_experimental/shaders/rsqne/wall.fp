@@ -158,7 +158,7 @@ void NE_Blast(inout Material m, float hot, float amount)
 //   a hard neon line where the wall meets the floor (and the ceiling), 1.4 units, world space (2026-12-15, owner: the
 //   line at the band's top edge broke into dashes wherever the floor changed height; at the seam it follows the room)
 //   light texels inside the band glow in the band's colour
-//   a slow scan line climbs the band
+//   a slow scan line climbs the band while a flash, a blast or the heartbeat runs; the neon follows the glow's brightness
 // The line is the glow's own colour: whatever GITD (or its profile, drift or reaction) puts there.
 // And from the room's code (common.glsl): a white-gold flash or a blast's fire, DOWN's pain red, the boss heartbeat.
 // Walltop code bits: 0 Neon Walls off, 1 Living Liquids off, 3 heartbeat, 4-7 flash, 11 DOWN.
@@ -179,8 +179,14 @@ void NE_Band(inout Material m, vec4 g, float d, float w, float plain, float hot,
 	float scan = (1.0 - smoothstep(0.4, 0.4 + aa + 0.8, abs(d - s))) * inside;
 	float hotTx = smoothstep(0.40, 0.78, NE_Luma(m.Base.rgb)) * inside;
 	float k = 1.0 + 1.6 * plain + 2.0 * hot + 0.8 * beat;
-	NE_Emit(m, c * (0.75 + 0.25 * inside), hotTx * 0.5 * k);
-	NE_Emit(m, mix(c, vec3(1.0), 0.25), clamp(line * (0.85 + 0.15 * k) + scan * 0.3 + (plain + hot) * inside * 0.35, 0.0, 1.0));
+	// the glow's own brightness (owner 2026-12-15 09:59: the profiles' breathing pulses were lost under the neon): GITD
+	// pulses a room by its glow colour's brightness each tic (rsqgd/handler.zs WriteSector), so the neon rises and falls
+	// with it; a flash, a blast or the heartbeat still lights it fully
+	float ev = clamp(plain + hot + beat, 0.0, 1.0);
+	float lvl = max(clamp(max(g.r, max(g.g, g.b)) * 1.15, 0.0, 1.0), ev);
+	// the scan line only runs while something happens (owner: "they can't be always on")
+	NE_Emit(m, c * (0.75 + 0.25 * inside), hotTx * 0.5 * k * lvl);
+	NE_Emit(m, mix(c, vec3(1.0), 0.25), clamp((line * (0.85 + 0.15 * k) + scan * 0.3 * ev + (plain + hot) * inside * 0.35) * lvl, 0.0, 1.0));
 }
 
 void SetupMaterial(inout Material material)

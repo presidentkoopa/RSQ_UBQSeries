@@ -325,7 +325,7 @@ OptionMenu "RSQNE_Options"
 {
 	Class "RSQNE_LiveMenu"   // live: each row shows its change behind the page (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK: NEON"
-	Option "Neon Walls", "rsqne_neon", "OnOff"             // tip: a neon line in the glow's own colour on the band, light texels glow, a scan line climbs
+	Option "Neon Walls", "rsqne_neon", "OnOff"             // tip: a neon line in the glow's own colour where walls meet floor and ceiling, breathing with the profile; a scan line climbs during blasts and flashes
 	Option "Living Liquids", "rsqne_liquids", "OnOff"      // tip: liquids and computer screens glow, breathe and ripple
 	Option "Liquid Variety", "rsqne_variety", "OnOff"      // tip: every pool takes one of 13 looks a map: green, blue, purple, ice, amber, gold, fire-blue, quicksilver, blood, abyss, ember black, ghost white, molten
 	Option "Explosions", "rsqne_blast", "OnOff"            // tip: a blast heats its room through Doom's fire (white, yellow, orange, red) and ripples out
