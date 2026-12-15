@@ -179,7 +179,11 @@ class TFLV_WeaponInfo : Object play {
       // PlayerPawn.RemoveInventory(i) doesn't set i.owner to null, even though
       // it absolutely should and the source code says it does, and this is most
       // obvious when dealing with Universal Pistol Start.
-      return (self.wpn == null || self.wpn.owner == null || !IsReallyInInventory(wpn.owner, self.wpn))
+      // VR PATCH (owner's crash 2026-12-15 07:17, RSQCLASS entering THE FORCE: "tried to read from address zero" in
+      // IsReallyInInventory): the test above is on self.wpn.owner, but the stack searched was wpn.owner, the NEW weapon's
+      // owner, which is null in the tic a weapon is taken from a hand that still names it (the Tutorial's kit reset
+      // between rooms; any mod that strips weapons). Search the owner that was tested; a null stack holds nothing.
+      return (self.wpn == null || self.wpn.owner == null || !IsReallyInInventory(self.wpn.owner, self.wpn))
         && self.IsEquivalentTo(wpn);
     }
 
@@ -202,6 +206,7 @@ class TFLV_WeaponInfo : Object play {
   }
 
   bool IsReallyInInventory(Actor stack, Actor needle) {
+    if (!stack) return false;
     for (Inventory inv = stack.inv; inv; inv = inv.inv) {
       if (inv == needle) return true;
     }
