@@ -245,10 +245,15 @@ class RSQML_GCopy : StaticEventHandler
 			if (!svcWheel) svcWheel = FindSvc("wr_RigService");
 			svcLook = gametic + TICRATE;
 		}
-		bool why = (svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1))
-			|| (svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1);
-		if (why) quietTill = gametic + RING;
-		return gametic < quietTill;
+		// THE GROUND POUND WORKS OFF A KICK (owner 2026-12-15 16:52: "why do you refuse to make ground pound work off of a
+		// kick"). Until now every two-hand gesture was silenced the whole time you were in the air after a Grapple
+		// kick-off ("g2.air"), and for RING tics after: a pound in the air after a kick could never be read. Now the
+		// Grapple silences them only while its hook is working (the claw out, the fly-to, the ledge snap: "g2.mode"),
+		// with no tics after; the moment the kick lands you off the monster, both fists down is a Ground Pound.
+		bool hook = svcGrapple && svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0;
+		bool wheel = svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1;
+		if (wheel) quietTill = gametic + RING;
+		return hook || gametic < quietTill;
 	}
 
 	// ---- BOTH HANDS ---------------------------------------------------------------------------------------------------
