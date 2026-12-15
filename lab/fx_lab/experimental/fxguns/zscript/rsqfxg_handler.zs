@@ -1,3 +1,5 @@
+// RSQ FX Lab: Guns -- the handler (2026-12-15, owner: the gun flashed every colour. Rarity Colours, Kill Streak, Reload
+// Ready Flash and Low Ammo Pulse are taken out: they all painted the whole gun. Heat stays.)
 // RSQ FX Lab: Guns -- the handler: every effect of the pack, found by name, never by a hard dependency.
 //
 //   OVERHEAT        BD22 VR Reloaded's Minigun and Plasma Gun (and their Purist and off-hand copies) heat as they fire:
@@ -466,24 +468,24 @@ class RSQFXG_Handler : EventHandler
 		}
 		// EXPERIMENTAL: a reload that just ended
 		int now = level.maptime;
-		bool rl = rsqfxgx_reload && InReload(p, wpn);
+		bool rl = false && InReload(p, wpn);
 		if (!rl && reloadSt[h]) readyUntil[h] = now + 10;
 		reloadSt[h] = rl;
 		int want = 0;
 		int lv = heat[h] >= 0.85 ? 4 : heat[h] >= 0.6 ? 3 : heat[h] >= 0.38 ? 2 : heat[h] >= 0.16 ? 1 : 0;
 		bool band = RSQFXG_Table.Gold[r] != "";
-		int sb = rsqfxgx_streak ? StreakBand(pn) : 0;
+		int sb = false ? StreakBand(pn) : 0;
 		// one skin at a time, the most urgent first: the ready flash, a hot barrel, low ammo, the kill chain, a warm
 		// barrel, the legendary's own colour
-		if (band && rsqfxgx_reload && readyUntil[h] > now) want = 5;
+		if (band && false && readyUntil[h] > now) want = 5;
 		else if (heatOn && hk != "" && lv >= 3) want = lv;
-		else if (band && rsqfxgx_lowammo && LowAmmo(wpn) && ((now / 6) & 1)) want = 9;
+		else if (band && false && LowAmmo(wpn) && ((now / 6) & 1)) want = 9;
 		else if (band && sb > 0) want = sb;
 		else if (heatOn && hk != "" && lv > 0) want = lv;
-		else if (band && (rsqfxgx_gold || rsqfxgx_rarity))
+		else if (band && (rsqfxgx_gold || false))
 		{
 			int rr = Rarity(wpn);
-			if (rr >= 0) want = (rsqfxgx_rarity && rr < 3) ? 6 + rr : 5;
+			if (rr >= 0) want = (false && rr < 3) ? 6 + rr : 5;
 		}
 		if (want && !LayersOk(p, wpn, r)) want = 0;
 		if (want != applied[h])
@@ -539,7 +541,7 @@ class RSQFXG_Handler : EventHandler
 	override void WorldThingDied(WorldEvent e)
 	{
 		let t = e.Thing;
-		if (!t || !t.bIsMonster || !rsqfxgx_on || !rsqfxgx_streak || stN.Size() < MAXPLAYERS) return;
+		if (!t || !t.bIsMonster || !rsqfxgx_on || !false || stN.Size() < MAXPLAYERS) return;
 		Actor k = t.target;
 		if (!k || !k.player) k = (e.Inflictor && e.Inflictor.player) ? e.Inflictor : null;
 		if (!k) return;

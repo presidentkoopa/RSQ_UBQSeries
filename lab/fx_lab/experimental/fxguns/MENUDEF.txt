@@ -20,20 +20,11 @@ OptionMenu "RSQFXG_Options"
 	Option "Heat on Every Gun", "rsqfxgx_heatall", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Legendaries", 1
-	// tip: A legendary gun's shots leave trails and tracers in its rarity's color.
 	Option "Legendary Trails", "rsqfxgx_legend", "OnOff", "rsqfxgx_on"
 	// tip: A legendary gun wears gold with a sweeping glint.
 	Option "Gold Legendaries", "rsqfxgx_gold", "OnOff", "rsqfxgx_on"
-	// tip: A legendary gun wears its rarity's band instead: green, blue, purple; the top rarity keeps gold.
-	Option "Rarity Colours", "rsqfxgx_rarity", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "In the Fight", 1
-	// tip: Kills within 3 seconds of each other light your guns: 3 green, 5 blue, 8 purple, 12 gold.
-	Option "Kill Streak", "rsqfxgx_streak", "OnOff", "rsqfxgx_on"
-	// tip: When a reload finishes the gun flashes gold for a moment: ready.
-	Option "Reload Ready Flash", "rsqfxgx_reload", "OnOff", "rsqfxgx_on"
-	// tip: A gun with under a fifth of its magazine or reserve left pulses red.
-	Option "Low Ammo Pulse", "rsqfxgx_lowammo", "OnOff", "rsqfxgx_on"
 	// tip: While time is slowed, shots leave smoke, air ripples and tracers you can watch fly.
 	Option "Slow-Mo Trails", "rsqfxgx_slowmo", "OnOff", "rsqfxgx_on"
 	StaticText " "
