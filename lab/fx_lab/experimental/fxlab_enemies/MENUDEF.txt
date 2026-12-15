@@ -1,0 +1,51 @@
+// RSQ Looks Test: one row under Options > Radiant Silvergun Options (the series' protected menu, made by RSQ Monsters
+// and the other series pk3s loaded before this one).
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	Submenu "RSQ FX Lab: Enemies (Experimental)", "RSQLT_Options"
+}
+
+OptionMenu "RSQLT_Options"
+{
+	Title "RSQ FX LAB: ENEMIES (EXPERIMENTAL)"
+	StaticText " "
+	// tip: Everything below at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight.
+	Option "Looks", "rsqlt_on", "OnOff"
+	// tip: White flash, squash and tier color when a monster is hit.
+	Option "Hit Flash", "rsqlt_flash", "OnOff"
+	StaticText " "
+	StaticText "Tier Looks", 1
+	Option "Green: Acid", "rsqlt_t_green", "OnOff"
+	Option "Blue: Zap", "rsqlt_t_blue", "OnOff"
+	Option "Purple: Plasma Veins", "rsqlt_t_purple", "OnOff"
+	Option "Cyan: Frost", "rsqlt_t_cyan", "OnOff"
+	Option "Brown: Healing Pulse", "rsqlt_t_brown", "OnOff"
+	Option "Yellow: On Fire", "rsqlt_t_yellow", "OnOff"
+	Option "FireBlu: Twin Flame", "rsqlt_t_fireblu", "OnOff"
+	Option "Gray: Stone", "rsqlt_t_gray", "OnOff"
+	Option "Red: Rage", "rsqlt_t_red", "OnOff"
+	Option "Abyss: Phasing", "rsqlt_t_abyss", "OnOff"
+	Option "Black: Smolder", "rsqlt_t_black", "OnOff"
+	Option "White: Boss Gold", "rsqlt_t_white", "OnOff"
+	StaticText " "
+	StaticText "Experimental: Per-Monster Looks", 1
+	// tip: Leans each near tier monster a hair (at most 2.25 degrees) so its shader knows which monster it is drawing. Everything below needs it.
+	Option "Per-Monster Channel", "rsqlt_x_bus", "OnOff"
+	// tip: Each monster's look runs on its own clock, so a pack stops pulsing in step.
+	Option "Own Clock", "rsqlt_x_clock", "OnOff"
+	// tip: Red goes full blast while berserk, Brown pulses when it heals, Gray cracks as it is hurt, Abyss changes for its second life, the rest flare while they wind up an attack.
+	Option "State Looks", "rsqlt_x_state", "OnOff"
+	// tip: The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier colour. Brightmaps stay lit.
+	Option "Shader Hit Flash", "rsqlt_x_flash", "OnOff"
+	// tip: When a monster steps up the ladder, its new tier rises up its body.
+	Option "Tier-up Wipe", "rsqlt_x_wipe", "OnOff"
+	// tip: A hard one-pixel outline in the tier's own colour, stepping through its shades like Doom's cycling flats. The hit ring steps through Doom's fire colours.
+	Option "Arcade Finish", "rsqlt_x_arcade", "OnOff"
+	// tip: Tints each monster by the number its shader reads. Red and white stripes: a bad read.
+	Option "Channel Debug", "rsqlt_x_debug", "OnOff"
+	StaticText " "
+	StaticText "Engine: Restart to Apply", 1
+	// tip: The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart.
+	Option "Material Shaders", "gl_customshader", "OnOff"
+}

@@ -63,6 +63,9 @@ class RSQGD_Handler : EventHandler
 	// ---- the look ----
 	RSQGD_Look look;
 	int activeProfile;
+	bool preview;        // LIVE MENU (2026-12-15): this mod's menu page is open, the world held still under it
+	int previewWasFrozen; //   the level's own freeze before the page froze it (put back after)
+	ui bool uiPreview;   //   the page as the menu side last told the play side
 	int seed;
 	String sig;
 	int cursor;
@@ -226,6 +229,7 @@ class RSQGD_Handler : EventHandler
 	// start, so a quit there (or a map that never starts this mod again) never leaves DarkDoom Lite in the config
 	override void WorldUnloaded(WorldEvent e)
 	{
+		if (preview) SetPreview(false);   // LIVE MENU: a map never ends held still by the page
 		if (!ddzModeHeld) return;
 		let m = CVar.FindCVar("ddz_mode");
 		if (m && ddzModeSaved >= 0 && ddzModeSaved <= 12) m.SetInt(ddzModeSaved);
@@ -236,6 +240,7 @@ class RSQGD_Handler : EventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		if (preview) { Level.setFrozen(previewWasFrozen != 0); preview = false; }   // LIVE MENU: never starts or loads frozen
 		if (e.IsSaveGame) return;
 		int n = Level.Sectors.Size();
 		// 2026-12-12 code read: a hub map you come back to (e.IsReopen) still holds the glow this mod wrote on the last
@@ -706,8 +711,10 @@ class RSQGD_Handler : EventHandler
 		int now = Level.maptime;
 		writesTic = writes;
 		if (!live) { live = true; CacheSettings(); AfterLoad(); }
-		if (randomizeAt > 0 && now >= randomizeAt) RandomizeApply();
-		if (shuffleAt > 0 && now >= shuffleAt) { shuffleAt = 0; CacheSettings(); Reroll(); }
+		if (randomizeAt > 0 && now >= randomizeAt) { RandomizeApply(); WriteNow(); }
+		if (shuffleAt > 0 && now >= shuffleAt) { shuffleAt = 0; CacheSettings(); Reroll(); WriteNow(); }
+		// LIVE MENU: while the page is open a setting is read every tic and the whole map written at once
+		if (preview && Settings() != sig) { CacheSettings(); SettingsMoved(); WriteNow(); }
 		if (B("rsqgd_enabled", true) != cOn) SwitchNow();     // the glow and the darkness switch together (SwitchNow)
 
 		if (now % 35 == 17) Second();
@@ -766,6 +773,44 @@ class RSQGD_Handler : EventHandler
 		writesTic = writes - writesTic;
 		msTic = MSTimeF() - t0;
 		msPeak = max(msPeak, msTic);
+	}
+
+	// ---- LIVE MENU (owner 2026-12-15: "MAKE THIS UPDATE IN MENU") -------------------------------------------------------
+	// While this mod's own page (RSQGD_LiveMenu: the main page and Test and Debug) is the current menu, in a game played
+	// alone, the menu stops pausing the game: menuactive is set to Menu.OnNoPause (writable from ui, base.zs:225; the
+	// ticker skips the pause for it, p_tick.cpp:61), so the map keeps drawing and every change on the page shows behind
+	// it. The world is frozen meanwhile (Level.setFrozen; the event handlers' WorldTick still runs), so nothing attacks
+	// while you choose. Any other menu pauses as before. A netgame is left alone.
+	override void UiTick()
+	{
+		bool want = !multiplayer && gamestate == GS_LEVEL && menuactive != Menu.Off && LivePage();
+		if (want && menuactive == Menu.On) menuactive = Menu.OnNoPause;
+		if (want == uiPreview) return;
+		if (!want && menuactive == Menu.OnNoPause) menuactive = Menu.On;
+		uiPreview = want;
+		EventHandler.SendNetworkEvent("rsqgd_preview", want ? 1 : 0);
+	}
+
+	static ui bool LivePage()
+	{
+		let m = Menu.GetCurrentMenu();
+		return m && m is "RSQGD_LiveMenu";
+	}
+
+	void SetPreview(bool on)
+	{
+		if (on == preview) return;
+		preview = on;
+		if (on) { previewWasFrozen = Level.isFrozen() & 1; Level.setFrozen(true); }
+		else Level.setFrozen(previewWasFrozen != 0);
+	}
+
+	// every plane written this tic (as SwitchNow does), for the menu's buttons and its settings: the change shows at once
+	void WriteNow()
+	{
+		for (int i = 0; i < group.Size(); i++) WriteSector(i);
+		cursor = 0;
+		dirty = false;
 	}
 
 	// a setting moved: the look rebuilt and the map to be written again (Second, once a second; SwitchNow at once)
@@ -953,6 +998,7 @@ class RSQGD_Handler : EventHandler
 	{
 		if (!ready) return;
 		if (e.Name == "bonsai-level-up") { BonsaiEvent(e); return; }
+		if (e.Name ~== "rsqgd_preview") { if (!multiplayer) SetPreview(e.Args[0] != 0); return; }
 		// SHUFFLE and RANDOMIZE stand down while a sequence owns the glow, as the Randomize Colours button does (GD7, 2026-11-16)
 		if ((e.Name ~== "rsqgd_shuffle" || e.Name ~== "rsqgd_randomize") && SequenceBusySynced())
 		{
@@ -974,6 +1020,7 @@ class RSQGD_Handler : EventHandler
 				return;
 			}
 			Reroll();
+			WriteNow();
 			return;
 		}
 		if (e.Name ~== "rsqgd_randomize") { RandomizeLook(); return; }
@@ -989,6 +1036,7 @@ class RSQGD_Handler : EventHandler
 				return;
 			}
 			Reroll();
+			WriteNow();
 			return;
 		}
 		// TEST TRIGGERS (console, for the rig and for trying the reactions without the other mods):

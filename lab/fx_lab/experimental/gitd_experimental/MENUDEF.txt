@@ -1,0 +1,334 @@
+// RSQ Glow In The Dark -- options. Options -> Radiant Silvergun Options -> RSQ Glow In The Dark. The series' menu standard
+// (design/MENU_STANDARD.md, owner 11-24): the front page holds the choices a player makes, On / Off, short labels; everything
+// else (and the built-in DarkDoomZ's advanced and fog rows, its own pages folded in) is on Test and Debug. Reset All (the
+// series' RSQGDResetAll) covers every cvar a row names on both pages. No presets. Each row's "// tip:" says what it does.
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQGD_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQGDRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	Submenu "RSQ Glow In The Dark", "RSQGD_Options"
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionValue "RSQGD_Reroll"
+{
+	0, "Never"
+	1, "Every Map"
+	2, "On Death"
+	3, "Level Up"
+	4, "Timed"
+}
+OptionValue "RSQGD_LiquidOwn"
+{
+	0, "Room Colour"
+	1, "By Profile"
+	2, "Own Colour"
+}
+OptionValue "RSQGD_GroupBy"
+{
+	0, "By Profile"
+	1, "Tag Group"
+	2, "Each Room"
+}
+OptionValue "RSQGD_Items"
+{
+	0, "Off"
+	1, "Keys"
+	2, "Plus Health"
+	3, "Plus Ammo"
+}
+OptionValue "RSQGD_MbColour"
+{
+	0, "Blood Red"
+	1, "Boss Colour"
+	2, "Custom"
+}
+OptionValue "RSQGD_PlaneMode"
+{
+	0, "Any Colour"
+	1, "Fixed"
+	2, "Profile"
+	3, "Off"
+}
+OptionValue "RSQGD_Shape"
+{
+	0, "Steady"
+	1, "Breathe"
+	2, "Heartbeat"
+	3, "Candle"
+	4, "Hue Drift"
+	5, "Ripple"
+	6, "Shimmer"      // 6..9: Variety's new shapes (zscript/rsqgd/variety.zs), held to its harshness guard
+	7, "Sweep"
+	8, "Sparkle"
+	9, "Neon Buzz"
+}
+OptionValue "RSQGD_Variety"
+{
+	0, "Off"
+	1, "Experimental"
+	2, "My Settings"
+}
+OptionValue "RSQGD_RoomCol"
+{
+	0, "Random"
+	1, "By Texture"
+	2, "Mixed"
+}
+OptionValue "RSQGD_Harmony"
+{
+	0, "Off"
+	1, "Analogous"
+	2, "Complementary"
+	3, "Triad"
+	4, "Split"
+	5, "Mono"
+	6, "Random Scheme"
+}
+OptionValue "RSQGD_CLiquid"
+{
+	0, "Own Colour"
+	1, "Blend"
+	2, "Room Colour"
+}
+OptionValue "RSQGD_LightStyle"
+{
+	0, "Normal"
+	1, "Subdued"
+}
+OptionValue "RSQGD_Debug"
+{
+	0, "Off"
+	1, "Per Map"
+	2, "Every Second"
+}
+OptionMenu "RSQGD_Options"
+{
+	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
+	Title "RSQ GLOW IN THE DARK"
+	// tip: Turns the whole glow on or off.
+	Option "Glow In The Dark", "rsqgd_enabled", "OnOff"
+	// tip: The colour profile the map's glow uses: a named one, a random one, or Custom.
+	RSQGDProfile "Profile", "rsqgd_profile"
+	// THE FOUR COLOUR ROWS ON THIS PAGE (owner 2026-11-24 23:36: "why aren't they on the main gitd page? i specifically
+	// asked about these")
+	// tip: Switches to a different named profile now (its own colours, pulse and look).
+	Command "Shuffle Profile", "netevent rsqgd_shuffle"
+	// tip: Makes up a whole new look now (colours, pulse, strength) and switches Profile to Custom.
+	Command "Randomize Look", "netevent rsqgd_randomize"
+	// tip: The overall glow strength, on top of the profile's.
+	Slider "Strength", "rsqgd_strength", 0.1, 2.0, 0.05, 2
+	StaticText " "
+	StaticText "Colours", 1
+	// tip: New colours on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays.
+	Option "Reroll Colours", "rsqgd_reroll", "RSQGD_Reroll"
+	// rows greyed while they do nothing (GD14, 2026-11-16; menu.zs RSQGD_Cond)
+	// tip: How many minutes between new colours when Reroll Colours is Timed.
+	RSQGDCSlider "Reroll Every (min)", "rsqgd_reroll_min", 1, 30, 1, 0, "rsqgd_reroll!=4"
+	// tip: New colours now, the same profile and look.
+	Command "Randomize Colours", "rsqgd_recolour"
+	StaticText " "
+	StaticText "Darkness", 1
+	// tip: How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level.
+	Option "Darkness Mode", "ddz_mode", "RSQGD_DDZ_Modes"   // DarkDoomZ, built in (MENUDEF.ddz; its own pages folded in 11-24)
+	// tip: How dark the built-in DarkDoomZ makes the map.
+	Option "Darkness Level", "ddz_preset", "RSQGD_DDZ_Levels"
+	StaticText " "
+	StaticText "Glow Types", 1
+	// tip: Floors and ceilings glow on every room's walls.
+	Option "Floors and Ceilings", "rsqgd_planes", "OnOff"
+	// tip: Liquids glow.
+	Option "Liquids Glow", "rsqgd_liquids", "OnOff"
+	// tip: Switches, exits, locked doors and teleporter pads glow.
+	Option "Switches and Exits", "rsqgd_things", "OnOff"
+	// tip: Keys and pickups are drawn bright: keys and powerups, plus health and armour, plus ammo and weapons.
+	Option "Keys and Pickups", "rsqgd_items", "RSQGD_Items"
+	// tip: While a miniboss lives, the map turns its colour and throbs.
+	Option "Boss Tint", "rsqgd_mb", "OnOff"
+	StaticText " "
+	// VARIETY (EXPERIMENTAL build, owner 2026-12-07): decoration only. The five rows show what Experimental uses and are
+	// greyed unless Variety is My Settings (menu.zs RSQGDVOption).
+	StaticText "Variety (Experimental)", 1
+	// tip: Off: the look as before. Experimental: rooms coloured by their textures in one scheme, a slow drift, mixed pulses, sky tint. My Settings: the rows below.
+	Option "Variety", "rsqgd_variety", "RSQGD_Variety"
+	// tip: Each room's colour: at random (as before), from its wall and floor textures, or its texture's hue in the profile's mood.
+	RSQGDVOption "Room Colours", "rsqgd_roomcol", "RSQGD_RoomCol", 2
+	// tip: One colour scheme per map, re-rolled with the colours: analogous, complementary, triad, split, mono, or one at random.
+	RSQGDVOption "Colour Harmony", "rsqgd_harmony", "RSQGD_Harmony", 6
+	// tip: The whole palette's hue sways slowly, like a day and night cycle.
+	RSQGDVOption "Ambient Drift", "rsqgd_drift", "OnOff", 1
+	// tip: Rooms get different pulse shapes, most often the profile's own.
+	RSQGDVOption "Mixed Pulses", "rsqgd_mixpulse", "OnOff", 1
+	// tip: Rooms under the sky take the sky's colour.
+	RSQGDVOption "Sky Tint", "rsqgd_skytint", "OnOff", 1
+	StaticText " "
+	// tip: Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log.
+	// tip: Neon line, living liquids in 13 colours, explosion and DOWN reactions, beacons, muzzle pulse, boss heartbeat.
+	Submenu "Neon", "RSQNE_Options"
+	Submenu "Test and Debug", "RSQGD_Test"
+	// the two Profile rows are this mod's own row kind, which the shared Reset All does not read: named here
+	// tip: Puts every RSQ Glow In The Dark setting back to its default.
+	RSQGDResetAll "Reset All", "Reset all RSQ Glow In The Dark settings?", "rsqgd_profile rsqgd_c_palette"
+}
+
+OptionMenu "RSQGD_Test"
+{
+	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
+	Title "RSQ GLOW IN THE DARK: TEST AND DEBUG"
+	StaticText "Glow", 1
+	// (Reroll Colours, Reroll Every, Randomize Colours, Shuffle Profile and Randomize Look are on the first page since 2026-11-24)
+	// tip: The glow's height up the walls; 64 is the profile as written.
+	Slider "Glow Height", "rsqgd_height", 8, 256, 8, 0
+	// tip: The colour of liquids: the room's colour, as the profile says, or always their own.
+	Option "Liquid Colour", "rsqgd_liquid_own", "RSQGD_LiquidOwn"
+	// tip: Each liquid breathes in its own colour and rhythm.
+	Option "Living Liquids", "rsqgd_living", "OnOff"
+	// tip: Something dying in a liquid flares the pool.
+	Option "Splash Flares", "rsqgd_splash", "OnOff"
+	// tip: Also glows flats whose name says liquid, for unknown map packs.
+	Option "Guess Liquids by Name", "rsqgd_guess", "OnOff"
+	// tip: Floors that hurt and are not a known liquid throb red.
+	Option "Hurt Floors Throb Red", "rsqgd_hazards", "OnOff"
+	// tip: Secret rooms shimmer gold until found.
+	Option "Secret Rooms Shimmer", "rsqgd_secrets", "OnOff"
+	// tip: The glow is stronger in dark rooms.
+	Option "Stronger in the Dark", "rsqgd_darkboost", "OnOff"
+	// tip: One colour per tag group or per room, or as the profile decides.
+	Option "One Colour Per", "rsqgd_groupby", "RSQGD_GroupBy"
+	// tip: Blends neighbouring rooms' colours for seamless walls.
+	Option "Blend Rooms", "rsqgd_blend", "OnOff"
+	// tip: Ordinary doors get a faint cool edge too.
+	Option "Ordinary Doors Too", "rsqgd_things_doors", "OnOff"
+	// tip: How strongly switches, exits and doors glow.
+	Slider "Things Strength", "rsqgd_things_strength", 0.2, 2.0, 0.1, 1
+	StaticText " "
+	StaticText "Reactions", 1
+	// tip: The Boss Tint colour: blood red, the boss's own, or custom.
+	Option "Tint Colour", "rsqgd_mb_colour", "RSQGD_MbColour", "rsqgd_mb"
+	// tip: The custom Boss Tint colour.
+	RSQGDCColor "Custom Tint", "rsqgd_mb_custom", "rsqgd_mb==0|rsqgd_mb_colour!=2"
+	// tip: The map darkens while the boss lives.
+	Option "Darken the Map", "rsqgd_mb_darken", "OnOff", "rsqgd_mb"
+	// tip: How much light the map loses while the boss lives.
+	RSQGDCSlider "Darken By", "rsqgd_mb_dark", 8, 128, 8, 0, "rsqgd_mb==0|rsqgd_mb_darken==0"
+	// tip: A wave rolls across the map's glow on a level up.
+	Option "Level Up Wave", "rsqgd_wave", "OnOff"
+	// tip: The level up wave's colour.
+	RSQGDCColor "Wave Colour", "rsqgd_wave_color", "rsqgd_wave==0"
+	// tip: The glow climbs with the kill chain.
+	Option "Combo Glow", "rsqgd_combo", "OnOff"
+	// tip: How much the glow climbs per kill in the chain.
+	Slider "Combo Per Kill", "rsqgd_combo_gain", 0.02, 0.2, 0.02, 2
+	// tip: The glow drains toward cold grey while time is slowed.
+	Option "SlowMo Drain", "rsqgd_slowmo", "OnOff"
+	StaticText " "
+	StaticText "Custom Profile", 1
+	// (greyed unless Profile is Custom; the fixed colours unless that plane's mode is Fixed Colour; GD14)
+	// tip: The custom profile's floor glow: any colour, fixed, a profile's colours, or off.
+	RSQGDCOption "Floor Glow", "rsqgd_c_floor_mode", "RSQGD_PlaneMode", "rsqgd_profile!=0"
+	// tip: The custom profile's ceiling glow: any colour, fixed, a profile's colours, or off.
+	RSQGDCOption "Ceiling Glow", "rsqgd_c_ceil_mode", "RSQGD_PlaneMode", "rsqgd_profile!=0"
+	// tip: The named profile whose colours the custom profile uses.
+	RSQGDProfile "Colours From", "rsqgd_c_palette", 1, "rsqgd_profile!=0"   // the named profiles only (GD5)
+	// tip: The fixed floor colour's red.
+	RSQGDCSlider "Floor Red", "rsqgd_floor_r", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_floor_mode!=1"
+	// tip: The fixed floor colour's green.
+	RSQGDCSlider "Floor Green", "rsqgd_floor_g", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_floor_mode!=1"
+	// tip: The fixed floor colour's blue.
+	RSQGDCSlider "Floor Blue", "rsqgd_floor_b", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_floor_mode!=1"
+	// tip: The fixed ceiling colour's red.
+	RSQGDCSlider "Ceiling Red", "rsqgd_ceil_r", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_ceil_mode!=1"
+	// tip: The fixed ceiling colour's green.
+	RSQGDCSlider "Ceiling Green", "rsqgd_ceil_g", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_ceil_mode!=1"
+	// tip: The fixed ceiling colour's blue.
+	RSQGDCSlider "Ceiling Blue", "rsqgd_ceil_b", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_ceil_mode!=1"
+	// tip: The custom profile's glow strength.
+	RSQGDCSlider "Custom Strength", "rsqgd_c_strength", 0.1, 2.0, 0.05, 2, "rsqgd_profile!=0"
+	// tip: How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift, ripple, shimmer, sweep, sparkle or neon buzz.
+	RSQGDCOption "Pulse", "rsqgd_c_shape", "RSQGD_Shape", "rsqgd_profile!=0"
+	// tip: The custom profile's liquids: their own colour, blended, or the room's colour.
+	RSQGDCOption "Custom Liquids", "rsqgd_c_liquid", "RSQGD_CLiquid", "rsqgd_profile!=0"
+	// tip: How far the custom colours wander.
+	RSQGDCSlider "Colour Wander", "rsqgd_c_jitter", 0, 1, 0.05, 2, "rsqgd_profile!=0"
+	// tip: The custom floor glow's balance.
+	RSQGDCSlider "Floor Balance", "rsqgd_c_floor_gain", 0, 2, 0.1, 1, "rsqgd_profile!=0"
+	// tip: The custom ceiling glow's balance.
+	RSQGDCSlider "Ceiling Balance", "rsqgd_c_ceil_gain", 0, 2, 0.1, 1, "rsqgd_profile!=0"
+	// (Hue Drift turns at most 6 a minute whatever this says: nothing flashes, GD9)
+	// tip: Pulses per minute; Hue Drift turns at most 6 a minute, and the four new shapes keep to their own gentle limits.
+	RSQGDCSlider "Pulse Speed (/min)", "rsqgd_c_rate", 1, 90, 1, 0, "rsqgd_profile!=0|rsqgd_c_shape==0"
+	// tip: How deep the pulse goes.
+	RSQGDCSlider "Pulse Depth", "rsqgd_c_depth", 0, 1, 0.05, 2, "rsqgd_profile!=0|rsqgd_c_shape==0"
+	StaticText " "
+	StaticText "Variety", 1
+	// tip: Minutes for one slow sway of the Ambient Drift.
+	RSQGDCSlider "Drift Minutes", "rsqgd_drift_min", 1, 30, 1, 0, "rsqgd_variety==0"
+	// tip: How far the Ambient Drift sways round the colour wheel, in degrees; 360 turns all the way.
+	RSQGDCSlider "Drift Range", "rsqgd_drift_range", 30, 360, 30, 0, "rsqgd_variety==0"
+	StaticText " "
+	StaticText "Darkness (DarkDoomZ)", 1
+	// tip: Sets the darkness mode and level to the chosen profile's pairing.
+	RSQGDPairing "Pair Darkness to Profile"
+	// tip: Adjusts the initial light level.
+	Slider "Pre Gain", "ddz_pregain", -255, 255, 1, 0
+	// tip: Adjusts the final light level.
+	Slider "Post Gain", "ddz_postgain", -255, 255, 1, 0
+	// tip: Clamps the darkest light level to this minimum.
+	Slider "Min Light Level", "ddz_minlight", 0, 16, 1, 0
+	// tip: Whether the darkening applies to sky sectors (some skyboxes may still be affected).
+	Slider "Sky Sectors", "ddz_skymode", 0.0, 1.0, 0.1, 1
+	// tip: Keeps or removes sector light effects such as flicker and pulse; needs a map or game reload.
+	Option "Sector Light Effects", "ddz_lighting", "RSQGD_DDZ_Sector_Effects"
+	// tip: The engine's fog mode.
+	Option "$GLPREFMNU_FOGMODE", gl_fogmode, "FogMode"
+	// tip: How dense the darkness fog is.
+	Slider "Fog Density", ddz_fog, 0, 512, 8, 0
+	StaticText " "
+	StaticText "Lights", 1
+	// tip: Our lights: normal, or subdued (double radius, half brightness).
+	Option "Light Style", "rsqgd_light_style", "RSQGD_LightStyle"
+	// tip: Real lights over the largest pools (Quest 0, PCVR 4).
+	Slider "Lights Over Pools", "rsqgd_liq_lights", 0, 8, 1, 0
+	// tip: Small lights on the most important items (Quest 0, PCVR 6).
+	Slider "Lights on Items", "rsqgd_item_lights", 0, 12, 1, 0
+	StaticText " "
+	StaticText "Debug", 1
+	// tip: How many rooms are rewritten per tic at most while something moves.
+	Slider "Rooms per Tic", "rsqgd_budget", 32, 1024, 32, 0
+	// tip: The colour seed used when Reroll Colours is Never.
+	RSQGDCSlider "Colour Seed", "rsqgd_seed", 0, 65535, 1, 0, "rsqgd_reroll!=0"   // used by Reroll Colours: Never only
+	// tip: Logs a line per map, or also a line every second.
+	Option "Debug Log", "rsqgd_debug", "RSQGD_Debug"
+}
+
+// ---- RSQ GITD Neon, merged in (2026-12-15) ----
+OptionMenu "RSQNE_Options"
+{
+	Class "RSQNE_LiveMenu"   // live: each row shows its change behind the page (2026-12-15, handler.zs UiTick)
+	Title "RSQ GLOW IN THE DARK: NEON"
+	Option "Neon Walls", "rsqne_neon", "OnOff"             // tip: a neon line in the glow's own colour on the band, light texels glow, a scan line climbs
+	Option "Living Liquids", "rsqne_liquids", "OnOff"      // tip: liquids and computer screens glow, breathe and ripple
+	Option "Liquid Variety", "rsqne_variety", "OnOff"      // tip: every pool takes one of 13 looks a map: green, blue, purple, ice, amber, gold, fire-blue, quicksilver, blood, abyss, ember black, ghost white, molten
+	Option "Explosions", "rsqne_blast", "OnOff"            // tip: a blast heats its room through Doom's fire (white, yellow, orange, red) and ripples out
+	Option "DOWN Pain Red", "rsqne_down", "OnOff"          // tip: the map drains to Doom's pain red while you are DOWN; a revive sweeps it white to gold
+	Option "Splash Flares", "rsqne_splash", "OnOff"        // tip: a death in a liquid flares the pool
+	Option "Muzzle Pulse", "rsqne_muzzle", "OnOff"         // tip: every shot flashes your room's neon
+	Option "Boss Heartbeat", "rsqne_boss", "OnOff"         // tip: while a miniboss lives the neon beats red
+	Option "Beacons", "rsqne_beacons", "OnOff"             // tip: lights on walk-over exits, teleport exits and secrets
+	Option "Showcase", "rsqne_showcase", "OnOff"           // tip: plays a blast, the heartbeat, muzzle flashes and DOWN round you every 9 seconds
+}

@@ -1,0 +1,68 @@
+RSQ Glow In The Dark -- credits
+================================
+
+The owner's Glow In The Dark 1.1 (October 2021), rewritten in ZScript for stock QuestZDoom 17.3 (ZScript and lumps
+only, no engine changes). 1.1's own files are kept unmodified in the repo's original/ folder (not shipped).
+
+GLOW IN THE DARK 1.1 -- presidentkoopa (the project owner)
+  "Assembled and mostly written by PresidentKoopa." The idea, the menu, the floor/ceiling glow script as he modified
+  it, and the Glow list: every liquid in Doom, the HD liquids and Brutal Doom's splashes ("Which involved a lot of
+  typing. Ugh."). That list ships unchanged here as GLDEFS.txt.
+
+WALL GLOW -- after ColorfulMaps
+  1.1's floor/ceiling glow script was "extensively modified from a modified offshoot of ColorfulMaps (initially by
+  Solid_Head)", specifically Colorfulmaps_v3.pke aka "Lite" by NightFright (page 3 of the ZDoom forum thread,
+  https://forum.zdoom.org/viewtopic.php?t=66484&f=43). This pk3 carries no ACS; the ZScript is new, the behaviour is
+  theirs and the owner's.
+
+GLOWING LIQUIDS -- after GlowingLiquids
+  1.1's liquid glow was "built off of GlowingLiquids by Finder153"
+  (https://forum.zdoom.org/viewtopic.php?f=46&t=69911); its GLDEFS list was extensively added to by the owner.
+
+MORE LIGHTS -- Jakie (GitHub: SnakieJakie)
+  https://github.com/SnakieJakie/More-Lights (ZDoom forum: https://forum.zdoom.org/viewtopic.php?f=46&t=72206).
+  Glowing flats and dynamic lights for GZDoom/Zandronum; discontinued by its author on 18 August 2023 (abandoned).
+  The owner: Glow In The Dark changed because he added More Lights to it. 1.1's own readme says More Lights 2.3
+  "shares a lot of commonalities with this" and recommends playing them together.
+  Licence (the repo's README, as of 2026-11-06): "I (Jakie) is giving you full permission to use More Lights for any
+  projects. No need to ask me. Have fun!" and "Anyone is free to download the last version and build off of my
+  work, even without credit." (Its earlier "Jakie License" (c) 2022 Jakie -- use, copy, modify, merge, publish,
+  distribute and sublicense, but not sell -- was deleted by the author on 2023-08-19.) Credited here all the same.
+  Its glowing-flat list is merged into this pack's GLDEFS.txt by the owner (computer screens, blood falls and the
+  rest of More Lights' glow entries, alongside 1.1's liquids). No More Lights dynamic lights are shipped.
+
+RS RADIANCE -- presidentkoopa
+  The owner's later direction for this concept (UZDXREMA): colour policies in a seeded window, seamless rooms,
+  waves, looks, reactive lighting. Ideas carried over where QuestZDoom 17.3 allows; no code copied.
+
+WRITTEN FOR THIS PACK
+  All ZScript (zscript/rsqgd): the map-start pass, profiles, the writer, living liquids, the things that matter,
+  the reactions, the service, the menu rows. tools/gen_liquids.py.
+  "Subdued" light style: the idea of the Subdued Lights mod (double radius, half brightness), applied to this
+  mod's own few lights only; nothing of that mod is used.
+
+DARKDOOMZ -- Sterling Parker (Caligari87), built in (owner, 2026-11-09: "DDZ will always be loaded, we can bake it
+  into GITD with full credit"). DarkDoomZ (C) 2018 Sterling Parker (aka "Caligari87"), zlib licence; this copy is
+  from the 2022 release (darkdoomz.pk3, https://github.com/caligari87/darkdoomz, commit bcaaab8; "(C) 2022" in its
+  shipped licence). A ZScript clone of Josh771's (SidDoyle's) Dark Doom: it darkens every map, with presets, a
+  flashlight and its own settings. Its licence, credits, readme and idgames text ship unchanged in DarkDoomZ/ inside
+  this pk3. THIS IS AN ALTERED VERSION, not the original: each altered file says so in its first lines --
+    zscript/rsqgd/ddz.zs   (zscript.zsc) the handler and menu classes renamed DarkDoomZ_* -> RSQGD_DDZ_*; its
+                           flashlight removed (the flashlight and spotlight classes, the item given at spawn); the
+                           darkness is off while Glow In The Dark is off (owner 11-09: GITD and DDZ are one)
+    CVARINFO.ddz           (cvarinfo.txt) its cvars, same names and defaults, less the three flashlight cvars; header
+    MENUDEF.ddz            (menudef.txt) its Options entry removed (reached from this mod's page), names RSQGD_DDZ_*;
+                           its flashlight settings page and their option lists removed
+    MAPINFO.txt            its handler added as RSQGD_DDZ_Handler
+    NOT SHIPPED (with the flashlight): its keyconf.txt (the flashlight key), sndinfo.txt and the click sound
+    DDZCLK01.ogg, and its logo darkdoomz.png (by Accensus).
+  DarkDoomZ's own credits (DarkDoomZ/credits.md): inspiration Josh771's Dark Doom (no code used); code Kinsie (Fancy
+  Doom), Gutawer (per-sector iteration), FishyClockwork (lighting adjustment), phantombeta and Marisa Kirisame (sector
+  light effect removal), Accensus (iterator, addon support, logo); sound mshahen, "Flashlight On/Off Clicks"
+  (freesound.org 271109, modified), CC BY 3.0 (the click is not shipped here); testing Fort of Hard Knox, a1337spy,
+  Orange Bomb.
+  The pairing row, the miniboss darkening through ddz_postgain and the rest of this mod's DarkDoomZ use are ours.
+  Do not load the separate darkdoomz.pk3 as well: the engine stops at start-up ("cvar 'ddz_mode' already exists").
+
+PLAYS WELL WITH (not bundled)
+  1.1's readme also recommended More Lights (above), Lights2.wad, Subtle Lights and SynthDoom Vol4.

@@ -93,6 +93,7 @@ OptionValue "RSQGD_Debug"
 }
 OptionMenu "RSQGD_Options"
 {
+	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK"
 	// tip: Turns the whole glow on or off.
 	Option "Glow In The Dark", "rsqgd_enabled", "OnOff"
@@ -145,6 +146,7 @@ OptionMenu "RSQGD_Options"
 
 OptionMenu "RSQGD_Test"
 {
+	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK: TEST AND DEBUG"
 	StaticText "Glow", 1
 	// (Reroll Colours, Reroll Every, Randomize Colours, Shuffle Profile and Randomize Look are on the first page since 2026-11-24)

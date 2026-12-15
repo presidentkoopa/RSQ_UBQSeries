@@ -169,3 +169,10 @@ class OptionMenuItemRSQGDCColor : OptionMenuItemColorPicker
 	override bool IsGrayed() { return Super.IsGrayed() || (mCond && mCond.Holds()); }
 	override bool Selectable() { return !IsGrayed(); }
 }
+
+// LIVE MENU (owner 2026-12-15): the class of this mod's two pages (MENUDEF RSQGD_Options and RSQGD_Test). It adds nothing
+// to a stock option menu; RSQGD_Handler.UiTick looks for it to keep the game running (and the world frozen) while one of
+// these pages is the current menu, so every change shows on the map behind it.
+class RSQGD_LiveMenu : OptionMenu
+{
+}
