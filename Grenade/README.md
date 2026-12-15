@@ -78,6 +78,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Pin With Your Teeth | On | Bring the grenade to your mouth and hold fire to pull the pin with your teeth. |
 | Grenade Types | All Types | All Types: alt fire cycles all nine kinds. Frag Only: just the frag. |
 | Shoot Grenades | On | Shoot a thrown grenade to set it off. Skeet it in the air. |
+| Quick Grenade | In Hand | The kind the Quick Grenade key throws, whatever kind is in your hand. In Hand: the kind your hand is on. |
 | Test and Debug | (page) | Brutal Doom tie-ins, grenade kinds, barrels, throw numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. Asks first. |
 

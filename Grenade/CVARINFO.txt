@@ -9,6 +9,7 @@ nosave bool   rsqgn_on          = true;   // the whole grenade (with Brutal Doom
 // before). On, it does NOT stand down: RSQ Grenade runs with BD22 VR loaded. THE HANDSHAKE: BD22 VR Reloaded reads this cvar BY NAME
 // (CVar.FindCVar("rsqgn_replace_bd"): null when RSQ Grenade is not loaded) and stands its own grenade down while it is true.
 nosave bool   rsqgn_replace_bd  = true;    // on by default since 2026-11-16 (owner: "Make it on"): RSQ Grenade is the grenade on a Brutal Doom VR Reloaded order too
+user   int    rsqgn_quick_kind  = -1;     // Quick Grenade's own kind (owner 2026-12-15 12:53): -1 the kind in your hand, else 0 Frag .. 8 Infight (RSQGN_Kind); a kind you do not own throws the one in your hand
 user   bool   rsqgn_quick       = true;   // Quick Grenade (owner 11-10): the Quick Grenade key, or BD22's Toss Grenade key (+user1) only while BD22 VR Reloaded is loaded, throws one, as BD22 throws (hand.zs QuickThrow)
 nosave int    rsqgn_start       = 3;      // grenades you start with (a new game, or after dying); 0-8
 nosave bool   rsqgn_scatter     = true;   // grenades scattered beside each map's items (the UAC Survival Pack's way)

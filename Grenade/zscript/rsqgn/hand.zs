@@ -717,7 +717,8 @@ class RSQGN_Handler : EventHandler
 	//   - the flight: A_ThrowGrenade(.., 5, 45, 5) from the pawn (5 units above its default 35, 45 units a tic along the
 	//     view, 5 up turned by the pitch, half the pawn's own speed, the engine's own random spread), with HandGrenade's
 	//     gravity 0.7, bounce 0.6 and wall bounce 0.3;
-	//   - its fuse, its kind and the rest are this pack's grenade (the kind in hand, Gun Bonsai VR's claim);
+	//   - its fuse, its kind and the rest are this pack's grenade (its kind: the Quick Grenade row, else the kind in hand;
+	//     Gun Bonsai VR's claim);
 	//   - RSQ SlowMo: eight tics out, its Quick Grenade trigger (Your Triggers) slows the world so it can be shot in the air.
 	// Off with Quick Grenade (rsqgn_quick, per player). Rig: not yet shown.
 	const QUICK_PIN = 7;
@@ -791,7 +792,11 @@ class RSQGN_Handler : EventHandler
 		g.fuse = fuse;
 		g.fuseTotal = fuse;
 		g.dmgMult = 1.0;
-		g.kind = RSQGN_Kind.Owns(pmo, kind[n]) ? kind[n] : RSQGN_Kind.FRAG;
+		// its own kind (Quick Grenade row, owner 2026-12-15 12:53: "so we can set our quick grenade as a separate kind of
+		// grenade throw"): a kind you own, else the kind in your hand, else the frag
+		int qk = int(PNum(pmo.player, "rsqgn_quick_kind", -1));
+		if (qk >= 0 && qk < RSQGN_Kind.COUNT && RSQGN_Kind.Owns(pmo, qk)) g.kind = qk;
+		else g.kind = RSQGN_Kind.Owns(pmo, kind[n]) ? kind[n] : RSQGN_Kind.FRAG;
 		if (g.kind == RSQGN_Kind.FLASH) g.bBright = true;
 		g.Gravity = 0.7;            // BD22's HandGrenade
 		g.BounceFactor = 0.6;

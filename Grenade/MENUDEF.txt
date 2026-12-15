@@ -40,6 +40,8 @@ OptionMenu "RSQGN_Options"
 	RSQGNGbOption "Grenade Types", "rsqgn_kinds_free", "RSQGN_KindsFree", "RSQGN_Service", "KindsFree"
 	// tip: Shoot a thrown grenade to set it off. Skeet it in the air.
 	Option "Shoot Grenades", "rsqgn_shoot", "OnOff"
+	// tip: The kind the Quick Grenade key throws, whatever kind is in your hand. In Hand: the kind your hand is on.
+	Option "Quick Grenade", "rsqgn_quick_kind", "RSQGN_QuickKind"
 	StaticText " "
 	// tip: Brutal Doom tie-ins, grenade kinds, barrels, throw numbers and the debug log.
 	Submenu "Test and Debug", "RSQGN_Test"
@@ -177,6 +179,20 @@ OptionMenu "RSQGN_Test"
 	StaticText " "
 	// tip: Puts every RSQ Grenade setting back to its default.
 	RSQGNResetAll "Reset All", "Reset all RSQ Grenade settings?"
+}
+
+OptionValue "RSQGN_QuickKind"
+{
+	-1, "In Hand"
+	0, "Frag"
+	1, "Impact"
+	2, "Incendiary"
+	3, "Freeze"
+	4, "Stun"
+	5, "Smoke"
+	6, "Flash"
+	7, "Charm"
+	8, "Infight"
 }
 
 OptionValue "RSQGN_CeilFit"
