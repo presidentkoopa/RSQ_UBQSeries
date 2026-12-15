@@ -3144,7 +3144,7 @@ class RSQTR_Rig : EventHandler
 		pmo.A_StartSound("switches/normbutn", CHAN_AUTO, CHANF_LOCAL, 0.3);
 		RSQTR_Buzzer.Start(pmo, 0, 0.3, 3);
 		RSQTR_Buzzer.Start(pmo, 1, 0.3, 3);
-		if (FlagC("rsqtr_messages", pmo.player, false) && !Toast(pmo, "info", "Torso recentered")) pmo.A_Print("Torso recentered", 0);
+		// no words (owner 2026-12-15 10:01: "the TORSO RECENTERED message has to go, the sound can stay"): the click and the buzz say it
 	}
 
 	// a respawn: the new pawn's torso faces where its head does
