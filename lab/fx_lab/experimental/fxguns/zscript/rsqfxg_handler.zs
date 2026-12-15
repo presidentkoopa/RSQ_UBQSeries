@@ -861,9 +861,17 @@ class RSQFXG_Handler : EventHandler
 			int c = Family(wpn ? wpn.GetClassName() : 'None');
 			Vector3 a = (hsAx[i], hsAy[i], hsAz[i]);
 			Vector3 b = (hsBx[i], hsBy2[i], hsBz[i]);
+			// FROM THE GUN, NOT THE FACE (owner 2026-12-15 18:51: "why does legendary trails option cause green projectiles to
+			// leave my face"). The engine reports a hitscan's start as the shooter's body at eye height, and the dash was
+			// drawn from there. In the headset the hand that fired is known (QuestZDoom's AttackPos / OffhandPos, the
+			// controllers' map positions; equal when there are none): the dash starts there, a little way down the line.
+			let pp = PlayerPawn(mo);
+			bool hand = pp && pp.AttackPos != pp.OffhandPos;
+			if (hand) a = (h & 1) ? pp.OffhandPos : pp.AttackPos;
 			Vector3 d = level.Vec3Diff(a, b);
 			double l = d.Length();
 			Vector3 dir = l > 0.01 ? d / l : (0, 0, 1);
+			if (hand && l > 24) a = level.Vec3Offset(a, dir * 12);
 			if (first) NoteMuzzle(mo, a, h);
 			int r = Rarity(wpn);
 			if (perShooter < 2 && ((rsqfxgx_legtrails && r >= 0) || (rsqfxgx_slowtrails && slow)) && !SkyEnd(mo, b, dir))
