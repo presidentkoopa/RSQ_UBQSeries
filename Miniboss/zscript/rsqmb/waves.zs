@@ -44,9 +44,25 @@ extend class RSQMB_Handler
 			b.waveFbAt = 0;
 			int made = 0;
 			for (int i = 0; i < b.waveNew.Size(); i++) if (b.waveNew[i] && b.waveNew[i].health > 0) { if (!IsChampion(b.waveNew[i])) made++; ChampionFallback(b.waveNew[i]); }
+			let vr = VrService();
+			for (int i = 0; i < b.waveNew.Size(); i++)
+			{
+				let wa = b.waveNew[i];
+				if (!wa) continue;
+				int ci = ChampIconOf(wa);
+				WaveReveal(wa, ci >= 0 ? ChampRGB(ci) : ColourOf(wa, b.idx), vr);
+			}
 			if (debug) Console.Printf("RSQMB thrall wave t%d: %d back, %d of them given a Champion colour by name (the rest Champions took itself)", now, b.waveNew.Size(), made);
 			b.waveNew.Clear();
 		}
+	}
+	// a wave's thrall shown: its beam (RSQ VisualRewards hides it until the beam's reveal), else teleport fog
+	void WaveReveal(Actor a, int col, Service vr)
+	{
+		if (!a) return;
+		a.bInvisible = false;
+		int r = vr ? vr.GetInt("beam", "v1", col, 1.0, a, 'thrall') : 0;
+		if (r <= 0) { Actor.Spawn("TeleportFog", a.pos, ALLOW_REPLACE); a.A_StartSound("misc/teleport", CHAN_AUTO, 0, 1.0, 0.4); }
 	}
 	void WaveLand(RSQMB_Boss b)
 	{
@@ -88,8 +104,13 @@ extend class RSQMB_Handler
 			b.waveNew.Push(a);
 			b.thrState[i] = RSQMB_Boss.ST_ALIVE;
 			if (i < b.thrPeak.Size()) b.thrPeak[i] = a.health;
-			int r = vr ? vr.GetInt("beam", "v1", col, 1.0, a, 'thrall') : 0;
-			if (r <= 0) { Actor.Spawn("TeleportFog", a.pos, ALLOW_REPLACE); a.A_StartSound("misc/teleport", CHAN_AUTO, 0, 1.0, 0.4); }
+			// HIDDEN UNTIL IT IS DRESSED (owner 2026-12-15 19:48: "thralls spawn in and then boost instead of being boosted
+			// legendaries when spawned"). A wave's thrall stood there plain for the CHAMP_AT tics Champions takes to dress
+			// it, then changed in front of you. Now it is hidden as it lands, as the first wave's are (bossfight.zs Land),
+			// and its beam is asked for when it is dressed (WaveStep), in its Champion colour: the first you see of it is
+			// the boosted legendary Champion. Without Champions there is nothing to wait for: the beam comes at once.
+			if (Loaded("champion_Token")) a.bInvisible = true;
+			else WaveReveal(a, col, vr);
 			sent++;
 		}
 		if (debug) Console.Printf("RSQMB thrall wave t%d: boss %d's life %d: %d of %d thralls back", level.maptime, b.idx, b.wavesSent + 1, sent, want);

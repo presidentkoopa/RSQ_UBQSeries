@@ -169,11 +169,13 @@ extend class RSQMB_Handler
 				m.beaten, level.MapName, earned - m.goldMark, sc.GetInt("gold", "", 0, 0, killer), sc.GetInt("gold.map", "", 0, 0, killer));
 			m.goldMark = earned;
 		}
-		if (CI('rsqmb_kiosk', 1) == 0) { if (log) Console.Printf("RSQMB kiosk: off (rsqmb_kiosk 0): the Boss drops its legendary"); return; }
-		if (!mb) { if (log) Console.Printf("RSQMB kiosk: the Boss's body is gone: no spot, no kiosk"); return; }
+		if (CI('rsqmb_kiosk', 1) == 0) { Console.Printf("RSQ Boss: no kiosk this win (Kiosk is off in RSQ Boss's options): the Boss drops its legendary instead"); return; }
+		if (!mb) { Console.Printf("RSQ Boss: no kiosk this win (the Boss's body is gone: no spot)"); return; }
 		let k = RSQMB_Kiosk.Drop(mb, b.tier, killer, b.big);   // a Big Boss's: every offer Epic (bigboss.zs)
-		if (!k && log)
-			Console.Printf("RSQMB kiosk: none (%s): the Boss drops its legendary as before", !RSQMB_Kiosk.Legend() ? "no BD22 VR Reloaded kiosk service"
+		// said every time, log switch or not (owner 2026-12-15 19:48: "why did this miniboss fight drop an mg42 and not give
+		// me a store?"; his log had no line to say why): a win with no kiosk names its reason in the console once
+		if (!k)
+			Console.Printf("RSQ Boss: no kiosk this win (%s): the Boss drops its legendary instead", !RSQMB_Kiosk.Legend() ? "no BD22 VR Reloaded kiosk service"
 				: (RSQMB_Kiosk.Legend().GetInt("ready", "", 0, 0, null) != 1 ? "BD22 VR Reloaded's LD mode is off (no LegenDoom)" : (!sc ? "no RSQ Score bank" : "no offer rolled")));
 	}
 

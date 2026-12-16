@@ -66,6 +66,9 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   shape is now read from the projection, the same for every pixel. Checked by simulation (`Monsters/tools/tierlooks/sim`)
   and on the rig; not yet seen in a headset.
 - RSQ Melee: the boxing gloves are gone; the Guard works with bare fists.
+- RSQ Miniboss: a thrall that comes back on a Boss's next life is hidden until it has been made a Champion, then
+  beams in already boosted (it stood there plain for a moment and changed in front of you). A Boss win that brings no
+  kiosk says why in the console.
 - RSQ FX Lab Guns and RSQ Gun Cards: a gun with no legendary is no longer taken for a Common one (a plain pistol was
   painted green, its shots trailed green, its card shone). A legendary's tracer starts at the hand that fired, not at
   your eye.
