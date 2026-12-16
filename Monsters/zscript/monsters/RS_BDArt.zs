@@ -236,6 +236,9 @@ class RS_BDArt : Thinker
 		if (!ok)
 		{
 			String nm = TexMan.GetName(tex);
+			// frame "\" (Doom's VILE\1..8, which Project Babel's Arch-vile draws) is stored as ^: a backslash in a pk3
+			// entry is a folder (tools/build_babel_art.py)
+			nm.Replace(String.Format("%c", 92), "^");   // 92: the backslash (not written as a string: the compiler misreads it)
 			String path = String.Format("rsrecolour/%s/%s.png", COLOUR[col], nm);
 			TextureID t = TexMan.CheckForTexture(path, TexMan.Type_Any);
 			int fb = 0;

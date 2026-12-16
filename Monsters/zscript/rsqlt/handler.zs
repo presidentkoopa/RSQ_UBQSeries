@@ -205,6 +205,24 @@ class RSQLT_Handler : EventHandler
 				int sp = ln.IndexOf(" ");
 				if (sp > 0) deadOnly.Insert(ln.Left(sp).MakeLower(), ln.Mid(sp + 1).MakeLower());
 			}
+			// Another monster set's tier packs carry their own table, which wins sprite by sprite: Project Babel draws on
+			// Doom's sprite names with its own death letters (owner 2026-12-16 04:24: "the full RSQ Treatment, for use
+			// with the WoS, GNRC, and Vanilla+ Sets"; tools/build_babel_art.py writes rsrecolour/deadframes.txt).
+			int dl = Wads.CheckNumForFullName("rsrecolour/deadframes.txt");
+			if (dl >= 0)
+			{
+				Array<String> rows;
+				Wads.ReadLump(dl).Split(rows, "\n", TOK_SKIPEMPTY);
+				for (int i = 0; i < rows.Size(); i++)
+				{
+					String ln = rows[i];
+					ln.Replace("\r", "");
+					if (ln.Left(1) == "#" || ln.Length() < 4) continue;
+					int sp = ln.IndexOf(" ");
+					if (sp < 0) deadOnly.Insert(ln.MakeLower(), "");
+					else deadOnly.Insert(ln.Left(sp).MakeLower(), ln.Mid(sp + 1).MakeLower());
+				}
+			}
 		}
 		String dead; bool ok;
 		[dead, ok] = deadOnly.CheckValue(lump.Left(4));

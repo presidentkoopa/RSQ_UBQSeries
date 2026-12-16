@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-16: Project Babel tier packs
+
+- **New: `RSQ_BabelTiers_<Colour>.pk3` (twelve packs).** Project Babel's monsters (Monsters Only 2.0) painted in the
+  twelve tier colours with each tier's look, for play with WoS Reloaded, GNRC Reloaded and Vanilla+. Load them in
+  place of the Brutal Doom / XMVE tier packs, never with them. Built by `tools/build_babel_art.py`.
+- **RSQ Monsters:** a tier pack may carry its own table of death-only frames (`rsrecolour/deadframes.txt`); painted
+  frames named with a backslash (the Arch-vile's) are found.
+
 ## 2026-12-15: the Tutorial, played through
 
 The Tutorial (the training hall, map `RSQCLASS` in RSQ Controls) was played start to finish in the headset and fixed

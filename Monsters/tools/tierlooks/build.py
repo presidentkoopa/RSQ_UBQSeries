@@ -57,10 +57,11 @@ def living(lump, dead):
     l = lump.upper(); fr = [l[4]] + ([l[6]] if len(l) >= 8 else [])
     return not all(f in dead.get(l[:4], ()) for f in fr)
 
-def tier_gldefs(colour, pngs):
+def tier_gldefs(colour, pngs, dead=None):
     """for tools/build_monster_art.py: (shader lump, shader text, GLDEFS lines, blocks, death-only frames left stock)
-    for one tier pack; pngs are the pack's rsrecolour/<colour>/*.png file names"""
-    dead = death_frames()
+    for one tier pack; pngs are the pack's rsrecolour/<colour>/*.png file names. dead: another monster set's death-only
+    table (tools/build_babel_art.py: Project Babel's), else death_frames.txt"""
+    if dead is None: dead = death_frames()
     fp = 'shaders/rsqlt/%s.fp' % colour
     names = [f for f in pngs if living(f[:-4], dead)]
     lines = ['// RSQ Monsters Tier Looks: the %s tier\'s look on every painted living frame. Draws stock unless RSQ Monsters' % colour,
