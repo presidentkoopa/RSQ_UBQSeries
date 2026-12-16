@@ -773,7 +773,7 @@ class RSQGN_Handler : EventHandler
 			// that key also sends the weapon in hand into BD22's own TossGrenade state (DEFAULTWEAPON.dec:633 "User1:"),
 			// its hand animation, pin and toss sounds and its HandGrenade. The weapon is put straight back to ready the
 			// tic it gets there (its first frame, before anything of the toss has run), so nothing of BD22's shows.
-			if (tossKey) NoBDToss(p);
+			if (tossKey) { NoBDToss(p); NoBDAmmo(p); }
 			// BD22's key (+user1), pressed this tic (the synced command, so every machine sees it)
 			if (tossKey && (p.cmd.buttons & BT_USER1) && !(p.oldbuttons & BT_USER1)) QuickPress(pmo, n);
 			if (quickAt[n] <= 0) continue;
@@ -783,6 +783,23 @@ class RSQGN_Handler : EventHandler
 			if (t == QUICK_TOSS) pmo.A_StartSound("rsqgn/toss", CHAN_AUTO, CHANF_OVERLAP);
 			if (level.maptime >= quickAt[n]) { quickAt[n] = 0; QuickThrow(pmo, n); }
 		}
+	}
+
+	// NO BD22 GRENADES IN THE POCKET EITHER (owner 2026-12-16 06:18: "THE FUCKING RIFLE SHOOTS RSQ GRENADES WE THROW RSQ
+	// GRENADES THERE ARE NO BD22 GRENADES WHEN RSQ GRENADE IS LOADED"): BD22's GrenadeAmmo (the one it starts you with,
+	// its grenade pickups) becomes this pack's grenades, one for one, as it arrives; what does not fit is dropped.
+	void NoBDAmmo(PlayerInfo p)
+	{
+		let mo = p.mo;
+		if (!mo) return;
+		Name bn = 'GrenadeAmmo';
+		class<Inventory> bc = bn;
+		if (!bc) return;
+		int n = mo.CountInv(bc);
+		if (n <= 0) return;
+		mo.TakeInventory(bc, n);
+		mo.GiveInventory("RSQGN_Ammo", n);
+		if (Debug(p)) Console.Printf("RSQGN t%d: %d of BD22's GrenadeAmmo became RSQ Grenade's (now %d)", level.maptime, n, mo.CountInv("RSQGN_Ammo"));
 	}
 
 	void NoBDToss(PlayerInfo p)

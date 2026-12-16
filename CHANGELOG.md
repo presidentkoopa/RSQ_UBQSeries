@@ -15,7 +15,8 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   (`tools/add_surface_guns.py`, `Keep[]`).
 - **RSQ Grenade: one grenade per press on Brutal Doom's Toss Grenade key.** BD22's weapons still threw their own
   HandGrenade on that key while GrenadeAmmo was left, beside ours. Nothing of BD22's toss runs now: no animation, no
-  sounds, no grenade (owner 06:17: "BD22 GRENADE STANDS DOWN IN FAVOR OF RSQ GRENADE").
+  sounds, no grenade (owner 06:17: "BD22 GRENADE STANDS DOWN IN FAVOR OF RSQ GRENADE"). BD22's grenade ammo and
+  pickups become RSQ grenades, one for one (06:18).
 - **RSQ Gun Bonsai VR defaults:** XP per Level 4000 (was 2000); new "Gun Levels per Player Level", 3 (Gun Bonsai's own is 7).
 - **RSQ Monsters:** Arcade Finish is on by default.
 - **RSQ Monsters:** a tier pack may carry its own table of death-only frames (`rsrecolour/deadframes.txt`); painted
