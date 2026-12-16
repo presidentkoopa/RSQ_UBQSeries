@@ -1360,6 +1360,11 @@ class TFLV_PerPlayerStats : Object play {
     String heldName = "RSQCT_Held";   // looked up when it runs: without RSQ Controls there is no such class
     class<Inventory> held = heldName;
     if (held && target.FindInventory(held)) damage = min(damage, uint(max(1, target.GetSpawnHealth())));
+    // RSQ PATCH (owner 2026-12-16 11:18: "is this just a tutorial problem?"): no. A monster that cannot drop under 1
+    // (BUDDHA: RSQ Miniboss's Boss while it has lives left) reports the whole blow as damage while it loses only what it
+    // had; Gun Bonsai's overkill rule above never sees a negative health, so one finishing punch paid 101000 XP (rig).
+    // Such a blow pays no more than the monster's spawn health
+    if (target.bBUDDHA && target.health <= 1) damage = min(damage, uint(max(1, target.GetSpawnHealth())));
     double xp = max(0, damage) * bonsai_damage_to_xp_factor;
 //    DEBUG("XPForDamage: damage=%d, xp=%.1f", damage, xp);
     if (target.GetSpawnHealth() > 100) {

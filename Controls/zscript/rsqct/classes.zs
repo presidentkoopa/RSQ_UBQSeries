@@ -2653,6 +2653,11 @@ class RSQCT_Classes : EventHandler
 			let pm = players[pn].mo;
 			let scs = Svc("RS_ScoreService");
 			if (scs) scs.GetInt("newgame", "", 0, 0, pm);   // the next map gives the starting life again
+			// Gun Bonsai's XP and levels (owner 2026-12-16 11:18: "we also need to reset xp on tutorial exit"): taking its
+			// item away (GONE, below) was not enough, Gun Bonsai's handler kept the record and gave it back on the next map
+			// (rig: 101000 XP still on the fist on MAP01). RSQ Gun Bonsai VR drops it ("newgame")
+			let gbs = Svc("RSQGB_Service");
+			if (gbs) gbs.GetInt("newgame", "", 0, 0, pm);
 			for (int g = 0; g < GONE.Size(); g++)
 			{
 				class<Inventory> gc = GONE[g];

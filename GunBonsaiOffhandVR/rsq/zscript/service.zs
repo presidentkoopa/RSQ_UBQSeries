@@ -41,7 +41,23 @@
 class RSQGB_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
-	{ return RSQGB_Read.IntOf(request, intArg, objectArg); }
+	{
+		// "newgame" (objectArg = the PlayerPawn; play scope only): that player's Gun Bonsai starts over on the next map, as
+		// a new game's does: its proxy item taken away and the record Gun Bonsai's handler keeps for that player dropped
+		// (Keep Upgrades On Death Exit would hand the old one back). RSQ Controls asks it as you leave the Tutorial (owner
+		// 2026-12-16 11:18: "we also need to reset xp on tutorial exit"). 1 done, 0 not.
+		if (request == "newgame")
+		{
+			let pm = PlayerPawn(objectArg);
+			if (!pm || !pm.player) return 0;
+			let px = pm.FindInventory("TFLV_PerPlayerStatsProxy");
+			if (px) { pm.RemoveInventory(px); px.Destroy(); }
+			let eh = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
+			if (eh) eh.playerstats[pm.PlayerNumber()] = null;
+			return 1;
+		}
+		return RSQGB_Read.IntOf(request, intArg, objectArg);
+	}
 
 	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{ return RSQGB_Read.StrOf(request, intArg, objectArg); }
