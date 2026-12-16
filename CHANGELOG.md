@@ -72,6 +72,8 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
 - RSQ FX Lab Guns and RSQ Gun Cards: a gun with no legendary is no longer taken for a Common one (a plain pistol was
   painted green, its shots trailed green, its card shone). A legendary's tracer starts at the hand that fired, not at
   your eye.
+- RSQ FX Lab Guns: a gun wearing a look no longer shows its magazine in the frames BD22 VR Reloaded takes it out (the
+  pistol and every magazine gun, reloading or empty). The look is put on frame by frame now.
 - RSQ FX Lab Guns: Low Ammo starts at a quarter of a magazine (was half) and is the lab's Glitch and Dissolve together:
   the gun tears, throws magenta and cyan blocks and burns away in holes, five steps, worst at the last round. An
   empty gun is matte red; the white glint sweeping over it is gone.

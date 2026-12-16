@@ -102,6 +102,8 @@ class RSQFXG_Handler : EventHandler
 	transient int sSpark, sArc, sBurst, sSmoke, sWisp, sRing, sHaze, sClashStar, sTNT;
 	transient int sFArc, sFBurst, sFSpark, sFGlow;
 	transient Array<int> allowKeys, allowAt, allowN, otherSpr, otherAt, otherN;   // per table row, built on first use
+	transient Array<int> hideKeys, hideMasks, hideAt, hideN;                       // per table row: the frames that hide surfaces (Hide[])
+	Array<int> hidden;                                                             // per hand: the surfaces hidden when its look was put on
 	transient Array<Name> tCls;
 	transient Array<bool> isCard;   // by sprite index: Gun Cards' small card (RSQFXG_Table.Cards)
 	transient int cardShare;        // the loaded card in the guns' model slot 0: -1 not read yet, 0 no, 1 yes
@@ -139,11 +141,12 @@ class RSQFXG_Handler : EventHandler
 		sFGlow = Actor.GetSpriteIndex('XGFH');
 		tCls.Clear();
 		allowAt.Clear(); allowN.Clear(); otherAt.Clear(); otherN.Clear(); allowKeys.Clear(); otherSpr.Clear();
+		hideAt.Clear(); hideN.Clear(); hideKeys.Clear(); hideMasks.Clear();
 		for (int i = 0; i < RSQFXG_Table.Cls.Size(); i++)
 		{
 			Name n = RSQFXG_Table.Cls[i];
 			tCls.Push(n);
-			allowAt.Push(-1); allowN.Push(0); otherAt.Push(-1); otherN.Push(0);
+			allowAt.Push(-1); allowN.Push(0); otherAt.Push(-1); otherN.Push(0); hideAt.Push(-1); hideN.Push(0);
 		}
 		isCard.Clear();
 		cardShare = -1;
@@ -159,7 +162,7 @@ class RSQFXG_Handler : EventHandler
 		}
 		while (hw.Size() < HANDS)
 		{
-			hw.Push(null); la1.Push(-1); la2.Push(-1); applied.Push(0); tIdx.Push(-1); lastShot.Push(-999);
+			hw.Push(null); la1.Push(-1); la2.Push(-1); applied.Push(0); hidden.Push(0); tIdx.Push(-1); lastShot.Push(-999);
 			dropT.Push(-999); heat.Push(0); mRelX.Push(0); mRelY.Push(0); mRelZ.Push(0); mAng.Push(0);
 		}
 		while (evKind.Size() < HANDS) { evKind.Push(0); evStart.Push(-999); }
@@ -465,23 +468,70 @@ class RSQFXG_Handler : EventHandler
 	const EV_SWEEP = 2;      // 4 frames, 2 tics each
 	const EV_LIFE = 3;       // 3 tics strong, 4 soft
 
-	// A skin on the gun's model 0, AND per surface (owner 2026-12-15 10:02: glowing guns showed their magazine while
-	// reloading). BD22 VR Reloaded hides parts of a mesh in some frames with a clear SurfaceSkin (MODELDEF.rsr: the
-	// magazine in the hand). A whole-model skin alone drops every MODELDEF surface skin (r_data/models.cpp:502-525:
-	// they are merged in only when the actor has per-surface skins too), so the glow goes on every surface the gun never
-	// hides (CMDL_USESURFACESKIN), and the ones it does hide (RSQFXG_Table.Clear, tools/gen_clear.py) are left empty, so
-	// the MODELDEF's clear skin wins there in the frames that hide them and the glow (the model skin) in the others.
+	// A LOOK MUST NOT PUT THE MAGAZINE BACK IN THE GUN (owner 2026-12-15 10:02: glowing guns showed their magazine while
+	// reloading; 21:41: "why do our gun fx lab shows my guns with magazines still in like pistol and clip weapons").
+	// BD22 VR Reloaded hides parts of a mesh in some frames with a clear SurfaceSkin (MODELDEF.rsr: the magazine in the
+	// gun while the hand holds it). The look was put on as a whole-model skin, with per-surface skins beside it and the
+	// surfaces a gun ever hides left out, on the reading that the MODELDEF's clear skin would then win there. It does
+	// not: the MD3 renderer takes a whole-model skin, when there is one, for EVERY surface and never looks at a surface
+	// skin (its RenderFrame: surfaceSkin = skin, the surface's own only if that is null; BD22 VR Reloaded's MODELDEF says
+	// the same at its RailGun). So the look painted the hidden magazine too, in every reload.
+	// Now the frame decides. In a frame that hides nothing the look is the whole-model skin, as before (most of BD22's
+	// gun blocks set a whole-model Skin themselves, and only an actor's whole-model skin replaces that). In a frame that
+	// hides surfaces (RSQFXG_Table.Hide, tools/gen_clear.py: each such frame and its surfaces) the whole-model skin is
+	// taken off and the look goes on per surface, on every surface but the hidden ones, which are left to the MODELDEF's
+	// clear skin. Hand() asks every tic which surfaces the gun's frames hide (HideNow) and puts the look on again when
+	// that changes.
 	const SURF_MAX = 16;
-	void Wear(Weapon wpn, String path, Name sk, int r)
+	void BuildHide(int r)
 	{
-		wpn.A_ChangeModel("", 0, "", "", 0, path, sk);
-		int clear = r >= 0 ? RSQFXG_Table.Clear[r] : 0;
-		int n = r >= 0 ? min(RSQFXG_Table.Surfs[r], SURF_MAX) : SURF_MAX;
-		for (int i = 0; i < n; i++)
-			wpn.A_ChangeModel("", 0, "", "", i, (clear & (1 << i)) ? "" : path, (clear & (1 << i)) ? 'None' : sk, CMDL_USESURFACESKIN);
+		if (hideAt[r] >= 0) return;
+		Array<string> tok;
+		string hs = RSQFXG_Table.Hide[r];
+		hs.Split(tok, " ", TOK_SKIPEMPTY);
+		hideAt[r] = hideKeys.Size();
+		for (int i = 0; i < tok.Size(); i++)
+		{
+			Array<string> f;
+			tok[i].Split(f, ",");
+			if (f.Size() < 3) continue;
+			Name sn = f[0];
+			int s = Actor.GetSpriteIndex(sn);
+			if (s < 0) continue;
+			hideKeys.Push(s * 64 + f[1].ToInt());
+			hideMasks.Push(f[2].ToInt());
+		}
+		hideN[r] = hideKeys.Size() - hideAt[r];
+	}
+	// the surfaces the frames this gun is showing now hide
+	int HideNow(PlayerInfo p, Weapon wpn, int r)
+	{
+		if (r < 0 || !wpn) return 0;
+		BuildHide(r);
+		if (hideN[r] == 0) return 0;
+		int m = 0, e = hideAt[r] + hideN[r];
+		for (let ps = p.psprites; ps; ps = ps.Next)
+		{
+			if (ps.Caller != wpn || ps.Sprite < 0) continue;
+			int key = ps.Sprite * 64 + ps.Frame;
+			for (int k = hideAt[r]; k < e; k++) if (hideKeys[k] == key) m |= hideMasks[k];
+		}
+		return m;
+	}
+	void Wear(Weapon wpn, String path, Name sk, int r, int hide)
+	{
+		if (hide == 0)
+		{
+			wpn.A_ChangeModel("", 0, "", "", 0, path, sk);
+			for (int i = 0; i < SURF_MAX; i++) wpn.A_ChangeModel("", 0, "", "", i, path, sk, CMDL_USESURFACESKIN);
+			return;
+		}
+		wpn.A_ChangeModel("", 0, "", "", 0, "", "");
+		for (int i = 0; i < SURF_MAX; i++)
+			wpn.A_ChangeModel("", 0, "", "", i, (hide & (1 << i)) ? "" : path, (hide & (1 << i)) ? 'None' : sk, CMDL_USESURFACESKIN);
 	}
 
-	void SetSkin(Weapon wpn, int what, int r)
+	void SetSkin(Weapon wpn, int what, int r, int hide = 0)
 	{
 		if (!wpn) return;
 		if (what <= 0 || r < 0)
@@ -507,7 +557,7 @@ class RSQFXG_Handler : EventHandler
 		}
 		else if (what == 5) { path = "models/rsqfxg/gold"; sk = gf; }
 		else { path = "models/rsqfxg/heat"; sk = String.Format("%s%d.png", RSQFXG_Table.Heat[r], what); }
-		Wear(wpn, path, sk, r);
+		Wear(wpn, path, sk, r, hide);
 		if (modded.Find(wpn) >= modded.Size()) modded.Push(wpn);
 	}
 
@@ -536,6 +586,7 @@ class RSQFXG_Handler : EventHandler
 			}
 			hw[h] = wpn;
 			applied[h] = 0;
+			hidden[h] = 0;
 			evKind[h] = 0;
 			elTic[h] = -999;
 			tIdx[h] = TableRow(wpn);
@@ -599,10 +650,12 @@ class RSQFXG_Handler : EventHandler
 		else if (band && e == EV_SWEEP) { if (t < 8) want = SK_SWEEP + t / 2; else evKind[h] = 0; }
 		else if (band && e == EV_LIFE) { if (t < 3) want = SK_LIFE; else if (t < 7) want = SK_LIFE + 1; else evKind[h] = 0; }
 		if (want && !LayersOk(p, wpn, r)) want = 0;
-		if (want != applied[h])
+		int hd = want ? HideNow(p, wpn, r) : 0;
+		if (want != applied[h] || hd != hidden[h])
 		{
-			SetSkin(wpn, want, r);
+			SetSkin(wpn, want, r, hd);
 			applied[h] = want;
+			hidden[h] = hd;
 		}
 	}
 
