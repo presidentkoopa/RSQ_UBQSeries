@@ -39,6 +39,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Every map heard and weathered: walls, doors, liquids and skies that sound right, plus rain, snow and storms.
 	Submenu "RSQ Environment", "RSENV_Options"
 	RSENVResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

@@ -24,3 +24,9 @@ RSTIP_RSQTHP_Options_SceneMusic_D = "On";
 RSTIP_RSQTHP_Options_SceneMusic_V = "1";
 RSTIP_RSQTHP_Options_TestandDebug = "Every look and number of bars, numbers, bits and banners, and the logs.";
 RSTIP_RSQTHP_Options_ResetAll = "Puts every RSQ VisualRewards setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQVisualRewards = "Health bars, damage numbers and combo heat over every monster you hit.";
+RSTIP_RSQ_RSOptions_RSQVisualRewards_A = "FF5A8C";
+RSTIP_RSQ_RSOptions_RSQVisualRewards_I = "graphics/rstip/RSQTHP_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

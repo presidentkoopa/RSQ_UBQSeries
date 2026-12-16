@@ -15,3 +15,9 @@ RSTIP_RSQGR_Options_AimDot_D = "Off";
 RSTIP_RSQGR_Options_AimDot_V = "0";
 RSTIP_RSQGR_Options_TestandDebug = "Aim trims, range and the debug log.";
 RSTIP_RSQGR_Options_ResetAll = "Puts every RSQ Grapple setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQGrapple = "A hook on a chain. Hook a wall to fly to it and up its ledge, or hook a monster, fly in and kick it.";
+RSTIP_RSQ_RSOptions_RSQGrapple_A = "9FB4C8";
+RSTIP_RSQ_RSOptions_RSQGrapple_I = "graphics/rstip/RSQGR_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

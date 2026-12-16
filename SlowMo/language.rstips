@@ -24,3 +24,9 @@ RSTIP_RSQSM_Options_LastStand_D = "On";
 RSTIP_RSQSM_Options_LastStand_V = "1";
 RSTIP_RSQSM_Options_TestandDebug = "Every trigger, Be Quick or Be Dead, raw numbers and the debug log.";
 RSTIP_RSQSM_Options_ResetAll = "Puts every RSQ SlowMo setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQSlowMo = "Cross your wrists and the world slows down. You, your hands and your guns stay at full speed.";
+RSTIP_RSQ_RSOptions_RSQSlowMo_A = "6FE0FF";
+RSTIP_RSQ_RSOptions_RSQSlowMo_I = "graphics/rstip/RSQSM_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

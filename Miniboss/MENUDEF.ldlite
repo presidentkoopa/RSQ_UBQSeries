@@ -49,31 +49,47 @@ OptionValue "RSQMB_LDL_ItemDropType"
 
 OptionMenu "RSQMB_LDLite"
 {
+	Class "RSQMB_TipMenu"
 	Title "RSQ BOSS: LEGENDOOM LITE"
 	StaticText 	""
 	StaticText 	"     Legendary Enemy Options", 1
+	// tip: How much health a legendary monster has, as a share of its own. 300 is three times.
 	Slider "Legendary Health %", "rsqmb_ldl_legendaryhealth", 100, 10000, 25, 0
+	// tip: How many times harder a legendary monster hits.
 	Slider "Legendary Damage x", "rsqmb_ldl_legendarydamage", 1, 10, 0.25, 2
+	// tip: How much health a legendary boss has, as a share of its own (cyberdemons and the like).
 	Slider "Legendary Boss Health %", "rsqmb_ldl_legendaryhealthboss", 100, 10000, 25, 0
+	// tip: How many times harder a legendary boss hits.
 	Slider "Legendary Boss Damage x", "rsqmb_ldl_legendarydamageboss", 1, 10, 0.25, 2
+	// tip: Extra legendaries on top of the usual few, up to THIS IS YOUR FAULT.
 	Option "Legendary Extra Chance", "rsqmb_ldl_legendarychance", "RSQMB_LDL_LegendaryChanceType"
+	// tip: Every monster is legendary. Every single one.
 	Option "DIE.exe", "rsqmb_ldl_diemode", "RSQMB_LDL_DieModeType"
+	// tip: All Fun Disabled: no monster ever turns legendary.
 	Option "Legendary Monsters", "rsqmb_ldl_nomonsters", "RSQMB_LDL_NoMonstersType"
+	// tip: Bosses can turn legendary, never do, or always do.
 	Option "Legendary Bosses", "rsqmb_ldl_nobosses", "RSQMB_LDL_NoBossesType"
+	// tip: Sensible enemies only: just things that count as kills can turn legendary. No legendary trees.
 	Option "Legendary Constraints", "rsqmb_ldl_monstercheck", "RSQMB_LDL_MonsterCheckType"
+	// tip: Marks each legendary monster on the automap.
 	Option "Legendary Map Markers", "rsqmb_ldl_legendarymarkers", "OnOff"
+	// tip: An ally can turn legendary and stay on your side. Off: a legendary ally turns on you.
 	Option "Legendary Allies Allowed", "rsqmb_ldl_friendlylegendaries", "OnOff"
+	// tip: Prints each monster that turns legendary to the console.
 	Option "Legendary Debug Mode", "rsqmb_ldl_legendarydebug", "OnOff"
 	StaticText 	""
 	StaticText 	"$rsqmb_ldl_menu_nightimer1", 1
 	StaticText 	"$rsqmb_ldl_menu_nightimer2", 1
+	// tip: Makes another legendary every few seconds while you play.
 	Option "Legendaries Over Time", "rsqmb_ldl_legendarynightmare", "OnOff"
+	// tip: Seconds between new legendaries when Legendaries Over Time is on.
 	NumberField "LoT Interval", "rsqmb_ldl_legendarynightimer", 1, 1200, 1 // Default is 60
 	StaticText 	""
 	StaticText 	"     Legendary Loot Options", 1
 	StaticText 	""
 	StaticText 	"$rsqmb_ldl_menu_itemdrops1", 1
 	StaticText 	"$rsqmb_ldl_menu_itemdrops2", 1
+	// tip: Whether legendary monsters drop their loot when they die.
 	Option "Item Drop Type", "rsqmb_ldl_droptype", "RSQMB_LDL_ItemDropType"
 	StaticText 	""
 	StaticText 	"$rsqmb_ldl_menu_healthtier1", 1
@@ -84,33 +100,51 @@ OptionMenu "RSQMB_LDLite"
 	StaticText 	"$rsqmb_ldl_menu_healthtier5", 1
 	StaticText 	"$rsqmb_ldl_menu_healthtier6", 1
 	StaticText 	"$rsqmb_ldl_menu_healthtier7", 1
+	// tip: A legendary whose own health reaches this drops tier 1 loot (the highest tier it reaches).
 	NumberField "Tier 1 Health %", "rsqmb_ldl_healthtier1", 10, 5000, 10 // Default is 100
+	// tip: A legendary whose own health reaches this drops tier 2 loot (the highest tier it reaches).
 	NumberField "Tier 2 Health %", "rsqmb_ldl_healthtier2", 10, 5000, 10 // Default is 250
+	// tip: A legendary whose own health reaches this drops tier 3 loot (the highest tier it reaches).
 	NumberField "Tier 3 Health %", "rsqmb_ldl_healthtier3", 10, 5000, 10 // Default is 500
+	// tip: A legendary whose own health reaches this drops tier 4 loot (the highest tier it reaches).
 	NumberField "Tier 4 Health %", "rsqmb_ldl_healthtier4", 10, 5000, 10 // Default is 750
+	// tip: A legendary whose own health reaches this drops tier 5 loot (the highest tier it reaches).
 	NumberField "Tier 5 Health %", "rsqmb_ldl_healthtier5", 10, 5000, 10 // Default is 1000
 	StaticText 	""
 	StaticText 	"$rsqmb_ldl_menu_healthtier8", 1
 	StaticText 	"$rsqmb_ldl_menu_healthtier9", 1
+	// tip: A legendary boss whose own health reaches this drops boss tier 1 loot.
 	NumberField "Boss Tier 1 Health %", "rsqmb_ldl_bosshealthtier1", 100, 50000, 100 // Default is 1500
+	// tip: A legendary boss whose own health reaches this drops boss tier 2 loot.
 	NumberField "Boss Tier 2 Health %", "rsqmb_ldl_bosshealthtier2", 100, 50000, 100 // Default is 3500
+	// tip: A legendary boss whose own health reaches this drops boss tier 3 loot.
 	NumberField "Boss Tier 3 Health %", "rsqmb_ldl_bosshealthtier3", 100, 50000, 100 // Default is 7000
+	// tip: A legendary boss whose own health reaches this drops boss tier 4 loot.
 	NumberField "Boss Tier 4 Health %", "rsqmb_ldl_bosshealthtier4", 100, 50000, 100 // Default is 12500
+	// tip: A legendary boss whose own health reaches this drops boss tier 5 loot.
 	NumberField "Boss Tier 5 Health %", "rsqmb_ldl_bosshealthtier5", 100, 50000, 100 // Default is 25000
+	// tip: The options of Yholl's other mods that are loaded: DRLA, Final Doomer.
 	RSQMBLinkIf "Yholl Mod Options",		"RSQMB_LDLYholl"
+	// tip: The options of other mods LegenDoom Lite works with that are loaded: Colourful Hell, Shades of Doom.
 	RSQMBLinkIf "Other Mod Options",		"RSQMB_LDLOther"
 }
 
 OptionMenu "RSQMB_LDLYholl"
 {
+	Class "RSQMB_TipMenu"
 	Title "Other Yholl-made Mod menus"
+	// tip: DoomRL Arsenal's own options.
 	RSQMBLinkIf "DRLA Options",				"DoomRLA"
+	// tip: Final Doomer's own options.
 	RSQMBLinkIf "Final Doomer Options",		"FinalDoomer"
 }
 
 OptionMenu "RSQMB_LDLOther"
 {
+	Class "RSQMB_TipMenu"
 	Title "All other compatible Mod menus"
+	// tip: Colourful Hell's own options.
 	RSQMBLinkIf "Colourful Hell",		"Colourful Hell"
+	// tip: Shades of Doom's own options.
 	RSQMBLinkIf "Shades of Doom",		"CyanMenu"
 }

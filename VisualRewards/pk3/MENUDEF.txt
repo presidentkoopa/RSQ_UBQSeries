@@ -20,6 +20,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Health bars, damage numbers and combo heat over every monster you hit.
 	Submenu "RSQ VisualRewards", "RSQTHP_Options"
 	RSQTHPResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

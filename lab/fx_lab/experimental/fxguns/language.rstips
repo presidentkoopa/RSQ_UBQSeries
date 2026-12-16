@@ -39,3 +39,8 @@ RSTIP_RSQFXG_Options_ForceLightning_D = "Off";
 RSTIP_RSQFXG_Options_ForceLightning_V = "0";
 RSTIP_RSQFXG_Options_TestandDebug = "The master switch and the engine's Material Shaders switch.";
 RSTIP_RSQFXG_Options_ResetAll = "Puts every FX Lab: Guns setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_FXLabGuns = "Pixel-art effects for your guns: tracer dashes and trails in each gun's rarity colour.";
+RSTIP_RSQ_RSOptions_FXLabGuns_A = "FFB040";
+RSTIP_RSQ_RSOptions_FXLabGuns_I = "graphics/rstip/RSQFXG_Options.png";

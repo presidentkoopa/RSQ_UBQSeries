@@ -20,6 +20,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Brutal Doom's gore and effects, just as brutal, at a fraction of the cost.
 	Submenu "RSQ Optimization", "RSQGO_Options"
 	RSQGOResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

@@ -28,3 +28,9 @@ RSTIP_RSQLS_Options_GrenadeArc_D = "Off";
 RSTIP_RSQLS_Options_GrenadeArc_V = "0";
 RSTIP_RSQLS_Options_TestandDebug = "Colors, when it shows, tuning numbers and the debug log.";
 RSTIP_RSQLS_Options_ResetAll = "Puts every RSQ Laser Sight setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQLaserSight = "A beam and a dot on every gun you hold. It only draws: no aim help, no extra damage.";
+RSTIP_RSQ_RSOptions_RSQLaserSight_A = "D642A8";
+RSTIP_RSQ_RSOptions_RSQLaserSight_I = "graphics/rstip/RSQLS_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

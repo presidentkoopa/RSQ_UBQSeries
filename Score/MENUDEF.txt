@@ -21,6 +21,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Every kill pays points, and how you made it pays more: efficiency, style, daring, melee, counterplay.
 	Submenu "RSQ Score", "RSQSC_Options"
 	RSQSCResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

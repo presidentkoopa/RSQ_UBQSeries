@@ -23,6 +23,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Fight with your body: jabs, hooks and uppercuts, shoves with a gun, headlocks and throws.
 	Submenu "RSQ Melee", "RSQML_Options"
 	RSQMLResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

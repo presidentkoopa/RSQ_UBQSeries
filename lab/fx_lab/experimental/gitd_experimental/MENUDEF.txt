@@ -21,6 +21,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A darker map where walls, liquids, switches and exits glow in colour.
 	Submenu "RSQ Glow In The Dark", "RSQGD_Options"
 }
 // ----------------------------------------------------------------------------------------------------

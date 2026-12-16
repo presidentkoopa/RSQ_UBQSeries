@@ -33,3 +33,8 @@ RSTIP_RSQFXH_Options_HitSparks_D = "Off";
 RSTIP_RSQFXH_Options_HitSparks_V = "0";
 RSTIP_RSQFXH_Options_TestandDebug = "The master switch.";
 RSTIP_RSQFXH_Options_ResetAll = "Puts every FX Lab: Hits setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_FXLabHits = "Pixel-art hits and kills: dissolving deaths, glints, cyan echoes and abyss ghosts.";
+RSTIP_RSQ_RSOptions_FXLabHits_A = "E04040";
+RSTIP_RSQ_RSOptions_FXLabHits_I = "graphics/rstip/RSQFXH_Options.png";

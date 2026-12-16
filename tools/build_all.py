@@ -127,8 +127,9 @@ def build_art():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import build_monster_art as bma
     bm = bma.read_brightmaps()
+    fx = bma.fxlab()
     for c in bma.COLOURS:
-        bma.build(c, bm)
+        bma.build(c, bm, fx)
 
 
 if __name__ == '__main__':

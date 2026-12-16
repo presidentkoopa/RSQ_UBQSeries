@@ -66,7 +66,9 @@ class OptionMenuItemRSQFXHRSLink : OptionMenuItemSubmenu
 	}
 }
 
-class RSQFXH_RSMenu : OptionMenu
+// THE TOOLTIP PANEL HERE TOO (owner 2026-12-16 08:21: tooltips on every RSQ menu but Test and Debug): built on RSQFXH_TipMenu,
+// so each mod's row in Radiant Silvergun Options shows its tip in that mod's own colour and icon (_A, _I, below).
+class RSQFXH_RSMenu : RSQFXH_TipMenu
 {
 	override void Init(Menu parent, OptionMenuDescriptor desc)
 	{
@@ -596,7 +598,9 @@ class OptionMenuItemRSQFXHResetSeries : OptionMenuItemSafeCommand
 // THE TEXT is not here: tools/rsmenu/menutool.py tips <Mod> writes it from each front-page row's "// tip:" comment to
 // the mod's language.rstips, keyed  RSTIP_<page>_<the row's label, letters and digits only>,  with _D (the default
 // as the menu shows it) and _V (the raw default) for rows that set a cvar. The page's own look:  RSTIP_<page>__ACCENT
-// (RRGGBB) and RSTIP_<page>__ICON (a texture). A row with no tip shows no panel. Test and Debug pages take no Class.
+// (RRGGBB) and RSTIP_<page>__ICON (a texture). A row can wear its own: <its key>_A (RRGGBB) and <its key>_I (a
+// texture), as each mod's row in Radiant Silvergun Options wears that mod's (rstips.py). A row with no tip shows no
+// panel. Test and Debug pages take no Class.
 // QZD 17.3 has no CVar.GetDefault, so "Changed" compares the cvar with the baked _V.
 class RSQFXH_TipMenu : OptionMenu
 {
@@ -641,6 +645,18 @@ class RSQFXH_TipMenu : OptionMenu
 		return k;
 	}
 
+	// the widest selectable label among rows a..b (clipped to the page), in screen pixels
+	double WidestLabel(int a, int b, double cx)
+	{
+		double w = 0;
+		for (int i = max(0, a); i <= min(mDesc.mItems.Size() - 1, b); i++)
+		{
+			let r = mDesc.mItems[i];
+			if (r && r.Selectable()) w = max(w, Menu.OptionWidth(StringTable.Localize(r.mLabel)) * cx);
+		}
+		return w;
+	}
+
 	static String Look(String k)
 	{
 		String t = StringTable.Localize("$" .. k);
@@ -664,18 +680,25 @@ class RSQFXH_TipMenu : OptionMenu
 		String k = Key(mDesc.mMenuName, it.mLabel);
 		String tip = Look(k);
 		if (tip == "") return;
+		// the row's own colour and icon when it has them (a mod's row in Radiant Silvergun Options), else the page's
+		Color acc = accent;
+		TextureID ico = icon;
+		String ra = Look(k .. "_A");
+		if (ra != "") acc = Color(0xFF000000 | ra.ToInt(16));
+		String ri = Look(k .. "_I");
+		if (ri != "") { TextureID t = TexMan.CheckForTexture(ri, TexMan.Type_Any); if (t.IsValid()) ico = t; }
 
 		double cx = CleanXfac_1, cy = CleanYfac_1;
 		int sw = screen.GetWidth(), sh = screen.GetHeight();
 		double fh = OptionMenuSettings.mLinespacing * cy;   // one row: every size below is a share of it
 
-		// the free column: from the edge to the widest label, less a gap
-		double widest = 0;
-		for (int i = 0; i < mDesc.mItems.Size(); i++)
-		{
-			let r = mDesc.mItems[i];
-			if (r.Selectable()) widest = max(widest, Menu.OptionWidth(StringTable.Localize(r.mLabel)) * cx);
-		}
+		// the free column: from the edge to the widest label BESIDE THE PANEL, less a gap. The panel opens downward from the
+		// highlighted row or upward to it, whichever side's 7 rows have the shorter labels (owner 2026-12-16: measured over
+		// the whole page, one long label anywhere, Radiant Silvergun Options' "Reset All RSQ Mods to Default" or LegenDoom
+		// Lite's, left no room on any row).
+		double wDown = WidestLabel(sel, sel + 7, cx), wUp = WidestLabel(sel - 7, sel, cx);
+		bool up = wUp < wDown;
+		double widest = up ? wUp : wDown;
 		double labelLeft = GetIndent() - widest;
 		double x0 = fh * 0.3;
 		double w = min(labelLeft - fh * 0.9 - x0, fh * 12);
@@ -690,9 +713,9 @@ class RSQFXH_TipMenu : OptionMenu
 		double s = (fh * 0.92) / fb.GetHeight();
 		double pad = fh * 0.45;
 		double ih = fh * 1.9, iw = 0;   // the icon: 1.9 rows tall, its own width (a wide sprite pushes the name right)
-		if (icon.IsValid())
+		if (ico.IsValid())
 		{
-			Vector2 isz = TexMan.GetScaledSize(icon);
+			Vector2 isz = TexMan.GetScaledSize(ico);
 			iw = isz.y > 0 ? ih * isz.x / isz.y : ih;
 		}
 		double iconW = iw > 0 ? pad * 0.4 + iw + pad * 0.5 : pad;
@@ -704,7 +727,7 @@ class RSQFXH_TipMenu : OptionMenu
 		double h = headH + pad + lines.Count() * lh + pad * 0.6 + footH + pad * 0.4;
 
 		double want;
-		if (side) want = clamp(rowY - headH * 0.5 + fh * 0.5, fh * 0.3, sh - h - fh * 0.3);
+		if (side) want = clamp(up ? rowY + fh - h : rowY - headH * 0.5 + fh * 0.5, fh * 0.3, sh - h - fh * 0.3);
 		else
 		{
 			x0 = (sw - w) / 2;
@@ -723,8 +746,8 @@ class RSQFXH_TipMenu : OptionMenu
 		// body, band, edge
 		screen.Dim(NAVY, 0.88, int(x0), int(y0), int(w), int(h));
 		screen.Dim(BAND, 0.95, int(x0), int(y0), int(w), int(headH));
-		screen.Dim(accent, 0.55, int(x0), int(y0 + headH - 1), int(w), 2);
-		Edge(x0, y0, w, h, max(1.0, fh * 0.09), accent, int(255 * pulse));
+		screen.Dim(acc, 0.55, int(x0), int(y0 + headH - 1), int(w), 2);
+		Edge(x0, y0, w, h, max(1.0, fh * 0.09), acc, int(255 * pulse));
 
 		// the line to the row
 		if (side)
@@ -732,14 +755,14 @@ class RSQFXH_TipMenu : OptionMenu
 			double ly = rowY + fh * 0.45;
 			double lx0 = x0 + w, lx1 = labelLeft - fh * 0.3;
 			double ay = clamp(ly, y0 + fh * 0.5, y0 + h - fh * 0.5);
-			screen.DrawThickLine(lx0, ay, lx0 + fh * 0.3, ay, max(1.0, fh * 0.1), accent, int(255 * pulse));
-			screen.DrawThickLine(lx0 + fh * 0.3, ay, lx1, ly, max(1.0, fh * 0.07), accent, int(170 * pulse));
+			screen.DrawThickLine(lx0, ay, lx0 + fh * 0.3, ay, max(1.0, fh * 0.1), acc, int(255 * pulse));
+			screen.DrawThickLine(lx0 + fh * 0.3, ay, lx1, ly, max(1.0, fh * 0.07), acc, int(170 * pulse));
 		}
 
 		// header: the mod's icon out over the corner, bobbing, and the row's name
 		if (iw > 0)
 		{
-			screen.DrawTexture(icon, false, x0 + pad * 0.4, y0 - fh * 0.55 + sin(t * 6.0) * fh * 0.06,
+			screen.DrawTexture(ico, false, x0 + pad * 0.4, y0 - fh * 0.55 + sin(t * 6.0) * fh * 0.06,
 				DTA_DestWidthF, iw, DTA_DestHeightF, ih);
 		}
 		String head = StringTable.Localize(it.mLabel);
@@ -748,7 +771,7 @@ class RSQFXH_TipMenu : OptionMenu
 		double room = w - iconW - pad * 0.5;
 		if (fl.StringWidth(head) * hs > room) hs = room / fl.StringWidth(head);
 		screen.DrawText(fl, Font.CR_WHITE, x0 + iconW, y0 + (headH - fl.GetHeight() * hs) * 0.5, head,
-			DTA_ScaleX, hs, DTA_ScaleY, hs, DTA_Color, accent);
+			DTA_ScaleX, hs, DTA_ScaleY, hs, DTA_Color, acc);
 
 		// the tip, fading in when the highlight moves
 		double ty = y0 + headH + pad;

@@ -19,6 +19,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Cards on your wrists: rounds and reserve beside the gun, and the full card when you check your watch.
 	Submenu "RSQ Gun Cards", "RSQGC_Options"
 }
 // ----------------------------------------------------------------------------------------------------

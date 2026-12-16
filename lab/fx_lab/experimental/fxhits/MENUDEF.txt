@@ -18,6 +18,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Pixel-art hits and kills: dissolving deaths, glints, cyan echoes and abyss ghosts.
 	Submenu "FX Lab: Hits", "RSQFXH_Options"
 }
 // ----------------------------------------------------------------------------------------------------

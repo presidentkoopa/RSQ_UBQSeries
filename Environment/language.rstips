@@ -24,3 +24,9 @@ RSTIP_RSENV_Options_Intensity_D = "Medium";
 RSTIP_RSENV_Options_Intensity_V = "1";
 RSTIP_RSENV_Options_TestandDebug = "The palette's strength, liquid pops, the dark beds, the weather's amount and volumes, and the debug log.";
 RSTIP_RSENV_Options_ResetAll = "Puts every RSQ Environment setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQEnvironment = "Every map heard and weathered: walls, doors, liquids and skies that sound right, plus rain, snow and storms.";
+RSTIP_RSQ_RSOptions_RSQEnvironment_A = "5AB4E6";
+RSTIP_RSQ_RSOptions_RSQEnvironment_I = "graphics/rstip/RSENV_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

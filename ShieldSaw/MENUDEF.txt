@@ -29,6 +29,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A round shield with a saw in its rim. Block shots and send them back, bash and grind, then throw it through the crowd.
 	Submenu "RSQ ShieldSaw", "SSQ_Options"
 	SSQResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

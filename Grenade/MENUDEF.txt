@@ -21,6 +21,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Hand grenades you pull, cook and throw with your own hands, nine kinds. Doom's barrels go up bigger too.
 	Submenu "RSQ Grenade", "RSQGN_Options"
 	RSQGNResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

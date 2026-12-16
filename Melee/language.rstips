@@ -12,3 +12,9 @@ RSTIP_RSQML_Options_SlappersOnly_D = "Off";
 RSTIP_RSQML_Options_SlappersOnly_V = "0";
 RSTIP_RSQML_Options_TestandDebug = "Tuning numbers, rarer switches and the debug log.";
 RSTIP_RSQML_Options_ResetAll = "Puts every RSQ Melee setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQMelee = "Fight with your body: jabs, hooks and uppercuts, shoves with a gun, headlocks and throws.";
+RSTIP_RSQ_RSOptions_RSQMelee_A = "FF4A4A";
+RSTIP_RSQ_RSOptions_RSQMelee_I = "graphics/rstip/RSQML_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

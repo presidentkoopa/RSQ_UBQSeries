@@ -23,6 +23,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Gun Bonsai for two hands: each hand's gun earns its own XP, levels and upgrades.
 	Submenu "RSQ Gun Bonsai VR", "RSQ_MeleeOptions"
 }
 // ----------------------------------------------------------------------------------------------------
@@ -79,6 +80,7 @@ OptionMenu "RSQ_MeleeOptions"
 
 OptionMenu "RSQ_MeleeAdvanced"
 {
+	Class "RSQGBV_TipMenu"
 	Title "RSQ GUN BONSAI VR: MORE SETTINGS"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default

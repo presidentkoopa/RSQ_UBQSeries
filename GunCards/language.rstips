@@ -33,3 +33,8 @@ RSTIP_RSQGC_Options_WeaponCondition_D = "Off";
 RSTIP_RSQGC_Options_WeaponCondition_V = "0";
 RSTIP_RSQGC_Options_TestandDebug = "Card details, placement, condition tuning and test logs.";
 RSTIP_RSQGC_Options_ResetAll = "Puts every RSQ Gun Cards setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQGunCards = "Cards on your wrists: rounds and reserve beside the gun, and the full card when you check your watch.";
+RSTIP_RSQ_RSOptions_RSQGunCards_A = "5AE6E6";
+RSTIP_RSQ_RSOptions_RSQGunCards_I = "graphics/rstip/RSQGC_Options.png";

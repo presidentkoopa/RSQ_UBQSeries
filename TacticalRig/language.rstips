@@ -31,3 +31,9 @@ RSTIP_RSQTR_Options_Mirror_D = "While Moving";
 RSTIP_RSQTR_Options_Mirror_V = "1";
 RSTIP_RSQTR_Options_TestandDebug = "Rarer switches, holster profiles, positions, numbers and the debug log.";
 RSTIP_RSQTR_Options_ResetAll = "Puts every RSQ Tactical Rig setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQTacticalRig = "Six holsters on your body: both hips, both sides of the chest, over each shoulder. Each hand draws and holsters its own gun.";
+RSTIP_RSQ_RSOptions_RSQTacticalRig_A = "C8A050";
+RSTIP_RSQ_RSOptions_RSQTacticalRig_I = "graphics/rstip/RSQTR_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

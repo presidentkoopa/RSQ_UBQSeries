@@ -23,6 +23,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A gravestone where a player died, with a candle. Press Use on it to read who died there and what killed them.
 	Submenu "RSQ Graveyards", "RSQGY_Options"
 }
 // ----------------------------------------------------------------------------------------------------

@@ -16,6 +16,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A road flare and a flashlight you take off your own body. Light up the dark, then throw the flare.
 	Submenu "RSQ Flash and Flare", "RSQFF_Options"
 	RSQFFResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

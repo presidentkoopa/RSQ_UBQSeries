@@ -18,3 +18,9 @@ RSTIP_RSQFF_Options_BatteryNeverDrains_D = "Off";
 RSTIP_RSQFF_Options_BatteryNeverDrains_V = "0";
 RSTIP_RSQFF_Options_TestandDebug = "Flare and beam details, hand speeds, pocket and clip spots, and the debug log.";
 RSTIP_RSQFF_Options_ResetAll = "Puts every RSQ Flash and Flare setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQFlashandFlare = "A road flare and a flashlight you take off your own body. Light up the dark, then throw the flare.";
+RSTIP_RSQ_RSOptions_RSQFlashandFlare_A = "FF6A2B";
+RSTIP_RSQ_RSOptions_RSQFlashandFlare_I = "graphics/rstip/RSQFF_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

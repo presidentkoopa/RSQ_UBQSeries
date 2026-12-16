@@ -20,6 +20,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Six holsters on your body: both hips, both sides of the chest, over each shoulder. Each hand draws and holsters its own gun.
 	Submenu "RSQ Tactical Rig", "RSQTR_Options"
 	RSQTRResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

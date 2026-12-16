@@ -25,6 +25,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Point an open palm at a pickup across the room and flick your wrist: it flies to your hand. Barrels too.
 	Submenu "RSQ Distance Grab", "RSQDG_Options"
 	RSQDGResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

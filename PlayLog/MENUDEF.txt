@@ -5,6 +5,7 @@ AddOptionMenu "OptionsMenu"
 
 OptionMenu "RSQPL_Menu"
 {
+	Class "RSQPL_TipMenu"
 	Title "RSQ PLAY LOG"
 	// tip: Writes how you really play (movement, button presses, swings, kills, hurts, deaths, maps) to the console for tuning; it changes nothing in the game.
 	Option "Record Play Log", "rsqpl_on", "OnOff"

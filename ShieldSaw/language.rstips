@@ -12,3 +12,9 @@ RSTIP_SSQ_Options_ShieldSize_D = "1.500";
 RSTIP_SSQ_Options_ShieldSize_V = "1.5";
 RSTIP_SSQ_Options_TestandDebug = "Every number, plus finer block, bash and throw choices and the debug views.";
 RSTIP_SSQ_Options_ResetAll = "Puts every RSQ ShieldSaw setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQShieldSaw = "A round shield with a saw in its rim. Block shots and send them back, bash and grind, then throw it through the crowd.";
+RSTIP_RSQ_RSOptions_RSQShieldSaw_A = "FF8A3D";
+RSTIP_RSQ_RSOptions_RSQShieldSaw_I = "graphics/rstip/SSQ_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

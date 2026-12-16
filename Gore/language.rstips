@@ -63,3 +63,9 @@ RSTIP_RSQGO_Options_Platform_D = "PC";
 RSTIP_RSQGO_Options_Platform_V = "0";
 RSTIP_RSQGO_Options_TestandDebug = "Blood level, particle budgets, the frame-time guard, residue budgets and the debug log.";
 RSTIP_RSQGO_Options_ResetAll = "Puts every RSQ Optimization setting back to its default.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQOptimization = "Brutal Doom's gore and effects, just as brutal, at a fraction of the cost.";
+RSTIP_RSQ_RSOptions_RSQOptimization_A = "C81E1E";
+RSTIP_RSQ_RSOptions_RSQOptimization_I = "graphics/rstip/RSQGO_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

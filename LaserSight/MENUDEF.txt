@@ -22,6 +22,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A beam and a dot on every gun you hold. It only draws: no aim help, no extra damage.
 	Submenu "RSQ Laser Sight", "RSQLS_Options"
 	RSQLSResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

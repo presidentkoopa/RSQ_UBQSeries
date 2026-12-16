@@ -22,3 +22,9 @@ RSTIP_UBQS_Options_TheForce_V = "1";
 RSTIP_UBQS_Options_TrainingRemote = "Hokey religions and ancient weapons are no match for a good blaster at your side, kid.";
 RSTIP_UBQS_Options_TestandDebug = "Fine tuning: the second saber and its blade, swing and block feel, Force gestures, raw numbers and the debug view.";
 RSTIP_UBQS_Options_ResetAll = "Puts every RSQ Saber setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQSaber = "A lightsaber in your own hands. It cuts what your swing passes through, blocks shots and claws, and flies round the room and back.";
+RSTIP_RSQ_RSOptions_RSQSaber_A = "5AC8FF";
+RSTIP_RSQ_RSOptions_RSQSaber_I = "graphics/rstip/UBQS_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

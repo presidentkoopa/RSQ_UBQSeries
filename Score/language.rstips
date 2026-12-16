@@ -28,3 +28,9 @@ RSTIP_RSQSC_Options_ScreenFlash_V = "1";
 RSTIP_RSQSC_Options_Glossary = "Every bonus and combo: what it is, what it's worth, what it needs.";
 RSTIP_RSQSC_Options_TestandDebug = "Score position and look, reward numbers, caps, crit tuning and the logs.";
 RSTIP_RSQSC_Options_ResetAll = "Puts every RSQ Score setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQScore = "Every kill pays points, and how you made it pays more: efficiency, style, daring, melee, counterplay.";
+RSTIP_RSQ_RSOptions_RSQScore_A = "F0C020";
+RSTIP_RSQ_RSOptions_RSQScore_I = "graphics/rstip/RSQSC_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

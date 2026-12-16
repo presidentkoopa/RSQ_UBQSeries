@@ -25,6 +25,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A bullwhip in slot 1, its thong alive in your hand. Swing it wide and everything in front of you gets cracked.
 	Submenu "RSQ Whip", "RSQWP_Options"
 	RSQWPResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

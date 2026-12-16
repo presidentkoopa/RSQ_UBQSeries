@@ -30,9 +30,12 @@ ListMenu "RSQCT_HowTo"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Every RSQ mod's moves, buttons and gestures, a page each.
 	RSQCTHowToLink "How To Play", "RSQCT_HowTo"
-	// THE TUTORIAL'S ROW: the engine's own yes / no, then the map RSQCLASS (zscript/rsqct/trainask.zs). The How To Play row
-	// puts it FIRST, in gold, over How To Play and Controls.
+	// tip-for "Controls": Switches your buttons: RSQoopaControls for the right or left hand, or your own. Asks first.
+	// THE TUTORIAL'S ROW: one press starts the map RSQCLASS (zscript/rsqct/trainask.zs). The How To Play row puts it at the
+	// foot, in gold, above Reset All RSQ Mods to Default (owner 2026-12-16 07:40).
+	// tip: Takes you to the Tutorial map now. The game you are in is left behind.
 	RSQCTTutorial "Go to Tutorial"
 	RSQCTResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

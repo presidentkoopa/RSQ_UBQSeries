@@ -33,6 +33,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A ring of weapon cards in the air. Point a hand at a card and that gun is in that hand.
 	Submenu "RSQ Wheel", "wr_Options"
 	RSQWHResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

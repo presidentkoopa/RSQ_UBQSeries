@@ -21,3 +21,9 @@ RSTIP_RSQGN_Options_QuickGrenade_D = "In Hand";
 RSTIP_RSQGN_Options_QuickGrenade_V = "-1";
 RSTIP_RSQGN_Options_TestandDebug = "Brutal Doom tie-ins, grenade kinds, barrels, throw numbers and the debug log.";
 RSTIP_RSQGN_Options_ResetAll = "Puts every RSQ Grenade setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQGrenade = "Hand grenades you pull, cook and throw with your own hands, nine kinds. Doom's barrels go up bigger too.";
+RSTIP_RSQ_RSOptions_RSQGrenade_A = "9BD15A";
+RSTIP_RSQ_RSOptions_RSQGrenade_I = "graphics/rstip/RSQGN_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

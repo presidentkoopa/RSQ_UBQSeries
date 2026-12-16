@@ -20,6 +20,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A hook on a chain. Hook a wall to fly to it and up its ledge, or hook a monster, fly in and kick it.
 	Submenu "RSQ Grapple", "RSQGR_Options"
 	RSQGRResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

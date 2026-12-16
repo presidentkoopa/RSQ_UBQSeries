@@ -27,6 +27,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: A lightsaber in your own hands. It cuts what your swing passes through, blocks shots and claws, and flies round the room and back.
 	Submenu "RSQ Saber", "UBQS_Options"
 	UBQSResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

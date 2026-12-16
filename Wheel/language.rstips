@@ -25,3 +25,9 @@ RSTIP_wr_Options_Rumble_D = "1.0";
 RSTIP_wr_Options_Rumble_V = "1";
 RSTIP_wr_Options_TestandDebug = "Rarer switches, raw numbers and the debug log.";
 RSTIP_wr_Options_ResetAll = "Puts every RSQ Wheel setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQWheel = "A ring of weapon cards in the air. Point a hand at a card and that gun is in that hand.";
+RSTIP_RSQ_RSOptions_RSQWheel_A = "FF6A3A";
+RSTIP_RSQ_RSOptions_RSQWheel_I = "graphics/rstip/wr_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

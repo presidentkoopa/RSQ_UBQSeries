@@ -8,3 +8,8 @@ RSTIP_RSQGY_Options_RemoveMapGravestones = "Clears every gravestone on this map.
 RSTIP_RSQGY_Options_RemoveAllGravestones = "Clears every gravestone on every map.";
 RSTIP_RSQGY_Options_TestandDebug = "Animation and light tuning, Living Stones and the Bones rules.";
 RSTIP_RSQGY_Options_ResetAll = "Puts every RSQ Graveyard setting back to its default. Your stones stay. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQGraveyards = "A gravestone where a player died, with a candle. Press Use on it to read who died there and what killed them.";
+RSTIP_RSQ_RSOptions_RSQGraveyards_A = "E8B04A";
+RSTIP_RSQ_RSOptions_RSQGraveyards_I = "graphics/rstip/RSQGY_Options.png";

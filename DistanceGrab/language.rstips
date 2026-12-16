@@ -15,3 +15,9 @@ RSTIP_RSQDG_Options_Haptics_D = "On";
 RSTIP_RSQDG_Options_Haptics_V = "1";
 RSTIP_RSQDG_Options_TestandDebug = "Tuning numbers, rarer switches and the debug logs.";
 RSTIP_RSQDG_Options_ResetAll = "Puts every RSQ Distance Grab setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQDistanceGrab = "Point an open palm at a pickup across the room and flick your wrist: it flies to your hand. Barrels too.";
+RSTIP_RSQ_RSOptions_RSQDistanceGrab_A = "B48CFF";
+RSTIP_RSQ_RSOptions_RSQDistanceGrab_I = "graphics/rstip/RSQDG_Options.png";
+RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

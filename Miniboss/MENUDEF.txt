@@ -22,6 +22,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
+	// tip: Kill, chain and keep moving to fill the Boss meter, then call a Boss fight in from your wrist.
 	Submenu "RSQ Boss", "RSQMB_Options"
 	RSQMBResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
