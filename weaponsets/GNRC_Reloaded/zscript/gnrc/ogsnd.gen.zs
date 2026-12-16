@@ -4,11 +4,11 @@ class RSQGW_OGSnd abstract
 	// k: 0 out, 1 in, 2 back, 3 forward, 4 lands. "-": no GNRC sound known for that row (the row's own plays)
 	clearscope static String Get(int i, int k)
 	{
-		if (i == 2)	{ static const String s2[] = { "weapons/pistol/cout", "weapons/pistol/cin", "weapons/pistol/snap", "weapons/pistol/snap", "" }; return s2[k]; }
-		if (i == 1)	{ static const String s1[] = { "weapons/rifle/cout", "weapons/rifle/cin", "weapons/rifle/slap", "weapons/rifle/click", "" }; return s1[k]; }
-		if (i == 17)	{ static const String s17[] = { "weapons/minig/chain", "weapons/minig/reload", "", "", "" }; return s17[k]; }
-		if (i == 9)	{ static const String s9[] = { "weapons/rocket/out", "weapons/rocket/in", "", "", "" }; return s9[k]; }
-		if (i == 7)	{ static const String s7[] = { "weapons/prifle/cout", "weapons/prifle/cin", "", "", "" }; return s7[k]; }
+		if (i == 2)	{ static const String s2[] = { "weapons/pistol/cout", "weapons/pistol/cin", "weapons/pistol/snap", "weapons/pistol/snap", "-" }; return s2[k]; }
+		if (i == 1)	{ static const String s1[] = { "weapons/rifle/cout", "weapons/rifle/cin", "weapons/rifle/slap", "weapons/rifle/click", "-" }; return s1[k]; }
+		if (i == 17)	{ static const String s17[] = { "weapons/minig/chain", "weapons/minig/reload", "", "", "-" }; return s17[k]; }
+		if (i == 9)	{ static const String s9[] = { "weapons/rocket/out", "weapons/rocket/in", "", "", "-" }; return s9[k]; }
+		if (i == 7)	{ static const String s7[] = { "weapons/prifle/cout", "weapons/prifle/cin", "", "", "-" }; return s7[k]; }
 		return "-";
 	}
 }

@@ -185,6 +185,20 @@ class RSQWS_Gun : Weapon abstract
 	property Chambered: chambered;
 	property Racks: racks;
 	property SemiOption: semiOption;
+	// THE KICK (2026-12-16). QuestZDoom buzzes the firing hand the same for every gun: 150 ms at 0.8 on every shot, pistol
+	// or BFG (p_map.cpp P_LineAttack / p_mobj.cpp P_SpawnPlayerMissile; RSQ_EngineSurvey 27_VR_LAYER 8.2), and a hand that
+	// is buzzing drops every other pulse. So each gun's own weight comes AFTER it: KICK_WAIT tics on, a rumble of the gun's
+	// own strength and length that fades out (the series' buzzer), in the firing hand, and in the other hand too for the
+	// guns that are held with both. Automatic fire keeps pushing it back, so it lands once, as the burst ends.
+	const KICK_WAIT = 6;
+	double kickPower;	// 0: none (the engine's own pulse is the whole shot)
+	int kickTics;
+	bool kickBoth;
+	double pendPower;
+	int pendTics, kickWait;
+	bool pendBoth;
+	property Kick: kickPower, kickTics;
+	property KickBoth: kickBoth;
 
 	Default
 	{
@@ -237,6 +251,8 @@ class RSQWS_Gun : Weapon abstract
 	override void DoEffect()
 	{
 		Super.DoEffect();
+		if (kickWait > 0 && --kickWait == 0)
+			KickNow();
 		if (!semiHeld || !Owner || !Owner.player)
 			return;
 		int held = bOffhandWeapon ? (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK) : (BT_ATTACK | BT_ALTATTACK);
@@ -311,7 +327,43 @@ class RSQWS_Gun : Weapon abstract
 		if (!Ammo2 || Ammo2.Amount < n) return false;
 		if (!(sv_infiniteammo || (Owner && Owner.FindInventory('PowerInfiniteAmmo', true))))
 			Ammo2.Amount -= n;
+		Kick();		// every shot of every gun comes through here
 		return true;
+	}
+	// this shot's kick: the gun's own (its Kick / KickBoth), or a bigger one for a shot that earns it (both barrels, a
+	// charged shot). A bigger kick already waiting is kept.
+	void Kick(double power = -1, int tics = -1, int both = -1)
+	{
+		double p = power >= 0 ? power : kickPower;
+		int t = tics >= 0 ? tics : kickTics;
+		if (p <= 0 || t <= 0)
+			return;
+		if (kickWait > 0 && p < pendPower)
+		{
+			kickWait = KICK_WAIT;
+			return;
+		}
+		pendPower = p;
+		pendTics = t;
+		pendBoth = both >= 0 ? both != 0 : kickBoth;
+		kickWait = KICK_WAIT;
+	}
+	void KickNow()
+	{
+		if (!Owner || !Owner.player || Owner.health <= 0)
+			return;
+		int h = bOffhandWeapon ? 1 : 0;
+		RSQB_GN_Buzzer.Start(Owner, h, pendPower, pendTics);
+		if (pendBoth)
+			RSQB_GN_Buzzer.Start(Owner, 1 - h, pendPower * 0.7, pendTics);
+	}
+	// a short tick in this gun's hand, now (the dry click, a motor starting)
+	action void RSQWS_Tick(double power, int tics, bool both = false)
+	{
+		int h = invoker.bOffhandWeapon ? 1 : 0;
+		RSQB_GN_Buzzer.Start(self, h, power, tics);
+		if (both)
+			RSQB_GN_Buzzer.Start(self, 1 - h, power * 0.7, tics);
 	}
 
 	// ---------------------------------------------------------------- the hand that holds it
@@ -340,12 +392,19 @@ class RSQWS_Gun : Weapon abstract
 		A_WeaponReady(flags | (invoker.CanReload() ? WRF_ALLOWRELOAD : 0));
 		return null;
 	}
+	// a gun still winding down that already takes input: the same reload offer as Ready, no kick. These frames called
+	// A_WeaponReady bare, so a Reload or magazine-release press in them was dropped (2026-12-16 code read)
+	action void RSQWS_Busy(int flags = 0)
+	{
+		A_WeaponReady(flags | (invoker.CanReload() ? WRF_ALLOWRELOAD : 0));
+	}
 	// a trigger pulled on an empty gun: reload if it can, else the dry click
 	action state RSQWS_Empty()
 	{
 		if (invoker.CanReload())
 			return ResolveState("Reload");
 		A_StartSound("RSQWS/dry", CHAN_AUTO);
+		RSQWS_Tick(0.25, 2);
 		return ResolveState("DryWait");
 	}
 

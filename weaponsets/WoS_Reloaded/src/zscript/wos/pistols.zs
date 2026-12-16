@@ -86,6 +86,7 @@ class RSQWS_1911 : RSQWS_Gun
 		Inventory.PickupSound "weapons/fist/swing";
 		Obituary "%o was liberated by %k's 1911";
 		Tag "1911";
+		RSQWS_Gun.Kick 0.3, 2;
 		RSQWS_Gun.Chambered true;
 		RSQWS_Gun.Racks true;
 		RSQWS_Gun.SemiOption true;

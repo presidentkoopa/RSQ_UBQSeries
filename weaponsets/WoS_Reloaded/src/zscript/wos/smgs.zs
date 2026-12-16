@@ -18,6 +18,7 @@ class RSQWS_MP40 : RSQWS_Gun
 		Inventory.PickupSound "weapon/mp40";
 		Obituary "%o was cleansed by %k's MP40.";
 		Tag "MP40";
+		RSQWS_Gun.Kick 0.25, 2;
 		RSQWS_Gun.Chambered false;
 		RSQWS_Gun.Racks true;
 		-WEAPON.NOAUTOFIRE
@@ -84,6 +85,7 @@ class RSQWS_MachineRifle : RSQWS_Gun
 		Inventory.PickupSound "weapons/fist/swing";
 		Obituary "%o was neutralized by %k's rifle.";
 		Tag "Maschine Rifle";
+		RSQWS_Gun.Kick 0.35, 3;
 		RSQWS_Gun.Chambered true;
 		RSQWS_Gun.Racks true;
 		-WEAPON.NOAUTOFIRE

@@ -19,6 +19,8 @@ class RSQGW_Minigun : RSQGW_Gun replaces Chaingun
 		Inventory.PickupSound "weapons/minig/pkup";
 		Obituary "%o was mowed down by %k's minigun.";
 		Tag "Minigun";
+		RSQGW_Gun.Kick 0.55, 10;
+		RSQGW_Gun.KickBoth true;
 		RSQGW_Gun.Chambered false;
 		-WEAPON.NOAUTOFIRE
 	}
@@ -44,7 +46,9 @@ class RSQGW_Minigun : RSQGW_Gun replaces Chaingun
 	SelectLoop:
 		CHAE A 1 A_Raise;
 		Loop;
-	Deselect:
+	Deselect:	// the motor's loop (slot 7) stops with the gun: put away, or dropped by a dying player, mid-burst
+		CHAE A 0 A_StopSound(7);
+	DeselectLoop:
 		CHAE A 1 A_Lower;
 		Loop;
 	Ready:
@@ -56,6 +60,7 @@ class RSQGW_Minigun : RSQGW_Gun replaces Chaingun
 			if (invoker.Loaded() <= 0)
 				return RSQGW_Empty();
 			A_StartSound("weapons/minig/start", CHAN_AUTO);
+			RSQGW_Tick(0.45, 8, true);	// the motor coming up, in both hands
 			return ResolveState(null);
 		}
 		CHAF S 2;
@@ -68,34 +73,35 @@ class RSQGW_Minigun : RSQGW_Gun replaces Chaingun
 		CHAE A 0 A_ReFire;
 	SpinDown:
 		CHAE A 0 A_StartSound("weapons/minig/down", CHAN_AUTO);
-		CHAF S 1 A_WeaponReady;
-		CHAF T 1 A_WeaponReady;
-		CHAE E 1 A_WeaponReady;
-		CHAE A 2 A_WeaponReady;
-		CHAF S 2 A_WeaponReady;
-		CHAF T 2 A_WeaponReady;
-		CHAE E 3 A_WeaponReady;
-		CHAE A 3 A_WeaponReady;
-		CHAF S 3 A_WeaponReady;
-		CHAF T 4 A_WeaponReady;
-		CHAE E 4 A_WeaponReady;
+		CHAF S 1 RSQGW_Busy();
+		CHAF T 1 RSQGW_Busy();
+		CHAE E 1 RSQGW_Busy();
+		CHAE A 2 RSQGW_Busy();
+		CHAF S 2 RSQGW_Busy();
+		CHAF T 2 RSQGW_Busy();
+		CHAE E 3 RSQGW_Busy();
+		CHAE A 3 RSQGW_Busy();
+		CHAF S 3 RSQGW_Busy();
+		CHAF T 4 RSQGW_Busy();
+		CHAE E 4 RSQGW_Busy();
 		Goto Ready;
-	Hold:	// two rounds every 4 tics
+	Hold:	// two rounds every 4 tics; the motor (GNRC's MGSPIN, never played since the gunshot took its place in 0.9.3) loops under them
+		CHAF A 0 A_StartSound("weapons/minig/spin", 7, CHANF_LOOPING);
 		CHAF A 1 Bright { if (!RSQGW_Round()) return ResolveState("EmptyWindDown"); RSQGW_ShotFX(null); return ResolveState(null); }
 		CHAF B 1;
 		CHAF C 1 Bright { if (!RSQGW_Gun.Vanilla() && !RSQGW_Round()) return ResolveState("EmptyWindDown"); return ResolveState(null); }
 		CHAF E 1;
 		CHAE A 0 A_ReFire;
 	WindDown:
-		CHAE A 0 A_StartSound("weapons/minig/stop", 6);
+		CHAE A 0 { A_StopSound(7); A_StartSound("weapons/minig/stop", 6); }
 		CHAF A 1;
 		CHAF B 1;
-		CHAF C 1 A_WeaponReady(WRF_NOSWITCH);
-		CHAF E 1 A_WeaponReady(WRF_NOSWITCH);
-		CHAF ABCE 2 A_WeaponReady(WRF_NOSWITCH);
+		CHAF C 1 RSQGW_Busy(WRF_NOSWITCH);
+		CHAF E 1 RSQGW_Busy(WRF_NOSWITCH);
+		CHAF ABCE 2 RSQGW_Busy(WRF_NOSWITCH);
 		Goto SpinDown;
 	EmptyWindDown:	// GNRC: ran dry while firing
-		CHAE A 0 { A_StartSound("weapons/minig/empty", CHAN_AUTO); A_StartSound("weapons/minig/stop", 6); }
+		CHAE A 0 { A_StopSound(7); A_StartSound("weapons/minig/empty", CHAN_AUTO); A_StartSound("weapons/minig/stop", 6); }
 		CHAF A 1;
 		CHAF B 1;
 		CHAF C 1;
@@ -135,6 +141,8 @@ class RSQGW_Rlauncher : RSQGW_Gun replaces RocketLauncher
 		Inventory.PickupSound "weapons/rlaunch/pkup";
 		Obituary "%o rode %k's rocket.";
 		Tag "Rocket Launcher";
+		RSQGW_Gun.Kick 0.9, 10;
+		RSQGW_Gun.KickBoth true;
 		RSQGW_Gun.Chambered false;
 	}
 	States
@@ -226,6 +234,7 @@ class RSQGW_PlasRifle : RSQGW_Gun replaces PlasmaRifle
 		Inventory.PickupSound "weapons/prifle/pkup";
 		Obituary "%o was melted by %k's plasma rifle.";
 		Tag "Plasma Rifle";
+		RSQGW_Gun.Kick 0.3, 3;
 		RSQGW_Gun.Chambered false;
 		-WEAPON.NOAUTOFIRE
 	}
@@ -268,7 +277,7 @@ class RSQGW_PlasRifle : RSQGW_Gun replaces PlasmaRifle
 		PRSG G 1 A_ReFire;
 	Cooldown:	// GNRC's: let go, the barrel cools
 		PRSA DEFGH 1 { if (!RSQGW_FX.Enhanced()) A_FireProjectile('RSQGW_PistolSmokeSpawner', 0, false, -2, 2); }
-		PRSA III 2 A_WeaponReady(WRF_NOBOB | WRF_NOFIRE);
+		PRSA III 2 RSQGW_Busy(WRF_NOBOB | WRF_NOFIRE);
 		PRSA HGFED 1;
 		Goto Ready;
 	AltFire:	// GNRC's rail: 20 cells, charged first
@@ -277,14 +286,16 @@ class RSQGW_PlasRifle : RSQGW_Gun replaces PlasmaRifle
 			if (invoker.Loaded() < 20)
 				return RSQGW_Empty();
 			A_StartSound("weapons/prifle/beep", CHAN_AUTO);
+			RSQGW_Tick(0.3, 8);
 			return ResolveState(null);
 		}
 		PRSG JKJK 2;
-		PRSG J 0 A_StartSound("weapons/prifle/chrge", CHAN_AUTO);
+		PRSG J 0 { A_StartSound("weapons/prifle/chrge", CHAN_AUTO); RSQGW_Tick(0.6, 9); }
 		PRSG JKJKJKJKJ 1;
 		PRSG C 1 Bright
 		{
 			invoker.TakeUpTo(20);
+			invoker.Kick(1.0, 12, 1);	// the rail
 			A_GunFlash();
 			A_StartSound("weapons/prifle/altfire", CHAN_AUTO);
 			// the damage: draws nothing (colour none), the player's own, turned onto the drawn barrel (muzzle.zs)
@@ -358,11 +369,12 @@ class RSQGW_BFG9K : RSQGW_Gun replaces BFG9000
 			}
 			A_StartSound("weapons/bfg/charge", CHAN_AUTO);
 			A_StartSound("weapons/bfg/ochrg", CHAN_AUTO);
+			RSQGW_Tick(0.3, 10, true);
 			return ResolveState(null);
 		}
 		BFGN AFAF 2;
 		BFGN GH 1;
-		BFGN I 1 A_StartSound("weapons/bfg/prefir", CHAN_AUTO);
+		BFGN I 1 { A_StartSound("weapons/bfg/prefir", CHAN_AUTO); RSQGW_Tick(0.65, 13, true); }
 		BFGN JGHIJ 1;
 		BFGN KLMNKLMN 1;
 		BFGN OPQR 1;
@@ -385,6 +397,7 @@ class RSQGW_BFG9K : RSQGW_Gun replaces BFG9000
 			A_AlertMonsters();
 			A_StartSound("weapons/bfg/fire", CHAN_WEAPON);
 			A_FireProjectile('BFGBall', 0, false);
+			invoker.Kick(1.0, 16, 1);
 			RSQGW_ShotFX(null);
 		}
 		BFGA BC 1 Bright;

@@ -406,7 +406,17 @@ rsfx/cfx/rifle/magin/RIFCL_IN.ogg
 rsfx/cfx/rifle/magout/RIFCL_OUT.ogg
 rsfx/cfx/rifle/unsorted/RIFCL_CK.ogg
 rsfx/cfx/shared/cycle/RCOCK.ogg
+rsfx/cfx/shared/dry/DRYFIRE.wav
 rsfx/cfx/smg/lock/RAIFLOCK.ogg
+rsfx/rsb/casing_shell/dsshell1.ogg
+rsfx/rsb/casing_shell/dsshell2.ogg
+rsfx/rsb/casing_shell/dsshell3.ogg
+rsfx/rsb/casing_shell/dsshell4.ogg
+rsfx/rsb/casing_shell/dsshell5.ogg
+rsfx/rsb/casing_shell/dsshell6.ogg
+rsfx/rsb/casing_shell/dsshell7.ogg
+rsfx/rsb/casing_shell/dsshell8.ogg
+rsfx/rsb/casing_shell/dsshell9.ogg
 rsfx/rsb/debris/metal/dsbounc1.ogg
 rsfx/rsb/debris/metal/dsbounc2.ogg
 rsfx/rsb/debris/metal/dsbounc3.ogg

@@ -33,6 +33,8 @@ class RSQWS_Minigun : RSQWS_Gun
 		Inventory.PickupSound "weapons/fist/swing";
 		Obituary "%o was torn to pieces by %k's minigun.";
 		Tag "Rotary Cannon";
+		RSQWS_Gun.Kick 0.55, 10;
+		RSQWS_Gun.KickBoth true;
 		RSQWS_Gun.Chambered false;
 		-WEAPON.NOAUTOFIRE
 	}
@@ -246,12 +248,12 @@ class RSQWS_Minigun : RSQWS_Gun
 		CHAE E 1;
 		CHAE A 2;
 		CHAF S 2;
-		CHAF T 2 A_WeaponReady;
-		CHAE E 3 A_WeaponReady;
-		CHAE A 3 A_WeaponReady;
-		CHAF S 3 A_WeaponReady;
-		CHAF T 4 A_WeaponReady;
-		CHAE E 4 A_WeaponReady;
+		CHAF T 2 RSQWS_Busy();
+		CHAE E 3 RSQWS_Busy();
+		CHAE A 3 RSQWS_Busy();
+		CHAF S 3 RSQWS_Busy();
+		CHAF T 4 RSQWS_Busy();
+		CHAE E 4 RSQWS_Busy();
 		Goto Ready;
 	Hold:	// WoS's Hold / Hold2: four rounds a burst, five shots, a tracer every other burst
 		CHAE A 0
@@ -355,6 +357,8 @@ class RSQWS_SaturnV : RSQWS_Gun replaces RocketLauncher
 		Inventory.PickupSound "weapons/fist/swing";
 		Obituary "%o was sent to the moon by %k's Saturn Rocket";
 		Tag "Saturn V";
+		RSQWS_Gun.Kick 0.9, 10;
+		RSQWS_Gun.KickBoth true;
 		RSQWS_Gun.Chambered false;
 	}
 	States
@@ -430,6 +434,7 @@ class RSQWS_NovaRifle : RSQWS_Gun replaces PlasmaRifle
 		Inventory.PickupSound "weapons/fist/swing";
 		Obituary "%o was Cronenberged by %k's Nova Rifle";
 		Tag "Nova Rifle";
+		RSQWS_Gun.Kick 0.3, 3;
 		RSQWS_Gun.Chambered false;
 		-WEAPON.NOAUTOFIRE
 	}
@@ -488,6 +493,7 @@ class RSQWS_NovaRifle : RSQWS_Gun replaces PlasmaRifle
 			RSQWS_ChargeGlow.ReleaseOf(self, invoker);
 			if (!invoker.TakeRound(NOVABALL))
 				return RSQWS_Empty();
+			invoker.Kick(0.9, 10, 1);	// the charged ball
 			A_GunFlash();
 			A_StartSound("weapons/plasmagun/fire", CHAN_WEAPON);
 			A_FireProjectile('RSQWS_NovaBall', 0, false);
@@ -532,6 +538,8 @@ class RSQWS_TITAN : RSQWS_Gun replaces BFG9000
 		Inventory.PickupMessage "You got the Titan! Oh, yes.";
 		Inventory.PickupSound "weapons/fist/swing";
 		Tag "Titan";
+		RSQWS_Gun.Kick 0.9, 12;
+		RSQWS_Gun.KickBoth true;
 		RSQWS_Gun.Chambered false;
 	}
 	const NOVA = 5;			// WoS's costs. Each shot needs all of it (owner 03:30): fewer, and it reloads or clicks dry.
@@ -594,6 +602,8 @@ class RSQWS_TITAN : RSQWS_Gun replaces BFG9000
 			RSQWS_ChargeGlow.ReleaseOf(self, invoker);
 			if (!invoker.TakeRound(HYPERNOVA))
 				return RSQWS_Empty();
+			A_StartSound("rsqws/titan/hyper", 5);	// the Hyper Nova let go: it had no sound of its own (RS Combat FX's BFG alt fire)
+			invoker.Kick(1.0, 16, 1);
 			RSQWS_ShotFX(null);
 			return ResolveState(null);
 		}

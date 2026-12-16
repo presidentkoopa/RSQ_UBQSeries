@@ -1,5 +1,32 @@
 # GNRC_Reloaded handoff
 
+## 2026-12-16: every gun's own kick, reload presses, the minigun's motor, silent sounds (owner: "EVERY GUN", "carte blanche")
+pk3/GNRC_Reloaded_1.0.pk3 replaced in place (owner 14:48: no change of name, the links are live), packed from this folder
+by PACK_FILES.txt.
+- THE KICK (gun.zs Kick / KickNow, every shot through TakeRound): the engine buzzes the firing hand the same for every gun
+  (150 ms at 0.8), so each gun's own weight follows it 6 tics on, fading, through the set's buzzer: rifle 0.35 / 3 tics,
+  riot shotgun 0.7 / 6 both hands, double barrel 0.85 / 8 both (both barrels 1.0 / 12), minigun 0.55 / 10 both as the burst
+  ends, rocket launcher 0.9 / 10 both, plasma 0.3 / 3 (rail 1.0 / 12 both), BFG 1.0 / 16 both. The Beretta has none.
+  The minigun's motor coming up, the rail's and the BFG's charge and the dry click are felt too (RSQGW_Tick).
+- Dual Wield: every gun with an off-hand copy is dual by default now (the Plasma Rifle and both shotguns were off: owner, "underused options for dual").
+  CVARINFO.rsq, build.py DUAL. A saved config keeps its own rows. The Dual Wield key and +user3 both swap the off hand on the rig.
+- Reload / magazine-release presses were dropped while a gun wound down: the minigun's WindDown and SpinDown (about a
+  second after every burst) and the plasma rifle's cool-down called A_WeaponReady bare. RSQGW_Busy: Ready's reload offer.
+- The minigun's motor: weapons/minig/spin (GNRC's MGSPIN) loops on slot 7 while it fires, stopped in WindDown,
+  EmptyWindDown and Deselect. It had not played since 0.9.3 put the gunshot in its place.
+- Sounds that were silent: the pistol whip / butt whoosh (Melee/SwingStrong), the riot gun's dropped shell landing
+  (weapons/shell, RS Ballistics' shells), a dropped magazine's landing at Ballistics Stock (ogsnd.gen.zs "" -> "-").
+  The dry click is RS Combat FX's DRYFIRE (was Doom 2's switch click). SNDINFO.rsqfx, SNDINFO.rsr, rsfx/, build.py FX / OGSND.
+- Rig (QZD 17.3 on freedoom2.wad: no doom2.wad on this machine): loads with no script error; suite.py every gun and the
+  basics pass (the Riot Shotgun's alt check passed on its own run, not in the full run with a second rig beside it).
+  The tree was edited by hand to what tools/build.py will write (src/ and build.py carry the same changes); build.py
+  itself was not run (it needs the BD22 VR checkout and GNRC's inputs).
+- Found, not changed (BD22 VR's files): a lone gun's Reload press only starts the hand reload (flick.zs ButtonHand, owner's
+  rule of 2026-11-23); an auto-finished reload plays back and forward on one slot in one tic (vreload.zs AutoStep); with
+  infinite ammo and an empty reserve the hand reload gives no magazine (vreload.zs CanTakeMag). The minigun's reserve
+  (RSQGW_Nato) comes only from the minigun, ammo boxes and backpacks (GNRC's own rule). GNRC plays 83 of its 261 sounds:
+  no gun has a put-away sound, and the rifle's, plasma's and launcher's own equip sounds are unused.
+
 ## GNRC_Reloaded_1.0: the options' tooltip panel (2026-12-15)
 - Every page (front, Dual Wield, Voxels, Test and Debug) shows the series' tooltip panel for the highlighted row: the
   set's accent and README icon, the line to the row, the default. GNRCB_SeriesMenu (still dropping the rows that need RSQ

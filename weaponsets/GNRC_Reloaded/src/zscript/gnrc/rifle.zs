@@ -25,6 +25,7 @@ class RSQGW_ARifle : RSQGW_Gun
 		Inventory.PickupSound "weapons/rifle/pkup";
 		Obituary "%o was gunned down by %k's assault rifle.";
 		Tag "Assault Rifle";
+		RSQGW_Gun.Kick 0.35, 3;
 		RSQGW_Gun.Chambered true;
 		RSQGW_Gun.Racks true;
 		-WEAPON.NOAUTOFIRE

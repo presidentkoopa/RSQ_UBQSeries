@@ -23,6 +23,8 @@ class RSQGW_Riotgun : RSQGW_Gun replaces Shotgun
 		Inventory.PickupSound "weapons/riotgun/pump";
 		Obituary "%o was blasted by %k's riot shotgun.";
 		Tag "Riot Shotgun";
+		RSQGW_Gun.Kick 0.7, 6;
+		RSQGW_Gun.KickBoth true;
 		RSQGW_Gun.Chambered false;	// a tube: it fills to 8
 	}
 	action void RSQGW_Buck()
@@ -332,6 +334,8 @@ class RSQGW_DoubleSG : RSQGW_Gun replaces SuperShotgun
 		Inventory.PickupSound "weapons/dbsg/opn";
 		Obituary "%o was splattered by %k's super shotgun.";
 		Tag "Double-Barrel Shotgun";
+		RSQGW_Gun.Kick 0.85, 8;
+		RSQGW_Gun.KickBoth true;
 		Weapon.BobRangeX 0.15;
 		RSQGW_Gun.Chambered false;
 	}
@@ -379,6 +383,7 @@ class RSQGW_DoubleSG : RSQGW_Gun replaces SuperShotgun
 			if (invoker.Loaded() < 2)
 				return ResolveState("Fire");
 			invoker.TakeRound(2);
+			invoker.Kick(1.0, 12, 1);	// both barrels
 			invoker.semiHeld = true;
 			A_StartSound("weapons/kapow", CHAN_WEAPON);
 			return ResolveState(null);

@@ -27,6 +27,8 @@ class RSQWS_Riotgun : RSQWS_Gun replaces Shotgun
 		Inventory.PickupSound "weapons/fist/swing";
 		Obituary "%o stopped resisting %k's riot gun";
 		Tag "Riot Gun";
+		RSQWS_Gun.Kick 0.7, 6;
+		RSQWS_Gun.KickBoth true;
 		RSQWS_Gun.Chambered false;	// a tube: it fills to 9
 	}
 	action void RSQWS_Buck()
@@ -324,6 +326,8 @@ class RSQWS_Coachgun : RSQWS_Gun replaces SuperShotgun
 		Inventory.PickupSound "weapons/fist/swing";
 		Obituary "%o couldn't argue with %k's coach gun";
 		Tag "Coach Gun";
+		RSQWS_Gun.Kick 0.85, 8;
+		RSQWS_Gun.KickBoth true;
 		Weapon.BobRangeX 0.15;
 		RSQWS_Gun.Chambered false;
 	}
@@ -334,6 +338,8 @@ class RSQWS_Coachgun : RSQWS_Gun replaces SuperShotgun
 		DBBL A -1;
 		Stop;
 	Select:
+		SHT2 A 0 A_StartSound("weapons/shellslinger/close", CHAN_WEAPON);
+	SelectLoop:
 		SHT2 A 1 A_Raise;
 		Loop;
 	Deselect:
@@ -366,6 +372,7 @@ class RSQWS_Coachgun : RSQWS_Gun replaces SuperShotgun
 			if (invoker.Loaded() < 2)
 				return ResolveState("Fire");
 			invoker.TakeRound(2);
+			invoker.Kick(1.0, 12, 1);	// both barrels
 			invoker.semiHeld = true;
 			invoker.bothTic = level.maptime + 1;	// point blank, a kill is a gib (RSQWS_PointBlank)
 			A_StartSound("weapons/kapow", 5);

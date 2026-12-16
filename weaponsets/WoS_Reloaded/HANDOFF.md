@@ -1,5 +1,30 @@
 # HANDOFF (latest first)
 
+## 2026-12-16: every gun's own kick, reload presses on the Minigun, silent sounds (owner: "EVERY GUN", "carte blanche")
+pk3/WoS_Reloaded_1.3.pk3 replaced in place (owner 14:48: no change of name, the links are live), packed from this folder
+by PACK_FILES.txt.
+- THE KICK (gun.zs Kick / KickNow, every shot through TakeRound): the engine buzzes the firing hand the same for every gun
+  (150 ms at 0.8), so each gun's own weight follows it 6 tics on, fading, through the set's buzzer: 1911 0.3 / 2 tics,
+  MP40 0.25 / 2, Maschine Rifle 0.35 / 3, Riot Gun 0.7 / 6 both hands, Coach Gun 0.85 / 8 both (both barrels 1.0 / 12),
+  Rotary Cannon 0.55 / 10 both as the burst ends, Saturn V 0.9 / 10 both, Nova Rifle 0.3 / 3 (charged ball 0.9 / 10 both),
+  Titan 0.9 / 12 both (Hyper Nova 1.0 / 16). The Beretta has none. The dry click is felt (RSQWS_Tick).
+- Dual Wield: every gun with an off-hand copy is dual by default now (the Nova Rifle, the Riot Gun and the Coach Gun were off: owner, "underused options for dual").
+  CVARINFO.rsq, build.py DUAL. A saved config keeps its own rows. The Dual Wield key and +user3 both swap the off hand on the rig.
+- The Minigun's SpinDown called A_WeaponReady bare, so a Reload / magazine-release press there was dropped: RSQWS_Busy.
+  PreSpin (the off hand turning the barrels) still offers no reload.
+- Every dropped magazine landed silently on all eight magazine guns: build.py OGSND had '' in "lands" where '-' lets the
+  row's own (RS Ballistics debris) play. ogsnd.gen.zs, build.py.
+- Sounds that were silent: the pistol whip / butt / contact saw whoosh (Melee/SwingStrong), the Riot Gun's dropped shell
+  landing (weapons/shell, RS Ballistics' shells), the Titan's Hyper Nova as it is let go (rsqws/titan/hyper, RS Combat FX's
+  BFG alt fire), the Coach Gun coming up (its own breech closing).
+- Rig (QZD 17.3 on freedoom2.wad: no doom2.wad on this machine): loads with no script error; suite.py every gun and the
+  basics pass but the Saturn V's lock-on check, which fails the same way on the pk3 as it was before these changes.
+  The tree was edited by hand to what tools/build.py will write (src/ and build.py carry the same changes); build.py
+  itself was not run (it needs the BD22 VR checkout and WoS's inputs).
+- Found, not changed: SNDINFO.wos:296 closes its $random with ")" (whiz01..10 never defined, unused today); the Combat FX
+  reload set in SNDINFO.rsqfx is never played (every Snd* is overridden at every Ballistics); the lone-gun Reload press,
+  AutoStep's two sounds and the infinite-ammo magazine as in GNRC_Reloaded's entry of the same day.
+
 ## WoS_Reloaded_1.3: the options' tooltip panel (2026-12-15)
 - Every page (front, Dual Wield, Voxels, Test and Debug) shows the series' tooltip panel for the highlighted row: the
   set's accent and README icon, the line to the row, the default. WOSB_SeriesMenu (still dropping the rows that need RSQ
