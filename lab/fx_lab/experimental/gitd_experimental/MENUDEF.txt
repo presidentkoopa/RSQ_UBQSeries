@@ -333,6 +333,8 @@ OptionMenu "RSQNE_Options"
 	Option "Living Liquids", "rsqne_liquids", "OnOff"
 	// tip: Each pool takes one of 13 looks a map: green, blue, purple, ice, amber, gold, fire-blue, quicksilver, blood, abyss, ember black, ghost white, molten.
 	Option "Liquid Variety", "rsqne_variety", "OnOff"
+	// tip: With Living Liquids off, liquid floors still look wet: a smooth sheen toward the horizon and a soft highlight that moves as you look around.
+	Option "Liquid Sheen", "rsqne_sheen", "OnOff"
 	// tip: A blast heats its room through Doom's fire colors, white to red, and ripples out into the next rooms.
 	Option "Explosions", "rsqne_blast", "OnOff"
 	// tip: With RSQ SlowMo: the map drains to Doom's pain red while you are DOWN. A revive sweeps it white to gold.

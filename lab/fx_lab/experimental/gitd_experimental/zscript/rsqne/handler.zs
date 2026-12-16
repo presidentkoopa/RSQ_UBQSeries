@@ -61,7 +61,7 @@ class RSQNE_Handler : EventHandler
 	int gdSerial;          // RSQ Glow In The Dark's "look.serial" as last seen (-1: not read yet on this map or load)
 
 	// cached each tic from the cvars
-	bool cNeon, cLiquids, cBoss, cSplash, cMuzzle, cBeacons, cBlast, cDown, cShow, cVariety;
+	bool cNeon, cLiquids, cBoss, cSplash, cMuzzle, cBeacons, cBlast, cDown, cShow, cVariety, cSheen;
 
 	static bool B(String n, bool def)
 	{
@@ -81,8 +81,9 @@ class RSQNE_Handler : EventHandler
 		cDown = B("rsqne_down", true);
 		cShow = B("rsqne_showcase", false);
 		cVariety = B("rsqne_variety", false);
+		cSheen = B("rsqne_sheen", true);
 		return (cNeon ? 1 : 0) | (cLiquids ? 2 : 0) | (cBoss ? 16 : 0)
-			| (cBeacons ? 32 : 0) | (cDown ? 128 : 0) | (cVariety ? 256 : 0);
+			| (cBeacons ? 32 : 0) | (cDown ? 128 : 0) | (cVariety ? 256 : 0) | (cSheen ? 512 : 0);
 	}
 
 	// ---------------------------------------------------------------- the code
@@ -91,6 +92,7 @@ class RSQNE_Handler : EventHandler
 		int c = 0;
 		if (slot == SL_WALL && !cNeon) c |= 1;
 		if (!cLiquids) c |= 2;
+		if (!cLiquids && cSheen) c |= 4;     // Liquid Sheen: bit 2, free while Living Liquids is off (Variety needs it on)
 		if (bossOn) c |= 8;
 		int g = heat[i] > 0 ? 7 + heat[i] : fl[i];
 		c |= g << 4;

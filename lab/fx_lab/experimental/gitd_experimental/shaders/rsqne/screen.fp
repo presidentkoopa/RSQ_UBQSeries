@@ -86,7 +86,8 @@ void NE_Emit(inout Material m, vec3 col, float amt)
 int NE_Code(inout Material m)
 {
 	ivec3 c = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
-	if (c.r > 15 || c.g > 15 || c.b > 15) return 0;
+	// a channel above 15 is the map's own colour: no code can be read, so the screen stays as the map made it
+	if (c.r > 15 || c.g > 15 || c.b > 15) return 2;
 	int code = c.r | (c.g << 4) | (c.b << 8);
 #ifndef SHADER_LITE
 	if (code != 0) m.Base.rgb = max(m.Base.rgb - uAddColor.rgb * uObjectColor.rgb, vec3(0.0));

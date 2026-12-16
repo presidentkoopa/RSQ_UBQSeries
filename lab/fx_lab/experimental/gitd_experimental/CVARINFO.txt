@@ -102,5 +102,6 @@ nosave bool rsqne_splash = true;     // Splash Flares: a death in a liquid flare
 nosave bool rsqne_muzzle = true;     // Muzzle Pulse: every shot flashes your room's neon
 nosave bool rsqne_boss = true;       // Boss Heartbeat: while a miniboss lives every neon line and liquid beats red
 nosave bool rsqne_variety = false;   // (off by default with Living Liquids: owner 2026-12-16 14:19) Liquid Variety: each pool takes one of 13 looks a map (tier-ladder colours, each its own motion)
+nosave bool rsqne_sheen = true;      // Liquid Sheen: with Living Liquids off, liquid floors get a smooth wet sheen and a soft moving highlight (no sparkles)
 nosave bool rsqne_showcase = false;  // Showcase: every 9 seconds a blast, the heartbeat, muzzle flashes or DOWN and revive play round you
 nosave bool rsqne_roomglow = true;  // Monsters Take the Glow: everything standing in a room picks up its floor glow (and RSQ Monsters' tier monsters a glow band from the feet)

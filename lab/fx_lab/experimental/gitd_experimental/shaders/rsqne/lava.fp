@@ -94,7 +94,9 @@ void NE_Emit(inout Material m, vec3 col, float amt)
 int NE_Code(inout Material m)
 {
 	ivec3 c = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
-	if (c.r > 15 || c.g > 15 || c.b > 15) return 0;
+	// a channel above 15 is the map's own colour: no code can be read, so the liquid stays as the map made it
+	// (Living Liquids off; never "everything on")
+	if (c.r > 15 || c.g > 15 || c.b > 15) return 2;
 	int code = c.r | (c.g << 4) | (c.b << 8);
 #ifndef SHADER_LITE
 	if (code != 0) m.Base.rgb = max(m.Base.rgb - uAddColor.rgb * uObjectColor.rgb, vec3(0.0));
@@ -203,6 +205,40 @@ void LQ_Params(int id, out vec3 col, out vec3 dark, out float rate, out float sc
 	else if (id == 13) { col = vec3(1.0, 0.45, 0.08);  dark = vec3(0.09, 0.012, 0.0);  rate = 6.0;  scale = 90.0; glow = 0.3;  caus = 0.35; glint = 0.3; sharp = 3.0; drift = 0.25; }
 }
 
+// LIQUID SHEEN (owner 2026-12-16 18:45). With Living Liquids off, a liquid floor still looks wet: a smooth sheen that
+// brightens toward the horizon (Fresnel) and a soft highlight from a light just above the eye, on a surface tilted by
+// three slow waves in world space. Every term is smooth: no hash and no texel-sized sparkle. Its switch is bit 2 of
+// THE CODE while Living Liquids is off (Liquid Variety uses that bit only while Living Liquids is on; handler.zs Code).
+void LQ_Sheen(inout Material material, vec3 dpx, vec3 dpy)
+{
+	vec3 n0 = cross(dpx, dpy);
+	if (abs(n0.y) <= 0.7 * length(n0)) return;      // floors only: falls stay as they are
+	if (pixelpos.y > uCameraPos.y) return;          // and never a ceiling
+	vec3 V = normalize(uCameraPos.xyz - pixelpos.xyz);
+	vec2 p = pixelpos.xz;
+	float t = timer;
+	vec2 d1 = vec2(0.090, 0.040);
+	vec2 d2 = vec2(-0.035, 0.080);
+	vec2 d3 = vec2(0.055, -0.065);
+	vec2 sl = d1 * cos(dot(p, d1) - t * 1.1) + d2 * cos(dot(p, d2) - t * 0.8) + d3 * cos(dot(p, d3) - t * 1.4);
+	vec3 n = normalize(vec3(sl.x * 3.0, 1.0, sl.y * 3.0));
+	float fres = pow(1.0 - max(dot(n, V), 0.0), 3.0);
+	vec3 H = normalize(V + normalize(V + vec3(0.0, 0.7, 0.0)));
+	float spec = pow(max(dot(n, H), 0.0), 18.0);
+	vec3 add = mix(vec3(1.0), LQ_COLOR, 0.65) * (fres * 0.32 + spec * 0.32);
+	material.Base.rgb += add;
+	material.Bright.rgb = max(material.Bright.rgb, add * 0.35);
+}
+
+// a soft highlight swimming across the surface: two slow wave trains, bright only where both crest together. Every
+// term is smooth (owner 2026-12-16: no texel-sized square sparkles, ever).
+float LQ_Glint(vec2 p, float t, float size, float sharp)
+{
+	float a = sin(dot(p, vec2(0.61, 0.37)) / size + t * 1.9);
+	float b = sin(dot(p, vec2(-0.29, 0.71)) / size - t * 1.4);
+	return pow(max(a * b, 0.0), sharp);
+}
+
 void SetupMaterial(inout Material material)
 {
 	// derivatives first: never after a branch or a discard
@@ -210,7 +246,11 @@ void SetupMaterial(inout Material material)
 	vec3 dpy = dFdy(pixelpos.xyz);
 	SetMaterialProps(material, vTexCoord.st);
 	int code = NE_Code(material);
-	if ((code & 2) != 0) return;
+	if ((code & 2) != 0)
+	{
+		if ((code & 4) != 0 && !NE_PlainMode()) LQ_Sheen(material, dpx, dpy);
+		return;
+	}
 	if (NE_PlainMode()) return;
 	if (material.Base.a <= 0.01) return;
 
@@ -235,7 +275,7 @@ void SetupMaterial(inout Material material)
 	float flash = max(plain, hot);
 	bool down = NE_Down(code);
 	float beat = (code & 8) != 0 ? NE_Beat(t) : 0.0;
-	float phase = NE_Hash(floor(p / 512.0)) * NE_TAU;
+	float phase = NE_Noise(p / 512.0) * NE_TAU;
 	float breath = 0.5 + 0.5 * sin(t * rate * NE_TAU / 60.0 + phase);
 
 	// a variety look recolours the texture itself: its dark parts sink to the look's deep end, its light parts take the
@@ -252,8 +292,8 @@ void SetupMaterial(inout Material material)
 	float c2 = NE_Ridge(NE_Noise(q * 1.73 + vec2(-td * 0.08, td * 0.05) + 7.31), sharp);
 	float caus = c1 * 0.6 + c2 * 0.4;
 	caus *= caus;
-	// glints: a rare texel-sized sparkle, a new set three times a second
-	float glint = step(0.994, NE_Hash(floor(p / 3.0) + floor(t * 3.0) * 17.0)) * glintAmt;
+	// glints: soft highlights that swim across the surface (no texel-sized sparkles)
+	float glint = LQ_Glint(p, t, 3.0, 12.0) * glintAmt * 0.6;
 
 	vec3 ccol = col;            // the caustics' colour
 	float extra = 0.0;          // extra emissive in xcol
@@ -269,10 +309,10 @@ void SetupMaterial(inout Material material)
 	}
 	else if (id == 4)
 	{
-		// CYAN ICE: crystal facets (each cell its own brightness) and sharp twinkling glints
-		float facet = NE_Hash(floor(q * 2.2));
+		// CYAN ICE: crystal facets (smooth patches of brightness) and sharp glints
+		float facet = NE_Noise(q * 2.2);
 		material.Base.rgb *= 0.75 + 0.5 * facet;
-		glint = step(0.990, NE_Hash(floor(p / 2.0) + floor(t * 6.0) * 13.0)) * glintAmt;
+		glint = LQ_Glint(p, t * 1.5, 2.0, 18.0) * glintAmt * 0.6;
 		extra = 0.25 * smoothstep(0.82, 1.0, facet) * (0.6 + 0.4 * breath); xcol = vec3(0.85, 1.0, 1.0);
 	}
 	else if (id == 5)
@@ -288,7 +328,7 @@ void SetupMaterial(inout Material material)
 	else if (id == 6)
 	{
 		// GOLD: slow syrup, big bright glints, a slow sheen rolling across
-		glint = step(0.986, NE_Hash(floor(p / 4.0) + floor(t * 1.5) * 17.0)) * glintAmt;
+		glint = LQ_Glint(p, t * 0.6, 4.0, 8.0) * glintAmt * 0.6;
 		float sheen = 1.0 - smoothstep(0.0, 0.08, abs(fract((p.x + p.y) / 384.0 - t * 0.05) - 0.5));
 		extra = 0.45 * sheen; xcol = vec3(1.0, 0.95, 0.7);
 	}
@@ -316,8 +356,12 @@ void SetupMaterial(inout Material material)
 	else if (id == 10)
 	{
 		// ABYSS: near black, slow violet swirls and stars that twinkle
-		float s = NE_Hash(floor(p / 2.0) + 3.7);
-		float star = step(0.992, s) * (0.55 + 0.45 * sin(t * 3.0 + s * 60.0));
+		// a star is a soft round dot at a random spot of its 16-unit cell, about three units across
+		vec2 sc = floor(p / 16.0);
+		vec2 sf = fract(p / 16.0);
+		float s = NE_Hash(sc + 3.7);
+		vec2 so = vec2(NE_Hash(sc + 9.1), NE_Hash(sc + 5.3)) * 0.6 + 0.2;
+		float star = step(0.8, s) * (1.0 - smoothstep(0.03, 0.1, length(sf - so))) * (0.55 + 0.45 * sin(t * 3.0 + s * 60.0));
 		extra = star; xcol = vec3(0.92, 0.88, 1.0);
 	}
 	else if (id == 11)
@@ -325,7 +369,7 @@ void SetupMaterial(inout Material material)
 		// BLACK: embers running in veins through black
 		material.Base.rgb *= 0.35;
 		float vein = NE_Ridge(NE_Noise(q * 0.7 + vec2(td * 0.03, -td * 0.02)), 10.0);
-		float flick = 0.7 + 0.3 * sin(t * 4.0 + NE_Hash(floor(q * 2.0)) * NE_TAU);
+		float flick = 0.7 + 0.3 * sin(t * 4.0 + NE_Noise(q * 2.0) * NE_TAU);
 		extra = vein * flick; xcol = vec3(1.0, 0.42, 0.1);
 	}
 	else if (id == 12)
