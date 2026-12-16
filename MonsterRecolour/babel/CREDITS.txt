@@ -1,29 +1,21 @@
-RSQ Babel Tiers -- credits
+RSQ Babel Tiers - credits
 
 BABEL
-  By datanon (https://datanon.itch.io/babel), shipped as Project Babel; here its "Monsters Only" 2.0 build
-  (ProjectBabel_MonstersOnly_2.0.pk3).
-  Every monster sprite in these packs is Babel's. The twelve colour packs (RSQ_BabelTiers_Green ... _White) are
-  Babel's frames painted in the twelve tier colours; RSQ_BabelTiers_Common.pk3 is Babel Monsters Only 2.0 itself,
-  unchanged.
+By datanon (https://datanon.itch.io/babel), shipped as Project Babel; here its "Monsters Only" 2.0 build (ProjectBabel_MonstersOnly_2.0.pk3). Every monster sprite in these packs is Babel's. The twelve color packs (RSQ_BabelTiers_Green to RSQ_BabelTiers_White) are Babel's frames painted in the twelve tier colors. RSQ_BabelTiers_Common.pk3 is Babel Monsters Only 2.0 itself, unchanged.
 
 DOOM AND DOOM 2 MINOR SPRITE FIXING PROJECT
-  Its sprite fixes come built into Babel, and so into these packs.
+Its sprite fixes come built into Babel, and so into these packs.
+
+COLORFUL HELL (in RSQ Monsters, which these packs ship with)
+By Hege Cactus (ZDoom forums: https://forum.zdoom.org/viewtopic.php?t=47980). RSQ Monsters' tier monsters (their colors, names, numbers, attacks, sounds and option switches) are Hege Cactus' Colorful Hell, rebuilt in ZScript for QuestZDoom 17.3, with its sprites (Colorful Hell 1.04).
+
+COLORFUL HELL PLUS (in RSQ Monsters)
+By Dewzanity (ZDoom forums: https://forum.zdoom.org/viewtopic.php?p=1247515), built on Colorful Hell 1.04. Its R3.0.1 boss bodies are ported into RSQ Monsters with their attacks, sounds and sprites.
 
 ID SOFTWARE
-  Doom and Doom 2: the monsters, and the Doom frames of the same sprite names that Babel leaves alone, painted here too.
-
-COLOURFUL HELL (in RSQ Monsters, which these packs ship with)
-  By Hege Cactus (ZDoom forums: "Colourful Hell", https://forum.zdoom.org/viewtopic.php?t=47980).
-  RSQ Monsters' tier monsters -- their colours, names, numbers, attacks, sounds and option switches -- are Hege Cactus'
-  Colourful Hell, rebuilt in ZScript for QuestZDoom 17.3, with its sprites (Colourful Hell 1.04).
-
-COLOURFUL HELL PLUS (in RSQ Monsters)
-  By Dewzanity (ZDoom forums: "(CH+) Colourful Hell Plus!", https://forum.zdoom.org/viewtopic.php?p=1247515), built on
-  Colourful Hell 1.04. Its R3.0.1 boss bodies are ported into RSQ Monsters with their attacks, sounds and sprites.
+Doom and Doom 2: the monsters, and the Doom frames of the same sprite names that Babel leaves alone, painted here too.
 
 THE TIERS
-  presidentkoopa, RSQ UBQ Series: the twelve tier colours, each tier's look (its shader), the painting of the frames
-  and RSQ Monsters, which runs the tiers. Same method as the RSQ BDXM Tiers packs for Brutal Doom and XMVE.
+presidentkoopa, RSQ UBQ Series: the twelve tier colors, each tier's look (its shader), the painting of the frames, and RSQ Monsters, which runs the tiers. Same method as the RSQ BDXM Tiers packs for Brutal Doom and XMVE.
 
 RSQ Babel Tiers is part of the RSQ UBQ Series (Doom Arcade VR) on QuestZDoom (Emawind and Team Beef).
