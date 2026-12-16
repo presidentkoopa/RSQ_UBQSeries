@@ -675,7 +675,10 @@ class RSQFXG_Handler : EventHandler
 		else if (band && e == EV_SWEEP) { if (t < 8) want = SK_SWEEP + t / 2; else evKind[h] = 0; }
 		else if (band && e == EV_LIFE) { if (t < 3) want = SK_LIFE; else if (t < 7) want = SK_LIFE + 1; else evKind[h] = 0; }
 		if (want && !LayersOk(p, wpn, r)) want = 0;
-		int hd = want ? HideNow(p, wpn, r) : 0;
+		// Keep[] (owner 2026-12-16 04:57, the guns BD22 VR Reloaded skins per surface: Railgun, Sniper, Devastator,
+		// Incendiary Launcher): the surfaces that are not gun body (scope glass) are never painted, so on these guns a
+		// look always goes on per surface
+		int hd = want ? (HideNow(p, wpn, r) | RSQFXG_Table.Keep[r]) : 0;
 		if (want != applied[h] || hd != hidden[h])
 		{
 			SetSkin(wpn, want, r, hd);
