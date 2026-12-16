@@ -13,6 +13,15 @@ DOOM AND DOOM 2 MINOR SPRITE FIXING PROJECT
 ID SOFTWARE
   Doom and Doom 2: the monsters, and the Doom frames of the same sprite names that Babel leaves alone, painted here too.
 
+COLOURFUL HELL (in RSQ Monsters, which these packs ship with)
+  By Hege Cactus (ZDoom forums: "Colourful Hell", https://forum.zdoom.org/viewtopic.php?t=47980).
+  RSQ Monsters' tier monsters -- their colours, names, numbers, attacks, sounds and option switches -- are Hege Cactus'
+  Colourful Hell, rebuilt in ZScript for QuestZDoom 17.3, with its sprites (Colourful Hell 1.04).
+
+COLOURFUL HELL PLUS (in RSQ Monsters)
+  By Dewzanity (ZDoom forums: "(CH+) Colourful Hell Plus!", https://forum.zdoom.org/viewtopic.php?p=1247515), built on
+  Colourful Hell 1.04. Its R3.0.1 boss bodies are ported into RSQ Monsters with their attacks, sounds and sprites.
+
 THE TIERS
   presidentkoopa, RSQ UBQ Series: the twelve tier colours, each tier's look (its shader), the painting of the frames
   and RSQ Monsters, which runs the tiers. Same method as the RSQ BDXM Tiers packs for Brutal Doom and XMVE.
