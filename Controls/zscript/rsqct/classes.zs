@@ -2639,8 +2639,7 @@ class RSQCT_Classes : EventHandler
 	void Leave()
 	{
 		leaving = true;
-		String m = LevelInfo.MapExists("MAP01") ? "MAP01" : "E1M1";
-		Log("exit to " .. m);
+		Log("exit: back to the title screen");
 		// YOU LEAVE AS A NEW GAME STARTS (owner 2026-12-15 17:17: "i left the training map with 8 lives, 14 weapon levels,
 		// and rank 28"). The exit already reset your inventory and health, but three things are kept through that by
 		// their mods: RSQ Score's tracker (score, lives), Gun Bonsai's weapon levels (its stats item) and RSQ Miniboss's
@@ -2670,7 +2669,10 @@ class RSQCT_Classes : EventHandler
 		}
 		let rk = CVar.FindCVar("rsqmb_rank");
 		if (rk && rk.GetFloat() >= 0) { Log(String.Format("exit: Rank %.1f back to not set", rk.GetFloat())); rk.SetFloat(-1); }
-		level.ChangeLevel(m, 0, CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH);
+		// BACK TO THE MAIN MENU (owner 2026-12-16 12:22: "you need the tutorial to take us back to main menu when done. ok? we
+		// start the game with too much shit"): the map's "next" is EndTitle (MAPINFO), so leaving ends the game and the
+		// title screen comes up; a new game starts from nothing. (It went to MAP01 with what you had left from here.)
+		level.ExitLevel(0, false);
 	}
 }
 

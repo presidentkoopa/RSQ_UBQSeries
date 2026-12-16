@@ -24,6 +24,9 @@ map RSQCLASS "RSQ Arcade Tutorial"
 	// Violence) under our own lump name, so loading the whole pack beside us clashes with nothing (its lumps are SONGnnn;
 	// its jukebox script picks the song on a map it runs on)
 	music = "RSQTRAIN"
+	// owner 2026-12-16 12:22: "you need the tutorial to take us back to main menu when done ... we start the game with too
+	// much shit": the way out ends the game and goes to the title screen (classes.zs Leave: ExitLevel to this "next")
+	next = "EndTitle"
 	nointermission
 	noautosavehint
 	// (owner 2026-12-14 16:08: "this map needs to always allow jumping"): whatever the game's settings say
