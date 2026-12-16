@@ -649,7 +649,8 @@ class RSQCT_Classes : EventHandler
 
 		int tag = mo.CurSector ? mo.CurSector.GetTag(0) : 0;
 		if (tag != lastTag) { lastTag = tag; Log(String.Format("player on tag %d at %.0f %.0f %.0f", tag, mo.pos.x, mo.pos.y, mo.pos.z)); }
-		if (tag == TAG_EXIT && !leaving) { Leave(); return; }
+		// (the way out ends the map at its button now, WorldLineActivated: owner 2026-12-16 09:25, "a button press to trigger the
+		// end, not just walking into it")
 		int at = (tag >= TAG_ROOM && tag < TAG_ROOM + NR) ? tag - TAG_ROOM : (tag == TAG_CALL ? R_BOSS : cur);
 		// THE BOSS'S ROOM IS WHEREVER ITS SQUAD IS (owner 2026-12-15 09:45: "miniboss thralls spawn outside of miniboss room
 		// and when i go to kill them room resets"): stepping out of the room sent the whole squad away in fog (SquadGone,
@@ -1414,7 +1415,10 @@ class RSQCT_Classes : EventHandler
 	// or Use (RSQ Melee's Palm Flips Switches and Melee Opens Switches use the line as Use does), it turns green
 	override void WorldLineActivated(WorldEvent e)
 	{
-		if (!active || !e.ActivatedLine || e.ActivatedLine.special != 112 || e.ActivatedLine.args[1] != 254) return;
+		if (!active || !e.ActivatedLine || e.ActivatedLine.special != 112) return;
+		// THE WAY OUT's button (the map's switch with 253): the game starts (Leave)
+		if (e.ActivatedLine.args[1] == 253) { if (!leaving) { Log("the way out's button: leaving"); Leave(); } return; }
+		if (e.ActivatedLine.args[1] != 254) return;
 		// NOT FROM ACROSS THE ROOM (owner 2026-12-15 15:34: "the first room the button presses itself before we get too
 		// close"): RSQ Melee's Melee Opens Switches works a switch the way Use does, from the pawn and 64 units out, on
 		// any swing of a hand, so walking up with your arms moving pressed it. In VR the press counts only with a hand

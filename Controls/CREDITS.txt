@@ -18,3 +18,8 @@ The Tutorial (maps/RSQCLASS.wad, 2026-12-14)
     flats/otex/    0GOOPY01, 0GRATA01, 0HEXAA01, 0HEXAA08, 0ICYWA01, 0LAVAD03, 0LGHTD05, 0NUKEA01, 0STARA01, 0TECHB01, 0TECHB02, 0TECHB04, 0TECHB06, 0TECHB07, 0TLPTA01, 0TLPTA14, 0WRNGA01
   textures/class/: the series' own (the colour-line flats RQCLnn, the instruction boards RQKBnn, drawn by
     tools/classroom/gen_classroom.py in Visual Rewards' Score Small letters).
+
+The Tutorial's music (music/RSQTRAIN.mp3, 2026-12-16)
+  "Speed and Violence" by FSCHR and L'Empereur, as Song 100 of SynthDoom Enchanted Mix (by Heavy swag, with Bloax,
+  TheToxicAvenger, Mike12, CookieJar, Ryan Cordell and Marrub): https://www.moddb.com/games/doom-ii/addons/synthdoom-enchanted-mix
+  Get the whole pack for music through the rest of the game.

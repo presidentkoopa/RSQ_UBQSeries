@@ -422,6 +422,12 @@ def build():
     # ---- the way out
     TINT[0] = None
     R(-W, y, W, y + 256, floor=zb, ceil=zb + CEIL, tag=190, wall=WALL, ftex="0TECHB07", light=224)
+    # THE WAY OUT IS A BUTTON (owner 2026-12-16 09:25: "have our final room need a button press to trigger the end, not just
+    # walking into it, and the last sign saying 'use synthdoom for the best experience'"): walking in no longer ends the
+    # map. The north wall has the last board (RQKEND, write_end_board) and, east of it, a switch whose line carries
+    # special 112 (Light_ChangeToValue on tag 0: nothing) with 253, the marker classes.zs WorldLineActivated reads to leave.
+    R(-128, y + 256, 128, y + 258, floor=zb + 56, ceil=zb + 184, light=255, wall="RQKEND", side=WALL, wscale=4.0)
+    switch(160, y + 256, "OSWTCHE7", zb, WALL, 112, (0, 253, 0))
 
 # ---- the signs and the colour textures ---------------------------------------------------------------------------------
 def glyph_row(text):
@@ -485,6 +491,27 @@ def write_chart():
     left = chart_image(True)
     assert left.size == CHART.size, "the left-handed chart is another size: %s, %s" % (left.size, CHART.size)
     left.save(os.path.join(d, "RQCTRL02.png"))
+
+def write_end_board():
+    """the last board, the way out's (owner 2026-12-16 09:25), drawn as the room boards are: 1024 x 512, Score Small letters"""
+    d = os.path.join(CTL, "textures", "class")
+    c = (240, 80, 220)                                   # SynthDoom's neon pink
+    im = Image.new("RGB", (1024, 512), (10, 10, 12))
+    for i in range(10):
+        for xx in range(1024): im.putpixel((xx, i), c); im.putpixel((xx, 511 - i), c)
+        for yy in range(512): im.putpixel((i, yy), c); im.putpixel((1023 - i, yy), c)
+    def put(text, top, height, col):
+        row = tinted(glyph_row(text), col)
+        sc = min(height / row.size[1], 944 / row.size[0])
+        row = row.resize((max(1, int(row.size[0] * sc)), max(1, int(row.size[1] * sc))), Image.NEAREST)
+        im.paste(row, ((1024 - row.size[0]) // 2, top + (height - row.size[1]) // 2), row)
+    put("THE WAY OUT", 24, 70, c)
+    put("USE SYNTHDOOM", 120, 76, (240, 240, 240))
+    put("FOR THE BEST EXPERIENCE", 204, 60, (240, 240, 240))
+    put("MUSIC: FSCHR, L'EMPEREUR - SPEED AND VIOLENCE", 300, 30, (150, 150, 150))
+    put("FROM SYNTHDOOM ENCHANTED MIX ON MODDB", 340, 30, (150, 150, 150))
+    put("PRESS THE BUTTON: THE GAME STARTS", 410, 44, (64, 255, 96))
+    im.convert("P", palette=Image.ADAPTIVE, colors=16).save(os.path.join(d, "RQKEND.png"))
 
 def write_boards():
     d = os.path.join(CTL, "textures", "class"); os.makedirs(d, exist_ok=True)
@@ -643,6 +670,7 @@ def copy_textures():
 def main():
     build()
     write_boards()
+    write_end_board()
     write_chart()
     import json
     json.dump({str(k): v for k, v in ROOMY.items()}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rooms.json"), "w"))
