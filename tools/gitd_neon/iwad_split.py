@@ -4,17 +4,19 @@
 GLDEFS logs a line for every material naming a texture the game doesn't have, so the neon lists are split by IWAD with
 GZDoom's filter folders (a pk3's filter/<game>/ is read only for that game and the games under it):
 
-  rsqne/gldefs_<kind>.txt               names every Doom IWAD has (Doom 1, Doom 2, TNT, Plutonia)
+  rsqne/gldefs_<kind>.txt               names every Doom IWAD has (Doom 1, Doom 2, TNT, Plutonia), read only in Doom
+                                        games (filter/doom/GLDEFS.rsqne includes them)
   filter/doom.id.doom1/GLDEFS.rsqne     Doom 1 only
   filter/doom.id.doom2/GLDEFS.rsqne     Doom 2, TNT and Plutonia (and every edition of them), not Doom 1
   filter/doom.id.doom2.tnt/GLDEFS.rsqne       TNT's own
   filter/doom.id.doom2.plutonia/GLDEFS.rsqne  Plutonia's own
   filter/doom.freedoom.phase1 / phase2  Freedoom carries Doom 1's / Doom 2's names: the same lists
+  filter/heretic.heretic, heretic.shadow / hexen.hexen, hexen.deathkings   Heretic's and Hexen's (no Doom name in them)
 
 A name keeps the kind (wall, floor, screen, liquid) the lists already gave it; a name new to the lists (TNT's and Plutonia's
 own, Doom 1's not yet listed) gets neon_pack.py's rule: liquids and screens by name, the rest wall or floor by namespace.
 
-  python3 tools/gitd_neon/iwad_split.py doom.wad doom2.wad tnt.wad plutonia.wad
+  python3 tools/gitd_neon/iwad_split.py doom.wad doom2.wad tnt.wad plutonia.wad heretic.wad hexen.wad
 """
 import os, re, struct, sys, collections
 
@@ -60,15 +62,19 @@ def kind_of(name, is_flat):
 
 
 def main():
-    if len(sys.argv) != 5:
+    if len(sys.argv) != 7:
         sys.exit(__doc__)
-    games = dict(zip(('doom1', 'doom2', 'tnt', 'plutonia'), (iwad_names(p) for p in sys.argv[1:])))
+    games = dict(zip(('doom1', 'doom2', 'tnt', 'plutonia'), (iwad_names(p) for p in sys.argv[1:5])))
+    others = dict(zip(('heretic', 'hexen'), (iwad_names(p) for p in sys.argv[5:7])))
     # the lists as they stand: (what, name) -> kind, what = 'texture' or 'flat'
     have = {}
-    for k in KINDS:
-        f = os.path.join(GITD, 'rsqne', f'gldefs_{k}.txt')
+    files = [os.path.join(GITD, 'rsqne', f'gldefs_{k}.txt') for k in KINDS]
+    fdir = os.path.join(GITD, 'filter')
+    files += [os.path.join(fdir, d, 'GLDEFS.rsqne') for d in (os.listdir(fdir) if os.path.isdir(fdir) else [])
+              if d.startswith('doom.')]
+    for f in files:
         if os.path.exists(f):
-            for what, n in re.findall(r'material (texture|flat) "([^"]+)"', open(f).read()):
+            for what, n, k in re.findall(r'material (texture|flat) "([^"]+)" \{ shader "shaders/rsqne/(\w+)\.fp"', open(f).read()):
                 have[(what, n.upper())] = k
     # every Doom texture and flat gets one: the listed keep their kind, the rest are added
     for g, (tex, flats) in games.items():
@@ -115,6 +121,16 @@ def main():
             continue
         buckets[b].append((what, n, k))
 
+    # Heretic and Hexen: every texture and flat of their own (none shares a Doom list)
+    for g, (tex, flats) in others.items():
+        b = {'heretic': 'heretic.heretic', 'hexen': 'hexen.hexen'}[g]
+        for n in sorted(tex):
+            if 'SKY' not in n and n not in ('-',):
+                buckets[b].append(('texture', n, kind_of(n, False)))
+        for n in sorted(flats):
+            if 'SKY' not in n and n not in ('F_SKY', 'F_SKY1'):
+                buckets[b].append(('flat', n, kind_of(n, True)))
+
     line = lambda what, n, k: f'material {what} "{n}" {{ shader "shaders/rsqne/{k}.fp" }}'
     # root: one file per kind, as GLDEFS.txt includes them
     for k in KINDS:
@@ -122,7 +138,13 @@ def main():
         with open(os.path.join(GITD, 'rsqne', f'gldefs_{k}.txt'), 'w') as f:
             f.write(f'// RSQ GITD Neon: {k} -- names every Doom IWAD has (tools/gitd_neon/iwad_split.py; '
                     f'each game\'s own in filter/<game>/GLDEFS.rsqne)\n' + '\n'.join(rows) + ('\n' if rows else ''))
-    copies = {'doom.id.doom1': ['doom.freedoom.phase1'], 'doom.id.doom2': ['doom.freedoom.phase2']}
+    copies = {'doom.id.doom1': ['doom.freedoom.phase1'], 'doom.id.doom2': ['doom.freedoom.phase2'],
+              'heretic.heretic': ['heretic.shadow'], 'hexen.hexen': ['hexen.deathkings']}
+    d = os.path.join(GITD, 'filter', 'doom')
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, 'GLDEFS.rsqne'), 'w') as f:
+        f.write('// RSQ GITD Neon: the names every Doom IWAD has, read only in Doom games (tools/gitd_neon/iwad_split.py)\n'
+                + ''.join(f'#include "rsqne/gldefs_{k}.txt"\n' for k in KINDS))
     for b, rows in buckets.items():
         if b == 'root':
             continue

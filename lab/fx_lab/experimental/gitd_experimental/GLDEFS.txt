@@ -631,13 +631,7 @@ BFALL4
    } 
 } 
 
-// RSQ GITD Neon: a material shader on every Doom 1 / Doom 2 wall texture and flat (tools/build.py).
-// A texture another mod warps (ANIMDEFS warp) refuses a shader: the engine prints one line and draws it as before.
-#include "rsqne/gldefs_blood.txt"
-#include "rsqne/gldefs_bluefire.txt"
-#include "rsqne/gldefs_floor.txt"
-#include "rsqne/gldefs_lava.txt"
-#include "rsqne/gldefs_screen.txt"
-#include "rsqne/gldefs_toxic.txt"
-#include "rsqne/gldefs_wall.txt"
-#include "rsqne/gldefs_water.txt"
+// RSQ GITD Neon: a material shader on every wall texture and flat of each game, from filter/<game>/GLDEFS.rsqne so a
+// game reads only its own names (Doom: filter/doom includes rsqne/gldefs_*.txt; Heretic, Hexen, each Doom IWAD's own;
+// tools/gitd_neon/iwad_split.py). A texture another mod warps (ANIMDEFS warp) refuses a shader: the engine prints one
+// line and draws it as before.

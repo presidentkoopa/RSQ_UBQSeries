@@ -11,7 +11,7 @@ gives Doom's:
   screen  shaders/rsqne/screen.fp   monitors and terminals (by name)
   lava / toxic / water / blood      liquids (by name)
 
-  python3 tools/gitd_neon/neon_pack.py [--game=doom1|doom2|tnt|plutonia] <Name> <file> [<file> ...]
+  python3 tools/gitd_neon/neon_pack.py [--game=doom1|doom2|tnt|plutonia|heretic|hexen] <Name> <file> [<file> ...]
       -> pk3/RSQ_GITD_Neon_<Name>.pk3
   --game: the IWAD the pack is played on (default doom2). GITD's Doom 2 list isn't loaded on Doom 1, so a Doom 1 pack that
   brings Doom 2's textures needs them in its add-on (and the reverse).
@@ -33,10 +33,11 @@ GITD = os.path.join(REPO, 'lab/fx_lab/experimental/gitd_experimental/rsqne')
 
 SCREEN = re.compile(r'^(Z?MONIT|MONITR|TRMNAL|COMPT|COMPST|COMPUTE|KEYBO|OCOMP)')
 LIQUID = [  # (pattern, shader) checked in order (OTEX's liquids start 0 or O: 0LAVAA01, 0NUKEA01, 0BLODA01, 0WATER01)
-    (re.compile(r'^[0O]?(LAVA|LFALL|LAVFALL|LAVAFL|FIRELAV|FIREMAG)'), 'lava'),
-    (re.compile(r'^[0O]?(SLIME|SLMFAL|SLUDG|NUKAGE|NUKE|GOOPY|GFALL|FHDS)'), 'toxic'),
+    # Heretic and Hexen as the engine's terrain.txt and Hexen's ANIMDEFS have them: X_001-4 lava, X_005-8 water, X_009-11 sludge
+    (re.compile(r'^[0O]?(LAVA|LFALL|LAVFALL|LAVAFL|FIRELAV|FIREMAG)|^(FLTLAVA|FLATHUH|X_00[1-4]$|X_FIRE)'), 'lava'),
+    (re.compile(r'^[0O]?(SLIME|SLMFAL|SLUDG|NUKAGE|NUKE|GOOPY|GFALL|FHDS)|^(FLTSLUD|X_009$|X_01[01]$|X_SWMP)'), 'toxic'),
     (re.compile(r'^[0O]?(BLOOD|BLODGR|BLODRIP|BLODA|BFALL|FHDB)'), 'blood'),
-    (re.compile(r'^[0O]?(FWATER|SWATER|WATER|WFALL|WF4LL|GRWAT|SFALL|FHDW)'), 'water'),
+    (re.compile(r'^[0O]?(FWATER|SWATER|WATER|WFALL|WF4LL|GRWAT|SFALL|FHDW)|^(FLTWAWA|FLTFLWW|WATRWAL|X_00[5-8]$|X_WATER)'), 'water'),
 ]
 MAPLUMPS = {b'SIDEDEFS', b'SECTORS', b'TEXTMAP'}
 
@@ -144,13 +145,15 @@ class Pack:
 
 
 GAME_FILTERS = {'doom1': ['doom.id.doom1'], 'doom2': ['doom.id.doom2'],
-                'tnt': ['doom.id.doom2', 'doom.id.doom2.tnt'], 'plutonia': ['doom.id.doom2', 'doom.id.doom2.plutonia']}
+                'tnt': ['doom.id.doom2', 'doom.id.doom2.tnt'], 'plutonia': ['doom.id.doom2', 'doom.id.doom2.plutonia'],
+                'heretic': ['heretic.heretic'], 'hexen': ['hexen.hexen']}
 
 
 def gitd_listed(game):
-    """every name GITD's own lists give a shader in this game: rsqne/ (every IWAD) and the game's filter/ folders"""
+    """every name GITD's own lists give a shader in this game: rsqne/ (every Doom IWAD, read through filter/doom) and the
+    game's own filter/ folders"""
     listed = set()
-    files = [os.path.join(GITD, f) for f in os.listdir(GITD) if f.startswith('gldefs_')]
+    files = [os.path.join(GITD, f) for f in os.listdir(GITD) if f.startswith('gldefs_')] if game not in ('heretic', 'hexen') else []
     fdir = os.path.join(os.path.dirname(GITD), 'filter')
     files += [os.path.join(fdir, d, 'GLDEFS.rsqne') for d in GAME_FILTERS[game]]
     for f in files:

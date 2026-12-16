@@ -1,0 +1,9 @@
+// RSQ GITD Neon: the names every Doom IWAD has, read only in Doom games (tools/gitd_neon/iwad_split.py)
+#include "rsqne/gldefs_blood.txt"
+#include "rsqne/gldefs_bluefire.txt"
+#include "rsqne/gldefs_floor.txt"
+#include "rsqne/gldefs_lava.txt"
+#include "rsqne/gldefs_screen.txt"
+#include "rsqne/gldefs_toxic.txt"
+#include "rsqne/gldefs_wall.txt"
+#include "rsqne/gldefs_water.txt"
