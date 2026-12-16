@@ -33,6 +33,12 @@ OptionValue "RSQSC_ShowOnOff"
 	1, "Off"
 }
 
+OptionValue "RSQSC_ReviveLook"
+{
+	0, "Dakka"
+	1, "Flame Tongues"
+}
+
 OptionValue "RSQSC_Rewards"
 {
 	0, "Ammo First"
@@ -179,6 +185,8 @@ OptionMenu "RSQSC_Test"
 	Option "Hit Stop", "rs_score_hitstop", "OnOff"
 	// tip: A column of fire when a life is spent.
 	Option "Revival Fire", "rs_score_revivefire", "OnOff"
+	// tip: Dakka: the original's spinning cylinder of fire round you. Flame Tongues: arms of fire spiralling out.
+	Option "Revival Fire Look", "rs_score_revivelook", "RSQSC_ReviveLook"
 	// tip: Head shots do extra damage, judged by our own head check on every monster.
 	Option "Head Shots", "rs_score_hs_bonus", "OnOff"
 	// tip: XMVE monsters' head and leg hit areas become one sensor each instead of a stream of hit-box actors.

@@ -100,6 +100,7 @@ user bool rs_score_rewardflash  = false;
 // THE REVIVAL (owner 11-05: "i wanted an optimized version of that"): the original's column of fire on a life spent
 // (revive.zs), on; its whole-view tint, off (and only with rs_score_screenflash on).
 user bool rs_score_revivefire   = true;
+user int  rs_score_revivelook   = 0;      // Revival Fire Look (owner 2026-12-16): 0 Dakka (the original's cylinder of fire, dakkafire.zs), 1 Flame Tongues (revive.zs's five shapes)
 user bool rs_score_reviveflash  = false;
 user bool rs_score_alive        = true;   // the word "Score:" breathes, calm blue to warm, every 2 s (hud.zs LabelColor)
 user int  rs_score_letters      = 0;      // Letters (owner 11-06): 0 Uniform (the word breathes as one), 1 Wave (a smooth sequence

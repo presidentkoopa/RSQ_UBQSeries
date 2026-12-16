@@ -563,7 +563,7 @@ class RSQGN_Boom : Actor
 	// a big blast may play here: the option is off, or the sky is over it
 	bool BigHere()
 	{
-		if (!RSQGN_Fx.B("rsqgn_big_outdoors", true)) return true;
+		if (!RSQGN_Fx.B("rsqgn_big_outdoors", false)) return true;
 		return CurSector && CurSector.GetTexture(Sector.ceiling) == skyflatnum;
 	}
 
@@ -657,6 +657,23 @@ class RSQGN_Boom : Actor
 		// Barrel Explosion Size (rsqgn_barrel_size, 2.0) times what it was. The look only; the reach is Barrel Blast Radius
 		// (barrel.zs A_RSQGN_Blast). A grenade's blast is unchanged.
 		if (isBarrel) { double bs = RSQGN_Fx.BarrelSize(); k *= bs; flipK *= bs; }
+		// THE ROOM FIT (owner 2026-12-16 04:39, roomfit.zs): a barrel's blast, big ones included, is measured against the
+		// walls and the lowest ceiling round it, slid into the open and scaled to fit, once. A big one that would end up
+		// smaller than RSQGN_RoomFit.MIN_BIG plays #5 Snap at its own fitted size instead. Under water nothing changes.
+		Vector3 at = pos;
+		if (isBarrel && !waterOn && RSQGN_RoomFit.On())
+		{
+			double fk, fx, fy;
+			[fk, fx, fy] = RSQGN_RoomFit.Fit(self, finale ? flipSeq : s, finale, finale ? flipK : k);
+			if (fk < RSQGN_RoomFit.MIN_BIG && (finale || s == RSQGN_BarrelData.BIGGEST))
+			{
+				finale = false;
+				s = 0;
+				[fk, fx, fy] = RSQGN_RoomFit.Fit(self, s, false, k);
+			}
+			if (finale) flipK *= fk; else k *= fk;
+			at = (fx, fy, pos.z);
+		}
 		// THE NEON CRESCENT WEARS THE ROOM'S COLOUR (owner 11-12 01:22: "our colored barrel explosion could ... breathe with
 		// the world (just that one though, having it always be pink clashes with the world sometimes)"): with Explosion
 		// Colour on Normal, the Neon Crescent (the one barrel blast with a colour of its own) takes the hue of the room's
@@ -666,7 +683,7 @@ class RSQGN_Boom : Actor
 		mainSeq = s;
 		if (finale && !waterOn)
 		{
-			RSQGN_Flip.PlayAt(pos, flipSeq, flipK);
+			RSQGN_Flip.PlayAt(at, flipSeq, flipK);
 			if (RSQGN_Fx.Kinetic(true))
 			{
 				// the mega's long roll over the barrel's boom, and the boil's pops
@@ -674,7 +691,7 @@ class RSQGN_Boom : Actor
 				RSQGN_Pops.Go(pos, flipSeq == RSQGN_FlipData.MUSH ? 7 : 6, 3, 4);
 			}
 		}
-		else RSQGN_BarrelFX.PlayFX(pos, s, self, k, !waterOn);
+		else RSQGN_BarrelFX.PlayFX(at, s, self, k, !waterOn);
 		if (isBarrel && !finale && !waterOn) RSQGN_Vx.ForBarrel(self);   // Extra Blast Looks: Barrel Ring and Chunks (vx.zs)
 		if (!waterOn)
 		{

@@ -43,7 +43,9 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Throw the last grenade | The main hand picks another weapon; an off hand is left empty | |
 | Shoot a barrel, or catch it in a blast | It stands 5 tics, blinks lit and unlit for 10, then goes off with one of five explosions picked at random: 128 damage reaching 192 units | Barrels: On (default); Barrel Explosion: Random (default); Barrel Blast Radius (default 1.5) |
 | Set off a row of barrels, each by the blast of the one before | Each barrel down the chain blows bigger and blinks shorter. From the third barrel the blast reaches further (240, 288, then 336 units) and, with Screen Kick on Chains turned on, the screen kicks a little | Chain: On (default); Chain Escalation: On (default); Screen Kick on Chains: Off (default) |
-| Run that chain under open sky to its third barrel or further | Every 3rd barrel plays the mega blast in place of its own, and every 5th the mushroom mega. The damage is still the barrel's | Chain Mega Every (default 3); Chain Mushroom Every (default 5); Big Blasts Outdoors Only: On (default); Mega Explosion Size (default 0.6) |
+| Run that chain to its third barrel or further | Every 3rd barrel plays the mega blast in place of its own, and every 5th the mushroom mega. The damage is still the barrel's | Chain Mega Every (default 3); Chain Mushroom Every (default 5); Mega Explosion Size (default 0.6) |
+| Set off a barrel indoors, near a wall or under a low ceiling | Its blast, the big ones too, slides away from walls closer than its art reaches and is scaled down, width and height together, to the walls and the lowest ceiling round it, so no part of it is cut off by a wall or a lintel. A big one (Heavy, the mega, the mushroom) that would end up under half its size plays #5 Snap, fitted, instead | Fit Blasts to the Room: On (default) |
+| Set off a barrel with no sky above it | The big ones are not played: #5 Snap at its own size instead | Big Blasts Outdoors Only: On (default Off) |
 | Shoot a thrown grenade while time is not slowed | Nothing: it can be shot only in slow motion | Only in Slow Motion: On (default Off); RSQ SlowMo |
 | Throw a grenade in slow motion | It runs half way between the world's speed and real speed, not at the world's | Faster in Slow Motion: On (default Off); Slow Motion Speed (default 0.5); RSQ SlowMo |
 | Stand in the fire of your own Incendiary | It burns you too | Your Fire Burns You: Yes (default Auto: only with Brutal Doom loaded) |
@@ -125,7 +127,8 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Mega Explosion Size | 0.6 (0.25 to 1.5) | Size of the mega blast; the mushroom mega is half again as big. |
 | Chain Mushroom Every | 5 (0 to 10) | Every Nth barrel down a chain is the mushroom mega (0 never). |
 | Screen Kick on Chains | On | A small short quake from the third link of a chain up. |
-| Big Blasts Outdoors Only | On | With no sky above, a barrel never plays the big explosions. |
+| Big Blasts Outdoors Only | Off | With no sky above, a barrel never plays the big explosions. |
+| Fit Blasts to the Room | On | Barrel blasts slide away from walls and shrink to fit the room, big ones included. |
 | **Explosions** | | |
 | Grenade Sound | Kinetic | The grenade blast's sound set. |
 | Ceiling Fit | All Mods | Keeps explosion art from poking through the ceiling, for this mod or every mod. |

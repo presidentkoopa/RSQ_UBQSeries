@@ -117,6 +117,12 @@ class RS_ScoreReviveFire : Actor
 		if (!c) return null;
 		c.target = who;            // the blast's source: the player, who it never hurts (no XF_HURTSOURCE, as the original)
 		c.angle  = who.angle;
+		// DAKKA'S FIRE (owner 2026-12-16, dakkafire.zs) unless this player picked the flame tongues below (Revival Fire Look)
+		if (withFire && RS_ScoreDakkaFire.Wanted(who))
+		{
+			RS_ScoreDakkaFire.Start(who, livesLeft);
+			withFire = false;          // this controller keeps only the blast, and goes the next tic
+		}
 		c.fire   = withFire;
 		c.A_Explode(384, 256, 0);
 		if (withFire) c.MakePool(livesLeft);

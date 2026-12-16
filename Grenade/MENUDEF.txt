@@ -133,6 +133,8 @@ OptionMenu "RSQGN_Test"
 	Option "Screen Kick on Chains", "rsqgn_chain_kick", "OnOff"
 	// tip: With no sky above, a barrel never plays the big explosions.
 	Option "Big Blasts Outdoors Only", "rsqgn_big_outdoors", "OnOff"
+	// tip: Barrel blasts slide away from walls and shrink to fit the room, big ones included.
+	Option "Fit Blasts to the Room", "rsqgn_roomfit", "OnOff"
 	StaticText " "
 	StaticText "Explosions", "Gold"
 	// tip: The grenade blast's sound set.

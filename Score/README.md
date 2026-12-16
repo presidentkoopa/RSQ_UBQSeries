@@ -30,7 +30,7 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Let the level kill a monster with no blow of yours (a crusher, a floor) | Nothing |  |
 | Fill the reward bar | A Score life. The reward sound plays and the bar lights; 24 tics later the life sound plays and the faces pop. The bar's length is the map's average monster health x half its monster count (counted as 140 to 800), rounded to 10000 and never under it: on most maps a Score life every 10000 points | Reward: Life Only (default); Reward Bar: On (default) |
 | Start a new game | You hold 1 Score life | Starting Lives (default 1) |
-| Take a hit that would have killed you while you hold a Score life | You are held at 1 health, then set to full health, and one life is spent: the revive sound, a blast round you (384 damage over 256 units, not to you), PSX Doom fire spiraling out from your feet in five to seven arms (a different spiral each time, blue soul fire when it spends your last life) and a burst of tall flames round you, no damage at all for 95 tics, invulnerable for 5 s, and both held guns' magazines filled | Revival Fire: On (default) for the fire |
+| Take a hit that would have killed you while you hold a Score life | You are held at 1 health, then set to full health, and one life is spent: the revive sound, a blast round you (384 damage over 256 units, not to you), Dakka's revival fire: a cylinder of fire 2 m round you, spinning and rising for about 2 s, then lifting off (blue soul fire when it spends your last life); monsters standing in it burn, no damage at all for 95 tics, invulnerable for 5 s, and both held guns' magazines filled | Revival Fire: On (default) for the fire |
 | Die anyway while holding lives (a telefrag, forced damage) | One life is lost; the others are kept |  |
 | Finish a map and start the next | The total and your Score lives are kept, the starting life of a new game included if you have not spent it. The reward bar starts empty | New Map Keeps: Plus Rewards (default) |
 | Walk over the gold life crate | 1 Score life, with the life sound and the faces' pop | Another mod must spawn it by name (RSQ Miniboss, when its Boss is beaten) |
@@ -258,6 +258,7 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Fill the reward bar | Nothing, and no bar is drawn | Reward: None (default Life Only) |
 | Finish a map and start the next | Nothing: the total, the reward bar and your Score lives all start again from nothing, the starting life included. Total: the total is kept, the lives are not. Everything: the total, the lives and the bar's fill are kept, the fill as the same share of the new map's bar | New Map Keeps: Nothing, Total or Everything (default Plus Rewards) |
 | Take a killing hit while you hold a life | The same revival without the fire | Revival Fire: Off (default On) |
+| Take a killing hit while you hold a life | The fire is the flame tongues spiralling out from your feet in one of five shapes (spiral, star, vortex, crossfire, pulse), not Dakka's cylinder | Revival Fire Look: Flame Tongues (default Dakka) |
 | Fill the reward bar, or take a killing hit while you hold a life | The whole view is tinted for a moment as well | Reward Tint: On or Revival Tint: On (default Off); Screen Flash: On (default) |
 | Shoot a monster in the head | No extra damage. The Headshot row is still given | Head Shots: Off (default On) |
 | Fire a gun | No critical shots | Critical Hits: Off (default On) |
@@ -481,6 +482,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Slow Motion | On | A big moment (a Fatality, a Perfect Riposte, Swan Song) gives a short pulse of slow motion. |
 | Hit Stop | On | A big kill stops the world for a beat. |
 | Revival Fire | On | A column of fire when a life is spent. |
+| Revival Fire Look | Dakka | Dakka: the original's spinning cylinder of fire round you. Flame Tongues: arms of fire spiralling out. |
 | Head Shots | On | Head shots do extra damage, judged by our own head check on every monster. |
 | XMVE Hit Sensors | On | XMVE monsters' head and leg hit areas become one sensor each instead of a stream of hit-box actors. |
 | Critical Hits | On | Random colored critical shots that land a critical hit. |
