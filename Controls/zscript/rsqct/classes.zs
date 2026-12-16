@@ -403,6 +403,11 @@ class RSQCT_Classes : EventHandler
 	// kept on its spot and at full health every tic, nobody's enemy. It stays SHOOTABLE: a class may ask you to hit it.
 	void SpawnTeacher(int k)
 	{
+		// MONSTER TIERS HAS NO STANDING MONSTER (owner 2026-12-15 21:48 / 21:51: "an unkillable monster spawned in the test
+		// arena shooting gallery ... during the green wave"). Every room stands a monster kept at 100000 health to carry
+		// its words; here it was a RifleZombie like the waves', in a room whose whole lesson is killing the monsters in
+		// it. The room's words hang on its spot instead (RankAt).
+		if (k == R_RANK) return;
 		let sp = Spot(100 * k + 1);
 		if (!sp) return;
 		String cn = (bd && There(BODY_BD[k])) ? BODY_BD[k] : BODY[k];
@@ -495,7 +500,12 @@ class RSQCT_Classes : EventHandler
 		if (!t || t.bDestroyed)
 		{
 			teacher[k] = null;
-			if (started && k == cur && !dark[k] && level.maptime >= backAt[k])
+			// NOT IN MONSTER TIERS (owner 2026-12-15 21:48 / 21:51: "an unkillable monster spawned in the test arena
+			// shooting gallery", "during the green wave"). That room's standing monster is a RifleZombie like the waves',
+			// kept at 100000 health: when a stray shot dropped it, this rule stood a fresh one in the middle of the wave,
+			// and it could not be killed. There the monsters to kill are the waves: once it is gone it stays gone, and
+			// the room's words hang on its spot instead (RankAt).
+			if (started && k == cur && k != R_RANK && !dark[k] && level.maptime >= backAt[k])
 			{
 				backAt[k] = level.maptime + 10;
 				SpawnTeacher(k);
@@ -2181,6 +2191,8 @@ class RSQCT_Classes : EventHandler
 			tierAtZ[i] = -99999;
 		}
 	}
+	// where MONSTER TIERS' words and waves of colour come from: its standing monster, or its spot once that is gone
+	Actor RankAt() { let t = teacher[R_RANK]; return (t && !t.bDestroyed) ? t : Spot(100 * R_RANK + 1); }
 	void RankTick(PlayerPawn mo)
 	{
 		RankHeirs();
@@ -2194,7 +2206,7 @@ class RSQCT_Classes : EventHandler
 			if (waveNo >= 2) { OpenRoom(R_RANK); return; }
 			tierNow++;
 			if (ladder) SetWorld(tierNow);
-			let t = teacher[R_RANK];
+			let t = RankAt();
 			React(t, "RANKED UP", WAVE_RGB[tierNow - 1]);
 			Say(R_RANK, "NOW " .. WAVE_NAME[tierNow - 1], WAVE_RGB[tierNow - 1]);
 			Pop(t, WAVE_RGB[tierNow - 1], 2.0);
@@ -2217,7 +2229,7 @@ class RSQCT_Classes : EventHandler
 			String txt = "";
 			if (dmg >= 0) txt = String.Format("YOU DEAL +%d%% DAMAGE", dmg);
 			if (crit >= 0) txt = txt .. String.Format("%s%d%% CRIT", txt == "" ? "" : ", ", crit);
-			if (txt != "") React(teacher[R_RANK], txt, WAVE_RGB[tierNow - 1], 4.0);
+			if (txt != "") React(RankAt(), txt, WAVE_RGB[tierNow - 1], 4.0);
 			Log(String.Format("monster tiers: ranked up to %s: damage %+d%%, crit %d%% (-1: not loaded)", WAVE_NAME[tierNow - 1], dmg, crit));
 		}
 		if (!waveWait || level.maptime < waveAt) return;

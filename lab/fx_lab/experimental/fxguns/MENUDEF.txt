@@ -47,7 +47,7 @@ OptionMenu "RSQFXG_Options"
 	Option "Elements", "rsqfxgx_elem", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Fight", 1
-	// tip: While SlowMo has time slowed, shots leave smoke, glow, air ripples and tracers you can watch fly.
+	// tip: While SlowMo has time slowed, shots leave smoke, glow and tracers you can watch fly.
 	Option "Slow-Mo Trails", "rsqfxgx_slowtrails", "OnOff", "rsqfxgx_on"
 	StaticText " "
 	StaticText "Saber", 1

@@ -483,6 +483,7 @@ class RSQFXG_Handler : EventHandler
 	// clear skin. Hand() asks every tic which surfaces the gun's frames hide (HideNow) and puts the look on again when
 	// that changes.
 	const SURF_MAX = 16;
+	const RIPPLES = 0;       // slow-motion air ripples: off (owner 2026-12-15 21:51)
 	void BuildHide(int r)
 	{
 		if (hideAt[r] >= 0) return;
@@ -1006,7 +1007,9 @@ class RSQFXG_Handler : EventHandler
 				}
 			}
 			if (trAcc[i] > SPACE) trAcc[i] = 0;
-			if (slow && trRip[i] >= 96 && !SkyAir(m.pos))
+			// THE AIR RIPPLES ARE GONE (owner 2026-12-15 21:51: "i do NOT want those ripples they're fucking disgusting"):
+			// the rings a projectile left every 96 units in slow motion. The smoke, the glow and the tracers stay.
+			if (RIPPLES != 0 && slow && trRip[i] >= 96 && !SkyAir(m.pos))
 			{
 				trRip[i] = 0;
 				let f = Fx(m.pos, sRing, 6, 2, 1.0, 0.55, (0, 0, 0), 1.0, 2);

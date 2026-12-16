@@ -74,6 +74,9 @@ room by room. Twenty rooms now. If you tried the series before today, this is th
   your eye.
 - RSQ FX Lab Guns: a gun wearing a look no longer shows its magazine in the frames BD22 VR Reloaded takes it out (the
   pistol and every magazine gun, reloading or empty). The look is put on frame by frame now.
+- The Tutorial: MONSTER TIERS no longer stands an unkillable RifleZombie among its waves; the room holds only the
+  monsters you are there to kill.
+- RSQ FX Lab Guns: the slow-motion air ripples are gone (the rings along a shot's path). Smoke, glow and tracers stay.
 - RSQ FX Lab Guns: Low Ammo starts at a quarter of a magazine (was half) and is the lab's Glitch and Dissolve together:
   the gun tears, throws magenta and cyan blocks and burns away in holes, five steps, worst at the last round. An
   empty gun is matte red; the white glint sweeping over it is gone.
