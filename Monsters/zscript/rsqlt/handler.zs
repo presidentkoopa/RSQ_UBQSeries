@@ -136,6 +136,11 @@ class RSQLT_Handler : EventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		// THE NEW DEFAULT, ONCE (owner 2026-12-16 06:12 and 06:37: "why is arcade look off by default"): Arcade Finish
+		// is on by default now; an install that still holds the old default is turned on one time, then it is the
+		// player's row again.
+		let ao = CVar.FindCVar("rsqlt_x_arcade_once"), am = CVar.FindCVar("rsqlt_x_arcade");
+		if (ao && am && !ao.GetBool()) { am.SetBool(true); ao.SetBool(true); }
 		// a saved game keeps the sectors' colours; a new map starts at 0
 		if (!e.IsSaveGame) lastCode = 0;
 		let lit = ThinkerIterator.Create("RSQLT_Late", RSQLT_Late.STAT_LATE);

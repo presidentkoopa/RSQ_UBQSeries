@@ -159,6 +159,7 @@ server bool rsqlt_x_state = true;    // State Looks: the look follows what the m
 server bool rsqlt_x_flash = true;    // Shader Hit Flash: the tier shader draws the hit flash (opaque, brightmaps kept)
 server bool rsqlt_x_wipe = true;     // Tier-up Wipe: a step up the ladder rises up the body
 server bool rsqlt_x_arcade = true;   // on by default (owner 2026-12-16 06:12: "why is arcade look off by default") // Arcade Finish: a hard texel rim in the tier's own colour, palette-cycled; hit ring through Doom's fire ramp
+nosave bool rsqlt_x_arcade_once = false;   // Arcade Finish was turned on once for an install holding the old default (handler.zs WorldLoaded)
 server bool rsqlt_x_debug = false;   // Channel Debug: each code tints its monster its own colour
 server bool rsqlt_roomglow = true;  // Room Glow: with Glow In The Dark (experimental) loaded, a band of the room's floor glow lights each tier monster from the feet up
 user int rsqlt_lineup_mon = 9;    // Tier Looks lineup: which monster (RSQLT_Lineup.MONS: 9 Baron of Hell)
