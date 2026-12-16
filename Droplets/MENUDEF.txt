@@ -71,6 +71,8 @@ OptionMenu "RSDR_Options"
 
 	// tip: Blood marks get thick dark rims and a wet glint that slides across them as you look around.
 	Option "Wet Blood", "rsdr_wet", "OnOff", "rsdr_on"
+	// tip: Big pools on the floor ripple slowly, so the wet glint shimmers across them. Needs Wet Blood.
+	Option "Living Pools", "rsdr_ripple", "OnOff", "rsdr_wet"
 	// tip: The rims of blood marks glow and pulse in the blood's own colour. With GITD: only while GlowInTheDark's Neon Walls are on.
 	Option "Neon Blood", "rsdr_neon", "RSDR_Neon", "rsdr_on"
 	StaticText " "

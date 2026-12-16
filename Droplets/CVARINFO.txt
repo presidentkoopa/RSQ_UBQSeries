@@ -15,5 +15,6 @@ server float rsdr_gravity = 1.0;     // Blood Gravity
 server float rsdr_alpha   = 0.85;    // Drop Opacity (the drops in the air)
 user bool    rsdr_wet     = true;    // Wet Blood: marks have thick dark rims and a wet glint that moves as you look (blood.fp)
 user int     rsdr_neon    = 1;       // Neon Blood: a slow fullbright glow on the rims, 0 Off, 1 With GITD (when RSQ GlowInTheDark's Neon Walls are on), 2 On
+user bool    rsdr_ripple  = true;    // Living Pools: big pools on the floor ripple slowly, so their wet glint shimmers (blood.fp; needs Wet Blood)
 server int   rsdr_fills   = 120;     // Paint Speed: the most rectangles painted into the blood textures a tic (each is a draw call)
 server bool  rsdr_debug   = false;   // a console line every 10 seconds: hits, traces, particles, marks, tiles

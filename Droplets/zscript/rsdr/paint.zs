@@ -84,7 +84,7 @@ extend class RSDR_Handler
 
 	// THE LOOK SWITCHES (owner 2026-12-16 18:21, "agreed, engage": wet blood and neon blood). A material shader cannot
 	// read a setting, so the two switches go into a 4 x 4 canvas (RSDRFLG) that every tile's material reads beside its
-	// own blood (GLDEFS.rsdr, tools/gen_data.py): red = Wet Blood, green = Neon Blood. Painted once at the start and
+	// own blood (GLDEFS.rsdr, tools/gen_data.py): red = Wet Blood, green = Neon Blood, blue = Living Pools. Painted once at the start and
 	// whenever either changes, so it costs nothing a tic. Neon Blood "With GITD" (1) is on while RSQ GlowInTheDark's
 	// Neon Walls are (its rsqne_neon), so blood glows in the dark exactly when the walls do.
 	ui transient int uLooks;
@@ -93,7 +93,9 @@ extend class RSDR_Handler
 	{
 		let wv = CVar.GetCVar("rsdr_wet", players[consoleplayer]);
 		let nv = CVar.GetCVar("rsdr_neon", players[consoleplayer]);
+		let rv = CVar.GetCVar("rsdr_ripple", players[consoleplayer]);
 		bool wet = !wv || wv.GetBool();
+		bool ripple = !rv || rv.GetBool();
 		int nm = nv ? nv.GetInt() : 1;
 		bool neon = nm >= 2;
 		if (nm == 1)
@@ -101,12 +103,12 @@ extend class RSDR_Handler
 			let gv = CVar.FindCVar("rsqne_neon");
 			neon = gv && gv.GetBool();
 		}
-		int want = 1 | (wet ? 2 : 0) | (neon ? 4 : 0);
+		int want = 1 | (wet ? 2 : 0) | (neon ? 4 : 0) | (ripple ? 8 : 0);
 		if (want == uLooks) return;
 		if (!uFlags) uFlags = TexMan.GetCanvas("RSDRFLG");
 		if (!uFlags) return;
 		uFlags.SetTransform(uXf);
-		Fill(uFlags, 0, 0, 4, 4, Color(255, wet ? 255 : 0, neon ? 255 : 0, 0));
+		Fill(uFlags, 0, 0, 4, 4, Color(255, wet ? 255 : 0, neon ? 255 : 0, ripple ? 255 : 0));
 		uFlags.ClearTransform();
 		uLooks = want;
 	}

@@ -5,6 +5,9 @@
 //   Wet Blood: the canvas is read as a height (blood or not), its slope from four neighbouring texels. The slope darkens
 //   a thick rim round every mark and tilts the surface for a glint from a light just above your eyes, so the glint
 //   slides across pools and splats as your head moves.
+//   Living Pools (blue): where the blood is deep (blood six texels out in every direction) and the tile is a floor, two
+//   slow waves in world space tilt the surface and shade it in soft bands, so a pool's glint shimmers and crawls.
+//   Splats and thin rims stay still: only big pools hold enough blood. Needs Wet Blood (the waves move its glint).
 //   Neon Blood: the same rims glow fullbright in the blood's own colour, pulsing slowly, so blood reads in the dark.
 // Their switches are the 4 x 4 canvas rsdrflags (red Wet, green Neon), painted by zscript/rsdr/paint.zs Looks(): a
 // material shader cannot read a setting. Both off is the plain blood of before.
@@ -40,6 +43,7 @@ void SetupMaterial(inout Material material)
 	vec4 fl = texture(rsdrflags, vec2(0.5, 0.5));
 	bool wet = fl.r > 0.5;
 	bool neon = fl.g > 0.5;
+	bool ripple = fl.b > 0.5;
 	if (!wet && !neon) return;
 
 	// the slope: 1.5 texels each way, so a rim is about three texels thick
@@ -65,6 +69,23 @@ void SetupMaterial(inout Material material)
 		vec3 B = p1 * dux.y + p2 * duy.y;
 		float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1.0e-12));
 		vec3 n = normalize(N - (T * g.x + B * g.y) * k * 0.9);
+		// Living Pools: only on a floor (the eye-facing normal points up; y is up) and only deep in a pool
+		if (ripple && N.y > 0.7)
+		{
+			vec2 tw = 6.0 / vec2(textureSize(bloodtex, 0));
+			float deep = min(min(RSDR_H(uv - vec2(tw.x, 0.0)), RSDR_H(uv + vec2(tw.x, 0.0))),
+			                 min(RSDR_H(uv - vec2(0.0, tw.y)), RSDR_H(uv + vec2(0.0, tw.y))));
+			deep = smoothstep(0.5, 1.0, deep) * (1.0 - edge);
+			if (deep > 0.0)
+			{
+				vec2 p = pixelpos.xz;
+				float w1 = dot(p, vec2(0.26, 0.12)) - timer * 2.2;
+				float w2 = dot(p, vec2(-0.09, 0.24)) - timer * 1.6;
+				vec2 slope = (vec2(0.26, 0.12) * cos(w1) + vec2(-0.09, 0.24) * cos(w2)) * (0.9 * deep);
+				n = normalize(n + vec3(slope.x, 0.0, slope.y));
+				material.Base.rgb *= 1.0 + 0.24 * deep * (sin(w1) + sin(w2)) * 0.5;
+			}
+		}
 		// a light a little above the eye (y is up), the glint where the surface faces between it and the eye
 		vec3 L = normalize(V + vec3(0.0, 0.7, 0.0));
 		vec3 Hv = normalize(L + V);
