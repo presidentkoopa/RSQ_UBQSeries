@@ -31,6 +31,12 @@ RSTIP_RSDR_Options_BloodTrails_V = "1";
 RSTIP_RSDR_Options_SwingSpray = "Swing a hand past a wound and the blood flies the way the hand went.";
 RSTIP_RSDR_Options_SwingSpray_D = "On";
 RSTIP_RSDR_Options_SwingSpray_V = "1";
+RSTIP_RSDR_Options_WetBlood = "Blood marks get thick dark rims and a wet glint that slides across them as you look around.";
+RSTIP_RSDR_Options_WetBlood_D = "On";
+RSTIP_RSDR_Options_WetBlood_V = "1";
+RSTIP_RSDR_Options_NeonBlood = "The rims of blood marks glow and pulse in the blood's own colour. With GITD: only while GlowInTheDark's Neon Walls are on.";
+RSTIP_RSDR_Options_NeonBlood_D = "With GITD";
+RSTIP_RSDR_Options_NeonBlood_V = "1";
 RSTIP_RSDR_Options_TestandDebug = "The mist, the spray's force, gravity, the drops' opacity, the paint speed and the debug log.";
 RSTIP_RSDR_Options_ResetAll = "Puts every RSQ Droplets setting back to its default. Asks first.";
 

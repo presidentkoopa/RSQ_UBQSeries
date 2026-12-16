@@ -43,6 +43,8 @@ Options > Radiant Silvergun Options > RSQ Droplets
 | Boot Prints | On | Walk through blood and you leave ten boot prints, each fainter. |
 | Blood Trails | On | A badly hurt monster leaves a trail of blood as it moves. |
 | Swing Spray | On | Swing a hand past a wound and the blood flies the way the hand went. |
+| Wet Blood | On | Blood marks get thick dark rims and a wet glint that slides across them as you look around. |
+| Neon Blood | With GITD | The rims of blood marks glow and pulse in the blood's own colour. With GITD: only while RSQ GITD's Neon Walls are on. On: always. |
 | Test and Debug | (page) | The mist, the spray's force, gravity, the drops' opacity, the paint speed and the debug log. |
 | Reset All | (button) | Puts every RSQ Droplets setting back to its default. Asks first. |
 

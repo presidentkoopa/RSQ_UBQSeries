@@ -48,6 +48,9 @@ canvastexture RSDRC45 512 512
 canvastexture RSDRC46 512 512
 canvastexture RSDRC47 512 512
 
+// the look switches every tile reads (zscript/rsdr/paint.zs Looks): red = Wet Blood, green = Neon Blood
+canvastexture RSDRFLG 4 4
+
 // the burst at a wound: Droplets' five drawings, two tics each, played once by one particle (SPF_LOCAL_ANIM)
 texture RSDRPF1
 	pic RSDRPF1 tics 2

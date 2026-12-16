@@ -7,6 +7,13 @@ OptionValue "RSDR_Amount"
 	2, "Excessive"
 }
 
+OptionValue "RSDR_Neon"
+{
+	0, "Off"
+	1, "With GITD"
+	2, "On"
+}
+
 OptionValue "RSDR_Memory"
 {
 	12, "Low"
@@ -61,6 +68,11 @@ OptionMenu "RSDR_Options"
 	Option "Blood Trails", "rsdr_trails", "OnOff", "rsdr_on"
 	// tip: Swing a hand past a wound and the blood flies the way the hand went.
 	Option "Swing Spray", "rsdr_swing", "OnOff", "rsdr_on"
+
+	// tip: Blood marks get thick dark rims and a wet glint that slides across them as you look around.
+	Option "Wet Blood", "rsdr_wet", "OnOff", "rsdr_on"
+	// tip: The rims of blood marks glow and pulse in the blood's own colour. With GITD: only while GlowInTheDark's Neon Walls are on.
+	Option "Neon Blood", "rsdr_neon", "RSDR_Neon", "rsdr_on"
 	StaticText " "
 	// tip: The mist, the spray's force, gravity, the drops' opacity, the paint speed and the debug log.
 	Submenu "Test and Debug", "RSDR_Test"
