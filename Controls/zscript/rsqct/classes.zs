@@ -481,7 +481,7 @@ class RSQCT_Classes : EventHandler
 		b.bFRIENDLY = false;
 		b.bNEVERTARGET = true; b.bNOPAIN = true; b.bDONTTHRUST = true; b.bNOTAUTOAIMED = true; b.bNOINFIGHTING = true;
 		b.target = null; b.vel = (0, 0, 0);
-		if (b.health > 0) b.health = 100000;
+		if (b.health > 0) { b.health = 100000; RSQCT_Held.Mark(b); }
 		if (b.tics != -1) { let st = b.FindState("See"); if (!st) st = b.SpawnState; b.SetState(st, true); b.tics = -1; }
 		if ((b.pos - buddyHome).Length() > 0.5) b.SetOrigin(buddyHome, true);
 		let mo = Player();
@@ -518,12 +518,12 @@ class RSQCT_Classes : EventHandler
 		// no teacher is anybody's friend. It is frozen, and nothing targets it)
 		t.bFRIENDLY = false;
 		// HEADLOCK: carried in your off hand, or flying from a throw: not held to its spot
-		if (k == R_HOLD && (lockHeld || level.maptime < freeUntil)) { if (t.health > 0) t.health = 100000; return; }
+		if (k == R_HOLD && (lockHeld || level.maptime < freeUntil)) { if (t.health > 0) { t.health = 100000; RSQCT_Held.Mark(t); } return; }
 		// THE FORCE moves only what can be thrust (QuestSaber Push / Pull / Grip pass a DONTTHRUST monster): this teacher can
 		// be, and is left alone while gripped, pulled or flying from a push
 		if (k == R_FORCE)
 		{
-			if (t.health > 0) t.health = 100000;
+			if (t.health > 0) { t.health = 100000; RSQCT_Held.Mark(t); }
 			t.bNEVERTARGET = true; t.bNOPAIN = true; t.bDONTTHRUST = false; t.bNOTAUTOAIMED = true; t.bNOINFIGHTING = true; t.target = null;
 			if (cur == k && ForceTick(t)) return;
 		}
@@ -538,7 +538,7 @@ class RSQCT_Classes : EventHandler
 		t.bNOINFIGHTING = true;
 		if (k == R_FORCE) t.bDONTTHRUST = false;
 		t.target = null; t.vel = (0, 0, 0);
-		if (t.health > 0) t.health = 100000;
+		if (t.health > 0) { t.health = 100000; RSQCT_Held.Mark(t); }
 		if (level.maptime < painUntil[k]) return;
 		if (t.tics != -1) { let s = t.FindState("See"); if (!s) s = t.SpawnState; t.SetState(s, true); t.tics = -1; }
 		if (k != R_SLOW && (t.pos - home[k]).Length() > 0.5) t.SetOrigin(home[k], true);
@@ -1967,7 +1967,7 @@ class RSQCT_Classes : EventHandler
 		if (dummy && !dummy.bDestroyed)
 		{
 			dummy.bFRIENDLY = false; dummy.bNEVERTARGET = true; dummy.bNOPAIN = true; dummy.bNOTAUTOAIMED = true; dummy.bNOINFIGHTING = true; dummy.target = null;
-			if (dummy.health > 0) dummy.health = 100000;
+			if (dummy.health > 0) { dummy.health = 100000; RSQCT_Held.Mark(dummy); }
 			if (dummy.tics != -1 && dummy.freezetics <= 0) { let ss = dummy.FindState("See"); if (!ss) ss = dummy.SpawnState; dummy.SetState(ss, true); dummy.tics = -1; }
 			if (dummy.vel.Length() > 0.2) dummyRest = 0;
 			else if (++dummyRest >= 70 && (dummy.pos - dummyHome).Length() > 1) { dummy.SetOrigin(dummyHome, false); dummyRest = 0; }
@@ -2097,7 +2097,7 @@ class RSQCT_Classes : EventHandler
 			return;
 		}
 		if (level.maptime % 7 == 0) Plain(downMob);
-		downMob.health = 100000;
+		downMob.health = 100000; RSQCT_Held.Mark(downMob);
 		downMob.target = mo;
 		downMob.reactiontime = 0;
 	}
@@ -2727,4 +2727,15 @@ class RSQCT_BossEdge : Inventory
 		Super.DoEffect();
 		if (level.maptime > keep) Destroy();
 	}
+}
+
+// HELD AT A HUGE HEALTH ON PURPOSE (owner 2026-12-16 11:11: "i can gp the first dude in the test map and i'm at six figures"):
+// the Tutorial keeps its teachers, its dummy and DOWN's monster at 100000 health so nothing kills them. Brutal Doom's
+// punch on a staggered monster (ExtremePunches) deals its whole health and 1000 more, and Gun Bonsai pays XP for damage up
+// to the health a monster had: 100000 XP for one punch. This token says so, by name: RSQ Gun Bonsai VR pays no more than
+// the monster's own spawn health for a hit on one that carries it (PerPlayerStats.zsc GetXPForDamage).
+class RSQCT_Held : Inventory
+{
+	Default { +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; Inventory.MaxAmount 1; }
+	static void Mark(Actor a) { if (a && !a.FindInventory("RSQCT_Held")) a.GiveInventoryType("RSQCT_Held"); }
 }

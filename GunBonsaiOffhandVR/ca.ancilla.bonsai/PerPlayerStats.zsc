@@ -1354,6 +1354,12 @@ class TFLV_PerPlayerStats : Object play {
       // No bonus XP for overkills.
       damage += target.health;
     }
+    // RSQ PATCH (owner 2026-12-16 11:11: "i can gp the first dude in the test map and i'm at six figures"): a monster
+    // held at a huge health on purpose (RSQ Controls' Tutorial marks its teachers RSQCT_Held, by name) pays no more than
+    // its own spawn health a hit; Brutal Doom's finishing punch dealt it 101000 and paid 100000 XP
+    String heldName = "RSQCT_Held";   // looked up when it runs: without RSQ Controls there is no such class
+    class<Inventory> held = heldName;
+    if (held && target.FindInventory(held)) damage = min(damage, uint(max(1, target.GetSpawnHealth())));
     double xp = max(0, damage) * bonsai_damage_to_xp_factor;
 //    DEBUG("XPForDamage: damage=%d, xp=%.1f", damage, xp);
     if (target.GetSpawnHealth() > 100) {
