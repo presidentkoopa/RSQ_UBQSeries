@@ -38,6 +38,14 @@ def main():
     for p in packs:
         for what, n, k in RX.findall(open(p).read()):
             votes[(what, n.upper())][k] += 1
+    # a name GITD's own game lists already give (rsqne/gldefs_*.txt, filter/*/GLDEFS.rsqne) is the game's: a pack that
+    # also uses it never overrides it (2026-12-16: Doom 2's RROCK05-08 and SLIME09-16 had taken a pack's kind)
+    own = set()
+    for f in glob.glob(os.path.join(GITD, 'rsqne', 'gldefs_*.txt')) + glob.glob(os.path.join(GITD, 'filter', '*', 'GLDEFS.rsqne')):
+        if not f.endswith('gldefs_packs.txt'):
+            own |= {n.upper() for _, n, _ in RX.findall(open(f).read())}
+    for key in [k for k in votes if k[1] in own]:
+        del votes[key]
     names = sorted({n for _, n in votes})
     with open(os.path.join(GITD, 'rsqne', 'gldefs_packs.txt'), 'w') as f:
         f.write(f'// RSQ GITD Neon: the textures of {len(packs)} map and texture packs (tools/gitd_neon/bundle.py from '

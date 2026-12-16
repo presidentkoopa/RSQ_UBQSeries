@@ -94,12 +94,13 @@ nosave bool rsqgd_skytint = false;       // Sky Tint: sky-ceiling rooms take the
 // RSQ GITD Neon -- switches. All on/off, all on by default. nosave like Glow In The Dark's own: the same on every
 // machine, kept through every load, written to the config.
 nosave bool rsqne_neon = true;       // Neon Walls: a neon line on GITD's glow band, light texels glow, a scan line climbs
-nosave bool rsqne_liquids = true;    // Living Liquids: liquids and screens glow on their own face, breathe and ripple
+nosave bool rsqne_liquids = false;   // (off by default: owner 2026-12-16 14:18, "TURN IT OFF BY DEFAULT") Living Liquids: liquids and screens glow on their own face, breathe and ripple
+nosave int rsqne_cfgver = 0;         // settings generation: 1 = Living Liquids turned off once (2026-12-16)
 nosave bool rsqne_blast = true;      // Explosions: a blast heats its room through Doom's fire ramp and ripples out through the next rooms
 nosave bool rsqne_down = true;       // DOWN Pain Red: while a player is DOWN the map drains toward Doom's pain red; a revive sweeps it white to gold
 nosave bool rsqne_splash = true;     // Splash Flares: a death in a liquid flares the pool and the walls round it
 nosave bool rsqne_muzzle = true;     // Muzzle Pulse: every shot flashes your room's neon
 nosave bool rsqne_boss = true;       // Boss Heartbeat: while a miniboss lives every neon line and liquid beats red
-nosave bool rsqne_variety = true;    // Liquid Variety: each pool takes one of 13 looks a map (tier-ladder colours, each its own motion)
+nosave bool rsqne_variety = false;   // (off by default with Living Liquids: owner 2026-12-16 14:19) Liquid Variety: each pool takes one of 13 looks a map (tier-ladder colours, each its own motion)
 nosave bool rsqne_showcase = false;  // Showcase: every 9 seconds a blast, the heartbeat, muzzle flashes or DOWN and revive play round you
 nosave bool rsqne_roomglow = true;  // Monsters Take the Glow: everything standing in a room picks up its floor glow (and RSQ Monsters' tier monsters a glow band from the feet)

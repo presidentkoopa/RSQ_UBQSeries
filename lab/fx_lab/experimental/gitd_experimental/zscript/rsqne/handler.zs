@@ -72,7 +72,7 @@ class RSQNE_Handler : EventHandler
 	int ReadSwitches()
 	{
 		cNeon = B("rsqne_neon", true);
-		cLiquids = B("rsqne_liquids", true);
+		cLiquids = B("rsqne_liquids", false);
 		cBoss = B("rsqne_boss", true);
 		cSplash = B("rsqne_splash", true);
 		cMuzzle = B("rsqne_muzzle", true);
@@ -80,7 +80,7 @@ class RSQNE_Handler : EventHandler
 		cBlast = B("rsqne_blast", true);
 		cDown = B("rsqne_down", true);
 		cShow = B("rsqne_showcase", false);
-		cVariety = B("rsqne_variety", true);
+		cVariety = B("rsqne_variety", false);
 		return (cNeon ? 1 : 0) | (cLiquids ? 2 : 0) | (cBoss ? 16 : 0)
 			| (cBeacons ? 32 : 0) | (cDown ? 128 : 0) | (cVariety ? 256 : 0);
 	}
@@ -160,6 +160,17 @@ class RSQNE_Handler : EventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		// LIVING LIQUIDS AND LIQUID VARIETY OFF (owner 2026-12-16 14:18-14:19: "TURN IT OFF BY DEFAULT"): the new default, and once for a config that
+		// already has it on (rsqne_cfgver 1); after that the menu decides.
+		let ver = CVar.GetCVar("rsqne_cfgver", players[consoleplayer]);
+		if (ver && ver.GetInt() < 1)
+		{
+			let lq = CVar.GetCVar("rsqne_liquids", players[consoleplayer]);
+			let lv = CVar.GetCVar("rsqne_variety", players[consoleplayer]);
+			if (lq) lq.SetBool(false);
+			if (lv) lv.SetBool(false);
+			ver.SetInt(1);
+		}
 		if (preview) { Level.setFrozen(previewWasFrozen != 0); preview = false; }
 		int n = Level.Sectors.Size();
 		own.Clear(); cur.Clear(); fl.Clear(); heat.Clear(); live.Clear();
