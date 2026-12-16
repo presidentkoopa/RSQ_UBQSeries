@@ -17,10 +17,14 @@ by PACK_FILES.txt.
 - Sounds that were silent: the pistol whip / butt whoosh (Melee/SwingStrong), the riot gun's dropped shell landing
   (weapons/shell, RS Ballistics' shells), a dropped magazine's landing at Ballistics Stock (ogsnd.gen.zs "" -> "-").
   The dry click is RS Combat FX's DRYFIRE (was Doom 2's switch click). SNDINFO.rsqfx, SNDINFO.rsr, rsfx/, build.py FX / OGSND.
-- Rig (QZD 17.3 on freedoom2.wad: no doom2.wad on this machine): loads with no script error; suite.py every gun and the
-  basics pass (the Riot Shotgun's alt check passed on its own run, not in the full run with a second rig beside it).
-  The tree was edited by hand to what tools/build.py will write (src/ and build.py carry the same changes); build.py
-  itself was not run (it needs the BD22 VR checkout and GNRC's inputs).
+- THE SERIES' BUTTONS (RSQ Controls, design/controls/CONTROLS.md; owner: "the series clearly has a standard control
+  scheme"): stick down is +zoom, Brutal Doom's kick. These guns have no Zoom state, so with the series' layout the kick
+  did nothing: it was only on its own key row, which the layout does not bind. +zoom kicks now (RSQGW_KickKey.WorldTick).
+  Checked against the layout: +user3 Dual, +user1 Quick Grenade, +reload were answered already.
+- Rig (QZD 17.3, doom2.wad): suite.py PASSED (every gun, the basics alone and with the series), suite09.py PASSED;
+  +zoom and the Quick Kick key both kick; the minigun's motor on slot 7 under its gunshots; Reload pressed 4 tics after a
+  burst reloads. The tree was edited by hand to what tools/build.py will write (src/ and build.py carry the same
+  changes); build.py itself was not run (it needs the BD22 VR checkout and GNRC's inputs).
 - Found, not changed (BD22 VR's files): a lone gun's Reload press only starts the hand reload (flick.zs ButtonHand, owner's
   rule of 2026-11-23); an auto-finished reload plays back and forward on one slot in one tic (vreload.zs AutoStep); with
   infinite ammo and an empty reserve the hand reload gives no magazine (vreload.zs CanTakeMag). The minigun's reserve

@@ -17,10 +17,14 @@ by PACK_FILES.txt.
 - Sounds that were silent: the pistol whip / butt / contact saw whoosh (Melee/SwingStrong), the Riot Gun's dropped shell
   landing (weapons/shell, RS Ballistics' shells), the Titan's Hyper Nova as it is let go (rsqws/titan/hyper, RS Combat FX's
   BFG alt fire), the Coach Gun coming up (its own breech closing).
-- Rig (QZD 17.3 on freedoom2.wad: no doom2.wad on this machine): loads with no script error; suite.py every gun and the
-  basics pass but the Saturn V's lock-on check, which fails the same way on the pk3 as it was before these changes.
-  The tree was edited by hand to what tools/build.py will write (src/ and build.py carry the same changes); build.py
-  itself was not run (it needs the BD22 VR checkout and WoS's inputs).
+- THE SERIES' BUTTONS (RSQ Controls, design/controls/CONTROLS.md; owner: "the series clearly has a standard control
+  scheme"): stick down is +zoom, Brutal Doom's kick. These guns have no Zoom state, so with the series' layout the kick
+  did nothing: it was only on its own key row, which the layout does not bind. +zoom kicks now (RSQWS_KickKey.WorldTick).
+  Checked against the layout: +user3 Dual, +user1 Quick Grenade, +reload were answered already.
+- Rig (QZD 17.3, doom2.wad): suite.py PASSED (every gun, the basics alone and with the series); +zoom and the Quick Kick
+  key both kick. suite09.py: all pass but "kick while the gun reloads: lands at once, from the leg", which fails the
+  same way, tic for tic, on the pk3 as it was before today (the kick's hit is not logged; OPEN). The tree was edited by
+  hand to what tools/build.py will write (src/ and build.py carry the same changes); build.py itself was not run.
 - Found, not changed: SNDINFO.wos:296 closes its $random with ")" (whiz01..10 never defined, unused today); the Combat FX
   reload set in SNDINFO.rsqfx is never played (every Snd* is overridden at every Ballistics); the lone-gun Reload press,
   AutoStep's two sounds and the infinite-ammo magazine as in GNRC_Reloaded's entry of the same day.

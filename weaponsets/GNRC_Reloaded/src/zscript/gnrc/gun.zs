@@ -440,9 +440,27 @@ class RSQGW_KickKey : EventHandler
 	{
 		if (!(e.Name ~== "rsqgw_kick") || e.Player < 0 || e.Player >= MAXPLAYERS || !playeringame[e.Player])
 			return;
-		let mo = players[e.Player].mo;
-		if (mo && mo.health > 0 && (players[e.Player].ReadyWeapon is 'RSQGW_Gun' || players[e.Player].ReadyWeapon is 'RSQGW_Knuckle'))
+		Kick(e.Player);
+	}
+	static void Kick(int n)
+	{
+		let mo = players[n].mo;
+		if (mo && mo.health > 0 && (players[n].ReadyWeapon is 'RSQGW_Gun' || players[n].ReadyWeapon is 'RSQGW_Knuckle'))
 			mo.GiveInventory('RSQGW_Kicking', 1);
+	}
+	// THE SERIES' BUTTONS (RSQ Controls, design/controls/CONTROLS.md): stick down is +zoom, Brutal Doom's kick. These guns
+	// have no Zoom state, so with the series' layout the stick did nothing and the kick was only on its own key row, which
+	// that layout does not bind (owner 2026-12-16: "the series clearly has a standard control scheme"). +zoom kicks here.
+	override void WorldTick()
+	{
+		for (int n = 0; n < MAXPLAYERS; n++)
+		{
+			if (!playeringame[n] || !players[n].mo)
+				continue;
+			let p = players[n];
+			if ((p.cmd.buttons & BT_ZOOM) && !(p.oldbuttons & BT_ZOOM))
+				Kick(n);
+		}
 	}
 }
 
