@@ -37,7 +37,7 @@
 // so the rings stay where Marine has them. Without an answer from the Rig (it is off, or out of VR) the web is Marine.
 //
 // THE SABERS, THE WHIP AND THE SHIELDSAW ARE NOT ON THE WHEEL (owner 2026-12-14 13:22, zscript.zs notOnWheel): no card,
-// so no web for them, and next / prev never steps to them. Each has its own button or holster. (A ring the Rig names as
+// so no web for them. Next / prev does step to them (owner 2026-12-16 12:50). Each also has its own button or holster. (A ring the Rig names as
 // held by another mod, "rig.claim", still shows that item's art and refuses a gun; nothing claims one today.)
 
 // The guns an older build took out of the rotation (off-hand alt fire with Off Hand Alt Picks off), carried on the player.
@@ -433,7 +433,6 @@ extend class wr_Rig
 				let type = p.weapons.GetWeapon(sl, ix);
 				let w = type ? Weapon(pmo.FindInventory(type)) : null;
 				if (!w || list.Find(w) != list.Size()) continue;
-				if (w != cur && notOnWheel(type)) continue;   // (notOnWheel, owner 2026-12-14: never a step of next / prev)
 				if (w == cur) at = list.Size();
 				if (w != cur && (!w.CheckAmmo(Weapon.EitherFire, false) || w.bOffhandWeapon != (hand == 1))) continue;
 				list.Push(w);
@@ -453,7 +452,9 @@ extend class wr_Rig
 			let w = list[((at + dir * step) % n + n) % n];
 			if (w == cur) continue;
 			let key = webKey(w.GetClass());
-			if (!anyRot || webInRotation(pmo, key)) { pick = w; break; }
+			// the sabers, the whip and the ShieldSaw have no card, so no rotation: next / prev always steps to them (owner
+			// 2026-12-16 12:50: "Why are these weapons still refused on weapnext/prev")
+			if (!anyRot || webInRotation(pmo, key) || notOnWheel(w.GetClass())) { pick = w; break; }
 			skipped = skipped .. " " .. w.GetClassName() .. (webAssigned(key) >= 0 ? "(holster)" : "(wheel only)");
 		}
 		if (dbg) Console.Printf("RSQ Wheel rotation: %s (hand %d) from %s -> %s%s", dir > 0 ? "next" : "prev", hand,

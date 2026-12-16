@@ -10817,7 +10817,8 @@ class wr_Rig : EventHandler
 	// wheel / rig, the latter two have their own dedicated holsters and the former has a dedicated button"): RSQ Saber's
 	// sabers (UBQS_SaberBase: both blades), RSQ Whip's whip (RSQWP_WhipWeapon) and RSQ ShieldSaw's saw (SSQ_ShieldSaw),
 	// and anything built on them, are never a card, never a pick (trigger, off-hand alt fire, the two-hand pick, the
-	// double tap's restore) and never a step of next / prev. Each comes and goes by its own button or holster.
+	// double tap's restore). Next / prev does step to them (owner 2026-12-16 12:50: "Why are these weapons still refused
+	// on weapnext/prev"; wr_web.zs webCycle).
 	clearscope static bool notOnWheel(Class<Actor> c)
 	{
 		if (c == null) return false;
