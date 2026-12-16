@@ -226,7 +226,11 @@ class RSQGN_Handler : EventHandler
 		{
 			if (PFlag(a.target.player, "rsqgn_quick", true))
 			{
-				a.target.GiveInventory("GrenadeAmmo", 1);
+				// by name at run time: BD22's class is not there to compile against without Brutal Doom (2026-12-16 06:4x: the
+				// literal stopped the pack loading with WoS, GNRC and Babel)
+				Name gn = 'GrenadeAmmo';
+				class<Inventory> gc = gn;
+				if (gc) a.target.GiveInventory(gc, 1);
 				if (Debug(a.target.player)) Console.Printf("RSQGN quick t%d: BD22's own toss taken back (its GrenadeAmmo returned)", level.maptime);
 				a.Destroy();
 				return;
