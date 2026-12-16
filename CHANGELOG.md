@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-16: RSQ Optimization paints the blood it used to remove (owner 18:24)
+
+- **Paint Old Blood** (`rsqgo_paint`, on). A Brutal Doom floor spot that is about to be removed (the ring is full, or
+  the engine's corpse queue took it) is painted onto the floor first, in its own skin, size and colour, with the
+  canvas tiles RSQ Droplets uses. Flood probe, about 400 spots on a budget of 160: 95 spots were lost before, none
+  now (98 painted), for 6 tile actors. `Gore/zscript/rsqgo/paint.zs`; Painted Floors (`rsqgo_paint_tiles`, 12) in
+  Test and Debug. No paint on slopes, 3D floors or ceilings.
+- Tiles and sheets (Optimization, Droplets, Texture Lights) have a render radius, so one is drawn whenever any sector
+  it reaches is in view, not only the sector its middle is in.
+
 ## 2026-12-16: RSQ Texture Lights: lamps that glow in the dark, and light painted onto the room (owner 18:20)
 
 - **Lamps glow in the dark.** `tools/gen_lights.py` now writes a brightmap for each of the 112 lamp textures: the

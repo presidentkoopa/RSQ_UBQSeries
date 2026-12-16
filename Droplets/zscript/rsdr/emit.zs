@@ -273,6 +273,7 @@ class RSDR_Tile : Actor
 		+DONTSPLASH
 		+NOTONAUTOMAP
 		+THRUACTORS
+		RenderRadius 364;       // drawn whenever any sector its 512 units reach is in view, not only its own
 		Radius 1;
 		Height 1;
 	}

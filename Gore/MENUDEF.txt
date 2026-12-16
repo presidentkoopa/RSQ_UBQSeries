@@ -39,6 +39,8 @@ OptionMenu "RSQGO_Options"
 	Option "Spray And Mist", "rsqgo_fx", "RSQGO_Amount"
 	// tip: Floor blood left where drops land: All keeps every spot, Some fewer, None lets each fade after a few seconds.
 	Option "Blood That Stays", "rsqgo_residue", "RSQGO_Amount"
+	// tip: When the floor can hold no more blood spots, the oldest is painted onto the floor and stays; Off removes it.
+	Option "Paint Old Blood", "rsqgo_paint", "OnOff"
 	// tip: Blood drips from ceiling splats.
 	Option "Ceiling Drips", "rsqgo_drips", "OnOff"
 	// tip: Blood splashes on your view when you stand by a hit.
@@ -122,6 +124,8 @@ OptionMenu "RSQGO_Test"
 	Slider "Ceiling Quest", "rsqgo_ceil_quest", 0, 512, 16, 0
 	// tip: A new floor spot inside or near one of its color grows that spot instead of adding another.
 	Option "Merge Spots", "rsqgo_merge", "OnOff"
+	// tip: How many 512-unit stretches of floor can hold painted blood at once; the oldest is used again.
+	Slider "Painted Floors", "rsqgo_paint_tiles", 2, 16, 1, 0, "rsqgo_paint"
 	// tip: Bloody boots for every player who walks through a spot, not only the one it saw first.
 	Option "Smear Everyone", "rsqgo_smear_all", "OnOff"
 	// tip: Landed meat and limbs kept, PC All.

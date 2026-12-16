@@ -538,6 +538,7 @@ class RSTL_Sheet : Actor
 		+NOTONAUTOMAP
 		+BRIGHT
 		RenderStyle "Add";
+		RenderRadius 364;       // drawn whenever any sector its 512 units reach is in view, not only its own
 		Alpha 0;
 		Radius 1;
 		Height 1;

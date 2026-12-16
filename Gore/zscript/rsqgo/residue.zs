@@ -709,7 +709,7 @@ class RSQGO_ResidueRings : Thinker
 				int s = rfSlot[rfHead];
 				int ser = rfSer[rfHead];
 				rfHead++;
-				if (Live(s, ser)) { Kill(s, false); CompactRings(); return true; }
+				if (Live(s, ser)) { Paint(s); Kill(s, false); CompactRings(); return true; }
 			}
 		}
 		else
@@ -888,8 +888,20 @@ class RSQGO_ResidueRings : Thinker
 	{
 		int s = a.slot;
 		if (s < 0 || s >= sA.Size() || !sUsed[s] || sA[s] != a) return;
+		Paint(s);
 		sA[s] = null;
 		Kill(s, false);
+	}
+
+	// A floor spot that is about to go for good (the ring is full, the corpse queue took it) is painted onto the
+	// floor first (paint.zs). Not at Blood That Stays None, whose spots fade: Kill(s, true) never comes here.
+	void Paint(int s)
+	{
+		if (sLayer[s] != 0 || !sA[s]) return;
+		let m = RSQGO_Manager.Get();
+		if (!m) return;
+		if (!m.paint) m.paint = RSQGO_FloorPaint.Get();
+		if (m.paint) m.paint.Bake(data, sA[s], sCard[s], sFrame[s]);
 	}
 
 	void Reveal(int s)

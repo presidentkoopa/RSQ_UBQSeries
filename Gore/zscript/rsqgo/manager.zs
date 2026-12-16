@@ -163,6 +163,7 @@ class RSQGO_Manager : EventHandler
 	transient CVar cvOn;
 	transient RSQGO_Gibs gibs;      // phase 3 (chunks.zs): the chunk takeover table and the ring
 	transient RSQGO_ResidueRings res;     // phase 2: floor/ceiling residue rings (residue.zs)
+	transient RSQGO_FloorPaint paint;     // the floor blood the ring can no longer hold, painted (paint.zs)
 
 	// ---- the playsim queue (saved: a save made mid-fight still lands its spots)
 	enum EQueue { Q_ACTOR, Q_SCREEN }

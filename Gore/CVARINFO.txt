@@ -48,6 +48,10 @@ nosave int    rsqgo_meat_all        = 160;    // landed meat and limbs kept (Q3:
 nosave int    rsqgo_meat_some       = 64;
 nosave int    rsqgo_meat_quest      = 64;
 nosave bool   rsqgo_merge           = true;   // phase 2: nearby floor spots merge into one
+// Painted floor blood (paint.zs): a floor spot the ring can no longer hold (or the corpse queue takes) is painted onto
+// the floor, not removed. nosave like every setting that decides an actor: the tiles are actors.
+nosave bool   rsqgo_paint           = true;   // Paint Old Blood
+nosave int    rsqgo_paint_tiles     = 12;     // 512-unit stretches of floor that can hold paint at once (2..16); the oldest is reused
 nosave bool   rsqgo_smear_all       = false;  // phase 2: boot smears for every player, not the first one seen
 // Blood Level: the Brutal Doom blood intensity a hit plays (BD_CheckBloodIntensity): 0-1 Low (LowBlood), 2 Normal (no
 // state change), 3 Lots, 4 Extreme, 5 Comical (BD's LotsOfBlood, AbsurdBlood and AnimuGore extras). BD's own option is

@@ -20,7 +20,7 @@ hitscans become rounds you can dodge. In a 100-monster fight on the test rig the
 | Shoot a Brutal Doom or XMVE monster | Brutal Doom's hit blood plays: its sound, its spray, its mist and arterial jets, drawn from Brutal Doom's own frames by visual effects that are not actors. A drop that lands leaves Brutal Doom's floor spot where and when it would have; one that hits a wall paints Brutal Doom's decal | Brutal Doom 22; Gore Takeover: On (default) |
 | Stand by a hit | Brutal Doom's blood splashes on your view | Screen Blood: On (default) |
 | Kill one | Its death plays as Brutal Doom's or XMVE's does, its whole spray replayed in one call. Its meat and limbs fly and land as Brutal Doom's, still shootable and kickable, then rest; past the cap the oldest go | Gore: All (default); Some keeps every second piece, None none |
-| Let blood land on the floor or ceiling | Brutal Doom's spots, pools and ceiling spots stay, never ticking, still carried by lifts. A spot inside or near one of its colour grows it instead of adding another. Past the cap the oldest go | Blood That Stays: All (default); Merge Spots: On (default) |
+| Let blood land on the floor or ceiling | Brutal Doom's spots, pools and ceiling spots stay, never ticking, still carried by lifts. A spot inside or near one of its colour grows it instead of adding another. Past the cap the oldest floor spot is painted onto the floor where it lies, in Brutal Doom's own picture, size and colour, and stays as paint: no actor, one flat sheet for a whole stretch of floor | Blood That Stays: All (default); Merge Spots: On (default); Paint Old Blood: On (default) |
 | Stand under a ceiling spot | Blood drips from it as Brutal Doom's does, and a drip that lands leaves its spot | Ceiling Drips: On (default) |
 | Walk through blood | Bloody boots, as Brutal Doom gives them: to the player the spot saw first | Smear Everyone: Off (default); On gives them to every player who walks through |
 | Shoot an XMVE monster's head or legs | RSQ Score judges the hit with one head sensor and one leg sensor on the monster instead of XMVE's helper actors | RSQ Score; XMVE Hit Sensors: On (default) |
@@ -51,6 +51,7 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Gore | All | A death's meat and limbs: All every piece, Some every second one, None none. |
 | Spray And Mist | All | Blood sprays, mist and jets on your screen only: All is Brutal Doom's look, Some half, None a puff and one drop a hit. |
 | Blood That Stays | All | Floor blood left where drops land: All keeps every spot, Some fewer, None lets each fade after a few seconds. |
+| Paint Old Blood | On | When the floor can hold no more blood spots, the oldest is painted onto the floor and stays; Off removes it. |
 | Ceiling Drips | On | Blood drips from ceiling splats. |
 | Screen Blood | On | Blood splashes on your view when you stand by a hit. |
 | Bullet Impacts | On | Bullet hits on walls, floors and ceilings play Brutal Doom's sparks, smoke and bullet holes at a fraction of the cost; Off is Brutal Doom's own. |
@@ -69,7 +70,7 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
 | Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
 
-<details><summary>RSQ Optimization: Test And Debug (27 rows)</summary>
+<details><summary>RSQ Optimization: Test And Debug (28 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -94,6 +95,7 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Ceiling Some | 48 (0 to 512) | Ceiling spots kept, PC Some. |
 | Ceiling Quest | 48 (0 to 512) | Ceiling spots kept, Quest. |
 | Merge Spots | On | A new floor spot inside or near one of its color grows that spot instead of adding another. |
+| Painted Floors | 12 (2 to 16) | How many 512-unit stretches of floor can hold painted blood at once; the oldest is used again. |
 | Smear Everyone | Off | Bloody boots for every player who walks through a spot, not only the one it saw first. |
 | Meat All | 160 (0 to 512) | Landed meat and limbs kept, PC All. |
 | Meat Some | 64 (0 to 512) | Landed meat and limbs kept, PC Some. |
@@ -233,6 +235,11 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
   md3 water spots.
 - Brutal Doom's own Blood Level option never reaches the blood on this setup, so RSQ Optimization has its own (Test and Debug,
   default Normal: Brutal Doom's level 2).
+- Painted floor blood: the newest spots (512 on PC, 160 on Quest) are Brutal Doom's own models; an older one is the
+  same picture drawn in blocks of one to three map units, turned to the nearest of eight ways. The paint lies on up
+  to 12 stretches of floor, 512 units a side (Painted Floors); past that the oldest stretch is used again. The last
+  2,048 painted spots come back after a load. No paint on a slope or a 3D floor, at Blood That Stays: None, or for
+  ceiling spots. Rebuilt from Brutal Doom's skins by `tools/paint_gen.py`.
 - Spray And Mist, Screen Blood, Ceiling Drips and the particle shares are your screen only; everything else is the same
   for every player.
 - Quest tuning and the frame-time guard (phase 6) are not finished: Platform: Quest picks smaller budgets and the guard
