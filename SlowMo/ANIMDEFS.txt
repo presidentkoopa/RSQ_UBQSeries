@@ -1,0 +1,4 @@
+// SlowMo slow-motion trails (tools/trails/gen_trail_art.py): played per particle (SPF_LOCAL_ANIM), 2 tics a drawing
+texture RSMEM1 pic RSMEM1 tics 2 pic RSMEM2 tics 2 pic RSMEM3 tics 2 pic RSMEM4 tics 2 pic RSMEM5 tics 2
+texture RSMPS1 pic RSMPS1 tics 2 pic RSMPS2 tics 2 pic RSMPS3 tics 2 pic RSMPS4 tics 2
+texture RSMSM1 pic RSMSM1 tics 2 pic RSMSM2 tics 2 pic RSMSM3 tics 4 pic RSMSM4 tics 4 pic RSMSM5 tics 4 pic RSMSM6 tics 4

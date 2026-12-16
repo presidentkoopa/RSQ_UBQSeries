@@ -1983,18 +1983,18 @@ class RSQSM_Clock : EventHandler
 
 	// The bent air behind a slowed missile: a short, fading wake.
 	// A SLOWED PROJECTILE'S WAKE (owner 2026-12-16: "their bullets have square trails, imp fireballs have square trails";
-	// "performance is always a concern"). Never a blank particle: QuestZDoom draws a particle with no texture as a flat
-	// square. Each kind of projectile gets RS_Ballistics art that fits it (textures/rsqsm): fire sheds flame licks and the odd
-	// falling ember (RSMFK), plasma crackles (RSMEC arcs), rockets and grenades leave rolling smoke (RSMSK), anything else a
-	// faint vapour puff (RSMVP). Bullets get no particles: SlowMo's own round stretches its tracer tail (round.zs TailFrame)
-	// and another mod's bullet (Brutal Doom's tracers) gets a tail rider carrying the same stretched tail (RSQSM_TailRider).
-	// The budget is what it was: one particle every other tic per slowed missile. The kind is read from the class name once
-	// per class and cached (wkCls / wkKind), and the textures are looked up by constant names, no strings built.
-	enum EWake { WK_NONE, WK_FIRE, WK_PLASMA, WK_SMOKE, WK_VAPOUR, WK_BULLET }
-	static const String WK_FK[] = { "RSMFK1", "RSMFK2", "RSMFK3", "RSMFK4", "RSMFK5", "RSMFK6", "RSMFK7", "RSMFK8" };
-	static const String WK_EC[] = { "RSMEC1", "RSMEC2", "RSMEC3", "RSMEC4", "RSMEC5", "RSMEC6" };
-	static const String WK_SK[] = { "RSMSK1", "RSMSK2", "RSMSK3", "RSMSK4", "RSMSK5", "RSMSK6", "RSMSK7", "RSMSK8" };
-	static const String WK_VP[] = { "RSMVP1", "RSMVP2", "RSMVP3", "RSMVP4", "RSMVP5", "RSMVP6", "RSMVP7", "RSMVP8" };
+	// "performance is always a concern"; "you don't redesign or recolor or even reverse the image": "both", "pixel tail").
+	// Never a blank particle (QuestZDoom draws a particle with no texture as a flat square), and never borrowed soft art:
+	// the trail follows lab/fx_lab/STYLE.md, hard pixels on Doom's own palette ramps (tools/trails/gen_trail_art.py).
+	// Two pieces take turns, so the budget is what it always was, one particle every other tic per slowed missile:
+	//   the AFTERIMAGE: the projectile's own current sprite left behind, shrinking, tinted a step cooler (any mod's
+	//     projectile, no art needed);
+	//   the SPECK: Doom-palette pixel art playing out per particle (ANIMDEFS, SPF_LOCAL_ANIM): fire drops embers that cool
+	//     to one dark red pixel (RSMEM), plasma throws stars that break into blue dots (RSMPS).
+	// Rockets, grenades and revenant missiles leave Doom's puff, growing and eroding into dots (RSMSM), drawn solid and lit
+	// by the room (STYLE rule 9). Bullets get no particles: their tracer tail stretches (round.zs TailFrame, RSQSM_TailRider).
+	// The kind is read from the class name once per class and cached.
+	enum EWake { WK_NONE, WK_FIRE, WK_PLASMA, WK_SMOKE, WK_OTHER, WK_BULLET }
 	private transient Array<Name> wkCls;
 	private transient Array<int> wkKind;
 
@@ -2003,7 +2003,7 @@ class RSQSM_Clock : EventHandler
 		Name n = a.GetClassName();
 		int i = wkCls.Find(n);
 		if (i < wkCls.Size()) return wkKind[i];
-		int k = WK_VAPOUR;
+		int k = WK_OTHER;
 		String c = n;
 		c = c.MakeLower();
 		// SlowMo's own round stretches its own tail; brass, gibs, blood, debris and other effects flying as missiles
@@ -2039,55 +2039,62 @@ class RSQSM_Clock : EventHandler
 			RSQSM_TailRider.Attach(a, full);
 			return;
 		}
-		FSpawnParticleParams p;
-		p.pos = a.pos + (0, 0, a.height * 0.5);
-		p.color1 = 0xFFFFFF;
-		p.fadestep = -1;
+		Vector3 at = a.pos + (0, 0, a.height * 0.5);
+		if (k == WK_SMOKE) { Speck(at, "RSMSM1", 20, 16, false, (0, 0, 0.15)); return; }
+		bool ghost = ((level.maptime >> 1) & 1) == 0;
 		if (k == WK_FIRE)
 		{
-			if (random[RSQSMwk](0, 2) == 0)
-			{
-				// an ember: a tiny flame flicked off the side, falling
-				p.texture = TexMan.CheckForTexture(WK_FK[random[RSQSMwk](0, 7)], TexMan.Type_Any);
-				p.style = STYLE_Add; p.flags = SPF_FULLBRIGHT;
-				p.size = 3; p.sizestep = -0.1; p.lifetime = 20; p.startalpha = 1.0;
-				p.vel = (frandom[RSQSMwk](-0.4, 0.4), frandom[RSQSMwk](-0.4, 0.4), frandom[RSQSMwk](0, 0.4));
-				p.accel = (0, 0, -0.03);
-			}
-			else
-			{
-				// a flame lick, upright, licking up as it dies
-				p.texture = TexMan.CheckForTexture(WK_FK[random[RSQSMwk](0, 7)], TexMan.Type_Any);
-				p.style = STYLE_Add; p.flags = SPF_FULLBRIGHT;
-				p.size = frandom[RSQSMwk](8, 11); p.sizestep = -0.55; p.lifetime = 14; p.startalpha = 0.85;
-				p.vel = (0, 0, 0.3);
-			}
+			if (ghost) Afterimage(a, at, 0xFF7838);
+			else Speck(at, "RSMEM1", 10, 8, true, (frandom[RSQSMwk](-0.4, 0.4), frandom[RSQSMwk](-0.4, 0.4), frandom[RSQSMwk](-0.2, 0.3)));
 		}
 		else if (k == WK_PLASMA)
 		{
-			p.texture = TexMan.CheckForTexture(WK_EC[random[RSQSMwk](0, 5)], TexMan.Type_Any);
-			p.style = STYLE_Add; p.flags = SPF_FULLBRIGHT | SPF_ROLL;
-			p.size = frandom[RSQSMwk](8, 12); p.sizestep = -0.6; p.lifetime = 10; p.startalpha = 0.9;
-			p.startroll = frandom[RSQSMwk](0, 360);
+			if (ghost) Afterimage(a, at, 0x5878FF);
+			else Speck(at, "RSMPS1", 8, 8, true, (frandom[RSQSMwk](-0.3, 0.3), frandom[RSQSMwk](-0.3, 0.3), frandom[RSQSMwk](-0.3, 0.3)));
 		}
-		else if (k == WK_SMOKE)
-		{
-			// real smoke: lit by the room, swelling and rising slowly
-			p.texture = TexMan.CheckForTexture(WK_SK[random[RSQSMwk](0, 7)], TexMan.Type_Any);
-			p.style = STYLE_Translucent; p.flags = SPF_ROLL;
-			p.size = 8; p.sizestep = 0.45; p.lifetime = 45; p.startalpha = 0.6;
-			p.vel = (0, 0, 0.12);
-			p.startroll = frandom[RSQSMwk](0, 360); p.rollvel = frandom[RSQSMwk](-2, 2);
-		}
-		else
-		{
-			p.texture = TexMan.CheckForTexture(WK_VP[random[RSQSMwk](0, 7)], TexMan.Type_Any);
-			p.color1 = 0xDDE6FF;
-			p.style = STYLE_Add; p.flags = SPF_FULLBRIGHT | SPF_ROLL;
-			p.size = 7; p.sizestep = 0.4; p.lifetime = 18; p.startalpha = 0.4;
-			p.startroll = frandom[RSQSMwk](0, 360); p.rollvel = frandom[RSQSMwk](-3, 3);
-		}
-		if (!p.texture.IsValid()) return;
+		else if (ghost) Afterimage(a, at, 0x909090);
+	}
+
+	// The projectile's own sprite left behind: its current frame at its own size, shrinking to a third, a step cooler.
+	// Solid until it goes (STYLE rule 6: no alpha fade on pixel art); the shrink is the decay.
+	private void Afterimage(Actor a, Vector3 at, Color tint)
+	{
+		TextureID t; bool flip; Vector2 sc;
+		[t, flip, sc] = a.CurState.GetSpriteTexture(0, 0, a.scale);
+		if (!t.IsValid()) return;
+		Vector2 ts = TexMan.GetScaledSize(t);
+		double w = max(ts.x * abs(sc.x), ts.y * abs(sc.y));
+		if (w < 2) return;
+		FSpawnParticleParams p;
+		p.texture = t;
+		p.color1 = tint;
+		p.style = STYLE_Add;
+		p.flags = SPF_FULLBRIGHT;
+		p.pos = at;
+		p.lifetime = 10;
+		p.size = w * 0.8 / 0.652;            // a textured particle is drawn size * 0.652 map units wide
+		p.sizestep = -p.size * 0.065;
+		p.startalpha = 0.55;
+		p.fadestep = 0;
+		level.SpawnParticle(p);
+	}
+
+	// Doom-palette pixel art playing out per particle (ANIMDEFS.txt): px art pixels across, one map unit each.
+	static void Speck(Vector3 at, String tex, int life, int px, bool light, Vector3 vel)
+	{
+		TextureID t = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		if (!t.IsValid()) return;
+		FSpawnParticleParams p;
+		p.texture = t;
+		p.color1 = 0xFFFFFF;
+		p.style = light ? STYLE_Add : STYLE_Translucent;
+		p.flags = SPF_LOCAL_ANIM | (light ? SPF_FULLBRIGHT : 0);
+		p.pos = at;
+		p.vel = vel;
+		p.lifetime = life;
+		p.size = px / 0.652;
+		p.startalpha = 1.0;
+		p.fadestep = 0;
 		level.SpawnParticle(p);
 	}
 

@@ -83,42 +83,14 @@ class RSQSM_Shots : EventHandler
 		Vector3 d = level.Vec3Diff(a, b);
 		double len = d.Length();
 		if (len < 32) return;
-		int n = clamp(int(len / 16), 2, 64);
-		// Drawn with RS_Ballistics' soot puffs (textures/rsqsm RSMVP1-8), never blank particles: a particle
-		// with no texture draws as a flat square. Two layers: a warm glow running down the line that dies
-		// fast, and grey vapour that hangs, swells and drifts up. Each puff picks a random shape and turn.
-		if (!TexMan.CheckForTexture("RSMVP1", TexMan.Type_Any).IsValid()) return;
-		FSpawnParticleParams hot;
-		hot.color1 = 0xFFE0A0;
-		hot.style = STYLE_Add;
-		hot.flags = SPF_FULLBRIGHT | SPF_ROLL;
-		hot.lifetime = 14;
-		hot.size = 7;
-		hot.sizestep = -0.3;
-		hot.startalpha = 0.6;
-		hot.fadestep = -1;
-		FSpawnParticleParams vap;
-		vap.color1 = 0xD8D4CC;
-		vap.style = STYLE_Translucent;
-		vap.flags = SPF_ROLL;
-		vap.lifetime = 40;
-		vap.size = 6;
-		vap.sizestep = 0.35;
-		vap.startalpha = 0.45;
-		vap.fadestep = -1;
-		vap.vel = (0, 0, 0.08);
+		// A line of Doom-palette embers along the shot (tools/trails/gen_trail_art.py RSMEM, STYLE.md hard pixels): each one
+		// a coal that cools to one dark red pixel, so the whole line dies down the fire ramp together. One every
+		// 12 units, 64 at most. Never a blank particle: QuestZDoom draws a particle with no texture as a flat square.
+		int n = clamp(int(len / 12), 2, 64);
 		for (int i = 1; i < n; i++)
 		{
 			Vector3 at = a + d * (i / double(n));
-			hot.pos = at;
-			hot.texture = TexMan.CheckForTexture(String.Format("RSMVP%d", random[RSQSMtr](1, 8)), TexMan.Type_Any);
-			hot.startroll = random[RSQSMtr](0, 3) * 90;
-			level.SpawnParticle(hot);
-			vap.pos = at;
-			vap.texture = TexMan.CheckForTexture(String.Format("RSMVP%d", random[RSQSMtr](1, 8)), TexMan.Type_Any);
-			vap.startroll = frandom[RSQSMtr](0, 360);
-			vap.rollvel = frandom[RSQSMtr](-2, 2);
-			level.SpawnParticle(vap);
+			RSQSM_Clock.Speck(at, "RSMEM1", 10, 8, true, (0, 0, 0));
 		}
 	}
 }
