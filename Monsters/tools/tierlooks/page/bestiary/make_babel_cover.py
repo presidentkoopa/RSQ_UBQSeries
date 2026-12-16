@@ -99,6 +99,11 @@ def main():
     f = ImageFont.truetype(POP % 'Bold', 19)
     s = 'RSQ MONSTERS  ·  RSQ BABELTIERS  ·  RSQ MINIBOSS'
     d.text(((W - d.textlength(s, font=f)) / 2, FOOT_Y), s, font=f, fill=(232, 185, 49))
+    # owner 09:12: the line under it is the series and QuestZDoom only (no BD22 VR Reloaded)
+    d.rectangle((0, FOOT_Y + 27, W - 1, FOOT_Y + 60), fill=BG)
+    f2 = ImageFont.truetype(POP % 'Regular', 17)
+    s2 = 'RSQ UBQ Series  ·  QuestZDoom 17.3'
+    d.text(((W - d.textlength(s2, font=f2)) / 2, FOOT_Y + 31), s2, font=f2, fill=(146, 143, 140))
     im.save(OUT)
     print(OUT)
 
