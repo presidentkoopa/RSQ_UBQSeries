@@ -5,8 +5,11 @@
 RSTIP_RSQ_MeleeOptions__ACCENT = "D070E0";
 RSTIP_RSQ_MeleeOptions__ICON = "graphics/rstip/RSQ_MeleeOptions.png";
 RSTIP_RSQ_MeleeOptions_XPperLevel = "XP a gun needs to level up. Each level after costs more. 0: Gun Bonsai's own.";
-RSTIP_RSQ_MeleeOptions_XPperLevel_D = "2000";
-RSTIP_RSQ_MeleeOptions_XPperLevel_V = "2000";
+RSTIP_RSQ_MeleeOptions_XPperLevel_D = "4000";
+RSTIP_RSQ_MeleeOptions_XPperLevel_V = "4000";
+RSTIP_RSQ_MeleeOptions_GunLevelsperPlayerLevel = "Gun levels you earn before a player level comes. 0: Gun Bonsai's own.";
+RSTIP_RSQ_MeleeOptions_GunLevelsperPlayerLevel_D = "3";
+RSTIP_RSQ_MeleeOptions_GunLevelsperPlayerLevel_V = "3";
 RSTIP_RSQ_MeleeOptions_AmmoandHealthRow = "Ammo for each hand, Doom's face, health and armor along the bottom.";
 RSTIP_RSQ_MeleeOptions_AmmoandHealthRow_D = "On";
 RSTIP_RSQ_MeleeOptions_AmmoandHealthRow_V = "1";
