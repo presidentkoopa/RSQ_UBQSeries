@@ -471,6 +471,23 @@ class RSQMB_Handler : EventHandler
 	void BossDied(RSQMB_Boss b, Actor killer)
 	{
 		if (b.done) return;
+		// A BOSS THAT DIES IS A WIN, WHOEVER STRUCK LAST (owner 2026-12-15 19:57: "minibosses and big bosses leave a kiosk
+		// if they die"; his Tutorial fight's Boss died and left its legendary and no kiosk). The win, its 1UP crate and its
+		// kiosk were given only when the killing blow was traced to a player: a Boss finished by anything else (a thrall's
+		// death blast, a barrel, another monster, damage with no source) died with no killer, and the win's rewards were
+		// skipped while BD22 VR Reloaded, which saw a miniboss die, dropped its legendary. Now a Boss that dies with no
+		// player on the blow is the win of the nearest living player.
+		if (!killer || !killer.player)
+		{
+			double best = 1e30;
+			for (int k = 0; k < MAXPLAYERS; k++)
+			{
+				if (!playeringame[k] || !players[k].mo || players[k].mo.health <= 0) continue;
+				double d = b.mb ? b.mb.Distance3D(players[k].mo) : 0;
+				if (d < best) { best = d; killer = players[k].mo; }
+			}
+			if (debug) Console.Printf("RSQMB boss %d died with no player on the killing blow: the win goes to %s", b.idx, killer ? "the nearest player" : "nobody (no living player)");
+		}
 		b.Finish();
 		FxBossDied(b);
 		FightDeath(b);     // fight.zs: the map-wide wave in its colour, then the re-roll
