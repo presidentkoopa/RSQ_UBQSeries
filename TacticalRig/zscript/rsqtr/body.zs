@@ -63,6 +63,8 @@ class RSQTR_Body play
 		return v > 0 ? v : 1.2;
 	}
 	const SWING = 3.0;         // most degrees per tic the body turns while it catches up (an ease, not a snap)
+	const FOLLOW_EASE = 0.2;   // of the head's lead taken each tic while the torso follows the head (rsqtr_body_follow)
+	const FOLLOW_MAX = 10.0;   // most degrees a tic it turns doing so
 	const STEEP = 78.0;        // degrees of head pitch past which the head's yaw is not trusted (straight up or down)
 	const NECK_BACK = 0.10;    // metres: the neck pivot behind the eyes, in the head's frame (a first estimate)
 	const NECK_DOWN = 0.10;    // metres: and under them
@@ -75,6 +77,17 @@ class RSQTR_Body play
 	const SETTLE = 10;         // tics: the first ticcmds of a new map, a respawn or a load carry the head's turn made meanwhile
 	RSQTR_TurnKeeper turns;   // snap / smooth turns and the head and hands turning together (below)
 	int    doneAt;             // the tic Update last ran (+1): once a tic, whoever asks first (RSQTR_BodyService)
+	// THE TURN STICK HELD (rig.zs InputProcess, the Axis3 keys; owner 2026-12-16 13:51): while the smooth-turn stick is pushed
+	// the body turns with the view, every degree, instead of the TurnKeeper's guess; STICK_TAIL tics more after it is let
+	// go (the last frames' turn reaches the pawn's angle a tic late). Snap turning (vr_snapTurn over 10) is untouched.
+	int    stickDir;           // 1 right, -1 left, 0 not held
+	int    stickUntil;         // the tic the follow ends after a release
+	const STICK_TAIL = 3;
+	void StickTurn(int dir)
+	{
+		if (dir == 0 && stickDir != 0) stickUntil = level.maptime + STICK_TAIL;
+		stickDir = dir;
+	}
 
 	// THE HEAD'S PITCH, KEPT HONEST (2026-12-14, owner's note 33: "the torso doesn't go transparent when he looks down").
 	// WHAT ZSCRIPT CAN READ (QuestZDoom source, read 12-14): the headset's own pitch goes to the RENDERER only, as
@@ -162,7 +175,16 @@ class RSQTR_Body play
 		// The tracking space turned (snap, smooth, or a teleport's new facing): the body turns with it, exactly
 		// (RSQTR_TurnKeeper, 11-03). Never paused: a snap while looking down at a holster still carries the holsters round.
 		let sn = RSQTR_CvKeep.Find("vr_snapTurn");
-		double kept = turns.Step(a, h0, h1, pmo.AttackPitch, pmo.OffhandPitch, level.maptime, sn ? sn.GetFloat() : 45.0);
+		double snapv = sn ? sn.GetFloat() : 45.0;
+		double kept;
+		if (snapv > 0 && snapv <= 10 && (stickDir != 0 || level.maptime <= stickUntil))
+		{
+			// the turn stick is held (or just let go): the view's turn this tic is the stick's (and whatever the head
+			// adds meanwhile); the keeper starts over from here, so it never counts this turn a second time
+			kept = Actor.DeltaAngle(turns.lastA, a);
+			turns.Prime(a, h0, h1);
+		}
+		else kept = turns.Step(a, h0, h1, pmo.AttackPitch, pmo.OffhandPitch, level.maptime, snapv);
 		yaw += kept;
 		let p = pmo.player;
 		double down = RSQTR_Rig.Num("rsqtr_body_down", p, 25.0);
@@ -175,7 +197,20 @@ class RSQTR_Body play
 		yaw += withT;
 		kept += withT;
 		// A real turn in the room, the hands anywhere but a holster or a reach (rsqtr_body_room, on; 11-03 19:31, 11-05 00:57): RoomFollow.
-		yaw += RoomFollow(pmo, a, still, kept);
+		// THE TORSO FOLLOWS THE HEAD (rsqtr_body_follow, on; owner 2026-12-16 13:57: "TURN THE FUCKING HEADSET", the rig must
+		// follow the head when he turns): every tic the torso eases toward where the head faces, FOLLOW_EASE of the gap, at
+		// most FOLLOW_MAX degrees a tic, so a turn of the headset carries the rig round with it. It holds still only while
+		// you look down past "ignore looking down" (rsqtr_body_down: at your holsters), while a hand is in a holster, and
+		// while a snap is on its way. With it off, the old catch-up (Torso Follows Room) runs.
+		if (RSQTR_Rig.Flag("rsqtr_body_follow", p, true))
+		{
+			let rig = RSQTR_Rig.Get();
+			bool holster = rig && (rig.HandBusy(0) || rig.HandBusy(1));
+			if (!still && !holster && turns.jPend == 0)
+				yaw += clamp(Actor.DeltaAngle(yaw, a) * FOLLOW_EASE, -FOLLOW_MAX, FOLLOW_MAX);
+			roomFor = 0; roomOn = false;
+		}
+		else yaw += RoomFollow(pmo, a, still, kept);
 
 		// A head held far round for long enough (rsqtr_body_catch, OFF since 11-03 18:56): the body has turned in the room.
 		if (!RSQTR_Rig.Flag("rsqtr_body_catch", p, false)) { offFor = 0; swinging = false; return; }

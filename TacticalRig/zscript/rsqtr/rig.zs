@@ -866,8 +866,18 @@ class RSQTR_Rig : EventHandler
 			keyState[h] = down;
 			EventHandler.SendNetworkEvent("rsqtr_grip", h, down ? 1 : 0);
 		}
+		// THE TURN STICK (owner 2026-12-16 13:51: "WHY DOES THE RIG NOT FOLLOW MY HEAD WHEN I SMOOTH TURN"). QuestZDoom adds the
+		// stick's smooth turn to the headset's yaw before any script sees it, so the body could only guess a turn from head
+		// and controllers turning together, and missed. But the turn stick also sends Axis3Plus / Axis3Minus as keys
+		// (VrInputDefault.cpp, survey 21_INPUT 9.2): while one is held, the body turns with the view (body.zs Update).
+		if (e.KeyScan == InputEvent.Key_JoyAxis1Plus + 4 || e.KeyScan == InputEvent.Key_JoyAxis1Plus + 5)
+		{
+			int dir = !down ? 0 : (e.KeyScan == InputEvent.Key_JoyAxis1Plus + 4 ? 1 : -1);
+			if (dir != stickSent) { stickSent = dir; EventHandler.SendNetworkEvent("rsqtr_turnstick", dir); }
+		}
 		return false;   // never eaten: the grip keeps everything else it does
 	}
+	ui int stickSent;
 
 	private ui void Refresh(String cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
@@ -887,6 +897,12 @@ class RSQTR_Rig : EventHandler
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		let pmo = players[n].mo;
+		// the turn stick held (InputProcess): the body turns with the view while it is (body.zs Update)
+		if (e.Name == "rsqtr_turnstick")
+		{
+			if (n == consoleplayer) { if (!body) body = new("RSQTR_Body"); body.StickTurn(e.Args[0]); }
+			return;
+		}
 		// HOW TO PLAY'S SHOW ME / SHOW ON MY BODY (ghost.zs Ask): the menu asked by name (hooks.zs "ghost.demo" / "mirror.show")
 		// and sent the event it was told; the ghost and the lit rings are the console player's own machine's
 		if (e.Name.IndexOf("rsqtr_ghostdemo:") == 0 || e.Name.IndexOf("rsqtr_mirrorshow:") == 0 || e.Name == "rsqtr_mirrorhide")

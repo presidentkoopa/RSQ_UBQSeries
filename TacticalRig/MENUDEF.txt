@@ -175,7 +175,9 @@ OptionMenu "RSQTR_Test"
 	Option "Torso Fades", "rsqtr_vest_fade", "OnOff"
 	// tip: How see-through the torso gets looking down (solid above 10 degrees, this by 35; 1 never fades).
 	Slider "Torso Fades To", "rsqtr_vest_fade_min", 0.0, 1.0, 0.05, 2, "rsqtr_vest_fade"
-	// tip: The torso follows a real turn you make in the room.
+	// tip: The torso turns with your head; it holds still while you look down or a hand is in a holster.
+	Option "Torso Follows Head", "rsqtr_body_follow", "OnOff"
+	// tip: With Torso Follows Head off: the torso follows a real turn you make in the room.
 	Option "Torso Follows Room", "rsqtr_body_room", "OnOff"
 	// tip: It follows sooner when both controllers turned with your head.
 	Option "Follow Sooner With Hands", "rsqtr_body_room_fast", "OnOff", "rsqtr_body_room"
