@@ -1380,15 +1380,25 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 				String cn = d.mItems[i].GetClassName();
 				if (cn.IndexOf("RSQCTTutorial") >= 0) { tu = i; break; }
 			}
-			// GO TO TRAINING ROOM FIRST (2026-12-14b, the owner's note 15: "a row like 'Go to Training Room'", made
-			// prominent): the Tutorial row, then this one, then Controls
-			int want = tu >= 0 ? 1 : 0;
+			// GO TO TUTORIAL AT THE FOOT (owner 2026-12-16 07:40: "why is go to tutorial the top option? you think i want to be
+			// mid game and open my options menu and be teleported to a tutorial"): How To Play, then Controls, at the top; the
+			// Tutorial row (one press changes the map) at the bottom, right above Reset All RSQ Mods to Default when that row is
+			// there (it stays last), else last. Was first since 2026-12-14b (note 15: "made prominent").
+			int want = 0;
+			int rs = -1;
+			for (int i = 0; i < d.mItems.Size(); i++)
+			{
+				if (!d.mItems[i]) continue;
+				String cn = d.mItems[i].GetClassName();
+				if (cn.IndexOf("ResetSeries") >= 0) { rs = i; break; }
+			}
+			int tuWant = rs >= 0 ? rs - 1 : d.mItems.Size() - 1;
 			// THE ROW YOU WERE ON (owner 2026-12-15 18:38: "every time i go into the options menu it puts me at the top of our
 			// options menu when zdoom remembers everything else ... muscle memory is sending me to the tutorial over and over").
 			// Each time the menu opens, rsmenu's Arrange sorts these three rows to the bottom and the code below moves them
 			// back to the top, and both set the cursor to the first row. So the row under the cursor is kept here, every
 			// tic the menu stands in order, and put back after the move.
-			if (at == want && sc == want + 1 && (tu < 0 || tu == 0))
+			if (at == want && sc == want + 1 && (tu < 0 || tu == tuWant))
 			{
 				if (d.mSelectedItem >= 0 && d.mSelectedItem < d.mItems.Size()) { lastRow = d.mItems[d.mSelectedItem]; lastScroll = d.mScrollPos; }
 				return;
@@ -1401,12 +1411,24 @@ class OptionMenuItemRSQCTHowToLink : OptionMenuItemSubmenu
 				if (d.mItems[i] == self || d.mItems[i] == std || (tut && d.mItems[i] == tut)) d.mItems.Delete(i);
 			int last = d.mItems.Size() - 1;
 			if (last >= 0 && IsBlank(d.mItems[last])) d.mItems.Delete(last);
-			int nx = 0;
-			if (tut) { d.mItems.Insert(0, tut); nx = 1; }
-			d.mItems.Insert(nx, self);
-			d.mItems.Insert(nx + 1, std);
-			nx += 2;
+			d.mItems.Insert(0, self);
+			d.mItems.Insert(1, std);
+			int nx = 2;
 			if (d.mItems.Size() > nx && !IsBlank(d.mItems[nx])) d.mItems.Insert(nx, new("OptionMenuItemStaticText").Init(" "));
+			if (tut)
+			{
+				// above the series' Reset All (last), set apart by a blank like it; else at the end
+				int r = -1;
+				for (int i = 0; i < d.mItems.Size(); i++)
+				{
+					if (!d.mItems[i]) continue;
+					String cn = d.mItems[i].GetClassName();
+					if (cn.IndexOf("ResetSeries") >= 0) { r = i; break; }
+				}
+				if (r < 0) r = d.mItems.Size();
+				if (r > 0 && !IsBlank(d.mItems[r - 1])) { d.mItems.Insert(r, new("OptionMenuItemStaticText").Init(" ")); r++; }
+				d.mItems.Insert(r, tut);
+			}
 			d.mSelectedItem = 0;
 			d.mScrollPos = 0;
 			for (int i = 0; lastRow && i < d.mItems.Size(); i++)
