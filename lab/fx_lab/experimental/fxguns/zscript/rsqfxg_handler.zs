@@ -105,6 +105,9 @@ class RSQFXG_Handler : EventHandler
 	transient Array<int> hideKeys, hideMasks, hideAt, hideN;                       // per table row: the frames that hide surfaces (Hide[])
 	Array<int> hidden;                                                             // per hand: the surfaces hidden when its look was put on
 	transient Array<Name> tCls;
+	transient Array<Name> aliasCls;           // the other weapon sets' gun classes (rsqfxg_alias.zs) ...
+	transient Array<int> aliasRow;            // ... and the table row each wears
+	transient bool aliasBuilt;
 	transient Array<bool> isCard;   // by sprite index: Gun Cards' small card (RSQFXG_Table.Cards)
 	transient int cardShare;        // the loaded card in the guns' model slot 0: -1 not read yet, 0 no, 1 yes
 
@@ -374,8 +377,29 @@ class RSQFXG_Handler : EventHandler
 	int TableRow(Weapon wpn)
 	{
 		if (!wpn) return -1;
-		int i = tCls.Find(wpn.GetClassName());
-		return i < tCls.Size() ? i : -1;
+		Name cn = wpn.GetClassName();
+		int i = tCls.Find(cn);
+		if (i < tCls.Size()) return i;
+		// The other weapon sets (owner 2026-12-16 04:36: "their meshes and skins are 1:1 the BD22 set, just re-coded to
+		// behave like the Wos and GNRC"; 04:39: "fx lab can cover all weapons in both hands for all sets"): their gun
+		// classes wear the row of the BD22 class they are drawn from (rsqfxg_alias.zs, tools/gen_alias.py).
+		if (!aliasBuilt)
+		{
+			aliasBuilt = true;
+			for (int k = 0; k < RSQFXG_Alias.Map.Size(); k++)
+			{
+				string m = RSQFXG_Alias.Map[k];
+				int eq = m.IndexOf("=");
+				if (eq <= 0) continue;
+				Name to = m.Mid(eq + 1);
+				int r = tCls.Find(to);
+				if (r >= tCls.Size()) continue;
+				Name from = m.Left(eq);
+				aliasCls.Push(from); aliasRow.Push(r);
+			}
+		}
+		i = aliasCls.Find(cn);
+		return i < aliasCls.Size() ? aliasRow[i] : -1;
 	}
 
 	void BuildRow(int r)
