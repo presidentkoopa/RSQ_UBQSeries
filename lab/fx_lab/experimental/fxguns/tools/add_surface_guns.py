@@ -12,6 +12,8 @@ something else (scope glass) go in Keep[], which the handler never paints.
 It only ADDS: new files gNN / aNN / bNN / cNN / lNN / sNN from the next free number, new blocks at the end of GLDEFS.txt
 and TEXTURES.rsqfxg, new rows at the end of every array of zscript/rsqfxg_table.zs (and Keep[], 0 for the old rows).
 Run once:  python3 -I tools/add_surface_guns.py BD22_VR-Reloaded.pk3     (it refuses if RailGun already has a row)
+Another set's own per-surface gun (owner 2026-12-16 05:15, WoS Reloaded's 1911):
+           python3 -I tools/add_surface_guns.py WoS_Reloaded.pk3 RSQWS_1911 RSQ_Off_RSQWS_1911
 """
 import io, os, re, sys, zipfile, collections
 from PIL import Image
@@ -37,7 +39,8 @@ def main():
     tp = os.path.join(GUNS, 'zscript', 'rsqfxg_table.zs')
     t = open(tp).read().splitlines()
     cls = [s.strip().strip('"') for s in t[arr(t, 'Cls')].split('{', 1)[1].rsplit('}', 1)[0].split(',')]
-    if any(c.lower() == 'railgun' for c in cls): sys.exit('RailGun already has a row: nothing to add')
+    want = set(c.lower() for c in sys.argv[2:])     # named classes (another weapon set's own gun: WoS Reloaded's 1911)
+    if not want and any(c.lower() == 'railgun' for c in cls): sys.exit('RailGun already has a row: nothing to add')
     # per class: per gun-mesh block, its surfaces' skins, frames, clear surfaces
     per = {}
     for n in z.namelist():
@@ -59,7 +62,7 @@ def main():
     have = set(c.lower() for c in cls)
     rows = []
     for key, d in sorted(per.items()):
-        if key in have or key not in fam: continue
+        if key in have or (key not in want if want else key not in fam): continue
         gunb = [b for b in d['blocks'] if b['ss'] and not b['whole'] and not any(x in b['mdl'] for x in SHARED)]
         if not gunb: continue
         # the gun mesh: the one most of its per-surface blocks draw; its skin: the one most surfaces wear
@@ -145,6 +148,11 @@ def main():
         e = next(k for k in range(i + 1, len(t)) if t[k].strip() == '};')
         t[e - 1] = t[e - 1] + ','
         t[e:e] = ['\t\t"%s",' % ' '.join(r[key]) for r in rows[:-1]] + ['\t\t"%s"' % ' '.join(rows[-1][key])]
+    if any('static const int Keep[]' in l for l in t):
+        app('Keep', [r['keep'] for r in rows], 0)
+        open(tp, 'w').write('\n'.join(t) + '\n')
+        for r in rows: print('%-26s g%s  %s  keep %d clear %d surfs %d  %d frames' % (r['cls'], r['k'], r['skin'], r['keep'], r['clear'], r['surfs'], len(r['frames'])))
+        return
     i = arr(t, 'Hide')
     t.insert(i + 1, '\t// Keep[] (tools/add_surface_guns.py): per row, the model-0 surfaces that are not gun body (the Railgun\'s and the')
     t.insert(i + 2, '\t// Sniper\'s scope glass): a look is put on per surface and never on these')

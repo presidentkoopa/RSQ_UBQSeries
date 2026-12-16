@@ -9,7 +9,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   twelve tier colours with each tier's look, for play with WoS Reloaded, GNRC Reloaded and Vanilla+. Load them in
   place of the Brutal Doom / XMVE tier packs, never with them. Built by `tools/build_babel_art.py`.
 - **FX Lab Guns: WoS Reloaded and GNRC Reloaded guns** wear the looks, both hands (their classes use the row of the
-  BD22 gun they are drawn from; `tools/gen_alias.py`). Not WoS's 1911 (its own mesh) and not Vanilla+.
+  BD22 gun they are drawn from; `tools/gen_alias.py`). WoS's own 1911 has its own row and skins (owner 05:15). Not Vanilla+.
 - **FX Lab Guns: Railgun, Sniper, Devastator, Incendiary Launcher** (and WoS's Nova Rifle, which is the Railgun) now
   have rows: BD22 VR Reloaded skins them per surface, which the generator skipped. Scope glass is left alone
   (`tools/add_surface_guns.py`, `Keep[]`).

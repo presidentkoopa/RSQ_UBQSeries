@@ -20434,3 +20434,711 @@ HardwareShader texture "RX28433"
 	Texture "RSComboTex" "models/rsqfxg/fx/c433.png"
 }
 
+
+// ---- the per-surface guns (tools/add_surface_guns.py; owner 2026-12-16 04:57): Railgun, Sniper, Devastator, Incendiary Launcher ----
+
+// models/rsqws/1911/1911.png
+HardwareShader "models/rsqfxg/gold/g29.png"
+{
+	Shader "shaders/rsqfxg/RS_GoldShimmer.fp"
+	Speed 1.0
+	Define "RS_GOLD_MIX" = "0.55"
+}
+
+HardwareShader "models/rsqfxg/band/red/g29.png"
+{
+	Shader "shaders/rsqfxg/RS_EmptyRed.fp"
+	Speed 1.0
+}
+
+HardwareShader "models/rsqfxg/ammo/a291.png"
+{
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "6.0"
+	Define "RS_GLITCH_AMOUNT" = "0.15"
+	Define "RS_DISSOLVE_FIXED" = "0.00"
+}
+
+HardwareShader "models/rsqfxg/ammo/a292.png"
+{
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "8.0"
+	Define "RS_GLITCH_AMOUNT" = "0.25"
+	Define "RS_DISSOLVE_FIXED" = "0.08"
+}
+
+HardwareShader "models/rsqfxg/ammo/a293.png"
+{
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "10.0"
+	Define "RS_GLITCH_AMOUNT" = "0.35"
+	Define "RS_DISSOLVE_FIXED" = "0.16"
+}
+
+HardwareShader "models/rsqfxg/ammo/a294.png"
+{
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "13.0"
+	Define "RS_GLITCH_AMOUNT" = "0.45"
+	Define "RS_DISSOLVE_FIXED" = "0.26"
+}
+
+HardwareShader "models/rsqfxg/ammo/a295.png"
+{
+	Shader "shaders/rsqfxg/RS_AmmoOut.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSL_NOISE.png"
+	Define "RS_GLITCH_RATE" = "16.0"
+	Define "RS_GLITCH_AMOUNT" = "0.60"
+	Define "RS_DISSOLVE_FIXED" = "0.38"
+}
+
+material texture "models/rsqfxg/event/c291.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/c292.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l291.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/l292.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s291.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s292.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s293.png" { brightmap "models/rsqfxg/event/white8.png" }
+material texture "models/rsqfxg/event/s294.png" { brightmap "models/rsqfxg/event/white8.png" }
+
+HardwareShader texture "RX29001"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c001.png"
+}
+
+HardwareShader texture "RX29002"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c002.png"
+}
+
+HardwareShader texture "RX29003"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c003.png"
+}
+
+HardwareShader texture "RX29010"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c010.png"
+}
+
+HardwareShader texture "RX29011"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c011.png"
+}
+
+HardwareShader texture "RX29012"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c012.png"
+}
+
+HardwareShader texture "RX29013"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c013.png"
+}
+
+HardwareShader texture "RX29020"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c020.png"
+}
+
+HardwareShader texture "RX29021"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c021.png"
+}
+
+HardwareShader texture "RX29022"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c022.png"
+}
+
+HardwareShader texture "RX29023"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c023.png"
+}
+
+HardwareShader texture "RX29030"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c030.png"
+}
+
+HardwareShader texture "RX29031"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c031.png"
+}
+
+HardwareShader texture "RX29032"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c032.png"
+}
+
+HardwareShader texture "RX29033"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c033.png"
+}
+
+HardwareShader texture "RX29100"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c100.png"
+}
+
+HardwareShader texture "RX29101"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c101.png"
+}
+
+HardwareShader texture "RX29102"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c102.png"
+}
+
+HardwareShader texture "RX29103"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c103.png"
+}
+
+HardwareShader texture "RX29110"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c110.png"
+}
+
+HardwareShader texture "RX29111"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c111.png"
+}
+
+HardwareShader texture "RX29112"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c112.png"
+}
+
+HardwareShader texture "RX29113"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c113.png"
+}
+
+HardwareShader texture "RX29120"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c120.png"
+}
+
+HardwareShader texture "RX29121"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c121.png"
+}
+
+HardwareShader texture "RX29122"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c122.png"
+}
+
+HardwareShader texture "RX29123"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c123.png"
+}
+
+HardwareShader texture "RX29130"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c130.png"
+}
+
+HardwareShader texture "RX29131"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c131.png"
+}
+
+HardwareShader texture "RX29132"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c132.png"
+}
+
+HardwareShader texture "RX29133"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c133.png"
+}
+
+HardwareShader texture "RX29200"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c200.png"
+}
+
+HardwareShader texture "RX29201"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c201.png"
+}
+
+HardwareShader texture "RX29202"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c202.png"
+}
+
+HardwareShader texture "RX29203"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c203.png"
+}
+
+HardwareShader texture "RX29210"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c210.png"
+}
+
+HardwareShader texture "RX29211"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c211.png"
+}
+
+HardwareShader texture "RX29212"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c212.png"
+}
+
+HardwareShader texture "RX29213"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c213.png"
+}
+
+HardwareShader texture "RX29220"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c220.png"
+}
+
+HardwareShader texture "RX29221"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c221.png"
+}
+
+HardwareShader texture "RX29222"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c222.png"
+}
+
+HardwareShader texture "RX29223"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c223.png"
+}
+
+HardwareShader texture "RX29230"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c230.png"
+}
+
+HardwareShader texture "RX29231"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c231.png"
+}
+
+HardwareShader texture "RX29232"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c232.png"
+}
+
+HardwareShader texture "RX29233"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c233.png"
+}
+
+HardwareShader texture "RX29300"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c300.png"
+}
+
+HardwareShader texture "RX29301"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c301.png"
+}
+
+HardwareShader texture "RX29302"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c302.png"
+}
+
+HardwareShader texture "RX29303"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c303.png"
+}
+
+HardwareShader texture "RX29310"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c310.png"
+}
+
+HardwareShader texture "RX29311"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c311.png"
+}
+
+HardwareShader texture "RX29312"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c312.png"
+}
+
+HardwareShader texture "RX29313"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c313.png"
+}
+
+HardwareShader texture "RX29320"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c320.png"
+}
+
+HardwareShader texture "RX29321"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c321.png"
+}
+
+HardwareShader texture "RX29322"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c322.png"
+}
+
+HardwareShader texture "RX29323"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c323.png"
+}
+
+HardwareShader texture "RX29330"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c330.png"
+}
+
+HardwareShader texture "RX29331"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c331.png"
+}
+
+HardwareShader texture "RX29332"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c332.png"
+}
+
+HardwareShader texture "RX29333"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c333.png"
+}
+
+HardwareShader texture "RX29400"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c400.png"
+}
+
+HardwareShader texture "RX29401"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c401.png"
+}
+
+HardwareShader texture "RX29402"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c402.png"
+}
+
+HardwareShader texture "RX29403"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c403.png"
+}
+
+HardwareShader texture "RX29410"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c410.png"
+}
+
+HardwareShader texture "RX29411"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c411.png"
+}
+
+HardwareShader texture "RX29412"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c412.png"
+}
+
+HardwareShader texture "RX29413"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c413.png"
+}
+
+HardwareShader texture "RX29420"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c420.png"
+}
+
+HardwareShader texture "RX29421"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c421.png"
+}
+
+HardwareShader texture "RX29422"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c422.png"
+}
+
+HardwareShader texture "RX29423"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c423.png"
+}
+
+HardwareShader texture "RX29430"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c430.png"
+}
+
+HardwareShader texture "RX29431"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c431.png"
+}
+
+HardwareShader texture "RX29432"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c432.png"
+}
+
+HardwareShader texture "RX29433"
+{
+	Shader "shaders/rsqfxg/RS_LegendFX.fp"
+	Speed 1.0
+	Texture "RSNoiseTex" "models/rsqfxg/fx/RSQFXG_NOISE.png"
+	Texture "RSComboTex" "models/rsqfxg/fx/c433.png"
+}
+
