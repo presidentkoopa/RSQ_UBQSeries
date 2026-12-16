@@ -41,3 +41,11 @@ texture RSEPWA1
 	pic RSEPWA3 tics 2
 	pic RSEPWA4 tics 2
 	pic RSEPWA5 tics 2
+
+// Weather (2026-12-16): the rain splash, Pokemon Mystery Dungeon Red Rescue Team's four drawings (recoloured to Doom's
+// palette). A particle that lands plays it from its first drawing (SPF_LOCAL_ANIM, weather.zs).
+texture RSESPA
+	pic RSESPA tics 2
+	pic RSESPB tics 2
+	pic RSESPC tics 3
+	pic RSESPD tics 3

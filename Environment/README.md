@@ -3,8 +3,8 @@
 # RSQ Environment
 
 The world, heard and weathered. Walls, floors and ceilings sound like what they are, and doors sound like what they are
-made of. Rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then. Rain, snow, blood rain or
-ash falls wherever the sky is open. Three parts, each with its own switch, built from five community mods that the
+made of. Rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then. Rain, snow, blood rain, ash or
+hail falls wherever the sky is open, and a heavy storm strikes lightning. Three parts, each with its own switch, built from five community mods that the
 series used to load separately (FancyWorld v2, Universal Ambience, Ambient Decorations, Cosmo Ambience Script and
 Universal Rain and Snow v3) and rebuilt to cost next to nothing on a Quest. Doom II's 30th-anniversary palette comes with
 it as an optional colour grade.
@@ -23,8 +23,10 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Walk through rooms | Each room hums, drips, burns or howls by its floor and ceiling: halls echo, caves drip, hell floors churn, skies blow | Ambience: On (default) |
 | Walk past a torch, a burning barrel, a tech column, an evil eye, a heart column or a hanging body | It crackles, buzzes, drones, beats or screams. Brutal Doom 22's and its voxel pack's versions are found as their vanilla originals | Ambience: On (default) |
 | Play for a minute or two | Now and then a dark ambient bed rises and falls, at a random volume | Ambience: On (default); Dark Beds (default 1.0) |
-| Stand under an open sky with Weather set | Rain, Snow, Blood Rain or Ash falls round you, most of it ahead of where you look; rain splashes where it lands near you; the rain or the wind loops quietly, quieter under a roof | Weather: Rain, Snow, Blood Rain or Ash (default Off) |
-| Stand outside in Heavy rain or blood rain | Every 15 to 30 seconds lightning flashes the view, and its thunder follows a moment later | Weather; Intensity: Heavy; Lightning Flash: On (default) |
+| Stand under an open sky with Weather set | Rain, Snow, Blood Rain, Ash or Hail falls round you in pixel art, most of it ahead of where you look. Rain leans and drifts the way its streaks lean and splashes where it lands near you; hail breaks into a sparkle; one ash flake in twelve is a burning ember. The rain or the wind loops quietly, quieter under a roof | Weather: Rain, Snow, Blood Rain, Ash or Hail (default Off) |
+| Stand in a room that RSQ Glow In The Dark colours, under open sky | The rain and its splashes take half the room's glow colour: cyan rain in a cyan room, magenta in a magenta one | RSQ Glow In The Dark |
+| Stand outside in a Heavy storm (rain, blood rain or hail) | Every 15 to 30 seconds lightning strikes the open ground ahead: the engine's own lightning lights every sky sector, a pixel bolt stands where it hits for half a second, both hands rumble, harder the nearer it is, and the thunder follows by its distance. With RSQ Glow In The Dark the struck room flares and a wave rolls out from the bolt | Weather; Intensity: Heavy; Lightning Flash: On (default); the rumble needs QuestZDoom's haptics on (vr_quake_haptic_level above 0) |
+| Type `netevent RSEnvStrike` in the console with weather on | A strike now | |
 | Turn on the 30th Anniversary Palette | The whole view is graded to Doom II's 30th-anniversary palette, as strongly as Palette Strength says | 30th Anniversary Palette: On (default Off) |
 | Go into slow motion | The world's sounds drop in pitch and the pops thin out | RSQ SlowMo |
 | Fight a Boss | The world's sounds duck under the fight | RSQ Miniboss |
@@ -49,8 +51,8 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Ambience | On | Rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then. |
 | Ambience Volume | 1 (0 to 1) | How loud the room sounds are. |
 | **Weather** | | |
-| Weather | Off | Rain, snow, blood rain or ash wherever the sky is open over you. |
-| Intensity | Medium | How hard it comes down. Heavy rain brings thunder and lightning. |
+| Weather | Off | Rain, snow, blood rain, ash or hail wherever the sky is open over you. |
+| Intensity | Medium | How hard it comes down. Heavy rain, blood rain or hail brings thunder and lightning. |
 | Test and Debug | (page) | The palette's strength, liquid pops, the dark beds, the weather's amount and volumes, and the debug log. |
 | Reset All | (button) | Puts every RSQ Environment setting back to its default. Asks first. |
 
@@ -82,7 +84,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 |---|---|
 | RSQ SlowMo | World asks its service ("scale") every 8 tics: the voices pitch down and the pops thin with the world's speed. |
 | RSQ Miniboss | World asks its service ("bossfight"): the voices duck while a Boss fight is on. |
-| RSQ Glow In The Dark | Nothing is shared and nothing fights: Weather's flash is a view flash, not a sector light, so it never touches DarkDoomZ's or the glow's lights. |
+| RSQ Glow In The Dark | Weather reads each sector's glow colour (the engine's own, as RSQ Grenade's Neon Crescent does) and tints the rain with it; a lightning strike asks its service for "event.flare" on the struck room and "event.wave" from the bolt. |
 | RSQ Melee | Can ask RSQ Environment's service which sound a door makes ("door.sound", intArg the door's sector), for its door lift. Not asked yet. |
 | Brutal Doom 22, its voxel pack, XMVE | Their decorations are mapped back to the vanilla ones they replace, so they sound as Doom's would. |
 | The five mods it rebuilds | Do not load them with it: each part does what its old mod did, and the old ones would play everything twice. |
@@ -125,5 +127,8 @@ rooms; 18 of Cosmo's 40 sounds named files that did not exist, and its script ch
 - **Universal Ambience** and **Ambient Decorations**: their author; their sounds as shipped (many named from Valve's games).
 - **Cosmo Ambience Script**: its author; its dark beds.
 - **Universal Rain and Snow v3**: its author (its LICENSE and credits.txt); its rain, wind and thunder sounds.
+- **The weather's art**: Pokemon Mystery Dungeon: Red Rescue Team (Chunsoft / Nintendo, GBA): the rain, the splash, the hail
+  and its sparkle, the blizzard's flakes and the embers, from the owner's rips, recoloured to Doom's palette. The three
+  lightning bolts are drawn from a lightning GIF the owner supplied (its maker is not recorded).
 - **The Doom II 30th Anniversary palette shader**: Plasma Donor (DoomWorld), "free to use"; its LUT rebuilt at 33 steps.
 - Rebuilt for the RSQ series by presidentkoopa's direction; the code is ZScript written for the series.

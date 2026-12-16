@@ -11,6 +11,7 @@ OptionValue "RSENV_Weather"
 	2, "Snow"
 	3, "Blood Rain"
 	4, "Ash"
+	5, "Hail"
 }
 
 OptionValue "RSENV_Intensity"
@@ -60,9 +61,9 @@ OptionMenu "RSENV_Options"
 	Slider "Ambience Volume", "rsenv_amb_vol", 0.0, 1.0, 0.05, 2, "rsenv_ambience"
 	StaticText " "
 	StaticText "Weather", "Gold"
-	// tip: Rain, snow, blood rain or ash wherever the sky is open over you.
+	// tip: Rain, snow, blood rain, ash or hail wherever the sky is open over you.
 	Option "Weather", "rsenv_weather", "RSENV_Weather"
-	// tip: How hard it comes down. Heavy rain brings thunder and lightning.
+	// tip: How hard it comes down. Heavy rain, blood rain or hail brings thunder and lightning.
 	Option "Intensity", "rsenv_weather_intensity", "RSENV_Intensity", "rsenv_weather"
 	StaticText " "
 	// tip: The palette's strength, liquid pops, the dark beds, the weather's amount and volumes, and the debug log.

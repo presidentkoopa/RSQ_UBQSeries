@@ -16,7 +16,7 @@ nosave float rsenv_amb_vol     = 1.0;    // Ambience Volume
 nosave float rsenv_amb_dark    = 1.0;    // Dark Beds volume (Cosmo's)
 
 // WEATHER (Universal Rain and Snow v3: zscript/rsenv/weather.zs)
-nosave int   rsenv_weather           = 0;     // Weather: 0 Off, 1 Rain, 2 Snow, 3 Blood Rain, 4 Ash
+nosave int   rsenv_weather           = 0;     // Weather: 0 Off, 1 Rain, 2 Snow, 3 Blood Rain, 4 Ash, 5 Hail
 nosave int   rsenv_weather_intensity = 1;     // 0 Light, 1 Medium, 2 Heavy
 nosave float rsenv_weather_amount    = 1.0;   // how many drops, 0..2
 nosave float rsenv_rain_vol          = 1.0;
