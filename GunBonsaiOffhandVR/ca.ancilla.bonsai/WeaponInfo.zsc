@@ -229,17 +229,10 @@ class TFLV_WeaponInfo : Object play {
     return max(1, v > 0 ? v : bonsai_gun_levels_per_player_level);
   }
 
+  // VR PATCH (owner 2026-12-16 08:48: "why does pistol and fist show 2000 ... get it to 4k to level up"): every gun
+  // costs the same, rsq_gb_level_cost x level. Gun Bonsai's melee and wimpy multipliers (0.5 each) are not applied.
   double GetXPForLevel(uint level) const {
-    double XP = RSQ_LevelCost() * double(level);
-    double mul = 1.0;
-    if (IsMelee()) {
-      mul = min(mul, bonsai_level_cost_mul_for_melee);
-    }
-    if (IsWimpy()) {
-      mul = min(mul, bonsai_level_cost_mul_for_wimpy);
-    }
-//    DEBUG("GetXPForLevel: level %d -> XP %.1f", level, XP);
-    return XP * mul;
+    return RSQ_LevelCost() * double(level);
   }
 
   void AddXP(double newXP) {

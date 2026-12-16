@@ -28,6 +28,111 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+// Gun Bonsai's own options page, Gun Bonsai 0.10.6's MENUDEF copied whole (the later definition replaces it), with its
+// XP rows showing what the guns really use (owner 2026-12-16 08:48: "why is gunbonsai set to 1200 per level, gunbonsaioffhandvr
+// set to 4000, and why does pistol and fist show 2000 ... get it to 4k to level up and player needs 3 gun levels"):
+//   XP needed to reach level 1  -> rsq_gb_level_cost (4000), not bonsai_base_level_cost (1200, which nothing reads now)
+//   Gun levels per player level -> rsq_gb_player_levels (3), not bonsai_gun_levels_per_player_level (7)
+//   the melee and wimpy cost multipliers (0.5 each: the fist's and pistol's 2000) are gone: every gun costs the same.
+OptionMenu "GunBonsaiOptions"
+{
+  class TFLV_TooltipOptionMenu
+  Title "$TFLV_OPT_TITLE"
+  DefaultSelection 4
+
+  TFLV_TooltipGeometry 0.0, 0.5, 0.25, 1.0, 0.5
+  TFLV_TooltipAppearance "", "", "tfttbg"
+
+  StaticText ""
+  StaticText "$TFLV_OPT_HEADER_UI", CYAN
+
+  Option "$TFLV_OPT_NAME_HUD_SKIN", "bonsai_hud_skin", "GunBonsaiHudSkin"
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_SKIN"
+  Slider "$TFLV_OPT_NAME_HUD_X", "bonsai_hud_x", 0.0, 1.0, 0.01, 2
+  Slider "$TFLV_OPT_NAME_HUD_Y", "bonsai_hud_y", 0.0, 1.0, 0.01, 2
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_XY"
+
+  Slider "$TFLV_OPT_NAME_HUD_SIZE", "bonsai_hud_size", 0.05, 0.3, 0.01, 2
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_SIZE"
+
+  Slider "$TFLV_OPT_NAME_HUD_ALPHA", "bonsai_hud_alpha", 0.0, 1.0, 0.05, 2
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_ALPHA"
+
+  Option "$TFLV_OPT_NAME_HUD_MIRROR", "bonsai_hud_mirror", "GunBonsaiHudMirrorMode"
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_MIRROR"
+
+  ColorPicker "$TFLV_OPT_NAME_HUD_RGB_FRAME", "bonsai_hud_rgb_frame"
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_RGB_FRAME"
+  ColorPicker "$TFLV_OPT_NAME_HUD_RGB_WEAPON", "bonsai_hud_rgb_weapon"
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_RGB_WEAPON"
+  ColorPicker "$TFLV_OPT_NAME_HUD_RGB_PLAYER", "bonsai_hud_rgb_player"
+  TFLV_Tooltip "$TFLV_OPT_TT_HUD_RGB_PLAYER"
+
+  Option "$TFLV_OPT_NAME_VFX_MODE", "bonsai_vfx_mode", "GunBonsaiVfxMode"
+  TFLV_Tooltip "$TFLV_OPT_TT_VFX_MODE"
+  Option "$TFLV_OPT_NAME_LEVELUP_FLASH", "bonsai_levelup_flash", "OnOff"
+  TFLV_Tooltip "$TFLV_OPT_TT_LEVELUP_FLASH"
+  ColorPicker "$TFLV_OPT_NAME_LEVELUP_FLASH_RGB", "bonsai_levelup_flash_rgb"
+  TFLV_Tooltip ""
+  Option "$TFLV_OPT_NAME_LEVELUP_SOUND_MODE", "bonsai_levelup_sound_mode", "GunBonsaiLevelUpSoundOption"
+  TFLV_Tooltip "$TFLV_OPT_TT_LEVELUP_SOUND_MODE"
+
+  StaticText ""
+  StaticText "$TFLV_OPT_HEADER_COMPATIBILITY", WHITE
+
+  Option "$TFLV_OPT_NAME_AUTOSAVE_AFTER_LEVEL", "bonsai_autosave_after_level", "OnOff"
+  TFLV_Tooltip "$TFLV_OPT_TT_AUTOSAVE_AFTER_LEVEL"
+  Option "$TFLV_OPT_NAME_UPGRADE_BINDING_MODE", "bonsai_upgrade_binding_mode", "GunBonsaiUpgradeBindingMode"
+  TFLV_Tooltip "$TFLV_OPT_TT_UPGRADE_BINDING_MODE"
+  Option "$TFLV_OPT_NAME_IGNORE_DEATH_EXITS", "bonsai_ignore_death_exits", "OnOff"
+  TFLV_Tooltip "$TFLV_OPT_TT_IGNORE_DEATH_EXITS"
+  Option "$TFLV_OPT_NAME_USE_BUILTIN_ACTORS", "bonsai_use_builtin_actors", "OnOff"
+  TFLV_Tooltip "$TFLV_OPT_TT_USE_BUILTIN_ACTORS"
+  Option "$TFLV_OPT_NAME_AMMOLESS_WEAPONS_ARE_WIMPY", "bonsai_ammoless_weapons_are_wimpy", "OnOff"
+  TFLV_Tooltip "$TFLV_OPT_TT_AMMOLESS_WEAPONS_ARE_WIMPY"
+
+  StaticText ""
+  StaticText "$TFLV_OPT_HEADER_XP_SOURCE", PURPLE
+
+  Slider "$TFLV_OPT_NAME_DAMAGE_TO_XP_FACTOR", "bonsai_damage_to_xp_factor", 0.0, 2.0, 0.05, 2
+  TFLV_Tooltip "$TFLV_OPT_TT_DAMAGE_TO_XP_FACTOR"
+  Slider "$TFLV_OPT_NAME_SCORE_TO_XP_FACTOR", "bonsai_score_to_xp_factor", 0.0, 2.0, 0.05, 2
+  TFLV_Tooltip "$TFLV_OPT_TT_SCORE_TO_XP_FACTOR"
+
+  StaticText ""
+  StaticText "$TFLV_OPT_HEADER_XP_BALANCE", GOLD
+
+  TextField "$TFLV_OPT_NAME_BASE_LEVEL_COST", "rsq_gb_level_cost"   // RSQ: the patch's own (4000), what the guns really use
+  TFLV_Tooltip "$TFLV_OPT_TT_BASE_LEVEL_COST"
+  ScaleSlider "$TFLV_OPT_NAME_UPGRADE_CHOICES_PER_GUN_LEVEL", "bonsai_upgrade_choices_per_gun_level", -1, 50, 1, "$TFLV_OPT_SLIDER_NOUPGRADES", "$TFLV_OPT_SLIDER_ALLUPGRADES"
+  ScaleSlider "$TFLV_OPT_NAME_UPGRADE_CHOICES_PER_PLAYER_LEVEL", "bonsai_upgrade_choices_per_player_level", -1, 50, 1, "$TFLV_OPT_SLIDER_NOUPGRADES", "$TFLV_OPT_SLIDER_ALLUPGRADES"
+  TFLV_Tooltip "$TFLV_OPT_TT_UPGRADE_CHOICES_PER_LEVEL"
+
+  Slider "$TFLV_OPT_NAME_GUN_LEVELS_PER_PLAYER_LEVEL", "rsq_gb_player_levels", 1, 100, 1, 0   // RSQ: the patch's own (3)
+  TFLV_Tooltip "$TFLV_OPT_TT_GUN_LEVELS_PER_PLAYER_LEVEL"
+
+
+  StaticText ""
+  StaticText "$TFLV_OPT_HEADER_LEGENDOOM", GRAY
+
+  ScaleSlider "$TFLV_OPT_NAME_GUN_LEVELS_PER_LD_EFFECT", "bonsai_gun_levels_per_ld_effect", 0, 100, 1, "$TFLV_OPT_SLIDER_DISABLED"
+  TFLV_Tooltip "$TFLV_OPT_TT_GUN_LEVELS_PER_LD_EFFECT"
+
+  Option "$TFLV_OPT_NAME_WHICH_GUNS_CAN_LEARN", "bonsai_which_guns_can_learn", "GunBonsaiWhatKindOfGunSelector"
+  TFLV_Tooltip "$TFLV_OPT_TT_WHICH_GUNS_CAN_LEARN"
+  Option "$TFLV_OPT_NAME_WHICH_GUNS_CAN_REPLACE", "bonsai_which_guns_can_replace", "GunBonsaiWhatKindOfGunSelector"
+  TFLV_Tooltip "$TFLV_OPT_TT_WHICH_GUNS_CAN_REPLACE"
+
+  Slider "$TFLV_OPT_NAME_BASE_LD_EFFECT_SLOTS", "bonsai_base_ld_effect_slots", 0, 16, 1, 0
+  TFLV_Tooltip "$TFLV_OPT_TT_BASE_LD_EFFECT_SLOTS"
+  Slider "$TFLV_OPT_NAME_BONUS_LD_EFFECT_SLOTS", "bonsai_bonus_ld_effect_slots", 0, 16, 1, 0
+  TFLV_Tooltip "$TFLV_OPT_TT_BONUS_LD_EFFECT_SLOTS"
+
+  Option "$TFLV_OPT_NAME_IGNORE_GUN_RARITY", "bonsai_ignore_gun_rarity", "OnOff"
+  TFLV_Tooltip "$TFLV_OPT_TT_IGNORE_GUN_RARITY"
+}
+
+
 AddOptionMenu "GunBonsaiOptions"
 {
 	StaticText " "
@@ -55,11 +160,11 @@ OptionMenu "RSQ_MeleeOptions"
 	Title "RSQ GUN BONSAI VR"
 	StaticText "Levels", 1
 	// owner 2026-12-16 06:12: 4000 (12-07: 2000; Gun Bonsai's own is 1200); 0 uses Gun Bonsai's
-	// tip: XP a gun needs to level up. Each level after costs more. 0: Gun Bonsai's own.
-	Slider "XP per Level", "rsq_gb_level_cost", 0, 10000, 100, 0
+	// tip: XP every gun needs for its first level, fists and pistol too. Each level after costs more.
+	Slider "XP per Level", "rsq_gb_level_cost", 100, 10000, 100, 0
 	// owner 2026-12-16 06:12: 3 (Gun Bonsai's own is 7); 0 uses Gun Bonsai's
-	// tip: Gun levels you earn before a player level comes. 0: Gun Bonsai's own.
-	Slider "Gun Levels per Player Level", "rsq_gb_player_levels", 0, 20, 1, 0
+	// tip: Gun levels you earn before a player level comes.
+	Slider "Gun Levels per Player Level", "rsq_gb_player_levels", 1, 20, 1, 0
 	StaticText " "
 	StaticText "HUD", 1
 	// tip: Ammo for each hand, Doom's face, health and armor along the bottom.
