@@ -1,0 +1,109 @@
+// RSEnv_Doors -- the owner's todo item 3: "Soundsequences to sectors based on line textures, so that wooden doors actually
+// sound like wooden doors". Stock QZD 17.3 already has every piece:
+//   * A door's sound is chosen when it moves (a_doors.cpp:247-341, DDoor::DoorSound): the sector's seqType if >= 0, else
+//     its SeqName if set, else "DoorNormal". Doom-format maps load with seqType -1 and SeqName None (maploader.cpp:1078-1110),
+//     so a SeqName written here is what every door of that sector plays. The engine itself does exactly this for Strife,
+//     from the door's front top texture (a_doors.cpp:294-335): this is the same idea for Doom's textures.
+//   * Sector.SeqName and seqType are writable from play code (mapdata.zs:361, :364) and saved with the level
+//     (p_saveg.cpp:294-295), so this runs once per map and survives saves.
+//   * The selector picks by mode: 0 open, 1 close, 2 open fast, 3 close fast (a_doors.cpp:251-264; SNDSEQ [ ] selector,
+//     s_sndseq.cpp:634-658, :1315-1326).
+// A map's own choice wins: a sector with seqType >= 0 or a SeqName already set (UDMF soundsequence, SoundSequence things,
+// MAPINFO noautosequences) is left alone. CAVEAT: SeqName is the sector's, not the door's: a floor or lift in the same sector
+// (a_floor.cpp:56-66, a_plats.cpp:87-97) would play the door's mode-0 sound. Door sectors that also move their floor are rare.
+class RSEnv_Doors play
+{
+	enum EMat { M_NONE, M_WOOD, M_STONE, M_HEAVY }
+
+	// a door face's material by its name: a starting list for the owner to tune by ear (Doom, Doom II and Freedoom share these
+	// names). Unknown names say nothing, so the stock DoorNormal stays.
+	static int MatOf(String n)
+	{
+		n = n.MakeUpper();
+		if (n == "BIGDOOR5" || n == "BIGDOOR6" || n == "BIGDOOR7" || n.IndexOf("WOOD") >= 0) return M_WOOD;
+		if (n.IndexOf("STON") >= 0 || n.IndexOf("MARB") >= 0 || n.IndexOf("ROCK") >= 0 || n.IndexOf("BRICK") >= 0) return M_STONE;
+		if (n.Left(7) == "BIGDOOR" || n.Left(7) == "SPCDOOR" || n.Left(8) == "DOORTRAK") return M_HEAVY;
+		return M_NONE;
+	}
+
+	static const Name SEQ[] = { 'None', 'RSEnv_DoorWood', 'RSEnv_DoorStone', 'RSEnv_DoorHeavy' };
+	Map<int, int> mat;          // int(TextureID) -> material + 1: each distinct texture is named once
+	Array<int> done;            // sectors already decided
+	int given;
+
+	// answers how many door sectors got a material
+	static int Assign()
+	{
+		let d = new("RSEnv_Doors");
+		for (int i = 0; i < level.Lines.Size(); i++)
+		{
+			Line l = level.Lines[i];
+			int sp = l.special;
+			// Door_Close 10, Door_Open 11, Door_Raise 12, Door_LockedRaise 13, Door_WaitRaise 105, Door_WaitClose 106,
+			// Generic_Door 202, Door_CloseWaitOpen 249 (actionspecials.h:11-14, :106-107, :192, :239). Door_Animated has
+			// its own sounds and is skipped.
+			if (sp != 10 && sp != 11 && sp != 12 && sp != 13 && sp != 105 && sp != 106 && sp != 202 && sp != 249) continue;
+			int tag = l.args[0];
+			if (tag == 0)
+			{
+				if (l.backsector) d.Classify(l.backsector);
+				continue;
+			}
+			let it = level.CreateSectorTagIterator(tag);
+			int si;
+			while ((si = it.Next()) >= 0) d.Classify(level.Sectors[si]);
+		}
+		return d.given;
+	}
+
+	// the door sector's faces: the outer side of each two-sided line around it, its top texture; the most common material wins
+	void Classify(Sector sec)
+	{
+		int si = sec.Index();
+		if (done.Find(si) < done.Size()) return;
+		done.Push(si);
+		if (sec.seqType >= 0 || sec.SeqName != 'None') return;
+		int votes[4];
+		for (int m = 0; m < 4; m++) votes[m] = 0;
+		for (int j = 0; j < sec.lines.Size(); j++)
+		{
+			Line l = sec.lines[j];
+			if (!l.sidedef[0] || !l.sidedef[1]) continue;
+			Side outer = (l.frontsector == sec) ? l.sidedef[1] : l.sidedef[0];
+			TextureID t = outer.GetTexture(Side.top);
+			if (!t.IsValid()) continue;
+			int m = mat.GetIfExists(int(t)) - 1;
+			if (m < 0) { m = MatOf(TexMan.GetName(t)); mat.Insert(int(t), m + 1); }
+			votes[m]++;
+		}
+		int best = 0;
+		for (int m = 1; m < 4; m++) if (votes[m] > votes[best] || (best == 0 && votes[m] > 0)) best = m;
+		if (best > 0) { sec.SeqName = SEQ[best]; given++; }
+	}
+}
+
+// RSEnv_Service -- for other mods, found by name (nothing links). RSQ Melee's door lift (Melee/zscript/rsqml/door.zs:782)
+// plays doors/dr1_open or dr2_open for every door; it can ask this instead, so a wooden door it lifts sounds wooden:
+//   GetString("door.sound", "open" | "close", sectorIndex) -> the sound to play, "" = keep your own
+//   GetInt("version") -> 3
+class RSEnv_Service : Service
+{
+	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (request ~== "door.sound")
+		{
+			if (intArg < 0 || intArg >= level.Sectors.Size()) return "";
+			Name n = level.Sectors[intArg].SeqName;
+			String m = n == 'RSEnv_DoorWood' ? "wood" : n == 'RSEnv_DoorStone' ? "stone" : n == 'RSEnv_DoorHeavy' ? "heavy" : "";
+			if (m == "") return "";
+			return "rsenv/door/" .. m .. (stringArg ~== "close" ? "close" : "open");
+		}
+		return "";
+	}
+
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (request ~== "version") return 3;
+		return -1;
+	}
+}

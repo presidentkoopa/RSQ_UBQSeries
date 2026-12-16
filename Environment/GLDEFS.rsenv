@@ -1,0 +1,10 @@
+// RSEnv -- the Doom II 30th-anniversary palette as a colour grade. Off until the menu turns it on (palette.zs).
+// "scene" is the target that runs in VR (inside the eye loop, hw_entrypoint.cpp:198; "screen" never runs with two eyes,
+// 12_MODEL_LOOKS 12). The LUT is the original pack's grade, 33^3 (tools/make_lut.py). Name must come before a cvar uniform.
+HardwareShader PostProcess scene
+{
+	Name "RSEnv_Palette"
+	Shader "shaders/rsenv/rsenv_palette.fp" 330
+	Texture RSEnvLUT "graphics/rsenv/RSENVLUT.png"
+	Uniform float rsenvPalAmt = cvar rsenv_palette_amt
+}

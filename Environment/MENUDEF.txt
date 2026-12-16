@@ -1,0 +1,104 @@
+// RSQ Environment options, the series' menu (MENU_PASS_BRIEF.md, owner 11-04): ONE page with the settings a player
+// changes, under a header per part (World, Ambience, Weather), On/Off first; ONE sub menu, "Test and Debug", with the
+// numbers, the volumes and the debug log. Each row's help text is the "// tip:" line above it (tools/rsmenu/menutool.py tips
+// writes language.rstips from them; the README's options table is the same text); CVARINFO.txt says more.
+// Reset All (RSENVResetAll) resets every row on both pages.
+
+OptionValue "RSENV_Weather"
+{
+	0, "Off"
+	1, "Rain"
+	2, "Snow"
+	3, "Blood Rain"
+	4, "Ash"
+}
+
+OptionValue "RSENV_Intensity"
+{
+	0, "Light"
+	1, "Medium"
+	2, "Heavy"
+}
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSENV_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSENVRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	Submenu "RSQ Environment", "RSENV_Options"
+	RSENVResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSENV_Options"
+{
+	Class "RSENV_TipMenu"
+	Title "RSQ ENVIRONMENT"
+	StaticText "World", "Gold"
+	// tip: Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material.
+	Option "World", "rsenv_world", "OnOff"
+	// tip: Doom II's 30th-anniversary palette over the whole view. Costs a little on Quest while it is on.
+	Option "30th Anniversary Palette", "rsenv_palette", "OnOff"
+	StaticText " "
+	StaticText "Ambience", "Gold"
+	// tip: Rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then.
+	Option "Ambience", "rsenv_ambience", "OnOff"
+	// tip: How loud the room sounds are.
+	Slider "Ambience Volume", "rsenv_amb_vol", 0.0, 1.0, 0.05, 2, "rsenv_ambience"
+	StaticText " "
+	StaticText "Weather", "Gold"
+	// tip: Rain, snow, blood rain or ash wherever the sky is open over you.
+	Option "Weather", "rsenv_weather", "RSENV_Weather"
+	// tip: How hard it comes down. Heavy rain brings thunder and lightning.
+	Option "Intensity", "rsenv_weather_intensity", "RSENV_Intensity", "rsenv_weather"
+	StaticText " "
+	// tip: The palette's strength, liquid pops, the dark beds, the weather's amount and volumes, and the debug log.
+	Submenu "Test and Debug", "RSENV_Test"
+	// tip: Puts every RSQ Environment setting back to its default. Asks first.
+	RSENVResetAll "Reset All", "Reset all RSQ Environment settings?"
+}
+
+OptionMenu "RSENV_Test"
+{
+	Title "RSQ ENVIRONMENT: TEST AND DEBUG"
+	StaticText "World", "Gold"
+	// tip: How strongly the 30th-anniversary palette colours the view.
+	Slider "Palette Strength", "rsenv_palette_amt", 0.1, 1.0, 0.05, 2, "rsenv_palette"
+	// tip: Bubbles a second popping on lava, nukage and slime near you; 0 for none.
+	Slider "Liquid Pops", "rsenv_pops", 0, 16, 1, 0, "rsenv_world"
+	StaticText " "
+	StaticText "Ambience", "Gold"
+	// tip: How loud the dark beds are that play now and then.
+	Slider "Dark Beds", "rsenv_amb_dark", 0.0, 1.0, 0.05, 2, "rsenv_ambience"
+	// tip: How many room sounds play at once round each player. More is richer and costs more sound channels.
+	Slider "Ambient Voices", "rsenv_amb_voices", 0, 16, 1, 0, "rsenv_ambience"
+	StaticText " "
+	StaticText "Weather", "Gold"
+	// tip: How many drops fall; 1 is the designed amount.
+	Slider "Amount", "rsenv_weather_amount", 0.0, 2.0, 0.1, 1, "rsenv_weather"
+	// tip: How loud the rain is.
+	Slider "Rain Volume", "rsenv_rain_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
+	// tip: How loud the blizzard's wind is.
+	Slider "Wind Volume", "rsenv_wind_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
+	// tip: How loud the thunder is.
+	Slider "Thunder Volume", "rsenv_thunder_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
+	// tip: The flash of lightning in a heavy storm.
+	Option "Lightning Flash", "rsenv_lightning", "OnOff", "rsenv_weather"
+	StaticText " "
+	StaticText "Debug", "Gold"
+	// tip: Prints each map's World sound count and how long it took to build.
+	Option "Debug Log", "rsenv_debug", "OnOff"
+}

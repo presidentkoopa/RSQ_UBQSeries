@@ -1,0 +1,16 @@
+version "4.14"
+
+// RSQ Environment -- the Radiant Silvergun Quest series' world, for stock QuestZDoom 17.3 (owner 2026-12-16). Three parts,
+// each with its own switch on the mod's page, built from five other people's mods, optimized for Quest:
+//   World     FancyWorld v2 rebuilt (v3): textures make their sounds through 8 pooled voices; doors sound like their
+//             material; liquid pops near you; the Doom II 30th-anniversary palette as an optional colour grade.
+//   Ambience  Universal Ambience + Ambient Decorations + Cosmo Ambience as one handler and a pool of 6 voices.
+//   Weather   Universal Rain and Snow v3 rebuilt: drops are engine particles, mostly ahead of your head.
+// Reviews: the five code reads of 2026-12-16 (Environment/docs/REVIEWS.md says what each found).
+#include "zscript/rsenv/rsmenu.zs"     // tools/rsmenu, stamped with the prefix RSENV
+#include "zscript/rsenv/table.zs"      // World: the texture lists, as data
+#include "zscript/rsenv/handler.zs"    // World: emitters, pooled voices, pops
+#include "zscript/rsenv/doors.zs"      // World: door sound sequences by door texture (RSEnv_Service "door.sound")
+#include "zscript/rsenv/palette.zs"    // World: the 30th-anniversary palette pass switch
+#include "zscript/rsenv/ambience.zs"   // Ambience
+#include "zscript/rsenv/weather.zs"    // Weather

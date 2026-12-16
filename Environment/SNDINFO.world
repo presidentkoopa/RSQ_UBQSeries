@@ -1,0 +1,162 @@
+// RSEnv FancyWorld v3. The lumps are FancyWorld v2's (copy its sounds/ folder in). Renamed rsenv/... so nothing collides
+// with v2 if both load. FIXES against v2's sndinfo.world: the bloodfall lumps are bfall1/bfall2 (v2 asked for bldfall1/2,
+// which do not exist, so its bloodfalls were silent); acidloop.ogg and wrldtest.wav were never used and can go.
+// Loops are pooled now (8 voices, 2 per kind, handler.zs), so the stock $limit (2 within 256) never blocks one.
+
+$random rsenv/acidloop  { rsenv/acidloop1 rsenv/acidloop2 rsenv/acidloop3 }
+rsenv/acidloop1 acidlop1
+rsenv/acidloop2 acidlop2
+rsenv/acidloop3 acidlop3
+$volume rsenv/acidloop 0.05
+
+$random rsenv/acid      { rsenv/acid1 rsenv/acid2 rsenv/acid3 rsenv/acid4 rsenv/acid5 rsenv/acid6 }
+rsenv/acid1 acid1
+rsenv/acid2 acid2
+rsenv/acid3 acid3
+rsenv/acid4 acid4
+rsenv/acid5 acid5
+rsenv/acid6 acid6
+$volume rsenv/acid 0.05
+$limit rsenv/acid 3
+
+$random rsenv/waterflow { rsenv/waterflow1 rsenv/waterflow2 rsenv/waterflow3 rsenv/waterflow4 }
+rsenv/waterflow1 wtrflow1
+rsenv/waterflow2 wtrflow2
+rsenv/waterflow3 wtrflow3
+rsenv/waterflow4 wtrflow4
+$volume rsenv/waterflow 0.05
+
+$random rsenv/gooflow   { rsenv/gooflow1 rsenv/gooflow2 rsenv/gooflow3 rsenv/gooflow4 }
+rsenv/gooflow1 goo1
+rsenv/gooflow2 goo2
+rsenv/gooflow3 goo3
+rsenv/gooflow4 goo4
+$volume rsenv/gooflow 0.05
+
+$random rsenv/lava      { rsenv/lava1 rsenv/lava2 rsenv/lava3 rsenv/lava4 rsenv/lava5 rsenv/lava6 }
+rsenv/lava1 lava1
+rsenv/lava2 lava2
+rsenv/lava3 lava3
+rsenv/lava4 lava4
+rsenv/lava5 lava5
+rsenv/lava6 lava6
+$volume rsenv/lava 0.08
+$limit rsenv/lava 3
+
+$random rsenv/lavaflow  { rsenv/lavaflow1 rsenv/lavaflow2 rsenv/lavaflow3 rsenv/lavaflow4 }
+rsenv/lavaflow1 lvaflow1
+rsenv/lavaflow2 lvaflow2
+rsenv/lavaflow3 lvaflow3
+rsenv/lavaflow4 lvaflow4
+$volume rsenv/lavaflow 0.1
+
+$random rsenv/xwater    { rsenv/xwater1 rsenv/xwater2 }
+rsenv/xwater1 xwat1
+rsenv/xwater2 xwat2
+$volume rsenv/xwater 0.1
+
+$random rsenv/floortele { rsenv/floortele1 rsenv/floortele2 rsenv/floortele3 rsenv/floortele4 }
+rsenv/floortele1 fltele1
+rsenv/floortele2 fltele2
+rsenv/floortele3 fltele3
+rsenv/floortele4 fltele4
+$volume rsenv/floortele 0.05
+
+$random rsenv/fsky      { rsenv/fsky1 rsenv/fsky2 rsenv/fsky3 }
+rsenv/fsky1 fsky1
+rsenv/fsky2 fsky2
+rsenv/fsky3 fsky3
+$volume rsenv/fsky 0.1
+
+$random rsenv/ceilite   { rsenv/ceilite1 rsenv/ceilite2 rsenv/ceilite3 }
+rsenv/ceilite1 ceilite1
+rsenv/ceilite2 ceilite2
+rsenv/ceilite3 ceilite3
+$volume rsenv/ceilite 0.05
+
+$random rsenv/walllight { rsenv/ceilite1 rsenv/ceilite2 rsenv/ceilite3 }
+$volume rsenv/walllight 0.05
+
+$random rsenv/waterfall { rsenv/waterfall1 rsenv/waterfall2 }
+rsenv/waterfall1 watfall1
+rsenv/waterfall2 watfall2
+$volume rsenv/waterfall 0.1
+
+$random rsenv/bloodfall { rsenv/bloodfall1 rsenv/bloodfall2 }
+rsenv/bloodfall1 bfall1
+rsenv/bloodfall2 bfall2
+$volume rsenv/bloodfall 0.1
+
+$random rsenv/slimefall { rsenv/slimefall1 rsenv/slimefall2 }
+rsenv/slimefall1 slmfall1
+rsenv/slimefall2 slmfall2
+$volume rsenv/slimefall 0.1
+
+$random rsenv/lavafall  { rsenv/lavafall1 rsenv/lavafall2 rsenv/lavafall3 rsenv/lavafall4 }
+rsenv/lavafall1 lvafall1
+rsenv/lavafall2 lvafall2
+rsenv/lavafall3 lvafall3
+rsenv/lavafall4 lvafall4
+$volume rsenv/lavafall 0.1
+
+$random rsenv/slimedrip { rsenv/slimedrip1 rsenv/slimedrip2 }
+rsenv/slimedrip1 sladrip1
+rsenv/slimedrip2 sladrip2
+$volume rsenv/slimedrip 0.1
+
+$random rsenv/compstation { rsenv/compstation1 rsenv/compstation2 rsenv/compstation3 rsenv/compstation4 rsenv/compstation5 }
+rsenv/compstation1 compst1
+rsenv/compstation2 compst2
+rsenv/compstation3 compst3
+rsenv/compstation4 compst4
+rsenv/compstation5 compst5
+$volume rsenv/compstation 0.1
+
+$random rsenv/faces     { rsenv/faces1 rsenv/faces2 }
+rsenv/faces1 faces1
+rsenv/faces2 faces2
+$volume rsenv/faces 0.25
+
+$random rsenv/firewall  { rsenv/firewall1 rsenv/firewall2 }
+rsenv/firewall1 firewal1
+rsenv/firewall2 firewal2
+$volume rsenv/firewall 0.05
+
+$random rsenv/fireblu   { rsenv/fireblu1 rsenv/fireblu2 rsenv/fireblu3 }
+rsenv/fireblu1 fireblu1
+rsenv/fireblu2 fireblu2
+rsenv/fireblu3 fireblu3
+$volume rsenv/fireblu 0.05
+
+$random rsenv/techhum   { rsenv/techhum1 rsenv/techhum2 }
+rsenv/techhum1 techhum1
+rsenv/techhum2 techhum2
+$volume rsenv/techhum 0.05
+
+$random rsenv/static    { rsenv/static1 rsenv/static2 }
+rsenv/static1 static1
+rsenv/static2 static2
+$volume rsenv/static 0.05
+
+// ---- door materials (doors.zs + SNDSEQ.rsenv). PLACEHOLDERS until real wood / stone / heavy-metal recordings go in:
+// Doom's own door sounds at a material's pitch. $pitchset does not depend on snd_pitched (18_SOUND_MUSIC 4.4).
+// The $limit after each $alias matters: an alias stores limit -1, and then the engine takes the TARGET's pitch too
+// (s_sound.cpp:443-462), so without it the alias would play at 1.0.
+$alias    rsenv/door/woodopen   doors/dr1_open
+$pitchset rsenv/door/woodopen   0.72 0.80
+$limit    rsenv/door/woodopen   2
+$alias    rsenv/door/woodclose  doors/dr1_clos
+$pitchset rsenv/door/woodclose  0.72 0.80
+$limit    rsenv/door/woodclose  2
+$alias    rsenv/door/stoneopen  doors/dr2_open
+$pitchset rsenv/door/stoneopen  0.55 0.60
+$limit    rsenv/door/stoneopen  2
+$alias    rsenv/door/stoneclose doors/dr2_clos
+$pitchset rsenv/door/stoneclose 0.55 0.60
+$limit    rsenv/door/stoneclose 2
+$alias    rsenv/door/heavyopen  doors/dr1_open
+$pitchset rsenv/door/heavyopen  0.88 0.92
+$limit    rsenv/door/heavyopen  2
+$alias    rsenv/door/heavyclose doors/dr1_clos
+$pitchset rsenv/door/heavyclose 0.88 0.92
+$limit    rsenv/door/heavyclose 2

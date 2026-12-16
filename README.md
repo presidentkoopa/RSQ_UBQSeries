@@ -40,6 +40,9 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 <td align="center" width="14%"><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/mods/vanillaplus_icon_set.png" alt="Weapon set"><br><b>Vanilla+</b></a></td>
 <td align="center" width="14%"><a href="#fx-lab"><img src="design/readme_art/mods/fxlabguns_icon.png" alt=""><br><b>FX Lab</b></a></td>
 </tr>
+<tr>
+<td align="center" width="14%"><a href="Environment/README.md"><img src="design/readme_art/mods/environment_icon.png" alt=""><br><b>Environment</b></a></td>
+</tr>
 </table>
 
 <p align="center"><a href="#in-short"><b>In short</b></a> &middot; <a href="#keys"><b>Controls</b></a> &middot; <a href="#the-mods"><b>The mods</b></a> &middot; <a href="#fx-lab"><b>FX Lab</b></a> &middot; <a href="#load-order-and-install">Load order and install</a> &middot; <a href="#the-pk3s-list">The pk3s</a> &middot; <a href="#status">Status</a> &middot; <a href="#what-needs-what">What needs what</a> &middot; <a href="#its-all-connected">It's all connected</a> &middot; <a href="#radiant-silvergun-options">Options</a> &middot; <a href="#notes">Notes from PK</a> &middot; <a href="#credits">Credits</a></p>
@@ -463,6 +466,17 @@ Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimiza
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
+<p align="center"><img src="design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="environment"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Environment.pk3"><img src="design/readme_art/mods/environment_title.gif" alt="RSQ Environment"></a></p>
+
+[RSQ Environment - Main Page](Environment/README.md)
+
+The world, heard and weathered, in three parts with a switch each. **World**: walls, floors and ceilings sound like what they are, doors sound like what they are made of, and lava, nukage and slime pop near you. **Ambience**: rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then. **Weather**: rain, snow, blood rain or ash wherever the sky is open, with lightning and thunder in a heavy storm. Doom II's 30th-anniversary palette comes with it as an optional colour grade. It replaces five mods the pack used to load (FancyWorld, Universal Ambience, Ambient Decorations, Cosmo's Ambience Script and Universal Rain and Snow), rebuilt for the Quest: a map starts in a few milliseconds where FancyWorld took up to two thirds of a second, a pool of a few voices plays what hundreds of looping actors did, and the weather is engine particles instead of an actor and a trace for every drop. The ambience and weather audio went from 26.5 MB to 2.6 MB.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
 <a name="fx-lab"></a>
@@ -531,15 +545,13 @@ RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edit
 3.4  - MTO Liquids
 3.5  - NiceWallBlood
 3.6  - OpenWindows
-3.7  - AmbientDecorations
-3.8  - CosmoAmbienceScript
-3.9  - UniversalAmbience
 4.0  - GunBonsai 0.10.6
 4.1  - ShotgunSpawner
 4.2  - RegenShield
 -- RSQ MODS: ANY ORDER, AS MANY OR AS FEW AS YOU LIKE --
 RSQ Controls
 RSQ DistanceGrab
+RSQ Environment          (in place of FancyWorld, Universal Ambience, Ambient Decorations, Cosmo's Ambience and Universal Rain and Snow)
 RSQ FnF
 RSQ FXLab Guns
 RSQ FXLab Hits
@@ -644,6 +656,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns. |
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
 | [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. |
+| [RSQ_Environment.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Environment.pk3) | The world's sounds, the rooms' ambience and the weather, each with a switch; the 30th-anniversary palette as an option. In place of five older ambience and weather mods. |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
 Brutal Doom's and XMVE's monsters on the color ladder, and each color's tier look, loaded after RSQ Monsters (RSQ Monsters' README).

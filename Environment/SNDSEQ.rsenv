@@ -1,0 +1,45 @@
+// RSEnv door materials. Selector modes as DDoor::DoorSound picks them (a_doors.cpp:251-264): 0 open, 1 close,
+// 2 open fast, 3 close fast. Fast (blazing) doors keep the stock blazing sounds.
+:RSEnv_DoorWoodOpen
+	play		rsenv/door/woodopen
+	nostopcutoff
+end
+:RSEnv_DoorWoodClose
+	play		rsenv/door/woodclose
+	nostopcutoff
+end
+:RSEnv_DoorStoneOpen
+	play		rsenv/door/stoneopen
+	nostopcutoff
+end
+:RSEnv_DoorStoneClose
+	play		rsenv/door/stoneclose
+	nostopcutoff
+end
+:RSEnv_DoorHeavyOpen
+	play		rsenv/door/heavyopen
+	nostopcutoff
+end
+:RSEnv_DoorHeavyClose
+	play		rsenv/door/heavyclose
+	nostopcutoff
+end
+
+[RSEnv_DoorWood
+	0		RSEnv_DoorWoodOpen
+	1		RSEnv_DoorWoodClose
+	2		DoorOpenBlazing
+	3		DoorCloseBlazing
+]
+[RSEnv_DoorStone
+	0		RSEnv_DoorStoneOpen
+	1		RSEnv_DoorStoneClose
+	2		DoorOpenBlazing
+	3		DoorCloseBlazing
+]
+[RSEnv_DoorHeavy
+	0		RSEnv_DoorHeavyOpen
+	1		RSEnv_DoorHeavyClose
+	2		DoorOpenBlazing
+	3		DoorCloseBlazing
+]

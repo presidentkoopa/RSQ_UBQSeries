@@ -1,0 +1,10 @@
+// RSQ Environment, Weather: the old Universal Rain and Snow's sounds, mono OGG (thunder was raw Doom lumps)
+rsenv/weather/rain    "sounds/rsenv/weather/RAIN.ogg"
+rsenv/weather/wind    "sounds/rsenv/weather/WIND.ogg"
+rsenv/thnd1 "sounds/rsenv/weather/THND1.ogg"
+rsenv/thnd2 "sounds/rsenv/weather/THND2.ogg"
+rsenv/thnd3 "sounds/rsenv/weather/THND3.ogg"
+rsenv/thnd4 "sounds/rsenv/weather/THND4.ogg"
+rsenv/thnd5 "sounds/rsenv/weather/THND5.ogg"
+rsenv/thnd6 "sounds/rsenv/weather/THND6.ogg"
+$random rsenv/weather/thunder { rsenv/thnd1 rsenv/thnd2 rsenv/thnd3 rsenv/thnd4 rsenv/thnd5 rsenv/thnd6 }

@@ -1,0 +1,25 @@
+// RSQ Environment (owner 2026-12-16: FancyWorld, the three Universal Ambience mods and Universal Rain and Snow, optimized
+// and merged into one series pk3). Looks and sounds only: nosave (this machine), except the voice count, which decides
+// how many actors spawn (server).
+
+// WORLD (FancyWorld v3: zscript/rsenv/handler.zs, doors.zs, palette.zs)
+nosave bool  rsenv_world       = true;   // World: wall, floor and ceiling textures make their sounds; doors sound like their material; liquid pops
+nosave float rsenv_pops        = 6.0;    // Liquid Pops: pops a second near you (particles), 0 none
+nosave bool  rsenv_palette     = false;  // 30th Anniversary Palette: Doom II's 30th-anniversary palette as a colour grade (a full-screen pass per eye while on)
+nosave float rsenv_palette_amt = 0.75;   // Palette Strength, 0.1..1 (bound to the shader in GLDEFS.rsenv)
+nosave bool  rsenv_debug       = false;  // print each map's emitter count and build time
+
+// AMBIENCE (Universal Ambience + Ambient Decorations + Cosmo Ambience: zscript/rsenv/ambience.zs)
+nosave bool  rsenv_ambience    = true;   // Ambience: rooms, liquids, skies and decorations hum, drip and burn; dark beds now and then
+server int   rsenv_amb_voices  = 6;      // Ambient Voices: pooled voices per player (decides how many actors: server)
+nosave float rsenv_amb_vol     = 1.0;    // Ambience Volume
+nosave float rsenv_amb_dark    = 1.0;    // Dark Beds volume (Cosmo's)
+
+// WEATHER (Universal Rain and Snow v3: zscript/rsenv/weather.zs)
+nosave int   rsenv_weather           = 0;     // Weather: 0 Off, 1 Rain, 2 Snow, 3 Blood Rain, 4 Ash
+nosave int   rsenv_weather_intensity = 1;     // 0 Light, 1 Medium, 2 Heavy
+nosave float rsenv_weather_amount    = 1.0;   // how many drops, 0..2
+nosave float rsenv_rain_vol          = 1.0;
+nosave float rsenv_wind_vol          = 1.0;
+nosave float rsenv_thunder_vol       = 1.0;
+nosave bool  rsenv_lightning         = true;  // the lightning flash in a storm

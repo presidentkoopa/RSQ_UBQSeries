@@ -1,0 +1,43 @@
+// RSEnv liquid pops: 5 drawings x 2 tics (STYLE.md rule 6). Particles use SPF_LOCAL_ANIM, so each pop starts at its
+// first drawing (17_PARTICLES_FX 3.3) and its 10-tic life ends on the last.
+texture RSEPLA1
+	pic RSEPLA1 tics 2
+	pic RSEPLA2 tics 2
+	pic RSEPLA3 tics 2
+	pic RSEPLA4 tics 2
+	pic RSEPLA5 tics 2
+
+texture RSEPHO1
+	pic RSEPHO1 tics 2
+	pic RSEPHO2 tics 2
+	pic RSEPHO3 tics 2
+	pic RSEPHO4 tics 2
+	pic RSEPHO5 tics 2
+
+texture RSEPNU1
+	pic RSEPNU1 tics 2
+	pic RSEPNU2 tics 2
+	pic RSEPNU3 tics 2
+	pic RSEPNU4 tics 2
+	pic RSEPNU5 tics 2
+
+texture RSEPBL1
+	pic RSEPBL1 tics 2
+	pic RSEPBL2 tics 2
+	pic RSEPBL3 tics 2
+	pic RSEPBL4 tics 2
+	pic RSEPBL5 tics 2
+
+texture RSEPSL1
+	pic RSEPSL1 tics 2
+	pic RSEPSL2 tics 2
+	pic RSEPSL3 tics 2
+	pic RSEPSL4 tics 2
+	pic RSEPSL5 tics 2
+
+texture RSEPWA1
+	pic RSEPWA1 tics 2
+	pic RSEPWA2 tics 2
+	pic RSEPWA3 tics 2
+	pic RSEPWA4 tics 2
+	pic RSEPWA5 tics 2

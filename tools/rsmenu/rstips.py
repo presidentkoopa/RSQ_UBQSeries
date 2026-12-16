@@ -41,6 +41,7 @@ LOOK = {
     'gitd_experimental': ('40E0B0', 'glowinthedark'),   # glow green
     'fxguns':     ('FFB040', 'fxlabguns'),    # legendary orange-gold
     'fxhits':     ('E04040', 'fxlabhits'),    # hit red
+    'Environment': ('5AB4E6', 'environment'),  # rain blue
     # the weapon sets (weaponsets/<Set>; their menus link from Options directly, every page Class <P>_SeriesMenu)
     'WoS_Reloaded':  ('C878E8', 'wos_reloaded'),   # Saturn violet (the icon's trooper)
     'GNRC_Reloaded': ('E89A3A', 'gnrc_reloaded'),  # ammo-belt orange
