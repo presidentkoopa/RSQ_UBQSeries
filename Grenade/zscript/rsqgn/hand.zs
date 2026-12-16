@@ -220,8 +220,8 @@ class RSQGN_Handler : EventHandler
 		// bd22 loaded"). BD22 VR Reloaded puts its HandGrenades weapon away for this pack, but every BD22 weapon's own
 		// User1 / TossGrenade state (DEFAULTWEAPON.dec:633) still throws a HandGrenade while GrenadeAmmo is left, on
 		// the same +user1 press that QuickTick throws ours on (rig: one press, RSQGN_Ammo 2 to 1 and a HandGrenade out).
-		// While this pack is the grenade there, that one is taken back as it leaves the hand and its GrenadeAmmo
-		// returned: one press, one grenade.
+		// QuickTick's NoBDToss stops that state at its first frame; this is the backstop for a toss that throws on the
+		// press itself (BD22's Purist toss): the HandGrenade is taken back as it leaves the hand, its GrenadeAmmo returned.
 		if (a && a.GetClassName() == 'HandGrenade' && a.target && a.target.player && BDVR() && Active())
 		{
 			if (PFlag(a.target.player, "rsqgn_quick", true))
@@ -769,6 +769,11 @@ class RSQGN_Handler : EventHandler
 			let p = players[n];
 			let pmo = p.mo;
 			if (!pmo) { quickAt[n] = 0; continue; }
+			// NO BD22 GRENADE AT ALL (owner 2026-12-16 06:17: "THERE IS NO BD22 GRENADE ... WHEN WE USE RSQ GRENADE"):
+			// that key also sends the weapon in hand into BD22's own TossGrenade state (DEFAULTWEAPON.dec:633 "User1:"),
+			// its hand animation, pin and toss sounds and its HandGrenade. The weapon is put straight back to ready the
+			// tic it gets there (its first frame, before anything of the toss has run), so nothing of BD22's shows.
+			if (tossKey) NoBDToss(p);
 			// BD22's key (+user1), pressed this tic (the synced command, so every machine sees it)
 			if (tossKey && (p.cmd.buttons & BT_USER1) && !(p.oldbuttons & BT_USER1)) QuickPress(pmo, n);
 			if (quickAt[n] <= 0) continue;
@@ -777,6 +782,35 @@ class RSQGN_Handler : EventHandler
 			if (t == QUICK_PIN) pmo.A_StartSound("rsqgn/pin", CHAN_AUTO, CHANF_OVERLAP);
 			if (t == QUICK_TOSS) pmo.A_StartSound("rsqgn/toss", CHAN_AUTO, CHANF_OVERLAP);
 			if (level.maptime >= quickAt[n]) { quickAt[n] = 0; QuickThrow(pmo, n); }
+		}
+	}
+
+	void NoBDToss(PlayerInfo p)
+	{
+		if (!PFlag(p, "rsqgn_quick", true)) return;
+		for (int k = 0; k < 2; k++)
+		{
+			Weapon w = k ? p.OffhandWeapon : p.ReadyWeapon;
+			if (!w) continue;
+			State tg = w.FindState("TossGrenade");
+			if (tg)
+			{
+				let ps = p.FindPSprite(PSP_WEAPON);
+				if (ps && ps.Caller == w && ps.CurState && Actor.InStateSequence(ps.CurState, tg))
+				{
+					State back = w.FindState("Ready3");
+					if (!back) back = w.GetReadyState();
+					ps.SetState(back);
+					if (Debug(p)) Console.Printf("RSQGN quick t%d: %s left BD22's TossGrenade state", level.maptime, w.GetClassName());
+				}
+			}
+			// a weapon that tosses from its flash layer (BD22's HellishMissile: A_GunFlash("TossGrenadeFlash"))
+			State tf = w.FindState("TossGrenadeFlash");
+			if (tf)
+			{
+				let fl = p.FindPSprite(PSP_FLASH);
+				if (fl && fl.Caller == w && fl.CurState && Actor.InStateSequence(fl.CurState, tf)) fl.SetState(null);
+			}
 		}
 	}
 
