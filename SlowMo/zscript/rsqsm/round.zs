@@ -189,6 +189,21 @@ class RSQSM_Round : Actor
 		flown += level.Vec3Diff(was, pos).Length();
 		if (flown > maxDist) { Destroy(); return; }
 		NearMisses();
+		TailFrame();
+	}
+
+	// THE SLOW-MOTION TAIL (owner 2026-12-16): a long exposure. The round's own speed against its full speed says how slow
+	// the world is; the tail shows about what it would cover at full speed in that time, never longer than it has flown
+	// (no tail poking out of the muzzle). The six lengths are baked meshes (tools/bullet/gen_bullet.py, MODELDEF frames
+	// RSQR A-F): one frame pick a tic, still one model, no particles and no wake (clock.zs Wake skips the round).
+	static const int TAILS[] = { 14, 27, 48, 68, 95, 136 };
+	private void TailFrame()
+	{
+		double s = baseSpeed > 0 ? vel.Length() / baseSpeed : 1.0;
+		double want = min(20.0 / max(s, 0.1), flown + 4.0);
+		int k = 0;
+		while (k < 5 && TAILS[k + 1] <= want) k++;
+		frame = k;
 	}
 
 	// The closest approach to each player's head: a whiz past, a crack close by.
@@ -237,6 +252,64 @@ class RSQSM_Round : Actor
 		Stop;
 	Death:
 		TNT1 A 1 Impact();
+		Stop;
+	}
+}
+
+// THE TAIL RIDER (owner 2026-12-16: the bullet's own tracer tail stretched in slow motion, "performance is always a concern").
+// Brutal Doom fires its bullets as projectiles (ZombieManTracer and kin), drawn by BD22 VR Reloaded's True Bullets with this
+// mod's bullet mesh, so they are not this mod's rounds and their model is not ours to change. While one is slowed, a rider
+// sits on it carrying the same tail stretched (MODELDEF RSQSM_TailRider, frames A-E = 2x to 10x): one model, no particles,
+// gone the moment its bullet is gone or back at full speed. clock.zs Wake attaches it, once per bullet.
+class RSQSM_TailRider : Actor
+{
+	double fullSpeed;
+	Vector3 from;
+	static const int LENS[] = { 27, 48, 68, 95, 136 };
+
+	Default
+	{
+		Radius 1;
+		Height 1;
+		RenderStyle "Add";
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTELEPORT
+		+DONTSPLASH
+		+INVISIBLE
+	}
+
+	static void Attach(Actor bullet, double full)
+	{
+		let r = RSQSM_TailRider(Actor.Spawn("RSQSM_TailRider", bullet.pos, NO_REPLACE));
+		if (!r) return;
+		r.master = bullet;
+		r.fullSpeed = full > 0 ? full : bullet.vel.Length();
+		r.from = bullet.pos;
+	}
+
+	override void Tick()
+	{
+		let b = master;
+		if (!b || !b.bMISSILE || b.vel.Length() < 0.5) { Destroy(); return; }
+		double s = fullSpeed > 0 ? b.vel.Length() / fullSpeed : 1.0;
+		if (s > 0.9) { Destroy(); return; }
+		// the tail: about what the bullet covers at full speed in that time, never longer than it has flown
+		double want = min(20.0 / max(s, 0.1), level.Vec3Diff(from, b.pos).Length() + 14.0);
+		bINVISIBLE = want < LENS[0];
+		int k = 0;
+		while (k < 4 && LENS[k + 1] <= want) k++;
+		frame = k;
+		SetOrigin(b.pos, true);
+		angle = VectorAngle(b.vel.x, b.vel.y);
+		pitch = -VectorAngle(b.vel.xy.Length(), b.vel.z);
+	}
+
+	States
+	{
+	Spawn:
+		RSQT A -1 Bright;
 		Stop;
 	}
 }

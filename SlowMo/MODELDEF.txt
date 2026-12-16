@@ -5,9 +5,50 @@ Model RSQSM_Round
 	Path "models/rsqsm"
 	Model 0 "bullet.obj"
 	Skin 0 "bullet.png"
+	// the slow-motion tail: frames B-F are the same bullet with its tracer 2x to 10x as long (round.zs TailFrame)
+	Model 1 "bullet_t1.obj"
+	Skin 1 "bullet.png"
+	Model 2 "bullet_t2.obj"
+	Skin 2 "bullet.png"
+	Model 3 "bullet_t3.obj"
+	Skin 3 "bullet.png"
+	Model 4 "bullet_t4.obj"
+	Skin 4 "bullet.png"
+	Model 5 "bullet_t5.obj"
+	Skin 5 "bullet.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	FrameIndex RSQR A 0 0
+	FrameIndex RSQR B 1 0
+	FrameIndex RSQR C 2 0
+	FrameIndex RSQR D 3 0
+	FrameIndex RSQR E 4 0
+	FrameIndex RSQR F 5 0
+}
+
+// The tail rider (round.zs RSQSM_TailRider, owner 2026-12-16): another mod's slowed bullet (Brutal Doom's tracers, drawn as
+// BD22 VR's True Bullets) gets this tail behind it in slow motion, the same stretched tracer as the round's frames B-F,
+// without the bullet: frames A-E are the tail 2x to 10x as long.
+Model RSQSM_TailRider
+{
+	Path "models/rsqsm"
+	Model 0 "tail_t1.obj"
+	Skin 0 "bullet.png"
+	Model 1 "tail_t2.obj"
+	Skin 1 "bullet.png"
+	Model 2 "tail_t3.obj"
+	Skin 2 "bullet.png"
+	Model 3 "tail_t4.obj"
+	Skin 3 "bullet.png"
+	Model 4 "tail_t5.obj"
+	Skin 4 "bullet.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	FrameIndex RSQT A 0 0
+	FrameIndex RSQT B 1 0
+	FrameIndex RSQT C 2 0
+	FrameIndex RSQT D 3 0
+	FrameIndex RSQT E 4 0
 }
 
 // THE DOWN PLATE (down.zs / plate.zs, owner 2026-11-07, design/NEAR_DEATH.md v3): drawn the RSQ Wheel's way on stock

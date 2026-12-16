@@ -19,15 +19,25 @@ R = 0.75                      # the round's radius (map units): a 1.5-unit slug,
 PROF = [(4.2, 0.0, 0.00), (3.9, 0.42, 0.04), (3.3, 0.66, 0.09), (2.5, R, 0.14), (0.0, R, 0.30),
         (-0.4, R * 0.92, 0.34), (-4.0, R * 0.55, 0.55), (-9.0, R * 0.22, 0.82), (-14.0, 0.0, 1.00)]
 
-def mesh():
+# THE SLOW-MOTION TAIL (owner 2026-12-16: "the best bullet trail we can get" / "performance is always a concern"): the same
+# bullet with its tracer stretched, one mesh per length, picked as the round's frame (RSQR A-F, MODELDEF): a long exposure in
+# slow motion for one model and no particles. TAILS[k] multiplies the tail's length behind the base (x < -0.4); the skin's u
+# runs the whole tail, so a long tail still fades to nothing at its tip. Lengths: 14, 27, 48, 68, 95, 136 map units.
+TAILS = [1.0, 2.0, 3.5, 5.0, 7.0, 10.0]
+
+def mesh(m=1.0, name='bullet.obj', tail_only=False):
+    # tail_only: the tracer alone, from the base back (RSQSM_TailRider: the stretched tail behind another mod's bullet,
+    # Brutal Doom's tracers drawn as BD22 VR's True Bullets, which carry this same mesh)
     v, vt, f = [], [], []
-    for (x, r, u) in PROF:
+    for (x, r, u) in [q for q in PROF if q[0] <= -0.4] if tail_only else PROF:
+        if x < -0.4: x = -0.4 + (x + 0.4) * m
         for s in range(SEG + 1):
             a = 2 * math.pi * s / SEG
             v.append((x, r * math.cos(a), r * math.sin(a)))
             vt.append((u, s / SEG))
     n = SEG + 1
-    for i in range(len(PROF) - 1):
+    rows = len(v) // n
+    for i in range(rows - 1):
         for s in range(SEG):
             a, b = i * n + s, i * n + s + 1
             c, d = (i + 1) * n + s + 1, (i + 1) * n + s
@@ -36,7 +46,7 @@ def mesh():
     lines += ['v %.4f %.4f %.4f' % p for p in v]
     lines += ['vt %.4f %.4f' % t for t in vt]
     lines += ['f ' + ' '.join('%d/%d' % (k + 1, k + 1) for k in q) for q in f]
-    open(os.path.join(OUT, 'bullet.obj'), 'w').write('\n'.join(lines) + '\n')
+    open(os.path.join(OUT, name), 'w').write('\n'.join(lines) + '\n')
 
 def skin():
     W, H = 64, 8
@@ -55,4 +65,7 @@ def skin():
     im.save(os.path.join(OUT, 'bullet.png'))
 
 if __name__ == '__main__':
-    mesh(); skin(); print('wrote models/rsqsm/bullet.obj and bullet.png')
+    mesh(); skin()
+    for k, m in enumerate(TAILS[1:], 1): mesh(m, 'bullet_t%d.obj' % k)   # frame A is bullet.obj itself
+    for k, m in enumerate(TAILS[1:], 1): mesh(m, 'tail_t%d.obj' % k, tail_only=True)
+    print('wrote models/rsqsm/bullet.obj, bullet_t1-%d.obj, tail_t1-%d.obj and bullet.png' % (len(TAILS) - 1, len(TAILS) - 1))
