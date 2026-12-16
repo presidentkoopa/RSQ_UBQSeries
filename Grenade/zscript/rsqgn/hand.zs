@@ -766,7 +766,7 @@ class RSQGN_Handler : EventHandler
 
 	void QuickTick()
 	{
-		bool tossKey = BDVR();     // +user1 is BD22 VR's Toss Grenade only while BD22 VR Reloaded is loaded
+		bool tossKey = BDVR();     // BD22 VR's own Toss Grenade on +user1 has to be kept out only while BD22 VR Reloaded is loaded
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			if (!playeringame[n]) continue;
@@ -778,8 +778,11 @@ class RSQGN_Handler : EventHandler
 			// its hand animation, pin and toss sounds and its HandGrenade. The weapon is put straight back to ready the
 			// tic it gets there (its first frame, before anything of the toss has run), so nothing of BD22's shows.
 			if (tossKey) { NoBDToss(p); NoBDAmmo(p); }
-			// BD22's key (+user1), pressed this tic (the synced command, so every machine sees it)
-			if (tossKey && (p.cmd.buttons & BT_USER1) && !(p.oldbuttons & BT_USER1)) QuickPress(pmo, n);
+			// THE SERIES' QUICK GRENADE BUTTON (+user1: grip + stick up in RSQ Controls, design/controls/CONTROLS.md), pressed
+			// this tic (the synced command, so every machine sees it). It was read only with BD22 VR loaded, so beside any
+			// other weapon set the button threw nothing: the set's own quick grenade stands down for this pack, and this pack
+			// did not answer (owner 2026-12-16: "only one quick grenade will prevail: RSQ"). Read always now.
+			if ((p.cmd.buttons & BT_USER1) && !(p.oldbuttons & BT_USER1)) QuickPress(pmo, n);
 			if (quickAt[n] <= 0) continue;
 			if (pmo.health <= 0) { quickAt[n] = 0; continue; }
 			int t = level.maptime - (quickAt[n] - QUICK_OUT);

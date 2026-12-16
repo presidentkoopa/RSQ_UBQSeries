@@ -14,7 +14,7 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Start a new game, or respawn without the grenade | You are given the grenade (weapon slot 9) and 3 grenades. It is not put in your hand | Grenades: On (default); Start With (default 3) |
 | Pick the grenade from weapon slot 9 | It comes into the hand, ring in. Its own trigger fires nothing: the buttons and hands below are read instead | |
 | Walk over a grenade, or a pack of three, lying in a map | 1 or 3 grenades. You carry 8, or 16 with a backpack | Grenades in Levels: On (default) puts up to 4 singles and 2 packs beside each map's items |
-| Press Quick Grenade (no key is bound until you bind one), or with BD22 VR Reloaded loaded the engine's +user1 button (its Toss Grenade) | One grenade is thrown from your body along where you look, whatever your hands hold: pin sound after 7 tics, toss sound after 15, out after 17 at 45 units a tic. The next press is taken after 22 tics | Quick Grenade: On (default) |
+| Press Quick Grenade (no key is bound until you bind one), or the series' quick grenade button, +user1 (grip + stick up in RSQ Controls) | One grenade is thrown from your body along where you look, whatever your hands hold: pin sound after 7 tics, toss sound after 15, out after 17 at 45 units a tic. The next press is taken after 22 tics | Quick Grenade: On (default) |
 | Press Quick Grenade with no grenades left | "No grenades" is shown. Nothing is thrown | Quick Grenade: On (default) |
 | Press Quick Grenade while the grenade in your hand has its pin out | Nothing | |
 | Bring the other hand within 12 cm of the ring on the grenade and press the other hand's primary fire | The ring is taken: a short buzz in the other hand | |
@@ -52,7 +52,7 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Press secondary fire on the grenade hand with the pin in | Nothing: the type stays | Alt Fire Changes Type: Off (default On) |
 | Press secondary fire on the grenade hand with the pin in | Nothing: only the Frag exists | Grenade Types: Frag Only (default All Types) |
 | Hold the squeezed grenade at your mouth | Nothing: only the ring pull takes the pin out | Pin With Your Teeth: Off (default On) |
-| Press Quick Grenade or (with BD22 VR Reloaded) +user1 | Nothing | Quick Grenade: Off (default On) |
+| Press Quick Grenade or +user1 | Nothing | Quick Grenade: Off (default On) |
 | Shoot a thrown grenade | Nothing | Shoot Grenades: Off (default On) |
 | Start a new game | You are given no grenade and none are scattered. A grenade you already carry still works in the hand | Grenades: Off (default On) |
 | Shoot a barrel | Doom's own barrel death, unchanged | Barrels: Off (default On) |
@@ -91,7 +91,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | **Basics** | | |
 | Grenades | On | Turns the whole grenade on or off (the barrels have their own switch). |
 | Start With | 3 (0 to 8) | How many grenades you start with in a new game or after dying. |
-| Quick Grenade | On | The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws. |
+| Quick Grenade | On | The Quick Grenade key or the series' quick grenade button throws one, as Brutal Doom throws. |
 | Quick Grenade Key | (key) | The key or button that throws a quick grenade. |
 | Barrels | On | Our barrels, with a blink and one of the new explosions; off leaves the stock barrel. |
 | Grenade Explosion | New | The grenade's blast art: the new pixel-art blast or the original; the damage is the same. |
