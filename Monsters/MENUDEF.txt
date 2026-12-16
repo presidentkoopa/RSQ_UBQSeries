@@ -33,7 +33,7 @@ AddOptionMenu "RSQ_RSOptions"
 OptionValue "RSQMN_MonsterSet"
 {
 	0, "Vanilla"
-	1, "BD22 XMVE"
+	1, "BD22 XMVE / Babel"
 	3, "ColorfulHell"
 }
 
@@ -197,7 +197,7 @@ OptionMenu "RSQMN_Options"
 	Title "RSQ MONSTERS"
 	// tip: How tough every monster is, by color. Beating a Boss raises it.
 	Option "Monster Tier", "rsq_mon_worldtier", "RSQMN_TierNames"
-	// tip: Which monsters you fight: vanilla, Brutal Doom and XMVE, or ColorfulHell.
+	// tip: Which monsters you fight: vanilla, the loaded monster mod's own (Brutal Doom and XMVE, or Project Babel), or ColorfulHell.
 	Option "Monster Set", "rsq_monster_set", "RSQMN_MonsterSet"
 	// tip: A gem over each monster shows its tier. Colorblind aid.
 	Option "Tier Icons", "rs_ch_colorblind", "OnOff"

@@ -20,7 +20,8 @@
 //   0 Vanilla       the id monsters themselves, even with Brutal Doom loaded
 //   1 BD22          BD22 + XMVE Tiers: Brutal Doom's and XMVE's own monsters (no RSQ replacement), on the colour
 //                   ladder by RS_BDTier.zs, drawn from the painted art (RSQ_BDXMTiers_<Colour>.pk3) when loaded.
-//                   Without Brutal Doom loaded, the id monsters on the ladder.
+//                   Without Brutal Doom: the loaded monster mod's own (Project Babel), or the id monsters when none
+//                   is loaded, on the ladder (2026-12-16; before, the id monsters were forced over Babel's).
 //   (2 was MeatGrinder, removed 2026-11-10: a saved 2 reads as ColorfulHell)
 //   3 ColorfulHell  Colourful Hell's colour tiers, capped per family below
 // Default 1 (owner 2026-11-13 19:30, kept by the revert of 11-15 17:32: "this will be our default monster set going

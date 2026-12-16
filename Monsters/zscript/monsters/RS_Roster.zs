@@ -229,8 +229,9 @@ class RS_RosterHandler : EventHandler
 	// change takes effect on the next map (or map restart).
 	//   0 Vanilla      the id classes themselves, even with Brutal Doom loaded
 	//   1 BD22         no RSQ replacement at all: whatever mod is loaded
-	//                  decides. Brutal Doom not loaded (no BD class found at
-	//                  runtime) = Vanilla.
+	//                  decides (Brutal Doom, Project Babel, or nothing: the
+	//                  id monsters). Before 2026-12-16 no Brutal Doom = Vanilla,
+	//                  which forced the id classes over Babel's.
 	//   2 (MeatGrinder, removed 2026-11-10: read as ColorfulHell)
 	//   3 ColorfulHell the CH dials, with the per-family tier caps as before
 	//                  (rs_roster_enable / rs_roster_<family>), plus CH's six
@@ -316,11 +317,12 @@ class RS_RosterHandler : EventHandler
 		if (!cvMonSet) cvMonSet = RSQMN_CvKeep.Find("rsq_monster_set");
 		int set = cvMonSet ? cvMonSet.GetInt() : SET_CH;
 
-		if (set == SET_BD22)
-		{
-			if (BDLoaded()) return;   // hand it to Brutal Doom untouched
-			set = SET_VANILLA;
-		}
+		// BD22 (the default): NO RSQ REPLACEMENT AT ALL, whatever monster mod is loaded decides: Brutal Doom and XMVE,
+		// Project Babel, or the id monsters when nothing replaces them. (Owner 2026-12-16 16:06: "the babel monster
+		// zombieman is supposed to fire a three round burst. why do ours not do that?" Until now, without Brutal Doom
+		// this set forced the id classes, the same as Vanilla, which overrode Babel's own replacements: its art showed
+		// through the tier packs but every monster ran Doom's vanilla attacks.)
+		if (set == SET_BD22) return;
 
 		// ---- VANILLA -- the id monster itself, whatever else is loaded ----
 		//
