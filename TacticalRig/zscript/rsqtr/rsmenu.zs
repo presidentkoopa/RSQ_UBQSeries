@@ -733,7 +733,10 @@ class RSQTR_TipMenu : OptionMenu
 			x0 = (sw - w) / 2;
 			want = sh - h - fh * 0.3;
 			int vrow = VisBottom < mDesc.mScrollTop ? VisBottom : VisBottom - mDesc.mScrollPos;
-			if (mDesc.mDrawTop * cy + (vrow + 1) * fh > want) return;   // no room under this page's rows
+			// NEVER NO PANEL (owner 2026-12-16 12:10: "why do so many menus not have the tooltips i asked for?"): a page
+			// that fills the screen left no room under its rows either, and the panel was not drawn at all. Now it goes over
+			// the half of the screen away from the highlighted row (solid, so the rows under it do not show through)
+			if (mDesc.mDrawTop * cy + (vrow + 1) * fh > want) want = rowY > sh * 0.5 ? fh * 0.3 : sh - h - fh * 0.3;
 		}
 		if (!placed) { curY = want; placed = true; }
 		curY += (want - curY) * 0.35;
