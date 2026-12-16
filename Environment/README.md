@@ -3,9 +3,9 @@
 # RSQ Environment
 
 The world, heard and weathered. Walls, floors and ceilings sound like what they are, and doors sound like what they are
-made of. Rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then. Rain, snow, blood rain, ash or
-hail falls wherever the sky is open, and a heavy storm strikes lightning. Three parts, each with its own switch, built from five community mods that the
-series used to load separately (FancyWorld v2, Universal Ambience, Ambient Decorations, Cosmo Ambience Script and
+made of. Rooms, liquids, skies and decorations hum, drip and burn. Rain, snow, blood rain, ash or
+hail falls wherever the sky is open, and a heavy storm strikes lightning. Three parts, each with its own switch, built from four community mods that the
+series used to load separately (FancyWorld v2, Universal Ambience, Ambient Decorations and
 Universal Rain and Snow v3) and rebuilt to cost next to nothing on a Quest. Doom II's 30th-anniversary palette comes with
 it as an optional colour grade.
 
@@ -21,8 +21,7 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Stand near lava, nukage or slime | Bubbles pop on its surface near you, in pixel art | World: On (default); Liquid Pops (default 6 a second) |
 | Open a door | It sounds like what it is made of: wood, stone or heavy metal, read from its texture | World: On (default) |
 | Walk through rooms | Each room hums, drips, burns or howls by its floor and ceiling: halls echo, caves drip, hell floors churn, skies blow | Ambience: On (default) |
-| Walk past a torch, a burning barrel, a tech column, an evil eye, a heart column or a hanging body | It crackles, buzzes, drones, beats or screams. Brutal Doom 22's and its voxel pack's versions are found as their vanilla originals | Ambience: On (default) |
-| Play for a minute or two | Now and then a dark ambient bed rises and falls, at a random volume | Ambience: On (default); Dark Beds (default 1.0) |
+| Walk past a torch, a burning barrel, a tech column, an evil eye, or a heart column | It crackles, buzzes, drones or beats. Brutal Doom 22's and its voxel pack's versions are found as their vanilla originals | Ambience: On (default) |
 | Stand under an open sky with Weather set | Rain, Snow, Blood Rain, Ash or Hail falls round you in pixel art, most of it ahead of where you look. Rain leans and drifts the way its streaks lean and splashes where it lands near you; hail breaks into a sparkle; one ash flake in twelve is a burning ember. The rain or the wind loops quietly, quieter under a roof | Weather: Rain, Snow, Blood Rain, Ash or Hail (default Off) |
 | Stand in a room that RSQ Glow In The Dark colours, under open sky | The rain and its splashes take half the room's glow colour: cyan rain in a cyan room, magenta in a magenta one | RSQ Glow In The Dark |
 | Stand outside in a Heavy storm (rain, blood rain or hail) | Every 15 to 30 seconds lightning strikes the open ground ahead: the engine's own lightning lights every sky sector, a pixel bolt stands where it hits for half a second, both hands rumble, harder the nearer it is, and the thunder follows by its distance. With RSQ Glow In The Dark the struck room flares and a wave rolls out from the bolt | Weather; Intensity: Heavy; Lightning Flash: On (default); the rumble needs QuestZDoom's haptics on (vr_quake_haptic_level above 0) |
@@ -48,15 +47,15 @@ Options > Radiant Silvergun Options > RSQ Environment
 | World | On | Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material. |
 | 30th Anniversary Palette | Off | Doom II's 30th-anniversary palette over the whole view. Costs a little on Quest while it is on. |
 | **Ambience** | | |
-| Ambience | On | Rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then. |
+| Ambience | On | Rooms, liquids, skies and decorations hum, drip and burn. |
 | Ambience Volume | 1 (0 to 1) | How loud the room sounds are. |
 | **Weather** | | |
 | Weather | Off | Rain, snow, blood rain, ash or hail wherever the sky is open over you. |
 | Intensity | Medium | How hard it comes down. Heavy rain, blood rain or hail brings thunder and lightning. |
-| Test and Debug | (page) | The palette's strength, liquid pops, the dark beds, the weather's amount and volumes, and the debug log. |
+| Test and Debug | (page) | The palette's strength, liquid pops, the ambient voices, the weather's amount and volumes, and the debug log. |
 | Reset All | (button) | Puts every RSQ Environment setting back to its default. Asks first. |
 
-<details><summary>RSQ Environment: Test And Debug (10 rows)</summary>
+<details><summary>RSQ Environment: Test And Debug (9 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -64,7 +63,6 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Palette Strength | 0.75 (0.1 to 1) | How strongly the 30th-anniversary palette colours the view. |
 | Liquid Pops | 6 (0 to 16) | Bubbles a second popping on lava, nukage and slime near you; 0 for none. |
 | **Ambience** | | |
-| Dark Beds | 1 (0 to 1) | How loud the dark beds are that play now and then. |
 | Ambient Voices | 6 (0 to 16) | How many room sounds play at once round each player. More is richer and costs more sound channels. |
 | **Weather** | | |
 | Amount | 1 (0 to 2) | How many drops fall; 1 is the designed amount. |
@@ -87,7 +85,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 | RSQ Glow In The Dark | Weather reads each sector's glow colour (the engine's own, as RSQ Grenade's Neon Crescent does) and tints the rain with it; a lightning strike asks its service for "event.flare" on the struck room and "event.wave" from the bolt. |
 | RSQ Melee | Can ask RSQ Environment's service which sound a door makes ("door.sound", intArg the door's sector), for its door lift. Not asked yet. |
 | Brutal Doom 22, its voxel pack, XMVE | Their decorations are mapped back to the vanilla ones they replace, so they sound as Doom's would. |
-| The five mods it rebuilds | Do not load them with it: each part does what its old mod did, and the old ones would play everything twice. |
+| The four mods it rebuilds | Do not load them with it: each part does what its old mod did, and the old ones would play everything twice. |
 
 Inside the mod, the parts do not double up: with World on, Ambience leaves the liquids to World; with Weather on, it leaves
 the sky to Weather.
@@ -118,14 +116,13 @@ From the five code reads of 2026-12-16 (docs/REVIEWS.md) and the rig (QuestZDoom
 
 Bugs fixed on the way: FancyWorld's bloodfalls were silent (wrong file names); Ambient Decorations matched no decoration
 under Brutal Doom 22 and changed every actor's Species; Universal Ambience's room size test was wrong for a quarter of its
-rooms; 18 of Cosmo's 40 sounds named files that did not exist, and its script changed every player's tid.
+rooms.
 
 ## Credits
 
 - **FancyWorld v2**: its author (credits.txt in v2: Gutawer and PhantomBeta for ZScript help); sounds from id Software,
   Nintendo, Epic Games, Valve, Bungie, Bethesda, Volition and Remedy/Rockstar, as v2's credits list them.
 - **Universal Ambience** and **Ambient Decorations**: their author; their sounds as shipped (many named from Valve's games).
-- **Cosmo Ambience Script**: its author; its dark beds.
 - **Universal Rain and Snow v3**: its author (its LICENSE and credits.txt); its rain, wind and thunder sounds.
 - **The weather's art**: Pokemon Mystery Dungeon: Red Rescue Team (Chunsoft / Nintendo, GBA): the rain, the splash, the hail
   and its sparkle, the blizzard's flakes and the embers, from the owner's rips, recoloured to Doom's palette. The three

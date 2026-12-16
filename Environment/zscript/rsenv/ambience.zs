@@ -1,5 +1,6 @@
-// RSEnv Ambience: Universal Ambience (sector beds) + Ambient Decorations (decoration loops) +
-// Cosmo Ambience (random dark stingers) as one per-map handler and a pool of K voices.
+// RSEnv Ambience: Universal Ambience (sector beds) + Ambient Decorations (decoration loops)
+// as one per-map handler and a pool of K voices. Cosmo Ambience's random horror sounds and Ambient Decorations'
+// corpse scream were taken out (owner 2026-12-16).
 
 class RSEnv_AmbVoice : Actor
 {
@@ -38,7 +39,6 @@ class RSEnv_AmbienceHandler : EventHandler
 	Array<int> crow, ckind;      // ckind: 0 sector bed, 1 decoration
 	Array<Actor> cthing;
 	Array<RSEnv_AmbVoice> voices;
-	int nextShot;
 	bool thingsDone;
 
 	// rebuilt when needed (not saved)
@@ -87,8 +87,7 @@ class RSEnv_AmbienceHandler : EventHandler
 			"rsenv/amb/heart|1.0|T|0|HeartColumn",
 			"rsenv/amb/drone2|1.0|T|0|SkullColumn ShortRedColumn ShortGreenColumn TallRedColumn TallGreenColumn HeadCandles",
 			"rsenv/amb/firesmall|0.05|T|0|RedTorch BlueTorch GreenTorch ShortRedTorch ShortBlueTorch ShortGreenTorch",
-			"rsenv/amb/drone2|0.05|T|0|FloatingSkull",
-			"rsenv/amb/scream|0.1|T|0|BloodyTwitch NonsolidTwitch BrainStem DeadStick LiveStick HangBNoBrain HangTNoBrain HangNoGuts HangTLookingDown HangTLookingUp HangTSkull Meat2 NonsolidMeat2 Meat3 NonsolidMeat3 Meat4 NonsolidMeat4 HeadOnAStick"
+			"rsenv/amb/drone2|0.05|T|0|FloatingSkull"
 		};
 		for (int i = 0; i < R.Size(); i++) dst.Push(R[i]);
 	}
@@ -144,7 +143,6 @@ class RSEnv_AmbienceHandler : EventHandler
 		cell.Clear();
 		ScanSectors();
 		SpawnVoices();
-		nextShot = Level.maptime + Random[RSEnvAmb](350, 1050);
 	}
 
 	// ---- sectors -------------------------------------------------------------------------------
@@ -335,28 +333,11 @@ class RSEnv_AmbienceHandler : EventHandler
 		}
 	}
 
-	// ---- Cosmo's dark stingers: one timer, each player hears it on its own machine only ----------
-	void OneShot()
-	{
-		// every random draw comes before the local volume test, so all machines draw the same
-		nextShot = Level.maptime + Random[RSEnvAmb](350, 2100);
-		String snd = String.Format("rsenv/dark/%d", Random[RSEnvAmb](0, 9));
-		double v = FRandom[RSEnvAmb](0.13, 0.38);
-		let cv = CVar.FindCVar('rsenv_amb_dark');          // nosave, audio only
-		v *= cv ? cv.GetFloat() : 1.0;
-		if (v <= 0) return;
-		for (int p = 0; p < MAXPLAYERS; p++)
-		{
-			if (playeringame[p] && players[p].mo) players[p].mo.A_StartSound(snd, CHAN_AUTO, CHANF_LOCAL, v, ATTN_NONE);
-		}
-	}
-
 	override void WorldTick()
 	{
 		if (off) return;
 		if (!thingsDone) { if (rSnd.Size() == 0) BuildTable(); ScanThings(); }
 		if (Level.maptime % PICK_EVERY == 0) Reassign();
 		StepFades();
-		if (nextShot > 0 && Level.maptime >= nextShot) OneShot();
 	}
 }

@@ -56,7 +56,7 @@ OptionMenu "RSENV_Options"
 	Option "30th Anniversary Palette", "rsenv_palette", "OnOff"
 	StaticText " "
 	StaticText "Ambience", "Gold"
-	// tip: Rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then.
+	// tip: Rooms, liquids, skies and decorations hum, drip and burn.
 	Option "Ambience", "rsenv_ambience", "OnOff"
 	// tip: How loud the room sounds are.
 	Slider "Ambience Volume", "rsenv_amb_vol", 0.0, 1.0, 0.05, 2, "rsenv_ambience"
@@ -67,7 +67,7 @@ OptionMenu "RSENV_Options"
 	// tip: How hard it comes down. Heavy rain, blood rain or hail brings thunder and lightning.
 	Option "Intensity", "rsenv_weather_intensity", "RSENV_Intensity", "rsenv_weather"
 	StaticText " "
-	// tip: The palette's strength, liquid pops, the dark beds, the weather's amount and volumes, and the debug log.
+	// tip: The palette's strength, liquid pops, the ambient voices, the weather's amount and volumes, and the debug log.
 	Submenu "Test and Debug", "RSENV_Test"
 	// tip: Puts every RSQ Environment setting back to its default. Asks first.
 	RSENVResetAll "Reset All", "Reset all RSQ Environment settings?"
@@ -84,8 +84,6 @@ OptionMenu "RSENV_Test"
 	Slider "Liquid Pops", "rsenv_pops", 0, 16, 1, 0, "rsenv_world"
 	StaticText " "
 	StaticText "Ambience", "Gold"
-	// tip: How loud the dark beds are that play now and then.
-	Slider "Dark Beds", "rsenv_amb_dark", 0.0, 1.0, 0.05, 2, "rsenv_ambience"
 	// tip: How many room sounds play at once round each player. More is richer and costs more sound channels.
 	Slider "Ambient Voices", "rsenv_amb_voices", 0, 16, 1, 0, "rsenv_ambience"
 	StaticText " "

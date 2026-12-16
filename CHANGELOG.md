@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-16: RSQ Environment without Cosmo Ambience (owner 18:11)
+
+- **Cosmo Ambience is out of `RSQ_Environment.pk3`.** Its random horror sounds (the "dark beds": 40 files, one every
+  10 to 60 seconds, in the ears wherever you stood) are gone, with the Dark Beds slider and `rsenv_amb_dark`.
+- **The corpse scream is out too**: Ambient Decorations' loop on hanging bodies, twitching corpses and heads on sticks.
+  The rest of Ambient Decorations stays (torches, barrels, lamps, columns, the evil eye).
+- The pk3 is 4.6 MB (was 5.6). Environment now rebuilds four mods, not five; the front page and its own page say so.
+
 ## 2026-12-16: RSQ Droplets and RSQ Texture Lights
 
 - **New: `RSQ_Droplets.pk3`** ([Droplets/](Droplets/README.md)). Droplets 1.3.1 (Josh771) rebuilt for QuestZDoom 17.3: a

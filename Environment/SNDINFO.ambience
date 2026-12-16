@@ -1,4 +1,4 @@
-// RSEnv Ambience: UniversalAmbience + AmbientDecorations + CosmoAmbience, every file mono OGG (22.05 kHz, q3)
+// RSEnv Ambience: UniversalAmbience + AmbientDecorations, every file mono OGG (22.05 kHz, q3)
 rsenv/amb/terminal "sounds/rsenv/terminal.ogg"
 rsenv/amb/flesh "sounds/rsenv/flesh.ogg"
 rsenv/amb/drone2 "sounds/rsenv/drone2.ogg"
@@ -13,7 +13,6 @@ rsenv/amb/nukage "sounds/rsenv/nukage.ogg"
 rsenv/amb/water "sounds/rsenv/water.ogg"
 rsenv/amb/beam "sounds/rsenv/beam.ogg"
 rsenv/amb/slime "sounds/rsenv/slime.ogg"
-rsenv/amb/scream "sounds/rsenv/scream.ogg"
 rsenv/amb/hall "sounds/rsenv/hall.ogg"
 rsenv/amb/firesmall "sounds/rsenv/firesmall.ogg"
 rsenv/amb/marble "sounds/rsenv/marble.ogg"
@@ -22,53 +21,3 @@ rsenv/amb/buzz "sounds/rsenv/buzz.ogg"
 rsenv/amb/windmill "sounds/rsenv/windmill.ogg"
 rsenv/amb/windmed "sounds/rsenv/windmed.ogg"
 rsenv/amb/hell "sounds/rsenv/hell.ogg"
-rsenv/dk0_1 "sounds/rsenv/dark/d0_1.ogg"
-rsenv/dk0_2 "sounds/rsenv/dark/d0_2.ogg"
-rsenv/dk0_3 "sounds/rsenv/dark/d0_3.ogg"
-rsenv/dk0_4 "sounds/rsenv/dark/d0_4.ogg"
-$random rsenv/dark/0 { rsenv/dk0_1 rsenv/dk0_2 rsenv/dk0_3 rsenv/dk0_4 }
-rsenv/dk1_1 "sounds/rsenv/dark/d1_1.ogg"
-rsenv/dk1_2 "sounds/rsenv/dark/d1_2.ogg"
-rsenv/dk1_3 "sounds/rsenv/dark/d1_3.ogg"
-rsenv/dk1_4 "sounds/rsenv/dark/d1_4.ogg"
-$random rsenv/dark/1 { rsenv/dk1_1 rsenv/dk1_2 rsenv/dk1_3 rsenv/dk1_4 }
-rsenv/dk2_1 "sounds/rsenv/dark/d2_1.ogg"
-rsenv/dk2_2 "sounds/rsenv/dark/d2_2.ogg"
-rsenv/dk2_3 "sounds/rsenv/dark/d2_3.ogg"
-rsenv/dk2_4 "sounds/rsenv/dark/d2_4.ogg"
-$random rsenv/dark/2 { rsenv/dk2_1 rsenv/dk2_2 rsenv/dk2_3 rsenv/dk2_4 }
-rsenv/dk3_1 "sounds/rsenv/dark/d3_1.ogg"
-rsenv/dk3_2 "sounds/rsenv/dark/d3_2.ogg"
-rsenv/dk3_3 "sounds/rsenv/dark/d3_3.ogg"
-rsenv/dk3_4 "sounds/rsenv/dark/d3_4.ogg"
-$random rsenv/dark/3 { rsenv/dk3_1 rsenv/dk3_2 rsenv/dk3_3 rsenv/dk3_4 }
-rsenv/dk4_1 "sounds/rsenv/dark/d4_1.ogg"
-rsenv/dk4_2 "sounds/rsenv/dark/d4_2.ogg"
-rsenv/dk4_3 "sounds/rsenv/dark/d4_3.ogg"
-rsenv/dk4_4 "sounds/rsenv/dark/d4_4.ogg"
-$random rsenv/dark/4 { rsenv/dk4_1 rsenv/dk4_2 rsenv/dk4_3 rsenv/dk4_4 }
-rsenv/dk5_1 "sounds/rsenv/dark/d5_1.ogg"
-rsenv/dk5_2 "sounds/rsenv/dark/d5_2.ogg"
-rsenv/dk5_3 "sounds/rsenv/dark/d5_3.ogg"
-rsenv/dk5_4 "sounds/rsenv/dark/d5_4.ogg"
-$random rsenv/dark/5 { rsenv/dk5_1 rsenv/dk5_2 rsenv/dk5_3 rsenv/dk5_4 }
-rsenv/dk6_1 "sounds/rsenv/dark/d6_1.ogg"
-rsenv/dk6_2 "sounds/rsenv/dark/d6_2.ogg"
-rsenv/dk6_3 "sounds/rsenv/dark/d6_3.ogg"
-rsenv/dk6_4 "sounds/rsenv/dark/d6_4.ogg"
-$random rsenv/dark/6 { rsenv/dk6_1 rsenv/dk6_2 rsenv/dk6_3 rsenv/dk6_4 }
-rsenv/dk7_1 "sounds/rsenv/dark/d7_1.ogg"
-rsenv/dk7_2 "sounds/rsenv/dark/d7_2.ogg"
-rsenv/dk7_3 "sounds/rsenv/dark/d7_3.ogg"
-rsenv/dk7_4 "sounds/rsenv/dark/d7_4.ogg"
-$random rsenv/dark/7 { rsenv/dk7_1 rsenv/dk7_2 rsenv/dk7_3 rsenv/dk7_4 }
-rsenv/dk8_1 "sounds/rsenv/dark/d8_1.ogg"
-rsenv/dk8_2 "sounds/rsenv/dark/d8_2.ogg"
-rsenv/dk8_3 "sounds/rsenv/dark/d8_3.ogg"
-rsenv/dk8_4 "sounds/rsenv/dark/d8_4.ogg"
-$random rsenv/dark/8 { rsenv/dk8_1 rsenv/dk8_2 rsenv/dk8_3 rsenv/dk8_4 }
-rsenv/dk9_1 "sounds/rsenv/dark/d9_1.ogg"
-rsenv/dk9_2 "sounds/rsenv/dark/d9_2.ogg"
-rsenv/dk9_3 "sounds/rsenv/dark/d9_3.ogg"
-rsenv/dk9_4 "sounds/rsenv/dark/d9_4.ogg"
-$random rsenv/dark/9 { rsenv/dk9_1 rsenv/dk9_2 rsenv/dk9_3 rsenv/dk9_4 }

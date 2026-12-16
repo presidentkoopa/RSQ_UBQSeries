@@ -475,7 +475,7 @@ Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimiza
 
 [RSQ Environment - Main Page](Environment/README.md)
 
-The world, heard and weathered, in three parts with a switch each. **World**: walls, floors and ceilings sound like what they are, doors sound like what they are made of, and lava, nukage and slime pop near you. **Ambience**: rooms, liquids, skies and decorations hum, drip and burn, with a dark bed now and then. **Weather**: rain, snow, blood rain or ash wherever the sky is open, with lightning and thunder in a heavy storm. Doom II's 30th-anniversary palette comes with it as an optional colour grade. It replaces five mods the pack used to load (FancyWorld, Universal Ambience, Ambient Decorations, Cosmo's Ambience Script and Universal Rain and Snow), rebuilt for the Quest: a map starts in a few milliseconds where FancyWorld took up to two thirds of a second, a pool of a few voices plays what hundreds of looping actors did, and the weather is engine particles instead of an actor and a trace for every drop. The ambience and weather audio went from 26.5 MB to 2.6 MB.
+The world, heard and weathered, in three parts with a switch each. **World**: walls, floors and ceilings sound like what they are, doors sound like what they are made of, and lava, nukage and slime pop near you. **Ambience**: rooms, liquids, skies and decorations hum, drip and burn. **Weather**: rain, snow, blood rain or ash wherever the sky is open, with lightning and thunder in a heavy storm. Doom II's 30th-anniversary palette comes with it as an optional colour grade. It replaces four mods the pack used to load (FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow), rebuilt for the Quest: a map starts in a few milliseconds where FancyWorld took up to two thirds of a second, a pool of a few voices plays what hundreds of looping actors did, and the weather is engine particles instead of an actor and a trace for every drop. The ambience and weather audio went from 26.5 MB to 2.6 MB.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -576,7 +576,7 @@ RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edit
 RSQ Controls
 RSQ DistanceGrab
 RSQ Droplets             (in place of Droplets; vanilla blood only, Brutal Doom keeps its own)
-RSQ Environment          (in place of FancyWorld, Universal Ambience, Ambient Decorations, Cosmo's Ambience and Universal Rain and Snow)
+RSQ Environment          (in place of FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow)
 RSQ FnF
 RSQ FXLab Guns
 RSQ FXLab Hits
