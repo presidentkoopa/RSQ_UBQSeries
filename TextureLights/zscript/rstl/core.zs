@@ -7,8 +7,9 @@
 //     texture width (and the same down the wall); flats the same on their 64-unit grid;
 //   - does it a few hundred lines a tic after the map starts, never in the load;
 //   - keeps each lamp as a row of numbers, and only the lamps near a player become anything you can see;
-//   - shows a lamp as a glow that needs no dynamic lights (a halo on the wall or ceiling, a pool of light on the
-//     floor under a ceiling lamp), and adds a real dynamic light from a small pool when the player has them on;
+//   - makes the lamp itself glow in the dark (a brightmap of its own pixels: GLDEFS.rstl), and paints the light
+//     it throws onto the floor and the wall round it (zscript/rstl/sheets.zs): no dynamic lights needed, and a
+//     real dynamic light is added from a small pool when the player has them on;
 //   - lets you shoot a lamp out.
 
 class RSTL_Handler : EventHandler
@@ -32,7 +33,6 @@ class RSTL_Handler : EventHandler
 	Array<double> rX, rY, rZ, rNx, rNy;
 	Array<int> rCol, rReach, rFlags, rSec, rLine, rTex;
 	Array<double> rStr, rHalf;      // strength; how big its halo may be (room to the wall's ends)
-	Array<Actor> rHalo;
 	int nLamps;
 
 	// ---- the build ----
@@ -42,8 +42,8 @@ class RSTL_Handler : EventHandler
 	Array<int> redo;                // lines whose texture changed
 
 	// ---- showing ----
-	int sweepAt, nHalo, denied;
-	double rangeMul;
+	int sweepAt;
+	bool wasOn;
 	Array<Actor> lights;            // the dynamic lights (a pool)
 	Array<int> lightRec;
 	int lightsAt;
@@ -119,7 +119,7 @@ class RSTL_Handler : EventHandler
 		skyTex = skyflatnum;
 		ReadTable();
 		if (e.IsSaveGame || e.IsReopen) return;     // the lamps came back with the save
-		bLine = 0; bSec = 0; built = false; nLamps = 0; rangeMul = 1;
+		bLine = 0; bSec = 0; built = false; nLamps = 0;
 	}
 
 	void AddLamp(Vector3 p, Vector2 n, int flags, int hs, double scale, Sector sec, int line, int tex, double half)
@@ -129,7 +129,6 @@ class RSTL_Handler : EventHandler
 		rX.Push(p.x); rY.Push(p.y); rZ.Push(p.z); rNx.Push(n.x); rNy.Push(n.y);
 		rCol.Push(hsCol[hs]); rReach.Push(int(min(320.0, hsReach[hs] * scale))); rStr.Push(min(1.0, hsStr[hs] * sqrt(scale)));
 		rFlags.Push(flags); rSec.Push(sec.Index()); rLine.Push(line); rTex.Push(tex); rHalf.Push(half);
-		rHalo.Push(null);
 		nLamps++;
 	}
 

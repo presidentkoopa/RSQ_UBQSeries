@@ -9,7 +9,7 @@ class RSXS_Shoot : EventHandler
 		int done = 0;
 		for (int i = 0; i < h.rX.Size() && done < 3; i++)
 		{
-			if (!h.rHalo[i] || (h.rFlags[i] & 1) || h.rX[i] > -500) continue;
+			if ((h.rFlags[i] & 5) || h.rX[i] > -500) continue;
 			if (h.ShotAt((h.rX[i] + 1, h.rY[i] + 3, h.rZ[i] - 2))) { done++; Console.Printf("SHOOT put out lamp %d at %.0f %.0f %.0f", i, h.rX[i], h.rY[i], h.rZ[i]); }
 		}
 	}

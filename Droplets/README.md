@@ -5,7 +5,7 @@
 Droplets 1.3.1 (Josh771), rebuilt for stock QuestZDoom 17.3. Vanilla blood flies as drops and marks the floor, wall or
 ceiling where each drop lands, and the marks stay for the whole map. No drop is an actor and no mark is an actor.
 
-Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT). Not yet seen in a headset.
+Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT).
 
 <a name="how-to-play"></a>
 ## How to play
@@ -105,7 +105,7 @@ over the fight; each is a draw call into the canvas, capped at Paint Speed (120)
 
 ## Limits
 
-- Seen on the rig only. What the painter's draw calls cost on a Quest's GPU is not measured: lower Paint Speed if a big
+- What the painter's draw calls cost on a Quest's GPU is not measured: lower Paint Speed if a big
   fight stutters.
 - Needs the game's custom shaders (on by default). It works with the lite shader on. With `gl_customshader` off it was
   not verified.

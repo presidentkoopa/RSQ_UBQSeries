@@ -1,0 +1,3 @@
+server int rsxl_lamp = 0;
+server int rsxl_kind = 0;
+server int rsxl_dist = 200;

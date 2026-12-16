@@ -1,0 +1,12 @@
+version "4.14"
+// TEST ONLY: every sector's light becomes rsxd_light at tic 2 (a dark map on demand).
+class RSXD_Dark : EventHandler
+{
+	override void WorldTick()
+	{
+		if (level.maptime != 2) return;
+		let cv = CVar.FindCVar("rsxd_light"); int ll = cv ? cv.GetInt() : 80;
+		if (ll < 0) return;
+		for (int i = 0; i < level.sectors.Size(); i++) level.sectors[i].SetLightLevel(ll);
+	}
+}

@@ -3,6 +3,19 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-16: RSQ Texture Lights: lamps that glow in the dark, and light painted onto the room (owner 18:20)
+
+- **Lamps glow in the dark.** `tools/gen_lights.py` now writes a brightmap for each of the 112 lamp textures: the
+  lamp's own pixels are drawn at full brightness whatever the room's light is. Free at run time.
+- **Painted light replaces the glow sprites.** Floors and walls are cut into 512-unit sheets; each sheet a lamp reaches
+  gets a 32 x 32 picture of the light on it, with a line traced from the lamp to every floor texel so walls, pillars
+  and door frames cast shadows. Painted into a canvas the way RSQ Droplets paints blood, and shown by ONE additive
+  model a sheet (24 at once), whatever the number of lamps. `zscript/rstl/sheets.zs`, `paint.zs`.
+- Options: Light On Floors and Light On Walls (were Light Pools and Glows); Lit Stretches At Once (was Glows At Once);
+  Paint Speed is new. Doom II MAP01 on the rig: 0.19 ms a tic while the light is worked out, 0.04 after.
+- Not built yet (owner: later): things standing near a lamp getting brighter.
+- `tools/build_all.py`: the Droplets and Texture Lights packs no longer carry their `build.sh`.
+
 ## 2026-12-16: RSQ Environment without Cosmo Ambience (owner 18:11)
 
 - **Cosmo Ambience is out of `RSQ_Environment.pk3`.** Its random horror sounds (the "dark beds": 40 files, one every
@@ -17,14 +30,14 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   drop's arc is traced once when it is shed, the drop is one engine particle, and its mark is painted into a canvas
   texture shown by one flat model per stretch of floor, wall or ceiling. On the rig's scripted fight: 25 actors at peak
   where Droplets had 460, and all 1,500 marks kept. Adds wall runs, ceiling drips, pools, boot prints, blood trails and
-  swing spray. Takes only blood no other mod has taken. Rig only so far.
+  swing spray. Takes only blood no other mod has taken.
 - **Canvas textures in VR.** The canvas pass draws through last frame's HUD matrix while a headset is on (the survey's
   open question), but a clip rectangle is a scissor in the canvas's own texels: scissored fills are exact.
   `Droplets/zscript/rsdr/paint.zs` says how.
 - **New: `RSQ_TextureLights.pk3`** ([TextureLights/](TextureLights/README.md)). Texture Lights (Marisa Kirisame) rebuilt:
   the lamp table is read from Doom II's own textures (`tools/gen_lights.py`), lamps are found by arithmetic a slice a
   tic (0.4 to 1.4 ms where the original spent 82 to 355 ms in the load), and they show as glows and floor pools with
-  dynamic lights off. A pool of 16 real lights when they are on. Lamps can be shot out. Rig only so far.
+  dynamic lights off. A pool of 16 real lights when they are on. Lamps can be shot out.
 - Both are in `tools/build_all.py`, `tools/rsmenu/gen_rsmenu.sh`, the tip tool's looks and the front page.
 
 ## 2026-12-16: Project Babel tier packs

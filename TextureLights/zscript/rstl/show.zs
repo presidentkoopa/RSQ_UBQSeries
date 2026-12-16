@@ -1,8 +1,8 @@
-// RSQ Texture Lights: what a lamp looks like, and only near a player.
+// RSQ Texture Lights: the lamps near a player: what is checked, the dynamic light pool, shooting a lamp out.
+// (The light itself is painted: zscript/rstl/sheets.zs.)
 
 extend class RSTL_Handler
 {
-	clearscope int HaloBudget() { return clamp(rstl_halos, 0, 400); }
 	clearscope int LightBudget() { return clamp(rstl_lightcount, 0, 64); }
 
 	// The nearest player's distance, squared (flat), to a lamp.
@@ -19,93 +19,19 @@ extend class RSTL_Handler
 		return best;
 	}
 
-	// How lit the lamp is: its own sector's light. A lamp in a room whose lights are out is nearly out.
-	double Lit(int i)
-	{
-		int ll = level.sectors[rSec[i]].lightlevel;
-		return clamp((ll - 80) / 120.0, 0.12, 1.0);
-	}
-
-	// A wall lamp gets a halo on the wall. A ceiling lamp gets a pool of light on the floor under it (or, with pools
-	// off, a halo on the ceiling). A lit floor gets nothing of its own: it only feeds the dynamic lights.
-	bool Wants(int fl)
-	{
-		if (!(fl & F_FLAT)) return rstl_glow;
-		if (fl & F_CEIL) return rstl_pools || rstl_glow;
-		return false;
-	}
-
-	void Show(int i)
-	{
-		int fl = rFlags[i];
-		if (rHalo[i] || !Wants(fl)) return;
-		if (nHalo >= HaloBudget()) { denied++; return; }
-		double bright = clamp(rstl_bright, 0.1, 2.0) * rStr[i] * Lit(i);
-		Color col = rCol[i];
-		Actor a;
-		double size, alpha;
-		if (!(fl & F_FLAT))
-		{
-			a = Actor.Spawn("RSTL_HaloWall", (rX[i], rY[i], rZ[i]), NO_REPLACE);
-			a.angle = atan2(rNy[i], rNx[i]);
-			size = min(rReach[i] * 0.9, rHalf[i] * 2);
-			alpha = min(1.0, 1.15 * bright);
-		}
-		else
-		{
-			Sector s = level.sectors[rSec[i]];
-			double fz = s.floorplane.ZatPoint((rX[i], rY[i]));
-			double drop = rZ[i] - fz;
-			if (rstl_pools && drop > 24 && drop < 400)
-			{
-				a = Actor.Spawn("RSTL_PoolSpot", (rX[i], rY[i], fz), NO_REPLACE);
-				size = clamp(rReach[i] * 0.55 + drop * 0.3, 48, 170);
-				alpha = min(0.45, 0.34 * bright * clamp(160.0 / drop, 0.35, 1.0));
-			}
-			else
-			{
-				a = Actor.Spawn("RSTL_HaloFlat", (rX[i], rY[i], rZ[i] - 0.6), NO_REPLACE);
-				size = rReach[i] * 0.8;
-				alpha = min(1.0, 1.15 * bright);
-			}
-		}
-		a.SetShade(col);
-		a.scale = (size / 64.0, size / 64.0);
-		a.alpha = alpha;
-		rHalo[i] = a; nHalo++;
-	}
-
-	void Hide(int i)
-	{
-		if (rHalo[i]) { rHalo[i].Destroy(); rHalo[i] = null; nHalo--; }
-	}
-
-	// A slice of the lamps a tic: near ones are shown, far ones put away, and what can change is checked (the
-	// wall's texture, the room's light, a ceiling that moved).
+	// A slice of the lamps a tic: what can change near a player is checked (the wall's texture, a ceiling that moved).
 	void Sweep()
 	{
 		int n = rX.Size();
 		if (!n) return;
-		// When more lamps are in range than may be shown, the range draws in until the nearest ones fit, and lets
-		// out again when there is room: the glows you get are the ones nearest you, whatever order the map lists them.
-		double on = rstl_range * rangeMul, off = on + 128;
-		on *= on; off *= off;
+		double on = rstl_range; on *= on;
 		int todo = min(n, SWEEP_N);
 		for (int c = 0; c < todo; c++)
 		{
 			int i = sweepAt;
-			if (++sweepAt >= n)
-			{
-				sweepAt = 0;
-				if (denied > 0) rangeMul = max(0.2, rangeMul * 0.85);
-				else if (nHalo < HaloBudget() * 3 / 4) rangeMul = min(1.0, rangeMul * 1.1);
-				denied = 0;
-			}
+			if (++sweepAt >= n) sweepAt = 0;
 			int fl = rFlags[i];
-			if (fl & F_DEAD) continue;
-			double d = Near2(i);
-			if (d > off) { if (rHalo[i]) Hide(i); continue; }
-			if (d > on) continue;
+			if ((fl & F_DEAD) || Near2(i) > on) continue;
 			// still the texture it was read from?
 			if (fl & F_FLAT)
 			{
@@ -113,7 +39,8 @@ extend class RSTL_Handler
 				int which = (fl & F_CEIL) ? Sector.ceiling : Sector.floor;
 				if (int(s.GetTexture(which)) != rTex[i]) { Kill(i); continue; }
 				double z = which == Sector.ceiling ? s.ceilingplane.ZatPoint((rX[i], rY[i])) : s.floorplane.ZatPoint((rX[i], rY[i]));
-				if (z != rZ[i]) { rZ[i] = z; Hide(i); }
+				if (abs(z - rZ[i]) > 8 && (fl & F_CEIL)) { rZ[i] = z; StaleLamp(i); }        // a lit ceiling that moved: its pool is worked out again
+				else rZ[i] = z;
 			}
 			else
 			{
@@ -126,16 +53,13 @@ extend class RSTL_Handler
 					Kill(i); continue;
 				}
 			}
-			if (!rHalo[i]) Show(i);
-			else if (!Wants(fl)) Hide(i);
-			else if (!(fl & F_FLAT)) rHalo[i].alpha = min(1.0, 1.15 * clamp(rstl_bright, 0.1, 2.0) * rStr[i] * Lit(i));
 		}
 	}
 
 	void Kill(int i)
 	{
-		Hide(i);
 		rFlags[i] |= F_DEAD;
+		StaleLamp(i);
 		for (int k = 0; k < lightRec.Size(); k++) if (lightRec[k] == i) { lightRec[k] = -1; if (lights[k]) lights[k].args[3] = 0; }
 	}
 
@@ -207,20 +131,45 @@ extend class RSTL_Handler
 	{
 		if (!rstl_on)
 		{
-			if (nHalo > 0 || lightsOn) { for (int i = 0; i < rX.Size(); i++) Hide(i); bool l = lightsOn; if (l) { for (int k = 0; k < lights.Size(); k++) if (lights[k]) lights[k].Destroy(); lights.Clear(); lightRec.Clear(); lightsOn = false; } }
+			if (wasOn)
+			{
+				wasOn = false;
+				ReleaseAll(true);
+				for (int k = 0; k < lights.Size(); k++) if (lights[k]) lights[k].Destroy();
+				lights.Clear(); lightRec.Clear(); lightsOn = false;
+			}
 			return;
 		}
+		wasOn = true;
 		if (!built) { BuildSlice(); return; }
+		double t0 = rstl_debug ? MSTimeF() : 0;
 		if (redo.Size())
 		{
 			// a line whose texture changed: its dead lamps stay dead rows, the new texture's lamps are added
 			int li = redo[redo.Size() - 1]; redo.Pop();
 			DoLine(level.lines[li]);
 		}
+		// lamps that have no sheets yet (the map's own at first, a thrown switch's later)
+		for (int c = 0; c < PAIR_A_TIC && pairAt < rX.Size(); c++) LampSheets(pairAt++);
 		Sweep();
+		if (jOn) JobStep();
 		if (++lightsAt >= 12) { lightsAt = 0; GiveLights(); }
-		if (rstl_debug && level.maptime % 350 == 349)
-			Console.Printf("RSTL t%d: %d lamps, %d glows and pools shown, %d dynamic lights", level.maptime, nLamps, nHalo, lightsOn ? lights.Size() : 0);
+		if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); }
+		SheetTick();
+		if (rstl_debug)
+		{
+			double dt = MSTimeF() - t0;
+			workMs += dt; if (dt > workMax) workMax = dt;
+			if (level.maptime % 350 == 349)
+			{
+				int shown = 0, ready = 0, runs = 0;
+				for (int k = 0; k < SMAX; k++) if (tSheet[k]) shown++;
+				for (int s = 0; s < sKey.Size(); s++) if (sState[s]) { ready++; runs += sRunCount[s]; }
+				Console.Printf("RSTL t%d: %d lamps, %d sheets (%d worked out, %d runs, %d traces), %d shown, %d dynamic lights, %.3f ms a tic (worst %.2f)",
+					level.maptime, nLamps, sKey.Size(), ready, runs, traceN, shown, lightsOn ? lights.Size() : 0, workMs / 350, workMax);
+				workMs = 0; workMax = 0;
+			}
+		}
 	}
 
 	// ---- shooting a lamp out ----
@@ -230,14 +179,14 @@ extend class RSTL_Handler
 		ShotAt(e.DamagePosition);
 	}
 
-	// A shot landed at p: the showing lamp within 14 units of it, if any, goes out.
+	// A shot landed at p: the lamp within 14 units of it, if any, goes out.
 	bool ShotAt(Vector3 p)
 	{
 		int best = -1; double bd = 14 * 14;
 		int n = rX.Size();
 		for (int i = 0; i < n; i++)
 		{
-			if (!rHalo[i] || (rFlags[i] & F_DEAD)) continue;        // only a lamp that is showing can be shot
+			if (rFlags[i] & F_DEAD) continue;
 			double dx = rX[i] - p.x, dy = rY[i] - p.y, dz = rZ[i] - p.z;
 			double d = dx * dx + dy * dy + dz * dz;
 			if (d < bd) { bd = d; best = i; }
@@ -274,41 +223,7 @@ extend class RSTL_Handler
 	}
 }
 
-// ---- the glows: one shaded sprite each, coloured by SetShade; they sit still and run no script ----
-class RSTL_HaloBase : Actor
-{
-	Default
-	{
-		+NOBLOCKMAP
-		+NOGRAVITY
-		+NOINTERACTION
-		+NOTELEPORT
-		+DONTSPLASH
-		+NOTONAUTOMAP
-		+BRIGHT
-		RenderStyle "AddShaded";
-		Radius 1;
-		Height 1;
-	}
-	States
-	{
-	Spawn:
-		RSTH A -1;
-		Stop;
-	}
-}
-class RSTL_HaloWall : RSTL_HaloBase { Default { +WALLSPRITE } }
-class RSTL_HaloFlat : RSTL_HaloBase { Default { +FLATSPRITE } }
-class RSTL_PoolSpot : RSTL_HaloBase
-{
-	Default { +FLATSPRITE +MOVEWITHSECTOR -NOINTERACTION }
-	States
-	{
-	Spawn:
-		RSTP A -1;
-		Stop;
-	}
-}
+// ---- a lamp that was shot out: one dark, still mark over it ----
 class RSTL_Dead : Actor
 {
 	Default

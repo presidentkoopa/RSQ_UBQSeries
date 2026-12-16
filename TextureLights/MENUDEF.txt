@@ -18,7 +18,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: Lamps that glow where the textures show lamps, with or without dynamic lights.
+	// tip: Lamps that glow in the dark and throw light on the floor and walls, with or without dynamic lights.
 	Submenu "RSQ Texture Lights", "RSTL_Options"
 	RSTLResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
@@ -30,10 +30,10 @@ OptionMenu "RSTL_Options"
 	Title "RSQ TEXTURE LIGHTS"
 	// tip: Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all.
 	Option "Texture Lights", "rstl_on", "OnOff"
-	// tip: A glow on each lamp near you. It needs no dynamic lights, so it shows on a stock Quest.
-	Option "Glows", "rstl_glow", "OnOff", "rstl_on"
-	// tip: A ceiling lamp lights a soft pool on the floor under it.
-	Option "Light Pools", "rstl_pools", "OnOff", "rstl_on"
+	// tip: Lamps light the floor under and in front of them, and walls and pillars shadow it. It needs no dynamic lights.
+	Option "Light On Floors", "rstl_pools", "OnOff", "rstl_on"
+	// tip: A lamp's glow on the wall round it. It needs no dynamic lights.
+	Option "Light On Walls", "rstl_glow", "OnOff", "rstl_on"
 	// tip: Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on.
 	Option "Dynamic Lights", "rstl_lights", "OnOff", "rstl_on"
 	// tip: A shot on a lamp puts it out for the rest of the map.
@@ -41,7 +41,7 @@ OptionMenu "RSTL_Options"
 	// tip: How bright the lamps are.
 	Slider "Brightness", "rstl_bright", 0.25, 2.0, 0.05, 2, "rstl_on"
 	StaticText " "
-	// tip: The range, how many glows and dynamic lights show at once, and the debug log.
+	// tip: The range, how much lit floor and wall and how many dynamic lights show at once, and the debug log.
 	Submenu "Test and Debug", "RSTL_Test"
 	// tip: Puts every RSQ Texture Lights setting back to its default. Asks first.
 	RSTLResetAll "Reset All", "Reset all RSQ Texture Lights settings?"
@@ -53,8 +53,10 @@ OptionMenu "RSTL_Test"
 	Title "RSQ TEXTURE LIGHTS: TEST AND DEBUG"
 	// tip: Lamps farther than this from every player are not shown.
 	Slider "Range", "rstl_range", 400, 2000, 50, 0, "rstl_on"
-	// tip: The most glows and pools shown at once. Each is one draw per eye.
-	Slider "Glows At Once", "rstl_halos", 16, 400, 8, 0, "rstl_on"
+	// tip: The most stretches of lit floor and wall shown at once, nearest first. Each is one draw per eye, however many lamps light it.
+	Slider "Lit Stretches At Once", "rstl_sheets", 4, 40, 1, 0, "rstl_on"
+	// tip: How much light is painted in a tic. Lower is lighter on the Quest; light then takes longer to appear.
+	Slider "Paint Speed", "rstl_fills", 40, 1000, 20, 0, "rstl_on"
 	// tip: The most dynamic lights at once, given to the lamps nearest you.
 	Slider "Dynamic Lights At Once", "rstl_lightcount", 0, 64, 1, 0, "rstl_on"
 	StaticText " "

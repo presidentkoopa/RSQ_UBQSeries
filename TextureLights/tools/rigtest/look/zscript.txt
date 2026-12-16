@@ -1,0 +1,32 @@
+version "4.14"
+// TEST ONLY (load after RSQ_TextureLights): at tic 30 stands the player in front of a lamp, looking at it.
+// rsxl_lamp: the n-th live lamp of rsxl_kind (0 wall, 1 ceiling); rsxl_dist: how far back.
+class RSXL_Look : EventHandler
+{
+	override void WorldTick()
+	{
+		let p = players[0].mo; if (!p || level.maptime != 30) return;
+		let h = RSTL_Handler.Get(); if (!h) return;
+		int want = CVar.FindCVar("rsxl_lamp").GetInt(), kind = CVar.FindCVar("rsxl_kind").GetInt(), dist = CVar.FindCVar("rsxl_dist").GetInt();
+		int seen = 0;
+		for (int i = 0; i < h.rX.Size(); i++)
+		{
+			int fl = h.rFlags[i];
+			if (fl & 4) continue;
+			if (kind == 0 && (fl & 1)) continue;
+			if (kind == 1 && (fl & 3) != 3) continue;
+			if (seen++ != want) continue;
+			Vector3 at;
+			if (kind == 0) at = (h.rX[i] + h.rNx[i] * dist, h.rY[i] + h.rNy[i] * dist, 0);
+			else at = (h.rX[i] - dist, h.rY[i], 0);
+			Sector s = level.PointInSector(at.xy);
+			at.z = s.floorplane.ZatPoint(at.xy);
+			p.SetOrigin(at, false);
+			p.angle = atan2(h.rY[i] - at.y, h.rX[i] - at.x);
+			p.bNoClip = true; p.bInvulnerable = true;
+			Console.Printf("LOOK lamp %d at %.0f %.0f %.0f, standing at %.0f %.0f %.0f, sector light %d", i, h.rX[i], h.rY[i], h.rZ[i], at.x, at.y, at.z, level.sectors[h.rSec[i]].lightlevel);
+			return;
+		}
+		Console.Printf("LOOK: only %d such lamps", seen);
+	}
+}

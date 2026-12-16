@@ -1,0 +1,1 @@
+server int rsxd_light = 80;

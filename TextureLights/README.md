@@ -3,17 +3,22 @@
 # RSQ Texture Lights
 
 Texture Lights (Marisa Kirisame), rebuilt for stock QuestZDoom 17.3. Every lamp drawn on a wall, floor or ceiling
-texture gives light, and it shows with the game's dynamic lights off, which is how a Quest ships.
+texture glows in the dark and throws light on the floor and the wall round it, with shadows, and it does so with the
+game's dynamic lights off, which is how a Quest ships.
 
-Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT). Not yet seen in a headset.
+<p align="center"><img src="tools/painted_light.png" alt="An exit sign's red light on the floor of a dark room, cut by the door frame"></p>
+
+Doom II MAP01 with the room's light turned down: the exit sign and the door's lamps glow, and the sign's light falls
+through the doorway onto the floor. No dynamic light is on.
 
 <a name="how-to-play"></a>
 ## How to play
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Walk into a room with lamps on its walls | Each lamp near you has a glow in its own colour, dimmer where the room's light is low | Glows: On (default) |
-| Stand under a lit ceiling | A soft pool of light lies on the floor under every few panels | Light Pools: On (default) |
+| Walk into a dark room with lamps in it | The lamps themselves are bright: their own pixels ignore the room's darkness | |
+| Look at the floor near a lamp | Its light lies on the floor in its colour, wide and soft under a high lamp, tight under a low one. A wall, a pillar or a door frame in the way leaves a shadow | Light On Floors: On (default) |
+| Look at the wall round a lamp | A glow in the lamp's colour | Light On Walls: On (default) |
 | Turn on the game's Dynamic Lights | The lamps nearest you also cast real light, from a pool of 16 | Dynamic Lights: On (default) |
 | Shoot a lamp | It goes out for the rest of the map: sparks, a break, a dark mark | Shoot Out Lamps: On (default) |
 | Throw a switch | The switch's lamp is read again from its new texture | |
@@ -32,20 +37,21 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 | Option | Default | What it does |
 |---|---|---|
 | Texture Lights | On | Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all. |
-| Glows | On | A glow on each lamp near you. It needs no dynamic lights, so it shows on a stock Quest. |
-| Light Pools | On | A ceiling lamp lights a soft pool on the floor under it. |
+| Light On Floors | On | Lamps light the floor under and in front of them, and walls and pillars shadow it. It needs no dynamic lights. |
+| Light On Walls | On | A lamp's glow on the wall round it. It needs no dynamic lights. |
 | Dynamic Lights | On | Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on. |
 | Shoot Out Lamps | On | A shot on a lamp puts it out for the rest of the map. |
 | Brightness | 1 (0.25 to 2) | How bright the lamps are. |
-| Test and Debug | (page) | The range, how many glows and dynamic lights show at once, and the debug log. |
+| Test and Debug | (page) | The range, how much lit floor and wall and how many dynamic lights show at once, and the debug log. |
 | Reset All | (button) | Puts every RSQ Texture Lights setting back to its default. Asks first. |
 
-<details><summary>RSQ Texture Lights: Test And Debug (4 rows)</summary>
+<details><summary>RSQ Texture Lights: Test And Debug (5 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | Range | 1100 (400 to 2000) | Lamps farther than this from every player are not shown. |
-| Glows At Once | 96 (16 to 400) | The most glows and pools shown at once. Each is one draw per eye. |
+| Lit Stretches At Once | 24 (4 to 40) | The most stretches of lit floor and wall shown at once, nearest first. Each is one draw per eye, however many lamps light it. |
+| Paint Speed | 300 (40 to 1000) | How much light is painted in a tic. Lower is lighter on the Quest; light then takes longer to appear. |
 | Dynamic Lights At Once | 16 (0 to 64) | The most dynamic lights at once, given to the lamps nearest you. |
 | Debug Log | Off | Prints how many lamps the map has and how long finding them took, then what is shown every 10 seconds. |
 
@@ -61,9 +67,19 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 - **Lamps are found by arithmetic.** The original tested every pixel of every wall and every map unit of every
   sector's bounding box while the map loaded. This one computes the first repeat of the lamp's pixel along a wall and
   steps by the texture's width, 300 lines a tic after the map starts.
-- **A lamp is a row of numbers.** Only lamps near a player become anything: a shaded sprite for the glow, and one of
-  16 pooled dynamic lights when the game draws them. When more lamps are in range than may be shown, the range draws in
-  so the nearest ones get the glows.
+- **A lamp is a row of numbers.** Nothing is spawned for a lamp. One of 16 pooled dynamic lights goes to the lamps
+  nearest you when the game draws them.
+- **A lamp glows in the dark.** `tools/gen_lights.py` also writes a brightmap for every lamp texture: the lamp's own
+  pixels in white (`brightmaps/rstl/`, `GLDEFS.rstl`). The engine draws those pixels at full brightness whatever the
+  room's light is. It costs one more texture read in a shader the wall already runs.
+- **The light is painted onto the room** (`zscript/rstl/sheets.zs`, `paint.zs`). The floor and the walls are cut into
+  sheets 512 units a side. Each sheet a lamp reaches has a picture of the light on it, 32 x 32 texels: every floor texel
+  sums the lamps that reach it, and a line is traced from the lamp to the texel, so a wall or a pillar in the way
+  leaves it dark. A lamp over a ledge lights the floor below the ledge too. The picture is worked out once, a slice a
+  tic, and painted into a canvas with RSQ Droplets' scissored fills (a canvas is drawn wrong in VR; a clip rectangle is
+  not). The 24 sheets nearest you are each ONE flat model, drawn additive, whose shader blends the texels into soft
+  light. However many lamps light a stretch of floor, it is one quad to draw.
+- **What changes is worked out again**: a lamp that is shot out, a switch that is thrown, the Brightness slider.
 
 ## What it costs (the rig, 2026-12-16)
 
@@ -76,13 +92,21 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 | The Way id Did (Doom II) MAP13 | 355 ms | 682 | 1.4 ms over 15 tics | 85 |
 
 The original's light actors do nothing while the game's dynamic lights are off. The rebuild's lamps are rows of
-numbers, not actors; at most 96 glows and 16 lights exist at once. The two tables differ, so the counts are not the
+numbers, not actors; at most 24 lit sheets (one actor each, running no script) and 16 lights exist at once. The two tables differ, so the counts are not the
 same lamps: the original's are its placeholder table's, the rebuild's are the lamps in the pictures, thinned where
 they repeat closer than their reach.
 
+The painted light, same rig: Doom II MAP01 has 45 sheets; the 35 near the start are worked out in the first few
+seconds (5,341 traces, 725 runs of light to paint), at 0.19 ms a tic while that goes on and 0.04 ms a tic after.
+MAP15 and MAP29 run at 0.03 to 0.05 ms a tic. A save, a new map and a load bring the same light back.
+
 ## Limits
 
-- Seen on the rig only.
+- The light is added to what is there, so it brightens a surface but does not light it the way a real light does: a
+  monster walking through a pool of light is not lit by it. Dynamic Lights does that, for the 16 nearest lamps.
+- Painted light falls on floors, and on a lamp's own wall. Ceilings, other walls and sloped floors get none.
+- A lit floor on a lift shows no light while the lift is away from where it started.
+- A room full of lamps (the test room has 130) takes some seconds to work out; its light arrives a sheet at a time.
 - The table is Doom II's. Run `tools/gen_lights.py` on another IWAD or texture pack for its lamps.
 - Texture alignment: one-sided walls with default pegging and a plain ceiling were checked by eye on a test room.
   Upper and lower parts, unpegged walls and scaled or offset flats are written but were not looked at. Rotated flats
@@ -96,13 +120,17 @@ they repeat closer than their reach.
 
 ## Tools
 
-- `tools/gen_lights.py <iwad>`: writes `RSTLDEFS.txt` and `tools/lights_preview.png`. `tools/wadtex.py` reads the IWAD.
-- `tools/rigtest/`: the test room, the timed copy of the original, the probe that shoots lamps.
+- `tools/gen_lights.py <iwad>`: writes `RSTLDEFS.txt`, the brightmaps, `GLDEFS.rstl` and `tools/lights_preview.png`.
+  `tools/wadtex.py` reads the IWAD.
+- `tools/gen_data.py`: writes the sheets' canvases, skins, materials and models (run after changing the sheet count).
+- `tools/rigtest/`: the test room, the timed copy of the original, and the probes: one shoots lamps, one darkens a
+  map, one stands the player in front of a lamp (`look.sh` takes the picture).
 - `build.sh`: packs `RSQ_TextureLights.pk3`.
 
 ## Credits
 
 - **Marisa Kirisame:** Texture Lights, and the idea of lamps read from a table of texture pixels.
+- **Josh771:** Droplets, whose rebuild found the way to paint a canvas in VR that the light uses.
 - **presidentkoopa:** the series and the engine survey.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
