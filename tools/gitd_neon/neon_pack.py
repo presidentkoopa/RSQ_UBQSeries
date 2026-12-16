@@ -11,7 +11,10 @@ gives Doom's:
   screen  shaders/rsqne/screen.fp   monitors and terminals (by name)
   lava / toxic / water / blood      liquids (by name)
 
-  python3 tools/gitd_neon/neon_pack.py <Name> <file> [<file> ...]   -> pk3/RSQ_GITD_Neon_<Name>.pk3
+  python3 tools/gitd_neon/neon_pack.py [--game=doom1|doom2|tnt|plutonia] <Name> <file> [<file> ...]
+      -> pk3/RSQ_GITD_Neon_<Name>.pk3
+  --game: the IWAD the pack is played on (default doom2). GITD's Doom 2 list isn't loaded on Doom 1, so a Doom 1 pack that
+  brings Doom 2's textures needs them in its add-on (and the reverse).
 
 Each file can be a WAD (TEXTURE1/2, TEXTURES, TX_START..TX_END, F_START/FF_START flats, and its maps), a pk3 or a folder
 (textures/, flats/, TEXTURES and TEXTURE1 lumps, maps/*.wad), or a .names list (name<TAB>subfolder, packs/). A pack in
@@ -140,12 +143,16 @@ class Pack:
             self.wad(open(src, 'rb').read())
 
 
-def gitd_listed():
-    """every name GITD's own lists already give a shader (rsqne/ and filter/<game>/GLDEFS.rsqne)"""
+GAME_FILTERS = {'doom1': ['doom.id.doom1'], 'doom2': ['doom.id.doom2'],
+                'tnt': ['doom.id.doom2', 'doom.id.doom2.tnt'], 'plutonia': ['doom.id.doom2', 'doom.id.doom2.plutonia']}
+
+
+def gitd_listed(game):
+    """every name GITD's own lists give a shader in this game: rsqne/ (every IWAD) and the game's filter/ folders"""
     listed = set()
     files = [os.path.join(GITD, f) for f in os.listdir(GITD) if f.startswith('gldefs_')]
     fdir = os.path.join(os.path.dirname(GITD), 'filter')
-    files += [os.path.join(fdir, d, 'GLDEFS.rsqne') for d in (os.listdir(fdir) if os.path.isdir(fdir) else [])]
+    files += [os.path.join(fdir, d, 'GLDEFS.rsqne') for d in GAME_FILTERS[game]]
     for f in files:
         if os.path.exists(f):
             listed |= {x.upper() for x in re.findall(r'material (?:texture|flat) "([^"]+)"', open(f).read())}
@@ -153,15 +160,19 @@ def gitd_listed():
 
 
 def main():
-    if len(sys.argv) < 3:
+    if len([a for a in sys.argv[1:] if not a.startswith('--')]) < 2:
         sys.exit(__doc__)
-    name, srcs = sys.argv[1], sys.argv[2:]
+    args = sys.argv[1:]
+    game = 'doom2'
+    if args and args[0].startswith('--game='):
+        game = args.pop(0).split('=', 1)[1]
+    name, srcs = args[0], args[1:]
     pk = Pack()
     for s in srcs:
         pk.load(s)
     use = pk.use
     use.pop('-', None)
-    listed = gitd_listed()
+    listed = gitd_listed(game)
     pick = collections.defaultdict(list)
     todo = sorted(use.items()) if pk.maps else sorted((n, (0, 0)) for n in pk.names)
     for n, (walls, planes) in todo:
