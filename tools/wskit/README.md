@@ -35,6 +35,10 @@ Controls (RSQ Controls, design/controls/CONTROLS.md): every set answers the layo
 - stick down +zoom: kick. grip + A +user3: Dual. grip + stick up +user1: quick grenade. grip + stick down +reload:
   reload each held gun, or drop the magazine of a lone gun. Off trigger: off-hand fire.
 
+Hands
+- Right-handed and left-handed play both work, in every set (owner 2026-12-16): the engine's control scheme decides the
+  main hand; nothing assumes the right.
+
 Grenades
 - A set's own grenade and its quick grenade stand down when RSQ Grenade is loaded: one quick grenade, RSQ's (owner
   2026-12-16).
