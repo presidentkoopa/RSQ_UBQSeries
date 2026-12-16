@@ -21,10 +21,19 @@
 //   with no art) gets the stencil flash, checked after RSQ Monsters has picked the frame (RSQLT_Late).
 //
 // SWITCHES: rsqlt_on (master), rsqlt_flash, rsqlt_t_<colour>. Arcade Finish and Channel Debug ride the bus. A material shader cannot read a cvar, so the tier
-// switches go to the shaders as a code in every sector's additive sprite colour (0..15 per channel; see
-// shaders_src/common.glsl LT_On): a bit set for each tier whose look is on, so 0 (Tier Looks not loaded, or every
-// tier off) draws stock; the shaders ship in the tier packs (owner 2026-12-15 10:59). Written only when a switch changes
-// and on a map's start.
+// switches go to the shaders through four 4x4 canvas textures, RSLTS0-3, that the tier packs declare (ANIMDEFS); each tier
+// material binds the one holding its own switch (GLDEFS "texture LTSWITCH"): tier bit b is canvas b / 3, channel b % 3,
+// full on (255) or full off (0), read with a halfway threshold (shaders_src/common.glsl LT_On). One bit a channel at full
+// range, because the canvas pass does not hand back exact values (measured on the rig 2026-12-16: red came back at 0.78
+// of what was filled). Each canvas is filled whole with one colour, from a rectangle far larger than the canvas, so it is
+// covered even where the VR canvas pass puts 2D drawing at another size or place (survey 12_MODEL_LOOKS section 11).
+// Black (nothing drawn: Tier Looks off, RSQ Monsters not loaded) draws stock. Drawn from UiTick when the code changes,
+// and again once a second in case the engine let a texture go.
+// IT USED TO BE every sector's additive sprite colour (owner 2026-12-16 06:51: "what is this awful halo with the border?"):
+// up to 15/255 grey added to EVERY sprite in the level, which lit up the near-black pixels inside Brutal Doom's rocket
+// flare (LEYSO0: black is its see-through colour, everything inside the circle is drawn) into a flat disc with a
+// stair-stepped rim, and greyed every other sprite a little. A map loaded from a save or played before still carries
+// that code: WorldLoaded takes it off (ClearOldCodes).
 
 class RSQLT_Hit play
 {
@@ -64,7 +73,7 @@ class RSQLT_Late : Thinker
 class RSQLT_Handler : EventHandler
 {
 	Array<RSQLT_Hit> flashes;
-	int lastCode;           // the switch code last written to the sectors
+	int lastCode;           // (unused since the switch canvas; kept so older saves load)
 
 	// the RS sprite bus (zscript/rsqlt_bus.zs)
 	const BUS_MAX = 0;           // monsters owned at once, nearest first; 0 = no cap (owner 2026-12-15: performance later)
@@ -91,18 +100,17 @@ class RSQLT_Handler : EventHandler
 
 	override void OnRegister()
 	{
-		lastCode = 0;
 	}
 
 	// ---------------------------------------------------------------- switches
-	static int SwitchCode()
+	clearscope static int SwitchCode()
 	{
 		// the twelve tier switches only, as Tier Looks sends them (Arcade Finish and Channel Debug ride each
 		// monster's lean instead: zscript/rsqlt_bus.zs BusWrite)
 		return TierBits();
 	}
 
-	static int TierBits()
+	clearscope static int TierBits()
 	{
 		if (!rsqlt_on) return 0;
 		int b = 0;
@@ -121,17 +129,35 @@ class RSQLT_Handler : EventHandler
 		return b;
 	}
 
-	void WriteCode(int code)
+	// the old channel's code (every sector's additive sprite colour, 0..15 a channel) taken off: a save from before, or a
+	// map this ran on before the change. A channel above 15 is the map's own colour and was never touched.
+	void ClearOldCodes()
 	{
-		Color c = Color(255, code & 15, (code >> 4) & 15, (code >> 8) & 15);
 		for (int i = 0; i < level.Sectors.Size(); i++)
 		{
 			let s = level.Sectors[i];
 			Color cur = s.AdditiveColors[4];         // 4 = Sector.sprites
-			if (cur.r > 15 || cur.g > 15 || cur.b > 15) continue;   // the map's own sprite colour: left alone
-			s.SetAdditiveColor(4, c);
+			if (cur.r > 15 || cur.g > 15 || cur.b > 15) continue;
+			if (cur.r || cur.g || cur.b) s.SetAdditiveColor(4, 0);
 		}
-		lastCode = code;
+	}
+
+	// THE SWITCH CANVASES (see SWITCHES above): four fills, only when the code changes or once a second
+	static const String SWCANVAS[] = { "RSLTS0", "RSLTS1", "RSLTS2", "RSLTS3" };
+	ui int uiDrawn, uiAge;
+	override void UiTick()
+	{
+		int code = SwitchCode();
+		if (code == uiDrawn && ++uiAge < TICRATE) return;
+		uiAge = 0;
+		for (int k = 0; k < 4; k++)
+		{
+			let cv = TexMan.GetCanvas(SWCANVAS[k]);
+			if (!cv) return;                     // no tier pack loaded: nothing reads them
+			int b = code >> (k * 3);
+			cv.Clear(-2048, -2048, 2048, 2048, Color(255, (b & 1) ? 255 : 0, (b & 2) ? 255 : 0, (b & 4) ? 255 : 0));
+		}
+		uiDrawn = code;
 	}
 
 	override void WorldLoaded(WorldEvent e)
@@ -141,16 +167,13 @@ class RSQLT_Handler : EventHandler
 		// player's row again.
 		let ao = CVar.FindCVar("rsqlt_x_arcade_once"), am = CVar.FindCVar("rsqlt_x_arcade");
 		if (ao && am && !ao.GetBool()) { am.SetBool(true); ao.SetBool(true); }
-		// a saved game keeps the sectors' colours; a new map starts at 0
-		if (!e.IsSaveGame) lastCode = 0;
+		ClearOldCodes();
 		let lit = ThinkerIterator.Create("RSQLT_Late", RSQLT_Late.STAT_LATE);
 		if (!lit.Next())
 		{
 			let lt = new("RSQLT_Late");
 			lt.ChangeStatNum(RSQLT_Late.STAT_LATE);
 		}
-		int code = SwitchCode();
-		if (code != lastCode) WriteCode(code);
 		// a hub map came back, or the bus has nothing yet: find the monsters already there (once)
 		if (bus.Size() == 0)
 		{
@@ -345,11 +368,6 @@ class RSQLT_Handler : EventHandler
 
 	override void WorldTick()
 	{
-		if ((level.maptime & 3) == 0)
-		{
-			int code = SwitchCode();
-			if (code != lastCode) WriteCode(code);
-		}
 		BusTick();
 		if (flashes.Size() == 0) return;
 		bool off = !rsqlt_on || !rsqlt_flash;

@@ -106,6 +106,7 @@ def build(col, fx, dead, deadtext):
     tmp = out + '.tmp'
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_STORED) as z:
         z.writestr(zipfile.ZipInfo('GLDEFS.txt', STAMP), '\n'.join(gl) + '\n', zipfile.ZIP_DEFLATED)
+        z.writestr(zipfile.ZipInfo('ANIMDEFS.txt', STAMP), fx.ANIMDEFS_TEXT, zipfile.ZIP_DEFLATED)   # the switch canvas
         z.writestr(zipfile.ZipInfo('rsrecolour/%s/sprites.txt' % col, STAMP), ' '.join(sprites) + '\n', zipfile.ZIP_DEFLATED)
         # the handler's table of death-only frames for this monster set (rsqlt/handler.zs LivingLump); the same in all twelve
         z.writestr(zipfile.ZipInfo('rsrecolour/deadframes.txt', STAMP), deadtext, zipfile.ZIP_DEFLATED)

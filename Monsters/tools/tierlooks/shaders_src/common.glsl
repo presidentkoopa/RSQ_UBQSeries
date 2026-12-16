@@ -77,23 +77,16 @@ float LT_Keep(Material m)
 	return clamp(max(m.Bright.r, max(m.Bright.g, m.Bright.b)), 0.0, 1.0);
 }
 
-// THE SWITCHES. A material shader cannot read a cvar, so the handler writes the twelve tier switches into every
-// sector's additive sprite colour (Sector.SetAdditiveColor, slot sprites): 12 bits, 4 per channel, values 0..15 of 255,
-// a bit SET for each tier whose look is ON. This reads them back and takes the code back out of the texel.
-// 0 is "nothing sent": these shaders ship in the tier packs (RSQ_BDXMTiers_<Colour>.pk3, owner 2026-12-15 10:59), so
-// without Tier Looks loaded no sector carries a code and every tier frame draws stock. A channel above 15 is a
-// mapper's own colour, which the handler never touches: stock there too. (Arcade Finish and Channel Debug do not go
-// here: they ride each monster's own lean, so no switch ever touches any other sprite.)
+// THE SWITCHES. A material shader cannot read a cvar, so RSQ Monsters' handler (zscript/rsqlt/handler.zs UiTick) fills
+// four 4x4 canvas textures, RSLTS0-3, that this pack declares (ANIMDEFS); this tier's material binds the one holding its
+// own switch as LTSWITCH (GLDEFS), and LT_CH is its channel: tier bit b is canvas b / 3, channel b % 3, full on or full
+// off, read with a halfway threshold (the canvas pass does not hand back exact values). Black is "nothing sent" (Tier
+// Looks off, or RSQ Monsters not loaded): the frame draws stock.
+// (It was every sector's additive sprite colour until 2026-12-16: that added grey to every sprite in the level and lit
+// up Brutal Doom's rocket flare into a hard-edged disc. Nothing is added to any texel now, so nothing is taken back out.)
 bool LT_On(inout Material m, int bit)
 {
-	ivec3 c = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
-	if (c.r > 15 || c.g > 15 || c.b > 15) return false;
-	int bits = c.r | (c.g << 4) | (c.b << 8);
-	if (bits == 0) return false;
-#ifndef SHADER_LITE
-	m.Base.rgb = max(m.Base.rgb - uAddColor.rgb * uObjectColor.rgb, vec3(0.0));
-#endif
-	return (bits & (1 << bit)) != 0;
+	return texture(LTSWITCH, vec2(0.5))[LT_CH] > 0.5;
 }
 
 // ---------------------------------------------------------------- RS SPRITE BUS: the decode
