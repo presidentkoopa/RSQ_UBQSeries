@@ -59,6 +59,7 @@ OptionMenu "RSQGC_Options"
 
 OptionMenu "RSQGC_Test"
 {
+	Class "RSQGC_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ GUN CARDS: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
@@ -116,6 +117,7 @@ OptionMenu "RSQGC_Test"
 	StaticText "Card Spot", 1
 	// tip: Which hand's gun the spot rows below edit.
 	Option "Edit Spot For", "rsqgc_spot_hand", "RSQGC_SpotHand"
+	// tip: The gun whose card spot the rows below move.
 	RSQGCSpotGun ""
 	// tip: Moves this gun's small card up or down and saves the spot for this gun.
 	RSQGCSpotSlider "Spot Up", 1, -100, 100, 0.5, 1

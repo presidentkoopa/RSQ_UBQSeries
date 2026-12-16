@@ -46,6 +46,7 @@ OptionMenu "RSQFF_Options"
 
 OptionMenu "RSQFF_Test"
 {
+	Class "RSQFF_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ FLASH AND FLARE: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default

@@ -60,6 +60,7 @@ OptionMenu "RSQSM_Options"
 // ---- Test and Debug: the triggers, DOWN's details, every raw number, and the debug log -------------
 OptionMenu "RSQSM_Test"
 {
+	Class "RSQSM_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ SLOWMO: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default

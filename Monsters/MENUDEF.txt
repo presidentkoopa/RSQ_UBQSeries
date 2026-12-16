@@ -265,6 +265,7 @@ OptionMenu "RSQMN_Options"
 // Page 2: RSQ Monsters: Test and Debug (Monster Diagnostics: docs/MONSTER_DIAGNOSTICS.md; RS_Diagnostics.zs)
 OptionMenu "RSQMN_Test"
 {
+	Class "RSQMN_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ MONSTERS: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// Tier Looks (was FX Lab Enemies' own Test and Debug page, 2026-12-15)

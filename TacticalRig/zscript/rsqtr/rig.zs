@@ -3881,13 +3881,21 @@ class RSQTR_Rig : EventHandler
 		if (Flag("rsqtr_edit", p, false)) return 2;
 		return min(Opt("rsqtr_markers", p, 1), 1);
 	}
-	// today's alpha for one hand (DrawMarkers' rule before 11-08, per hand)
-	static double HandAlpha(int mode, double d, double rad, bool inside)
+	// today's alpha for one hand (DrawMarkers' rule before 11-08, per hand). A sphere starts showing when a hand comes within
+	// SHOW_FAR of its radius; THE SHOULDERS only within SHOULDER_SHOW_FAR (owner 2026-12-16 15:16: "i can't bring aim down a
+	// rifle without a big blue sphere overtaking my head from the shoulder ovals ... not have them light up as
+	// sensitively": a rifle's cheek weld puts a hand 0.2-0.3 m from the shoulder's centre, inside 2.5 x its 0.14). Only the
+	// showing changes; a grip there holsters and draws exactly as before.
+	const SHOW_FAR = 2.5;
+	const SHOULDER_SHOW_FAR = 1.2;
+	static double HandAlpha(int mode, double d, double rad, bool inside, int key = -1)
 	{
 		if (mode <= 0) return 0;
 		if (mode >= 2) return inside ? 0.7 : 0.25;
-		if (d >= rad * 2.5) return 0;
-		return inside ? 0.7 : 0.35 * (1.0 - (d - rad) / (rad * 1.5));
+		double far = (key == 4 || key == 5) ? SHOULDER_SHOW_FAR : SHOW_FAR;
+		if (inside) return 0.7;
+		if (d >= rad * far) return 0;
+		return 0.35 * clamp(1.0 - (d - rad) / (rad * (far - 1.0)), 0.0, 1.0);
 	}
 	// the ring's alpha from both hands, rules 1 and 2 applied (insideMask: bit h, hand h is inside it)
 	double RingAlpha(PlayerPawn pmo, int mode, int key, Vector3 at, double rad, int insideMask, bool filtered = true)
@@ -3895,7 +3903,7 @@ class RSQTR_Rig : EventHandler
 		double a = 0;
 		for (int h = 0; h < 2; h++)
 		{
-			double ah = HandAlpha(mode, RSQTR_Body.RoomMetres(RSQTR_Body.Hand(pmo, h), at), rad, (insideMask & (1 << h)) != 0);
+			double ah = HandAlpha(mode, RSQTR_Body.RoomMetres(RSQTR_Body.Hand(pmo, h), at), rad, (insideMask & (1 << h)) != 0, key);
 			if (ringFilter && filtered)
 			{
 				if (!ringActs[h * RK_N + key]) ah = 0;

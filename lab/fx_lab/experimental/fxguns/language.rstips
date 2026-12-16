@@ -40,6 +40,13 @@ RSTIP_RSQFXG_Options_ForceLightning_V = "0";
 RSTIP_RSQFXG_Options_TestandDebug = "The master switch and the engine's Material Shaders switch.";
 RSTIP_RSQFXG_Options_ResetAll = "Puts every FX Lab: Guns setting back to its default. Asks first.";
 
+RSTIP_RSQFXG_Test__ACCENT = "FFB040";
+RSTIP_RSQFXG_Test__ICON = "graphics/rstip/RSQFXG_Options.png";
+RSTIP_RSQFXG_Test_FXLabGuns = "Every gun effect below at once (not the saber extras, which have their own switch).";
+RSTIP_RSQFXG_Test_FXLabGuns_D = "On";
+RSTIP_RSQFXG_Test_FXLabGuns_V = "1";
+RSTIP_RSQFXG_Test_MaterialShaders = "The engine's own switch for every material shader (every look here but the beats' brightmaps uses one).";
+
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_FXLabGuns = "Pixel-art effects for your guns: tracer dashes and trails in each gun's rarity colour.";
 RSTIP_RSQ_RSOptions_FXLabGuns_A = "FFB040";

@@ -99,6 +99,7 @@ OptionMenu "RSQMB_Options"
 
 OptionMenu "RSQMB_Test"
 {
+	Class "RSQMB_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ BOSS: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
@@ -108,6 +109,7 @@ OptionMenu "RSQMB_Test"
 	Option "Wrist Card", "rsqmb_wristcard", "OnOff"
 	// tip: Thralls that come with each Boss.
 	Slider "Thralls", "rsqmb_thralls", 1, 8, 1, 0
+	// tip: A Boss that loses a life calls its thralls back for another wave.
 	Option "Thrall Waves", "rsqmb_thrall_waves", "OnOff"
 	// tip: Thralls that come back each time the Boss loses a life.
 	Slider "Thralls Back Each Life", "rsqmb_thrall_wave_n", 1, 8, 1, 0, "rsqmb_thrall_waves"

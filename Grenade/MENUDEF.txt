@@ -53,6 +53,7 @@ OptionMenu "RSQGN_Options"
 
 OptionMenu "RSQGN_Test"
 {
+	Class "RSQGN_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ GRENADE: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
@@ -149,15 +150,25 @@ OptionMenu "RSQGN_Test"
 	StaticText " "
 	// (owner 2026-12-15 13:12) Extra Blast Looks, vx.zs: each on, half of those blasts get it beside the original
 	StaticText "Extra Blast Looks", "Gold"
+	// tip: Half of barrel blasts also throw a floor shockwave ring and seven hot chunks.
 	Option "Barrel Ring and Chunks", "rsqgn_vx_barrel", "OnOff"
+	// tip: Half of frag blasts also throw six hot chunks that grow as they fly.
 	Option "Frag Chunks", "rsqgn_vx_frag", "OnOff"
+	// tip: Half of incendiary blasts also get a fire column, a ring of burning fuel and burning globs.
 	Option "Incendiary", "rsqgn_vx_incendiary", "OnOff"
+	// tip: Half of freeze blasts also get a cold-snap ring, frost and a crown of crystals that shatter.
 	Option "Freeze", "rsqgn_vx_freeze", "OnOff"
+	// tip: Half of impact blasts also get a hit-stop, a streak star, shock rings and rubble.
 	Option "Impact", "rsqgn_vx_impact", "OnOff"
+	// tip: Half of stun blasts also get jumping pixel lightning and two pulse rings.
 	Option "Stun", "rsqgn_vx_stun", "OnOff"
+	// tip: Half of smoke blasts also get a burst, low rolling puffs and a hissing column.
 	Option "Smoke", "rsqgn_vx_smoke", "OnOff"
+	// tip: Half of flash blasts also get a hard pixel star, eight rays and a negative afterimage.
 	Option "Flash", "rsqgn_vx_flash", "OnOff"
+	// tip: Half of charm blasts also get pink twinkles spiralling up and two slow pink rings.
 	Option "Charm", "rsqgn_vx_charm", "OnOff"
+	// tip: Half of infight blasts also get anger marks, green arcs and two fast green rings.
 	Option "Infight", "rsqgn_vx_infight", "OnOff"
 	StaticText " "
 	StaticText "Contexts", "Gold"

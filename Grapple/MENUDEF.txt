@@ -46,6 +46,7 @@ OptionMenu "RSQGR_Options"
 // ---- Test and Debug: aim trims, the raw number and the debug log -----------------------------------
 OptionMenu "RSQGR_Test"
 {
+	Class "RSQGR_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ GRAPPLE: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default

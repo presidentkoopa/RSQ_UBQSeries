@@ -99,6 +99,7 @@ OptionMenu "RSQLS_Options"
 // ---- Test and Debug: everything off the front page, the raw numbers, and the debug log -------------
 OptionMenu "RSQLS_Test"
 {
+	Class "RSQLS_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ LASER SIGHT: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default

@@ -75,6 +75,7 @@ OptionMenu "RSENV_Options"
 
 OptionMenu "RSENV_Test"
 {
+	Class "RSENV_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ ENVIRONMENT: TEST AND DEBUG"
 	StaticText "World", "Gold"
 	// tip: How strongly the 30th-anniversary palette colours the view.

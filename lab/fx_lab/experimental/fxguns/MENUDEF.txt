@@ -66,6 +66,7 @@ OptionMenu "RSQFXG_Options"
 // owner 2026-12-15 ("yes, but not too many cuts"): the master switch and the engine's shader switch, off the front page
 OptionMenu "RSQFXG_Test"
 {
+	Class "RSQFXG_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ FX LAB: GUNS: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default

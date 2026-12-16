@@ -79,6 +79,7 @@ OptionMenu "RSQGO_Options"
 // ---- Test and Debug -------------------------------------------------------------------------------
 OptionMenu "RSQGO_Test"
 {
+	Class "RSQGO_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ OPTIMIZATION: TEST AND DEBUG"
 	StaticText "Blood", 1
 	// tip: Brutal Doom's blood level a hit plays: Normal is its level 2 (today's look); Lots, Extreme and Comical add its extras.

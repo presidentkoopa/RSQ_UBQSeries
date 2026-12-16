@@ -34,6 +34,12 @@ RSTIP_RSQFXH_Options_HitSparks_V = "0";
 RSTIP_RSQFXH_Options_TestandDebug = "The master switch.";
 RSTIP_RSQFXH_Options_ResetAll = "Puts every FX Lab: Hits setting back to its default. Asks first.";
 
+RSTIP_RSQFXH_Test__ACCENT = "E04040";
+RSTIP_RSQFXH_Test__ICON = "graphics/rstip/RSQFXH_Options.png";
+RSTIP_RSQFXH_Test_FXLabHits = "Every effect below at once.";
+RSTIP_RSQFXH_Test_FXLabHits_D = "On";
+RSTIP_RSQFXH_Test_FXLabHits_V = "1";
+
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_FXLabHits = "Pixel-art hits and kills: dissolving deaths, glints, cyan echoes and abyss ghosts.";
 RSTIP_RSQ_RSOptions_FXLabHits_A = "E04040";
