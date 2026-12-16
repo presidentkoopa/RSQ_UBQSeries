@@ -82,4 +82,7 @@ nosave int rsq_ui_saved_sbartype = -1;
 // XP PER LEVEL (owner 2026-12-07 10:53: "gbovr to 2000"): the base cost of a gun level (level n costs this x n, Gun Bonsai's own
 // rule and its melee / wimpy / explosive / BFG multipliers) and of each player level's pool share. Gun Bonsai's own
 // bonsai_base_level_cost (1200) is a server cvar a savegame restores, so this patch keeps its own, nosave; 0 = use Gun Bonsai's.
-nosave int rsq_gb_level_cost = 2000;
+nosave int rsq_gb_level_cost = 4000;    // owner 2026-12-16 06:12: "change gbovr default score threshold to 4000" (it was 2000 since 12-07)
+// GUN LEVELS PER PLAYER LEVEL (owner 2026-12-16 06:12: "first player level gotten at 3 gun levels"): Gun Bonsai's own
+// bonsai_gun_levels_per_player_level is 7 and a savegame restores it, so the patch keeps its own, nosave; 0 = use Gun Bonsai's.
+nosave int rsq_gb_player_levels = 3;

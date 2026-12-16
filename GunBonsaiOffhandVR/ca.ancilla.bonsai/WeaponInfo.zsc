@@ -213,12 +213,20 @@ class TFLV_WeaponInfo : Object play {
     return false;
   }
 
-  // VR PATCH (owner 2026-12-07 10:53: "gbovr to 2000"): the base level cost is the patch's rsq_gb_level_cost (2000),
+  // VR PATCH (owner 2026-12-07 10:53: "gbovr to 2000"): the base level cost is the patch's rsq_gb_level_cost (4000 since 12-16),
   // 0 = Gun Bonsai's own bonsai_base_level_cost
   static double RSQ_LevelCost() {
     let c = CVar.FindCVar("rsq_gb_level_cost");
     int v = c ? c.GetInt() : 0;
     return v > 0 ? v : bonsai_base_level_cost;
+  }
+
+  // VR PATCH (owner 2026-12-16 06:12: "first player level gotten at 3 gun levels"): the gun levels a player level
+  // costs are the patch's rsq_gb_player_levels (3), 0 = Gun Bonsai's own bonsai_gun_levels_per_player_level
+  clearscope static int RSQ_PlayerLevels() {
+    let c = CVar.FindCVar("rsq_gb_player_levels");
+    int v = c ? c.GetInt() : 0;
+    return max(1, v > 0 ? v : bonsai_gun_levels_per_player_level);
   }
 
   double GetXPForLevel(uint level) const {

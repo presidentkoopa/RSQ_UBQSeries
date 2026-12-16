@@ -216,6 +216,22 @@ class RSQGN_Handler : EventHandler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let a = e.Thing;
+		// TWO GRENADES ON BD22'S TOSS KEY (owner 2026-12-16 06:12: "why does our quick grenade fire two grenades with
+		// bd22 loaded"). BD22 VR Reloaded puts its HandGrenades weapon away for this pack, but every BD22 weapon's own
+		// User1 / TossGrenade state (DEFAULTWEAPON.dec:633) still throws a HandGrenade while GrenadeAmmo is left, on
+		// the same +user1 press that QuickTick throws ours on (rig: one press, RSQGN_Ammo 2 to 1 and a HandGrenade out).
+		// While this pack is the grenade there, that one is taken back as it leaves the hand and its GrenadeAmmo
+		// returned: one press, one grenade.
+		if (a && a.GetClassName() == 'HandGrenade' && a.target && a.target.player && BDVR() && Active())
+		{
+			if (PFlag(a.target.player, "rsqgn_quick", true))
+			{
+				a.target.GiveInventory("GrenadeAmmo", 1);
+				if (Debug(a.target.player)) Console.Printf("RSQGN quick t%d: BD22's own toss taken back (its GrenadeAmmo returned)", level.maptime);
+				a.Destroy();
+				return;
+			}
+		}
 		if (!a || !a.bMissile || a is "RSQGN_Thrown" || a is "RSQGN_Bomblet") return;
 		if (actTic != level.maptime + 1) { actTic = level.maptime + 1; actNow = Active(); }
 		if (!actNow) return;

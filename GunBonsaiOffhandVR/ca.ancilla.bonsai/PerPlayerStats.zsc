@@ -471,7 +471,7 @@ class TFLV_PerPlayerStats : Object play {
     if (!info || !info.wpn) return false;
 
     stats.pxp = XP;
-    stats.pmax = bonsai_gun_levels_per_player_level;
+    stats.pmax = TFLV_WeaponInfo.RSQ_PlayerLevels();
     stats.plvl = level;
     stats.pupgrades = upgrades;
     stats.winfo = info;
@@ -1269,7 +1269,7 @@ class TFLV_PerPlayerStats : Object play {
   // Add XP to the player. This is called by weapons when they level up to track
   // progress towards player-level upgrades.
   void AddPlayerXP(uint xp) {
-    let maxXP = bonsai_gun_levels_per_player_level;
+    let maxXP = TFLV_WeaponInfo.RSQ_PlayerLevels();
     self.XP += xp;
     if (self.XP >= maxXP && self.XP - xp < maxXP) {
       Fanfare();
@@ -1302,7 +1302,7 @@ class TFLV_PerPlayerStats : Object play {
   }
 
   bool StartLevelUp() {
-    if (self.XP < bonsai_gun_levels_per_player_level) return false;
+    if (self.XP < TFLV_WeaponInfo.RSQ_PlayerLevels()) return false;
     let giver = TFLV_PlayerUpgradeGiver(owner.GiveInventoryType("TFLV_PlayerUpgradeGiver"));
     giver.stats = self;
     return true;
@@ -1311,14 +1311,14 @@ class TFLV_PerPlayerStats : Object play {
   void RejectLevelUp() {
     // Player level-ups are expensive, so we take away *half* of a level's
     // worth of XP.
-    let maxXP = bonsai_gun_levels_per_player_level;
+    let maxXP = TFLV_WeaponInfo.RSQ_PlayerLevels();
     XP -= max(1, maxXP/2);
     owner.A_Log(StringTable.Localize("$TFLV_MSG_LEVELUP_REJECTED"), true);
     return;
   }
 
   void FinishLevelUp(TFLV_Upgrade_BaseUpgrade upgrade) {
-    let maxXP = bonsai_gun_levels_per_player_level;
+    let maxXP = TFLV_WeaponInfo.RSQ_PlayerLevels();
     XP -= maxXP;
     ++level;
 

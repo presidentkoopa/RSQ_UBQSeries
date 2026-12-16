@@ -53,9 +53,12 @@ OptionMenu "RSQ_MeleeOptions"
 	Class "RSQGBV_TipMenu"
 	Title "RSQ GUN BONSAI VR"
 	StaticText "Levels", 1
-	// owner 2026-12-07 10:53: 2000 (Gun Bonsai's own is 1200); 0 uses Gun Bonsai's
+	// owner 2026-12-16 06:12: 4000 (12-07: 2000; Gun Bonsai's own is 1200); 0 uses Gun Bonsai's
 	// tip: XP a gun needs to level up. Each level after costs more. 0: Gun Bonsai's own.
 	Slider "XP per Level", "rsq_gb_level_cost", 0, 10000, 100, 0
+	// owner 2026-12-16 06:12: 3 (Gun Bonsai's own is 7); 0 uses Gun Bonsai's
+	// tip: Gun levels you earn before a player level comes. 0: Gun Bonsai's own.
+	Slider "Gun Levels per Player Level", "rsq_gb_player_levels", 0, 20, 1, 0
 	StaticText " "
 	StaticText "HUD", 1
 	// tip: Ammo for each hand, Doom's face, health and armor along the bottom.

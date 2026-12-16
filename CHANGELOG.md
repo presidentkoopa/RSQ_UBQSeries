@@ -13,6 +13,10 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **FX Lab Guns: Railgun, Sniper, Devastator, Incendiary Launcher** (and WoS's Nova Rifle, which is the Railgun) now
   have rows: BD22 VR Reloaded skins them per surface, which the generator skipped. Scope glass is left alone
   (`tools/add_surface_guns.py`, `Keep[]`).
+- **RSQ Grenade: one grenade per press on Brutal Doom's Toss Grenade key.** BD22's weapons still threw their own
+  HandGrenade on that key while GrenadeAmmo was left, beside ours; theirs is taken back and its ammo returned.
+- **RSQ Gun Bonsai VR defaults:** XP per Level 4000 (was 2000); new "Gun Levels per Player Level", 3 (Gun Bonsai's own is 7).
+- **RSQ Monsters:** Arcade Finish is on by default.
 - **RSQ Monsters:** a tier pack may carry its own table of death-only frames (`rsrecolour/deadframes.txt`); painted
   frames named with a backslash (the Arch-vile's) are found.
 

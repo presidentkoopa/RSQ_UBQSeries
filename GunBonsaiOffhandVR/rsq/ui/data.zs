@@ -99,7 +99,7 @@ class RSQUI_Data ui
 		{
 			plvl = stats.level;
 			pxp = stats.XP;
-			pmax = max(1, bonsai_gun_levels_per_player_level);
+			pmax = max(1, TFLV_WeaponInfo.RSQ_PlayerLevels());
 			pready = pxp >= pmax;
 			pbag = stats.upgrades;
 		}
