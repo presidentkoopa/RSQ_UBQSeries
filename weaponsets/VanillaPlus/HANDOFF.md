@@ -1,5 +1,16 @@
 # Vanilla+ (QZD): where it stands
 
+## VanillaPlus_0.8: the series' Dual button (2026-12-16)
+- Grip + A in the series' layout is +user3, Brutal Doom's Dual button (design/controls/CONTROLS.md). This set answered only
+  its own Dual Wield key row, which that layout does not bind, so Dual did nothing (owner: "they have a broken keybind for
+  it"). +user3 gives StartDualWield now (src/zscript/rsvp/handler.zs WorldTick), as GNRC_Reloaded and WoS_Reloaded do.
+  Rig, doom2.wad, class Vanilla+: the old pk3 no off-hand switch on two presses, the new one a switch on each.
+- Two sounds BD22 VR's code plays were defined nowhere: Melee/SwingStrong (the whip / butt whoosh) and weapons/shell (the
+  pump gun's dropped shell landing). Both are in SNDINFO.rsqfx now with rsfx/rsb/casing_shell (RS Ballistics); the same
+  lines are in WoS_Reloaded's SNDINFO.rsqfx, which this set's build takes (tools/lib/systems.py SND_TAKE).
+- pk3/VanillaPlus_0.8.pk3: handler.zs and SNDINFO.rsqfx replaced, the nine shell sounds added, in place (name unchanged).
+- Open: the set has no kick, so stick down (+zoom) does nothing here; GrenadeLauncher/Casing (rsr_m203.zs) is defined nowhere.
+
 ## VanillaPlus_0.8: the options' tooltip panel (2026-12-15)
 - Every page (front, Gun Swaps, Dual Wield, Test and Debug) shows the series' tooltip panel for the highlighted row: the
   set's accent and README icon, the line to the row, the default. RSVPB_SeriesMenu (still dropping the rows that need RSQ
