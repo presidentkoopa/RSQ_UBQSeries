@@ -56,10 +56,9 @@ class RSQML_TwoHand : StaticEventHandler
 	// the better fist in hand for a move, and its level (0: neither has it). The weapon is a glove or null: only a
 	// glove has a Gun Bonsai record to read a partner from and to pay the blow to (any other fist plays level 1).
 	// HANDS FREE OR FULL (owner 2026-12-16 09:28: "we need to be able to ground pound with weapons in hand ... it works if
-	// your hands are free or full or whatever ... people won't get to use it at all if we keep it behind weapons being
-	// stored"): a hand holding a gun counts too. Its level is the best a glove you carry has learned of the move (the
-	// glove is paid for the blow), or, with no glove, the move's own level (Gun Bonsai VR's player level, or 1 by its
-	// switch without it). A fist in the hand still counts as before.
+	// your hands are free or full or whatever"): a hand holding a gun counts too, and plays the move by its Melee menu row
+	// (on: level 1). Gun Bonsai VR answers no move levels since 2026-11-25 (its service's Unlocks() is false), so that is
+	// what every hand plays. A fist in the hand still counts as before.
 	static Weapon, int Best(PlayerPawn pmo, String short, String cvarName)
 	{
 		Weapon best = null;
@@ -73,17 +72,7 @@ class RSQML_TwoHand : StaticEventHandler
 			int l = RSQML.FistLevel(pmo, w, short, cvarName);
 			if (l > lv || (l > 0 && l == lv && !best)) { lv = l; best = RSQ_Glove(w); }   // a tie goes to a glove
 		}
-		if (carried)
-		{
-			for (let i = pmo.inv; i; i = i.inv)
-			{
-				let gl = RSQ_Glove(i);
-				if (!gl) continue;
-				int l = RSQML.FistLevel(pmo, gl, short, cvarName);
-				if (l > lv || (l > 0 && l == lv && !best)) { lv = l; best = gl; }
-			}
-			if (lv <= 0) lv = RSQML.MoveLevel(pmo, null, short, cvarName);
-		}
+		if (carried && lv <= 0) lv = RSQML.MoveLevel(pmo, null, short, cvarName);
 		return best, lv;
 	}
 
