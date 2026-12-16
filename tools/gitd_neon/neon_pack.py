@@ -3,7 +3,7 @@
 
 GLDEFS can only give a texture a shader by its name (no wildcards), so RSQ GlowInTheDark's neon lists (rsqne/gldefs_*.txt
 and filter/<game>/GLDEFS.rsqne) cover Doom's own textures. A pack that brings textures of its own gets the plain glow on
-those walls and no neon. This writes a small add-on pk3 whose GLDEFS names that pack's textures, each with the shader GITD
+those walls and no neon. This writes a list naming that pack's textures, each with the shader GITD
 gives Doom's:
 
   wall    shaders/rsqne/wall.fp     used mostly on walls (a texture pack alone: its textures)
@@ -12,9 +12,9 @@ gives Doom's:
   lava / toxic / water / blood      liquids (by name)
 
   python3 tools/gitd_neon/neon_pack.py [--game=doom1|doom2|tnt|plutonia|heretic|hexen] <Name> <file> [<file> ...]
-      -> pk3/RSQ_GITD_Neon_<Name>.pk3
+      -> tools/gitd_neon/packs/<Name>.gldefs, then python3 tools/gitd_neon/bundle.py folds every pack into GITD
   --game: the IWAD the pack is played on (default doom2). GITD's Doom 2 list isn't loaded on Doom 1, so a Doom 1 pack that
-  brings Doom 2's textures needs them in its add-on (and the reverse).
+  brings Doom 2's textures needs them in its list (and the reverse).
 
 Each file can be a WAD (TEXTURE1/2, TEXTURES, TX_START..TX_END, F_START/FF_START flats, and its maps), a pk3 or a folder
 (textures/, flats/, TEXTURES and TEXTURE1 lumps, maps/*.wad), or a .names list (name<TAB>subfolder, packs/). A pack in
@@ -23,7 +23,7 @@ the maps use are listed, wall or floor by how they're used; without maps, everyt
 
 Only the pack's own names that GITD doesn't already list, so with the pack loaded every name exists (GLDEFS logs a line for
 one that doesn't). hires/ and filter/ replacements of Doom's own textures need nothing: GITD already names those. Skies are
-left alone. Load order: the pack, RSQ_GlowInTheDark.pk3, this add-on.
+left alone.
 """
 import os, re, struct, sys, zipfile, collections
 
@@ -201,9 +201,10 @@ def main():
     for (what, kind) in sorted(pick):
         for n in pick[(what, kind)]:
             lines.append(f'material {what} "{n}" {{ shader "shaders/rsqne/{kind}.fp" }}')
-    out = os.path.join(REPO, 'pk3', f'RSQ_GITD_Neon_{name}.pk3')
-    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('GLDEFS.rsqne_' + name.lower(), '\n'.join(lines) + '\n')
+    # the pack's list, folded into RSQ_GlowInTheDark.pk3 by bundle.py (one file to ship, no add-on per pack)
+    out = os.path.join(HERE, 'packs', f'{name}.gldefs')
+    with open(out, 'w') as f:
+        f.write('\n'.join(lines) + '\n')
     count = collections.Counter()
     for (what, kind), v in pick.items():
         count[kind] += len(v)
@@ -212,7 +213,7 @@ def main():
         tot = sum(a + b for a, b in use.values()) or 1
         covered = sum(sum(use[n]) for v in pick.values() for n in v)
         already = sum(sum(v) for n, v in use.items() if n in listed)
-        print(f'  {pk.maps} maps: GITD already {100 * already / tot:.0f}% of their surfaces, this add-on {100 * covered / tot:.0f}%, '
+        print(f'  {pk.maps} maps: GITD already {100 * already / tot:.0f}% of their surfaces, this list {100 * covered / tot:.0f}%, '
               f'together {100 * (already + covered) / tot:.0f}%')
 
 

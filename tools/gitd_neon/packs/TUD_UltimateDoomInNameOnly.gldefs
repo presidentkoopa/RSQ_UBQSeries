@@ -1,0 +1,9 @@
+// RSQ GITD Neon for TUD_UltimateDoomInNameOnly: its own textures (tools/gitd_neon/neon_pack.py). Load after RSQ_GlowInTheDark.pk3.
+material flat "ALLBLAKF" { shader "shaders/rsqne/floor.fp" }
+material texture "BFALL1" { shader "shaders/rsqne/blood.fp" }
+material texture "ALLBLACK" { shader "shaders/rsqne/wall.fp" }
+material texture "DBRAIN1" { shader "shaders/rsqne/wall.fp" }
+material texture "SFALL1" { shader "shaders/rsqne/water.fp" }
+material texture "SFALL2" { shader "shaders/rsqne/water.fp" }
+material texture "WFALL1" { shader "shaders/rsqne/water.fp" }
+material texture "WFALL2" { shader "shaders/rsqne/water.fp" }

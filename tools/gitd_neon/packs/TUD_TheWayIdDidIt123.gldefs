@@ -1,0 +1,2 @@
+// RSQ GITD Neon for TUD_TheWayIdDidIt123: its own textures (tools/gitd_neon/neon_pack.py). Load after RSQ_GlowInTheDark.pk3.
+material texture "BROWN2" { shader "shaders/rsqne/wall.fp" }

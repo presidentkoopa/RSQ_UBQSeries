@@ -635,3 +635,5 @@ BFALL4
 // game reads only its own names (Doom: filter/doom includes rsqne/gldefs_*.txt; Heretic, Hexen, each Doom IWAD's own;
 // tools/gitd_neon/iwad_split.py). A texture another mod warps (ANIMDEFS warp) refuses a shader: the engine prints one
 // line and draws it as before.
+// The neon of map and texture packs with textures of their own, all in this file (tools/gitd_neon/bundle.py).
+#include "rsqne/gldefs_packs.txt"
