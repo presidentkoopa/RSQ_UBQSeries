@@ -55,6 +55,7 @@ class RSQCT_Classes : EventHandler
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
 	const TAG_EXIT = 190;
+	const TAG_GATE = 191;   // the way out's teleporter pad
 	const TAG_CALL = 150;            // THE BOSS's plate
 	const C_GREY = 0x909090;
 	const C_GOOD = 0x40FF60;
@@ -649,8 +650,9 @@ class RSQCT_Classes : EventHandler
 
 		int tag = mo.CurSector ? mo.CurSector.GetTag(0) : 0;
 		if (tag != lastTag) { lastTag = tag; Log(String.Format("player on tag %d at %.0f %.0f %.0f", tag, mo.pos.x, mo.pos.y, mo.pos.z)); }
-		// (the way out ends the map at its button now, WorldLineActivated: owner 2026-12-16 09:25, "a button press to trigger the
-		// end, not just walking into it")
+		// THE WAY OUT'S TELEPORTER (owner 2026-12-16 09:25: "not just walking into it"; 09:55: "MAKE IT A TELEPORT OUT"):
+		// the room (190) does nothing; its pad (191) ends the map, with the teleport's flash and sound
+		if (tag == TAG_GATE && !leaving) { mo.Spawn("TeleportFog", mo.pos, ALLOW_REPLACE); Leave(); return; }
 		int at = (tag >= TAG_ROOM && tag < TAG_ROOM + NR) ? tag - TAG_ROOM : (tag == TAG_CALL ? R_BOSS : cur);
 		// THE BOSS'S ROOM IS WHEREVER ITS SQUAD IS (owner 2026-12-15 09:45: "miniboss thralls spawn outside of miniboss room
 		// and when i go to kill them room resets"): stepping out of the room sent the whole squad away in fog (SquadGone,
@@ -1416,8 +1418,6 @@ class RSQCT_Classes : EventHandler
 	override void WorldLineActivated(WorldEvent e)
 	{
 		if (!active || !e.ActivatedLine || e.ActivatedLine.special != 112) return;
-		// THE WAY OUT's button (the map's switch with 253): the game starts (Leave)
-		if (e.ActivatedLine.args[1] == 253) { if (!leaving) { Log("the way out's button: leaving"); Leave(); } return; }
 		if (e.ActivatedLine.args[1] != 254) return;
 		// NOT FROM ACROSS THE ROOM (owner 2026-12-15 15:34: "the first room the button presses itself before we get too
 		// close"): RSQ Melee's Melee Opens Switches works a switch the way Use does, from the pawn and 64 units out, on

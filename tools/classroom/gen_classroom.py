@@ -422,12 +422,13 @@ def build():
     # ---- the way out
     TINT[0] = None
     R(-W, y, W, y + 256, floor=zb, ceil=zb + CEIL, tag=190, wall=WALL, ftex="0TECHB07", light=224)
-    # THE WAY OUT IS A BUTTON (owner 2026-12-16 09:25: "have our final room need a button press to trigger the end, not just
-    # walking into it, and the last sign saying 'use synthdoom for the best experience'"): walking in no longer ends the
-    # map. The north wall has the last board (RQKEND, write_end_board) and, east of it, a switch whose line carries
-    # special 112 (Light_ChangeToValue on tag 0: nothing) with 253, the marker classes.zs WorldLineActivated reads to leave.
+    # THE WAY OUT IS A TELEPORTER (owner 2026-12-16 09:25: "a button press to trigger the end, not just walking into it";
+    # 09:55, the button could not be pressed: "MAKE IT A TELEPORT OUT"): walking into the room does nothing; a teleporter
+    # pad in front of the last board (Doom's GATE3, tag 191) is the way out (classes.zs TAG_GATE). The board: RQKEND
+    # (write_end_board).
     R(-128, y + 256, 128, y + 258, floor=zb + 56, ceil=zb + 184, light=255, wall="RQKEND", side=WALL, wscale=4.0)
-    switch(160, y + 256, "OSWTCHE7", zb, WALL, 112, (0, 253, 0))
+    R(-80, y + 80, 80, y + 240, floor=zb, ceil=zb + CEIL, ftex="0WRNGA01", tag=190, wall=WALL)
+    R(-64, y + 96, 64, y + 224, floor=zb, ceil=zb + CEIL, ftex="GATE3", light=255, tag=191, wall=WALL)
 
 # ---- the signs and the colour textures ---------------------------------------------------------------------------------
 def glyph_row(text):
@@ -510,7 +511,7 @@ def write_end_board():
     put("FOR THE BEST EXPERIENCE", 204, 60, (240, 240, 240))
     put("MUSIC: FSCHR, L'EMPEREUR - SPEED AND VIOLENCE", 300, 30, (150, 150, 150))
     put("FROM SYNTHDOOM ENCHANTED MIX ON MODDB", 340, 30, (150, 150, 150))
-    put("PRESS THE BUTTON: THE GAME STARTS", 410, 44, (64, 255, 96))
+    put("STEP ON THE TELEPORTER: THE GAME STARTS", 410, 44, (64, 255, 96))
     im.convert("P", palette=Image.ADAPTIVE, colors=16).save(os.path.join(d, "RQKEND.png"))
 
 def write_boards():
