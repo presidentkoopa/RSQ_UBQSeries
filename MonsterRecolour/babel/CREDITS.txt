@@ -1,0 +1,20 @@
+RSQ Babel Tiers -- credits
+
+BABEL
+  By datanon (https://datanon.itch.io/babel), shipped as Project Babel; here its "Monsters Only" 2.0 build
+  (ProjectBabel_MonstersOnly_2.0.pk3).
+  Every monster sprite in these packs is Babel's. The twelve colour packs (RSQ_BabelTiers_Green ... _White) are
+  Babel's frames painted in the twelve tier colours; RSQ_BabelTiers_Common.pk3 is Babel Monsters Only 2.0 itself,
+  unchanged.
+
+DOOM AND DOOM 2 MINOR SPRITE FIXING PROJECT
+  Its sprite fixes come built into Babel, and so into these packs.
+
+ID SOFTWARE
+  Doom and Doom 2: the monsters, and the Doom frames of the same sprite names that Babel leaves alone, painted here too.
+
+THE TIERS
+  presidentkoopa, RSQ UBQ Series: the twelve tier colours, each tier's look (its shader), the painting of the frames
+  and RSQ Monsters, which runs the tiers. Same method as the RSQ BDXM Tiers packs for Brutal Doom and XMVE.
+
+RSQ Babel Tiers is part of the RSQ UBQ Series (Doom Arcade VR) on QuestZDoom (Emawind and Team Beef).
