@@ -7,8 +7,11 @@ GNRC, and Vanilla+ Sets."
 Only 2.0) painted in the twelve tier colours, with each tier's look. Same method as the Brutal Doom and XMVE packs
 (`RSQ_BDXMTiers_<Colour>.pk3`), and the same paths, so **load one set of tier packs or the other, never both**.
 
-Load order: weapon set (WoS Reloaded, GNRC Reloaded or Vanilla+), Project Babel Monsters Only, the RSQ series with
-`RSQ_Monsters.pk3`, then the twelve `RSQ_BabelTiers_*.pk3`.
+`pk3/RSQ_BabelTiers_Common.pk3` is Project Babel Monsters Only 2.0 itself, unchanged, under the Common tier's name
+(owner 2026-12-16 05:05), so the thirteen files are the whole set.
+
+Load order: weapon set (WoS Reloaded, GNRC Reloaded or Vanilla+), the thirteen `RSQ_BabelTiers_*.pk3`, the RSQ series
+with `RSQ_Monsters.pk3`.
 
 | Here | What |
 |---|---|
