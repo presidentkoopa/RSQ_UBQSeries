@@ -23,6 +23,17 @@ through the doorway onto the floor. No dynamic light is on.
 | Shoot a lamp | It goes out for the rest of the map: sparks, a break, a dark mark | Shoot Out Lamps: On (default) |
 | Throw a switch | The switch's lamp is read again from its new texture | |
 
+## Renders (the rig, Doom II, rooms darkened to show the light)
+
+| | |
+|---|---|
+| <img src="tools/renders/lamps_glow_in_the_dark.png" width="400"> | **Lamps glow in the dark.** The test room at light 80 with the painted light switched off: only the lamps' own pixels are bright. |
+| <img src="tools/renders/on_and_off.png" width="400"> | **Painted light on (left) and off (right)**, MAP01's exit door. On: the door glows and the sign's red light runs down the floor. |
+| <img src="tools/renders/map05_exit_sign.png" width="400"> | **MAP05**: an exit sign's red on the floor of a dark hall, lamps glowing above it. |
+| <img src="tools/renders/floor_below_a_ledge.png" width="400"> | **A lamp over a ledge** lights the lower floor too (MAP01, the first room). |
+| <img src="tools/renders/test_room_filling_in.png" width="400"> | **The 130-lamp test room.** Left: the light arriving a sheet at a time. Right: all of it, with the lite shader on. |
+| <img src="tools/renders/before_save_and_after_load.png" width="400"> | **Before a save (left) and after a load (right)**: the same light comes back. |
+
 ## Keys
 
 <!-- GEN:keys -->
