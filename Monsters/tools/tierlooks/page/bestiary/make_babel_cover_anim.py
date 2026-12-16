@@ -24,18 +24,20 @@ W, H = 1275, 1650
 BG = (11, 11, 14)
 POP = '/usr/share/fonts/truetype/google-fonts/Poppins-%s.ttf'
 def pop(w, s): return ImageFont.truetype(POP % w, s)
-NF, MS = 24, 110
+NF, MS = 36, 90                                  # the BDXM cover's 90 ms; a pose holds 3 frames (about Doom's tics)
 
 # stars: (sprite, tier, frame per page frame, texel scale, origin x, floor y)
 STARS = [
-    ('PAIN', 'cyan',    'ABCABCABCABCDDEEFFABCABC', 4, 262, 1100),    # floats: its origin well off the floor
-    ('BSPI', 'red',     'ABCDEFABCDEFABCDEFABCDEF', 4, 1000, 1196),
-    ('VILE', 'fireblu', 'ABCDEFABCDEFGHIJKLMNOOOO', 6, 637, 1236),    # last: in front of both
+    # owner 08:43: "much more animation in yours than the source": a pose per 3 frames (270 ms), as Doom runs them
+    ('PAIN', 'cyan',    'AAABBBCCCAAABBBCCCDDDDEEEEFFFFAAABBB', 4, 262, 1100),    # floats: its origin well off the floor
+    ('BSPI', 'red',     'AAABBBCCCDDDEEEFFFAAABBBCCCDDDEEEFFF', 4, 1000, 1196),
+    ('VILE', 'fireblu', 'AAAAAAAAGGHHHIIIJJJKKKLLLMMMNNNOOOOO', 6, 637, 1236),    # last: in front of both. Stands, then the fire
 ]
 # strip: one Babel monster per tier, walking (the BDXM cover's choice of monster per tier)
 STRIP = [('TROO', 'green', 'ABCD'), ('SARG', 'blue', 'ABCD'), ('BSPI', 'purple', 'ABCDEF'), ('HEAD', 'cyan', 'A'),
          ('PAIN', 'brown', 'ABC'), ('BOS2', 'yellow', 'ABCD'), ('CYBR', 'fireblu', 'ABCD'), ('CPOS', 'gray', 'ABCD'),
          ('SKEL', 'red', 'ABCDEF'), ('FATT', 'abyss', 'ABCDEF'), ('VILE', 'black', 'ABCDEF'), ('POSS', 'white', 'ABCD')]
+BABEL_CELL = 11.19                                   # BABEL's cell on the page (make_babel_cover.py)
 STRIP_H, STRIP_MAXW, STRIP_FLOOR, STRIP_GAP, CAP_Y = 96, 100, 1420, 14, 1440
 # caption colours: the BDXM cover's (make_cover2.py TIERS)
 CAP = {'green': (60, 220, 70), 'blue': (60, 120, 255), 'purple': (170, 70, 230), 'cyan': (60, 240, 240), 'brown': (176, 112, 52),
@@ -83,6 +85,32 @@ def looked(a, tier, t):
     return Image.fromarray(o, 'RGBA')
 
 
+SHINE = (255, 255, 235)                              # the series' shine (VisualRewards/tools/gen_banners.py)
+# the title's words and their cell grids (x0, y0, x1, y1, cell px): BABEL as make_babel_cover.py draws it, BESTIARY
+# as the BDXM cover has it (113 x 14 cells over 196..1071)
+WORDS = [(201, 237, 1074, 396, None), (196, 414, 1072, 528, 876 / 113)]
+SWEEP = 12                                           # frames the glint takes to cross; then the title rests
+
+
+def glint(a, i):
+    """owner 08:43, "the text has no life": a white glint runs across BABEL then BESTIARY, cell by cell, once a loop"""
+    if i >= SWEEP: return a
+    a = a.copy()
+    for k, (x0, y0, x1, y1, cs) in enumerate(WORDS):
+        cs = cs or BABEL_CELL
+        reg = a[y0:y1, x0:x1].astype(np.float32)
+        lit = reg.sum(2) > 120
+        yy, xx = np.mgrid[0:y1 - y0, 0:x1 - x0]
+        d = (np.floor(xx / cs) + np.floor(yy / cs) * 0.5) * cs   # a leaning band, whole cells
+        p = (i / (SWEEP - 1)) * ((x1 - x0) + (y1 - y0) * 0.5 + 6 * cs) - 3 * cs - k * 60
+        r = np.abs(d - p) / cs                       # distance from the band's centre, in cells
+        amt = np.where(r < 1.6, 0.9, np.where(r < 3.0, 0.45, 0.0))   # hard steps: core, halo (the series' banded shine)
+        amt[~lit] = 0
+        reg += (np.array(SHINE, np.float32) - reg) * amt[..., None]
+        a[y0:y1, x0:x1] = reg.astype(np.uint8)
+    return a
+
+
 def page_base():
     st = np.asarray(Image.open(STATIC).convert('RGB'))
     a = np.empty((H, W, 3), np.uint8); a[:] = BG
@@ -122,11 +150,11 @@ def main():
             m = m.resize((m.width * k, m.height * k), Image.NEAREST)
             im.alpha_composite(m, (round(ox - org[0] * k), round(fy - org[1] * k)))
         for spr, tier, seq, cv, sc, mw, sw, cx in strip:
-            m = looked(cv[seq[i % len(seq)]], tier, t)
+            m = looked(cv[seq[(i // 3) % len(seq)]], tier, t)
             m = m.resize((max(1, round(m.width * sc)), max(1, round(m.height * sc))), Image.NEAREST if sc > 1 else Image.LANCZOS)
             im.alpha_composite(m, (round(cx - m.width / 2), STRIP_FLOOR - m.height))
-        frames.append(np.asarray(im.convert('RGB')))
-    Image.fromarray(frames[int(os.environ.get('STILL', 13))]).save(OUT + '.png')
+        frames.append(glint(np.asarray(im.convert('RGB')), i))
+    Image.fromarray(frames[int(os.environ.get('STILL', 17))]).save(OUT + '.png')
     LT.write_gif(frames, OUT + '.gif', MS)
     print(OUT + '.gif', round(os.path.getsize(OUT + '.gif') / 1e6, 2), 'MB')
 
