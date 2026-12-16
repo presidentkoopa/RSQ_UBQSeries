@@ -626,3 +626,39 @@ extend class RSQGO_Manager
 		return t;
 	}
 }
+
+// BRUTAL DOOM'S BULLETS DRAWN AS SLOWMO'S ROUND, WITH NO BRUTAL DOOM CLASS NAMED IN MODELDEF (owner 2026-12-16 07:16:
+// "it crashes when we don't load BD"). A MODELDEF block for a class that is not loaded stops the engine, so Brutal Doom's
+// tracers get our mesh as they spawn instead: A_ChangeModel naming our own definition (MODELDEF.rounds), the same mesh,
+// scale and frame their blocks had. One cached name lookup a spawn; without Brutal Doom no name ever matches.
+class RSQGO_RoundHMG : Actor     // holds MODELDEF.rounds' heavy machine gun round; never spawned. Its state names the sprite MG74
+{                                // (Brutal Doom's), so MODELDEF finds the sprite even when Brutal Doom is not loaded
+	States { Spawn: MG74 A -1; Stop; }
+}
+
+class RSQGO_TracerLook : EventHandler
+{
+	// Brutal Doom's tracer classes and the definition each draws with: 1 RSQGO_RoundM, 2 RSQGO_RoundMS (its 1/3-size
+	// strong round), 3 RSQGO_RoundHMG
+	static const String NAMES[] = { "MonsterTracer", "MonsterMinigunTracer", "MonsterMinigunTracer_SlaughterFest",
+		"ShotgunguyTracer", "ShotgunguyTracer_SlaughterFest", "ZombieManTracer", "ZombieManTracer_SlaughterFest",
+		"MarineTracer", "MastermindTracer", "DecorativeTracer", "MarineStrongTracer", "HeavyMachinegunProjectile" };
+	static const int KINDS[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 };
+	private transient Map<Name, int> kind;
+	private transient bool built;
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let a = e.Thing;
+		if (!a) return;
+		if (!built)
+		{
+			built = true;
+			for (int i = 0; i < NAMES.Size(); i++) kind.Insert(NAMES[i], KINDS[i]);
+		}
+		int k = kind.GetIfExists(a.GetClassName());
+		if (k == 1) a.A_ChangeModel('RSQGO_RoundM');
+		else if (k == 2) a.A_ChangeModel('RSQGO_RoundMS');
+		else if (k == 3) a.A_ChangeModel('RSQGO_RoundHMG');
+	}
+}

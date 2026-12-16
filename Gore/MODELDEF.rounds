@@ -1,9 +1,11 @@
 // RSQ Optimization -- every enemy bullet is RSQ SlowMo's bullet model (owner 2026-12-15 15:13): a solid round with a tracer
 // tail, nose along +X (SlowMo/tools/bullet/gen_bullet.py; models/rsqgo/bullet.obj, bullet.png are copies). It replaces
 // Brutal Doom's own Tracer.md3 -- two flat planes crossed along the line, a "+" when a bullet comes straight at you -- on
-// Monster Rounds' own round classes (zscript/rsqgo/rounds.zs) and on Brutal Doom's tracer actors themselves (brutal22test6
-// modeldef.txt: each Model block below is BD's, same actor and frame, with our mesh). This pk3 loads after Brutal Doom, and
-// the later definition of an actor's frame is the one drawn. Ricochet and spark particles keep BD's look.
+// Monster Rounds' own round classes (zscript/rsqgo/rounds.zs) and on Brutal Doom's tracer actors themselves. Those get it as
+// they spawn (rounds.zs RSQGO_TracerLook, A_ChangeModel naming the blocks below), NEVER by a block naming a Brutal Doom
+// class here: a MODELDEF block for a class that is not loaded stops the engine ("MODELDEF: Unknown actor type
+// 'MonsterTracer'", owner 2026-12-16 07:16, Optimization loaded without Brutal Doom). Ricochet and spark particles keep
+// BD's look.
 // SIZE: these actors are drawn at Scale 0.15 (BD's Tracer, and our rounds copy it), so the mesh is scaled up by 1/0.15:
 // the round is 1.5 units thick like SlowMo's, and stretched to a ~55-unit streak along its flight (BD's own read ~90) so a
 // fast bullet still reads as a tracer from the side. The strong round (BD's 1/3-size MarineStrongTracer) is shorter.
@@ -28,117 +30,7 @@ Model RSQGO_RoundMS	// Monster Rounds: a strong round
 	FrameIndex TRAC A 0 0
 }
 
-Model MonsterTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model MonsterMinigunTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model MonsterMinigunTracer_SlaughterFest	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model ShotgunguyTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model ShotgunguyTracer_SlaughterFest	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model ZombieManTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model ZombieManTracer_SlaughterFest	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model MarineTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model MarineStrongTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 6.667 4.444 4.444
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model MastermindTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model DecorativeTracer	// Brutal Doom
-{
-	Path "models/rsqgo"
-	Model 0 "bullet.obj"
-	Skin 0 "bullet.png"
-	Scale 20.0 6.667 6.667
-	PITCHFROMMOMENTUM
-	FrameIndex TRAC A 0 0
-}
-
-Model HeavyMachinegunProjectile	// Brutal Doom
+Model RSQGO_RoundHMG	// Brutal Doom's heavy machine gun round (HeavyMachinegunProjectile draws MG74): the same mesh on its frame
 {
 	Path "models/rsqgo"
 	Model 0 "bullet.obj"
