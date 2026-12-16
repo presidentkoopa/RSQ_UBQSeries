@@ -20,6 +20,7 @@ extend class RSDR_Handler
 	ui transient Shape2DTransform uXf;
 	ui transient int uFills, uSaid;
 	ui transient double uMs;
+	ui transient int uDry;                  // the next mark to dry (Fresh and Dried)
 
 	ui Canvas Cv(int k)
 	{
@@ -39,7 +40,25 @@ extend class RSDR_Handler
 		uFills++;
 	}
 
-	ui void PaintMark(int i)
+	// FRESH AND DRIED. A mark that has lain for rsdr_dry seconds is painted again, rectangle for rectangle, in white
+	// with STYLE_Multiply at half alpha: that blend is glBlendFunc(DST_COLOR, ZERO) (renderstyle.cpp STYLE_Multiply,
+	// gl_renderstate.cpp), so each texel keeps its colour and only its alpha halves. The tile's shader reads that alpha
+	// as dried (blood.fp): darker, matte, no glint, no ripple. A newer mark lying over an old one keeps its colour; a
+	// new mark on dried blood writes alpha 1 again (the normal blend) and is fresh.
+	ui void Dry(Canvas c, int x0, int y0, int x1, int y1)
+	{
+		if (x0 < 0) x0 = 0;
+		if (y0 < 0) y0 = 0;
+		if (x1 > TSIZE) x1 = TSIZE;
+		if (y1 > TSIZE) y1 = TSIZE;
+		if (x0 >= x1 || y0 >= y1) return;
+		c.DrawTexture(uWhite, false, -3000, -3000, DTA_DestWidth, 6512, DTA_DestHeight, 6512,
+			DTA_ClipLeft, x0, DTA_ClipTop, y0, DTA_ClipRight, x1, DTA_ClipBottom, y1,
+			DTA_LegacyRenderStyle, STYLE_Multiply, DTA_Alpha, 0.5);
+		uFills++;
+	}
+
+	ui void PaintMark(int i, bool dry = false)
 	{
 		int a = lgA[i], b = lgB[i];
 		int k = a & 63;
@@ -65,7 +84,8 @@ extend class RSDR_Handler
 			if (orient & 1) x = sw - x - w;
 			if (orient & 2) y = sh - y - h;
 			if (orient & 4) { int t = x; x = y; y = t; t = w; w = h; h = t; }
-			Fill(c, left + x, top + y, left + x + w, top + y + h, (q >> 24) ? body : rim);
+			if (dry) Dry(c, left + x, top + y, left + x + w, top + y + h);
+			else Fill(c, left + x, top + y, left + x + w, top + y + h, (q >> 24) ? body : rim);
 		}
 	}
 
@@ -120,6 +140,7 @@ extend class RSDR_Handler
 			uInit = true;
 			for (int k = 0; k < TMAX; k++) uGen[k] = -1;
 			uCur = max(0, lgHead - lgA.Size());         // a loaded game: everything the log still holds is painted again
+			uDry = uCur;                                 // and dried again, where it has lain long enough
 			uWhite = TexMan.CheckForTexture("RSDRWHT", TexMan.Type_Any);
 			uXf = new("Shape2DTransform");
 			uXf.Scale((16, 16));
@@ -163,6 +184,20 @@ extend class RSDR_Handler
 				if (c) { c.SetTransform(uXf); PaintMark(idx); c.ClearTransform(); }
 			}
 			uCur++;
+		}
+
+		// Fresh and Dried: marks that have lain long enough, oldest first, with what is left of the tic's fills
+		let dv = CVar.GetCVar("rsdr_dry", players[consoleplayer]);
+		int dry = (dv ? dv.GetInt() : 45) * TICRATE;
+		if (dry <= 0) return;
+		if (lgHead - uDry > LOGCAP) uDry = lgHead - LOGCAP;
+		while (uDry < uCur && uFills < stopAt)
+		{
+			int idx = uDry % LOGCAP;
+			if (lgT[idx] + dry > now) break;
+			Canvas c = Cv(lgA[idx] & 63);
+			if (c) { c.SetTransform(uXf); PaintMark(idx, true); c.ClearTransform(); }
+			uDry++;
 		}
 	}
 }

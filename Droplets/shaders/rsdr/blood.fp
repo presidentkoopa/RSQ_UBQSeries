@@ -8,6 +8,8 @@
 //   Living Pools (blue): where the blood is deep (blood six texels out in every direction) and the tile is a floor, two
 //   slow waves in world space tilt the surface and shade it in soft bands, so a pool's glint shimmers and crawls.
 //   Splats and thin rims stay still: only big pools hold enough blood. Needs Wet Blood (the waves move its glint).
+//   Fresh and Dried: a dried mark's texels have alpha 0.5 (zscript/rsdr/paint.zs Dry). Dried blood is darker and
+//   browner and matte: no glint and no ripple. Its rim stays (blood dries darkest at its edge), and its neon is dimmer.
 //   Neon Blood: the same rims glow fullbright in the blood's own colour, pulsing slowly, so blood reads in the dark.
 // Their switches are the 4 x 4 canvas rsdrflags (red Wet, green Neon), painted by zscript/rsdr/paint.zs Looks(): a
 // material shader cannot read a setting. Both off is the plain blood of before.
@@ -39,6 +41,9 @@ void SetupMaterial(inout Material material)
 	float m = RSDR_Max(c.rgb);
 	material.Base = vec4(c.rgb, m > 0.03 ? 1.0 : 0.0);
 	if (m <= 0.03) return;
+	// 1 fresh, 0 dried (smooth across a filtered edge)
+	float fresh = smoothstep(0.6, 0.95, c.a);
+	material.Base.rgb = mix(c.rgb * vec3(0.5, 0.42, 0.4), c.rgb, fresh);
 
 	vec4 fl = texture(rsdrflags, vec2(0.5, 0.5));
 	bool wet = fl.r > 0.5;
@@ -70,12 +75,12 @@ void SetupMaterial(inout Material material)
 		float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1.0e-12));
 		vec3 n = normalize(N - (T * g.x + B * g.y) * k * 0.9);
 		// Living Pools: only on a floor (the eye-facing normal points up; y is up) and only deep in a pool
-		if (ripple && N.y > 0.7)
+		if (ripple && fresh > 0.0 && N.y > 0.7)
 		{
 			vec2 tw = 6.0 / vec2(textureSize(bloodtex, 0));
 			float deep = min(min(RSDR_H(uv - vec2(tw.x, 0.0)), RSDR_H(uv + vec2(tw.x, 0.0))),
 			                 min(RSDR_H(uv - vec2(0.0, tw.y)), RSDR_H(uv + vec2(0.0, tw.y))));
-			deep = smoothstep(0.5, 1.0, deep) * (1.0 - edge);
+			deep = smoothstep(0.5, 1.0, deep) * (1.0 - edge) * fresh;
 			if (deep > 0.0)
 			{
 				vec2 p = pixelpos.xz;
@@ -89,7 +94,7 @@ void SetupMaterial(inout Material material)
 		// a light a little above the eye (y is up), the glint where the surface faces between it and the eye
 		vec3 L = normalize(V + vec3(0.0, 0.7, 0.0));
 		vec3 Hv = normalize(L + V);
-		float s = pow(max(dot(n, Hv), 0.0), 48.0);
+		float s = pow(max(dot(n, Hv), 0.0), 48.0) * fresh;
 		vec3 glint = vec3(1.0, 0.92, 0.88) * (s * 0.55 * (0.35 + 0.65 * (1.0 - edge)));
 		material.Base.rgb += glint;
 		material.Bright.rgb = max(material.Bright.rgb, glint * 0.5);
@@ -99,7 +104,7 @@ void SetupMaterial(inout Material material)
 	{
 		// the blood's own hue at full strength, on the rims, breathing slowly (each spot a little out of step)
 		float pulse = 0.55 + 0.45 * sin(timer * 2.2 + (pixelpos.x + pixelpos.z) * 0.02);
-		float rim = edge * pulse;
+		float rim = edge * pulse * mix(0.5, 1.0, fresh);
 		vec3 hot = clamp(c.rgb / max(m, 0.001) * 1.15, 0.0, 1.0);
 		material.Base.rgb = mix(material.Base.rgb, hot, rim * 0.6);
 		material.Bright.rgb = max(material.Bright.rgb, vec3(rim * 0.85));
