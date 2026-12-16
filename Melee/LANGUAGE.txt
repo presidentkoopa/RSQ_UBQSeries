@@ -1,5 +1,5 @@
 [en default]
 // RSQ Melee -- the gloves (the keys kept from RSQ Gun Bonsai VR, where they were until 2026-11-01)
-RSQ_GLOVE_TAG = "Melee Hands";
+RSQ_GLOVE_TAG = "Fist";   // owner 2026-12-16 09:57: "WHY DOES OFFHAND SAY FIST AND MAINHAND SAY MELEE HAND" (was "Melee Hands")
 RSQ_GLOVE_PICKUP = "Melee hands!";
 RSQ_GLOVE_OB = "%o was knocked out by %k.";
