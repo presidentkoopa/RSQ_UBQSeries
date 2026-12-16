@@ -138,12 +138,14 @@ class RSQTR_Region
 	// main hand's alone. Standing clearances: the main hip 0.008, the main chest holster 0.014, the main saber spot 0.084,
 	// the keyring and the pouch far off. Seated stays as version 16 set it (the seated pouch sits on the middle line, so its
 	// mirror would be on top of it): (0.35, -0.05, -0.52), already on the main hand's side.
-	static const double DF[] = {  0.00,  0.00, 0,  0.22, -0.08, -0.08,  0.10,  0.10,  0.14,  0.02,  0.02, -0.06, -0.12,  0.22 };
-	static const double DL[] = {  0.18, -0.18, 0, -0.18,  0.18, -0.18,  0.12, -0.12,  0.13,  0.21, -0.21,  0.30,  0.34,  0.18 };
+	static const double DF[] = {  0.00,  0.00, 0,  0.22, -0.08, -0.08,  0.10,  0.10,  0.14,  0.02,  0.02, -0.06, 0.033,  0.22 };
+	static const double DL[] = {  0.18, -0.18, 0, -0.18,  0.18, -0.18,  0.12, -0.12,  0.13,  0.21, -0.21,  0.30, 0.411,  0.18 };
 	// 12 THE FLARE, MOVED (owner 2026-11-24 22:53: "the offhandsaber and the flare are very close together"): from (-0.06,
 	// 0.30, -0.84), 0.12 m from the off saber spot's centre (radii 0.10 + 0.09: overlapping by 0.07), to (-0.12, 0.34, -0.88):
 	// 0.195 m from it (clear by 0.005), 0.27 from the off hip (clear by 0.04). The flashlight clip behind it (TORCH_F -0.18).
-	static const double DU[] = { -0.70, -0.70, 0, -0.64, -0.10, -0.10, -0.46, -0.46, -0.70, -0.84, -0.84, -0.84, -0.88, -0.64 };
+	static const double DU[] = { -0.70, -0.70, 0, -0.64, -0.10, -0.10, -0.46, -0.46, -0.70, -0.84, -0.84, -0.84, -0.632, -0.64 };
+	// 12 THE FLARE, owner 2026-12-16 15:16 ("i moved a few and i want this to be my new defaults"): his own place, (0.033,
+	// 0.411, -0.632), read from his config.
 	// the chest pair 0.13 since 2026-11-23 (owner: "the two chest holsters on the tactical rig aren't as responsive as i'd
 	// like"; 0.11 before, and a config from 10-31 still at 0.08): 0.01 short of the hips' and shoulders' 0.14, so a gun held
 	// at the chest still does not sit in one. It now touches the ammo pouch and the grenade spot a little: a gun holster wins
