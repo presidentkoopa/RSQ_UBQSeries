@@ -1982,19 +1982,28 @@ class RSQSM_Clock : EventHandler
 	}
 
 	// The bent air behind a slowed missile: a short, fading wake.
+	// A slowed projectile's wake (their bullets, imp fireballs, rockets). Drawn with RS_Ballistics' soot puffs
+	// (textures/rsqsm RSMVP1-8), never a blank particle: QuestZDoom draws a particle with no texture as a flat square
+	// (owner 2026-12-16: "their bullets have square trails, imp fireballs have square trails"). Each puff picks a random
+	// shape and turn, so the wake reads as a soft glowing smoke line.
 	private static void Wake(Actor a)
 	{
 		if (a.bINVISIBLE || a.vel.Length() < 0.5) return;
+		TextureID t = TexMan.CheckForTexture(String.Format("RSMVP%d", random[RSQSMwk](1, 8)), TexMan.Type_Any);
+		if (!t.IsValid()) return;
 		FSpawnParticleParams p;
+		p.texture = t;
 		p.color1 = "DDE6FF";
 		p.style = STYLE_Add;
-		p.flags = SPF_FULLBRIGHT;
+		p.flags = SPF_FULLBRIGHT | SPF_ROLL;
 		p.lifetime = 18;
-		p.size = 3;
-		p.sizestep = 0.25;
+		p.size = 7;
+		p.sizestep = 0.4;
 		p.pos = a.pos + (0, 0, a.height * 0.5);
-		p.startalpha = 0.35;
+		p.startalpha = 0.4;
 		p.fadestep = -1;
+		p.startroll = frandom[RSQSMwk](0, 360);
+		p.rollvel = frandom[RSQSMwk](-3, 3);
 		level.SpawnParticle(p);
 	}
 
