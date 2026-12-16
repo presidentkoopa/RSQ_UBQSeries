@@ -356,6 +356,14 @@ class RSQMB_Handler : EventHandler
 				LDBossHealth(b);
 				Give(mb, "LDLegendaryMonsterPickupGuaranteed");
 			}
+			else
+			{
+				// made legendary as it landed (bossfight.zs MbLegendEarly, only where LegenDoom's own number is the best):
+				// the books LDBossHealth keeps
+				int nm = CI('LD_legendaryhealth', 300) / 100, bm = CI('LD_legendaryhealthboss', 200) / 100;
+				b.ldTarget = mb.SpawnHealth() * max(nm, bm);
+				b.ldBoss = true;
+			}
 		}
 		return lifeBonus;
 	}

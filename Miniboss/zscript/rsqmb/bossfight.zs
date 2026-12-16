@@ -1312,7 +1312,17 @@ extend class RSQMB_Handler
 			{
 				if (!a || a.health <= 0) { arrState[i] = 3; continue; }
 				if (now - arrBorn[i] == CHAMP_AT && i > 0 && RerollThrall(i, age)) { allIn = false; continue; }
-				if (now - arrBorn[i] == CHAMP_AT) { ChampionFallback(a); BeamNow(i); }
+				// RISEN BEFORE IT IS SEEN (waves.zs PreRise): from CHAMP_AT each one rises, hidden, and its beam waits for it. The
+				// miniboss is made legendary here too, not at the bind (MbLegendEarly), so it lands as risen as its thralls.
+				int ag = now - arrBorn[i];
+				if (ag == CHAMP_AT) { ChampionFallback(a); if (i == 0) MbLegendEarly(a); }
+				if (ag >= CHAMP_AT && arrReveal[i] - now > 5000)
+				{
+					bool timeUp = ag >= CHAMP_AT + RISE_MAX;
+					PreRise(a);
+					bool tokWait = i == 0 && arrMbEarly && a.CountInv("LDLegendaryMonsterToken") <= 0;
+					if (timeUp || (!tokWait && PreRisen(a))) { PreRisen(a, true); BeamNow(i); }
+				}
 				if (now >= arrReveal[i]) Reveal(i, p);
 				else allIn = false;
 			}
@@ -1563,6 +1573,28 @@ extend class RSQMB_Handler
 		a.bInvisible = true;
 		arrReveal[i] = level.maptime + 9999;
 		if (debug) Console.Printf("RSQMB arrival: %s %d %s lands, hidden until Champions has dressed it", i ? "thrall" : "miniboss", i, a.GetClassName());
+	}
+
+	// THE MINIBOSS LEGENDARY AS IT LANDS (owner 2026-12-16 10:11: "minibosses spawn with their thralls not already boosted
+	// legendaries"): it was given its legendary at the bind (handler.zs Inherit), some 20 tics after it was seen. Now, when a
+	// thrall that landed is legendary (Inherit's own condition) and LegenDoom's own health for it stands (its normal factor
+	// at least its boss factor, the default; else Inherit's Best Health has to scale it first, and it stays for the bind),
+	// it gets LegenDoom's guaranteed pickup here, hidden, and rises before its beam (ArrivalStep). Inherit sees the token
+	// and only keeps the books.
+	bool arrMbEarly;
+	void MbLegendEarly(Actor a)
+	{
+		arrMbEarly = false;
+		if (!a || !Loaded("LDLegendaryMonsterPickupGuaranteed") || !CI('rsqmb_inherit', 1) || Has(a, "LDLegendaryMonsterToken")) return;
+		if (CI('LD_legendarymonsters', 1) == 0) return;
+		bool any = false;
+		for (int k = 1; k < arrMon.Size(); k++) if (arrMon[k] && arrMon[k].CountInv("LDLegendaryMonsterToken") > 0) { any = true; break; }
+		if (!any) return;
+		int nm = CI('LD_legendaryhealth', 300) / 100, bm = CI('LD_legendaryhealthboss', 200) / 100;
+		if (CI('rsqmb_boss_ldhealth', 1) != 0 && bm > nm) return;
+		Give(a, "LDLegendaryMonsterPickupGuaranteed");
+		arrMbEarly = true;
+		if (debug) Console.Printf("RSQMB arrival: the miniboss %s made legendary as it lands", a.GetClassName());
 	}
 
 	// its beam (VisualRewards hides it until its reveal) or the original's teleport fog, in its Champion colour

@@ -20,6 +20,47 @@ extend class RSQMB_Boss
 	int wavePendAt;        // the tic a wave asked for lands (0 none)
 	int waveFbAt;          // the tic its thralls get the Champion fallback (0 none)
 	Array<Actor> waveNew;  // the thralls of the wave just landed
+	int waveRiseUntil;     // its thralls are rising, hidden, until they have or this tic (0 none: PreRise)
+}
+
+// RISEN BEFORE IT IS SEEN (owner 2026-12-16 10:11-10:12: "EVERYBODY TELEPORTS IN, THERE'S A BEAT AND THEN THEY BOOST";
+// "SECOND WAVE THRALLS ARE NOT BOOSTED EITHER"). A thrall is legendary as it lands, but LegenDoom's boost -- its rise at
+// half health: the full heal and the stat boost, and with Champions' Dormant on the Champion's look, powers and our aura,
+// which wake only then -- came at the bind (boss.zs ARRIVE RISEN, the whole squad once the Boss had landed), so each
+// thrall stood plain until the Boss came; a wave's never rose at all. Now each one is made to rise as it lands, while it
+// is still hidden and held (dormant), and is shown only once it has risen (or after RISE_MAX tics): the first you see of it
+// is the boosted legendary Champion. The same rule as boss.zs RiseOne (taken to 2, LegenDoom raises it the next tic by
+// its own rules, its own health given back if that was more), kept here per monster so it needs no Boss yet.
+extend class RSQMB_Handler
+{
+	const RISE_MAX = 12;
+	Array<Actor> riseWho;
+	Array<int> riseHp;
+	// begin: true if it has to rise (a LegenDoom legendary not transformed, with a LegenDoom that rises it)
+	bool PreRise(Actor a)
+	{
+		if (!a || a.health <= 2 || a.CountInv("LDLegendaryMonsterToken") <= 0 || a.CountInv("LDLegendaryMonsterTransformed") > 0) return false;
+		let lm = RSQMB_CvKeep.Find("LD_legendarymonsters");
+		if (lm && lm.GetInt() != 1) return false;
+		if (riseWho.Find(a) < riseWho.Size()) return true;
+		riseWho.Push(a); riseHp.Push(a.health);
+		a.health = 2;
+		if (debug) Console.Printf("RSQMB rise on landing: %s taken to 2 for LegenDoom to raise it, hidden until it has", a.GetClassName());
+		return true;
+	}
+	// has it risen (its health given back if it had more); force: the wait is over, give it back whatever happened
+	bool PreRisen(Actor a, bool force = false)
+	{
+		int k = riseWho.Find(a);
+		if (k == riseWho.Size()) return true;
+		if (!a) { riseWho.Delete(k); riseHp.Delete(k); return true; }
+		bool up = a.CountInv("LDLegendaryMonsterTransformed") > 0;
+		if (!up && !force) return false;
+		if (a.health > 0 && a.health < riseHp[k]) a.health = riseHp[k];
+		if (debug) Console.Printf("RSQMB rise on landing: %s %s, health %d", a.GetClassName(), up ? "risen" : "NOT risen (shown anyway)", a.health);
+		riseWho.Delete(k); riseHp.Delete(k);
+		return true;
+	}
 }
 
 extend class RSQMB_Handler
@@ -44,6 +85,17 @@ extend class RSQMB_Handler
 			b.waveFbAt = 0;
 			int made = 0;
 			for (int i = 0; i < b.waveNew.Size(); i++) if (b.waveNew[i] && b.waveNew[i].health > 0) { if (!IsChampion(b.waveNew[i])) made++; ChampionFallback(b.waveNew[i]); }
+			// risen before it is seen (above): each rises now, hidden; shown when all have (or RISE_MAX)
+			for (int i = 0; i < b.waveNew.Size(); i++) PreRise(b.waveNew[i]);
+			b.waveRiseUntil = now + RISE_MAX;
+			if (debug) Console.Printf("RSQMB thrall wave t%d: %d back, %d of them given a Champion colour by name (the rest Champions took itself), rising", now, b.waveNew.Size(), made);
+		}
+		if (b.waveRiseUntil > 0)
+		{
+			bool all = true;
+			for (int i = 0; i < b.waveNew.Size(); i++) if (b.waveNew[i] && !PreRisen(b.waveNew[i], now >= b.waveRiseUntil)) all = false;
+			if (!all) return;
+			b.waveRiseUntil = 0;
 			let vr = VrService();
 			for (int i = 0; i < b.waveNew.Size(); i++)
 			{
@@ -52,7 +104,7 @@ extend class RSQMB_Handler
 				int ci = ChampIconOf(wa);
 				WaveReveal(wa, ci >= 0 ? ChampRGB(ci) : ColourOf(wa, b.idx), vr);
 			}
-			if (debug) Console.Printf("RSQMB thrall wave t%d: %d back, %d of them given a Champion colour by name (the rest Champions took itself)", now, b.waveNew.Size(), made);
+			if (debug) Console.Printf("RSQMB thrall wave t%d: %d shown, risen", now, b.waveNew.Size());
 			b.waveNew.Clear();
 		}
 	}
@@ -77,9 +129,9 @@ extend class RSQMB_Handler
 		int sent = 0;
 		for (int i = 0; i < b.thr.Size() && sent < want; i++)
 		{
-			if (b.thrState[i] == RSQMB_Boss.ST_ALIVE || i >= b.thrCls.Size()) continue;
+			if (b.thrState[i] == RSQMB_Boss.ST_ALIVE || i >= b.thrCls.Size()) { if (debug) Console.Printf("RSQMB thrall wave: thrall %d %s", i, i >= b.thrCls.Size() ? "has no class kept" : "is alive"); continue; }
 			class<Actor> c = b.thrCls[i];
-			if (!c) continue;
+			if (!c) { if (debug) Console.Printf("RSQMB thrall wave: thrall %d's class %s is gone", i, b.thrCls[i]); continue; }
 			Actor a = null;
 			for (int tries = 0; tries < 20 && !a; tries++)
 			{
@@ -92,7 +144,7 @@ extend class RSQMB_Handler
 				if (!s.TestMobjLocation() || (p && !s.CheckSight(p, SF_IGNOREVISIBILITY))) { s.ClearCounters(); s.Destroy(); continue; }
 				a = s;
 			}
-			if (!a) continue;
+			if (!a) { if (debug) Console.Printf("RSQMB thrall wave: thrall %d (%s): no room in sight 128-320 from the Boss in 20 tries", i, c.GetClassName()); continue; }
 			if (p) a.angle = a.AngleTo(p);
 			a.GiveInventoryType("RSQMB_Called");
 			int col = ColourOf(a, b.idx);
