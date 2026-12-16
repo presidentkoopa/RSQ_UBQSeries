@@ -9,7 +9,8 @@
 // (The reader was RSQ Gestures', then RSQ Accessibility's, until Accessibility was removed 2026-11-27.)
 // RSQML_GCopyService answers "pair.reader" 1 by name, so RSQ Gun Bonsai VR can offer these moves.
 //
-// ANY FIST (owner 2026-12-07, as the punch: "Punch with any fist", 11-04): the gloves, Doom's Fist, Brutal Doom's fists
+// ANY HAND (owner 2026-12-16 09:28: hands free or full; before, ANY FIST, owner 2026-12-07): a gun in the hand counts (Best).
+// The fists: the gloves, Doom's Fist, Brutal Doom's fists
 // (Brutal Doom Fists on) or an empty hand (RSQML_Gloves.FistIn). THE LEVEL is the better of the two hands' (FistLevel:
 // a glove is its own Gun Bonsai record, any other fist plays the row at level 1), and a glove's blow is paid to that
 // glove (RSQML.Blow). Without RSQ Gun Bonsai VR the rows Ground Pound and Clear Out (on since 2026-12-14, owner: "yes default on") play each at level 1.
@@ -54,17 +55,34 @@ class RSQML_TwoHand : StaticEventHandler
 
 	// the better fist in hand for a move, and its level (0: neither has it). The weapon is a glove or null: only a
 	// glove has a Gun Bonsai record to read a partner from and to pay the blow to (any other fist plays level 1).
+	// HANDS FREE OR FULL (owner 2026-12-16 09:28: "we need to be able to ground pound with weapons in hand ... it works if
+	// your hands are free or full or whatever ... people won't get to use it at all if we keep it behind weapons being
+	// stored"): a hand holding a gun counts too. Its level is the best a glove you carry has learned of the move (the
+	// glove is paid for the blow), or, with no glove, the move's own level (Gun Bonsai VR's player level, or 1 by its
+	// switch without it). A fist in the hand still counts as before.
 	static Weapon, int Best(PlayerPawn pmo, String short, String cvarName)
 	{
 		Weapon best = null;
 		int lv = 0;
+		bool carried = false;
 		for (int h = 0; h < 2; h++)
 		{
 			Weapon w; bool fist;
 			[w, fist] = RSQML_Gloves.FistIn(pmo, h);
-			if (!fist) continue;
+			if (!fist) { carried = true; continue; }
 			int l = RSQML.FistLevel(pmo, w, short, cvarName);
 			if (l > lv || (l > 0 && l == lv && !best)) { lv = l; best = RSQ_Glove(w); }   // a tie goes to a glove
+		}
+		if (carried)
+		{
+			for (let i = pmo.inv; i; i = i.inv)
+			{
+				let gl = RSQ_Glove(i);
+				if (!gl) continue;
+				int l = RSQML.FistLevel(pmo, gl, short, cvarName);
+				if (l > lv || (l > 0 && l == lv && !best)) { lv = l; best = gl; }
+			}
+			if (lv <= 0) lv = RSQML.MoveLevel(pmo, null, short, cvarName);
 		}
 		return best, lv;
 	}
@@ -252,7 +270,7 @@ class RSQML_TwoHand : StaticEventHandler
 
 	void Pound(PlayerPawn pmo, double mps)
 	{
-		if (!BothFists(pmo)) return;   // both fists (any fist, owner 2026-12-07)
+		// (hands free or full, owner 2026-12-16 09:28: no BothFists here any more; Best reads a hand with a gun too)
 		bool dbg = RSQML.Debug() > 0;
 		if (NadeBusy(pmo))
 		{
@@ -375,8 +393,7 @@ class RSQML_TwoHand : StaticEventHandler
 
 	void ClearOut(PlayerPawn pmo, double mps)
 	{
-		// empty hands or fists: nothing but fists in either hand (any fist, owner 2026-12-07)
-		if (!BothFists(pmo)) return;
+		// hands free or full (owner 2026-12-16 09:28: "if we do it for one we do it for another"): no BothFists here any more
 		Weapon g;
 		int lv;
 		[g, lv] = Best(pmo, "ClearOut", "rsqml_clearout");
