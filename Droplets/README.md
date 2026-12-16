@@ -1,0 +1,134 @@
+<p align="center"><img src="../design/readme_art/mods/droplets_title.gif" alt="RSQ Droplets"></p>
+
+# RSQ Droplets
+
+Droplets 1.3.1 (Josh771), rebuilt for stock QuestZDoom 17.3. Vanilla blood flies as drops and marks the floor, wall or
+ceiling where each drop lands, and the marks stay for the whole map. No drop is an actor and no mark is an actor.
+
+Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT). Not yet seen in a headset.
+
+<a name="how-to-play"></a>
+## How to play
+
+| Do this | What happens | Needs |
+|---|---|---|
+| Shoot a monster that bleeds vanilla blood | Drops fly out of the far side of the wound, one comes back at you, and each leaves a mark where it lands. A heavy hit leaves a splat under the monster | Droplets: On (default) |
+| Hit a wall with blood | The mark runs down the wall for a second or two | Wall Runs: On (default) |
+| Hit a ceiling | The mark drips a few times and each drip leaves a dot under it | Ceiling Drips: On (default) |
+| Kill a monster | When the body has come to rest a pool grows under it for four seconds | Pools: On (default) |
+| Swing a hand past a wound as it bleeds | The blood flies the way your hand went | Swing Spray: On (default); a headset |
+| Walk through blood | Ten boot prints, each fainter | Boot Prints: On (default) |
+| Hurt a monster badly | It leaves a trail as it moves | Blood Trails: On (default) |
+| Load Brutal Doom, or a monster pack with its own blood | Their blood is left alone; RSQ Droplets only takes blood no other mod has taken | |
+
+## Keys
+
+<!-- GEN:keys -->
+This mod has no keys.
+<!-- /GEN:keys -->
+
+## Options
+
+<!-- GEN:options -->
+Options > Radiant Silvergun Options > RSQ Droplets
+
+| Option | Default | What it does |
+|---|---|---|
+| Droplets | On | Vanilla blood flies as drops and marks floors, walls and ceilings where it lands. Off is the game's own blood. |
+| Blood Amount | Normal | How much a wound sheds. |
+| Blood Memory | Medium | How many stretches of floor, wall and ceiling hold blood at once. Each is 1 MB; past it the oldest stretch is wiped. |
+| Pools | On | A body that comes to rest bleeds a pool that grows for four seconds. |
+| Wall Runs | On | Blood on a wall runs down it. |
+| Ceiling Drips | On | Blood on a ceiling drips a few times and each drip leaves a dot. |
+| Boot Prints | On | Walk through blood and you leave ten boot prints, each fainter. |
+| Blood Trails | On | A badly hurt monster leaves a trail of blood as it moves. |
+| Swing Spray | On | Swing a hand past a wound and the blood flies the way the hand went. |
+| Test and Debug | (page) | The mist, the spray's force, gravity, the drops' opacity, the paint speed and the debug log. |
+| Reset All | (button) | Puts every RSQ Droplets setting back to its default. Asks first. |
+
+<details><summary>RSQ Droplets: Test And Debug (6 rows)</summary>
+
+| Option | Default | What it does |
+|---|---|---|
+| Mist | On | A puff of mist at each wound. |
+| Spray Force | 1 (0.5 to 2) | How hard blood leaves a wound. |
+| Blood Gravity | 1 (0.1 to 1.5) | How fast drops fall. |
+| Drop Opacity | 0.85 (0.3 to 1) | How solid the drops in the air look. |
+| Paint Speed | 120 (40 to 600) | The most rectangles painted into the blood textures each tic. Lower it if a big fight stutters; marks then show a moment late. |
+| Debug Log | Off | A console line every 10 seconds: hits, traces, particles, marks and tiles. |
+
+</details>
+<!-- /GEN:options -->
+
+## How it works
+
+**A drop is decided when it is shed.** Droplets made every drop an actor that traced a line every tic. Here the whole
+arc is traced once, in three or four chords, the tic the blood is spawned (`core.zs Fly`). The drop you see is one
+engine particle with the same speed and gravity and a lifetime equal to the arc: it runs no script.
+
+**A mark is a row in a log, painted into a texture.** Each 512 x 512 stretch of floor, wall or ceiling that has blood
+on it is one flat model (a tile) whose material reads a canvas texture. The painter (`paint.zs`, ui side) draws each
+logged mark into the canvas on the tic its drop arrives. Marks cost nothing once painted, so they are never recycled
+until all the tiles are in use. A save keeps the last 4096 marks and repaints them on load.
+
+**Painting a canvas in VR.** The engine survey flagged canvases as probably broken in VR: the canvas pass sets no
+viewport or projection of its own while a headset is on (`hw_draw2d.cpp:66-72`). The rig confirms it: a drawing lands
+small and off to one side, through last frame's HUD matrix. But a clip rectangle is a scissor, and during the canvas
+pass the scissor is in the canvas's own texels (`hw_entrypoint.cpp:377-389`, `hw_draw2d.cpp:140-150`). So the painter
+draws one very large quad of plain colour and lets the clip rectangle cut the exact pixels. Every mark is a list of
+such rectangles, made from Droplets' own art by `tools/gen_stamps.py`. The same code paints correctly on a flat screen.
+
+**The tile is solid.** A canvas shown directly is always opaque (`gl_renderstate.cpp:324`), and a translucent floor
+quad would sort against sprites and be drawn over a monster's legs. So the tile's skin is an ordinary clear texture
+whose material shader (`shaders/rsdr/blood.fp`) reads the canvas: black is no blood. The model is drawn in the opaque
+pass with depth, and anything standing on blood is drawn over it.
+
+## What it costs (the rig, 2026-12-16)
+
+The same scripted fight on `TestRig/maps/rig01.wad`: eight monsters standing still, 700 hitscans in 10 seconds, three
+kills (`tools/rigtest/fight`). Times are from an x86 rig with no JIT; a Quest is slower, the ratios are what count.
+
+| | Droplets 1.3.1 | RSQ Droplets | No blood mod |
+|---|---|---|---|
+| Actors at the fight's peak | 455 to 460 | 25 to 27 | 52 |
+| Thinker time a tic, mid fight | 0.53 to 0.93 ms | 0.01 to 0.1 ms | 0.02 ms |
+| Blood script a tic, mid fight (hits + handler + painter) | in the thinker time | about 0.07 ms | none |
+| Actors left after the fight | 118 to 122, still ticking (0.08 to 0.10 ms a tic) | 20 to 22, five to seven of them tiles | 15 |
+| Marks kept | about 105 (what the corpse queue holds, plus the floor splats that never join it) | all 1,500 | none |
+| Script errors at start | 8 (replaced classes that are not loaded) | none | |
+
+A hit costs about 0.026 ms of script (7.5 line traces, 9 particles, 3 marks). The painter drew about 19,000 rectangles
+over the fight; each is a draw call into the canvas, capped at Paint Speed (120) a tic.
+
+## Limits
+
+- Seen on the rig only. What the painter's draw calls cost on a Quest's GPU is not measured: lower Paint Speed if a big
+  fight stutters.
+- Needs the game's custom shaders (on by default). It works with the lite shader on. With `gl_customshader` off it was
+  not verified.
+- No marks on liquids, slopes or 3D floors, or on the open middle of a two-sided wall.
+- Doors and lifts: a tagged floor keeps its own tile so its blood rides with it, a ceiling tile follows its ceiling,
+  and a wall face that belongs to a moving sector hides while that sector is away. The rig map has no movers, so none
+  of this has been watched.
+- Wall marks were checked by eye against the trace's coordinates, not measured.
+- Not rebuilt from Droplets: giblets, Chunky Mode, Ludicrous Gibs, the underwater blood cloud and the blood fog on
+  liquids.
+- A net game was not run. Where blood lands is the same on every machine; how many drops a far hit shows is each
+  machine's own.
+
+## Tools
+
+- `tools/gen_stamps.py`: Droplets' art to `zscript/rsdr/stamps.zs` (67 shapes, 1,047 rectangles) and a preview.
+- `tools/gen_data.py`: the canvases, skins, materials and model frames for 48 tiles, the quad, the particle textures.
+- `tools/rigtest/`: the fight, the placement probe and the commands that made the numbers above.
+- `build.sh`: packs `RSQ_Droplets.pk3`.
+
+## Credits
+
+- **Josh771 (SidDoyle):** Droplets. Every shape here is cut from Droplets' art, and the drips are Droplets' sounds.
+  Droplets' own credits: Doom 3 blood decals uploaded by Ghastly_Dragon; the floor-offset trick from Nash Muhandes.
+- **presidentkoopa:** the series and the engine survey that pointed at canvases.
+- **QuestZDoom** (Emawind and Team Beef): the engine.
+
+---
+Written from the code and the rig runs of 2026-12-16.

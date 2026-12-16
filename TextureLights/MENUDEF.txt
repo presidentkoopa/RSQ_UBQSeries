@@ -1,0 +1,63 @@
+// RSQ Texture Lights options, the series' menu: one page, and one sub menu, "Test and Debug".
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSTL_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSTLRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: Lamps that glow where the textures show lamps, with or without dynamic lights.
+	Submenu "RSQ Texture Lights", "RSTL_Options"
+	RSTLResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSTL_Options"
+{
+	Class "RSTL_TipMenu"
+	Title "RSQ TEXTURE LIGHTS"
+	// tip: Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all.
+	Option "Texture Lights", "rstl_on", "OnOff"
+	// tip: A glow on each lamp near you. It needs no dynamic lights, so it shows on a stock Quest.
+	Option "Glows", "rstl_glow", "OnOff", "rstl_on"
+	// tip: A ceiling lamp lights a soft pool on the floor under it.
+	Option "Light Pools", "rstl_pools", "OnOff", "rstl_on"
+	// tip: Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on.
+	Option "Dynamic Lights", "rstl_lights", "OnOff", "rstl_on"
+	// tip: A shot on a lamp puts it out for the rest of the map.
+	Option "Shoot Out Lamps", "rstl_shoot", "OnOff", "rstl_on"
+	// tip: How bright the lamps are.
+	Slider "Brightness", "rstl_bright", 0.25, 2.0, 0.05, 2, "rstl_on"
+	StaticText " "
+	// tip: The range, how many glows and dynamic lights show at once, and the debug log.
+	Submenu "Test and Debug", "RSTL_Test"
+	// tip: Puts every RSQ Texture Lights setting back to its default. Asks first.
+	RSTLResetAll "Reset All", "Reset all RSQ Texture Lights settings?"
+}
+
+OptionMenu "RSTL_Test"
+{
+	Class "RSTL_TipMenu"
+	Title "RSQ TEXTURE LIGHTS: TEST AND DEBUG"
+	// tip: Lamps farther than this from every player are not shown.
+	Slider "Range", "rstl_range", 400, 2000, 50, 0, "rstl_on"
+	// tip: The most glows and pools shown at once. Each is one draw per eye.
+	Slider "Glows At Once", "rstl_halos", 16, 400, 8, 0, "rstl_on"
+	// tip: The most dynamic lights at once, given to the lamps nearest you.
+	Slider "Dynamic Lights At Once", "rstl_lightcount", 0, 64, 1, 0, "rstl_on"
+	StaticText " "
+	// tip: Prints how many lamps the map has and how long finding them took, then what is shown every 10 seconds.
+	Option "Debug Log", "rstl_debug", "OnOff"
+}

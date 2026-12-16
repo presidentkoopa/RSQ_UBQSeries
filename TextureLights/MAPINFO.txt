@@ -1,0 +1,6 @@
+// RSQ Texture Lights
+GameInfo
+{
+	AddEventHandlers = "RSTL_Handler"
+	PrecacheSounds = "rstl/break"
+}

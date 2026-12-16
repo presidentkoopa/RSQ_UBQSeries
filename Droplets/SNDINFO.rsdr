@@ -1,0 +1,17 @@
+// RSQ Droplets: Droplets' seven drips (Josh771). At most two of one drip at once, and none heard past 600 units.
+rsdr/drp1 "sounds/rsdr/DRIP1.ogg"
+rsdr/drp2 "sounds/rsdr/DRIP2.ogg"
+rsdr/drp3 "sounds/rsdr/DRIP3.ogg"
+rsdr/drp4 "sounds/rsdr/DRIP4.ogg"
+rsdr/drp5 "sounds/rsdr/DRIP5.ogg"
+rsdr/drp6 "sounds/rsdr/DRIP6.ogg"
+rsdr/drp7 "sounds/rsdr/DRIP7.ogg"
+$limit rsdr/drp1 2
+$limit rsdr/drp2 2
+$limit rsdr/drp3 2
+$limit rsdr/drp4 2
+$limit rsdr/drp5 2
+$limit rsdr/drp6 2
+$limit rsdr/drp7 2
+$random rsdr/drip { rsdr/drp1 rsdr/drp2 rsdr/drp3 rsdr/drp4 rsdr/drp5 rsdr/drp6 rsdr/drp7 }
+$pitchshift rsdr/drip 3

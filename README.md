@@ -42,6 +42,8 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 </tr>
 <tr>
 <td align="center" width="14%"><a href="Environment/README.md"><img src="design/readme_art/mods/environment_icon.png" alt=""><br><b>Environment</b></a></td>
+<td align="center" width="14%"><a href="Droplets/README.md"><img src="design/readme_art/mods/droplets_icon.png" alt=""><br><b>Droplets</b></a></td>
+<td align="center" width="14%"><a href="TextureLights/README.md"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
 </tr>
 </table>
 
@@ -477,6 +479,28 @@ The world, heard and weathered, in three parts with a switch each. **World**: wa
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
+<p align="center"><img src="design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="droplets"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Droplets.pk3"><img src="design/readme_art/mods/droplets_title.gif" alt="RSQ Droplets"></a></p>
+
+[RSQ Droplets - Main Page](Droplets/README.md)
+
+Droplets 1.3.1 by Josh771, rebuilt. Vanilla blood flies as drops and marks the floor, wall or ceiling where each drop lands, and the marks stay for the whole map: wall blood runs, ceiling blood drips, bodies bleed pools, you leave boot prints, a badly hurt monster leaves a trail, and a hand swung past a wound throws the blood the way it went. No drop is an actor and no mark is an actor: a drop's arc is decided when it is shed, the drop is one engine particle, and the marks are painted into textures. On the test rig the same fight ran with 25 actors where Droplets had 460, and kept all 1,500 marks. It only takes blood no other mod has taken, so Brutal Doom's blood stays RSQ Optimization's. Seen on the test rig only so far.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="texturelights"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3"><img src="design/readme_art/mods/texturelights_title.gif" alt="RSQ Texture Lights"></a></p>
+
+[RSQ Texture Lights - Main Page](TextureLights/README.md)
+
+Texture Lights by Marisa Kirisame, rebuilt. Every lamp drawn on a wall, floor or ceiling texture gives light, and it shows with the game's dynamic lights off, which is how a Quest ships: a glow on each wall lamp near you and a soft pool of light on the floor under a lit ceiling. Turn Dynamic Lights on and the nearest lamps cast real light too. Shoot a lamp and it goes out. The lamps are read from Doom II's own textures (112 textures, 178 lamps) and found by arithmetic a few hundred lines a tic, not in the map's load. Seen on the test rig only so far.
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
 <a name="fx-lab"></a>
@@ -551,6 +575,7 @@ RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edit
 -- RSQ MODS: ANY ORDER, AS MANY OR AS FEW AS YOU LIKE --
 RSQ Controls
 RSQ DistanceGrab
+RSQ Droplets             (in place of Droplets; vanilla blood only, Brutal Doom keeps its own)
 RSQ Environment          (in place of FancyWorld, Universal Ambience, Ambient Decorations, Cosmo's Ambience and Universal Rain and Snow)
 RSQ FnF
 RSQ FXLab Guns
@@ -584,6 +609,7 @@ RSQ Score
 RSQ ShieldSaw
 RSQ SlowMo
 RSQ TacticalRig
+RSQ TextureLights        (in place of Texture Lights)
 RSQ VisualRewards
 RSQ Wheel
 RSQ Whip
@@ -657,6 +683,8 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
 | [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. |
 | [RSQ_Environment.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Environment.pk3) | The world's sounds, the rooms' ambience and the weather, each with a switch; the 30th-anniversary palette as an option. In place of five older ambience and weather mods. |
+| [RSQ_Droplets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Droplets.pk3) | Vanilla blood as drops that mark floors, walls and ceilings for the whole map, with no actor per drop or per mark. In place of Droplets. |
+| [RSQ_TextureLights.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3) | Lamps that glow where the textures show lamps, with or without dynamic lights; shoot them out. In place of Texture Lights. |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
 Brutal Doom's and XMVE's monsters on the color ladder, and each color's tier look, loaded after RSQ Monsters (RSQ Monsters' README).

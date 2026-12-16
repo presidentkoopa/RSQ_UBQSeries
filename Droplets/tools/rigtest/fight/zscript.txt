@@ -1,0 +1,61 @@
+version "4.14"
+// TEST ONLY: a scripted fight for measuring blood mods. Eight monsters that stand still and are shot at a fixed rate.
+class RSXF_Fight : EventHandler
+{
+	Array<Actor> mon;
+	int t, shots, peak;
+	double atkMs, tickMs;
+	double t0;
+
+	override void WorldTick()
+	{
+		t++;
+		let p = players[0].mo; if (!p) return;
+		if (t == 15)
+		{
+			static const double px[] = { -60, -60, -60, -200, -120, -260, -200, -420 };
+			static const double py[] = { -110, 0, 110, 190, 300, -220, -60, 160 };
+			static const String cls[] = { "DoomImp", "Demon", "ZombieMan", "DoomImp", "ShotgunGuy", "Demon", "HellKnight", "Cacodemon" };
+			for (int i = 0; i < 8; i++)
+			{
+				let m = Actor.Spawn(cls[i], (px[i], py[i], 0));
+				if (!m) continue;
+				m.SetZ(m.floorz + (i == 7 ? 60 : 0));
+				m.bNoPain = true; m.health = 1000000; m.angle = m.AngleTo(p);
+				m.tics = -1;
+				mon.Push(m);
+			}
+			Console.Printf("FIGHT spawned %d", mon.Size());
+		}
+		for (int i = 0; i < mon.Size(); i++) if (mon[i] && mon[i].health > 0) { mon[i].tics = -1; mon[i].vel = (0, 0, 0); }
+		if (t >= rsxf_from && t < rsxf_from + rsxf_len && mon.Size())
+		{
+			double a = MSTimeF();
+			for (int s = 0; s < rsxf_shots; s++)
+			{
+				let m = mon[(shots) % mon.Size()];
+				shots++;
+				if (!m || m.health <= 0) continue;
+				Vector3 to = m.pos + (0, 0, m.height * frandom[rsxf](0.3, 0.8)) - (p.pos + (0, 0, p.height * 0.5 + 8));
+				double ang = atan2(to.y, to.x) + frandom[rsxf](-1, 1);
+				double pitch = -atan2(to.z, to.xy.Length());
+				p.LineAttack(ang, 4096, pitch, random[rsxf](4, 26), 'Hitscan', "BulletPuff");
+			}
+			atkMs += MSTimeF() - a;
+		}
+		if (rsxf_kill && t == rsxf_from + rsxf_len / 2)
+		{
+			for (int i = 0; i < 3 && i < mon.Size(); i++)
+				if (mon[i]) { mon[i].health = 1; mon[i].DamageMobj(p, p, 500, 'Hitscan'); }
+		}
+		if (rsxf_walk && t > rsxf_from + rsxf_len + 20) { p.Thrust(1.6, 20); }
+		if (t % 35 == 0)
+		{
+			int n = 0;
+			let it = ThinkerIterator.Create("Actor");
+			while (it.Next()) n++;
+			if (n > peak) peak = n;
+			Console.Printf("FIGHT t=%d actors=%d peak=%d shots=%d attackMs=%.2f", t, n, peak, shots, atkMs);
+		}
+	}
+}

@@ -42,6 +42,8 @@ LOOK = {
     'fxguns':     ('FFB040', 'fxlabguns'),    # legendary orange-gold
     'fxhits':     ('E04040', 'fxlabhits'),    # hit red
     'Environment': ('5AB4E6', 'environment'),  # rain blue
+    'Droplets':   ('B01818', 'droplets'),     # blood
+    'TextureLights': ('FFC860', 'texturelights'),  # lamp amber
     'PlayLog':    ('9AD0A0', 'playlog'),      # tape green
     'Controls':   ('E8C040', 'controls'),     # How To Play gold
     # the weapon sets (weaponsets/<Set>; their menus link from Options directly, every page Class <P>_SeriesMenu)

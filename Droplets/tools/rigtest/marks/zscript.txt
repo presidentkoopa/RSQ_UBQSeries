@@ -1,0 +1,33 @@
+version "4.14"
+// TEST ONLY (load after RSQ_Droplets): fires drops by hand at known points and puts a marker actor on each point,
+// so a frame shows whether the mark is painted where the trace said the drop landed.
+class RSXM_Pin : Actor
+{
+	Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +BRIGHT Scale 0.35; RenderStyle "Add"; }
+	States { Spawn: BAL1 A -1; Stop; }
+}
+class RSXM_Marks : EventHandler
+{
+	void Shot(Actor p, RSDR_Handler h, Vector3 from, Vector3 v)
+	{
+		h.Fly(p, from, v, 0.0);     // no gravity: a straight line, so the landing point is easy to reason about
+		if (h.hitKind < 0) { Console.Printf("MARKS no hit"); return; }
+		Actor.Spawn("RSXM_Pin", h.hitPos);
+		int shape = RSDR_Stamps.SPOT13;
+		bool ok;
+		if (h.hitKind == RSDR_Handler.K_WALL) ok = h.MarkWall(h.hitLine, h.hitSide, h.hitPos, shape, 0xFF902020, level.maptime + 1, true);
+		else ok = h.MarkFlat(h.hitSec, h.hitPos, h.hitKind == RSDR_Handler.K_CEIL, shape, 0, 0xFF209020, level.maptime + 1);
+		Console.Printf("MARKS kind %d at %.1f %.1f %.1f marked %d", h.hitKind, h.hitPos.x, h.hitPos.y, h.hitPos.z, ok);
+	}
+	override void WorldTick()
+	{
+		let p = players[0].mo; if (!p || level.maptime != 30) return;
+		let h = RSDR_Handler.Get(); if (!h) return;
+		Vector3 eye = p.pos + (0, 0, 48);
+		// the step face ahead (east), three heights and sides; the north and south walls; the pillar; floor; ceiling
+		Shot(p, h, eye, (10, -3, 0.2)); Shot(p, h, eye, (10, 0, 1.2)); Shot(p, h, eye, (10, 3.5, -0.8));
+		Shot(p, h, eye, (2, 10, 0.5)); Shot(p, h, eye, (-1, 10, 1.5)); Shot(p, h, eye, (4, 10, -0.5));
+		Shot(p, h, eye, (3, -10, 0.3)); Shot(p, h, eye, (-10, 2, 0.6)); Shot(p, h, eye, (-10, -3, -0.3));
+		Shot(p, h, eye, (6, 1, -3)); Shot(p, h, eye, (6, -2, -2)); Shot(p, h, eye, (3, 2, 6)); Shot(p, h, eye, (5, -1, 5));
+	}
+}

@@ -33,6 +33,8 @@ gen RSQGO  Gore/zscript/rsqgo/rsmenu.zs
 gen RSQFXG lab/fx_lab/experimental/fxguns/zscript/rsqfxg_rsmenu.zs
 gen RSQFXH lab/fx_lab/experimental/fxhits/zscript/rsqfxh/rsmenu.zs
 gen RSENV  Environment/zscript/rsenv/rsmenu.zs
+gen RSDR   Droplets/zscript/rsdr/rsmenu.zs
+gen RSTL   TextureLights/zscript/rstl/rsmenu.zs
 gen RSQPL  PlayLog/zscript/rsqpl/rsmenu.zs
 # the weapon sets (their pages' Class <P>_SeriesMenu is built on <P>_TipMenu): src/ is the build's source, the set's
 # folder root is its pack tree (tools/build.py copies src/ there); Vanilla+ ships from its build tree only

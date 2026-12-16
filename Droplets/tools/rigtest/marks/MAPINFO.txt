@@ -1,0 +1,1 @@
+gameinfo { AddEventHandlers = "RSXM_Marks" }

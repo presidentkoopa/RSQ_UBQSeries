@@ -1,0 +1,6 @@
+// RSQ Droplets
+GameInfo
+{
+	AddEventHandlers = "RSDR_Handler"
+	PrecacheSounds = "rsdr/drp1", "rsdr/drp2", "rsdr/drp3", "rsdr/drp4", "rsdr/drp5", "rsdr/drp6", "rsdr/drp7"
+}

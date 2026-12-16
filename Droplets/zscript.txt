@@ -1,0 +1,10 @@
+version "4.14"
+
+// RSQ Droplets -- Droplets 1.3.1 (Josh771) rebuilt for stock QuestZDoom 17.3. Vanilla blood, shed as drops that mark
+// floors, walls and ceilings, with no actor per drop and no actor per mark: a drop's arc is decided when it is shed,
+// the drop is one engine particle, and the marks are painted into textures. README.md says how and what it costs.
+#include "zscript/rsdr/rsmenu.zs"   // tools/rsmenu, stamped with the prefix RSDR
+#include "zscript/rsdr/stamps.zs"   // GENERATED (tools/gen_stamps.py): the marks, as rectangles
+#include "zscript/rsdr/core.zs"     // the handler: arcs, tiles, the log, what happens later
+#include "zscript/rsdr/emit.zs"     // a hit; boots; hands; the blood and tile actors
+#include "zscript/rsdr/paint.zs"    // the painter (ui)

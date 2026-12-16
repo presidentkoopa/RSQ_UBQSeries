@@ -1,0 +1,4 @@
+// RSQ Texture Lights: a lamp breaking (made by tools: a noise burst and four pings).
+rstl/break "sounds/rstl/BREAK.wav"
+$limit rstl/break 3
+$pitchshift rstl/break 3

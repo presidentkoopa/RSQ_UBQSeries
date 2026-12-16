@@ -63,6 +63,8 @@ MODS = {
                      'SNDINFO.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sprites', 'graphics',
                      'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch']),
     'Environment':  ('RSQ_Environment.pk3', 'all', ['tools/*', 'docs/*']),   # World, Ambience and Weather: FancyWorld, the three Universal Ambience mods and Universal Rain and Snow, rebuilt and merged (2026-12-16)
+    'Droplets':     ('RSQ_Droplets.pk3', 'all', ['tools/*']),   # Droplets 1.3.1 (Josh771) rebuilt: drops are particles, marks are painted into canvas tiles (2026-12-16)
+    'TextureLights': ('RSQ_TextureLights.pk3', 'all', ['tools/*']),   # Texture Lights (Marisa Kirisame) rebuilt: lamps by arithmetic, glows with dynamic lights off (2026-12-16)
     'Graveyard':    ('RSQ_Graveyard.pk3', 'all', ['.gitignore', 'tools/*', 'add-ons/*', 'docs/*']),   # m8f's Graveyard (GPLv3), RSQ Edition: the whole folder ships (copying.txt, credits.txt, README.md included)
     'Gore':         ('RSQ_Optimization.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'MODELDEF.residue', 'MODELDEF.chunks', 'MODELDEF.fx', 'MODELDEF.rounds', 'TEXTURES.residue', 'ANIMDEFS.residue', 'GLDEFS.residue', 'zscript', 'graphics', 'models']),   # RSQ_Optimization (formerly RSQ_Gore; renamed 2026-12-03): same list as Gore/build.sh; tools/ and generated/ never ship. NOT installed until the owner signs off the look
     'Monsters':     ('RSQ_Monsters.pk3', 'all', ['*.md', '.gitignore', 'EXCLUDED.txt', 'ELITE_SYSTEMS.txt', 'docs/*', 'tools/*']),   # RS Monsters (owner's), Quest edition; tools/: the recolour bake and its rig probes (2026-11-13), never shipped

@@ -1,0 +1,16 @@
+version "4.14"
+// TEST ONLY (load after RSQ_TextureLights): at tic 150 "shoots" the three showing wall lamps nearest the player.
+class RSXS_Shoot : EventHandler
+{
+	override void WorldTick()
+	{
+		let p = players[0].mo; if (!p || level.maptime != 150) return;
+		let h = RSTL_Handler.Get(); if (!h) return;
+		int done = 0;
+		for (int i = 0; i < h.rX.Size() && done < 3; i++)
+		{
+			if (!h.rHalo[i] || (h.rFlags[i] & 1) || h.rX[i] > -500) continue;
+			if (h.ShotAt((h.rX[i] + 1, h.rY[i] + 3, h.rZ[i] - 2))) { done++; Console.Printf("SHOOT put out lamp %d at %.0f %.0f %.0f", i, h.rX[i], h.rY[i], h.rZ[i]); }
+		}
+	}
+}

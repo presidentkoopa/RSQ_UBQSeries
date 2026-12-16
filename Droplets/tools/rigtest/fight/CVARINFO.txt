@@ -1,0 +1,5 @@
+server int rsxf_shots = 2;      // hitscans a tic
+server int rsxf_from = 40;
+server int rsxf_len = 350;      // tics of firing
+server int rsxf_kill = 1;       // kill three at mid fight
+server int rsxf_walk = 0;       // walk the player through the room after the fight

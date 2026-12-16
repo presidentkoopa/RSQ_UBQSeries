@@ -3,6 +3,22 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-16: RSQ Droplets and RSQ Texture Lights
+
+- **New: `RSQ_Droplets.pk3`** ([Droplets/](Droplets/README.md)). Droplets 1.3.1 (Josh771) rebuilt for QuestZDoom 17.3: a
+  drop's arc is traced once when it is shed, the drop is one engine particle, and its mark is painted into a canvas
+  texture shown by one flat model per stretch of floor, wall or ceiling. On the rig's scripted fight: 25 actors at peak
+  where Droplets had 460, and all 1,500 marks kept. Adds wall runs, ceiling drips, pools, boot prints, blood trails and
+  swing spray. Takes only blood no other mod has taken. Rig only so far.
+- **Canvas textures in VR.** The canvas pass draws through last frame's HUD matrix while a headset is on (the survey's
+  open question), but a clip rectangle is a scissor in the canvas's own texels: scissored fills are exact.
+  `Droplets/zscript/rsdr/paint.zs` says how.
+- **New: `RSQ_TextureLights.pk3`** ([TextureLights/](TextureLights/README.md)). Texture Lights (Marisa Kirisame) rebuilt:
+  the lamp table is read from Doom II's own textures (`tools/gen_lights.py`), lamps are found by arithmetic a slice a
+  tic (0.4 to 1.4 ms where the original spent 82 to 355 ms in the load), and they show as glows and floor pools with
+  dynamic lights off. A pool of 16 real lights when they are on. Lamps can be shot out. Rig only so far.
+- Both are in `tools/build_all.py`, `tools/rsmenu/gen_rsmenu.sh`, the tip tool's looks and the front page.
+
 ## 2026-12-16: Project Babel tier packs
 
 - **New: `RSQ_BabelTiers_<Colour>.pk3` (twelve packs).** Project Babel's monsters (Monsters Only 2.0) painted in the

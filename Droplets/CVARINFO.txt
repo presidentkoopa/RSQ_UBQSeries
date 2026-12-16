@@ -1,0 +1,17 @@
+// RSQ Droplets (Droplets 1.3.1 by Josh771, rebuilt for QuestZDoom 17.3). Where blood lands is the same on every
+// machine (server); nothing here is per player.
+server bool  rsdr_on      = true;    // Droplets: vanilla blood is shed as drops that mark floors, walls and ceilings
+server int   rsdr_amount  = 1;       // Blood Amount: 0 Mild, 1 Normal, 2 Excessive
+server int   rsdr_tiles   = 24;      // Blood Memory: how many 512 x 512 stretches of floor, wall and ceiling hold blood at once (1 MB each)
+server bool  rsdr_pools   = true;    // Pools: a body that comes to rest bleeds a pool
+server bool  rsdr_runs    = true;    // Wall Runs: blood on a wall runs down it
+server bool  rsdr_drips   = true;    // Ceiling Drips: blood on a ceiling drips a few times
+server bool  rsdr_boots   = true;    // Boot Prints: walk through blood and leave ten prints
+server bool  rsdr_trails  = true;    // Blood Trails: a badly hurt monster leaves a trail as it moves
+server bool  rsdr_swing   = true;    // Swing Spray: a hand swung past a wound throws the blood the way the hand went
+server bool  rsdr_mist    = true;    // Mist: a puff of mist at each wound
+server float rsdr_force   = 1.0;     // Spray Force
+server float rsdr_gravity = 1.0;     // Blood Gravity
+server float rsdr_alpha   = 0.85;    // Drop Opacity (the drops in the air)
+server int   rsdr_fills   = 120;     // Paint Speed: the most rectangles painted into the blood textures a tic (each is a draw call)
+server bool  rsdr_debug   = false;   // a console line every 10 seconds: hits, traces, particles, marks, tiles

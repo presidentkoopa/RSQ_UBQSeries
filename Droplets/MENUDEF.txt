@@ -1,0 +1,88 @@
+// RSQ Droplets options, the series' menu: one page, and one sub menu, "Test and Debug".
+
+OptionValue "RSDR_Amount"
+{
+	0, "Mild"
+	1, "Normal"
+	2, "Excessive"
+}
+
+OptionValue "RSDR_Memory"
+{
+	12, "Low"
+	24, "Medium"
+	48, "High"
+}
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSDR_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSDRRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: Blood that lands where it flies and stays for good, at next to no cost.
+	Submenu "RSQ Droplets", "RSDR_Options"
+	RSDRResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSDR_Options"
+{
+	Class "RSDR_TipMenu"
+	Title "RSQ DROPLETS"
+	// tip: Vanilla blood flies as drops and marks floors, walls and ceilings where it lands. Off is the game's own blood.
+	Option "Droplets", "rsdr_on", "OnOff"
+	// tip: How much a wound sheds.
+	Option "Blood Amount", "rsdr_amount", "RSDR_Amount", "rsdr_on"
+	// tip: How many stretches of floor, wall and ceiling hold blood at once. Each is 1 MB; past it the oldest stretch is wiped.
+	Option "Blood Memory", "rsdr_tiles", "RSDR_Memory", "rsdr_on"
+	StaticText " "
+	// tip: A body that comes to rest bleeds a pool that grows for four seconds.
+	Option "Pools", "rsdr_pools", "OnOff", "rsdr_on"
+	// tip: Blood on a wall runs down it.
+	Option "Wall Runs", "rsdr_runs", "OnOff", "rsdr_on"
+	// tip: Blood on a ceiling drips a few times and each drip leaves a dot.
+	Option "Ceiling Drips", "rsdr_drips", "OnOff", "rsdr_on"
+	// tip: Walk through blood and you leave ten boot prints, each fainter.
+	Option "Boot Prints", "rsdr_boots", "OnOff", "rsdr_on"
+	// tip: A badly hurt monster leaves a trail of blood as it moves.
+	Option "Blood Trails", "rsdr_trails", "OnOff", "rsdr_on"
+	// tip: Swing a hand past a wound and the blood flies the way the hand went.
+	Option "Swing Spray", "rsdr_swing", "OnOff", "rsdr_on"
+	StaticText " "
+	// tip: The mist, the spray's force, gravity, the drops' opacity, the paint speed and the debug log.
+	Submenu "Test and Debug", "RSDR_Test"
+	// tip: Puts every RSQ Droplets setting back to its default. Asks first.
+	RSDRResetAll "Reset All", "Reset all RSQ Droplets settings?"
+}
+
+OptionMenu "RSDR_Test"
+{
+	Class "RSDR_TipMenu"
+	Title "RSQ DROPLETS: TEST AND DEBUG"
+	// tip: A puff of mist at each wound.
+	Option "Mist", "rsdr_mist", "OnOff", "rsdr_on"
+	// tip: How hard blood leaves a wound.
+	Slider "Spray Force", "rsdr_force", 0.5, 2.0, 0.05, 2, "rsdr_on"
+	// tip: How fast drops fall.
+	Slider "Blood Gravity", "rsdr_gravity", 0.1, 1.5, 0.05, 2, "rsdr_on"
+	// tip: How solid the drops in the air look.
+	Slider "Drop Opacity", "rsdr_alpha", 0.3, 1.0, 0.05, 2, "rsdr_on"
+	// tip: The most rectangles painted into the blood textures each tic. Lower it if a big fight stutters; marks then show a moment late.
+	Slider "Paint Speed", "rsdr_fills", 40, 600, 20, 0, "rsdr_on"
+	StaticText " "
+	// tip: A console line every 10 seconds: hits, traces, particles, marks and tiles.
+	Option "Debug Log", "rsdr_debug", "OnOff"
+}
