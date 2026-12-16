@@ -704,6 +704,11 @@ class RSQFXG_Handler : EventHandler
 	static int MagStep(Weapon wpn)
 	{
 		let m = wpn ? wpn.Ammo2 : null;
+		// A GUN WITH NO MAGAZINE (owner 2026-12-16 15:25: "gunlab skipped the bd flamethrower"): the flamethrowers burn Gas
+		// straight from the supply, as the BFG, the Unmaker, the Nuke Launcher, the Devastator, the Incendiary and Hellish
+		// launchers, the MG42 and the Minigun fire theirs. Their supply against its most is the magazine here, so Low Ammo
+		// and Empty show on them too. A gun that spends no ammo (an axe, a saw) still shows nothing.
+		if ((!m || m.MaxAmount <= 1) && wpn && wpn.AmmoUse1 > 0) m = wpn.Ammo1;
 		if (!m || m.MaxAmount <= 1) return 0;
 		if (m.Amount <= 0) return 6;
 		// owner 2026-12-15 18:42: "when a weapon has 25% or less remaining and we ramp up more and more until out of
