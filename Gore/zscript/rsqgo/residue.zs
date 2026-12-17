@@ -136,6 +136,8 @@ class RSQGO_ResidueRings : Thinker
 	Array<int> rvSer;
 	Array<int> rvDue;
 	Array<int> gwSlot;              // pool grows
+	Array<int> slSlot, slSer, slDue;    // Paint As It Lands: floor spots to paint once shown and grown (paint.zs)
+	Array<int> sPainted;            // a floor spot's paint: its tile + 1 (0: not painted); BD's model is hidden while painted
 	Array<int> gwSer;
 	Array<int> gwT0;
 	Array<int> fdSlot;              // fades (Blood That Stays None), in due order
@@ -565,8 +567,48 @@ class RSQGO_ResidueRings : Thinker
 		}
 		Ring(0, s);
 		if (rsqgo_residue <= 0) FadeLater(s, now);
+		else if (rsqgo_paint && rsqgo_paint_land && Live(s, sSer[s]))
+		{
+			// painted once BD has shown it and its pool has stopped growing
+			int done = max(d.cShowT[c], 0);
+			if (d.cRampN[c] > 0) done = max(done, data.rpT[d.cRamp0[c] + d.cRampN[c] - 1]);
+			slSlot.Push(s); slSer.Push(sSer[s]); slDue.Push(now + done + 2);
+		}
 		stSpots++;
 		return true;
+	}
+
+	// ---------------------------------------------------------------- Paint As It Lands (paint.zs)
+	int PaintedAt(int s) { return s < sPainted.Size() ? sPainted[s] : 0; }
+	void SetPainted(int s, int v)
+	{
+		while (sPainted.Size() <= s) sPainted.Push(0);      // a save from before it
+		sPainted[s] = v;
+	}
+
+	// The spot is shown and grown: it goes into the floor's paint and BD's model is hidden.
+	void Settle(int s)
+	{
+		if (sLayer[s] != 0 || !sA[s] || PaintedAt(s) || !rsqgo_paint || !rsqgo_paint_land) return;
+		let m = RSQGO_Manager.Get();
+		if (!m) return;
+		if (!m.paint) m.paint = RSQGO_FloorPaint.Get();
+		if (!m.paint) return;
+		int k = m.paint.Bake(data, sA[s], sCard[s], sFrame[s]);
+		if (k < 0) return;
+		SetPainted(s, k + 1);
+		sA[s].bInvisible = true;
+	}
+
+	// A paint tile is given a new place: the spots painted on it that are still alive show BD's model again.
+	void Unpaint(int k)
+	{
+		for (int s = 0; s < sPainted.Size() && s < sA.Size(); s++)
+		{
+			if (sPainted[s] != k + 1) continue;
+			sPainted[s] = 0;
+			if (sUsed[s] && sA[s]) sA[s].bInvisible = false;
+		}
 	}
 
 	// ---------------------------------------------------------------- ceiling spots
@@ -617,6 +659,7 @@ class RSQGO_ResidueRings : Thinker
 			sFree.Pop();
 			sA[s] = a; sCard[s] = c; sLayer[s] = layer; sUsed[s] = true;
 			sX[s] = p.x; sY[s] = p.y; sZ[s] = p.z; sR[s] = r; sS0[s] = s0; sFrame[s] = 0; sLink[s] = 0;
+			SetPainted(s, 0);
 		}
 		else
 		{
@@ -851,6 +894,14 @@ class RSQGO_ResidueRings : Thinker
 					a.scale = (a.scale.x * ratio, a.scale.y * ratio);
 					sR[growAt] *= ratio;
 					stGrown++;
+					if (PaintedAt(growAt))
+					{
+						// painted: paint it again at its new size (or show BD's model if that cannot be)
+						let m = RSQGO_Manager.Get();
+						int k = m && m.paint ? m.paint.Bake(data, a, sCard[growAt], sFrame[growAt]) : -1;
+						SetPainted(growAt, k + 1);
+						a.bInvisible = k >= 0;
+					}
 					return growAt;
 				}
 			}
@@ -897,7 +948,7 @@ class RSQGO_ResidueRings : Thinker
 	// floor first (paint.zs). Not at Blood That Stays None, whose spots fade: Kill(s, true) never comes here.
 	void Paint(int s)
 	{
-		if (sLayer[s] != 0 || !sA[s]) return;
+		if (sLayer[s] != 0 || !sA[s] || PaintedAt(s)) return;      // painted as it landed: already on the floor
 		let m = RSQGO_Manager.Get();
 		if (!m) return;
 		if (!m.paint) m.paint = RSQGO_FloorPaint.Get();
@@ -1684,6 +1735,14 @@ class RSQGO_ResidueRings : Thinker
 			}
 			if (rn == 0 || t >= data.rpT[r0 + rn - 1]) { gwSlot.Delete(i); gwSer.Delete(i); gwT0.Delete(i); continue; }
 			i++;
+		}
+		// Paint As It Lands
+		i = 0;
+		while (i < slDue.Size())
+		{
+			if (slDue[i] > now) { i++; continue; }
+			if (Live(slSlot[i], slSer[i])) Settle(slSlot[i]);
+			slSlot.Delete(i); slSer.Delete(i); slDue.Delete(i);
 		}
 		// BD's A_QueueCorpse, on its tic
 		i = 0;

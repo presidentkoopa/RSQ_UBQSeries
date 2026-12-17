@@ -120,8 +120,10 @@ extend class RSDR_Handler
 		bool neon = nm >= 2;
 		if (nm == 1)
 		{
+			// GITD loaded (its own graphic RSQNEDOT is there: a config keeps rsqne_neon after GITD is gone; a class name
+			// would not compile without GITD) and its Neon Walls on
 			let gv = CVar.FindCVar("rsqne_neon");
-			neon = gv && gv.GetBool();
+			neon = gv && gv.GetBool() && TexMan.CheckForTexture("RSQNEDOT", TexMan.Type_Any).IsValid();
 		}
 		int want = 1 | (wet ? 2 : 0) | (neon ? 4 : 0) | (ripple ? 8 : 0);
 		if (want == uLooks) return;

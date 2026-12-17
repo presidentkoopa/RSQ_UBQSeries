@@ -1,4 +1,6 @@
-// RSQ Droplets: a tile. The canvas holds blood colours on black; black is no blood.
+// RSQ Droplets: a tile. RSQ Optimization draws its painted Brutal Doom blood with this same file (Gore/tools/paint_shader.py
+// copies it there): change it here, then run that.
+// The canvas holds blood colours on black; black is no blood.
 //
 // WET BLOOD AND NEON BLOOD (owner 2026-12-16 18:21, "agreed, engage"). Both work on the pixels that already show blood,
 // from the tile's own canvas; nothing is painted for them and no actor is added.

@@ -94,6 +94,10 @@ def build(folder):
     src = os.path.join(HUB, SOURCE.get(folder, folder))
     out = os.path.join(OUT, name)
     entries = []
+    if folder == 'Gore':
+        # one blood shader: RSQ Optimization's painted blood is drawn by RSQ Droplets' tile shader (owner 2026-12-17 00:55)
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(HUB, 'Gore', 'tools', 'paint_shader.py')], check=True)
     if mode == 'list':
         # the tooltip panel's text and icon (tools/rsmenu/menutool.py tips) ship with every listed pack that has them
         for item in spec + [x for x in ('language.rstips', 'graphics/rstip') if x not in spec and not ('graphics' in spec and x.startswith('graphics/'))]:

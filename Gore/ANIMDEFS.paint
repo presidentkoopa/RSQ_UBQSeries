@@ -16,3 +16,5 @@ canvastexture RSQGPC12 512 512
 canvastexture RSQGPC13 512 512
 canvastexture RSQGPC14 512 512
 canvastexture RSQGPC15 512 512
+// the looks: Droplets' settings for the shared blood shader (paint.zs Looks; red Wet, green Neon, blue Living Pools)
+canvastexture RSQGFLG 4 4

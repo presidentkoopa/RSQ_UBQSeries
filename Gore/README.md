@@ -21,6 +21,7 @@ hitscans become rounds you can dodge. In a 100-monster fight on the test rig the
 | Stand by a hit | Brutal Doom's blood splashes on your view | Screen Blood: On (default) |
 | Kill one | Its death plays as Brutal Doom's or XMVE's does, its whole spray replayed in one call. Its meat and limbs fly and land as Brutal Doom's, still shootable and kickable, then rest; past the cap the oldest go | Gore: All (default); Some keeps every second piece, None none |
 | Let blood land on the floor or ceiling | Brutal Doom's spots, pools and ceiling spots stay, never ticking, still carried by lifts. A spot inside or near one of its colour grows it instead of adding another. Past the cap the oldest floor spot is painted onto the floor where it lies, in Brutal Doom's own picture, size and colour, and stays as paint: no actor, one flat sheet for a whole stretch of floor | Blood That Stays: All (default); Merge Spots: On (default); Paint Old Blood: On (default) |
+| Let blood land on the floor, with Paint As It Lands on | Once a spot has shown and its pool has stopped growing it is painted where it lies and Brutal Doom's model is hidden, so every floor spot wears the same look as RSQ Droplets' blood (Wet Blood, Neon Blood, Living Pools, Fresh and Dried, set on RSQ Droplets' page; its defaults without it). The hidden spot still merges, grows (and is painted again, larger) and smears boots | Paint As It Lands: On (default) |
 | Stand under a ceiling spot | Blood drips from it as Brutal Doom's does, and a drip that lands leaves its spot | Ceiling Drips: On (default) |
 | Walk through blood | Bloody boots, as Brutal Doom gives them: to the player the spot saw first | Smear Everyone: Off (default); On gives them to every player who walks through |
 | Shoot an XMVE monster's head or legs | RSQ Score judges the hit with one head sensor and one leg sensor on the monster instead of XMVE's helper actors | RSQ Score; XMVE Hit Sensors: On (default) |
@@ -52,6 +53,7 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Spray And Mist | All | Blood sprays, mist and jets on your screen only: All is Brutal Doom's look, Some half, None a puff and one drop a hit. |
 | Blood That Stays | All | Floor blood left where drops land: All keeps every spot, Some fewer, None lets each fade after a few seconds. |
 | Paint Old Blood | On | When the floor can hold no more blood spots, the oldest is painted onto the floor and stays; Off removes it. |
+| Paint As It Lands | On | Each floor spot is painted onto the floor as soon as it has landed, with RSQ Droplets' wet, neon and drying look. Off: only when the floor is full. |
 | Ceiling Drips | On | Blood drips from ceiling splats. |
 | Screen Blood | On | Blood splashes on your view when you stand by a hit. |
 | Bullet Impacts | On | Bullet hits on walls, floors and ceilings play Brutal Doom's sparks, smoke and bullet holes at a fraction of the cost; Off is Brutal Doom's own. |

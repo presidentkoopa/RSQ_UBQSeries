@@ -41,6 +41,8 @@ OptionMenu "RSQGO_Options"
 	Option "Blood That Stays", "rsqgo_residue", "RSQGO_Amount"
 	// tip: When the floor can hold no more blood spots, the oldest is painted onto the floor and stays; Off removes it.
 	Option "Paint Old Blood", "rsqgo_paint", "OnOff"
+	// tip: Each floor spot is painted onto the floor as soon as it has landed, with RSQ Droplets' wet, neon and drying look. Off: only when the floor is full.
+	Option "Paint As It Lands", "rsqgo_paint_land", "OnOff", "rsqgo_paint"
 	// tip: Blood drips from ceiling splats.
 	Option "Ceiling Drips", "rsqgo_drips", "OnOff"
 	// tip: Blood splashes on your view when you stand by a hit.

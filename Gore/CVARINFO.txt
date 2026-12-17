@@ -51,6 +51,7 @@ nosave bool   rsqgo_merge           = true;   // phase 2: nearby floor spots mer
 // Painted floor blood (paint.zs): a floor spot the ring can no longer hold (or the corpse queue takes) is painted onto
 // the floor, not removed. nosave like every setting that decides an actor: the tiles are actors.
 nosave bool   rsqgo_paint           = true;   // Paint Old Blood
+nosave bool   rsqgo_paint_land      = true;   // Paint As It Lands: every floor spot is painted once shown and grown, and BD's model hidden (one look with RSQ Droplets' blood)
 nosave int    rsqgo_paint_tiles     = 12;     // 512-unit stretches of floor that can hold paint at once (2..16); the oldest is reused
 nosave bool   rsqgo_smear_all       = false;  // phase 2: boot smears for every player, not the first one seen
 // Blood Level: the Brutal Doom blood intensity a hit plays (BD_CheckBloodIntensity): 0-1 Low (LowBlood), 2 Normal (no
