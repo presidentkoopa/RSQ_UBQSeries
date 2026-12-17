@@ -2,7 +2,7 @@
 """run_robot.py: one rig launch in which the robot off hand reloads every hand-reload gun of a set by hand,
 right-handed and then left-handed (vr_control_scheme 10, hands swapped).
 
-    python3 run_robot.py <name> <prefix> <guns.py dir> <pk3>... [--class Marine] [--only cls,cls]
+    python3 run_robot.py <name> <prefix> <guns.py dir> <pk3>... [--class Marine] [--only cls,cls] [--window tics]
 
 The set's guns.py gives each gun (cls, parent, kind, cap, auto). Direct-feed guns have no hand reload and are skipped.
 For each gun: give it, empty it, press Reload (drops the mag or opens the action), let the robot reload it, close a
@@ -25,7 +25,7 @@ def guns_of(lib, only):
     return out
 
 
-def script(guns):
+def script(guns, window=700):
     hands = {False: ('qz_rhand "0.25 1.3 -0.3 30 0 0"', 'qz_lhand "-0.45 0.9 0.0 30 0 0"', 'vr_control_scheme 0'),
              True: ('qz_lhand "-0.25 1.3 -0.3 30 0 0"', 'qz_rhand "0.45 0.9 0.0 30 0 0"', 'vr_control_scheme 10')}
     s = 'wait 80; god; notarget; set rsr_reload 1; set rsr_pouch 0; '
@@ -41,9 +41,9 @@ def script(guns):
                 empty = ''.join('+attack; wait 3; -attack; wait 25; ' for _ in range(cap + 1))
             close = '+reload; wait 3; -reload; wait 30; ' if d['kind'] in ('break', 'cylinder') else ''
             s += ('give %s; wait 8; use %s; wait 50; give ammo; echo MARK_%s_%s; %s netevent rbtp; '
-                  '+reload; wait 3; -reload; wait 20; netevent rbtp; set rbt_on 1; wait 700; set rbt_on 0; wait 5; '
+                  '+reload; wait 3; -reload; wait 20; netevent rbtp; set rbt_on 1; wait %d; set rbt_on 0; wait 5; '
                   '%s netevent rbtp; +attack; wait 20; -attack; wait 30; netevent rbtp; '
-                  % (give, c, side, c, empty, close))
+                  % (give, c, side, c, empty, window, close))
     return s + 'wait 15; echo MARK_END; quit'
 
 
@@ -82,6 +82,9 @@ if __name__ == '__main__':
     only = None
     if '--class' in a:
         i = a.index('--class'); cls = a[i + 1]; del a[i:i + 2]
+    window = 700
+    if '--window' in a:		# heavy meshes slow the rig's software GL: the robot gets longer
+        i = a.index('--window'); window = int(a[i + 1]); del a[i:i + 2]
     if '--only' in a:
         i = a.index('--only'); only = a[i + 1].split(','); del a[i:i + 2]
     name, prefix, lib, pk3s = a[0], a[1], a[2], a[3:]
@@ -92,7 +95,7 @@ if __name__ == '__main__':
         os.environ['WS_PLAYERCLASS'] = cls
     sys.path.insert(0, RIG)
     import rig
-    s = script(guns)
+    s = script(guns, window)
     tics = s.count('wait') and sum(int(x) for x in re.findall(r'wait (\d+)', s))
     rig.run(name, pk3s + [robot], s, int(tics / 35 * 3) + 120)
     log = os.path.join(os.environ.get('WS_RUNS', '.'), name + '.log')
