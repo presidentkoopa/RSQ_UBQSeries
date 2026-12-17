@@ -26,7 +26,7 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Play with RSQ Environment's weather | Night, dusk and storms darken the rooms under open sky (their darkness times the weather's daylight); rooms indoors keep your darkness; the glows grow stronger out there in the dark. Sky Tint takes the weather's sky color. Experimental | Daylight From the Weather: On (default); RSQ Environment |
 | Play at night with Night Indoors on | Night and storms darken the rooms indoors too; Dark takes them most of the way to black, and the glow and the lamps carry the room. Experimental | Night Indoors: Dim or Dark; RSQ Environment |
 | Play with Reroll Colors on Each Dawn | New colors each map, and each time RSQ Environment's day turns to dawn. Without Environment it is Every Map | Reroll Colors: Each Dawn; RSQ Environment, Time of Day: Cycle |
-| Pick a Look on the page of Glow In The Dark, Environment or Texture Lights | All three change together. Arcade: weather and window light by day, the neon at dusk, rooms near black at night with the lamps lit, new colors each dawn. Neon: colors that change by themselves, darkness up, dusk and night skies. Blackout: DarkDoom Black, the lamps and windows are the light, the neon edges stay. Daylight: long passing days, a soft glow, bright windows. Change any setting a Look sets and it reads Custom; Save My Look keeps yours as My Look. Your Glow In The Dark profile is never changed by a Look. Experimental | Look: Standard (default) |
+| Pick a Look on the page of Glow In The Dark, Environment or Texture Lights | All three change together. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night, new glow colors every morning. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Change any setting a Look sets and it reads Custom; Save My Look keeps yours as My Look. Your Glow In The Dark profile is never changed by a Look. Experimental | Look: Standard (default) |
 | Walk into a dark room | Its glow is stronger and taller: up to 1.6 times as strong and 1.4 times as tall, by how dark it is | Stronger in the Dark: On (default) |
 | Kill something (or die) standing in a liquid | The pool flares in its color for 18 tics | Splash Flares: On (default) |
 | Press Shuffle Profile (Options > Radiant Silvergun Options > RSQ Glow In The Dark) | Another named profile at random, with new colors 2 tics later. With Profile at Custom or Random Profile it only gives new colors | |
@@ -73,14 +73,14 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 
 | Option | Default | What it does |
 |---|---|---|
-| Look |  | Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom. |
-| Save My Look |  | Saves the current look as My Look. Pick My Look above to get it back. |
+| Look |  | Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom. |
+| Save My Look |  | Saves your current settings as My Look. Pick My Look above to get them back. |
 | Profile | 2 | 36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group. |
 | Shuffle Profile | (button) | Jump to another named profile at random, with new colors. |
 | Randomize Look | (button) | Make up a new look now: colors, pulse, strength and liquids. Profile becomes Custom. |
 | Strength | 1 (0.1 to 2) | How strong the glow is. |
 | **Colors** | | |
-| Reroll Colors | Every Map | New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn of RSQ Environment's day. |
+| Reroll Colors | Every Map | New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn, every morning of RSQ Environment's day. |
 | Reroll Every (min) | 5 (1 to 30) | Minutes between new colors, when Reroll Colors is Timed. |
 | Randomize Colors | (button) | New colors now. Same profile. |
 | **Darkness** | | |

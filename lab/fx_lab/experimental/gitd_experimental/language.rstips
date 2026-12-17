@@ -4,15 +4,15 @@
 
 RSTIP_RSQGD_Options__ACCENT = "40E0B0";
 RSTIP_RSQGD_Options__ICON = "graphics/rstip/RSQGD_Options.png";
-RSTIP_RSQGD_Options_Look = "Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom.";
-RSTIP_RSQGD_Options_SaveMyLook = "Saves the current look as My Look. Pick My Look above to get it back.";
+RSTIP_RSQGD_Options_Look = "Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom.";
+RSTIP_RSQGD_Options_SaveMyLook = "Saves your current settings as My Look. Pick My Look above to get them back.";
 RSTIP_RSQGD_Options_Profile = "36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group.";
 RSTIP_RSQGD_Options_ShuffleProfile = "Jump to another named profile at random, with new colors.";
 RSTIP_RSQGD_Options_RandomizeLook = "Make up a new look now: colors, pulse, strength and liquids. Profile becomes Custom.";
 RSTIP_RSQGD_Options_Strength = "How strong the glow is.";
 RSTIP_RSQGD_Options_Strength_D = "1.00";
 RSTIP_RSQGD_Options_Strength_V = "1";
-RSTIP_RSQGD_Options_RerollColors = "New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn of RSQ Environment's day.";
+RSTIP_RSQGD_Options_RerollColors = "New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn, every morning of RSQ Environment's day.";
 RSTIP_RSQGD_Options_RerollColors_D = "Every Map";
 RSTIP_RSQGD_Options_RerollColors_V = "1";
 RSTIP_RSQGD_Options_RerollEverymin = "Minutes between new colors, when Reroll Colors is Timed.";

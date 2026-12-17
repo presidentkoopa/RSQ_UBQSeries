@@ -17,7 +17,7 @@ through the doorway onto the floor. No dynamic light is on.
 | Do this | What happens | Needs |
 |---|---|---|
 | Stand in a dark room with a window or a doorway onto open sky, with RSQ Environment's weather | Daylight spills in across the floor in the sky's color (cool by day, gold at dusk, faint blue at night), shadowed by the walls; the sun lands on the floor in the window's shape, long and slanted when it is low; a lightning flash outside lights it a moment; when the hour turns or a storm rolls in it is painted again, nearest first. A door opening lets it in. Experimental | Light Through Windows: On (default); RSQ Environment, Weather on |
-| Pick a Look on the page of Glow In The Dark, Environment or Texture Lights | All three change together. Arcade: weather and window light by day, the neon at dusk, rooms near black at night with the lamps lit, new colors each dawn. Neon: colors that change by themselves, darkness up, dusk and night skies. Blackout: DarkDoom Black, the lamps and windows are the light, the neon edges stay. Daylight: long passing days, a soft glow, bright windows. Change any setting a Look sets and it reads Custom; Save My Look keeps yours as My Look. Your Glow In The Dark profile is never changed by a Look. Experimental | Look: Standard (default) |
+| Pick a Look on the page of Glow In The Dark, Environment or Texture Lights | All three change together. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night, new glow colors every morning. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Change any setting a Look sets and it reads Custom; Save My Look keeps yours as My Look. Your Glow In The Dark profile is never changed by a Look. Experimental | Look: Standard (default) |
 | Press Go to a Window (Test and Debug) | You are taken inside the next big window or doorway to the open sky, looking out at it | |
 | Walk into a dark room with lamps in it | The lamps themselves are bright: their own pixels ignore the room's darkness | |
 | Look at the floor near a lamp | Its light lies on the floor in its color, wide and soft under a high lamp, tight under a low one. A wall, a pillar or a door frame in the way leaves a shadow | Light On Floors: On (default) |
@@ -51,8 +51,8 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 
 | Option | Default | What it does |
 |---|---|---|
-| Look |  | Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom. |
-| Save My Look |  | Saves the current look as My Look. Pick My Look above to get it back. |
+| Look |  | Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom. |
+| Save My Look |  | Saves your current settings as My Look. Pick My Look above to get them back. |
 | Texture Lights | On | Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all. |
 | Light On Floors | On | Lamps light the floor under and in front of them, and walls and pillars shadow it. It needs no dynamic lights. |
 | Light On Walls | On | A lamp's glow on the wall round it. It needs no dynamic lights. |

@@ -147,9 +147,9 @@ OptionMenu "RSQGD_Options"
 {
 	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK"
-	// tip: Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom.
+	// tip: Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom.
 	RSQGDLook "Look", "RSQGD_Looks"
-	// tip: Saves the current look as My Look. Pick My Look above to get it back.
+	// tip: Saves your current settings as My Look. Pick My Look above to get them back.
 	RSQGDLookSave "Save My Look"
 	StaticText " "
 	// tip: 36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group.
@@ -164,7 +164,7 @@ OptionMenu "RSQGD_Options"
 	Slider "Strength", "rsqgd_strength", 0.1, 2.0, 0.05, 2
 	StaticText " "
 	StaticText "Colors", 1
-	// tip: New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn of RSQ Environment's day.
+	// tip: New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn, every morning of RSQ Environment's day.
 	Option "Reroll Colors", "rsqgd_reroll", "RSQGD_Reroll"
 	// rows greyed while they do nothing (GD14, 2026-11-16; menu.zs RSQGD_Cond)
 	// tip: Minutes between new colors, when Reroll Colors is Timed.

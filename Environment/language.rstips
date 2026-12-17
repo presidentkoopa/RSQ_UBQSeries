@@ -4,8 +4,8 @@
 
 RSTIP_RSENV_Options__ACCENT = "5AB4E6";
 RSTIP_RSENV_Options__ICON = "graphics/rstip/RSENV_Options.png";
-RSTIP_RSENV_Options_Look = "Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom.";
-RSTIP_RSENV_Options_SaveMyLook = "Saves the current look as My Look. Pick My Look above to get it back.";
+RSTIP_RSENV_Options_Look = "Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom.";
+RSTIP_RSENV_Options_SaveMyLook = "Saves your current settings as My Look. Pick My Look above to get them back.";
 RSTIP_RSENV_Options_World = "Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material.";
 RSTIP_RSENV_Options_World_D = "On";
 RSTIP_RSENV_Options_World_V = "1";
