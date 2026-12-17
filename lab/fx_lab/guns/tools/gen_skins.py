@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GUNS = os.path.normpath(os.path.join(HERE, '..'))
-BDVR = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/rsq_brutaldoom_reloaded/pk3/1.2_BD22_VR-Reloaded_3.0.6.1.pk3'
+BDVR = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('BDVR_PK3', '/home/claude/rsq_brutaldoom_reloaded/pk3/1.2_BD22_VR-Reloaded_3.0.6.1.pk3')
 OUTM = os.path.join(GUNS, 'models', 'rsqfxg')
 
 # LegenDoom's gun families as BD22 VR Reloaded's rsld lists them (src/zscript/rsld/data.zs RSLD_Data.Family)
@@ -39,6 +39,9 @@ PuristHellishMissileLauncher""".split()
 HEAT = {  # key: (skin, md3, which surfaces heat, the breech x where the heat starts)
     'mg': ('models/bd/minigun/minigun.png', 'models/bd/minigun/minigun.md3', lambda name, x: name == 'Pipe' or x > 45.0, 41.0),
     'pl': ('models/bd/plasma_gun/plasma.png', 'models/bd/plasma_gun/plasma.md3', lambda name, x: x > 30.0, 30.0),
+    # the MG42 (owner 2026-12-17: "beltfedmachinegun, never comes on"): BD22's HitlersBuzzsaw mesh, one surface; its barrel
+    # jacket in front of the receiver heats
+    'mg42': ('models/bd/hitlersbuzzsaw/hitlersbuzzsaw.png', 'models/bd/hitlersbuzzsaw/hitlersbuzzsaw.md3', lambda name, x: x > 55.0, 55.0),
 }
 FIRE = [(47, 15, 7), (119, 31, 7), (191, 71, 7), (223, 87, 7), (207, 135, 23), (243, 199, 79), (255, 255, 255)]
 SHARED = ('/boot/', '/grenade/', '/fist/', 'models/rsq/', 'rsr_clear')

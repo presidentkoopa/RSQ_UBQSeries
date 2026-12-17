@@ -67,6 +67,7 @@ class RSQFXG_Handler : EventHandler
 	// heat kept per gun while it is put away
 	Array<Weapon> keptW;
 	Array<double> keptH;
+	Array<int> keptT;		// level.maptime it was put away (it cools while away)
 
 	// legendaries, asked by class name every 35 tics
 	Array<Name> ldCls;
@@ -387,12 +388,14 @@ class RSQFXG_Handler : EventHandler
 		if (modded.Find(wpn) >= modded.Size()) modded.Push(wpn);
 	}
 
+	const COOL = 0.01;	// heat lost a tic at rest (full heat is gone in under three seconds)
 	double KeptHeat(Weapon wpn)
 	{
 		int i = keptW.Find(wpn);
 		if (i >= keptW.Size()) return 0;
-		double h = keptH[i];
-		keptW.Delete(i); keptH.Delete(i);
+		// a gun put away kept cooling (it came back as hot as it left, however long it was away)
+		double h = max(0.0, keptH[i] - COOL * (level.maptime - keptT[i]));
+		keptW.Delete(i); keptH.Delete(i); keptT.Delete(i);
 		return h;
 	}
 
@@ -408,7 +411,7 @@ class RSQFXG_Handler : EventHandler
 			if (old)
 			{
 				if (applied[h]) SetSkin(old, 0, -1);
-				if (heat[h] > 0.01 && keptW.Size() < 32) { keptW.Push(old); keptH.Push(heat[h]); }
+				if (heat[h] > 0.01 && keptW.Size() < 32) { keptW.Push(old); keptH.Push(heat[h]); keptT.Push(level.maptime); }
 			}
 			hw[h] = wpn;
 			applied[h] = 0;
@@ -434,9 +437,13 @@ class RSQFXG_Handler : EventHandler
 		// heat: in on each shot, out after a pause, both on the world's clock
 		if (hk != "")
 		{
-			double gain = (hk == "pl") ? 0.04 : 0.022;
+			// owner 2026-12-17 ("chaingun, always on. not good"): the Minigun fires about once a tic, so at 0.022 a shot it
+			// glowed a quarter second into any burst and stayed hot for five seconds after. Now heat is earned: about five
+			// seconds of steady fire to the top step for the Minigun and the MG42 (about one before the first step shows),
+			// and it cools over two seconds once the gun rests
+			double gain = (hk == "pl") ? 0.04 : (hk == "mg42") ? 0.011 : 0.0055;
 			heat[h] = min(1.0, heat[h] + shots * gain);
-			if (level.maptime - lastShot[h] > 12) heat[h] = max(0.0, heat[h] - 0.0045 * w);
+			if (level.maptime - lastShot[h] > 12) heat[h] = max(0.0, heat[h] - COOL * w);
 			// the barrel smokes and shimmers after a long burst
 			if (rsqfxg_overheat && heat[h] > 0.45 && level.maptime - lastShot[h] >= 6 && (level.maptime % 5) == 0)
 			{
