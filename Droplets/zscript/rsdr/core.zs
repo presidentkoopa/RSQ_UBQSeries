@@ -53,6 +53,10 @@ class RSDR_Handler : EventHandler
 
 	// ---- wounded monsters that leave a trail, boots, hands ----
 	Array<Actor> bleed;
+	Array<Actor> bab;                       // Babel's floor spots waiting to land (BabelSpots)
+	transient bool babAsked;
+	transient class<Actor> babCls;          // Project Babel's BloodSpot, when Babel is loaded
+	int cBabel, cBabSeen;
 	Array<int> bleedN;
 	double stepX[MAXPLAYERS], stepY[MAXPLAYERS];
 	int stepN[MAXPLAYERS], stepCol[MAXPLAYERS];
@@ -397,11 +401,66 @@ class RSDR_Handler : EventHandler
 			if (rsdr_boots) Boots();
 		}
 		if (bleed.Size() && now % 9 == 5) Trails();
+		if (bab.Size() && (now & 3) == 1) BabelSpots();
 		if (rsdr_debug)
 		{
 			msTick += MSTimeF() - t0;
+			if (now % 350 == 349 && cBabSeen) Console.Printf("RSDR t%d: Babel floor spots painted %d of %d", now, cBabel, cBabSeen);
 			if (now % 350 == 349)
 				Console.Printf("RSDR t%d: hits %d (swung %d, other blood %d) traces %d particles %d marks %d (boot prints %d, walls behind %d) tiles placed %d, live %d; script ms so far: hits %.2f, handler tics %.2f", now, cHits, cSwing, cOther, cTraces, cParts, cMarks, cPrints, cBehind, cTiles, LiveTiles(), msEmit, msTick);
+		}
+	}
+
+	// BABEL'S FLOOR BLOOD (owner 2026-12-17 00:55: one look for all floor blood). Project Babel's blood is its own
+	// (BabelBlood replaces Blood), so Droplets only adds walls and trails to it; its floor spots (BloodSpot and its
+	// green and blue kin, Babel's gore.zs) are sprites with Babel's own queue that deletes the oldest. With Paint
+	// Babel's Blood on, each spot is painted into the floor where it lands, with Droplets' look (wet, neon, ripple,
+	// drying), and the sprite goes. Babel's spot lands in its "Done" state, frame A to D (BLD1, 14 to 25 pixels wide
+	// at 0.8): the stamp follows the frame. A spot on a slope, a 3D floor or a liquid stays Babel's.
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!e.thing || !rsdr_on || rsdr_others <= 0 || !rsdr_babel) return;
+		if (!babAsked)
+		{
+			babAsked = true;
+			String n = "BloodSpot";         // looked up as the game runs: without Babel there is no such class
+			babCls = n;
+			if (rsdr_debug) Console.Printf("RSDR: Babel's BloodSpot %s", babCls ? "found" : "not loaded");
+		}
+		if (!babCls) return;
+		for (class<Object> c = e.thing.GetClass(); c; c = c.GetParentClass())
+		{
+			if (c == babCls) { bab.Push(e.thing); cBabSeen++; return; }
+			if (c == 'Actor') return;
+		}
+	}
+
+	void BabelSpots()
+	{
+		for (int i = bab.Size() - 1; i >= 0; i--)
+		{
+			let a = bab[i];
+			if (!a) { bab.Delete(i); continue; }
+			let done = a.FindStateByString("Done", true);
+			if (!done || !a.InStateSequence(a.CurState, done))
+			{
+				if (a.GetAge() > 350) bab.Delete(i);     // never landed
+				continue;
+			}
+			bab.Delete(i);
+			Sector sec = a.CurSector;
+			if (!sec) continue;
+			double fz = sec.floorplane.ZatPoint(a.pos.xy);
+			if (abs(fz - a.pos.z) > 2) continue;     // a 3D floor: Babel's
+			String cn = a.GetClassName();
+			int fixed = cn.IndexOf("Green") >= 0 ? 0x00FF00 : cn.IndexOf("Blue") >= 0 ? 0x0000FF : 0xFF0000;
+			int fr = a.frame & 3, shape;
+			if (fr == 2) shape = RSDR_Stamps.SPOT10 + random[RSDR](0, RSDR_Stamps.SPOT10_N - 1);
+			else if (fr == 0) shape = RSDR_Stamps.SPOT13 + random[RSDR](0, RSDR_Stamps.SPOT13_N - 1);
+			else shape = RSDR_Stamps.SPLAT + random[RSDR](0, RSDR_Stamps.SPLAT_N - 1);
+			if (!MarkFlat(sec, (a.pos.xy, fz), false, shape, random[RSDR](0, 7), BloodCol(null, fixed), level.maptime)) continue;
+			a.Destroy();
+			cBabel++;
 		}
 	}
 

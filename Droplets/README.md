@@ -21,6 +21,7 @@ Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT).
 | Walk through blood | Ten boot prints, each fainter | Boot Prints: On (default) |
 | Hurt a monster badly | It leaves a trail as it moves | Blood Trails: On (default) |
 | Load Brutal Doom, or a monster pack with its own blood | Its blood stays its own (its sprays, floor spots, pools, footprints, ceiling spots and drips; RSQ Optimization runs Brutal Doom's cheaply). RSQ Droplets adds what it lacks: blood that stays on the walls behind and around the victim, runs down them, trails from badly hurt monsters, and the swing spray | With Other Blood: Walls and Trails (default) |
+| Play with Project Babel's monsters (RSQ Babel Tiers) | Babel's floor blood lands as its own sprite, then is painted into the floor where it lies with RSQ Droplets' look (wet, neon, ripple, drying), and the sprite goes. RSQ Optimization does the same for Brutal Doom's floor blood, so all floor blood looks alike | Paint Babel's Blood: On (default) |
 | Set With Other Blood to Stand Aside | RSQ Droplets leaves another mod's blood alone entirely | With Other Blood: Stand Aside |
 
 ## Keys
@@ -40,6 +41,7 @@ Options > Radiant Silvergun Options > RSQ Droplets
 | Blood Amount | Normal | How much a wound sheds. |
 | Blood Memory | Medium | How many stretches of floor, wall and ceiling hold blood at once. Each is 1 MB; past it the oldest stretch is wiped. |
 | With Other Blood | Walls and Trails | With Brutal Doom or another blood mod: Walls and Trails adds blood that stays on walls, runs down them, and trails from hurt monsters. Their own blood does the rest. |
+| Paint Babel's Blood | On | Project Babel's floor blood is painted onto the floor where it lands, with the same wet, neon and drying look as the rest. Off: Babel's own sprites. |
 | Pools | On | A body that comes to rest bleeds a pool that grows for four seconds. |
 | Wall Runs | On | Blood on a wall runs down it. |
 | Ceiling Drips | On | Blood on a ceiling drips a few times and each drip leaves a dot. |

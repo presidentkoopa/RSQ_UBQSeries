@@ -71,6 +71,8 @@ OptionMenu "RSDR_Options"
 	Option "Blood Memory", "rsdr_tiles", "RSDR_Memory", "rsdr_on"
 	// tip: With Brutal Doom or another blood mod: Walls and Trails adds blood that stays on walls, runs down them, and trails from hurt monsters. Their own blood does the rest.
 	Option "With Other Blood", "rsdr_others", "RSDR_Others", "rsdr_on"
+	// tip: Project Babel's floor blood is painted onto the floor where it lands, with the same wet, neon and drying look as the rest. Off: Babel's own sprites.
+	Option "Paint Babel's Blood", "rsdr_babel", "OnOff", "rsdr_others"
 	StaticText " "
 	// tip: A body that comes to rest bleeds a pool that grows for four seconds.
 	Option "Pools", "rsdr_pools", "OnOff", "rsdr_on"
