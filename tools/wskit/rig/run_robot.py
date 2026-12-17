@@ -2,7 +2,7 @@
 """run_robot.py: one rig launch in which the robot off hand reloads every hand-reload gun of a set by hand,
 right-handed and then left-handed (vr_control_scheme 10, hands swapped).
 
-    python3 run_robot.py <name> <prefix> <guns.py dir> <pk3>... [--class Marine] [--only cls,cls] [--window tics] [--fireall]
+    python3 run_robot.py <name> <prefix> <guns.py dir> <pk3>... [--class Marine] [--only cls,cls] [--window tics] [--fireall] [--wheel] [--wheelonly]
 
 The set's guns.py gives each gun (cls, parent, kind, cap, auto). Direct-feed guns have no hand reload and are skipped.
 For each gun: give it, empty it, press Reload (drops the mag or opens the action), let the robot reload it, close a
@@ -63,6 +63,26 @@ def fire_all(guns, prefix, lead=True):
     return s + 'wait 15; echo MARK_END; quit'
 
 
+WHEEL = ('set wr_debug 1; set wr_ring_layout 0; wait 10; echo MARK_WHEEL; wr_toggle_main; wait 40; wr_toggle_main; wait 20; ')
+
+
+def wheel_only(guns):
+    """RSQ Wheel (owner, 2026-12-17: every weapon on the Wheel): every gun given, the Wheel opened with a card per gun."""
+    s = 'wait 80; god; notarget; '
+    for d in guns: s += 'give %s; wait 8; ' % (d.get('parent') or d['cls'])
+    return s + WHEEL + 'wait 15; echo MARK_END; quit'
+
+
+def wheel_summary(log, n):
+    after = False
+    for ln in open(log, errors='replace'):
+        if ln.startswith('MARK_WHEEL'): after = True
+        m = re.match(r'WR open t\d+: (\d+) cards', ln)
+        if after and m:
+            k = int(m.group(1)); print('WHEEL %d cards for %d weapons given (+ the bare hand): %s' % (k, n, 'PASS' if k >= n else 'FAIL')); return k >= n
+    print('WHEEL no open line: FAIL'); return False
+
+
 def fire_summary(log):
     rows, cur = [], None
     for ln in open(log, errors='replace'):
@@ -121,6 +141,10 @@ if __name__ == '__main__':
     if '--only' in a:
         i = a.index('--only'); only = a[i + 1].split(','); del a[i:i + 2]
     name, prefix, lib, pk3s = a[0], a[1], a[2], a[3:]
+    wheel = '--wheel' in a		# then RSQ Wheel opened with every weapon (the Wheel's pk3 among the pk3s)
+    if wheel: a.remove('--wheel')
+    wonly = '--wheelonly' in a		# only that: every weapon given, the Wheel opened
+    if wonly: a.remove('--wheelonly'); wheel = True
     every = '--fireall' in a		# then every weapon fired in each look, in the same launch
     if every: a.remove('--fireall'); name, prefix, lib, pk3s = a[0], a[1], a[2], a[3:]
     guns = guns_of(lib, only)
@@ -131,11 +155,15 @@ if __name__ == '__main__':
     sys.path.insert(0, RIG)
     import rig
     s = script(guns, window) if guns else 'wait 15; echo MARK_END; quit'
+    if wonly:
+        s = wheel_only(guns_of(lib, only, True))
     if every:
         s = s[:-len('wait 15; echo MARK_END; quit')] + fire_all(guns_of(lib, only, True), prefix, lead=not guns)
+        if wheel: s = s[:-len('wait 15; echo MARK_END; quit')] + WHEEL + 'wait 15; echo MARK_END; quit'
     tics = s.count('wait') and sum(int(x) for x in re.findall(r'wait (\d+)', s))
     rig.run(name, pk3s + [robot], s, int(tics / 35 * 3) + 120)
     log = os.path.join(os.environ.get('WS_RUNS', '.'), name + '.log')
-    ok = summary(log) if guns else True
+    ok = summary(log) if guns and not wonly else True
     if every: ok = fire_summary(log) and ok
+    if wheel: ok = wheel_summary(log, len(guns_of(lib, only, True))) and ok
     sys.exit(0 if ok else 1)
