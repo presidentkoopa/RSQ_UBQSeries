@@ -130,7 +130,11 @@ class RSQGO_Deaths play
 	void Build()
 	{
 		built = true;
-		BuildCards();
+		// Brutal Wolfenstein II loaded: its own set (death_cards_bw.zs) in place of BD's. By a variable, never a
+		// constant: ZScript compiles before DECORATE
+		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
+		if (mark) BuildCardsBW();
+		else BuildCards();
 		for (int i = 0; i < eCls.Size(); i++)
 		{
 			Class<Actor> c = null;

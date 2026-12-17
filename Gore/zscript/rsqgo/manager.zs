@@ -348,6 +348,22 @@ class RSQGO_Manager : EventHandler
 				if (rsqgo_debug) { statTake.Insert(rn, statTake.GetIfExists(rn) + 1); statTakeAll++; }
 				return;
 			}
+			if (goreOn)
+			{
+				// phases 4, 3 and 2: its death groups and wall blood (death_cards_bw.zs), meat, limbs and casings
+				// (chunk_cards_bw.zs), floor and ceiling blood (residue_cards_bw.zs). The death and residue books are
+				// built from its own sets when it is loaded, so the classes it changed from BD's are ours here too.
+				Class<Actor> dw = RSQGO_Deaths.Lookup(self, rn);
+				if (dw) { e.Replacement = dw; return; }
+				Class<Actor> gw = RSQGO_Gibs.LookupBW(self, rn);
+				if (gw) { e.Replacement = gw; return; }
+				if (keep)
+				{
+					if (!res) res = RSQGO_ResidueRings.Get(true);
+					Class<Actor> rw = res ? res.TakeOver(e.Replacee) : null;
+					if (rw) { e.Replacement = rw; return; }
+				}
+			}
 		}
 		if (keep) return;
 		if (notOurs.CheckKey(rn)) return;

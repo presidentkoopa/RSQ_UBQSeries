@@ -109,12 +109,19 @@ class RSQGO_ResData play
 
 	Map<Name, int> byName;              // BD class name -> card (the takeover map, one read per spawn)
 
+	bool parentBW;                      // Brutal Wolfenstein II is loaded: its own set (residue_cards_bw.zs) replaces BD's
+
 	void Build()
 	{
-		BuildCards();
+		// by a variable, never a constant: ZScript compiles before DECORATE
+		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
+		parentBW = mark != null;
+		if (parentBW) BuildCardsBW();
+		else BuildCards();
+		String pre = parentBW ? "RSQGO_RW_" : "RSQGO_R_";
 		for (int c = 0; c < cName.Size(); c++)
 		{
-			String cn = "RSQGO_R_" .. cName[c];
+			String cn = pre .. cName[c];
 			Class<Actor> cl = cn;
 			cCls.Push(cl);
 			Class<Actor> bd = cName[c];

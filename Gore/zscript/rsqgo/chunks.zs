@@ -701,6 +701,8 @@ class RSQGO_Gibs play
 {
 	bool built;
 	Map<Name, int> byName;
+	Map<Name, int> byNameBW;    // Brutal Wolfenstein II's own (chunk_cards_bw.zs, tools/gen_parent_bw.py), while it is loaded
+	bool parentBW;
 	Array< Class<Actor> > ours;
 	Array<int> lqBit;
 	Array<TextureID> lqTex;
@@ -725,17 +727,41 @@ class RSQGO_Gibs play
 		return g.ours[i];
 	}
 
+	// Brutal Wolfenstein II's own class for one of its names, or null (manager.zs: before what it keeps for itself)
+	static Class<Actor> LookupBW(RSQGO_Manager m, Name bd)
+	{
+		let g = Of(m);
+		if (!g.built) g.Build();
+		if (!g.parentBW) return null;
+		int i;
+		bool has;
+		[i, has] = g.byNameBW.CheckValue(bd);
+		return has ? g.ours[i] : null;
+	}
+
 	void Build()
 	{
 		built = true;
 		BuildTable();
-		BuildLiquids();
+		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
+		parentBW = mark != null;
+		// its liquid floors are its own (its tokens keep Brutal Doom's bits, with its purple blood after): every chunk,
+		// ours or its own, tests a liquid by the same bit
+		if (parentBW) { BuildTableBW(); BuildLiquidsBW(); }
+		else BuildLiquids();
 	}
 
 	private void Add(Name bd, Class<Actor> cls)
 	{
 		if (!cls) return;
 		byName.Insert(bd, ours.Size());
+		ours.Push(cls);
+	}
+
+	private void AddBW(Name bd, Class<Actor> cls)
+	{
+		if (!cls) return;
+		byNameBW.Insert(bd, ours.Size());
 		ours.Push(cls);
 	}
 
