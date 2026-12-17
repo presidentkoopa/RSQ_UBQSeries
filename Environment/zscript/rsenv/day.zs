@@ -4,8 +4,8 @@
 // nighttime sometimes as well ... twilight, dusk"; "gitd has a random profile button").
 //
 // A DAY is a kind (Nice, Overcast, Snow, Storm, Dread) at a time (dawn, day, dusk, night), in a place. Time of Day: the
-// map's own (nothing changes), Random (a new one every map), or Cycle (the day passes while you play: dawn to night and
-// round again). Random Day (the menu's button, netevent RSEnvRandomDay) rolls a new kind and time now, and it all eases in.
+// map's own (nothing changes), Random (a new one every map), or Next Each Map (one time a map, the next one each map:
+// dawn, day, dusk, night and round again). Random Day (the menu's button, netevent RSEnvRandomDay) rolls a new kind and time now, and it all eases in.
 //
 // WHAT IT CHANGES, LIVE (RSQ_EngineSurvey 20_MAPS_LEVELS 8.2): the sky (Level.ChangeSky, the animated skies of
 // gen_weather_skies.py), the LIGHT COLOUR of every open-sky room (Sector.SetColor: night blue, golden hour, Mars' blue dusk;

@@ -12,7 +12,8 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   One table, `tools/rsmenu/gen_rslook.py`, stamped into each mod.
 - **RSQ Glow In The Dark: Night Indoors** (`rsqgd_nightin`: Off, Dim, Dark) lets the weather's night and storms reach
   the rooms indoors, and **Reroll Colors: Each Dawn** gives new colors each map and each dawn.
-- **RSQ Environment: Time of Day After Dark and Daytime**, and "day.time" for the other mods.
+- **RSQ Environment: Time of Day After Dark and Daytime**, and "day.time" for the other mods. Cycle is now **Next Each
+  Map** (owner 03:01-03:06): the time of day holds all map and the next map has the next one; Day Length is gone.
 - Menu tips and READMEs of the three in American spelling.
 
 ## 2026-12-17: Day and night outside, and light through windows (experimental; owner 01:10-01:13)

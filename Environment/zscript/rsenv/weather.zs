@@ -399,6 +399,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	int oSkyCol, oSunCol, oKey;
 	// the day (day.zs)
 	int dayKind, dayTime, dayAnnounce;
+	int cycleSeen;    // Cycle: the last map's time of day + 1 (0 none yet; this handler lives the whole session)
 	double dayP, tR, tG, tB, snowAmt;
 	bool dayLit;
 	transient Service gitd, smSvc, mbSvc;
@@ -442,7 +443,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		tR = tG = tB = 255; snowAmt = 0; dayLit = false;
 		let k = RSEnv_DayKeeper.Get();
 		if (k && k.have && e.IsSaveGame) { tR = k.tintR; tG = k.tintG; tB = k.tintB; snowAmt = k.snow; dayLit = true; }
-		if (k && k.dayKept && e.IsSaveGame) { dayKind = k.dayKind; dayP = k.dayP; dayTime = RSEnv_Day.TimeAt(dayP); }
+		if (k && k.dayKept && e.IsSaveGame) { dayKind = k.dayKind; dayP = k.dayP; dayTime = RSEnv_Day.TimeAt(dayP); cycleSeen = dayTime + 1; }
 	}
 
 	// the time of day the other mods are told ("day.time"): -1 while the map keeps its own time
@@ -469,6 +470,10 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			int t = r < 0.12 ? RSEnv_Day.T_DAWN : (r < 0.55 ? RSEnv_Day.T_DAY : (r < 0.75 ? RSEnv_Day.T_DUSK : RSEnv_Day.T_NIGHT));
 			if (rsenv_weather_time == 3) t = r < 0.35 ? RSEnv_Day.T_DUSK : RSEnv_Day.T_NIGHT;   // After Dark (the Neon Look)
 			if (rsenv_weather_time == 4) t = r < 0.2 ? RSEnv_Day.T_DAWN : RSEnv_Day.T_DAY;     // Daytime (the Daylight Look)
+			// Cycle (owner 2026-12-17 03:01-03:06): the time holds all map; the next map has the next time (dawn, day,
+			// dusk, night, dawn...). The first map of a session starts at random.
+			if (rsenv_weather_time == 2 && !button && cycleSeen > 0) t = cycleSeen % 4;
+			if (rsenv_weather_time == 2) cycleSeen = t + 1;
 			dayP = RSEnv_Day.TimeCentre(t) + cfrandom[RSEnv](-0.02, 0.02);
 		}
 		dayTime = RSEnv_Day.TimeAt(dayP);
@@ -743,12 +748,6 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	// Held still while anyone is DOWN in RSQ SlowMo (its grey world writes the same colour).
 	private void DayLight()
 	{
-		if (rsenv_weather_time == 2)      // Cycle: the day passes (Day Length minutes a whole day)
-		{
-			dayP += 8.0 / (35.0 * 60.0 * clamp(rsenv_weather_daylen, 2.0, 120.0));
-			int t = RSEnv_Day.TimeAt(dayP);
-			if (t != dayTime) { dayTime = t; if (rsenv_debug) Console.Printf("RSQ Environment: %s", RSEnv_Day.TimeName(t)); }
-		}
 		if (dayAnnounce > 0 && --dayAnnounce == 0)
 			Console.Printf("\cdWeather:\c- %s, %s, %s", def.title, RSEnv_Day.KindName(def.id, RSEnv_Day.Allowed(def.id, dayKind)), RSEnv_Day.TimeName(dayTime));
 		if (!rsenv_weather_light) { LightOff(); return; }

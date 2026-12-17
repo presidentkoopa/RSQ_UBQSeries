@@ -33,7 +33,7 @@ OptionValue "RSENV_Time"
 {
 	0, "Map's Own"
 	1, "Random"
-	2, "Cycle"
+	2, "Next Each Map"
 	3, "After Dark"
 	4, "Daytime"
 }
@@ -108,7 +108,7 @@ OptionMenu "RSENV_Options"
 	Option "Weather", "rsenv_weather", "RSENV_Weather"
 	// tip: What kind of day it is: nice, overcast, snow or Mars frost, a storm, or a bad day. Random picks one each map.
 	Option "Kind of Day", "rsenv_weather_kind", "RSENV_Kind", "rsenv_weather"
-	// tip: The map's own time, a random one each map, a day that passes while you play, only dusk and night, or only dawn and day.
+	// tip: The map's own time, a random one each map, the next one each map (dawn, then day, dusk, night), only dusk and night, or only dawn and day. It never changes during a map.
 	Option "Time of Day", "rsenv_weather_time", "RSENV_Time", "rsenv_weather"
 	// tip: A new kind of day and time now, easing in over a few seconds.
 	Command "Random Day", "netevent RSEnvRandomDay"
@@ -148,8 +148,6 @@ OptionMenu "RSENV_Test"
 	Option "Light the Day", "rsenv_weather_light", "OnOff", "rsenv_weather"
 	// tip: On a snow day the open floors whiten as it settles; Mars' night frost too. It melts after.
 	Option "Snow Settles", "rsenv_weather_snow", "OnOff", "rsenv_weather"
-	// tip: How many minutes a whole day takes, dawn to dawn, with Time of Day: Cycle.
-	Slider "Day Length", "rsenv_weather_daylen", 2, 60, 1, 0, "rsenv_weather"
 	// tip: 0 follows the weather; above 0 holds the storm at that level, to see a place's peak without waiting.
 	Slider "Hold Storm Level", "rsenv_weather_hold", 0.0, 1.0, 0.05, 2, "rsenv_weather"
 	// tip: How loud the rain is.

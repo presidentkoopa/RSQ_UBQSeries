@@ -29,7 +29,8 @@ State as of 2026-12-17.
 - Rig: TestRig/maps/make_rig02.py writes rig02.wad (a dark room, a window and a doorway onto a courtyard);
   netevent RSEnvSun <yaw> sets the sun's compass, RSEnvTime 0 for a low dawn sun through the window.
 - "day.time" (0 dawn .. 3 night, -1 map's own) is answered for Glow In The Dark's Reroll Colors: Each Dawn.
-  Time of Day has After Dark (3: dusk or night) and Daytime (4: dawn or day).
+  Time of Day has After Dark (3: dusk or night) and Daytime (4: dawn or day). 2 is Next Each Map: the time holds all
+  map, the next map has the next one (cycleSeen, weather.zs RollDay); the clock never runs inside a map.
 
 ## RSQ Global Style (owner 02:16-02:32; code names stay "look": rslook.zs, <P>_Looks, *_mylook)
 - One Global Style row (plus Save My Style) at the top of the Glow In The Dark, Environment and Texture Lights pages: Standard,

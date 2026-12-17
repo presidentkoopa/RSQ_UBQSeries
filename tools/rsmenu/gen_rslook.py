@@ -21,7 +21,7 @@ COPIES = [('RSQGD', GD + '/zscript/rsqgd/rslook.zs'),
 # every setting a Look sets, in order (Glow In The Dark with its DarkDoomZ and Neon, Environment, Texture Lights)
 SETTINGS = ['rsqgd_enabled', 'rsqgd_strength', 'rsqgd_reroll', 'rsqgd_reroll_min', 'ddz_mode', 'ddz_preset',
             'rsqgd_daylight', 'rsqgd_nightin', 'rsqgd_tl_mode', 'rsqne_neon', 'rsqgd_darkboost',
-            'rsenv_weather', 'rsenv_weather_time', 'rsenv_weather_kind', 'rsenv_weather_daylen',
+            'rsenv_weather', 'rsenv_weather_time', 'rsenv_weather_kind',
             'rsenv_weather_light', 'rsenv_weather_skies',
             'rstl_on', 'rstl_windows', 'rstl_bright', 'rstl_winbright']
 
@@ -29,7 +29,7 @@ SETTINGS = ['rsqgd_enabled', 'rsqgd_strength', 'rsqgd_reroll', 'rsqgd_reroll_min
 LOOKS = [
  ('Arcade', {   # the day decides: weather and windows by day, neon at dusk, black rooms and lamps at night, new colors each dawn
     'rsqgd_reroll': 5, 'ddz_mode': 10, 'rsqgd_nightin': 1.0,
-    'rsenv_weather': 1, 'rsenv_weather_time': 2, 'rsenv_weather_kind': 0, 'rsenv_weather_daylen': 16}),
+    'rsenv_weather': 1, 'rsenv_weather_time': 2, 'rsenv_weather_kind': 0}),
  ('Neon', {     # Glow In The Dark's show: colors change by themselves, darkness up for the wireframe, dusk and night skies
     'rsqgd_strength': 1.3, 'rsqgd_reroll': 4, 'rsqgd_reroll_min': 3, 'ddz_mode': 11,
     'rsenv_weather_time': 3, 'rstl_bright': 0.6, 'rstl_winbright': 0.6}),
@@ -37,7 +37,7 @@ LOOKS = [
     'rsqgd_strength': 0.7, 'ddz_mode': 12, 'rstl_bright': 1.3, 'rstl_winbright': 1.3}),
  ('Daylight', { # the weather's show: long days passing, light darkness, bright windows, the glow kept soft
     'rsqgd_strength': 0.6, 'ddz_mode': 2, 'ddz_preset': 1,
-    'rsenv_weather_time': 2, 'rsenv_weather_daylen': 30, 'rstl_winbright': 1.3}),
+    'rsenv_weather_time': 2, 'rstl_winbright': 1.3}),
 ]
 
 def fmt(v):

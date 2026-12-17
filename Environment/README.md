@@ -28,7 +28,7 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Start a map | A kind of day and a time are picked for it, and the sky, the light of the open rooms and the weather follow them. Your console says which: "Weather: Mars, a dust storm, dusk" when you press Random Day | Kind of Day: Random (default); Time of Day: Random (default) |
 | Press Random Day | A new kind of day and time now; the sky, the light and the weather ease over in a few seconds | |
 | Play on | The storm comes and goes in fronts: calm, building, a peak, clearing, each tens of seconds; the kind of day sets how far it goes (a nice day barely stirs, a bad day never calms) | |
-| Play on with Time of Day on Cycle | The day passes: dawn, day, dusk, night and round again, the sky and the light turning with it | Time of Day: Cycle; Day Length (default 16 minutes) |
+| Play on with Time of Day on Next Each Map | Each map holds one time of day; the next map has the next one: dawn, day, dusk, night and round again | Time of Day: Next Each Map |
 | Start a map with Time of Day on After Dark or Daytime | After Dark: each map is dusk or night. Daytime: each map is dawn or day | Time of Day: After Dark or Daytime |
 | Pick a Global Style on the page of Glow In The Dark, Environment or Texture Lights | All three change together. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night, new glow colors every morning. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Change any setting a Global Style sets and it reads Custom; Save My Style keeps yours as My Style. Your Glow In The Dark profile is never changed by a Global Style. Experimental | Global Style: Standard (default) |
 | Stand outside on Phobos | Regolith hangs in wisps at your knees; meteors cross the black, all from one point. A strike is felt, not heard: the meteor comes down out of the sky, bursts on the ground with a dust shockwave, leaves its smoke trail hanging, and both hands thud with no thunder (no air) | Weather: Phobos (or Auto on E1) |
@@ -36,7 +36,7 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Stand outside on Mars | Iron-oxide dust blows past in wisps and far sheets with a rusty haze; dust devils wander the open ground and sometimes pass right over you (both hands shake, you hear where they are); dry lightning in the dust at the peak; on a frost day or a Mars night the CO2 snow falls and settles. Dusk is blue, as Mars' is | Weather: Mars (or Auto on a custom sky) |
 | Stand outside on Earth | Rain slanting and splashing (and on your hands if you hold them out), hail at a storm's peak, a thunderstorm; on a snow day PMD's flakes fall and the open floors whiten | Weather: Earth (or Auto on Doom II's skies) |
 | Stand outside in Hell | Ash flakes tumble with burning ones among them, embers rise off the ground, fire whirls roam, blood rain at the peak, crimson lightning, and HELLFIRE: a summoning circle burns into the ground and a fireball comes straight down on it; the ground burns after | Weather: Hell (or Auto on E3 and Doom II's hell sky) |
-| Stand outside at dusk or night, or under a storm | The rooms under open sky are darker (night about half their light, dusk three quarters, a storm darker as it builds); rooms indoors keep their own. With RSQ Glow In The Dark loaded, its DarkDoomZ does the darkening (Daylight From the Weather) | Time of Day: Random or Cycle; RSQ Glow In The Dark (or none) |
+| Stand outside at dusk or night, or under a storm | The rooms under open sky are darker (night about half their light, dusk three quarters, a storm darker as it builds); rooms indoors keep their own. With RSQ Glow In The Dark loaded, its DarkDoomZ does the darkening (Daylight From the Weather) | Time of Day: Random or Next Each Map; RSQ Glow In The Dark (or none) |
 | Stand in a dark room with a window or a doorway onto open sky, with RSQ Texture Lights | The sky's light spills in across the floor in its color, and the sun lands on the floor in the window's shape, slanting with the hour; a lightning flash outside lights it for a moment. Experimental | RSQ Texture Lights: Light Through Windows (default On) |
 | Fight hard with RSQ Miniboss loaded | The fight's heat and the Boss meter pull the storm up; a Bossfight is its peak. When a hot fight ends, the storm breaks: four seconds of calm, then the front clears | Follows the Fight: On (default) |
 | Play with Intensity on Unbelievable | The storm takes your side: lightning, meteors and hellfire strike the monsters outside ahead of you (your kills, as RSQ Score sees them), fire whirls burn them, a Bossfight turns the sky to Hell's meteor storm. The weather never hurts you | Intensity: Unbelievable |
@@ -71,7 +71,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 | **Weather** | | |
 | Weather | Auto | The place's weather under open sky: Phobos' meteors, Deimos' tears, Mars' dust, Earth's storms, Hell's fire. Auto reads the map. |
 | Kind of Day | Random | What kind of day it is: nice, overcast, snow or Mars frost, a storm, or a bad day. Random picks one each map. |
-| Time of Day | Random | The map's own time, a random one each map, a day that passes while you play, only dusk and night, or only dawn and day. |
+| Time of Day | Random | The map's own time, a random one each map, the next one each map (dawn, then day, dusk, night), only dusk and night, or only dawn and day. It never changes during a map. |
 | Random Day | (button) | A new kind of day and time now, easing in over a few seconds. |
 | Intensity | Stormy | Mild keeps it gentle; Stormy runs the full fronts; Unbelievable sets the storm on the monsters and turns a Bossfight's sky to Hell. |
 | Follows the Fight | On | With RSQ Miniboss: the fight's heat and the Boss meter build the storm, a Bossfight is its peak, and it breaks when a fight ends. |
@@ -79,7 +79,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Test and Debug | (page) | The palette's strength, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log. |
 | Reset All | (button) | Puts every RSQ Environment setting back to its default. Asks first. |
 
-<details><summary>RSQ Environment: Test And Debug (24 rows)</summary>
+<details><summary>RSQ Environment: Test And Debug (23 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -93,7 +93,6 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Weather Size | 1 (0.3 to 2) | Every drop, flake, wisp and ember drawn bigger or smaller; 1 is the designed size. |
 | Light the Day | On | Open-sky rooms take the color of the time and the weather: night blue, golden dusk, Mars' blue dusk. Never the light level. |
 | Snow Settles | On | On a snow day the open floors whiten as it settles; Mars' night frost too. It melts after. |
-| Day Length | 16 (2 to 60) | How many minutes a whole day takes, dawn to dawn, with Time of Day: Cycle. |
 | Hold Storm Level | 0 (0 to 1) | 0 follows the weather; above 0 holds the storm at that level, to see a place's peak without waiting. |
 | Rain Volume | 1 (0 to 1) | How loud the rain is. |
 | Wind Volume | 1 (0 to 1) | How loud the wind, the dust, Hell's roar and the whirls are. |
