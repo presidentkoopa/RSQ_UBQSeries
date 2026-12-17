@@ -1,0 +1,30 @@
+# Robot off hand
+
+The rig's robot reloads a gun by hand with the off hand, the way a player does: it moves the off controller to the pouch,
+pulls the trigger to take a magazine or a round, turns the magazine until it lines up with the gun's mag rail, steers it to
+the mag mouth and pushes it home, or carries each round to the open port until the gun is full.
+
+It knows nothing about a gun's numbers ahead of time. It reads the gun's own measured rig points (rMagRail, rMagTop,
+rHeldTop, rHeldAxis, PortNow) and its own hand through the gun's HandPt and HandDir, learns how a 1 cm move of the
+controller moves the held item (three nudges), then steers with that.
+
+Works on any set built on the shared gun code (`<P>_Gun` in `src/zscript/<p>/gun.zs`): Golden Souls (RSQGS),
+Blood (RSQBL), Bloom (RSQBM).
+
+## Files
+
+- `robot.zs.in`: the robot, an event handler; `__P__` is the set's class prefix.
+- `make_robot.py <PREFIX> <out.pk3>`: builds the test pk3. It declares the `qzt_` controller hooks; the rig reads them
+  only when a loaded pack declares them.
+- `run_robot.py <name> <PREFIX> <set>/tools/lib <pk3>... [--class <player class>] [--only cls,cls]`: one launch. Every
+  gun that reloads by hand (direct-feed guns are skipped), right-handed then left-handed: give, empty, press Reload, robot
+  reloads, close the action, one shot. Prints PASS or FAIL per gun and exits non-zero on any FAIL.
+
+Never load RSQ Controls in these runs: its first-start questions pause the game.
+
+## Results, 2026-12-16 (rsr_reload 1, rsr_pouch 0, god mode, RSQ Grenade loaded)
+
+Every gun empty to full by hand in both hands, then one shot taken from what was loaded:
+Golden Souls Revolver 6, Over and Under 2, AK47 30, Auto Shotgun 8; Blood Sawed Off 2, Tommy Gun 50; Bloom (Caleb)
+Sawed Off 2, Tommy Gun 50, Colt 7; Bloom (Marine) Pistol 15, Super Shotgun 2, Chaingun 100, Plasma Rifle 50.
+Logs: robot_gs, robot_bl, robot_bm_caleb, robot_bm_marine.

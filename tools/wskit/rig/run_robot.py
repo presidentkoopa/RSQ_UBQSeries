@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""run_robot.py: one rig launch in which the robot off hand reloads every hand-reload gun of a set by hand,
+right-handed and then left-handed (vr_control_scheme 10, hands swapped).
+
+    python3 run_robot.py <name> <prefix> <guns.py dir> <pk3>... [--class Marine] [--only cls,cls]
+
+The set's guns.py gives each gun (cls, parent, kind, cap, auto). Direct-feed guns have no hand reload and are skipped.
+For each gun: give it, empty it, press Reload (drops the mag or opens the action), let the robot reload it, close a
+port gun with Reload, then fire one shot. Each step prints RBT / RBTP lines; the summary at the end reads them."""
+import sys, os, re, importlib, subprocess, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RIG = os.path.join(HERE, '..', '..', '..', 'weaponsets', 'rigws')
+
+
+def guns_of(lib, only):
+    sys.path.insert(0, lib)
+    g = importlib.import_module('guns')
+    out = []
+    for k in g.ORDER:
+        d = g.G[k]
+        if d['kind'] == 'direct' or (only and d['cls'] not in only):
+            continue
+        out.append(d)
+    return out
+
+
+def script(guns):
+    hands = {False: ('qz_rhand "0.25 1.3 -0.3 30 0 0"', 'qz_lhand "-0.45 0.9 0.0 30 0 0"', 'vr_control_scheme 0'),
+             True: ('qz_lhand "-0.25 1.3 -0.3 30 0 0"', 'qz_rhand "0.45 0.9 0.0 30 0 0"', 'vr_control_scheme 10')}
+    s = 'wait 80; god; notarget; set rsr_reload 1; set rsr_pouch 0; '
+    for lefty in (False, True):
+        side = 'LEFT' if lefty else 'RIGHT'
+        s += '%s; %s; %s; wait 20; ' % hands[lefty]
+        for d in guns:
+            c, cap = d['cls'], int(d.get('cap') or 1)
+            give = d.get('parent') or c
+            if d.get('auto'):
+                empty = '+attack; wait %d; -attack; wait 20; ' % (cap * 4 + 60)
+            else:
+                empty = ''.join('+attack; wait 3; -attack; wait 25; ' for _ in range(cap + 1))
+            close = '+reload; wait 3; -reload; wait 30; ' if d['kind'] in ('break', 'cylinder') else ''
+            s += ('give %s; wait 8; use %s; wait 50; give ammo; echo MARK_%s_%s; %s netevent rbtp; '
+                  '+reload; wait 3; -reload; wait 20; netevent rbtp; set rbt_on 1; wait 700; set rbt_on 0; wait 5; '
+                  '%s netevent rbtp; +attack; wait 3; -attack; wait 30; netevent rbtp; '
+                  % (give, c, side, c, empty, close))
+    return s + 'wait 15; echo MARK_END; quit'
+
+
+def summary(log):
+    side, gun, rows, cur = None, None, [], None
+    for ln in open(log, errors='replace'):
+        m = re.match(r'MARK_(RIGHT|LEFT)_(\S+)', ln)
+        if m:
+            side, gun = m.groups()
+            cur = dict(side=side, gun=gun, rbt=[], rbtp=[])
+            rows.append(cur)
+        elif cur and ln.startswith('RBTP'):
+            cur['rbtp'].append(ln.strip())
+        elif cur and ln.startswith('RBT '):
+            cur['rbt'].append(ln.strip())
+    ok_all = bool(rows)
+    for r in rows:
+        def loaded(ln):
+            m = re.search(r'loaded (\d+)', ln)
+            return int(m.group(1)) if m else -1
+        before = loaded(r['rbtp'][0]) if r['rbtp'] else -1
+        after = loaded(r['rbtp'][-2]) if len(r['rbtp']) >= 2 else -1
+        shot = loaded(r['rbtp'][-1]) if r['rbtp'] else -1
+        fail = any('FAIL' in x for x in r['rbt'])
+        ok = not fail and after > before and shot < after
+        ok_all &= ok
+        print('%-5s %-24s %s  loaded %d -> %d by hand, %d after one shot%s' % (
+            r['side'], r['gun'], 'PASS' if ok else 'FAIL', before, after, shot,
+            ('  (' + [x for x in r['rbt'] if 'FAIL' in x][0] + ')') if fail else ''))
+    return ok_all
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    cls = None
+    only = None
+    if '--class' in a:
+        i = a.index('--class'); cls = a[i + 1]; del a[i:i + 2]
+    if '--only' in a:
+        i = a.index('--only'); only = a[i + 1].split(','); del a[i:i + 2]
+    name, prefix, lib, pk3s = a[0], a[1], a[2], a[3:]
+    guns = guns_of(lib, only)
+    robot = os.path.join(tempfile.gettempdir(), 'robot_%s.pk3' % prefix.lower())
+    subprocess.check_call([sys.executable, os.path.join(HERE, 'make_robot.py'), prefix, robot], stdout=subprocess.DEVNULL)
+    if cls:
+        os.environ['WS_PLAYERCLASS'] = cls
+    sys.path.insert(0, RIG)
+    import rig
+    s = script(guns)
+    tics = s.count('wait') and sum(int(x) for x in re.findall(r'wait (\d+)', s))
+    rig.run(name, pk3s + [robot], s, int(tics / 35 * 3) + 120)
+    log = os.path.join(os.environ.get('WS_RUNS', '.'), name + '.log')
+    sys.exit(0 if summary(log) else 1)

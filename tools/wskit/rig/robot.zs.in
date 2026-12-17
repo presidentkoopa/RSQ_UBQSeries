@@ -1,0 +1,157 @@
+// TEST ONLY: a robot off hand for the hand reloads of the sets built on one gun class (RSQ Golden Souls, Blood and Bloom
+// Reloaded: __P__Gun). It drives the rig's off controller through qzt_lhand / qzt_ltrigger (qzt_rhand / qzt_rtrigger
+// when the player is left-handed), closed loop on the gun's own numbers:
+//   grab   the hand away from the gun, trigger pressed: the gun hands it a magazine or rounds from the pouch;
+//   turn   (magazines) the hand is turned until the held magazine points along the gun's rail (HandDir . rMagRail);
+//   learn  the hand is nudged 1 cm along each stage axis to measure how the gun sees the held part move;
+//   steer  the part is steered with that, each tic, to the well's mouth and then home along the rail, or to the
+//          open port, until the gun itself says it seated (held back to none);
+//   again  rounds: grab and steer again until the gun is full.
+// Nothing here moves a part or touches the gun's state: the gun does all of that from the hand, as in play.
+// Start it with "set rbt_on 1" after the reload button has dropped the magazine or opened the action.
+class RBT_Robot : EventHandler
+{
+	enum EPhase { P_IDLE, P_START, P_GRAB, P_TURN, P_LEARN, P_STEER, P_DONE };
+	int phase, t, gi, wp, tries;
+	Vector3 pos, hp0;
+	Vector3 J0, J1, J2;
+	double pit, yaw, bestS;
+	int bestP, bestY;
+
+	static __P__Gun TheGun()
+	{
+		let p = players[consoleplayer];
+		return p.mo ? __P__Gun(p.ReadyWeapon) : null;
+	}
+	void Pose(__P__Gun g)
+	{
+		let c = CVar.FindCVar(g.lefty ? 'qzt_rhand' : 'qzt_lhand');
+		if (c) c.SetString(String.Format("%.4f %.4f %.4f %.1f %.1f 0", pos.x, pos.y, pos.z, pit, yaw));
+	}
+	void Trig(__P__Gun g, double v)
+	{
+		let c = CVar.FindCVar(g.lefty ? 'qzt_rtrigger' : 'qzt_ltrigger');
+		if (c) c.SetFloat(v);
+	}
+	void Clear()
+	{
+		let l = CVar.FindCVar('qzt_lhand'); if (l) l.SetString("");
+		let r = CVar.FindCVar('qzt_rhand'); if (r) r.SetString("");
+		let a = CVar.FindCVar('qzt_ltrigger'); if (a) a.SetFloat(-1);
+		let b = CVar.FindCVar('qzt_rtrigger'); if (b) b.SetFloat(-1);
+	}
+	void Rest(__P__Gun g)
+	{
+		pos = g.lefty ? (0.45, 0.9, 0.0) : (-0.45, 0.9, 0.0);
+		pit = 30; yaw = 0;
+	}
+	void Say(String s, __P__Gun g)
+	{
+		Console.Printf("RBT t%d %s held %d magIn %d rounds %d/%d reserve %d", level.maptime, s, g.held, g.magIn, g.magRounds, g.rMagCap,
+			g.Ammo1 ? g.Ammo1.Amount : -1);
+	}
+	Vector3 Target(__P__Gun g)
+	{
+		if (g.rFeed == 1) return g.PortNow();
+		if (wp == 0) return g.rMagTop - g.rMagRail * (g.rMagMouth + 0.05);
+		return g.rMagTop + g.rMagRail * 0.01;
+	}
+
+	override void WorldTick()
+	{
+		let on = CVar.FindCVar('rbt_on');
+		let g = TheGun();
+		if (!on || on.GetInt() == 0 || !g) { if (phase != P_IDLE) { Clear(); phase = P_IDLE; } return; }
+		t++;
+		switch (phase)
+		{
+		case P_IDLE:
+			tries = 0;
+			phase = P_START; t = 0;
+			// fall through
+		case P_START:
+			Rest(g); Pose(g); Trig(g, 0);
+			if (t >= 6) { phase = P_GRAB; t = 0; }
+			break;
+		case P_GRAB:
+			Trig(g, 1);
+			if (CVar.FindCVar('rbt_debug') && CVar.FindCVar('rbt_debug').GetInt())
+			{
+				let pl = players[consoleplayer];
+				let tc = CVar.FindCVar(g.lefty ? 'qzt_rtrigger' : 'qzt_ltrigger');
+				Console.Printf("RBTD t%d buttons %x offatk %d handsOn %d lefty %d trigcvar %s off %s", level.maptime, pl.cmd.buttons, (pl.cmd.buttons & BT_OFFHANDATTACK) != 0,
+					g.handsOn, g.lefty, tc ? tc.GetString() : "none", pl.OffhandWeapon ? "" .. pl.OffhandWeapon.GetClassName() : "none");
+			}
+			if (g.held == 1 || g.held == 4)
+			{
+				Say("grabbed", g);
+				if (g.held == 1) { phase = P_TURN; gi = 0; bestS = -2; }
+				else { phase = P_LEARN; gi = 0; }
+				t = 0;
+			}
+			else if (t > 12) { Say("FAIL nothing to grab", g); phase = P_DONE; }
+			break;
+		case P_TURN:
+			// 7 x 7 turns, 30 degrees apart, two tics each: score the one set two tics ago
+			if (t % 2 == 0)
+			{
+				if (gi > 0)
+				{
+					double sc = g.HandDir(g.rHeldAxis) dot g.rMagRail;
+					if (sc > bestS) { bestS = sc; bestP = int(pit); bestY = int(yaw); }
+				}
+				if (gi >= 49) { pit = bestP; yaw = bestY; Pose(g); phase = P_LEARN; gi = 0; t = 0; Console.Printf("RBT t%d turned pitch %d yaw %d, along the rail %.2f", level.maptime, bestP, bestY, bestS); break; }
+				pit = -60 + 30 * (gi / 7); yaw = -90 + 30 * (gi % 7); Pose(g); gi++;
+			}
+			break;
+		case P_LEARN:
+		{
+			// three nudges of 1 cm along the stage axes, read three tics after each move
+			if (t % 3 != 0) break;
+			Vector3 now = g.HandPt(g.rHeldTop);
+			if (gi == 0) { hp0 = now; pos.x += 0.01; }
+			else if (gi == 1) { J0 = now - hp0; pos.x -= 0.01; pos.y += 0.01; }
+			else if (gi == 2) { J1 = now - hp0; pos.y -= 0.01; pos.z += 0.01; }
+			else { J2 = now - hp0; pos.z -= 0.01; }
+			Pose(g);
+			gi++;
+			if (gi > 3) { phase = P_STEER; t = 0; wp = 0; }
+			break;
+		}
+		case P_STEER:
+		{
+			if (g.held == 0)
+			{
+				// the gun took it
+				if (g.rFeed == 1 && g.magRounds < g.rMagCap && tries < 12) { Say("loaded", g); tries++; phase = P_START; t = 0; break; }
+				Say("seated", g); Trig(g, 0); Rest(g); Pose(g); phase = P_DONE; break;
+			}
+			if (g.rFeed == 1 && g.magRounds >= g.rMagCap) { Say("full", g); Trig(g, 0); Rest(g); Pose(g); phase = P_DONE; break; }
+			Vector3 e = Target(g) - g.HandPt(g.rHeldTop);
+			if (g.rFeed == 0 && wp == 0 && e.Length() < 0.015) { wp = 1; Say("at the mouth", g); }
+			// solve J * d = e (d: cm along the stage axes), Cramer's rule
+			double det = J0 dot (J1 cross J2);
+			if (abs(det) < 1e-12) { Say("FAIL the hand does not move the part", g); phase = P_DONE; break; }
+			Vector3 d = ((e dot (J1 cross J2)) / det, (J0 dot (e cross J2)) / det, (J0 dot (J1 cross e)) / det);
+			d *= 0.6;
+			double n = d.Length(); if (n > 3) d *= 3 / n;
+			pos += d * 0.01;
+			Pose(g);
+			if (t > 400) { Say("FAIL did not seat", g); phase = P_DONE; }
+			break;
+		}
+		case P_DONE:
+			if (t % 35 == 1) Trig(g, 0);
+			break;
+		}
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name != "rbtp") return;
+		let p = players[consoleplayer]; let g = TheGun();
+		let w = p.ReadyWeapon;
+		Console.Printf("RBTP t%d gun %s loaded %d reserve %d chambered %d open %d", level.maptime, w ? "" .. w.GetClassName() : "none",
+			g ? g.Loaded() : -1, w && w.Ammo1 ? w.Ammo1.Amount : -1, g ? g.chambered : -1, g ? g.isOpen : -1);
+	}
+}
