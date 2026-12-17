@@ -78,7 +78,7 @@ OptionMenu "RSTL_Test"
 	Slider "Dynamic Lights At Once", "rstl_lightcount", 0, 64, 1, 0, "rstl_on"
 	// tip: Experimental. How bright the sky's light through windows is, the spill and the sun's patches.
 	Slider "Window Brightness", "rstl_winbright", 0.25, 2.0, 0.05, 2, "rstl_windows"
-	// tip: Experimental. Takes you inside the next big window or doorway to the open sky, looking out, to see its light on the floor.
+	// tip: Experimental. Takes you inside the next window to the open sky, then the doorways, looking out, to see its light on the floor.
 	Command "Go to a Window", "netevent RSTLGoWindow"
 	StaticText " "
 	// tip: Prints how many lamps the map has and how long finding them took, then what is shown every 10 seconds.

@@ -31,7 +31,7 @@ extend class RSTL_Handler
 	int winScan;                        // the next line to look at; -1 when done
 	bool winStarted;
 	int winSheetsAt;                    // windows below this have their sheets
-	int envKey, winWatch;
+	int envKey, winWatch, envKeyAt;
 
 	// ---- the sheet being worked out: its windows, and the sky's state read when it started (not saved) ----
 	transient Array<int> jWins;
@@ -123,41 +123,68 @@ extend class RSTL_Handler
 		return wIn[w] == 0 ? l.frontsector : l.backsector;
 	}
 
-	// the floor sheets a window reaches: across the floor inside, WIN_REACH deep and as wide as the opening plus the reach
+	// the floor sheets a window reaches: across the floor inside, WIN_REACH deep and as wide as the opening plus the reach.
+	// Every floor height inside gets its sheets: a map's window usually has a sill or step sector just inside the
+	// opening, and the room's floor is lower (owner 2026-12-17 10:44, "light through windows does not work for me":
+	// on MapsOfChaos E1M1 the light landed on window 0's sill at 8 and the room floor at -16 got nothing).
 	void WindowSheets(int w)
 	{
-		Sector room = RoomOf(w);
+		Array<double> zs;
+		Array<int> secs;
+		double ob, ot;
+		Opening(w, ob, ot);
+		for (int k = 24; k <= 264 && zs.Size() < 3; k += 24)
+		{
+			Vector2 pk = ((wAx[w] + wBx[w]) / 2 + wNx[w] * k, (wAy[w] + wBy[w]) / 2 + wNy[w] * k);
+			Sector sk = level.PointInSector(pk);
+			if (sk.GetTexture(Sector.ceiling) == skyflatnum || sk.floorplane.isSlope()) continue;
+			double fz = sk.floorplane.ZatPoint(pk);
+			if (fz > ot - 8) continue;      // a floor at or above the top of the opening: the light cannot reach it
+			bool seen = false;
+			for (int i = 0; i < zs.Size(); i++) if (abs(zs[i] - fz) < 1) seen = true;
+			if (seen) continue;
+			zs.Push(fz); secs.Push(sk.Index());
+		}
 		Vector2 m = ((wAx[w] + wBx[w]) / 2 + wNx[w] * 24, (wAy[w] + wBy[w]) / 2 + wNy[w] * 24);
-		Sector at = level.PointInSector(m);
-		if (at.floorplane.isSlope()) return;
-		double fz = at.floorplane.ZatPoint(m);
 		double x0 = min(wAx[w], wBx[w]) - WIN_REACH, x1 = max(wAx[w], wBx[w]) + WIN_REACH;
 		double y0 = min(wAy[w], wBy[w]) - WIN_REACH, y1 = max(wAy[w], wBy[w]) + WIN_REACH;
 		int cx0 = int(floor(x0 / SHEET)), cx1 = int(floor(x1 / SHEET));
 		int cy0 = int(floor(y0 / SHEET)), cy1 = int(floor(y1 / SHEET));
-		for (int cy = cy0; cy <= cy1; cy++)
-			for (int cx = cx0; cx <= cx1; cx++)
-			{
-				// only the cells in front of the opening
-				double ccx = (cx + 0.5) * SHEET, ccy = (cy + 0.5) * SHEET;
-				if ((ccx - m.x) * wNx[w] + (ccy - m.y) * wNy[w] < -SHEET * 0.75) continue;
-				int key = ((cx + 128) & 255) | (((cy + 128) & 255) << 8) | ((int(floor(fz)) & 0x3FFF) << 16);
-				int s = SheetAt(key, cx * SHEET, (cy + 1) * SHEET, fz, 1, 0, at.Index(), -1 - w);
-				if (s < 0) continue;
-				pwS.Push(s); pwW.Push(w);
-				if (sState[s]) Stale(s);
-			}
+		for (int f = 0; f < zs.Size(); f++)
+		{
+			double fz = zs[f];
+			for (int cy = cy0; cy <= cy1; cy++)
+				for (int cx = cx0; cx <= cx1; cx++)
+				{
+					// only the cells in front of the opening
+					double ccx = (cx + 0.5) * SHEET, ccy = (cy + 0.5) * SHEET;
+					if ((ccx - m.x) * wNx[w] + (ccy - m.y) * wNy[w] < -SHEET * 0.75) continue;
+					int key = ((cx + 128) & 255) | (((cy + 128) & 255) << 8) | ((int(floor(fz)) & 0x3FFF) << 16);
+					int s = SheetAt(key, cx * SHEET, (cy + 1) * SHEET, fz, 1, 0, secs[f], -1 - w);
+					if (s < 0) continue;
+					bool had = false;
+					for (int p = 0; p < pwS.Size(); p++) if (pwS[p] == s && pwW[p] == w) had = true;
+					if (had) continue;
+					pwS.Push(s); pwW.Push(w);
+					if (sState[s]) Stale(s);
+				}
+		}
 	}
 
 	// every second: the sky changed (paint the window sheets again), or a door moved (that window's sheets)
 	void WindowCheck()
 	{
+		// The sky's key moves with every step of the weather's light. A window sheet is worked out again while it stays
+		// on show (Rework: the new picture replaces the old in one go), and at most once every 10 seconds unless the time of
+		// day or the kind of day (the key's low 5 bits) changed, or the window light was switched on or off
+		// (owner 2026-12-17 10:44: the light blinked out with each repaint).
 		int key = SkyKey();
-		if (key != envKey)
+		bool big = key < 0 || envKey < 0 || (key & 31) != (envKey & 31);
+		if (key != envKey && (big || level.maptime - envKeyAt >= 350))
 		{
-			envKey = key;
-			for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Stale(pwS[p]);
-			if (rstl_debug) Console.Printf("RSTL windows: the sky changed (key %d): %d window sheets painted again", key, pwS.Size());
+			envKey = key; envKeyAt = level.maptime;
+			for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Rework(pwS[p]);
+			if (rstl_debug) Console.Printf("RSTL windows: the sky changed (key %d): %d window sheets worked out again", key, pwS.Size());
 		}
 		int n = wLine.Size();
 		for (int c = 0; c < 64 && n > 0; c++)
@@ -174,6 +201,28 @@ extend class RSTL_Handler
 	// netevent RSTLGoWindow (Test and Debug: Go to a Window): stand inside the next big window, looking out at it, with
 	// the floor its light falls on in front of you
 	int goWin;
+	Array<int> goOrder, goKind;
+	int goBuilt;     // the window count goOrder was sorted for
+
+	// what an opening is, seen from its room: 0 a window (a sill and a lintel), 1 a doorway (a lintel, no sill),
+	// -1 neither (no lintel: the open side of a room or a courtyard; or too small or closed)
+	int OpeningKind(int w)
+	{
+		double ob, ot;
+		double open = Opening(w, ob, ot);
+		double len = (wBx[w] - wAx[w], wBy[w] - wAy[w]).Length();
+		if (open < 24 || len < 24 || len > 384) return -1;
+		Vector2 p = ((wAx[w] + wBx[w]) / 2 + wNx[w] * 48, (wAy[w] + wBy[w]) / 2 + wNy[w] * 48);
+		Sector rs = level.PointInSector(p);
+		if (rs.GetTexture(Sector.ceiling) == skyflatnum) return -1;
+		double rf = rs.floorplane.ZatPoint(p), rc = rs.ceilingplane.ZatPoint(p);
+		// the lintel: the opening's top is below the room's ceiling, or the window's own sector (RoomOf) is lower
+		Sector ws = RoomOf(w);
+		Vector2 m = level.lines[wLine[w]].v1.p + level.lines[wLine[w]].delta * 0.5;
+		bool lintel = ot <= rc - 8 || ws.ceilingplane.ZatPoint(m) <= rc - 8;
+		if (!lintel) return -1;
+		return ob >= rf + 16 ? 0 : 1;
+	}
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (e.Player == consoleplayer && e.Name ~== "RSTLGoWindow") GoWindow();
@@ -184,22 +233,51 @@ extend class RSTL_Handler
 		let mo = players[consoleplayer].mo;
 		int n = wLine.Size();
 		if (!mo || !n) { Console.Printf("RSQ Texture Lights: no windows to the open sky on this map"); return; }
-		for (int c = 0; c < n; c++)
+		// Real openings only (owner 2026-12-17 11:03, "that not a window": the biggest opening was the open side of a
+		// courtyard). A window has a sill and a lintel; a doorway has a lintel; an opening with no lintel is the open side
+		// of a room and is skipped. Windows first, then doorways, the biggest of each first.
+		if (goBuilt != n)
 		{
-			int w = (goWin + c) % n;
+			goBuilt = n;
+			goOrder.Clear(); goKind.Clear();
+			Array<double> size;
+			for (int w = 0; w < n; w++)
+			{
+				int kind = OpeningKind(w);
+				if (kind < 0) continue;
+				double b, t;
+				double sz = Opening(w, b, t) * (wBx[w] - wAx[w], wBy[w] - wAy[w]).Length() + (kind == 0 ? 1e7 : 0);
+				int at = 0;
+				while (at < size.Size() && size[at] >= sz) at++;
+				size.Insert(at, sz); goOrder.Insert(at, w); goKind.Insert(at, kind);
+			}
+		}
+		int n2 = goOrder.Size();
+		if (!n2) { Console.Printf("RSQ Texture Lights: no window or doorway to the open sky on this map"); return; }
+		for (int c = 0; c < n2; c++)
+		{
+			int gi = (goWin + c) % n2;
+			int w = goOrder[gi];
 			double b, t;
-			if (Opening(w, b, t) < 48) continue;
-			double len = (wBx[w] - wAx[w], wBy[w] - wAy[w]).Length();
-			if (len < 48) continue;
-			Vector2 p = ((wAx[w] + wBx[w]) / 2 + wNx[w] * 200, (wAy[w] + wBy[w]) / 2 + wNy[w] * 200);
+			if (Opening(w, b, t) < 24) continue;
+			// stand back from it, in the room, as far as the room allows (up to 200)
+			Vector2 p;
+			bool ok = false;
+			for (double back = 200; back >= 64 && !ok; back -= 34)
+			{
+				p = ((wAx[w] + wBx[w]) / 2 + wNx[w] * back, (wAy[w] + wBy[w]) / 2 + wNy[w] * back);
+				Sector ps = level.PointInSector(p);
+				ok = ps.GetTexture(Sector.ceiling) != skyflatnum && level.IsPointInLevel((p, ps.floorplane.ZatPoint(p) + 8))
+					&& ps.ceilingplane.ZatPoint(p) - ps.floorplane.ZatPoint(p) >= 56;
+			}
+			if (!ok) continue;
 			Sector s = level.PointInSector(p);
-			if (s.GetTexture(Sector.ceiling) == skyflatnum || !level.IsPointInLevel((p, s.floorplane.ZatPoint(p) + 8))) continue;
-			goWin = w + 1;
+			goWin = gi + 1;
 			mo.SetOrigin((p, s.floorplane.ZatPoint(p)), false);
 			mo.vel = (0, 0, 0);
 			mo.angle = atan2(-wNy[w], -wNx[w]);
 			mo.player.resetDoomYaw = true;
-			Console.Printf("RSQ Texture Lights: inside window %d of %d (it looks out toward %.0f degrees)", w, n, atan2(-wNy[w], -wNx[w]));
+			Console.Printf("RSQ Texture Lights: inside %s %d of %d (it looks out toward %.0f degrees)", goKind[gi] == 0 ? "window" : "doorway", gi + 1, n2, atan2(-wNy[w], -wNx[w]));
 			return;
 		}
 		Console.Printf("RSQ Texture Lights: no big window with a room behind it");
@@ -222,7 +300,7 @@ extend class RSTL_Handler
 		eSkR = ((sc >> 16) & 255) / 255.0; eSkG = ((sc >> 8) & 255) / 255.0; eSkB = (sc & 255) / 255.0;
 		eSuR = ((uc >> 16) & 255) / 255.0; eSuG = ((uc >> 8) & 255) / 255.0; eSuB = (uc & 255) / 255.0;
 		eSun = clamp(e.GetInt("sun.strength") / 1000.0, 0.0, 1.0) * 0.5 * k;
-		eSpill = clamp(e.GetInt("spill.strength") / 1000.0, 0.0, 1.0) * 0.3 * k;
+		eSpill = clamp(e.GetInt("spill.strength") / 1000.0, 0.0, 1.0) * 1.6 * k;   // 0.3 was too faint to see in a real map: on MapsOfChaos E1M1 only Window Brightness 2 showed it (owner 10:44)
 		double yaw = e.GetInt("sun.yaw") / 10.0, pitch = max(SUN_MIN_PITCH, e.GetInt("sun.pitch") / 10.0);
 		eDir = (cos(yaw) * cos(pitch), sin(yaw) * cos(pitch), sin(pitch));
 		eOn = eSun > 0.01 || eSpill > 0.01;

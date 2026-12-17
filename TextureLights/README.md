@@ -72,7 +72,7 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 | Paint Speed | 300 (40 to 1000) | How much light is painted in a tic. Lower is lighter on the Quest; light then takes longer to appear. |
 | Dynamic Lights At Once | 16 (0 to 64) | The most dynamic lights at once, given to the lamps nearest you. |
 | Window Brightness | 1 (0.25 to 2) | Experimental. How bright the sky's light through windows is, the spill and the sun's patches. |
-| Go to a Window | (button) | Experimental. Takes you inside the next big window or doorway to the open sky, looking out, to see its light on the floor. |
+| Go to a Window | (button) | Experimental. Takes you inside the next window to the open sky, then the doorways, looking out, to see its light on the floor. |
 | Debug Log | Off | Prints how many lamps the map has and how long finding them took, then what is shown every 10 seconds. |
 
 </details>

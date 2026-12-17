@@ -3,6 +3,17 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-17: RSQ Texture Lights, light through windows that shows (experimental; owner 10:44-11:03)
+
+- **The light lands on the room's floor**, not on the window's sill: a map's window usually has a sill or step sector just
+  inside, lower or higher than the room. Every floor height inside a window now gets its light.
+- **Bright enough to see**: the sky's spill is five times stronger than before (on MapsOfChaos E1M1 it showed only at
+  Window Brightness 2).
+- **No blinking**: when the weather's light moves, a window's light is worked out again while the old one stays shown,
+  at most every 10 seconds unless the time or the kind of day changes.
+- **Go to a Window goes to windows**: openings with a sill and a lintel first, then doorways; the open side of a room or
+  a courtyard is skipped.
+
 ## 2026-12-17: RSQ Global Style (experimental; owner 02:16-02:32)
 
 - RSQ FX Lab Guns: the Low Ammo glitch reads BD22 VR's own magazine counter on the nine guns that keep one (owner 08:10: the chaingun glitched always, the belt-fed MG42 never; the Machinegun read its grenades).

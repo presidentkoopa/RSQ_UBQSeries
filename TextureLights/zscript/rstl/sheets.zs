@@ -194,6 +194,14 @@ extend class RSTL_Handler
 		if (jOn && jSheet == s) jOn = false;
 	}
 
+	// A sheet worked out again while it keeps its canvas: the old picture stays shown until the new one is done
+	// (sheets.zs JobStep's end tells the painter to paint it again). Window sheets use it on a change of the sky.
+	void Rework(int s)
+	{
+		sState[s] = 0;
+		if (jOn && jSheet == s) jOn = false;
+	}
+
 	void StaleLamp(int i)
 	{
 		for (int p = 0; p < pL.Size(); p++) if (pL[p] == i) Stale(pS[p]);
@@ -385,6 +393,7 @@ extend class RSTL_Handler
 		}
 		sRunCount[s] = n;
 		sState[s] = 1;
+		if (sTile[s] >= 0) tGen[sTile[s]]++;     // shown already (a Rework): the painter paints the new picture
 		if (rstl_debug)
 		{
 			double pk = 0; int okc = 0, hid = 0, pit = 0;
@@ -493,7 +502,12 @@ extend class RSTL_Handler
 		{
 			if (!tSheet[k]) continue;
 			int f = pick.Find(tSheet[k] - 1);
-			if (f == pick.Size()) Release(k); else pick[f] = -1;
+			if (f == pick.Size()) Release(k);
+			else
+			{
+				pick[f] = -1;
+				if (!sState[tSheet[k] - 1] && !jOn) StartJob(tSheet[k] - 1);    // a Rework: worked out again while shown
+			}
 		}
 		int free = 0;
 		for (int p = 0; p < pick.Size(); p++)

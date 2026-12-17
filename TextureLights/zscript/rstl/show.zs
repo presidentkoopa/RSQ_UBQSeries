@@ -182,6 +182,12 @@ extend class RSTL_Handler
 				Console.Printf("RSTL t%d: %d lamps, %d sheets (%d worked out, %d runs, %d traces), %d shown, %d dynamic lights, %.3f ms a tic (worst %.2f)",
 					level.maptime, nLamps, sKey.Size(), ready, runs, traceN, shown, lightsOn ? lights.Size() : 0, workMs / 350, workMax);
 				workMs = 0; workMax = 0;
+				// the sheets shown now: which, at what alpha, a window's (w) or a lamp's
+				String sh = "";
+				for (int k = 0; k < SMAX; k++)
+					if (tSheet[k] && tAct[k]) sh = sh .. String.Format(" %d%s:%.2f", tSheet[k] - 1, sLamp0[tSheet[k] - 1] < 0 ? "w" : "", tAct[k].alpha);
+				let pm = players[consoleplayer].mo;
+				if (pm) Console.Printf("RSTL shown at %.0f %.0f:%s", pm.pos.x, pm.pos.y, sh);
 			}
 		}
 	}
