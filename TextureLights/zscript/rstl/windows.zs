@@ -199,7 +199,7 @@ extend class RSTL_Handler
 			mo.vel = (0, 0, 0);
 			mo.angle = atan2(-wNy[w], -wNx[w]);
 			mo.player.resetDoomYaw = true;
-			Console.Printf("RSQ Texture Lights: inside window %d of %d", w, n);
+			Console.Printf("RSQ Texture Lights: inside window %d of %d (it looks out toward %.0f degrees)", w, n, atan2(-wNy[w], -wNx[w]));
 			return;
 		}
 		Console.Printf("RSQ Texture Lights: no big window with a room behind it");
