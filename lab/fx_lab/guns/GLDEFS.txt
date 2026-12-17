@@ -65,38 +65,6 @@ HardwareShader "models/rsqfxg/heat/pl4.png"
 	Define "RS_HEAT_LEVEL" = "1.00"
 }
 
-HardwareShader "models/rsqfxg/heat/mg421.png"
-{
-	Shader "shaders/rsqfxg/RS_Overheat.fp"
-	Speed 1.0
-	Texture "RSHeatMask" "models/rsqfxg/heat/mg42_mask.png"
-	Define "RS_HEAT_LEVEL" = "0.25"
-}
-
-HardwareShader "models/rsqfxg/heat/mg422.png"
-{
-	Shader "shaders/rsqfxg/RS_Overheat.fp"
-	Speed 1.0
-	Texture "RSHeatMask" "models/rsqfxg/heat/mg42_mask.png"
-	Define "RS_HEAT_LEVEL" = "0.50"
-}
-
-HardwareShader "models/rsqfxg/heat/mg423.png"
-{
-	Shader "shaders/rsqfxg/RS_Overheat.fp"
-	Speed 1.0
-	Texture "RSHeatMask" "models/rsqfxg/heat/mg42_mask.png"
-	Define "RS_HEAT_LEVEL" = "0.75"
-}
-
-HardwareShader "models/rsqfxg/heat/mg424.png"
-{
-	Shader "shaders/rsqfxg/RS_Overheat.fp"
-	Speed 1.0
-	Texture "RSHeatMask" "models/rsqfxg/heat/mg42_mask.png"
-	Define "RS_HEAT_LEVEL" = "1.00"
-}
-
 // models/bd/assaultshotgun/assaultshotgun.png
 HardwareShader "models/rsqfxg/gold/g00.png"
 {
