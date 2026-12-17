@@ -39,13 +39,13 @@ def script(guns, window=700):
                 empty = '+attack; wait %d; -attack; wait 20; ' % (cap * 4 + 60)
             else:
                 empty = ''.join('+attack; wait 8; -attack; wait 25; ' for _ in range(cap + 1))
-            # break actions: the robot opens and shuts them itself (the gun's own toggle), so no Reload press either way
+            # the robot opens and shuts break actions and drops magazines itself (the gun's own calls): no Reload press
             brk = d['kind'] in ('break', 'cylinder')
             close = ''
             s += ('give %s; wait 8; use %s; wait 50; give ammo; echo MARK_%s_%s; %s netevent rbtp; '
                   '%snetevent rbtp; set rbt_on 1; wait %d; set rbt_on 0; wait 5; '
                   '%s netevent rbtp; +attack; wait 20; -attack; wait 30; netevent rbtp; '
-                  % (give, c, side, c, empty, '' if brk else '+reload; wait 10; -reload; wait 20; ', window, close))
+                  % (give, c, side, c, empty, '', window, close))
     return s + 'wait 15; echo MARK_END; quit'
 
 

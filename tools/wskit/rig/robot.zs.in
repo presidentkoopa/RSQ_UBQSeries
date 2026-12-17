@@ -98,6 +98,8 @@ class RBT_Robot : EventHandler
 			// a break action (barrels, cylinder) is opened with the gun's own toggle, the call its Reload button makes: the
 			// rig's slow software GL can lose a button press, and a lost press is not what this test is about
 			if (t == 1 && g.rAction == 4 && !g.isOpen && g.magRounds < g.rMagCap) { g.ToggleBreak(); Say("opened", g); }
+			// a magazine is dropped through the gun's own Reload handler (what the button runs), for the same reason
+			if (t == 1 && g.rFeed == 0 && g.magIn && g.magRounds < g.rMagCap && rackMode == 0 && tries == 0) { g.ReloadButton(PlayerPawn(players[consoleplayer].mo)); Say("magazine out", g); }
 			if (t >= 6 && g.rFeed == 1 && g.rAction == 3 && !g.PortOpen() && rackMode == 0)
 			{
 				// a pump gun loads through its side port only with the pump back: learn the hand, then open it
