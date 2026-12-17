@@ -69,7 +69,7 @@ class RSDR_Handler : EventHandler
 	Sector hitSec;
 
 	// ---- counters (debug) ----
-	int cHits, cTraces, cParts, cMarks, cTiles, cSwing, cPrints;
+	int cHits, cTraces, cParts, cMarks, cTiles, cSwing, cPrints, cOther, cBehind;
 	double msEmit, msTick;
 
 	static RSDR_Handler Get() { return RSDR_Handler(EventHandler.Find("RSDR_Handler")); }
@@ -401,7 +401,7 @@ class RSDR_Handler : EventHandler
 		{
 			msTick += MSTimeF() - t0;
 			if (now % 350 == 349)
-				Console.Printf("RSDR t%d: hits %d (swung %d) traces %d particles %d marks %d (boot prints %d) tiles placed %d, live %d; script ms so far: hits %.2f, handler tics %.2f", now, cHits, cSwing, cTraces, cParts, cMarks, cPrints, cTiles, LiveTiles(), msEmit, msTick);
+				Console.Printf("RSDR t%d: hits %d (swung %d, other blood %d) traces %d particles %d marks %d (boot prints %d, walls behind %d) tiles placed %d, live %d; script ms so far: hits %.2f, handler tics %.2f", now, cHits, cSwing, cOther, cTraces, cParts, cMarks, cPrints, cBehind, cTiles, LiveTiles(), msEmit, msTick);
 		}
 	}
 
@@ -439,9 +439,21 @@ class RSDR_Handler : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		let mo = e.Thing;
-		if (!rsdr_on || !rsdr_trails || !mo || !mo.bIsMonster || mo.bNoBlood || mo.health <= 0) return;
+		if (!rsdr_on || !mo || !mo.bIsMonster || mo.bNoBlood) return;
+		bool ours = OurBlood(mo);
+		if (!ours)
+		{
+			// another mod's blood (Brutal Doom's): With Other Blood adds the walls, the runs and the trails (OtherHit)
+			if (rsdr_others <= 0) return;
+			if (e.Damage > 0 && e.DamageType != 'Drowning' && e.DamageType != 'Falling')
+			{
+				double t0 = rsdr_debug ? MSTimeF() : 0;
+				OtherHit(mo, e.Inflictor, e.DamageSource, e.Damage);
+				if (rsdr_debug) msEmit += MSTimeF() - t0;
+			}
+		}
+		if (!rsdr_trails || mo.health <= 0) return;
 		if (mo.health * 3 > mo.SpawnHealth() || bleed.Size() >= 16) return;
-		if (!OurBlood(mo)) return;
 		if (bleed.Find(mo) != bleed.Size()) return;
 		bleed.Push(mo); bleedN.Push(24);
 	}

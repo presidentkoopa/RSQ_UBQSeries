@@ -83,9 +83,34 @@ extend class RSDR_Handler
 	// lv: 0 a graze, 1 a hit, 2 a heavy hit (the engine picks it from the damage)
 	void EmitHit(Actor b, int lv, int fixed)
 	{
-		Actor victim = b.target;
-		int col = BloodCol(victim, fixed);
-		Vector3 pos = b.pos;
+		// The engine faces the blood ALONG the shot (rig, 2026-12-17: a monster due north of the shooter bled with angle
+		// 90), so the shooter is behind it. Until then Droplets read it the other way round and threw its main drops back
+		// at the shooter; they now leave by the far side of the body, as they should, and reach the wall behind.
+		Emit(b.target, b, b.pos, b.angle + 180, lv, BloodCol(b.target, fixed), false);
+	}
+
+	// ANOTHER MOD'S BLOOD (owner 2026-12-17: "yes and yes"; With Other Blood, rsdr_others). Brutal Doom 22 has its own
+	// blood: its sprays, floor spots, pools, footprints, ceiling spots and drips (RSQ Optimization runs them cheaply).
+	// What it lacks is blood that stays on the walls (its wall splats are engine decals, 20 at most, gone fast), blood
+	// running down them, wounded monsters' trails and the VR swing. So a hurt monster whose blood is not ours sheds
+	// only those: its drops are traced as ours are, and only the ones that land on a wall leave a mark; nothing is drawn
+	// in the air (its own spray is), and nothing lands on a floor or a ceiling (its own blood does), unless a hand swung
+	// through the wound (the swing is Droplets' own, whole). The wound's place and the shot's line are not known here
+	// (the engine's blood actor is the other mod's): the wound is on the victim's side toward whoever hurt it.
+	void OtherHit(Actor victim, Actor inf, Actor src, int damage)
+	{
+		Actor from = inf && inf != victim ? inf : src;
+		double face = from && from != victim ? victim.AngleTo(from) : victim.angle;
+		Vector3 pos = victim.pos + (Actor.AngleToVector(face, victim.radius * 0.6), victim.height * 0.6);
+		int lv = damage > 12 ? 2 : damage >= 9 ? 1 : 0;     // as the engine picks its blood's state (p_mobj.cpp P_SpawnBlood)
+		cOther++;
+		Emit(victim, victim, pos, face, lv, BloodCol(victim, 0), true);
+	}
+
+	// tr: the actor the traces start from (any actor: the traces use absolute positions); face: the angle toward the
+	// shooter (the blood flies away from it); other: another mod's blood (see OtherHit).
+	void Emit(Actor victim, Actor tr, Vector3 pos, double face, int lv, int col, bool other)
+	{
 		double g = Grav(), force = clamp(rsdr_force, 0.25, 3.0);
 		int amt = clamp(rsdr_amount, 0, 2);
 		cHits++;
@@ -94,6 +119,7 @@ extend class RSDR_Handler
 		Vector3 sw = swDir;
 		double swSpeed = swing ? min(sw.Length() * 1.6, 15.0) : 0;
 		if (swing) { sw = sw.Unit(); cSwing++; }
+		bool wallsOnly = other && !swing;
 
 		// how far the consoleplayer's eye is: far hits spend less on what only this machine draws
 		double far = 0;
@@ -104,7 +130,7 @@ extend class RSDR_Handler
 		static const int leadN[] = { 1, 1, 2,  1, 2, 3,  2, 3, 4 };
 		int leads = leadN[lv * 3 + amt];
 		int extras = thin ? 0 : 1 + amt;
-		double away = b.angle + 180;                // the shot's own direction: out of the far side of the body
+		double away = face + 180;                   // the shot's own direction: out of the far side of the body
 		Vector3 vv = victim ? victim.vel * 0.5 : (0, 0, 0);
 		int landSound = 0;
 
@@ -121,13 +147,13 @@ extend class RSDR_Handler
 			else
 			{
 				bool back = (i == 1);                   // the second drop comes back at the shooter and falls short
-				double a = (back ? b.angle : away) + frandom[RSDR](-38, 38);
+				double a = (back ? face : away) + frandom[RSDR](-38, 38);
 				double up = frandom[RSDR](-8, 52);
 				double s = (back ? frandom[RSDR](2.5, 6) : frandom[RSDR](5, 11.5)) * force;
 				v = (cos(a) * cos(up) * s, sin(a) * cos(up) * s, sin(up) * s);
 			}
 			v += vv;
-			Fly(b, pos, v, g);
+			Fly(tr, pos, v, g);
 			int t = hitT, due = level.maptime + t;
 			int roll = random[RSDR](0, 99) + lv * 12;
 			int shape = roll < 56 ? RSDR_Stamps.SPECK + random[RSDR](0, RSDR_Stamps.SPECK_N - 1)
@@ -135,17 +161,22 @@ extend class RSDR_Handler
 				: roll < 112 ? RSDR_Stamps.SPOT10 + random[RSDR](0, RSDR_Stamps.SPOT10_N - 1)
 				: RSDR_Stamps.SPOT13 + random[RSDR](0, RSDR_Stamps.SPOT13_N - 1);
 			bool marked = false;
-			if (hitKind == K_FLOOR) marked = MarkFlat(hitSec, hitPos, false, shape, random[RSDR](0, 7), col, due);
-			else if (hitKind == K_CEIL)
+			if (hitKind == K_FLOOR && !wallsOnly) marked = MarkFlat(hitSec, hitPos, false, shape, random[RSDR](0, 7), col, due);
+			else if (hitKind == K_CEIL && !wallsOnly)
 			{
 				marked = MarkFlat(hitSec, hitPos, true, shape, random[RSDR](0, 7), col, due);
 				if (marked && rsdr_drips && roll >= 56) Later(EV_DRIP, due + random[RSDR](20, 60), hitPos, col, random[RSDR](2, 5), null);
 			}
-			else if (hitKind == K_WALL) marked = MarkWall(hitLine, hitSide, hitPos, shape, col, due, rsdr_runs && roll >= 56 && random[RSDR](0, 2));
+			else if (hitKind == K_WALL)
+			{
+				// a big drop splashes on a wall: one of Stiegi's wall splats (Nice Blood On The Walls HQ), not a floor spot
+				if (roll >= 92) shape = RSDR_Stamps.WSPLAT + random[RSDR](0, RSDR_Stamps.WSPLAT_N - 1);
+				marked = MarkWall(hitLine, hitSide, hitPos, shape, col, due, rsdr_runs && roll >= 56 && random[RSDR](0, 2));
+			}
 			if (marked && !landSound) { landSound = 1; Later(EV_SOUND, due, hitPos, 0, 30 + lv * 20, null); }
 
-			// what this machine sees of it
-			if (thin && i > 0) continue;
+			// what this machine sees of it (another mod's own spray is in the air already)
+			if (wallsOnly || (thin && i > 0)) continue;
 			double size = shape >= RSDR_Stamps.SPOT10 ? 5.0 : shape >= RSDR_Stamps.SPOT7 ? 4.0 : 3.0;
 			Drop(pos, v, g, t, col, size);
 			for (int x = 0; x < extras; x++)
@@ -156,6 +187,9 @@ extend class RSDR_Handler
 			}
 		}
 
+		// a heavy hit throws a big splat onto the wall behind the victim, if one is close (Stiegi's wall splats)
+		if (lv == 2 && !swing) WallBehind(tr, pos, away, col);
+		if (other) return;
 		// a heavy hit on something standing leaves Droplets' splat on the floor under it
 		if (lv == 2 && victim && victim.pos.z - victim.floorz < 24)
 		{
@@ -163,6 +197,19 @@ extend class RSDR_Handler
 			MarkFlat(victim.CurSector, fp, false, RSDR_Stamps.SPLAT + random[RSDR](0, RSDR_Stamps.SPLAT_N - 1), random[RSDR](0, 7), col, level.maptime + 10);
 		}
 		if (far < 1800) Puff(pos, col, lv == 2);
+	}
+
+	// One trace out of the far side of the body, a little downward, 128 units: a wall there takes a big splat (and,
+	// often, a run under it). This is what the engine's wall decal does, but it stays.
+	void WallBehind(Actor tr, Vector3 pos, double away, int col)
+	{
+		FLineTraceData d;
+		cTraces++;
+		if (!tr.LineTrace(away + frandom[RSDR](-14, 14), 128, frandom[RSDR](-4, 16), TRF_THRUACTORS | TRF_ABSPOSITION, pos.z, pos.x, pos.y, d)) return;
+		if (d.HitType != TRACE_HitWall || !d.HitLine || d.HitTexture == skyflatnum) return;
+		int due = level.maptime + 1 + int(d.Distance / 14);
+		if (MarkWall(d.HitLine, d.LineSide, d.HitLocation, RSDR_Stamps.WSPLATB + random[RSDR](0, RSDR_Stamps.WSPLATB_N - 1), col, due, rsdr_runs && random[RSDR](0, 1)))
+			cBehind++;
 	}
 
 	// Boot prints: a player who walks through blood leaves ten prints, each fainter. Checked every eighth tic.

@@ -490,7 +490,7 @@ The world, heard and weathered, in three parts with a switch each. **World**: wa
 
 [RSQ Droplets - Main Page](Droplets/README.md)
 
-Droplets 1.3.1 by Josh771, rebuilt. Vanilla blood flies as drops and marks the floor, wall or ceiling where each drop lands, and the marks stay for the whole map: wall blood runs, ceiling blood drips, bodies bleed pools, you leave boot prints, a badly hurt monster leaves a trail, and a hand swung past a wound throws the blood the way it went. No drop is an actor and no mark is an actor: a drop's arc is decided when it is shed, the drop is one engine particle, and the marks are painted into textures. On the test rig the same fight ran with 25 actors where Droplets had 460, and kept all 1,500 marks. It only takes blood no other mod has taken, so Brutal Doom's blood stays RSQ Optimization's.
+Droplets 1.3.1 by Josh771, rebuilt. Vanilla blood flies as drops and marks the floor, wall or ceiling where each drop lands, and the marks stay for the whole map: wall blood runs, ceiling blood drips, bodies bleed pools, you leave boot prints, a badly hurt monster leaves a trail, and a hand swung past a wound throws the blood the way it went. No drop is an actor and no mark is an actor: a drop's arc is decided when it is shed, the drop is one engine particle, and the marks are painted into textures. On the test rig the same fight ran with 25 actors where Droplets had 460, and kept all 1,500 marks. The wall splats and some of the runs are Stiegi's Nice Blood On The Walls HQ, and unlike the engine's wall splats they stay. With Brutal Doom, its blood stays its own (and RSQ Optimization's); RSQ Droplets adds what Brutal Doom lacks: blood that stays on the walls, runs down them, trails from hurt monsters and the swing spray (With Other Blood).
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -687,7 +687,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
 | [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. With RSQ Texture Lights, rooms lit or colored by their own lamps (Texture Lights Mode). |
 | [RSQ_Environment.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Environment.pk3) | The world's sounds, the rooms' ambience and the weather, each with a switch; the 30th-anniversary palette as an option. In place of five older ambience and weather mods. |
-| [RSQ_Droplets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Droplets.pk3) | Vanilla blood as drops that mark floors, walls and ceilings for the whole map, with no actor per drop or per mark. In place of Droplets. |
+| [RSQ_Droplets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Droplets.pk3) | Vanilla blood as drops that mark floors, walls and ceilings for the whole map, with no actor per drop or per mark; Stiegi's wall splats. With Brutal Doom: wall blood, runs and trails on top of its own. In place of Droplets and NiceWallBlood. |
 | [RSQ_TextureLights.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3) | Lamps that glow in the dark and throw light and shadows on the floor and walls, with or without dynamic lights; shoot them out. In place of Texture Lights. |
 
 **Also in [pk3/](pk3/):** **`RSQ_BDXMTiers_<Color>.pk3`**, twelve of them, one per color: the painted color art for
@@ -757,7 +757,7 @@ Without it, nothing happens and nothing breaks.
 - RSQ VisualRewards takes over from coldcite's Top HP Bars when both are loaded.
 - RSQ Miniboss's LegenDoom Lite stands down while LegenDoom is loaded.
 - RSQ Score's own critical shots do nothing while Critical Shots (mk-crits) or RandomCrits is loaded.
-- RSQ Droplets takes only blood no other mod has taken: under Brutal Doom 22 the blood stays Brutal Doom's (and RSQ Optimization's).
+- RSQ Droplets takes only blood no other mod has taken: under Brutal Doom 22 the sprays, floor blood, pools, footprints and ceiling drips stay Brutal Doom's (and RSQ Optimization's); Droplets only adds wall blood, runs, trails and the swing spray (With Other Blood: Stand Aside turns that off too).
 - RSQ Texture Lights leaves lava, nukage and slime floors to RSQ Glow In The Dark while its Liquids Glow is on, so they are not lit twice.
 
 Each mod's own README has its full "Works with" list.

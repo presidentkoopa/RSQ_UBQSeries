@@ -2,6 +2,7 @@
 // machine (server); nothing here is per player.
 server bool  rsdr_on      = true;    // Droplets: vanilla blood is shed as drops that mark floors, walls and ceilings
 server int   rsdr_amount  = 1;       // Blood Amount: 0 Mild, 1 Normal, 2 Excessive
+server int   rsdr_others  = 1;     // With Other Blood: 0 Stand Aside; 1 Walls and Trails (Brutal Doom's blood: Droplets adds blood that stays on the walls, runs and trails; emit.zs OtherHit)
 server int   rsdr_tiles   = 24;      // Blood Memory: how many 512 x 512 stretches of floor, wall and ceiling hold blood at once (1 MB each)
 server bool  rsdr_pools   = true;    // Pools: a body that comes to rest bleeds a pool
 server bool  rsdr_runs    = true;    // Wall Runs: blood on a wall runs down it

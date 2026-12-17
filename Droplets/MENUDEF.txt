@@ -7,6 +7,11 @@ OptionValue "RSDR_Amount"
 	2, "Excessive"
 }
 
+OptionValue "RSDR_Others"
+{
+	0, "Stand Aside"
+	1, "Walls and Trails"
+}
 OptionValue "RSDR_Neon"
 {
 	0, "Off"
@@ -64,6 +69,8 @@ OptionMenu "RSDR_Options"
 	Option "Blood Amount", "rsdr_amount", "RSDR_Amount", "rsdr_on"
 	// tip: How many stretches of floor, wall and ceiling hold blood at once. Each is 1 MB; past it the oldest stretch is wiped.
 	Option "Blood Memory", "rsdr_tiles", "RSDR_Memory", "rsdr_on"
+	// tip: With Brutal Doom or another blood mod: Walls and Trails adds blood that stays on walls, runs down them, and trails from hurt monsters. Their own blood does the rest.
+	Option "With Other Blood", "rsdr_others", "RSDR_Others", "rsdr_on"
 	StaticText " "
 	// tip: A body that comes to rest bleeds a pool that grows for four seconds.
 	Option "Pools", "rsdr_pools", "OnOff", "rsdr_on"

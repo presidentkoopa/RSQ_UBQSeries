@@ -3,6 +3,22 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-17: RSQ Droplets: Stiegi's wall blood, and Brutal Doom (owner 00:40)
+
+- **Nice Blood On The Walls HQ merged** (Stiegi, Environmental_NiceWallBlood 3.05). Its splats are cut into wall shapes
+  (`tools/gen_stamps.py`: 10 splats at two sizes, three drip strands). A heavy hit throws a big one onto the wall behind
+  the victim (one trace, 128 units); a big drop that lands on a wall splashes. They are painted like every mark, so they
+  stay, where the engine keeps 20 wall decals at most.
+- **With Other Blood** (`rsdr_others`, default Walls and Trails). Under Brutal Doom 22 a hurt monster also sheds RSQ
+  Droplets' drops, marks-only: blood that stays on the walls, runs, trails and the swing spray. Brutal Doom's sprays, floor
+  spots, pools, footprints, ceiling spots and drips stay its own (and RSQ Optimization's): nothing is drawn twice. Rig, with
+  Optimization: 177 hits, 101 wall splats behind, 0.029 ms a hit, four tile actors.
+- **Fixed: drops flew the wrong way.** The engine faces its blood along the shot; RSQ Droplets read it as facing the
+  shooter, so its main drops came back at the player since the first build. They now leave by the far side of the
+  body: a wall fight went from 322 marks to 524, and the walls behind the monsters get the blood.
+- **Fixed: run strands.** The three lengths of a strand were not stored together, so a run could start with a piece of
+  another strand.
+
 ## 2026-12-17: RSQ Glow In The Dark and RSQ Texture Lights work together (owner 00:00)
 
 - **GITD: Texture Lights Mode** (`rsqgd_tl_mode`, Glow Types, default Off). Lamps Light The Rooms: the floor and ceiling
