@@ -23,6 +23,12 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   eroding instead of fading; the meteor set is kitbashed from the owner's RPG Maker VX Ace and PMD rips. Weather Size
   slider (Test and Debug) for tuning in the headset.
 - Built for PCVR (owner: "fuck quest"). `Environment/zscript/rsenv/weather.zs`, `day.zs`.
+## 2026-12-17: RSQ FX Lab: Guns: Low Ammo starts at two thirds (owner 01:05)
+
+- The low-ammo glitch on the gun and its small card starts at two thirds of the magazine (was a quarter), still five
+  steps, the last round always the worst: a 30-round magazine starts at 20 and is at its wildest from 3. `MagStep` in
+  `lab/fx_lab/experimental/fxguns/zscript/rsqfxg_handler.zs`; the menu tip and README say so.
+
 ## 2026-12-17: RSQ Droplets: Stiegi's wall blood, and Brutal Doom (owner 00:40)
 
 - **Nice Blood On The Walls HQ merged** (Stiegi, Environmental_NiceWallBlood 3.05). Its splats are cut into wall shapes

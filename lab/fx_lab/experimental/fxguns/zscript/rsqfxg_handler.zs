@@ -1,7 +1,7 @@
 // RSQ FX Lab: Guns -- THE GUN'S COLOURS (owner 2026-12-15 06:44-06:45). One meaning per colour, never shared:
 //   reserved   LegenDoom's legendary bands and the gold skin: green, blue, purple, orange, gold (a legendary's look only)
 //   (orange    Heat: removed 2026-12-15; orange is a legendary colour and there is no heat mechanic)
-//   red        Ammo Red: below half a magazine a red neon glitch (lab RS_Glitch.fp) breaks through, wilder each step to the last round;
+//   red        Ammo Red: from two thirds of a magazine a red neon glitch (lab RS_Glitch.fp) breaks through, wilder each step to the last round;
 //              Empty Glitch: the empty magazine keeps the red glitch skin (red band + Gold Shimmer shader), steady
 //   cyan       Headshot Pulse: one quick pulse on the gun that fired (RS Score's crit cyan, Score/TEXTCOLO.txt:84 #40E0F0)
 //   white      Level-Up Sweep: one white sweep down the gun whose Gun Bonsai level filled
@@ -700,7 +700,7 @@ class RSQFXG_Handler : EventHandler
 		return 0.018;               // bullets
 	}
 
-	// Ammo Red's step from the magazine: 0 at half or more (or no magazine), 1-5 from half down to the last round, 6 empty
+	// Ammo Red's step from the magazine: 0 above two thirds (or no magazine), 1-5 from two thirds down to the last round, 6 empty
 	static int MagStep(Weapon wpn)
 	{
 		let m = wpn ? wpn.Ammo2 : null;
@@ -712,11 +712,15 @@ class RSQFXG_Handler : EventHandler
 		if (!m || m.MaxAmount <= 1) return 0;
 		if (m.Amount <= 0) return 6;
 		// owner 2026-12-15 18:42: "when a weapon has 25% or less remaining and we ramp up more and more until out of
-		// ammo then we turn red": five steps from a quarter of the magazine down, the last round always the fifth
+		// ammo then we turn red"; owner 2026-12-17 01:05: "start it's low ammo glitching on the small card and weapon when
+		// weapon has 2/3 of its ammo remaining, it's an awesome effect and i'd like to see it more". Five steps from two
+		// thirds of the magazine down, each wilder; the last round always the fifth. (The gun and the small card both read
+		// this one step.)
+		double start = 2.0 / 3.0;
 		double f = double(m.Amount) / m.MaxAmount;
-		if (f > 0.25) return 0;
+		if (f > start) return 0;
 		if (m.Amount == 1) return 5;
-		return clamp(int((0.25 - f) / 0.25 * 5.0) + 1, 1, 5);
+		return clamp(int((start - f) / start * 5.0) + 1, 1, 5);
 	}
 
 	// ---------------------------------------------------------------------------------------------- the beats

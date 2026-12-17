@@ -4,7 +4,7 @@
 
 RSTIP_RSQFXG_Options__ACCENT = "FFB040";
 RSTIP_RSQFXG_Options__ICON = "graphics/rstip/RSQFXG_Options.png";
-RSTIP_RSQFXG_Options_LowAmmo = "At a quarter of a magazine the gun starts to glitch and burn away, five steps, worst at the last round. Empty, it turns red.";
+RSTIP_RSQFXG_Options_LowAmmo = "At two thirds of a magazine the gun and its small card start to glitch and burn away, five steps, worst at the last round. Empty, it turns red.";
 RSTIP_RSQFXG_Options_LowAmmo_D = "On";
 RSTIP_RSQFXG_Options_LowAmmo_V = "1";
 RSTIP_RSQFXG_Options_Empty = "Empty magazine: the gun goes red glitch, steady, until you reload.";
