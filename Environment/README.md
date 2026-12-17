@@ -3,11 +3,13 @@
 # RSQ Environment
 
 The world, heard and weathered. Walls, floors and ceilings sound like what they are, and doors sound like what they are
-made of. Rooms, liquids, skies and decorations hum, drip and burn. Rain, snow, blood rain, ash or
-hail falls wherever the sky is open, and a heavy storm strikes lightning. Three parts, each with its own switch, built from four community mods that the
+made of. Rooms, liquids, skies and decorations hum, drip and burn. Under open sky the weather is a PLACE: Phobos' meteors
+over an airless moon, Deimos' sky tearing open onto Hell, Mars' dust storms, dust devils and CO2 frost, Earth's rain,
+snow and thunder, Hell's ash, fire whirls and hellfire. Every map gets its own kind of day (nice, overcast, snow, a storm
+or a bad day) at its own time (dawn, day, dusk or night), with animated skies and the light of the hour; the storm comes
+and goes in fronts and follows your fight. Three parts, each with its own switch, built from four community mods that the
 series used to load separately (FancyWorld v2, Universal Ambience, Ambient Decorations and
-Universal Rain and Snow v3) and rebuilt to cost next to nothing on a Quest. Doom II's 30th-anniversary palette comes with
-it as an optional colour grade.
+Universal Rain and Snow v3). Doom II's 30th-anniversary palette comes with it as an optional colour grade.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -22,10 +24,21 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Open a door | It sounds like what it is made of: wood, stone or heavy metal, read from its texture | World: On (default) |
 | Walk through rooms | Each room hums, drips, burns or howls by its floor and ceiling: halls echo, caves drip, hell floors churn, skies blow | Ambience: On (default) |
 | Walk past a torch, a burning barrel, a tech column, an evil eye, or a heart column | It crackles, buzzes, drones or beats. Brutal Doom 22's and its voxel pack's versions are found as their vanilla originals | Ambience: On (default) |
-| Stand under an open sky with Weather set | Rain, Snow, Blood Rain, Ash or Hail falls round you in pixel art, most of it ahead of where you look. Rain leans and drifts the way its streaks lean and splashes where it lands near you; hail breaks into a sparkle; one ash flake in twelve is a burning ember. The rain or the wind loops quietly, quieter under a roof | Weather: Rain, Snow, Blood Rain, Ash or Hail (default Off) |
-| Stand in a room that RSQ Glow In The Dark colours, under open sky | The rain and its splashes take half the room's glow colour: cyan rain in a cyan room, magenta in a magenta one | RSQ Glow In The Dark |
-| Stand outside in a Heavy storm (rain, blood rain or hail) | Every 15 to 30 seconds lightning strikes the open ground ahead: the engine's own lightning lights every sky sector, a pixel bolt stands where it hits for half a second, both hands rumble, harder the nearer it is, and the thunder follows by its distance. With RSQ Glow In The Dark the struck room flares and a wave rolls out from the bolt | Weather; Intensity: Heavy; Lightning Flash: On (default); the rumble needs QuestZDoom's haptics on (vr_quake_haptic_level above 0) |
-| Type `netevent RSEnvStrike` in the console with weather on | A strike now | |
+| Start a map with Weather on Auto (default) | The weather is the place the map is in: Doom's E1 Phobos, E2 Deimos, E3 Hell, E4 Earth; Doom II's hell sky Hell, its other skies Earth; a custom sky by its name; else Hell if the open floors burn, else Mars | Weather: Auto (default) |
+| Start a map | A kind of day and a time are picked for it, and the sky, the light of the open rooms and the weather follow them. Your console says which: "Weather: Mars, a dust storm, dusk" when you press Random Day | Kind of Day: Random (default); Time of Day: Random (default) |
+| Press Random Day | A new kind of day and time now; the sky, the light and the weather ease over in a few seconds | |
+| Play on | The storm comes and goes in fronts: calm, building, a peak, clearing, each tens of seconds; the kind of day sets how far it goes (a nice day barely stirs, a bad day never calms) | |
+| Play on with Time of Day on Cycle | The day passes: dawn, day, dusk, night and round again, the sky and the light turning with it | Time of Day: Cycle; Day Length (default 16 minutes) |
+| Stand outside on Phobos | Regolith hangs in wisps at your knees; meteors cross the black, all from one point. A strike is felt, not heard: the meteor comes down out of the sky, bursts on the ground with a dust shockwave, leaves its smoke trail hanging, and both hands thud with no thunder (no air) | Weather: Phobos (or Auto on E1) |
+| Stand outside on Deimos | Phobos, with red meteors, and the sky TEARS: for half a second it is Hell's meteor storm, the light flashes red, ash rises off the ground and a heartbeat thuds | Weather: Deimos (or Auto on E2) |
+| Stand outside on Mars | Iron-oxide dust blows past in wisps and far sheets with a rusty haze; dust devils wander the open ground and sometimes pass right over you (both hands shake, you hear where they are); dry lightning in the dust at the peak; on a frost day or a Mars night the CO2 snow falls and settles. Dusk is blue, as Mars' is | Weather: Mars (or Auto on a custom sky) |
+| Stand outside on Earth | Rain slanting and splashing (and on your hands if you hold them out), hail at a storm's peak, a thunderstorm; on a snow day PMD's flakes fall and the open floors whiten | Weather: Earth (or Auto on Doom II's skies) |
+| Stand outside in Hell | Ash flakes tumble with burning ones among them, embers rise off the ground, fire whirls roam, blood rain at the peak, crimson lightning, and HELLFIRE: a summoning circle burns into the ground and a fireball comes straight down on it; the ground burns after | Weather: Hell (or Auto on E3 and Doom II's hell sky) |
+| Fight hard with RSQ Miniboss loaded | The fight's heat and the Boss meter pull the storm up; a Bossfight is its peak. When a hot fight ends, the storm breaks: four seconds of calm, then the front clears | Follows the Fight: On (default) |
+| Play with Intensity on Unbelievable | The storm takes your side: lightning, meteors and hellfire strike the monsters outside ahead of you (your kills, as RSQ Score sees them), fire whirls burn them, a Bossfight turns the sky to Hell's meteor storm. The weather never hurts you | Intensity: Unbelievable |
+| Go into slow motion (RSQ SlowMo) | Everything new falls at the world's speed: the rain hangs in the air round your head, meteors crawl, the bed drops in pitch | RSQ SlowMo |
+| Stand in a room that RSQ Glow In The Dark colours, under open sky | The rain and its splashes take half the room's glow colour; a strike flares the room it hits and rolls a wave from it | RSQ Glow In The Dark |
+| Press Go Outside, then Lightning Now, Meteor Now, Hellfire Now, Whirl Now, Tear the Sky, or Dawn, Day, Dusk, Night (Test and Debug, Try It Now) | You are taken to the map's biggest open-sky area; that strike, whirl or tear happens ahead of you now; the day jumps to that time and eases over. Hold Storm Level (same page) shows a place's peak without waiting | |
 | Turn on the 30th Anniversary Palette | The whole view is graded to Doom II's 30th-anniversary palette, as strongly as Palette Strength says | 30th Anniversary Palette: On (default Off) |
 | Go into slow motion | The world's sounds drop in pitch and the pops thin out | RSQ SlowMo |
 | Fight a Boss | The world's sounds duck under the fight | RSQ Miniboss |
@@ -50,12 +63,17 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Ambience | On | Rooms, liquids, skies and decorations hum, drip and burn. |
 | Ambience Volume | 1 (0 to 1) | How loud the room sounds are. |
 | **Weather** | | |
-| Weather | Off | Rain, snow, blood rain, ash or hail wherever the sky is open over you. |
-| Intensity | Medium | How hard it comes down. Heavy rain, blood rain or hail brings thunder and lightning. |
-| Test and Debug | (page) | The palette's strength, liquid pops, the ambient voices, the weather's amount and volumes, and the debug log. |
+| Weather | Auto | The place's weather under open sky: Phobos' meteors, Deimos' tears, Mars' dust, Earth's storms, Hell's fire. Auto reads the map. |
+| Kind of Day | Random | What kind of day it is: nice, overcast, snow (Mars' frost), a storm, or a bad day. Random picks one each map. |
+| Time of Day | Random | Dawn, day, dusk or night: the map's own, a random one each map, or a day that passes while you play. |
+| Random Day | (button) | A new kind of day and time now, easing in over a few seconds. |
+| Intensity | Stormy | Mild keeps it gentle; Stormy runs the full fronts; Unbelievable sets the storm on the monsters and turns a Bossfight's sky to Hell. |
+| Follows the Fight | On | With RSQ Miniboss: the fight's heat and the Boss meter build the storm, a Bossfight is its peak, and it breaks when a fight ends. |
+| Weather Skies | On | Animated skies: the day's own sky and a storm's sky at its peak. Always puts the day's sky up even with the map's own time. |
+| Test and Debug | (page) | The palette's strength, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log. |
 | Reset All | (button) | Puts every RSQ Environment setting back to its default. Asks first. |
 
-<details><summary>RSQ Environment: Test And Debug (9 rows)</summary>
+<details><summary>RSQ Environment: Test And Debug (24 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -65,13 +83,29 @@ Options > Radiant Silvergun Options > RSQ Environment
 | **Ambience** | | |
 | Ambient Voices | 6 (0 to 16) | How many room sounds play at once round each player. More is richer and costs more sound channels. |
 | **Weather** | | |
-| Amount | 1 (0 to 2) | How many drops fall; 1 is the designed amount. |
+| Amount | 1 (0 to 3) | How much falls, blows and rises; 1 is the designed amount. |
+| Weather Size | 1 (0.3 to 2) | Every drop, flake, wisp and ember drawn bigger or smaller; 1 is the designed size. |
+| Light the Day | On | Open-sky rooms take the time's and the kind's light colour: night blue, golden dusk, Mars' blue dusk. Never the light level. |
+| Snow Settles | On | On a snow day the open floors whiten as it settles; Mars' night frost too. It melts after. |
+| Day Length | 16 (2 to 60) | How many minutes a whole day takes, dawn to dawn, with Time of Day: Cycle. |
+| Hold Storm Level | 0 (0 to 1) | 0 follows the weather; above 0 holds the storm at that level, to see a place's peak without waiting. |
 | Rain Volume | 1 (0 to 1) | How loud the rain is. |
-| Wind Volume | 1 (0 to 1) | How loud the blizzard's wind is. |
+| Wind Volume | 1 (0 to 1) | How loud the wind, the dust, Hell's roar and the whirls are. |
 | Thunder Volume | 1 (0 to 1) | How loud the thunder is. |
-| Lightning Flash | On | The flash of lightning in a heavy storm. |
+| Lightning Flash | On | The flash of lightning, a meteor's and hellfire's light. |
+| **Try It Now** | | |
+| Go Outside | (button) | Takes you to the middle of the map's biggest open-sky area, to see the weather at once. |
+| Lightning Now | (button) | Lightning strikes now, ahead of you, with its thunder. |
+| Meteor Now | (button) | A meteor comes down now, ahead of you: the streak, the burst, the shockwave and its smoke trail. |
+| Hellfire Now | (button) | Hellfire now: a summoning circle burns into the ground ahead and a fireball comes down on it. |
+| Whirl Now | (button) | A dust devil (a fire whirl in Hell) spins up on open ground near you, on Mars and in Hell. |
+| Tear the Sky | (button) | The sky tears open onto Hell for a moment, as it does on Deimos. |
+| Dawn | (button) | Jumps the day to dawn; the sky and the light ease over. |
+| Day | (button) | Jumps the day to full day; the sky and the light ease over. |
+| Dusk | (button) | Jumps the day to dusk; the sky and the light ease over. |
+| Night | (button) | Jumps the day to night; the sky and the light ease over. |
 | **Debug** | | |
-| Debug Log | Off | Prints each map's World sound count and how long it took to build. |
+| Debug Log | Off | Prints each map's World sound count and how long it took to build, and the weather's fronts, strikes and days. |
 
 </details>
 <!-- /GEN:options -->
@@ -82,7 +116,9 @@ Options > Radiant Silvergun Options > RSQ Environment
 |---|---|
 | RSQ SlowMo | World asks its service ("scale") every 8 tics: the voices pitch down and the pops thin with the world's speed. |
 | RSQ Miniboss | World asks its service ("bossfight"): the voices duck while a Boss fight is on. |
-| RSQ Glow In The Dark | Weather reads each sector's glow colour (the engine's own, as RSQ Grenade's Neon Crescent does) and tints the rain with it; a lightning strike asks its service for "event.flare" on the struck room and "event.wave" from the bolt. |
+| RSQ Glow In The Dark | Weather reads each sector's glow colour and tints the rain with it; a strike asks its service for "event.flare" on the struck room and "event.wave" from it. The day's light is the open rooms' light COLOUR only: Glow In The Dark's light levels, fog density, glows and wall colours are never written. |
+| RSQ Miniboss | Weather asks its service for "director", "director.relax", "meter" and "bossfight" every 8 tics (Follows the Fight). |
+| RSQ SlowMo | Weather asks "scale" every tic (everything new falls at the world's speed) and "down.any": while anyone is DOWN the day's light holds still, and both mods treat a colour changed since they wrote it as the other's, so neither overwrites the other. |
 | RSQ Melee | Can ask RSQ Environment's service which sound a door makes ("door.sound", intArg the door's sector), for its door lift. Not asked yet. |
 | Brutal Doom 22, its voxel pack, XMVE | Their decorations are mapped back to the vanilla ones they replace, so they sound as Doom's would. |
 | The four mods it rebuilds | Do not load them with it: each part does what its old mod did, and the old ones would play everything twice. |
@@ -93,8 +129,11 @@ the sky to Weather.
 ## Limits
 
 - Weather falls where the sky is open over you; maps whose sky is seen through a visual line portal get weather on this side only.
-- Weather's drops are engine particles: they share the engine's particle pool with everything else and are the first to be dropped when it is full, so Brutal Doom's and RSQ Optimization's effects always win.
-- Coloured fog is not used: QuestZDoom's lite shader drops fog colour.
+- Weather's particles are engine particles: they share the engine's particle pool with everything else and are the first to be dropped when it is full, so Brutal Doom's and RSQ Optimization's effects always win. Built for PCVR (owner 2026-12-17); a heavy storm on a Quest standalone may cost more than it should.
+- Coloured fog is not used (Glow In The Dark's DarkDoomZ owns fog density); the day's light is the open rooms' light colour.
+- The weather skies replace the map's sky while they are up (Weather Skies: Off keeps every map's own). A sky a map's
+  script changes mid-map is the one given back only if it was the map's starting sky.
+- Strikes look for open sky ahead; a small yard may get a flash with no bolt or meteor.
 - The 30th Anniversary Palette is a full-screen pass per eye while it is on.
 - Ambience sounds on decorations placed in the map; a decoration spawned later in the map (by a script) is not heard.
 - The door sounds are placeholders (Doom's own door sounds at other pitches) until their own recordings go in.
@@ -125,7 +164,13 @@ rooms.
 - **Universal Ambience** and **Ambient Decorations**: their author; their sounds as shipped (many named from Valve's games).
 - **Universal Rain and Snow v3**: its author (its LICENSE and credits.txt); its rain, wind and thunder sounds.
 - **The weather's art**: Pokemon Mystery Dungeon: Red Rescue Team (Chunsoft / Nintendo, GBA): the rain, the splash, the hail
-  and its sparkle, the blizzard's flakes and the embers, from the owner's rips, recoloured to Doom's palette. The three
-  lightning bolts are drawn from a lightning GIF the owner supplied (its maker is not recorded).
+  and its sparkle, the blizzard's flakes, and its Meteor event (the fireball coming down, the dust shockwave), from the
+  owner's rips, recoloured to Doom's palette. RPG Maker VX Ace's Exclusive Battle Animations "Meteor" (Enterbrain /
+  Kadokawa): the meteor, its smoke trail, the ground burst and the summoning circles, from the owner's rip, pixelized onto
+  Doom's palette (tools/gen_meteor_art.py). The dust wisps, plumes, flame tongues, embers and ash are drawn for the series
+  (tools/gen_weather_art.py). The three lightning bolts are drawn from a lightning GIF the owner supplied (its maker is not
+  recorded).
+- **The weather skies**: Eradrop's "Animated SkyBox" pack (DoomWorld, "Skybox for sharing with the community", 2017),
+  recoloured into the places, times and kinds of day (tools/gen_weather_skies.py; the pack is in tools/src).
 - **The Doom II 30th Anniversary palette shader**: Plasma Donor (DoomWorld), "free to use"; its LUT rebuilt at 33 steps.
 - Rebuilt for the RSQ series by presidentkoopa's direction; the code is ZScript written for the series.

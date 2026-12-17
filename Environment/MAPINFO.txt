@@ -3,6 +3,6 @@
 // first-play hitches).
 GameInfo
 {
-	AddEventHandlers = "RSEnv_Handler", "RSEnv_PaletteSwitch", "RSEnv_AmbienceHandler", "RSEnv_WeatherHandler"
+	AddEventHandlers = "RSEnv_Handler", "RSEnv_PaletteSwitch", "RSEnv_AmbienceHandler", "RSEnv_WeatherHandler", "RSEnv_DayKeeper"
 	PrecacheSounds = "rsenv/amb/beam", "rsenv/amb/buzz", "rsenv/amb/coal", "rsenv/amb/drip", "rsenv/amb/drone2", "rsenv/amb/drone4", "rsenv/amb/field", "rsenv/amb/firesmall", "rsenv/amb/flesh", "rsenv/amb/grass", "rsenv/amb/hall", "rsenv/amb/heart", "rsenv/amb/hell", "rsenv/amb/lava", "rsenv/amb/marble", "rsenv/amb/nukage", "rsenv/amb/slime", "rsenv/amb/terminal", "rsenv/amb/water", "rsenv/amb/wind", "rsenv/amb/windmed", "rsenv/amb/windmill", "rsenv/dk0_1", "rsenv/dk0_2", "rsenv/dk0_3", "rsenv/dk0_4", "rsenv/dk1_1", "rsenv/dk1_2", "rsenv/dk1_3", "rsenv/dk1_4", "rsenv/dk2_1", "rsenv/dk2_2", "rsenv/dk2_3", "rsenv/dk2_4", "rsenv/dk3_1", "rsenv/dk3_2", "rsenv/dk3_3", "rsenv/dk3_4", "rsenv/dk4_1", "rsenv/dk4_2", "rsenv/dk4_3", "rsenv/dk4_4", "rsenv/dk5_1", "rsenv/dk5_2", "rsenv/dk5_3", "rsenv/dk5_4", "rsenv/dk6_1", "rsenv/dk6_2", "rsenv/dk6_3", "rsenv/dk6_4", "rsenv/dk7_1", "rsenv/dk7_2", "rsenv/dk7_3", "rsenv/dk7_4", "rsenv/dk8_1", "rsenv/dk8_2", "rsenv/dk8_3", "rsenv/dk8_4", "rsenv/dk9_1", "rsenv/dk9_2", "rsenv/dk9_3", "rsenv/dk9_4", "rsenv/thnd1", "rsenv/thnd2", "rsenv/thnd3", "rsenv/thnd4", "rsenv/thnd5", "rsenv/thnd6", "rsenv/weather/rain", "rsenv/weather/wind"
 }

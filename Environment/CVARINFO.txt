@@ -14,10 +14,19 @@ nosave bool  rsenv_ambience    = true;   // Ambience: rooms, liquids, skies and 
 server int   rsenv_amb_voices  = 6;      // Ambient Voices: pooled voices per player (decides how many actors: server)
 nosave float rsenv_amb_vol     = 1.0;    // Ambience Volume
 
-// WEATHER (Universal Rain and Snow v3: zscript/rsenv/weather.zs)
-nosave int   rsenv_weather           = 0;     // Weather: 0 Off, 1 Rain, 2 Snow, 3 Blood Rain, 4 Ash, 5 Hail
-nosave int   rsenv_weather_intensity = 1;     // 0 Light, 1 Medium, 2 Heavy
-nosave float rsenv_weather_amount    = 1.0;   // how many drops, 0..2
+// WEATHER (the places: zscript/rsenv/weather.zs)
+nosave int   rsenv_weather           = 1;     // Weather: 0 Off, 1 Auto (the map decides), 2 Phobos, 3 Deimos, 4 Mars, 5 Earth, 6 Hell
+nosave int   rsenv_weather_intensity = 1;     // 0 Mild (the storm never past half), 1 Stormy, 2 Unbelievable (the storm takes your side)
+nosave bool  rsenv_weather_fight     = true;  // Follows the Fight: RSQ Miniboss's director and Boss meter pull the storm up; it breaks when a fight ends
+nosave int   rsenv_weather_skies     = 1;     // Weather Skies: 0 Off, 1 On (the day's sky with a Time of Day; a peak's storm sky), 2 Always (the day's sky even with the map's own time)
+nosave int   rsenv_weather_time      = 1;     // Time of Day: 0 the map's own, 1 Random (each map), 2 Cycle (the day passes as you play)
+nosave int   rsenv_weather_kind      = 0;     // Kind of Day: 0 Random (each map), 1 Nice, 2 Overcast, 3 Snow, 4 Storm, 5 Dread
+nosave float rsenv_weather_daylen    = 16.0;  // Day Length: minutes a whole day takes with Time of Day: Cycle
+nosave bool  rsenv_weather_light     = true;  // Light the Day: open-sky rooms take the time's and the kind's light colour (never the light level: Glow In The Dark's)
+nosave bool  rsenv_weather_snow      = true;  // Snow Settles: snow and Mars' frost whiten open floors
+nosave float rsenv_weather_size      = 1.0;   // Weather Size: every drop, flake, wisp and ember drawn this much bigger or smaller
+nosave float rsenv_weather_amount    = 1.0;   // how much falls, blows and rises, 0..3
+nosave float rsenv_weather_hold      = 0.0;   // Hold Storm Level: 0 follows the weather; above 0 holds the storm there (testing)
 nosave float rsenv_rain_vol          = 1.0;
 nosave float rsenv_wind_vol          = 1.0;
 nosave float rsenv_thunder_vol       = 1.0;

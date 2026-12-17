@@ -13,4 +13,5 @@ version "4.14"
 #include "zscript/rsenv/doors.zs"      // World: door sound sequences by door texture (RSEnv_Service "door.sound")
 #include "zscript/rsenv/palette.zs"    // World: the 30th-anniversary palette pass switch
 #include "zscript/rsenv/ambience.zs"   // Ambience
+#include "zscript/rsenv/day.zs"        // Weather: the kinds of day, times of day, and the day's light (RSEnv_DayKeeper keeps the originals)
 #include "zscript/rsenv/weather.zs"    // Weather

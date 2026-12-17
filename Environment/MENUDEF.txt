@@ -7,18 +7,43 @@
 OptionValue "RSENV_Weather"
 {
 	0, "Off"
-	1, "Rain"
-	2, "Snow"
-	3, "Blood Rain"
-	4, "Ash"
-	5, "Hail"
+	1, "Auto"
+	2, "Phobos"
+	3, "Deimos"
+	4, "Mars"
+	5, "Earth"
+	6, "Hell"
 }
 
 OptionValue "RSENV_Intensity"
 {
-	0, "Light"
-	1, "Medium"
-	2, "Heavy"
+	0, "Mild"
+	1, "Stormy"
+	2, "Unbelievable"
+}
+
+OptionValue "RSENV_Skies"
+{
+	0, "Off"
+	1, "On"
+	2, "Always"
+}
+
+OptionValue "RSENV_Time"
+{
+	0, "Map's Own"
+	1, "Random"
+	2, "Cycle"
+}
+
+OptionValue "RSENV_Kind"
+{
+	0, "Random"
+	1, "Nice"
+	2, "Overcast"
+	3, "Snow"
+	4, "Storm"
+	5, "Dread"
 }
 
 // ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
@@ -62,12 +87,22 @@ OptionMenu "RSENV_Options"
 	Slider "Ambience Volume", "rsenv_amb_vol", 0.0, 1.0, 0.05, 2, "rsenv_ambience"
 	StaticText " "
 	StaticText "Weather", "Gold"
-	// tip: Rain, snow, blood rain, ash or hail wherever the sky is open over you.
+	// tip: The place's weather under open sky: Phobos' meteors, Deimos' tears, Mars' dust, Earth's storms, Hell's fire. Auto reads the map.
 	Option "Weather", "rsenv_weather", "RSENV_Weather"
-	// tip: How hard it comes down. Heavy rain, blood rain or hail brings thunder and lightning.
+	// tip: What kind of day it is: nice, overcast, snow (Mars' frost), a storm, or a bad day. Random picks one each map.
+	Option "Kind of Day", "rsenv_weather_kind", "RSENV_Kind", "rsenv_weather"
+	// tip: Dawn, day, dusk or night: the map's own, a random one each map, or a day that passes while you play.
+	Option "Time of Day", "rsenv_weather_time", "RSENV_Time", "rsenv_weather"
+	// tip: A new kind of day and time now, easing in over a few seconds.
+	Command "Random Day", "netevent RSEnvRandomDay"
+	// tip: Mild keeps it gentle; Stormy runs the full fronts; Unbelievable sets the storm on the monsters and turns a Bossfight's sky to Hell.
 	Option "Intensity", "rsenv_weather_intensity", "RSENV_Intensity", "rsenv_weather"
+	// tip: With RSQ Miniboss: the fight's heat and the Boss meter build the storm, a Bossfight is its peak, and it breaks when a fight ends.
+	Option "Follows the Fight", "rsenv_weather_fight", "OnOff", "rsenv_weather"
+	// tip: Animated skies: the day's own sky and a storm's sky at its peak. Always puts the day's sky up even with the map's own time.
+	Option "Weather Skies", "rsenv_weather_skies", "RSENV_Skies", "rsenv_weather"
 	StaticText " "
-	// tip: The palette's strength, liquid pops, the ambient voices, the weather's amount and volumes, and the debug log.
+	// tip: The palette's strength, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log.
 	Submenu "Test and Debug", "RSENV_Test"
 	// tip: Puts every RSQ Environment setting back to its default. Asks first.
 	RSENVResetAll "Reset All", "Reset all RSQ Environment settings?"
@@ -88,18 +123,50 @@ OptionMenu "RSENV_Test"
 	Slider "Ambient Voices", "rsenv_amb_voices", 0, 16, 1, 0, "rsenv_ambience"
 	StaticText " "
 	StaticText "Weather", "Gold"
-	// tip: How many drops fall; 1 is the designed amount.
-	Slider "Amount", "rsenv_weather_amount", 0.0, 2.0, 0.1, 1, "rsenv_weather"
+	// tip: How much falls, blows and rises; 1 is the designed amount.
+	Slider "Amount", "rsenv_weather_amount", 0.0, 3.0, 0.1, 1, "rsenv_weather"
+	// tip: Every drop, flake, wisp and ember drawn bigger or smaller; 1 is the designed size.
+	Slider "Weather Size", "rsenv_weather_size", 0.3, 2.0, 0.05, 2, "rsenv_weather"
+	// tip: Open-sky rooms take the time's and the kind's light colour: night blue, golden dusk, Mars' blue dusk. Never the light level.
+	Option "Light the Day", "rsenv_weather_light", "OnOff", "rsenv_weather"
+	// tip: On a snow day the open floors whiten as it settles; Mars' night frost too. It melts after.
+	Option "Snow Settles", "rsenv_weather_snow", "OnOff", "rsenv_weather"
+	// tip: How many minutes a whole day takes, dawn to dawn, with Time of Day: Cycle.
+	Slider "Day Length", "rsenv_weather_daylen", 2, 60, 1, 0, "rsenv_weather"
+	// tip: 0 follows the weather; above 0 holds the storm at that level, to see a place's peak without waiting.
+	Slider "Hold Storm Level", "rsenv_weather_hold", 0.0, 1.0, 0.05, 2, "rsenv_weather"
 	// tip: How loud the rain is.
 	Slider "Rain Volume", "rsenv_rain_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
-	// tip: How loud the blizzard's wind is.
+	// tip: How loud the wind, the dust, Hell's roar and the whirls are.
 	Slider "Wind Volume", "rsenv_wind_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
 	// tip: How loud the thunder is.
 	Slider "Thunder Volume", "rsenv_thunder_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
-	// tip: The flash of lightning in a heavy storm.
+	// tip: The flash of lightning, a meteor's and hellfire's light.
 	Option "Lightning Flash", "rsenv_lightning", "OnOff", "rsenv_weather"
 	StaticText " "
+	StaticText "Try It Now", "Gold"
+	// tip: Takes you to the middle of the map's biggest open-sky area, to see the weather at once.
+	Command "Go Outside", "netevent RSEnvGoOut"
+	// tip: Lightning strikes now, ahead of you, with its thunder.
+	Command "Lightning Now", "netevent RSEnvStrike 1"
+	// tip: A meteor comes down now, ahead of you: the streak, the burst, the shockwave and its smoke trail.
+	Command "Meteor Now", "netevent RSEnvStrike 2"
+	// tip: Hellfire now: a summoning circle burns into the ground ahead and a fireball comes down on it.
+	Command "Hellfire Now", "netevent RSEnvStrike 3"
+	// tip: A dust devil (a fire whirl in Hell) spins up on open ground near you, on Mars and in Hell.
+	Command "Whirl Now", "netevent RSEnvDevil"
+	// tip: The sky tears open onto Hell for a moment, as it does on Deimos.
+	Command "Tear the Sky", "netevent RSEnvTear"
+	// tip: Jumps the day to dawn; the sky and the light ease over.
+	Command "Dawn", "netevent RSEnvTime 0"
+	// tip: Jumps the day to full day; the sky and the light ease over.
+	Command "Day", "netevent RSEnvTime 1"
+	// tip: Jumps the day to dusk; the sky and the light ease over.
+	Command "Dusk", "netevent RSEnvTime 2"
+	// tip: Jumps the day to night; the sky and the light ease over.
+	Command "Night", "netevent RSEnvTime 3"
+	StaticText " "
 	StaticText "Debug", "Gold"
-	// tip: Prints each map's World sound count and how long it took to build.
+	// tip: Prints each map's World sound count and how long it took to build, and the weather's fronts, strikes and days.
 	Option "Debug Log", "rsenv_debug", "OnOff"
 }

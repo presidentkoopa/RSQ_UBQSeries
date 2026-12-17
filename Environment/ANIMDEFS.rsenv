@@ -49,3 +49,153 @@ texture RSESPA
 	pic RSESPB tics 2
 	pic RSESPC tics 3
 	pic RSESPD tics 3
+
+// ---- WEATHER PLACES (2026-12-17, tools/gen_weather_art.py, gen_meteor_art.py, gen_weather_skies.py) --------------------
+// Each particle plays its drawing from the first frame (SPF_LOCAL_ANIM) and lives exactly as long as the animation, so
+// dust and smoke erode to nothing instead of fading (lab/fx_lab/STYLE.md rule 6). Looping ones (embers, burning ash,
+// meteors, the falling fireball) flicker for as long as they live.
+
+// Mars dust wisp, Phobos regolith wisp (28 tics), the far rust sheet (36)
+texture RSEWR1
+	pic RSEWR1 tics 8
+	pic RSEWR2 tics 8
+	pic RSEWR3 tics 6
+	pic RSEWR4 tics 6
+texture RSEWG1
+	pic RSEWG1 tics 8
+	pic RSEWG2 tics 8
+	pic RSEWG3 tics 6
+	pic RSEWG4 tics 6
+texture RSEWF1
+	pic RSEWF1 tics 10
+	pic RSEWF2 tics 10
+	pic RSEWF3 tics 8
+	pic RSEWF4 tics 8
+
+// dust plumes, rust and grey (30 tics)
+texture RSEUR1
+	pic RSEUR1 tics 4
+	pic RSEUR2 tics 5
+	pic RSEUR3 tics 6
+	pic RSEUR4 tics 7
+	pic RSEUR5 tics 8
+texture RSEUG1
+	pic RSEUG1 tics 4
+	pic RSEUG2 tics 5
+	pic RSEUG3 tics 6
+	pic RSEUG4 tics 7
+	pic RSEUG5 tics 8
+
+// a fire whirl's flame tongue (15 tics)
+texture RSEFL1
+	pic RSEFL1 tics 3
+	pic RSEFL2 tics 3
+	pic RSEFL3 tics 3
+	pic RSEFL4 tics 3
+	pic RSEFL5 tics 3
+
+// rising ember, burning ash flake (loops)
+texture RSEKE1
+	pic RSEKE1 tics 2
+	pic RSEKE2 tics 2
+	pic RSEKE3 tics 2
+	pic RSEKE4 tics 2
+texture RSEAB1
+	pic RSEAB1 tics 3
+	pic RSEAB2 tics 3
+	pic RSEAB3 tics 3
+
+// meteors: the big one, the shower's streaks near and far (loop, a two-drawing flicker)
+texture RSEMB1
+	pic RSEMB1 tics 2
+	pic RSEMB2 tics 2
+texture RSEMS1
+	pic RSEMS1 tics 2
+	pic RSEMS2 tics 2
+texture RSEMF1
+	pic RSEMF1 tics 2
+	pic RSEMF2 tics 2
+
+// the strike's ground burst (23 tics), its smoke trail hanging in the sky (80), the dust shockwave (19), Hell's falling
+// fireball (loop)
+texture RSEIC1
+	pic RSEIC1 tics 2
+	pic RSEIC2 tics 2
+	pic RSEIC3 tics 3
+	pic RSEIC4 tics 3
+	pic RSEIC5 tics 4
+	pic RSEIC6 tics 4
+	pic RSEIC7 tics 5
+texture RSETS1
+	pic RSETS1 tics 10
+	pic RSETS2 tics 10
+	pic RSETS3 tics 10
+	pic RSETS4 tics 10
+	pic RSETS5 tics 10
+	pic RSETS6 tics 10
+	pic RSETS7 tics 10
+	pic RSETS8 tics 10
+texture RSEDR1
+	pic RSEDR1 tics 3
+	pic RSEDR2 tics 3
+	pic RSEDR3 tics 4
+	pic RSEDR4 tics 4
+	pic RSEDR5 tics 5
+texture RSEDG1
+	pic RSEDG1 tics 3
+	pic RSEDG2 tics 3
+	pic RSEDG3 tics 4
+	pic RSEDG4 tics 4
+	pic RSEDG5 tics 5
+texture RSEHF1
+	pic RSEHF1 tics 2
+	pic RSEHF2 tics 2
+	pic RSEHF3 tics 2
+	pic RSEHF4 tics 2
+	pic RSEHF5 tics 2
+	pic RSEHF6 tics 2
+
+// ---- THE WEATHER SKIES: Eradrop's Animated SkyBox pack, recoloured into the places, their times of day and kinds of day
+// (tools/gen_weather_skies.py), 64 frames each
+texture RSKEO01
+	range RSKEO64 tics 4
+
+texture RSKMD01
+	range RSKMD64 tics 6
+
+texture RSKMS01
+	range RSKMS64 tics 3
+
+texture RSKMR01
+	range RSKMR64 tics 4
+
+texture RSKMN01
+	range RSKMN64 tics 3
+
+texture RSKHM01
+	range RSKHM64 tics 3
+
+texture RSKES01
+	range RSKES64 tics 3
+
+texture RSKED01
+	range RSKED64 tics 6
+
+texture RSKEU01
+	range RSKEU64 tics 6
+
+texture RSKEV01
+	range RSKEV64 tics 8
+
+texture RSKEW01
+	range RSKEW64 tics 6
+
+texture RSKMU01
+	range RSKMU64 tics 6
+
+texture RSKMV01
+	range RSKMV64 tics 8
+
+texture RSKMQ01
+	range RSKMQ64 tics 4
+

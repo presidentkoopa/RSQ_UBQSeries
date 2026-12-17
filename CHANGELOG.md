@@ -3,6 +3,26 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-17: RSQ Environment: the weather is a place, a kind of day and a time (owner 00:11-00:40)
+
+- **Places, not precipitation.** Weather: Auto (default), Phobos, Deimos, Mars, Earth, Hell. Auto reads the map
+  (Doom's episodes, Doom II's skies, a custom sky's name, else the open floors). Phobos: regolith wisps and a meteor
+  shower; a strike is felt, not heard. Deimos: red meteors and the sky tearing onto Hell. Mars: dust wisps and sheets,
+  dust devils that wander over you, dry lightning, CO2 frost, a blue dusk. Earth: rain, hail, snow, thunderstorms. Hell:
+  ash, burning flakes, rising embers, fire whirls, blood rain, crimson lightning and hellfire (a summoning circle, then a
+  fireball straight down on it).
+- **Kinds and times of day.** Kind of Day (Random, Nice, Overcast, Snow, Storm, Dread) and Time of Day (Map's Own,
+  Random, Cycle) with a Random Day button. Fourteen animated skies recoloured from Eradrop's Animated SkyBox pack
+  (`tools/gen_weather_skies.py`). Open-sky rooms take the hour's light COLOUR (never the light level or fog density:
+  Glow In The Dark's); snow settles on open floors. Originals are kept in a saved handler (`RSEnv_DayKeeper`), so a
+  save keeps its day and the map gets its own back.
+- **Fronts and the fight.** The storm moves in fronts inside the day's range; RSQ Miniboss's director and Boss meter pull
+  it up, a Bossfight is its peak, and it breaks when a hot fight ends. Intensity Unbelievable: strikes hit the monsters
+  outside (your kills), fire whirls burn them, a Bossfight's sky is Hell's. RSQ SlowMo hangs the rain in the air.
+- **Art** (`tools/gen_weather_art.py`, `gen_meteor_art.py`): every effect is one particle carrying a whole drawing,
+  eroding instead of fading; the meteor set is kitbashed from the owner's RPG Maker VX Ace and PMD rips. Weather Size
+  slider (Test and Debug) for tuning in the headset.
+- Built for PCVR (owner: "fuck quest"). `Environment/zscript/rsenv/weather.zs`, `day.zs`.
 ## 2026-12-17: RSQ Droplets: Stiegi's wall blood, and Brutal Doom (owner 00:40)
 
 - **Nice Blood On The Walls HQ merged** (Stiegi, Environmental_NiceWallBlood 3.05). Its splats are cut into wall shapes
