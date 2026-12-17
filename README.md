@@ -23,7 +23,7 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 <td align="center" width="14%"><a href="FlashFlare/README.md"><img src="design/readme_art/mods/flashflare_icon.png" alt=""><br><b>Flash and Flare</b></a></td>
 </tr>
 <tr>
-<td align="center" width="14%"><a href="GlowInTheDark/README.md"><img src="design/readme_art/mods/glowinthedark_icon.png" alt=""><br><b>Glow In The Dark</b></a></td>
+<td align="center" width="14%"><a href="lab/fx_lab/experimental/gitd_experimental/README.md"><img src="design/readme_art/mods/glowinthedark_icon.png" alt=""><br><b>Glow In The Dark</b></a></td>
 <td align="center" width="14%"><a href="Miniboss/README.md"><img src="design/readme_art/mods/miniboss_icon.png" alt=""><br><b>Miniboss</b></a></td>
 <td align="center" width="14%"><a href="Monsters/README.md"><img src="design/readme_art/mods/monsters_icon.png" alt=""><br><b>Monsters</b></a></td>
 <td align="center" width="14%"><a href="Graveyard/README.md"><img src="design/readme_art/mods/graveyard_icon.png" alt=""><br><b>Graveyard</b></a></td>
@@ -197,7 +197,7 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_game.png" alt="Game"></td></tr>
 <tr><td><a href="SlowMo/README.md"><img src="design/readme_art/cards/series/slowmo.png" alt="SlowMo" width="330"></a></td><td><a href="Score/README.md"><img src="design/readme_art/cards/series/score.png" alt="Score" width="330"></a></td><td><a href="Miniboss/README.md"><img src="design/readme_art/cards/series/miniboss.png" alt="Miniboss" width="330"></a></td></tr>
 <tr><td><a href="VisualRewards/README.md"><img src="design/readme_art/cards/series/visualrewards.png" alt="Visual Rewards" width="330"></a></td><td><a href="GunCards/README.md"><img src="design/readme_art/cards/series/guncards.png" alt="Gun Cards" width="330"></a></td><td><a href="Wheel/README.md"><img src="design/readme_art/cards/series/wheel.png" alt="Wheel" width="330"></a></td></tr>
-<tr><td><a href="GlowInTheDark/README.md"><img src="design/readme_art/cards/series/glowinthedark.png" alt="Glow In The Dark" width="330"></a></td><td><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/cards/series/gunbonsaivr.png" alt="Gun Bonsai VR" width="330"></a></td><td><a href="Monsters/README.md"><img src="design/readme_art/cards/series/monsters.png" alt="Monsters" width="330"></a></td></tr>
+<tr><td><a href="lab/fx_lab/experimental/gitd_experimental/README.md"><img src="design/readme_art/cards/series/glowinthedark.png" alt="Glow In The Dark" width="330"></a></td><td><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/cards/series/gunbonsaivr.png" alt="Gun Bonsai VR" width="330"></a></td><td><a href="Monsters/README.md"><img src="design/readme_art/cards/series/monsters.png" alt="Monsters" width="330"></a></td></tr>
 <tr><td><a href="Graveyard/README.md"><img src="design/readme_art/cards/series/graveyard.png" alt="Graveyard" width="330"></a></td><td><a href="Gore/README.md"><img src="design/readme_art/cards/series/optimization.png" alt="Optimization" width="330"></a></td><td><a href="PlayLog/README.md"><img src="design/readme_art/cards/series/playlog.png" alt="PlayLog" width="330"></a></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_fx_lab.png" alt="FX Lab"></td></tr>
 <tr><td><a href="#fxlab-guns"><img src="design/readme_art/cards/series/fxlabguns.png" alt="FX Lab: Guns" width="330"></a></td><td><a href="#fxlab-hits"><img src="design/readme_art/cards/series/fxlabhits.png" alt="FX Lab: Hits" width="330"></a></td><td></td></tr>
@@ -296,9 +296,13 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 
 Every room's walls glow in color, from the floor up and the ceiling down; liquids glow and breathe in their own colors; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and the glow answers what happens: a boss, slow motion, a kill chain, a level up. Despite being darker, there is more to see than ever thanks to SnakieJackie's MoreLights.
 
-Its Neon page adds a neon line where every wall meets the floor and ceiling, living liquids, explosion and DOWN flashes, a muzzle pulse, a boss heartbeat and beacons; Variety colors each room by its textures.
+Its Neon page adds a neon line where every wall meets the floor and ceiling, living liquids, explosion and DOWN flashes, a muzzle pulse, a boss heartbeat and beacons; Variety colors each room by its textures. With [RSQ Texture Lights](#texturelights) loaded, **Texture Lights Mode** (under Glow Types) lets the map's own lamps light the rooms in place of the colored bands, or gives each room the color of its lamps.
 
 <p align="center"><img src="design/readme_art/screens/gitd_experimental.jpg" alt="RSQ Glow In The Dark in the game: MAP01 with neon lines where the walls meet the floor and ceiling" width="700"></p>
+
+<p align="center"><img src="design/readme_art/screens/gitd_texturelights_modes.png" alt="MAP01's first room three times: purple bands, no bands, orange bands" width="900"></p>
+
+<p align="center"><i>Left to right, the same wall with RSQ Texture Lights loaded: GITD as it is (random purple bands, pink neon edges); Texture Lights Mode at Lamps Light The Rooms (no bands, the room lit by its own lamps); at Lamp Colors (the bands and edges in the orange of this room's wall lamps).</i></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -464,7 +468,7 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 
 [RSQ Optimization - Main Page](Gore/README.md)
 
-Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do, then rest, the oldest recycled past a cap; a death's whole spray is replayed in one call; and XMVE's head and leg hit targets become one sensor each in RSQ Score. The rest of Brutal Doom's effects (RSQ FX): bullet impacts, the flares, sparks and flames of map decorations (made only in sight), and a fight's flame trails, sparks, smoke and debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hit (Monster Rounds), and monster hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at 46-56. Every part is on by default and has its own switch.
+Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do, then rest, the oldest recycled past a cap, and the oldest blood painted onto the floor before it goes (Paint Old Blood), so the floor keeps it; a death's whole spray is replayed in one call; and XMVE's head and leg hit targets become one sensor each in RSQ Score. The rest of Brutal Doom's effects (RSQ FX): bullet impacts, the flares, sparks and flames of map decorations (made only in sight), and a fight's flame trails, sparks, smoke and debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hit (Monster Rounds), and monster hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at 46-56. Every part is on by default and has its own switch.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -486,7 +490,7 @@ The world, heard and weathered, in three parts with a switch each. **World**: wa
 
 [RSQ Droplets - Main Page](Droplets/README.md)
 
-Droplets 1.3.1 by Josh771, rebuilt. Vanilla blood flies as drops and marks the floor, wall or ceiling where each drop lands, and the marks stay for the whole map: wall blood runs, ceiling blood drips, bodies bleed pools, you leave boot prints, a badly hurt monster leaves a trail, and a hand swung past a wound throws the blood the way it went. No drop is an actor and no mark is an actor: a drop's arc is decided when it is shed, the drop is one engine particle, and the marks are painted into textures. On the test rig the same fight ran with 25 actors where Droplets had 460, and kept all 1,500 marks. It only takes blood no other mod has taken, so Brutal Doom's blood stays RSQ Optimization's. Seen on the test rig only so far.
+Droplets 1.3.1 by Josh771, rebuilt. Vanilla blood flies as drops and marks the floor, wall or ceiling where each drop lands, and the marks stay for the whole map: wall blood runs, ceiling blood drips, bodies bleed pools, you leave boot prints, a badly hurt monster leaves a trail, and a hand swung past a wound throws the blood the way it went. No drop is an actor and no mark is an actor: a drop's arc is decided when it is shed, the drop is one engine particle, and the marks are painted into textures. On the test rig the same fight ran with 25 actors where Droplets had 460, and kept all 1,500 marks. It only takes blood no other mod has taken, so Brutal Doom's blood stays RSQ Optimization's.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -497,7 +501,7 @@ Droplets 1.3.1 by Josh771, rebuilt. Vanilla blood flies as drops and marks the f
 
 [RSQ Texture Lights - Main Page](TextureLights/README.md)
 
-Texture Lights by Marisa Kirisame, rebuilt. Every lamp drawn on a wall, floor or ceiling texture gives light, with the game's dynamic lights off, which is how a Quest ships. The lamp itself glows in the dark, and its light is painted onto the room: on the floor under and in front of it, in its colour, with a shadow where a wall, a pillar or a door frame is in the way, and as a glow on the wall round it. A stretch of lit floor is one quad to draw, however many lamps light it. Turn Dynamic Lights on and the nearest lamps cast real light too. Shoot a lamp and it goes out. The lamps are read from Doom II's own textures (112 textures, 178 lamps) and found by arithmetic a few hundred lines a tic, not in the map's load.
+Texture Lights by Marisa Kirisame, rebuilt. Every lamp drawn on a wall, floor or ceiling texture gives light, with the game's dynamic lights off, which is how a Quest ships. The lamp itself glows in the dark, and its light is painted onto the room: on the floor under and in front of it, in its colour, with a shadow where a wall, a pillar or a door frame is in the way, and as a glow on the wall round it. A stretch of lit floor is one quad to draw, however many lamps light it. Turn Dynamic Lights on and the nearest lamps cast real light too. Shoot a lamp and it goes out. The lamps are read from Doom II's own textures (112 textures, 178 lamps) and found by arithmetic a few hundred lines a tic, not in the map's load. With [RSQ Glow In The Dark](#glow-in-the-dark) the two work as one: its Texture Lights Mode makes the lamps the rooms' light or their color, and the lava, nukage and slime are left to its Liquids Glow.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -677,11 +681,11 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_GunBonsaiVR.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3) | Gun Bonsai for two hands: each hand's weapon earns its own XP, with its own gauge and screens. |
 | [RSQ_Monsters.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Monsters.pk3) | The owner's RS Monsters, Quest edition: one thirteen-color ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new color before it changes. |
 | [RSQ_Graveyard.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3) | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
-| [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors. On by default; load it after Brutal Doom 22 and XMVE. |
+| [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors; old blood painted onto the floor instead of removed. On by default; load it after Brutal Doom 22 and XMVE. |
 | [RSQ_PlayLog.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3) | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
 | [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns. |
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |
-| [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. |
+| [RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3) | Glow In The Dark with Neon: lines where walls meet floor and ceiling, random room colors. With RSQ Texture Lights, rooms lit or colored by their own lamps (Texture Lights Mode). |
 | [RSQ_Environment.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Environment.pk3) | The world's sounds, the rooms' ambience and the weather, each with a switch; the 30th-anniversary palette as an option. In place of five older ambience and weather mods. |
 | [RSQ_Droplets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Droplets.pk3) | Vanilla blood as drops that mark floors, walls and ceilings for the whole map, with no actor per drop or per mark. In place of Droplets. |
 | [RSQ_TextureLights.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3) | Lamps that glow in the dark and throw light and shadows on the floor and walls, with or without dynamic lights; shoot them out. In place of Texture Lights. |
@@ -740,6 +744,7 @@ Without it, nothing happens and nothing breaks.
 | Gold stones | RSQ Graveyard | RSQ Score |
 | The obituary as words over the stone (else the console) | RSQ Graveyard | RSQ VisualRewards |
 | The big moments (a Boss, slow motion, a kill chain, a level up) | RSQ Glow In The Dark | RSQ Miniboss, RSQ SlowMo, RSQ Score, RSQ Gun Bonsai VR (or Gun Bonsai) |
+| Texture Lights Mode: the map's lamps light the rooms, or color them | RSQ Glow In The Dark | RSQ Texture Lights |
 | Bones Drop Battery Bits | RSQ FnF | Legion of Bones and RSQ VisualRewards |
 | How To Play (its tabs for every series mod you loaded) | every series mod | RSQ Controls |
 
@@ -752,6 +757,8 @@ Without it, nothing happens and nothing breaks.
 - RSQ VisualRewards takes over from coldcite's Top HP Bars when both are loaded.
 - RSQ Miniboss's LegenDoom Lite stands down while LegenDoom is loaded.
 - RSQ Score's own critical shots do nothing while Critical Shots (mk-crits) or RandomCrits is loaded.
+- RSQ Droplets takes only blood no other mod has taken: under Brutal Doom 22 the blood stays Brutal Doom's (and RSQ Optimization's).
+- RSQ Texture Lights leaves lava, nukage and slime floors to RSQ Glow In The Dark while its Liquids Glow is on, so they are not lit twice.
 
 Each mod's own README has its full "Works with" list.
 

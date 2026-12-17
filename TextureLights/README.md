@@ -32,6 +32,7 @@ through the doorway onto the floor. No dynamic light is on.
 | <img src="tools/renders/map05_exit_sign.png" width="400"> | **MAP05**: an exit sign's red on the floor of a dark hall, lamps glowing above it. |
 | <img src="tools/renders/floor_below_a_ledge.png" width="400"> | **A lamp over a ledge** lights the lower floor too (MAP01, the first room). |
 | <img src="tools/renders/test_room_filling_in.png" width="400"> | **The 130-lamp test room.** Left: the light arriving a sheet at a time. Right: all of it, with the lite shader on. |
+| <img src="tools/renders/gitd_modes.png" width="400"> | **With RSQ Glow In The Dark**, MAP01's first room: GITD as it is (left), its Texture Lights Mode at Lamps Light The Rooms (middle) and at Lamp Colors (right). |
 | <img src="tools/renders/before_save_and_after_load.png" width="400"> | **Before a save (left) and after a load (right)**: the same light comes back. |
 
 ## Keys

@@ -50,6 +50,12 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Shoot a lamp out with Lamp Colors on | Within a second the room's bands lose that lamp's color | Texture Lights Mode: Lamp Colors; RSQ Texture Lights |
 | Turn Glow In The Dark off | The map's own glow and light come back: no darkness, no lit walls, items normal | Glow In The Dark: Off |
 
+## With RSQ Texture Lights
+
+<p align="center"><img src="../../../../design/readme_art/screens/gitd_texturelights_modes.png" alt="MAP01's first room three times: purple bands, no bands, orange bands" width="900"></p>
+
+Left to right, the same wall with RSQ Texture Lights loaded: GITD as it is (random purple bands, pink neon edges); Texture Lights Mode at Lamps Light The Rooms (no bands, the room lit by its own lamps); at Lamp Colors (the bands and edges in the orange of this room's wall lamps). The row is Texture Lights Mode, under Glow Types; with Texture Lights not loaded it does nothing. Lava, nukage and slime are left to this mod's Liquids Glow, so they are not lit twice.
+
 ## Keys
 
 <!-- GEN:keys -->
