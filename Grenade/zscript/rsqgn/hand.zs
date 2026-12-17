@@ -809,6 +809,10 @@ class RSQGN_Handler : EventHandler
 		if (Debug(p)) Console.Printf("RSQGN t%d: %d of BD22's GrenadeAmmo became RSQ Grenade's (now %d)", level.maptime, n, mo.CountInv("RSQGN_Ammo"));
 	}
 
+	// Both hands (owner 2026-12-17 10:19: "fires two grenades when bd22 is loaded"): every layer a weapon in either hand
+	// owns is looked at, the main hand's (PSP_WEAPON, PSP_FLASH) and the off hand's (PSP_OFFHANDWEAPON and its flash),
+	// by walking the player's layers. Only PSP_WEAPON and PSP_FLASH were looked at before, so with a BD22 gun in the off
+	// hand its own TossGrenade ran to the end and threw BD22's grenade beside this pack's Quick Grenade: two at once.
 	void NoBDToss(PlayerInfo p)
 	{
 		if (!PFlag(p, "rsqgn_quick", true)) return;
@@ -817,23 +821,19 @@ class RSQGN_Handler : EventHandler
 			Weapon w = k ? p.OffhandWeapon : p.ReadyWeapon;
 			if (!w) continue;
 			State tg = w.FindState("TossGrenade");
-			if (tg)
+			State tf = w.FindState("TossGrenadeFlash");     // a weapon that tosses from its flash layer (BD22's HellishMissile)
+			if (!tg && !tf) continue;
+			for (let ps = p.psprites; ps; ps = ps.Next)
 			{
-				let ps = p.FindPSprite(PSP_WEAPON);
-				if (ps && ps.Caller == w && ps.CurState && Actor.InStateSequence(ps.CurState, tg))
+				if (ps.Caller != w || !ps.CurState) continue;
+				if (tg && Actor.InStateSequence(ps.CurState, tg))
 				{
 					State back = w.FindState("Ready3");
 					if (!back) back = w.GetReadyState();
 					ps.SetState(back);
-					if (Debug(p)) Console.Printf("RSQGN quick t%d: %s left BD22's TossGrenade state", level.maptime, w.GetClassName());
+					if (Debug(p)) Console.Printf("RSQGN quick t%d: %s (%s hand, layer %d) left BD22's TossGrenade state", level.maptime, w.GetClassName(), k ? "off" : "main", ps.ID);
 				}
-			}
-			// a weapon that tosses from its flash layer (BD22's HellishMissile: A_GunFlash("TossGrenadeFlash"))
-			State tf = w.FindState("TossGrenadeFlash");
-			if (tf)
-			{
-				let fl = p.FindPSprite(PSP_FLASH);
-				if (fl && fl.Caller == w && fl.CurState && Actor.InStateSequence(fl.CurState, tf)) fl.SetState(null);
+				else if (tf && Actor.InStateSequence(ps.CurState, tf)) ps.SetState(null);
 			}
 		}
 	}

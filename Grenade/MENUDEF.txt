@@ -63,7 +63,7 @@ OptionMenu "RSQGN_Test"
 	Slider "Start With", "rsqgn_start", 0, 8, 1, 0
 	// tip: The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws.
 	Option "Quick Grenade", "rsqgn_quick", "OnOff"
-	// tip: The key or button that throws a quick grenade.
+	// tip: The key or button that throws a quick grenade. Default: modifier + right stick up (Axis8Plus), when nothing else holds it.
 	Control "Quick Grenade Key", "rsqgn_quickthrow"
 	// tip: Our barrels, with a blink and one of the new explosions; off leaves the stock barrel.
 	Option "Barrels", "rsqgn_barrel_on", "OnOff"

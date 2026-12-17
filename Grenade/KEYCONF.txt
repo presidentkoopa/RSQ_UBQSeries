@@ -2,6 +2,11 @@
 // (BD22's own key, +user1, works too while RSQ Grenade is in play with BD22 VR Reloaded loaded: hand.zs QuickTick).
 alias rsqgn_quickthrow "netevent rsqgn_quick"
 
+// THE DEFAULT KEY (owner 2026-12-17 10:19): modifier + right stick up (Axis8Plus) throws the Quick Grenade. It is this pack's
+// own key, not +user1, so BD22's own Toss Grenade never starts. A defaultbind never overwrites a key already bound
+// (FKeyBindings::DefaultBind); QuestZDoom's VR defaults (engine/vr/commonbinds.txt) leave Axis8Plus free.
+defaultbind Axis8Plus rsqgn_quickthrow
+
 // SLOT 9 (owner 2026-11-16 12:1x, "Yes, put it back in slot 9"). The grenade's Weapon.SlotNumber 9 puts it in slot 9
 // only until the KEYCONF slots are played back: Brutal Doom 22's KEYCONF "setslot 9 FlameCannon ... PuristFlamethrower2"
 // clears slot 9 and lists its own five, and the engine sends that list as the player's slot 9 a few tics into every map
