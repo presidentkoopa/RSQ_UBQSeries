@@ -36,12 +36,14 @@ OptionMenu "RSTL_Options"
 	Option "Light On Walls", "rstl_glow", "OnOff", "rstl_on"
 	// tip: Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on.
 	Option "Dynamic Lights", "rstl_lights", "OnOff", "rstl_on"
+	// tip: With RSQ Environment's weather: daylight spills in at every window and doorway to the open sky, and the sun lands on the floor inside in the window's shape. (Experimental)
+	Option "Light Through Windows", "rstl_windows", "OnOff", "rstl_on"
 	// tip: A shot on a lamp puts it out for the rest of the map.
 	Option "Shoot Out Lamps", "rstl_shoot", "OnOff", "rstl_on"
 	// tip: How bright the lamps are.
 	Slider "Brightness", "rstl_bright", 0.25, 2.0, 0.05, 2, "rstl_on"
 	StaticText " "
-	// tip: The range, how much lit floor and wall and how many dynamic lights show at once, and the debug log.
+	// tip: The range, how much lit floor and wall and how many dynamic lights show at once, the window light's brightness and a way to find a window, and the debug log.
 	Submenu "Test and Debug", "RSTL_Test"
 	// tip: Puts every RSQ Texture Lights setting back to its default. Asks first.
 	RSTLResetAll "Reset All", "Reset all RSQ Texture Lights settings?"
@@ -59,6 +61,10 @@ OptionMenu "RSTL_Test"
 	Slider "Paint Speed", "rstl_fills", 40, 1000, 20, 0, "rstl_on"
 	// tip: The most dynamic lights at once, given to the lamps nearest you.
 	Slider "Dynamic Lights At Once", "rstl_lightcount", 0, 64, 1, 0, "rstl_on"
+	// tip: How bright the sky's light through windows is: the spill and the sun's patches. (Experimental)
+	Slider "Window Brightness", "rstl_winbright", 0.25, 2.0, 0.05, 2, "rstl_windows"
+	// tip: Takes you inside the next big window or doorway to the open sky, looking out, to see its light on the floor. (Experimental)
+	Command "Go to a Window", "netevent RSTLGoWindow"
 	StaticText " "
 	// tip: Prints how many lamps the map has and how long finding them took, then what is shown every 10 seconds.
 	Option "Debug Log", "rstl_debug", "OnOff"

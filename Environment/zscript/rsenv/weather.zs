@@ -390,6 +390,13 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	TextureID skyOrig1, skyOrig2, skyNow;
 	bool skySaved;
 	int tearT, tearIn;
+	// THE OUTSIDE, for the series (RSEnv_Service: "sky.light", "sky.color", "sun.*", "spill.strength", "sky.key", "flash"):
+	// how bright the open sky's rooms are, its colour, and the sun (or the moon) as a direction, a colour and a strength.
+	// RSQ Glow In The Dark's DarkDoomZ darkens the open rooms by sky.light (it stays the only writer of light levels);
+	// RSQ Texture Lights paints the sun through windows and the sky's spill onto the floors inside.
+	bool oOn;
+	double oLight, oSunYaw, oSunPitch, oSunStr, oSpill, sunBase;
+	int oSkyCol, oSunCol, oKey;
 	// the day (day.zs)
 	int dayKind, dayTime, dayAnnounce;
 	double dayP, tR, tG, tB, snowAmt;
@@ -430,6 +437,8 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		autoProf = AutoProfile();
 		svcAsked = false;
 		RollDay(false);
+		sunBase = cfrandom[RSEnv](0.0, 360.0);
+		oOn = false; oLight = 1; oKey = 0;
 		tR = tG = tB = 255; snowAmt = 0; dayLit = false;
 		let k = RSEnv_DayKeeper.Get();
 		if (k && k.have && e.IsSaveGame) { tR = k.tintR; tG = k.tintG; tB = k.tintB; snowAmt = k.snow; dayLit = true; }
@@ -648,7 +657,70 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			SetSky(sk.Length() ? TexMan.CheckForTexture(sk, TexMan.Type_Any) : skyOrig1);
 		}
 		DayLight();
+		Outside();
 		if (def.skyRace) level.skyspeed1 = level.info.skyspeed1 + 1.2 * sEff;
+	}
+
+	// THE OUTSIDE (see the fields): worked out every 8 tics from the place, the day, the time and the storm
+	private void Outside()
+	{
+		bool was = oOn;
+		oOn = def != null && (rsenv_weather_time > 0 || dayKind != RSEnv_Day.D_NICE);
+		if (!oOn) { oLight = 1; oSunStr = 0; oSpill = 0; if (was) { oKey++; SkyLevels(); } return; }
+		int kd = RSEnv_Day.Allowed(def.id, dayKind);
+		int t = rsenv_weather_time > 0 ? dayTime : RSEnv_Day.T_DAY;
+		static const double lt[] = { 0.78, 1.0, 0.74, 0.48 };
+		double L = lt[t];
+		if (def.id == RSEnv_Profile.P_PHOBOS || def.id == RSEnv_Profile.P_DEIMOS) L = t == RSEnv_Day.T_NIGHT ? 0.6 : 1.0;   // no air: hard day, Mars-shine at night
+		if (def.id == RSEnv_Profile.P_HELL) L = 0.9 + 0.1 * (t == RSEnv_Day.T_DAY ? 1 : 0);
+		if (kd == RSEnv_Day.D_OVERCAST) L *= 0.86;
+		if (kd == RSEnv_Day.D_STORM || kd == RSEnv_Day.D_DREAD) L *= 1.0 - 0.3 * sEff;
+		if (kd == RSEnv_Day.D_DREAD) L *= 0.8;
+		if (calmT > 0) L = max(L, lt[t]);
+		oLight = int(clamp(L, 0.3, 1.0) * 32) / 32.0;    // steps of 1/32: the rooms are rewritten only when it moves
+		oSkyCol = (int(clamp(tR, 0, 255)) << 16) | (int(clamp(tG, 0, 255)) << 8) | int(clamp(tB, 0, 255));
+		// the sun: up on one side of the map's compass at dawn, highest at noon, down on the other at dusk; the moon at
+		// night, high and pale
+		double p = dayP - floor(dayP);
+		double sunStr, yaw, pitch;
+		Color sc;
+		if (t != RSEnv_Day.T_NIGHT)
+		{
+			double k = clamp(p / 0.65, 0.0, 1.0);
+			yaw = sunBase + k * 170 - 85;
+			pitch = 6 + 62 * sin(180.0 * k);
+			sunStr = t == RSEnv_Day.T_DAY ? 1.0 : 0.75;
+			sc = RSEnv_Day.Light(def.id, t);
+		}
+		else
+		{
+			yaw = sunBase + 180; pitch = 48; sunStr = 0.3;
+			sc = def.id == RSEnv_Profile.P_MARS ? Color(255, 150, 140, 190) : Color(255, 150, 170, 230);
+		}
+		static const double ks[] = { 1.0, 0.0, 0.2, 0.6, 0.45 };
+		sunStr *= ks[kd];
+		if (kd == RSEnv_Day.D_STORM || kd == RSEnv_Day.D_DREAD) sunStr *= 1.0 - sEff;
+		if (kd == RSEnv_Day.D_DREAD) sc = Color(255, 255, 90, 60);
+		if (def.id == RSEnv_Profile.P_HELL) { sc = Color(255, 255, 110, 60); yaw = sunBase; pitch = 30; }
+		oSunYaw = yaw; oSunPitch = pitch;
+		oSunStr = int(clamp(sunStr, 0.0, 1.0) * 8) / 8.0;
+		oSunCol = (sc.r << 16) | (sc.g << 8) | sc.b;
+		oSpill = int(clamp(0.6 * L * (kd == RSEnv_Day.D_OVERCAST ? 1.15 : 1.0), 0.0, 1.0) * 8) / 8.0;
+		// the key the painted window light repaints on: the time, the kind, the sun's place in 10-degree steps, the
+		// strengths in eighths, the sky's colour in coarse steps
+		int yk = int((yaw - floor(yaw / 360.0) * 360.0) / 10);
+		oKey = t | (kd << 2) | ((yk & 63) << 5) | ((int(pitch / 10) & 7) << 11) | (int(oSunStr * 8) << 14) | (int(oSpill * 8) << 18)
+			| (((oSkyCol >> 21) & 7) << 22) | (((oSkyCol >> 13) & 7) << 25) | (((oSkyCol >> 5) & 7) << 28);
+		SkyLevels();
+	}
+
+	// Without RSQ Glow In The Dark loaded, the open rooms' light LEVEL is ours to darken (its DarkDoomZ does it otherwise:
+	// one writer per room).
+	private void SkyLevels()
+	{
+		if (gitd) return;
+		let k = RSEnv_DayKeeper.Get();
+		if (k) k.Levels(secKind, oOn ? oLight : 1.0);
 	}
 
 	// a weather sky up (or the map's own back): only when it changes
@@ -743,10 +815,11 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		if (e.Player != consoleplayer) return;
 		if (e.Name ~== "RSEnvState")
 		{
+			Actor cam = players[consoleplayer].camera; if (!cam) return;
 			String kn = def ? RSEnv_Day.KindName(def.id, RSEnv_Day.Allowed(def.id, dayKind)) : "-";
 			Console.Printf("RSQ Environment: weather %s (cvar %d, auto %s), %s at %s (%.2f)", def ? def.title : "off", rsenv_weather, RSEnv_Profile.Name(autoProf), kn, RSEnv_Day.TimeName(dayTime), dayP);
 			Console.Printf("RSQ Environment: front %d (%d tics), storm %.2f, effective %.2f, sky near %d, outside %d, slow %.2f, devils %d", phase, phaseT, storm, sEff, skyNear, camOut, slow, dvX.Size());
-			Console.Printf("RSQ Environment: sky %s, light %.0f %.0f %.0f, snow %.2f", TexMan.GetName(level.skytexture1), tR, tG, tB, snowAmt);
+			Console.Printf("RSQ Environment: sky %s, light %.0f %.0f %.0f, snow %.2f; here: light level %d (sky.light %.2f), sun %.0f/%.0f strength %.2f, spill %.2f", TexMan.GetName(level.skytexture1), tR, tG, tB, snowAmt, cam.CurSector.lightlevel, oLight, oSunYaw, oSunPitch, oSunStr, oSpill);
 			return;
 		}
 		if (e.Name ~== "RSEnvGoOut") { GoOut(e.Args[0]); return; }
@@ -757,6 +830,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		else if (e.Name ~== "RSEnvPhase") phaseT = 1;
 		else if (e.Name ~== "RSEnvDevil") { if (def.whirl > 0) SpawnDevil(cam, true); }
 		else if (e.Name ~== "RSEnvTear") StartTear(cam);
+		else if (e.Name ~== "RSEnvSun") sunBase = e.Args[0];    // testing: the sun's compass (its noon direction)
 		else if (e.Name ~== "RSEnvTime") { dayP = RSEnv_Day.TimeCentre(clamp(e.Args[0], 0, 3)); dayTime = RSEnv_Day.TimeAt(dayP); }
 		else if (e.Name ~== "RSEnvRandomDay") { RollDay(true); if (rsenv_weather_time == 0) dayP = RSEnv_Day.TimeCentre(RSEnv_Day.T_DAY); }
 	}

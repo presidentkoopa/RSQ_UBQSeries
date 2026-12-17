@@ -18,6 +18,28 @@ class RSQGD_DDZ_Handler : EventHandler {
 	int BaseAdjustment, FinalAdjustment;
 	bool IsSky;
 	bool WasOn;       // RSQ: GITD was on at the last pass (a change re-lights every sector)
+	// RSQ (2026-12-17, owner 01:10: "weather do outdoor sectors and gitd do indoor sectors when it comes to light level"):
+	// DAYLIGHT FROM THE WEATHER. RSQ Environment says how bright the open sky is ("sky.light", permille: night, dusk, a
+	// storm); the sky rooms' darkness is multiplied by it here, so DarkDoomZ stays the ONLY writer of light levels and
+	// the rooms indoors are never touched by the weather. Only the sky rooms are rewritten when the daylight moves.
+	double Day, OldDay;
+	transient Service envSvc;
+	transient bool envAsked;
+	ui transient Service uiEnv;
+	ui transient bool uiEnvAsked;
+
+	double Daylight() {
+		if (!envAsked) {
+			envAsked = true;
+			let it = ServiceIterator.Find("RSEnv_Service");
+			Service sv;
+			while (sv = it.Next()) if (sv.GetClassName() == 'RSEnv_Service') envSvc = sv;
+		}
+		let gd = CVar.FindCVar("rsqgd_daylight");
+		if (!envSvc || (gd && !gd.GetBool())) return 1.0;
+		int v = envSvc.GetInt("sky.light");
+		return v > 0 ? clamp(v / 1000.0, 0.2, 1.0) : 1.0;
+	}
 
 	override void WorldLoaded(WorldEvent e) {
 		if(!ddz_lighting) {
@@ -40,7 +62,16 @@ class RSQGD_DDZ_Handler : EventHandler {
 	ui int uiAt;
 	override void UiTick() {
 		let gc = CVar.FindCVar("rsqgd_enabled");
-		String s = String.Format("%d %d %d %d %f %d %d %d", ddz_mode, ddz_preset, ddz_pregain, ddz_postgain, ddz_skymode, ddz_fog, ddz_minlight, (!gc || gc.GetBool()) ? 1 : 0);
+		// RSQ: the weather's daylight is a setting it reads too (RSQ Environment, "sky.light")
+		if (!uiEnvAsked) {
+			uiEnvAsked = true;
+			let it = ServiceIterator.Find("RSEnv_Service");
+			Service sv;
+			while (sv = it.Next()) if (sv.GetClassName() == 'RSEnv_Service') uiEnv = sv;
+		}
+		let gd = CVar.FindCVar("rsqgd_daylight");
+		int day = (uiEnv && (!gd || gd.GetBool())) ? uiEnv.GetIntUI("sky.light") : 1000;
+		String s = String.Format("%d %d %d %d %f %d %d %d %d", ddz_mode, ddz_preset, ddz_pregain, ddz_postgain, ddz_skymode, ddz_fog, ddz_minlight, (!gc || gc.GetBool()) ? 1 : 0, day);
 		if (s == uiSig && gametic < uiAt) return;
 		uiSig = s;
 		uiAt = gametic + 35;
@@ -62,6 +93,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 		SkyMode = ddz_skymode;
 		FogDensity = gitdOn ? ddz_fog : 0;
 		MinLight = gitdOn ? ddz_minlight : 0;
+		Day = Daylight();
 
 		bool changed = (
 			OldMode != Mode ||
@@ -72,8 +104,9 @@ class RSQGD_DDZ_Handler : EventHandler {
 			OldFogDensity != FogDensity ||
 			OldMinLight != MinLight ||
 			WasOn != gitdOn);
+		bool dayOnly = !changed && Day != OldDay;     // RSQ: only the daylight moved: only the sky rooms
 
-		if (changed) {
+		if (changed || dayOnly) {
 			BaseAdjustment = 32 * Preset;
 			for(int i = 0; i < BaseLightLevels.Size(); i++) {
 				int BaseLightLevel = BaseLightLevels[i];
@@ -81,6 +114,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 
 				IsSky = (level.Sectors[i].GetTexture(0) == skyflatnum ||
 						 level.Sectors[i].GetTexture(1) == skyflatnum);
+				if (dayOnly && !IsSky) continue;
 
 				FinalAdjustment = BaseAdjustment;
 				if(IsSky) { FinalAdjustment = int(FinalAdjustment * SkyMode); }
@@ -116,6 +150,8 @@ class RSQGD_DDZ_Handler : EventHandler {
 
 				Level.Sectors[i].Lightlevel += PostGain;
 				Level.Sectors[i].Lightlevel = max(Level.Sectors[i].Lightlevel, MinLight);
+				// RSQ: the weather's daylight on the sky rooms (night, dusk, a storm), never below a faint 16
+				if (IsSky && Day < 1.0) Level.Sectors[i].Lightlevel = max(16, int(Level.Sectors[i].Lightlevel * Day));
 
 				double FinalFogDensity = FogDensity;
 				if(IsSky) { FinalFogDensity *= SkyMode; }
@@ -129,6 +165,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 		OldSkyMode = SkyMode;
 		OldFogDensity = FogDensity;
 		OldMinLight = MinLight;
+		OldDay = Day;
 		WasOn = gitdOn;
 	}
 }

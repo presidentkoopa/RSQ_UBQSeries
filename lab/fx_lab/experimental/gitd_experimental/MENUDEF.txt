@@ -155,6 +155,8 @@ OptionMenu "RSQGD_Options"
 	Option "Darkness Mode", "ddz_mode", "RSQGD_DDZ_Modes"   // DarkDoomZ, built in (MENUDEF.ddz; its own pages folded in 11-24)
 	// tip: How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625.
 	Option "Darkness Level", "ddz_preset", "RSQGD_DDZ_Levels"
+	// tip: With RSQ Environment's weather: night, dusk and storms darken the rooms under open sky. Rooms indoors keep your darkness. (Experimental)
+	Option "Daylight From the Weather", "rsqgd_daylight", "OnOff"
 	StaticText " "
 	StaticText "Glow Types", 1
 	// tip: Floors and ceilings glow on every room's walls.

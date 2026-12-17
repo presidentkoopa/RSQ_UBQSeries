@@ -3,6 +3,23 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-17: Day and night outside, and light through windows (experimental; owner 01:10-01:13)
+
+- **RSQ Environment tells the series what the sky is doing** (`RSEnv_Service`: "sky.light", "sky.color", "sun.yaw",
+  "sun.pitch", "sun.color", "sun.strength", "spill.strength", "sky.key", "flash"). Its skies are now the default for
+  every place, so the outside's light and colour are always known.
+- **RSQ Glow In The Dark: Daylight From the Weather** (`rsqgd_daylight`, on). DarkDoomZ multiplies the rooms under open
+  sky by the weather's daylight (night, dusk, storms), rewriting only those rooms when it moves; rooms indoors keep
+  their darkness. It stays the only writer of light levels. Sky Tint follows the weather's sky colour. Without Glow In
+  The Dark, Environment darkens those rooms itself.
+- **RSQ Texture Lights: Light Through Windows** (`rstl_windows`, on; Window Brightness and Go to a Window on Test and
+  Debug). Every opening from a roofed room onto open sky lights the floor inside: the sky's spill, traced so walls
+  shadow it, and the sun's patch in the window's shape (a trace toward the sun that gets out). Painted into the same
+  sheets as the lamps; painted again when the sky changes or a door moves. `TextureLights/zscript/rstl/windows.zs`.
+- `TestRig/maps/make_rig02.py`: a dark room with a window and a doorway onto a courtyard, for the rig.
+- Delivered as RSQ_Environment_EXPERIMENTAL, RSQ_GlowInTheDark_EXPERIMENTAL and RSQ_TextureLights_EXPERIMENTAL; the
+  pk3s in pk3/ for Glow In The Dark and Texture Lights are not rebuilt.
+
 ## 2026-12-17: RSQ Environment: the weather is a place, a kind of day and a time (owner 00:11-00:40)
 
 - **Places, not precipitation.** Weather: Auto (default), Phobos, Deimos, Mars, Earth, Hell. Auto reads the map

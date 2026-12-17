@@ -23,6 +23,7 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Pick up that door's key (any player holding it counts) | The door glows brighter and breathes faster, 50 times a minute | Switches and Exits: On (default) |
 | Look at an ordinary door | A faint cool edge | Switches and Exits: On (default); Ordinary Doors Too: On (default) |
 | Look at keys and powerups lying in the map | Drawn at full brightness. Picked up, they are normal again | Keys and Pickups: Keys (default) |
+| Play with RSQ Environment's weather | Night, dusk and storms darken the rooms under open sky (their darkness times the weather's daylight); rooms indoors keep your darkness; the glows grow stronger out there in the dark. Sky Tint takes the weather's sky colour. Experimental | Daylight From the Weather: On (default); RSQ Environment |
 | Walk into a dark room | Its glow is stronger and taller: up to 1.6 times as strong and 1.4 times as tall, by how dark it is | Stronger in the Dark: On (default) |
 | Kill something (or die) standing in a liquid | The pool flares in its colour for 18 tics | Splash Flares: On (default) |
 | Press Shuffle Profile (Options > Radiant Silvergun Options > RSQ Glow In The Dark) | Another named profile at random, with new colours 2 tics later. With Profile at Custom or Random Profile it only gives new colours | |
@@ -80,6 +81,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | **Darkness** | | |
 | Darkness Mode | DarkDoom Lite | How DarkDoomZ darkens the map. Compress is the default; the three DarkDoom modes ignore Darkness Level. |
 | Darkness Level | Dismal | How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625. |
+| Daylight From the Weather | On | With RSQ Environment's weather: night, dusk and storms darken the rooms under open sky. Rooms indoors keep your darkness. (Experimental) |
 | **Glow Types** | | |
 | Floors and Ceilings | On | Floors and ceilings glow on every room's walls. |
 | Texture Lights Mode | Off | With RSQ Texture Lights: Lamps Light The Rooms turns the colored bands off so the map's own lamps light it; Lamp Colors gives each room the color of its lamps. |

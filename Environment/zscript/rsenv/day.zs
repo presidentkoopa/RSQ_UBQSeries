@@ -29,6 +29,8 @@ class RSEnv_DayKeeper : EventHandler
 {
 	Array<int> col, des, lastCol;       // each sector: its own light colour and desaturation, what we wrote last
 	Array<int> add, lastAdd;            // its floor's own additive colour, what we wrote last
+	Array<int> lvl, lastLvl;            // its own light level, what we wrote last (only without Glow In The Dark)
+	double lvlNow;
 	bool have;
 	double tintR, tintG, tintB, snow;   // what is on the map now (eased), saved with it
 	int dayKind;                        // the day itself, so a loaded game keeps its day
@@ -48,7 +50,29 @@ class RSEnv_DayKeeper : EventHandler
 			add[i] = s.AdditiveColors[Sector.floor]; lastAdd[i] = add[i];
 		}
 		tintR = tintG = tintB = 255; snow = 0;
+		lvl.Resize(n); lastLvl.Resize(n);
+		for (int i = 0; i < n; i++) { lvl[i] = level.Sectors[i].lightlevel; lastLvl[i] = lvl[i]; }
+		lvlNow = 1;
 		have = true;
+	}
+
+	// the open rooms' light LEVEL times the daylight (only when no Glow In The Dark is loaded to do it); a level someone
+	// else changed since we wrote it is theirs (a map's light special)
+	void Levels(Array<int> secKind, double f)
+	{
+		if (!have) Capture();
+		if (f == lvlNow) return;
+		lvlNow = f;
+		int n = min(lvl.Size(), level.Sectors.Size());
+		for (int i = 0; i < n; i++)
+		{
+			if (i >= secKind.Size() || secKind[i] == 0) continue;
+			Sector s = level.Sectors[i];
+			if (s.lightlevel != lastLvl[i]) lvl[i] = s.lightlevel;
+			int v = f >= 1.0 ? lvl[i] : max(24, int(lvl[i] * f));
+			if (v != s.lightlevel) s.SetLightLevel(v);
+			lastLvl[i] = v;
+		}
 	}
 
 	// the open-sky rooms take the tint (and the snow on their floors); a room someone else recoloured keeps theirs as its own
@@ -88,7 +112,10 @@ class RSEnv_DayKeeper : EventHandler
 			if (s.ColorMap.LightColor == lastCol[i] && lastCol[i] != col[i]) s.SetColor(col[i], des[i]);
 			if (s.AdditiveColors[Sector.floor] == lastAdd[i] && lastAdd[i] != add[i]) s.SetAdditiveColor(Sector.floor, add[i]);
 			lastCol[i] = col[i]; lastAdd[i] = add[i];
+			if (i < lvl.Size() && s.lightlevel == lastLvl[i] && lastLvl[i] != lvl[i]) s.SetLightLevel(lvl[i]);
+			if (i < lvl.Size()) lastLvl[i] = lvl[i];
 		}
+		lvlNow = 1;
 		tintR = tintG = tintB = 255; snow = 0;
 	}
 
@@ -172,7 +199,8 @@ class RSEnv_Day
 		return Color(255, 255, 255);
 	}
 
-	// the sky for a place, kind and time ("" keeps the map's own)
+	// the sky for a place, kind and time: one of ours always (owner 01:13: our skies are the default, so the outside's
+	// light and colour are always known)
 	static String Sky(int place, int kind, int t)
 	{
 		bool night = t == T_NIGHT, low = t == T_DAWN || t == T_DUSK;
@@ -189,10 +217,11 @@ class RSEnv_Day
 			if (kind == D_OVERCAST || kind == D_STORM) return "RSKEO01";
 			return low ? "RSKEU01" : "RSKED01";
 		case RSEnv_Profile.P_PHOBOS:
-			return kind == D_DREAD ? "RSKMN01" : "";
+			return "RSKMN01";
 		case RSEnv_Profile.P_DEIMOS:
+			return kind == D_DREAD ? "RSKHM01" : "RSKMN01";
 		case RSEnv_Profile.P_HELL:
-			return kind == D_DREAD ? "RSKHM01" : "";
+			return "RSKHM01";
 		}
 		return "";
 	}

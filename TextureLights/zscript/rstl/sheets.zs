@@ -210,6 +210,7 @@ extend class RSTL_Handler
 		if (gR.Size() != G * G) { gR.Resize(G * G); gG.Resize(G * G); gB.Resize(G * G); gOk.Resize(G * G); }
 		for (int k = 0; k < G * G; k++) { gR[k] = 0; gG[k] = 0; gB[k] = 0; gOk[k] = -2; }
 		if (!tracer) tracer = new("LineTracer");
+		WindowJobStart(s);       // windows.zs: the windows that reach it, and the sky's state now
 	}
 
 	int FloorOk(double px, double py, double fz)
@@ -247,12 +248,13 @@ extend class RSTL_Handler
 	{
 		int s = jSheet, left = WORK_A_TIC;
 		bool wall = sKey[s] & WALLBIT;
+		if (jStage == 4 || jStage == 5) { WindowStep(s, left); return; }     // windows.zs
 		double bright = clamp(rstl_bright, 0.1, 2.0);
 		if (jStage == 0)
 		{
 			while (left > 0)
 			{
-				if (jLampAt >= jLamps.Size()) { jStage = 1; jy = 0; break; }
+				if (jLampAt >= jLamps.Size()) { jStage = jWins.Size() ? 4 : 1; jy = 0; break; }
 				int i = jLamps[jLampAt];
 				if (!jLampSet)
 				{
@@ -389,7 +391,7 @@ extend class RSTL_Handler
 			for (int k = 0; k < G * G; k++) { pk = max(pk, max(gR[k], max(gG[k], gB[k]))); if (gOk[k] == 1) okc++; else if (gOk[k] >= 2) hid++; else if (gOk[k] == 0) pit++; }
 			String ls = "";
 			for (int k = 0; k < jLamps.Size() && k < 6; k++) ls = ls .. jLamps[k] .. " ";
-			Console.Printf("RSTL sheet %d %s o %.0f %.0f %.0f: lamps %s(%d), %d runs, peak %.2f, texels floor %d hidden %d drop %d", s, wall ? "wall" : "floor", sOx[s], sOy[s], sOz[s], ls, jLamps.Size(), n, pk, okc, hid, pit);
+			Console.Printf("RSTL sheet %d %s o %.0f %.0f %.0f: windows %d (sun %d/%d, %d %d %d %d %d %d %d), lamps %s(%d), %d runs, peak %.2f, texels floor %d hidden %d drop %d", s, wall ? "wall" : "floor", sOx[s], sOy[s], sOz[s], jWins.Size(), sunHit, sunTry, sunWhat[0], sunWhat[1], sunWhat[2], sunWhat[3], sunWhat[4], sunWhat[5], sunWhat[6], ls, jLamps.Size(), n, pk, okc, hid, pit);
 		}
 		jOn = false;
 		workN++;
@@ -509,10 +511,23 @@ extend class RSTL_Handler
 	// while its floor is away (a lift).
 	void SheetTick()
 	{
+		int flash = -1;
 		for (int k = 0; k < SMAX; k++)
 		{
 			if (!tSheet[k] || !tAct[k]) continue;
 			int s = tSheet[k] - 1, age = level.maptime - tBorn[k];
+			if (sLamp0[s] < 0)
+			{
+				// a window's sheet (windows.zs): the sky's light is not dimmed by the dark room; a lightning flash
+				// outside lights it up for a moment
+				if (flash < 0) { let e = Env(); flash = e ? max(0, e.GetInt("flash")) : 0; }
+				double wa = clamp((age - 3) / 12.0, 0.0, 1.0) * (0.8 + 0.05 * min(flash, 4));
+				Sector ws = level.sectors[sRef[s]];
+				if (abs(ws.floorplane.ZatPoint(ws.centerspot) - sOz[s]) > 1 && !ws.floorplane.isSlope()) wa = 0;
+				tAct[k].alpha = wa;
+				tAct[k].bInvisible = wa <= 0;
+				continue;
+			}
 			double a = clamp((age - 3) / 12.0, 0.0, 1.0) * Lit(sLamp0[s]);
 			if (!(sKey[s] & WALLBIT))
 			{

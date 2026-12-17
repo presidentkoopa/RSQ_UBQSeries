@@ -143,6 +143,17 @@ extend class RSTL_Handler
 		}
 		wasOn = true;
 		if (!built) { BuildSlice(); return; }
+		// windows (windows.zs): found after the lamps, given their sheets, and watched for the sky and their doors
+		if (rstl_windows)
+		{
+			if (!winStarted || winScan >= 0) WindowSlice();
+			else
+			{
+				for (int c = 0; c < 40 && winSheetsAt < wLine.Size(); c++) WindowSheets(winSheetsAt++);
+				if (level.maptime % 35 == 5) WindowCheck();
+			}
+		}
+		else if (winStarted && envKey != -1 && level.maptime % 35 == 5) WindowCheck();   // switched off: the window light goes
 		double t0 = rstl_debug ? MSTimeF() : 0;
 		if (redo.Size())
 		{

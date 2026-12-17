@@ -1,6 +1,6 @@
 # RSQ Environment: handoff (weather)
 
-State as of 2026-12-17. Not yet felt in the headset by the owner: he is testing this build.
+State as of 2026-12-17.
 
 ## What the weather is now
 - `zscript/rsenv/weather.zs`: places (RSEnv_Profile: Phobos, Deimos, Mars, Earth, Hell; Auto), layers (RSEnv_Layer: FALL,
@@ -13,6 +13,21 @@ State as of 2026-12-17. Not yet felt in the headset by the owner: he is testing 
 - Never written (owner 00:38, Glow In The Dark): sector light level, fog density, glow colours, wall additive colours.
 - RSQ SlowMo's DOWN grey world shares Sector.SetColor: the day holds while "down.any" is 1; both adopt a colour changed
   since their own write as the other's.
+
+## The outside, for the series (experimental, owner 01:10-01:13)
+- weather.zs Outside() works out every 8 tics: the daylight for open rooms (oLight, steps of 1/32), the sky colour, the
+  sun (or moon) direction, colour and strength, the window spill, a repaint key; RSEnv_Service (doors.zs) answers them
+  ("outside", "sky.light", "sky.color", "sun.color", "sun.yaw", "sun.pitch", "sun.strength", "spill.strength",
+  "sky.key", "flash"), in play and ui.
+- RSQ Glow In The Dark (lab/fx_lab/experimental/gitd_experimental, the shipping source) multiplies its DarkDoomZ
+  darkness of sky rooms by "sky.light" (Daylight From the Weather, rsqgd_daylight), rewriting only sky rooms when it
+  moves; its Sky Tint takes "sky.color". It stays the only writer of light levels.
+- Without Glow In The Dark loaded, RSEnv_DayKeeper.Levels darkens the sky rooms itself (originals kept, saved).
+- RSQ Texture Lights windows.zs: openings from a roofed room to a sky room light the floor sheets inside (spill traced
+  from the opening; sun patches by a trace toward the sun that gets out: sky, or anything under open sky).
+- Our skies are the default now for every place (Phobos and Deimos the moon's meteor sky, Hell Hell's).
+- Rig: TestRig/maps/make_rig02.py writes rig02.wad (a dark room, a window and a doorway onto a courtyard);
+  netevent RSEnvSun <yaw> sets the sun's compass, RSEnvTime 0 for a low dawn sun through the window.
 
 ## Art and how to rebuild it
 - `tools/gen_weather_art.py <PLAYPAL or IWAD>`: wisps, plumes, flames, embers, ash.

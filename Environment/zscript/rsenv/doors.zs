@@ -103,7 +103,42 @@ class RSEnv_Service : Service
 
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request ~== "version") return 3;
+		if (request ~== "version") return 4;
+		return Outside(request);
+	}
+
+	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (request ~== "version") return 4;
+		return Outside(request);
+	}
+
+	// THE OUTSIDE (weather.zs Outside(), owner 2026-12-17 01:10-01:13): what the open sky is doing, for RSQ Glow In The
+	// Dark (it darkens the open rooms by "sky.light") and RSQ Texture Lights (it paints the sun and the sky's spill in
+	// through windows). -1: no weather. Every value is a whole number:
+	//   "outside"        1 while the weather is lighting the day, 0 not
+	//   "sky.light"      the open rooms' brightness, permille (1000 = the map's own)
+	//   "sky.color"      the open rooms' light colour, 0xRRGGBB
+	//   "sun.color"      the sun's (or moon's) colour, 0xRRGGBB
+	//   "sun.yaw"        where it is, map degrees x 10;   "sun.pitch"  how high, degrees x 10
+	//   "sun.strength"   how hard it shines through a window, permille (0 overcast)
+	//   "spill.strength" how much the sky's light spills in at a window, permille
+	//   "sky.key"        changes whenever painted light should be painted again
+	//   "flash"          tics left of a lightning or strike flash (0 none)
+	clearscope static int Outside(String request)
+	{
+		let h = RSEnv_WeatherHandler(StaticEventHandler.Find("RSEnv_WeatherHandler"));
+		if (!h || !h.def) return -1;
+		if (request ~== "outside") return h.oOn ? 1 : 0;
+		if (request ~== "sky.light") return int(h.oLight * 1000);
+		if (request ~== "sky.color") return h.oSkyCol;
+		if (request ~== "sun.color") return h.oSunCol;
+		if (request ~== "sun.yaw") return int(h.oSunYaw * 10);
+		if (request ~== "sun.pitch") return int(h.oSunPitch * 10);
+		if (request ~== "sun.strength") return int(h.oSunStr * 1000);
+		if (request ~== "spill.strength") return int(h.oSpill * 1000);
+		if (request ~== "sky.key") return h.oKey;
+		if (request ~== "flash") return h.flashT;
 		return -1;
 	}
 }

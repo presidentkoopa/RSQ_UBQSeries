@@ -486,12 +486,25 @@ extend class RSQGD_Handler
 		}
 	}
 
+	// RSQ Environment's sky colour (its "sky.color": the open rooms' light at this hour and in this kind of day), -1 without
+	// its weather (2026-12-17): Sky Tint follows the weather's skies, which this mod's sky table cannot know by name
+	int WeatherSky()
+	{
+		let it = ServiceIterator.Find("RSEnv_Service");
+		Service sv;
+		while (sv = it.Next()) if (sv.GetClassName() == 'RSEnv_Service') break;
+		if (!sv || sv.GetInt("outside") != 1) return -1;
+		int c = sv.GetInt("sky.color");
+		return c >= 0 ? c & 0xFFFFFF : -1;
+	}
+
 	// ---- map start ---------------------------------------------------------------------------------------
 	void VarietyMapStart()
 	{
 		ClassifyRooms();
 		skyName = TexMan.GetName(Level.skytexture1);
 		skyTint = SkyColourOf(skyName);
+		if (skyTint < 0) skyTint = WeatherSky();   // RSQ Environment's own skies: its sky colour
 		driftT = 0; driftDeg = 0; driftCursor = 0; driftHeld = false;
 	}
 

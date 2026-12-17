@@ -851,6 +851,13 @@ class RSQGD_Handler : EventHandler
 		else if (tlMode == 2 && TL() && TL().GetInt("lamps.sig") != tlSig) { RebuildLook(); dirty = true; }   // lamps found or shot out
 		int ls = LightSample();
 		if (ls != lightSig) { lightSig = ls; if (B("rsqgd_darkboost", true)) dirty = true; }
+		// RSQ Environment's sky changed colour (dusk to night, a storm): Sky Tint follows it, in coarse steps
+		if (vSky)
+		{
+			int wc = WeatherSky();
+			if (wc >= 0 && (skyTint < 0 || abs(((wc >> 16) & 255) - ((skyTint >> 16) & 255)) + abs(((wc >> 8) & 255) - ((skyTint >> 8) & 255)) + abs((wc & 255) - (skyTint & 255)) > 36))
+			{ skyTint = wc; RebuildLook(); dirty = true; }
+		}
 		for (int k = 0; k < watch.Size(); k++)
 		{
 			Sector s = Level.Sectors[watch[k]];
