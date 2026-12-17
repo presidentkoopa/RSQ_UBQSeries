@@ -31,7 +31,7 @@ OptionValue "RSTL_Looks"
 	2, "Neon"
 	3, "Blackout"
 	4, "Daylight"
-	5, "My Look"
+	5, "My Style"
 }
 
 OptionMenu "RSTL_Options"
@@ -39,9 +39,9 @@ OptionMenu "RSTL_Options"
 	Class "RSTL_TipMenu"
 	Title "RSQ TEXTURE LIGHTS"
 	// tip: Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom.
-	RSTLLook "Look", "RSTL_Looks"
-	// tip: Saves your current settings as My Look. Pick My Look above to get them back.
-	RSTLLookSave "Save My Look"
+	RSTLLook "Global Style", "RSTL_Looks"
+	// tip: Saves your current settings as My Style. Pick My Style in Global Style to get them back.
+	RSTLLookSave "Save My Style"
 	StaticText " "
 	// tip: Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all.
 	Option "Texture Lights", "rstl_on", "OnOff"

@@ -3,12 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
-## 2026-12-17: RSQ Looks (experimental; owner 02:16-02:19)
+## 2026-12-17: RSQ Global Style (experimental; owner 02:16-02:32)
 
-- **One Look for Glow In The Dark, Environment and Texture Lights.** A Look row and Save My Look at the top of each of
-  the three pages: Standard (the defaults), Arcade (sunny days with light through the windows, neon at dusk, black rooms
-  and lit lamps at night, new glow colors every morning), Neon, Blackout, Daylight and My Look. It reads Custom once a
-  setting is changed. The Glow In The Dark profile is in no Look, so Shuffle and Randomize never break one.
+- **One Global Style for Glow In The Dark, Environment and Texture Lights.** A Global Style row and Save My Style at the
+  top of each of the three pages: Standard (the defaults), Arcade (sunny days with light through the windows, neon at dusk, black rooms
+  and lit lamps at night, new glow colors every morning), Neon, Blackout, Daylight and My Style. It reads Custom once a
+  setting is changed. The Glow In The Dark profile is in no Global Style, so Shuffle and Randomize never break one.
   One table, `tools/rsmenu/gen_rslook.py`, stamped into each mod.
 - **RSQ Glow In The Dark: Night Indoors** (`rsqgd_nightin`: Off, Dim, Dark) lets the weather's night and storms reach
   the rooms indoors, and **Reroll Colors: Each Dawn** gives new colors each map and each dawn.
