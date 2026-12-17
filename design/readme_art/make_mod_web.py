@@ -9,14 +9,15 @@ M={ # mod: (label, sprite, colour)
 'Miniboss':('BOSS','CYBRA1','black'),'VisualRewards':('VISUAL REWARDS','HEADA1','fireblu'),'TacticalRig':('TACTICAL RIG','CPOSA1','green'),'GunCards':('GUN CARDS','SPOSA1','blue'),
 'FlashFlare':('FLASH + FLARE','TROOA1','yellow'),'Grenade':('GRENADE','FATTA1','red'),'DistanceGrab':('DISTANCE GRAB','SARGA1','cyan'),'LaserSight':('LASER SIGHT','BSPIA1D1','red'),
 'QuestSaber':('SABER','BOSSA1','blue'),'GlowInTheDark':('GLOW IN THE DARK','PAINA1','fireblu'),'Graveyard':('GRAVEYARD','SKELA1D1','gray'),'Monsters':('MONSTERS','TROOA1','purple'),
-'Melee':('MELEE','SARGA1','red'),'ShieldSaw':('SHIELDSAW','BSPIA1D1','brown'),'Wheel':('WHEEL','SPIDA1D1','white'),'Whip':('WHIP','SKELA1D1','brown'),'Grapple':('GRAPPLE','TROOA1','abyss')}
-W,H=1400,1300; CW,CH=176,138
+'Melee':('MELEE','SARGA1','red'),'ShieldSaw':('SHIELDSAW','BSPIA1D1','brown'),'Wheel':('WHEEL','SPIDA1D1','white'),'Whip':('WHIP','SKELA1D1','brown'),'Grapple':('GRAPPLE','TROOA1','abyss'),
+'Environment':('ENVIRONMENT','HEADA1','cyan'),'Gore':('OPTIMIZATION','FATTA1','red'),'TextureLights':('TEXTURE LIGHTS','PAINA1','yellow')}
+W,H=1560,1440; CW,CH=176,138
 HUB=['Score','GunBonsaiOffhandVR','VisualRewards','SlowMo']
-RING=['Miniboss','Melee','QuestSaber','ShieldSaw','Whip','Grapple','Grenade','DistanceGrab','TacticalRig','Wheel','GunCards','LaserSight','FlashFlare','GlowInTheDark','Graveyard','Monsters']
-cx,cy=W/2,630; pos={}
+RING=['Miniboss','Melee','QuestSaber','ShieldSaw','Whip','Grapple','Grenade','DistanceGrab','Gore','TacticalRig','Wheel','GunCards','LaserSight','FlashFlare','TextureLights','GlowInTheDark','Environment','Graveyard','Monsters']
+cx,cy=W/2,700; pos={}
 for m,(dx,dy) in zip(HUB,[(-150,-95),(150,-95),(-150,95),(150,95)]): pos[m]=(cx+dx,cy+dy)
 for i,m in enumerate(RING):
-    a=-math.pi/2+2*math.pi*i/len(RING); pos[m]=(cx+585*math.cos(a),cy+455*math.sin(a))
+    a=-math.pi/2+2*math.pi*i/len(RING); pos[m]=(cx+660*math.cos(a),cy+515*math.sin(a))
 random.seed(7)
 def txt(s,col,sc=2,F=F2,outline=None):
     im=paint(mask(s,F),col,col)
@@ -72,6 +73,7 @@ FR=[([], (0,0,0), f"{len(E)} STRINGS. EACH ONE IS A MOD ASKING ANOTHER.",()),
  (inn('SlowMo'),(200,120,255),f"{n('SlowMo')} MODS ASK SLOWMO.",('SlowMo',)),
  (inn('Miniboss'),(255,90,70),f"{n('Miniboss')} MODS ASK THE BOSS.",('Miniboss',)),
  (out('Score'),(240,240,240),f"SCORE ASKS {len(out('Score'))} OTHER MODS.",('Score',)),
+ ([e for e in E if set(e)=={'GlowInTheDark','TextureLights'}],(255,210,60),"GLOW IN THE DARK AND TEXTURE LIGHTS ASK EACH OTHER.",('GlowInTheDark','TextureLights')),
  (list(E),(255,60,50),"EACH MOD PLAYS ALONE. LOADED TOGETHER, THEY ASK.",())]
 for s,c,t,g in FR: print(len(s),t)
 frames=[frame(set(s),c,t,g).convert('RGB') for s,c,t,g in FR]

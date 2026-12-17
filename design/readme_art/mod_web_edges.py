@@ -10,7 +10,11 @@
 import os,re,sys,json
 root=sys.argv[1]
 MODS=['DistanceGrab','FlashFlare','GlowInTheDark','Grapple','Graveyard','Grenade','GunBonsaiOffhandVR','GunCards','LaserSight',
-      'Melee','Miniboss','QuestSaber','Score','ShieldSaw','SlowMo','TacticalRig','VisualRewards','Wheel','Whip']
+      'Melee','Miniboss','QuestSaber','Score','ShieldSaw','SlowMo','TacticalRig','VisualRewards','Wheel','Whip',
+      'Environment','Gore','TextureLights']   # 2026-12-17: the three newer mods that ask or are asked (Droplets asks no
+      # service; Controls is left out with the How To Play code: its strings are its How To Play page asking for tabs)
+# a mod whose pack is built from another folder (tools/build_all.py SOURCE): read where the pack is built from
+DIR={'GlowInTheDark':'lab/fx_lab/experimental/gitd_experimental'}
 SKIP=('tools','docs','original','jp_original','renders','test','tests','DarkDoomZ','ca.ancilla.bonsai')
 DEAD={('GunBonsaiOffhandVR','SlowMo'):'GunBonsaiOffhandVR/README.md, Works with: its calls to SlowMo are in code nothing calls'}
 def strip(t):
@@ -18,7 +22,7 @@ def strip(t):
 src={}
 for m in MODS:
     t=[]
-    for dp,dn,fn in os.walk(os.path.join(root,m)):
+    for dp,dn,fn in os.walk(os.path.join(root,DIR.get(m,m))):
         dn[:]=[d for d in dn if d not in SKIP]
         for f in fn:
             if f.lower().endswith('rsmenu.zs') or f.lower().startswith('howto'): continue

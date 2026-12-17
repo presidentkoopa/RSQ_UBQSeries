@@ -767,13 +767,14 @@ Each mod's own README has its full "Works with" list.
 <a name="its-all-connected"></a><img src="design/readme_art/h_connected.gif" alt="It's all connected" height="44">
 
 Every pk3 loads and plays alone. Load them together and they find each other by name and ask each other for things.
-One string for each mod that asks another mod's service, counted from the code: 123 strings between 20 mods.
+One string for each mod that asks another mod's service, counted from the code: 132 strings between 23 mods.
 
-<p align="center"><img src="design/readme_art/mod_web.gif" alt="A corkboard of the 20 mods as pinned photographs of monsters, joined by 123 red strings, one per mod that asks another's service; the busiest: 15 mods ask Score, 13 ask Gun Bonsai VR, 12 each ask Visual Rewards, Glow In The Dark and SlowMo, 10 ask the Boss, and Score asks 14" width="1000"></p>
+<p align="center"><img src="design/readme_art/mod_web.gif" alt="A corkboard of 23 mods as pinned photographs of monsters, joined by 132 red strings, one per mod that asks another's service; the busiest: 15 mods ask Score, 14 each ask Gun Bonsai VR, Glow In The Dark and SlowMo, 12 ask Visual Rewards, 11 ask the Boss, Score asks 14, and Glow In The Dark and Texture Lights ask each other" width="1000"></p>
 
 *How to read it: a string from A to B means A's code names a service B declares and asks it for something (counted by
 `design/readme_art/mod_web_edges.py`). The options-menu code every mod shares is left out, and so is RSQ Monsters' own
-code: its strings are the ones the other mods' code names. Network events and names read off other mods aren't
+code: its strings are the ones the other mods' code names. RSQ Controls is left out too: its strings are its How To Play
+page asking every mod for a tab. RSQ Droplets asks no service (it reads Glow In The Dark's Neon setting), so it has no string. Network events and names read off other mods aren't
 counted, so there is more talking than this. Each mod's README says what each conversation is about under Works with.*
 
 <p align="center"><img src="design/readme_art/mods/front_divider.png" alt=""></p>
