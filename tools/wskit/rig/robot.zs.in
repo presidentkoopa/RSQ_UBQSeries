@@ -163,7 +163,10 @@ class RBT_Robot : EventHandler
 		if (e.Name != "rbtp") return;
 		let p = players[consoleplayer]; let g = TheGun();
 		let w = p.ReadyWeapon;
-		Console.Printf("RBTP t%d gun %s loaded %d reserve %d chambered %d open %d", level.maptime, w ? "" .. w.GetClassName() : "none",
-			g ? g.Loaded() : -1, w && w.Ammo1 ? w.Ammo1.Amount : -1, g ? g.chambered : -1, g ? g.isOpen : -1);
+		// which model set the gun is drawn with: its sprite name, and how many layers on screen show it
+		int drawn = 0;
+		if (g) { int si = g.sprIdx; for (let q = p.psprites; q; q = q.Next) if (q.Sprite == si) drawn++; }
+		Console.Printf("RBTP t%d gun %s loaded %d reserve %d chambered %d open %d sprite %s drawn %d", level.maptime, w ? "" .. w.GetClassName() : "none",
+			g ? g.Loaded() : -1, w && w.Ammo1 ? w.Ammo1.Amount : -1, g ? g.chambered : -1, g ? g.isOpen : -1, g ? "" .. g.rSprite : "-", drawn);
 	}
 }
