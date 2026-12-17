@@ -9,7 +9,7 @@ Everything in the pk3 is a file of this folder, as it is; nothing is written to 
 import os, sys, zipfile, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))	# lab/fx_lab/experimental/fxguns: four up
 args = [a for a in sys.argv[1:] if a != '--gen']
 OUT = args[0] if args else os.path.join(REPO, 'pk3', 'RSQ_FXLab_Guns.pk3')
 TOP = ['zscript.txt', 'CVARINFO.txt', 'MAPINFO.txt', 'MENUDEF.txt', 'GLDEFS.txt', 'TEXTURES.rsqfxg', 'README.md', 'CREDITS.txt', 'MODELDEF.txt',
