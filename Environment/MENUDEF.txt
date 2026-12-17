@@ -64,7 +64,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: Every map heard and weathered: walls, doors, liquids and skies that sound right, plus rain, snow and storms.
+	// tip: Every map heard and weathered: walls, doors and liquids that sound right, and the weather of its place: Mars' dust, Phobos' meteors, Earth's storms, Hell's fire, by day and by night.
 	Submenu "RSQ Environment", "RSENV_Options"
 	RSENVResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
@@ -139,7 +139,7 @@ OptionMenu "RSENV_Test"
 	Slider "Rain Volume", "rsenv_rain_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
 	// tip: How loud the wind, the dust, Hell's roar and the whirls are.
 	Slider "Wind Volume", "rsenv_wind_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
-	// tip: How loud the thunder is.
+	// tip: How loud the thunder is, and a meteor's thud and hellfire's boom.
 	Slider "Thunder Volume", "rsenv_thunder_vol", 0.0, 1.0, 0.05, 2, "rsenv_weather"
 	// tip: The flash of lightning, a meteor's and hellfire's light.
 	Option "Lightning Flash", "rsenv_lightning", "OnOff", "rsenv_weather"

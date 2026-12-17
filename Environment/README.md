@@ -91,7 +91,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Hold Storm Level | 0 (0 to 1) | 0 follows the weather; above 0 holds the storm at that level, to see a place's peak without waiting. |
 | Rain Volume | 1 (0 to 1) | How loud the rain is. |
 | Wind Volume | 1 (0 to 1) | How loud the wind, the dust, Hell's roar and the whirls are. |
-| Thunder Volume | 1 (0 to 1) | How loud the thunder is. |
+| Thunder Volume | 1 (0 to 1) | How loud the thunder is, and a meteor's thud and hellfire's boom. |
 | Lightning Flash | On | The flash of lightning, a meteor's and hellfire's light. |
 | **Try It Now** | | |
 | Go Outside | (button) | Takes you to the middle of the map's biggest open-sky area, to see the weather at once. |

@@ -73,7 +73,7 @@ RSTIP_RSENV_Test_RainVolume_V = "1";
 RSTIP_RSENV_Test_WindVolume = "How loud the wind, the dust, Hell's roar and the whirls are.";
 RSTIP_RSENV_Test_WindVolume_D = "1.00";
 RSTIP_RSENV_Test_WindVolume_V = "1";
-RSTIP_RSENV_Test_ThunderVolume = "How loud the thunder is.";
+RSTIP_RSENV_Test_ThunderVolume = "How loud the thunder is, and a meteor's thud and hellfire's boom.";
 RSTIP_RSENV_Test_ThunderVolume_D = "1.00";
 RSTIP_RSENV_Test_ThunderVolume_V = "1";
 RSTIP_RSENV_Test_LightningFlash = "The flash of lightning, a meteor's and hellfire's light.";
@@ -94,7 +94,7 @@ RSTIP_RSENV_Test_DebugLog_D = "Off";
 RSTIP_RSENV_Test_DebugLog_V = "0";
 
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
-RSTIP_RSQ_RSOptions_RSQEnvironment = "Every map heard and weathered: walls, doors, liquids and skies that sound right, plus rain, snow and storms.";
+RSTIP_RSQ_RSOptions_RSQEnvironment = "Every map heard and weathered: walls, doors and liquids that sound right, and the weather of its place: Mars' dust, Phobos' meteors, Earth's storms, Hell's fire, by day and by night.";
 RSTIP_RSQ_RSOptions_RSQEnvironment_A = "5AB4E6";
 RSTIP_RSQ_RSOptions_RSQEnvironment_I = "graphics/rstip/RSENV_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";
