@@ -38,24 +38,26 @@ def script(guns, window=700):
             if d.get('auto'):
                 empty = '+attack; wait %d; -attack; wait 20; ' % (cap * 4 + 60)
             else:
-                empty = ''.join('+attack; wait 3; -attack; wait 25; ' for _ in range(cap + 1))
-            close = '+reload; wait 3; -reload; wait 30; ' if d['kind'] in ('break', 'cylinder') else ''
+                empty = ''.join('+attack; wait 8; -attack; wait 25; ' for _ in range(cap + 1))
+            close = '+reload; wait 10; -reload; wait 30; ' if d['kind'] in ('break', 'cylinder') else ''
             s += ('give %s; wait 8; use %s; wait 50; give ammo; echo MARK_%s_%s; %s netevent rbtp; '
-                  '+reload; wait 3; -reload; wait 20; netevent rbtp; set rbt_on 1; wait %d; set rbt_on 0; wait 5; '
+                  '+reload; wait 10; -reload; wait 20; netevent rbtp; set rbt_on 1; wait %d; set rbt_on 0; wait 5; '
                   '%s netevent rbtp; +attack; wait 20; -attack; wait 30; netevent rbtp; '
                   % (give, c, side, c, empty, window, close))
     return s + 'wait 15; echo MARK_END; quit'
 
 
-def fire_all(guns, prefix):
+def fire_all(guns, prefix, lead=True):
     """Every weapon fired for 70 tics in each look (Cube, then Original): the shot counter, ammunition and health before and after."""
-    s = 'wait 80; god; notarget; qz_rhand "0.25 1.3 -0.3 30 0 0"; qz_lhand "-0.45 0.9 0.0 30 0 0"; wait 20; '
+    # god and notarget are toggles: the reload part of the same launch has set them already (lead=False)
+    s = ('wait 80; god; notarget; ' if lead else '') + 'set vr_control_scheme 0; qz_rhand "0.25 1.3 -0.3 30 0 0"; qz_lhand "-0.45 0.9 0.0 30 0 0"; wait 20; '
     for d in guns:
         c = d['cls']; give = d.get('parent') or c
         s += 'give %s; wait 8; use %s; wait 50; give ammo; ' % (give, c)
         for look in (1, 0):
-            s += ('set %s_look %d; wait 10; echo MARK_FIRE_%d_%s; netevent rbtp; +attack; wait 70; -attack; wait 40; netevent rbtp; '
-                  % (prefix.lower(), look, look, c))
+            # loaded first: the Reload button's whole reload (VR Reloading off) fills a break gun or a magazine gun for the test
+            s += ('set %s_look %d; wait 10; set rsr_reload 0; give ammo; +reload; wait 10; -reload; wait 60; echo MARK_FIRE_%d_%s; netevent rbtp; '
+                  '+attack; wait 70; -attack; wait 40; netevent rbtp; set rsr_reload 1; ' % (prefix.lower(), look, look, c))
     return s + 'wait 15; echo MARK_END; quit'
 
 
@@ -78,6 +80,7 @@ def fire_summary(log):
 def summary(log):
     side, gun, rows, cur = None, None, [], None
     for ln in open(log, errors='replace'):
+        if ln.startswith('MARK_FIRE') or ln.startswith('MARK_END'): cur = None; continue
         m = re.match(r'MARK_(RIGHT|LEFT)_(\S+)', ln)
         if m:
             side, gun = m.groups()
@@ -127,7 +130,7 @@ if __name__ == '__main__':
     import rig
     s = script(guns, window) if guns else 'wait 15; echo MARK_END; quit'
     if every:
-        s = s[:-len('wait 15; echo MARK_END; quit')] + fire_all(guns_of(lib, only, True), prefix)
+        s = s[:-len('wait 15; echo MARK_END; quit')] + fire_all(guns_of(lib, only, True), prefix, lead=not guns)
     tics = s.count('wait') and sum(int(x) for x in re.findall(r'wait (\d+)', s))
     rig.run(name, pk3s + [robot], s, int(tics / 35 * 3) + 120)
     log = os.path.join(os.environ.get('WS_RUNS', '.'), name + '.log')
