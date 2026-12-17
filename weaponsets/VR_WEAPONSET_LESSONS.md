@@ -3,6 +3,17 @@
 Read this before starting or changing any VR weapon set (BD22 VR Reloaded, WoS Reloaded, GNRC Reloaded, Brutal Wolf VR).
 Every item here cost hours once. Don't pay for it twice.
 
+## 0. The owner's charter for every set (2026-12-17)
+
+- **Parent-true where it counts:** every gun fires its parent mod's own sounds and does its parent's own damage.
+- **Everything else is ours, for VR:** invent secondary fires where a gun has none, and change how a gun works or
+  feels whenever it plays better in VR (alt fire, charge, every hand mechanic we can think of).
+- **Order:** the weapon sets first: high-detail cube guns in the hand (Gun Look, Cube by default), low-poly pickups, alt
+  and secondary fire, all VR weapon mechanics. Then cube hands for the cube guns (RS Avatar's `VOXEL_HANDS.md`),
+  QuestZDoom only.
+- **Real-world guns** use real references (our own models) in the parent's art style; a parent's own guns keep their own
+  art (its sprites or voxels). Maximum detail; no face budget.
+
 ## 1. Rules that stop the owner getting burned
 
 - **True Bullets: the actor version is the only version.** Every dot, puff and spark is an ordinary actor. 2.0.6d's
