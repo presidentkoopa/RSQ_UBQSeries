@@ -29,4 +29,9 @@ Golden Souls Revolver 6, Over and Under 2, AK47 30, Auto Shotgun 8; Blood Sawed 
 Sawed Off 2, Tommy Gun 50, Colt 7; Bloom (Marine) Pistol 15, Super Shotgun 2, Chaingun 100, Plasma Rifle 50.
 Logs: robot_gs, robot_bl, robot_bm_caleb, robot_bm_marine.
 
+A magazine gun seated on an empty chamber (Auto Slide Release off, the series standard) is then racked: the hand goes to the
+charging handle, slide or bolt (rBoltGrab), takes it, pulls it back its full travel and lets go; the gun must chamber.
+2026-12-17: Golden Souls AK47 and Auto Shotgun, Blood and Bloom Tommy Guns, Bloom Colt, Pistol, Chaingun and Plasma Rifle:
+all rack, chamber and fire, both hands (robot_gs_rack, robot_bl_rack, robot_bm_rack, robot_bm_rack_c).
+
 `netevent rbto` prints both hands' guns (loaded, mag, chambered) for dual-wield checks.

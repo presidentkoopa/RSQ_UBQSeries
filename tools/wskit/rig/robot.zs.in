@@ -11,10 +11,13 @@
 // Start it with "set rbt_on 1" after the reload button has dropped the magazine or opened the action.
 class RBT_Robot : EventHandler
 {
-	enum EPhase { P_IDLE, P_START, P_GRAB, P_TURN, P_LEARN, P_STEER, P_DONE };
+	enum EPhase { P_IDLE, P_START, P_GRAB, P_TURN, P_LEARN, P_STEER, P_RACKTO, P_PULL, P_DONE };
+	// the middle of the closed off hand, seen from the gun: what reaches for bolts, handles and slides (gun.zs offG)
+	const OFFG_X = -0.015; const OFFG_Y = 0.02; const OFFG_Z = -0.045;
 	int phase, t, gi, wp, tries;
 	Vector3 pos, hp0;
 	Vector3 J0, J1, J2;
+	Vector3 grabAt;		// where the hand took the handle
 	double pit, yaw, bestS;
 	int bestP, bestY;
 	// a new pose waits until the gun sees the hand there: the controller pose lands once a drawn frame, and a slow
@@ -59,8 +62,8 @@ class RBT_Robot : EventHandler
 	}
 	void Say(String s, __P__Gun g)
 	{
-		Console.Printf("RBT t%d %s held %d magIn %d rounds %d/%d reserve %d", level.maptime, s, g.held, g.magIn, g.magRounds, g.rMagCap,
-			g.Ammo1 ? g.Ammo1.Amount : -1);
+		Console.Printf("RBT t%d %s held %d magIn %d rounds %d/%d reserve %d chambered %d bolt %.3f", level.maptime, s, g.held, g.magIn, g.magRounds, g.rMagCap,
+			g.Ammo1 ? g.Ammo1.Amount : -1, g.chambered, g.bolt);
 	}
 	Vector3 Target(__P__Gun g)
 	{
@@ -142,7 +145,10 @@ class RBT_Robot : EventHandler
 			{
 				// the gun took it
 				if (g.rFeed == 1 && g.magRounds < g.rMagCap && tries < 12) { Say("loaded", g); tries++; phase = P_START; t = 0; break; }
-				Say("seated", g); Trig(g, 0); Rest(g); Pose(g); phase = P_DONE; break;
+				Say("seated", g); Trig(g, 0);
+				// a gun that ran dry wants its charging handle, slide or bolt pulled (Auto Slide Release off)
+				if (g.rFeed == 0 && !g.chambered && g.magRounds > 0 && (g.rAction == 1 || g.rAction == 2)) { phase = P_RACKTO; t = 0; break; }
+				Rest(g); Pose(g); phase = P_DONE; break;
 			}
 			if (g.rFeed == 1 && g.magRounds >= g.rMagCap) { Say("full", g); Trig(g, 0); Rest(g); Pose(g); phase = P_DONE; break; }
 			Vector3 e = Target(g) - g.HandPt(g.rHeldTop);
@@ -158,8 +164,43 @@ class RBT_Robot : EventHandler
 			if (t > 400) { Say("FAIL did not seat", g); phase = P_DONE; }
 			break;
 		}
+		case P_RACKTO:
+		case P_PULL:
+		{
+			// the hand's translation moves every point of it alike: the magazine's Jacobian steers the hand too
+			Vector3 hand = g.HandPt((OFFG_X, OFFG_Y, OFFG_Z));
+			Vector3 goal = phase == P_RACKTO ? g.rBoltGrab + g.rBoltAxis * g.bolt : grabAt + g.rBoltAxis * (g.rBoltTravel * 1.3);
+			Vector3 e = goal - hand;
+			if (phase == P_RACKTO)
+			{
+				if (t == 1) Trig(g, 0);
+				if (e.Length() < 0.01 && t > 4)
+				{
+					Trig(g, 1);
+					if (g.held == 3) { grabAt = hand; Say("on the handle", g); phase = P_PULL; t = 0; break; }
+				}
+				if (t > 400) { Say("FAIL could not take the handle", g); Trig(g, 0); phase = P_DONE; break; }
+			}
+			else
+			{
+				if (g.bolt >= g.rBoltTravel * 0.95 || t > 300)
+				{
+					Trig(g, 0); Say(g.bolt >= g.rBoltTravel * 0.95 ? "pulled back" : "FAIL the handle did not come back", g);
+					Rest(g); Pose(g); phase = P_DONE; t = 0; break;
+				}
+			}
+			double det = J0 dot (J1 cross J2);
+			if (abs(det) < 1e-12) { Say("FAIL the hand does not move", g); phase = P_DONE; break; }
+			Vector3 d = ((e dot (J1 cross J2)) / det, (J0 dot (e cross J2)) / det, (J0 dot (J1 cross e)) / det);
+			d *= 0.6;
+			double n = d.Length(); if (n > 3) d *= 3 / n;
+			pos += d * 0.01;
+			Pose(g);
+			break;
+		}
 		case P_DONE:
 			if (t % 35 == 1) Trig(g, 0);
+			if (t == 20 && g.rFeed == 0 && g.magIn && g.rAction != 0) Say(g.chambered ? "ready: chambered" : "not chambered", g);
 			break;
 		}
 	}
