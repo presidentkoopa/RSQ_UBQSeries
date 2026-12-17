@@ -95,6 +95,9 @@ class RBT_Robot : EventHandler
 			// fall through
 		case P_START:
 			Rest(g); Pose(g); Trig(g, 0);
+			// a break action (barrels, cylinder) is opened with the gun's own toggle, the call its Reload button makes: the
+			// rig's slow software GL can lose a button press, and a lost press is not what this test is about
+			if (t == 1 && g.rAction == 4 && !g.isOpen && g.magRounds < g.rMagCap) { g.ToggleBreak(); Say("opened", g); }
 			if (t >= 6 && g.rFeed == 1 && g.rAction == 3 && !g.PortOpen() && rackMode == 0)
 			{
 				// a pump gun loads through its side port only with the pump back: learn the hand, then open it
@@ -154,6 +157,7 @@ class RBT_Robot : EventHandler
 				// the gun took it
 				if (g.rFeed == 1 && g.magRounds < g.rMagCap && tries < 12) { Say("loaded", g); tries++; phase = P_START; t = 0; break; }
 				if (g.rFeed == 1 && g.rAction == 3 && g.isOpen) { Say("full", g); Trig(g, 0); rackMode = 2; phase = P_RACKTO; t = 0; break; }
+				if (g.rFeed == 1 && g.rAction == 4 && g.isOpen) { Say("full", g); g.ToggleBreak(); Say("closed", g); Trig(g, 0); Rest(g); Pose(g); phase = P_DONE; break; }
 				Say("seated", g); Trig(g, 0);
 				// a gun that ran dry wants its charging handle, slide or bolt pulled (Auto Slide Release off)
 				// (an open bolt is ready when it is cocked, a closed one when a round is chambered)
@@ -164,6 +168,7 @@ class RBT_Robot : EventHandler
 			{
 				Say("full", g); Trig(g, 0);
 				if (g.rAction == 3 && g.isOpen) { rackMode = 2; phase = P_RACKTO; t = 0; break; }
+				if (g.rAction == 4 && g.isOpen) { g.ToggleBreak(); Say("closed", g); }
 				Rest(g); Pose(g); phase = P_DONE; break;
 			}
 			Vector3 e = Target(g) - g.HandPt(g.rHeldTop);
@@ -230,6 +235,13 @@ class RBT_Robot : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (e.Name == "rbtq")
+		{
+			// the gun's whole reload (what the Reload button does with VR Reloading off), for tests that are about firing
+			let p = players[consoleplayer]; let g = __P__Gun(p.ReadyWeapon);
+			if (g && p.mo) g.QuickReload(PlayerPawn(p.mo));
+			return;
+		}
 		if (e.Name == "rbto")
 		{
 			// both hands' guns: what each has loaded and in the reserve

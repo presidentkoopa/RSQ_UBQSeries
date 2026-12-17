@@ -39,11 +39,13 @@ def script(guns, window=700):
                 empty = '+attack; wait %d; -attack; wait 20; ' % (cap * 4 + 60)
             else:
                 empty = ''.join('+attack; wait 8; -attack; wait 25; ' for _ in range(cap + 1))
-            close = '+reload; wait 10; -reload; wait 30; ' if d['kind'] in ('break', 'cylinder') else ''
+            # break actions: the robot opens and shuts them itself (the gun's own toggle), so no Reload press either way
+            brk = d['kind'] in ('break', 'cylinder')
+            close = ''
             s += ('give %s; wait 8; use %s; wait 50; give ammo; echo MARK_%s_%s; %s netevent rbtp; '
-                  '+reload; wait 10; -reload; wait 20; netevent rbtp; set rbt_on 1; wait %d; set rbt_on 0; wait 5; '
+                  '%snetevent rbtp; set rbt_on 1; wait %d; set rbt_on 0; wait 5; '
                   '%s netevent rbtp; +attack; wait 20; -attack; wait 30; netevent rbtp; '
-                  % (give, c, side, c, empty, window, close))
+                  % (give, c, side, c, empty, '' if brk else '+reload; wait 10; -reload; wait 20; ', window, close))
     return s + 'wait 15; echo MARK_END; quit'
 
 
@@ -56,8 +58,8 @@ def fire_all(guns, prefix, lead=True):
         s += 'give %s; wait 8; use %s; wait 50; give ammo; ' % (give, c)
         for look in (1, 0):
             # loaded first: the Reload button's whole reload (VR Reloading off) fills a break gun or a magazine gun for the test
-            s += ('set %s_look %d; wait 10; set rsr_reload 0; give ammo; +reload; wait 10; -reload; wait 60; echo MARK_FIRE_%d_%s; netevent rbtp; '
-                  '+attack; wait 70; -attack; wait 40; netevent rbtp; set rsr_reload 1; ' % (prefix.lower(), look, look, c))
+            s += ('set %s_look %d; wait 10; give ammo; wait 5; netevent rbtq; wait 40; echo MARK_FIRE_%d_%s; netevent rbtp; '
+                  '+attack; wait 70; -attack; wait 40; netevent rbtp; ' % (prefix.lower(), look, look, c))
     return s + 'wait 15; echo MARK_END; quit'
 
 
