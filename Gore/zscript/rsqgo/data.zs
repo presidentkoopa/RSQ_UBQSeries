@@ -140,18 +140,53 @@ class RSQGO_Data play
 	// ---- BD class name -> card (the takeover map, one read per spawn)
 	Map<Name, int> byName;
 
+	// ANOTHER PARENT: BRUTAL WOLFENSTEIN II (owner 2026-12-17; tools/gen_parent_bw.py, tools/parent_skip.py). It reuses Brutal
+	// Doom 22's class names with older recipes, so it has its own phase 1 set (cards_bw.zs: RSQGO_W_<class>), appended
+	// after RSQ FX's cards. Its frame and child numbers are its own (from 0), so they are moved by the set's first texture
+	// and card while it is built. While it is loaded, Card() takes a name from its set first, leaves the names parents.zs
+	// lists to it, and falls back to Brutal Doom's set (the classes that are the same in both).
+	bool parentBW;
+	int bwC0;                   // its first card (its classes carry RSQGO_Card.Set 1: emit.zs RunActor adds this)
+	Map<Name, int> byNameBW;
+	Map<Name, int> bwSkip;
+	private int texBase, cardBase;
+
+	// The card that takes over this class, or -1: none, or it is the loaded parent's own.
+	int Card(Name n)
+	{
+		int c;
+		bool has;
+		if (parentBW)
+		{
+			[c, has] = byNameBW.CheckValue(n);
+			if (has) return c;
+			if (bwSkip.CheckKey(n)) return -1;
+		}
+		[c, has] = byName.CheckValue(n);
+		return has ? c : -1;
+	}
+
 	void Build()
 	{
 		BuildTex();
 		BuildCards();
 		fxC0 = cName.Size();
 		BuildFx();              // RSQ FX (fx_cards.zs): its cards come after RSQ Gore's own
+		bwC0 = cName.Size();
+		texBase = tTex.Size(); cardBase = bwC0;
+		BuildTexBW();           // Brutal Wolfenstein II's own set (cards_bw.zs), numbered from 0 and moved here
+		BuildCardsBW();
+		texBase = 0; cardBase = 0;
+		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
+		parentBW = mark != null;
+		if (parentBW) for (int i = 0; i < RSQGO_Parents.BW_SKIP.Size(); i++) bwSkip.Insert(RSQGO_Parents.BW_SKIP[i], 1);
 		for (int c = 0; c < cName.Size(); c++)
 		{
-			String cn = "RSQGO_K_" .. cName[c];
+			String cn = (c >= bwC0 ? "RSQGO_W_" : "RSQGO_K_") .. cName[c];
 			Class<Actor> cl = cn;
 			cCls.Push(cl);
-			if (cl) byName.Insert(cName[c], c);
+			if (cl && c >= bwC0) byNameBW.Insert(cName[c], c);
+			else if (cl) byName.Insert(cName[c], c);
 		}
 		for (int k = 0; k < kCls.Size(); k++)
 		{
@@ -298,6 +333,7 @@ class RSQGO_Data play
 	// a keyframe of the track written last
 	private void AddKf(int tic, int tex, double sx, double sy, double a, bool isBright)
 	{
+		if (tex >= 0) tex += texBase;
 		fTic.Push(tic); fTex.Push(tex); fSX.Push(sx); fSY.Push(sy); fA.Push(a); fBright.Push(isBright);
 		vKfN[vW.Size() - 1]++;
 	}
@@ -307,6 +343,7 @@ class RSQGO_Data play
 		double r10, double r11, double r12, double r13)
 	{
 		int c = cName.Size() - 1;
+		if (card >= 0) card += cardBase;
 		kPath.Push(path); kTic.Push(tic); kSidx.Push(sidx); kCard.Push(card); kCls.Push(cls); kMode.Push(mode);
 		kCount.Push(max(1, count)); kInterval.Push(interval); kFlags.Push(flags); kAnimuSkip.Push(animuskip);
 		kPRad.Push(cRadius[c]);

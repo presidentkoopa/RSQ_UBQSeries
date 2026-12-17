@@ -780,7 +780,8 @@ class RSQGO_Gibs play
 		if (!m || !m.IsOn() || !m.Ready()) return -1;
 		int c;
 		bool has;
-		[c, has] = m.data.byName.CheckValue(cls);
+		c = m.data.Card(cls);         // the loaded parent's own set first (data.zs Card)
+		has = c >= 0;
 		if (!has || m.data.cKind[c] != RSQGO_Data.K_DROP) return -1;
 		return c;
 	}

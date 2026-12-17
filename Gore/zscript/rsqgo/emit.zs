@@ -42,6 +42,7 @@ extend class RSQGO_Manager
 	{
 		if (!Ready()) return;
 		int c = a.cardNo;
+		if (a.cardSet == 1) c += data.bwC0;      // Brutal Wolfenstein II's set (cards_bw.zs) follows Brutal Doom's
 		if (c < 0 || c >= data.cName.Size()) return;
 		if (data.cKind[c] == RSQGO_Data.K_HIT)
 		{

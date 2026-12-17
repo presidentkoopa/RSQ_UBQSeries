@@ -40,6 +40,19 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   eroding instead of fading; the meteor set is kitbashed from the owner's RPG Maker VX Ace and PMD rips. Weather Size
   slider (Test and Debug) for tuning in the headset.
 - Built for PCVR (owner: "fuck quest"). `Environment/zscript/rsenv/weather.zs`, `day.zs`.
+## 2026-12-17: RSQ Optimization works on Brutal Wolfenstein II (owner 01:15, 01:33)
+
+- **Brutal Wolfenstein II v0.2** (ZioMcCall) reuses Brutal Doom 22's class names, many with older recipes, and our
+  takeover goes by name: until now its blood was replayed as Brutal Doom 22's. Its pk3 is only read, never edited.
+- **Its own phase 1 set:** `tools/gen_parent_bw.py` runs gen_gore's categoriser and cards.py on its DECORATE: 138
+  cards, 342 tracks, `zscript/rsqgo/cards_bw.zs` (RSQGO_W_<class>), 32 frames of its own in `graphics/rsqgw` (54
+  shared with Brutal Doom's set). Appended after RSQ FX's cards (data.zs Build moves its frame and child numbers).
+- **What it keeps:** `tools/parent_skip.py` compares every name we take over: 639 are the same in both and stay on
+  Brutal Doom's cards; 210 (its limbs, death groups, smoke, decorations, lost-soul trail) are left to it
+  (`zscript/rsqgo/parents.zs`). Known by BW3DDoomImp, a class only it defines; without it nothing changes.
+- Rig, scripted fight on rig01: Brutal Wolfenstein alone 388 actors at peak, 0.45 ms of thinkers mid fight; with
+  RSQ Optimization 114 and 0.14 ms. Brutal Doom 22 with the new build: the same as before (peak 43-46).
+
 ## 2026-12-17: RSQ FX Lab: Guns: Low Ammo starts at two thirds (owner 01:05)
 
 - The low-ammo glitch on the gun and its small card starts at two thirds of the magazine (was a quarter), still five

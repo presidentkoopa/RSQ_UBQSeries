@@ -418,7 +418,8 @@ class RSQGO_Deaths play
 			{
 				int c;
 				bool has;
-				[c, has] = m.data.byName.CheckValue(eRouted[i]);
+				c = m.data.Card(eRouted[i]);      // the loaded parent's own set first (data.zs Card)
+				has = c >= 0;
 				if (has && m.data.cKind[c] != RSQGO_Data.K_HIT) eCard[i] = c;
 			}
 		}

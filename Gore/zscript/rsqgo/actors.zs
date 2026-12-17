@@ -16,6 +16,8 @@ class RSQGO_Card : Actor
 {
 	int cardNo;                 // index into RSQGO_Data (set by each generated class)
 	property CardNo: cardNo;
+	int cardSet;                // 1: a Brutal Wolfenstein II card (cards_bw.zs), numbered within its own set
+	property Set: cardSet;
 
 	Default
 	{

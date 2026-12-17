@@ -10,6 +10,8 @@ version "4.12"
 #include "zscript/rsqgo/data.zs"
 #include "zscript/rsqgo/actors.zs"
 #include "zscript/rsqgo/cards.zs"
+#include "zscript/rsqgo/cards_bw.zs"   // generated: Brutal Wolfenstein II's own phase 1 set (tools/gen_parent_bw.py)
+#include "zscript/rsqgo/parents.zs"   // generated: what another parent mod keeps for itself (tools/parent_skip.py)
 #include "zscript/rsqgo/manager.zs"
 #include "zscript/rsqgo/emit.zs"
 #include "zscript/rsqgo/rsmenu.zs"
