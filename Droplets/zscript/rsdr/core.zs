@@ -419,7 +419,9 @@ class RSDR_Handler : EventHandler
 	// at 0.8): the stamp follows the frame. A spot on a slope, a 3D floor or a liquid stays Babel's.
 	override void WorldThingSpawned(WorldEvent e)
 	{
-		if (!e.thing || !rsdr_on || rsdr_others <= 0 || !rsdr_babel) return;
+		if (!e.thing || !rsdr_on) return;
+		NoDecals(e.thing);
+		if (rsdr_others <= 0 || !rsdr_babel) return;
 		if (!babAsked)
 		{
 			babAsked = true;
@@ -433,6 +435,37 @@ class RSDR_Handler : EventHandler
 			if (c == babCls) { bab.Push(e.thing); cBabSeen++; return; }
 			if (c == 'Actor') return;
 		}
+	}
+
+	// ONE WALL BLOOD (owner 2026-12-17 02:17, close the gaps). Droplets paints the walls for every blood it handles
+	// (all of it; other mods' blood too with With Other Blood on), so the engine's blood decals would be a second, flat
+	// wall blood beside its marks, untouched by its look. Two routes make them (QZD 17.3 engine survey,
+	// 17_PARTICLES_FX section 2 and 13_ACTORS): the bleed traces behind a hit victim (p_map.cpp TraceBleed, decal
+	// BloodSplat), stopped by the victim's NOBLOODDECALS; and a blood actor's own Decal stamped where it hits a wall
+	// (Babel's FlyingBlood "bloodsplat", Brutal Doom's), stopped by an empty DecalGenerator (script cannot make one,
+	// only copy one: RSDR_NoDecal has none). Bullet holes and scorch marks are not blood and keep theirs.
+	transient Map<Name, int> decalKind;     // class -> 1 its decal is blood, 0 not
+
+	void NoDecals(Actor a)
+	{
+		if (a.bIsMonster)
+		{
+			if (rsdr_others > 0 || OurBlood(a)) a.bNoBloodDecals = true;
+			return;
+		}
+		if (rsdr_others <= 0 || a.player) return;
+		Name n = a.GetClassName();
+		int k;
+		bool has;
+		[k, has] = decalKind.CheckValue(n);
+		if (!has)
+		{
+			String d = a.GetDecalName();
+			d = d.MakeLower();
+			k = d.IndexOf("blood") >= 0 ? 1 : 0;
+			decalKind.Insert(n, k);
+		}
+		if (k) a.DecalGenerator = GetDefaultByType('RSDR_NoDecal').DecalGenerator;
 	}
 
 	void BabelSpots()
@@ -551,4 +584,10 @@ class RSDR_Handler : EventHandler
 		if (max(r, max(g, b)) < 40) { r = max(r, 40); g = max(g, 34); b = max(b, 30); }
 		return 0xFF000000 | (r << 16) | (g << 8) | b;
 	}
+}
+
+// No decal: the empty DecalGenerator that RSDR_Handler.NoDecals copies onto a blood actor (script cannot make one).
+class RSDR_NoDecal : Actor
+{
+	Default { +NOINTERACTION; +NOBLOCKMAP; }
 }

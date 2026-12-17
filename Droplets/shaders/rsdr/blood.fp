@@ -2,6 +2,12 @@
 // copies it there): change it here, then run that.
 // The canvas holds blood colours on black; black is no blood.
 //
+// THE SKIN VERSION (RSDR_SKIN defined; owner 2026-12-17 02:17, close the gaps). The same look on blood that is still a
+// sprite or a model: Brutal Doom's spot, pool and footprint skins (models/bloodspot, RSQ Optimization) and Babel's floor
+// spot sprites (BLD1, RSQ Droplets), so blood looks the same while it lands and where it cannot be painted (slopes, 3D
+// floors, ceilings). It reads the sprite's or skin's own texture (tex, already translated to the blood's colour), its
+// alpha is the mask and the height, and it never dries (only a canvas keeps a mark's age).
+//
 // WET BLOOD AND NEON BLOOD (owner 2026-12-16 18:21, "agreed, engage"). Both work on the pixels that already show blood,
 // from the tile's own canvas; nothing is painted for them and no actor is added.
 //   Wet Blood: the canvas is read as a height (blood or not), its slope from four neighbouring texels. The slope darkens
@@ -19,6 +25,12 @@
 // Floats are written with a dot everywhere: Quest compiles this as GLSL ES 3.10. This file defines no light hook and
 // never spells its name (the engine searches the text for it; see RSQ GITD Neon's shaders).
 
+#ifdef RSDR_SKIN
+#define RSDR_TEX tex
+#else
+#define RSDR_TEX bloodtex
+#endif
+
 float RSDR_Max(vec3 c)
 {
 	return max(c.r, max(c.g, c.b));
@@ -27,7 +39,11 @@ float RSDR_Max(vec3 c)
 // blood's height: 0 bare, 1 blood (a soft step over the darkest rims)
 float RSDR_H(vec2 uv)
 {
-	return smoothstep(0.03, 0.30, RSDR_Max(texture(bloodtex, uv).rgb));
+#ifdef RSDR_SKIN
+	return smoothstep(0.1, 0.9, texture(RSDR_TEX, uv).a);
+#else
+	return smoothstep(0.03, 0.30, RSDR_Max(texture(RSDR_TEX, uv).rgb));
+#endif
 }
 
 void SetupMaterial(inout Material material)
@@ -39,13 +55,21 @@ void SetupMaterial(inout Material material)
 	vec2 dux = dFdx(uv);
 	vec2 duy = dFdy(uv);
 
-	vec4 c = texture(bloodtex, uv);
+#ifdef RSDR_SKIN
+	vec4 c = getTexel(uv);
+	float m = RSDR_Max(c.rgb);
+	material.Base = c;
+	if (c.a <= 0.01) return;
+	float fresh = 1.0;
+#else
+	vec4 c = texture(RSDR_TEX, uv);
 	float m = RSDR_Max(c.rgb);
 	material.Base = vec4(c.rgb, m > 0.03 ? 1.0 : 0.0);
 	if (m <= 0.03) return;
 	// 1 fresh, 0 dried (smooth across a filtered edge)
 	float fresh = smoothstep(0.6, 0.95, c.a);
 	material.Base.rgb = mix(c.rgb * vec3(0.5, 0.42, 0.4), c.rgb, fresh);
+#endif
 
 	vec4 fl = texture(rsdrflags, vec2(0.5, 0.5));
 	bool wet = fl.r > 0.5;
@@ -54,7 +78,7 @@ void SetupMaterial(inout Material material)
 	if (!wet && !neon) return;
 
 	// the slope: 1.5 texels each way, so a rim is about three texels thick
-	vec2 ts = 1.5 / vec2(textureSize(bloodtex, 0));
+	vec2 ts = 1.5 / vec2(textureSize(RSDR_TEX, 0));
 	float hl = RSDR_H(uv - vec2(ts.x, 0.0));
 	float hr = RSDR_H(uv + vec2(ts.x, 0.0));
 	float hd = RSDR_H(uv - vec2(0.0, ts.y));
@@ -79,7 +103,7 @@ void SetupMaterial(inout Material material)
 		// Living Pools: only on a floor (the eye-facing normal points up; y is up) and only deep in a pool
 		if (ripple && fresh > 0.0 && N.y > 0.7)
 		{
-			vec2 tw = 6.0 / vec2(textureSize(bloodtex, 0));
+			vec2 tw = 6.0 / vec2(textureSize(RSDR_TEX, 0));
 			float deep = min(min(RSDR_H(uv - vec2(tw.x, 0.0)), RSDR_H(uv + vec2(tw.x, 0.0))),
 			                 min(RSDR_H(uv - vec2(0.0, tw.y)), RSDR_H(uv + vec2(0.0, tw.y))));
 			deep = smoothstep(0.5, 1.0, deep) * (1.0 - edge) * fresh;

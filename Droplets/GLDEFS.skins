@@ -1,0 +1,9 @@
+// RSQ Droplets -- ONE BLOOD LOOK on Project Babel's floor spots (owner 2026-12-17 02:17, close the gaps).
+// Babel's spot sprites (BLD1, frames A to D; green and blue are the same sprites translated) are drawn with the blood
+// shader's skin version (shaders/rsdr/skin.fp), so a spot that cannot be painted (a slope, a 3D floor) looks like the
+// painted blood around it. Without Babel there are no such sprites and these lines find nothing.
+
+HardwareShader sprite BLD1A0 { Shader "shaders/rsdr/skin.fp" Texture "rsdrflags" "RSDRFLG" }
+HardwareShader sprite BLD1B0 { Shader "shaders/rsdr/skin.fp" Texture "rsdrflags" "RSDRFLG" }
+HardwareShader sprite BLD1C0 { Shader "shaders/rsdr/skin.fp" Texture "rsdrflags" "RSDRFLG" }
+HardwareShader sprite BLD1D0 { Shader "shaders/rsdr/skin.fp" Texture "rsdrflags" "RSDRFLG" }

@@ -22,6 +22,8 @@ Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT).
 | Hurt a monster badly | It leaves a trail as it moves | Blood Trails: On (default) |
 | Load Brutal Doom, or a monster pack with its own blood | Its blood stays its own (its sprays, floor spots, pools, footprints, ceiling spots and drips; RSQ Optimization runs Brutal Doom's cheaply). RSQ Droplets adds what it lacks: blood that stays on the walls behind and around the victim, runs down them, trails from badly hurt monsters, and the swing spray | With Other Blood: Walls and Trails (default) |
 | Play with Project Babel's monsters (RSQ Babel Tiers) | Babel's floor blood lands as its own sprite, then is painted into the floor where it lies with RSQ Droplets' look (wet, neon, ripple, drying), and the sprite goes. RSQ Optimization does the same for Brutal Doom's floor blood, so all floor blood looks alike | Paint Babel's Blood: On (default) |
+| Shoot a monster next to a wall | Droplets paints the wall blood; the engine's flat blood decals are switched off for that monster (and for other mods' blood with With Other Blood on), so there is one wall blood with one look | Droplets: On |
+| Blood that is still a sprite (Babel's spots on a slope or a 3D floor, or with Paint Babel's Blood off) | It wears the same wet, neon and ripple look as painted blood (it never dries: only painted blood keeps its age) | Wet Blood, Neon Blood |
 | Set With Other Blood to Stand Aside | RSQ Droplets leaves another mod's blood alone entirely | With Other Blood: Stand Aside |
 
 ## Keys
