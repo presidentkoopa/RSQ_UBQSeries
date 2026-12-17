@@ -24,10 +24,25 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+OptionValue "RSTL_Looks"
+{
+	0, "Standard"
+	1, "Arcade"
+	2, "Neon"
+	3, "Blackout"
+	4, "Daylight"
+	5, "My Look"
+}
+
 OptionMenu "RSTL_Options"
 {
 	Class "RSTL_TipMenu"
 	Title "RSQ TEXTURE LIGHTS"
+	// tip: Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom.
+	RSTLLook "Look", "RSTL_Looks"
+	// tip: Saves the current look as My Look. Pick My Look above to get it back.
+	RSTLLookSave "Save My Look"
+	StaticText " "
 	// tip: Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all.
 	Option "Texture Lights", "rstl_on", "OnOff"
 	// tip: Lamps light the floor under and in front of them, and walls and pillars shadow it. It needs no dynamic lights.
@@ -36,7 +51,7 @@ OptionMenu "RSTL_Options"
 	Option "Light On Walls", "rstl_glow", "OnOff", "rstl_on"
 	// tip: Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on.
 	Option "Dynamic Lights", "rstl_lights", "OnOff", "rstl_on"
-	// tip: With RSQ Environment's weather: daylight spills in at every window and doorway to the open sky, and the sun lands on the floor inside in the window's shape. (Experimental)
+	// tip: Experimental. With RSQ Environment's weather, daylight spills in at every window and doorway to the open sky, and the sun lands on the floor in the window's shape.
 	Option "Light Through Windows", "rstl_windows", "OnOff", "rstl_on"
 	// tip: A shot on a lamp puts it out for the rest of the map.
 	Option "Shoot Out Lamps", "rstl_shoot", "OnOff", "rstl_on"
@@ -61,9 +76,9 @@ OptionMenu "RSTL_Test"
 	Slider "Paint Speed", "rstl_fills", 40, 1000, 20, 0, "rstl_on"
 	// tip: The most dynamic lights at once, given to the lamps nearest you.
 	Slider "Dynamic Lights At Once", "rstl_lightcount", 0, 64, 1, 0, "rstl_on"
-	// tip: How bright the sky's light through windows is: the spill and the sun's patches. (Experimental)
+	// tip: Experimental. How bright the sky's light through windows is, the spill and the sun's patches.
 	Slider "Window Brightness", "rstl_winbright", 0.25, 2.0, 0.05, 2, "rstl_windows"
-	// tip: Takes you inside the next big window or doorway to the open sky, looking out, to see its light on the floor. (Experimental)
+	// tip: Experimental. Takes you inside the next big window or doorway to the open sky, looking out, to see its light on the floor.
 	Command "Go to a Window", "netevent RSTLGoWindow"
 	StaticText " "
 	// tip: Prints how many lamps the map has and how long finding them took, then what is shown every 10 seconds.

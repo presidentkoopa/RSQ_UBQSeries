@@ -75,6 +75,7 @@ class RSQGD_Handler : EventHandler
 	bool ready;
 	double mapCx, mapCy;
 	int lastRollTic;
+	int dawnSeen;     // Each Dawn: the time of day at the last check (0 dawn or not known yet)
 	int randomizeAt;    // Randomize Current Look: the tic its new settings are read (a cvar set here lands a tic later)
 	int shuffleAt;      // Shuffle Profile Now: the tic the new profile is read and re-rolled (GD8)
 	int deathsSeen;
@@ -282,6 +283,7 @@ class RSQGD_Handler : EventHandler
 		seed = ChooseSeed(ses);
 		deathsSeen = ses ? ses.deaths : 0;
 		lastRollTic = 0;
+		dawnSeen = 0;
 		live = true;
 		VarietyMapStart();
 		CacheSettings();
@@ -311,7 +313,7 @@ class RSQGD_Handler : EventHandler
 	{
 		int mode = I("rsqgd_reroll", 1);
 		if (mode == 0) return I("rsqgd_seed", 1337);
-		bool roll = mode == 1 || !ses || ses.seed == 0 || (mode == 2 && ses.deaths != ses.deathsAtRoll);
+		bool roll = mode == 1 || mode == 5 || !ses || ses.seed == 0 || (mode == 2 && ses.deaths != ses.deathsAtRoll);
 		if (roll && ses) { ses.seed = random[RSQGDSeed](1, 0x7FFFFFF); ses.deathsAtRoll = ses.deaths; }
 		return ses ? ses.seed : random[RSQGDSeed](1, 0x7FFFFFF);
 	}
@@ -873,6 +875,15 @@ class RSQGD_Handler : EventHandler
 		if (Animating() || waveOn) BuildNear();
 		int mins = I("rsqgd_reroll_min", 5);
 		if (I("rsqgd_reroll", 1) == 4 && mins > 0 && Level.maptime - lastRollTic >= mins * 60 * 35) Reroll();
+		// 5 Each Dawn (owner 2026-12-17 02:16, the Arcade Look): new colors each map and each time RSQ Environment's day
+		// turns to dawn ("day.time" 0). Without Environment, or with the map's own time, it is Every Map.
+		if (I("rsqgd_reroll", 1) == 5)
+		{
+			let env = FindSvc("RSEnv_Service");
+			int t = env ? env.GetInt("day.time") : -1;
+			if (t == 0 && dawnSeen > 0 && !SequenceBusySynced()) Reroll();
+			if (t >= 0 && !(t == 0 && dawnSeen > 0 && SequenceBusySynced())) dawnSeen = t;
+		}
 		CheckKeysHeld();
 		ItemLightsSecond();
 		driftHeld = SequenceBusySynced();         // the drift's clock stops while a sequence owns the glow (variety.zs)

@@ -3,6 +3,18 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-17: RSQ Looks (experimental; owner 02:16-02:19)
+
+- **One Look for Glow In The Dark, Environment and Texture Lights.** A Look row and Save My Look at the top of each of
+  the three pages: Standard (the defaults), Arcade (the time of day decides: weather and window light by day, the neon at
+  dusk, rooms near black at night, new colors each dawn), Neon, Blackout, Daylight and My Look. It reads Custom once a
+  setting is changed. The Glow In The Dark profile is in no Look, so Shuffle and Randomize never break one.
+  One table, `tools/rsmenu/gen_rslook.py`, stamped into each mod.
+- **RSQ Glow In The Dark: Night Indoors** (`rsqgd_nightin`: Off, Dim, Dark) lets the weather's night and storms reach
+  the rooms indoors, and **Reroll Colors: Each Dawn** gives new colors each map and each dawn.
+- **RSQ Environment: Time of Day After Dark and Daytime**, and "day.time" for the other mods.
+- Menu tips and READMEs of the three in American spelling.
+
 ## 2026-12-17: Day and night outside, and light through windows (experimental; owner 01:10-01:13)
 
 - **RSQ Environment tells the series what the sky is doing** (`RSEnv_Service`: "sky.light", "sky.color", "sun.yaw",

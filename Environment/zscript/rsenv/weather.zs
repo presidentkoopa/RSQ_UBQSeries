@@ -445,6 +445,9 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		if (k && k.dayKept && e.IsSaveGame) { dayKind = k.dayKind; dayP = k.dayP; dayTime = RSEnv_Day.TimeAt(dayP); }
 	}
 
+	// the time of day the other mods are told ("day.time"): -1 while the map keeps its own time
+	clearscope int TimeShown() const { return rsenv_weather_time > 0 ? dayTime : -1; }
+
 	// a new day: the kind (Kind of Day, or at random, never the same twice running on the button) and the time
 	private void RollDay(bool button)
 	{
@@ -464,6 +467,8 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		{
 			double r = cfrandom[RSEnv](0.0, 1.0);
 			int t = r < 0.12 ? RSEnv_Day.T_DAWN : (r < 0.55 ? RSEnv_Day.T_DAY : (r < 0.75 ? RSEnv_Day.T_DUSK : RSEnv_Day.T_NIGHT));
+			if (rsenv_weather_time == 3) t = r < 0.35 ? RSEnv_Day.T_DUSK : RSEnv_Day.T_NIGHT;   // After Dark (the Neon Look)
+			if (rsenv_weather_time == 4) t = r < 0.2 ? RSEnv_Day.T_DAWN : RSEnv_Day.T_DAY;     // Daytime (the Daylight Look)
 			dayP = RSEnv_Day.TimeCentre(t) + cfrandom[RSEnv](-0.02, 0.02);
 		}
 		dayTime = RSEnv_Day.TimeAt(dayP);

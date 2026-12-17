@@ -8,6 +8,7 @@ version "4.14"
 //   Weather   Universal Rain and Snow v3 rebuilt: drops are engine particles, mostly ahead of your head.
 // Reviews: the five code reads of 2026-12-16 (Environment/docs/REVIEWS.md says what each found).
 #include "zscript/rsenv/rsmenu.zs"     // tools/rsmenu, stamped with the prefix RSENV
+#include "zscript/rsenv/rslook.zs"     // the RSQ Looks row (tools/rsmenu/gen_rslook.py)
 #include "zscript/rsenv/table.zs"      // World: the texture lists, as data
 #include "zscript/rsenv/handler.zs"    // World: emitters, pooled voices, pops
 #include "zscript/rsenv/doors.zs"      // World: door sound sequences by door texture (RSEnv_Service "door.sound")

@@ -23,6 +23,10 @@ class RSQGD_DDZ_Handler : EventHandler {
 	// storm); the sky rooms' darkness is multiplied by it here, so DarkDoomZ stays the ONLY writer of light levels and
 	// the rooms indoors are never touched by the weather. Only the sky rooms are rewritten when the daylight moves.
 	double Day, OldDay;
+	// RSQ (2026-12-17, owner 02:16, the Arcade Look): NIGHT INDOORS. rsqgd_nightin 0..1: how much of the night (and a storm's
+	// dark) reaches the rooms indoors too. 0 keeps indoor rooms as your darkness made them; 1 darkens them as much as the
+	// open sky. Still only DarkDoomZ writes the levels.
+	double NightIn, OldNightIn;
 	transient Service envSvc;
 	transient bool envAsked;
 	ui transient Service uiEnv;
@@ -71,7 +75,8 @@ class RSQGD_DDZ_Handler : EventHandler {
 		}
 		let gd = CVar.FindCVar("rsqgd_daylight");
 		int day = (uiEnv && (!gd || gd.GetBool())) ? uiEnv.GetIntUI("sky.light") : 1000;
-		String s = String.Format("%d %d %d %d %f %d %d %d %d", ddz_mode, ddz_preset, ddz_pregain, ddz_postgain, ddz_skymode, ddz_fog, ddz_minlight, (!gc || gc.GetBool()) ? 1 : 0, day);
+		let ni = CVar.FindCVar("rsqgd_nightin");
+		String s = String.Format("%d %d %d %d %f %d %d %d %d %f", ddz_mode, ddz_preset, ddz_pregain, ddz_postgain, ddz_skymode, ddz_fog, ddz_minlight, (!gc || gc.GetBool()) ? 1 : 0, day, ni ? ni.GetFloat() : 0.0);
 		if (s == uiSig && gametic < uiAt) return;
 		uiSig = s;
 		uiAt = gametic + 35;
@@ -94,6 +99,8 @@ class RSQGD_DDZ_Handler : EventHandler {
 		FogDensity = gitdOn ? ddz_fog : 0;
 		MinLight = gitdOn ? ddz_minlight : 0;
 		Day = Daylight();
+		let ni = CVar.FindCVar("rsqgd_nightin");
+		NightIn = (ni && Day < 1.0) ? clamp(ni.GetFloat(), 0.0, 1.0) : 0.0;
 
 		bool changed = (
 			OldMode != Mode ||
@@ -104,7 +111,8 @@ class RSQGD_DDZ_Handler : EventHandler {
 			OldFogDensity != FogDensity ||
 			OldMinLight != MinLight ||
 			WasOn != gitdOn);
-		bool dayOnly = !changed && Day != OldDay;     // RSQ: only the daylight moved: only the sky rooms
+		bool dayOnly = !changed && (Day != OldDay || NightIn != OldNightIn);   // RSQ: only the daylight moved: only the sky rooms
+		bool allRooms = NightIn > 0 || OldNightIn > 0;                         //   (every room while Night Indoors is on or just went off)
 
 		if (changed || dayOnly) {
 			BaseAdjustment = 32 * Preset;
@@ -114,7 +122,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 
 				IsSky = (level.Sectors[i].GetTexture(0) == skyflatnum ||
 						 level.Sectors[i].GetTexture(1) == skyflatnum);
-				if (dayOnly && !IsSky) continue;
+				if (dayOnly && !IsSky && !allRooms) continue;
 
 				FinalAdjustment = BaseAdjustment;
 				if(IsSky) { FinalAdjustment = int(FinalAdjustment * SkyMode); }
@@ -152,6 +160,8 @@ class RSQGD_DDZ_Handler : EventHandler {
 				Level.Sectors[i].Lightlevel = max(Level.Sectors[i].Lightlevel, MinLight);
 				// RSQ: the weather's daylight on the sky rooms (night, dusk, a storm), never below a faint 16
 				if (IsSky && Day < 1.0) Level.Sectors[i].Lightlevel = max(16, int(Level.Sectors[i].Lightlevel * Day));
+				// RSQ: Night Indoors: the rooms indoors take NightIn of the same darkening (never below MinLight)
+				else if (!IsSky && NightIn > 0) Level.Sectors[i].Lightlevel = max(MinLight, int(Level.Sectors[i].Lightlevel * (1.0 - NightIn * (1.0 - Day))));
 
 				double FinalFogDensity = FogDensity;
 				if(IsSky) { FinalFogDensity *= SkyMode; }
@@ -166,6 +176,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 		OldFogDensity = FogDensity;
 		OldMinLight = MinLight;
 		OldDay = Day;
+		OldNightIn = NightIn;
 		WasOn = gitdOn;
 	}
 }

@@ -9,8 +9,10 @@
 // ---- the main page ----
 nosave bool rsqgd_enabled = true;        // the whole mod
 nosave bool rsqgd_daylight = true;       // Daylight From the Weather: RSQ Environment's day and night darken the rooms under open sky (DarkDoomZ, ddz.zs); rooms indoors are never touched
+nosave float rsqgd_nightin = 0.0;       // Night Indoors: 0 Off, 0.5 Dim, 1 Dark: how much of RSQ Environment's night and storms reach the rooms indoors (ddz.zs)
+nosave string rsqgd_mylook = "";       // My Look: the RSQ Look settings this mod owns, saved by Save My Look (rslook.zs)
 nosave int rsqgd_profile = 2;            // 0 Custom, 1 Random Profile, 2 Classic (1.1), 3.. named (zscript/rsqgd/profiles.zs)
-nosave int rsqgd_reroll = 1;             // new colours: 0 Never, 1 Every Map (1.1), 2 On Each Death, 3 On Each Level-Up, 4 Every N Minutes
+nosave int rsqgd_reroll = 1;             // new colors: 0 Never, 1 Every Map (1.1), 2 On Each Death, 3 On Each Level-Up, 4 Every N Minutes, 5 Each Dawn (RSQ Environment's day; Every Map without it)
 nosave int rsqgd_reroll_min = 5;         //   N for Every N Minutes
 nosave int rsqgd_seed = 1337;            //   the colour seed for Never (Shuffle Profile Now writes a new one)
 nosave float rsqgd_strength = 1.0;       // overall glow strength (on top of the profile's)

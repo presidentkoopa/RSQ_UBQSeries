@@ -34,6 +34,8 @@ OptionValue "RSENV_Time"
 	0, "Map's Own"
 	1, "Random"
 	2, "Cycle"
+	3, "After Dark"
+	4, "Daytime"
 }
 
 OptionValue "RSENV_Kind"
@@ -70,10 +72,25 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+OptionValue "RSENV_Looks"
+{
+	0, "Standard"
+	1, "Arcade"
+	2, "Neon"
+	3, "Blackout"
+	4, "Daylight"
+	5, "My Look"
+}
+
 OptionMenu "RSENV_Options"
 {
 	Class "RSENV_TipMenu"
 	Title "RSQ ENVIRONMENT"
+	// tip: Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom.
+	RSENVLook "Look", "RSENV_Looks"
+	// tip: Saves the current look as My Look. Pick My Look above to get it back.
+	RSENVLookSave "Save My Look"
+	StaticText " "
 	StaticText "World", "Gold"
 	// tip: Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material.
 	Option "World", "rsenv_world", "OnOff"
@@ -89,9 +106,9 @@ OptionMenu "RSENV_Options"
 	StaticText "Weather", "Gold"
 	// tip: The place's weather under open sky: Phobos' meteors, Deimos' tears, Mars' dust, Earth's storms, Hell's fire. Auto reads the map.
 	Option "Weather", "rsenv_weather", "RSENV_Weather"
-	// tip: What kind of day it is: nice, overcast, snow (Mars' frost), a storm, or a bad day. Random picks one each map.
+	// tip: What kind of day it is: nice, overcast, snow or Mars frost, a storm, or a bad day. Random picks one each map.
 	Option "Kind of Day", "rsenv_weather_kind", "RSENV_Kind", "rsenv_weather"
-	// tip: Dawn, day, dusk or night: the map's own, a random one each map, or a day that passes while you play.
+	// tip: The map's own time, a random one each map, a day that passes while you play, only dusk and night, or only dawn and day.
 	Option "Time of Day", "rsenv_weather_time", "RSENV_Time", "rsenv_weather"
 	// tip: A new kind of day and time now, easing in over a few seconds.
 	Command "Random Day", "netevent RSEnvRandomDay"
@@ -113,7 +130,7 @@ OptionMenu "RSENV_Test"
 	Class "RSENV_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ ENVIRONMENT: TEST AND DEBUG"
 	StaticText "World", "Gold"
-	// tip: How strongly the 30th-anniversary palette colours the view.
+	// tip: How strongly the 30th-anniversary palette colors the view.
 	Slider "Palette Strength", "rsenv_palette_amt", 0.1, 1.0, 0.05, 2, "rsenv_palette"
 	// tip: Bubbles a second popping on lava, nukage and slime near you; 0 for none.
 	Slider "Liquid Pops", "rsenv_pops", 0, 16, 1, 0, "rsenv_world"
@@ -127,7 +144,7 @@ OptionMenu "RSENV_Test"
 	Slider "Amount", "rsenv_weather_amount", 0.0, 3.0, 0.1, 1, "rsenv_weather"
 	// tip: Every drop, flake, wisp and ember drawn bigger or smaller; 1 is the designed size.
 	Slider "Weather Size", "rsenv_weather_size", 0.3, 2.0, 0.05, 2, "rsenv_weather"
-	// tip: Open-sky rooms take the time's and the kind's light colour: night blue, golden dusk, Mars' blue dusk. Never the light level.
+	// tip: Open-sky rooms take the color of the time and the weather: night blue, golden dusk, Mars' blue dusk. Never the light level.
 	Option "Light the Day", "rsenv_weather_light", "OnOff", "rsenv_weather"
 	// tip: On a snow day the open floors whiten as it settles; Mars' night frost too. It melts after.
 	Option "Snow Settles", "rsenv_weather_snow", "OnOff", "rsenv_weather"
@@ -153,7 +170,7 @@ OptionMenu "RSENV_Test"
 	Command "Meteor Now", "netevent RSEnvStrike 2"
 	// tip: Hellfire now: a summoning circle burns into the ground ahead and a fireball comes down on it.
 	Command "Hellfire Now", "netevent RSEnvStrike 3"
-	// tip: A dust devil (a fire whirl in Hell) spins up on open ground near you, on Mars and in Hell.
+	// tip: A dust devil spins up on open ground near you on Mars, a fire whirl in Hell.
 	Command "Whirl Now", "netevent RSEnvDevil"
 	// tip: The sky tears open onto Hell for a moment, as it does on Deimos.
 	Command "Tear the Sky", "netevent RSEnvTear"

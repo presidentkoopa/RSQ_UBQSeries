@@ -21,10 +21,17 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: A darker map where walls, liquids, switches and exits glow in colour.
+	// tip: A darker map where walls, liquids, switches and exits glow in color.
 	Submenu "RSQ Glow In The Dark", "RSQGD_Options"
 }
 // ----------------------------------------------------------------------------------------------------
+
+OptionValue "RSQGD_NightIn"
+{
+	0.0, "Off"
+	0.5, "Dim"
+	1.0, "Dark"
+}
 
 OptionValue "RSQGD_TLMode"
 {
@@ -40,6 +47,7 @@ OptionValue "RSQGD_Reroll"
 	2, "On Death"
 	3, "Level Up"
 	4, "Timed"
+	5, "Each Dawn"
 }
 OptionValue "RSQGD_LiquidOwn"
 {
@@ -125,10 +133,25 @@ OptionValue "RSQGD_Debug"
 	1, "Per Map"
 	2, "Every Second"
 }
+OptionValue "RSQGD_Looks"
+{
+	0, "Standard"
+	1, "Arcade"
+	2, "Neon"
+	3, "Blackout"
+	4, "Daylight"
+	5, "My Look"
+}
+
 OptionMenu "RSQGD_Options"
 {
 	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK"
+	// tip: Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom.
+	RSQGDLook "Look", "RSQGD_Looks"
+	// tip: Saves the current look as My Look. Pick My Look above to get it back.
+	RSQGDLookSave "Save My Look"
+	StaticText " "
 	// tip: 36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group.
 	RSQGDProfile "Profile", "rsqgd_profile"
 	// THE FOUR COLOUR ROWS ON THIS PAGE (owner 2026-11-24 23:36: "why aren't they on the main gitd page? i specifically
@@ -141,7 +164,7 @@ OptionMenu "RSQGD_Options"
 	Slider "Strength", "rsqgd_strength", 0.1, 2.0, 0.05, 2
 	StaticText " "
 	StaticText "Colors", 1
-	// tip: New colors on their own: Never, Every Map, On Death, Level Up, or Timed.
+	// tip: New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn of RSQ Environment's day.
 	Option "Reroll Colors", "rsqgd_reroll", "RSQGD_Reroll"
 	// rows greyed while they do nothing (GD14, 2026-11-16; menu.zs RSQGD_Cond)
 	// tip: Minutes between new colors, when Reroll Colors is Timed.
@@ -155,8 +178,10 @@ OptionMenu "RSQGD_Options"
 	Option "Darkness Mode", "ddz_mode", "RSQGD_DDZ_Modes"   // DarkDoomZ, built in (MENUDEF.ddz; its own pages folded in 11-24)
 	// tip: How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625.
 	Option "Darkness Level", "ddz_preset", "RSQGD_DDZ_Levels"
-	// tip: With RSQ Environment's weather: night, dusk and storms darken the rooms under open sky. Rooms indoors keep your darkness. (Experimental)
+	// tip: Experimental. With RSQ Environment's weather, night, dusk and storms darken the rooms under open sky.
 	Option "Daylight From the Weather", "rsqgd_daylight", "OnOff"
+	// tip: Experimental. Night and storms reach indoor rooms too. Dark goes nearly black at night.
+	Option "Night Indoors", "rsqgd_nightin", "RSQGD_NightIn", "rsqgd_daylight"
 	StaticText " "
 	StaticText "Glow Types", 1
 	// tip: Floors and ceilings glow on every room's walls.

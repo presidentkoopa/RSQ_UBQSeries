@@ -2,8 +2,8 @@
 
 # RSQ Glow In The Dark
 
-Every room's walls glow in colour, from the floor up and the ceiling down; liquids glow and breathe in their own
-colours; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and
+Every room's walls glow in color, from the floor up and the ceiling down; liquids glow and breathe in their own
+colors; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and
 the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 
 <a name="how-to-play"></a>
@@ -11,41 +11,44 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Start a map | Every room's walls glow: a band up from the floor and a band down from the ceiling, 64 units, each channel of each colour picked at random. One pair of colours for each tag group; all untagged rooms share one pair. New colours every map | Glow In The Dark: On (default); Profile: Classic (1.1) (default); Reroll Colours: Every Map (default); Floors and Ceilings: On (default) |
+| Start a map | Every room's walls glow: a band up from the floor and a band down from the ceiling, 64 units, each channel of each color picked at random. One pair of colors for each tag group; all untagged rooms share one pair. New colors every map | Glow In The Dark: On (default); Profile: Classic (1.1) (default); Reroll Colors: Every Map (default); Floors and Ceilings: On (default) |
 | Look round any room | It is darker than the map made it: each room's light times 0.625, sky rooms too | Darkness Mode: Compress (default); Darkness Level: Dismal (default) |
-| Look at a liquid (water, nukage, slime, lava, blood, screens, exit signs and the rest of the Glow list) | The walls round it glow in the liquid's own colour, 128 units up, and breathe at its own pace (lava slow, water quick) | Liquids Glow: On (default); Living Liquids: On (default); Liquid Colour: By Profile (default) |
+| Look at a liquid (water, nukage, slime, lava, blood, screens, exit signs and the rest of the Glow list) | The walls round it glow in the liquid's own color, 128 units up, and breathe at its own pace (lava slow, water quick) | Liquids Glow: On (default); Living Liquids: On (default); Liquid Color: By Profile (default) |
 | Look at a liquid from another map pack, not in the list | If its name says NUK, ACID, TOXIC, OOZE, LAVA, MAGMA, BLOOD, WATER, SLIM, SLUDG or POIS, or the map calls it liquid, it glows the same way | Guess Liquids by Name: On (default) |
 | Look at a floor that hurts and is not a known liquid | The walls round it throb red, 40 times a minute | Hurt Floors Throb Red: On (default) |
 | Look at a teleporter pad (a floor named GATE...) | A cyan shimmer up the walls round it | Switches and Exits: On (default) |
 | Look at a switch (any wall you use or shoot that does something) | That wall is lit amber | Switches and Exits: On (default) |
 | Look at an exit switch | Lit green, breathing | Switches and Exits: On (default) |
-| Look at a locked door | Lit in its key's colour (red, blue, yellow; lavender for any other lock), breathing 18 times a minute | Switches and Exits: On (default) |
+| Look at a locked door | Lit in its key's color (red, blue, yellow; lavender for any other lock), breathing 18 times a minute | Switches and Exits: On (default) |
 | Pick up that door's key (any player holding it counts) | The door glows brighter and breathes faster, 50 times a minute | Switches and Exits: On (default) |
 | Look at an ordinary door | A faint cool edge | Switches and Exits: On (default); Ordinary Doors Too: On (default) |
 | Look at keys and powerups lying in the map | Drawn at full brightness. Picked up, they are normal again | Keys and Pickups: Keys (default) |
-| Play with RSQ Environment's weather | Night, dusk and storms darken the rooms under open sky (their darkness times the weather's daylight); rooms indoors keep your darkness; the glows grow stronger out there in the dark. Sky Tint takes the weather's sky colour. Experimental | Daylight From the Weather: On (default); RSQ Environment |
+| Play with RSQ Environment's weather | Night, dusk and storms darken the rooms under open sky (their darkness times the weather's daylight); rooms indoors keep your darkness; the glows grow stronger out there in the dark. Sky Tint takes the weather's sky color. Experimental | Daylight From the Weather: On (default); RSQ Environment |
+| Play at night with Night Indoors on | Night and storms darken the rooms indoors too; Dark takes them most of the way to black, and the glow and the lamps carry the room. Experimental | Night Indoors: Dim or Dark; RSQ Environment |
+| Play with Reroll Colors on Each Dawn | New colors each map, and each time RSQ Environment's day turns to dawn. Without Environment it is Every Map | Reroll Colors: Each Dawn; RSQ Environment, Time of Day: Cycle |
+| Pick a Look on the page of Glow In The Dark, Environment or Texture Lights | All three change together. Arcade: weather and window light by day, the neon at dusk, rooms near black at night with the lamps lit, new colors each dawn. Neon: colors that change by themselves, darkness up, dusk and night skies. Blackout: DarkDoom Black, the lamps and windows are the light, the neon edges stay. Daylight: long passing days, a soft glow, bright windows. Change any setting a Look sets and it reads Custom; Save My Look keeps yours as My Look. Your Glow In The Dark profile is never changed by a Look. Experimental | Look: Standard (default) |
 | Walk into a dark room | Its glow is stronger and taller: up to 1.6 times as strong and 1.4 times as tall, by how dark it is | Stronger in the Dark: On (default) |
-| Kill something (or die) standing in a liquid | The pool flares in its colour for 18 tics | Splash Flares: On (default) |
-| Press Shuffle Profile (Options > Radiant Silvergun Options > RSQ Glow In The Dark) | Another named profile at random, with new colours 2 tics later. With Profile at Custom or Random Profile it only gives new colours | |
-| Press Randomize Look (same page) | A new look made up at random (colours, pulse, strength, liquids), Profile set to Custom, new colours | |
-| Press Randomize Colours (same page) | New colours now on the whole map, the same profile and look | |
-| Press any of those three during a boss fight, a boss's tint, a Score life flash or while any player is DOWN | Nothing. Your console says "Glow In The Dark: colours held during a Boss fight or sequence" | |
+| Kill something (or die) standing in a liquid | The pool flares in its color for 18 tics | Splash Flares: On (default) |
+| Press Shuffle Profile (Options > Radiant Silvergun Options > RSQ Glow In The Dark) | Another named profile at random, with new colors 2 tics later. With Profile at Custom or Random Profile it only gives new colors | |
+| Press Randomize Look (same page) | A new look made up at random (colors, pulse, strength, liquids), Profile set to Custom, new colors | |
+| Press Randomize Colors (same page) | New colors now on the whole map, the same profile and look | |
+| Press any of those three during a boss fight, a boss's tint, a Score life flash or while any player is DOWN | Nothing. Your console says "Glow In The Dark: colors held during a Boss fight or sequence" | |
 | Step Profile left or right (or click it) | The next or previous of 37 rows: Custom, Random Profile, Classic (1.1) and 34 named looks | |
-| Press Pair Darkness to Profile (Test and Debug page) | Darkness Mode and Darkness Level are set to that profile's pairing. Greyed for Custom and Random Profile | |
+| Press Pair Darkness to Profile (Test and Debug page) | Darkness Mode and Darkness Level are set to that profile's pairing. Grayed for Custom and Random Profile | |
 | Open this mod's page (or Test and Debug) in a game alone | The game keeps running behind the page and the world freezes: monsters, missiles and moving floors stand still while you choose. Every change on the page shows on the map at once. Any other menu pauses the game as before; a netgame is left alone | |
 | Change any glow setting | The map is written again at once while the page is open (within a second from elsewhere) | |
-| Play a whole map with Reroll Colours at Never | The same colours every map, from Colour Seed (default 1337). Randomize Colours writes a new seed | Reroll Colours: Never |
-| Die | New colours. Alone: when the map or a save is loaded again. In a netgame: at once | Reroll Colours: On Death |
-| Level up a gun in Gun Bonsai | New colours | Reroll Colours: Level Up; Gun Bonsai or RSQ Gun Bonsai VR |
-| Play on | New colours every Reroll Every (min) minutes (default 5), counted from the map's start | Reroll Colours: Timed |
+| Play a whole map with Reroll Colors at Never | The same colors every map, from Color Seed (default 1337). Randomize Colors writes a new seed | Reroll Colors: Never |
+| Die | New colors. Alone: when the map or a save is loaded again. In a netgame: at once | Reroll Colors: On Death |
+| Level up a gun in Gun Bonsai | New colors | Reroll Colors: Level Up; Gun Bonsai or RSQ Gun Bonsai VR |
+| Play on | New colors every Reroll Every (min) minutes (default 5), counted from the map's start | Reroll Colors: Timed |
 | Look at a secret room you have not found | Its walls shimmer gold until you find it | Secret Rooms Shimmer: On (default Off) |
-| Look at a liquid | It wears the room's colour (as 1.1 did) | Liquid Colour: Room Colour (default By Profile) |
-| Look at a liquid | Always its own colour, whatever the profile says | Liquid Colour: Own Colour (default By Profile) |
-| Walk room to room | A colour for each room, or for each tag group, whatever the profile says | One Colour Per: Each Room or Tag Group (default By Profile) |
-| Walk room to room | Each room's floor colour is pulled half way to its neighbours' | Blend Rooms: On (default Off) |
-| Look at health and armour (and ammo and weapons) lying in the map | Drawn at full brightness too | Keys and Pickups: Plus Health or Plus Ammo (default Keys) |
-| Look at the largest pools, or the most important items | A real light over each (as many as the row says), coloured like it | Lights Over Pools above 0 (default 0); Lights on Items above 0 (default 0) |
-| Start a map with Variety at Experimental (this experimental build's default) | Each room's colour follows its textures (brick, wood and stone warm; tech and computer panels cyan; marble and flesh deep red and purple; metal steel blue; grass and rock green), eased toward one colour scheme for the map; the other rooms take the scheme's colours. Rooms pulse in different ways (the profile's own most often; Shimmer, Sweep, Sparkle and Neon Buzz among them, all gentle). Rooms under the sky take the sky's colour. The whole palette sways slowly round the colour wheel (90 degrees over 6 minutes), held while a Boss tint or another sequence owns the glow. Decoration only: nothing in it says anything about the fight | Variety: Experimental; or Variety: My Settings and the five rows under it (each default Off); Drift Minutes, Drift Range |
+| Look at a liquid | It wears the room's color (as 1.1 did) | Liquid Color: Room Color (default By Profile) |
+| Look at a liquid | Always its own color, whatever the profile says | Liquid Color: Own Color (default By Profile) |
+| Walk room to room | A color for each room, or for each tag group, whatever the profile says | One Color Per: Each Room or Tag Group (default By Profile) |
+| Walk room to room | Each room's floor color is pulled half way to its neighbors' | Blend Rooms: On (default Off) |
+| Look at health and armor (and ammo and weapons) lying in the map | Drawn at full brightness too | Keys and Pickups: Plus Health or Plus Ammo (default Keys) |
+| Look at the largest pools, or the most important items | A real light over each (as many as the row says), colored like it | Lights Over Pools above 0 (default 0); Lights on Items above 0 (default 0) |
+| Start a map with Variety at Experimental (this experimental build's default) | Each room's color follows its textures (brick, wood and stone warm; tech and computer panels cyan; marble and flesh deep red and purple; metal steel blue; grass and rock green), eased toward one color scheme for the map; the other rooms take the scheme's colors. Rooms pulse in different ways (the profile's own most often; Shimmer, Sweep, Sparkle and Neon Buzz among them, all gentle). Rooms under the sky take the sky's color. The whole palette sways slowly round the color wheel (90 degrees over 6 minutes), held while a Boss tint or another sequence owns the glow. Decoration only: nothing in it says anything about the fight | Variety: Experimental; or Variety: My Settings and the five rows under it (each default Off); Drift Minutes, Drift Range |
 | Load RSQ Texture Lights too and set Texture Lights Mode to Lamps Light The Rooms | The colored bands go: each room is lit by the lamps drawn in its own textures (they glow in the dark, and their light lies on the floor). The darkness, liquids, switches and exits stay | Texture Lights Mode: Lamps Light The Rooms (default Off); RSQ Texture Lights |
 | Set Texture Lights Mode to Lamp Colors | Each room's bands take the color of its own lamps: red under an exit sign, blue by blue lamps. A room no lamp lights has no band | Texture Lights Mode: Lamp Colors (default Off); RSQ Texture Lights |
 | Shoot a lamp out with Lamp Colors on | Within a second the room's bands lose that lamp's color | Texture Lights Mode: Lamp Colors; RSQ Texture Lights |
@@ -70,18 +73,21 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 
 | Option | Default | What it does |
 |---|---|---|
+| Look |  | Sets Glow In The Dark, Environment and Texture Lights together. Arcade lets the time of day decide. Neon, Blackout and Daylight each feature one mod. Standard is the defaults. Change a setting and this reads Custom. |
+| Save My Look |  | Saves the current look as My Look. Pick My Look above to get it back. |
 | Profile | 2 | 36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group. |
 | Shuffle Profile | (button) | Jump to another named profile at random, with new colors. |
 | Randomize Look | (button) | Make up a new look now: colors, pulse, strength and liquids. Profile becomes Custom. |
 | Strength | 1 (0.1 to 2) | How strong the glow is. |
 | **Colors** | | |
-| Reroll Colors | Every Map | New colors on their own: Never, Every Map, On Death, Level Up, or Timed. |
+| Reroll Colors | Every Map | New colors on their own: Never, Every Map, On Death, Level Up, Timed, or Each Dawn of RSQ Environment's day. |
 | Reroll Every (min) | 5 (1 to 30) | Minutes between new colors, when Reroll Colors is Timed. |
 | Randomize Colors | (button) | New colors now. Same profile. |
 | **Darkness** | | |
 | Darkness Mode | DarkDoom Lite | How DarkDoomZ darkens the map. Compress is the default; the three DarkDoom modes ignore Darkness Level. |
 | Darkness Level | Dismal | How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625. |
-| Daylight From the Weather | On | With RSQ Environment's weather: night, dusk and storms darken the rooms under open sky. Rooms indoors keep your darkness. (Experimental) |
+| Daylight From the Weather | On | Experimental. With RSQ Environment's weather, night, dusk and storms darken the rooms under open sky. |
+| Night Indoors | Off | Experimental. Night and storms reach indoor rooms too. Dark goes nearly black at night. |
 | **Glow Types** | | |
 | Floors and Ceilings | On | Floors and ceilings glow on every room's walls. |
 | Texture Lights Mode | Off | With RSQ Texture Lights: Lamps Light The Rooms turns the colored bands off so the map's own lamps light it; Lamp Colors gives each room the color of its lamps. |
@@ -193,12 +199,12 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 
 | Mod | What changes |
 |---|---|
-| RSQ Miniboss | While a miniboss lives (`RSQMB_Service` "miniboss"), the map's glow turns its own colour (else blood red) and throbs like a heart, and the map loses 48 light (Boss Tint, Darken the Map). It also asks this mod: "event.tint" (the glow beats red while a fight waits; a steady grey in the fight room), "event.dark" (DarkDoom Black for its landing, alone only), "event.wave" when it dies, "event.reroll" 2 seconds later (refused with Reroll Colours at Never) |
-| RSQ SlowMo | While time is slowed (`RSQSM_Service` "active", "scale") the glow drains toward cold grey (SlowMo Drain). While you are DOWN with its red map ("down.redmap") every room goes deep blood red and beats. Any player DOWN ("down.any") holds the three colour buttons. SlowMo asks "ddz.original" so its own darkness keeps your Darkness Mode |
-| RSQ Score | Each scored kill within 4 seconds of the last (`RS_ScoreService` "kill.serial") makes the glow 8% stronger, up to 10 kills (Combo Glow); it fades after 4 seconds. When a Score life is spent Score asks "event.lifeflash": 3 seconds of grey and white, then the map's own colours strongly to 5 seconds, then 1 second back |
+| RSQ Miniboss | While a miniboss lives (`RSQMB_Service` "miniboss"), the map's glow turns its own color (else blood red) and throbs like a heart, and the map loses 48 light (Boss Tint, Darken the Map). It also asks this mod: "event.tint" (the glow beats red while a fight waits; a steady gray in the fight room), "event.dark" (DarkDoom Black for its landing, alone only), "event.wave" when it dies, "event.reroll" 2 seconds later (refused with Reroll Colors at Never) |
+| RSQ SlowMo | While time is slowed (`RSQSM_Service` "active", "scale") the glow drains toward cold gray (SlowMo Drain). While you are DOWN with its red map ("down.redmap") every room goes deep blood red and beats. Any player DOWN ("down.any") holds the three color buttons. SlowMo asks "ddz.original" so its own darkness keeps your Darkness Mode |
+| RSQ Score | Each scored kill within 4 seconds of the last (`RS_ScoreService` "kill.serial") makes the glow 8% stronger, up to 10 kills (Combo Glow); it fades after 4 seconds. When a Score life is spent Score asks "event.lifeflash": 3 seconds of gray and white, then the map's own colors strongly to 5 seconds, then 1 second back |
 | RSQ Gun Bonsai VR | When a gun's XP bar fills (`RSQGB_Service` "name", "level", "xp.permille", each hand) a gold wave rolls across the map's glow from you (Level Up Wave), once a level |
 | Gun Bonsai | Without RSQ Gun Bonsai VR, its own "bonsai-level-up" event for a weapon makes the same wave |
-| RSQ Grenade | Asks "enabled" and reads the room's glow colour for its Room Complement explosion colour and the Neon Crescent |
+| RSQ Grenade | Asks "enabled" and reads the room's glow color for its Room Complement explosion color and the Neon Crescent |
 | RSQ Flashlight & Flare | Nothing read either way. DarkDoomZ's flashlight (and its spill light) was taken out of this copy; that mod draws DarkDoomZ's beam types itself |
 | DarkDoomZ | Built in, with its own settings names (`ddz_*`), so mods that read or write them keep working. The separate darkdoomz.pk3 must not be loaded with this mod |
 | RSQ Gun Bonsai VR (menu) | The shared menu code looks for `RSQ_MeleeUpgradeService`; no row of this page is gated |
@@ -211,21 +217,21 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 - An exit you walk over (not a switch) has no wall to light, so it is not lit.
 - DarkDoomZ re-lights every room from its light at the map's start whenever a darkness setting moves (and while a boss darkens the map), so a room the map lit since (a switch, a script) goes back.
 - The drop darkness ("event.dark") happens only playing alone.
-- Reroll Colours: Timed counts from the start of each map.
-- The three colour buttons do nothing while a boss tint, a timed tint, a life flash or any player's DOWN is on.
+- Reroll Colors: Timed counts from the start of each map.
+- The three color buttons do nothing while a boss tint, a timed tint, a life flash or any player's DOWN is on.
 - Do not load the separate darkdoomz.pk3: the engine stops at start-up because both define the same settings.
-- There is no key: Randomize Colours is a menu button (and the console command `rsqgd_recolour`).
+- There is no key: Randomize Colors is a menu button (and the console command `rsqgd_recolour`).
 - Six console test commands (`netevent rsqgd_test_mb`, `_wave`, `_combo`, `_slowmo`, `_flare`, `_reroll`) try the reactions without the other mods.
 
 ## Credits
 
-The full list, with every file and licence, is in **CREDITS.txt**.
+The full list, with every file and license, is in **CREDITS.txt**.
 
 - **presidentkoopa:** Glow In The Dark 1.1 (October 2021): the idea, the menu, the floor and ceiling glow as he modified
   it, and the Glow list (every liquid in Doom, the HD liquids and Brutal Doom's splashes), shipped as
-  GLDEFS.txt. RS Radiance (his later direction for the idea): colour policies from a seed, seamless rooms, waves, looks
+  GLDEFS.txt. RS Radiance (his later direction for the idea): color policies from a seed, seamless rooms, waves, looks
   and reactive lighting, carried over as ideas where QuestZDoom 17.3 allows.
-- **ColorfulMaps** (Solid_Head; NightFright's "Lite" version): the floor and ceiling glow behaviour 1.1 grew from. No ACS
+- **ColorfulMaps** (Solid_Head; NightFright's "Lite" version): the floor and ceiling glow behavior 1.1 grew from. No ACS
   is carried; the ZScript is new.
 - **GlowingLiquids** by Finder153: what 1.1's liquid glow was built off.
 - **More Lights** by Jakie (GitHub: SnakieJakie, https://github.com/SnakieJakie/More-Lights): its glowing-flat list,
@@ -234,10 +240,10 @@ The full list, with every file and licence, is in **CREDITS.txt**.
   credited here with thanks. No More Lights dynamic lights are shipped.
 - **Subdued Lights:** the idea of the Subdued light style (double reach, half brightness), applied to this pack's own
   lights; nothing of that mod is used.
-- **DarkDoomZ** by Sterling Parker (Caligari87), (C) 2018, zlib licence; this copy from the 2022 release (commit
+- **DarkDoomZ** by Sterling Parker (Caligari87), (C) 2018, zlib license; this copy from the 2022 release (commit
   bcaaab8). A ZScript clone of Josh771's (SidDoyle's) Dark Doom. **This is an altered version, not the original:** its
   classes and sound are renamed so nothing can clash, its Options entry is moved under this pack's page, and its
-  flashlight and its key are left out. Each altered file says so in its first lines, and DarkDoomZ's licence, credits, readme and
+  flashlight and its key are left out. Each altered file says so in its first lines, and DarkDoomZ's license, credits, readme and
   text ship unchanged in DarkDoomZ/ inside the pk3. DarkDoomZ's own credits: Josh771's Dark Doom (inspiration, no code
   used); Kinsie (Fancy Doom), Gutawer (per-sector iteration), FishyClockwork (lighting adjustment), phantombeta and
   Marisa Kirisame (sector light effect removal), Accensus (iterator, addon support, logo) for code; mshahen's
@@ -259,7 +265,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark > Neon.
 
 Glow In The Dark, pushed with shaders and kept Doom-flavoured. This add-on puts material shaders on every Doom 1 and
 Doom 2 wall and flat:
-- They reshape GITD's own glow into a neon line, always in the glow's own colour.
+- They reshape GITD's own glow into a neon line, always in the glow's own color.
 - They make liquids glow on their own face.
 - Floors and ceilings light up only when something happens in their room: a blast burns through Doom's own fire
   ramp, DOWN drains the room to Doom's pain red, a revive sweeps it white to gold.
@@ -284,15 +290,15 @@ Options > Radiant Silvergun Options > **RSQ GITD Neon**. Every row is On / Off. 
 
 | Row | What it does |
 |---|---|
-| Neon Walls | A hard neon line where GITD's glow band ends, top and bottom, in the glow's own colour (whatever GITD's profile, drift or reaction puts there). The light parts of the wall inside the band glow in its colour, and a scan line climbs the band. |
+| Neon Walls | A hard neon line where GITD's glow band ends, top and bottom, in the glow's own color (whatever GITD's profile, drift or reaction puts there). The light parts of the wall inside the band glow in its color, and a scan line climbs the band. |
 | Living Liquids | Nukage, water, lava, blood, slime and blue fire glow on their own surface, breathe, and carry drifting caustics and glints. Falls (SFALL, BFALL...) flow down. Computer screens and exit signs get scan lines, a rolling bar and a glow. |
-| Liquid Variety | Each pool takes one of 13 looks for the map, dealt from a shuffled deck so no two pools match until all 13 are out (a new deal every map; a saved game keeps its deal; with the experimental Glow In The Dark, a new deal the moment GITD's look changes: Shuffle Profile, Randomize Look, Randomize Colours, a re-roll or any glow setting). The looks follow the BDXMVE tier ladder, each with its own colour and motion: Green toxic; Blue deep water; Purple, a deep slow pulse; Cyan ice, crystal facets and sharp twinkling glints; Brown amber sludge with slow bubbles; Gold, slow and syrupy with big glints and a rolling sheen; FireBlu, orange and blue halves drifting through each other; Gray quicksilver, chrome caustics; Red blood, thick and dark with a wet sheen; Abyss, near black with twinkling stars; Black, ember veins through black; White ghost, pale and flickering; Molten, a dark crust with glowing cracks. A fall takes the look of the pool it pours into. Off: every liquid keeps its own look. |
+| Liquid Variety | Each pool takes one of 13 looks for the map, dealt from a shuffled deck so no two pools match until all 13 are out (a new deal every map; a saved game keeps its deal; with the experimental Glow In The Dark, a new deal the moment GITD's look changes: Shuffle Profile, Randomize Look, Randomize Colors, a re-roll or any glow setting). The looks follow the BDXMVE tier ladder, each with its own color and motion: Green toxic; Blue deep water; Purple, a deep slow pulse; Cyan ice, crystal facets and sharp twinkling glints; Brown amber sludge with slow bubbles; Gold, slow and syrupy with big glints and a rolling sheen; FireBlu, orange and blue halves drifting through each other; Gray quicksilver, chrome caustics; Red blood, thick and dark with a wet sheen; Abyss, near black with twinkling stars; Black, ember veins through black; White ghost, pale and flickering; Molten, a dark crust with glowing cracks. A fall takes the look of the pool it pours into. Off: every liquid keeps its own look. |
 | Liquid Sheen | With Living Liquids off, liquid floors still look wet: a smooth sheen that brightens toward the horizon and a soft highlight that moves as you look around. No sparkles. On by default. |
 | Explosions | A blast burns its room through Doom's own fire ramp: white at its height, then yellow, orange, red and dark. The fire ripples out one doorway every 2 tics, up to 5 rooms away, cooler at each step. |
 | DOWN Pain Red | While any player is DOWN (RSQ SlowMo), every wall, floor, ceiling, pool and screen drains toward Doom's pain red, the red the screen turns when you are hurt. Its light parts throb a slow heartbeat and every pool turns to blood. A revive sends a sweep out through the map from each player, white at its front and settling to gold. |
 | Splash Flares | Something dying in a liquid flares that pool and the walls round it. |
 | Muzzle Pulse | Every shot, from either hand, flashes your room's neon, and the next rooms less. |
-| Boss Heartbeat | While a miniboss lives (RSQ Miniboss), every neon line and liquid beats in the Red tier's colour, 72 a minute. |
+| Boss Heartbeat | While a miniboss lives (RSQ Miniboss), every neon line and liquid beats in the Red tier's color, 72 a minute. |
 | Showcase | Off by default. Plays a blast, the heartbeat, muzzle flashes or DOWN and its revive around you every 9 seconds, so you can see every reaction just by walking around. |
 
 ## How to see it
@@ -314,25 +320,25 @@ What to look for:
 - **A blast:** the walls and floor flash white, then burn yellow, orange and red as the fire spreads to the next rooms.
 - **DOWN:** the whole map goes dark blood red and throbs; the revive sweep clears it.
 - **Pools:** a nukage or lava pool's own surface glows and drifts in a dark room.
-- **Liquid Variety:** in a map with several pools, each pool has its own colour and moves its own way. `test/RSNEVAR.pk3` is a room with 12 pools (map RSNEVAR) for seeing them side by side; `shots/engine_liquid_variety.png` shows two deals from the rig. Change GITD's profile or press Randomize Colours from its menu and the walls and the pools change together, live.
+- **Liquid Variety:** in a map with several pools, each pool has its own color and moves its own way. `test/RSNEVAR.pk3` is a room with 12 pools (map RSNEVAR) for seeing them side by side; `shots/engine_liquid_variety.png` shows two deals from the rig. Change GITD's profile or press Randomize Colors from its menu and the walls and the pools change together, live.
 
 ## How it works (reusable tricks)
 
 - **A shader reshapes GITD's glow without any data from us.** The engine gives every wall shader the sector's glow
-  colour and height (`uGlowBottomColor` / `uGlowTopColor`, hw_walls.cpp:224-226) and the distance to the floor and
+  color and height (`uGlowBottomColor` / `uGlowTopColor`, hw_walls.cpp:224-226) and the distance to the floor and
   ceiling (`glowdist`, main.vp:73-79). So the neon line follows every GITD profile, reroll, drift and reaction with
   no work here.
-- **Per-room data reaches the shaders through the sector's additive colours.** The handler writes floor, ceiling and
+- **Per-room data reaches the shaders through the sector's additive colors.** The handler writes floor, ceiling and
   wall-top codes, each channel 0..15 of 255. Floors and ceilings read their own slot (hw_flats.cpp:551, :609). Walls
   read the wall-top slot (r_defs.h:1461-1468); the map loader marks every wall for it (maploader.cpp:3234). The
   engine adds the code to the texel (main.fp:247), and the shader reads it and takes it back out. The bit layout is at
   the top of `src/tools/shaders_src/common.glsl` and `src/pk3/zscript/rsqne/handler.zs`. FXLab keeps the sprite slot;
   this pack never touches it.
 - **A slot a map sets itself (UDMF `coloradd_*`) is never touched.** Sides that GITD lights itself (switches, doors)
-  carry their own colour, so their walls keep the plain neon with no flashes.
+  carry their own color, so their walls keep the plain neon with no flashes.
 - **Liquid Variety rides the same code.** Bit 2 and bits 8-10 carry each pool's look (0..15; 0 the liquid's own). The
   handler joins liquid sectors through two-sided lines into pools and deals each pool a card from the 13 looks shuffled
-  with the map's roll. The liquid shader recolours the texture from the look's deep colour up through its colour to
+  with the map's roll. The liquid shader recolors the texture from the look's deep color up through its color to
   white, then adds the look's own motion.
 - **Blasts are found four ways and merged into one:**
   - RSQ Grenade's blast director spawning (`RSQGN_Boom`)
@@ -359,7 +365,7 @@ tools/rig): it boots and runs with and without GITD, with no script errors and n
   "nonexistent texture" lines.
 - **Warped textures.** A texture another mod or map warps in ANIMDEFS refuses a shader. The engine prints one line
   and draws it as before. QuestZDoom's own data warps none of Doom's liquids.
-- **The lite shader switch** (`gl_lite_shader`) removes the engine's glow and the add colour. Living Liquids and
+- **The lite shader switch** (`gl_lite_shader`) removes the engine's glow and the add color. Living Liquids and
   screens still run there; the walls and floors stay plain.
 - **Material shaders off** (`gl_customshader 0`) turns the whole look off. A restart is needed either way.
 - **A switch turned off** lifts surfaces that have no shader (textures outside the Doom 1 / Doom 2 lists) by up to
@@ -369,12 +375,12 @@ tools/rig): it boots and runs with and without GITD, with no script errors and n
 
 ## Live page
 
-Open the RSQ GITD Neon page in a game alone and the game keeps running behind it while the world freezes: turn a row on or off and see it on the map at once. With the experimental Glow In The Dark loaded its two pages work the same way, and the pools are dealt again the moment its colours or profile change.
+Open the RSQ GITD Neon page in a game alone and the game keeps running behind it while the world freezes: turn a row on or off and see it on the map at once. With the experimental Glow In The Dark loaded its two pages work the same way, and the pools are dealt again the moment its colors or profile change.
 
 ## Monsters Take the Glow
 
 Neon page, on by default. Everything standing in a room picks up that room's floor glow: monsters, items and
-decorations are pulled a quarter of the way toward its colour, and follow it live (profiles, rerolls, reactions,
-the live menu). With RSQ Monsters and its tier packs loaded, the tier monsters also get a band of that colour
+decorations are pulled a quarter of the way toward its color, and follow it live (profiles, rerolls, reactions,
+the live menu). With RSQ Monsters and its tier packs loaded, the tier monsters also get a band of that color
 lighting them from the feet up, 64 units like the wall band (its own "Room Glow" row turns the band off). A room
-with no floor glow stays plain, and a map's own sprite colour is never touched.
+with no floor glow stays plain, and a map's own sprite color is never touched.

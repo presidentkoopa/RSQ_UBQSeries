@@ -4,6 +4,7 @@ version "4.14"
 // stock QuestZDoom 17.3 allows (ZScript and lumps only, no engine changes). See README.md and CREDITS.txt.
 #include "zscript/rsqgd/lookup.zs"   // RSQGD_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
 #include "zscript/rsqgd/rsqgd.zs"
+#include "zscript/rsqgd/rslook.zs"   // the RSQ Looks row (tools/rsmenu/gen_rslook.py)
 // RSQ GITD Neon, merged in (2026-12-15): neon line, living liquids, reactions, beacons (zscript/rsqne)
 #include "zscript/rsqne/handler.zs"
 #include "zscript/rsqne/beacons.zs"

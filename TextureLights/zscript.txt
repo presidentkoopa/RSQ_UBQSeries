@@ -4,6 +4,7 @@ version "4.14"
 // show lamps: found by arithmetic a slice a tic, kept as rows of numbers, shown only near a player. A lamp glows in the dark and its
 // light is painted onto the room, with the game's dynamic lights off. README.md says how and what it costs.
 #include "zscript/rstl/rsmenu.zs"   // tools/rsmenu, stamped with the prefix RSTL
+#include "zscript/rstl/rslook.zs"   // the RSQ Looks row (tools/rsmenu/gen_rslook.py)
 #include "zscript/rstl/core.zs"     // the table (RSTLDEFS) and the build
 #include "zscript/rstl/sheets.zs"   // the light a lamp throws, worked out a sheet at a time
 #include "zscript/rstl/windows.zs"  // light through windows: the sky's spill and the sun, from RSQ Environment's weather (experimental)

@@ -153,7 +153,7 @@ class RSEnv_Day
 		case RSEnv_Profile.P_EARTH:
 			{ static const String e[] = { "a clear day", "overcast", "snow", "a thunderstorm", "a bad day" }; return e[kind]; }
 		case RSEnv_Profile.P_HELL:
-			{ static const String h[] = { "smouldering", "ashfall", "ashfall", "a firestorm", "dread" }; return h[kind]; }
+			{ static const String h[] = { "smoldering", "ashfall", "ashfall", "a firestorm", "dread" }; return h[kind]; }
 		default:
 			{ static const String p[] = { "calm", "calm", "calm", "a meteor shower", "a meteor storm" }; return p[kind]; }
 		}

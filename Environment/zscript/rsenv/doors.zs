@@ -125,6 +125,7 @@ class RSEnv_Service : Service
 	//   "spill.strength" how much the sky's light spills in at a window, permille
 	//   "sky.key"        changes whenever painted light should be painted again
 	//   "flash"          tics left of a lightning or strike flash (0 none)
+	//   "day.time"       0 dawn, 1 day, 2 dusk, 3 night; -1 with the map's own time (RSQ Glow In The Dark's Each Dawn)
 	clearscope static int Outside(String request)
 	{
 		let h = RSEnv_WeatherHandler(StaticEventHandler.Find("RSEnv_WeatherHandler"));
@@ -139,6 +140,7 @@ class RSEnv_Service : Service
 		if (request ~== "spill.strength") return int(h.oSpill * 1000);
 		if (request ~== "sky.key") return h.oKey;
 		if (request ~== "flash") return h.flashT;
+		if (request ~== "day.time") return h.TimeShown();
 		return -1;
 	}
 }

@@ -10,6 +10,7 @@ server bool  rstl_shoot      = true;   // Shoot Out Lamps: a shot on a lamp puts
 server float rstl_bright     = 1.0;    // Brightness
 server int   rstl_range      = 1100;   // Range: lamps farther than this from every player are not shown
 server int   rstl_sheets     = 24;     // Lit Stretches At Once: most 512-unit stretches of floor and wall shown lit (each is one quad)
+nosave string rstl_mylook    = "";     // My Look: the RSQ Look settings this mod owns, saved by Save My Look (rslook.zs)
 nosave int   rstl_fills      = 300;    // Paint Speed: most runs of light painted a tic (this machine)
 server int   rstl_lightcount = 16;     // Dynamic Lights At Once
 server bool  rstl_debug      = false;  // console lines: the build's time and lamp count, and what is shown every 10 seconds

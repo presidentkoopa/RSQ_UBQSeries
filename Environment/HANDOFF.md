@@ -28,6 +28,16 @@ State as of 2026-12-17.
 - Our skies are the default now for every place (Phobos and Deimos the moon's meteor sky, Hell Hell's).
 - Rig: TestRig/maps/make_rig02.py writes rig02.wad (a dark room, a window and a doorway onto a courtyard);
   netevent RSEnvSun <yaw> sets the sun's compass, RSEnvTime 0 for a low dawn sun through the window.
+- "day.time" (0 dawn .. 3 night, -1 map's own) is answered for Glow In The Dark's Reroll Colors: Each Dawn.
+  Time of Day has After Dark (3: dusk or night) and Daytime (4: dawn or day).
+
+## RSQ Looks (owner 02:16-02:19)
+- One Look row (plus Save My Look) at the top of the Glow In The Dark, Environment and Texture Lights pages: Standard,
+  Arcade, Neon, Blackout, Daylight, My Look; Custom when changed. The table lives in tools/rsmenu/gen_rslook.py, which
+  stamps tools/rsmenu/rslook_template.zs into each mod as <P>_Looks (rslook.zs). Edit the table there and run it.
+- Standard is read from the CVARINFOs. Profile is in no Look on purpose (Shuffle and Randomize stay free).
+- My Look is three string cvars (rsqgd_mylook, rsenv_mylook, rstl_mylook): one cvar cannot live in two pk3s.
+- Glow In The Dark gained Night Indoors (rsqgd_nightin, ddz.zs) and Reroll Colors: Each Dawn (5, handler.zs Second).
 
 ## Art and how to rebuild it
 - `tools/gen_weather_art.py <PLAYPAL or IWAD>`: wisps, plumes, flames, embers, ash.
