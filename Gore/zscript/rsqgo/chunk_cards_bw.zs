@@ -27612,50 +27612,6 @@ class RSQGO_GW_WaffenSSHead : RSQGO_GBW_LimbBase
 	}
 }
 
-class RSQGO_GW_XDeathArachnotronHead : RSQGO_Chunk
-{
-	Default
-	{
-		Radius 1;
-		Height 1;
-		Speed 12;
-		Mass 1;
-		Bouncefactor 0.5;
-		Gravity 0.9;
-		Scale 1.0;
-		DeathSound "none";
-		SeeSound "none";
-		Decal "none";
-		BounceType "DoomCompat";
-		+DONTSPLASH;
-		+MISSILE;
-		+MOVEWITHSECTOR;
-		+NOBLOCKMAP;
-		+NOCLIP;
-		+NOGRAVITY;
-		+NOTELEPORT;
-		+SKYEXPLODE;
-	}
-	States
-	{
-	spawn:
-	R350_0:
-		NAHA A 4;
-		NAHA B 4;
-		NAHA C 4;
-		NAHA D 4;
-		NAHA E 4;
-		NAHA F 4;
-		NAHA G 4;
-		NAHA H 4;
-		goto R350_0;
-	death:
-		TNT1 A 0;
-		TNT1 A 0 RSQGO_Item('CrawlingDyingSpider', 0, 0, false);
-		stop;
-	}
-}
-
 class RSQGO_GW_XDeathArachnotronHead2 : RSQGO_GBW_XDeath1
 {
 	Default
@@ -27683,7 +27639,7 @@ class RSQGO_GW_XDeathArachnotronHead2 : RSQGO_GBW_XDeath1
 	States
 	{
 	spawn:
-	R351_0:
+	R350_0:
 		NAHB A 4;
 		NAHB B 4;
 		NAHB C 4;
@@ -27692,7 +27648,7 @@ class RSQGO_GW_XDeathArachnotronHead2 : RSQGO_GBW_XDeath1
 		NAHB F 4;
 		NAHB G 4;
 		NAHB H 4;
-		goto R351_0;
+		goto R350_0;
 	death:
 		TNT1 A 0 RSQGO_Missile('SmallBrainPiece', 10, 0, random(0, 360), 2, random(0, 160), true);
 		TNT1 A 0 RSQGO_Missile('SmallBrainPiece', 10, 0, random(0, 360), 2, random(0, 160), true);
@@ -27791,10 +27747,10 @@ class RSQGO_GW_XDeathArchVile : RSQGO_GW_GibArchVile
 	States
 	{
 	spawn:
-	R352_0:
+	R351_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		VILP A 4 RSQGO_Missile('BloodTrails', 0, 0, 180, 2, 0, true);
-		goto R352_0;
+		goto R351_0;
 	F_death:
 		VILP B 0;
 		VILP B 0 RSQGO_Become(0, false, true);
@@ -27883,7 +27839,7 @@ class RSQGO_GW_XDeathArchvileArm : RSQGO_GW_Gib_ArchvileArm
 	States
 	{
 	spawn:
-	R353_0:
+	R352_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		DIAG A 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -27894,7 +27850,7 @@ class RSQGO_GW_XDeathArchvileArm : RSQGO_GW_Gib_ArchvileArm
 		DIAG F 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		DIAG G 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		DIAG H 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R353_0;
+		goto R352_0;
 	F_death:
 		DIAG G 2;
 		DIAG F 2;
@@ -28258,7 +28214,7 @@ class RSQGO_GW_XDeathArchvileLeg : RSQGO_GW_Gib_ArchvileLeg
 	States
 	{
 	spawn:
-	R357_0:
+	R356_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		DIAG I 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -28269,7 +28225,7 @@ class RSQGO_GW_XDeathArchvileLeg : RSQGO_GW_Gib_ArchvileLeg
 		DIAG N 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		DIAG O 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		DIAG P 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R357_0;
+		goto R356_0;
 	F_death:
 		DIAG J 1;
 		DIAG E 0 RSQGO_Become(0, false, false);
@@ -28452,7 +28408,7 @@ class RSQGO_GW_XDeathArm1Kicked : RSQGO_GBW_XDeathArm1
 		TNT1 A 0 { bNOCLIP = true; }
 		XARM A 2;
 		TNT1 A 0 { bNOCLIP = false; }
-	R359_0:
+	R358_0:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
@@ -28460,7 +28416,7 @@ class RSQGO_GW_XDeathArm1Kicked : RSQGO_GBW_XDeathArm1
 		XARM B 6 RSQGO_Missile('Brutal_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		XARM C 6 RSQGO_Missile('Brutal_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		XARM D 6 RSQGO_Missile('Brutal_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R359_0;
+		goto R358_0;
 	Death:
 		TNT1 A 0 RSQGO_DeathEntry;
 		stop;
@@ -28935,13 +28891,13 @@ class RSQGO_GW_XDeathBaronofHellTorso : RSQGO_GW_Gib_BaronofHellTorso
 	States
 	{
 	spawn:
-	R364_0:
+	R363_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		GORD A 4 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GORD B 4 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GORD C 4 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GORD D 4 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R364_0;
+		goto R363_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Green_BloodSpot', 0, 1, false);
 		GORD E 1;
@@ -29588,7 +29544,7 @@ class RSQGO_GW_XDeathBullLeg12 : RSQGO_GW_Gib_DemonLeg
 	States
 	{
 	spawn:
-	R389_0:
+	R388_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		LEG8 A 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -29599,7 +29555,7 @@ class RSQGO_GW_XDeathBullLeg12 : RSQGO_GW_Gib_DemonLeg
 		LEG8 F 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG8 G 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG8 H 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R389_0;
+		goto R388_0;
 	F_death:
 		LEG8 I 1;
 		LEG8 I 0 RSQGO_Become(0, false, false);
@@ -29688,7 +29644,7 @@ class RSQGO_GW_XDeathChainArm : RSQGO_GW_Gib_ChainARm
 	States
 	{
 	spawn:
-	R395_0:
+	R394_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		HND3 A 5;
@@ -29699,7 +29655,7 @@ class RSQGO_GW_XDeathChainArm : RSQGO_GW_Gib_ChainARm
 		HND3 F 5;
 		HND3 G 5;
 		HND3 H 5;
-		goto R395_0;
+		goto R394_0;
 	F_death:
 		HND3 A 1;
 		HND3 A 0 RSQGO_Become(0, false, false);
@@ -30261,7 +30217,7 @@ class RSQGO_GW_XDeathChainLeg : RSQGO_GW_Gib_ChainLeg
 	States
 	{
 	spawn:
-	R401_0:
+	R400_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		LEG3 A 5;
@@ -30272,7 +30228,7 @@ class RSQGO_GW_XDeathChainLeg : RSQGO_GW_Gib_ChainLeg
 		LEG3 F 5;
 		LEG3 G 5;
 		LEG3 H 5;
-		goto R401_0;
+		goto R400_0;
 	F_death:
 		LEG3 A 1;
 		LEG3 A 0 RSQGO_Become(0, false, false);
@@ -30359,7 +30315,7 @@ class RSQGO_GW_XDeathCyberdemonARm : RSQGO_GW_CyberdemonArm
 	States
 	{
 	spawn:
-	R404_0:
+	R403_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 A_JumpIf(vel.z == 0, "F_death");
@@ -30371,7 +30327,7 @@ class RSQGO_GW_XDeathCyberdemonARm : RSQGO_GW_CyberdemonArm
 		CYGA F 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		CYGA G 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		CYGA H 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
-		goto R404_0;
+		goto R403_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		CYGA B 1;
@@ -30459,7 +30415,7 @@ class RSQGO_GW_XDeathCyberdemonGun : RSQGO_GW_CyberdemonGun
 	States
 	{
 	spawn:
-	R405_0:
+	R404_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 A_JumpIf(vel.z == 0, "F_death");
@@ -30471,7 +30427,7 @@ class RSQGO_GW_XDeathCyberdemonGun : RSQGO_GW_CyberdemonGun
 		CYGG F 3;
 		CYGG G 3;
 		CYGG H 3;
-		goto R405_0;
+		goto R404_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		CYGG B 1;
@@ -30559,7 +30515,7 @@ class RSQGO_GW_XDeathCyberdemonHead : RSQGO_GW_CyberdemonHead
 	States
 	{
 	spawn:
-	R406_0:
+	R405_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 A_JumpIf(vel.z == 0, "F_death");
@@ -30571,7 +30527,7 @@ class RSQGO_GW_XDeathCyberdemonHead : RSQGO_GW_CyberdemonHead
 		XHE8 F 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		XHE8 G 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		XHE8 H 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
-		goto R406_0;
+		goto R405_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		XHE8 B 1;
@@ -30659,7 +30615,7 @@ class RSQGO_GW_XDeathCyberdemonPiece : RSQGO_GW_CyberdemonPiece
 	States
 	{
 	spawn:
-	R407_0:
+	R406_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 A_JumpIf(vel.z == 0, "F_death");
@@ -30671,7 +30627,7 @@ class RSQGO_GW_XDeathCyberdemonPiece : RSQGO_GW_CyberdemonPiece
 		CYGP F 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		CYGP G 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		CYGP H 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
-		goto R407_0;
+		goto R406_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		CYGP B 1;
@@ -30759,7 +30715,7 @@ class RSQGO_GW_XDeathCyberdemonTorso : RSQGO_GW_CyberdemonTorso
 	States
 	{
 	spawn:
-	R408_0:
+	R407_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 A_JumpIf(vel.z == 0, "F_death");
@@ -30771,7 +30727,7 @@ class RSQGO_GW_XDeathCyberdemonTorso : RSQGO_GW_CyberdemonTorso
 		CYGT F 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		CYGT G 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
 		CYGT H 3 RSQGO_Missile('Brutal_FlyingBlood', 1, 0, random(0, 360), 2, random(20, 40), true);
-		goto R408_0;
+		goto R407_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		CYGT B 1;
@@ -31294,10 +31250,10 @@ class RSQGO_GW_XDeathHalfDemon : RSQGO_GW_Gib_HalfDemon
 	States
 	{
 	spawn:
-	R451_0:
+	R450_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		SARC E 12;
-		goto R451_0;
+		goto R450_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		SARC F 1 RSQGO_Become(0, false, true);
@@ -31411,11 +31367,11 @@ class RSQGO_GW_XDeathHalfImp : RSQGO_GW_HalfImpGib
 	States
 	{
 	spawn:
-	R453_0:
+	R452_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TROG K 12 RSQGO_Missile('Brutal_FlyingBloodTrail', 0, 0, 180, 2, 0, true);
-		goto R453_0;
+		goto R452_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TROG K 0 RSQGO_Become(0, false, true);
@@ -31492,7 +31448,7 @@ class RSQGO_GW_XDeathHalfImpUpperPart32 : RSQGO_GW_Gib_HalfImpUpperPart32
 	States
 	{
 	spawn:
-	R454_0:
+	R453_0:
 		HND4 I 3 RSQGO_Missile('Brutal_LiquidBlood', 0, 0, 0, 1, 0, true);
 		HND4 J 3 RSQGO_Missile('Brutal_LiquidBlood', 0, 0, 0, 1, 0, true);
 		HND4 K 3 RSQGO_Missile('Brutal_LiquidBlood', 0, 0, 0, 1, 0, true);
@@ -31502,7 +31458,7 @@ class RSQGO_GW_XDeathHalfImpUpperPart32 : RSQGO_GW_Gib_HalfImpUpperPart32
 		HND4 O 3 RSQGO_Missile('Brutal_LiquidBlood', 0, 0, 0, 1, 0, true);
 		HND4 P 3 RSQGO_Missile('Brutal_LiquidBlood', 0, 0, 0, 1, 0, true);
 		HND4 Q 3 RSQGO_Missile('Brutal_LiquidBlood', 0, 0, 0, 1, 0, true);
-		goto R454_0;
+		goto R453_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 RSQGO_Item('Blood', 0, 10, false);
@@ -31587,11 +31543,11 @@ class RSQGO_GW_XDeathHalfMarine : RSQGO_GW_HalfMarineGib
 	States
 	{
 	spawn:
-	R455_0:
+	R454_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		HPLA A 12 RSQGO_Missile('Brutal_FlyingBloodTrail', 0, 0, 180, 2, 0, true);
-		goto R455_0;
+		goto R454_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		HPLA A 0 RSQGO_Become(0, false, true);
@@ -31671,11 +31627,11 @@ class RSQGO_GW_XDeathHalfSergeant : RSQGO_GW_GibHalfSergeant
 	States
 	{
 	spawn:
-	R456_0:
+	R455_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		SP2X F 12 RSQGO_Missile('BloodTrails', 0, 0, 180, 2, 0, true);
-		goto R456_0;
+		goto R455_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		SP2X G 0 RSQGO_Become(0, false, true);
@@ -31755,10 +31711,10 @@ class RSQGO_GW_XDeathHalfSergeant2 : RSQGO_GW_Gib_HalfSergeant2
 	States
 	{
 	spawn:
-	R457_0:
+	R456_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		SZD1 I 12;
-		goto R457_0;
+		goto R456_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		SZD1 I 1 RSQGO_Become(0, false, true);
@@ -31840,7 +31796,7 @@ class RSQGO_GW_XDeathHalfShotgunguyNoArmNoHead : RSQGO_GW_Gib_HalfShotgunguyNoAr
 	States
 	{
 	spawn:
-	R458_0:
+	R457_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		SPSX G 4;
 		SPSX H 4;
@@ -31850,7 +31806,7 @@ class RSQGO_GW_XDeathHalfShotgunguyNoArmNoHead : RSQGO_GW_Gib_HalfShotgunguyNoAr
 		SPSX L 4;
 		SPSX M 4;
 		SPSX N 4;
-		goto R458_0;
+		goto R457_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 RSQGO_Item('Blood', 0, 5, false);
@@ -31885,11 +31841,11 @@ class RSQGO_GW_XDeathHalfSKeleton : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R459_0:
+	R458_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "death");
 		SKEX F 12 RSQGO_Missile('Brutal_FlyingBloodTrail', 0, 0, 180, 2, 0, true);
-		goto R459_0;
+		goto R458_0;
 	death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		SKEX F 0 RSQGO_Item('GibHalfSKeleton', 0, 0, true);
@@ -31966,10 +31922,10 @@ class RSQGO_GW_XDeathHalfZombieman : RSQGO_GW_Gib_HalfZombieMan
 	States
 	{
 	spawn:
-	R460_0:
+	R459_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		POSX F 12;
-		goto R460_0;
+		goto R459_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		POSX F 1 RSQGO_Become(0, false, true);
@@ -32003,11 +31959,11 @@ class RSQGO_GW_XDeathHalfZombieman2 : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R461_0:
+	R460_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "death");
 		PP2X F 12 RSQGO_Missile('BloodTrails', 0, 0, 180, 2, 0, true);
-		goto R461_0;
+		goto R460_0;
 	death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		PP2X G -1;
@@ -32084,10 +32040,10 @@ class RSQGO_GW_XDeathHalfZombiemanDown : RSQGO_GW_GibHalfZombiemanDown
 	States
 	{
 	spawn:
-	R462_0:
+	R461_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		POSX D 12;
-		goto R462_0;
+		goto R461_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		POSX E 0 RSQGO_Become(0, false, true);
@@ -32168,7 +32124,7 @@ class RSQGO_GW_XDeathHalfZombiemanNoArmNoHead : RSQGO_GW_Gib_HalfZombieManNoArmN
 	States
 	{
 	spawn:
-	R463_0:
+	R462_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		POSX G 4;
 		POSX H 4;
@@ -32178,7 +32134,7 @@ class RSQGO_GW_XDeathHalfZombiemanNoArmNoHead : RSQGO_GW_Gib_HalfZombieManNoArmN
 		POSX L 4;
 		POSX M 4;
 		POSX N 4;
-		goto R463_0;
+		goto R462_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 RSQGO_Item('Blood', 0, 5, false);
@@ -32221,7 +32177,7 @@ class RSQGO_GW_XDeathHellKnightArm : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R471_0:
+	R470_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "death");
 		GHKA A 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKA B 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -32231,7 +32187,7 @@ class RSQGO_GW_XDeathHellKnightArm : RSQGO_Chunk
 		GHKA F 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKA G 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKA H 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R471_0;
+		goto R470_0;
 	death:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Item('Gib_HellKnightArm', 0, 0, false);
@@ -32563,7 +32519,7 @@ class RSQGO_GW_XDeathHellKnightLeg : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R475_0:
+	R474_0:
 		TNT1 A 0 RSQGO_Item('Green_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "death");
 		GHKL A 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -32573,7 +32529,7 @@ class RSQGO_GW_XDeathHellKnightLeg : RSQGO_Chunk
 		GHKL E 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKL F 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKL G 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R475_0;
+		goto R474_0;
 	death:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Item('Gib_HellKnightLeg', 0, 0, false);
@@ -32671,7 +32627,7 @@ class RSQGO_GW_XDeathHellKnightTorso : RSQGO_GW_Gib_HellKnightTorso
 	States
 	{
 	spawn:
-	R476_0:
+	R475_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		GHKT A 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKT B 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -32681,7 +32637,7 @@ class RSQGO_GW_XDeathHellKnightTorso : RSQGO_GW_Gib_HellKnightTorso
 		GHKT F 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKT G 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
 		GHKT H 3 RSQGO_Missile('Green_FlyingBloodTrail', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R476_0;
+		goto R475_0;
 	F_death:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Item('Green_BLood', 0, 0, false);
@@ -32772,7 +32728,7 @@ class RSQGO_GW_XDeathImpArm : RSQGO_GW_Gib_ImpArm
 	States
 	{
 	spawn:
-	R477_0:
+	R476_0:
 		TNT1 A 0;
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		HND4 A 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -32783,7 +32739,7 @@ class RSQGO_GW_XDeathImpArm : RSQGO_GW_Gib_ImpArm
 		HND4 F 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		HND4 G 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		HND4 H 4 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R477_0;
+		goto R476_0;
 	F_death:
 		HND4 X 1;
 		HND4 X 0 RSQGO_Become(0, false, true);
@@ -33250,7 +33206,7 @@ class RSQGO_GW_XDeathImpLeg : RSQGO_GW_Gib_ImpLeg
 	States
 	{
 	spawn:
-	R482_0:
+	R481_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		LEG4 A 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -33261,7 +33217,7 @@ class RSQGO_GW_XDeathImpLeg : RSQGO_GW_Gib_ImpLeg
 		LEG4 F 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG4 G 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG4 H 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R482_0;
+		goto R481_0;
 	F_death:
 		LEG4 I 1;
 		LEG4 I 0 RSQGO_Become(0, false, false);
@@ -33301,7 +33257,7 @@ class RSQGO_GW_XDeathMancubusArm : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R498_0:
+	R497_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "death");
 		MANA A 3;
 		MANA B 3;
@@ -33310,7 +33266,7 @@ class RSQGO_GW_XDeathMancubusArm : RSQGO_Chunk
 		MANA E 3;
 		MANA F 3;
 		MANA G 3;
-		goto R498_0;
+		goto R497_0;
 	death:
 		TNT1 A 0 ACS_NamedExecuteAlways("NODemonWeapons");
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
@@ -33673,7 +33629,7 @@ class RSQGO_GW_XDeathMancubusLeg : RSQGO_GW_GibMancubusLeg
 	States
 	{
 	spawn:
-	R502_0:
+	R501_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 A_JumpIf(vel.z == 0, "F_death");
 		MAN4 A 3;
@@ -33684,7 +33640,7 @@ class RSQGO_GW_XDeathMancubusLeg : RSQGO_GW_GibMancubusLeg
 		MAN4 F 3;
 		MAN4 G 3;
 		MAN4 H 3;
-		goto R502_0;
+		goto R501_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		MAN4 B 1;
@@ -33777,7 +33733,7 @@ class RSQGO_GW_XDeathMancubusTOrso : RSQGO_GW_GibMancubusTorso
 	States
 	{
 	spawn:
-	R503_0:
+	R502_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		TNT1 A 0 A_JumpIf(vel.z == 0, "F_death");
 		MANA I 3;
@@ -33787,7 +33743,7 @@ class RSQGO_GW_XDeathMancubusTOrso : RSQGO_GW_GibMancubusTorso
 		MANA M 3;
 		MANA N 3;
 		MANA O 3;
-		goto R503_0;
+		goto R502_0;
 	F_death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		MANA B 0;
@@ -33924,7 +33880,7 @@ class RSQGO_GW_XDeathmutantHeadpiece1 : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R509_0:
+	R508_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "death");
 		ZMU8 A 6;
 		ZMU8 B 6;
@@ -33934,7 +33890,7 @@ class RSQGO_GW_XDeathmutantHeadpiece1 : RSQGO_Chunk
 		ZMU8 F 6;
 		ZMU8 G 6;
 		ZMU8 H 6;
-		goto R509_0;
+		goto R508_0;
 	death:
 		TNT1 A 0 A_Jump(120, "death2");
 		ZMU8 A -1;
@@ -34675,7 +34631,7 @@ class RSQGO_GW_XDeathSargeLeg1 : RSQGO_GW_Gib_SargeLeg
 	States
 	{
 	spawn:
-	R541_0:
+	R540_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		LEG2 A 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -34686,7 +34642,7 @@ class RSQGO_GW_XDeathSargeLeg1 : RSQGO_GW_Gib_SargeLeg
 		LEG2 F 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG2 G 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG2 H 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R541_0;
+		goto R540_0;
 	F_death:
 		LEG2 A 1;
 		LEG2 A 0 RSQGO_Become(0, false, false);
@@ -34775,7 +34731,7 @@ class RSQGO_GW_XDeathSargeLeg2 : RSQGO_GW_Gib_SargeLeg2
 	States
 	{
 	spawn:
-	R542_0:
+	R541_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		LEG2 A 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG2 B 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -34785,7 +34741,7 @@ class RSQGO_GW_XDeathSargeLeg2 : RSQGO_GW_Gib_SargeLeg2
 		LEG2 F 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG2 G 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG2 H 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R542_0;
+		goto R541_0;
 	F_death:
 		LEG2 E 1;
 		LEG2 E 1 RSQGO_Become(0, false, false);
@@ -35210,10 +35166,10 @@ class RSQGO_GW_XDeathStomach : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R567_0:
+	R566_0:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		XSTO A 24 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R567_0;
+		goto R566_0;
 	death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 1, false);
 		XSTO E 0 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 180), 2, random(0, 180), true);
@@ -35261,7 +35217,7 @@ class RSQGO_GW_XDeathVolcabusArm : RSQGO_Chunk
 	States
 	{
 	spawn:
-	R594_0:
+	R593_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "death");
 		VOLA A 3;
 		VOLA B 3;
@@ -35271,7 +35227,7 @@ class RSQGO_GW_XDeathVolcabusArm : RSQGO_Chunk
 		VOLA F 3;
 		VOLA G 3;
 		VOLA H 3;
-		goto R594_0;
+		goto R593_0;
 	death:
 		TNT1 A 0 RSQGO_Item('Brutal_BloodSpot', 0, 0, true);
 		VOLA I -1;
@@ -35440,7 +35396,7 @@ class RSQGO_GW_XDeathZombieLeg2 : RSQGO_GW_Gib_ZombieLeg2
 	States
 	{
 	spawn:
-	R602_0:
+	R601_0:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "F_death");
 		LEG1 A 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG1 B 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
@@ -35450,7 +35406,7 @@ class RSQGO_GW_XDeathZombieLeg2 : RSQGO_GW_Gib_ZombieLeg2
 		LEG1 F 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG1 G 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
 		LEG1 H 5 RSQGO_Missile('Brutal_FlyingBloodTrail5', 0, 0, random(0, 360), 2, random(0, 360), true);
-		goto R602_0;
+		goto R601_0;
 	F_death:
 		LEG1 J 1;
 		TNT1 A 0 RSQGO_Become(0, false, false);
@@ -36177,7 +36133,7 @@ class RSQGO_GW_BLUEMP40EmptyClip : RSQGO_GBW_EmptyBrass
 	{
 	spawn:
 		TNT1 A 7 A_StartSound("NULL", CHAN_BODY, 0, 1, ATTN_NORM);
-	R612_0:
+	R611_0:
 		BCLI A 4;
 		BCLI B 4;
 		BCLI C 4;
@@ -36186,15 +36142,15 @@ class RSQGO_GW_BLUEMP40EmptyClip : RSQGO_GBW_EmptyBrass
 		BCLI F 4;
 		BCLI G 4;
 		BCLI H 4;
-		goto R612_0;
+		goto R611_0;
 	death:
-	R612_1:
+	R611_1:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Janitor();
 		TNT1 A 0 RSQGO_Janitor2();
 		BCLI G 250 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "Null");
-		goto R612_1;
+		goto R611_1;
 	}
 }
 
@@ -36272,13 +36228,13 @@ class RSQGO_GW_EmptyASGAmmo : RSQGO_GBW_EmptyClip
 		EASG H 4;
 		stop;
 	death:
-	R613_0:
+	R612_0:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Janitor();
 		TNT1 A 0 RSQGO_Janitor2();
 		EASG G 350 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "Null");
-		goto R613_0;
+		goto R612_0;
 	}
 }
 
@@ -36411,13 +36367,13 @@ class RSQGO_GW_EmptyCell : RSQGO_GBW_EmptyClip
 		ECEL A 4;
 		stop;
 	death:
-	R615_0:
+	R614_0:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Janitor();
 		TNT1 A 0 RSQGO_Janitor2();
 		ECEL A 350 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "Null");
-		goto R615_0;
+		goto R614_0;
 	}
 }
 
@@ -36532,13 +36488,13 @@ class RSQGO_GW_EmptyClip2 : RSQGO_GBW_EmptyClip
 		ECL2 H 4;
 		stop;
 	death:
-	R617_0:
+	R616_0:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Janitor();
 		TNT1 A 0 RSQGO_Janitor2();
 		ECL2 G 350 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "Null");
-		goto R617_0;
+		goto R616_0;
 	}
 }
 
@@ -36616,13 +36572,13 @@ class RSQGO_GW_EmptyRocketChamber : RSQGO_GBW_EmptyClip
 		RCSE H 4;
 		stop;
 	death:
-	R618_0:
+	R617_0:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Janitor();
 		TNT1 A 0 RSQGO_Janitor2();
 		RCSE G 350 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "Null");
-		goto R618_0;
+		goto R617_0;
 	}
 }
 
@@ -36737,30 +36693,30 @@ class RSQGO_GW_MGLinks : RSQGO_GBW_EmptyBrass
 		TNT1 A 0 RSQGO_Janitor2();
 		LCPJ A 0 A_Jump(256, "rest1", "rest2", "rest3", "rest4", "rest5");
 	rest1:
-	R620_0:
+	R619_0:
 		CLIN F 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R620_0;
+		goto R619_0;
 	rest2:
-	R620_1:
+	R619_1:
 		CLIN B 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R620_1;
+		goto R619_1;
 	rest3:
-	R620_2:
+	R619_2:
 		CLIN F 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R620_2;
+		goto R619_2;
 	rest4:
-	R620_3:
+	R619_3:
 		CLIN B 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R620_3;
+		goto R619_3;
 	rest5:
-	R620_4:
+	R619_4:
 		CLIN F 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R620_4;
+		goto R619_4;
 	stoping:
 		TNT1 A 0;
 		stop;
@@ -36800,7 +36756,7 @@ class RSQGO_GW_MP40EmptyClip : RSQGO_GBW_EmptyBrass
 	{
 	spawn:
 		TNT1 A 7 A_StartSound("NULL", CHAN_BODY, 0, 1, ATTN_NORM);
-	R621_0:
+	R620_0:
 		MCLI A 4;
 		MCLI B 4;
 		MCLI C 4;
@@ -36809,15 +36765,15 @@ class RSQGO_GW_MP40EmptyClip : RSQGO_GBW_EmptyBrass
 		MCLI F 4;
 		MCLI G 4;
 		MCLI H 4;
-		goto R621_0;
+		goto R620_0;
 	death:
-	R621_1:
+	R620_1:
 		TNT1 A 0;
 		TNT1 A 0 RSQGO_Janitor();
 		TNT1 A 0 RSQGO_Janitor2();
 		MCLI G 250 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "Null");
-		goto R621_1;
+		goto R620_1;
 	}
 }
 
@@ -36898,30 +36854,30 @@ class RSQGO_GW_PistolCasing : RSQGO_GBW_EmptyBrass
 		TNT1 A 0 RSQGO_Janitor2();
 		LCPJ A 0 A_Jump(256, "rest1", "rest2", "rest3", "rest4", "rest5");
 	rest1:
-	R622_0:
+	R621_0:
 		C4S1 I 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R622_0;
+		goto R621_0;
 	rest2:
-	R622_1:
+	R621_1:
 		C4S1 J 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R622_1;
+		goto R621_1;
 	rest3:
-	R622_2:
+	R621_2:
 		C4S1 K 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R622_2;
+		goto R621_2;
 	rest4:
-	R622_3:
+	R621_3:
 		C4S1 L 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R622_3;
+		goto R621_3;
 	rest5:
-	R622_4:
+	R621_4:
 		C4S1 M 210 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R622_4;
+		goto R621_4;
 	stoping:
 		TNT1 A 0;
 		stop;
@@ -36999,45 +36955,45 @@ class RSQGO_GW_ShotgunCasing : RSQGO_GBW_EmptyBrass
 		TNT1 A 0 RSQGO_Item('MicroSmokeColumn', 0, 0, false);
 		LCPJ A 0 A_Jump(256, "rest1", "rest2", "rest3", "rest4", "rest5", "rest6", "rest7", "rest8");
 	rest1:
-	R623_0:
+	R622_0:
 		C4S2 I 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_0;
+		goto R622_0;
 	rest2:
-	R623_1:
+	R622_1:
 		C4S2 J 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_1;
+		goto R622_1;
 	rest3:
-	R623_2:
+	R622_2:
 		C4S2 K 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_2;
+		goto R622_2;
 	rest4:
-	R623_3:
+	R622_3:
 		C4S2 L 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_3;
+		goto R622_3;
 	rest5:
-	R623_4:
+	R622_4:
 		C4S2 M 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_4;
+		goto R622_4;
 	rest6:
-	R623_5:
+	R622_5:
 		C4S2 I 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_5;
+		goto R622_5;
 	rest7:
-	R623_6:
+	R622_6:
 		C4S2 J 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_6;
+		goto R622_6;
 	rest8:
-	R623_7:
+	R622_7:
 		C4S2 K 200 { RSQGO_LongRest(); }
 		TNT1 A 0 RSQGO_JumpIfLowGfx(1, "stoping");
-		goto R623_7;
+		goto R622_7;
 	stoping:
 		TNT1 A 0;
 		stop;
@@ -37076,7 +37032,7 @@ class RSQGO_GW_underwaterEmptyBrass : RSQGO_GBW_EmptyBrass
 	States
 	{
 	spawn:
-	R624_0:
+	R623_0:
 		BLUD C 0 ThrustThingZ(0, 7, 1, 0);
 		C4S3 A 3;
 		C4S3 B 3;
@@ -37098,7 +37054,7 @@ class RSQGO_GW_underwaterEmptyBrass : RSQGO_GBW_EmptyBrass
 		C4S3 G 3;
 		C4S3 H 3;
 		TNT1 A 0 RSQGO_Item('BUBULZ', 0, 0, false);
-		goto R624_0;
+		goto R623_0;
 	death:
 		goto B6_1;
 	rest1:
@@ -37411,7 +37367,6 @@ extend class RSQGO_Gibs
 		AddBW('UberMutantHead', 'RSQGO_GW_UberMutantHead');
 		AddBW('UberSoldatHead', 'RSQGO_GW_UberSoldatHead');
 		AddBW('WaffenSSHead', 'RSQGO_GW_WaffenSSHead');
-		AddBW('XDeathArachnotronHead', 'RSQGO_GW_XDeathArachnotronHead');
 		AddBW('XDeathArachnotronHead2', 'RSQGO_GW_XDeathArachnotronHead2');
 		AddBW('XDeathArchVile', 'RSQGO_GW_XDeathArchVile');
 		AddBW('XDeathArchvileArm', 'RSQGO_GW_XDeathArchvileArm');

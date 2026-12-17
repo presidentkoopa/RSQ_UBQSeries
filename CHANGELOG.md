@@ -52,6 +52,21 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   eroding instead of fading; the meteor set is kitbashed from the owner's RPG Maker VX Ace and PMD rips. Weather Size
   slider (Test and Debug) for tuning in the headset.
 - Built for PCVR (owner: "fuck quest"). `Environment/zscript/rsenv/weather.zs`, `day.zs`.
+## 2026-12-17: RSQ Optimization: all of Brutal Wolfenstein II's gore (owner 02:28)
+
+- **Its own sets for the rest of the gore,** read from its pk3 by `tools/gen_parent_bw.py` (never edited): meat, limbs
+  and casings (`chunk_cards_bw.zs`, 391 classes, its purple blood liquid `isoverpblood` after Brutal Doom's), floor
+  and ceiling blood, drips and boot smears (`residue_cards_bw.zs`, 90 cards with its purple mutant blood), death
+  groups and wall blood (`death_cards_bw.zs`, 55 recipes, 14 wall cards), from its own takeover table
+  (`generated/takeover_table_bw.txt`). Residue and deaths build its set in place of Brutal Doom's; the manager sends
+  the classes it changed to these sets instead of leaving them to it (134 of the 210 now ours).
+- gen_gore.py: death groups are read from its GoreGroups.dec too (the rule asked for Brutal Doom's pack by label).
+- Left to it: 35 smoke, fire, torch and spark classes it changed (none among the busiest classes on its first map) and
+  classes that run its ACS or give inventory.
+- Rig: eight of its soldiers blown up by barrels 630 actors at peak alone, 195 with RSQ Optimization; the scripted
+  fight 388 -> 114; BW3E1M1 with every monster woken 319 -> 192. Brutal Doom 22: unchanged (peak 45). RSQ
+  Optimization alone: loads with the same 8 old warnings.
+
 ## 2026-12-17: RSQ Optimization works on Brutal Wolfenstein II (owner 01:15, 01:33)
 
 - **Brutal Wolfenstein II v0.2** (ZioMcCall) reuses Brutal Doom 22's class names, many with older recipes, and our

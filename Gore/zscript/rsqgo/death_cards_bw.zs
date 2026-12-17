@@ -29,48 +29,55 @@ class RSQGO_DW_BlueBloodSplinter : RSQGO_DeathRun { Default { RSQGO_DeathRun.Rec
 class RSQGO_DW_GreenBloodSplinter : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 3; Speed 0; Radius 20; Height 16; } }
 class RSQGO_DW_BaronOfHellHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 4; Speed 0; Radius 1; Height 1; } }
 class RSQGO_DW_BaronXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 5; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_BullXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 6; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_CacoXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 7; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_ChaingunguyHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 8; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_ChainXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 9; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_CyberXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 10; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_GenericHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 11; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_GibsZ : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 12; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_GibZ : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 13; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_HellKnightHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 14; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_HellKnightHeadExplodeHalf : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 15; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_ImpHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 16; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_ImpXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 17; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_InvaderZimXdeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 18; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_KnightXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 19; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_MancubusHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 20; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_MarineXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 21; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_MeatDeathSmall : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 22; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_MuchBlood : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 23; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood2 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 24; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood2_P : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 25; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood2Blue : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 26; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood2Green : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 27; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood3 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 28; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood3Blue : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 29; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood3Green : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 30; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBlood_P : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 31; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBloodBlue : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 32; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_MuchBloodGreen : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 33; Speed 0; Radius 20; Height 16; } }
-class RSQGO_DW_NaziHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 34; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_NaziHeadExplode2 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 35; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_NightMareDemonXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 36; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_PinkyHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 37; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_RipCaco : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 38; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_RipGuts : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 39; Speed 1; Radius 2; Height 2; } }
-class RSQGO_DW_RipImp : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 40; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_RipSergeant : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 41; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_RipZombieMan : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 42; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_RipZombieman2 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 43; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_SargeXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 44; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_ShotgunguyHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 45; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_ZombiemanHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 46; Speed 0; Radius 1; Height 1; } }
-class RSQGO_DW_ZombieXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 47; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_BlueMeatDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 6; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_BullXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 7; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_CacoXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 8; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_ChaingunguyHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 9; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_ChainXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 10; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_CyberXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 11; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_FatalityZombieMan : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 12; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_GenericHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 13; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_GibsZ : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 14; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_GibZ : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 15; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_HalfManDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 16; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_HellKnightHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 17; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_HellKnightHeadExplodeHalf : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 18; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_ImpHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 19; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_ImpXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 20; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_InvaderZimXdeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 21; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_KnightXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 22; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_MancubusHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 23; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_MarineXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 24; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_MeatDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 25; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_MeatDeathSmall : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 26; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_MuchBlood : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 27; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood2 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 28; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood2_P : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 29; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood2Blue : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 30; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood2Green : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 31; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood3 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 32; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood3Blue : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 33; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood3Green : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 34; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBlood_P : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 35; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBloodBlue : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 36; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchBloodGreen : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 37; Speed 0; Radius 20; Height 16; } }
+class RSQGO_DW_MuchMeatDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 38; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_NaziHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 39; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_NaziHeadExplode2 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 40; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_NightMareDemonXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 41; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_PinkyHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 42; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_RipCaco : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 43; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_RipGuts : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 44; Speed 1; Radius 2; Height 2; } }
+class RSQGO_DW_RipImp : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 45; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_RipSergeant : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 46; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_RipZombieMan : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 47; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_RipZombieman2 : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 48; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_SargeXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 49; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_ShotgunguyHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 50; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_SmalllMeatDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 51; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_SpiderDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 52; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_ZombiemanHeadExplode : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 53; Speed 0; Radius 1; Height 1; } }
+class RSQGO_DW_ZombieXDeath : RSQGO_DeathRun { Default { RSQGO_DeathRun.Recipe 54; Speed 0; Radius 1; Height 1; } }
 
 extend class RSQGO_Deaths
 {
@@ -239,7 +246,21 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("BullXDeath", "RSQGO_DW_BullXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 6
+		Rec("BlueMeatDeath", "RSQGO_DW_BlueMeatDeath", true, true, 1, -1, "0 -1 -1 -1 -1");  // 6
+		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1Blue", "XDeath1Blue", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1Blue", "XDeath1Blue", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2Blue", "XDeath2Blue", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3Blue", "XDeath3Blue", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3Blue", "XDeath3Blue", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Blue_FlyingBlood", "Blue_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Blue_FlyingBlood", "Blue_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Blue_FlyingBlood", "Blue_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		Rec("BullXDeath", "RSQGO_DW_BullXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 7
 		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
@@ -347,7 +368,7 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("CacoXDeath", "RSQGO_DW_CacoXDeath", true, true, 1, -1, "0 -1 -1 -1 -1");  // 7
+		Rec("CacoXDeath", "RSQGO_DW_CacoXDeath", true, true, 1, -1, "0 -1 -1 -1 -1");  // 8
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "60 0 r0:360 258 r30:70 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "60 0 r0:360 258 r30:70 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "60 0 r0:360 258 r30:70 0 0 0 0");
@@ -385,7 +406,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 0, -1, "CacoXDeath7", "CacoXdeath7", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "CacoXDeath7", "CacoXdeath7", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 1, 0, -1, "BlueBigBloodSpot", "BlueBigBloodSpot", "0 0 0 0 0 0 0 0 0");
-		Rec("ChaingunguyHeadExplode", "RSQGO_DW_ChaingunguyHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 8
+		Rec("ChaingunguyHeadExplode", "RSQGO_DW_ChaingunguyHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 9
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
@@ -417,7 +438,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("ChainXDeath", "RSQGO_DW_ChainXDeath", true, true, 1, 2, "0 2 2 2 -1");  // 9
+		Rec("ChainXDeath", "RSQGO_DW_ChainXDeath", true, true, 1, 2, "0 2 2 2 -1");  // 10
 		E(0, 0, 0, 2, -1, "SuperGoreSpawner", "SuperGoreSpawner", "5 0 r0:360 258 r30:180 0 0 0 0");
 		E(0, 0, 0, 2, -1, "SuperGoreSpawner", "SuperGoreSpawner", "5 0 r0:360 258 r30:180 0 0 0 0");
 		E(0, 0, 0, 2, -1, "SuperGoreSpawner", "SuperGoreSpawner", "5 0 r0:360 258 r30:180 0 0 0 0");
@@ -517,7 +538,7 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("CyberXDeath", "RSQGO_DW_CyberXDeath", true, true, 1, -1, "10 -1 -1 -1 -1");  // 10
+		Rec("CyberXDeath", "RSQGO_DW_CyberXDeath", true, true, 1, -1, "10 -1 -1 -1 -1");  // 11
 		E(0, 0, 0, 2, -1, "BloodMistXXBig", "BloodmistXXBig", "80 0 r0:360 258 r20:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BloodMistXXBig", "BloodmistXXBig", "80 0 r0:360 258 r20:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BloodMistXXBig", "BloodmistXXBig", "80 0 r0:360 258 r20:90 0 0 0 0");
@@ -598,7 +619,97 @@ extend class RSQGO_Deaths
 		E(10, 0, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "80 0 r0:360 258 r40:90 0 0 0 0");
 		E(10, 0, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "80 0 r0:360 258 r40:90 0 0 0 0");
 		E(10, 0, 1, 0, -1, "GiantBloodSpot", "GiantBloodSpot", "0 0 0 0 0 0 0 0 0");
-		Rec("GenericHeadExplode", "RSQGO_DW_GenericHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 11
+		Rec("FatalityZombieMan", "RSQGO_DW_FatalityZombieMan", true, true, 1, -1, "0 -1 -1 -1 -1");  // 12
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath4", "XDeath4", "0 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
+		Rec("GenericHeadExplode", "RSQGO_DW_GenericHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 13
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
@@ -629,11 +740,59 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("GibsZ", "RSQGO_DW_GibsZ", true, true, 1, -1, "0 -1 -1 -1 -1");  // 12
+		Rec("GibsZ", "RSQGO_DW_GibsZ", true, true, 1, -1, "0 -1 -1 -1 -1");  // 14
 		E(0, 0, 0, 1, -1, "XDeath6", "XDeath6", "12 0 r0:360 258 r10:90 0 0 0 0");
-		Rec("GibZ", "RSQGO_DW_GibZ", true, true, 1, -1, "0 -1 -1 -1 -1");  // 13
+		Rec("GibZ", "RSQGO_DW_GibZ", true, true, 1, -1, "0 -1 -1 -1 -1");  // 15
 		E(0, 0, 0, 1, -1, "XDeath6", "XDeath6", "12 0 r0:360 258 r10:90 0 0 0 0");
-		Rec("HellKnightHeadExplode", "RSQGO_DW_HellKnightHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 14
+		Rec("HalfManDeath", "RSQGO_DW_HalfManDeath", true, true, 1, -1, "0 -1 -1 -1 -1");  // 16
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "35 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeathArm1", "XDeathArm1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeathArm2", "XDeathArm2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath4", "XDeath4", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		Rec("HellKnightHeadExplode", "RSQGO_DW_HellKnightHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 17
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMist", "GreenBloodMist", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMist", "GreenBloodMist", "0 0 r0:360 258 r30:90 0 0 0 0");
@@ -665,7 +824,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath3bGreen", "XDeath3bGreen", "10 0 r0:360 258 r50:80 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3bGreen", "XDeath3bGreen", "10 0 r0:360 258 r50:80 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3bGreen", "XDeath3bGreen", "10 0 r0:360 258 r50:80 0 0 0 0");
-		Rec("HellKnightHeadExplodeHalf", "RSQGO_DW_HellKnightHeadExplodeHalf", true, true, 1, -1, "0 -1 -1 -1 -1");  // 15
+		Rec("HellKnightHeadExplodeHalf", "RSQGO_DW_HellKnightHeadExplodeHalf", true, true, 1, -1, "0 -1 -1 -1 -1");  // 18
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBlood", "Green_FlyingBlood", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBlood", "Green_FlyingBlood", "0 0 r0:360 258 r30:90 0 0 0 0");
@@ -682,7 +841,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1Green", "XDeath1Green", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath1Green", "XDeath1Green", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3bGreen", "XDeath3bGreen", "10 0 r0:360 258 r50:80 0 0 0 0");
-		Rec("ImpHeadExplode", "RSQGO_DW_ImpHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 16
+		Rec("ImpHeadExplode", "RSQGO_DW_ImpHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 19
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
@@ -714,7 +873,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("ImpXDeath", "RSQGO_DW_ImpXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 17
+		Rec("ImpXDeath", "RSQGO_DW_ImpXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 20
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "32 0 r0:360 258 r45:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "32 0 r0:360 258 r45:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "32 0 r0:360 258 r45:90 0 0 0 0");
@@ -823,7 +982,7 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("InvaderZimXdeath", "RSQGO_DW_InvaderZimXdeath", true, true, 1, 2, "0 2 2 2 -1");  // 18
+		Rec("InvaderZimXdeath", "RSQGO_DW_InvaderZimXdeath", true, true, 1, 2, "0 2 2 2 -1");  // 21
 		E(0, 0, 3, 7, -1, "", "", "0 0 0 0 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "24 0 r0:360 258 r30:60 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "24 0 r0:360 258 r30:60 0 0 0 0");
@@ -933,7 +1092,7 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("KnightXDeath", "RSQGO_DW_KnightXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 19
+		Rec("KnightXDeath", "RSQGO_DW_KnightXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 22
 		E(0, 0, 0, 1, -1, "XDeathHellKnightTorso", "XDeathHellKnightTorso", "32 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeathHellKnightLeg", "XDeathHellKnightLeg", "32 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeathHellKnightLeg", "XDeathHellKnightLeg", "32 0 r0:360 258 r10:90 0 0 0 0");
@@ -1015,7 +1174,7 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("MancubusHeadExplode", "RSQGO_DW_MancubusHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 20
+		Rec("MancubusHeadExplode", "RSQGO_DW_MancubusHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 23
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
@@ -1057,7 +1216,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath2b", "XDeath2b", "10 0 r0:360 258 r50:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath2b", "XDeath2b", "10 0 r0:360 258 r50:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath2b", "XDeath2b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("MarineXDeath", "RSQGO_DW_MarineXDeath", true, true, 1, 2, "0 2 2 2 -1");  // 21
+		Rec("MarineXDeath", "RSQGO_DW_MarineXDeath", true, true, 1, 2, "0 2 2 2 -1");  // 24
 		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
 		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
 		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
@@ -1151,7 +1310,51 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("MeatDeathSmall", "RSQGO_DW_MeatDeathSmall", true, true, 1, -1, "0 -1 -1 -1 -1");  // 22
+		Rec("MeatDeath", "RSQGO_DW_MeatDeath", true, true, 1, -1, "0 -1 -1 -1 -1");  // 25
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath4", "XDeath4", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "BloodMistSpray", "BloodmistSpray", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "BloodMistSpray", "BloodmistSpray", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "BloodMistSpray", "BloodmistSpray", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath5", "XDeath5", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath6", "XDeath6", "32 0 r0:360 258 r10:90 0 0 0 0");
+		Rec("MeatDeathSmall", "RSQGO_DW_MeatDeathSmall", true, true, 1, -1, "0 -1 -1 -1 -1");  // 26
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "5 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath2b", "XDeath2b", "5 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "5 0 r0:360 258 r10:90 0 0 0 0");
@@ -1167,7 +1370,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "BloodmistSpraySmall", "BloodmistSpraySmall", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BloodmistSpraySmall", "BloodmistSpraySmall", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BloodmistSpraySmall", "BloodmistSpraySmall", "0 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("MuchBlood", "RSQGO_DW_MuchBlood", false, false, 20, -1, "0 -1 -1 -1 -1");  // 23
+		Rec("MuchBlood", "RSQGO_DW_MuchBlood", false, false, 20, -1, "0 -1 -1 -1 -1");  // 27
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBloodFaster", "Brutal_FlyingBloodFaster", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBloodFaster", "Brutal_FlyingBloodFaster", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBloodFaster", "Brutal_FlyingBloodFaster", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1184,7 +1387,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 4, 9, "SuperWallRedBlood", "SuperWallRedBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
 		E(0, 0, 0, 0, -1, "Blood", "Brutal_Blood", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "Blood", "Brutal_Blood", "0 0 r0:360 258 r10:90 0 0 0 0");
-		Rec("MuchBlood2", "RSQGO_DW_MuchBlood2", false, false, 20, -1, "0 -1 -1 -1 -1");  // 24
+		Rec("MuchBlood2", "RSQGO_DW_MuchBlood2", false, false, 20, -1, "0 -1 -1 -1 -1");  // 28
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBloodFaster", "Brutal_FlyingBloodFaster", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBloodFaster", "Brutal_FlyingBloodFaster", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1212,7 +1415,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 4, 9, "SuperWallRedBlood", "SuperWallRedBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
 		E(0, 0, 0, 4, 9, "SuperWallRedBlood", "SuperWallRedBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
 		E(0, 0, 0, 4, 9, "SuperWallRedBlood", "SuperWallRedBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
-		Rec("MuchBlood2_P", "RSQGO_DW_MuchBlood2_P", false, true, 20, -1, "0 -1 -1 -1 -1");  // 25
+		Rec("MuchBlood2_P", "RSQGO_DW_MuchBlood2_P", false, true, 20, -1, "0 -1 -1 -1 -1");  // 29
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_MuchFasterFlyingPBlood", "Brutal_MuchFasterFlyingPBlood", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_MuchFasterFlyingPBlood", "Brutal_MuchFasterFlyingPBlood", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1236,7 +1439,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 4, 8, "SuperWallPurpleBlood", "SuperWallPurpleBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
 		E(0, 0, 0, 4, 8, "SuperWallPurpleBlood", "SuperWallPurpleBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
 		E(0, 0, 0, 4, 8, "SuperWallPurpleBlood", "SuperWallPurpleBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
-		Rec("MuchBlood2Blue", "RSQGO_DW_MuchBlood2Blue", false, false, 20, -1, "0 -1 -1 -1 -1");  // 26
+		Rec("MuchBlood2Blue", "RSQGO_DW_MuchBlood2Blue", false, false, 20, -1, "0 -1 -1 -1 -1");  // 30
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistSmall", "BlueBloodMistSmall", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistSmall", "BlueBloodMistSmall", "0 0 r0:360 258 r30:90 0 0 0 0");
@@ -1264,7 +1467,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "Blue_FlyingBlood", "Blue_FlyingBlood", "0 0 r0:360 258 r0:160 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("MuchBlood2Green", "RSQGO_DW_MuchBlood2Green", false, false, 20, -1, "0 -1 -1 -1 -1");  // 27
+		Rec("MuchBlood2Green", "RSQGO_DW_MuchBlood2Green", false, false, 20, -1, "0 -1 -1 -1 -1");  // 31
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMistSmall", "GreenBloodMistSmall", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMistSmall", "GreenBloodMistSmall", "0 0 r0:360 258 r30:90 0 0 0 0");
@@ -1292,7 +1495,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "Green_FlyingBlood", "Green_FlyingBlood", "0 0 r0:360 258 r0:160 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMistBig", "GreenBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMistBig", "GreenBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("MuchBlood3", "RSQGO_DW_MuchBlood3", false, false, 20, -1, "0 -1 -1 -1 -1");  // 28
+		Rec("MuchBlood3", "RSQGO_DW_MuchBlood3", false, false, 20, -1, "0 -1 -1 -1 -1");  // 32
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBloodTrail", "Brutal_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBloodTrail", "Brutal_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1315,7 +1518,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 3, -1, "CeilBloodLauncher", "CeilBloodLauncher", "0 0 r0:360 258 r50:130 0 0 0 0");
 		E(0, 0, 0, 3, -1, "CeilBloodLauncher", "CeilBloodLauncher", "0 0 r0:360 258 r50:130 0 0 0 0");
 		E(0, 0, 0, 3, -1, "CeilBloodLauncher", "CeilBloodLauncher", "0 0 r0:360 258 r50:130 0 0 0 0");
-		Rec("MuchBlood3Blue", "RSQGO_DW_MuchBlood3Blue", false, false, 20, -1, "0 -1 -1 -1 -1");  // 29
+		Rec("MuchBlood3Blue", "RSQGO_DW_MuchBlood3Blue", false, false, 20, -1, "0 -1 -1 -1 -1");  // 33
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1343,7 +1546,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("MuchBlood3Green", "RSQGO_DW_MuchBlood3Green", false, false, 20, -1, "0 -1 -1 -1 -1");  // 30
+		Rec("MuchBlood3Green", "RSQGO_DW_MuchBlood3Green", false, false, 20, -1, "0 -1 -1 -1 -1");  // 34
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBloodTrail", "Green_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBloodTrail", "Green_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1371,7 +1574,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "GreenBloodMistBig", "GreenBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMistBig", "GreenBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "GreenBloodMistBig", "GreenBloodMistBig", "0 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("MuchBlood_P", "RSQGO_DW_MuchBlood_P", false, true, 20, -1, "0 -1 -1 -1 -1");  // 31
+		Rec("MuchBlood_P", "RSQGO_DW_MuchBlood_P", false, true, 20, -1, "0 -1 -1 -1 -1");  // 35
 		E(0, 0, 0, 2, -1, "Brutal_MuchFasterFlyingPBlood", "Brutal_MuchFasterFlyingPBlood", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_MuchFasterFlyingPBlood", "Brutal_MuchFasterFlyingPBlood", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_MuchFasterFlyingPBlood", "Brutal_MuchFasterFlyingPBlood", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1388,7 +1591,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 4, 8, "SuperWallPurpleBlood", "SuperWallPurpleBlood", "0 0 r0:360 258 r-15:15 0 0 0 0");
 		E(0, 0, 0, 0, -1, "Purple_Blood", "Purple_Blood", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "Purple_Blood", "Purple_Blood", "0 0 r0:360 258 r10:90 0 0 0 0");
-		Rec("MuchBloodBlue", "RSQGO_DW_MuchBloodBlue", false, false, 20, -1, "0 -1 -1 -1 -1");  // 32
+		Rec("MuchBloodBlue", "RSQGO_DW_MuchBloodBlue", false, false, 20, -1, "0 -1 -1 -1 -1");  // 36
 		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Blue_FlyingBloodTrail", "Blue_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1419,7 +1622,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "Blue_FlyingBlood", "Blue_FlyingBlood", "0 0 r0:360 258 r0:160 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Blue_FlyingBlood", "Blue_FlyingBlood", "0 0 r0:360 258 r0:160 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Blue_FlyingBlood", "Blue_FlyingBlood", "0 0 r0:360 258 r0:160 0 0 0 0");
-		Rec("MuchBloodGreen", "RSQGO_DW_MuchBloodGreen", false, false, 20, -1, "0 -1 -1 -1 -1");  // 33
+		Rec("MuchBloodGreen", "RSQGO_DW_MuchBloodGreen", false, false, 20, -1, "0 -1 -1 -1 -1");  // 37
 		E(0, 0, 0, 2, -1, "Green_FlyingBloodTrail", "Green_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBloodTrail", "Green_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBloodTrail", "Green_FlyingBloodTrail", "0 0 r0:360 258 r0:360 0 0 0 0");
@@ -1439,7 +1642,57 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "GreenBloodMistSmall", "GreenBloodMistSmall", "0 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBlood", "Green_FlyingBlood", "0 0 r0:360 258 r0:160 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Green_FlyingBlood", "Green_FlyingBlood", "0 0 r0:360 258 r0:160 0 0 0 0");
-		Rec("NaziHeadExplode", "RSQGO_DW_NaziHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 34
+		Rec("MuchMeatDeath", "RSQGO_DW_MuchMeatDeath", true, true, 1, -1, "0 -1 -1 -1 -1");  // 38
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath5", "XDeath5", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath5", "XDeath5", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath6", "XDeath6", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath6", "XDeath6", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath4", "XDeath4", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath4", "XDeath4", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath4", "XDeath4", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		Rec("NaziHeadExplode", "RSQGO_DW_NaziHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 39
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
@@ -1470,7 +1723,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("NaziHeadExplode2", "RSQGO_DW_NaziHeadExplode2", true, true, 1, -1, "0 -1 -1 -1 -1");  // 35
+		Rec("NaziHeadExplode2", "RSQGO_DW_NaziHeadExplode2", true, true, 1, -1, "0 -1 -1 -1 -1");  // 40
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
@@ -1501,7 +1754,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("NightMareDemonXDeath", "RSQGO_DW_NightMareDemonXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 36
+		Rec("NightMareDemonXDeath", "RSQGO_DW_NightMareDemonXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 41
 		E(0, 0, 0, 1, -1, "NightmareDemonLeg", "NightmareDemonLeg", "32 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "NightmareDemonLeg", "NightmareDemonLeg", "32 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "NightmareDemonArm", "NightmareDemonARM", "32 0 r0:360 258 r10:90 0 0 0 0");
@@ -1586,7 +1839,7 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "GreenSuperGoreSpawner2", "GreenSuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("PinkyHeadExplode", "RSQGO_DW_PinkyHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 37
+		Rec("PinkyHeadExplode", "RSQGO_DW_PinkyHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 42
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 1, -1, "pinkyheadPiece", "PinkyHeadPiece", "52 0 r0:360 258 r0:160 0 0 0 0");
 		E(0, 0, 0, 1, -1, "pinkyheadPiece", "PinkyHeadPiece", "52 0 r0:360 258 r0:160 0 0 0 0");
@@ -1620,7 +1873,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath2b", "XDeath2b", "10 0 r0:360 258 r50:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath2b", "XDeath2b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("RipCaco", "RSQGO_DW_RipCaco", true, true, 1, -1, "0 -1 -1 -1 -1");  // 38
+		Rec("RipCaco", "RSQGO_DW_RipCaco", true, true, 1, -1, "0 -1 -1 -1 -1");  // 43
 		E(0, 0, 0, 0, -1, "HalfCacoDemon", "HalfCacodemon", "0 0 r0:360 258 r60:70 0 0 0 0");
 		E(0, 0, 0, 0, -1, "CacoXDeath6", "CacoXdeath6", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "CacoXDeath6", "CacoXdeath6", "0 0 r0:360 258 r10:90 0 0 0 0");
@@ -1638,7 +1891,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "60 0 r0:360 258 r30:70 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BlueBloodMistBig", "BlueBloodMistBig", "60 0 r0:360 258 r30:70 0 0 0 0");
 		E(0, 0, 1, 0, -1, "BlueBigBloodSpot", "BlueBigBloodSpot", "0 0 0 0 0 0 0 0 0");
-		Rec("RipGuts", "RSQGO_DW_RipGuts", true, true, 2, -1, "0 -1 -1 -1 -1");  // 39
+		Rec("RipGuts", "RSQGO_DW_RipGuts", true, true, 2, -1, "0 -1 -1 -1 -1");  // 44
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
@@ -1651,7 +1904,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 2, -1, "BloodMistSpraySmall", "BloodmistSpraySmall", "24 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BloodMistSpraySmall", "BloodmistSpraySmall", "24 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "BloodMistSpraySmall", "BloodmistSpraySmall", "24 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("RipImp", "RSQGO_DW_RipImp", true, true, 1, -1, "0 -1 -1 -1 -1");  // 40
+		Rec("RipImp", "RSQGO_DW_RipImp", true, true, 1, -1, "0 -1 -1 -1 -1");  // 45
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
@@ -1667,7 +1920,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "24 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "24 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "24 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("RipSergeant", "RSQGO_DW_RipSergeant", true, true, 1, -1, "0 -1 -1 -1 -1");  // 41
+		Rec("RipSergeant", "RSQGO_DW_RipSergeant", true, true, 1, -1, "0 -1 -1 -1 -1");  // 46
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "40 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "40 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:90 0 0 0 0");
@@ -1682,7 +1935,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "24 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "24 0 r0:360 258 r30:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMistBig", "BloodmistBig", "24 0 r0:360 258 r30:90 0 0 0 0");
-		Rec("RipZombieMan", "RSQGO_DW_RipZombieMan", true, true, 1, -1, "0 -1 -1 -1 -1");  // 42
+		Rec("RipZombieMan", "RSQGO_DW_RipZombieMan", true, true, 1, -1, "0 -1 -1 -1 -1");  // 47
 		E(0, 0, 0, 1, -1, "XDeathHalfZombieMan", "XDeathHalfZombieman", "32 0 r0:360 258 r60:70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeathOrgan1", "XDeathOrgan1", "32 0 r0:360 258 70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeathOrgan2", "XDeathOrgan2", "32 0 r0:360 258 70 0 0 0 0");
@@ -1691,14 +1944,14 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 70 0 0 0 0");
-		Rec("RipZombieman2", "RSQGO_DW_RipZombieman2", true, true, 1, -1, "0 -1 -1 -1 -1");  // 43
+		Rec("RipZombieman2", "RSQGO_DW_RipZombieman2", true, true, 1, -1, "0 -1 -1 -1 -1");  // 48
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "Guts2", "Guts2", "32 0 r0:360 258 r60:70 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeathHalfZombieman2", "XDeathHalfZombieman2", "32 0 r0:360 316 70 0 0 0 0");
-		Rec("SargeXDeath", "RSQGO_DW_SargeXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 44
+		Rec("SargeXDeath", "RSQGO_DW_SargeXDeath", true, true, 1, 2, "1 2 2 2 -1");  // 49
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "24 0 r0:360 258 r30:60 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "24 0 r0:360 258 r30:60 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "24 0 r0:360 258 r30:60 0 0 0 0");
@@ -1810,7 +2063,7 @@ extend class RSQGO_Deaths
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
 		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
-		Rec("ShotgunguyHeadExplode", "RSQGO_DW_ShotgunguyHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 45
+		Rec("ShotgunguyHeadExplode", "RSQGO_DW_ShotgunguyHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 50
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
@@ -1842,7 +2095,111 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "0 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("ZombiemanHeadExplode", "RSQGO_DW_ZombiemanHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 46
+		Rec("SmalllMeatDeath", "RSQGO_DW_SmalllMeatDeath", true, true, 1, -1, "0 -1 -1 -1 -1");  // 51
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2b", "XDeath2b", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath4", "XDeath4", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "BloodMistSpraySmall", "BloodmistSpraySmall", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "BloodMistSpraySmall", "BloodmistSpraySmall", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "BloodMistSpraySmall", "BloodmistSpraySmall", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 2, -1, "Brutal_FlyingBlood", "Brutal_FlyingBlood", "15 0 r0:360 258 r10:90 0 0 0 0");
+		Rec("SpiderDeath", "RSQGO_DW_SpiderDeath", true, true, 1, 2, "1 2 2 2 -1");  // 52
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 3, -1, "CeilBloodLauncherLong", "CeilBloodLauncherLong", "0 0 r0:360 258 r50:130 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts", "Guts", "32 0 r0:360 258 r70:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts", "Guts", "32 0 r0:360 258 r70:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts", "Guts", "32 0 r0:360 258 r70:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts", "Guts", "32 0 r0:360 258 r70:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts", "Guts", "32 0 r0:360 258 r70:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts", "Guts", "32 0 r0:360 258 r70:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "Guts", "Guts", "32 0 r0:360 258 r70:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath2", "XDeath2", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "XDeath3", "XDeath3", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 0, 1, -1, "SmallBrainPiece", "SmallBrainPiece", "32 0 r0:360 258 r10:90 0 0 0 0");
+		E(0, 0, 1, 0, -1, "BigBloodSpot", "BigBloodSpot", "0 0 0 0 0 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(1, 0, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "50 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 2, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 2, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 2, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 2, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 2, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 2, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 0, -1, "BloodMistExtraBig", "BloodmistExtraBig", "30 0 r0:360 258 r40:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreMist", "SuperGoreMist", "24 0 r0:360 258 r30:90 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		E(2, 3, 0, 2, -1, "SuperGoreSpawner2", "SuperGoreSpawner2", "64 0 r0:360 258 r20:40 0 0 0 0");
+		Rec("ZombiemanHeadExplode", "RSQGO_DW_ZombiemanHeadExplode", true, true, 1, -1, "0 -1 -1 -1 -1");  // 53
 		E(0, 0, 3, 6, -1, "misc/xdeath4", "", "4 0 1 1 0 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
 		E(0, 0, 0, 0, -1, "BloodMist", "Bloodmist", "0 0 r0:360 258 r60:90 0 0 0 0");
@@ -1875,7 +2232,7 @@ extend class RSQGO_Deaths
 		E(0, 0, 0, 1, -1, "XDeath1", "XDeath1", "0 0 r0:360 258 r10:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
 		E(0, 0, 0, 1, -1, "XDeath3b", "XDeath3b", "10 0 r0:360 258 r50:90 0 0 0 0");
-		Rec("ZombieXDeath", "RSQGO_DW_ZombieXDeath", true, true, 1, 2, "0 2 2 2 -1");  // 47
+		Rec("ZombieXDeath", "RSQGO_DW_ZombieXDeath", true, true, 1, 2, "0 2 2 2 -1");  // 54
 		E(0, 0, 3, 7, -1, "", "", "0 0 0 0 0 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "24 0 r0:360 258 r30:60 0 0 0 0");
 		E(0, 0, 0, 2, -1, "WaterBloodCHecker", "WaterBloodCHecker", "24 0 r0:360 258 r30:60 0 0 0 0");

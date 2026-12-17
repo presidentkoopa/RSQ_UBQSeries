@@ -235,7 +235,7 @@ class Cat:
         if a.source.lower() in EXCLUDE_FILES:
             return 'exclude', 'excluded file'
         src = a.source.split(':', 1)[1].lower()
-        if a.source.startswith('BD:') and src in DEATHGROUP_FILES:
+        if a.source.split(':', 1)[0] in ('BD', 'BW') and src in DEATHGROUP_FILES:   # BW: gen_parent_bw.py reads Brutal Wolfenstein's pack
             return 'deathgroup', 'file GoreGroups.dec'
         for c, rx in RULES:
             if rx.search(a.name):
