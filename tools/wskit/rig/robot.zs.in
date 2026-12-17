@@ -17,6 +17,12 @@ class RBT_Robot : EventHandler
 	Vector3 J0, J1, J2;
 	double pit, yaw, bestS;
 	int bestP, bestY;
+	// a new pose waits until the gun sees the hand there: the controller pose lands once a drawn frame, and a slow
+	// renderer (the rig's software GL under heavy meshes) runs several tics a frame
+	String lastPose;
+	bool pending;
+	int waitT;
+	Vector3 seenPt, seenDir;
 
 	static __P__Gun TheGun()
 	{
@@ -26,7 +32,12 @@ class RBT_Robot : EventHandler
 	void Pose(__P__Gun g)
 	{
 		let c = CVar.FindCVar(g.lefty ? 'qzt_rhand' : 'qzt_lhand');
-		if (c) c.SetString(String.Format("%.4f %.4f %.4f %.1f %.1f 0", pos.x, pos.y, pos.z, pit, yaw));
+		String ps = String.Format("%.4f %.4f %.4f %.1f %.1f 0", pos.x, pos.y, pos.z, pit, yaw);
+		if (ps == lastPose) return;
+		lastPose = ps;
+		if (c) c.SetString(ps);
+		pending = true; waitT = 0;
+		seenPt = g.HandPt(g.rHeldTop); seenDir = g.HandDir(g.rHeldAxis);
 	}
 	void Trig(__P__Gun g, double v)
 	{
@@ -35,6 +46,7 @@ class RBT_Robot : EventHandler
 	}
 	void Clear()
 	{
+		lastPose = ""; pending = false;
 		let l = CVar.FindCVar('qzt_lhand'); if (l) l.SetString("");
 		let r = CVar.FindCVar('qzt_rhand'); if (r) r.SetString("");
 		let a = CVar.FindCVar('qzt_ltrigger'); if (a) a.SetFloat(-1);
@@ -62,6 +74,12 @@ class RBT_Robot : EventHandler
 		let on = CVar.FindCVar('rbt_on');
 		let g = TheGun();
 		if (!on || on.GetInt() == 0 || !g) { if (phase != P_IDLE) { Clear(); phase = P_IDLE; } return; }
+		if (pending)
+		{
+			bool moved = (g.HandPt(g.rHeldTop) - seenPt).Length() > 1e-6 || (g.HandDir(g.rHeldAxis) - seenDir).Length() > 1e-6;
+			if (!moved && ++waitT <= 20) return;
+			pending = false;
+		}
 		t++;
 		switch (phase)
 		{

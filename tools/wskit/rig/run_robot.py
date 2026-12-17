@@ -42,7 +42,7 @@ def script(guns):
             close = '+reload; wait 3; -reload; wait 30; ' if d['kind'] in ('break', 'cylinder') else ''
             s += ('give %s; wait 8; use %s; wait 50; give ammo; echo MARK_%s_%s; %s netevent rbtp; '
                   '+reload; wait 3; -reload; wait 20; netevent rbtp; set rbt_on 1; wait 700; set rbt_on 0; wait 5; '
-                  '%s netevent rbtp; +attack; wait 3; -attack; wait 30; netevent rbtp; '
+                  '%s netevent rbtp; +attack; wait 8; -attack; wait 30; netevent rbtp; '
                   % (give, c, side, c, empty, close))
     return s + 'wait 15; echo MARK_END; quit'
 
