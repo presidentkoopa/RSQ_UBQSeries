@@ -148,6 +148,18 @@ class RBT_Robot : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (e.Name == "rbto")
+		{
+			// both hands' guns: what each has loaded and in the reserve
+			let p = players[consoleplayer];
+			let m = __P__Gun(p.ReadyWeapon); let o = __P__Gun(p.OffhandWeapon);
+			Console.Printf("RBTO t%d main %s loaded %d mag %d ch %d | off %s loaded %d mag %d ch %d magIn %d | reserve %d offAmmo1 %s",
+				level.maptime, m ? "" .. m.GetClassName() : "none", m ? m.Loaded() : -1, m ? m.magRounds : -1, m ? m.chambered : -1,
+				o ? "" .. o.GetClassName() : (p.OffhandWeapon ? "" .. p.OffhandWeapon.GetClassName() : "none"),
+				o ? o.Loaded() : -1, o ? o.magRounds : -1, o ? o.chambered : -1, o ? o.magIn : -1,
+				m && m.Ammo1 ? m.Ammo1.Amount : -1, o && o.Ammo1 ? "" .. o.Ammo1.GetClassName() .. " " .. o.Ammo1.Amount : "none");
+			return;
+		}
 		if (e.Name != "rbtp") return;
 		let p = players[consoleplayer]; let g = TheGun();
 		let w = p.ReadyWeapon;

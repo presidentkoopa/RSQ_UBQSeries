@@ -28,3 +28,5 @@ Every gun empty to full by hand in both hands, then one shot taken from what was
 Golden Souls Revolver 6, Over and Under 2, AK47 30, Auto Shotgun 8; Blood Sawed Off 2, Tommy Gun 50; Bloom (Caleb)
 Sawed Off 2, Tommy Gun 50, Colt 7; Bloom (Marine) Pistol 15, Super Shotgun 2, Chaingun 100, Plasma Rifle 50.
 Logs: robot_gs, robot_bl, robot_bm_caleb, robot_bm_marine.
+
+`netevent rbto` prints both hands' guns (loaded, mag, chambered) for dual-wield checks.
