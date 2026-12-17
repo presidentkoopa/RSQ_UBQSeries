@@ -157,6 +157,8 @@ if __name__ == '__main__':
     s = script(guns, window) if guns else 'wait 15; echo MARK_END; quit'
     if wonly:
         s = wheel_only(guns_of(lib, only, True))
+    elif wheel and not every:
+        s = s[:-len('wait 15; echo MARK_END; quit')] + ''.join('give %s; wait 8; ' % (d.get('parent') or d['cls']) for d in guns_of(lib, only, True)) + WHEEL + 'wait 15; echo MARK_END; quit'
     if every:
         s = s[:-len('wait 15; echo MARK_END; quit')] + fire_all(guns_of(lib, only, True), prefix, lead=not guns)
         if wheel: s = s[:-len('wait 15; echo MARK_END; quit')] + WHEEL + 'wait 15; echo MARK_END; quit'
