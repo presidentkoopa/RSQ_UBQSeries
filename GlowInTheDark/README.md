@@ -2,6 +2,8 @@
 
 # RSQ Glow In The Dark
 
+> **The pack is built from [lab/fx_lab/experimental/gitd_experimental](../lab/fx_lab/experimental/gitd_experimental/README.md)**, and its page is the current one. This folder is an older build: changes here do not ship.
+
 Every room's walls glow in colour, from the floor up and the ceiling down; liquids glow and breathe in their own
 colours; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and
 the glow answers what happens: a boss, slow motion, a kill chain, a level up.
