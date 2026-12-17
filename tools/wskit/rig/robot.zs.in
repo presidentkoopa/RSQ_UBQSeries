@@ -237,6 +237,20 @@ class RBT_Robot : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (e.Name == "rbtw")
+		{
+			// every weapon held: its slot and whether its Wheel card has art (AltHUDIcon, Icon)
+			let p = players[consoleplayer];
+			if (!p.mo) return;
+			for (let it = p.mo.Inv; it; it = it.Inv)
+			{
+				let w = Weapon(it);
+				if (!w) continue;
+				bool found; int sl, idx; [found, sl, idx] = p.weapons.LocateWeapon(w.GetClass());
+				Console.Printf("RBTW %s slot %d%s offhand %d icon %d", w.GetClassName(), found ? sl : -1, found ? "" : " (no slot)", w.bOffhandWeapon, w.AltHUDIcon.IsValid() || w.Icon.IsValid());
+			}
+			return;
+		}
 		if (e.Name == "rbtq")
 		{
 			// the gun's whole reload (what the Reload button does with VR Reloading off), for tests that are about firing

@@ -63,7 +63,7 @@ def fire_all(guns, prefix, lead=True):
     return s + 'wait 15; echo MARK_END; quit'
 
 
-WHEEL = ('set wr_debug 1; set wr_ring_layout 0; wait 10; echo MARK_WHEEL; wr_toggle_main; wait 40; wr_toggle_main; wait 20; ')
+WHEEL = ('set wr_debug 1; set wr_ring_layout 0; wait 10; netevent rbtw; wait 5; echo MARK_WHEEL; wr_toggle_main; wait 40; wr_toggle_main; wait 20; ')
 
 
 def wheel_only(guns):
