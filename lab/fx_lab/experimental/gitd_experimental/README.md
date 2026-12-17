@@ -45,6 +45,9 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Look at health and armour (and ammo and weapons) lying in the map | Drawn at full brightness too | Keys and Pickups: Plus Health or Plus Ammo (default Keys) |
 | Look at the largest pools, or the most important items | A real light over each (as many as the row says), coloured like it | Lights Over Pools above 0 (default 0); Lights on Items above 0 (default 0) |
 | Start a map with Variety at Experimental (this experimental build's default) | Each room's colour follows its textures (brick, wood and stone warm; tech and computer panels cyan; marble and flesh deep red and purple; metal steel blue; grass and rock green), eased toward one colour scheme for the map; the other rooms take the scheme's colours. Rooms pulse in different ways (the profile's own most often; Shimmer, Sweep, Sparkle and Neon Buzz among them, all gentle). Rooms under the sky take the sky's colour. The whole palette sways slowly round the colour wheel (90 degrees over 6 minutes), held while a Boss tint or another sequence owns the glow. Decoration only: nothing in it says anything about the fight | Variety: Experimental; or Variety: My Settings and the five rows under it (each default Off); Drift Minutes, Drift Range |
+| Load RSQ Texture Lights too and set Texture Lights Mode to Lamps Light The Rooms | The colored bands go: each room is lit by the lamps drawn in its own textures (they glow in the dark, and their light lies on the floor). The darkness, liquids, switches and exits stay | Texture Lights Mode: Lamps Light The Rooms (default Off); RSQ Texture Lights |
+| Set Texture Lights Mode to Lamp Colors | Each room's bands take the color of its own lamps: red under an exit sign, blue by blue lamps. A room no lamp lights has no band | Texture Lights Mode: Lamp Colors (default Off); RSQ Texture Lights |
+| Shoot a lamp out with Lamp Colors on | Within a second the room's bands lose that lamp's color | Texture Lights Mode: Lamp Colors; RSQ Texture Lights |
 | Turn Glow In The Dark off | The map's own glow and light come back: no darkness, no lit walls, items normal | Glow In The Dark: Off |
 
 ## Keys
@@ -60,82 +63,85 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 
 | Option | Default | What it does |
 |---|---|---|
-| Glow In The Dark | On | Turns the whole glow on or off. |
-| Profile | 2 | The colour profile the map's glow uses: a named one, a random one, or Custom. |
-| Shuffle Profile | (button) | Switches to a different named profile now (its own colours, pulse and look). |
-| Randomize Look | (button) | Makes up a whole new look now (colours, pulse, strength) and switches Profile to Custom. |
-| Strength | 1 (0.1 to 2) | The overall glow strength, on top of the profile's. |
-| **Colours** | | |
-| Reroll Colours | Every Map | New colours on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays. |
-| Reroll Every (min) | 5 (1 to 30) | How many minutes between new colours when Reroll Colours is Timed. |
-| Randomize Colours | (button) | New colours now, the same profile and look. |
+| Profile | 2 | 36 named color sets, Random Profile, or Custom. Classic (1.1): any color, one per tag group. |
+| Shuffle Profile | (button) | Jump to another named profile at random, with new colors. |
+| Randomize Look | (button) | Make up a new look now: colors, pulse, strength and liquids. Profile becomes Custom. |
+| Strength | 1 (0.1 to 2) | How strong the glow is. |
+| **Colors** | | |
+| Reroll Colors | Every Map | New colors on their own: Never, Every Map, On Death, Level Up, or Timed. |
+| Reroll Every (min) | 5 (1 to 30) | Minutes between new colors, when Reroll Colors is Timed. |
+| Randomize Colors | (button) | New colors now. Same profile. |
 | **Darkness** | | |
-| Darkness Mode | Compress | How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level. |
-| Darkness Level | Dismal | How dark the built-in DarkDoomZ makes the map. |
+| Darkness Mode | DarkDoom Lite | How DarkDoomZ darkens the map. Compress is the default; the three DarkDoom modes ignore Darkness Level. |
+| Darkness Level | Dismal | How dark DarkDoomZ makes the map, Dim to Pitch. Dismal: each room's light times 0.625. |
 | **Glow Types** | | |
 | Floors and Ceilings | On | Floors and ceilings glow on every room's walls. |
+| Texture Lights Mode | Off | With RSQ Texture Lights: Lamps Light The Rooms turns the colored bands off so the map's own lamps light it; Lamp Colors gives each room the color of its lamps. |
 | Liquids Glow | On | Liquids glow. |
 | Switches and Exits | On | Switches, exits, locked doors and teleporter pads glow. |
-| Keys and Pickups | Keys | Keys and pickups are drawn bright: keys and powerups, plus health and armour, plus ammo and weapons. |
-| Boss Tint | On | While a miniboss lives, the map turns its colour and throbs. |
+| Keys and Pickups | Keys | Pickups drawn bright: Keys (and powerups), Plus Health (and armor), Plus Ammo (and weapons). |
+| Boss Tint | On | While a miniboss lives, the map turns its color and throbs. |
 | **Variety (Experimental)** | | |
-| Variety | Experimental | Off: the look as before. Experimental: rooms coloured by their textures in one scheme, a slow drift, mixed pulses, sky tint. My Settings: the rows below. |
-| Room Colours | Random | Each room's colour: at random (as before), from its wall and floor textures, or its texture's hue in the profile's mood. |
-| Colour Harmony | Off | One colour scheme per map, re-rolled with the colours: analogous, complementary, triad, split, mono, or one at random. |
+| Variety | Experimental | Experimental: each room's color follows its textures (brick warm, tech cyan, flesh red), the palette drifts, pulses mix, sky rooms take the sky's color. |
+| Room Colors | Random | Each room's color: at random (as before), from its wall and floor textures, or its texture's hue in the profile's mood. |
+| Color Harmony | Off | One color scheme per map, re-rolled with the colors: analogous, complementary, triad, split, mono, or one at random. |
 | Ambient Drift | Off | The whole palette's hue sways slowly, like a day and night cycle. |
 | Mixed Pulses | Off | Rooms get different pulse shapes, most often the profile's own. |
-| Sky Tint | Off | Rooms under the sky take the sky's colour. |
-| Test and Debug | (page) | Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log. |
-| Reset All | (button) | Puts every RSQ Glow In The Dark setting back to its default. |
+| Sky Tint | Off | Rooms under the sky take the sky's color. |
+| Neon | (page) | Neon lines where walls meet floor and ceiling, living liquids, explosion and DOWN flashes, muzzle pulse, boss heartbeat. |
+| Test and Debug | (page) | Profile details, Custom colors, DarkDoomZ fog and advanced, Variety: My Settings, the logs. |
+| Reset All | (button) | Puts every RSQ Glow In The Dark setting back to its default. Asks first. |
 
-<details><summary>RSQ Glow In The Dark: Test And Debug (54 rows)</summary>
+<details><summary>RSQ Glow In The Dark: Test And Debug (55 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Basics** | | |
+| Glow In The Dark | On | Turns the whole glow on or off. |
 | **Glow** | | |
 | Glow Height | 64 (8 to 256) | The glow's height up the walls; 64 is the profile as written. |
-| Liquid Colour | By Profile | The colour of liquids: the room's colour, as the profile says, or always their own. |
-| Living Liquids | On | Each liquid breathes in its own colour and rhythm. |
+| Liquid Color | By Profile | The color of liquids: the room's color, as the profile says, or always their own. |
+| Living Liquids | On | Each liquid breathes in its own color and rhythm. |
 | Splash Flares | On | Something dying in a liquid flares the pool. |
 | Guess Liquids by Name | On | Also glows flats whose name says liquid, for unknown map packs. |
 | Hurt Floors Throb Red | On | Floors that hurt and are not a known liquid throb red. |
 | Secret Rooms Shimmer | Off | Secret rooms shimmer gold until found. |
 | Stronger in the Dark | On | The glow is stronger in dark rooms. |
-| One Colour Per | By Profile | One colour per tag group or per room, or as the profile decides. |
-| Blend Rooms | Off | Blends neighbouring rooms' colours for seamless walls. |
+| One Color Per | By Profile | One color per tag group or per room, or as the profile decides. |
+| Blend Rooms | Off | Blends neighboring rooms' colors for seamless walls. |
 | Ordinary Doors Too | On | Ordinary doors get a faint cool edge too. |
 | Things Strength | 1 (0.2 to 2) | How strongly switches, exits and doors glow. |
 | **Reactions** | | |
-| Tint Colour | Boss Colour | The Boss Tint colour: blood red, the boss's own, or custom. |
-| Custom Tint | ff 00 00 | The custom Boss Tint colour. |
+| Tint Color | Boss Color | The Boss Tint color: blood red, the boss's own, or custom. |
+| Custom Tint | ff 00 00 | The custom Boss Tint color. |
 | Darken the Map | On | The map darkens while the boss lives. |
 | Darken By | 48 (8 to 128) | How much light the map loses while the boss lives. |
 | Level Up Wave | On | A wave rolls across the map's glow on a level up. |
-| Wave Colour | ff c0 20 | The level up wave's colour. |
+| Wave Color | ff c0 20 | The level up wave's color. |
 | Combo Glow | On | The glow climbs with the kill chain. |
 | Combo Per Kill | 0.08 (0.02 to 0.2) | How much the glow climbs per kill in the chain. |
-| SlowMo Drain | On | The glow drains toward cold grey while time is slowed. |
+| SlowMo Drain | On | The glow drains toward cold gray while time is slowed. |
 | **Custom Profile** | | |
-| Floor Glow | Any Colour | The custom profile's floor glow: any colour, fixed, a profile's colours, or off. |
-| Ceiling Glow | Any Colour | The custom profile's ceiling glow: any colour, fixed, a profile's colours, or off. |
-| Colours From | 4 | The named profile whose colours the custom profile uses. |
-| Floor Red | 135 (0 to 255) | The fixed floor colour's red. |
-| Floor Green | 135 (0 to 255) | The fixed floor colour's green. |
-| Floor Blue | 135 (0 to 255) | The fixed floor colour's blue. |
-| Ceiling Red | 135 (0 to 255) | The fixed ceiling colour's red. |
-| Ceiling Green | 135 (0 to 255) | The fixed ceiling colour's green. |
-| Ceiling Blue | 135 (0 to 255) | The fixed ceiling colour's blue. |
+| Floor Glow | Any Color | The custom profile's floor glow: any color, fixed, a profile's colors, or off. |
+| Ceiling Glow | Any Color | The custom profile's ceiling glow: any color, fixed, a profile's colors, or off. |
+| Colors From | 4 | The named profile whose colors the custom profile uses. |
+| Floor Red | 135 (0 to 255) | The fixed floor color's red. |
+| Floor Green | 135 (0 to 255) | The fixed floor color's green. |
+| Floor Blue | 135 (0 to 255) | The fixed floor color's blue. |
+| Ceiling Red | 135 (0 to 255) | The fixed ceiling color's red. |
+| Ceiling Green | 135 (0 to 255) | The fixed ceiling color's green. |
+| Ceiling Blue | 135 (0 to 255) | The fixed ceiling color's blue. |
 | Custom Strength | 1 (0.1 to 2) | The custom profile's glow strength. |
 | Pulse | Steady | How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift, ripple, shimmer, sweep, sparkle or neon buzz. |
-| Custom Liquids | Own Colour | The custom profile's liquids: their own colour, blended, or the room's colour. |
-| Colour Wander | 0 (0 to 1) | How far the custom colours wander. |
+| Custom Liquids | Own Color | The custom profile's liquids: their own color, blended, or the room's color. |
+| Color Wander | 0 (0 to 1) | How far the custom colors wander. |
 | Floor Balance | 1 (0 to 2) | The custom floor glow's balance. |
 | Ceiling Balance | 1 (0 to 2) | The custom ceiling glow's balance. |
 | Pulse Speed (/min) | 10 (1 to 90) | Pulses per minute; Hue Drift turns at most 6 a minute, and the four new shapes keep to their own gentle limits. |
 | Pulse Depth | 0.3 (0 to 1) | How deep the pulse goes. |
 | **Variety** | | |
 | Drift Minutes | 6 (1 to 30) | Minutes for one slow sway of the Ambient Drift. |
-| Drift Range | 90 (30 to 360) | How far the Ambient Drift sways round the colour wheel, in degrees; 360 turns all the way. |
+| Drift Range | 90 (30 to 360) | How far the Ambient Drift sways round the color wheel, in degrees; 360 turns all the way. |
 | **Darkness (DarkDoomZ)** | | |
 | Pair Darkness to Profile |  | Sets the darkness mode and level to the chosen profile's pairing. |
 | Pre Gain | 0 (-255 to 255) | Adjusts the initial light level. |
@@ -151,8 +157,26 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Lights on Items | 0 (0 to 12) | Small lights on the most important items (Quest 0, PCVR 6). |
 | **Debug** | | |
 | Rooms per Tic | 128 (32 to 1024) | How many rooms are rewritten per tic at most while something moves. |
-| Colour Seed | 1337 (0 to 65535) | The colour seed used when Reroll Colours is Never. |
+| Color Seed | 1337 (0 to 65535) | The color seed used when Reroll Colors is Never. |
 | Debug Log | Off | Logs a line per map, or also a line every second. |
+
+</details>
+
+<details><summary>RSQ Glow In The Dark: Neon (11 rows)</summary>
+
+| Option | Default | What it does |
+|---|---|---|
+| Neon Walls | On | A neon line in the glow's own color where walls meet the floor and ceiling. It breathes with the profile. |
+| Living Liquids | Off | Liquids and computer screens glow, breathe and ripple. |
+| Liquid Variety | Off | Each pool takes one of 13 looks a map: green, blue, purple, ice, amber, gold, fire-blue, quicksilver, blood, abyss, ember black, ghost white, molten. |
+| Liquid Sheen | On | With Living Liquids off, liquid floors still look wet: a smooth sheen toward the horizon and a soft highlight that moves as you look around. |
+| Explosions | On | A blast heats its room through Doom's fire colors, white to red, and ripples out into the next rooms. |
+| DOWN Pain Red | On | With RSQ SlowMo: the map drains to Doom's pain red while you are DOWN. A revive sweeps it white to gold. |
+| Splash Flares | On | A death in a liquid flares the pool. |
+| Muzzle Pulse | On | Every shot flashes your room's neon. |
+| Boss Heartbeat | On | With RSQ Miniboss: while a miniboss lives, the neon beats red. |
+| Monsters Take the Glow | On | Monsters and items pick up the room's floor glow. RSQ Monsters' tier monsters get a glow band from the feet. |
+| Showcase | Off | Plays a blast, the heartbeat, muzzle flashes and DOWN around you every 9 seconds, to see them all. |
 
 </details>
 <!-- /GEN:options -->

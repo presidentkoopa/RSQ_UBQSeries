@@ -26,6 +26,13 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+OptionValue "RSQGD_TLMode"
+{
+	0, "Off"
+	1, "Lamps Light The Rooms"
+	2, "Lamp Colors"
+}
+
 OptionValue "RSQGD_Reroll"
 {
 	0, "Never"
@@ -152,6 +159,8 @@ OptionMenu "RSQGD_Options"
 	StaticText "Glow Types", 1
 	// tip: Floors and ceilings glow on every room's walls.
 	Option "Floors and Ceilings", "rsqgd_planes", "OnOff"
+	// tip: With RSQ Texture Lights: Lamps Light The Rooms turns the colored bands off so the map's own lamps light it; Lamp Colors gives each room the color of its lamps.
+	Option "Texture Lights Mode", "rsqgd_tl_mode", "RSQGD_TLMode"
 	// tip: Liquids glow.
 	Option "Liquids Glow", "rsqgd_liquids", "OnOff"
 	// tip: Switches, exits, locked doors and teleporter pads glow.

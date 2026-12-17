@@ -7,4 +7,5 @@ version "4.14"
 #include "zscript/rstl/core.zs"     // the table (RSTLDEFS) and the build
 #include "zscript/rstl/sheets.zs"   // the light a lamp throws, worked out a sheet at a time
 #include "zscript/rstl/paint.zs"    // ... and painted into canvases (ui)
+#include "zscript/rstl/service.zs"  // what RSQ Glow In The Dark asks, and the liquids left to it
 #include "zscript/rstl/show.zs"     // what changes near a player, the dynamic light pool, shooting a lamp out

@@ -59,6 +59,7 @@ extend class RSTL_Handler
 	void Kill(int i)
 	{
 		rFlags[i] |= F_DEAD;
+		lampSig++;
 		StaleLamp(i);
 		for (int k = 0; k < lightRec.Size(); k++) if (lightRec[k] == i) { lightRec[k] = -1; if (lights[k]) lights[k].args[3] = 0; }
 	}
@@ -88,7 +89,7 @@ extend class RSTL_Handler
 		int n = rX.Size();
 		for (int i = 0; i < n; i++)
 		{
-			if (rFlags[i] & F_DEAD) continue;
+			if (rFlags[i] & (F_DEAD | F_YIELD)) continue;
 			double d = Near2(i);
 			if (d > range) continue;
 			int at = pick.Size();
@@ -148,6 +149,7 @@ extend class RSTL_Handler
 			// a line whose texture changed: its dead lamps stay dead rows, the new texture's lamps are added
 			int li = redo[redo.Size() - 1]; redo.Pop();
 			DoLine(level.lines[li]);
+			lampSig++; yieldDirty = true;
 		}
 		// lamps that have no sheets yet (the map's own at first, a thrown switch's later)
 		for (int c = 0; c < PAIR_A_TIC && pairAt < rX.Size(); c++) LampSheets(pairAt++);
@@ -155,6 +157,7 @@ extend class RSTL_Handler
 		if (jOn) JobStep();
 		if (++lightsAt >= 12) { lightsAt = 0; GiveLights(); }
 		if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); }
+		if (level.maptime % 35 == 17) YieldCheck();
 		SheetTick();
 		if (rstl_debug)
 		{

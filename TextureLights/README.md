@@ -90,6 +90,9 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
   tic, and painted into a canvas with RSQ Droplets' scissored fills (a canvas is drawn wrong in VR; a clip rectangle is
   not). The 24 sheets nearest you are each ONE flat model, drawn additive, whose shader blends the texels into soft
   light. However many lamps light a stretch of floor, it is one quad to draw.
+- **With RSQ Glow In The Dark** (`zscript/rstl/service.zs`): its Texture Lights Mode row turns its colored bands off so
+  the lamps light the rooms, or gives each room the color of its own lamps (asked from this mod by name). With GITD's
+  Liquids Glow on, a liquid floor (lava, nukage, slime) is left to GITD, which already lights it: no double glow.
 - **What changes is worked out again**: a lamp that is shot out, a switch that is thrown, the Brightness slider.
 
 ## What it costs (the rig, 2026-12-16)

@@ -17,6 +17,10 @@ nosave int rsqgd_height = 64;            // glow height: 64 = the profile as wri
 
 // ---- glow types ----
 nosave bool rsqgd_planes = true;         // floor and ceiling glow on every room's walls  (1.1 color_toggle)
+nosave int rsqgd_tl_mode = 0;            // TEXTURE LIGHTS MODE (owner 2026-12-17), only with RSQ Texture Lights loaded and on:
+                                         //   0 Off; 1 Lamps Light The Rooms (no floor and ceiling bands: the map's lamps are
+                                         //   the light, the darkness stays); 2 Lamp Colors (each room's bands in the color
+                                         //   of its own lamps, none where no lamp is). handler.zs TLMode
 nosave bool rsqgd_liquids = true;        // liquids glow (the owner's Glow list, GLDEFS.txt)  (1.1: always on)
 nosave int rsqgd_liquid_own = 1;         // liquid colour: 0 like 1.1 (the room's colour paints over them), 1 the profile
                                          //   decides, 2 always their own colour

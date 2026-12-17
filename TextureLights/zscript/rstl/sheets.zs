@@ -206,7 +206,7 @@ extend class RSTL_Handler
 	{
 		jOn = true; jSheet = s; jStage = 0; jLampAt = 0; jLampSet = false;
 		jLamps.Clear();
-		for (int p = 0; p < pS.Size(); p++) if (pS[p] == s && !(rFlags[pL[p]] & F_DEAD)) jLamps.Push(pL[p]);
+		for (int p = 0; p < pS.Size(); p++) if (pS[p] == s && !(rFlags[pL[p]] & (F_DEAD | F_YIELD))) jLamps.Push(pL[p]);
 		if (gR.Size() != G * G) { gR.Resize(G * G); gG.Resize(G * G); gB.Resize(G * G); gOk.Resize(G * G); }
 		for (int k = 0; k < G * G; k++) { gR[k] = 0; gG[k] = 0; gB[k] = 0; gOk[k] = -2; }
 		if (!tracer) tracer = new("LineTracer");

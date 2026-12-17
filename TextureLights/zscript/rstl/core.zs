@@ -21,6 +21,7 @@ class RSTL_Handler : EventHandler
 	const F_FLAT = 1;               // on a floor or ceiling (else a wall)
 	const F_CEIL = 2;
 	const F_DEAD = 4;               // shot out, or its texture changed
+	const F_YIELD = 8;              // a liquid floor left to RSQ Glow In The Dark (zscript/rstl/service.zs)
 
 	// ---- the table (RSTLDEFS), rebuilt each map: cheap, and a map may bring its own ----
 	Array<int> tbTex;               // texture id
@@ -119,7 +120,7 @@ class RSTL_Handler : EventHandler
 		skyTex = skyflatnum;
 		ReadTable();
 		if (e.IsSaveGame || e.IsReopen) return;     // the lamps came back with the save
-		bLine = 0; bSec = 0; built = false; nLamps = 0;
+		bLine = 0; bSec = 0; built = false; nLamps = 0; yieldKey = -2;
 	}
 
 	void AddLamp(Vector3 p, Vector2 n, int flags, int hs, double scale, Sector sec, int line, int tex, double half)
@@ -286,6 +287,7 @@ class RSTL_Handler : EventHandler
 		if (bLine < 0 && bSec < 0)
 		{
 			built = true;
+			lampSig++; yieldDirty = true;
 			if (rstl_debug) Console.Printf("RSTL built: %d lamps from %d lines and %d sectors in %.2f ms over %d tics (%d textures with lamps)", nLamps, level.lines.Size(), level.sectors.Size(), buildMs, level.maptime, tbTex.Size());
 		}
 	}

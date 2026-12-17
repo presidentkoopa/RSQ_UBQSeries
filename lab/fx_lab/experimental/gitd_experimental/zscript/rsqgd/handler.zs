@@ -110,6 +110,8 @@ class RSQGD_Handler : EventHandler
 		cOwn = I("rsqgd_liquid_own", 1); cHeight = I("rsqgd_height", 64); cBudget = max(16, I("rsqgd_budget", 128));
 		cStrength = F("rsqgd_strength", 1.0);
 		VarietySettings();
+		tlMode = ReadTLMode();
+		if (tlMode == 1) cPlanes = false;      // Lamps Light The Rooms: no bands, the lamps are the light
 	}
 
 	// ---- counters (debug line) ----
@@ -132,7 +134,8 @@ class RSQGD_Handler : EventHandler
 			"rsqgd_c_floor_gain", "rsqgd_c_ceil_gain", "rsqgd_c_shape", "rsqgd_c_rate", "rsqgd_c_depth",
 			"rsqgd_c_liquid", "rsqgd_hazards", "rsqgd_secrets", "rsqgd_things", "rsqgd_things_doors",
 			"rsqgd_things_strength", "rsqgd_reroll", "rsqgd_seed", "rsqgd_items", "rsqgd_guess",
-			"rsqgd_variety", "rsqgd_roomcol", "rsqgd_harmony", "rsqgd_drift", "rsqgd_mixpulse", "rsqgd_skytint" };   // variety.zs
+			"rsqgd_variety", "rsqgd_roomcol", "rsqgd_harmony", "rsqgd_drift", "rsqgd_mixpulse", "rsqgd_skytint",   // variety.zs
+			"rsqgd_tl_mode", "rstl_on" };   // Texture Lights Mode (below)
 		String s = "";
 		for (int i = 0; i < NAMES.Size(); i++)
 		{
@@ -342,6 +345,54 @@ class RSQGD_Handler : EventHandler
 
 	// ---- the look: the profile's colours for every plane (a pass over the sectors, only when it changes) ----
 	// 2026-12-15: lookSerial counts every rebuild, so other mods (RSQ GITD Neon) can follow a re-roll or a profile live.
+	// ---- TEXTURE LIGHTS MODE (owner 2026-12-17: "i'd like the two to work together") ----------------------
+	// RSQ Texture Lights finds the lamps drawn in the map's textures, makes them glow in the dark and paints their light
+	// on the floors. Found by name (its RSTL_Service; nothing links): without it, or with it off, this row does nothing.
+	//   1 Lamps Light The Rooms: the floor and ceiling bands are off (cPlanes), so a room's light is its own lamps'; the
+	//     darkness, the liquids, switches, exits, Neon Walls and every reaction stay.
+	//   2 Lamp Colors: each room's bands take the color of the lamps that light it (Texture Lights' "sector.colour":
+	//     its own lamps, or a dimmer mix of a neighbour's); a room no lamp lights has no band. The lamps are found over
+	//     the first tics of a map, and one can be shot out: Second() rebuilds the colors when "lamps.sig" moves.
+	// The other way round, Texture Lights leaves the liquid floors to this mod's Liquids Glow (its service.zs).
+	int tlMode;
+	int tlSig;
+	transient Service tlSvc;
+	transient bool tlLooked;
+
+	Service TL()
+	{
+		if (!tlLooked)
+		{
+			tlLooked = true;
+			let it = RSQGD_Lookup.Find("RSTL_Service");
+			Service s;
+			if (it) while (s = it.Next()) if (s.GetClassName() == 'RSTL_Service') { tlSvc = s; break; }
+		}
+		return tlSvc;
+	}
+
+	int ReadTLMode()
+	{
+		int m = I("rsqgd_tl_mode", 0);
+		if (m <= 0) return 0;
+		let s = TL();
+		return s && s.GetInt("enabled") == 1 ? m : 0;
+	}
+
+	void LampColours()
+	{
+		let s = TL();
+		if (!s) return;
+		tlSig = s.GetInt("lamps.sig");
+		int n = group.Size();
+		for (int i = 0; i < n; i++)
+		{
+			int c = s.GetInt("sector.colour", "", i);
+			base0[i] = c;
+			base1[i] = c;
+		}
+	}
+
 	void RebuildLook()
 	{
 		lookSerial++;
@@ -364,6 +415,7 @@ class RSQGD_Handler : EventHandler
 			base1[i] = PickColour(look.ceilAny, look.ceilPal, key, 2);
 			if (vary) VarietyColour(i, key);       // texture families, harmony, sky tint
 		}
+		if (tlMode == 2) LampColours();            // Texture Lights Mode: Lamp Colors (below)
 		AssignShapes();                            // each room's pulse (the look's own unless Mixed Pulses)
 		if (B("rsqgd_blend", false)) BlendNeighbours();
 		DriftAll();                                // the drift's turned copies (variety.zs)
@@ -796,6 +848,7 @@ class RSQGD_Handler : EventHandler
 	{
 		CacheSettings();
 		if (Settings() != sig) SettingsMoved();
+		else if (tlMode == 2 && TL() && TL().GetInt("lamps.sig") != tlSig) { RebuildLook(); dirty = true; }   // lamps found or shot out
 		int ls = LightSample();
 		if (ls != lightSig) { lightSig = ls; if (B("rsqgd_darkboost", true)) dirty = true; }
 		for (int k = 0; k < watch.Size(); k++)

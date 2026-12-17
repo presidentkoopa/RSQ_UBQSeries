@@ -3,6 +3,18 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-17: RSQ Glow In The Dark and RSQ Texture Lights work together (owner 00:00)
+
+- **GITD: Texture Lights Mode** (`rsqgd_tl_mode`, Glow Types, default Off). Lamps Light The Rooms: the floor and ceiling
+  bands are off, so the lamps Texture Lights finds light the rooms; the darkness, liquids, switches and exits stay.
+  Lamp Colors: each room's bands (and its Neon Walls edges) take the color of its own lamps, or a dimmer mix of a
+  neighbour's; a room no lamp lights has no band; a lamp shot out is followed within a second. Does nothing without
+  Texture Lights. `lab/fx_lab/experimental/gitd_experimental/zscript/rsqgd/handler.zs`.
+- **Texture Lights: `RSTL_Service`** answers a room's lamp color, whether the lamps are found, and a number that moves
+  when they change. With GITD's Liquids Glow on, liquid floors are left to GITD (no double glow): MAP21 hands over 70,
+  and takes them back when Liquids Glow is switched off. `TextureLights/zscript/rstl/service.zs`.
+- The GITD page's generated Options table caught up with its menu's current wording.
+
 ## 2026-12-16: RSQ Optimization paints the blood it used to remove (owner 18:24)
 
 - **Paint Old Blood** (`rsqgo_paint`, on). A Brutal Doom floor spot that is about to be removed (the ring is full, or
