@@ -2,7 +2,7 @@
 """run_robot.py: one rig launch in which the robot off hand reloads every hand-reload gun of a set by hand,
 right-handed and then left-handed (vr_control_scheme 10, hands swapped).
 
-    python3 run_robot.py <name> <prefix> <guns.py dir> <pk3>... [--class Marine] [--only cls,cls] [--window tics]
+    python3 run_robot.py <name> <prefix> <guns.py dir> <pk3>... [--class Marine] [--only cls,cls] [--window tics] [--fireall]
 
 The set's guns.py gives each gun (cls, parent, kind, cap, auto). Direct-feed guns have no hand reload and are skipped.
 For each gun: give it, empty it, press Reload (drops the mag or opens the action), let the robot reload it, close a
@@ -13,13 +13,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RIG = os.path.join(HERE, '..', '..', '..', 'weaponsets', 'rigws')
 
 
-def guns_of(lib, only):
+def guns_of(lib, only, every=False):
     sys.path.insert(0, lib)
     g = importlib.import_module('guns')
     out = []
     for k in g.ORDER:
         d = g.G[k]
-        if d['kind'] == 'direct' or (only and d['cls'] not in only):
+        if (d['kind'] == 'direct' and not every) or (only and d['cls'] not in only):
             continue
         out.append(d)
     return out
@@ -45,6 +45,34 @@ def script(guns, window=700):
                   '%s netevent rbtp; +attack; wait 20; -attack; wait 30; netevent rbtp; '
                   % (give, c, side, c, empty, window, close))
     return s + 'wait 15; echo MARK_END; quit'
+
+
+def fire_all(guns, prefix):
+    """Every weapon fired for 70 tics in each look (Cube, then Original): the shot counter, ammunition and health before and after."""
+    s = 'wait 80; god; notarget; qz_rhand "0.25 1.3 -0.3 30 0 0"; qz_lhand "-0.45 0.9 0.0 30 0 0"; wait 20; '
+    for d in guns:
+        c = d['cls']; give = d.get('parent') or c
+        s += 'give %s; wait 8; use %s; wait 50; give ammo; ' % (give, c)
+        for look in (1, 0):
+            s += ('set %s_look %d; wait 10; echo MARK_FIRE_%d_%s; netevent rbtp; +attack; wait 70; -attack; wait 40; netevent rbtp; '
+                  % (prefix.lower(), look, look, c))
+    return s + 'wait 15; echo MARK_END; quit'
+
+
+def fire_summary(log):
+    rows, cur = [], None
+    for ln in open(log, errors='replace'):
+        m = re.match(r'MARK_FIRE_(\d)_(\S+)', ln)
+        if m: cur = dict(look='Cube' if m.group(1) == '1' else 'Original', gun=m.group(2), p=[]); rows.append(cur)
+        elif cur and ln.startswith('RBTP'): cur['p'].append(ln)
+    ok_all = bool(rows)
+    for r in rows:
+        g = lambda ln, k: int(re.search(r'%s (-?\d+)' % k, ln).group(1)) if ln else -1
+        a, b = (r['p'] + [None, None])[:2]
+        shots = g(b, 'shots') - g(a, 'shots') if a and b else -1
+        ok = shots > 0; ok_all &= ok
+        print('%-8s %-24s %s  %d shots, reserve %d -> %d, health %d -> %d' % (r['look'], r['gun'], 'PASS' if ok else 'FAIL', shots, g(a, 'reserve'), g(b, 'reserve'), g(a, 'hp'), g(b, 'hp')))
+    return ok_all
 
 
 def summary(log):
@@ -88,6 +116,8 @@ if __name__ == '__main__':
     if '--only' in a:
         i = a.index('--only'); only = a[i + 1].split(','); del a[i:i + 2]
     name, prefix, lib, pk3s = a[0], a[1], a[2], a[3:]
+    every = '--fireall' in a		# then every weapon fired in each look, in the same launch
+    if every: a.remove('--fireall'); name, prefix, lib, pk3s = a[0], a[1], a[2], a[3:]
     guns = guns_of(lib, only)
     robot = os.path.join(tempfile.gettempdir(), 'robot_%s.pk3' % prefix.lower())
     subprocess.check_call([sys.executable, os.path.join(HERE, 'make_robot.py'), prefix, robot], stdout=subprocess.DEVNULL)
@@ -95,8 +125,12 @@ if __name__ == '__main__':
         os.environ['WS_PLAYERCLASS'] = cls
     sys.path.insert(0, RIG)
     import rig
-    s = script(guns, window)
+    s = script(guns, window) if guns else 'wait 15; echo MARK_END; quit'
+    if every:
+        s = s[:-len('wait 15; echo MARK_END; quit')] + fire_all(guns_of(lib, only, True), prefix)
     tics = s.count('wait') and sum(int(x) for x in re.findall(r'wait (\d+)', s))
     rig.run(name, pk3s + [robot], s, int(tics / 35 * 3) + 120)
     log = os.path.join(os.environ.get('WS_RUNS', '.'), name + '.log')
-    sys.exit(0 if summary(log) else 1)
+    ok = summary(log) if guns else True
+    if every: ok = fire_summary(log) and ok
+    sys.exit(0 if ok else 1)

@@ -156,7 +156,8 @@ class RBT_Robot : EventHandler
 				if (g.rFeed == 1 && g.rAction == 3 && g.isOpen) { Say("full", g); Trig(g, 0); rackMode = 2; phase = P_RACKTO; t = 0; break; }
 				Say("seated", g); Trig(g, 0);
 				// a gun that ran dry wants its charging handle, slide or bolt pulled (Auto Slide Release off)
-				if (g.rFeed == 0 && !g.chambered && g.magRounds > 0 && (g.rAction == 1 || g.rAction == 2)) { phase = P_RACKTO; t = 0; break; }
+				// (an open bolt is ready when it is cocked, a closed one when a round is chambered)
+				if (g.rFeed == 0 && g.magRounds > 0 && ((g.rAction == 1 && !g.cocked) || (g.rAction == 2 && !g.chambered))) { phase = P_RACKTO; t = 0; break; }
 				Rest(g); Pose(g); phase = P_DONE; break;
 			}
 			if (g.rFeed == 1 && g.magRounds >= g.rMagCap)
@@ -222,7 +223,7 @@ class RBT_Robot : EventHandler
 			break;
 		case P_DONE:
 			if (t % 35 == 1) Trig(g, 0);
-			if (t == 20 && g.rAction != 0 && g.rAction != 4 && g.magIn) Say(g.chambered ? "ready: chambered" : "not chambered", g);
+			if (t == 20 && g.rAction != 0 && g.rAction != 4 && g.magIn) Say(g.rAction == 1 ? (g.cocked ? "ready: cocked" : "not cocked") : (g.chambered ? "ready: chambered" : "not chambered"), g);
 			break;
 		}
 	}
@@ -247,7 +248,7 @@ class RBT_Robot : EventHandler
 		// which model set the gun is drawn with: its sprite name, and how many layers on screen show it
 		int drawn = 0;
 		if (g) { int si = g.sprIdx; for (let q = p.psprites; q; q = q.Next) if (q.Sprite == si) drawn++; }
-		Console.Printf("RBTP t%d gun %s loaded %d reserve %d chambered %d open %d sprite %s drawn %d", level.maptime, w ? "" .. w.GetClassName() : "none",
-			g ? g.Loaded() : -1, w && w.Ammo1 ? w.Ammo1.Amount : -1, g ? g.chambered : -1, g ? g.isOpen : -1, g ? "" .. g.rSprite : "-", drawn);
+		Console.Printf("RBTP t%d gun %s loaded %d reserve %d chambered %d open %d sprite %s drawn %d shots %d hp %d", level.maptime, w ? "" .. w.GetClassName() : "none",
+			g ? g.Loaded() : -1, w && w.Ammo1 ? w.Ammo1.Amount : -1, g ? g.chambered : -1, g ? g.isOpen : -1, g ? "" .. g.rSprite : "-", drawn, g ? g.shotsFired : -1, p.mo ? p.mo.health : -1);
 	}
 }
