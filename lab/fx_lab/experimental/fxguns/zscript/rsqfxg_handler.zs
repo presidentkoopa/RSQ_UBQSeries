@@ -701,8 +701,42 @@ class RSQFXG_Handler : EventHandler
 	}
 
 	// Ammo Red's step from the magazine: 0 above two thirds (or no magazine), 1-5 from two thirds down to the last round, 6 empty
+	// BD22 VR Reloaded's own magazines (owner 2026-12-17 08:10/08:27: the glitch for reloading: "chaingun, always on",
+	// "beltfedmachinegun, never comes on"): nine guns keep their loaded rounds in a counter of their own, not in AmmoType2
+	// (RSQ_BrutalDoom_Reloaded src/zscript/rsq/counters.zs GUN / MAG / CAP, RSQ_Counters.GunAmmo; rsr_guns.bd.zs MagAmmo).
+	// The glitch read the Minigun's and the MG42's reserve against its most instead (the Minigun's is under two thirds
+	// most of the time: always on; the MG42's Clip2 seldom is: never), and the Machinegun's grenades (its AmmoType2).
+	// With Non-Standard Reloads off (rsq_reload_nonstd) these guns fire from the reserve and have no magazine.
+	static const Name MAGGUN[] = { 'MG42', 'Flamethrower2', 'IncendiaryLauncher', 'Machinegun', 'Unmaker', 'Devastator', 'NukeLauncher', 'HellishMissileLauncher', 'Minigun' };
+	static int, int BD22Mag(Weapon wpn)
+	{
+		if (!wpn || !wpn.Owner || !wpn.Owner.player) return -1, 0;
+		Name n = wpn.GetClassName();
+		for (int g = 0; g < MAGGUN.Size(); g++)
+		{
+			if (n != MAGGUN[g]) continue;
+			let cv = CVar.GetCVar('rsq_reload_nonstd', wpn.Owner.player);
+			if (cv && !cv.GetInt()) return -1, 0;
+			class<Inventory> mc = "RSQ_Mag_" .. MAGGUN[g];
+			if (!mc) return -1, 0;
+			let d = GetDefaultByType(mc);
+			return wpn.Owner.CountInv(mc), d ? d.MaxAmount : 0;
+		}
+		return -1, 0;
+	}
+
 	static int MagStep(Weapon wpn)
 	{
+		int ba, bc;
+		[ba, bc] = BD22Mag(wpn);
+		if (ba >= 0 && bc > 1)
+		{
+			if (ba <= 0) return 6;
+			double f0 = double(ba) / bc;
+			if (f0 > 2.0 / 3.0) return 0;
+			if (ba == 1) return 5;
+			return clamp(int((2.0 / 3.0 - f0) / (2.0 / 3.0) * 5.0) + 1, 1, 5);
+		}
 		let m = wpn ? wpn.Ammo2 : null;
 		// A GUN WITH NO MAGAZINE (owner 2026-12-16 15:25: "gunlab skipped the bd flamethrower"): the flamethrowers burn Gas
 		// straight from the supply, as the BFG, the Unmaker, the Nuke Launcher, the Devastator, the Incendiary and Hellish

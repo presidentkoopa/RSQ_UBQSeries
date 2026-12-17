@@ -5,6 +5,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 ## 2026-12-17: RSQ Global Style (experimental; owner 02:16-02:32)
 
+- RSQ FX Lab Guns: the Low Ammo glitch reads BD22 VR's own magazine counter on the nine guns that keep one (owner 08:10: the chaingun glitched always, the belt-fed MG42 never; the Machinegun read its grenades).
 - **One Global Style for Glow In The Dark, Environment and Texture Lights.** A Global Style row and Save My Style at the
   top of each of the three pages: Standard (the defaults), Arcade (sunny days with light through the windows, neon at dusk, black rooms
   and lit lamps at night, new glow colors every morning), Neon, Blackout, Daylight and My Style. It reads Custom once a
