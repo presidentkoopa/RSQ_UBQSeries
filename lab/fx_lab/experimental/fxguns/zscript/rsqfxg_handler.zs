@@ -707,9 +707,10 @@ class RSQFXG_Handler : EventHandler
 	// The glitch read the Minigun's and the MG42's reserve against its most instead (the Minigun's is under two thirds
 	// most of the time: always on; the MG42's Clip2 seldom is: never), and the Machinegun's grenades (its AmmoType2).
 	// With Non-Standard Reloads off (rsq_reload_nonstd) these guns fire from the reserve and have no magazine.
-	static const Name MAGGUN[] = { 'MG42', 'Flamethrower2', 'IncendiaryLauncher', 'Machinegun', 'Unmaker', 'Devastator', 'NukeLauncher', 'HellishMissileLauncher', 'Minigun' };
+	// (the table is inside the function: a class-level static const array is not found by QZD 17.3's ZScript, 4.14.2)
 	static int, int BD22Mag(Weapon wpn)
 	{
+		static const Name MAGGUN[] = { 'MG42', 'Flamethrower2', 'IncendiaryLauncher', 'Machinegun', 'Unmaker', 'Devastator', 'NukeLauncher', 'HellishMissileLauncher', 'Minigun' };
 		if (!wpn || !wpn.Owner || !wpn.Owner.player) return -1, 0;
 		Name n = wpn.GetClassName();
 		for (int g = 0; g < MAGGUN.Size(); g++)
