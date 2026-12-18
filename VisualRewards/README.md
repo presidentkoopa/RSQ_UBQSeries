@@ -61,7 +61,8 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Damage Numbers | On | Numbers pop off a monster for each hit. |
 | Number Size | 1 (0.25 to 3) | How big the damage numbers are. |
 | **Banners** | | |
-| Scene Music | On | A Boss fight and being DOWN play their own track in place of the level music; the level music comes back from its start after. |
+| Scene Music | On | A Boss fight and being DOWN play their own track. |
+| Scene Music Mode | Over My Music | Over My Music: your song (a music mod's, like SynthDoom's) keeps playing silent under the track and fades back in where it has got to. In Place of My Music: the track replaces the music and your song comes back from its start. |
 | Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
 | Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 

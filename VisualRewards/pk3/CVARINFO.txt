@@ -126,6 +126,7 @@ user   int  rsqvr_wordfont = 0;   // Word Font (owner 11-16): the words' letters
 user   float rsqvr_monword_size = 1.0;   // Monster Word Size (owner 11-17): scales every word over a monster (THREAT!, TARGET!, GUARD!, KICK!, a LegenDoom drop's name), 0.25..2.0; 1.0 = the size before it (rsqvr/words.zs ReadSettings)
 nosave bool rsqvr_scene_debug = false;   // log the scene music (test)
 user   bool rsqvr_scene_music = true;   // Scene Music: a scene's own track (a Bossfight's) crossfades over the level music
+user   int  rsqvr_scene_mode = 0;      // Scene Music Mode: 0 Over My Music (your song keeps playing silent under the track and comes back where it got to), 1 In Place of My Music (your song comes back from its start)
 user   float rsqvr_scene_volume = 1.0;   // Scene Music Volume: the scene track's loudness (the level music under it fades to silent whatever this is)
 user   float rsqvr_scene_fade = 2.0;     // Scene Crossfade: how long a scene track takes to come in or go
 user   bool rsqvr_ldword = false;  // Threat Word: THREAT! (it was LEGENDARY) over a LegenDoom legendary once it rises (rsqvr/ldword.zs; off: nothing, as LegenDoom)

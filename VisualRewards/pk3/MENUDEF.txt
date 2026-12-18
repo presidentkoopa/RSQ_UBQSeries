@@ -65,6 +65,12 @@ OptionValue "RSQVR_WordFont"
 	3, "Score Big"
 	4, "Doom Small"
 }
+OptionValue "RSQVR_SceneMode"
+{
+	0, "Over My Music"
+	1, "In Place of My Music"
+}
+
 OptionValue "RSQVR_RewardWords"
 {
 	0, "World"
@@ -224,6 +230,8 @@ OptionMenu "RSQTHP_Options"
 	StaticText "Banners", 1
 	// tip: A Boss fight and being DOWN play their own track in place of the level music.
 	Option "Scene Music", "rsqvr_scene_music", "OnOff"
+	// tip: Over My Music: your song keeps playing silent under a Boss fight or DOWN track and comes back where it got to. In Place: your song comes back from its start.
+	Option "Scene Music Mode", "rsqvr_scene_mode", "RSQVR_SceneMode"
 	StaticText " "
 	// tip: Every look and number of bars, numbers, bits and banners, and the logs.
 	Submenu "Test and Debug", "RSQTHP_Test"

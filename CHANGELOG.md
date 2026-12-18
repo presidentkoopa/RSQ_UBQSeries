@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-18: Visual Rewards, the Boss fight and DOWN music no longer restart your song (owner 18:46)
+
+- **Scene Music Mode: Over My Music** (`rsqvr_scene_mode`, the new default). A Boss fight's or DOWN's track plays over
+  the music, which goes silent but keeps playing; when the scene ends the same song fades back in where it has got to.
+  SynthDoom's song (or any music mod's) is no longer started over from the top. QuestZDoom cannot pause music, so the
+  song runs on under the track rather than waiting.
+- **In Place of My Music** is the old way (the track is the music; your song comes back from its start), kept as the
+  other choice in case the track is not heard over the music.
+- `rsqvr_scene_debug 1` logs the track's length, whether it is playing, and the song under it.
+
 ## 2026-12-18: Gun Bonsai VR, arcade menu sounds (owner 16:35)
 
 - **Gun Bonsai VR's screens have their own sounds**: moving between rows and cards (and tuning a value) plays the arcade
