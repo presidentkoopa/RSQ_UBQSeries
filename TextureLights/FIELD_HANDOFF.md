@@ -392,7 +392,9 @@ probes in `TestRig/probes_field` (fl: a test flare at a place; bt: drain the bat
 Checked on the rig in rig04: a flare beside the pillar: the hanging block's far faces and the ceiling and wall
 behind it go dark, the pillar and the box throw shadows; a flare 36 units behind the 8-unit wall: nothing comes
 through (before the thin-wall mark: all of it did).
-NOT checked: E1M1 or any real map, a headset, the cost on the owner's PC, doors opening and closing, the flashlight
+E1M1's computer room with a test flare on the floor: the big pillar throws a wide shadow across the floor, the
+hanging display block shades the ceiling behind it, lit walls show no banding (tools/field/proof/shadows_e1m1.png).
+NOT checked: any other real map, a headset, the cost on the owner's PC, doors opening and closing, the flashlight
 beam on its own (from the eyes its shadows hide behind what throws them), monsters (they throw no shadow and take
 light through walls). KNOWN: a shadow's edge is as coarse as the pictures (16 units) with a dither grain; the
 flashlight's bounce and the blast rings are not shadowed; nothing past 1500 units from the eye is shadowed.
