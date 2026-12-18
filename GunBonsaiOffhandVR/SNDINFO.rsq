@@ -14,8 +14,6 @@ rsqgb/menu/choose   rsqgb_ok    // picking an upgrade, toggling one
 
 $limit rsqgb/menu/cursor 2
 
-// The Doom main menu's "select something": the engine's own menu/choose, which
-// every ListMenu and OptionMenu plays on Enter, so it is heard on the main menu
-// (New Game, Options, Load...) and on the other game menus too. Our own screens
-// above no longer use menu/choose, so they are untouched by this.
-menu/choose         rsqgb_mm
+// The Doom main menu's "select something": played by RSQGB_MenuSounds (rsq/ui/mainmenu_sound.zs) when something on
+// the main menu is chosen, and only there. The engine's own menu/choose is not touched.
+rsqgb/menu/main     rsqgb_mm
