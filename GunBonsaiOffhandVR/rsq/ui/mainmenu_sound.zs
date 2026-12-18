@@ -1,35 +1,72 @@
-// The Doom main menu's "select something" (owner 2026-12-18 16:35, 16:40): heard on the main menu and nowhere else.
+// The Doom main menu's "select something" (owner 2026-12-18 16:35, 16:40, 18:27): heard on the way into a game and
+// nowhere else -- the main menu, Brutal Doom's game mode select (PlayerclassMenu), the episode select, the difficulty
+// select (SkillMenu) and the difficulty's "are you sure?" message (Brutal Doom's mustconfirm on Normal and up).
 //
 // SNDINFO cannot do that: menu/choose is one name for every menu's Enter. So the engine's sound is left alone and this
-// watches the menu stack instead. When a menu opens over the main menu (New Game, Options, Load, Save, Quit, Read This),
-// something on the main menu was chosen, and rsqgb/menu/main plays on the menu's own channel, over the stock beep.
+// watches the menu stack instead:
+//   - a menu opens over one of those menus: something on it was chosen (New Game, Options, Load, Quit, a game mode,
+//     an episode, a difficulty that asks to confirm);
+//   - the menus close from the difficulty select or its message: a difficulty was chosen, or the message answered Yes,
+//     and the game starts. Back (Escape, No) never closes to nothing from there, it returns one menu.
+// rsqgb/menu/main plays on the menu's own channel, over the stock beep.
 //
 // A StaticEventHandler so it is alive on the title screen too, before any map.
 class RSQGB_MenuSounds : StaticEventHandler
 {
 	ui Menu lastMenu;
-	ui bool lastWasMain;
+	ui bool hadMenu;       // a menu was open last tic
+	ui bool lastWasPath;   // lastMenu is one of the menus on the way into a game
+	ui bool lastWasStart;  // lastMenu is the difficulty select or a message over it
 
-	static ui bool IsMain(Menu m)
+	static ui Name MenuName(Menu m)
 	{
 		let lm = ListMenu(m);
-		if (!lm || !lm.mDesc) return false;
-		Name n = lm.mDesc.mMenuName;
-		return n == 'MainMenu' || n == 'MainMenuTextOnly';
+		if (lm && lm.mDesc) return lm.mDesc.mMenuName;
+		return 'None';
+	}
+
+	static ui bool IsPath(Menu m)
+	{
+		Name n = MenuName(m);
+		return n == 'MainMenu' || n == 'MainMenuTextOnly' || n == 'PlayerclassMenu'
+			|| n == 'EpisodeMenu' || n == 'SkillMenu';
+	}
+
+	// the difficulty select, or the "are you sure?" message opened over it
+	static ui bool IsStart(Menu m)
+	{
+		if (!m) return false;
+		if (MenuName(m) == 'SkillMenu') return true;
+		return m is "MessageBoxMenu" && m.mParentMenu && MenuName(m.mParentMenu) == 'SkillMenu';
+	}
+
+	ui void Play()
+	{
+		float vol = 1.0;
+		let cv = CVar.FindCVar("snd_menuvolume");
+		if (cv) vol = cv.GetFloat();
+		S_StartSound("rsqgb/menu/main", CHAN_VOICE, CHANF_UI, vol, ATTN_NONE);
 	}
 
 	override void UiTick()
 	{
 		let m = Menu.GetCurrentMenu();
-		if (m == lastMenu) return;
-		if (lastWasMain && m && lastMenu && m.mParentMenu == lastMenu)
+		// A closed menu is destroyed, and a pointer to it reads null: so "the menus closed" is told by hadMenu, not by
+		// comparing m with lastMenu (both would be null).
+		if (!m)
 		{
-			float vol = 1.0;
-			let cv = CVar.FindCVar("snd_menuvolume");
-			if (cv) vol = cv.GetFloat();
-			S_StartSound("rsqgb/menu/main", CHAN_VOICE, CHANF_UI, vol, ATTN_NONE);
+			if (hadMenu && lastWasStart) Play();
+			hadMenu = false;
+			lastMenu = null;
+			lastWasPath = false;
+			lastWasStart = false;
+			return;
 		}
+		if (hadMenu && m == lastMenu) return;
+		if (hadMenu && lastMenu && lastWasPath && m.mParentMenu == lastMenu) Play();
+		hadMenu = true;
 		lastMenu = m;
-		lastWasMain = IsMain(m);
+		lastWasPath = IsPath(m);
+		lastWasStart = IsStart(m);
 	}
 }

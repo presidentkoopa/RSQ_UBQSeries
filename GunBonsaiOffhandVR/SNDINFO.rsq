@@ -14,6 +14,6 @@ rsqgb/menu/choose   rsqgb_ok    // picking an upgrade, toggling one
 
 $limit rsqgb/menu/cursor 2
 
-// The Doom main menu's "select something": played by RSQGB_MenuSounds (rsq/ui/mainmenu_sound.zs) when something on
-// the main menu is chosen, and only there. The engine's own menu/choose is not touched.
+// The Doom main menu's "select something": played by RSQGB_MenuSounds (rsq/ui/mainmenu_sound.zs) on each pick on the
+// way into a game (main menu, game mode, episode, difficulty, the difficulty's "are you sure?"), and only there. The engine's own menu/choose is not touched.
 rsqgb/menu/main     rsqgb_mm

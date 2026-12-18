@@ -7,8 +7,9 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 - **Gun Bonsai VR's screens have their own sounds**: moving between rows and cards (and tuning a value) plays the arcade
   "selecting" blip, picking or toggling an upgrade plays the arcade "decision". They were the game's own menu beeps.
-- **The Doom main menu's select** plays when something on the main menu is chosen (New Game, Options, Load, Save,
-  Quit, Read This), and in no other menu (owner 16:40). The engine's own `menu/choose` is left alone.
+- **The Doom main menu's select** plays on each pick on the way into a game, and in no other menu (owner 16:40, 18:27):
+  the main menu, Brutal Doom's game mode select, the episode select, the difficulty select, and the difficulty's
+  "are you sure?" message (Normal and up). The engine's own `menu/choose` is left alone.
 
 ## 2026-12-17: RSQ Texture Lights, light through windows that shows (experimental; owner 10:44-11:03)
 

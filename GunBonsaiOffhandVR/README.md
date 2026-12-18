@@ -172,7 +172,8 @@ The licence of Gun Bonsai, and of the files here that derive from it, is in **CO
   shipped here.
 - **id Software / GZDoom:** a stock sound played by name (the ice break).
 - **presidentkoopa:** the arcade menu sounds (`sounds/rsqgb_*.ogg`, SNDINFO.rsq): moving and choosing on the STATUS and
-  level-up screens, and the Doom main menu's select (choosing something on the main menu, and only there).
+  level-up screens, and the Doom main menu's select (each pick on the main menu, game mode, episode and difficulty screens and the
+  difficulty's "are you sure?" message, and only there).
 - **QuestZDoom** (Emawind and Team Beef): the engine and its two-hand weapon API.
 
 ---
