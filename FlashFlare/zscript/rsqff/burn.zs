@@ -29,6 +29,12 @@ class RSQFF_Burner : Actor
 	bool lightOn;
 	bool held;                 // the flare in a hand (the budget keeps it lit first)
 	bool crackle;              // its looping crackle is playing (FF13: it follows Sounds while it burns)
+	// THE FIELD (field.zs, 2026-12-18): its light is RSQ Texture Lights' (worked out by the surfaces themselves); no
+	// light of its own then. What was last told (the held flare tells its move every tic: FieldCarry)
+	bool fieldLit;
+	double fieldReach;
+	Color fieldCol;
+	Vector3 fieldMv;
 	transient TextureID texFlame, texSpark, texSmoke;
 	transient bool texReady;
 
@@ -71,8 +77,23 @@ class RSQFF_Burner : Actor
 
 	void LightOff()
 	{
-		if (lightOn) RSQFF_FakeLights.Remove(self, 'rsqff');
+		if (fieldLit) { RSQFF_Field.FlareOff(self); fieldLit = false; }
+		else if (lightOn) RSQFF_FakeLights.Remove(self, 'rsqff');
 		lightOn = false;
+	}
+
+	// THE FIELD: the flare in a hand is placed every tic (handler.zs Keep) and has no motion of its own, so the field
+	// is told how far the hand will carry it this tic and places its light every frame along that
+	void FieldCarry(Vector3 mv)
+	{
+		if (!fieldLit || spent) return;
+		if (mv.Length() > 48) mv = (0, 0, 0);      // a teleport, a new level
+		fieldMv = mv;
+		if (!RSQFF_Field.Flare(self, LightZ(), fieldReach, fieldCol, true, mv))
+		{
+			// the field stopped showing it: our own light from the next flicker step
+			fieldLit = false; lightOn = false; flickNext = 0;
+		}
 	}
 
 	virtual void Spend()
@@ -141,7 +162,19 @@ class RSQFF_Burner : Actor
 		if (SFlag("rsqff_subdued", false)) { rad *= 2; bright *= 0.5; }
 		if (rad < 4) { LightOff(); return; }
 		Color c = Color(255, int(255 * bright), int(green * bright), int(26 * bright));
-		RSQFF_FakeLights.Attach(self, 'rsqff', DynamicLight.PointLight, c, int(rad), 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, LightZ()));
+		// THE FIELD (field.zs): RSQ Texture Lights shows the light, out to what a dynamic light of this radius lit
+		// (twice its radius); it eases to each step's numbers and makes the flame's waver itself. Else our own light.
+		fieldReach = rad * 2; fieldCol = c;
+		if (RSQFF_Field.Flare(self, LightZ(), fieldReach, c, held, fieldMv))
+		{
+			if (lightOn && !fieldLit) RSQFF_FakeLights.Remove(self, 'rsqff');
+			fieldLit = true;
+		}
+		else
+		{
+			fieldLit = false;
+			RSQFF_FakeLights.Attach(self, 'rsqff', DynamicLight.PointLight, c, int(rad), 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, LightZ()));
+		}
 		lightOn = true;
 	}
 
@@ -188,6 +221,7 @@ class RSQFF_Burner : Actor
 
 	override void OnDestroy()
 	{
+		if (fieldLit) { RSQFF_Field.FlareOff(self); fieldLit = false; }
 		A_StopSound(CHAN_BODY);
 		Super.OnDestroy();
 	}

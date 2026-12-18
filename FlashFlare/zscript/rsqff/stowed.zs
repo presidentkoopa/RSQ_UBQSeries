@@ -46,9 +46,12 @@ class RSQFF_Shown : EventHandler
 			}
 			else if (flare[n]) flare[n].bINVISIBLE = true;
 			// the flashlight on its clip
+			// on the helmet (Flashlight Mount: Helmet) it is always there, lens forward, turning with the head
+			bool helm = RSQFF_Torches.Helmet();
 			bool wantT = alive && th && RSQFF_Torches.FlOn() && UFlag(players[n], "rsqff_show_torch", true)
-				&& th.phase[n] == RSQFF_Torches.T_NONE;
-			if (wantT)
+				&& (helm || th.phase[n] == RSQFF_Torches.T_NONE);
+			if (wantT && helm) torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.HelmetAt(pmo), pmo.angle, pmo.pitch, (pmo.Vel.x, pmo.Vel.y, 0));
+			else if (wantT)
 			{
 				double by = th.ShownYaw(pmo);
 				torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.Clip(pmo, by), by, -(90 - TORCH_LEAN), (pmo.Vel.x, pmo.Vel.y, 0));

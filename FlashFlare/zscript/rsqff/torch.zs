@@ -246,6 +246,10 @@ class RSQFF_Torches : EventHandler
 	int takeWant[MAXPLAYERS];         // a take asked for while the engine steadies the gun (level.maptime + 1), as the flare's (handler.zs)
 	int offKeyTic[MAXPLAYERS];        // when a key bound to +oh_attack last went down with the flashlight out (InputProcess)
 	int lightsPeak;
+	// THE FIELD (field.zs, 2026-12-18): RSQ Texture Lights shows the beam (a real cone, worked out by the surfaces
+	// themselves) and this mod makes no light; how far the lens and the light's direction will move in this tic
+	bool fieldOn[MAXPLAYERS];
+	Vector3 fieldMv[MAXPLAYERS], fieldDv[MAXPLAYERS];
 
 	// ---- the console player's hands (local) ----
 	private transient bool gripPrev, trigPrev, bodyPrimed;
@@ -257,6 +261,53 @@ class RSQFF_Torches : EventHandler
 
 	static RSQFF_Torches Get() { return RSQFF_Torches(RSQFF_CvKeep.Handler("RSQFF_Torches")); }
 	static bool FlOn() { let c = RSQFF_CvKeep.Find("rsqff_fl_on"); return !c || c.GetBool(); }
+
+	// THE HELMET MOUNT (owner 2026-12-18 17:17: "original darkdoom gave us the option to mount flashlight on helmet or
+	// weapon ... can you and i find a way to get it just off the top left of the helmet as a selectable option?"; 17:39:
+	// "if we already draw the model on the tac rig, why not draw it on the helmet? it'll look good in a mirror").
+	// Flashlight Mount: Helmet (rsqff_fl_mount 1): the light is never in the hand. Its model sits on the head, up and to
+	// the left, a little behind the eyes so it is out of your own sight (stowed.zs draws it, the clip's own model), and
+	// the beam leaves its lens along where you look. THE SWITCH is two presses of the off hand's grip within a third of
+	// a second, with no guard against doing it by accident (owner 17:39: "it's hardly the same thing as an accidential
+	// grenade"); "netevent rsqff_fl_toggle" does the same for a key. The battery, the colors, the field's cone: unchanged.
+	static bool Helmet() { return SInt("rsqff_fl_mount", 0) == 1; }
+	int helmGripAt[MAXPLAYERS];      // the map time of the first press, + 1 (0: none waiting)
+
+	// a press of the off hand's grip, as it arrives (NetworkProcess, so two quick presses count even inside one tic)
+	private void HelmetPress(PlayerPawn pmo, int n)
+	{
+		if (pmo.health <= 0 || !FlOn()) return;
+		if (phase[n] == T_NONE) phase[n] = T_OFF;
+		if (helmGripAt[n] > 0 && level.maptime + 1 - helmGripAt[n] <= 12)
+		{
+			SetOn(pmo, n, phase[n] != T_ON);
+			helmGripAt[n] = 0;
+			if (Debug(pmo.player)) Console.Printf("RSQFF helmet t%d: the off grip twice: the flashlight is %s", level.maptime, phase[n] == T_ON ? "on" : "off");
+		}
+		else helmGripAt[n] = level.maptime + 1;
+	}
+
+	// the middle of the flashlight on the helmet
+	static Vector3 HelmetAt(PlayerPawn pmo)
+	{
+		Vector3 at = RSQFF_Geo.FromEyes(pmo, -0.04, -0.11);
+		double k = 0.09 * RSQFF_Geo.Vu();
+		return at + (-sin(pmo.angle) * k, cos(pmo.angle) * k, 0);
+	}
+
+	private void KeepHelmet(PlayerPawn pmo, int n)
+	{
+		let p = pmo.player;
+		takeWant[n] = 0;
+		if (p.OffhandWeapon is "RSQFF_Torch") OffBack(pmo, n);
+		if (pmo.health <= 0 || !FlOn())
+		{
+			if (phase[n] != T_NONE) { phase[n] = T_NONE; LightsOff(n); }
+			return;
+		}
+		if (phase[n] == T_NONE) phase[n] = T_OFF;
+		if (phase[n] == T_ON) Beam(pmo, n);
+	}
 	static int SInt(String n, int d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetInt() : d; }
 	static double SFloat(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static double LNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
@@ -350,7 +401,13 @@ class RSQFF_Torches : EventHandler
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		let pmo = players[n].mo;
 		if (!pmo) return;
-		if (e.Name == "rsqff_grip") { gripDown[n] = e.Args[0] != 0; return; }
+		if (e.Name == "rsqff_grip")
+		{
+			bool was = gripDown[n];
+			gripDown[n] = e.Args[0] != 0;
+			if (gripDown[n] && !was && Helmet()) HelmetPress(pmo, n);
+			return;
+		}
 		if (e.Name == "rsqff_fl_key") { offKeyTic[n] = level.maptime; return; }
 		if (e.Name == "rsqff_fl_take") { takeWant[n] = level.maptime + 1; return; }   // Keep takes it once the steadying lets go
 		if (e.Name == "rsqff_fl_back") { Back(pmo, n); return; }
@@ -364,7 +421,7 @@ class RSQFF_Torches : EventHandler
 		let fh = RSQFF_Handler.Get();
 		if (fh && fh.phase[n] != 0) { if (Debug(p)) Console.Printf("RSQFF torch t%d: the off hand holds a flare", level.maptime); return; }
 		let cur = p.OffhandWeapon;
-		prevOff[n] = (cur && !(cur is "RSQFF_Torch") && !(cur is "RSQFF_Held")) ? String.Format("%s", cur.GetClassName()) : "";
+		prevOff[n] = (cur && !(cur is "RSQFF_Torch") && !(cur is "RSQFF_Held") && !(cur is "RSQFF_Gun")) ? String.Format("%s", cur.GetClassName()) : "";
 		let w = Weapon(pmo.FindInventory("RSQFF_Torch"));
 		if (!w) { pmo.GiveInventory("RSQFF_Torch", 1); w = Weapon(pmo.FindInventory("RSQFF_Torch")); }
 		if (!w) return;
@@ -455,6 +512,7 @@ class RSQFF_Torches : EventHandler
 
 	private void LightsOff(int n)
 	{
+		if (fieldOn[n]) { fieldOn[n] = false; RSQFF_Field.BeamOff(n); }
 		if (pool[n]) pool[n].Destroy();
 		if (cone[n]) cone[n].Destroy();
 		if (hot[n]) hot[n].Destroy();
@@ -490,6 +548,7 @@ class RSQFF_Torches : EventHandler
 	private void Keep(PlayerPawn pmo, int n)
 	{
 		let p = pmo.player;
+		if (Helmet()) { KeepHelmet(pmo, n); return; }
 		// THE TAKE WAITS FOR THE ENGINE'S TWO-HAND STEADYING, as the flare's does (handler.zs Keep, its reason written out
 		// there): an off-hand weapon raised while the engine steadies the gun can arrive invisible, and without the Tactical
 		// Rig the clip is on the chest, near the gun hand (FINDINGS 2026-11-27 FnF F4). Up to the flare's TAKE_WAIT, then
@@ -534,7 +593,13 @@ class RSQFF_Torches : EventHandler
 	{
 		Vector3 lens, dir;
 		double ps = RSQFF_Geo.Ps(pmo);
-		if (RSQFF_Geo.InVR(pmo))
+		if (Helmet())
+		{
+			// on the helmet: out of the lens, 6 cm ahead of the light's middle, along where you look
+			dir = (cos(pmo.angle) * cos(pmo.pitch), sin(pmo.angle) * cos(pmo.pitch), -sin(pmo.pitch));
+			lens = HelmetAt(pmo) + dir * (0.06 * RSQFF_Geo.Vu());
+		}
+		else if (RSQFF_Geo.InVR(pmo))
 		{
 			lens = RSQFF_Geo.HandPoint(pmo, 1, LENS_X, LENS_Y, LENS_Z);
 			Vector3 b = RSQFF_Geo.HandPoint(pmo, 1, LENS_X - AX_X * 10, LENS_Y - AX_Y * 10, LENS_Z - AX_Z * 10);
@@ -608,6 +673,8 @@ class RSQFF_Torches : EventHandler
 		// so walking never drags it. A snap turn, a teleport or a new level puts it straight on the beam. Beam Weight sets the
 		// spring's smooth time (Off, Light 1.2, Medium 2, Heavy 3.5 tics).
 		double wt = WeightTics();
+		Vector3 aimWas = aim[n];
+		bool aimLed = false;
 		if (!aimOk[n] || jump || wt <= 0)
 		{
 			aim[n] = dir;
@@ -616,6 +683,7 @@ class RSQFF_Torches : EventHandler
 		}
 		else
 		{
+			aimLed = true;
 			double w = 2.0 / wt;
 			double e = 1.0 / (1.0 + w + 0.48 * w * w + 0.235 * w * w * w);
 			Vector3 ch = aim[n] - dir;
@@ -627,6 +695,10 @@ class RSQFF_Torches : EventHandler
 		}
 		Vector3 ad0 = aim[n];
 		beamDir[n] = ad0;   // a kill in the beam (battery.zs) is judged along the light
+		// THE FIELD places the beam every frame, between tics: the lens along the move it makes this tic (mv, as the
+		// cone is led), the light's direction along the turn the spring last made (unweighted: the hand's own turn)
+		fieldMv[n] = mv;
+		fieldDv[n] = aimLed ? ad0 - aimWas : dv;
 
 		// THE TRACE: what the light's line meets first, a wall, a floor or a monster, out to the reach. A hand held still
 		// (the light turned under 0.1 degree and the lens moved under half a unit) is traced again only every RETRACE tics.
@@ -762,17 +834,32 @@ class RSQFF_Torches : EventHandler
 	// POOL_STEP steps; its colour (the dimming) is set freely, which re-links nothing. Pointed at nothing within the reach
 	// it goes out (no light at all) and comes back when the beam meets something.
 	// THE WARM-UP: at switch-on the light comes up over five tics with one small dip, as a bulb that catches.
+	// THE FIELD (2026-12-18, field.zs; owner: "since we aren't using dynamic lights anymore the flashlight and flare will
+	// need some kind of solution"): with RSQ Texture Lights' field running, the beam is told to it and it is the light: a
+	// real cone from the lens, on walls, floors, ceilings and monsters, with the beam's angles, reach, color, the
+	// battery's dim and the warm-up. No pool light is made then (the one there goes). Told every tic; the field says no
+	// the tic it stops showing it (switched off in its menu, another wall shader loaded over it), and the pool is back.
 	private void PlacePool(int n, Vector3 lens, Vector3 ad, int range, double inner, double outer, Color col, double dimI)
 	{
+		static const int WARM[] = { 30, 65, 50, 85, 95 };   // percent, tic by tic after the click
+		int on = level.maptime - onTic[n];
+		double wup = (on >= 0 && on < 5) ? WARM[on] * 0.01 : 1.0;
+		if (RSQFF_Field.Beam(n, lens, ad, inner, outer, range, col, dimI * wup, fieldMv[n], fieldDv[n], hitDist[n] > 0, hitPos[n]))
+		{
+			if (pool[n]) { pool[n].Destroy(); pool[n] = null; poolI[n] = 0; }
+			if (!fieldOn[n] && Debug(players[n])) Console.Printf("RSQFF torch t%d: the beam is RSQ Texture Lights' (the field): no light of our own", level.maptime);
+			fieldOn[n] = true;
+			return;
+		}
+		if (fieldOn[n])
+		{
+			fieldOn[n] = false;
+			if (Debug(players[n])) Console.Printf("RSQFF torch t%d: the field no longer shows the beam: our own pool light again", level.maptime);
+		}
 		double d = hitDist[n];
 		double t = clamp(d / max(range, 1), 0.0, 1.0);
 		double bright = d > 0 ? (1.0 - t * t) * (1.0 - 0.3 * t) * dimI : 0.0;
-		int on = level.maptime - onTic[n];
-		if (on >= 0 && on < 5)
-		{
-			static const int WARM[] = { 30, 65, 50, 85, 95 };   // percent, tic by tic after the click
-			bright *= WARM[on] * 0.01;
-		}
+		bright *= wup;
 		int r = int(col.r * bright), g = int(col.g * bright), b = int(col.b * bright);
 		if (r + g + b < 6)
 		{
@@ -867,6 +954,7 @@ class RSQFF_Torches : EventHandler
 		offKeySeen = offKeyTic[n];
 		if (offKey && !trigEdge && trig) offKey = false;      // the command already holds it: the same press
 		trigEdge = trigEdge || offKey;
+		if (Helmet()) return;      // on the helmet the hand has nothing to take, put back or switch (KeepHelmet has the switch)
 		if (!RSQFF_Geo.InVR(pmo) || pmo.health <= 0) return;
 		if (level.maptime < waitUntil) return;
 		if (!gripEdge && !trigEdge) return;
@@ -974,5 +1062,19 @@ class RSQFF_TorchService : Service
 		let h = RSQFF_Torches.Get();
 		if (!h || !RSQFF_Torches.FlOn()) return -1;
 		return h.phase[intArg];
+	}
+
+	// The same two numbers for another mod's HUD code: read, never changed. (Our own meter, meter.zs, reads the handler.)
+	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg]) return -1;
+		let h = RSQFF_Torches(EventHandler.Find("RSQFF_Torches"));
+		let co = CVar.FindCVar("rsqff_fl_on");
+		if (!h || (co && !co.GetBool())) return -1;
+		if (request == "torch.phase") return h.phase[intArg];
+		if (request != "battery") return -1;
+		let cb = CVar.FindCVar("rsqff_fl_batt"), ci = CVar.FindCVar("rsqff_fl_batt_inf");
+		if ((cb && cb.GetInt() <= 0) || (ci && ci.GetBool())) return -1;       // no battery in use: no meter
+		return h.battOk[intArg] ? int(round(h.charge[intArg] * 1000)) : 1000;
 	}
 }

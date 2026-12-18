@@ -1,0 +1,39 @@
+version "4.14"
+// TEST ONLY: stand the player at rsxp_x/y facing rsxp_a, pitch rsxp_p (tic 30 on, held); list the lamps; fire a missile.
+class RSXP_At : EventHandler
+{
+	override void WorldTick()
+	{
+		let p = players[0].mo; if (!p) return;
+		if (rsxp_on && level.maptime == 30)
+		{
+			Vector2 at = (rsxp_x, rsxp_y);
+			Sector s = level.PointInSector(at);
+			p.SetOrigin((at.x, at.y, s.floorplane.ZatPoint(at)), false);
+			p.vel = (0, 0, 0);
+			p.bInvulnerable = true; p.bNoTarget = true;
+		}
+		if (rsxp_list && level.maptime == 60)
+		{
+			let h = RSTL_Handler.Get();
+			if (h) for (int i = 0; i < h.rX.Size(); i++)
+				Console.Printf("LAMP %d at %.0f %.0f %.0f n %.1f %.1f fl %d col %06x reach %d str %.2f sec %d light %d", i, h.rX[i], h.rY[i], h.rZ[i], h.rNx[i], h.rNy[i], h.rFlags[i], h.rCol[i], h.rReach[i], h.rStr[i], h.rSec[i], level.sectors[h.rSec[i]].lightlevel);
+			Console.Printf("PLAYER at %.0f %.0f %.0f ang %.0f", p.pos.x, p.pos.y, p.pos.z, p.angle);
+		}
+		// a door by tag: Door_Open (11) at tic rsxp_dopen, Door_Close (10) at tic rsxp_dclose, speed in eighths of a unit a tic
+		if (rsxp_dopen > 0 && level.maptime == rsxp_dopen) level.ExecuteSpecial(11, p, null, false, rsxp_dtag, rsxp_dspeed);
+		if (rsxp_dclose > 0 && level.maptime == rsxp_dclose) level.ExecuteSpecial(10, p, null, false, rsxp_dtag, rsxp_dspeed);
+		if ((rsxp_dopen > 0 || rsxp_dclose > 0) && level.maptime % 10 == 0)
+		{
+			let it = level.CreateSectorTagIterator(rsxp_dtag); int si = it.Next();
+			if (si >= 0) Console.Printf("DOOR t%d: open %.0f", level.maptime, level.sectors[si].ceilingplane.ZatPoint(level.sectors[si].centerspot) - level.sectors[si].floorplane.ZatPoint(level.sectors[si].centerspot));
+		}
+		if (rsxp_shot > 0 && level.maptime == rsxp_shot)
+		{
+			Vector2 at = (rsxp_sx, rsxp_sy);
+			Sector s = level.PointInSector(at);
+			let m = Actor.Spawn(rsxp_shotclass, (at.x, at.y, s.floorplane.ZatPoint(at) + 40), ALLOW_REPLACE);
+			if (m) { m.target = p; m.angle = rsxp_sa; m.vel = (cos(rsxp_sa) * rsxp_sv, sin(rsxp_sa) * rsxp_sv, 0); }
+		}
+	}
+}

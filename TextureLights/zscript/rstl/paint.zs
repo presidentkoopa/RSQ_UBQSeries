@@ -32,6 +32,8 @@ extend class RSTL_Handler
 			uXf.Scale((16, 16));
 		}
 		if (automapactive) return;      // with the automap's fixed pitch the HUD plane can turn edge-on to the eye
+		if (FieldMode()) { FieldPaint(clamp(rstl_fills, 40, 4000) * 6); return; }     // (x 6: the field has seven canvases to fill; PCVR)     // field.zs: no sheets, the surfaces read the light
+		FieldClear();
 		// Each fill is a draw call into a canvas: a tic paints at most rstl_fills of them, nearest canvases first
 		// come first served; a sheet fades in over the next third of a second, so a late row is not seen arriving.
 		int left = clamp(rstl_fills, 40, 4000);

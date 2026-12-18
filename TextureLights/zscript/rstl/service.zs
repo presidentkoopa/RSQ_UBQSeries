@@ -26,6 +26,14 @@ class RSTL_Service : Service
 		if (request ~== "built") return h.built ? 1 : 0;
 		if (request ~== "lamps.sig") return h.lampSig;
 		if (request ~== "sector.colour") return h.SectorColour(intArg);
+		if (request.Left(6) ~== "torch.") return h.TorchAsk(request, stringArg, intArg, doubleArg, objectArg);
+		if (request ~== "wave")
+		{
+			// a wave of light starts at "x y" (stringArg) in the color intArg
+			Array<String> xy; stringArg.Split(xy, " ");
+			if (xy.Size() >= 2) h.Wave((xy[0].ToDouble(), xy[1].ToDouble()), intArg & 0xFFFFFF);
+			return 1;
+		}
 		return -1;
 	}
 }

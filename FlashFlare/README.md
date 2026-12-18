@@ -152,6 +152,7 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 | LegenDoom, Champions | A legendary or a champion burns only under Boosted Ignite (default 25%) of its health, and drops 3 battery bits when it is a Legion of Bones monster |
 | Legion of Bones | Its monsters, by class name, can drop battery bits (Bones Drop Battery Bits, default Off) |
 | RSQ Grenade, RSQ ShieldSaw | Nothing is asked of either. Each carries its own copy of the series' one throw (3 times the hand, at most 30 m/s, from 2.2 m/s) |
+| RSQ Texture Lights (the FIELD build, Surfaces Read The Light on, Flashlight And Flares on) | The flashlight and the flares light the world with the game's dynamic lights off. The beam is a real cone of light from the lens on walls, floors, ceilings and monsters, with Beam Size's angles, the reach, Beam Color, the battery's dim and the warm-up, and the spot it lands on throws a little light back on the room. A flare is a wavering light around it, out to twice Light Radius (what its dynamic light lit). This mod then makes no dynamic light for them. It asks Texture Lights by name every tic (zscript/rsqff/field.zs has what is sent); with that field off or not loaded, the pool light and the flare's light are made as before |
 | RSQ Glow In The Dark, RSQ LaserSight, RSQ Gun Bonsai VR | Nothing: this mod's code looks for none of them. Beam Look: DarkDoomZ is this mod's own rewrite and works without Glow In The Dark; no row on this mod's page is a Gun Bonsai VR upgrade |
 
 ## Limits
@@ -173,7 +174,8 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 - The battery refills by itself while the flashlight is off; there is no battery pickup in this mod.
 - In slow motion the flare in your hand burns at full speed; only a thrown or dropped flare and a monster's burn slow.
 - In a network game the clip of every other player is drawn at your own clip settings.
-- One point light for each lit flashlight, where its beam lands, and one point light for each flare, none with a shadow map. The flashlight's light stays a real light with RSQ Glow In The Dark's Fake Lights on.
+- Without RSQ Texture Lights' field: one point light for each lit flashlight, where its beam lands, and one point light for each flare, none with a shadow map; they show only while the game's dynamic lights are on. The flashlight's light stays a real light with RSQ Glow In The Dark's Fake Lights on.
+- With RSQ Texture Lights' field: the beam and a flare's light pass through walls (nothing shadows them), the field shows two beams and eight flares at once (the nearest), and Beam Hotspot and Show Cone are drawn as before on top of the light.
 
 ## Credits
 
@@ -197,3 +199,22 @@ The full list, with every file and licence, is in **CREDITS.txt**.
 
 ---
 Written from the code at commit 50f608e63, 2026-11-27.
+
+
+## Flashlight Mount: Helmet (2026-12-18, FIELD EXPERIMENTAL)
+
+Options > RSQ FnF > Flashlight Mount: Hand (as before: on the clip, taken by the off hand) or Helmet. On the helmet the
+flashlight's model sits up and to the left of the head, the beam goes where you look, and two quick presses of the off
+hand's grip switch it on and off (no guard against an accident, by the owner's choice). Its battery meter, a light bulb and a bar in the Boss
+meter's style, is drawn by this mod (`zscript/rsqff/meter.zs`) straight after the Boss meter's bar; Flashlight Meter: Off /
+Helmet Only / Always. Not checked in a headset, a mirror, netplay or with saves.
+
+
+## The flare gun (2026-12-18, FIELD EXPERIMENTAL)
+
+Options > RSQ FnF > Flare Pocket: Flare Gun (default) or Hand Flares. With Flare Gun the flare pocket (with RSQ Tactical
+Rig, its flare holster) holds a flare gun: grip there with the off hand to take it, grip there again to put it back, the
+off hand's trigger fires one of your flares, lit, out of the barrel. The flight is the Quick Grenade's (45 units a tic,
+gravity 0.7). The fired flare is the road flare itself: it burns what it hits, lies and burns for Burn Time. The mesh is
+RSQ Blood Reloaded's flare gun (iAmErmac's ZBloody Hell VR pack). `zscript/rsqff/gun.zs`. No hand is drawn on it yet.
+Not checked in a headset, with the Tactical Rig, in netplay or over a save.

@@ -119,6 +119,7 @@ class RSTL_Handler : EventHandler
 	{
 		skyTex = skyflatnum;
 		ReadTable();
+		FieldAsk();
 		if (e.IsSaveGame || e.IsReopen) return;     // the lamps came back with the save
 		bLine = 0; bSec = 0; built = false; nLamps = 0; yieldKey = -2;
 	}

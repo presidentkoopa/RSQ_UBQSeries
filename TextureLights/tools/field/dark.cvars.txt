@@ -1,0 +1,6 @@
+nosave float rstl_dark       = 0.0;    // FIELD: Darkness: how much of the room's own light every pixel loses, 0 to 1 (1: black where nothing lights the spot) (dark.zs; this machine)
+nosave float rstl_darkdist   = 0.0;    // FIELD: Darkness Distance: the room's light fades to black this far from the eye, in map units; 0 off
+nosave float rstl_darkcorner = 0.0;    // FIELD: Dark Corners: the room's light taken where floors and ceilings meet walls, 0 to 1
+nosave float rstl_darkthings = 1.0;    // FIELD: Darkness On Monsters: how much of the darkness things take, 0 to 1
+nosave float rstl_darksky    = 0.0;    // FIELD: Darkness Under The Sky: how much of the darkness a room under the open sky takes, 0 to 1 (0: it keeps the light the weather gives it)
+server bool  rstl_darkmark   = true;   // FIELD: every room's sprite color carries the mark that tells a thing the room lights from one that shines by itself (dark.zs)

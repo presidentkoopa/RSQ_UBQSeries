@@ -4,9 +4,15 @@
 
 RSTIP_RSQFF_Options__ACCENT = "FF6A2B";
 RSTIP_RSQFF_Options__ICON = "graphics/rstip/RSQFF_Options.png";
+RSTIP_RSQFF_Options_FlarePocket = "What the flare pocket holds. Flare Gun: grip there for a flare gun, the off-hand trigger fires your flares out of its barrel, as far as a quick grenade goes. Hand Flares: loose flares to light and throw.";
+RSTIP_RSQFF_Options_FlarePocket_D = "Flare Gun";
+RSTIP_RSQFF_Options_FlarePocket_V = "1";
 RSTIP_RSQFF_Options_BoxesinLevels = "Boxes of six flares next to each map's items.";
 RSTIP_RSQFF_Options_BoxesinLevels_D = "On";
 RSTIP_RSQFF_Options_BoxesinLevels_V = "1";
+RSTIP_RSQFF_Options_FlashlightMount = "Where the flashlight lives. Hand: on your chest clip, taken by the off hand. Helmet: fixed up and left of your head, pointing where you look; press the off hand's grip twice to switch it on and off.";
+RSTIP_RSQFF_Options_FlashlightMount_D = "Hand";
+RSTIP_RSQFF_Options_FlashlightMount_V = "0";
 RSTIP_RSQFF_Options_BeamSize = "How wide the flashlight beam is.";
 RSTIP_RSQFF_Options_BeamSize_D = "Narrow";
 RSTIP_RSQFF_Options_BeamSize_V = "0";
@@ -16,6 +22,9 @@ RSTIP_RSQFF_Options_BeamColor_V = "21";
 RSTIP_RSQFF_Options_BatteryNeverDrains = "Infinite battery. No meter.";
 RSTIP_RSQFF_Options_BatteryNeverDrains_D = "Off";
 RSTIP_RSQFF_Options_BatteryNeverDrains_V = "0";
+RSTIP_RSQFF_Options_FlashlightMeter = "The light bulb and battery bar on screen, next to the Boss meter. Helmet Only hides it while the flashlight is the hand one, which has its own meter on its body.";
+RSTIP_RSQFF_Options_FlashlightMeter_D = "Always";
+RSTIP_RSQFF_Options_FlashlightMeter_V = "2";
 RSTIP_RSQFF_Options_TestandDebug = "Flare and beam details, hand speeds, pocket and clip spots, and the debug log.";
 RSTIP_RSQFF_Options_ResetAll = "Puts every RSQ Flash and Flare setting back to its default. Asks first.";
 

@@ -176,10 +176,37 @@ class RSQFF_Stowed : Actor
 		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP
 		Radius 1; Height 1;
 	}
+	// THE FLARE GUN IN ITS PLACE (gun.zs, 2026-12-18): while Flare Pocket says Flare Gun this same actor, wherever FnF or the
+	// rig puts it, shows the gun (barrel down, the grip at the spot the hand grabs), and nothing while a player within
+	// reach has the gun out. The placers keep their own bINVISIBLE; this only picks the look.
+	int look;                // 0 the flare, 1 the gun at home, 2 the gun out (nothing drawn)
+	override void Tick()
+	{
+		Super.Tick();
+		int want = 0;
+		if (RSQFF_Handler.GunOn())
+		{
+			want = 1;
+			let h = RSQFF_Handler.Get();
+			if (h) for (int n = 0; n < MAXPLAYERS; n++)
+				if (playeringame[n] && players[n].mo && h.phase[n] == RSQFF_Handler.PH_GUN && Distance3D(players[n].mo) < 96) { want = 2; break; }
+		}
+		if (want == look) return;
+		look = want;
+		if (want == 0) SetStateLabel("Spawn");
+		else if (want == 1) SetStateLabel("Gun");
+		else SetStateLabel("GunOut");
+	}
 	States
 	{
 	Spawn:
 		QFFW C -1;
+		Stop;
+	Gun:
+		QFFG B -1;
+		Stop;
+	GunOut:
+		TNT1 A -1;
 		Stop;
 	}
 }

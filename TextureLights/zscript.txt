@@ -8,6 +8,12 @@ version "4.14"
 #include "zscript/rstl/core.zs"     // the table (RSTLDEFS) and the build
 #include "zscript/rstl/sheets.zs"   // the light a lamp throws, worked out a sheet at a time
 #include "zscript/rstl/windows.zs"  // light through windows: the sky's spill and the sun, from RSQ Environment's weather (experimental)
+#include "zscript/rstl/field.zs"    // FIELD (experimental): the light read by the surfaces themselves, no sheets
+#include "zscript/rstl/rooms.zs"    // FIELD: soft room light, a bright sector's light with a soft edge and its lamps' colour
+#include "zscript/rstl/glow.zs"     // FIELD: the room's glow carried across its floor and ceiling
+#include "zscript/rstl/torch.zs"    // FIELD: the flashlight and flares
+#include "zscript/rstl/dark.zs"     // FIELD: darkness
+#include "zscript/rstl/events.zs"   // FIELD: blasts, their rings and a gun's flash as light
 #include "zscript/rstl/paint.zs"    // ... and painted into canvases (ui)
 #include "zscript/rstl/service.zs"  // what RSQ Glow In The Dark asks, and the liquids left to it
 #include "zscript/rstl/show.zs"     // what changes near a player, the dynamic light pool, shooting a lamp out

@@ -167,7 +167,20 @@ extend class RSTL_Handler
 		Sweep();
 		if (jOn) JobStep();
 		if (++lightsAt >= 12) { lightsAt = 0; GiveLights(); }
-		if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); }
+		// the field keeps the sky's light as geometry and the sheets as colour: on a switch between them every window
+		// sheet is worked out again
+		int fm = FieldMode() ? 1 : 2;
+		if (fm != lastFieldMode)
+		{
+			if (lastFieldMode) for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Stale(pwS[p]);
+			lastFieldMode = fm;
+		}
+		if (FieldMode()) GiveField(); else if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); }
+		DynTick();
+		RoomTick();       // rooms.zs
+		PlaneGlowTick();  // glow.zs
+		TorchTick();      // torch.zs
+		DarkTick();       // dark.zs
 		if (level.maptime % 35 == 17) YieldCheck();
 		SheetTick();
 		if (rstl_debug)
