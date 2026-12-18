@@ -171,6 +171,8 @@ The licence of Gun Bonsai, and of the files here that derive from it, is in **CO
 - **RSQ Melee's** bursts (kiddolink's "VFX Hit Impact", bought for this series) and sparks are played by name, not
   shipped here.
 - **id Software / GZDoom:** a stock sound played by name (the ice break).
+- **presidentkoopa:** the arcade menu sounds (`sounds/rsqgb_*.ogg`, SNDINFO.rsq): moving and choosing on the STATUS and
+  level-up screens, and the Doom main menu's select (the engine's `menu/choose`, so every game menu's Enter plays it).
 - **QuestZDoom** (Emawind and Team Beef): the engine and its two-hand weapon API.
 
 ---

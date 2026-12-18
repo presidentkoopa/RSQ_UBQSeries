@@ -1,0 +1,21 @@
+// ============================================================
+// Gun Bonsai VR / Offhand Patch -- SNDINFO (owner 2026-12-18: arcade menu sounds)
+// ============================================================
+//
+// Named SNDINFO.rsq, not SNDINFO, so it never replaces Gun Bonsai's own: every
+// SNDINFO lump in every archive is read, whatever its extension.
+//
+// Our screens (STATUS, level-up) used to borrow the engine's menu/cursor,
+// menu/choose and menu/change. They now have their own names, rsqgb/menu/*, so
+// the arcade sounds play on Gun Bonsai VR's screens and nowhere else.
+
+rsqgb/menu/cursor   rsqgb_cur   // moving between rows and cards, tuning a value left/right
+rsqgb/menu/choose   rsqgb_ok    // picking an upgrade, toggling one
+
+$limit rsqgb/menu/cursor 2
+
+// The Doom main menu's "select something": the engine's own menu/choose, which
+// every ListMenu and OptionMenu plays on Enter, so it is heard on the main menu
+// (New Game, Options, Load...) and on the other game menus too. Our own screens
+// above no longer use menu/choose, so they are untouched by this.
+menu/choose         rsqgb_mm

@@ -84,7 +84,7 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 	{
 		if (picked || i < 0 || i >= Count()) return;
 		picked = true;
-		MenuSound("menu/choose");
+		MenuSound("rsqgb/menu/choose");
 		EventHandler.SendNetworkEvent("bonsai-choose-level-up-option", i);
 		Close();
 	}
@@ -103,11 +103,11 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 		{
 		case MKEY_Left:
 		case MKEY_Up:
-			if (n > 0) { sel = (sel + n - 1) % n; MenuSound("menu/cursor"); }
+			if (n > 0) { sel = (sel + n - 1) % n; MenuSound("rsqgb/menu/cursor"); }
 			return true;
 		case MKEY_Right:
 		case MKEY_Down:
-			if (n > 0) { sel = (sel + 1) % n; MenuSound("menu/cursor"); }
+			if (n > 0) { sel = (sel + 1) % n; MenuSound("rsqgb/menu/cursor"); }
 			return true;
 		case MKEY_PageUp:
 			sel = max(0, sel - 4); return true;
@@ -293,13 +293,13 @@ class RSQUI_StatusMenu : RSQUI_Menu
 		if (n == 0) return;
 		cur = (cur + d + n) % n;
 		Remember();
-		MenuSound("menu/cursor");
+		MenuSound("rsqgb/menu/cursor");
 	}
 
 	void JumpTo(int kind, int hand)
 	{
 		for (int i = 0; i < rows.Size(); i++)
-			if (rows[i].kind == kind && (kind == 2 || rows[i].hand == hand)) { cur = i; Remember(); MenuSound("menu/cursor"); return; }
+			if (rows[i].kind == kind && (kind == 2 || rows[i].hand == hand)) { cur = i; Remember(); MenuSound("rsqgb/menu/cursor"); return; }
 	}
 
 	override bool MenuEvent(int mkey, bool fromcontroller)
@@ -316,7 +316,7 @@ class RSQUI_StatusMenu : RSQUI_Menu
 			if (r && r.kind != 0)
 			{
 				if (r.kind == 1) SendHand(r.hand);
-				MenuSound("menu/change");
+				MenuSound("rsqgb/menu/cursor");
 				EventHandler.SendNetworkEvent("bonsai-tune-upgrade", r.kind == 1 ? 1 : 0, r.index, d);
 			}
 			else if (r)
@@ -329,7 +329,7 @@ class RSQUI_StatusMenu : RSQUI_Menu
 			if (r && r.kind != 0)
 			{
 				if (r.kind == 1) SendHand(r.hand);
-				MenuSound("menu/choose");
+				MenuSound("rsqgb/menu/choose");
 				EventHandler.SendNetworkEvent("bonsai-toggle-upgrade", r.kind == 1 ? 1 : 0, r.index);
 			}
 			else if (r) JumpTo(1, r.hand);

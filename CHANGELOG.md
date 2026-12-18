@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-18: Gun Bonsai VR, arcade menu sounds (owner 16:35)
+
+- **Gun Bonsai VR's screens have their own sounds**: moving between rows and cards (and tuning a value) plays the arcade
+  "selecting" blip, picking or toggling an upgrade plays the arcade "decision". They were the game's own menu beeps.
+- **The Doom main menu's select**: the engine's `menu/choose` is replaced, so New Game, Options, Load and the rest play
+  it on Enter, in the main menu and the other game menus. Gun Bonsai VR's screens no longer use `menu/choose`.
+
 ## 2026-12-17: RSQ Texture Lights, light through windows that shows (experimental; owner 10:44-11:03)
 
 - **The light lands on the room's floor**, not on the window's sill: a map's window usually has a sill or step sector just
