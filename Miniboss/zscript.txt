@@ -41,6 +41,7 @@ version "4.14"
 #include "zscript/rsqmb/power.zs"        // YOUR DAMAGE KEEPS UP WITH THE COLOUR (2026-11-25): +10% a colour, the REVENGE / REVIVE comeback
 #include "zscript/rsqmb/rank.zs"         // RANK AND THE DIRECTOR (design/BOSS_REWORK.md 1, Phase C, 2026-11-23): Rank 0-100 drives the World Tier; the director times the Boss
 #include "zscript/rsqmb/rankshow.zs"     // RANK YOU CAN SEE (2026-12-07): the HUD line flashes as Rank moves, MAX at the map's top, RANK UP! / RANK DOWN on a new colour
+#include "zscript/rsqmb/mapscan.zs"      // THE MAP SET SCANNER (2026-12-19): the loaded maps' monsters against Doom II, for rsqmb_set_scale
 #include "zscript/rsqmb/mapchain.zs"     // THE WAD'S OWN MAP ORDER (2026-12-07): where a map stands in its set, for Rank's ceiling
 #include "zscript/rsqmb/champaura.zs"     // CHAMPION AURA (2026-12-14): a pixel ring under a boosted legendary champion, a burst on its power
 #include "zscript/rsqmb/finisher.zs"     // THE MELEE FINISHERS (design/BOSS_REWORK.md 4): a melee strike on a staggered thrall or a Boss in BREAK!

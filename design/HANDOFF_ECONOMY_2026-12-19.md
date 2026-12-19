@@ -5,7 +5,9 @@
 The owner answered ECONOMY.md section 8 and everything he picked is built, compiled in his load order and pushed:
 ECONOMY.md section 10 says what and where; CHANGELOG.md has the numbers. The owner's later answers (05:50) are in too: Score's map count is
 fixed in default play (bug 7.21), the kiosk card has three levels, and a Big Boss levels both hands' guns and gives 2
-player levels. Open with the owner: section 9 (the runtime map scan) and the headset check of all of it. The rig for this session was `tools/rig/bin` copied to a scratch folder,
+player levels. The map set scanner is built too (06:10; ECONOMY.md
+9, `Miniboss/zscript/rsqmb/mapscan.zs`). Open with the owner: the headset check of all of it. The owner's words: there
+is a MINIBOSS and a BIG BOSS (never "regular Boss"). The rig for this session was `tools/rig/bin` copied to a scratch folder,
 doom2.wad from `E:\DOOMWork`, the base files from the rotation folder (read-only), `-skill 4`; the owner asked for no
 per-change rig runs: one compile-and-boot of the final pk3s.
 

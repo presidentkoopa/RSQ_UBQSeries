@@ -424,6 +424,12 @@ OptionMenu "RSQMB_Test"
 	// tip: Empties the Big Boss bar (test).
 	Command "Empty Big Boss Bar", "netevent rsqmb_exfill 0"
 	StaticText " "
+	StaticText "Map Set", 1
+	// tip: Reads the maps you loaded and counts their monsters before you play them, and sizes the set against Doom II (about 117 monsters a map). RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II.
+	Option "Map Set Scan", "rsqmb_scan", "OnOff"
+	// tip: Prints the scan to the console: each map's monsters and health, Doom II's, and the scale.
+	Command "Print Map Set Scan", "netevent rsqmb_scan"
+	StaticText " "
 	StaticText "Levels for a Win", 1
 	// tip: Free gun levels a won Boss fight gives, on the gun that earned the most XP this map. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
 	Slider "Boss Win", "rsqmb_win_plevels", 0, 3, 1, 0

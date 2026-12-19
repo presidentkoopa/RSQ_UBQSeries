@@ -268,29 +268,32 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 
 ---
 
-## 9. Reading the loaded maps and monster counts at runtime (speculation, owner 2026-12-19: "speculate on a way")
+## 9. The map set scanner (BUILT 2026-12-19; owner 05:59: "where is our pk3/wad scanner so we can adjust this dynamically depending on maps and monsters detected according to an extrapolated baseline and assumed monster set")
 
-Not built. What the engine (QuestZDoom 17.3, ZScript 4.14.2) allows, and what it would buy.
+`Miniboss/zscript/rsqmb/mapscan.zs` (its header has the rules). In short:
 
-- **The map list is solved already:** `Miniboss/zscript/rsqmb/mapchain.zs` walks every LevelInfo, follows NextMap and
-  finds each map's file (`LevelInfo.GetLevelInfoCount`, `MapExists`, `Wads.GetLumpContainer`).
-- **Counts:** read each map's THINGS lump as bytes (`Wads.ReadLump` on the lump after the map's marker; a pk3's
-  `maps/x.wad` is a whole WAD whose directory is walked first). Doom format: 10 bytes a thing, its number at byte 6, its
-  flags at byte 8; count by the skill's flag, skip multiplayer-only. Hexen format: 20 bytes. UDMF: a text parse of
-  TEXTMAP (slower; one map a tic). **Untested:** whether ReadLump's string keeps zero bytes on 17.3. First rig test.
-- **Thing number to monster:** the 18 stock Doom numbers in a table, then `Actor.GetReplacement` for the loaded mod's
-  class and its spawn health. A set's own monsters need its MAPINFO DoomEdNums parsed too.
-- **Spawner replacements have no health of their own** (XMVE, Brutal Doom): the scan gives the shape, and the scale
-  comes from the first maps played, as the ratio of what stood on the map (bug 7.21's late count) to what the scan said.
-- **It cannot see** script-spawned monsters, the Icon of Sin, or a spawn multiplier (the owner's SpawnAdjuster).
-- **What it buys:** the numbers in this document are Doom 2's (about 110 monsters a map). The owner's sets in `WADs/`,
-  counted offline the same way (UV, all Doom format): Maps of Chaos OVERKILL 59 maps, 13,431 monsters, 7 / 220 / 549
-  a map (least / median / most); No End In Sight 38, 9,097, 10 / 186 / 750; The Way id Did E1-E3 27, 2,894, 9 / 115 /
-  197; E4 9, 1,309, 75 / 109 / 301. A curve tuned to "0.8 player levels a map" on Doom 2 pays about double on Maps of
-  Chaos. With the scan, Level Cost Step, the Boss's gold and the Rank ceiling's pace could be set from the set's total
-  monster health, so a full clear of any set lands near the same number of levels and purchases. The 1UP bar does not
-  need it (it sizes from the live map).
-- **First step if wanted:** a console report on the rig that prints the table for whatever is loaded.
+- **Detected:** every map of the loaded set, its THINGS read as bytes (`Wads.ReadLump` keeps them on QuestZDoom 17.3:
+  the counts match doom2.wad counted outside the game, map for map), the 18 stock monsters on the skill being played.
+- **Assumed monster set:** each type's health is its replacement's own, or, for a spawner, the table of the set that is
+  loaded (Brutal Doom 22 + XMVE's expected mix; Brutal Doom 22; Doom).
+- **Baseline:** Doom II MAP01-32, Ultra-Violence, 3,733 monsters, valued with the same health table.
+- **Scale:** the set's health a map / Doom II's, 0.5 to 4, in `rsqmb_set_scale` for any mod to read by name.
+- **Extrapolated:** a second into each map the real monster health is counted and the ratio to the scan kept ("live /
+  scanned"), for the report's forecasts of maps not played yet.
+- **What adjusts today:** RSQ Gun Bonsai VR's level costs (Expanded Gun Bonsai, Scale Costs to the Map Set). XP is the one
+  reward left that follows a map's size: the 1UP bar sizes from the live map, a miniboss and its kiosk come once a map
+  whatever its size, and a miniboss's gold is sized by the World Tier.
+- **Measured** (rig, the owner's load order, Ultra-Violence):
+
+| Set | Maps read | Monsters a map | Health a map | Scale | Live / scanned | Level cost 1 / 5 / 10 |
+|---|---|---|---|---|---|---|
+| Doom II | 32 | 117 | 22,335 | x1.00 | MAP08 x1.00 (52,702 / 52,483) | 4,000 / 12,000 / 22,000 |
+| Maps of Chaos OVERKILL (MAPxx) | 32 | 229 | 48,636 | x2.18 | MAP01 x1.13 (26,042 / 23,001) | 8,710 / 26,131 / 47,907 |
+| The Way id Did, Doom II | 33 | 127 | 25,423 | x1.14 | MAP01 x0.99 (1,760 / 1,785) | 4,553 / 13,659 / 25,041 |
+
+- **Not done:** UDMF maps (TEXTMAP) are not parsed; a set's own monster numbers (MAPINFO DoomEdNums) are not read; the
+  Ultimate Doom sets were not run (no doom.wad on the rig). **Candidates to put on the scale next:** the Rank ceiling's
+  pace (by a map's share of the set's health in place of its place in the order) and the kiosk's prices.
 
 ## 10. What was built (2026-12-19; owner's answers to section 8)
 

@@ -3,6 +3,29 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: the map set scanner (owner 05:59: "where is our pk3/wad scanner so we can adjust this dynamically")
+
+- **RSQ Miniboss reads the maps you loaded before you play them** (Map Set Scan, on; `zscript/rsqmb/mapscan.zs`). For
+  every map of the set it reads the THINGS lump (a WAD's, or a pk3's `maps/*.wad`; Doom and Hexen format) and counts the
+  18 stock Doom monsters on the skill being played. Each is given the health this load order spawns it with: its
+  replacement's own, or, where the replacement is a spawner, the assumed set's table (Brutal Doom 22 + XMVE's expected
+  mix, Brutal Doom 22, or Doom). The set's monster health a map against Doom II's (same table) is `rsqmb_set_scale`.
+- **A second into each map it counts what is really there** and keeps the ratio as a running "live / scanned" figure.
+- **RSQ Gun Bonsai VR, Scale Costs to the Map Set** (on; Expanded Gun Bonsai only): every level cost x the scale.
+- **Print Map Set Scan** (Miniboss's page, or `netevent rsqmb_scan`): the table.
+- Measured on the rig, the owner's load order, Ultra-Violence:
+
+  | Set | Maps read | Monsters a map | Health a map | Scale | MAP01 live / scanned | Level cost 1 / 5 / 10 |
+  |---|---|---|---|---|---|---|
+  | Doom II | 32 | 117 | 22,335 | x1.00 | (MAP08) x1.00: 52,702 against 52,483 | 4,000 / 12,000 / 22,000 |
+  | Maps of Chaos OVERKILL (its MAPxx) | 32 | 229 | 48,636 | x2.18 | x1.13: 26,042 against 23,001 | 8,710 / 26,131 / 47,907 |
+  | The Way id Did, Doom II | 33 | 127 | 25,423 | x1.14 | x0.99: 1,760 against 1,785 | 4,553 / 13,659 / 25,041 |
+
+  The scan's counts for Doom II match a count of doom2.wad made outside the game, map for map. Not run: the Ultimate
+  Doom sets (no doom.wad on the rig), a UDMF map (not parsed; left out and named in the report), a set with its own
+  monster numbers (counted as none).
+- **Also measured:** with Expanded off, MAP08's 1UP bar is 30,000 (the figure in the entry below was arithmetic).
+
 ## 2026-12-19: the series economy, from design/ECONOMY.md (owner 05:05: every recommended pick, all four bug groups)
 
 Rig: every changed pk3 compiled and booted to MAP01 and MAP08 in the owner's load order (QuestZDoom 17.3, BD22 VR Reloaded
