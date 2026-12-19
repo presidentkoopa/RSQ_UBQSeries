@@ -31,6 +31,7 @@ extend class RSTL_Handler
 			uXf = new("Shape2DTransform");
 			uXf.Scale((16, 16));
 		}
+		BenchTick();      // guard.zs: the frame rate test
 		if (automapactive) return;      // with the automap's fixed pitch the HUD plane can turn edge-on to the eye
 		if (FieldMode()) { FieldPaint(clamp(rstl_fills, 40, 4000) * 6); return; }     // (x 6: the field has seven canvases to fill; PCVR)     // field.zs: no sheets, the surfaces read the light
 		FieldClear();

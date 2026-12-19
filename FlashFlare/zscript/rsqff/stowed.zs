@@ -50,7 +50,7 @@ class RSQFF_Shown : EventHandler
 			bool helm = RSQFF_Torches.Helmet();
 			bool wantT = alive && th && RSQFF_Torches.FlOn() && UFlag(players[n], "rsqff_show_torch", true)
 				&& (helm || th.phase[n] == RSQFF_Torches.T_NONE);
-			if (wantT && helm) torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.HelmetAt(pmo), pmo.angle, pmo.pitch, (pmo.Vel.x, pmo.Vel.y, 0));
+			if (wantT && helm && !RSQFF_Torches.Chest()) torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.HelmetAt(pmo), pmo.angle, pmo.pitch, (pmo.Vel.x, pmo.Vel.y, 0));
 			else if (wantT)
 			{
 				double by = th.ShownYaw(pmo);

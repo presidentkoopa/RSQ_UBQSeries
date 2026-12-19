@@ -81,6 +81,7 @@ class RSQFF_Handler : EventHandler
 	private ui Array<int> keysOff;
 	private ui String keysFrom;
 	private ui bool keyState;
+	private bool gunAltPrev;          // the flare gun's alt fire as last read (this machine)
 	private ui bool trigKeyState;     // the +oh_attack key as this machine last sent it
 
 	static RSQFF_Handler Get() { return RSQFF_Handler(RSQFF_CvKeep.Handler("RSQFF_Handler")); }
@@ -164,7 +165,7 @@ class RSQFF_Handler : EventHandler
 		if (e.Name == "rsqff_tkey") { trigKeyHeld[n] = e.Args[0] != 0; if (trigKeyHeld[n]) trigKeyTic[n] = level.maptime; return; }
 		if (e.Name == "rsqff_take") { takeWant[n] = level.maptime + 1; return; }
 		if (e.Name == "rsqff_back") { Back(pmo, n, true); return; }
-		if (e.Name == "rsqff_gunfire") { GunFire(pmo, n); return; }
+		if (e.Name == "rsqff_gunfire") { GunFire(pmo, n, e.Args[0] != 0); return; }
 		if (e.Name == "rsqff_gunload") { GunLoad(pmo, n); return; }
 		if (e.Name == "rsqff_light") { Light(pmo, n, e.Args[0]); return; }
 		if (e.Name == "rsqff_at") { throwAt[n] = (e.Args[0], e.Args[1], e.Args[2]) / 8.0; return; }
@@ -521,6 +522,11 @@ class RSQFF_Handler : EventHandler
 			// Speed) or the engine's reload buttons load the next one.
 			if (gripEdge && atPocket) { Send("rsqff_back"); Wait(6); return; }
 			if (trigEdge) { Send("rsqff_gunfire"); Wait(2); return; }
+			// THE LONG SHOT (owner 2026-12-18 22:32: "can flare gun get an alt fire for double range?"): the off hand's alt
+			// attack fires the same flare twice as far
+			bool alt = ((p.cmd.buttons | p.original_cmd.buttons) & BT_OFFHANDALTATTACK) != 0;
+			if (alt && !gunAltPrev) { gunAltPrev = true; Send("rsqff_gunfire", 1); Wait(2); return; }
+			gunAltPrev = alt;
 			if (!gunLoaded[n] && level.maptime >= gunNext[n])
 			{
 				bool btn = ((p.cmd.buttons | p.original_cmd.buttons) & (BT_RELOAD | BT_OFFHANDRELOAD)) != 0;

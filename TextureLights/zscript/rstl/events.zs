@@ -17,6 +17,7 @@ extend class RSTL_Handler
 	const GV_MAX = 24;
 	const GV_FLASH = 0;
 	const GV_RING = 1;
+	const GV_ECHO = 2;      // a ring with a wide band: SEE BY SOUND (director.zs)
 
 	Array<double> gvX, gvY, gvZ, gvR;       // where; a flash: its reach; a ring: how far it runs
 	Array<int> gvCol, gvT0, gvLife, gvKind;
@@ -60,6 +61,7 @@ extend class RSTL_Handler
 		if (level.maptime - gvBlastAt < 2) return;
 		gvBlastAt = level.maptime;
 		AddGlow(GV_FLASH, at + (0, 0, 24), 400 * big, 0xFFB868, 14);
+		SmokeAdd(at + (0, 0, 40), 0.45 * big, 110 * big, 0x7A746C);      // air.zs: a blast's smoke is darker
 		if (ring && rstl_dynring && level.maptime - gvRingAt >= 6)
 		{
 			gvRingAt = level.maptime;
@@ -132,6 +134,8 @@ extend class RSTL_Handler
 					at = mo.pos + (cos(mo.angle) * 26, sin(mo.angle) * 26, mo.height * 0.7);
 				else at = hp + (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit)) * 22;
 				AddGlow(GV_FLASH, at, 250, 0xFFD898, 3);
+				SmokeAdd(at + (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit)) * 34, 0.025, 60, 0xA8A39C, 0.35);      // air.zs: its smoke
+				Echo(at);      // director.zs: see by sound
 			}
 		}
 	}
@@ -141,6 +145,8 @@ extend class RSTL_Handler
 		for (int j = gvX.Size() - 1; j >= 0; j--)
 			if (level.maptime - gvT0[j] > gvLife[j]) { gvX.Delete(j); gvY.Delete(j); gvZ.Delete(j); gvR.Delete(j); gvCol.Delete(j); gvT0.Delete(j); gvLife.Delete(j); gvKind.Delete(j); }
 		MuzzleTick();
+		SmokeTick(); BlockersTick(); ShaftsTick();      // air.zs
+		DirectorTick();      // director.zs
 		if (rstl_debug && gvX.Size() && level.maptime % 35 == 9) Console.Printf("RSTL events t%d: %d (rings and flashes)", level.maptime, gvX.Size());
 	}
 }

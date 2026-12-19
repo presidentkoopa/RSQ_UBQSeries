@@ -24,6 +24,7 @@ nosave int   rsenv_weather_kind      = 0;     // Kind of Day: 0 Random (each map
 nosave bool  rsenv_weather_light     = true;  // Light the Day: open-sky rooms take the time's and the kind's light colour (never the light level: Glow In The Dark's)
 nosave bool  rsenv_weather_snow      = true;  // Snow Settles: snow and Mars' frost whiten open floors
 nosave float rsenv_weather_size      = 1.0;   // Weather Size: every drop, flake, wisp and ember drawn this much bigger or smaller
+nosave int   rsenv_weather_hue       = -1;    // Weather Color: -1 as it falls; 0 to 359 a hue round the color wheel that the rain, snow, ash and dust take (360: white)
 nosave float rsenv_weather_amount    = 1.0;   // how much falls, blows and rises, 0..3
 nosave string rsenv_mylook          = "";    // My Look: the RSQ Look settings this mod owns, saved by Save My Look (rslook.zs)
 nosave float rsenv_weather_hold      = 0.0;   // Hold Storm Level: 0 follows the weather; above 0 holds the storm there (testing)

@@ -270,7 +270,14 @@ class RSQFF_Torches : EventHandler
 	// the beam leaves its lens along where you look. THE SWITCH is two presses of the off hand's grip within a third of
 	// a second, with no guard against doing it by accident (owner 17:39: "it's hardly the same thing as an accidential
 	// grenade"); "netevent rsqff_fl_toggle" does the same for a key. The battery, the colors, the field's cone: unchanged.
-	static bool Helmet() { return SInt("rsqff_fl_mount", 0) == 1; }
+	// (the name is the first mount's; it now means "worn, not held": 1 the helmet, 2 the chest)
+	static bool Helmet() { return SInt("rsqff_fl_mount", 0) >= 1; }
+	// CHEST (owner 2026-12-18 22:32: "can we angle the head mounted flashlight down slightly so that shadows are cast?").
+	// A shadow is seen only from beside the light: on the helmet the light is a hand's width from the eyes, so every
+	// shadow falls straight behind the thing that throws it, out of sight, and tilting the beam does not change that.
+	// Flashlight Mount: Chest leaves the flashlight on its clip (where its model already hangs) and shines from there,
+	// a forearm's length under the eyes, along where you look: shadows stand up behind things and move as you move.
+	static bool Chest() { return SInt("rsqff_fl_mount", 0) == 2; }
 	int helmGripAt[MAXPLAYERS];      // the map time of the first press, + 1 (0: none waiting)
 
 	// a press of the off hand's grip, as it arrives (NetworkProcess, so two quick presses count even inside one tic)
@@ -595,9 +602,10 @@ class RSQFF_Torches : EventHandler
 		double ps = RSQFF_Geo.Ps(pmo);
 		if (Helmet())
 		{
-			// on the helmet: out of the lens, 6 cm ahead of the light's middle, along where you look
+			// worn: out of the lens, 6 cm ahead of the light's middle, along where you look; the middle is on the helmet
+			// or, with Chest, on the clip
 			dir = (cos(pmo.angle) * cos(pmo.pitch), sin(pmo.angle) * cos(pmo.pitch), -sin(pmo.pitch));
-			lens = HelmetAt(pmo) + dir * (0.06 * RSQFF_Geo.Vu());
+			lens = (Chest() ? Clip(pmo, ShownYaw(pmo)) : HelmetAt(pmo)) + dir * (0.06 * RSQFF_Geo.Vu());
 		}
 		else if (RSQFF_Geo.InVR(pmo))
 		{

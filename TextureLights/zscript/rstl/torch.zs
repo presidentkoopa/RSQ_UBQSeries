@@ -414,6 +414,7 @@ extend class RSTL_Handler
 	// (a canvas painted now is read by the frame after this one): the tic's own, carried on along its motion.
 	override void RenderOverlay(RenderEvent e)
 	{
+		BenchFrame();      // guard.zs
 		double ms = MSTimeF();
 		double dt = (ms - tqMs) * 0.035;
 		tqMs = ms;

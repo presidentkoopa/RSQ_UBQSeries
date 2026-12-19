@@ -57,24 +57,31 @@ call = ('\n// ---- RSQ Texture Lights FIELD (experimental): Neon first, then the
         '\tRF_Begin();\n\tif (RF_on)\n\t{\n'
         '\t\tvec3 rfn = normalize(vWorldNormal.xyz);\n'
         '\t\tif (dot(rfn, uCameraPos.xyz - pixelpos.xyz) < 0.0) rfn = -rfn;      // the side we are looking at\n'
+        '#if RF_LIQ == 0\n\t\tmaterial.Base.rgb = RF_Marks(material.Base.rgb);      // RSQ Ballistics\' bullet marks\n#endif\n'
+        '\t\tmaterial.Bright.rgb = RF_Power(material.Bright.rgb);      // the director: lamps\' lit pixels and the neon go with the power\n'
         '\t\tvec3 rfs = texelFetch(hdrtex, RF_H(3, 0), 0).rgb;      // this machine\'s switches\n'
         '\t\tvec3 rfh = RF_Halo(vTexCoord.st, rfs.g * 2.0);\n'
-        '\t\tmaterial.Base.rgb += rfh * 0.4;\n'
-        '\t\tvec3 rft = rfh + RF_Band(rfs.r) + RF_All(rfn, rfn.y > 0.7) + RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0);\n'
+        '\t\tmaterial.Base.rgb += rfh * (0.4 * (1.0 - RF_Out()));\n'
+        '\t\tfloat rfo = RF_Out();      // the director: how far the power is out here\n'
+        '\t\trfh *= 1.0 - rfo;\n'
+        '\t\tvec3 rft = rfh + RF_Band(RF_Cut()) + RF_All(rfn, rfn.y > 0.7) + RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0) * (1.0 - 0.85 * rfo);\n'
+        '\t\trft += RF_Wet(material, rfn);      // rain on the open ground\n'
         '\t\tmaterial.Bright.rgb += rft + RF_Dark(rfn, rft);\n'
         '\t\tmaterial.Base.rgb *= 1.0 + RF_pool * 0.3;      // a pool\'s own face swims with its light\n'
         '@LINE@'
         '\t\tvec3 rfu;\n\t\tfloat rfv = abs(rfn.y) < 0.7 ? RF_Upright(rfn, rfu, texelFetch(hdrtex, RF_H(4, 0), 0).g) : 0.0;      // vertical neon\n'
         '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
         '\t\trfv = abs(rfn.y) < 0.7 ? RF_Ledge(rfn, rfu, texelFetch(hdrtex, RF_H(4, 0), 0).b) : 0.0;      // neon on ledges\n'
-        '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n\t}\n}\n')
+        '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
+        '\t\trfv = abs(rfn.y) >= 0.7 ? RF_FlatEdge(rfn, rfu, texelFetch(hdrtex, RF_H(8, 0), 0).b) : 0.0;      // neon where a floor or a ceiling ends\n'
+        '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n\t\tRF_Dust(material);      // dust in the sunbeams\n\t\tRF_Smoke(material);     // the smoke a fight left in the air\n\t\tRF_Haze(material);      // the weather\'s haze, last\n\t}\n}\n')
 # a wall whose shader has no line of its own (every Neon shader but wall.fp) gets Neon's line here, written last
 line = ('\t\tvec3 rfc;\n\t\tfloat rfl = abs(rfn.y) < 0.7 ? RF_Line(rfc) : 0.0;\n'
         '\t\trfl = RF_Neon(rfl, rfc);\n\t\tif (rfl > 0.0) NE_Emit(material, rfc, rfl);\n')
 tx = ' texture fldtex "RSTLFLD" texture flztex "RSTLFLZ" texture skytex "RSTLSKY" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
 canv = ('// RSQ Texture Lights FIELD (experimental): the canvases the merged wall and floor shaders read. Texture Lights\n'
         '// declares the same six; with it not loaded nobody paints them, the marker is missing and no light is added.\n'
-        'canvastexture RSTLFLD 256 256\ncanvastexture RSTLFLZ 256 256\ncanvastexture RSTLSKY 256 256\ncanvastexture RSTLHDR 256 256\ncanvastexture RSTLRML 256 256\ncanvastexture RSTLGLF 256 256\ncanvastexture RSTLGLC 256 256\ncanvastexture RSTLGLS 256 256\n')
+        'canvastexture RSTLFLD 256 256\ncanvastexture RSTLFLZ 256 256\ncanvastexture RSTLSKY 256 256\ncanvastexture RSTLHDR 256 256\ncanvastexture RSTLRML 512 256\ncanvastexture RSTLGLF 512 256\ncanvastexture RSTLGLC 512 256\ncanvastexture RSTLGLS 512 256\n')
 zin = zipfile.ZipFile(gitd_in); zout = zipfile.ZipFile(gitd_out, 'w', zipfile.ZIP_DEFLATED)
 # the textures Glow In The Dark's own Glow list names (GLDEFS.txt: More Lights' lamps and light strips, the liquids)
 gl = zin.read('GLDEFS.txt').decode(errors='replace')
@@ -114,7 +121,7 @@ for it in zin.infolist():
         w = '\tOption "Neon Walls", "rsqne_neon", "OnOff"\n'
         assert t.count(w) == 1
         rows = open(os.path.join(here, 'neon_menu.txt')).read()
-        data = (t.replace(w, w + rows) + '\nOptionValue "RSTL_WfShows"\n{\n\t0, "Lamps And Light"\n\t1, "Pure Black"\n\t2, "Glowing Only"\n}\n').encode()
+        data = (t.replace(w, w + rows) + '\nOptionValue "RSTL_WfShows"\n{\n\t0, "Lamps And Light"\n\t1, "Lines Only"\n\t2, "Lamps Only"\n}\n').encode()
     if it.filename == 'language.rstips':
         # the moved rows' tooltips, in the tooltip panel's own form (tools/rsmenu/menutool.py tips)
         t = data.decode().rstrip('\n') + '\n'
@@ -125,7 +132,10 @@ for it in zin.infolist():
     if re.fullmatch(r'shaders/rsqne/[a-z]+\.fp', it.filename):        # walls, floors, screens and the five liquids
         s = data.decode()
         assert s.count('void SetupMaterial(inout Material material)') == 1
-        s = s.replace('void SetupMaterial(inout Material material)', '// ---- RSQ Texture Lights FIELD, merged in (TextureLights/tools/field/build_field.py) ----\n' + funcs + 'void NE_Setup(inout Material material)')
+        # each liquid's shader is told which liquid it is (field.glsl RF_Wet: what the weather does to it)
+        liq = {'water': 1, 'toxic': 2, 'blood': 3, 'lava': 4, 'bluefire': 5}.get(it.filename.split('/')[-1][:-3], 0)
+        liqdef = ('#define RF_LIQ %d\n' % liq) if liq else ''
+        s = s.replace('void SetupMaterial(inout Material material)', '// ---- RSQ Texture Lights FIELD, merged in (TextureLights/tools/field/build_field.py) ----\n#define RF_WORLD 1\n' + liqdef + funcs + 'void NE_Setup(inout Material material)')
         # NEON'S OWN LINE through the neon sliders (RF_Neon), and the field's marker read before Neon runs (RF_Begin), so
         # that the blackout (the wall and the floor only) and the sliders can read the numbers from inside Neon's code
         had_band = 'void NE_Band(' in s

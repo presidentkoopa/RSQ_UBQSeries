@@ -135,19 +135,24 @@ OptionValue "RSQGD_Debug"
 }
 OptionValue "RSQGD_Looks"
 {
-	0, "Standard"
-	1, "Arcade"
-	2, "Neon"
-	3, "Blackout"
-	4, "Daylight"
-	5, "My Style"
+	0, "Doom Arcade"
+	1, "Wireframe"
+	2, "Lines Only"
+	3, "Lamps Only"
+	4, "Liquid And Wire"
+	5, "Echo"
+	6, "Noir"
+	7, "Classic Glow"
+	8, "Storm Night"
+	9, "Hell Ember"
+	10, "My Style"
 }
 
 OptionMenu "RSQGD_Options"
 {
 	Class "RSQGD_LiveMenu"   // live: the map changes behind the page while it is open (2026-12-15, handler.zs UiTick)
 	Title "RSQ GLOW IN THE DARK"
-	// tip: Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom.
+	// tip: One choice sets the whole look at once: color, darkness, neon, Wireframe World, shadows, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.
 	RSQGDLook "Global Style", "RSQGD_Looks"
 	// tip: Saves your current settings as My Style. Pick My Style in Global Style to get them back.
 	RSQGDLookSave "Save My Style"

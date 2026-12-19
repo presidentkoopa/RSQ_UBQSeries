@@ -55,6 +55,9 @@ class @P@_Looks ui
 		{
 			let cv = CVar.FindCVar(t[i]);
 			if (!cv) continue;
+			// (the color profile is set by a style but is not part of what it IS: any profile can be picked, or the random
+			// buttons pressed, under any style, and the row keeps the style's name; owner 2026-12-19 02:38)
+			if (t[i] ~== "rsqgd_profile") continue;
 			seen++;
 			int ty = cv.GetRealType();
 			if (ty == CVar.CVAR_String || ty == CVar.CVAR_Color)

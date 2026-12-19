@@ -74,19 +74,24 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionValue "RSENV_Looks"
 {
-	0, "Standard"
-	1, "Arcade"
-	2, "Neon"
-	3, "Blackout"
-	4, "Daylight"
-	5, "My Style"
+	0, "Doom Arcade"
+	1, "Wireframe"
+	2, "Lines Only"
+	3, "Lamps Only"
+	4, "Liquid And Wire"
+	5, "Echo"
+	6, "Noir"
+	7, "Classic Glow"
+	8, "Storm Night"
+	9, "Hell Ember"
+	10, "My Style"
 }
 
 OptionMenu "RSENV_Options"
 {
 	Class "RSENV_TipMenu"
 	Title "RSQ ENVIRONMENT"
-	// tip: Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom.
+	// tip: One choice sets the whole look at once: color, darkness, neon, Wireframe World, shadows, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.
 	RSENVLook "Global Style", "RSENV_Looks"
 	// tip: Saves your current settings as My Style. Pick My Style in Global Style to get them back.
 	RSENVLookSave "Save My Style"
@@ -142,6 +147,8 @@ OptionMenu "RSENV_Test"
 	StaticText "Weather", "Gold"
 	// tip: How much falls, blows and rises; 1 is the designed amount.
 	Slider "Amount", "rsenv_weather_amount", 0.0, 3.0, 0.1, 1, "rsenv_weather"
+	// tip: Recolors what falls: rain, snow, ash and dust take this color and keep their own light and dark. -1: as it falls. 0 red, 60 yellow, 120 green, 180 cyan, 240 blue, 300 magenta, 360 white. Each Global Style picks its own.
+	Slider "Weather Color", "rsenv_weather_hue", -1, 360, 15, 0, "rsenv_weather"
 	// tip: Every drop, flake, wisp and ember drawn bigger or smaller; 1 is the designed size.
 	Slider "Weather Size", "rsenv_weather_size", 0.3, 2.0, 0.05, 2, "rsenv_weather"
 	// tip: Open-sky rooms take the color of the time and the weather: night blue, golden dusk, Mars' blue dusk. Never the light level.

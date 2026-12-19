@@ -20,24 +20,49 @@ COPIES = [('RSQGD', GD + '/zscript/rsqgd/rslook.zs'),
 
 # every setting a Look sets, in order (Glow In The Dark with its DarkDoomZ and Neon, Environment, Texture Lights)
 SETTINGS = ['rsqgd_enabled', 'rsqgd_strength', 'rsqgd_reroll', 'rsqgd_reroll_min', 'ddz_mode', 'ddz_preset',
-            'rsqgd_daylight', 'rsqgd_nightin', 'rsqgd_tl_mode', 'rsqne_neon', 'rsqgd_darkboost',
+            'rsqgd_daylight', 'rsqgd_nightin', 'rsqgd_tl_mode', 'rsqne_neon', 'rsqgd_darkboost', 'rsqgd_profile',
             'rsenv_weather', 'rsenv_weather_time', 'rsenv_weather_kind',
-            'rsenv_weather_light', 'rsenv_weather_skies',
-            'rstl_on', 'rstl_windows', 'rstl_bright', 'rstl_winbright']
+            'rsenv_weather_light', 'rsenv_weather_skies', 'rsenv_weather_hue',
+            'rstl_on', 'rstl_windows', 'rstl_bright', 'rstl_winbright',
+            # the field (2026-12-19): Wireframe World, the neon, shadows, smoke, the glow, the sky, the weather on surfaces
+            'rstl_blackout', 'rstl_wfmode', 'rstl_grid', 'rstl_neon', 'rstl_gdcorner', 'rstl_gdledge', 'rstl_gdflat',
+            'rstl_tiercol', 'rstl_shadow', 'rstl_thingshadow', 'rstl_smoke', 'rstl_pixglow', 'rstl_gdband',
+            'rstl_gdplanes', 'rstl_liqlight', 'rstl_sky', 'rstl_skystars', 'rstl_haze', 'rstl_wet',
+            # a style's own sky and weather (02:18): hues round the color wheel, 360 white; rsenv_weather_hue -1 natural
+            'rstl_skymode', 'rstl_skyamt', 'rstl_skyhue1', 'rstl_skyhue2',
+            'rstl_dark', 'rstl_darkcorner', 'rstl_darksky', 'rstl_echo']
 
-# the Looks (owner 2026-12-17 02:16-02:19). A value left out is the setting's Standard.
+# THE LOOKS (owner 2026-12-19 02:13, his checklist "Starter Looks checklist"). The first row is the mods AS THEY SHIP
+# and is named Doom Arcade: the default IS that Look, so Reset All lands on it (rsqgd_profile 1 Random Profile,
+# ddz_mode 11 DarkDoom Classic: his note on that row, Light "Dark"; rstl_blackout 0: textures on). The four Looks of
+# 12-17 (Arcade, Neon, Blackout, Daylight) are gone: "i don't know what this means get rid of it", on each.
+# rsqgd_profile is a row of Glow In The Dark's profiles.zs: 2 Classic (1.1), 3 Classic Doom, 5 Toxic Waste, 6 Neon
+# Arcade, 10 Deep Ocean, 18 Monochrome, 21 Cyberpunk, 26 Ember. ALL of those profiles stay: a Look only picks one.
+# A value left out is the first row's.
+FIRST = 'Doom Arcade'
 LOOKS = [
- ('Arcade', {   # the day decides: weather and windows by day, neon at dusk, black rooms and lamps at night, new colors each dawn
-    'rsqgd_reroll': 5, 'ddz_mode': 10, 'rsqgd_nightin': 1.0,
-    'rsenv_weather': 1, 'rsenv_weather_time': 2, 'rsenv_weather_kind': 0}),
- ('Neon', {     # Glow In The Dark's show: colors change by themselves, darkness up for the wireframe, dusk and night skies
-    'rsqgd_strength': 1.3, 'rsqgd_reroll': 4, 'rsqgd_reroll_min': 3, 'ddz_mode': 11,
-    'rsenv_weather_time': 3, 'rstl_bright': 0.6, 'rstl_winbright': 0.6}),
- ('Blackout', { # Texture Lights' show: DarkDoom Black, lamps and windows are the light, the neon edges stay
-    'rsqgd_strength': 0.7, 'ddz_mode': 12, 'rstl_bright': 1.3, 'rstl_winbright': 1.3}),
- ('Daylight', { # the weather's show: long days passing, light darkness, bright windows, the glow kept soft
-    'rsqgd_strength': 0.6, 'ddz_mode': 2, 'ddz_preset': 1,
-    'rsenv_weather_time': 2, 'rstl_winbright': 1.3}),
+ ('Wireframe', {        # black rooms in neon lines; lamps, doors and what you light show the real textures
+    'rstl_skymode': 1, 'rstl_skyamt': 0.75, 'rstl_skyhue1': 300, 'rstl_skyhue2': 185, 'rsenv_weather_hue': 185, 'rsqgd_profile': 6, 'rstl_blackout': 1.0, 'rstl_wfmode': 0, 'rsenv_weather_time': 3}),
+ ('Lines Only', {       # lines only (it was named Pure Black; owner 02:38: "pureblack still has neon and you call it pureblack? weird")
+    'rstl_skymode': 1, 'rstl_skyamt': 0.75, 'rstl_skyhue1': 210, 'rstl_skyhue2': 360, 'rsenv_weather_hue': 360, 'rsqgd_profile': 6, 'rstl_blackout': 1.0, 'rstl_wfmode': 1, 'rstl_grid': 0.0, 'rsenv_weather_time': 3}),
+ ('Lamps Only', {       # black, NO neon (owner 02:38: "lamps only has neon everywhere and you call it lamps only? weird"): the lamp textures whole, and what your own light lands on
+    'rsqne_neon': 0, 'rstl_neon': 0.0, 'rstl_gdcorner': 0.0, 'rstl_gdledge': 0.0, 'rstl_gdflat': 0.0, 'rstl_skymode': 1, 'rstl_skyamt': 0.8, 'rstl_skyhue1': 30, 'rstl_skyhue2': 45, 'rsqgd_profile': 3, 'rstl_blackout': 1.0, 'rstl_wfmode': 2, 'rstl_grid': 0.0, 'rsenv_weather_time': 3}),
+ ('Liquid And Wire', {  # Pure Black, and the liquids are the only color
+    'rstl_skymode': 1, 'rstl_skyamt': 0.75, 'rstl_skyhue1': 120, 'rstl_skyhue2': 165, 'rsenv_weather_hue': 120, 'rsqgd_profile': 5, 'rstl_blackout': 1.0, 'rstl_wfmode': 1, 'rstl_grid': 0.0, 'rstl_liqlight': 1.5, 'rsenv_weather_time': 3}),
+ ('Echo', {             # SEE BY SOUND (owner 03:51): black, no neon, no grid; every shot rings the room with light
+    'rsqgd_profile': 18, 'rstl_blackout': 1.0, 'rstl_wfmode': 0, 'rstl_grid': 0.0, 'rsqne_neon': 0, 'rstl_neon': 0.0, 'rstl_gdcorner': 0.0,
+    'rstl_gdledge': 0.0, 'rstl_gdflat': 0.0, 'rstl_echo': 1, 'rstl_skymode': 1, 'rstl_skyamt': 0.9, 'rstl_skyhue1': 360, 'rstl_skyhue2': 360, 'rsenv_weather_time': 3}),
+ ('Noir', {             # no neon; low glow, DarkDoom Black, full shadows, and the field's own Darkness (every spot no light reaches goes black, outdoors too): the flashlight's look
+    'rstl_dark': 0.75, 'rstl_darkcorner': 0.5, 'rstl_darksky': 0.6, 'rstl_skymode': 1, 'rstl_skyamt': 0.9, 'rstl_skyhue1': 360, 'rstl_skyhue2': 360, 'rsenv_weather_hue': 360, 'rsqgd_profile': 18, 'rsqgd_strength': 0.6, 'ddz_mode': 12, 'rsqne_neon': 0, 'rstl_neon': 0.0, 'rstl_gdcorner': 0.0,
+    'rstl_gdledge': 0.0, 'rstl_gdflat': 0.0, 'rstl_gdband': 0.4, 'rstl_gdplanes': 0.4, 'rsenv_weather_time': 3}),
+ ('Classic Glow', {     # Glow In The Dark before the field: glow bands, no lines, no shadows, the map's own sky
+    'rsqgd_profile': 2, 'ddz_mode': 10, 'rsqne_neon': 0, 'rstl_neon': 0.0, 'rstl_gdcorner': 0.0, 'rstl_gdledge': 0.0,
+    'rstl_gdflat': 0.0, 'rstl_shadow': 0.0, 'rstl_thingshadow': 0, 'rstl_smoke': 0.0, 'rstl_sky': 0.0,
+    'rsenv_weather_time': 0, 'rsenv_weather_skies': 0}),
+ ('Storm Night', {      # dark and wet: storm, night, haze, lightning as light; the neon low
+    'rstl_skymode': 2, 'rstl_skyamt': 0.7, 'rstl_skyhue1': 225, 'rstl_skyhue2': 190, 'rsqgd_profile': 10, 'rstl_neon': 0.6, 'rsenv_weather_time': 3, 'rsenv_weather_kind': 4}),
+ ('Hell Ember', {       # low red glow, Hell's ash in the air on every map, the neon low
+    'rstl_skymode': 2, 'rstl_skyamt': 0.9, 'rstl_skyhue1': 0, 'rstl_skyhue2': 30, 'rsenv_weather_hue': 15, 'rsqgd_profile': 26, 'rstl_neon': 0.6, 'rsenv_weather': 6, 'rsenv_weather_time': 3}),
 ]
 
 def fmt(v):
@@ -60,7 +85,7 @@ def pairs(vals): return ' '.join(f'{s} {vals[s]}' for s in SETTINGS)
 
 def main():
     std = standard()
-    rows = [('Standard', std)]
+    rows = [(FIRST, std)]
     for name, ch in LOOKS:
         for k in ch:
             if k not in SETTINGS: sys.exit(f'gen_rslook: {name} sets {k}, not in SETTINGS')

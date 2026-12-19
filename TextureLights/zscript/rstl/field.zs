@@ -75,7 +75,18 @@ extend class RSTL_Handler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		Actor t = e.Thing;
+		if (t) DirectorSpawn(t);      // director.zs: a boss is remembered
 		if (t && t.GetClassName() == 'RSQGN_Boom') { Boom(t.pos, 1.3, true); return; }
+		// LIGHTNING IS LIGHT (owner 2026-12-18 20:25, the weather plan's 1): RSQ Environment's bolt (RSEnv_Bolt, where a
+		// strike hits) is a light of the field's own for a quarter of a second, 1000 units of reach, from 160 up the
+		// bolt: it comes through the windows and doorways that face the strike and the map throws shadows in it
+		// (RF_Moving, RF_Shadow). The sky's shader is told which way the strike was (RSTLHDR x9; Environment sky.fp).
+		if (t && t.GetClassName() == 'RSEnv_Bolt' && rstl_strikelight && FieldMode())
+		{
+			AddGlow(GV_FLASH, t.pos + (0, 0, 160), 1000, 0xC8D8FF, 9);
+			skStrikeAt = level.maptime; skStrikeXY = t.pos.xy; skStrikeZ = t.pos.z;
+			return;
+		}
 		if (!t || !t.bMissile || mAct.Size() >= DYN_TRACK || t.IsZeroDamage()) return;
 		mAct.Push(t); mBoom.Push(0); mLit.Push(0);
 	}
@@ -119,9 +130,12 @@ extend class RSTL_Handler
 	// ======================================================================================================
 	ui transient bool fInit;
 	ui transient Canvas fCv, fCz, fCs, fCh, fCr, fCg[3];
-	ui transient int fGT, fA5[3];                   // the glow cell being painted, and its next run in each layer
+	ui transient double fEmer;      // the emergency red, eased
+	ui transient int fGT, fA5[6];                   // the glow cell being painted, and its next run in each layer
 	ui transient Array<int> fPal0, fPal1, fPalH;    // the palette as painted: each sector's floor colour, ceiling colour, heights
-	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fGrpLast[256], fGrpN;
+	double skStrikeZ;
+	int skStrikeAt; Vector2 skStrikeXY;      // the last lightning strike: when and where (for the sky)
+	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fSk9Last, fSk10Last, fSk11Last, fSk12Last, fSk13Last, fSk14Last, fSk15Last, fSk16Last, fSk17Last, fTmN, fGrpLast[256], fGrpN;
 	ui transient Array<int> fA3;
 	ui transient int fDoorLast[256], fSkyLast, fSunLast, fFlashLast;
 	ui transient Service fEnv;
@@ -151,7 +165,7 @@ extend class RSTL_Handler
 		if (fCs) { fCs.SetTransform(uXf); Fill(fCs, 0, 0, 256, 256, 0xFF000000); fCs.ClearTransform(); }
 		if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 256, 256, 0xFF000000); fCh.ClearTransform(); }
 		if (fCr) { fCr.SetTransform(uXf); Fill(fCr, 0, 0, 256, 256, 0xFF000000); fCr.ClearTransform(); }
-		for (int k = 0; k < 3; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 256, 256, 0xFF000000); fCg[k].ClearTransform(); }
+		for (int k = 0; k < 3; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
 	}
 
 	// THE NUMBERS (RSTLHDR, 256 x 256), written when they change. Rows 4 to 249 are the glow's palette (glow.zs). Rows 250
@@ -212,8 +226,67 @@ extend class RSTL_Handler
 		int sw5 = (clamp(rstl_wfmode, 0, 2) * 80 << 16) | (int(clamp(wfStreak, 0.0, 1.0) * 255) << 8) | int(clamp(wfHurt, 0.0, 1.0) * 255);
 		if (sw5 != fSw5Last) { fSw5Last = sw5; Fill(fCh, 7, 0, 8, 1, 0xFF000000 | sw5); }
 		// x8: red = Living Sky, green = its stars (RSQ Environment shaders/rsenv/sky.fp)
-		int sw6 = (int(clamp(rstl_sky, 0.0, 1.0) * 255) << 16) | (int(clamp(rstl_skystars, 0.0, 1.0) * 255) << 8);
+		int sw6 = (int(clamp(rstl_sky, 0.0, 1.0) * 255) << 16) | (int(clamp(rstl_skystars, 0.0, 1.0) * 255) << 8) | int(clamp(rstl_gdflat, 0.0, 1.0) * 255);      // blue: Neon Floor Edges
 		if (sw6 != fSw6Last) { fSw6Last = sw6; Fill(fCh, 8, 0, 9, 1, 0xFF000000 | sw6); }
+		// x9: THE STRIKE for the sky: red = which way it was from the eye (the map's angle x 255 / 360), green = how fresh
+		// x10: THE SUN: red = its angle x 255 / 360, green = its height x 255 / 90, blue = its strength
+		// x11: red = WET GROUND (the weather's "wet" x the slider), green = the time of day x 60 (0 dawn .. 3 night) + 20
+		int age = level.maptime - skStrikeAt;
+		int sk9 = 0;
+		if (rstl_skytest > 0) sk9 = (0 << 16) | (255 << 8) | 255;
+		else if (skStrikeAt > 0 && age >= 0 && age < 10)
+		{
+			let cm9 = players[consoleplayer].camera;
+			double az = cm9 ? atan2(skStrikeXY.y - cm9.pos.y, skStrikeXY.x - cm9.pos.x) : 0.0;
+			if (az < 0) az += 360;
+			sk9 = (clamp(int(az * 255 / 360), 0, 255) << 16) | (clamp(255 - age * 26, 0, 255) << 8) | 255;
+		}
+		int sk10 = 0, sk11 = 0, sk12 = 0, sk13 = 0;
+		if (fEnv)
+		{
+			double sy = fEnv.GetIntUI("sun.yaw") / 10.0, sp2 = fEnv.GetIntUI("sun.pitch") / 10.0;
+			sy -= floor(sy / 360.0) * 360.0;
+			sk10 = (clamp(int(sy * 255 / 360), 0, 255) << 16) | (clamp(int(sp2 * 255 / 90), 0, 255) << 8) | clamp(fEnv.GetIntUI("sun.strength") * 255 / 1000, 0, 255);
+			sk11 = (clamp(int(fEnv.GetIntUI("wet") * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 16) | (clamp(fEnv.GetIntUI("day.time") * 60 + 20, 0, 255) << 8)
+				| clamp(int(max(0, fEnv.GetIntUI("haze")) * 4 * clamp(rstl_haze, 0.0, 1.0) * 255 / 1000), 0, 255);      // blue: THE AIR's haze (x12: its color)
+			sk12 = max(0, fEnv.GetIntUI("haze.color")) & 0xFFFFFF;
+			// x13: WHAT FALLS under the open sky (RSQ Environment's "fall": 1 rain 2 snow 3 ash 4 blood rain 5 dust) x 40 in
+			// red, how much of it in green: each liquid answers each in its own way (field.glsl RF_Wet)
+			sk13 = (clamp(fEnv.GetIntUI("fall"), 0, 6) * 40 << 16) | (clamp(int(max(0, fEnv.GetIntUI("fall.amount")) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 8);
+		}
+		if (sk9 != fSk9Last) { fSk9Last = sk9; Fill(fCh, 9, 0, 10, 1, 0xFF000000 | sk9); }
+		if (sk10 != fSk10Last) { fSk10Last = sk10; Fill(fCh, 10, 0, 11, 1, 0xFF000000 | sk10); }
+		if (sk11 != fSk11Last) { fSk11Last = sk11; Fill(fCh, 11, 0, 12, 1, 0xFF000000 | sk11); }
+		if (sk12 != fSk12Last) { fSk12Last = sk12; Fill(fCh, 12, 0, 13, 1, 0xFF000000 | sk12); }
+		if (sk13 != fSk13Last) { fSk13Last = sk13; Fill(fCh, 13, 0, 14, 1, 0xFF000000 | sk13); }
+		// x14 to x16: A STYLE'S OWN SKY (Environment's sky.fp): which (x 60) and how much, and its two colors
+		int sk14 = (clamp(rstl_skymode, 0, 2) * 60 << 16) | (int(clamp(rstl_skyamt, 0.0, 1.0) * 255) << 8);
+		int sk15 = HueRGB(rstl_skyhue1), sk16 = HueRGB(rstl_skyhue2);
+		// x17 red: BULLET MARKS are painted (RSQ Ballistics is loaded, or the test is on) and wanted
+		// x17 green: PIXEL RELIEF's amount / 2
+		int sk17 = ((rstl_marks && (HasBallistics() || rstl_markstest > 0)) ? 0xFF0000 : 0) | (clamp(int(rstl_relief * 127.5), 0, 255) << 8)
+			| (rstl_shafts ? clamp(int(rstl_dust * 255), 0, 255) : 0);      // blue: DUST IN SUNBEAMS' amount
+		if (sk17 != fSk17Last) { fSk17Last = sk17; Fill(fCh, 17, 0, 18, 1, 0xFF000000 | sk17); }
+		// TEST (rstl_markstest 1): this mod paints a few marks itself where player 1 looks, in RSQ Ballistics' own code
+		if (rstl_markstest > 0 && tmX.Size() != fTmN && fCr)
+		{
+			fCr.SetTransform(uXf);
+			for (int k = fTmN; k < tmX.Size(); k++)
+			{
+				int cx = int(floor(tmX[k] / 8)), cy = int(floor(tmY[k] / 8)), cz = int(floor(tmZ[k] / 8));
+				int ox = clamp(int(tmX[k] - cx * 8), 0, 7), oy = clamp(int(tmY[k] - cy * 8), 0, 7), oz = clamp(int(tmZ[k] - cz * 8), 0, 7);
+				int u = (cx & 31) + 32 * (cz & 7), v = (cy & 31) + 32 * ((cz >> 3) & 7);
+				int col = (((ox << 5) | (oy << 2) | (1 + k % 3)) << 16) | (((oz << 5) | ((k % 4) << 3) | ((cz >> 6) & 7)) << 8) | ((((cx >> 5) & 15) << 4) | ((cy >> 5) & 15));
+				Fill(fCr, 256 + u, v, 257 + u, v + 1, 0xFF000000 | col);
+			}
+			fCr.ClearTransform();
+			fTmN = tmX.Size();
+		}
+		if (sk14 != fSk14Last || sk15 != fSk15Last || sk16 != fSk16Last)
+		{
+			fSk14Last = sk14; fSk15Last = sk15; fSk16Last = sk16;
+			Fill(fCh, 14, 0, 15, 1, 0xFF000000 | sk14); Fill(fCh, 15, 0, 16, 1, 0xFF000000 | sk15); Fill(fCh, 16, 0, 17, 1, 0xFF000000 | sk16);
+		}
 		if (sw3 != fSw3Last || sw4 != fSw4Last) { fSw3Last = sw3; fSw4Last = sw4; Fill(fCh, 5, 0, 6, 1, 0xFF000000 | sw3); Fill(fCh, 6, 0, 7, 1, 0xFF000000 | sw4); }
 		// the bright rooms: found again (another set of numbers)? then every one is painted again
 		if (fGrpN != rmBuildN) { fGrpN = rmBuildN; for (int c = 0; c < 256; c++) fGrpLast[c] = -1; }
@@ -267,8 +340,8 @@ extend class RSTL_Handler
 			fCs = TexMan.GetCanvas("RSTLSKY"); fCh = TexMan.GetCanvas("RSTLHDR"); fCr = TexMan.GetCanvas("RSTLRML");
 			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS");
 			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear();
-			for (int k = 0; k < 3; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 256, 256, 0xFF000000); fCg[k].ClearTransform(); }
-			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fGrpN = -1; fTile = -1;
+			for (int k = 0; k < 3; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
+			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fSk9Last = -1; fSk10Last = -1; fSk11Last = -1; fSk12Last = -1; fSk13Last = -1; fSk14Last = -1; fSk15Last = -1; fSk16Last = -1; fSk17Last = -1; fTmN = 0; fGrpN = -1; fTile = -1;
 			for (int c = 0; c < 256; c++) fDoorLast[c] = -1;
 			fSkyLast = -1; fSunLast = -1; fFlashLast = -1;
 			if (!uXf) { uXf = new("Shape2DTransform"); uXf.Scale((16, 16)); }
@@ -316,17 +389,18 @@ extend class RSTL_Handler
 			Vector3 p = (gvX[j], gvY[j], gvZ[j]);
 			double d = (p - cam.pos).Length();
 			// (a ring is wanted while its SHELL is near, however far away it began: the level-up wave crosses the map)
-			if (d > 1700 && !(gvKind[j] == GV_RING && d - gvR[j] * (age + 0.5) / life < 1700)) continue;
+			if (d > 1700 && !(gvKind[j] >= GV_RING && d - gvR[j] * (age + 0.5) / life < 1700)) continue;
 			double i = 1.0 - age / life;
 			int col = gvCol[j];
-			if (gvKind[j] == GV_RING)
+			if (gvKind[j] >= GV_RING)
 			{
 				if (rn >= 3) continue;          // the three newest
 				double rad = max(8.0, gvR[j] * (age + 0.5) / life);
 				// the level-up wave (a long-lived ring) is a wide band that stays strong for most of its run
-				bool wave = gvLife[j] > 60;
+				bool echo = gvKind[j] == GV_ECHO;
+				bool wave = gvLife[j] > 60 || echo;
 				double ri = wave ? min(1.0, i * 2.2) : i * 0.9;
-				rgw[rn] = wave ? 60 : 0;
+				rgw[rn] = echo ? 110 : (wave ? 60 : 0);
 				rgx[rn] = p.x; rgy[rn] = p.y; rgz[rn] = p.z; rgr[rn] = rad;
 				rgc[rn] = (int(((col >> 16) & 255) * ri) << 16) | (int(((col >> 8) & 255) * ri) << 8) | int((col & 255) * ri);
 				rn++;
@@ -364,6 +438,92 @@ extend class RSTL_Handler
 		// THE MARKER. Whether texelFetch's row 0 is the canvas's top row is the graphics driver's business, and it was
 		// only ever looked at on the rig (GLES). So the shader is told: magenta at the top of column 15, green at the
 		// bottom. It reads both; anything else there means "no field" and it adds no light at all.
+		// THE LIGHTS AS A DIRECTOR (director.zs): column 40. Row 250: where the power went out, x, blue how far the dark
+		// has run / 16; row 251: y; row 252: red how dark, green the emergency red (this player nearly dead), blue the surge.
+		{
+			let pm = players[consoleplayer].mo;
+			double want = 0.0;      // NO EMERGENCY RED (owner 2026-12-19 04:54, asked whether the red lamps at 25 health should go too: "yep out."); the shader's side of it is left, unused
+			fEmer += (want - fEmer) * 0.08;
+			int xq = clamp(int(drX) + 32768, 0, 65535), yq = clamp(int(drY) + 32768, 0, 65535);
+			Fill(fCh, 40, 250, 41, 251, 0xFF000000 | (xq << 8) | clamp(int(drFront / 16), 0, 255));
+			Fill(fCh, 40, 251, 41, 252, 0xFF000000 | (yq << 8));
+			Fill(fCh, 40, 252, 41, 253, 0xFF000000 | (clamp(int(drAmt * 255), 0, 255) << 16) | (clamp(int(fEmer * 255), 0, 255) << 8) | clamp(int(drSurge * 255), 0, 255));
+		}
+		// LIGHT SHAFTS (air.zs ShaftsTick): the four sunlit openings nearest the eye, two columns each from 48. First
+		// column, rows 250 to 253: one end's x (blue: how much of the opening the sun reaches, 0 none and the list ends),
+		// its y (blue: 255 if the room is on the left of the way from that end to the other), the other end's x, its y.
+		// Second column: the sill's height, the lintel's, the room's floor.
+		{
+			Array<int> ord; Array<double> od;
+			for (int j = 0; j < shS.Size(); j++)
+			{
+				if (shS[j] <= 0) continue;
+				double d = (((wAx[j] + wBx[j]) / 2, (wAy[j] + wBy[j]) / 2) - cam.pos.xy).Length();
+				if (d > 1400) continue;
+				int at = od.Size();
+				while (at > 0 && od[at - 1] > d) at--;
+				if (at >= 4) continue;
+				od.Insert(at, d); ord.Insert(at, j);
+				if (od.Size() > 4) { od.Pop(); ord.Pop(); }
+			}
+			for (int k = 0; k < 4; k++)
+			{
+				int x = 48 + k * 2;
+				if (k >= ord.Size()) { Fill(fCh, x, 250, x + 1, 251, 0xFF000000); continue; }
+				int j = ord[k];
+				int ax = clamp(int(wAx[j]) + 32768, 0, 65535), ay = clamp(int(wAy[j]) + 32768, 0, 65535), bx = clamp(int(wBx[j]) + 32768, 0, 65535), by = clamp(int(wBy[j]) + 32768, 0, 65535);
+				bool left = -(wBy[j] - wAy[j]) * wNx[j] + (wBx[j] - wAx[j]) * wNy[j] > 0;
+				Fill(fCh, x, 250, x + 1, 251, 0xFF000000 | (ax << 8) | clamp(int(shS[j] * 255), 1, 255));
+				Fill(fCh, x, 251, x + 1, 252, 0xFF000000 | (ay << 8) | (left ? 255 : 0));
+				Fill(fCh, x, 252, x + 1, 253, 0xFF000000 | (bx << 8));
+				Fill(fCh, x, 253, x + 1, 254, 0xFF000000 | (by << 8));
+				Fill(fCh, x + 1, 250, x + 2, 251, 0xFF000000 | (clamp(int(shBot[j]) + 16384, 0, 65535) << 8));
+				Fill(fCh, x + 1, 251, x + 2, 252, 0xFF000000 | (clamp(int(shTop[j]) + 16384, 0, 65535) << 8));
+				Fill(fCh, x + 1, 252, x + 2, 253, 0xFF000000 | (clamp(int(shFz[j]) + 16384, 0, 65535) << 8));
+			}
+		}
+		// THINGS CAST SHADOWS (air.zs): the 8 nearest the eye, columns 16 to 23. Row 250: x, blue its radius; 251: y;
+		// 252: z of its feet, blue its height / 2 (0: none, and the list ends there).
+		{
+			Array<int> ord; Array<double> od;
+			for (int j = 0; j < tbX.Size(); j++)
+			{
+				double d = ((tbX[j], tbY[j]) - cam.pos.xy).Length();
+				if (d > 1100) continue;
+				int at = od.Size();
+				while (at > 0 && od[at - 1] > d) at--;
+				if (at >= 8) continue;
+				od.Insert(at, d); ord.Insert(at, j);
+				if (od.Size() > 8) { od.Pop(); ord.Pop(); }
+			}
+			for (int k = 0; k < 8; k++)
+			{
+				if (k >= ord.Size()) { Fill(fCh, 16 + k, 252, 17 + k, 253, 0xFF000000); continue; }
+				int j = ord[k];
+				int xq = clamp(int(tbX[j]) + 32768, 0, 65535), yq = clamp(int(tbY[j]) + 32768, 0, 65535), zq = clamp(int(tbZ[j]) + 16384, 0, 65535);
+				Fill(fCh, 16 + k, 250, 17 + k, 251, 0xFF000000 | (xq << 8) | clamp(int(tbR[j]), 4, 255));
+				Fill(fCh, 16 + k, 251, 17 + k, 252, 0xFF000000 | (yq << 8));
+				Fill(fCh, 16 + k, 252, 17 + k, 253, 0xFF000000 | (zq << 8) | clamp(int(tbH[j] / 2), 1, 255));
+			}
+		}
+		// THE SMOKE (air.zs): columns 32 to 37. Row 250: x, blue its radius / 2; 251: y; 252: z, blue how thick (0: none,
+		// and the list ends there); 253: its color.
+		{
+			double sk = clamp(rstl_smoke, 0.0, 1.0);
+			int n = 0;
+			for (int j = 0; j < smX.Size() && n < 6; j++)
+			{
+				int dn = int(smD[j] * sk * 255);
+				if (dn < 1) continue;
+				int xq = clamp(int(smX[j]) + 32768, 0, 65535), yq = clamp(int(smY[j]) + 32768, 0, 65535), zq = clamp(int(smZ[j]) + 16384, 0, 65535);
+				Fill(fCh, 32 + n, 250, 33 + n, 251, 0xFF000000 | (xq << 8) | clamp(int(smR[j] / 2), 1, 255));
+				Fill(fCh, 32 + n, 251, 33 + n, 252, 0xFF000000 | (yq << 8));
+				Fill(fCh, 32 + n, 252, 33 + n, 253, 0xFF000000 | (zq << 8) | min(dn, 255));
+				Fill(fCh, 32 + n, 253, 33 + n, 254, 0xFF000000 | smC[j]);
+				n++;
+			}
+			for (; n < 6; n++) Fill(fCh, 32 + n, 252, 33 + n, 253, 0xFF000000);
+		}
 		Fill(fCh, 15, 250 + 0, 16, 250 + 1, 0xFFFF00FF);
 		Fill(fCh, 15, 250 + 3, 16, 250 + 4, 0xFF00FF00);
 		fCh.ClearTransform();
@@ -401,7 +561,7 @@ extend class RSTL_Handler
 				if (si >= 20992) continue;
 				Sector sec = level.sectors[si];
 				int c0 = int(sec.GetGlowColor(Sector.floor)) & 0xFFFFFF, c1 = int(sec.GetGlowColor(Sector.ceiling)) & 0xFFFFFF;
-				int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | (100 + (si < tSec.Size() ? tSec[si] : 0));      // blue: 100 + the monster tier (frames.zs)
+				int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | (100 + (si < tSec.Size() ? tSec[si] : 0) + (si < useSec.Size() && useSec[si] ? 20 : 0) + (sec.GetTexture(Sector.ceiling) == skyflatnum ? 50 : 0));      // blue: 100 + the monster tier (frames.zs), + 50 under open sky (RF_Wet)
 				int px = si & 255, py = 4 + (si >> 8) * 3;       // rows 4 and on of the numbers
 				if (c0 != fPal0[si]) { fPal0[si] = c0; Fill(fCh, px, py, px + 1, py + 1, 0xFF000000 | c0); }
 				if (c1 != fPal1[si]) { fPal1[si] = c1; Fill(fCh, px, py + 1, px + 1, py + 2, 0xFF000000 | c1); }
@@ -442,7 +602,7 @@ extend class RSTL_Handler
 					if (abs((glCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((glCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
 					if ((glCy[t] & 7) * 8 + (glCx[t] & 7) == fCell) fGT = t;
 				}
-				for (int k = 0; k < 3; k++) fA5[k] = 0;
+				for (int k = 0; k < 6; k++) fA5[k] = 0;
 				fCellN++;
 			}
 			if (fTile >= nt) fTile = -1;
@@ -458,16 +618,19 @@ extend class RSTL_Handler
 				Fill(fCs, x0, ay, x0 + 32, ay + 1, 0xFF000000);
 				Fill(fCr, x0, ay, x0 + 32, ay + 1, 0xFF000000);
 				budget -= 4;
-				for (int k = 0; k < 3; k++)
+				for (int k = 0; k < 6; k++)
 				{
-					Fill(fCg[k], x0, ay, x0 + 32, ay + 1, 0xFF000000);
+					// (layers 3 to 5, the edges of floors and ceilings, are the right halves of the three pictures: glow.zs)
+					Canvas cg = fCg[k % 3];
+					int xg = x0 + (k < 3 ? 0 : 256);
+					Fill(cg, xg, ay, xg + 32, ay + 1, 0xFF000000);
 					budget--;
 					if (fGT < 0) continue;
-					int f5 = glFirst[fGT * 3 + k], n5 = glCount[fGT * 3 + k];
+					int f5 = glFirst[fGT * 6 + k], n5 = glCount[fGT * 6 + k];
 					while (fA5[k] < n5 && (glPos[f5 + fA5[k]] >> 12) == fRow)
 					{
 						int q = glPos[f5 + fA5[k]];
-						Fill(fCg[k], x0 + (q & 63), ay, x0 + ((q >> 6) & 63), ay + 1, glCol[f5 + fA5[k]]);
+						Fill(cg, xg + (q & 63), ay, xg + ((q >> 6) & 63), ay + 1, glCol[f5 + fA5[k]]);
 						fA5[k]++; budget--;
 					}
 				}

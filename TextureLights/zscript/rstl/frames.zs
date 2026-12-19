@@ -234,4 +234,51 @@ extend class RSTL_Handler
 			}
 		}
 	}
+
+	// WHAT A PLAYER MUST NOT MISS (owner 2026-12-18 22:32: "all doors need their textures drawn, not just the keyed doors.
+	// lifts too. we can't have the player miss doors n shit. maybe other things too? for all the texture packs we know").
+	// Not by texture name (every pack names and paints its doors its own way) but by what the MAP says a thing is: a
+	// sector a door special or a lift special moves is a door or a lift, whatever is painted on it, in any IWAD and any
+	// texture pack. useSec: those sectors. useLine: the lines round them, the lines that end the map (the exit), and
+	// the switches (a use line with an SW1 / SW2 picture). A secret line or sector is left out: it stays secret.
+	// glow.zs marks the texels those lines pass through (RSTLGLS red + 128) and field.zs puts the sectors in the palette
+	// (blue + 20); Wireframe World draws their real texture (field.glsl RF_Use), except in Pure Black.
+	Array<int> useSec, useLine;
+	static bool IsDoorSp(int sp) { return (sp >= 10 && sp <= 14) || sp == 105 || sp == 106 || sp == 202 || sp == 249; }
+	static bool IsLiftSp(int sp) { return (sp >= 60 && sp <= 65) || sp == 172 || sp == 203 || sp == 206 || sp == 207 || sp == 228 || sp == 230 || sp == 231; }
+	void UseBuild()
+	{
+		int ns = level.sectors.Size(), nl = level.lines.Size();
+		useSec.Resize(ns); useLine.Resize(nl);
+		for (int i = 0; i < ns; i++) useSec[i] = 0;
+		for (int i = 0; i < nl; i++) useLine[i] = 0;
+		for (int i = 0; i < nl; i++)
+		{
+			Line l = level.lines[i];
+			int sp = l.special;
+			if (!sp || (l.flags & Line.ML_SECRET)) continue;
+			if (IsDoorSp(sp) || IsLiftSp(sp))
+			{
+				if (l.args[0] == 0) { if (l.backsector) useSec[l.backsector.Index()] = 1; }
+				else
+				{
+					let it = level.CreateSectorTagIterator(l.args[0]);
+					int si;
+					while ((si = it.Next()) >= 0) useSec[si] = 1;
+				}
+			}
+			else if (sp == 243 || sp == 244 || sp == 74 || sp == 75) useLine[i] = 1;
+			else if ((l.activation & (SPAC_Use | SPAC_UseThrough)) && l.sidedef[0]
+				&& (IsSwitchTex(l.sidedef[0].GetTexture(Side.mid)) || IsSwitchTex(l.sidedef[0].GetTexture(Side.top)) || IsSwitchTex(l.sidedef[0].GetTexture(Side.bottom)))) useLine[i] = 1;
+		}
+		int n = 0;
+		for (int i = 0; i < ns; i++) { if (useSec[i] && level.sectors[i].IsSecret()) useSec[i] = 0; n += useSec[i]; }
+		for (int i = 0; i < nl; i++)
+		{
+			Line l = level.lines[i];
+			if (l.flags & Line.ML_SECRET) continue;
+			if ((l.frontsector && useSec[l.frontsector.Index()]) || (l.backsector && useSec[l.backsector.Index()])) useLine[i] = 1;
+		}
+		if (rstl_debug) Console.Printf("RSTL use: %d door and lift sectors of %d", n, ns);
+	}
 }

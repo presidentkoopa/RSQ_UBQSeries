@@ -141,6 +141,47 @@ class RSEnv_Service : Service
 		if (request ~== "sky.key") return h.oKey;
 		if (request ~== "flash") return h.flashT;
 		if (request ~== "day.time") return h.TimeShown();
+		// "haze": the dust, ash or mist in the air, 0 to 1000 of the veil's own strength; "haze.color": its color
+		if (request ~== "haze") return int(h.hazeAmt * 1000);
+		if (request ~== "haze.color") return int(h.def.haze) & 0xFFFFFF;
+		// "wet": how wet the open ground is, 0 to 1000 (owner 2026-12-18 20:25, the weather plan's 2: RSQ Texture Lights
+		// makes the floors under open sky shine): Earth's rain by the storm's strength, Hell's blood rain at its peak
+		if (request ~== "wet")
+		{
+			if (!h.oOn) return 0;
+			if (h.def.id == RSEnv_Profile.P_EARTH) return int(clamp((h.sEff - 0.12) / 0.45, 0.0, 1.0) * 1000);
+			if (h.def.id == RSEnv_Profile.P_HELL) return int(clamp((h.sEff - 0.7) / 0.3, 0.0, 1.0) * 600);
+			return 0;
+		}
+		// "fall": WHAT FALLS under the open sky right now, and "fall.amount" how much of it, 0 to 1000 (owner 2026-12-19
+		// 01:17: what should each liquid do in each kind of weather; RSQ Texture Lights' surfaces answer by kind).
+		// 0 nothing, 1 rain, 2 snow, 3 ash, 4 blood rain, 5 dust.
+		if (request ~== "fall" || request ~== "fall.amount")
+		{
+			if (!h.oOn) return 0;
+			int kind = 0;
+			double amt = 0;
+			bool snow = h.dayKind == RSEnv_Day.D_SNOW;
+			switch (h.def.id)
+			{
+			case RSEnv_Profile.P_EARTH:
+				if (snow) { kind = 2; amt = 0.35 + 0.65 * h.sEff; }
+				else { kind = 1; amt = clamp((h.sEff - 0.12) / 0.45, 0.0, 1.0); }
+				break;
+			case RSEnv_Profile.P_MARS:
+				if (snow) { kind = 2; amt = 0.35 + 0.65 * h.sEff; }
+				else { kind = 5; amt = h.sEff; }
+				break;
+			case RSEnv_Profile.P_HELL:
+				if (h.sEff > 0.7) { kind = 4; amt = clamp((h.sEff - 0.7) / 0.3, 0.0, 1.0); }
+				else { kind = 3; amt = 0.3 + 0.7 * h.sEff; }
+				break;
+			case RSEnv_Profile.P_DEIMOS: kind = 3; amt = 0.2 + 0.6 * h.sEff; break;
+			case RSEnv_Profile.P_PHOBOS: kind = 5; amt = 0.5 * h.sEff; break;
+			}
+			if (amt <= 0.01) return 0;
+			return request ~== "fall" ? kind : int(clamp(amt, 0.0, 1.0) * 1000);
+		}
 		return -1;
 	}
 }

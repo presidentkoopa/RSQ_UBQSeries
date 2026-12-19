@@ -568,6 +568,39 @@ extend class RSTL_Handler
 					if (!WinTexel(s, idx, px, py)) continue;
 					double qq = d2 / (R * R);
 					double v = str * (1 - qq) * (1 - qq) * clamp(h / sqrt(d2) + 0.35, 0.0, 1.0);
+					// UNDER A WINDOWSILL IT IS DARK (owner 2026-12-19 04:25: "since there is kind of a windowsil should it
+					// not have a dark patch near the wall before lighting up"). From the floor, whatever stands between
+					// this spot and the opening hides the low part of the sky in it: the sill, or the edge of a ledge the
+					// window is set back on (E1M1's start room: a ledge 24 high and 32 deep; the first try measured from
+					// the opening itself, 32 units behind the wall the player sees, and changed nothing). So the floor is
+					// walked from the opening toward this spot, 64 units of it, and the steepest edge on the way says how
+					// high the eye must look to clear it. Of the strip of sky between that and the lintel, as a floor
+					// takes it (by the sine squared of its height), this much is left: nothing at the foot of the wall,
+					// nearly all of it a few steps into the room. A door has no sill: its light starts at the threshold.
+					double lint = top - sOz[s];
+					if (lint > 4 && rstl_silltest == 0)
+					{
+						double dd = sqrt(dq dot dq);
+						double tl = max(0.0, (bot - sOz[s]) / max(dd, 1.0));
+						Vector2 u = dq / max(dd, 0.001);
+						for (double g = 3; g < min(dd - 2, 66.0); g += 6)
+						{
+							Vector2 c = q + u * g;
+							double f = level.PointInSector(c).floorplane.ZatPoint(c) - sOz[s];
+							if (f > 2) tl = max(tl, f / (dd - g));
+						}
+						if (tl > 0)
+						{
+							double th = lint / max(dd, 1.0);
+							// (to the power 2.5: the field's light is squeezed toward full where it is strong, RF_Sky's
+							// soft shoulder, and the true ramp vanished in it: measured on the rig, a fifth darker and
+							// no more. This puts the dark strip back where the eye expects it: about 25 units of
+							// shadow under a 24-unit sill, full light some 60 units out.)
+							double k = clamp(1.0 - (tl * tl / (1 + tl * tl)) / max(th * th / (1 + th * th), 0.0001), 0.0, 1.0);
+							v *= k * k * sqrt(k);
+							left--;
+						}
+					}
 					if (v < 0.01) continue;
 					// in sight of the opening? (walls and pillars inside shadow the spill)
 					Vector3 from = (q.x + wNx[w] * 2, q.y + wNy[w] * 2, wz);

@@ -535,7 +535,12 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	override void RenderUnderlay(RenderEvent e)
 	{
 		if (automapactive || !def) return;
-		if (hazeAmt > 0.005) Screen.Dim(def.haze, hazeAmt, 0, 0, Screen.GetWidth(), Screen.GetHeight());
+		// THE AIR (owner 2026-12-18 22:32, the weather plan's 4): with RSQ Texture Lights' field on and its Haze slider up,
+		// the haze is in the air by distance (its field.glsl RF_Haze reads "haze" and "haze.color" from our service): near
+		// things stay clear and far walls sink into the dust. Otherwise the old veil over the whole picture.
+		let hzc = CVar.FindCVar("rstl_haze"), hzf = CVar.FindCVar("rstl_field");
+		bool inAir = hzc && hzf && hzc.GetFloat() > 0 && hzf.GetBool();
+		if (hazeAmt > 0.005 && !inAir) Screen.Dim(def.haze, hazeAmt, 0, 0, Screen.GetWidth(), Screen.GetHeight());
 		if (flashT > 0)
 		{
 			double a = flashT >= 4 ? 0.12 : 0.035 * flashT;    // 1 tic up, 3 down (STYLE.md rule 7)
@@ -923,8 +928,30 @@ class RSEnv_WeatherHandler : StaticEventHandler
 
 	// the colour: the art's own (times the layer's tint), half way to the room's RSQ Glow In The Dark glow where the layer
 	// takes it, with the sector's light baked in (fullbright skips per-eye light gathering; never quite black)
+	// A STYLE'S OWN WEATHER (owner 2026-12-19 02:18: "hell, we can recolor the weather i don't care"): Weather Color, a
+	// hue (rsenv_weather_hue; -1: as it falls). What falls keeps its own light and dark and takes the hue.
+	private Color Styled(Color c)
+	{
+		int h = rsenv_weather_hue;
+		if (h < 0) return c;
+		double l = (c.r * 0.3 + c.g * 0.5 + c.b * 0.2) / 255.0 * 1.25;
+		double sat = h >= 360 ? 0.0 : 0.8, hp = (h % 360) / 60.0, x = sat * (1.0 - abs(hp % 2.0 - 1.0)), m = 1.0 - sat;
+		double r = 0, g = 0, b = 0;
+		switch (int(hp))
+		{
+		case 0: r = sat; g = x; break;
+		case 1: r = x; g = sat; break;
+		case 2: g = sat; b = x; break;
+		case 3: g = x; b = sat; break;
+		case 4: r = x; b = sat; break;
+		default: r = sat; b = x; break;
+		}
+		return Color(c.a, int(clamp((r + m) * l, 0.0, 1.0) * 255), int(clamp((g + m) * l, 0.0, 1.0) * 255), int(clamp((b + m) * l, 0.0, 1.0) * 255));
+	}
+
 	private Color Lit(Color c, Sector s, bool tint)
 	{
+		c = Styled(c);
 		int r = c.r, g = c.g, b = c.b;
 		if (tint)
 		{
@@ -1064,7 +1091,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			double roll = l.roll ? cfrandom[RSEnv](0.0, 360.0) : 0;
 			double rv = l.roll ? cfrandom[RSEnv](-8.0, 8.0) * slow : 0;
 			TextureID t = cfrandom[RSEnv](0.0, 1.0) < 0.5 ? l.t2 : l.t1;
-			Color c = l.style == STYLE_Add ? l.col : Lit(l.col, s, false);
+			Color c = l.style == STYLE_Add ? Styled(l.col) : Lit(l.col, s, false);
 			Emit(t, l.s1 * cfrandom[RSEnv](0.8, 1.2) * gs, (xy, floorZ + cfrandom[RSEnv](2.0, 24.0)), v, life, c, l.style, l.flags, (0, 0, 0), 0, roll, rv);
 		}
 	}
@@ -1090,7 +1117,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			if (z + v.z * life < floorZ + 96) life = int((z - floorZ - 96) / (LEAN_Z * sp));
 			if (life < 5) continue;
 			bool far = d > l.lod;
-			Emit(far ? l.tFar : l.t1, (far ? l.sFar : l.s1) * gs, (xy, z), v, life, l.col, STYLE_Add, SPF_FULLBRIGHT);
+			Emit(far ? l.tFar : l.t1, (far ? l.sFar : l.s1) * gs, (xy, z), v, life, Styled(l.col), STYLE_Add, SPF_FULLBRIGHT);
 		}
 	}
 

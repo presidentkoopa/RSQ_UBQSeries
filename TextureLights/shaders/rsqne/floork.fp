@@ -161,16 +161,30 @@ void NE_Blast(inout Material m, float hot, float amount)
 // Floor and ceiling code bits: 1 Living Liquids off, 3 heartbeat, 4-7 flash or blast, 11 DOWN.
 
 // ---- RSQ Texture Lights FIELD, merged in (TextureLights/tools/field/build_field.py) ----
+#define RF_WORLD 1
 // THE MARKER (zscript/rstl/field.zs): magenta and green, three rows apart, in the canvas of numbers.
 // It says which way up this driver reads a canvas, and that the field is being painted at all.
 bool RF_up;
 bool RF_on;
 float RF_pool;          // on a pool's own face: how its light swims here, -1 to 1 (RF_Room)
 float RF_Shadow(vec3 n, vec3 lp);      // is the way from this pixel to a light at lp clear? (the world's shaders: below; things: always)
+void RF_Smoke(inout Material m);       // the smoke a fight left in the air, between the eye and this pixel (tools/field/torch.glsl)
 vec3 RF_Torch(vec3 n);                 // the flashlight and the flares (tools/field/torch.glsl, further down)
+vec3 RF_Power(vec3 l);                 // the lamps' light as the director leaves it (the power out, the emergency red)
 vec3 RF_nrm;                           // this pixel's face, turned to the eye (set before Neon runs: build_field.py)
 vec3 RF_dyn;                           // the light of the things that move (flashlight, flares, shots, blasts, rings), worked out once
 bool RF_dynOk;
+vec3 RF_ldir;                          // toward the light of the things that move, each weighed by how bright it is here (for the pixel relief)
+float RF_out;                          // how far the power is out at this pixel, 0 to 1 (the director), worked out once
+bool RF_outOk;
+float RF_Out();
+float RF_Cut();
+vec3 RD_RoomLight();
+vec3 RD_BandLight();
+vec3 RF_Relief(vec3 n, vec3 dyn);
+void RF_Dyn(vec3 n);
+vec3 RF_fld;        // the lamps' own light on this pixel, when Wireframe World has already worked it out
+bool RF_fldOk;
 
 bool RF_Mark(ivec2 at, bool green)
 {
@@ -184,6 +198,9 @@ void RF_Begin()
 {
 	RF_pool = 0.0;
 	RF_dynOk = false;
+	RF_ldir = vec3(0.0);
+	RF_outOk = false;
+	RF_fldOk = false;
 	RF_up = RF_Mark(ivec2(15, 250), false) && RF_Mark(ivec2(15, 253), true);
 	RF_on = RF_up || (RF_Mark(ivec2(15, 5), false) && RF_Mark(ivec2(15, 2), true));
 }
@@ -287,7 +304,9 @@ vec3 RF_Moving(vec3 n)
 		att *= att;
 		att *= clamp(dot(n, d * inversesqrt(d2 + 1.0)) * 0.8 + 0.2, 0.0, 1.0);
 		att *= RF_Shadow(n, d + pixelpos.xyz);
-		sum += texelFetch(hdrtex, RF_H(i, 253), 0).rgb * att;
+		vec3 mc = texelFetch(hdrtex, RF_H(i, 253), 0).rgb * att;
+		RF_ldir += d * (inversesqrt(d2 + 1.0) * (mc.r + mc.g + mc.b));
+		sum += mc;
 	}
 	return sum;
 }
@@ -306,6 +325,9 @@ vec3 RF_Rings()
 		float d = distance(vec3(bx.r * 256.0 + bx.g - 32768.0, a.r * 256.0 + a.g - 16384.0, by.r * 256.0 + by.g - 32768.0), pixelpos.xyz);
 		float w = bx.b > 0.0 ? bx.b * 2.0 : 22.0 + r * 0.06;
 		float band = 1.0 - smoothstep(0.0, w, abs(d - r));
+		// SEE BY SOUND's ring (a width of 200 or more): a sharp front, and behind it the room it has passed stays in
+		// sight for a moment, fading (what the ring showed is remembered, as an echo is)
+		if (bx.b > 99.5) band = d > r ? 1.0 - smoothstep(0.0, 36.0, d - r) : sqrt(exp(-(r - d) / 190.0));
 		if (band <= 0.0) continue;
 		sum += texelFetch(hdrtex, RF_H(i, 253), 0).rgb * (band * band);
 	}
@@ -483,7 +505,7 @@ vec3 RF_Glow(vec3 n, float amount)
 		if (dz > 4.0) { dw += w; continue; }                 // a higher floor (a lower ceiling): a wall right there
 		if (dz < -4.0) continue;                             // a drop: it says nothing about this level
 		ds += (q.b - 32.0) * w; dw += w;
-		vec3 s = floor(texelFetch(glstex, t, 0).rgb * 255.0 + 0.5);
+		vec3 s = floor(texelFetch(glstex, t, 0).rgb * 255.0 + 0.5); if (s.r > 127.5) s.r -= 128.0;
 		int sec = int(s.r) * 256 + int(s.g);
 		int py = 4 + (sec >> 8) * 3;                         // THE PALETTE: rows 4 and on of the numbers
 		col += texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb * w;
@@ -622,7 +644,7 @@ float RF_Ledge(vec3 n, out vec3 c, float amount)
 	}
 	if (lo <= 0.0 && hi <= 0.0) return 0.0;
 	bool top = hi > lo;
-	vec3 s = floor(texelFetch(glstex, top ? tc : tf, 0).rgb * 255.0 + 0.5);
+	vec3 s = floor(texelFetch(glstex, top ? tc : tf, 0).rgb * 255.0 + 0.5); if (s.r > 127.5) s.r -= 128.0;
 	int sec = int(s.r) * 256 + int(s.g);
 	int py = 4 + (sec >> 8) * 3;
 	vec3 g = texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb;
@@ -630,6 +652,93 @@ float RF_Ledge(vec3 n, out vec3 c, float amount)
 	if ((top ? hh.g : hh.r) <= 0.0) return 0.0;             // that sector has no glow
 	c = mix(NE_Neon(g), vec3(1.0), 0.25);
 	return max(lo, hi) * amount * clamp(max(g.r, max(g.g, g.b)) * 1.15, 0.0, 1.0);
+#else
+	return 0.0;
+#endif
+}
+
+// NEON WHERE A FLOOR OR A CEILING ENDS (owner 2026-12-19 00:43: "if neon is on the wall where it meets the floor, should
+// it not also be on the floor where it meets the wall?"; zscript/rstl/glow.zs has the pictures). Every line above is
+// on a wall's face: a step seen from above and the underside of a lowered ceiling showed no edge. Each texel knows its
+// two nearest edge lines to a quarter unit; a pixel asks the four texels round it.
+// one such line (d: 1 + quarter units, a: its direction from the texel's middle c): how much of a line this pixel has
+float RF_E1(vec2 c, float dq, float aq, vec2 cat, float cd)
+{
+	if (dq < 0.5) return 0.0;
+	float a = aq * 0.02454369;
+	vec2 nn = vec2(cos(a), sin(a));
+	float d = (dq - 1.0) * 0.25;
+	float dl = abs(d - dot(pixelpos.xz - c, nn));
+	if (dl >= 2.4) return 0.0;
+	// the line ends at its corner: none on the far side of a corner of its own from where the texel sees it
+	if (cd < 26.0)
+	{
+		vec2 foot = c + nn * d;
+		if (abs(dot(cat - foot, nn)) < 1.6)
+		{
+			vec2 tg = vec2(-nn.y, nn.x);
+			float sp = dot(pixelpos.xz - cat, tg), sc = dot(foot - cat, tg);
+			// (past its end the line is rounded off about the corner, so two lines that end at an outside corner
+			// meet: owner 2026-12-19 01:45, "some gaps": a notch on the ceiling and the floor at every such corner)
+			if (abs(sp) > 0.3 && sp * sc < 0.0) return 1.0 - smoothstep(1.4, 2.4, distance(pixelpos.xz, cat));
+		}
+	}
+	return 1.0 - smoothstep(1.4, 2.4, dl);
+}
+
+// x: how much of a line; the color (the glow of the floor or ceiling it is on, else its neighbor's) comes back in c.
+float RF_FlatEdge(vec3 n, out vec3 c, float amount)
+{
+	c = vec3(1.0);
+#ifndef SHADER_LITE
+	if (amount <= 0.0) return 0.0;
+	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
+	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return 0.0;     // Neon Walls is off
+	bool top = n.y < 0.0;                                    // a ceiling
+	vec2 eye = abs(pixelpos.xz - uCameraPos.xz);
+	float fade = 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
+	if (fade <= 0.0) return 0.0;
+	ivec2 b = ivec2(floor(pixelpos.xz / 16.0 - 0.5));
+	vec2 cat; ivec2 ctx;
+	float cd = RF_Corner(cat, ctx);
+	float v = 0.0;
+	for (int i = 0; i < 4; i++)
+	{
+		ivec2 t = b + ivec2(i & 1, i >> 1);
+		ivec2 w = RF_W(t) + ivec2(256, 0);                   // the pictures' right halves: the edges
+		vec3 qa;
+		if (top) qa = texelFetch(glctex, w, 0).rgb; else qa = texelFetch(glftex, w, 0).rgb;
+		qa = floor(qa * 255.0 + 0.5);
+		if (qa.r < 0.5) continue;
+		vec2 cc = (vec2(t) + 0.5) * 16.0;
+		v = max(v, RF_E1(cc, qa.r, qa.g, cat, cd));
+		if (qa.b < 0.5) continue;
+		vec3 qb = floor(texelFetch(glstex, w, 0).rgb * 255.0 + 0.5);
+		v = max(v, RF_E1(cc, qa.b, top ? qb.g : qb.r, cat, cd));
+	}
+	if (v <= 0.0) return 0.0;
+	// the color: the glow of a sector here at this pixel's own height; with none, any neighbor's
+	vec3 g = vec3(0.0), g2 = vec3(0.0);
+	float have = 0.0, have2 = 0.0;
+	for (int i = 0; i < 4; i++)
+	{
+		ivec2 w = RF_W(b + ivec2(i & 1, i >> 1));
+		vec3 f;
+		if (top) f = texelFetch(glctex, w, 0).rgb; else f = texelFetch(glftex, w, 0).rgb;
+		f = floor(f * 255.0 + 0.5);
+		if (f.r > 200.0 || f.r + f.g <= 0.0) continue;
+		vec3 q = floor(texelFetch(glstex, w, 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
+		int sec = int(q.r) * 256 + int(q.g);
+		int py = 4 + (sec >> 8) * 3;
+		vec3 hh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
+		if ((top ? hh.g : hh.r) <= 0.0) continue;           // that sector has no glow
+		vec3 k = texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb;
+		if (abs(f.r * 256.0 + f.g - 16384.0 - pixelpos.y) <= 4.0) { g += k; have += 1.0; }
+		else { g2 += k; have2 += 1.0; }
+	}
+	if (have > 0.0) g /= have; else if (have2 > 0.0) g = g2 / have2; else return 0.0;
+	c = mix(NE_Neon(g), vec3(1.0), 0.25);
+	return v * amount * fade * clamp(max(g.r, max(g.g, g.b)) * 1.15, 0.0, 1.0);
 #else
 	return 0.0;
 #endif
@@ -661,11 +770,199 @@ const vec3 RF_TIER[12] = vec3[12](vec3(0.2, 1.0, 0.3), vec3(0.25, 0.45, 1.0), ve
 	vec3(0.45, 0.1, 0.9), vec3(1.0, 0.1, 0.35), vec3(1.0, 1.0, 1.0));
 vec4 RF_TierAt(vec2 at)
 {
-	vec3 q = floor(texelFetch(glstex, RF_W(ivec2(floor(at / 16.0))), 0).rgb * 255.0 + 0.5);
+	vec3 q = floor(texelFetch(glstex, RF_W(ivec2(floor(at / 16.0))), 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
 	int sec = int(q.r) * 256 + int(q.g);
 	int t = int(texelFetch(hdrtex, RF_H(sec & 255, 4 + (sec >> 8) * 3 + 2), 0).b * 255.0 + 0.5) - 100;
+	if (t >= 50) t -= 50;                                   // (+ 50: the sector is under open sky, RF_Wet)
+	if (t >= 20) t -= 20;                                   // (+ 20: a door's or a lift's sector, RF_Use)
 	if (t < 2 || t > 13) return vec4(0.0);
 	return vec4(RF_TIER[t - 2] * (0.72 + 0.28 * sin(timer * 2.4 + float(sec) * 1.7)), 1.0);
+}
+
+// WET GROUND (owner 2026-12-18 20:25, the weather plan's 2). In rain a floor under open sky is darker, takes the sky's
+// color at a low angle (the more the further it is from under your feet), flashes with the lightning, and rings
+// spread where drops land (one drop a 32-unit square, each on its own clock). RSTLHDR x11 red: how wet (RSQ
+// Environment's "wet" x the Wet Ground slider). Which floors: the sector's number in the palette says "open sky".
+// BULLET MARKS (RSQ Ballistics; its lane's note of 2026-12-19, ask 1: "read the mark picture in your world shader").
+// A texture carries one material shader and the world's is this one, so the ballistics lane's holes are read HERE.
+// Its data, as its shaders/rsqbl/marks.fp reads it, lives in the RIGHT HALF OF RSTLRML (x + 256, rows 0 to 255; the
+// left half is the soft room light's): one mark for each 8-unit cube of the map,
+//   u = (cx & 31) + 32 * (cz & 7),  v = (cy & 31) + 32 * ((cz >> 3) & 7)        (x, y the map's; z the height)
+//   red   = offset x (bits 5-7), offset y (bits 2-4), kind (bits 0-1: 1 pit, 2 metal scar, 3 soot)
+//   green = offset z (bits 5-7), size (bits 3-4), which wrap in height (bits 0-2)
+//   blue  = which wrap across
+// This is that lane's RB_Marks, line for line, with this shader's own way up (RF_up) in place of its marker.
+// RSTLHDR x17 red says marks are being painted at all (RSQ Ballistics is loaded and Bullet Marks is on).
+float RF_MHash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+vec3 RF_Marks(vec3 col)
+{
+	if (texelFetch(hdrtex, RF_H(17, 0), 0).r <= 0.0) return col;
+	if (distance(pixelpos.xyz, uCameraPos.xyz) > 900.0) return col;
+	vec3 p = floor(vec3(pixelpos.x, pixelpos.z, pixelpos.y)) + 0.5;
+	ivec3 base = ivec3(floor((p - 4.0) / 8.0));
+	float pit = 0.0, rim = 0.0, scar = 0.0, soot = 0.0;
+	for (int k = 0; k < 8; k++)
+	{
+		ivec3 c = base + ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+		int v = (c.y & 31) + 32 * ((c.z >> 3) & 7);
+		vec3 t = texelFetch(rmltex, ivec2(256 + (c.x & 31) + 32 * (c.z & 7), RF_up ? v : 255 - v), 0).rgb;
+		int r = int(t.r * 255.0 + 0.5), g = int(t.g * 255.0 + 0.5), b = int(t.b * 255.0 + 0.5);
+		int kind = r & 3;
+		if (kind == 0) continue;
+		if ((g & 7) != ((c.z >> 6) & 7) || b != ((((c.x >> 5) & 15) << 4) | ((c.y >> 5) & 15))) continue;
+		vec3 at = vec3(c) * 8.0 + vec3(float((r >> 5) & 7), float((r >> 2) & 7), float((g >> 5) & 7)) + 0.5;
+		float rad = 1.5 + float((g >> 3) & 3) * 0.95;
+		float d = length(p - at);
+		if (kind == 3) { soot = max(soot, 1.0 - smoothstep(rad * 0.5, rad * 1.7, d)); continue; }
+		float rr = rad * (0.75 + 0.5 * RF_MHash(floor(p) + vec3(c)));
+		float core = 1.0 - step(rr * 0.62, d);
+		float edge = (1.0 - step(rr, d)) * (1.0 - core);
+		if (kind == 1) { pit = max(pit, core); rim = max(rim, edge); }
+		else { scar = max(scar, core); pit = max(pit, edge * 0.6); }
+	}
+	col = mix(col, col * 0.5, soot);
+	col = mix(col, min(vec3(1.0), col * 1.35 + 0.10), rim);
+	col = mix(col, vec3(0.78, 0.80, 0.84), scar);
+	col = mix(col, col * 0.10, pit);
+	return col;
+}
+
+// WHAT FALLS, AND WHAT IT FALLS ON (owner 2026-12-19 01:17: "ask yourself, when outdoor weather interacts with a
+// liquid, what should happen depending on the kind of weather it is"). RSTLHDR x13: red what falls x 40 (1 rain,
+// 2 snow, 3 ash, 4 blood rain, 5 dust), green how much. build_field.py sets RF_LIQ in each liquid's own shader
+// (1 water, 2 nukage and slime, 3 blood, 4 lava, 5 fire); 0 is the ground.
+//   the ground     rain: dark, with puddles that mirror the sky, your lights and the lightning; rings where drops land
+//   water, nukage  rain: rings, many and quick. Blood rain: rings, and it stains red. Snow: it melts where it lands
+//   and blood      and leaves pale drifting slush. Ash: dark flecks afloat and a gray skin. Dust: a film in the dust's color.
+//   lava, fire     rain, blood rain, snow: it hisses: a white pop, then a spot of dark crust that heals. Ash: it burns
+//                  up in sparks. Dust: nothing.
+//   all of them    mirror the lightning.
+// (The first cut of the wet ground could not be told from dry in a storm: it mirrored the sky, and a storm's sky is
+// nearly black. It now has a floor to its sheen, it is lit a little by itself, and it mirrors the lights.)
+#ifndef RF_LIQ
+#define RF_LIQ 0
+#endif
+float RF_Hash(vec2 c)
+{
+	return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// rings where drops land: one to a cell of `size` units, each on its own beat
+float RF_Drops(vec2 p, float size, float speed, float wide)
+{
+	vec2 g = p / size;
+	vec2 c = floor(g), f = fract(g) - 0.5;
+	float h = RF_Hash(c);
+	float t = fract(timer * speed * (0.7 + 0.6 * h) + h * 7.0);
+	float d = length(f - (vec2(fract(h * 13.7), fract(h * 91.3)) - 0.5) * 0.5);
+	return (1.0 - smoothstep(0.0, wide, abs(d - t * 0.45))) * (1.0 - t);
+}
+
+// soft blotches, 0 to 1 (puddles, slush, a film)
+float RF_Blotch(vec2 p)
+{
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(RF_Hash(i), RF_Hash(i + vec2(1.0, 0.0)), f.x), mix(RF_Hash(i + vec2(0.0, 1.0)), RF_Hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+vec3 RF_Wet(inout Material m, vec3 n)
+{
+	if (n.y < 0.7) return vec3(0.0);
+	float k = texelFetch(hdrtex, RF_H(11, 0), 0).r;
+	vec3 fq = texelFetch(hdrtex, RF_H(13, 0), 0).rgb;
+	if (k <= 0.0 && fq.g <= 0.0) return vec3(0.0);
+	vec3 q = floor(texelFetch(glstex, RF_W(ivec2(floor(pixelpos.xz / 16.0))), 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
+	int sec = int(q.r) * 256 + int(q.g);
+	if (int(texelFetch(hdrtex, RF_H(sec & 255, 4 + (sec >> 8) * 3 + 2), 0).b * 255.0 + 0.5) < 150) return vec3(0.0);      // not under open sky
+	int fall = int(fq.r * 255.0 / 40.0 + 0.5);
+	float amt = fq.g;
+	vec3 v = normalize(uCameraPos.xyz - pixelpos.xyz);
+	float fres = pow(1.0 - clamp(v.y, 0.0, 1.0), 3.0);
+	vec3 bolt = vec3(0.7, 0.8, 1.0) * texelFetch(hdrtex, RF_H(2, 0), 0).r;
+	bool wetfall = fall == 1 || fall == 4;
+#if RF_LIQ == 0
+	if (k <= 0.0) return vec3(0.0);
+	float pud = smoothstep(0.35, 0.7, RF_Blotch(pixelpos.xz / 90.0));
+	float gloss = k * (0.3 + 0.7 * pud);
+	float ring = RF_Drops(pixelpos.xz, 32.0, 1.0, 0.04) + 0.6 * RF_Drops(pixelpos.xz + 11.3, 21.0, 1.3, 0.04);
+	vec3 mirror = max(texelFetch(hdrtex, RF_H(0, 0), 0).rgb, vec3(0.2, 0.24, 0.32)) * (0.3 + 1.4 * fres);
+	if (fall == 4) mirror *= vec3(1.3, 0.45, 0.4);
+	vec3 shine = (mirror + bolt * (0.5 + fres) + RF_dyn * (0.35 + 0.9 * fres)) * (gloss * 0.8) + vec3(0.42, 0.46, 0.55) * (ring * k * 0.3);
+	m.Base.rgb = m.Base.rgb * (1.0 - 0.45 * gloss) + shine * 0.6;
+	return vec3(gloss * 0.45) + shine;
+#else
+	vec3 add = vec3(0.0);
+	float lum = dot(m.Base.rgb, vec3(0.3, 0.5, 0.2));
+	float a = max(k, amt);
+#if RF_LIQ <= 3
+	if (wetfall)
+	{
+		float ring = RF_Drops(pixelpos.xz, 30.0, 1.2, 0.07) + RF_Drops(pixelpos.xz + 7.7, 19.0, 1.6, 0.07) + 0.5 * RF_Drops(pixelpos.xz - 5.1, 46.0, 0.8, 0.06);
+		add += (m.Base.rgb * 0.8 + vec3(0.4, 0.44, 0.5)) * (ring * a);
+#if RF_LIQ != 3
+		if (fall == 4) m.Base.rgb = mix(m.Base.rgb, vec3(lum * 1.1, lum * 0.15, lum * 0.12), a * 0.55 * (0.5 + 0.5 * RF_Blotch(pixelpos.xz / 70.0 + timer * 0.05)));
+#endif
+	}
+	else if (fall == 2)
+	{
+		float sl = smoothstep(0.45, 0.8, RF_Blotch(pixelpos.xz / 60.0 + vec2(timer * 0.02, 0.0)));
+		m.Base.rgb = mix(m.Base.rgb, vec3(0.78, 0.84, 0.9) * (0.35 + lum), amt * 0.45 * sl);
+		add += vec3(0.3) * (RF_Drops(pixelpos.xz, 30.0, 0.5, 0.06) * amt * 0.4);
+	}
+	else if (fall == 3)
+	{
+		vec2 fp = pixelpos.xz / 11.0 + vec2(timer * 0.07, timer * 0.025);
+		float fl = step(0.78, RF_Hash(floor(fp))) * (1.0 - smoothstep(0.25, 0.5, length(fract(fp) - 0.5)));
+		m.Base.rgb *= 1.0 - fl * amt * 0.9;
+		m.Base.rgb = mix(m.Base.rgb, vec3(lum) * 0.6, amt * 0.35);
+	}
+	else if (fall == 5)
+	{
+		float film = 0.4 + 0.6 * RF_Blotch(pixelpos.xz / 80.0 + vec2(timer * 0.03, 0.0));
+		m.Base.rgb = mix(m.Base.rgb, texelFetch(hdrtex, RF_H(12, 0), 0).rgb * (0.4 + lum), amt * 0.5 * film);
+	}
+#else
+	if (wetfall || fall == 2)
+	{
+		vec2 g = pixelpos.xz / 28.0;
+		vec2 c = floor(g), f = fract(g) - 0.5;
+		float h = RF_Hash(c);
+		float t = fract(timer * (0.5 + 0.5 * h) * (fall == 2 ? 0.5 : 1.0) + h * 9.0);
+		float d = length(f - (vec2(fract(h * 13.7), fract(h * 91.3)) - 0.5) * 0.5);
+		m.Base.rgb *= 1.0 - 0.8 * (1.0 - smoothstep(0.08, 0.2, d)) * (1.0 - t) * a;
+		add += vec3(1.0, 0.95, 0.85) * ((1.0 - smoothstep(0.0, 0.12, d)) * (1.0 - smoothstep(0.0, 0.12, t)) * a * 0.9);
+	}
+	else if (fall == 3)
+	{
+		vec2 fp = pixelpos.xz / 9.0;
+		float h = RF_Hash(floor(fp));
+		float t = fract(timer * (1.0 + h) + h * 5.0);
+		add += vec3(1.0, 0.6, 0.2) * (step(0.9, h) * (1.0 - smoothstep(0.1, 0.35, length(fract(fp) - 0.5))) * (1.0 - t) * amt);
+	}
+#endif
+	add += bolt * (0.5 + fres) * 0.6;
+	m.Base.rgb += add * 0.5;
+	return add;
+#endif
+}
+
+// THE AIR (owner 2026-12-18 22:32, the weather plan's 4): the weather's haze (RSQ Environment's dust on Mars, ash in
+// Hell, mist) by distance: a wall 200 units off is almost clear, one 1500 off has sunk into the haze's color. RSTLHDR
+// x11 blue: how thick (the weather's "haze" x the slider), x12: its color. Wireframe World's black stays black.
+void RF_Haze(inout Material m)
+{
+	float hz = texelFetch(hdrtex, RF_H(11, 0), 0).b;
+	if (hz <= 0.0) return;
+	float f = (1.0 - exp(-distance(pixelpos.xyz, uCameraPos.xyz) * 0.0011)) * hz * 0.85 * (1.0 - texelFetch(hdrtex, RF_H(6, 0), 0).g);
+	if (f <= 0.003) return;
+	m.Base.rgb = mix(m.Base.rgb, texelFetch(hdrtex, RF_H(12, 0), 0).rgb, f);
+	// The haze shows by at least its own share of light. Where the darkness (or the director's power cut) has TAKEN
+	// light here, the slot is less than nothing, and "at least f" would hand all of it back: a room in haze could never
+	// go dark (seen 2026-12-19: the power went out and the floor stayed lit). There, the floor is what brings the
+	// room's light and the slot together up to f.
+	vec3 lo = vec3(f) - min(RD_RoomLight() + RD_BandLight(), vec3(1.0));
+	m.Bright.rgb = max(m.Bright.rgb, mix(lo, vec3(f), step(vec3(0.0), m.Bright.rgb)));
 }
 
 // THE NEON'S OWN SLIDERS (owner 2026-12-18 18:39: "can neon exist on a different slider? ... can we pulse light through
@@ -688,6 +985,7 @@ float RF_Neon(float v, inout vec3 c)
 		c = mix(c, vec3(1.0), w * 0.75 * k.b);
 		v *= 1.0 - 0.3 * k.b * (1.0 - w);
 	}
+	v *= 1.0 - 0.75 * RF_Out();      // the director: the power is out here, the neon falls to a quarter
 	float st = texelFetch(hdrtex, RF_H(6, 0), 0).r;
 	if (st > 0.0)
 	{
@@ -695,6 +993,24 @@ float RF_Neon(float v, inout vec3 c)
 		v *= 1.0 - st * 0.85 * fract(sin(dot(q, vec3(12.9898, 78.233, 37.719)) + floor(timer * 24.0) * 7.31) * 43758.5453);
 	}
 	return v;
+}
+
+// A DOOR, A LIFT, A SWITCH, THE EXIT (zscript/rstl/frames.zs UseBuild: what the map says must not be missed). A floor
+// or a ceiling: its own sector is a door's or a lift's (the palette's number + 20). A wall: a line of such a thing
+// passes through the texel it stands in, or the one just behind or in front of it (RSTLGLS red + 128).
+bool RF_Use(vec3 n)
+{
+	if (abs(n.y) > 0.7)
+	{
+		vec3 q = floor(texelFetch(glstex, RF_W(ivec2(floor(pixelpos.xz / 16.0))), 0).rgb * 255.0 + 0.5);
+		if (q.r > 127.5) q.r -= 128.0;
+		int sec = int(q.r) * 256 + int(q.g);
+		int v = int(texelFetch(hdrtex, RF_H(sec & 255, 4 + (sec >> 8) * 3 + 2), 0).b * 255.0 + 0.5) - 100;
+		if (v >= 50) v -= 50;
+		return v >= 20;
+	}
+	if (texelFetch(glstex, RF_W(ivec2(floor((pixelpos.xz - n.xz * 3.0) / 16.0))), 0).r > 0.5) return true;
+	return texelFetch(glstex, RF_W(ivec2(floor((pixelpos.xz + n.xz * 3.0) / 16.0))), 0).r > 0.5;
 }
 
 // WIREFRAME WORLD (first cut: "Blackout"; owner 18:39: "could we create an all-black texture back (or with reasonable
@@ -714,21 +1030,32 @@ void RF_Blackout(inout Material m, vec3 n)
 	vec3 sw = texelFetch(hdrtex, RF_H(6, 0), 0).rgb;
 	float k = sw.g;
 	if (k <= 0.0) return;
-	// x7: red = WHAT STAYS (0 lamps, glowing textures and what light lands on; 1 pure black; 2 the glowing textures only),
+	// x7: red = WHAT STAYS (0 lit pixels and what light lands on; 1 lines only; 2 the lamp textures whole and what light lands on),
 	// green = the kill streak, blue = just hurt
 	vec3 st = texelFetch(hdrtex, RF_H(7, 0), 0).rgb;
 	int look = int(st.r * 255.0 / 80.0 + 0.5);
 	float keep = 0.0;
 #ifdef RF_KEEPER
-	// a texture Glow In The Dark's own list says glows (More Lights' lamps and light strips, the liquids' walls): it stays
-	if (look != 1) return;
+	// a texture the lamp table says is a lamp: kept whole only in the look that asks for it (owner 2026-12-18 22:32: "the
+	// more lights look doesn't mesh well with wireframe world": in the other looks a lamp is its lit pixels, like the rest)
+	if (look == 2) return;
 #endif
-	if (look == 0)
+	// doors, lifts, switches and the exit keep their real texture (not in Pure Black)
+	if (look != 1 && RF_Use(n)) return;
+	if (look != 1)
 	{
-		RF_dyn = RF_Moving(n) * 1.8 + RF_Rings() + RF_Torch(n);
-		RF_dynOk = true;
+		// what your own light lands on shows its texture (the flashlight, flares, gunfire); in the first look lit pixels too
+		RF_Dyn(n);
 		float show = clamp(max(RF_dyn.r, max(RF_dyn.g, RF_dyn.b)) * 1.7, 0.0, 1.0);
-		keep = max(smoothstep(0.80, 0.95, max(m.Base.r, max(m.Base.g, m.Base.b))), show);
+		if (look == 2)
+		{
+			// LAMPS ONLY: a lamp that is on lights what is round it (owner 2026-12-19 02:43: "weird seeing those lamp
+			// textures on and nothing being drawn there"): the lamps' own light shows the textures it lands on
+			RF_fld = RF_Field(n, n.y > 0.7);
+			RF_fldOk = true;
+			show = max(show, clamp(max(RF_fld.r, max(RF_fld.g, RF_fld.b)) * 5.0, 0.0, 1.0));
+		}
+		keep = look == 0 ? max(smoothstep(0.80, 0.95, max(m.Base.r, max(m.Base.g, m.Base.b))), show) : show;
 	}
 	if (look != 1 && st.b > 0.0)
 	{
@@ -747,7 +1074,7 @@ void RF_Blackout(inout Material m, vec3 n)
 	if (abs(n.y) > 0.7)
 	{
 		uv = pixelpos.xz;
-		vec3 q = floor(texelFetch(glstex, RF_W(ivec2(floor(pixelpos.xz / 16.0))), 0).rgb * 255.0 + 0.5);
+		vec3 q = floor(texelFetch(glstex, RF_W(ivec2(floor(pixelpos.xz / 16.0))), 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
 		int sec = int(q.r) * 256 + int(q.g);
 		col = texelFetch(hdrtex, RF_H(sec & 255, 4 + (sec >> 8) * 3 + (n.y < 0.0 ? 1 : 0)), 0).rgb * 2.0;
 	}
@@ -785,6 +1112,34 @@ void RF_Blackout(inout Material m, vec3 n)
 //   - The walk starts at a place of this pixel's own (a dither), so a shadow's edge is a fine grain, not steps.
 // RSTLHDR texel x5 red: how dark a shadow is (0: off, and none of this runs).
 // KNOWN: the edge of a shadow is as coarse as the pictures (16 units); a ray that runs out of steps is lit.
+// THINGS CAST SHADOWS (zscript/rstl/air.zs): the 8 things nearest the eye, each an upright cylinder. How much of the
+// light at lp reaches a (1: all). A cylinder the light itself stands in (the hand that holds the flashlight, the body
+// behind the chest lamp) casts none.
+float RF_ThingShade(vec3 a, vec3 lp)
+{
+	float sh = 1.0;
+	vec2 d = lp.xz - a.xz;
+	float l2 = max(dot(d, d), 1.0);
+	for (int i = 0; i < 8; i++)
+	{
+		vec3 z = floor(texelFetch(hdrtex, RF_H(16 + i, 252), 0).rgb * 255.0 + 0.5);
+		if (z.b <= 0.0) break;
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(16 + i, 250), 0).rgb * 255.0 + 0.5);
+		vec3 by = floor(texelFetch(hdrtex, RF_H(16 + i, 251), 0).rgb * 255.0 + 0.5);
+		vec2 c = vec2(bx.r * 256.0 + bx.g - 32768.0, by.r * 256.0 + by.g - 32768.0);
+		float r = bx.b;
+		vec2 cl = lp.xz - c;
+		if (dot(cl, cl) < (r + 30.0) * (r + 30.0)) continue;
+		float t = clamp(dot(c - a.xz, d) / l2, 0.0, 1.0);
+		float dist = length(a.xz + d * t - c);
+		if (dist >= r + 3.0) continue;
+		float y = mix(a.y, lp.y, t), z0 = z.r * 256.0 + z.g - 16384.0;
+		if (y < z0 - 2.0 || y > z0 + z.b * 2.0 + 2.0) continue;
+		sh = min(sh, smoothstep(r - 3.0, r + 3.0, dist));
+	}
+	return sh;
+}
+
 float RF_Shadow(vec3 n, vec3 lp)
 {
 	float dark = texelFetch(hdrtex, RF_H(5, 0), 0).r;
@@ -796,6 +1151,8 @@ float RF_Shadow(vec3 n, vec3 lp)
 	vec3 d = lp - a;
 	float len = length(d);
 	if (len < 24.0) return 1.0;
+	float things = RF_ThingShade(a, lp);
+	if (things <= 0.0) return 1.0 - dark;
 	vec3 u = d / len;
 	float flatk = max(length(u.xz), 0.08);                        // the share of a step that crosses the map
 	ivec2 t0 = ivec2(floor(a.xz / 16.0)), t1 = ivec2(floor(lp.xz / 16.0));
@@ -830,8 +1187,57 @@ float RF_Shadow(vec3 n, vec3 lp)
 		}
 		s += max(room, 11.0) / flatk;
 	}
-	return 1.0;
+	return 1.0 - dark * (1.0 - things);
 }
+// PIXEL RELIEF (owner 2026-12-19 03:55: "we should have done pixel relief first since i'll likely keep that one").
+// No new art: a texture's own pixels are read as little blocks, the brighter the higher, each flat on top with a rim
+// that climbs or drops to its neighbor. Our own light (the flashlight, a flare, a shot's flash, a blast) shades those
+// rims by where it really is: the side of a brick that faces the light is brighter, the far side darker, in hard Doom
+// pixels. Nothing is smoothed. It needs our light on the pixel: with none there is no cost and no change.
+//   - which way u and v run on this surface comes from the screen's own slopes (no table of walls and floors);
+//   - far away, where a texture's pixel is smaller than one of the screen's, the rims widen into one tilt a pixel and
+//     then fade out (a rim finer than the screen would crawl in a headset);
+//   - RSTLHDR x17 green: Pixel Relief's amount / 2.
+// It cannot know paint from shape: a dark stripe painted on a flat panel is taken for a groove.
+float RF_Hgt(vec2 uv)
+{
+	return dot(textureLod(tex, uv, 0.0).rgb, vec3(0.3, 0.5, 0.2));
+}
+
+vec3 RF_Relief(vec3 n, vec3 dyn)
+{
+	float w = dot(RF_ldir, RF_ldir);
+	if (w < 0.000004) return dyn;
+	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).g * 2.0;
+	if (amt <= 0.0) return dyn;
+	vec2 sz = vec2(textureSize(tex, 0));
+	vec2 p = vTexCoord.st * sz;
+	vec2 px = dFdx(p), py = dFdy(p);
+	float foot = max(length(px), length(py));                // the texture's pixels to one of the screen's
+	float fade = 1.0 - smoothstep(0.75, 1.5, foot);
+	if (fade <= 0.0) return dyn;
+	vec2 ip = floor(p), f = p - ip, e = 1.0 / sz, c = (ip + 0.5) * e;
+	float hC = RF_Hgt(c), hL = RF_Hgt(c - vec2(e.x, 0.0)), hR = RF_Hgt(c + vec2(e.x, 0.0)), hU = RF_Hgt(c - vec2(0.0, e.y)), hD = RF_Hgt(c + vec2(0.0, e.y));
+	float rim = clamp(foot * 1.3, 0.2, 0.5);                 // the rim's width, of a pixel: never finer than the screen
+	vec2 gr = vec2(f.x < rim ? hC - hL : (f.x > 1.0 - rim ? hR - hC : 0.0), f.y < rim ? hC - hU : (f.y > 1.0 - rim ? hD - hC : 0.0)) * (0.5 / rim);
+	gr = sign(gr) * max(abs(gr) - 0.02 / rim * 0.5, vec2(0.0));      // a face that is nearly even is even: no grain on a smooth panel
+	if (gr == vec2(0.0)) return dyn;
+	// the directions u and v run in the world
+	vec3 d1 = dFdx(pixelpos.xyz), d2 = dFdy(pixelpos.xyz);
+	float det = px.x * py.y - px.y * py.x;
+	if (abs(det) < 1e-12) return dyn;
+	vec3 T = (d1 * py.y - d2 * px.y) / det, B = (d2 * px.x - d1 * py.x) / det;      // world units a texture pixel, along u and v
+	T = T / max(dot(T, T), 1e-9); B = B / max(dot(B, B), 1e-9);                     // (a slope: height over length)
+	vec3 l = RF_ldir * inversesqrt(w);
+	// the block's face here: the flat face tilted down its slope (heights of 0 to 1 stand 2.2 units tall)
+	// (not made a unit's length in full: a rim would then be darker than its flat top whichever way it faced, and a
+	// floor lit along its length would lose a third of its light)
+	vec3 sl = (T * gr.x + B * gr.y) * 2.2;
+	float flat0 = clamp(dot(n, l), 0.0, 1.0) * 0.75 + 0.25;
+	float tilt = clamp((dot(n, l) - dot(sl, l)) * inversesqrt(1.0 + 0.3 * dot(sl, sl)), -0.2, 1.0) * 0.75 + 0.25;
+	return dyn * mix(1.0, clamp(tilt / flat0, 0.2, 2.4), clamp(amt * fade, 0.0, 2.0));
+}
+
 // @ENDWORLD@
 
 // THE FLASHLIGHT AND FLARES (tools/field/torch.glsl) and DARKNESS (tools/field/dark.glsl): build_field.py puts the two
@@ -918,6 +1324,7 @@ vec3 RF_Torch(vec3 n)
 				// stays the beam's own color there (light added past full would wash a pink beam's middle white)
 				float lit = cone * clear * RT_Fall(d2, reach) * RT_Face(n, -w / max(d, 0.001), 0.45) * s.r / 24.6;
 				lit *= RF_Shadow(n, RT_At(x));
+				RF_ldir -= (RT_At(x) - pixelpos.xyz) * (-inversesqrt(d2 + 1.0) * min(lit, 2.0));
 				sum += hue * (1.0 - exp(-1.25 * lit));
 			}
 		}
@@ -955,10 +1362,193 @@ vec3 RF_Torch(vec3 n)
 		float wav = 1.0 + 0.05 * sin(timer * 11.0 + ph) * sin(timer * 4.3 + ph * 1.7) + 0.03 * sin(timer * 27.0 + ph * 2.3);
 		// a flare lies on the floor: its light is taken from a hand's width above it, so the floor it lies on is no shadow
 		fall *= RF_Shadow(n, RT_At(x + 1) + vec3(0.0, 6.0, 0.0));
-		sum += RT_B(x + 4) / 255.0 * (fall * wav * RT_Face(n, w * inversesqrt(d2 + 1.0), 0.5) * q.g / 64.0);
+		float fl2 = fall * wav * RT_Face(n, w * inversesqrt(d2 + 1.0), 0.5) * q.g / 64.0;
+		RF_ldir += w * (inversesqrt(d2 + 1.0) * fl2);
+		sum += RT_B(x + 4) / 255.0 * fl2;
 	}
 	return sum;
 }
+
+// THE LIGHT IN THE AIR at a place (for the smoke): the beams' cones, the flares and the moving lights (a shot's
+// flash, a blast, a missile, lightning). No faces and no shadows: a cloud has neither.
+vec3 RT_Air(vec3 p)
+{
+	vec3 sum = vec3(0.0);
+	vec3 head = RT_B(0);
+	float ps = head.b > 0.0 ? head.b / 100.0 : 1.2;
+	for (int i = 0; i < 2; i++)
+	{
+		if (float(i) >= head.r) break;
+		int x = 8 + i * 16;
+		vec3 q = RT_B(x + 7);
+		float reach = q.b * 8.0;
+		vec3 s = RT_B(x + 8);
+		if (reach <= 0.0 || s.r <= 0.0) continue;
+		vec3 w = p - RT_At(x);
+		w.y *= ps;
+		float d2 = dot(w, w);
+		if (d2 >= reach * reach) continue;
+		float d = sqrt(d2);
+		vec3 ax = vec3(RT_N(x + 3), RT_N(x + 5), RT_N(x + 4)) / 8388607.5 - 1.0;
+		ax.y *= ps;
+		ax = normalize(ax);
+		float ang = degrees(acos(clamp(dot(w, ax) / max(d, 0.001), -1.0, 1.0)));
+		float inner = q.r * 0.25, outer = max(q.g * 0.25, inner + 0.5);
+		float cone = 1.0 - smoothstep(inner, outer + 2.0, ang);
+		if (cone <= 0.0) continue;
+		sum += RT_B(x + 6) / 255.0 * (cone * smoothstep(2.0, 30.0, d) * RT_Fall(d2, reach) * s.r / 24.6);
+	}
+	for (int i = 0; i < 8; i++)
+	{
+		if (float(i) >= head.g) break;
+		int x = 64 + i * 8;
+		vec3 q = RT_B(x);
+		float reach = q.r * 4.0;
+		if (reach <= 0.0 || q.g <= 0.0) continue;
+		vec3 w = RT_At(x + 1) - p;
+		float t2 = dot(w, w) / (reach * reach);
+		if (t2 >= 1.0) continue;
+		float k = 1.0 - t2;
+		sum += RT_B(x + 4) / 255.0 * (k * k * (0.35 + 0.65 / (1.0 + 8.0 * t2)) * q.g / 64.0);
+	}
+	for (int i = 0; i < 4; i++)
+	{
+		vec3 a = floor(texelFetch(hdrtex, RF_H(i, 252), 0).rgb * 255.0 + 0.5);
+		float r = a.b * 4.0;
+		if (r <= 0.0) continue;
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(i, 250), 0).rgb * 255.0 + 0.5);
+		vec3 by = floor(texelFetch(hdrtex, RF_H(i, 251), 0).rgb * 255.0 + 0.5);
+		vec3 d = vec3(bx.r * 256.0 + bx.g - 32768.0, a.r * 256.0 + a.g - 16384.0, by.r * 256.0 + by.g - 32768.0) - p;
+		float d2 = dot(d, d);
+		if (d2 >= r * r) continue;
+		float att = 1.0 - d2 / (r * r);
+		sum += texelFetch(hdrtex, RF_H(i, 253), 0).rgb * (att * att * 1.4);
+	}
+	return sum;
+}
+
+// LIGHT SHAFTS (zscript/rstl/air.zs ShaftsTick has the story). A window's sunbeam is a box: between the two planes the
+// sun's rays draw through its jambs, between the two they draw through its sill and its lintel, on the room's side of
+// the wall, and no farther in than where the lintel's ray meets the room's floor. RT_Slab keeps the part [u0, u1] of a
+// line that lies between two such planes; RT_Shaft is the length of the eye's line, between t0 and t1, that lies in
+// any of the four nearest sunlit windows' boxes (each by how much of the window the sun reaches). No samples: the
+// length is exact, so a beam has clean edges and no bands at any distance.
+void RT_Slab(float f0, float df, float lo, float hi, inout float u0, inout float u1)
+{
+	if (abs(df) < 0.00001) { if (f0 < lo || f0 > hi) u1 = u0 - 1.0; return; }
+	float a = (lo - f0) / df, b = (hi - f0) / df;
+	u0 = max(u0, min(a, b)); u1 = min(u1, max(a, b));
+}
+
+float RT_Shaft(vec3 ro, vec3 rd, float t0, float t1, vec3 S)
+{
+	float sum = 0.0;
+	vec3 nS = normalize(vec3(-S.z, 0.0, S.x));
+	for (int i = 0; i < 4; i++)
+	{
+		int x = 48 + i * 2;
+		vec3 r0 = floor(texelFetch(hdrtex, RF_H(x, 250), 0).rgb * 255.0 + 0.5);
+		if (r0.b <= 0.0) break;
+		vec3 r1 = floor(texelFetch(hdrtex, RF_H(x, 251), 0).rgb * 255.0 + 0.5);
+		vec3 r2 = floor(texelFetch(hdrtex, RF_H(x, 252), 0).rgb * 255.0 + 0.5);
+		vec3 r3 = floor(texelFetch(hdrtex, RF_H(x, 253), 0).rgb * 255.0 + 0.5);
+		vec3 h0 = floor(texelFetch(hdrtex, RF_H(x + 1, 250), 0).rgb * 255.0 + 0.5);
+		vec3 h1 = floor(texelFetch(hdrtex, RF_H(x + 1, 251), 0).rgb * 255.0 + 0.5);
+		vec3 h2 = floor(texelFetch(hdrtex, RF_H(x + 1, 252), 0).rgb * 255.0 + 0.5);
+		float bot = h0.r * 256.0 + h0.g - 16384.0, top = h1.r * 256.0 + h1.g - 16384.0, fz = h2.r * 256.0 + h2.g - 16384.0;
+		vec3 A = vec3(r0.r * 256.0 + r0.g - 32768.0, bot, r1.r * 256.0 + r1.g - 32768.0);
+		vec3 E = vec3(r2.r * 256.0 + r2.g - 32768.0, bot, r3.r * 256.0 + r3.g - 32768.0) - A;
+		float el = length(E);
+		if (el < 1.0 || top - bot < 1.0) continue;
+		E /= el;
+		float u0 = t0, u1 = t1;
+		float hi = el * dot(E, nS);
+		RT_Slab(dot(ro - A, nS), dot(rd, nS), min(0.0, hi), max(0.0, hi), u0, u1);
+		vec3 nT = normalize(cross(E, S));
+		hi = (top - bot) * nT.y;
+		RT_Slab(dot(ro - A, nT), dot(rd, nT), min(0.0, hi), max(0.0, hi), u0, u1);
+		vec3 nW = r1.b > 127.0 ? vec3(-E.z, 0.0, E.x) : vec3(E.z, 0.0, -E.x);      // into the room
+		float reach = (top - fz) * max(-(S.x * nW.x + S.z * nW.z), 0.0) / max(S.y, 0.1) + 8.0;
+		RT_Slab(dot(ro - A, nW), dot(rd, nW), 0.0, reach, u0, u1);
+		if (u1 > u0) sum += (u1 - u0) * (r0.b / 255.0);
+	}
+	return min(sum, t1 - t0);
+}
+
+// DUST IN THE SUNBEAMS (owner 2026-12-19 04:50: "Faint dust beams"). With no smoke at all, the air still shows a
+// sunbeam a little: the length of the eye's line to this pixel that lies in a window's beam (RT_Shaft, out to 1400
+// units) is fogged by the dust in it and lit by the sun. Smoke in the beam adds its own on top. RSTLHDR x17 blue: Dust
+// In Sunbeams' amount. One number is read where no sunlit window is near; that is all it costs there.
+void RF_Dust(inout Material m)
+{
+	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
+	if (amt <= 0.0 || texelFetch(hdrtex, RF_H(48, 250), 0).b <= 0.0) return;
+	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
+	if (sn.b <= 0.02 || texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 >= 170.0) return;
+	float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
+	vec3 S = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
+	vec3 ro = uCameraPos.xyz, rd = pixelpos.xyz - ro;
+	float len = length(rd);
+	if (len < 2.0) return;
+	float L = RT_Shaft(ro, rd / len, 0.0, min(len, 1400.0), S);
+	if (L <= 0.5) return;
+	float s = 1.0 - exp(-L * 0.0052 * amt);
+	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55);
+	m.Bright.rgb += texelFetch(hdrtex, RF_H(1, 0), 0).rgb * (2.5 * s);
+}
+
+// THE AIR REMEMBERS THE FIGHT (zscript/rstl/air.zs; owner 2026-12-19 01:17). Up to 6 clouds of smoke, each a ball.
+// This pixel is fogged by how much of the eye's line to it runs inside each ball (thick through the middle, thin at
+// the rim), and the fog takes the light where that line is deepest in the cloud: a beam shows in it, a flare makes it
+// glow, a shot lights it from inside. In a dark room unlit smoke is dark. In Wireframe World only lit smoke shows.
+void RF_Smoke(inout Material m)
+{
+	vec3 a0 = floor(texelFetch(hdrtex, RF_H(32, 252), 0).rgb * 255.0 + 0.5);
+	if (a0.b <= 0.0) return;
+	vec3 ro = uCameraPos.xyz, rd = pixelpos.xyz - ro;
+	float len = length(rd);
+	if (len < 2.0) return;
+	rd /= len;
+	float tot = 0.0;
+	vec3 lit = vec3(0.0), col = vec3(0.0);
+	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour)
+	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
+	bool sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
+	float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
+	vec3 sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
+	vec3 sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+	for (int i = 0; i < 6; i++)
+	{
+		vec3 a = i == 0 ? a0 : floor(texelFetch(hdrtex, RF_H(32 + i, 252), 0).rgb * 255.0 + 0.5);
+		if (a.b <= 0.0) break;
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(32 + i, 250), 0).rgb * 255.0 + 0.5);
+		vec3 by = floor(texelFetch(hdrtex, RF_H(32 + i, 251), 0).rgb * 255.0 + 0.5);
+		vec3 c = vec3(bx.r * 256.0 + bx.g - 32768.0, a.r * 256.0 + a.g - 16384.0, by.r * 256.0 + by.g - 32768.0);
+		float r = max(bx.b * 2.0, 8.0);
+		vec3 oc = c - ro;
+		float tm = dot(oc, rd);
+		float d2 = dot(oc, oc) - tm * tm;
+		if (d2 >= r * r) continue;
+		float h = sqrt(r * r - d2);
+		float t0 = max(tm - h, 0.0), t1 = min(tm + h, len);
+		if (t1 <= t0) continue;
+		float rim = 1.0 - d2 / (r * r);
+		float amt = (t1 - t0) / r * (0.3 + 0.7 * rim) * rim * (a.b / 255.0);
+		lit += RT_Air(ro + rd * clamp(tm, t0, t1)) * amt;
+		// LIGHT SHAFTS: the part of this line through the cloud that lies in a window's sunbeam
+		if (sunOn) lit += sunc * (RT_Shaft(ro, rd, t0, t1, sund) / max(t1 - t0, 0.01)) * amt;
+		col += texelFetch(hdrtex, RF_H(32 + i, 253), 0).rgb * amt;
+		tot += amt;
+	}
+	if (tot <= 0.001) return;
+	float f = 1.0 - exp(-tot * 1.3);
+	lit /= tot; col /= tot;
+	float black = texelFetch(hdrtex, RF_H(6, 0), 0).g;                 // Wireframe World: only lit smoke shows
+	float shown = f * mix(1.0, clamp(dot(lit, vec3(0.4)), 0.0, 1.0), black);
+	m.Base.rgb = mix(m.Base.rgb, col, shown);
+	m.Bright.rgb = m.Bright.rgb * (1.0 - 0.35 * f) + lit * (f * 0.9);
+}
+
 
 // DARKNESS IN THE FIELD (zscript/rstl/dark.zs has the whole story and says what each number of RSTLHDR row 255 holds).
 // The engine lights a pixel with   min(room light + glow band, 1)   and then adds the brightmap slot. What comes back
@@ -1127,7 +1717,8 @@ float RD_Corner(vec3 n) { return 0.0; }
 vec3 RF_Dark(vec3 n, vec3 lit)
 {
 	vec3 k0 = texelFetch(hdrtex, RF_H(0, 255), 0).rgb;      // darkness, its distance / 16, corners
-	if (k0.r + k0.g + k0.b <= 0.0) return vec3(0.0);        // nothing painted, or every slider at 0: today's look
+	float pw = RF_Out();                                    // the director: the power is out here
+	if (k0.r + k0.g + k0.b <= 0.0 && pw <= 0.0) return vec3(0.0);        // nothing painted, or every slider at 0: today's look
 	vec3 k1 = texelFetch(hdrtex, RF_H(1, 255), 0).rgb;      // how much of it things take
 	float dist = distance(pixelpos.xyz, uCameraPos.xyz);
 	float lv = RF_Lvl();
@@ -1136,10 +1727,11 @@ vec3 RF_Dark(vec3 n, vec3 lit)
 	float reach = floor(k0.g * 255.0 + 0.5) * 16.0;
 	if (reach > 0.0) keep *= 1.0 - smoothstep(reach * 0.3, reach, dist);
 	if (k0.b > 0.0) keep *= 1.0 - 0.75 * k0.b * RD_Corner(n);
+	keep *= 1.0 - 0.88 * pw;                                 // the room's own light goes with its lamps
 	float take = 1.0 - keep;
 	ivec3 oc = ivec3(floor(uObjectColor.rgb * 255.0 + 0.5));
 	bool thing = RD_PUSH < 1.0;
-	if (thing) take *= RD_Thing(oc, k1.r, dist, lv);
+	if (thing) take *= RD_Thing(oc, max(k1.r, 0.8 * pw), dist, lv);
 	// A ROOM UNDER THE OPEN SKY takes only a part of all this (Darkness Under The Sky): its light is the weather's.
 	// dark.zs marks such a room: its floor's and its walls' color is 255 255 254, and green's lowest bit is set in
 	// its sprite color (blue of this texel says the marks are there at all).
@@ -1153,7 +1745,7 @@ vec3 RF_Dark(vec3 n, vec3 lit)
 	vec3 rem = c0 * (take * RD_Rooms(n, lv, sky, back));
 	// The band's cut (RF_Band) left   (1 - cut) * e + cut * c0   of the engine's sum. The same with the room's light
 	// down by rem, less what is there now, is what to add. (No band, or no clamp at 1: just -rem.)
-	float cut = texelFetch(hdrtex, RF_H(3, 0), 0).r;
+	float cut = RF_Cut();
 	vec3 d = (1.0 - cut) * (min(c0 - rem + band, vec3(1.0)) - e) - cut * rem - back * take;
 	// never below black, whatever else took light from this pixel (the framebuffer keeps a negative color)
 	return max(d, -max(e + lit, vec3(0.0)));
@@ -1161,11 +1753,62 @@ vec3 RF_Dark(vec3 n, vec3 lit)
 
 
 // everything the field adds to one pixel
+// THE LIGHTS AS A DIRECTOR (zscript/rstl/director.zs). What is left of the lamps' light here: behind the dark's front
+// nothing, at the front a stutter (each stretch of the map on its own count); the emergency red; the surge.
+float RF_Out()
+{
+	if (RF_outOk) return RF_out;
+	RF_outOk = true; RF_out = 0.0;
+	float amt = texelFetch(hdrtex, RF_H(40, 252), 0).r;
+	if (amt <= 0.0) return 0.0;
+	vec3 bx = floor(texelFetch(hdrtex, RF_H(40, 250), 0).rgb * 255.0 + 0.5), by = floor(texelFetch(hdrtex, RF_H(40, 251), 0).rgb * 255.0 + 0.5);
+	float d = distance(pixelpos.xz, vec2(bx.r * 256.0 + bx.g - 32768.0, by.r * 256.0 + by.g - 32768.0));
+	float front = bx.b * 16.0;
+	float gone = 1.0 - smoothstep(front - 96.0, front, d);
+	// at the front the lamps stutter before they die: each stretch of the map on its own count
+	float cell = fract(sin(dot(floor(pixelpos.xz / 128.0), vec2(127.1, 311.7))) * 43758.5453);
+	float stutter = step(0.45, fract(timer * (6.0 + 8.0 * cell) + cell * 5.0));
+	float edge = (1.0 - smoothstep(front, front + 260.0, d)) * (1.0 - gone);
+	RF_out = amt * max(gone, edge * stutter * 0.9);
+	return RF_out;
+}
+
+// how much of the walls' color bands is cut: the slider's amount, and most of the rest where the power is out (a
+// room's glow is light too; the wrapper's RF_Band and RF_Dark's sum must use the same number)
+float RF_Cut()
+{
+	float c = texelFetch(hdrtex, RF_H(3, 0), 0).r;
+	return c + (1.0 - c) * 0.85 * RF_Out();
+}
+
+vec3 RF_Power(vec3 l)
+{
+	vec3 st = texelFetch(hdrtex, RF_H(40, 252), 0).rgb;
+	if (st.r + st.g + st.b <= 0.0) return l;
+	l *= 1.0 - RF_Out();
+	if (st.g > 0.0) l = mix(l, vec3(1.0, 0.13, 0.08) * (dot(l, vec3(0.4, 0.4, 0.2)) * (0.8 + 0.4 * sin(timer * 5.0))), st.g);
+	return l * (1.0 + st.b * 1.5);
+}
+
+// OUR OWN LIGHT ON THIS PIXEL, worked out once: the moving lights, the rings, the flashlight and the flares; and, on a
+// wall, a floor or a ceiling, the PIXEL RELIEF those lights show.
+void RF_Dyn(vec3 n)
+{
+	RF_dyn = RF_Moving(n) * 1.8 + RF_Torch(n);
+#ifdef RF_WORLD
+#if RF_LIQ == 0
+	RF_dyn = RF_Relief(n, RF_dyn);      // (not on a liquid: RF_LIQ is 0 on walls, floors and ceilings)
+#endif
+#endif
+	RF_dyn += RF_Rings();
+	RF_dynOk = true;
+}
+
 vec3 RF_All(vec3 n, bool onFloor)
 {
 	vec3 sw = texelFetch(hdrtex, RF_H(3, 0), 0).rgb;
-	if (!RF_dynOk) RF_dyn = RF_Moving(n) * 1.8 + RF_Rings() + RF_Torch(n);
-	return RF_Room(n, sw.b) + RF_Field(n, onFloor) + RF_Sky(n, onFloor) + RF_dyn;
+	if (!RF_dynOk) RF_Dyn(n);
+	return RF_Power(RF_Room(n, sw.b) + (RF_fldOk ? RF_fld : RF_Field(n, onFloor))) + RF_Sky(n, onFloor) + RF_dyn;
 }
 
 void NE_Setup(inout Material material)
@@ -1199,10 +1842,17 @@ void SetupMaterial(inout Material material)
 	{
 		vec3 rfn = normalize(vWorldNormal.xyz);
 		if (dot(rfn, uCameraPos.xyz - pixelpos.xyz) < 0.0) rfn = -rfn;      // the side we are looking at
+#if RF_LIQ == 0
+		material.Base.rgb = RF_Marks(material.Base.rgb);      // RSQ Ballistics' bullet marks
+#endif
+		material.Bright.rgb = RF_Power(material.Bright.rgb);      // the director: lamps' lit pixels and the neon go with the power
 		vec3 rfs = texelFetch(hdrtex, RF_H(3, 0), 0).rgb;      // this machine's switches
 		vec3 rfh = RF_Halo(vTexCoord.st, rfs.g * 2.0);
-		material.Base.rgb += rfh * 0.4;
-		vec3 rft = rfh + RF_Band(rfs.r) + RF_All(rfn, rfn.y > 0.7) + RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0);
+		material.Base.rgb += rfh * (0.4 * (1.0 - RF_Out()));
+		float rfo = RF_Out();      // the director: how far the power is out here
+		rfh *= 1.0 - rfo;
+		vec3 rft = rfh + RF_Band(RF_Cut()) + RF_All(rfn, rfn.y > 0.7) + RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0) * (1.0 - 0.85 * rfo);
+		rft += RF_Wet(material, rfn);      // rain on the open ground
 		material.Bright.rgb += rft + RF_Dark(rfn, rft);
 		material.Base.rgb *= 1.0 + RF_pool * 0.3;      // a pool's own face swims with its light
 		vec3 rfc;
@@ -1216,5 +1866,11 @@ void SetupMaterial(inout Material material)
 		rfv = abs(rfn.y) < 0.7 ? RF_Ledge(rfn, rfu, texelFetch(hdrtex, RF_H(4, 0), 0).b) : 0.0;      // neon on ledges
 		rfv = RF_Neon(rfv, rfu);
 		if (rfv > 0.0) NE_Emit(material, rfu, rfv);
+		rfv = abs(rfn.y) >= 0.7 ? RF_FlatEdge(rfn, rfu, texelFetch(hdrtex, RF_H(8, 0), 0).b) : 0.0;      // neon where a floor or a ceiling ends
+		rfv = RF_Neon(rfv, rfu);
+		if (rfv > 0.0) NE_Emit(material, rfu, rfv);
+		RF_Dust(material);      // dust in the sunbeams
+		RF_Smoke(material);     // the smoke a fight left in the air
+		RF_Haze(material);      // the weather's haze, last
 	}
 }

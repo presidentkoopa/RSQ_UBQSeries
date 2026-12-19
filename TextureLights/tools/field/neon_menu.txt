@@ -2,7 +2,7 @@
 	StaticText "Neon Lines And Wireframe World (RSQ Texture Lights)", "Gold"
 	// tip: Walls, floors and ceilings go black: a room is its neon lines, its grid, its lamps and what stands in it. Your flashlight, flares, shots and explosions show the real walls where their light lands. 0: off.
 	Slider "Wireframe World", "rstl_blackout", 0, 1, 0.1, 1
-	// tip: What stays visible in Wireframe World. Lamps And Light: glowing textures, lit glass, and whatever your lights land on. Pure Black: only lines, grid and liquids. Glowing Only: lamps and liquids, and light shows nothing.
+	// tip: What stays visible in Wireframe World. Lamps And Light: lit pixels, lit glass, doors and whatever your light or gunfire lands on. Lines Only: nothing but the neon lines. Lamps Only: the lamp textures whole, doors, and whatever your own light lands on.
 	Option "Wireframe Shows", "rstl_wfmode", "RSTL_WfShows"
 	// tip: In Wireframe World: a faint neon grid on the black floors, walls and ceilings, in the room's color. 0: off.
 	Slider "Wireframe Grid", "rstl_grid", 0, 1, 0.1, 1
@@ -18,6 +18,8 @@
 	Slider "Neon Corners", "rstl_gdcorner", 0, 1, 0.1, 1
 	// tip: A neon line along window sills, the tops of steps and the bottom edges of boxes that hang from the ceiling. 0: off.
 	Slider "Neon Ledges", "rstl_gdledge", 0, 1, 0.1, 1
+	// tip: The same lines on the floors and ceilings themselves: along every wall they meet and every edge they end at, so a step seen from above or the underside of a lowered ceiling has its outline. 0: off.
+	Slider "Neon Floor Edges", "rstl_gdflat", 0, 1, 0.1, 1
 	// tip: Locked doors get a neon frame in their key's color and switches a pale cyan one, so you can find them in the black.
 	Option "Neon Frames", "rstl_frames", "OnOff"
 	// tip: Over each door, in red digits: how many monsters wait close behind it.

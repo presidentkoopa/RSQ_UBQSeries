@@ -211,7 +211,16 @@ extend class RSTL_Handler
 	// ---- shooting a lamp out ----
 	override void WorldHitscanFired(WorldEvent e)
 	{
-		if (!rstl_on || !rstl_shoot || !built || !e.Thing || !e.Thing.player) return;
+		if (!rstl_on || !rstl_shoot || !built || !e.Thing) return;
+		// A player's shot. With BD22 VR Reloaded's True Bullets (its default) the hitscan is the flying round's, not the
+		// player's: the thing is an RSQ_PlayerRound whose target is the player (the ballistics lane's note of
+		// 2026-12-19, ask 3: so no lamp could be shot out with True Bullets on).
+		bool mine = e.Thing.player != null;
+		if (!mine && e.Thing.target && e.Thing.target.player)
+		{
+			for (class<Object> c = e.Thing.GetClass(); c && !mine; c = c.GetParentClass()) mine = c.GetClassName() == 'RSQ_PlayerRound';
+		}
+		if (!mine) return;
 		ShotAt(e.DamagePosition);
 	}
 

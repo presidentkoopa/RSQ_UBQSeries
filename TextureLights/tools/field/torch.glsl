@@ -79,6 +79,7 @@ vec3 RF_Torch(vec3 n)
 				// stays the beam's own color there (light added past full would wash a pink beam's middle white)
 				float lit = cone * clear * RT_Fall(d2, reach) * RT_Face(n, -w / max(d, 0.001), 0.45) * s.r / 24.6;
 				lit *= RF_Shadow(n, RT_At(x));
+				RF_ldir -= (RT_At(x) - pixelpos.xyz) * (-inversesqrt(d2 + 1.0) * min(lit, 2.0));
 				sum += hue * (1.0 - exp(-1.25 * lit));
 			}
 		}
@@ -116,7 +117,190 @@ vec3 RF_Torch(vec3 n)
 		float wav = 1.0 + 0.05 * sin(timer * 11.0 + ph) * sin(timer * 4.3 + ph * 1.7) + 0.03 * sin(timer * 27.0 + ph * 2.3);
 		// a flare lies on the floor: its light is taken from a hand's width above it, so the floor it lies on is no shadow
 		fall *= RF_Shadow(n, RT_At(x + 1) + vec3(0.0, 6.0, 0.0));
-		sum += RT_B(x + 4) / 255.0 * (fall * wav * RT_Face(n, w * inversesqrt(d2 + 1.0), 0.5) * q.g / 64.0);
+		float fl2 = fall * wav * RT_Face(n, w * inversesqrt(d2 + 1.0), 0.5) * q.g / 64.0;
+		RF_ldir += w * (inversesqrt(d2 + 1.0) * fl2);
+		sum += RT_B(x + 4) / 255.0 * fl2;
 	}
 	return sum;
 }
+
+// THE LIGHT IN THE AIR at a place (for the smoke): the beams' cones, the flares and the moving lights (a shot's
+// flash, a blast, a missile, lightning). No faces and no shadows: a cloud has neither.
+vec3 RT_Air(vec3 p)
+{
+	vec3 sum = vec3(0.0);
+	vec3 head = RT_B(0);
+	float ps = head.b > 0.0 ? head.b / 100.0 : 1.2;
+	for (int i = 0; i < 2; i++)
+	{
+		if (float(i) >= head.r) break;
+		int x = 8 + i * 16;
+		vec3 q = RT_B(x + 7);
+		float reach = q.b * 8.0;
+		vec3 s = RT_B(x + 8);
+		if (reach <= 0.0 || s.r <= 0.0) continue;
+		vec3 w = p - RT_At(x);
+		w.y *= ps;
+		float d2 = dot(w, w);
+		if (d2 >= reach * reach) continue;
+		float d = sqrt(d2);
+		vec3 ax = vec3(RT_N(x + 3), RT_N(x + 5), RT_N(x + 4)) / 8388607.5 - 1.0;
+		ax.y *= ps;
+		ax = normalize(ax);
+		float ang = degrees(acos(clamp(dot(w, ax) / max(d, 0.001), -1.0, 1.0)));
+		float inner = q.r * 0.25, outer = max(q.g * 0.25, inner + 0.5);
+		float cone = 1.0 - smoothstep(inner, outer + 2.0, ang);
+		if (cone <= 0.0) continue;
+		sum += RT_B(x + 6) / 255.0 * (cone * smoothstep(2.0, 30.0, d) * RT_Fall(d2, reach) * s.r / 24.6);
+	}
+	for (int i = 0; i < 8; i++)
+	{
+		if (float(i) >= head.g) break;
+		int x = 64 + i * 8;
+		vec3 q = RT_B(x);
+		float reach = q.r * 4.0;
+		if (reach <= 0.0 || q.g <= 0.0) continue;
+		vec3 w = RT_At(x + 1) - p;
+		float t2 = dot(w, w) / (reach * reach);
+		if (t2 >= 1.0) continue;
+		float k = 1.0 - t2;
+		sum += RT_B(x + 4) / 255.0 * (k * k * (0.35 + 0.65 / (1.0 + 8.0 * t2)) * q.g / 64.0);
+	}
+	for (int i = 0; i < 4; i++)
+	{
+		vec3 a = floor(texelFetch(hdrtex, RF_H(i, 252), 0).rgb * 255.0 + 0.5);
+		float r = a.b * 4.0;
+		if (r <= 0.0) continue;
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(i, 250), 0).rgb * 255.0 + 0.5);
+		vec3 by = floor(texelFetch(hdrtex, RF_H(i, 251), 0).rgb * 255.0 + 0.5);
+		vec3 d = vec3(bx.r * 256.0 + bx.g - 32768.0, a.r * 256.0 + a.g - 16384.0, by.r * 256.0 + by.g - 32768.0) - p;
+		float d2 = dot(d, d);
+		if (d2 >= r * r) continue;
+		float att = 1.0 - d2 / (r * r);
+		sum += texelFetch(hdrtex, RF_H(i, 253), 0).rgb * (att * att * 1.4);
+	}
+	return sum;
+}
+
+// LIGHT SHAFTS (zscript/rstl/air.zs ShaftsTick has the story). A window's sunbeam is a box: between the two planes the
+// sun's rays draw through its jambs, between the two they draw through its sill and its lintel, on the room's side of
+// the wall, and no farther in than where the lintel's ray meets the room's floor. RT_Slab keeps the part [u0, u1] of a
+// line that lies between two such planes; RT_Shaft is the length of the eye's line, between t0 and t1, that lies in
+// any of the four nearest sunlit windows' boxes (each by how much of the window the sun reaches). No samples: the
+// length is exact, so a beam has clean edges and no bands at any distance.
+void RT_Slab(float f0, float df, float lo, float hi, inout float u0, inout float u1)
+{
+	if (abs(df) < 0.00001) { if (f0 < lo || f0 > hi) u1 = u0 - 1.0; return; }
+	float a = (lo - f0) / df, b = (hi - f0) / df;
+	u0 = max(u0, min(a, b)); u1 = min(u1, max(a, b));
+}
+
+float RT_Shaft(vec3 ro, vec3 rd, float t0, float t1, vec3 S)
+{
+	float sum = 0.0;
+	vec3 nS = normalize(vec3(-S.z, 0.0, S.x));
+	for (int i = 0; i < 4; i++)
+	{
+		int x = 48 + i * 2;
+		vec3 r0 = floor(texelFetch(hdrtex, RF_H(x, 250), 0).rgb * 255.0 + 0.5);
+		if (r0.b <= 0.0) break;
+		vec3 r1 = floor(texelFetch(hdrtex, RF_H(x, 251), 0).rgb * 255.0 + 0.5);
+		vec3 r2 = floor(texelFetch(hdrtex, RF_H(x, 252), 0).rgb * 255.0 + 0.5);
+		vec3 r3 = floor(texelFetch(hdrtex, RF_H(x, 253), 0).rgb * 255.0 + 0.5);
+		vec3 h0 = floor(texelFetch(hdrtex, RF_H(x + 1, 250), 0).rgb * 255.0 + 0.5);
+		vec3 h1 = floor(texelFetch(hdrtex, RF_H(x + 1, 251), 0).rgb * 255.0 + 0.5);
+		vec3 h2 = floor(texelFetch(hdrtex, RF_H(x + 1, 252), 0).rgb * 255.0 + 0.5);
+		float bot = h0.r * 256.0 + h0.g - 16384.0, top = h1.r * 256.0 + h1.g - 16384.0, fz = h2.r * 256.0 + h2.g - 16384.0;
+		vec3 A = vec3(r0.r * 256.0 + r0.g - 32768.0, bot, r1.r * 256.0 + r1.g - 32768.0);
+		vec3 E = vec3(r2.r * 256.0 + r2.g - 32768.0, bot, r3.r * 256.0 + r3.g - 32768.0) - A;
+		float el = length(E);
+		if (el < 1.0 || top - bot < 1.0) continue;
+		E /= el;
+		float u0 = t0, u1 = t1;
+		float hi = el * dot(E, nS);
+		RT_Slab(dot(ro - A, nS), dot(rd, nS), min(0.0, hi), max(0.0, hi), u0, u1);
+		vec3 nT = normalize(cross(E, S));
+		hi = (top - bot) * nT.y;
+		RT_Slab(dot(ro - A, nT), dot(rd, nT), min(0.0, hi), max(0.0, hi), u0, u1);
+		vec3 nW = r1.b > 127.0 ? vec3(-E.z, 0.0, E.x) : vec3(E.z, 0.0, -E.x);      // into the room
+		float reach = (top - fz) * max(-(S.x * nW.x + S.z * nW.z), 0.0) / max(S.y, 0.1) + 8.0;
+		RT_Slab(dot(ro - A, nW), dot(rd, nW), 0.0, reach, u0, u1);
+		if (u1 > u0) sum += (u1 - u0) * (r0.b / 255.0);
+	}
+	return min(sum, t1 - t0);
+}
+
+// DUST IN THE SUNBEAMS (owner 2026-12-19 04:50: "Faint dust beams"). With no smoke at all, the air still shows a
+// sunbeam a little: the length of the eye's line to this pixel that lies in a window's beam (RT_Shaft, out to 1400
+// units) is fogged by the dust in it and lit by the sun. Smoke in the beam adds its own on top. RSTLHDR x17 blue: Dust
+// In Sunbeams' amount. One number is read where no sunlit window is near; that is all it costs there.
+void RF_Dust(inout Material m)
+{
+	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
+	if (amt <= 0.0 || texelFetch(hdrtex, RF_H(48, 250), 0).b <= 0.0) return;
+	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
+	if (sn.b <= 0.02 || texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 >= 170.0) return;
+	float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
+	vec3 S = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
+	vec3 ro = uCameraPos.xyz, rd = pixelpos.xyz - ro;
+	float len = length(rd);
+	if (len < 2.0) return;
+	float L = RT_Shaft(ro, rd / len, 0.0, min(len, 1400.0), S);
+	if (L <= 0.5) return;
+	float s = 1.0 - exp(-L * 0.0052 * amt);
+	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55);
+	m.Bright.rgb += texelFetch(hdrtex, RF_H(1, 0), 0).rgb * (2.5 * s);
+}
+
+// THE AIR REMEMBERS THE FIGHT (zscript/rstl/air.zs; owner 2026-12-19 01:17). Up to 6 clouds of smoke, each a ball.
+// This pixel is fogged by how much of the eye's line to it runs inside each ball (thick through the middle, thin at
+// the rim), and the fog takes the light where that line is deepest in the cloud: a beam shows in it, a flare makes it
+// glow, a shot lights it from inside. In a dark room unlit smoke is dark. In Wireframe World only lit smoke shows.
+void RF_Smoke(inout Material m)
+{
+	vec3 a0 = floor(texelFetch(hdrtex, RF_H(32, 252), 0).rgb * 255.0 + 0.5);
+	if (a0.b <= 0.0) return;
+	vec3 ro = uCameraPos.xyz, rd = pixelpos.xyz - ro;
+	float len = length(rd);
+	if (len < 2.0) return;
+	rd /= len;
+	float tot = 0.0;
+	vec3 lit = vec3(0.0), col = vec3(0.0);
+	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour)
+	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
+	bool sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
+	float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
+	vec3 sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
+	vec3 sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+	for (int i = 0; i < 6; i++)
+	{
+		vec3 a = i == 0 ? a0 : floor(texelFetch(hdrtex, RF_H(32 + i, 252), 0).rgb * 255.0 + 0.5);
+		if (a.b <= 0.0) break;
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(32 + i, 250), 0).rgb * 255.0 + 0.5);
+		vec3 by = floor(texelFetch(hdrtex, RF_H(32 + i, 251), 0).rgb * 255.0 + 0.5);
+		vec3 c = vec3(bx.r * 256.0 + bx.g - 32768.0, a.r * 256.0 + a.g - 16384.0, by.r * 256.0 + by.g - 32768.0);
+		float r = max(bx.b * 2.0, 8.0);
+		vec3 oc = c - ro;
+		float tm = dot(oc, rd);
+		float d2 = dot(oc, oc) - tm * tm;
+		if (d2 >= r * r) continue;
+		float h = sqrt(r * r - d2);
+		float t0 = max(tm - h, 0.0), t1 = min(tm + h, len);
+		if (t1 <= t0) continue;
+		float rim = 1.0 - d2 / (r * r);
+		float amt = (t1 - t0) / r * (0.3 + 0.7 * rim) * rim * (a.b / 255.0);
+		lit += RT_Air(ro + rd * clamp(tm, t0, t1)) * amt;
+		// LIGHT SHAFTS: the part of this line through the cloud that lies in a window's sunbeam
+		if (sunOn) lit += sunc * (RT_Shaft(ro, rd, t0, t1, sund) / max(t1 - t0, 0.01)) * amt;
+		col += texelFetch(hdrtex, RF_H(32 + i, 253), 0).rgb * amt;
+		tot += amt;
+	}
+	if (tot <= 0.001) return;
+	float f = 1.0 - exp(-tot * 1.3);
+	lit /= tot; col /= tot;
+	float black = texelFetch(hdrtex, RF_H(6, 0), 0).g;                 // Wireframe World: only lit smoke shows
+	float shown = f * mix(1.0, clamp(dot(lit, vec3(0.4)), 0.0, 1.0), black);
+	m.Base.rgb = mix(m.Base.rgb, col, shown);
+	m.Bright.rgb = m.Bright.rgb * (1.0 - 0.35 * f) + lit * (f * 0.9);
+}
+

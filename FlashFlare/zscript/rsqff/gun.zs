@@ -118,7 +118,7 @@ extend class RSQFF_Handler
 		if (!(pmo.player.OffhandWeapon is "RSQFF_Gun") || pmo.health <= 0 || !On()) GunBack(pmo, n, false);
 	}
 
-	private void GunFire(PlayerPawn pmo, int n)
+	private void GunFire(PlayerPawn pmo, int n, bool far = false)
 	{
 		if (phase[n] != PH_GUN || pmo.health <= 0 || level.maptime < gunNext[n]) return;
 		let p = pmo.player;
@@ -172,7 +172,9 @@ extend class RSQFF_Handler
 		{
 			f.target = pmo;
 			f.ownerNum = n;
-			f.vel = dir * GUN_SPEED + (pmo.vel.x, pmo.vel.y, 0) * 0.5;
+			// the long shot: twice the range is the square root of two times the speed (a thrown thing's reach goes by
+			// its speed squared)
+			f.vel = dir * (GUN_SPEED * (far ? 1.4142 : 1.0)) + (pmo.vel.x, pmo.vel.y, 0) * 0.5;
 			f.Gravity = GUN_GRAVITY;
 			f.angle = atan2(dir.y, dir.x);
 			f.pitch = -asin(clamp(dir.z, -1, 1));

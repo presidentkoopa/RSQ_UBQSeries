@@ -77,7 +77,7 @@ class RSQFF_Meter : EventHandler
 		if (screenblocks > 11 || automapactive || menuactive != Menu.Off) return;
 		int mode = int(UF("rsqff_fl_meter", 2));
 		if (mode <= 0 || UF("rsqff_fl_on", 1) == 0 || UF("rsqff_fl_batt", 3) <= 0 || UF("rsqff_fl_batt_inf", 0) != 0) return;
-		bool helm = int(UF("rsqff_fl_mount", 0)) == 1;
+		bool helm = int(UF("rsqff_fl_mount", 0)) >= 1;
 		if (mode == 1 && !helm) return;
 		let th = RSQFF_Torches(EventHandler.Find("RSQFF_Torches"));
 		if (!th) return;

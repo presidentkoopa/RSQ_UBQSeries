@@ -4,7 +4,7 @@
 
 RSTIP_RSENV_Options__ACCENT = "5AB4E6";
 RSTIP_RSENV_Options__ICON = "graphics/rstip/RSENV_Options.png";
-RSTIP_RSENV_Options_GlobalStyle = "Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom.";
+RSTIP_RSENV_Options_GlobalStyle = "One choice sets the whole look at once: color, darkness, neon, Wireframe World, shadows, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.";
 RSTIP_RSENV_Options_SaveMyStyle = "Saves your current settings as My Style. Pick My Style in Global Style to get them back.";
 RSTIP_RSENV_Options_World = "Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material.";
 RSTIP_RSENV_Options_World_D = "On";
@@ -54,6 +54,9 @@ RSTIP_RSENV_Test_AmbientVoices_V = "6";
 RSTIP_RSENV_Test_Amount = "How much falls, blows and rises; 1 is the designed amount.";
 RSTIP_RSENV_Test_Amount_D = "1.0";
 RSTIP_RSENV_Test_Amount_V = "1";
+RSTIP_RSENV_Test_WeatherColor = "Recolors what falls: rain, snow, ash and dust take this color and keep their own light and dark. -1: as it falls. 0 red, 60 yellow, 120 green, 180 cyan, 240 blue, 300 magenta, 360 white. Each Global Style picks its own.";
+RSTIP_RSENV_Test_WeatherColor_D = "-1";
+RSTIP_RSENV_Test_WeatherColor_V = "-1";
 RSTIP_RSENV_Test_WeatherSize = "Every drop, flake, wisp and ember drawn bigger or smaller; 1 is the designed size.";
 RSTIP_RSENV_Test_WeatherSize_D = "1.00";
 RSTIP_RSENV_Test_WeatherSize_V = "1";

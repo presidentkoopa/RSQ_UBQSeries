@@ -165,7 +165,8 @@ float RD_Corner(vec3 n) { return 0.0; }
 vec3 RF_Dark(vec3 n, vec3 lit)
 {
 	vec3 k0 = texelFetch(hdrtex, RF_H(0, 255), 0).rgb;      // darkness, its distance / 16, corners
-	if (k0.r + k0.g + k0.b <= 0.0) return vec3(0.0);        // nothing painted, or every slider at 0: today's look
+	float pw = RF_Out();                                    // the director: the power is out here
+	if (k0.r + k0.g + k0.b <= 0.0 && pw <= 0.0) return vec3(0.0);        // nothing painted, or every slider at 0: today's look
 	vec3 k1 = texelFetch(hdrtex, RF_H(1, 255), 0).rgb;      // how much of it things take
 	float dist = distance(pixelpos.xyz, uCameraPos.xyz);
 	float lv = RF_Lvl();
@@ -174,10 +175,11 @@ vec3 RF_Dark(vec3 n, vec3 lit)
 	float reach = floor(k0.g * 255.0 + 0.5) * 16.0;
 	if (reach > 0.0) keep *= 1.0 - smoothstep(reach * 0.3, reach, dist);
 	if (k0.b > 0.0) keep *= 1.0 - 0.75 * k0.b * RD_Corner(n);
+	keep *= 1.0 - 0.88 * pw;                                 // the room's own light goes with its lamps
 	float take = 1.0 - keep;
 	ivec3 oc = ivec3(floor(uObjectColor.rgb * 255.0 + 0.5));
 	bool thing = RD_PUSH < 1.0;
-	if (thing) take *= RD_Thing(oc, k1.r, dist, lv);
+	if (thing) take *= RD_Thing(oc, max(k1.r, 0.8 * pw), dist, lv);
 	// A ROOM UNDER THE OPEN SKY takes only a part of all this (Darkness Under The Sky): its light is the weather's.
 	// dark.zs marks such a room: its floor's and its walls' color is 255 255 254, and green's lowest bit is set in
 	// its sprite color (blue of this texel says the marks are there at all).
@@ -191,7 +193,7 @@ vec3 RF_Dark(vec3 n, vec3 lit)
 	vec3 rem = c0 * (take * RD_Rooms(n, lv, sky, back));
 	// The band's cut (RF_Band) left   (1 - cut) * e + cut * c0   of the engine's sum. The same with the room's light
 	// down by rem, less what is there now, is what to add. (No band, or no clamp at 1: just -rem.)
-	float cut = texelFetch(hdrtex, RF_H(3, 0), 0).r;
+	float cut = RF_Cut();
 	vec3 d = (1.0 - cut) * (min(c0 - rem + band, vec3(1.0)) - e) - cut * rem - back * take;
 	// never below black, whatever else took light from this pixel (the framebuffer keeps a negative color)
 	return max(d, -max(e + lit, vec3(0.0)));
