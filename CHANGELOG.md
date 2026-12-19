@@ -59,6 +59,8 @@ Score lives. Score now counts again one second in. MAP08 at the first color: 144
 
 ## 2026-12-19: RSQ Ballistics, the room answers the fight (owner 04:11: "i authorize all seven of these")
 
+- **Gun Smoke is removed** (owner 05:56: "without volumetrics it isn't worth it"): no haze of our own, and nothing is
+  asked of the lighting's smoke any more. Hanging Dust (the puff at a hit) stays.
 - **Seven new rows on RSQ Ballistics' page, all on by default.** Sparks and Flashes, Stray Shots Break Lamps, Gun Smoke,
   Rubble, Monsters Flinch, Incoming Fire, Slow Motion Beat. What each does: [Ballistics/README.md](Ballistics/README.md).
 - **The light and the smoke are the lighting pack's** when it is loaded (`RSTL_Service` "light", "smoke", "lamp.shot",

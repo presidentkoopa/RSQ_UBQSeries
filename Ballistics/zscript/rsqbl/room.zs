@@ -3,15 +3,14 @@
 //   FLASHES      a ricochet, a hit on metal or a machine, a lamp going out: sparks, and a flash of light on what is near.
 //   LAMPS        a ricochet, a shot through cover or a monster's stray shot that lands on a lamp puts it out (a player's
 //                own direct shot already does: that is the lighting's). Sparks rain from it.
-//   GUN SMOKE    a few seconds of heavy fire leave smoke in the air where the guns are and where the rounds land.
 //   RUBBLE       a hit knocks a chunk off the surface: it bounces, lies on the floor for a while and goes.
 //   INCOMING     a monster's shot that lands near your head throws dust and grit at you, and your hands tick.
 //
 // THE LIGHT AND THE SMOKE ARE THE LIGHTING'S (RSQ Texture Lights FIELD, RSTL_Service, asked by name; its reply of
-// 2026-12-19): "light" a light at a place for a few tics with the map's shadows, "lamp.shot", "smoke" into its own
-// clouds. One ask a burst, never one a pellet (its rule): FLASH_TIC a tic, one smoke ask a player every SMOKE_EVERY.
+// 2026-12-19): "light" a light at a place for a few tics with the map's shadows, "lamp.shot".
+// Never one ask a pellet (its rule): FLASH_TIC a tic.
 // WITHOUT THE LIGHTING: the flash is a small dynamic light for three tics (owner 2026-12-19: "embrace dynamic lights,
-// don't kill us with it": no more than FLASH_TIC a tic), the smoke one big thin puff of our own, no lamps.
+// don't kill us with it": no more than FLASH_TIC a tic), no lamps.
 //
 // Everything is worked out from the shot and the map: the same on every machine in a net game.
 
@@ -123,8 +122,6 @@ extend class RSQBL_Handler
 	const CHIP_LIVE = 90;           // at Effects Amount 1 (resting chunks are solid draws and are not simulated)
 	const WEAR_HITS = 6;            // hits on one 32-unit spot before it crumbles
 	const CHIP_LIFE = 420;          // twelve seconds on the floor
-	const SMOKE_EVERY = 12;
-	const HAZE_LIVE = 10;
 	const INC_NEAR = 120.0;         // a monster's shot this close to your head is "at you"
 	const INC_REST = 4;
 
@@ -136,10 +133,6 @@ extend class RSQBL_Handler
 	transient Map<int, int> wearAt;           // a 32-unit spot -> hits taken (not saved: a load only forgets the wear)
 	transient TextureID sprayTex[7], gritTex;
 	Array<Actor> chipActs;
-	double gunHeat[MAXPLAYERS], hitHeat[MAXPLAYERS];
-	Vector3 hitAt[MAXPLAYERS];
-	int hitCol[MAXPLAYERS];
-	Array<int> hazeBorn;
 	int incAt[MAXPLAYERS];
 
 	// the lighting pack's service, looked for once a second until it is found (it may load after us)
@@ -164,12 +157,6 @@ extend class RSQBL_Handler
 	{
 		let c = CVar.FindCVar(n);
 		return c && c.GetFloat() > 0;
-	}
-
-	// the lighting's own smoke clouds are there to feed
-	bool LightingSmokes()
-	{
-		return Lighting() && CvarOn('rstl_smoke') && CvarOn('rstl_field') && CvarOn('rstl_on');
 	}
 
 	static int Cell64(Vector3 at)
@@ -296,58 +283,8 @@ extend class RSQBL_Handler
 		if (dead) Say(String.Format("lamp: the lamp at %.0f %.0f %.0f was put out by a %s", hp.x, hp.y, hp.z, direct ? "shot" : "stray shot"));
 	}
 
-	// ---- GUN SMOKE ----
-	void SmokeTick()
-	{
-		if (!rsqbl_smoke) return;
-		for (int i = 0; i < MAXPLAYERS; i++)
-		{
-			if (!playeringame[i] || !players[i].mo) continue;
-			if ((level.maptime + i * 3) % SMOKE_EVERY) continue;
-			let mo = players[i].mo;
-			// where the rounds land takes the more smoke; the gun's own hangs in front of the shooter
-			bool hit = hitHeat[i] >= 90;         // two shotgun blasts, or a second of rifle fire: never one pistol round
-			bool gun = !hit && gunHeat[i] >= 150;
-			if (hit) Smoke(hitAt[i], clamp(hitHeat[i] / 400.0, 0.08, 0.5), hitCol[i]);
-			else if (gun) Smoke(mo.pos + (cos(mo.angle) * 44, sin(mo.angle) * 44, mo.player.viewheight - 6), clamp(gunHeat[i] / 900.0, 0.06, 0.3), 0);
-			if (hit) hitHeat[i] = 0; else hitHeat[i] *= 0.8;
-			if (gun || hit) gunHeat[i] *= hit ? 0.5 : 0; else gunHeat[i] *= 0.8;
-		}
-	}
-
-	void Smoke(Vector3 at, double amt, int col)
-	{
-		Service s = Lighting();
-		if (LightingSmokes())
-		{
-			s.GetInt("smoke", String.Format("%.1f %.1f %.1f", at.x, at.y, at.z), col, amt);
-			Say(String.Format("smoke: %.2f asked of the lighting at %.0f %.0f %.0f", amt, at.x, at.y, at.z));
-			return;
-		}
-		// our own: one big thin puff that hangs for nine seconds
-		while (hazeBorn.Size() && level.maptime - hazeBorn[0] > 320) hazeBorn.Delete(0);
-		if (hazeBorn.Size() >= HAZE_LIVE) return;
-		hazeBorn.Push(level.maptime);
-		if (!dustTex.IsValid()) dustTex = TexMan.CheckForTexture("RSBDA0", TexMan.Type_Sprite);
-		FSpawnParticleParams p;
-		p.color1 = col ? Color(((col >> 16) & 255) / 2 + 100, ((col >> 8) & 255) / 2 + 100, (col & 255) / 2 + 100) : Color(196, 192, 186);
-		p.texture = dustTex;
-		p.style = STYLE_Translucent;
-		p.flags = SPF_ROLL | SPF_ALLOWSHADERS;
-		p.lifetime = 320;
-		p.size = 70 + 120 * amt;
-		p.sizestep = 0.22;
-		p.pos = at;
-		p.vel = (frandom[rsqblfx](-0.08, 0.08), frandom[rsqblfx](-0.08, 0.08), 0.05);
-		p.accel = (0, 0, 0);
-		p.startalpha = 0.12 + 0.3 * amt;
-		p.fadestep = p.startalpha / p.lifetime;
-		p.startroll = frandom[rsqblfx](0, 360);
-		p.rollvel = frandom[rsqblfx](-0.15, 0.15);
-		p.rollacc = 0;
-		level.SpawnParticle(p);
-		Say(String.Format("smoke: a haze of our own at %.0f %.0f %.0f, %.2f", at.x, at.y, at.z, amt));
-	}
+	// (GUN SMOKE was here: heavy fire fed the lighting's smoke clouds, or left a haze of our own. Removed 2026-12-19
+	// 05:56, owner: "the smoke thing isn't working out, without volumetrics it isn't worth it".)
 
 	// ---- RUBBLE ----
 	// the debris models are the owner's RS_Ballistics set (debristab.zs): which of them a surface sheds

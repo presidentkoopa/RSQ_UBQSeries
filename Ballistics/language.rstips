@@ -30,9 +30,6 @@ RSTIP_RSQBL_Options_SparksandFlashes_V = "1";
 RSTIP_RSQBL_Options_StrayShotsBreakLamps = "A ricochet, a shot through cover or a monster's shot puts out a lamp it lands on. Needs the RSQ lighting pack.";
 RSTIP_RSQBL_Options_StrayShotsBreakLamps_D = "On";
 RSTIP_RSQBL_Options_StrayShotsBreakLamps_V = "1";
-RSTIP_RSQBL_Options_GunSmoke = "Heavy fire leaves smoke hanging where the guns are and where the rounds land.";
-RSTIP_RSQBL_Options_GunSmoke_D = "On";
-RSTIP_RSQBL_Options_GunSmoke_V = "1";
 RSTIP_RSQBL_Options_Rubble = "A hit knocks a chunk off the surface. It bounces, lies on the floor for a while and goes.";
 RSTIP_RSQBL_Options_Rubble_D = "On";
 RSTIP_RSQBL_Options_Rubble_V = "1";
@@ -69,6 +66,6 @@ RSTIP_RSQBL_Test_DebugLog_D = "Off";
 RSTIP_RSQBL_Test_DebugLog_V = "0";
 
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
-RSTIP_RSQ_RSOptions_RSQBallistics = "What a shot does to the room: bullet holes that stay, hanging dust and smoke, sparks, rubble, near misses, flinching monsters, thrown bodies, ricochets and shots through cover.";
+RSTIP_RSQ_RSOptions_RSQBallistics = "What a shot does to the room: bullet holes that stay, hanging dust, sparks, rubble, near misses, flinching monsters, thrown bodies, ricochets and shots through cover.";
 RSTIP_RSQ_RSOptions_RSQBallistics_A = "D070E0";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

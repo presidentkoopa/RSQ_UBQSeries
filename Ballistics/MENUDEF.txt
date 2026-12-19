@@ -19,7 +19,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: What a shot does to the room: bullet holes that stay, hanging dust and smoke, sparks, rubble, near misses, flinching monsters, thrown bodies, ricochets and shots through cover.
+	// tip: What a shot does to the room: bullet holes that stay, hanging dust, sparks, rubble, near misses, flinching monsters, thrown bodies, ricochets and shots through cover.
 	Submenu "RSQ Ballistics", "RSQBL_Options"
 	RSQBLResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
@@ -63,8 +63,6 @@ OptionMenu "RSQBL_Options"
 	Option "Sparks and Flashes", "rsqbl_flash", "OnOff"
 	// tip: A ricochet, a shot through cover or a monster's shot puts out a lamp it lands on. Needs the RSQ lighting pack.
 	Option "Stray Shots Break Lamps", "rsqbl_lamps", "OnOff"
-	// tip: Heavy fire leaves smoke hanging where the guns are and where the rounds land.
-	Option "Gun Smoke", "rsqbl_smoke", "OnOff"
 	// tip: A hit knocks a chunk off the surface. It bounces, lies on the floor for a while and goes.
 	Option "Rubble", "rsqbl_chips", "OnOff"
 	// tip: A heavy hit staggers a monster and breaks off its attack. Never a boss.

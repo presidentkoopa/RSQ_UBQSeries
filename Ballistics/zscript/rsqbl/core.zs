@@ -155,7 +155,6 @@ class RSQBL_Handler : EventHandler
 			near = back + 6;
 		}
 		int dmg = preDmg > 0 ? preDmg : 10;
-		if (byPlayer && !ours) gunHeat[owner.PlayerNumber()] += dmg;        // room.zs: gun smoke
 		if (!byPlayer)
 		{
 			HitscanNear(owner, e.AttackPos, e.DamagePosition);
@@ -226,15 +225,7 @@ class RSQBL_Handler : EventHandler
 			if (mat == 'tech' || mat == 'screen') Arc(hp, n);
 		}
 		LampAt(hp, n, mat, direct);
-		if (owner && owner.player)
-		{
-			int pn = owner.PlayerNumber();
-			hitHeat[pn] += dmg;
-			hitAt[pn] = hp + n * 28;
-			Color dc = DustColor(mat);
-			hitCol[pn] = (dc.r << 16) | (dc.g << 8) | dc.b;
-		}
-		else if (mon) Incoming(hp, n, mat, dmg);
+		if (mon && !(owner && owner.player)) Incoming(hp, n, mat, dmg);
 	}
 
 	override void WorldThingSpawned(WorldEvent e)
@@ -248,6 +239,5 @@ class RSQBL_Handler : EventHandler
 		FlightTick();       // flight.zs
 		FlinchTick();       // react.zs
 		ThrowTick();        // throw.zs
-		SmokeTick();        // room.zs
 	}
 }

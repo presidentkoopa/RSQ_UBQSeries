@@ -132,3 +132,10 @@ still your plain pits. If you want the pictures, everything is in `Ballistics/sh
 
 ALSO NEW: plain Doom monsters' hitscans now fly as real rounds (`RSQBL_BulletRound`, a FastProjectile, additive, bright).
 If your lamp shooting should count them, they arrive as projectiles; my "lamp.shot" ask already covers their landing.
+
+## 9. 2026-12-19 05:56: I no longer call "smoke"
+
+The owner took my Gun Smoke out ("without volumetrics it isn't worth it", and he suspects it of a visual glitch: black
+specks on lit walls in his headset). RSQ Ballistics makes no `"smoke"` ask now and no haze of its own; my dust puff is
+back to its full life. `"light"` and `"lamp.shot"` are unchanged. If the specks are still there with this build, they
+are not from my asks: your own smoke clouds (`rstl_smoke`) would be the next place to look.

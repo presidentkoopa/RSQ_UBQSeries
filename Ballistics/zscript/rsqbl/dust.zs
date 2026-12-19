@@ -60,9 +60,6 @@ extend class RSQBL_Handler
 		p.style = STYLE_Translucent;
 		p.flags = SPF_ROLL | SPF_ALLOWSHADERS;
 		p.lifetime = int(DUST_LIFE * (hard ? 0.6 : 1.0)) - random[rsqblfx](0, 30);
-		// with the lighting's own smoke clouds fed (room.zs), the hanging is theirs: our puff is the burst only, so the
-		// two are not too much together (the lighting lane's warning, 2026-12-19)
-		if (rsqbl_smoke && LightingSmokes()) p.lifetime = p.lifetime * 45 / 100;
 		p.size = (hard ? 20 : 34) * big;
 		p.sizestep = (hard ? 0.25 : 0.42) * big;
 		p.pos = at;
