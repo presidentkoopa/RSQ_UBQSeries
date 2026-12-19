@@ -217,6 +217,8 @@ class RSQBL_Handler : EventHandler
 		if (!setHit || rsqbl_impacts)
 		{
 			Burst(hp, n, mat, dmg);     // burst.zs: what flies off, by what was hit
+			if (mat == 'pipe') After(hp, n, 1);
+			else if (mat == 'tech' || mat == 'screen') After(hp, n, 2);
 			HitSound(hp, mat);
 		}
 		if (Hard(mat) && mat != 'light' && Flash(hp + n * 5, 0xFFC878, 110, 2))

@@ -36,53 +36,69 @@ class RSQBL_Glint : PointLight
 //      Effects Amount) the oldest one goes. So the room fills up as the fight goes on, and never past what was budgeted.
 class RSQBL_DebrisChunk : Actor
 {
-	int age, fr;
-	double spin;
-	bool rest;
+	int age, fr, bounces;
+	double spin, reach;
 	Sound land;
 	Default
 	{
 		Radius 2;
 		Height 3;
-		Speed 4;
-		Gravity 0.8;
-		BounceType "Doom";
-		BounceFactor 0.42;
-		WallBounceFactor 0.4;
-		BounceCount 3;
-		+MISSILE;
 		+NOBLOCKMAP;
-		+THRUACTORS;
+		+NOINTERACTION;
+		+NOGRAVITY;
 		+NOTELEPORT;
 		+DONTSPLASH;
 		+NOTRIGGER;
-		+CANNOTPUSH;
-		+DROPOFF;
+	}
+	// ITS FLIGHT IS WORKED OUT, NOT COLLIDED (RSQ Optimization's emit.zs: "a ballistic path ... clipped by ONE line
+	// trace along its chord"). The engine's missile physics test every flying thing against walls and things every
+	// tic. Here ONE trace when the chunk is made (Launch) says how far it can go before a wall; after that each tic is
+	// an add, a fall and a look at the floor's height. It bounces once or twice off the floor, once off the wall, lands.
+	void Launch(Vector3 v)
+	{
+		vel = v;
+		double sp = v.xy.Length();
+		reach = 1e9;
+		if (sp > 0.1)
+		{
+			FLineTraceData tr;
+			LineTrace(VectorAngle(v.x, v.y), 320, 0, TRF_THRUACTORS | TRF_ABSPOSITION, pos.z + 1, pos.x, pos.y, tr);
+			if (tr.HitType == TRACE_HitWall) reach = max(0.0, tr.Distance - 3);
+		}
 	}
 	override void Tick()
 	{
-		Super.Tick();
-		if (bDestroyed) return;
-		frame = fr;             // (a frame set once after the spawn did not stay: rig 12-19)
+		// (no Super.Tick: nothing of the engine's physics or state machine runs for a chunk)
+		frame = fr;
 		age++;
-		if (bMissile && age < 175) { angle += spin; pitch += spin * 0.7; roll += spin * 0.4; return; }
+		double step = vel.xy.Length();
+		if (step > reach && reach < 1e8) { vel.xy *= -0.35; reach = 1e9; }      // the wall: back off it, once
+		else reach -= step;
+		vel.z -= 0.8;
+		SetOrigin(pos + vel, true);
+		angle += spin; pitch += spin * 0.7; roll += spin * 0.4;
+		double fz = CurSector.floorplane.ZAtPoint(pos.xy);
+		if (pos.z > fz && age < 175) return;
+		if (pos.z <= fz && bounces < 2 && vel.z < -3.5 && age < 175)
+		{
+			SetOrigin((pos.xy, fz), true);
+			vel.z *= -0.4; vel.xy *= 0.55; spin *= 0.6; bounces++;
+			if (land) A_StartSound(land, CHAN_BODY, 0, 0.3, ATTN_NORM);
+			return;
+		}
 		// it has landed: it lies flat, says so once, and is parked (never ticked again)
-		rest = true;
-		bMissile = false;
+		SetOrigin((pos.xy, fz), false);
 		vel = (0, 0, 0);
 		pitch = 0; roll = 0;
-		if (land && pos.z <= floorz + 4) A_StartSound(land, CHAN_BODY, 0, 0.4, ATTN_NORM);
+		if (land) A_StartSound(land, CHAN_BODY, 0, 0.4, ATTN_NORM);
 		ClearInterpolation();
 		ChangeStatNum(26);      // RSQ Optimization's STAT_PARKED_ACTOR
 	}
 	States
 	{
 	Spawn:
-		"####" "#" 1;
-		Loop;
-	Death:
-		"####" "#" 1;
-		Loop;
+		"####" "#" -1;
+		Stop;
 	}
 }
 
@@ -147,6 +163,30 @@ extend class RSQBL_Handler
 		return clamp(rsqbl_amount, 0.5, 2.5);
 	}
 
+	// THE COSMETIC GATE (RSQ Optimization's emit.zs Accept): asked before anything that is only a picture is made.
+	// On THIS machine, by THIS machine's eye: nothing within 16 units of the eye (a particle in your face fills the
+	// lens), everything within 512, half from there to 1536, a quarter beyond. It never decides an actor: chunks,
+	// second shots, flinches and rounds use the play RNG (rsqblplay) and game state only, so every machine in a net
+	// game still makes the same ones whatever its own eye let it draw.
+	transient int eyeTic;
+	transient Vector3 eyeAt;
+	transient bool eyeOk;
+	bool Seen(Vector3 at, bool always = false)
+	{
+		if (eyeTic != level.maptime + 1)
+		{
+			eyeTic = level.maptime + 1;
+			let cam = players[consoleplayer].camera;
+			eyeOk = cam != null;
+			if (eyeOk) eyeAt = (cam.pos.xy, cam.player ? cam.player.viewz : cam.pos.z + cam.height * 0.5);
+		}
+		if (!eyeOk) return true;
+		double d = level.Vec3Diff(eyeAt, at).Length();
+		if (d < 16) return false;
+		if (always || d < 512) return true;
+		return frandom[rsqblfx](0, 1) < (d < 1536 ? 0.5 : 0.25);
+	}
+
 	static bool CvarOn(Name n)
 	{
 		let c = CVar.FindCVar(n);
@@ -189,7 +229,7 @@ extend class RSQBL_Handler
 	// spray of single sparks was eighteen.
 	void Sparks(Vector3 at, Vector3 n, int count, double speed)
 	{
-		if (!rsqbl_flash) return;
+		if (!rsqbl_flash || !Seen(at)) return;
 		if (!sparkTex.IsValid()) sparkTex = TexMan.CheckForTexture("RSBSA0", TexMan.Type_Sprite);
 		int k = random[rsqblfx](0, 6);
 		if (!sprayTex[k].IsValid()) sprayTex[k] = TexMan.CheckForTexture(String.Format("RQSP%c0", 65 + k), TexMan.Type_Sprite);
@@ -337,7 +377,7 @@ extend class RSQBL_Handler
 			if (playeringame[i] && players[i].mo && level.Vec3Diff(players[i].mo.pos, hp).Length() < CHIP_FAR) near = true;
 		if (!near) return;
 		// small pieces, and several: a light round 1 or 2, a heavy one 2 or 3, a spot coming apart 6
-		int want = crumble ? 6 : dmg >= 40 ? 3 : dmg >= 12 ? 2 : random[rsqblfx](1, 2);
+		int want = crumble ? 6 : dmg >= 40 ? 3 : dmg >= 12 ? 2 : random[rsqblplay](1, 2);
 		int perTic = int(CHIP_TIC * Amt()) + (crumble ? 6 : 0), live = int(CHIP_LIVE * Amt());
 		for (int i = 0; i < want && chipN < perTic; i++)
 		{
@@ -352,18 +392,18 @@ extend class RSQBL_Handler
 			if (total < 1) { c.Destroy(); return; }
 			// a light round sheds a small piece; a heavy one may shed one of the big ones (rubble, a slab, a plank)
 			c.sprite = Actor.GetSpriteIndex(spr);
-			bool big = small < total && ((crumble && i == 0) || (dmg >= 16 && random[rsqblfx](0, 1)));
-			c.fr = big ? random[rsqblfx](small, total - 1) : random[rsqblfx](0, max(0, small - 1));
+			bool big = small < total && ((crumble && i == 0) || (dmg >= 16 && random[rsqblplay](0, 1)));
+			c.fr = big ? random[rsqblplay](small, total - 1) : random[rsqblplay](0, max(0, small - 1));
 			c.land = LandSound(DebrisKind(mat), big);
 			// IT WEARS THE WALL IT CAME OFF: the surface's own texture is its skin (glass, bulbs and circuit boards keep theirs)
 			if (skin.IsValid() && mat != 'glass' && mat != 'light' && mat != 'tech' && mat != 'screen')
 				c.A_ChangeModel("", 0, "", "", 0, "", TexMan.GetName(skin));
 			c.frame = c.fr;
-			double sc = (dmg < 12 ? 0.8 : dmg < 40 ? 1.0 : 1.25) * frandom[rsqblfx](0.75, 1.3);
+			double sc = (dmg < 12 ? 0.8 : dmg < 40 ? 1.0 : 1.25) * frandom[rsqblplay](0.75, 1.3);
 			c.scale = (sc, sc);
-			c.vel = n * frandom[rsqblfx](2.0, 5.0) + (frandom[rsqblfx](-1.6, 1.6), frandom[rsqblfx](-1.6, 1.6), frandom[rsqblfx](0.5, 3.5));
-			c.spin = frandom[rsqblfx](-28, 28);
-			c.angle = frandom[rsqblfx](0, 360);
+			c.Launch(n * frandom[rsqblplay](2.0, 5.0) + (frandom[rsqblplay](-1.6, 1.6), frandom[rsqblplay](-1.6, 1.6), frandom[rsqblplay](0.5, 3.5)));
+			c.spin = frandom[rsqblplay](-28, 28);
+			c.angle = frandom[rsqblplay](0, 360);
 		}
 	}
 

@@ -146,6 +146,9 @@ Score lives. Score now counts again one second in. MAP08 at the first color: 144
 - **Debris is a third the size, wears the wall it came off, and stays all map** (owner 06:50-06:51). A chunk's skin is
   the hit surface's own texture (`A_ChangeModel`). Landed chunks are PARKED (statnum 26, RSQ Optimization's trick: never
   ticked again) and kept in a ring of 200 x Effects Amount, oldest out, no timer. None made beyond 1800 units of every player.
+- **From a code read of RSQ Optimization** (owner 06:56): a chunk's flight is one trace and arithmetic (no engine
+  missile physics), pictures pass a per-machine gate (none within 16 units of your eye, thinned with distance), and
+  everything that is an actor uses its own RNG so the gate can never make two machines disagree. 0.013 ms of script a shot.
 - **Bursts by material** from RS_Ballistics' sprite library (burst.zs): chips, splinters, clods, glinting glass shards, a
   bulb that pops with embers and soot, metal streaks and pops, a pipe that vents steam, a machine that keeps shorting.
   Every piece has its own picture, size, turn, spin, tint and life; arcs are turned, mirrored and tinted.

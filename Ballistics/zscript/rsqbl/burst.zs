@@ -28,7 +28,7 @@ class RSQBL_Aftermath : Actor
 		let h = RSQBL_Handler(EventHandler.Find('RSQBL_Handler'));
 		if (!h || age > (kind == 1 ? 18 : 34)) { Destroy(); return; }
 		if (kind == 1 && (age & 1)) h.Steam(pos, n, age);
-		if (kind == 2 && (age == 11 || age == 19 || age == 33) && random[rsqblfx](0, 2)) h.ReArc(pos, n);
+		if (kind == 2 && (age == 11 || age == 19 || age == 33) && random[rsqblplay](0, 2)) h.ReArc(pos, n);
 	}
 	States
 	{
@@ -96,6 +96,7 @@ extend class RSQBL_Handler
 
 	void Burst(Vector3 hp, Vector3 n, Name mat, int dmg)
 	{
+		if (!Seen(hp + n * 2)) return;
 		if (burstTic != level.maptime) { burstTic = level.maptime; burstN = 0; }
 		if (burstN >= int(BURST_TIC * Amt())) return;
 		burstN++;
@@ -133,7 +134,6 @@ extend class RSQBL_Handler
 			for (int i = 0; i < 2 + more; i++)
 				Piece(Fx("RQKP", 4), at, Fling(n, 4.0, 2.5, 3.5), 2.2, random[rsqblfx](10, 22), Hot(), STYLE_Add, true, 0.45, 25);
 			Piece(Fx("RQKB", 1), at, n * 0.2, 7 * big, 2, Hot(), STYLE_Add, true, 0, 0, 2.0);
-			if (mat == 'pipe') After(hp, n, 1);
 			break;
 		case 'tech':
 		case 'screen':
@@ -142,7 +142,6 @@ extend class RSQBL_Handler
 			for (int i = 0; i < 2; i++)
 				Piece(Fx("RQKP", 4), at, Fling(n, 4.0, 2.5, 3.0), 2.0, random[rsqblfx](8, 18), Hot(), STYLE_Add, true, 0.45, 25);
 			Piece(Fx("RQSO", 5), at + n * 3, n * 0.3 + (0, 0, 0.45), 9, random[rsqblfx](22, 36), Vary(0x504C48, 0.2), STYLE_Translucent, false, -0.01, 3, 0.35);
-			After(hp, n, 2);
 			break;
 		default:        // stone of every kind
 			for (int i = 0; i < 3 + more; i++)
@@ -151,7 +150,8 @@ extend class RSQBL_Handler
 		}
 	}
 
-	// what goes on after the hit: one a spot every second, three alive at most
+	// What goes on after the hit: one every 12 tics. An ACTOR, so it is asked for from core.zs Struck, outside the
+	// cosmetic gate: every machine makes the same ones (RSQ Optimization's rule: a picture never decides an actor).
 	void After(Vector3 hp, Vector3 n, int kind)
 	{
 		if (level.maptime - afterTic < 12) return;
@@ -164,6 +164,7 @@ extend class RSQBL_Handler
 	// a pipe's jet: white puffs shot out along the surface's normal, thinning
 	void Steam(Vector3 at, Vector3 n, int age)
 	{
+		if (!Seen(at, true)) return;
 		if (!dustTex.IsValid()) dustTex = TexMan.CheckForTexture("RSBDA0", TexMan.Type_Sprite);
 		FSpawnParticleParams p;
 		p.texture = dustTex;
@@ -188,7 +189,7 @@ extend class RSQBL_Handler
 	void ReArc(Vector3 at, Vector3 n)
 	{
 		if (!rsqbl_flash) return;
-		let a = Actor.Spawn('RSQBL_Arc', at + (frandom[rsqblfx](-5, 5), frandom[rsqblfx](-5, 5), frandom[rsqblfx](-5, 5)));
+		let a = Actor.Spawn('RSQBL_Arc', at + (frandom[rsqblplay](-5, 5), frandom[rsqblplay](-5, 5), frandom[rsqblplay](-5, 5)));
 		if (a) DressArc(a, 0.7);
 		for (int i = 0; i < 3; i++)
 			Piece(Fx("RQKP", 4), at, Fling(n, 3.0, 2.0, 2.5), 2.0, random[rsqblfx](8, 18), Hot(), STYLE_Add, true, 0.45, 25);

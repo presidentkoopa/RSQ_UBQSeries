@@ -82,6 +82,10 @@ class BT2Handler : EventHandler
 				if (mo.GetClassName() == 'RSQBL_Glint') lights++;
 			}
 			Console.Printf("BT2 count t%d: %d chunks, %d lights of our own alive, kills %d, player health %d", level.maptime, chips, lights, players[0].killcount, players[0].health);
+			int parked = 0; double zsum = 0, far = 0;
+			let pit = ThinkerIterator.Create('Actor', 26);
+			while (mo = Actor(pit.Next())) if (mo.GetClassName() == 'RSQBL_DebrisChunk') { parked++; zsum += mo.pos.z - mo.floorz; far = max(far, 320 - mo.pos.x); if (parked <= 2) Console.Printf("BT2 parked chunk at %.0f %.0f %.1f, floor %.1f, scale %.2f", mo.pos.x, mo.pos.y, mo.pos.z, mo.floorz, mo.scale.x); }
+			Console.Printf("BT2 parked: %d chunks lying, %.2f above the floor on average, the furthest %.0f from the east wall", parked, parked ? zsum / parked : 0, far);
 			if (imp) Console.Printf("BT2 imp vel %.1f %.1f", imp.vel.x, imp.vel.y);
 			if (imp) Console.Printf("BT2 imp: health %d, moved %.0f along the shot and %.0f to its right (y falls), in its Pain state: %s", imp.health,
 				imp.pos.x - impAt.x, impAt.y - imp.pos.y, imp.InStateSequence(imp.CurState, imp.FindState('Pain')) ? "yes" : "no");

@@ -41,6 +41,7 @@ extend class RSQBL_Handler
 	// force: a monster's shot at your head (room.zs Incoming): its puff is not held back by the spot's rest
 	void Dust(Vector3 at, Vector3 n, Name mat, int dmg, bool force = false)
 	{
+		if (!Seen(at, force)) return;
 		if (dustTic != level.maptime) { dustTic = level.maptime; dustN = 0; }
 		if (dustN >= int(DUST_TIC * Amt()) && !force) return;
 		int key = (int(floor(at.x / 64)) & 0x3FF) | ((int(floor(at.y / 64)) & 0x3FF) << 10) | ((int(floor(at.z / 64)) & 0xFF) << 20);

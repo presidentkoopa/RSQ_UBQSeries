@@ -52,10 +52,17 @@ has a sprite (QuestZDoom draws a particle with no texture as a flat square). Tes
 
 ### 2026-12-19 06:50: what RSQ Optimization taught, and what is still unread there
 
-Taken: parking (statnum 26) and a ring with no timer for landed chunks; nothing made out of every player's reach; its
-Hitscans Become Rounds owns monster hitscans (ours stands down). NOT read yet and likely worth it: emit.zs (its
-VisualThinker emitter with a parked list and a frame-time guard), paint.zs (old blood painted onto the floor when the
-ring is full: the same could paint rubble into our marks canvas), its PC / Quest budget sets.
+Code read 06:56 (manager.zs, emit.zs, chunks.zs, upkeep.zs, paint.zs, fx.zs, rounds.zs heads and the cosmetic gate).
+TAKEN: parking (statnum 26; ALWAYS ClearInterpolation when parking, or the piece twitches forever: the engine never
+clears a parked actor's) and a ring with no timer; a chunk's flight worked out from ONE trace instead of engine missile
+physics (room.zs Launch / Tick, no Super.Tick); the cosmetic gate (room.zs Seen: nothing within 16 units of this
+machine's eye, half past 512, a quarter past 1536); THE TWO TIERS: anything that is an actor is decided from game state
+and random[rsqblplay] only, pictures use random[rsqblfx] and may differ per machine, and a picture never decides an
+actor (After() is called from Struck, outside the gate); its Hitscans Become Rounds owns monster hitscans.
+NOT TAKEN YET: its live budget as a share of r_maxparticles and its frame-time guard (ours are fixed limits x Effects
+Amount); paint.zs (the oldest floor spot painted into a canvas when the ring is full: rubble could become a mark in
+ours, but a mark has only three looks and none is rubble); its PC / Quest platform switch; wake lists (nothing of ours
+rests on a timer any more). Statnums 28-30 are taken by Miniboss and VisualRewards; 25 is its holders.
 `out` is a reserved word: build.sh now refuses to build with one used as a name.
 
 ## 3. What the rig showed, and what nobody has seen
