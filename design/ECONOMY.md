@@ -12,6 +12,14 @@ playtests. **Nothing in this document has been changed in any mod.** It is for t
 Load order assumed: doom2 -> LegenDoom 3.0 -> brutal22test6 -> BD22 VR Reloaded -> XMVE -> the series (RSQ Monsters
 with Miniboss, Score, Visual Rewards, Gun Bonsai 0.10.6 + Gun Bonsai VR, the kit mods). Default settings unless named.
 
+> **Status, 2026-12-19 06:00.** The owner answered section 8 (every recommended pick, all four bug groups) and it is
+> built: see section 10 for what changed and where, and CHANGELOG.md. Sections 1 to 7 are kept as the study that led
+> there. Two corrections to them, found while building (code wins):
+> - **Section 3's "Lives from the bar now" column is the Doom 2 model, not the owner's load order.** With Brutal Doom 22
+>   and XMVE, Score's count of the map at its start misses nearly every monster (bug 7.21, fixed the same day), so the bar WAS
+>   10000 on every map and a full map paid its points / 10000: about 17 lives on MAP08, about 30 on a late Red map.
+> - **Two rows are a color low:** `rank.zs CeilTierOf` puts MAP07 at Cyan and MAP15 at Yellow on a 30-map set.
+
 ---
 
 ## 1. The short version
@@ -69,7 +77,7 @@ with Miniboss, Score, Visual Rewards, Gun Bonsai 0.10.6 + Gun Bonsai VR, the kit
 | MAP05 | Purple | 124 | ~16,000 | **2.7-3.3** | 18,079 | ~24,800 | ~2,900 |
 | MAP07 | Cyan | 19 | ~19,800 | 0.5 (bar 70-80k) | ~44,000 | ~25,000 | ~3,400 |
 | MAP08 | Cyan | 144 | ~82,000 | 3.5-4.3 | ~177,000 | ~27,000 | ~13,800 |
-| MAP15 | Brown | 177 | ~38,000 | 3.8-4.5 | 54,343 | ~30,700 | - |
+| MAP15 | Yellow (the model below used Brown) | 177 | ~38,000 | 3.8-4.5 | 54,343 | ~30,700 | - |
 | MAP27 | Red | 170 | ~100,000 | **5.2-6.1** | ~134,000 (MAP29) | ~42,800 | - |
 
 Plus, every map: **one Boss** (one kiosk purchase, a Score life crate, +6 Rank, ~200-2,200 gold, a cigarette) and,
@@ -202,7 +210,13 @@ Give the shove's free slow motion a cooldown or an adrenaline cost.
 
 ---
 
-## 7. Bugs and contradictions found (code; not fixed)
+## 7. Bugs and contradictions found (code)
+
+**Fixed 2026-12-19** (owner: all four groups): 1, 2, 3 (kiosk); 4, 5 (farms); 12 (the value is the owner's own setting
+since 12-14: only the stale text was wrong), 13, 14, 15 (Score); 7's ceiling text, 8, 9, 11, 17, 18, 19 (docs); 10 and
+16 with the card work (Boss wins give gun levels; the card is Hard Hitter). **Struck:** 20 is not a bug (the owner
+dropped Favoured 11-06, DualWield 11-24 and Quartermaster 12-07, and put Energetic on the BFG 9000 only).
+21 (found while building) is fixed too. **Open:** 6 (Weapon Condition, off by default) and 7's design half (6.5).
 
 1. **Kiosk rarity odds never climb.** Miniboss passes its 0-4 bucket + 1 to BD22 VR's `KioskRarity`, which expects the
    world tier (`MB/kiosk.zs:373`, `rsld/kiosk.zs:85-93`). At Red a 3-offer kiosk shows a Rare 55% of the time, not ~97%.
@@ -229,7 +243,14 @@ Give the shove's free slow motion a cooldown or an adrenaline cost.
 17. **Score's "Misdirection" row** says the Whip returns shots; it doesn't.
 18. **Monsters README defaults are stale** (Extra Colours, EX Bosses, Thralls From).
 19. **`BD_XMVE_TIERING.md` is out of date** on health at Black/White and entry colors.
-20. **Three LegenDoom effects never roll** (Favoured, DualWield, Quartermaster); Energetic only on the BFG.
+20. ~~Three LegenDoom effects never roll~~ (Favoured, DualWield, Quartermaster); Energetic only on the BFG. By the
+    owner's orders (`rsld/pickup.zs:256-266`): not a bug.
+21. **Score's map census misses Brutal Doom 22's and XMVE's monsters** (found 2026-12-19 on the rig, the owner's load
+    order). `handler.zs` counts at map load and after the first tic; their spawners take longer. Doom II MAP08: 144
+    monsters and 54,645 spawn health on the map by tic 18, counted as 5 monsters and 800 points. The reward bar is then
+    its least size (Round To, 10000) on every map, and Untouchable starts at its least sizes too (20 kills / 2000
+    health). **Fixed 2026-12-19 in default play** (owner: "Yes, fix default play"): Score counts a third time one second in (144
+    monsters, 55,986 points; MAP08's bar 30,000 at the first color, 80,000 with Expanded Gun Bonsai's sizing).
 
 Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR Reloaded 3.0.6.4: a pickup gives a full
 100 canister, 0 reserve).
@@ -244,3 +265,48 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 4. Gun Bonsai curve (6.2).
 5. Whether Boss wins give a player level or a gun level when Expanded is on.
 6. Which bugs in section 7 to fix first.
+
+---
+
+## 9. Reading the loaded maps and monster counts at runtime (speculation, owner 2026-12-19: "speculate on a way")
+
+Not built. What the engine (QuestZDoom 17.3, ZScript 4.14.2) allows, and what it would buy.
+
+- **The map list is solved already:** `Miniboss/zscript/rsqmb/mapchain.zs` walks every LevelInfo, follows NextMap and
+  finds each map's file (`LevelInfo.GetLevelInfoCount`, `MapExists`, `Wads.GetLumpContainer`).
+- **Counts:** read each map's THINGS lump as bytes (`Wads.ReadLump` on the lump after the map's marker; a pk3's
+  `maps/x.wad` is a whole WAD whose directory is walked first). Doom format: 10 bytes a thing, its number at byte 6, its
+  flags at byte 8; count by the skill's flag, skip multiplayer-only. Hexen format: 20 bytes. UDMF: a text parse of
+  TEXTMAP (slower; one map a tic). **Untested:** whether ReadLump's string keeps zero bytes on 17.3. First rig test.
+- **Thing number to monster:** the 18 stock Doom numbers in a table, then `Actor.GetReplacement` for the loaded mod's
+  class and its spawn health. A set's own monsters need its MAPINFO DoomEdNums parsed too.
+- **Spawner replacements have no health of their own** (XMVE, Brutal Doom): the scan gives the shape, and the scale
+  comes from the first maps played, as the ratio of what stood on the map (bug 7.21's late count) to what the scan said.
+- **It cannot see** script-spawned monsters, the Icon of Sin, or a spawn multiplier (the owner's SpawnAdjuster).
+- **What it buys:** the numbers in this document are Doom 2's (about 110 monsters a map). The owner's sets in `WADs/`,
+  counted offline the same way (UV, all Doom format): Maps of Chaos OVERKILL 59 maps, 13,431 monsters, 7 / 220 / 549
+  a map (least / median / most); No End In Sight 38, 9,097, 10 / 186 / 750; The Way id Did E1-E3 27, 2,894, 9 / 115 /
+  197; E4 9, 1,309, 75 / 109 / 301. A curve tuned to "0.8 player levels a map" on Doom 2 pays about double on Maps of
+  Chaos. With the scan, Level Cost Step, the Boss's gold and the Rank ceiling's pace could be set from the set's total
+  monster health, so a full clear of any set lands near the same number of levels and purchases. The 1UP bar does not
+  need it (it sizes from the live map).
+- **First step if wanted:** a console report on the rig that prints the table for whatever is loaded.
+
+## 10. What was built (2026-12-19; owner's answers to section 8)
+
+| Decision | Answer | Where |
+|---|---|---|
+| Card size | Full purchase, 5.1 as written | `GunBonsaiOffhandVR/rsq/zscript/series.zs`; Score `tracker.zs` (Steady Eye: +4% and +4 cap); SlowMo `clock.zs` (Adrenal's burst); Miniboss `kiosk.zs` (the kiosk card) |
+| Boss wins | A Boss: 1 gun level (the map's top gun). A Big Boss: 1 level on each hand's gun and 2 player levels (owner 05:50: "BigBoss, level both guns 1x each and the player 2x once, no change to minibosses") | GBOVR `growth.zs GiveGunLevels` / `GiveHandLevels`, services "gun.levels.add" / "gun.levels.hands"; Miniboss `tierup.zs`, `rsqmb_bigwin_guns` |
+| Gold | Cut income and add a sink | VisualRewards `killrewards.zs TierSized` (Boss 40 + 8 a color bits, Big Boss 180 + 20); Miniboss `kiosk.zs KioskCard` (Regular Customer, three levels: +1 offer, LUCKY for 300 G, second purchase x2; owner 05:50: "Three levels only") |
+| Score lives | 1 a map | Score `handler.zs ComputeThreshold`, `rs_score_lives_per_map`, the count one second in |
+| Gun XP curve | 4000 + 2000 x (N-1) | GBOVR `WeaponInfo.zsc RSQ_CostOf`, `rsq_gb_level_step`; the no-gun pool priced the same (`PerPlayerStats.zsc AddPoolXP`, kit.md 14.6); Map Clear's secrets goal not asked |
+| Bugs | All four groups | section 7's status line |
+
+All of it but the bug fixes needs Expanded Gun Bonsai. Player levels a map with it on, on the Doom 2 model: 0.8 from
+XP, 0.33 from the Boss's gun level, and a Big Boss every fourth map (2 player levels and 2 gun levels: 0.67 a map):
+about 1.8, against 1.25 kiosk purchases.
+
+Measured once on the rig after building (the owner's load order): level cost 4,000 / 12,000 / 22,000 at levels 1 / 5 /
+10; Boss fountain 40 bits at the first color, 112 at Red (Big Boss 180, 360); a 2-level Boss win put 10,000 XP on the
+gun (4,000 + 6,000); MAP08's bar 80,000 from 55,986 points (30,000 without Expanded); the kiosk card as CHANGELOG.md says.

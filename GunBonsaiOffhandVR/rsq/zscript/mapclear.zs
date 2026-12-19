@@ -45,7 +45,9 @@ class RSQGB_MapClear : EventHandler
 		if (!CI("rsq_gb_mapclear", 1)) return;
 		int goals[3];
 		goals[0] = Goal(CI("rsq_gb_mc_kills", 90), level.killed_monsters, level.total_monsters);
-		goals[1] = Goal(CI("rsq_gb_mc_secrets", 100), level.found_secrets, level.total_secrets);
+		// Expanded Gun Bonsai (2026-12-19, design/ECONOMY.md 6.2): the secrets goal is not asked. At 100% it made the one
+		// level a map guarantees rare; with Expanded on a cleared map is its kills (and items, if that row is set).
+		goals[1] = Goal(RSQGB_Growth.Expanded() ? 0 : CI("rsq_gb_mc_secrets", 100), level.found_secrets, level.total_secrets);
 		goals[2] = Goal(CI("rsq_gb_mc_items", 0), level.found_items, level.total_items);
 		int asked = 0;
 		for (int g = 0; g < 3; ++g)

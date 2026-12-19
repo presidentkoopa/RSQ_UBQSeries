@@ -117,7 +117,7 @@ OptionMenu "RSQMB_Test"
 	Slider "Lives", "rsqmb_lives", 1, 9, 1, 0
 	// tip: Around You lands the thralls at your sides and behind; Classic lands all in front after a charge.
 	Option "Arrival", "rsqmb_arrival", "RSQMB_Arrival"
-	// tip: On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays.
+	// tip: On: each map sets how high Rank can go, Blue on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays.
 	Option "Rank Ceiling", "rsqmb_rank_ceiling", "OnOff", "rsqmb_rank_on"
 	// tip: Your damage goes up this much for each color the monsters are above Common.
 	Slider "Your Damage a Color", "rsqmb_power_step", 0, 0.3, 0.02, 2
@@ -424,11 +424,13 @@ OptionMenu "RSQMB_Test"
 	// tip: Empties the Big Boss bar (test).
 	Command "Empty Big Boss Bar", "netevent rsqmb_exfill 0"
 	StaticText " "
-	StaticText "Player Levels", 1
-	// tip: Player levels a won Boss fight gives, to choose with the info key. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
+	StaticText "Levels for a Win", 1
+	// tip: Free gun levels a won Boss fight gives, on the gun that earned the most XP this map. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
 	Slider "Boss Win", "rsqmb_win_plevels", 0, 3, 1, 0
-	// tip: Player levels a won Big Boss fight gives. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
+	// tip: Player levels a won Big Boss fight gives, to choose with the info key. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
 	Slider "Big Boss Win", "rsqmb_bigwin_plevels", 0, 5, 1, 0
+	// tip: Free gun levels a won Big Boss fight gives to the gun in each hand. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
+	Slider "Big Boss Win: Both Guns", "rsqmb_bigwin_guns", 0, 3, 1, 0
 	// tip: A Boss kiosk also offers the helmet: take it for a free player level instead of a legendary. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
 	Option "Kiosk Player Level Offer", "rsqmb_kiosk_helmet", "OnOff"
 	StaticText " "
@@ -453,6 +455,8 @@ OptionMenu "RSQMB_Test"
 	Slider "Rare Price", "rsqmb_kiosk_price_rare", 0, 5000, 10, 0
 	// tip: The gold an Epic offer costs.
 	Slider "Epic Price", "rsqmb_kiosk_price_epic", 0, 8000, 10, 0
+	// tip: The gold LUCKY takes in place of a Score life once RSQ Gun Bonsai VR's Regular Customer card is at level 2.
+	Slider "Lucky Price", "rsqmb_kiosk_lucky_gold", 0, 2000, 50, 0
 	// tip: Repair: gold for each missing condition point over every gun you carry.
 	Slider "Repair Gold per Point", "rsqmb_kiosk_repair_per", 0, 10, 0.25, 2
 	// tip: Repair: the least a repair costs.

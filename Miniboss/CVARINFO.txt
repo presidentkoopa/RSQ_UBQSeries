@@ -90,7 +90,8 @@ nosave float  rsqmb_kiosk_range    = 3.0;    // Kiosk Range: metres from it that
 nosave float  rsqmb_kiosk_wait     = 2.0;    // Kiosk Wait: seconds you stand still before it opens
 nosave bool   rsqmb_kiosk_safe     = true;   // Kiosk Safe Zone (owner 2026-12-15 09:48): near a kiosk nothing hurts you (it can land in lava or ooze); not while a Boss fight is on
 nosave float  rsqmb_kiosk_safe_m   = 3.0;    // ...metres from the kiosk that the safe zone reaches
-nosave int    rsqmb_win_plevels    = 1;      // Player Levels > Boss Win (owner 2026-12-19 02:08): player levels a won Boss fight gives (RSQ Gun Bonsai VR's "player.levels.add")
+nosave int    rsqmb_win_plevels    = 1;      // Boss Win (owner 2026-12-19): GUN levels a won Boss fight gives, on the gun that earned the most XP this map (RSQ Gun Bonsai VR's "gun.levels.add"; it was a player level until the economy pass, design/ECONOMY.md 10)
+nosave int    rsqmb_bigwin_guns    = 1;      // Big Boss Win: Both Guns (owner 2026-12-19 05:50: "level both guns 1x each and the player 2x once"): levels on each hand's gun for a won Big Boss fight ("gun.levels.hands")
 nosave int    rsqmb_bigwin_plevels = 2;      // ...Big Boss Win: "no change to big boss legendary, just +2 levels"
 nosave bool   rsqmb_kiosk_helmet   = true;   // ...Kiosk Player Level Offer: a Boss kiosk's helmet, a free player level instead of a legendary (kiosk.zs)
 nosave bool   rsqmb_kiosk_once     = true;   // Kiosk Leaves After A Purchase (owner 2026-12-15 09:48): a weapon bought, the kiosk folds away and is gone
@@ -98,6 +99,7 @@ nosave int    rsqmb_kiosk_price_common   = 150;   // the gold a Common offer cos
 nosave int    rsqmb_kiosk_price_uncommon = 250;   // an Uncommon
 nosave int    rsqmb_kiosk_price_rare     = 500;   // a Rare
 nosave int    rsqmb_kiosk_price_epic     = 900;   // an Epic
+nosave int    rsqmb_kiosk_lucky_gold     = 300;   // Lucky Price (2026-12-19, design/ECONOMY.md 5.1): with RSQ Gun Bonsai VR's Regular Customer card at level 2, LUCKY takes this much gold in place of a Score life
 nosave bool   rsqmb_kiosk_log      = false;  // Kiosk Log: the drop, opening, every purchase, LUCKY and refusal, and the gold earned since the last Boss win
 nosave float  rsqmb_kiosk_repair_per = 1.0;   // REPAIR (with RSQ Gun Cards' Weapon Condition): gold a missing condition point, over every gun carried
 nosave int    rsqmb_kiosk_repair_min = 10;    // REPAIR: the least a repair costs
@@ -115,7 +117,7 @@ nosave float  rsqmb_big_dpsmin    = 10;     // under this many seconds of fighti
 // RANK AND THE DIRECTOR (design/BOSS_REWORK.md 1, Phase C; rank.zs, 2026-11-23). Rank 0-100 is the game's difficulty and
 // writes RSQ Monsters' World Tier (every 8 points a colour). Off: the World Tier alone, as before.
 nosave bool   rsqmb_rank_on        = true;   // Difficulty: Rank (on) or World Tier (off)
-nosave bool   rsqmb_rank_ceiling   = true;   // Rank Ceiling (owner 2026-11-25; off then back on 2026-12-08 with a menu toggle): the map sets how high Rank may go, Green (3) on the first to Red (10) on the second-to-last of its set, read from the WAD's own map order (mapchain.zs); play moves it in a window of eight colours under (rank.zs)
+nosave bool   rsqmb_rank_ceiling   = true;   // Rank Ceiling (owner 2026-11-25; off then back on 2026-12-08 with a menu toggle): the map sets how high Rank may go, Blue (3) on the first to Red (10) on the second-to-last of its set, read from the WAD's own map order (mapchain.zs); play moves it in a window of eight colours under (rank.zs)
 nosave float  rsqmb_power_step     = 0.10;   // Your Damage a Colour (owner 2026-11-25): every player's damage + this for each colour of the World Tier above Common (power.zs)
 nosave float  rsqmb_comeback_mult  = 1.5;    // Comeback Damage: a REVENGE or a REVIVE multiplies your damage by this...
 nosave float  rsqmb_comeback_secs  = 10;     // ...for this many seconds (0: none)

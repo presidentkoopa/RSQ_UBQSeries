@@ -206,10 +206,10 @@ extend class RSQSC_GlossaryMenu
 		Add(4, "Hold the Line", "Shield Wall against two or more monsters in the last 2 seconds. It takes the place of Shield Wall.", "+15 on an imp, +6 more a monster, up to +33", "RSQ ShieldSaw");
 		Add(4, "Justice Shot", "Your gun kills it while it winds up an attack, before the attack leaves it.", "+24 on an imp", "nothing extra");
 		Add(4, "Meat Shield", "The monster in your Headlock dies of what another monster threw at you. It takes the place of Ring Out.", "+36 on an imp", "RSQ Melee");
-		Add(4, "Misdirection", "A shot you sent back kills a monster that did not fire it.", "+15 on an imp", "a mod that sends shots back: RSQ Saber, RSQ ShieldSaw, RSQ Melee or RSQ Whip");
+		Add(4, "Misdirection", "A shot you sent back kills a monster that did not fire it.", "+15 on an imp", "a mod that sends shots back: RSQ Saber, RSQ ShieldSaw or RSQ Melee");
 		Add(4, "Perfect Riposte", "The same as Riposte, after a perfect block. It takes the place of Riposte.", "+42 on an imp", "RSQ ShieldSaw or RSQ Saber");
-		Add(4, "Poetic Justice", "A shot you sent back kills the monster that fired it.", "+18 on an imp", "a mod that sends shots back: RSQ Saber, RSQ ShieldSaw, RSQ Melee or RSQ Whip");
-		Add(4, "Rally", "Shots you send back kill one after another, each within 3 seconds.", "+12 on an imp for the second, +24 for the third, then +36", "a mod that sends shots back: RSQ Saber, RSQ ShieldSaw, RSQ Melee or RSQ Whip");
+		Add(4, "Poetic Justice", "A shot you sent back kills the monster that fired it.", "+18 on an imp", "a mod that sends shots back: RSQ Saber, RSQ ShieldSaw or RSQ Melee");
+		Add(4, "Rally", "Shots you send back kill one after another, each within 3 seconds.", "+12 on an imp for the second, +24 for the third, then +36", "a mod that sends shots back: RSQ Saber, RSQ ShieldSaw or RSQ Melee");
 		Add(4, "Read It", "Its shot passes close to you and never hurts you, then you kill it within 3 seconds.", "+30 on an imp", "nothing extra");
 		Add(4, "Return to Sender", "A shot you sent back kills it.", "+24 on an imp; a Hadouken or Swat Back +36; the Guard +30", "a mod that sends shots back: RSQ Saber, RSQ ShieldSaw or RSQ Melee");
 		Add(4, "Riposte", "Block its attack with your shield or saber, then kill it within 3 seconds.", "+24 on an imp", "RSQ ShieldSaw or RSQ Saber");

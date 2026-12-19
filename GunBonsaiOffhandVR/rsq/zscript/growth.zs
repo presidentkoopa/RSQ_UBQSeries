@@ -59,6 +59,64 @@ class RSQGB_Growth : EventHandler
 		}
 	}
 
+	// GUN LEVELS GIVEN OUTRIGHT (2026-12-19, design/ECONOMY.md 5, 8 and 10; owner 05:05 "Gun levels", then 05:50 "BigBoss,
+	// level both guns 1x each and the player 2x once, no change to minibosses"). RSQ Miniboss asks:
+	//   "gun.levels.add"    a Boss win: n levels (1) on the gun that earned the most XP on this map (Map Clear's rule,
+	//                       PerPlayerStats MapMVP: early, the Boss fight is most of a map's XP), else the main hand's
+	//   "gun.levels.hands"  a Big Boss win: n levels (1) on EACH hand's gun (its 2 player levels are "player.levels.add")
+	// A Boss win gave a player level before; with that and the Big Boss's two, a map paid about 2.3 player levels against
+	// 1.25 kiosk purchases. A gun level is a third of a player level: a map is now about 1.8.
+	// n more levels on one gun: the XP from where it stands through them (past any levels already waiting)
+	static void LevelUp(TFLV_WeaponInfo info, int n)
+	{
+		double xp = info.XP, m = info.maxXP;
+		uint lvl = info.level;
+		for (int guard = 0; xp >= m && guard < 100; ++guard) { xp -= m; ++lvl; m = info.GetXPForLevel(lvl + 1); }
+		double need = max(1.0, m - xp);
+		for (int k = 1; k < n; ++k) need += info.GetXPForLevel(lvl + 1 + k);
+		info.AddXP(need);
+	}
+	static void Told(PlayerPawn pawn, TFLV_WeaponInfo info, int n, String why)
+	{
+		String gun = info.wpn ? info.wpn.GetTag() : "";
+		String msg = String.Format("+%d LEVEL%s%s", n, n == 1 ? "" : "S", gun != "" ? ": " .. gun : "");
+		if (!RSQGB_MapClear.Toast(pawn, msg)) pawn.A_Print(msg);
+		if (CI("rsqgb_menusound_debug", 0) || CI("bonsai_debug", 0)) Console.Printf("RSQGB: %d gun level%s given (%s) to player %d's %s", n, n == 1 ? "" : "s", why, pawn.PlayerNumber(), gun);
+	}
+	static int GiveGunLevels(PlayerPawn pawn, int n, String why)
+	{
+		if (!pawn || !pawn.player || n <= 0 || !Expanded()) return 0;   // Expanded Gun Bonsai only
+		let st = TFLV_PerPlayerStats.GetStatsFor(pawn);
+		if (!st) return 0;
+		let info = st.MapMVP();
+		if (!info) info = st.GetInfoForHand(0);
+		if (!info || info.IsIgnored()) return 0;
+		n = min(n, 5);
+		LevelUp(info, n);
+		Told(pawn, info, n, why);
+		return n;
+	}
+	// each hand's gun (the off hand's only when it holds one, and not the same record twice). Returns the guns leveled
+	static int GiveHandLevels(PlayerPawn pawn, int n, String why)
+	{
+		if (!pawn || !pawn.player || n <= 0 || !Expanded()) return 0;   // Expanded Gun Bonsai only
+		let st = TFLV_PerPlayerStats.GetStatsFor(pawn);
+		if (!st) return 0;
+		n = min(n, 5);
+		int guns = 0;
+		TFLV_WeaponInfo first = null;
+		for (int h = 0; h < 2; ++h)
+		{
+			let info = st.GetInfoForHand(h);
+			if (!info || info == first || info.IsIgnored()) continue;
+			if (!first) first = info;
+			LevelUp(info, n);
+			Told(pawn, info, n, why);
+			++guns;
+		}
+		return guns;
+	}
+
 	// player levels given outright (RSQGB_Service "player.levels.add": Miniboss's Boss win, Big Boss win, kiosk helmet). Each
 	// is rsq_gb_player_levels player XP straight onto the record, as Starting Player Levels gives them: past a respec's debt.
 	static int GiveLevels(PlayerPawn pawn, int n, String why)

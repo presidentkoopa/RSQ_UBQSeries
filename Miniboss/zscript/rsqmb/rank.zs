@@ -73,7 +73,11 @@ extend class RSQMB_Handler
 	const RANK_DOWN = 1.5;
 	const RANK_DEATH = 3.0;
 	const RANK_REVIVE = 1.5;        // getting up from DOWN gives back what going DOWN cost (owner 2026-12-07 20:19)
-	const RANK_REVENGE = 2.0;       // the DOWN's first REVENGE (its target killed by you): this much more, once a DOWN
+	// 2026-12-19 (design/ECONOMY.md 7.5, owner: "Farms"): 0, was 2.0. Since RSQ SlowMo's DOWN became "one kill owed", every
+	// get-up IS a kill of the target by your hand, so every DOWN you got up from paid REVIVE and REVENGE both: -1.5 +1.5
+	// +2.0 = +2 Rank for having been killed. A get-up now evens out (REVIVE gives back what DOWN cost) and no more. The
+	// Comeback damage (power.zs) on REVENGE and REVIVE is unchanged.
+	const RANK_REVENGE = 0.0;       // the DOWN's first REVENGE (its target killed by you): this much more, once a DOWN
 	const DIR_HOT = 0.7;
 	const DIR_COAST = 0.15;
 	const DIR_RELAX_MMC = 255;
@@ -234,7 +238,7 @@ extend class RSQMB_Handler
 	const RANK_BOSS_UP = 6.0;       // a Boss won (2026-12-08: was 4 either way)
 	const RANK_BOSS_DOWN = 3.0;     // a Boss lost
 	// MAP LIMIT BACK, ON/OFF IN THE MENU (owner 2026-12-08: removed it, then "bring back map limit ... raise it to 8 ...
-	// toggle on off ... we are ranking up like 9 ranks in the first map now"): the ceiling starts at CEIL_START (3, Green) on
+	// toggle on off ... we are ranking up like 9 ranks in the first map now"): the ceiling starts at CEIL_START (3, Blue: 1 Common, 2 Green, 3 Blue) on
 	// the first map instead of Common, and play moves Rank in a window of CEIL_WINDOW (8) colours under it instead of 3.
 	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
@@ -350,7 +354,7 @@ extend class RSQMB_Handler
 
 	// THE COMEBACK (owner 2026-12-07 20:19, "do both right now"): RSQ SlowMo's DOWN tells power.zs RSQMB_RSQDownJoin.
 	// A REVIVE (you got up) gives back RANK_REVIVE, what going DOWN cost; the DOWN's first REVENGE (a target killed by
-	// you) adds RANK_REVENGE once. So a DOWN you fight your way out of ends +2, one you get up from evens out.
+	// you) adds RANK_REVENGE once (0 since 2026-12-19). So a DOWN you get up from evens out.
 	void RankComeback(int pn, bool revenge)
 	{
 		if (pn < 0 || pn >= MAXPLAYERS) return;
@@ -358,7 +362,7 @@ extend class RSQMB_Handler
 		{
 			if (rkRevenged[pn]) return;
 			rkRevenged[pn] = true;
-			RankAdd(RANK_REVENGE, "a REVENGE");
+			if (RANK_REVENGE > 0) RankAdd(RANK_REVENGE, "a REVENGE");
 		}
 		else RankAdd(RANK_REVIVE, "a REVIVE");
 	}

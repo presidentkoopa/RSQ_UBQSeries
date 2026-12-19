@@ -752,7 +752,7 @@ extend class RSQMB_Handler
 		bfWhy = why;
 	}
 
-	// IGNORE SPAWN RESTRICTIONS (owner 2026-11-06, rsqmb_bf_ignore, off): a due Bossfight comes regardless of the guardrails on
+	// IGNORE SPAWN RESTRICTIONS (owner 2026-11-06, rsqmb_bf_ignore, ON by default: CVARINFO.txt): a due Bossfight comes regardless of the guardrails on
 	// WHEN and WHERE it may land: Too Early (the map's first rsqmb_bf_first s), Low Health (under rsqmb_bf_minhp), Near Exit
 	// (within rsqmb_bf_exit of an exit line), Too Busy (more than rsqmb_bf_busy awake monsters after you) and No Room (the spot:
 	// PlanArrival takes the first candidate spot in front of you without the room, sight and thrall-room tests when none passes

@@ -178,8 +178,11 @@ OptionMenu "RSQ_MeleeOptions"
 	// tip: Opt in: player levels from kicks, quick grenades and Boss wins, the kiosk's helmet, Overcharge, and player upgrades that improve other RSQ mods. Off: none of it, and no other mod changes.
 	Option "Expanded Gun Bonsai", "rsq_gb_expanded", "OnOff"
 	// ca.ancilla.bonsai/PerPlayerStats.zsc NoGun (owner 2026-12-19)
-	// tip: Kicks, quick grenades, throws and the grapple earn player XP, at a gun level's price. Needs Expanded Gun Bonsai.
+	// tip: Kicks, quick grenades, throws and the grapple earn player XP, priced like one more gun's levels. Needs Expanded Gun Bonsai.
 	Option "Player XP Without a Gun", "rsq_gb_nogun", "OnOff", "rsq_gb_expanded"
+	// ca.ancilla.bonsai/WeaponInfo.zsc RSQ_CostOf (2026-12-19, design/ECONOMY.md 6.2)
+	// tip: A gun's level costs XP per Level plus this much for each level it already has, in place of XP per Level times the level. 0: the steeper climb. Needs Expanded Gun Bonsai.
+	Slider "Level Cost Step", "rsq_gb_level_step", 0, 6000, 500, 0, "rsq_gb_expanded"
 	// ca.ancilla.bonsai/upgrades/UpgradeBag.zsc RsqOvercharge (owner 2026-12-19)
 	// tip: Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai.
 	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0, "rsq_gb_expanded"
@@ -217,7 +220,7 @@ OptionMenu "RSQ_MeleeAdvanced"
 	// each the percentage of the map's own count; 0 = not asked (mapclear.zs Goal)
 	// tip: Kills needed for a map clear, as a percent of the map's monsters. 0: not needed.
 	Slider "Clear: Kills", "rsq_gb_mc_kills", 0, 100, 5, 0, "rsq_gb_mapclear"
-	// tip: Secrets needed for a map clear, as a percent of the map's secrets. 0: not needed.
+	// tip: Secrets needed for a map clear, as a percent of the map's secrets. 0: not needed. Not asked while Expanded Gun Bonsai is on.
 	Slider "Clear: Secrets", "rsq_gb_mc_secrets", 0, 100, 5, 0, "rsq_gb_mapclear"
 	// tip: Items needed for a map clear, as a percent of the map's items. 0: not needed.
 	Slider "Clear: Items", "rsq_gb_mc_items", 0, 100, 5, 0, "rsq_gb_mapclear"

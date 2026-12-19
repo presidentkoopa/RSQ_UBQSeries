@@ -7,8 +7,9 @@
 //                 told by name (RSLD_KioskService "kiosk.take"), and that drop is not made. Only when every part is here:
 //                 Boss Kiosk on (rsqmb_kiosk), BD22 VR Reloaded's kiosk service ready (it needs LegenDoom 3.0), RSQ Score's
 //                 bank (RS_ScoreService). Otherwise nothing changes: the Boss drops its legendary as before.
-//   THE OFFERS    three legendary weapons rolled by BD22 VR Reloaded at the Boss's tier (RSLD_KioskService "roll": its
-//                 TierRarity, the Boss's own drop's roll), each on its own gun, priced by rarity (rsqmb_kiosk_price_*).
+//   THE OFFERS    three legendary weapons rolled by BD22 VR Reloaded (RSLD_KioskService "roll.gun": its KioskRarity,
+//                 Common to Rare, the odds climbing with the world's colour: Drop), each on its own gun, priced by rarity
+//                 (rsqmb_kiosk_price_*).
 //                 ONLY GUNS YOU ALREADY HAVE (owner 2026-11-22: "the kiosk should not offer any weapon we do not already
 //                 have ... the point of it was to allow the player to choose a kind of LD effect for a current weapon,
 //                 not get a plasma or bfg way ahead of schedule"): an offer whose gun the buyer does not carry is passed
@@ -204,7 +205,7 @@ class RSQMB_Kiosk : Actor
 	bool luckyUsed;
 	bool luckyArmed;          // the LUCKY button was pulled: the next trigger on an offer is LUCKY, not a purchase
 	bool gunBought;           // ONE WEAPON A KIOSK (owner 2026-11-27): an offer was bought here; the rest are shut (OfferShut)
-	int tier;                 // the Boss's tier as BD22 VR counts it (1 = the first)
+	int tier;                 // the tier its odds were rolled at: the world tier + 1 (2 = Common .. 11 = Red)
 	bool big;                 // a BIG BOSS's kiosk (bigboss.zs): every offer Epic, no LUCKY (nothing to raise)
 	String bossName;
 
@@ -231,7 +232,27 @@ class RSQMB_Kiosk : Actor
 		return clamp(room / TOP, KS_MIN, 1.0);
 	}
 	// ONE WEAPON A KIOSK (owner 2026-11-27: "one weapon purchase per kiosk"): an offer not bought, at a kiosk where one was
-	bool OfferShut(int i) { return gunBought && i >= 0 && i < sold.Size() && !sold[i]; }
+	bool OfferShut(int i) { return gunBought && !SecondOpen() && i >= 0 && i < sold.Size() && !sold[i]; }
+	// THE KIOSK CARD (2026-12-19, design/ECONOMY.md 5.1 and 6.3, owner: "Cut and add a sink"): RSQ Gun Bonsai VR's Regular
+	// Customer card (its class is still RSQGB_Upgrade_Prospector, so "perk" "Prospector"; 0 unless Expanded Gun Bonsai is on
+	// and the card is taken) is what gold is FOR once a Boss's gold is sized by tier. The buyer's level when the kiosk drops:
+	//   1  a Boss kiosk offers one more gun (4)
+	//   2  LUCKY takes Lucky Price in gold (rsqmb_kiosk_lucky_gold, 300) in place of a Score life, while the bank holds it
+	//   3  A SECOND PURCHASE: after the first, the offers left stay open at twice their price; after the second they shut.
+	//      (The helmet is still the kiosk's one purchase when it is taken.)
+	// Three levels (owner 2026-12-19 05:50: "Three levels only"; no price cuts).
+	int cardLv;               // the buyer's card level at the drop
+	int bought;               // weapons bought here
+	bool helmetTaken;
+	static int KioskCard(Actor who)
+	{
+		let gb = Svc("RSQGB_Service");
+		return (gb && who) ? clamp(gb.GetInt("perk", "Prospector", 0, 0, who), 0, 3) : 0;
+	}
+	bool SecondOpen() { return cardLv >= 3 && bought == 1 && !helmetTaken; }
+	int LuckyGold() { return cardLv >= 2 ? max(0, CIK('rsqmb_kiosk_lucky_gold', 300)) : 0; }
+	// an offer's price here: its rarity's, doubled for the second purchase
+	int Priced(int r) { return PriceOf(r) * (bought >= 1 ? 2 : 1); }
 	// ONE LEGENDARY PER WEAPON (BD22 VR, coordinator 2026-12-07): the offer's gun already has a legendary of its own, so BD22
 	// VR would leave the bought one lying; a gun-naming BD22 VR only ("guns.v"), from its "yours" (rarity or effect set)
 	// SPLIT BY HAND (BD22 VR Reloaded 3.0.6.2, owner 2026-12-19: "split"; design/GBOVR_GAMEPLAY.md 6): each hand's copy of a
@@ -370,9 +391,15 @@ class RSQMB_Kiosk : Actor
 	{
 		let lg = Legend();
 		if (!lg || lg.GetInt("ready", "", 0, 0, null) != 1 || !Bank() || !boss) return null;
-		int t = bossTier + 1;
+		// THE RARITY ODDS CLIMB WITH THE WORLD'S COLOUR (bug fix 2026-12-19, design/ECONOMY.md 7.1, owner: "Kiosk"): BD22 VR
+		// Reloaded's KioskRarity moves from 60 / 30 / 10 at the first colour to 5 / 25 / 70 at Red over tiers 2..11 (the world
+		// tier + 1). This passed the fight's 0..4 type bucket + 1 (bossTier, bossfight.zs Tier), which is 1..5, so the odds
+		// never got past 48 / 29 / 23 on a Red map. The bucket still picks the Boss's type; it no longer sets the odds.
+		int t = clamp(RSQMB_Handler.WorldTierNow(), 1, 10) + 1;
 		Actor buyer = Buyer(killer);
-		String all = big ? EpicRoll(lg, t, buyer) : OwnedRoll(lg, t, buyer);
+		int card = KioskCard(buyer);
+		int bossN = BOSS_OFFERS + (card >= 1 ? 1 : 0);   // the kiosk card's extra gun (a Boss kiosk's: 4 guns and the helmet are NOFF)
+		String all = big ? EpicRoll(lg, t, buyer) : OwnedRoll(lg, t, buyer, card >= 1);
 		Array<String> o; all.Split(o, ";");
 		if (o.Size() == 0 || all == "") return null;
 		// beside the 1UP crate (which is on the death spot): a step to the side of the line from the killer, the side
@@ -395,18 +422,19 @@ class RSQMB_Kiosk : Actor
 		if (k.LogOn() && k.ceilFit < 1.0) Console.Printf("RSQMB kiosk: %d map units under the ceiling here: drawn at x%.2f", int(k.ceilingz - k.floorz), k.ceilFit);
 		k.tier = t;
 		k.big = big;
+		k.cardLv = card;
 		k.fy = killer ? k.AngleTo(killer) : 0;
 		k.lastFy = k.fy;
 		k.cardFor = -1; k.sel = -1; k.stripFor = -1;
 		k.hover[0] = -1; k.hover[1] = -1;
-		for (int i = 0; i < o.Size() && i < (big ? BIG_OFFERS : BOSS_OFFERS); i++)
+		for (int i = 0; i < o.Size() && i < (big ? BIG_OFFERS : bossN); i++)
 		{
 			int r = 0;
 			Array<String> f; o[i].Split(f, "|");
 			if (f.Size() >= 2) r = f[1].ToInt();
 			k.offer.Push(o[i]);
 			k.rarity.Push(r);
-			k.price.Push(PriceOf(r));
+			k.price.Push(k.Priced(r));
 			k.sold.Push(false);
 			k.gunCls.Push(lg.GetString("class", o[i], 0, 0, null));
 		}
@@ -425,7 +453,7 @@ class RSQMB_Kiosk : Actor
 					lg.GetString("effect", k.offer[i], 0, 0, null), k.price[i]));
 			let bk = Bank();
 			int bank = (bk && killer) ? bk.GetInt("gold", "", 0, 0, killer) : -1;
-			Console.Printf("RSQMB kiosk t%d: dropped at %.0f %.0f for a tier %d Boss (%s); bank %d G; offers %s", level.maptime, k.home.x, k.home.y, t,
+			Console.Printf("RSQMB kiosk t%d: dropped at %.0f %.0f, odds tier %d (world tier + 1; the fight's bucket %d), Boss %s; bank %d G; offers %s", level.maptime, k.home.x, k.home.y, t, bossTier,
 				boss.GetClassName(), bank, l);
 		}
 		return k;
@@ -468,9 +496,9 @@ class RSQMB_Kiosk : Actor
 	// fight's tier, six at a time on six different guns, so a few rolls see every gun); an offer on a gun he does not carry
 	// is passed over. Each offer on its own gun where he has enough guns; too few, a second, different effect on a gun he has
 	// (as many as it takes); still too few, fewer offers. Up to eight rolls; "" when no gun of his rolled one.
-	static String OwnedRoll(Service lg, int t, Actor who)
+	static String OwnedRoll(Service lg, int t, Actor who, bool extra = false)
 	{
-		if (lg.GetInt("guns.v", "", 0, 0, null) >= 1) return GunsRoll(lg, t, who, false);
+		if (lg.GetInt("guns.v", "", 0, 0, null) >= 1) return GunsRoll(lg, t, who, false, extra);
 		Array<String> got, spare;
 		Array<int> slots;
 		for (int tries = 0; tries < 8 && got.Size() < BOSS_OFFERS; tries++)
@@ -510,10 +538,11 @@ class RSQMB_Kiosk : Actor
 	// puts the legendary on a gun he carries (BD22 VR "give"), and one he no longer carries is refused (GunMissing).
 	// Before this, an offer named one of LegenDoom's nine slots, drawn as that slot's one stand-in gun (8 of BD22's 30 guns,
 	// melee never), and the gun handed over was another of the slot picked at random.
-	static int Choices(bool big)
+	static int Choices(bool big, bool extra = false)
 	{
 		int n = clamp(CIK('rsqmb_kiosk_choices', 3), 1, BOSS_OFFERS);
-		return big && n >= BOSS_OFFERS ? BIG_OFFERS : n;
+		if (big) return n >= BOSS_OFFERS ? BIG_OFFERS : n;
+		return n + (extra ? 1 : 0);   // the kiosk card's one more gun
 	}
 	// THE GUNS A KIOSK MAY OFFER, the one place that decides it: ONLY GUNS HE CARRIES (owner 2026-11-22, "the kiosk should
 	// not offer any weapon we do not already have"; again 2026-12-07 08:47: "we cant give the player weapons. they are enemy
@@ -525,9 +554,9 @@ class RSQMB_Kiosk : Actor
 	// ONE LEGENDARY PER WEAPON (BD22 VR's rule, kept for now, coordinator 2026-12-07): a gun with a legendary of its own
 	// cannot take a bought one, so the guns come from the pool's guns WITHOUT one ("free"); only when none of them rolls an
 	// offer are the rest used, and then a purchase is refused before any gold is taken (GunHeld)
-	static String GunsRoll(Service lg, int t, Actor who, bool big)
+	static String GunsRoll(Service lg, int t, Actor who, bool big, bool extra = false)
 	{
-		int n = Choices(big);
+		int n = Choices(big, extra);
 		String req = big ? "roll.gun.epic" : "roll.gun";
 		int rt = big ? max(t, 5) : t;
 		Array<String> got, gunOf;
@@ -788,12 +817,12 @@ class RSQMB_Kiosk : Actor
 		}
 		bool any = false;
 		for (int i = 0; i < sold.Size(); i++) if (!sold[i] && !OfferShut(i)) any = true;
-		String l1 = gunBought ? "ONE WEAPON PER KIOSK" : (!any ? "SOLD OUT" : (open ? "POINT AT AN OFFER, TRIGGER TO BUY" : "STAND STILL HERE TO SHOP"));
+		String l1 = SecondOpen() ? "SECOND PURCHASE: TWICE THE PRICE" : gunBought ? "ONE WEAPON PER KIOSK" : (!any ? "SOLD OUT" : (open ? "POINT AT AN OFFER, TRIGGER TO BUY" : "STAND STILL HERE TO SHOP"));
 		int gold = -1, lives = -1;
 		let bk = Bank();
 		if (bk && customer) { gold = bk.GetInt("gold", "", 0, 0, customer); lives = bk.GetInt("lives", "", 0, 0, customer); }
 		// (a weapon bought: nothing is left to raise, so no LUCKY line, 2026-11-27)
-		String l2 = big ? "BIG BOSS: EVERY OFFER EPIC" : (gunBought ? "" : (luckyUsed ? "LUCKY USED THIS KIOSK" : (luckyArmed ? "LUCKY: NOW TRIGGER AN OFFER" : "1 LIFE = +1 RARITY, ONE PER KIOSK")));
+		String l2 = big ? "BIG BOSS: EVERY OFFER EPIC" : (gunBought ? "" : (luckyUsed ? "LUCKY USED THIS KIOSK" : (luckyArmed ? "LUCKY: NOW TRIGGER AN OFFER" : (LuckyGold() > 0 && gold >= LuckyGold() ? String.Format("%d G = +1 RARITY, ONE PER KIOSK", LuckyGold()) : "1 LIFE = +1 RARITY, ONE PER KIOSK"))));
 		String l3 = gold >= 0 ? String.Format("GOLD %d G   LIVES %d", gold, max(0, lives)) : "";
 		int worn, rprice;
 		[worn, rprice] = RepairCost(customer);
@@ -1027,17 +1056,18 @@ class RSQMB_Kiosk : Actor
 		// LUCKY's lines only on an offer LUCKY can raise: under Epic, a Boss kiosk's under Rare (LuckyTop; owner 2026-11-27,
 		// "Don't offer it there"); an armed LUCKY on one it cannot raise says so with its rarity, as Epic's always did
 		bool canRaise = r < LuckyTop();
+		bool lgold = LuckyGold() > 0 && gold >= LuckyGold();   // the kiosk card: LUCKY for gold
 		if (sold[i]) { bl = "SOLD"; bc = "D"; }
 		else if (OfferShut(i)) { bl = "ONE WEAPON PER KIOSK"; bc = "D"; }     // a weapon was bought here (2026-11-27)
 		else if (GunMissing(i)) { bl = "YOU DO NOT CARRY THIS GUN"; bc = "R"; }        // no weapon is given (2026-12-07)
 		else if (!Splits() && GunHeld(i)) { bl = "THIS GUN HAS A LEGENDARY ALREADY"; bc = "R"; }   // one legendary per weapon (2026-12-07; an older BD22 VR)
-		else if (luckyArmed) { bl = canRaise ? "LUCKY: TRIGGER, 1 LIFE = +1 RARITY" : RarName(r) .. ": LUCKY CANNOT RAISE IT"; bc = canRaise ? "C" : "D"; }
+		else if (luckyArmed) { bl = canRaise ? (lgold ? String.Format("LUCKY: TRIGGER, %d G = +1 RARITY", LuckyGold()) : "LUCKY: TRIGGER, 1 LIFE = +1 RARITY") : RarName(r) .. ": LUCKY CANNOT RAISE IT"; bc = canRaise ? "C" : "D"; }
 		else if (gold >= price[i] && Splits() && GunHeld(i, selHand)) { bl = String.Format("%d G   TRIGGER: REPLACES %s", price[i], yh ? "OFF HAND'S" : "MAIN HAND'S"); bc = "Y"; }
 		else if (gold >= price[i]) { bl = String.Format("%d G   PULL TRIGGER TO BUY", price[i]); bc = "Y"; }
 		else { bl = String.Format("%d G   NEED %d G MORE", price[i], price[i] - gold); bc = "R"; }
 		Text(G_CARD, bl, bc, 0, left + 8 * K, top - 91 * K, d + 0.5, SMALLK * 0.85, 1, rv * 30, false, luckyArmed && canRaise && !OfferShut(i));
 		if (!sold[i] && !OfferShut(i) && !luckyUsed && canRaise)
-			Text(G_CARD, lives > 0 ? "LUCKY: THE BUTTON BELOW, 1 LIFE" : "LUCKY: NO LIFE TO SPEND", lives > 0 ? "C" : "D", 0,
+			Text(G_CARD, lgold ? String.Format("LUCKY: THE BUTTON BELOW, %d G", LuckyGold()) : (lives > 0 ? "LUCKY: THE BUTTON BELOW, 1 LIFE" : "LUCKY: NO LIFE TO SPEND"), (lgold || lives > 0) ? "C" : "D", 0,
 				left + 8 * K, top - 102 * K, d + 0.5, SMALLK * 0.75, 1, rv * 32);
 		gCX[G_CARD] = 0; gCZ[G_CARD] = LZ(190);   // it grows out of the offers' row
 		gPop[G_CARD] = level.maptime; gGone[G_CARD] = 0;
@@ -1736,6 +1766,9 @@ class RSQMB_Kiosk : Actor
 		int got = lg.GetInt("give", offer[i], hand, 0, customer);	// the buying hand's record (BD22 VR 3.0.6.2; older ones read 0)
 		sold[i] = true;
 		gunBought = true;     // one weapon a kiosk (2026-11-27): the other offers are shut from now
+		bought++;
+		// the kiosk card's second purchase: the offers left stay open, at twice their price
+		if (SecondOpen()) for (int j = 0; j < offer.Size(); j++) if (!sold[j] && !IsHelmet(j)) price[j] = Priced(rarity[j]);
 		A_StartSound("misc/p_pkup", CHAN_AUTO, 0, 1.0);
 		Flash(i);
 		Word(i, "SOLD!", "Y");
@@ -1748,7 +1781,8 @@ class RSQMB_Kiosk : Actor
 			price[i], bank, after, got == 1 ? "taken" : (got == 2 ? "left lying (he already carries one on that gun)" : "not made"));
 		if (got == 2) Toast("YOU HAVE ONE: IT WAITS AT YOUR FEET");
 		else if (got == 1 && swapsOld) Toast("REPLACED YOUR LEGENDARY ON THAT GUN");
-		if (CF('rsqmb_kiosk_once', 1) != 0) leaveAt = level.maptime + 70;
+		if (SecondOpen()) Toast("SECOND PURCHASE OPEN: TWICE THE PRICE");
+		else if (CF('rsqmb_kiosk_once', 1) != 0) leaveAt = level.maptime + 70;
 	}
 
 	// the helmet taken: a player level from RSQ Gun Bonsai VR, no gold; the kiosk's one purchase (the guns shut)
@@ -1771,6 +1805,7 @@ class RSQMB_Kiosk : Actor
 		}
 		sold[i] = true;
 		gunBought = true;     // the kiosk's one purchase: the guns shut
+		helmetTaken = true;
 		A_StartSound("misc/p_pkup", CHAN_AUTO, 0, 1.0);
 		Flash(i);
 		Word(i, "LEVEL UP!", "B");
@@ -1794,6 +1829,7 @@ class RSQMB_Kiosk : Actor
 		let bk = Bank(), lg = Legend();
 		if (!bk || !lg) return;
 		String why = "";
+		bool payGold = LuckyGold() > 0 && bk.GetInt("gold", "", 0, 0, customer) >= LuckyGold();   // the kiosk card, level 2
 		if (sold[i]) why = "sold";
 		else if (IsHelmet(i)) why = "the helmet has no rarity to raise";     // (2026-12-19)
 		else if (OfferShut(i)) why = "a weapon was already bought at this kiosk";     // one weapon a kiosk (2026-11-27)
@@ -1802,7 +1838,7 @@ class RSQMB_Kiosk : Actor
 		else if (luckyUsed) why = "LUCKY already used at this kiosk";
 		else if (rarity[i] >= 3) why = "already Epic";
 		else if (!big && rarity[i] >= 2) why = "a Boss kiosk's offers stop at Rare";   // owner 2026-11-25: orange is the Big Boss's
-		else if (bk.GetInt("lives", "", 0, 0, customer) <= 0) why = "no Score life to spend";
+		else if (!payGold && bk.GetInt("lives", "", 0, 0, customer) <= 0) why = "no Score life to spend";
 		String up = why == "" ? lg.GetString("raise", offer[i], 0, 0, null) : "";
 		if (why == "" && up == "") why = "nothing to raise to on that gun";
 		luckyArmed = false;
@@ -1818,17 +1854,26 @@ class RSQMB_Kiosk : Actor
 			if (LogOn()) Console.Printf("RSQMB kiosk t%d: LUCKY refused on offer %d: %s", level.maptime, i, why);
 			return;
 		}
-		// the life spent here is not a lost Boss fight (tierup.zs LossTick)
-		let mh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
-		if (mh) mh.kioskLifeTic = level.maptime;
-		int left = bk.GetInt("life.spend", "kiosk LUCKY", 0, 0, customer);
-		if (left < 0) return;
+		int left = -1;
+		if (payGold)
+		{
+			if (bk.GetInt("gold.spend", "kiosk: LUCKY", LuckyGold(), 0, customer) < 0) return;
+			left = bk.GetInt("lives", "", 0, 0, customer);
+		}
+		else
+		{
+			// the life spent here is not a lost Boss fight (tierup.zs LossTick)
+			let mh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
+			if (mh) mh.kioskLifeTic = level.maptime;
+			left = bk.GetInt("life.spend", "kiosk LUCKY", 0, 0, customer);
+			if (left < 0) return;
+		}
 		String was = offer[i];
 		int wr = rarity[i];
 		offer[i] = up;
 		Array<String> f; up.Split(f, "|");
 		rarity[i] = f.Size() >= 2 ? f[1].ToInt() : wr + 1;
-		price[i] = PriceOf(rarity[i]);
+		price[i] = Priced(rarity[i]);
 		luckyUsed = true;
 		A_StartSound("misc/p_pkup", CHAN_AUTO, 0, 1.0);
 		A_StartSound("misc/teleport", CHAN_AUTO, CHANF_OVERLAP, 0.5);
@@ -1842,8 +1887,8 @@ class RSQMB_Kiosk : Actor
 		if (!pip) LuckyLand(i);
 		noteSig = "";
 		cardSig = "";
-		if (LogOn()) Console.Printf("RSQMB kiosk t%d: LUCKY on offer %d with the %s hand: a Score life spent (%d left); %s %s -> %s %s, price %d G",
-			level.maptime, i, hand ? "off" : "main", left, RarName(wr), lg.GetString("effect", was, 0, 0, null), RarName(rarity[i]),
+		if (LogOn()) Console.Printf("RSQMB kiosk t%d: LUCKY on offer %d with the %s hand: %s (%d lives left); %s %s -> %s %s, price %d G",
+			level.maptime, i, hand ? "off" : "main", payGold ? String.Format("%d G spent", LuckyGold()) : "a Score life spent", left, RarName(wr), lg.GetString("effect", was, 0, 0, null), RarName(rarity[i]),
 			lg.GetString("effect", offer[i], 0, 0, null), price[i]);
 	}
 

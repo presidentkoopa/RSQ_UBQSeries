@@ -60,7 +60,7 @@ class RS_ScoreHUD : EventHandler
 	static ui void Migrate()
 	{
 		let ver = CVar.FindCVar("rs_score_cfgver");
-		if (!ver || ver.GetInt() >= 5) return;
+		if (!ver || ver.GetInt() >= 6) return;
 		int from = ver.GetInt();
 		let x = CVar.FindCVar("rs_score_x");
 		if (from < 1 && x && x.GetInt() == 85) x.SetInt(50);
@@ -81,7 +81,11 @@ class RS_ScoreHUD : EventHandler
 		// 10000; any other saved value is kept. On most maps the bar is this floor: a Score life every 10000 points.
 		let iv = CVar.FindCVar("rs_score_interval");
 		if (from < 5 && iv && iv.GetInt() == 5000) iv.SetInt(10000);
-		ver.SetInt(5);
+		// Version 6 (2026-12-19, design/ECONOMY.md 7.15): Fewest Monsters (rs_score_monstermin) 140, the old default, becomes
+		// 1; any other saved value is kept. 140 made a small map of big monsters ask for several times the points it holds.
+		let mm = CVar.FindCVar("rs_score_monstermin");
+		if (from < 6 && mm && mm.GetInt() == 140) mm.SetInt(1);
+		ver.SetInt(6);
 	}
 
 	override void RenderOverlay(RenderEvent e)

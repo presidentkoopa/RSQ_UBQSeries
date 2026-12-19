@@ -51,6 +51,7 @@ class RS_ScoreHandler : EventHandler
 		Census();
 		ComputeThreshold();
 		m_censusAgain = true;   // and once more after the first tic (CensusAfterFirstTic)
+		m_censusLate = true;    // and a second in
 
 		// Score_CalcMapPoints' tail: rescale each player's progress against the new
 		// map's threshold, so 40% of the way there stays 40% of the way there even
@@ -146,9 +147,31 @@ class RS_ScoreHandler : EventHandler
 	// WorldTick, then RunThinkers, then maptime++, p_tick.cpp:171-183) the map's monsters all stand. The census is taken
 	// again there, whole, which is O(monsters) and stays exact: anything that died in tic 0 was already taken off.
 	// What this also counts: monsters an ACS OPEN script spawned in that first tic (map population, not farming).
+	// THE CENSUS ONCE MORE, A SECOND IN (2026-12-19, found on the rig in the owner's load order; design/ECONOMY.md 7.21, owner:
+	// "Yes, fix default play"): Brutal Doom 22's and XMVE's monsters are put on the map by spawner actors that take longer
+	// than one tic, so the census after the first tic still misses nearly all of them: Doom II MAP08 stood at 144 monsters
+	// and 54,645 spawn health by tic 18, and both censuses read 5 monsters, 800 points. The bar was then its least size
+	// (Round To, 10000) on every map of that load order, whatever the map held (a full MAP08 paid about 17 lives), and
+	// Untouchable began at its least sizes. The census is taken a third time at one second, for every bar.
 	private bool m_censusAgain;
+	private bool m_censusLate;
 	private void CensusAfterFirstTic()
 	{
+		if (m_censusLate && level.maptime >= 35)
+		{
+			m_censusLate = false;
+			int was = threshold;
+			Census();
+			ComputeThreshold();
+			if (threshold != was)
+				for (int i = 0; i < MAXPLAYERS; i++)
+				{
+					if (!playeringame[i] || !players[i].mo) { continue; }
+					let tr = GetTracker(players[i].mo);
+					if (tr) tr.score = int(threshold * tr.scorePercent);
+				}
+			if (DebugOn()) Console.Printf("RS_Score: census one second in: %d monsters, %d points, threshold %d", totalMonsters, totalPoints, threshold);
+		}
 		if (!m_censusAgain || level.maptime < 1) return;
 		m_censusAgain = false;
 		int before = threshold;
@@ -228,11 +251,29 @@ class RS_ScoreHandler : EventHandler
 		}
 	}
 
+	// RSQ Gun Bonsai VR's Expanded Gun Bonsai, by name (absent: off)
+	static bool ExpandedOn() { let c = CVar.FindCVar("rsq_gb_expanded"); return c && c.GetInt() != 0; }
+	// the tier row every kill on the map gets at the World Tier now (RSQ Monsters' rsq_mon_worldtier, by name; its Tiers
+	// off or absent: none). The same numbers as rows_roster.zs's tier rows.
+	static double WorldTierRow()
+	{
+		static const double ROW[] = { 0, 0, 0.10, 0.15, 0.25, 0.20, 0.35, 0.25, 0.30, 0.35, 0.40 };
+		let on = CVar.FindCVar("rsq_mon_bdtier");
+		let wt = CVar.FindCVar("rsq_mon_worldtier");
+		if (!wt || (on && !on.GetBool())) return 0;
+		return ROW[clamp(wt.GetInt(), 1, 10)];
+	}
+	bool expandedBar;   // this map's bar was sized the Expanded way (ComputeThreshold)
+
 	private void ComputeThreshold()
 	{
 		int avg = (totalMonsters > 0) ? (totalPoints / totalMonsters) : 0;
 
-		int monMin   = CvarInt("rs_score_monstermin",    140);
+		// 2026-12-19 (design/ECONOMY.md 7.15): Fewest Monsters defaults to 1, was 140. Under 140 monsters the bar was sized as
+		// if the map had 140 of its average monster, so a small map of big monsters asked for several times what it holds
+		// (Doom II MAP07: 19 monsters, about 20,000 points, a bar of 70,000-80,000). Now it is half the map's own points
+		// there too, never under Round To.
+		int monMin   = CvarInt("rs_score_monstermin",      1);
 		int monMax   = CvarInt("rs_score_monstermax",    800);
 		int scalar   = CvarInt("rs_score_monsterscalar",  50);
 		int interval = max(CvarInt("rs_score_interval", 10000), 1);
@@ -242,6 +283,25 @@ class RS_ScoreHandler : EventHandler
 
 		threshold = max(interval, ((pts + interval / 2) / interval) * interval);
 		int fixedPts = CvarInt("rs_score_life_points", 0);   // Points per Life, the front page (owner 2026-12-15)
+		// EXPANDED GUN BONSAI: THE BAR IS SIZED FROM WHAT THE MAP WILL PAY (2026-12-19, design/ECONOMY.md 6.1, owner: "1 a
+		// map"). The bar above is half the map's BASE points, but a kill pays base x (1 + its bonus rows + its tier row) x
+		// Rank's multiplier, so from Doom II MAP05 on a full map filled it 3 to 6 times (each life +6 Rank), while MAP01-04
+		// filled it under once. With RSQ Gun Bonsai VR's Expanded Gun Bonsai on (rsq_gb_expanded, by name), the bar is
+		//   the map's points x (1 + 0.4 + the World Tier's row) x Rank's multiplier now / Lives per Map (1)
+		// rounded to 5000, never under 5000: 0.4 is an average kill's bonus rows (a plain player gets about 0.8 of a life
+		// from a full map, a stylish one 1), the tier row is the one every kill on the map will get (rows_roster.zs), and
+		// Rank's multiplier is the one every payment gets (RankMult). About one life a full map at every tier and map size;
+		// the Boss's life crate is on top. Fewest / Most Monsters, Target Size and Round To are not used then.
+		expandedBar = false;
+		if (fixedPts <= 0 && ExpandedOn() && totalPoints > 0)
+		{
+			let lc = CVar.FindCVar("rs_score_lives_per_map");
+			double lives = lc ? clamp(lc.GetFloat(), 0.25, 4.0) : 1.0;
+			double expect = double(totalPoints) * (1.0 + 0.4 + WorldTierRow()) * RankMult();
+			int stp = 5000;
+			threshold = max(stp, int((expect / lives + stp / 2) / stp) * stp);
+			expandedBar = true;
+		}
 		if (fixedPts > 0) threshold = fixedPts;
 		lastLifePts = fixedPts;
 
@@ -303,7 +363,7 @@ class RS_ScoreHandler : EventHandler
 		let tr = GetTracker(mo);
 		if (!tr) { return; }
 
-		int mode = CvarInt("rs_score_startmode", 2);   // 2026-11-27: the default is Plus Rewards (owner: "Keep lives and total")
+		int mode = CvarInt("rs_score_startmode", 3);   // the default is Everything since 2026-12-14 (the owner's own setting became the series default); it was Plus Rewards (2) from 2026-11-27
 
 		// every tic the tracker keeps is a map tic, and a new map's clock starts again at 0: all of them start clean
 		// (tracker.zs NewMap: the HUD's glows, slow motion's cooldown, Spree, the breakdown, the chains, Rainbow)

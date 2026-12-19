@@ -67,16 +67,16 @@ RSQ Monsters has no keys: it changes the monsters you fight. "Kit" is the tier k
 | Set Monster Set to ColorfulHell | From the next map (or a restart) every Doom monster is Colourful Hell's. With the spawn caps at their default (Common) every spawn is the Common one, then raised by the Monster Tier; Doom's projectiles of six monsters become Colourful Hell's | Monster Set: ColorfulHell (default BD22 XMVE) |
 | Set Monster Tier to Cyan, Brown, FireBlu or Gray with ColorfulHell monsters | The colour is stepped past while it is off: Cyan and Brown come as Yellow, FireBlu and Gray as Red. A colour switched off is never stepped into Black or White | Monster Set: ColorfulHell; Extra Colours: Off (default) |
 | Raise a family's spawn cap (Test and Debug, ColorfulHell Spawn Caps) | That family rolls Colourful Hell's own weights up to that colour, then the Monster Tier raises the roll; 13 is the family's whole roll, Black, White and EX bosses included | Monster Set: ColorfulHell; Caps On: On (default) |
-| Set Extra Colours to On or Half | Cyan, Brown, Abyss, FireBlu and Gray spawn (Half: Cyan, Brown and Abyss half as often) and are no longer stepped past | Monster Set: ColorfulHell (default Off) |
+| Set Extra Colours to On or Half | Cyan, Brown, Abyss, FireBlu and Gray spawn (Half: Cyan, Brown and Abyss half as often) and are no longer stepped past | Monster Set: ColorfulHell (default On) |
 | Set Black Boss or White Boss to Off | A Black boss comes as Red; a White one as Black (Red with both off). This holds for spawns, tier changes and RSQ Miniboss's picks | (default On) |
-| Set EX Bosses | How often a Black or White boss that has an EX form comes as it: Never, Rare (24 in 256, default), Half, Always | ColorfulHell monsters |
+| Set EX Bosses | How often a Black or White boss that has an EX form comes as it: Never, Rare (24 in 256), Half (default), Always | ColorfulHell monsters |
 | Set White Arachnotron Boss, Black Lost Soul Boss or White Mastermind Boss | Which body that boss gets: Spider (default), Old, Fusion or New; Queen Bee (default) or Old; Armed (default), Everlasting or Either. A tier change to that colour gives the same pick | ColorfulHell monsters |
 | Turn on Tier Icons | The tier's gem (Common A to White M) floats up off each monster and shows for 30 tics: once a second off a kit monster, from its own loops off a ColorfulHell monster | Tier Icons: On (default Off) |
 | Turn Painted Colour Art off | Kit monsters wear the tint only | Painted Colour Art: Off (default On) |
 | Turn Tiers off | Every kit stands down to its mod's own look and numbers, and the Monster Tier counts as Common everywhere (ColorfulHell spawns, RSQ Miniboss's fights); a Boss won or lost does not move it. On again, each kit goes back, plus every step made while it was off. Monsters spawned while it was off get a kit on the next map | Tiers: Off (default On) |
 | Change tier with On Tier Change set | Keep Share: the share of health lost is kept even on an instant change. Always Full: full health after every change | On Tier Change (default Instant Full) |
 | Set Cyan Monsters Dodge, Lead-Aimed Shots, Red Boss Form, Orange Revenant, Normal Rocket Damage, Abyss Shot Markers | Colourful Hell's own switches for its monsters (Test and Debug, ColorfulHell Switches) | ColorfulHell monsters |
-| Set Boss From or Thralls From | RSQ Miniboss takes its Boss from the map's own monsters (Monster Set) or Colourful Hell, and its thralls as the Boss, from Colourful Hell, or from the map's own monsters | RSQ Miniboss |
+| Set Boss From or Thralls From | RSQ Miniboss takes its Boss from the map's own monsters (Monster Set) or Colourful Hell, and its thralls as the Boss, from Colorful Hell (default), or from the map's own monsters | RSQ Miniboss |
 
 ## Keys
 

@@ -108,6 +108,10 @@ nosave int   rsqvr_gold_value    = 5;     // Gold per Bit
 nosave int   rsqvr_gold_fountain = 20;    // Boss Gold Fountain: gold bits a Boss throws on top of its bits
 nosave int   rsqvr_gold_champion = 6;     // Champion Gold Fountain: gold bits a legendary champion throws on top (only a champion LegenDoom made legendary drops gold since 2026-11-25)
 nosave int   rsqvr_gold_bigboss  = 180;   // Big Boss Gold Fountain (owner 2026-11-25: "the big boss can leave a lot"; 180 the same night: one Epic offer, 900 gold at 5 a bit)
+nosave bool  rsqvr_gold_tiered    = true;  // Tier-Sized Boss Gold (2026-12-19, design/ECONOMY.md 6.3): with RSQ Gun Bonsai VR's Expanded Gun Bonsai on, a Boss's and a Big Boss's gold is a fountain sized by the World Tier, and none of its own bits are gold
+nosave int   rsqvr_gold_boss_base = 40;    // ...a Boss's fountain at the first color, in gold bits
+nosave int   rsqvr_gold_boss_step = 8;     // ...and more for each color of the World Tier above it
+nosave int   rsqvr_gold_big_step  = 20;    // ...a Big Boss's (on top of Big Boss Gold Fountain) for each color
 nosave int   rsqvr_gold_life     = 20;    // Gold Bits Vanish After: seconds (owner 2026-11-25: gold lasts longer than other bits; never less than Bits Vanish After)
 nosave bool  rsqvr_gold_log      = false; // Gold Log: a line for every kill that threw gold and every gold bit picked up
 // STEEL BITS (design/WEAPON_CONDITION.md, 2026-11-16): repair the guns in your hands, through RSQ Gun Cards' Weapon Condition

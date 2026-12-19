@@ -887,7 +887,16 @@ class RSQSM_Clock : EventHandler
 			Log("wristcross.burst", "refused: not enough adrenaline");
 			return;
 		}
-		if (adrOn) adr = max(0.0, adr - 100.0 * (ms / 1000.0) / AdrSecs() * CostK());
+		if (adrOn)
+		{
+			// RSQ Gun Bonsai VR's Adrenal card (2026-12-19, design/ECONOMY.md 5.1; "perk" is 0 unless Expanded Gun Bonsai is on
+			// and the card is taken): the burst costs 5 adrenaline less a level, never under 10
+			double cost = 100.0 * (ms / 1000.0) / AdrSecs() * CostK();
+			let gbs = ServiceIterator.Find("RSQGB_Service").Next();
+			int al = (gbs && mo) ? clamp(gbs.GetInt("perk", "Adrenal", 0, 0, mo), 0, 5) : 0;
+			if (al > 0) cost = max(10.0, cost - 5.0 * al);
+			adr = max(0.0, adr - cost);
+		}
 		Trigger("wristcross.burst", CAT_BURST, ms, Depth(), false, who);
 		if (mo)
 		{

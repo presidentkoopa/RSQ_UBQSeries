@@ -39,6 +39,7 @@ class RS_ScoreTracker : Inventory
 	// ---- gold (gold.zs; design/KIOSK.md): the Boss kiosk's bank ------------
 	int  gold;               // banked: kept across maps, never lost on death
 	int  goldEarned;         // every gold ever banked (never goes down; the kiosk's per-Boss log reads it)
+	double goldCarry;        // the part of a gold deposit under one gold, kept for the next (gold.zs Add, 2026-12-19)
 	int  goldSpent;          // every gold ever spent
 	int  goldMap;            // banked on this map
 	int  goldTic;            // the tic gold last came in (the HUD's pop)
@@ -59,7 +60,7 @@ class RS_ScoreTracker : Inventory
 		if (level.maptime % 35 != 3) return;
 		let gb = RSSC_Lookup.Find("RSQGB_Service").Next();
 		perkSteady = gb ? clamp(gb.GetInt("perk", "SteadyEye", 0, 0, owner), 0, 20) : 0;
-		perkGold = gb ? clamp(gb.GetInt("perk", "Prospector", 0, 0, owner), 0, 20) : 0;
+		perkGold = 0;   // 2026-12-19: the Prospector card (+10% gold a level) is RSQ Miniboss's kiosk card now (Regular Customer): no gold bonus
 	}
 	double critSetTo;        // the chance set (0..1), when critChanceSet (not "critChance": names are case-blind, CritChance() below)
 	double critSeed;         // CritStart() when it was set
@@ -76,16 +77,23 @@ class RS_ScoreTracker : Inventory
 		return clamp(b, 0.0, 1.0);
 	}
 
+	// STEADY EYE (RSQ Gun Bonsai VR's card; 2026-12-19, design/ECONOMY.md 5.1, owner: "Full purchase"): +4 in 100 crit
+	// chance a level AND +4 to Crit Boost's cap a level (60% at level 5). It was +1 a level under a fixed 40% cap: 5 points
+	// in all, against a kiosk purchase worth +40% damage on a gun. A crit is x2, so a level is about +4% damage on every
+	// gun at the start of a chain and up to +8% at the cap.
+	const STEADY_STEP = 0.04;
+	clearscope double CritCap() const { return clamp(clamp(rs_score_crit_boost_cap, 0.0, 1.0) + STEADY_STEP * perkSteady, 0.0, 1.0); }
+
 	clearscope double CritChance() const
 	{
 		double start = CritStart();
 		double c = critChanceSet ? critSetTo + (start - critSeed) : start;
-		return clamp(c + 0.01 * perkSteady, 0.0, 1.0);   // + Gun Bonsai VR's Steady Eye (0 unless opted in)
+		return clamp(c + STEADY_STEP * perkSteady, 0.0, 1.0);   // + Gun Bonsai VR's Steady Eye (0 unless opted in)
 	}
 
 	void SetCritChance(double chance)
 	{
-		critSetTo     = clamp(chance - 0.01 * perkSteady, 0.0, 1.0);   // kept without Steady Eye, which CritChance() adds back
+		critSetTo     = clamp(chance - STEADY_STEP * perkSteady, 0.0, 1.0);   // kept without Steady Eye, which CritChance() adds back
 		critSeed      = CritStart();
 		critChanceSet = true;
 	}

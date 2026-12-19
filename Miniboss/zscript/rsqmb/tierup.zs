@@ -83,7 +83,21 @@ extend class RSQMB_Handler
 		// PLAYER LEVELS FOR A WON FIGHT (owner 2026-12-19 02:08: "successful miniboss / bossfights"; "big boss ... just +2
 		// levels"): RSQ Gun Bonsai VR's "player.levels.add" for every player in the game (the fight is the team's). The killer's
 		// banner carries +n PLAYER LEVEL(S); the others get it as a toast.
-		int pl = WinPlayerLevels(b.big ? CI('rsqmb_bigwin_plevels', 2) : CI('rsqmb_win_plevels', 1), killer);
+		// THE WIN'S LEVELS (2026-12-19, design/ECONOMY.md 8 and 10; owner 05:05 "Gun levels", 05:50 "BigBoss, level both guns
+		// 1x each and the player 2x once, no change to minibosses"), all through RSQ Gun Bonsai VR, Expanded Gun Bonsai only:
+		//   a Boss      Boss Win (rsqmb_win_plevels, 1) GUN levels on the gun that earned the most XP on this map
+		//   a Big Boss  Big Boss Win (rsqmb_bigwin_plevels, 2) PLAYER levels, on the banner, and Big Boss Win: Both Guns
+		//               (rsqmb_bigwin_guns, 1) levels on each hand's gun
+		// The gun levels are announced by Gun Bonsai VR's own toast. A Gun Bonsai VR without these requests answers 0.
+		int pl = 0;
+		if (b.big)
+		{
+			pl = WinPlayerLevels(CI('rsqmb_bigwin_plevels', 2), killer);
+			WinGunLevels(CI('rsqmb_bigwin_guns', 1), true);
+		}
+		else WinGunLevels(CI('rsqmb_win_plevels', 1), false);
+		let gbw = RSQMB_Kiosk.Svc("RSQGB_Service");   // cards that pay on a won fight (Gun Bonsai VR's Grenade Belt)
+		for (int wi = 0; gbw && wi < MAXPLAYERS; wi++) if (playeringame[wi] && players[wi].mo) gbw.GetInt("boss.won", "", b.big, 0, players[wi].mo);
 		String spec = up ? String.Format("%s|tierup:%d", bw, upTo) : bw;
 		if (pl > 0) spec = spec .. String.Format("|plevels:%d", pl);
 		bool drawn = Banner(spec, killer) > 0;
@@ -184,6 +198,18 @@ extend class RSQMB_Handler
 		if (!k)
 			Console.Printf("RSQ Boss: no kiosk this win (%s): the Boss drops its legendary instead", !RSQMB_Kiosk.Legend() ? "no BD22 VR Reloaded kiosk service"
 				: (RSQMB_Kiosk.Legend().GetInt("ready", "", 0, 0, null) != 1 ? "BD22 VR Reloaded's LD mode is off (no LegenDoom)" : (!sc ? "no RSQ Score bank" : "no offer rolled")));
+	}
+
+	// n gun levels to every player in the game (RSQ Gun Bonsai VR's "gun.levels.add"; it toasts each player itself)
+	// hands: on each hand's gun (a Big Boss); else on the gun that earned the most XP this map (a Boss)
+	void WinGunLevels(int n, bool hands)
+	{
+		if (n <= 0) return;
+		let gb = RSQMB_Kiosk.Svc("RSQGB_Service");
+		if (!gb) return;
+		for (int i = 0; i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo) gb.GetInt(hands ? "gun.levels.hands" : "gun.levels.add", hands ? "a Big Boss win" : "a Boss win", n, 0, players[i].mo);
+		if (debug) Console.Printf("RSQMB win: %d gun level%s %s (Gun Bonsai VR)", n, n == 1 ? "" : "s", hands ? "on each hand's gun" : "on the map's top gun");
 	}
 
 	// n player levels to every player in the game (RSQ Gun Bonsai VR); what the killer got (0: none given, no GBOVR, n 0)

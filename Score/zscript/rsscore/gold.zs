@@ -41,8 +41,15 @@ class RS_ScoreGold : EventHandler
 	{
 		let tr = TrackerOf(pawn);
 		if (!tr || amount <= 0) return tr ? tr.gold : -1;
-		amount = max(1, int(round(amount * RS_ScoreHandler.RankMult())));   // Rank's multiplier (handler.zs RankMult)
-		if (tr.perkGold > 0) amount = int(round(amount * (1.0 + 0.1 * tr.perkGold)));   // Gun Bonsai VR's Prospector (opted in only)
+		// THE FRACTION IS CARRIED, NOT ROUNDED A DEPOSIT (2026-12-19, design/ECONOMY.md 7.13): gold comes in 5-gold bits, and
+		// each bit was rounded on its own: at Rank 10 a bit of 5 x 1.1 = 5.5 banked 6 (+20%, not +10%), at Rank 30 6.5 banked
+		// 7 (+40%, not +30%). The exact amount is kept (tracker goldCarry) and whole gold banked as it adds up.
+		double exact = amount * RS_ScoreHandler.RankMult();   // Rank's multiplier (handler.zs RankMult)
+		if (tr.perkGold > 0) exact *= 1.0 + 0.1 * tr.perkGold;   // Gun Bonsai VR's Prospector (opted in only)
+		exact += tr.goldCarry;
+		amount = int(floor(exact + 0.0001));
+		tr.goldCarry = exact - amount;
+		if (amount <= 0) return tr.gold;
 		tr.gold += amount;
 		tr.goldEarned += amount;
 		tr.goldMap += amount;

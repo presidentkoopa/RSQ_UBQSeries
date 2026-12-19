@@ -233,10 +233,12 @@ OptionMenu "RSQSC_Test"
 	StaticText "Reward Target", 1
 	// tip: What a new map keeps of the score: nothing, the total, the total and rewards, or everything.
 	Option "New Map Keeps", "rs_score_startmode", "RSQSC_Start"
+	// tip: The Score lives a full map's bar pays, not counting a Boss's life crate. The bar is sized from what the map's monsters, tier and your Rank will pay. Needs RSQ Gun Bonsai VR's Expanded Gun Bonsai; the four rows below are not used then.
+	Slider "Lives per Map", "rs_score_lives_per_map", 0.5, 3.0, 0.5, 1
 	// tip: The reward target's size against the map's monsters, in percent.
 	Slider "Target Size", "rs_score_monsterscalar", 10, 200, 5, 0
 	// tip: The target counts at least this many monsters.
-	Slider "Fewest Monsters", "rs_score_monstermin", 0, 500, 10, 0
+	Slider "Fewest Monsters", "rs_score_monstermin", 0, 500, 1, 0
 	// tip: The target counts at most this many monsters.
 	Slider "Most Monsters", "rs_score_monstermax", 100, 2000, 50, 0
 	// tip: The target is rounded to this many points.

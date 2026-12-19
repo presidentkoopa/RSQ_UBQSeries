@@ -108,4 +108,5 @@ user  int    ubqs_lefty         = -1;     // which controller the rumble goes to
                                           // 0 right-handed, 1 left-handed. The engine already answers
                                           // this; the row is Rumble Hand (Test and Debug)
 user  int    ubqs_remote_level  = 2;      // the training remote's starting level
+server int   ubqs_remote_paid   = 2;      // Remote Paid Rounds (2026-12-19, design/ECONOMY.md 7.4): rounds cleared on a map that pay RSQ Score and heal; past them it is practice. 0: no limit
 user  int    ubqs_diag          = 0;      // 1 blade-line dots, 2 glow telemetry (log + overlay)

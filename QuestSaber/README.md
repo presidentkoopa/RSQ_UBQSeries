@@ -51,7 +51,7 @@ A lightsaber for your own hands: it cuts what your real swing passes it through,
 | Press Brutal Doom's Dual button (+user3) with the saber in the main hand | The second saber is put away (the off hand goes back to its empty hand or the Force hand), or brought out again | Dual Sabers: On (default) |
 | With the second saber or the bare Force hand in the off hand and a gun in the main hand, flick the gun's barrel down 45 degrees within 4 tics to 40 degrees below level | The gun's own Reload state starts. Raise it above 15 degrees below level before the next flick | A main-hand gun with a Reload state |
 | Open the options and press Training Remote with a saber in a hand | The training remote appears 112 units ahead, circles you between 56 and 300 units away, beeps, glows and fires red bolts at you: 2 damage each | |
-| Turn a bolt back into the remote | A hit, and it is knocked away. Four hits within the round's 30 seconds: REMOTE DOWN, 25 health, and after 3 seconds it rises one round harder | |
+| Turn a bolt back into the remote | A hit, and it is knocked away. Four hits within the round's 30 seconds: REMOTE DOWN, 25 health, and after 3 seconds it rises one round harder. Only the first 2 rounds you clear on a map pay RSQ Score and heal; after that it is practice (REMOTE DOWN! practice) | Remote Paid Rounds: 2 (default) |
 | Let the round's 30 seconds run out, hold no saber for more than 10 tics, or press Training Remote again | The training is over and the remote leaves. On the clock or with no saber: TRAINING OVER with your rounds, best streak and points. On the button: "Training remote dismissed" | |
 | Press Training Remote with no saber in a hand | "Training remote: draw your saber first" | |
 | Walk over another saber mod's saber on the map (Wardust's Lightsaber, SWSP_Saber, Brutal Doom's sword, Xim's Star Wars Doom chainsaw) | It is this saber. One you already carry is swapped for this saber too | Sabers: On (default); Sword Becomes Saber: On (default) for Brutal Doom's sword |
@@ -112,10 +112,10 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Off Blade Light | On | The off blade casts its own dynamic light. |
 | **Fighting** | | |
 | Swing to Cut | 8 (3 to 20) | How fast the blade must travel to cut. |
-| Turned Shots Go | Your Aim | Where a turned shot goes (with Gun Bonsai VR its Deflect upgrades decide). |
-| Hit Stop | Off | Tics a cut monster freezes (with Gun Bonsai VR its Strike True upgrade unlocks this). |
+| Turned Shots Go | Your Aim | Where a turned shot goes. |
+| Hit Stop | Off | Tics a cut monster freezes. |
 | Parry Slow Motion | Off | A perfect parry slows the world for a moment. |
-| Lock On Targets | 5 (1 to 5) | How many targets a saber throw locks on (with Gun Bonsai VR its Battle Meditation upgrade unlocks this). |
+| Lock On Targets | 5 (1 to 5) | How many targets a saber throw locks on. |
 | **The Force** | | |
 | Force Push on Alt | On | The main saber's alt trigger pushes with the Force. |
 | Force Jump | On | A Force jump, which changes how you move. |
@@ -131,6 +131,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Gesture Straightness | 0.55 (0.2 to 0.95) | How straight a push or pull gesture must be. |
 | **Other** | | |
 | Remote Start Level | 2 (1 to 3) | The training remote's starting level. |
+| Remote Paid Rounds | 2 (0 to 10) | How many rounds on each map pay RSQ Score and heal you. After that the remote is practice only. 0 is no limit. |
 | Rumble Hand | Auto | Which controller the rumble goes to. |
 | Debug View | Off | Shows the blade-line dots or the glow readout. |
 | Reset All | (button) | Puts every RSQ Saber setting back to its default. |
@@ -144,7 +145,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 |---|---|
 | RSQ Tactical Rig | The Rig holsters and draws the sabers (its own code, by class name): a saber put on any empty holster goes to its own, and the second saber's holster sends this mod `ubqs_dual_in` and `ubqs_dual_out`, which put the second saber away and bring it into the off hand. With the Rig, Second Saber Starts: Put Away (default) starts the second saber in that holster. A holstered second saber stays holstered across maps and saves. The Rig draws the hip sabers and reads Show Sabers; this mod then draws none |
 | RSQ Wheel | The Wheel shows no saber card: neither saber is picked from the Wheel or assigned a holster from it (the Wheel's own code). This mod sets the saber's icon (WRISABER) and the Force hand's (WRIFORCE) |
-| RSQ Gun Bonsai VR | The sabers and the Force level up: turned shots, return bolts and the thrown saber are credited to the saber that sent them, the Force's damage to a saber. With it loaded and its Unlock RSQ Features on: no Force until Force Sensitive is learned, and each power only once learned (40% at level 1, full at 3); the second saber needs Two Sabers; the second blade needs Double-Bladed (its cut from level 2); a blade stops a shot but does not send it back until Deflector, then Return to Sender and Guided Return choose where it goes; Lock On Targets and Hit Stop are capped by Battle Meditation and Strike True. It adds Force Speed, Force Lightning, Momentum, Riposte Edge, Piercing Return, Saber Throw, Saber Barrage, Returning Blade, Kyber Attunement, Point Taken, Run Through, Precognition, Cross Guard, Clash and Chain Choke, whose numbers this mod asks for by name. Rows behind an unlearned upgrade are greyed |
+| RSQ Gun Bonsai VR | The sabers and the Force level up: turned shots, return bolts and the thrown saber are credited to the saber that sent them, the Force's damage to a saber. **Not available now** (Unlock RSQ Features was removed 2026-11-25, so every power is yours from the start). As written before: with it loaded and its Unlock RSQ Features on: no Force until Force Sensitive is learned, and each power only once learned (40% at level 1, full at 3); the second saber needs Two Sabers; the second blade needs Double-Bladed (its cut from level 2); a blade stops a shot but does not send it back until Deflector, then Return to Sender and Guided Return choose where it goes; Lock On Targets and Hit Stop are capped by Battle Meditation and Strike True. It adds Force Speed, Force Lightning, Momentum, Riposte Edge, Piercing Return, Saber Throw, Saber Barrage, Returning Blade, Kyber Attunement, Point Taken, Run Through, Precognition, Cross Guard, Clash and Chain Choke, whose numbers this mod asks for by name. Rows behind an unlearned upgrade are greyed |
 | RSQ SlowMo | With Parry Slow Motion on, a parry asks for 500 ms of slow motion (`rsm_pulse`). The training remote asks for 300 ms on every deflect and 1500 ms when it goes down, and sends `ubqs_remoteslowmo` so SlowMo's own Training Remote row decides. Sparks, smoke, rings and embers left in the world play at the world's slowed speed |
 | RSQ Score | Deflect and Remote Down are paid as awards. Stabs, Force slams, Force Lightning, Cross Guard returns, clash waves and more are reported as touches. While the remote is out Score's wrist digits make room for the remote's wrist panel (it looks for `UBQS_RemoteOut`). Score asks this mod when a monster was blocked, parried or pulled and which way a thrown saber is flying |
 | RSQ VisualRewards | The remote's short messages are shown as its toasts. Its HP bars ask this mod whether a Force grip holds a monster |

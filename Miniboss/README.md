@@ -17,7 +17,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Minibosses | Earn the fight, then call it in. Kill, chain kills and keep moving to fill the Boss meter beside the Score bar; full, it turns gold and beats. | **Call it:** turn the inside of your off-hand wrist to your eyes and press Use on START FIGHT?, or it comes by itself after 60 s.<br>**It lands:** with its thralls around you; their crosshairs mark the spots at your sides and back.<br>**Thralls:** kill them first; while they live the Boss takes only part of your damage.<br>**WEAK!:** when it winds up, break both points for CRITICAL!: a stagger and double damage.<br>**Win:** the tier goes up, a Score life crate, a kiosk, and +1 player level with Gun Bonsai VR's Expanded Gun Bonsai.<br>**Lose:** spend a Score life or leave the map: BOSS WINS!, the tier goes down. |
 | Big Bosses | Every Boss fight, won or lost, fills a quarter of the Big Boss bar. Full, the wrist card reads BIG BOSS! and it is called the same way. | **Alone:** it shows its card first: its three weak points and health.<br>**CRITICAL!:** break its weak points for triple damage for 4 s.<br>**GUARD:** kill its summons to bring the guard down.<br>**Win:** a kiosk of five Epic legendaries and +2 player levels with Gun Bonsai VR's Expanded Gun Bonsai. |
 | Gold | What the kiosk takes. Only Bosses, Big Bosses and legendary Champions spill gold bits when they die. | **Pick it up:** walk over the bits.<br>**Kept:** in RSQ Score, and with your save. |
-| The kiosk | Every Boss you beat leaves one where it fell. Stand still beside it for 2 s and it opens. | **Offers:** three different guns you carry, each with its own legendary (with Gun Bonsai VR's Expanded Gun Bonsai, also a helmet: a free player level instead).<br>**Buy:** point a hand at an offer to read its card, pull that trigger. Common 150, Uncommon 250, Rare 500, Epic 900.<br>**One gun:** one buy a kiosk. It upgrades a gun you carry and never gives you one.<br>**LUCKY:** alt fire on an offer spends a Score life for one rarity up, once.<br>**REPAIR:** with Gun Cards, your guns back to full condition for gold. |
+| The kiosk | Every Boss you beat leaves one where it fell. Stand still beside it for 2 s and it opens. | **Offers:** three different guns you carry, each with its own legendary (with Gun Bonsai VR's Expanded Gun Bonsai, also a helmet: a free player level instead).<br>**Buy:** point a hand at an offer to read its card, pull that trigger. Common 150, Uncommon 250, Rare 500, Epic 900.<br>**One gun:** one buy a kiosk. It upgrades a gun you carry and never gives you one.<br>**Odds:** a Boss kiosk's rarities climb with the World Tier, from Common 60 / Uncommon 30 / Rare 10 at the first color to 5 / 25 / 70 at Red.<br>**LUCKY:** alt fire on an offer spends a Score life for one rarity up, once.<br>**Regular Customer** (a Gun Bonsai VR card, Expanded Gun Bonsai): one more offer, then LUCKY for 300 gold, then a second purchase at twice the price.<br>**REPAIR:** with Gun Cards, your guns back to full condition for gold. |
 
 <a name="how-to-play"></a>
 ## How to play
@@ -50,7 +50,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Sidestep a CHARGER! after its two stamps and the line on the floor | It rushes the line, hits the wall or skids, and is stunned 2 s taking x1.5 damage. Caught: 20 damage, knocked back, and the next charge comes sooner | Boss Traits and Charger: On (default) |
 | Wait out a SHIELDED! Boss's shell | Every 12 s: SHIELD! and its aura flares for 1 s, then a shell closes all round it for 3 s and every blow from any side is BLOCKED. Then OPEN!: it takes damage as ever until the next. Nothing to break. A life lost drops the shell; CRITICAL! opens it | Boss Traits and Shielded: On (default) |
 | Kill both halves of a SPLITTER! | SPLITTING! warns near the end of each life but the last; it becomes two at 0.7 size dealing x0.75, the life's health split between them; the life ends when both are down | Boss Traits and Splitter: On (default) |
-| Kill the Boss | BOSS DEFEATED! (with RSQ Gun Bonsai VR's Expanded Gun Bonsai on: +1 PLAYER LEVEL, a Big Boss +2, for every player); the world tier goes up one; Score's Miniboss Called row (1500); RSQ Score's life crate where it died; the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
+| Kill the Boss | BOSS DEFEATED! (with RSQ Gun Bonsai VR's Expanded Gun Bonsai on: +1 level on your top gun of the map; a Big Boss: +1 level on the gun in each hand and +2 PLAYER LEVELS; for every player); the world tier goes up one; Score's Boss row (3 x the Boss's own kill points); RSQ Score's life crate where it died; the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
 | Walk over the life crate | +1 Score life (RSQ Score's own crate) | RSQ Score |
 | Spend a Score life during the fight, or leave the map with it on | The fight is lost: the Boss and thralls leave on beams (no drops, no kill), BOSS WINS!, the world tier goes down one. The Big Boss bar still gets +25% | Tier change: RSQ Monsters |
 
@@ -63,7 +63,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Point at the helmet on a Boss kiosk and pull the trigger | A free player level (RSQ Gun Bonsai VR's info key chooses it): LEVEL UP! and +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low in the view. It is the kiosk's one purchase: the guns grey out, and the kiosk leaves. It shows RSQ Tactical Rig's helmet turning on the counter (Doom's armor helmet without Tactical Rig). Not on a Big Boss's kiosk | Kiosk Player Level Offer: On (default); RSQ Gun Bonsai VR with Expanded Gun Bonsai on |
 | Pull that hand's trigger | Bought if your gold covers it (Common 150, Uncommon 250, Rare 500, Epic 900): BD22 VR puts the legendary on that gun of yours (the kiosk never gives a weapon: a gun you no longer carry is refused, no gold taken). One weapon a kiosk: once one is bought the other offers grey out, and a trigger on one is refused with a buzz and ONE WEAPON PER KIOSK | Kiosk prices (defaults as shown) |
 | Press that hand's alt fire on an offer, or trigger LUCKY then trigger an offer | LUCKY: one Score life spent (no Rank lost), the offer one rarity up. Once a kiosk, and not after a weapon is bought there. A Boss kiosk's offers stop at Rare: its card offers LUCKY only under Rare (elsewhere under Epic) | a Score life |
-| Point at REPAIR and pull the trigger | Every gun you carry back to full condition, 1 gold a missing point (at least 10) | RSQ Gun Cards' Weapon Condition |
+| Point at REPAIR and pull the trigger | Every gun you carry back to full condition, 1 gold a missing point (at least 10). Repair before you buy: the kiosk leaves 2 s after a purchase | RSQ Gun Cards' Weapon Condition |
 | Walk 0.75 m past the kiosk's range | It folds away. It stays where it is until the map ends | |
 
 ### Big Boss
@@ -79,7 +79,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Get a REVENGE or a REVIVE | Your damage x1.5 for 10 s; DAMAGE UP | RSQ SlowMo's DOWN |
+| Get a REVENGE or a REVIVE | Your damage x1.5 for 10 s; DAMAGE UP. Getting up gives back the 1.5 Rank that going DOWN cost, and no more | RSQ SlowMo's DOWN |
 | Deal any damage | Your damage is +10% for each world tier colour above Common (x1.9 at Red) | Your Damage a Colour (default 0.1); RSQ Monsters |
 | Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 3, once); every 8 points is the next world tier colour, as high as play takes it (with Rank Ceiling on, the default: inside a window the map sets, Green on the first map up to Red on the second-to-last, counted in the WAD's own map order, eight colours deep; Off: no map limit; what you set yourself stays). A perfect clear of a map is about two colours at Rank Speed 1; heavy damage costs half a point at most once every 10 s. RANK nn under the meter flashes as it moves (+ / -) and reads MAX at the map's top (a toast says so once a map); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty: On, Rank Ceiling: On (default); RSQ Monsters |
 
@@ -93,7 +93,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Kill a Champion | Champions' colour powers and its item bundle (by default only the legendaries LegenDoom Lite picks, here and there: dormant until they transform, then boosted; Champion Chance Never Spawn. Difficulty Based makes 28% of monsters Champions on Normal to all of them on Black Metal) | Champions (built in) |
 | Call a fight with Arrival: Classic | Every thrall lands in front, then the Boss; all are held and cannot be hurt until a 5 s count ends | Arrival: Classic (default Around You) |
 | Press Use on the Start Fight card | Nothing: the card stays grey and the fight only comes by itself | Call It In: Off (default On) |
-| Call a fight that would wait | It comes anyway (only the map limit and cooldown still hold it); with no room, the spot is taken anywhere it fits | Ignore Spawn Restrictions: On (default Off) |
+| Call a fight that would wait | It comes anyway (only the map limit and cooldown still hold it); with no room, the spot is taken anywhere it fits | Ignore Spawn Restrictions: On (default) |
 | Call a fight with Graves Rise on | Now and then (30 fights in 100, rolled as it lands, with no sign which), RSQ Graveyards' tombstones raise Legion of Bones undead as it lands (one a stone, or one per thrall a stone; the map or a radius). The other fights wake no grave | Graves Rise: On (default Off); Graves Rise Chance (default 30); Legion of Bones and RSQ Graveyards |
 | Play with Rank Difficulty off | The world tier stays where RSQ Monsters' page sets it; Boss wins and losses still step it | Rank Difficulty: Off (default On) |
 
@@ -131,7 +131,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Thralls Back Each Life | 2 (1 to 8) | Thralls that come back each time the Boss loses a life. |
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
-| Rank Ceiling | On | On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays. |
+| Rank Ceiling | On | On: each map sets how high Rank can go, Blue on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays. |
 | Your Damage a Color | 0.1 (0 to 0.3) | Your damage goes up this much for each color the monsters are above Common. |
 | Comeback Damage | 1.5 (1 to 3) | A REVENGE or a REVIVE multiplies your damage by this for a few seconds. |
 | Comeback Seconds | 10 (0 to 30) | How long the comeback damage lasts, in seconds (0: none). |
@@ -284,9 +284,10 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Arrival Card | 3.3 (1 to 8) | How long the arrival card shows. |
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
-| **Player Levels** | | |
-| Boss Win | 1 (0 to 3) | Player levels a won Boss fight gives, to choose with the info key. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |
-| Big Boss Win | 2 (0 to 5) | Player levels a won Big Boss fight gives. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |
+| **Levels for a Win** | | |
+| Boss Win | 1 (0 to 3) | Free gun levels a won Boss fight gives, on the gun that earned the most XP this map. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |
+| Big Boss Win | 2 (0 to 5) | Player levels a won Big Boss fight gives, to choose with the info key. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |
+| Big Boss Win: Both Guns | 1 (0 to 3) | Free gun levels a won Big Boss fight gives to the gun in each hand. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |
 | Kiosk Player Level Offer | On | A Boss kiosk also offers the helmet: take it for a free player level instead of a legendary. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |
 | **Boss Kiosk** | | |
 | Kiosk Range | 3 (1 to 6) | Meters from the kiosk that it opens within. |
@@ -299,6 +300,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Uncommon Price | 250 (0 to 3000) | The gold an Uncommon offer costs. |
 | Rare Price | 500 (0 to 5000) | The gold a Rare offer costs. |
 | Epic Price | 900 (0 to 8000) | The gold an Epic offer costs. |
+| Lucky Price | 300 (0 to 2000) | The gold LUCKY takes in place of a Score life once RSQ Gun Bonsai VR's Regular Customer card is at level 2. |
 | Repair Gold per Point | 1 (0 to 10) | Repair: gold for each missing condition point over every gun you carry. |
 | Repair Minimum | 10 (0 to 200) | Repair: the least a repair costs. |
 | **Counts as Boss** | | |

@@ -47,9 +47,13 @@ class RSQGB_SeriesUpgrade : TFLV_Upgrade_BaseUpgrade
 	static bool On() { return RSQGB_Growth.Expanded(); }
 }
 
+// THE CARDS' SIZES (2026-12-19, design/ECONOMY.md 5 and 5.1, owner: "Full purchase"): one player level is worth one kiosk
+// purchase (a Rare at Red: +40% on one gun and its effect), and a card works on every gun for the rest of the run, so a
+// level is about +10 to 15% of your power in its domain, or opens something a legendary cannot. Before, most were a
+// fraction of that (Steady Eye +1% crit under a 40% cap, Prospector +10% of gold that bought nothing).
 class RSQGB_Upgrade_Adrenal : RSQGB_SeriesUpgrade
 {
-	const PER_LEVEL = 4;
+	const PER_LEVEL = 6;   // was 4; and RSQ SlowMo's wrist burst costs 5 less a level (SlowMo reads "perk" Adrenal)
 	override bool ModReady(TFLV_PerPlayerStats stats)
 	{
 		return RSQGB_Series.Svc("RSQSM_Service") && RSQGB_Series.CvOn("rsqsm_adrenaline", false);
@@ -60,7 +64,7 @@ class RSQGB_Upgrade_Adrenal : RSQGB_SeriesUpgrade
 		let s = RSQGB_Series.Svc("RSQSM_Service");
 		if (s) s.GetInt("adrenaline.add", "", level * PER_LEVEL, 0, pawn);
 	}
-	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", "+" .. (level * PER_LEVEL)); }
+	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", "+" .. (level * PER_LEVEL)); fields.insert("burst", "-" .. (level * 5)); }
 }
 
 class RSQGB_Upgrade_Battery : RSQGB_SeriesUpgrade
@@ -117,25 +121,36 @@ class RSQGB_Upgrade_Armorer : RSQGB_SeriesUpgrade
 class RSQGB_Upgrade_SteadyEye : RSQGB_SeriesUpgrade
 {
 	override bool ModReady(TFLV_PerPlayerStats stats) { return RSQGB_Series.Svc("RS_ScoreService") != null; }
-	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", String.Format("+%d%%", level)); }
+	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", String.Format("+%d%%", level * 4)); }   // Score: +4 chance and +4 cap a level
 }
 
+// REGULAR CUSTOMER, the kiosk card (the class keeps its first name, Prospector, so a save's card and RSQ Miniboss's "perk"
+// ask still find it). It was +10% gold a level, and gold bought nothing more: one purchase a kiosk. Now RSQ Miniboss's
+// kiosk reads its level (kiosk.zs KioskCard): 1 one more gun on offer, 2 LUCKY for 300 gold in place of a Score life, 3 a
+// second purchase at twice the price. THREE LEVELS (owner 2026-12-19: "Three levels only"). With a Boss's gold sized by
+// tier (RSQ Visual Rewards), this is what gold left over is for.
 class RSQGB_Upgrade_Prospector : RSQGB_SeriesUpgrade
 {
-	override bool ModReady(TFLV_PerPlayerStats stats) { return RSQGB_Series.Svc("RS_ScoreService") != null; }
-	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", String.Format("+%d%%", level * 10)); }
+	override bool ModReady(TFLV_PerPlayerStats stats) { return RSQGB_Series.Svc("RS_ScoreService") && RSQGB_Series.Svc("RSQMB_Service"); }
+	override bool IsSuitableForPlayer(TFLV_PerPlayerStats stats) { return RSQGB_Growth.Expanded() && max_level < 3 && ModReady(stats); }
+	override void GetTooltipFields(Dictionary fields, uint level)
+	{
+		static const String STEP[] = { "", "One more gun on offer.", "LUCKY for 300 gold, not a life.", "A second purchase at twice the price." };
+		fields.insert("bonus", STEP[clamp(level, 0, 3)]);
+	}
 }
 
+// HARD HITTER (the class keeps its first name; shown as Heavy Hands until 2026-12-19, the name of an RSQ Melee move too)
 class RSQGB_Upgrade_HeavyHands : RSQGB_SeriesUpgrade
 {
-	const PER_LEVEL = 0.10;
+	const PER_LEVEL = 0.25;   // was 0.10
 	override bool ModReady(TFLV_PerPlayerStats stats) { return RSQGB_Series.Svc("RSQML_Service") != null; }
 	override double ModifyDamageDealt(Actor pawn, Actor shot, Actor target, double damage, Name attacktype)
 	{
 		if (!On() || attacktype != 'Melee' || !target || !target.bISMONSTER) return damage;
 		return damage * (1.0 + PER_LEVEL * level);
 	}
-	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", String.Format("+%d%%", level * 10)); }
+	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", String.Format("+%d%%", level * 25)); }
 }
 
 class RSQGB_Upgrade_HangTime : RSQGB_SeriesUpgrade
@@ -204,13 +219,21 @@ class RSQGB_Upgrade_GrenadeBelt : RSQGB_CapUpgrade
 {
 	override bool ModReady(TFLV_PerPlayerStats stats) { String n = "RSQGN_Ammo"; class<Actor> c = n; return c != null; }
 	override bool Wants(Ammo a, PlayerPawn p) { return a.GetClassName() == 'RSQGN_Ammo'; }
-	override int Extra(int natural) { return level; }
-	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", "+" .. level); }
+	override int Extra(int natural) { return 2 * level; }   // was 1 a level; and a won Boss fight gives a grenade (BossWon)
+	override void GetTooltipFields(Dictionary fields, uint level) { fields.insert("bonus", "+" .. (2 * level)); }
+	// RSQ Miniboss's won Boss fight (RSQGB_Service "boss.won"): one grenade, with the card taken and on
+	static void BossWon(PlayerPawn p)
+	{
+		if (RSQGB_Series.Perk(p, "GrenadeBelt") > 0) p.GiveInventory("RSQGN_Ammo", 1);
+	}
 }
 
 class RSQGB_Upgrade_AmmoBelt : RSQGB_CapUpgrade
 {
 	const PER_LEVEL = 0.20;
+	// NOT OFFERED ANY MORE (2026-12-19, design/ECONOMY.md 5.1): ammo is not scarce (65% of a kill's bits are ammo), so a
+	// level of it is not worth a kiosk purchase. One already taken keeps working.
+	override bool IsSuitableForPlayer(TFLV_PerPlayerStats stats) { return false; }
 	// A RESERVE: ammo a carried weapon uses (either of its two types) that has a backpack amount (a pickup pool). A magazine
 	// (BD22's RifleAmmo: backpack amount 0), a counter and the grenades (Grenade Belt's) are left alone.
 	override bool Wants(Ammo a, PlayerPawn p)

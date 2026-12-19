@@ -250,6 +250,11 @@ class TFLV_PerPlayerStats : Object play {
   // gun's first level) is one player XP, which is exactly what a gun's level-up
   // is worth toward a player level (WeaponInfo.AddXP -> AddPlayerXP(1)).
   double poolXP;
+  // EXPANDED GUN BONSAI (2026-12-19, design/econ/kit.md 14.6): the pool levels like one more gun. It paid one player XP for
+  // every flat rsq_gb_level_cost (4000) while a gun's level N cost 4000 x N, so 20,000 damage on a level 5 gun was one
+  // player XP and the same 20,000 of kicks and throws was five: no-gun damage became the cheapest road to player levels.
+  // With Expanded on, the pool's Nth player XP costs what a gun's Nth level costs (WeaponInfo RSQ_CostOf). Off: flat.
+  int poolLevel;
 
   // VR PATCH (suite): score XP per kill. Each attributed kill since the last
   // score payment is queued with its weight (the victim's spawn health, which is
@@ -1002,10 +1007,13 @@ class TFLV_PerPlayerStats : Object play {
   void AddPoolXP(double xp) {
     if (xp <= 0) return;
     poolXP += xp;
-    double cost = max(1, TFLV_WeaponInfo.RSQ_LevelCost());
+    bool climbs = TFLV_WeaponInfo.RSQ_LevelStep() > 0;
+    double cost = max(1, climbs ? TFLV_WeaponInfo.RSQ_CostOf(poolLevel + 1) : TFLV_WeaponInfo.RSQ_LevelCost());
     while (poolXP >= cost) {
       poolXP -= cost;
+      poolLevel++;
       AddPlayerXP(1);
+      if (climbs) cost = max(1, TFLV_WeaponInfo.RSQ_CostOf(poolLevel + 1));
     }
   }
 

@@ -266,7 +266,7 @@ class RS_ScoreService : Service
 		// above its start now (0 when not), the tics it was last raised and last put back (0 never, this map), and the
 		// head shots in a row now. Permille, as "crit.chance".
 		if (request == "crit.chance.base") return int(RS_ScoreTracker.CritStart() * 1000 + 0.5);
-		if (request == "crit.chance.cap") return int(clamp(rs_score_crit_boost_cap, 0.0, 1.0) * 1000 + 0.5);
+		if (request == "crit.chance.cap") return int(tr.CritCap() * 1000 + 0.5);
 		if (request == "crit.chance.boost") return max(0, int((tr.CritChance() - RS_ScoreTracker.CritStart()) * 1000 + 0.5));
 		if (request == "crit.chance.up") return tr.critUpTic;
 		if (request == "crit.chance.reset") return tr.critResetTic;

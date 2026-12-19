@@ -3,6 +3,60 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: the series economy, from design/ECONOMY.md (owner 05:05: every recommended pick, all four bug groups)
+
+Rig: every changed pk3 compiled and booted to MAP01 and MAP08 in the owner's load order (QuestZDoom 17.3, BD22 VR Reloaded
+3.0.6.6). Nothing here has been checked in the headset.
+
+**Bug fixes (default play):**
+- **RSQ Miniboss, the kiosk's rarity odds climb with the World Tier** (ECONOMY.md 7.1). The kiosk passed the fight's 0-4
+  type bucket where BD22 VR Reloaded expects the World Tier, so a Red map rolled Common 47 / Uncommon 30 / Rare 23. Now
+  5 / 25 / 71 at Red; a Rare among three offers went from 54% to 98% (4,500 offers a tier on the rig). Unchanged at the
+  first color (60 / 30 / 10).
+- **BD22 VR Reloaded 3.0.6.6**: its own seven legendary effects can be bought at the kiosk (7.2), and the Machinegun has
+  its own legendary record (7.3). Its changelog has the detail.
+- **RSQ Saber, Remote Paid Rounds** (7.4; new row, default 2): only the first 2 rounds of the training remote cleared on
+  a map pay RSQ Score and heal; past them it is practice. Ten rounds were about 29,000 points and 250 health in any quiet
+  room. Rig: rounds 1 and 2 paid 620 and 1,380 points and 25 health each; rounds 3 and 4 paid nothing.
+- **RSQ Miniboss, getting up from DOWN evens out in Rank** (7.5): REVENGE's +2.0 is 0. Every get-up is a REVENGE since
+  DOWN became "one kill owed", so every DOWN you survived was -1.5 +1.5 +2.0 = +2 Rank. The Comeback damage is unchanged.
+- **RSQ Score**: gold's Rank multiplier keeps its fraction in place of rounding every 5-gold bit (7.13: Rank 10 gave
+  +20%, not +10%); the DMG readout shows the off hand's number after a slash when it differs (7.14); Fewest Monsters
+  defaults to 1, was 140, and a saved 140 is moved once (7.15: a small map of big monsters asked several times the points
+  it holds). New Map Keeps (7.12): the default IS Everything, the owner's own setting since 12-14; the comment, the
+  fallback and two README rows that still said Plus Rewards are corrected, the value is unchanged.
+- **Text only** (7.7-7.11, 7.17-7.19): Miniboss README and tooltips (the first map's ceiling is Blue, Ignore Spawn
+  Restrictions is on by default, the Boss row pays 3 x the Boss's own points, REPAIR before you buy); Score's
+  Misdirection row no longer names the Whip; the Melee, SlowMo, Saber and Grenade READMEs mark the moves and rows that
+  needed RSQ Gun Bonsai VR's removed unlocks as not available; Monsters README defaults; BD_XMVE_TIERING.md and KIOSK.md
+  are marked out of date. ECONOMY.md 7.20 (three effects never roll) is struck: they are out by the owner's own orders.
+
+**Expanded Gun Bonsai only** (rsq_gb_expanded, off by default; with it off none of this happens):
+- **Card sizes** (5.1, "Full purchase"): Steady Eye +4% crit and +4 to the cap a level (was +1%); Hard Hitter (was Heavy
+  Hands, the name of a Melee move) +25% melee a level (was +10%); Adrenal +6 a kill and the wrist burst 5 cheaper a level
+  (was +4); Grenade Belt +2 a level and a grenade a Boss win (was +1); Ammo Belt is no longer offered.
+- **Regular Customer, the kiosk card** (was Prospector, +10% gold; three levels, owner 05:50): 1 one more gun on offer,
+  2 LUCKY for 300 gold in place of a Score life, 3 a second purchase at twice the price. Rig, level 3: LUCKY took 300
+  gold and no life, the second purchase cost double, a third was refused.
+- **A Boss's gold is sized by the World Tier** (6.3; RSQ Visual Rewards, Tier-Sized Boss Gold): a fountain of 200 gold at
+  the first color to 560 at Red (a Big Boss 900 to 1,800), before Rank's multiplier, and none of its other bits are gold.
+  It was 170 to 6,900 by the Boss type's health (a Big Boss 1,900 to 13,000).
+- **Boss wins** (section 8; owner 05:50: "BigBoss, level both guns 1x each and the player 2x once, no change to
+  minibosses"): a Boss gives 1 level on the gun that earned the most XP this map, in place of a player level. A Big Boss
+  gives 1 level on the gun in each hand and its 2 player levels as before. About 1.8 player levels a map, not 2.3.
+- **Gun level cost** (6.2): 4000 + 2000 for each level the gun has (Level Cost Step), in place of 4000 x the level: 4,000
+  / 12,000 / 22,000 at levels 1 / 5 / 10 (was 4,000 / 20,000 / 40,000). The no-gun pool is priced the same way (it was a
+  flat 4000 a player XP whatever the guns cost). Map Clear does not ask for secrets.
+- **The 1UP bar pays one life a full map** (6.1; RSQ Score, Lives per Map): the map's points x (1.4 + the World Tier's
+  row) x Rank's multiplier, rounded to 5000. Rig, MAP08
+  at the first color: 144 monsters, 55,986 points, a bar of 80,000.
+
+**Found on the rig and fixed in default play** (ECONOMY.md 7.21; owner 05:50: "Yes, fix default play"): in a Brutal Doom
+22 + XMVE load order RSQ Score's count of the map at its start missed nearly every monster (MAP08: 5 of 144; their
+spawners take more than a tic), so the reward bar was its least size, 10000, on every map: a full MAP08 paid about 17
+Score lives. Score now counts again one second in. MAP08 at the first color: 144 monsters, 55,986 points, a bar of
+30,000 (80,000 with Expanded Gun Bonsai's sizing). This changes every map's bar in that load order.
+
 ## 2026-12-19: RSQ Ballistics, the room answers the fight (owner 04:11: "i authorize all seven of these")
 
 - **Seven new rows on RSQ Ballistics' page, all on by default.** Sparks and Flashes, Stray Shots Break Lamps, Gun Smoke,

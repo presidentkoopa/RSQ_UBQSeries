@@ -217,8 +217,24 @@ class TFLV_WeaponInfo : Object play {
 
   // VR PATCH (owner 2026-12-16 08:48: "why does pistol and fist show 2000 ... get it to 4k to level up"): every gun
   // costs the same, rsq_gb_level_cost x level. Gun Bonsai's melee and wimpy multipliers (0.5 each) are not applied.
+  // EXPANDED GUN BONSAI: THE FLATTER CLIMB (2026-12-19, design/ECONOMY.md 6.2, owner: "4000 + 2000 x (N-1)"). Level N cost
+  // rsq_gb_level_cost x N: a gun's 10th level cost ten times its first, while a map's XP only grows about x3 from Green to
+  // Red, so late maps paid 0.44 player levels where early ones paid more. With Expanded Gun Bonsai on, level N costs
+  // rsq_gb_level_cost + rsq_gb_level_step (2000) x (N - 1): the first level is still 4000, the 10th 22,000 (was 40,000);
+  // about 0.8 player levels a late map and 23 by MAP29 (was 16) on the Doom II model. Step 0, or Expanded off: as before.
+  static double RSQ_LevelStep() {
+    let x = CVar.FindCVar("rsq_gb_expanded");   // by name: this file is compiled with Gun Bonsai's own, where the patch's RSQGB_Growth is not known
+    if (!x || x.GetInt() == 0) return 0;
+    let c = CVar.FindCVar("rsq_gb_level_step");
+    return c ? max(0, c.GetInt()) : 2000;
+  }
+  static double RSQ_CostOf(double level) {
+    double step = RSQ_LevelStep();
+    if (step <= 0) return RSQ_LevelCost() * level;
+    return RSQ_LevelCost() + step * max(0.0, level - 1);
+  }
   double GetXPForLevel(uint level) const {
-    return RSQ_LevelCost() * double(level);
+    return RSQ_CostOf(double(level));
   }
 
   void AddXP(double newXP) {

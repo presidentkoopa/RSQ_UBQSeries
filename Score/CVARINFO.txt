@@ -12,12 +12,13 @@
 // would be a desync waiting for a co-op session.
 
 // ---- the map's reward threshold ----
-nosave int  rs_score_monstermin      = 140;
+nosave int  rs_score_monstermin      = 1;     // 2026-12-19 (design/ECONOMY.md 7.15): was 140, which sized a small map's bar as if it had 140 monsters
 nosave int  rs_score_monstermax      = 800;
 nosave int  rs_score_monsterscalar   = 50;
 nosave int  rs_score_interval        = 10000;
 // POINTS PER LIFE (owner 2026-12-15: "has to be forward facing 'this much to get a life'"): 0 sizes the target from the
 // map's monsters (the census below, never less than rs_score_interval); any other value is the target itself, every map.
+nosave float rs_score_lives_per_map  = 1.0;   // Lives per Map (2026-12-19, design/ECONOMY.md 6.1): with RSQ Gun Bonsai VR's Expanded Gun Bonsai on, the Score lives a full map's bar pays (handler.zs ComputeThreshold)
 nosave int  rs_score_life_points     = 0;   // owner 2026-12-07 10:53: "score to 10000" (was 5000): the bar's least size and its step
 
 // What crossing the threshold pays out.
@@ -37,9 +38,10 @@ nosave int  rs_score_rewardtypes     = 3;
 //   1  keep the running total, wipe the rest
 //   2  keep the running total and the rewards, wipe the score
 //   3  keep everything
-// 2026-11-27: THE DEFAULT IS 2, the menu's "Plus Rewards" (owner, asked what a new map does to Score lives: "Keep lives
-// and total"). It was 0, the original's, which set the lives to 0 on every new map, the starting life of a new game
-// included. A saved 0 is moved to 2 once (rs_score_cfgver 4, hud.zs Migrate); Nothing can be chosen again after that.
+// THE DEFAULT IS 3, the menu's "Everything", since 2026-12-14 (the owner's own settings became the series defaults). From
+// 2026-11-27 it was 2, "Plus Rewards" (owner: "Keep lives and total"); before that 0, the original's, which set the lives
+// to 0 on every new map, the starting life of a new game included. A saved 0 is moved to 2 once (rs_score_cfgver 4,
+// hud.zs Migrate); Nothing can be chosen again after that.
 nosave int  rs_score_startmode       = 3;
 
 // How much base a monster pays if it was NOT on the map when it loaded -- spawned by
@@ -112,6 +114,7 @@ user int  rs_score_y            = 13;   // owner 11-11 23:56: "lower Score a few
 // the settings version (hud.zs Migrate): 1 (11-11) moved a saved Across of 85, the old default, to 50, the new one
 // (the line centred under Gun Bonsai VR's gauges). Any other saved Across is kept.
 // 4 (2026-11-27) moved a saved New Map Keeps: Nothing (rs_score_startmode 0, the old default) to Plus Rewards (2).
+// 6 (2026-12-19) moved a saved Fewest Monsters of 140, the old default, to 1.
 user int  rs_score_cfgver       = 0;
 // THE SCORE ON THE WRIST (owner's pick 58, off): the running total in small gold digits above the off-hand controller
 // (wrist.zs). VR only.
