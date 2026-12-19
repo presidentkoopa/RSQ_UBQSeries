@@ -1,6 +1,10 @@
 # Gun Bonsai VR patch. Gun Bonsai reads every BONSAIRC. Its own upgrades (2026-12-19, owner: "max health is good"):
 register RSQGB_Upgrade_MaxHealth;
 #
+# BANDOLIERS OFF UNDER BRUTAL DOOM (2026-12-19, owner: "fixes and tests only"; design doc 5.1). It grows every Ammo
+# item, and BD22 keeps its own bookkeeping in Ammo items, so it broke BD's counters. Our own Ammo Belt replaces it later.
+ifdef Doomer HeadHitbox { unregister TFLV_Upgrade_Bandoliers; }
+#
 #
 # THE SERIES' MELEE WEAPONS COUNT AS MELEE (2026-12-07, owner: Gun Bonsai VR F8). Without a line Gun Bonsai types a
 # weapon by its own +MELEEWEAPON flag, and one that uses no ammo is "wimpy": the ShieldSaw levelled at the wimpy price.

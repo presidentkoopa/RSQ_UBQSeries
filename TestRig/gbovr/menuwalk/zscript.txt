@@ -1,0 +1,35 @@
+version "4.14"
+// TEST ONLY: walks the new-game path. netevent mw_go opens the main menu; every 25 tics it logs the current menu (class,
+// menu name, a message box's text) and presses Enter on it, up to 12 steps or until the menus close.
+class MWProbe : StaticEventHandler
+{
+	ui int steps, nextAt, uiClock, downs;
+	ui bool go;
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name ~== "mw_go") { mwArm = true; } }
+	bool mwArm;
+	override void UiTick()
+	{
+		uiClock++;
+		if (mwArm && !go && steps == 0) { go = true; Menu.SetMenu('MainMenu'); nextAt = uiClock + 25; Console.Printf("MW: opened the main menu"); }
+		if (!go || uiClock < nextAt) return;
+		let m = Menu.GetCurrentMenu();
+		if (!m) { Console.Printf("MW: menus closed after %d steps", steps); go = false; return; }
+		String nm = "-";
+		let lm = ListMenu(m);
+		if (lm && lm.mDesc) nm = lm.mDesc.mMenuName;
+		let om = OptionMenu(m);
+		if (om && om.mDesc) nm = om.mDesc.mMenuName;
+		String txt = "";
+		let mb = MessageBoxMenu(m);
+		if (mb && mb.mMessage) for (int i = 0; i < mb.mMessage.Count() && i < 2; ++i) txt = txt .. " | " .. mb.mMessage.StringAt(i);
+		String sel = "";
+		if (lm && lm.mDesc && lm.mDesc.mSelectedItem >= 0 && lm.mDesc.mSelectedItem < lm.mDesc.mItems.Size())
+			sel = lm.mDesc.mItems[lm.mDesc.mSelectedItem].GetClassName();
+		Console.Printf("MW: step %d: %s '%s' sel=%s%s", steps, m.GetClassName(), nm, sel, txt);
+		if (nm == 'SkillMenu' && downs < 3) { m.MenuEvent(Menu.MKEY_Down, false); downs++; nextAt = uiClock + 5; return; }
+		if (mb) m.MenuEvent(Menu.MKEY_Back, false); else m.MenuEvent(Menu.MKEY_Enter, false);
+		steps++;
+		nextAt = uiClock + 25;
+		if (steps > 12) go = false;
+	}
+}

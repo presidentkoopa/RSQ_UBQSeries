@@ -28,7 +28,7 @@ $limit rsqgb/menu/cursor 2
 rsqgb/menu/choose   rsqgb_ok    // win: picking a level-up's upgrade
 rsqgb/menu/toggle   rsqgb_cnf   // confirm: turning an upgrade on or off on the STATUS screen
 rsqgb/menu/levelup  rsqgb_cnt   // countdown: a level-up screen opens
-rsqgb/menu/denied   rsqgb_no    // denied: refusing a level; No to the difficulty's "are you sure?"
+rsqgb/menu/denied   rsqgb_no    // denied: No to the difficulty's "are you sure?" (a level-up back-out is the select blip, 12-19)
 
 // insertcoin: played by RSQGB_MenuSounds (rsq/ui/mainmenu_sound.zs) on each pick on the
 // way into a game (main menu, game mode, episode, difficulty, the difficulty's "are you

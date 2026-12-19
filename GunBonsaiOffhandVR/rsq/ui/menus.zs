@@ -128,12 +128,12 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 		case MKEY_Back:
 			// Leaving the level-up screen puts the level off, free (owner 12-18 19:13; Gun Bonsai's own rule refused it
 			// and took its XP): it waits, and the info key opens it again. Closed here, not by super, whose back beep
-			// would cut the denied buzz (owner 19:05).
+			// would cut our soft blip (owner 12-19 01:21: no buzz, backing out no longer refuses).
 			if (!picked)
 			{
 				picked = true;
 				EventHandler.SendNetworkEvent("rsqgb-defer-level-up");
-				MenuSound("rsqgb/menu/denied");
+				MenuSound("rsqgb/menu/cursor");   // soft (owner 12-19 01:21): backing out no longer refuses, so no buzz
 				Close();
 				return true;
 			}

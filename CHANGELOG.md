@@ -3,6 +3,20 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: Gun Bonsai VR fixes: menu sounds in your order, Homing Shots, Bandoliers (owner 01:21)
+
+- **The difficulty select and its "are you sure?" now sound** (owner: "bd22 main menu has one more yes or no choice
+  before game start, that we missed"). With Brutal_Difficulties (7 skills) the difficulty select is an option menu, and
+  the menu sounds only knew list menus, so everything from the difficulty on was silent. Rig (`TestRig/gbovr/menuwalk`,
+  your order): main menu, game mode, episode, difficulty, "are you sure?" Yes: insertcoin at each; No: denied.
+- **Backing out of a level-up is a soft blip** (the select sound), not the denied buzz: backing out costs nothing now.
+- **Homing Shots no longer chase dying bodies.** BD22 / XMVE's falling bodies (DyingImp and the rest) are now
+  "seekers skip me" (+CANTSEEK). Rig (`hrprobe`): a homing rocket past a DyingImp hit the corpse in 10 tics before; now
+  it flies on to a live monster.
+- **Bandoliers is off when Brutal Doom is loaded** (it grows every Ammo item, and BD keeps its own counters in Ammo
+  items). Rig: not in Gun Bonsai's registry in your order. Our own Ammo Belt is the planned replacement (design doc 5.1).
+- **Revivification checked, no change:** a BD22 Imp killed normally was raised as your minion.
+
 ## 2026-12-19: Gun Bonsai VR, Respec, Starting Player Levels, Max Health (owner 00:44)
 
 - **Respec** (GBOVR's menu, asks first): the main-hand gun, the off-hand gun, or the player. Upgrades come off and the

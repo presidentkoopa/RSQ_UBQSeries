@@ -19,6 +19,14 @@ Probes (zip each folder into a pk3, load it last):
 - Map Clear Bonus: `sv_cheats 1; rsq_gb_mc_kills 100; rsq_gb_mc_secrets 0; wait 140; kill monsters; wait 210;
   netevent bonsai-debug,info` -- the rifle 0 -> 4000/4000. With `rsq_gb_mc_secrets 100`: nothing.
 - `mcprobe`: `netevent mc_stat` -- the map's kill / secret / item counts, the Map Clear handler's state, the MVP gun.
+- `menuwalk`: `rsqgb_menusound_debug 1; netevent mw_go` -- opens the main menu and presses select through the new-game
+  path (Down x3 on the difficulty, to a "mustconfirm" one), logging each menu and each sound. 2026-12-19, the owner's
+  order + Brutal_Difficulties: SkillMenu is an OptionMenu; main/main/main/main(difficulty)/main(Yes); Back on the ask:
+  denied. Before the fix nothing sounded from the difficulty on.
+- `hrprobe`: `netevent hr_reg` (is Bandoliers registered), `hr_homing` / `hr_solo` (a level-5 homing rocket past a
+  DyingImp; prints what it locks onto), `hr_reviv` (an Imp killed at health+1 with Revivification armed). 2026-12-19:
+  not registered; DyingImp CANTSEEK by its first tic, the rocket went to a live MinigunGuy (pushed build: the DyingImp,
+  10 tics); the Imp raised as a friendly minion. (10000 damage gibs it: nothing to raise.)
 - **The rig keeps settings**: a cvar set in a run's script is saved to `/tmp/r/config` and holds in the next run. Set
   every cvar a test depends on in its own script (`rsq_gb_mapclear 1` before a map clear test).
 

@@ -20,10 +20,16 @@ class RSQGB_MenuSounds : StaticEventHandler
 	ui bool lastWasStart;  // lastMenu is the difficulty select or a message over it
 	ui bool lastWasAsk;    // lastMenu is the difficulty's "are you sure?" message
 
+	// A list menu's or an option menu's name. The difficulty select is an OPTION menu in the owner's order (owner 12-19
+	// 01:21, "one more yes or no choice before game start, that we missed": QuestZDoom builds SkillMenu as an option
+	// menu when there are many skills -- Brutal_Difficulties has 7 -- and only list menus were read, so the difficulty,
+	// its "are you sure?" and the start were all silent. Rig: the menu walk TestRig/gbovr/menuwalk.)
 	static ui Name MenuName(Menu m)
 	{
 		let lm = ListMenu(m);
 		if (lm && lm.mDesc) return lm.mDesc.mMenuName;
+		let om = OptionMenu(m);
+		if (om && om.mDesc) return om.mDesc.mMenuName;
 		return 'None';
 	}
 
@@ -49,6 +55,8 @@ class RSQGB_MenuSounds : StaticEventHandler
 
 	ui void PlayPick(Sound snd = "rsqgb/menu/main")
 	{
+		let dbg = CVar.FindCVar("rsqgb_menusound_debug");
+		if (dbg && dbg.GetBool()) Console.Printf("RSQGB menu sound: %s", snd);
 		float vol = 1.0;
 		let cv = CVar.FindCVar("snd_menuvolume");
 		if (cv) vol = cv.GetFloat();
