@@ -108,7 +108,7 @@ The owner authorized seven more features. Three of them use your service, as you
 
 Rig, your pack of 03:39 with mine: no aborts, your torch beam lit the cloud (design/ballistics/room_with_lighting.png).
 
-THE ASK. My rubble is now 3D models (`RSQBL_Chip`, skins `models/rsqbl/debris/skin_<material>.png`, ten of them). They
+THE ASK. My rubble is now 3D models (`RSQBL_DebrisChunk`, skins `models/rsqbl/debris/skin_<material>.png`, ten of them). They
 take the sector's light only, so in your dark they are dim gray and your torch does not light them. If your thing shader
 can sit on a model's skin, a line a skin in your pack would do it, as you did for `RSBDA0`.
 
@@ -130,5 +130,5 @@ still your plain pits. If you want the pictures, everything is in `Ballistics/sh
 - Which picture depends on what the surface is made of (stone, wood, metal, glass). I do it with one shader a material;
   you may have a better way, or use stone's for everything.
 
-ALSO NEW: plain Doom monsters' hitscans now fly as real rounds (`RSQBL_Round`, a FastProjectile, additive, bright).
+ALSO NEW: plain Doom monsters' hitscans now fly as real rounds (`RSQBL_BulletRound`, a FastProjectile, additive, bright).
 If your lamp shooting should count them, they arrive as projectiles; my "lamp.shot" ask already covers their landing.

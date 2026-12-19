@@ -31,7 +31,10 @@ class RSQBL_Glint : PointLight
 // SOLID, in the batch-friendly opaque pass, until its last second, when it fades. And once it lies still it stops
 // being simulated: its Tick does nothing but count (no physics, no state machine), so a floor of rubble costs a
 // counter a piece.
-class RSQBL_Chip : Actor
+// ITS NAME MATTERS: RSQ SlowMo gives every slowed missile a trail by its class name, and leaves alone the ones whose name
+// has "debris" or "chunk" in it. Named RSQBL_Chip it got SlowMo's afterimage, which for a model with no sprite picture
+// is a flat colored square: squares trailing every chunk in slow motion (the owner saw it in the headset, 12-19 05:13).
+class RSQBL_DebrisChunk : Actor
 {
 	int age, life, fr;
 	double spin;
@@ -131,7 +134,7 @@ extend class RSQBL_Handler
 	transient Map<int, int> flashAt;
 	int chipTic, chipN, crumbleTic, arcTic, hitSndTic, hitSndN;
 	transient Map<int, int> wearAt;           // a 32-unit spot -> hits taken (not saved: a load only forgets the wear)
-	transient TextureID sprayTex[7];
+	transient TextureID sprayTex[7], gritTex;
 	Array<Actor> chipActs;
 	double gunHeat[MAXPLAYERS], hitHeat[MAXPLAYERS];
 	Vector3 hitAt[MAXPLAYERS];
@@ -402,7 +405,7 @@ extend class RSQBL_Handler
 		{
 			for (int k = chipActs.Size() - 1; k >= 0; k--) if (!chipActs[k]) chipActs.Delete(k);
 			if (chipActs.Size() >= live) { if (chipActs[0]) chipActs[0].Destroy(); chipActs.Delete(0); }
-			let c = RSQBL_Chip(Actor.Spawn('RSQBL_Chip', hp + n * 3));
+			let c = RSQBL_DebrisChunk(Actor.Spawn('RSQBL_DebrisChunk', hp + n * 3));
 			if (!c) return;
 			chipN++;
 			chipActs.Push(c);
@@ -427,9 +430,13 @@ extend class RSQBL_Handler
 	// small grit thrown off a hit: engine particles, gone in half a second
 	void Grit(Vector3 at, Vector3 n, Name mat, int count, double speed)
 	{
+		// NEVER A BLANK PARTICLE: QuestZDoom draws a particle with no texture as a flat square, and in slow motion a
+		// spray of them hangs there as colored squares (the owner saw it in the headset, 12-19 05:13; rig spk2).
+		if (!gritTex.IsValid()) gritTex = TexMan.CheckForTexture("RSBGA0", TexMan.Type_Sprite);
 		Color dc = DustColor(mat);
 		FSpawnParticleParams p;
 		p.color1 = dc;
+		p.texture = gritTex;
 		p.style = STYLE_Normal;
 		p.flags = 0;
 		p.startalpha = 1.0;

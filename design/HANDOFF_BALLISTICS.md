@@ -32,12 +32,23 @@ round and one of our own second shots each show up in the event, which is where 
 ### Added 2026-12-19 04:11 (owner: "i authorize all seven of these")
 
 `room.zs`: flashes and sparks (`Flash`, `Sparks`), stray shots on lamps (`LampAt`), gun smoke (`SmokeTick`, `Smoke`),
-rubble (`Chips`, the actor `RSQBL_Chip`, models from the owner's RS_Ballistics repo via `tools/gen_debris.py`), incoming
+rubble (`Chips`, the actor `RSQBL_DebrisChunk`, models from the owner's RS_Ballistics repo via `tools/gen_debris.py`), incoming
 fire (`Incoming`). `react.zs`: the flinch (`FlinchNote` in WorldThingDamaged, `HitSide` in WorldHitscanFired, applied in
 `FlinchTick` at the end of the tic) and the slow motion ask (`KillNote`). All of it hangs off `Struck()` in core.zs.
 Rig results and what was not run: Ballistics/README.md "What the rig showed". Test pack: TestRig/ballistics/bltest2.
 Open: the flinch's look on Brutal Doom monsters; chunks are not lit by the lighting's torch (asked of that lane);
 a `switch` on a material name gave the default for a wall that looks like wood (STARTAN2 is unnamed in SURFACES).
+
+### Squares at a bullet's hit in slow motion (owner, headset, 2026-12-19 05:13): NOT ours, not solved
+
+On the rig, a hitscan at the computer panel while RSQ SlowMo's slow motion runs draws big flat peach squares at the hit
+that cool to red. Nine launches: the squares are there with RSQ SlowMo ALONE (no RSQ Ballistics pack loaded), with
+`rsqbl_on 0`, and with each of our features off in turn; they are NOT there with RSQ Ballistics alone or with neither.
+With `rsqsm_wakes 0` they stay, and the only actor spawned at the hit is the engine's BulletPuff. So it is something RSQ
+SlowMo draws at a hit, not its missile trails; which part is not found. Whether these squares are what the owner saw
+(his picture shows black specks on a wall) is NOT known. Done on our side anyway: the chunk and the round are named
+`RSQBL_DebrisChunk` and `RSQBL_BulletRound` (SlowMo picks a slowed missile's trail by its class name), and the grit
+has a sprite (QuestZDoom draws a particle with no texture as a flat square). TestRig: `bt2 13` lists what spawns.
 
 ## 3. What the rig showed, and what nobody has seen
 

@@ -7,7 +7,8 @@ version "4.14"
 //                      9 counts: chunks and lights alive, the imp, slow motion
 class BT2Handler : EventHandler
 {
-	int burst; Actor imp; Vector3 impAt;
+	int burst, spy; Actor imp; Vector3 impAt;
+	override void WorldThingSpawned(WorldEvent e) { if (level.maptime < spy && e.Thing) Console.Printf("BT2 spy t%d: %s missile %d", level.maptime, e.Thing.GetClassName(), e.Thing.bMissile); }
 
 	void Shot(Actor who, Vector3 from, double ang, double pit, int dmg)
 	{
@@ -20,6 +21,7 @@ class BT2Handler : EventHandler
 		let pm = players[0].mo;
 		int n = e.Args[0];
 		Console.Printf("BT2 t%d: step %d", level.maptime, n);
+		if (n == 13) { spy = level.maptime + 12; return; }       // lists every actor spawned in the next 12 tics
 		if (n == 1) Shot(pm, (200, 200, 44), 0, 0, 10);
 		else if (n == 2) Shot(pm, (200, 120, 44), 0, 0, 45);
 		else if (n == 3) Shot(pm, (200, -160, 44), 0, 0, 20);
@@ -76,7 +78,7 @@ class BT2Handler : EventHandler
 			Actor mo;
 			while (mo = Actor(it.Next()))
 			{
-				if (mo.GetClassName() == 'RSQBL_Chip') { chips++; if (chips <= 3) Console.Printf("BT2 chunk at %.0f %.0f %.0f floor %.0f, sprite %d frame %d, alpha %.2f, scale %.2f, missile %d", mo.pos.x, mo.pos.y, mo.pos.z, mo.floorz, mo.sprite, mo.frame, mo.alpha, mo.scale.x, mo.bMissile); }
+				if (mo.GetClassName() == 'RSQBL_DebrisChunk') { chips++; if (chips <= 3) Console.Printf("BT2 chunk at %.0f %.0f %.0f floor %.0f, sprite %d frame %d, alpha %.2f, scale %.2f, missile %d", mo.pos.x, mo.pos.y, mo.pos.z, mo.floorz, mo.sprite, mo.frame, mo.alpha, mo.scale.x, mo.bMissile); }
 				if (mo.GetClassName() == 'RSQBL_Glint') lights++;
 			}
 			Console.Printf("BT2 count t%d: %d chunks, %d lights of our own alive, kills %d, player health %d", level.maptime, chips, lights, players[0].killcount, players[0].health);

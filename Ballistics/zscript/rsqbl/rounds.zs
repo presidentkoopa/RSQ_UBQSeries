@@ -14,7 +14,9 @@
 // The start is worked out as the engine does (the shooter's middle + 8, the attack's own offsets): the PreFired event
 // does not carry the start point (engine survey 15).
 
-class RSQBL_Round : FastProjectile
+// ITS NAME MATTERS: "bullet" in it makes RSQ SlowMo treat it as one (its stretched tracer tail in slow motion), not as
+// an unknown missile (an afterimage of a sprite it does not have: flat squares).
+class RSQBL_BulletRound : FastProjectile
 {
 	int flatDmg;
 	Default
@@ -60,7 +62,7 @@ extend class RSQBL_Handler
 		Vector3 dir = DirOf(ang, pit);
 		Vector3 from = sh.pos + (0, 0, sh.height * 0.5 + 8 + e.AttackZ)
 			+ (cos(ang), sin(ang), 0) * (e.AttackOffsetForward + sh.radius * 0.5) + (sin(ang), -cos(ang), 0) * e.AttackOffsetSide;
-		let r = RSQBL_Round(Actor.Spawn('RSQBL_Round', from));
+		let r = RSQBL_BulletRound(Actor.Spawn('RSQBL_BulletRound', from));
 		if (!r) return false;
 		roundN++;
 		r.target = sh;
