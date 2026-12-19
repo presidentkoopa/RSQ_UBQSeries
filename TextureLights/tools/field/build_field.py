@@ -25,10 +25,10 @@ gitd_in, gitd_out, wad1, wad2 = sys.argv[1:5]
 src = open(os.path.join(here, 'field.glsl')).read()
 src = src.replace('// @TORCH@', open(os.path.join(here, 'torch.glsl')).read()).replace('// @DARK@', open(os.path.join(here, 'dark.glsl')).read())
 
-def make(kind, push, normal, lambert, guard='', tint='', world=False, roomneg='d = max(d, vec3(0.0));      // a thing drawn at full brightness (a plasma ball, the VR gun) reads as a room at full light: nothing is ever taken from a thing'):
+def make(kind, push, normal, lambert, guard='', tint='', world=False, fullskip='', roomneg='d = max(d, vec3(0.0));      // a thing drawn at full brightness (a plasma ball, the VR gun) reads as a room at full light: nothing is ever taken from a thing'):
     # the things' shaders have no height pictures: no shadow test there (a thing takes all of a light)
     t = src if world else src[:src.index('// @WORLD@')] + 'float RF_Shadow(vec3 n, vec3 lp) { return 1.0; }\n' + src[src.index('// @ENDWORLD@') + len('// @ENDWORLD@'):]
-    return t.replace('@ROOMNEG@', roomneg).replace('@GUARD@', guard).replace('@TINT@', tint).replace('@KIND@', kind).replace('@PUSH@', push).replace('@NORMAL@', normal).replace('@LAMBERT@', lambert)
+    return t.replace('@ROOMNEG@', roomneg).replace('@GUARD@', guard).replace('@TINT@', tint).replace('@KIND@', kind).replace('@PUSH@', push).replace('@NORMAL@', normal).replace('@LAMBERT@', lambert).replace('@FULLSKIP@', fullskip)
 
 # ---- sprites: their own small program ----
 thing_n = ('vec3 n = vec3(uCameraPos.x - pixelpos.x, 0.0, uCameraPos.z - pixelpos.z);\n'
@@ -38,7 +38,16 @@ os.makedirs(os.path.join(root, 'shaders', 'rstl'), exist_ok=True)
 # a sprite drawn on the HUD (a weapon's 2D picture on a flat screen) has no place in the map: its "place" is far from
 # what its depth says. No light for those.
 guard = 'if (distance(pixelpos.xyz, uCameraPos.xyz) > pixelpos.w * 4.0 + 96.0) return;'
-open(os.path.join(root, 'shaders/rstl/field_thing.fp'), 'w').write(make('sprites (monsters, items, decorations, gore, projectiles)', '0.0', thing_n, '', guard))
+# A SPRITE DRAWN AT FULL LIGHT (fire, blasts, flares, plasma, lamps) skips the field's light (optimization lane 2026-12-19,
+# plan A2): main.fp's getLightColor gives such a pixel color = vColor (no light level, no fog diminishing), clamps it
+# to 1, mixes in a glow map only if there is one, then adds Bright and clamps to 1 again: with vColor at 1 in every
+# channel nothing added can show. RF_All is never below 0 on a thing (@ROOMNEG@ above), and Darkness, which could take
+# light away, is checked off first (the same texel and power test RF_Dark itself opens with). Dust and smoke change the
+# sprite's own color, so they still run. Not in the skins' program: there the light also tints Base (@TINT@).
+fullskip = ('if (uLightLevel < 0.0 && uFogEnabled <= 0 && (uTextureMode & TEXF_Glowmap) == 0 && all(greaterThanEqual(vColor.rgb, vec3(1.0))))\n'
+            '\t{\n\t\tvec3 rfk0 = texelFetch(hdrtex, RF_H(0, 255), 0).rgb;      // Darkness\'s sliders (dark.glsl RF_Dark)\n'
+            '\t\tif (rfk0.r + rfk0.g + rfk0.b <= 0.0 && RF_Out() <= 0.0) { RF_Dust(material); RF_Smoke(material); return; }\n\t}')
+open(os.path.join(root, 'shaders/rstl/field_thing.fp'), 'w').write(make('sprites (monsters, items, decorations, gore, projectiles)', '0.0', thing_n, '', guard, fullskip=fullskip))
 # A model's skin (the VR hands and guns). BD22 VR Reloaded's are drawn at full brightness whatever the room is (seen on
 # the rig: a bright gun in a black room), and light added to full brightness shows nothing. So a skin is also TINTED:
 # a little darker with no light on it, brighter and coloured in light.
@@ -54,7 +63,10 @@ funcs = world[world.index('// THE MARKER'):world.index('void SetupMaterial')]
 call = ('\n// ---- RSQ Texture Lights FIELD (experimental): Neon first, then the map\'s light goes where a brightmap goes ----\n'
         'void SetupMaterial(inout Material material)\n{\n'
         '\tNE_Setup(material);\n'
-        '\tRF_Begin();\n\tif (RF_on)\n\t{\n'
+        # (no second RF_Begin here: NE_Setup already called it at its top, below; a second call wiped RF_dynOk / RF_fldOk /
+        # RF_outOk, so in the Wireframe World looks every moving light, shadow walk and lamp field was worked out twice a
+        # pixel; optimization lane 2026-12-19, plan A3. Same inputs, same pixel: the picture is identical)
+        '\tif (RF_on)\n\t{\n'
         '\t\tvec3 rfn = normalize(vWorldNormal.xyz);\n'
         '\t\tif (dot(rfn, uCameraPos.xyz - pixelpos.xyz) < 0.0) rfn = -rfn;      // the side we are looking at\n'
         '#if RF_LIQ == 0\n\t\tmaterial.Base.rgb = RF_Marks(material.Base.rgb);      // RSQ Ballistics\' bullet marks\n#endif\n'

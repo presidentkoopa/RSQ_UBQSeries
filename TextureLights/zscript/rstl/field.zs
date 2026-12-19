@@ -136,7 +136,7 @@ extend class RSTL_Handler
 	ui transient Array<int> fPal0, fPal1, fPalH;    // the palette as painted: each sector's floor colour, ceiling colour, heights
 	double skStrikeZ;
 	int skStrikeAt; Vector2 skStrikeXY;      // the last lightning strike: when and where (for the sky)
-	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fSk9Last, fSk10Last, fSk11Last, fSk12Last, fSk13Last, fSk14Last, fSk15Last, fSk16Last, fSk17Last, fSk18Last, fTmN, fGrpLast[256], fGrpN;
+	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fSk9Last, fSk10Last, fSk11Last, fSk12Last, fSk13Last, fSk14Last, fSk15Last, fSk16Last, fSk17Last, fSk18Last, fEyeLast, fTmN, fGrpLast[256], fGrpN;
 	ui transient Array<int> fA3;
 	ui transient int fDoorLast[256], fSkyLast, fSunLast, fFlashLast;
 	ui transient Service fEnv;
@@ -239,6 +239,9 @@ extend class RSTL_Handler
 		// x8: red = Living Sky, green = its stars (RSQ Environment shaders/rsenv/sky.fp)
 		int sw6 = (int(clamp(rstl_sky, 0.0, 1.0) * 255) << 16) | (int(clamp(rstl_skystars, 0.0, 1.0) * 255) << 8) | int(clamp(rstl_gdflat, 0.0, 1.0) * 255);      // blue: Neon Floor Edges
 		if (sw6 != fSw6Last) { fSw6Last = sw6; Fill(fCh, 8, 0, 9, 1, 0xFF000000 | sw6); }
+		// x19: red = Shadows From Your Own Lights off (field.glsl RF_Shadow: a light at the eye skips the walk)
+		int eye = rstl_eyeshadow ? 0 : 255;
+		if (eye != fEyeLast) { fEyeLast = eye; Fill(fCh, 19, 0, 20, 1, 0xFF000000 | (eye << 16)); }
 		// x9: THE STRIKE for the sky: red = which way it was from the eye (the map's angle x 255 / 360), green = how fresh
 		// x10: THE SUN: red = its angle x 255 / 360, green = its height x 255 / 90, blue = its strength
 		// x11: red = WET GROUND (the weather's "wet" x the slider), green = the time of day x 60 (0 dawn .. 3 night) + 20
@@ -366,7 +369,7 @@ extend class RSTL_Handler
 			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS"); fCg[3] = TexMan.GetCanvas("RSTLGLX");
 			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear();
 			for (int k = 0; k < 4; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
-			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fSk9Last = -1; fSk10Last = -1; fSk11Last = -1; fSk12Last = -1; fSk13Last = -1; fSk14Last = -1; fSk15Last = -1; fSk16Last = -1; fSk17Last = -1; fSk18Last = -1; fTmN = 0; fGrpN = -1; fTile = -1;
+			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fSk9Last = -1; fSk10Last = -1; fSk11Last = -1; fSk12Last = -1; fSk13Last = -1; fSk14Last = -1; fSk15Last = -1; fSk16Last = -1; fSk17Last = -1; fSk18Last = -1; fEyeLast = -1; fTmN = 0; fGrpN = -1; fTile = -1;
 			for (int c = 0; c < 256; c++) fDoorLast[c] = -1;
 			fSkyLast = -1; fSunLast = -1; fFlashLast = -1;
 			if (!uXf) { uXf = new("Shape2DTransform"); uXf.Scale((16, 16)); }

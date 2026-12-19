@@ -14,6 +14,13 @@ extend class RSTL_Handler
 	const F_THING = 16;             // a lamp that is a thing (not read from a texture: show.zs leaves its place alone)
 	Array<Actor> tlAct;
 	Array<int> tlRec;
+	// each class's answer, worked out once (optimization lane 2026-12-19, plan B1): before this every corpse piece,
+	// decoration and flying gib ran up to six ThingLight string searches every 2 seconds, again and again, and the walk
+	// grew with every kill. A class's answer never changes (its name, its parents', its replacee's), so the lamps found
+	// are exactly the same. Not saved: it is filled again in the first walk after a load.
+	transient Map<Name, int> tlKnown;        // class name -> index into the three arrays below
+	transient Array<int> tlkCol, tlkReach;
+	transient Array<double> tlkStr;
 
 	// the light a class name stands for: color, reach, strength; 0 reach: not a light
 	static int, int, double ThingLight(String n)
@@ -57,12 +64,23 @@ extend class RSTL_Handler
 			if (a.bIsMonster || a.bMissile || a.player || a is "Inventory" || a.bNoInteraction || !a.CurSector) continue;
 			if (tlAct.Find(a) < tlAct.Size()) continue;
 			int col = 0, reach = 0; double str = 0;
-			class<Actor> c = a.GetClass();
-			for (int up = 0; up < 6 && c && reach <= 0; up++)
+			Name cn = a.GetClassName();
+			if (tlKnown.CheckKey(cn))
 			{
-				[col, reach, str] = ThingLight(c.GetClassName());
-				if (reach <= 0) { let r = Actor.GetReplacee(c); if (r && r != c) [col, reach, str] = ThingLight(r.GetClassName()); }
-				c = (class<Actor>)(c.GetParentClass());
+				int ki = tlKnown.Get(cn);
+				col = tlkCol[ki]; reach = tlkReach[ki]; str = tlkStr[ki];
+			}
+			else
+			{
+				class<Actor> c = a.GetClass();
+				for (int up = 0; up < 6 && c && reach <= 0; up++)
+				{
+					[col, reach, str] = ThingLight(c.GetClassName());
+					if (reach <= 0) { let r = Actor.GetReplacee(c); if (r && r != c) [col, reach, str] = ThingLight(r.GetClassName()); }
+					c = (class<Actor>)(c.GetParentClass());
+				}
+				tlKnown.Insert(cn, tlkCol.Size());
+				tlkCol.Push(col); tlkReach.Push(reach); tlkStr.Push(str);
 			}
 			if (reach <= 0 || rX.Size() >= MAXREC) continue;
 			Vector3 p = (a.pos.x, a.pos.y, a.pos.z + max(8.0, a.Height * 0.85));

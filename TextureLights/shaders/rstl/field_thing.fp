@@ -34,6 +34,9 @@ vec3 RF_Relief(vec3 n, vec3 dyn);
 void RF_Dyn(vec3 n);
 vec3 RF_fld;        // the lamps' own light on this pixel, when Wireframe World has already worked it out
 bool RF_fldOk;
+float RF_cut;      // RF_Cut and RF_Power's switches, read once a pixel (RF_Begin clears the flags)
+vec3 RF_pst;
+bool RF_cutOk, RF_pstOk;
 
 bool RF_Mark(ivec2 at, bool green)
 {
@@ -50,6 +53,8 @@ void RF_Begin()
 	RF_ldir = vec3(0.0);
 	RF_outOk = false;
 	RF_fldOk = false;
+	RF_cutOk = false;
+	RF_pstOk = false;
 	RF_up = RF_Mark(ivec2(15, 250), false) && RF_Mark(ivec2(15, 253), true);
 	RF_on = RF_up || (RF_Mark(ivec2(15, 5), false) && RF_Mark(ivec2(15, 2), true));
 }
@@ -310,8 +315,11 @@ vec3 RF_Halo(vec2 uv, float amount)
 	for (int i = 0; i < 6; i++)
 	{
 		vec2 u1 = uv + RF_RING[i] * 2.5 * px, u2 = uv + RF_RING[i + 6] * 6.0 * px;
-		sum += textureLod(brighttexture, u1, 0.0).rgb * textureLod(tex, u1, 0.0).rgb;
-		sum += textureLod(brighttexture, u2, 0.0).rgb * textureLod(tex, u2, 0.0).rgb * 0.6;
+		// the texture is read only where the brightmap is lit: where it is black the product is 0 (optimization lane
+		// 2026-12-19, plan A7; the same sum, about half the reads on a typical brightmapped texture)
+		vec3 b1 = textureLod(brighttexture, u1, 0.0).rgb, b2 = textureLod(brighttexture, u2, 0.0).rgb;
+		if (b1 != vec3(0.0)) sum += b1 * textureLod(tex, u1, 0.0).rgb;
+		if (b2 != vec3(0.0)) sum += b2 * textureLod(tex, u2, 0.0).rgb * 0.6;
 	}
 	return sum * (amount * 0.35);
 }
@@ -642,12 +650,11 @@ void RF_Smoke(inout Material m)
 	rd /= len;
 	float tot = 0.0;
 	vec3 lit = vec3(0.0), col = vec3(0.0);
-	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour)
-	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
-	bool sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
-	float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
-	vec3 sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
-	vec3 sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour):
+	// read only when this line hits a cloud (optimization lane 2026-12-19, plan A11a: most pixels miss every cloud;
+	// the same values, read at the first hit instead of on every pixel)
+	bool sunRead = false, sunOn = false;
+	vec3 sund = vec3(0.0), sunc = vec3(0.0);
 	for (int i = 0; i < 6; i++)
 	{
 		vec3 a = i == 0 ? a0 : floor(texelFetch(hdrtex, RF_H(32 + i, 252), 0).rgb * 255.0 + 0.5);
@@ -666,6 +673,15 @@ void RF_Smoke(inout Material m)
 		float rim = 1.0 - d2 / (r * r);
 		float amt = (t1 - t0) / r * (0.3 + 0.7 * rim) * rim * (a.b / 255.0);
 		lit += RT_Air(ro + rd * clamp(tm, t0, t1)) * amt;
+		if (!sunRead)
+		{
+			sunRead = true;
+			vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
+			sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
+			float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
+			sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
+			sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+		}
 		// LIGHT SHAFTS: the part of this line through the cloud that lies in a window's sunbeam
 		if (sunOn) lit += sunc * (RT_Shaft(ro, rd, t0, t1, sund) / max(t1 - t0, 0.01)) * amt;
 		col += texelFetch(hdrtex, RF_H(32 + i, 253), 0).rgb * amt;
@@ -907,15 +923,21 @@ float RF_Out()
 
 // how much of the walls' color bands is cut: the slider's amount, and most of the rest where the power is out (a
 // room's glow is light too; the wrapper's RF_Band and RF_Dark's sum must use the same number)
+// RF_Cut and RF_Power's switches are read once a pixel and kept (optimization lane 2026-12-19, plan A4): each is asked
+// for three times a pixel, and the texels are this machine's settings, the same all frame. RF_Begin clears them.
 float RF_Cut()
 {
+	if (RF_cutOk) return RF_cut;
+	RF_cutOk = true;
 	float c = texelFetch(hdrtex, RF_H(3, 0), 0).r;
-	return c + (1.0 - c) * 0.85 * RF_Out();
+	RF_cut = c + (1.0 - c) * 0.85 * RF_Out();
+	return RF_cut;
 }
 
 vec3 RF_Power(vec3 l)
 {
-	vec3 st = texelFetch(hdrtex, RF_H(40, 252), 0).rgb;
+	if (!RF_pstOk) { RF_pstOk = true; RF_pst = texelFetch(hdrtex, RF_H(40, 252), 0).rgb; }
+	vec3 st = RF_pst;
 	if (st.r + st.g + st.b <= 0.0) return l;
 	l *= 1.0 - RF_Out();
 	if (st.g > 0.0) l = mix(l, vec3(1.0, 0.13, 0.08) * (dot(l, vec3(0.4, 0.4, 0.2)) * (0.8 + 0.4 * sin(timer * 5.0))), st.g);
@@ -946,12 +968,22 @@ vec3 RF_All(vec3 n, bool onFloor)
 void SetupMaterial(inout Material material)
 {
 	SetMaterialProps(material, vTexCoord.st);
+	// A pixel the engine is about to throw away does no field work (optimization lane 2026-12-19, plan A1): main.fp
+	// discards when frag.a <= uAlphaThreshold right after this function, and nothing below changes Base.a, so the test
+	// is the engine's own and the picture is identical. Sprites are drawn with no depth writes, so before this every
+	// empty texel of every sprite quad ran the whole shader, in both eyes, on every layer of a fight's gore and blasts.
+	if (material.Base.a <= uAlphaThreshold) return;
 	RF_Begin();
 	if (!RF_on) return;
 	vec3 n = vec3(uCameraPos.x - pixelpos.x, 0.0, uCameraPos.z - pixelpos.z);
 	n = n / max(length(n), 0.001);
 	bool onFloor = false;
 	if (distance(pixelpos.xyz, uCameraPos.xyz) > pixelpos.w * 4.0 + 96.0) return;
+	if (uLightLevel < 0.0 && uFogEnabled <= 0 && (uTextureMode & TEXF_Glowmap) == 0 && all(greaterThanEqual(vColor.rgb, vec3(1.0))))
+	{
+		vec3 rfk0 = texelFetch(hdrtex, RF_H(0, 255), 0).rgb;      // Darkness's sliders (dark.glsl RF_Dark)
+		if (rfk0.r + rfk0.g + rfk0.b <= 0.0 && RF_Out() <= 0.0) { RF_Dust(material); RF_Smoke(material); return; }
+	}
 	vec3 rfl = RF_All(n, onFloor);
 	material.Bright.rgb += rfl + RF_Dark(n, rfl);
 	

@@ -300,12 +300,11 @@ void RF_Smoke(inout Material m)
 	rd /= len;
 	float tot = 0.0;
 	vec3 lit = vec3(0.0), col = vec3(0.0);
-	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour)
-	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
-	bool sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
-	float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
-	vec3 sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
-	vec3 sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour):
+	// read only when this line hits a cloud (optimization lane 2026-12-19, plan A11a: most pixels miss every cloud;
+	// the same values, read at the first hit instead of on every pixel)
+	bool sunRead = false, sunOn = false;
+	vec3 sund = vec3(0.0), sunc = vec3(0.0);
 	for (int i = 0; i < 6; i++)
 	{
 		vec3 a = i == 0 ? a0 : floor(texelFetch(hdrtex, RF_H(32 + i, 252), 0).rgb * 255.0 + 0.5);
@@ -324,6 +323,15 @@ void RF_Smoke(inout Material m)
 		float rim = 1.0 - d2 / (r * r);
 		float amt = (t1 - t0) / r * (0.3 + 0.7 * rim) * rim * (a.b / 255.0);
 		lit += RT_Air(ro + rd * clamp(tm, t0, t1)) * amt;
+		if (!sunRead)
+		{
+			sunRead = true;
+			vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
+			sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
+			float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
+			sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
+			sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+		}
 		// LIGHT SHAFTS: the part of this line through the cloud that lies in a window's sunbeam
 		if (sunOn) lit += sunc * (RT_Shaft(ro, rd, t0, t1, sund) / max(t1 - t0, 0.01)) * amt;
 		col += texelFetch(hdrtex, RF_H(32 + i, 253), 0).rgb * amt;

@@ -192,6 +192,9 @@ vec3 RF_Relief(vec3 n, vec3 dyn);
 void RF_Dyn(vec3 n);
 vec3 RF_fld;        // the lamps' own light on this pixel, when Wireframe World has already worked it out
 bool RF_fldOk;
+float RF_cut;      // RF_Cut and RF_Power's switches, read once a pixel (RF_Begin clears the flags)
+vec3 RF_pst;
+bool RF_cutOk, RF_pstOk;
 
 bool RF_Mark(ivec2 at, bool green)
 {
@@ -208,6 +211,8 @@ void RF_Begin()
 	RF_ldir = vec3(0.0);
 	RF_outOk = false;
 	RF_fldOk = false;
+	RF_cutOk = false;
+	RF_pstOk = false;
 	RF_up = RF_Mark(ivec2(15, 250), false) && RF_Mark(ivec2(15, 253), true);
 	RF_on = RF_up || (RF_Mark(ivec2(15, 5), false) && RF_Mark(ivec2(15, 2), true));
 }
@@ -468,8 +473,11 @@ vec3 RF_Halo(vec2 uv, float amount)
 	for (int i = 0; i < 6; i++)
 	{
 		vec2 u1 = uv + RF_RING[i] * 2.5 * px, u2 = uv + RF_RING[i + 6] * 6.0 * px;
-		sum += textureLod(brighttexture, u1, 0.0).rgb * textureLod(tex, u1, 0.0).rgb;
-		sum += textureLod(brighttexture, u2, 0.0).rgb * textureLod(tex, u2, 0.0).rgb * 0.6;
+		// the texture is read only where the brightmap is lit: where it is black the product is 0 (optimization lane
+		// 2026-12-19, plan A7; the same sum, about half the reads on a typical brightmapped texture)
+		vec3 b1 = textureLod(brighttexture, u1, 0.0).rgb, b2 = textureLod(brighttexture, u2, 0.0).rgb;
+		if (b1 != vec3(0.0)) sum += b1 * textureLod(tex, u1, 0.0).rgb;
+		if (b2 != vec3(0.0)) sum += b2 * textureLod(tex, u2, 0.0).rgb * 0.6;
 	}
 	return sum * (amount * 0.35);
 }
@@ -526,6 +534,10 @@ void RF_BlendGlow(vec3 n)
 	vec2 base = pixelpos.xz + nn * 5.3 - tg * (s * 32.0);
 	vec3 ct = vec3(0.0), cb = vec3(0.0);
 	float wt = 0.0, wb = 0.0;
+	// the last sector's three palette texels, kept: along most walls the places are one or two sectors (optimization
+	// lane 2026-12-19, plan A5; the same values, read once a sector instead of once a place)
+	int lastSec = -1;
+	vec3 lhh = vec3(0.0), lcb = vec3(0.0), lct = vec3(0.0);
 	for (int j = -3; j <= 3; j++)
 	{
 		float l = s0 + float(j) + 0.259375;
@@ -536,10 +548,16 @@ void RF_BlendGlow(vec3 n)
 		if (f.r > 200.0 || f.r + f.g <= 0.0) continue;       // a wall, or nothing known
 		vec3 q = floor(texelFetch(glstex, t, 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
 		int sec = int(q.r) * 256 + int(q.g);
-		int py = 4 + (sec >> 8) * 3;
-		vec3 hh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
-		if (hh.r > 0.0) { cb += texelFetch(hdrtex, RF_H(sec & 255, py), 0).rgb * w; wb += w; }
-		if (hh.g > 0.0) { ct += texelFetch(hdrtex, RF_H(sec & 255, py + 1), 0).rgb * w; wt += w; }
+		if (sec != lastSec)
+		{
+			lastSec = sec;
+			int py = 4 + (sec >> 8) * 3;
+			lhh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
+			lcb = lhh.r > 0.0 ? texelFetch(hdrtex, RF_H(sec & 255, py), 0).rgb : vec3(0.0);
+			lct = lhh.g > 0.0 ? texelFetch(hdrtex, RF_H(sec & 255, py + 1), 0).rgb : vec3(0.0);
+		}
+		if (lhh.r > 0.0) { cb += lcb * w; wb += w; }
+		if (lhh.g > 0.0) { ct += lct * w; wt += w; }
 	}
 	if (wb > 0.0 && uGlowBottomColor.a > 0.0) { RF_gB.rgb = mix(RF_gB.rgb, cb / wb, amt); RF_blended = true; }
 	if (wt > 0.0 && uGlowTopColor.a > 0.0) { RF_gT.rgb = mix(RF_gT.rgb, ct / wt, amt); RF_blended = true; }
@@ -577,6 +595,10 @@ vec3 RF_Glow(vec3 n, float amount)
 	float z = pixelpos.y;
 	float cw = 0.0, dw = 0.0, ds = 0.0, hs = 0.0;
 	vec3 col = vec3(0.0);
+	// the last sector's two palette texels, kept: the four corners are mostly one sector (optimization lane 2026-12-19,
+	// plan A6; the same values)
+	int lastSec = -1;
+	vec3 lcol = vec3(0.0), lhh = vec3(0.0);
 	for (int i = 0; i < 4; i++)
 	{
 		ivec2 o = ivec2(i & 1, i >> 1);
@@ -595,10 +617,15 @@ vec3 RF_Glow(vec3 n, float amount)
 		ds += (q.b - 32.0) * w; dw += w;
 		vec3 s = floor(texelFetch(glstex, t, 0).rgb * 255.0 + 0.5); if (s.r > 127.5) s.r -= 128.0;
 		int sec = int(s.r) * 256 + int(s.g);
-		int py = 4 + (sec >> 8) * 3;                         // THE PALETTE: rows 4 and on of the numbers
-		col += texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb * w;
-		vec3 hh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
-		hs += (top ? hh.g : hh.r) * 510.0 * w;
+		if (sec != lastSec)
+		{
+			lastSec = sec;
+			int py = 4 + (sec >> 8) * 3;                     // THE PALETTE: rows 4 and on of the numbers
+			lcol = texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb;
+			lhh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
+		}
+		col += lcol * w;
+		hs += (top ? lhh.g : lhh.r) * 510.0 * w;
 		cw += w;
 	}
 	if (cw <= 0.0) return vec3(0.0);
@@ -1575,6 +1602,10 @@ float RF_Shadow(vec3 n, vec3 lp)
 	float dark = texelFetch(hdrtex, RF_H(5, 0), 0).r;
 	if (dark <= 0.0) return 1.0;
 	if (dot(n, lp - pixelpos.xyz) < 0.0) return 1.0 - dark;       // the light is behind this face
+	// SHADOWS FROM YOUR OWN LIGHTS off (rstl_eyeshadow 0, x19 red; optimization lane 2026-12-19, plan C2): a light within
+	// 64 units of the eye (the helmet flashlight, your own shot flashes) skips the walk. From the eye a shadow is mostly
+	// hidden behind what casts it; what changes is a thin sliver beside a pillar's edge up close. Default on: today's look.
+	if (texelFetch(hdrtex, RF_H(19, 0), 0).r > 0.5) { vec3 e = lp - uCameraPos.xyz; if (dot(e, e) < 4096.0) return 1.0; }
 	vec3 a = pixelpos.xyz + n * (abs(n.y) < 0.5 ? 9.0 : 5.0);
 	vec2 eye = abs(a.xz - uCameraPos.xz);
 	if (max(eye.x, eye.y) > 1500.0) return 1.0;                   // past the pictures' reach
@@ -1975,12 +2006,11 @@ void RF_Smoke(inout Material m)
 	rd /= len;
 	float tot = 0.0;
 	vec3 lit = vec3(0.0), col = vec3(0.0);
-	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour)
-	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
-	bool sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
-	float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
-	vec3 sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
-	vec3 sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+	// the sun, for the shafts (RSTLHDR x10: its angle, its height, its strength; x1: its color; x11 green: the hour):
+	// read only when this line hits a cloud (optimization lane 2026-12-19, plan A11a: most pixels miss every cloud;
+	// the same values, read at the first hit instead of on every pixel)
+	bool sunRead = false, sunOn = false;
+	vec3 sund = vec3(0.0), sunc = vec3(0.0);
 	for (int i = 0; i < 6; i++)
 	{
 		vec3 a = i == 0 ? a0 : floor(texelFetch(hdrtex, RF_H(32 + i, 252), 0).rgb * 255.0 + 0.5);
@@ -1999,6 +2029,15 @@ void RF_Smoke(inout Material m)
 		float rim = 1.0 - d2 / (r * r);
 		float amt = (t1 - t0) / r * (0.3 + 0.7 * rim) * rim * (a.b / 255.0);
 		lit += RT_Air(ro + rd * clamp(tm, t0, t1)) * amt;
+		if (!sunRead)
+		{
+			sunRead = true;
+			vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
+			sunOn = sn.b > 0.02 && texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 < 170.0;
+			float sa = radians(sn.r * 360.0), se = radians(max(sn.g * 90.0, 8.0));
+			sund = vec3(cos(sa) * cos(se), sin(se), sin(sa) * cos(se));
+			sunc = texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.5;
+		}
 		// LIGHT SHAFTS: the part of this line through the cloud that lies in a window's sunbeam
 		if (sunOn) lit += sunc * (RT_Shaft(ro, rd, t0, t1, sund) / max(t1 - t0, 0.01)) * amt;
 		col += texelFetch(hdrtex, RF_H(32 + i, 253), 0).rgb * amt;
@@ -2240,15 +2279,21 @@ float RF_Out()
 
 // how much of the walls' color bands is cut: the slider's amount, and most of the rest where the power is out (a
 // room's glow is light too; the wrapper's RF_Band and RF_Dark's sum must use the same number)
+// RF_Cut and RF_Power's switches are read once a pixel and kept (optimization lane 2026-12-19, plan A4): each is asked
+// for three times a pixel, and the texels are this machine's settings, the same all frame. RF_Begin clears them.
 float RF_Cut()
 {
+	if (RF_cutOk) return RF_cut;
+	RF_cutOk = true;
 	float c = texelFetch(hdrtex, RF_H(3, 0), 0).r;
-	return c + (1.0 - c) * 0.85 * RF_Out();
+	RF_cut = c + (1.0 - c) * 0.85 * RF_Out();
+	return RF_cut;
 }
 
 vec3 RF_Power(vec3 l)
 {
-	vec3 st = texelFetch(hdrtex, RF_H(40, 252), 0).rgb;
+	if (!RF_pstOk) { RF_pstOk = true; RF_pst = texelFetch(hdrtex, RF_H(40, 252), 0).rgb; }
+	vec3 st = RF_pst;
 	if (st.r + st.g + st.b <= 0.0) return l;
 	l *= 1.0 - RF_Out();
 	if (st.g > 0.0) l = mix(l, vec3(1.0, 0.13, 0.08) * (dot(l, vec3(0.4, 0.4, 0.2)) * (0.8 + 0.4 * sin(timer * 5.0))), st.g);
@@ -2304,7 +2349,6 @@ void NE_Setup(inout Material material)
 void SetupMaterial(inout Material material)
 {
 	NE_Setup(material);
-	RF_Begin();
 	if (RF_on)
 	{
 		vec3 rfn = normalize(vWorldNormal.xyz);
