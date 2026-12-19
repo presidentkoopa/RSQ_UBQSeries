@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: RSQ Gun Cards, Weapon Condition checked (owner 02:41: "needs to be checked to see if it is code-sound")
+
+- **Fixed: every casing gun was rolled for backfire and misfire twice a shot.** Brutal Doom's casing spawners (PistolCaseSpawn,
+  ShotCaseSpawn, SSGCaseSpawner ...) fly from the hand a tic after the shot with the trigger down, so they counted as a
+  second shot (and filled the list meant for real projectiles). Rig: 4 pistol shots rolled 8 times before, 4 now.
+- **Checked on the rig, sound:** damage on hit follows the band (a 20 hit: 20 at 100, 12 at 35, 36 at 5 -- the wild flip --,
+  20 with Condition off); a big hit (30) wears the gun in hand 3 (25 -> 22), a small one (10) nothing; a backfire takes 2
+  and shows its toast, never lethal; repairs (steel bits, the kiosk, Gun Bonsai VR's Armourer) raise it.
+- Not taught anywhere yet (no Tutorial booth, no How To Play page); off by default.
+
 ## 2026-12-19: Gun Bonsai VR: player levels from the arcade, Overcharge, the first series cards; the quit sound (owner 02:08)
 
 - **Player XP without a gun.** Kicks, quick grenades, and any hit no gun claims now pay the player pool (every 4000 = 1

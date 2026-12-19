@@ -387,6 +387,11 @@ class RSQGC_CndHandler : EventHandler
 		// (performance 2026-12-03: a player's missile before the setting, read by name: most missiles are the monsters')
 		let mo = PlayerPawn(c.target);
 		if (!mo || !mo.player || !RSQGC_Cnd.On()) return;
+		// A SPENT CASING IS NO SHOT (2026-12-19 rig, owner: "check if it is code-sound"): Brutal Doom's casing spawners
+		// (PistolCaseSpawn, ShotCaseSpawn, SSGCaseSpawner, 50CaseSpawn ...) are missiles born at the hand a tic after the shot,
+		// with the trigger still down, so every casing gun was rolled for backfire and misfire TWICE a shot, and its casings
+		// filled the shot list meant for its projectiles. Not recorded, not rolled.
+		if (IsCasing(c)) return;
 		Prune();
 		// fired: born at a hand (BD22 VR Reloaded's muzzle.zs Born test) whose trigger is down
 		int pn = mo.PlayerNumber();
@@ -425,6 +430,19 @@ class RSQGC_CndHandler : EventHandler
 				return;
 			}
 		}
+	}
+	Map<Name, int> casing;   // class name -> 1 a casing (its name holds "case" or "casing"), 0 not; kept for the session
+	bool IsCasing(Actor c)
+	{
+		Name cn = c.GetClassName();
+		bool ok; int v;
+		[v, ok] = casing.CheckValue(cn);
+		if (ok) return v != 0;
+		String n = c.GetClassName();
+		n = n.MakeLower();
+		bool r = n.IndexOf("case") >= 0 || n.IndexOf("casing") >= 0;
+		casing.Insert(cn, r ? 1 : 0);
+		return r;
 	}
 	static bool Born(Vector3 d, Vector3 v, double vl)
 	{

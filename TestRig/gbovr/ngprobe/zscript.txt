@@ -3,11 +3,16 @@ version "4.14"
 // netevent ng_stat: the player pool, the player XP, the main / off gun's XP and level, the nearest monster's health.
 class NGProbe : EventHandler
 {
+	static void ScanMark(PlayerPawn p)
+	{
+		let h = RSQGC_CndHandler(EventHandler.Find("RSQGC_CndHandler"));
+		if (h) { h.scanTic[p.PlayerNumber()] = level.maptime; h.scanHand[p.PlayerNumber()] = 0; }
+	}
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		let p = players[e.Player].mo;
 		if (!p) return;
-		if (e.Name ~== "ng_put") { let a = Actor.Spawn('DoomImp', p.Vec3Angle(200, p.angle), ALLOW_REPLACE); if (a) a.angle = p.angle + 180; }
+		if (e.Name ~== "ng_put") { let a = Actor.Spawn(e.Args[0] ? 'ZombieMan' : 'DoomImp', p.Vec3Angle(200, p.angle), e.Args[0] ? NO_REPLACE : ALLOW_REPLACE); if (a) { a.angle = p.angle + 180; if (e.Args[0]) { a.bSTANDSTILL = true; a.health = 200; } } }
 		if (e.Name ~== "ng_kick" || e.Name ~== "ng_shot")
 		{
 			// the nearest live monster takes 25 from the player: DamageType Kick (BD22's kick) or Bullet (a gun's hit)
@@ -16,6 +21,19 @@ class NGProbe : EventHandler
 			if (!t) { Console.Printf("NG: no monster"); return; }
 			t.DamageMobj(p, p, 25, e.Name ~== "ng_kick" ? 'Kick' : 'Bullet');
 			Console.Printf("NG: %s hit %s for 25", e.Name ~== "ng_kick" ? "a kick" : "a bullet", t.GetClassName());
+		}
+		if (e.Name ~== "ng_shoot")
+		{
+			// a 20-damage bullet from the player at the nearest monster (LineAttack, as a gun's hitscan): its health before / after
+			Actor t; double bd = 2000; let it3 = ThinkerIterator.Create("Actor"); Actor c;
+			while (c = Actor(it3.Next())) if (c.bISMONSTER && c.bCOUNTKILL && c.health > 0 && p.Distance2D(c) < bd) { bd = p.Distance2D(c); t = c; }
+			if (!t) return;
+			int h0 = t.health;
+			Vector3 d = level.Vec3Diff(p.pos + (0, 0, p.height * 0.5), t.pos + (0, 0, t.height * 0.5));
+			// Weapon Condition's handler is told the main hand fired a hitscan this tic (as WorldHitscanPreFired does), then the hit
+			ScanMark(p);
+			t.DamageMobj(p, p, 20, 'Bullet');
+			Console.Printf("NG: a 20 bullet at %s: health %d -> %d", t.GetClassName(), h0, t.health);
 		}
 		if (e.Name ~== "ng_atnade")
 		{
