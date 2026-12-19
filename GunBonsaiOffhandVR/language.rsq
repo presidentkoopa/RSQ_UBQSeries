@@ -19,3 +19,7 @@ RSQ_MENU_STOCK = "Stock Upgrades";
 RSQ_MENU_STOCK_SILVERGUN = "Silvergun";
 RSQ_MENU_STOCK_ALL = "All";
 
+// The Max Health upgrade (rsq/zscript/growth.zs)
+RSQGB_Upgrade_MaxHealth_Name = "Max Health";
+RSQGB_Upgrade_MaxHealth_Desc = "Raises your maximum health. Medikits and stimpacks heal you up to it.";
+RSQGB_Upgrade_MaxHealth_TT = "Max health @bonus.";

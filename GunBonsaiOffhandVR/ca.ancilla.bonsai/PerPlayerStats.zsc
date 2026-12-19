@@ -401,6 +401,14 @@ class TFLV_PerPlayerStats : Object play {
   // came from the hitbox, so it was nobody's: a headshot kill was never the player's kill. Now a hit on a hitbox only
   // notes which gun made it (NoteHelperHit); the monster's damage from that hitbox, a few tics later, is credited to that
   // gun as if it had hit the monster (TakeHelperHit, the event handler).
+  // RSQ PATCH (Respec and Starting Player Levels, owner 2026-12-19 00:44; rsq/zscript/growth.zs).
+  //   playerXPOwed: a respecced gun's levels come back to be chosen again; each chosen gun level pays 1 player XP
+  //   (WeaponInfo.FinishLevelUp), which those levels already paid. That many player XP are owed and AddPlayerXP eats
+  //   them first, so a respec never makes a player level.
+  //   rsqStartGiven: Starting Player Levels were looked at for this player (once, on the first map of a game).
+  uint playerXPOwed;
+  bool rsqStartGiven;
+
   // RSQ PATCH (Map Clear Bonus, owner 2026-12-18 20:34; rsq/zscript/mapclear.zs): the XP each gun earned on this map,
   // to find the one that carried it, and the maps already cleared (one bonus a map, never again on a revisit).
   array<TFLV_WeaponInfo> mapXPInfos;
@@ -1309,6 +1317,13 @@ class TFLV_PerPlayerStats : Object play {
   // progress towards player-level upgrades.
   void AddPlayerXP(uint xp) {
     let maxXP = TFLV_WeaponInfo.RSQ_PlayerLevels();
+    // RSQ PATCH (Respec): XP owed for a respecced gun's levels is paid off first
+    if (playerXPOwed > 0) {
+      uint pay = min(xp, playerXPOwed);
+      playerXPOwed -= pay;
+      xp -= pay;
+      if (!xp) return;
+    }
     self.XP += xp;
     if (self.XP >= maxXP && self.XP - xp < maxXP) {
       Fanfare();

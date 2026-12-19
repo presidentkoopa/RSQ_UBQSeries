@@ -28,6 +28,8 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | Gain enough player XP (Gun Bonsai's "gun levels per player level") | A player level waits: a longer flash, the sound and a message. With Gun Bonsai's "choices per player level" at 0 or 1 the upgrade is chosen for you | |
 | Press the info key while a player level waits and no weapon level does | The player level-up screen opens, titled LEVEL and the number, with cards from Gun Bonsai's player upgrades. It is worked the same way | GBOVR Menus and HUD: On (default) |
 | Clear a map: its kills and secrets (Map Clear Bonus's goals) | STAGE CLEAR: the gun that earned the most XP on the map (else the main hand's) is paid up to its next level, and that level waits as any other. Once a map, never again on a revisit. Your "win" sound, and a gold chip low in the view | RSQ Visual Rewards for the chip (else a line on screen) |
+| Respec (GBOVR's menu: main-hand gun, off-hand gun, player) | After a Yes: the upgrades come off and the levels come back to choose again (the info key). A gun's respec makes no player level: the player XP its levels already paid is taken from the next ones. LegenDoom effects already given are not given again | |
+| Max Health (a player upgrade, 5 levels) | +10 max health a level; BD22's medikits and stimpacks heal up to it | |
 | Press the info key with no level waiting | The STATUS screen opens. Left: PLAYER STATUS with your level, XP and your upgrades. Middle: a card for each hand's weapon with its picture, name, LV and XP. Right: each weapon's WEAPON STATUS, the list of its upgrades. Bottom: DESCRIPTION. The cursor starts on the main hand's weapon the first time and, with a weapon in each hand, on the other hand's weapon each time after | GBOVR Menus and HUD: On (default); a weapon in at least one hand |
 | On the STATUS screen, menu up or down | The cursor walks every row and wraps: the main hand's weapon, its upgrades, the off hand's weapon, its upgrades, then your player upgrades. DESCRIPTION shows the upgrade's text and numbers, or the weapon's name and class | |
 | On the STATUS screen with the cursor on a weapon, menu right or menu select | The cursor jumps to that weapon's first upgrade. Menu left jumps to your first player upgrade. With no upgrades there, nothing | |
@@ -67,7 +69,7 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 |---|---|---|
 | RSQ Gun Bonsai VR | (page) |  |
 
-<details><summary>RSQ Gun Bonsai VR (8 rows)</summary>
+<details><summary>RSQ Gun Bonsai VR (13 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -75,6 +77,11 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 | XP per Level | 4000 (100 to 10000) | XP every gun needs for its first level, fists and pistol too. Each level after costs more. |
 | Gun Levels per Player Level | 3 (1 to 20) | Gun levels you earn before a player level comes. |
 | Map Clear Bonus | On | Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings. |
+| Starting Player Levels | 0 (0 to 10) | Player levels waiting at the start of a new game, chosen one at a time with the info key. |
+| **Respec** | | |
+| Respec Main-Hand Gun | (command) | Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
+| Respec Off-Hand Gun | (command) | Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
+| Respec Player | (command) | Takes every player upgrade off and gives the player levels back to choose again. Asks first. |
 | **HUD** | | |
 | Ammo and Health Row | On | Ammo for each hand, Doom's face, health and armor along the bottom. |
 | Row Size | 1.5 (0.5 to 2) | How big the ammo and health row is. |

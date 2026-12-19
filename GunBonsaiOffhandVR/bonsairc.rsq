@@ -1,4 +1,6 @@
-# Gun Bonsai VR patch: no upgrades of its own (2026-11-25). Gun Bonsai reads every BONSAIRC.
+# Gun Bonsai VR patch. Gun Bonsai reads every BONSAIRC. Its own upgrades (2026-12-19, owner: "max health is good"):
+register RSQGB_Upgrade_MaxHealth;
+#
 #
 # THE SERIES' MELEE WEAPONS COUNT AS MELEE (2026-12-07, owner: Gun Bonsai VR F8). Without a line Gun Bonsai types a
 # weapon by its own +MELEEWEAPON flag, and one that uses no ammo is "wimpy": the ShieldSaw levelled at the wimpy price.

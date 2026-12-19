@@ -35,3 +35,7 @@ at its line 568, LSKLA.kvx). XMVE audit: 13 monster-flagged -COUNTKILL classes; 
 others (EvilMarine 120 hp, HS the Overlord's Hades Sphere 35 hp) are real enemies and keep their kills; none is 1000+ hp.
 `dkprobe` takes the body class in its Put(...) line (DyingImp for BD22, DyingHelmetZombieman for XMVE). `hbprobe` takes
 the nearest head hitbox's master (XMVE's random spawners put other monsters in the Baron's place).
+- `gprobe`: `netevent g_stat` (health, stamina, max health, player level / XP / XP owed) and `netevent g_heal` (90 hp,
+  two BD22 Medikit2). 2026-12-19, the owner's order with his D: BD22 VR Reloaded 3.0.6.1 and no voxel pack: Max Health 3
+  -> max 130, medikits to 130 (100 without); respec of a level-3 Rifle with `bonsai_upgrade_choices_per_gun_level 1`
+  (autochoose) re-chose 3 levels and the player stayed level 1, owed 0; `rsq_gb_start_levels 3` -> 9 player XP waiting.

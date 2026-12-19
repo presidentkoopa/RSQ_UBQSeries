@@ -94,3 +94,6 @@ nosave int rsq_gb_mapclear = 1;
 nosave int rsq_gb_mc_kills = 90;
 nosave int rsq_gb_mc_secrets = 100;
 nosave int rsq_gb_mc_items = 0;
+
+// STARTING PLAYER LEVELS (owner 2026-12-19; rsq/zscript/growth.zs): player levels waiting at the start of a new game, 0-10.
+nosave int rsq_gb_start_levels = 0;

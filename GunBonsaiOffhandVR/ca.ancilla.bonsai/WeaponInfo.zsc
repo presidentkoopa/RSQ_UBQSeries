@@ -17,6 +17,9 @@ class TFLV_WeaponInfo : Object play {
   double XP;
   double maxXP;
   uint level;
+  // RSQ PATCH (Respec, 2026-12-19): the highest level this gun had before a respec. LegenDoom effects (one every N gun
+  // levels) were given for those levels already; climbing back through them gives none again.
+  uint rsqLDFloor;
   TFLV_LegendoomWeaponInfo ld_info;
 
   // VR PATCH: last gametic at which a live DoT named this info as a creditor.
@@ -344,7 +347,8 @@ class TFLV_WeaponInfo : Object play {
 
     if (TFLV_Settings.have_legendoom() && wpn && wpn.owner
         && bonsai_gun_levels_per_ld_effect > 0
-        && (level % bonsai_gun_levels_per_ld_effect) == 0) {
+        && (level % bonsai_gun_levels_per_ld_effect) == 0
+        && level > rsqLDFloor) {   // RSQ PATCH (Respec): not again for levels a respec took back
       let ldGiver = TFLV_LegendoomEffectGiver(wpn.owner.GiveInventoryType("TFLV_LegendoomEffectGiver"));
       ldGiver.info = self.ld_info;
     }

@@ -168,6 +168,17 @@ OptionMenu "RSQ_MeleeOptions"
 	// rsq/zscript/mapclear.zs (owner 2026-12-18)
 	// tip: Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings.
 	Option "Map Clear Bonus", "rsq_gb_mapclear", "OnOff"
+	// rsq/zscript/growth.zs (owner 2026-12-19)
+	// tip: Player levels waiting at the start of a new game, chosen one at a time with the info key.
+	Slider "Starting Player Levels", "rsq_gb_start_levels", 0, 10, 1, 0
+	StaticText " "
+	StaticText "Respec", 1
+	// tip: Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first.
+	SafeCommand "Respec Main-Hand Gun", "netevent rsqgb-respec 0"
+	// tip: Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first.
+	SafeCommand "Respec Off-Hand Gun", "netevent rsqgb-respec 1"
+	// tip: Takes every player upgrade off and gives the player levels back to choose again. Asks first.
+	SafeCommand "Respec Player", "netevent rsqgb-respec-player"
 	StaticText " "
 	StaticText "HUD", 1
 	// tip: Ammo for each hand, Doom's face, health and armor along the bottom.

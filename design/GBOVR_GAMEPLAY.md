@@ -93,18 +93,21 @@ Clearing a map pays a free weapon level, arcade STAGE CLEAR style.
   band on the gun (FX Lab Guns' white band already exists). Our monster sets (XMVE, ColorfulHell / CH+, Babel) add
   -COUNTKILL helpers and resurrectors: the kill % uses the map's own counted kills, so they don't skew it.
 
-### 4.2 Respec (owner: "good idea")
+### 4.2 Respec (owner: "good idea") -- BUILT 12-19 (rsq/zscript/growth.zs)
+Built as GBOVR menu SafeCommands (the engine's Yes / No), not STATUS screen rows yet.
+
 - **Respec this gun**: its upgrades come off and its levels come back as unspent levels (the level-up screen runs
   once per level). Player XP it earned stays (no free player levels: only the gun's own levels are refunded).
 - **Respec player**: same for player upgrades.
 - A STATUS screen row with a confirm (the `denied` buzz on No, `confirm` on Yes), not a console command.
 - Gun Bonsai's `bonsai-debug,reset` shows the state that must be cleared (WeaponInfo upgrades, OnDeactivate first).
 
-### 4.3 Starting player levels (owner: yes)
+### 4.3 Starting player levels (owner: yes) -- BUILT 12-19
 - A row, 0-10, given on a new game only (`WorldLoaded` on map 1 with no saved stats), through the player level-up
   path so each one is chosen. Pairs with 4.1 for a "start strong" arcade mode.
 
-### 4.4 Max Health (owner: yes, reconcile with BD22)
+### 4.4 Max Health (owner: yes, reconcile with BD22) -- BUILT 12-19 (RSQGB_Upgrade_MaxHealth; BD22 VR Reloaded
+3.0.6.1 never writes the pawn's stamina: its "stamina" is BD's UsedStamina sprint item)
 - BD22's Medikit2 / Stimpack2 / HealthPlus are plain `Health` items with no MaxAmount: they heal to the player's max
   health, which includes `stamina`. So the upgrade raises **`stamina`** (+10 per level, cap +50): BD's pickups heal to
   the new max with no patch. The LifeSphere (soul sphere) gives `SoulSphereHealth`, its own 200 cap: leave it.
@@ -112,7 +115,13 @@ Clearing a map pays a free weapon level, arcade STAGE CLEAR style.
 
 ## 5. Our own ideas (to decide)
 
-### 5.1 Bandoliers, our way: **Ammo Belt**
+### 5.1 Bandoliers, our way: **Ammo Belt** (and the owner's magazine idea)
+Owner 12-19 00:44: "raising the magazine is a cool idea, im sure there's a different way to do it." Bandoliers grows a
+magazine by raising its Ammo item's MaxAmount, and BD22 reads that as the magazine size only where its reload code
+asks MaxAmount; elsewhere its weapons hard-code the size. To look at: how BD22 VR Reloaded's guns fill a magazine
+(their reload states and its magazine counter), so a **Big Mag** upgrade can change the size where the gun itself
+decides it, per weapon class, instead of every Ammo item's cap.
+
 Raises *reserve* ammo only. A reserve pool is an Ammo class that some weapon uses as its AmmoType2 *and* that has a
 pickup (BackpackAmount > 0); magazines (AmmoType1 with a reserve beside it), counters (no pickup, no weapon) and
 vehicle ammo are left alone. Re-applied on every new ammo type picked up (Gun Bonsai's only ran on activate). BD22

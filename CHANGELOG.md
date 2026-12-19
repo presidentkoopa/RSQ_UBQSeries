@@ -3,6 +3,17 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: Gun Bonsai VR, Respec, Starting Player Levels, Max Health (owner 00:44)
+
+- **Respec** (GBOVR's menu, asks first): the main-hand gun, the off-hand gun, or the player. Upgrades come off and the
+  levels come back to choose again. A gun's respec makes no player level (the player XP its levels paid is owed and
+  taken back), and LegenDoom effects are not given twice. Rig: Rifle level 3 respecced and re-chosen; the player stayed
+  level 1 with nothing owed.
+- **Starting Player Levels** (0-10, default 0): player levels waiting at the start of a new game. Rig: 3 -> 9 player XP
+  waiting and the message.
+- **Max Health** (a new player upgrade, 5 levels): +10 max health a level, through the player's stamina, which Brutal
+  Doom 22's medikits heal up to. Rig: 3 levels -> max 130; two BD22 medikits from 90 hp: 100 without, 130 with.
+
 ## 2026-12-18: Gun Bonsai VR, Map Clear Bonus and one kill per monster (owner 20:34)
 
 - **Map Clear Bonus** (new, On): clear a map's kills (90%) and secrets (100%) and the gun that earned the most XP on it
