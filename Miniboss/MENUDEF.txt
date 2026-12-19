@@ -257,6 +257,8 @@ OptionMenu "RSQMB_Test"
 	Slider "Boss Life", "rsqmb_boss_ttk", 5, 120, 1, 0
 	// tip: A miniboss's and a Big Boss's life is sized from your damage with what you earned taken out: your guns' legendary color bonus, your power past Red and your crit chance above its start. So those make the fight shorter. Off: every bonus makes it that much tougher.
 	Option "Fights Respect Your Upgrades", "rsqmb_boss_ttk_fair", "OnOff"
+	// tip: What Gun Bonsai's upgrades add to your damage is taken out of that measure too, so a leveled gun kills a miniboss or a Big Boss faster. Measured over about your last minute of fire. Off: the fight grows with your gun levels. Needs RSQ Gun Bonsai VR.
+	Option "Gun Levels Shorten Fights", "rsqmb_boss_ttk_gb", "OnOff", "rsqmb_boss_ttk_fair"
 	// tip: Double: thralls as tough as set below. Normal: half that.
 	Option "Boss Thrall Health", "rsqmb_thrall_health", "RSQMB_ThrallHealth"
 	// tip: Thralls' health multiplier at Rank 0.

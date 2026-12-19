@@ -27,6 +27,7 @@
 //   GetInt "gun.levels.add"  (play) objectArg the PlayerPawn, intArg n, stringArg why: n free levels on the gun that earned
 //                         the most XP on this map (Miniboss: a Boss win 1). Returns n given, 0 none
 //   GetInt "gun.levels.hands"  (play) the same, on each hand's gun (Miniboss: a Big Boss win 1). Returns the guns leveled
+//   GetInt "damage.earned" objectArg the PlayerPawn: what Gun Bonsai's upgrades multiply his damage by, in thousandths
 //   GetInt "expanded"     1 while Expanded Gun Bonsai (rsq_gb_expanded1) is on, else 0
 //   GetInt "perk"         (play) objectArg the PlayerPawn, stringArg a series card's short name ("SteadyEye"): the level its
 //                         RSQGB_Upgrade_<name> works at (Overcharge included), 0 off / not taken / Expanded Gun Bonsai off
@@ -75,6 +76,10 @@ class RSQGB_Service : Service
 		if (request == "gun.levels.add") return RSQGB_Growth.GiveGunLevels(PlayerPawn(objectArg), intArg, stringArg);
 		// "gun.levels.hands" (play; as above): that many free levels on each hand's gun (a Big Boss win)
 		if (request == "gun.levels.hands") return RSQGB_Growth.GiveHandLevels(PlayerPawn(objectArg), intArg, stringArg);
+		// "damage.earned" (objectArg the PlayerPawn): what Gun Bonsai's upgrades multiply that player's damage by, in
+		// thousandths (1000: nothing), measured over about his last minute of fire (PerPlayerStats RSQ_EarnedMult). RSQ
+		// Miniboss takes it out of the damage it sizes a miniboss's life from, so a leveled gun shortens the fight (2026-12-19)
+		if (request == "damage.earned") { let es = TFLV_PerPlayerStats.GetStatsFor(PlayerPawn(objectArg)); return es ? int(es.RSQ_EarnedMult() * 1000) : 1000; }
 		// "expanded": 1 while Expanded Gun Bonsai is on (RSQ Miniboss shows its helmet only then)
 		if (request == "expanded") return RSQGB_Growth.Expanded() ? 1 : 0;
 		// "perk" (objectArg the PlayerPawn, stringArg a series card's short name, e.g. "SteadyEye"): the level that player's

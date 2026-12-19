@@ -3,6 +3,26 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: gun levels shorten miniboss fights; more packs through the scanner (owner 07:12)
+
+Rig: both pk3s compiled and booted in the owner's load order. Not in the headset; no fight fought by hand.
+
+- **RSQ Miniboss, Gun Levels Shorten Fights** (on; needs Fights Respect Your Upgrades and RSQ Gun Bonsai VR): a
+  miniboss's and a Big Boss's life is sized from your measured damage, so every Gun Bonsai upgrade made it that much
+  tougher. Gun Bonsai VR now reports what its upgrades multiply your damage by, measured over about your last minute
+  of fire, and that is taken out of the measure like the legendary color bonus already is. Rig: five levels of Weapon
+  Damage (x2 a shot) read x2.00 over 90 shots, and with it a 20 second life lasts 10.0 seconds (x1.75 and 11.4
+  seconds while 30 of the 90 shots were from before the upgrade). **Not measured:** the share from upgrades that deal their own damage (poison, fire, lightning, blasts):
+  the rig's scripted blows did not land on its test monster, with or without this change.
+- **A miniboss win stays at 1 gun level** (owner: "Keep 1 gun level").
+- **Two minibosses on one map, on the rig (MAP09):** both came, each dropped its kiosk, a third was refused.
+- **The scanner on the owner's doom.wad, TNT.WAD and PLUTONIA.WAD:** Ultimate Doom (36 maps, 90 monsters a map,
+  scale x0.66) one miniboss every 116 monsters, 37 in the pack; TNT (153 a map, x1.18) every 167, 36; Plutonia (96 a
+  map, x1.42) every 106, 38. A 9-map pack (The Way id Did It, episode 4; 145 a map): every 60, and 1 2 1 4 2 2 2 5 3
+  by map, 22 in the pack.
+- **Weapon Condition is not a bug** (owner: "condition is designed that way because im tired of traditional weapon
+  condition"): a worn gun hitting harder is the design. design/ECONOMY.md 7.6 is struck.
+
 ## 2026-12-19: minibosses by the map pack (owner 06:53-06:57)
 
 Owner: "i'm willing to offer a second or third chance to fight a miniboss per map ... remember not all mappacks have 32

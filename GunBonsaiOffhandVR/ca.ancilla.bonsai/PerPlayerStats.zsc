@@ -1491,9 +1491,32 @@ class TFLV_PerPlayerStats : Object play {
     return null, null, false;
   }
 
+  // RSQ PATCH (owner 2026-12-19 07:12: "Yes, build it"; design/ECONOMY.md 6.6): WHAT THE UPGRADES ADD TO THIS PLAYER'S
+  // DAMAGE, for RSQ Miniboss (rsq/zscript/service.zs "damage.earned"). It sizes a miniboss's life from the player's
+  // measured damage, so a leveled gun made the miniboss exactly that much tougher. Two parts, each a running ratio that
+  // forgets (halved every 20000 damage, about a minute of fire, so it follows the build in hand):
+  //   - the shot's own damage after the upgrades / before them (ModifyDamage, below);
+  //   - all damage landed / the damage landed by shots: the rest is the upgrades' own (a poison or fire tick, chain
+  //     lightning, a blast or bomblet: their helper actors are all named TFLV_...).
+  double rsqEarnBefore, rsqEarnAfter;   // the shot's damage before / after ModifyDamageDealt
+  double rsqEarnShots, rsqEarnOwn;      // landed by shots / landed by the upgrades' own actors
+  void RSQ_NoteDealt(Actor shot, double damage) {
+    String cn = "";
+    if (shot) cn = shot.GetClassName();
+    if (cn.Left(5) ~== "TFLV_") rsqEarnOwn += damage; else rsqEarnShots += damage;
+    if (rsqEarnShots > 20000) { rsqEarnShots *= 0.5; rsqEarnOwn *= 0.5; }
+  }
+  double RSQ_EarnedMult() const {
+    double m = 1.0;
+    if (rsqEarnBefore >= 500 && rsqEarnAfter > rsqEarnBefore) m = rsqEarnAfter / rsqEarnBefore;
+    if (rsqEarnShots >= 500) m *= 1.0 + rsqEarnOwn / rsqEarnShots;
+    return clamp(m, 1.0, 6.0);
+  }
+
   void OnDamageDealt(Actor shot, Actor target, uint damage, TFLV_VR_Provenance forced = null) {
 //    DEBUG("OnDamageDealt: %d vs. %s via %s",
 //      damage, TAG(target), TAG(shot));
+    RSQ_NoteDealt(shot, damage);
     upgrades.OnDamageDealt(owner, shot, target, damage);
 
     // VR PATCH (suite): a thrown object is no gun's. Its XP goes to the player
@@ -1658,6 +1681,9 @@ class TFLV_PerPlayerStats : Object play {
       if (info)
         tmpdamage = info.upgrades.ModifyDamageDealt(owner, inflictor, source, tmpdamage, damageType);
       newdamage = tmpdamage;
+      // RSQ PATCH (2026-12-19): what the upgrades made of this shot (RSQ_EarnedMult, above)
+      rsqEarnBefore += damage; rsqEarnAfter += tmpdamage;
+      if (rsqEarnBefore > 20000) { rsqEarnBefore *= 0.5; rsqEarnAfter *= 0.5; }
     }
   }
 

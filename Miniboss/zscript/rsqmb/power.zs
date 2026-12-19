@@ -110,6 +110,15 @@ class RSQMB_Power : Inventory
 			int c = sc.GetInt("crit.chance", "", 0, 0, pmo), b = sc.GetInt("crit.chance.base", "", 0, 0, pmo);
 			if (c > 0 && b >= 0 && c > b) e *= (1000.0 + c) / (1000.0 + b);
 		}
+		// GUN LEVELS TOO (owner 2026-12-19 07:12: "Yes, build it"): what Gun Bonsai VR's upgrades multiply his damage by
+		// (its RSQGB_Service "damage.earned", measured over about his last minute of fire: the shot's own damage after the
+		// upgrades / before, and the damage the upgrades land themselves). Gun Levels Shorten Fights (rsqmb_boss_ttk_gb).
+		if (RSQMB_Handler.CI('rsqmb_boss_ttk_gb', 1) != 0)
+		{
+			let gb = RSQMB_Lookup.Find("RSQGB_Service").Next();
+			int k = gb ? gb.GetInt("damage.earned", "", 0, 0, pmo) : 1000;
+			if (k > 1000) e *= k / 1000.0;
+		}
 		return max(1.0, e);
 	}
 	clearscope static int ComebackLeft(Actor pmo)

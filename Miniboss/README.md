@@ -201,6 +201,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Life by Time | On | A Boss's life lasts about Boss Life seconds of your own damage. |
 | Boss Life | 20 (5 to 120) | Seconds of your own damage each Boss life is worth. |
 | Fights Respect Your Upgrades | On | A miniboss's and a Big Boss's life is sized from your damage with what you earned taken out: your guns' legendary color bonus, your power past Red and your crit chance above its start. So those make the fight shorter. Off: every bonus makes it that much tougher. |
+| Gun Levels Shorten Fights | On | What Gun Bonsai's upgrades add to your damage is taken out of that measure too, so a leveled gun kills a miniboss or a Big Boss faster. Measured over about your last minute of fire. Off: the fight grows with your gun levels. Needs RSQ Gun Bonsai VR. |
 | Boss Thrall Health | Double | Double: thralls as tough as set below. Normal: half that. |
 | Thrall Health | 3 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
 | Top Thrall Health | 4 (0.5 to 8) | Thralls' health multiplier at Rank 100. |

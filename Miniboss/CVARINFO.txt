@@ -142,6 +142,7 @@ nosave float  rsqmb_rank_life_won  = 6.0;    // a Score life earned (a Score mil
 nosave float  rsqmb_rank_life_lost = 3.0;    // a Score life lost: Rank - this (2026-12-08: was 8, a colour; rank.zs UP FASTER, DOWN SLOWER)
 // TOUGHER BOSS FIGHTS (owner 2026-11-23 09:13, picked "Boss life by time"; bigfix.zs)
 nosave bool   rsqmb_boss_ttk_on    = true;   // a Boss's life lasts about rsqmb_boss_ttk of the players' own damage (never under its own health)
+nosave bool   rsqmb_boss_ttk_gb    = true;   // Gun Levels Shorten Fights (owner 2026-12-19 07:12): what Gun Bonsai VR's upgrades add to your damage is taken out of the measure too (needs Fights Respect Your Upgrades and RSQ Gun Bonsai VR)
 nosave bool   rsqmb_boss_ttk_fair  = true;   // Fights Respect Your Upgrades (owner 2026-12-19): a miniboss's and a Big Boss's life is sized from your damage with what you earned taken out (your guns' legendary color bonus, power past Red, crit chance above its start), so those shorten the fight
 nosave bool   rsqmb_power_pastred  = true;   // Power Past Red (owner 2026-12-19): in a fight whose miniboss stands above Red, your +10% a color and your legendary's color bonus count on to its color
 nosave float  rsqmb_boss_ttk       = 20.0;   // ...seconds a life

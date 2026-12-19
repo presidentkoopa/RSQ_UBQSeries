@@ -23,6 +23,13 @@ keep the built 1 gun level for a miniboss win or go back to +1 player level. Not
 **07:20:** Minibosses by the Map Pack is built and on (ECONOMY.md section 11): one miniboss every N monsters, N from
 the pack. The owner will test it "for a few days". The pack scale's limits are 0.25 to 10 now.
 
+**07:30:** the owner answered: a miniboss win keeps 1 gun level; Gun Bonsai's gun levels now shorten miniboss and Big
+Boss fights (Gun Levels Shorten Fights); Weapon Condition's worn-gun-hits-harder is his design, not a bug. He uploaded
+doom.wad, TNT.WAD and PLUTONIA.WAD to this session (not in the repo); all three and a 9-map pack went through the scan.
+Open: the headset test; the scan cannot read UDMF or custom monsters ahead; a legendary's effect itself still does not
+shorten a fight; per-gun cards are planned (GBOVR_GAMEPLAY.md 9). On the rig a scripted, unforced DamageMobj from the
+player took no health off a probe-spawned monster (before this change too): use DMG_FORCED, which skips ModifyDamage.
+
 ## Where things stand (as of 04:55)
 
 - **The economy study is done and nothing has been changed because of it.** `design/ECONOMY.md` is the summary the

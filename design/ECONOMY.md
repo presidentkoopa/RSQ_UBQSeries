@@ -216,7 +216,8 @@ Give the shove's free slow motion a cooldown or an adrenaline cost.
 since 12-14: only the stale text was wrong), 13, 14, 15 (Score); 7's ceiling text, 8, 9, 11, 17, 18, 19 (docs); 10 and
 16 with the card work (Boss wins give gun levels; the card is Hard Hitter). **Struck:** 20 is not a bug (the owner
 dropped Favoured 11-06, DualWield 11-24 and Quartermaster 12-07, and put Energetic on the BFG 9000 only).
-21 (found while building) is fixed too. **Open:** 6 (Weapon Condition, off by default) and 7's design half (6.5).
+21 (found while building) is fixed too. **Struck too:** 6 (owner 2026-12-19 07:10: "condition is designed that way because
+im tired of traditional weapon condition": a worn gun hitting harder is the design). **Open:** 7's design half (6.5).
 
 1. **Kiosk rarity odds never climb.** Miniboss passes its 0-4 bucket + 1 to BD22 VR's `KioskRarity`, which expects the
    world tier (`MB/kiosk.zs:373`, `rsld/kiosk.zs:85-93`). At Red a 3-offer kiosk shows a Rare 55% of the time, not ~97%.
@@ -337,6 +338,12 @@ on by default and gates only Gun Bonsai VR's own extras.
 
 | Minibosses a map (owner 06:53-06:57: "it needs to be dynamic") | One every N monsters; N = the pack's monsters / 30, kept 60 to 250; a map holds 1 to 5. The meter fills for each in turn (x0.1 to x2) | Miniboss `mapscan.zs FightEvery / MapFights / PackFights`, `bossfight.zs MapCap` (`rsqmb_bf_dynamic`, `_pack_fights`, `_space_min`, `_space_max`, `_dyn_cap`) | Doom II: N 130, 2 on MAP09/10/19, 35 in the pack; Maps of Chaos Overkill: N 250, 35; The Way id Did It: 37 |
 
+| 6.6, gun levels (owner 07:12: "Yes, build it") | What Gun Bonsai VR's upgrades multiply the player's damage by (the shot after / before its upgrades, and the upgrades' own damage over the shots'), over about his last minute of fire, is taken out of the measure too | Gun Bonsai VR `PerPlayerStats.zsc RSQ_EarnedMult`, service "damage.earned"; Miniboss `power.zs Earned` (`rsqmb_boss_ttk_gb`) | 5 levels of Weapon Damage: x1.75 after 90 shots (30 from before it); a 20 s life lasts 11.4 s. The upgrades' own damage (poison, fire, lightning, blasts): not measured |
+
+**More packs through the scan (07:15, the owner's doom.wad, TNT.WAD, PLUTONIA.WAD):** Ultimate Doom 36 maps, N 116, 37
+minibosses; TNT N 167, 36; Plutonia N 106, 38; a 9-map pack (TWiD episode 4) N 60, 22 (1 2 1 4 2 2 2 5 3). ExMy names
+read. **Rig, two minibosses on MAP09:** both came, each dropped its kiosk, a third was refused.
+
 **Why the pack and not a flat count:** the Rank ceiling takes monster color to Red over the pack's own length, and
 everything the player gains from a miniboss (kiosk purchase, gun level, fountain of 200 to 560 gold, life crate,
 cigarette) comes a fight. Aiming every pack at about 30 fights keeps the two in step. **Kiosk prices are not scaled:**
@@ -349,5 +356,5 @@ states spawn a fresh monster) is a new monster to both mods and pays as a late a
 
 **Not built, by the owner:** 6.9's kill bits (they stay: Brutal Doom's Black Metal and Realism difficulties need them); more
 than one miniboss a map; a miniboss win is not what decides the tier (it is 1.2 Rank of a clean map's 8 to 12).
-**Still cancelled inside a fight:** a legendary's effect itself and Gun Bonsai's gun upgrades. **Not fought on the rig:**
+**Still cancelled inside a fight:** a legendary's effect itself (Gun Bonsai's gun upgrades count since 07:12, below). **Not fought on the rig:**
 any of it; the figures are the built code's own numbers read out in the owner's load order.
