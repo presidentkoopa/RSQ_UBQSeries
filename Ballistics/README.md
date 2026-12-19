@@ -18,6 +18,16 @@ Built 2026-12-19. **Rig only: nothing here has been seen in a headset yet.**
 | Fire along a wall at a shallow angle | The shot skips off at the mirrored angle with half its damage, a line of sparks and a ricochet whine, and can hit something | Ricochets: On (default) |
 | Shoot a thin wall, a pillar or a shut door | The round goes through and hits what is behind it with 60% of its damage. A light round goes through about 12 units, a heavier one 24, the heaviest 40 | Shoot Through Cover: On (default) |
 | Let monsters shoot at the room | Their shots leave holes and dust too | Monster Holes: On (default, Test and Debug) |
+| Skip a shot off a wall, or hit metal or a machine | Sparks fly and a flash of light lands on what is near | Sparks and Flashes: On. The light is the lighting pack's when it is loaded; alone, a small dynamic light for three tics |
+| Let a ricochet, a shot through cover or a monster's shot land on a lamp | The lamp goes out and rains sparks (your own direct shot already did that: the lighting's) | Stray Shots Break Lamps: On, and the RSQ lighting pack |
+| Keep firing for a second or two | Smoke hangs where the rounds land and in front of the gun. One pistol round never makes any | Gun Smoke: On. Fed to the lighting pack's own smoke clouds when it is loaded; alone, a big thin puff of our own |
+| Shoot a wall, a floor or a ceiling | A 3D chunk of the surface (concrete, brick, wood, metal, circuit board, glass, marble, tile, dirt) flies off, bounces, lies on the floor for about twelve seconds and fades. A heavy round can knock off a big piece | Rubble: On. No more than 60 at once |
+| Hit a monster hard | It staggers along the shot's line, toward the side it was hit on, and its attack is broken off. Once every second and a half at most; never a boss | Monsters Flinch: On |
+| Get shot at by a monster that hits the wall near your head | Dust and grit burst off the wall at you and your hands tick | Incoming Fire: On |
+| Keep hitting one spot | Every sixth hit on the same spot it comes apart: a big piece drops with a heavy burst of dust | Rubble: On |
+| Shoot a computer panel or a screen | It shorts out: an electric arc and its buzz | Sparks and Flashes: On |
+| Play with no RSQ weapon set loaded | Each hit plays the sound of what it hit (concrete, wood, metal, pipe, machine, glass) | A weapon set's own impact sounds take over when one is loaded |
+| Kill with a ricochet or through cover, or kill three monsters in under a second | A beat of slow motion | Slow Motion Beat: On, and RSQ SlowMo (its Other Mods switch and its own cooldown) |
 
 ## Options
 
@@ -32,6 +42,14 @@ Options > Radiant Silvergun Options > RSQ Ballistics
 | Body Throw | 1 | How hard a kill shot throws the body, 0 to 2. 0 is off. |
 | Ricochets | On | A shallow shot skips off and can hit something. |
 | Shoot Through Cover | On | A round goes through thin cover and hits what is behind it for less. |
+| Sparks and Flashes | On | A ricochet, a hit on metal or a lamp going out throws sparks and a flash of light. |
+| Stray Shots Break Lamps | On | A ricochet, a shot through cover or a monster's shot puts out a lamp it lands on. Needs the RSQ lighting pack. |
+| Gun Smoke | On | Heavy fire leaves smoke hanging where the guns are and where the rounds land. |
+| Rubble | On | A hit knocks a chunk off the surface. It bounces, lies on the floor for a while and goes. |
+| Monsters Flinch | On | A heavy hit staggers a monster and breaks off its attack. Never a boss. |
+| Incoming Fire | On | A monster's shot that lands near your head throws dust and grit at you, and your hands tick. |
+| Slow Motion Beat | On | A kill by a ricochet or through cover, or three quick kills, gives a beat of slow motion. Needs RSQ SlowMo. |
+| Effects Amount | High | How much rubble, dust and sparks there may be at once: Low, Normal, High, Lobby Fight. Lower it if a big fight drops frames. |
 | Test and Debug | (page) | Cover Thickness (40), Monster Holes (On), Debug Log (Off). |
 
 ## Limits, said plainly
@@ -64,6 +82,13 @@ Real QuestZDoom 17.3 on the series' Linux rig, Brutal Doom 22 + BD22 VR Reloaded
 | Body throw | A rifle kill threw the body 170 units. A pistol kill shoved it 52. A shotgun kill went 19 in one run and, in an earlier tuning, 373: Brutal Doom picks its own shotgun death, and some of them fly |
 | Ricochet | A pistol shot at 6 degrees to a wall skipped off and took 7 health from a zombie down the wall |
 | Through cover | A pistol shot went through a 10-unit wall and took 8 health from the zombie behind it |
+| Sparks and flashes | A ricochet and a hit on the computer panel each made one flash. With the lighting pack the log says the lighting took it; alone, a dynamic light of our own. No picture shows the flash itself |
+| Lamps | On a wall of lamps (ball03) with the real lighting pack, a monster's 49 stray shots put out 3 lamps (the log; the pictures do not show the difference) |
+| Gun smoke | Thirty shots in two seconds: four asks to the lighting's smoke, and its torch beam lit the cloud (design/ballistics/room_with_lighting.png). Alone, our own haze, seen |
+| Rubble | 3D chunks seen flying and lying on the floor, alone and with the lighting. 36 alive after the burst (the limit is 60) |
+| Flinch | A Doom imp hit for 30 on its left went to its Pain state and was carried 54 units along the shot and 15 to its left. Brutal Doom's pinky (200 health): the flinch fired on a real shotgun blast for 52, but it kept charging, so what it looks like there is NOT known |
+| Incoming fire | A monster's shot landing 81 units from the head made the burst and the hand tick (the log; not seen) |
+| Slow motion beat | Three kills in one tic: RSQ SlowMo answered with a pulse named "ballistics" at 35% speed. A trick kill (by ricochet or through cover) was NOT run |
 
 ## With the rest of the series
 
@@ -74,6 +99,24 @@ Real QuestZDoom 17.3 on the series' Linux rig, Brutal Doom 22 + BD22 VR Reloaded
 - **RSQ SlowMo** keeps its own near misses for its slow rounds in slow motion. The recordings are the same.
 - **RSQ Optimization**'s monster rounds are followed by name.
 - By name for any mod: `RSQBL_Service` `"loaded"`, `"owns.impacts"`, `"marks"`.
+
+## How it is kept cheap
+
+- **A chunk is a solid 3D model**, drawn with the solid things, not sorted with the see-through ones. It turns see-through only for its last second, to fade.
+- **A chunk that has landed is not simulated.** No physics and no state machine: it only counts down.
+- **A spray of sparks is one picture**, with two to six single sparks that fall. It was up to eighteen.
+- **Everything has a limit a tic and a limit alive**, scaled by Effects Amount. At High: 135 chunks, 135 dust puffs, 2 lights a tic.
+- **Lights and smoke are asked of the lighting pack once a burst**, never once a pellet.
+- **Measured on the rig's two cloud CPU cores:** 300 shots in one tic cost 6.7 ms with RSQ Ballistics and 1.8 ms without, so about 0.016 ms a shot, 0.15 ms for a nine-pellet blast. That is script cost only. What the GPU pays in a headset is NOT measured.
+
+## The rubble's models, sounds and sprites
+
+The 66 chunk models are the owner's own, from his `RS_Ballistics` repo (`models/debris`, made by its `tools/gen_chunks.py`).
+`tools/gen_debris.py <path to RS_Ballistics>` copies them and writes `MODELDEF.rsqbl` and `zscript/rsqbl/debristab.zs`.
+`tools/gen_assets.py <path to RS_Ballistics>` copies its sounds (149: whiz, crack, ricochet, sparks, glass, six material
+impacts, eight debris landings) and sprites (seven spark sprays, the electric arc) and writes `SNDINFO.txt`. Left there:
+casings, bullets, rockets, gun tails, blasts and flames (the weapon sets'), its dust flipbook (dark blots on the rig),
+and its shot-out lamp textures (`textures/LITE*_OUT.png`: the lighting lane's to take). Each material has one flat color. They take the room's own light, not the lighting pack's torch (asked of that lane).
 
 ## Files
 

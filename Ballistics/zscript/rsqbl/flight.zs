@@ -166,6 +166,13 @@ extend class RSQBL_Handler
 								else AddMark(tr.HitLocation - n * 0.4, Hard(mat) ? MK_SCAR : MK_PIT, MarkSize(flDmg[k]));
 							}
 							if (rsqbl_dust) Dust(tr.HitLocation + n * 3, n, mat, flDmg[k]);
+							// room.zs: a bullet's chunk, a lamp, the dust in your face (a blast has its own look: the Grenade mod's)
+							if (!burn)
+							{
+								Actor by = null;
+								if ((flKind[k] & 1) == 0) for (int i = 0; !by && i < MAXPLAYERS; i++) if (playeringame[i] && a && a.target == players[i].mo) by = players[i].mo;
+								Struck(by, tr.HitLocation, n, mat, flDmg[k], false, (flKind[k] & 1) != 0);
+							}
 						}
 					}
 				}

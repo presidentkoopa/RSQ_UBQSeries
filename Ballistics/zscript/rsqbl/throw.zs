@@ -45,10 +45,13 @@ extend class RSQBL_Handler
 
 	override void WorldThingDamaged(WorldEvent e)
 	{
-		if (!rsqbl_on || rsqbl_throw <= 0) return;
+		if (!rsqbl_on) return;
 		Actor mo = e.Thing, src = e.DamageSource;
 		if (!mo || !src || !src.player || !mo.bIsMonster || e.Damage <= 0) return;
 		if ((e.DamageFlags & DMG_EXPLOSION) || MeleeBlow(e)) return;
+		if (mo.health > 0) FlinchNote(mo, src, e.Damage);       // react.zs
+		else KillNote(src, mo);
+		if (rsqbl_throw <= 0) return;
 		int k = thAct.Find(mo);
 		if (k == thAct.Size()) { thAct.Push(mo); thSum.Push(0); thTic.Push(level.maptime); }
 		if (thSum[k] < 0) return;           // thrown already

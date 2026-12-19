@@ -47,6 +47,9 @@ gains features when another is loaded.
 | What a shot does to the room: bullet holes that stay (walls, floors, ceilings), hanging dust, ricochets that fly on, shots through thin cover | RSQ Ballistics (owner 2026-12-19: "in the UBQSeries, RSQ Ballistics"; own pk3) |
 | Near misses at full speed (a monster's bullet past your head: crack, whiz, a tick in the hands) | RSQ Ballistics. SlowMo keeps its own for its slow rounds in slow motion |
 | A kill shot throws the body | RSQ Ballistics (bullets only; a punch's knockdown and the Wall Splat stay RSQ Melee's) |
+| The room's answer to a firefight: sparks and a flash on a ricochet or a hit on metal, chunks knocked off a surface that lie on the floor, gun smoke that builds up, dust in your face from a monster's shot near your head | RSQ Ballistics (owner 2026-12-19). The light and the smoke clouds themselves are the lighting's (`RSTL_Service` "light", "smoke"), a lamp going out is the lighting's ("lamp.shot": Ballistics only reports a stray shot); the weapon sets keep their own small impact chips |
+| A monster flinching from a heavy bullet hit (pushed along the shot, its own Pain state, once every 50 tics, never a boss) | RSQ Ballistics (bullets only; a punch's stagger stays RSQ Melee's) |
+| A beat of slow motion on a trick kill (ricochet, through cover) or three quick kills | Asked by RSQ Ballistics, done by SlowMo (`netevent rsqsm_start:ballistics`, an automatic slow under SlowMo's Other Mods switch) |
 | The gun's own side of a shot: muzzle, flash, tracers, the flying round (True Bullets), brass, recoil | Each weapon set |
 | The wall impact pack (chips, dust by material, the material's sound, the ricochet sound) | Each weapon set today; it stands down when RSQ Ballistics answers `RSQBL_Service` "owns.impacts" 1 (owner 2026-12-19: the set gives way). It answers 0 until the pack has moved |
 

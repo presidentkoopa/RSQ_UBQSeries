@@ -38,14 +38,15 @@ extend class RSQBL_Handler
 		return Color(186, 180, 168);        // plaster, concrete and anything unnamed
 	}
 
-	void Dust(Vector3 at, Vector3 n, Name mat, int dmg)
+	// force: a monster's shot at your head (room.zs Incoming): its puff is not held back by the spot's rest
+	void Dust(Vector3 at, Vector3 n, Name mat, int dmg, bool force = false)
 	{
 		if (dustTic != level.maptime) { dustTic = level.maptime; dustN = 0; }
-		if (dustN >= DUST_TIC) return;
+		if (dustN >= int(DUST_TIC * Amt()) && !force) return;
 		int key = (int(floor(at.x / 64)) & 0x3FF) | ((int(floor(at.y / 64)) & 0x3FF) << 10) | ((int(floor(at.z / 64)) & 0xFF) << 20);
-		if (dustAt.CheckKey(key) && level.maptime + 1 - dustAt.Get(key) < DUST_REST) return;
+		if (!force && dustAt.CheckKey(key) && level.maptime + 1 - dustAt.Get(key) < DUST_REST) return;
 		while (dustBorn.Size() && level.maptime - dustBorn[0] > DUST_LIFE) dustBorn.Delete(0);
-		if (dustBorn.Size() >= DUST_LIVE) return;
+		if (dustBorn.Size() >= int(DUST_LIVE * Amt())) return;
 		dustAt.Insert(key, level.maptime + 1);
 		dustBorn.Push(level.maptime);
 		dustN++;
@@ -59,6 +60,9 @@ extend class RSQBL_Handler
 		p.style = STYLE_Translucent;
 		p.flags = SPF_ROLL | SPF_ALLOWSHADERS;
 		p.lifetime = int(DUST_LIFE * (hard ? 0.6 : 1.0)) - random[rsqblfx](0, 30);
+		// with the lighting's own smoke clouds fed (room.zs), the hanging is theirs: our puff is the burst only, so the
+		// two are not too much together (the lighting lane's warning, 2026-12-19)
+		if (rsqbl_smoke && LightingSmokes()) p.lifetime = p.lifetime * 45 / 100;
 		p.size = (hard ? 20 : 34) * big;
 		p.sizestep = (hard ? 0.25 : 0.42) * big;
 		p.pos = at;

@@ -3,6 +3,22 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: RSQ Ballistics, the room answers the fight (owner 04:11: "i authorize all seven of these")
+
+- **Seven new rows on RSQ Ballistics' page, all on by default.** Sparks and Flashes, Stray Shots Break Lamps, Gun Smoke,
+  Rubble, Monsters Flinch, Incoming Fire, Slow Motion Beat. What each does: [Ballistics/README.md](Ballistics/README.md).
+- **The light and the smoke are the lighting pack's** when it is loaded (`RSTL_Service` "light", "smoke", "lamp.shot",
+  never one ask a pellet). Alone, a three-tic dynamic light and a haze of our own. Bullet marks go into its canvas.
+- **Rubble is 3D**: the 66 debris models of the owner's RS_Ballistics repo (owner 04:20), by material, 60 at once at most.
+- **From RS_Ballistics too** (owner 04:26: "use as much as makes sense"): 149 sounds (chunks patter when they land, a
+  hit's own sound with no weapon set loaded, more whizzes, cracks and ricochets), spark sprays, an electric arc on machines.
+- **Effects Amount** (Low / Normal / High / Lobby Fight, default High) scales every limit. A spot hit six times crumbles.
+  Resting chunks are solid draws and are not simulated; a spark spray is one picture. 0.016 ms of script a shot on the rig.
+- **Monsters Flinch changes one thing a monster does**: a heavy hit sends it to its own Pain state. Never a boss.
+- **Slow Motion Beat only asks RSQ SlowMo** through its named door; nothing changed in SlowMo.
+- Rig (Doom 2 alone; with the real lighting pack; with Brutal Doom 22, BD22 VR Reloaded 3.0.6.3 and SlowMo): no script
+  aborts. Not tested: a headset, GPU frame rate, saves, net play, a trick kill's slow motion, the flinch's look on Brutal Doom.
+
 ## 2026-12-19: Expanded Gun Bonsai (opt in), seven more series cards, Ammo Belt; American spelling (owner 02:55-02:56)
 
 - **Expanded Gun Bonsai**, a new row on Gun Bonsai VR's page, **off by default** (owner: "i do not want my mods' behavior

@@ -1,0 +1,95 @@
+version "4.14"
+// TEST ONLY: drives RSQ Ballistics' room features on plain Doom 2 with no gun (room ball01). Never ships.
+//   netevent bt2 <n>   1 a light shot at the plain wall   2 a heavy one   3 a shot at the computer panel
+//                      4 a glancing shot down the north wall (a ricochet)   5 a monster's shot landing by your head
+//                      6 a heavy hit on an imp's side (a flinch)   7 three quick kills   8 thirty shots in two seconds
+//                      10 a monster's shots over the west wall (ball03's lamps)
+//                      9 counts: chunks and lights alive, the imp, slow motion
+class BT2Handler : EventHandler
+{
+	int burst; Actor imp; Vector3 impAt;
+
+	void Shot(Actor who, Vector3 from, double ang, double pit, int dmg)
+	{
+		who.LineAttack(ang, 2048, pit, dmg, 'Hitscan', "BulletPuff", LAF_ABSPOSITION | LAF_NORANDOMPUFFZ, null, from.z, from.x, from.y);
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "bt2")) return;
+		let pm = players[0].mo;
+		int n = e.Args[0];
+		Console.Printf("BT2 t%d: step %d", level.maptime, n);
+		if (n == 1) Shot(pm, (200, 200, 44), 0, 0, 10);
+		else if (n == 2) Shot(pm, (200, 120, 44), 0, 0, 45);
+		else if (n == 3) Shot(pm, (200, -160, 44), 0, 0, 20);
+		else if (n == 4) Shot(pm, (0, 300, 44), 10, 0, 20);
+		else if (n == 5)
+		{
+			let z = Actor.Spawn("ZombieMan", (-200, -250, 0));
+			Vector3 head = (pm.pos.xy, players[0].viewz);
+			Vector3 from = (pm.pos.x - 250, pm.pos.y + 40, players[0].viewz + 4);
+			if (z) { Shot(z, from, 0, 0, 8); z.Destroy(); }
+			Console.Printf("BT2: a monster's shot from %.0f %.0f, 40 units beside the head at %.0f %.0f", from.x, from.y, head.x, head.y);
+		}
+		else if (n == 6)
+		{
+			imp = Actor.Spawn("DoomImp", (-100, 150, 0));
+			impAt = imp.pos;
+			Shot(pm, (-200, 162, 30), 0, 0, 30);      // 12 units to the imp's left as the shot flies
+		}
+		else if (n == 7)
+		{
+			for (int i = 0; i < 3; i++)
+			{
+				let z = Actor.Spawn("ZombieMan", (0, -100 + i * 60, 0));
+				Shot(pm, (-100, -100 + i * 60, 30), 0, 0, 200);
+			}
+		}
+		else if (n == 8) burst = 30;
+		else if (n == 12)
+		{
+			// THE COST: 300 shots in one tic over the east wall, timed (the engine's own trace and puff included)
+			double t0 = MSTimeF();
+			for (int i = 0; i < 300; i++) Shot(pm, (200, 20 + (i % 20) * 14, 20 + (i / 20) * 9), 0, 0, 12);
+			Console.Printf("BT2 cost: 300 shots took %.2f ms, %.4f ms a shot", MSTimeF() - t0, (MSTimeF() - t0) / 300);
+		}
+		else if (n == 11)
+		{
+			imp = Actor.Spawn("Demon", (-40, -250, 0), ALLOW_REPLACE);       // whatever the loaded mod makes of a pinky
+			if (imp) { impAt = imp.pos; Console.Printf("BT2: %s, health %d, mass %d", imp.GetClassName(), imp.health, imp.Mass); }
+		}
+		else if (n == 10)
+		{
+			// a monster's stray shots over the west wall (ball03: a wall of lamps), a grid 16 units apart
+			let z = Actor.Spawn("ZombieMan", (200, -250, 0));
+			if (z)
+			{
+				for (int y = -48; y <= 48; y += 16) for (int h = 24; h <= 120; h += 16) Shot(z, (-100, y, h), 180, 0, 8);
+				z.Destroy();
+			}
+		}
+		else if (n == 9)
+		{
+			int chips, lights;
+			let it = ThinkerIterator.Create('Actor');
+			Actor mo;
+			while (mo = Actor(it.Next()))
+			{
+				if (mo.GetClassName() == 'RSQBL_Chip') { chips++; if (chips <= 3) Console.Printf("BT2 chunk at %.0f %.0f %.0f floor %.0f, sprite %d frame %d, alpha %.2f, scale %.2f, missile %d", mo.pos.x, mo.pos.y, mo.pos.z, mo.floorz, mo.sprite, mo.frame, mo.alpha, mo.scale.x, mo.bMissile); }
+				if (mo.GetClassName() == 'RSQBL_Glint') lights++;
+			}
+			Console.Printf("BT2 count t%d: %d chunks, %d lights of our own alive, kills %d", level.maptime, chips, lights, players[0].killcount);
+			if (imp) Console.Printf("BT2 imp vel %.1f %.1f", imp.vel.x, imp.vel.y);
+			if (imp) Console.Printf("BT2 imp: health %d, moved %.0f along the shot and %.0f to its right (y falls), in its Pain state: %s", imp.health,
+				imp.pos.x - impAt.x, impAt.y - imp.pos.y, imp.InStateSequence(imp.CurState, imp.FindState('Pain')) ? "yes" : "no");
+		}
+	}
+
+	override void WorldTick()
+	{
+		if (burst <= 0 || (level.maptime & 1)) return;
+		burst--;
+		Shot(players[0].mo, (200, 40 + (burst % 6) * 30, 30 + (burst % 5) * 12), 0, 0, 12);
+	}
+}

@@ -154,6 +154,7 @@ class RSQBL_Handler : EventHandler
 			near = back + 6;
 		}
 		int dmg = preDmg > 0 ? preDmg : 10;
+		if (byPlayer && !ours) gunHeat[owner.PlayerNumber()] += dmg;        // room.zs: gun smoke
 		if (!byPlayer)
 		{
 			HitscanNear(owner, e.AttackPos, e.DamagePosition);
@@ -162,7 +163,17 @@ class RSQBL_Handler : EventHandler
 		// what it met: only a surface right where the shot stopped (a shot that stopped in a monster marks no wall behind it)
 		FLineTraceData tr;
 		owner.LineTrace(VectorAngle(dir.x, dir.y), 40, -asin(clamp(dir.z, -1, 1)), TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, tr);
-		if (tr.Distance > near) return;
+		if (tr.Distance > near)
+		{
+			// it stopped in the air: in a monster? Which side of it (react.zs: the flinch)
+			if (byPlayer && rsqbl_flinch)
+			{
+				FLineTraceData ta;
+				owner.LineTrace(VectorAngle(dir.x, dir.y), 40, -asin(clamp(dir.z, -1, 1)), TRF_ABSPOSITION, from.z, from.x, from.y, ta);
+				if (ta.HitType == TRACE_HitActor && ta.HitActor && ta.HitActor != owner) HitSide(ta.HitActor, ta.HitLocation, dir);
+			}
+			return;
+		}
 		Landed(owner, tr, dir, dmg, byPlayer && !ours, ours);
 	}
 
@@ -186,10 +197,42 @@ class RSQBL_Handler : EventHandler
 		{
 			if (rsqbl_holes) AddMark(hp - n * 0.4, Hard(mat) ? MK_SCAR : MK_PIT, MarkSize(dmg));
 			if (rsqbl_dust) Dust(hp + n * 3, n, mat, dmg);
+			Struck(owner, hp, n, mat, dmg, first, owner && !owner.player);
 		}
 		if (!first || Wet(mat)) return;
 		if (TryRicochet(owner, hp, n, dir, mat, dmg)) return;
 		if (tr.HitType == TRACE_HitWall) TryCover(owner, hp, n, dir, mat, dmg);
+	}
+
+	// What the room does when a shot lands on a dry surface (room.zs), whoever fired it and however it flew.
+	// direct: a player's own first shot.
+	void Struck(Actor owner, Vector3 hp, Vector3 n, Name mat, int dmg, bool direct, bool mon)
+	{
+		Chips(hp, n, mat, dmg);
+		Wear(hp, n, mat);
+		// the weapon sets' impact pack throws its own small chips and plays the material's sound; without it, ours
+		Name hitName = 'RSQ_Hit';
+		class<Object> setHit = hitName;
+		if (!setHit)
+		{
+			Grit(hp + n * 2, n, mat, dmg < 12 ? 2 : 3, 1.0);
+			HitSound(hp, mat);
+		}
+		if (Hard(mat) && mat != 'light' && Flash(hp + n * 5, 0xFFC878, 110, 2))
+		{
+			Sparks(hp + n * 2, n, 5, 2.0);
+			if (mat == 'tech' || mat == 'screen') Arc(hp, n);
+		}
+		LampAt(hp, n, mat, direct);
+		if (owner && owner.player)
+		{
+			int pn = owner.PlayerNumber();
+			hitHeat[pn] += dmg;
+			hitAt[pn] = hp + n * 28;
+			Color dc = DustColor(mat);
+			hitCol[pn] = (dc.r << 16) | (dc.g << 8) | dc.b;
+		}
+		else if (mon) Incoming(hp, n, mat, dmg);
 	}
 
 	override void WorldThingSpawned(WorldEvent e)
@@ -201,6 +244,8 @@ class RSQBL_Handler : EventHandler
 	{
 		if (!rsqbl_on) return;
 		FlightTick();       // flight.zs
+		FlinchTick();       // react.zs
 		ThrowTick();        // throw.zs
+		SmokeTick();        // room.zs
 	}
 }

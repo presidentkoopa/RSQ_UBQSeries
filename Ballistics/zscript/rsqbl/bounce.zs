@@ -34,8 +34,10 @@ extend class RSQBL_Handler
 		// the shooter must not be hit by a shot that starts in his own box (a wall at arm's length)
 		bool was = owner.bShootable;
 		owner.bShootable = false;
+		inAgain = true;         // react.zs: a kill this makes is a trick kill
 		g.LineAttack(VectorAngle(dir.x, dir.y), reach, -asin(clamp(dir.z, -1, 1)), max(1, dmg), dt, puff,
 			LAF_ABSPOSITION | LAF_TARGETISSOURCE | LAF_NORANDOMPUFFZ, null, from.z, from.x, from.y);
+		inAgain = false;
 		owner.bShootable = was;
 	}
 
@@ -55,6 +57,7 @@ extend class RSQBL_Handler
 		FLineTraceData tr;
 		owner.LineTrace(VectorAngle(r.x, r.y), 1024, -asin(clamp(r.z, -1, 1)), TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, tr);
 		Streak(from, tr.HitType == TRACE_HitNone ? from + r * 1024 : tr.HitLocation);
+		if (Flash(from + n * 4, 0xFFC060, 150, 3)) Sparks(from, r, 6, 3.0);
 		// the whine: the weapon sets' own impact pack plays one on a glance; without them, ours
 		Name hitName = 'RSQ_Hit';
 		class<Object> setHit = hitName;

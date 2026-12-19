@@ -29,6 +29,16 @@ handoff to this lane is the file the owner calls `BALLISTICS_LANE_HANDOFF.md`; i
 `core.zs` is the one place that knows a shot landed. Read its header first: it says how a hitscan, a True Bullets
 round and one of our own second shots each show up in the event, which is where the old bug came from.
 
+### Added 2026-12-19 04:11 (owner: "i authorize all seven of these")
+
+`room.zs`: flashes and sparks (`Flash`, `Sparks`), stray shots on lamps (`LampAt`), gun smoke (`SmokeTick`, `Smoke`),
+rubble (`Chips`, the actor `RSQBL_Chip`, models from the owner's RS_Ballistics repo via `tools/gen_debris.py`), incoming
+fire (`Incoming`). `react.zs`: the flinch (`FlinchNote` in WorldThingDamaged, `HitSide` in WorldHitscanFired, applied in
+`FlinchTick` at the end of the tic) and the slow motion ask (`KillNote`). All of it hangs off `Struck()` in core.zs.
+Rig results and what was not run: Ballistics/README.md "What the rig showed". Test pack: TestRig/ballistics/bltest2.
+Open: the flinch's look on Brutal Doom monsters; chunks are not lit by the lighting's torch (asked of that lane);
+a `switch` on a material name gave the default for a wall that looks like wood (STARTAN2 is unnamed in SURFACES).
+
 ## 3. What the rig showed, and what nobody has seen
 
 Rig numbers are in `Ballistics/README.md` ("What the rig showed"). Pictures: `design/ballistics/`. Probes and the

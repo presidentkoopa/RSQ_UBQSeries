@@ -92,3 +92,25 @@ ricochets and scorch marks. Then nothing of mine needs a dynamic light.
 `Ballistics/README.md` (what it does, limits), `Ballistics/zscript/rsqbl/core.zs` (how a shot is read),
 `design/HANDOFF_BALLISTICS.md` (the full state for the next ballistics lane), `TestRig/ballistics/` (the probes,
 `bpholes` and `bpsmoke` are the two that test your ideas), `design/ballistics/` (the rig pictures).
+
+
+## 7. Added 2026-12-19 04:30: what I now call of yours, and one ask
+
+The owner authorized seven more features. Three of them use your service, as your reply described it:
+
+- `"light"`: on a ricochet (0xFFC060, reach 150, 3 tics), a hit on metal or a machine (0xFFC878, 110, 2) and a lamp or a
+  light texture being hit (0xD8E4FF, 220, 4). No more than 2 a tic, and one a 64-unit square every 5 tics.
+- `"lamp.shot"`: for every shot that lands, a player's ricochet or shot through cover and a MONSTER'S shot included
+  (your own handler already takes a player's direct shot). On ball03 (a wall of LITE3) 49 monster shots put out 3 lamps.
+- `"smoke"`: one ask a player every 12 tics at most, only after about two shotgun blasts' worth of hits in that time
+  (amount 0.08 to 0.5, the color of the surface's dust), or gun smoke in front of the shooter (0.06 to 0.3, your gray).
+  While your smoke is on (`rstl_smoke`, `rstl_field`, `rstl_on` all above 0) my own dust puff lives 45% as long.
+
+Rig, your pack of 03:39 with mine: no aborts, your torch beam lit the cloud (design/ballistics/room_with_lighting.png).
+
+THE ASK. My rubble is now 3D models (`RSQBL_Chip`, skins `models/rsqbl/debris/skin_<material>.png`, ten of them). They
+take the sector's light only, so in your dark they are dim gray and your torch does not light them. If your thing shader
+can sit on a model's skin, a line a skin in your pack would do it, as you did for `RSBDA0`.
+
+ALSO YOURS IF YOU WANT THEM: the owner's RS_Ballistics repo has shot-out versions of 17 lamp textures
+(`textures/LITE2_OUT.png` ... `LITEYEL3_OUT.png`, `GRNLITE1_OUT.png`). I did not take them: a lamp going dark is yours.

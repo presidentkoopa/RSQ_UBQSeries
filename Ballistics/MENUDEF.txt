@@ -19,11 +19,19 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: What a shot does to the room: bullet holes that stay, hanging dust, near misses, thrown bodies, ricochets and shots through cover.
+	// tip: What a shot does to the room: bullet holes that stay, hanging dust and smoke, sparks, rubble, near misses, flinching monsters, thrown bodies, ricochets and shots through cover.
 	Submenu "RSQ Ballistics", "RSQBL_Options"
 	RSQBLResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
 // ----------------------------------------------------------------------------------------------------
+
+OptionValue "RSQBL_Amount"
+{
+	0.5, "Low"
+	1.0, "Normal"
+	1.5, "High"
+	2.5, "Lobby Fight"
+}
 
 OptionMenu "RSQBL_Options"
 {
@@ -44,6 +52,23 @@ OptionMenu "RSQBL_Options"
 	Option "Ricochets", "rsqbl_ricochet", "OnOff"
 	// tip: A round goes through a thin wall, a pillar or a door and hits what is behind it for less.
 	Option "Shoot Through Cover", "rsqbl_cover", "OnOff"
+	StaticText " "
+	// tip: A ricochet, a hit on metal or a lamp going out throws sparks and a flash of light on what is near.
+	Option "Sparks and Flashes", "rsqbl_flash", "OnOff"
+	// tip: A ricochet, a shot through cover or a monster's shot puts out a lamp it lands on. Needs the RSQ lighting pack.
+	Option "Stray Shots Break Lamps", "rsqbl_lamps", "OnOff"
+	// tip: Heavy fire leaves smoke hanging where the guns are and where the rounds land.
+	Option "Gun Smoke", "rsqbl_smoke", "OnOff"
+	// tip: A hit knocks a chunk off the surface. It bounces, lies on the floor for a while and goes.
+	Option "Rubble", "rsqbl_chips", "OnOff"
+	// tip: A heavy hit staggers a monster and breaks off its attack. Never a boss.
+	Option "Monsters Flinch", "rsqbl_flinch", "OnOff"
+	// tip: A monster's shot that lands near your head throws dust and grit at you, and your hands tick.
+	Option "Incoming Fire", "rsqbl_incoming", "OnOff"
+	// tip: How much rubble, dust and sparks there may be at once. Lower it if a big fight drops frames.
+	Option "Effects Amount", "rsqbl_amount", "RSQBL_Amount"
+	// tip: A kill by a ricochet or through cover, or three quick kills, gives a beat of slow motion. Needs RSQ SlowMo.
+	Option "Slow Motion Beat", "rsqbl_slowmo", "OnOff"
 	StaticText " "
 	// tip: Cover thickness, monsters' holes and the debug log.
 	Submenu "Test and Debug", "RSQBL_Test"
