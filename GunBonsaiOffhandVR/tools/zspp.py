@@ -34,8 +34,8 @@ def balanced(s, i):  # s[i] == '('
             d -= 1
             if d == 0: return j
     return -1
-if debug or os.getenv('ZSPP_FORCE_DEBUG'):
-    raise SystemExit('debug mode not ported')
+if (debug and not os.getenv('ZSPP_ELIDE_DEBUG')) or os.getenv('ZSPP_FORCE_DEBUG'):
+    raise SystemExit('debug mode not ported (set ZSPP_ELIDE_DEBUG=1 to drop the DEBUG lines anyway)')
 out = []; i = 0
 pat = re.compile(r'\s*DEBUG\(')
 while True:

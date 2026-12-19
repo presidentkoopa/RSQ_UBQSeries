@@ -47,7 +47,7 @@ class RSQGB_MenuSounds : StaticEventHandler
 		return MenuName(m) == 'SkillMenu' || IsAsk(m);
 	}
 
-	ui void Play(Sound snd = "rsqgb/menu/main")
+	ui void PlayPick(Sound snd = "rsqgb/menu/main")
 	{
 		float vol = 1.0;
 		let cv = CVar.FindCVar("snd_menuvolume");
@@ -62,7 +62,7 @@ class RSQGB_MenuSounds : StaticEventHandler
 		// comparing m with lastMenu (both would be null).
 		if (!m)
 		{
-			if (hadMenu && lastWasStart) Play();
+			if (hadMenu && lastWasStart) PlayPick();
 			hadMenu = false;
 			lastMenu = null;
 			lastWasPath = false;
@@ -71,9 +71,9 @@ class RSQGB_MenuSounds : StaticEventHandler
 			return;
 		}
 		if (hadMenu && m == lastMenu) return;
-		if (hadMenu && lastMenu && lastWasPath && m.mParentMenu == lastMenu) Play();
+		if (hadMenu && lastMenu && lastWasPath && m.mParentMenu == lastMenu) PlayPick();
 		// No (or Escape) to the "are you sure?": back on the difficulty select (owner 19:05: denied)
-		else if (hadMenu && lastWasAsk && MenuName(m) == 'SkillMenu') Play("rsqgb/menu/denied");
+		else if (hadMenu && lastWasAsk && MenuName(m) == 'SkillMenu') PlayPick("rsqgb/menu/denied");
 		hadMenu = true;
 		lastMenu = m;
 		lastWasPath = IsPath(m);

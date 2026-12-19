@@ -141,7 +141,7 @@ class RSQVR_Scenes : EventHandler
 		stack.Clear();
 		if (nowFile != "") Back();
 		OverOff();
-		MusVol(1.0);
+		SetMusVol(1.0);
 	}
 
 	override void WorldLoaded(WorldEvent e)
@@ -152,7 +152,7 @@ class RSQVR_Scenes : EventHandler
 	}
 
 	// the music volume, set only when it changes (owner 11-10: another mod's own music fade is left alone otherwise)
-	void MusVol(double v, bool force = false)
+	void SetMusVol(double v, bool force = false)
 	{
 		if (!force && musInit && abs(v - musVol) < 0.0005) return;
 		musVol = v; musInit = true;
@@ -200,7 +200,7 @@ class RSQVR_Scenes : EventHandler
 			// the other mode's leftovers go first: its track as the music, or its sound and the silent music
 			if (lastMode >= 0) Dbg(String.Format("scene music mode %d -> %d", lastMode, mode));
 			if (mode == 0 && nowFile != "") Back();
-			if (mode == 1) { OverOff(); MusVol(1.0, true); }
+			if (mode == 1) { OverOff(); SetMusVol(1.0, true); }
 			lastMode = mode;
 		}
 		if (mode == 0) { OverTick(); return; }
@@ -249,7 +249,7 @@ class RSQVR_Scenes : EventHandler
 		if (heard == "")
 		{
 			OverOff();
-			if (musInit && musVol < 1.0) MusVol(min(1.0, musVol + Step()));
+			if (musInit && musVol < 1.0) SetMusVol(min(1.0, musVol + Step()));
 			return;
 		}
 		if (heard != sndName || ear != sndEar) OverOn(heard, vol);
@@ -267,9 +267,9 @@ class RSQVR_Scenes : EventHandler
 			checkAt = 0;
 			Dbg(String.Format("scene sound %s %s", sndName, ear && ear.IsActorPlayingSound(CH_TOP) ? "is playing" : "IS NOT PLAYING"));
 		}
-		if (!musInit) MusVol(1.0, true);
-		if (musVol > 0) MusVol(max(0.0, musVol - Step()));
-		else if (hold) MusVol(0.0, true);
+		if (!musInit) SetMusVol(1.0, true);
+		if (musVol > 0) SetMusVol(max(0.0, musVol - Step()));
+		else if (hold) SetMusVol(0.0, true);
 	}
 
 	static void Dbg(String s) { let c = RSQTHP_CvKeep.Find('rsqvr_scene_debug'); if (c && c.GetBool()) Console.Printf("RSQVR %s", s); }
