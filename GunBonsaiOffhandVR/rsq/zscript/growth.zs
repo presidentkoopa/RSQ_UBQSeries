@@ -21,6 +21,14 @@ class RSQGB_Growth : EventHandler
 	// Overcharge, none of the series' player upgrades is offered or acts, RSQ Miniboss gives no player levels and no helmet,
 	// and every other RSQ mod reads 0 for its card ("perk") -- each behaves as it does without Gun Bonsai VR.
 	static clearscope bool Expanded() { let c = CVar.FindCVar("rsq_gb_expanded1"); return c && c.GetInt() != 0; }
+	// A MONSTER RAISED FROM THE DEAD PAYS A QUARTER OF ITS XP (owner 2026-12-19 06:38, design/ECONOMY.md 6.9): XP is damage
+	// dealt, so an Arch-vile's raise or an Abyss monster's second life paid a body's XP again in full. A raised body is
+	// marked here (RSQGB_Risen) and PerPlayerStats GetXPForDamage reads the mark by name: x Risen Monster XP
+	// (rsq_gb_risen_xp, 25%). Kill bits are untouched (the owner: Brutal Doom's hard difficulties need them).
+	override void WorldThingRevived(WorldEvent e)
+	{
+		if (e.Thing && e.Thing.bIsMonster && !e.Thing.player && !e.Thing.FindInventory("RSQGB_Risen")) e.Thing.GiveInventory("RSQGB_Risen", 1);
+	}
 	// Overcharge follows the switch: turned off (or on) mid-game, every bag of every player is worked out again
 	int lastExpanded;
 	override void WorldTick()
@@ -204,6 +212,12 @@ class RSQGB_Growth : EventHandler
 // are plain Health items with no MaxAmount, so they heal to the new max with no patch. (BD's "stamina" for sprinting is
 // its UsedStamina item, a different thing; BD22 VR Reloaded 3.0.6.1 never writes the pawn's stamina.) The soul sphere's
 // own 200 cap is left alone.
+// the mark of a monster that was raised from the dead (RSQGB_Growth.WorldThingRevived)
+class RSQGB_Risen : Inventory
+{
+	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; +INVENTORY.QUIET; }
+}
+
 class RSQGB_Upgrade_MaxHealth : TFLV_Upgrade_BaseUpgrade
 {
 	const PER_LEVEL = 10;

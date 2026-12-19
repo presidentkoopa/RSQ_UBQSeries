@@ -843,7 +843,7 @@ class RSQMB_Kiosk : Actor
 		let bk = Bank();
 		if (bk && customer) { gold = bk.GetInt("gold", "", 0, 0, customer); lives = bk.GetInt("lives", "", 0, 0, customer); }
 		// (a weapon bought: nothing is left to raise, so no LUCKY line, 2026-11-27)
-		String l2 = big ? "BIG BOSS: EVERY OFFER EPIC" : (gunBought ? "" : (luckyUsed ? "LUCKY USED THIS KIOSK" : (luckyArmed ? "LUCKY: NOW TRIGGER AN OFFER" : (LuckyGold() > 0 && gold >= LuckyGold() ? String.Format("%d G = +1 RARITY, ONE PER KIOSK", LuckyGold()) : "1 LIFE = +1 RARITY, ONE PER KIOSK"))));
+		String l2 = big ? "BIG BOSS: EVERY OFFER EPIC" : (gunBought ? "" : (luckyUsed ? "LUCKY USED THIS KIOSK" : (luckyArmed ? "LUCKY: NOW TRIGGER AN OFFER" : (LuckyGold() > 0 && gold >= LuckyGold() ? String.Format("%d G: +1 RARITY, NEW EFFECT", LuckyGold()) : "1 LIFE: +1 RARITY, NEW EFFECT"))));   // (2026-12-19: says it re-rolls. No effect exists at two rarities, so LUCKY always swaps the effect for one of the next rarity)
 		String l3 = gold >= 0 ? String.Format("GOLD %d G   LIVES %d", gold, max(0, lives)) : "";
 		int worn, rprice;
 		[worn, rprice] = RepairCost(customer);
@@ -1082,7 +1082,7 @@ class RSQMB_Kiosk : Actor
 		else if (OfferShut(i)) { bl = "ONE WEAPON PER KIOSK"; bc = "D"; }     // a weapon was bought here (2026-11-27)
 		else if (GunMissing(i)) { bl = "YOU DO NOT CARRY THIS GUN"; bc = "R"; }        // no weapon is given (2026-12-07)
 		else if (!Splits() && GunHeld(i)) { bl = "THIS GUN HAS A LEGENDARY ALREADY"; bc = "R"; }   // one legendary per weapon (2026-12-07; an older BD22 VR)
-		else if (luckyArmed) { bl = canRaise ? (lgold ? String.Format("LUCKY: TRIGGER, %d G = +1 RARITY", LuckyGold()) : "LUCKY: TRIGGER, 1 LIFE = +1 RARITY") : RarName(r) .. ": LUCKY CANNOT RAISE IT"; bc = canRaise ? "C" : "D"; }
+		else if (luckyArmed) { bl = canRaise ? (lgold ? String.Format("LUCKY %d G: RE-ROLLS THE EFFECT", LuckyGold()) : "LUCKY 1 LIFE: RE-ROLLS THE EFFECT") : RarName(r) .. ": LUCKY CANNOT RAISE IT"; bc = canRaise ? "C" : "D"; }
 		else if (gold >= price[i] && Splits() && GunHeld(i, selHand)) { bl = String.Format("%d G   TRIGGER: REPLACES %s", price[i], yh ? "OFF HAND'S" : "MAIN HAND'S"); bc = "Y"; }
 		else if (gold >= price[i]) { bl = String.Format("%d G   PULL TRIGGER TO BUY", price[i]); bc = "Y"; }
 		else { bl = String.Format("%d G   NEED %d G MORE", price[i], price[i] - gold); bc = "R"; }

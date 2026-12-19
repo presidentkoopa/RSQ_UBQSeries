@@ -31,6 +31,9 @@ class RSQMB_MapOrder : Service
 	private bool built;
 	private Array<String> nm;       // map names, upper case
 	private Array<int> ix, ct;      // index in its set (from 0) and the set's length; -1: on no chain
+	private Array<int> fl;          // the file each map comes from
+	private String shareName;       // HealthShare's last answer
+	private double shareVal;
 	private String lastName;
 	private int lastI, lastN;
 
@@ -47,6 +50,44 @@ class RSQMB_MapOrder : Service
 		if (k < nm.Size() && ix[k] >= 0) { i = ix[k]; n = ct[k]; }
 		lastName = u; lastI = i; lastN = n;
 		return i, n;
+	}
+
+	// THE CEILING BY THE MAPS' SIZE (owner 2026-12-19 06:38; mapscan.zs RSQMB_MapScan): how far through its set a map
+	// stands, counted in MONSTER HEALTH in place of maps: the health of the set's maps before this one, over the health of
+	// its maps before the second-to-last (where the ceiling must be at its top). 0 on the first map, 1 from the
+	// second-to-last on, as the count by maps gives; between, a 500-monster map moves it further than a 20-monster one.
+	// A map the scan could not read counts as the set's average. -1 when the map is on no chain or nothing was scanned.
+	clearscope double HealthShare(String mapname, RSQMB_MapScan sc)
+	{
+		String u = mapname.MakeUpper();
+		if (built && u == shareName) return shareVal;
+		if (!built) Build();
+		if (!sc) return -1;
+		sc.Ensure();
+		int k0 = nm.Find(u);
+		if (k0 >= nm.Size() || ix[k0] < 0 || ct[k0] < 3) return -1;
+		int i = ix[k0], n = ct[k0];
+		double known = 0; int knownN = 0;
+		for (int k = 0; k < nm.Size(); k++)
+		{
+			if (ix[k] < 0 || ct[k] != n || fl[k] != fl[k0]) continue;
+			int s = sc.Index(nm[k]);
+			if (s >= 0 && sc.mon[s] >= 0) { known += sc.hp[s]; knownN++; }
+		}
+		if (knownN == 0 || known <= 0) return -1;
+		double mean = known / knownN, before = 0, total = 0;
+		for (int k = 0; k < nm.Size(); k++)
+		{
+			if (ix[k] < 0 || ct[k] != n || fl[k] != fl[k0]) continue;
+			int s = sc.Index(nm[k]);
+			double h = (s >= 0 && sc.mon[s] >= 0) ? sc.hp[s] : mean;
+			if (ix[k] < n - 2) total += h;
+			if (ix[k] < i) before += h;
+		}
+		double p = total > 0 ? clamp(before / total, 0.0, 1.0) : -1;
+		if (i >= n - 2) p = 1.0;
+		shareName = u; shareVal = p;
+		return p;
 	}
 
 	// the file a map's lump comes from (the one the engine loads: the last of that name), -1 when none is found
@@ -68,7 +109,7 @@ class RSQMB_MapOrder : Service
 	clearscope void Build()
 	{
 		built = true;
-		nm.Clear(); ix.Clear(); ct.Clear();
+		nm.Clear(); ix.Clear(); ct.Clear(); fl.Clear();
 		Array<String> nxs, scs;
 		Array<int> file;
 		int count = LevelInfo.GetLevelInfoCount();
@@ -84,7 +125,7 @@ class RSQMB_MapOrder : Service
 				let ln = LevelInfo.FindLevelByNum(li.levelnum + 1);
 				if (ln) x = ln.MapName.MakeUpper();
 			}
-			nm.Push(m); nxs.Push(x); scs.Push(li.NextSecretMap.MakeUpper()); file.Push(FileOf(m));
+			nm.Push(m); nxs.Push(x); scs.Push(li.NextSecretMap.MakeUpper()); file.Push(FileOf(m)); fl.Push(FileOf(m));
 			ix.Push(-1); ct.Push(0);
 		}
 		int n = nm.Size();

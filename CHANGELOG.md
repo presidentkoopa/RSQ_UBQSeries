@@ -3,6 +3,31 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: raised monsters pay a quarter, LUCKY says it re-rolls, the Rank ceiling follows map size (owner 06:38)
+
+Rig: the three pk3s compiled and booted in the owner's load order; the numbers marked rig were read there. Not in the
+headset.
+
+- **RSQ Score, Risen Monster Pay** (25%): a monster you already killed pays a quarter of its base when it is raised
+  and killed again (an Arch-vile's raise, an Abyss monster's second life). It paid in full every time, so an Arch-vile
+  left alive was a Score tap. A monster that only arrived late (a script's, a Pain Elemental's Lost Soul) still pays
+  Raised Monster Pay the first time (100). Rig, one Imp killed, raised, killed: 75 points, then 15.
+- **Gun Bonsai VR, Risen Monster XP %** (25): the same for gun XP, which is damage dealt and so paid a raised body in
+  full again. Rig, the same Imp: 60 XP, then 15, then 15.
+- **Kill bits are unchanged** (the owner: Brutal Doom's Black Metal and Realism difficulties need them): a raised
+  monster drops them in full.
+- **Not covered:** a Brutal Doom death that leaves a separate body in place of the monster (a few of its raise states
+  spawn a fresh monster). That one is a new monster to Score and Gun Bonsai VR and pays as a late arrival.
+- **RSQ Miniboss, LUCKY:** the kiosk's card now says what it does: "1 LIFE: +1 RARITY, NEW EFFECT" (or the gold
+  price with the kiosk card at level 2). LUCKY always replaced the effect shown with a new one of the next rarity;
+  nothing said so.
+- **RSQ Miniboss, Ceiling Follows Map Size** (on; needs Map Set Scan): the Rank ceiling climbs by the monster health
+  of the maps behind you, not by the count of maps. First map Blue and second-to-last Red as before. Rig, Doom II with
+  Brutal Doom 22 + XMVE: its early maps are small, so the ceiling rises later. By maps: Purple from MAP03, Cyan MAP07,
+  Brown MAP11, Yellow MAP15, FireBlu MAP19, Gray MAP23, Red MAP27. By size: Purple from MAP07, Cyan MAP10, Brown
+  MAP14, Yellow MAP17, FireBlu MAP21, Gray MAP25, Red MAP28. A map the scan cannot read counts as the set's average;
+  a set it cannot read at all keeps the count by maps.
+
 ## 2026-12-19: game balance is the default; fights, the meter, the ladder, the shove, gun prices (owner 06:22-06:30)
 
 Owner: "this monster and economy shit is game balance". Rig: every changed pk3 compiled and booted in the owner's load

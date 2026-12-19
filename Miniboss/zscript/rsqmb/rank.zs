@@ -329,6 +329,13 @@ extend class RSQMB_Handler
 	{
 		int i, n;
 		[i, n] = MapStep();
+		// by the maps' size (mapchain.zs HealthShare), when the set was scanned; else by the map's place in the order
+		if (i >= 0 && n >= 3 && CI('rsqmb_rank_ceil_size', 1) != 0 && CI('rsqmb_scan', 1) != 0)
+		{
+			let mo = RSQMB_MapOrder.Get();
+			double p = mo ? mo.HealthShare(level.MapName, RSQMB_MapScan.Get()) : -1;
+			if (p >= 0) return clamp(CEIL_START + int(round((CEIL_TOP - CEIL_START) * p)), CEIL_START, CEIL_TOP);
+		}
 		return CeilTierOf(i, n);
 	}
 	static clearscope int CeilTierOf(int i, int n)

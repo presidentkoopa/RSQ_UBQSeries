@@ -15,6 +15,11 @@ per-change rig runs: one compile-and-boot of the final pk3s.
 only Gun Bonsai VR's own extras). The second batch is built: ECONOMY.md section 11. Planned, not built: per-gun cards
 (GBOVR_GAMEPLAY.md section 9). The owner does not use the word "Expanded"; say what the row does.
 
+**07:10:** three more, by the owner's "all thre, at your discresion": a raised monster pays a quarter of its Score and
+gun XP (kill bits untouched), LUCKY's card says it re-rolls the effect, and the Rank ceiling follows the scanned size of
+the maps (ECONOMY.md section 11's last rows). Still unanswered by the owner: whether "no change to minibosses" meant
+keep the built 1 gun level for a miniboss win or go back to +1 player level. Nothing is headset-tested.
+
 ## Where things stand (as of 04:55)
 
 - **The economy study is done and nothing has been changed because of it.** `design/ECONOMY.md` is the summary the

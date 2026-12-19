@@ -514,6 +514,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Round To | 10000 (1000 to 20000) | The target is rounded to this many points. |
 | Ammo Refill | 40 (0 to 400) | The percent of each ammo's maximum an ammo reward hands back. |
 | Raised Monster Pay | 100 (0 to 100) | What a monster not on the map at its start (raised, spawned) pays, in percent. |
+| Risen Monster Pay | 25 (0 to 100) | What a monster you already killed pays when it is raised and killed again (an Arch-vile's raise, an Abyss monster's second life), in percent. |
 | Top Rank Multiplier | 2 (1 to 5) | The Rank multiplier at Rank 100 (1 is off). |
 | Starting Lives | 1 (0 to 9) | How many Score lives a new game starts with. |
 | **Slow Motion** | | |
@@ -603,7 +604,7 @@ Score links to no other mod. It finds each one by a service, class or setting na
 - A life is spent only by a hit that would have killed. A life is not spent while RSQ SlowMo's DOWN holds you.
 - At most 10 life faces are drawn; lives past 10 are held but not shown.
 - A monster that does not count for the level's kills and replaces no counted monster is no kill (Lost Souls are). A Lost Soul killed in the tic it was born gives nothing. A morphed monster counts once.
-- A body counts in full once. Raised again it gives Raised Monster Pay percent of its base, which is 100 until you lower it.
+- A body counts in full once. Raised and killed again it gives Risen Monster Pay percent of its base: 25. A monster that only arrived late (spawned by a script, thrown by a Pain Elemental) gives Raised Monster Pay percent the first time: 100 until you lower it.
 - Of two rows that mean the same thing only one is given: the row that says Replaces wins.
 - A combo's moves must come no more than 3 s apart and the last one must be the killing blow. Moves older than 10 s are forgotten.
 - Only one named combo is given on a kill: the one worth most.

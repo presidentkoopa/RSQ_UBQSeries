@@ -519,6 +519,15 @@ class RS_ScoreHandler : EventHandler
 		if (at < 0)
 		{
 			int pct = clamp(CvarInt("rs_score_farmpercent", 100), 0, 100);
+			// A MONSTER THAT ALREADY PAID AND ROSE AGAIN (owner 2026-12-19 06:38, design/ECONOMY.md 6.9): an Arch-vile's
+			// raise, or an Abyss monster's own second life, is the same body dying twice, and with Raised Monster Pay at
+			// its default 100 it paid in full each time: an Arch-vile left alive was a Score tap. A body on the paid list
+			// (m_paidFull) pays Risen Monster Pay (rs_score_risenpercent, 25) the next times. A monster that only came late
+			// (a script's, a Pain Elemental's Lost Soul, a miniboss's thrall) is not on that list: Raised Monster Pay, as before.
+			bool risen = false;
+			for (int i = 0; i < m_paidFull.Size() && !risen; i++) risen = m_paidFull[i] == victim;
+			if (risen) pct = min(pct, clamp(CvarInt("rs_score_risenpercent", 25), 0, 100));
+			else m_paidFull.Push(victim);   // a late monster has now paid too: raised, it is risen like any other (rig: a monster spawned after the census paid 75, 60, 84 over three lives)
 			ev.basePoints = (ev.basePoints * pct) / 100;
 		}
 		else

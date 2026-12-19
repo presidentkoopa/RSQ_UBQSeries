@@ -247,6 +247,8 @@ OptionMenu "RSQSC_Test"
 	Slider "Ammo Refill", "rs_score_regenpercent", 0, 400, 10, 0
 	// tip: What a monster not on the map at its start (raised, spawned) pays, in percent.
 	Slider "Raised Monster Pay", "rs_score_farmpercent", 0, 100, 5, 0
+	// tip: What a monster you already killed pays when it is raised and killed again (an Arch-vile's raise, an Abyss monster's second life), in percent.
+	Slider "Risen Monster Pay", "rs_score_risenpercent", 0, 100, 5, 0
 	// tip: The Rank multiplier at Rank 100 (1 is off).
 	Slider "Top Rank Multiplier", "rs_score_rank_top", 1, 5, 0.1, 1
 	// tip: How many Score lives a new game starts with.

@@ -94,6 +94,7 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 | Expanded Gun Bonsai | On | Gun Bonsai VR's own extras: player upgrades that improve other RSQ mods, player levels from kicks and quick grenades, levels for a won fight, the kiosk's helmet and Overcharge. Off: plain Gun Bonsai with two hands. |
 | Player XP Without a Gun | On | Kicks, quick grenades, throws and the grapple earn player XP, priced like one more gun's levels. Needs Expanded Gun Bonsai. |
 | Scale Costs to the Map Set | On | Level costs follow the maps you loaded: RSQ Miniboss counts their monsters against Doom II's, and a set with twice the monsters a map costs twice the XP a level. Off: sized for Doom II. Needs RSQ Miniboss. |
+| Risen Monster XP % | 25 (0 to 100) | The share of its XP a monster pays after it was raised from the dead (an Arch-vile's raise, an Abyss monster's second life). 100: a raised body pays in full again. |
 | Level Cost Step | 2000 (0 to 6000) | A gun's level costs XP per Level plus this much for each level it already has, in place of XP per Level times the level. 0: the steeper climb. |
 | Overcharge | 3 (0 to 5) | Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai. |
 | **Respec** | | |

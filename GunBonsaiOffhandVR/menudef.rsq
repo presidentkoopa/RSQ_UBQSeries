@@ -186,6 +186,9 @@ OptionMenu "RSQ_MeleeOptions"
 	// ca.ancilla.bonsai/WeaponInfo.zsc RSQ_SetScale (owner 2026-12-19)
 	// tip: Level costs follow the maps you loaded: RSQ Miniboss counts their monsters against Doom II's, and a set with twice the monsters a map costs twice the XP a level. Off: sized for Doom II. Needs RSQ Miniboss.
 	Option "Scale Costs to the Map Set", "rsq_gb_set_scale", "OnOff"
+	// rsq/zscript/growth.zs WorldThingRevived, ca.ancilla.bonsai/PerPlayerStats.zsc GetXPForDamage (owner 2026-12-19)
+	// tip: The share of its XP a monster pays after it was raised from the dead (an Arch-vile's raise, an Abyss monster's second life). 100: a raised body pays in full again.
+	Slider "Risen Monster XP %", "rsq_gb_risen_xp", 0, 100, 5, 0
 	// ca.ancilla.bonsai/upgrades/UpgradeBag.zsc RsqOvercharge (owner 2026-12-19)
 	// tip: Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai.
 	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0, "rsq_gb_expanded1"

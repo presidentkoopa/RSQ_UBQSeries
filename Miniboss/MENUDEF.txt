@@ -119,6 +119,8 @@ OptionMenu "RSQMB_Test"
 	Option "Arrival", "rsqmb_arrival", "RSQMB_Arrival"
 	// tip: On: each map sets how high Rank can go, Blue on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays.
 	Option "Rank Ceiling", "rsqmb_rank_ceiling", "OnOff", "rsqmb_rank_on"
+	// tip: The ceiling climbs by how many monsters the maps behind you held, not by how many maps: a huge map lifts it more than a tiny one. It is still at its lowest on the first map and at Red by the second-to-last. Needs Map Set Scan. Off: one step a map.
+	Option "Ceiling Follows Map Size", "rsqmb_rank_ceil_size", "OnOff", "rsqmb_rank_ceiling"
 	// tip: Your damage goes up this much for each color the monsters are above Common.
 	Slider "Your Damage a Color", "rsqmb_power_step", 0, 0.3, 0.02, 2
 	// tip: In a fight whose miniboss stands above Red (Abyss, Black, White), your damage a color and your legendary's color bonus count on to its color. Off: both stop at Red.

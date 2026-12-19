@@ -331,7 +331,14 @@ on by default and gates only Gun Bonsai VR's own extras.
 
 | 6.5 Rank | Slow Rank: every move of Rank from play x0.2 (owner 06:35: "slow it") | Miniboss `rank.zs RankPace` | MAP01's 27 monsters killed one at a time: Rank 20.00 to 27.19 (one color) |
 
-**Not built, by the owner:** 6.9 (kill bits stay: Brutal Doom's Black Metal and Realism difficulties need them); more
+| 6.9 Raised monsters (owner 06:38: "all thre, at your discresion") | A body that already paid gives 25% of its Score base and 25% of its gun XP when raised and killed again; kill bits untouched | Score `handler.zs` (`rs_score_risenpercent`); Gun Bonsai VR `growth.zs WorldThingRevived`, `PerPlayerStats.zsc GetXPForDamage` (`rsq_gb_risen_xp`) | one Imp killed, raised, killed: Score 75 then 15; XP 60, 15, 15 |
+| 6.4 LUCKY | The card says it re-rolls: "1 LIFE: +1 RARITY, NEW EFFECT" | Miniboss `kiosk.zs` | text only |
+| 6.5 Rank ceiling | Ceiling Follows Map Size: the map's place in its set counted in scanned monster health (maps before it / maps before the second-to-last) | Miniboss `mapchain.zs HealthShare`, `rank.zs CeilTier` (`rsqmb_rank_ceil_size`) | Doom II, BD22 + XMVE: Cyan from MAP10 (by maps MAP07), Yellow MAP17 (MAP15), Red MAP28 (MAP27) |
+
+**6.9's gap:** a Brutal Doom death that removes the monster and leaves a separate body (a few of those bodies' raise
+states spawn a fresh monster) is a new monster to both mods and pays as a late arrival (Raised Monster Pay, 100).
+
+**Not built, by the owner:** 6.9's kill bits (they stay: Brutal Doom's Black Metal and Realism difficulties need them); more
 than one miniboss a map; a miniboss win is not what decides the tier (it is 1.2 Rank of a clean map's 8 to 12).
 **Still cancelled inside a fight:** a legendary's effect itself and Gun Bonsai's gun upgrades. **Not fought on the rig:**
 any of it; the figures are the built code's own numbers read out in the owner's load order.

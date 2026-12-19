@@ -51,6 +51,7 @@ nosave int  rs_score_startmode       = 3;
 // full for all of them, which makes an Arch-vile an endless score fountain. Lower
 // this and the scores stop matching the original, deliberately.
 nosave int  rs_score_farmpercent     = 100;
+nosave int  rs_score_risenpercent    = 25;     // Risen Monster Pay (owner 2026-12-19): what a monster that already paid and rose again (an Arch-vile's raise, an Abyss monster's second life) pays the next times, in percent
 nosave int  rs_score_start_lives    = 1;      // a new game starts with this many Score lives (owner 2026-11-23)
 nosave float rs_score_rank_top      = 2.0;    // Rank's multiplier at Rank 100 (x1 at 0, straight line between; owner 2026-11-23: x2). 1 = off
 

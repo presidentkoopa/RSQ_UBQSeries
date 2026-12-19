@@ -1442,6 +1442,14 @@ class TFLV_PerPlayerStats : Object play {
       xp = xp * (log10(target.GetSpawnHealth()) - 1);
 //      DEBUG("After hp bonus xp is: %.1f", xp);
     }
+    // RSQ PATCH (owner 2026-12-19): a monster raised from the dead (marked RSQGB_Risen, rsq/zscript/growth.zs) pays
+    // Risen Monster XP (rsq_gb_risen_xp, 25%) of this
+    String risenName = "RSQGB_Risen";
+    class<Inventory> risen = risenName;
+    if (risen && target.FindInventory(risen)) {
+      let rc = CVar.FindCVar("rsq_gb_risen_xp");
+      xp = xp * clamp(rc ? rc.GetInt() : 25, 0, 100) / 100.0;
+    }
     return xp;
   }
 
