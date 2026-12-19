@@ -982,3 +982,31 @@ GLDEFS.rstlballistics (field_skin.fp); loads with its pack, no errors; no chip w
 Not done: its hole pictures (RSQBLATL). All 8 of a material's picture slots are taken and a picture cannot be copied
 into a canvas in VR; a slot has to be freed first (fold RSTLFLZ into RSTLFLD's right half). Asked the owner.
 Also offered by that lane and not taken up: 17 shot-out lamp textures in the owner's RS_Ballistics repo.
+
+## 2026-12-19 05:30: pushed (940267dde), then THE HOLE PICTURES (29th build, not delivered, not pushed)
+
+The owner: "Commit and push" and, for the hole pictures, "Yes, as the next job".
+
+- A SLOT WAS FREED. The field's heights (RSTLFLZ) are now painted into the RIGHT HALF of the light's own picture:
+  RSTLFLD is 512 x 256, the light at x, its heights at x + 256 (field.zs: the two Fill lines; field.glsl RF_Tap reads
+  `fldtex` at + 256). RSTLFLZ is still declared and the things' material lines still name it, but nothing paints or
+  reads it. The world's material lines (build_field.py, build_world.py) name `rstlbatl "RSTLBATL"` in its place.
+- RSTLBATL (textures/rstl/RSTLBATL.png) is a COPY of RSQ Ballistics' RSQBLATL.png as it stood on main at 30e5457d2.
+  It is in this pack under its own name because a material line that names a picture which is not loaded may stop the
+  game at start (I believe gldefs treats it as an error; not tried), and RSQ Ballistics is not always loaded. If that
+  lane changes its atlas, copy it again: `git show origin/main:Ballistics/textures/rsqbl/RSQBLATL.png`.
+- RF_Marks is that lane's RB_Marks with the marks read from RSTLRML's right half (`#ifdef rstlbatl`; the plain pits
+  stay for a shader whose material has no such picture). Stone's pictures for every surface. The atlas is read by its
+  place in the whole, not by texel number, so texture upscaling cannot shift it.
+- Seen: 40 test marks (rstl_markstest 1) on E1M1's start hall wall, ceiling and floor: punched holes with pale rims,
+  scorch rings, cuts (proof/hole_pictures_in_the_lighting.png). The computer room before and after the heights moved:
+  the same but for one flickering doorway. Loads with RSQ Ballistics' pack of main, no abort.
+- NOT seen: that lane's own marks through this reader (only my test marks); the picture on a slope; a headset.
+- THE RIG AGAIN: rstl_markstest left on in the ini fired at tic 0 from the start spot, before the view was placed.
+
+PALE OVALS ROUND LAMPS AND PICKUPS (owner 05:13, headset screenshot, build 28). Believed cause, NOT reproduced (the
+sprites are his mods'): lamps and pickups wear a second soft dark sprite (a shadow blob or an added glow); smoke and,
+since build 27, dust in sunbeams MIX the air's pale color into a texel's own color, and a black texel that showed
+nothing became a pale disc. torch.glsl RT_Solid: on a thing the mixing is held back where the thing's own texel is
+black (light added there still shows nothing). Walls and floors are unchanged. If the ovals are still there in build
+29, the next suspects are the dust's and the smoke's added light on a glow sprite that is not black.

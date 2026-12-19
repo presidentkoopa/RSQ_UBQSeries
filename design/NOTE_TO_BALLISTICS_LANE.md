@@ -119,3 +119,18 @@ a shader each (a bit in your mark's data would do: blue has none free, green's l
 - "power.out" (args "x y") and "power.on" exist on the service: the lamps go dark outward from a place. NOTHING in my
   mod calls it (the owner had a boss blackout and red lamps at low health taken out: "no no no no darkness
   bossfights"). Do not call it for a firefight without asking him.
+
+## Your hole pictures are in (lighting lane, 2026-12-19 05:45; NOT pushed yet, the push of 05:30 is 940267dde)
+
+The owner said yes. With my pack loaded your marks are now drawn from the pictures:
+- I freed a slot (the field's heights moved into the right half of `RSTLFLD`) and the world's materials name
+  `RSTLBATL` in it: MY COPY of your `RSQBLATL.png` as of 30e5457d2, under my own name, because a material line naming
+  a picture that is not loaded may stop the game, and your pack is not always there. IF YOU CHANGE THE ATLAS (layout
+  or art), tell me or the owner: mine has to be copied again.
+- `RF_Marks` is your `RB_Marks` line for line: same hash, turn, flip, variant, same half-widths, unsnapped. One
+  difference: no material here, so every surface is stone except that a kind-2 mark is still a gouge or a cut and a
+  kind-3 a scorch or a scorch ring. If you can spare two bits in a mark for the material, I will read them.
+- I read the atlas by its place in the whole (`textureLod` at a texel's middle), not `texelFetch`: a player with
+  texture upscaling on gets a bigger hardware texture, and texel numbers would then land in the wrong tile. You may
+  want the same in `marks.fp.in`.
+- Seen on my rig with MY test marks only (`rstl_markstest 1`). I have not seen your painter's marks through it.

@@ -234,6 +234,21 @@ float RT_Shaft(vec3 ro, vec3 rd, float t0, float t1, vec3 S)
 // sunbeam a little: the length of the eye's line to this pixel that lies in a window's beam (RT_Shaft, out to 1400
 // units) is fogged by the dust in it and lit by the sun. Smoke in the beam adds its own on top. RSTLHDR x17 blue: Dust
 // In Sunbeams' amount. One number is read where no sunlit window is near; that is all it costs there.
+// HOW FAR THE AIR'S OWN COLOR MAY SHOW ON THIS TEXEL. On a wall, a floor or a ceiling: all of it. On a THING only where
+// the thing's own texel is not black. Owner 2026-12-19 05:13, from the headset: a pale oval round every lamp and every
+// pickup. Those wear a second sprite, a soft dark blob (a shadow, or a glow drawn by adding): black texels that show
+// nothing. Smoke and dust mixed the air's pale color into them, and the whole blob became a pale disc. Light added to
+// such a texel still shows nothing (it multiplies black), so only the mixing needed stopping. NOT reproduced on the
+// rig (those sprites are his mods'); this is the one thing in the things' shader that can turn a dark sprite pale.
+float RT_Solid(vec3 base)
+{
+#ifdef RF_WORLD
+	return 1.0;
+#else
+	return smoothstep(0.03, 0.16, max(base.r, max(base.g, base.b)));
+#endif
+}
+
 void RF_Dust(inout Material m)
 {
 	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
@@ -248,7 +263,7 @@ void RF_Dust(inout Material m)
 	float L = RT_Shaft(ro, rd / len, 0.0, min(len, 1400.0), S);
 	if (L <= 0.5) return;
 	float s = 1.0 - exp(-L * 0.0052 * amt);
-	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55);
+	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55 * RT_Solid(m.Base.rgb));
 	m.Bright.rgb += texelFetch(hdrtex, RF_H(1, 0), 0).rgb * (2.5 * s);
 }
 
@@ -300,7 +315,7 @@ void RF_Smoke(inout Material m)
 	lit /= tot; col /= tot;
 	float black = texelFetch(hdrtex, RF_H(6, 0), 0).g;                 // Wireframe World: only lit smoke shows
 	float shown = f * mix(1.0, clamp(dot(lit, vec3(0.4)), 0.0, 1.0), black);
-	m.Base.rgb = mix(m.Base.rgb, col, shown);
+	m.Base.rgb = mix(m.Base.rgb, col, shown * RT_Solid(m.Base.rgb));
 	m.Bright.rgb = m.Bright.rgb * (1.0 - 0.35 * f) + lit * (f * 0.9);
 }
 

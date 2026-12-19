@@ -78,10 +78,10 @@ call = ('\n// ---- RSQ Texture Lights FIELD (experimental): Neon first, then the
 # a wall whose shader has no line of its own (every Neon shader but wall.fp) gets Neon's line here, written last
 line = ('\t\tvec3 rfc;\n\t\tfloat rfl = abs(rfn.y) < 0.7 ? RF_Line(rfc) : 0.0;\n'
         '\t\trfl = RF_Neon(rfl, rfc);\n\t\tif (rfl > 0.0) NE_Emit(material, rfc, rfl);\n')
-tx = ' texture fldtex "RSTLFLD" texture flztex "RSTLFLZ" texture skytex "RSTLSKY" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
+tx = ' texture fldtex "RSTLFLD" texture rstlbatl "RSTLBATL" texture skytex "RSTLSKY" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
 canv = ('// RSQ Texture Lights FIELD (experimental): the canvases the merged wall and floor shaders read. Texture Lights\n'
         '// declares the same six; with it not loaded nobody paints them, the marker is missing and no light is added.\n'
-        'canvastexture RSTLFLD 256 256\ncanvastexture RSTLFLZ 256 256\ncanvastexture RSTLSKY 256 256\ncanvastexture RSTLHDR 256 256\ncanvastexture RSTLRML 512 256\ncanvastexture RSTLGLF 512 256\ncanvastexture RSTLGLC 512 256\ncanvastexture RSTLGLS 512 256\n')
+        'canvastexture RSTLFLD 512 256\ncanvastexture RSTLFLZ 256 256\ncanvastexture RSTLSKY 256 256\ncanvastexture RSTLHDR 256 256\ncanvastexture RSTLRML 512 256\ncanvastexture RSTLGLF 512 256\ncanvastexture RSTLGLC 512 256\ncanvastexture RSTLGLS 512 256\n')
 zin = zipfile.ZipFile(gitd_in); zout = zipfile.ZipFile(gitd_out, 'w', zipfile.ZIP_DEFLATED)
 # the textures Glow In The Dark's own Glow list names (GLDEFS.txt: More Lights' lamps and light strips, the liquids)
 gl = zin.read('GLDEFS.txt').decode(errors='replace')

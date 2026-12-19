@@ -269,7 +269,9 @@ vec3 RF_Tap(ivec2 t, float z, bool onFloor, float gain)
 	vec3 c = texelFetch(fldtex, w, 0).rgb;
 	c *= c;
 	if (onFloor) return c;
-	vec3 q = floor(texelFetch(flztex, w, 0).rgb * 255.0 + 0.5);
+	// (the heights are in the RIGHT HALF of the light's own picture since 2026-12-19: a material has eight pictures of
+	// its own and the world's shaders had used all eight; RSTLFLZ's slot now holds the bullet holes' pictures)
+	vec3 q = floor(texelFetch(fldtex, w + ivec2(256, 0), 0).rgb * 255.0 + 0.5);
 	float h = max(q.b * 4.0, 4.0);
 	float dz = z - (q.r * 256.0 + q.g - 16384.0);
 	return c * (gain * h * h / (h * h + dz * dz));
@@ -827,6 +829,66 @@ vec4 RF_TierAt(vec2 at)
 // This is that lane's RB_Marks, line for line, with this shader's own way up (RF_up) in place of its marker.
 // RSTLHDR x17 red says marks are being painted at all (RSQ Ballistics is loaded and Bullet Marks is on).
 float RF_MHash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+#ifdef rstlbatl
+// THE LOOK OF A MARK IS A PICTURE (the ballistics lane's note of 2026-12-19, section 8): RSTLBATL, this pack's copy of
+// RSQ Ballistics' RSQBLATL (512 x 384: the owner's RS_Ballistics wall-damage brushes, 48 tiles of 64 x 64, 8 across,
+// tile = picture * 4 + variant; red soot, green hole depth). This is that lane's RB_Marks (Ballistics/shaders/rsqbl/
+// marks.fp.in) with the marks read from RSTLRML's right half: the same picture, turn, flip and variant for the same
+// mark, so a hole looks the same with the lighting loaded as without. Every surface is taken for stone (that lane has
+// a shader a material; here there is one shader), but a metal scar is still a gouge or a cut and a burn a scorch.
+// The pixel's place is NOT snapped to whole map units (that lane: snapped, the pictures were black blobs). The
+// picture is read by its place in the whole (not by texel number): a player's texture upscaling cannot shift it.
+int RF_MPic(int kind, int size, float h)
+{
+	if (kind == 3) return size >= 2 ? 9 : 8;
+	if (kind == 2) return h < 0.5 ? 5 : 6;
+	return size <= 1 ? 0 : (size == 2 ? 1 : 4);
+}
+
+vec3 RF_Marks(vec3 col)
+{
+	if (texelFetch(hdrtex, RF_H(17, 0), 0).r <= 0.0) return col;
+	if (distance(pixelpos.xyz, uCameraPos.xyz) > 900.0) return col;
+	vec3 p = vec3(pixelpos.x, pixelpos.z, pixelpos.y);
+	vec3 nm = normalize(vec3(vWorldNormal.x, vWorldNormal.z, vWorldNormal.y));
+	vec3 t1 = abs(nm.z) > 0.7 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-nm.y, nm.x, 0.0));
+	vec3 t2 = abs(nm.z) > 0.7 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+	ivec3 base = ivec3(floor((p - 4.0) / 8.0));
+	float soot = 0.0, hole = 0.0, bare = 0.0;
+	for (int k = 0; k < 8; k++)
+	{
+		ivec3 c = base + ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+		int v = (c.y & 31) + 32 * ((c.z >> 3) & 7);
+		vec3 t = texelFetch(rmltex, ivec2(256 + (c.x & 31) + 32 * (c.z & 7), RF_up ? v : 255 - v), 0).rgb;
+		int r = int(t.r * 255.0 + 0.5), g = int(t.g * 255.0 + 0.5), b = int(t.b * 255.0 + 0.5);
+		int kind = r & 3;
+		if (kind == 0) continue;
+		if ((g & 7) != ((c.z >> 6) & 7) || b != ((((c.x >> 5) & 15) << 4) | ((c.y >> 5) & 15))) continue;
+		vec3 at = vec3(c) * 8.0 + vec3(float((r >> 5) & 7), float((r >> 2) & 7), float((g >> 5) & 7)) + 0.5;
+		int size = (g >> 3) & 3;
+		float he = (kind == 3 ? 6.0 : 4.5) + float(size) * 1.5;
+		vec3 dp = p - at;
+		vec2 q = vec2(dot(dp, t1), dot(dp, t2)) / he;
+		if (abs(q.x) >= 1.0 || abs(q.y) >= 1.0) continue;
+		float h = fract(sin(dot(vec3(c), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+		int turn = int(h * 4.0), var = int(fract(h * 7.3) * 4.0);
+		if (turn == 1) q = vec2(-q.y, q.x); else if (turn == 2) q = -q; else if (turn == 3) q = vec2(q.y, -q.x);
+		if (fract(h * 13.7) > 0.5) q.x = -q.x;
+		int tile = RF_MPic(kind, size, fract(h * 3.1)) * 4 + var;
+		vec2 px = vec2(float((tile & 7) * 64), float((tile >> 3) * 64)) + floor(clamp((q * 0.5 + 0.5) * 64.0, 0.0, 63.0)) + 0.5;
+		vec3 m = textureLod(rstlbatl, px / vec2(512.0, 384.0), 0.0).rgb;
+		soot = max(soot, m.r);
+		if (kind == 2) bare = max(bare, m.g); else hole = max(hole, m.g);
+	}
+	col = mix(col, col * 0.30, soot);
+	float rim = smoothstep(0.10, 0.22, hole) * (1.0 - smoothstep(0.24, 0.48, hole));
+	col = mix(col, min(vec3(1.0), col * 1.5 + 0.14), rim);
+	col = mix(col, col * 0.08, smoothstep(0.40, 0.70, hole));
+	col = mix(col, vec3(0.78, 0.80, 0.84), smoothstep(0.22, 0.50, bare) * 0.9);
+	col = mix(col, col * 0.15, smoothstep(0.75, 0.95, bare));
+	return col;
+}
+#else
 vec3 RF_Marks(vec3 col)
 {
 	if (texelFetch(hdrtex, RF_H(17, 0), 0).r <= 0.0) return col;
@@ -859,6 +921,7 @@ vec3 RF_Marks(vec3 col)
 	col = mix(col, col * 0.10, pit);
 	return col;
 }
+#endif
 
 // WHAT FALLS, AND WHAT IT FALLS ON (owner 2026-12-19 01:17: "ask yourself, when outdoor weather interacts with a
 // liquid, what should happen depending on the kind of weather it is"). RSTLHDR x13: red what falls x 40 (1 rain,
@@ -1512,6 +1575,21 @@ float RT_Shaft(vec3 ro, vec3 rd, float t0, float t1, vec3 S)
 // sunbeam a little: the length of the eye's line to this pixel that lies in a window's beam (RT_Shaft, out to 1400
 // units) is fogged by the dust in it and lit by the sun. Smoke in the beam adds its own on top. RSTLHDR x17 blue: Dust
 // In Sunbeams' amount. One number is read where no sunlit window is near; that is all it costs there.
+// HOW FAR THE AIR'S OWN COLOR MAY SHOW ON THIS TEXEL. On a wall, a floor or a ceiling: all of it. On a THING only where
+// the thing's own texel is not black. Owner 2026-12-19 05:13, from the headset: a pale oval round every lamp and every
+// pickup. Those wear a second sprite, a soft dark blob (a shadow, or a glow drawn by adding): black texels that show
+// nothing. Smoke and dust mixed the air's pale color into them, and the whole blob became a pale disc. Light added to
+// such a texel still shows nothing (it multiplies black), so only the mixing needed stopping. NOT reproduced on the
+// rig (those sprites are his mods'); this is the one thing in the things' shader that can turn a dark sprite pale.
+float RT_Solid(vec3 base)
+{
+#ifdef RF_WORLD
+	return 1.0;
+#else
+	return smoothstep(0.03, 0.16, max(base.r, max(base.g, base.b)));
+#endif
+}
+
 void RF_Dust(inout Material m)
 {
 	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
@@ -1526,7 +1604,7 @@ void RF_Dust(inout Material m)
 	float L = RT_Shaft(ro, rd / len, 0.0, min(len, 1400.0), S);
 	if (L <= 0.5) return;
 	float s = 1.0 - exp(-L * 0.0052 * amt);
-	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55);
+	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55 * RT_Solid(m.Base.rgb));
 	m.Bright.rgb += texelFetch(hdrtex, RF_H(1, 0), 0).rgb * (2.5 * s);
 }
 
@@ -1578,7 +1656,7 @@ void RF_Smoke(inout Material m)
 	lit /= tot; col /= tot;
 	float black = texelFetch(hdrtex, RF_H(6, 0), 0).g;                 // Wireframe World: only lit smoke shows
 	float shown = f * mix(1.0, clamp(dot(lit, vec3(0.4)), 0.0, 1.0), black);
-	m.Base.rgb = mix(m.Base.rgb, col, shown);
+	m.Base.rgb = mix(m.Base.rgb, col, shown * RT_Solid(m.Base.rgb));
 	m.Bright.rgb = m.Bright.rgb * (1.0 - 0.35 * f) + lit * (f * 0.9);
 }
 

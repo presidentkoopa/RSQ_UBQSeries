@@ -160,7 +160,7 @@ extend class RSTL_Handler
 	{
 		if (!fInit) return;
 		fInit = false;
-		if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 256, 256, 0xFF000000); fCv.ClearTransform(); }
+		if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
 		if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
 		if (fCs) { fCs.SetTransform(uXf); Fill(fCs, 0, 0, 256, 256, 0xFF000000); fCs.ClearTransform(); }
 		if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 256, 256, 0xFF000000); fCh.ClearTransform(); }
@@ -348,7 +348,7 @@ extend class RSTL_Handler
 			if (!uWhite.IsValid()) uWhite = TexMan.CheckForTexture("RSTLWHT", TexMan.Type_Any);
 			for (int c = 0; c < 64; c++) fSig[c] = 0;
 			fCell = -1;
-			if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 256, 256, 0xFF000000); fCv.ClearTransform(); }
+			if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
 			if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
 			if (fCs) { fCs.SetTransform(uXf); Fill(fCs, 0, 0, 256, 256, 0xFF000000); fCs.ClearTransform(); }
 			if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 256, 256, 0xFF000000); fCh.ClearTransform(); }
@@ -614,7 +614,7 @@ extend class RSTL_Handler
 			{
 				int ay = y0 + 31 - fRow;
 				Fill(fCv, x0, ay, x0 + 32, ay + 1, 0xFF000000);
-				Fill(fCz, x0, ay, x0 + 32, ay + 1, 0xFF000000);
+				Fill(fCv, 256 + x0, ay, 256 + x0 + 32, ay + 1, 0xFF000000);      // the heights: the light's picture's right half
 				Fill(fCs, x0, ay, x0 + 32, ay + 1, 0xFF000000);
 				Fill(fCr, x0, ay, x0 + 32, ay + 1, 0xFF000000);
 				budget -= 4;
@@ -658,7 +658,7 @@ extend class RSTL_Handler
 					while (fA2[j] < n2 && (run2Pos[f2 + fA2[j]] >> 12) == fRow)
 					{
 						int q = run2Pos[f2 + fA2[j]];
-						Fill(fCz, x0 + (q & 63), ay, x0 + ((q >> 6) & 63), ay + 1, run2Col[f2 + fA2[j]]);
+						Fill(fCv, 256 + x0 + (q & 63), ay, 256 + x0 + ((q >> 6) & 63), ay + 1, run2Col[f2 + fA2[j]]);
 						fA2[j]++; budget--;
 					}
 					if (s < sRun3Count.Size())
