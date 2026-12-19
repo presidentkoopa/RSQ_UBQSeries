@@ -276,3 +276,14 @@ The build-34 packs (`orig34_` unpatched, `OPT6_` everything above) are queued fo
 
 Skipped on purpose: A8 (ledges skip the ceiling read): the floor and ceiling pictures are painted on different passes,
 so for a frame or two after a map loads they can disagree, and the picture would not be strictly identical.
+
+## 8. Owner's decisions, 2026-12-19 13:00 (the plan from here)
+
+1. **Shadows leave the normal set.** They stay as a high-end, experimental, not recommended feature (owner: "I'm
+   willing to walk away from shadows, leave it as a high end experimental and not recommended feature"). This outranks
+   "new features default on" for this one feature. The menu, default and wording are the lighting lane's to change.
+2. **The processor floor is attacked by structure, not features.** The costliest RSQ mods, named by the profiler and
+   not all 28, are redesigned: shared live lists instead of whole-map walks, event-driven instead of polling, answers
+   cached per class, periodic work spread over tics, UI code that only draws, helpers taken off the dead. Built
+   against the engine's real costs (`RSQ_EngineSurvey`), as Glow In The Dark was. A new **structure lane** takes this
+   on: `design/STRUCTURE_LANE_HANDOFF.md` and `design/STRUCTURE_LANE_STARTING_PROMPT.txt`.
