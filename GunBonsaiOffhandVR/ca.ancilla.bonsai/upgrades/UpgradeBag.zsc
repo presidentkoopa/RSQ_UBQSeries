@@ -6,6 +6,77 @@
 class TFLV_Upgrade_UpgradeBag : Object play {
   array<TFLV_Upgrade_BaseUpgrade> upgrades;
 
+  // RSQ PATCH: OVERCHARGE (owner 2026-12-19 01:57 "Overcharge", 02:08 "go on"; design/GBOVR_GAMEPLAY.md 1 and 8). Switching an
+  // upgrade off on the STATUS screen, or tuning it down, BANKS those levels: each banked level is +1 level on every other
+  // upgrade of this bag that is on, up to rsq_gb_overcharge (3; 0 off). rsqTune keeps the level the player tuned each
+  // upgrade to; `level` -- what every effect reads -- is that plus the bonus, never past an upgrade's own ceiling
+  // (RsqCeiling). Level() still answers the tuned level, so offers, caps and the elemental prerequisites are as before
+  // (a Fire I overcharged to 4 does not unlock its intermediate). A save from before has no rsqTune: its levels are the
+  // tuned ones (RsqNorm).
+  array<uint> rsqTune;
+  uint rsqBonus;
+  void RsqNorm() {
+    while (rsqTune.Size() < upgrades.Size()) rsqTune.Push(upgrades[rsqTune.Size()].level);
+  }
+  clearscope uint TunedOf(uint i) const { return i < rsqTune.Size() ? rsqTune[i] : (i < upgrades.Size() ? upgrades[i].level : 0); }
+  // the most levels an upgrade may work at: the ones Gun Bonsai stops offering at a cap whose numbers would break above it
+  static clearscope uint RsqCeiling(string cls) {
+    cls = cls.MakeLower();
+    if (cls == "tflv_upgrade_juggler") return 1;
+    if (cls == "tflv_upgrade_intuition") return 2;
+    if (cls == "tflv_upgrade_indestructable") return 3;
+    if (cls == "rsqgb_upgrade_maxhealth") return 5;
+    if (cls == "tflv_upgrade_rapidfire") return 10;
+    if (cls == "tflv_upgrade_homingshots") return 12;
+    return 1000;
+  }
+  static uint RsqCap() { let c = CVar.FindCVar("rsq_gb_overcharge"); return c ? clamp(c.GetInt(), 0, 10) : 3; }
+  // the bank and the bonus, and every upgrade's working level from them; one whose level changes is switched off and on
+  // again (as Gun Bonsai's own tuning does) so an effect that applies itself on activation follows
+  void RsqOvercharge(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    RsqNorm();
+    uint banked = 0;
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      let u = upgrades[i];
+      if (!u.enabled) banked += u.max_level;
+      else if (u.max_level > rsqTune[i]) banked += u.max_level - rsqTune[i];
+    }
+    rsqBonus = min(RsqCap(), banked);
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      let u = upgrades[i];
+      uint want = rsqTune[i];
+      // only an upgrade at its full level takes the bonus: one tuned down is banking (it does not get its own levels back)
+      if (u.enabled && rsqTune[i] >= u.max_level) want = max(want, min(rsqTune[i] + rsqBonus, RsqCeiling(u.GetClassName())));
+      if (u.level == want) continue;
+      if (u.enabled) u.OnDeactivate(stats, info);
+      u.level = want;
+      if (u.enabled) u.OnActivate(stats, info);
+    }
+  }
+  // the STATUS screen's switch and its level tuning (WeaponInfo / PerPlayerStats ToggleUpgrade, TuneUpgrade)
+  void RsqToggle(uint index, TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    if (index >= upgrades.Size()) return;
+    RsqNorm();
+    let u = upgrades[index];
+    if (u.enabled) {
+      u.OnDeactivate(stats, info);
+      u.enabled = false;
+      u.level = rsqTune[index];
+    } else {
+      u.enabled = true;
+      u.level = rsqTune[index];
+      u.OnActivate(stats, info);
+    }
+    RsqOvercharge(stats, info);
+  }
+  void RsqTuneBy(uint index, int amount, TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    if (index >= upgrades.Size()) return;
+    RsqNorm();
+    if (!upgrades[index].enabled) return;
+    rsqTune[index] = clamp(int(rsqTune[index]) + amount, 1, upgrades[index].max_level);
+    RsqOvercharge(stats, info);
+  }
+
   void Tick(Actor owner) {
     for (uint i = 0; i < upgrades.Size(); ++i) {
       if (upgrades[i].enabled) upgrades[i].Tick(owner);
@@ -23,23 +94,29 @@ class TFLV_Upgrade_UpgradeBag : Object play {
         // RSQ PATCH (Gun Bonsai 0.10.7's fix, ToxicFrog 2024-01-20): a level on an upgrade tuned down on the STATUS
         // screen raised its level and not its cap, so the level was lost. The cap always rises; the level rises only
         // when it was at the cap (a tuned-down upgrade stays where the player put it).
-        if (upgrades[i].level == upgrades[i].max_level)
+        // (Overcharge: the tuned level is what is compared and raised; RsqOvercharge sets the working level after)
+        RsqNorm();
+        if (rsqTune[i] == upgrades[i].max_level) {
+          rsqTune[i] += level;
           upgrades[i].level += level;
+        }
         upgrades[i].max_level += level;
         return upgrades[i];
       }
     }
+    RsqNorm();
     upgrade.level = level;
     upgrade.max_level = level;
     upgrade.enabled = true;
     upgrades.Push(upgrade);
+    rsqTune.Push(level);
     return upgrade;
   }
 
   uint Level(string cls) const {
     for (uint i = 0; i < upgrades.Size(); ++i) {
       if (upgrades[i].GetClassName() == cls) {
-        return upgrades[i].level;
+        return TunedOf(i);   // RSQ PATCH (Overcharge): the tuned level, not the overcharged one
       }
     }
     return 0;

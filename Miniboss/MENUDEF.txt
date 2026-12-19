@@ -424,6 +424,14 @@ OptionMenu "RSQMB_Test"
 	// tip: Empties the Big Boss bar (test).
 	Command "Empty Big Boss Bar", "netevent rsqmb_exfill 0"
 	StaticText " "
+	StaticText "Player Levels", 1
+	// tip: Player levels a won Boss fight gives, to choose with Gun Bonsai VR's info key. Needs RSQ Gun Bonsai VR.
+	Slider "Boss Win", "rsqmb_win_plevels", 0, 3, 1, 0
+	// tip: Player levels a won Big Boss fight gives. Needs RSQ Gun Bonsai VR.
+	Slider "Big Boss Win", "rsqmb_bigwin_plevels", 0, 5, 1, 0
+	// tip: A Boss kiosk also offers the helmet: take it for a free player level instead of a legendary. Needs RSQ Gun Bonsai VR.
+	Option "Kiosk Player Level Offer", "rsqmb_kiosk_helmet", "OnOff"
+	StaticText " "
 	StaticText "Boss Kiosk", 1
 	// tip: Meters from the kiosk that it opens within.
 	Slider "Kiosk Range", "rsqmb_kiosk_range", 1.0, 6.0, 0.5, 1

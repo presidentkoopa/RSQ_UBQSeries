@@ -14,10 +14,10 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 |---|---|---|
 | Tiers | Every monster stands on a ladder of 13 colours, Common up to the Boss colours Black and White. The higher the colour, the tougher everything is: more health, harder hits, bigger Bosses, more thralls. | **Rank:** 0 to 100; every 8 points is the next colour.<br>**Up:** kills, kill chains, fighting unhurt, beating a Boss, getting up from DOWN (it gives back what DOWN cost; a Revenge adds 2 more).<br>**Down:** heavy hits, going DOWN, losing a Score life or a Boss fight.<br>**Each map:** a top colour, Common on the first map up to Red on the second-to-last, whatever the WAD's length. |
 | Your damage | Your damage climbs with the colour too, so you keep pace with the monsters. DMG: over the face shows your gun's total, like X1.90; CRIT: under it, your crit chance. | **Colour:** +10% for each colour above Common, x1.9 at Red.<br>**Legendary:** a legendary gun adds more as the colour climbs, most for Epic.<br>**Comeback:** x1.5 for 10 s after a Revenge or a Revive.<br>**Crit:** CRIT: under DMG:, from 15% (+1% a colour above Common: 24% at Red) up to 40% as you chain kills and land head shots; a heavy hit, going DOWN or a lost Score life drops it back. |
-| Minibosses | Earn the fight, then call it in. Kill, chain kills and keep moving to fill the Boss meter beside the Score bar; full, it turns gold and beats. | **Call it:** turn the inside of your off-hand wrist to your eyes and press Use on START FIGHT?, or it comes by itself after 60 s.<br>**It lands:** with its thralls around you; their crosshairs mark the spots at your sides and back.<br>**Thralls:** kill them first; while they live the Boss takes only part of your damage.<br>**WEAK!:** when it winds up, break both points for CRITICAL!: a stagger and double damage.<br>**Win:** the tier goes up, a Score life crate, a kiosk.<br>**Lose:** spend a Score life or leave the map: BOSS WINS!, the tier goes down. |
-| Big Bosses | Every Boss fight, won or lost, fills a quarter of the Big Boss bar. Full, the wrist card reads BIG BOSS! and it is called the same way. | **Alone:** it shows its card first: its three weak points and health.<br>**CRITICAL!:** break its weak points for triple damage for 4 s.<br>**GUARD:** kill its summons to bring the guard down.<br>**Win:** a kiosk of five Epic legendaries. |
+| Minibosses | Earn the fight, then call it in. Kill, chain kills and keep moving to fill the Boss meter beside the Score bar; full, it turns gold and beats. | **Call it:** turn the inside of your off-hand wrist to your eyes and press Use on START FIGHT?, or it comes by itself after 60 s.<br>**It lands:** with its thralls around you; their crosshairs mark the spots at your sides and back.<br>**Thralls:** kill them first; while they live the Boss takes only part of your damage.<br>**WEAK!:** when it winds up, break both points for CRITICAL!: a stagger and double damage.<br>**Win:** the tier goes up, a Score life crate, a kiosk, +1 player level (Gun Bonsai VR).<br>**Lose:** spend a Score life or leave the map: BOSS WINS!, the tier goes down. |
+| Big Bosses | Every Boss fight, won or lost, fills a quarter of the Big Boss bar. Full, the wrist card reads BIG BOSS! and it is called the same way. | **Alone:** it shows its card first: its three weak points and health.<br>**CRITICAL!:** break its weak points for triple damage for 4 s.<br>**GUARD:** kill its summons to bring the guard down.<br>**Win:** a kiosk of five Epic legendaries and +2 player levels (Gun Bonsai VR). |
 | Gold | What the kiosk takes. Only Bosses, Big Bosses and legendary Champions spill gold bits when they die. | **Pick it up:** walk over the bits.<br>**Kept:** in RSQ Score, and with your save. |
-| The kiosk | Every Boss you beat leaves one where it fell. Stand still beside it for 2 s and it opens. | **Offers:** three different guns you carry, each with its own legendary.<br>**Buy:** point a hand at an offer to read its card, pull that trigger. Common 150, Uncommon 250, Rare 500, Epic 900.<br>**One gun:** one buy a kiosk. It upgrades a gun you carry and never gives you one.<br>**LUCKY:** alt fire on an offer spends a Score life for one rarity up, once.<br>**REPAIR:** with Gun Cards, your guns back to full condition for gold. |
+| The kiosk | Every Boss you beat leaves one where it fell. Stand still beside it for 2 s and it opens. | **Offers:** three different guns you carry, each with its own legendary, and the helmet: a free player level instead.<br>**Buy:** point a hand at an offer to read its card, pull that trigger. Common 150, Uncommon 250, Rare 500, Epic 900.<br>**One gun:** one buy a kiosk. It upgrades a gun you carry and never gives you one.<br>**LUCKY:** alt fire on an offer spends a Score life for one rarity up, once.<br>**REPAIR:** with Gun Cards, your guns back to full condition for gold. |
 
 <a name="how-to-play"></a>
 ## How to play
@@ -50,7 +50,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Sidestep a CHARGER! after its two stamps and the line on the floor | It rushes the line, hits the wall or skids, and is stunned 2 s taking x1.5 damage. Caught: 20 damage, knocked back, and the next charge comes sooner | Boss Traits and Charger: On (default) |
 | Wait out a SHIELDED! Boss's shell | Every 12 s: SHIELD! and its aura flares for 1 s, then a shell closes all round it for 3 s and every blow from any side is BLOCKED. Then OPEN!: it takes damage as ever until the next. Nothing to break. A life lost drops the shell; CRITICAL! opens it | Boss Traits and Shielded: On (default) |
 | Kill both halves of a SPLITTER! | SPLITTING! warns near the end of each life but the last; it becomes two at 0.7 size dealing x0.75, the life's health split between them; the life ends when both are down | Boss Traits and Splitter: On (default) |
-| Kill the Boss | BOSS DEFEATED!; the world tier goes up one; Score's Miniboss Called row (1500); RSQ Score's life crate where it died; the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
+| Kill the Boss | BOSS DEFEATED! with +1 PLAYER LEVEL (a Big Boss: +2) for every player, chosen with RSQ Gun Bonsai VR's info key; the world tier goes up one; Score's Miniboss Called row (1500); RSQ Score's life crate where it died; the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
 | Walk over the life crate | +1 Score life (RSQ Score's own crate) | RSQ Score |
 | Spend a Score life during the fight, or leave the map with it on | The fight is lost: the Boss and thralls leave on beams (no drops, no kill), BOSS WINS!, the world tier goes down one. The Big Boss bar still gets +25% | Tier change: RSQ Monsters |
 
@@ -60,6 +60,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 |---|---|---|
 | Stand still for 2 s within 3 m of the kiosk | It opens and turns to face you: up to three legendary offers, each a different gun you carry (any of Brutal Doom's 30 weapon types, BD22 VR's Silvergun and Machine Gun included) with its own effect, priced in Score gold. Shut while a fight lands or runs | Boss Kiosk: On (default); BD22 VR Reloaded with LegenDoom, RSQ Score |
 | Point a hand at an offer (or put your hand in it) | Its card shows (the gun, rarity, effect, what you have on that gun) and a dotted beam runs to it. That hand's trigger then belongs to the kiosk: the gun does not fire | Boss Kiosk: On (default) |
+| Point at the helmet on a Boss kiosk and pull the trigger | A free player level (RSQ Gun Bonsai VR's info key chooses it): LEVEL UP! and +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low in the view. It is the kiosk's one purchase: the guns grey out, and the kiosk leaves. It shows RSQ Tactical Rig's helmet turning on the counter (Doom's armour helmet without Tactical Rig). Not on a Big Boss's kiosk | Kiosk Player Level Offer: On (default); RSQ Gun Bonsai VR |
 | Pull that hand's trigger | Bought if your gold covers it (Common 150, Uncommon 250, Rare 500, Epic 900): BD22 VR puts the legendary on that gun of yours (the kiosk never gives a weapon: a gun you no longer carry is refused, no gold taken). One weapon a kiosk: once one is bought the other offers grey out, and a trigger on one is refused with a buzz and ONE WEAPON PER KIOSK | Kiosk prices (defaults as shown) |
 | Press that hand's alt fire on an offer, or trigger LUCKY then trigger an offer | LUCKY: one Score life spent (no Rank lost), the offer one rarity up. Once a kiosk, and not after a weapon is bought there. A Boss kiosk's offers stop at Rare: its card offers LUCKY only under Rare (elsewhere under Epic) | a Score life |
 | Point at REPAIR and pull the trigger | Every gun you carry back to full condition, 1 gold a missing point (at least 10) | RSQ Gun Cards' Weapon Condition |
@@ -118,7 +119,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Test and Debug | (page) | Meter, arrival, fight, rank, Big Boss, kiosk and Champions numbers, and the logs. |
 | Reset All | (button) | Puts every RSQ Boss setting back to its default. Asks first. |
 
-<details><summary>RSQ Boss: Test And Debug (219 rows)</summary>
+<details><summary>RSQ Boss: Test And Debug (222 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -126,7 +127,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Bosses | On | Boss fights: the meter fills and a Boss with its thralls arrives. |
 | Wrist Card | On | A card inside the off-hand wrist, gold when the fight can be called; Use on it calls the fight in (with Call It In on). |
 | Thralls | 3 (1 to 8) | Thralls that come with each Boss. |
-| Thrall Waves | On |  |
+| Thrall Waves | On | A Boss that loses a life calls its thralls back for another wave. |
 | Thralls Back Each Life | 2 (1 to 8) | Thralls that come back each time the Boss loses a life. |
 | Lives | 3 (1 to 9) | A Boss's lives in all (3: it dies on the third). |
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
@@ -283,6 +284,10 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Arrival Card | 3.3 (1 to 8) | How long the arrival card shows. |
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
+| **Player Levels** | | |
+| Boss Win | 1 (0 to 3) | Player levels a won Boss fight gives, to choose with Gun Bonsai VR's info key. Needs RSQ Gun Bonsai VR. |
+| Big Boss Win | 2 (0 to 5) | Player levels a won Big Boss fight gives. Needs RSQ Gun Bonsai VR. |
+| Kiosk Player Level Offer | On | A Boss kiosk also offers the helmet: take it for a free player level instead of a legendary. Needs RSQ Gun Bonsai VR. |
 | **Boss Kiosk** | | |
 | Kiosk Range | 3 (1 to 6) | Meters from the kiosk that it opens within. |
 | Kiosk Wait | 2 (0.5 to 5) | Seconds you stand still before it opens. |
@@ -367,37 +372,37 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Option | Default | What it does |
 |---|---|---|
 | **Legendary Enemy Options** | | |
-| Legendary Health % | 300 (100 to 10000) |  |
-| Legendary Damage x | 2 (1 to 10) |  |
-| Legendary Boss Health % | 200 (100 to 10000) |  |
-| Legendary Boss Damage x | 1.5 (1 to 10) |  |
-| Legendary Extra Chance | No Extra Chance |  |
-| DIE.exe | 404 Mode not found |  |
-| Legendary Monsters | Enabled |  |
-| Legendary Bosses | totally gotta have em |  |
-| Legendary Constraints | Sensible enemies only |  |
-| Legendary Map Markers | Off |  |
-| Legendary Allies Allowed | Off |  |
-| Legendary Debug Mode | Off |  |
+| Legendary Health % | 300 (100 to 10000) | How much health a legendary monster has, as a share of its own. 300 is three times. |
+| Legendary Damage x | 2 (1 to 10) | How many times harder a legendary monster hits. |
+| Legendary Boss Health % | 200 (100 to 10000) | How much health a legendary boss has, as a share of its own (cyberdemons and the like). |
+| Legendary Boss Damage x | 1.5 (1 to 10) | How many times harder a legendary boss hits. |
+| Legendary Extra Chance | No Extra Chance | Extra legendaries on top of the usual few, up to THIS IS YOUR FAULT. |
+| DIE.exe | 404 Mode not found | Every monster is legendary. Every single one. |
+| Legendary Monsters | Enabled | All Fun Disabled: no monster ever turns legendary. |
+| Legendary Bosses | totally gotta have em | Bosses can turn legendary, never do, or always do. |
+| Legendary Constraints | Sensible enemies only | Sensible enemies only: just things that count as kills can turn legendary. No legendary trees. |
+| Legendary Map Markers | Off | Marks each legendary monster on the automap. |
+| Legendary Allies Allowed | Off | An ally can turn legendary and stay on your side. Off: a legendary ally turns on you. |
+| Legendary Debug Mode | Off | Prints each monster that turns legendary to the console. |
 | **\cqover time every X seconds.** | | |
-| Legendaries Over Time | Off |  |
-| LoT Interval | 60 |  |
+| Legendaries Over Time | Off | Makes another legendary every few seconds while you play. |
+| LoT Interval | 60 | Seconds between new legendaries when Legendaries Over Time is on. |
 | **\cqare dropped from Legendary enemies.** | | |
-| Item Drop Type | Standard item drops |  |
+| Item Drop Type | Standard item drops | Whether legendary monsters drop their loot when they die. |
 | **\cqof health for a tier directly** | | |
-| Tier 1 Health % | 100 |  |
-| Tier 2 Health % | 250 |  |
-| Tier 3 Health % | 500 |  |
-| Tier 4 Health % | 750 |  |
-| Tier 5 Health % | 1000 |  |
+| Tier 1 Health % | 100 | A legendary whose own health reaches this drops tier 1 loot (the highest tier it reaches). |
+| Tier 2 Health % | 250 | A legendary whose own health reaches this drops tier 2 loot (the highest tier it reaches). |
+| Tier 3 Health % | 500 | A legendary whose own health reaches this drops tier 3 loot (the highest tier it reaches). |
+| Tier 4 Health % | 750 | A legendary whose own health reaches this drops tier 4 loot (the highest tier it reaches). |
+| Tier 5 Health % | 1000 | A legendary whose own health reaches this drops tier 5 loot (the highest tier it reaches). |
 | **\cqflagged enemies, like cyberdemons.** | | |
-| Boss Tier 1 Health % | 1500 |  |
-| Boss Tier 2 Health % | 3500 |  |
-| Boss Tier 3 Health % | 7000 |  |
-| Boss Tier 4 Health % | 12500 |  |
-| Boss Tier 5 Health % | 25000 |  |
-| Yholl Mod Options |  |  |
-| Other Mod Options |  |  |
+| Boss Tier 1 Health % | 1500 | A legendary boss whose own health reaches this drops boss tier 1 loot. |
+| Boss Tier 2 Health % | 3500 | A legendary boss whose own health reaches this drops boss tier 2 loot. |
+| Boss Tier 3 Health % | 7000 | A legendary boss whose own health reaches this drops boss tier 3 loot. |
+| Boss Tier 4 Health % | 12500 | A legendary boss whose own health reaches this drops boss tier 4 loot. |
+| Boss Tier 5 Health % | 25000 | A legendary boss whose own health reaches this drops boss tier 5 loot. |
+| Yholl Mod Options |  | The options of Yholl's other mods that are loaded: DRLA, Final Doomer. |
+| Other Mod Options |  | The options of other mods LegenDoom Lite works with that are loaded: Colourful Hell, Shades of Doom. |
 
 </details>
 
@@ -405,8 +410,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 
 | Option | Default | What it does |
 |---|---|---|
-| DRLA Options |  |  |
-| Final Doomer Options |  |  |
+| DRLA Options |  | DoomRL Arsenal's own options. |
+| Final Doomer Options |  | Final Doomer's own options. |
 
 </details>
 
@@ -414,8 +419,8 @@ Options > Radiant Silvergun Options > RSQ Boss
 
 | Option | Default | What it does |
 |---|---|---|
-| Colourful Hell |  |  |
-| Shades of Doom |  |  |
+| Colourful Hell |  | Colourful Hell's own options. |
+| Shades of Doom |  | Shades of Doom's own options. |
 
 </details>
 <!-- /GEN:options -->

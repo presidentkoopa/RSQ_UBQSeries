@@ -46,6 +46,14 @@ class RSQGB_MenuSounds : StaticEventHandler
 		return m && m is "MessageBoxMenu" && m.mParentMenu && MenuName(m.mParentMenu) == 'SkillMenu';
 	}
 
+	// Quit Game's "are you sure?": the one message box the main menu opens (Load, Save, Options and the rest are menus)
+	static ui bool IsQuitAsk(Menu m)
+	{
+		if (!m || !(m is "MessageBoxMenu") || !m.mParentMenu) return false;
+		Name n = MenuName(m.mParentMenu);
+		return n == 'MainMenu' || n == 'MainMenuTextOnly';
+	}
+
 	// the difficulty select, or the "are you sure?" message opened over it
 	static ui bool IsStart(Menu m)
 	{
@@ -79,7 +87,10 @@ class RSQGB_MenuSounds : StaticEventHandler
 			return;
 		}
 		if (hadMenu && m == lastMenu) return;
-		if (hadMenu && lastMenu && lastWasPath && m.mParentMenu == lastMenu) PlayPick();
+		// Quit Game picked: the "are you sure?" box opened over the main menu plays the quit sound (the pack's denied, whole;
+		// owner 2026-12-19 02:14), not insertcoin. Yes plays it again as the game closes (SNDINFO: menu/quit1, menu/quit2).
+		if (hadMenu && lastMenu && lastWasPath && m.mParentMenu == lastMenu && IsQuitAsk(m)) PlayPick("rsqgb/menu/quit");
+		else if (hadMenu && lastMenu && lastWasPath && m.mParentMenu == lastMenu) PlayPick();
 		// No (or Escape) to the "are you sure?": back on the difficulty select (owner 19:05: denied)
 		else if (hadMenu && lastWasAsk && MenuName(m) == 'SkillMenu') PlayPick("rsqgb/menu/denied");
 		hadMenu = true;

@@ -80,7 +80,14 @@ extend class RSQMB_Handler
 		// the BOSSWIN banner (it answered 1), BOSS DEFEATED! and ENEMIES TIER UP! are not also written over the monster;
 		// without its banners (0) they are, as before. A Big Boss: BIGBOSSWIN (BIG BOSS DEFEATED!)
 		String bw = b.big ? "BIGBOSSWIN" : "BOSSWIN";
-		bool drawn = Banner(up ? String.Format("%s|tierup:%d", bw, upTo) : bw, killer) > 0;
+		// PLAYER LEVELS FOR A WON FIGHT (owner 2026-12-19 02:08: "successful miniboss / bossfights"; "big boss ... just +2
+		// levels"): RSQ Gun Bonsai VR's "player.levels.add" for every player in the game (the fight is the team's). The killer's
+		// banner carries +n PLAYER LEVEL(S); the others get it as a toast.
+		int pl = WinPlayerLevels(b.big ? CI('rsqmb_bigwin_plevels', 2) : CI('rsqmb_win_plevels', 1), killer);
+		String spec = up ? String.Format("%s|tierup:%d", bw, upTo) : bw;
+		if (pl > 0) spec = spec .. String.Format("|plevels:%d", pl);
+		bool drawn = Banner(spec, killer) > 0;
+		if (pl > 0 && !drawn && killer.player) killer.A_Print(String.Format("+%d PLAYER LEVEL%s: THE INFO KEY", pl, pl == 1 ? "" : "S"), 2.0);
 		if (CI('rsqmb_tierup', 1) == 0) { if (debug) Console.Printf("RSQMB tier-up on kill: off (rsqmb_tierup 0)"); return; }
 		let wc = TuWorld();
 		if (!wc) { if (debug) Console.Printf("RSQMB tier-up on kill: no RSQ Monsters world tier (not loaded, or its ladder off): nothing"); return; }
@@ -177,6 +184,30 @@ extend class RSQMB_Handler
 		if (!k)
 			Console.Printf("RSQ Boss: no kiosk this win (%s): the Boss drops its legendary instead", !RSQMB_Kiosk.Legend() ? "no BD22 VR Reloaded kiosk service"
 				: (RSQMB_Kiosk.Legend().GetInt("ready", "", 0, 0, null) != 1 ? "BD22 VR Reloaded's LD mode is off (no LegenDoom)" : (!sc ? "no RSQ Score bank" : "no offer rolled")));
+	}
+
+	// n player levels to every player in the game (RSQ Gun Bonsai VR); what the killer got (0: none given, no GBOVR, n 0)
+	int WinPlayerLevels(int n, Actor killer)
+	{
+		if (n <= 0) return 0;
+		let gb = RSQMB_Kiosk.Svc("RSQGB_Service");
+		if (!gb) return 0;
+		int mine = 0;
+		let vr = RSQMB_Kiosk.Svc("RSQVR_Service");
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let pm = players[i].mo;
+			int got = gb.GetInt("player.levels.add", "a Boss win", n, 0, pm);
+			if (pm == killer) { mine = got; continue; }
+			if (got > 0)
+			{
+				String t = String.Format("+%d PLAYER LEVEL%s: THE INFO KEY", got, got == 1 ? "" : "S");
+				if (!vr || vr.GetInt("toast", "up|" .. t, 0, 0, pm) <= 0) pm.A_Print(t, 2.0);
+			}
+		}
+		if (debug) Console.Printf("RSQMB win: %d player level%s each (Gun Bonsai VR)", n, n == 1 ? "" : "s");
+		return mine;
 	}
 
 	// ---- RSQ VisualRewards' Arcade Gold banners (the contract: design/BANNERS_AND_HUD.md "Banner service contract") --------

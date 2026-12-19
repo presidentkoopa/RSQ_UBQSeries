@@ -259,6 +259,27 @@ class TFLV_PerPlayerStats : Object play {
   array<double> scoreKillW;
   array<int> scoreKillTic;
   bool lastKillPooled;
+  // RSQ PATCH (no-gun player XP, owner 2026-12-19 02:08: "fed by gun levels, player actions with melee / no gun (quick-grenade
+  // has to count too), and successful miniboss / bossfights"). The player pool (AddPoolXP: every rsq_gb_level_cost of it
+  // is 1 player XP, as a gun's level is) already took a throw's and the grapple's; it now also takes
+  //  - a kick (EventHandler sets noGunCause for BD22's DamageType Kick / KickNazi),
+  //  - a hit no gun claims at all (ResolveCredit null: it was dropped, nobody's XP),
+  //  - a grenade that is in neither hand: RSQ Grenade's quick grenade claims for the RSQGN_Grenade weapon, whose levels
+  //    could only be chosen with it in a hand, so they waited for ever and paid no player XP (rig 12-19: 3 zombiemen,
+  //    60 XP to the grenade's record, nothing to the player).
+  // Option rsq_gb_nogun (on).
+  bool noGunCause;
+  static bool NoGunOn() { let c = CVar.FindCVar("rsq_gb_nogun"); return !c || c.GetInt() != 0; }
+  bool NoGun(TFLV_VR_Provenance prov) {
+    if (!NoGunOn()) return false;
+    if (noGunCause || !prov || prov.TotalWeight() <= 0) return true;
+    let info = prov.Dominant();
+    if (!info || !info.wpn || !owner || !owner.player) return !info;
+    let w = info.wpn;
+    if (w == owner.player.ReadyWeapon || w == owner.player.OffhandWeapon) return false;
+    String cn = w.GetClassName();
+    return cn ~== "RSQGN_Grenade";
+  }
   // Which hand most recently earned XP, for bonsai_vr_hud_hand == 2.
   int lastXPHand;
 
@@ -1292,26 +1313,9 @@ class TFLV_PerPlayerStats : Object play {
     return p;
   }
 
-  void ToggleUpgrade(uint index) {
-    let upgrade = upgrades.upgrades[index];
-    upgrade.enabled = !upgrade.enabled;
-    if (upgrade.enabled) {
-      upgrade.OnActivate(self, null);
-    } else {
-      upgrade.OnDeactivate(self, null);
-    }
-  }
-
-  void TuneUpgrade(uint index, int amount) {
-    let upgrade = upgrades.upgrades[index];
-    if (!upgrade.enabled) return;
-    let old_level = upgrade.level;
-    upgrade.level = clamp(upgrade.level + amount, 1, upgrade.max_level);
-    if (old_level != upgrade.level) {
-      upgrade.OnDeactivate(self, null);
-      upgrade.OnActivate(self, null);
-    }
-  }
+  // RSQ PATCH (Overcharge, UpgradeBag RsqOvercharge): the player's upgrades bank and share levels the same way
+  void ToggleUpgrade(uint index) { upgrades.RsqToggle(index, self, null); }
+  void TuneUpgrade(uint index, int amount) { upgrades.RsqTuneBy(index, amount, self, null); }
 
   // Add XP to the player. This is called by weapons when they level up to track
   // progress towards player-level upgrades.
@@ -1378,6 +1382,7 @@ class TFLV_PerPlayerStats : Object play {
 
     if (upgrade) {
       upgrades.AddUpgrade(upgrade).OnActivate(self, null);
+      upgrades.RsqOvercharge(self, null);   // RSQ PATCH (Overcharge)
       owner.A_Log(string.format(
         StringTable.Localize("$TFLV_MSG_PLAYER_LEVELUP"), upgrade.GetName()),
         true);
@@ -1485,6 +1490,11 @@ class TFLV_PerPlayerStats : Object play {
 
     // VR PATCH: credit follows provenance, not whatever is in hand right now.
     let prov = forced ? forced : ResolveCredit(shot);
+    if (NoGun(prov)) {   // RSQ PATCH (no-gun player XP, 12-19): a kick, a hit no gun claims, a quick grenade
+      ++provPooled;
+      AddPoolXP(GetXPForDamage(target, damage));
+      return;
+    }
     if (!prov) return;
     double total = prov.TotalWeight();
     if (total <= 0) return;
@@ -1549,6 +1559,12 @@ class TFLV_PerPlayerStats : Object play {
       return;
     }
     let prov = forced ? forced : ResolveCredit(shot);
+    if (NoGun(prov)) {   // RSQ PATCH (no-gun player XP, 12-19): its score follows it to the pool, as a throw's does
+      QueueScoreKill(null, w);
+      lastKillInfo = null;
+      lastKillPooled = true;
+      return;
+    }
     let info = prov ? prov.Dominant() : null;
     if (!info) return;
     QueueScoreKill(info, w);

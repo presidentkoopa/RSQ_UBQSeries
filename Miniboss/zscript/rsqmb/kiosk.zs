@@ -127,6 +127,18 @@ class RSQMB_Kiosk : Actor
 {
 	// ONE PURCHASE, THEN IT LEAVES (owner 2026-12-15 09:48: "it goes away after 1 purchase"): a weapon bought, the kiosk
 	// shows SOLD! for two seconds, folds as it does when you walk away, and is removed (Kiosk Leaves After A Purchase).
+	// THE HELMET OFFER (owner 2026-12-19 02:08: "a fourth option into Kiosk ... our tactical rig marine helmet as the visual ...
+	// selecting it gives us a player level instead of a legendary"; 02:08 "helmet costs no gold, just means you get no
+	// legendary for that kiosk"). A Boss kiosk (not a Big Boss's) with RSQ Gun Bonsai VR loaded and Kiosk Player Level
+	// Offer on gets one more offer after the guns, offer "helmet": free; taking it is the kiosk's one purchase (the guns
+	// shut, and with Kiosk Leaves After A Purchase it folds away), and RSQ Gun Bonsai VR gives a player level
+	// ("player.levels.add"). It shows RSQ Tactical Rig's helmet model (RSQTR_HelmetPart, its mirrors' helmet), turning on the
+	// counter as the guns do; without Tactical Rig, Doom's armour bonus helmet (BON2) stands in.
+	Actor helm;
+	bool IsHelmet(int i) { return i >= 0 && i < offer.Size() && offer[i] == "helmet"; }
+	static bool HelmetOn(bool big) { return !big && CIK('rsqmb_kiosk_helmet', 1) != 0 && Svc("RSQGB_Service") != null; }
+	override void OnDestroy() { if (helm) helm.Destroy(); Super.OnDestroy(); }
+
 	int leaveAt, goneAt;
 	void LeaveTick()
 	{
@@ -393,6 +405,10 @@ class RSQMB_Kiosk : Actor
 			k.sold.Push(false);
 			k.gunCls.Push(lg.GetString("class", o[i], 0, 0, null));
 		}
+		if (HelmetOn(big))
+		{
+			k.offer.Push("helmet"); k.rarity.Push(1); k.price.Push(0); k.sold.Push(false); k.gunCls.Push("");
+		}
 		// the drop is the kiosk's now: BD22 VR Reloaded does not make the Boss's own legendary
 		lg.GetInt("kiosk.take", "", 0, 0, boss);
 		k.Build();
@@ -400,8 +416,8 @@ class RSQMB_Kiosk : Actor
 		{
 			String l = "";
 			for (int i = 0; i < k.offer.Size(); i++)
-				l = l .. String.Format("%s[%s %s %s %d G]", i ? " " : "", lg.GetString("gun", k.offer[i], 0, 0, null), RarName(k.rarity[i]),
-					lg.GetString("effect", k.offer[i], 0, 0, null), k.price[i]);
+				l = l .. (k.IsHelmet(i) ? String.Format("%s[HELMET: +1 PLAYER LEVEL, FREE]", i ? " " : "") : String.Format("%s[%s %s %s %d G]", i ? " " : "", lg.GetString("gun", k.offer[i], 0, 0, null), RarName(k.rarity[i]),
+					lg.GetString("effect", k.offer[i], 0, 0, null), k.price[i]));
 			let bk = Bank();
 			int bank = (bk && killer) ? bk.GetInt("gold", "", 0, 0, killer) : -1;
 			Console.Printf("RSQMB kiosk t%d: dropped at %.0f %.0f for a tier %d Boss (%s); bank %d G; offers %s", level.maptime, k.home.x, k.home.y, t,
@@ -843,7 +859,13 @@ class RSQMB_Kiosk : Actor
 	static const double XS[] = { 150, 270, 390 };
 	// FIVE OFFERS (a Big Boss's kiosk): one row, 92 mockup pixels apart, centred on the counter; each a little smaller
 	static const double XS5[] = { 87, 179, 271, 363, 455 };
-	double OX(int i) { return offer.Size() > BOSS_OFFERS ? LX(XS5[clamp(i, 0, 4)]) : LX(XS[clamp(i, 0, 2)]); }
+	// FOUR (a Boss kiosk's three guns and the helmet, 2026-12-19): the five's spacing, centred
+	static const double XS4[] = { 133, 225, 317, 409 };
+	double OX(int i)
+	{
+		if (offer.Size() == 4) return LX(XS4[clamp(i, 0, 3)]);
+		return offer.Size() > BOSS_OFFERS ? LX(XS5[clamp(i, 0, 4)]) : LX(XS[clamp(i, 0, 2)]);
+	}
 	double OHalf() { return (offer.Size() > BOSS_OFFERS ? 44 : 50) * K; }    // an offer's box, half its width
 	// a line no wider than the offer's room (five offers: long effect names shrink to fit)
 	double OFit(String s, double k) { double w = TextW(s, 0, k), room = OHalf() * 2 - 4 * K; return w > room ? k * room / w : k; }
@@ -851,6 +873,7 @@ class RSQMB_Kiosk : Actor
 	// one offer: its glow and light, the gun, the price plate, the rarity and the effect
 	void BuildOffer(int i)
 	{
+		if (IsHelmet(i)) { BuildHelmet(i); return; }
 		int g = G_OFF0 + i;
 		Clear(g);
 		let lg = Legend();
@@ -889,12 +912,72 @@ class RSQMB_Kiosk : Actor
 		gCX[g] = x; gCZ[g] = LZ(250);
 	}
 
+	// the helmet offer's place on the counter: the glow, the turning helmet (Tick places the model on this anchor), FREE, PLAYER
+	// LEVEL, +1 LEVEL; TAKEN once taken, greyed once a gun was bought
+	void BuildHelmet(int i)
+	{
+		int g = G_OFF0 + i;
+		Clear(g);
+		double x = OX(i);
+		double tk = K / RSQMB_KioskFont.TEX;
+		int r = rarity[i];
+		bool shut = OfferShut(i);
+		if (!sold[i] && !shut)
+		{
+			Part(g, "KQCL", r, x, LZ(258), 0.3, tk, 0, "", STYLE_Add, 0.55);
+			Part(g, "KQGL", r, x, LZ(222), 0.5, tk, 0, "", STYLE_Add, 0.8);
+			let gp = Part(g, "TNT1", 0, x, LZ(222), 2.0, 1.0, 0, "", STYLE_Normal, 1.0, false);
+			if (gp)
+			{
+				String hc = "RSQTR_HelmetPart";
+				class<Actor> hcls = hc;
+				if (!hcls) { gp.sprite = GetSpriteIndex("BON2"); gp.frame = 0; pS[pS.Size() - 1] = 0.9; pSY[pSY.Size() - 1] = 0.9; }
+				gun[i] = gp;
+			}
+		}
+		Part(g, "KQPP", (sold[i] || shut) ? 4 : r, x, LZ(252), 3, tk);
+		if (sold[i]) Text(g, "TAKEN", "R", 0, x, LZ(252), 4, BIGK * 0.8);
+		else Text(g, "FREE", shut ? "D" : "Y", shut ? 0 : 1, x, LZ(252), 4, BIGK * 0.8);
+		Text(g, "PLAYER LEVEL", (sold[i] || shut) ? "D" : RarCol(r), 0, x, LZ(267), 3, OFit("PLAYER LEVEL", SMALLK * 0.8));
+		Text(g, "+1 LEVEL", (sold[i] || shut) ? "D" : "N", 0, x, LZ(280), 3, OFit("+1 LEVEL", SMALLK * 0.85));
+		gCX[g] = x; gCZ[g] = LZ(250);
+	}
+
+	// the helmet's card: what it is, and how to take it
+	void BuildHelmetCard(int i, bool reveal)
+	{
+		double tk = K / RSQMB_KioskFont.TEX;
+		int r = rarity[i];
+		double cz = LZ(132), d = 8;
+		double left = -116 * K, top = cz + 56 * K;
+		int rv = reveal ? 1 : 0;
+		Part(G_CARD, "KQCD", r, 0, cz, d, tk);
+		Text(G_CARD, "PLAYER LEVEL", "W", 0, left + 8 * K, top - 11 * K, d + 0.5, SMALLK * 1.2, 1);
+		Text(G_CARD, "FREE", "Y", 0, -left - 8 * K, top - 11 * K, d + 0.5, SMALLK * 0.8, 2);
+		Text(G_CARD, "+1 PLAYER LEVEL", "B", 0, left + 8 * K, top - 25 * K, d + 0.5, SMALLK, 1, rv * 8);
+		Text(G_CARD, "ONE MORE PLAYER UPGRADE, CHOSEN", "N", 0, left + 8 * K, top - 34 * K, d + 0.5, SMALLK * 0.8, 1, rv * 10);
+		Text(G_CARD, "WITH GUN BONSAI'S INFO KEY.", "N", 0, left + 8 * K, top - 42 * K, d + 0.5, SMALLK * 0.8, 1, rv * 12);
+		Text(G_CARD, "TAKE IT AND THIS KIOSK", "D", 0, left + 8 * K, top - 60 * K, d + 0.5, SMALLK * 0.8, 1, rv * 16);
+		Text(G_CARD, "SELLS NO LEGENDARY.", "D", 0, left + 8 * K, top - 68 * K, d + 0.5, SMALLK * 0.8, 1, rv * 18);
+		String bl; String bc;
+		if (sold[i]) { bl = "TAKEN"; bc = "D"; }
+		else if (OfferShut(i)) { bl = "ONE PURCHASE PER KIOSK"; bc = "D"; }
+		else if (luckyArmed) { bl = "LUCKY CANNOT RAISE IT"; bc = "D"; }
+		else { bl = "FREE   PULL TRIGGER TO TAKE"; bc = "Y"; }
+		Text(G_CARD, bl, bc, 0, left + 8 * K, top - 91 * K, d + 0.5, SMALLK * 0.85, 1, rv * 30);
+		gCX[G_CARD] = 0; gCZ[G_CARD] = LZ(190);
+		gPop[G_CARD] = level.maptime; gGone[G_CARD] = 0;
+		cardTic = level.maptime;
+		cardSig = CardKey(i);
+	}
+
 	// the compare card for offer i (THIS / YOURS)
 	void BuildCard(int i, bool reveal = true)
 	{
 		Clear(G_CARD);
 		cardFor = i;
 		if (i < 0) return;
+		if (IsHelmet(i)) { BuildHelmetCard(i, reveal); return; }
 		let lg = Legend();
 		if (!lg) return;
 		double tk = K / RSQMB_KioskFont.TEX;
@@ -993,8 +1076,8 @@ class RSQMB_Kiosk : Actor
 
 	int StripOffer()
 	{
-		if (cardFor >= 0 && cardFor < offer.Size()) return cardFor;
-		for (int i = 0; i < sold.Size(); i++) if (!sold[i] && !OfferShut(i)) return i;
+		if (cardFor >= 0 && cardFor < offer.Size()) return IsHelmet(cardFor) ? -1 : cardFor;   // the helmet has nothing to compare
+		for (int i = 0; i < sold.Size(); i++) if (!sold[i] && !OfferShut(i) && !IsHelmet(i)) return i;
 		return -1;
 	}
 
@@ -1470,10 +1553,12 @@ class RSQMB_Kiosk : Actor
 			p.sprite = k == 0 ? pSprA[i] : (k == 1 ? pSprB[i] : pSprC[i]);
 		}
 		Vector3 F = (cos(fy), sin(fy), 0), R = (-sin(fy), cos(fy), 0);
+		bool helmOn = false;
 		for (int i = 0; i < NOFF; i++)
 		{
 			let g = gun[i];
 			if (!g) continue;
+			if (IsHelmet(i)) helmOn = HelmTick(g, i);
 			g.angle += 1.5;     // a turntable (a voxel turns; a sprite does not care)
 			int pi = parts.Find(g);
 			if (pi >= parts.Size()) continue;
@@ -1483,8 +1568,34 @@ class RSQMB_Kiosk : Actor
 			double lz = gCZ[gg] + (pZ[pi] - gCZ[gg]) * s + sin(t * 9 + i * 75) * 1.0;
 			g.SetOrigin(home + (R * lx + F * pD[pi] + (0, 0, lz)) * Shrink(), true);
 		}
+		if (!helmOn && helm) { helm.Destroy(); helm = null; }
 		// a flash on an offer just bought or raised; a red blink on one refused
 		if (flashTic > 0 && t - flashTic > 10) { flashTic = 0; Clear(G_FX); }
+	}
+
+	// RSQ Tactical Rig's helmet model on the helmet offer's anchor g (a tic behind it, as the turntable moves the anchor after):
+	// its size follows the offer group's pop and fold. False: no Tactical Rig (the anchor shows the BON2 stand-in itself)
+	const HELM_SIZE = 0.85;   // the helmet's size on the counter (rig frame 12-19: 1.3 stood over the plate)
+	const HELM_UP = 5.0;      // map units it is lifted (its model's origin is at the wearer's eyes: the shell hangs below)
+	bool HelmTick(RSQMB_KPart g, int i)
+	{
+		String hc = "RSQTR_HelmetPart";
+		class<Actor> hcls = hc;
+		if (!hcls) return false;
+		if (!helm)
+		{
+			helm = Actor.Spawn(hcls, g.pos, NO_REPLACE);
+			if (!helm) return false;
+			helm.bONLYVISIBLEINMIRRORS = false;   // Tactical Rig shows it only in mirrors (it sits over your eyes); here it is a prize
+			helm.bNOTIMEFREEZE = true;
+		}
+		int pi = parts.Find(g);
+		double s = pi < parts.Size() ? gS[pG[pi]] : 1.0;
+		helm.SetOrigin(g.pos + (0, 0, HELM_UP * s * Shrink()), true);
+		helm.angle = g.angle;
+		helm.scale = (HELM_SIZE, HELM_SIZE) * s * Shrink();
+		helm.bINVISIBLE = s < 0.05;
+		return true;
 	}
 
 	// for the input handler (ui): which offer each hand points at, while open
@@ -1577,6 +1688,7 @@ class RSQMB_Kiosk : Actor
 		let bk = Bank(), lg = Legend();
 		if (!bk || !lg) return;
 		if (sold[i]) { if (LogOn()) Console.Printf("RSQMB kiosk t%d: offer %d already sold", level.maptime, i); return; }
+		if (IsHelmet(i)) { TakeHelmet(i, hand); return; }
 		// ONE WEAPON A KIOSK (owner 2026-11-27: "one weapon purchase per kiosk"): refused as a purchase the bank is short for
 		if (OfferShut(i))
 		{
@@ -1634,6 +1746,43 @@ class RSQMB_Kiosk : Actor
 		if (CF('rsqmb_kiosk_once', 1) != 0) leaveAt = level.maptime + 70;
 	}
 
+	// the helmet taken: a player level from RSQ Gun Bonsai VR, no gold; the kiosk's one purchase (the guns shut)
+	void TakeHelmet(int i, int hand)
+	{
+		if (OfferShut(i))
+		{
+			A_StartSound("misc/keytry", CHAN_AUTO, 0, 0.9);
+			Toast("ONE PURCHASE PER KIOSK");
+			return;
+		}
+		let gb = Svc("RSQGB_Service");
+		int got = gb ? gb.GetInt("player.levels.add", "the kiosk's helmet", 1, 0, customer) : 0;
+		if (got <= 0)
+		{
+			A_StartSound("misc/keytry", CHAN_AUTO, 0, 0.9);
+			Toast("NO PLAYER LEVEL HERE");
+			if (LogOn()) Console.Printf("RSQMB kiosk t%d: the helmet refused: Gun Bonsai VR gave no level", level.maptime);
+			return;
+		}
+		sold[i] = true;
+		gunBought = true;     // the kiosk's one purchase: the guns shut
+		A_StartSound("misc/p_pkup", CHAN_AUTO, 0, 1.0);
+		Flash(i);
+		Word(i, "LEVEL UP!", "B");
+		for (int j = 0; j < offer.Size(); j++) BuildOffer(j);
+		gPop[G_OFF0 + i] = level.maptime;
+		noteSig = "";
+		cardSig = "";
+		// THE BIG SCREEN AND THE LOW CHIP (RSQ Visual Rewards): LEVEL UP! with +1 PLAYER LEVEL, and how to choose it
+		let vr = Svc("RSQVR_Service");
+		bool shown = vr && vr.GetInt("banner", String.Format("LEVELUP|plevels:%d", got), 0, 0, customer) > 0;
+		Toast("CHOOSE IT: THE INFO KEY", "up");
+		if (!shown && customer && customer.player) customer.A_Print(String.Format("+%d PLAYER LEVEL", got), 2.0);
+		if (LogOn()) Console.Printf("RSQMB kiosk t%d: the HELMET taken with the %s hand: +%d player level (Gun Bonsai VR); no legendary from this kiosk",
+			level.maptime, hand ? "off" : "main", got);
+		if (CF('rsqmb_kiosk_once', 1) != 0) leaveAt = level.maptime + 70;
+	}
+
 	void Lucky(int i, int hand)
 	{
 		if (!open || i < 0 || i >= offer.Size() || !customer) return;
@@ -1641,6 +1790,7 @@ class RSQMB_Kiosk : Actor
 		if (!bk || !lg) return;
 		String why = "";
 		if (sold[i]) why = "sold";
+		else if (IsHelmet(i)) why = "the helmet has no rarity to raise";     // (2026-12-19)
 		else if (OfferShut(i)) why = "a weapon was already bought at this kiosk";     // one weapon a kiosk (2026-11-27)
 		else if (GunMissing(i)) why = "he does not carry that gun";            // no weapon is given (2026-12-07)
 		else if (!Splits() && GunHeld(i)) why = "that gun has a legendary of its own";     // one legendary per weapon (2026-12-07; an older BD22 VR)
@@ -1656,6 +1806,7 @@ class RSQMB_Kiosk : Actor
 		{
 			A_StartSound("misc/keytry", CHAN_AUTO, 0, 0.9);
 			if (why == "no Score life to spend") Toast("LUCKY NEEDS A LIFE");
+			else if (IsHelmet(i)) Toast("LUCKY CANNOT RAISE IT");
 			else if (OfferShut(i)) Toast("ONE WEAPON PER KIOSK");
 			else if (GunMissing(i)) Toast("YOU DO NOT CARRY THIS GUN");
 			else if (!Splits() && GunHeld(i)) Toast("THIS GUN HAS A LEGENDARY ALREADY");

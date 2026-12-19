@@ -1,0 +1,23 @@
+version "4.14"
+// TEST ONLY: Quit Game from the main menu, then Yes (2026-12-19). netevent qw_go: the main menu; Up (to Quit Game, the
+// list wraps); Enter; Enter (Yes). Each step logs the menu.
+class QWProbe : StaticEventHandler
+{
+	ui int step, nextAt, clock;
+	ui bool go;
+	bool arm;
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name ~== "qw_go") arm = true; }
+	override void UiTick()
+	{
+		clock++;
+		if (arm && !go && step == 0) { go = true; Menu.SetMenu('MainMenu'); nextAt = clock + 20; }
+		if (!go || clock < nextAt) return;
+		let m = Menu.GetCurrentMenu();
+		if (!m) { Console.Printf("QW: menus closed"); go = false; return; }
+		Console.Printf("QW: step %d: %s", step, m.GetClassName());
+		if (step == 0) m.MenuEvent(Menu.MKEY_Up, false);
+		else m.MenuEvent(Menu.MKEY_Enter, false);
+		step++; nextAt = clock + 20;
+		if (step > 4) go = false;
+	}
+}

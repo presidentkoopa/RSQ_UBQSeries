@@ -64,26 +64,9 @@ class TFLV_WeaponInfo : Object play {
     ld_info.Rebind(self);
   }
 
-  void ToggleUpgrade(uint index) {
-    let upgrade = upgrades.upgrades[index];
-    upgrade.enabled = !upgrade.enabled;
-    if (upgrade.enabled) {
-      upgrade.OnActivate(stats, self);
-    } else {
-      upgrade.OnDeactivate(stats, self);
-    }
-  }
-
-  void TuneUpgrade(uint index, int amount) {
-    let upgrade = upgrades.upgrades[index];
-    if (!upgrade.enabled) return;
-    let old_level = upgrade.level;
-    upgrade.level = clamp(upgrade.level + amount, 1, upgrade.max_level);
-    if (old_level != upgrade.level) {
-      upgrade.OnDeactivate(stats, self);
-      upgrade.OnActivate(stats, self);
-    }
-  }
+  // RSQ PATCH (Overcharge, UpgradeBag RsqOvercharge): switched off or tuned down, an upgrade banks levels for the others
+  void ToggleUpgrade(uint index) { upgrades.RsqToggle(index, stats, self); }
+  void TuneUpgrade(uint index, int amount) { upgrades.RsqTuneBy(index, amount, stats, self); }
 
   void OnActivate() {
     self.upgrades.OnActivate(stats, self);
@@ -339,6 +322,7 @@ class TFLV_WeaponInfo : Object play {
       // level-up is stored on the main saber's record, where the saber and the Force read it (rsq up_saber.zs).
       let into = PoolHolder(upgrade);
       into.upgrades.AddUpgrade(upgrade).OnActivate(stats, into);
+      into.upgrades.RsqOvercharge(stats, into);   // RSQ PATCH (Overcharge): the new level counts in the bank
       if (wpn && wpn.owner) wpn.owner.A_Log(string.format(
           StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP"),
           wpn.GetTag(), upgrade.GetName()),

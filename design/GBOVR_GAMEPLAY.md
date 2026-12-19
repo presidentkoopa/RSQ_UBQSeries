@@ -189,7 +189,7 @@ already ask per hand (RSLD_Legend.Hand(p, hand)).
 **Not splitting** (the owner's lean): the second buy overwrites the gun's one legendary (give with replace true), the
 compare card says REPLACES. Smallest change: the kiosk stops filtering to free guns. Loses: two powers on one gun type.
 
-## 8. Overcharge, the series player pool, player XP -- DECIDED (owner 2026-12-19 01:57), not built yet
+## 8. Overcharge, the series player pool, player XP -- DECIDED (owner 2026-12-19 01:57) -- BUILT 12-19 02:08+ (helmet free, Big Boss +2; first cards Adrenal, Battery, Armourer)
 
 Movement stays as it is (owner 01:48: "we are keeping movement as-is"); GBOVR is open again for these.
 

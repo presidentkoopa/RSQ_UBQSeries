@@ -1,0 +1,79 @@
+version "4.14"
+// TEST ONLY: the kiosk's helmet offer and the Boss win's player levels (2026-12-19).
+//  kh_drop  a Boss kiosk 220 ahead, rolled for the player (a spawned Imp stands in for the Boss)
+//  kh_stat  its offers, the helmet model (RSQTR_HelmetPart actors), the player's Gun Bonsai XP
+//  kh_take  the player at the counter takes the helmet (Buy with the main hand)
+//  kh_win   RSQMB_Handler.WinPlayerLevels(1) and (2) with BOSSWIN / BIGBOSSWIN banners carrying +n PLAYER LEVEL(S)
+class KHProbe : EventHandler
+{
+	static RSQMB_Kiosk K() { let it = ThinkerIterator.Create("RSQMB_Kiosk"); return RSQMB_Kiosk(it.Next()); }
+	static int Helms() { int n; let it = ThinkerIterator.Create("RSQTR_HelmetPart"); Actor a; while (a = Actor(it.Next())) if (!a.bONLYVISIBLEINMIRRORS) n++; return n; }
+	static String GB(PlayerPawn p) { let st = TFLV_PerPlayerStats.GetStatsFor(p); return st ? String.Format("player lvl %d, XP %d of %d a level", st.level, st.XP, TFLV_WeaponInfo.RSQ_PlayerLevels()) : "no stats"; }
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let p = players[e.Player].mo;
+		if (!p) return;
+		if (e.Name ~== "kh_drop")
+		{
+			let boss = Actor.Spawn('DoomImp', p.Vec3Angle(220, p.angle), NO_REPLACE);
+			let k = RSQMB_Kiosk.Drop(boss, 1, p, false);
+			if (boss) boss.Destroy();
+			Console.Printf("KH: kiosk %s", k ? "dropped" : "NOT dropped");
+		}
+		if (e.Name ~== "kh_walk")
+		{
+			// stand the player 60 units in front of the kiosk, facing it (it opens after its wait)
+			let k = K();
+			if (!k) return;
+			Vector3 at = k.Vec3Angle(60, k.fy, 0);
+			p.SetOrigin(at, false);
+			p.angle = p.AngleTo(k); p.pitch = 12;
+			p.vel = (0, 0, 0);
+			Console.Printf("KH: the player stands at the kiosk");
+		}
+		if (e.Name ~== "kh_stat")
+		{
+			let k = K();
+			if (!k) { Console.Printf("KH: no kiosk; free helmet models %d; %s", Helms(), GB(p)); return; }
+			String l = ""; int hi = -1;
+			for (int i = 0; i < k.offer.Size(); i++) { l = l .. String.Format(" [%d %s %d G%s]", i, k.offer[i], k.price[i], k.sold[i] ? " SOLD" : ""); if (k.IsHelmet(i)) hi = i; }
+			Console.Printf("KH: offers%s; helmet at %d, its anchor %s, the model %s (%d shown); gunBought %d leaveAt %d open %d; %s", l, hi,
+				hi >= 0 && k.gun[hi] ? "up" : "none", k.helm ? "up" : "none", Helms(), k.gunBought, k.leaveAt, k.open, GB(p));
+		}
+		if (e.Name ~== "kh_card")
+		{
+			let k = K();
+			int hi = -1; if (k) for (int i = 0; i < k.offer.Size(); i++) if (k.IsHelmet(i)) hi = i;
+			if (k && hi >= 0 && k.gun[hi])
+			{
+				let g = k.gun[hi];
+				p.angle = p.AngleTo(g);
+				Vector3 d = level.Vec3Diff(p.pos + (0, 0, p.player.viewheight), g.pos);
+				p.pitch = -atan2(d.z, d.xy.Length());
+				Console.Printf("KH: looking at the helmet");
+			}
+		}
+		if (e.Name ~== "kh_take")
+		{
+			let k = K();
+			if (!k) { Console.Printf("KH: no kiosk"); return; }
+			int hi = -1; for (int i = 0; i < k.offer.Size(); i++) if (k.IsHelmet(i)) hi = i;
+			if (!k.open) { k.customer = p; k.open = true; }
+			Console.Printf("KH: taking the helmet (offer %d); before: %s", hi, GB(p));
+			k.Buy(hi, 0);
+			Console.Printf("KH: after: %s; sold %d, gunBought %d, offer 0 shut %d", GB(p), hi >= 0 ? k.sold[hi] : -1, k.gunBought, k.OfferShut(0));
+			k.Buy(0, 0);
+			Console.Printf("KH: a gun after the helmet: sold %d", k.sold[0]);
+		}
+		if (e.Name ~== "kh_win")
+		{
+			let h = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+			if (!h) { Console.Printf("KH: no handler"); return; }
+			int a = h.WinPlayerLevels(1, p);
+			int ba = h.Banner(String.Format("BOSSWIN|tierup:3|plevels:%d", a), p);
+			int b = h.WinPlayerLevels(2, p);
+			int bb = h.Banner(String.Format("BIGBOSSWIN|tierup:4|plevels:%d", b), p);
+			Console.Printf("KH: Boss win gave %d (banner %d), Big Boss win gave %d (banner %d); %s", a, ba, b, bb, GB(p));
+		}
+	}
+}

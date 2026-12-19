@@ -172,6 +172,12 @@ OptionMenu "RSQ_MeleeOptions"
 	// rsq/zscript/growth.zs (owner 2026-12-19)
 	// tip: Player levels waiting at the start of a new game, chosen one at a time with the info key.
 	Slider "Starting Player Levels", "rsq_gb_start_levels", 0, 10, 1, 0
+	// ca.ancilla.bonsai/PerPlayerStats.zsc NoGun (owner 2026-12-19)
+	// tip: Kicks, quick grenades, throws and the grapple earn player XP, at a gun level's price.
+	Option "Player XP Without a Gun", "rsq_gb_nogun", "OnOff"
+	// ca.ancilla.bonsai/upgrades/UpgradeBag.zsc RsqOvercharge (owner 2026-12-19)
+	// tip: Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off.
+	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0
 	StaticText " "
 	StaticText "Respec", 1
 	// tip: Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first.

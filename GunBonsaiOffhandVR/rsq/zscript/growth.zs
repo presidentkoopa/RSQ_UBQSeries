@@ -33,6 +33,20 @@ class RSQGB_Growth : EventHandler
 		}
 	}
 
+	// player levels given outright (RSQGB_Service "player.levels.add": Miniboss's Boss win, Big Boss win, kiosk helmet). Each
+	// is rsq_gb_player_levels player XP straight onto the record, as Starting Player Levels gives them: past a respec's debt.
+	static int GiveLevels(PlayerPawn pawn, int n, String why)
+	{
+		if (!pawn || !pawn.player || n <= 0) return 0;
+		let st = TFLV_PerPlayerStats.GetStatsFor(pawn);
+		if (!st) return 0;
+		n = min(n, 10);
+		st.XP += n * TFLV_WeaponInfo.RSQ_PlayerLevels();
+		st.Fanfare();
+		if (CI("rsqgb_menusound_debug", 0) || CI("bonsai_debug", 0)) Console.Printf("RSQGB: %d player level%s given (%s) to player %d", n, n == 1 ? "" : "s", why, pawn.PlayerNumber());
+		return n;
+	}
+
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (e.Player < 0 || !playeringame[e.Player] || !players[e.Player].mo) return;

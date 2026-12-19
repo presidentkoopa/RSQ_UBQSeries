@@ -31,6 +31,9 @@ Probes (zip each folder into a pk3, load it last):
   main), then drops and a faked old save. 2026-12-19 with BD22 VR Reloaded 3.0.6.2 + RSQ Miniboss: main AntiTree, off
   Wrangler, the third replaced the main only; a drop with both full: 2 (lying); off emptied: the drop went there; the
   old save got the main record on the off copy too.
+- `ngprobe` (no-gun XP), `khprobe` (kiosk helmet and win levels; needs RSQ_Miniboss, RSQ_Score, RSQ_TacticalRig),
+  `ocprobe` (Overcharge), `scprobe` (Adrenal / Battery / Armourer; needs RSQ_SlowMo, RSQ_FnF, RSQ_GunCards), `qwalk` (Quit
+  Game + Yes, with QZ_SNDLOG=1). Results 2026-12-19: see CHANGELOG.md.
 - **The rig keeps settings**: a cvar set in a run's script is saved to `/tmp/r/config` and holds in the next run. Set
   every cvar a test depends on in its own script (`rsq_gb_mapclear 1` before a map clear test).
 

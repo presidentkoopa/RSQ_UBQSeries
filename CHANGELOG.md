@@ -3,6 +3,30 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: Gun Bonsai VR: player levels from the arcade, Overcharge, the first series cards; the quit sound (owner 02:08)
+
+- **Player XP without a gun.** Kicks, quick grenades, and any hit no gun claims now pay the player pool (every 4000 = 1
+  player XP, a gun level's price), as throws and the grapple already did. A quick grenade's XP used to sit on the grenade's
+  own record, whose levels could never be chosen (rig: 3 zombiemen, 60 XP to the grenade, nothing to you; now 60 to the
+  pool). Gun shots are unchanged (rig: a bullet 25 to the pistol, a kick 25 to the pool). Row: Player XP Without a Gun.
+- **Boss wins give player levels** (RSQ Miniboss): +1 a Boss, +2 a Big Boss, to every player, on the BOSS DEFEATED! /
+  BIG BOSS DEFEATED! banner as a new **+N PLAYER LEVEL(S)** chip (RSQ Visual Rewards). Rows: Player Levels > Boss Win, Big
+  Boss Win. The Big Boss's legendaries are unchanged.
+- **The kiosk's helmet** (RSQ Miniboss): a Boss kiosk offers RSQ Tactical Rig's helmet after its guns, turning on the counter
+  (Doom's armour helmet without Tactical Rig). Free; taking it is the kiosk's one purchase (the guns grey out, the kiosk
+  leaves) and gives +1 player level: LEVEL UP! with +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low. Its own
+  card says what it is. Rig: offered, taken, +3 player XP, guns refused after, kiosk gone, model gone. (The card itself is
+  not seen on the rig: it needs real hand rays.)
+- **Overcharge**: on STATUS, an upgrade switched off or tuned down banks its levels; every other upgrade on that gun that is
+  on and at full level works at +1 a banked level, up to 3 (row Overcharge, 0 off). Rows show the level and a cyan +N; the
+  panel says +N OVERCHARGE. Offers and elemental unlocks still read the real levels. Rig: Explosive Death (2) off ->
+  Submunitions 1 -> 3, Rapid Fire 9 -> 10 (its top); tuned down one -> +1 to the others, nothing to itself.
+- **The series' first player upgrades**, each offered only with its mod: **Adrenal** (RSQ SlowMo: +4 adrenaline a kill a
+  level), **Battery** (RSQ Flash and Flare: +1% a level every 5 s, the light on or off), **Armourer** (RSQ Gun Cards with
+  Weapon Condition: +2 condition a level every 20 s). Rig: 12 -> 20 adrenaline a kill at level 2; condition 50 -> 54 at
+  level 2; none offered without its mod.
+- **Quit**: picking Quit Game and Yes play the arcade pack's denied sound, whole (the engine's quit noise is replaced).
+
 ## 2026-12-19: Legendaries split by hand: RSQ Miniboss's kiosk (with BD22 VR Reloaded 3.0.6.2)
 
 - Each hand's copy of a gun now has its own legendary (BD22 VR Reloaded 3.0.6.2). **The kiosk sells to the hand that

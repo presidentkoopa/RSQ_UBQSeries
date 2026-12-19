@@ -394,6 +394,8 @@ class TFLV_EventHandler : StaticEventHandler {
           return;
         }
       }
+      // RSQ PATCH (no-gun player XP, 12-19): Brutal Doom's kick is the body's, not the gun in hand's
+      stats.noGunCause = evt.DamageType == 'Kick' || evt.DamageType == 'KickNazi';
       stats.OnDamageDealt(evt.inflictor, evt.thing, evt.damage);
       if (evt.thing.health <= 0) {
         stats.OnKill(evt.inflictor, evt.thing);

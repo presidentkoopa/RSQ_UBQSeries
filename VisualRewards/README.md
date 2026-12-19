@@ -37,6 +37,7 @@ There is no key, no button and no hand move of its own. The mod answers what you
 | Kill with a last hit well past zero | OVERKILL over the number | Overkill Word: On (default Off) |
 | Hit a monster | What the hit took off stays lit white on the bar half a second, then drains | Damage Chunk: On (default Off) |
 | Gain a level with Reward Words on HUD or Both | LEVEL UP! banner with PLAYER LV n and +1 UPGRADE; a gun's level shows its name, a big LV n and NEW UPGRADE by the gun | Reward Words: HUD or Both (default World); Banners: On (default) |
+| Be given player levels (an RSQ Miniboss win, its kiosk's helmet) | A +N PLAYER LEVEL(S) chip on that moment's banner: BOSS DEFEATED! (+1), BIG BOSS DEFEATED! (+2), LEVEL UP! for the helmet, with CHOOSE IT: THE INFO KEY low in the view | RSQ Gun Bonsai VR, RSQ Miniboss; Banners: On (default) |
 | Gain a level with Reward Words on HUD or Both and Banners off | The old band across the view (player), or a small tag at the hand (gun) | Banners: Off (default On) |
 | Hurt a LegenDoom legendary until it rises | THREAT! over it for 3 seconds | Threat Word: On (default Off); LegenDoom |
 

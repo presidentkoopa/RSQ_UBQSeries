@@ -97,6 +97,8 @@ nosave int rsq_gb_mc_items = 0;
 
 // STARTING PLAYER LEVELS (owner 2026-12-19; rsq/zscript/growth.zs): player levels waiting at the start of a new game, 0-10.
 nosave int rsq_gb_start_levels = 0;
+nosave int rsq_gb_nogun = 1;
+nosave int rsq_gb_overcharge = 3;   // owner 2026-12-19: the most levels Overcharge adds (UpgradeBag RsqOvercharge); 0 off   // owner 2026-12-19: kicks, quick grenades and other no-gun hits feed the player pool
 
 // TEST ONLY, no menu row: logs each new-game menu sound RSQGB_MenuSounds plays (TestRig/gbovr/menuwalk)
 nosave bool rsqgb_menusound_debug = false;

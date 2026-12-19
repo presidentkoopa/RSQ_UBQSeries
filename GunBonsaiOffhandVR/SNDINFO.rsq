@@ -34,3 +34,11 @@ rsqgb/menu/denied   rsqgb_no    // denied: No to the difficulty's "are you sure?
 // way into a game (main menu, game mode, episode, difficulty, the difficulty's "are you
 // sure?"), and only there. The engine's own menu/choose is not touched.
 rsqgb/menu/main     rsqgb_mm
+
+// QUIT (owner 2026-12-19 02:14: "there was a cancel / denied sound we didn't use? i wanted it for quitting and confirming
+// the quit when we're done playing"): the pack's denied sound WHOLE (2.1 s; rsqgb_no is its first 0.42 s), -9 dB as rsqgb_no.
+// Played when Quit Game is picked (rsq/ui/mainmenu_sound.zs) and on Yes: the engine plays GameInfo's quitsound -- Doom 2's
+// menu/quit2, Doom 1's menu/quit1, each a random monster noise -- and waits 3 s for it before it closes.
+rsqgb/menu/quit     rsqgb_qt
+$alias menu/quit1 rsqgb/menu/quit
+$alias menu/quit2 rsqgb/menu/quit
