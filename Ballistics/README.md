@@ -27,6 +27,7 @@ Built 2026-12-19. **Rig only: nothing here has been seen in a headset yet.**
 | Keep hitting one spot | Every sixth hit on the same spot it comes apart: a big piece drops with a heavy burst of dust | Rubble: On |
 | Shoot a computer panel or a screen | It shorts out: an electric arc and its buzz | Sparks and Flashes: On |
 | Play with no RSQ weapon set loaded | Each hit plays the sound of what it hit (concrete, wood, metal, pipe, machine, glass) | A weapon set's own impact sounds take over when one is loaded |
+| Get shot at by a plain Doom zombie, shotgun guy, chaingunner or spider | Its shot is a visible round that takes a moment to arrive: you can see it, step out of it, and hear it crack past. Same damage as before | Monster Bullets Fly: On. This makes those monsters easier. Brutal Doom's monsters already fire real bullets and are not changed |
 | Kill with a ricochet or through cover, or kill three monsters in under a second | A beat of slow motion | Slow Motion Beat: On, and RSQ SlowMo (its Other Mods switch and its own cooldown) |
 
 ## Options
@@ -50,6 +51,8 @@ Options > Radiant Silvergun Options > RSQ Ballistics
 | Incoming Fire | On | A monster's shot that lands near your head throws dust and grit at you, and your hands tick. |
 | Slow Motion Beat | On | A kill by a ricochet or through cover, or three quick kills, gives a beat of slow motion. Needs RSQ SlowMo. |
 | Effects Amount | High | How much rubble, dust and sparks there may be at once: Low, Normal, High, Lobby Fight. Lower it if a big fight drops frames. |
+| Monster Bullets Fly | On | A monster's instant-hit shot flies as a visible round you can step out of. |
+| Wall Impacts | RSQ Ballistics | Who makes a bullet's hit on a wall: RSQ Ballistics for every gun, or a loaded RSQ weapon set with its own pack. |
 | Test and Debug | (page) | Cover Thickness (40), Monster Holes (On), Debug Log (Off). |
 
 ## Limits, said plainly
@@ -89,6 +92,9 @@ Real QuestZDoom 17.3 on the series' Linux rig, Brutal Doom 22 + BD22 VR Reloaded
 | Flinch | A Doom imp hit for 30 on its left went to its Pain state and was carried 54 units along the shot and 15 to its left. Brutal Doom's pinky (200 health): the flinch fired on a real shotgun blast for 52, but it kept charging, so what it looks like there is NOT known |
 | Incoming fire | A monster's shot landing 81 units from the head made the burst and the hand tick (the log; not seen) |
 | Slow motion beat | Three kills in one tic: RSQ SlowMo answered with a pulse named "ballistics" at 35% speed. A trick kill (by ricochet or through cover) was NOT run |
+| Hole pictures | Without the lighting pack, on Doom 2's own walls: punched holes with pale chipped rims on plaster, a crater with cracks for a heavy hit, a bright cut on the computer panel, a dark splintered patch on wood. Seen close up (design/ballistics/hole_pictures.png). With the lighting pack the holes are still the plain pits: its shader draws them, and it has not been given the pictures yet |
+| Monster bullets fly | A plain Doom shotgun guy fired 9 rounds at the player: health went 100 to 22, one cracked past the head, one burst on the wall beside it. A round in flight was NOT caught in a picture |
+| Wall impacts | Brutal Doom + BD22 VR 3.0.6.3, a rifle burst: with Wall Impacts on RSQ Ballistics the set made 0 impact sounds and ours 11; on Weapon Set, the set 10 and ours 0 |
 
 ## With the rest of the series
 
@@ -113,6 +119,9 @@ Real QuestZDoom 17.3 on the series' Linux rig, Brutal Doom 22 + BD22 VR Reloaded
 
 The 66 chunk models are the owner's own, from his `RS_Ballistics` repo (`models/debris`, made by its `tools/gen_chunks.py`).
 `tools/gen_debris.py <path to RS_Ballistics>` copies them and writes `MODELDEF.rsqbl` and `zscript/rsqbl/debristab.zs`.
+`tools/gen_damage.py <path to RS_Ballistics>` packs its 48 wall-damage pictures into `textures/rsqbl/RSQBLATL.png` and
+writes the four mark shaders (stone, wood, metal, glass) from `shaders/rsqbl/marks.fp.in`; `tools/gen_holes.py <doom2.wad>`
+gives each Doom 2 texture the shader of what it is made of. The monster round is its `models/bullet/btracer.obj`.
 `tools/gen_assets.py <path to RS_Ballistics>` copies its sounds (149: whiz, crack, ricochet, sparks, glass, six material
 impacts, eight debris landings) and sprites (seven spark sprays, the electric arc) and writes `SNDINFO.txt`. Left there:
 casings, bullets, rockets, gun tails, blasts and flames (the weapon sets'), its dust flipbook (dark blots on the rig),

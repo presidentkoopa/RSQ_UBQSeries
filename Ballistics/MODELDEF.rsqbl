@@ -66,3 +66,6 @@ Model RSQBL_Chip { Path "models/rsqbl/debris" Model 0 "dirt/clod5.md3" Skin 0 "s
 Model RSQBL_Chip { Path "models/rsqbl/debris" Model 0 "dirt/pebble1.md3" Skin 0 "skin_dirt.png" Scale 4.5 4.5 4.5 USEACTORPITCH USEACTORROLL FrameIndex RBM9 F 0 0 }
 Model RSQBL_Chip { Path "models/rsqbl/debris" Model 0 "dirt/pebble2.md3" Skin 0 "skin_dirt.png" Scale 4.5 4.5 4.5 USEACTORPITCH USEACTORROLL FrameIndex RBM9 G 0 0 }
 Model RSQBL_Chip { Path "models/rsqbl/debris" Model 0 "dirt/pebble3.md3" Skin 0 "skin_dirt.png" Scale 4.5 4.5 4.5 USEACTORPITCH USEACTORROLL FrameIndex RBM9 H 0 0 }
+
+// a monster's bullet in flight: the owner's RS_Ballistics tracer (80 long, 7 across, +x forward)
+Model RSQBL_Round { Path "models/rsqbl/round" Model 0 "btracer.obj" Skin 0 "btracer.png" Scale 0.4 0.22 0.22 USEACTORPITCH FrameIndex RBTR A 0 0 }

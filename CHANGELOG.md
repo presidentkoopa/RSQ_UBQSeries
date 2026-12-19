@@ -14,6 +14,11 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   hit's own sound with no weapon set loaded, more whizzes, cracks and ricochets), spark sprays, an electric arc on machines.
 - **Effects Amount** (Low / Normal / High / Lobby Fight, default High) scales every limit. A spot hit six times crumbles.
   Resting chunks are solid draws and are not simulated; a spark spray is one picture. 0.016 ms of script a shot on the rig.
+- **Bullet holes are pictures now** (owner 04:41): RS_Ballistics' 48 wall-damage brushes in one atlas, picked by what
+  the surface is made of. Without the lighting pack only; the lighting lane has the atlas's layout in its note.
+- **Monster Bullets Fly** (owner 04:41): a plain Doom monster's hitscan is called off and flies as a visible round with
+  the same damage. Brutal Doom's monsters already do and are untouched. It makes hitscan monsters dodgeable.
+- **Wall Impacts: RSQ Ballistics** (owner 04:33): `owns.impacts` is 1, a weapon set's own impact pack stands down.
 - **Monsters Flinch changes one thing a monster does**: a heavy hit sends it to its own Pain state. Never a boss.
 - **Slow Motion Beat only asks RSQ SlowMo** through its named door; nothing changed in SlowMo.
 - Rig (Doom 2 alone; with the real lighting pack; with Brutal Doom 22, BD22 VR Reloaded 3.0.6.3 and SlowMo): no script

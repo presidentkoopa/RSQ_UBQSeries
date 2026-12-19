@@ -114,3 +114,21 @@ can sit on a model's skin, a line a skin in your pack would do it, as you did fo
 
 ALSO YOURS IF YOU WANT THEM: the owner's RS_Ballistics repo has shot-out versions of 17 lamp textures
 (`textures/LITE2_OUT.png` ... `LITEYEL3_OUT.png`, `GRNLITE1_OUT.png`). I did not take them: a lamp going dark is yours.
+
+## 8. Added 2026-12-19 05:00: the holes are pictures now, and your shader can draw them too
+
+Without your pack my marks are now drawn from the owner's RS_Ballistics wall-damage brushes. With your pack they are
+still your plain pits. If you want the pictures, everything is in `Ballistics/shaders/rsqbl/marks.fp.in` (`RB_Pic` and
+`RB_Marks`), and the picture is in MY pack, so you only name it:
+
+- Texture `RSQBLATL` (512 x 384, in RSQ_Ballistics.pk3). 48 tiles of 64 x 64, 8 across: tile = picture * 4 + variant.
+  Pictures: 0 hole_punch, 1 hole_chip, 2 hole_splinter, 3 pit, 4 crater, 5 gouge, 6 cut, 7 crack, 8 scorch,
+  9 scorch_ring, 10 melt, 11 stipple. Red is soot, green is hole depth. Read with texelFetch.
+- The mark's data in `RSTLRML` is unchanged. Half the picture's width is `(kind == 3 ? 6.0 : 4.5) + size * 1.5` map
+  units, laid flat on the surface with two axes from the normal; turn, flip and variant come from a hash of the cell.
+- Do NOT snap the pixel's place to whole map units for this: snapped, the pictures were black blobs.
+- Which picture depends on what the surface is made of (stone, wood, metal, glass). I do it with one shader a material;
+  you may have a better way, or use stone's for everything.
+
+ALSO NEW: plain Doom monsters' hitscans now fly as real rounds (`RSQBL_Round`, a FastProjectile, additive, bright).
+If your lamp shooting should count them, they arrive as projectiles; my "lamp.shot" ask already covers their landing.

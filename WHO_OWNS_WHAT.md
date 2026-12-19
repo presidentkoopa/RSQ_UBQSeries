@@ -51,7 +51,7 @@ gains features when another is loaded.
 | A monster flinching from a heavy bullet hit (pushed along the shot, its own Pain state, once every 50 tics, never a boss) | RSQ Ballistics (bullets only; a punch's stagger stays RSQ Melee's) |
 | A beat of slow motion on a trick kill (ricochet, through cover) or three quick kills | Asked by RSQ Ballistics, done by SlowMo (`netevent rsqsm_start:ballistics`, an automatic slow under SlowMo's Other Mods switch) |
 | The gun's own side of a shot: muzzle, flash, tracers, the flying round (True Bullets), brass, recoil | Each weapon set |
-| The wall impact pack (chips, dust by material, the material's sound, the ricochet sound) | Each weapon set today; it stands down when RSQ Ballistics answers `RSQBL_Service` "owns.impacts" 1 (owner 2026-12-19: the set gives way). It answers 0 until the pack has moved |
+| The wall impact pack (chips, dust by material, the material's sound, the ricochet sound) | RSQ Ballistics since 2026-12-19 04:33 (its Wall Impacts row, default RSQ Ballistics); a weapon set's own pack stands down when RSQ Ballistics answers `RSQBL_Service` "owns.impacts" 1 (owner 2026-12-19: the set gives way). It answers 0 until the pack has moved |
 
 ## Shared services (read by others, own no gameplay)
 

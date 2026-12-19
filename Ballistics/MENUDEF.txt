@@ -71,6 +71,8 @@ OptionMenu "RSQBL_Options"
 	Option "Monsters Flinch", "rsqbl_flinch", "OnOff"
 	// tip: A monster's shot that lands near your head throws dust and grit at you, and your hands tick.
 	Option "Incoming Fire", "rsqbl_incoming", "OnOff"
+	// tip: A monster's instant-hit shot flies as a visible round. It takes a moment to arrive and can be stepped out of.
+	Option "Monster Bullets Fly", "rsqbl_rounds", "OnOff"
 	// tip: Who makes a bullet's hit on a wall: RSQ Ballistics for every gun, or a loaded RSQ weapon set with its own pack.
 	Option "Wall Impacts", "rsqbl_impacts", "RSQBL_Impacts"
 	// tip: How much rubble, dust and sparks there may be at once. Lower it if a big fight drops frames.

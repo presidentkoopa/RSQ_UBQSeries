@@ -114,11 +114,12 @@ class RSQBL_Handler : EventHandler
 
 	override bool WorldHitscanPreFired(WorldEvent e)
 	{
+		if (MonsterRound(e)) return true;       // rounds.zs: a monster's hitscan flies as a real round
 		preDmg = e.Damage;
 		preType = e.DamageType;
 		prePuff = e.AttackPuffType;
 		preDist = e.AttackDistance;
-		return false;       // never cancels a shot
+		return false;       // a player's shot is never called off
 	}
 
 	override void WorldHitscanFired(WorldEvent e)

@@ -79,7 +79,7 @@ class BT2Handler : EventHandler
 				if (mo.GetClassName() == 'RSQBL_Chip') { chips++; if (chips <= 3) Console.Printf("BT2 chunk at %.0f %.0f %.0f floor %.0f, sprite %d frame %d, alpha %.2f, scale %.2f, missile %d", mo.pos.x, mo.pos.y, mo.pos.z, mo.floorz, mo.sprite, mo.frame, mo.alpha, mo.scale.x, mo.bMissile); }
 				if (mo.GetClassName() == 'RSQBL_Glint') lights++;
 			}
-			Console.Printf("BT2 count t%d: %d chunks, %d lights of our own alive, kills %d", level.maptime, chips, lights, players[0].killcount);
+			Console.Printf("BT2 count t%d: %d chunks, %d lights of our own alive, kills %d, player health %d", level.maptime, chips, lights, players[0].killcount, players[0].health);
 			if (imp) Console.Printf("BT2 imp vel %.1f %.1f", imp.vel.x, imp.vel.y);
 			if (imp) Console.Printf("BT2 imp: health %d, moved %.0f along the shot and %.0f to its right (y falls), in its Pain state: %s", imp.health,
 				imp.pos.x - impAt.x, impAt.y - imp.pos.y, imp.InStateSequence(imp.CurState, imp.FindState('Pain')) ? "yes" : "no");
