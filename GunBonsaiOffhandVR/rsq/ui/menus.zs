@@ -90,6 +90,14 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 		Close();
 	}
 
+	// Closed any other way (the menu key clearing every menu, a load): the level is put off too, never left claimed by a
+	// giver with no screen open (Gun Bonsai would then open no other level-up until a map change).
+	override void OnDestroy()
+	{
+		if (!picked) { picked = true; EventHandler.SendNetworkEvent("rsqgb-defer-level-up"); }
+		super.OnDestroy();
+	}
+
 	override void Ticker()
 	{
 		super.Ticker();
@@ -118,12 +126,13 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 			Pick(sel);
 			return true;
 		case MKEY_Back:
-			// Gun Bonsai's rule: leaving the level-up menu refuses the level.
+			// Leaving the level-up screen puts the level off, free (owner 12-18 19:13; Gun Bonsai's own rule refused it
+			// and took its XP): it waits, and the info key opens it again. Closed here, not by super, whose back beep
+			// would cut the denied buzz (owner 19:05).
 			if (!picked)
 			{
 				picked = true;
-				EventHandler.SendNetworkEvent("bonsai-choose-level-up-option", -1);
-				// denied (owner 12-18 19:05): the level is refused. Closed here, not by super, whose back beep would cut it
+				EventHandler.SendNetworkEvent("rsqgb-defer-level-up");
 				MenuSound("rsqgb/menu/denied");
 				Close();
 				return true;

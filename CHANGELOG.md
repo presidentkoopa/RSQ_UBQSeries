@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-18: Gun Bonsai VR, backing out of a level-up is free (owner 19:13)
+
+- **Menu back on a level-up screen puts the level off** instead of refusing it: no XP is lost, the level waits, and the
+  info key opens the screen again. Gun Bonsai's own rule took the whole level's XP. The screen closing any other way
+  (the menu key, a load) puts it off too.
+
 ## 2026-12-18: Gun Bonsai VR, all six arcade menu sounds (owner 19:05)
 
 - **confirm** turns an upgrade on or off on the STATUS screen (it was win's sound); **win** stays for picking a

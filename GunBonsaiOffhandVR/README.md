@@ -24,7 +24,7 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | On a level-up screen, menu left or up, menu right or down | The highlight moves to the card before or after, wrapping round. Page up and page down move it four cards | |
 | On a level-up screen, menu select | The highlighted card is taken: the weapon gains the level and that upgrade, the next level costs more, and you gain 1 player XP. The screen closes | |
 | On a level-up screen, press 1, 2, 3 or 4 on a keyboard | The card with that number on the page shown is taken | |
-| On a level-up screen, menu back | The level is refused: no upgrade, and Gun Bonsai takes the XP of that level (a weapon's whole level; half of a player level) | |
+| On a level-up screen, menu back | The level is put off, free: the screen closes, nothing is lost, and the level waits ("level up ready") until the info key opens it again | |
 | Gain enough player XP (Gun Bonsai's "gun levels per player level") | A player level waits: a longer flash, the sound and a message. With Gun Bonsai's "choices per player level" at 0 or 1 the upgrade is chosen for you | |
 | Press the info key while a player level waits and no weapon level does | The player level-up screen opens, titled LEVEL and the number, with cards from Gun Bonsai's player upgrades. It is worked the same way | GBOVR Menus and HUD: On (default) |
 | Press the info key with no level waiting | The STATUS screen opens. Left: PLAYER STATUS with your level, XP and your upgrades. Middle: a card for each hand's weapon with its picture, name, LV and XP. Right: each weapon's WEAPON STATUS, the list of its upgrades. Bottom: DESCRIPTION. The cursor starts on the main hand's weapon the first time and, with a weapon in each hand, on the other hand's weapon each time after | GBOVR Menus and HUD: On (default); a weapon in at least one hand |
@@ -147,7 +147,6 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 - No other mod's menu row is locked or unlocked by this mod. Its service answers `loaded` 0 and every upgrade level 0, whatever was learned in an older save.
 - The pk3 does not include Gun Bonsai. Its code builds on Gun Bonsai's classes, so Gun Bonsai must be loaded, and before it.
 - No controller button, grip, trigger, stick or hand move is read. Everything goes through the info key and the engine's menu keys.
-- A level-up screen cannot be left without choosing or refusing: menu back refuses the level and costs its XP.
 - The number keys take only cards 1 to 4 of the page shown.
 - With no weapon in either hand the STATUS screen shows both weapon cards empty; the player panel works as usual.
 - Pressing the info key again while the STATUS screen is open only works from a keyboard key that is one letter or digit. Both weapons are on the screen anyway; use menu up and down.
