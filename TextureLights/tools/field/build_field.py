@@ -64,7 +64,8 @@ call = ('\n// ---- RSQ Texture Lights FIELD (experimental): Neon first, then the
         '\t\tmaterial.Base.rgb += rfh * (0.4 * (1.0 - RF_Out()));\n'
         '\t\tfloat rfo = RF_Out();      // the director: how far the power is out here\n'
         '\t\trfh *= 1.0 - rfo;\n'
-        '\t\tvec3 rft = rfh + RF_Band(RF_Cut()) + RF_All(rfn, rfn.y > 0.7) + RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0) * (1.0 - 0.85 * rfo);\n'
+        '\t\tvec3 rfg = RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0) * (1.0 - 0.85 * rfo);      // the room\'s color band on its floor and ceiling\n'
+        '\t\tvec3 rft = rfh + RF_Band(RF_Cut()) + RF_BlendBand() + RF_All(rfn, rfn.y > 0.7) + rfg;\n'
         '\t\trft += RF_Wet(material, rfn);      // rain on the open ground\n'
         '\t\tmaterial.Bright.rgb += rft + RF_Dark(rfn, rft);\n'
         '\t\tmaterial.Base.rgb *= 1.0 + RF_pool * 0.3;      // a pool\'s own face swims with its light\n'
@@ -74,7 +75,11 @@ call = ('\n// ---- RSQ Texture Lights FIELD (experimental): Neon first, then the
         '\t\trfv = abs(rfn.y) < 0.7 ? RF_Ledge(rfn, rfu, texelFetch(hdrtex, RF_H(4, 0), 0).b) : 0.0;      // neon on ledges\n'
         '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
         '\t\trfv = abs(rfn.y) >= 0.7 ? RF_FlatEdge(rfn, rfu, texelFetch(hdrtex, RF_H(8, 0), 0).b) : 0.0;      // neon where a floor or a ceiling ends\n'
-        '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n\t\tRF_Dust(material);      // dust in the sunbeams\n\t\tRF_Smoke(material);     // the smoke a fight left in the air\n\t\tRF_Haze(material);      // the weather\'s haze, last\n\t}\n}\n')
+        '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
+        '\t\tfloat rfq = texelFetch(hdrtex, RF_H(18, 0), 0).r * 2.0 * (1.0 - RF_Cut());      // Neon Line Glow: the light the lines give off\n'
+        '\t\tif (rfq > 0.0)\n\t\t{\n\t\t\tRF_gl += RF_PostLight(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).g);\n'
+        '\t\t\tmaterial.Bright.rgb += RF_gl * rfq + max(RF_glE * rfq - rfg, vec3(0.0));\n\t\t}\n'
+        '\t\tRF_Dust(material);      // dust in the sunbeams\n\t\tRF_Smoke(material);     // the smoke a fight left in the air\n\t\tRF_Haze(material);      // the weather\'s haze, last\n\t}\n}\n')
 # a wall whose shader has no line of its own (every Neon shader but wall.fp) gets Neon's line here, written last
 line = ('\t\tvec3 rfc;\n\t\tfloat rfl = abs(rfn.y) < 0.7 ? RF_Line(rfc) : 0.0;\n'
         '\t\trfl = RF_Neon(rfl, rfc);\n\t\tif (rfl > 0.0) NE_Emit(material, rfc, rfl);\n')
@@ -147,7 +152,11 @@ for it in zin.infolist():
             s = s.replace('void NE_Band(', 'float RF_Neon(float v, inout vec3 c);      // (the field\'s: below)\nvoid NE_Band(', 1)
         i0 = s.index('void NE_Setup(inout Material material)'); p0 = '\tSetMaterialProps(material, vTexCoord.st);\n'; i1 = s.index(p0, i0)
         black = '\tRF_Blackout(material, RF_nrm);\n' if it.filename in ('shaders/rsqne/wall.fp', 'shaders/rsqne/floor.fp') else ''
-        s = s[:i1 + len(p0)] + '\tRF_aa = clamp(sqrt(length(dFdx(pixelpos.xyz)) * length(dFdy(pixelpos.xyz))) * 1.1 - 0.35, 0.0, 4.0);      // one pixel of the screen, in map units\n\tRF_Begin();\n\tRF_nrm = normalize(vWorldNormal.xyz);\n\tif (dot(RF_nrm, uCameraPos.xyz - pixelpos.xyz) < 0.0) RF_nrm = -RF_nrm;\n' + black + s[i1 + len(p0):]
+        s = s[:i1 + len(p0)] + '\tRF_aa = clamp(sqrt(length(dFdx(pixelpos.xyz)) * length(dFdy(pixelpos.xyz))) * 1.1 - 0.35, 0.0, 4.0);      // one pixel of the screen, in map units\n\tRF_Begin();\n\tRF_nrm = normalize(vWorldNormal.xyz);\n\tif (dot(RF_nrm, uCameraPos.xyz - pixelpos.xyz) < 0.0) RF_nrm = -RF_nrm;\n\tRF_BlendGlow(RF_nrm);      // Blend Room Colors: the glow color of this wall, before Neon and the field take it\n' + black + s[i1 + len(p0):]
+        if had_band:
+            for old, new in (('NE_Band(material, uGlowBottomColor, glowdist.y,', 'NE_Band(material, vec4(RF_gB.rgb, uGlowBottomColor.a), glowdist.y,'), ('NE_Band(material, uGlowTopColor, glowdist.x,', 'NE_Band(material, vec4(RF_gT.rgb, uGlowTopColor.a), glowdist.x,')):
+                assert s.count(old) == 1, old
+                s = s.replace(old, new)
         data = (s.rstrip('\n') + '\n' + call.replace('@LINE@', '' if had_band else line)).encode()
         # Texture Lights carries only the wall and the floor (see the note on liquids and screens at the top)
         if it.filename in ('shaders/rsqne/wall.fp', 'shaders/rsqne/floor.fp'):

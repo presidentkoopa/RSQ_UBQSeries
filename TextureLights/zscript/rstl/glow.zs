@@ -85,6 +85,14 @@ extend class RSTL_Handler
 	// something to see on it: one-sided, or two floors or two ceilings of different heights. The corner's place goes in
 	// RSTLGLS's blue for the texel it falls in: 1 + 15 * x + y, x and y its place inside the texel in 14ths. A wall
 	// pixel asks the four texels around it and measures its true distance to each corner (field.glsl RF_Corner).
+	// THE LIGHT AN UPRIGHT GIVES OFF (owner 2026-12-19 06:38: "it really does look like the top neon is giving off that
+	// light, what would it take for us to get that vertically"). The shader must know how far a pixel is from the
+	// nearest corner's line, up to 40 units off, and looking through every texel that near is 36 lookups a pixel. So
+	// each texel of open floor carries a pointer: which texel (up to 3 away each way) holds the nearest corner that its
+	// middle can SEE (a corner behind a wall lights nothing on this side). RSTLGLS x + 256, blue: 1 + 7 * (dx + 3) +
+	// (dy + 3), 0 none. Corners that are an opening's edge are left out (their line is there at some heights only).
+	transient Array<int> glPt;
+	transient Array<double> glPd;
 	transient bool glCornDone;
 	transient Array<double> glCornX, glCornY;
 	transient Array<int> glCornPart;            // 1: an opening's edge (the wall runs on flat past it at some height: RF_EdgeHere)
@@ -400,7 +408,45 @@ extend class RSTL_Handler
 					}
 				}
 			}
-			if (glAt >= glL.Size()) glStage = 3;
+			if (glAt >= glL.Size()) { glStage = 3; glAt = 0; }
+			return;
+		}
+		if (glStage == 3)
+		{
+			if (!glCornDone) GlowCorners();
+			if (!tracer) tracer = new("LineTracer");
+			if (glPt.Size() != nn) { glPt.Resize(nn); glPd.Resize(nn); }
+			if (glAt == 0) for (int k = 0; k < nn; k++) { glPt[k] = 0; glPd[k] = 1000; }
+			int nc = glCornX.Size();
+			int tx0 = int(floor(x0 / TEXEL)), tyTop = int(floor(y1 / TEXEL)) - 1;      // texel (i, j) of the cell is the map's texel (tx0 + i, tyTop - j)
+			while (left > 0 && glAt < nc)
+			{
+				int c = glAt++;
+				left--;
+				if (glCornPart[c]) continue;
+				double cx = glCornX[c], cy = glCornY[c];
+				if (cx < x0 - 56 || cx > x1 + 56 || cy < y0 - 56 || cy > y1 + 56) continue;
+				int ctx = int(floor(cx / TEXEL)), cty = int(floor(cy / TEXEL));
+				for (int dy = -3; dy <= 3; dy++)
+					for (int dx = -3; dx <= 3; dx++)
+					{
+						int i = ctx - dx - tx0, j = tyTop - (cty - dy);
+						if (i < 0 || i >= G || j < 0 || j >= G) continue;
+						int idx = j * G + i;
+						if (glTS[idx] < 0) continue;
+						double px = x0 + (i + 0.5) * TEXEL, py = y1 - (j + 0.5) * TEXEL;
+						double d = sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+						if (d > 52 || d >= glPd[idx]) continue;
+						if (d > 6)
+						{
+							left -= 25;
+							double zz = (glZF[idx] + glZC[idx]) * 0.5;
+							if (!Reaches((px, py, zz), (cx + (px - cx) / d * 2, cy + (py - cy) / d * 2, zz))) continue;
+						}
+						glPd[idx] = d; glPt[idx] = 1 + (dx + 3) * 7 + (dy + 3);
+					}
+			}
+			if (glAt >= nc) glStage = 4;
 			return;
 		}
 		// the corners that fall in this cell
@@ -436,7 +482,7 @@ extend class RSTL_Handler
 						if (layer >= 3)
 						{
 							int eb = idx * 6 + (layer == 4 ? 3 : 0);
-							if (layer == 5) col = (EdgeA(eb + 1) << 16) | (EdgeA(eb + 4) << 8);
+							if (layer == 5) col = (EdgeA(eb + 1) << 16) | (EdgeA(eb + 4) << 8) | glPt[idx];
 							else col = (EdgeD(eb) << 16) | (EdgeA(eb) << 8) | EdgeD(eb + 1);
 							if (col) col |= 0xFF000000;
 						}

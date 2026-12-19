@@ -1060,3 +1060,48 @@ his graphics card spends compiling the shaders (ten files, the world's about 1,9
 
 ALSO FOUND, NOT CHANGED: rstl_lights (default on) still puts up to 16 REAL dynamic lights on the nearest lamps when
 the game's own dynamic lights are on, field or not (show.zs GiveLights). The owner's rule is no dynamic lights of ours.
+
+## 2026-12-19, after build 30 (pushed b73c47234): seams, line glow, color blend, the pale disc, the liquid net
+
+Not committed at the time of writing. Proofs are in tools/field/proof/.
+
+NEON SEAMS (owner 06:08 "lots of missing / bad seams in neon", 06:28 "little things like that all over the level").
+Seen on the rig from E1M1's zigzag bridge (stand at 3032,-3264) and in eight close views (work/seams.sh).
+- Far lines broke into dashes: every line was 1.4 to 2.4 units wide at any distance. RF_aa (about one screen pixel
+  in map units, set once a pixel in the wrapper) widens every field line at a distance.
+- A ledge's line stopped short of its upright or ran past it, and a dash of it showed on the next wall round the
+  corner. RF_Ledge is rewritten: nine texels behind the wall, and a texel counts only if (RF_Same) this pixel is on
+  the texel middle's side of the texel's two nearest EDGES (known to a quarter unit) and one of those edges runs
+  along this pixel's wall. The old cut at the corner is kept as a second measure.
+- A window had no line over it when the room behind had no glow of its own: the line now takes the wall's own color.
+- Costs: RF_Ledge reads up to 18 texels a wall pixel where it read 8.
+- NOT DONE: an upright at an opening's edge is still placed by 16 unit texels (RF_EdgeHere); a ledge under 16 deep
+  can still have holes; nothing was checked in the headset.
+
+NEON LINE GLOW (owner 06:38 "it really does look like the top neon is giving off that light, what would it take for
+us to get that vertically and on, for example, the lip of the nukage pool"). rstl_lineglow (0 to 2, default 1), menu
+row "Neon Line Glow", the numbers' x18 red. RF_PostLight has the story in field.glsl. An upright lights 40 units of
+wall, floor and ceiling round it; a ledge's line 32 units of the wall under it; a floor's edge 16 units of floor.
+glow.zs stage 3 gives every open texel a pointer to the nearest corner it can SEE (RSTLGLS right half, blue), with
+Reaches() for the sight test, so the shader finds an upright 40 units off in two lookups.
+- NOT DONE: corners that are an opening's edge (window jambs) give no glow. The pointer stage's cost when a door
+  moves (the cell is worked out again) was not measured. Styles do not carry the new sliders yet (gen_rslook SETTINGS).
+
+BLEND ROOM COLORS (owner 06:54 "is there anything we can do to make the kind of harsh cut from one color to the next
+smoother, as an option"). rstl_blend (0 to 1, default 1), menu row "Blend Room Colors", the numbers' x18 green.
+RF_BlendGlow sets RF_gT / RF_gB (a wall's glow colors) from the rooms in front of the wall for 80 units each way
+along it; every use of uGlowTopColor.rgb / uGlowBottomColor.rgb in the world part reads those, Neon's own NE_Band
+calls are patched to them by build_field.py, and RF_BlendBand re-colors the engine's own band.
+- NOT DONE: floors and ceilings (RF_Glow blends over 16 units only); a wall behind a sector under 8 wide takes the
+  room's color beyond it.
+
+THE PALE DISC OVER LAMPS AND PICKUPS (owner 05:13 and 06:48). The 05:16 fix (RT_Solid) was a guess and did not work.
+Real cause, reproduced with the owner's folder on Maps of Chaos E1M1 (work/oval.sh, the room with the tall white
+pillar at 288,-3360): Brutal Doom's Column1Flare and its kin are wide ADDITIVE sprites; smoke and dust mixed their
+pale color into the flare's dim texels and an additive sprite adds what it is given. torch.glsl RT_Soft(): a thing
+drawn with no alpha test (uAlphaThreshold under 0: additive or see-through) is only dimmed by smoke and dust.
+- hisrun2.sh / hisrun4.sh need ABSOLUTE paths for the packs (they cd to the rig); with relative ones the packs
+  are silently not loaded. Several earlier "with his folder" runs may have run without the lighting for that reason.
+
+THE LIQUID'S NET (owner 07:19 "shouldn't that not be on flats around the liquid? just on all walls nearby?"). RF_Room's
+pool branch: a floor beside a pool keeps the pool's even glow and loses the net; walls, ceilings and things keep it.

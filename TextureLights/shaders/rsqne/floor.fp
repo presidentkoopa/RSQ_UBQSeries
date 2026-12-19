@@ -173,6 +173,14 @@ vec3 RF_Power(vec3 l);                 // the lamps' light as the director leave
 vec3 RF_nrm;                           // this pixel's face, turned to the eye (set before Neon runs: build_field.py)
 vec3 RF_dyn;                           // the light of the things that move (flashlight, flares, shots, blasts, rings), worked out once
 bool RF_dynOk;
+// NEON AT A DISTANCE (owner 2026-12-19 06:08: "lots of missing / bad seams in neon"; seen from E1M1's zigzag bridge on
+// the rig). Every neon line of the field's was 1.4 to 2.4 map units wide at any distance, so far off it was thinner
+// than one pixel of the screen and broke into dashes or vanished. RF_aa is how much a line is widened here: about one
+// pixel of the screen in map units (nothing up close, never more than 4). Set once a pixel, before anything branches.
+float RF_aa = 0.0;
+vec3 RF_gl = vec3(0.0);      // THE LIGHT THE NEON LINES GIVE OFF at this pixel (RF_PostLight has the story): gathered by the line makers
+vec3 RF_glE = vec3(0.0);     // the same from a floor's or a ceiling's own edge line (kept apart: along a wall it is the room's band again)
+float RF_Fall(float f) { f = clamp(f, 0.0, 1.0); return f * f * (3.0 - 2.0 * f); }      // full beside the line, easing out to nothing at its reach
 vec3 RF_ldir;                          // toward the light of the things that move, each weighed by how bright it is here (for the pixel relief)
 float RF_out;                          // how far the power is out at this pixel, 0 to 1 (the director), worked out once
 bool RF_outOk;
@@ -409,6 +417,11 @@ vec3 RF_Room(vec3 n, float amount)
 		float web = RF_Caustic(uv / mix(34.0, 60.0, hot), timer * mix(1.0, 0.55, hot));
 		float fire = 0.8 + 0.2 * sin(timer * 9.1 + floor(pixelpos.x / 256.0)) * sin(timer * 5.7 + floor(pixelpos.z / 256.0) * 2.0);
 		float lit = mix(0.4 + 1.5 * web, (0.75 + 0.6 * web) * fire, hot);
+		// NOT ON THE FLOORS BESIDE IT (owner 2026-12-19 07:19: "the liquid pattern / shader, shouldn't that not be on flats
+		// around the liquid? just on all walls nearby?"). He is right: the net is light thrown UP off the liquid's face,
+		// so it lands on the walls beside it, the ceiling over it and whoever stands there, never on a floor, which
+		// faces away from it. A floor beside a pool keeps the pool's even glow (it is a lit thing) and loses the net.
+		if (n.y > 0.7) lit = mix(0.75, 0.95 * fire, hot);
 		// the liquid's own face shows the net too (it is drawn at full brightness, so light added to it shows nothing:
 		// the world shaders scale its texture by this instead)
 		if (abs(up) < 3.0 && mix(mix(mod(c00.b, 2.0), mod(c10.b, 2.0), f.x), mix(mod(c01.b, 2.0), mod(c11.b, 2.0), f.x), f.y) > 0.5) RF_pool = (web - 0.25) * 0.8 * amount * fade;
@@ -477,6 +490,68 @@ vec3 RF_Band(float cut)
 }
 
 // @WORLD@ (from here to the end mark: walls, floors and ceilings only; build_field.py leaves it out of the things' shaders)
+// ROOM COLORS BLEND ALONG A WALL (owner 2026-12-19 06:54, with a picture of a wall going from red to cyan at a hard
+// upright line: "is there anything we can do to make the kind of harsh cut from one color to the next smoother, as an
+// option either default on or off?"). A wall's glow color is its own room's, one flat color to the wall's end, and
+// the next room's wall starts in another. The pictures know which room stands at every 16 units of floor and the
+// numbers know every room's colors, so a wall pixel reads the rooms just in front of the wall for 80 units each way
+// ALONG the wall and takes their colors, the near ones most. Where one room runs the whole way nothing changes; at a
+// join the two colors run into each other over about 160 units. Everything that takes the wall's glow color takes
+// this one: the color band (RF_BlendBand: the engine's own band is re-colored), Neon's lines, the uprights, the
+// ledges' fallback, the lines' light. The six places read are on a 32 unit lattice along the wall and weighted by
+// their true distance, so the color slides and never steps. Blend Room Colors: the numbers' x18 green, 0 off.
+vec4 RF_gT = vec4(0.0), RF_gB = vec4(0.0);      // this wall's glow, top and bottom: the engine's own, or blended
+bool RF_blended = false;
+void RF_BlendGlow(vec3 n)
+{
+	RF_gT = uGlowTopColor; RF_gB = uGlowBottomColor;
+#ifndef SHADER_LITE
+	if (!RF_on || abs(n.y) >= 0.7 || (uGlowTopColor.a <= 0.0 && uGlowBottomColor.a <= 0.0)) return;
+	float amt = texelFetch(hdrtex, RF_H(18, 0), 0).g;
+	if (amt <= 0.0) return;
+	vec2 eye = abs(pixelpos.xz - uCameraPos.xz);
+	amt *= 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
+	if (amt <= 0.0) return;
+	vec2 nn = normalize(n.xz + vec2(0.00001, 0.0)), tg = vec2(-nn.y, nn.x);
+	float s = dot(pixelpos.xz, tg) / 32.0, s0 = floor(s);       // (a 32 unit lattice: six places reach 80 units each way)
+	vec2 base = pixelpos.xz + nn * 8.0 - tg * (s * 32.0);
+	vec3 ct = vec3(0.0), cb = vec3(0.0);
+	float wt = 0.0, wb = 0.0;
+	for (int j = -3; j <= 2; j++)
+	{
+		float l = s0 + float(j) + 0.5;
+		float w = 1.0 - abs(l - s) / 2.5;
+		if (w <= 0.0) continue;
+		ivec2 t = RF_W(ivec2(floor((base + tg * (l * 32.0)) / 16.0)));
+		vec3 f = floor(texelFetch(glftex, t, 0).rgb * 255.0 + 0.5);
+		if (f.r > 200.0 || f.r + f.g <= 0.0) continue;       // a wall, or nothing known
+		vec3 q = floor(texelFetch(glstex, t, 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
+		int sec = int(q.r) * 256 + int(q.g);
+		int py = 4 + (sec >> 8) * 3;
+		vec3 hh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
+		if (hh.r > 0.0) { cb += texelFetch(hdrtex, RF_H(sec & 255, py), 0).rgb * w; wb += w; }
+		if (hh.g > 0.0) { ct += texelFetch(hdrtex, RF_H(sec & 255, py + 1), 0).rgb * w; wt += w; }
+	}
+	if (wb > 0.0 && uGlowBottomColor.a > 0.0) { RF_gB.rgb = mix(RF_gB.rgb, cb / wb, amt); RF_blended = true; }
+	if (wt > 0.0 && uGlowTopColor.a > 0.0) { RF_gT.rgb = mix(RF_gT.rgb, ct / wt, amt); RF_blended = true; }
+#endif
+}
+
+// the engine's own color band, re-colored: what to add so it shows in the blended colors
+vec3 RF_BlendBand()
+{
+#ifndef SHADER_LITE
+	if (!RF_blended) return vec3(0.0);
+	vec3 bn = vec3(0.0);
+	if (uGlowTopColor.a > 0.0 && glowdist.x < uGlowTopColor.a) bn += desaturate(vec4(RF_gT.rgb, 1.0) * (1.0 - glowdist.x / uGlowTopColor.a)).rgb;
+	if (uGlowBottomColor.a > 0.0 && glowdist.y < uGlowBottomColor.a) bn += desaturate(vec4(RF_gB.rgb, 1.0) * (1.0 - glowdist.y / uGlowBottomColor.a)).rgb;
+	vec3 c0 = RD_RoomLight();
+	return (min(c0 + bn, vec3(1.0)) - min(c0 + RD_BandLight(), vec3(1.0))) * (1.0 - RF_Cut());
+#else
+	return vec3(0.0);
+#endif
+}
+
 // THE ROOM'S GLOW ON ITS FLOOR AND CEILING (zscript/rstl/glow.zs has the whole story). The engine's glow band is on
 // walls only: colour * (1 - height up the wall / glow height). This is the same sum with the distance from the wall
 // in place of the height, so the band runs on round the corner at the same strength.
@@ -576,11 +651,11 @@ float RF_Upright(vec3 n, out vec3 c, float amount)
 	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
 	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return 0.0;     // Neon Walls is off
 	vec2 cat; ivec2 ctx;
-	float line = 1.0 - smoothstep(1.4, 2.4, RF_Corner(cat, ctx));
+	float line = 1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, RF_Corner(cat, ctx));
 	if (line <= 0.0) return 0.0;
 	if (texelFetch(glctex, RF_W(ctx), 0).b > 0.5 && !RF_EdgeHere(n)) return 0.0;      // an opening's edge, and no opening at this height
-	vec3 lo = uGlowBottomColor.a > 0.0 ? uGlowBottomColor.rgb : uGlowTopColor.rgb;
-	vec3 hi = uGlowTopColor.a > 0.0 ? uGlowTopColor.rgb : uGlowBottomColor.rgb;
+	vec3 lo = uGlowBottomColor.a > 0.0 ? RF_gB.rgb : RF_gT.rgb;
+	vec3 hi = uGlowTopColor.a > 0.0 ? RF_gT.rgb : RF_gB.rgb;
 	vec3 g = mix(lo, hi, clamp(glowdist.y / max(glowdist.x + glowdist.y, 1.0), 0.0, 1.0));
 	c = mix(NE_Neon(g), vec3(1.0), 0.25);
 	return line * amount * clamp(max(g.r, max(g.g, g.b)) * 1.15, 0.0, 1.0);
@@ -597,6 +672,40 @@ float RF_Upright(vec3 n, out vec3 c, float amount)
 // the lowest floor at or above it is the ledge its wall carries (line along the top), the highest ceiling at or
 // under it is the underside it hangs to (line along the bottom). The line takes that sector's own glow color.
 // x: how much of a line; the color comes back in c.
+// WHERE A LEDGE'S LINE ENDS (owner 2026-12-19 06:08: "lots of missing / bad seams in neon"; 06:28: "little things like
+// that all over the level, seams, connections"). The heights behind a wall are known a 16 unit texel at a time, so a
+// ledge's line stopped up to 14 units short of the upright at its end, or ran up to 12 past it. The floors' and
+// ceilings' EDGES are known to a quarter unit (the pictures' right halves), and a ledge's sector ends at one. So a
+// texel behind the wall gives this pixel a line only if the place a unit behind the pixel is on the texel middle's side
+// of the texel's two nearest edges: the line then ends where that sector does, wherever the texels fall.
+// AND ONLY ON ITS OWN WALL: round a corner from a ledge, the next wall has the same texels close behind it and showed a
+// dash of the ledge's line beside the upright (seen on the rig in E1M1's nukage room). A ledge's line is an edge of
+// its floor, so it is one of the texel's own edges: one of them must run along this pixel's wall, through this pixel.
+// (dp: how far behind the wall the texel's middle is. Where both its edges are nearer than that, this wall's line
+// would be its third, which the picture does not hold: a slot 16 or 32 wide. Then it is taken on trust.)
+bool RF_Same(ivec2 t, vec2 nb, float dp, bool top)
+{
+	ivec2 w = RF_W(t) + ivec2(256, 0);
+	vec3 qa;
+	if (top) qa = texelFetch(glctex, w, 0).rgb; else qa = texelFetch(glftex, w, 0).rgb;
+	qa = floor(qa * 255.0 + 0.5);
+	if (qa.r < 0.5) return false;
+	vec2 rp = pixelpos.xz - (vec2(t) + 0.5) * 16.0, rb = rp + nb;      // from the texel's middle to this pixel, and to a unit behind it
+	float a = qa.g * 0.02454369, d1 = (qa.r - 1.0) * 0.25;
+	vec2 e = vec2(cos(a), sin(a));
+	if (dot(rb, e) - d1 > 0.75) return false;                // past that edge: not this texel's sector here
+	bool on = dot(e, nb) < -0.94 && abs(dot(rp, e) - d1) < 1.25;
+	if (qa.b < 0.5) return on;
+	vec3 qb = floor(texelFetch(glstex, w, 0).rgb * 255.0 + 0.5);
+	a = (top ? qb.g : qb.r) * 0.02454369;
+	float d2 = (qa.b - 1.0) * 0.25;
+	e = vec2(cos(a), sin(a));
+	if (dot(rb, e) - d2 > 0.75) return false;
+	if (on || (dot(e, nb) < -0.94 && abs(dot(rp, e) - d2) < 1.25)) return true;
+	return d1 < dp - 0.5 && d2 < dp - 0.5;
+}
+
+const float RF_LEDGEGLOW = 32.0;       // how far down a wall the light of a ledge's line reaches
 float RF_Ledge(vec3 n, out vec3 c, float amount)
 {
 	c = vec3(1.0);
@@ -604,57 +713,77 @@ float RF_Ledge(vec3 n, out vec3 c, float amount)
 	if (amount <= 0.0) return 0.0;
 	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
 	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return 0.0;     // Neon Walls is off
-	vec2 at = pixelpos.xz - n.xz * 8.0;
-	ivec2 b = ivec2(floor(at / 16.0 - 0.5));
-	float zf = 100000.0, zc = -100000.0;
+	// (a wall's own foot and top already have Neon's line: a ledge is at least 3 units clear of both)
+	bool cl = glowdist.y > 3.0, ch = glowdist.x > 3.0;
+	if (!cl && !ch) return 0.0;
+	vec2 nb = -normalize(n.xz + vec2(0.00001, 0.0));         // into the wall
+	vec2 tg = vec2(-nb.y, nb.x);
+	ivec2 b = ivec2(floor((pixelpos.xz + nb * 8.0) / 16.0));
+	float w0 = 1.4 + RF_aa, w1 = 2.4 + RF_aa * 1.6;
+	float vf = 1000.0, vc = 1000.0;                          // how far above this pixel the ledge is; how far below it the underside
+	float reach = max(w1, RF_LEDGEGLOW);
 	ivec2 tf = b, tc = b;
 	ivec2 uf = b, uc = b;                                    // the same two texels, not wrapped: where they are on the map
-	for (int i = 0; i < 4; i++)
+	for (int i = 0; i < 9; i++)
 	{
-		ivec2 t = b + ivec2(i & 1, i >> 1);
-		vec2 d = (vec2(t) + 0.5) * 16.0 - at;
-		if (dot(d, d) > 150.0) continue;                     // only texels whose middle is close behind the wall
+		ivec2 t = b + ivec2(i % 3 - 1, i / 3 - 1);
+		vec2 d = (vec2(t) + 0.5) * 16.0 - pixelpos.xz;
+		float dp = dot(d, nb);
+		if (dp < 0.3 || dp > 20.0 || abs(dot(d, tg)) > 16.5) continue;      // only texels whose middle is close behind the wall
 		ivec2 w = RF_W(t);
-		vec3 f = floor(texelFetch(glftex, w, 0).rgb * 255.0 + 0.5);
-		if (f.r <= 200.0 && f.r + f.g > 0.0)
+		if (cl)
 		{
-			float z = f.r * 256.0 + f.g - 16384.0;
-			if (z >= pixelpos.y - 0.5 && z < zf) { zf = z; tf = w; uf = t; }
+			vec3 f = floor(texelFetch(glftex, w, 0).rgb * 255.0 + 0.5);
+			if (f.r <= 200.0 && f.r + f.g > 0.0)
+			{
+				float v = f.r * 256.0 + f.g - 16384.0 - pixelpos.y;     // a floor at or above this pixel: the ledge its wall carries
+				if (v >= -0.5 && v < reach && v < vf && RF_Same(t, nb, dp, false)) { vf = v; tf = w; uf = t; }
+			}
 		}
-		f = floor(texelFetch(glctex, w, 0).rgb * 255.0 + 0.5);
-		if (f.r <= 200.0 && f.r + f.g > 0.0)
+		if (ch)
 		{
-			float z = f.r * 256.0 + f.g - 16384.0;
-			if (z <= pixelpos.y + 0.5 && z > zc) { zc = z; tc = w; uc = t; }
+			vec3 f = floor(texelFetch(glctex, w, 0).rgb * 255.0 + 0.5);
+			if (f.r <= 200.0 && f.r + f.g > 0.0)
+			{
+				float v = pixelpos.y - (f.r * 256.0 + f.g - 16384.0);   // a ceiling at or under it: the underside it hangs to
+				if (v >= -0.5 && v < reach && v < vc && RF_Same(t, nb, dp, true)) { vc = v; tc = w; uc = t; }
+			}
 		}
 	}
-	// (a wall's own foot and top already have Neon's line: a ledge is at least 3 units clear of both)
-	float lo = glowdist.y > 3.0 ? 1.0 - smoothstep(1.4, 2.4, zf - pixelpos.y) : 0.0;
-	float hi = glowdist.x > 3.0 ? 1.0 - smoothstep(1.4, 2.4, pixelpos.y - zc) : 0.0;
-	// A LEDGE ENDS AT ITS CORNER: the pictures are 16 units a texel, so the line ran up to a texel past the end of the
-	// sill it belongs to (and missed the upright line there). The corner's place is known to a unit: on the far side
-	// of it from the ledge's own texel there is no line.
-	if (lo + hi > 0.0)
+	if (vf > 999.0 && vc > 999.0) return 0.0;
+	// A LEDGE ENDS AT ITS CORNER (where its sector's side is not among the texel's edges: a wall that meets the ledge at
+	// a slant): on the far side of the corner from the ledge's own texel there is no line.
 	{
 		vec2 cat; ivec2 ctx;
 		if (RF_Corner(cat, ctx) < 20.0)
 		{
-			vec2 tg = normalize(vec2(-n.z, n.x) + vec2(0.0001, 0.0));
 			float sp = dot(pixelpos.xz - cat, tg);
 			float sf = dot((vec2(uf) + 0.5) * 16.0 - cat, tg), sc = dot((vec2(uc) + 0.5) * 16.0 - cat, tg);
-			if (abs(sp) > 0.3 && abs(sf) > 3.0 && sp * sf < 0.0) lo = 0.0;
-			if (abs(sp) > 0.3 && abs(sc) > 3.0 && sp * sc < 0.0) hi = 0.0;
+			if (abs(sp) > 0.3 && abs(sf) > 3.0 && sp * sf < 0.0) vf = 1000.0;
+			if (abs(sp) > 0.3 && abs(sc) > 3.0 && sp * sc < 0.0) vc = 1000.0;
 		}
 	}
-	if (lo <= 0.0 && hi <= 0.0) return 0.0;
-	bool top = hi > lo;
+	float lo = 1.0 - smoothstep(w0, w1, vf), hi = 1.0 - smoothstep(w0, w1, vc);
+	float gf = clamp(1.0 - max(vf, 0.0) / RF_LEDGEGLOW, 0.0, 1.0), gc = clamp(1.0 - max(vc, 0.0) / RF_LEDGEGLOW, 0.0, 1.0);
+	gf = RF_Fall(gf); gc = RF_Fall(gc);
+	if (lo <= 0.0 && hi <= 0.0 && gf <= 0.0 && gc <= 0.0) return 0.0;
+	bool top = lo + hi > 0.0 ? hi > lo : gc > gf;
 	vec3 s = floor(texelFetch(glstex, top ? tc : tf, 0).rgb * 255.0 + 0.5); if (s.r > 127.5) s.r -= 128.0;
 	int sec = int(s.r) * 256 + int(s.g);
 	int py = 4 + (sec >> 8) * 3;
 	vec3 g = texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb;
 	vec3 hh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
-	if ((top ? hh.g : hh.r) <= 0.0) return 0.0;             // that sector has no glow
+	if ((top ? hh.g : hh.r) <= 0.0)
+	{
+		// THAT SECTOR HAS NO GLOW OF ITS OWN (a sky over a yard, a plain ceiling): the line takes this wall's own glow, as
+		// the upright beside it does. (It had none: a window had its sill's line and its uprights and no line over it.)
+		if (uGlowBottomColor.a <= 0.0 && uGlowTopColor.a <= 0.0) return 0.0;
+		vec3 gl = uGlowBottomColor.a > 0.0 ? RF_gB.rgb : RF_gT.rgb;
+		vec3 gh = uGlowTopColor.a > 0.0 ? RF_gT.rgb : RF_gB.rgb;
+		g = mix(gl, gh, clamp(glowdist.y / max(glowdist.x + glowdist.y, 1.0), 0.0, 1.0));
+	}
 	c = mix(NE_Neon(g), vec3(1.0), 0.25);
+	RF_gl += g * ((top ? gc : gf) * amount);                 // the light this ledge's line gives the wall under (over) it
 	return max(lo, hi) * amount * clamp(max(g.r, max(g.g, g.b)) * 1.15, 0.0, 1.0);
 #else
 	return 0.0;
@@ -666,14 +795,15 @@ float RF_Ledge(vec3 n, out vec3 c, float amount)
 // on a wall's face: a step seen from above and the underside of a lowered ceiling showed no edge. Each texel knows its
 // two nearest edge lines to a quarter unit; a pixel asks the four texels round it.
 // one such line (d: 1 + quarter units, a: its direction from the texel's middle c): how much of a line this pixel has
+const float RF_EDGEGLOW = 16.0;        // how far over a floor or a ceiling the light of an edge's line reaches
 float RF_E1(vec2 c, float dq, float aq, vec2 cat, float cd)
 {
-	if (dq < 0.5) return 0.0;
+	if (dq < 0.5) return 1000.0;
 	float a = aq * 0.02454369;
 	vec2 nn = vec2(cos(a), sin(a));
 	float d = (dq - 1.0) * 0.25;
 	float dl = abs(d - dot(pixelpos.xz - c, nn));
-	if (dl >= 2.4) return 0.0;
+	if (dl >= RF_EDGEGLOW) return 1000.0;
 	// the line ends at its corner: none on the far side of a corner of its own from where the texel sees it
 	if (cd < 26.0)
 	{
@@ -684,45 +814,18 @@ float RF_E1(vec2 c, float dq, float aq, vec2 cat, float cd)
 			float sp = dot(pixelpos.xz - cat, tg), sc = dot(foot - cat, tg);
 			// (past its end the line is rounded off about the corner, so two lines that end at an outside corner
 			// meet: owner 2026-12-19 01:45, "some gaps": a notch on the ceiling and the floor at every such corner)
-			if (abs(sp) > 0.3 && sp * sc < 0.0) return 1.0 - smoothstep(1.4, 2.4, distance(pixelpos.xz, cat));
+			if (abs(sp) > 0.3 && sp * sc < 0.0) return distance(pixelpos.xz, cat);
 		}
 	}
-	return 1.0 - smoothstep(1.4, 2.4, dl);
+	return dl;
 }
 
-// x: how much of a line; the color (the glow of the floor or ceiling it is on, else its neighbor's) comes back in c.
-float RF_FlatEdge(vec3 n, out vec3 c, float amount)
+// the glow color of the floor (ceiling) at this pixel: the sector here at this pixel's own height; with none, any neighbor's
+bool RF_FlatCol(bool top, out vec3 g)
 {
-	c = vec3(1.0);
-#ifndef SHADER_LITE
-	if (amount <= 0.0) return 0.0;
-	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
-	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return 0.0;     // Neon Walls is off
-	bool top = n.y < 0.0;                                    // a ceiling
-	vec2 eye = abs(pixelpos.xz - uCameraPos.xz);
-	float fade = 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
-	if (fade <= 0.0) return 0.0;
 	ivec2 b = ivec2(floor(pixelpos.xz / 16.0 - 0.5));
-	vec2 cat; ivec2 ctx;
-	float cd = RF_Corner(cat, ctx);
-	float v = 0.0;
-	for (int i = 0; i < 4; i++)
-	{
-		ivec2 t = b + ivec2(i & 1, i >> 1);
-		ivec2 w = RF_W(t) + ivec2(256, 0);                   // the pictures' right halves: the edges
-		vec3 qa;
-		if (top) qa = texelFetch(glctex, w, 0).rgb; else qa = texelFetch(glftex, w, 0).rgb;
-		qa = floor(qa * 255.0 + 0.5);
-		if (qa.r < 0.5) continue;
-		vec2 cc = (vec2(t) + 0.5) * 16.0;
-		v = max(v, RF_E1(cc, qa.r, qa.g, cat, cd));
-		if (qa.b < 0.5) continue;
-		vec3 qb = floor(texelFetch(glstex, w, 0).rgb * 255.0 + 0.5);
-		v = max(v, RF_E1(cc, qa.b, top ? qb.g : qb.r, cat, cd));
-	}
-	if (v <= 0.0) return 0.0;
-	// the color: the glow of a sector here at this pixel's own height; with none, any neighbor's
-	vec3 g = vec3(0.0), g2 = vec3(0.0);
+	vec3 g2 = vec3(0.0);
+	g = vec3(0.0);
 	float have = 0.0, have2 = 0.0;
 	for (int i = 0; i < 4; i++)
 	{
@@ -740,11 +843,109 @@ float RF_FlatEdge(vec3 n, out vec3 c, float amount)
 		if (abs(f.r * 256.0 + f.g - 16384.0 - pixelpos.y) <= 4.0) { g += k; have += 1.0; }
 		else { g2 += k; have2 += 1.0; }
 	}
-	if (have > 0.0) g /= have; else if (have2 > 0.0) g = g2 / have2; else return 0.0;
+	if (have > 0.0) g /= have; else if (have2 > 0.0) g = g2 / have2; else return false;
+	return true;
+}
+
+// x: how much of a line; the color (the glow of the floor or ceiling it is on, else its neighbor's) comes back in c.
+float RF_FlatEdge(vec3 n, out vec3 c, float amount)
+{
+	c = vec3(1.0);
+#ifndef SHADER_LITE
+	if (amount <= 0.0) return 0.0;
+	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
+	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return 0.0;     // Neon Walls is off
+	bool top = n.y < 0.0;                                    // a ceiling
+	vec2 eye = abs(pixelpos.xz - uCameraPos.xz);
+	float fade = 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
+	if (fade <= 0.0) return 0.0;
+	ivec2 b = ivec2(floor(pixelpos.xz / 16.0 - 0.5));
+	vec2 cat; ivec2 ctx;
+	float cd = RF_Corner(cat, ctx);
+	float dm = 1000.0;
+	for (int i = 0; i < 4; i++)
+	{
+		ivec2 t = b + ivec2(i & 1, i >> 1);
+		ivec2 w = RF_W(t) + ivec2(256, 0);                   // the pictures' right halves: the edges
+		vec3 qa;
+		if (top) qa = texelFetch(glctex, w, 0).rgb; else qa = texelFetch(glftex, w, 0).rgb;
+		qa = floor(qa * 255.0 + 0.5);
+		if (qa.r < 0.5) continue;
+		vec2 cc = (vec2(t) + 0.5) * 16.0;
+		dm = min(dm, RF_E1(cc, qa.r, qa.g, cat, cd));
+		if (qa.b < 0.5) continue;
+		vec3 qb = floor(texelFetch(glstex, w, 0).rgb * 255.0 + 0.5);
+		dm = min(dm, RF_E1(cc, qa.b, top ? qb.g : qb.r, cat, cd));
+	}
+	if (dm >= RF_EDGEGLOW) return 0.0;
+	vec3 g;
+	if (!RF_FlatCol(top, g)) return 0.0;
 	c = mix(NE_Neon(g), vec3(1.0), 0.25);
-	return v * amount * fade * clamp(max(g.r, max(g.g, g.b)) * 1.15, 0.0, 1.0);
+	RF_glE += g * (RF_Fall(1.0 - dm / RF_EDGEGLOW) * amount * fade);                  // the light this edge's line gives the floor (ceiling) beside it
+	return (1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, dm)) * amount * fade * clamp(max(g.r, max(g.g, g.b)) * 1.15, 0.0, 1.0);
 #else
 	return 0.0;
+#endif
+}
+
+// THE LIGHT A NEON LINE GIVES OFF (owner 2026-12-19 06:38: "it really does look like the top neon is giving off that
+// light, what would it take for us to get that vertically and on, for example, the lip of the nukage pool? and other
+// places, of course"). The lines along a wall's foot and top have the room's color band beside them (the engine's own
+// glow, and RF_Glow on the floor and ceiling). The field's own lines had none: an upright, a ledge, a floor's edge
+// were bare lines. Each now lights the surface beside it, falling off with the distance from the line:
+//   a ledge's line      the wall under it (over an underside), 32 units          RF_Ledge
+//   an edge's line      the floor or ceiling beside it, 16 units                 RF_FlatEdge
+//   an upright          walls, floors and ceilings within 40 units of it         here
+// The wrapper adds them, times Neon Line Glow (the numbers' x18 red), less the band's cut and the power cut. An
+// edge's light (RF_glE) is added only as far as it is MORE than the room's band already on that floor: along a wall
+// that rises from the floor the two are the same line's light.
+// The nearest upright this place can see (zscript/rstl/glow.zs: each texel's pointer to it): how far, 1000 none.
+float RF_Post()
+{
+	ivec2 b = ivec2(floor(pixelpos.xz / 16.0 - 0.5));
+	float best = 1000.0;
+	ivec2 was = ivec2(-99999);
+	for (int i = 0; i < 4; i++)
+	{
+		ivec2 t = b + ivec2(i & 1, i >> 1);
+		float k = floor(texelFetch(glstex, RF_W(t) + ivec2(256, 0), 0).b * 255.0 + 0.5);
+		if (k < 0.5) continue;
+		k -= 1.0;
+		ivec2 ct = t + ivec2(int(floor(k / 7.0)) - 3, int(mod(k, 7.0)) - 3);
+		if (ct == was) continue;
+		was = ct;
+		float c = floor(texelFetch(glstex, RF_W(ct), 0).b * 255.0 + 0.5);
+		if (c < 1.0) continue;
+		c -= 1.0;
+		best = min(best, distance((vec2(ct) + vec2(floor(c / 15.0), mod(c, 15.0)) / 14.0) * 16.0, pixelpos.xz));
+	}
+	return best;
+}
+
+const float RF_POSTGLOW = 40.0;
+vec3 RF_PostLight(vec3 n, float amount)
+{
+#ifndef SHADER_LITE
+	if (amount <= 0.0) return vec3(0.0);
+	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
+	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return vec3(0.0);     // Neon Walls is off
+	vec2 eye = abs(pixelpos.xz - uCameraPos.xz);
+	float fade = 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
+	if (fade <= 0.0) return vec3(0.0);
+	float d = RF_Post();
+	if (d >= RF_POSTGLOW) return vec3(0.0);
+	vec3 g;
+	if (abs(n.y) < 0.7)
+	{
+		if (uGlowBottomColor.a <= 0.0 && uGlowTopColor.a <= 0.0) return vec3(0.0);
+		vec3 lo = uGlowBottomColor.a > 0.0 ? RF_gB.rgb : RF_gT.rgb;
+		vec3 hi = uGlowTopColor.a > 0.0 ? RF_gT.rgb : RF_gB.rgb;
+		g = mix(lo, hi, clamp(glowdist.y / max(glowdist.x + glowdist.y, 1.0), 0.0, 1.0));
+	}
+	else if (!RF_FlatCol(n.y < 0.0, g)) return vec3(0.0);
+	return g * (RF_Fall(1.0 - d / RF_POSTGLOW) * amount * fade);
+#else
+	return vec3(0.0);
 #endif
 }
 
@@ -757,10 +958,10 @@ float RF_Line(out vec3 c)
 	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
 	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return 0.0;     // Neon Walls is off
 	float a = 0.0, b = 0.0;
-	if (uGlowBottomColor.a > 0.0) a = (1.0 - smoothstep(1.4, 2.4, glowdist.y)) * clamp(max(uGlowBottomColor.r, max(uGlowBottomColor.g, uGlowBottomColor.b)) * 1.15, 0.0, 1.0);
-	if (uGlowTopColor.a > 0.0) b = (1.0 - smoothstep(1.4, 2.4, glowdist.x)) * clamp(max(uGlowTopColor.r, max(uGlowTopColor.g, uGlowTopColor.b)) * 1.15, 0.0, 1.0);
+	if (uGlowBottomColor.a > 0.0) a = (1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, glowdist.y)) * clamp(max(uGlowBottomColor.r, max(uGlowBottomColor.g, uGlowBottomColor.b)) * 1.15, 0.0, 1.0);
+	if (uGlowTopColor.a > 0.0) b = (1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, glowdist.x)) * clamp(max(uGlowTopColor.r, max(uGlowTopColor.g, uGlowTopColor.b)) * 1.15, 0.0, 1.0);
 	if (a + b <= 0.0) return 0.0;
-	c = mix(NE_Neon(a >= b ? uGlowBottomColor.rgb : uGlowTopColor.rgb), vec3(1.0), 0.25);
+	c = mix(NE_Neon(a >= b ? RF_gB.rgb : RF_gT.rgb), vec3(1.0), 0.25);
 	return max(a, b);
 #else
 	return 0.0;
@@ -1146,8 +1347,8 @@ void RF_Blackout(inout Material m, vec3 n)
 	else
 	{
 		uv = vec2(abs(n.x) > abs(n.z) ? pixelpos.z : pixelpos.x, pixelpos.y);
-		vec3 lo = uGlowBottomColor.a > 0.0 ? uGlowBottomColor.rgb : uGlowTopColor.rgb;
-		vec3 hi = uGlowTopColor.a > 0.0 ? uGlowTopColor.rgb : uGlowBottomColor.rgb;
+		vec3 lo = uGlowBottomColor.a > 0.0 ? RF_gB.rgb : RF_gT.rgb;
+		vec3 hi = uGlowTopColor.a > 0.0 ? RF_gT.rgb : RF_gB.rgb;
 		col = mix(lo, hi, clamp(glowdist.y / max(glowdist.x + glowdist.y, 1.0), 0.0, 1.0));
 	}
 	float cm = max(col.r, max(col.g, col.b));
@@ -1559,6 +1760,24 @@ float RT_Solid(vec3 base)
 #endif
 }
 
+// THE REAL CAUSE, FOUND 2026-12-19 (owner 06:48, with a picture: "I'm seeing this a lot playing brutaldoom, over my
+// pickups, over my decorations"): Brutal Doom hangs a wide ADDITIVE flare on every lamp and pickup (Column1Flare:
+// RenderStyle Add, three times as wide as high). Its picture is a soft glow that is dim, not black, nearly to its rim,
+// so RT_Solid let the smoke's and the dust's pale color into the whole of it, and an additive sprite ADDS whatever
+// color it is given: the flare's whole footprint became a pale ellipse with the picture's jagged rim. Seen on the rig
+// with the owner's folder on his own map (tools/field/proof/flare_in_smoke_before_after.png).
+// A thing drawn additive or see-through must never be given the air's color: the air can only dim it. The engine
+// draws such a thing with no alpha test, and tells the shader so: its alpha cutoff is just under 0 (hw_sprites.cpp:
+// STYLEHW_NoAlphaTest -> AlphaFunc(Alpha_GEqual, 0) -> uAlphaThreshold -0.001; a solid sprite has 0.5 or 0).
+bool RT_Soft()
+{
+#ifdef RF_WORLD
+	return false;
+#else
+	return uAlphaThreshold < -0.0005;
+#endif
+}
+
 void RF_Dust(inout Material m)
 {
 	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
@@ -1573,6 +1792,7 @@ void RF_Dust(inout Material m)
 	float L = RT_Shaft(ro, rd / len, 0.0, min(len, 1400.0), S);
 	if (L <= 0.5) return;
 	float s = 1.0 - exp(-L * 0.0052 * amt);
+	if (RT_Soft()) { m.Base.rgb *= 1.0 - s * 0.55; return; }      // a flare, a puff, a ghost: the dust only dims it
 	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55 * RT_Solid(m.Base.rgb));
 	m.Bright.rgb += texelFetch(hdrtex, RF_H(1, 0), 0).rgb * (2.5 * s);
 }
@@ -1625,6 +1845,7 @@ void RF_Smoke(inout Material m)
 	lit /= tot; col /= tot;
 	float black = texelFetch(hdrtex, RF_H(6, 0), 0).g;                 // Wireframe World: only lit smoke shows
 	float shown = f * mix(1.0, clamp(dot(lit, vec3(0.4)), 0.0, 1.0), black);
+	if (RT_Soft()) { m.Base.rgb *= 1.0 - shown; return; }          // a flare, a puff, a ghost: the smoke only dims it
 	m.Base.rgb = mix(m.Base.rgb, col, shown * RT_Solid(m.Base.rgb));
 	m.Bright.rgb = m.Bright.rgb * (1.0 - 0.35 * f) + lit * (f * 0.9);
 }
@@ -1894,9 +2115,11 @@ vec3 RF_All(vec3 n, bool onFloor)
 void NE_Setup(inout Material material)
 {
 	SetMaterialProps(material, vTexCoord.st);
+	RF_aa = clamp(sqrt(length(dFdx(pixelpos.xyz)) * length(dFdy(pixelpos.xyz))) * 1.1 - 0.35, 0.0, 4.0);      // one pixel of the screen, in map units
 	RF_Begin();
 	RF_nrm = normalize(vWorldNormal.xyz);
 	if (dot(RF_nrm, uCameraPos.xyz - pixelpos.xyz) < 0.0) RF_nrm = -RF_nrm;
+	RF_BlendGlow(RF_nrm);      // Blend Room Colors: the glow color of this wall, before Neon and the field take it
 	RF_Blackout(material, RF_nrm);
 #ifndef SHADER_LITE
 	int code = NE_Code(material);
@@ -1931,7 +2154,8 @@ void SetupMaterial(inout Material material)
 		material.Base.rgb += rfh * (0.4 * (1.0 - RF_Out()));
 		float rfo = RF_Out();      // the director: how far the power is out here
 		rfh *= 1.0 - rfo;
-		vec3 rft = rfh + RF_Band(RF_Cut()) + RF_All(rfn, rfn.y > 0.7) + RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0) * (1.0 - 0.85 * rfo);
+		vec3 rfg = RF_Glow(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).r * 2.0) * (1.0 - 0.85 * rfo);      // the room's color band on its floor and ceiling
+		vec3 rft = rfh + RF_Band(RF_Cut()) + RF_BlendBand() + RF_All(rfn, rfn.y > 0.7) + rfg;
 		rft += RF_Wet(material, rfn);      // rain on the open ground
 		material.Bright.rgb += rft + RF_Dark(rfn, rft);
 		material.Base.rgb *= 1.0 + RF_pool * 0.3;      // a pool's own face swims with its light
@@ -1949,6 +2173,12 @@ void SetupMaterial(inout Material material)
 		rfv = abs(rfn.y) >= 0.7 ? RF_FlatEdge(rfn, rfu, texelFetch(hdrtex, RF_H(8, 0), 0).b) : 0.0;      // neon where a floor or a ceiling ends
 		rfv = RF_Neon(rfv, rfu);
 		if (rfv > 0.0) NE_Emit(material, rfu, rfv);
+		float rfq = texelFetch(hdrtex, RF_H(18, 0), 0).r * 2.0 * (1.0 - RF_Cut());      // Neon Line Glow: the light the lines give off
+		if (rfq > 0.0)
+		{
+			RF_gl += RF_PostLight(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).g);
+			material.Bright.rgb += RF_gl * rfq + max(RF_glE * rfq - rfg, vec3(0.0));
+		}
 		RF_Dust(material);      // dust in the sunbeams
 		RF_Smoke(material);     // the smoke a fight left in the air
 		RF_Haze(material);      // the weather's haze, last

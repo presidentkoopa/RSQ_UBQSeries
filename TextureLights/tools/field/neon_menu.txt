@@ -20,6 +20,10 @@
 	Slider "Neon Ledges", "rstl_gdledge", 0, 1, 0.1, 1
 	// tip: The same lines on the floors and ceilings themselves: along every wall they meet and every edge they end at, so a step seen from above or the underside of a lowered ceiling has its outline. 0: off.
 	Slider "Neon Floor Edges", "rstl_gdflat", 0, 1, 0.1, 1
+	// tip: Every neon line lights the surface beside it, the way the room's color band lights a wall under the ceiling: the walls beside a corner's line, the face under a ledge's line, the floor along the edge of a step or a pool. 0: off.
+	Slider "Neon Line Glow", "rstl_lineglow", 0, 2, 0.1, 1
+	// tip: Where two rooms of different colors meet along a wall, their neon and their color band fade into each other over a few steps instead of changing at a hard line. 0: off, every room keeps its own color right to its edge.
+	Slider "Blend Room Colors", "rstl_blend", 0, 1, 0.1, 1
 	// tip: Locked doors get a neon frame in their key's color and switches a pale cyan one, so you can find them in the black.
 	Option "Neon Frames", "rstl_frames", "OnOff"
 	// tip: Over each door, in red digits: how many monsters wait close behind it.

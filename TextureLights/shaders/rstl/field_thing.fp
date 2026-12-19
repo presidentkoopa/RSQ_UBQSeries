@@ -15,6 +15,14 @@ vec3 RF_Power(vec3 l);                 // the lamps' light as the director leave
 vec3 RF_nrm;                           // this pixel's face, turned to the eye (set before Neon runs: build_field.py)
 vec3 RF_dyn;                           // the light of the things that move (flashlight, flares, shots, blasts, rings), worked out once
 bool RF_dynOk;
+// NEON AT A DISTANCE (owner 2026-12-19 06:08: "lots of missing / bad seams in neon"; seen from E1M1's zigzag bridge on
+// the rig). Every neon line of the field's was 1.4 to 2.4 map units wide at any distance, so far off it was thinner
+// than one pixel of the screen and broke into dashes or vanished. RF_aa is how much a line is widened here: about one
+// pixel of the screen in map units (nothing up close, never more than 4). Set once a pixel, before anything branches.
+float RF_aa = 0.0;
+vec3 RF_gl = vec3(0.0);      // THE LIGHT THE NEON LINES GIVE OFF at this pixel (RF_PostLight has the story): gathered by the line makers
+vec3 RF_glE = vec3(0.0);     // the same from a floor's or a ceiling's own edge line (kept apart: along a wall it is the room's band again)
+float RF_Fall(float f) { f = clamp(f, 0.0, 1.0); return f * f * (3.0 - 2.0 * f); }      // full beside the line, easing out to nothing at its reach
 vec3 RF_ldir;                          // toward the light of the things that move, each weighed by how bright it is here (for the pixel relief)
 float RF_out;                          // how far the power is out at this pixel, 0 to 1 (the director), worked out once
 bool RF_outOk;
@@ -251,6 +259,11 @@ vec3 RF_Room(vec3 n, float amount)
 		float web = RF_Caustic(uv / mix(34.0, 60.0, hot), timer * mix(1.0, 0.55, hot));
 		float fire = 0.8 + 0.2 * sin(timer * 9.1 + floor(pixelpos.x / 256.0)) * sin(timer * 5.7 + floor(pixelpos.z / 256.0) * 2.0);
 		float lit = mix(0.4 + 1.5 * web, (0.75 + 0.6 * web) * fire, hot);
+		// NOT ON THE FLOORS BESIDE IT (owner 2026-12-19 07:19: "the liquid pattern / shader, shouldn't that not be on flats
+		// around the liquid? just on all walls nearby?"). He is right: the net is light thrown UP off the liquid's face,
+		// so it lands on the walls beside it, the ceiling over it and whoever stands there, never on a floor, which
+		// faces away from it. A floor beside a pool keeps the pool's even glow (it is a lit thing) and loses the net.
+		if (n.y > 0.7) lit = mix(0.75, 0.95 * fire, hot);
 		// the liquid's own face shows the net too (it is drawn at full brightness, so light added to it shows nothing:
 		// the world shaders scale its texture by this instead)
 		if (abs(up) < 3.0 && mix(mix(mod(c00.b, 2.0), mod(c10.b, 2.0), f.x), mix(mod(c01.b, 2.0), mod(c11.b, 2.0), f.x), f.y) > 0.5) RF_pool = (web - 0.25) * 0.8 * amount * fade;
@@ -575,6 +588,24 @@ float RT_Solid(vec3 base)
 #endif
 }
 
+// THE REAL CAUSE, FOUND 2026-12-19 (owner 06:48, with a picture: "I'm seeing this a lot playing brutaldoom, over my
+// pickups, over my decorations"): Brutal Doom hangs a wide ADDITIVE flare on every lamp and pickup (Column1Flare:
+// RenderStyle Add, three times as wide as high). Its picture is a soft glow that is dim, not black, nearly to its rim,
+// so RT_Solid let the smoke's and the dust's pale color into the whole of it, and an additive sprite ADDS whatever
+// color it is given: the flare's whole footprint became a pale ellipse with the picture's jagged rim. Seen on the rig
+// with the owner's folder on his own map (tools/field/proof/flare_in_smoke_before_after.png).
+// A thing drawn additive or see-through must never be given the air's color: the air can only dim it. The engine
+// draws such a thing with no alpha test, and tells the shader so: its alpha cutoff is just under 0 (hw_sprites.cpp:
+// STYLEHW_NoAlphaTest -> AlphaFunc(Alpha_GEqual, 0) -> uAlphaThreshold -0.001; a solid sprite has 0.5 or 0).
+bool RT_Soft()
+{
+#ifdef RF_WORLD
+	return false;
+#else
+	return uAlphaThreshold < -0.0005;
+#endif
+}
+
 void RF_Dust(inout Material m)
 {
 	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
@@ -589,6 +620,7 @@ void RF_Dust(inout Material m)
 	float L = RT_Shaft(ro, rd / len, 0.0, min(len, 1400.0), S);
 	if (L <= 0.5) return;
 	float s = 1.0 - exp(-L * 0.0052 * amt);
+	if (RT_Soft()) { m.Base.rgb *= 1.0 - s * 0.55; return; }      // a flare, a puff, a ghost: the dust only dims it
 	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55 * RT_Solid(m.Base.rgb));
 	m.Bright.rgb += texelFetch(hdrtex, RF_H(1, 0), 0).rgb * (2.5 * s);
 }
@@ -641,6 +673,7 @@ void RF_Smoke(inout Material m)
 	lit /= tot; col /= tot;
 	float black = texelFetch(hdrtex, RF_H(6, 0), 0).g;                 // Wireframe World: only lit smoke shows
 	float shown = f * mix(1.0, clamp(dot(lit, vec3(0.4)), 0.0, 1.0), black);
+	if (RT_Soft()) { m.Base.rgb *= 1.0 - shown; return; }          // a flare, a puff, a ghost: the smoke only dims it
 	m.Base.rgb = mix(m.Base.rgb, col, shown * RT_Solid(m.Base.rgb));
 	m.Bright.rgb = m.Bright.rgb * (1.0 - 0.35 * f) + lit * (f * 0.9);
 }

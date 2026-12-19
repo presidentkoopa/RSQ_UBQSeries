@@ -249,6 +249,24 @@ float RT_Solid(vec3 base)
 #endif
 }
 
+// THE REAL CAUSE, FOUND 2026-12-19 (owner 06:48, with a picture: "I'm seeing this a lot playing brutaldoom, over my
+// pickups, over my decorations"): Brutal Doom hangs a wide ADDITIVE flare on every lamp and pickup (Column1Flare:
+// RenderStyle Add, three times as wide as high). Its picture is a soft glow that is dim, not black, nearly to its rim,
+// so RT_Solid let the smoke's and the dust's pale color into the whole of it, and an additive sprite ADDS whatever
+// color it is given: the flare's whole footprint became a pale ellipse with the picture's jagged rim. Seen on the rig
+// with the owner's folder on his own map (tools/field/proof/flare_in_smoke_before_after.png).
+// A thing drawn additive or see-through must never be given the air's color: the air can only dim it. The engine
+// draws such a thing with no alpha test, and tells the shader so: its alpha cutoff is just under 0 (hw_sprites.cpp:
+// STYLEHW_NoAlphaTest -> AlphaFunc(Alpha_GEqual, 0) -> uAlphaThreshold -0.001; a solid sprite has 0.5 or 0).
+bool RT_Soft()
+{
+#ifdef RF_WORLD
+	return false;
+#else
+	return uAlphaThreshold < -0.0005;
+#endif
+}
+
 void RF_Dust(inout Material m)
 {
 	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
@@ -263,6 +281,7 @@ void RF_Dust(inout Material m)
 	float L = RT_Shaft(ro, rd / len, 0.0, min(len, 1400.0), S);
 	if (L <= 0.5) return;
 	float s = 1.0 - exp(-L * 0.0052 * amt);
+	if (RT_Soft()) { m.Base.rgb *= 1.0 - s * 0.55; return; }      // a flare, a puff, a ghost: the dust only dims it
 	m.Base.rgb = mix(m.Base.rgb, vec3(0.9, 0.87, 0.8), s * 0.55 * RT_Solid(m.Base.rgb));
 	m.Bright.rgb += texelFetch(hdrtex, RF_H(1, 0), 0).rgb * (2.5 * s);
 }
@@ -315,6 +334,7 @@ void RF_Smoke(inout Material m)
 	lit /= tot; col /= tot;
 	float black = texelFetch(hdrtex, RF_H(6, 0), 0).g;                 // Wireframe World: only lit smoke shows
 	float shown = f * mix(1.0, clamp(dot(lit, vec3(0.4)), 0.0, 1.0), black);
+	if (RT_Soft()) { m.Base.rgb *= 1.0 - shown; return; }          // a flare, a puff, a ghost: the smoke only dims it
 	m.Base.rgb = mix(m.Base.rgb, col, shown * RT_Solid(m.Base.rgb));
 	m.Bright.rgb = m.Bright.rgb * (1.0 - 0.35 * f) + lit * (f * 0.9);
 }
