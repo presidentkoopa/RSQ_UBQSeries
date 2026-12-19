@@ -1,0 +1,55 @@
+// RSQ PATCH -- replaces the stock 0.10.6 file (made from Gun Bonsai 0.10.6's util.zs with ToxicFrog's zspp,
+// tools/zspp.py, then patched; MIT, COPYING.md). 2026-12-18 code read:
+//   - MonstersInRadius (Cleave, Sweep, the elements' spread, Chain Lightning, Thunderbolt) skips Brutal Doom 22's head
+//     hitboxes: they are +ISMONSTER, 9999 hp, and took a share of every spread and arc. IsBDHelper is the one test.
+// #namespace TFLV;
+// #debug off;
+
+class TFLV_Util : Object {
+  static string DebugTag(Actor act) {
+    if (!act) return "null";
+    return string.format("%s[%p]", act.GetTag(), act);
+  }
+
+  static string DebugClass(Class<Actor> cls) {
+    if (!cls) return "Class<Null>";
+    return string.format("Class<%s>", cls.GetClassName());
+  }
+
+  // RSQ PATCH: Brutal Doom's helper monsters, the series' one rule (VisualRewards rsqvr/helpers.zs, copied: this pk3
+  // loads without it). The HeadHitbox family by its base class, NewCybersHitBox by name, and any +ISMONSTER -COUNTKILL
+  // thing of 1000+ spawn health riding a master (how they are all made). By name at run time: no Brutal Doom, no match.
+  static bool IsBDHelper(Actor a) {
+    if (!a || !a.bISMONSTER || a.bCOUNTKILL) return false;
+    Name hn = "HeadHitbox";
+    class<Actor> hb = hn;
+    if (hb && a is hb) return true;
+    if (a.GetClassName() == 'NewCybersHitBox') return true;
+    return a.SpawnHealth() >= 1000 && a.master && a.master != a;
+  }
+
+  static uint MonstersInRadius(Actor origin, double radius, out Array<Actor> found) {
+    BlockThingsIterator it = BlockThingsIterator.Create(origin, radius);
+    found.clear();
+//    DEBUG("MonstersInRadius: start");
+    while (it.next()) {
+      Actor act = it.thing;
+      if (!act || !act.bISMONSTER || act.bFRIENDLY || act.player || act.health <= 0 || origin.Distance3D(act) > radius)
+        continue;
+      if (IsBDHelper(act)) continue;   // RSQ PATCH: a BD22 head hitbox is no monster to cleave, spread to or arc to
+//      DEBUG("MonstersInRadius: %s", TAG(act));
+      found.push(act);
+    }
+//    DEBUG("MonstersInRadius: end");
+    return found.size();
+  }
+}
+
+class aas_instant_bonsai_token : Actor {
+  States {
+    Spawn:
+      TNT1 A 0;
+      Stop;
+  }
+}
+

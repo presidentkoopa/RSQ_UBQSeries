@@ -393,6 +393,20 @@ class TFLV_PerPlayerStats : Object play {
   // to have up to three upgrade givers going off at once).
   TFLV_UpgradeGiver currentEffectGiver;
 
+  // RSQ PATCH (Brutal Doom's head hitboxes, 2026-12-18 code read). BD22 hangs an invisible +ISMONSTER HeadHitbox
+  // (9999 hp) on a monster's head. Gun Bonsai took it for a monster: a headshot paid XP for the hitbox's damage (raised
+  // up to 5x by the hitbox's own damage factors, then Gun Bonsai's big-monster bonus, about 3x at 9999 hp), every upgrade
+  // fired on the hitbox (HE Shots blew up at the head with that inflated damage: SoM's "one-shots a Baron"; elements
+  // burned an invisible helper), and the monster's real share of the hit, which the hitbox passes on with A_DamageMaster,
+  // came from the hitbox, so it was nobody's: a headshot kill was never the player's kill. Now a hit on a hitbox only
+  // notes which gun made it (NoteHelperHit); the monster's damage from that hitbox, a few tics later, is credited to that
+  // gun as if it had hit the monster (TakeHelperHit, the event handler).
+  const HELPER_HIT_TICS = 12;
+  transient array<Actor> helperHits;
+  transient array<Actor> helperShots;
+  transient array<TFLV_VR_Provenance> helperProvs;
+  transient array<int> helperTics;
+
   static TFLV_PerPlayerStats GetStatsFor(Actor pawn) {
     let realpawn = PlayerPawn(pawn);
     if (!realpawn) return null;
@@ -1392,7 +1406,30 @@ class TFLV_PerPlayerStats : Object play {
     if (info) info.upgrades.OnProjectileCreated(owner, shot);
   }
 
-  void OnDamageDealt(Actor shot, Actor target, uint damage) {
+  // A hit on one of Brutal Doom's head hitboxes: remember the gun (resolved now, inside the hitscan bracket) for the
+  // monster's own damage that follows. Nothing is paid and no upgrade fires on the hitbox itself.
+  void NoteHelperHit(Actor helper, Actor shot) {
+    for (int i = helperHits.size() - 1; i >= 0; --i)
+      if (!helperHits[i] || helperHits[i] == helper || gametic - helperTics[i] > HELPER_HIT_TICS) {
+        helperHits.Delete(i); helperShots.Delete(i); helperProvs.Delete(i); helperTics.Delete(i);
+      }
+    let prov = ResolveCredit(shot);
+    if (!prov && !shot) return;
+    helperHits.push(helper); helperShots.push(shot); helperProvs.push(prov); helperTics.push(gametic);
+  }
+
+  // The monster's damage from a hitbox this player hit: the shot to hand the upgrades (the original one if it is still
+  // there, else the hitbox, which sits where the hit landed) and the gun. Not consumed: a shotgun's pellets each pass on.
+  Actor, TFLV_VR_Provenance, bool TakeHelperHit(Actor helper) {
+    for (int i = helperHits.size() - 1; i >= 0; --i) {
+      if (helperHits[i] != helper || gametic - helperTics[i] > HELPER_HIT_TICS) continue;
+      let shot = helperShots[i] ? helperShots[i] : helper;
+      return shot, helperProvs[i], true;
+    }
+    return null, null, false;
+  }
+
+  void OnDamageDealt(Actor shot, Actor target, uint damage, TFLV_VR_Provenance forced = null) {
 //    DEBUG("OnDamageDealt: %d vs. %s via %s",
 //      damage, TAG(target), TAG(shot));
     upgrades.OnDamageDealt(owner, shot, target, damage);
@@ -1406,7 +1443,7 @@ class TFLV_PerPlayerStats : Object play {
     }
 
     // VR PATCH: credit follows provenance, not whatever is in hand right now.
-    let prov = ResolveCredit(shot);
+    let prov = forced ? forced : ResolveCredit(shot);
     if (!prov) return;
     double total = prov.TotalWeight();
     if (total <= 0) return;
@@ -1437,7 +1474,8 @@ class TFLV_PerPlayerStats : Object play {
     info.upgrades.OnDamageDealt(owner, shot, target, damage);
     creditingInfo = prevCrediting;
 
-    if (!shot || shot.weaponspecial == TFLV_Upgrade_PRI_MISSING)
+    // (not from a hitbox's pass-on: its shot may be the hitbox, which says nothing about the gun)
+    if (!forced && (!shot || shot.weaponspecial == TFLV_Upgrade_PRI_MISSING))
       info.InferWeaponTypeFromDamage(owner, shot, target, prov.typeHint);
   }
 
@@ -1454,7 +1492,7 @@ class TFLV_PerPlayerStats : Object play {
     }
   }
 
-  void OnKill(Actor shot, Actor target) {
+  void OnKill(Actor shot, Actor target, TFLV_VR_Provenance forced = null) {
     upgrades.OnKill(PlayerPawn(owner), shot, target);
     double w = target ? max(1, target.GetSpawnHealth()) : 1;
     // VR PATCH (suite): a throw's kill queues a pooled entry, so the score it
@@ -1465,7 +1503,7 @@ class TFLV_PerPlayerStats : Object play {
       lastKillPooled = true;
       return;
     }
-    let prov = ResolveCredit(shot);
+    let prov = forced ? forced : ResolveCredit(shot);
     let info = prov ? prov.Dominant() : null;
     if (!info) return;
     QueueScoreKill(info, w);

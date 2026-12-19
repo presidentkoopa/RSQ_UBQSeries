@@ -116,7 +116,7 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 
 | Mod | What changes |
 |---|---|
-| Gun Bonsai (ToxicFrog) | Required, and loaded before this pk3. Ten of its files are replaced by this pk3's copies at the same paths (the event handler, the HUD, the per-player stats, the weapon record and its type guess, the debug commands, the status menu, the burn base class, Juggler and Rapid Fire). Its three menus `GunBonsaiStatusDisplay`, `GunBonsaiWeaponLevelUpMenu` and `GunBonsaiPlayerLevelUpMenu` are pointed at this mod's screens. A link to this mod's options is added at the foot of Gun Bonsai's own options page. Gun Bonsai's own upgrades, costs and settings are unchanged; Juggler and Rapid Fire work on the off hand's weapon too |
+| Gun Bonsai (ToxicFrog) | Required, and loaded before this pk3. Twenty of its files are replaced by this pk3's copies at the same paths (the event handler, the HUD, the per-player stats, the weapon record and its type guess, the debug commands, the status menu, the burn base class, Juggler and Rapid Fire; and, for bug fixes, its utilities, the upgrade bag, HE Shots, Explosive Death, Submunitions, Lightning, ECM, Decoy Flares, Aggressive Defence and the leech upgrades). Its three menus `GunBonsaiStatusDisplay`, `GunBonsaiWeaponLevelUpMenu` and `GunBonsaiPlayerLevelUpMenu` are pointed at this mod's screens. A link to this mod's options is added at the foot of Gun Bonsai's own options page. Gun Bonsai's own upgrades, costs and settings are unchanged apart from the fixes below; Juggler and Rapid Fire work on the off hand's weapon too |
 | This mod's service `RSQ_MeleeUpgradeService` | Answers, to any mod that asks by name: `loaded` 0 always; `present` 1; `level`, `plevel`, `unlocked`, `punlocked` 0 always; `weapon.level` and `weapon.xp` (a weapon's level, and its XP in thousandths of the next level; -1 with no record); `claim` (an actor whose master is a weapon is paid to that weapon); `credit.push` and `credit.pop` (damage by the player's own body between the two is paid to that weapon); `stagger` (a monster held in its pain frames, at most 350 tics); `freeze` (frozen at most 700 tics; a boss slowed instead; with a number over 1 the next hit of 20 or more does that many times its damage); `knockdown` (down for a count of at most 10, not a boss); `whip.mark` (that player's next hit on the monster within 70 tics is multiplied); `is.melee` (whether Gun Bonsai counts a weapon class the player has used as melee); `kr.luckyfx`; text `kr.lucky`; number `force.start` (0) and `upgrade.num` (0). `ram` and `head.mps` are not answered |
 | This mod's service `RSQGB_Service` | Answers for a weapon, or for a player and a hand: `loaded` 1, `level`, `xp`, `xp.next`, `xp.permille`, `count` (how many upgrades), `hand` (0 main, 1 off, -1 neither), `player.level`; text `upgrades` (each as Name:level:max:Class:on:Colour, joined by a bar) and `name`. -1 or empty text when the weapon has no record |
 | This mod's service `RSQ_HudService` | Answers `gauges.top` and `gauges.bottom`: where the hand gauges begin and end, in thousandths of the screen's height; -1 while no gauge is drawn |
@@ -159,11 +159,29 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 - Removing this pk3 while the ammo and health row is on leaves Brutal Doom's `bd_sbartype` at 5.
 - LegenDoom's own buff list at the top of the view is not changed.
 
+## Fixes to Gun Bonsai
+
+- **Brutal Doom 22's head hitboxes.** BD22 hangs an invisible monster on each monster's head. Gun Bonsai took it for a
+  monster: a head shot paid XP for the hitbox's damage (multiplied by the hitbox's own damage factors and the 9999-hp
+  bonus), every upgrade fired on it (HE Shots exploded with that damage, elements burned an invisible thing), and the
+  monster's real damage, passed on by the hitbox, was nobody's: a head-shot kill never counted. Now a hitbox hit only
+  notes the gun, and the monster's damage that follows is credited to that gun.
+- **HE Shots, Explosive Death and Submunitions** use the explosion as a PainType, not a DamageType (Gun Bonsai's own
+  later fix for Brutal Doom).
+- **Leveling an upgrade you tuned down** on the STATUS screen raises its cap (Gun Bonsai 0.10.7's fix); before, the level
+  was lost.
+- **Lightning** no longer aborts when a shocked monster is removed, nor when Revivification's upgrade is gone mid-revive.
+- **Decoy Flares** pull the seekers inside its range (the range test was backwards).
+- **Ammo Leech** no longer aborts when a replacement mod turns its drop into nothing. **Aggressive Defence** shoots
+  down only hostile monsters' shots (it took BD22's flying blood and gibs and allies' shots too).
+- **ECM, Decoy Flares and Aggressive Defence** search the blockmap around you, not every actor in the level each tic or
+  hit; Cleave, Sweep, the elements' spread and the lightning arcs skip BD22's head hitboxes.
+
 ## Credits
 
 The licence of Gun Bonsai, and of the files here that derive from it, is in **COPYING.md**.
 
-- **Rebecca "ToxicFrog" Kelly:** Gun Bonsai (MIT). The ten shadowed files are derived from Gun Bonsai 0.10.6;
+- **Rebecca "ToxicFrog" Kelly:** Gun Bonsai (MIT). The twenty shadowed files are derived from Gun Bonsai 0.10.6 (the newer ones made with his zspp preprocessor, ported as `tools/zspp.py`), two with his own later fixes backported (0.10.7's upgrade cap, the HE upgrades' PainType);
   its licence is in COPYING.md. Gun Bonsai's HUD art (Sungraphica, CC-BY-4.0, with Craneo), item and effect sprites
   (Willibab), Freedoom sprites and sounds (GameSupplyGuy) stay in Gun Bonsai's pk3 and are drawn from there.
 - **presidentkoopa:** this pack and its screens (from his mockups). The HUD Colour Cycle's tuning is from his earlier fork.

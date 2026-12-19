@@ -3,6 +3,19 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-18: Gun Bonsai VR, bug fixes from a code read of Gun Bonsai 0.10.6 (owner 19:31)
+
+- **Head shots in Brutal Doom 22 pay the right gun the right XP, and a head-shot kill is yours.** BD22's invisible head
+  hitbox was taken for a monster: inflated XP, every upgrade fired on it (HE Shots one-shotting a Baron), and the real
+  damage it passes to the monster counted for nobody.
+- HE Shots, Explosive Death and Submunitions: the explosion is a PainType, not a DamageType (Gun Bonsai's later fix).
+- Leveling an upgrade you tuned down raises its cap (Gun Bonsai 0.10.7); the level was lost before.
+- Lightning: two crashes fixed (a removed shocked monster; Revivification without its upgrade); lighter VFX.
+- Ammo Leech: a crash fixed (a drop replaced by nothing). Aggressive Defence shoots down only hostile monsters' shots, not
+  BD22's flying gore or allies' shots.
+- Decoy Flares works (its range test was backwards). ECM, Decoy Flares and Aggressive Defence no longer walk every actor
+  in the level each tic or hit. Spreads and arcs skip head hitboxes.
+
 ## 2026-12-18: Gun Bonsai VR, backing out of a level-up is free (owner 19:13)
 
 - **Menu back on a level-up screen puts the level off** instead of refusing it: no XP is lost, the level waits, and the

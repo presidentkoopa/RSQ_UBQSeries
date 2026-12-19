@@ -1,0 +1,39 @@
+// RSQ PATCH -- replaces the stock 0.10.6 file (made from Gun Bonsai 0.10.6's DecoyFlares.zs with ToxicFrog's zspp,
+// tools/zspp.py, then patched; MIT, COPYING.md). 2026-12-18 code read:
+//   - the range test was backwards: seekers within the flare range were left on the player and the ones beyond it
+//     were pulled onto the flare; and it walked every actor in the level for each projectile fired. Both fixed.
+// #namespace TFLV::Upgrade;
+// #debug off;
+
+class TFLV_Upgrade_DecoyFlares : TFLV_Upgrade_BaseUpgrade {
+  // Range within which we distract enemy shots.
+  uint FlareRange(uint level) {
+    return 768 * 0.875**(level-1); // 32m, -1/8th per level.
+  }
+
+  override void OnProjectileCreated(Actor player, Actor new_shot) {
+    // Find nearby seekers and redirect them at this projectile.
+    let radius = FlareRange(self.level);
+    // RSQ PATCH: the blockmap around the player, not every actor in the level on every shot fired; and the range test the
+    // right way round (it was `< radius`: the seekers INSIDE the flare range were skipped and only the far ones taken)
+    BlockThingsIterator it = BlockThingsIterator.Create(player, radius);
+    Actor shot;
+    while (it.Next()) {
+      shot = it.thing;
+      if (!shot || !shot.bSEEKERMISSILE || shot.tracer != player || player.Distance3D(shot) > radius) {
+        continue;
+      }
+      shot.tracer = new_shot;
+      shot.target = player;
+    }
+  }
+
+  override bool IsSuitableForWeapon(TFLV_WeaponInfo info) {
+    return info.IsSlowProjectile();
+  }
+
+  override void GetTooltipFields(Dictionary fields, uint level) {
+    fields.insert("flare-range", AsMeters(FlareRange(level)));
+  }
+}
+
