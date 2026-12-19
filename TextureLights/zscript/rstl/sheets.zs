@@ -486,7 +486,7 @@ extend class RSTL_Handler
 					if (x < G)
 					{
 						int idx = y * G + x;
-						int r = int(sqrt(min(1.0, gSk[idx])) * 255) & ~7, g = gSu[idx] > 0 ? 248 : 0;
+						int r = int(sqrt(min(1.0, gSk[idx])) * 255) & ~7, g = int(sqrt(min(1.0, gSu[idx])) * 255) & ~7;      // (how much of the texel the sun's patch covers: the patch's edge is soft)
 						if (r >= 16 || g) col = 0xFF000000 | (r << 16) | (g << 8) | (gId[idx] ? ((gId[idx] - 1) % 255) + 1 : 0);
 					}
 					if (col != last)

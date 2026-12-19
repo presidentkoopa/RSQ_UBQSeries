@@ -20,6 +20,7 @@ nosave int   rsenv_weather_intensity = 1;     // 0 Mild (the storm never past ha
 nosave bool  rsenv_weather_fight     = true;  // Follows the Fight: RSQ Miniboss's director and Boss meter pull the storm up; it breaks when a fight ends
 nosave int   rsenv_weather_skies     = 1;     // Weather Skies: 0 Off, 1 On (the day's sky with a Time of Day; a peak's storm sky), 2 Always (the day's sky even with the map's own time)
 nosave int   rsenv_weather_time      = 1;     // Time of Day: 0 the map's own, 1 Random (each map), 2 Next Each Map (dawn, day, dusk, night, one a map), 3 After Dark (dusk or night), 4 Daytime (dawn or day)
+nosave int   rsenv_weather_daylen    = 24;    // Day Length: minutes for a whole day and night to pass while you play (the sun moves, the time of day changes); 0 the time stands still for the map
 nosave int   rsenv_weather_kind      = 0;     // Kind of Day: 0 Random (each map), 1 Nice, 2 Overcast, 3 Snow, 4 Storm, 5 Dread
 nosave bool  rsenv_weather_light     = true;  // Light the Day: open-sky rooms take the time's and the kind's light colour (never the light level: Glow In The Dark's)
 nosave bool  rsenv_weather_snow      = true;  // Snow Settles: snow and Mars' frost whiten open floors

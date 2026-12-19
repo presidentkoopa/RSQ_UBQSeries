@@ -315,7 +315,10 @@ vec3 RF_Sky(vec3 n, bool onFloor)
 	int id = int(floor(best.b * 255.0 + 0.5));
 	float open = id > 0 ? texelFetch(hdrtex, RF_H(id, 1), 0).r : 1.0;
 	if (open <= 0.0) return vec3(0.0);
-	vec3 x = texelFetch(hdrtex, RF_H(0, 0), 0).rgb * 4.0 * l.x + texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.0 * l.y;
+	// ONE SUN: with a sun in the sky its patch is the light and the sky's even light is the fill (a little over half of
+	// what it was); with none (night's moon is weak, an overcast day has none) the sky's light is all there is.
+	float sunUp = texelFetch(hdrtex, RF_H(10, 0), 0).b;
+	vec3 x = texelFetch(hdrtex, RF_H(0, 0), 0).rgb * mix(4.0, 2.3, sunUp) * l.x + texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 3.4 * l.y;
 	float flash = texelFetch(hdrtex, RF_H(2, 0), 0).r;
 	float gain = onFloor ? 1.0 : (n.y < -0.7 ? 0.45 : 0.8);
 	return 0.5 * (1.0 - exp(-2.2 * x)) * (open * gain * (0.85 + 1.5 * flash) * fade);

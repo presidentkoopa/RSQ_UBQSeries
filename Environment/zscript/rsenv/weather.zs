@@ -493,6 +493,16 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		Actor cam = players[consoleplayer].camera;     // presentation only: nothing below is read back
 		if (!cam) return;
 		if (secKind.Size() != level.Sectors.Size()) BuildCaches();
+		// THE DAY MOVES (owner 2026-12-19 05:27: "that light source needs to move with our clock, right? for time?"). Day
+		// Length: the minutes a whole day and night take; 0: the time stands still for the map, as it always did. The
+		// sun crosses in the first two thirds, so its patch on a floor creeps (the lighting repaints it every 6
+		// degrees), the sky and the rooms' light change at dawn, day, dusk and night as they do between maps.
+		if (rsenv_weather_daylen > 0 && rsenv_weather_time > 0)
+		{
+			dayP += 1.0 / (rsenv_weather_daylen * 60.0 * 35.0);
+			if (dayP >= 1.0) dayP -= 1.0;
+			dayTime = RSEnv_Day.TimeAt(dayP);
+		}
 		if (!svcAsked) FindServices();
 		if (smSvc) { int sc = smSvc.GetInt("scale"); slow = (sc > 0 && sc <= 1000) ? max(0.15, sc / 1000.0) : 1.0; }
 		gs = clamp(rsenv_weather_size, 0.3, 2.0);
@@ -723,7 +733,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		oSpill = int(clamp(0.6 * L * (kd == RSEnv_Day.D_OVERCAST ? 1.15 : 1.0), 0.0, 1.0) * 8) / 8.0;
 		// the key the painted window light repaints on: the time, the kind, the sun's place in 10-degree steps, the
 		// strengths in eighths, the sky's colour in coarse steps
-		int yk = int((yaw - floor(yaw / 360.0) * 360.0) / 10);
+		int yk = int((yaw - floor(yaw / 360.0) * 360.0) / 6);      // (6 degrees: with the day moving, 10 made the patch jump)
 		oKey = t | (kd << 2) | ((yk & 63) << 5) | ((int(pitch / 10) & 7) << 11) | (int(oSunStr * 8) << 14) | (int(oSpill * 8) << 18)
 			| (((oSkyCol >> 21) & 7) << 22) | (((oSkyCol >> 13) & 7) << 25) | (((oSkyCol >> 5) & 7) << 28);
 		SkyLevels();

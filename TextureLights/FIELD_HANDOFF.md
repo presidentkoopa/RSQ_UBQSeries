@@ -1010,3 +1010,53 @@ since build 27, dust in sunbeams MIX the air's pale color into a texel's own col
 nothing became a pale disc. torch.glsl RT_Solid: on a thing the mixing is held back where the thing's own texel is
 black (light added there still shows nothing). Walls and floors are unchanged. If the ovals are still there in build
 29, the next suspects are the dust's and the smoke's added light on a glow sprite that is not black.
+
+## SOLVED 2026-12-19: BD22 VR'S VOXEL MODELS DRAWN AS SOLID GRAY BLOCKS (the cause: a "Stencil" sprite of ours)
+
+Owner 05:20, headset: "when i change levels, my models / voxels in BD22 look solid grey". THE CAUSE: RSTL_Bar, the Neon
+Frames' bars (frames.zs), was `RenderStyle "Stencil"` with SetShade. In QuestZDoom 17.3 a Stencil sprite leaves its
+flat fill switched on for the MODELS drawn after it, so with a bar in sight every `RSV_*` voxel model (BD22 VR
+Reloaded's MODELDEF.rsqvox: barrels, columns, ammo) was drawn in one flat color. It was in every FIELD build since
+Neon Frames went in (12-18), and has nothing to do with a level change (a map with a locked door or a switch in sight).
+THE FIX: a bar is an ordinary Translucent sprite that IS its color (sprites RSTR RSTU RSTY RSTM RSTC, digits RSTN).
+RULE: no actor of the lighting may use Stencil, Shaded, AddStencil or AddShaded. RSQ Flash and Flare still does
+(fakelight.zs AddShaded, torch.zs AddStencil): NOT looked at; if models go flat while the flashlight's own sprites are
+in sight, that is the same thing.
+HOW IT WAS FOUND (the rig, his whole folder: hisrun2.sh + his2.txt, MapsOfChaos E1M2 from a fresh start, the barrel on
+the steps): his own packs textured; the merged pack gray; not the material lists, not the pack's data files (the data
+with no scripts: textured), the handler made inert (rstl_nopaint 3): textured; pieces of its tic left out (rstl_skip,
+a sum of 1 2 4 8 16 32 64 128 256: show.zs WorldTick): FramesTick alone decides it. Seen after the fix: barrel and
+column textured with all three packs; a locked door's and a switch's frame still drawn (proof/
+frames_as_colored_sprites.png). probes/chg.pk3 changes level with no intermission and lists the actors near player 1.
+
+## 2026-12-19 06:00 to 07:30: ONE SUN, THE DAY MOVES (30th build, NOT delivered, NOT pushed)
+
+Owner 05:25: "WE need a single source of light ourside, like, an incoming direction and angle, here in this map light
+comes in from all windows equally at no angle"; 05:27: "that light source needs to move with our clock, right?".
+- windows.zs: the sun's patch is worked out from the WINDOW (WinSun: six rays from just outside an opening toward the
+  sun; stage 5: a floor texel is in the sun when the sun's ray from it passes through an opening the sun stands
+  outside of, four spots a texel for a soft edge, Reaches for what stands inside the room). The old way (a ray from
+  every floor texel that had to meet the sky) almost never lit anything in real maps. RSTLSKY green is now a fraction.
+- field.glsl RF_Sky: with a sun up the sky's even light is the fill (2.3 against 4.0), the sun's patch the light (3.4).
+- RSQ Environment: Day Length (rsenv_weather_daylen, minutes for a day and night, default 24, 0 stands still); the
+  repaint key steps every 6 degrees of the sun's compass. Seen: with a one-minute day the sun's place and height move
+  and dawn becomes day in the log.
+- Seen (E1M2's room of three windows, proof/one_sun_behind_and_opposite.png): sun behind those windows, the light
+  lands under them; sun on the opposite side, it lands on the near floor from the windows behind. NOT a clean picture
+  (an imp stands in it). In E1M1's east room the floor is blue carpet and a warm sun shows almost nothing on it.
+- NOT seen: the patch creeping across a floor during play; what the repaint every 6 degrees costs; the sky and room
+  light changing at dawn/day/dusk/night in the middle of a map (it is the same code the map start uses).
+
+NEON SEAMS (owner 05:45, 06:08, four headset screenshots: "assume all of our neon meeting points are suspect", "lots of
+missing / bad seams in neon"): NOT FIXED. Seen on the rig (E1M1's east window bay, Wireframe): a line broken into
+dashes along the bay's inner edge and a stray short segment beside it; his screenshots add a line across a closed
+door's face and lines that stop short of the upright at a corner. Every kind of line is the same width (1.4 to 2.4
+units); the faults are where the 16-unit edge pictures lose or misplace an edge. It wants its own pass.
+
+LOAD TIME (owner 05:46: "this shit takes nearly 2 minutes to load"): measured on the rig with his whole folder, start
+to the first tic: his own packs 20 to 23 s, the FIELD packs 27 s (40 s the first, cold run); without GLDEFS.rstlmods
+24.6 s, also without GLDEFS.rstlmodworld 23.1 s. So the material lists are about half of what the packs add here. What
+his graphics card spends compiling the shaders (ten files, the world's about 1,900 lines) is NOT measured.
+
+ALSO FOUND, NOT CHANGED: rstl_lights (default on) still puts up to 16 REAL dynamic lights on the nearest lamps when
+the game's own dynamic lights are on, field or not (show.zs GiveLights). The owner's rule is no dynamic lights of ours.

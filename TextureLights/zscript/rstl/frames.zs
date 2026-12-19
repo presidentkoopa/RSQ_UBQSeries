@@ -23,16 +23,26 @@ class RSTL_Bar : Actor
 	Default
 	{
 		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +WALLSPRITE +BRIGHT +DONTSPLASH +NOTONAUTOMAP +NOTELEPORT
-		RenderStyle "Stencil";
+		// NOT "Stencil" (a white square filled with one color by SetShade), as it was until 2026-12-19. In QuestZDoom
+		// 17.3 a Stencil sprite leaves its flat fill switched on for the MODELS drawn after it: with a bar in sight,
+		// BD22 VR Reloaded's voxel models (barrels, columns, ammo) were drawn as solid pale gray blocks (owner, headset:
+		// "my models / voxels in BD22 look solid grey"; found on the rig with his whole folder by leaving pieces of
+		// this handler's tic out: FramesTick alone decides it). So a bar is an ordinary sprite that IS its color:
+		// one little picture a color (RSTR red, RSTU blue, RSTY yellow, RSTM any other lock, RSTC a switch's pale
+		// cyan; RSTN the red digits). No actor of this mod may use Stencil, Shaded, AddStencil or AddShaded.
+		RenderStyle "Translucent";
 		Radius 1; Height 1;
 	}
 	States
 	{
 	Spawn:
-		RSTB A -1;
+		RSTC A -1;
 		Stop;
 	Digits:
-		RSTB BCDEFGHIJK -1;
+		RSTN BCDEFGHIJK -1;
+		Stop;
+	Colors:      // (never entered: a sprite must stand in a state to be loaded at all)
+		RSTR A 0; RSTU A 0; RSTY A 0; RSTM A 0;
 		Stop;
 	}
 }
@@ -60,7 +70,15 @@ extend class RSTL_Handler
 	{
 		let b = RSTL_Bar(Actor.Spawn("RSTL_Bar", at, NO_REPLACE));
 		if (!b) return null;
-		b.angle = ang; b.scale = (w / 8.0, h / 8.0); b.SetShade(col); b.lineIdx = li; b.kind = kind;
+		b.angle = ang; b.scale = (w / 8.0, h / 8.0); b.lineIdx = li; b.kind = kind;
+		// its color is its picture (see the class): the frame letter stays what the state gave it
+		Name sp = 'RSTC';
+		if (kind == 2) sp = 'RSTN';
+		else if (col == 0xFF2020) sp = 'RSTR';
+		else if (col == 0x3060FF) sp = 'RSTU';
+		else if (col == 0xFFE020) sp = 'RSTY';
+		else if (col == 0xE040FF) sp = 'RSTM';
+		b.sprite = Actor.GetSpriteIndex(sp);
 		fbBars.Push(b);
 		return b;
 	}
@@ -128,6 +146,7 @@ extend class RSTL_Handler
 			}
 		}
 		if (rstl_debug) Console.Printf("RSTL frames: %d bars, %d door numbers", fbBars.Size(), dnLine.Size());
+		if (rstl_debug) for (int i = 0; i < fbBars.Size() && i < 40; i += 4) if (fbBars[i]) Console.Printf("RSTL bar %d kind %d at %d %d %d angle %d", i, fbBars[i].kind, fbBars[i].pos.x, fbBars[i].pos.y, fbBars[i].pos.z, fbBars[i].angle);
 	}
 
 	void FramesTick()

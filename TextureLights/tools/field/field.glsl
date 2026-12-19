@@ -15,6 +15,11 @@ vec3 RF_Power(vec3 l);                 // the lamps' light as the director leave
 vec3 RF_nrm;                           // this pixel's face, turned to the eye (set before Neon runs: build_field.py)
 vec3 RF_dyn;                           // the light of the things that move (flashlight, flares, shots, blasts, rings), worked out once
 bool RF_dynOk;
+// NEON AT A DISTANCE (owner 2026-12-19 06:08: "lots of missing / bad seams in neon"; seen from E1M1's zigzag bridge on
+// the rig). Every neon line of the field's was 1.4 to 2.4 map units wide at any distance, so far off it was thinner
+// than one pixel of the screen and broke into dashes or vanished. RF_aa is how much a line is widened here: about one
+// pixel of the screen in map units (nothing up close, never more than 4). Set once a pixel, before anything branches.
+float RF_aa = 0.0;
 vec3 RF_ldir;                          // toward the light of the things that move, each weighed by how bright it is here (for the pixel relief)
 float RF_out;                          // how far the power is out at this pixel, 0 to 1 (the director), worked out once
 bool RF_outOk;
@@ -123,7 +128,10 @@ vec3 RF_Sky(vec3 n, bool onFloor)
 	int id = int(floor(best.b * 255.0 + 0.5));
 	float open = id > 0 ? texelFetch(hdrtex, RF_H(id, 1), 0).r : 1.0;
 	if (open <= 0.0) return vec3(0.0);
-	vec3 x = texelFetch(hdrtex, RF_H(0, 0), 0).rgb * 4.0 * l.x + texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 2.0 * l.y;
+	// ONE SUN: with a sun in the sky its patch is the light and the sky's even light is the fill (a little over half of
+	// what it was); with none (night's moon is weak, an overcast day has none) the sky's light is all there is.
+	float sunUp = texelFetch(hdrtex, RF_H(10, 0), 0).b;
+	vec3 x = texelFetch(hdrtex, RF_H(0, 0), 0).rgb * mix(4.0, 2.3, sunUp) * l.x + texelFetch(hdrtex, RF_H(1, 0), 0).rgb * 3.4 * l.y;
 	float flash = texelFetch(hdrtex, RF_H(2, 0), 0).r;
 	float gain = onFloor ? 1.0 : (n.y < -0.7 ? 0.45 : 0.8);
 	return 0.5 * (1.0 - exp(-2.2 * x)) * (open * gain * (0.85 + 1.5 * flash) * fade);
@@ -415,7 +423,7 @@ float RF_Upright(vec3 n, out vec3 c, float amount)
 	ivec3 code = ivec3(floor(uAddColor.rgb * 255.0 + 0.5));
 	if (code.r <= 15 && code.g <= 15 && code.b <= 15 && (code.r & 1) != 0) return 0.0;     // Neon Walls is off
 	vec2 cat; ivec2 ctx;
-	float line = 1.0 - smoothstep(1.4, 2.4, RF_Corner(cat, ctx));
+	float line = 1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, RF_Corner(cat, ctx));
 	if (line <= 0.0) return 0.0;
 	if (texelFetch(glctex, RF_W(ctx), 0).b > 0.5 && !RF_EdgeHere(n)) return 0.0;      // an opening's edge, and no opening at this height
 	vec3 lo = uGlowBottomColor.a > 0.0 ? uGlowBottomColor.rgb : uGlowTopColor.rgb;
@@ -468,8 +476,8 @@ float RF_Ledge(vec3 n, out vec3 c, float amount)
 		}
 	}
 	// (a wall's own foot and top already have Neon's line: a ledge is at least 3 units clear of both)
-	float lo = glowdist.y > 3.0 ? 1.0 - smoothstep(1.4, 2.4, zf - pixelpos.y) : 0.0;
-	float hi = glowdist.x > 3.0 ? 1.0 - smoothstep(1.4, 2.4, pixelpos.y - zc) : 0.0;
+	float lo = glowdist.y > 3.0 ? 1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, zf - pixelpos.y) : 0.0;
+	float hi = glowdist.x > 3.0 ? 1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, pixelpos.y - zc) : 0.0;
 	// A LEDGE ENDS AT ITS CORNER: the pictures are 16 units a texel, so the line ran up to a texel past the end of the
 	// sill it belongs to (and missed the upright line there). The corner's place is known to a unit: on the far side
 	// of it from the ledge's own texel there is no line.
@@ -512,7 +520,7 @@ float RF_E1(vec2 c, float dq, float aq, vec2 cat, float cd)
 	vec2 nn = vec2(cos(a), sin(a));
 	float d = (dq - 1.0) * 0.25;
 	float dl = abs(d - dot(pixelpos.xz - c, nn));
-	if (dl >= 2.4) return 0.0;
+	if (dl >= 2.4 + RF_aa * 1.6) return 0.0;
 	// the line ends at its corner: none on the far side of a corner of its own from where the texel sees it
 	if (cd < 26.0)
 	{
@@ -523,10 +531,10 @@ float RF_E1(vec2 c, float dq, float aq, vec2 cat, float cd)
 			float sp = dot(pixelpos.xz - cat, tg), sc = dot(foot - cat, tg);
 			// (past its end the line is rounded off about the corner, so two lines that end at an outside corner
 			// meet: owner 2026-12-19 01:45, "some gaps": a notch on the ceiling and the floor at every such corner)
-			if (abs(sp) > 0.3 && sp * sc < 0.0) return 1.0 - smoothstep(1.4, 2.4, distance(pixelpos.xz, cat));
+			if (abs(sp) > 0.3 && sp * sc < 0.0) return 1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, distance(pixelpos.xz, cat));
 		}
 	}
-	return 1.0 - smoothstep(1.4, 2.4, dl);
+	return 1.0 - smoothstep(1.4 + RF_aa, 2.4 + RF_aa * 1.6, dl);
 }
 
 // x: how much of a line; the color (the glow of the floor or ceiling it is on, else its neighbor's) comes back in c.

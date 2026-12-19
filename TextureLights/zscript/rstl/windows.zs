@@ -35,6 +35,7 @@ extend class RSTL_Handler
 
 	// ---- the sheet being worked out: its windows, and the sky's state read when it started (not saved) ----
 	transient Array<int> jWins;
+	transient Array<double> jSun;       // for each of them: how much of the opening the sun reaches from outside (0: it stands on the room's side, or a wall hides it)
 	transient int jWinAt, jWx, jWy;
 	transient bool eOn;
 	transient double eSkR, eSkG, eSkB, eSuR, eSuG, eSuB, eSun, eSpill;
@@ -518,6 +519,36 @@ extend class RSTL_Handler
 			for (int q = 0; q < G * G; q++) { gSk[q] = 0; gSkTop[q] = 0; gSu[q] = 0; gId[q] = 0; }
 		}
 		if (!eOn) jWins.Clear();
+		jSun.Clear();
+		for (int k = 0; k < jWins.Size(); k++) jSun.Push(WinSun(jWins[k]));
+	}
+
+	// ONE SUN (owner 2026-12-19 05:25: "WE need a single source of light ourside, like, an incoming direction and angle,
+	// here in this map light comes in from all windows equally at no angle"). The sun's patch on a floor is worked out
+	// from the WINDOW: a floor texel is in the sun when the sun's ray from it passes through an opening the sun stands
+	// outside of. So only the windows that face the sun throw a patch, the patch lies where the sun's angle puts it
+	// (near the wall under a high sun, long across the room under a low one), and it moves as the day does (RSQ
+	// Environment's Day Length). The older way sent a ray from every floor texel and asked whether it met the sky; in
+	// real maps it almost never did (E1M1: "sun 0/96"), so every window gave only the sky's even light.
+	// How much of an opening the sun reaches from outside: six rays from just outside it toward the sun.
+	double WinSun(int w)
+	{
+		if (eDir.x * wNx[w] + eDir.y * wNy[w] > -0.06) return 0;
+		double bot, top;
+		if (OpeningFull(w, bot, top) < 12) return 0;
+		if (!tracer) tracer = new("LineTracer");
+		int ok = 0;
+		for (int k = 0; k < 6; k++)
+		{
+			double t = 0.2 + 0.3 * (k % 3), hz = bot + (top - bot) * (k < 3 ? 0.3 : 0.75);
+			Vector3 from = (wAx[w] + (wBx[w] - wAx[w]) * t - wNx[w] * 5, wAy[w] + (wBy[w] - wAy[w]) * t - wNy[w] * 5, hz);
+			bool hit = tracer.Trace(from, level.PointInSector(from.xy), eDir, 2048, TRACE_HitSky, 0, true);
+			int ht = tracer.Results.HitType;
+			Sector hsec = tracer.Results.HitSector;
+			if (ht == TRACE_HasHitSky || (!hit && ht == TRACE_HitNone)) ok++;
+			else if ((ht == TRACE_HitWall || ht == TRACE_HitFloor) && hsec && hsec.GetTexture(Sector.ceiling) == skyflatnum && tracer.Results.Distance > 96) ok++;
+		}
+		return ok / 6.0;
 	}
 
 	// a texel of this sheet's floor that sky light may fall on: this floor, under a roof (a texel under open sky is
@@ -633,13 +664,41 @@ extend class RSTL_Handler
 			if (++jWx >= G) { jWx = 0; if (++jWy >= G) last = true; }
 			if (fld5 && WinTexel(s, idx, px, py))
 			{
-				left -= 3; traceN++;
 				sunTry++;
-				if (SunReaches((px, py, sOz[s] + 4)))
+				double best = 0; int bestDoor = 0;
+				Vector2 sd = eDir.xy;
+				for (int k = 0; k < jWins.Size() && k < jSun.Size(); k++)
+				{
+					if (jSun[k] <= 0) continue;
+					int w = jWins[k];
+					Vector2 a = (wAx[w], wAy[w]), e = (wBx[w] - wAx[w], wBy[w] - wAy[w]);
+					double den = sd.x * e.y - sd.y * e.x;
+					if (abs(den) < 0.0001) continue;
+					double bot, top;
+					OpeningFull(w, bot, top);
+					// four spots of the texel: a texel on the patch's edge is partly lit, so the edge is soft
+					int inN = 0; double us = 0, zs = 0;
+					for (int q = 0; q < 4; q++)
+					{
+						Vector2 r = a - (px + ((q & 1) ? 4 : -4), py + ((q & 2) ? 4 : -4));
+						double t = (r.x * e.y - r.y * e.x) / den, u = (r.x * sd.y - r.y * sd.x) / den;
+						if (t <= 0 || u < 0 || u > 1) continue;
+						double z = sOz[s] + 2 + t * eDir.z;
+						if (z < bot || z > top) continue;
+						inN++; us = u; zs = z;
+					}
+					if (!inN) continue;
+					left -= 3; traceN++;
+					// nothing inside the room between the opening and this spot (a pillar shades its patch)
+					if (!Reaches((a.x + e.x * us + wNx[w] * 2, a.y + e.y * us + wNy[w] * 2, zs), (px, py, sOz[s] + 3))) continue;
+					double v = jSun[k] * inN / 4.0;
+					if (v > best) { best = v; bestDoor = rDoor; }
+				}
+				if (best > 0)
 				{
 					sunHit++;
-					gSu[idx] = 1;
-					if (rDoor || gSkTop[idx] < 0.3) gId[idx] = rDoor;
+					gSu[idx] = max(gSu[idx], best);
+					if (bestDoor || gSkTop[idx] < 0.3) gId[idx] = bestDoor;
 				}
 			}
 			else if (!fld5 && WinTexel(s, idx, px, py))

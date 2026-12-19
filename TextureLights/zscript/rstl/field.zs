@@ -75,6 +75,7 @@ extend class RSTL_Handler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		Actor t = e.Thing;
+		if (rstl_nopaint == 3) return;      // TEST
 		if (t) DirectorSpawn(t);      // director.zs: a boss is remembered
 		if (t && t.GetClassName() == 'RSQGN_Boom') { Boom(t.pos, 1.3, true); return; }
 		// LIGHTNING IS LIGHT (owner 2026-12-18 20:25, the weather plan's 1): RSQ Environment's bolt (RSEnv_Bolt, where a

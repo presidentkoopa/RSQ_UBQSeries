@@ -3,7 +3,7 @@
 server bool  rstl_on         = true;   // Texture Lights: lamps where the textures show lamps
 server bool  rstl_glow       = true;   // Light On Walls: the glow a lamp throws on its own wall; needs no dynamic lights
 server bool  rstl_pools      = true;   // Light On Floors: the light lamps throw on the floor, with shadows; needs no dynamic lights
-server bool  rstl_lights     = true;   // Dynamic Lights: real lights on the nearest lamps, while the game's dynamic lights are on
+server bool  rstl_lights     = false;  // Dynamic Lights (OFF by default: owner 2026-12-19 06:23, "off by default, but keep the code and fucntionality"): real lights on the nearest lamps, while the game's dynamic lights are on
 server bool  rstl_windows    = true;   // Light Through Windows (experimental): with RSQ Environment's weather, the sky spills in at every opening and the sun lands on the floor inside
 server float rstl_winbright  = 1.0;    // Window Brightness
 server bool  rstl_shoot      = true;   // Shoot Out Lamps: a shot on a lamp puts it out
@@ -58,6 +58,8 @@ nosave bool  rstl_echo       = false;  // FIELD: See By Sound: every shot sends 
 nosave bool  rstl_shafts     = true;   // FIELD: Light Shafts: where the sun shines in at a window, smoke in the room shows its beam
 nosave float rstl_dust       = 0.35;   // FIELD: Dust In Sunbeams: how much a sunbeam shows in clear air, with no smoke (0 only in smoke, to 1)
 nosave float rstl_relief     = 1.0;    // FIELD: Pixel Relief: a texture's own pixels as little blocks, their rims shaded by where your light is (0 off, to 2)
+nosave int   rstl_skip       = 0;      // TEST: pieces of the handler's tic left out (show.zs WorldTick)
+nosave int   rstl_nopaint    = 0;      // TEST: 1 the painter does nothing (no canvas is drawn into); 2 no transform is set on a canvas
 nosave int   rstl_silltest   = 0;      // TEST: 1 leaves out the dark strip under a windowsill (to compare)
 nosave int   rstl_echotest   = 0;      // TEST: 1 sends a ring of sound-light from player 1 every second and a half
 nosave int   rstl_powertest  = 0;      // TEST: 1 puts the power out where player 1 stands (2: from 1200 units ahead), 0 brings it back

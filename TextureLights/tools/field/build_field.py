@@ -147,7 +147,7 @@ for it in zin.infolist():
             s = s.replace('void NE_Band(', 'float RF_Neon(float v, inout vec3 c);      // (the field\'s: below)\nvoid NE_Band(', 1)
         i0 = s.index('void NE_Setup(inout Material material)'); p0 = '\tSetMaterialProps(material, vTexCoord.st);\n'; i1 = s.index(p0, i0)
         black = '\tRF_Blackout(material, RF_nrm);\n' if it.filename in ('shaders/rsqne/wall.fp', 'shaders/rsqne/floor.fp') else ''
-        s = s[:i1 + len(p0)] + '\tRF_Begin();\n\tRF_nrm = normalize(vWorldNormal.xyz);\n\tif (dot(RF_nrm, uCameraPos.xyz - pixelpos.xyz) < 0.0) RF_nrm = -RF_nrm;\n' + black + s[i1 + len(p0):]
+        s = s[:i1 + len(p0)] + '\tRF_aa = clamp(sqrt(length(dFdx(pixelpos.xyz)) * length(dFdy(pixelpos.xyz))) * 1.1 - 0.35, 0.0, 4.0);      // one pixel of the screen, in map units\n\tRF_Begin();\n\tRF_nrm = normalize(vWorldNormal.xyz);\n\tif (dot(RF_nrm, uCameraPos.xyz - pixelpos.xyz) < 0.0) RF_nrm = -RF_nrm;\n' + black + s[i1 + len(p0):]
         data = (s.rstrip('\n') + '\n' + call.replace('@LINE@', '' if had_band else line)).encode()
         # Texture Lights carries only the wall and the floor (see the note on liquids and screens at the top)
         if it.filename in ('shaders/rsqne/wall.fp', 'shaders/rsqne/floor.fp'):

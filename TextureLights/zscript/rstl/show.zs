@@ -130,6 +130,7 @@ extend class RSTL_Handler
 
 	override void WorldTick()
 	{
+		if (rstl_nopaint == 3) return;      // TEST
 		if (!rstl_on)
 		{
 			if (wasOn)
@@ -143,8 +144,10 @@ extend class RSTL_Handler
 		}
 		wasOn = true;
 		if (!built) { BuildSlice(); return; }
+		int sk = rstl_skip;      // TEST: pieces of the tic left out (a sum of 1 2 4 8 16 32, or 64 for all of them)
+		if (sk & 64) return;
 		// windows (windows.zs): found after the lamps, given their sheets, and watched for the sky and their doors
-		if (rstl_windows)
+		if (rstl_windows && !(sk & 1))
 		{
 			if (!winStarted || winScan >= 0) WindowSlice();
 			else
@@ -163,10 +166,13 @@ extend class RSTL_Handler
 			lampSig++; yieldDirty = true;
 		}
 		// lamps that have no sheets yet (the map's own at first, a thrown switch's later)
+		if (!(sk & 2))
+		{
 		for (int c = 0; c < PAIR_A_TIC && pairAt < rX.Size(); c++) LampSheets(pairAt++);
 		Sweep();
 		if (jOn) JobStep();
 		if (++lightsAt >= 12) { lightsAt = 0; GiveLights(); }
+		}
 		// the field keeps the sky's light as geometry and the sheets as colour: on a switch between them every window
 		// sheet is worked out again
 		int fm = FieldMode() ? 1 : 2;
@@ -175,17 +181,16 @@ extend class RSTL_Handler
 			if (lastFieldMode) for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Stale(pwS[p]);
 			lastFieldMode = fm;
 		}
-		if (FieldMode()) GiveField(); else if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); }
-		DynTick();
-		RoomTick();       // rooms.zs
-		PlaneGlowTick();  // glow.zs
-		TorchTick();      // torch.zs
-		DarkTick();       // dark.zs
-		FramesTick();     // frames.zs
+		if (!(sk & 4)) { if (FieldMode()) GiveField(); else if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); } }
+		if (!(sk & 8)) { DynTick(); RoomTick(); PlaneGlowTick(); TorchTick(); }      // rooms.zs, glow.zs, torch.zs
+		if (!(sk & 16)) { if (!(sk & 128)) DarkTick(); if (!(sk & 256)) FramesTick(); }      // dark.zs, frames.zs
+		if (!(sk & 32))
+		{
 		if (level.maptime % 70 == 23) ThingLamps();      // things.zs
 		if (level.maptime == 3 || level.maptime % 70 == 41) PackLightsOff();
 		if (level.maptime % 35 == 17) YieldCheck();
 		SheetTick();
+		}
 		if (rstl_debug)
 		{
 			double dt = MSTimeF() - t0;

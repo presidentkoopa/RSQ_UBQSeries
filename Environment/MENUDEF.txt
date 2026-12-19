@@ -113,8 +113,10 @@ OptionMenu "RSENV_Options"
 	Option "Weather", "rsenv_weather", "RSENV_Weather"
 	// tip: What kind of day it is: nice, overcast, snow or Mars frost, a storm, or a bad day. Random picks one each map.
 	Option "Kind of Day", "rsenv_weather_kind", "RSENV_Kind", "rsenv_weather"
-	// tip: The map's own time, a random one each map, the next one each map (dawn, then day, dusk, night), only dusk and night, or only dawn and day. It never changes during a map.
+	// tip: The map's own time, a random one each map, the next one each map (dawn, then day, dusk, night), only dusk and night, or only dawn and day. This is the time a map starts at; Day Length moves it on from there.
 	Option "Time of Day", "rsenv_weather_time", "RSENV_Time", "rsenv_weather"
+	// tip: How many minutes a whole day and night take while you play. The sun moves across the sky, its light through the windows creeps across the floor, and dawn, day, dusk and night follow each other. 0: the time stands still for the whole map.
+	Slider "Day Length", "rsenv_weather_daylen", 0, 120, 2, 0, "rsenv_weather"
 	// tip: A new kind of day and time now, easing in over a few seconds.
 	Command "Random Day", "netevent RSEnvRandomDay"
 	// tip: Mild keeps it gentle; Stormy runs the full fronts; Unbelievable sets the storm on the monsters and turns a Bossfight's sky to Hell.

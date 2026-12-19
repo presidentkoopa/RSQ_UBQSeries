@@ -23,6 +23,7 @@ extend class RSTL_Handler
 
 	override void UiTick()
 	{
+		if (rstl_nopaint == 1 || rstl_nopaint == 3) return;      // TEST: no canvas is touched at all
 		if (!uInit)
 		{
 			uInit = true;

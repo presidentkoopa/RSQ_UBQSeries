@@ -157,6 +157,7 @@ class RSTL_Handler : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		skyTex = skyflatnum;
+		if (rstl_nopaint == 3) return;      // TEST: the whole handler does nothing
 		// THE NEW LOOKS ON, ONCE (owner 2026-12-18 19:02: "change our defaults to have the new features on, why the fuck do
 		// you send me experimental with optins i have to go fuckin find"). A config that already holds the old numbers
 		// would keep them whatever CVARINFO says, so the sixteenth build's set is written once (rstl_cfgver) and after
@@ -172,11 +173,16 @@ class RSTL_Handler : EventHandler
 			let kp = CVar.FindCVar("rstl_killping");
 			if (kp) kp.SetBool(true);
 		}
+		// 18 (owner 2026-12-19 06:23: "texture lights' dynamic lights: off by default, but keep the code and
+		// fucntionality"): a config that already holds "on" would keep it whatever CVARINFO says, so it is switched off
+		// here once; after that the menu row (Dynamic Lights) is the player's again.
+		if (cfg && cfg.GetInt() < 18) { let dl = CVar.FindCVar("rstl_lights"); if (dl) dl.SetBool(false); }
 		if (cfg && cfg.GetInt() < 17)
 		{
 			cfg.SetInt(17);
 			Console.Printf("RSQ Texture Lights: the new looks are switched on (Wireframe World, grid, kill pings, neon pulse and static, shadows). Options > Glow In The Dark > Neon has them.");
 		}
+		if (cfg && cfg.GetInt() < 18) cfg.SetInt(18);
 		ReadTable();
 		FieldAsk();
 		if (e.IsSaveGame || e.IsReopen) return;     // the lamps came back with the save
