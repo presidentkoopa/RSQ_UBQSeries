@@ -65,13 +65,7 @@ This mod has no keys.
 ## Options
 
 <!-- GEN:options -->
-Options > Radiant Silvergun Options > GunBonsaiOptions
-
-| Option | Default | What it does |
-|---|---|---|
-| RSQ Gun Bonsai VR | (page) |  |
-
-<details><summary>RSQ Gun Bonsai VR (13 rows)</summary>
+Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 
 | Option | Default | What it does |
 |---|---|---|
@@ -81,9 +75,9 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 | Map Clear Bonus | On | Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings. |
 | Starting Player Levels | 0 (0 to 10) | Player levels waiting at the start of a new game, chosen one at a time with the info key. |
 | **Respec** | | |
-| Respec Main-Hand Gun | (command) | Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
-| Respec Off-Hand Gun | (command) | Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
-| Respec Player | (command) | Takes every player upgrade off and gives the player levels back to choose again. Asks first. |
+| Respec Main-Hand Gun | (button) | Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
+| Respec Off-Hand Gun | (button) | Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
+| Respec Player | (button) | Takes every player upgrade off and gives the player levels back to choose again. Asks first. |
 | **HUD** | | |
 | Ammo and Health Row | On | Ammo for each hand, Doom's face, health and armor along the bottom. |
 | Row Size | 1.5 (0.5 to 2) | How big the ammo and health row is. |
@@ -91,9 +85,7 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 | More Settings | (page) | HUD position and color tuning. |
 | Reset All | (button) | Puts every RSQ Gun Bonsai VR setting back to its default. Asks first. |
 
-</details>
-
-<details><summary>RSQ Gun Bonsai Vr: More Settings (23 rows)</summary>
+<details><summary>RSQ Gun Bonsai VR: More Settings (22 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|

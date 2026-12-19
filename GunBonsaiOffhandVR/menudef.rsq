@@ -34,6 +34,7 @@ AddOptionMenu "RSQ_RSOptions"
 //   XP needed to reach level 1  -> rsq_gb_level_cost (4000), not bonsai_base_level_cost (1200, which nothing reads now)
 //   Gun levels per player level -> rsq_gb_player_levels (3), not bonsai_gun_levels_per_player_level (7)
 //   the melee and wimpy cost multipliers (0.5 each: the fist's and pistol's 2000) are gone: every gun costs the same.
+// readme: skip  (Gun Bonsai's own page, a copy: its README documents it, not ours)
 OptionMenu "GunBonsaiOptions"
 {
   class TFLV_TooltipOptionMenu
