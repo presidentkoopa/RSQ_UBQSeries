@@ -61,7 +61,7 @@ extend class RSQBL_Handler
 		// the whine: the weapon sets' own impact pack plays one on a glance; without them, ours
 		Name hitName = 'RSQ_Hit';
 		class<Object> setHit = hitName;
-		if (!setHit)
+		if (!setHit || rsqbl_impacts)
 		{
 			let ping = Actor.Spawn('RSQBL_Ping', from);
 			if (ping) ping.A_StartSound("rsqbl/ricochet", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);

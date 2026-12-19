@@ -25,6 +25,12 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+OptionValue "RSQBL_Impacts"
+{
+	1, "RSQ Ballistics"
+	0, "Weapon Set"
+}
+
 OptionValue "RSQBL_Amount"
 {
 	0.5, "Low"
@@ -65,6 +71,8 @@ OptionMenu "RSQBL_Options"
 	Option "Monsters Flinch", "rsqbl_flinch", "OnOff"
 	// tip: A monster's shot that lands near your head throws dust and grit at you, and your hands tick.
 	Option "Incoming Fire", "rsqbl_incoming", "OnOff"
+	// tip: Who makes a bullet's hit on a wall: RSQ Ballistics for every gun, or a loaded RSQ weapon set with its own pack.
+	Option "Wall Impacts", "rsqbl_impacts", "RSQBL_Impacts"
 	// tip: How much rubble, dust and sparks there may be at once. Lower it if a big fight drops frames.
 	Option "Effects Amount", "rsqbl_amount", "RSQBL_Amount"
 	// tip: A kill by a ricochet or through cover, or three quick kills, gives a beat of slow motion. Needs RSQ SlowMo.

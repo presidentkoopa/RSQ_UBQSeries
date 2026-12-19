@@ -13,6 +13,7 @@ server bool  rsqbl_chips     = true;   // Rubble: a hit knocks a chunk off the s
 server bool  rsqbl_flinch    = true;   // Monsters Flinch: a heavy hit staggers a monster and breaks off its attack
 server bool  rsqbl_incoming  = true;   // Incoming Fire: a monster's shot that lands near your head throws dust and grit at you, and your hands tick
 server bool  rsqbl_slowmo    = true;   // Slow Motion Beat: a kill by a ricochet or through cover, or three quick kills, asks RSQ SlowMo for a beat of slow motion
+server bool  rsqbl_impacts   = true;   // Wall Impacts: true RSQ Ballistics makes the grit, chunks and the material's sound for every gun and a weapon set's own impact pack stands down; false a loaded weapon set makes its own
 server float rsqbl_amount    = 1.5;    // Effects Amount: scales how many chunks, dust puffs and sparks there may be at once: 0.5 Low, 1 Normal, 1.5 High, 2.5 Lobby Fight
 server bool  rsqbl_cover     = true;   // Shoot Through Cover: a round goes through a thin wall or door at reduced strength
 server int   rsqbl_cover_max = 40;     // TEST: the thickest cover the heaviest round goes through, map units (8 to 64)

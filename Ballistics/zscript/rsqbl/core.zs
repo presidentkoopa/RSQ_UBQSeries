@@ -210,10 +210,11 @@ class RSQBL_Handler : EventHandler
 	{
 		Chips(hp, n, mat, dmg);
 		Wear(hp, n, mat);
-		// the weapon sets' impact pack throws its own small chips and plays the material's sound; without it, ours
+		// the wall impact is ours (rsqbl_impacts, the service's "owns.impacts": a weapon set's own pack stands down);
+		// with Wall Impacts set to Weapon Set, a loaded set's pack makes its own and we leave the grit and the sound out
 		Name hitName = 'RSQ_Hit';
 		class<Object> setHit = hitName;
-		if (!setHit)
+		if (!setHit || rsqbl_impacts)
 		{
 			Grit(hp + n * 2, n, mat, dmg < 12 ? 2 : 3, 1.0);
 			HitSound(hp, mat);
