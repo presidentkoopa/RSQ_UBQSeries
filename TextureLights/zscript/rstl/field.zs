@@ -75,6 +75,7 @@ extend class RSTL_Handler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		Actor t = e.Thing;
+		if (t && t.bIsMonster && mMonSeeded) { if (mMon.Size() < 8192) mMon.Push(t); else mMonSeeded = false; }      // frames.zs: the monster list (B2; past 8192 it is walked afresh)
 		if (rstl_nopaint == 3) return;      // TEST
 		if (t) DirectorSpawn(t);      // director.zs: a boss is remembered
 		if (t && t.GetClassName() == 'RSQGN_Boom') { Boom(t.pos, 1.3, true); return; }

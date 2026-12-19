@@ -56,6 +56,23 @@ extend class RSTL_Handler
 	Array<int> tSec;             // each sector's monster tier (0: none)
 	transient Service tSvc;
 	transient bool tLooked;
+	// THE MONSTER LIST (optimization B2): Door Numbers and Tier Colors used to walk every thing in the map once a second
+	// each (thousands in a Maps of Chaos fight, a 0.3-1.5 ms hitch). Both now walk this list: seeded once from a full
+	// walk (again every 30 s), then every monster spawned is added (field.zs WorldThingSpawned); gone ones drop out.
+	// The same monsters, with the same tests, so the same numbers and colors.
+	Array<Actor> mMon;
+	bool mMonSeeded;
+	int mMonAt;
+	void MonSeed()
+	{
+		// once more every 30 seconds, for a thing a mod turns into a monster after it was spawned
+		if (mMonSeeded && level.maptime - mMonAt < 1050 && level.maptime >= mMonAt) return;
+		mMonSeeded = true; mMonAt = level.maptime;
+		mMon.Clear();
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.bIsMonster) mMon.Push(a);
+	}
 	double wfStreak, wfHurt;
 
 	static int KeyColor(int lock)
@@ -185,9 +202,13 @@ extend class RSTL_Handler
 		Array<double> mx, my;
 		if (on)
 		{
-			let ti = ThinkerIterator.Create("Actor");
-			Actor a;
-			while (a = Actor(ti.Next())) if (a.bIsMonster && a.health > 0 && !a.bFriendly) { mx.Push(a.pos.x); my.Push(a.pos.y); }
+			MonSeed();
+			for (int i = mMon.Size() - 1; i >= 0; i--)
+			{
+				Actor a = mMon[i];
+				if (!a) { mMon.Delete(i); continue; }
+				if (a.bIsMonster && a.health > 0 && !a.bFriendly) { mx.Push(a.pos.x); my.Push(a.pos.y); }
+			}
 		}
 		for (int d = 0; d < dnLine.Size(); d++)
 		{
@@ -221,12 +242,12 @@ extend class RSTL_Handler
 		if (!rstl_tiercol || !FieldMode()) return;
 		if (!tLooked) { tLooked = true; let it = ServiceIterator.Find("RSQMN_RosterService"); tSvc = it ? it.Next() : null; }
 		if (!tSvc && rstl_tiertest <= 0) return;
-		let ti = ThinkerIterator.Create("Actor");
-		Actor a;
+		MonSeed();
 		Array<int> q;
-		while (a = Actor(ti.Next()))
+		for (int mi = 0; mi < mMon.Size(); mi++)
 		{
-			if (!a.bIsMonster || a.health <= 0 || !a.CurSector) continue;
+			Actor a = mMon[mi];
+			if (!a || !a.bIsMonster || a.health <= 0 || !a.CurSector) continue;
 			int t = rstl_tiertest > 0 ? rstl_tiertest : tSvc.GetInt("tier", "", 0, 0, a);
 			if (t < 2 || t > 13) continue;
 			int s0 = a.CurSector.Index();
