@@ -48,7 +48,7 @@ the old Unlock RSQ Features switch. The owner reopened additions on 12-18. Every
 
 | What | Where |
 |---|---|
-| BD22's head hitboxes were monsters to Gun Bonsai: inflated XP on head shots, every upgrade fired on an invisible head (HE one-shot), head-shot kills were nobody's | EventHandler.zsc, PerPlayerStats.zsc (NoteHelperHit / TakeHelperHit), util.zsc IsBDHelper |
+| BD22's head hitboxes were monsters to Gun Bonsai: head shots paid XP for the hitbox's damage, not the monster's (rig: 119 for the hitbox vs 166 for the Baron's real 80), every upgrade fired on an invisible head (HE one-shot), head-shot kills were nobody's | EventHandler.zsc, PerPlayerStats.zsc (NoteHelperHit / TakeHelperHit), util.zsc IsBDHelper |
 | HE Shots, Explosive Death, Submunitions: DamageType "Extreme" -> PainType (upstream's own BD fix, 2025-06) | Explosive / ExplosiveDeath / Submunitions.zsc |
 | Leveling a tuned-down upgrade lost the level (upstream 0.10.7) | UpgradeBag.zsc |
 | Lightning: VM abort on a removed shocked monster; Revivification with no upgrade; VFX +NOINTERACTION (upstream) | Lightning.zsc |
@@ -65,10 +65,8 @@ the old Unlock RSQ Features switch. The owner reopened additions on 12-18. Every
   still blocks a drop depends on how LegenDoom / BD22 VR's RSLD layer drops a gun. **Test**: a legendary gun, Rapid
   Fire 4+ (`netevent bonsai-debug,w-up,::RapidFire 4`), try the drop. If it fails, skip SpeedUp while the gun is in a
   state outside Ready/Fire (resolve its Ready and Fire labels and test `InStateSequence`).
-- **BD22's dying bodies die twice.** A BD monster leaves a crawling / burning / slumped body that is a monster of its
-  own (-COUNTKILL) and dies again: Gun Bonsai pays its damage and runs OnKill a second time, so Explosive Death,
-  Submunitions, the leeches and War-Trophy-style counts fire twice per monster. Fix: OnKill skips -COUNTKILL bodies
-  (the series' `IsDyingBody` rule, VisualRewards helpers.zs); damage XP on them stays (finishing a crawler is a hit).
+- ~~BD22's dying bodies die twice.~~ **Fixed 12-18 20:34** (util.zsc IsDyingBody, PerPlayerStats.OnKill; rig: a DyingImp
+  set off Explosive Death before, nothing after). Damage XP on them stays.
 - **Homing Shots and Revivification** pick targets with the engine's own search, which can choose a head hitbox or a
   dying body. Check with a homing rocket at a Baron.
 - **Bandoliers breaks BD22** (and SoM says so): it multiplies *every* Ammo item, and BD22 uses Ammo items as
@@ -81,7 +79,10 @@ the old Unlock RSQ Features switch. The owner reopened additions on 12-18. Every
 
 ## 4. The owner's yes list
 
-### 4.1 Map Clear Bonus (owner: "cool idea")
+### 4.1 Map Clear Bonus (owner: "cool idea") -- BUILT 12-18 (rsq/zscript/mapclear.zs)
+Built as: the gun that earned the most XP on the map gets the level at once (no token yet); kills 90%, secrets 100%, items
+off by default; once a map. Still to do from below: the growing cost, the token, a STAGE CLEAR banner and RSQ Score's tally.
+
 Clearing a map pays a free weapon level, arcade STAGE CLEAR style.
 - Goals per map: kills %, secrets %, items % (each On/Off and a threshold), plus ALL CLEAR on top.
 - Points toward the next free level; the cost grows (1, 2, 3 ...) so it stays a bonus.

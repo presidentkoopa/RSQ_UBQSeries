@@ -27,6 +27,7 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | On a level-up screen, menu back | The level is put off, free: the screen closes, nothing is lost, and the level waits ("level up ready") until the info key opens it again | |
 | Gain enough player XP (Gun Bonsai's "gun levels per player level") | A player level waits: a longer flash, the sound and a message. With Gun Bonsai's "choices per player level" at 0 or 1 the upgrade is chosen for you | |
 | Press the info key while a player level waits and no weapon level does | The player level-up screen opens, titled LEVEL and the number, with cards from Gun Bonsai's player upgrades. It is worked the same way | GBOVR Menus and HUD: On (default) |
+| Clear a map: its kills and secrets (Map Clear Bonus's goals) | STAGE CLEAR: the gun that earned the most XP on the map (else the main hand's) is paid up to its next level, and that level waits as any other. Once a map, never again on a revisit. Your "win" sound, and a gold chip low in the view | RSQ Visual Rewards for the chip (else a line on screen) |
 | Press the info key with no level waiting | The STATUS screen opens. Left: PLAYER STATUS with your level, XP and your upgrades. Middle: a card for each hand's weapon with its picture, name, LV and XP. Right: each weapon's WEAPON STATUS, the list of its upgrades. Bottom: DESCRIPTION. The cursor starts on the main hand's weapon the first time and, with a weapon in each hand, on the other hand's weapon each time after | GBOVR Menus and HUD: On (default); a weapon in at least one hand |
 | On the STATUS screen, menu up or down | The cursor walks every row and wraps: the main hand's weapon, its upgrades, the off hand's weapon, its upgrades, then your player upgrades. DESCRIPTION shows the upgrade's text and numbers, or the weapon's name and class | |
 | On the STATUS screen with the cursor on a weapon, menu right or menu select | The cursor jumps to that weapon's first upgrade. Menu left jumps to your first player upgrade. With no upgrades there, nothing | |
@@ -66,12 +67,14 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 |---|---|---|
 | RSQ Gun Bonsai VR | (page) |  |
 
-<details><summary>RSQ Gun Bonsai VR (6 rows)</summary>
+<details><summary>RSQ Gun Bonsai VR (8 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **Levels** | | |
-| XP per Level | 2000 (0 to 10000) | XP a gun needs to level up. Each level after costs more. 0: Gun Bonsai's own. |
+| XP per Level | 4000 (100 to 10000) | XP every gun needs for its first level, fists and pistol too. Each level after costs more. |
+| Gun Levels per Player Level | 3 (1 to 20) | Gun levels you earn before a player level comes. |
+| Map Clear Bonus | On | Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings. |
 | **HUD** | | |
 | Ammo and Health Row | On | Ammo for each hand, Doom's face, health and armor along the bottom. |
 | Row Size | 1.5 (0.5 to 2) | How big the ammo and health row is. |
@@ -81,10 +84,14 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 
 </details>
 
-<details><summary>RSQ Gun Bonsai Vr: More Settings (19 rows)</summary>
+<details><summary>RSQ Gun Bonsai Vr: More Settings (23 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Map Clear Bonus** | | |
+| Clear: Kills | 90 (0 to 100) | Kills needed for a map clear, as a percent of the map's monsters. 0: not needed. |
+| Clear: Secrets | 100 (0 to 100) | Secrets needed for a map clear, as a percent of the map's secrets. 0: not needed. |
+| Clear: Items | 0 (0 to 100) | Items needed for a map clear, as a percent of the map's items. 0: not needed. |
 | **Basics** | | |
 | GBOVR Menus and HUD | On | The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own. |
 | Single HUD Follows | Main Hand | With Dual HUD off, which hand the single HUD follows: main, off, or the last to earn XP. |
@@ -162,10 +169,14 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 ## Fixes to Gun Bonsai
 
 - **Brutal Doom 22's head hitboxes.** BD22 hangs an invisible monster on each monster's head. Gun Bonsai took it for a
-  monster: a head shot paid XP for the hitbox's damage (multiplied by the hitbox's own damage factors and the 9999-hp
-  bonus), every upgrade fired on it (HE Shots exploded with that damage, elements burned an invisible thing), and the
-  monster's real damage, passed on by the hitbox, was nobody's: a head-shot kill never counted. Now a hitbox hit only
-  notes the gun, and the monster's damage that follows is credited to that gun.
+  monster: a head shot paid XP for the hitbox's damage, scaled as a 9999-hp monster, every upgrade fired on it (HE Shots
+  exploded at the head, elements burned an invisible thing), and the damage the hitbox passes on to the monster was
+  nobody's: a head-shot kill never counted. Now a hitbox hit only notes the gun, and the monster's damage that follows
+  is credited to that gun (rig, a BD22 Baron hit in the head for 40: it lost 80; the gun was paid 119 XP for the
+  hitbox before, 166 for the Baron's 80 now).
+- **One monster, one kill.** A BD22 or XMVE monster's dying body (crawling, burning, slumped, a last stand) dies a
+  second time; Explosive Death, Submunitions, the leeches and Revivification ran again on it (rig: a DyingImp set off
+  Explosive Death before, nothing now). Its damage still pays XP.
 - **HE Shots, Explosive Death and Submunitions** use the explosion as a PainType, not a DamageType (Gun Bonsai's own
   later fix for Brutal Doom).
 - **Leveling an upgrade you tuned down** on the STATUS screen raises its cap (Gun Bonsai 0.10.7's fix); before, the level

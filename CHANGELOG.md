@@ -3,6 +3,17 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-18: Gun Bonsai VR, Map Clear Bonus and one kill per monster (owner 20:34)
+
+- **Map Clear Bonus** (new, On): clear a map's kills (90%) and secrets (100%) and the gun that earned the most XP on it
+  gets a free level, STAGE CLEAR, with the "win" sound and a Visual Rewards chip. Once a map, never on a revisit. The
+  goals (kills, secrets, items; 0 = not asked) are on More Settings. Rig: BD22 MAP01, every monster killed: the rifle
+  went 0 -> 4000/4000 ("ready to level up"); with the secrets asked and none found, nothing.
+- **One monster, one kill**: BD22's and XMVE's dying bodies no longer run the kill upgrades a second time (rig: a
+  DyingImp set off Explosive Death before, nothing now).
+- Rig check of the head hitbox fix: a BD22 Baron hit in the head for 40 lost 80; the gun was paid for the hitbox
+  (119 XP) before, for the Baron's 80 (166 XP) now.
+
 ## 2026-12-18: Gun Bonsai VR, bug fixes from a code read of Gun Bonsai 0.10.6 (owner 19:31)
 
 - **Head shots in Brutal Doom 22 pay the right gun the right XP, and a head-shot kill is yours.** BD22's invisible head

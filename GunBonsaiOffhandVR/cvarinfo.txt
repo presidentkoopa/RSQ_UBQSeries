@@ -86,3 +86,11 @@ nosave int rsq_gb_level_cost = 4000;    // owner 2026-12-16 06:12: "change gbovr
 // GUN LEVELS PER PLAYER LEVEL (owner 2026-12-16 06:12: "first player level gotten at 3 gun levels"): Gun Bonsai's own
 // bonsai_gun_levels_per_player_level is 7 and a savegame restores it, so the patch keeps its own, nosave; 0 = use Gun Bonsai's.
 nosave int rsq_gb_player_levels = 3;
+
+// MAP CLEAR BONUS (owner 2026-12-18; rsq/zscript/mapclear.zs): a cleared map gives its best gun a free level. Each goal is the
+// percentage of the map's kills / secrets / items needed, 0 = not asked. Items default off: drops and mods add countable
+// items mid-map, so 100% is often out of reach.
+nosave int rsq_gb_mapclear = 1;
+nosave int rsq_gb_mc_kills = 90;
+nosave int rsq_gb_mc_secrets = 100;
+nosave int rsq_gb_mc_items = 0;

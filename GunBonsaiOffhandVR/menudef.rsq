@@ -165,6 +165,9 @@ OptionMenu "RSQ_MeleeOptions"
 	// owner 2026-12-16 06:12: 3 (Gun Bonsai's own is 7); 0 uses Gun Bonsai's
 	// tip: Gun levels you earn before a player level comes.
 	Slider "Gun Levels per Player Level", "rsq_gb_player_levels", 1, 20, 1, 0
+	// rsq/zscript/mapclear.zs (owner 2026-12-18)
+	// tip: Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings.
+	Option "Map Clear Bonus", "rsq_gb_mapclear", "OnOff"
 	StaticText " "
 	StaticText "HUD", 1
 	// tip: Ammo for each hand, Doom's face, health and armor along the bottom.
@@ -187,6 +190,15 @@ OptionMenu "RSQ_MeleeAdvanced"
 {
 	Class "RSQGBV_TipMenu"
 	Title "RSQ GUN BONSAI VR: MORE SETTINGS"
+	StaticText "Map Clear Bonus", 1
+	// each the percentage of the map's own count; 0 = not asked (mapclear.zs Goal)
+	// tip: Kills needed for a map clear, as a percent of the map's monsters. 0: not needed.
+	Slider "Clear: Kills", "rsq_gb_mc_kills", 0, 100, 5, 0, "rsq_gb_mapclear"
+	// tip: Secrets needed for a map clear, as a percent of the map's secrets. 0: not needed.
+	Slider "Clear: Secrets", "rsq_gb_mc_secrets", 0, 100, 5, 0, "rsq_gb_mapclear"
+	// tip: Items needed for a map clear, as a percent of the map's items. 0: not needed.
+	Slider "Clear: Items", "rsq_gb_mc_items", 0, 100, 5, 0, "rsq_gb_mapclear"
+	StaticText " "
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// On: the Mockup's screens, bottom row and breathing XP bars; Off: Gun Bonsai's own (rsq/ui/skin.zs)

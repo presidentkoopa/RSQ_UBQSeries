@@ -401,6 +401,31 @@ class TFLV_PerPlayerStats : Object play {
   // came from the hitbox, so it was nobody's: a headshot kill was never the player's kill. Now a hit on a hitbox only
   // notes which gun made it (NoteHelperHit); the monster's damage from that hitbox, a few tics later, is credited to that
   // gun as if it had hit the monster (TakeHelperHit, the event handler).
+  // RSQ PATCH (Map Clear Bonus, owner 2026-12-18 20:34; rsq/zscript/mapclear.zs): the XP each gun earned on this map,
+  // to find the one that carried it, and the maps already cleared (one bonus a map, never again on a revisit).
+  array<TFLV_WeaponInfo> mapXPInfos;
+  array<double> mapXPs;
+  array<String> clearedMaps;
+
+  void MapStart() { mapXPInfos.Clear(); mapXPs.Clear(); }
+
+  void TallyMapXP(TFLV_WeaponInfo info, double xp) {
+    let i = mapXPInfos.Find(info);
+    if (i == mapXPInfos.Size()) { mapXPInfos.Push(info); mapXPs.Push(xp); }
+    else mapXPs[i] += xp;
+  }
+
+  // the gun that earned the most XP on this map and is still the player's (null: none earned any)
+  TFLV_WeaponInfo MapMVP() {
+    TFLV_WeaponInfo best = null; double bx = 0;
+    for (int i = 0; i < mapXPInfos.Size(); ++i) {
+      let inf = mapXPInfos[i];
+      if (!inf || !inf.wpn || inf.wpn.owner != owner || inf.IsIgnored()) continue;
+      if (mapXPs[i] > bx) { bx = mapXPs[i]; best = inf; }
+    }
+    return best;
+  }
+
   const HELPER_HIT_TICS = 12;
   transient array<Actor> helperHits;
   transient array<Actor> helperShots;
@@ -1355,6 +1380,7 @@ class TFLV_PerPlayerStats : Object play {
   void AddXPTo(TFLV_WeaponInfo info, double xp) {
     if (!info || xp <= 0) return;
     info.AddXP(xp);
+    TallyMapXP(info, xp);   // RSQ PATCH: Map Clear Bonus
     int hand = HandHolding(info.wpn);
     if (hand >= 0) lastXPHand = hand;
     ShareSaberXP(info, xp);   // RSQ PATCH: Force Learns From the Saber
@@ -1493,6 +1519,10 @@ class TFLV_PerPlayerStats : Object play {
   }
 
   void OnKill(Actor shot, Actor target, TFLV_VR_Provenance forced = null) {
+    // RSQ PATCH (the double kill, owner 2026-12-18 20:34): a Brutal Doom / XMVE dying body (crawling, burning, slumped,
+    // a last stand) is the same monster dying a second time. Its kill was had when the monster fell: Explosive Death,
+    // Submunitions, the leeches, Revivification and the score's kill do not run again. (Its damage still pays XP.)
+    if (TFLV_Util.IsDyingBody(target)) return;
     upgrades.OnKill(PlayerPawn(owner), shot, target);
     double w = target ? max(1, target.GetSpawnHealth()) : 1;
     // VR PATCH (suite): a throw's kill queues a pooled entry, so the score it

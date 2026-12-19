@@ -1,0 +1,43 @@
+version "4.14"
+// TEST ONLY: BD22's head hitbox. netevent hb_test: a Baron in front of the player; its HeadHitbox is hit by the
+// player for 40; then the Baron's health and the gun's XP are printed.
+class HBProbe : EventHandler
+{
+	int phase, at; Actor baron; int hp0;
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name ~== "hb_test") { phase = 1; at = level.maptime; } }
+	override void WorldTick()
+	{
+		let p = players[consoleplayer].mo;
+		if (!p || !phase) return;
+		if (phase == 1)
+		{
+			baron = Actor.Spawn('BaronOfHell', p.Vec3Angle(160, p.angle), ALLOW_REPLACE);
+			
+			phase = 2; at = level.maptime;
+		}
+		else if (phase == 2 && level.maptime > at + 40)
+		{
+			Name hn = "HeadHitbox"; class<Actor> hb = hn;
+			Actor head = null;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.master == baron && hb && a is hb) { head = a; break; }
+			if (!baron || !head)
+			{
+				let it2 = ThinkerIterator.Create("Actor"); Actor b; String kids = "";
+				while (b = Actor(it2.Next())) if (baron && b.master == baron) kids = kids .. " " .. b.GetClassName();
+				Console.Printf("HB: no head; children:%s", kids);
+				phase = 0; return;
+			}
+			hp0 = baron.health;
+			Console.Printf("HB: %s hp %d, head %s", baron.GetClassName(), hp0, head.GetClassName());
+			head.DamageMobj(p, p, 40, 'Bullet');
+			phase = 3; at = level.maptime;
+		}
+		else if (phase == 3 && level.maptime > at + 12)
+		{
+			Console.Printf("HB: baron lost %d hp", baron ? hp0 - baron.health : -1);
+			phase = 0;
+		}
+	}
+}
