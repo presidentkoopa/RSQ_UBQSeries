@@ -143,6 +143,13 @@ Score lives. Score now counts again one second in. MAP08 at the first color: 144
 
 ## 2026-12-19: RSQ Ballistics, the room answers the fight (owner 04:11: "i authorize all seven of these")
 
+- **Debris is a third the size, wears the wall it came off, and stays all map** (owner 06:50-06:51). A chunk's skin is
+  the hit surface's own texture (`A_ChangeModel`). Landed chunks are PARKED (statnum 26, RSQ Optimization's trick: never
+  ticked again) and kept in a ring of 200 x Effects Amount, oldest out, no timer. None made beyond 1800 units of every player.
+- **Bursts by material** from RS_Ballistics' sprite library (burst.zs): chips, splinters, clods, glinting glass shards, a
+  bulb that pops with embers and soot, metal streaks and pops, a pipe that vents steam, a machine that keeps shorting.
+  Every piece has its own picture, size, turn, spin, tint and life; arcs are turned, mirrored and tinted.
+- **Monster Bullets Fly stands down for RSQ Optimization and RSQ SlowMo**, which already do it (one home a mechanic).
 - **Gun Smoke is removed** (owner 05:56: "without volumetrics it isn't worth it"): no haze of our own, and nothing is
   asked of the lighting's smoke any more. Hanging Dust (the puff at a hit) stays.
 - **Seven new rows on RSQ Ballistics' page, all on by default.** Sparks and Flashes, Stray Shots Break Lamps, Gun Smoke,

@@ -50,6 +50,14 @@ SlowMo draws at a hit, not its missile trails; which part is not found. Whether 
 `RSQBL_DebrisChunk` and `RSQBL_BulletRound` (SlowMo picks a slowed missile's trail by its class name), and the grit
 has a sprite (QuestZDoom draws a particle with no texture as a flat square). TestRig: `bt2 13` lists what spawns.
 
+### 2026-12-19 06:50: what RSQ Optimization taught, and what is still unread there
+
+Taken: parking (statnum 26) and a ring with no timer for landed chunks; nothing made out of every player's reach; its
+Hitscans Become Rounds owns monster hitscans (ours stands down). NOT read yet and likely worth it: emit.zs (its
+VisualThinker emitter with a parked list and a frame-time guard), paint.zs (old blood painted onto the floor when the
+ring is full: the same could paint rubble into our marks canvas), its PC / Quest budget sets.
+`out` is a reserved word: build.sh now refuses to build with one used as a name.
+
 ## 3. What the rig showed, and what nobody has seen
 
 Rig numbers are in `Ballistics/README.md` ("What the rig showed"). Pictures: `design/ballistics/`. Probes and the

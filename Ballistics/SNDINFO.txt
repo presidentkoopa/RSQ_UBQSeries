@@ -206,3 +206,9 @@ $limit rsqbl/land_dirt 3
 rsqbl/land_glassbig1       "sounds/rsqbl/land_glassbig/landig01.ogg"
 $random rsqbl/land_glassbig { rsqbl/land_glassbig1 }
 $limit rsqbl/land_glassbig 2
+
+rsqbl/steam1               "sounds/rsqbl/steam/steaam04.ogg"
+rsqbl/steam2               "sounds/rsqbl/steam/steaam05.wav"
+rsqbl/steam3               "sounds/rsqbl/steam/steaam06.ogg"
+$random rsqbl/steam { rsqbl/steam1 rsqbl/steam2 rsqbl/steam3 }
+$limit rsqbl/steam 2

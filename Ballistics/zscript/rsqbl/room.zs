@@ -26,16 +26,17 @@ class RSQBL_Glint : PointLight
 }
 
 // A chunk of the wall: one of the owner's RS_Ballistics debris models (MODELDEF.rsqbl).
-// COST (the engine survey, 17 fact 1: every translucent thing is its own sorted draw, once an eye): a chunk is drawn
-// SOLID, in the batch-friendly opaque pass, until its last second, when it fades. And once it lies still it stops
-// being simulated: its Tick does nothing but count (no physics, no state machine), so a floor of rubble costs a
-// counter a piece.
-// ITS NAME MATTERS: RSQ SlowMo gives every slowed missile a trail by its class name, and leaves alone the ones whose name
-// has "debris" or "chunk" in it. Named RSQBL_Chip it got SlowMo's afterimage, which for a model with no sprite picture
-// is a flat colored square: squares trailing every chunk in slow motion (the owner saw it in the headset, 12-19 05:13).
+// HOW IT IS KEPT CHEAP, the way RSQ Optimization keeps Brutal Doom's meat and limbs (its chunks.zs; owner 2026-12-19
+// 06:50: "did you look at RSQ Optimize at all for ideas"):
+//   1. SOLID. Drawn with the solid things, never sorted with the see-through ones (engine survey 17, fact 1).
+//   2. PARKED. The tic it lands it is moved to statnum 26, RSQ Optimization's parked-actor list: the engine never
+//      ticks it again. It is still drawn, still saved, still carried by a lift. A floor of rubble costs no script
+//      and no physics at all, only its draws.
+//   3. A RING, NOT A TIMER. Parked chunks never time out: they stay for the whole map, and past the limit (CHIP_LIVE x
+//      Effects Amount) the oldest one goes. So the room fills up as the fight goes on, and never past what was budgeted.
 class RSQBL_DebrisChunk : Actor
 {
-	int age, life, fr;
+	int age, fr;
 	double spin;
 	bool rest;
 	Sound land;
@@ -60,27 +61,19 @@ class RSQBL_DebrisChunk : Actor
 	}
 	override void Tick()
 	{
-		if (rest)
-		{
-			if (++age > life)
-			{
-				if (age == life + 1) A_SetRenderStyle(1.0, STYLE_Translucent);
-				alpha -= 0.04;
-				if (alpha <= 0.02) Destroy();
-			}
-			return;
-		}
 		Super.Tick();
 		if (bDestroyed) return;
 		frame = fr;             // (a frame set once after the spawn did not stay: rig 12-19)
 		age++;
 		if (bMissile && age < 175) { angle += spin; pitch += spin * 0.7; roll += spin * 0.4; return; }
-		// it has landed: it lies flat, says so once, and is left alone
+		// it has landed: it lies flat, says so once, and is parked (never ticked again)
 		rest = true;
 		bMissile = false;
 		vel = (0, 0, 0);
 		pitch = 0; roll = 0;
 		if (land && pos.z <= floorz + 4) A_StartSound(land, CHAN_BODY, 0, 0.4, ATTN_NORM);
+		ClearInterpolation();
+		ChangeStatNum(26);      // RSQ Optimization's STAT_PARKED_ACTOR
 	}
 	States
 	{
@@ -98,8 +91,9 @@ class RSQBL_Arc : Actor
 {
 	Default
 	{
-		RenderStyle "Add";
+		RenderStyle "AddShaded";
 		Scale 0.45;
+		+ROLLSPRITE;
 		+NOBLOCKMAP;
 		+NOGRAVITY;
 		+NOINTERACTION;
@@ -118,10 +112,10 @@ extend class RSQBL_Handler
 {
 	const FLASH_TIC = 2;            // lights a tic
 	const FLASH_REST = 5;           // tics before the same 64-unit square flashes again
-	const CHIP_TIC = 4;
-	const CHIP_LIVE = 90;           // at Effects Amount 1 (resting chunks are solid draws and are not simulated)
+	const CHIP_TIC = 6;
+	const CHIP_LIVE = 200;          // at Effects Amount 1: parked chunks cost only their draw, so there may be many
+	const CHIP_FAR = 1800.0;        // no chunk is made further than this from every player
 	const WEAR_HITS = 6;            // hits on one 32-unit spot before it crumbles
-	const CHIP_LIFE = 420;          // twelve seconds on the floor
 	const INC_NEAR = 120.0;         // a monster's shot this close to your head is "at you"
 	const INC_REST = 4;
 
@@ -243,7 +237,8 @@ extend class RSQBL_Handler
 	{
 		if (!rsqbl_flash || level.maptime - arcTic < 8) return;
 		arcTic = level.maptime;
-		Actor.Spawn('RSQBL_Arc', at + n * 4);
+		let a = Actor.Spawn('RSQBL_Arc', at + n * 4);
+		if (a) DressArc(a, 1.0);        // burst.zs
 		SoundAt(at, "rsqbl/hit_electric", 0.7);
 	}
 
@@ -319,7 +314,7 @@ extend class RSQBL_Handler
 
 	// A SPOT THAT KEEPS BEING HIT COMES APART (the lobby's pillars): every WEAR_HITS hits on one 32-unit spot it
 	// drops a big piece and a heavy burst of dust. One a tic.
-	void Wear(Vector3 hp, Vector3 n, Name mat)
+	void Wear(Vector3 hp, Vector3 n, Name mat, TextureID skin)
 	{
 		if (!rsqbl_chips) return;
 		int key = (int(floor(hp.x / 32)) & 0x7FF) | ((int(floor(hp.y / 32)) & 0x7FF) << 11) | ((int(floor(hp.z / 32)) & 0x1FF) << 22);
@@ -327,17 +322,23 @@ extend class RSQBL_Handler
 		wearAt.Insert(key, c);
 		if (c % WEAR_HITS || crumbleTic == level.maptime) return;
 		crumbleTic = level.maptime;
-		Chips(hp, n, mat, 60, true);
+		Chips(hp, n, mat, 60, true, skin);
 		if (rsqbl_dust) Dust(hp + n * 5, n, mat, 60, true);
 		Say(String.Format("crumble: the spot at %.0f %.0f %.0f has taken %d hits", hp.x, hp.y, hp.z, c));
 	}
 
-	void Chips(Vector3 hp, Vector3 n, Name mat, int dmg, bool crumble = false)
+	void Chips(Vector3 hp, Vector3 n, Name mat, int dmg, bool crumble, TextureID skin)
 	{
 		if (!rsqbl_chips) return;
 		if (chipTic != level.maptime) { chipTic = level.maptime; chipN = 0; }
-		int want = crumble ? 3 : dmg >= 40 ? 2 : (dmg >= 12 || random[rsqblfx](0, 2) == 0) ? 1 : 0;
-		int perTic = int(CHIP_TIC * Amt()) + (crumble ? 3 : 0), live = int(CHIP_LIVE * Amt());
+		// nobody near enough to see it: nothing is made (a player's place is game state: the same on every machine)
+		bool near = false;
+		for (int i = 0; !near && i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo && level.Vec3Diff(players[i].mo.pos, hp).Length() < CHIP_FAR) near = true;
+		if (!near) return;
+		// small pieces, and several: a light round 1 or 2, a heavy one 2 or 3, a spot coming apart 6
+		int want = crumble ? 6 : dmg >= 40 ? 3 : dmg >= 12 ? 2 : random[rsqblfx](1, 2);
+		int perTic = int(CHIP_TIC * Amt()) + (crumble ? 6 : 0), live = int(CHIP_LIVE * Amt());
 		for (int i = 0; i < want && chipN < perTic; i++)
 		{
 			for (int k = chipActs.Size() - 1; k >= 0; k--) if (!chipActs[k]) chipActs.Delete(k);
@@ -354,13 +355,15 @@ extend class RSQBL_Handler
 			bool big = small < total && ((crumble && i == 0) || (dmg >= 16 && random[rsqblfx](0, 1)));
 			c.fr = big ? random[rsqblfx](small, total - 1) : random[rsqblfx](0, max(0, small - 1));
 			c.land = LandSound(DebrisKind(mat), big);
+			// IT WEARS THE WALL IT CAME OFF: the surface's own texture is its skin (glass, bulbs and circuit boards keep theirs)
+			if (skin.IsValid() && mat != 'glass' && mat != 'light' && mat != 'tech' && mat != 'screen')
+				c.A_ChangeModel("", 0, "", "", 0, "", TexMan.GetName(skin));
 			c.frame = c.fr;
-			double sc = (dmg < 12 ? 0.8 : dmg < 40 ? 1.0 : 1.3) * frandom[rsqblfx](0.8, 1.25);
+			double sc = (dmg < 12 ? 0.8 : dmg < 40 ? 1.0 : 1.25) * frandom[rsqblfx](0.75, 1.3);
 			c.scale = (sc, sc);
 			c.vel = n * frandom[rsqblfx](2.0, 5.0) + (frandom[rsqblfx](-1.6, 1.6), frandom[rsqblfx](-1.6, 1.6), frandom[rsqblfx](0.5, 3.5));
 			c.spin = frandom[rsqblfx](-28, 28);
 			c.angle = frandom[rsqblfx](0, 360);
-			c.life = CHIP_LIFE + random[rsqblfx](0, 105);
 		}
 	}
 

@@ -197,7 +197,7 @@ class RSQBL_Handler : EventHandler
 		{
 			if (rsqbl_holes) AddMark(hp - n * 0.4, Hard(mat) ? MK_SCAR : MK_PIT, MarkSize(dmg));
 			if (rsqbl_dust) Dust(hp + n * 3, n, mat, dmg);
-			Struck(owner, hp, n, mat, dmg, first, owner && !owner.player);
+			Struck(owner, hp, n, mat, dmg, first, owner && !owner.player, tr.HitTexture);
 		}
 		if (!first || Wet(mat)) return;
 		if (TryRicochet(owner, hp, n, dir, mat, dmg)) return;
@@ -206,17 +206,17 @@ class RSQBL_Handler : EventHandler
 
 	// What the room does when a shot lands on a dry surface (room.zs), whoever fired it and however it flew.
 	// direct: a player's own first shot.
-	void Struck(Actor owner, Vector3 hp, Vector3 n, Name mat, int dmg, bool direct, bool mon)
+	void Struck(Actor owner, Vector3 hp, Vector3 n, Name mat, int dmg, bool direct, bool mon, TextureID skin)
 	{
-		Chips(hp, n, mat, dmg);
-		Wear(hp, n, mat);
+		Chips(hp, n, mat, dmg, false, skin);
+		Wear(hp, n, mat, skin);
 		// the wall impact is ours (rsqbl_impacts, the service's "owns.impacts": a weapon set's own pack stands down);
 		// with Wall Impacts set to Weapon Set, a loaded set's pack makes its own and we leave the grit and the sound out
 		Name hitName = 'RSQ_Hit';
 		class<Object> setHit = hitName;
 		if (!setHit || rsqbl_impacts)
 		{
-			Grit(hp + n * 2, n, mat, dmg < 12 ? 2 : 3, 1.0);
+			Burst(hp, n, mat, dmg);     // burst.zs: what flies off, by what was hit
 			HitSound(hp, mat);
 		}
 		if (Hard(mat) && mat != 'light' && Flash(hp + n * 5, 0xFFC878, 110, 2))

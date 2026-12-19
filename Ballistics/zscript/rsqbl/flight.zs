@@ -171,7 +171,7 @@ extend class RSQBL_Handler
 							{
 								Actor by = null;
 								if ((flKind[k] & 1) == 0) for (int i = 0; !by && i < MAXPLAYERS; i++) if (playeringame[i] && a && a.target == players[i].mo) by = players[i].mo;
-								Struck(by, tr.HitLocation, n, mat, flDmg[k], false, (flKind[k] & 1) != 0);
+								Struck(by, tr.HitLocation, n, mat, flDmg[k], false, (flKind[k] & 1) != 0, tr.HitTexture);
 							}
 						}
 					}

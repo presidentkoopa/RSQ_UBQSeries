@@ -13,6 +13,7 @@ version "4.14"
 #include "zscript/rsqbl/bounce.zs"     // ricochets, and shots through thin cover
 #include "zscript/rsqbl/debristab.zs"  // the debris models' table (generated: tools/gen_debris.py)
 #include "zscript/rsqbl/room.zs"       // the room answers: flashes, lamps going out, gun smoke, rubble, incoming fire
+#include "zscript/rsqbl/burst.zs"      // what flies off a hit, by what was hit (the RS_Ballistics effect library)
 #include "zscript/rsqbl/react.zs"      // monsters flinch; the beat of slow motion on a trick kill (asked of RSQ SlowMo)
 #include "zscript/rsqbl/rounds.zs"     // a monster's hitscan flies as a real round
 #include "zscript/rsqbl/service.zs"    // what other mods may ask by name

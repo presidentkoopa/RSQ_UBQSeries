@@ -27,7 +27,7 @@ for i, (m, col) in enumerate(MATS):
     spr = 'RBM%d' % i
     for k, n in enumerate(order):
         shutil.copy(os.path.join(SRC, m, n + '.md3'), os.path.join(dst, m, n + '.md3'))
-        md.append('Model RSQBL_DebrisChunk { Path "%s" Model 0 "%s/%s.md3" Skin 0 "skin_%s.png" Scale 4.5 4.5 4.5 USEACTORPITCH USEACTORROLL FrameIndex %s %s 0 0 }'
+        md.append('Model RSQBL_DebrisChunk { Path "%s" Model 0 "%s/%s.md3" Skin 0 "skin_%s.png" Scale 2.2 2.2 2.2 USEACTORPITCH USEACTORROLL FrameIndex %s %s 0 0 }'
                   % (dst, m, n, m, spr, chr(65 + k)))
     tab.append("		case '%s': return '%s', %d, %d;" % (m, spr, len(order), len(small)))
     frames.append('		%s %s 0;' % (spr, ''.join(chr(65 + k) for k in range(len(order)))))

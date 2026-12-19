@@ -106,9 +106,11 @@ Real QuestZDoom 17.3 on the series' Linux rig, Brutal Doom 22 + BD22 VR Reloaded
 ## How it is kept cheap
 
 - **A chunk is a solid 3D model**, drawn with the solid things, not sorted with the see-through ones. It turns see-through only for its last second, to fade.
-- **A chunk that has landed is not simulated.** No physics and no state machine: it only counts down.
+- **A chunk that has landed is parked**, the way RSQ Optimization parks Brutal Doom's meat and limbs: the engine never runs it again. It stays for the whole map; past the limit the oldest goes.
+- **No chunk is made far from every player** (1800 units).
+- **A burst is a handful of single pictures the engine flies by itself**, at most 4 bursts a tic at Normal.
 - **A spray of sparks is one picture**, with two to six single sparks that fall. It was up to eighteen.
-- **Everything has a limit a tic and a limit alive**, scaled by Effects Amount. At High: 135 chunks, 135 dust puffs, 2 lights a tic.
+- **Everything has a limit a tic and a limit alive**, scaled by Effects Amount. At High: 300 chunks, 135 dust puffs, 2 lights a tic.
 - **Lights are asked of the lighting pack at most twice a tic**, never once a pellet.
 - **Measured on the rig's two cloud CPU cores:** 300 shots in one tic cost 6.7 ms with RSQ Ballistics and 1.8 ms without, so about 0.016 ms a shot, 0.15 ms for a nine-pellet blast. That is script cost only. What the GPU pays in a headset is NOT measured.
 

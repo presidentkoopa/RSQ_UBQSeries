@@ -52,6 +52,13 @@ extend class RSQBL_Handler
 	bool MonsterRound(WorldEvent e)
 	{
 		if (!rsqbl_on || !rsqbl_rounds) return false;
+		// ONE HOME A MECHANIC: RSQ Optimization already turns a monster's hitscan into a round (its Hitscans Become
+		// Rounds, and better: where its round lands the shooter fires the very same hitscan), and RSQ SlowMo does it
+		// while the world is slowed. With either doing it, ours stands down. Ours is for a game with neither.
+		Name on = 'RSQGO_Manager', sm = 'RSQSM_Service';
+		class<Object> opt = on, slow = sm;
+		if (opt && CvarOn('rsqgo_rounds_hitscans')) return false;
+		if (slow && CvarOn('rsqsm_rounds')) return false;
 		Actor sh = e.Thing;
 		if (!sh || sh.player || !sh.bIsMonster || sh is 'RSQBL_Shooter') return false;
 		if (e.AttackLineFlags & (LAF_NOINTERACT | LAF_ISMELEEATTACK)) return false;
