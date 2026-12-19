@@ -162,3 +162,62 @@ Gun Bonsai VR already knows each hand's gun. A synergy is a bonus when the two h
 - **Weighted offers**: an upgrade passed on three times drops out of the next two offers; an upgrade you own is twice as
   likely (builds deepen).
 - **Rarity**: a 10% chance an offer card is GOLD (+2 levels). The card already has a frame to light up.
+
+## 6. Legendaries in two hands (owner 2026-12-19 00:55, a plan to decide)
+
+"if i currently have a legendary rifle and i buy another one from a kiosk, it can go to the offhand / dual equivalent,
+right? or ... just have it overwrite ... we need to have a plan on how to handle a third legendary. im leaning towards not
+splitting them, but we lose so much possibility that way."
+
+**Today** (BD22 VR Reloaded 3.0.6.1, zscript/rsld/l1_legend.zs, kiosk.zs): one legendary per gun TYPE. Its off-hand copy
+(RSQ_Off_<Gun>) and its Purist / Dual copies share the record (RSLD_Data.BaseGun). The kiosk sells only to a gun with no
+legendary ("guns" "free"; "give" leaves a second one lying, 2), so a second legendary Rifle is never offered.
+LegenDoom's own LD<Slot> tokens are a mirror of the hand(s) (main first). The effects themselves are BD22 VR's own and
+already ask per hand (RSLD_Legend.Hand(p, hand)).
+
+**Recommended: split by hand, the buying hand chooses.**
+- Records keyed by gun AND hand: the off-hand copy gets its own record. Dual copies stay with the main hand's.
+- The kiosk already works by hand (point a hand, pull that trigger): **the hand that buys gets it**. A Rifle with a
+  legendary in the main hand can still be sold one for the off hand.
+- **The third**: buying with a hand whose gun already has one REPLACES that hand's (the compare card already shows
+  "yours" for the offer: it reads that hand). No inventory of spares, no menu: the hand is the slot.
+- Gun Bonsai VR already keeps a WeaponInfo (and its LegenDoom data) per hand's gun; the gauge row already draws per hand.
+- Costs: LegenDoom's own pickup / info screens mirror one power per slot (main hand first; our card and gauge row show
+  both); Miniboss's kiosk offers a gun while either hand's copy is free; BD22 VR Reloaded's record (RSLD_GunBind) and
+  "free" / "give" / "yours" take a hand. Work is in the BD22 VR Reloaded repo (lane L1) and RSQ Miniboss's kiosk.
+
+**Not splitting** (the owner's lean): the second buy overwrites the gun's one legendary (give with replace true), the
+compare card says REPLACES. Smallest change: the kiosk stops filtering to free guns. Loses: two powers on one gun type.
+
+## 7. GBOVR with the rest of the series (owner 2026-12-19: "we have shieldsaw and saber and grenades ... RSQ Monsters has
+a challenging set, and the colored Tiers are lethal")
+
+Facts checked 12-19: XP already follows the tiers (RSQ Monsters raises StartHealth, so damage XP and Gun Bonsai's
+spawn-health bonus rise with the colour, to x2.5 health at Red). The series' melee weapons level as MELEE (bonsairc.rsq).
+GBOVR already has Style XP from RSQ Score (rsq/zscript/stylexp.zs). Every mod below exposes a service or token by name.
+
+### 7.1 Signature upgrades for the series' own weapons (Gun Bonsai upgrades, IsSuitableForWeapon by class)
+- **QuestSaber**: *Riposte* (a shot your blade deflects homes on its shooter, +damage a level); *Long Throw* (the
+  thrown saber rings one more monster a level).
+- **ShieldSaw**: *Ricochet* (the thrown shield chains to one more marked monster a level); *Bulwark* (a block refunds
+  health); *Grinder* (the held saw's grind damage).
+- **Whip**: *Long Lash* (swing arc and reach); *Shockwave* (the crack's knock-up radius).
+- **Melee fists**: *Iron Fist*, *Headlock Throw* damage.
+- **Grenade** (held items, not Gun Bonsai weapons): player upgrade *Demolitions* (cook window, blast radius, an extra
+  pin-pull type).
+
+### 7.2 Player abilities from the series' movement and tools
+- *Bullet Time* (SlowMo: longer, cheaper; Crisis Dive hang time). *Hookshot* (Grapple: kick damage, faster re-hook).
+- *Strong Arm* (DistanceGrab: barrel throw damage and range). *Long Legs* (the saber's equipped-only high jump as a
+  player-wide upgrade, more with melee in hand; check QuestSaber's jump first).
+- *Lock-On* (one shared lock count for the saber throw, ShieldSaw ring and FnF; read each mod's lock first).
+
+### 7.3 Answering the colour tiers (they are lethal)
+- Tier powers to counter: Green acid patches, Brown heal / shield aura, Red rage and death bolts, plus each colour's
+  damage x1.11..1.83. Defensive player upgrades aimed at them: *Hazmat* (acid patch damage, check its damage type against
+  Gun Bonsai's HazardSuit), *Disruptor* (a hit stops a Brown's heal pulse for 3 s), *Executioner* (+damage to a raging Red).
+- *Tier Hunter*: XP x(1 + 0.1 a colour above Common) on top of what the health already pays, so climbing the ladder is
+  how you level fastest (the arcade answer to "lethal").
+- Miniboss: *Exploit* (+damage to a WEAK! point, longer CRITICAL!); the kiosk's legendary on a gun with Gun Bonsai levels.
+
+### 7.4 Two hands (section 5.2 kept): Crossfire, Hammer and Anvil (saber / ShieldSaw / fist hand + gun hand), Twin Set.
