@@ -163,7 +163,7 @@ Gun Bonsai VR already knows each hand's gun. A synergy is a bonus when the two h
   likely (builds deepen).
 - **Rarity**: a 10% chance an offer card is GOLD (+2 levels). The card already has a frame to light up.
 
-## 6. Legendaries in two hands -- DECIDED: SPLIT (owner 2026-12-19 01:03: "split")
+## 6. Legendaries in two hands -- DECIDED: SPLIT (owner 2026-12-19 01:03: "split") -- BUILT: BD22 VR Reloaded 3.0.6.2 + RSQ Miniboss (12-19, rig-tested; headset pending)
 
 "if i currently have a legendary rifle and i buy another one from a kiosk, it can go to the offhand / dual equivalent,
 right? or ... just have it overwrite ... we need to have a plan on how to handle a third legendary. im leaning towards not

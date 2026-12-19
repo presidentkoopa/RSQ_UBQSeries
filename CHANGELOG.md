@@ -3,6 +3,15 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: Legendaries split by hand: RSQ Miniboss's kiosk (with BD22 VR Reloaded 3.0.6.2)
+
+- Each hand's copy of a gun now has its own legendary (BD22 VR Reloaded 3.0.6.2). **The kiosk sells to the hand that
+  pulls the trigger.** If that hand's gun already has one, it is **replaced**: the card's bottom line says
+  "TRIGGER: REPLACES MAIN HAND'S" (or OFF HAND'S), and its compare column is headed MAIN HAND / OFF HAND, for the hand
+  pointing at the offer. A gun is offered while either hand's copy is free. With an older BD22 VR the kiosk refuses as
+  before. Rig (`TestRig/gbovr/lsprobe`, your order): main, off, then a third on the main hand replaced only the main.
+  The hand pointing at the card is not rig-tested (it needs the headset).
+
 ## 2026-12-19: RSQ Optimization, the 8 "Bad hex number: Al" warnings gone
 
 - BD22 writes `BloodColor "Alien"`, which the engine can't read: it warns and falls back to black. The generated gore

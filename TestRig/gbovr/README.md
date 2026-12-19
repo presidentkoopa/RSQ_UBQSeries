@@ -27,6 +27,10 @@ Probes (zip each folder into a pk3, load it last):
   DyingImp; prints what it locks onto), `hr_reviv` (an Imp killed at health+1 with Revivification armed). 2026-12-19:
   not registered; DyingImp CANTSEEK by its first tic, the rocket went to a live MinigunGuy (pushed build: the DyingImp,
   10 tics); the Imp raised as a friendly minion. (10000 damage gibs it: nothing to raise.)
+- `lsprobe`: `netevent ls_test` -- legendaries split by hand: the kiosk service sells three Rifle offers (main, off,
+  main), then drops and a faked old save. 2026-12-19 with BD22 VR Reloaded 3.0.6.2 + RSQ Miniboss: main AntiTree, off
+  Wrangler, the third replaced the main only; a drop with both full: 2 (lying); off emptied: the drop went there; the
+  old save got the main record on the off copy too.
 - **The rig keeps settings**: a cvar set in a run's script is saved to `/tmp/r/config` and holds in the next run. Set
   every cvar a test depends on in its own script (`rsq_gb_mapclear 1` before a map clear test).
 

@@ -1,0 +1,61 @@
+version "4.14"
+// TEST ONLY: legendaries split by hand (BD22 VR Reloaded 3.0.6.2, 2026-12-19). netevent ls_test: the player carries the
+// Rifle and its off-hand copy (RSQ_Off_Rifle), held one in each hand; the kiosk service sells three Rifle offers
+// (main, off, main again), then a drop is given with both full and with the off hand's record emptied, then a save from
+// before the split is faked and migrated. Each step prints both hands' records.
+class LSProbe : EventHandler
+{
+	int phase;
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name ~== "ls_test") phase = 1; }
+	static String Rec(PlayerPawn p, String g) { String e; int r, l; [e, r, l] = RSLD_Legend.OfGun(p, g); return e == "" ? "-" : String.Format("%s/%d", e, r); }
+	static void Show(PlayerPawn p, String what)
+	{
+		String he, oe; int hr, orr; Weapon hw, ow;
+		[he, hr, hw] = RSLD_Legend.Hand(p, RSLD.MAIN);
+		[oe, orr, ow] = RSLD_Legend.Hand(p, RSLD.OFF);
+		Console.Printf("LS: %s -> main rec %s, off rec %s | fires: main %s (%s), off %s (%s)", what, Rec(p, "Rifle"), Rec(p, "RSQ_Off_Rifle"),
+			he == "" ? "-" : he, hw ? hw.GetClassName() : 'none', oe == "" ? "-" : oe, ow ? ow.GetClassName() : 'none');
+	}
+	override void WorldTick()
+	{
+		if (phase != 1) return;
+		phase = 0;
+		let p = players[consoleplayer].mo;
+		let svc = ServiceIterator.Find("RSLD_KioskService").Next();
+		if (!p || !svc) { Console.Printf("LS: no player or no service"); return; }
+		Console.Printf("LS: ready %d guns.v %d", svc.GetInt("ready", "", 0, 0, null), svc.GetInt("guns.v", "", 0, 0, null));
+		p.GiveInventory("Rifle", 1); p.GiveInventory("RSQ_Off_Rifle", 1);
+		let rw = Weapon(p.FindInventory("Rifle")), ow = Weapon(p.FindInventory("RSQ_Off_Rifle"));
+		if (rw) p.player.ReadyWeapon = rw;
+		if (ow) { ow.bOffhandWeapon = true; p.player.OffhandWeapon = ow; }
+		String offers = svc.GetString("roll.gun", "Rifle", 3, 1, null);
+		Array<String> of; offers.Split(of, ";");
+		Console.Printf("LS: offers %s", offers);
+		if (of.Size() < 3) { Console.Printf("LS: fewer than 3 offers"); return; }
+		Console.Printf("LS: free guns: %s", svc.GetString("guns", "free", 0, 0, p));
+		Show(p, "start");
+		Console.Printf("LS: sale 1 (main hand) %s: give %d", of[0], svc.GetInt("give", of[0], 0, 0, p));
+		Show(p, "after sale 1");
+		Console.Printf("LS: free guns now: %s; yours main '%s' off '%s'", svc.GetString("guns", "free", 0, 0, p), svc.GetString("yours", of[1], 0, 0, p), svc.GetString("yours", of[1], 1, 0, p));
+		Console.Printf("LS: sale 2 (off hand) %s: give %d", of[1], svc.GetInt("give", of[1], 1, 0, p));
+		Show(p, "after sale 2");
+		Console.Printf("LS: free guns now: '%s'", svc.GetString("guns", "free", 0, 0, p));
+		Console.Printf("LS: sale 3 (main hand, the third) %s: give %d", of[2], svc.GetInt("give", of[2], 0, 0, p));
+		Show(p, "after sale 3");
+		// a drop with both hands full: stays lying (2)
+		Array<String> f; of[0].Split(f, "|");
+		Console.Printf("LS: a drop with both full: %d", RSLD_Legend.Give(p, f[0].ToInt(), f[1].ToInt(), f[2], "Rifle", false));
+		RSLD_Legend.Set(p, "RSQ_Off_Rifle", "", -1);
+		Show(p, "off hand's record emptied");
+		Console.Printf("LS: a drop now: %d", RSLD_Legend.Give(p, f[0].ToInt(), f[1].ToInt(), f[2], "Rifle", false));
+		Show(p, "after the drop");
+		// a save from before the split: only the main record, splitVer 0
+		let b = RSLD_GunBind(p.FindInventory("RSLD_GunBind"));
+		RSLD_Legend.Set(p, "RSQ_Off_Rifle", "", -1);
+		b.splitVer = 0;
+		Show(p, "faked old save (before Norm)");
+		RSLD_GunBind.Get(p);
+		Show(p, "old save migrated");
+		Console.Printf("LS: records: %d", b.lgGun.Size());
+	}
+}
