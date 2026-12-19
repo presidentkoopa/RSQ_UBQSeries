@@ -18,8 +18,7 @@ Only RSQ Glow In The Dark (THE FIELD) was designed with the engine's costs in mi
    profile names the top ones (expected 3–5), those get redesigned, the rest are left alone.
 2. **Shadows (THE FIELD's shadow walk) are dropped from the normal set.** They stay as a **high-end, experimental, not
    recommended** feature. This is the owner's own decision and outranks the standing rule "new features default on"
-   for this one feature. Making that change in the menu, its default and its wording belongs to the lighting lane:
-   tell them, don't edit their files.
+   for this one feature. This lane makes the change: the menu, the default (off) and the wording.
 
 ## What is measured (optimization lane, 2026-12-19; full detail in `design/OPTIMIZATION_PLAN.md`)
 
@@ -69,18 +68,17 @@ What it **is**, from the code read and the one fix measured so far:
    Console prints).
 
 A **shared base** (one small RSQ core pack, or a service in an existing one, that holds the shared lists and the tic
-scheduler) probably does more than tuning mods one by one. **Several of these mods belong to other lanes**
-(`WHO_OWNS_WHAT.md` in the repo): agree the shared base with them before building, or two lanes will build it twice.
+scheduler) probably does more than tuning mods one by one. This lane owns all of it: build the shared base once and
+move the mods onto it.
 
 ## Where things are
 
 **Repo:** `presidentkoopa/RSQ_UBQSeries`.
 - `optimization-plan`: `design/OPTIMIZATION_PLAN.md`, the findings (`OPTIMIZATION_FINDINGS_ENGINE/SHADERS/CONTENT.md`),
-  `design/NOTE_TO_LIGHTING_LANE_FROM_OPTIMIZATION.md`, and this handoff as `design/STRUCTURE_LANE_HANDOFF.md`.
-- `optimization-fixes-b34`: every fix built so far, on the lighting lane's build 34. A1–A7, A11a and A12 (shader, same
+  and this handoff as `design/STRUCTURE_LANE_HANDOFF.md`.
+- `optimization-fixes-b34`: every fix built so far, on Glow In The Dark build 34 (the latest). A1–A7, A11a and A12 (shader, same
   picture); B1 and B2 (scripts); C2 (`rstl_eyeshadow`, default on = today's look). **Not merged, not in his rotation.**
-  The lighting lane was asked to stay off: field.glsl, torch.glsl, build_field.py, things.zs, field.zs, frames.zs,
-  CVARINFO.txt.
+  This lane picks it up: time it (runs below), merge it, then build on it.
 - `optimization-fixes`: the same work on build 31. Kept as a record only.
 
 **Engine source** (read only, never changed): `presidentkoopa/RSQ_EngineSurvey`, `QZD_17.3/`.
@@ -145,6 +143,7 @@ names were not unique per class), prof3 has the fix.
 2. **Write the "what costs what" sheet** from RSQ_EngineSurvey for the calls those top items use.
 3. **For each of the top 3–5 mods:** read its structure, write a one-page redesign (same features, same look), and
    show the owner the list of mods and the expected gain. One question, as a selectable answer. Then build.
-4. **Agree the shared base** (monster list, tic scheduler) with the lanes that own those mods; build it once.
+4. **Build the shared base** (monster list, tic scheduler) once, and move the top mods onto it.
 5. **Time each redesign** against unpatched on the rig: same plan, pinned look and seed, at least two runs each.
-6. **Tell the lighting lane** about the shadows decision, and that `optimization-fixes-b34` is ready to merge.
+6. **Make the shadows change** (experimental, off by default, marked not recommended), and merge
+   `optimization-fixes-b34` once its timing runs are read.

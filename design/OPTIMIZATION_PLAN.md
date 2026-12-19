@@ -281,7 +281,7 @@ so for a frame or two after a map loads they can disagree, and the picture would
 
 1. **Shadows leave the normal set.** They stay as a high-end, experimental, not recommended feature (owner: "I'm
    willing to walk away from shadows, leave it as a high end experimental and not recommended feature"). This outranks
-   "new features default on" for this one feature. The menu, default and wording are the lighting lane's to change.
+   "new features default on" for this one feature. The new lane makes that change.
 2. **The processor floor is attacked by structure, not features.** The costliest RSQ mods, named by the profiler and
    not all 28, are redesigned: shared live lists instead of whole-map walks, event-driven instead of polling, answers
    cached per class, periodic work spread over tics, UI code that only draws, helpers taken off the dead. Built

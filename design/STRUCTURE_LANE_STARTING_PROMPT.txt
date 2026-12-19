@@ -20,11 +20,12 @@ the bridge as the handoff describes. Then:
  3. write a one-page redesign for each of the top 3 to 5 mods and show me the list with the expected gain
     (one question, as selectable answers),
  4. build them, timing each against unpatched on the rig (pinned look and seed, two runs each at least).
-A shared base (one live monster list, one tic scheduler) that every mod uses is likely the biggest win. Several mods
-belong to other lanes (WHO_OWNS_WHAT.md): check before changing them.
+A shared base (one live monster list, one tic scheduler) that every mod uses is likely the biggest win. You own all of
+it: every mod, the shaders, the shared base. Also pick up branch optimization-fixes-b34 (fixes already built): read its
+timing runs, merge it, build on it.
 
 Decided: shadows are no longer part of the normal set. They stay as a high-end, experimental, not recommended feature.
-That change is the lighting lane's to make; tell them.
+You make that change: off by default, marked experimental and not recommended in the menu.
 
 Rules: no engine work (reading the source is fine). Test runs are headless and silent. Commit and push only when I
 ask; send no files unless I ask; nothing goes in my __CurrentRotationDONOTDELETE folder. Never load RSQ_Controls.pk3 on
