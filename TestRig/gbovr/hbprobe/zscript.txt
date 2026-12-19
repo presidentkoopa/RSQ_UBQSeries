@@ -21,7 +21,10 @@ class HBProbe : EventHandler
 			Actor head = null;
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
-			while (a = Actor(it.Next())) if (a.master == baron && hb && a is hb) { head = a; break; }
+			// a random spawner (XMVE) puts some other monster there: take the nearest head hitbox's master instead
+			double best = 400;
+			while (a = Actor(it.Next()))
+				if (hb && a is hb && a.master && a.master.health > 0 && p.Distance2D(a.master) < best) { best = p.Distance2D(a.master); head = a; baron = a.master; }
 			if (!baron || !head)
 			{
 				let it2 = ThinkerIterator.Create("Actor"); Actor b; String kids = "";

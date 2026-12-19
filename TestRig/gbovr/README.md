@@ -24,5 +24,14 @@ Probes (zip each folder into a pk3, load it last):
 
 Load orders checked 2026-12-18 (compile clean, probes as above): doom2 + brutal22test6 + Gun Bonsai + RSQ_Monsters
 (ColorfulHell) + GBOVR + Visual Rewards; doom2 + RSQ_BabelTiers_Common (Project Babel) + Gun Bonsai + GBOVR + Visual
-Rewards (map clear paid the pistol, 0 -> 4000/4000). The BD/XMVE tier packs carry art only; XMVE's own pk3s are not in
-the repo, so XMVE's dying bodies are covered by name and not run.
+Rewards (map clear paid the pistol, 0 -> 4000/4000).
+
+**The owner's full order (2026-12-18 22:33)**, XMVE from the BD22 Reloaded repo's pk3/: doom2 + brutal22test6 +
+02_BD22_VoxelPack + 1.2_BD22_VR-Reloaded_3.0.6.1 + 04 XMVE 1.3.1-BD22 + 06 XMVE Doom2 + 07 XMVE NoDropGuns + Gun Bonsai +
+RSQ_Monsters + GBOVR + Visual Rewards: compile clean (XMVE's own "Unknown class ...Fatality" warnings only); hitbox 80 /
+166 XP; double kill on XMVE's DyingHelmetZombieman 0 then 1; map clear 0 -> 4000/4000. The voxel pack is still
+needed: VR Reloaded 3.0.6.1's MODELDEF.rsqvox names 202 models/bdvox/*.kvx and ships none (without 02 the engine stops
+at its line 568, LSKLA.kvx). XMVE audit: 13 monster-flagged -COUNTKILL classes; 11 are dying bodies by name; the 2
+others (EvilMarine 120 hp, HS the Overlord's Hades Sphere 35 hp) are real enemies and keep their kills; none is 1000+ hp.
+`dkprobe` takes the body class in its Put(...) line (DyingImp for BD22, DyingHelmetZombieman for XMVE). `hbprobe` takes
+the nearest head hitbox's master (XMVE's random spawners put other monsters in the Baron's place).
