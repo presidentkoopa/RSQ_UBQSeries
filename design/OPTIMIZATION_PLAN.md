@@ -241,3 +241,28 @@ Files needed by A and B, to hold the lighting lane off them while this runs: `Te
    It showed no gain in ordinary fights today, so this can wait.
 4. **Your headset's refresh rate** (72, 80, 90, 120?): the target frame time depends on it, and it is still not
    written down anywhere.
+
+## 7. Built after the owner's yes (2026-12-19, from 11:07)
+
+All on branch `optimization-fixes` (pushed), none in his rotation folder yet. Test packs are in
+`E:\DOOMWork\_tools\claude_bridge_UZDXREMA\work\optlane\` (`OPT*_RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3`: his rotation pack
+with only the changed files swapped).
+
+| Item | What | Status |
+|---|---|---|
+| A3 | One `RF_Begin()` per world pixel (the second one wiped the caches: Wireframe looks did moving lights, shadows and the lamp field twice) | built; the old generator reproduces his rotation's shaders byte for byte, the new one changes exactly one line in each of the 10 world shaders |
+| A1 | Sprites and skins return at a pixel the engine's own alpha test throws away (`main.fp:878`; nothing in the field changes `Base.a`) | built |
+| A2 | Sprites at full light (engine conditions repeated exactly: no light level, no fog, no glow map, vColor full) skip `RF_All` when Darkness is off; dust and smoke still run | built (not in the skins' program: there the light tints the skin) |
+| A4 | `RF_Cut` and `RF_Power`'s switches read once a pixel | built |
+| A5, A6 | Blend Room Colors and floor glow read each sector's palette once | built |
+| A7 | Lit Pixel Glow reads the texture only where the brightmap is lit | built |
+| A11a | Smoke reads the sun only after a cloud is hit | built (not yet in a timed pack) |
+| B1 | Lamps That Are Things keeps each class's answer | built and **measured**: lighting scripts 0.10–0.15 → 0.04–0.05 ms a tic, worst tic 1.5–3.0 → 0.23–0.77 ms, same 106 lamps |
+| Tiers | `build_tiers.py` rebuilt with A1–A7 (25 packs, 12 tier shaders) | built; his rotation's TierLights pack is an older build than the repo's |
+
+**Measured, A1–A3 only** (headset size, same staged fight, unpatched against patched, two runs each where finished):
+frozen fight 14.6–14.8 ms → 11.8–13.7 ms; quiet start 12.7 → 12.1–12.3 ms; live fight rounds too noisy to call
+(unpatched 12.1–16.0, patched 12.2–15.9). The full set (A1–A7 + B1) is being timed now.
+
+Skipped on purpose: A8 (ledges skip the ceiling read): the floor and ceiling pictures are painted on different passes,
+so for a frame or two after a map loads they can disagree, and the picture would not be strictly identical.
