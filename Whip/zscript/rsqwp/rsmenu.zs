@@ -544,15 +544,68 @@ class OptionMenuItemRSQWPResetSeries : OptionMenuItemSafeCommand
 		return self;
 	}
 
+	// ONE MOD A TIC (2026-12-19; the owner's crash, every time: "GetPacket: NOTINITIALISED" after "Sound device
+	// disconnected; restarting", on this row and never on one mod's own Reset All). Every `user` and `server` setting
+	// that is set sends its new value through the engine's own message buffer for that tic, in single player too, and
+	// that buffer holds 14000 bytes. The series has about 650 such settings in the repo alone (about 12000 bytes of
+	// messages; Brutal Doom VR and the weapon sets add theirs): resetting them all in one tic wrote past the buffer's
+	// end, over whatever the engine keeps after it. Not proved in a debugger (no engine build here); the sums fit and
+	// nothing else in the menus reaches the network code. So the mods are reset one a tic: the largest mod's messages
+	// are about 2400 bytes.
+	Array<Name> mQueue;
+	int mDone;
+
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
 		if (mkey == Menu.MKEY_MBYes)
 		{
-			int n = ResetEvery();
-			Console.Printf("Reset All RSQ Mods to Default: %d mods reset", n);
+			mQueue.Clear(); mDone = 0;
+			let top = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('RSQ_RSOptions'));
+			if (top)
+			{
+				for (int i = 0; i < top.mItems.Size(); i++)
+				{
+					let it = top.mItems[i];
+					if (!it || !(it is "OptionMenuItemSubmenu") || (it is "OptionMenuItemCommand")) continue;
+					if (OptionMenuDescriptor(MenuDescriptor.GetDescriptor(it.GetAction()))) mQueue.Push(it.GetAction());
+				}
+			}
+			Console.Printf("Reset All RSQ Mods to Default: %d mods, one a tic", mQueue.Size());
 			return true;
 		}
 		return Super.MenuEvent(mkey, fromcontroller);
+	}
+
+	override void Ticker()
+	{
+		Super.Ticker();
+		Step();
+	}
+
+	// the next mod in the line; true while there is more to do
+	bool Step()
+	{
+		if (mDone >= mQueue.Size()) return false;
+		ResetPage(OptionMenuDescriptor(MenuDescriptor.GetDescriptor(mQueue[mDone++])));
+		if (mDone >= mQueue.Size()) { Console.Printf("Reset All RSQ Mods to Default: %d mods reset", mDone); mQueue.Clear(); mDone = 0; return false; }
+		return true;
+	}
+
+	static void ResetPage(OptionMenuDescriptor page)
+	{
+		if (!page) return;
+		for (int j = 0; j < page.mItems.Size(); j++)
+		{
+			let r = page.mItems[j];
+			if (!r) continue;
+			String c = r.GetClassName();
+			c = c.MakeLower();
+			if (c.IndexOf("resetall") < 0) continue;
+			r.MenuEvent(Menu.MKEY_MBYes, false);
+			return;
+		}
+		let r = new("OptionMenuItemRSQWPResetAll").Init(page, "");
+		r.ResetNow();
 	}
 
 	// every mod page the parent opens, reset by its own Reset All; how many pages were reset

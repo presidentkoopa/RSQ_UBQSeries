@@ -130,9 +130,9 @@ extend class RSTL_Handler
 	// The painter (ui)
 	// ======================================================================================================
 	ui transient bool fInit;
-	ui transient Canvas fCv, fCz, fCs, fCh, fCr, fCg[3];
+	ui transient Canvas fCv, fCz, fCh, fCr, fCg[4];      // (the sky's light is the numbers' right half since 2026-12-19: fCh at x + 256)
 	ui transient double fEmer;      // the emergency red, eased
-	ui transient int fGT, fA5[6];                   // the glow cell being painted, and its next run in each layer
+	ui transient int fGT, fA5[8];                   // the glow cell being painted, and its next run in each layer
 	ui transient Array<int> fPal0, fPal1, fPalH;    // the palette as painted: each sector's floor colour, ceiling colour, heights
 	double skStrikeZ;
 	int skStrikeAt; Vector2 skStrikeXY;      // the last lightning strike: when and where (for the sky)
@@ -163,10 +163,9 @@ extend class RSTL_Handler
 		fInit = false;
 		if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
 		if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
-		if (fCs) { fCs.SetTransform(uXf); Fill(fCs, 0, 0, 256, 256, 0xFF000000); fCs.ClearTransform(); }
-		if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 256, 256, 0xFF000000); fCh.ClearTransform(); }
+		if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 512, 256, 0xFF000000); fCh.ClearTransform(); }      // (two wide: the numbers, and the sky's light)
 		if (fCr) { fCr.SetTransform(uXf); Fill(fCr, 0, 0, 256, 256, 0xFF000000); fCr.ClearTransform(); }
-		for (int k = 0; k < 3; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
+		for (int k = 0; k < 4; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
 	}
 
 	// THE NUMBERS (RSTLHDR, 256 x 256), written when they change. Rows 4 to 249 are the glow's palette (glow.zs). Rows 250
@@ -201,6 +200,17 @@ extend class RSTL_Handler
 			sky = (int(((sc >> 16) & 255) * sp) << 16) | (int(((sc >> 8) & 255) * sp) << 8) | int((sc & 255) * sp);
 			sun = (int(((uc >> 16) & 255) * su) << 16) | (int(((uc >> 8) & 255) * su) << 8) | int((uc & 255) * su);
 			flash = clamp(fEnv.GetIntUI("flash"), 0, 8) * 31;
+			// THE DEIMOS TEAR AS A REAL LIGHT (the weather plan's 5): while the sky is torn the light it sends through
+			// every window and doorway is Hell's red, strong, and it beats (the tear has a heartbeat). The sky's light is
+			// one number for the whole map, so this costs one fill a tic for the half second it lasts.
+			int tear = fEnv.GetIntUI("tear");
+			if (tear > 0)
+			{
+				double tb = (0.8 + 0.2 * sin(level.maptime * 40.0)) * clamp(k, 0.5, 1.0);      // (about five times a clear day's spill: it floods the room)
+				// (a DEEP red, and not at full strength: the shader's light curve bleaches a strong color toward white)
+				sky = (int(clamp(170 * tb, 0, 255)) << 16) | (int(clamp(9 * tb, 0, 255)) << 8) | int(clamp(5 * tb, 0, 255));
+				flash = max(flash, 62);
+			}
 		}
 		fCh.SetTransform(uXf);
 		if (sky != fSkyLast) { fSkyLast = sky; Fill(fCh, 0, 0, 1, 1, 0xFF000000 | sky); }
@@ -253,7 +263,9 @@ extend class RSTL_Handler
 			sk12 = max(0, fEnv.GetIntUI("haze.color")) & 0xFFFFFF;
 			// x13: WHAT FALLS under the open sky (RSQ Environment's "fall": 1 rain 2 snow 3 ash 4 blood rain 5 dust) x 40 in
 			// red, how much of it in green: each liquid answers each in its own way (field.glsl RF_Wet)
-			sk13 = (clamp(fEnv.GetIntUI("fall"), 0, 6) * 40 << 16) | (clamp(int(max(0, fEnv.GetIntUI("fall.amount")) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 8);
+			// blue: how much snow has SETTLED on the open ground (Environment's "snow": it builds and melts slowly)
+			sk13 = (clamp(fEnv.GetIntUI("fall"), 0, 6) * 40 << 16) | (clamp(int(max(0, fEnv.GetIntUI("fall.amount")) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 8)
+				| clamp(int(max(0, fEnv.GetIntUI("snow")) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255);
 		}
 		if (sk9 != fSk9Last) { fSk9Last = sk9; Fill(fCh, 9, 0, 10, 1, 0xFF000000 | sk9); }
 		if (sk10 != fSk10Last) { fSk10Last = sk10; Fill(fCh, 10, 0, 11, 1, 0xFF000000 | sk10); }
@@ -270,7 +282,15 @@ extend class RSTL_Handler
 		if (sk17 != fSk17Last) { fSk17Last = sk17; Fill(fCh, 17, 0, 18, 1, 0xFF000000 | sk17); }
 		// x18 red: NEON LINE GLOW's amount / 2 (the light every neon line gives the surface beside it)
 		// x18 green: BLEND ROOM COLORS' amount (a wall's glow color runs into the next room's along the wall)
-		int sk18 = (clamp(int(rstl_lineglow * 127.5), 0, 255) << 16) | (clamp(int(rstl_blend * 255), 0, 255) << 8);
+		// x18 blue: MUSIC PULSE (music.zs): how bright the neon stands now, x 200 (1 to 200: 0.005 to 1); 0: no pulse
+		int mus = 0;
+		if (rstl_musicamt > 0)
+		{
+			let mh = RSTL_Music.Get();
+			double beat = mh ? mh.Now() : -1;
+			if (beat >= 0) mus = clamp(int((1.0 - clamp(rstl_musicamt, 0.0, 1.0) * 0.6 * (1.0 - beat)) * 200.0 + 0.5), 1, 200);
+		}
+		int sk18 = (clamp(int(rstl_lineglow * 127.5), 0, 255) << 16) | (clamp(int(rstl_blend * 255), 0, 255) << 8) | mus;
 		if (sk18 != fSk18Last) { fSk18Last = sk18; Fill(fCh, 18, 0, 19, 1, 0xFF000000 | sk18); }
 		// TEST (rstl_markstest 1): this mod paints a few marks itself where player 1 looks, in RSQ Ballistics' own code
 		if (rstl_markstest > 0 && tmX.Size() != fTmN && fCr)
@@ -342,10 +362,10 @@ extend class RSTL_Handler
 		{
 			fInit = true;
 			fCv = TexMan.GetCanvas("RSTLFLD"); fCz = TexMan.GetCanvas("RSTLFLZ"); 
-			fCs = TexMan.GetCanvas("RSTLSKY"); fCh = TexMan.GetCanvas("RSTLHDR"); fCr = TexMan.GetCanvas("RSTLRML");
-			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS");
+			fCh = TexMan.GetCanvas("RSTLHDR"); fCr = TexMan.GetCanvas("RSTLRML");
+			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS"); fCg[3] = TexMan.GetCanvas("RSTLGLX");
 			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear();
-			for (int k = 0; k < 3; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
+			for (int k = 0; k < 4; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
 			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fSk9Last = -1; fSk10Last = -1; fSk11Last = -1; fSk12Last = -1; fSk13Last = -1; fSk14Last = -1; fSk15Last = -1; fSk16Last = -1; fSk17Last = -1; fSk18Last = -1; fTmN = 0; fGrpN = -1; fTile = -1;
 			for (int c = 0; c < 256; c++) fDoorLast[c] = -1;
 			fSkyLast = -1; fSunLast = -1; fFlashLast = -1;
@@ -355,11 +375,10 @@ extend class RSTL_Handler
 			fCell = -1;
 			if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
 			if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
-			if (fCs) { fCs.SetTransform(uXf); Fill(fCs, 0, 0, 256, 256, 0xFF000000); fCs.ClearTransform(); }
-			if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 256, 256, 0xFF000000); fCh.ClearTransform(); }
+			if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 512, 256, 0xFF000000); fCh.ClearTransform(); }      // (two wide: the numbers, and the sky's light)
 			if (fCr) { fCr.SetTransform(uXf); Fill(fCr, 0, 0, 256, 256, 0xFF000000); fCr.ClearTransform(); }
 		}
-		if (!fCv || !fCz || !fCs || !fCh || !fCr || !fCg[0] || !fCg[1] || !fCg[2]) return;
+		if (!fCv || !fCz || !fCh || !fCr || !fCg[0] || !fCg[1] || !fCg[2] || !fCg[3]) return;
 		HeaderPaint();
 
 		// ---- the moving lights: the 4 nearest the eye, every tic ----
@@ -575,8 +594,8 @@ extend class RSTL_Handler
 		}
 		fCh.ClearTransform();
 		if (fCell >= 0 && fNow[fCell] != fSig[fCell]) fCell = -1;       // it changed while being painted: start it again
-		fCv.SetTransform(uXf); fCz.SetTransform(uXf); fCs.SetTransform(uXf); fCr.SetTransform(uXf);
-		for (int k = 0; k < 3; k++) fCg[k].SetTransform(uXf);
+		fCv.SetTransform(uXf); fCz.SetTransform(uXf); fCh.SetTransform(uXf); fCr.SetTransform(uXf);
+		for (int k = 0; k < 4; k++) fCg[k].SetTransform(uXf);
 		while (budget > 0)
 		{
 			if (fCell < 0)
@@ -607,7 +626,7 @@ extend class RSTL_Handler
 					if (abs((glCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((glCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
 					if ((glCy[t] & 7) * 8 + (glCx[t] & 7) == fCell) fGT = t;
 				}
-				for (int k = 0; k < 6; k++) fA5[k] = 0;
+				for (int k = 0; k < 8; k++) fA5[k] = 0;
 				fCellN++;
 			}
 			if (fTile >= nt) fTile = -1;
@@ -620,18 +639,19 @@ extend class RSTL_Handler
 				int ay = y0 + 31 - fRow;
 				Fill(fCv, x0, ay, x0 + 32, ay + 1, 0xFF000000);
 				Fill(fCv, 256 + x0, ay, 256 + x0 + 32, ay + 1, 0xFF000000);      // the heights: the light's picture's right half
-				Fill(fCs, x0, ay, x0 + 32, ay + 1, 0xFF000000);
+				Fill(fCh, 256 + x0, ay, 256 + x0 + 32, ay + 1, 0xFF000000);      // the sky's light: the numbers' right half
 				Fill(fCr, x0, ay, x0 + 32, ay + 1, 0xFF000000);
 				budget -= 4;
-				for (int k = 0; k < 6; k++)
+				for (int k = 0; k < 8; k++)
 				{
-					// (layers 3 to 5, the edges of floors and ceilings, are the right halves of the three pictures: glow.zs)
-					Canvas cg = fCg[k % 3];
-					int xg = x0 + (k < 3 ? 0 : 256);
+					// (layers 3 to 5, the edges of floors and ceilings, are the right halves of the three pictures; 6 and 7,
+					// the edges' own heights, are the fourth picture's two halves: glow.zs)
+					Canvas cg = fCg[k < 6 ? k % 3 : 3];
+					int xg = x0 + ((k < 3 || k == 6) ? 0 : 256);
 					Fill(cg, xg, ay, xg + 32, ay + 1, 0xFF000000);
 					budget--;
 					if (fGT < 0) continue;
-					int f5 = glFirst[fGT * 6 + k], n5 = glCount[fGT * 6 + k];
+					int f5 = glFirst[fGT * 8 + k], n5 = glCount[fGT * 8 + k];
 					while (fA5[k] < n5 && (glPos[f5 + fA5[k]] >> 12) == fRow)
 					{
 						int q = glPos[f5 + fA5[k]];
@@ -672,7 +692,7 @@ extend class RSTL_Handler
 						while (fA3[j] < n3 && (run3Pos[f3 + fA3[j]] >> 12) == fRow)
 						{
 							int q = run3Pos[f3 + fA3[j]];
-							Fill(fCs, x0 + (q & 63), ay, x0 + ((q >> 6) & 63), ay + 1, run3Col[f3 + fA3[j]]);
+							Fill(fCh, 256 + x0 + (q & 63), ay, 256 + x0 + ((q >> 6) & 63), ay + 1, run3Col[f3 + fA3[j]]);
 							fA3[j]++; budget--;
 						}
 					}
@@ -680,8 +700,8 @@ extend class RSTL_Handler
 			}
 			if (fRow >= G) fCell = -1;
 		}
-		fCv.ClearTransform(); fCz.ClearTransform(); fCs.ClearTransform(); fCr.ClearTransform();
-		for (int k = 0; k < 3; k++) fCg[k].ClearTransform();
+		fCv.ClearTransform(); fCz.ClearTransform(); fCh.ClearTransform(); fCr.ClearTransform();
+		for (int k = 0; k < 4; k++) fCg[k].ClearTransform();
 		fFills = uFills;
 	}
 }

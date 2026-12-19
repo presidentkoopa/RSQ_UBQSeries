@@ -22,8 +22,8 @@ zg, zt = zipfile.ZipFile(gd), zipfile.ZipFile(tl)
 # that make a fresh install and Reset All land on the first style, Doom Arcade.
 import os, re
 here = os.path.dirname(os.path.abspath(__file__))
-NAMES = ['Doom Arcade', 'Wireframe', 'Lines Only', 'Lamps Only', 'Liquid And Wire', 'Echo', 'Noir', 'Classic Glow', 'Storm Night', 'Hell Ember']
-TIP = 'One choice sets the whole look at once: color, darkness, neon, Wireframe World, shadows, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.'
+sys.path.insert(0, here)
+import style_rows   # the Global Style rows, the same block on every mod's page (three slots, the part rows, Random, Print)
 def one(s, pat, rep, what):
     s2, n = re.subn(pat, lambda m: rep, s, count=1, flags=re.S)
     if n != 1: raise SystemExit('merge: could not patch ' + what)
@@ -31,12 +31,10 @@ def one(s, pat, rep, what):
 def looks(name, data):
     k = name.lower()
     if k == 'zscript/rsqgd/rslook.zs': return open(os.path.join(here, 'gitd_rslook.zs'), 'rb').read()
-    if k == 'menudef.txt':
-        blk = 'OptionValue "RSQGD_Looks"\n{\n' + ''.join('\t%d, "%s"\n' % (i, n) for i, n in enumerate(NAMES)) + '\t%d, "My Style"\n}\n' % len(NAMES)
-        return one(data.decode(), r'OptionValue "RSQGD_Looks"\r?\n\{.*?\n\}\r?\n', blk, 'the Global Style choices').encode()
-    if k == 'language.rstips':
-        return one(data.decode(), r'RSTIP_RSQGD_Options_GlobalStyle = "[^"]*"', 'RSTIP_RSQGD_Options_GlobalStyle = "%s"' % TIP, 'the Global Style tip').encode()
-    if k == 'cvarinfo.txt': return one(data.decode(), r'nosave int rsqgd_profile = 2;', 'nosave int rsqgd_profile = 1;', 'the profile default').encode()
+    if k == 'menudef.txt': return style_rows.menudef('RSQGD', data.decode()).encode()
+    if k == 'language.rstips': return style_rows.rstips('RSQGD', data.decode()).encode()
+    if k == 'cvarinfo.txt':
+        return style_rows.cvarinfo('RSQGD', one(data.decode(), r'nosave int rsqgd_profile = 2;', 'nosave int rsqgd_profile = 1;', 'the profile default')).encode()
     if k == 'cvarinfo.ddz': return one(data.decode(), r'nosave int ddz_mode = 10;', 'nosave int ddz_mode = 11;', 'the darkness default').encode()
     return data
 zo = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)

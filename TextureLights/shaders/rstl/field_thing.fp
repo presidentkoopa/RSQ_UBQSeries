@@ -119,8 +119,11 @@ vec3 RF_Sky(vec3 n, bool onFloor)
 	vec2 p = (pixelpos.xz + n.xz * 0.0) / 16.0 - 0.5;
 	vec2 f = fract(p);
 	ivec2 b = ivec2(floor(p));
-	vec3 c00 = texelFetch(skytex, RF_W(b), 0).rgb, c10 = texelFetch(skytex, RF_W(b + ivec2(1, 0)), 0).rgb;
-	vec3 c01 = texelFetch(skytex, RF_W(b + ivec2(0, 1)), 0).rgb, c11 = texelFetch(skytex, RF_W(b + ivec2(1, 1)), 0).rgb;
+	// (the sky's light is the right half of the numbers' picture since 2026-12-19: its own picture's place among a
+	// material's eight went to the edges' heights, RSTLGLX)
+	ivec2 sk = ivec2(256, 0);
+	vec3 c00 = texelFetch(hdrtex, RF_W(b) + sk, 0).rgb, c10 = texelFetch(hdrtex, RF_W(b + ivec2(1, 0)) + sk, 0).rgb;
+	vec3 c01 = texelFetch(hdrtex, RF_W(b + ivec2(0, 1)) + sk, 0).rgb, c11 = texelFetch(hdrtex, RF_W(b + ivec2(1, 1)) + sk, 0).rgb;
 	vec2 l = mix(mix(c00.rg * c00.rg, c10.rg * c10.rg, f.x), mix(c01.rg * c01.rg, c11.rg * c11.rg, f.x), f.y);
 	if (l.x + l.y <= 0.002) return vec3(0.0);
 	// the door: that of the brightest of the four texels

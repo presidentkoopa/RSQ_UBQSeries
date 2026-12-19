@@ -24,6 +24,10 @@
 	Slider "Neon Line Glow", "rstl_lineglow", 0, 2, 0.1, 1
 	// tip: Where two rooms of different colors meet along a wall, their neon and their color band fade into each other over a few steps instead of changing at a hard line. 0: off, every room keeps its own color right to its edge.
 	Slider "Blend Room Colors", "rstl_blend", 0, 1, 0.1, 1
+	// tip: The neon lines and their light move with the music: full on the beat, dimmer between beats. It reads the song's own notes, so it works with Doom's own music and with MIDI songs; a song that is a recording (OGG, MP3) has no notes to read and nothing moves. 0: off.
+	Slider "Music Pulse", "rstl_musicamt", 0, 1, 0.1, 1
+	// tip: If the pulse runs ahead of the music or behind it, move it here, in milliseconds.
+	Slider "Music Pulse Offset", "rstl_musicofs", -500, 500, 10, 0
 	// tip: Locked doors get a neon frame in their key's color and switches a pale cyan one, so you can find them in the black.
 	Option "Neon Frames", "rstl_frames", "OnOff"
 	// tip: Over each door, in red digits: how many monsters wait close behind it.

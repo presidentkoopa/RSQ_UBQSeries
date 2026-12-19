@@ -56,7 +56,17 @@ extend class RSTL_Handler
 	// d: 1 + quarter units (0: none); a: the direction, 256 to the turn.
 	const GL_EDGE = 26;
 	transient Array<double> glEd, glEx, glEy;   // texel * 6 + layer * 3 + which
-	void EdgeAdd(int base, double d, double nx, double ny)
+	// EACH EDGE'S OWN HEIGHT (owner 2026-12-19 07:33: "window side lines closing that gap, figuring out why a shallow ledge
+	// can still show gaps"). WHY: a ledge's height came from the texel whose MIDDLE stands in the sector behind the wall.
+	// A ledge under 16 units deep has no texel middle in it for whole stretches (none at all, when it runs along the
+	// grid), so its line had holes or was missing; and a window's side line asked the same texels where the opening
+	// begins and ends. Now every edge carries the height it is an edge AT: for a floor's edge the higher of the two
+	// floors that meet there (a ledge's top, a sill), for a ceiling's the lower of the two ceilings (an underside, a
+	// lintel), read from the line itself. RSTLGLX (a fourth picture, two wide like the others): left the floor's two
+	// edges, right the ceiling's; each height + 2048 in 12 bits, 0 none. The shader needs no texel behind the wall.
+	transient Array<double> glEh;
+	int EdgeH(int at) { return glEd[at] <= GL_EDGE ? clamp(int(floor(glEh[at] + 0.5)) + 2048, 1, 4095) : 0; }
+	void EdgeAdd(int base, double d, double nx, double ny, double h)
 	{
 		for (int k = 0; k < 3; k++) if (glEd[base + k] < 999 && abs(glEd[base + k] - d) < 0.3 && glEx[base + k] * nx + glEy[base + k] * ny > 0.999) return;      // the same line (a wall in two pieces)
 		// (two lines just as far, a 16 deep step's two edges from its middle: the same one of the two wins in every texel,
@@ -66,8 +76,8 @@ extend class RSTL_Handler
 		{
 			if (d > glEd[base + k] + 0.01) continue;
 			if (d > glEd[base + k] - 0.01 && key <= glEx[base + k] + glEy[base + k] * 0.37) continue;
-			for (int m = 2; m > k; m--) { glEd[base + m] = glEd[base + m - 1]; glEx[base + m] = glEx[base + m - 1]; glEy[base + m] = glEy[base + m - 1]; }
-			glEd[base + k] = d; glEx[base + k] = nx; glEy[base + k] = ny;
+			for (int m = 2; m > k; m--) { glEd[base + m] = glEd[base + m - 1]; glEx[base + m] = glEx[base + m - 1]; glEy[base + m] = glEy[base + m - 1]; glEh[base + m] = glEh[base + m - 1]; }
+			glEd[base + k] = d; glEx[base + k] = nx; glEy[base + k] = ny; glEh[base + k] = h;
 			return;
 		}
 	}
@@ -90,7 +100,7 @@ extend class RSTL_Handler
 	// nearest corner's line, up to 40 units off, and looking through every texel that near is 36 lookups a pixel. So
 	// each texel of open floor carries a pointer: which texel (up to 3 away each way) holds the nearest corner that its
 	// middle can SEE (a corner behind a wall lights nothing on this side). RSTLGLS x + 256, blue: 1 + 7 * (dx + 3) +
-	// (dy + 3), 0 none. Corners that are an opening's edge are left out (their line is there at some heights only).
+	// (dy + 3), 0 none. (A corner that is an opening's edge counts too: the shader asks RF_Opening at which heights.)
 	transient Array<int> glPt;
 	transient Array<double> glPd;
 	transient bool glCornDone;
@@ -268,7 +278,7 @@ extend class RSTL_Handler
 			bt = glKey.Size();
 			int key = ((bx + 128) & 255) | (((by + 128) & 255) << 8);
 			glKey.Push(key); glCx.Push(bx); glCy.Push(by); glState.Push(0); glVer.Push(0); glSum.Push(0);
-			for (int k = 0; k < 6; k++) { glFirst.Push(0); glCount.Push(0); }
+			for (int k = 0; k < 8; k++) { glFirst.Push(0); glCount.Push(0); }
 			glSecFirst.Push(0); glSecCount.Push(0);
 			glMap.Insert(key, bt);
 		}
@@ -285,7 +295,7 @@ extend class RSTL_Handler
 			if (glTS.Size() != nn) { glTS.Resize(nn); glZF.Resize(nn); glZC.Resize(nn); glDF.Resize(nn); glDC.Resize(nn); }
 			if (glThin.Size() != nn) glThin.Resize(nn);
 			if (glUseT.Size() != nn) glUseT.Resize(nn);
-			if (glEd.Size() != nn * 6) { glEd.Resize(nn * 6); glEx.Resize(nn * 6); glEy.Resize(nn * 6); }
+			if (glEd.Size() != nn * 6) { glEd.Resize(nn * 6); glEx.Resize(nn * 6); glEy.Resize(nn * 6); glEh.Resize(nn * 6); }
 			if (useLine.Size() != level.lines.Size()) UseBuild();
 			while (left > 0 && glAt < nn)
 			{
@@ -361,8 +371,8 @@ extend class RSTL_Handler
 								if (pd <= GL_EDGE)
 								{
 									if (pd < 0.05) { fx = -dy / ll; fy = dx / ll; } else { fx /= pd; fy /= pd; }
-									if (fe) EdgeAdd(idx * 6, pd, fx, fy);
-									if (ce) EdgeAdd(idx * 6 + 3, pd, fx, fy);
+									if (fe) EdgeAdd(idx * 6, pd, fx, fy, max(ff, bf));          // (a one-sided line: both are its own room's)
+									if (ce) EdgeAdd(idx * 6 + 3, pd, fx, fy, min(fc, bc));
 									left--;
 								}
 							}
@@ -423,7 +433,6 @@ extend class RSTL_Handler
 			{
 				int c = glAt++;
 				left--;
-				if (glCornPart[c]) continue;
 				double cx = glCornX[c], cy = glCornY[c];
 				if (cx < x0 - 56 || cx > x1 + 56 || cy < y0 - 56 || cy > y1 + 56) continue;
 				int ctx = int(floor(cx / TEXEL)), cty = int(floor(cy / TEXEL));
@@ -466,9 +475,9 @@ extend class RSTL_Handler
 		}
 		// the three pictures as runs, and the cell's sectors
 		// (this cell's old runs are left in the lists: a cell is worked out again only when a door or lift moves)
-		for (int layer = 0; layer < 6; layer++)
+		for (int layer = 0; layer < 8; layer++)
 		{
-			glFirst[t * 6 + layer] = glPos.Size();
+			glFirst[t * 8 + layer] = glPos.Size();
 			int n = 0;
 			for (int y = 0; y < G; y++)
 			{
@@ -479,7 +488,13 @@ extend class RSTL_Handler
 					if (x < G)
 					{
 						int idx = y * G + x, ts = glTS[idx];
-						if (layer >= 3)
+						if (layer >= 6)
+						{
+							int eb = idx * 6 + (layer == 7 ? 3 : 0);
+							col = (EdgeH(eb) << 12) | EdgeH(eb + 1);
+							if (col) col |= 0xFF000000;
+						}
+						else if (layer >= 3)
 						{
 							int eb = idx * 6 + (layer == 4 ? 3 : 0);
 							if (layer == 5) col = (EdgeA(eb + 1) << 16) | (EdgeA(eb + 4) << 8) | glPt[idx];
@@ -514,7 +529,7 @@ extend class RSTL_Handler
 					}
 				}
 			}
-			glCount[t * 6 + layer] = n;
+			glCount[t * 8 + layer] = n;
 		}
 		glSecFirst[t] = glSecs.Size();
 		int ns = 0, lastS = -1;
@@ -530,6 +545,6 @@ extend class RSTL_Handler
 		glSecCount[t] = ns;
 		glSum[t] = GlowSum(t);
 		glVer[t] = ++glSerial; glState[t] = 1; glJob = 0;
-		if (rstl_debug) Console.Printf("RSTL glow cell %d %d: %d lines, %d sectors, runs %d %d %d, edges %d %d", glCx[t], glCy[t], glL.Size(), ns, glCount[t * 6], glCount[t * 6 + 1], glCount[t * 6 + 2], glCount[t * 6 + 3], glCount[t * 6 + 4]);
+		if (rstl_debug) Console.Printf("RSTL glow cell %d %d: %d lines, %d sectors, runs %d %d %d, edges %d %d", glCx[t], glCy[t], glL.Size(), ns, glCount[t * 8], glCount[t * 8 + 1], glCount[t * 8 + 2], glCount[t * 8 + 3], glCount[t * 8 + 4]);
 	}
 }

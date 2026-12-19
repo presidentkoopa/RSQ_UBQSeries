@@ -18,6 +18,7 @@ version "4.14"
 #include "zscript/rstl/events.zs"   // FIELD: blasts, their rings and a gun's flash as light
 #include "zscript/rstl/air.zs"      // FIELD: things cast shadows, and the smoke a fight leaves in the air
 #include "zscript/rstl/guard.zs"    // the reset guard (the series reset's crash) and the frame rate test
+#include "zscript/rstl/music.zs"    // FIELD: the lights move with the music (the song's own score, read note by note)
 #include "zscript/rstl/director.zs" // FIELD: the lights as a director (a boss puts the power out), and see by sound
 #include "zscript/rstl/paint.zs"    // ... and painted into canvases (ui)
 #include "zscript/rstl/service.zs"  // what RSQ Glow In The Dark asks, and the liquids left to it

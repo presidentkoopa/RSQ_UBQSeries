@@ -32,6 +32,7 @@ extend class RSTL_Handler
 	bool winStarted;
 	int winSheetsAt;                    // windows below this have their sheets
 	int envKey, winWatch, envKeyAt;
+	int sunYawAt, sunPitchAt;       // the sun's place (tenths of a degree) the window sheets were last worked out for
 
 	// ---- the sheet being worked out: its windows, and the sky's state read when it started (not saved) ----
 	transient Array<int> jWins;
@@ -382,10 +383,25 @@ extend class RSTL_Handler
 		// THE FIELD: the sky's colour and strength are numbers the shader reads (RSTLHDR), so only what changes the
 		// GEOMETRY of the light asks for a new picture: the time or the kind of day (the sun moves), the weather's
 		// light going on or off.
-		if (key != envKey && FieldMode() && !big) { envKey = key; envKeyAt = level.maptime; }
-		if (key != envKey && (big || level.maptime - envKeyAt >= 350))
+		// AND THE SUN MOVING BY THE CLOCK (owner 2026-12-19 05:27: "and that light source needs to move with our clock,
+		// right? for time?"; found on the rig 12-19 with a four-minute day through a test room's window: the sun's
+		// patch on the floor was worked out when dawn became day and day became dusk, three times a day, and stood
+		// still between). The sun's place is geometry too: when it has moved 4 degrees round or up since the patch
+		// was worked out, and 3 seconds have passed, the sheets are worked out again (Rework: the new picture takes
+		// the old one's place in one go, nothing blinks).
+		bool sunMoved = false;
+		let es = Env();
+		if (es && key >= 0 && FieldMode())
+		{
+			int sy = es.GetInt("sun.yaw"), sp = es.GetInt("sun.pitch");
+			int dy = abs(sy - sunYawAt) % 3600; if (dy > 1800) dy = 3600 - dy;
+			sunMoved = (dy >= 40 || abs(sp - sunPitchAt) >= 40) && level.maptime - envKeyAt >= 105 && es.GetInt("sun.strength") >= 50;
+		}
+		if (key != envKey && FieldMode() && !big && !sunMoved) { envKey = key; }
+		if (sunMoved || (key != envKey && (big || level.maptime - envKeyAt >= 350)))
 		{
 			envKey = key; envKeyAt = level.maptime;
+			if (es) { sunYawAt = es.GetInt("sun.yaw"); sunPitchAt = es.GetInt("sun.pitch"); }
 			for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Rework(pwS[p]);
 			if (rstl_debug) Console.Printf("RSTL windows: the sky changed (key %d): %d window sheets worked out again", key, pwS.Size());
 		}

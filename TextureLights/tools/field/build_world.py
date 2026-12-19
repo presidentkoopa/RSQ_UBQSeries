@@ -65,7 +65,7 @@ for p in paths:
     if re.search(r'TextureLights|GlowInTheDark', os.path.basename(p)): continue
     if p.lower().endswith('.wad'): scan_wad(p)
     else: scan_pk3(p, True)
-tx = ' texture fldtex "RSTLFLD" texture rstlbatl "RSTLBATL" texture skytex "RSTLSKY" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
+tx = ' texture fldtex "RSTLFLD" texture rstlbatl "RSTLBATL" texture glxtex "RSTLGLX" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
 ok = re.compile(r'^[A-Z0-9_\-\[\]\\^`+]{1,8}$')
 w = sorted(n for n in walls if n not in have and ok.match(n))
 f = sorted(n for n in flats if n not in have and n not in walls and ok.match(n))

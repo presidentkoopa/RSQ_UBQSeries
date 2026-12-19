@@ -43,7 +43,8 @@ canvastexture RSTLC39 32 32
 canvastexture RSTLFLD 512 256
 canvastexture RSTLFLZ 256 256
 canvastexture RSTLSKY 256 256
-canvastexture RSTLHDR 256 256
+canvastexture RSTLHDR 512 256
+canvastexture RSTLGLX 512 256
 canvastexture RSTLRML 512 256
 canvastexture RSTLGLF 512 256
 canvastexture RSTLGLC 512 256

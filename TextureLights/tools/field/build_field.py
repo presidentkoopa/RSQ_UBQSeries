@@ -76,14 +76,14 @@ call = ('\n// ---- RSQ Texture Lights FIELD (experimental): Neon first, then the
         '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
         '\t\trfv = abs(rfn.y) >= 0.7 ? RF_FlatEdge(rfn, rfu, texelFetch(hdrtex, RF_H(8, 0), 0).b) : 0.0;      // neon where a floor or a ceiling ends\n'
         '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
-        '\t\tfloat rfq = texelFetch(hdrtex, RF_H(18, 0), 0).r * 2.0 * (1.0 - RF_Cut());      // Neon Line Glow: the light the lines give off\n'
+        '\t\tfloat rfq = texelFetch(hdrtex, RF_H(18, 0), 0).r * 2.0 * (1.0 - RF_Cut()) * RF_Music();      // Neon Line Glow: the light the lines give off (it moves with the music as the lines do)\n'
         '\t\tif (rfq > 0.0)\n\t\t{\n\t\t\tRF_gl += RF_PostLight(rfn, texelFetch(hdrtex, RF_H(4, 0), 0).g);\n'
         '\t\t\tmaterial.Bright.rgb += RF_gl * rfq + max(RF_glE * rfq - rfg, vec3(0.0));\n\t\t}\n'
         '\t\tRF_Dust(material);      // dust in the sunbeams\n\t\tRF_Smoke(material);     // the smoke a fight left in the air\n\t\tRF_Haze(material);      // the weather\'s haze, last\n\t}\n}\n')
 # a wall whose shader has no line of its own (every Neon shader but wall.fp) gets Neon's line here, written last
 line = ('\t\tvec3 rfc;\n\t\tfloat rfl = abs(rfn.y) < 0.7 ? RF_Line(rfc) : 0.0;\n'
         '\t\trfl = RF_Neon(rfl, rfc);\n\t\tif (rfl > 0.0) NE_Emit(material, rfc, rfl);\n')
-tx = ' texture fldtex "RSTLFLD" texture rstlbatl "RSTLBATL" texture skytex "RSTLSKY" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
+tx = ' texture fldtex "RSTLFLD" texture rstlbatl "RSTLBATL" texture glxtex "RSTLGLX" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
 canv = ('// RSQ Texture Lights FIELD (experimental): the canvases the merged wall and floor shaders read. Texture Lights\n'
         '// declares the same six; with it not loaded nobody paints them, the marker is missing and no light is added.\n'
         'canvastexture RSTLFLD 512 256\ncanvastexture RSTLFLZ 256 256\ncanvastexture RSTLSKY 256 256\ncanvastexture RSTLHDR 256 256\ncanvastexture RSTLRML 512 256\ncanvastexture RSTLGLF 512 256\ncanvastexture RSTLGLC 512 256\ncanvastexture RSTLGLS 512 256\n')

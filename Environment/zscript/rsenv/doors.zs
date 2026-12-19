@@ -153,6 +153,12 @@ class RSEnv_Service : Service
 			if (h.def.id == RSEnv_Profile.P_HELL) return int(clamp((h.sEff - 0.7) / 0.3, 0.0, 1.0) * 600);
 			return 0;
 		}
+		// "tear": tics left of Deimos' sky tear (0 none): for that long the sky is Hell's and its light is red (the
+		// lighting turns the light through every window red for it). "snow": how much has SETTLED on the open ground,
+		// 0 to 1000: it builds while it snows and melts after (DayLight's own count), so the ground is not white the
+		// moment the first flake falls. (The weather plan's 5; owner's worklist 2026-12-19 07:33.)
+		if (request ~== "tear") return h.tearT;
+		if (request ~== "snow") return h.oOn ? int(clamp(h.snowAmt, 0.0, 1.0) * 1000) : 0;
 		// "fall": WHAT FALLS under the open sky right now, and "fall.amount" how much of it, 0 to 1000 (owner 2026-12-19
 		// 01:17: what should each liquid do in each kind of weather; RSQ Texture Lights' surfaces answer by kind).
 		// 0 nothing, 1 rain, 2 snow, 3 ash, 4 blood rain, 5 dust.

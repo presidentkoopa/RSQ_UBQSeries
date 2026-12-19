@@ -19,7 +19,19 @@ class RSTL_ResetGuard : StaticEventHandler
 			else if (!test.Step()) { test = null; CVar.FindCVar("rstl_resettest").SetInt(0); }
 			return;
 		}
-		if (rstl_looktest > 0) { RSTL_Looks.Choose(rstl_looktest - 1); CVar.FindCVar("rstl_looktest").SetInt(0); }
+		// TEST: 1..99 picks style n - 1 as the row would; 1PP SS takes part P (1 Light, 2 Lines, 3 Sky) of style SS - 1
+		// (e.g. 207: the lines of style 6); 901..903 Save My Style 1..3; 910 Random Style; 920 Print This Style.
+		if (rstl_looktest > 0)
+		{
+			int lt = rstl_looktest;
+			CVar.FindCVar("rstl_looktest").SetInt(0);
+			if (lt < 100) RSTL_Looks.Choose(lt - 1);
+			else if (lt < 400) RSTL_Looks.ChoosePart(lt % 100 - 1, lt / 100);
+			else if (lt >= 901 && lt <= 903) Console.Printf("RSTL style test: saved %d settings to slot %d", RSTL_Looks.SaveMine(lt - 901), lt - 900);
+			else if (lt == 910) Console.Printf("RSTL style test: Random Style picked %d", RSTL_Looks.Shuffle());
+			else if (lt == 920) RSTL_Looks.PrintNow();
+			else if (lt == 930) Console.Printf("RSTL style test: now style %d, light from %d, lines from %d, sky from %d", RSTL_Looks.Current(), RSTL_Looks.CurrentPart(1), RSTL_Looks.CurrentPart(2), RSTL_Looks.CurrentPart(3));
+		}
 		if (++tick % 35 != 3) return;
 		let top = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('RSQ_RSOptions'));
 		if (!top) return;

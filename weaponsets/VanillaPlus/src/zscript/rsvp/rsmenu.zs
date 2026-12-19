@@ -66,7 +66,9 @@ class OptionMenuItemRSVPBRSLink : OptionMenuItemSubmenu
 	}
 }
 
-class RSVPB_RSMenu : OptionMenu
+// THE TOOLTIP PANEL HERE TOO (owner 2026-12-16 08:21: tooltips on every RSQ menu but Test and Debug): built on RSVPB_TipMenu,
+// so each mod's row in Radiant Silvergun Options shows its tip in that mod's own colour and icon (_A, _I, below).
+class RSVPB_RSMenu : RSVPB_TipMenu
 {
 	override void Init(Menu parent, OptionMenuDescriptor desc)
 	{
@@ -97,6 +99,10 @@ class RSVPB_RSMenu : OptionMenu
 			3, 3, 3, 3, 3, 3,
 			3, 3, 3, 3
 		};
+		// Reset All RSQ Mods to Default (RSVPBResetSeries, below): last, set apart
+		String cn = it.GetClassName();
+		cn = cn.MakeLower();
+		if (cn.IndexOf("resetseries") >= 0) { grp = 4; return 1000; }
 		Name a = it.GetAction();
 		for (int i = 0; i < PAGES.Size(); i++) if (a == PAGES[i]) { grp = GROUPS[i]; return i; }
 		grp = 3;
@@ -511,6 +517,131 @@ class OptionMenuItemRSVPBResetAll : OptionMenuItemSafeCommand
 	}
 }
 
+// ---- Reset All RSQ Mods to Default (owner 2026-12-15 14:28: "i want it now. with an Are You Sure? check"; 14:29: "RSQ
+// Options -> Reset All RSQ Mods to Default") -----------------------------------------------------------------------
+// One row at the foot of Radiant Silvergun Options, for a player whose ini still holds an older install's settings (the
+// series' settings live in the ini, not in savegames). It asks first (its prompt); on yes it presses every loaded mod's
+// own Reset All: the RSVPBResetAll row on each front page the parent opens, so each mod resets exactly what its own row
+// resets, its extra cvars included. A page with no Reset All row is reset the same way by a copy made here. Settings
+// generations (*_cfgver) have no row and are left alone. Every mod's MENUDEF adds the row; like the link row it removes
+// any earlier copy of itself as it is added, so it shows once however many series pk3s load.
+class OptionMenuItemRSVPBResetSeries : OptionMenuItemSafeCommand
+{
+	OptionMenuItemRSVPBResetSeries Init(OptionMenuDescriptor desc, String label, String prompt = "")
+	{
+		if (desc)
+		{
+			for (int i = desc.mItems.Size() - 1; i >= 0; i--)
+			{
+				let it = desc.mItems[i];
+				if (!it) continue;
+				String c = it.GetClassName();
+				c = c.MakeLower();
+				if (c.IndexOf("resetseries") >= 0) desc.mItems.Delete(i);
+			}
+		}
+		Super.Init(label, 'none', prompt);
+		return self;
+	}
+
+	// ONE MOD A TIC (2026-12-19; the owner's crash, every time: "GetPacket: NOTINITIALISED" after "Sound device
+	// disconnected; restarting", on this row and never on one mod's own Reset All). Every `user` and `server` setting
+	// that is set sends its new value through the engine's own message buffer for that tic, in single player too, and
+	// that buffer holds 14000 bytes. The series has about 650 such settings in the repo alone (about 12000 bytes of
+	// messages; Brutal Doom VR and the weapon sets add theirs): resetting them all in one tic wrote past the buffer's
+	// end, over whatever the engine keeps after it. Not proved in a debugger (no engine build here); the sums fit and
+	// nothing else in the menus reaches the network code. So the mods are reset one a tic: the largest mod's messages
+	// are about 2400 bytes.
+	Array<Name> mQueue;
+	int mDone;
+
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		if (mkey == Menu.MKEY_MBYes)
+		{
+			mQueue.Clear(); mDone = 0;
+			let top = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('RSQ_RSOptions'));
+			if (top)
+			{
+				for (int i = 0; i < top.mItems.Size(); i++)
+				{
+					let it = top.mItems[i];
+					if (!it || !(it is "OptionMenuItemSubmenu") || (it is "OptionMenuItemCommand")) continue;
+					if (OptionMenuDescriptor(MenuDescriptor.GetDescriptor(it.GetAction()))) mQueue.Push(it.GetAction());
+				}
+			}
+			Console.Printf("Reset All RSQ Mods to Default: %d mods, one a tic", mQueue.Size());
+			return true;
+		}
+		return Super.MenuEvent(mkey, fromcontroller);
+	}
+
+	override void Ticker()
+	{
+		Super.Ticker();
+		Step();
+	}
+
+	// the next mod in the line; true while there is more to do
+	bool Step()
+	{
+		if (mDone >= mQueue.Size()) return false;
+		ResetPage(OptionMenuDescriptor(MenuDescriptor.GetDescriptor(mQueue[mDone++])));
+		if (mDone >= mQueue.Size()) { Console.Printf("Reset All RSQ Mods to Default: %d mods reset", mDone); mQueue.Clear(); mDone = 0; return false; }
+		return true;
+	}
+
+	static void ResetPage(OptionMenuDescriptor page)
+	{
+		if (!page) return;
+		for (int j = 0; j < page.mItems.Size(); j++)
+		{
+			let r = page.mItems[j];
+			if (!r) continue;
+			String c = r.GetClassName();
+			c = c.MakeLower();
+			if (c.IndexOf("resetall") < 0) continue;
+			r.MenuEvent(Menu.MKEY_MBYes, false);
+			return;
+		}
+		let r = new("OptionMenuItemRSVPBResetAll").Init(page, "");
+		r.ResetNow();
+	}
+
+	// every mod page the parent opens, reset by its own Reset All; how many pages were reset
+	static int ResetEvery()
+	{
+		let top = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('RSQ_RSOptions'));
+		if (!top) return 0;
+		int n = 0;
+		for (int i = 0; i < top.mItems.Size(); i++)
+		{
+			let it = top.mItems[i];
+			if (!it || !(it is "OptionMenuItemSubmenu") || (it is "OptionMenuItemCommand")) continue;
+			let page = OptionMenuDescriptor(MenuDescriptor.GetDescriptor(it.GetAction()));
+			if (!page) continue;
+			bool done = false;
+			for (int j = 0; j < page.mItems.Size() && !done; j++)
+			{
+				let r = page.mItems[j];
+				if (!r) continue;
+				String c = r.GetClassName();
+				c = c.MakeLower();
+				if (c.IndexOf("resetall") < 0) continue;
+				r.MenuEvent(Menu.MKEY_MBYes, false);
+				done = true;
+			}
+			if (!done)
+			{
+				let r = new("OptionMenuItemRSVPBResetAll").Init(page, "");
+				r.ResetNow();
+			}
+			n++;
+		}
+		return n;
+	}
+}
+
 // ---- The tooltip panel (owner 2026-12-15) ---------------------------------------------------------------------
 // A mod's front page names this as its Class:   OptionMenu "<P>_Options" { Class "RSVPB_TipMenu" ... }
 // The stock OptionMenu draws the rows; this draws a panel for the highlighted row in the column left of the labels.
@@ -520,7 +651,9 @@ class OptionMenuItemRSVPBResetAll : OptionMenuItemSafeCommand
 // THE TEXT is not here: tools/rsmenu/menutool.py tips <Mod> writes it from each front-page row's "// tip:" comment to
 // the mod's language.rstips, keyed  RSTIP_<page>_<the row's label, letters and digits only>,  with _D (the default
 // as the menu shows it) and _V (the raw default) for rows that set a cvar. The page's own look:  RSTIP_<page>__ACCENT
-// (RRGGBB) and RSTIP_<page>__ICON (a texture). A row with no tip shows no panel. Test and Debug pages take no Class.
+// (RRGGBB) and RSTIP_<page>__ICON (a texture). A row can wear its own: <its key>_A (RRGGBB) and <its key>_I (a
+// texture), as each mod's row in Radiant Silvergun Options wears that mod's (rstips.py). A row with no tip shows no
+// panel. Test and Debug pages take no Class.
 // QZD 17.3 has no CVar.GetDefault, so "Changed" compares the cvar with the baked _V.
 class RSVPB_TipMenu : OptionMenu
 {
@@ -565,6 +698,18 @@ class RSVPB_TipMenu : OptionMenu
 		return k;
 	}
 
+	// the widest selectable label among rows a..b (clipped to the page), in screen pixels
+	double WidestLabel(int a, int b, double cx)
+	{
+		double w = 0;
+		for (int i = max(0, a); i <= min(mDesc.mItems.Size() - 1, b); i++)
+		{
+			let r = mDesc.mItems[i];
+			if (r && r.Selectable()) w = max(w, Menu.OptionWidth(StringTable.Localize(r.mLabel)) * cx);
+		}
+		return w;
+	}
+
 	static String Look(String k)
 	{
 		String t = StringTable.Localize("$" .. k);
@@ -588,18 +733,25 @@ class RSVPB_TipMenu : OptionMenu
 		String k = Key(mDesc.mMenuName, it.mLabel);
 		String tip = Look(k);
 		if (tip == "") return;
+		// the row's own colour and icon when it has them (a mod's row in Radiant Silvergun Options), else the page's
+		Color acc = accent;
+		TextureID ico = icon;
+		String ra = Look(k .. "_A");
+		if (ra != "") acc = Color(0xFF000000 | ra.ToInt(16));
+		String ri = Look(k .. "_I");
+		if (ri != "") { TextureID t = TexMan.CheckForTexture(ri, TexMan.Type_Any); if (t.IsValid()) ico = t; }
 
 		double cx = CleanXfac_1, cy = CleanYfac_1;
 		int sw = screen.GetWidth(), sh = screen.GetHeight();
 		double fh = OptionMenuSettings.mLinespacing * cy;   // one row: every size below is a share of it
 
-		// the free column: from the edge to the widest label, less a gap
-		double widest = 0;
-		for (int i = 0; i < mDesc.mItems.Size(); i++)
-		{
-			let r = mDesc.mItems[i];
-			if (r.Selectable()) widest = max(widest, Menu.OptionWidth(StringTable.Localize(r.mLabel)) * cx);
-		}
+		// the free column: from the edge to the widest label BESIDE THE PANEL, less a gap. The panel opens downward from the
+		// highlighted row or upward to it, whichever side's 7 rows have the shorter labels (owner 2026-12-16: measured over
+		// the whole page, one long label anywhere, Radiant Silvergun Options' "Reset All RSQ Mods to Default" or LegenDoom
+		// Lite's, left no room on any row).
+		double wDown = WidestLabel(sel, sel + 7, cx), wUp = WidestLabel(sel - 7, sel, cx);
+		bool up = wUp < wDown;
+		double widest = up ? wUp : wDown;
 		double labelLeft = GetIndent() - widest;
 		double x0 = fh * 0.3;
 		double w = min(labelLeft - fh * 0.9 - x0, fh * 12);
@@ -614,9 +766,9 @@ class RSVPB_TipMenu : OptionMenu
 		double s = (fh * 0.92) / fb.GetHeight();
 		double pad = fh * 0.45;
 		double ih = fh * 1.9, iw = 0;   // the icon: 1.9 rows tall, its own width (a wide sprite pushes the name right)
-		if (icon.IsValid())
+		if (ico.IsValid())
 		{
-			Vector2 isz = TexMan.GetScaledSize(icon);
+			Vector2 isz = TexMan.GetScaledSize(ico);
 			iw = isz.y > 0 ? ih * isz.x / isz.y : ih;
 		}
 		double iconW = iw > 0 ? pad * 0.4 + iw + pad * 0.5 : pad;
@@ -628,13 +780,16 @@ class RSVPB_TipMenu : OptionMenu
 		double h = headH + pad + lines.Count() * lh + pad * 0.6 + footH + pad * 0.4;
 
 		double want;
-		if (side) want = clamp(rowY - headH * 0.5 + fh * 0.5, fh * 0.3, sh - h - fh * 0.3);
+		if (side) want = clamp(up ? rowY + fh - h : rowY - headH * 0.5 + fh * 0.5, fh * 0.3, sh - h - fh * 0.3);
 		else
 		{
 			x0 = (sw - w) / 2;
 			want = sh - h - fh * 0.3;
 			int vrow = VisBottom < mDesc.mScrollTop ? VisBottom : VisBottom - mDesc.mScrollPos;
-			if (mDesc.mDrawTop * cy + (vrow + 1) * fh > want) return;   // no room under this page's rows
+			// NEVER NO PANEL (owner 2026-12-16 12:10: "why do so many menus not have the tooltips i asked for?"): a page
+			// that fills the screen left no room under its rows either, and the panel was not drawn at all. Now it goes over
+			// the half of the screen away from the highlighted row (solid, so the rows under it do not show through)
+			if (mDesc.mDrawTop * cy + (vrow + 1) * fh > want) want = rowY > sh * 0.5 ? fh * 0.3 : sh - h - fh * 0.3;
 		}
 		if (!placed) { curY = want; placed = true; }
 		curY += (want - curY) * 0.35;
@@ -647,8 +802,8 @@ class RSVPB_TipMenu : OptionMenu
 		// body, band, edge
 		screen.Dim(NAVY, 0.88, int(x0), int(y0), int(w), int(h));
 		screen.Dim(BAND, 0.95, int(x0), int(y0), int(w), int(headH));
-		screen.Dim(accent, 0.55, int(x0), int(y0 + headH - 1), int(w), 2);
-		Edge(x0, y0, w, h, max(1.0, fh * 0.09), accent, int(255 * pulse));
+		screen.Dim(acc, 0.55, int(x0), int(y0 + headH - 1), int(w), 2);
+		Edge(x0, y0, w, h, max(1.0, fh * 0.09), acc, int(255 * pulse));
 
 		// the line to the row
 		if (side)
@@ -656,14 +811,14 @@ class RSVPB_TipMenu : OptionMenu
 			double ly = rowY + fh * 0.45;
 			double lx0 = x0 + w, lx1 = labelLeft - fh * 0.3;
 			double ay = clamp(ly, y0 + fh * 0.5, y0 + h - fh * 0.5);
-			screen.DrawThickLine(lx0, ay, lx0 + fh * 0.3, ay, max(1.0, fh * 0.1), accent, int(255 * pulse));
-			screen.DrawThickLine(lx0 + fh * 0.3, ay, lx1, ly, max(1.0, fh * 0.07), accent, int(170 * pulse));
+			screen.DrawThickLine(lx0, ay, lx0 + fh * 0.3, ay, max(1.0, fh * 0.1), acc, int(255 * pulse));
+			screen.DrawThickLine(lx0 + fh * 0.3, ay, lx1, ly, max(1.0, fh * 0.07), acc, int(170 * pulse));
 		}
 
 		// header: the mod's icon out over the corner, bobbing, and the row's name
 		if (iw > 0)
 		{
-			screen.DrawTexture(icon, false, x0 + pad * 0.4, y0 - fh * 0.55 + sin(t * 6.0) * fh * 0.06,
+			screen.DrawTexture(ico, false, x0 + pad * 0.4, y0 - fh * 0.55 + sin(t * 6.0) * fh * 0.06,
 				DTA_DestWidthF, iw, DTA_DestHeightF, ih);
 		}
 		String head = StringTable.Localize(it.mLabel);
@@ -672,7 +827,7 @@ class RSVPB_TipMenu : OptionMenu
 		double room = w - iconW - pad * 0.5;
 		if (fl.StringWidth(head) * hs > room) hs = room / fl.StringWidth(head);
 		screen.DrawText(fl, Font.CR_WHITE, x0 + iconW, y0 + (headH - fl.GetHeight() * hs) * 0.5, head,
-			DTA_ScaleX, hs, DTA_ScaleY, hs, DTA_Color, accent);
+			DTA_ScaleX, hs, DTA_ScaleY, hs, DTA_Color, acc);
 
 		// the tip, fading in when the highlight moves
 		double ty = y0 + headH + pad;

@@ -1105,3 +1105,138 @@ drawn with no alpha test (uAlphaThreshold under 0: additive or see-through) is o
 
 THE LIQUID'S NET (owner 07:19 "shouldn't that not be on flats around the liquid? just on all walls nearby?"). RF_Room's
 pool branch: a floor beside a pool keeps the pool's even glow and loses the net; walls, ceilings and things keep it.
+
+## 2026-12-19, the 07:33 worklist (after build 31, pushed ba607921880f). Not committed at the time of writing.
+
+1. STYLES SAVE THE NEW SLIDERS: tools/rsmenu/gen_rslook.py SETTINGS + rstl_lineglow, rstl_blend (Classic Glow sets
+   both 0); restamped into the three mods and tools/field/gitd_rslook.zs. Checked on the rig: choosing a style sets them.
+2 and 3. WINDOW SIDE LINES, SHALLOW LEDGES: every floor's and ceiling's edge now carries its own height (glow.zs EdgeAdd,
+   glEh; a fourth picture RSTLGLX, 512 x 256: left the floor's two edges, right the ceiling's, 12 bits each). To make
+   room among a material's 8 pictures the sky's light moved into the numbers picture's right half (RSTLHDR is 512 x
+   256 now; RSTLSKY is still declared and no longer painted or read). field.glsl: RF_EdgeZ, RF_EdgeGet, RF_Opening
+   (a window's side line stands from the sill to the lintel, exact), RF_WallEnds + RF_LedgeAt (a ledge's line is an
+   edge that runs along this wall through this pixel, at that edge's own height, between the wall's corners). RF_Same
+   and RF_EdgeHere are gone. Test room: TestRig/maps/rig05.wad (a shelf 8 deep off the grid, stairs 8 deep, a window, a
+   slit); work/ledge.sh. Seen: the shelf's top line, missing in build 31, is there; all four risers have lines.
+   STILL WRONG: two corners inside one 16 unit square share one slot (the second is lost: no upright, and lines
+   that end there overrun); an edge under 16 units long may have no line.
+4. FLOOR AND CEILING COLOR BLEND: RF_FlatCol takes nine places on a 32 unit lattice when Blend Room Colors is on, and
+   RF_Glow takes its color from it. NOT SEEN: no spot was found where two floor colors meet in view.
+5. FLASH AND FLARE: its AddStencil (RSQFF_TorchCone, RSQFF_TorchHot) and AddShaded (the two fake light actors) sprites
+   are all off by default (Show Cone, Beam Hotspot, Glow In The Dark's Fake Lights). probes/st.pk3 put sprites of each
+   style in front of and behind Brutal Doom's barrels with the owner's folder: the models kept their skins, but so did
+   the control (plain Stencil), so the test proves nothing either way. The 05:20 trap's exact trigger is still unknown.
+6. ONE SUN BY THE CLOCK: windows.zs WindowCheck reworked the window sheets only when the time of day changed (three
+   times a day): the sun's patch stood still between. Now also when the sun has moved 4 degrees and 3 seconds have
+   passed (33 times in a four-minute day on the rig). Seen: the patch with the sun held still (rig05's window, both in
+   build 31 and now, so the sky's light survived its move). NOT SEEN: the patch moving; the rig's pictures of the
+   moving day show none (8 frames a second may never finish a repaint before the next).
+7. MUSIC PULSE: zscript/rstl/music.zs (RSTL_Music, a StaticEventHandler, all ui). MUS and MIDI are read note by note
+   (kicks and snares are the beat; a song without a drum kit uses every note); a recording uses a beat track,
+   rstlbeat/<lump name>.rbt, made by tools/field/music_beats.py (ffmpeg + numpy). rstl_musicamt (0.5), rstl_musicofs.
+   The numbers' x18 blue; field.glsl RF_Music dims the neon lines and their light between beats. Seen on the rig
+   (sound on a null device: run.sh SND=" "): D_E1M1 read, the lines' brightness rising and falling; RSQTRAIN (the
+   song in RSQ Controls, from the owner's mix: 120 beats a minute found) picked up by its beat track. NEVER HEARD:
+   whether the pulse sits on the beat is for the owner's ears. His own music is a 2 GB mix of recordings (lumps
+   Song001...): each song is needed as a file under 400 MB to make its track.
+   (The cvar is rstl_musicamt, not rstl_music: ZScript reads rstl_music as the class RSTL_Music.)
+ALSO (owner 07:54): SPOTS ON CEILINGS: RF_PostLight now asks RF_Opening how high the corner's line stands. DITHER:
+   RF_BlendGlow and RF_TierAt read a spot exactly on the line between two texels for walls on the grid (32 k + 16
+   along, 8 in front): now 32 k + 8.3 and 5.3. Not reproduced on the rig; fixed by cause.
+PICTURES CARRY THEIR COLORS (owner 08:02): probes/at.pk3 logs the profile in force and the glow colors where the
+   player stands; work/tiles.py stamps them. With Variety on (the default) a profile's colors drift, so the name alone
+   does not give the picture's colors.
+
+## The 07:33 worklist, items 8 and 9 (2026-12-19, after the 08:30 note; NOT committed, NOT sent)
+
+Item 9, See By Sound with a real shot: done (proof/see_by_sound_real_pistol_shot.png; the rig's `+attack` often does
+not fire, check the clip). Item 8 is the owner's picture of five leftovers:
+
+**(a) TEXTURE PACKS: `tools/learn_pack.py` (new).** `learn_pack.py <pack.pk3> <out.pk3> <tag> [--iwad] [--sheet] [--have <lighting pk3>]`
+writes a small ADD-ON pack to load after the lighting and after the texture pack: an RSTLDEFS (lamps measured from
+the pack's own pictures with gen_lights.py's measure), a brightmap for every lamp texture, and a material line for
+every texture the lighting does not already know. Two kinds of pack:
+- NEW NAMES (Textures/, Flats/): OTEX 1.1. Its lamp families are in `FAMILIES['otex']` (OLGHT, OCOMP, OSWTC, OLASR,
+  OEXIT, OKEYS, OTECH, OWARP, OFIRE; flats 0LGHT, 0FLUO, 0TLPT, 0TECH, 0LAVA, 0NUKE). Result: 674 lamp textures,
+  1738 lamps, 51 materials (Neon's own bundle, rsqne/gldefs_packs.txt, already had the other 3882 names WITH the
+  field: so before this OTEX walls took the field but its lamps gave no light and did not glow).
+- THE IWAD'S NAMES REDRAWN (hires/): HAMTEX. Lamps measured again on the new pictures at the IWAD's scale, the IWAD's
+  lamps for that name taken out first (`NAME W none`); brightmaps at the new pictures' size (ours say `iwad` and
+  stop applying when a pack redraws the picture). Result: 35 lamp textures, 44 lamps.
+`work/bldpacks.sh` builds both into `new/addons/RSQ_TexLights_OTEX11.pk3` and `RSQ_TexLights_HAMTEX.pk3`.
+SEEN on the rig, same profile, without and with the add-on (proof/texture_pack_addons_otex_hamtex_without_with.png):
+OTEX's light pillar and ceiling panels glow white and light the floor (test room TestRig/maps/rig06.wad, OTEX's own
+textures); HAMTEX's ceiling lights in E1M1's computer room glow. NOT checked: a real OTEX map; HAMTEX's Doom 1 filter
+pictures against doom.wad's sizes (the sizes came from doom2.wad); any other pack (add its families to FAMILIES).
+
+**(b) LOOKS LEFTOVERS** (design/LOOKS_PROFILES_AND_MERGE_CONCEPT.md). In `tools/rsmenu/rslook_template.zs` and
+`gen_rslook.py` (stamped into the three mods), the rows by `tools/field/style_rows.py` (one block for every mod's
+page; merge_packs.py uses it for his Glow In The Dark page):
+- Three saved slots: My Style 1, 2, 3 (`<mod>_mylook`, `_mylook2`, `_mylook3`; a style saved before is My Style 1).
+- Part rows: Light From, Neon Lines From, Sky And Weather From: take only that part of a style (PARTS in
+  gen_rslook.py: every setting is in exactly one part; the generator refuses otherwise). "Mixed" when it matches none.
+- Random Style (picked by the clock, never the game's shared dice). Print This Style (one line to console and log).
+- Music Pulse (`rstl_musicamt`) is saved by styles. Its offset is not (it is the player's sound delay).
+TEST HOOK `rstl_looktest`: 1..99 a style; 1PPSS part P of style SS-1; 901..903 save slot; 910 random; 920 print;
+930 prints what the rows would show. CHECKED with it: Noir, then lines from Wireframe, sky from Storm Night: the rows
+read 6 / 1 / 8; saved to slot 2; Doom Arcade; My Style 2 brings the mix back; Random Style twice gave two styles.
+NOT seen: the rows in the menu itself (the rig cannot open a menu; the MENUDEFs parse, the game starts).
+NOT done of the concept: styles marked unfit for a game, New Style Each Map, one menu page for the merged pack.
+
+**(c) RESET TO DEFAULTS.** `tools/rsmenu/gen_rsmenu.sh` was run: the one-mod-a-tic reset is now in all 32 source
+copies. 28 copies took exactly that change (55 lines); the 5 weapon set copies (GNRC, WoS, Vanilla+) were OLDER than
+the template and took everything since (174 lines: the tooltip panel base class, the Reset row). Started on the rig
+as folders with the stamped code: WoS_Reloaded, GNRC_Reloaded, Score, Miniboss: no script error. NOT done: those
+mods' pk3s are not rebuilt (their lanes' builds); the crash itself has never been reproduced here.
+
+**(d) WEATHER LEFTOVERS.**
+- LONG COLORED DAWNS AND DUSKS (`Env/zscript/rsenv/weather.zs DayCol, DayMoves`): with the day moving (Day Length > 0
+  and a Time of Day) the outside light's color, its strength, the sun's color and strength RUN along the day instead
+  of stepping between four times. Logged on Doom 2 MAP01 (Earth), light color at the day's place: .30 white, .48
+  255 246 230, .51 255 222 165 (gold), .54 255 198 110, .60 255 175 118 (dusk), .63 255 155 119, .66 229 122 163
+  (rose), .69 152 123 203 (violet), .72 on 123 134 200 (night), .99 203 137 216, .04 250 204 191 (dawn), .10
+  255 222 176, .16 white. With Day Length 0 the four times are as before. The sky PICTURE still changes at the four
+  times (his skyboxes, untouched). NOT seen as a picture: my test room was too dark to show it; numbers only.
+- THE GROUND (`field.glsl RF_Wet`, ground branch): puddles gather at the foot of a step (the nearest floor edge whose
+  far side is higher: RSTLGLX's heights); lamp streaks (the lit floor farther along the eye's line, three taps, drawn
+  toward the eye); SNOW SETTLES (Environment's own count, new service answer "snow", RSTLHDR x13 blue: patches,
+  drifts at the foot of steps first, then a cover; glints where there is light); ash and dust lie as a dusting.
+  SEEN on TestRig/maps/rig07.wad (rig05 under open sky): the puddle band and the snow drift at the stairs' foot
+  (proof/ground_weather_foot_of_the_stairs.png), a full snow cover. Streaks: bright bands seen, not proven to be
+  streaks (rig07's walls are all lamps: a bad map for it). NOT seen: ash, dust. A first cut striped the wet floor
+  (a sine across the streaks): replaced by soft noise.
+- THE DEIMOS TEAR AS A REAL LIGHT (`field.zs`, Environment's new answer "tear"): while the sky is torn the sky's
+  light through every window is a deep red that beats. SEEN on E1M1 with the tear held open
+  (`netevent RSEnvTear 400`): jambs, lintel and the walls facing the windows go red
+  (proof/deimos_tear_red_light_through_windows.png). A strong red bleached to warm white through the shader's light
+  curve; it is 170 9 5 now.
+- New test commands: `netevent RSEnvDayP n` (the day's place, hundredths), `RSEnvSnow n`, `RSEnvTear n` (held n tics).
+- NOT built: heat shimmer; snow on the tops of things; Mars and Hell storms of their own beyond what falls.
+
+**(e) TESTS NEVER RUN BEFORE.**
+- SAVED GAMES (E1M1: save, play on, load): no script error, no crash; the picture is whole after the load and the
+  field repaints within a few seconds (wall band brightness 56 before, 50 just after, 55 eight seconds later).
+  FOUND: Glow In The Dark picks NEW glow colors right after a load (A0A5AB to FFF5AB with Variety off: its timed
+  re-roll fires at once); one wall panel above the door was darker after the load, cause not known.
+  TRAP: probes/dark.pk3's forced light does not survive a load (the first test's black ceiling was the probe).
+- NETPLAY (`work/net.sh`: a host and a guest on 127.0.0.1, both headless; GS = the guest's own script): two players,
+  2000 tics, the host shooting and calling a strike, a new day and a tear, the guest switching styles: both reached
+  their end marks, no out-of-sync or consistency message. FOUND: THE WEATHER IS ONE PER MACHINE, NOT ONE PER GAME:
+  Environment's settings are each player's own and its test and menu events run only on the sender's machine
+  (`if (e.Player != consoleplayer) return`), so the guest (a style had set Hell) and the host (Phobos) had different
+  weather in the same game; lightning there spawns a real actor (RSEnv_Bolt) and the day writes sector colors, on
+  one machine only. No desync came of it in this run. TO ASK THE OWNER: one weather for everyone?
+  NOT tested: more than two players, real latency, a headset.
+
+### Corrections after the owner's answers (2026-12-19, 11:05)
+
+- NETPLAY: the owner: "what is a netgame qzd has no netplay". The two-player run above was the engine's own -host /
+  -join on the Linux rig; it is not something his QuestZDoom offers. Weather per machine is therefore left as it is.
+  `work/net.sh` stays as a rig tool only.
+- SAVED GAMES AND GLOW COLORS, measured again with nothing touched during the map: with Variety ON (the default) a
+  load KEEPS the colors: the same color sequence replays from the saved moment (run sav6). With Variety OFF the room's
+  glow changes after a load (9AA0A9 / 9CA0A8 before, 838383 / A59574 after; run sav5). No [RSQGD] rebuild line is
+  logged at the load, so it is not a re-roll; the gray before the load is close to the handler's LF_GREYCOL
+  (0x9AA0AA) and the colors after it are the profile's own palette picks, so the likelier fault is that the look
+  BEFORE the load was held gray by some state the save does not carry. CAUSE NOT FOUND, NOT FIXED. My first note
+  ("picks new colors right after a load") came from runs with Variety switched off and was too broad.

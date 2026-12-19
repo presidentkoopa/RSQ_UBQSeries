@@ -126,6 +126,7 @@ extend class RSTL_Handler
 				mzAmmo[k] = a; mzWeap[k] = w;
 				if (!fired || mo.health <= 0 || level.maptime - mzAt[k] < 2) continue;
 				mzAt[k] = level.maptime;
+				if (rstl_debug) Console.Printf("RSTL shot t%d: player %d hand %d (flash %d, ammo %d), echo %d", level.maptime, p, hand, flash, a, rstl_echo);
 				// the muzzle: 22 units along the hand's aim from the hand; the eye's if the hand's place is not known
 				Vector3 hp = hand ? mo.OffhandPos : mo.AttackPos;
 				double ang = hand ? mo.OffhandAngle : mo.AttackAngle, pit = hand ? mo.OffhandPitch : mo.AttackPitch;

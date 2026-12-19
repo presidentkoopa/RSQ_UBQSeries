@@ -36,17 +36,32 @@ class @P@_Looks ui
 		while (Look(n) != "") n++;
 		return n;
 	}
-	static String MyCVar(int i)
+	// THREE SAVED STYLES (2026-12-19, from the concept note: "My Look 1, 2, 3"): slot 0 keeps the first one's cvar name,
+	// so a style saved before this build is still My Style 1.
+	const SLOTS = 3;
+	static String MyCVar(int i, int slot = 0)
 	{
 		static const String MYCVARS[] = { "rsqgd_mylook", "rsenv_mylook", "rstl_mylook" };
-		return MYCVARS[i];
+		return slot > 0 ? String.Format("%s%d", MYCVARS[i], slot + 1) : MYCVARS[i];
 	}
 
-	static int Count() { return Looks() + 1; }
-	static bool IsMine(int i) { return i == Looks(); }
+	static int Count() { return Looks() + SLOTS; }
+	static bool IsMine(int i) { return i >= Looks() && i < Looks() + SLOTS; }
+
+	// THE PARTS OF A STYLE (2026-12-19, from the concept note): 0 Color, 1 Light, 2 Neon lines, 3 Sky and weather. A part
+	// row takes only its own settings from a style, so the light of one can go with the lines of another.
+	static bool InPart(String cvar, int part)
+	{
+		static const String PARTS[] = {
+@PARTS@
+		};
+		if (part < 0) return true;
+		if (part >= PARTS.Size()) return false;
+		return PARTS[part].IndexOf(" " .. cvar.MakeLower() .. " ") >= 0;
+	}
 
 	// every setting is right, skipping settings whose mod is not loaded; false when none is loaded
-	static bool Matches(String pairs)
+	static bool Matches(String pairs, int part = -1)
 	{
 		Array<String> t;
 		pairs.Split(t, " ", TOK_SKIPEMPTY);
@@ -58,6 +73,7 @@ class @P@_Looks ui
 			// (the color profile is set by a style but is not part of what it IS: any profile can be picked, or the random
 			// buttons pressed, under any style, and the row keeps the style's name; owner 2026-12-19 02:38)
 			if (t[i] ~== "rsqgd_profile") continue;
+			if (!InPart(t[i], part)) continue;
 			seen++;
 			int ty = cv.GetRealType();
 			if (ty == CVar.CVAR_String || ty == CVar.CVAR_Color)
@@ -69,7 +85,7 @@ class @P@_Looks ui
 		return seen > 0;
 	}
 
-	static void Apply(String pairs)
+	static void Apply(String pairs, int part = -1)
 	{
 		Array<String> t;
 		pairs.Split(t, " ", TOK_SKIPEMPTY);
@@ -77,6 +93,7 @@ class @P@_Looks ui
 		{
 			let cv = CVar.FindCVar(t[i]);
 			if (!cv) continue;
+			if (!InPart(t[i], part)) continue;
 			int ty = cv.GetRealType();
 			if (ty == CVar.CVAR_String || ty == CVar.CVAR_Color) cv.SetString(t[i + 1]);
 			else if (ty == CVar.CVAR_Float) cv.SetFloat(t[i + 1].ToDouble());
@@ -85,12 +102,12 @@ class @P@_Looks ui
 	}
 
 	// the saved My Look, all loaded mods' parts together ("" when nothing is saved)
-	static String Mine()
+	static String Mine(int slot = 0)
 	{
 		String s = "";
 		for (int i = 0; i < 3; i++)
 		{
-			let cv = CVar.FindCVar(MyCVar(i));
+			let cv = CVar.FindCVar(MyCVar(i, slot));
 			if (cv && cv.GetString() != "") s = s .. " " .. cv.GetString();
 		}
 		return s;
@@ -105,11 +122,12 @@ class @P@_Looks ui
 	}
 
 	// Save My Look: every setting a Look sets, as it is now, into its own mod's string
-	static int SaveMine()
+	// every setting a style sets, as it is now, one string a mod (0 Glow In The Dark, 1 Environment, 2 Texture Lights)
+	static int Now(out Array<String> part)
 	{
 		Array<String> t;
 		Look(0).Split(t, " ", TOK_SKIPEMPTY);
-		Array<String> part;
+		part.Clear();
 		part.Push(""); part.Push(""); part.Push("");
 		int n = 0;
 		for (int i = 0; i + 1 < t.Size(); i += 2)
@@ -125,12 +143,59 @@ class @P@_Looks ui
 			part[o] = part[o] .. (part[o] == "" ? "" : " ") .. t[i] .. " " .. v;
 			n++;
 		}
+		return n;
+	}
+
+	static int SaveMine(int slot = 0)
+	{
+		Array<String> part;
+		int n = Now(part);
 		for (int o = 0; o < 3; o++)
 		{
-			let cv = CVar.FindCVar(MyCVar(o));
+			let cv = CVar.FindCVar(MyCVar(o, slot));
 			if (cv) cv.SetString(part[o]);
 		}
 		return n;
+	}
+
+	// PRINT THIS STYLE (the concept note's authoring loop: "Send me that line and a name. It becomes a built-in"): the
+	// whole style as one line, to the console and the log.
+	static void PrintNow()
+	{
+		Array<String> part;
+		Now(part);
+		String s = "";
+		for (int o = 0; o < 3; o++) if (part[o] != "") s = s .. (s == "" ? "" : " ") .. part[o];
+		int c = Current();
+		Console.Printf("RSQ STYLE LINE (%s): %s", c >= 0 ? "it matches a style on the list" : "Custom", s);
+	}
+
+	// the style a part's settings match (a built-in or a saved one), or -1: mixed
+	static int CurrentPart(int part)
+	{
+		int n = Looks();
+		for (int i = 0; i < n; i++) if (Matches(Look(i), part)) return i;
+		for (int k = 0; k < SLOTS; k++) { String m = Mine(k); if (m != "" && Matches(m, part)) return n + k; }
+		return -1;
+	}
+
+	static void ChoosePart(int i, int part)
+	{
+		if (i >= 0 && i < Looks()) Apply(Look(i), part);
+		else if (IsMine(i)) { String m = Mine(i - Looks()); if (m != "") Apply(m, part); }
+	}
+
+	// RANDOM STYLE: another built-in style than the one on now. The clock picks, not the game's dice: those are shared
+	// by every player in a net game and a menu must not roll them.
+	static int Shuffle()
+	{
+		int n = Looks();
+		if (n < 2) return -1;
+		int cur = Current();
+		int i = (MSTime() / 7) % n;
+		if (i == cur) i = (i + 1 + (MSTime() / 131) % (n - 1)) % n;
+		Apply(Look(i));
+		return i;
 	}
 
 	// the choice the settings match: a Look, My Look, or -1 (Custom)
@@ -138,15 +203,14 @@ class @P@_Looks ui
 	{
 		int n = Looks();
 		for (int i = 0; i < n; i++) if (Matches(Look(i))) return i;
-		String m = Mine();
-		if (m != "" && Matches(m)) return n;
+		for (int k = 0; k < SLOTS; k++) { String m = Mine(k); if (m != "" && Matches(m)) return n + k; }
 		return -1;
 	}
 
 	static void Choose(int i)
 	{
 		if (i >= 0 && i < Looks()) Apply(Look(i));
-		else if (IsMine(i)) { String m = Mine(); if (m != "") Apply(m); }
+		else if (IsMine(i)) { String m = Mine(i - Looks()); if (m != "") Apply(m); }
 	}
 }
 
@@ -172,15 +236,42 @@ class OptionMenuItem@P@Look : OptionMenuItemOptionBase
 	}
 }
 
-// The button:   @P@LookSave "Save My Look"     (shows Saved for a moment)
-class OptionMenuItem@P@LookSave : OptionMenuItem
+// A part's row:   @P@LookPart "Light From", "@P@_Looks", 1     (1 Light, 2 Neon lines, 3 Sky and weather)
+class OptionMenuItem@P@LookPart : OptionMenuItemOptionBase
 {
-	int mSavedAt;
+	int mPart;
 
-	OptionMenuItem@P@LookSave Init(String label)
+	OptionMenuItem@P@LookPart Init(String label, Name values, int part)
+	{
+		Super.Init(label, 'none', values, null, 0);
+		mPart = part;
+		return self;
+	}
+
+	override int GetSelection() { return @P@_Looks.CurrentPart(mPart); }
+	override void SetSelection(int sel) { @P@_Looks.ChoosePart(sel, mPart); }
+
+	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)
+	{
+		drawLabel(indent, y, selected ? OptionMenuSettings.mFontColorSelection : OptionMenuSettings.mFontColor, isGrayed());
+		int sel = GetSelection();
+		String text = sel >= 0 ? StringTable.Localize(OptionValues.GetText(mValues, sel)) : "Mixed";
+		drawValue(indent, y, OptionMenuSettings.mFontColorValue, text, isGrayed());
+		return indent;
+	}
+}
+
+// The buttons:   @P@LookDo "Random Style", 0     @P@LookDo "Print This Style", 1     (show a word for a moment)
+class OptionMenuItem@P@LookDo : OptionMenuItem
+{
+	int mWhat, mDoneAt;
+	String mSaid;
+
+	OptionMenuItem@P@LookDo Init(String label, int what)
 	{
 		Super.Init(label, 'none');
-		mSavedAt = -1000;
+		mWhat = what;
+		mDoneAt = -1000;
 		return self;
 	}
 
@@ -188,7 +279,43 @@ class OptionMenuItem@P@LookSave : OptionMenuItem
 
 	override bool Activate()
 	{
-		@P@_Looks.SaveMine();
+		if (mWhat == 0)
+		{
+			int i = @P@_Looks.Shuffle();
+			mSaid = i >= 0 ? "Done" : "";
+		}
+		else { @P@_Looks.PrintNow(); mSaid = "In the console"; }
+		mDoneAt = Menu.MenuTime();
+		Menu.MenuSound("menu/choose");
+		return true;
+	}
+
+	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)
+	{
+		drawLabel(indent, y, selected ? OptionMenuSettings.mFontColorSelection : OptionMenuSettings.mFontColor);
+		if (Menu.MenuTime() - mDoneAt < 50) drawValue(indent, y, OptionMenuSettings.mFontColorValue, mSaid);
+		return indent;
+	}
+}
+
+// The button:   @P@LookSave "Save My Style 1", 0     (the slot: 0, 1 or 2; shows Saved for a moment)
+class OptionMenuItem@P@LookSave : OptionMenuItem
+{
+	int mSavedAt, mSlot;
+
+	OptionMenuItem@P@LookSave Init(String label, int slot = 0)
+	{
+		Super.Init(label, 'none');
+		mSavedAt = -1000;
+		mSlot = slot;
+		return self;
+	}
+
+	override bool Selectable() { return true; }
+
+	override bool Activate()
+	{
+		@P@_Looks.SaveMine(mSlot);
 		mSavedAt = Menu.MenuTime();
 		Menu.MenuSound("menu/choose");
 		return true;
