@@ -163,7 +163,7 @@ Gun Bonsai VR already knows each hand's gun. A synergy is a bonus when the two h
   likely (builds deepen).
 - **Rarity**: a 10% chance an offer card is GOLD (+2 levels). The card already has a frame to light up.
 
-## 6. Legendaries in two hands (owner 2026-12-19 00:55, a plan to decide)
+## 6. Legendaries in two hands -- DECIDED: SPLIT (owner 2026-12-19 01:03: "split")
 
 "if i currently have a legendary rifle and i buy another one from a kiosk, it can go to the offhand / dual equivalent,
 right? or ... just have it overwrite ... we need to have a plan on how to handle a third legendary. im leaning towards not
@@ -189,7 +189,10 @@ already ask per hand (RSLD_Legend.Hand(p, hand)).
 **Not splitting** (the owner's lean): the second buy overwrites the gun's one legendary (give with replace true), the
 compare card says REPLACES. Smallest change: the kiosk stops filtering to free guns. Loses: two powers on one gun type.
 
-## 7. GBOVR with the rest of the series (owner 2026-12-19: "we have shieldsaw and saber and grenades ... RSQ Monsters has
+## 7. GBOVR with the rest of the series (ON HOLD: owner 2026-12-19 01:03, "unwilling to proceed further on GBOVR without
+first scoping an arcade movement system": design/HANDOFF_ARCADE_MOVEMENT.md)
+
+### 7.0 (header kept) (owner 2026-12-19: "we have shieldsaw and saber and grenades ... RSQ Monsters has
 a challenging set, and the colored Tiers are lethal")
 
 Facts checked 12-19: XP already follows the tiers (RSQ Monsters raises StartHealth, so damage XP and Gun Bonsai's
