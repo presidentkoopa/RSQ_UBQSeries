@@ -341,7 +341,7 @@ on by default and gates only Gun Bonsai VR's own extras.
 everything the player gains from a miniboss (kiosk purchase, gun level, fountain of 200 to 560 gold, life crate,
 cigarette) comes a fight. Aiming every pack at about 30 fights keeps the two in step. **Kiosk prices are not scaled:**
 gold's default source is the fountain, which comes with the fight. **Not sized:** a pack past 250 monsters a fight
-(32 maps of 600) gets more than 30 fights (about 75), each with its kiosk; and Rank from wins and life crates multiply
+(32 maps of 600) gets more than 30 fights (64), each with its kiosk; and Rank from wins and life crates multiply
 with the fights on a map.
 
 **6.9's gap:** a Brutal Doom death that removes the monster and leaves a separate body (a few of those bodies' raise
