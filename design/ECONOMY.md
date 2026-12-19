@@ -281,9 +281,22 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 - **Scale:** the set's health a map / Doom II's, 0.25 to 10 (0.5 to 4 until 06:57), in `rsqmb_set_scale` for any mod to read by name.
 - **Extrapolated:** a second into each map the real monster health is counted and the ratio to the scan kept ("live /
   scanned"), for the report's forecasts of maps not played yet.
-- **What adjusts today:** RSQ Gun Bonsai VR's level costs (Expanded Gun Bonsai, Scale Costs to the Map Set). XP is the one
-  reward left that follows a map's size: the 1UP bar sizes from the live map, a miniboss and its kiosk come once a map
-  whatever its size, and a miniboss's gold is sized by the World Tier.
+- **What adjusts today (end of 2026-12-19):** how many minibosses each map holds (`bossfight.zs MapCap`, about 30 a
+  run, 1 to 5 a map), how fast the meter fills (`Fill`, per miniboss), how high the Rank ceiling sits on each map
+  (`mapchain.zs HealthShare`, by the share of the run's monster health behind you), and RSQ Gun Bonsai VR's level costs
+  (`rsq_gb_set_scale`). The 1UP bar sizes from the live map (Score's census), not from the scan.
+- **It is a living system, not a list of supported packs** (owner 16:49: "I had thought we were cleared for certain
+  mappacks only"): any pack loaded is read the same way at its first map and corrected from each map played. The packs
+  in `PACKS_SCANNED_2026-12-19.md` were checks of the reader, not a whitelist.
+- **Gold, indirectly** (owner 16:52: "this has a hand in gold too?"): the scan sets no gold amount and no price. Gold's
+  default source is the miniboss fountain (plus the Big Boss's and legendary Champions'); ordinary kills pay none. So
+  (1) **how many fountains** a run pays follows the miniboss count the scan sets, about 30 whatever the run's length,
+  so a 9-map pack pays about Doom II's gold, not a third of it; (2) **each fountain's size** follows monster color
+  (40 + 8 bits a color above the first: about 200 gold at the first color, 560 at Red), and the color's climb is
+  capped by the Rank ceiling the scan sets. **Kiosk prices do not follow the pack** (by rarity x Price by Gun only):
+  with fights held near 30 a run, gold and prices stay in step. **Runs rich:** a long run at the 250-monster spacing
+  limit (TUD D30, about 67 minibosses) pays about twice Doom II's fountains and kiosks; the dial is Most Monsters a
+  Miniboss.
 - **Measured** (rig, the owner's load order, Ultra-Violence):
 
 | Set | Maps read | Monsters a map | Health a map | Scale | Live / scanned | Level cost 1 / 5 / 10 |
@@ -299,8 +312,7 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
   played are kept (`liveNm / liveCnt / liveHp`) and the maps ahead forecast from them (`Forecast`), which covers a
   pack's own monsters; the live / scanned ratio waits for 300 scanned monsters.
 - **Not done:** a set's own monster numbers cannot be named ahead of play (the engine gives scripts no number -> class
-  table): learned as you play instead. Files over 400 MB could not be copied to be read (RAMP2023, Lexicon, Dragon Sector). **Candidates to put on the scale next:** the Rank ceiling's
-  pace (by a map's share of the set's health in place of its place in the order) and the kiosk's prices.
+  table): learned as you play instead. Files over 400 MB could not be copied to be read (RAMP2023, Lexicon, Dragon Sector). (Both candidates named here earlier are settled: the Rank ceiling follows map size since 06:51; the kiosk's prices stay off the scale, above.)
 
 ## 10. What was built (2026-12-19; owner's answers to section 8)
 

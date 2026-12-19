@@ -61,6 +61,58 @@ Settings are console names; every one has a menu row with a tooltip and a README
 | RSQ Monsters | FireBlu takes fire x0.5 (was 0.25); Gray only halves explosions (was x0.65 of everything) | - |
 | BD22 VR Reloaded (other repo) | Kiosk re-roll keeps BD22 VR's own effects (7.2); MG42 no longer answers to "Machinegun" (7.3), with a save migration. Shipped in 3.0.6.6; **the owner's current build is 3.0.6.16** from another lane, which contains it | `src/zscript/rsld/kiosk.zs`, `data.zs`, `pickup.zs` |
 
+## 2b. The scanner in plain words (as explained to the owner, 16:49-16:52)
+
+**It is a living system, not a list of supported packs.** The owner had thought the series was "cleared for certain
+mappacks only"; the packs read today were checks of the reader, not a whitelist. Any pack he loads is read the same way.
+
+- **When a map starts,** it finds the run of maps the game will play from there (a megawad's 32, an Ultimate Doom
+  game's episodes together, its secret maps, a pack that loops back to its first map), opens those maps and counts the
+  monsters placed for his skill: Doom, Hexen and UDMF formats, in a WAD or a pk3.
+- **A second into each map,** it counts what is really there (Brutal Doom's and XMVE's monsters, the spawn adjuster, a
+  pack's own monsters), keeps that count, and corrects its forecast of the maps ahead. A pack made mostly of its own
+  monsters (Ashes) starts rough and gets accurate as he plays.
+- **From those counts it sets:** how many minibosses each map holds (about 30 a run, up to 5 on a big map), how fast
+  the meter fills, how high the Rank ceiling goes on each map, and what a gun level costs.
+- **A single map, or a map reached from a hub** (RAMP, a Compendium's lobby), stands alone at Doom II's pace: one
+  miniboss for about every 124 monsters.
+- **What it cannot do:** name a pack's own monsters before he reaches them (the engine gives mods no list of which
+  number is which monster). Learning a second into each map covers it.
+- **Print Map Set Scan** (Miniboss menu, Map Set) shows what it read; that printout is what to ask him for when a pack
+  feels wrong.
+
+**Gold, indirectly** (owner: "this has a hand in gold too?"). The scanner sets no gold amount and no price. But gold's
+default source is the miniboss fountain (plus the Big Boss's and legendary Champions'; ordinary kills pay none), so:
+
+- **How many fountains:** the scanner sets the miniboss count, about 30 a run whatever its length. A 9-map pack pays
+  about Doom II's total gold, not a third of it.
+- **How big each is:** a fountain grows with monster color, about 200 gold at the first color up to 560 at Red; the
+  scanner sets how fast that color can climb (the Rank ceiling), so fountains grow at the run's own pace.
+- **Kiosk prices do not follow the pack:** by rarity, x0.6 on cheap guns and x1.5 on strong ones. With fights held
+  near 30 a run, gold and prices stay in step.
+- **Runs rich:** a long run at the 250-monster spacing limit (TUD D30, about 67 minibosses) pays about twice Doom II's
+  fountains and kiosks. The dial is Most Monsters a Miniboss.
+
+**Documented for players** in RSQ Miniboss's README, "Your maps" (under How to play), and for developers in
+`design/ECONOMY.md` section 9, `mapscan.zs`'s header and `design/PACKS_SCANNED_2026-12-19.md`.
+
+## 2c. The progression, in one place (as summarized to the owner, 16:13)
+
+- **Monster color climbs to Red over the run's length:** the Rank ceiling rises with the monster health behind you,
+  not the map count (Doom II: Cyan from MAP10, Yellow MAP17, Red MAP28). Rank moves 5x slower; REVENGE pays nothing.
+- **Power comes in fights:** about 30 minibosses a run. A miniboss win: 1 gun level on the map's top gun, a kiosk and a
+  gold fountain. A Big Boss win: 2 player levels and 1 level on each hand's gun.
+- **Fights don't grow with you:** a miniboss's health is not raised by legendary color, power past Red, crit or Gun
+  Bonsai upgrades, so a stronger player kills it faster (five Weapon Damage levels halve a 20 s fight).
+- **Gun levels cost what the maps pay:** 4,000, 6,000, 8,000 ... x the run's monster health against Doom II's. A
+  raised monster pays a quarter of its XP and Score the second time.
+- **Gold has a purpose:** it comes from fights, and the kiosk spends it (prices by gun; the Regular Customer card:
+  an extra offer, LUCKY for 300 gold, a second purchase at double price). At Red a Rare shows among the offers 98% of
+  the time (was 55%).
+- **Lives:** the 1UP bar is sized to about one life a map and counts Brutal Doom's and XMVE's monsters (it was 10,000
+  on every map).
+- **Owner, 16:13:** "Progression and gold has been handled for now. We still need to design per gun paths."
+
 ## 3. Numbers measured on the rig (owner's load order, Ultra-Violence)
 
 - Kiosk at Red: a Rare among 3 offers 54.7% before -> 97.9% after. BD22 VR's own effects 0% -> 10-24%.
@@ -103,6 +155,9 @@ Known gaps, not fixed:
 - **Player-visible "Boss"**: some text still says "Boss" where the owner's terms are **miniboss** and **Big Boss**
   (e.g. Regular Customer's description: "The Boss kiosk treats you better"). Sweep the menus, tooltips and card text.
 - **Melee and Grenade** README corrections are committed; their pk3s were not rebuilt (no code changed).
+- **Series READMEs** (owner 16:49: "I need to make readmes for the series at some point"): RSQ Miniboss's README still
+  says "colour" in 11 places (American spelling in everything a player sees); sweep the series' READMEs with the "Boss"
+  terms above.
 - `rs_score_lives_per_map`'s CVARINFO comment still says "with Expanded Gun Bonsai"; the sizing is default play now.
 
 Planned, not built (owner: "we will come back to it"):
@@ -177,3 +232,4 @@ A stray `BD22_VR-Reloaded_3.0.6.2-test.pk3` sits in his rotation folder beside t
 | `CHANGELOG.md` | Every change with its rig numbers, newest first |
 | `tools/packscan/packscan.py` | Reads any wad / pk3 / zip outside the game: maps, format, monsters, sets, the miniboss rule |
 | `tools/rig/economy/` | The rig: setup, run script, load order, error baseline, probes |
+| `Miniboss/README.md`, "Your maps" | The scanner for players, in plain words |
