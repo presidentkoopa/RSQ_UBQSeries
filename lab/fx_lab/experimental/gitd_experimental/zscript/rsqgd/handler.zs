@@ -326,7 +326,7 @@ class RSQGD_Handler : EventHandler
 	// (SlowMo's "down.any", synced play state); the miniboss tint and a timed tint are synced already.
 	bool SequenceBusySynced()
 	{
-		if (mbMix > 0.001 || tintUntil > Level.maptime || lfEnd + LF_SETTLE > Level.maptime || MayhemOn()) return true;
+		if (mbMix > 0.001 || tintUntil > Level.maptime || (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime) || MayhemOn()) return true;
 		let s = FindSvc("RSQSM_Service");
 		return s && s.GetInt("down.any") == 1;
 	}
@@ -463,7 +463,7 @@ class RSQGD_Handler : EventHandler
 		if (mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || mayMix > 0.001 || combo > 0.001 || flareUntil[i] > Level.maptime) return true;
 		// a timed tint (another mod's "event.tint": the Boss meter's heartbeat, a Big Boss due) and the life flash reach the
 		// planes with no glow of their own too, as the Boss tint does (GD3, 2026-11-16)
-		if (tintUntil > Level.maptime || lfEnd + LF_SETTLE > Level.maptime) return true;
+		if (tintUntil > Level.maptime || (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime)) return true;
 		return waveOn && abs(wdist[i] - waveR) < WAVE_W;
 	}
 
@@ -589,7 +589,7 @@ class RSQGD_Handler : EventHandler
 			hh += dnMix * (48 + 72 * beat);
 		}
 		if (mayMix > 0) MayhemPlane(c, hh, t);   // the cigarette's smoke mayhem (mayhem.zs)
-		if (lfEnd + LF_SETTLE > Level.maptime) LifeFlash(c, hh, ownC);
+		if (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime) LifeFlash(c, hh, ownC);      // (only after a real flash: see StartLifeFlash; at 0 this grayed the first second of every map)
 		if (waveOn)
 		{
 			double dw = abs(wdist[i] - waveR);
@@ -664,13 +664,13 @@ class RSQGD_Handler : EventHandler
 	bool Reacting()
 	{
 		return mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
-			|| lfEnd + LF_SETTLE > Level.maptime - 2;
+			|| (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime - 2);
 	}
 
 	bool Animating()
 	{
 		return anyShape || mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || mayMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
-			|| lfEnd + LF_SETTLE > Level.maptime - 2;
+			|| (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime - 2);
 		// (Secret Rooms Shimmer no longer keeps the whole map animating, GD16: its rooms are written with the other
 		// specials, WorldTick)
 	}
@@ -719,7 +719,7 @@ class RSQGD_Handler : EventHandler
 		double mbT = (mbLive > 0 && B("rsqgd_mb", true)) ? 0.85 : 0.0;
 		if (mbMix != mbT) { mbMix = mbMix < mbT ? min(mbT, mbMix + 0.03) : max(mbT, mbMix - 0.02); if (mbMix < 0.001) dirty = true; }
 		if (combo > 0 && now - comboTic > 35 * 4) { combo = max(0.0, combo - 0.01); if (combo == 0) dirty = true; }
-		if (tintUntil == now || lfEnd + LF_SETTLE == now) dirty = true;
+		if (tintUntil == now || (lfEnd > 0 && now >= lfEnd + LF_SETTLE && now <= lfEnd + LF_SETTLE + 2)) dirty = true;
 
 		bool anim = Animating();
 		// MIXED PULSES (variety.zs): when only some rooms pulse and no reaction is running, a still room near the players

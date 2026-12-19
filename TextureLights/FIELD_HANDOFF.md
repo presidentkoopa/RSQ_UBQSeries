@@ -1240,3 +1240,28 @@ mods' pk3s are not rebuilt (their lanes' builds); the crash itself has never bee
   (0x9AA0AA) and the colors after it are the profile's own palette picks, so the likelier fault is that the look
   BEFORE the load was held gray by some state the save does not carry. CAUSE NOT FOUND, NOT FIXED. My first note
   ("picks new colors right after a load") came from runs with Variety switched off and was too broad.
+
+### Music Pulse: the owner's whole mix has beat tracks (2026-12-19 11:25)
+
+The owner's songs were never needed from him: they sit as separate files in a folder this lane can read,
+`__CurrentRotationDONOTDELETE\0.02-Music_SynthDoomEnchantedMix\music\SONG001.mp3 .. SONG350.mp3` (2.1 GB; the WAD
+beside it is the same mod packed). Staged 50 at a time (device_stage_files), `tools/field/music_beats.py` run over
+all 350: `rstlbeat/song001.rbt .. song350.rbt`, 3.8 MB, built into the pack (25.3 hours of music, 1.4 s a song to
+work out). LOOK ON HIS PC BEFORE ASKING HIM FOR A FILE.
+Checked on the rig: `changemus SONG100` and `changemus Song217` both log "is a recording with a beat track";
+song100.rbt is byte for byte the track made earlier from RSQ Controls' RSQTRAIN.mp3 (his "song 100").
+Two songs have almost no beat to find (song035, song209: quiet over 92% of the time): the neon will hardly move there.
+NOT KNOWN: 17 files in the folder are dated after the WAD (066 069 072 073 074 082 133 135 203 211 303 304 305 306
+307 322 331): if the WAD holds older cuts of those, their pulse will not fit. Never heard against the music.
+
+### Saved games and glow colors: FOUND AND FIXED (2026-12-19 11:35)
+
+The fault was not the load. Glow In The Dark's life flash test read `lfEnd + LF_SETTLE > Level.maptime` with lfEnd 0
+(no life ever spent), which is true for the first 35 tics of EVERY map: the map opened in the flash's gray
+(LF_GREYCOL), and a look whose rooms are steady (Variety off: nothing pulses, so nothing is written again) stayed
+gray for the whole map; a savegame load rewrites every room, so the true colors appeared "after the load".
+With Variety on the pulses and the drift rewrote the rooms within a second, which is why it went unseen.
+Fix: every one of the six tests asks `lfEnd > 0` first (source `gitd_experimental/zscript/rsqgd/handler.zs`, and
+`tools/field/merge_packs.py` patches the owner's built pack the same way, refusing to build if it cannot).
+Checked (run sav7, Variety off, Classic Doom): 747474 / C2AF88 before the save and the same after the load.
+NOT checked: a real life flash from RSQ Score (its end now also marks the map for a rewrite for 3 tics, not 1).

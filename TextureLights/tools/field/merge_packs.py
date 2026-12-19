@@ -31,6 +31,19 @@ def one(s, pat, rep, what):
 def looks(name, data):
     k = name.lower()
     if k == 'zscript/rsqgd/rslook.zs': return open(os.path.join(here, 'gitd_rslook.zs'), 'rb').read()
+    if k == 'zscript/rsqgd/handler.zs':
+        # THE LIFE FLASH ONLY WHEN THERE WAS ONE (2026-12-19; the same change is in the source handler.zs): lfEnd is 0 until
+        # RSQ Score spends a life, and "lfEnd + LF_SETTLE > maptime" was true for the first 35 tics of every map, so a map
+        # opened in the flash's gray and a look with steady rooms (Variety off) stayed gray until a savegame load.
+        t = data.decode('latin1')
+        if 'lfEnd > 0 &&' not in t:
+            t = t.replace('lfEnd + LF_SETTLE > Level.maptime - 2', '(lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime - 2)')
+            t = t.replace('if (lfEnd + LF_SETTLE > Level.maptime) LifeFlash(c, hh, ownC);', 'if (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime) LifeFlash(c, hh, ownC);')
+            t = t.replace('|| lfEnd + LF_SETTLE > Level.maptime ||', '|| (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime) ||')
+            t = t.replace('if (tintUntil > Level.maptime || lfEnd + LF_SETTLE > Level.maptime) return true;', 'if (tintUntil > Level.maptime || (lfEnd > 0 && lfEnd + LF_SETTLE > Level.maptime)) return true;')
+            t = t.replace('if (tintUntil == now || lfEnd + LF_SETTLE == now) dirty = true;', 'if (tintUntil == now || (lfEnd > 0 && now >= lfEnd + LF_SETTLE && now <= lfEnd + LF_SETTLE + 2)) dirty = true;')
+            if t.count('lfEnd > 0 &&') != 6: raise SystemExit('merge: could not patch the life flash in handler.zs (%d of 6)' % t.count('lfEnd > 0 &&'))
+        return t.encode('latin1')
     if k == 'menudef.txt': return style_rows.menudef('RSQGD', data.decode()).encode()
     if k == 'language.rstips': return style_rows.rstips('RSQGD', data.decode()).encode()
     if k == 'cvarinfo.txt':
