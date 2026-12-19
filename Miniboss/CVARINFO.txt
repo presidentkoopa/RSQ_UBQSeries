@@ -16,6 +16,7 @@ nosave int    rsqmb_bf_cooldown   = 90;     // seconds after one began before th
 nosave int    rsqmb_bf_cap1       = 1;      // most Bossfights a map (owner 2026-11-25: "limit minibosses to one per map?"; renamed from rsqmb_bf_cap, 2, so a saved 2 does not hold)
 nosave int    rsqmb_bf_minhp      = 40;     // it waits while your health is under this
 nosave int    rsqmb_bf_busy       = 3;      // it waits while more awake monsters than this are after you within 1536
+nosave bool   rsqmb_bf_mapsize    = true;   // Meter Follows Map Size (owner 2026-12-19): the meter's fill x 117 / the map's monsters (x0.25 to x2), so the miniboss comes about as far into a big map as into Doom II's
 nosave bool   rsqmb_bf_ignore     = true;  // Ignore Spawn Restrictions (owner 11-06): a due Bossfight comes regardless of Too Early, Low Health, Near Exit, Too Busy and No Room (bossfight.zs Guard / PlanArrival)
 nosave float  rsqmb_bf_near       = 384;    // the arrival spot: at least this far from you (map units; 32 = 1 m)
 nosave float  rsqmb_bf_far        = 1024;   // and at most this far
@@ -99,6 +100,7 @@ nosave int    rsqmb_kiosk_price_common   = 150;   // the gold a Common offer cos
 nosave int    rsqmb_kiosk_price_uncommon = 250;   // an Uncommon
 nosave int    rsqmb_kiosk_price_rare     = 500;   // a Rare
 nosave int    rsqmb_kiosk_price_epic     = 900;   // an Epic
+nosave bool   rsqmb_kiosk_gunprice       = true;  // Price by Gun (owner 2026-12-19): an offer's price x0.6 on a gun under 100 damage a second (Pistol, Axe, Sniper, Grenade Launcher), x1.5 on one of 350 and over (Silvergun, Assault Shotgun, Super Shotgun, MG42, Rocket and Incendiary Launcher, Plasma, BFG 9000, Unmaker, Hellish, Flame Cannon)
 nosave int    rsqmb_kiosk_lucky_gold     = 300;   // Lucky Price (2026-12-19, design/ECONOMY.md 5.1): with RSQ Gun Bonsai VR's Regular Customer card at level 2, LUCKY takes this much gold in place of a Score life
 nosave bool   rsqmb_kiosk_log      = false;  // Kiosk Log: the drop, opening, every purchase, LUCKY and refusal, and the gold earned since the last Boss win
 nosave float  rsqmb_kiosk_repair_per = 1.0;   // REPAIR (with RSQ Gun Cards' Weapon Condition): gold a missing condition point, over every gun carried
@@ -133,6 +135,8 @@ nosave float  rsqmb_rank_life_won  = 6.0;    // a Score life earned (a Score mil
 nosave float  rsqmb_rank_life_lost = 3.0;    // a Score life lost: Rank - this (2026-12-08: was 8, a colour; rank.zs UP FASTER, DOWN SLOWER)
 // TOUGHER BOSS FIGHTS (owner 2026-11-23 09:13, picked "Boss life by time"; bigfix.zs)
 nosave bool   rsqmb_boss_ttk_on    = true;   // a Boss's life lasts about rsqmb_boss_ttk of the players' own damage (never under its own health)
+nosave bool   rsqmb_boss_ttk_fair  = true;   // Fights Respect Your Upgrades (owner 2026-12-19): a miniboss's and a Big Boss's life is sized from your damage with what you earned taken out (your guns' legendary color bonus, power past Red, crit chance above its start), so those shorten the fight
+nosave bool   rsqmb_power_pastred  = true;   // Power Past Red (owner 2026-12-19): in a fight whose miniboss stands above Red, your +10% a color and your legendary's color bonus count on to its color
 nosave float  rsqmb_boss_ttk       = 20.0;   // ...seconds a life
 nosave float  rsqmb_thrall_hp      = 3.0;    // thralls' health x this at Rank 0... (1.5 until 2026-12-15, owner 01:34: "some of these thralls drop instantly")
 nosave int    rsqmb_thrall_health  = 0;      // Boss Thrall Health (owner 2026-12-15 08:00): 0 Double (the two multipliers as set), 1 Normal (half of them)

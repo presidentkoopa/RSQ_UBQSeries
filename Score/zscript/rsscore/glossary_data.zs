@@ -51,7 +51,7 @@ extend class RSQSC_GlossaryMenu
 		Add(1, "Two Guns", "A shot kill from one hand within a second of one from the other.", "+15 on an imp", "nothing extra");
 		Add(1, "Variety", "Use three or more of your tools in one fight, with kills within 10 seconds of each other.", "+9 on an imp for each tool past two, up to +36", "nothing extra");
 		// ---- Daring
-		Add(2, "Abyss Tier", "Kill an Abyss tier monster. The higher the tier, the bigger the bonus.", "+18 on an imp", "RSQ Monsters");
+		Add(2, "Abyss Tier", "Kill an Abyss tier monster. The higher the tier, the bigger the bonus.", "+33 on an imp", "RSQ Monsters");
 		Add(2, "Air Catch", "Catch a thrown thing back out of the air and throw it again for the kill.", "+60 on an imp, +30 more a catch, up to +120", "RSQ Distance Grab");
 		Add(2, "Armory", "Three different guns, each drawn from a holster and each killing, inside 6 seconds.", "+30 on an imp", "RSQ Tactical Rig");
 		Add(2, "Balloon", "Kill a Balloon champion.", "+15 on an imp", "Champions");
@@ -64,25 +64,25 @@ extend class RSQSC_GlossaryMenu
 		Add(2, "Boss", "Kill the Boss you called in.", "+3000 on a Baron of Hell", "RSQ Miniboss");
 		Add(2, "Brawler", "Kill with your fists or a blade.", "+30 on an imp with fists, a saw or an axe; some weapons less", "nothing extra");
 		Add(2, "Bronze Champion", "Kill a Bronze champion. This is for its powers; its extra health is in the base already.", "+30 on an imp", "Champions");
-		Add(2, "Brown Tier", "Kill a Brown tier monster. The higher the tier, the bigger the bonus.", "+21 on an imp", "RSQ Monsters");
+		Add(2, "Brown Tier", "Kill a Brown tier monster. The higher the tier, the bigger the bonus.", "+18 on an imp", "RSQ Monsters");
 		Add(2, "Chain Gang", "Kill thralls one after another, each within 12 seconds of the last.", "+24 on an imp for the second, +48 for the third, then +60", "RSQ Miniboss");
 		Add(2, "Champion Streak", "Champion kills, each within 5 seconds.", "+6 on an imp for each, up to +30", "Champions");
 		Add(2, "Coach Gun", "Kill with a Super Shotgun blast.", "+15 on an imp", "Brutal Doom's Super Shotgun");
 		Add(2, "Cooked", "Kill with a grenade you held in your hand for a second or more.", "+12 on an imp, +6 more each half second, up to +36", "RSQ Grenade or Brutal Doom VR");
 		Add(2, "Cyan Champion", "Kill a Cyan champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
-		Add(2, "Cyan Tier", "Kill a Cyan tier monster. The higher the tier, the bigger the bonus.", "+12 on an imp", "RSQ Monsters");
+		Add(2, "Cyan Tier", "Kill a Cyan tier monster. The higher the tier, the bigger the bonus.", "+15 on an imp", "RSQ Monsters");
 		Add(2, "Danger Close", "A nuke kill with you close by, and alive.", "+30 on an imp", "Brutal Doom's nuke");
 		Add(2, "Dark Green Champion", "Kill a Dark Green champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Dark Red Champion", "Kill a Dark Red champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "EX Boss", "Kill an EX boss. This comes on top of its tier.", "+30 on an imp", "RSQ Monsters");
-		Add(2, "FireBlu Tier", "Kill a FireBlu tier monster. The higher the tier, the bigger the bonus.", "+18 on an imp", "RSQ Monsters");
+		Add(2, "FireBlu Tier", "Kill a FireBlu tier monster. The higher the tier, the bigger the bonus.", "+24 on an imp", "RSQ Monsters");
 		Add(2, "Fool's Gold", "Kill a monster a Gold champion gilded.", "+12 on an imp", "Champions");
 		Add(2, "Full Spectrum", "Kill all 13 colors yourself in one map. Given once.", "+120 on an imp once", "RSQ Monsters");
 		Add(2, "Ghost", "Kill a Ghost champion.", "+15 on an imp", "Champions");
 		Add(2, "Glass", "A sniper rifle or railgun kill from very far away, aimed down the gun.", "+24 on an imp; +36 from twice as far", "nothing extra");
 		Add(2, "Glass Cannon", "Kill a Black champion in one blow from full health.", "+21 on an imp", "Champions");
 		Add(2, "Gold Champion", "Kill a Gold champion. This is for its powers; its extra health is in the base already.", "+45 on an imp", "Champions");
-		Add(2, "Gray Tier", "Kill a Gray tier monster. The higher the tier, the bigger the bonus.", "+21 on an imp", "RSQ Monsters");
+		Add(2, "Gray Tier", "Kill a Gray tier monster. The higher the tier, the bigger the bonus.", "+27 on an imp", "RSQ Monsters");
 		Add(2, "Green Champion", "Kill a Green champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Green Tier", "Kill a Green tier monster. The higher the tier, the bigger the bonus.", "+6 on an imp", "RSQ Monsters");
 		Add(2, "Gray Champion", "Kill a Gray champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
@@ -107,13 +107,13 @@ extend class RSQSC_GlossaryMenu
 		Add(2, "Pink Champion", "Kill a Pink champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Point-Blank", "Kill a monster right up close, almost touching it.", "+6 on an imp", "nothing extra");
 		Add(2, "Pop!", "Kill a Balloon champion with anything but a gun.", "+18 on an imp", "Champions");
-		Add(2, "Purple Tier", "Kill a Purple tier monster. The higher the tier, the bigger the bonus.", "+15 on an imp", "RSQ Monsters");
+		Add(2, "Purple Tier", "Kill a Purple tier monster. The higher the tier, the bigger the bonus.", "+12 on an imp", "RSQ Monsters");
 		Add(2, "Quick Draw", "Kill with the gun you just drew from a holster, within 1.2 seconds.", "+21 on an imp", "RSQ Tactical Rig");
 		Add(2, "Rainbow", "Kill champions of 5, 10 and all 14 colors in one map. Each step is given once.", "+30 on an imp at 5 colors, +60 at 10, +120 at all 14", "Champions");
 		Add(2, "Rank", "RSQ Miniboss's Rank raises every bonus, up to twice as much at Rank 100. The extra shows on this row.", "up to twice the kill at Rank 100", "RSQ Miniboss");
 		Add(2, "Rarity", "The rarer the monster's color, the bigger the bonus.", "+6 on an imp at 1 in 20, up to +60", "RSQ Monsters");
 		Add(2, "Red Champion", "Kill a Red champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
-		Add(2, "Red Tier", "Kill a Red tier monster. The higher the tier, the bigger the bonus.", "+24 on an imp", "RSQ Monsters");
+		Add(2, "Red Tier", "Kill a Red tier monster. The higher the tier, the bigger the bonus.", "+30 on an imp", "RSQ Monsters");
 		Add(2, "Redline", "Kill while your health is 25 or less. The lower your health, the bigger the bonus.", "+1 on an imp at 25 health, up to +30 at 1", "nothing extra");
 		Add(2, "Revenge", "Get back up from RSQ SlowMo's DOWN with a kill.", "+60 on an imp; 100 if no kill comes with it", "RSQ SlowMo");
 		Add(2, "Riot Control", "Kill an enraged monster.", "+9 on an imp", "RSQ Miniboss");
@@ -130,7 +130,7 @@ extend class RSQSC_GlossaryMenu
 		Add(2, "White Boss", "Kill a White Boss tier monster, the top of the ladder.", "+60 on an imp", "RSQ Monsters");
 		Add(2, "White Champion", "Kill a White champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
 		Add(2, "Yellow Champion", "Kill a Yellow champion. This is for its powers; its extra health is in the base already.", "+15 on an imp", "Champions");
-		Add(2, "Yellow Tier", "Kill a Yellow tier monster. The higher the tier, the bigger the bonus.", "+15 on an imp", "RSQ Monsters");
+		Add(2, "Yellow Tier", "Kill a Yellow tier monster. The higher the tier, the bigger the bonus.", "+21 on an imp", "RSQ Monsters");
 		// ---- Melee
 		Add(3, "Air Combo", "A punch on a monster your uppercut launched. It takes the place of Juggle and Skeet.", "+18 on an imp", "RSQ Melee");
 		Add(3, "Air Spike", "In the air, swing both hands down to spike the monster you hooked. The explosion where it lands kills it.", "+30 on an imp", "RSQ Grapple and RSQ Grenade");

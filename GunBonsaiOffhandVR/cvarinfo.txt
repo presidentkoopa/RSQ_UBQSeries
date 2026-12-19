@@ -97,7 +97,7 @@ nosave int rsq_gb_mc_items = 0;
 
 // STARTING PLAYER LEVELS (owner 2026-12-19; rsq/zscript/growth.zs): player levels waiting at the start of a new game, 0-10.
 nosave int rsq_gb_start_levels = 0;
-nosave int rsq_gb_expanded = 0;   // Expanded Gun Bonsai (owner 2026-12-19 02:55): OFF; everything below it and the series' cards need it
+nosave int rsq_gb_expanded1 = 1;   // Expanded Gun Bonsai: ON by default since 2026-12-19 06:30 (owner: "sure, whatever, but this monster and economy shit is game balance"). It was rsq_gb_expanded, off (02:55); renamed so a saved 0 does not hold. It gates Gun Bonsai VR's own additions only (the series cards, Overcharge, player XP without a gun, the kiosk's helmet, levels for a won fight); the series' balance (gold, the 1UP bar, level costs) no longer asks it
 nosave int rsq_gb_level_step = 2000;   // Expanded Gun Bonsai (2026-12-19, design/ECONOMY.md 6.2): level N costs rsq_gb_level_cost + this x (N - 1); 0: rsq_gb_level_cost x N as without Expanded
 nosave int rsq_gb_set_scale = 1;   // Scale Costs to the Map Set (owner 2026-12-19): with Expanded Gun Bonsai on, level costs x RSQ Miniboss's rsqmb_set_scale (the loaded maps' monsters against Doom II)
 nosave int rsq_gb_nogun = 1;

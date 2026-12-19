@@ -241,8 +241,13 @@ class RS_BDKit : Inventory
 		bool ice = damageType == 'Ice', fire = damageType == 'Fire';
 		if (t == 5)       { if (ice) f *= 0.2; else if (fire || damageType == 'Melee') f *= 1.5; }
 		else if (t == 7)  { if (fire) f *= 0.5; else if (ice) f *= 1.2; }
-		else if (t == 8)  { if (fire) f *= 0.25; }
-		else if (t == 9)  { f *= (flags & DMG_EXPLOSION) ? 0.5 : 0.65; }
+		// THE LADDER IN ORDER OF DIFFICULTY (owner 2026-12-19 06:22, design/ECONOMY.md 6.8: "address this"). Time to kill
+		// against the player's own +10% a color: FireBlu 1.28 x Common's, Red 1.32. Gray took 0.65 of everything, which
+		// with its x2.33 health made it 2.0: the hardest color on the ladder, one step under Red. Its stone skin now halves
+		// explosions only (1.29, between FireBlu and Red); it still never flinches. FireBlu took a quarter from fire (a
+		// flamethrower 8.7 times weaker on it): a half now.
+		else if (t == 8)  { if (fire) f *= 0.5; }
+		else if (t == 9)  { if (flags & DMG_EXPLOSION) f *= 0.5; }
 		else if (t >= 12) { f *= 0.6; }
 		if (Rage() && ice) f *= 1.4;
 		if (Phase())

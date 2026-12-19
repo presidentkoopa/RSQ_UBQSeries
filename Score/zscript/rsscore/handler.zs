@@ -252,12 +252,12 @@ class RS_ScoreHandler : EventHandler
 	}
 
 	// RSQ Gun Bonsai VR's Expanded Gun Bonsai, by name (absent: off)
-	static bool ExpandedOn() { let c = CVar.FindCVar("rsq_gb_expanded"); return c && c.GetInt() != 0; }
+	static bool ExpandedOn() { let c = CVar.FindCVar("rsq_gb_expanded1"); return c && c.GetInt() != 0; }
 	// the tier row every kill on the map gets at the World Tier now (RSQ Monsters' rsq_mon_worldtier, by name; its Tiers
 	// off or absent: none). The same numbers as rows_roster.zs's tier rows.
 	static double WorldTierRow()
 	{
-		static const double ROW[] = { 0, 0, 0.10, 0.15, 0.25, 0.20, 0.35, 0.25, 0.30, 0.35, 0.40 };
+		static const double ROW[] = { 0, 0, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50 };
 		let on = CVar.FindCVar("rsq_mon_bdtier");
 		let wt = CVar.FindCVar("rsq_mon_worldtier");
 		if (!wt || (on && !on.GetBool())) return 0;
@@ -286,17 +286,18 @@ class RS_ScoreHandler : EventHandler
 		// EXPANDED GUN BONSAI: THE BAR IS SIZED FROM WHAT THE MAP WILL PAY (2026-12-19, design/ECONOMY.md 6.1, owner: "1 a
 		// map"). The bar above is half the map's BASE points, but a kill pays base x (1 + its bonus rows + its tier row) x
 		// Rank's multiplier, so from Doom II MAP05 on a full map filled it 3 to 6 times (each life +6 Rank), while MAP01-04
-		// filled it under once. With RSQ Gun Bonsai VR's Expanded Gun Bonsai on (rsq_gb_expanded, by name), the bar is
+		// filled it under once. With Lives per Map above 0 (1 by default; game balance, not behind Gun Bonsai VR's switch:
+		// owner 2026-12-19 06:30) the bar is
 		//   the map's points x (1 + 0.4 + the World Tier's row) x Rank's multiplier now / Lives per Map (1)
 		// rounded to 5000, never under 5000: 0.4 is an average kill's bonus rows (a plain player gets about 0.8 of a life
 		// from a full map, a stylish one 1), the tier row is the one every kill on the map will get (rows_roster.zs), and
 		// Rank's multiplier is the one every payment gets (RankMult). About one life a full map at every tier and map size;
 		// the Boss's life crate is on top. Fewest / Most Monsters, Target Size and Round To are not used then.
 		expandedBar = false;
-		if (fixedPts <= 0 && ExpandedOn() && totalPoints > 0)
+		let lc = CVar.FindCVar("rs_score_lives_per_map");
+		double lives = lc ? clamp(lc.GetFloat(), 0.0, 4.0) : 1.0;   // 0: the bar above (half the map's base points), as before
+		if (fixedPts <= 0 && lives > 0 && totalPoints > 0)
 		{
-			let lc = CVar.FindCVar("rs_score_lives_per_map");
-			double lives = lc ? clamp(lc.GetFloat(), 0.25, 4.0) : 1.0;
 			double expect = double(totalPoints) * (1.0 + 0.4 + WorldTierRow()) * RankMult();
 			int stp = 5000;
 			threshold = max(stp, int((expect / lives + stp / 2) / stp) * stp);

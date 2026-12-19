@@ -33,8 +33,8 @@ RSQ Monsters has no keys: it changes the monsters you fight. "Kit" is the tier k
 | Fight a Cyan kit monster | Its shots are ice; a hit slows you to half speed for 1 s. When your aim is on it (within 6 degrees, 1536 units) it may hop sideways (4 tries in 10, every 20 tics). Ice does a fifth to it; fire and melee do x1.5 | Monster Tier Cyan |
 | Fight a Brown kit monster | Every 3 s every other monster on its side within 512 units gets 5% of its full health back, and the nearest one gets a 2 s shield that halves what it takes (tan sparks) | Monster Tier Brown |
 | Fight a Yellow kit monster | Its shots leave a 2 s flame patch where they land, and its hits set you alight: 2 fire damage every 10 tics for 2 s. Fire does half to it; ice does x1.2 | Monster Tier Yellow |
-| Fight a FireBlu kit monster | Every shot has a blue twin 4 degrees off. Fire does a quarter to it. When it dies it blasts 64 damage over 128 units | Monster Tier FireBlu |
-| Fight a Gray kit monster | Stone: x0.8 speed, never flinches, takes half from explosions and 0.65 from everything else; its shots are grey | Monster Tier Gray |
+| Fight a FireBlu kit monster | Every shot has a blue twin 4 degrees off. Fire does half to it. When it dies it blasts 64 damage over 128 units | Monster Tier FireBlu |
+| Fight a Gray kit monster | Stone: x0.8 speed, never flinches, takes half from explosions; its shots are grey | Monster Tier Gray |
 | Hurt a Red kit monster to half health, or into its pain frames | It rages: x1.4 speed, never flinches, attacks far more often, red sparks. Ice does x1.4 to it. When it dies it throws 3 to 5 red bolts (3 damage each) | Monster Tier Red |
 | Kill a monster that came from a coloured one | A monster called in by another (its master), or a Lost Soul born within 128 units of a kit Pain Elemental, takes the higher of its own colour and its summoner's | |
 | Kill a monster that rises out of a coloured body mid-map | A death stage, or the same family born again on the spot, takes the body's colour, not the Monster Tier's | |

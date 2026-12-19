@@ -304,6 +304,8 @@ OptionMenu "RSQSM_Test"
 	StaticText "Adrenaline", 1
 	// tip: Adrenaline needed to start slow motion.
 	Slider "To Start", "rsqsm_adr_min", 0, 100, 5, 0
+	// tip: Adrenaline a gun butt shove's slow motion takes. With less in the meter the shove still lands, with no slow motion. A kill gives 12. 0: free.
+	Slider "Shove Cost", "rsqsm_shove_adr", 0, 50, 1, 0
 	// tip: A full meter lasts this many seconds.
 	Slider "Full Meter", "rsqsm_adr_secs", 3, 30, 1, 0
 	// tip: Adrenaline earned per kill.

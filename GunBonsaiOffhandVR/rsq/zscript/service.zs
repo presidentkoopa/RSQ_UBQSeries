@@ -27,7 +27,7 @@
 //   GetInt "gun.levels.add"  (play) objectArg the PlayerPawn, intArg n, stringArg why: n free levels on the gun that earned
 //                         the most XP on this map (Miniboss: a Boss win 1). Returns n given, 0 none
 //   GetInt "gun.levels.hands"  (play) the same, on each hand's gun (Miniboss: a Big Boss win 1). Returns the guns leveled
-//   GetInt "expanded"     1 while Expanded Gun Bonsai (rsq_gb_expanded) is on, else 0
+//   GetInt "expanded"     1 while Expanded Gun Bonsai (rsq_gb_expanded1) is on, else 0
 //   GetInt "perk"         (play) objectArg the PlayerPawn, stringArg a series card's short name ("SteadyEye"): the level its
 //                         RSQGB_Upgrade_<name> works at (Overcharge included), 0 off / not taken / Expanded Gun Bonsai off
 //   GetString "upgrades"  the gun's upgrades in Gun Bonsai's own order (the order it shows them):

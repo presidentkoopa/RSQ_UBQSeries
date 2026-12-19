@@ -31,7 +31,7 @@ class TFLV_Upgrade_UpgradeBag : Object play {
     return 1000;
   }
   static uint RsqCap() {
-    let x = CVar.FindCVar("rsq_gb_expanded");   // Expanded Gun Bonsai only (by its cvar: compiled with Gun Bonsai's files)
+    let x = CVar.FindCVar("rsq_gb_expanded1");   // Expanded Gun Bonsai only (by its cvar: compiled with Gun Bonsai's files)
     if (!x || x.GetInt() == 0) return 0;
     let c = CVar.FindCVar("rsq_gb_overcharge"); return c ? clamp(c.GetInt(), 0, 10) : 3;
   }

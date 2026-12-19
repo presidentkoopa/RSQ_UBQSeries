@@ -121,6 +121,8 @@ OptionMenu "RSQMB_Test"
 	Option "Rank Ceiling", "rsqmb_rank_ceiling", "OnOff", "rsqmb_rank_on"
 	// tip: Your damage goes up this much for each color the monsters are above Common.
 	Slider "Your Damage a Color", "rsqmb_power_step", 0, 0.3, 0.02, 2
+	// tip: In a fight whose miniboss stands above Red (Abyss, Black, White), your damage a color and your legendary's color bonus count on to its color. Off: both stop at Red.
+	Option "Power Past Red", "rsqmb_power_pastred", "OnOff"
 	// tip: A REVENGE or a REVIVE multiplies your damage by this for a few seconds.
 	Slider "Comeback Damage", "rsqmb_comeback_mult", 1, 3, 0.1, 1
 	// tip: How long the comeback damage lasts, in seconds (0: none).
@@ -147,6 +149,8 @@ OptionMenu "RSQMB_Test"
 	StaticText "Boss Meter", 1
 	// tip: Multiplies everything that fills the Boss meter.
 	Slider "Meter Speed", "rsqmb_bf_speed", 0.25, 4, 0.25, 2
+	// tip: The meter fills slower on a map with many monsters and faster on a small one, so the miniboss comes about as far into any map as it does on an average Doom II map. Off: the same fill on every map.
+	Option "Meter Follows Map Size", "rsqmb_bf_mapsize", "OnOff"
 	// tip: What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both.
 	Option "Meter Fills From", "rsqmb_bf_from", "RSQMB_FillFrom"
 	// tip: Meter points for each Score style point.
@@ -239,6 +243,8 @@ OptionMenu "RSQMB_Test"
 	Option "Boss Life by Time", "rsqmb_boss_ttk_on", "OnOff"
 	// tip: Seconds of your own damage each Boss life is worth.
 	Slider "Boss Life", "rsqmb_boss_ttk", 5, 120, 1, 0
+	// tip: A miniboss's and a Big Boss's life is sized from your damage with what you earned taken out: your guns' legendary color bonus, your power past Red and your crit chance above its start. So those make the fight shorter. Off: every bonus makes it that much tougher.
+	Option "Fights Respect Your Upgrades", "rsqmb_boss_ttk_fair", "OnOff"
 	// tip: Double: thralls as tough as set below. Normal: half that.
 	Option "Boss Thrall Health", "rsqmb_thrall_health", "RSQMB_ThrallHealth"
 	// tip: Thralls' health multiplier at Rank 0.
@@ -463,6 +469,8 @@ OptionMenu "RSQMB_Test"
 	Slider "Epic Price", "rsqmb_kiosk_price_epic", 0, 8000, 10, 0
 	// tip: The gold LUCKY takes in place of a Score life once RSQ Gun Bonsai VR's Regular Customer card is at level 2.
 	Slider "Lucky Price", "rsqmb_kiosk_lucky_gold", 0, 2000, 50, 0
+	// tip: An offer costs less on a weak gun (x0.6: Pistol, Axe, Sniper, Grenade Launcher) and more on a strong one (x1.5: Silvergun, Assault Shotgun, Super Shotgun, MG42, Rocket Launcher, Plasma, BFG 9000 and the like). Off: one price a rarity.
+	Option "Price by Gun", "rsqmb_kiosk_gunprice", "OnOff"
 	// tip: Repair: gold for each missing condition point over every gun you carry.
 	Slider "Repair Gold per Point", "rsqmb_kiosk_repair_per", 0, 10, 0.25, 2
 	// tip: Repair: the least a repair costs.

@@ -175,20 +175,20 @@ OptionMenu "RSQ_MeleeOptions"
 	StaticText " "
 	StaticText "Expanded Gun Bonsai", 1
 	// rsq/zscript/growth.zs Expanded (owner 2026-12-19 02:55: off unless the player opts in)
-	// tip: Opt in: player levels from kicks, quick grenades and Boss wins, the kiosk's helmet, Overcharge, and player upgrades that improve other RSQ mods. Off: none of it, and no other mod changes.
-	Option "Expanded Gun Bonsai", "rsq_gb_expanded", "OnOff"
+	// tip: Gun Bonsai VR's own extras: player upgrades that improve other RSQ mods, player levels from kicks and quick grenades, levels for a won fight, the kiosk's helmet and Overcharge. Off: plain Gun Bonsai with two hands.
+	Option "Expanded Gun Bonsai", "rsq_gb_expanded1", "OnOff"
 	// ca.ancilla.bonsai/PerPlayerStats.zsc NoGun (owner 2026-12-19)
 	// tip: Kicks, quick grenades, throws and the grapple earn player XP, priced like one more gun's levels. Needs Expanded Gun Bonsai.
-	Option "Player XP Without a Gun", "rsq_gb_nogun", "OnOff", "rsq_gb_expanded"
+	Option "Player XP Without a Gun", "rsq_gb_nogun", "OnOff", "rsq_gb_expanded1"
 	// ca.ancilla.bonsai/WeaponInfo.zsc RSQ_CostOf (2026-12-19, design/ECONOMY.md 6.2)
-	// tip: A gun's level costs XP per Level plus this much for each level it already has, in place of XP per Level times the level. 0: the steeper climb. Needs Expanded Gun Bonsai.
-	Slider "Level Cost Step", "rsq_gb_level_step", 0, 6000, 500, 0, "rsq_gb_expanded"
+	// tip: A gun's level costs XP per Level plus this much for each level it already has, in place of XP per Level times the level. 0: the steeper climb.
+	Slider "Level Cost Step", "rsq_gb_level_step", 0, 6000, 500, 0
 	// ca.ancilla.bonsai/WeaponInfo.zsc RSQ_SetScale (owner 2026-12-19)
-	// tip: Level costs follow the maps you loaded: RSQ Miniboss counts their monsters against Doom II's, and a set with twice the monsters a map costs twice the XP a level. Off: sized for Doom II. Needs Expanded Gun Bonsai and RSQ Miniboss.
-	Option "Scale Costs to the Map Set", "rsq_gb_set_scale", "OnOff", "rsq_gb_expanded"
+	// tip: Level costs follow the maps you loaded: RSQ Miniboss counts their monsters against Doom II's, and a set with twice the monsters a map costs twice the XP a level. Off: sized for Doom II. Needs RSQ Miniboss.
+	Option "Scale Costs to the Map Set", "rsq_gb_set_scale", "OnOff"
 	// ca.ancilla.bonsai/upgrades/UpgradeBag.zsc RsqOvercharge (owner 2026-12-19)
 	// tip: Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai.
-	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0, "rsq_gb_expanded"
+	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0, "rsq_gb_expanded1"
 	StaticText " "
 	StaticText "Respec", 1
 	// tip: Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first.

@@ -313,3 +313,23 @@ about 1.8, against 1.25 kiosk purchases.
 Measured once on the rig after building (the owner's load order): level cost 4,000 / 12,000 / 22,000 at levels 1 / 5 /
 10; Boss fountain 40 bits at the first color, 112 at Red (Big Boss 180, 360); a 2-level Boss win put 10,000 XP on the
 gun (4,000 + 6,000); MAP08's bar 80,000 from 55,986 points (30,000 without Expanded); the kiosk card as CHANGELOG.md says.
+
+## 11. The second batch (2026-12-19 06:22-06:30; owner: "address: 1, 2, 3 ... 5 address this ... 7 adrenaline cost on shove, sure. 8 you are free to price the guns")
+
+**The economy is the default now** (owner: "this monster and economy shit is game balance"): section 10's bar, gold and
+level costs no longer ask Gun Bonsai VR's switch, and that switch (Expanded Gun Bonsai, renamed `rsq_gb_expanded1`) is
+on by default and gates only Gun Bonsai VR's own extras.
+
+| Section 6 item | Built as | Where | Read on the rig |
+|---|---|---|---|
+| 6.6 Fights and upgrades | The earned part of your damage is taken out of the measure a life is sized from | Miniboss `bigfix.zs`, `power.zs Earned` | Red, an Epic in hand: a 20 s life lasts 10.5 s against a Black miniboss |
+| 6.7 Past Red | In a fight above Red, +10% a color and the legendary's color bonus count on to the miniboss's color | Miniboss `power.zs ReadFight / PastRed` | x1.24 more against Black (x2.35 in all) |
+| Meter (one miniboss a map kept) | Fill x 117 / the map's monsters, x0.25 to x2 | Miniboss `bossfight.zs Fill` | MAP01 x2.00, MAP08 x0.79 |
+| 6.8 Tier order | Gray halves explosions only; FireBlu takes half from fire; Score's rows 0.05 a color | Monsters `RS_BDTier.zs`; Score `rows_roster.zs` | not fought |
+| 6.10 Shove | 10 adrenaline for its slow motion | SlowMo `clock.zs` | empty meter: no slow motion; 30: it starts |
+| 6.4 Kiosk prices | x0.6 / x1 / x1.5 by the gun's damage a second | Miniboss `kiosk.zs GunFactor` | Sniper Common 90, Pistol Rare 300, Rifle Common 150 |
+
+**Not built, by the owner:** 6.9 (kill bits stay: Brutal Doom's Black Metal and Realism difficulties need them); more
+than one miniboss a map; 6.5 Rank (minibosses are not to be what decides the tier; nothing else was chosen).
+**Still cancelled inside a fight:** a legendary's effect itself and Gun Bonsai's gun upgrades. **Not fought on the rig:**
+any of it; the figures are the built code's own numbers read out in the owner's load order.

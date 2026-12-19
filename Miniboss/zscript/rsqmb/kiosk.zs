@@ -251,8 +251,29 @@ class RSQMB_Kiosk : Actor
 	}
 	bool SecondOpen() { return cardLv >= 3 && bought == 1 && !helmetTaken; }
 	int LuckyGold() { return cardLv >= 2 ? max(0, CIK('rsqmb_kiosk_lucky_gold', 300)) : 0; }
-	// an offer's price here: its rarity's, doubled for the second purchase
-	int Priced(int r) { return PriceOf(r) * (bought >= 1 ? 2 : 1); }
+	// PRICED BY THE GUN TOO (owner 2026-12-19 06:22: "you are free to 'price' the guns"; design/ECONOMY.md 6.4). Guns that
+	// share a LegenDoom slot differ about tenfold in damage a second (Pistol ~45, Silvergun ~500; Sniper ~36, MG42 ~560:
+	// design/econ/legendoom.md 6), and one price a rarity made a Common on an MG42 a sixth the cost of an Epic on a
+	// Pistol while out-damaging it. Three bands by the gun's own damage a second: under 100, x0.6; 350 and over, x1.5;
+	// between, x1. A gun not named here, or an offer that names no gun, x1. Price by Gun (rsqmb_kiosk_gunprice) off: x1.
+	static const String CHEAP[] = { "BrutalPistol", "BrutalAxe", "Sniper", "GrenadeLauncher" };
+	static const String DEAR[] = { "BrutalRevolver", "AssaultShotgun", "SSG", "MG42", "Rocket_Launcher", "IncendiaryLauncher", "Plasma_Gun",
+		"BIG_FUCKING_GUN", "Unmaker", "HellishMissileLauncher", "FlameCannon" };
+	static double GunFactor(String of)
+	{
+		if (CIK('rsqmb_kiosk_gunprice', 1) == 0) return 1.0;
+		Array<String> f; of.Split(f, "|");
+		if (f.Size() < 4) return 1.0;
+		for (int i = 0; i < RSQMB_Kiosk.CHEAP.Size(); i++) if (f[3] ~== RSQMB_Kiosk.CHEAP[i]) return 0.6;
+		for (int i = 0; i < RSQMB_Kiosk.DEAR.Size(); i++) if (f[3] ~== RSQMB_Kiosk.DEAR[i]) return 1.5;
+		return 1.0;
+	}
+	// an offer's price here: its rarity's x its gun's band (rounded to 10), doubled for the second purchase
+	int Priced(int r, String of = "")
+	{
+		int pr = int(PriceOf(r) * GunFactor(of) / 10.0 + 0.5) * 10;
+		return pr * (bought >= 1 ? 2 : 1);
+	}
 	// ONE LEGENDARY PER WEAPON (BD22 VR, coordinator 2026-12-07): the offer's gun already has a legendary of its own, so BD22
 	// VR would leave the bought one lying; a gun-naming BD22 VR only ("guns.v"), from its "yours" (rarity or effect set)
 	// SPLIT BY HAND (BD22 VR Reloaded 3.0.6.2, owner 2026-12-19: "split"; design/GBOVR_GAMEPLAY.md 6): each hand's copy of a
@@ -434,7 +455,7 @@ class RSQMB_Kiosk : Actor
 			if (f.Size() >= 2) r = f[1].ToInt();
 			k.offer.Push(o[i]);
 			k.rarity.Push(r);
-			k.price.Push(k.Priced(r));
+			k.price.Push(k.Priced(r, o[i]));
 			k.sold.Push(false);
 			k.gunCls.Push(lg.GetString("class", o[i], 0, 0, null));
 		}
@@ -1768,7 +1789,7 @@ class RSQMB_Kiosk : Actor
 		gunBought = true;     // one weapon a kiosk (2026-11-27): the other offers are shut from now
 		bought++;
 		// the kiosk card's second purchase: the offers left stay open, at twice their price
-		if (SecondOpen()) for (int j = 0; j < offer.Size(); j++) if (!sold[j] && !IsHelmet(j)) price[j] = Priced(rarity[j]);
+		if (SecondOpen()) for (int j = 0; j < offer.Size(); j++) if (!sold[j] && !IsHelmet(j)) price[j] = Priced(rarity[j], offer[j]);
 		A_StartSound("misc/p_pkup", CHAN_AUTO, 0, 1.0);
 		Flash(i);
 		Word(i, "SOLD!", "Y");
@@ -1873,7 +1894,7 @@ class RSQMB_Kiosk : Actor
 		offer[i] = up;
 		Array<String> f; up.Split(f, "|");
 		rarity[i] = f.Size() >= 2 ? f[1].ToInt() : wr + 1;
-		price[i] = Priced(rarity[i]);
+		price[i] = Priced(rarity[i], offer[i]);
 		luckyUsed = true;
 		A_StartSound("misc/p_pkup", CHAN_AUTO, 0, 1.0);
 		A_StartSound("misc/teleport", CHAN_AUTO, CHANF_OVERLAP, 0.5);

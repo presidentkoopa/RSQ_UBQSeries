@@ -224,6 +224,26 @@ pick between two perks that each carry a cost (a boon with a drawback). Not desi
 **Build order proposed:** (a) player XP from no-gun kills and quick grenades, and the Boss win; (b) the kiosk helmet;
 (c) Overcharge; (d) the pool, a few cards at a time, each rig-tested against its mod.
 
+## 9. Per-gun cards: alt-fires you level and switch on and off -- PLANNED (owner 2026-12-19 06:27 and 06:29; not built)
+
+Owner: "we scale them up to 5 or 3 sometimes like gold rush. and maybe another time we come up with 3 - 5 per gun ...
+a few fun alt-fires and the player can level them up on and off. this could be a parallel system to BD's LegenDoom
+integration, since RSQ is modular, not inherently BrutalDoom designed, and has multiple weaponsets"; "we can look at
+LegenDoom and ask what might be fun to alter into a specific weapon thing. like, the shotvolver gets homing lasers".
+
+- **What it is:** 3 to 5 cards for each gun, each an alt-fire or a change to how that gun fires, 3 or 5 levels each
+  (as the player cards are), offered on that gun's level-ups and switched on and off on STATUS.
+- **Why it fits what is built:** Gun Bonsai already offers upgrades by weapon class (`IsSuitableForWeapon`), a card can
+  be switched off, and Overcharge (section 8) already pays the gun's other cards for a switched-off one. No new screens.
+- **Why it is the parallel to LegenDoom:** a legendary needs BD22 VR Reloaded and LegenDoom. With VanillaPlus, WoS
+  Reloaded or GNRC Reloaded loaded, a gun has no second layer and RSQ Miniboss's kiosk has nothing to sell. Per-gun
+  cards work with any weapon set (keyed by the set's own classes, a table a set).
+- **The idea pool:** LegenDoom's 182 effects (RSQ_BrutalDoom_Reloaded `rsld/tables.zs`; design/econ/legendoom.md
+  Appendix A), each recast as ONE gun's own card where it is fun there: the Shotvolver's homing lasers (Seeker), and so on.
+- **The kiosk on a set without LegenDoom:** it could sell a level of one of the gun's cards in place of a legendary.
+- **Sizing:** as the player cards (design/ECONOMY.md 5): one level is worth about one kiosk purchase on that gun.
+- To decide when the owner comes back to it: which guns first, and whether a gun's card and a legendary stack.
+
 ## 7. GBOVR with the rest of the series (ON HOLD: owner 2026-12-19 01:03, "unwilling to proceed further on GBOVR without
 first scoping an arcade movement system": design/HANDOFF_ARCADE_MOVEMENT.md)
 

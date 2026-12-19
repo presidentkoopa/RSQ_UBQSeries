@@ -436,7 +436,19 @@ class RSQSM_Clock : EventHandler
 			int ms = pendMs[i], dp = pendDepth[i], who = pendWho[i];
 			double depth = clamp(dp / 100.0, 0.05, 1.0);
 			bool okWho = who >= 0 && who < MAXPLAYERS && playeringame[who];
-			if (okWho && fearTic[who] == level.maptime) { Trigger("melee.shove", CAT_SHOVE, ms, depth, false, who); continue; }
+			if (okWho && fearTic[who] == level.maptime)
+			{
+				// THE SHOVE'S SLOW MOTION COSTS ADRENALINE (owner 2026-12-19 06:22: "adrenaline cost on shove, sure"; design/
+				// econ/kit.md 14.3): a shove could land every 12 tics and each asked a free second at 35%, so the world could
+				// be held slow for nothing and the meter gated only the key and the wrist. With Adrenaline on, the shove's
+				// pulse takes Shove Cost (rsqsm_shove_adr, 10: what a second of held slow motion costs) from the meter; with
+				// less than that in it, the shove still shoves and staggers, with no slow motion. A kill gives 12.
+				double sc = Cv("rsqsm_adrenaline", 0) != 0 ? clamp(Cv("rsqsm_shove_adr", 10), 0, 100) : 0;
+				if (sc > 0 && adr < sc) { Log("melee.shove", "no slow motion: not enough adrenaline"); continue; }
+				if (sc > 0) adr = max(0.0, adr - sc);
+				Trigger("melee.shove", CAT_SHOVE, ms, depth, false, who);
+				continue;
+			}
 			if (okWho && smokeTic[who] == level.maptime)
 			{
 				SmokeStart(who, ms, depth, smokeFree[who] != 0, "the flick");

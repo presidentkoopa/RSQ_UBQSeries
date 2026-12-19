@@ -156,7 +156,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Boss Gold Fountain | 20 (0 to 100) | Gold bits a Boss throws on top of its bits. |
 | Champion Gold Fountain | 6 (0 to 50) | Gold bits a legendary champion throws on top of its bits. |
 | Big Boss Gold Fountain | 180 (0 to 300) | Gold bits a Big Boss throws. |
-| Tier-Sized Boss Gold | On | With RSQ Gun Bonsai VR's Expanded Gun Bonsai on: a Boss's gold is a fountain that grows with the World Tier (200 gold at the first color, 560 at Red; a Big Boss 900 to 1,800), and none of its other bits are gold. Off: as without Expanded. |
+| Tier-Sized Boss Gold | On | A Boss's gold is a fountain that grows with the World Tier (200 gold at the first color, 560 at Red; a Big Boss 900 to 1,800), and none of its other bits are gold. Off: a share of its own bits, which grows with its health. |
 | Gold Bits Vanish After | 20 (5 to 60) | How long a gold bit stays before it vanishes. |
 | Steel Bits | On | Steel bits repair the guns in your hands. |
 | Steel Share | 15 (0 to 100) | The percent of a kill's bits that are steel. |

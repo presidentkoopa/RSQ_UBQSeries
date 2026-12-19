@@ -1148,7 +1148,7 @@ class RSQ_KRGoldBit : Inventory
 	// sink"). A Boss paid its 20-bit fountain plus a quarter of its own bits, and its bits are its type's spawn health x 3 /
 	// 10: 170 gold for a 200-health type, 800 for a Yellow Baron, 3,300 to 6,900 for a Black EX Boss on a Red map (a Big
 	// Boss 1,900 to 13,000), against prices of 150 to 900 and one purchase a kiosk. With RSQ Gun Bonsai VR's Expanded Gun
-	// Bonsai on (rsq_gb_expanded, by name) and Tier-Sized Boss Gold on (rsqvr_gold_tiered), a Boss's and a Big Boss's gold
+	// Bonsai on (rsq_gb_expanded1, by name) and Tier-Sized Boss Gold on (rsqvr_gold_tiered), a Boss's and a Big Boss's gold
 	// is the fountain alone, and the fountain grows with the World Tier (RSQ Monsters' rsq_mon_worldtier, 1 to 10):
 	//   a Boss      rsqvr_gold_boss_base (40) + rsqvr_gold_boss_step (8) x (tier - 1) bits: 200 gold at Common, 560 at Red
 	//   a Big Boss  rsqvr_gold_bigboss (180) + rsqvr_gold_big_step (20) x (tier - 1) bits:  900 at Common, 1,800 at Red
@@ -1157,9 +1157,8 @@ class RSQ_KRGoldBit : Inventory
 	// legendary Champion's gold is unchanged.
 	static bool TierSized()
 	{
-		if (EveryKill() || !RSQ_KRHandler.SVB("rsqvr_gold_tiered", true)) return false;
-		let x = RSQTHP_CvKeep.Find("rsq_gb_expanded");
-		return x && x.GetInt() != 0;
+		// (game balance, not behind RSQ Gun Bonsai VR's switch: owner 2026-12-19 06:30. Its own row is its switch)
+		return !EveryKill() && RSQ_KRHandler.SVB("rsqvr_gold_tiered", true);
 	}
 	static int WorldTier()
 	{

@@ -201,6 +201,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Smooth Walkers | 12 (1 to 32) | Smooth Walkers moves the nearest this many walkers. |
 | **Adrenaline** | | |
 | To Start | 25 (0 to 100) | Adrenaline needed to start slow motion. |
+| Shove Cost | 10 (0 to 50) | Adrenaline a gun butt shove's slow motion takes. With less in the meter the shove still lands, with no slow motion. A kill gives 12. 0: free. |
 | Full Meter | 10 (3 to 30) | A full meter lasts this many seconds. |
 | Per Kill | 12 (0 to 50) | Adrenaline earned per kill. |
 | Per Near Miss | 4 (0 to 20) | Adrenaline earned per near miss. |

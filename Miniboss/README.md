@@ -133,6 +133,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Arrival | Around You | Around You lands the thralls at your sides and behind; Classic lands all in front after a charge. |
 | Rank Ceiling | On | On: each map sets how high Rank can go, Blue on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays. |
 | Your Damage a Color | 0.1 (0 to 0.3) | Your damage goes up this much for each color the monsters are above Common. |
+| Power Past Red | On | In a fight whose miniboss stands above Red (Abyss, Black, White), your damage a color and your legendary's color bonus count on to its color. Off: both stop at Red. |
 | Comeback Damage | 1.5 (1 to 3) | A REVENGE or a REVIVE multiplies your damage by this for a few seconds. |
 | Comeback Seconds | 10 (0 to 30) | How long the comeback damage lasts, in seconds (0: none). |
 | Telegraphed Attack | On | Every so often a Boss winds up a big attack with weak points; break them all in time for CRITICAL!. |
@@ -146,6 +147,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Kiosk | On | A Boss won drops a kiosk of legendary weapons to buy with gold. |
 | **Boss Meter** | | |
 | Meter Speed | 1 (0.25 to 4) | Multiplies everything that fills the Boss meter. |
+| Meter Follows Map Size | On | The meter fills slower on a map with many monsters and faster on a small one, so the miniboss comes about as far into any map as it does on an average Doom II map. Off: the same fill on every map. |
 | Meter Fills From | Both | What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both. |
 | Score Style Fill | 0.25 (0 to 2) | Meter points for each Score style point. |
 | Gun Bonsai XP Fill | 0.2 (0 to 2) | Meter points for each Gun Bonsai XP point. |
@@ -192,6 +194,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Score Awards | On | Boss fights send their awards to RSQ Score. |
 | Boss Life by Time | On | A Boss's life lasts about Boss Life seconds of your own damage. |
 | Boss Life | 20 (5 to 120) | Seconds of your own damage each Boss life is worth. |
+| Fights Respect Your Upgrades | On | A miniboss's and a Big Boss's life is sized from your damage with what you earned taken out: your guns' legendary color bonus, your power past Red and your crit chance above its start. So those make the fight shorter. Off: every bonus makes it that much tougher. |
 | Boss Thrall Health | Double | Double: thralls as tough as set below. Normal: half that. |
 | Thrall Health | 3 (0.5 to 5) | Thralls' health multiplier at Rank 0. |
 | Top Thrall Health | 4 (0.5 to 8) | Thralls' health multiplier at Rank 100. |
@@ -304,6 +307,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Rare Price | 500 (0 to 5000) | The gold a Rare offer costs. |
 | Epic Price | 900 (0 to 8000) | The gold an Epic offer costs. |
 | Lucky Price | 300 (0 to 2000) | The gold LUCKY takes in place of a Score life once RSQ Gun Bonsai VR's Regular Customer card is at level 2. |
+| Price by Gun | On | An offer costs less on a weak gun (x0.6: Pistol, Axe, Sniper, Grenade Launcher) and more on a strong one (x1.5: Silvergun, Assault Shotgun, Super Shotgun, MG42, Rocket Launcher, Plasma, BFG 9000 and the like). Off: one price a rarity. |
 | Repair Gold per Point | 1 (0 to 10) | Repair: gold for each missing condition point over every gun you carry. |
 | Repair Minimum | 10 (0 to 200) | Repair: the least a repair costs. |
 | **Counts as Boss** | | |

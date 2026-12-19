@@ -216,6 +216,12 @@ extend class RSQMB_Handler
 		// meter fills no more this map (the HUD shows the Big Boss bar in its place, hud.zs); it starts again on the next map
 		if (MapBossDone()) return;
 		double sp = clamp(CF('rsqmb_bf_speed', 1.0), 0.0, 8.0);
+		// THE METER FOLLOWS THE MAP'S SIZE (owner 2026-12-19 06:22: "address 3", one miniboss a map kept): the meter fills
+		// in 12 to 25 kills whatever the map holds, which is a fifth of an average Doom II map (117 monsters) but the first
+		// twentieth of a 500-monster one, and most of a 27-monster one. Its fill is scaled by 117 / the map's own monsters
+		// (level.total_monsters, which has what Brutal Doom and XMVE spawned), from x0.25 on the biggest maps to x2 on the
+		// smallest, so the miniboss comes about as far into any map as it does on Doom II's.
+		if (CI('rsqmb_bf_mapsize', 1) != 0 && level.total_monsters > 0) sp *= clamp(117.0 / level.total_monsters, 0.25, 2.0);
 		m.fill = min(1000.0, m.fill + pts * sp);
 		if (debug) Console.Printf("RSQMB meter +%.1f (%s) -> %.0f", pts * sp, why, m.fill);
 		if (m.fill >= 1000.0) Ready(m);

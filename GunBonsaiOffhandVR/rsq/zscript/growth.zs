@@ -17,10 +17,10 @@ class RSQGB_Growth : EventHandler
 	static int CI(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
 
 	// EXPANDED GUN BONSAI (owner 2026-12-19 02:55: "i do not want my mods' behavior changed unless the player chooses to opt
-	// into this expanded GB system"): one row, rsq_gb_expanded, OFF by default. Off: no player XP without a gun, no
+	// into this expanded GB system"): one row, rsq_gb_expanded1, OFF by default. Off: no player XP without a gun, no
 	// Overcharge, none of the series' player upgrades is offered or acts, RSQ Miniboss gives no player levels and no helmet,
 	// and every other RSQ mod reads 0 for its card ("perk") -- each behaves as it does without Gun Bonsai VR.
-	static clearscope bool Expanded() { let c = CVar.FindCVar("rsq_gb_expanded"); return c && c.GetInt() != 0; }
+	static clearscope bool Expanded() { let c = CVar.FindCVar("rsq_gb_expanded1"); return c && c.GetInt() != 0; }
 	// Overcharge follows the switch: turned off (or on) mid-game, every bag of every player is worked out again
 	int lastExpanded;
 	override void WorldTick()

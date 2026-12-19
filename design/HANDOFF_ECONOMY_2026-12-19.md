@@ -11,6 +11,10 @@ is a MINIBOSS and a BIG BOSS (never "regular Boss"). The rig for this session wa
 doom2.wad from `E:\DOOMWork`, the base files from the rotation folder (read-only), `-skill 4`; the owner asked for no
 per-change rig runs: one compile-and-boot of the final pk3s.
 
+**06:40:** the economy is default game balance now, not behind Expanded Gun Bonsai (which is on by default and gates
+only Gun Bonsai VR's own extras). The second batch is built: ECONOMY.md section 11. Planned, not built: per-gun cards
+(GBOVR_GAMEPLAY.md section 9). The owner does not use the word "Expanded"; say what the row does.
+
 ## Where things stand (as of 04:55)
 
 - **The economy study is done and nothing has been changed because of it.** `design/ECONOMY.md` is the summary the

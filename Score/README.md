@@ -37,7 +37,8 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Shoot a monster in the head: the bullet's puff or the missile lands at or above its kind's head height (a kind with no numbers: the top fifth) | More damage on that blow, from you: 30 more on zombie, sergeant, chaingunner, imp and SS kinds; the blow's damage again on baron, knight, arch-vile, revenant, mancubus and cyberdemon kinds; the larger of the two on any other | Head Shots: On (default); Heads on Demons: On (default); Unknown Head (default 80) |
 | Fire a gun | Each shot has your crit chance to be a critical shot: 15 in 100 to start, raised by Crit Boost (the rows below). A critical projectile flies in Cyan. Where it lands: damage x2, the monster is held stunned for 50 tics and takes x2 from every other blow meanwhile, with the ZX Clash sound and a Blue Flash | Critical Hits: On (default); Crit Chance (default 0.15); Crit Colour (default Cyan); not while mk-crits or RandomCrits is loaded |
 | Punch, saw or kick (a melee hitscan) | No critical roll |  |
-| With RSQ Gun Bonsai VR's Expanded Gun Bonsai on | **Steady Eye** (its card): +4 in 100 crit chance a level and +4 to Crit Boost's cap a level. **The reward bar** is sized so a full map pays Lives per Map (1): the map's points x (1.4 + the World Tier's row) x Rank's multiplier, **Gold:** the Prospector card's +10% is gone (the card is RSQ Miniboss's kiosk card now) | RSQ Gun Bonsai VR; Expanded Gun Bonsai |
+| Play a map | **The reward bar** is sized so a full map pays Lives per Map (1): the map's points x (1.4 + the World Tier's row) x Rank's multiplier, rounded to 5000 | Lives per Map: 1 (default) |
+| Take RSQ Gun Bonsai VR's Steady Eye card | +4 in 100 crit chance a level and +4 to Crit Boost's cap a level | RSQ Gun Bonsai VR; Expanded Gun Bonsai |
 | Kill again while your kill chain (Spree, below) is still running | **Crit Boost**: your crit chance rises by 1 in 100 for that kill, up to 40 in 100. The kill that starts a chain adds nothing | Crit Boost: On (default); Chain Kill Boost (default 0.01); Boost Cap (default 0.4) |
 | Shoot a monster in the head, and again with no body or leg hit between (the pellets of one blast count as one shot, a head if any of them was) | **Crit Boost**: your crit chance rises by 2 in 100 for every head shot of the row, the first included, up to 40 in 100 (four in a row from 15 in 100: 23 in 100). A body or leg hit ends the row; a shot that hits nothing does not. Explosions and melee blows are not counted | Crit Boost: On (default); Head Shot Boost (default 0.02); Boost Cap (default 0.4) |
 | Take half your maximum health in damage within 3 s (one hit or several), go DOWN (RSQ SlowMo), lose a Score life, or die | Your crit chance goes back to Crit Chance (default 0.15) and the head-shot row ends. Spending a life on LUCKY at the kiosk does not | Heavy Hit (default 50; 0 turns it off); Heavy Hit Window (default 3) |
@@ -235,14 +236,14 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill two legendaries within 10 s | **Legend Slayer** (Daring): +0.5 x base on the second | LegenDoom |
 | Kill a Green tier monster | **Green Tier** (Daring): +0.1 x base | RSQ Monsters; Green Tier: On (default) |
 | Kill a Blue tier monster | **Blue Tier** (Daring): +0.15 x base | RSQ Monsters; Blue Tier: On (default) |
-| Kill a Cyan tier monster | **Cyan Tier** (Daring): +0.2 x base | RSQ Monsters; Cyan Tier: On (default) |
-| Kill a Purple tier monster | **Purple Tier** (Daring): +0.25 x base | RSQ Monsters; Purple Tier: On (default) |
-| Kill a Yellow tier monster | **Yellow Tier** (Daring): +0.25 x base | RSQ Monsters; Yellow Tier: On (default) |
-| Kill a FireBlu tier monster | **FireBlu Tier** (Daring): +0.3 x base | RSQ Monsters; FireBlu Tier: On (default) |
-| Kill an Abyss tier monster | **Abyss Tier** (Daring): +0.3 x base | RSQ Monsters; Abyss Tier: On (default) |
-| Kill a Brown tier monster | **Brown Tier** (Daring): +0.35 x base | RSQ Monsters; Brown Tier: On (default) |
-| Kill a Gray tier monster | **Gray Tier** (Daring): +0.35 x base | RSQ Monsters; Gray Tier: On (default) |
-| Kill a Red tier monster | **Red Tier** (Daring): +0.4 x base | RSQ Monsters; Red Tier: On (default) |
+| Kill a Cyan tier monster | **Cyan Tier** (Daring): +0.25 x base | RSQ Monsters; Cyan Tier: On (default) |
+| Kill a Purple tier monster | **Purple Tier** (Daring): +0.2 x base | RSQ Monsters; Purple Tier: On (default) |
+| Kill a Yellow tier monster | **Yellow Tier** (Daring): +0.35 x base | RSQ Monsters; Yellow Tier: On (default) |
+| Kill a FireBlu tier monster | **FireBlu Tier** (Daring): +0.4 x base | RSQ Monsters; FireBlu Tier: On (default) |
+| Kill an Abyss tier monster | **Abyss Tier** (Daring): +0.55 x base | RSQ Monsters; Abyss Tier: On (default) |
+| Kill a Brown tier monster | **Brown Tier** (Daring): +0.3 x base | RSQ Monsters; Brown Tier: On (default) |
+| Kill a Gray tier monster | **Gray Tier** (Daring): +0.45 x base | RSQ Monsters; Gray Tier: On (default) |
+| Kill a Red tier monster | **Red Tier** (Daring): +0.5 x base | RSQ Monsters; Red Tier: On (default) |
 | Kill a Black Boss | **Black Boss** (Daring): +0.75 x base. A big moment | RSQ Monsters; Black Boss: On (default) |
 | Kill a White Boss | **White Boss** (Daring): +1.0 x base. A big moment | RSQ Monsters; White Boss: On (default) |
 | Kill an EX boss | **EX Boss** (Daring): +0.5 x base on top of its tier's row. A big moment | RSQ Monsters; EX Boss: On (default) |
@@ -506,7 +507,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | Counterplay Cap | 0 (0 to 300) | The Counterplay family's ceiling, in percent; 0 is no cap. |
 | **Reward Target** | | |
 | New Map Keeps | Everything | What a new map keeps of the score: nothing, the total, the total and rewards, or everything. |
-| Lives per Map | 1 (0.5 to 3) | The Score lives a full map's bar pays, not counting a Boss's life crate. The bar is sized from what the map's monsters, tier and your Rank will pay. Needs RSQ Gun Bonsai VR's Expanded Gun Bonsai; the four rows below are not used then. |
+| Lives per Map | 1 (0 to 3) | The Score lives a full map's bar pays, not counting a Boss's life crate. The bar is sized from what the map's monsters, tier and your Rank will pay. 0: the old bar, sized by the four rows below. |
 | Target Size | 50 (10 to 200) | The reward target's size against the map's monsters, in percent. |
 | Fewest Monsters | 1 (0 to 500) | The target counts at least this many monsters. |
 | Most Monsters | 800 (100 to 2000) | The target counts at most this many monsters. |

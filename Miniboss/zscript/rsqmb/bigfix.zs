@@ -128,6 +128,11 @@ extend class RSQMB_Handler
 		{
 			if (!playeringame[pn] || !players[pn].mo) continue;
 			double v = DpsOf(players[pn].mo);
+			// FIGHTS RESPECT WHAT YOU EARNED (owner 2026-12-19 06:22, design/ECONOMY.md 6.6: "address 1"): the life was sized
+			// from damage measured AFTER every bonus, so a legendary or a crit chain made the miniboss exactly that much
+			// tougher and no fight got shorter. The earned part (RSQMB_Power.Earned: the guns' legendary color bonus, the
+			// colors past Red, crit chance above its start) is taken out of the measure, so it comes off the fight's length.
+			if (v > 0 && CI('rsqmb_boss_ttk_fair', 1) != 0) v /= RSQMB_Power.Earned(players[pn].mo);
 			if (v > 0) { dps += v; any = true; }
 		}
 		int hp = any ? int(min(dps * ttk, 2e9)) : spawn;
@@ -148,6 +153,11 @@ extend class RSQMB_Handler
 		{
 			if (!playeringame[pn] || !players[pn].mo) continue;
 			double v = DpsOf(players[pn].mo);
+			// FIGHTS RESPECT WHAT YOU EARNED (owner 2026-12-19 06:22, design/ECONOMY.md 6.6: "address 1"): the life was sized
+			// from damage measured AFTER every bonus, so a legendary or a crit chain made the miniboss exactly that much
+			// tougher and no fight got shorter. The earned part (RSQMB_Power.Earned: the guns' legendary color bonus, the
+			// colors past Red, crit chance above its start) is taken out of the measure, so it comes off the fight's length.
+			if (v > 0 && CI('rsqmb_boss_ttk_fair', 1) != 0) v /= RSQMB_Power.Earned(players[pn].mo);
 			if (v > 0) { dps += v; any = true; }
 		}
 		int hp = any ? int(min(dps * ttk, 2e9)) : floor;

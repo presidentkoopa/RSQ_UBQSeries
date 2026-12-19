@@ -3,6 +3,37 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: game balance is the default; fights, the meter, the ladder, the shove, gun prices (owner 06:22-06:30)
+
+Owner: "this monster and economy shit is game balance". Rig: every changed pk3 compiled and booted in the owner's load
+order; the numbers below marked rig were read there. Not in the headset; no fight was fought on the rig.
+
+- **The economy is no longer behind Gun Bonsai VR's switch.** RSQ Score's Lives per Map bar, RSQ Visual Rewards'
+  Tier-Sized Boss Gold, and Gun Bonsai VR's Level Cost Step and Scale Costs to the Map Set are on for everyone, each with
+  its own row to turn it off. **Expanded Gun Bonsai is on by default** (the setting was renamed so a saved Off does not
+  hold) and now gates Gun Bonsai VR's own extras only: the series cards, Overcharge, player XP without a gun, the
+  kiosk's helmet and the levels for a won fight.
+- **RSQ Miniboss, Fights Respect Your Upgrades** (on): a miniboss's and a Big Boss's life was sized from your damage
+  measured after every bonus, so nothing you earned made a fight shorter. What you earned is now taken out of the
+  measure: your guns' legendary color bonus, your power past Red, and crit chance above where it starts. Rig, a Red
+  World Tier with an Epic on the gun in hand: earned x1.54 outside a fight, x1.91 against a Black miniboss, so a 20
+  second life lasts 10.5 seconds of fire. Still inside the measure: a legendary's effect itself and Gun Bonsai's gun
+  upgrades (their size cannot be read from outside).
+- **RSQ Miniboss, Power Past Red** (on): in a fight whose miniboss stands above Red, your +10% a color and your
+  legendary's color bonus count on to its color. Rig, Red with an Epic, a Black miniboss: x1.24 more (x2.35 in all).
+- **RSQ Miniboss, Meter Follows Map Size** (on; one miniboss a map as before): the meter's fill x 117 / the map's
+  monsters, x0.25 to x2. Rig: MAP01 (27 monsters) x2.00, MAP08 (148) x0.79.
+- **RSQ Miniboss, Price by Gun** (on): an offer's price x0.6 on a gun under 100 damage a second, x1.5 on one of 350 and
+  over. Rig: a Common on the Sniper 90 gold, a Rare on the Pistol 300, a Common on the Rifle 150.
+- **RSQ Monsters, the ladder in order of difficulty:** Gray no longer takes 0.65 of everything (it was twice Common's
+  time to kill, where Red is 1.3 times); it still halves explosions and never flinches. FireBlu takes half from fire,
+  not a quarter. Purple's extra shot and FireBlu's twin shots are unchanged: they are those colors.
+- **RSQ Score, the tier rows in ladder order:** 0.05 a color, Green 0.10 to Red 0.50, Abyss 0.55 (Cyan was under Purple,
+  Yellow under Brown, Abyss under Red, so climbing a color could cut every kill's row).
+- **RSQ SlowMo, Shove Cost** (10): a gun butt shove's slow motion takes adrenaline. Rig: with an empty meter the shove's
+  slow motion did not start; with 30 in it, it did. The shove itself is unchanged.
+- **Kept as it is, by the owner:** kill bits (Brutal Doom's Black Metal and Realism need them); one miniboss a map.
+
 ## 2026-12-19: the map set scanner (owner 05:59: "where is our pk3/wad scanner so we can adjust this dynamically")
 
 - **RSQ Miniboss reads the maps you loaded before you play them** (Map Set Scan, on; `zscript/rsqmb/mapscan.zs`). For
