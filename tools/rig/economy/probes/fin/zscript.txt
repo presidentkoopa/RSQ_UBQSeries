@@ -1,0 +1,154 @@
+version "4.14"
+class FIN_Probe : EventHandler
+{
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pm = players[consoleplayer].mo;
+		if (!pm) return;
+		if (e.Name ~== "fin_show")
+		{
+			let sh = RS_ScoreHandler(EventHandler.Find("RS_ScoreHandler"));
+			Console.Printf("FIN %s: expanded %d | Score bar %d (expanded sizing %d) | gun level cost L1 %.0f L5 %.0f L10 %.0f | Boss fountain bits at this world tier %d: Boss %d, Big Boss %d (tier-sized %d)",
+				level.MapName, RSQGB_Growth.Expanded(), sh ? sh.threshold : -1, sh ? sh.expandedBar : 0,
+				TFLV_WeaponInfo.RSQ_CostOf(1), TFLV_WeaponInfo.RSQ_CostOf(5), TFLV_WeaponInfo.RSQ_CostOf(10),
+				RSQ_KRGoldBit.WorldTier(), RSQ_KRGoldBit.FountainCount(pm, true, 2), RSQ_KRGoldBit.FountainCount(pm, true, 4), RSQ_KRGoldBit.TierSized());
+		}
+		else if (e.Name ~== "fin_shop")
+		{
+			let bk = ServiceIterator.Find("RS_ScoreService").Next();
+			bk.GetInt("gold.add", "probe", 3000, 0, pm);
+			let boss = Actor.Spawn("DoomImp", pm.Vec3Angle(40, pm.angle, 0));
+			let k = RSQMB_Kiosk.Drop(boss, 1, pm, false);
+			if (boss) boss.Destroy();
+			if (!k) { Console.Printf("FIN shop: no kiosk"); return; }
+			k.cardLv = e.Args[0]; k.open = true; k.customer = pm;
+			for (int i = 0; i < k.offer.Size(); i++) if (!k.IsHelmet(i)) k.price[i] = k.Priced(k.rarity[i]);
+			Console.Printf("FIN shop: kiosk with card level %d, %d offers, bank %d", k.cardLv, k.offer.Size(), bk.GetInt("gold", "", 0, 0, pm));
+		}
+		else if (e.Name ~== "fin_count")
+		{
+			int n = 0, ck = 0; double hp = 0; Actor a; let it = ThinkerIterator.Create("Actor");
+			String ex = "";
+			while (a = Actor(it.Next())) { if (!a.bIsMonster || a.health <= 0) continue; n++; if (a.bCOUNTKILL) { ck++; hp += a.SpawnHealth(); if (ck <= 6) ex = ex .. " " .. a.GetClassName(); } }
+			Console.Printf("FIN count t%d %s: level.total_monsters %d | live monsters %d, counted (COUNTKILL) %d with %.0f spawn health | e.g.%s", level.maptime, level.MapName, level.total_monsters, n, ck, hp, ex);
+		}
+		else if (e.Name ~== "fin_legend")
+		{
+			let lg = ServiceIterator.Find("RSLD_KioskService").Next();
+			pm.GiveInventory("MG42", 1); pm.GiveInventory("BrutalPistol", 1); pm.GiveInventory("Sniper", 1);
+			int g = lg.GetInt("give", "5|3|Murderous|Rifle", 0, 0, pm);
+			Console.Printf("FIN legend: an Epic on the Rifle, given %d", g);
+		}
+		else if (e.Name ~== "fin_fight")
+		{
+			let pw = RSQMB_Power(pm.FindInventory("RSQMB_Power"));
+			if (!pw) { Console.Printf("FIN fight: no power token"); return; }
+			pw.ReadFight();
+			double e0 = RSQMB_Power.Earned(pm), m0 = pw.Mult();
+			let c = CVar.FindCVar("rsq_mon_worldtier");
+			int world = c ? c.GetInt() : 1;
+			pw.fightTier = min(13, world + 2); pw.ldPast = world > 1 ? 1.0 + pw.ldMean / (world - 1) * (pw.fightTier - 10) : 1.0;
+			Console.Printf("FIN fight: world tier %d | guns' legendary color bonus (mean of hands) +%.0f%% | outside a fight: damage x%.2f, earned x%.3f | in a fight with a tier %d miniboss: past Red x%.3f, damage x%.2f, earned x%.3f -> a 20 s life lasts %.1f s",
+				world, pw.ldMean * 100, m0, e0, pw.fightTier, pw.PastRed(), pw.Mult(), RSQMB_Power.Earned(pm), 20.0 / RSQMB_Power.Earned(pm));
+			pw.ReadFight();
+			Console.Printf("FIN meter: %d monsters on this map -> the meter fills x%.2f", level.total_monsters, clamp(117.0 / level.total_monsters, 0.25, 2.0));
+		}
+		else if (e.Name ~== "fin_adr")
+		{
+			let sm = ServiceIterator.Find("RSQSM_Service").Next();
+			if (e.Args[0] > 0) sm.GetInt("adrenaline.add", "", e.Args[0], 0, pm);
+			Console.Printf("FIN adrenaline: %d", sm.GetInt("adrenaline", "", 0, 0, pm));
+		}
+		else if (e.Name ~== "fin_rank") Console.Printf("FIN rank %s: %.2f (world tier %d), map kills %d of %d", e.Args[0] ? "after" : "before", CVar.FindCVar("rsqmb_rank").GetFloat(), CVar.FindCVar("rsq_mon_worldtier").GetInt(), level.killed_monsters, level.total_monsters);
+		else if (e.Name ~== "fin_clear")
+		{
+			// kill one counted monster by the player's hand (called every few tics: separate kills, not one instant chain)
+			Actor a; let it = ThinkerIterator.Create("Actor");
+			while (a = Actor(it.Next())) { if (a.bIsMonster && a.bCOUNTKILL && a.health > 0) { a.DamageMobj(pm, pm, 1000000, 'None'); break; } }
+		}
+		else if (e.Name ~== "fin_ceil")
+		{
+			let mo = RSQMB_MapOrder.Get(); let sc = RSQMB_MapScan.Get();
+			String a = "", b = "";
+			for (int m = 1; m <= 30; m++)
+			{
+				String nm = String.Format("MAP%02d", m);
+				int i, n; [i, n] = mo.Where(nm);
+				double p = mo.HealthShare(nm, sc);
+				a = a .. String.Format("%d ", RSQMB_Handler.CeilTierOf(i, n));
+				b = b .. String.Format("%d ", p >= 0 ? clamp(3 + int(round(7 * p)), 3, 10) : -1);
+			}
+			Console.Printf("FIN ceiling by maps, MAP01-30: %s", a);
+			Console.Printf("FIN ceiling by size, MAP01-30: %s", b);
+		}
+		else if (e.Name ~== "fin_imp")
+		{
+			// one imp-class monster: spawn (0), kill by the player (1), raise (2)
+			Actor a; let it = ThinkerIterator.Create("Actor");
+			Actor mine = null;
+			while (a = Actor(it.Next())) if (!(a is "Inventory") && a.FindInventory("FIN_Mark")) { mine = a; break; }
+			let tr = RS_ScoreHandler.GetTracker(pm);
+			let st = TFLV_PerPlayerStats.GetStatsFor(pm);
+			let info = st ? st.GetInfoForHand(0) : null;
+			if (e.Args[0] == 0 && e.Args[1] == 3) { let z = Actor.Spawn("BaronOfHell", pm.Vec3Angle(300, pm.angle, 0), NO_REPLACE); if (z) { z.GiveInventory("FIN_Mark", 1); } Console.Printf("FIN imp: spawned a stock %s, health %d", z ? z.GetClassName() : 'none', z ? z.health : 0); }
+			else if (e.Args[0] == 0 && e.Args[1] == 2) { let z = Actor.Spawn("DoomImp", pm.Vec3Angle(200, pm.angle, 0), NO_REPLACE); if (z) z.GiveInventory("FIN_Mark", 1); Console.Printf("FIN imp: spawned the stock %s, health %d", z ? z.GetClassName() : 'none', z ? z.health : 0); }
+			else if (e.Args[0] == 0) { let z = Actor.Spawn(e.Args[1] == 1 ? "ZombieMan" : "DoomImp", pm.Vec3Angle(200, pm.angle, 0), ALLOW_REPLACE); if (z) z.GiveInventory("FIN_Mark", 1); Console.Printf("FIN imp: spawned %s, health %d", z ? z.GetClassName() : 'none', z ? z.health : 0); }
+			else if (e.Args[0] == 1 && mine) { mine.DamageMobj(pm, pm, mine.health, 'Normal', DMG_FORCED); Console.Printf("FIN imp: hit; %s health %d corpse %d", mine.GetClassName(), mine.health, mine.bCorpse); }
+			else if (e.Args[0] == 2 && mine) { bool can = mine.CanRaise(); bool ok = pm.RaiseActor(mine); Console.Printf("FIN imp: can raise %d, raised %d, health %d, risen mark %d", can, ok, mine.health, mine.CountInv("RSQGB_Risen")); }
+			else if (e.Args[0] == 4)
+			{
+				Actor b; Actor best = null; let bi = ThinkerIterator.Create("Actor");
+				while (b = Actor(bi.Next())) if (b.bIsMonster && b.health > 0 && b.Distance3D(pm) < 500 && (!best || b.Distance3D(pm) < best.Distance3D(pm))) best = b;
+				if (best) best.GiveInventory("FIN_Mark", 1);
+				Console.Printf("FIN imp: marked %s, health %d, spawn health %d", best ? best.GetClassName() : 'none', best ? best.health : 0, best ? best.SpawnHealth() : 0);
+			}
+			else if (e.Args[0] == 1 || e.Args[0] == 2) Console.Printf("FIN imp: the marked monster is gone");
+			else if (e.Args[0] == 3) Console.Printf("FIN imp: Score total %d (tracker %d), gun XP %.0f (gun %s)", tr ? tr.displayScore : -1, tr != null, info ? info.XP : -1, info && info.wpn ? info.wpn.GetClassName() : 'none');
+		}
+		else if (e.Name ~== "fin_boss")
+		{
+			let h = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+			if (!h) { Console.Printf("FIN boss: no handler"); return; }
+			let m = h.MeterOf(pm, true);
+			Actor b = (h.bfBoss && !h.bfBoss.done) ? Actor(h.bfBoss.mb) : null;
+			if (e.Args[0] == 1) { if (b && b.health > 0) b.DamageMobj(pm, pm, max(b.health, 1), 'Normal', DMG_FORCED); return; }
+			Console.Printf("FIN boss [%d]: fights this map %d of %d, map done %d | meter %.0f ready %d | miniboss %s health %d | maptime %d s",
+				e.Args[1], h.bfCount, h.MapCap(), h.MapBossDone(), m ? m.fill : -1, m ? m.ready : 0, b ? b.GetClassName() : 'none', b ? b.health : 0, level.maptime / 35);
+		}
+		else if (e.Name ~== "fin_gb")
+		{
+			// 0: read; 1: Args[1] levels of Weapon Damage on the main hand's gun; 2: Args[1] levels of Poison Shots; 3: 30 blows of 20 on the marked monster
+			let st = TFLV_PerPlayerStats.GetStatsFor(pm);
+			let info = st ? st.GetInfoForHand(0) : null;
+			let gb = ServiceIterator.Find("RSQGB_Service").Next();
+			if (e.Args[0] == 1 && info) { info.upgrades.Add("TFLV_Upgrade_WeaponDamage", e.Args[1]); Console.Printf("FIN gb: +%d Weapon Damage on %s", e.Args[1], info.wpn.GetClassName()); }
+			else if (e.Args[0] == 2 && info) { info.upgrades.Add("TFLV_Upgrade_PoisonShots", e.Args[1]); Console.Printf("FIN gb: +%d Poison Shots on %s", e.Args[1], info.wpn.GetClassName()); }
+			else if (e.Args[0] == 3)
+			{
+				Actor a; Actor mine = null; let it = ThinkerIterator.Create("Actor");
+				while (a = Actor(it.Next())) if (!(a is "Inventory") && a.FindInventory("FIN_Mark")) { mine = a; break; }
+				if (!mine) { Console.Printf("FIN gb: no marked monster"); return; }
+				int h0 = mine.health;
+				int got = 0;
+				for (int i = 0; i < 30; i++) got += mine.DamageMobj(pm, pm, 20, 'Normal');
+				Console.Printf("FIN gb: 30 blows of 20 took %d health off %s (returned %d; health %d; invulnerable %d nodamage %d buddha %d)", h0 - mine.health, mine.GetClassName(), got, mine.health, mine.bINVULNERABLE, mine.bNODAMAGE, mine.bBUDDHA);
+			}
+			else Console.Printf("FIN gb [%d]: Gun Bonsai says the upgrades multiply damage x%.3f; Miniboss's earned x%.3f (a 20 s miniboss life lasts %.1f s)", e.Args[1], gb.GetInt("damage.earned", "", 0, 0, pm) / 1000.0, RSQMB_Power.Earned(pm), 20.0 / RSQMB_Power.Earned(pm));
+		}
+		else if (e.Name ~== "fin_bank")
+		{
+			let bk = ServiceIterator.Find("RS_ScoreService").Next();
+			Console.Printf("FIN bank: %d G, %d lives", bk.GetInt("gold", "", 0, 0, pm), bk.GetInt("lives", "", 0, 0, pm));
+		}
+		else if (e.Name ~== "fin_win")
+		{
+			let gb = ServiceIterator.Find("RSQGB_Service").Next();
+			int g = e.Args[1] ? gb.GetInt("gun.levels.hands", "probe", e.Args[0], 0, pm) : gb.GetInt("gun.levels.add", "probe", e.Args[0], 0, pm);
+			gb.GetInt("boss.won", "", 0, 0, pm);
+			let st = TFLV_PerPlayerStats.GetStatsFor(pm);
+			let info = st ? st.GetInfoForHand(0) : null;
+			Console.Printf("FIN win: gun levels given %d; main hand's gun XP %.0f of %.0f at level %d, %d waiting", g, info ? info.XP : -1, info ? info.maxXP : -1, info ? info.level : -1, info ? int(info.CountPendingLevels()) : -1);
+		}
+	}
+}
+class FIN_Mark : Inventory { Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; } }

@@ -1,0 +1,28 @@
+version "4.14"
+class FM_Probe : EventHandler
+{
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pm = players[consoleplayer].mo;
+		if (!pm) return;
+		if (e.Name ~== "fm_rank") Console.Printf("FM rank %s: %.2f", e.Args[0] == 0 ? "start" : (e.Args[0] == 1 ? "after a REVIVE" : "after the REVENGE"), CVar.FindCVar("rsqmb_rank").GetFloat());
+		else if (e.Name ~== "fm_revive") RSQMB_Handler(EventHandler.Find("RSQMB_Handler")).RankComeback(0, false);
+		else if (e.Name ~== "fm_revenge") RSQMB_Handler(EventHandler.Find("RSQMB_Handler")).RankComeback(0, true);
+		else if (e.Name ~== "fm_saber")
+		{
+			if (!pm.FindInventory("UBQS_Saber")) pm.GiveInventory("UBQS_Saber", 1);
+			pm.player.PendingWeapon = Weapon(pm.FindInventory("UBQS_Saber"));
+		}
+		else if (e.Name ~== "fm_down")
+		{
+			UBQS_Remote r; let it = ThinkerIterator.Create("UBQS_Remote");
+			r = UBQS_Remote(it.Next());
+			if (!r) { Console.Printf("FM remote: none out"); return; }
+			int h0 = pm.health, p0 = r.points;
+			r.Pay("Deflect", 10 * r.Level());
+			r.Down();
+			Console.Printf("FM remote: round %d cleared: paid %d points (deflect + down), health %d -> %d", r.round, r.points - p0, h0, pm.health);
+		}
+		else if (e.Name ~== "fm_hp") { pm.A_SetHealth(e.Args[0]); pm.player.health = e.Args[0]; }
+	}
+}
