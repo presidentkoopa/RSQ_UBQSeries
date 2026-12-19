@@ -189,6 +189,41 @@ already ask per hand (RSLD_Legend.Hand(p, hand)).
 **Not splitting** (the owner's lean): the second buy overwrites the gun's one legendary (give with replace true), the
 compare card says REPLACES. Smallest change: the kiosk stops filtering to free guns. Loses: two powers on one gun type.
 
+## 8. Overcharge, the series player pool, player XP -- DECIDED (owner 2026-12-19 01:57), not built yet
+
+Movement stays as it is (owner 01:48: "we are keeping movement as-is"); GBOVR is open again for these.
+
+**On/off: OVERCHARGE** (section 1, idea 1). Switching an upgrade off on the STATUS screen banks its levels as charge:
+each banked level is +1 effective level on every other active upgrade of that gun (that hand's), up to +3; tuning one
+down banks the difference. Player upgrades the same way. STATUS shows it ("+2 OVERCHARGE"). Open: does switching off a
+gun's legendary (now per hand, BD22 VR Reloaded 3.0.6.2) bank charge too (proposed +2)?
+
+**Player levels: ONE SERIES-AWARE POOL, NOT TREES.** New player upgrade cards, each offered only when its mod answers
+its service (IsSuitableForPlayer asks it). GBOVR owns the level; the mod reads it through RSQGB_Service (a new request,
+e.g. GetInt "perk", "<Class>", objectArg the pawn) or GBOVR pushes it through the mod's own hook. No tree screens, no
+per-mod pages (the November trees were removed 11-25; this must not grow back into them). First batch, proposed:
+Adrenal (SlowMo adrenaline.add on kills), Steady Eye (+1% base crit a level, Score), Heavy Hands (Melee punch power),
+Hang Time (Grapple g2.addtime), Bandolier Belt (one more grenade, Grenade: our BD-safe Bandoliers), Long Arm (Distance
+Grab reach), Armourer (Gun Cards cnd.repair each map), Lucky (Score gold a kill), Battery (Flash and Flare
+battery.add), Quick Draw (Tactical Rig draw time). Each needs its mod's number checked before it is built.
+
+**Player XP: four sources.**
+1. Gun levels, as now (one player level every 3).
+2. **Kills made without a gun**: punches, grapple kicks, barrel throws, grenades (**quick grenade counts**: owner),
+   saber, whip. Today they feed nothing (no gun to level).
+3. **A won Boss fight** (RSQ Miniboss): one player level; the Big Boss's to be decided.
+4. **The kiosk's player level offer** (owner: "a fourth option into Kiosk ... our tactical rig marine helmet as the
+   visual ... selecting it gives us a player level instead of a legendary"). Taking it is the kiosk's one purchase
+   ("one weapon per kiosk"); it shows Tactical Rig's helmet (MODELDEF rsqtr_helmet, the Doom Eternal Classic Slayer
+   helmet from RS_VRBody), with a stand-in when Tactical Rig is not loaded. A Boss kiosk holds 3 offers (NOFF 5): the
+   helmet is a 4th. A Big Boss kiosk holds 5: a 6th place, or one of its offers. Price: to decide (gold, like the rest).
+
+**Capstones: LATER.** Owner: "positive and negative choices with interesting 'penalty bonuses'": every Nth player level,
+pick between two perks that each carry a cost (a boon with a drawback). Not designed yet.
+
+**Build order proposed:** (a) player XP from no-gun kills and quick grenades, and the Boss win; (b) the kiosk helmet;
+(c) Overcharge; (d) the pool, a few cards at a time, each rig-tested against its mod.
+
 ## 7. GBOVR with the rest of the series (ON HOLD: owner 2026-12-19 01:03, "unwilling to proceed further on GBOVR without
 first scoping an arcade movement system": design/HANDOFF_ARCADE_MOVEMENT.md)
 
