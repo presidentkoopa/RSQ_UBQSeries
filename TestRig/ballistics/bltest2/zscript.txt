@@ -82,6 +82,18 @@ class BT2Handler : EventHandler
 				if (mo.GetClassName() == 'RSQBL_Glint') lights++;
 			}
 			Console.Printf("BT2 count t%d: %d chunks, %d lights of our own alive, kills %d, player health %d", level.maptime, chips, lights, players[0].killcount, players[0].health);
+			let bh = RSQBL_Handler(EventHandler.Find('RSQBL_Handler'));
+			if (bh)
+			{
+				int lowz = 0, kinds[4];
+				for (int i = 0; i < bh.mkU.Size(); i++)
+				{
+					int cz = (bh.mkU[i] >> 5) | ((bh.mkV[i] >> 5) << 3);
+					if (cz == 0 || cz == 63) lowz++;
+					kinds[(bh.mkCol[i] >> 16) & 3]++;
+				}
+				Console.Printf("BT2 marks: %d kept, %d of them in the floor's own layer, kinds pit %d scar %d scorch-or-rubble %d", bh.mkU.Size(), lowz, kinds[1], kinds[2], kinds[3]);
+			}
 			int parked = 0; double zsum = 0, far = 0;
 			let pit = ThinkerIterator.Create('Actor', 26);
 			while (mo = Actor(pit.Next())) if (mo.GetClassName() == 'RSQBL_DebrisChunk') { parked++; zsum += mo.pos.z - mo.floorz; far = max(far, 320 - mo.pos.x); if (parked <= 2) Console.Printf("BT2 parked chunk at %.0f %.0f %.1f, floor %.1f, scale %.2f", mo.pos.x, mo.pos.y, mo.pos.z, mo.floorz, mo.scale.x); }

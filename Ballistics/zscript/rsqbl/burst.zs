@@ -80,7 +80,7 @@ extend class RSQBL_Handler
 		p.startroll = frandom[rsqblfx](0, 360);
 		p.rollvel = frandom[rsqblfx](-spin, spin);
 		p.rollacc = 0;
-		level.SpawnParticle(p);
+		level.SpawnParticle(p); Count(1, p.lifetime);
 	}
 
 	Vector3 Fling(Vector3 n, double away, double side, double up)
@@ -182,7 +182,7 @@ extend class RSQBL_Handler
 		p.startroll = frandom[rsqblfx](0, 360);
 		p.rollvel = frandom[rsqblfx](-2, 2);
 		p.rollacc = 0;
-		level.SpawnParticle(p);
+		level.SpawnParticle(p); Count(1, p.lifetime);
 	}
 
 	// the machine shorts again: a smaller arc, a pop of sparks, its buzz

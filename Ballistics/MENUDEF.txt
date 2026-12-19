@@ -25,6 +25,13 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+OptionValue "RSQBL_Guard"
+{
+	0, "Auto"
+	1, "On"
+	2, "Off"
+}
+
 OptionValue "RSQBL_Impacts"
 {
 	1, "RSQ Ballistics"
@@ -92,6 +99,8 @@ OptionMenu "RSQBL_Test"
 	Slider "Cover Thickness", "rsqbl_cover_max", 8, 64, 4, 0
 	// tip: Monsters' shots leave holes and dust too.
 	Option "Monster Holes", "rsqbl_monsters", "OnOff"
+	// tip: Thins sparks, dust and bursts on this machine when frames run slow. Auto: on for Quest, off for PC.
+	Option "Frame Guard", "rsqbl_guard", "RSQBL_Guard"
 	// tip: Prints every near miss, throw, ricochet and shot through cover to the console.
 	Option "Debug Log", "rsqbl_debug", "OnOff"
 }

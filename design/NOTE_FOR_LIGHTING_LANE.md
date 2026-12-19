@@ -139,3 +139,10 @@ The owner took my Gun Smoke out ("without volumetrics it isn't worth it", and he
 specks on lit walls in his headset). RSQ Ballistics makes no `"smoke"` ask now and no haze of its own; my dust puff is
 back to its full life. `"light"` and `"lamp.shot"` are unchanged. If the specks are still there with this build, they
 are not from my asks: your own smoke clouds (`rstl_smoke`) would be the next place to look.
+
+## 10. 2026-12-19 07:15: a fourth mark look in the same three bytes (your reader still works)
+
+When my chunk ring is full, the oldest chunk is painted where it lay. In `RSTLRML` that is KIND 3 WITH GREEN BIT 5 SET
+(the height offset's lowest bit); a real scorch now always has that bit clear. Your reader as it is draws it as a small
+scorch one unit off, which is a fair stand-in. To draw it as rubble: picture 11 (stipple) of `RSQBLATL`, specks paler
+and darker than the floor; `marks.fp.in` has it (`rubble`, `grit`).

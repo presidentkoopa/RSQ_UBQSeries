@@ -160,7 +160,7 @@ extend class RSQBL_Handler
 	// Effects Amount scales every limit here and in dust.zs: 0.5 Low, 1 Normal, 1.5 High, 2.5 Lobby Fight
 	static double Amt()
 	{
-		return clamp(rsqbl_amount, 0.5, 2.5);
+		return clamp(rsqbl_amount, 0.5, 2.5) * (OnQuest() ? 0.5 : 1.0);
 	}
 
 	// THE COSMETIC GATE (RSQ Optimization's emit.zs Accept): asked before anything that is only a picture is made.
@@ -168,6 +168,39 @@ extend class RSQBL_Handler
 	// lens), everything within 512, half from there to 1536, a quarter beyond. It never decides an actor: chunks,
 	// second shots, flinches and rounds use the play RNG (rsqblplay) and game state only, so every machine in a net
 	// game still makes the same ones whatever its own eye let it draw.
+	// THE BUDGET AND THE GUARD (emit.zs PartCap, CosmeticFrame). Every particle of ours is counted until its life is
+	// out; together they may hold no more than a share of the engine's particle pool (r_maxparticles, shared with every
+	// other mod): 30% on PC, 12% on Quest. The guard watches real time between tics on this machine: when frames run
+	// slower than a tic (under 35 a second) it lets half of the pictures through, under 25 a quarter.
+	// PLATFORM is RSQ Optimization's own switch (rsqgo_platform: 0 PC, 1 Quest) when it is loaded; PC without it.
+	transient int partLive, partBucket[512], partTic, partCap;
+	transient double gapLast, gapEma, guardNow;
+	static bool OnQuest()
+	{
+		let c = CVar.FindCVar('rsqgo_platform');
+		return c && c.GetInt() == 1;
+	}
+	// count n particles that will live `life` tics
+	void Count(int n, int life)
+	{
+		partLive += n;
+		partBucket[(level.maptime + clamp(life, 1, 500)) & 511] += n;
+	}
+	void BudgetTick()
+	{
+		int k = level.maptime & 511;
+		partLive = max(0, partLive - partBucket[k]);
+		partBucket[k] = 0;
+		double now = MSTimeF();
+		if (gapLast > 0) gapEma = gapEma * 0.9 + (now - gapLast) * 0.1;
+		gapLast = now;
+		bool quest = OnQuest();
+		bool guard = rsqbl_guard == 1 || (rsqbl_guard == 0 && quest);
+		guardNow = !guard ? 1.0 : gapEma > 40 ? 0.25 : gapEma > 31 ? 0.5 : 1.0;
+		let mp = CVar.FindCVar('r_maxparticles');
+		partCap = (mp ? max(100, mp.GetInt()) : 4000) * (quest ? 12 : 30) / 100;
+	}
+
 	transient int eyeTic;
 	transient Vector3 eyeAt;
 	transient bool eyeOk;
@@ -180,11 +213,13 @@ extend class RSQBL_Handler
 			eyeOk = cam != null;
 			if (eyeOk) eyeAt = (cam.pos.xy, cam.player ? cam.player.viewz : cam.pos.z + cam.height * 0.5);
 		}
+		if (partCap > 0 && partLive >= partCap) return false;           // the budget is spent
 		if (!eyeOk) return true;
 		double d = level.Vec3Diff(eyeAt, at).Length();
 		if (d < 16) return false;
-		if (always || d < 512) return true;
-		return frandom[rsqblfx](0, 1) < (d < 1536 ? 0.5 : 0.25);
+		if (always) return true;
+		double f = guardNow * (d < 512 ? 1.0 : d < 1536 ? 0.5 : 0.25);
+		return f >= 1 || frandom[rsqblfx](0, 1) < f;
 	}
 
 	static bool CvarOn(Name n)
@@ -247,7 +282,7 @@ extend class RSQBL_Handler
 		p.vel = n * 0.5;
 		p.accel = (0, 0, 0);
 		p.startroll = frandom[rsqblfx](0, 360);
-		level.SpawnParticle(p);
+		level.SpawnParticle(p); Count(1, p.lifetime);
 		p.texture = sparkTex;
 		p.flags = SPF_FULLBRIGHT;
 		p.startroll = 0;
@@ -261,7 +296,7 @@ extend class RSQBL_Handler
 			p.size = frandom[rsqblfx](1.8, 3.4);
 			p.sizestep = -0.05;
 			p.vel = n * frandom[rsqblfx](0.4, 1.0) * speed + (frandom[rsqblfx](-1, 1), frandom[rsqblfx](-1, 1), frandom[rsqblfx](-0.4, 1.2)) * speed * 0.6;
-			level.SpawnParticle(p);
+			level.SpawnParticle(p); Count(1, p.lifetime);
 		}
 	}
 
@@ -382,7 +417,12 @@ extend class RSQBL_Handler
 		for (int i = 0; i < want && chipN < perTic; i++)
 		{
 			for (int k = chipActs.Size() - 1; k >= 0; k--) if (!chipActs[k]) chipActs.Delete(k);
-			if (chipActs.Size() >= live) { if (chipActs[0]) chipActs[0].Destroy(); chipActs.Delete(0); }
+			if (chipActs.Size() >= live)
+			{
+				// the ring is full: the oldest chunk goes, and what it was is painted where it lay
+				if (chipActs[0]) { AddRubble(chipActs[0].pos); chipActs[0].Destroy(); }
+				chipActs.Delete(0);
+			}
 			let c = RSQBL_DebrisChunk(Actor.Spawn('RSQBL_DebrisChunk', hp + n * 3));
 			if (!c) return;
 			chipN++;
@@ -429,7 +469,7 @@ extend class RSQBL_Handler
 			p.fadestep = 0;
 			p.size = frandom[rsqblfx](1.0, 2.2);
 			p.vel = n * frandom[rsqblfx](1.0, 3.0) * speed + (frandom[rsqblfx](-1.2, 1.2), frandom[rsqblfx](-1.2, 1.2), frandom[rsqblfx](0, 2.2)) * speed;
-			level.SpawnParticle(p);
+			level.SpawnParticle(p); Count(1, p.lifetime);
 		}
 	}
 

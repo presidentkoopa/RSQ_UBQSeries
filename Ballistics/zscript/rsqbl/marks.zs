@@ -45,6 +45,9 @@ extend class RSQBL_Handler
 		int u = (cx & 31) + 32 * (cz & 7), v = (cy & 31) + 32 * ((cz >> 3) & 7);
 		int b = (((cx >> 5) & 15) << 4) | ((cy >> 5) & 15);
 		int tz = (cz >> 6) & 7;
+		// A scorch keeps an EVEN height offset: with kind 3, the offset's lowest bit says "rubble" (AddRubble), the one
+		// spare bit the three bytes had. A reader that does not know draws rubble as a small scorch, a unit off.
+		if (kind == MK_SCORCH) oz &= 6;
 		int key = u | (v << 8);
 		if (mkCell.CheckKey(key))
 		{
@@ -78,6 +81,21 @@ extend class RSQBL_Handler
 	}
 
 	// soot: a burn is wider than one cube, so it is five marks, the middle and four round it on the surface
+	// RUBBLE THAT WAS LYING HERE (RSQ Optimization's paint.zs idea: what the ring can no longer hold is painted where
+	// it lay, not lost). A fourth look: kind 3 with the height offset's lowest bit set. Only on a spot with no mark yet.
+	void AddRubble(Vector3 at)
+	{
+		if (!rsqbl_holes) return;
+		at.z -= 0.4;
+		int cx = int(floor(at.x / 8)), cy = int(floor(at.y / 8)), cz = int(floor(at.z / 8));
+		int ox = clamp(int(at.x - cx * 8), 0, 7), oy = clamp(int(at.y - cy * 8), 0, 7), oz = clamp(int(at.z - cz * 8), 0, 7) | 1;
+		int u = (cx & 31) + 32 * (cz & 7), v = (cy & 31) + 32 * ((cz >> 3) & 7);
+		if (mkCell.CheckKey(u | (v << 8))) return;
+		int b = (((cx >> 5) & 15) << 4) | ((cy >> 5) & 15);
+		int r = (ox << 5) | (oy << 2) | MK_SCORCH, g = (oz << 5) | (1 << 3) | ((cz >> 6) & 7);
+		Put(u, v, 0xFF000000 | (r << 16) | (g << 8) | b);
+	}
+
 	void AddScorch(Vector3 at, Vector3 n)
 	{
 		Vector3 a = (0, 0, 1);

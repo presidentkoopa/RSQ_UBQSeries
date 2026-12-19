@@ -59,10 +59,10 @@ physics (room.zs Launch / Tick, no Super.Tick); the cosmetic gate (room.zs Seen:
 machine's eye, half past 512, a quarter past 1536); THE TWO TIERS: anything that is an actor is decided from game state
 and random[rsqblplay] only, pictures use random[rsqblfx] and may differ per machine, and a picture never decides an
 actor (After() is called from Struck, outside the gate); its Hitscans Become Rounds owns monster hitscans.
-NOT TAKEN YET: its live budget as a share of r_maxparticles and its frame-time guard (ours are fixed limits x Effects
-Amount); paint.zs (the oldest floor spot painted into a canvas when the ring is full: rubble could become a mark in
-ours, but a mark has only three looks and none is rubble); its PC / Quest platform switch; wake lists (nothing of ours
-rests on a timer any more). Statnums 28-30 are taken by Miniboss and VisualRewards; 25 is its holders.
+TAKEN 07:05 TOO: the budget as a share of r_maxparticles and the frame guard (room.zs BudgetTick, Count, Seen), its
+Platform switch (rsqgo_platform, read by name), and paint: the oldest chunk is painted where it lay (marks.zs AddRubble,
+a fourth look: kind 3 with green bit 5). Rig: 186 rubble marks seen as specks on the floor with the Holes pack. NOT
+TAKEN: wake lists (nothing of ours rests on a timer). The Quest half and the guard were NOT run (no Quest, no slow frames). Statnums 28-30 are taken by Miniboss and VisualRewards; 25 is its holders.
 `out` is a reserved word: build.sh now refuses to build with one used as a name.
 
 ## 3. What the rig showed, and what nobody has seen

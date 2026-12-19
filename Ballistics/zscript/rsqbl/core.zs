@@ -238,6 +238,7 @@ class RSQBL_Handler : EventHandler
 	override void WorldTick()
 	{
 		if (!rsqbl_on) return;
+		BudgetTick();       // room.zs: the particle budget and the frame guard
 		FlightTick();       // flight.zs
 		FlinchTick();       // react.zs
 		ThrowTick();        // throw.zs

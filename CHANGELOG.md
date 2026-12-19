@@ -168,6 +168,10 @@ Score lives. Score now counts again one second in. MAP08 at the first color: 144
 - **Debris is a third the size, wears the wall it came off, and stays all map** (owner 06:50-06:51). A chunk's skin is
   the hit surface's own texture (`A_ChangeModel`). Landed chunks are PARKED (statnum 26, RSQ Optimization's trick: never
   ticked again) and kept in a ring of 200 x Effects Amount, oldest out, no timer. None made beyond 1800 units of every player.
+- **The rest of RSQ Optimization's tricks** (owner 07:05: "we should take what you did not take"): when the chunk ring
+  is full the oldest chunk is PAINTED where it lay (a fourth mark look, specks; kind 3 with the height offset's lowest
+  bit); our particles are counted against a share of the engine's pool (30% PC, 12% Quest); a Frame Guard thins
+  pictures when frames run slow (Auto: on for Quest); PC or Quest is RSQ Optimization's own Platform switch.
 - **From a code read of RSQ Optimization** (owner 06:56): a chunk's flight is one trace and arithmetic (no engine
   missile physics), pictures pass a per-machine gate (none within 16 units of your eye, thinned with distance), and
   everything that is an actor uses its own RNG so the gate can never make two machines disagree. 0.013 ms of script a shot.

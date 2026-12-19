@@ -71,7 +71,7 @@ extend class RSQBL_Handler
 		p.startroll = frandom[rsqblfx](0, 360);
 		p.rollvel = frandom[rsqblfx](-0.4, 0.4);
 		p.rollacc = 0;
-		level.SpawnParticle(p);
+		level.SpawnParticle(p); Count(1, p.lifetime);
 		Say(String.Format("dust: a puff at %.0f %.0f %.0f, size %.0f, %d tics, texture %d", at.x, at.y, at.z, p.size, p.lifetime, dustTex.IsValid()));
 	}
 
@@ -98,7 +98,7 @@ extend class RSQBL_Handler
 			p.lifetime = 5 + (i * 6) / nn;          // the far end lives longest, so the line reads as flying away
 			p.fadestep = 1.0 / p.lifetime;
 			p.size = 3.0;
-			level.SpawnParticle(p);
+			level.SpawnParticle(p); Count(1, p.lifetime);
 		}
 	}
 }

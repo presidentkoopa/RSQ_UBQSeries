@@ -3,7 +3,8 @@ const int RB_MAT = 1;      // wood
 // RSQ Ballistics: bullet damage drawn by the surface itself from a data picture (zscript/rsqbl/marks.zs paints it).
 // RSQBLIMP is 256 x 264. Rows 0..255: one mark for each 8-unit cube of the world, the map wrapped every 256 units in x
 // and y and every 512 in height:  u = (cx & 31) + 32 * (cz & 7),  v = (cy & 31) + 32 * ((cz >> 3) & 7).
-//   red   = offset x (bits 5-7), offset y (bits 2-4), kind (bits 0-1: 0 none, 1 pit, 2 metal scar, 3 scorch)
+//   red   = offset x (bits 5-7), offset y (bits 2-4), kind (bits 0-1: 0 none, 1 pit, 2 metal scar, 3 scorch;
+//           kind 3 with green bit 5 set: RUBBLE that lay here, and a scorch keeps that bit clear)
 //   green = offset z (bits 5-7), size (bits 3-4), which wrap in height (bits 0-2: (cz >> 6) & 7)
 //   blue  = which wrap across: ((cx >> 5) & 15) << 4, (cy >> 5) & 15            (so a far copy never shows)
 // Rows 258 and 261, x 255: the marker (magenta, green) that says which way up this driver reads a canvas.
@@ -48,7 +49,7 @@ vec3 RB_Marks(vec3 col)
 	vec3 t1 = abs(nm.z) > 0.7 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-nm.y, nm.x, 0.0));
 	vec3 t2 = abs(nm.z) > 0.7 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
 	ivec3 base = ivec3(floor((p - 4.0) / 8.0));
-	float soot = 0.0, hole = 0.0, bare = 0.0;
+	float soot = 0.0, hole = 0.0, bare = 0.0, grit = 0.0;
 	for (int k = 0; k < 8; k++)
 	{
 		ivec3 c = base + ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
@@ -57,7 +58,9 @@ vec3 RB_Marks(vec3 col)
 		int kind = r & 3;
 		if (kind == 0) continue;
 		if ((g & 7) != ((c.z >> 6) & 7) || b != ((((c.x >> 5) & 15) << 4) | ((c.y >> 5) & 15))) continue;
-		vec3 at = vec3(c) * 8.0 + vec3(float((r >> 5) & 7), float((r >> 2) & 7), float((g >> 5) & 7)) + 0.5;
+		// kind 3 with the height offset's lowest bit set is RUBBLE that lay here (marks.zs AddRubble); a scorch's is clear
+		bool rubble = kind == 3 && ((g >> 5) & 1) == 1;
+		vec3 at = vec3(c) * 8.0 + vec3(float((r >> 5) & 7), float((r >> 2) & 7), float((g >> 5) & (kind == 3 ? 6 : 7))) + 0.5;
 		int size = (g >> 3) & 3;
 		float he = (kind == 3 ? 6.0 : 4.5) + float(size) * 1.5;         // half the picture's width, map units
 		vec3 dp = p - at;
@@ -68,12 +71,15 @@ vec3 RB_Marks(vec3 col)
 		int turn = int(h * 4.0), var = int(fract(h * 7.3) * 4.0);
 		if (turn == 1) q = vec2(-q.y, q.x); else if (turn == 2) q = -q; else if (turn == 3) q = vec2(q.y, -q.x);
 		if (fract(h * 13.7) > 0.5) q.x = -q.x;
-		int tile = RB_Pic(kind, size, fract(h * 3.1)) * 4 + var;
+		int tile = (rubble ? 11 : RB_Pic(kind, size, fract(h * 3.1))) * 4 + var;
 		ivec2 px = ivec2((tile & 7) * 64, (tile >> 3) * 64) + ivec2(clamp((q * 0.5 + 0.5) * 64.0, 0.0, 63.0));
 		vec3 m = texelFetch(rsqblatl, px, 0).rgb;
+		if (rubble) { grit = max(grit, max(m.r, m.g)); continue; }      // the powder-stipple picture: specks
 		soot = max(soot, m.r);
 		if (kind == 2 || RB_MAT == 2) bare = max(bare, m.g); else hole = max(hole, m.g);
 	}
+	// grit left where rubble lay: specks, some paler than the floor and some darker
+	col = mix(col, RB_Hash(floor(p * 3.0)) > 0.5 ? min(vec3(1.0), col * 1.5 + 0.08) : col * 0.45, smoothstep(0.15, 0.5, grit));
 	col = mix(col, col * 0.30, soot);                                                    // burnt
 	float rim = smoothstep(0.10, 0.22, hole) * (1.0 - smoothstep(0.24, 0.48, hole));
 	col = mix(col, min(vec3(1.0), col * 1.5 + 0.14), rim);                        // chipped, paler round the hole

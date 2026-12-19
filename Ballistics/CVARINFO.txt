@@ -18,4 +18,5 @@ server float rsqbl_amount    = 1.5;    // Effects Amount: scales how many chunks
 server bool  rsqbl_cover     = true;   // Shoot Through Cover: a round goes through a thin wall or door at reduced strength
 server int   rsqbl_cover_max = 40;     // TEST: the thickest cover the heaviest round goes through, map units (8 to 64)
 server bool  rsqbl_monsters  = true;   // TEST: monsters' shots leave holes and dust too
+nosave int   rsqbl_guard     = 0;      // TEST: Frame Guard: 0 Auto (on for Quest, off for PC), 1 On, 2 Off: thins sparks, dust and bursts when frames run slow
 server bool  rsqbl_debug     = false;  // TEST: console lines for every mark, throw, near miss, ricochet and shot through cover
