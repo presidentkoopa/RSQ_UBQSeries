@@ -83,6 +83,24 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Deal any damage | Your damage is +10% for each world tier colour above Common (x1.9 at Red) | Your Damage a Colour (default 0.1); RSQ Monsters |
 | Kill, fight on unhurt; or take heavy damage, go DOWN, lose a Score life, die | Rank (0 to 100) moves (a lost Score life: Rank Down per Life, 3, once); every 8 points is the next world tier colour, as high as play takes it (with Rank Ceiling on, the default: inside a window the map sets, Green on the first map up to Red on the second-to-last, counted in the WAD's own map order, eight colours deep; Off: no map limit; what you set yourself stays). A perfect clear of a map is about two colours at Rank Speed 1; heavy damage costs half a point at most once every 10 s. RANK nn under the meter flashes as it moves (+ / -) and reads MAX at the map's top (a toast says so once a map); a new colour from play shows RANK UP! or RANK DOWN in front of you and as a toast (RSQ VisualRewards) | Rank Difficulty: On, Rank Ceiling: On (default); RSQ Monsters |
 
+### Your maps
+
+The series sizes itself to whatever maps you load. There is no list of supported packs.
+
+- **When a map starts**, the scan opens the maps of the run you are on (the maps the game plays through from this one:
+  a megawad's 32, a game's episodes together, its secret maps, a pack that loops back to its first map) and counts
+  the monsters placed on each for your skill. It reads all three map formats (Doom, Hexen, UDMF), in a WAD or a pk3.
+- **A second into each map** it counts what is really there: Brutal Doom's and XMVE's monsters, a spawn multiplier, a
+  pack's own monsters. It keeps that count, and corrects its forecast of the maps ahead with it. A pack made mostly of
+  its own monsters starts blind and learns from the maps you play.
+- **From those counts:** how many minibosses each map holds (about 30 for the run; a big map more, up to 5), how fast
+  the meter fills, how high the Rank ceiling is on each map, and (with RSQ Gun Bonsai VR) what a gun level costs.
+- **A single map, or a map reached from a hub** (RAMP, a Compendium's lobby), stands alone: it gets one miniboss for
+  about every 124 monsters, Doom II's pace.
+- **Print Map Set Scan** (Options, Map Set) shows what it read: each map's monsters and health, the forecast, the scale
+  and the minibosses a map. If a pack feels wrong, that printout says why.
+- **Off** (Map Set Scan: Off): one miniboss a map (Per Map Cap), the ceiling by map count, and Doom II's costs.
+
 ### More
 
 | Do this | What happens | Needs |
@@ -468,8 +486,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 - Use is not taken from the engine: the press that calls a fight also does whatever Use does where you stand.
 - With the meter full, any Use press while the gold card shows, or within 2 s of a pulse check (the card lingers), calls the fight, even one meant for a door.
 - The card needs VR hand poses; out of VR a fight only comes by itself.
-- A map holds one miniboss for about every 124 monsters on Doom II (Minibosses by the Map Pack: the number follows the pack you loaded); after its last the meter fills no more on that map and the Big Boss bar shows in its place.
+- A map holds one miniboss for about every 124 monsters on Doom II (Minibosses by the Map Pack: the number follows the pack you loaded, see Your maps); after its last the meter fills no more on that map and the Big Boss bar shows in its place.
 - The kiosk needs BD22 VR Reloaded's kiosk service (it needs LegenDoom) and RSQ Score; without them a won Boss drops its legendary as before. Offers are only for guns you carry, a different gun each (fewer offers when you carry fewer; a Big Boss's kiosk repeats a gun with another effect instead); with none, there is no kiosk. One legendary a gun: the kiosk's guns are yours without a legendary where you have them; when every gun of yours has one, its offers say THIS GUN HAS A LEGENDARY ALREADY and are refused before any gold is taken. One weapon a kiosk (REPAIR is not limited).
+- The scan cannot name a pack's own monsters before you play its maps (the game gives mods no list of which number is which monster); it learns them a second into each map.
 - Nothing in a fight changes colour or body: RSQ Monsters' tier changes are turned back while it is on, and Rank waits to write the world tier until it ends.
 - A thrall drops no gun.
 - The Boss never gets the engine's BOSS flag; it counts as a boss only for the rows under Counts as Boss.
