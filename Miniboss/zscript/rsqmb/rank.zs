@@ -101,6 +101,27 @@ extend class RSQMB_Handler
 	// map says, so the owner's 11-24 "rank 24 halfway through the first map" cannot come back (MAP01's ceiling is Common).
 	// Rank Speed scales it: 0.25 is the old 2 points a map, 4 is four colours.
 	const RANK_MAP_KILLS = 16.0;    // 2026-12-08: was 8 (see UP FASTER, DOWN SLOWER)
+	// SLOW RANK (owner 2026-12-19 06:35: "slow it"; design/ECONOMY.md 6.5). A cleared map gave 35 to 55 Rank (kills 16 to
+	// 32, calm 4, a clean miniboss win 10, each Score life 6) against a ceiling that rises a color (8) every map of a
+	// 9-map set and every fourth map of a 30-map one: Rank stood on the map's ceiling from its first minutes, so the World
+	// Tier followed the map's number, not the play. With Slow Rank on (rsqmb_rank_slow), EVERY move of Rank from play is
+	// scaled by one pace, up and down alike (the owner's 12-08 balance of up against down is kept; only the size changes):
+	// x0.2, so a clean full map gains about one color (8 to 12) and reaches its ceiling near the map's end, and a rough one
+	// (hits, deaths, a lost fight, kills left) ends short of it. A set of fewer than 9 maps, whose ceiling rises more than
+	// a color a map, is scaled up to keep that pace (x 7 / (maps - 2)). A miniboss win is then 1.2 of those points (2
+	// unhurt), so a miniboss is never what decides the tier (owner: "they can't be the sole arbiter").
+	static double RankPace()
+	{
+		if (CI('rsqmb_rank_slow', 1) == 0) return 1.0;
+		double k = 0.2;
+		if (CeilOn())
+		{
+			int i, n;
+			[i, n] = MapStep();
+			if (n >= 3) k *= max(1.0, 7.0 / (n - 2));
+		}
+		return k;
+	}
 	const RANK_MAP_CALM = 4.0;
 	transient int rkMapKey;
 	transient bool rkMapLifted;     // this map's lift to the window's floor is done (transient: a new map or a load does it again)
@@ -209,7 +230,7 @@ extend class RSQMB_Handler
 		if (RankOn() && RankCur() >= 0 && CeilOn())
 		{
 			// the ceiling (above): the colour Rank will stand at after the step, inside the map's window
-			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN)), 0.0, 100.0));
+			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace()), 0.0, 100.0));
 			return dir > 0 ? max(t, was) : min(t, was);
 		}
 		if (RankOn() && RankCur() >= 0)
@@ -341,7 +362,7 @@ extend class RSQMB_Handler
 	void RankLife(bool won)
 	{
 		if (!RankOn() || RankCur() < 0) return;
-		double d = won ? CF('rsqmb_rank_life_won', 6.0) : -CF('rsqmb_rank_life_lost', 3.0);
+		double d = (won ? CF('rsqmb_rank_life_won', 6.0) : -CF('rsqmb_rank_life_lost', 3.0)) * RankPace();
 		RankSet(RankCur() + d, won ? "a Score life earned" : "a Score life lost");
 	}
 	void RankAdd(double d, String why)
@@ -349,7 +370,7 @@ extend class RSQMB_Handler
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
-		RankSet(r + d * clamp(CF('rsqmb_rank_speed', 1.0), 0.0, 4.0), why);
+		RankSet(r + d * clamp(CF('rsqmb_rank_speed', 1.0), 0.0, 4.0) * RankPace(), why);
 	}
 
 	// THE COMEBACK (owner 2026-12-07 20:19, "do both right now"): RSQ SlowMo's DOWN tells power.zs RSQMB_RSQDownJoin.
@@ -377,7 +398,7 @@ extend class RSQMB_Handler
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
-		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_UP : -RANK_BOSS_DOWN), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
+		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace(), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
 		double lo = (t - 1) * RANK_BAND, hi = t * RANK_BAND;
 		if (up) RankSet(max(r, lo + RANK_HYS + 0.5), String.Format("a Boss won: color %s", TierText(t)));
 		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: color %s", TierText(t)));

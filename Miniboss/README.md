@@ -204,6 +204,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | **Rank and Director** | | |
 | Show Rank | On | "RANK nn" in its color under the Boss meter; it flashes as Rank moves and reads MAX at the map's top. |
 | Rank Speed | 1 (0 to 4) | How fast play moves Rank (1: about a color for a perfect clear of a map). |
+| Slow Rank | On | On: a clean full map gains about one color of Rank, so you reach the map's ceiling near its end, and a rough map ends short of it. Every gain and loss is scaled the same. Off: about five colors a map, so Rank sits on the ceiling from the first minutes. |
 | Rank | -1 (-1 to 100) | The Rank itself (-1: starts from the Monster Tier). |
 | Starting Rank | 0 (0 to 100) | The Rank a new game starts at. |
 | Rank Up per Life | 6 (0 to 24) | Rank gained for a Score life earned. |

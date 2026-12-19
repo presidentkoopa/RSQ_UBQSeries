@@ -122,6 +122,7 @@ nosave bool   rsqmb_rank_on        = true;   // Difficulty: Rank (on) or World T
 nosave bool   rsqmb_scan           = true;   // Map Set Scan (owner 2026-12-19, mapscan.zs): read the loaded set's maps and monsters and size rsqmb_set_scale against Doom II
 nosave noarchive bool  rsqmb_scan_debug = false;  // ...print the scan when a set is first read, and each map's live count
 nosave noarchive float rsqmb_set_scale  = 1.0;    // ...the set's monster health a map against Doom II's (written by the scan, read by name: RSQ Gun Bonsai VR's level costs); 1 with the scan off
+nosave bool   rsqmb_rank_slow      = true;   // Slow Rank (owner 2026-12-19: "slow it"): every move of Rank from play x0.2 (more on a set under 9 maps), so a clean full map gains about one color and reaches its ceiling near the map's end; off: about five colors a map
 nosave bool   rsqmb_rank_ceiling   = true;   // Rank Ceiling (owner 2026-11-25; off then back on 2026-12-08 with a menu toggle): the map sets how high Rank may go, Blue (3) on the first to Red (10) on the second-to-last of its set, read from the WAD's own map order (mapchain.zs); play moves it in a window of eight colours under (rank.zs)
 nosave float  rsqmb_power_step     = 0.10;   // Your Damage a Colour (owner 2026-11-25): every player's damage + this for each colour of the World Tier above Common (power.zs)
 nosave float  rsqmb_comeback_mult  = 1.5;    // Comeback Damage: a REVENGE or a REVIVE multiplies your damage by this...

@@ -263,6 +263,8 @@ OptionMenu "RSQMB_Test"
 	Option "Show Rank", "rsqmb_rank_hud", "OnOff"
 	// tip: How fast play moves Rank (1: about a color for a perfect clear of a map).
 	Slider "Rank Speed", "rsqmb_rank_speed", 0, 4, 0.25, 2, "rsqmb_rank_on"
+	// tip: On: a clean full map gains about one color of Rank, so you reach the map's ceiling near its end, and a rough map ends short of it. Every gain and loss is scaled the same. Off: about five colors a map, so Rank sits on the ceiling from the first minutes.
+	Option "Slow Rank", "rsqmb_rank_slow", "OnOff", "rsqmb_rank_on"
 	// tip: The Rank itself (-1: starts from the Monster Tier).
 	Slider "Rank", "rsqmb_rank", -1, 100, 1, 0
 	// tip: The Rank a new game starts at.

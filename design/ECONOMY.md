@@ -329,7 +329,9 @@ on by default and gates only Gun Bonsai VR's own extras.
 | 6.10 Shove | 10 adrenaline for its slow motion | SlowMo `clock.zs` | empty meter: no slow motion; 30: it starts |
 | 6.4 Kiosk prices | x0.6 / x1 / x1.5 by the gun's damage a second | Miniboss `kiosk.zs GunFactor` | Sniper Common 90, Pistol Rare 300, Rifle Common 150 |
 
+| 6.5 Rank | Slow Rank: every move of Rank from play x0.2 (owner 06:35: "slow it") | Miniboss `rank.zs RankPace` | MAP01's 27 monsters killed one at a time: Rank 20.00 to 27.19 (one color) |
+
 **Not built, by the owner:** 6.9 (kill bits stay: Brutal Doom's Black Metal and Realism difficulties need them); more
-than one miniboss a map; 6.5 Rank (minibosses are not to be what decides the tier; nothing else was chosen).
+than one miniboss a map; a miniboss win is not what decides the tier (it is 1.2 Rank of a clean map's 8 to 12).
 **Still cancelled inside a fight:** a legendary's effect itself and Gun Bonsai's gun upgrades. **Not fought on the rig:**
 any of it; the figures are the built code's own numbers read out in the owner's load order.

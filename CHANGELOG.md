@@ -32,6 +32,11 @@ order; the numbers below marked rig were read there. Not in the headset; no figh
   Yellow under Brown, Abyss under Red, so climbing a color could cut every kill's row).
 - **RSQ SlowMo, Shove Cost** (10): a gun butt shove's slow motion takes adrenaline. Rig: with an empty meter the shove's
   slow motion did not start; with 30 in it, it did. The shove itself is unchanged.
+- **RSQ Miniboss, Slow Rank** (on; owner 06:35: "slow it"): every move of Rank from play x0.2, up and down alike (more
+  on a set under 9 maps, whose ceiling climbs faster). A cleared map gave 35 to 55 Rank against a ceiling that rises 8
+  at most, so Rank sat on the ceiling from a map's first minutes and the World Tier followed the map number. Rig: all
+  27 monsters of MAP01 killed one at a time took Rank from 20.00 to 27.19, one color (before, the same clear was about
+  +36). A miniboss win is 1.2 of those points (2 unhurt): it does not decide the tier.
 - **Kept as it is, by the owner:** kill bits (Brutal Doom's Black Metal and Realism need them); one miniboss a map.
 
 ## 2026-12-19: the map set scanner (owner 05:59: "where is our pk3/wad scanner so we can adjust this dynamically")
