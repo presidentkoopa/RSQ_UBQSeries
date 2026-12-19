@@ -48,8 +48,9 @@ OptionMenu "RSQGC_Options"
 	Option "Card Effects", "rsqgc_fx", "OnOff"   // owner 2026-12-15 13:58 (cardfx.zs): low ammo glitch, reload count-up and fill, rarity shine and elements
 	StaticText " "
 	StaticText "Gameplay", 1
-	// tip: Big hits wear your guns down: weaker, slower, wild under 30. Steel bits and the kiosk repair them.
-	Option "Weapon Condition", "rsqgc_cnd", "OnOff"
+	// (2026-12-19, owner: off and labelled Experimental; taught in a later training-hall pass)
+	// tip: Experimental, not in the Tutorial yet. Big hits wear your guns down: weaker, slower, wild under 30. Steel bits and the kiosk repair them.
+	Option "Weapon Condition, Experimental", "rsqgc_cnd", "OnOff"
 	StaticText " "
 	// tip: Card details, placement, condition tuning and test logs.
 	Submenu "Test and Debug", "RSQGC_Test"
