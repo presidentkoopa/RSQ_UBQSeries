@@ -44,4 +44,12 @@ Measured so far (build 31 test packs): B1 cut the lighting scripts' worst tic fr
 same 106 lamps found. The shader items: about 1 ms on a quiet scene; fights within the rig's noise so far. Build 34
 test packs are being timed now.
 
-Please hold off on those six source files until this is merged.
+Added since (same branch):
+- `zscript/rstl/frames.zs` + `field.zs` (B2, d818748640): Door Numbers and Tier Colors walk one live monster list
+  (`mMon`, filled from WorldThingSpawned, walked afresh every 30 s and past 8192 entries) instead of every thing in the
+  map once a second each. Same monsters, same tests.
+- `tools/field/field.glsl` (A12, 95083b1b0c): `RF_ThingShade`'s eight casters are read once a pixel (`RF_ThLoad`,
+  globals `RF_thA`, `RF_thH`, `RF_thN`, cleared in `RF_Begin`) instead of once a light. Same picture.
+
+Please hold off on these seven source files until this is merged: field.glsl, torch.glsl, build_field.py, things.zs,
+field.zs, frames.zs, CVARINFO.txt.
