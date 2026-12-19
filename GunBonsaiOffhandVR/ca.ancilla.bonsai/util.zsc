@@ -26,7 +26,10 @@ class TFLV_Util : Object {
     class<Actor> hb = hn;
     if (hb && a is hb) return true;
     if (a.GetClassName() == 'NewCybersHitBox') return true;
-    return a.SpawnHealth() >= 1000 && a.master && a.master != a;
+    // (and built like one: small and never autoaimed -- BD22's are radius 7, +NOTAUTOAIMED. RSQ Monsters' -COUNTKILL
+    // extras of 1000+ hp -- the Mastermind colours, the Orb of Chaos, the Blood Rainer -- are radius 40 to 100: real
+    // things to shoot, never taken for a hitbox. 2026-12-18 rig audit.)
+    return a.SpawnHealth() >= 1000 && a.master && a.master != a && a.bNOTAUTOAIMED && a.radius <= 24;
   }
 
   // RSQ PATCH (the double kill, owner 2026-12-18 20:34): Brutal Doom's and XMVE's DYING BODIES, the series' one rule

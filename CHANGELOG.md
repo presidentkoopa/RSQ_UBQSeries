@@ -11,6 +11,9 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   went 0 -> 4000/4000 ("ready to level up"); with the secrets asked and none found, nothing.
 - **One monster, one kill**: BD22's and XMVE's dying bodies no longer run the kill upgrades a second time (rig: a
   DyingImp set off Explosive Death before, nothing now).
+- The BD helper rule asks for the hitbox's build too (radius 24 or less, never autoaimed): RSQ Monsters' -COUNTKILL
+  extras of 1000+ hp (the Mastermind colours, the Orb of Chaos) can never be taken for one. Rig: everything above also
+  passes with RSQ Monsters (ColorfulHell) loaded, and the map clear with Project Babel.
 - Rig check of the head hitbox fix: a BD22 Baron hit in the head for 40 lost 80; the gun was paid for the hitbox
   (119 XP) before, for the Baron's 80 (166 XP) now.
 

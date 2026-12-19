@@ -1,0 +1,19 @@
+version "4.14"
+// TEST ONLY: the map's counts, and what is alive that counts as a kill. netevent mc_stat
+class MCProbe : EventHandler
+{
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "mc_stat")) return;
+		Console.Printf("MC: kills %d/%d secrets %d/%d items %d/%d", level.killed_monsters, level.total_monsters,
+			level.found_secrets, level.total_secrets, level.found_items, level.total_items);
+		let h = RSQGB_MapClear(EventHandler.Find("RSQGB_MapClear"));
+		Console.Printf("MC: handler %s done %d mapclear %d", h ? "yes" : "NO", h ? h.done : -1, CVar.FindCVar("rsq_gb_mapclear") ? CVar.FindCVar("rsq_gb_mapclear").GetInt() : -9);
+		let st = TFLV_PerPlayerStats.GetStatsFor(players[consoleplayer].mo);
+		if (st) { let mvp = st.MapMVP(); let h0 = st.GetInfoForHand(0); Console.Printf("MC: mvp %s hand0 %s cleared %d", mvp ? "yes" : "no", h0 ? (h0.wpn ? h0.wpn.GetClassName() : 'nullwpn') : 'none', st.clearedMaps.Size()); }
+		let it = ThinkerIterator.Create("Actor"); Actor a; int n = 0;
+		while (a = Actor(it.Next()))
+			if (a.bCOUNTKILL && a.health > 0 && n++ < 12)
+				Console.Printf("MC: alive %s hp %d", a.GetClassName(), a.health);
+	}
+}
