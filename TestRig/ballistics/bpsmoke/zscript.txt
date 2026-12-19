@@ -1,0 +1,54 @@
+version "4.14"
+// TEST ONLY (ballistics lane, 2026-12-19): does smoke take the lighting field's light? Never ships.
+class BSPuff : Actor
+{
+	Default { Radius 1; Height 1; +NOBLOCKMAP; +NOGRAVITY; +NOINTERACTION; RenderStyle "Translucent"; Alpha 0.7; Scale 0.7; }
+	override void Tick() {}
+	States { Spawn: BPSM A -1; Stop; }
+}
+class BSPuffPlain : BSPuff
+{
+	States { Spawn: BPSN A -1; Stop; }
+}
+class BSVT : VisualThinker
+{
+}
+class BSHandler : EventHandler
+{
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "bs_haze")
+		{
+			let pm0 = players[0].mo;
+			TextureID tx = TexMan.CheckForTexture("BPSMA0", TexMan.Type_Sprite);
+			for (int k = 0; k < 30; k++)
+			{
+				FSpawnParticleParams q;
+				q.color1 = "FFFFFF"; q.texture = tx; q.style = STYLE_Translucent; q.flags = SPF_ALLOWSHADERS;
+				q.lifetime = 3000; q.size = frandom(55, 90); q.sizestep = 0;
+				q.pos = pm0.pos + (frandom(70, 290), frandom(-55, 40), frandom(8, 75)); q.vel = (0, 0, 0); q.accel = (0, 0, 0);
+				q.startalpha = 0.32; q.fadestep = 0;
+				level.SpawnParticle(q);
+			}
+			Console.Printf("BS haze: 30 soft particles hung along the beam");
+			return;
+		}
+		if (!(e.Name ~== "bs_puffs")) return;
+		let pm = players[0].mo;
+		Vector3 o = pm.pos + (170, 0, 0);
+		TextureID tex = TexMan.CheckForTexture("BPSMA0", TexMan.Type_Sprite);
+		for (int k = 0; k < 3; k++)
+		{
+			Vector3 j = (k * 6 - 6, k * 14 - 14, (k & 1) * 10);
+			Actor.Spawn('BSPuff', o + (0, 12, 50) + j);
+			Actor.Spawn('BSPuffPlain', o + (0, -28, 50) + j);
+			let vt = VisualThinker.Spawn('BSVT', tex, o + (0, 12, 22) + j, (0, 0, 0), 0.7, SPF_ALLOWSHADERS, 0, (0.7, 0.7), (0, 0), STYLE_Translucent);
+			FSpawnParticleParams p;
+			p.color1 = "FFFFFF"; p.texture = tex; p.style = STYLE_Translucent; p.flags = SPF_ALLOWSHADERS;
+			p.lifetime = 3000; p.size = 45; p.sizestep = 0; p.pos = o + (0, -28, 22) + j; p.vel = (0, 0, 0); p.accel = (0, 0, 0);
+			p.startalpha = 0.7; p.fadestep = 0;
+			level.SpawnParticle(p);
+		}
+		Console.Printf("BS puffs: top left actor with the field shader, top right actor without, bottom left VisualThinker, bottom right particle; texture valid %d", tex.IsValid());
+	}
+}

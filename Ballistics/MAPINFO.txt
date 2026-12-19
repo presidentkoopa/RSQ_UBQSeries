@@ -1,0 +1,5 @@
+// RSQ Ballistics (Radiant Silvergun Quest series). Loads alone; reads the weapon sets and the other series mods by name.
+GameInfo
+{
+	AddEventHandlers = "RSQBL_Handler"
+}

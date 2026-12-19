@@ -1,0 +1,327 @@
+version "4.14"
+
+// TEST ONLY (ballistics lane research, 2026-12-19). Never ships. Proves or disproves four tricks on rig01.wad:
+//   bp_time    cost of 150 hand-advanced haze pieces per tic
+//   bp_pen     a shot going on through a thin wall
+//   bp_ric     a glancing shot skipping off a wall and hitting something
+//   bp_kill    a kill throwing the body along the shot
+//   bp_decals  bullet holes that outlast the engine's 19-decal limit
+
+class BPDecal : Decal
+{
+	override void BeginPlay()
+	{
+		let h = BPHandler(EventHandler.Find('BPHandler'));
+		if (h) angle = h.nextAngle;
+		args[0] = -int(Name(h && h.nextFade ? "BPChipFade" : "BulletChip"));
+		Super.BeginPlay();
+	}
+}
+
+class BPShooter : Actor
+{
+	Default
+	{
+		Radius 1;
+		Height 1;
+		+NOBLOCKMAP;
+		+NOGRAVITY;
+		+NOINTERACTION;
+	}
+	States
+	{
+	Spawn:
+		TNT1 A 4;
+		Stop;
+	}
+}
+
+// a haze piece: the handler moves it, its own Tick does nothing
+class BPPuff : Actor
+{
+	int age;
+	Default
+	{
+		Radius 1;
+		Height 1;
+		+NOBLOCKMAP;
+		+NOGRAVITY;
+		+NOINTERACTION;
+		RenderStyle "Translucent";
+		Alpha 0.5;
+	}
+	override void Tick() {}
+	States
+	{
+	Spawn:
+		PUFF A -1;
+		Stop;
+	}
+}
+
+// the same piece run the ordinary way: the engine's own Actor.Tick and a state loop
+class BPPuffStock : Actor
+{
+	Default
+	{
+		Radius 1;
+		Height 1;
+		+NOBLOCKMAP;
+		+NOGRAVITY;
+		+NOINTERACTION;
+		RenderStyle "Translucent";
+		Alpha 0.5;
+	}
+	States
+	{
+	Spawn:
+		PUFF A 1 A_FadeOut(0.001);
+		Loop;
+	}
+}
+
+class BPHandler : EventHandler
+{
+	double nextAngle;
+	bool nextFade;
+	Actor zStag; Vector3 stagFrom; int stagTic;
+	Array<BPPuff> puffs;
+	int timeLeft;
+	double timeSum, timeMax;
+	int timeN;
+
+	Actor zKill, zCtl;
+	Vector3 killFrom, ctlFrom;
+	int killTic;
+
+	Actor Gun(Vector3 at)
+	{
+		let g = Actor.Spawn('BPShooter', at);
+		g.target = players[0].mo;
+		return g;
+	}
+
+	static Vector3 Dir(double ang, double pit)
+	{
+		return (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit));
+	}
+
+	static Vector3 Normal(FLineTraceData t)
+	{
+		if (t.HitType == TRACE_HitWall && t.HitLine)
+		{
+			Vector2 dl = t.HitLine.delta.Unit();
+			Vector3 n = (dl.y, -dl.x, 0);
+			if (t.LineSide == 1) n = -n;
+			return n;
+		}
+		if (t.HitType == TRACE_HitFloor) return (0, 0, 1);
+		if (t.HitType == TRACE_HitCeiling) return (0, 0, -1);
+		return (0, 0, 0);
+	}
+
+	// one hitscan from an absolute point, credited to the player
+	void Shoot(Vector3 from, double ang, double pit, int dmg)
+	{
+		let g = Gun(from);
+		g.LineAttack(ang, 4096, pit, dmg, 'Hitscan', "BulletPuff",
+			LAF_ABSPOSITION | LAF_TARGETISSOURCE | LAF_NORANDOMPUFFZ, null, from.z, from.x, from.y);
+	}
+
+	static String Who(Actor a)
+	{
+		return a ? String.Format("%s hp %d", a.GetClassName(), a.health) : "gone";
+	}
+
+	// ---------------------------------------------------------------- cost of haze pieces
+	void TimeStart()
+	{
+		for (int i = 0; i < 150; i++)
+		{
+			Vector3 at = (-200 + frandom(-80, 80), -350 + frandom(-80, 80), 20 + frandom(0, 80));
+			let p = BPPuff(Actor.Spawn('BPPuff', at));
+			if (p) puffs.Push(p);
+		}
+		timeLeft = 70; timeSum = 0; timeMax = 0; timeN = 0;
+		Console.Printf("BP time: %d hand-advanced pieces made", puffs.Size());
+	}
+
+	override void WorldTick()
+	{
+		if (timeLeft > 0)
+		{
+			double t0 = MSTimeF();
+			int n = puffs.Size();
+			for (int i = 0; i < n; i++)
+			{
+				let p = puffs[i];
+				if (!p) continue;
+				p.age++;
+				p.alpha = 0.5 - 0.004 * p.age;
+				p.scale = (1, 1) * (1.0 + 0.02 * p.age);
+				p.SetOrigin(p.pos + (0.1, 0, 0.15), true);
+			}
+			double dt = MSTimeF() - t0;
+			timeSum += dt; timeN++;
+			if (dt > timeMax) timeMax = dt;
+			timeLeft--;
+			if (timeLeft == 0)
+			{
+				Console.Printf("BP time: %d pieces, %d tics, mean %.4f ms a tic, worst %.4f ms", n, timeN, timeSum / timeN, timeMax);
+				for (int i = 0; i < n; i++) if (puffs[i]) puffs[i].Destroy();
+				puffs.Clear();
+			}
+		}
+		if (stagTic > 0)
+		{
+			int sd = level.maptime - stagTic;
+			if (sd == 1 || sd == 10)
+				Console.Printf("BP stag +%d: %s moved %.1f, in pain frames: %d", sd, Who(zStag), zStag ? (zStag.pos - stagFrom).Length() : -1.0,
+					zStag && zStag.FindState("Pain") && zStag.InStateSequence(zStag.CurState, zStag.FindState("Pain")));
+		}
+		if (killTic > 0)
+		{
+			int dt = level.maptime - killTic;
+			if (dt == 1 || dt == 10 || dt == 40)
+			{
+				Console.Printf("BP kill +%d: thrown %s moved %.1f (vel %.1f %.1f %.1f) | control %s moved %.1f", dt,
+					Who(zKill), zKill ? (zKill.pos - killFrom).Length() : -1.0,
+					zKill ? zKill.vel.x : 0.0, zKill ? zKill.vel.y : 0.0, zKill ? zKill.vel.z : 0.0,
+					Who(zCtl), zCtl ? (zCtl.pos - ctlFrom).Length() : -1.0);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- through a thin wall
+	void Pen()
+	{
+		let pm = players[0].mo;
+		let z = Actor.Spawn("ZombieMan", (-40, 252, 0), ALLOW_REPLACE);
+		int hp0 = z ? z.health : -1;
+		int kills0 = players[0].killcount;
+		Vector3 from = (-320, 252, 40);
+		double ang = 0, pit = 0;
+		Vector3 d = Dir(ang, pit);
+		FLineTraceData t;
+		pm.LineTrace(ang, 4096, pit, TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, t);
+		Console.Printf("BP pen: first hit type %d at %.1f %.1f %.1f (pillar face is x -176)", t.HitType, t.HitLocation.x, t.HitLocation.y, t.HitLocation.z);
+		double thick = -1;
+		Vector3 q;
+		for (double s = 4; s <= 128; s += 4)
+		{
+			q = t.HitLocation + d * s;
+			if (level.IsPointInLevel(q)) { thick = s; break; }
+		}
+		Console.Printf("BP pen: far side found %.0f units in (the pillar is 80 thick), at %.1f %.1f %.1f", thick, q.x, q.y, q.z);
+		if (thick < 0) return;
+		Console.Printf("BP pen: target before: %s", Who(z));
+		Shoot(q + d * 2, ang, pit, 10);
+		Console.Printf("BP pen: target after:  %s (was %d); it now targets %s; kills %d -> %d", Who(z), hp0,
+			z && z.target ? z.target.GetClassName() : 'nobody', kills0, players[0].killcount);
+	}
+
+	// ---------------------------------------------------------------- skipping off a wall
+	void Ric()
+	{
+		let pm = players[0].mo;
+		Vector3 from = (-500, 440, 40);
+		double ang = 20, pit = 0;
+		Vector3 d = Dir(ang, pit);
+		FLineTraceData t;
+		pm.LineTrace(ang, 4096, pit, TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, t);
+		Vector3 n = Normal(t);
+		double graze = asin(abs(d dot n));
+		Vector3 r = d - 2 * (d dot n) * n;
+		double ang2 = VectorAngle(r.x, r.y);
+		double pit2 = -asin(clamp(r.z, -1, 1));
+		Console.Printf("BP ric: hit type %d at %.1f %.1f %.1f, normal %.2f %.2f %.2f, grazing angle %.1f deg, leaves at angle %.1f",
+			t.HitType, t.HitLocation.x, t.HitLocation.y, t.HitLocation.z, n.x, n.y, n.z, graze, ang2);
+		Vector3 zp = t.HitLocation + r * 150;
+		let z = Actor.Spawn("ZombieMan", (zp.x, zp.y, 0), ALLOW_REPLACE);
+		int hp0 = z ? z.health : -1;
+		Shoot(t.HitLocation + n * 2, ang2, pit2, 10);
+		Console.Printf("BP ric: target 150 units down the skip: %s (was %d); it now targets %s", Who(z), hp0,
+			z && z.target ? z.target.GetClassName() : 'nobody');
+	}
+
+	// ---------------------------------------------------------------- a kill throws the body
+	void Kill()
+	{
+		zKill = Actor.Spawn("ZombieMan", (-200, -200, 0), ALLOW_REPLACE);
+		zCtl = Actor.Spawn("ZombieMan", (-200, -320, 0), ALLOW_REPLACE);
+		if (!zKill || !zCtl) { Console.Printf("BP kill: no targets"); return; }
+		killFrom = zKill.pos; ctlFrom = zCtl.pos;
+		Console.Printf("BP kill: thrown %s, control %s", Who(zKill), Who(zCtl));
+		killTic = level.maptime;
+		Shoot((-330, -320, 36), 0, 0, zCtl.health + 5);
+		Shoot((-330, -200, 36), 0, 0, zKill.health + 5);
+	}
+
+	void Stag()
+	{
+		zStag = Actor.Spawn("ZombieMan", (-200, -80, 0), ALLOW_REPLACE);
+		if (!zStag) return;
+		stagFrom = zStag.pos; stagTic = level.maptime;
+		Console.Printf("BP stag: target %s", Who(zStag));
+		Shoot((-330, -80, 36), 0, 0, 3);
+	}
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (e.Thing && e.Thing == zStag && e.Thing.health > 0)
+		{
+			e.Thing.vel.xy += (8, 0);
+			let ps = e.Thing.FindState("Pain");
+			if (ps) e.Thing.SetState(ps);
+			Console.Printf("BP stag: hit for %d, shoved 8 east, pain state %s", e.Damage, ps ? "forced" : "not found");
+		}
+	}
+
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (e.Thing && e.Thing == zKill)
+		{
+			Console.Printf("BP kill: died with vel %.1f %.1f %.1f; thrown 18 east, 7 up", e.Thing.vel.x, e.Thing.vel.y, e.Thing.vel.z);
+			e.Thing.vel = (18, 0, 7);
+		}
+	}
+
+	// ---------------------------------------------------------------- bullet holes past the limit
+	void Decals()
+	{
+		let pm = players[0].mo;
+		int stock = 0, perm = 0;
+		// the engine's own route, 40 of them, low on the west wall
+		for (int i = 0; i < 8; i++) for (int j = 0; j < 5; j++)
+		{
+			let g = Gun((-500, -70 + i * 20, 8 + j * 9));
+			g.angle = 180;
+			g.A_SprayDecal("BulletChip", 32);
+			stock++;
+		}
+		// the permanent route, 40 of them, above, the wall behind the helper; the two right-hand columns fade out
+		for (int i = 0; i < 8; i++) for (int j = 0; j < 5; j++)
+		{
+			Vector3 from = (-400, -70 + i * 20, 60 + j * 12);
+			FLineTraceData t;
+			pm.LineTrace(180, 4096, 0, TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, t);
+			Vector3 n = Normal(t);
+			nextAngle = VectorAngle(n.x, n.y);
+			nextFade = i >= 6;
+			Actor.Spawn('BPDecal', t.HitLocation + n * 4);
+			perm++;
+		}
+		Console.Printf("BP decals: %d by the engine's route (rows low), %d by the permanent route (rows high; its 2 right columns fade after 1 s); cl_maxdecals is %d",
+			stock, perm, CVar.FindCVar('cl_maxdecals').GetInt());
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "bp_time") TimeStart();
+		else if (e.Name ~== "bp_pen") Pen();
+		else if (e.Name ~== "bp_ric") Ric();
+		else if (e.Name ~== "bp_kill") Kill();
+		else if (e.Name ~== "bp_stag") Stag();
+		else if (e.Name ~== "bp_decals") Decals();
+	}
+}

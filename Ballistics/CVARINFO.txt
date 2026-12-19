@@ -1,0 +1,12 @@
+// RSQ Ballistics. Server settings: marks, throws, ricochets and shots through cover are part of the game itself, so
+// every machine in a net game must make the same choice. Every feature is ON by default (the owner's rule).
+server bool  rsqbl_on        = true;   // the master switch
+server bool  rsqbl_holes     = true;   // Bullet Holes: every hit is kept and drawn by the surface it landed on
+server bool  rsqbl_dust      = true;   // Hanging Dust: a hit leaves a puff that hangs and drifts
+server bool  rsqbl_nearmiss  = true;   // Near Misses: a monster's bullet that passes your head cracks or whizzes, and your hands tick
+server float rsqbl_throw     = 1.0;    // Body Throw: how hard a kill shot throws the body, 0 (off) to 2
+server bool  rsqbl_ricochet  = true;   // Ricochets: a glancing shot skips off and flies on at half strength
+server bool  rsqbl_cover     = true;   // Shoot Through Cover: a round goes through a thin wall or door at reduced strength
+server int   rsqbl_cover_max = 40;     // TEST: the thickest cover the heaviest round goes through, map units (8 to 64)
+server bool  rsqbl_monsters  = true;   // TEST: monsters' shots leave holes and dust too
+server bool  rsqbl_debug     = false;  // TEST: console lines for every mark, throw, near miss, ricochet and shot through cover

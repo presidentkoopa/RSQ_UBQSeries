@@ -1,0 +1,120 @@
+# Ballistics lane: handoff (written 2026-12-19 by the first ballistics lane)
+
+For the next lane working on bullets for presidentkoopa's RSQ UBQSeries ("Doom Arcade VR") on QuestZDoom 17.3.
+Read this, then `Ballistics/README.md`, then `WHO_OWNS_WHAT.md` (the new Shots section). The lighting lane's own
+handoff to this lane is the file the owner calls `BALLISTICS_LANE_HANDOFF.md`; it is not in the repo. Ask him for it.
+
+## 1. Where things stand
+
+| Thing | State |
+|---|---|
+| `RSQ_Ballistics.pk3` (folder `Ballistics/`) | Built and pushed 2026-12-19. Rig only. **Not seen in a headset.** |
+| `RSQ_Ballistics_Holes.pk3` | The Doom 2 texture list that makes the bullet holes show. For play WITHOUT the lighting packs |
+| BD22 VR Reloaded 3.0.6.3 (its own repo) | The fix for wall impacts that never fired with True Bullets on. Pushed. Rig only |
+| GNRC Reloaded, WoS Reloaded | Not touched. Their `zscript/rsq/ballistics.zs` is PORTED from BD22 VR by their build (`tools/lib/zs_port.py`): they get the fix at their next rebuild from BD22 VR 3.0.6.3, through their own rig suite |
+| The owner's decisions | Home: RSQ Ballistics, in the series. Stand-down: the weapon set gives way when RSQ Ballistics is loaded. PCVR only for now. Monster behavior: he would rather not, but is open to it by tier ("the imp is still an imp"). Dynamic lights: allowed in moderation; embrace the lighting lane |
+
+## 2. What RSQ Ballistics does (all on by default)
+
+1. **Bullet holes that stay**: `marks.zs` keeps each hit as three bytes in the canvas `RSQBLIMP` (256 x 264);
+   `shaders/rsqbl/marks.fp` draws pits, metal scars and soot into the surface's own pixels. One mark for each 8-unit
+   cube; more hits in a cube grow the hole.
+2. **Hanging dust**: `dust.zs`, one textured engine particle a hit, capped (3 a tic, 90 alive, one per 64-unit square
+   per 12 tics).
+3. **Near misses**: `flight.zs` follows every damaging projectile and tests the line it flew each tic against each
+   head. Crack under 26 units, whiz under 64, a tick in both hands (`player.bonuscount`).
+4. **Body throw**: `throw.zs`, on the killing blow, along the line from the shooter's pawn.
+5. **Ricochets** and 6. **shots through thin cover**: `bounce.zs`, a second weaker shot fired for the player by an
+   `RSQBL_Shooter`.
+`core.zs` is the one place that knows a shot landed. Read its header first: it says how a hitscan, a True Bullets
+round and one of our own second shots each show up in the event, which is where the old bug came from.
+
+## 3. What the rig showed, and what nobody has seen
+
+Rig numbers are in `Ballistics/README.md` ("What the rig showed"). Pictures: `design/ballistics/`. Probes and the
+console scripts of the runs: `TestRig/ballistics/` (its README lists the traps).
+
+**Weak or unproven, in the order I would look at them in the headset:**
+
+- **Frame rate.** The mark shader does eight small reads per pixel on every Doom 2 wall and flat, in two eyes. Never
+  measured on a real card. If it costs too much, the first cut is the 900-unit distance test, then four reads.
+- **Dust is faint** against a wall of its own color. Alpha and size are four numbers in `Dust()`.
+- **Body throw on Brutal Doom.** A rifle kill flew 170 units. A pistol kill was shoved 52. Shotgun kills ran from 19
+  to 373 units between runs, because Brutal Doom picks its own shotgun death and some of them fly. A monster with a
+  `Death.<type>` state of its own is only shoved along the floor at half strength. Head-shot deaths that swap the
+  monster for another actor are never thrown: the kill never reaches `WorldThingDamaged` as a death.
+- **A close shotgun blast is one big hole.** Brutal Doom's nine pellets land inside one 8-unit cube at 96 units.
+- **Saves and netplay**: not tested. Marks are play data and are repainted after a load (the last 16,384). The mark
+  cell map and the dust rest map are `transient`.
+- **Shots through cover is on by default** (the owner's rule for new features). It lets a pistol through a 12-unit
+  door. Whether that is wanted is a headset question.
+
+## 4. What is NOT done
+
+- **Holes beside the lighting.** A texture carries one material shader. The lighting packs own the world's. Ask the
+  lighting lane (section 5). Until then `RSQ_Ballistics_Holes.pk3` must not be loaded with them, or one of the two
+  wins per texture by load order.
+- **Holes on a map's or a texture pack's own textures.** `tools/gen_holes.py` lists Doom 2's IWAD only. The lighting
+  lane's `build_world.py` is the pattern for the rest.
+- **The stand-down has nothing to stand down for yet.** `RSQBL_Service` `"owns.impacts"` answers 0. The weapon sets'
+  impact pack (`ballistics.zs` Impact and Spall, `hit.zs`, `rounds.zs`, the `rsb/impact` sounds, the chip models)
+  has not moved into RSQ Ballistics. When it has, answer 1 and BD22 VR 3.0.6.3 stands its own down by itself.
+- **The other things True Bullets silences** (read from the code, not run): RSQ Texture Lights' lamp shooting
+  (`show.zs` WorldHitscanFired wants `e.Thing.player`) and RSQ SlowMo's ember trails (`round.zs`, the same test).
+  With True Bullets on, `e.Thing` is the flying round. The clean fix is a "a player's shot landed" answer on
+  `RSQBL_Service` that those mods read; `core.zs` `Landed()` is where it would be raised.
+- **Lit smoke.** Proved on the rig: an actor, a VisualThinker and a particle all take the lighting field's flashlight
+  and flare when their sprite carries `shaders/rstl/field_thing.fp`, and the last two need `SPF_ALLOWSHADERS`. The dust
+  already sets that flag. Its sprite (`RSBDA0`) has no shader line: section 5.
+- **No icon and no accent** for the mod's tooltip panel (`tools/rsmenu/rstips.py` `LOOK`), no title art, and no row in
+  the series README's table.
+- **Glass and props that break**, slow motion that shows the bullets, monsters that react to fire: not started.
+- BD22 VR code read findings B3.9 and B3.10 (`design/bd22_read/PART_3.md`) are still open. B3.11 is fixed for the
+  impact sound and light; the flying round and its sparks are still uncapped per pellet.
+
+## 5. Asks for the lighting lane
+
+1. A 256 x 256 picture half for the mark data and the reader in the world shader, through
+   `tools/field/build_field.py`. The reader is everything below `RB_Mark` in `shaders/rsqbl/marks.fp`: it needs the
+   pixel's map place and the sampler. The lighting already has a canvas marker, so the two marker rows can go.
+2. The field's sprite shader line for `RSBDA0` (and any later smoke sprite), made by the lighting's own build so the
+   texture bindings never drift, and a rule for when the lighting packs are not loaded.
+3. Lamp shooting with True Bullets on (above).
+4. `AddGlow` as a service, for sparks and ricochets.
+I read the lighting code from branch `field-experimental` at `250f5ae1d` (2026-12-18 20:26). Its 512-wide pictures
+with free right halves were not in that commit.
+
+## 6. Traps this lane met (take them, they cost launches)
+
+- **The hitscan event lies in three ways on QuestZDoom 17.3.** `e.Damage` is 0 in `WorldHitscanFired` (take it in
+  `WorldHitscanPreFired`). For a True Bullets round, `e.AttackAngle` and `e.AttackPitch` read 0 and `DamagePosition`
+  is BEHIND `AttackPos`. The round's own `angle` and `pitch` are the shot's line.
+- **Brutal Doom's monsters are not one actor.** A fresh one swaps itself for a variant within a few tics; a dying
+  one may swap again. Never keep a pointer across tics; find it by place.
+- **Brutal Doom already does some of this.** It has its own bullet-hole decals (they sit on top of ours), its own
+  death per damage type, and its own shotgun throw. Measure with our feature off before tuning it on.
+- **A wall can only run one material shader**, and GLDEFS cannot be switched at run time: load order decides.
+- The rig's saved config carries settings from run to run. Set every setting a test depends on in the test.
+- GNRC Reloaded's and WoS Reloaded's `zscript/rsq/` are build output. Edit BD22 VR and rebuild them.
+- BD22 VR's repo ignores `*.pk3`: a new pack in its `pk3/` needs `git add -f`. I pushed a commit that removed the old
+  pack without the new one and had to push a second.
+
+## 7. Working with the owner (learned the hard way on 2026-12-19)
+
+- **If you do not have what you need, tell him and ask. Nothing else in that message.** This lane was started without
+  the handoff attached. I said so twice inside long reports, took "continue at your discretion" as leave to go on, and
+  did a research pass without his rules. He was furious, and right. When something required is missing, the whole
+  reply is that one thing.
+- He is not technical and says so. Plain words. No names of your own for things: "bullet holes that stay", not a
+  label you made up. Pictures. Always what you tested and what you did not.
+- Once he has said go, go. He does not want the cost asked about again and again.
+- New features default on. American spelling in what a player reads. Short menu rows, On / Off
+  (`design/MENU_STANDARD.md`). No subagents without asking (`RSQ_EngineSurvey/CLAUDE.md`).
+- Commit and push only when he asks. He works on `main`.
+
+## 8. A sensible next step
+
+Put it in his headset before building anything on top. He needs to load `RSQ_Ballistics.pk3` after BD22 VR Reloaded
+3.0.6.3, and for the holes `RSQ_Ballistics_Holes.pk3` without the lighting packs. Then, by what he says: tune dust
+and throw, and get the lighting lane's reader in so the holes and the lighting show together. The move of the impact
+pack out of the weapon sets is the larger job after that.

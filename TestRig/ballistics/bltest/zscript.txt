@@ -1,0 +1,75 @@
+version "4.14"
+// TEST ONLY: helpers for RSQ Ballistics' rig run. Spawns targets, fires monster bullets, reads results. Never ships.
+class BTHandler : EventHandler
+{
+	Array<double> zx, zy;
+	int fireAt, fireN;
+	static const double OFFS[] = { 40, -22, 0 };
+
+	Actor Near(double x, double y)
+	{
+		let it = ThinkerIterator.Create('Actor');
+		Actor mo, best; double bd = 700;
+		while (mo = Actor(it.Next()))
+		{
+			if (!mo.bIsMonster) continue;
+			double d = (mo.pos.xy - (x, y)).Length();
+			if (d < bd) { bd = d; best = mo; }
+		}
+		return best;
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "bt_zombie")
+		{
+			let z = Actor.Spawn("ZombieMan", (e.Args[0], e.Args[1], 0), ALLOW_REPLACE);
+			zx.Push(e.Args[0]); zy.Push(e.Args[1]);
+			Console.Printf("BT zombie %d: %s at %d %d, health %d", zx.Size() - 1, z ? z.GetClassName() : 'none', e.Args[0], e.Args[1], z ? z.health : 0);
+		}
+		else if (e.Name ~== "bt_check")
+		{
+			int i = e.Args[0];
+			let z = Near(zx[i], zy[i]);
+			if (z) Console.Printf("BT check %d: %s health %d, %.0f units from where it was put (at %.0f %.0f %.0f), it targets %s", i, z.GetClassName(), z.health,
+				(z.pos.xy - (zx[i], zy[i])).Length(), z.pos.x, z.pos.y, z.pos.z, z.target ? z.target.GetClassName() : 'nobody');
+			else Console.Printf("BT check %d: nothing there", i);
+		}
+		else if (e.Name ~== "bt_marks")
+		{
+			let it = ServiceIterator.Find("RSQBL_Service");
+			Service s;
+			while (s = it.Next()) if (s.GetClassName() == 'RSQBL_Service') break;
+			Console.Printf("BT marks: %d kept (service %s), kills %d", s ? s.GetInt("marks") : -1, s ? "found" : "missing", players[0].killcount);
+		}
+		else if (e.Name ~== "bt_fire") { fireN = 0; fireAt = level.maptime + 3; }
+	}
+
+	override void WorldTick()
+	{
+		if (!fireAt || level.maptime < fireAt || fireN >= 3) return;
+		let pl = players[0];
+		Actor shooter;
+		let it = ThinkerIterator.Create('Actor');
+		Actor mo;
+		while (mo = Actor(it.Next())) if (mo.bIsMonster && mo.health > 0) { shooter = mo; break; }
+		if (!shooter) { Console.Printf("BT fire: no live monster to own the bullet"); fireAt = 0; return; }
+		Vector3 head = (pl.mo.pos.xy, pl.viewz);
+		Vector3 from = head + (300, 0, 0);
+		Vector2 fw = (cos(pl.mo.angle), sin(pl.mo.angle));
+		Vector3 aim = head + (-fw.y, fw.x, 0) * OFFS[fireN];
+		Vector3 d = aim - from;
+		double len = d.Length();
+		let m = Actor.Spawn("MonsterTracer", from, ALLOW_REPLACE);
+		if (m)
+		{
+			m.target = shooter;
+			m.angle = VectorAngle(d.x, d.y);
+			m.pitch = -asin(d.z / len);
+			m.vel = d / len * m.speed;
+			Console.Printf("BT fire t%d: %s aimed %.0f units %s of the head", level.maptime, m.GetClassName(), abs(OFFS[fireN]), OFFS[fireN] > 0 ? "left" : OFFS[fireN] < 0 ? "right" : "at the middle (a hit)");
+		}
+		fireN++; fireAt = level.maptime + 30;
+		if (fireN >= 3) fireAt = 0;
+	}
+}

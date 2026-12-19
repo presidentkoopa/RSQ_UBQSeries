@@ -1,0 +1,48 @@
+version "4.14"
+// TEST ONLY (ballistics lane baseline, 2026-12-19). Logs what a shot spawns. Changes nothing.
+class BBHandler : EventHandler
+{
+	int winEnd, shots;
+	Array<String> names; Array<int> counts;
+	String tag;
+	int pellets, pelTic;
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name.Left(8) ~== "bb_open:")
+		{
+			tag = e.Name.Mid(8);
+			names.Clear(); counts.Clear(); pellets = 0;
+			winEnd = level.maptime + 12;
+			let pl = players[0];
+			Console.Printf("BB %s open t%d: weapon %s, AttackAngle %.1f AttackPitch %.1f, facing %.1f, at %.0f %.0f", tag, level.maptime,
+				pl.ReadyWeapon ? pl.ReadyWeapon.GetClassName() : 'none', pl.mo.AttackAngle, pl.mo.AttackPitch, pl.mo.angle, pl.mo.pos.x, pl.mo.pos.y);
+		}
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (level.maptime >= winEnd || !e.Thing) return;
+		String n = e.Thing.GetClassName();
+		int i = names.Find(n);
+		if (i == names.Size()) { names.Push(n); counts.Push(1); } else counts[i]++;
+	}
+	override void WorldHitscanFired(WorldEvent e)
+	{
+		if (level.maptime >= winEnd || !e.Thing) return;
+		pellets++;
+		if (pellets <= 2)
+			Console.Printf("BB %s hitscan t%d by %s (angle %.1f pitch %.1f): from %.1f %.1f %.1f to %.1f %.1f %.1f, dmg %d", tag, level.maptime, e.Thing.GetClassName(), e.AttackAngle, e.AttackPitch,
+				e.AttackPos.x, e.AttackPos.y, e.AttackPos.z, e.DamagePosition.x, e.DamagePosition.y, e.DamagePosition.z, e.Damage);
+	}
+	override void WorldTick()
+	{
+		if (winEnd && level.maptime == winEnd)
+		{
+			String s = "";
+			int total = 0;
+			for (int i = 0; i < names.Size(); i++) { s = s .. names[i] .. " x" .. counts[i] .. ", "; total += counts[i]; }
+			Console.Printf("BB %s close: %d hitscan events, %d actors spawned in 12 tics: %s", tag, pellets, total, s);
+			winEnd = 0;
+		}
+	}
+}

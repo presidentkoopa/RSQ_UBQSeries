@@ -1,0 +1,17 @@
+// RSQ Ballistics sounds. Whiz, crack and ricochet: RS_Ballistics' own recordings (the owner's library), the same
+// files RSQ SlowMo and the weapon sets carry, under this mod's names so it plays them with neither loaded.
+rsqbl/whiz1   blwhiz1
+rsqbl/whiz2   blwhiz2
+rsqbl/whiz3   blwhiz3
+rsqbl/whiz4   blwhiz4
+rsqbl/crack1  blcrak1
+rsqbl/crack2  blcrak2
+rsqbl/rico1   blrico1
+rsqbl/rico2   blrico2
+rsqbl/rico3   blrico3
+$random rsqbl/whiz { rsqbl/whiz1 rsqbl/whiz2 rsqbl/whiz3 rsqbl/whiz4 }
+$random rsqbl/crack { rsqbl/crack1 rsqbl/crack2 }
+$random rsqbl/ricochet { rsqbl/rico1 rsqbl/rico2 rsqbl/rico3 }
+$limit rsqbl/whiz 3
+$limit rsqbl/crack 3
+$limit rsqbl/ricochet 4

@@ -60,6 +60,24 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   level 2; none offered without its mod.
 - **Quit**: picking Quit Game and Yes play the arcade pack's denied sound, whole (the engine's quit noise is replaced).
 
+## 2026-12-19: RSQ Ballistics, a new mod (rig only)
+
+Owner: "in the UBQSeries, RSQ Ballistics"; "just build my badass ballistics set". `pk3/RSQ_Ballistics.pk3`, and
+`pk3/RSQ_Ballistics_Holes.pk3` for the bullet holes. [Ballistics/README.md](Ballistics/README.md) has the rig results
+and the limits. Nothing here has been seen in a headset.
+
+- **Bullet holes that stay** on walls, floors and ceilings, drawn by the surface itself from a data picture: pits on
+  plaster, bright scars on metal and computer panels, soot from rockets and plasma. **They do not show while the
+  lighting packs are loaded** (a texture carries one shader): load `RSQ_Ballistics_Holes.pk3` only without RSQ Texture
+  Lights' field and RSQ Glow In The Dark, until the lighting's shader reads the same picture.
+- **Hanging dust**, **near misses** (a crack or a whiz on the side a monster's bullet passed, a tick in both hands),
+  **body throw** on a bullet kill, **ricochets** that fly on, **shots through thin cover**. All on by default, each
+  with a row under Options > Radiant Silvergun Options > RSQ Ballistics.
+- **BD22 VR Reloaded 3.0.6.3** (its own changelog): the wall impacts that never fired with True Bullets on are fixed,
+  and its impact stands down when RSQ Ballistics says it makes its own (it does not yet).
+- `WHO_OWNS_WHAT.md` has a new Shots section. The research behind it, the next steps and the asks for the lighting
+  lane: [design/HANDOFF_BALLISTICS.md](design/HANDOFF_BALLISTICS.md). Rig probes: `TestRig/ballistics/`.
+
 ## 2026-12-19: Legendaries split by hand: RSQ Miniboss's kiosk (with BD22 VR Reloaded 3.0.6.2)
 
 - Each hand's copy of a gun now has its own legendary (BD22 VR Reloaded 3.0.6.2). **The kiosk sells to the hand that

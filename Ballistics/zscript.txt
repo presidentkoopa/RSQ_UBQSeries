@@ -1,0 +1,15 @@
+version "4.14"
+
+// RSQ Ballistics -- the series' one home for what a shot does to the room (owner 2026-12-19: "in the UBQSeries, RSQ
+// Ballistics"). For stock QuestZDoom 17.3, mods only. Loads alone; the weapon sets' own guns, rounds, tracers, brass and
+// muzzle work stay theirs.
+
+#include "zscript/rsqbl/surfaces.zs"   // what a texture is made of (the SURFACES lumps, as the weapon sets read them)
+#include "zscript/rsqbl/core.zs"       // the handler: every shot that lands, whoever fired it and however it flew
+#include "zscript/rsqbl/marks.zs"      // bullet holes kept as data and drawn by the surface (shaders/rsqbl/marks.fp)
+#include "zscript/rsqbl/dust.zs"       // dust that hangs
+#include "zscript/rsqbl/flight.zs"     // bullets in flight: near misses, and where a projectile lands
+#include "zscript/rsqbl/throw.zs"      // a kill shot throws the body
+#include "zscript/rsqbl/bounce.zs"     // ricochets, and shots through thin cover
+#include "zscript/rsqbl/service.zs"    // what other mods may ask by name
+#include "zscript/rsqbl/rsmenu.zs"     // the series' menu kit (tools/rsmenu/rsmenu_template.zs)

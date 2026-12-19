@@ -147,6 +147,10 @@ rm -f "$OUT/RSQ_Graveyard.pk3"
 zip -q -r -X "$OUT/RSQ_Graveyard.pk3" . -x '.gitignore' 'tools/*' 'add-ons/*' 'docs/*'
 echo "built pk3/RSQ_Graveyard.pk3"
 
+# Ballistics: its own build.sh packs RSQ_Ballistics.pk3 and RSQ_Ballistics_Holes.pk3 (the Doom 2 material list for the
+# bullet holes, for play without the lighting packs; Ballistics/README.md "Limits").
+OUT="$OUT" sh "$HUB/Ballistics/build.sh"
+
 # RSQ_GunBonsaiVR (the Gun Bonsai Offhand VR patch): everything but the build script, notes, the old readme.txt, tools and git files (its build.ps1).
 # Needs Gun Bonsai 0.10.6 (ToxicFrog, not included) loaded just before it.
 cd "$HUB/GunBonsaiOffhandVR"

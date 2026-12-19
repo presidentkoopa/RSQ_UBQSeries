@@ -1,0 +1,7 @@
+material texture "STARTAN2" { shader "shaders/bp/holes.fp" texture imptex "BPIMP" }
+material texture "COMPBLUE" { shader "shaders/bp/holes.fp" texture imptex "BPIMP" }
+material texture "BRICK7" { shader "shaders/bp/holes.fp" texture imptex "BPIMP" }
+material texture "WOOD1" { shader "shaders/bp/holes.fp" texture imptex "BPIMP" }
+material texture "METAL2" { shader "shaders/bp/holes.fp" texture imptex "BPIMP" }
+material flat "FLOOR0_1" { shader "shaders/bp/holes.fp" texture imptex "BPIMP" }
+material flat "CEIL1_1" { shader "shaders/bp/holes.fp" texture imptex "BPIMP" }

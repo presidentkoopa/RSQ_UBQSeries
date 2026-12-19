@@ -1,0 +1,64 @@
+// RSQ Ballistics options (the series' menu standard, design/MENU_STANDARD.md): one front page, one Test and Debug page.
+// What each setting does is in CVARINFO's comments.
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQBL_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQBLRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: What a shot does to the room: bullet holes that stay, hanging dust, near misses, thrown bodies, ricochets and shots through cover.
+	Submenu "RSQ Ballistics", "RSQBL_Options"
+	RSQBLResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSQBL_Options"
+{
+	Class "RSQBL_TipMenu"
+	Title "RSQ BALLISTICS"
+	// tip: Turns all of RSQ Ballistics on or off.
+	Option "RSQ Ballistics", "rsqbl_on", "OnOff"
+	StaticText " "
+	// tip: Every hit leaves a hole, a scar or a scorch that stays for the whole map, on walls, floors and ceilings.
+	Option "Bullet Holes", "rsqbl_holes", "OnOff"
+	// tip: A hit leaves a puff of dust that hangs in the air and drifts.
+	Option "Hanging Dust", "rsqbl_dust", "OnOff"
+	// tip: A monster's bullet that passes your head cracks or whizzes on the side it passed, and your hands tick.
+	Option "Near Misses", "rsqbl_nearmiss", "OnOff"
+	// tip: How hard a kill shot throws the body. 0 turns it off.
+	Slider "Body Throw", "rsqbl_throw", 0, 2, 0.25, 2
+	// tip: A shot that meets a surface at a shallow angle skips off and can hit something.
+	Option "Ricochets", "rsqbl_ricochet", "OnOff"
+	// tip: A round goes through a thin wall, a pillar or a door and hits what is behind it for less.
+	Option "Shoot Through Cover", "rsqbl_cover", "OnOff"
+	StaticText " "
+	// tip: Cover thickness, monsters' holes and the debug log.
+	Submenu "Test and Debug", "RSQBL_Test"
+	// tip: Puts every RSQ Ballistics setting back to its default. Asks first.
+	RSQBLResetAll "Reset All", "Reset all RSQ Ballistics settings?"
+}
+
+OptionMenu "RSQBL_Test"
+{
+	Class "RSQBL_TipMenu"
+	Title "RSQ BALLISTICS: TEST AND DEBUG"
+	// tip: The thickest cover the heaviest round goes through, in map units.
+	Slider "Cover Thickness", "rsqbl_cover_max", 8, 64, 4, 0
+	// tip: Monsters' shots leave holes and dust too.
+	Option "Monster Holes", "rsqbl_monsters", "OnOff"
+	// tip: Prints every near miss, throw, ricochet and shot through cover to the console.
+	Option "Debug Log", "rsqbl_debug", "OnOff"
+}

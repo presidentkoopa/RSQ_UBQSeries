@@ -1,0 +1,119 @@
+version "4.14"
+// TEST ONLY (ballistics lane, 2026-12-19): near misses at full speed. Watches every monster bullet's path past the
+// player's head, a chord a tic, and reports the closest pass. Never ships.
+class BNPing : Actor
+{
+	Default { +NOBLOCKMAP; +NOGRAVITY; +NOINTERACTION; }
+	States { Spawn: TNT1 A 35; Stop; }
+}
+class BNHandler : EventHandler
+{
+	Array<Actor> bAct; Array<double> bMin, bPx, bPy, bPz, bSpd; Array<String> bName; Array<int> bSide;
+	Actor shooter;
+	int fireAt, fireN, spawned;
+	static const double OFFS[] = { 60, 40, 25, 10, -10, -25, -40, -60, 0 };
+
+	static Vector3 Head(PlayerInfo p) { return (p.mo.pos.xy, p.viewz); }
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let t = e.Thing;
+		if (!t || !t.target || !t.target.bIsMonster) return;
+		if (!t.bMissile && t.GetClassName() != 'RSQGO_Round') return;
+		bAct.Push(t); bMin.Push(1e9); bPx.Push(t.pos.x); bPy.Push(t.pos.y); bPz.Push(t.pos.z); bSpd.Push(0); bName.Push(t.GetClassName()); bSide.Push(0);
+		spawned++;
+	}
+
+	void Report(int k, String how)
+	{
+		if (bMin[k] < 64)
+		{
+			let pm = players[0].mo;
+			String snd = bMin[k] < 22 ? "weapons/pistol" : "misc/i_pkup";
+			let ping = Actor.Spawn('BNPing', Head(players[0]));
+			if (ping) ping.A_StartSound(snd, CHAN_AUTO, 0, 1.0, ATTN_STATIC);
+			Console.Printf("BN near miss t%d: %s %s %.0f units from the head on the %s, at %.0f units a tic -> %s", level.maptime, bName[k], how, bMin[k],
+				bSide[k] > 0 ? "left" : "right", bSpd[k], bMin[k] < 22 ? "CRACK" : "WHIZ");
+		}
+		else if (bMin[k] < 200) Console.Printf("BN t%d: %s %s %.0f units from the head (too far: nothing)", level.maptime, bName[k], how, bMin[k]);
+	}
+
+	override void WorldTick()
+	{
+		let pl = players[0];
+		if (!pl.mo) return;
+		Vector3 head = Head(pl);
+		for (int k = bAct.Size() - 1; k >= 0; k--)
+		{
+			Actor a = bAct[k];
+			bool gone = !a || (!a.bMissile && a.GetClassName() != 'RSQGO_Round');
+			Vector3 p0 = (bPx[k], bPy[k], bPz[k]);
+			Vector3 p1 = a ? a.pos : p0;
+			Vector3 seg = p1 - p0;
+			double sl = seg.Length();
+			bool passed = false;
+			if (sl > 0.01)
+			{
+				double t = ((head - p0) dot seg) / (sl * sl);
+				double tc = clamp(t, 0, 1);
+				Vector3 c = p0 + seg * tc;
+				double d = (head - c).Length();
+				if (d < bMin[k])
+				{
+					bMin[k] = d;
+					Vector2 fw = (cos(pl.mo.angle), sin(pl.mo.angle));
+					Vector2 rel = c.xy - head.xy;
+					bSide[k] = (fw.x * rel.y - fw.y * rel.x) > 0 ? 1 : -1;
+					bSpd[k] = sl;
+				}
+				passed = t < 0.999 && bMin[k] < 1e8 && t < 1 && tc == t ? true : t < 0;
+			}
+			if (a) { bPx[k] = a.pos.x; bPy[k] = a.pos.y; bPz[k] = a.pos.z; }
+			if (gone || passed)
+			{
+				Report(k, gone ? "ended" : "passed");
+				bAct.Delete(k); bMin.Delete(k); bPx.Delete(k); bPy.Delete(k); bPz.Delete(k); bSpd.Delete(k); bName.Delete(k); bSide.Delete(k);
+			}
+		}
+		if (fireAt && level.maptime >= fireAt && fireN < 9)
+		{
+			if (!shooter)
+			{
+				let it = ThinkerIterator.Create('Actor');
+				Actor mo;
+				while (mo = Actor(it.Next())) if (mo.bIsMonster && mo.health > 0) { shooter = mo; break; }
+			}
+			if (!shooter) { Console.Printf("BN fire: no monster to own the bullet"); fireAt = 0; return; }
+			Vector3 from = shooter.pos + (-30, 0, 40);
+			Vector2 fw = (cos(pl.mo.angle), sin(pl.mo.angle));
+			Vector3 aim = head + (-fw.y, fw.x, 0) * OFFS[fireN];
+			Vector3 d = aim - from;
+			double len = d.Length();
+			let m = Actor.Spawn("MonsterTracer", from, ALLOW_REPLACE);
+			if (m)
+			{
+				m.target = shooter;
+				m.angle = VectorAngle(d.x, d.y);
+				m.pitch = -asin(d.z / len);
+				m.vel = d / len * m.speed;
+				Console.Printf("BN fire t%d: %s aimed %.0f units to the %s of the head, speed %.0f", level.maptime, m.GetClassName(), abs(OFFS[fireN]), OFFS[fireN] > 0 ? "left" : OFFS[fireN] < 0 ? "right" : "middle (a hit)", m.speed);
+			}
+			else Console.Printf("BN fire: no MonsterTracer class");
+			fireN++; fireAt = level.maptime + 25;
+			if (fireN >= 9) fireAt = 0;
+		}
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "bn_fire")) return;
+		let pm = players[0].mo;
+		if (!shooter)
+		{
+			shooter = Actor.Spawn("ZombieMan", pm.pos + (300, 0, 0), ALLOW_REPLACE);
+			
+		}
+		fireN = 0; fireAt = level.maptime + 5;
+		Console.Printf("BN volley: shooter %s, %d bullets tracked so far", shooter ? shooter.GetClassName() : 'none', spawned);
+	}
+}
