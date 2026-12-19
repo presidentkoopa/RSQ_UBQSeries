@@ -73,3 +73,10 @@ surface light
 	flats = "TLITE6_1", "TLITE6_4", "TLITE6_5", "TLITE6_6", "FLOOR1_7", "FLAT2", "FLAT17", "FLAT22"
 	flats = "CEIL1_2", "CEIL1_3", "CEIL3_4", "CEIL3_6", "GRNLITE1"
 }
+
+// RSQ Ballistics' own shot-out lamp textures (tools/gen_lamps.py): a wrecked fixture is its metal housing now
+surface metal
+{
+	walls = "RBLO*"
+	flats = "RBLO*"
+}

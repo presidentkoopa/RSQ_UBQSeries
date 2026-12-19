@@ -3,11 +3,12 @@ version "4.14"
 //   netevent bt2 <n>   1 a light shot at the plain wall   2 a heavy one   3 a shot at the computer panel
 //                      4 a glancing shot down the north wall (a ricochet)   5 a monster's shot landing by your head
 //                      6 a heavy hit on an imp's side (a flinch)   7 three quick kills   8 thirty shots in two seconds
+//                      14 <yaw> <pitch> three shots from the player's eye   15 1|0 tic timing
 //                      10 a monster's shots over the west wall (ball03's lamps)
 //                      9 counts: chunks and lights alive, the imp, slow motion
 class BT2Handler : EventHandler
 {
-	int burst, spy; Actor imp; Vector3 impAt;
+	int burst, spy, aimDmg, burstAim, tTics, aimYaw, aimPitch; Actor imp; Vector3 impAt; double tStart, tLast, tWorst; bool timing;
 	override void WorldThingSpawned(WorldEvent e) { if (level.maptime < spy && e.Thing) Console.Printf("BT2 spy t%d: %s missile %d", level.maptime, e.Thing.GetClassName(), e.Thing.bMissile); }
 
 	void Shot(Actor who, Vector3 from, double ang, double pit, int dmg)
@@ -22,6 +23,30 @@ class BT2Handler : EventHandler
 		int n = e.Args[0];
 		Console.Printf("BT2 t%d: step %d", level.maptime, n);
 		if (n == 13) { spy = level.maptime + 12; return; }       // lists every actor spawned in the next 12 tics
+		if (n == 14)
+		{
+			// three shots of 20 from the player's eye: bt2 14 <yaw> <pitch> (degrees, yaw 0 east 90 north, pitch down positive)
+			aimDmg = 20; burstAim = 3; aimYaw = e.Args[1]; aimPitch = e.Args[2];
+			return;
+		}
+		if (n == 16)
+		{
+			// what LineAttack takes: the player turned to `Args[1]`, a shot asked at angle 90 pitch 30 (down?) from the eye
+			pm.angle = e.Args[1]; pm.pitch = e.Args[2];
+			Actor puff; int dm;
+			[puff, dm] = pm.LineAttack(90, 2048, 30, 1, 'Hitscan', "BulletPuff", LAF_ABSPOSITION | LAF_NORANDOMPUFFZ, null, players[0].viewz, pm.pos.x, pm.pos.y);
+			if (puff) Console.Printf("BT2 aim: player angle %d pitch %d -> a shot at 90 / 30 landed at %.0f %.0f %.0f (eye %.0f %.0f %.0f)", e.Args[1], e.Args[2], puff.pos.x, puff.pos.y, puff.pos.z, pm.pos.x, pm.pos.y, players[0].viewz);
+			[puff, dm] = pm.LineAttack(90, 2048, 30, 1, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+			if (puff) Console.Printf("BT2 aim: the same without ABSPOSITION landed at %.0f %.0f %.0f", puff.pos.x, puff.pos.y, puff.pos.z);
+			return;
+		}
+		if (n == 15)
+		{
+			// timing: bt2 15 1 starts, bt2 15 0 prints the average and the worst gap between tics since (milliseconds)
+			if (e.Args[1]) { tStart = MSTimeF(); tLast = tStart; tWorst = 0; tTics = 0; timing = true; }
+			else if (timing && tTics) { timing = false; Console.Printf("BT2 timing: %d tics, %.2f ms a tic on average, worst %.2f ms", tTics, (tLast - tStart) / tTics, tWorst); }
+			return;
+		}
 		if (n == 1) Shot(pm, (200, 200, 44), 0, 0, 10);
 		else if (n == 2) Shot(pm, (200, 120, 44), 0, 0, 45);
 		else if (n == 3) Shot(pm, (200, -160, 44), 0, 0, 20);
@@ -106,6 +131,29 @@ class BT2Handler : EventHandler
 
 	override void WorldTick()
 	{
+		if (timing)
+		{
+			double now = MSTimeF();
+			if (now - tLast > 60) Console.Printf("BT2 slow tic t%d: %.0f ms", level.maptime, now - tLast);
+			tWorst = max(tWorst, now - tLast); tLast = now; tTics++;
+		}
+		if (burstAim > 0 && !(level.maptime & 1))
+		{
+			burstAim--;
+			let p = players[0].mo;
+			double sp = burstAim ? 1.5 : 0;
+			// NOT from the player: in QuestZDoom a PLAYER's LineAttack is turned by the VR hand (bt2 16 shows it: the angle
+			// and pitch given come out relative). RSQ Ballistics' own helper fires it, the player its owner.
+			let g = Actor.Spawn('RSQBL_Shooter', (p.pos.xy, players[0].viewz));
+			if (g)
+			{
+				g.target = p;
+				bool was = p.bShootable; p.bShootable = false;      // the shot starts inside the player's own box
+				g.LineAttack(aimYaw + frandom(-sp, sp), 2048, aimPitch + frandom(-sp, sp), aimDmg, 'Hitscan', "BulletPuff", LAF_ABSPOSITION | LAF_TARGETISSOURCE | LAF_NORANDOMPUFFZ, null, g.pos.z, g.pos.x, g.pos.y);
+				p.bShootable = was;
+				g.Destroy();
+			}
+		}
 		if (burst <= 0 || (level.maptime & 1)) return;
 		burst--;
 		Shot(players[0].mo, (200, 40 + (burst % 6) * 30, 30 + (burst % 5) * 12), 0, 0, 12);

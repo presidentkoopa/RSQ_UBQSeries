@@ -214,6 +214,11 @@ Score lives. Score now counts again one second in. MAP08 at the first color: 144
 - **Debris is a third the size, wears the wall it came off, and stays all map** (owner 06:50-06:51). A chunk's skin is
   the hit surface's own texture (`A_ChangeModel`). Landed chunks are PARKED (statnum 26, RSQ Optimization's trick: never
   ticked again) and kept in a ring of 200 x Effects Amount, oldest out, no timer. None made beyond 1800 units of every player.
+- **The lobby map** (TestRig/ballistics/make_lobby.py; owner 16:08): every surface RSQ Ballistics treats differently in
+  one hall, with 36 monsters. All 13 surfaces shot and read right on the rig. Fixed from it: shot-out lamps read as
+  concrete (now metal); chunks landing are heard two a tic at most. Rig timing: plain Doom 2, 15 seconds of chaingun into
+  the crowd, the same 28.5 ms a tic with RSQ Ballistics off, at High and at Lobby Fight.
+- **GNRC Reloaded's wall impact stands down for RSQ Ballistics** (its own repo, RSQ_GNRC_Reloaded; no new pk3 yet).
 - **Shoot Out Lamps** (owner 07:33-07:34): RS_Ballistics' 23 shot-out lamp textures, broken further by a generator. A
   fixture that is hit wears its wrecked picture for good and its room loses its share of light (65% of what it has above
   96, split over the room's fixtures). The map's own state: saved, the same on every machine. Rig: alone, and with the

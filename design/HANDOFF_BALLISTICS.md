@@ -65,7 +65,21 @@ a fourth look: kind 3 with green bit 5). Rig: 186 rubble marks seen as specks on
 TAKEN: wake lists (nothing of ours rests on a timer). The Quest half and the guard were NOT run (no Quest, no slow frames). Statnums 28-30 are taken by Miniboss and VisualRewards; 25 is its holders.
 `out` is a reserved word: build.sh now refuses to build with one used as a name.
 
-## 3. What the rig showed, and what nobody has seen
+### 2026-12-19 16:08: the lobby map (owner: "yes, go on that")
+
+TestRig/ballistics/make_lobby.py. Every surface shot on the rig (bt2 14 <yaw> <pitch>) and logged with its material:
+marble, wood, brick, pipe, screen, tech, dirt, tile, wall lamps, ceiling lamp, desk, ceiling, floor all read right.
+FOUND: in QuestZDoom a PLAYER actor's LineAttack is turned by the VR hand (bt2 16: the angle and pitch given come out
+relative to the body and the hand). Fire test shots from a helper (RSQBL_Shooter, target the player, the player
+unshootable for the call), as bounce.zs Again() does. Fixed: the shot-out lamp textures read as concrete
+(SURFACES.rsqbl now names RBLO* metal); chunk landing sounds are two a tic at most (up to five a tic in the fight).
+TIMING (bt2 15, the gap between tics, the rig's software renderer on two cloud cores, capped at 35 a second): plain Doom 2,
+15 seconds of chaingun into the crowd: 28.5 ms a tic with RSQ Ballistics off, 28.7 at High, 28.5 at Lobby Fight. One
+611 ms hitch at High and one 361 ms at Lobby Fight, not seen again in three reruns (worst 60-80 ms, the off run's 53).
+On the owner's own set (BD22, BD22 VR 3.0.6.5, XMVE, a BDXM tier, SlowMo, Optimization, the lighting) the rig is too slow
+to judge: with RSQ Ballistics OFF it had 46 tics over 60 ms and hitches of 1.9 seconds. Frame rate is the headset's to say.
+
+, and what nobody has seen
 
 Rig numbers are in `Ballistics/README.md` ("What the rig showed"). Pictures: `design/ballistics/`. Probes and the
 console scripts of the runs: `TestRig/ballistics/` (its README lists the traps).

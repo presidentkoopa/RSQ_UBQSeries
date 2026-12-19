@@ -209,6 +209,7 @@ class RSQBL_Handler : EventHandler
 	// direct: a player's own first shot.
 	void Struck(Actor owner, Vector3 hp, Vector3 n, Name mat, int dmg, bool direct, bool mon, TextureID skin)
 	{
+		if (rsqbl_debug) Say(String.Format("hit: %s (%s)", mat, skin.IsValid() ? TexMan.GetName(skin) : "no texture"));
 		Chips(hp, n, mat, dmg, false, skin);
 		Wear(hp, n, mat, skin);
 		// the wall impact is ours (rsqbl_impacts, the service's "owns.impacts": a weapon set's own pack stands down);

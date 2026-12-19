@@ -17,7 +17,10 @@ session's (`/home/claude/scratch`, the IWAD in `/mnt/user-data/uploads/DOOMWork`
 | `bltest2` | RSQ Ballistics' room features with no gun, on plain Doom 2: a light and a heavy shot, the computer panel, a ricochet, a monster's shot by the head, a flinch, three quick kills, thirty shots in two seconds, a monster's shots over ball03's wall of lamps | `bt2 <1-11>` (9 prints the counts) |
 
 `make_ball01.py <out.wad> [light]`: the baseline room (a plain wall and a computer panel on the east wall, a water pool).
-`make_ball02.py`: the same with a 10-unit wall to shoot through. `make_ball03.py`: ball01 with a west wall of lamps (LITE3). `scripts/`: the console scripts of the runs that count.
+`make_ball02.py`: the same with a 10-unit wall to shoot through. `make_ball03.py`: ball01 with a west wall of lamps (LITE3). `make_lobby.py <out.wad> [empty]`: THE LOBBY, a 1024 x 768
+hall with every surface RSQ Ballistics treats differently (marble pillars, brick, wood, pipes, screens, tech panels, a wooden
+desk, dirt planters, tile, wall lamps, ceiling lamps) and 36 monsters at the far end (`empty`: none). Its AIM table says
+where to stand to shoot each surface. `scripts/`: the console scripts of the runs that count.
 `pick2.py`, `sheet.py`, `label.py`: find the frames of a shot in a frame dump and make labeled contact sheets.
 
 TRAPS MET: the rig's config keeps cvars between runs (a run after one that set `sv_rsq_true_bullets 0` ran with it

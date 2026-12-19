@@ -37,6 +37,7 @@ class RSQBL_Glint : PointLight
 class RSQBL_DebrisChunk : Actor
 {
 	int age, fr, bounces;
+	RSQBL_Handler h;        // for the landing sounds' limit
 	double spin, reach;
 	Sound land;
 	Default
@@ -83,14 +84,14 @@ class RSQBL_DebrisChunk : Actor
 		{
 			SetOrigin((pos.xy, fz), true);
 			vel.z *= -0.4; vel.xy *= 0.55; spin *= 0.6; bounces++;
-			if (land) A_StartSound(land, CHAN_BODY, 0, 0.3, ATTN_NORM);
+			if (land && h && h.HearLanding()) A_StartSound(land, CHAN_BODY, 0, 0.3, ATTN_NORM);
 			return;
 		}
 		// it has landed: it lies flat, says so once, and is parked (never ticked again)
 		SetOrigin((pos.xy, fz), false);
 		vel = (0, 0, 0);
 		pitch = 0; roll = 0;
-		if (land) A_StartSound(land, CHAN_BODY, 0, 0.4, ATTN_NORM);
+		if (land && h && h.HearLanding()) A_StartSound(land, CHAN_BODY, 0, 0.4, ATTN_NORM);
 		ClearInterpolation();
 		ChangeStatNum(26);      // RSQ Optimization's STAT_PARKED_ACTOR
 	}
@@ -139,6 +140,13 @@ extend class RSQBL_Handler
 	transient int lightAsk;                 // the tic + 1 the lighting was last looked for
 	int flashTic, flashN;
 	transient Map<int, int> flashAt;
+	int landTic, landN;
+	// no more than two chunks are heard landing in one tic (the lobby fight on the rig: up to five a tic, every tic)
+	bool HearLanding()
+	{
+		if (landTic != level.maptime) { landTic = level.maptime; landN = 0; }
+		return ++landN <= 2;
+	}
 	int chipTic, chipN, crumbleTic, arcTic, hitSndTic, hitSndN;
 	transient Map<int, int> wearAt;           // a 32-unit spot -> hits taken (not saved: a load only forgets the wear)
 	transient TextureID sprayTex[7], gritTex;
@@ -435,6 +443,7 @@ extend class RSQBL_Handler
 			bool big = small < total && ((crumble && i == 0) || (dmg >= 16 && random[rsqblplay](0, 1)));
 			c.fr = big ? random[rsqblplay](small, total - 1) : random[rsqblplay](0, max(0, small - 1));
 			c.land = LandSound(DebrisKind(mat), big);
+			c.h = self;
 			// IT WEARS THE WALL IT CAME OFF: the surface's own texture is its skin (glass, bulbs and circuit boards keep theirs)
 			if (skin.IsValid() && mat != 'glass' && mat != 'light' && mat != 'tech' && mat != 'screen')
 				c.A_ChangeModel("", 0, "", "", 0, "", TexMan.GetName(skin));
