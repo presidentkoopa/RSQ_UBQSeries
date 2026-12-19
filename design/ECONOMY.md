@@ -1,0 +1,246 @@
+# The RSQ UBQ Series economy, read from code (2026-12-19)
+
+Owner, 2026-12-19: "put it together, yourself, in one document: every resource's sources and sinks; roughly what a map
+could reward; the power curve against the tier curve; where a player level sits against a 900-gold Epic; reasonable
+changes rooted in thorough digestion of code."
+
+The six reports in `design/econ/` hold every number with its file and line: `monsters.md`, `miniboss.md`, `score.md`,
+`legendoom.md`, `kit.md`, `flamethrower.md`. The Gun Bonsai side is from `design/GBOVR_GAMEPLAY.md` and the GBOVR code.
+Per-map numbers are models (Doom 2 UV monster placements read from doom2.wad, BD22 health, the code's formulas), not
+playtests. **Nothing in this document has been changed in any mod.** It is for the owner to decide.
+
+Load order assumed: doom2 -> LegenDoom 3.0 -> brutal22test6 -> BD22 VR Reloaded -> XMVE -> the series (RSQ Monsters
+with Miniboss, Score, Visual Rewards, Gun Bonsai 0.10.6 + Gun Bonsai VR, the kit mods). Default settings unless named.
+
+---
+
+## 1. The short version
+
+1. **The scarce thing is the kiosk visit, not gold.** One Boss a map (`rsqmb_bf_cap1` 1, Ignore Spawn Restrictions on
+   by default), one purchase a kiosk, so at most **one legendary a map**. Boss kiosks stop at Rare. Epics only from the
+   Big Boss, one every 4 Boss fights (about every 4 maps).
+2. **Gold piles up.** A Boss pays ~200 gold early, ~700 mid, ~2,200 on late maps (3,000-7,000 for a Black EX Boss on Red
+   maps). A Big Boss pays 1,900-13,000. Prices are 150/250/500/900, one purchase a kiosk, and REPAIR is the only other
+   sink. So "a player level against a 900-gold Epic" is the wrong comparison: **gold is nearly free; the purchase is what
+   costs.** A player level should be priced as a kiosk purchase (owner's pick: "One kiosk visit").
+3. **Score lives are too generous mid and late, too stingy early and on small maps:** 3-6 lives a full map from MAP05 on,
+   under one on MAP01-04, and MAP07 asks 80,000 points while paying ~25,700.
+4. **Gun Bonsai slows down as the game speeds up:** a gun's level N costs 4000 x N while map XP only grows ~x3 from Green
+   to Red, so late maps give ~0.44 player levels.
+5. **Player power keeps pace with the tiers below Red, and nothing grows past Red.** You get +10% damage a color (x1.9 at
+   Red) and a legendary's color bonus (+27% Common to +54% Epic at Red). Map monsters stop at Red (x2.5 health, x1.83
+   damage). Abyss/Black/White exist only in Boss fights.
+6. **Boss fights ignore your upgrades:** each Boss life is sized from your measured damage per second (after every bonus),
+   so nothing you buy makes a Boss fight shorter.
+7. **Expanded Gun Bonsai is off by default** (`rsq_gb_expanded` 0, owner's order). With it off, no Boss win gives a player
+   level, the kiosk has no helmet and no series card is offered. Every reward change for player levels below only
+   matters to a player who opts in.
+8. **Real bugs** found: section 7.
+
+---
+
+## 2. Every resource: where it comes from, where it goes
+
+| Resource | Sources | Sinks | Scarce? |
+|---|---|---|---|
+| **Health** | Kill bits: Visual Rewards rolls round(spawn health / 10) bits per kill, 50% drop, 15% of them health at 25 each, so ~16-19% of each monster's tiered health comes back as healing (a Red Baron ~480). Map pickups. REVIVE (100/66/33%). Training remote +25 a round. | Monster damage (x0.25 under a cigarette). | **No.** Scales with tier, so higher tiers also heal more. |
+| **Armor** | Armor bits (20% of rolls, 10 each, up to 250). DOWN's bank on revive. | Damage. | No. |
+| **Ammo** | Ammo bits (65% of rolls, 5 rounds each, for each hand's gun), map pickups, REVIVE fills both magazines, cigarette = no ammo for 15 s, Ammo Belt card. | Guns. The whole melee kit uses none. | No. |
+| **Gold** | Only Boss, Big Boss and legendary-Champion kills (`rsqvr_gold_from` 0): 25% of their bits are gold at 5 each, plus a fountain (Boss 20 bits, Big Boss 180, Champion 6), x(1 + Rank/100) when banked, +10%/level Prospector. | Kiosk purchase (one a kiosk, max 500 at a Boss kiosk, 900 at a Big Boss kiosk), REPAIR (1 gold a point, Weapon Condition, off by default). | **No.** Accumulates from mid game. |
+| **Kiosk purchase** | One a Boss win (one Boss a map) and one a Big Boss win (every 4th fight). | A legendary, or the helmet (+1 player level, Expanded only). | **Yes: the real currency.** |
+| **Legendary** | Kiosk only, by default: Boss kills drop a kiosk instead of a legendary, `rsld_champion_drops` is off, other LegenDoom drops are destroyed. | Replaced by the next one on that hand's gun (split by hand since 3.0.6.2). | **Yes**, one a map at most. |
+| **Score points** | Every kill (spawn health, incl. tier) x bonus rows (cap +3x) x Rank (x1 to x2). Style rows. Training remote's awards. | The 1UP bar. | Convert to lives. |
+| **Score lives** | The 1UP bar, the Boss's life crate (+1 a won Boss). | A failed DOWN, a lost Boss fight, LUCKY at the kiosk. | Too plentiful mid/late. |
+| **Rank** (0-100) | Kills (16 a map shared out), chains, Boss wins +6 (+4 unhurt), Score lives +6 each, REVIVE +1.5, REVENGE +2.0. | DOWN -1.5, death -3, lost Boss fight -6, heavy hits -0.5. Capped by a per-map ceiling (starts Blue, rises ~2 a map on a 30-map set). | Pinned to the ceiling by map 1-2 for a decent player. |
+| **Gun XP** (Gun Bonsai) | Damage dealt x (log10(spawn health) - 1) above 100 health, overkill removed; the gun that dealt it. | Gun levels: level N costs 4000 x N. | Grows slower than costs. |
+| **Player XP** | 1 per gun level; with Expanded, the no-gun pool (kicks, grapple, throws, quick grenades, unclaimed hits) at a flat 4000 a point; Boss win +1 level, Big Boss +2, helmet +1. | Player levels: 3 player XP each. | ~0.44 a late map. |
+| **Adrenaline** | +12 a kill, +4 a near miss, +0.5 a HP lost (Adrenal card more). Nothing while spending. | Held slow motion (10 s a full meter), the wrist burst 40, Crisis Dive ~30. Free slow motion from shoves, grapple kicks, Whip, parries and barrels makes the meter matter little. | No. |
+| **Grenades** | Start 3, up to 10 scattered a map, +1 on a top-third REVIVE. | Throws. Cap 8 (16 with a backpack). | Mild. |
+| **Cigarettes** | Start 3, +1 a Boss kill, +1 on a top-third REVIVE. | 15 s at 25% world speed, x1.5 damage dealt, x0.25 taken, no ammo. | The strongest single item in the kit. |
+| **Weapon condition** | Steel bits, kiosk REPAIR, Armorer card. | -3 a big hit (over 20). | Off by default; inverted (section 7). |
+
+---
+
+## 3. What a map pays (models, 90% kills, the map's Rank-ceiling tier)
+
+| Map | Tier | Monsters | Score points | Lives from the bar now | Map XP | Boss fight XP | Expected healing from bits |
+|---|---|---|---|---|---|---|---|
+| MAP01 | Blue | 27 | ~2,300 | 0.3-0.4 | 2,158 | ~22,000 | ~430 |
+| MAP05 | Purple | 124 | ~16,000 | **2.7-3.3** | 18,079 | ~24,800 | ~2,900 |
+| MAP07 | Cyan | 19 | ~19,800 | 0.5 (bar 70-80k) | ~44,000 | ~25,000 | ~3,400 |
+| MAP08 | Cyan | 144 | ~82,000 | 3.5-4.3 | ~177,000 | ~27,000 | ~13,800 |
+| MAP15 | Brown | 177 | ~38,000 | 3.8-4.5 | 54,343 | ~30,700 | - |
+| MAP27 | Red | 170 | ~100,000 | **5.2-6.1** | ~134,000 (MAP29) | ~42,800 | - |
+
+Plus, every map: **one Boss** (one kiosk purchase, a Score life crate, +6 Rank, ~200-2,200 gold, a cigarette) and,
+every fourth Boss fight, **a Big Boss** (one Epic purchase from five offers, 1,900-13,000 gold). About 2 legendary
+Champions a map (~1.9% of monsters on UV) at tens of gold each. Map Clear's free gun level needs 90% kills **and
+100% secrets**, so it rarely fires.
+
+Gun levels a map today (MAP01-29, no Boss XP): `0 0 2 2 1 2 2 7 3 2 2 2 1 1 1 3 0 3 1 1 2 0 2 1 1 1 3 3 1`.
+Player levels by MAP29: 16-20.
+
+---
+
+## 4. The power curve against the tier curve
+
+Monster numbers are code (`RS_BDTier.zs` HPCurve and the generated tables). The design doc `BD_XMVE_TIERING.md` is out
+of date: its "x15 / x25 at Black / White" is not what the code does for the kit.
+
+| World tier | Monster HP x | Monster damage x | Player x (Miniboss +10%/color) | With a Common / Epic legendary on that gun | Time to kill vs Common, no legendary |
+|---|---|---|---|---|---|
+| 1 Common | 1.00 | 1.00 | 1.0 | 1.00 / 1.00 | 1.00 |
+| 3 Blue | 1.33 | 1.32 | 1.2 | 1.27 / 1.34 | 1.11 |
+| 4 Purple | 1.50 | 1.36 (x2 shots) | 1.3 | 1.42 / 1.53 | 1.15 |
+| 6 Brown | 1.83 | 1.51 | 1.5 | 1.72 / 1.95 | 1.22 |
+| 7 Yellow | 2.00 | 1.56 | 1.6 | 1.89 / 2.18 | 1.25 |
+| 8 FireBlu | 2.17 | 1.61 (x2 missiles) | 1.7 | 2.06 / 2.41 | 1.28 |
+| 9 Gray | 2.33, **3.59 effective** (takes x0.65) | 1.65 | 1.8 | 2.23 / 2.66 | **2.0** |
+| 10 Red | 2.50 | 1.83, rage | 1.9 | 2.41 / 2.93 | 1.32 |
+| Abyss (fights) | 2.6-3.6, rises once, phases | 2.35 | 1.9 (capped) | 2.41 / 2.93 | - |
+| Black (fights) | 3.3-4.4, takes x0.6 | 2.70 | 1.9 | same | - |
+| White (fights) | 3.9-5.3, takes x0.6 | 3.06 | 1.9 | same | - |
+
+Colorful Hell's own Black/White monsters (the Boss's default source) have far more spawn health (Abyss Imp 300, Black
+Imp 3,800), which is why a Red-map Boss is a Black EX with 2,700-32,767 health.
+
+Reading it:
+- **Up to Red the player keeps pace.** Time to kill drifts from x1.0 to x1.3, except **Gray, which doubles it**, and
+  Purple / FireBlu, which double incoming projectiles. The tiers are not in order of difficulty: Gray is harder than Red.
+- **Legendaries are where the real power is.** The color bonus is small next to the effects (Murderous x3, Cursed x4,
+  CQC x3), and the gun matters more than either: guns in one slot differ ~10x in damage per second (Pistol ~45, Silvergun
+  ~500; Sniper ~36, MG42 ~560). A Common on an MG42 beats an Epic on a Pistol, but the kiosk prices by rarity only.
+- **Past Red, nothing on the player's side grows** (both bonuses cap at tier 10), while Boss-fight monsters do.
+- **Boss fights cancel the player's power by design** (each life = max(your DPS x 20 s, its health); Big Boss DPS x 60 s).
+  Upgrades pay off between Boss fights only.
+
+---
+
+## 5. Where a player level sits against a 900-gold Epic
+
+- A Boss win pays more gold than any Boss-kiosk item costs from mid game on. Gold buys nothing else that matters. So the
+  Epic's 900 is not its price; **its price is the Big Boss's one purchase**, which comes every ~4 maps.
+- The kiosk helmet already puts a player level in the same slot as a legendary: take the helmet and that kiosk sells no
+  gun. So **one player level = one kiosk purchase** is the rule the code already implies, and the owner picked it.
+- On that rule, a player level competes with a Rare legendary on one gun at Red: about +40% damage on that gun **plus**
+  an effect that is often x2-x4 in its niche. Any player upgrade card has to be worth that much at one level to be a real
+  choice. The batch-1/batch-2 cards were nowhere near it (Steady Eye's +1% crit a level against a 40% crit cap).
+- A card works on every gun, every map, for the rest of the run, so it can be smaller per number than a legendary on one
+  gun. Rough target: **one card level is about +10-15% of the player's power in that card's domain**, or opens something a
+  legendary cannot (a second kiosk purchase, a bigger crit cap).
+- Supply side: today ~0.44 player levels a late map (16-20 by MAP29). With Suggestion 6.2's curve ~0.8 a map, and with
+  Expanded on add +1 a Boss win and +2 a Big Boss, i.e. **~1.8 levels a map against one kiosk purchase a map**. If cards
+  are sized to a kiosk purchase each, that is too many; either Boss wins give a free gun level instead of a player level,
+  or cards are sized a bit under a purchase. The owner decides which.
+
+### 5.1 The current cards against that target (proposals, for the owner)
+
+| Card | Now (per level, 5 levels) | Worth a kiosk purchase? | Proposal |
+|---|---|---|---|
+| Steady Eye | +1% base crit | No: 5% total under a 40% cap | +4% base crit **and** +4 to the cap a level (cap 60% at level 5). Crit is x2, so ~+4-8% damage a level, every gun. |
+| Prospector | +10% gold | No: gold is worthless | **Replace** with a kiosk card: level 1 +1 offer, level 3 LUCKY costs gold (300) instead of a Score life, level 5 a second purchase at a kiosk for double price. This turns gold into something. |
+| Heavy Hands | +10% melee | Weak | +25% melee a level (punch, kick, ground pound, shove). |
+| Adrenal | +4 adrenaline a kill | Weak: free slow motion is everywhere | +6 a kill and the wrist burst costs 5 less a level. |
+| Hang Time | +7 tics of kick slow | Weak | Keep as a minor card, or fold into Long Arm as one "Reach" card. |
+| Long Arm | +15% grab reach | Utility | Keep; fine as the utility card it is. |
+| Grenade Belt | +1 grenade cap | Weak | +2 a level and +1 grenade on each Boss win. |
+| Ammo Belt | +20% reserve | Weak: ammo is not scarce (65% of kill bits are ammo) | Fold into Grenade Belt as one "Bandolier" card, or drop. |
+| Armorer | +4 condition | Tied to Weapon Condition (off, and inverted: section 7) | Park until Weapon Condition is fixed. |
+| Battery | Flash and Flare charge | Utility | Keep as a minor card. |
+| Overcharge | Banks an off upgrade's levels into the gun's maxed ones (cap 3) | Fine | Keep. |
+
+---
+
+## 6. Reasonable changes (rooted in the reports; none made)
+
+### 6.1 Score lives (score.md 2.5)
+Size the 1UP from what the map pays:
+`threshold = max(5000, round_to_5000(census points x (1.4 + TierRow) x RankMult / rs_score_lives_per_map))`, default 1
+life a map, and drop the 140-monster floor. Gives ~0.8-1.0 life a full map at every tier, plus the Boss's crate.
+Where: `Score/zscript/rsscore/handler.zs:231-249`, `RankMult()` handler.zs:776.
+
+### 6.2 Gun Bonsai XP (score.md 6.4)
+Cost of gun level N = 4000 + 2000 x (N - 1) (first level stays 4000, the owner's 12-16 ask). New cvar
+`rsq_gb_level_step` 2000, read in `GetXPForLevel` (`WeaponInfo.zsc:220-222`). ~0.8 player levels a late map, 23-28 by
+MAP29. Map Clear: drop the 100%-secrets goal (kills 90% only).
+
+### 6.3 Gold
+Pick one:
+- **Give gold sinks** (fits "one kiosk visit" best): the kiosk card in 5.1; or the helmet costs gold that scales with the
+  tier (e.g. 300 + 100 a color) instead of nothing; or a second purchase at a kiosk for 2x.
+- **Or cut gold to the prices**: Boss gold = fountain only, sized by world tier (40 + 8 x (tier - 1) bits = 200-560 gold),
+  Big Boss 900 + 100 a tier. Then 150-900 prices bite.
+
+### 6.4 The kiosk
+- Fix the rarity tier (bug 7.1).
+- Price by gun as well as rarity (gun factor from the DPS table: pistol-class 0.6, MG42 / Assault Shotgun / Rocket
+  Launcher / Plasma 1.5).
+- LUCKY keeps the old price, or keeps the effect and raises only the color factor; say on the card that it re-rolls.
+
+### 6.5 Rank and tier-ups
+Rank is set by the map number, not by play. Either scale kill Rank to the ceiling's pace (`RANK_MAP_KILLS` x 56/(n-2)) or
+let a Boss win raise the ceiling one color for the rest of the map, so "ENEMIES TIER UP!" means something.
+
+### 6.6 Boss fights
+Size Boss lives from a reference DPS for the tier (measured DPS divided by the player's own multipliers), so upgrades and
+legendaries shorten fights.
+
+### 6.7 Past Red
+Let the legendary color bonus (and/or Miniboss's +10% a color) keep growing in Abyss/Black/White fights.
+
+### 6.8 Tier order
+Smooth Gray (x0.65 taken -> x0.8) and FireBlu (fire x0.25 -> x0.5); rank Score's tier rows by strength (Cyan 0.20 below
+Purple 0.25, Yellow 0.25 below Brown 0.35 today).
+
+### 6.9 Healing and farming
+Key kill bits to Common health, not tiered health. Lower `rs_score_farmpercent` for risen monsters (Abyss/EX rise and
+Arch-vile raises pay full twice).
+
+### 6.10 Kit
+Cap the training remote's rounds or stop it paying Score. Make getting up from DOWN pay back no more Rank than DOWN cost.
+Give the shove's free slow motion a cooldown or an adrenaline cost.
+
+---
+
+## 7. Bugs and contradictions found (code; not fixed)
+
+1. **Kiosk rarity odds never climb.** Miniboss passes its 0-4 bucket + 1 to BD22 VR's `KioskRarity`, which expects the
+   world tier (`MB/kiosk.zs:373`, `rsld/kiosk.zs:85-93`). At Red a 3-offer kiosk shows a Rare 55% of the time, not ~97%.
+2. **BD22 VR's own seven effects can't be bought** (Juggling, Conducting, Exposing, Harvesting, Deflecting, Dilating,
+   Flipping): the kiosk's `RollGun` path never calls `RSLD_NewFx.Maybe`.
+3. **The Machinegun shares the MG42's legendary record** (`rsld/data.zs:95`) but is offered as its own gun.
+4. **Saber training remote farm**: unlimited rounds from the options menu, rising awards paid into Score: ~29,000 points
+   (~3 lives) and +250 HP in ten rounds (`QuestSaber zscript.txt:6189-6201`).
+5. **Getting up from DOWN gains Rank**: -1.5 down, +1.5 up, +2.0 revenge (`rank.zs:73-76, 354-364`).
+6. **A worn gun hits harder** with Weapon Condition's defaults (x1.8-1.9 at 0 condition, faster fire, `cnd.zs:135-180`),
+   so repair makes it weaker. Weapon Condition is off by default.
+7. **Rank pins to the ceiling by map 1-2**; Boss wins can't step the tier there. Map 1's ceiling is Blue, not Green
+   (`CEIL_START` 3).
+8. **Ignore Spawn Restrictions defaults on**; the README contradicts itself.
+9. **The README's Boss row (1500 points) is wrong**: it's 3x the kill's base.
+10. **Expanded-only rewards are advertised** in the F1 guide and README "Win" rows (player levels) while off by default.
+11. **Dead Gun Bonsai VR upgrades still listed** in SlowMo, Melee and Grenade READMEs (`loaded` is hard-coded 0 in GBOVR
+    core.zs:286).
+12. **Score's `rs_score_startmode`** defaults to 3 in CVARINFO; the comment, README and handler.zs say 2.
+13. **Gold rounding per deposit**: Rank 10 gives +20% instead of +10%.
+14. **The DMG readout** only reads the main hand; legendaries are per hand since 3.0.6.2.
+15. **Small maps barely pay lives** (140-monster floor).
+16. **Two features named "Heavy Hands"** (a Melee move and a card).
+17. **Score's "Misdirection" row** says the Whip returns shots; it doesn't.
+18. **Monsters README defaults are stale** (Extra Colours, EX Bosses, Thralls From).
+19. **`BD_XMVE_TIERING.md` is out of date** on health at Black/White and entry colors.
+20. **Three LegenDoom effects never roll** (Favoured, DualWield, Quartermaster); Energetic only on the BFG.
+
+Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR Reloaded 3.0.6.4: a pickup gives a full
+100 canister, 0 reserve).
+
+---
+
+## 8. What the owner decides
+
+1. Card sizing: one kiosk purchase each, or a bit under (section 5).
+2. Gold: add sinks, or cut income (6.3).
+3. Score lives target per map (6.1): 1 a map, or another number.
+4. Gun Bonsai curve (6.2).
+5. Whether Boss wins give a player level or a gun level when Expanded is on.
+6. Which bugs in section 7 to fix first.

@@ -1,0 +1,51 @@
+# Handoff: the series economy (2026-12-19, 04:55)
+
+## Where things stand
+
+- **The economy study is done and nothing has been changed because of it.** `design/ECONOMY.md` is the summary the
+  owner asked for. The six agent reports it draws on are in `design/econ/` (monsters, miniboss, score, legendoom, kit,
+  flamethrower), each with file:line references. Its section 8 lists the decisions that are the owner's.
+- **The owner's standing answers from this session:**
+  - A player level is worth **one kiosk visit** (picked 12-19).
+  - The bugs in ECONOMY.md section 7 are **listed, not fixed**, until the owner reviews.
+  - Nothing changes a mod's behavior unless the player opts in to **Expanded Gun Bonsai** (`rsq_gb_expanded`, off by default).
+  - American spelling in everything a player sees.
+  - Files go to the owner's **Desktop**, never into `D:\...\__CurrentRotationDONOTDELETE` (read-only to us; files the
+    app downloads have landed there with _1/_2 suffixes; the owner cleans those up).
+- **The batch-1/batch-2 series cards** (Adrenal, Battery, Armorer, Steady Eye, Prospector, Heavy Hands, Hang Time, Long
+  Arm, Grenade Belt, Ammo Belt) are built and pushed in GBOVR, but the owner rejected their values as trivial. ECONOMY.md
+  5.1 proposes new values. They stay behind Expanded Gun Bonsai until the owner picks.
+
+## Shipped this session (pushed, on the owner's Desktop)
+
+- **BD22 VR Reloaded 3.0.6.4** (presidentkoopa/RSQ_BrutalDoom_Reloaded): off-hand copies for the Machinegun, MG42,
+  Sniper, Rocket Launcher and Grenade Launcher (generator `tools/dual_more/gen_off_more.py`, output
+  `src/DECORATE.rsqxdual` / `MODELDEF.rsqxdual`, table rows 14-18 in `zscript/rsq/dualtable.zs`, menu rows with tooltips
+  in `MENUDEF.rsqdual`); flamethrower pickup gives 100 Gas (canister 100, reserve 0); Incendiary Launcher behind
+  `rsq_extra_heavy` again.
+- **BD22 VR Reloaded 3.0.6.5**: RSQ LaserSight's off-hand rods for those five (regenerated `MODELDEF.rsqls`,
+  `RSQLSOFF.rsq`).
+- **RSQ LaserSight** (RSQ_UBQSeries): beam rows for the five copies (`LaserSight/tools/add_offcopies.py`), pk3 rebuilt.
+- Not done: the off-hand **Minigun and Flamethrower** have never had a LaserSight beam; the same two commands fix it
+  (`add_offcopies.py Minigun Flamethrower2`, then `gen_offrods.py --bd22vr <repo>`, rebuild both). The off-hand
+  Machinegun's grenade launcher only fires off VR.
+- Rig-tested only. Nothing here has been checked in the headset.
+
+## Rig
+
+- QuestZDoom 17.3 headless at `/tmp/r` (`./qz`), the owner's load order in `/tmp/base.txt`. Compile check every pk3 in
+  that order before sending.
+- Dual-wield probe: `/tmp/dp/pk` (zscript), `/tmp/dp/run.sh` (gives each new gun, puts its copy in the off hand, fires
+  with `+oh_attack`, reloads, prints both magazines and the off-hand rod layer).
+- Flamethrower probe: `/tmp/econ/ftprobe`, `/tmp/econ/ftrun.sh`.
+- These live in the session's temp folder and will not survive a new session; the probes' logic is described in the
+  commit messages and here.
+
+## Rules (from the repos' CLAUDE.md and the owner)
+
+- Never start subagents without asking the owner first: how many, what each does, roughly how much usage. Wait for a yes.
+- Commit as `git -c user.name="Claude" -c user.email="noreply@anthropic.com"`; push to main with `-c push.negotiate=true`.
+  Pull first: another session pushed BD22 VR 3.0.6.3 while this one worked, so check the version before bumping.
+- In BD22 VR Reloaded, `*.pk3` is gitignored: `git add -f` the release and REMA pk3s.
+- E:\DOOMWork and the rotation folder are read-only.
+- Talk to the owner as findings arrive; don't sit on a report.
