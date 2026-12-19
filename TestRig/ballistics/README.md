@@ -12,6 +12,7 @@ session's (`/home/claude/scratch`, the IWAD in `/mnt/user-data/uploads/DOOMWork`
 | `bpholes` | The first test of damage drawn by the surface's shader, on its own canvas (16-unit cells) | `bh_spray` `bh_scars` |
 | `bpsmoke` | Smoke taking the lighting field's light: an actor, a VisualThinker and a particle with the field's sprite shader, one actor without | `bs_puffs` `bs_haze` |
 | `bpnear` | Near misses: Brutal Doom's monster bullet fired past the head at set distances | `bn_fire` |
+| `bpstub` | A stand-in for the lighting pack: the class `RSTL_Handler`, the canvas `RSTLRML` (512 x 256) with a marker in its left half, and a shader reading marks from its right half. Shows RSQ Ballistics painting there | none |
 | `bltest` | Targets and monster bullets for RSQ Ballistics itself, and its mark count | `bt_zombie x y` `bt_check n` `bt_fire` `bt_marks` |
 
 `make_ball01.py <out.wad> [light]`: the baseline room (a plain wall and a computer panel on the east wall, a water pool).

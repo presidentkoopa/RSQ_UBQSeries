@@ -1,0 +1,4 @@
+GameInfo
+{
+	AddEventHandlers = "RSTL_Handler"
+}

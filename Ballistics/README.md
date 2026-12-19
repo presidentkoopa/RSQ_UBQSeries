@@ -10,7 +10,7 @@ Built 2026-12-19. **Rig only: nothing here has been seen in a headset yet.**
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Shoot a wall, a floor or a ceiling | The hit leaves a hole that stays for the whole map: a dark pit with a chipped pale rim on plaster, brick and wood, a bare bright scar on metal and computer panels. More hits in the same spot make the hole bigger | Bullet Holes: On (default); `RSQ_Ballistics_Holes.pk3` loaded; **the series' lighting packs not loaded** (see Limits) |
+| Shoot a wall, a floor or a ceiling | The hit leaves a hole that stays for the whole map: a dark pit with a chipped pale rim on plaster, brick and wood, a bare bright scar on metal and computer panels. More hits in the same spot make the hole bigger | Bullet Holes: On (default); `RSQ_Ballistics_Holes.pk3` when playing without the series' lighting, the lighting's newest pack when playing with it (see Limits) |
 | Fire a rocket, a grenade or plasma at a surface | A patch of soot where it burst | The same |
 | Shoot a wall, a floor or a ceiling | A puff of dust hangs in the air and drifts for three to four seconds. A long burst leaves the room hazy | Hanging Dust: On (default) |
 | Get shot at and missed | A bullet that passes within about two meters of your head whizzes on the side it passed; within about 80 cm it cracks. Both hands tick | Near Misses: On (default) |
@@ -36,12 +36,14 @@ Options > Radiant Silvergun Options > RSQ Ballistics
 
 ## Limits, said plainly
 
-- **Bullet holes and the lighting packs do not show together yet.** A texture can carry one shader. The holes are drawn
-  by `shaders/rsqbl/marks.fp`, which `RSQ_Ballistics_Holes.pk3` gives to Doom 2's own walls and flats. RSQ Texture
-  Lights' field and RSQ Glow In The Dark give those textures their own shader. Load `RSQ_Ballistics_Holes.pk3` only
-  without them. Everything else in RSQ Ballistics works beside the lighting. The marks are still kept and painted with
-  the lighting loaded, so the day the lighting's shader reads the picture `RSQBLIMP`, they show.
-- **Doom 2's own textures only.** A map's or a texture pack's own walls take no holes yet.
+- **Bullet holes beside the lighting need the lighting lane's newest pack.** A texture can carry one shader. Alone,
+  the holes are drawn by `shaders/rsqbl/marks.fp`, which `RSQ_Ballistics_Holes.pk3` gives to Doom 2's own walls and
+  flats. With the series' lighting loaded (the one pack `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3`, Texture Lights
+  folded into it), this mod paints its marks into the right half of the lighting's canvas `RSTLRML` and the lighting's
+  own shader draws them, with its "Bullet Marks" row on. **Never load `RSQ_Ballistics_Holes.pk3` with the lighting.**
+  Rig, 2026-12-19: painting into that half works against a stand-in for the lighting pack (`TestRig/ballistics/bpstub`);
+  the real pack and this mod have not been run together.
+- **Without the lighting: Doom 2's own textures only.** A map's or a texture pack's own walls take no holes.
 - **Brutal Doom's own bullet holes sit on top** where it makes one; ours show beside them and stay when its are gone.
 - One hole for each 8-unit cube of space; more hits there grow it. A shotgun's tight group at close range is one big hole.
 - Monsters with a death animation of their own for a gun are shoved, not thrown; head-shot deaths that swap the monster

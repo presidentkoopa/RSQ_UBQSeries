@@ -51,9 +51,17 @@ console scripts of the runs: `TestRig/ballistics/` (its README lists the traps).
 
 ## 4. What is NOT done
 
-- **Holes beside the lighting.** A texture carries one material shader. The lighting packs own the world's. Ask the
-  lighting lane (section 5). Until then `RSQ_Ballistics_Holes.pk3` must not be loaded with them, or one of the two
-  wins per texture by load order.
+- **Holes beside the lighting: both halves are written, never run together.** The lighting lane answered the same
+  night: its world shader reads our marks from the right half of its canvas `RSTLRML` (512 x 256), and `marks.zs` now
+  paints a mark at `(256 + u, v)` when the class `RSTL_Handler` exists and that canvas is there (else into `RSQBLIMP`
+  as before). Proved against a stand-in (`TestRig/ballistics/bpstub`). The lighting lane's code is NOT in the repo
+  (uncommitted since `250f5ae1d`); the pack it sends the owner is `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3`, Texture
+  Lights folded in. First job: run the two real packs together. `RSQ_Ballistics_Holes.pk3` still must not be loaded
+  with the lighting.
+- **The lighting lane also built** our other three asks: the sprite shader line for `RSBDA0` (in its pack), lamp
+  shooting by a flying round, and `RSTL_Service` requests `"light"` (`"x y z tics"`, color, reach), `"lamp.shot"`
+  (`"x y z"`) and `"smoke"` (`"x y z"`, color, amount). Nothing of ours calls them yet. It also has smoke clouds of
+  its own now: whether our dust and its clouds are too much together is the owner's call.
 - **Holes on a map's or a texture pack's own textures.** `tools/gen_holes.py` lists Doom 2's IWAD only. The lighting
   lane's `build_world.py` is the pattern for the rest.
 - **The stand-down has nothing to stand down for yet.** `RSQBL_Service` `"owns.impacts"` answers 0. The weapon sets'

@@ -90,11 +90,18 @@ extend class RSQBL_Handler
 	}
 
 	// ---------------------------------------------------------------- the painter (ui)
+	// WHERE THE MARKS ARE PAINTED. Alone, into this mod's own canvas RSQBLIMP, with its marker rows. With the series'
+	// lighting loaded (the class RSTL_Handler exists and its canvas RSTLRML is there), into the RIGHT HALF of RSTLRML,
+	// a mark at (256 + u, v): the lighting's world shader reads them there, so holes and light show on the same wall
+	// (the lighting lane's reply, 2026-12-19). Its left half, x 0 to 255, is the soft room light and is never touched;
+	// no marker is painted there, the lighting's shader has its own. The class is looked up from a string at run time:
+	// a class named outright must exist when this script is compiled.
 	ui transient bool uInit;
 	ui transient Canvas uCv;
 	ui transient TextureID uWhite;
 	ui transient Shape2DTransform uXf;
 	ui transient int uCur;          // marks painted so far (counted as mkMade counts them)
+	ui transient int uOff;          // 256 in the lighting's canvas, 0 in our own
 
 	ui void Fill(int x0, int y0, int x1, int y1, Color col)
 	{
@@ -107,19 +114,29 @@ extend class RSQBL_Handler
 		if (automapactive) return;      // with the automap's fixed pitch the HUD plane can turn edge-on to the eye
 		if (!uInit)
 		{
-			uCv = TexMan.GetCanvas("RSQBLIMP");
 			uWhite = TexMan.CheckForTexture("RSQBLWHT", TexMan.Type_Any);
-			if (!uCv || !uWhite.IsValid()) return;
+			if (!uWhite.IsValid()) return;
+			String ln = "RSTL_Handler";
+			class<Object> lighting = ln;
+			Canvas shared = lighting ? TexMan.GetCanvas("RSTLRML") : null;
+			uOff = shared ? 256 : 0;
+			uCv = shared ? shared : TexMan.GetCanvas("RSQBLIMP");
+			if (!uCv) return;
 			uInit = true;
 			uXf = new("Shape2DTransform");
 			uXf.Scale((16, 16));
-			// a new map, or a loaded game: the picture starts black and every kept mark is painted again
+			// a new map, or a loaded game: our part of the picture starts black and every kept mark is painted again
 			uCv.SetTransform(uXf);
-			Fill(0, 0, 256, 264, 0xFF000000);
-			Fill(255, 258, 256, 259, 0xFFFF00FF);
-			Fill(255, 261, 256, 262, 0xFF00FF00);
+			if (shared) Fill(256, 0, 512, 256, 0xFF000000);
+			else
+			{
+				Fill(0, 0, 256, 264, 0xFF000000);
+				Fill(255, 258, 256, 259, 0xFFFF00FF);
+				Fill(255, 261, 256, 262, 0xFF00FF00);
+			}
 			uCv.ClearTransform();
 			uCur = max(0, mkMade - MK_KEEP);
+			if (rsqbl_debug) Console.Printf("RSQBL: marks are painted into %s", shared ? "the lighting's canvas RSTLRML, right half" : "our own canvas RSQBLIMP");
 		}
 		if (uCur >= mkMade) return;
 		if (mkMade - uCur > MK_KEEP) uCur = mkMade - MK_KEEP;
@@ -128,7 +145,7 @@ extend class RSQBL_Handler
 		while (uCur < mkMade && left > 0)
 		{
 			int k = uCur % MK_KEEP;
-			Fill(mkU[k], mkV[k], mkU[k] + 1, mkV[k] + 1, mkCol[k]);
+			Fill(uOff + mkU[k], mkV[k], uOff + mkU[k] + 1, mkV[k] + 1, mkCol[k]);
 			uCur++; left--;
 		}
 		uCv.ClearTransform();

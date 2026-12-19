@@ -1,0 +1,7 @@
+material texture "STARTAN2" { shader "shaders/bp/stub.fp" texture rmltex "RSTLRML" }
+material texture "COMPBLUE" { shader "shaders/bp/stub.fp" texture rmltex "RSTLRML" }
+material texture "BRICK7" { shader "shaders/bp/stub.fp" texture rmltex "RSTLRML" }
+material texture "WOOD1" { shader "shaders/bp/stub.fp" texture rmltex "RSTLRML" }
+material texture "METAL2" { shader "shaders/bp/stub.fp" texture rmltex "RSTLRML" }
+material flat "FLOOR0_1" { shader "shaders/bp/stub.fp" texture rmltex "RSTLRML" }
+material flat "CEIL1_1" { shader "shaders/bp/stub.fp" texture rmltex "RSTLRML" }

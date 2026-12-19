@@ -1,0 +1,27 @@
+version "4.14"
+// TEST ONLY: a stand-in for the lighting pack. The class name and the canvas RSQ Ballistics looks for, a marker and
+// a tell-tale in the LEFT half (the lighting's own half), and a shader that reads the right half as the lighting's does.
+class RSTL_Handler : EventHandler
+{
+	ui transient bool done;
+	ui transient int said;
+	override void UiTick()
+	{
+		let cv = TexMan.GetCanvas("RSTLRML");
+		let wh = TexMan.CheckForTexture("RSQBLWHT", TexMan.Type_Any);
+		if (!cv || !wh.IsValid()) return;
+		if (!done)
+		{
+			done = true;
+			let xf = new("Shape2DTransform");
+			xf.Scale((16, 16));
+			cv.SetTransform(xf);
+			// the whole left half one color, then the marker in it
+			cv.DrawTexture(wh, false, -3000, -3000, DTA_DestWidth, 6512, DTA_DestHeight, 6512, DTA_ClipLeft, 0, DTA_ClipTop, 0, DTA_ClipRight, 256, DTA_ClipBottom, 256, DTA_Color, 0xFF203040);
+			cv.DrawTexture(wh, false, -3000, -3000, DTA_DestWidth, 6512, DTA_DestHeight, 6512, DTA_ClipLeft, 15, DTA_ClipTop, 250, DTA_ClipRight, 16, DTA_ClipBottom, 251, DTA_Color, 0xFFFF00FF);
+			cv.DrawTexture(wh, false, -3000, -3000, DTA_DestWidth, 6512, DTA_DestHeight, 6512, DTA_ClipLeft, 15, DTA_ClipTop, 253, DTA_ClipRight, 16, DTA_ClipBottom, 254, DTA_Color, 0xFF00FF00);
+			cv.ClearTransform();
+			Console.Printf("STUB: left half and marker painted");
+		}
+	}
+}
