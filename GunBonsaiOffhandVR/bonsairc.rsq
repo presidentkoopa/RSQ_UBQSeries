@@ -1,7 +1,9 @@
 # Gun Bonsai VR patch. Gun Bonsai reads every BONSAIRC. Its own upgrades (2026-12-19, owner: "max health is good"):
 register RSQGB_Upgrade_MaxHealth;
-# The series' player upgrades (rsq/zscript/series.zs, 2026-12-19): each offered only while its mod is loaded.
-register RSQGB_Upgrade_Adrenal RSQGB_Upgrade_Battery RSQGB_Upgrade_Armourer;
+# The series' player upgrades (rsq/zscript/series.zs, 2026-12-19): each offered only with Expanded Gun Bonsai on and its mod loaded.
+register RSQGB_Upgrade_Adrenal RSQGB_Upgrade_Battery RSQGB_Upgrade_Armorer;
+register RSQGB_Upgrade_SteadyEye RSQGB_Upgrade_Prospector RSQGB_Upgrade_HeavyHands RSQGB_Upgrade_HangTime;
+register RSQGB_Upgrade_GrenadeBelt RSQGB_Upgrade_LongArm RSQGB_Upgrade_AmmoBelt;
 #
 # BANDOLIERS OFF UNDER BRUTAL DOOM (2026-12-19, owner: "fixes and tests only"; design doc 5.1). It grows every Ammo
 # item, and BD22 keeps its own bookkeeping in Ammo items, so it broke BD's counters. Our own Ammo Belt replaces it later.

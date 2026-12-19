@@ -133,10 +133,15 @@ class RSQMB_Kiosk : Actor
 	// Offer on gets one more offer after the guns, offer "helmet": free; taking it is the kiosk's one purchase (the guns
 	// shut, and with Kiosk Leaves After A Purchase it folds away), and RSQ Gun Bonsai VR gives a player level
 	// ("player.levels.add"). It shows RSQ Tactical Rig's helmet model (RSQTR_HelmetPart, its mirrors' helmet), turning on the
-	// counter as the guns do; without Tactical Rig, Doom's armour bonus helmet (BON2) stands in.
+	// counter as the guns do; without Tactical Rig, Doom's armor bonus helmet (BON2) stands in.
 	Actor helm;
 	bool IsHelmet(int i) { return i >= 0 && i < offer.Size() && offer[i] == "helmet"; }
-	static bool HelmetOn(bool big) { return !big && CIK('rsqmb_kiosk_helmet', 1) != 0 && Svc("RSQGB_Service") != null; }
+	// with Gun Bonsai VR's Expanded Gun Bonsai on only (owner 2026-12-19 02:55: no change unless the player opts in)
+	static bool HelmetOn(bool big)
+	{
+		let gb = Svc("RSQGB_Service");
+		return !big && CIK('rsqmb_kiosk_helmet', 1) != 0 && gb && gb.GetInt("expanded", "", 0, 0, null) == 1;
+	}
 	override void OnDestroy() { if (helm) helm.Destroy(); Super.OnDestroy(); }
 
 	int leaveAt, goneAt;

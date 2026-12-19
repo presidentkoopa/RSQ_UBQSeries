@@ -228,7 +228,7 @@ class RS_Bonus_ChampIndigo    : RS_ScoreTierRow { override String Token() const 
 class RS_Bonus_ChampViolet    : RS_ScoreTierRow { override String Token() const { return "champion_VioletToken"; }    override String DisplayName() const { return "Violet Champion"; } }
 class RS_Bonus_ChampPink      : RS_ScoreTierRow { override String Token() const { return "champion_PinkToken"; }      override String DisplayName() const { return "Pink Champion"; } }
 class RS_Bonus_ChampBlack     : RS_ScoreTierRow { override String Token() const { return "champion_BlackToken"; }     override String DisplayName() const { return "Black Champion"; } }
-class RS_Bonus_ChampGrey      : RS_ScoreTierRow { override String Token() const { return "champion_GreyToken"; }      override String DisplayName() const { return "Grey Champion"; } }
+class RS_Bonus_ChampGrey      : RS_ScoreTierRow { override String Token() const { return "champion_GreyToken"; }      override String DisplayName() const { return "Gray Champion"; } }
 class RS_Bonus_ChampWhite     : RS_ScoreTierRow { override String Token() const { return "champion_WhiteToken"; }     override String DisplayName() const { return "White Champion"; } }
 // the rare three: their health is in the base already; the row pays their powers and their rarity
 class RS_Bonus_ChampBronze    : RS_ScoreTierRow { override String Token() const { return "champion_BronzeToken"; }    override String DisplayName() const { return "Bronze Champion"; } override double Mult() const { return 0.5; } }

@@ -53,7 +53,7 @@ Options > Radiant Silvergun Options > RSQ Droplets
 | Wet Blood | On | Blood marks get thick dark rims and a wet glint that slides across them as you look around. |
 | Living Pools | On | Big pools on the floor ripple slowly, so the wet glint shimmers across them. Needs Wet Blood. |
 | Blood Dries After | 45 seconds | Fresh blood is bright and wet. After this long it dries: darker and matte, with no glint and no ripple. |
-| Neon Blood | With GITD | The rims of blood marks glow and pulse in the blood's own colour. With GITD: only while GlowInTheDark's Neon Walls are on. |
+| Neon Blood | With GITD | The rims of blood marks glow and pulse in the blood's own color. With GITD: only while GlowInTheDark's Neon Walls are on. |
 | Test and Debug | (page) | The mist, the spray's force, gravity, the drops' opacity, the paint speed and the debug log. |
 | Reset All | (button) | Puts every RSQ Droplets setting back to its default. Asks first. |
 

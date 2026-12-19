@@ -142,7 +142,7 @@ class RSQTR_Body play
 		headPitch = clamp(raw - pitchOff, -90.0, 90.0);
 		pitchOff = raw - headPitch;          // a real head never reads past straight up or down
 		if (aimFor == AIM_TICS && abs(pitchOff) > 2.0 && p && RSQTR_Rig.Flag("rsqtr_messages", p, false))
-			Console.Printf("T_PITCH t%d pawn pitch %.1f, head %.1f (offset %.1f learnt from the aim)", level.maptime, raw, headPitch, pitchOff);
+			Console.Printf("T_PITCH t%d pawn pitch %.1f, head %.1f (offset %.1f learned from the aim)", level.maptime, raw, headPitch, pitchOff);
 	}
 	// the head's pitch for anyone who asks (the torso's fade): the console player's, kept honest; any other pawn's own
 	static double HeadPitchOf(PlayerPawn pmo)

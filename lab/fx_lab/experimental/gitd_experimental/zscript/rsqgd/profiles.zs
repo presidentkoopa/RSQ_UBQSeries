@@ -44,7 +44,7 @@ class RSQGD_Profiles
 		"Ultraviolet|6000FF,A000FF,4000C0|8000FF,3000A0|0.1|1.3|96|1|1|1|6|0.2|1|11|0|Blacklight purple.",
 		"Matrix Green|00FF40,00C030,00801A|00FF40,004010|0.1|1.2|64|0.8|1.3|5|20|0.5|2|4|6|Green code rolling down the walls.",
 		"Sunset|FF8040,FF4060,FFC060|6040C0,FF6080|0.15|1.1|96|1.2|0.9|0|0|0|1|2|2|Orange floors, violet sky.",
-		"Monochrome|C0C0C0,FFFFFF,808080|A0A0A0|0.1|1|64|1|1|0|0|0|2|3|4|Greys only.",
+		"Monochrome|C0C0C0,FFFFFF,808080|A0A0A0|0.1|1|64|1|1|0|0|0|2|3|4|Grays only.",
 		"Inferno|FF2000,FF5000,FFA000|FF3000,FF0000|0.2|1.6|160|1.2|1|3|90|0.3|1|4|6|Tall, hot, restless fire.",
 		"Aurora|00FF80,00C0FF,8040FF|40FFC0,8060FF|0.2|1.1|128|0.6|1.4|4|1|0.5|1|2|5|Northern lights along the ceilings.",
 		"Cyberpunk|FF0080,00F0FF,FFE000|00F0FF,FF0080|0|1.4|72|1|1|0|0|0|1|3|5|Magenta, cyan, a little yellow.",

@@ -275,7 +275,7 @@ RSTIP_RSQMN_Test_PlusBossLog_D = "Off";
 RSTIP_RSQMN_Test_PlusBossLog_V = "0";
 
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
-RSTIP_RSQ_RSOptions_RSQMonsters = "Every monster on one ladder of thirteen colours, from Common up to the Black and White bosses.";
+RSTIP_RSQ_RSOptions_RSQMonsters = "Every monster on one ladder of thirteen colors, from Common up to the Black and White bosses.";
 RSTIP_RSQ_RSOptions_RSQMonsters_A = "8CD448";
 RSTIP_RSQ_RSOptions_RSQMonsters_I = "graphics/rstip/RSQMN_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

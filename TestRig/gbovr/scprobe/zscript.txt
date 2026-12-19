@@ -13,7 +13,7 @@ class SCProbe : EventHandler
 		if (e.Name ~== "sc_stat")
 		{
 			String r = "";
-			Array<String> cls; cls.Push("RSQGB_Upgrade_Adrenal"); cls.Push("RSQGB_Upgrade_Battery"); cls.Push("RSQGB_Upgrade_Armourer");
+			Array<String> cls; cls.Push("RSQGB_Upgrade_Adrenal"); cls.Push("RSQGB_Upgrade_Battery"); cls.Push("RSQGB_Upgrade_Armorer");
 			for (int i = 0; i < cls.Size(); i++)
 			{
 				class<Object> c = cls[i];

@@ -18,7 +18,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: Pixel-art effects for your guns: tracer dashes and trails in each gun's rarity colour.
+	// tip: Pixel-art effects for your guns: tracer dashes and trails in each gun's rarity color.
 	Submenu "FX Lab: Guns", "RSQFXG_Options"
 }
 // ----------------------------------------------------------------------------------------------------

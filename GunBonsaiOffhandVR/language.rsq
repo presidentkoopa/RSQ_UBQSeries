@@ -29,6 +29,49 @@ RSQGB_Upgrade_Adrenal_TT = "Adrenaline @bonus a kill.";
 RSQGB_Upgrade_Battery_Name = "Battery";
 RSQGB_Upgrade_Battery_Desc = "Your flashlight's battery charges even while the light is on.";
 RSQGB_Upgrade_Battery_TT = "@rate of a full battery every 5 seconds.";
-RSQGB_Upgrade_Armourer_Name = "Armourer";
-RSQGB_Upgrade_Armourer_Desc = "The guns in your hands slowly mend their condition.";
-RSQGB_Upgrade_Armourer_TT = "Condition @mend every 20 seconds.";
+RSQGB_Upgrade_Armorer_Name = "Armorer";
+RSQGB_Upgrade_Armorer_Desc = "The guns in your hands slowly mend their condition.";
+RSQGB_Upgrade_Armorer_TT = "Condition @mend every 20 seconds.";
+RSQGB_Upgrade_SteadyEye_Name = "Steady Eye";
+RSQGB_Upgrade_SteadyEye_Desc = "Raises your RSQ Score crit chance.";
+RSQGB_Upgrade_SteadyEye_TT = "Crit chance @bonus.";
+RSQGB_Upgrade_Prospector_Name = "Prospector";
+RSQGB_Upgrade_Prospector_Desc = "More gold from the gold bits that Bosses, Champions and legendaries drop.";
+RSQGB_Upgrade_Prospector_TT = "Gold @bonus.";
+RSQGB_Upgrade_HeavyHands_Name = "Heavy Hands";
+RSQGB_Upgrade_HeavyHands_Desc = "Your punches, shoves and other RSQ Melee blows hit harder.";
+RSQGB_Upgrade_HeavyHands_TT = "Melee damage @bonus.";
+RSQGB_Upgrade_HangTime_Name = "Hang Time";
+RSQGB_Upgrade_HangTime_Desc = "Each grapple kick's slow motion lasts longer.";
+RSQGB_Upgrade_HangTime_TT = "@bonus of slow motion a kick.";
+RSQGB_Upgrade_GrenadeBelt_Name = "Grenade Belt";
+RSQGB_Upgrade_GrenadeBelt_Desc = "Carry more of RSQ Grenade's grenades.";
+RSQGB_Upgrade_GrenadeBelt_TT = "@bonus grenades.";
+RSQGB_Upgrade_LongArm_Name = "Long Arm";
+RSQGB_Upgrade_LongArm_Desc = "RSQ Distance Grab reaches farther.";
+RSQGB_Upgrade_LongArm_TT = "Reach @bonus.";
+RSQGB_Upgrade_AmmoBelt_Name = "Ammo Belt";
+RSQGB_Upgrade_AmmoBelt_Desc = "Carry more reserve ammo for every gun. Magazines stay the same.";
+RSQGB_Upgrade_AmmoBelt_TT = "Reserve ammo caps @bonus.";
+
+// GUN BONSAI'S OWN TEXT IN AMERICAN SPELLING (owner 2026-12-19 02:56: "ensure all your in-game spelling is american"):
+// its English entries with British spelling, overridden (this file loads after Gun Bonsai's). @fields keep their keys.
+TFLV_Upgrade_AggressiveDefence_Name = "Aggressive Defense";
+TFLV_Upgrade_ArmourLeech_Desc = "Enemies drop armor repairs when killed.";
+TFLV_Upgrade_ArmourLeech_TT = "Kills drop @amount armor with a cap of @cap of the best armor you have found so far.";
+TFLV_Upgrade_DarkHarvest_Desc = "Killing an enemy restores health and armor.";
+TFLV_Upgrade_DarkHarvest_TT = "Gives @leech HP/AC per kill (10x for bosses), up to a maximum of @cap health and @cap of the best armor you've found so far.";
+TFLV_Upgrade_InfernalKiln_Desc = "Attacking burning enemies gives you a temporary attack/defense buff.";
+TFLV_OPT_NAME_HUD_RGB_FRAME = "HUD frame color";
+TFLV_OPT_TT_HUD_RGB_FRAME = "Color of the HUD frame.";
+TFLV_OPT_NAME_HUD_RGB_WEAPON = "Weapon info color";
+TFLV_OPT_TT_HUD_RGB_WEAPON = "Color of the weapon XP bar and weapon name, level, and XP indicator text.";
+TFLV_OPT_NAME_HUD_RGB_PLAYER = "Player info color";
+TFLV_OPT_TT_HUD_RGB_PLAYER = "Color of the player XP bar and player level text.";
+TFLV_OPT_TT_VFX_MODE = "Setting this to 'reduced' or 'minimal' may help performance, especially on maps featuring large groups of enemies.\n"
+  "\c[CYAN][full]:\c- Visual effects use a mix of particles and sprites.\n"
+  "\c[CYAN][reduced]:\c- All particle effects are disabled. Elemental debuffs are displayed by flashing the affected monster in different colors.\n"
+  "\c[CYAN][minimal]:\c- All particle effects are disabled. Monsters don't flash.";
+TFLV_OPT_NAME_LEVELUP_FLASH_RGB = "Flash color";
+TFLV_OPT_TT_USE_BUILTIN_ACTORS = "Whether the Scavenge Blood and Scavenge Steel upgrades should use actors built into Gun Bonsai, or the generic Doom 2 HealthBonus and ArmorBonus actors.\n"
+  "The builtins should work in any IWAD. The generic ones are more likely to 'blend in' when playing with mods that define replacements for the generic bonuses, but (depending on the mod) may no longer give the correct amounts of health/armor.";

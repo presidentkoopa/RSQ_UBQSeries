@@ -24,5 +24,5 @@ version "4.14"
 #include "rsq/ui/mainmenu_sound.zs"  // the Doom main menu select, main menu only (12-18)
 #include "rsq/zscript/mapclear.zs"   // Map Clear Bonus: a free gun level for a cleared map (12-18)
 #include "rsq/zscript/growth.zs"     // Respec, Starting Player Levels, the Max Health upgrade (12-19)
-#include "rsq/zscript/series.zs"     // the series' player upgrades: Adrenal, Battery, Armourer (12-19)
+#include "rsq/zscript/series.zs"     // the series' player upgrades: Adrenal, Battery, Armorer (12-19)
 #include "rsq/zscript/seek.zs"       // dying bodies are +CANTSEEK: Homing Shots skips them (12-19)

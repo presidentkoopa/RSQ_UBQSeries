@@ -134,7 +134,7 @@ extend class RSQMB_Handler
 		}
 		int now = RankStepTier(was, 1);   // rank.zs: one colour up from Rank's colour (Rank off: the World Tier + 1)
 		RankToTier(now, true);   // rank.zs: Rank into that colour
-		if (now <= was) { if (debug) Console.Printf("RSQMB tier-up on kill t%d: Rank's colour + 1 is %s, the World Tier stays %s", level.maptime, TierText(now), TierText(was)); return; }
+		if (now <= was) { if (debug) Console.Printf("RSQMB tier-up on kill t%d: Rank's color + 1 is %s, the World Tier stays %s", level.maptime, TierText(now), TierText(was)); return; }
 		wc.SetInt(now);   // (a server cvar: the engine applies it a tic later, and RSQ Monsters' followers within 8 more)
 		if (spot) WordHold("ENEMIES TIER UP!", RGB_TIERUP, TU_SIZE, spot);
 		if (debug) Console.Printf("RSQMB tier-up on kill t%d: world tier %d -> %d (%s)", level.maptime, was, now, TierText(now));

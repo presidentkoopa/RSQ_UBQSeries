@@ -30,7 +30,11 @@ class TFLV_Upgrade_UpgradeBag : Object play {
     if (cls == "tflv_upgrade_homingshots") return 12;
     return 1000;
   }
-  static uint RsqCap() { let c = CVar.FindCVar("rsq_gb_overcharge"); return c ? clamp(c.GetInt(), 0, 10) : 3; }
+  static uint RsqCap() {
+    let x = CVar.FindCVar("rsq_gb_expanded");   // Expanded Gun Bonsai only (by its cvar: compiled with Gun Bonsai's files)
+    if (!x || x.GetInt() == 0) return 0;
+    let c = CVar.FindCVar("rsq_gb_overcharge"); return c ? clamp(c.GetInt(), 0, 10) : 3;
+  }
   // the bank and the bonus, and every upgrade's working level from them; one whose level changes is switched off and on
   // again (as Gun Bonsai's own tuning does) so an effect that applies itself on activation follows
   void RsqOvercharge(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {

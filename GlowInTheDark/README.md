@@ -62,14 +62,14 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Option | Default | What it does |
 |---|---|---|
 | Glow In The Dark | On | Turns the whole glow on or off. |
-| Profile | 1 | The colour profile the map's glow uses: a named one, a random one, or Custom. |
-| Shuffle Profile | (button) | Switches to a different named profile now (its own colours, pulse and look); on Custom or Random Profile, new colours only. |
-| Randomize Look | (button) | Makes up a whole new look now (colours, pulse, strength) and switches Profile to Custom. |
+| Profile | 1 | The color profile the map's glow uses: a named one, a random one, or Custom. |
+| Shuffle Profile | (button) | Switches to a different named profile now (its own colors, pulse and look); on Custom or Random Profile, new colors only. |
+| Randomize Look | (button) | Makes up a whole new look now (colors, pulse, strength) and switches Profile to Custom. |
 | Strength | 1 (0.1 to 2) | The overall glow strength, on top of the profile's. |
-| **Colours** | | |
-| Reroll Colours | Every Map | New colours on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays. |
-| Reroll Minutes | 1 (1 to 30) | How many minutes between new colours when Reroll Colours is Timed. |
-| Randomize Colours | (button) | New colours now, the same profile and look. |
+| **Colors** | | |
+| Reroll Colors | Every Map | New colors on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays. |
+| Reroll Minutes | 1 (1 to 30) | How many minutes between new colors when Reroll Colors is Timed. |
+| Randomize Colors | (button) | New colors now, the same profile and look. |
 | **Darkness** | | |
 | Darkness Mode | Subtract | How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level. |
 | Darkness Level | Dim | How dark the built-in DarkDoomZ makes the map. |
@@ -77,8 +77,8 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Floors and Ceilings | On | Floors and ceilings glow on every room's walls. |
 | Liquids Glow | On | Liquids glow. |
 | Switches and Exits | On | Switches, exits, locked doors and teleporter pads glow. |
-| Keys and Pickups | Keys | Keys and pickups are drawn bright: keys and powerups, plus health and armour, plus ammo and weapons. |
-| Boss Tint | On | While a miniboss lives, the map turns its colour and throbs. |
+| Keys and Pickups | Keys | Keys and pickups are drawn bright: keys and powerups, plus health and armor, plus ammo and weapons. |
+| Boss Tint | On | While a miniboss lives, the map turns its color and throbs. |
 | Fake Lights | Off | Every RSQ mod's lights become cheap fakes: a soft glow and a glow on the floor, no real light. Faster in big fights. |
 | Test and Debug | (page) | Every other setting: glow details, reactions, the custom profile, darkness tuning, lights and the debug log. |
 | Reset All | (button) | Puts every RSQ Glow In The Dark setting back to its default. |
@@ -89,41 +89,41 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 |---|---|---|
 | **Glow** | | |
 | Glow Height | 64 (8 to 256) | The glow's height up the walls; 64 is the profile as written. |
-| Liquid Colour | By Profile | The colour of liquids: the room's colour, as the profile says, or always their own. |
-| Living Liquids | On | Each liquid breathes in its own colour and rhythm. |
+| Liquid Color | By Profile | The color of liquids: the room's color, as the profile says, or always their own. |
+| Living Liquids | On | Each liquid breathes in its own color and rhythm. |
 | Splash Flares | On | Something dying in a liquid flares the pool. |
 | Guess Liquids by Name | On | Also glows flats whose name says liquid, for unknown map packs. |
 | Hurt Floors Throb Red | On | Floors that hurt and are not a known liquid throb red. |
 | Secret Rooms Shimmer | On | Secret rooms shimmer gold until found. |
 | Stronger in the Dark | On | The glow is stronger in dark rooms. |
-| One Colour Per | Each Room | One colour per tag group or per room, or as the profile decides. |
-| Blend Rooms | On | Blends neighbouring rooms' colours for seamless walls. |
+| One Color Per | Each Room | One color per tag group or per room, or as the profile decides. |
+| Blend Rooms | On | Blends neighboring rooms' colors for seamless walls. |
 | Ordinary Doors Too | On | Ordinary doors get a faint cool edge too. |
 | Things Strength | 1 (0.2 to 2) | How strongly switches, exits and doors glow. |
 | **Reactions** | | |
-| Tint Colour | Boss Colour | The Boss Tint colour: blood red, the boss's own, or custom. |
-| Custom Tint | ff 00 00 | The custom Boss Tint colour. |
+| Tint Color | Boss Color | The Boss Tint color: blood red, the boss's own, or custom. |
+| Custom Tint | ff 00 00 | The custom Boss Tint color. |
 | Darken the Map | On | The map darkens while the boss lives. |
 | Darken By | 48 (8 to 128) | How much light the map loses while the boss lives. |
 | Level Up Wave | On | A wave rolls across the map's glow on a level up. |
-| Wave Colour | ff c0 20 | The level up wave's colour. |
+| Wave Color | ff c0 20 | The level up wave's color. |
 | Combo Glow | On | The glow climbs with the kill chain. |
 | Combo Per Kill | 0.08 (0.02 to 0.2) | How much the glow climbs per kill in the chain. |
-| SlowMo Drain | On | The glow drains toward cold grey while time is slowed. |
+| SlowMo Drain | On | The glow drains toward cold gray while time is slowed. |
 | **Custom Profile** | | |
-| Floor Glow | Any Colour | The custom profile's floor glow: any colour, fixed, a profile's colours, or off. |
-| Ceiling Glow | Any Colour | The custom profile's ceiling glow: any colour, fixed, a profile's colours, or off. |
-| Colours From | 4 | The named profile whose colours the custom profile uses. |
-| Floor Red | 135 (0 to 255) | The fixed floor colour's red. |
-| Floor Green | 135 (0 to 255) | The fixed floor colour's green. |
-| Floor Blue | 135 (0 to 255) | The fixed floor colour's blue. |
-| Ceiling Red | 135 (0 to 255) | The fixed ceiling colour's red. |
-| Ceiling Green | 135 (0 to 255) | The fixed ceiling colour's green. |
-| Ceiling Blue | 135 (0 to 255) | The fixed ceiling colour's blue. |
+| Floor Glow | Any Color | The custom profile's floor glow: any color, fixed, a profile's colors, or off. |
+| Ceiling Glow | Any Color | The custom profile's ceiling glow: any color, fixed, a profile's colors, or off. |
+| Colors From | 4 | The named profile whose colors the custom profile uses. |
+| Floor Red | 135 (0 to 255) | The fixed floor color's red. |
+| Floor Green | 135 (0 to 255) | The fixed floor color's green. |
+| Floor Blue | 135 (0 to 255) | The fixed floor color's blue. |
+| Ceiling Red | 135 (0 to 255) | The fixed ceiling color's red. |
+| Ceiling Green | 135 (0 to 255) | The fixed ceiling color's green. |
+| Ceiling Blue | 135 (0 to 255) | The fixed ceiling color's blue. |
 | Custom Strength | 1 (0.1 to 2) | The custom profile's glow strength. |
 | Pulse | Steady | How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift or ripple. |
-| Custom Liquids | Own Colour | The custom profile's liquids: their own colour, blended, or the room's colour. |
-| Colour Wander | 0 (0 to 1) | How far the custom colours wander. |
+| Custom Liquids | Own Color | The custom profile's liquids: their own color, blended, or the room's color. |
+| Color Wander | 0 (0 to 1) | How far the custom colors wander. |
 | Floor Balance | 1 (0 to 2) | The custom floor glow's balance. |
 | Ceiling Balance | 1 (0 to 2) | The custom ceiling glow's balance. |
 | Pulses per Minute | 10 (1 to 90) | Pulses per minute; Hue Drift turns at most 6 a minute. |
@@ -143,7 +143,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Lights on Items | 0 (0 to 12) | Small lights on the most important items (Quest 0, PCVR 6). |
 | **Debug** | | |
 | Rooms per Tic | 128 (32 to 1024) | How many rooms are rewritten per tic at most while something moves. |
-| Colour Seed | 1337 (0 to 65535) | The colour seed used when Reroll Colours is Never. |
+| Color Seed | 1337 (0 to 65535) | The color seed used when Reroll Colors is Never. |
 | Debug Log | Off | Logs a line per map, or also a line every second. |
 
 </details>

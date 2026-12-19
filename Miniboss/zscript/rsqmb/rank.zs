@@ -331,7 +331,7 @@ extend class RSQMB_Handler
 		c.SetFloat(r);
 		rkShadowKnown.Push(r);
 		rkShadow = r; rkShadowAt = gametic;
-		if (debug) Console.Printf("RSQMB rank t%d %.2f -> %.2f (%s), colour %s", level.maptime, was, r, why, TierText(TierOfRank(r)));
+		if (debug) Console.Printf("RSQMB rank t%d %.2f -> %.2f (%s), color %s", level.maptime, was, r, why, TierText(TierOfRank(r)));
 	}
 	// a Score life earned (+rsqmb_rank_life_won, 6) or lost (-rsqmb_rank_life_lost, 3), RSQ Score
 	void RankLife(bool won)
@@ -375,8 +375,8 @@ extend class RSQMB_Handler
 		if (r < 0) return;
 		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_UP : -RANK_BOSS_DOWN), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
 		double lo = (t - 1) * RANK_BAND, hi = t * RANK_BAND;
-		if (up) RankSet(max(r, lo + RANK_HYS + 0.5), String.Format("a Boss won: colour %s", TierText(t)));
-		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: colour %s", TierText(t)));
+		if (up) RankSet(max(r, lo + RANK_HYS + 0.5), String.Format("a Boss won: color %s", TierText(t)));
+		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: color %s", TierText(t)));
 	}
 
 	// ---- the hooks (handler.zs) ---------------------------------------------------------------------------------------
@@ -513,7 +513,7 @@ extend class RSQMB_Handler
 		if (r >= cur * RANK_BAND + RANK_HYS) want = TierOfRank(r);
 		else if (r < (cur - 1) * RANK_BAND - RANK_HYS) want = TierOfRank(r);
 		if (want == cur) { rkPendTier = 0; return; }
-		if (busy) { if (rkPendTier != want && debug) Console.Printf("RSQMB rank: colour %s waits for the fight to end", TierText(want)); rkPendTier = want; return; }
+		if (busy) { if (rkPendTier != want && debug) Console.Printf("RSQMB rank: color %s waits for the fight to end", TierText(want)); rkPendTier = want; return; }
 		RankTierWrote(want);   // pending until the cvar shows it (rkTierSeen = want)
 		wc.SetInt(want);
 		rkPendTier = 0;

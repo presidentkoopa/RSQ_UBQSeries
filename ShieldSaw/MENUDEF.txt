@@ -37,7 +37,7 @@ AddOptionMenu "RSQ_RSOptions"
 
 OptionValue "SSQ_Deflect"
 {
-	0, "Cancelled"
+	0, "Canceled"
 	1, "Returned"
 }
 
@@ -102,7 +102,7 @@ OptionMenu "SSQ_Test"
 	Option "Start With Shield", "ssq_start", "OnOff"
 	// tip: A well-timed block will stagger a melee attacker, or send back a fireball faster.
 	Option "Perfect Block", "ssq_perfect", "OnOff"
-	// tip: Returned: fireballs bounce back at monsters. Cancelled: they just stop.
+	// tip: Returned: fireballs bounce back at monsters. Canceled: they just stop.
 	Option "Blocked Shots", "ssq_deflect", "SSQ_Deflect"
 	StaticText " "
 	// tip: Prints trigger let-gos, pose and decisions to the console.

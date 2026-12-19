@@ -21,7 +21,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: A darker map where walls, liquids, switches and exits glow in colour.
+	// tip: A darker map where walls, liquids, switches and exits glow in color.
 	Submenu "RSQ Glow In The Dark", "RSQGD_Options"
 }
 // ----------------------------------------------------------------------------------------------------
@@ -36,9 +36,9 @@ OptionValue "RSQGD_Reroll"
 }
 OptionValue "RSQGD_LiquidOwn"
 {
-	0, "Room Colour"
+	0, "Room Color"
 	1, "By Profile"
-	2, "Own Colour"
+	2, "Own Color"
 }
 OptionValue "RSQGD_GroupBy"
 {
@@ -56,12 +56,12 @@ OptionValue "RSQGD_Items"
 OptionValue "RSQGD_MbColour"
 {
 	0, "Blood Red"
-	1, "Boss Colour"
+	1, "Boss Color"
 	2, "Custom"
 }
 OptionValue "RSQGD_PlaneMode"
 {
-	0, "Any Colour"
+	0, "Any Color"
 	1, "Fixed"
 	2, "Profile"
 	3, "Off"
@@ -77,9 +77,9 @@ OptionValue "RSQGD_Shape"
 }
 OptionValue "RSQGD_CLiquid"
 {
-	0, "Own Colour"
+	0, "Own Color"
 	1, "Blend"
-	2, "Room Colour"
+	2, "Room Color"
 }
 OptionValue "RSQGD_LightStyle"
 {
@@ -98,25 +98,25 @@ OptionMenu "RSQGD_Options"
 	Title "RSQ GLOW IN THE DARK"
 	// tip: Turns the whole glow on or off.
 	Option "Glow In The Dark", "rsqgd_enabled", "OnOff"
-	// tip: The colour profile the map's glow uses: a named one, a random one, or Custom.
+	// tip: The color profile the map's glow uses: a named one, a random one, or Custom.
 	RSQGDProfile "Profile", "rsqgd_profile"
 	// THE FOUR COLOUR ROWS ON THIS PAGE (owner 2026-11-24 23:36: "why aren't they on the main gitd page? i specifically
 	// asked about these")
-	// tip: Switches to a different named profile now (its own colours, pulse and look); on Custom or Random Profile, new colours only.
+	// tip: Switches to a different named profile now (its own colors, pulse and look); on Custom or Random Profile, new colors only.
 	Command "Shuffle Profile", "netevent rsqgd_shuffle"
-	// tip: Makes up a whole new look now (colours, pulse, strength) and switches Profile to Custom.
+	// tip: Makes up a whole new look now (colors, pulse, strength) and switches Profile to Custom.
 	Command "Randomize Look", "netevent rsqgd_randomize"
 	// tip: The overall glow strength, on top of the profile's.
 	Slider "Strength", "rsqgd_strength", 0.1, 2.0, 0.05, 2
 	StaticText " "
-	StaticText "Colours", 1
-	// tip: New colours on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays.
-	Option "Reroll Colours", "rsqgd_reroll", "RSQGD_Reroll"
+	StaticText "Colors", 1
+	// tip: New colors on their own: never, every map, when you die, when you level up, or every few minutes. The profile stays.
+	Option "Reroll Colors", "rsqgd_reroll", "RSQGD_Reroll"
 	// rows greyed while they do nothing (GD14, 2026-11-16; menu.zs RSQGD_Cond)
-	// tip: How many minutes between new colours when Reroll Colours is Timed.
+	// tip: How many minutes between new colors when Reroll Colors is Timed.
 	RSQGDCSlider "Reroll Minutes", "rsqgd_reroll_min", 1, 30, 1, 0, "rsqgd_reroll!=4"
-	// tip: New colours now, the same profile and look.
-	Command "Randomize Colours", "rsqgd_recolour"
+	// tip: New colors now, the same profile and look.
+	Command "Randomize Colors", "rsqgd_recolour"
 	StaticText " "
 	StaticText "Darkness", 1
 	// tip: How the built-in DarkDoomZ darkens the map; the three DarkDoom modes ignore Darkness Level.
@@ -131,9 +131,9 @@ OptionMenu "RSQGD_Options"
 	Option "Liquids Glow", "rsqgd_liquids", "OnOff"
 	// tip: Switches, exits, locked doors and teleporter pads glow.
 	Option "Switches and Exits", "rsqgd_things", "OnOff"
-	// tip: Keys and pickups are drawn bright: keys and powerups, plus health and armour, plus ammo and weapons.
+	// tip: Keys and pickups are drawn bright: keys and powerups, plus health and armor, plus ammo and weapons.
 	Option "Keys and Pickups", "rsqgd_items", "RSQGD_Items"
-	// tip: While a miniboss lives, the map turns its colour and throbs.
+	// tip: While a miniboss lives, the map turns its color and throbs.
 	Option "Boss Tint", "rsqgd_mb", "OnOff"
 	// tip: Every RSQ mod's lights become cheap fakes: a soft glow and a glow on the floor, no real light. Faster in big fights.
 	Option "Fake Lights", "rsqgd_fake_lights", "OnOff"
@@ -153,9 +153,9 @@ OptionMenu "RSQGD_Test"
 	// (Reroll Colours, Reroll Every, Randomize Colours, Shuffle Profile and Randomize Look are on the first page since 2026-11-24)
 	// tip: The glow's height up the walls; 64 is the profile as written.
 	Slider "Glow Height", "rsqgd_height", 8, 256, 8, 0
-	// tip: The colour of liquids: the room's colour, as the profile says, or always their own.
-	Option "Liquid Colour", "rsqgd_liquid_own", "RSQGD_LiquidOwn"
-	// tip: Each liquid breathes in its own colour and rhythm.
+	// tip: The color of liquids: the room's color, as the profile says, or always their own.
+	Option "Liquid Color", "rsqgd_liquid_own", "RSQGD_LiquidOwn"
+	// tip: Each liquid breathes in its own color and rhythm.
 	Option "Living Liquids", "rsqgd_living", "OnOff"
 	// tip: Something dying in a liquid flares the pool.
 	Option "Splash Flares", "rsqgd_splash", "OnOff"
@@ -167,9 +167,9 @@ OptionMenu "RSQGD_Test"
 	Option "Secret Rooms Shimmer", "rsqgd_secrets", "OnOff"
 	// tip: The glow is stronger in dark rooms.
 	Option "Stronger in the Dark", "rsqgd_darkboost", "OnOff"
-	// tip: One colour per tag group or per room, or as the profile decides.
-	Option "One Colour Per", "rsqgd_groupby", "RSQGD_GroupBy"
-	// tip: Blends neighbouring rooms' colours for seamless walls.
+	// tip: One color per tag group or per room, or as the profile decides.
+	Option "One Color Per", "rsqgd_groupby", "RSQGD_GroupBy"
+	// tip: Blends neighboring rooms' colors for seamless walls.
 	Option "Blend Rooms", "rsqgd_blend", "OnOff"
 	// tip: Ordinary doors get a faint cool edge too.
 	Option "Ordinary Doors Too", "rsqgd_things_doors", "OnOff"
@@ -177,9 +177,9 @@ OptionMenu "RSQGD_Test"
 	Slider "Things Strength", "rsqgd_things_strength", 0.2, 2.0, 0.1, 1
 	StaticText " "
 	StaticText "Reactions", 1
-	// tip: The Boss Tint colour: blood red, the boss's own, or custom.
-	Option "Tint Colour", "rsqgd_mb_colour", "RSQGD_MbColour", "rsqgd_mb"
-	// tip: The custom Boss Tint colour.
+	// tip: The Boss Tint color: blood red, the boss's own, or custom.
+	Option "Tint Color", "rsqgd_mb_colour", "RSQGD_MbColour", "rsqgd_mb"
+	// tip: The custom Boss Tint color.
 	RSQGDCColor "Custom Tint", "rsqgd_mb_custom", "rsqgd_mb==0|rsqgd_mb_colour!=2"
 	// tip: The map darkens while the boss lives.
 	Option "Darken the Map", "rsqgd_mb_darken", "OnOff", "rsqgd_mb"
@@ -187,43 +187,43 @@ OptionMenu "RSQGD_Test"
 	RSQGDCSlider "Darken By", "rsqgd_mb_dark", 8, 128, 8, 0, "rsqgd_mb==0|rsqgd_mb_darken==0"
 	// tip: A wave rolls across the map's glow on a level up.
 	Option "Level Up Wave", "rsqgd_wave", "OnOff"
-	// tip: The level up wave's colour.
-	RSQGDCColor "Wave Colour", "rsqgd_wave_color", "rsqgd_wave==0"
+	// tip: The level up wave's color.
+	RSQGDCColor "Wave Color", "rsqgd_wave_color", "rsqgd_wave==0"
 	// tip: The glow climbs with the kill chain.
 	Option "Combo Glow", "rsqgd_combo", "OnOff"
 	// tip: How much the glow climbs per kill in the chain.
 	Slider "Combo Per Kill", "rsqgd_combo_gain", 0.02, 0.2, 0.02, 2
-	// tip: The glow drains toward cold grey while time is slowed.
+	// tip: The glow drains toward cold gray while time is slowed.
 	Option "SlowMo Drain", "rsqgd_slowmo", "OnOff"
 	StaticText " "
 	StaticText "Custom Profile", 1
 	// (greyed unless Profile is Custom; the fixed colours unless that plane's mode is Fixed Colour; GD14)
-	// tip: The custom profile's floor glow: any colour, fixed, a profile's colours, or off.
+	// tip: The custom profile's floor glow: any color, fixed, a profile's colors, or off.
 	RSQGDCOption "Floor Glow", "rsqgd_c_floor_mode", "RSQGD_PlaneMode", "rsqgd_profile!=0"
-	// tip: The custom profile's ceiling glow: any colour, fixed, a profile's colours, or off.
+	// tip: The custom profile's ceiling glow: any color, fixed, a profile's colors, or off.
 	RSQGDCOption "Ceiling Glow", "rsqgd_c_ceil_mode", "RSQGD_PlaneMode", "rsqgd_profile!=0"
-	// tip: The named profile whose colours the custom profile uses.
-	RSQGDProfile "Colours From", "rsqgd_c_palette", 1, "rsqgd_profile!=0"   // the named profiles only (GD5)
-	// tip: The fixed floor colour's red.
+	// tip: The named profile whose colors the custom profile uses.
+	RSQGDProfile "Colors From", "rsqgd_c_palette", 1, "rsqgd_profile!=0"   // the named profiles only (GD5)
+	// tip: The fixed floor color's red.
 	RSQGDCSlider "Floor Red", "rsqgd_floor_r", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_floor_mode!=1"
-	// tip: The fixed floor colour's green.
+	// tip: The fixed floor color's green.
 	RSQGDCSlider "Floor Green", "rsqgd_floor_g", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_floor_mode!=1"
-	// tip: The fixed floor colour's blue.
+	// tip: The fixed floor color's blue.
 	RSQGDCSlider "Floor Blue", "rsqgd_floor_b", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_floor_mode!=1"
-	// tip: The fixed ceiling colour's red.
+	// tip: The fixed ceiling color's red.
 	RSQGDCSlider "Ceiling Red", "rsqgd_ceil_r", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_ceil_mode!=1"
-	// tip: The fixed ceiling colour's green.
+	// tip: The fixed ceiling color's green.
 	RSQGDCSlider "Ceiling Green", "rsqgd_ceil_g", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_ceil_mode!=1"
-	// tip: The fixed ceiling colour's blue.
+	// tip: The fixed ceiling color's blue.
 	RSQGDCSlider "Ceiling Blue", "rsqgd_ceil_b", 0, 255, 15, 0, "rsqgd_profile!=0|rsqgd_c_ceil_mode!=1"
 	// tip: The custom profile's glow strength.
 	RSQGDCSlider "Custom Strength", "rsqgd_c_strength", 0.1, 2.0, 0.05, 2, "rsqgd_profile!=0"
 	// tip: How the custom glow pulses: steady, breathe, heartbeat, candle, hue drift or ripple.
 	RSQGDCOption "Pulse", "rsqgd_c_shape", "RSQGD_Shape", "rsqgd_profile!=0"
-	// tip: The custom profile's liquids: their own colour, blended, or the room's colour.
+	// tip: The custom profile's liquids: their own color, blended, or the room's color.
 	RSQGDCOption "Custom Liquids", "rsqgd_c_liquid", "RSQGD_CLiquid", "rsqgd_profile!=0"
-	// tip: How far the custom colours wander.
-	RSQGDCSlider "Colour Wander", "rsqgd_c_jitter", 0, 1, 0.05, 2, "rsqgd_profile!=0"
+	// tip: How far the custom colors wander.
+	RSQGDCSlider "Color Wander", "rsqgd_c_jitter", 0, 1, 0.05, 2, "rsqgd_profile!=0"
 	// tip: The custom floor glow's balance.
 	RSQGDCSlider "Floor Balance", "rsqgd_c_floor_gain", 0, 2, 0.1, 1, "rsqgd_profile!=0"
 	// tip: The custom ceiling glow's balance.
@@ -263,8 +263,8 @@ OptionMenu "RSQGD_Test"
 	StaticText "Debug", 1
 	// tip: How many rooms are rewritten per tic at most while something moves.
 	Slider "Rooms per Tic", "rsqgd_budget", 32, 1024, 32, 0
-	// tip: The colour seed used when Reroll Colours is Never.
-	RSQGDCSlider "Colour Seed", "rsqgd_seed", 0, 65535, 1, 0, "rsqgd_reroll!=0"   // used by Reroll Colours: Never only
+	// tip: The color seed used when Reroll Colors is Never.
+	RSQGDCSlider "Color Seed", "rsqgd_seed", 0, 65535, 1, 0, "rsqgd_reroll!=0"   // used by Reroll Colours: Never only
 	// tip: Logs a line per map, or also a line every second.
 	Option "Debug Log", "rsqgd_debug", "RSQGD_Debug"
 }

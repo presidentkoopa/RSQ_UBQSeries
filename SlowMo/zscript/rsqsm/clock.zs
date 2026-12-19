@@ -2677,14 +2677,14 @@ class RSQSM_Clock : EventHandler
 			bool xBlast = blasted && Cv("rsqsm_heavy_blasted", 1) != 0;
 			bool xBehind = behind && Cv("rsqsm_heavy_behind", 1) != 0;
 			bool xArm = broken && Cv("rsqsm_heavy_armour", 1) != 0;
-			String what = String.Format("%d this tic of max health %d (%.0f%% needed %.1f): attacker %s, vile fire %d, vertical speed up %.1f, outside view %d, armour %d -> %d",
+			String what = String.Format("%d this tic of max health %d (%.0f%% needed %.1f): attacker %s, vile fire %d, vertical speed up %.1f, outside view %d, armor %d -> %d",
 				dmg, maxHp, pct, need, special ? name : "not special", int(vile), rise, int(behind), hhArm[n], ArmourOf(pmo));
 			String cause = "";
 			if (xVile) cause = "ARCH-VILE BLAST";
 			else if (special) cause = "HEAVY HIT: " .. name.MakeUpper();
 			else if (xBlast) cause = "BLASTED";
 			else if (xBehind) cause = "HIT FROM BEHIND";
-			else if (xArm) cause = "ARMOUR BROKEN";
+			else if (xArm) cause = "ARMOR BROKEN";
 			if (cause == "") { Log("heavyhit", "not fired: heavy, but nothing it needs (" .. what .. ")"); continue; }
 			int mode = int(Cv("rsqsm_heavy_cool", 3));
 			bool fight = BossfightOn();

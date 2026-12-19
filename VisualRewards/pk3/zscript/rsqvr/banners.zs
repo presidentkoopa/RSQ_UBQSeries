@@ -182,7 +182,7 @@ class RSQVR_Banners : EventHandler
 			else if (k == "playerlv") { kind = K_PLAYERLV; word = "PLAYER LV"; num = v; }
 			// plevels:<n> (2026-12-19, owner: Boss wins and RSQ Miniboss's kiosk helmet give player levels): +n PLAYER LEVEL(S),
 			// the PLAYER LV chip's colour and icon
-			else if (k == "plevels") { kind = K_PLAYERLV; n = max(1, v.ToInt()); num = String.Format("+%d", n); word = n == 1 ? "PLAYER LEVEL" : "PLAYER LEVELS"; }
+			else if (k == "plevels") { if (v.ToInt() <= 0) continue; kind = K_PLAYERLV; n = v.ToInt(); num = String.Format("+%d", n); word = n == 1 ? "PLAYER LEVEL" : "PLAYER LEVELS"; }
 			else if (k == "upgrade") { kind = K_UPGRADE; if (v ~== "new" || v == "") word = "NEW UPGRADE"; else { num = v; word = "UPGRADE"; } }
 			else if (k == "gun") { kind = K_GUN; num = v; }
 			else if (k == "lv") { b.lv = v.ToInt(); continue; }

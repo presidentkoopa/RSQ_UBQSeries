@@ -122,7 +122,7 @@ extend class RSQMB_Handler
 			rerollAt = 0;
 			let g = GdService();
 			if (g) g.GetInt("event.reroll", "", 0, 0, null);
-			if (debug) Console.Printf("RSQMB death: Glow In The Dark colours re-rolled");
+			if (debug) Console.Printf("RSQMB death: Glow In The Dark colors re-rolled");
 		}
 		for (int i = 0; i < bosses.Size(); i++)
 		{
@@ -141,7 +141,7 @@ extend class RSQMB_Handler
 		ArrowClear(a);
 		b.wordState = -9;
 		b.glowSent = -1;
-		if (debug) Console.Printf("RSQMB thrall %d of boss %d killed: power colour %06X, living %d of %d, the boss takes x%.2f", i, b.idx, pc,
+		if (debug) Console.Printf("RSQMB thrall %d of boss %d killed: power color %06X, living %d of %d, the boss takes x%.2f", i, b.idx, pc,
 			b.Living(), b.total, b.ThrallFactor());
 	}
 
@@ -475,7 +475,7 @@ extend class RSQMB_Handler
 			if (nn != "") bn = nn;
 			if (mbT >= FIRST_BOSS_TIER) { ex = s.GetString("set.class.ex", bn, 3, mbT); if (ex != "") bn = ex; }
 		}
-		if (debug) Console.Printf("RSQMB fight colours t%d: world tier %d -> miniboss %s%s (%s), thralls%s",
+		if (debug) Console.Printf("RSQMB fight colors t%d: world tier %d -> miniboss %s%s (%s), thralls%s",
 			level.maptime, world, ms > 0 ? TierText(mbT) : "- (no ladder)", ex != "" ? " EX" : "", bn, fin);
 
 		class<Actor> nc = bn;

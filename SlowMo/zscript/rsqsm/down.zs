@@ -914,7 +914,7 @@ class RSQSM_Down : EventHandler
 		m.target = players[n].mo;
 		m.LastHeard = players[n].mo;
 		m.bAMBUSH = false;
-		Log(String.Format("player %d TARGET %d/%d: %s \"%s\" (%s): icon %d, colour %06X, %s; health %d of %d; plate name \"%s\"", n, Count(n), owed[n],
+		Log(String.Format("player %d TARGET %d/%d: %s \"%s\" (%s): icon %d, color %06X, %s; health %d of %d; plate name \"%s\"", n, Count(n), owed[n],
 			m.GetClassName(), m.GetTag(), why, icon, col, how, m.health, m.GetSpawnHealth(), tName[tName.Size() - 1]));
 		Tell("down.target", n, String.Format("%06X", col), m);
 	}
@@ -1087,7 +1087,7 @@ class RSQSM_Down : EventHandler
 		if (spRolls[i] >= CH_ROLLS)
 		{
 			// Champions made none of them (its chance or weights set to 0): a plain copy, its colour token by name as before
-			Log(String.Format("player %d: Champions made none of %d candidates champions (its chance or colour weights at 0?): a plain copy with a colour token", n, spRolls[i]));
+			Log(String.Format("player %d: Champions made none of %d candidates champions (its chance or color weights at 0?): a plain copy with a color token", n, spRolls[i]));
 			let m = Actor.Spawn(c, (spX[i], spY[i], spZ[i]), ALLOW_REPLACE);
 			if (m) { m.angle = spAng[i]; Reveal(m, false); Inherit(i, m); AddTarget(n, m, spSwapK[i] == 0, spWhy[i] .. "; Champions made none", spIcon[i]); }
 			DropSpawn(i);
@@ -1213,7 +1213,7 @@ class RSQSM_Down : EventHandler
 			{
 				// a REAL Champion (Champions' PersistentInfo): its colour token comes from its own controller in a tic or two
 				wait = true;
-				how = how .. (how != "" ? " + " : "") .. "a REAL Champions champion (Champions' own PersistentInfo and controller; colour token pending)";
+				how = how .. (how != "" ? " + " : "") .. "a REAL Champions champion (Champions' own PersistentInfo and controller; color token pending)";
 			}
 			else if (cc < 0)
 			{
@@ -1227,7 +1227,7 @@ class RSQSM_Down : EventHandler
 				cc = ChampColour(m);
 			}
 			if (cc >= 0) col = cc;
-			if (!wait) how = how .. (how != "" ? " + " : "") .. (IsChampion(m) ? "a REAL Champions champion (Champions' own PersistentInfo and controller)" : "Champions champion (a colour token by name)");
+			if (!wait) how = how .. (how != "" ? " + " : "") .. (IsChampion(m) ? "a REAL Champions champion (Champions' own PersistentInfo and controller)" : "Champions champion (a color token by name)");
 		}
 		if (own) how = "our own boost (neither LegenDoom nor Champions loaded): DOWN red";
 		// what every target gets: its colour's light, full-bright, larger, +50% (not with LegenDoom: it sets the health)
@@ -1278,7 +1278,7 @@ class RSQSM_Down : EventHandler
 					tName[i] = NameOf(m);      // its colour words (RSQ Score's monster.name) come with the token
 					RSQSM_FakeLights.Attach(m, 'RSQSM_DownMark', DynamicLight.PointLight, Color(255, (cc >> 16) & 255, (cc >> 8) & 255, cc & 255),
 						int(max(64, m.radius * 3)), 0, 0, (0, 0, m.Height * 0.6));
-					Log(String.Format("target %s: Champions gave its colour %06X (%s), %d tics after it became a target; plate name \"%s\"", m.GetClassName(), cc, ChampWhat(m), level.maptime - tBorn[i], tName[i]));
+					Log(String.Format("target %s: Champions gave its color %06X (%s), %d tics after it became a target; plate name \"%s\"", m.GetClassName(), cc, ChampWhat(m), level.maptime - tBorn[i], tName[i]));
 				}
 			}
 			else if (m && tCol[i] == LD_GOLD && level.maptime - tBorn[i] < 35 && (level.maptime & 3) == 0) LegendColour(i, m);
@@ -1334,7 +1334,7 @@ class RSQSM_Down : EventHandler
 			int c = (fc.r << 16) | (fc.g << 8) | fc.b;
 			if (c == 0) continue;
 			tCol[i] = c;
-			Log(String.Format("%s's own legendary glow colour %06X (from %s)", m.GetClassName(), c, a.GetClassName()));
+			Log(String.Format("%s's own legendary glow color %06X (from %s)", m.GetClassName(), c, a.GetClassName()));
 			return;
 		}
 	}
@@ -1364,7 +1364,7 @@ class RSQSM_Down : EventHandler
 	{
 		if (!IsDown(n) || amt <= 0) return false;
 		if (what ~== "armor" || what ~== "armour") bankAr[n] += amt; else bankHp[n] += amt;
-		Log(String.Format("player %d bank: +%.0f %s -> health %.0f, armour %.0f", n, amt, what, bankHp[n], bankAr[n]));
+		Log(String.Format("player %d bank: +%.0f %s -> health %.0f, armor %.0f", n, amt, what, bankHp[n], bankAr[n]));
 		return true;
 	}
 	static bool BankAvailable()
@@ -1410,20 +1410,20 @@ class RSQSM_Down : EventHandler
 		if (BankAvailable())
 		{
 			GiveArmor(pmo, min(arCap, ar0 + int(bankAr[n])));
-			src = String.Format("armour from the bits bank (%.0f armour banked; its %.0f health is not paid since 11-16)", bankAr[n], bankHp[n]);
+			src = String.Format("armor from the bits bank (%.0f armor banked; its %.0f health is not paid since 11-16)", bankAr[n], bankHp[n]);
 		}
 		else
 		{
 			double k = clamp(Cv(SPL[tier], SPLD[tier]), 0, 100) / 100.0;
 			// my reading: the armour share is of a green armour's 100
 			GiveArmor(pmo, max(ar0, int(round(100 * k))));
-			src = String.Format("armour from the tier split %d%% (no bank: VisualRewards' Kill Rewards not loaded or off)", int(k * 100 + 0.5));
+			src = String.Format("armor from the tier split %d%% (no bank: VisualRewards' Kill Rewards not loaded or off)", int(k * 100 + 0.5));
 		}
 		ar = BasicArmor(pmo.FindInventory("BasicArmor"));
 		int ar1 = ar ? ar.Amount : 0;
 		int mags = 0;
 		String rl = ReloadHeld(pmo, mags);
-		Log(String.Format("player %d UP (REVIVE), %s tier (the last kill %.2f s into the bar): invulnerable %.1f s, slow motion %.1f s; health %d -> %d (max %d: DOWN %d since the last life spent, %d%%), armour %d -> %d, %s; both held guns: %s",
+		Log(String.Format("player %d UP (REVIVE), %s tier (the last kill %.2f s into the bar): invulnerable %.1f s, slow motion %.1f s; health %d -> %d (max %d: DOWN %d since the last life spent, %d%%), armor %d -> %d, %s; both held guns: %s",
 			n, tn, e / double(TICRATE), invS, sloS, hp0, pmo.health, mx, downs, int(hk * 100 + 0.5), ar0, ar1, src, rl));
 		// THE ARCADE GOLD BANNER (BANNERS_AND_HUD.md 3, the contract in its section "Banner service contract"): only what
 		// actually happened, with the real numbers

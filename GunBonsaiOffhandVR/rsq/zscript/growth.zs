@@ -16,6 +16,32 @@ class RSQGB_Growth : EventHandler
 {
 	static int CI(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
 
+	// EXPANDED GUN BONSAI (owner 2026-12-19 02:55: "i do not want my mods' behavior changed unless the player chooses to opt
+	// into this expanded GB system"): one row, rsq_gb_expanded, OFF by default. Off: no player XP without a gun, no
+	// Overcharge, none of the series' player upgrades is offered or acts, RSQ Miniboss gives no player levels and no helmet,
+	// and every other RSQ mod reads 0 for its card ("perk") -- each behaves as it does without Gun Bonsai VR.
+	static clearscope bool Expanded() { let c = CVar.FindCVar("rsq_gb_expanded"); return c && c.GetInt() != 0; }
+	// Overcharge follows the switch: turned off (or on) mid-game, every bag of every player is worked out again
+	int lastExpanded;
+	override void WorldTick()
+	{
+		if (level.maptime % 17) return;
+		int now = Expanded() ? 1 : 2;
+		if (now == lastExpanded) return;
+		bool first = lastExpanded == 0;
+		lastExpanded = now;
+		if (first && now == 2) return;   // off from the start: nothing was ever overcharged
+		for (int i = 0; i < MAXPLAYERS; ++i)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let st = TFLV_PerPlayerStats.GetStatsFor(players[i].mo);
+			if (!st) continue;
+			if (st.upgrades) st.upgrades.RsqOvercharge(st, null);
+			for (int w = 0; w < st.weapons.Size(); ++w)
+				if (st.weapons[w] && st.weapons[w].upgrades) st.weapons[w].upgrades.RsqOvercharge(st, st.weapons[w]);
+		}
+	}
+
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
@@ -37,7 +63,7 @@ class RSQGB_Growth : EventHandler
 	// is rsq_gb_player_levels player XP straight onto the record, as Starting Player Levels gives them: past a respec's debt.
 	static int GiveLevels(PlayerPawn pawn, int n, String why)
 	{
-		if (!pawn || !pawn.player || n <= 0) return 0;
+		if (!pawn || !pawn.player || n <= 0 || !Expanded()) return 0;   // Expanded Gun Bonsai only
 		let st = TFLV_PerPlayerStats.GetStatsFor(pawn);
 		if (!st) return 0;
 		n = min(n, 10);

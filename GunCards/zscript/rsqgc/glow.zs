@@ -73,7 +73,7 @@ extend class RSQGC_GunCard
 			{
 				RSQGC_FakeLights.Attach(s, 'RSQGC', DynamicLight.PointLight, c, rad, rad, DynamicLight.LF_ATTENUATE);
 				mGlowCol[hand] = c; mGlowRad[hand] = rad;
-				if (ci("rsqgc_debug_log", 0)) Console.Printf("rsqgc: card glow light hand %d colour %06X radius %d at %.0f %.0f %.0f", hand, c, rad, s.pos.x, s.pos.y, s.pos.z);
+				if (ci("rsqgc_debug_log", 0)) Console.Printf("rsqgc: card glow light hand %d color %06X radius %d at %.0f %.0f %.0f", hand, c, rad, s.pos.x, s.pos.y, s.pos.z);
 			}
 		}
 	}

@@ -337,14 +337,14 @@ class RSQ_KRHandler : EventHandler
 		if (fwhy != "" && SVB("rsqgb_kr_debug", false))
 			Console.Printf("RSQ KR fight t%d: %s died %.0f units from player %d during a Boss fight: %s%s", level.maptime, cn,
 				killer ? a.Distance3D(killer) : -1.0, killer ? killer.PlayerNumber() : -1, fwhy,
-				fh + fa > 0 ? String.Format(" -> +%d health, +%d armour bits%s", fh, fa, fhOut > 0 ? String.Format(" (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off)", fhOut) : "")
-				: (fhOut > 0 ? String.Format(" -> nothing (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off; Extra Armour Bits 0)", fhOut) : ""));
+				fh + fa > 0 ? String.Format(" -> +%d health, +%d armor bits%s", fh, fa, fhOut > 0 ? String.Format(" (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off)", fhOut) : "")
+				: (fhOut > 0 ? String.Format(" -> nothing (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off; Extra Armor Bits 0)", fhOut) : ""));
 		if (bankFor && SVB("rsqgb_kr_debug", false)) Console.Printf("RSQ KR t%d: player %d is DOWN: these bits fly to his plate and bank", level.maptime, bankFor - 1);
 		bankFor = 0;
 		goldOK = true;
 		// Debug Log (rsqgb_kr_debug, noarchive): one line a kill, the proof a run can grep for
 		if (SVB("rsqgb_kr_debug", false))
-			Console.Printf("RSQ KR t%d: %s (%d hp%s) burst into %d bits of %d rolled: %d health, %d armour, %d ammo, %d gold%s; %d bit actors (cap %d, fountain %d of %d)", level.maptime, cn, a.SpawnHealth(),
+			Console.Printf("RSQ KR t%d: %s (%d hp%s) burst into %d bits of %d rolled: %d health, %d armor, %d ammo, %d gold%s; %d bit actors (cap %d, fountain %d of %d)", level.maptime, cn, a.SpawnHealth(),
 				a.bBoss ? ", boss" : (boss ? ", miniboss as boss" : (thrall ? ", miniboss thrall" : "")), nh + na + nm + shared + steelN, num, nh, na, nm, shared,
 				thrall ? String.Format(" (%d health bits left out: a thrall drops none)", lastNoHealth) : "", lastSpawned, burstCap, fountSlots, fountN);
 	}
@@ -561,7 +561,7 @@ class RSQ_KRHandler : EventHandler
 			}
 		}
 		if (SVB("rsqgb_kr_debug", false))
-			Console.Printf("RSQ KR t%d: %s: %d bits of value over the %d-bit cap -> %d bit actors (health %d/%d, armour %d/%d, ammo %d/%d, gold %d/%d, steel %d/%d, ammo for other guns %d/%d: actors/bits)",
+			Console.Printf("RSQ KR t%d: %s: %d bits of value over the %d-bit cap -> %d bit actors (health %d/%d, armor %d/%d, ammo %d/%d, gold %d/%d, steel %d/%d, ammo for other guns %d/%d: actors/bits)",
 				level.maptime, a.GetClassName(), total, cap, lastSpawned, slots[0], nh, slots[1], na, slots[2], nm, slots[3], lastGold, slots[4], lastSteel, slots[5], no);
 		return nh, na, nm + no;
 	}

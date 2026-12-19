@@ -346,7 +346,7 @@ class RSQGN_FireField : Actor
 	double radius2;
 	int left;
 	double clk;	// the world's time not yet burnt (RSQ SlowMo, upg.zs RSQGN_Clock): a step is one tic of the fire
-	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH DamageType "Fire"; Obituary "%o was burnt by %k's grenade"; }
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH DamageType "Fire"; Obituary "%o was burned by %k's grenade"; }
 	override void Tick()
 	{
 		Super.Tick();

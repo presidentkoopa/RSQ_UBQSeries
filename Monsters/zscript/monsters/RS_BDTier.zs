@@ -1045,7 +1045,7 @@ class RS_BDTierHandler : EventHandler
 		if (t && t.player && !a.bISMONSTER)
 		{
 			int pn = t.PlayerNumber();
-			if (pn >= 0 && pn < MAXPLAYERS && fatOn[pn]) { if (dbg) why = "fatality of a body " .. (fatCol[pn] ? RS_BDArt.COLOUR[fatCol[pn]] : "with no colour"); return fatCol[pn]; }
+			if (pn >= 0 && pn < MAXPLAYERS && fatOn[pn]) { if (dbg) why = "fatality of a body " .. (fatCol[pn] ? RS_BDArt.COLOUR[fatCol[pn]] : "with no color"); return fatCol[pn]; }
 		}
 		if (dbg) why = "no maker";
 		return 0;
@@ -1343,7 +1343,7 @@ class RS_BDTierHandler : EventHandler
 					fatOn[pn] = true;
 					fatCol[pn] = level.maptime - lastKillTic[pn] <= 8 ? lastKillCol[pn] : 0;
 					if (fatCol[pn] && On()) RS_BDFatalHue.Put(pm, fatCol[pn]);
-					if (Debug()) Console.Printf("BDCARRY t%d player %d fatality: %s", level.maptime, pn, fatCol[pn] ? RS_BDArt.COLOUR[fatCol[pn]] : "no colour");
+					if (Debug()) Console.Printf("BDCARRY t%d player %d fatality: %s", level.maptime, pn, fatCol[pn] ? RS_BDArt.COLOUR[fatCol[pn]] : "no color");
 				}
 				fatSeen[pn] = level.maptime;
 			}

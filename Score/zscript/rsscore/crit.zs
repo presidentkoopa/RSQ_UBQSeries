@@ -520,7 +520,7 @@ class RS_ScoreCritHandler : StaticEventHandler
 		int c = rs_score_crit_colour;
 		if (c > 0 && c < CRIT_COLOURS.Size()) shot.A_SetTranslation(CRIT_COLOURS[c]);
 		if (DebugOn())
-			Console.Printf("RS_Score crit: %s rolled a crit shot (chance %.3f, colour %d)", shot.GetClassName(), ChanceOf(shooter), c);
+			Console.Printf("RS_Score crit: %s rolled a crit shot (chance %.3f, color %d)", shot.GetClassName(), ChanceOf(shooter), c);
 	}
 
 	bool Roll(Actor shooter)

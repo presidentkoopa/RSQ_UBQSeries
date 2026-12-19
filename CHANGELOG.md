@@ -3,6 +3,29 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: Expanded Gun Bonsai (opt in), seven more series cards, Ammo Belt; American spelling (owner 02:55-02:56)
+
+- **Expanded Gun Bonsai**, a new row on Gun Bonsai VR's page, **off by default** (owner: "i do not want my mods' behavior
+  changed unless the player chooses to opt into this expanded GB system"). Everything from tonight now needs it: player XP
+  without a gun, Overcharge, Boss-win player levels and the kiosk's helmet (RSQ Miniboss), and every series card. The other
+  mods ask Gun Bonsai VR for their card's level by name ("perk") and get 0 unless the player opted in. Rig, off: no card
+  offered, every card level 0, a kick's XP to the gun as before, no Overcharge, no helmet, Boss wins give 0; on: all of it.
+  Turning it off mid-game takes Overcharge and the raised ammo caps back off.
+- **New player upgrades** (each 5 levels, each only with its mod loaded):
+  - **Steady Eye** (RSQ Score): +1 in 100 crit chance a level. Rig: 15% -> 17% at level 2.
+  - **Prospector** (RSQ Score): +10% a level on gold banked. Rig: 100 -> 120.
+  - **Heavy Hands** (RSQ Melee): Melee damage +10% a level. Rig: 20 -> 24.
+  - **Hang Time** (RSQ Grapple + SlowMo): each grapple kick's slow motion +0.2 s a level.
+  - **Grenade Belt** (RSQ Grenade): +1 grenade carried a level. Rig: 8 -> 10.
+  - **Long Arm** (RSQ Distance Grab): reach +15% a level. Rig: 512 -> 666.
+  - **Ammo Belt**: every reserve ammo cap +20% a level, a backpack's too; magazines never. Rig: Clip1 100 -> 140, with a
+    backpack 200 -> 280; RifleAmmo (the magazine) 31 stays 31; switched off, back to 200.
+- **American spelling in game**: Armourer is now **Armorer**; every menu label, option value, tooltip, on-screen word, death
+  message and log line across the series (200 lines in 64 files: color, armor, gray, center, meters, canceled, defense ...),
+  and Gun Bonsai's own text where it said armour / colour / Defence (15 of its entries, overridden in Gun Bonsai VR). Names
+  the code matches on (service requests, Champions' color names, menu value lists) are unchanged. The weapon sets' few
+  lines (GNRC / WoS: "Undead Gray", one death message) are in their sources for their next suite build.
+
 ## 2026-12-19: RSQ Gun Cards, Weapon Condition checked (owner 02:41: "needs to be checked to see if it is code-sound")
 
 - **Fixed: every casing gun was rolled for backfire and misfire twice a shot.** Brutal Doom's casing spawners (PistolCaseSpawn,
@@ -10,7 +33,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   second shot (and filled the list meant for real projectiles). Rig: 4 pistol shots rolled 8 times before, 4 now.
 - **Checked on the rig, sound:** damage on hit follows the band (a 20 hit: 20 at 100, 12 at 35, 36 at 5 -- the wild flip --,
   20 with Condition off); a big hit (30) wears the gun in hand 3 (25 -> 22), a small one (10) nothing; a backfire takes 2
-  and shows its toast, never lethal; repairs (steel bits, the kiosk, Gun Bonsai VR's Armourer) raise it.
+  and shows its toast, never lethal; repairs (steel bits, the kiosk, Gun Bonsai VR's Armorer) raise it.
 - Not taught anywhere yet (no Tutorial booth, no How To Play page); off by default.
 
 ## 2026-12-19: Gun Bonsai VR: player levels from the arcade, Overcharge, the first series cards; the quit sound (owner 02:08)
@@ -23,7 +46,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   BIG BOSS DEFEATED! banner as a new **+N PLAYER LEVEL(S)** chip (RSQ Visual Rewards). Rows: Player Levels > Boss Win, Big
   Boss Win. The Big Boss's legendaries are unchanged.
 - **The kiosk's helmet** (RSQ Miniboss): a Boss kiosk offers RSQ Tactical Rig's helmet after its guns, turning on the counter
-  (Doom's armour helmet without Tactical Rig). Free; taking it is the kiosk's one purchase (the guns grey out, the kiosk
+  (Doom's armor helmet without Tactical Rig). Free; taking it is the kiosk's one purchase (the guns grey out, the kiosk
   leaves) and gives +1 player level: LEVEL UP! with +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low. Its own
   card says what it is. Rig: offered, taken, +3 player XP, guns refused after, kiosk gone, model gone. (The card itself is
   not seen on the rig: it needs real hand rays.)
@@ -32,7 +55,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   panel says +N OVERCHARGE. Offers and elemental unlocks still read the real levels. Rig: Explosive Death (2) off ->
   Submunitions 1 -> 3, Rapid Fire 9 -> 10 (its top); tuned down one -> +1 to the others, nothing to itself.
 - **The series' first player upgrades**, each offered only with its mod: **Adrenal** (RSQ SlowMo: +4 adrenaline a kill a
-  level), **Battery** (RSQ Flash and Flare: +1% a level every 5 s, the light on or off), **Armourer** (RSQ Gun Cards with
+  level), **Battery** (RSQ Flash and Flare: +1% a level every 5 s, the light on or off), **Armorer** (RSQ Gun Cards with
   Weapon Condition: +2 condition a level every 20 s). Rig: 12 -> 20 adrenaline a kill at level 2; condition 50 -> 54 at
   level 2; none offered without its mod.
 - **Quit**: picking Quit Game and Yes play the arcade pack's denied sound, whole (the engine's quit noise is replaced).

@@ -20,7 +20,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: Every monster on one ladder of thirteen colours, from Common up to the Black and White bosses.
+	// tip: Every monster on one ladder of thirteen colors, from Common up to the Black and White bosses.
 	Submenu "RSQ Monsters", "RSQMN_Options"
 	RSQMNResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

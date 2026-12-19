@@ -350,14 +350,14 @@ class RS_CarryLast : EventHandler
 		let k = RS_BDKit.Of(a);
 		if (k)
 		{
-			if (k.rung > k.entry && int(a.Translation) != k.tintId) { k.Look(); Fixed(a, "tier tint back over a colour from its spawn event"); }
+			if (k.rung > k.entry && int(a.Translation) != k.tintId) { k.Look(); Fixed(a, "tier tint back over a color from its spawn event"); }
 			return;
 		}
 		if (!CHColoured(a) || !first || first.preThing != a) return;
 		if (int(a.Translation) != int(first.preTrans))
 		{
 			a.Translation = first.preTrans;
-			Fixed(a, "its ColorfulHell colour back over a colour from its spawn event");
+			Fixed(a, "its ColorfulHell color back over a color from its spawn event");
 		}
 		a.GiveInventory("RS_LookKeep", 1);
 		let lk = RS_LookKeep(a.FindInventory("RS_LookKeep"));
@@ -433,12 +433,12 @@ class RS_CarryLast : EventHandler
 			{
 				// its tier colour: the tint, or (tr 0) the painted frame drawn for it (RS_BDArt.zs)
 				bool art = tr == 0 && a.picnum.IsValid();
-				look = tr == k.tintId ? String.Format("tier tint %s", RS_BDKit.TintName(k.Tier())) : (art ? String.Format("tier colour %s, painted art", RS_BDKit.TintName(k.Tier())) : "NOT its tier tint");
+				look = tr == k.tintId ? String.Format("tier tint %s", RS_BDKit.TintName(k.Tier())) : (art ? String.Format("tier color %s, painted art", RS_BDKit.TintName(k.Tier())) : "NOT its tier tint");
 				if (tr == k.tintId || art) onTop++;
 			}
-			else if (k) look = tr == 0 ? "plain (entry colour)" : "plain (entry colour), recoloured by another mod";
-			else if (CHColoured(a)) { let lk = RS_LookKeep(a.FindInventory("RS_LookKeep")); look = (lk && tr == lk.wantId) ? "its ColorfulHell colour" : "NOT its ColorfulHell colour"; if (lk && tr == lk.wantId) onTop++; }
-			else look = tr == 0 ? "plain" : "plain, recoloured by another mod";
+			else if (k) look = tr == 0 ? "plain (entry color)" : "plain (entry color), recolored by another mod";
+			else if (CHColoured(a)) { let lk = RS_LookKeep(a.FindInventory("RS_LookKeep")); look = (lk && tr == lk.wantId) ? "its ColorfulHell color" : "NOT its ColorfulHell color"; if (lk && tr == lk.wantId) onTop++; }
+			else look = tr == 0 ? "plain" : "plain, recolored by another mod";
 			String champ = "";
 			for (Inventory i = a.Inv; i; i = i.Inv)
 			{
@@ -447,7 +447,7 @@ class RS_CarryLast : EventHandler
 			}
 			Console.Printf("CARRYDUMP: %s tier %d | hp %d | %s | scale %.2f |%s", a.GetClassName(), RS_Retier.TierNowOf(a), a.health, look, a.Scale.x, champ);
 		}
-		Console.Printf("CARRYDUMP: %d living monsters; %d wear their tier colour; %d wear a Champions tint", n, onTop, champTinted);
+		Console.Printf("CARRYDUMP: %d living monsters; %d wear their tier color; %d wear a Champions tint", n, onTop, champTinted);
 	}
 }
 
@@ -486,6 +486,6 @@ class RS_LookKeep : Inventory
 		if (tr == wantId || level.maptime - flashTic <= 1 || !ChampTinted(tr)) return;
 		o.Translation = want;
 		let h = RS_CarryLast.Get();
-		if (h) h.Fixed(o, "its ColorfulHell colour back over a Champions tint");
+		if (h) h.Fixed(o, "its ColorfulHell color back over a Champions tint");
 	}
 }

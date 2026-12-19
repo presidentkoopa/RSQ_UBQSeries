@@ -521,7 +521,10 @@ class RSQDG_Reach
 	static double Num(String n, PlayerInfo p, double d)
 	{
 		let c = RSQDG_CvKeep.Get(n, p);
-		return c ? c.GetFloat() : d;
+		double v = c ? c.GetFloat() : d;
+		// RSQ Gun Bonsai VR's Long Arm card (2026-12-19): reach +15% a level, opted-in players only (RSQDG_Perk; 0 otherwise)
+		if (n == "rsqdg_reach" && p && p.mo) v *= 1.0 + 0.15 * RSQDG_Perk.LongArm(p.mo.PlayerNumber());
+		return v;
 	}
 
 	// a server cvar of another mod, by name: nonzero = on (absent = off)
@@ -549,3 +552,23 @@ class RSQDG_Reach
 // gloves"). The grab is its rows, with or without the patch. (RSQDG_Perks, the readers the 11-02 tree left behind -- Long
 // Arm, Iron Grip, Heavy Hitter, Air Catch, Dead Eye, Heavy Lift, Straight Pull, Body Shield -- always read 0 / x1 after
 // 11-03 and were removed in 0.99a, item 17: behaviour unchanged.)
+
+// RSQ Gun Bonsai VR's cards that change this mod (2026-12-19, owner: only for a player who opts into Expanded Gun Bonsai):
+// each player's Long Arm level, asked of Gun Bonsai VR by name once a second ("perk"), kept here so any scope can read it.
+// Without Gun Bonsai VR, or for a player who did not opt in, it is 0 and nothing changes.
+class RSQDG_Perk : EventHandler
+{
+	int laLevel[MAXPLAYERS];
+	override void WorldTick()
+	{
+		if (level.maptime % 35 != 5) return;
+		let gb = RSQDG_Lookup.Find("RSQGB_Service").Next();
+		for (int i = 0; i < MAXPLAYERS; i++)
+			laLevel[i] = (gb && playeringame[i] && players[i].mo) ? clamp(gb.GetInt("perk", "LongArm", 0, 0, players[i].mo), 0, 20) : 0;
+	}
+	static clearscope int LongArm(int pn)
+	{
+		let h = RSQDG_Perk(EventHandler.Find("RSQDG_Perk"));
+		return (h && pn >= 0 && pn < MAXPLAYERS) ? h.laLevel[pn] : 0;
+	}
+}

@@ -416,7 +416,7 @@ class RSQFF_Torches : EventHandler
 		if (Debug(pmo.player))
 		{
 			double i, o; SizeAngles(i, o);
-			Console.Printf("RSQFF torch t%d: %s (size %d: %.0f/%.0f deg, quality %d: range %d, colour %d)", level.maptime, on ? "on" : "off",
+			Console.Printf("RSQFF torch t%d: %s (size %d: %.0f/%.0f deg, quality %d: range %d, color %d)", level.maptime, on ? "on" : "off",
 				SInt("rsqff_fl_size", 1), i, o, Quality(), Range(), SInt("rsqff_fl_color", 20) == RANDOM_COL ? pick[n] : SInt("rsqff_fl_color", 20));
 		}
 	}

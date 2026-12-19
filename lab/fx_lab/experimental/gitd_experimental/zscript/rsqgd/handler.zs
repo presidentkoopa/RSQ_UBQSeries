@@ -628,7 +628,7 @@ class RSQGD_Handler : EventHandler
 		lfEnd = Level.maptime + int(max(secs, 3.5) * 35);
 		BuildNear();
 		dirty = true;
-		if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] life flash t%d: grey and white until t%d, the map's own colours strongly until t%d, settled by t%d", lfStart, lfStart + LF_GREY, lfEnd, lfEnd + LF_SETTLE);
+		if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] life flash t%d: gray and white until t%d, the map's own colors strongly until t%d, settled by t%d", lfStart, lfStart + LF_GREY, lfEnd, lfEnd + LF_SETTLE);
 	}
 	void LifeFlash(out int c, out double hh, int ownC)
 	{

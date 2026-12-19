@@ -172,12 +172,17 @@ OptionMenu "RSQ_MeleeOptions"
 	// rsq/zscript/growth.zs (owner 2026-12-19)
 	// tip: Player levels waiting at the start of a new game, chosen one at a time with the info key.
 	Slider "Starting Player Levels", "rsq_gb_start_levels", 0, 10, 1, 0
+	StaticText " "
+	StaticText "Expanded Gun Bonsai", 1
+	// rsq/zscript/growth.zs Expanded (owner 2026-12-19 02:55: off unless the player opts in)
+	// tip: Opt in: player levels from kicks, quick grenades and Boss wins, the kiosk's helmet, Overcharge, and player upgrades that improve other RSQ mods. Off: none of it, and no other mod changes.
+	Option "Expanded Gun Bonsai", "rsq_gb_expanded", "OnOff"
 	// ca.ancilla.bonsai/PerPlayerStats.zsc NoGun (owner 2026-12-19)
-	// tip: Kicks, quick grenades, throws and the grapple earn player XP, at a gun level's price.
-	Option "Player XP Without a Gun", "rsq_gb_nogun", "OnOff"
+	// tip: Kicks, quick grenades, throws and the grapple earn player XP, at a gun level's price. Needs Expanded Gun Bonsai.
+	Option "Player XP Without a Gun", "rsq_gb_nogun", "OnOff", "rsq_gb_expanded"
 	// ca.ancilla.bonsai/upgrades/UpgradeBag.zsc RsqOvercharge (owner 2026-12-19)
-	// tip: Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off.
-	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0
+	// tip: Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai.
+	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0, "rsq_gb_expanded"
 	StaticText " "
 	StaticText "Respec", 1
 	// tip: Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first.

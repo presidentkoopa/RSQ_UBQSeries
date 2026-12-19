@@ -24,6 +24,9 @@
 //                         Miniboss's tier; no mod asks it at 2026-12-07: Miniboss asks "level", "xp" and "xp.next")
 //   GetInt "player.levels.add"  (play) objectArg the PlayerPawn, intArg n, stringArg why: n player levels to choose, given
 //                         outright (Miniboss: a Boss win 1, a Big Boss 2, the kiosk's helmet 1). Returns n given, 0 none
+//   GetInt "expanded"     1 while Expanded Gun Bonsai (rsq_gb_expanded) is on, else 0
+//   GetInt "perk"         (play) objectArg the PlayerPawn, stringArg a series card's short name ("SteadyEye"): the level its
+//                         RSQGB_Upgrade_<name> works at (Overcharge included), 0 off / not taken / Expanded Gun Bonsai off
 //   GetString "upgrades"  the gun's upgrades in Gun Bonsai's own order (the order it shows them):
 //                           "Name:level:max:Class:on:Colour|Name:level:max:Class:on:Colour|..."
 //                         Name   the display name Gun Bonsai shows (its LANGUAGE "<Class>_Name",
@@ -63,6 +66,12 @@ class RSQGB_Service : Service
 		// Bonsai's own level-up flash and sound. RSQ Miniboss asks it for a won Boss fight (1) and a Big Boss (2), and for its
 		// kiosk's helmet (1) (owner 2026-12-19 02:08). Returns the levels given (0: no record, or n <= 0).
 		if (request == "player.levels.add") return RSQGB_Growth.GiveLevels(PlayerPawn(objectArg), intArg, stringArg);
+		// "expanded": 1 while Expanded Gun Bonsai is on (RSQ Miniboss shows its helmet only then)
+		if (request == "expanded") return RSQGB_Growth.Expanded() ? 1 : 0;
+		// "perk" (objectArg the PlayerPawn, stringArg a series card's short name, e.g. "SteadyEye"): the level that player's
+		// card RSQGB_Upgrade_<name> works at now (Overcharge included; 0 when switched off). 0 always while Expanded Gun Bonsai
+		// is off, so a mod that asks changes nothing for a player who did not opt in.
+		if (request == "perk") return RSQGB_Series.Perk(PlayerPawn(objectArg), stringArg);
 		return RSQGB_Read.IntOf(request, intArg, objectArg);
 	}
 

@@ -94,7 +94,7 @@ class RSQMB_Power : Inventory
 			break;
 		}
 		if (RSQMB_Handler.CI('rsqmb_debug', 0))
-			Console.Printf("RSQMB power t%d: player %d %s: damage x%.2f for %.0f s (colour x%.2f)", level.maptime, pn, why, pw.Mult(), secs, ColourMult());
+			Console.Printf("RSQMB power t%d: player %d %s: damage x%.2f for %.0f s (color x%.2f)", level.maptime, pn, why, pw.Mult(), secs, ColourMult());
 	}
 }
 

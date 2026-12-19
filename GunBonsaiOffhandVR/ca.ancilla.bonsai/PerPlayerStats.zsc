@@ -269,7 +269,7 @@ class TFLV_PerPlayerStats : Object play {
   //    60 XP to the grenade's record, nothing to the player).
   // Option rsq_gb_nogun (on).
   bool noGunCause;
-  static bool NoGunOn() { let c = CVar.FindCVar("rsq_gb_nogun"); return !c || c.GetInt() != 0; }
+  static bool NoGunOn() { let c = CVar.FindCVar("rsq_gb_nogun"); let x = CVar.FindCVar("rsq_gb_expanded"); return x && x.GetInt() != 0 && (!c || c.GetInt() != 0); }   // Expanded Gun Bonsai only (its cvar: this file is compiled with Gun Bonsai's, before the patch's classes)
   bool NoGun(TFLV_VR_Provenance prov) {
     if (!NoGunOn()) return false;
     if (noGunCause || !prov || prov.TotalWeight() <= 0) return true;

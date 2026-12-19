@@ -92,7 +92,7 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Option | Default | What it does |
 |---|---|---|
 | Monster Tier | Common | How tough every monster is, by color. Beating a Boss raises it. |
-| Monster Set | BD22 XMVE | Which monsters you fight: vanilla, Brutal Doom and XMVE, or ColorfulHell. |
+| Monster Set | BD22 XMVE / Babel | Which monsters you fight: vanilla, the loaded monster mod's own (Brutal Doom and XMVE, or Project Babel), or ColorfulHell. |
 | Tier Icons | Off | A gem over each monster shows its tier. Colorblind aid. |
 | **Hits** | | |
 | Hit Flash | On | A hit flashes the monster white, squashes it, and shows its tier color. |
@@ -115,18 +115,25 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | State Looks | On | Looks react: Red at half health goes full blast, Brown flashes green when it heals, Gray cracks as it is hurt, the rest flare winding up an attack. |
 | Shader Hit Flash | On | The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier color. Brightmaps stay lit. |
 | Tier-up Wipe | On | A monster that tiers up: its top half turns hologram over a burning line in its new color. |
-| Arcade Finish | Off | A hard one-pixel outline in the tier's color, shades crawling up it like Doom's cycling flats. |
+| Arcade Finish | On | A hard one-pixel outline in the tier's color, shades crawling up it like Doom's cycling flats. |
 | Room Glow | On | With Glow In The Dark: the room's floor glow lights tier monsters from the feet up. |
 | Test and Debug | (page) | Monster diagnostics, spawn caps, ColorfulHell's switches and logs. |
 | Reset All | (button) | Puts every RSQ Monsters setting back to its default. Asks first. |
 
-<details><summary>RSQ Monsters: Test And Debug (81 rows)</summary>
+<details><summary>RSQ Monsters: Test And Debug (87 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **Basics** | | |
 | Tier Looks | On | Tier Looks at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight. |
 | Material Shaders |  | The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart. |
+| **Tier Looks Lineup** | | |
+| Lineup Monster | Baron of Hell | Which monster the lineup shows. Brutal Doom and XMVE replace it as they do on a map. |
+| Spawn Lineup | (button) | That monster in all 13 colors in a row in front of you, standing still. Stand on open floor. |
+| Hit Them | (button) | A light shot into each one's chest: the hit burst, then its ring. |
+| Tier-up Wipe | (button) | Each one steps down a color and back up: the tier-up wipe. |
+| Hurt Them | (button) | Each one to 40% health: Red rages, Gray cracks. |
+| Remove Lineup | (button) | Removes the lineup. |
 | Painted Color Art | On | Monsters are drawn from painted art in their tier color where it exists; off uses the tint only. |
 | Tiers | On | Monsters take the Monster Tier's color; off, every monster stays as its mod ships it. |
 | On Tier Change | Instant Full | When a monster changes tier: keep the health it lost, full health on an instant change, or always full. |

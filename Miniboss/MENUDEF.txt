@@ -425,11 +425,11 @@ OptionMenu "RSQMB_Test"
 	Command "Empty Big Boss Bar", "netevent rsqmb_exfill 0"
 	StaticText " "
 	StaticText "Player Levels", 1
-	// tip: Player levels a won Boss fight gives, to choose with Gun Bonsai VR's info key. Needs RSQ Gun Bonsai VR.
+	// tip: Player levels a won Boss fight gives, to choose with the info key. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
 	Slider "Boss Win", "rsqmb_win_plevels", 0, 3, 1, 0
-	// tip: Player levels a won Big Boss fight gives. Needs RSQ Gun Bonsai VR.
+	// tip: Player levels a won Big Boss fight gives. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
 	Slider "Big Boss Win", "rsqmb_bigwin_plevels", 0, 5, 1, 0
-	// tip: A Boss kiosk also offers the helmet: take it for a free player level instead of a legendary. Needs RSQ Gun Bonsai VR.
+	// tip: A Boss kiosk also offers the helmet: take it for a free player level instead of a legendary. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
 	Option "Kiosk Player Level Offer", "rsqmb_kiosk_helmet", "OnOff"
 	StaticText " "
 	StaticText "Boss Kiosk", 1
@@ -439,7 +439,7 @@ OptionMenu "RSQMB_Test"
 	Slider "Kiosk Wait", "rsqmb_kiosk_wait", 0.5, 5.0, 0.5, 1
 	// tip: Nothing hurts you near a kiosk. Off during a Boss fight.
 	Option "Kiosk Safe Zone", "rsqmb_kiosk_safe", "OnOff"
-	// tip: How far from the kiosk the safe zone reaches, in metres.
+	// tip: How far from the kiosk the safe zone reaches, in meters.
 	Slider "Kiosk Safe Zone Reach", "rsqmb_kiosk_safe_m", 1.0, 8.0, 0.5, 1
 	// tip: The kiosk leaves once you buy a weapon from it.
 	Option "Kiosk Leaves After A Purchase", "rsqmb_kiosk_once", "OnOff"

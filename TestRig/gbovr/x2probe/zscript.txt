@@ -1,0 +1,51 @@
+version "4.14"
+// TEST ONLY: Expanded Gun Bonsai's switch and the second batch of series cards (2026-12-19).
+//  x2_give  every new card at level 2 (Gun Bonsai's own add, so they are on the bag whether offered or not)
+//  x2_stat  what each mod now reads: "perk" for each card, Score's crit chance and a 100-gold deposit, a 20 Melee hit on a
+//           Zombieman, Distance Grab's reach, the grenade cap, Clip1 / RifleAmmo caps; and the switch, the offers and the
+//           player-levels request
+class X2Probe : EventHandler
+{
+	static Service Svc(String n) { let it = ServiceIterator.Find(n); Service s; while (s = it.Next()) if (s.GetClassName() == n) return s; return null; }
+	static int Cap(Actor p, String n) { class<Inventory> c = n; let a = c ? p.FindInventory(c) : null; return a ? a.MaxAmount : -1; }
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let p = players[e.Player].mo;
+		if (!p) return;
+		let gb = Svc("RSQGB_Service");
+		let st = TFLV_PerPlayerStats.GetStatsFor(p);
+		if (e.Name ~== "x2_give")
+		{
+			Array<String> c; c.Push("SteadyEye"); c.Push("Prospector"); c.Push("HeavyHands"); c.Push("HangTime"); c.Push("GrenadeBelt"); c.Push("LongArm"); c.Push("AmmoBelt");
+			for (int i = 0; i < c.Size(); i++) { st.upgrades.Add("RSQGB_Upgrade_" .. c[i], 2).OnActivate(st, null); }
+			st.upgrades.RsqOvercharge(st, null);
+			p.GiveInventory("Clip1", 10); p.GiveInventory("RSQGN_Ammo", 1);
+			Console.Printf("X2: cards given at level 2");
+		}
+		if (e.Name ~== "x2_pack") { p.GiveInventory("Backpack", 1); Console.Printf("X2: backpack"); }
+		if (e.Name ~== "x2_stat")
+		{
+			String perks = "";
+			Array<String> c; c.Push("SteadyEye"); c.Push("Prospector"); c.Push("HeavyHands"); c.Push("HangTime"); c.Push("GrenadeBelt"); c.Push("LongArm"); c.Push("AmmoBelt");
+			String offered = "";
+			for (int i = 0; i < c.Size(); i++)
+			{
+				perks = perks .. String.Format(" %s %d", c[i], gb ? gb.GetInt("perk", c[i], 0, 0, p) : -9);
+				class<Object> k = "RSQGB_Upgrade_" .. c[i];
+				let u = k ? TFLV_Upgrade_BaseUpgrade(new(k)) : null;
+				if (u && u.IsSuitableForPlayer(st)) offered = offered .. " " .. c[i];
+			}
+			let sc = Svc("RS_ScoreService");
+			int crit = sc ? sc.GetInt("crit.chance", "", 0, 0, p) : -9;
+			int g0 = sc ? sc.GetInt("gold", "", 0, 0, p) : -9;
+			int g1 = sc ? sc.GetInt("gold.add", "probe", 100, 0, p) : -9;
+			let z = Actor.Spawn('ZombieMan', p.Vec3Angle(300, p.angle + 90), NO_REPLACE);
+			int hit = -1;
+			if (z) { z.health = 500; int h0 = z.health; z.DamageMobj(p, p, 20, 'Melee'); hit = h0 - z.health; z.Destroy(); }
+			Console.Printf("X2: expanded %d | perk%s | offered:%s | crit %d permille, gold +100 -> +%d | Melee 20 -> %d | reach %.0f | grenades cap %d | Clip1 cap %d, RifleAmmo cap %d | levels.add %d",
+				gb ? gb.GetInt("expanded", "", 0, 0, null) : -9, perks, offered == "" ? " none" : offered, crit, g1 - g0, hit,
+				RSQDG_Reach.Num("rsqdg_reach", p.player, 512.0), Cap(p, "RSQGN_Ammo"), Cap(p, "Clip1"), Cap(p, "RifleAmmo"),
+				0);
+		}
+	}
+}

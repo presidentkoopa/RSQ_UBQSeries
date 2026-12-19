@@ -671,7 +671,7 @@ extend class RSQMB_Handler
 		wcHand = 1;
 		wcAlpha = clamp(wcAlpha + (drawn ? 0.25 : -0.25), 0.0, 1.0);
 		if (debug && now % 35 == 0)
-			Console.Printf("RSQMB start fight card: off-hand inside check %s, %s%s, meter %s", pose ? "HELD" : "no", drawn ? (gold ? "SHOWN GOLD (Use calls it in)" : "SHOWN GREY") : "not shown", always && !shown ? " (Always On)" : "", m.called ? "called" : (m.ready ? "READY" : String.Format("%d%%", int(m.fill / 10))));
+			Console.Printf("RSQMB start fight card: off-hand inside check %s, %s%s, meter %s", pose ? "HELD" : "no", drawn ? (gold ? "SHOWN GOLD (Use calls it in)" : "SHOWN GRAY") : "not shown", always && !shown ? " (Always On)" : "", m.called ? "called" : (m.ready ? "READY" : String.Format("%d%%", int(m.fill / 10))));
 		if (wcAlpha <= 0)
 		{
 			WcRemove(p.player);
@@ -851,7 +851,7 @@ extend class RSQMB_Handler
 		{
 			double c = 0.3 + 0.65 * RankFrac() + (frandom[rsqmbbf](-1, 1) + frandom[rsqmbbf](-1, 1)) * 0.25;
 			bi = int(round((n - 1) * clamp(c, 0.0, 1.0)));
-			if (!MixOn(big) && debug) Console.Printf("RSQMB rank %.1f leans the Boss's type: roster %d of %d (centre %.2f)", RankNow(), bi + 1, n, 0.3 + 0.65 * RankFrac());
+			if (!MixOn(big) && debug) Console.Printf("RSQMB rank %.1f leans the Boss's type: roster %d of %d (center %.2f)", RankNow(), bi + 1, n, 0.3 + 0.65 * RankFrac());
 		}
 		// THREE TO FIVE THRALLS (owner 11-12 14:24: "thralls can spawn 3 - 5 so the MB has to absorb 3 - 5 powers plus its
 		// own"): Thralls (rsqmb_thralls, 3) is the fewest; up to two more, by chance, a tier 3+ miniboss never the fewest.
@@ -1619,8 +1619,8 @@ extend class RSQMB_Handler
 			a.A_StartSound("misc/teleport", CHAN_AUTO, 0, 1.0, 0.4);
 		}
 		ArrowAdd(a, col, i == 0 ? 1.5 : 1.0);
-		if (debug) Console.Printf("RSQMB arrival: %s %d %s lands (colour %06X, %s, tier %d), %s", i ? "thrall" : "miniboss", i, a.GetClassName(), col,
-			ci >= 0 ? "its Champion colour" : "not a Champion", TierOfMon(a),
+		if (debug) Console.Printf("RSQMB arrival: %s %d %s lands (color %06X, %s, tier %d), %s", i ? "thrall" : "miniboss", i, a.GetClassName(), col,
+			ci >= 0 ? "its Champion color" : "not a Champion", TierOfMon(a),
 			r > 0 ? String.Format("beam %s, revealed in %d tics", kind, arrReveal[i] - level.maptime) : "teleport fog (no beam)");
 	}
 
@@ -1718,7 +1718,7 @@ extend class RSQMB_Handler
 		if (real && c >= 0 && !dup) return false;
 		if (arrTries[i] >= REROLL_MAX) return false;
 		arrTries[i]++;
-		if (debug) Console.Printf("RSQMB arrival: thrall %d %s, lands again (%d)", i, !real || c < 0 ? "is not a Champion" : "has a colour another thrall has", arrTries[i]);
+		if (debug) Console.Printf("RSQMB arrival: thrall %d %s, lands again (%d)", i, !real || c < 0 ? "is not a Champion" : "has a color another thrall has", arrTries[i]);
 		ArrowClear(a);
 		a.ClearCounters();
 		a.Destroy();

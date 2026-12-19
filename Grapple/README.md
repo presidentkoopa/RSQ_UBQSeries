@@ -9,6 +9,7 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 
 | Do this | What happens | Needs |
 |---|---|---|
+| With RSQ Gun Bonsai VR's Expanded Gun Bonsai on: take Hang Time | Each kick's slow motion lasts 0.2 s longer a level. Off, or without Gun Bonsai VR, nothing changes | RSQ Gun Bonsai VR, Expanded Gun Bonsai |
 | Press Fire Hook (you bind it: Customize Controls > RSQ Grapple) | A claw flies from the hook hand (the main hand by default) along the line a gun in that hand would fire, 40 units a tic, out to 1024 units (about 30 m). It bites the first wall, floor, ceiling or live monster it reaches | Hook Hand: Main Hand (default), Firing Line: On (default), Range (default 780) |
 | Let go of Fire Hook | Nothing. The hook is one press | |
 | Hold the hook hand out while the hook is ready | A small dot sits where the claw would bite: cyan on the world, gold on a monster | Aim Dot: On (default Off) |

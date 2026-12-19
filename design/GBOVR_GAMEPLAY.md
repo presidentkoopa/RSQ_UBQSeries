@@ -115,7 +115,7 @@ Built as GBOVR menu SafeCommands (the engine's Yes / No), not STATUS screen rows
 
 ## 5. Our own ideas (to decide)
 
-### 5.1 Bandoliers, our way: **Ammo Belt** (and the owner's magazine idea)
+### 5.1 Bandoliers, our way: **Ammo Belt** (and the owner's magazine idea) -- Ammo Belt BUILT 12-19 (reserves only; in BD22 the reserve is AmmoType1, the magazine AmmoType2: the test is a backpack amount above 0). Big Mag not built.
 Owner 12-19 00:44: "raising the magazine is a cool idea, im sure there's a different way to do it." Bandoliers grows a
 magazine by raising its Ammo item's MaxAmount, and BD22 reads that as the magazine size only where its reload code
 asks MaxAmount; elsewhere its weapons hard-code the size. To look at: how BD22 VR Reloaded's guns fill a magazine
@@ -189,7 +189,7 @@ already ask per hand (RSLD_Legend.Hand(p, hand)).
 **Not splitting** (the owner's lean): the second buy overwrites the gun's one legendary (give with replace true), the
 compare card says REPLACES. Smallest change: the kiosk stops filtering to free guns. Loses: two powers on one gun type.
 
-## 8. Overcharge, the series player pool, player XP -- DECIDED (owner 2026-12-19 01:57) -- BUILT 12-19 02:08+ (helmet free, Big Boss +2; first cards Adrenal, Battery, Armourer)
+## 8. Overcharge, the series player pool, player XP -- DECIDED (owner 2026-12-19 01:57) -- BUILT 12-19 02:08+ (helmet free, Big Boss +2; first cards Adrenal, Battery, Armorer)
 
 Movement stays as it is (owner 01:48: "we are keeping movement as-is"); GBOVR is open again for these.
 
@@ -198,13 +198,13 @@ each banked level is +1 effective level on every other active upgrade of that gu
 down banks the difference. Player upgrades the same way. STATUS shows it ("+2 OVERCHARGE"). Open: does switching off a
 gun's legendary (now per hand, BD22 VR Reloaded 3.0.6.2) bank charge too (proposed +2)?
 
-**Player levels: ONE SERIES-AWARE POOL, NOT TREES.** New player upgrade cards, each offered only when its mod answers
+**Player levels: ONE SERIES-AWARE POOL, NOT TREES.** (12-19 02:55: all of section 8 is behind Expanded Gun Bonsai, off by default. Built: Adrenal, Battery, Armorer, Steady Eye, Prospector, Heavy Hands, Hang Time, Grenade Belt, Long Arm, Ammo Belt. Quick Draw not built: a draw's speed is each weapon's own raise states.) New player upgrade cards, each offered only when its mod answers
 its service (IsSuitableForPlayer asks it). GBOVR owns the level; the mod reads it through RSQGB_Service (a new request,
 e.g. GetInt "perk", "<Class>", objectArg the pawn) or GBOVR pushes it through the mod's own hook. No tree screens, no
 per-mod pages (the November trees were removed 11-25; this must not grow back into them). First batch, proposed:
 Adrenal (SlowMo adrenaline.add on kills), Steady Eye (+1% base crit a level, Score), Heavy Hands (Melee punch power),
 Hang Time (Grapple g2.addtime), Bandolier Belt (one more grenade, Grenade: our BD-safe Bandoliers), Long Arm (Distance
-Grab reach), Armourer (Gun Cards cnd.repair each map), Lucky (Score gold a kill), Battery (Flash and Flare
+Grab reach), Armorer (Gun Cards cnd.repair each map), Lucky (Score gold a kill), Battery (Flash and Flare
 battery.add), Quick Draw (Tactical Rig draw time). Each needs its mod's number checked before it is built.
 
 **Player XP: four sources.**

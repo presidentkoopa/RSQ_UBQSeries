@@ -30,13 +30,21 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | Clear a map: its kills and secrets (Map Clear Bonus's goals) | STAGE CLEAR: the gun that earned the most XP on the map (else the main hand's) is paid up to its next level, and that level waits as any other. Once a map, never again on a revisit. Your "win" sound, and a gold chip low in the view | RSQ Visual Rewards for the chip (else a line on screen) |
 | Respec (GBOVR's menu: main-hand gun, off-hand gun, player) | After a Yes: the upgrades come off and the levels come back to choose again (the info key). A gun's respec makes no player level: the player XP its levels already paid is taken from the next ones. LegenDoom effects already given are not given again | |
 | Max Health (a player upgrade, 5 levels) | +10 max health a level; BD22's medikits and stimpacks heal up to it | |
-| Adrenal (a player upgrade, 5 levels) | Every kill adds 4 a level to RSQ SlowMo's adrenaline meter. Offered only with SlowMo's adrenaline on | RSQ SlowMo |
-| Battery (a player upgrade, 5 levels) | The flashlight's battery gains 1% a level every 5 s, the light on or off | RSQ Flash and Flare |
-| Armourer (a player upgrade, 5 levels) | The guns in your hands mend 2 condition a level every 20 s. Offered only with Weapon Condition on | RSQ Gun Cards |
-| Kick, quick grenade, throw or grapple a monster | Its XP goes to you, not a gun: every 4000 of it is 1 player XP, as a gun's level is. Before, a quick grenade's and a kick's XP went nowhere | Player XP Without a Gun: On (default) |
-| On STATUS, switch an upgrade off or tune it down | OVERCHARGE: those levels go to the gun's other upgrades that are on and at full level, +1 each a banked level, up to Overcharge (3). Each shows its level and a cyan +N; the panel says +N OVERCHARGE. The player's upgrades work the same way. Rapid Fire, Homing Shots and the few-level upgrades stop at their own top | Overcharge: 3 (default; 0 off) |
-| Win a Boss fight with RSQ Miniboss | +1 player level to choose (a Big Boss: +2), on the BOSS DEFEATED! banner | RSQ Miniboss |
-| Take the helmet at a Boss kiosk | +1 player level to choose, free; that kiosk sells no legendary. LEVEL UP! and +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low | RSQ Miniboss |
+| Turn on Expanded Gun Bonsai (GBOVR's page) | Opts you in to everything in the rows below marked Expanded Gun Bonsai: player XP without a gun, Boss-win player levels, the kiosk's helmet, Overcharge, and the series' player upgrades. Off (the default), none of it happens, and no other RSQ mod behaves differently | Expanded Gun Bonsai: Off (default) |
+| Adrenal (a player upgrade, 5 levels) | Every kill adds 4 a level to RSQ SlowMo's adrenaline meter. Offered only with SlowMo's adrenaline on | RSQ SlowMo; Expanded Gun Bonsai |
+| Battery (a player upgrade, 5 levels) | The flashlight's battery gains 1% a level every 5 s, the light on or off | RSQ Flash and Flare; Expanded Gun Bonsai |
+| Armorer (a player upgrade, 5 levels) | The guns in your hands mend 2 condition a level every 20 s. Offered only with Weapon Condition on | RSQ Gun Cards; Expanded Gun Bonsai |
+| Steady Eye (a player upgrade, 5 levels) | +1 in 100 crit chance a level, on top of RSQ Score's own | RSQ Score; Expanded Gun Bonsai |
+| Prospector (a player upgrade, 5 levels) | +10% a level on the gold you bank (gold still only drops from Bosses, Champions and legendaries) | RSQ Score; Expanded Gun Bonsai |
+| Heavy Hands (a player upgrade, 5 levels) | Your Melee damage (punches, shoves, RSQ Melee's blows) +10% a level | RSQ Melee; Expanded Gun Bonsai |
+| Hang Time (a player upgrade, 5 levels) | Each grapple kick's slow motion lasts 0.2 s longer a level | RSQ Grapple and RSQ SlowMo; Expanded Gun Bonsai |
+| Grenade Belt (a player upgrade, 5 levels) | +1 grenade carried a level | RSQ Grenade; Expanded Gun Bonsai |
+| Long Arm (a player upgrade, 5 levels) | RSQ Distance Grab's reach +15% a level | RSQ Distance Grab; Expanded Gun Bonsai |
+| Ammo Belt (a player upgrade, 5 levels) | Every reserve ammo cap +20% a level (a backpack's caps too). Magazines stay the same. Switched off, the caps go back and ammo over them is lost | Expanded Gun Bonsai |
+| Kick, quick grenade, throw or grapple a monster | Its XP goes to you, not a gun: every 4000 of it is 1 player XP, as a gun's level is. Before, a quick grenade's and a kick's XP went nowhere | Expanded Gun Bonsai; Player XP Without a Gun: On (default) |
+| On STATUS, switch an upgrade off or tune it down | OVERCHARGE: those levels go to the gun's other upgrades that are on and at full level, +1 each a banked level, up to Overcharge (3). Each shows its level and a cyan +N; the panel says +N OVERCHARGE. The player's upgrades work the same way. Rapid Fire, Homing Shots and the few-level upgrades stop at their own top | Expanded Gun Bonsai; Overcharge: 3 (default; 0 off) |
+| Win a Boss fight with RSQ Miniboss | +1 player level to choose (a Big Boss: +2), on the BOSS DEFEATED! banner | RSQ Miniboss; Expanded Gun Bonsai |
+| Take the helmet at a Boss kiosk | +1 player level to choose, free; that kiosk sells no legendary. LEVEL UP! and +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low | RSQ Miniboss; Expanded Gun Bonsai |
 | Pick Quit Game, then Yes | The arcade pack's denied sound, whole, both times (the engine's quit noise is replaced) | |
 | Homing Shots with Brutal Doom or XMVE | A homing shot passes over the dying bodies (BD's falling corpses) and goes for a live monster | |
 | Bandoliers | Not offered when Brutal Doom 22 is loaded (it breaks BD's ammo counters) | Brutal Doom 22 |
@@ -82,8 +90,10 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 | Gun Levels per Player Level | 3 (1 to 20) | Gun levels you earn before a player level comes. |
 | Map Clear Bonus | On | Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings. |
 | Starting Player Levels | 0 (0 to 10) | Player levels waiting at the start of a new game, chosen one at a time with the info key. |
-| Player XP Without a Gun | On | Kicks, quick grenades, throws and the grapple earn player XP, at a gun level's price. |
-| Overcharge | 3 (0 to 5) | Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. |
+| **Expanded Gun Bonsai** | | |
+| Expanded Gun Bonsai | Off | Opt in: player levels from kicks, quick grenades and Boss wins, the kiosk's helmet, Overcharge, and player upgrades that improve other RSQ mods. Off: none of it, and no other mod changes. |
+| Player XP Without a Gun | On | Kicks, quick grenades, throws and the grapple earn player XP, at a gun level's price. Needs Expanded Gun Bonsai. |
+| Overcharge | 3 (0 to 5) | Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai. |
 | **Respec** | | |
 | Respec Main-Hand Gun | (button) | Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
 | Respec Off-Hand Gun | (button) | Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first. |

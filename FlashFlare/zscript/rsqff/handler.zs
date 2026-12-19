@@ -373,7 +373,7 @@ class RSQFF_Handler : EventHandler
 		if (RSQFF_Geo.InVR(pmo)) c.SetOrigin(RSQFF_Geo.Tip(pmo), true);
 		else c.SetOrigin(pmo.Vec3Angle(12, pmo.angle - 25, pmo.height * 0.6), true);
 		// burnt out in the hand: the spent flare falls
-		if (c.spent) Release(pmo, n, c.pos, pmo.vel, 0, "burnt out in the hand");
+		if (c.spent) Release(pmo, n, c.pos, pmo.vel, 0, "burned out in the hand");
 	}
 
 	// THE LIGHT BUDGET: at most rsqff_cap flares give light at once. One more lit: the oldest lying flare goes dark (over

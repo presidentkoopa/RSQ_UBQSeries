@@ -192,4 +192,4 @@ DOWN's DarkDoom Black) keeps working if the cvar names stay ddz_*.
 RSQ Gun Cards' Weapon Condition is code-checked and rig-tested (CHANGELOG 2026-12-19) but taught nowhere. It stays off,
 its row reads "Weapon Condition, Experimental". In the training-hall pass: a How To Play page and a Tutorial booth (big hits
 wear the gun in hand, the CND bar, steel bits, the kiosk's REPAIR, the wild flip under 30, BACKFIRE / MISFIRE). Gun Bonsai
-VR's Armourer card only shows while it is on.
+VR's Armorer card only shows while it is on.
