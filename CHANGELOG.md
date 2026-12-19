@@ -188,6 +188,10 @@ Score lives. Score now counts again one second in. MAP08 at the first color: 144
 - **Debris is a third the size, wears the wall it came off, and stays all map** (owner 06:50-06:51). A chunk's skin is
   the hit surface's own texture (`A_ChangeModel`). Landed chunks are PARKED (statnum 26, RSQ Optimization's trick: never
   ticked again) and kept in a ring of 200 x Effects Amount, oldest out, no timer. None made beyond 1800 units of every player.
+- **Shoot Out Lamps** (owner 07:33-07:34): RS_Ballistics' 23 shot-out lamp textures, broken further by a generator. A
+  fixture that is hit wears its wrecked picture for good and its room loses its share of light (65% of what it has above
+  96, split over the room's fixtures). The map's own state: saved, the same on every machine. Rig: alone, and with the
+  lighting pack (the glowing wall of lamps went dark).
 - **The rest of RSQ Optimization's tricks** (owner 07:05: "we should take what you did not take"): when the chunk ring
   is full the oldest chunk is PAINTED where it lay (a fourth mark look, specks; kind 3 with the height offset's lowest
   bit); our particles are counted against a share of the engine's pool (30% PC, 12% Quest); a Frame Guard thins

@@ -68,8 +68,8 @@ OptionMenu "RSQBL_Options"
 	StaticText " "
 	// tip: A ricochet, a hit on metal or a lamp going out throws sparks and a flash of light on what is near.
 	Option "Sparks and Flashes", "rsqbl_flash", "OnOff"
-	// tip: A ricochet, a shot through cover or a monster's shot puts out a lamp it lands on. Needs the RSQ lighting pack.
-	Option "Stray Shots Break Lamps", "rsqbl_lamps", "OnOff"
+	// tip: A shot that lands on a light fixture puts it out: it goes dark and broken, and its room loses some light.
+	Option "Shoot Out Lamps", "rsqbl_lamps", "OnOff"
 	// tip: A hit knocks a chunk off the surface. It bounces, lies on the floor for a while and goes.
 	Option "Rubble", "rsqbl_chips", "OnOff"
 	// tip: A heavy hit staggers a monster and breaks off its attack. Never a boss.

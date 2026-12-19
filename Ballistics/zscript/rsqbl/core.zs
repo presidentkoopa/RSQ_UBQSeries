@@ -198,6 +198,7 @@ class RSQBL_Handler : EventHandler
 			if (rsqbl_holes) AddMark(hp - n * 0.4, Hard(mat) ? MK_SCAR : MK_PIT, MarkSize(dmg));
 			if (rsqbl_dust) Dust(hp + n * 3, n, mat, dmg);
 			Struck(owner, hp, n, mat, dmg, first, owner && !owner.player, tr.HitTexture);
+			Fixture(tr);        // lamps.zs: a light fixture that is hit goes out
 		}
 		if (!first || Wet(mat)) return;
 		if (TryRicochet(owner, hp, n, dir, mat, dmg)) return;

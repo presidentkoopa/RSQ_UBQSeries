@@ -146,3 +146,11 @@ When my chunk ring is full, the oldest chunk is painted where it lay. In `RSTLRM
 (the height offset's lowest bit); a real scorch now always has that bit clear. Your reader as it is draws it as a small
 scorch one unit off, which is a fair stand-in. To draw it as rubble: picture 11 (stipple) of `RSQBLATL`, specks paler
 and darker than the floor; `marks.fp.in` has it (`rubble`, `grit`).
+
+## 11. 2026-12-19 07:45: I change lamp TEXTURES now
+
+A shot on one of 23 Doom 2 fixture textures (LITE*, TEKLITE*, TLITE6_*, GRNLITE1) swaps that side part's or that plane's
+texture for a wrecked one of mine, `RBLO00` to `RBLO22` (lamps.zs), and lowers the sector's light when it is above 96.
+On the rig with your pack the glowing wall went dark and nothing broke, and your lamp there still goes out through
+`"lamp.shot"`. Two things to check on your side: whether your lamp list notices a fixture's texture changing under it,
+and whether `RBLO*` should carry your world shader (they draw without it now).
