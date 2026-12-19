@@ -244,7 +244,9 @@ Files needed by A and B, to hold the lighting lane off them while this runs: `Te
 
 ## 7. Built after the owner's yes (2026-12-19, from 11:07)
 
-All on branch `optimization-fixes` (pushed), none in his rotation folder yet. Test packs are in
+**Now on branch `optimization-fixes-b34`** (pushed): the lighting lane shipped builds 32–34 while this was being built, so every
+fix below was moved onto build 34 (two overlaps merged by hand, keeping build 34's changes; shaders regenerated). The
+older branch `optimization-fixes` is build 31 and is kept only as a record. None of it is in his rotation folder yet. Test packs are in
 `E:\DOOMWork\_tools\claude_bridge_UZDXREMA\work\optlane\` (`OPT*_RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3`: his rotation pack
 with only the changed files swapped).
 
@@ -258,11 +260,19 @@ with only the changed files swapped).
 | A7 | Lit Pixel Glow reads the texture only where the brightmap is lit | built |
 | A11a | Smoke reads the sun only after a cloud is hit | built (not yet in a timed pack) |
 | B1 | Lamps That Are Things keeps each class's answer | built and **measured**: lighting scripts 0.10–0.15 → 0.04–0.05 ms a tic, worst tic 1.5–3.0 → 0.23–0.77 ms, same 106 lamps |
+| C2 | Shadows skip the light that sits in the player's own face (within 64 units of the eye) behind a switch, `rstl_eyeshadow`, default on = today's look | built; before/after pictures still to be shown to the owner before the default can change |
+| B2 | Door Numbers and Tier Colors walk one live monster list (kept from spawns, walked afresh every 30 s) instead of every thing in the map once a second each | built on build 34 (`frames.zs`, `field.zs`), being timed |
 | Tiers | `build_tiers.py` rebuilt with A1–A7 (25 packs, 12 tier shaders) | built; his rotation's TierLights pack is an older build than the repo's |
 
 **Measured, A1–A3 only** (headset size, same staged fight, unpatched against patched, two runs each where finished):
 frozen fight 14.6–14.8 ms → 11.8–13.7 ms; quiet start 12.7 → 12.1–12.3 ms; live fight rounds too noisy to call
-(unpatched 12.1–16.0, patched 12.2–15.9). The full set (A1–A7 + B1) is being timed now.
+(unpatched 12.1–16.0, patched 12.2–15.9). 
+**Fair A/B, full set (A1–A7 + B1) on build 31**, with one fixed Glow In The Dark look and a fixed random seed (the
+earlier runs drew a random look each run, which made them unfair): quiet scene 12.15 → 11.00 ms; live fights within
+±0.5 ms (the rig's noise); frozen fight about the same. So the shader items give about 1 ms on a quiet scene and do not
+yet move the fight number. The fight cost is mostly in shadows and the processor floor (C2, B5).
+The build-34 packs (`orig34_` unpatched, `OPT6_` everything above) are queued for the same test and a stress test
+(an army of imps, cacodemons, knights and barons, god mode, no firing).
 
 Skipped on purpose: A8 (ledges skip the ceiling read): the floor and ceiling pictures are painted on different passes,
 so for a frame or two after a map loads they can disagree, and the picture would not be strictly identical.
