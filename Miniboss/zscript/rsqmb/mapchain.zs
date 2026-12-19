@@ -20,7 +20,10 @@
 //                   Compendium of many sets: each set as its own megawad, as before, now by its links not its letters).
 //   EPISODES        chains that begin at ExM1 in the same file are one game, in episode order (the old rule: the game climbs
 //                   over all its episodes), with each episode's real length.
-//   NOT ON A CHAIN  (a hub that only loops, a map no LevelInfo knows): rank.zs MapStep falls back to the old name rules.
+//   A LOOP          a set whose last map leads back to its first has no map nothing leads to: it starts at the map the
+//                   game lists first and ends where it comes round (2026-12-19).
+//   NOT ON A CHAIN  (a map no LevelInfo knows, a map with no next that nothing leads to): rank.zs MapStep falls back to
+//                   the old name rules.
 // The store is a Service (the one kind of script object the engine keeps for the whole session in every scope, as
 // RSQMB_CvKeep); its class name contains no service name anything in the load order asks for.
 // Rig: l5_chain (doom2.wad, a 5-map custom set with a secret map, a 2-episode ExMy set).
@@ -32,8 +35,7 @@ class RSQMB_MapOrder : Service
 	private Array<String> nm;       // map names, upper case
 	private Array<int> ix, ct;      // index in its set (from 0) and the set's length; -1: on no chain
 	private Array<int> fl;          // the file each map comes from
-	private String shareName;       // HealthShare's last answer
-	private double shareVal;
+	private Array<int> st;          // its set: the chain it is on (a game's episodes share one; a secret map: its way in); -1 none
 	private String lastName;
 	private int lastI, lastN;
 
@@ -52,42 +54,51 @@ class RSQMB_MapOrder : Service
 		return i, n;
 	}
 
+	// THE SET A MAP BELONGS TO, and the set's maps in the order the game plays them (mapscan.zs reads and sizes one set
+	// at a time, 2026-12-19 07:40). -1: on no chain.
+	clearscope int SetOf(String mapname)
+	{
+		if (!built) Build();
+		int k = nm.Find(mapname.MakeUpper());
+		return k < nm.Size() ? st[k] : -1;
+	}
+	clearscope void SetMaps(int set, out Array<String> names)
+	{
+		if (!built) Build();
+		names.Clear();
+		if (set < 0) return;
+		int most = 0;
+		for (int k = 0; k < nm.Size(); k++) if (st[k] == set) most = max(most, ix[k]);
+		for (int i = 0; i <= most; i++)
+			for (int k = 0; k < nm.Size(); k++) if (st[k] == set && ix[k] == i) names.Push(nm[k]);
+	}
+
 	// THE CEILING BY THE MAPS' SIZE (owner 2026-12-19 06:38; mapscan.zs RSQMB_MapScan): how far through its set a map
 	// stands, counted in MONSTER HEALTH in place of maps: the health of the set's maps before this one, over the health of
 	// its maps before the second-to-last (where the ceiling must be at its top). 0 on the first map, 1 from the
 	// second-to-last on, as the count by maps gives; between, a 500-monster map moves it further than a 20-monster one.
-	// A map the scan could not read counts as the set's average. -1 when the map is on no chain or nothing was scanned.
+	// The health is the scan's forecast (a map played: what was really on it; a map it could not read: the set's average).
+	// -1 when the map is on no chain or nothing is known.
 	clearscope double HealthShare(String mapname, RSQMB_MapScan sc)
 	{
 		String u = mapname.MakeUpper();
-		if (built && u == shareName) return shareVal;
 		if (!built) Build();
 		if (!sc) return -1;
-		sc.Ensure();
 		int k0 = nm.Find(u);
-		if (k0 >= nm.Size() || ix[k0] < 0 || ct[k0] < 3) return -1;
+		if (k0 >= nm.Size() || ix[k0] < 0 || ct[k0] < 3 || st[k0] < 0) return -1;
 		int i = ix[k0], n = ct[k0];
-		double known = 0; int knownN = 0;
-		for (int k = 0; k < nm.Size(); k++)
+		if (i >= n - 2) return 1.0;
+		Array<double> fc, fh;
+		sc.Forecast(fc, fh);
+		double before = 0, total = 0;
+		for (int s = 0; s < sc.nm.Size() && s < fh.Size(); s++)
 		{
-			if (ix[k] < 0 || ct[k] != n || fl[k] != fl[k0]) continue;
-			int s = sc.Index(nm[k]);
-			if (s >= 0 && sc.mon[s] >= 0) { known += sc.hp[s]; knownN++; }
+			int k = nm.Find(sc.nm[s]);
+			if (k >= nm.Size() || st[k] != st[k0] || fh[s] < 0) continue;
+			if (ix[k] < n - 2) total += fh[s];
+			if (ix[k] < i) before += fh[s];
 		}
-		if (knownN == 0 || known <= 0) return -1;
-		double mean = known / knownN, before = 0, total = 0;
-		for (int k = 0; k < nm.Size(); k++)
-		{
-			if (ix[k] < 0 || ct[k] != n || fl[k] != fl[k0]) continue;
-			int s = sc.Index(nm[k]);
-			double h = (s >= 0 && sc.mon[s] >= 0) ? sc.hp[s] : mean;
-			if (ix[k] < n - 2) total += h;
-			if (ix[k] < i) before += h;
-		}
-		double p = total > 0 ? clamp(before / total, 0.0, 1.0) : -1;
-		if (i >= n - 2) p = 1.0;
-		shareName = u; shareVal = p;
-		return p;
+		return total > 0 ? clamp(before / total, 0.0, 1.0) : -1;
 	}
 
 	// the file a map's lump comes from (the one the engine loads: the last of that name), -1 when none is found
@@ -109,7 +120,7 @@ class RSQMB_MapOrder : Service
 	clearscope void Build()
 	{
 		built = true;
-		nm.Clear(); ix.Clear(); ct.Clear(); fl.Clear();
+		nm.Clear(); ix.Clear(); ct.Clear(); fl.Clear(); st.Clear();
 		Array<String> nxs, scs;
 		Array<int> file;
 		int count = LevelInfo.GetLevelInfoCount();
@@ -126,7 +137,7 @@ class RSQMB_MapOrder : Service
 				if (ln) x = ln.MapName.MakeUpper();
 			}
 			nm.Push(m); nxs.Push(x); scs.Push(li.NextSecretMap.MakeUpper()); file.Push(FileOf(m)); fl.Push(FileOf(m));
-			ix.Push(-1); ct.Push(0);
+			ix.Push(-1); ct.Push(0); st.Push(-1);
 		}
 		int n = nm.Size();
 		Array<int> nk, sk;
@@ -162,6 +173,17 @@ class RSQMB_MapOrder : Service
 			for (int cur = k; cur >= 0 && chainOf[cur] < 0 && len < 1000; cur = mn[cur]) { chainOf[cur] = c; posIn[cur] = len++; }
 			chainStart.Push(k); chainLen.Push(len);
 		}
+		// A SET THAT LOOPS (2026-12-19 07:50, the owner's Augur Zenith: its last map's next is MAP01, so every map is led
+		// to and none began a chain: all 22 were "on no chain"): a map still unplaced starts a chain where the game lists
+		// it first, and the walk stops when it comes round
+		for (int k = 0; k < n; k++)
+		{
+			if (secret[k] || chainOf[k] >= 0 || mn[k] < 0) continue;
+			int c = chainStart.Size();
+			int len = 0;
+			for (int cur = k; cur >= 0 && chainOf[cur] < 0 && len < 1000; cur = mn[cur]) { chainOf[cur] = c; posIn[cur] = len++; }
+			chainStart.Push(k); chainLen.Push(len);
+		}
 		// episodes: chains that start at ExM1 in one file are one game, in episode order
 		Array<int> chainOff, chainTot;
 		for (int c = 0; c < chainStart.Size(); c++) { chainOff.Push(0); chainTot.Push(chainLen[c]); }
@@ -185,6 +207,8 @@ class RSQMB_MapOrder : Service
 			if (c < 0) continue;
 			ix[k] = chainOff[c] + posIn[k];
 			ct[k] = chainTot[c];
+			// its set: the chain; a game's episodes (chains from ExM1 in one file) are one set
+			st[k] = EpisodeStart(nm[chainStart[c]]) ? 100000 + file[chainStart[c]] : c;
 		}
 		// secret maps stand where the map that leads to them stands (a secret map's own secret map too: a few passes)
 		for (int pass = 0; pass < 4; pass++)
@@ -193,7 +217,7 @@ class RSQMB_MapOrder : Service
 			{
 				int s = sk[k];
 				if (s < 0 || !secret[s] || ix[s] >= 0 || ix[k] < 0) continue;
-				ix[s] = ix[k]; ct[s] = ct[k];
+				ix[s] = ix[k]; ct[s] = ct[k]; st[s] = st[k];
 			}
 		}
 	}

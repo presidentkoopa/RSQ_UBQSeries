@@ -27,7 +27,14 @@ the pack. The owner will test it "for a few days". The pack scale's limits are 0
 Boss fights (Gun Levels Shorten Fights); Weapon Condition's worn-gun-hits-harder is his design, not a bug. He uploaded
 doom.wad, TNT.WAD and PLUTONIA.WAD to this session (not in the repo); all three and a 9-map pack went through the scan.
 Open: the headset test; the scan cannot read UDMF or custom monsters ahead; a legendary's effect itself still does not
-shorten a fight; per-gun cards are planned (GBOVR_GAMEPLAY.md 9). On the rig a scripted, unforced DamageMobj from the
+shorten a fight; per-gun cards are planned (GBOVR_GAMEPLAY.md 9).
+
+**07:55:** the owner showed his map library and had the highlighted packs read from the files:
+`design/PACKS_SCANNED_2026-12-19.md` (the table, what it showed, what was built) and `tools/packscan/packscan.py` (the
+reader: `python3 -I tools/packscan/packscan.py file...`). His words: "why do you need to test anything when you can just
+open the wad and read the map and data": read the files first; the rig is for checking the game's own reader against
+them. The scan now reads UDMF, sizes one set at a time, and learns the real counts as maps are played. `__Levels` is
+connected read-only this session; three files are over the bridge's 400 MB. On the rig a scripted, unforced DamageMobj from the
 player took no health off a probe-spawned monster (before this change too): use DMG_FORCED, which skips ModifyDamage.
 
 ## Where things stand (as of 04:55)

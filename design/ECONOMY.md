@@ -292,8 +292,14 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 | Maps of Chaos OVERKILL (MAPxx) | 32 | 229 | 48,636 | x2.18 | MAP01 x1.13 (26,042 / 23,001) | 8,710 / 26,131 / 47,907 |
 | The Way id Did, Doom II | 33 | 127 | 25,423 | x1.14 | MAP01 x0.99 (1,760 / 1,785) | 4,553 / 13,659 / 25,041 |
 
-- **Not done:** UDMF maps (TEXTMAP) are not parsed; a set's own monster numbers (MAPINFO DoomEdNums) are not read; the
-  Ultimate Doom sets were not run (no doom.wad on the rig). **Candidates to put on the scale next:** the Rank ceiling's
+- **2026-12-19 07:40-07:50, from the owner's own library** (`design/PACKS_SCANNED_2026-12-19.md`: 72 files, 2,440 maps
+  read outside the game with `tools/packscan/packscan.py`): UDMF maps are read; the scan sizes ONE SET at a time (the
+  current map's chain, a game's episodes together, its secret maps; `mapchain.zs SetOf / SetMaps`), not the file; a set
+  that loops is a set; a map on no chain is a set of one and takes Doom II's pace (one miniboss every 124); the maps
+  played are kept (`liveNm / liveCnt / liveHp`) and the maps ahead forecast from them (`Forecast`), which covers a
+  pack's own monsters; the live / scanned ratio waits for 300 scanned monsters.
+- **Not done:** a set's own monster numbers cannot be named ahead of play (the engine gives scripts no number -> class
+  table): learned as you play instead. Files over 400 MB could not be copied to be read (RAMP2023, Lexicon, Dragon Sector). **Candidates to put on the scale next:** the Rank ceiling's
   pace (by a map's share of the set's health in place of its place in the order) and the kiosk's prices.
 
 ## 10. What was built (2026-12-19; owner's answers to section 8)

@@ -3,6 +3,32 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: the scanner against the owner's own library (owner 07:37-07:38)
+
+Owner: "i've highlighted the ones i'd like to be scanned" and "why do you need to test anything when you can just open
+the wad and read the map and data". 72 of his files were opened and read outside the game (2,440 maps;
+[design/PACKS_SCANNED_2026-12-19.md](design/PACKS_SCANNED_2026-12-19.md) has every pack). What that showed, and what
+changed in RSQ Miniboss's scan. Rig: compiled and booted in the owner's load order on eight of the packs; the counts
+match the files.
+
+- **UDMF maps are read now.** 11 of his packs hold them (the Ashes games, Alienated, JAMP 2, RAMP 2022, four single
+  maps); the scan read none of them before. Alienated's ten maps match the file map for map.
+- **The scan sizes one set at a time:** the run of maps the game plays through from the map you are on (a game's
+  episodes together, its secret maps), not every map of the file. The Compendium's 1,047 maps were read whole at the
+  first map and its megawads averaged into one; each megawad is its own set now, and its hub and RAMP's maps are
+  single maps.
+- **A pack whose last map leads back to its first is one set.** Ten of his packs do (Augur Zenith, nine DBPs); the
+  game's map order placed none of their maps, so the Rank ceiling fell back to "MAPxx of 30" and the scan would have
+  taken every map alone.
+- **A single map, or a hub's map, takes Doom II's pace:** one miniboss every 124 monsters (it has no climb to Red to
+  keep pace with). UAC VPRB Redux (1,054 monsters) holds 5.
+- **Learned as you play:** the monsters really on each map played are kept, and the maps ahead are forecast from them.
+  That is what covers a pack's own monsters, which cannot be named ahead of play (Ashes Hard Reset: 55% its own).
+- **The live / scanned ratio waits for 300 scanned monsters:** Doom II's MAP01 alone read x0.96 one run and x1.05 the
+  next with XMVE's mix and moved every level cost by that.
+- **Not read:** RAMP2023, the Lexicon main file and Dragon Sector are over the 400 MB the bridge copies.
+- **`tools/packscan/packscan.py`:** the reader, for any wad, pk3 or zip.
+
 ## 2026-12-19: gun levels shorten miniboss fights; more packs through the scanner (owner 07:12)
 
 Rig: both pk3s compiled and booted in the owner's load order. Not in the headset; no fight fought by hand.

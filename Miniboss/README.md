@@ -296,7 +296,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
 | **Map Set** | | |
-| Map Set Scan | On | Reads the maps you loaded and counts their monsters before you play them, and sizes the set against Doom II (about 117 monsters a map). RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II. |
+| Map Set Scan | On | Reads the maps of the set you are playing (Doom, Hexen and UDMF formats) and counts their monsters before you play them, sizes the set against Doom II (about 117 monsters a map), and corrects itself from the maps you have played. RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II. |
 | Print Map Set Scan | (button) | Prints the scan to the console: each map's monsters and health, Doom II's, and the scale. |
 | **Levels for a Win** | | |
 | Boss Win | 1 (0 to 3) | Free gun levels a won Boss fight gives, on the gun that earned the most XP this map. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |

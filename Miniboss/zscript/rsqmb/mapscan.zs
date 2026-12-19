@@ -5,12 +5,20 @@
 // run from 9 to 750 monsters a map, so a level cost that pays 0.8 player levels a map on Doom II pays twice that on Maps
 // of Chaos. This reads the maps the player loaded, before they are played, and says how big the set is against Doom II.
 //
-//   THE MAPS        every map of the file the current map comes from (mapchain.zs RSQMB_MapOrder.FileOf: one file a set).
+//   THE MAPS        the current map's SET as the game plays it (mapchain.zs RSQMB_MapOrder: its chain of next maps, a
+//                   game's episodes together, its secret maps). A map on no chain (a hub's map, a single map) is a set
+//                   of one. (Until 2026-12-19 07:40 it was every map of the file: a Compendium of 1,047 maps was read
+//                   whole at the first map, and its megawads were averaged into one.)
 //   THE MONSTERS    each map's THINGS lump, read as bytes (Wads.ReadLump: the lump after the map's marker; a pk3's
 //                   maps/<name>.wad is a whole WAD whose directory is walked first). Doom format 10 bytes a thing (its
 //                   number at byte 6, its flags at byte 8), Hexen format 20 (number at 10, flags at 12). Counted: the 18
 //                   stock Doom monster numbers, on the skill being played (the skill's spawn filter), single player.
-//                   A UDMF map (TEXTMAP) is not parsed: it is left out of the averages and the report says so.
+//                   A UDMF map (TEXTMAP: text, one "thing { type = N; skill4 = true; single = true; ... }" a thing)
+//                   is read too (2026-12-19 07:40: 10 of the owner's 69 highlighted packs are UDMF).
+//   WHAT IT CANNOT  a monster the pack brings under its own editor number (the engine does not give scripts the number
+//   READ AHEAD      -> class table). Those maps read low, and LEARNED AS YOU PLAY makes it up: a second into each map
+//                   the monsters really on it are counted, and the maps not played yet are forecast by the ratio of
+//                   real to scanned over the maps played (or, with nothing readable, by the played maps' average).
 //   THE MONSTER SET each stock monster's health as this load order spawns it: Actor.GetReplacement of its class; a
 //                   replacement that is itself a monster gives its own health. One that is a spawner (Brutal Doom 22,
 //                   XMVE) has none, so the ASSUMED SET's table is used: XMVE's expected mix when XMVE is loaded, else
@@ -44,8 +52,7 @@ class RSQMB_MapScan : Service
 	const BASE_MAPS = 32;
 	const BASE_MON = 3733;
 
-	private int builtFile;          // the file the scan was made for (0: none yet; file numbers start at 0, so +1)
-	private int builtFilter;
+	int builtFilter;
 	Array<String> nm;               // the set's maps, in the game's own order of LevelInfo
 	Array<int> mon;                 // monsters counted (-1: not readable: UDMF or no THINGS)
 	Array<double> hp;               // their health under the assumed set
@@ -54,8 +61,12 @@ class RSQMB_MapScan : Service
 	int ownHealth;                  // types whose replacement is a monster with its own health
 	int readMaps;
 	double setMon, setHP, baseHP, scale;
-	double liveSum; int liveN;      // extrapolation: real / scanned health, maps played this session
-	String liveMap;
+	// LEARNED AS YOU PLAY: the monsters really on each map played this session (counted a second in), by map name
+	Array<String> liveNm;
+	Array<int> liveCnt;
+	Array<double> liveHp;
+	private String builtKey;        // the set the scan was made for
+	int setId;                      // RSQMB_MapOrder's set of the current map (-1: a map on no chain: a set of one)
 
 	static clearscope RSQMB_MapScan Get() { return RSQMB_MapScan(Service.Find("RSQMB_MapScan")); }
 
@@ -98,7 +109,7 @@ class RSQMB_MapScan : Service
 		setName = assumed;
 	}
 
-	// ---- one map: (monsters, health) from its THINGS; -1 when it cannot be read
+	// ---- one map: (monsters, health) from its things; -1 when it cannot be read
 	clearscope int, double ScanMap(String m, int bit)
 	{
 		String data = "";
@@ -120,7 +131,12 @@ class RSQMB_MapScan : Service
 				nme = nme.MakeUpper();
 				if (nme == "THINGS" && !found) { at = U32(data, e); len = U32(data, e + 4); found = true; }
 				else if (nme == "BEHAVIOR") hexen = true;
-				else if (nme == "TEXTMAP") return -1, 0;
+				else if (nme == "TEXTMAP")
+				{
+					int c; double h;
+					[c, h] = ScanUdmf(data.Mid(U32(data, e), U32(data, e + 4)), bit);
+					return c, h;
+				}
 			}
 			if (!found) return -1, 0;
 		}
@@ -129,6 +145,12 @@ class RSQMB_MapScan : Service
 			l = Wads.CheckNumForName(m, Wads.ns_global);
 			if (l < 0 || l + 1 >= Wads.GetNumLumps()) return -1, 0;
 			String n1 = Wads.GetLumpName(l + 1).MakeUpper();
+			if (n1 == "TEXTMAP")
+			{
+				int c; double h;
+				[c, h] = ScanUdmf(Wads.ReadLump(l + 1), bit);
+				return c, h;
+			}
 			if (n1 != "THINGS") return -1, 0;
 			data = Wads.ReadLump(l + 1);
 			len = data.Length();
@@ -148,35 +170,140 @@ class RSQMB_MapScan : Service
 		return count, health;
 	}
 
-	// ---- the set the current map belongs to (once a file and skill)
+	// ---- a UDMF map's text: every "thing { ... }" block placed for this skill in single player
+	static clearscope bool Blank(int c) { return c == 32 || c == 9 || c == 10 || c == 13; }
+	// the value of "key = value;" in a block ("" when the key is not there)
+	static clearscope String UVal(String blk, String key)
+	{
+		int n = blk.Length(), kl = key.Length();
+		for (int p = blk.IndexOf(key); p >= 0; p = blk.IndexOf(key, p + kl))
+		{
+			int b = p > 0 ? blk.ByteAt(p - 1) : 10;
+			if (!Blank(b) && b != 59) continue;
+			int q = p + kl;
+			while (q < n && Blank(blk.ByteAt(q))) q++;
+			if (q >= n || blk.ByteAt(q) != 61) continue;
+			int e = blk.IndexOf(";", q);
+			if (e < 0) e = n;
+			String v = blk.Mid(q + 1, e - q - 1);
+			v.StripLeftRight();
+			return v;
+		}
+		return "";
+	}
+	clearscope int, double ScanUdmf(String t, int bit)
+	{
+		String sk = bit == 1 ? "skill2" : (bit == 2 ? "skill3" : "skill4");
+		int count = 0, n = t.Length();
+		double health = 0;
+		int p = t.IndexOf("thing");
+		while (p >= 0)
+		{
+			int before = p > 0 ? t.ByteAt(p - 1) : 10, after = p + 5 < n ? t.ByteAt(p + 5) : 0;
+			int a = -1;
+			// the block's own word: after a blank, a "}" or a ";", and before a blank, a "{" or a comment
+			if ((Blank(before) || before == 125 || before == 59) && (Blank(after) || after == 123 || after == 47)) a = t.IndexOf("{", p);
+			if (a >= 0)
+			{
+				String gap = t.Mid(p + 5, a - p - 5);
+				if (gap.IndexOf("=") >= 0 || gap.IndexOf(";") >= 0) a = -1;
+			}
+			if (a < 0) { p = t.IndexOf("thing", p + 5); continue; }
+			int b = t.IndexOf("}", a);
+			if (b < 0) break;
+			String blk = t.Mid(a + 1, b - a - 1);
+			p = t.IndexOf("thing", b + 1);
+			if (!(UVal(blk, sk) ~== "true") || !(UVal(blk, "single") ~== "true")) continue;
+			int typ = UVal(blk, "type").ToInt(10);
+			for (int k = 0; k < NTYPES; k++) if (EDNUM[k] == typ) { count++; health += typeHP[k]; break; }
+		}
+		return count, health;
+	}
+
+	// ---- the set the current map belongs to (once a set and skill)
 	clearscope void Ensure()
 	{
-		int file = RSQMB_MapOrder.FileOf(level.MapName) + 1;
 		int bit = SkillBit();
-		if (builtFile == file && builtFilter == bit && nm.Size() > 0) return;
-		builtFile = file; builtFilter = bit;
+		let mo = RSQMB_MapOrder.Get();
+		int set = mo ? mo.SetOf(level.MapName) : -1;
+		String key = set >= 0 ? String.Format("set %d", set) : level.MapName.MakeUpper();
+		if (key == builtKey && builtFilter == bit && nm.Size() > 0) return;
+		builtKey = key; builtFilter = bit; setId = set;
 		nm.Clear(); mon.Clear(); hp.Clear();
 		ReadSet();
+		if (set >= 0) mo.SetMaps(set, nm); else nm.Push(level.MapName.MakeUpper());
 		setMon = 0; setHP = 0; readMaps = 0;
-		int n = LevelInfo.GetLevelInfoCount();
-		for (int i = 0; i < n; i++)
+		for (int i = 0; i < nm.Size(); i++)
 		{
-			let li = LevelInfo.GetLevelInfo(i);
-			if (!li) continue;
-			String m = li.MapName.MakeUpper();
-			if (m == "" || nm.Find(m) < nm.Size() || !LevelInfo.MapExists(m)) continue;
-			if (RSQMB_MapOrder.FileOf(m) + 1 != file) continue;
 			int c; double h;
-			[c, h] = ScanMap(m, bit);
-			nm.Push(m); mon.Push(c); hp.Push(h);
+			[c, h] = ScanMap(nm[i], bit);
+			mon.Push(c); hp.Push(h);
 			if (c >= 0) { readMaps++; setMon += c; setHP += h; }
 		}
 		baseHP = 0;
 		for (int t = 0; t < NTYPES; t++) baseHP += BASE_D2[t] * typeHP[t];
 		baseHP /= BASE_MAPS;
+		Rescale();
+	}
+
+	// ---- LEARNED AS YOU PLAY
+	clearscope int LiveAt(String m) const { int k = liveNm.Find(m.MakeUpper()); return k < liveNm.Size() ? k : -1; }
+	// real / scanned over the maps of this set that were both played and read: (by count, by health); 1 with none
+	clearscope double, double LiveRatio() const
+	{
+		double rc = 0, sc = 0, rh = 0, sh = 0;
+		for (int i = 0; i < nm.Size(); i++)
+		{
+			int k = LiveAt(nm[i]);
+			if (k < 0 || mon[i] < 10 || hp[i] <= 0) continue;
+			rc += liveCnt[k]; sc += mon[i]; rh += liveHp[k]; sh += hp[i];
+		}
+		// (not from under 300 scanned monsters: Doom II's MAP01, 27 of them, read x0.96 one run and x1.05 the next with
+		// XMVE's random mix, and moved every level cost by that)
+		if (sc < 300) return 1.0, 1.0;
+		return clamp(rc / sc, 0.2, 20.0), sh > 0 ? clamp(rh / sh, 0.2, 20.0) : 1.0;
+	}
+	clearscope double Live() const { double c, h; [c, h] = LiveRatio(); return h; }
+	// the best forecast of each map of the set: (monsters, health). A map played: what was really there. A map read:
+	// the scan x the live ratio. Neither: the average of the maps that have one; nothing at all: the map being played.
+	clearscope void Forecast(out Array<double> fc, out Array<double> fh)
+	{
+		Ensure();
+		double rc, rh;
+		[rc, rh] = LiveRatio();
+		double sumC = 0, sumH = 0; int have = 0;
+		fc.Clear(); fh.Clear();
+		// a set whose monsters are mostly its own (a total conversion): where the maps played held five times what the
+		// scan read of them, the scan says nothing about the others either, and they take the played maps' average
+		double playedReal = 0, playedRead = 0;
+		for (int i = 0; i < nm.Size(); i++)
+		{
+			int k = LiveAt(nm[i]);
+			if (k >= 0 && mon[i] >= 0) { playedReal += liveCnt[k]; playedRead += mon[i]; }
+		}
+		bool blind = playedReal >= 10 && playedRead < 0.2 * playedReal;
+		for (int i = 0; i < nm.Size(); i++)
+		{
+			int k = LiveAt(nm[i]);
+			double c = -1, h = -1;
+			if (k >= 0) { c = liveCnt[k]; h = liveHp[k]; }
+			else if (mon[i] >= 0 && !blind) { c = mon[i] * rc; h = hp[i] * rh; }
+			fc.Push(c); fh.Push(h);
+			if (c >= 0) { sumC += c; sumH += h; have++; }
+		}
+		double avC = have > 0 ? sumC / have : max(level.total_monsters, 1), avH = have > 0 ? sumH / have : -1;
+		for (int i = 0; i < nm.Size(); i++) if (fc[i] < 0) { fc[i] = avC; fh[i] = avH; }
+	}
+	// the scale: this set's forecast health a map against Doom II's (the same health table), 0.25 to 10; 1 when unknown
+	clearscope void Rescale()
+	{
+		Array<double> fc, fh;
+		Forecast(fc, fh);
+		double sum = 0; int n = 0;
+		for (int i = 0; i < fh.Size(); i++) if (fh[i] >= 0) { sum += fh[i]; n++; }
 		// (0.25 to 10 since 2026-12-19 06:55, owner: "some mappacks have several hundred per map": at 0.5 to 4 a pack of
 		// 600 monsters a map read as 470)
-		scale = (readMaps > 0 && baseHP > 0) ? clamp((setHP / readMaps) / baseHP, 0.25, 10.0) : 1.0;
+		scale = (n > 0 && baseHP > 0 && sum > 0) ? clamp((sum / n) / baseHP, 0.25, 10.0) : 1.0;
 	}
 
 	// ---- MINIBOSSES BY THE PACK (owner 2026-12-19 06:53-06:57: "i'm willing to offer a second or third chance to fight a
@@ -185,24 +312,26 @@ class RSQMB_MapScan : Service
 	// player's power (a kiosk, a gun level, a gold fountain) comes a fight; one fight a map gives a 9-map pack 9 of them
 	// against Doom II's 30. So: ONE MINIBOSS EVERY N MONSTERS, N = the pack's monsters / Fights a Map Pack (30), kept
 	// between Fewest (60) and Most (250) Monsters a Fight; a map holds its own monsters / N of them, at least 1, at most
-	// Most Minibosses a Map (5). The pack's monsters: the scan's count (an unread map counts as the average) x the
-	// live / scanned ratio of the maps played; with nothing readable ahead (UDMF, custom monsters), every map of the pack
-	// is taken to be like the one being played. Gold needs no change: it comes a fight (the fountain), not a monster.
+	// Most Minibosses a Map (5). The pack is the map's SET (Ensure) and its monsters are the Forecast's.
+	// A SET OF ONE OR TWO MAPS (a single map, a hub's map: RAMP, a Lexicon's lobby) has no climb to Red to keep pace with
+	// (rank.zs MapStep: no ceiling under 3 maps), so it takes Doom II's own pace: 3,733 monsters / the same 30 = one every 124.
+	// Gold needs no change: it comes a fight (the fountain), not a monster.
 	static clearscope double Cv(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
 	clearscope double PackMonsters()
 	{
-		Ensure();
-		if (readMaps > 0) return setMon / readMaps * nm.Size() * Live();
-		int maps = nm.Size();
-		let mo = RSQMB_MapOrder.Get();
-		if (mo) { int i, n; [i, n] = mo.Where(level.MapName); if (n > 0) maps = n; }
-		if (maps <= 0) maps = BASE_MAPS;
-		return double(max(level.total_monsters, 1)) * maps;
+		Array<double> fc, fh;
+		Forecast(fc, fh);
+		double sum = 0;
+		for (int i = 0; i < fc.Size(); i++) sum += fc[i];
+		return sum;
 	}
 	clearscope double FightEvery()
 	{
+		double target = clamp(Cv("rsqmb_bf_pack_fights", 30), 5, 200);
 		double lo = clamp(Cv("rsqmb_bf_space_min", 60), 10, 2000), hi = max(lo, Cv("rsqmb_bf_space_max", 250));
-		return clamp(PackMonsters() / clamp(Cv("rsqmb_bf_pack_fights", 30), 5, 200), lo, hi);
+		Ensure();
+		if (nm.Size() < 3) return clamp(BASE_MON / target, lo, hi);
+		return clamp(PackMonsters() / target, lo, hi);
 	}
 	clearscope int FightsFor(double monsters)
 	{
@@ -210,34 +339,37 @@ class RSQMB_MapScan : Service
 	}
 	// the map being played, by its live count (what Brutal Doom, XMVE and a spawn adjuster really put there)
 	clearscope int MapFights() { return FightsFor(level.total_monsters); }
-	// the whole pack, by the scan (an unread map: the average)
+	// the whole set, by the forecast
 	clearscope int PackFights()
 	{
-		Ensure();
-		if (readMaps <= 0) return FightsFor(level.total_monsters) * max(nm.Size(), 1);
+		Array<double> fc, fh;
+		Forecast(fc, fh);
 		int f = 0;
-		for (int i = 0; i < nm.Size(); i++) f += FightsFor((mon[i] >= 0 ? mon[i] : setMon / readMaps) * Live());
+		for (int i = 0; i < fc.Size(); i++) f += FightsFor(fc[i]);
 		return f;
 	}
 
-	clearscope double Live() const { return liveN > 0 ? liveSum / liveN : 1.0; }
 	clearscope int Index(String m) const { int k = nm.Find(m.MakeUpper()); return k < nm.Size() ? k : -1; }
 
 	clearscope void Report()
 	{
 		Ensure();
-		Console.Printf("RSQMB scan: %d maps in this set (%d read), skill bit %d, monster set: %s (%d of %d types by their own health)", nm.Size(), readMaps, builtFilter, setName, ownHealth, NTYPES);
+		Array<double> fc, fh;
+		Forecast(fc, fh);
+		double rc, rh;
+		[rc, rh] = LiveRatio();
+		Console.Printf("RSQMB scan: %s: %d maps (%d read), skill bit %d, monster set: %s (%d of %d types by their own health)", setId >= 0 ? "this map's set" : "a map on no chain (a set of one)", nm.Size(), readMaps, builtFilter, setName, ownHealth, NTYPES);
+		String per = "";
 		for (int i = 0; i < nm.Size(); i++)
 		{
-			if (mon[i] < 0) Console.Printf("RSQMB scan:   %-8s not read (UDMF or no THINGS)", nm[i]);
-			else Console.Printf("RSQMB scan:   %-8s %4d monsters  %7.0f health  (forecast on the map %7.0f)", nm[i], mon[i], hp[i], hp[i] * Live());
+			int k = LiveAt(nm[i]);
+			if (nm.Size() <= 40) Console.Printf("RSQMB scan:   %-8s %s  forecast %4.0f monsters %7.0f health%s", nm[i], mon[i] < 0 ? "not read       " : String.Format("%4d read, %6.0f", mon[i], hp[i]), fc[i], fh[i], k >= 0 ? " (played: counted)" : "");
+			per = per .. String.Format("%d ", FightsFor(fc[i]));
 		}
-		Console.Printf("RSQMB scan: this set %.0f monsters, %.0f health a map; Doom II %.1f monsters, %.0f health a map (same health table); SCALE x%.2f; live / scanned x%.2f over %d map(s)",
-			readMaps > 0 ? setMon / readMaps : 0, readMaps > 0 ? setHP / readMaps : 0, double(BASE_MON) / BASE_MAPS, baseHP, scale, Live(), liveN);
-		Console.Printf("RSQMB scan: minibosses: the pack holds %.0f monsters, one every %.0f; this map (%d monsters) holds %d; the pack %d in all", PackMonsters(), FightEvery(), level.total_monsters, MapFights(), PackFights());
-		String per = "";
-		for (int i = 0; i < nm.Size(); i++) per = per .. String.Format("%d ", FightsFor((mon[i] >= 0 ? mon[i] : (readMaps > 0 ? setMon / readMaps : level.total_monsters)) * Live()));
-		Console.Printf("RSQMB scan: minibosses a map, in the pack's order: %s", per);
+		Console.Printf("RSQMB scan: this set %.0f monsters, %.0f health a map read; Doom II %.1f monsters, %.0f health a map (same health table); SCALE x%.2f; live / scanned x%.2f by count, x%.2f by health",
+			readMaps > 0 ? setMon / readMaps : 0, readMaps > 0 ? setHP / readMaps : 0, double(BASE_MON) / BASE_MAPS, baseHP, scale, rc, rh);
+		Console.Printf("RSQMB scan: minibosses: the set holds %.0f monsters, one every %.0f; this map (%d monsters) holds %d; the set %d in all", PackMonsters(), FightEvery(), level.total_monsters, MapFights(), PackFights());
+		Console.Printf("RSQMB scan: minibosses a map, in the set's order: %s", per);
 	}
 }
 
@@ -254,9 +386,8 @@ class RSQMB_MapScanRun : EventHandler
 		let scv = CVar.FindCVar("rsqmb_set_scale");
 		if (!sc || !On()) { if (scv) scv.SetFloat(1.0); return; }
 		sc.Ensure();
+		sc.Rescale();
 		if (scv) scv.SetFloat(sc.scale);
-		let dbg = CVar.FindCVar("rsqmb_scan_debug");
-		if (dbg && dbg.GetBool()) sc.Report();
 	}
 
 	override void WorldTick()
@@ -265,23 +396,27 @@ class RSQMB_MapScanRun : EventHandler
 		counted = true;
 		let sc = RSQMB_MapScan.Get();
 		if (!sc || !On()) return;
+		// LEARNED AS YOU PLAY: what is really on this map (a pack's own monsters, a spawn multiplier, XMVE's mix)
+		double real = 0; int cnt = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.bCOUNTKILL && a.health > 0 && !a.bFRIENDLY) { real += a.SpawnHealth(); cnt++; }
+		cnt = max(cnt, level.total_monsters);
+		if (cnt > 0 && !(level.MapName ~== "RSQCLASS"))
+		{
+			int k = sc.LiveAt(level.MapName);
+			if (k < 0) { sc.liveNm.Push(level.MapName.MakeUpper()); sc.liveCnt.Push(cnt); sc.liveHp.Push(real); }
+			else { sc.liveCnt[k] = cnt; sc.liveHp[k] = real; }
+			sc.Rescale();
+			let scv = CVar.FindCVar("rsqmb_set_scale");
+			if (scv) scv.SetFloat(sc.scale);
+		}
 		// told once a map, and only when it holds more than one (Minibosses by the Map Pack)
 		let dyn = CVar.FindCVar("rsqmb_bf_dynamic"); let bon = CVar.FindCVar("rsqmb_enabled");
 		if ((!dyn || dyn.GetBool()) && (!bon || bon.GetBool()) && !(level.MapName ~== "RSQCLASS") && sc.MapFights() > 1)
 			Console.Printf("This map holds %d minibosses.", sc.MapFights());
-		if (sc.liveMap ~== level.MapName) return;
-		int k = sc.Index(level.MapName);
-		if (k < 0 || sc.mon[k] <= 0 || sc.hp[k] <= 0) return;
-		double real = 0;
-		let it = ThinkerIterator.Create("Actor");
-		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && a.bCOUNTKILL && a.health > 0 && !a.bFRIENDLY) real += a.SpawnHealth();
-		if (real <= 0) return;
-		sc.liveMap = level.MapName;
-		sc.liveSum += real / sc.hp[k];
-		sc.liveN++;
 		let dbg = CVar.FindCVar("rsqmb_scan_debug");
-		if (dbg && dbg.GetBool()) Console.Printf("RSQMB scan: %s live %.0f health against %.0f scanned (x%.2f); running x%.2f over %d map(s)", level.MapName, real, sc.hp[k], real / sc.hp[k], sc.Live(), sc.liveN);
+		if (dbg && dbg.GetBool()) sc.Report();
 	}
 
 	override void NetworkProcess(ConsoleEvent e)

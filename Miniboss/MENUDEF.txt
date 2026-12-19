@@ -447,7 +447,7 @@ OptionMenu "RSQMB_Test"
 	Command "Empty Big Boss Bar", "netevent rsqmb_exfill 0"
 	StaticText " "
 	StaticText "Map Set", 1
-	// tip: Reads the maps you loaded and counts their monsters before you play them, and sizes the set against Doom II (about 117 monsters a map). RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II.
+	// tip: Reads the maps of the set you are playing (Doom, Hexen and UDMF formats) and counts their monsters before you play them, sizes the set against Doom II (about 117 monsters a map), and corrects itself from the maps you have played. RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II.
 	Option "Map Set Scan", "rsqmb_scan", "OnOff"
 	// tip: Prints the scan to the console: each map's monsters and health, Doom II's, and the scale.
 	Command "Print Map Set Scan", "netevent rsqmb_scan"
