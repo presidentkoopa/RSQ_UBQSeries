@@ -1250,17 +1250,29 @@ vec3 RF_Wet(inout Material m, vec3 n)
 	float dustA = (fall == 3 || fall == 5) ? amt : 0.0;
 	if (fall == 2) k = 0.0;                                   // (snow falling: the ground is not running with water)
 	if (k <= 0.0 && snow <= 0.0 && dustA <= 0.0) return vec3(0.0);
-	// the foot of a step: the nearest floor edge, when the floor beyond it is higher (the edges' own heights, RSTLGLX)
+	// the foot of a step: the nearest floor edge, when the floor beyond it is higher (the edges' own heights, RSTLGLX).
+	// (Owner 2026-12-19 11:35: "all of your weather renders with things pooling are only at 90 degree angles": the
+	// first cut asked ONE 16 unit square for its edge, so a pool was a straight band with squared ends, and it reached
+	// the same distance everywhere. Now the four squares round the pixel each say how far their edge is and the
+	// answers are blended, and how far a pool reaches from the step varies along it: an uneven edge at any angle.)
 	float foot = 0.0;
 	{
-		ivec2 tq = ivec2(floor(pixelpos.xz / 16.0));
-		ivec2 wq = RF_W(tq);
-		vec3 qa = floor(texelFetch(glftex, wq + ivec2(256, 0), 0).rgb * 255.0 + 0.5);
-		vec2 fe; float fd;
-		if (RF_EdgeGet(wq, false, 0, qa, fe, fd))
+		float reach = 26.0 + 44.0 * RF_Blotch(pixelpos.xz / 37.0 + 5.3);
+		vec2 pq = pixelpos.xz / 16.0 - 0.5;
+		ivec2 bq = ivec2(floor(pq));
+		vec2 fq2 = fract(pq);
+		for (int j = 0; j < 4; j++)
 		{
+			ivec2 tq = bq + ivec2(j & 1, j >> 1);
+			ivec2 wq = RF_W(tq);
+			vec3 qa = floor(texelFetch(glftex, wq + ivec2(256, 0), 0).rgb * 255.0 + 0.5);
+			vec2 fe; float fd;
+			if (!RF_EdgeGet(wq, false, 0, qa, fe, fd)) continue;
 			float ez = RF_EdgeZ(wq, false).x;
-			if (ez < 1.0e5 && ez > pixelpos.y + 6.0) foot = 1.0 - smoothstep(6.0, 48.0, fd - dot(pixelpos.xz - (vec2(tq) + 0.5) * 16.0, fe));
+			if (ez > 1.0e5 || ez < pixelpos.y + 6.0) continue;
+			float pd = fd - dot(pixelpos.xz - (vec2(tq) + 0.5) * 16.0, fe);
+			float wgt = ((j & 1) == 1 ? fq2.x : 1.0 - fq2.x) * ((j >> 1) == 1 ? fq2.y : 1.0 - fq2.y);
+			foot += wgt * (1.0 - smoothstep(4.0, reach, pd));
 		}
 	}
 	vec3 lit = vec3(0.0);

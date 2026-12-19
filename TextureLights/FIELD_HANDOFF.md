@@ -1265,3 +1265,13 @@ Fix: every one of the six tests asks `lfEnd > 0` first (source `gitd_experimenta
 `tools/field/merge_packs.py` patches the owner's built pack the same way, refusing to build if it cannot).
 Checked (run sav7, Variety off, Classic Doom): 747474 / C2AF88 before the save and the same after the load.
 NOT checked: a real life flash from RSQ Score (its end now also marks the map for a rewrite for 3 tics, not 1).
+
+### Pools and drifts at any angle (2026-12-19 11:45; owner 11:35: "all of your weather renders with things pooling are only at 90^ angles did you see that?")
+
+He was right about the pictures: the test yard (rig07) had only right-angle steps, and the first cut asked ONE
+16 unit square for its edge, so a pool was a straight band with squared ends reaching the same distance everywhere.
+`field.glsl RF_Wet`: the four squares round the pixel each give the distance to their own edge and the answers are
+blended; the reach varies along the step (26 to 70 units, soft noise). New test yard `TestRig/maps/rig08.wad`
+(make_rig08.py): a diamond (45 degrees), a slanted block (27 degrees), an octagon. SEEN: snow drifts follow the
+45 and the 27 degree edges with an uneven outer edge (proof/ground_weather_steps_at_other_angles.png). Rain's puddle
+at those steps is there but FAINT in the pictures (a slightly glossier band): not convincing yet. Octagon: not looked at.
