@@ -171,9 +171,10 @@ The licence of Gun Bonsai, and of the files here that derive from it, is in **CO
 - **RSQ Melee's** bursts (kiddolink's "VFX Hit Impact", bought for this series) and sparks are played by name, not
   shipped here.
 - **id Software / GZDoom:** a stock sound played by name (the ice break).
-- **presidentkoopa:** the arcade menu sounds (`sounds/rsqgb_*.ogg`, SNDINFO.rsq): moving and choosing on the STATUS and
-  level-up screens, and the Doom main menu's select (each pick on the main menu, game mode, episode and difficulty screens and the
-  difficulty's "are you sure?" message, and only there).
+- **presidentkoopa:** the six arcade menu sounds (`sounds/rsqgb_*.ogg`, SNDINFO.rsq). select (three pitches): moving and
+  tuning; win: picking a level-up's upgrade; confirm: turning an upgrade on or off; countdown: a level-up screen opens;
+  denied: refusing a level, and No to the difficulty's "are you sure?"; insertcoin: each pick on the way into a game
+  (main menu, game mode, episode, difficulty, Yes to the "are you sure?").
 - **QuestZDoom** (Emawind and Team Beef): the engine and its two-hand weapon API.
 
 ---

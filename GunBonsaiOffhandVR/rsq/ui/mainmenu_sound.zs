@@ -8,7 +8,8 @@
 //     an episode, a difficulty that asks to confirm);
 //   - the menus close from the difficulty select or its message: a difficulty was chosen, or the message answered Yes,
 //     and the game starts. Back (Escape, No) never closes to nothing from there, it returns one menu.
-// rsqgb/menu/main plays on the menu's own channel, over the stock beep.
+// rsqgb/menu/main (insertcoin) plays on the menu's own channel, over the stock beep. No (or Escape) to the "are you
+// sure?" plays rsqgb/menu/denied (owner 19:05).
 //
 // A StaticEventHandler so it is alive on the title screen too, before any map.
 class RSQGB_MenuSounds : StaticEventHandler
@@ -17,6 +18,7 @@ class RSQGB_MenuSounds : StaticEventHandler
 	ui bool hadMenu;       // a menu was open last tic
 	ui bool lastWasPath;   // lastMenu is one of the menus on the way into a game
 	ui bool lastWasStart;  // lastMenu is the difficulty select or a message over it
+	ui bool lastWasAsk;    // lastMenu is the difficulty's "are you sure?" message
 
 	static ui Name MenuName(Menu m)
 	{
@@ -32,20 +34,25 @@ class RSQGB_MenuSounds : StaticEventHandler
 			|| n == 'EpisodeMenu' || n == 'SkillMenu';
 	}
 
+	// the difficulty's "are you sure?" message (Brutal Doom's mustconfirm)
+	static ui bool IsAsk(Menu m)
+	{
+		return m && m is "MessageBoxMenu" && m.mParentMenu && MenuName(m.mParentMenu) == 'SkillMenu';
+	}
+
 	// the difficulty select, or the "are you sure?" message opened over it
 	static ui bool IsStart(Menu m)
 	{
 		if (!m) return false;
-		if (MenuName(m) == 'SkillMenu') return true;
-		return m is "MessageBoxMenu" && m.mParentMenu && MenuName(m.mParentMenu) == 'SkillMenu';
+		return MenuName(m) == 'SkillMenu' || IsAsk(m);
 	}
 
-	ui void Play()
+	ui void Play(Sound snd = "rsqgb/menu/main")
 	{
 		float vol = 1.0;
 		let cv = CVar.FindCVar("snd_menuvolume");
 		if (cv) vol = cv.GetFloat();
-		S_StartSound("rsqgb/menu/main", CHAN_VOICE, CHANF_UI, vol, ATTN_NONE);
+		S_StartSound(snd, CHAN_VOICE, CHANF_UI, vol, ATTN_NONE);
 	}
 
 	override void UiTick()
@@ -60,13 +67,17 @@ class RSQGB_MenuSounds : StaticEventHandler
 			lastMenu = null;
 			lastWasPath = false;
 			lastWasStart = false;
+			lastWasAsk = false;
 			return;
 		}
 		if (hadMenu && m == lastMenu) return;
 		if (hadMenu && lastMenu && lastWasPath && m.mParentMenu == lastMenu) Play();
+		// No (or Escape) to the "are you sure?": back on the difficulty select (owner 19:05: denied)
+		else if (hadMenu && lastWasAsk && MenuName(m) == 'SkillMenu') Play("rsqgb/menu/denied");
 		hadMenu = true;
 		lastMenu = m;
 		lastWasPath = IsPath(m);
 		lastWasStart = IsStart(m);
+		lastWasAsk = IsAsk(m);
 	}
 }

@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-18: Gun Bonsai VR, all six arcade menu sounds (owner 19:05)
+
+- **confirm** turns an upgrade on or off on the STATUS screen (it was win's sound); **win** stays for picking a
+  level-up's upgrade.
+- **countdown** plays when a level-up screen opens.
+- **denied** (its double buzz, cut from 2 s to 0.4 s and turned down) plays when you refuse a level, and when you
+  answer No to the difficulty's "are you sure?".
+- **select** comes in three pitches, picked at random, so moving through a list doesn't repeat one blip.
+- **insertcoin** is unchanged: each pick on the way into a game.
+
 ## 2026-12-18: Visual Rewards, the Boss fight and DOWN music no longer restart your song (owner 18:46)
 
 - **Scene Music Mode: Over My Music** (`rsqvr_scene_mode`, the new default). A Boss fight's or DOWN's track plays over

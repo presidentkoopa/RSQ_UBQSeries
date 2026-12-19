@@ -43,6 +43,7 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 	override void Init(Menu parent)
 	{
 		super.Init(parent);
+		MenuSound("rsqgb/menu/levelup");   // countdown (owner 12-18 19:05): a level waits, choose
 		isPlayer = ForPlayer();
 		let st = data.stats;
 		giver = st ? st.currentEffectGiver : null;
@@ -122,6 +123,10 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 			{
 				picked = true;
 				EventHandler.SendNetworkEvent("bonsai-choose-level-up-option", -1);
+				// denied (owner 12-18 19:05): the level is refused. Closed here, not by super, whose back beep would cut it
+				MenuSound("rsqgb/menu/denied");
+				Close();
+				return true;
 			}
 			return super.MenuEvent(mkey, fromcontroller);
 		}
@@ -329,7 +334,7 @@ class RSQUI_StatusMenu : RSQUI_Menu
 			if (r && r.kind != 0)
 			{
 				if (r.kind == 1) SendHand(r.hand);
-				MenuSound("rsqgb/menu/choose");
+				MenuSound("rsqgb/menu/toggle");
 				EventHandler.SendNetworkEvent("bonsai-toggle-upgrade", r.kind == 1 ? 1 : 0, r.index);
 			}
 			else if (r) JumpTo(1, r.hand);
