@@ -224,7 +224,9 @@ class RSQGB_Upgrade_GrenadeBelt : RSQGB_CapUpgrade
 	// RSQ Miniboss's won Boss fight (RSQGB_Service "boss.won"): one grenade, with the card taken and on
 	static void BossWon(PlayerPawn p)
 	{
-		if (RSQGB_Series.Perk(p, "GrenadeBelt") > 0) p.GiveInventory("RSQGN_Ammo", 1);
+		String gn = "RSQGN_Ammo";	// by name: a literal would be checked at compile time, and Gun Bonsai VR must load without RSQ Grenade
+		class<Inventory> gc = gn;
+		if (gc && RSQGB_Series.Perk(p, "GrenadeBelt") > 0) p.GiveInventory(gc, 1);
 	}
 }
 
