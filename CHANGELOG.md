@@ -3,6 +3,28 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: minibosses by the map pack (owner 06:53-06:57)
+
+Owner: "i'm willing to offer a second or third chance to fight a miniboss per map ... remember not all mappacks have 32
+maps ... some mappacks have several hundred per map ... so it needs to be dynamic". Rig: compiled and booted in the
+owner's load order; the counts below were read there. No fight was fought; not in the headset.
+
+- **RSQ Miniboss, Minibosses by the Map Pack** (on; needs Map Set Scan): a map holds one miniboss for every N of its
+  monsters. N is the pack's monsters divided by Minibosses a Map Pack (30), kept between Fewest Monsters a Miniboss
+  (60) and Most Monsters a Miniboss (250). A map holds at least 1 and at most Most Minibosses a Map (5). Off: Per Map
+  Cap (1) on every map, as before. Why: monster color climbs to Red over the pack's length whatever that is, while a
+  kiosk, a gun level and a gold fountain come a fight, so one a map gave a 9-map pack 9 of them against Doom II's 30.
+- **Rig:** Doom II, one every 130 monsters: 2 on MAP09, MAP10 and MAP19, 1 elsewhere, 35 in the pack. Maps of Chaos
+  Overkill (229 a map), one every 250: 2 on three maps, 35 in the pack. The Way id Did It: 37. By the rule, not run:
+  9 maps of 120 give 2 a map; 32 maps of 600 give 2 to 3.
+- **A map with more than one says so** a second after it starts: "This map holds 2 minibosses."
+- **A pack that cannot be read ahead** (UDMF maps, custom monsters): every map is taken to be like the one being played.
+- **Meter Follows Map Size** now fills for each of the map's minibosses in turn, and slows down to x0.1 (was x0.25).
+- **The pack scale** (RSQ Miniboss's scan, Gun Bonsai VR's level costs) runs x0.25 to x10 (was x0.5 to x4), so a pack
+  of 600 monsters a map is read as that and not as 470.
+- **Kiosk prices do not follow the pack.** Gold comes a fight (the fountain), not a monster, so more fights bring
+  their own gold.
+
 ## 2026-12-19: raised monsters pay a quarter, LUCKY says it re-rolls, the Rank ceiling follows map size (owner 06:38)
 
 Rig: the three pk3s compiled and booted in the owner's load order; the numbers marked rig were read there. Not in the

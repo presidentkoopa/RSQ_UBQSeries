@@ -174,7 +174,50 @@ class RSQMB_MapScan : Service
 		baseHP = 0;
 		for (int t = 0; t < NTYPES; t++) baseHP += BASE_D2[t] * typeHP[t];
 		baseHP /= BASE_MAPS;
-		scale = (readMaps > 0 && baseHP > 0) ? clamp((setHP / readMaps) / baseHP, 0.5, 4.0) : 1.0;
+		// (0.25 to 10 since 2026-12-19 06:55, owner: "some mappacks have several hundred per map": at 0.5 to 4 a pack of
+		// 600 monsters a map read as 470)
+		scale = (readMaps > 0 && baseHP > 0) ? clamp((setHP / readMaps) / baseHP, 0.25, 10.0) : 1.0;
+	}
+
+	// ---- MINIBOSSES BY THE PACK (owner 2026-12-19 06:53-06:57: "i'm willing to offer a second or third chance to fight a
+	// miniboss per map ... remember not all mappacks have 32 maps ... some mappacks have several hundred per map ... so it
+	// needs to be dynamic"). Monster color climbs to Red over the pack's length whatever that length is, while the
+	// player's power (a kiosk, a gun level, a gold fountain) comes a fight; one fight a map gives a 9-map pack 9 of them
+	// against Doom II's 30. So: ONE MINIBOSS EVERY N MONSTERS, N = the pack's monsters / Fights a Map Pack (30), kept
+	// between Fewest (60) and Most (250) Monsters a Fight; a map holds its own monsters / N of them, at least 1, at most
+	// Most Minibosses a Map (5). The pack's monsters: the scan's count (an unread map counts as the average) x the
+	// live / scanned ratio of the maps played; with nothing readable ahead (UDMF, custom monsters), every map of the pack
+	// is taken to be like the one being played. Gold needs no change: it comes a fight (the fountain), not a monster.
+	static clearscope double Cv(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	clearscope double PackMonsters()
+	{
+		Ensure();
+		if (readMaps > 0) return setMon / readMaps * nm.Size() * Live();
+		int maps = nm.Size();
+		let mo = RSQMB_MapOrder.Get();
+		if (mo) { int i, n; [i, n] = mo.Where(level.MapName); if (n > 0) maps = n; }
+		if (maps <= 0) maps = BASE_MAPS;
+		return double(max(level.total_monsters, 1)) * maps;
+	}
+	clearscope double FightEvery()
+	{
+		double lo = clamp(Cv("rsqmb_bf_space_min", 60), 10, 2000), hi = max(lo, Cv("rsqmb_bf_space_max", 250));
+		return clamp(PackMonsters() / clamp(Cv("rsqmb_bf_pack_fights", 30), 5, 200), lo, hi);
+	}
+	clearscope int FightsFor(double monsters)
+	{
+		return clamp(int(monsters / FightEvery() + 0.5), 1, clamp(int(Cv("rsqmb_bf_dyn_cap", 5)), 1, 10));
+	}
+	// the map being played, by its live count (what Brutal Doom, XMVE and a spawn adjuster really put there)
+	clearscope int MapFights() { return FightsFor(level.total_monsters); }
+	// the whole pack, by the scan (an unread map: the average)
+	clearscope int PackFights()
+	{
+		Ensure();
+		if (readMaps <= 0) return FightsFor(level.total_monsters) * max(nm.Size(), 1);
+		int f = 0;
+		for (int i = 0; i < nm.Size(); i++) f += FightsFor((mon[i] >= 0 ? mon[i] : setMon / readMaps) * Live());
+		return f;
 	}
 
 	clearscope double Live() const { return liveN > 0 ? liveSum / liveN : 1.0; }
@@ -191,6 +234,10 @@ class RSQMB_MapScan : Service
 		}
 		Console.Printf("RSQMB scan: this set %.0f monsters, %.0f health a map; Doom II %.1f monsters, %.0f health a map (same health table); SCALE x%.2f; live / scanned x%.2f over %d map(s)",
 			readMaps > 0 ? setMon / readMaps : 0, readMaps > 0 ? setHP / readMaps : 0, double(BASE_MON) / BASE_MAPS, baseHP, scale, Live(), liveN);
+		Console.Printf("RSQMB scan: minibosses: the pack holds %.0f monsters, one every %.0f; this map (%d monsters) holds %d; the pack %d in all", PackMonsters(), FightEvery(), level.total_monsters, MapFights(), PackFights());
+		String per = "";
+		for (int i = 0; i < nm.Size(); i++) per = per .. String.Format("%d ", FightsFor((mon[i] >= 0 ? mon[i] : (readMaps > 0 ? setMon / readMaps : level.total_monsters)) * Live()));
+		Console.Printf("RSQMB scan: minibosses a map, in the pack's order: %s", per);
 	}
 }
 
@@ -217,7 +264,12 @@ class RSQMB_MapScanRun : EventHandler
 		if (counted || level.maptime < 35) return;
 		counted = true;
 		let sc = RSQMB_MapScan.Get();
-		if (!sc || !On() || sc.liveMap ~== level.MapName) return;
+		if (!sc || !On()) return;
+		// told once a map, and only when it holds more than one (Minibosses by the Map Pack)
+		let dyn = CVar.FindCVar("rsqmb_bf_dynamic"); let bon = CVar.FindCVar("rsqmb_enabled");
+		if ((!dyn || dyn.GetBool()) && (!bon || bon.GetBool()) && !(level.MapName ~== "RSQCLASS") && sc.MapFights() > 1)
+			Console.Printf("This map holds %d minibosses.", sc.MapFights());
+		if (sc.liveMap ~== level.MapName) return;
 		int k = sc.Index(level.MapName);
 		if (k < 0 || sc.mon[k] <= 0 || sc.hp[k] <= 0) return;
 		double real = 0;

@@ -277,7 +277,7 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 - **Assumed monster set:** each type's health is its replacement's own, or, for a spawner, the table of the set that is
   loaded (Brutal Doom 22 + XMVE's expected mix; Brutal Doom 22; Doom).
 - **Baseline:** Doom II MAP01-32, Ultra-Violence, 3,733 monsters, valued with the same health table.
-- **Scale:** the set's health a map / Doom II's, 0.5 to 4, in `rsqmb_set_scale` for any mod to read by name.
+- **Scale:** the set's health a map / Doom II's, 0.25 to 10 (0.5 to 4 until 06:57), in `rsqmb_set_scale` for any mod to read by name.
 - **Extrapolated:** a second into each map the real monster health is counted and the ratio to the scan kept ("live /
   scanned"), for the report's forecasts of maps not played yet.
 - **What adjusts today:** RSQ Gun Bonsai VR's level costs (Expanded Gun Bonsai, Scale Costs to the Map Set). XP is the one
@@ -334,6 +334,15 @@ on by default and gates only Gun Bonsai VR's own extras.
 | 6.9 Raised monsters (owner 06:38: "all thre, at your discresion") | A body that already paid gives 25% of its Score base and 25% of its gun XP when raised and killed again; kill bits untouched | Score `handler.zs` (`rs_score_risenpercent`); Gun Bonsai VR `growth.zs WorldThingRevived`, `PerPlayerStats.zsc GetXPForDamage` (`rsq_gb_risen_xp`) | one Imp killed, raised, killed: Score 75 then 15; XP 60, 15, 15 |
 | 6.4 LUCKY | The card says it re-rolls: "1 LIFE: +1 RARITY, NEW EFFECT" | Miniboss `kiosk.zs` | text only |
 | 6.5 Rank ceiling | Ceiling Follows Map Size: the map's place in its set counted in scanned monster health (maps before it / maps before the second-to-last) | Miniboss `mapchain.zs HealthShare`, `rank.zs CeilTier` (`rsqmb_rank_ceil_size`) | Doom II, BD22 + XMVE: Cyan from MAP10 (by maps MAP07), Yellow MAP17 (MAP15), Red MAP28 (MAP27) |
+
+| Minibosses a map (owner 06:53-06:57: "it needs to be dynamic") | One every N monsters; N = the pack's monsters / 30, kept 60 to 250; a map holds 1 to 5. The meter fills for each in turn (x0.1 to x2) | Miniboss `mapscan.zs FightEvery / MapFights / PackFights`, `bossfight.zs MapCap` (`rsqmb_bf_dynamic`, `_pack_fights`, `_space_min`, `_space_max`, `_dyn_cap`) | Doom II: N 130, 2 on MAP09/10/19, 35 in the pack; Maps of Chaos Overkill: N 250, 35; The Way id Did It: 37 |
+
+**Why the pack and not a flat count:** the Rank ceiling takes monster color to Red over the pack's own length, and
+everything the player gains from a miniboss (kiosk purchase, gun level, fountain of 200 to 560 gold, life crate,
+cigarette) comes a fight. Aiming every pack at about 30 fights keeps the two in step. **Kiosk prices are not scaled:**
+gold's default source is the fountain, which comes with the fight. **Not sized:** a pack past 250 monsters a fight
+(32 maps of 600) gets more than 30 fights (about 75), each with its kiosk; and Rank from wins and life crates multiply
+with the fights on a map.
 
 **6.9's gap:** a Brutal Doom death that removes the monster and leaves a separate body (a few of those bodies' raise
 states spawn a fresh monster) is a new monster to both mods and pays as a late arrival (Raised Monster Pay, 100).

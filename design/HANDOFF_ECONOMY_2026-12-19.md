@@ -20,6 +20,9 @@ gun XP (kill bits untouched), LUCKY's card says it re-rolls the effect, and the 
 the maps (ECONOMY.md section 11's last rows). Still unanswered by the owner: whether "no change to minibosses" meant
 keep the built 1 gun level for a miniboss win or go back to +1 player level. Nothing is headset-tested.
 
+**07:20:** Minibosses by the Map Pack is built and on (ECONOMY.md section 11): one miniboss every N monsters, N from
+the pack. The owner will test it "for a few days". The pack scale's limits are 0.25 to 10 now.
+
 ## Where things stand (as of 04:55)
 
 - **The economy study is done and nothing has been changed because of it.** `design/ECONOMY.md` is the summary the

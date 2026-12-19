@@ -230,13 +230,13 @@ class TFLV_WeaponInfo : Object play {
   // SCALED TO THE MAP SET (owner 2026-12-19 05:59: "adjust this dynamically depending on maps and monsters detected"):
   // RSQ Miniboss's map set scan (its mapscan.zs) writes rsqmb_set_scale, the loaded set's monster health a map against
   // Doom II's, which these costs were sized on. With Expanded Gun Bonsai on and Scale Costs to the Map Set on
-  // (rsq_gb_set_scale), every level cost is multiplied by it (0.5 to 4): a set with twice Doom II's monsters a map costs
+  // (rsq_gb_set_scale), every level cost is multiplied by it (0.25 to 10): a set with twice Doom II's monsters a map costs
   // twice the XP a level, so it pays the same levels a map. 1 without the scan, on Doom II, or with Expanded off.
   static double RSQ_SetScale() {
     let on = CVar.FindCVar("rsq_gb_set_scale");
     if (on && on.GetInt() == 0) return 1.0;
     let c = CVar.FindCVar("rsqmb_set_scale");
-    return c ? clamp(c.GetFloat(), 0.5, 4.0) : 1.0;
+    return c ? clamp(c.GetFloat(), 0.25, 10.0) : 1.0;   // (0.5 to 4 until 2026-12-19 06:55: packs of several hundred monsters a map)
   }
   static double RSQ_CostOf(double level) {
     double step = RSQ_LevelStep();

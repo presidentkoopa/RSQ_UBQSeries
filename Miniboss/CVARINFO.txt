@@ -16,6 +16,11 @@ nosave int    rsqmb_bf_cooldown   = 90;     // seconds after one began before th
 nosave int    rsqmb_bf_cap1       = 1;      // most Bossfights a map (owner 2026-11-25: "limit minibosses to one per map?"; renamed from rsqmb_bf_cap, 2, so a saved 2 does not hold)
 nosave int    rsqmb_bf_minhp      = 40;     // it waits while your health is under this
 nosave int    rsqmb_bf_busy       = 3;      // it waits while more awake monsters than this are after you within 1536
+nosave bool   rsqmb_bf_dynamic    = true;   // Minibosses by the Map Pack (owner 2026-12-19 06:57): one miniboss every N monsters, N = the pack's monsters / rsqmb_bf_pack_fights kept between rsqmb_bf_space_min and rsqmb_bf_space_max; off: rsqmb_bf_cap1 a map
+nosave int    rsqmb_bf_pack_fights = 30;    // ...the minibosses a whole map pack is aimed at (Doom II: about one a map)
+nosave int    rsqmb_bf_space_min  = 60;     // ...never fewer monsters than this between two of them
+nosave int    rsqmb_bf_space_max  = 250;    // ...never more
+nosave int    rsqmb_bf_dyn_cap    = 5;      // ...the most on one map
 nosave bool   rsqmb_bf_mapsize    = true;   // Meter Follows Map Size (owner 2026-12-19): the meter's fill x 117 / the map's monsters (x0.25 to x2), so the miniboss comes about as far into a big map as into Doom II's
 nosave bool   rsqmb_bf_ignore     = true;  // Ignore Spawn Restrictions (owner 11-06): a due Bossfight comes regardless of Too Early, Low Health, Near Exit, Too Busy and No Room (bossfight.zs Guard / PlanArrival)
 nosave float  rsqmb_bf_near       = 384;    // the arrival spot: at least this far from you (map units; 32 = 1 m)

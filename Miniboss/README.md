@@ -148,7 +148,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Kiosk | On | A Boss won drops a kiosk of legendary weapons to buy with gold. |
 | **Boss Meter** | | |
 | Meter Speed | 1 (0.25 to 4) | Multiplies everything that fills the Boss meter. |
-| Meter Follows Map Size | On | The meter fills slower on a map with many monsters and faster on a small one, so the miniboss comes about as far into any map as it does on an average Doom II map. Off: the same fill on every map. |
+| Meter Follows Map Size | On | The meter fills slower on a map with many monsters and faster on a small one, so each miniboss comes about as far into its share of the map as it does on an average Doom II map. Off: the same fill on every map. |
 | Meter Fills From | Both | What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both. |
 | Score Style Fill | 0.25 (0 to 2) | Meter points for each Score style point. |
 | Gun Bonsai XP Fill | 0.2 (0 to 2) | Meter points for each Gun Bonsai XP point. |
@@ -159,7 +159,12 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Arrives By Itself | 60 (0 to 300) | Seconds after the meter fills that the Boss comes by itself (0: only when called). |
 | Map Start Wait | 60 (0 to 300) | Never in a map's first this many seconds. |
 | Cooldown | 90 (0 to 600) | Seconds after one Boss began before the next may come. |
-| Per Map Cap | 1 (1 to 10) | The most Bosses a map. |
+| Minibosses by the Map Pack | On | A map holds one miniboss for every so many monsters, worked out from the map pack you loaded: a short pack or a pack of huge maps gets more than one a map, so every pack brings about the same number of fights on the way to Red. Needs Map Set Scan. Off: Per Map Cap on every map. |
+| Minibosses a Map Pack | 30 (10 to 60) | The minibosses a whole map pack is aimed at. Its monsters divided by this is how many monsters stand between two minibosses. |
+| Fewest Monsters a Miniboss | 60 (20 to 200) | Never fewer monsters than this between two minibosses, however short the pack. |
+| Most Monsters a Miniboss | 250 (100 to 1000) | Never more monsters than this between two minibosses, however big the pack. |
+| Most Minibosses a Map | 5 (1 to 10) | The most minibosses on one map with Minibosses by the Map Pack on. |
+| Per Map Cap | 1 (1 to 10) | The minibosses on every map with Minibosses by the Map Pack off. |
 | Wait Under Health | 40 (0 to 100) | The Boss waits while your health is under this. |
 | Wait Over Monsters | 3 (0 to 20) | The Boss waits while more awake monsters than this are after you. |
 | Ignore Spawn Restrictions | On | A due Boss comes regardless of the map start, low health, the exit, busy fights and room. |
@@ -462,7 +467,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 - Use is not taken from the engine: the press that calls a fight also does whatever Use does where you stand.
 - With the meter full, any Use press while the gold card shows, or within 2 s of a pulse check (the card lingers), calls the fight, even one meant for a door.
 - The card needs VR hand poses; out of VR a fight only comes by itself.
-- One Boss a map (Per Map Cap 1); after it the meter fills no more on that map and the Big Boss bar shows in its place.
+- A map holds one miniboss for about every 124 monsters on Doom II (Minibosses by the Map Pack: the number follows the pack you loaded); after its last the meter fills no more on that map and the Big Boss bar shows in its place.
 - The kiosk needs BD22 VR Reloaded's kiosk service (it needs LegenDoom) and RSQ Score; without them a won Boss drops its legendary as before. Offers are only for guns you carry, a different gun each (fewer offers when you carry fewer; a Big Boss's kiosk repeats a gun with another effect instead); with none, there is no kiosk. One legendary a gun: the kiosk's guns are yours without a legendary where you have them; when every gun of yours has one, its offers say THIS GUN HAS A LEGENDARY ALREADY and are refused before any gold is taken. One weapon a kiosk (REPAIR is not limited).
 - Nothing in a fight changes colour or body: RSQ Monsters' tier changes are turned back while it is on, and Rank waits to write the world tier until it ends.
 - A thrall drops no gun.

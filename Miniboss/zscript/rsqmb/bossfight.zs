@@ -203,7 +203,19 @@ extend class RSQMB_Handler
 	bool BfBusy() { return arrPhase != 0 || (bfBoss && !bfBoss.done); }
 
 	// this map has had its Boss (Per Map Cap reached) and no fight is on or landing
-	clearscope bool MapBossDone() const { return bfCount >= CI('rsqmb_bf_cap1', 1) && !arrPhase && !(bfBoss && !bfBoss.done); }
+	clearscope bool MapBossDone() const { return bfCount >= MapCap() && !arrPhase && !(bfBoss && !bfBoss.done); }
+	// HOW MANY MINIBOSSES THIS MAP MAY HAVE (owner 2026-12-19 06:57): with Minibosses by the Map Pack on, the map's own
+	// monsters / the pack's monsters a fight (mapscan.zs RSQMB_MapScan.MapFights), 1 to Most Minibosses a Map; off, or
+	// with Map Set Scan off, Per Map Cap as before
+	clearscope int MapCap() const
+	{
+		if (CI('rsqmb_bf_dynamic', 1) != 0 && CI('rsqmb_scan', 1) != 0)
+		{
+			let sc = RSQMB_MapScan.Get();
+			if (sc) return sc.MapFights();
+		}
+		return max(1, CI('rsqmb_bf_cap1', 1));
+	}
 
 	void Fill(RSQMB_Meter m, double pts, String why)
 	{
@@ -221,7 +233,9 @@ extend class RSQMB_Handler
 		// twentieth of a 500-monster one, and most of a 27-monster one. Its fill is scaled by 117 / the map's own monsters
 		// (level.total_monsters, which has what Brutal Doom and XMVE spawned), from x0.25 on the biggest maps to x2 on the
 		// smallest, so the miniboss comes about as far into any map as it does on Doom II's.
-		if (CI('rsqmb_bf_mapsize', 1) != 0 && level.total_monsters > 0) sp *= clamp(117.0 / level.total_monsters, 0.25, 2.0);
+		// (2026-12-19 06:57: x the map's minibosses, MapCap, so each of a big map's fights comes as far into its own share
+		// of the map; and down to x0.1, so a map of several hundred a fight is not read as 470)
+		if (CI('rsqmb_bf_mapsize', 1) != 0 && level.total_monsters > 0) sp *= clamp(117.0 * MapCap() / level.total_monsters, 0.1, 2.0);
 		m.fill = min(1000.0, m.fill + pts * sp);
 		if (debug) Console.Printf("RSQMB meter +%.1f (%s) -> %.0f", pts * sp, why, m.fill);
 		if (m.fill >= 1000.0) Ready(m);
@@ -771,7 +785,7 @@ extend class RSQMB_Handler
 		if (rosterCls.Size() == 0) return "No Boss: No Monsters";
 		bool ign = IgnoreRestrictions();
 		if (!ign && now < CI('rsqmb_bf_first', 60) * TICRATE) return "No Boss: Too Early";
-		if (!big && bfCount >= CI('rsqmb_bf_cap1', 1)) return "No Boss: Map Limit";   // (a Big Boss is never held by it: bigboss.zs)
+		if (!big && bfCount >= MapCap()) return "No Boss: Map Limit";   // (a Big Boss is never held by it: bigboss.zs)
 		if (bfAny && now - bfLastTic < CI('rsqmb_bf_cooldown', 90) * TICRATE) return "No Boss: Cooldown";
 		if (ign)
 		{

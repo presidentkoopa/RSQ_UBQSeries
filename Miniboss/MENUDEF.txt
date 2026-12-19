@@ -151,7 +151,7 @@ OptionMenu "RSQMB_Test"
 	StaticText "Boss Meter", 1
 	// tip: Multiplies everything that fills the Boss meter.
 	Slider "Meter Speed", "rsqmb_bf_speed", 0.25, 4, 0.25, 2
-	// tip: The meter fills slower on a map with many monsters and faster on a small one, so the miniboss comes about as far into any map as it does on an average Doom II map. Off: the same fill on every map.
+	// tip: The meter fills slower on a map with many monsters and faster on a small one, so each miniboss comes about as far into its share of the map as it does on an average Doom II map. Off: the same fill on every map.
 	Option "Meter Follows Map Size", "rsqmb_bf_mapsize", "OnOff"
 	// tip: What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both.
 	Option "Meter Fills From", "rsqmb_bf_from", "RSQMB_FillFrom"
@@ -173,7 +173,17 @@ OptionMenu "RSQMB_Test"
 	Slider "Map Start Wait", "rsqmb_bf_first", 0, 300, 10, 0
 	// tip: Seconds after one Boss began before the next may come.
 	Slider "Cooldown", "rsqmb_bf_cooldown", 0, 600, 10, 0
-	// tip: The most Bosses a map.
+	// tip: A map holds one miniboss for every so many monsters, worked out from the map pack you loaded: a short pack or a pack of huge maps gets more than one a map, so every pack brings about the same number of fights on the way to Red. Needs Map Set Scan. Off: Per Map Cap on every map.
+	Option "Minibosses by the Map Pack", "rsqmb_bf_dynamic", "OnOff"
+	// tip: The minibosses a whole map pack is aimed at. Its monsters divided by this is how many monsters stand between two minibosses.
+	Slider "Minibosses a Map Pack", "rsqmb_bf_pack_fights", 10, 60, 5, 0, "rsqmb_bf_dynamic"
+	// tip: Never fewer monsters than this between two minibosses, however short the pack.
+	Slider "Fewest Monsters a Miniboss", "rsqmb_bf_space_min", 20, 200, 10, 0, "rsqmb_bf_dynamic"
+	// tip: Never more monsters than this between two minibosses, however big the pack.
+	Slider "Most Monsters a Miniboss", "rsqmb_bf_space_max", 100, 1000, 50, 0, "rsqmb_bf_dynamic"
+	// tip: The most minibosses on one map with Minibosses by the Map Pack on.
+	Slider "Most Minibosses a Map", "rsqmb_bf_dyn_cap", 1, 10, 1, 0, "rsqmb_bf_dynamic"
+	// tip: The minibosses on every map with Minibosses by the Map Pack off.
 	Slider "Per Map Cap", "rsqmb_bf_cap1", 1, 10, 1, 0
 	// tip: The Boss waits while your health is under this.
 	Slider "Wait Under Health", "rsqmb_bf_minhp", 0, 100, 5, 0
