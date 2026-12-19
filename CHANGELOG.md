@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-19: RSQ Optimization, the 8 "Bad hex number: Al" warnings gone
+
+- BD22 writes `BloodColor "Alien"`, which the engine can't read: it warns and falls back to black. The generated gore
+  classes copied it 8 times. Rig: "Alien" and "00 00 00" give the same colour and the same blood translation, so the
+  generator (`Gore/tools/chunk_gen.py`) now writes `"00 00 00"`: the same blood, no warning. Regenerated: only those 8
+  lines changed. Compile, BD22 + Optimization: 15 warnings before, 7 now (the 7 are BD22's own, in its limbs.dec and
+  aaliens.dec, with or without our mods).
+
 ## 2026-12-19: Gun Bonsai VR fixes: menu sounds in your order, Homing Shots, Bandoliers (owner 01:21)
 
 - **The difficulty select and its "are you sure?" now sound** (owner: "bd22 main menu has one more yes or no choice
