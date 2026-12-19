@@ -165,6 +165,7 @@ class RSQFF_Handler : EventHandler
 		if (e.Name == "rsqff_take") { takeWant[n] = level.maptime + 1; return; }
 		if (e.Name == "rsqff_back") { Back(pmo, n, true); return; }
 		if (e.Name == "rsqff_gunfire") { GunFire(pmo, n); return; }
+		if (e.Name == "rsqff_gunload") { GunLoad(pmo, n); return; }
 		if (e.Name == "rsqff_light") { Light(pmo, n, e.Args[0]); return; }
 		if (e.Name == "rsqff_at") { throwAt[n] = (e.Args[0], e.Args[1], e.Args[2]) / 8.0; return; }
 		if (e.Name == "rsqff_v") { throwVel[n] = (e.Args[0], e.Args[1], e.Args[2]) / 100.0; return; }
@@ -508,18 +509,31 @@ class RSQFF_Handler : EventHandler
 			return;
 		}
 
-		if (phase[n] == PH_GUN)
-		{
-			// the flare gun (gun.zs): the grip at its place puts it back (the rig's holster sends the same event itself),
-			// the trigger fires
-			if (gripEdge && atPocket) { Send("rsqff_back"); Wait(6); return; }
-			if (trigEdge) { Send("rsqff_gunfire"); Wait(2); }
-			return;
-		}
-
 		double ms, msAll; Vector3 v, vAll; bool ahead, fresh;
 		[ms, v, ahead, fresh] = RSQFF_Throw.Read(pmo, 1);
 		[msAll, vAll] = RSQFF_Throw.Fastest(pmo, 1);
+
+		if (phase[n] == PH_GUN)
+		{
+			// the flare gun (gun.zs): the grip at its place puts it back (the rig's holster sends the same event itself),
+			// the trigger fires. ONE FLARE IN THE BARREL (owner 2026-12-18 18:39: "the flare should flick to reload, or
+			// respond to stock button press"): empty, a sharp flick down of the gun hand (the flare's own strike: Flick
+			// Speed) or the engine's reload buttons load the next one.
+			if (gripEdge && atPocket) { Send("rsqff_back"); Wait(6); return; }
+			if (trigEdge) { Send("rsqff_gunfire"); Wait(2); return; }
+			if (!gunLoaded[n] && level.maptime >= gunNext[n])
+			{
+				bool btn = ((p.cmd.buttons | p.original_cmd.buttons) & (BT_RELOAD | BT_OFFHANDRELOAD)) != 0;
+				double down = -vAll.z * RSQFF_Geo.Ps(pmo) / RSQFF_Geo.Vu() * TICRATE;
+				double need = clamp(PNum(p, "rsqff_strike", 1.4), 0.5, 6.0);
+				if (btn || (down >= need && down >= 0.6 * msAll))
+				{
+					if (dbg) Console.Printf("RSQFF gun reload t%d: %s", level.maptime, btn ? "the reload button" : String.Format("a flick, %.2f m/s down", down));
+					Send("rsqff_gunload"); Wait(8); ClearSamples();
+				}
+			}
+			return;
+		}
 
 		if (phase[n] == PH_UNLIT)
 		{
@@ -721,7 +735,7 @@ class RSQFF_Handler : EventHandler
 	//     STANDARD THROW, 2026-12-07: Throw Speed, Throw Strength and Arc are the series' one rule now).
 	//   6 (owner 2026-12-15: "our flashlight just needs to be an optimized as hell ... if that means we lose the cool cone
 	//     then so be it"): Show Cone on -> off (rsqff_fl_cone; on was the old default). The beam is one small light now.
-	const CFG_VERSION = 7;
+	const CFG_VERSION = 8;
 	private transient bool migrated;
 	private void Migrate()
 	{
@@ -759,6 +773,17 @@ class RSQFF_Handler : EventHandler
 		{
 			let cr = RSQFF_CvKeep.Find("rsqff_fl_clip_r");
 			if (cr && cr.GetFloat() < 0.14) cr.SetFloat(0.14);
+		}
+		// settings version 8 (2026-12-18 19:02, owner: "change our defaults to have the new features on, why the fuck do you
+		// send me experimental with optins i have to go fuckin find"): the flashlight on the helmet (the off hand is the
+		// flare gun's) and the flare gun in the pocket, once; after that the menu decides
+		if (ver.GetInt() < 8)
+		{
+			let fm = RSQFF_CvKeep.Find("rsqff_fl_mount");
+			if (fm) fm.SetInt(1);
+			let fg = RSQFF_CvKeep.Find("rsqff_gun");
+			if (fg) fg.SetBool(true);
+			Console.Printf("RSQ Flash and Flare: the flashlight is on your helmet (off grip twice) and the flare pocket holds the flare gun. Options > RSQ FnF changes both.");
 		}
 		ver.SetInt(CFG_VERSION);
 	}

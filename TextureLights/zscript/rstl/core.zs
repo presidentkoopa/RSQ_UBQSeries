@@ -29,6 +29,7 @@ class RSTL_Handler : EventHandler
 	Array<int> hsX, hsY, hsCol, hsReach;
 	Array<double> hsStr;
 	Array<int> texSlot;             // texture id -> table row + 1 (0: no lamps)
+	int packLamps;                  // lamps read from texture packs' own LTEXDEFS tables
 
 	// ---- the lamps of this map (saved) ----
 	Array<double> rX, rY, rZ, rNx, rNy;
@@ -62,9 +63,47 @@ class RSTL_Handler : EventHandler
 		Array<String> names; Array<int> kinds;
 		Array<String> lines, tok;
 		int lump = -1;
-		while ((lump = Wads.FindLump("RSTLDEFS", lump + 1)) != -1)
+		Array<String> texts;
+		while ((lump = Wads.FindLump("RSTLDEFS", lump + 1)) != -1) texts.Push(Wads.ReadLump(lump));
+		// A TEXTURE PACK'S OWN TABLE (owner 2026-12-18 20:05: "here are the texture packs i mentioned earlier"; 17:40: "your
+		// shader will need to learn some texture packs from me"). D3TX, OTEX for Classic Doom and Heretex each carry
+		// Marisa Kirisame's Texture Lights and its table, LTEXDEFS: for every texture of THEIR art, where its lamps are.
+		// Ours was read from the IWAD's art, so on their pictures our lamps sat in the wrong places. Every LTEXDEFS is
+		// read here as if it were ours, after ours, and a texture it names loses the lamps our table gave it.
+		// Its form: "NAME count [T|F]", then count lines "x y r g b radius [inner outer]" (a radius r lights about 1.6 r).
+		String conv = "";
+		int packs = 0, spots = 0, lt = -1;
+		while ((lt = Wads.FindLump("LTEXDEFS", lt + 1)) != -1)
 		{
-			String txt = Wads.ReadLump(lump);
+			String ltx = Wads.ReadLump(lt);
+			ltx.Replace("\r", ""); ltx.Replace("\t", " ");
+			lines.Clear(); ltx.Split(lines, "\n", TOK_SKIPEMPTY);
+			String nm = "", kd = "W";
+			int left = 0;
+			for (int i = 0; i < lines.Size(); i++)
+			{
+				if (lines[i].Left(1) == "#") continue;
+				tok.Clear(); lines[i].Split(tok, " ", TOK_SKIPEMPTY);
+				if (tok.Size() == 0) continue;
+				if (left <= 0)
+				{
+					if (tok.Size() < 2) continue;
+					nm = tok[0]; left = tok[1].ToInt(); kd = (tok.Size() > 2 && tok[2] ~== "F") ? "F" : "W";
+					conv.AppendFormat("%s %s none\n", nm, kd);
+				}
+				else
+				{
+					left--;
+					if (tok.Size() >= 6) { conv.AppendFormat("%s %s %s %s %s %s %s %d 1.0\n", nm, kd, tok[0], tok[1], tok[2], tok[3], tok[4], clamp(int(tok[5].ToDouble() * 1.6), 48, 320)); spots++; }
+				}
+			}
+			packs++;
+		}
+		if (conv != "") texts.Push(conv);
+		packLamps = spots;
+		for (int tx = 0; tx < texts.Size(); tx++)
+		{
+			String txt = texts[tx];
 			txt.Replace("\r", "");
 			lines.Clear(); txt.Split(lines, "\n", TOK_SKIPEMPTY);
 			for (int i = 0; i < lines.Size(); i++)
@@ -118,6 +157,26 @@ class RSTL_Handler : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		skyTex = skyflatnum;
+		// THE NEW LOOKS ON, ONCE (owner 2026-12-18 19:02: "change our defaults to have the new features on, why the fuck do
+		// you send me experimental with optins i have to go fuckin find"). A config that already holds the old numbers
+		// would keep them whatever CVARINFO says, so the sixteenth build's set is written once (rstl_cfgver) and after
+		// that the menu is the player's again: Wireframe World, its grid, kill pings, the neon's sliders, shadows.
+		let cfg = CVar.FindCVar("rstl_cfgver");
+		// 17 (owner 20:05: "let's table door numbers, turn them off"): Door Numbers off, once
+		if (cfg && cfg.GetInt() < 17) { let dn = CVar.FindCVar("rstl_doornums"); if (dn) dn.SetBool(false); }
+		if (cfg && cfg.GetInt() < 16)
+		{
+			static const String cn[] = { "rstl_blackout", "rstl_grid", "rstl_neon", "rstl_neonpulse", "rstl_neonstatic", "rstl_shadow", "rstl_gdcorner", "rstl_gdledge" };
+			static const double cv[] = { 1.0, 0.5, 1.3, 0.5, 0.2, 1.0, 1.0, 1.0 };
+			for (int i = 0; i < cn.Size(); i++) { let c = CVar.FindCVar(cn[i]); if (c) c.SetFloat(cv[i]); }
+			let kp = CVar.FindCVar("rstl_killping");
+			if (kp) kp.SetBool(true);
+		}
+		if (cfg && cfg.GetInt() < 17)
+		{
+			cfg.SetInt(17);
+			Console.Printf("RSQ Texture Lights: the new looks are switched on (Wireframe World, grid, kill pings, neon pulse and static, shadows). Options > Glow In The Dark > Neon has them.");
+		}
 		ReadTable();
 		FieldAsk();
 		if (e.IsSaveGame || e.IsReopen) return;     // the lamps came back with the save

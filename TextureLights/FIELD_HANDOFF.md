@@ -399,6 +399,151 @@ beam on its own (from the eyes its shadows hide behind what throws them), monste
 light through walls). KNOWN: a shadow's edge is as coarse as the pictures (16 units) with a dither grain; the
 flashlight's bounce and the blast rings are not shadowed; nothing past 1500 units from the eye is shadowed.
 
+## Neon that lines up, neon's own sliders, Blackout; the flare gun reloads and is recolored (fifteenth build; owner 18:39)
+
+**Upright neon only where there is an edge** (owner: "see where the vertical and horizontal do not line up? i see this
+a lot"). At a window's or a doorway's side the wall under the sill and over the lintel runs on flat, and the upright
+line ran down it to the floor. `glow.zs GlowCorners` now walks each corner's lines by height: a corner where, at some
+height, exactly two walls meet in one straight line is an OPENING'S EDGE (`glCornPart`, RSTLGLC blue + 128; `RF_Glow`
+and `RF_Shadow` take the mark off). `RF_Upright` draws such a corner only where `RF_EdgeHere` finds no floor above
+the pixel and no ceiling below it close behind the wall. **A ledge's line ends at its corner** (`RF_Ledge`: cut on the
+far side of the nearest corner from the ledge's own texel; it ran up to a texel past the sill's end).
+Checked on the rig: E1M1's start room windows: no upright lines under the sills, sill lines meet the jambs.
+NOT checked: the owner's screenshot's own map and spot, doors, stairs.
+
+**Neon's own sliders** (`RF_Neon`, RSTLHDR x5 green / blue, x6 red; every neon line goes through it: Neon's own line
+in `NE_Band` is patched by `build_field.py`, with `RF_Begin` now run inside `NE_Setup`):
+Neon Brightness (`rstl_neon`, 0 to 2), Neon Pulse (`rstl_neonpulse`, default 0.4: packets of white light along the
+lines), Neon Static (`rstl_neonstatic`: television snow). Glow In The Dark's Glow Height slider now goes to 512
+(MENUDEF patched in the built pack; it never touched the neon line, which is why "low glow, full neon" already worked
+at Glow Height 8).
+**Blackout** (`rstl_blackout`, `RF_Blackout`, x6 green; wall.fp and floor.fp only): walls, floors and ceilings toward
+black, their brightest pixels kept; liquids, screens, the sky and everything that is not the world untouched.
+Checked on the rig: Blackout 1 + Neon Brightness 1.5 in the start room (tools/field/proof/blackout.png).
+NOT checked: the pulse and the static in motion (stills only), a headset.
+ASKED, NOT BUILT: the neon in the monster tier's color, breathing ("could we have it reflect the monster tier"): needs
+the strongest living monster's tier per room from RSQ Monsters, written into the palette rows; then pulse + tier both.
+
+**The height pictures run whenever shadows, upright neon or ledges are on** (they ran only with `rstl_gdfloor`).
+
+**The flare gun** (RSQ FnF): ONE FLARE IN THE BARREL: after a shot, a flick down of the gun hand (the flare's strike,
+Flick Speed) or the engine's reload buttons (BT_RELOAD, BT_OFFHANDRELOAD) load the next (`rsqff_gunload`, `GunLoad`);
+an unloaded pull is a dry click and "Flick down to reload". Recolored for Doom: the red wood to UAC olive drab, the
+brass to gunmetal, the barrel a cooler steel (`models/rsqff/flaregun/flaregun.png`; the atlas's unused hand blacked).
+Checked on the rig: fire, dry click, load by event, fire; the recolored gun in the hand. NOT checked: the flick and
+the button themselves (no hands on the rig), a headset.
+
+## Wireframe World, the grid, kill pings; neon has one home; the new looks are ON (sixteenth build; owner 19:02)
+
+Owner 19:02: "pure blac, just liquid and wireframe seems badass ... just pick a home for neon ok? change our defaults
+to have the new features on, why the fuck do you send me experimental with optins i have to go fuckin find ... this is
+meant to be an fast paced, neon violent bloodsoaked kinda romp. do flares still illuminate anything in blackout?"
+
+- **Wireframe World** (`rstl_blackout`, `RF_Blackout(m, n)`; the fifteenth build's "Blackout", renamed: the series'
+  Global Style list already has a look called Blackout). NEW: LIGHT SHOWS THE REAL WORLD: the flashlight, flares, shot
+  flashes, rockets, blasts and rings bring the texture back where they land (and only where: shadows cut it).
+  `RF_dyn` is worked out once in `RF_Blackout` and used again by `RF_All`.
+- **Wireframe Grid** (`rstl_grid`, x6 blue): lines every 64 units on the black surfaces in the room's glow color (a
+  floor's and a ceiling's from the glow palette, a wall's from the engine's glow colors; no glow there: cold cyan).
+  From the owner's old engine: DXR `wadsrc/static/shaders/glsl/main.fp`, mapped in DXR
+  `Documentation/GITD_MAIN_FP_SHADER_FEATURE_MAP.md` (the "Tron" regime's world-space grid and its "sonar ping").
+- **Kill Ping** (`rstl_killping`, `events.zs WorldThingDied`): every monster that dies sends a blood-red ring, 30
+  units a tic for 600 units; in Wireframe World it shows the walls as it passes.
+- **Neon's one home**: Glow In The Dark > Neon. `tools/field/neon_menu.txt` holds the rows; `build_field.py` puts them
+  under Neon Walls in the built pack's MENUDEF and their tooltips in its language.rstips. Texture Lights' own page
+  no longer has Neon Corners, Neon Ledges, Neon Brightness, Neon Pulse, Neon Static or Blackout. The settings are
+  still Texture Lights' (`rstl_*`): without Texture Lights loaded those rows do nothing.
+- **Defaults ON**: Wireframe World 1, Grid 0.5, Kill Ping on, Neon Brightness 1.3, Pulse 0.5, Static 0.2, Shadows 1.
+  A config that already holds the old numbers gets them written ONCE (`rstl_cfgver` 16, `core.zs WorldLoaded`; a
+  console line says so). RSQ FnF settings version 8: Flashlight Mount Helmet and the flare gun, once.
+- Checked on the rig (E1M1 computer room, tools/field/proof/wireframe_world.png): the black room with its lines and
+  grid; a flare shows the floor and the hanging display round it and the pillar's shadow stays black; a kill.
+  NOT checked: any of it moving (the pulse, the static, the ring), a headset, the owner's load, readability of doors,
+  switches and keys in the black (they are black too, until light lands on them).
+- ASKED FOR LATER (owner: "as a profile for later ... we can talk about it later"): a look that keeps only what More
+  Lights marks (in Glow In The Dark it is glow entries, not brightmaps: the shader cannot tell those textures apart
+  today; it needs a per-texture mark in the material lines), and "pure black, just liquid and wireframe".
+- IDEAS FROM THE OLD SHADER NOT TAKEN YET: the neon number panel (digits from an SDF font atlas, `textures/neonfont.png`,
+  and tube strokes: `gitd_segDist`), the neon tube's buzz and brownout (`gitd_neonFlicker`), the hex-tile flip wave
+  and the other 12 floor patterns, "Digital Noir" (color floods back when you are hurt), the kill streak feeding the
+  grid's color.
+
+## Frames, door numbers, tier colors, the streak, three looks (seventeenth build; owner 19:19: "this is your next work order")
+
+All in `zscript/rstl/frames.zs` (its header says how each works) and `tools/field/field.glsl`; rows on Glow In The Dark's
+Neon page (`tools/field/neon_menu.txt`); all ON by default.
+1. **Neon Frames** (`rstl_frames`): locked doors framed in their key's color, switches (a use line with an SW1 / SW2
+   texture) in pale cyan, breathing. Bars are actors (`RSTL_Bar`, wall sprites in one flat color, sprites/rstl/RSTB*).
+2. **Monster Tier Colors** (`rstl_tiercol`; `TierTick`, `RF_TierAt`): a sector's tier (RSQ Monsters'
+   `RSQMN_RosterService` "tier") is the blue of its palette heights row (100 + tier); neon lines and the grid take the
+   tier's color and breathe. `rstl_tiertest N` forces a tier for a look without RSQ Monsters.
+3. **Door Numbers** (`rstl_doornums`; the owner is not sure he wants them): red seven-segment digits over a door:
+   living monsters within 640 units behind it, counted once a second.
+4. **Kill streak and hurt** (RSTLHDR x7 green / blue): the grid hotter and brighter with the streak; a hit floods the
+   color back, reddened, for a second.
+5. **Wireframe Shows** (`rstl_wfmode`, x7 red): Lamps And Light (default) / Pure Black / Glowing Only. THE GLOWING
+   TEXTURES are Texture Lights' own lamp table (RSTLDEFS.txt: 48 wall textures and 13 flats in Doom) plus Glow In The
+   Dark's glow list (which holds only the liquids; More Lights' lamps were not in it): `build_field.py` points their
+   material lines at `wallk.fp` / `floork.fp` (the same programs with `RF_KEEPER`), which Wireframe World leaves alone
+   except in Pure Black. Mod textures (GLDEFS.rstlmodworld) have no keepers yet.
+Checked on the rig: E1M2's red door: the red frame and a red 3 over it; `rstl_tiertest 4`: the room's lines and grid
+purple; all four packs load without script or shader errors. NOT checked: switch frames (none in view), the streak
+and the hurt flood, Pure Black and Glowing Only, real tiers from RSQ Monsters, a headset, saves, netplay (the bars
+are spawned on every machine from the map; the tier and streak numbers are this machine's).
+OWNER 19:19: "after this, let's not focus too much on this look because we are getting distracted from development of
+the shader itself". ASKED, NOT LOOKED AT: what the neon lines share with RSQ LaserSight's laser.
+
+## Lamps that are things, the texture packs, door numbers off, the Living Sky (eighteenth build; owner 20:05)
+
+Owner 20:05: "no door numbers, at least not in that font ... let's table door numbers, turn them off, and get back on
+developing our dynamic-light free lighting system with miracle tricks. BD22 decorations need to 'illuminate' ... here
+are the texture packs i mentioned earlier. could MoreLights play well with these? ... We want to move to the
+environmental mod. you had mentioned a few ideas regarding the skybox so start with that."
+
+- **Door Numbers OFF** (`rstl_doornums` false, and written off once: `rstl_cfgver` 17). The font was mine, not one of the
+  series'. TABLED, the owner's idea for later: "Kill X in Y" on a door ("Kill 10 in :08"); a 3D keypad he has, on doors.
+- **Lamps That Are Things** (`zscript/rstl/things.zs`, `rstl_thinglamps`): a decoration that is a light joins the lamp
+  list as a lamp at its head (F_THING). Found by NAME on the class, the classes it is built on and the class it
+  replaces (TechLamp, Candelabra, Candle, Torch, BurningBarrel, Column ...), so Brutal Doom 22 VR Reloaded's voxel
+  decorations (TechLamp2VOX : TechLamp21, ColumnVOX : Column1, CandelabraVOX, EvilCandleVOX) count. Checked on the rig:
+  a TechLamp and a Candelabra summoned in E1M1 light the floor and the pillar beside them. NOT checked: BD22 itself.
+- **Texture packs** (uploaded: D3TX Doc Edition 1.0, OTEX for Classic Doom 1.2, Heretex 1.1, HAMTEX for Vanilla Doom
+  Maps, OTEX 1.1, and the IWADs). D3TX, OTEX 1.2 and Heretex each CARRY Marisa Kirisame's Texture Lights
+  (`ZSCRIPT.TxLights`, handler `LightTextureHandler`, table `LTEXDEFS`) and brightmaps for their own art.
+  `core.zs ReadTable` now reads every LTEXDEFS after our RSTLDEFS (a texture it names loses our lamps: ours were
+  measured on the IWAD's pictures); `things.zs PackLightsOff` deactivates the dynamic lights their handler spawns
+  (`rstl_packlights`). Checked on the rig with D3TX loaded AFTER Texture Lights and Glow In The Dark: 145 lamps read,
+  182 dynamic lights put out, the pack's own lit pixels glow, neon and field work. LOAD ORDER: the texture pack last,
+  so its brightmaps win over ours. NOT checked: OTEX 1.2, Heretex (and Heretic / Hexen at all).
+  NOT LEARNED YET: HAMTEX (no table, no brightmaps: its lamps must be measured from its pictures, tools/gen_lights.py
+  needs to read hires pictures) and OTEX 1.1 (7980 new textures for mappers, no table).
+  MORE LIGHTS: its data is for the IWAD's art. On these packs the pack's own brightmaps and table do its job; what
+  Glow In The Dark keeps of More Lights (glow entries by flat name: the liquids) still applies, the names are the same.
+- **The Living Sky** (RSQ Environment: `Env/shaders/rsenv/sky.fp`, `Env/GLDEFS.rsenvsky`, built into the owner's own
+  RSQ_Environment_EXPERIMENTAL.pk3 by `bldenv.sh`; switches `rstl_sky`, `rstl_skystars`, RSTLHDR x8): a material
+  shader on Environment's 896 weather sky frames and the IWADs' skies that reads the field's numbers: lightning (x2)
+  lights the clouds, the picture leans to the hour's sky color (x0), stars in a dark sky. Checked on the rig: it
+  loads, and at night Living Sky off / on changes the sky (dimmer, bluer, stars). NOT seen: the lightning flash.
+- NOTE FOR THE OWNER'S ENGINE (REMA), 20:05: "if only we could oscilate them with the music": the neon lines beating
+  with the music needs the music's loudness (or a few frequency bands) as a number a shader or ZScript can read. Stock
+  QuestZDoom gives neither. One float uniform updated a frame would do it.
+- THE OWNER'S CRASH SCREENSHOT (20:07, "this does happen when i press Reset RSQ to Defaults"): the fatal line is
+  "GetPacket: NOTINITIALISED", an engine network error, after "Sound device disconnected; restarting"; all 26 menus
+  had finished resetting. Not traced to a script. Also on it: "Infinite state loop in weapon state
+  'RSQ_Off_Shot_Gun.542'" (BD22 VR's off-hand shotgun): NOT looked into; FnF hands the off hand back with RaiseOff.
+
+### WEATHER: the plan of action (asked for 20:05)
+1. LIGHTNING IS LIGHT. A strike has a place: the sky brightens on that side, the flash comes through the windows that
+   face it, with shadows, and its room-filling flash is the field's (no dynamic light). Then thunder by distance.
+2. WET. Under open sky in rain: floors darken and shine, the strongest lamp over each spot streaks toward the eye (the
+   field already knows that lamp and its height), ripples where drops land, puddles in low sectors.
+3. THE SUN AND THE HOUR FROM ONE NUMBER. The sun's patches through windows move with the hour, the sky's color, the
+   stars and a moon follow; dawn and dusk are long and colored.
+4. AIR. Haze by distance in the sky's color (Mars dust, Hell ash, fog), thicker outdoors, in the surface shaders.
+5. EACH PLACE ITS OWN STORM on the same numbers: snow settling on upward faces, ash, heat shimmer, the Deimos tear
+   as a real light.
+6. Then the profiles: each look is a set of these numbers.
+
 ## What is in this build
 
 | File | What |

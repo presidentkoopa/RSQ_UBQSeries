@@ -17,6 +17,8 @@
 // hand is drawn on it, as on that pack's guns.
 // THE RIG needs no change: it asks "flare.phase" (the gun in the hand answers 1, "can go back"), sends our two events
 // and draws RSQFF_Stowed at its holster, which shows the gun while Flare Pocket says Flare Gun (items.zs).
+// ONE FLARE IN THE BARREL: after a shot it is empty until a flick down of the gun hand or the engine's reload
+// buttons (BT_RELOAD, BT_OFFHANDRELOAD) load the next ("rsqff_gunload"). It is a tool for the off hand, not a weapon.
 // NETPLAY: the shot is one network event with no arguments; the muzzle is worked out on the play side from the pawn's
 // synced hand fields, as the flashlight's beam is. Not run in a headset, in netplay or over a save.
 class RSQFF_Gun : Weapon
@@ -68,6 +70,7 @@ extend class RSQFF_Handler
 	const BRE_X = 5.0;
 	const BORE_Z = 7.9;
 	int gunNext[MAXPLAYERS];
+	bool gunLoaded[MAXPLAYERS];      // a flare in the barrel (it comes out of its place loaded)
 
 	static bool GunOn() { let c = RSQFF_CvKeep.Find("rsqff_gun"); return !c || c.GetBool(); }
 
@@ -92,6 +95,7 @@ extend class RSQFF_Handler
 		if (!w) return true;
 		RaiseOff(p, w);
 		phase[n] = PH_GUN;
+		gunLoaded[n] = true;
 		RSQFF_Gun(w).prevOff = prevOff[n];
 		takeTic[n] = level.maptime;
 		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
@@ -118,6 +122,15 @@ extend class RSQFF_Handler
 	{
 		if (phase[n] != PH_GUN || pmo.health <= 0 || level.maptime < gunNext[n]) return;
 		let p = pmo.player;
+		if (!gunLoaded[n] && pmo.CountInv("RSQFF_Ammo") > 0)
+		{
+			// fired and not loaded again: a dry click and a word on how
+			gunNext[n] = level.maptime + 8;
+			if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
+			if (!Toast(pmo, "reload", "Flick down to reload")) pmo.A_Print("Flick down to reload", 1);
+			if (Debug(p)) Console.Printf("RSQFF gun t%d: not loaded", level.maptime);
+			return;
+		}
 		if (pmo.CountInv("RSQFF_Ammo") <= 0)
 		{
 			gunNext[n] = level.maptime + 8;
@@ -127,6 +140,7 @@ extend class RSQFF_Handler
 			return;
 		}
 		gunNext[n] = level.maptime + GUN_NEXT;
+		gunLoaded[n] = false;
 		pmo.TakeInventory("RSQFF_Ammo", 1);
 		// the muzzle and the barrel's line: the hand's own in VR, else from the view (a flat screen has no hand)
 		Vector3 at, dir;
@@ -173,5 +187,21 @@ extend class RSQFF_Handler
 			Console.Printf("RSQFF gun fire t%d: %s; the off hand at (%.1f %.1f %.1f), the muzzle by the hand's own fields (%.1f %.1f %.1f), the breech (%.1f %.1f %.1f)", level.maptime, RSQFF_Geo.InVR(pmo) ? "VR" : "flat", hp.x, hp.y, hp.z, mz.x, mz.y, mz.z, bz.x, bz.y, bz.z);
 		}
 		if (Debug(p)) Console.Printf("RSQFF gun fire t%d: from (%.0f %.0f %.0f) along (%.2f %.2f %.2f), %d flares left", level.maptime, at.x, at.y, at.z, dir.x, dir.y, dir.z, pmo.CountInv("RSQFF_Ammo"));
+	}
+
+	// the next flare into the barrel (a flick down or the reload button: handler.zs Hands)
+	private void GunLoad(PlayerPawn pmo, int n)
+	{
+		if (phase[n] != PH_GUN || gunLoaded[n] || pmo.health <= 0) return;
+		if (pmo.CountInv("RSQFF_Ammo") <= 0)
+		{
+			if (!Toast(pmo, "ammo", "No flares left")) pmo.A_Print("No flares left", 1);
+			return;
+		}
+		gunLoaded[n] = true;
+		gunNext[n] = max(gunNext[n], level.maptime + 6);
+		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.7);
+		RSQFF_Buzzer.Start(pmo, 1, 0.5, 4);
+		if (Debug(pmo.player)) Console.Printf("RSQFF gun load t%d: loaded (%d flares)", level.maptime, pmo.CountInv("RSQFF_Ammo"));
 	}
 }

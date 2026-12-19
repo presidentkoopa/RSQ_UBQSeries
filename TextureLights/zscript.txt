@@ -13,6 +13,8 @@ version "4.14"
 #include "zscript/rstl/glow.zs"     // FIELD: the room's glow carried across its floor and ceiling
 #include "zscript/rstl/torch.zs"    // FIELD: the flashlight and flares
 #include "zscript/rstl/dark.zs"     // FIELD: darkness
+#include "zscript/rstl/things.zs"   // FIELD: lamps that are things (tech lamps, candelabras, torches, burning barrels; Brutal Doom 22's too)
+#include "zscript/rstl/frames.zs"   // FIELD: neon frames on locked doors and switches, door numbers, monster-tier colors, the kill streak
 #include "zscript/rstl/events.zs"   // FIELD: blasts, their rings and a gun's flash as light
 #include "zscript/rstl/paint.zs"    // ... and painted into canvases (ui)
 #include "zscript/rstl/service.zs"  // what RSQ Glow In The Dark asks, and the liquids left to it

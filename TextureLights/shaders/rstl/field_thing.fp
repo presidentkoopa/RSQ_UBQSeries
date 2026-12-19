@@ -9,6 +9,10 @@ bool RF_up;
 bool RF_on;
 float RF_pool;          // on a pool's own face: how its light swims here, -1 to 1 (RF_Room)
 float RF_Shadow(vec3 n, vec3 lp);      // is the way from this pixel to a light at lp clear? (the world's shaders: below; things: always)
+vec3 RF_Torch(vec3 n);                 // the flashlight and the flares (tools/field/torch.glsl, further down)
+vec3 RF_nrm;                           // this pixel's face, turned to the eye (set before Neon runs: build_field.py)
+vec3 RF_dyn;                           // the light of the things that move (flashlight, flares, shots, blasts, rings), worked out once
+bool RF_dynOk;
 
 bool RF_Mark(ivec2 at, bool green)
 {
@@ -21,6 +25,7 @@ bool RF_Mark(ivec2 at, bool green)
 void RF_Begin()
 {
 	RF_pool = 0.0;
+	RF_dynOk = false;
 	RF_up = RF_Mark(ivec2(15, 250), false) && RF_Mark(ivec2(15, 253), true);
 	RF_on = RF_up || (RF_Mark(ivec2(15, 5), false) && RF_Mark(ivec2(15, 2), true));
 }
@@ -620,7 +625,8 @@ vec3 RF_Dark(vec3 n, vec3 lit)
 vec3 RF_All(vec3 n, bool onFloor)
 {
 	vec3 sw = texelFetch(hdrtex, RF_H(3, 0), 0).rgb;
-	return RF_Room(n, sw.b) + RF_Field(n, onFloor) + RF_Sky(n, onFloor) + RF_Moving(n) * 1.8 + RF_Rings() + RF_Torch(n);
+	if (!RF_dynOk) RF_dyn = RF_Moving(n) * 1.8 + RF_Rings() + RF_Torch(n);
+	return RF_Room(n, sw.b) + RF_Field(n, onFloor) + RF_Sky(n, onFloor) + RF_dyn;
 }
 
 void SetupMaterial(inout Material material)

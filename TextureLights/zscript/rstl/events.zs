@@ -85,6 +85,7 @@ extend class RSTL_Handler
 
 	override void WorldThingDamaged(WorldEvent e)
 	{
+		if (e.Thing && e.Thing.player && e.Thing.PlayerNumber() == consoleplayer && e.Damage > 0) wfHurt = 1.0;      // frames.zs: the color floods back
 		if (!(e.DamageFlags & DMG_EXPLOSION) || e.Damage < 25) return;
 		let src = e.Inflictor ? e.Inflictor : e.Thing;
 		if (src) Boom(src.pos, 1.0, e.Damage >= 40);
@@ -93,6 +94,12 @@ extend class RSTL_Handler
 	override void WorldThingDied(WorldEvent e)
 	{
 		if (e.Thing && IsABarrel(e.Thing)) Boom(e.Thing.pos, 1.25, true);
+		// KILL PING (owner 2026-12-18 19:02: "a fast paced, neon violent bloodsoaked kinda romp"; the old engine's "sonar
+		// ping", DXR main.fp): every monster that dies sends out a ring of blood-red light, 30 units a tic for 600 units.
+		// In Wireframe World the ring shows the real walls as it passes.
+		if (e.Thing && e.Thing.bIsMonster) wfStreak = min(1.0, wfStreak + 0.2);      // frames.zs: the kill streak
+		if (e.Thing && !IsABarrel(e.Thing) && e.Thing.bIsMonster && rstl_killping && rstl_dynring && FieldMode())
+			AddGlow(GV_RING, e.Thing.pos + (0, 0, e.Thing.Height * 0.5), 600, 0xFF2418, 20);
 	}
 
 	// A shot: the gun's flash going up (A_Light1 / A_Light2), or the held weapon's ammo going down, either hand.

@@ -31,7 +31,7 @@ extend class RSTL_Handler
 			int i = sweepAt;
 			if (++sweepAt >= n) sweepAt = 0;
 			int fl = rFlags[i];
-			if ((fl & F_DEAD) || Near2(i) > on) continue;
+			if ((fl & F_DEAD) || (fl & F_THING) || Near2(i) > on) continue;      // (a lamp that is a thing: things.zs keeps it)
 			// still the texture it was read from?
 			if (fl & F_FLAT)
 			{
@@ -181,6 +181,9 @@ extend class RSTL_Handler
 		PlaneGlowTick();  // glow.zs
 		TorchTick();      // torch.zs
 		DarkTick();       // dark.zs
+		FramesTick();     // frames.zs
+		if (level.maptime % 70 == 23) ThingLamps();      // things.zs
+		if (level.maptime == 3 || level.maptime % 70 == 41) PackLightsOff();
 		if (level.maptime % 35 == 17) YieldCheck();
 		SheetTick();
 		if (rstl_debug)

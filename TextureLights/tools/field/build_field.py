@@ -64,18 +64,29 @@ call = ('\n// ---- RSQ Texture Lights FIELD (experimental): Neon first, then the
         '\t\tmaterial.Bright.rgb += rft + RF_Dark(rfn, rft);\n'
         '\t\tmaterial.Base.rgb *= 1.0 + RF_pool * 0.3;      // a pool\'s own face swims with its light\n'
         '@LINE@'
-        '\t\tvec3 rfu;\n\t\tfloat rfv = abs(rfn.y) < 0.7 ? RF_Upright(rfu, texelFetch(hdrtex, RF_H(4, 0), 0).g) : 0.0;      // vertical neon\n'
-        '\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
+        '\t\tvec3 rfu;\n\t\tfloat rfv = abs(rfn.y) < 0.7 ? RF_Upright(rfn, rfu, texelFetch(hdrtex, RF_H(4, 0), 0).g) : 0.0;      // vertical neon\n'
+        '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n'
         '\t\trfv = abs(rfn.y) < 0.7 ? RF_Ledge(rfn, rfu, texelFetch(hdrtex, RF_H(4, 0), 0).b) : 0.0;      // neon on ledges\n'
-        '\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n\t}\n}\n')
+        '\t\trfv = RF_Neon(rfv, rfu);\n\t\tif (rfv > 0.0) NE_Emit(material, rfu, rfv);\n\t}\n}\n')
 # a wall whose shader has no line of its own (every Neon shader but wall.fp) gets Neon's line here, written last
 line = ('\t\tvec3 rfc;\n\t\tfloat rfl = abs(rfn.y) < 0.7 ? RF_Line(rfc) : 0.0;\n'
-        '\t\tif (rfl > 0.0) NE_Emit(material, rfc, rfl);\n')
+        '\t\trfl = RF_Neon(rfl, rfc);\n\t\tif (rfl > 0.0) NE_Emit(material, rfc, rfl);\n')
 tx = ' texture fldtex "RSTLFLD" texture flztex "RSTLFLZ" texture skytex "RSTLSKY" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" texture glftex "RSTLGLF" texture glctex "RSTLGLC" texture glstex "RSTLGLS" }'
 canv = ('// RSQ Texture Lights FIELD (experimental): the canvases the merged wall and floor shaders read. Texture Lights\n'
         '// declares the same six; with it not loaded nobody paints them, the marker is missing and no light is added.\n'
         'canvastexture RSTLFLD 256 256\ncanvastexture RSTLFLZ 256 256\ncanvastexture RSTLSKY 256 256\ncanvastexture RSTLHDR 256 256\ncanvastexture RSTLRML 256 256\ncanvastexture RSTLGLF 256 256\ncanvastexture RSTLGLC 256 256\ncanvastexture RSTLGLS 256 256\n')
 zin = zipfile.ZipFile(gitd_in); zout = zipfile.ZipFile(gitd_out, 'w', zipfile.ZIP_DEFLATED)
+# the textures Glow In The Dark's own Glow list names (GLDEFS.txt: More Lights' lamps and light strips, the liquids)
+gl = zin.read('GLDEFS.txt').decode(errors='replace')
+gl = gl[gl.index('Glow'):]
+gl = gl[:gl.index('\n// RSQ GITD Neon')] if '\n// RSQ GITD Neon' in gl else gl
+glowing = set(w.upper() for w in re.findall(r'\b[A-Za-z0-9_\-]{3,8}\b', re.sub(r'//[^\n]*', '', gl))) - set(['GLOW', 'FLATS', 'WALLS', 'TEXTURE'])
+# ... and Texture Lights' own lamp table (RSTLDEFS.txt: every texture and flat that carries a lamp), which is the list
+# that knows the lights (Glow In The Dark's list turned out to hold the liquids only)
+for ln in open(os.path.join(root, 'RSTLDEFS.txt')):
+    f = ln.split()
+    if len(f) >= 2 and not ln.startswith('#') and f[1] in ('W', 'F'): glowing.add(f[0].upper())
+print('glowing textures (Wireframe World keeps them):', len(glowing))
 lines = {}          # game filter -> the wall and floor material lines
 shared = []
 n = 0
@@ -91,20 +102,59 @@ for it in zin.infolist():
             '\t\tlet rfIt = ServiceIterator.Find("RSTL_Service");      // RSQ Texture Lights FIELD (build_field.py)\n'
             '\t\tService rfS = rfIt ? rfIt.Next() : null;\n'
             '\t\tif (rfS) rfS.GetInt("wave", String.Format("%.1f %.1f", at.x, at.y), col);\n\t}\n').encode()
+    if it.filename == 'MENUDEF.txt':
+        # GLOW HEIGHT UP TO 512 (owner 2026-12-18 18:39: "can we make the wall glow higher"): the slider stopped at 256
+        t = data.decode()
+        w = 'Slider "Glow Height", "rsqgd_height", 8, 256, 8, 0'
+        assert t.count(w) == 1
+        t = t.replace(w, 'Slider "Glow Height", "rsqgd_height", 8, 512, 8, 0')
+        # NEON HAS ONE HOME (owner 2026-12-18 19:02: "so wait i have neon options in gitd and in texture lights? just pick
+        # a home for neon ok?"): Glow In The Dark's Neon page. The field's neon rows (tools/field/neon_menu.txt) go in
+        # under Neon Walls; Texture Lights' own page no longer has them. Their settings are still Texture Lights'.
+        w = '\tOption "Neon Walls", "rsqne_neon", "OnOff"\n'
+        assert t.count(w) == 1
+        rows = open(os.path.join(here, 'neon_menu.txt')).read()
+        data = (t.replace(w, w + rows) + '\nOptionValue "RSTL_WfShows"\n{\n\t0, "Lamps And Light"\n\t1, "Pure Black"\n\t2, "Glowing Only"\n}\n').encode()
+    if it.filename == 'language.rstips':
+        # the moved rows' tooltips, in the tooltip panel's own form (tools/rsmenu/menutool.py tips)
+        t = data.decode().rstrip('\n') + '\n'
+        rows = open(os.path.join(here, 'neon_menu.txt')).read()
+        for tip, label in re.findall(r'// tip: (.*)\n\t(?:Slider|Option) "([^"]+)"', rows):
+            t += 'RSTIP_RSQNE_Options_%s = "%s";\n' % (label.replace(' ', ''), tip.replace('"', "'"))
+        data = t.encode()
     if re.fullmatch(r'shaders/rsqne/[a-z]+\.fp', it.filename):        # walls, floors, screens and the five liquids
         s = data.decode()
         assert s.count('void SetupMaterial(inout Material material)') == 1
         s = s.replace('void SetupMaterial(inout Material material)', '// ---- RSQ Texture Lights FIELD, merged in (TextureLights/tools/field/build_field.py) ----\n' + funcs + 'void NE_Setup(inout Material material)')
-        data = (s.rstrip('\n') + '\n' + call.replace('@LINE@', '' if 'void NE_Band(' in s else line)).encode()
+        # NEON'S OWN LINE through the neon sliders (RF_Neon), and the field's marker read before Neon runs (RF_Begin), so
+        # that the blackout (the wall and the floor only) and the sliders can read the numbers from inside Neon's code
+        had_band = 'void NE_Band(' in s
+        if had_band:
+            e0 = '\tNE_Emit(m, mix(c, vec3(1.0), 0.25), clamp((line * (0.85 + 0.15 * k) + (plain + hot) * inside * 0.35) * lvl, 0.0, 1.0));'
+            assert s.count(e0) == 1
+            s = s.replace(e0, '\tvec3 rfnc = mix(c, vec3(1.0), 0.25);\n\tfloat rfnl = RF_Neon(clamp(line * (0.85 + 0.15 * k) * lvl, 0.0, 1.0), rfnc);\n'
+                '\tNE_Emit(m, rfnc, clamp(rfnl + (plain + hot) * inside * 0.35 * lvl, 0.0, 1.0));')
+            s = s.replace('void NE_Band(', 'float RF_Neon(float v, inout vec3 c);      // (the field\'s: below)\nvoid NE_Band(', 1)
+        i0 = s.index('void NE_Setup(inout Material material)'); p0 = '\tSetMaterialProps(material, vTexCoord.st);\n'; i1 = s.index(p0, i0)
+        black = '\tRF_Blackout(material, RF_nrm);\n' if it.filename in ('shaders/rsqne/wall.fp', 'shaders/rsqne/floor.fp') else ''
+        s = s[:i1 + len(p0)] + '\tRF_Begin();\n\tRF_nrm = normalize(vWorldNormal.xyz);\n\tif (dot(RF_nrm, uCameraPos.xyz - pixelpos.xyz) < 0.0) RF_nrm = -RF_nrm;\n' + black + s[i1 + len(p0):]
+        data = (s.rstrip('\n') + '\n' + call.replace('@LINE@', '' if had_band else line)).encode()
         # Texture Lights carries only the wall and the floor (see the note on liquids and screens at the top)
         if it.filename in ('shaders/rsqne/wall.fp', 'shaders/rsqne/floor.fp'):
             os.makedirs(os.path.join(root, 'shaders', 'rsqne'), exist_ok=True)
             open(os.path.join(root, it.filename), 'wb').write(data)
+            # THE GLOWING TEXTURES' OWN COPY (wallk.fp, floork.fp): the same program with RF_KEEPER set, so Wireframe World
+            # leaves them alone (owner 2026-12-18 19:02: "black out a ton of stuff except this")
+            kname = it.filename.replace('.fp', 'k.fp')
+            kdata = b'#define RF_KEEPER\n' + data
+            open(os.path.join(root, kname), 'wb').write(kdata)
+            zout.writestr(kname, kdata)
     elif it.filename.startswith('rsqne/gldefs_') or it.filename.endswith('GLDEFS.rsqne'):
         s = re.sub(r'(shader "shaders/rsqne/[a-z]+\.fp") \}', lambda m: m.group(1) + tx, data.decode())
+        s = re.sub(r'(material (?:texture|flat) "([^"]+)" \{ shader "shaders/rsqne/(?:wall|floor))(\.fp")', lambda m: m.group(1) + ('k' if m.group(2).upper() in glowing else '') + m.group(3), s)
         got = [l for l in s.split('\n') if 'fldtex' in l]
         n += len(got)
-        got = [l for l in got if 'rsqne/wall.fp' in l or 'rsqne/floor.fp' in l]
+        got = [l for l in got if 'rsqne/wall.fp' in l or 'rsqne/floor.fp' in l or 'rsqne/wallk.fp' in l or 'rsqne/floork.fp' in l]
         if it.filename != 'rsqne/gldefs_packs.txt' and it.filename.startswith('rsqne/gldefs_'): shared += got
         elif it.filename.endswith('GLDEFS.rsqne'): lines[it.filename.split('/')[1]] = got
         data = s.encode()

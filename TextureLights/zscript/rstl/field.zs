@@ -121,7 +121,7 @@ extend class RSTL_Handler
 	ui transient Canvas fCv, fCz, fCs, fCh, fCr, fCg[3];
 	ui transient int fGT, fA5[3];                   // the glow cell being painted, and its next run in each layer
 	ui transient Array<int> fPal0, fPal1, fPalH;    // the palette as painted: each sector's floor colour, ceiling colour, heights
-	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fGrpLast[256], fGrpN;
+	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fGrpLast[256], fGrpN;
 	ui transient Array<int> fA3;
 	ui transient int fDoorLast[256], fSkyLast, fSunLast, fFlashLast;
 	ui transient Service fEnv;
@@ -204,8 +204,17 @@ extend class RSTL_Handler
 		int sw2 = (int(clamp(rstl_gdcorner, 0.0, 1.0) * 255) << 8) | int(clamp(rstl_gdledge, 0.0, 1.0) * 255);
 		if (sw != fSwLast || sw2 != fSw2Last) { fSwLast = sw; fSw2Last = sw2; Fill(fCh, 3, 0, 4, 1, 0xFF000000 | sw); Fill(fCh, 4, 0, 5, 1, 0xFF000000 | (((sw >> 24) & 255) << 16) | sw2); }
 		// x5: red = SHADOWS, how dark (field.glsl RF_Shadow)
-		int sw3 = int(clamp(rstl_shadow, 0.0, 1.0) * 255);
-		if (sw3 != fSw3Last) { fSw3Last = sw3; Fill(fCh, 5, 0, 6, 1, 0xFF000000 | (sw3 << 16)); }
+		// x5: red = SHADOWS, how dark (RF_Shadow); green = Neon Brightness / 2, blue = Neon Pulse (RF_Neon)
+		// x6: red = Neon Static, green = Blackout (RF_Blackout)
+		int sw3 = (int(clamp(rstl_shadow, 0.0, 1.0) * 255) << 16) | (int(clamp(rstl_neon, 0.0, 2.0) * 127.5) << 8) | int(clamp(rstl_neonpulse, 0.0, 1.0) * 255);
+		int sw4 = (int(clamp(rstl_neonstatic, 0.0, 1.0) * 255) << 16) | (int(clamp(rstl_blackout, 0.0, 1.0) * 255) << 8) | int(clamp(rstl_grid, 0.0, 1.0) * 255);
+		// x7: red = Wireframe Shows (the look) x 80, green = the kill streak, blue = hurt (frames.zs)
+		int sw5 = (clamp(rstl_wfmode, 0, 2) * 80 << 16) | (int(clamp(wfStreak, 0.0, 1.0) * 255) << 8) | int(clamp(wfHurt, 0.0, 1.0) * 255);
+		if (sw5 != fSw5Last) { fSw5Last = sw5; Fill(fCh, 7, 0, 8, 1, 0xFF000000 | sw5); }
+		// x8: red = Living Sky, green = its stars (RSQ Environment shaders/rsenv/sky.fp)
+		int sw6 = (int(clamp(rstl_sky, 0.0, 1.0) * 255) << 16) | (int(clamp(rstl_skystars, 0.0, 1.0) * 255) << 8);
+		if (sw6 != fSw6Last) { fSw6Last = sw6; Fill(fCh, 8, 0, 9, 1, 0xFF000000 | sw6); }
+		if (sw3 != fSw3Last || sw4 != fSw4Last) { fSw3Last = sw3; fSw4Last = sw4; Fill(fCh, 5, 0, 6, 1, 0xFF000000 | sw3); Fill(fCh, 6, 0, 7, 1, 0xFF000000 | sw4); }
 		// the bright rooms: found again (another set of numbers)? then every one is painted again
 		if (fGrpN != rmBuildN) { fGrpN = rmBuildN; for (int c = 0; c < 256; c++) fGrpLast[c] = -1; }
 		int ng = rmBuilt ? min(rmGL.Size(), 255) : 0;
@@ -259,7 +268,7 @@ extend class RSTL_Handler
 			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS");
 			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear();
 			for (int k = 0; k < 3; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 256, 256, 0xFF000000); fCg[k].ClearTransform(); }
-			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fGrpN = -1; fTile = -1;
+			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fGrpN = -1; fTile = -1;
 			for (int c = 0; c < 256; c++) fDoorLast[c] = -1;
 			fSkyLast = -1; fSunLast = -1; fFlashLast = -1;
 			if (!uXf) { uXf = new("Shape2DTransform"); uXf.Scale((16, 16)); }
@@ -392,7 +401,7 @@ extend class RSTL_Handler
 				if (si >= 20992) continue;
 				Sector sec = level.sectors[si];
 				int c0 = int(sec.GetGlowColor(Sector.floor)) & 0xFFFFFF, c1 = int(sec.GetGlowColor(Sector.ceiling)) & 0xFFFFFF;
-				int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | 255;
+				int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | (100 + (si < tSec.Size() ? tSec[si] : 0));      // blue: 100 + the monster tier (frames.zs)
 				int px = si & 255, py = 4 + (si >> 8) * 3;       // rows 4 and on of the numbers
 				if (c0 != fPal0[si]) { fPal0[si] = c0; Fill(fCh, px, py, px + 1, py + 1, 0xFF000000 | c0); }
 				if (c1 != fPal1[si]) { fPal1[si] = c1; Fill(fCh, px, py + 1, px + 1, py + 2, 0xFF000000 | c1); }

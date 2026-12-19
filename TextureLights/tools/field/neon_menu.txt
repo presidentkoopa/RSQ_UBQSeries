@@ -1,0 +1,26 @@
+	StaticText " "
+	StaticText "Neon Lines And Wireframe World (RSQ Texture Lights)", "Gold"
+	// tip: Walls, floors and ceilings go black: a room is its neon lines, its grid, its lamps and what stands in it. Your flashlight, flares, shots and explosions show the real walls where their light lands. 0: off.
+	Slider "Wireframe World", "rstl_blackout", 0, 1, 0.1, 1
+	// tip: What stays visible in Wireframe World. Lamps And Light: glowing textures, lit glass, and whatever your lights land on. Pure Black: only lines, grid and liquids. Glowing Only: lamps and liquids, and light shows nothing.
+	Option "Wireframe Shows", "rstl_wfmode", "RSTL_WfShows"
+	// tip: In Wireframe World: a faint neon grid on the black floors, walls and ceilings, in the room's color. 0: off.
+	Slider "Wireframe Grid", "rstl_grid", 0, 1, 0.1, 1
+	// tip: Every kill sends out a ring of blood-red light. In Wireframe World the ring shows the real walls as it passes.
+	Option "Kill Ping", "rstl_killping", "OnOff"
+	// tip: How bright every neon line is, on its own slider: turn the glow down and the neon stays. 1: normal. 0: no neon.
+	Slider "Neon Brightness", "rstl_neon", 0, 2, 0.1, 1
+	// tip: Packets of white light run along the neon lines. 0: off.
+	Slider "Neon Pulse", "rstl_neonpulse", 0, 1, 0.1, 1
+	// tip: The neon lines flicker like television snow. 0: off.
+	Slider "Neon Static", "rstl_neonstatic", 0, 1, 0.1, 1
+	// tip: A neon line up every corner where walls meet or end. 0: off.
+	Slider "Neon Corners", "rstl_gdcorner", 0, 1, 0.1, 1
+	// tip: A neon line along window sills, the tops of steps and the bottom edges of boxes that hang from the ceiling. 0: off.
+	Slider "Neon Ledges", "rstl_gdledge", 0, 1, 0.1, 1
+	// tip: Locked doors get a neon frame in their key's color and switches a pale cyan one, so you can find them in the black.
+	Option "Neon Frames", "rstl_frames", "OnOff"
+	// tip: Over each door, in red digits: how many monsters wait close behind it.
+	Option "Door Numbers", "rstl_doornums", "OnOff"
+	// tip: With RSQ Monsters: a room's neon and grid take the color of the strongest monster alive in it, and breathe.
+	Option "Monster Tier Colors", "rstl_tiercol", "OnOff"

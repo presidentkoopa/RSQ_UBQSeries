@@ -53,12 +53,14 @@ extend class RSTL_Handler
 	// pixel asks the four texels around it and measures its true distance to each corner (field.glsl RF_Corner).
 	transient bool glCornDone;
 	transient Array<double> glCornX, glCornY;
+	transient Array<int> glCornPart;            // 1: an opening's edge (the wall runs on flat past it at some height: RF_EdgeHere)
+	transient Array<int> glCnP;                 // per texel of the cell being worked out: its corner is such a one
 	transient Array<int> glCn;                  // per texel of the cell being worked out: its corner's code, 0 none
 
 	void GlowCorners()
 	{
 		glCornDone = true;
-		glCornX.Clear(); glCornY.Clear();
+		glCornX.Clear(); glCornY.Clear(); glCornPart.Clear();
 		int nv = level.vertexes.Size();
 		Array<int> cnt; Array<double> ax, ay; Array<int> turn;
 		cnt.Resize(nv); ax.Resize(nv); ay.Resize(nv); turn.Resize(nv);
@@ -85,9 +87,81 @@ extend class RSTL_Handler
 				cnt[v]++;
 			}
 		}
+		// each corner's lines, to tell an OPENING'S EDGE from a corner that is one at every height. At a window's side the
+		// wall under the sill and over the lintel runs straight on: at those heights exactly two walls meet there, in one
+		// line. Such a corner is marked, and the shader draws its upright line only where the opening is.
+		Array<int> first, fill, vl;
+		first.Resize(nv + 1); fill.Resize(nv);
+		int tot = 0;
+		for (int v = 0; v < nv; v++) { first[v] = tot; fill[v] = 0; tot += (cnt[v] == 1 || turn[v]) ? cnt[v] : 0; }
+		first[nv] = tot;
+		vl.Resize(tot);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			Sector fs = l.frontsector, bs = l.backsector;
+			if (!fs || fs == bs || l.delta.Length() < 1) continue;
+			if (bs)
+			{
+				double ff = fs.floorplane.ZatPoint(l.v1.p), fc = fs.ceilingplane.ZatPoint(l.v1.p);
+				double bf = bs.floorplane.ZatPoint(l.v1.p), bc = bs.ceilingplane.ZatPoint(l.v1.p);
+				if (abs(ff - bf) < 0.5 && abs(fc - bc) < 0.5 && fc - ff >= 2 && bc - bf >= 2) continue;
+			}
+			for (int e = 0; e < 2; e++)
+			{
+				int v = e ? l.v2.Index() : l.v1.Index();
+				if (!(cnt[v] == 1 || turn[v]) || fill[v] >= cnt[v]) continue;
+				vl[first[v] + fill[v]] = i; fill[v]++;
+			}
+		}
+		Array<double> hs;
+		int parts = 0;
 		for (int v = 0; v < nv; v++)
-			if (cnt[v] == 1 || turn[v]) { glCornX.Push(level.vertexes[v].p.x); glCornY.Push(level.vertexes[v].p.y); }
-		if (rstl_debug) Console.Printf("RSTL glow: %d corners for the vertical neon (of %d vertexes)", glCornX.Size(), nv);
+		{
+			if (!(cnt[v] == 1 || turn[v])) continue;
+			int part = 0, n = fill[v];
+			if (n >= 2 && n <= 12)
+			{
+				hs.Clear();
+				for (int k = 0; k < n; k++)
+				{
+					Line l = level.lines[vl[first[v] + k]];
+					hs.Push(l.frontsector.floorplane.ZatPoint(l.v1.p)); hs.Push(l.frontsector.ceilingplane.ZatPoint(l.v1.p));
+					if (l.backsector) { hs.Push(l.backsector.floorplane.ZatPoint(l.v1.p)); hs.Push(l.backsector.ceilingplane.ZatPoint(l.v1.p)); }
+				}
+				for (int a = 1; a < hs.Size(); a++)      // sorted (a few numbers)
+					for (int b = a; b > 0 && hs[b] < hs[b - 1]; b--) { double sw = hs[b]; hs[b] = hs[b - 1]; hs[b - 1] = sw; }
+				for (int a = 0; a + 1 < hs.Size() && !part; a++)
+				{
+					if (hs[a + 1] - hs[a] < 4) continue;
+					double z = (hs[a] + hs[a + 1]) * 0.5;
+					int walls = 0, w0 = -1, w1 = -1;
+					for (int k = 0; k < n; k++)
+					{
+						Line l = level.lines[vl[first[v] + k]];
+						double ff = l.frontsector.floorplane.ZatPoint(l.v1.p), fc = l.frontsector.ceilingplane.ZatPoint(l.v1.p);
+						bool wall;
+						if (!l.backsector) wall = z > ff && z < fc;
+						else
+						{
+							double bf = l.backsector.floorplane.ZatPoint(l.v1.p), bc = l.backsector.ceilingplane.ZatPoint(l.v1.p);
+							wall = (z > min(ff, bf) && z < max(ff, bf)) || (z > min(fc, bc) && z < max(fc, bc));
+						}
+						if (!wall) continue;
+						if (walls == 0) w0 = k; else w1 = k;
+						walls++;
+					}
+					if (walls != 2) continue;
+					// two walls at this height: in one line through the corner?
+					Line la = level.lines[vl[first[v] + w0]], lb = level.lines[vl[first[v] + w1]];
+					Vector2 da = (la.v1.Index() == v ? la.delta : -la.delta).Unit(), db = (lb.v1.Index() == v ? lb.delta : -lb.delta).Unit();
+					if (abs(da.x * db.y - da.y * db.x) < 0.34 && da dot db < 0) part = 1;
+				}
+			}
+			glCornX.Push(level.vertexes[v].p.x); glCornY.Push(level.vertexes[v].p.y); glCornPart.Push(part);
+			parts += part;
+		}
+		if (rstl_debug) Console.Printf("RSTL glow: %d corners for the vertical neon (of %d vertexes), %d of them an opening's edge", glCornX.Size(), nv, parts);
 	}
 
 	void GlowClear()
@@ -112,7 +186,8 @@ extend class RSTL_Handler
 
 	void PlaneGlowTick()
 	{
-		if (!rstl_gdfloor || !FieldMode())
+		// the pictures are also what the shadows, the upright neon and the ledges read: worked out while any of them is on
+		if (!(rstl_gdfloor || rstl_shadow > 0 || rstl_gdcorner > 0 || rstl_gdledge > 0) || !FieldMode())
 		{
 			if (glKey.Size()) GlowClear();
 			return;
@@ -272,8 +347,8 @@ extend class RSTL_Handler
 		}
 		// the corners that fall in this cell
 		if (!glCornDone) GlowCorners();
-		if (glCn.Size() != nn) glCn.Resize(nn);
-		for (int k = 0; k < nn; k++) glCn[k] = 0;
+		if (glCn.Size() != nn) { glCn.Resize(nn); glCnP.Resize(nn); }
+		for (int k = 0; k < nn; k++) { glCn[k] = 0; glCnP[k] = 0; }
 		for (int c = 0; c < glCornX.Size(); c++)
 		{
 			double cx = glCornX[c], cy = glCornY[c];
@@ -283,6 +358,7 @@ extend class RSTL_Handler
 			if (ti < 0 || ti >= G || tj < 0 || tj >= G) continue;
 			int ox = clamp(int((cx - x0 - ti * TEXEL) / TEXEL * 14 + 0.5), 0, 14), oy = clamp(int((cy - tyw * TEXEL) / TEXEL * 14 + 0.5), 0, 14);
 			glCn[tj * G + ti] = 1 + ox * 15 + oy;
+			glCnP[tj * G + ti] = glCornPart[c];
 		}
 		// the three pictures as runs, and the cell's sectors
 		// (this cell's old runs are left in the lists: a cell is worked out again only when a door or lift moves)
@@ -308,6 +384,7 @@ extend class RSTL_Handler
 						{
 							double d = layer ? glDC[idx] : glDF[idx];
 							col = 0xFFFFFF00 | clamp(32 - int(d), 0, 32);
+							if (layer == 1 && glCnP[idx]) col |= 128;       // the ceiling picture's blue + 128: this texel's corner is an opening's edge
 						}
 						else if (ts >= 0)
 						{
@@ -315,6 +392,7 @@ extend class RSTL_Handler
 							int zq = clamp(int(floor(layer ? glZC[idx] : glZF[idx])) + 16384, 1, 32767);
 							col = 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | clamp(int(d + 0.5) + 32, 32, 127);
 							if (layer == 0 && glThin[idx]) col |= 128;      // the floor picture's blue + 128: a thin wall passes here
+							if (layer == 1 && glCnP[idx]) col |= 128;
 						}
 					}
 					if (col != last)
