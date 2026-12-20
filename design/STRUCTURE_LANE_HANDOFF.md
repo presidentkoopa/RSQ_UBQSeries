@@ -119,6 +119,20 @@ move the mods onto it.
 2 ms of the floor; five HUDs drawing every frame (Score, Fight-or-Flight's meter, SlowMo's countdown, Miniboss's meter,
 Gun Bonsai's HUD) are about 1 ms a frame of that, chained to each other through per-frame string lookups. They come first.
 
+## Startup time (measured 2026-12-20, MEASUREMENTS section 8)
+
+Startup is about 166 s:
+- **The lighting set** (Glow In The Dark, Tier Lights, FnF FIELD, Environment, tiers) is about 139 s of it.
+- **Everything else** loads in under 30 s.
+
+On NVIDIA, the engine compiles every shader at every startup; its own shader cache is Intel-only. The driver's cache
+evidently keeps today's shaders and stores no new ones, so **any shader edit costs about 40–50 s of startup**, even a
+comment.
+
+When rebuilding the lighting:
+- **Fewer shader variants and programs.**
+- **Re-time startup after every shader change,** on a load-only plan (`+wait 140; quit`), two runs each.
+
 ## Rules (standing, from the owner)
 
 - **No engine work** on QuestZDoom 17.3. Reading its source is fine.

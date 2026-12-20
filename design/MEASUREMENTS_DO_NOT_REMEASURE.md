@@ -130,5 +130,37 @@ build 34's cleanly.
 | Fair scene, calm (one run each) | 13.07 ms | 14.67 ms (re-runs queued: suspect, see A12) |
 | Fair scene, fights | 13.5 / 15.1 / 16.6 ms | 14.7 / 14.9 / 15.3 ms |
 | C2 (skip shadows of the light in the player's face), fights | | saves 2–2.7 ms |
-| **Startup, launch to map running** | **217–219 s** (four runs) | **275–283 s** (three runs): +58 s, cause being found |
+| Fair scene, second pair | calm 13.53, fights 13.7 / 14.5 / 14.3, frozen 12.6 / 12.7 | calm 13.31, fights 13.8 / 13.9 / 14.6, frozen 12.7 / 12.8 (OPT6, no A12) |
+| **Both pairs together** | calm 13.3, fights 14.6, frozen 13.3 | calm 13.1, fights 14.0, frozen 12.7: **about 0.5 ms, within noise** |
 | ZScript parsing, full stack | about 15–16 s | same |
+
+A12 (shadow casters kept in a per-pixel list) was **reverted**: it made frames worse (calm +1.6 ms) and startup slower.
+
+## 8. Startup time (2026-12-20; load-only runs, launch to the first timer line, map running)
+
+| What is loaded | Startup |
+|---|---|
+| Brutal Doom + XMVE + every third-party mod | **15.5 s** |
+| + the 23 RSQ mods that are not lighting | **27.3 s** (+12 s) |
+| Brutal Doom + third-party + the lighting set only (Glow In The Dark, Tier Lights, FnF FIELD, Environment, the 12 tier packs) | 154.1 s |
+| Full rotation, today's packs | **165.9 / 166.2 / 167.2 s** |
+| Full minus Tier Lights | 127.9 s |
+| Full minus Tier Lights and the 12 tier sprite packs | 124.3 s |
+| Tier Lights without the 4,956 broken Babel lines | 214.5 / 217.8 s in full runs vs 215–219 unpatched: **no gain** |
+
+**So the lighting set is about 139 of the ~166 seconds.** Everything else in the rotation together loads in under 30 s.
+
+**THE CACHE FINDING.** Any change at all to a lighting shader's text costs about 40–50 s more startup, every time:
+- **Today's shaders:** 166 s.
+- **The same shaders with one comment line added:** 205.1 / 205.6 s.
+- **Any one real fix:** 215–217 s (A4, A5+A6, A7, C2, A1+A2+A3, A11a each alone).
+- **Repeating an edited build never gets faster:** OPT6 loaded in 223.5 s, then 220.6 s.
+
+Why:
+- QuestZDoom's own compiled-shader cache works **only on Intel** graphics (`gl_shader.cpp:70-81`, `IsShaderCacheActive`). On NVIDIA the engine compiles every shader at every startup and relies on the driver's own cache.
+- The driver evidently keeps today's shaders but stores no new ones. Its cache is most likely **full**.
+
+What that means:
+- **Shader edits are not "expensive to compile".** Every edit, by any lane, costs this until the driver cache can take it.
+- **The owner's side:** NVIDIA Control Panel → Manage 3D settings → Shader Cache Size, set to a larger size or Unlimited. Then re-test: load the same edited build twice, and the second run should drop.
+- **The rebuild:** fewer, smaller shader programs compile faster. The lighting compiles one program per distinct define set and per pass type (`gl_shader.cpp:864-876`), so fewer variants means less to compile and less to cache.
