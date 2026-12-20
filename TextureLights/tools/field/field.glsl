@@ -37,11 +37,6 @@ bool RF_fldOk;
 float RF_cut;      // RF_Cut and RF_Power's switches, read once a pixel (RF_Begin clears the flags)
 vec3 RF_pst;
 bool RF_cutOk, RF_pstOk;
-// (optimization lane A12) the shadows' thing casters, read once a pixel instead of once a light: centre xz, radius, foot
-// height in RF_thA, height in RF_thH, how many in RF_thN (-1: not read yet)
-vec4 RF_thA[8];
-float RF_thH[8];
-int RF_thN;
 
 bool RF_Mark(ivec2 at, bool green)
 {
@@ -60,7 +55,6 @@ void RF_Begin()
 	RF_fldOk = false;
 	RF_cutOk = false;
 	RF_pstOk = false;
-	RF_thN = -1;
 	RF_up = RF_Mark(ivec2(15, 250), false) && RF_Mark(ivec2(15, 253), true);
 	RF_on = RF_up || (RF_Mark(ivec2(15, 5), false) && RF_Mark(ivec2(15, 2), true));
 }
@@ -1420,38 +1414,26 @@ void RF_Blackout(inout Material m, vec3 n)
 // THINGS CAST SHADOWS (zscript/rstl/air.zs): the 8 things nearest the eye, each an upright cylinder. How much of the
 // light at lp reaches a (1: all). A cylinder the light itself stands in (the hand that holds the flashlight, the body
 // behind the chest lamp) casts none.
-void RF_ThLoad()
-{
-	RF_thN = 8;
-	for (int i = 0; i < 8; i++)
-	{
-		vec3 z = floor(texelFetch(hdrtex, RF_H(16 + i, 252), 0).rgb * 255.0 + 0.5);
-		if (z.b <= 0.0) { RF_thN = i; break; }
-		vec3 bx = floor(texelFetch(hdrtex, RF_H(16 + i, 250), 0).rgb * 255.0 + 0.5);
-		vec3 by = floor(texelFetch(hdrtex, RF_H(16 + i, 251), 0).rgb * 255.0 + 0.5);
-		RF_thA[i] = vec4(bx.r * 256.0 + bx.g - 32768.0, by.r * 256.0 + by.g - 32768.0, bx.b, z.r * 256.0 + z.g - 16384.0);
-		RF_thH[i] = z.b;
-	}
-}
-
 float RF_ThingShade(vec3 a, vec3 lp)
 {
-	if (RF_thN < 0) RF_ThLoad();
 	float sh = 1.0;
 	vec2 d = lp.xz - a.xz;
 	float l2 = max(dot(d, d), 1.0);
 	for (int i = 0; i < 8; i++)
 	{
-		if (i >= RF_thN) break;
-		vec2 c = RF_thA[i].xy;
-		float r = RF_thA[i].z;
+		vec3 z = floor(texelFetch(hdrtex, RF_H(16 + i, 252), 0).rgb * 255.0 + 0.5);
+		if (z.b <= 0.0) break;
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(16 + i, 250), 0).rgb * 255.0 + 0.5);
+		vec3 by = floor(texelFetch(hdrtex, RF_H(16 + i, 251), 0).rgb * 255.0 + 0.5);
+		vec2 c = vec2(bx.r * 256.0 + bx.g - 32768.0, by.r * 256.0 + by.g - 32768.0);
+		float r = bx.b;
 		vec2 cl = lp.xz - c;
 		if (dot(cl, cl) < (r + 30.0) * (r + 30.0)) continue;
 		float t = clamp(dot(c - a.xz, d) / l2, 0.0, 1.0);
 		float dist = length(a.xz + d * t - c);
 		if (dist >= r + 3.0) continue;
-		float y = mix(a.y, lp.y, t), z0 = RF_thA[i].w;
-		if (y < z0 - 2.0 || y > z0 + RF_thH[i] * 2.0 + 2.0) continue;
+		float y = mix(a.y, lp.y, t), z0 = z.r * 256.0 + z.g - 16384.0;
+		if (y < z0 - 2.0 || y > z0 + z.b * 2.0 + 2.0) continue;
 		sh = min(sh, smoothstep(r - 3.0, r + 3.0, dist));
 	}
 	return sh;

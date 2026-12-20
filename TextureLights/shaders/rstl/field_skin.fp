@@ -37,11 +37,6 @@ bool RF_fldOk;
 float RF_cut;      // RF_Cut and RF_Power's switches, read once a pixel (RF_Begin clears the flags)
 vec3 RF_pst;
 bool RF_cutOk, RF_pstOk;
-// (optimization lane A12) the shadows' thing casters, read once a pixel instead of once a light: centre xz, radius, foot
-// height in RF_thA, height in RF_thH, how many in RF_thN (-1: not read yet)
-vec4 RF_thA[8];
-float RF_thH[8];
-int RF_thN;
 
 bool RF_Mark(ivec2 at, bool green)
 {
@@ -60,7 +55,6 @@ void RF_Begin()
 	RF_fldOk = false;
 	RF_cutOk = false;
 	RF_pstOk = false;
-	RF_thN = -1;
 	RF_up = RF_Mark(ivec2(15, 250), false) && RF_Mark(ivec2(15, 253), true);
 	RF_on = RF_up || (RF_Mark(ivec2(15, 5), false) && RF_Mark(ivec2(15, 2), true));
 }
