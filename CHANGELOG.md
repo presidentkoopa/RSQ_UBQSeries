@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-20 RSQ Ballistics: BrutalWolf Reloaded's rounds
+- RSQ Ballistics now knows BrutalWolf Reloaded's True Bullets round (RSQBW_Round) as a player's round, like BD22 VR's and GNRC's.
+  BrutalWolf Reloaded test34 stands its own shot impacts down for RSQ Ballistics; before this its rounds' hits were nobody's.
+  Rig (BrutalWolf Reloaded repo, tools/rig/soundfix/logs/tb_new_bl.txt): impacts with True Bullets on and off, none doubled.
+
 ## 2026-12-19: the scanner against the owner's own library (owner 07:37-07:38)
 
 Owner: "i've highlighted the ones i'd like to be scanned" and "why do you need to test anything when you can just open

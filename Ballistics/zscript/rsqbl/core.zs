@@ -61,7 +61,13 @@ class RSQBL_Handler : EventHandler
 	static bool IsRound(Actor a)
 	{
 		if (!a) return false;
-		for (class<Object> c = a.GetClass(); c; c = c.GetParentClass()) if (c.GetClassName() == 'RSQ_PlayerRound') return true;
+		// BD22 VR's and GNRC's round, and BrutalWolf Reloaded's (2026-12-20: with that set standing down, its rounds' hits were
+		// nobody's: the round is not a player, so this read them as a stranger's shot and made nothing)
+		for (class<Object> c = a.GetClass(); c; c = c.GetParentClass())
+		{
+			Name n = c.GetClassName();
+			if (n == 'RSQ_PlayerRound' || n == 'RSQBW_Round') return true;
+		}
 		return false;
 	}
 
