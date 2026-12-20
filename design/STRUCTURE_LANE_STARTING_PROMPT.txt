@@ -12,10 +12,9 @@ never their features: every feature stays and looks and works the same.
 Only Glow In The Dark was designed against the engine's costs, using my repo presidentkoopa/RSQ_EngineSurvey
 (QZD_17.3). Use it as the reference for what each engine call costs.
 
-Start with the profiler results already on my PC: E:\DOOMWork\_tools\claude_bridge_UZDXREMA\work\optlane\runs\
-(run_prof3_*.stdout.txt and run_prof2_*.stdout.txt, lines "OPTB PROF"). If they are not there yet, run them through
-the bridge as the handoff describes. Then:
- 1. name the top costs by mod,
+The profiler has already run: read PROFILE_RESULTS_2026-12-20.md (docs zip in this folder, and the repo). Five HUDs
+drawing every frame are the biggest cost; then a handful of always-on WorldTicks. Then:
+ 1. confirm the order,
  2. write a short "what costs what" sheet from the EngineSurvey,
  3. write a one-page redesign for each of the top 3 to 5 mods and show me the list with the expected gain
     (one question, as selectable answers),

@@ -115,8 +115,9 @@ move the mods onto it.
 - `opt059`–`opt065`: unpatched build 34 (`orig34_`) against all fixes (`OPT7_`), in a fight, a stress test and C2.
 - `opt066`–`opt067` **prof3**: handlers, Tick and DoEffect.
 
-**Start with prof3's output** (`runs\run_prof3_*.stdout.txt`, lines "OPTB PROF"). If prof2 failed to compile (its inner
-names were not unique per class), prof3 has the fix.
+**prof3 has run (2026-12-20): read `PROFILE_RESULTS_2026-12-20.md` (in the docs zip and the repo).** RSQ scripts are about
+2 ms of the floor; five HUDs drawing every frame (Score, Fight-or-Flight's meter, SlowMo's countdown, Miniboss's meter,
+Gun Bonsai's HUD) are about 1 ms a frame of that, chained to each other through per-frame string lookups. They come first.
 
 ## Rules (standing, from the owner)
 
@@ -152,7 +153,7 @@ names were not unique per class), prof3 has the fix.
 
 ## Suggested order
 
-1. **Read prof3** (and prof2 if it ran). List the top 10 per-frame and per-tic costs by mod.
+1. **Read PROFILE_RESULTS_2026-12-20.md.** The top costs by mod are already listed there.
 2. **Write the "what costs what" sheet** from RSQ_EngineSurvey for the calls those top items use.
 3. **For each of the top 3–5 mods:** read its structure, write a one-page redesign (same features, same look), and
    show the owner the list of mods and the expected gain. One question, as a selectable answer. Then build.
