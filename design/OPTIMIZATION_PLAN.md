@@ -287,3 +287,6 @@ so for a frame or two after a map loads they can disagree, and the picture would
    cached per class, periodic work spread over tics, UI code that only draws, helpers taken off the dead. Built
    against the engine's real costs (`RSQ_EngineSurvey`), as Glow In The Dark was. A new **structure lane** takes this
    on: `design/STRUCTURE_LANE_HANDOFF.md` and `design/STRUCTURE_LANE_STARTING_PROMPT.txt`.
+3. **Long term (2026-12-20): every RSQ mod is rebuilt against the engine teardown** (`RSQ_EngineSurvey`) once the
+   measuring is done, costliest first: same features and look, new insides, one mod at a time, each timed against the
+   old one (frame time and startup), the old one kept until the new one matches and is faster.

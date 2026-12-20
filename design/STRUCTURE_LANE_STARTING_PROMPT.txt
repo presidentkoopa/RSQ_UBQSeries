@@ -24,6 +24,11 @@ A shared base (one live monster list, one tic scheduler) that every mod uses is 
 it: every mod, the shaders, the shared base. Also pick up branch optimization-fixes-b34 (fixes already built): read its
 timing runs, merge it, build on it.
 
+Long term (my decision, 2026-12-20): once the measuring is done, rebuild EVERY RSQ mod against the engine teardown,
+costliest first. Most were written by feel, without the teardown. Same features, same look, new insides. Write each
+mod's full feature list before rebuilding it, do one mod at a time, time it against the old one (frame time and startup
+time), and keep the old one in the rotation until the new one matches and is faster.
+
 Decided: shadows are no longer part of the normal set. They stay as a high-end, experimental, not recommended feature.
 You make that change: off by default, marked experimental and not recommended in the menu.
 

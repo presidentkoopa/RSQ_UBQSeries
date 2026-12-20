@@ -20,6 +20,17 @@ Only RSQ Glow In The Dark (THE FIELD) was designed with the engine's costs in mi
    recommended** feature. This is the owner's own decision and outranks the standing rule "new features default on"
    for this one feature. This lane makes the change: the menu, the default (off) and the wording.
 
+3. **Long term (2026-12-20): rebuild every RSQ mod against the engine teardown.** Most of the mods were written by feel,
+   without the RSQ_EngineSurvey teardown. Once the measuring is done, each mod is rebuilt from what the teardown says
+   the engine actually does: same features, same look, new insides. Order: the costliest first (the profiler's
+   ranking), then the rest. Rules for each rebuild:
+   - **Feature list first:** before touching a mod, write down everything it does (every switch, every visible effect,
+     every edge case) and check the rebuild against that list.
+   - **One mod at a time,** timed against the old one on the rig (pinned look and seed, two runs each), and the
+     startup time too: ZScript parsing alone is about 15 s, so smaller, cleaner code also loads faster.
+   - **Built on the shared base** (live lists, tic scheduler), not with each mod's own copy.
+   - **The old mod stays in the rotation** until the new one matches it and is faster.
+
 ## What is measured (optimization lane, 2026-12-19; full detail in `design/OPTIMIZATION_PLAN.md`)
 
 **Two separate costs. 72 fps needs both cut** (a frame must fit in 13.9 ms):
