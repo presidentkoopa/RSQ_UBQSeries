@@ -46,8 +46,15 @@ handler has a small cost, and there are hundreds.
 ## What it says
 
 1. **The single biggest cost is five HUDs drawing every frame:** Score, Fight-or-Flight's meter, SlowMo's countdown,
-   Miniboss's meter and Gun Bonsai's HUD. Together about **80 ms/s ≈ 0.9–1.1 ms a frame**. In VR this may be paid
-   once per eye (not measured).
+   Miniboss's meter and Gun Bonsai's HUD. Together about **80 ms/s ≈ 0.9–1.1 ms a frame**.
+
+   **Once a frame, not once per eye.** The headset-size run (`run_prof3_vr_20261220-161545`, `vr_mode 3`) gives two
+   checks:
+   - RenderOverlay's calls a second equal the frame rate: 70 calls/s at 70 fps. Score's HUD costs 22–23 ms/s there,
+     about 0.32 ms a frame, the same as flat.
+   - The engine source agrees: `EventManager::RenderOverlay` is called from `DBaseStatusBar::DrawTopStuff`
+     (`shared_sbar.cpp:1234`), which `D_Display` calls once a frame (`d_main.cpp:1103-1110`), outside the per-eye scene
+     loop.
 2. **Why, from the code** (Score's `hud.zs`, the biggest). Every frame, RenderOverlay does all of this:
    - looks up a dozen CVars by name (`CVar.GetCVar(name, player)`);
    - finds its inventory item by name and its handler by name;
