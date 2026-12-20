@@ -164,3 +164,23 @@ What that means:
 - **Shader edits are not "expensive to compile".** Every edit, by any lane, costs this until the driver cache can take it.
 - **The owner's side:** NVIDIA Control Panel → Manage 3D settings → Shader Cache Size, set to a larger size or Unlimited. Then re-test: load the same edited build twice, and the second run should drop.
 - **The rebuild:** fewer, smaller shader programs compile faster. The lighting compiles one program per distinct define set and per pass type (`gl_shader.cpp:864-876`), so fewer variants means less to compile and less to cache.
+
+### 8a. The fix for players: fewer shader programs (owner 2026-12-20: players can't be asked to change driver settings)
+
+The engine compiles one program per distinct (shader file, shader type, define set), and textures bound per material
+don't make new programs (`gldefs.cpp:1491-1502`). Each program is compiled for every pass type at startup
+(`gl_shader.cpp:864-876`).
+
+What the rotation's lighting registers:
+- **Tier Lights:** 12 programs, one per tier color. Removing it saved 38 s, so about 3 s each.
+- **The tier packs' own 12 tier shaders,** compiled too even though Tier Lights re-points their materials.
+- **Glow In The Dark FIELD:** 10 world programs. Each is a copy of the ~1,600-line field and the biggest share of the
+  ~139 s.
+- **Environment:** 1 program.
+
+What to build:
+- **Tiers:** one shader for all 12 colors, the tier's color read from a 1-pixel texture bound per material (a texture,
+  not a define, so one program). About 35 s off every startup, for every player.
+- **THE FIELD:** as few world programs as possible. Fold the variants into one where a texel or uniform can choose
+  instead of a separate file.
+- **Re-time startup** on a load-only plan after each change.

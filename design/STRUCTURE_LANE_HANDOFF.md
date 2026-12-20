@@ -132,6 +132,12 @@ comment.
 When rebuilding the lighting:
 - **Fewer shader variants and programs.**
 - **Re-time startup after every shader change,** on a load-only plan (`+wait 140; quit`), two runs each.
+- **Players can't be asked to change driver settings** (owner, 2026-12-20), so the fix ships in the mods: **fewer
+  shader programs.**
+  - **Tiers:** 12 tier programs become 1, with the color from a per-material 1-pixel texture. About 35 s.
+  - **THE FIELD:** its 10 world programs become as few as possible.
+
+  Details are in MEASUREMENTS section 8a.
 
 ## Rules (standing, from the owner)
 
