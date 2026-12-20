@@ -88,8 +88,10 @@ move the mods onto it.
   A `python` request runs a script under `E:\DOOMWork`.
 - `work\optlane\run_opt.py <plan.json>` starts the game **headless and silent**: on a hidden Windows desktop, with
   `-nosound -nomusic`, a copy of his ini, his rotation files read-only, and a mutex so only one copy runs. Logs and
-  stdout go to `work\optlane\runs\`. It stops a run on a script error or fatal window, and (fixed 2026-12-19) a
-  watchdog kills the game at its time limit, so a stuck copy can't jam the queue.
+  stdout go to `work\optlane\runs\`. It stops a run on a ZScript error or fatal window (the tier pack's 4,956
+  GLDEFS "Script error" lines are harmless and ignored), and a watchdog kills the game at its time limit.
+- **The bridge (since 2026-12-20) stops any python job after 2 hours**, with everything it started, and stops waiting
+  for output 30 s after a script ends, so one stuck job can't freeze the queue. The old bridge is in `backups\`.
 - Plans are `work\optlane\plan_*.json`. `mk.py` builds them. Console commands go inline in the `+map E1M1 "+wait N; ...;
   quit"` group: an exec'd cfg ignores `wait`.
 - `OPTB_Timer.pk3` prints frame time (avg, median, p95, worst, actor counts) every 2 s; `echo OPTB PHASE x` marks phases.
