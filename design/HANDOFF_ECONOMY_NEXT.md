@@ -1,5 +1,12 @@
 # Handoff: the series economy (built 2026-12-19, brought up to date 2026-12-21)
 
+> **Update, 2026-12-21 12:45. Two things changed; they win over anything older below.**
+> - **Deliver to `C:\Users\Command\Desktop\RSQTEST`.** `Desktop\TEST` is retired: its three packs (Miniboss, Score, Gun Bonsai VR) are in RSQTEST,
+>   and the owner wants one copy of each file, not two. Replace a pack there; never add a second folder.
+> - **Work from the branch `structure-lane`, not `main`.** It is `main` with this economy work plus faster scripts in nearly every mod. A pack built from
+>   `main` would put the slower scripts back into RSQTEST. Push to `structure-lane` until the owner has it merged into `main`. Settings there
+>   are read by their bare names: `design/ENGINE_COST_RULEBOOK.md` says how to write them.
+
 > **Update, 2026-12-21 07:15. This is the one current set of notes.** The owner had two sets on his Desktop and did not
 > know which was right. The 04:55 set (`RSQ_Economy`) was written before anything was built; the 17:13 set (`RSQ Economy
 > Handoff 2026-12-19`) matched the repo. Both are replaced by the Desktop folder `RSQ Economy Notes 2026-12-21`, which is
@@ -11,7 +18,7 @@
 > - **Baseline boot 12-21,** his files, his order, Ultra-Violence, Doom II: MAP01 loads with no error outside the known
 >   list. The scan reads 3,733 monsters, one miniboss every 124, 35 in the set, scale x1.00: the same as section 3.
 > - Nothing here has been played in the headset that we know of.
-> - **Deliver to `C:\Users\Command\Desktop\TEST`** (owner 12-21), not the Desktop itself. The rotation folder is
+> - **Deliver to `C:\Users\Command\Desktop\RSQTEST`** (owner 12-21; it was `Desktop\TEST` until 12:45), not the Desktop itself. The rotation folder is
 >   connected read-only and must stay intact ("BE VERY CAREFUL IN MY CURRENTROTATION FOLDER I NEED IT INTACT").
 >
 > **Update, 2026-12-21, later the same morning: resized for more than one miniboss a map** (`design/ECONOMY.md` section 12;
@@ -20,7 +27,7 @@
 > report.** Built: minibosses spread over the map, one fight's worth of Rank a map, one miniboss life crate a map
 > (`rsqmb_win_crates` 1), a fight's points kept off the 1UP bar (`rs_score_fight_fills` off), the map's count taken once.
 > Then, owner 08:41 ("I like the sound of that. make those changes, deliver, and I will get you a response"): **gun level
-> costs by the whole run** (section 12) and the first level's stale price. Delivered to Desktop\TEST, all three together:
+> costs by the whole run** (section 12) and the first level's stale price. Delivered to Desktop\TEST (now in Desktop\RSQTEST), all three together:
 > RSQ_Miniboss.pk3, RSQ_Score.pk3, RSQ_GunBonsaiVR.pk3. **He is testing and will answer.** Not read on the rig: ExMy packs
 > (needs his doom.wad). **Next:** the "Boss" wording, banner words shown to him first; the unmeasured
 > upgrade damage; per-gun cards, one gun first.
@@ -221,10 +228,10 @@ Settled by the owner, do not reopen:
 **Repos:** `presidentkoopa/rsq_ubqseries` (series mods; `pk3/RSQ_*.pk3` committed) and
 `presidentkoopa/rsq_brutaldoom_reloaded` (BD22 VR Reloaded; `*.pk3` gitignored, `git add -f` the release and REMA).
 Other lanes push to both all day (Ballistics, LaserSight, voxel pickups): `git fetch` and `git merge --ff-only
-origin/main` before committing, and before any version bump. If a built pk3 conflicts, take theirs, merge, rebuild.
+origin/structure-lane` before committing, and before any version bump. If a built pk3 conflicts, take theirs, merge, rebuild.
 
 **Commit and push:** `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit ...`, then
-`git -c push.negotiate=true push origin HEAD:main`.
+`git -c push.negotiate=true push origin HEAD:structure-lane` (series repo; see the 12:45 update at the top).
 
 **Build:** `RSQ_BD22=/path/to/rsq_brutaldoom_reloaded python3 tools/build_all.py Miniboss Score ...` -> `pk3/RSQ_*.pk3`.
 Tooltips: `python3 tools/rsmenu/menutool.py tips <ModFolder>` after editing `// tip:` lines in MENUDEF.
@@ -237,7 +244,7 @@ in the baseline (155 known BD22 "Unknown class" lines). Probes `fin`, `fm`, `kq`
 
 | Path | What | Access |
 |---|---|---|
-| `C:\Users\Command\Desktop\TEST` | **Deliver pk3s here** (owner 12-21), never to the rotation folder | writable |
+| `C:\Users\Command\Desktop\RSQTEST` | **Deliver pk3s here** (owner 12-21), never to the rotation folder | writable |
 | `D:\SteamLibrary\steamapps\Common\DooM VR\__CurrentRotationDONOTDELETE` | his load order | read-only, never write |
 | `E:\DOOMWork\doom2.wad` | the IWAD | read-only |
 | `D:\SteamLibrary\steamapps\Common\DooM VR\__Levels` | his map library (`_MegaWADs_`, `_Mapsets_`, `_SingleMaps_`, `DoomerBoardProjects`) | read-only |
