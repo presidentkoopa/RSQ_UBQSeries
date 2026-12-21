@@ -69,7 +69,7 @@ class RSQAV_UArmR : RSQAV_Part {}
 class RSQAV_UArmL : RSQAV_Part {}
 class RSQAV_FArmR : RSQAV_Part {}
 class RSQAV_FArmL : RSQAV_Part {}
-// The hands are Forge2's hand (tools/bake_hands.py): its five finger poses are five frames of one MD3; the handler sets the frame.
+// The hands' five finger poses are five frames of one MD3; the handler sets the frame.
 class RSQAV_HandR : RSQAV_Part {}
 class RSQAV_HandL : RSQAV_Part {}
 class RSQAV_ThighR : RSQAV_Part {}

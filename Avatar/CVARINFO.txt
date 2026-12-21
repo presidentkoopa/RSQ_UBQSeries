@@ -16,9 +16,9 @@ user float rsqav_torso_down = 0;
 // How far the torso fades as you look down: its opacity at 35 degrees down and below (solid above 10). 1 never fades.
 user float rsqav_torso_fade = 0.2;
 
-// The hand sits on the controller where Forge2 seats it (the RSQ saber's seat). These nudge it, in centimetres, in the controller's own frame.
-user float rsqav_grip_fwd   = 0;       // minus is toward you
-user float rsqav_grip_up    = 0;
+// Where your palm is from the controller's aim point, in centimetres, in the weapon's own frame.
+user float rsqav_grip_fwd   = -7;      // minus is toward you
+user float rsqav_grip_up    = -4;
 user float rsqav_grip_in    = 0;       // plus is toward the other hand
 // How the hand is turned on the controller, in degrees.
 user float rsqav_hand_yaw   = 0;

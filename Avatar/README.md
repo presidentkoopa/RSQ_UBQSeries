@@ -1,6 +1,6 @@
 # RSQ Avatar
 
-A whole body in VR for stock QuestZDoom 17.3: a torso, arms that run from your shoulders to your hands, Forge2's gloved hands,
+A whole body in VR for stock QuestZDoom 17.3: a torso, arms that run from your shoulders to your hands, the suit's own gauntlet hands,
 legs that bend when you crouch and step when you walk, and in mirrors a head. It is solved every tic from the headset
 and the two controllers. ZScript and lumps only; no engine changes.
 
@@ -11,27 +11,37 @@ alone, exactly as before.
 
 ![The body on the test rig](docs/rig_body.png)
 
-## The hands are Forge2's hand
+## Its own hands, the FBX hand's poses
 
-One hand everywhere. The Avatar does not wear the body's own gauntlet hands: it wears the FBX hand that every Forge2
-weapon set is held in (the same skeleton, the same mesh, the same black fingerless glove), posed and painted by
-Forge2's own code and seated on the controller where Forge2 seats it. So a grip Forge2 solves fits these hands with
-nothing converted. The hand is real size, in centimetres, so it looks small coming out of the suit's forearm armour.
+As in RS_Avatar: no mesh surgery. The body keeps its own gauntlet hands, and the FBX hand is only the pose data. A
+pose is fifteen turns, one for each finger joint, in the form Forge2 writes for every grip it solves and RS_Avatar's
+`VRHANDPOSE.rsq` holds for every BD22 gun:
 
-![The hands on the test rig](docs/rig_hands.png)
+    rot <pose> R <finger> <joint 1-3> <x> <y> <z> <w>
 
-### A gun that brings its own hand
+`tools/handposes.txt` holds the poses, and `tools/bake.py` bends this body's own finger bones by them. Stock
+QuestZDoom cannot bend a bone while it runs, so each pose is written ahead of time as one frame of the hand model. To
+add a pose, add its fifteen lines and bake again.
 
-A weapon set that draws a hand on its gun says so in a lump named `RSQAVHND`, one line a hand:
+![The body's own hand in the FBX hand's poses](docs/rig_hand_poses.png)
 
-    <weapon class>  main|off  <x> <y> <z>
+The shapes come across as they are. What does not come across by itself is where the fingertips land on a particular
+gun: this suit's finger bones are about half as long again as the FBX hand's (index: 4.5 and 3.9 cm against 2.9 and
+1.9), so with the same turns they reach further round a grip. RS_Avatar meets the same thing with one number a body
+(`VRHANDFIT`, how long the fingers are drawn); that number is not built here yet.
 
-`x y z` is where that hand's wrist is, in centimetres in the controller's own frame (x along the aim, y left, z up),
-given for a right hand. While you hold that class, or one built on it, in that hand, the Avatar does not draw its own
-hand there and runs the forearm to that wrist: the set's hand, drawn on the gun every frame, is the one hand you see.
-`main` is the gun hand, `off` the other. No set ships this lump yet; Forge2 has the numbers and needs to write it.
+### What a gun asks of the hand that holds it
 
-![A gun that declares its own hand](docs/rig_gunhand.png)
+A weapon set says it in a lump named `RSQAVHND`, one line a hand:
+
+    <weapon class>  main|off  pose <name>        the body's own hand holds it, in that pose of tools/handposes.txt
+    <weapon class>  main|off  <x> <y> <z>        the set draws its own hand on the gun; x y z is that hand's wrist
+
+The second kind gives the wrist in centimetres in the controller's own frame (x along the aim, y left, z up), for a
+right hand. While you hold that class, or one built on it, the Avatar does not draw its own hand there and runs the
+forearm to that wrist. `main` is the gun hand, `off` the other. No set ships this lump yet.
+
+![What a gun asks of the hand](docs/rig_gunhand.png)
 
 ## What you get from each half
 
@@ -55,7 +65,7 @@ Options > Radiant Silvergun Options > RSQ Avatar.
 | Body | On | Wear the body. Off: nothing of it is drawn. |
 | Torso | On | The torso and, in mirrors, the head. Off: Tactical Rig's own torso comes back. |
 | Arms | On | Upper arms and forearms, from your shoulders to your wrists. |
-| Hands | On | Gloved hands on your controllers, the same hands Forge2 weapon sets use. Turn off with a set that brings other hands. |
+| Hands | On | The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands. |
 | Legs | On | Legs and boots. They bend when you crouch and step when you walk. |
 | Armor Color | On | The suit's green plates turn blue while you wear blue armour. |
 | Low Health Pulse | On | Your torso and forearms breathe red when your health is low. |
@@ -74,11 +84,8 @@ Built for a Quest first.
   in mirrors. `tools/cull_check.py` checks that the test never hides a vertex that is in view.
 - **Cheap light by default.** A dynamic light tints each piece whole, as it tints a sprite, so the shader runs no
   per-pixel light loop over arms that fill your view. Per Pixel Light turns the engine's own model lighting on.
-- **About 32,600 triangles in all.** The body is about 17,800 on one 1024 texture (a second, the blue skin, only once
-  you wear blue armour). **The two hands are 7,423 each**, Forge2's game hand as it is, on their own 1024 picture, and
-  hands are always in view: they are now the dearest part. Forge2 makes that mesh to a triangle count it is given, so
-  a lighter hand for the Quest is one number there. No skeleton, no animation data. The low-health pulse adds three
-  draws while it shows.
+- **About 20,000 triangles in all**, one 1024 texture shared by every piece (a second, the blue skin, only once you
+  wear blue armour), no skeleton, no animation data. The low-health pulse adds three draws while it shows.
 - **The script** is two arm solves, two leg solves and the cull: on the test machine 70 to 110 microseconds a tic
   (the debug line prints it). It runs 35 times a second, not once a frame.
 
@@ -91,8 +98,6 @@ Measured on the test rig, hands held in front at chest height:
 | 50 degrees down | 13 (all but the head and collar, which only mirrors show) |
 
 ## What is proven, and where
-
-Pictures other than `rig_body.png` and `rig_hands.png` were taken before the hands became Forge2's and show the earlier gauntlet hands.
 
 Everything below was run on the series' test rig (`tools/rig`: the real QuestZDoom 17.3 Android code path built for
 Linux, head and hands posed from the console), in a room with a map mirror. **Nothing has been tried in a headset yet.**
@@ -107,8 +112,8 @@ Linux, head and hands posed from the console), in a room with a map mirror. **No
 | Save, load and map restart leave exactly 15 pieces | pass |
 | The cull: level gaze draws 3 pieces and the mirror still shows all; a frame with the cull on is pixel-identical to one with it off | pass (`docs/rig_cull.png`) |
 | The hand's angles from the controller's, against a weapon model the engine draws there | pass (`docs/rig_controller_rule.png`) |
-| Forge2's hand: each finger pose, both hands, on the arms in four poses | pass (`docs/rig_hands.png`) |
-| A gun that declares its own hand (`RSQAVHND`), and a gun built on it: the Avatar's hand stands down, the forearm stays on the wrist, the other hand is untouched | pass (`docs/rig_gunhand.png`) |
+| The body's own hand bent by the FBX hand's pose data: five standing poses and a grip Forge2 solved, both hands | pass (`docs/rig_hand_poses.png`) |
+| `RSQAVHND`: a gun that draws its own hand (ours stands down, the forearm stays on the wrist) and a gun that asks for a pose | pass (`docs/rig_gunhand.png`) |
 | Blue armour turns the plates blue; health 20 breathes red over the torso and forearms | pass (`docs/rig_signals.png`) |
 
 What the rig cannot tell you: how it feels, whether the hands sit right on your real controllers (the Palm sliders
@@ -116,8 +121,9 @@ are a first guess), frame rate on a Quest (the rig draws in software), and how t
 
 ## Known gaps
 
-- **Weapon sets that draw their own hands** show two pairs until the set ships an `RSQAVHND` lump (above), or you
-  turn Hands off. None of the series' sets ships one yet.
+- **Weapon sets that draw their own hands** show two pairs until the set ships an `RSQAVHND` lump, or you turn
+  Hands off. None of the series' sets ships one yet.
+- **Fingertips on a particular gun**: the poses are the FBX hand's, and this suit's fingers are longer (above).
 - **Holsters stay where the rig hangs them.** Standing, they sit on this body's hips, chest and shoulders. In a real
   crouch the body ducks with your head and the holsters keep the rig's own height rule.
 - **The mouth cigarette in mirrors** is placed for the rig's helmet, a little lower than this head's mouth.
@@ -133,9 +139,9 @@ are a first guess), frame rate on a Quest (the rig draws in software), and how t
 writes `pk3/RSQ_Avatar.pk3`: this folder laid over TacticalRig exactly as that mod ships. Lumps both have are merged
 at build time (`merge()` in tools/build_all.py), so neither folder holds a copy of the other's text.
 
-The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated, the hands first:
+The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated:
 
-    $F2PY Avatar/tools/bake_hands.py <Forge2 checkout> Avatar     # Blender's Python, from Forge2's setup.sh
+    python3 Avatar/tools/fbx_poses.py <Forge2 checkout> Avatar    # only to remake tools/handposes.txt
     python3 Avatar/tools/bake.py <RS_Avatar checkout> Avatar
     python3 Avatar/tools/cull_check.py
 
@@ -151,4 +157,4 @@ The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated, the hand
 
 ## Credits
 
-`CREDITS.txt`. The body is id Software's Doom Slayer, from the owner's RS_Avatar; the hands are Forge2's.
+`CREDITS.txt`. The body is id Software's Doom Slayer, from the owner's RS_Avatar; the finger poses are the FBX hand's, through Forge2.

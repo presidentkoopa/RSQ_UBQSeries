@@ -399,8 +399,11 @@ class RSQAV_Handler : EventHandler
 
 	// ------------------------------------------------------------------ guns that bring their own hand (RSQAVHND)
 
-	// A WEAPON SET THAT DRAWS A HAND ON ITS GUN SAYS SO, in a lump named RSQAVHND, one line a hand:
-	//     <weapon class>  main|off  <x> <y> <z>
+	// WHAT A GUN ASKS OF THE HAND THAT HOLDS IT, in a lump named RSQAVHND, one line a hand. Two kinds of line:
+	//     <weapon class>  main|off  pose <name>       this body's own hand holds it, in that finger pose: a pose of
+	//                                                 tools/handposes.txt (the FBX hand's pose data, bent into this
+	//                                                 body's own finger bones and baked as a frame of the hand)
+	//     <weapon class>  main|off  <x> <y> <z>       the set draws its own hand on the gun:
 	// x y z is where that hand's WRIST is, in centimetres in the controller's own frame (x along the aim, y left, z up),
 	// given for a right hand; the left is its mirror. That is the frame a held model is made in, so a set knows the
 	// numbers already. While the player holds that class (or one built on it) in that hand, this body does not draw its
@@ -410,6 +413,7 @@ class RSQAV_Handler : EventHandler
 	transient bool gunRead;
 	transient Map<Name, int> gunLine;        // class name + ":0" or ":1" -> index into gunWrist
 	transient Array<double> gunWrist;        // x, y, z a line
+	transient Array<int> gunPose;            // a line's pose (a frame of the hand), or -1 for a line that gives a wrist
 	transient class<Weapon> gunSeen[2];      // per role (0 main, 1 off): the class last looked up...
 	transient int gunFound[2];               // ...and its line, or -1
 
@@ -431,11 +435,26 @@ class RSQAV_Handler : EventHandler
 				t.Replace("\r", " ");
 				Array<String> w;
 				t.Split(w, " ", TOK_SKIPEMPTY);
-				if (w.Size() < 5) continue;
+				if (w.Size() < 4) continue;
 				String role = w[1].MakeLower();
 				if (role != "main" && role != "off") continue;
 				Name key = w[0].MakeLower() .. (role == "main" ? ":0" : ":1");
-				gunLine.Insert(key, gunWrist.Size() / 3);
+				if (w[2] ~== "pose")
+				{
+					int f = RSQAV_C.HandPose(w[3]);
+					if (f < 0)
+					{
+						Console.Printf("RSQ_Avatar: RSQAVHND names a hand pose this body does not have: %s", w[3]);
+						continue;
+					}
+					gunLine.Insert(key, gunPose.Size());
+					gunPose.Push(f);
+					gunWrist.Push(0); gunWrist.Push(0); gunWrist.Push(0);
+					continue;
+				}
+				if (w.Size() < 5) continue;
+				gunLine.Insert(key, gunPose.Size());
+				gunPose.Push(-1);
 				gunWrist.Push(w[2].ToDouble()); gunWrist.Push(w[3].ToDouble()); gunWrist.Push(w[4].ToDouble());
 			}
 		}
@@ -595,11 +614,6 @@ class RSQAV_Handler : EventHandler
 		Vector3 e = RSQAV_C.Eye();
 		Vector3 neck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
 
-		// THE HANDS ARE FORGE2'S HAND, in real centimetres in the controller's own frame (tools/bake_hands.py), so a hand
-		// is scaled as the engine scales a held model (0.01 of a metre a unit, times vr_weaponScale), not by the body:
-		// it is the size, and in the place, a Forge2 weapon set draws its own.
-		double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
-
 		bool wantTorso = B(cvTorso, true);
 		bool wantArms = B(cvArms, true);
 		bool wantHands = B(cvHands, true);
@@ -655,11 +669,12 @@ class RSQAV_Handler : EventHandler
 			double ha, hpi, hr;
 			int pose = 1;                                    // relax
 			int gun = -1;                                    // a line of RSQAVHND: the gun in this hand draws its own
+			Vector3 gunAt, gunX, gunY, gunZ;
 			if (!tracked)
 			{
 				// nothing to follow: hang the arm at the side
 				handPos = sh + (fw * 2.0 + lf * (sign * 3.0) - up * 21.0) * s;
-				ha = by; hpi = 40.0; hr = 0;                 // the hand's seat points the fingers 50 degrees under the aim
+				ha = by; hpi = 80.0; hr = 0;
 				hasPrevRel[sd] = false;
 			}
 			else
@@ -672,6 +687,12 @@ class RSQAV_Handler : EventHandler
 				// The position goes through the series' hand sync: the field is only as fresh as the last FRAME,
 				// and the pawn has walked on since (handsync.zs).
 				gun = GunHand(p, isMain ? 0 : 1);
+				int asked = -1;
+				if (gun >= 0 && gunPose[gun] >= 0)
+				{
+					asked = gunPose[gun];                    // this body's own hand, in the pose the gun asks for
+					gun = -1;
+				}
 				if (isMain)
 				{
 					raw = RSQAV_HandSync.Fix(pmo, pmo.AttackPos, 0);
@@ -684,6 +705,7 @@ class RSQAV_Handler : EventHandler
 					cy = pmo.OffhandAngle + 90.0; cp = -pmo.OffhandPitch; cr = RSQAV_M.ROLL_SIGN * pmo.OffhandRoll;
 					if (p.OffhandWeapon != null) pose = 2;
 				}
+				if (asked >= 0) pose = asked;
 				Vector3 hv = (raw.x, raw.y, raw.z * ps);
 
 				// lead the hand by its own last movement, measured against the body so walking is not counted
@@ -723,8 +745,8 @@ class RSQAV_Handler : EventHandler
 				Vector3 cx = RSQAV_M.AxX(cy, cp);
 				Vector3 cyv = RSQAV_M.AxY(cy, cp, cr);
 				Vector3 cz = RSQAV_M.AxZ(cy, cp, cr);
-				// the seat is in the model (Forge2's); these three only nudge it
-				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);
+				gunAt = hv; gunX = cx; gunY = cyv; gunZ = cz;        // the controller itself, for a gun's own wrist (below)
+				handPos = hv + cx * (F(cvGF, -7.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, -4.0) * cm);
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
 				hr = cr - sign * F(cvHR, 0.0);
@@ -734,9 +756,14 @@ class RSQAV_Handler : EventHandler
 			Vector3 ay = RSQAV_M.AxY(ha, hpi, hr);
 			Vector3 az = RSQAV_M.AxZ(ha, hpi, hr);
 			Vector3 wr = RSQAV_C.Wrist(sd);
-			// the set's own hand is on the gun: the forearm goes to the wrist the set gave (a right hand's; the left is its mirror)
-			if (gun >= 0) wr = (gunWrist[gun * 3], gunWrist[gun * 3 + 1] * (sd == 0 ? 1.0 : -1.0), gunWrist[gun * 3 + 2]);
-			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * hs;
+			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * s;
+			if (gun >= 0)
+			{
+				// the set's own hand is on the gun: the forearm goes to the wrist the set gave, in centimetres in the
+				// controller's frame, sized as the engine sizes a held model (a right hand's; the left is its mirror)
+				double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
+				wrist = gunAt + (gunX * gunWrist[gun * 3] + gunY * (gunWrist[gun * 3 + 1] * (sd == 0 ? 1.0 : -1.0)) + gunZ * gunWrist[gun * 3 + 2]) * hs;
+			}
 
 			// a shoulder shrugs toward a reach it cannot quite make
 			Vector3 w = wrist - sh;
@@ -764,7 +791,7 @@ class RSQAV_Handler : EventHandler
 
 			if (wantHands && gun < 0)
 			{
-				Place(pHand, handPos, ha, hpi, hr, hs, ps);
+				Place(pHand, handPos, ha, hpi, hr, s, ps);
 				if (parts[pHand] != null) parts[pHand].frame = pose;
 			}
 			else Drop(pHand);
@@ -858,6 +885,6 @@ class RSQAV_Handler : EventHandler
 		pulseAlpha = 0;
 		Place(i, at, pmo.angle + F(cvBA, 0.0), F(cvBP, 0.0), F(cvBR, 0.0), 1.0, ps);
 		let a = parts[i];
-		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = clamp(cvBF ? cvBF.GetInt() : 0, 0, 4);
+		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = clamp(cvBF ? cvBF.GetInt() : 0, 0, 25);
 	}
 }
