@@ -39,3 +39,4 @@ Before it goes:
 1. Compare each copy with its own repo. This has not been done; something may exist only here.
 2. Move `weaponsets/VR_WEAPONSET_LESSONS.md` first. Brutal Wolfenstein's `NEXT.md` and `HANDOFF.md` point at it.
 3. `LaserSight/tools/gen_sets.py` and `LaserSight/tools/setprobe/batch.py` name the folder. Point them at the new repos.
+4. The front `README.md` links into the folder for GNRC, Weapons of Saturn and Vanilla+. Point those links at the new repos too.
