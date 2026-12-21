@@ -258,7 +258,7 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 
 ---
 
-## 8. What the owner decides
+## 8. What the owner decides (all answered 2026-12-19: section 10)
 
 1. Card sizing: one kiosk purchase each, or a bit under (section 5).
 2. Gold: add sinks, or cut income (6.3).
@@ -325,7 +325,9 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 | Gun XP curve | 4000 + 2000 x (N-1) | GBOVR `WeaponInfo.zsc RSQ_CostOf`, `rsq_gb_level_step`; the no-gun pool priced the same (`PerPlayerStats.zsc AddPoolXP`, kit.md 14.6); Map Clear's secrets goal not asked |
 | Bugs | All four groups | section 7's status line |
 
-All of it but the bug fixes needs Expanded Gun Bonsai. Player levels a map with it on, on the Doom 2 model: 0.8 from
+As built at 05:51 all of it but the bug fixes needed Gun Bonsai VR's switch. Since 06:30 (section 11) the 1UP bar, the
+gold and the level costs do not ask it; the cards, the kiosk helmet and the levels a win gives still do
+(`rsq_gb_expanded1`, on by default). Player levels a map with it on, on the Doom 2 model: 0.8 from
 XP, 0.33 from the Boss's gun level, and a Big Boss every fourth map (2 player levels and 2 gun levels: 0.67 a map):
 about 1.8, against 1.25 kiosk purchases.
 
@@ -343,7 +345,7 @@ on by default and gates only Gun Bonsai VR's own extras.
 |---|---|---|---|
 | 6.6 Fights and upgrades | The earned part of your damage is taken out of the measure a life is sized from | Miniboss `bigfix.zs`, `power.zs Earned` | Red, an Epic in hand: a 20 s life lasts 10.5 s against a Black miniboss |
 | 6.7 Past Red | In a fight above Red, +10% a color and the legendary's color bonus count on to the miniboss's color | Miniboss `power.zs ReadFight / PastRed` | x1.24 more against Black (x2.35 in all) |
-| Meter (one miniboss a map kept) | Fill x 117 / the map's monsters, x0.25 to x2 | Miniboss `bossfight.zs Fill` | MAP01 x2.00, MAP08 x0.79 |
+| Meter | Fill x 117 x the map's minibosses / its monsters, x0.1 to x2 (one miniboss a map and x0.25 to x2 until 06:57) | Miniboss `bossfight.zs Fill` | MAP01 x2.00, MAP08 x0.79 |
 | 6.8 Tier order | Gray halves explosions only; FireBlu takes half from fire; Score's rows 0.05 a color | Monsters `RS_BDTier.zs`; Score `rows_roster.zs` | not fought |
 | 6.10 Shove | 10 adrenaline for its slow motion | SlowMo `clock.zs` | empty meter: no slow motion; 30: it starts |
 | 6.4 Kiosk prices | x0.6 / x1 / x1.5 by the gun's damage a second | Miniboss `kiosk.zs GunFactor` | Sniper Common 90, Pistol Rare 300, Rifle Common 150 |
@@ -372,7 +374,7 @@ with the fights on a map.
 **6.9's gap:** a Brutal Doom death that removes the monster and leaves a separate body (a few of those bodies' raise
 states spawn a fresh monster) is a new monster to both mods and pays as a late arrival (Raised Monster Pay, 100).
 
-**Not built, by the owner:** 6.9's kill bits (they stay: Brutal Doom's Black Metal and Realism difficulties need them); more
-than one miniboss a map; a miniboss win is not what decides the tier (it is 1.2 Rank of a clean map's 8 to 12).
+**Not built, by the owner:** 6.9's kill bits (they stay: Brutal Doom's Black Metal and Realism difficulties need them); a
+miniboss win is not what decides the tier (it is 1.2 Rank of a clean map's 8 to 12).
 **Still cancelled inside a fight:** a legendary's effect itself (Gun Bonsai's gun upgrades count since 07:12, below). **Not fought on the rig:**
 any of it; the figures are the built code's own numbers read out in the owner's load order.

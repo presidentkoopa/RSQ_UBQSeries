@@ -1,4 +1,8 @@
-# Prompt for the next agent: the series economy
+# Prompt for the next agent: the series economy (SUPERSEDED, kept as a record)
+
+> **Do not use this prompt.** It was written 2026-12-19 04:55, before the economy was built. Use
+> `design/PROMPT_ECONOMY_NEXT.md`, which starts from `design/HANDOFF_ECONOMY_NEXT.md`. The job below is done, and the
+> opt-in rule below was reversed by the owner the same morning (06:30).
 
 Paste everything below the line into a new session that has the RSQ_UBQSeries and RSQ_BrutalDoom_Reloaded repos.
 
@@ -18,8 +22,9 @@ series' rewards to be real rewards, sized from how the game actually pays, not g
 
 **The owner's fixed decisions:**
 - One player level is worth **one kiosk purchase** (a kiosk visit is the scarce thing; gold is not).
-- Nothing changes a mod's behavior unless the player opts in to Expanded Gun Bonsai (`rsq_gb_expanded`, off by default).
-  Bug fixes are the exception only when the owner approves them.
+- ~~Nothing changes a mod's behavior unless the player opts in to Expanded Gun Bonsai.~~ **Reversed 2026-12-19 06:30:**
+  the economy is default play ("this monster and economy shit is game balance"). The switch is `rsq_gb_expanded1` now, on
+  by default, and gates only Gun Bonsai VR's own extras.
 - American spelling in everything a player sees.
 - The owner plays in VR. Every design must work with two motion controllers.
 
