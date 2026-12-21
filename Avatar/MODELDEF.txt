@@ -3,7 +3,7 @@
 // USEACTORPITCH and USEACTORROLL: the script aims every piece with all three angles.
 // CORRECTPIXELSTRETCH: squash the model for Doom's tall pixels AFTER rotating it, not before
 //   (models.cpp:154-158). Without it a pitched limb is sheared and changes length as it swings.
-// The hands carry five frames, one per finger pose: open, relax, grip, fist, point.
+// The hands (Forge2's hand, tools/bake_hands.py) carry five frames, one per finger pose: open, relax, grip, fist, point.
 //
 // FOUR BLOCKS A PIECE, one per sprite name, and the handler picks the sprite:
 //   RQAV  NOPERPIXELLIGHTING: dynamic lights tint the whole piece one colour, as they tint a sprite. No per-pixel
@@ -366,7 +366,7 @@ Model RSQAV_HandR
 {
 	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "rsqav.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -383,7 +383,7 @@ Model RSQAV_HandR
 {
 	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "rsqav.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -399,7 +399,7 @@ Model RSQAV_HandR
 {
 	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "rsqav_blue.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -416,7 +416,7 @@ Model RSQAV_HandR
 {
 	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "rsqav_blue.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -432,7 +432,7 @@ Model RSQAV_HandL
 {
 	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "rsqav.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -449,7 +449,7 @@ Model RSQAV_HandL
 {
 	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "rsqav.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -465,7 +465,7 @@ Model RSQAV_HandL
 {
 	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "rsqav_blue.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -482,7 +482,7 @@ Model RSQAV_HandL
 {
 	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "rsqav_blue.png"
+	Skin 0 "rsqav_hand.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL

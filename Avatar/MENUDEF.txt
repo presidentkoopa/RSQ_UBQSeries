@@ -37,7 +37,7 @@ OptionMenu "RSQAV_Options"
 	Option "Torso", "rsqav_torso", "OnOff"
 	// tip: Upper arms and forearms, from your shoulders to your wrists.
 	Option "Arms", "rsqav_arms", "OnOff"
-	// tip: The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands.
+	// tip: Gloved hands on your controllers, the same hands Forge2 weapon sets use. Turn off with a set that brings other hands.
 	Option "Hands", "rsqav_hands", "OnOff"
 	// tip: Legs and boots. They bend when you crouch and step when you walk.
 	Option "Legs", "rsqav_legs", "OnOff"

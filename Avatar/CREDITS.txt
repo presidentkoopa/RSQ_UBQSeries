@@ -10,9 +10,12 @@ WHAT THE AVATAR ADDS, AND WHOSE IT IS
       The body (models/rsqav/*.md3, rsqav.png): a Doom Slayer in Praetor armour. It comes from the project
       owner's RS_Avatar (models/avatars/pechenko_doomslayer: a Valve Source player model; its material folder
       names its porter as pechenko_121). RS_Avatar records nothing further about where that model was shared.
-      Here it is cut into fifteen rigid pieces and written as MD3 by tools/bake.py, the hands with five
-      finger poses baked in; the 1024 skin is the model's own, converted to PNG. The blue-armour skin
+      Here it is cut into rigid pieces and written as MD3 by tools/bake.py (its own hands are not used); the 1024 skin is the model's own, converted to PNG. The blue-armour skin
       (rsqav_blue.png) is that skin with its green plates' hue moved to blue by the same script.
+  The hands (models/rsqav/hand_r.md3, hand_l.md3, rsqav_hand.png)
+      Forge2's hand (github.com/presidentkoopa/Forge2): the FBX hand out of RS_Avatar (hand_final.fbx, from the
+      archived DXR repo; its own author and licence were never recorded), as Forge2's game mesh in a black
+      fingerless glove, posed and painted by Forge2's code (tools/bake_hands.py runs it).
   The project owner (presidentkoopa)
       RS_Avatar, where the body was chosen and measured; RSQ Tactical Rig and the series' shared code this
       mod carries stamped copies of (the hand sync, the Radiant Silvergun Options menu pieces).

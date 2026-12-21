@@ -68,7 +68,7 @@ class RSQAV_Handler : EventHandler
 
 	transient CVar cvEnable, cvHands, cvArms, cvTorso, cvLegs, cvNet, cvEye, cvBack, cvDown, cvFade;
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvPredict, cvTurn, cvDebug;
-	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme;
+	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
 	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvRigLow;
 	transient bool cvReady;
@@ -90,6 +90,7 @@ class RSQAV_Handler : EventHandler
 		cvVu = CVar.FindCVar('vr_vunits_per_meter');  cvHAdj = CVar.FindCVar('vr_height_adjust');
 		cvCrouchBtn = CVar.FindCVar('vr_crouch_use_button');
 		cvScheme = CVar.FindCVar('vr_control_scheme');
+		cvWScale = CVar.FindCVar('vr_weaponScale');
 		cvBench = CVar.FindCVar('rsqav_bench');       cvBA = CVar.FindCVar('rsqav_bench_a');
 		cvBP = CVar.FindCVar('rsqav_bench_p');        cvBR = CVar.FindCVar('rsqav_bench_r');
 		cvBF = CVar.FindCVar('rsqav_bench_f');        cvBD = CVar.FindCVar('rsqav_bench_d');
@@ -525,6 +526,11 @@ class RSQAV_Handler : EventHandler
 		Vector3 e = RSQAV_C.Eye();
 		Vector3 neck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
 
+		// THE HANDS ARE FORGE2'S HAND, in real centimetres in the controller's own frame (tools/bake_hands.py), so a hand
+		// is scaled as the engine scales a held model (0.01 of a metre a unit, times vr_weaponScale), not by the body:
+		// it is the size, and in the place, a Forge2 weapon set draws its own.
+		double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
+
 		bool wantTorso = B(cvTorso, true);
 		bool wantArms = B(cvArms, true);
 		bool wantHands = B(cvHands, true);
@@ -583,7 +589,7 @@ class RSQAV_Handler : EventHandler
 			{
 				// nothing to follow: hang the arm at the side
 				handPos = sh + (fw * 2.0 + lf * (sign * 3.0) - up * 21.0) * s;
-				ha = by; hpi = 80.0; hr = 0;
+				ha = by; hpi = 40.0; hr = 0;                 // the hand's seat points the fingers 50 degrees under the aim
 				hasPrevRel[sd] = false;
 			}
 			else
@@ -646,7 +652,8 @@ class RSQAV_Handler : EventHandler
 				Vector3 cx = RSQAV_M.AxX(cy, cp);
 				Vector3 cyv = RSQAV_M.AxY(cy, cp, cr);
 				Vector3 cz = RSQAV_M.AxZ(cy, cp, cr);
-				handPos = hv + cx * (F(cvGF, -7.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, -4.0) * cm);
+				// the seat is in the model (Forge2's); these three only nudge it
+				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
 				hr = cr - sign * F(cvHR, 0.0);
@@ -656,7 +663,7 @@ class RSQAV_Handler : EventHandler
 			Vector3 ay = RSQAV_M.AxY(ha, hpi, hr);
 			Vector3 az = RSQAV_M.AxZ(ha, hpi, hr);
 			Vector3 wr = RSQAV_C.Wrist(sd);
-			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * s;
+			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * hs;
 
 			// a shoulder shrugs toward a reach it cannot quite make
 			Vector3 w = wrist - sh;
@@ -684,7 +691,7 @@ class RSQAV_Handler : EventHandler
 
 			if (wantHands)
 			{
-				Place(pHand, handPos, ha, hpi, hr, s, ps);
+				Place(pHand, handPos, ha, hpi, hr, hs, ps);
 				if (parts[pHand] != null) parts[pHand].frame = pose;
 			}
 			else Drop(pHand);

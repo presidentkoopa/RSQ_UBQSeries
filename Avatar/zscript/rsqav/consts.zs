@@ -30,18 +30,19 @@ class RSQAV_C
 		return (1.091887, 5.936671, -55.492331);
 	}
 
-	// in the hand piece's own space: where the wrist joint is, and the elbow's hinge axis as the bind pose has it
+	// THE HANDS ARE IN THE CONTROLLER'S OWN FRAME, IN CENTIMETRES (tools/bake_hands.py): where the wrist is, and the
+	// elbow's hinge axis as the body's bind pose has it. The handler scales a hand by centimetres, not by the body.
 
 	static clearscope Vector3 Wrist(int side)
 	{
-		if (side == 0) return (-2.014241, -1.150000, 0.000000);
-		return (-2.014244, 1.150000, 0.000000);
+		if (side == 0) return (-9.171040, -3.170269, 2.293710);
+		return (-9.171040, 3.170269, 2.293710);
 	}
 
 	static clearscope Vector3 HandHinge(int side)
 	{
-		if (side == 0) return (-0.073854, -0.996939, 0.025642);
-		return (0.073853, -0.996939, -0.025642);
+		if (side == 0) return (-0.040489, -0.996939, 0.066877);
+		return (0.040488, -0.996939, -0.066876);
 	}
 
 	static clearscope double ArmL1(int side)
@@ -131,8 +132,8 @@ class RSQAV_C
 		-0.195, 1.530, -0.895, 3.583,
 		0.295, -0.185, -8.920, 3.969,
 		-0.145, 0.005, -4.235, 5.513,
-		1.205, -0.530, 0.530, 5.154,
-		1.195, 0.530, 0.540, 5.154,
+		-4.671, -1.476, -1.772, 10.696,
+		-4.671, 1.476, -1.772, 10.696,
 		-0.050, -2.930, -4.750, 6.773,
 		0.175, 0.060, -13.585, 6.143,
 		-0.045, 0.125, -5.990, 6.922,

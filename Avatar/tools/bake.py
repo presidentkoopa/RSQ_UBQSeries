@@ -13,7 +13,7 @@ series' own hands and torso already ship as.
 EVERY PIECE'S OWN SPACE (MD3 axes: +X forward, +Y left, +Z up; the engine draws them in exactly these axes at
 angle 0, models_md3.cpp:286 and models.cpp RenderModel):
     limb segments   origin at the joint nearer the body, the bone straight down -Z, the limb's hinge along X
-    hands           origin at the grip point in the palm, fingers along +X, the index side up
+    hands           NOT made here: they are Forge2's hand, written by tools/bake_hands.py in the controller's own frame
     torso, collar, head   origin at the neck joint, +X forward
     feet            origin at the ankle, +X forward
 """
@@ -121,7 +121,7 @@ def save(pn, frames_pos, frames_nrm, used, t, names=None):
 Rb = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], float)      # body (forward -Y, left +X) -> piece (+X forward, +Y left)
 os.makedirs(MDIR, exist_ok=True)
 for f in os.listdir(MDIR):
-    if f.endswith(('.iqm', '.md3')): os.remove(os.path.join(MDIR, f))
+    if f.endswith(('.iqm', '.md3')) and not f.startswith('hand_'): os.remove(os.path.join(MDIR, f))     # the hands are tools/bake_hands.py's
 
 # ---------------------------------------------------------------- limb segments
 DOWN = np.array([0.0, 0, -1]); NEGX = np.array([-1.0, 0, 0])
@@ -163,70 +163,24 @@ bake_rigid('head', neck0)
 for s in 'RL':
     bake_rigid('foot_' + s.lower(), bpos(s + '_Foot'))
 
-# ---------------------------------------------------------------- the hands: one MD3 frame per finger pose
-HAND_POSES = [  # name, (curl of joint 1,2,3 for the four fingers), (thumb 1,2,3), index override or None
-    ('open',  (0, 0, 0),    (0, 0, 0),    None),
-    ('relax', (18, 22, 14), (6, 10, 8),   None),
-    ('grip',  (52, 68, 44), (18, 24, 20), None),
-    ('fist',  (78, 92, 66), (30, 38, 30), None),
-    ('point', (78, 92, 66), (30, 38, 30), (4, 6, 4)),
-]
-def bake_hand(s):
-    sl = s.lower(); pn = 'hand_' + sl
+# ---------------------------------------------------------------- the hands: Forge2's, from tools/bake_hands.py
+# The body's own gauntlet hands are not used (their finger bones are half as long again as the FBX hand's, so nothing
+# Forge2 solves would fit them). What is still taken from the body is how its forearm is turned against its hand: the
+# elbow's hinge axis in a hand's frame (fingers +X, the index side +Z), which the handler twists the forearm by. It is
+# carried into the frame the new hand is written in, the controller's, with Forge2's own seat (hands.json).
+HJ = json.load(open(os.path.join(OUT, 'tools', 'hands.json')))
+HAND_POSES = HJ['poses']
+H2C = np.array(HJ['hand_to_controller']); YMIR = np.array([1.0, -1.0, 1.0])
+def hand_hinge(s):
     H0 = bpos(s + '_Hand')
     base = {i: bpos('%s_Finger%d' % (s, i)) for i in range(5)}
     Fa = norm(np.mean([base[i] for i in (1, 2, 3, 4)], 0) - H0)             # wrist -> knuckles
-    up = orth(base[1] - base[4], Fa)                                         # pinky -> index: "up" when holding a grip
-    Rg = frame_map(Fa, up, np.array([1.0, 0, 0]), np.array([0, 0, 1.0]))    # fingers forward, index side up
-    chains = {i: ['%s_Finger%d' % (s, i), '%s_Finger%d1' % (s, i), '%s_Finger%d2' % (s, i)] for i in range(5)}
-    curl_dir = np.zeros(3)                                                   # palm side: where the bind pose's finger curl goes
-    for i in (1, 2, 3, 4):
-        p = [bpos(n) for n in chains[i]]
-        curl_dir += orth(p[2] - p[0], Fa)
-    palm = norm(Rg @ curl_dir); palm = np.array([0, np.sign(palm[1]), 0.0])  # +Y for a right hand, -Y for a left
-    knuckle_mid = np.mean([base[i] for i in (1, 2, 3, 4)], 0)
-    P0 = H0 + (knuckle_mid - H0) * 0.62 + (Rg.T @ palm) * 1.15               # grip point: in the palm, a grip's radius off the skin
-    used, t = part_mesh(pn)
-    pivots = [Rg @ (H0 - P0)]; parents = [-1]; jmap = np.zeros(NB, int)
-    for i in range(5):
-        for k, n in enumerate(chains[i]):
-            parents.append(0 if k == 0 else len(pivots) - 1); pivots.append(Rg @ (bpos(n) - P0)); jmap[bid[P + n]] = len(pivots) - 1
-    wj = np.zeros((len(used), len(pivots)))
-    for b in range(NB): wj[:, jmap[b]] += W[used, b]                         # anything outside the hand rides the palm
-    axes = {}                                                                # curl axes, signed so a positive curl closes toward the palm
-    for i in range(5):
-        j0 = 1 + 3 * i; seg = pivots[j0 + 1] - pivots[j0]
-        if i == 0:
-            ax = np.cross(seg, pivots[j0 + 2] - pivots[j0 + 1])             # the thumb's own bend plane
-            ax = norm(ax) if np.linalg.norm(ax) > 0.05 * np.linalg.norm(seg) ** 2 else norm(np.cross(seg, palm))
-        else:
-            ax = orth(np.array([0, 0, 1.0]), norm(seg))                      # knuckle line, squared to this finger
-        if np.cross(ax, seg) @ palm < 0: ax = -ax
-        if i == 0:
-            centre = np.mean([pivots[1 + 3 * k] for k in (1, 2, 3, 4)], 0)  # the thumb closes toward the fingers
-            if np.cross(ax, seg) @ (centre + palm * 1.5 - pivots[j0]) < 0: ax = -ax
-        axes[i] = ax
-    v0 = (pos[used] - P0) @ Rg.T; n0 = nrm[used] @ Rg.T
-    fp, fn = [], []
-    for name, cf, ct, idx in HAND_POSES:
-        wf = [(np.eye(3), pivots[0])]
-        for i in range(5):
-            ang = ct if i == 0 else (idx if (i == 1 and idx) else cf)
-            R = np.eye(3)
-            for k in range(3):
-                j = 1 + 3 * i + k
-                c = pivots[j] if k == 0 else wf[j - 1][1] + R @ (pivots[j] - pivots[j - 1])
-                R = R @ axis_rot(axes[i], ang[k])
-                wf.append((R, c))
-        p = np.zeros_like(v0); n = np.zeros_like(n0)                         # skin it here, once, instead of in the engine
-        for j, (R, c) in enumerate(wf):
-            w = wj[:, j:j + 1]
-            p += w * ((v0 - pivots[j]) @ R.T + c); n += w * (n0 @ R.T)
-        fp.append(p); fn.append(n)
-    save(pn, fp, fn, used, t, [x[0] for x in HAND_POSES])
-    A = limb['arm_' + sl]
-    return dict(wrist=Rg @ (H0 - P0), hinge=Rg @ A['hf'])
-hands = {s.lower(): bake_hand(s) for s in 'RL'}
+    up = orth(base[1] - base[4], Fa)                                         # pinky -> index
+    Rg = frame_map(Fa, up, np.array([1.0, 0, 0]), np.array([0, 0, 1.0]))
+    h = Rg @ limb['arm_' + s.lower()]['hf']
+    return H2C @ h if s == 'R' else YMIR * (H2C @ (YMIR * h))               # the left hand is the right, mirrored
+hands = {s.lower(): dict(wrist=np.array(HJ['wrist_' + s.lower()]), hinge=hand_hinge(s)) for s in 'RL'}
+for s in 'rl': SPHERES['hand_' + s] = [tuple(HJ['sphere_' + s])]
 
 # ---------------------------------------------------------------- texture, constants, the placeholder sprite
 img, _ = read_vtf(TEX)
@@ -247,7 +201,7 @@ def blue_skin(im):
 from PIL import Image as _PI
 blue_skin(img.convert('RGB')).save(os.path.join(MDIR, SKIN_BLUE), optimize=False)
 sole = float(pos[:, 2].min())
-C = dict(eye=eye_c.tolist(), eyeheight=float(eye0[2] - sole), hand_poses=[x[0] for x in HAND_POSES])
+C = dict(eye=eye_c.tolist(), eyeheight=float(eye0[2] - sole), hand_poses=HAND_POSES)
 for s in 'rl':
     A, L = limb['arm_' + s], limb['leg_' + s]
     C['shoulder_' + s] = (Rb @ (A['S0'] - neck0)).tolist(); C['hip_' + s] = (Rb @ (L['S0'] - neck0)).tolist()
@@ -272,7 +226,7 @@ Z = ['// GENERATED BY tools/bake.py -- DO NOT EDIT BY HAND.',
 Z.append(pair('Vector3', 'Shoulder', lambda s: v3('shoulder_' + s)))
 Z.append(pair('Vector3', 'Hip', lambda s: v3('hip_' + s)))
 Z.append(pair('Vector3', 'FootRest', lambda s: v3('foot_rest_' + s)))
-Z.append('\t// in the hand piece\'s own space: where the wrist joint is, and the elbow\'s hinge axis as the bind pose has it\n')
+Z.append('\t// THE HANDS ARE IN THE CONTROLLER\'S OWN FRAME, IN CENTIMETRES (tools/bake_hands.py): where the wrist is, and the\n\t// elbow\'s hinge axis as the body\'s bind pose has it. The handler scales a hand by centimetres, not by the body.\n')
 Z.append(pair('Vector3', 'Wrist', lambda s: v3('wrist_' + s)))
 Z.append(pair('Vector3', 'HandHinge', lambda s: v3('hand_hinge_' + s)))
 for nm, key in (('ArmL1', 'arm_l1_'), ('ArmL2', 'arm_l2_'), ('LegL1', 'leg_l1_'), ('LegL2', 'leg_l2_'), ('Ankle', 'ankle_')):
@@ -300,7 +254,7 @@ M = ['// RSQ_Avatar -- the pieces\' models. GENERATED by tools/bake.py -- DO NOT
      '// USEACTORPITCH and USEACTORROLL: the script aims every piece with all three angles.',
      '// CORRECTPIXELSTRETCH: squash the model for Doom\'s tall pixels AFTER rotating it, not before',
      '//   (models.cpp:154-158). Without it a pitched limb is sheared and changes length as it swings.',
-     '// The hands carry five frames, one per finger pose: open, relax, grip, fist, point.',
+     '// The hands (Forge2\'s hand, tools/bake_hands.py) carry five frames, one per finger pose: open, relax, grip, fist, point.',
      '//',
      '// FOUR BLOCKS A PIECE, one per sprite name, and the handler picks the sprite:',
      '//   RQAV  NOPERPIXELLIGHTING: dynamic lights tint the whole piece one colour, as they tint a sprite. No per-pixel',
@@ -311,6 +265,7 @@ M = ['// RSQ_Avatar -- the pieces\' models. GENERATED by tools/bake.py -- DO NOT
 for pn in ORDER:
     nf = len(HAND_POSES) if pn.startswith('hand') else 1
     for spr, cheap, skin in (('RQAV', True, SKIN), ('RQAP', False, SKIN), ('RQBV', True, SKIN_BLUE), ('RQBP', False, SKIN_BLUE)):
+        if pn.startswith('hand'): skin = 'rsqav_hand.png'                   # the glove is black whatever the armour
         M += ['Model RSQAV_%s' % CLASS[pn], '{', '\tPath "models/rsqav"', '\tModel 0 "%s.md3"' % pn, '\tSkin 0 "%s"' % skin, '\tScale 1.0 1.0 1.0',
               '\tUSEACTORPITCH', '\tUSEACTORROLL', '\tCORRECTPIXELSTRETCH']
         if cheap: M.append('\tNOPERPIXELLIGHTING')
