@@ -173,6 +173,16 @@ class RSQNE_Handler : EventHandler
 			if (lv) lv.SetBool(false);
 			ver.SetInt(1);
 		}
+		// THE FIGHT REACTIONS OFF (owner 2026-12-21 18:40, after the rooms were measured 40% brighter ten kills into a fight: "i hate
+		// everything that 'reacts to the fight' or 'makes the room grow mean'"): the new default for all ten, and once for a config
+		// that already holds them on (rsqne_cfgver 2). Every row is still in the menu; after this the menu decides.
+		if (ver && ver.GetInt() < 2)
+		{
+			static const String off[] = { "rsqgd_mb", "rsqgd_mb_darken", "rsqgd_wave", "rsqgd_combo", "rsqgd_slowmo", "rsqne_blast", "rsqne_down", "rsqne_splash", "rsqne_muzzle", "rsqne_boss" };
+			for (int i = 0; i < off.Size(); i++) { let c = RSQGD_CvKeep.Get(off[i], players[consoleplayer]); if (c) c.SetBool(false); }
+			ver.SetInt(2);
+			Console.Printf("RSQ Glow In The Dark: the rooms no longer react to the fight (Combo Glow, Muzzle Pulse, Explosions, the miniboss's color and darkness, and six more are off). Their rows are still in Options > RSQ Glow In The Dark.");
+		}
 		if (preview) { Level.setFrozen(previewWasFrozen != 0); preview = false; }
 		int n = Level.Sectors.Size();
 		own.Clear(); cur.Clear(); fl.Clear(); heat.Clear(); live.Clear();

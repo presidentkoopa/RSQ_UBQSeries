@@ -80,3 +80,11 @@
   So the lasting wash is Glow In The Dark's Combo Glow (`rsqgd_combo`, +0.08 a kill, up to 10 kills), not Ballistics. Single runs each; the on/off pair is the clean one.
   The white screens are blasts (a gib or barrel explosion's sprites; they come with every reaction off too). Not yet looked at: Ballistics' own additive flashes (burst.zs RQKB, 9 to 22 units, fullbright) close to the eye; the decals.
   NOT CHANGED: a look he can see is his call (handoff rule: shown first, option, today's look the default).
+- (The clock times in this log from 16:10 on ran ahead of the real ones by up to 1 h 40: they were estimates. Real time at this entry: 18:45.)
+- 18:40 Owner, after the Combo Glow numbers: "i hate this. i hate everything that 'reacts to the fight' or 'makes the room grow mean'".
+  DONE: ten Glow In The Dark reactions are `false` by default and switched off once in an existing config (rsqne_cfgver 2, zscript/rsqne/handler.zs):
+  rsqgd_mb, rsqgd_mb_darken, rsqgd_wave, rsqgd_combo, rsqgd_slowmo, rsqne_blast, rsqne_down, rsqne_splash, rsqne_muzzle, rsqne_boss. Every row stays in the menu.
+  NOT touched: the lighting's physical lights (rstl_dynflash, rstl_dynblast, rstl_dynring: a gun flash or a blast lighting the surfaces near it). Ask him if he means those too.
+  Pack = his delivered GlowInTheDark with CVARINFO.txt, zscript/rsqne/handler.zs and CVARINFO.rstl replaced (the repo's gitd files equal the pack's for these two).
+  Rig rx_his (his settings file: the step runs, all ten false, cfgver 2), rx_new (empty settings file: all ten false): same complaint lines.
+- 18:50 DELIVERY R1 to Desktop\RSQTEST through the bridge (rb003: sl_make.py overlay_R1.zip newR1 desktop): 12 packs (1A, 1B so far, the reactions). before_rebuild holds the packs replaced.
